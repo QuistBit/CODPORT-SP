@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 392,
+  "last_completed_development_iteration": 393,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 328,
+    "completed_iterations_since_anchor": 329,
     "next_full_training_window": [
       70,
       72
@@ -202,6 +202,28 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_actor_prediction_methods": {
+    "iteration": 393,
+    "experiment": "E0395",
+    "status": "UNAPPLIED_TYPED_ACTOR_BEGIN_END_PREDICTION_VM_SESSION_GAME",
+    "plain_x86": true,
+    "asan_x86": true,
+    "vm_backends": 2,
+    "cases_per_backend": 7,
+    "pairs_in_one_tick": 2,
+    "partial_task_resume": true,
+    "late_refusals": [
+      "sentient_serial",
+      "dobj_topology"
+    ],
+    "controlled": "map and program certificates, post-bootstrap state, cursor, pool inputs, setorigin speculative writes, error sink",
+    "game_translation_units": 60,
+    "game_abi": 78,
+    "active_src_changed": false,
+    "game_rerun": false,
+    "next": "ACTOR_PREDICT_ANIM_DOBJ_XANIM_VM_NOTIFY",
+    "evidence": "evidence/iteration-0393/README.md"
   },
   "latest_actor_prediction_fields": {
     "iteration": 392,

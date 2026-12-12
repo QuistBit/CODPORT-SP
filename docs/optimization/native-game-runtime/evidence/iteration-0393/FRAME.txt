@@ -1,0 +1,31 @@
+origin_checks_per_clock=1
+backend=0 control=0 begin_fences=2 end_fences=2 suspended=1 failure=0 boundaries=0 settled=1
+origin_checks_per_clock=1
+backend=0 control=1 begin_fences=1 end_fences=0 suspended=1 failure=0 boundaries=2 settled=0
+origin_checks_per_clock=1
+backend=0 control=2 begin_fences=1 end_fences=0 suspended=1 failure=0 boundaries=2 settled=0
+expected_refusal=nested BeginPrediction
+backend=0 control=3 begin_fences=1 end_fences=0 suspended=0 failure=1 boundaries=0 settled=0
+expected_refusal=EndPrediction without matching BeginPrediction
+backend=0 control=4 begin_fences=0 end_fences=0 suspended=0 failure=1 boundaries=0 settled=1
+expected_refusal=BeginPrediction snapshot refused
+backend=0 control=5 begin_fences=1 end_fences=0 suspended=0 failure=1 boundaries=0 settled=1
+origin_checks_per_clock=1
+expected_refusal=EndPrediction restore refused
+backend=0 control=6 begin_fences=1 end_fences=1 suspended=1 failure=1 boundaries=0 settled=0
+origin_checks_per_clock=1
+backend=1 control=0 begin_fences=2 end_fences=2 suspended=1 failure=0 boundaries=0 settled=1
+origin_checks_per_clock=1
+backend=1 control=1 begin_fences=1 end_fences=0 suspended=1 failure=0 boundaries=2 settled=0
+origin_checks_per_clock=1
+backend=1 control=2 begin_fences=1 end_fences=0 suspended=1 failure=0 boundaries=2 settled=0
+expected_refusal=nested BeginPrediction
+backend=1 control=3 begin_fences=1 end_fences=0 suspended=0 failure=1 boundaries=0 settled=0
+expected_refusal=EndPrediction without matching BeginPrediction
+backend=1 control=4 begin_fences=0 end_fences=0 suspended=0 failure=1 boundaries=0 settled=1
+expected_refusal=BeginPrediction snapshot refused
+backend=1 control=5 begin_fences=1 end_fences=0 suspended=0 failure=1 boundaries=0 settled=1
+origin_checks_per_clock=1
+expected_refusal=EndPrediction restore refused
+backend=1 control=6 begin_fences=1 end_fences=1 suspended=1 failure=1 boundaries=0 settled=0
+PASS typed prediction pair through VM Session GAME and Actor
