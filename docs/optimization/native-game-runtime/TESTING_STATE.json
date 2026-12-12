@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 386,
+  "last_completed_development_iteration": 387,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 322,
+    "completed_iterations_since_anchor": 323,
     "next_full_training_window": [
       70,
       72
@@ -191,6 +191,18 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_retail_actor_teleport_and_held_expiry": {
+    "iteration": 387,
+    "experiment": "E0389",
+    "status": "RETAIL_ACTOR_TELEPORT_VISIBILITY_AND_HELD_EXPIRY_VERIFIED",
+    "retail_actor_teleport_cases": 10,
+    "retail_teleport_visibility_cases": 4,
+    "retail_held_expiry_cases": 3,
+    "production_change": false,
+    "game_rerun": false,
+    "next": "BIND_ORIGINAL_TELEPORT_POSE_PATH_SIGHT_AND_GRENADE_VISIBILITY_LIFETIME",
+    "evidence": "evidence/iteration-0387/README.md"
   },
   "latest_actor_grenade_script_methods": {
     "iteration": 386,

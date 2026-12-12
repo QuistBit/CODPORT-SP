@@ -1,0 +1,50 @@
+{
+  "original_game_sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "handler": "0x20024590",
+  "stop_before_effect": "0x200246db",
+  "cases": {
+    "held_by_live_actor": {
+      "original_flags": 9,
+      "terminal_flags": 40,
+      "terminal_origin": [
+        13.0,
+        31.0,
+        77.0
+      ],
+      "calls": [
+        "hand_tag",
+        "hand_matrix",
+        "place_at_hand_before_unhide",
+        "detach_after_unhide",
+        "reset_observers"
+      ]
+    },
+    "observed_but_not_held": {
+      "original_flags": 8,
+      "terminal_flags": 40,
+      "terminal_origin": [
+        19.0,
+        23.0,
+        29.0
+      ],
+      "calls": [
+        "evaluate_trajectory",
+        "reset_observers"
+      ]
+    },
+    "no_actor_in_allocation": {
+      "original_flags": 9,
+      "terminal_flags": 41,
+      "terminal_origin": [
+        19.0,
+        23.0,
+        29.0
+      ],
+      "calls": [
+        "evaluate_trajectory",
+        "reset_observers"
+      ]
+    }
+  },
+  "controlled": "tag import, matrix, physical origin helper, trajectory evaluation and observation retirement"
+}

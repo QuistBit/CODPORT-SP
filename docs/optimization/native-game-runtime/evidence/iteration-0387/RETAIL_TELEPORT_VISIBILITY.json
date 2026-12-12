@@ -1,0 +1,117 @@
+{
+  "original_game_sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "handler": "0x2006ac50",
+  "distance_scale": 0.6855840086936951,
+  "sight_query": {
+    "import": 52,
+    "mask": 1,
+    "player_then_actor_exclusions": true,
+    "point_query": true
+  },
+  "cases": {
+    "outside_range": {
+      "result": 0,
+      "queries": 0,
+      "destination_offsets": []
+    },
+    "exact_range_first_clear": {
+      "result": 1,
+      "queries": 1,
+      "destination_offsets": [
+        [
+          0.0,
+          0.0,
+          57.600006103515625
+        ]
+      ]
+    },
+    "fourth_clear": {
+      "result": 1,
+      "queries": 4,
+      "destination_offsets": [
+        [
+          0.0,
+          0.0,
+          57.600006103515625
+        ],
+        [
+          0.0,
+          0.0,
+          36.0
+        ],
+        [
+          0.0,
+          0.0,
+          14.400001525878906
+        ],
+        [
+          -15.0,
+          -15.0,
+          72.0
+        ]
+      ]
+    },
+    "all_blocked": {
+      "result": 0,
+      "queries": 11,
+      "destination_offsets": [
+        [
+          0.0,
+          0.0,
+          57.600006103515625
+        ],
+        [
+          0.0,
+          0.0,
+          36.0
+        ],
+        [
+          0.0,
+          0.0,
+          14.400001525878906
+        ],
+        [
+          -15.0,
+          -15.0,
+          72.0
+        ],
+        [
+          -15.0,
+          15.0,
+          72.0
+        ],
+        [
+          15.0,
+          15.0,
+          72.0
+        ],
+        [
+          15.0,
+          -15.0,
+          72.0
+        ],
+        [
+          15.0,
+          -15.0,
+          0.0
+        ],
+        [
+          15.0,
+          15.0,
+          0.0
+        ],
+        [
+          -15.0,
+          15.0,
+          0.0
+        ],
+        [
+          -15.0,
+          -15.0,
+          0.0
+        ]
+      ]
+    }
+  },
+  "controlled": "ENGINE sight answers, test viewpoint and range cell"
+}
