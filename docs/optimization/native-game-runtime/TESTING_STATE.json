@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 408,
+  "last_completed_development_iteration": 409,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 344,
+    "completed_iterations_since_anchor": 345,
     "next_full_training_window": [
       70,
       72
@@ -213,6 +213,53 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_vehicle_tree_owner": {
+    "iteration": 409,
+    "experiment": "E0411",
+    "status": "UNAPPLIED_VEHICLE_TREE_OWNER_ABI80",
+    "evidence": "evidence/iteration-0409/README.md",
+    "game_abi": 80,
+    "cgame_abi": 59,
+    "game_tus": 60,
+    "engine_reused": "E0409",
+    "static_sites": [
+      646,
+      1105,
+      1170,
+      1407
+    ],
+    "vehicle_success_per_backend": {
+      "ticks": 5,
+      "physical_entries": 11,
+      "requests": 7,
+      "builds": 2,
+      "drops": 2,
+      "generations": 2,
+      "children_freed": 4,
+      "guard_refusals": 9
+    },
+    "failure_tree_requests_per_backend": {
+      "program_changed": 0,
+      "owner_retired": 0,
+      "wrong_topology": 1
+    },
+    "script_model_areas": [
+      0,
+      1,
+      1,
+      1
+    ],
+    "vehicle_row_bytes_x86": 1064,
+    "request_bytes_x86": 136,
+    "plain_x86": true,
+    "asan_x86": true,
+    "controlled": "Diagnostic script, map provider, files, spawns, generation, world link and child frees. Vehicle before-free hook outside GSC delete. No original thread, playback or movement.",
+    "live_map_provider_connected": false,
+    "active_src_changed": false,
+    "game_rerun": false,
+    "prone_cause_proven": false,
+    "next": "ENTITY_TREE_PROVIDER_PRELINK_AND_DEFERRED_DECLARATIONS"
   },
   "latest_dynamic_tree_definition": {
     "iteration": 408,

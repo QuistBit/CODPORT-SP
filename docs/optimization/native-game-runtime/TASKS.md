@@ -1,5 +1,11 @@
 # Задачи Native Campaign Restoration
 
+**IN_PROGRESS · Общий выбор провайдера Entity при загрузке карты.** [E0411](evidence/iteration-0409/README.md)
+
+Сопоставить предварительный выбор gsc_session_select_entity_tree и gsc_program_select_entity_tree в gsc_session_modules.inc с отложенной публикацией required declarations через GscTestSelectRequiredDeclarations. Проверить момент связывания имён и готовность определений в обоих профилях. Сохранить отказ при неполном наборе. Проверить нативные источники ссылок и com_animCheck. Не расширять списки карт и каталогов в g_cod1_gsc_test.c и g_cod1_map_animation_namespace.inc.
+
+Проверить создание, удаление и повтор поколения script_model через G_CallSpawn, G_FreeEntity и сброс карты. Для транспорта открыты получатель self в потоке, транзакция delete и взаимодействие с движением. Занятость обработчика не даёт разрешения. Далее animscripted, startscriptedanim, stopanimscripted, продвижение и именное событие. После адресной проверки MAIN сохранить естественную цепочку, интеграцию и аудит двойного prone по обоим банкам с подсчётом работы Actor.
+
 **IN_PROGRESS · Связать выбор дерева с действующим владельцем script_vehicle.** [E0410](evidence/iteration-0408/README.md)
 
 Проверить GscVehicleFind, GscVehiclePrepared и G_Cod1VehicleThreadCurrent вместе с committed, serial, program, deleting и gscVehicleBusy. Передать ключ GscVehicleKey и topology.topologySerial из настоящей строки транспорта. Сохранить ревизию после успешного выбора, исключить подмену поколения на обратном вызове. Проверить другой каталог при равном размере, повтор определения, снятие и удаление с удержанием клиентской ссылки. Не назначать транспорт через регистрацию script_model и не менять внешние банки Actor.
