@@ -125,11 +125,12 @@
         "../native-game-runtime/evidence/iteration-0390/README.md",
         "../native-game-runtime/evidence/iteration-0391/README.md",
         "../native-game-runtime/evidence/iteration-0392/README.md",
-        "../native-game-runtime/evidence/iteration-0393/README.md"
+        "../native-game-runtime/evidence/iteration-0393/README.md",
+        "../native-game-runtime/evidence/iteration-0394/README.md"
       ],
       "functional": "частичный шаг XAnim, возврат двух банков, имён и курсора после прямой команды и повторного выделения проверены в компонентах",
       "architecture": "сверены резерв уровня, перенос активных строк, восстановление выбранного состояния, проверка парности, частичный шаг перед нотой и воспроизведение после выхода",
-      "integration": "отдельный кандидат GAME связал резерв с кадром, поколениями Entity, Actor, Sentient, DObj и задачами обеих VM в компоненте. Проверен возврат 382 байтов, четыре байта непрозрачны. У категории Actor общий владелец. Обе VM вызывают BeginPrediction и EndPrediction через Session и GAME в компоненте с заданным состоянием после подготовки Actor. Шаг DObj с доставкой в VM и движение открыты",
+      "integration": "отдельный кандидат GAME связал резерв с кадром, поколениями Entity, Actor, Sentient, DObj и задачами обеих VM в компоненте. Проверен возврат 382 байтов, четыре байта непрозрачны. У категории Actor общий владелец. Обе VM вызывают BeginPrediction и EndPrediction через Session и GAME в компоненте с заданным состоянием после подготовки Actor. PredictAnim передал метку исходного клипа в waittill на заданной сводке DObj. Движение и создание модели при загрузке карты открыты",
       "game_acceptance": "последняя прямая загрузка Pathfinder остановилась на привязке BeginPrediction, игровое исполнение открыто"
     },
     {

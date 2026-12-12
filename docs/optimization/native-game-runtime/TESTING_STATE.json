@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 393,
+  "last_completed_development_iteration": 394,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 329,
+    "completed_iterations_since_anchor": 330,
     "next_full_training_window": [
       70,
       72
@@ -202,6 +202,25 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_actor_prediction_anim": {
+    "iteration": 394,
+    "experiment": "E0396",
+    "status": "UNAPPLIED_TYPED_PREDICT_ANIM_VM_WAIT_AND_CLIP",
+    "plain_x86": true,
+    "asan_x86": true,
+    "vm_backends": 2,
+    "cases_per_backend": 6,
+    "clip_ordinal": 273,
+    "waiter_wakes_per_backend_on_clip": 1,
+    "post_end_no_notify": true,
+    "controlled": "map certificates, post-bootstrap state, cursor, Actor pool, DObj summary, sparse tree and initial phase",
+    "game_translation_units": 60,
+    "game_abi": 78,
+    "active_src_changed": false,
+    "game_rerun": false,
+    "next": "ACTOR_PREDICT_ORIGIN_ANGLES_MOTION_AND_DOBJ_PREPARE",
+    "evidence": "evidence/iteration-0394/README.md"
   },
   "latest_actor_prediction_methods": {
     "iteration": 393,
