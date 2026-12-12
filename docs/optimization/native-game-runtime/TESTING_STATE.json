@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 414,
+  "last_completed_development_iteration": 415,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 350,
+    "completed_iterations_since_anchor": 351,
     "next_full_training_window": [
       70,
       72
@@ -213,6 +213,46 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_script_tree_vm_wait": {
+    "iteration": 415,
+    "experiment": "E0417",
+    "status": "UNAPPLIED_ENGINE_TREE_VM_WAIT_MATCH",
+    "evidence": "evidence/iteration-0415/README.md",
+    "game_abi": 80,
+    "cgame_abi": 59,
+    "game_abi_reused": "E0416",
+    "engine_tus": 196,
+    "backends": 2,
+    "frame_modes": [
+      "advance",
+      "R237"
+    ],
+    "cases_per_combination": 4,
+    "cases_per_build": 16,
+    "projections_per_build": 8,
+    "full_prepares": 134,
+    "full_steps": 136,
+    "compared_bytes_per_projection": 11968,
+    "terminal_events": 2,
+    "terminal_wakes": 1,
+    "original_slot": 144,
+    "original_vm_reuse": [
+      36107,
+      36107
+    ],
+    "original_vm_held": [
+      36107,
+      10902
+    ],
+    "x86_asan": true,
+    "live_scripted_provider": false,
+    "actual_port_waiter_in_component": true,
+    "controlled": "Actual original VM object release with controlled extra reference and slot reseed on E0414 inputs. Original swap driver reselects new DObj, no waiter. Port uses direct component adapter, preloaded resources, fixture GAME record and explicit step caller, real VM, R237, Session, waittillmatch, transfer and retirement.",
+    "active_src_changed": false,
+    "game_rerun": false,
+    "prone_cause_proven": false,
+    "next": "SCRIPTED_ENTITY_ENGINE_RESOURCE_AND_GAME_RECORD_ABI"
   },
   "latest_script_model_before_tree": {
     "iteration": 414,

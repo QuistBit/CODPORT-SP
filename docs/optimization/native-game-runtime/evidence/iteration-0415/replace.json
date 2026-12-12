@@ -1,0 +1,166 @@
+{
+  "mode": "replace",
+  "game": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "engine": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+  "slot": 144,
+  "owner": 36107,
+  "calls": [
+    [
+      "get",
+      "0x20044942",
+      [
+        0,
+        144,
+        13
+      ]
+    ],
+    [
+      "release",
+      0,
+      36107
+    ],
+    [
+      "free",
+      "0x200464c0",
+      [
+        0,
+        144,
+        13
+      ]
+    ],
+    [
+      "release",
+      0,
+      36107
+    ],
+    [
+      "clear",
+      true,
+      1
+    ]
+  ],
+  "trace": [
+    {
+      "stage": "start",
+      "server": [
+        2,
+        3,
+        36107,
+        1,
+        18
+      ],
+      "client": [
+        2,
+        3,
+        36107,
+        1,
+        18
+      ],
+      "original": [
+        0,
+        144,
+        13
+      ],
+      "record": true,
+      "token": 1,
+      "nodes": 3,
+      "live_tree": true,
+      "retiring": 0,
+      "reclaimed": 0
+    },
+    {
+      "stage": "change",
+      "server": [
+        3,
+        2,
+        36107,
+        1,
+        34
+      ],
+      "client": [
+        2,
+        1,
+        36107,
+        1,
+        18
+      ],
+      "original": [
+        0,
+        144,
+        13
+      ],
+      "record": true,
+      "token": 1,
+      "nodes": 3,
+      "live_tree": true,
+      "retiring": 0,
+      "reclaimed": 0
+    },
+    {
+      "stage": "after change",
+      "server": [
+        3,
+        3,
+        36107,
+        1,
+        34
+      ],
+      "client": [
+        3,
+        3,
+        36107,
+        1,
+        34
+      ],
+      "original": [
+        0,
+        144,
+        13
+      ],
+      "record": true,
+      "token": 1,
+      "nodes": 3,
+      "live_tree": true,
+      "retiring": 0,
+      "reclaimed": 0
+    },
+    {
+      "stage": "free",
+      "server": null,
+      "client": [
+        3,
+        1,
+        36107,
+        1,
+        34
+      ],
+      "original": [
+        273,
+        144,
+        17
+      ],
+      "record": false,
+      "token": 1,
+      "nodes": 3,
+      "live_tree": false,
+      "retiring": 1,
+      "reclaimed": 0
+    },
+    {
+      "stage": "drain",
+      "server": null,
+      "client": null,
+      "original": [
+        273,
+        144,
+        17
+      ],
+      "record": false,
+      "token": 0,
+      "nodes": 0,
+      "live_tree": false,
+      "retiring": 0,
+      "reclaimed": 1
+    }
+  ]
+}
