@@ -1,0 +1,161 @@
+{
+  "original_game_sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "original_engine_sha256": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+  "engine_dispatch": {
+    "0x58": [
+      "0x44abdc",
+      "0x4313a0"
+    ],
+    "0x69": [
+      "0x44ad7b",
+      "0x47dc00"
+    ],
+    "0x7a": [
+      "0x44afa7",
+      "0x449d20"
+    ],
+    "0x7b": [
+      "0x44afbe",
+      "0x449d50"
+    ],
+    "0x81": [
+      "0x44b037",
+      "0x47ebb0"
+    ]
+  },
+  "authored_script_calls": {
+    "animscripts/death.gsc": {
+      "sha256": "585d2f28e7f0d47e416e3866f49948a6e380cebc3dbf705b195d941c6f69a1e5",
+      "callsites": {
+        "78": "testPrediction",
+        "81": "playback",
+        "86": "getGroundEntType",
+        "352": "BeginPrediction",
+        "364": "EndPrediction",
+        "369": "EndPrediction",
+        "370": "BeginPrediction",
+        "382": "EndPrediction",
+        "387": "EndPrediction"
+      }
+    },
+    "animscripts/predict.gsc": {
+      "sha256": "dbce8b5bb02702b0d005e032715310d3f6bd2a11f8c6815aa1b01c07faacd4df",
+      "callsites": {
+        "76": "PredictAnim",
+        "78": "PredictOriginAndAngles",
+        "85": "getHitEntType",
+        "88": "getHitYaw",
+        "106": "PredictAnim",
+        "116": "PredictOriginAndAngles",
+        "117": "isDeflected",
+        "137": "PredictAnim",
+        "138": "lerpposition"
+      }
+    }
+  },
+  "cases": {
+    "round_trip_sparse_tree_and_motion_record": {
+      "tree_index_visits": 6,
+      "node_bytes": 272,
+      "state_bytes": 382,
+      "tree_allocations": 1,
+      "direct_recycles": 2,
+      "auxiliary_clear_visits": 6,
+      "clear_pool_releases": 2,
+      "final_pool_count": 2
+    },
+    "sequential_second_pair": {
+      "tree_index_visits": 6,
+      "node_bytes": 272,
+      "level_depth": 0
+    },
+    "script_boundaries": {
+      "unbound_object_refusal": true,
+      "nested_begin_depth": 1,
+      "unmatched_end_depth": -1,
+      "nonzero_depth_rejected_at_frame_finish": true
+    },
+    "level_tree_creation": {
+      "actor_slots": 32,
+      "backup_slots": 1,
+      "other_tree_slots": 64,
+      "backup_uses_same_animations": true,
+      "tree_bytes_for_three_indices": 34
+    },
+    "playback_step_without_global_prediction": {
+      "timestep_ms": 50,
+      "had_dobj_calls": 1,
+      "missing_dobj_calls": 0,
+      "notify_filter": 0,
+      "vm_result": 0
+    },
+    "notify_advance_branch": {
+      "notify_mode": 1,
+      "empty_tree_result": 0,
+      "leaf_initial_time": 0.125,
+      "leaf_notetrack_time": 0.1875,
+      "first_advance_seconds": 0.013500000350177288,
+      "after_first": 0.19249999523162842,
+      "partial_results": [
+        1,
+        0
+      ],
+      "final_time": 0.375,
+      "notifications_at_vm_boundary": 1,
+      "without_notify_phase": 0.375,
+      "without_notify_cursor": 0
+    },
+    "motion_then_dobj_and_lerp_playback": {
+      "timestep_ms": 50,
+      "fallback_mode": 4,
+      "explicit_mode": 7,
+      "link_refusal": true,
+      "pose_forbids_mode_8": true,
+      "lerp_requires_mode_8": true,
+      "velocity": [
+        30,
+        0,
+        20
+      ],
+      "cleared_ground": 2047
+    },
+    "anim_mode_producer": {
+      "modes_and_entity_bit": {
+        "nophysics": [
+          8,
+          true
+        ],
+        "gravity": [
+          4,
+          false
+        ],
+        "nogravity": [
+          6,
+          false
+        ],
+        "angle deltas": [
+          3,
+          false
+        ],
+        "none": [
+          0,
+          false
+        ]
+      },
+      "invalid_clears_bit_before_error": true
+    },
+    "collision_reads": {
+      "contacts": {
+        "2047_0": "none",
+        "41_0": "world",
+        "41_1": "obstacle"
+      },
+      "no_hit_yaw_refusal": true,
+      "yaw_from_negative_normal_degrees": 90,
+      "deflected_result": [
+        0,
+        1
+      ]
+    }
+  }
+}
