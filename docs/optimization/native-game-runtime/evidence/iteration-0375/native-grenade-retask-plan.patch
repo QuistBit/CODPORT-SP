@@ -1,0 +1,355 @@
+diff --git a/src/game/g_cod1_actor_grenade.h b/src/game/g_cod1_actor_grenade.h
+--- a/src/game/g_cod1_actor_grenade.h
++++ b/src/game/g_cod1_actor_grenade.h
+@@ -25,6 +25,13 @@
+ cod1ActorGrenadeResult_t G_Cod1ActorGrenadeRecompute(const GscEntityRef *actor, const vec3_t base,
+     const vec3_t offset, cod1ActorArcMode_t mode, qboolean allowHeld, cod1ActorGrenadeSolution_t *out);
+ cod1ActorGrenadeResult_t G_Cod1ActorGrenadeThrowNew(const GscEntityRef *actor, GscEntityRef *out);
++typedef struct {
++    vec3_t pickup,launch,velocity;
++} cod1ActorGrenadeRetaskPlan_t;
++/* Calculates the current held-grenade route target and throw proposal.
++ * The Actor route owner must admit the pickup target before publishing it. */
++cod1ActorGrenadeResult_t G_Cod1ActorGrenadePlanRetask(const GscEntityRef *actor,const GscEntityRef *missile,
++    cod1ActorGrenadeRetaskPlan_t *out);
+ int G_Cod1ActorGrenadeBroadcast(const GscEntityRef *missile,int frameTime);
+ void G_Cod1ActorGrenadeForgetObservers(const GscEntityRef *missile);
+ int G_Cod1ActorGrenadeClearObserved(const GscEntityRef *missile);
+diff --git a/src/game/g_cod1_grenade_hints.h b/src/game/g_cod1_grenade_hints.h
+--- a/src/game/g_cod1_grenade_hints.h
++++ b/src/game/g_cod1_grenade_hints.h
+@@ -4,10 +4,12 @@
+ #include <stdint.h>
+ 
+ typedef struct {
+-    uint64_t epoch;
++    uint64_t epoch, orderRevision;
+     unsigned count;
+ } cod1GrenadeHintView_t;
+ 
+ int G_Cod1GrenadeHintView(cod1GrenadeHintView_t *out);
++int G_Cod1GrenadeHintViewCurrent(const cod1GrenadeHintView_t *view);
++int G_Cod1GrenadeHintOrderByDistance(const vec3_t origin,cod1GrenadeHintView_t *out);
+ int G_Cod1GrenadeHintRead(const cod1GrenadeHintView_t *view, unsigned index, vec3_t out);
+ #endif
+diff --git a/src/game/g_cod1_grenade_hints.inc b/src/game/g_cod1_grenade_hints.inc
+--- a/src/game/g_cod1_grenade_hints.inc
++++ b/src/game/g_cod1_grenade_hints.inc
+@@ -1,8 +1,9 @@
+ /* Map spawn owns the original copied coordinates (GAME 2005C7C0).
+  * A hint has no live entity after class dispatch. Only the map epoch
+- * can authorize a borrower of the authored-order list. */
++ * can authorize a borrower of the shared list. */
+ #include "g_cod1_grenade_hints.h"
+ #include <math.h>
++#include <stdlib.h>
+ 
+ #define COD1_GRENADE_HINT_CAPACITY 128
+ 
+@@ -15,6 +16,7 @@
+ static void Cod1GrenadeHintsBegin(void) {
+     cod1GrenadeHints.view.epoch = g_cod1MapEntities ? G_Cod1EntityMapEpoch() : 0;
+     cod1GrenadeHints.view.count = 0;
++    cod1GrenadeHints.view.orderRevision = 1;
+     cod1GrenadeHints.ready = 0;
+ }
+ 
+@@ -57,10 +59,49 @@
+     return 1;
+ }
+ 
++int G_Cod1GrenadeHintViewCurrent(const cod1GrenadeHintView_t *view) {
++    cod1GrenadeHintView_t current;
++
++    return view && G_Cod1GrenadeHintView(&current) && view->epoch==current.epoch &&
++        view->count==current.count && view->orderRevision==current.orderRevision;
++}
++
++/* 5D100 sorts the single map-owned table. The comparator cannot call into
++ * GAME, so its temporary center is used only during this synchronous sort. */
++static vec3_t cod1GrenadeHintSortCenter;
++
++static int Cod1GrenadeHintDistanceOrder(const void *left,const void *right) {
++    const float *a=left,*b=right;
++    double ax=(double)a[0]-cod1GrenadeHintSortCenter[0];
++    double ay=(double)a[1]-cod1GrenadeHintSortCenter[1];
++    double az=(double)a[2]-cod1GrenadeHintSortCenter[2];
++    double bx=(double)b[0]-cod1GrenadeHintSortCenter[0];
++    double by=(double)b[1]-cod1GrenadeHintSortCenter[1];
++    double bz=(double)b[2]-cod1GrenadeHintSortCenter[2];
++    double aDistance=(az*az+ay*ay)+ax*ax,bDistance=(bz*bz+by*by)+bx*bx;
++
++    return (aDistance>bDistance)-(aDistance<bDistance);
++}
++
++int G_Cod1GrenadeHintOrderByDistance(const vec3_t origin,cod1GrenadeHintView_t *out) {
++    cod1GrenadeHintView_t view;
++
++    if (!origin || !out || !isfinite(origin[0]) || !isfinite(origin[1]) || !isfinite(origin[2]) ||
++        !G_Cod1GrenadeHintView(&view))
++        return 0;
++    if (view.count>1) {
++        if (view.orderRevision==UINT64_MAX)
++            return 0;
++        VectorCopy(origin,cod1GrenadeHintSortCenter);
++        qsort(cod1GrenadeHints.locations,view.count,sizeof(vec3_t),Cod1GrenadeHintDistanceOrder);
++        ++cod1GrenadeHints.view.orderRevision;
++    }
++    *out=cod1GrenadeHints.view;
++    return 1;
++}
++
+ int G_Cod1GrenadeHintRead(const cod1GrenadeHintView_t *view, unsigned index, vec3_t out) {
+-    cod1GrenadeHintView_t current;
+-    if (!view || !out || !G_Cod1GrenadeHintView(&current) ||
+-        view->epoch != current.epoch || view->count != current.count || index >= view->count)
++    if (!out || !G_Cod1GrenadeHintViewCurrent(view) || index>=view->count)
+         return 0;
+     VectorCopy(cod1GrenadeHints.locations[index], out);
+     return 1;
+diff --git a/src/game/g_cod1_native_grenade.h b/src/game/g_cod1_native_grenade.h
+--- a/src/game/g_cod1_native_grenade.h
++++ b/src/game/g_cod1_native_grenade.h
+@@ -62,6 +62,11 @@
+ /* The cached predictor takes the same allocation that the factory published.
+  * A zero XYZ remains the original empty-cache sentinel. */
+ int G_Cod1NativeGrenadeCachedForecast(const GscEntityRef *ref,cod1NativeGrenadeForecast_t *out);
++typedef struct {
++    GscEntityRef launcher;
++    cod1NativeGrenadeForecast_t forecast;
++} cod1NativeGrenadeRetaskSource_t;
++int G_Cod1NativeGrenadeReadRetaskSource(const GscEntityRef *ref,cod1NativeGrenadeRetaskSource_t *out);
+ int G_Cod1NativeGrenadeStorageProtected(const void *pointer,size_t bytes);
+ /* The native missile dispatch calls this before its physical step. */
+ int G_Cod1NativeGrenadeNotifyObservers(const GscEntityRef *ref);
+diff --git a/src/game/g_cod1_native_grenade_bounce.inc b/src/game/g_cod1_native_grenade_bounce.inc
+--- a/src/game/g_cod1_native_grenade_bounce.inc
++++ b/src/game/g_cod1_native_grenade_bounce.inc
+@@ -136,6 +136,7 @@
+         /* Unlike ordinary brush bounces, a continuing entity bounce
+          * invalidates XYZ only before the normal cached predictor updates it. */
+         VectorClear(record->forecast.origin);
++        record->forecastPublished=qfalse;
+         success=NativeGrenadeCachedForecast(&owner.ref,&forecast);
+     }
+     record=NativeGrenadeForecastOwner(&owner.ref);
+diff --git a/src/game/g_cod1_native_grenade_forecast.inc b/src/game/g_cod1_native_grenade_forecast.inc
+--- a/src/game/g_cod1_native_grenade_forecast.inc
++++ b/src/game/g_cod1_native_grenade_forecast.inc
+@@ -129,6 +129,7 @@
+     cod1NativeGrenadeForecast_t forecast;
+     int lastAiEvent;
+     qboolean calculating, moving, bouncing, terminal, stepping, noticing, noticeFailed, mayHaveObservers;
++    qboolean forecastPublished;
+ } C1GrenadeForecastOwner;
+ 
+ static C1GrenadeForecastOwner nativeGrenadeForecasts[MAX_GENTITIES];
+@@ -194,12 +195,16 @@
+     return result;
+ }
+ 
++static int NativeGrenadeLauncherMatches(const GscEntityRef *ref,const C1GrenadeForecastOwner *owner) {
++    return G_Cod1EntitySameAllocation(&owner->launcher) &&
++        g_entities[ref->slot].parent==g_entities+owner->launcher.slot &&
++        g_entities[ref->slot].r.ownerNum==(int)owner->launcher.slot;
++}
++
+ int G_Cod1NativeGrenadeObservationSource(const GscEntityRef *ref,GscEntityRef *launcher) {
+     const C1GrenadeForecastOwner *owner=NativeGrenadeObservationOwner(ref);
+ 
+-    if (!owner || !launcher || !G_Cod1EntitySameAllocation(&owner->launcher) ||
+-        g_entities[ref->slot].parent!=g_entities+owner->launcher.slot ||
+-        g_entities[ref->slot].r.ownerNum!=(int)owner->launcher.slot)
++    if (!owner || !launcher || !NativeGrenadeLauncherMatches(ref,owner))
+         return 0;
+     *launcher=owner->launcher;
+     return 1;
+@@ -264,7 +269,27 @@
+         ref->epoch!=identity.epoch || ref->slot!=identity.slot || ref->generation!=identity.generation)
+         return 0;
+     owner->forecast=forecast;
++    owner->forecastPublished=qtrue;
+     *out=forecast;
++    return 1;
++}
++
++/* Retask borrows the result already published by the active predictor,
++ * including a legitimate zero vector. It never schedules a second forecast. */
++int G_Cod1NativeGrenadeReadRetaskSource(const GscEntityRef *ref,cod1NativeGrenadeRetaskSource_t *out) {
++    const C1GrenadeForecastOwner *owner=NativeGrenadeForecastOwner(ref);
++
++    if (!owner || !out || !owner->forecastPublished || owner->calculating || owner->moving ||
++        owner->bouncing || owner->noticing || owner->terminal || !G_Cod1EntitySameAllocation(ref) ||
++        g_entities[ref->slot].s.eType!=ET_MISSILE || !NativeGrenadeLauncherMatches(ref,owner) ||
++        G_Cod1EntityStorageProtected(out,sizeof(*out)) ||
++        NativeGrenadeOverlap(out,sizeof(*out),g_entities,sizeof(g_entities)) ||
++        NativeGrenadeOverlap(out,sizeof(*out),g_clients,sizeof(g_clients)) ||
++        NativeGrenadeOverlap(out,sizeof(*out),&level,sizeof(level)) ||
++        NativeGrenadeOverlap(out,sizeof(*out),ref,sizeof(*ref)))
++        return 0;
++    out->launcher=owner->launcher;
++    out->forecast=owner->forecast;
+     return 1;
+ }
+ 
+diff --git a/src/game/gsc_host/g_cod1_actor_grenade.inc b/src/game/gsc_host/g_cod1_actor_grenade.inc
+--- a/src/game/gsc_host/g_cod1_actor_grenade.inc
++++ b/src/game/gsc_host/g_cod1_actor_grenade.inc
+@@ -422,6 +422,122 @@
+ }
+ 
+ 
++typedef struct {
++    cod1ActorGrenadeCall_t actor;
++    cod1NativeGrenadeRetaskSource_t missile;
++    cod1ActorLease_t launcher,enemy;
++    GscEntityRef enemyRef;
++    vec3_t launcherOrigin,enemyOrigin;
++    unsigned launcherTeam;
++} ActorGrenadeRetask;
++
++static int ActorGrenadeRetaskCurrent(void *context) {
++    ActorGrenadeRetask *call=context;
++    cod1NativeGrenadeRetaskSource_t source;
++
++    if (!ActorGrenadeCurrent(&call->actor) || !ActorLeaseValid(&call->launcher) ||
++        !G_Cod1NativeGrenadeReadRetaskSource(&call->actor.held,&source) ||
++        !ActorRefEqual(&source.launcher,&call->missile.launcher) ||
++        !VectorCompare(source.forecast.origin,call->missile.forecast.origin) ||
++        source.forecast.returnTime!=call->missile.forecast.returnTime ||
++        source.forecast.sampleTime!=call->missile.forecast.sampleTime ||
++        !VectorCompare(g_entities[call->launcher.entity.slot].r.currentOrigin,call->launcherOrigin) ||
++        cod1Sentients[call->launcher.sentientIndex].defaults.team!=call->launcherTeam ||
++        !ActorRefEqual(&cod1Sentients[call->actor.actor.sentientIndex].enemy,&call->enemyRef))
++        return 0;
++    return !call->enemy.serial || (ActorLeaseValid(&call->enemy) &&
++        VectorCompare(g_entities[call->enemy.entity.slot].r.currentOrigin,call->enemyOrigin));
++}
++
++static int ActorGrenadeRetaskPoints(const ActorGrenadeRetask *call,cod1ActorGrenadeRetaskPlan_t *plan,vec3_t aim) {
++    const vec3_t offset={0,0,60};
++    const float *forecast=call->missile.forecast.origin;
++    float x=C1AG_Float((double)call->actor.actorOrigin[0]-forecast[0]);
++    float y=C1AG_Float((double)call->actor.actorOrigin[1]-forecast[1]);
++
++    if (C1AG_NormalizeXY(&x,&y)>96.0f)
++        return 0;
++    if (call->enemy.serial) {
++        x=C1AG_Float((double)forecast[0]-call->enemyOrigin[0]);
++        y=C1AG_Float((double)forecast[1]-call->enemyOrigin[1]);
++        C1AG_NormalizeXY(&x,&y);
++    }
++    plan->pickup[0]=C1AG_Float((double)x*32.0+forecast[0]);
++    plan->pickup[1]=C1AG_Float((double)y*32.0+forecast[1]);
++    plan->pickup[2]=forecast[2];
++    C1AG_Launch(plan->pickup,call->launcherOrigin,offset,plan->launch,aim);
++    return 1;
++}
++
++/* 5D8C0 up to the path request. Keep the route target, release point and
++ * velocity together as a proposal; the Actor path has its own owner. */
++cod1ActorGrenadeResult_t G_Cod1ActorGrenadePlanRetask(const GscEntityRef *actor,const GscEntityRef *missile,
++    cod1ActorGrenadeRetaskPlan_t *out) {
++    static const unsigned enemyTeams[5]={0,2,1,0,0};
++    ActorGrenadeRetask call={0};
++    cod1ActorArcOwner_t owner={0};
++    cod1ActorArcPreparation_t arc;
++    cod1ActorGrenadeRetaskPlan_t plan;
++    cod1ActorGrenadeResult_t status=COD1_ACTOR_GRENADE_UNAVAILABLE;
++    const cod1SentientRecord_t *sentient;
++    vec3_t aim;
++    int solved;
++
++    if (!actor || !missile || !out ||
++        ActorOverlap(actor,sizeof(*actor),out,sizeof(*out)) ||
++        ActorOverlap(missile,sizeof(*missile),out,sizeof(*out)) ||
++        G_Cod1EntityStorageProtected(out,sizeof(*out)) || !ActorGrenadeBegin(actor,&call.actor))
++        return status;
++    if (!ActorRefEqual(missile,&call.actor.held) ||
++        !G_Cod1NativeGrenadeReadRetaskSource(&call.actor.held,&call.missile) ||
++        !ActorGrenadeSentient(&call.missile.launcher,&call.launcher))
++        goto done;
++    call.launcherTeam=cod1Sentients[call.launcher.sentientIndex].defaults.team;
++    if (call.launcherTeam!=enemyTeams[call.actor.team]) {
++        status=COD1_ACTOR_GRENADE_UNDEFINED;
++        goto done;
++    }
++    VectorCopy(g_entities[call.launcher.entity.slot].r.currentOrigin,call.launcherOrigin);
++    sentient=cod1Sentients+call.actor.actor.sentientIndex;
++    call.enemyRef=sentient->enemy;
++    if (call.enemyRef.epoch) {
++        if (!ActorGrenadeSentient(&call.enemyRef,&call.enemy))
++            goto done;
++        VectorCopy(g_entities[call.enemy.entity.slot].r.currentOrigin,call.enemyOrigin);
++    }
++    if (!isfinite(call.actor.gravity) || call.actor.gravity<=0 ||
++        !C1AG_FiniteVector(call.actor.actorOrigin) || !C1AG_FiniteVector(call.launcherOrigin) ||
++        !C1AG_FiniteVector(call.missile.forecast.origin) ||
++        (call.enemy.serial && !C1AG_FiniteVector(call.enemyOrigin)))
++        goto done;
++    solved=ActorGrenadeRetaskPoints(&call,&plan,aim);
++    if (!solved) {
++        status=COD1_ACTOR_GRENADE_UNDEFINED;
++        goto done;
++    }
++    if (!C1AG_FiniteVector(plan.pickup) || !C1AG_FiniteVector(plan.launch) || !C1AG_FiniteVector(aim))
++        goto done;
++    owner.shooterSlot=(int)call.actor.actor.entity.slot;
++    owner.hostileTeam=(int)enemyTeams[call.actor.team];
++    owner.current=ActorGrenadeRetaskCurrent;
++    owner.worldTeam=ActorGrenadeWorldTeam;
++    owner.context=&call;
++    solved=C1AG_PrepareRetask(&owner,plan.launch,aim,call.actor.gravity,&arc);
++    if (solved==COD1_ARC_UNAVAILABLE || !ActorGrenadeRetaskCurrent(&call))
++        goto done;
++    if (solved==COD1_ARC_CLEAR && arc.hasVelocity) {
++        VectorCopy(arc.velocity,plan.velocity);
++        *out=plan;
++        status=COD1_ACTOR_GRENADE_READY;
++    } else {
++        status=COD1_ACTOR_GRENADE_UNDEFINED;
++    }
++
++done:
++    ActorGrenadeEnd(&call.actor);
++    return status;
++}
++
+ static int ActorGrenadeObservationCurrent(const cod1ActorLease_t *actor,const GscEntityRef *missile,
+     const GscEntityRef *launcher,const vec3_t sourceOrigin,int time) {
+     GscEntityRef currentLauncher;
+diff --git a/src/game/gsc_host/g_cod1_actor_grenade_arc.h b/src/game/gsc_host/g_cod1_actor_grenade_arc.h
+--- a/src/game/gsc_host/g_cod1_actor_grenade_arc.h
++++ b/src/game/gsc_host/g_cod1_actor_grenade_arc.h
+@@ -337,8 +337,31 @@
+             if (status == COD1_ARC_CLEAR)
+                 break;
+         }
++        if (!G_Cod1GrenadeHintViewCurrent(&hints))
++            return COD1_ARC_UNAVAILABLE;
+     }
+     *out = prepared;
+     return status;
+ }
++
++/* 5D100 keeps the launch and tries in-place ordered hints as destinations.
++ * 5CE20 above remains the regular geometric intermediate-hint fallback. */
++static cod1ActorArcResult_t C1AG_PrepareRetask(const cod1ActorArcOwner_t *owner,
++    const vec3_t launch,const vec3_t directTarget,float gravity,cod1ActorArcPreparation_t *out) {
++    cod1GrenadeHintView_t hints;
++    cod1ActorArcResult_t status=C1AG_Try(owner,COD1_ARC_MIN_TIME,launch,directTarget,gravity,NULL,out);
++    unsigned i;
++
++    if (status!=COD1_ARC_BLOCKED)
++        return status;
++    if (!G_Cod1GrenadeHintOrderByDistance(launch,&hints))
++        return COD1_ARC_UNAVAILABLE;
++    for (i=0;i<hints.count && status==COD1_ARC_BLOCKED;++i) {
++        vec3_t hint;
++        if (!G_Cod1GrenadeHintRead(&hints,i,hint))
++            return COD1_ARC_UNAVAILABLE;
++        status=C1AG_Try(owner,COD1_ARC_MIN_TIME,launch,hint,gravity,NULL,out);
++    }
++    return G_Cod1GrenadeHintViewCurrent(&hints) ? status : COD1_ARC_UNAVAILABLE;
++}
+ #endif

@@ -1,0 +1,256 @@
+{
+  "original_game_sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "published_mode": "mortar",
+  "scope": "Actual admission, coordinate construction and publication. Arc calculations execute for the paired cases; ENGINE replies, navigation and VM string assignment remain controlled.",
+  "cases": {
+    "null_launcher": {
+      "calls": [],
+      "ready": false,
+      "fuse": 780,
+      "association_is_actor": false,
+      "timing_cells": [
+        0,
+        0,
+        0
+      ],
+      "pickup": null,
+      "launch": null,
+      "aim": null
+    },
+    "launcher_no_sentient": {
+      "calls": [],
+      "ready": false,
+      "fuse": 780,
+      "association_is_actor": false,
+      "timing_cells": [
+        0,
+        0,
+        0
+      ],
+      "pickup": null,
+      "launch": null,
+      "aim": null
+    },
+    "same_team_not_retasked": {
+      "calls": [],
+      "ready": false,
+      "fuse": 780,
+      "association_is_actor": false,
+      "timing_cells": [
+        0,
+        0,
+        0
+      ],
+      "pickup": null,
+      "launch": null,
+      "aim": null
+    },
+    "outside_96_XY": {
+      "calls": [],
+      "ready": false,
+      "fuse": 780,
+      "association_is_actor": false,
+      "timing_cells": [
+        0,
+        0,
+        0
+      ],
+      "pickup": null,
+      "launch": null,
+      "aim": null
+    },
+    "fallback_refusal": {
+      "calls": [
+        "pickup_origin",
+        "primary_solver",
+        "alternate_solver"
+      ],
+      "ready": false,
+      "fuse": 780,
+      "association_is_actor": false,
+      "timing_cells": [
+        0,
+        0,
+        0
+      ],
+      "pickup": null,
+      "launch": null,
+      "aim": null
+    },
+    "path_refusal": {
+      "calls": [
+        "pickup_origin",
+        "primary_solver",
+        "find_path"
+      ],
+      "ready": false,
+      "fuse": 780,
+      "association_is_actor": false,
+      "timing_cells": [
+        0,
+        0,
+        0
+      ],
+      "pickup": null,
+      "launch": null,
+      "aim": null
+    },
+    "fresh_association_boundary_96": {
+      "calls": [
+        "pickup_origin",
+        "primary_solver",
+        "find_path",
+        "assign_mode"
+      ],
+      "ready": true,
+      "fuse": 1780,
+      "association_is_actor": true,
+      "timing_cells": [
+        605,
+        600,
+        1100
+      ],
+      "pickup": [
+        69.0,
+        6.0,
+        20.0
+      ],
+      "launch": [
+        69.0,
+        6.0,
+        80.0
+      ],
+      "aim": [
+        36.0,
+        21.0,
+        40.25
+      ]
+    },
+    "self_association_no_fuse_extension": {
+      "calls": [
+        "pickup_origin",
+        "primary_solver",
+        "find_path",
+        "assign_mode"
+      ],
+      "ready": true,
+      "fuse": 780,
+      "association_is_actor": true,
+      "timing_cells": [
+        0,
+        0,
+        0
+      ],
+      "pickup": [
+        69.0,
+        6.0,
+        20.0
+      ],
+      "launch": [
+        69.0,
+        6.0,
+        80.0
+      ],
+      "aim": [
+        36.0,
+        21.0,
+        40.25
+      ]
+    },
+    "accepted_alternate_solver": {
+      "calls": [
+        "pickup_origin",
+        "primary_solver",
+        "alternate_solver",
+        "find_path",
+        "assign_mode"
+      ],
+      "ready": true,
+      "fuse": 1780,
+      "association_is_actor": true,
+      "timing_cells": [
+        605,
+        600,
+        1100
+      ],
+      "pickup": [
+        69.0,
+        6.0,
+        20.0
+      ],
+      "launch": [
+        69.0,
+        6.0,
+        80.0
+      ],
+      "aim": [
+        36.0,
+        21.0,
+        40.25
+      ]
+    },
+    "live_enemy_changes_pickup_direction": {
+      "calls": [
+        "pickup_origin",
+        "primary_solver",
+        "find_path",
+        "assign_mode"
+      ],
+      "ready": true,
+      "fuse": 1780,
+      "association_is_actor": true,
+      "timing_cells": [
+        605,
+        600,
+        1100
+      ],
+      "pickup": [
+        133.0,
+        6.0,
+        20.0
+      ],
+      "launch": [
+        133.0,
+        6.0,
+        80.0
+      ],
+      "aim": [
+        52.0,
+        21.0,
+        40.25
+      ]
+    }
+  },
+  "paired_real_arc_cases": {
+    "0": {
+      "accepted": true,
+      "sight": 1,
+      "trace": 1
+    },
+    "1": {
+      "accepted": true,
+      "sight": 1,
+      "trace": 1
+    },
+    "3": {
+      "accepted": true,
+      "sight": 1,
+      "trace": 1
+    },
+    "7": {
+      "accepted": true,
+      "sight": 2,
+      "trace": 2
+    },
+    "8": {
+      "accepted": true,
+      "sight": 3,
+      "trace": 3
+    },
+    "9": {
+      "accepted": false,
+      "sight": 1,
+      "trace": 1
+    }
+  }
+}

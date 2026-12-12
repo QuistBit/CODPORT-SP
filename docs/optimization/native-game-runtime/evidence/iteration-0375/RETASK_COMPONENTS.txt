@@ -1,0 +1,25 @@
+ACTOR_RETASK case=0 status=1 forecast=1 sight=1 trace=1
+RETASK_VECTOR case=0 69 6 20 69 6 80 -383.384186 174.265549 -427.373474
+ACTOR_RETASK case=1 status=1 forecast=1 sight=1 trace=1
+RETASK_VECTOR case=1 133 6 20 133 6 80 -551.87146 102.198418 -212.11647
+ACTOR_RETASK case=2 status=0 forecast=1 sight=0 trace=0
+ACTOR_RETASK case=3 status=1 forecast=1 sight=1 trace=1
+RETASK_VECTOR case=3 69 6 20 69 6 80 -383.384186 174.265549 -427.373474
+ACTOR_RETASK case=4 status=0 forecast=1 sight=0 trace=0
+ACTOR_RETASK case=5 status=-1 forecast=0 sight=0 trace=0
+ACTOR_RETASK case=6 status=1 forecast=1 sight=1 trace=1
+RETASK_VECTOR case=6 20.485899 24.5830803 0 20.485899 24.5830803 60 83.4191666 26.1842518 -593.59552
+ACTOR_RETASK case=7 status=1 forecast=1 sight=2 trace=2
+RETASK_VECTOR case=7 69 6 20 69 6 80 209.93364 0 -562.074585
+ACTOR_RETASK case=8 status=1 forecast=1 sight=3 trace=3
+RETASK_VECTOR case=8 69 6 20 69 6 80 522.035095 99.4352493 -278.553406
+ACTOR_RETASK case=9 status=0 forecast=1 sight=1 trace=1
+ACTOR_RETASK case=10 status=-1 forecast=1 sight=2 trace=2
+ACTOR_RETASK case=11 status=-1 forecast=1 sight=1 trace=0
+ACTOR_RETASK case=12 status=-1 forecast=1 sight=1 trace=0
+ACTOR_RETASK case=13 status=-1 forecast=1 sight=1 trace=0
+PASS native Actor retask cases=14
+
+PASS exact retail hint order cases=10 per configuration, including ties and 128 hints
+
+PASS configured GAME ABI=78 paired location request=64 result=112 point=28 calls=0
