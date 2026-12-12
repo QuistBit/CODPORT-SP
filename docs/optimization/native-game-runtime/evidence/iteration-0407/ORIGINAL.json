@@ -1,0 +1,317 @@
+{
+  "game": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "engine": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+  "nodes": 16,
+  "controlled": "VM string, table names, comparison result, link leaf, allocator, model descriptor, post-bank construction and empty active state. Same boundaries as E0406.",
+  "allocation_bytes": [
+    138
+  ],
+  "created": [
+    2,
+    3,
+    4,
+    5
+  ],
+  "disposed": [
+    3,
+    2,
+    4,
+    5
+  ],
+  "rows": [
+    {
+      "step": "empty pool",
+      "events": [],
+      "server": 0,
+      "client": 0,
+      "server_flags": 0,
+      "client_flags": 0,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 0,
+      "objects_disposed": 0
+    },
+    {
+      "step": "select before model",
+      "events": [
+        145,
+        89,
+        94
+      ],
+      "server": 0,
+      "client": 0,
+      "server_flags": 0,
+      "client_flags": 0,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 0,
+      "objects_disposed": 0
+    },
+    {
+      "step": "publish empty",
+      "events": [
+        146
+      ],
+      "server": 0,
+      "client": 0,
+      "server_flags": 0,
+      "client_flags": 0,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 0,
+      "objects_disposed": 0
+    },
+    {
+      "step": "late model",
+      "events": [
+        94,
+        92,
+        66
+      ],
+      "server": 2,
+      "client": 0,
+      "server_flags": 2,
+      "client_flags": 0,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 0,
+      "objects_disposed": 0,
+      "model": 3,
+      "lookups": [
+        1,
+        2,
+        3
+      ],
+      "next_bank": 1,
+      "offset": 40
+    },
+    {
+      "step": "first transfer",
+      "events": [
+        146
+      ],
+      "server": 2,
+      "client": 2,
+      "server_flags": 3,
+      "client_flags": 3,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 0,
+      "objects_disposed": 0
+    },
+    {
+      "step": "same model",
+      "events": [
+        94,
+        92,
+        66
+      ],
+      "server": 3,
+      "client": 2,
+      "server_flags": 2,
+      "client_flags": 1,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 0,
+      "objects_disposed": 0,
+      "model": 3,
+      "lookups": [
+        1,
+        2,
+        3
+      ],
+      "next_bank": 0,
+      "offset": 89
+    },
+    {
+      "step": "clear before transfer",
+      "events": [
+        94,
+        66
+      ],
+      "server": 0,
+      "client": 2,
+      "server_flags": 0,
+      "client_flags": 1,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 0,
+      "objects_disposed": 1,
+      "model": 0,
+      "lookups": [],
+      "next_bank": 1
+    },
+    {
+      "step": "different before transfer",
+      "events": [
+        94,
+        92,
+        66
+      ],
+      "server": 4,
+      "client": 2,
+      "server_flags": 2,
+      "client_flags": 1,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 0,
+      "objects_disposed": 1,
+      "model": 4,
+      "lookups": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "next_bank": 0,
+      "offset": 89
+    },
+    {
+      "step": "replace",
+      "events": [
+        146
+      ],
+      "server": 4,
+      "client": 4,
+      "server_flags": 3,
+      "client_flags": 3,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 0,
+      "objects_disposed": 2
+    },
+    {
+      "step": "clear",
+      "events": [
+        94,
+        66
+      ],
+      "server": 0,
+      "client": 4,
+      "server_flags": 0,
+      "client_flags": 1,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 0,
+      "objects_disposed": 2,
+      "model": 0,
+      "lookups": [],
+      "next_bank": 0
+    },
+    {
+      "step": "empty after clear",
+      "events": [
+        146
+      ],
+      "server": 0,
+      "client": 0,
+      "server_flags": 0,
+      "client_flags": 0,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 0,
+      "objects_disposed": 3
+    },
+    {
+      "step": "repeat selection",
+      "events": [
+        145,
+        95
+      ],
+      "server": 0,
+      "client": 0,
+      "server_flags": 0,
+      "client_flags": 0,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 0,
+      "objects_disposed": 3
+    },
+    {
+      "step": "attach after empty transfer",
+      "events": [
+        94,
+        92,
+        66
+      ],
+      "server": 5,
+      "client": 0,
+      "server_flags": 2,
+      "client_flags": 0,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 0,
+      "objects_disposed": 3,
+      "model": 3,
+      "lookups": [
+        1,
+        2,
+        3
+      ],
+      "next_bank": 0,
+      "offset": 89
+    },
+    {
+      "step": "last transfer",
+      "events": [
+        146
+      ],
+      "server": 5,
+      "client": 5,
+      "server_flags": 3,
+      "client_flags": 3,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 0,
+      "objects_disposed": 3
+    },
+    {
+      "step": "clear before stop",
+      "events": [
+        94,
+        66
+      ],
+      "server": 0,
+      "client": 5,
+      "server_flags": 0,
+      "client_flags": 1,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 0,
+      "objects_disposed": 3,
+      "model": 0,
+      "lookups": [],
+      "next_bank": 0
+    },
+    {
+      "step": "stop without model",
+      "events": [
+        94
+      ],
+      "server": 0,
+      "client": 5,
+      "server_flags": 0,
+      "client_flags": 1,
+      "owned": 1,
+      "external": 0,
+      "trees_freed": 0,
+      "objects_disposed": 3
+    },
+    {
+      "step": "dispose",
+      "events": [
+        146,
+        105,
+        90
+      ],
+      "server": 0,
+      "client": 0,
+      "server_flags": 0,
+      "client_flags": 0,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 1,
+      "objects_disposed": 4
+    }
+  ]
+}

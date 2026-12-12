@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 406,
+  "last_completed_development_iteration": 407,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 342,
+    "completed_iterations_since_anchor": 343,
     "next_full_training_window": [
       70,
       72
@@ -213,6 +213,51 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_script_model_ownership": {
+    "iteration": 407,
+    "experiment": "E0409",
+    "status": "UNAPPLIED_SCRIPT_MODEL_OWNERSHIP_ABI80",
+    "evidence": "evidence/iteration-0407/README.md",
+    "game_abi": 80,
+    "cgame_abi": 59,
+    "native_import": 1033,
+    "request_result_bytes": [
+      120,
+      32
+    ],
+    "game_tus": 60,
+    "engine_tus_including_libraries": 196,
+    "original_steps": 17,
+    "original_offsets": [
+      40,
+      89,
+      89,
+      89
+    ],
+    "areas": [
+      0,
+      1,
+      1,
+      1
+    ],
+    "per_vm_physical_entries_by_case": [
+      13,
+      5,
+      4
+    ],
+    "late_model_ticks": 6,
+    "late_model_links": 7,
+    "plain_x86": true,
+    "asan_x86": true,
+    "history_regression": true,
+    "engine_tree_slot_array_bytes": 83968,
+    "controlled": "Spawn fields, generation tables, final node count, link leaf, configstrings, forward VM entry, script work, FS and unrelated frame work. Actual GAME registration, Session, reverse dispatch, model and tree paths.",
+    "live_map_provider_connected": false,
+    "active_src_changed": false,
+    "game_rerun": false,
+    "prone_cause_proven": false,
+    "next": "MAP_DEFINITION_PRUNING_IDENTITY_AND_COMMITTED_VEHICLE_TOPOLOGY"
   },
   "latest_paired_tree_frame": {
     "iteration": 406,
