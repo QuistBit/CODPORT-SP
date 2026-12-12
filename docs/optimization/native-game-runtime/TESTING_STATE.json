@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 377,
+  "last_completed_development_iteration": 378,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 313,
+    "completed_iterations_since_anchor": 314,
     "next_full_training_window": [
       70,
       72
@@ -180,6 +180,19 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_native_actor_route_graph": {
+    "iteration": 378,
+    "experiment": "E0380",
+    "status": "UNAPPLIED_GRAPH_ROUTE_REVISION_X86_ASAN",
+    "graph_owner_cases_per_configuration": 17,
+    "route_regression_cases_per_configuration": 26,
+    "paired_search_cases_per_configuration": 6,
+    "paired_query_length_and_cache_cases_per_configuration": 10,
+    "game_translation_units": 60,
+    "game_abi": 78,
+    "next": "CONNECT_REAL_ACTOR_PATH_AND_SENTIENT_CACHE_STORAGE_BEFORE_5D8C0_5DB80",
+    "evidence": "evidence/iteration-0378/README.md"
   },
   "latest_native_actor_path_owners": {
     "iteration": 377,
