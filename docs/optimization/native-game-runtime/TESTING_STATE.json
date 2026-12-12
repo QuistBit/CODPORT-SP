@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 421,
+  "last_completed_development_iteration": 422,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 357,
+    "completed_iterations_since_anchor": 358,
     "next_full_training_window": [
       70,
       72
@@ -224,6 +224,40 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_actor_explicit_stop": {
+    "iteration": 422,
+    "experiment": "E0424",
+    "status": "UNAPPLIED_EXPLICIT_STOP_AND_EXIT_RELEASE_CONTROLLED_OUTER_GATES",
+    "evidence": "evidence/iteration-0422/README.md",
+    "base": "E0423",
+    "candidate": {
+      "bytes": 242997,
+      "sha256": "f58113a36a06b42c9437ec27aad2fedcf11f8683a8f3593501b4a631be62e105"
+    },
+    "comparisons": {
+      "components_per_vector": 12,
+      "native_leaf_parent_vectors": 5,
+      "native_state_transitions": 2,
+      "per_vm_cases": 55
+    },
+    "backends": 2,
+    "x86_equal_asan": true,
+    "native_exit_before_enter_resume": true,
+    "explicit_stop_preserves_sibling": true,
+    "reused_slot_preserved": true,
+    "controller_outer_admission_controlled": true,
+    "game": {
+      "bytes": 4253184,
+      "sha256": "181d80b8fcfbda5b5d906122d1f46e7683e3d24f1751b6e336373c4aace23fba"
+    },
+    "game_tus": 60,
+    "game_abi": 82,
+    "cgame_abi": 59,
+    "game_profile_selected": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "next": "ACTOR_ORDINARY_CLOCK_NAMED_SET_AND_BOOTSTRAP_PHASE"
   },
   "latest_direct_actor_record_commit": {
     "iteration": 421,

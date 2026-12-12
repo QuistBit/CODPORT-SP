@@ -1,5 +1,11 @@
 # Задачи Native Campaign Restoration
 
+**IN_PROGRESS · Именованный SET и источник часов обычного Actor.** [E0424](evidence/iteration-0422/README.md)
+
+Продолжить от build/native-game-runtime/iteration-0422/candidate-src и prepare.py. Проверить именованный SET из ActorNormalConstruct через ActorScriptedMutateMode на обычных часах. ActorLocomotionMutate пока отвергает сочетание SET и notify. Сопоставить C1AGFL14_Set и ActorXAnimStageCommand с 109 для конструктора и остановки. Разделить обычный SET без имени, restart для циклов и снятие поколения, проверить именованных родителей, partial, доставку и смену размещения. Не открывать произвольный SET сценария. Связать прежний допуск G_Cod1ActorBootstrapPlacedMatch с реальной фазой и общим поставщиком ресурсов.
+
+Проверить реальные внешние условия G_Cod1ActorSelectWithCleanup и полный путь замены InstructorReplaceRow. Профиль g_cod1_gsc_test.c ещё не выбирает gsc_session_select_map_scripted_pair и gsc_session_select_map_scripted_stop. Нужен общий допуск для карт без новых исключений, при сохранении проверок контроллера. После устранения причины провести адресный запуск исходного MAIN Pathfinder, естественную цепочку, ревизию совместимости, последовательную интеграцию и сборку. Сохраняются аудит NPC, различение partial/resume и повторной работы, проверка движения 20067AE0, видимости обеих анимаций и банков E0422.
+
 **IN_PROGRESS · Общие выход из состояния 9 и явная остановка Actor.** [E0423](evidence/iteration-0421/README.md)
 
 Продолжить от build/native-game-runtime/iteration-0421/candidate-src и prepare_final.py. Проверить очередь 9 при смене состояния и явном stop. Сопоставить вызовы освобождения в 20057610 и снятия имени через 109 в 20036F60 с G_Cod1ActorSelectWithCleanup, ActorNormalRetire, будущим стеком и обработкой имени. Установить порядок аргументов 109, снятия владельца и callback. Включить смену размещения, отсутствие записи, отказ после callback, затухание, сохранение фазы и notify. Не переносить полный stop в выход. Прямой вход при уже принятом префиксе пока закрыт. Восстановить общее владение без ограничений по карте, сохранив допуски контроллера.
