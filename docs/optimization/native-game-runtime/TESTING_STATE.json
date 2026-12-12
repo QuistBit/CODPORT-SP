@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 422,
+  "last_completed_development_iteration": 423,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 358,
+    "completed_iterations_since_anchor": 359,
     "next_full_training_window": [
       70,
       72
@@ -224,6 +224,49 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_actor_record_clock": {
+    "iteration": 423,
+    "experiment": "E0425",
+    "status": "UNAPPLIED_ORDINARY_RECORD_CLOCK_AND_SET109_CONTROLLED_SELECTION",
+    "evidence": "evidence/iteration-0423/README.md",
+    "base": "E0424",
+    "candidate": {
+      "bytes": 242997,
+      "sha256": "2add8bfeab96f0649e73166aa4c789bf7ae60608c0a33c8d6a56196a898f59a5"
+    },
+    "comparisons": {
+      "components_per_vector": 15,
+      "native_leaf_parent_vectors": 8,
+      "per_vm_cases": 66,
+      "untouched_nonloop_reference": {
+        "bytes": 2748,
+        "sha256": "6f65721eae4d78aaaa50e0e3d184b452d62213714d562dcd93f915ec773efc60"
+      }
+    },
+    "backends": 2,
+    "x86_equal_asan": true,
+    "ordinary_selection_controlled": true,
+    "partial_packets_unchanged_loop": [
+      1,
+      0
+    ],
+    "partial_packets_unchanged_nonloop": [
+      1,
+      1
+    ],
+    "vm_wake_measured": false,
+    "game": {
+      "bytes": 4255232,
+      "sha256": "7c6da9b70ac2f73cc5f7a9bf90e367f8859b34326c754c9419d6a1e1879c00e8"
+    },
+    "game_tus": 60,
+    "game_abi": 82,
+    "cgame_abi": 59,
+    "game_profile_selected": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "next": "ACTOR_RECORD_GENERAL_FRAME_DRAIN_BOOTSTRAP_PHASE"
   },
   "latest_actor_explicit_stop": {
     "iteration": 422,
