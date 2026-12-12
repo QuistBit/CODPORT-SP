@@ -1,0 +1,122 @@
+{
+  "parent": "aa4607936680986bc2718af898f9511af27567e3",
+  "src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+  "composition": "E0377 plus separate E0378 unapplied patch",
+  "candidate_source_inputs": 1897,
+  "changed_input_raw_bytes": {
+    "src/game/bg_cod1_path_search.h": {
+      "bytes": 5252,
+      "sha256": "9984d967b559a7ca08c6a007d976b8140c8d80defc3a9ae2c29ea2b0dfe1efc5"
+    },
+    "src/game/bg_cod1_node_reachable.h": {
+      "bytes": 6107,
+      "sha256": "2b586cd64752ec3a50cf64e0e2ed485bd7008c658e4228d63cbdb2698aaeabf7"
+    },
+    "src/game/bg_cod1_path_navigation.h": {
+      "bytes": 11960,
+      "sha256": "ddd576625003d7ae3a662a818aa80264c97c09605b1d60fd1c0e4082ed848236"
+    }
+  },
+  "game": {
+    "units": 60,
+    "project_count": 1022,
+    "toolchain_count": 128,
+    "project_file_sha256_index": {
+      "bytes": 141017,
+      "sha256": "a5809f9ea0fdbf1c32f5058c2927a839fea03847fbdd69bb7c9d8e1bceca110b"
+    },
+    "direct_project_inputs": {
+      "src/game/bg_cod1_node_reachable.h": {
+        "bytes": 6107,
+        "sha256": "2b586cd64752ec3a50cf64e0e2ed485bd7008c658e4228d63cbdb2698aaeabf7"
+      },
+      "src/game/bg_cod1_path_navigation.h": {
+        "bytes": 11960,
+        "sha256": "ddd576625003d7ae3a662a818aa80264c97c09605b1d60fd1c0e4082ed848236"
+      },
+      "src/game/bg_cod1_path_search.h": {
+        "bytes": 5252,
+        "sha256": "9984d967b559a7ca08c6a007d976b8140c8d80defc3a9ae2c29ea2b0dfe1efc5"
+      }
+    },
+    "warnings": 2090,
+    "warnings_C4013": 0,
+    "game_dll": {
+      "bytes": 4093440,
+      "sha256": "fb97c940d9205c505a597db43209c962b6eb839390814337820581f9b8e9dfb7"
+    },
+    "abi": 78
+  },
+  "components": {
+    "route-plain": {
+      "units": 1,
+      "project_count": 10,
+      "toolchain_count": 23,
+      "project_file_sha256_index": {
+        "bytes": 1833,
+        "sha256": "c99c3a8c0f7a2f7bfe3e3868c05831d0e43537fc36aab66b5b624509b662f31c"
+      },
+      "direct_project_inputs": {
+        "build/native-game-runtime/iteration-0376/actor_route_probe.c": {
+          "bytes": 11691,
+          "sha256": "9ba2ff403e6dca0e02ef39bf6c0e0c1c46016db8cfb36bd5c318bdd3f695e8b4"
+        },
+        "build/native-game-runtime/iteration-0376/candidate-src/src/game/bg_cod1_node_reachable.h": {
+          "bytes": 6107,
+          "sha256": "2b586cd64752ec3a50cf64e0e2ed485bd7008c658e4228d63cbdb2698aaeabf7"
+        },
+        "build/native-game-runtime/iteration-0376/candidate-src/src/game/bg_cod1_path_navigation.h": {
+          "bytes": 11960,
+          "sha256": "ddd576625003d7ae3a662a818aa80264c97c09605b1d60fd1c0e4082ed848236"
+        },
+        "build/native-game-runtime/iteration-0376/candidate-src/src/game/bg_cod1_path_search.h": {
+          "bytes": 5252,
+          "sha256": "9984d967b559a7ca08c6a007d976b8140c8d80defc3a9ae2c29ea2b0dfe1efc5"
+        }
+      },
+      "binary": {
+        "bytes": 50688,
+        "sha256": "34eec7af23861f188b062dc658c6df6d703fd8a80ee2b6b8a749be39604a932c"
+      }
+    },
+    "route-asan": {
+      "units": 1,
+      "project_count": 10,
+      "toolchain_count": 23,
+      "project_file_sha256_index": {
+        "bytes": 1833,
+        "sha256": "c99c3a8c0f7a2f7bfe3e3868c05831d0e43537fc36aab66b5b624509b662f31c"
+      },
+      "direct_project_inputs": {
+        "build/native-game-runtime/iteration-0376/actor_route_probe.c": {
+          "bytes": 11691,
+          "sha256": "9ba2ff403e6dca0e02ef39bf6c0e0c1c46016db8cfb36bd5c318bdd3f695e8b4"
+        },
+        "build/native-game-runtime/iteration-0376/candidate-src/src/game/bg_cod1_node_reachable.h": {
+          "bytes": 6107,
+          "sha256": "2b586cd64752ec3a50cf64e0e2ed485bd7008c658e4228d63cbdb2698aaeabf7"
+        },
+        "build/native-game-runtime/iteration-0376/candidate-src/src/game/bg_cod1_path_navigation.h": {
+          "bytes": 11960,
+          "sha256": "ddd576625003d7ae3a662a818aa80264c97c09605b1d60fd1c0e4082ed848236"
+        },
+        "build/native-game-runtime/iteration-0376/candidate-src/src/game/bg_cod1_path_search.h": {
+          "bytes": 5252,
+          "sha256": "9984d967b559a7ca08c6a007d976b8140c8d80defc3a9ae2c29ea2b0dfe1efc5"
+        }
+      },
+      "binary": {
+        "bytes": 113664,
+        "sha256": "d51668024773fb9c160d7c6f8d858ae1ee8a5e41830fc9d3f181beef52f9160b"
+      }
+    }
+  },
+  "retail_actor_route_cases": 14,
+  "retail_constrained_search_cases": 6,
+  "candidate_route_cases_per_configuration": 26,
+  "paired_search_cases_per_configuration": 6,
+  "paired_query_length_and_cache_cases_per_configuration": 10,
+  "hardware_game_fps": null,
+  "qualification": "component and configured GAME ABI"
+}

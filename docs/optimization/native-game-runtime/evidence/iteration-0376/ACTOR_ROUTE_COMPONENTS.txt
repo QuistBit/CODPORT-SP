@@ -1,0 +1,37 @@
+ACTOR_ROUTE existing_goal_retained action=1 path=2 via=-1 start_query=0 goal_query=0 sight=0 trace=0 cache=0/1/0 expanded=0 relaxed=0
+ACTOR_ROUTE truncated_more_than_quarter action=1 path=3 via=-1 start_query=0 goal_query=0 sight=0 trace=0 cache=0/1/0 expanded=0 relaxed=0
+ACTOR_ROUTE truncated_exact_quarter action=2 path=3 via=1 start_query=0 goal_query=1 sight=0 trace=2 cache=0/1/0 expanded=2 relaxed=3
+ACTOR_ROUTE z_change action=2 path=3 via=1 start_query=0 goal_query=1 sight=0 trace=2 cache=0/1/0 expanded=2 relaxed=3
+ACTOR_ROUTE caller_allows_z_change action=1 path=2 via=-1 start_query=0 goal_query=0 sight=0 trace=0 cache=0/1/0 expanded=0 relaxed=0
+ACTOR_ROUTE attachment_clears_path action=3 path=0 via=-1 start_query=0 goal_query=0 sight=0 trace=0 cache=0/1/0 expanded=0 relaxed=0
+ACTOR_ROUTE cold_no_node action=0 path=0 via=-1 start_query=1 goal_query=0 sight=0 trace=0 cache=-1/1/1 expanded=0 relaxed=0
+ACTOR_ROUTE cold_reachable_start action=2 path=3 via=1 start_query=1 goal_query=1 sight=0 trace=2 cache=0/1/0 expanded=2 relaxed=3
+ACTOR_ROUTE cold_geometric_start action=2 path=3 via=1 start_query=1 goal_query=1 sight=4 trace=2 cache=0/1/1 expanded=2 relaxed=3
+ACTOR_ROUTE replacement_goal_missing action=0 path=0 via=-1 start_query=0 goal_query=1 sight=0 trace=0 cache=0/1/0 expanded=0 relaxed=0
+ACTOR_ROUTE cheaper_outside_rejected action=2 path=3 via=2 start_query=0 goal_query=1 sight=0 trace=2 cache=0/1/0 expanded=2 relaxed=2
+ACTOR_ROUTE cheap_node_on_plane_is_eligible action=2 path=3 via=1 start_query=0 goal_query=1 sight=0 trace=2 cache=0/1/0 expanded=2 relaxed=3
+ACTOR_ROUTE planes_can_leave_no_route action=0 path=0 via=-1 start_query=0 goal_query=1 sight=0 trace=0 cache=0/1/0 expanded=1 relaxed=0
+ACTOR_ROUTE team_blocks_inside_before_cost action=0 path=0 via=-1 start_query=0 goal_query=1 sight=0 trace=0 cache=0/1/0 expanded=1 relaxed=0
+ACTOR_ROUTE team_blocks_cheapest_even_when_plane_allows action=2 path=3 via=2 start_query=0 goal_query=1 sight=0 trace=2 cache=0/1/0 expanded=2 relaxed=2
+ACTOR_ROUTE second_plane_eliminates_only_detour action=0 path=0 via=-1 start_query=0 goal_query=1 sight=0 trace=0 cache=0/1/0 expanded=1 relaxed=0
+ACTOR_ROUTE outside_goal_prevents_solve action=0 path=0 via=-1 start_query=0 goal_query=1 sight=0 trace=0 cache=0/1/0 expanded=0 relaxed=0
+ACTOR_ROUTE outside_cached_start_prevents_solve action=0 path=0 via=-1 start_query=0 goal_query=1 sight=0 trace=0 cache=0/1/0 expanded=0 relaxed=0
+ACTOR_ROUTE rejected_sight no_publication=1
+ACTOR_ROUTE rejected_physics no_publication=1
+ACTOR_ROUTE reuse_without_graph_or_callbacks no_path_write=1
+ACTOR_ROUTE linked_without_graph_or_callbacks clear=1
+ACTOR_ROUTE retask_refuses_negotiation action=0 path=0 via=-1 start_query=0 goal_query=1 sight=0 trace=0 cache=0/1/0 expanded=2 relaxed=3
+ACTOR_ROUTE ordinary_request_allows_negotiation action=2 path=3 via=1 start_query=0 goal_query=1 sight=0 trace=2 cache=0/1/0 expanded=2 relaxed=3
+ACTOR_ROUTE retained_skips_route_graph_scan action=1 path=2 via=-1 start_query=0 goal_query=0 sight=0 trace=0 cache=0/1/0 expanded=0 relaxed=0
+ACTOR_ROUTE mismatched_graph refused_before_query=1
+PAIRED_SEARCH cheaper_outside_rejected nodes=0,2,3 expanded=2 relaxed=2
+PAIRED_SEARCH cheap_node_on_plane_is_eligible nodes=0,1,3 expanded=2 relaxed=3
+PAIRED_SEARCH planes_can_leave_no_route nodes=- expanded=1 relaxed=0
+PAIRED_SEARCH team_blocks_inside_before_cost nodes=- expanded=1 relaxed=0
+PAIRED_SEARCH team_blocks_cheapest_even_when_plane_allows nodes=0,2,3 expanded=2 relaxed=2
+PAIRED_SEARCH second_plane_eliminates_only_detour nodes=- expanded=1 relaxed=0
+PASS native Actor navigation cases=26 paired_search=6
+
+PASS paired retail port graph chains=6 and query/count/cache comparisons=10 in x86 and ASan
+
+PASS configured GAME ABI=78 paired location request=64 result=112 point=28 calls=0

@@ -1,0 +1,218 @@
+{
+  "original_game_sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "goal_reuse_squared_epsilon": 0.0010000000474974513,
+  "scope": "Actual 52160, 61570, 52A30, 735D0, 5FF40, 60120, 601B0 and 60010. Actor plane extraction runs through actual 6B4C0. Progress clearing, geometric and reachable node selection, and the final A* path builder are controlled.",
+  "cases": {
+    "existing_close_goal_no_search": {
+      "calls": [],
+      "path_lengths": [
+        2,
+        2
+      ],
+      "cache_flags": [
+        1,
+        0
+      ]
+    },
+    "z_only_change_replans": {
+      "calls": [
+        "discard_prior",
+        "clear_path_progress",
+        "local_start_query",
+        "find_goal_node",
+        "solve_ordinary"
+      ],
+      "path_lengths": [
+        3,
+        6
+      ],
+      "cache_flags": [
+        1,
+        0
+      ]
+    },
+    "truncated_more_than_quarter_retained": {
+      "calls": [],
+      "path_lengths": [
+        3,
+        8
+      ],
+      "cache_flags": [
+        1,
+        0
+      ]
+    },
+    "truncated_quarter_replans": {
+      "calls": [
+        "discard_prior",
+        "clear_path_progress",
+        "local_start_query",
+        "find_goal_node",
+        "solve_ordinary"
+      ],
+      "path_lengths": [
+        3,
+        6
+      ],
+      "cache_flags": [
+        1,
+        0
+      ]
+    },
+    "linked_entity_clears_path": {
+      "calls": [
+        "clear_path_progress"
+      ],
+      "path_lengths": [
+        0,
+        0
+      ],
+      "cache_flags": [
+        1,
+        0
+      ]
+    },
+    "cold_node_search_no_result": {
+      "calls": [
+        "local_start_query",
+        "find_start_node"
+      ],
+      "path_lengths": [
+        0,
+        0
+      ],
+      "cache_flags": [
+        1,
+        1
+      ]
+    },
+    "cache_rebuild_finds_reachable_start": {
+      "calls": [
+        "local_start_query",
+        "find_start_node",
+        "find_goal_node",
+        "solve_ordinary"
+      ],
+      "path_lengths": [
+        3,
+        6
+      ],
+      "cache_flags": [
+        1,
+        0
+      ]
+    },
+    "cold_cache_keeps_geometric_fallback": {
+      "calls": [
+        "local_start_query",
+        "find_start_node",
+        "find_goal_node",
+        "solve_ordinary"
+      ],
+      "path_lengths": [
+        3,
+        6
+      ],
+      "cache_flags": [
+        1,
+        1
+      ]
+    },
+    "cached_node_route_without_prior_path": {
+      "calls": [
+        "local_start_query",
+        "find_goal_node",
+        "solve_ordinary"
+      ],
+      "path_lengths": [
+        3,
+        6
+      ],
+      "cache_flags": [
+        1,
+        0
+      ]
+    },
+    "path_replacement_has_no_reachable_goal": {
+      "calls": [
+        "discard_prior",
+        "clear_path_progress",
+        "local_start_query",
+        "find_goal_node"
+      ],
+      "path_lengths": [
+        0,
+        0
+      ],
+      "cache_flags": [
+        1,
+        0
+      ]
+    },
+    "local_constraint_includes_goal_on_plane": {
+      "calls": [
+        "local_start_query",
+        "find_goal_node",
+        "check_start_plane",
+        "check_goal_plane",
+        "solve_constrained"
+      ],
+      "path_lengths": [
+        3,
+        6
+      ],
+      "cache_flags": [
+        1,
+        0
+      ]
+    },
+    "sparse_actor_slots_still_keep_plane_order": {
+      "calls": [
+        "local_start_query",
+        "find_goal_node",
+        "check_start_plane",
+        "check_goal_plane",
+        "solve_constrained"
+      ],
+      "path_lengths": [
+        3,
+        6
+      ],
+      "cache_flags": [
+        1,
+        0
+      ]
+    },
+    "local_constraint_rejects_goal_beyond_plane": {
+      "calls": [
+        "local_start_query",
+        "find_goal_node",
+        "check_start_plane",
+        "check_goal_plane"
+      ],
+      "path_lengths": [
+        0,
+        0
+      ],
+      "cache_flags": [
+        1,
+        0
+      ]
+    },
+    "local_constraint_rejects_start_first": {
+      "calls": [
+        "local_start_query",
+        "find_goal_node",
+        "check_start_plane"
+      ],
+      "path_lengths": [
+        0,
+        0
+      ],
+      "cache_flags": [
+        1,
+        0
+      ]
+    }
+  }
+}
