@@ -1,0 +1,175 @@
+{
+  "game": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "engine": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+  "nodes": 16,
+  "allocation_bytes": [
+    138
+  ],
+  "controlled": "Model index changes with one dummy descriptor, same constructor and allocation boundaries as exchange.py",
+  "created": [
+    2,
+    3,
+    4,
+    5
+  ],
+  "disposed": [
+    3,
+    2,
+    4,
+    5
+  ],
+  "rows": [
+    {
+      "step": "empty pool",
+      "events": [],
+      "server": 0,
+      "client": 0,
+      "server_flags": 0,
+      "client_flags": 0,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 0,
+      "objects_disposed": 0
+    },
+    {
+      "step": "initial association",
+      "events": [
+        145,
+        89,
+        94,
+        92
+      ],
+      "server": 2,
+      "client": 0,
+      "server_flags": 2,
+      "client_flags": 0,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 0,
+      "objects_disposed": 0
+    },
+    {
+      "step": "initial ownership",
+      "events": [
+        146
+      ],
+      "server": 2,
+      "client": 2,
+      "server_flags": 3,
+      "client_flags": 3,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 0,
+      "objects_disposed": 0
+    },
+    {
+      "step": "model change with client retained",
+      "events": [
+        94,
+        92
+      ],
+      "server": 3,
+      "client": 2,
+      "server_flags": 2,
+      "client_flags": 1,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 0,
+      "objects_disposed": 0,
+      "offset": 89,
+      "next_bank": 0
+    },
+    {
+      "step": "second model change before transfer",
+      "events": [
+        94,
+        92
+      ],
+      "server": 4,
+      "client": 2,
+      "server_flags": 2,
+      "client_flags": 1,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 0,
+      "objects_disposed": 1,
+      "offset": 89,
+      "next_bank": 0
+    },
+    {
+      "step": "transfer surviving object",
+      "events": [
+        146
+      ],
+      "server": 4,
+      "client": 4,
+      "server_flags": 3,
+      "client_flags": 3,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 0,
+      "objects_disposed": 2
+    },
+    {
+      "step": "model change after transfer",
+      "events": [
+        94,
+        92
+      ],
+      "server": 5,
+      "client": 4,
+      "server_flags": 2,
+      "client_flags": 1,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 0,
+      "objects_disposed": 2,
+      "offset": 40,
+      "next_bank": 1
+    },
+    {
+      "step": "transfer back",
+      "events": [
+        146
+      ],
+      "server": 5,
+      "client": 5,
+      "server_flags": 3,
+      "client_flags": 3,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 0,
+      "objects_disposed": 3
+    },
+    {
+      "step": "remove",
+      "events": [
+        94
+      ],
+      "server": 0,
+      "client": 5,
+      "server_flags": 0,
+      "client_flags": 1,
+      "owned": 1,
+      "external": 0,
+      "trees_freed": 0,
+      "objects_disposed": 3
+    },
+    {
+      "step": "last client releases",
+      "events": [
+        146,
+        105,
+        90
+      ],
+      "server": 0,
+      "client": 0,
+      "server_flags": 0,
+      "client_flags": 0,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 1,
+      "objects_disposed": 4
+    }
+  ]
+}

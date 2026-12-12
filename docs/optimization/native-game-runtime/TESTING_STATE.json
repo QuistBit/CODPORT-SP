@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 403,
+  "last_completed_development_iteration": 404,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 339,
+    "completed_iterations_since_anchor": 340,
     "next_full_training_window": [
       70,
       72
@@ -213,6 +213,29 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_map_entity_tree_route": {
+    "iteration": 404,
+    "experiment": "E0406",
+    "status": "UNAPPLIED_MAP_TREE_ROUTE_AND_DOBJ_BANK_EXCHANGE",
+    "original_exchange_steps": 17,
+    "original_same_tree_objects": 4,
+    "original_size_cases": 10,
+    "controlled": "Original VM inputs, model descriptors, allocator, geometry after DObj bank setup and active node state. Port synthetic script, VFS, entity, map certificate and receiving host. Two original ATR inputs.",
+    "public_session": true,
+    "vm_backends": 2,
+    "cases_per_backend": 12,
+    "success_calls_per_backend": 5,
+    "plain_x86": true,
+    "asan_x86": true,
+    "game_translation_units": 60,
+    "game_abi": 78,
+    "active_src_changed": false,
+    "port_dynamic_dobj_connected": false,
+    "game_rerun": false,
+    "prone_cause_proven": false,
+    "next": "ENTITY_TREE_DOBJ_GENERATION_BANKS_AND_TRANSFER",
+    "evidence": "evidence/iteration-0404/README.md"
   },
   "latest_entity_tree_assignment": {
     "iteration": 403,
