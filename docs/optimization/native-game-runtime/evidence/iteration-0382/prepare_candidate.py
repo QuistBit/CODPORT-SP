@@ -7,7 +7,7 @@ import subprocess
 ROOT=Path.cwd()
 WORK=Path("build/native-game-runtime/iteration-0382")
 EVIDENCE=Path(__file__).resolve().parent
-FILES=("actor_bounce_route_probe.c","extract_actor_bounce_route.py","build_actor_bounce_route_probe.cmd",
+FILES=("actor_bounce_route_probe.c","extract_actor_bounce_route.py","build_actor_bounce_route.cmd",
        "build_game_verified.cmd","build_game_abi.cmd")
 
 
