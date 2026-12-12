@@ -101,12 +101,13 @@
         "think"
       ],
       "evidence": [
-        "../ACTOR_ARCHITECTURE_AUDIT.md#anim"
+        "../ACTOR_ARCHITECTURE_AUDIT.md#anim",
+        "../native-game-runtime/evidence/iteration-0403/README.md"
       ],
-      "functional": "частичные свидетельства",
-      "architecture": "полная сверка открыта",
-      "integration": "требует проверки рабочего дерева",
-      "game_acceptance": "требует адресных игровых свидетельств"
+      "functional": "На стенде проверены сохранение динамического дерева при повторном выборе и редукция команд состояния 9.",
+      "architecture": "Разделены привязка дерева, очередь Actor, init и прямой запуск. В обычном профиле карты нужен владелец динамического дерева и независимая аренда Session.",
+      "integration": "E0405 в отдельном кандидате. Рабочий src прежний.",
+      "game_acceptance": "Именное событие модели и остановка Actor в игре открыты. Причина двойного prone не установлена."
     },
     {
       "id": "actor-prediction",

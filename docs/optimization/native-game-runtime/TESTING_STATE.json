@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 402,
+  "last_completed_development_iteration": 403,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 338,
+    "completed_iterations_since_anchor": 339,
     "next_full_training_window": [
       70,
       72
@@ -213,6 +213,31 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_entity_tree_assignment": {
+    "iteration": 403,
+    "experiment": "E0405",
+    "status": "UNAPPLIED_ENTITY_TREE_AND_SCRIPTED_OWNERS",
+    "original_game_cases": 33,
+    "original_game_methods": 5,
+    "controlled": "VM, ENGINE, constructor, refresh and free. Port component uses GAME function bodies with controlled surrounding services.",
+    "baseline_advance_publish": [
+      5,
+      4
+    ],
+    "candidate_advance_publish": [
+      3,
+      3
+    ],
+    "plain_x86": true,
+    "asan_x86": true,
+    "game_translation_units": 60,
+    "game_abi": 78,
+    "active_src_changed": false,
+    "game_rerun": false,
+    "prone_cause_proven": false,
+    "next": "ENTITY_TREE_MAP_OWNERSHIP_AND_SESSION_SCOPE",
+    "evidence": "evidence/iteration-0403/README.md"
   },
   "latest_actor_manual_method": {
     "iteration": 402,
