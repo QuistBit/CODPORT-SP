@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 413,
+  "last_completed_development_iteration": 414,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 349,
+    "completed_iterations_since_anchor": 350,
     "next_full_training_window": [
       70,
       72
@@ -213,6 +213,36 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_script_model_before_tree": {
+    "iteration": 414,
+    "experiment": "E0416",
+    "status": "UNAPPLIED_SCRIPT_MODEL_BEFORE_TREE",
+    "evidence": "evidence/iteration-0414/README.md",
+    "game_abi": 80,
+    "cgame_abi": 59,
+    "game_tus": 60,
+    "engine_tus": 196,
+    "backends": 2,
+    "cases_per_backend": 11,
+    "port_dobj_before_tree": true,
+    "model_requests_before_attach": 1,
+    "links_including_spawn": 2,
+    "additional_loads_on_attach": 0,
+    "model_only_transfer": true,
+    "retire_during_load": [
+      4,
+      10
+    ],
+    "field_links_after_two_births": 4,
+    "x86_asan": true,
+    "live_scripted_provider": false,
+    "actual_waiter": false,
+    "controlled": "Diagnostic GSC, configstrings, link observer and physical frame fixture. Real model load, allocation, VM, Session, server and client bank transfer. E0415 handler remains test-owned. No rendered client, Actor, map or CPU result.",
+    "active_src_changed": false,
+    "game_rerun": false,
+    "prone_cause_proven": false,
+    "next": "ENGINE_TREE_NODES_AND_VM_NOTIFY_OWNER_BEFORE_SCRIPTED_ACTIVATION"
   },
   "latest_entity_scripted_vm": {
     "iteration": 413,
