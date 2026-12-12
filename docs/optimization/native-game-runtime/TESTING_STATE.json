@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 391,
+  "last_completed_development_iteration": 392,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 327,
+    "completed_iterations_since_anchor": 328,
     "next_full_training_window": [
       70,
       72
@@ -202,6 +202,28 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_actor_prediction_fields": {
+    "iteration": 392,
+    "experiment": "E0394",
+    "status": "UNAPPLIED_ACTOR_CATEGORY_AND_RESERVE_FIELDS_COMPONENT",
+    "plain_x86": true,
+    "asan_x86": true,
+    "vm_backends": 2,
+    "cases_per_backend": 3,
+    "retail_same_source": 6,
+    "retail_restart_prefixes": 2,
+    "angle_setters": 2,
+    "transfer_bytes": 382,
+    "opaque_bytes": 4,
+    "typed_method": false,
+    "controlled": "cursor, pool inputs, setorigin reserve initiator, error sink",
+    "game_translation_units": 60,
+    "game_abi": 78,
+    "active_src_changed": false,
+    "game_rerun": false,
+    "next": "ACTOR_TYPED_BEGIN_END_VM_SESSION_GAME",
+    "evidence": "evidence/iteration-0392/README.md"
   },
   "latest_actor_prediction_frame": {
     "iteration": 391,
