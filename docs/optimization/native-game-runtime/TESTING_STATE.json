@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 385,
+  "last_completed_development_iteration": 386,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 321,
+    "completed_iterations_since_anchor": 322,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,17 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 386,
+    "experiment": "E0388",
+    "status": "UNAPPLIED_DIRECT_DESCRIPTOR_RUNTIME_PREPARATION_STOPPED_ACTOR_TELEPORT",
+    "map_loaded": true,
+    "original_script_started": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "animscripts/cover_crouch:82 unsupported Actor teleport",
+    "evidence": "evidence/iteration-0386/PATHFINDER_METHOD_ADMISSION.json"
+  },
+  "pathfinder_start_e0339": {
     "iteration": 337,
     "experiment": "E0339",
     "status": "DIRECT_NATIVE_PROVIDER_ADMITTED_ACTOR_GRENADE_NATIVE_PENDING",
@@ -180,6 +191,20 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_actor_grenade_script_methods": {
+    "iteration": 386,
+    "experiment": "E0388",
+    "status": "UNAPPLIED_EXACT_VM_SESSION_GAME_ACTOR_TRANSPORT",
+    "transport_cases_per_configuration": 12,
+    "physical_cases_per_configuration": 13,
+    "retail_snapshot_flag_cases": 6,
+    "game_translation_units": 60,
+    "engine_translation_units": 62,
+    "game_abi": 78,
+    "direct_pathfinder": "RUNTIME_PREPARATION_ADVANCED_TO_ACTOR_TELEPORT",
+    "next": "RECONSTRUCT_ACTOR_TELEPORT_AND_HELD_SNAPSHOT_OWNERSHIP",
+    "evidence": "evidence/iteration-0386/README.md"
   },
   "latest_actor_grenade_script_contract": {
     "iteration": 385,

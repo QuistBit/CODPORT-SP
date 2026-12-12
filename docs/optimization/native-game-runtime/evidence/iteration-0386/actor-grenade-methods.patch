@@ -1,0 +1,799 @@
+diff --git a/src/game/cod1_gsc/gsc_fixture.c b/src/game/cod1_gsc/gsc_fixture.c
+--- a/src/game/cod1_gsc/gsc_fixture.c
++++ b/src/game/cod1_gsc/gsc_fixture.c
+@@ -187,7 +187,7 @@
+                     int keybinding_syntax, keybinding_mode;
+                     int computed_randomint_syntax, computed_randomint_mode;
+                     int actor_critical_selected,actor_presence_selected,attachment_queries_selected;int actor_drop_selected,native_animation_roots_selected,owned_numeric_delete_selected,flagged_all_restart_selected,flagged_all_selected;int r238_array_value_cow_selected,r239_mixed_scalar_equality_selected;int configured_precache_interval_selected;int r243_thread_start_selected,r243_same_bucket_wait_selected,r243_scripted_prefix_selected,r243_script_state_selected,r243_scripted_start_selected;
+-                    int declaration_items_selected;
++                    int declaration_items_selected, actor_grenade_selected;
+                     int delete_transactions_selected,grenade_items_selected,yaw_motion_selected,map_moveto_selected,actor_goal_selected,map_actor_goal_selected,carbine_items_selected;
+                     int turrets_selected;int turret_animations_selected,training_rigs_selected;int actor_animations_selected,map_actor_animations_selected;int actor_look_selected,map_actor_look_selected;int random_range_selected,float32_random_range_selected;int r232_source_float_selected,map_source_float_selected;int native_quoted_strings_selected;int function_admission_selected;uint64_t function_admission_token;int developer_selected,developer_value_only,map_developer_selected,map_developer_linking;GscDeveloperScriptSelection developer;
+                     int endon_selected,waittillmatch_selected,owned_wait_delivery_selected;
+@@ -336,6 +336,7 @@
+     GscEntityLinkHost entity_links;int entity_links_enabled;
+                     GscSpatialNativeHost spatial_natives;int spatial_natives_enabled,entity_coordinates_enabled;
+                     GscEntityMethodHost entity_methods; int entity_methods_enabled,entity_method_busy;
++                    GscActorGrenadeHost actor_grenade; int actor_grenade_enabled;
+                     GscSpawnerTeamMethodHost spawner_team;int spawner_team_enabled;
+                     GscActorCriticalHost actor_critical;int actor_critical_enabled;GscActorScriptStateHost r243_script_state;int r243_script_state_enabled;
+                     GscActorPresenceHost actor_presence;int actor_presence_enabled,actor_presence_busy;GscActorDropHost actor_drop;int actor_drop_enabled;
+@@ -1054,6 +1055,21 @@
+ int gsc_program_select_r228_training_opening(GscProgram *g){if(!g||g->invalid||g->linked||g->training_opening_selected||g->carbine_items_selected!=2)return 0;g->training_opening_selected=1;return 1;}
+ int gsc_program_select_r225_training_followup(GscProgram *g){if(!gsc_program_select_r222_carbine_items(g))return 0;g->carbine_items_selected=2;return 1;}
+ enum {ENTITY_METHOD_ACTOR_DROP=1301,ENTITY_METHOD_SCRIPTED_PREFIX=1401,ENTITY_METHOD_SCRIPT_STATE=1402,ENTITY_METHOD_SCRIPTED_START=1403};
++enum { ENTITY_METHOD_ACTOR_GRENADE_BASE = 1301 };
++static int actor_grenade_kind(int descriptor) {
++    return descriptor >= ENTITY_METHOD_ACTOR_GRENADE_BASE + GSC_ACTOR_GRENADE_CHECK &&
++        descriptor <= ENTITY_METHOD_ACTOR_GRENADE_BASE + GSC_ACTOR_GRENADE_THROW ?
++        descriptor - ENTITY_METHOD_ACTOR_GRENADE_BASE : 0;
++}
++static int actor_grenade_descriptor(const GscProgram *program, const char *name) {
++    const char *const names[] = {"checkgrenadethrow", "pickupgrenade", "throwgrenade"};
++    int i;
++    if (program->actor_grenade_selected)
++        for (i = 0; i < (int)(sizeof(names)/sizeof(names[0])); ++i)
++            if (callable_name_equal(program, name, names[i]))
++                return ENTITY_METHOD_ACTOR_GRENADE_BASE + GSC_ACTOR_GRENADE_CHECK + i;
++    return -1;
++}
+ enum {ENTITY_METHOD_ACTOR_LOOK_BASE=1200,ENTITY_METHOD_ACTOR_LOOK_LAST=1214};
+ static int actor_look_kind(int d){return d>ENTITY_METHOD_ACTOR_LOOK_BASE&&d<=ENTITY_METHOD_ACTOR_LOOK_LAST?d-ENTITY_METHOD_ACTOR_LOOK_BASE:0;}
+ static int actor_look_tag(int k){return k==GSC_ACTOR_LOOK_TAG_ANGLES||k==GSC_ACTOR_LOOK_TAG_ORIGIN;}
+@@ -1103,6 +1119,7 @@
+     if(g->r243_script_state_selected&&callable_name_equal(g,name,"trackscriptstate"))return ENTITY_METHOD_SCRIPT_STATE;
+     if(g->r243_scripted_prefix_selected&&callable_name_equal(g,name,"animscripted"))return ENTITY_METHOD_SCRIPTED_PREFIX;
+     if(g->actor_drop_selected&&callable_name_equal(g,name,"dropweapon"))return ENTITY_METHOD_ACTOR_DROP;
++    int grenade=actor_grenade_descriptor(g,name);if(grenade>=0)return grenade;
+     int look=actor_look_descriptor(g,name);if(look>=0)return look;
+     int actorAnimation=actor_animation_descriptor(g,name);if(actorAnimation>=0)return actorAnimation;
+     int animation=turret_animation_descriptor(g,name);if(animation>=0)return animation;
+@@ -1164,6 +1181,7 @@
+     return -1;
+ }
+ static int entity_method_arity(int descriptor) {
++    if(actor_grenade_kind(descriptor))return -1;
+     if(vehicle_method_kind(descriptor))return -1;
+     if(actor_animation_kind(descriptor)==GSC_ACTOR_INTERRUPT_POINT)return 0;
+     if(R243ActorFloatMask(descriptor))return 0;
+@@ -1188,6 +1206,7 @@
+         descriptor==ENTITY_METHOD_HIDE||descriptor==ENTITY_METHOD_SHOW?0:1;
+ }
+ static int entity_method_argc_valid(int descriptor,int argc) {
++    if(actor_grenade_kind(descriptor))return argc>=0&&argc<=MAX_PARAMS;
+     if(vehicle_method_kind(descriptor)){int k=vehicle_method_kind(descriptor);return argc>=(k==2?0:k==5?2:1)&&argc<=MAX_PARAMS;}
+     if(descriptor==COD1_LAUNCH)return argc==1;
+     if(descriptor==502 || descriptor==COD1_LAUNCH || descriptor==COD1_ROTATE_ROLL || descriptor==COD1_ROTATE_TO || descriptor==COD1_MOVE_TO)return argc>=2&&argc<=MAX_PARAMS;
+@@ -1208,6 +1227,7 @@
+         argc==entity_method_arity(descriptor);
+ }
+ static int entity_method_has_result(int descriptor) {
++    if(actor_grenade_kind(descriptor))return actor_grenade_kind(descriptor)==GSC_ACTOR_GRENADE_CHECK;
+     if(vehicle_method_kind(descriptor))return 0;
+     if(R243ActorFloatMask(descriptor))return 1;
+     if(entity_link_method(descriptor))return 0;
+@@ -4915,6 +4935,7 @@
+ #include "gsc_vm_r232_actor_animations.inc"
+ #include "gsc_vm_r232_actor_look.inc"
+ #include "gsc_vm_r233_actor_drop.inc"
++#include "gsc_vm_actor_grenade.inc"
+ #include "gsc_vm_r243_scripted_prefix.inc"
+ #include "gsc_vm_r243_scripted_start.inc"
+ #include "gsc_vm_r232_random_range.inc"
+@@ -5701,13 +5722,13 @@
+                i->receiver_event_target!=-1||i->module[0]||
+                (r->controls_enabled&&
+                 !(descriptor>=ENTITY_METHOD_ATTACH&&descriptor<=ENTITY_METHOD_STOPLOOPSOUND)&&
+-                ((descriptor==502 || descriptor==COD1_LAUNCH || descriptor==COD1_ROTATE_ROLL || descriptor==COD1_ROTATE_TO || descriptor==COD1_MOVE_TO||descriptor==ENTITY_METHOD_SCRIPTED_START||descriptor==ENTITY_METHOD_SCRIPT_STATE||descriptor==ENTITY_METHOD_SCRIPTED_PREFIX||descriptor==ENTITY_METHOD_ACTOR_DROP||entity_link_method(descriptor)||vehicle_method_kind(descriptor))?!entity_method_argc_valid(descriptor,i->argc):i->argc!=entity_method_arity(descriptor))))
++                ((descriptor==502 || descriptor==COD1_LAUNCH || descriptor==COD1_ROTATE_ROLL || descriptor==COD1_ROTATE_TO || descriptor==COD1_MOVE_TO||descriptor==ENTITY_METHOD_SCRIPTED_START||descriptor==ENTITY_METHOD_SCRIPT_STATE||descriptor==ENTITY_METHOD_SCRIPTED_PREFIX||descriptor==ENTITY_METHOD_ACTOR_DROP||actor_grenade_kind(descriptor)||entity_link_method(descriptor)||vehicle_method_kind(descriptor))?!entity_method_argc_valid(descriptor,i->argc):i->argc!=entity_method_arity(descriptor))))
+                 return rfail(r,i->line,"unsupported receiver method/thread");
+             if(!eval(r,f,i->receiver,0,&v,i->line))return 0;
+             for(n=0;n<i->argc;n++)if(!eval(r,f,i->args[n],0,&args[n],i->line))return 0;
+             if(!refresh_state_context(r,task))return 0;
+             if(task->status==TASK_DEAD)return 1;
+-            if(!(descriptor==ENTITY_METHOD_SCRIPTED_START?r243_scripted_start_invoke(r,&v,args,i->argc,i->line):descriptor==ENTITY_METHOD_SCRIPT_STATE?r243_script_state_invoke(r,&v,args,i->argc,i->line):descriptor==ENTITY_METHOD_SCRIPTED_PREFIX?r243_scripted_prefix_invoke(r,&v,args,i->argc,i->line):R243ActorFloatMask(descriptor)?r243_actor_float_call(r,&v,descriptor,i->argc,i->line,NULL):descriptor==COD1_ALLOWED_STANCES_METHOD?cod1_stance_invoke(r,&v,args,i->argc,i->line,NULL,1):descriptor==R243_STANCE_METHOD?r243_stance_call(r,&v,args,i->argc,i->line,NULL):descriptor==R243_ANIMTIME_METHOD?r243_animtime_call(r,&v,args,i->argc,i->line,NULL):descriptor==ENTITY_METHOD_ACTOR_DROP?actor_drop_invoke(r,&v,args,i->argc,i->line):actor_look_kind(descriptor)?actor_look_invoke(r,&v,descriptor,args,i->argc,i->line,NULL):actor_animation_kind(descriptor)?actor_animation_invoke(r,&v,descriptor,args,i->argc,i->line):turret_animation_kind(descriptor)?turret_animation_invoke(r,&v,descriptor,args,i->argc,i->line):turret_method_kind(descriptor)?turret_invoke(r,&v,descriptor,args,i->argc,i->line,NULL):
++            if(!(descriptor==ENTITY_METHOD_SCRIPTED_START?r243_scripted_start_invoke(r,&v,args,i->argc,i->line):descriptor==ENTITY_METHOD_SCRIPT_STATE?r243_script_state_invoke(r,&v,args,i->argc,i->line):descriptor==ENTITY_METHOD_SCRIPTED_PREFIX?r243_scripted_prefix_invoke(r,&v,args,i->argc,i->line):R243ActorFloatMask(descriptor)?r243_actor_float_call(r,&v,descriptor,i->argc,i->line,NULL):descriptor==COD1_ALLOWED_STANCES_METHOD?cod1_stance_invoke(r,&v,args,i->argc,i->line,NULL,1):descriptor==R243_STANCE_METHOD?r243_stance_call(r,&v,args,i->argc,i->line,NULL):descriptor==R243_ANIMTIME_METHOD?r243_animtime_call(r,&v,args,i->argc,i->line,NULL):descriptor==ENTITY_METHOD_ACTOR_DROP?actor_drop_invoke(r,&v,args,i->argc,i->line):actor_grenade_kind(descriptor)?actor_grenade_vm_invoke(r,&v,descriptor,args,i->argc,i->line,NULL):actor_look_kind(descriptor)?actor_look_invoke(r,&v,descriptor,args,i->argc,i->line,NULL):actor_animation_kind(descriptor)?actor_animation_invoke(r,&v,descriptor,args,i->argc,i->line):turret_animation_kind(descriptor)?turret_animation_invoke(r,&v,descriptor,args,i->argc,i->line):turret_method_kind(descriptor)?turret_invoke(r,&v,descriptor,args,i->argc,i->line,NULL):
+                  attachment_query_kind(descriptor)?attachment_query_invoke(r,&v,descriptor,args,i->argc,i->line,NULL):
+                  descriptor==504?entity_method_invoke(r,&v,descriptor,args,i->argc,i->line):
+                  (descriptor==503||descriptor==COD1_SET_GOAL_POS_METHOD||descriptor==COD1_SET_GOAL_ENTITY_METHOD)?actor_goal_invoke(r,descriptor,&v,args,i->argc,i->line):
+@@ -6113,6 +6134,10 @@
+               e->receiver_script_target==-1&&e->receiver_event_target==-1&&!e->module[0]&&
+               player_method_descriptor(g,e->name)==e->receiver_native_target&&
+               entity_method_argc_valid(e->receiver_native_target,e->argc))||
++             (g->actor_grenade_selected&&e->receiver_binding_kind==GSC_RECEIVER_TARGET_ENTITY_NATIVE&&
++              actor_grenade_kind(e->receiver_native_target)==GSC_ACTOR_GRENADE_CHECK&&
++              e->receiver_script_target==-1&&e->receiver_event_target==-1&&!e->module[0]&&
++              actor_grenade_descriptor(g,e->name)==e->receiver_native_target&&entity_method_argc_valid(e->receiver_native_target,e->argc))||
+              (g->actor_look_selected&&e->receiver_binding_kind==GSC_RECEIVER_TARGET_ENTITY_NATIVE&&actor_look_kind(e->receiver_native_target)&&e->receiver_script_target==-1&&e->receiver_event_target==-1&&!e->module[0]&&actor_look_descriptor(g,e->name)==e->receiver_native_target&&entity_method_has_result(e->receiver_native_target)&&entity_method_argc_valid(e->receiver_native_target,e->argc))||
+              (g->attachment_queries_selected&&e->receiver_binding_kind==GSC_RECEIVER_TARGET_ENTITY_NATIVE&&
+               attachment_query_kind(e->receiver_native_target)&&e->receiver_script_target==-1&&
+@@ -7277,6 +7302,7 @@
+     if(r->program->turret_animations_selected&&!r->turret_animations_enabled)return rfail(r,0,"selected turret animation methods require a real runtime host");
+     if(r->program->random_range_selected&&(!r->random_range_enabled||!r->randomfloat_enabled||!r->randomfloat.draw))return rfail(r,0,"randomFloatRange requires real selected shared draw owner");
+     if(r->program->actor_drop_selected&&!r->actor_drop_enabled)return rfail(r,0,"selected DropWeapon requires a real runtime host");
++    if(r->program->actor_grenade_selected&&!r->actor_grenade_enabled)return rfail(r,0,"Actor grenade methods require a real runtime host");
+     if(r->program->actor_look_selected&&!r->actor_look_enabled)return rfail(r,0,"selected actor look methods require a real runtime host");
+     if(r->program->actor_animations_selected&&!r->actor_animations_enabled)return rfail(r,0,"selected actor animation methods require a real runtime host");
+     if(r->program->flagged_all_selected&&!r->flagged_all_enabled)return rfail(r,0,"method12 runtime capability absent");
+diff --git a/src/game/cod1_gsc/gsc_fixture.h b/src/game/cod1_gsc/gsc_fixture.h
+--- a/src/game/cod1_gsc/gsc_fixture.h
++++ b/src/game/cod1_gsc/gsc_fixture.h
+@@ -15,6 +15,26 @@
+  * pointers or original VM tags. An epoch and generation must be nonzero.
+  * The host checks slot range, epoch and generation immediately before use. */
+ typedef struct { uint64_t epoch; uint32_t slot, generation; } GscEntityRef;
++
++enum { GSC_ACTOR_GRENADE_CHECK = 1, GSC_ACTOR_GRENADE_PICKUP, GSC_ACTOR_GRENADE_THROW };
++enum { GSC_ACTOR_GRENADE_RESULT_UNDEFINED = 1, GSC_ACTOR_GRENADE_RESULT_VECTOR,
++       GSC_ACTOR_GRENADE_RESULT_VOID };
++typedef struct GscActorGrenadeRequest {
++    GscEntityRef entity;
++    uint64_t runtime_identity;
++    int32_t now_ms;
++    int method, invalid_operands;
++    float offset[3];
++    char mode[128];
++} GscActorGrenadeRequest;
++typedef struct GscActorGrenadeReply { int kind; float vector[3]; } GscActorGrenadeReply;
++typedef struct {
++    void *user;
++    int (*invoke)(void *, const GscActorGrenadeRequest *, GscActorGrenadeReply *,
++                  char *, size_t, int (*current)(void *), void *);
++} GscActorGrenadeHost;
++int gsc_program_select_actor_grenade(GscProgram *);
++int gsc_runtime_select_actor_grenade(GscRuntime *, const GscActorGrenadeHost *);
+ /* R194 explicitly selected one-argument sound. argc is passed to the host so
+  * native resource/index/flags-before-arity ordering can be preserved. */
+ typedef struct {
+diff --git a/src/game/cod1_gsc/gsc_session.c b/src/game/cod1_gsc/gsc_session.c
+--- a/src/game/cod1_gsc/gsc_session.c
++++ b/src/game/cod1_gsc/gsc_session.c
+@@ -101,6 +101,8 @@
+     unsigned char *turret_program_bytes[4];size_t turret_program_sizes[4];int training_rigs;GscMapExecutionCertificate training_rig_map;
+     int turret_program_enabled,turret_program_busy,turret_program_admitted,turret_admission_attempted;
+     GscTurretAnimationHost turret_animations;int turret_animations_enabled;GscActorAnimationHost actor_animations;int actor_animations_enabled,map_actor_animations_enabled;GscActorAnimationHost source_actor_animations;int source_actor_animations_enabled;int flagged_all_restart_enabled,flagged_all_method_enabled,map_flagged_all_enabled;GscActorAnimationHost command_provider;GscActorCriticalHost critical_provider;int critical_selected;int actor_animation_end_enabled;uint64_t actor_animation_end_runtime,actor_animation_end_catalog;GscActorLookHost actor_look;int actor_look_enabled,map_actor_look_enabled;GscActorLookHost source_actor_look;int source_actor_look_enabled;GscActorPresenceHost actor_presence;int actor_presence_enabled,map_actor_presence_enabled;GscActorDropHost actor_drop;int actor_drop_enabled;GscAnimationLengthHost namespace_length;int namespace_length_enabled,map_animation_length_enabled;int random_range_enabled,float32_random_range_enabled;int r232_source_float_enabled;int quoted_strings_enabled;int function_admission_selected;int developer_selected,map_developer_selected;GscDeveloperScriptSelection developer;
++    GscActorGrenadeHost actor_grenade; GscMapExecutionCertificate actor_grenade_map;
++    int actor_grenade_enabled;
+     GscModelPartHost model_part;int model_part_enabled;
+  GscVehicleSpawnHost vehicle_spawn;int vehicle_spawn_enabled;
+  GscTurretPrecacheHost turret_precache;int turret_precache_enabled;
+@@ -1580,6 +1582,7 @@
+ #include "gsc_session_map_script_state.inc"
+ #include "gsc_session_map_actor_animations.inc"
+ #include "gsc_session_map_actor_look.inc"
++#include "gsc_session_actor_grenade.inc"
+ #include "gsc_session_map_actor_goal.inc"
+ #include "gsc_session_r243_scripted_start.inc"
+ static int session_after_vm(GscSession*,int,char*,size_t);
+@@ -2247,6 +2250,12 @@
+     if(s->actor_presence_enabled){GscActorPresenceHost host={s,session_actor_presence_read,session_actor_presence_current};
+         if(!session_animation_resources_current(s)||!gsc_runtime_select_actor_presence(s->runtime,&host)||!session_animation_resources_current(s))return session_failed(s,"actor presence runtime selection failed",err,cap);
+     }
++    if(s->actor_grenade_enabled){
++        GscActorGrenadeHost host={s,session_actor_grenade_invoke};
++        if(!session_actor_grenade_map_current(s,&s->actor_grenade_map) ||
++           !gsc_runtime_select_actor_grenade(s->runtime,&host))
++            return session_failed(s,"Actor grenade runtime selection failed",err,cap);
++    }
+     if(s->actor_look_enabled){GscActorLookHost host={s,s->map_actor_look_enabled?session_map_actor_look_validate:session_actor_look_validate,s->map_actor_look_enabled?session_map_actor_look_invoke:session_actor_look_invoke};
+         if(!session_animation_resources_current(s)||!(s->map_actor_look_enabled?gsc_runtime_select_map_actor_look(s->runtime,&host):gsc_runtime_select_r232_actor_look(s->runtime,&host))||!session_animation_resources_current(s))return session_failed(s,"actor look runtime selection failed",err,cap);
+     }
+diff --git a/src/game/cod1_gsc/gsc_session.h b/src/game/cod1_gsc/gsc_session.h
+--- a/src/game/cod1_gsc/gsc_session.h
++++ b/src/game/cod1_gsc/gsc_session.h
+@@ -794,6 +794,8 @@
+ /* Idle two-ATR profile only; retained for reloads until destroy. */
+ int gsc_session_select_r232_quoted_strings(GscSession *,char *,size_t);
+ int gsc_session_select_map_quoted_strings(GscSession *,char *,size_t);
++int gsc_session_select_actor_grenade(GscSession *, const GscActorGrenadeHost *,
++                                     const GscMapExecutionCertificate *, char *, size_t);
+ int gsc_session_select_map_actor_look(GscSession*,const GscActorLookHost*,char*,size_t);
+ int gsc_session_select_r232_actor_look(GscSession *,const GscActorLookHost *,char *,size_t);
+ int gsc_session_select_r233_namespace_animation_length(GscSession *,const GscAnimationLengthHost *,char *,size_t);
+diff --git a/src/game/cod1_gsc/gsc_session_actor_grenade.inc b/src/game/cod1_gsc/gsc_session_actor_grenade.inc
+new file mode 100644
+--- /dev/null
++++ b/src/game/cod1_gsc/gsc_session_actor_grenade.inc
+@@ -0,0 +1,144 @@
++static int session_actor_grenade_separate(const GscSession *s, const void *value, size_t size) {
++    return !session_animation_namespace_private(s, value, size) &&
++        (!s->runtime || gsc_runtime_storage_separate(s->runtime, value, size));
++}
++
++static int session_actor_grenade_map_current(GscSession *s, const GscMapExecutionCertificate *map) {
++    return s->actor_program_enabled && s->actor_program.epoch == map->receipt &&
++        map->current(map->receipt) == 1 && session_actor_program_current(s) && !s->abort_requested;
++}
++
++int gsc_session_select_actor_grenade(GscSession *s, const GscActorGrenadeHost *input,
++                                    const GscMapExecutionCertificate *certificate,
++                                    char *error, size_t cap) {
++    GscActorGrenadeHost host;
++    GscMapExecutionCertificate map;
++
++    if (!s || !input || !certificate || (cap && !error) ||
++        !session_actor_grenade_separate(s, input, sizeof(*input)) ||
++        !session_actor_grenade_separate(s, certificate, sizeof(*certificate)) ||
++        !session_actor_grenade_separate(s, error, cap) ||
++        session_animation_namespace_overlap(input, sizeof(*input), error, cap) ||
++        session_animation_namespace_overlap(certificate, sizeof(*certificate), error, cap))
++        return 0;
++    host = *input;
++    map = *certificate;
++    if (s->busy || s->view.state != GSC_SESSION_EMPTY || s->program || s->runtime ||
++        s->abort_requested || s->actor_grenade_enabled || !host.invoke || !map.receipt ||
++        !map.current || !s->actor_program_enabled || s->actor_program.epoch != map.receipt)
++        return session_reject(error, cap, "Actor grenade methods require the same map Actor program");
++    if (!session_enter(s, error, cap))
++        return 0;
++    if (!session_actor_grenade_map_current(s, &map) ||
++        input->invoke != host.invoke || input->user != host.user ||
++        certificate->current != map.current || certificate->receipt != map.receipt)
++        return session_failed(s, "Actor grenade declaration retired", error, cap);
++    s->actor_grenade = host;
++    s->actor_grenade_map = map;
++    s->actor_grenade_enabled = 1;
++    s->busy = 0;
++    return 1;
++}
++
++typedef struct {
++    GscSession *session;
++    GscRuntime *runtime;
++    uint64_t session_id;
++    int64_t origin;
++    int host_now;
++    const GscActorGrenadeRequest *input;
++    GscActorGrenadeRequest original, forwarded;
++    GscActorGrenadeHost host;
++    GscMapExecutionCertificate map;
++    int (*vm_current)(void *);
++    void *vm_context;
++    int checking, retired;
++} SessionActorGrenadeLease;
++
++static int session_actor_grenade_packet_current(const SessionActorGrenadeLease *lease) {
++    const GscActorGrenadeRequest *sent = &lease->forwarded, *saved = &lease->original;
++    return !memcmp(lease->input, saved, sizeof(*saved)) &&
++        !memcmp(&sent->entity, &saved->entity, sizeof(sent->entity)) &&
++        sent->runtime_identity == saved->runtime_identity && sent->now_ms == lease->host_now &&
++        sent->method == saved->method && sent->invalid_operands == saved->invalid_operands &&
++        !memcmp(sent->offset, saved->offset, sizeof(sent->offset)) &&
++        !memcmp(sent->mode, saved->mode, sizeof(sent->mode));
++}
++
++static int session_actor_grenade_scope(const SessionActorGrenadeLease *lease) {
++    const GscSession *s = lease->session;
++    return !lease->retired && s->busy && !s->abort_requested && !s->view.error[0] &&
++        s->view.state == GSC_SESSION_RUNNING && s->view.session_id == lease->session_id &&
++        s->runtime == lease->runtime && s->view.origin_host_ms == lease->origin &&
++        s->view.last_host_ms == lease->host_now && s->view.logical_ms == lease->original.now_ms &&
++        gsc_runtime_instance_identity(s->runtime) == lease->original.runtime_identity &&
++        s->actor_grenade_enabled && s->actor_program_enabled &&
++        s->actor_program.epoch == lease->map.receipt && s->actor_bootstrap_enabled &&
++        s->actor_bootstrap.map_certificate.receipt == s->actor_program.receipt &&
++        s->actor_grenade_map.receipt == lease->map.receipt &&
++        s->actor_grenade_map.current == lease->map.current &&
++        s->actor_grenade.user == lease->host.user && s->actor_grenade.invoke == lease->host.invoke &&
++        session_actor_grenade_packet_current(lease);
++}
++
++static int session_actor_grenade_current(void *opaque) {
++    SessionActorGrenadeLease *lease = opaque;
++    int current;
++
++    if (!session_actor_grenade_scope(lease))
++        return 0;
++    if (lease->checking) {
++        lease->retired = 1;
++        return 0;
++    }
++    lease->checking = 1;
++    current = session_actor_grenade_map_current(lease->session, &lease->map) &&
++        session_actor_grenade_scope(lease) && lease->vm_current(lease->vm_context) == 1 &&
++        session_actor_grenade_scope(lease);
++    lease->checking = 0;
++    return current;
++}
++
++static int session_actor_grenade_invoke(void *opaque, const GscActorGrenadeRequest *input,
++                                       GscActorGrenadeReply *out, char *error, size_t cap,
++                                       int (*current)(void *), void *context) {
++    GscSession *s = opaque;
++    SessionActorGrenadeLease lease = {0};
++    GscActorGrenadeReply reply = {0};
++    int ok;
++
++    if (!s || !input || !out || !current || (cap && !error) ||
++        !session_actor_grenade_separate(s, input, sizeof(*input)) ||
++        !session_actor_grenade_separate(s, out, sizeof(*out)) ||
++        !session_actor_grenade_separate(s, error, cap) ||
++        session_animation_namespace_overlap(input, sizeof(*input), out, sizeof(*out)) ||
++        session_animation_namespace_overlap(input, sizeof(*input), error, cap) ||
++        session_animation_namespace_overlap(out, sizeof(*out), error, cap))
++        return 0;
++    lease.session = s;
++    lease.runtime = s->runtime;
++    lease.session_id = s->view.session_id;
++    lease.origin = s->view.origin_host_ms;
++    lease.host = s->actor_grenade;
++    lease.map = s->actor_grenade_map;
++    lease.input = input;
++    lease.vm_current = current;
++    lease.vm_context = context;
++    memcpy(&lease.original, input, sizeof(lease.original));
++    if (!lease.session_id || !lease.runtime || !lease.original.runtime_identity ||
++        !lease.map.current || !lease.map.receipt || input->entity.epoch != lease.map.receipt ||
++        lease.origin < 0 || lease.origin > INT32_MAX || input->now_ms < 0 ||
++        input->now_ms > INT32_MAX - lease.origin)
++        return 0;
++    lease.host_now = (int)(lease.origin + input->now_ms);
++    memcpy(&lease.forwarded, &lease.original, sizeof(lease.forwarded));
++    lease.forwarded.now_ms = lease.host_now;
++    if (!session_actor_grenade_current(&lease))
++        return 0;
++    ok = lease.host.invoke(lease.host.user, &lease.forwarded, &reply, error, cap,
++                           session_actor_grenade_current, &lease);
++    if (ok != 1 || !session_actor_grenade_current(&lease))
++        return 0;
++    *out = reply;
++    return 1;
++}
+diff --git a/src/game/cod1_gsc/gsc_session_modules.inc b/src/game/cod1_gsc/gsc_session_modules.inc
+--- a/src/game/cod1_gsc/gsc_session_modules.inc
++++ b/src/game/cod1_gsc/gsc_session_modules.inc
+@@ -165,6 +165,9 @@
+     if(s->weapon_model_enabled&&!gsc_program_select_weapon_model_query(s->program)){session_message(error,cap,"weapon model program selection failed");return 0;}
+     if(s->actor_drop_enabled&&!gsc_program_select_r233_actor_drop(s->program)){session_message(error,cap,"DropWeapon program selection failed");return 0;}
+     if(s->actor_presence_enabled&&!gsc_program_select_actor_presence(s->program)){session_message(error,cap,"actor presence program selection failed");return 0;}
++    if(s->actor_grenade_enabled&&!gsc_program_select_actor_grenade(s->program)){
++        session_message(error,cap,"Actor grenade program selection failed");return 0;
++    }
+     if(s->actor_look_enabled&&!(s->map_actor_look_enabled?gsc_program_select_map_actor_look(s->program):gsc_program_select_r232_actor_look(s->program))){session_message(error,cap,"actor look program selection failed");return 0;}
+     if(s->function_admission_selected&&!gsc_program_select_r232_function_admission(s->program)){session_message(error,cap,"whole-function admission selector refused");return 0;}
+     if(s->owned_numeric_delete_enabled&&!gsc_program_select_r233_owned_numeric_delete(s->program)){session_message(error,cap,"owned numeric deletion program selector refused");return 0;}
+diff --git a/src/game/cod1_gsc/gsc_stack_host.inc b/src/game/cod1_gsc/gsc_stack_host.inc
+--- a/src/game/cod1_gsc/gsc_stack_host.inc
++++ b/src/game/cod1_gsc/gsc_stack_host.inc
+@@ -149,6 +149,11 @@
+     if (R243ActorFloatMask(id)) return r243_actor_float_call(r,self,id,argc,line,out);
+     if (id == R243_STANCE_METHOD) return r243_stance_call(r,self,args,argc,line,out);
+     if (id == R243_ANIMTIME_METHOD) return r243_animtime_call(r,self,args,argc,line,out);
++    if (actor_grenade_kind(id)) {
++        if (wants_value && actor_grenade_kind(id) != GSC_ACTOR_GRENADE_CHECK)
++            return rfail(r,line,"Actor grenade method has no result");
++        return actor_grenade_vm_invoke(r,self,id,args,argc,line,out);
++    }
+     if (actor_look_kind(id)) return actor_look_invoke(r,self,id,args,argc,line,out);
+     if (turret_method_kind(id)) return turret_invoke(r,self,id,args,argc,line,out);
+     if (attachment_query_kind(id)) return attachment_query_invoke(r,self,id,args,argc,line,out);
+diff --git a/src/game/cod1_gsc/gsc_vm_actor_grenade.inc b/src/game/cod1_gsc/gsc_vm_actor_grenade.inc
+new file mode 100644
+--- /dev/null
++++ b/src/game/cod1_gsc/gsc_vm_actor_grenade.inc
+@@ -0,0 +1,126 @@
++int gsc_program_select_actor_grenade(GscProgram *program) {
++    if (!program || program->invalid || program->linked || program->module_count ||
++        program->actor_grenade_selected)
++        return 0;
++    program->actor_grenade_selected = 1;
++    return 1;
++}
++
++int gsc_runtime_select_actor_grenade(GscRuntime *runtime, const GscActorGrenadeHost *host) {
++    if (!runtime || !host || runtime->started || runtime->advancing || runtime->error[0] ||
++        runtime->actor_grenade_enabled || !runtime->program->actor_grenade_selected ||
++        !runtime->entities_enabled || runtime_private_overlap(runtime, host, sizeof(*host)) ||
++        !host->invoke)
++        return 0;
++    runtime->actor_grenade = *host;
++    runtime->actor_grenade_enabled = 1;
++    return 1;
++}
++
++typedef struct {
++    GscRuntime *runtime;
++    Task *task;
++    uint64_t serial;
++    const GscActorGrenadeRequest *request;
++    GscActorGrenadeRequest snapshot;
++    GscActorGrenadeHost host;
++    int checking, retired;
++} ActorGrenadeVmLease;
++
++static int actor_grenade_vm_scope(const ActorGrenadeVmLease *lease) {
++    const GscRuntime *r = lease->runtime;
++    return !lease->retired && !r->error[0] && r->entity_method_busy &&
++        r->actor_grenade_enabled && r->array_token == lease->snapshot.runtime_identity &&
++        r->now_ms == lease->snapshot.now_ms && r->executing_task == lease->task &&
++        lease->task && lease->task->serial == lease->serial && lease->task->status != TASK_DEAD &&
++        r->actor_grenade.user == lease->host.user && r->actor_grenade.invoke == lease->host.invoke &&
++        !memcmp(lease->request, &lease->snapshot, sizeof(lease->snapshot));
++}
++
++static int actor_grenade_vm_current(void *opaque) {
++    ActorGrenadeVmLease *lease = opaque;
++    int current;
++
++    if (!actor_grenade_vm_scope(lease))
++        return 0;
++    if (lease->checking) {
++        lease->retired = 1;
++        return 0;
++    }
++    lease->checking = 1;
++    current = entity_task_current(lease->runtime) && actor_grenade_vm_scope(lease) &&
++        state_entity_live(lease->runtime, &lease->snapshot.entity) == 1 &&
++        actor_grenade_vm_scope(lease) && entity_task_current(lease->runtime) &&
++        actor_grenade_vm_scope(lease);
++    lease->checking = 0;
++    return current;
++}
++
++static int actor_grenade_vm_invoke(GscRuntime *runtime, const Value *receiver, int descriptor,
++                                   const Value *args, int argc, int line, Value *out) {
++    GscActorGrenadeRequest request = {0};
++    GscActorGrenadeReply reply = {0};
++    ActorGrenadeVmLease lease = {0};
++    char error[256] = {0};
++    int ok;
++
++    if (!runtime->actor_grenade_enabled || !receiver || receiver->kind != V_ENTITY ||
++        !actor_grenade_kind(descriptor) || argc < 0 || argc > MAX_PARAMS)
++        return rfail(runtime, line, "Actor grenade receiver or capability unavailable");
++    if (runtime->entity_method_busy || runtime->entity_field_busy ||
++        runtime->entity_inheritance_busy || runtime->entity_prepare_busy ||
++        runtime->entity_certificate_busy)
++        return rfail(runtime, line, "Actor grenade callback reentered");
++
++    request.entity = receiver->entity;
++    request.runtime_identity = runtime->array_token;
++    request.now_ms = runtime->now_ms;
++    request.method = actor_grenade_kind(descriptor);
++    lease.runtime = runtime;
++    lease.task = runtime->executing_task;
++    lease.serial = lease.task ? lease.task->serial : 0;
++    lease.request = &request;
++    memcpy(&lease.snapshot, &request, sizeof(request));
++    lease.host = runtime->actor_grenade;
++    runtime->entity_method_busy = 1;
++
++    if (!actor_grenade_vm_current(&lease))
++        goto retired;
++    if (request.method == GSC_ACTOR_GRENADE_CHECK) {
++        request.invalid_operands = argc < 2 || !args || args[0].kind != V_VECTOR ||
++            args[1].kind != V_STRING || !memchr(args[1].str, 0, sizeof(args[1].str));
++        if (!request.invalid_operands) {
++            memcpy(request.offset, args[0].vector, sizeof(request.offset));
++            memcpy(request.mode, args[1].str, sizeof(request.mode));
++        }
++        memcpy(&lease.snapshot, &request, sizeof(request));
++    }
++    ok = lease.host.invoke(lease.host.user, &request, &reply, error, sizeof(error),
++                           actor_grenade_vm_current, &lease);
++    error[sizeof(error)-1] = 0;
++    if (!actor_grenade_vm_current(&lease))
++        goto retired;
++    runtime->entity_method_busy = 0;
++
++    if (ok != 1)
++        return rfail(runtime, line, "Actor grenade method refused: %s", error);
++    if (request.method != GSC_ACTOR_GRENADE_CHECK)
++        return reply.kind == GSC_ACTOR_GRENADE_RESULT_VOID ||
++            rfail(runtime, line, "Actor grenade void method returned a value");
++    if (reply.kind != GSC_ACTOR_GRENADE_RESULT_UNDEFINED &&
++        (reply.kind != GSC_ACTOR_GRENADE_RESULT_VECTOR || !isfinite(reply.vector[0]) ||
++         !isfinite(reply.vector[1]) || !isfinite(reply.vector[2])))
++        return rfail(runtime, line, "checkGrenadeThrow returned an invalid result");
++    if (out) {
++        memset(out, 0, sizeof(*out));
++        if (reply.kind == GSC_ACTOR_GRENADE_RESULT_VECTOR) {
++            out->kind = V_VECTOR;
++            memcpy(out->vector, reply.vector, sizeof(out->vector));
++        }
++    }
++    return 1;
++
++retired:
++    runtime->entity_method_busy = 0;
++    return runtime->error[0] ? 0 : rfail(runtime, line, "Actor grenade task or allocation retired");
++}
+diff --git a/src/game/cod1_gsc/gsc_vm_results.inc b/src/game/cod1_gsc/gsc_vm_results.inc
+--- a/src/game/cod1_gsc/gsc_vm_results.inc
++++ b/src/game/cod1_gsc/gsc_vm_results.inc
+@@ -474,6 +474,11 @@
+                 }else if(e->receiver_native_target==R243_STANCE_METHOD){
+                     if(e->receiver_script_target!=-1||e->receiver_event_target!=-1||e->module[0]||entity_method_descriptor(r->program,e->name)!=R243_STANCE_METHOD||!R55B_CALL(r,R55B_NATIVE_EXPR,r243_stance_call(r,&node->receiver,node->args,argc,line,&value)))return 0;                }else if(actor_look_kind(e->receiver_native_target)){
+                     if(e->receiver_script_target!=-1||e->receiver_event_target!=-1||e->module[0]||actor_look_descriptor(r->program,e->name)!=e->receiver_native_target||!R55B_CALL(r,R55B_NATIVE_EXPR,actor_look_invoke(r,&node->receiver,e->receiver_native_target,node->args,argc,line,&value)))return 0;
++                } else if(actor_grenade_kind(e->receiver_native_target)==GSC_ACTOR_GRENADE_CHECK) {
++                    if(e->receiver_script_target!=-1||e->receiver_event_target!=-1||e->module[0]||
++                       actor_grenade_descriptor(r->program,e->name)!=e->receiver_native_target||
++                       !R55B_CALL(r,R55B_NATIVE_EXPR,actor_grenade_vm_invoke(r,&node->receiver,
++                           e->receiver_native_target,node->args,argc,line,&value)))return 0;
+                 } else if(turret_method_kind(e->receiver_native_target)) {
+                     if(e->receiver_script_target!=-1||e->receiver_event_target!=-1||e->module[0]||
+                        turret_method_descriptor(r->program,e->name)!=e->receiver_native_target||
+@@ -1141,7 +1146,7 @@
+             } else if(i->kind==I_METHOD&&i->receiver_binding_kind==GSC_RECEIVER_TARGET_ENTITY_NATIVE) {
+                 int descriptor=i->receiver_native_target;
+                 Value ignored;
+-                if(!(descriptor==ENTITY_METHOD_SCRIPTED_START?R55B_CALL(r,R55B_NATIVE_STMT,r243_scripted_start_invoke(r,&p->receiver,p->args,i->argc,i->line)):descriptor==ENTITY_METHOD_SCRIPT_STATE?R55B_CALL(r,R55B_NATIVE_STMT,r243_script_state_invoke(r,&p->receiver,p->args,i->argc,i->line)):descriptor==ENTITY_METHOD_SCRIPTED_PREFIX?R55B_CALL(r,R55B_NATIVE_STMT,r243_scripted_prefix_invoke(r,&p->receiver,p->args,i->argc,i->line)):R243ActorFloatMask(descriptor)?R55B_CALL(r,R55B_NATIVE_STMT,r243_actor_float_call(r,&p->receiver,descriptor,i->argc,i->line,&ignored)):descriptor==COD1_ALLOWED_STANCES_METHOD?R55B_CALL(r,R55B_NATIVE_STMT,cod1_stance_invoke(r,&p->receiver,p->args,i->argc,i->line,NULL,1)):descriptor==R243_STANCE_METHOD?R55B_CALL(r,R55B_NATIVE_STMT,r243_stance_call(r,&p->receiver,p->args,i->argc,i->line,&ignored)):descriptor==R243_ANIMTIME_METHOD?R55B_CALL(r,R55B_NATIVE_STMT,r243_animtime_call(r,&p->receiver,p->args,i->argc,i->line,&ignored)):descriptor==ENTITY_METHOD_ACTOR_DROP?R55B_CALL(r,R55B_NATIVE_STMT,actor_drop_invoke(r,&p->receiver,p->args,i->argc,i->line)):actor_look_kind(descriptor)?R55B_CALL(r,R55B_NATIVE_STMT,actor_look_invoke(r,&p->receiver,descriptor,p->args,i->argc,i->line,&ignored)):actor_animation_kind(descriptor)?R55B_CALL(r,R55B_NATIVE_STMT,actor_animation_invoke(r,&p->receiver,descriptor,p->args,i->argc,i->line)):turret_animation_kind(descriptor)?R55B_CALL(r,R55B_NATIVE_STMT,turret_animation_invoke(r,&p->receiver,descriptor,p->args,i->argc,i->line)):turret_method_kind(descriptor)?R55B_CALL(r,R55B_NATIVE_STMT,turret_invoke(r,&p->receiver,descriptor,p->args,i->argc,i->line,&ignored)):
++                if(!(descriptor==ENTITY_METHOD_SCRIPTED_START?R55B_CALL(r,R55B_NATIVE_STMT,r243_scripted_start_invoke(r,&p->receiver,p->args,i->argc,i->line)):descriptor==ENTITY_METHOD_SCRIPT_STATE?R55B_CALL(r,R55B_NATIVE_STMT,r243_script_state_invoke(r,&p->receiver,p->args,i->argc,i->line)):descriptor==ENTITY_METHOD_SCRIPTED_PREFIX?R55B_CALL(r,R55B_NATIVE_STMT,r243_scripted_prefix_invoke(r,&p->receiver,p->args,i->argc,i->line)):R243ActorFloatMask(descriptor)?R55B_CALL(r,R55B_NATIVE_STMT,r243_actor_float_call(r,&p->receiver,descriptor,i->argc,i->line,&ignored)):descriptor==COD1_ALLOWED_STANCES_METHOD?R55B_CALL(r,R55B_NATIVE_STMT,cod1_stance_invoke(r,&p->receiver,p->args,i->argc,i->line,NULL,1)):descriptor==R243_STANCE_METHOD?R55B_CALL(r,R55B_NATIVE_STMT,r243_stance_call(r,&p->receiver,p->args,i->argc,i->line,&ignored)):descriptor==R243_ANIMTIME_METHOD?R55B_CALL(r,R55B_NATIVE_STMT,r243_animtime_call(r,&p->receiver,p->args,i->argc,i->line,&ignored)):descriptor==ENTITY_METHOD_ACTOR_DROP?R55B_CALL(r,R55B_NATIVE_STMT,actor_drop_invoke(r,&p->receiver,p->args,i->argc,i->line)):actor_grenade_kind(descriptor)?R55B_CALL(r,R55B_NATIVE_STMT,actor_grenade_vm_invoke(r,&p->receiver,descriptor,p->args,i->argc,i->line,NULL)):actor_look_kind(descriptor)?R55B_CALL(r,R55B_NATIVE_STMT,actor_look_invoke(r,&p->receiver,descriptor,p->args,i->argc,i->line,&ignored)):actor_animation_kind(descriptor)?R55B_CALL(r,R55B_NATIVE_STMT,actor_animation_invoke(r,&p->receiver,descriptor,p->args,i->argc,i->line)):turret_animation_kind(descriptor)?R55B_CALL(r,R55B_NATIVE_STMT,turret_animation_invoke(r,&p->receiver,descriptor,p->args,i->argc,i->line)):turret_method_kind(descriptor)?R55B_CALL(r,R55B_NATIVE_STMT,turret_invoke(r,&p->receiver,descriptor,p->args,i->argc,i->line,&ignored)):
+                      attachment_query_kind(descriptor)?R55B_CALL(r,R55B_NATIVE_STMT,attachment_query_invoke(r,&p->receiver,descriptor,p->args,i->argc,i->line,&ignored)):
+                      descriptor==504?R55B_CALL(r,R55B_NATIVE_STMT,entity_method_invoke(r,&p->receiver,descriptor,p->args,i->argc,i->line)):
+                  (descriptor==503||descriptor==COD1_SET_GOAL_POS_METHOD||descriptor==COD1_SET_GOAL_ENTITY_METHOD)?R55B_CALL(r,R55B_NATIVE_STMT,actor_goal_invoke(r,descriptor,&p->receiver,p->args,i->argc,i->line)):
+diff --git a/src/game/g_cod1_actor_grenade.h b/src/game/g_cod1_actor_grenade.h
+--- a/src/game/g_cod1_actor_grenade.h
++++ b/src/game/g_cod1_actor_grenade.h
+@@ -5,10 +5,11 @@
+ #include "g_cod1_entity_host.h"
+
+ typedef enum {
+-    COD1_ARC_MIN_ENERGY, COD1_ARC_MIN_TIME, COD1_ARC_MAX_TIME
++    COD1_ARC_BAD_MODE = -1, COD1_ARC_MIN_ENERGY, COD1_ARC_MIN_TIME, COD1_ARC_MAX_TIME
+ } cod1ActorArcMode_t;
+
+ typedef enum {
++    COD1_ACTOR_GRENADE_BAD_MODE = -3,
+     COD1_ACTOR_GRENADE_UNPREPARED = -2,
+     COD1_ACTOR_GRENADE_UNAVAILABLE = -1,
+     COD1_ACTOR_GRENADE_UNDEFINED,
+@@ -29,6 +30,11 @@
+     int (*current)(void *),void *context);
+ cod1ActorGrenadeResult_t G_Cod1ActorGrenadeThrow(const GscEntityRef *actor,GscEntityRef *out,
+     int (*current)(void *),void *context);
++struct GscActorGrenadeRequest;
++struct GscActorGrenadeReply;
++const char *G_Cod1ActorGrenadeInvoke(const struct GscActorGrenadeRequest *,
++                                     struct GscActorGrenadeReply *,
++                                     int (*current)(void *), void *context);
+ int G_Cod1ActorGrenadeEditHeldModel(const GscEntityRef *actor,const char *worldModel,qboolean pickup,
+     vec3_t tagOrigin,int (*current)(void *),void *context);
+ typedef struct {
+diff --git a/src/game/gsc_host/g_cod1_actor_grenade.inc b/src/game/gsc_host/g_cod1_actor_grenade.inc
+--- a/src/game/gsc_host/g_cod1_actor_grenade.inc
++++ b/src/game/gsc_host/g_cod1_actor_grenade.inc
+@@ -396,6 +396,8 @@
+         return (cod1ActorGrenadeResult_t)safety;
+     if (!C1AG_FiniteVector(solution->launch) || !C1AG_FiniteVector(aim))
+         return COD1_ACTOR_GRENADE_UNAVAILABLE;
++    if (mode == COD1_ARC_BAD_MODE)
++        return ActorGrenadeCurrent(call) ? COD1_ACTOR_GRENADE_BAD_MODE : COD1_ACTOR_GRENADE_UNAVAILABLE;
+     solution->hasLaunch = 1;
+     arc = C1AG_Prepare(&owner, mode, solution->launch, aim, call->gravity, &prepared);
+     if (arc == COD1_ARC_UNAVAILABLE)
+@@ -418,8 +420,8 @@
+         C1AG_FiniteVector(offset);
+ }
+
+-cod1ActorGrenadeResult_t G_Cod1ActorGrenadeCheck(const GscEntityRef *ref, const vec3_t offset,
+-    cod1ActorArcMode_t mode, vec3_t result) {
++static cod1ActorGrenadeResult_t ActorGrenadeCheck(const GscEntityRef *ref, const vec3_t offset,
++    cod1ActorArcMode_t mode, vec3_t result, int (*current)(void *), void *context) {
+     cod1ActorGrenadeCall_t call;
+     cod1ActorGrenadeSolution_t solution = {0};
+     cod1ActorGrenadeResult_t status = COD1_ACTOR_GRENADE_UNDEFINED;
+@@ -427,15 +429,26 @@
+     vec3_t copiedOffset;
+
+     if (!ActorGrenadeOutput(ref, offset, result, sizeof(vec3_t)) ||
+-        mode < COD1_ARC_MIN_ENERGY || mode > COD1_ARC_MAX_TIME || !ActorGrenadeBegin(ref, &call))
+-        return COD1_ACTOR_GRENADE_UNAVAILABLE;
++        mode < COD1_ARC_BAD_MODE || mode > COD1_ARC_MAX_TIME || !ActorGrenadeBegin(ref, &call))
++        return COD1_ACTOR_GRENADE_UNAVAILABLE;
++
+     VectorCopy(offset, copiedOffset);
++    call.current = current;
++    call.context = context;
++    if (current && !ActorGrenadeCurrent(&call)) {
++        ActorGrenadeEnd(&call);
++        return COD1_ACTOR_GRENADE_UNAVAILABLE;
++    }
+     target = &cod1Sentients[call.actor.sentientIndex].enemy;
+     if (target->epoch && call.ammo > 0) {
+         if (!isfinite(call.gravity) || (call.held.epoch && !G_Cod1EntitySameAllocation(&call.held))) {
+             status = COD1_ACTOR_GRENADE_UNAVAILABLE;
+         } else if (call.gravity > 0.0f && !call.held.epoch) {
+             status = ActorGrenadeCalculate(&call, call.actorOrigin, copiedOffset, mode, &solution);
++        }
++        if (status == COD1_ACTOR_GRENADE_BAD_MODE) {
++            ActorGrenadeEnd(&call);
++            return status;
+         }
+         if (status != COD1_ACTOR_GRENADE_UNAVAILABLE && ActorGrenadeCurrent(&call)) {
+             cod1ActorRecord_t *actor = cod1Actors + call.actor.actorIndex;
+@@ -457,6 +470,13 @@
+     return status;
+ }
+
++cod1ActorGrenadeResult_t G_Cod1ActorGrenadeCheck(const GscEntityRef *ref, const vec3_t offset,
++    cod1ActorArcMode_t mode, vec3_t result) {
++    if (mode < COD1_ARC_MIN_ENERGY || mode > COD1_ARC_MAX_TIME)
++        return COD1_ACTOR_GRENADE_UNAVAILABLE;
++    return ActorGrenadeCheck(ref, offset, mode, result, NULL, NULL);
++}
++
+ cod1ActorGrenadeResult_t G_Cod1ActorGrenadeRecompute(const GscEntityRef *ref, const vec3_t base,
+     const vec3_t offset, cod1ActorArcMode_t mode, qboolean allowHeld, cod1ActorGrenadeSolution_t *out) {
+     cod1ActorGrenadeCall_t call;
+@@ -516,7 +536,7 @@
+     }
+     if (call.held.epoch && !allowHeld)
+         goto done;
+-    if (!call.previousReady) {
++    if (!call.held.epoch && !call.previousReady) {
+         status = COD1_ACTOR_GRENADE_UNPREPARED;
+         goto done;
+     }
+@@ -585,6 +605,68 @@
+ cod1ActorGrenadeResult_t G_Cod1ActorGrenadeThrow(const GscEntityRef *ref,GscEntityRef *out,
+     int (*current)(void *),void *context) {
+     return current ? ActorGrenadeThrowOwned(ref,out,current,context,qtrue) : COD1_ACTOR_GRENADE_UNAVAILABLE;
++}
++
++static cod1ActorArcMode_t ActorGrenadeMode(const char *mode) {
++    if (!strcmp(mode, "min energy"))
++        return COD1_ARC_MIN_ENERGY;
++    if (!strcmp(mode, "min time"))
++        return COD1_ARC_MIN_TIME;
++    if (!strcmp(mode, "max time"))
++        return COD1_ARC_MAX_TIME;
++    return COD1_ARC_BAD_MODE;
++}
++
++const char *G_Cod1ActorGrenadeInvoke(const GscActorGrenadeRequest *request, GscActorGrenadeReply *out,
++    int (*current)(void *), void *context) {
++    GscActorGrenadeReply reply = {0};
++    cod1ActorGrenadeResult_t result;
++    cod1ActorLease_t receiver;
++    GscEntityRef thrown;
++
++    if (!request || !out || !current ||
++        G_Cod1EntityStorageProtected(out, sizeof(*out)) ||
++        ActorOverlap(request, sizeof(*request), out, sizeof(*out)) ||
++        current(context) != 1 || !ActorGrenadeSentient(&request->entity, &receiver) ||
++        receiver.kind != COD1_ACTOR_LEASE_ACTOR || !cod1Actors[receiver.actorIndex].nativeDataInitialized)
++        return "receiver has no live native Actor";
++
++    switch (request->method) {
++    case GSC_ACTOR_GRENADE_CHECK:
++        if (request->invalid_operands || !memchr(request->mode, 0, sizeof(request->mode)) ||
++            !C1AG_FiniteVector(request->offset))
++            return "checkGrenadeThrow expects a vector and a mode string";
++        result = ActorGrenadeCheck(&receiver.entity, request->offset, ActorGrenadeMode(request->mode),
++                                  reply.vector, current, context);
++        reply.kind = result == COD1_ACTOR_GRENADE_READY ?
++            GSC_ACTOR_GRENADE_RESULT_VECTOR : GSC_ACTOR_GRENADE_RESULT_UNDEFINED;
++        break;
++    case GSC_ACTOR_GRENADE_PICKUP:
++        result = G_Cod1ActorGrenadePickup(&receiver.entity, current, context);
++        reply.kind = GSC_ACTOR_GRENADE_RESULT_VOID;
++        break;
++    case GSC_ACTOR_GRENADE_THROW:
++        result = G_Cod1ActorGrenadeThrow(&receiver.entity, &thrown, current, context);
++        reply.kind = GSC_ACTOR_GRENADE_RESULT_VOID;
++        break;
++    default:
++        return "unknown Actor grenade method";
++    }
++
++    if (current(context) != 1 || !ActorLeaseValid(&receiver))
++        return "Actor grenade receiver retired";
++    switch (result) {
++    case COD1_ACTOR_GRENADE_BAD_MODE:
++        return "checkGrenadeThrow has an unsupported mode";
++    case COD1_ACTOR_GRENADE_UNPREPARED:
++        return "throwGrenade requires a prepared throw or a held grenade";
++    case COD1_ACTOR_GRENADE_READY:
++    case COD1_ACTOR_GRENADE_UNDEFINED:
++        *out = reply;
++        return NULL;
++    default:
++        return "Actor grenade state or resources unavailable";
++    }
+ }
+
+ typedef struct {
+diff --git a/src/game/gsc_host/g_cod1_actor_grenade_game.inc b/src/game/gsc_host/g_cod1_actor_grenade_game.inc
+new file mode 100644
+--- /dev/null
++++ b/src/game/gsc_host/g_cod1_actor_grenade_game.inc
+@@ -0,0 +1,58 @@
++typedef struct {
++    GscSession *session;
++    uint64_t session_id, epoch;
++    int now, previous_time, frame;
++    const GscActorGrenadeRequest *request;
++    GscActorGrenadeRequest snapshot;
++    int (*current)(void *);
++    void *context;
++} GscActorGrenadeGameCall;
++
++static int GscActorGrenadeGameScope(const GscActorGrenadeGameCall *call) {
++    return call->session == gscTestSession && call->session_id == gscTestId &&
++        !gscTestStopRequested && !gscTestCompleted && !level.spawning && !level.restarted &&
++        g_gametype.integer == GT_SINGLE_PLAYER && call->epoch == G_Cod1EntityMapEpoch() &&
++        call->epoch == gscTestMapEpoch && level.time == call->now &&
++        level.previousTime == call->previous_time && level.framenum == call->frame &&
++        !memcmp(call->request, &call->snapshot, sizeof(call->snapshot));
++}
++
++static int GscActorGrenadeGameCurrent(void *opaque) {
++    GscActorGrenadeGameCall *call = opaque;
++    return GscActorGrenadeGameScope(call) && call->current(call->context) == 1 &&
++        GscActorGrenadeGameScope(call);
++}
++
++static int GscActorGrenadeGameInvoke(void *user, const GscActorGrenadeRequest *request,
++                                    GscActorGrenadeReply *out, char *error, size_t cap,
++                                    int (*current)(void *), void *context) {
++    GscActorGrenadeGameCall call = {0};
++    GscActorGrenadeReply reply = {0};
++    const char *why;
++
++    if (!user || !request || !out || !current || (cap && !error) || !gscTestId ||
++        !request->runtime_identity || !request->entity.epoch || request->now_ms != level.time)
++        return 0;
++    call.session = user;
++    call.session_id = gscTestId;
++    call.epoch = request->entity.epoch;
++    call.now = level.time;
++    call.previous_time = level.previousTime;
++    call.frame = level.framenum;
++    call.request = request;
++    memcpy(&call.snapshot, request, sizeof(call.snapshot));
++    call.current = current;
++    call.context = context;
++    if (!GscActorGrenadeGameCurrent(&call))
++        return 0;
++    why = G_Cod1ActorGrenadeInvoke(request, &reply, GscActorGrenadeGameCurrent, &call);
++    if (!GscActorGrenadeGameCurrent(&call))
++        return 0;
++    if (why) {
++        if (cap)
++            snprintf(error, cap, "%s", why);
++        return 0;
++    }
++    *out = reply;
++    return 1;
++}
+diff --git a/src/game/gsc_host/g_cod1_gsc_test.c b/src/game/gsc_host/g_cod1_gsc_test.c
+--- a/src/game/gsc_host/g_cod1_gsc_test.c
++++ b/src/game/gsc_host/g_cod1_gsc_test.c
+@@ -76,6 +76,7 @@
+ #include "../g_cod1_gsc_event_payload.h"
+ #include "../g_cod1_trigger_queue.h"
+ #include "../g_cod1_native_grenade.h"
++#include "../g_cod1_actor_grenade.h"
+ #include "../g_cod1_navigation_route.h"
+ #include <stdlib.h>
+ #include <string.h>
+@@ -314,6 +315,7 @@
+ #include "g_cod1_vehicle_host.inc"
+ static int gscVehicleFramesSelected;
+ static int GscCampaignProgramCurrent(uint64_t epoch);
++#include "g_cod1_actor_grenade_game.inc"
+ static int GscVehicleMapCurrent(uint64_t epoch){return epoch&&epoch==G_Cod1EntityMapEpoch()&&g_gametype.integer==GT_SINGLE_PLAYER&&!level.spawning&&!level.restarted&&G_Cod1MapEntities()&&G_Cod1EntityCollectionReady(epoch,level.num_entities);}
+ #include "g_cod1_loop_sound_host.inc"
+ #include "g_cod1_loop_delivery_host.inc"
+@@ -1550,6 +1552,20 @@
+             }
+             if(!((!strcmp(path,"maps/pathfinder.gsc"))?gsc_session_select_map_actor_program(gscTestSession,&plan,error,sizeof(error)):gsc_session_select_actor_program(gscTestSession,&plan,error,sizeof(error)))){
+                 G_Printf("[GSC R71] Actor program selection failed: %s\n",error);GscTestDrop();GscTestLeave();return;
++            }
++            if(gscTestPreparingEarly&&G_Cod1GscNativeCampaignActive()&&
++               G_Cod1GscFeature47(C1CP47_F_BSP_CONSTRUCT)==1){
++                GscDeclarationSelectionSeal seal;
++                GscMapExecutionCertificate map={plan.epoch,GscCampaignProgramCurrent};
++                GscActorGrenadeHost grenade={gscTestSession,GscActorGrenadeGameInvoke};
++
++                GscDeclarationSelectionCapture(&seal);
++                if(!GscDeclarationSelectionCurrent(&seal)||
++                   !gsc_session_select_actor_grenade(seal.session,&grenade,&map,error,sizeof(error))||
++                   !GscDeclarationSelectionCurrent(&seal)){
++                    G_Printf("[Campaign] Actor grenade selection refused: %s\n",error);
++                    GscTestDrop();GscTestLeave();return;
++                }
+             }
+             if(gscTestPreparingEarly&&!gscTestTurret.selected&&!gscVehicleFramesSelected){
+                 GscDeclarationSelectionSeal presence;

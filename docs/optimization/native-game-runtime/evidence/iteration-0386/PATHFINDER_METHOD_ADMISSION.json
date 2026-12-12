@@ -1,0 +1,62 @@
+{
+  "experiment": "E0388",
+  "status": "RECEIVER_PREPARATION_PROGRESSED_TO_ACTOR_TELEPORT",
+  "scope": "Fresh direct Pathfinder launch. No natural transition or original main entry accepted.",
+  "source_head": "d1355974c02a67d1c887f8f8a19671735dcf8dae",
+  "active_src": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "active_tools": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+  "runtime_inputs": {
+    "WolfSP.exe": {
+      "bytes": 2004480,
+      "sha256": "84b3419c9c6fd8653bfea89d29e7de8a7a180e338ef8185c3d60088e02ea5922"
+    },
+    "qagamex86.dll": {
+      "bytes": 4166144,
+      "sha256": "0822ae83cc6d7b5d995545ca2e975a3177bd07a70e5b69d41625a5d58e1d9b53"
+    },
+    "cgamex86.dll": {
+      "bytes": 1224704,
+      "sha256": "0762c90a2e5042bd5fe3a65df2cb705a2d0c86462c7969c8fae51cd0da82017d"
+    },
+    "uix86.dll": {
+      "bytes": 319488,
+      "sha256": "7ebedf8e7564d002b91faec7ec41e2819ece4f309f20084842499f7bcd8f41ec"
+    }
+  },
+  "markers": [
+    {
+      "line": 239,
+      "marker": "[Campaign R47E] native map profile=pathfinder epoch=1"
+    },
+    {
+      "line": 249,
+      "marker": "[GSC R76] program compiled before BSP allocation epoch=1 id=1"
+    },
+    {
+      "line": 304,
+      "marker": "[GSC R203] prefix intake: placed=1 declarations=1; hidden pending originals, controller/publication held"
+    },
+    {
+      "line": 309,
+      "marker": "[GSC R70] runtime preparation failed: animscripts/cover_crouch line 82: unsupported receiver method/thread teleport"
+    }
+  ],
+  "unchanged_and_reaped": {
+    "owned_child_reaped": true,
+    "original_assets_unchanged": true,
+    "original_runtime_unchanged": true,
+    "runtime_unchanged": true,
+    "steam_inputs_unchanged": true,
+    "mesa_inputs_unchanged": true
+  },
+  "private_artifact_hashes": {
+    "console": {
+      "bytes": 35287,
+      "sha256": "754398979d0aa228eab17384832f8ae5c4a43899072344dfadba1a923b2a2a6c"
+    },
+    "supervisor": {
+      "bytes": 34184,
+      "sha256": "8a2f454609cf4bb91110f5b2583584bdeb8483123f3a90dca61dc8620b481c94"
+    }
+  }
+}
