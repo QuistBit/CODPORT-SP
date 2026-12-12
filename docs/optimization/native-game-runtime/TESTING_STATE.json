@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 419,
+  "last_completed_development_iteration": 420,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 355,
+    "completed_iterations_since_anchor": 356,
     "next_full_training_window": [
       70,
       72
@@ -224,6 +224,43 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_prone_branch_provenance": {
+    "iteration": 420,
+    "experiment": "E0422",
+    "status": "RETAIL_BRANCH_AND_LIVE_PORT_PRONE_PROVENANCE",
+    "evidence": "evidence/iteration-0420/README.md",
+    "original_engine_isolated": true,
+    "original_functions_relative_layout": 38,
+    "original_gameplay_movement_pending": true,
+    "original_else_matches_port": true,
+    "live_trial": "e0330-e0422-wire",
+    "profile": "E0338 dense + stderr only",
+    "game_tus": 60,
+    "game_abi": 77,
+    "cgame_abi": 59,
+    "game": "2a6f15e06beba3c81408f744acd957d22841da990262cdfe0c5f918189972ab2",
+    "port_placements": 7,
+    "port_caller_lines": [
+      1088,
+      1091
+    ],
+    "port_distinct_transition_commands": 14,
+    "port_command_delta_ms": 1450,
+    "port_posture_lines": [
+      1062,
+      1233,
+      982,
+      895
+    ],
+    "port_229_273_wait_wake_pairs": 28,
+    "port_server_sequence_proven": true,
+    "effective_pose_and_client_pending": true,
+    "think_counts_pending": true,
+    "owned_child_reaped": true,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "next": "ACTOR_DIRECT_RECORD_STATE9_AND_ORIGINAL_MOVEMENT_BANKS"
   },
   "latest_actor_direct_constructor": {
     "iteration": 419,
