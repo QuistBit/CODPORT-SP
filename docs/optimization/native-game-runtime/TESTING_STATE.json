@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 396,
+  "last_completed_development_iteration": 397,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 332,
+    "completed_iterations_since_anchor": 333,
     "next_full_training_window": [
       70,
       72
@@ -202,6 +202,27 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_actor_prediction_facing": {
+    "iteration": 397,
+    "experiment": "E0399",
+    "status": "UNAPPLIED_PREDICTION_ROOT_INTERVAL_AND_MOTION_PREPARATION",
+    "plain_x86": true,
+    "asan_x86": true,
+    "vm_backends": 2,
+    "exact_motion_records": 14,
+    "output_cells_per_record": 27,
+    "distinct_game_input_cases": 12,
+    "distinct_clip_intervals": 3,
+    "game_rollback_turn": true,
+    "motion_published": false,
+    "controlled": "root input at GAME trap, no world hits, DObj sink, map state, sparse tree, catalog and pools",
+    "game_translation_units": 60,
+    "game_abi": 78,
+    "active_src_changed": false,
+    "game_rerun": false,
+    "next": "ACTOR_PREDICT_ATTACHMENT_PHYSICS_TRACE_AND_PUBLISH",
+    "evidence": "evidence/iteration-0397/README.md"
   },
   "latest_actor_prediction_mode": {
     "iteration": 396,
