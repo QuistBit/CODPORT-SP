@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 426,
+  "last_completed_development_iteration": 427,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 362,
+    "completed_iterations_since_anchor": 363,
     "next_full_training_window": [
       70,
       72
@@ -224,6 +224,66 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_joint_actor_catalog_and_link": {
+    "iteration": 427,
+    "experiment": "E0429",
+    "status": "UNAPPLIED_MAP_PAIR_SHARED_CATALOG_LINKTO_840_CLOCK_COMPONENT",
+    "evidence": "evidence/iteration-0427/README.md",
+    "base": "E0428",
+    "isolated_pathfinder": [
+      {
+        "status": "FIRST_EARLY_RESOURCE_REFUSAL",
+        "source": "2343c4479a32e6a3bb9065d3c72b5b9f7f516d08394a9bb908822e24a4ac4298",
+        "game": "8c614b5c6480a46f413cb4407088eb74d689fd9462546017ebd5ccf9200fce37",
+        "last_marker": {
+          "line": 304,
+          "marker": "ERROR: CoD1 placed currentstate resource owner refused"
+        },
+        "reaped": true
+      },
+      {
+        "status": "RUNTIME_PREPARATION_STOPPED_LINKTO_840",
+        "source": "ebc5ebfbed57498f9ad9f319c76f16a7b4d1a4be4299cb5ebb8c0395373feebe",
+        "game": "b2d7c906d9de71062f00a2be8f3477342d1cd676f714fd1f72e3c97fb7a75ee8",
+        "last_marker": {
+          "line": 576,
+          "marker": "[GSC R70] runtime preparation failed: maps/pathfinder line 840: unsupported receiver method/thread linkto"
+        },
+        "reaped": true
+      }
+    ],
+    "observed_joint_game": true,
+    "catalog": {
+      "peer": 1,
+      "legacy": 0,
+      "declared": 2077,
+      "clips": 263,
+      "runtime_prepared": false,
+      "clock_authority": false
+    },
+    "clock_component": {
+      "candidate": "d439d5f3276416e035054b14d9e4566e9cf831fc3e8ad02b9149d720b98deb00",
+      "logical": 100,
+      "host": [
+        100,
+        17100
+      ],
+      "both_vms": true,
+      "before_cases": 4,
+      "after_cases": 16,
+      "real_player_attachment": false,
+      "provider_activated": false
+    },
+    "x86_equal_asan": true,
+    "abi": [
+      82,
+      59
+    ],
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "pathfinder_main": false,
+    "next": "ENTITY_LINK_PLAYER_NAMED_TAG_DOBJ_DETACH_R237"
   },
   "latest_actor_catalog_from_session": {
     "iteration": 426,

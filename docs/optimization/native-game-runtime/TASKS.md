@@ -1,5 +1,11 @@
 # Задачи Native Campaign Restoration
 
+**IN_PROGRESS · Общие связи сущностей, именованный тег и время GAME.** [E0429](evidence/iteration-0427/README.md)
+
+Продолжить от build/native-game-runtime/iteration-0427/clock/candidate-src. Для linkto и unlink сверить в оригинальном GAME вычисление матрицы при именованном теге DObj и без тега, обновление игрока, отсоединение, повторное связывание, удаление и повторное использование сущности. Стартовые адреса и роли указаны в E0429. Проверить порядок обновления слота в R237. Текущий EntityLinkCapable ограничен script_origin, именованный тег не поддерживается. Не открывать метод одной регистрацией. После изменения причины проверить на карте переход к prepared=1, подтверждение Actor и наблюдаемый результат исходного MAIN.
+
+Сохранить порядок слотов Actor и script_model в двух стадиях GscPlaybackPass. Учитывать текущий bucket и возврат partial в тот же слот. Различать прямые уведомления E0426 и R233. Проверить смену владельца программы при потреблении ранней декларации и место generic_human в исполняемом профиле. После естественной цепочки до исходного MAIN провести ревизию, интеграцию и сборку. Для prone оставить сверку движения 20067AE0, серверного и клиентского банков и причин phase6 на смене источника.
+
 **IN_PROGRESS · От раннего каталога к регистрации Actor и общему кадру.** [E0428](evidence/iteration-0426/README.md)
 
 Продолжить от build/native-game-runtime/iteration-0426/candidate-src. На реальном плане Actor подтвердить переход от ключа ранней программы к runtime и источнику определения generic_human после GscTestEarlyConsume. Проверить выбор gsc_session_select_map_scripted_pair и gsc_session_select_map_scripted_stop вместе с map_actor_program, реальной инициализацией и порядком деклараций до компиляции. Исполняемый профиль Actor пока требует generic_human первым. Не разрешать обычный старт из незаконченного INIT. Сохранить проверки G_Cod1ActorSelectWithCleanup и InstructorReplaceRow.
