@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 411,
+  "last_completed_development_iteration": 412,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 347,
+    "completed_iterations_since_anchor": 348,
     "next_full_training_window": [
       70,
       72
@@ -213,6 +213,34 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_scripted_constructor": {
+    "iteration": 412,
+    "experiment": "E0414",
+    "status": "ISOLATED_ENTITY_SCRIPTED_CONSTRUCTOR_NOTIFY",
+    "evidence": "evidence/iteration-0412/README.md",
+    "reused_game_abi": "E0413",
+    "records": 7,
+    "command_node_sets": 8,
+    "original_release_with_record": true,
+    "owner_from_entity_object": true,
+    "clip": "player_landing_roll",
+    "prepare_per_case": 134,
+    "steps_by_case": {
+      "no-owner": 134,
+      "uninterrupted": 136,
+      "stop": 135
+    },
+    "first_authored_payload_tick": 99,
+    "uninterrupted_end_dispatches_tick_134": 2,
+    "actual_waiter": false,
+    "plain_x86": true,
+    "asan_x86": true,
+    "controlled": "Normal non-Actor, supplied tree and VM values, controlled allocation, string table and DObj geometry boundary. Real processed note tail in ENGINE, complete resource decode in C. No waiting thread, no live port connection.",
+    "active_src_changed": false,
+    "game_rerun": false,
+    "prone_cause_proven": false,
+    "next": "BOTH_VM_ENTITY_SCRIPTED_OWNER_AND_LIVE_RECORD"
   },
   "latest_script_model_lifetime": {
     "iteration": 411,
