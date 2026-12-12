@@ -1,0 +1,214 @@
+{
+  "original_game_sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "cases": {
+    "fresh_attachment": {
+      "calls": [
+        "detach",
+        "attach",
+        "model",
+        "intern",
+        "rebuild"
+      ],
+      "rebuilds": [
+        [
+          [
+            31,
+            323
+          ]
+        ]
+      ],
+      "slots": [
+        [
+          31,
+          323
+        ]
+      ],
+      "rocket_stops": true,
+      "held_bit_set": true,
+      "attribution_changes": true,
+      "owner_slot_retained": true,
+      "forecast_origin_retained": true
+    },
+    "already_attached_then_reordered": {
+      "calls": [
+        "detach",
+        "config_model",
+        "release_tag_ref",
+        "rebuild",
+        "attach",
+        "model",
+        "intern",
+        "rebuild"
+      ],
+      "rebuilds": [
+        [
+          [
+            32,
+            324
+          ],
+          [
+            33,
+            324
+          ]
+        ],
+        [
+          [
+            32,
+            324
+          ],
+          [
+            33,
+            324
+          ],
+          [
+            31,
+            323
+          ]
+        ]
+      ],
+      "slots": [
+        [
+          32,
+          324
+        ],
+        [
+          33,
+          324
+        ],
+        [
+          31,
+          323
+        ]
+      ],
+      "rocket_stops": true,
+      "held_bit_set": true,
+      "attribution_changes": true,
+      "owner_slot_retained": true,
+      "forecast_origin_retained": true
+    },
+    "release_clears_world_cache_only_after_detach": {
+      "calls": [
+        "detach",
+        "config_model",
+        "release_tag_ref",
+        "rebuild",
+        "tag_index",
+        "tag_matrix"
+      ],
+      "rebuilds": [
+        [
+          [
+            32,
+            324
+          ],
+          [
+            33,
+            324
+          ]
+        ]
+      ],
+      "final_slots": [
+        [
+          32,
+          324
+        ],
+        [
+          33,
+          324
+        ]
+      ],
+      "fuse": 780,
+      "forecast_time": 916,
+      "forecast_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "tag_origin": [
+        96.25,
+        32.5,
+        64.75
+      ]
+    },
+    "different_model_on_same_tag_is_kept": {
+      "calls": [
+        "detach",
+        "config_model",
+        "attach",
+        "model",
+        "intern",
+        "rebuild"
+      ],
+      "rebuilds": [
+        [
+          [
+            32,
+            323
+          ],
+          [
+            31,
+            323
+          ]
+        ]
+      ],
+      "slots": [
+        [
+          32,
+          323
+        ],
+        [
+          31,
+          323
+        ]
+      ],
+      "rocket_stops": true,
+      "held_bit_set": true,
+      "attribution_changes": true,
+      "owner_slot_retained": true,
+      "forecast_origin_retained": true
+    },
+    "full_list_still_holds_physical_grenade": {
+      "calls": [
+        "detach",
+        "config_model",
+        "attach"
+      ],
+      "rebuilds": [],
+      "slots": [
+        [
+          32,
+          323
+        ],
+        [
+          33,
+          324
+        ],
+        [
+          34,
+          324
+        ],
+        [
+          35,
+          324
+        ],
+        [
+          36,
+          324
+        ],
+        [
+          37,
+          324
+        ],
+        [
+          38,
+          324
+        ]
+      ],
+      "rocket_stops": true,
+      "held_bit_set": true,
+      "attribution_changes": true,
+      "owner_slot_retained": true,
+      "forecast_origin_retained": true
+    }
+  }
+}

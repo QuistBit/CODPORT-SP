@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 382,
+  "last_completed_development_iteration": 383,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 318,
+    "completed_iterations_since_anchor": 319,
     "next_full_training_window": [
       70,
       72
@@ -180,6 +180,16 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_native_held_grenade_dobj_reference": {
+    "iteration": 383,
+    "experiment": "E0385",
+    "status": "RETAIL_X86_HELD_ATTACHMENT_SLOT_AND_PHYSICAL_OWNERSHIP",
+    "retail_held_attachment_cases": 5,
+    "production_change": false,
+    "game_rerun": false,
+    "next": "BIND_NATIVE_ATTACHMENT_AND_HELD_PROJECTILE_RELEASE_THEN_VM",
+    "evidence": "evidence/iteration-0383/README.md"
   },
   "latest_native_actor_bounce_route": {
     "iteration": 382,
