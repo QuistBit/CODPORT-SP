@@ -1,5 +1,7 @@
 # Module ABI status
 
+**Кандидат E0415.** Изменены внутренние запрос и обработчик дерева VM, добавлена выдача метаданных по индексу через Session. Семь изменённых входов подтверждены в сборке GAME. Протокол движка сохранён, проверены GAME 80 и CGAME 59. Обработчик scripted выбран только на стенде. Активный ABI77 сохранён. [E0415](evidence/iteration-0413/README.md)
+
 **Кандидат E0413.** G_Cod1ScriptTreeBeforeClear связывает G_FreeEntity с владельцем дерева внутри GAME. Публичные структуры и идентификаторы вызовов не менялись. GAME собран, проверены x86 и ASan, DLL 80/59. Повторно использован ENGINE E0409. Активный ABI77 сохранён. [E0413](evidence/iteration-0411/README.md)
 
 **Кандидат E0412.** Добавлен внутренний выбор gsc_session_select_required_map_declarations. Для обоих источников каталогов GAME выбирает GscMapTreeInvoke. Форматы запросов и импортов не менялись. GAME собран, проверены Session и обе VM, DLL 80/59. Сохранены ENGINE E0409 и активный ABI77. [E0412](evidence/iteration-0410/README.md)

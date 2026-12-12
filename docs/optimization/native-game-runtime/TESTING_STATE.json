@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 412,
+  "last_completed_development_iteration": 413,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 348,
+    "completed_iterations_since_anchor": 349,
     "next_full_training_window": [
       70,
       72
@@ -213,6 +213,49 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_entity_scripted_vm": {
+    "iteration": 413,
+    "experiment": "E0415",
+    "status": "UNAPPLIED_ENTITY_SCRIPTED_VM_MODEL_FIRST_GAP",
+    "evidence": "evidence/iteration-0413/README.md",
+    "game_abi": 80,
+    "cgame_abi": 59,
+    "game_tus": 60,
+    "engine_reused": "E0409",
+    "backends": 2,
+    "tree_ids": [
+      1,
+      2
+    ],
+    "source_ordinals": [
+      3,
+      6
+    ],
+    "compiled_indices": [
+      2,
+      1
+    ],
+    "per_positive_case": {
+      "starts": 4,
+      "stops": 3,
+      "rows": 12,
+      "births": 2,
+      "physical_entries": 6
+    },
+    "field_wait_ms": 50,
+    "normal_and_field_x86_asan": true,
+    "model_first_gap_x86": true,
+    "original_model_before_tree": true,
+    "port_model_index_before_tree": true,
+    "port_dobj_before_tree": false,
+    "live_scripted_provider": false,
+    "actual_waiter": false,
+    "controlled": "Diagnostic GSC, preloaded clips, command handler, string IDs and seeded phases. Actual VM and Session, script_model allocation, model, tree and delete. Original model order with geometry boundary from E0409. No actor, map or CPU result.",
+    "active_src_changed": false,
+    "game_rerun": false,
+    "prone_cause_proven": false,
+    "next": "MODEL_FIRST_DOBJ_LINK_AND_RETENTION_THEN_SCRIPTED_ENGINE_OWNER"
   },
   "latest_scripted_constructor": {
     "iteration": 412,
