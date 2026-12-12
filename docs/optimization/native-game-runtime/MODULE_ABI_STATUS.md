@@ -1,5 +1,7 @@
 # Module ABI status
 
+**Кандидат E0408.** Парный GAME и ENGINE ABI79. Нативный импорт 1032 получает выбор дерева существующего DObj, размеры 64/24. GAME_RUN_FRAME возвращает результат завершения шага. Сборка обоих модулей и компонент с диспетчером VM прошли. Проверены экспорты DLL GAME79 и CGAME59, размеры 1544/40, четыре отказа неверных размеров. В рабочей ветке остаётся ABI77. Кандидат требует парных модулей и подключения провайдера. [E0408](evidence/iteration-0406/README.md)
+
 **Кандидат E0349.** Добавлен парный GAME/ENGINE вызов объёмного sight 1031 при GAME ABI78. Проверен через текущую DLL VM в компоненте, а также через реальные экспорты GAME78 и прежнего CGAME59. Размеры 1544/40, четыре отказа неверного размера, протокол 58. Рабочая ветка использует ABI77. [E0349](evidence/iteration-0347/README.md)
 
 **E0298/0296 — no interface change; paired ABI PASS.** GAME44c676f4c6b730ec178e65d7b80ea7b358720e163448b5efb0fdf158b395f01d,77/59,player1544/usercmd40,4bad sizes,0syscalls,no GAME init/audio device. One production include compiled into g_trigger consumer; no DLL export/header changes. [E0298 / контактный damage и новый runanim frontier](evidence/iteration-0296/README.md)

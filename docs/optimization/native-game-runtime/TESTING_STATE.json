@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 405,
+  "last_completed_development_iteration": 406,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 341,
+    "completed_iterations_since_anchor": 342,
     "next_full_training_window": [
       70,
       72
@@ -213,6 +213,35 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_paired_tree_frame": {
+    "iteration": 406,
+    "experiment": "E0408",
+    "status": "UNAPPLIED_PAIRED_TREE_ABI79",
+    "evidence": "evidence/iteration-0406/README.md",
+    "game_abi": 79,
+    "cgame_abi": 59,
+    "native_import": 1032,
+    "request_result_bytes": [
+      64,
+      24
+    ],
+    "game_tus": 60,
+    "engine_tus_including_libraries": 196,
+    "logical_ticks_each": 2,
+    "physical_entries": [
+      4,
+      5
+    ],
+    "calls_each": 5,
+    "plain_x86": true,
+    "asan_x86": true,
+    "controlled": "Model owner and node count, allocation tables, VM_Call forward entry, script work scheduling, VFS and unrelated frame work. Real reverse VM dispatch, tree selection, actual frame stages.",
+    "live_map_provider_connected": false,
+    "active_src_changed": false,
+    "game_rerun": false,
+    "prone_cause_proven": false,
+    "next": "GAME_DYNAMIC_ENTITY_MODEL_OWNER_AND_COMPILED_DEFINITION"
   },
   "latest_dynamic_dobj_regions": {
     "iteration": 405,
