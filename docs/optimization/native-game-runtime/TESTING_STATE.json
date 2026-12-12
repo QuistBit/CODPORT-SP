@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 416,
+  "last_completed_development_iteration": 417,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 352,
+    "completed_iterations_since_anchor": 353,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,17 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 417,
+    "experiment": "E0419",
+    "status": "UNAPPLIED_DIRECT_RUNTIME_PREPARATION_STOPPED_SCRIPTED_14",
+    "map_loaded": true,
+    "original_script_started": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "animscripts/scripted:14 unsupported receiver startscriptedanim",
+    "evidence": "evidence/iteration-0417/ENTRY.json"
+  },
+  "pathfinder_start_e0403": {
     "iteration": 401,
     "experiment": "E0403",
     "status": "UNAPPLIED_DIRECT_RUNTIME_PREPARATION_STOPPED_DEATH_530",
@@ -213,6 +224,37 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_dynamic_script_tree_phase": {
+    "iteration": 417,
+    "experiment": "E0419",
+    "status": "UNAPPLIED_DYNAMIC_PHASE_ABI82_SCRIPTED_14",
+    "evidence": "evidence/iteration-0417/README.md",
+    "game_abi": 82,
+    "cgame_abi": 59,
+    "game_tus": 60,
+    "engine_tus": 196,
+    "backends": 2,
+    "frame_modes": [
+      "R237"
+    ],
+    "cases_per_build": 16,
+    "projections_per_build": 4,
+    "full_prepares": 134,
+    "full_steps": 136,
+    "compared_bytes_per_projection": 11968,
+    "events_per_build": 26,
+    "wakes_per_build": 18,
+    "partial_currents_per_build": 22,
+    "budget_returns_per_build": 16,
+    "x86_asan": true,
+    "map_provider_selected_in_candidate": true,
+    "gameplay_clock_observed_in_game": false,
+    "controlled": "Original GAME stages 1 through 4 with observing imports 96, 95 and controlled budget, only slot 144 has DObj. Port linked fixture includes phase body, executing VMs and two shared asset owners. Vehicle and factory work controlled. Standalone map startup failed before ClientBegin.",
+    "active_src_changed": false,
+    "game_rerun": true,
+    "prone_cause_proven": false,
+    "next": "ACTOR_ENTITY_MIXED_ANIMSCRIPTED_DISPATCH_AND_DIRECT_START"
   },
   "latest_script_entity_playback_abi": {
     "iteration": 416,

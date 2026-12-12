@@ -1,0 +1,105 @@
+{
+  "sites": {
+    "startscriptedanim": {
+      "lookup": [
+        "0x20069e10",
+        "0x20066b80"
+      ],
+      "site": [
+        "animscripts/scripted",
+        14,
+        6,
+        3
+      ]
+    },
+    "animscripted": {
+      "lookup": [
+        "0x200388c0",
+        "0x20037050"
+      ],
+      "site": [
+        "maps/pathfinder",
+        846,
+        4,
+        3
+      ]
+    },
+    "stopanimscripted": {
+      "lookup": [
+        "0x200388c0",
+        "0x20036f60"
+      ],
+      "site": [
+        "maps/pathfinder",
+        1718,
+        0,
+        3
+      ]
+    }
+  },
+  "scripted_sha256": "f5142905752de4f837297e30142cfdb2f0439477ecf37fd4aa686564fd5b6558",
+  "candidate": {
+    "src/game/cod1_gsc/gsc_fixture.c": {
+      "markers": {
+        "entity_first": 1129,
+        "direct": 1140,
+        "actor_later": 1142,
+        "program_exclusion": 4973,
+        "runtime_exclusion": 4984
+      },
+      "sha256": "38c79c85fe0e2c2f658aa624bd711937545894a548b534f82394fa3fdf02eb11"
+    },
+    "src/game/cod1_gsc/gsc_session_modules.inc": {
+      "markers": {
+        "entity": 95,
+        "prefix": 197,
+        "start": 200
+      },
+      "sha256": "8988b42189e83f90376c1d078f3b22937f962a303498e48c8e07cffed6de9d4b"
+    },
+    "src/game/cod1_gsc/gsc_session_r243_scripted_start.inc": {
+      "markers": {
+        "requires_prefix": 7,
+        "requires_tracking": 8
+      },
+      "sha256": "1d17d820781e7828c1563b39a474df2565c3aaec5e428ca8640ed609daddf2ba"
+    },
+    "src/game/cod1_gsc/gsc_vm_r243_scripted_start.inc": {
+      "markers": {
+        "six": 43,
+        "normal": 54,
+        "actor_catalog": 64
+      },
+      "sha256": "e4b2aa842838572727b856caa7216cb48ebdfa85d0f13f1ad665386fbc878118"
+    },
+    "src/game/gsc_host/g_cod1_map_animation_namespace.inc": {
+      "markers": {
+        "map": 23
+      },
+      "sha256": "caf8219acf2f7c5b4d216d6d55beeb4886964324403713fb1aed6e261f814aea"
+    },
+    "src/game/gsc_host/g_cod1_training_turret_host.inc": {
+      "markers": {
+        "gsc_session_select_r243_script_state": 208,
+        "gsc_session_select_r243_scripted_init_dependency": 222,
+        "gsc_session_select_r243_scripted_prefix": 223,
+        "gsc_session_select_r243_scripted_start": 224
+      },
+      "sha256": "57faeb4167d328880e0df0e80d8bd03624973139e3fe3088c20d44dca598d9d4"
+    },
+    "src/game/gsc_host/g_cod1_actor_scripted_record.inc": {
+      "markers": {
+        "specialized_factory": 57,
+        "placed": 59
+      },
+      "sha256": "fc1161acc94be706f93800f328834317cd459c26348c0273b5601a1b67381e4e"
+    },
+    "src/game/gsc_host/g_cod1_actor_scripted_resources.inc": {
+      "markers": {
+        "bank_lookup": 37
+      },
+      "sha256": "03e3f29f2b726f412087c6774123183959e6b87110f04098f3d6c7b4030c9dea"
+    }
+  },
+  "limits": "Selected call sites and compiled sources only. No Actor command executed in this startup."
+}
