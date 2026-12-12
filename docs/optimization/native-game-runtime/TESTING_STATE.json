@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 380,
+  "last_completed_development_iteration": 381,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 316,
+    "completed_iterations_since_anchor": 317,
     "next_full_training_window": [
       70,
       72
@@ -180,6 +180,17 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_native_grenade_bounce_retask_reference": {
+    "iteration": 381,
+    "experiment": "E0383",
+    "status": "RETAIL_X86_BOUNCE_SIGNED_ROUTE_SAFETY_AND_HELD_RECOMPUTE",
+    "retail_actor_bounce_cases": 8,
+    "retail_held_recompute_cases": 3,
+    "production_change": false,
+    "game_rerun": false,
+    "next": "PUBLISH_SIGNED_ROUTE_AND_SECONDARY_FROM_LIVE_TURN_THEN_HELD_RELEASE",
+    "evidence": "evidence/iteration-0381/README.md"
   },
   "latest_native_grenade_entity_turn": {
     "iteration": 380,

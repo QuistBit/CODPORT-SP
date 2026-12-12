@@ -1,0 +1,286 @@
+{
+  "original_game_sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "cases": {
+    "fresh_owner": {
+      "calls": [
+        "retask",
+        "arc",
+        "route",
+        "publish_mode"
+      ],
+      "position": null,
+      "ready": 1,
+      "secondary": "self",
+      "deadline": 1780,
+      "timers": [
+        605,
+        1750,
+        2250
+      ],
+      "selected_mode": 355,
+      "launch": [
+        -22.0,
+        6.0,
+        80.0
+      ],
+      "velocity": [
+        35.0,
+        36.0,
+        37.0
+      ]
+    },
+    "same_owner": {
+      "calls": [
+        "retask",
+        "arc",
+        "route",
+        "publish_mode"
+      ],
+      "position": null,
+      "ready": 1,
+      "secondary": "self",
+      "deadline": 780,
+      "timers": [
+        0,
+        0,
+        0
+      ],
+      "selected_mode": 355,
+      "launch": [
+        -22.0,
+        6.0,
+        80.0
+      ],
+      "velocity": [
+        35.0,
+        36.0,
+        37.0
+      ]
+    },
+    "zero_clears_self_and_checks_actual_position": {
+      "calls": [
+        "retask",
+        "arc",
+        "route",
+        "position",
+        "sight",
+        "forced_retreat"
+      ],
+      "position": [
+        5.0,
+        6.0,
+        7.0
+      ],
+      "ready": 0,
+      "secondary": "none",
+      "deadline": 780,
+      "timers": [
+        0,
+        0,
+        0
+      ],
+      "selected_mode": 0,
+      "launch": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "negative_path_clears_self_and_is_not_a_goal": {
+      "calls": [
+        "retask",
+        "arc",
+        "route",
+        "position",
+        "sight",
+        "forced_retreat"
+      ],
+      "position": [
+        5.0,
+        6.0,
+        7.0
+      ],
+      "ready": 0,
+      "secondary": "none",
+      "deadline": 780,
+      "timers": [
+        0,
+        0,
+        0
+      ],
+      "selected_mode": 0,
+      "launch": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "foreign_retains_owner_and_prefers_active_movement": {
+      "calls": [
+        "position",
+        "sight",
+        "forced_retreat"
+      ],
+      "position": [
+        21.0,
+        6.0,
+        20.0
+      ],
+      "ready": 0,
+      "secondary": "other",
+      "deadline": 780,
+      "timers": [
+        0,
+        0,
+        0
+      ],
+      "selected_mode": 0,
+      "launch": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "blocked_sight_keeps_existing_goal": {
+      "calls": [
+        "position",
+        "sight"
+      ],
+      "position": [
+        19.0,
+        6.0,
+        20.0
+      ],
+      "ready": 1,
+      "secondary": "none",
+      "deadline": 780,
+      "timers": [
+        0,
+        0,
+        0
+      ],
+      "selected_mode": 0,
+      "launch": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "outside_sphere_uses_no_sight": {
+      "calls": [
+        "position"
+      ],
+      "position": [
+        131.0,
+        6.0,
+        20.0
+      ],
+      "ready": 1,
+      "secondary": "none",
+      "deadline": 780,
+      "timers": [
+        0,
+        0,
+        0
+      ],
+      "selected_mode": 0,
+      "launch": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "exact_sphere_boundary_still_traces": {
+      "calls": [
+        "position",
+        "sight",
+        "forced_retreat"
+      ],
+      "position": [
+        5033165.0,
+        0.0,
+        0.0
+      ],
+      "ready": 1,
+      "secondary": "none",
+      "deadline": 780,
+      "timers": [
+        0,
+        0,
+        0
+      ],
+      "selected_mode": 0,
+      "launch": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "held_recompute": {
+    "held_without_permission": {
+      "calls": [],
+      "accepted": 0,
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "held_mortar_primary": {
+      "calls": [
+        "check_weapon",
+        "mortar_arc"
+      ],
+      "accepted": 1,
+      "velocity": [
+        35.0,
+        36.0,
+        37.0
+      ]
+    },
+    "held_mortar_uses_standard_fallback": {
+      "calls": [
+        "check_weapon",
+        "mortar_arc",
+        "standard_fallback"
+      ],
+      "accepted": 0,
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  }
+}
