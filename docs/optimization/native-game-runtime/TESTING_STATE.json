@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 398,
+  "last_completed_development_iteration": 399,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 334,
+    "completed_iterations_since_anchor": 335,
     "next_full_training_window": [
       70,
       72
@@ -202,6 +202,29 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_actor_prediction_graph": {
+    "iteration": 399,
+    "experiment": "E0401",
+    "status": "UNAPPLIED_PREDICTION_GRAPH_AND_LIFETIME",
+    "plain_x86": true,
+    "asan_x86": true,
+    "vm_backends": 2,
+    "cases_per_backend": 17,
+    "private_plans_per_backend": 4,
+    "refusals_per_backend": 13,
+    "retail_cell_2a4_cases": 4,
+    "controlled": "SERVER responses, graph construction, map and pools, Session configuration, diagnostic descriptor and stop before publication",
+    "graph_publisher_executed": true,
+    "real_map_graph_verified": false,
+    "method_registered_in_game": false,
+    "motion_published": false,
+    "game_translation_units": 60,
+    "game_abi": 78,
+    "active_src_changed": false,
+    "game_rerun": false,
+    "next": "ACTOR_PREDICT_GROUND_EVENT_AND_PUBLISH",
+    "evidence": "evidence/iteration-0399/README.md"
   },
   "latest_actor_prediction_recovery": {
     "iteration": 398,

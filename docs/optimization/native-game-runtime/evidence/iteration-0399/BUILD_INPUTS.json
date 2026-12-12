@@ -1,0 +1,122 @@
+{
+  "source_count": 1907,
+  "source_hash_set": {
+    "bytes": 242314,
+    "sha256": "67420153668633e050a1aa033e61b88a7da1dd26efad4352f81133126c5a2208"
+  },
+  "changed": {
+    "src/game/cod1_gsc/gsc_fixture.h": {
+      "bytes": 192540,
+      "sha256": "9a3a97c57f93ee5a337de68c282303b440b535aa431bde82b1b741048d592213"
+    },
+    "src/game/cod1_gsc/gsc_session.h": {
+      "bytes": 72907,
+      "sha256": "d3374dcdc010238c9759d3261fd1fb82226b4b56a523466940c9d0ae4696e671"
+    },
+    "src/game/cod1_gsc/gsc_session_actor_methods.inc": {
+      "bytes": 10809,
+      "sha256": "250db31d91a43bc921edf5cfe6861b7810b8ac46d75819ae373b7fd66f3afad2"
+    },
+    "src/game/g_cod1_actor_read_phase.h": {
+      "bytes": 1755,
+      "sha256": "c0037219150bc296a4cde7caa3d17368851d8c5327c3d0be35d23849cfbb5399"
+    },
+    "src/game/g_cod1_node_graph_stage.inc": {
+      "bytes": 46604,
+      "sha256": "ab03c7843c4e1cdc4f74c7f8d0e9f4302a505e169eeaa4565fbf276176e581aa"
+    },
+    "src/game/gsc_host/g_cod1_actor_locomotion_resources.inc": {
+      "bytes": 51313,
+      "sha256": "e41d2a93900b1be266244869649df3d298a60134a8c4540ceee263003a5c07bf"
+    },
+    "src/game/gsc_host/g_cod1_actor_methods_game.inc": {
+      "bytes": 6840,
+      "sha256": "442a4c3ad91ce3e180fe9068435cae54dea7e47bb74ab826cc2c55f8412ed098"
+    }
+  },
+  "parent": "c1613e562cdc6c024e3d0d4b874c308e87c420b7",
+  "translation_units": 60,
+  "compiler_input_count": 1032,
+  "compiler_input_hash_set": {
+    "bytes": 137249,
+    "sha256": "5dc2bb18cb6de27bb0d3e3a53dd43b9beed3666a2f37b292a9f2d3e03f0366a1"
+  },
+  "compiler_warnings": 2090,
+  "C4013": 0,
+  "logs": {
+    "compile-0.log": {
+      "bytes": 765,
+      "sha256": "6dc334b8094dfa0eb2180cedb954861ec8f2cd2474da459e008ecc6e8c3e005a"
+    },
+    "compile-1.log": {
+      "bytes": 1033914,
+      "sha256": "45494d8786271c9f30c350d42c35e47465cb63696b5a20d2d721609c680b6ef3"
+    },
+    "compile-2.log": {
+      "bytes": 1450,
+      "sha256": "0762e6425636c8930c8af31a626afcc759a7815ca3c87169cb855de3db389355"
+    },
+    "link.log": {
+      "bytes": 419,
+      "sha256": "a91f4495b58f7cf05cb7053965ef5494ac92368f09895fbcb8707d2369e5c318"
+    }
+  },
+  "artifacts": {
+    "game-verified/bin/qagamex86.dll": {
+      "bytes": 4194304,
+      "sha256": "714eb9b718e28d559acaec011a2f70a7f744fa2e145f5c414a180199f60272bc"
+    },
+    "plain/frame.exe": {
+      "bytes": 834048,
+      "sha256": "ffa8123b7c42c84f8f216265eb4138a24ccabcd79fc3e3046bae59ef1b5e93b2"
+    },
+    "asan/frame.exe": {
+      "bytes": 1665536,
+      "sha256": "6e6ec3b8aa55b23705f32fe67c0703afd5098ce836f3274ad9f93b612b0bdb26"
+    },
+    "PLAIN.txt": {
+      "bytes": 8744,
+      "sha256": "3c437a80a73f51724061e482c3207052c12ae3026a8423ab9a945b1fa90dd32c"
+    },
+    "ASAN.txt": {
+      "bytes": 8744,
+      "sha256": "3c437a80a73f51724061e482c3207052c12ae3026a8423ab9a945b1fa90dd32c"
+    },
+    "input.local": {
+      "bytes": 6039,
+      "sha256": "19e41e232ce5ebe5178b7b64f07c35c885a00f66c2478b0b6fbbe66e296fa704"
+    },
+    "vm_probe.c": {
+      "bytes": 512298,
+      "sha256": "314f493c3f1e7a379e0205e0ec68047e840d19d99c9e19e34893cc17baace264"
+    },
+    "graph_bodies.inc": {
+      "bytes": 12340,
+      "sha256": "ca238781ee5462230efaff0b995e5f49ffe9a6b4dea770a5362eda2c01633266"
+    },
+    "plain.local": {
+      "bytes": 2112,
+      "sha256": "ae0a27d8d8e4aa4c1164ecd90a6872b62e657a7b9dc4b779520495c480bd6a6d"
+    },
+    "asan.local": {
+      "bytes": 2112,
+      "sha256": "ae0a27d8d8e4aa4c1164ecd90a6872b62e657a7b9dc4b779520495c480bd6a6d"
+    },
+    "frame_bodies.inc": {
+      "bytes": 46834,
+      "sha256": "c3616c352570724091d0ea5f2709804b84585d09588affc7917ae01b5e9cd310"
+    },
+    "frame_probe.c": {
+      "bytes": 18607,
+      "sha256": "942e8f0aa3a352bbe8535877d54c5b9ef4fb82d91e07999dfb31d7b85eeac19c"
+    },
+    "session_probe.c": {
+      "bytes": 4331,
+      "sha256": "fef4b5a7ae96fa44ef0ead1cc99420abce9bf30029eeb4ed2126f3ca32cd7e4b"
+    },
+    "../iteration-0386/location_abi_probe.exe": {
+      "bytes": 136704,
+      "sha256": "f5c3b53a111a9f503388b0a18ba750e61a45191ef1b11bd96f1137684579ab49"
+    }
+  }
+}
