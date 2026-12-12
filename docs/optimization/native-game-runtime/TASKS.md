@@ -1,5 +1,11 @@
 # Задачи Native Campaign Restoration
 
+**IN_PROGRESS · Общий владелец каталога и обработка Actor в открытом кадре.** [E0427](evidence/iteration-0425/README.md)
+
+Продолжить от build/native-game-runtime/iteration-0425/candidate-src. Проследить срок жизни s->animation_namespace_catalogs от session_select_copied_animation_namespace до GscTestEarlyConsume. Установить общий источник generic_human для ActorGenericBuild с проверкой программы, Session, эпохи и неизменности каталога после освобождения временных байтов GscMapAnimationNamespace. Не подделывать cod1TurretAnimationReceipt. Сопоставить порядок Actor с оригинальным GAME. Проверить обработку записи в открытом поколении R237 в существующем порядке слотов с partial/resume, без второго прохода и повторной доставки. Не давать прав по одному ACTOR_PREFIX.
+
+Проверить реальные gsc_session_select_map_scripted_pair и gsc_session_select_map_scripted_stop вместе с инициализацией, не допуская вызов из незаконченного INIT. Сохранить проверки G_Cod1ActorSelectWithCleanup и InstructorReplaceRow. После изменения причины проверить исходный MAIN Pathfinder и естественную цепочку. Затем провести ревизию совместимости, последовательную интеграцию и сборку. Для prone сохранить отдельную сверку движения 20067AE0, серверного и клиентского банков и причин phase6 на смене источника.
+
 **IN_PROGRESS · Подключение общего кадра размещённых Actor и фактическая загрузка ресурсов.** [E0426](evidence/iteration-0424/README.md)
 
 Продолжить от build/native-game-runtime/iteration-0423/candidate-src и стенда iteration-0424. Проверить реальные флаги PLACED_STATE, PLACED_INIT, NATIVE_THREADS и загрузку банков от дескриптора через G_Cod1GscTestPreparePlacedResources и ActorControllerInitClock. Проследить действующего владельца поколения R237 для GscVehicleSessionAdvance и общего кадра. Проверить путь без заданного реестра Training через фактические current, lease, карту, время и поколение Session. Сопоставить порядок обработки с оригинальным GAME. Не добавлять второй обход или фильтр end. Не разрешать обычный старт из незавершённого INIT. Не расширять допуск MAIN по записи.

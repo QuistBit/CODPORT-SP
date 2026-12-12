@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 424,
+  "last_completed_development_iteration": 425,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 360,
+    "completed_iterations_since_anchor": 361,
     "next_full_training_window": [
       70,
       72
@@ -224,6 +224,65 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_placed_bank_and_frame": {
+    "iteration": 425,
+    "experiment": "E0427",
+    "status": "UNAPPLIED_PLACED_LOOK_BANK_CONTROLLED_CATALOG_R237_GAP",
+    "evidence": "evidence/iteration-0425/README.md",
+    "base": "E0425",
+    "candidate": {
+      "changed": {
+        "src/game/gsc_host/g_cod1_actor_placed_init.inc": {
+          "bytes": 8616,
+          "sha256": "176a030d5818702d89248aabbaf0a3d7cdda16e89f624b1731e501ab38af46d4"
+        }
+      },
+      "source_count": 1912,
+      "source_hash_set": {
+        "bytes": 242997,
+        "sha256": "0910ff00862d7b62b5ce7e268b7cb5eaea8dceb92779b19c73137248a7cda39e"
+      }
+    },
+    "results": {
+      "actor_frame_generation": 0,
+      "clip_bytes": 1475285,
+      "clip_set": {
+        "bytes": 32472,
+        "sha256": "233b75010d46cd1a4f61aa33776784f9d65b40f3c589cee20af4b926ec198d40"
+      },
+      "direct_record_final_tick": 17100,
+      "last_host_time": 17200,
+      "ordered_reads": {
+        "bytes": 8020,
+        "sha256": "67b2f768b45f647f2b98bac6f58629ab1daa429d4d97dbfed31f9b4d63b1860f"
+      },
+      "r237_per_backend_duplicates": 4,
+      "r237_per_backend_frames": 4,
+      "summary": [
+        "profile=training prefix=1 threads=1 init=1 state=1 cohort=1 noEarly=0 opens=0",
+        "profile=us_intro prefix=0 threads=0 init=0 state=0 cohort=0 noEarly=1 opens=0",
+        "profile=pathfinder prefix=1 threads=0 init=0 state=0 cohort=0 noEarly=1 opens=0",
+        "mode=cold reads=263 cells=263 borrowed=107 owned=156 authored=185 warm=0",
+        "mode=prior reads=263 cells=263 borrowed=107 owned=156 authored=185 warm=0",
+        "reads=875 closes=875 failedOpen=1 nested=1"
+      ]
+    },
+    "x86_equal_asan": true,
+    "controlled_catalog_provider": true,
+    "controlled_empty_registries": true,
+    "profile_activation": false,
+    "game": {
+      "bytes": 4255744,
+      "sha256": "c6a2636e0283b59a022606b5fee649683abe67f6c37d5a03462e6e79b8486a93"
+    },
+    "abi": [
+      82,
+      59
+    ],
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "next": "ACTOR_GENERIC_CATALOG_SESSION_LIFETIME_R237_SLOT"
   },
   "latest_actor_drain_wake": {
     "iteration": 424,
