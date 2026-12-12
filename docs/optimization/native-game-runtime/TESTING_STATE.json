@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 423,
+  "last_completed_development_iteration": 424,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 359,
+    "completed_iterations_since_anchor": 360,
     "next_full_training_window": [
       70,
       72
@@ -224,6 +224,57 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_actor_drain_wake": {
+    "iteration": 424,
+    "experiment": "E0426",
+    "status": "UNAPPLIED_FRAME_DRAIN_VM_WAKE_CONTROLLED_PROFILE",
+    "evidence": "evidence/iteration-0424/README.md",
+    "base": "E0425",
+    "candidate": {
+      "bytes": 242997,
+      "sha256": "2add8bfeab96f0649e73166aa4c789bf7ae60608c0a33c8d6a56196a898f59a5"
+    },
+    "cases": {
+      "commit_retry": 73,
+      "per_pair": 8,
+      "poison": 71,
+      "rearmed_wakes": [
+        1,
+        1
+      ],
+      "replacement": 72,
+      "restart_packets": [
+        1,
+        0
+      ],
+      "role_retry": 70,
+      "stop_packets": [
+        1,
+        0
+      ],
+      "tree_modes": 2,
+      "unchanged_wakes": [
+        1,
+        0
+      ],
+      "vm_backends": 2
+    },
+    "x86_equal_asan": true,
+    "vm_wake_measured": true,
+    "controlled_registry": true,
+    "controlled_bootstrap_snapshot": true,
+    "routing_case_66": {
+      "generic": false,
+      "ordinary_controller": false,
+      "nonrunner_skipped": true,
+      "runner_record_refused": true
+    },
+    "vehicle_frame_dispatch_static_only": true,
+    "game_abi_reuse": "E0425",
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "next": "ACTOR_PLACED_RESOURCES_OPEN_FRAME_PROFILE_OWNER"
   },
   "latest_actor_record_clock": {
     "iteration": 423,

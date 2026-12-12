@@ -1,5 +1,11 @@
 # Задачи Native Campaign Restoration
 
+**IN_PROGRESS · Подключение общего кадра размещённых Actor и фактическая загрузка ресурсов.** [E0426](evidence/iteration-0424/README.md)
+
+Продолжить от build/native-game-runtime/iteration-0423/candidate-src и стенда iteration-0424. Проверить реальные флаги PLACED_STATE, PLACED_INIT, NATIVE_THREADS и загрузку банков от дескриптора через G_Cod1GscTestPreparePlacedResources и ActorControllerInitClock. Проследить действующего владельца поколения R237 для GscVehicleSessionAdvance и общего кадра. Проверить путь без заданного реестра Training через фактические current, lease, карту, время и поколение Session. Сопоставить порядок обработки с оригинальным GAME. Не добавлять второй обход или фильтр end. Не разрешать обычный старт из незавершённого INIT. Не расширять допуск MAIN по записи.
+
+Проверить поставщиков gsc_session_select_map_scripted_pair и gsc_session_select_map_scripted_stop вместе с реальной инициализацией. Сохранить проверки G_Cod1ActorSelectWithCleanup и InstructorReplaceRow. После изменения причины проверить исходный MAIN Pathfinder и естественную цепочку. Затем провести ревизию совместимости, последовательную интеграцию и сборку. Для prone сохранить отдельную сверку движения 20067AE0, серверного и клиентского банков и причин phase6 на смене источника.
+
 **IN_PROGRESS · Общий кадр размещённого Actor с записью и доставка уведомлений.** [E0425](evidence/iteration-0423/README.md)
 
 Продолжить от build/native-game-runtime/iteration-0423/candidate-src и prepare.py. Проследить обычный кадр Actor через подготовку, шаг, ActorFaceFrameDrain и повторный вход. Сопоставить CourseClockRunner и FoleyPrivateDispatch с общим владельцем, пока запись существует. Проверить действительную доставку end и возобновление с изменившейся регистрацией, остановкой или заменой владельца. Сохранить строгий допуск выбора MAIN и навигации. Не добавлять второй обход или фильтр повторных событий. Определить реальную фазу G_Cod1ActorBootstrapPlacedMatch и поставщика связанных ресурсов.
