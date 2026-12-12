@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 401,
+  "last_completed_development_iteration": 402,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 337,
+    "completed_iterations_since_anchor": 338,
     "next_full_training_window": [
       70,
       72
@@ -213,6 +213,30 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_actor_manual_method": {
+    "iteration": 402,
+    "experiment": "E0404",
+    "status": "UNAPPLIED_ACTOR_MANUAL_AND_METHOD_RESOLUTION",
+    "plain_x86": true,
+    "asan_x86": true,
+    "vm_backends": 2,
+    "cases_per_backend": 13,
+    "success_per_backend": 5,
+    "refusals_per_backend": 8,
+    "original_game_cases": 9,
+    "original_lookup_lowercase": 64,
+    "original_lookup_verbatim": 26,
+    "distinct_folded_names": 59,
+    "controlled": "Map setup, Session certificates, VM sample task, resource and world callbacks. Initial fixture cleanup fault fixed before final runs.",
+    "actual_session_advance": true,
+    "actual_game_factory": true,
+    "game_translation_units": 60,
+    "game_abi": 78,
+    "active_src_changed": false,
+    "game_rerun": false,
+    "next": "ACTOR_SCRIPTED_START_AND_MAP_PROVIDER_SELECTION",
+    "evidence": "evidence/iteration-0402/README.md"
   },
   "latest_actor_contact_reads": {
     "iteration": 401,
