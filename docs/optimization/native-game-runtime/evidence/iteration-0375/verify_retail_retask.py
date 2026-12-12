@@ -148,12 +148,14 @@ def main(game,fixture,port=None):
                    "timing_cells":[f.get(ref.ACTORS+i) for i in (0x28,0x2c,0x34)],
                    "pickup":f.want_point if success else None,"launch":f.launch if success else None,
                    "aim":f.aim if success else None}
-    registration=bytes(f.cpu.mem_read(0x2002F381,23))
-    assert registration.startswith(bytes.fromhex("e6 05 2e 20 ff 15 94 9a 0e 20 6a 01 68"))
-    assert registration[17:]==bytes.fromhex("66 a3 e8 05 2e 20")
-    name_pointer=struct.unpack_from("<I",registration,13)[0]
-    mode_name=bytes(f.cpu.mem_read(name_pointer,7)).decode("ascii").rstrip("\0")
-    assert mode_name=="mortar"
+    registration=bytes(f.cpu.mem_read(0x2002F37A,30))
+    assert registration[0]==0x68
+    assert registration[5:17]==bytes.fromhex("66 a3 e6 05 2e 20 ff 15 94 9a 0e 20")
+    assert registration[17:20]==bytes.fromhex("6a 01 68")
+    assert registration[24:30]==bytes.fromhex("66 a3 e8 05 2e 20")
+    name_pointer=struct.unpack_from("<I",registration,1)[0]
+    mode_name=bytes(f.cpu.mem_read(name_pointer,9)).decode("ascii").rstrip("\0")
+    assert mode_name=="min time"
     comparisons={}
     if port:
         port_cases={}

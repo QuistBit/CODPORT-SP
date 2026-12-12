@@ -1,5 +1,9 @@
 # Задачи Native Campaign Restoration
 
+**Связать штатные методы Actor grenade с их владельцами.** [E0387](evidence/iteration-0385/README.md)
+
+Через Program, Runtime и Session провести точное выделение Actor и время GAME. `checkGrenadeThrow` принимает вектор и строку режима, возвращая вектор либо undefined. `pickupGrenade` и `throwGrenade` не читают аргументы и не публикуют результат. Проверить порядок отказов, утраченное выделение и исходный режим дуги, затем провести игровой вход Pathfinder.
+
 **Подключить к штатному скрипту методы Actor grenade.** [E0386](evidence/iteration-0384/README.md)
 
 Связать checkGrenadeThrow, pickupGrenade и throwGrenade с обычным входом VM и владельцем Actor. Подтвердить DObj и клиентское представление удержания. Проверить естественный вход сценария Pathfinder при изменённой причине прежнего отказа. Закрыть общий путь безопасности отскока и отхода до активации.
