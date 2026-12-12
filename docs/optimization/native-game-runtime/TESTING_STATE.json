@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 400,
+  "last_completed_development_iteration": 401,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 336,
+    "completed_iterations_since_anchor": 337,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,17 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 401,
+    "experiment": "E0403",
+    "status": "UNAPPLIED_DIRECT_RUNTIME_PREPARATION_STOPPED_DEATH_530",
+    "map_loaded": true,
+    "original_script_started": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "animscripts/death:530 unsupported receiver MagicGrenadeManual",
+    "evidence": "evidence/iteration-0401/ENTRY.json"
+  },
+  "pathfinder_start_e0390": {
     "iteration": 388,
     "experiment": "E0390",
     "status": "UNAPPLIED_DIRECT_RUNTIME_PREPARATION_STOPPED_ACTOR_BEGIN_PREDICTION",
@@ -202,6 +213,26 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_actor_contact_reads": {
+    "iteration": 401,
+    "experiment": "E0403",
+    "status": "UNAPPLIED_CONTACT_READERS_AND_ENTRY",
+    "plain_x86": true,
+    "asan_x86": true,
+    "vm_backends": 2,
+    "cases_per_backend": 11,
+    "success_per_backend": 7,
+    "refusals_per_backend": 4,
+    "retail_yaw_bit_matches": 11,
+    "controlled": "SERVER responses, graph construction, pools, target flags and generations, Session configuration, component test script",
+    "dynamic_contact_in_map_verified": false,
+    "game_translation_units": 60,
+    "game_abi": 78,
+    "active_src_changed": false,
+    "game_rerun": true,
+    "next": "ACTOR_METHOD_CONTRACT_DEATH_530",
+    "evidence": "evidence/iteration-0401/README.md"
   },
   "latest_actor_prediction_publication": {
     "iteration": 400,

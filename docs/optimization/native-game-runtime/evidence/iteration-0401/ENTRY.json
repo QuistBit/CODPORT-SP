@@ -1,0 +1,68 @@
+{
+  "experiment": "E0403",
+  "status": "RUNTIME_PREPARATION_STOPPED_DEATH_530",
+  "source_head": "dc8ee1186e481bb6fe761b2dd44fe6f0b5cdfcc4",
+  "active_src": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "candidate_set": {
+    "bytes": 242315,
+    "sha256": "8e0b5d957ce1f74d737f132708723fa6c7d054f8fd7d6bcbf7f18191a4477050"
+  },
+  "runtime_inputs": {
+    "WolfSP.exe": {
+      "bytes": 2004480,
+      "sha256": "84b3419c9c6fd8653bfea89d29e7de8a7a180e338ef8185c3d60088e02ea5922"
+    },
+    "qagamex86.dll": {
+      "bytes": 4218880,
+      "sha256": "4f328fbcd88c28bf6dabb6999d0ab842b7a71824c398c388b1f950ae675b0594"
+    },
+    "cgamex86.dll": {
+      "bytes": 1224704,
+      "sha256": "0762c90a2e5042bd5fe3a65df2cb705a2d0c86462c7969c8fae51cd0da82017d"
+    },
+    "uix86.dll": {
+      "bytes": 319488,
+      "sha256": "7ebedf8e7564d002b91faec7ec41e2819ece4f309f20084842499f7bcd8f41ec"
+    }
+  },
+  "game_module_loaded": true,
+  "cgame_module_observed": false,
+  "markers": [
+    {
+      "line": 239,
+      "marker": "[Campaign R47E] native map profile=pathfinder epoch=1"
+    },
+    {
+      "line": 249,
+      "marker": "[GSC R76] program compiled before BSP allocation epoch=1 id=1"
+    },
+    {
+      "line": 304,
+      "marker": "[GSC R203] prefix intake: placed=1 declarations=1; hidden pending originals, controller/publication held"
+    },
+    {
+      "line": 309,
+      "marker": "[GSC R70] runtime preparation failed: animscripts/death line 530: unsupported receiver method/thread MagicGrenadeManual"
+    }
+  ],
+  "scope": "Fresh direct map diagnostic. Old first stop moved. No original root start or natural transition witnessed.",
+  "unchanged_and_reaped": {
+    "owned_child_reaped": true,
+    "original_assets_unchanged": true,
+    "original_runtime_unchanged": true,
+    "runtime_unchanged": true,
+    "steam_inputs_unchanged": true,
+    "mesa_inputs_unchanged": true
+  },
+  "stop": "owned supervisor request",
+  "private_artifact_hashes": {
+    "console": {
+      "bytes": 35261,
+      "sha256": "0cb8de377191089516bfa9598471074e34c8c4e7a950b2b9a5a3c7efb0ca58e8"
+    },
+    "supervisor": {
+      "bytes": 34094,
+      "sha256": "4b7a8be051f39deba1e94baa9b5dae59570dda2b5aa702eb75afd3325a1532c2"
+    }
+  }
+}
