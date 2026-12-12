@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 383,
+  "last_completed_development_iteration": 384,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 319,
+    "completed_iterations_since_anchor": 320,
     "next_full_training_window": [
       70,
       72
@@ -180,6 +180,19 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_native_held_grenade_game_candidate": {
+    "iteration": 384,
+    "experiment": "E0386",
+    "status": "UNAPPLIED_EXACT_GAME_HELD_PROJECTILE_ACTOR_ATTACHMENT_X86_ASAN",
+    "retail_weapon_rows_distinct": 8,
+    "held_grenade_cases_per_configuration": 9,
+    "bounce_route_regression_cases_per_configuration": 14,
+    "game_translation_units": 60,
+    "game_abi": 78,
+    "game_rerun": false,
+    "next": "BIND_TYPED_ACTOR_GRENADE_VM_VERIFY_LIVE_DOBJ_AND_CLIENT_PRESENTATION",
+    "evidence": "evidence/iteration-0384/README.md"
   },
   "latest_native_held_grenade_dobj_reference": {
     "iteration": 383,
