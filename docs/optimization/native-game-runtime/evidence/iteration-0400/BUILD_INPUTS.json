@@ -1,0 +1,130 @@
+{
+  "source_count": 1907,
+  "source_hash_set": {
+    "bytes": 242315,
+    "sha256": "a8d2a49bb15487845e72e10d30c7c51933d4f43e01a1201112f9f93016017fe1"
+  },
+  "changed": {
+    "src/game/cod1_gsc/gsc_fixture.c": {
+      "bytes": 512298,
+      "sha256": "314f493c3f1e7a379e0205e0ec68047e840d19d99c9e19e34893cc17baace264"
+    },
+    "src/game/cod1_gsc/gsc_fixture.h": {
+      "bytes": 192819,
+      "sha256": "ae576517ecbd1b4e2aa121de5e9c39ab2b8a42b2f3d7280094016f2f55f22955"
+    },
+    "src/game/cod1_gsc/gsc_session.h": {
+      "bytes": 73036,
+      "sha256": "3bbff657d8fc72a3325f1f1a395e54df5f3c13b1aa52b157d5991bcd58aecd26"
+    },
+    "src/game/cod1_gsc/gsc_session_actor_methods.inc": {
+      "bytes": 11236,
+      "sha256": "915c1736ea6aaf2150f2a4b5f0ebd024727d7a603592567c5f37c0a71190b68e"
+    },
+    "src/game/cod1_gsc/gsc_vm_actor_methods.inc": {
+      "bytes": 10236,
+      "sha256": "5404c93a217585f66d816c9413154666488d2083092802e4e1f126628c5653d9"
+    },
+    "src/game/g_cod1_actor_read_phase.h": {
+      "bytes": 1866,
+      "sha256": "c85fb1a197982d5392a541b80bbb05ac661a54ae3631c1360a774082d333680b"
+    },
+    "src/game/gsc_host/g_cod1_actor_locomotion_resources.inc": {
+      "bytes": 55780,
+      "sha256": "54f35da17767e4e0ec95125eb4ec4deced56030eba737d785e012d09b75cc6c7"
+    },
+    "src/game/gsc_host/g_cod1_actor_methods_game.inc": {
+      "bytes": 7320,
+      "sha256": "fb58db96d8f0b179a2bad01dd3621cadcb0bbb356ea64cbb526a51646551a0b9"
+    },
+    "src/game/gsc_host/g_cod1_actor_reserve.inc": {
+      "bytes": 22552,
+      "sha256": "8ba8e6bfe08a7cfbe7e6b7cf8bb32c0a440e7cee4b826619540dac2dcb2a900f"
+    }
+  },
+  "parent": "361fcee0758cfa3d896c5bde5722baf7fc5d5056",
+  "translation_units": 60,
+  "compiler_input_count": 1032,
+  "compiler_input_hash_set": {
+    "bytes": 137250,
+    "sha256": "a6ccc4073e57e58aca16b787d1baf6a951f3b3f084a6c6ab5539b6125ac67579"
+  },
+  "compiler_warnings": 2090,
+  "C4013": 0,
+  "logs": {
+    "compile-0.log": {
+      "bytes": 765,
+      "sha256": "6dc334b8094dfa0eb2180cedb954861ec8f2cd2474da459e008ecc6e8c3e005a"
+    },
+    "compile-1.log": {
+      "bytes": 1033914,
+      "sha256": "7107a33abf555960ac54a964f74654a04ebd0d4722383802614fd18b5a4a02a3"
+    },
+    "compile-2.log": {
+      "bytes": 1450,
+      "sha256": "753bd2929e2d4642f09c2edc5984a933a7f119bb86dcfc3ab85fb8ea2cecf3ba"
+    },
+    "link.log": {
+      "bytes": 419,
+      "sha256": "4d57630d1bf6fe8ae8f75398f28dc5ea23d69514399fe23d11a705b3603cabdb"
+    }
+  },
+  "artifacts": {
+    "game-verified/bin/qagamex86.dll": {
+      "bytes": 4216832,
+      "sha256": "8cfa9f619f933f3e0be52ed7c580ba7c911d3603c5bc9b87a94a85f474f038e1"
+    },
+    "plain/frame.exe": {
+      "bytes": 843264,
+      "sha256": "8f89489b5c2305a4d390c24002252347d58916976988f03f40370e5a570fe59f"
+    },
+    "asan/frame.exe": {
+      "bytes": 1676800,
+      "sha256": "b8f8ba396f95b003542717379d525fffcf1a2f6ae168341d6922bd1258fc8438"
+    },
+    "PLAIN.txt": {
+      "bytes": 4879,
+      "sha256": "7085b4baf4bf660965054f78ed52692c236e6cbb8e3aa88a6b79be3c4fe6d1db"
+    },
+    "ASAN.txt": {
+      "bytes": 4879,
+      "sha256": "7085b4baf4bf660965054f78ed52692c236e6cbb8e3aa88a6b79be3c4fe6d1db"
+    },
+    "input.local": {
+      "bytes": 6039,
+      "sha256": "19e41e232ce5ebe5178b7b64f07c35c885a00f66c2478b0b6fbbe66e296fa704"
+    },
+    "GROUND.json": {
+      "bytes": 11788,
+      "sha256": "0adcdc349c87d4eb2418fda9a162e020352d4397a722b87808ddc96c1fb4886b"
+    },
+    "graph_bodies.inc": {
+      "bytes": 12340,
+      "sha256": "ca238781ee5462230efaff0b995e5f49ffe9a6b4dea770a5362eda2c01633266"
+    },
+    "plain.local": {
+      "bytes": 2640,
+      "sha256": "06276215a13fcc93688736d281bf2f87574f5bad7a5d5dab0f57bc49627a2536"
+    },
+    "asan.local": {
+      "bytes": 2640,
+      "sha256": "06276215a13fcc93688736d281bf2f87574f5bad7a5d5dab0f57bc49627a2536"
+    },
+    "frame_bodies.inc": {
+      "bytes": 51133,
+      "sha256": "e3298686c284541336312db04953d5989ceed854ca9a437d73b0c1d963c067d2"
+    },
+    "frame_probe.c": {
+      "bytes": 20213,
+      "sha256": "45655378f92c6c3522a9ed45d33162f523c9f6db84c8b64f3177d1696d200042"
+    },
+    "session_probe.c": {
+      "bytes": 4498,
+      "sha256": "118facb7e56926e4bbdbb31024851defb3a4bdce7e02412b66815bea0c7cdd96"
+    },
+    "../iteration-0386/location_abi_probe.exe": {
+      "bytes": 136704,
+      "sha256": "f5c3b53a111a9f503388b0a18ba750e61a45191ef1b11bd96f1137684579ab49"
+    }
+  }
+}

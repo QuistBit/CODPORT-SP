@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 399,
+  "last_completed_development_iteration": 400,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 335,
+    "completed_iterations_since_anchor": 336,
     "next_full_training_window": [
       70,
       72
@@ -202,6 +202,31 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_actor_prediction_publication": {
+    "iteration": 400,
+    "experiment": "E0402",
+    "status": "UNAPPLIED_PREDICTION_GROUND_EVENT_AND_DOBJ",
+    "plain_x86": true,
+    "asan_x86": true,
+    "vm_backends": 2,
+    "cases_per_backend": 9,
+    "success_per_backend": 5,
+    "ground_wakes_per_backend": 4,
+    "early_refusals_per_backend": 2,
+    "late_refusals_per_backend": 2,
+    "retail_ground_cases": 5,
+    "retail_ground_notifications": 3,
+    "controlled": "SERVER responses, graph construction, pools, Session configuration, test script, original VM notification sink and root delta",
+    "real_map_graph_verified": false,
+    "method_registered_in_candidate_game": true,
+    "motion_published_in_component": true,
+    "game_translation_units": 60,
+    "game_abi": 78,
+    "active_src_changed": false,
+    "game_rerun": false,
+    "next": "ACTOR_PREDICTION_CONTACT_READERS",
+    "evidence": "evidence/iteration-0400/README.md"
   },
   "latest_actor_prediction_graph": {
     "iteration": 399,
