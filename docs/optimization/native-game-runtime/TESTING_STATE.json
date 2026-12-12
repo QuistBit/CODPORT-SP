@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 407,
+  "last_completed_development_iteration": 408,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 343,
+    "completed_iterations_since_anchor": 344,
     "next_full_training_window": [
       70,
       72
@@ -213,6 +213,44 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_dynamic_tree_definition": {
+    "iteration": 408,
+    "experiment": "E0410",
+    "status": "UNAPPLIED_DYNAMIC_TREE_DEFINITION_ABI80",
+    "evidence": "evidence/iteration-0408/README.md",
+    "game_abi": 80,
+    "cgame_abi": 59,
+    "game_tus": 60,
+    "engine_reused": "E0409",
+    "original_engine_cases": 16,
+    "accepted_layout_matches": 15,
+    "limit_declared": 35,
+    "limit_references": [
+      31,
+      32
+    ],
+    "limit_compiled": [
+      32,
+      33
+    ],
+    "refused_before_provider": 33,
+    "script_model_areas": [
+      0,
+      1,
+      1,
+      1
+    ],
+    "definition_bytes_x86": 272,
+    "request_bytes_x86": 128,
+    "plain_x86": true,
+    "asan_x86": true,
+    "controlled": "Original tokenizer, references, asset lookup, patch callback. Port full-graph map namespace default check 0. VM diagnostic script plus independent layout checks. No full map resource graph, native-only registrations or playback.",
+    "live_map_provider_connected": false,
+    "active_src_changed": false,
+    "game_rerun": false,
+    "prone_cause_proven": false,
+    "next": "COMMITTED_VEHICLE_TOPOLOGY_TREE_OWNER_AND_GENERATION"
   },
   "latest_script_model_ownership": {
     "iteration": 407,

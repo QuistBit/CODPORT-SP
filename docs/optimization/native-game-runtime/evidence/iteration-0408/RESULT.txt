@@ -1,0 +1,33 @@
+case 0 nodes 3 0/0/1/2 5/0/0/0 1/0/0/0
+case 1 nodes 2 0/0/1/1 1/0/0/0
+case 2 nodes 3 0/0/1/2 15/0/0/0 1/0/0/0
+case 3 nodes 2 0/0/1/1 65534/0/0/0
+case 4 nodes 2 0/0/1/1 3/0/0/0
+case 5 nodes 16 0/0/1/15 15/0/0/0 14/0/0/0 13/0/0/0 12/0/0/0 11/0/0/0 10/0/0/0 9/0/0/0 8/0/0/0 7/0/0/0 6/0/0/0 5/0/0/0 4/0/0/0 3/0/0/0 2/0/0/0 1/0/0/0
+case 6 nodes 2 0/0/1/1 1/0/0/0
+case 7 nodes 3 0/0/1/2 5/0/0/0 1/0/0/0
+case 8 nodes 3 0/0/1/2 12/0/0/0 1/0/0/0
+case 9 nodes 7 0/0/1/3 5/0/4/1 4/0/0/0 1/0/5/2 7/1/0/0 3/3/0/0 2/3/0/0
+case 10 nodes 3 0/0/1/1 1/0/2/1 65534/1/0/0
+case 11 nodes 3 0/0/1/1 1/0/2/1 65535/1/0/0
+case 12 nodes 4 0/0/1/1 1/0/2/2 3/1/0/0 2/1/0/0
+case 13 nodes 3 0/0/1/1 1/0/2/1 2/1/0/0
+case 14 nodes 32 0/0/1/31 31/0/0/0 30/0/0/0 29/0/0/0 28/0/0/0 27/0/0/0 26/0/0/0 25/0/0/0 24/0/0/0 23/0/0/0 22/0/0/0 21/0/0/0 20/0/0/0 19/0/0/0 18/0/0/0 17/0/0/0 16/0/0/0 15/0/0/0 14/0/0/0 13/0/0/0 12/0/0/0 11/0/0/0 10/0/0/0 9/0/0/0 8/0/0/0 7/0/0/0 6/0/0/0 5/0/0/0 4/0/0/0 3/0/0/0 2/0/0/0 1/0/0/0
+case 15 nodes 33
+layout=272 work=8 request=128
+areas=0,1,1,1 links=7 entries=13 alloc=11 free=11
+backend=0 case=0 calls=3 visits=7 abi=80
+retired in FS entries=5 alloc=14 free=14
+backend=0 case=1 calls=1 visits=3 abi=80
+model-first stop-keeps-topology entries=4 alloc=18 free=18
+backend=0 case=2 calls=2 visits=4 abi=80
+areas=0,1,1,1 links=7 entries=13 alloc=29 free=29
+backend=1 case=0 calls=3 visits=7 abi=80
+retired in FS entries=5 alloc=32 free=32
+backend=1 case=1 calls=1 visits=3 abi=80
+model-first stop-keeps-topology entries=4 alloc=36 free=36
+backend=1 case=2 calls=2 visits=4 abi=80
+backend=0 retained=31 ok=1 calls=2
+backend=0 retained=32 ok=0 calls=0
+backend=1 retained=31 ok=1 calls=2
+backend=1 retained=32 ok=0 calls=0
