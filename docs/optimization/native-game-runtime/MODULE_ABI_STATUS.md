@@ -1,5 +1,7 @@
 # Module ABI status
 
+**Кандидат E0412.** Добавлен внутренний выбор gsc_session_select_required_map_declarations. Для обоих источников каталогов GAME выбирает GscMapTreeInvoke. Форматы запросов и импортов не менялись. GAME собран, проверены Session и обе VM, DLL 80/59. Сохранены ENGINE E0409 и активный ABI77. [E0412](evidence/iteration-0410/README.md)
+
 **Кандидат E0411.** Внутренний GscEntityTreeRequest передаёт program_identity и занимает 136 байт на x86. В GscVehicleRow добавлена treeRevision, размер строки 1064 байта. Форматы вызовов 1032 и 1033 не изменились. GAME собран, обе VM и Session проверены, экспорт GAME 80 и CGAME 59 подтверждён. ENGINE E0409 повторно использован. Активный ABI77 сохранён. [E0411](evidence/iteration-0409/README.md)
 
 **Кандидат E0410.** Внутренний GscEntityTreeRequest теперь передаёт compiled_count, размер структуры x86 128 байт. Проверены обе VM, Session и GAME с парным вызовом 1032. Формат импортов не менялся, используется ENGINE E0409. Собран GAME, экспорты 80/59 проверены. Активный ABI77 сохранён. [E0410](evidence/iteration-0408/README.md)

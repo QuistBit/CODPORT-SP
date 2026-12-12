@@ -1,5 +1,11 @@
 # Задачи Native Campaign Restoration
 
+**IN_PROGRESS · Проверить полный жизненный цикл script_model с деревом.** [E0412](evidence/iteration-0410/README.md)
+
+Заменить ручное выделение script_model в проверке на путь VM spawn → G_Spawn → G_Cod1EntityBorn → G_CallSpawn → EntityValidate → ScriptModelThreadBorn. Проверить оба порядка назначения дерева и модели, удаление через G_FreeEntity и G_Cod1EntityFree, повтор слота при удержании клиентской ссылки, очистку при смене карты. Сопоставить с оригиналом место освобождения и судьбу ссылок при отказе. Не считать отказ поздней очистки уже завершённым удалением.
+
+До переключения потребителей на автоматические каталоги проверить ранние требования map Actor, Look, позы и длины, позицию generic_human, нативные источники ссылок и com_animCheck. Не расширять списки карт или ресурсов. Для транспорта открыты получатель self в потоке, удаление и движение. Сверить общие animscripted, startscriptedanim, stopanimscripted с E0405, существующие R243 в Training с запуском на Entity, продвижением и именным событием. Сохранить адресную проверку MAIN, естественную цепочку, интеграцию и аудит двойного prone по обоим банкам с подсчётом работы Actor.
+
 **IN_PROGRESS · Общий выбор провайдера Entity при загрузке карты.** [E0411](evidence/iteration-0409/README.md)
 
 Сопоставить предварительный выбор gsc_session_select_entity_tree и gsc_program_select_entity_tree в gsc_session_modules.inc с отложенной публикацией required declarations через GscTestSelectRequiredDeclarations. Проверить момент связывания имён и готовность определений в обоих профилях. Сохранить отказ при неполном наборе. Проверить нативные источники ссылок и com_animCheck. Не расширять списки карт и каталогов в g_cod1_gsc_test.c и g_cod1_map_animation_namespace.inc.

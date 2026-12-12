@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 409,
+  "last_completed_development_iteration": 410,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 345,
+    "completed_iterations_since_anchor": 346,
     "next_full_training_window": [
       70,
       72
@@ -213,6 +213,44 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_map_tree_provider": {
+    "iteration": 410,
+    "experiment": "E0412",
+    "status": "UNAPPLIED_MAP_TREE_PROVIDER_ABI80",
+    "evidence": "evidence/iteration-0410/README.md",
+    "game_abi": 80,
+    "cgame_abi": 59,
+    "game_tus": 60,
+    "engine_reused": "E0409",
+    "backends": 2,
+    "catalog_sources": [
+      "copied",
+      "required_map"
+    ],
+    "per_backend_per_source": {
+      "script_tree_requests": 3,
+      "vehicle_tree_requests": 7,
+      "script_physical": 13,
+      "vehicle_physical": 11
+    },
+    "deferred_read_order": [
+      "12",
+      "21",
+      "12"
+    ],
+    "second_catalog_failures": 4,
+    "leases_released_on_failures": 7,
+    "independent_metadata_grants_tree": false,
+    "candidate_provider_wired": true,
+    "candidate_map_bootstrap": "existing copied set only",
+    "plain_x86": true,
+    "asan_x86": true,
+    "controlled": "Diagnostic script, root certificate, GAME globals, two original ATR inputs, allocation, generation, world link and child frees. No map loading, original threads or playback.",
+    "active_src_changed": false,
+    "game_rerun": false,
+    "prone_cause_proven": false,
+    "next": "SCRIPT_MODEL_REAL_SPAWN_FREE_REUSE_MAP_RESET"
   },
   "latest_vehicle_tree_owner": {
     "iteration": 409,
