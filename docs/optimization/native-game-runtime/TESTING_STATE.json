@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 425,
+  "last_completed_development_iteration": 426,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 361,
+    "completed_iterations_since_anchor": 362,
     "next_full_training_window": [
       70,
       72
@@ -224,6 +224,90 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_actor_catalog_from_session": {
+    "iteration": 426,
+    "experiment": "E0428",
+    "status": "UNAPPLIED_PREPARED_SESSION_ACTOR_CATALOG_NO_CLOCK",
+    "evidence": "evidence/iteration-0426/README.md",
+    "base": "E0427",
+    "candidate": {
+      "changed": {
+        "src/game/cod1_gsc/gsc_session.h": {
+          "bytes": 74727,
+          "sha256": "ff2885daffd858b94a55e749ce704d0d01535bcf0b7b6acd5c2cc28fafe75feb"
+        },
+        "src/game/cod1_gsc/gsc_session_animation_namespace.inc": {
+          "bytes": 23531,
+          "sha256": "b3d302c391872c84a188ed740bbc2c62f39fcb06959a9056932ff1bec596315a"
+        },
+        "src/game/g_cod1_actor_bootstrap.h": {
+          "bytes": 4034,
+          "sha256": "3fb6dab30e3d6c930689b127d6a52744c45369fd13fdd4d96931552394ceaacc"
+        },
+        "src/game/gsc_host/g_cod1_actor_generic_host.inc": {
+          "bytes": 81346,
+          "sha256": "9c62977a3c7a686b0f5f640134488f03c378196d1210021212450ed91511458f"
+        },
+        "src/game/gsc_host/g_cod1_actor_locomotion_resources.inc": {
+          "bytes": 58296,
+          "sha256": "04694d6c82178c7d45467bb94836be651dbc317d4cd9dd431bc920f0ee06f16e"
+        },
+        "src/game/gsc_host/g_cod1_actor_placed_init.inc": {
+          "bytes": 9627,
+          "sha256": "fb8760e6855dd16170f3f00f8db48822da8345a27c514164ed7c928a495d1129"
+        },
+        "src/game/gsc_host/g_cod1_gsc_test.c": {
+          "bytes": 199257,
+          "sha256": "f0221c83f6e15ed45834da485cd6cf312fad5b1ac98207bd9ec11dd2b27afce7"
+        },
+        "src/game/gsc_host/g_cod1_turret_animation_bank.inc": {
+          "bytes": 8712,
+          "sha256": "148c13defa119af80a26a60dbe56b60df634aa1ed3836ce7bdbc02b1eb27f007"
+        }
+      },
+      "source_count": 1912,
+      "source_hash_set": {
+        "bytes": 242997,
+        "sha256": "9d501677936c5f1feaa4922f92998613c96ea9fa93d02d5cf575d203e98f2cc8"
+      }
+    },
+    "results": {
+      "clip_bytes": 1475285,
+      "clip_set": {
+        "bytes": 32472,
+        "sha256": "233b75010d46cd1a4f61aa33776784f9d65b40f3c589cee20af4b926ec198d40"
+      },
+      "ordered_reads": {
+        "bytes": 8020,
+        "sha256": "67b2f768b45f647f2b98bac6f58629ab1daa429d4d97dbfed31f9b4d63b1860f"
+      },
+      "summary": [
+        "mode=legacy reads=263 cells=263 borrowed=107 owned=156 authored=185 warm=0",
+        "mode=session reads=263 cells=263 borrowed=107 owned=156 authored=185 warm=0",
+        "entries=2077 equal=1 collision=refused oldPermit=0 consumed=1 nested=1 coldOwnerCalls=292 warmOwnerCalls=59",
+        "retire=2 reads=263 delta=0 loader=refused",
+        "retire=3 reads=1 delta=0 loader=refused",
+        "retire=4 reads=1 delta=0 loader=refused",
+        "reads=791 closes=791 replaced=refused destroyInCert=refused"
+      ]
+    },
+    "x86_equal_asan": true,
+    "compiled_session": true,
+    "controlled_early_declarations": true,
+    "runtime_clock_admission": false,
+    "profile_activation": false,
+    "game": {
+      "bytes": 4260352,
+      "sha256": "c3ebc39ba99b60617970be32b07ea5571665789eb26b0d7269a31be16af275ff"
+    },
+    "abi": [
+      82,
+      59
+    ],
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "next": "ACTOR_MAP_PROGRAM_RUNTIME_CATALOG_R237_SLOT"
   },
   "latest_placed_bank_and_frame": {
     "iteration": 425,

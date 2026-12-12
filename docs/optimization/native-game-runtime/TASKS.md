@@ -1,5 +1,11 @@
 # Задачи Native Campaign Restoration
 
+**IN_PROGRESS · От раннего каталога к регистрации Actor и общему кадру.** [E0428](evidence/iteration-0426/README.md)
+
+Продолжить от build/native-game-runtime/iteration-0426/candidate-src. На реальном плане Actor подтвердить переход от ключа ранней программы к runtime и источнику определения generic_human после GscTestEarlyConsume. Проверить выбор gsc_session_select_map_scripted_pair и gsc_session_select_map_scripted_stop вместе с map_actor_program, реальной инициализацией и порядком деклараций до компиляции. Исполняемый профиль Actor пока требует generic_human первым. Не разрешать обычный старт из незаконченного INIT. Сохранить проверки G_Cod1ActorSelectWithCleanup и InstructorReplaceRow.
+
+Проверить порядок оригинального GAME для Actor и script_model. В существующих двух стадиях GscPlaybackPass выборка G_Cod1ScriptPlayingNext пока видит только scriptPlaying. Сохранить порядок слотов, текущий bucket и повторный вход partial в тот же слот без второго независимого обхода. Различать прямые уведомления E0426 и R233. После изменения причины проверить исходный MAIN Pathfinder и естественную цепочку. Затем провести ревизию совместимости, последовательную интеграцию и сборку. Для prone сохранить отдельную сверку движения 20067AE0, серверного и клиентского банков и причин phase6 на смене источника.
+
 **IN_PROGRESS · Общий владелец каталога и обработка Actor в открытом кадре.** [E0427](evidence/iteration-0425/README.md)
 
 Продолжить от build/native-game-runtime/iteration-0425/candidate-src. Проследить срок жизни s->animation_namespace_catalogs от session_select_copied_animation_namespace до GscTestEarlyConsume. Установить общий источник generic_human для ActorGenericBuild с проверкой программы, Session, эпохи и неизменности каталога после освобождения временных байтов GscMapAnimationNamespace. Не подделывать cod1TurretAnimationReceipt. Сопоставить порядок Actor с оригинальным GAME. Проверить обработку записи в открытом поколении R237 в существующем порядке слотов с partial/resume, без второго прохода и повторной доставки. Не давать прав по одному ACTOR_PREFIX.
