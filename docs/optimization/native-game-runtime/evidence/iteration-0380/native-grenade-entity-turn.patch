@@ -1,0 +1,155 @@
+diff --git a/src/game/g_main.c b/src/game/g_main.c
+--- a/src/game/g_main.c
++++ b/src/game/g_main.c
+@@ -37,6 +37,7 @@
+ #include "g_cod1_gsc_test.h"
+ #include "g_cod1_author_fog.h"
+ #include "g_cod1_entity_host.h"
++#include "g_cod1_native_grenade.h"
+ #include "../qcommon/cod1_shared_dobj.h"
+ #include "g_cod1_player_lifetime.h"
+ #include "g_cod1_load_profile.h"
+@@ -2659,6 +2660,55 @@
+ 
+ /* A slot and its parent placement, event retirement, link and think form one
+  * synchronous operation. The cursor advances only after the slot returns. */
++#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
++struct cod1NativeGrenadeTurn {
++    const gentity_t *entity;
++    GscEntityRef source;
++    int now,previousTime,frame;
++    qboolean entered;
++};
++static cod1NativeGrenadeTurn_t *cod1NativeGrenadeTurn;
++
++const GscEntityRef *G_Cod1NativeGrenadeTurnCurrent(const cod1NativeGrenadeTurn_t *turn) {
++    if (!turn || turn!=cod1NativeGrenadeTurn || !turn->entered ||
++        g_frameSliceStage!=G_FRAME_ENTITIES || g_frameSliceTime!=turn->now ||
++        level.time!=turn->now || level.previousTime!=turn->previousTime ||
++        level.framenum!=turn->frame || g_frameSliceEntity!=(int)turn->source.slot ||
++        level.spawning || level.restarted || !G_Cod1EntitySameAllocation(&turn->source) ||
++        turn->entity->s.eType!=ET_MISSILE)
++        return NULL;
++    return &turn->source;
++}
++
++const cod1NativeGrenadeTurn_t *G_Cod1NativeGrenadeEnter(const GscEntityRef *ref) {
++    cod1NativeGrenadeTurn_t *turn=cod1NativeGrenadeTurn;
++    if (!turn || !ref || turn->entered || ref->slot>=MAX_GENTITIES ||
++        turn->entity!=g_entities+ref->slot)
++        return NULL;
++    turn->source=*ref;
++    turn->entered=qtrue;
++    if (!G_Cod1NativeGrenadeTurnCurrent(turn)) {
++        turn->entered=qfalse;
++        return NULL;
++    }
++    return turn;
++}
++
++static void G_RunMissileInEntityFrame(gentity_t *entity) {
++    cod1NativeGrenadeTurn_t turn={0};
++    /* A nested entity dispatch may not replace an in-progress physical turn. */
++    if (cod1NativeGrenadeTurn)
++        return;
++    turn.entity=entity;
++    turn.now=level.time;
++    turn.previousTime=level.previousTime;
++    turn.frame=level.framenum;
++    cod1NativeGrenadeTurn=&turn;
++    G_RunMissile(entity);
++    cod1NativeGrenadeTurn=NULL;
++}
++#endif
++
+ static void G_RunFrameEntity(int i, gentity_t *ent) {
+ 	// check EF_NODRAW status for non-clients
+ 	if ( i > level.maxclients ) {
+@@ -2731,9 +2781,13 @@
+ 		 || ent->s.eType == ET_FIRE_COLUMN_SMOKE
+ 		 || ent->s.eType == ET_EXPLO_PART
+ 		 || ent->s.eType == ET_RAMJET ) {
+-		G_RunMissile( ent );
+-		return;
+-	}
++#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
++        G_RunMissileInEntityFrame(ent);
++#else
++        G_RunMissile(ent);
++#endif
++        return;
++    }
+ 
+ 	if ( ent->s.eType == ET_ZOMBIESPIT ) {
+ 		G_RunSpit( ent );
+diff --git a/src/game/g_missile.c b/src/game/g_missile.c
+--- a/src/game/g_missile.c
++++ b/src/game/g_missile.c
+@@ -31,6 +31,7 @@
+ #include <limits.h>
+ #include "g_cod1_grenade.h"
+ #include "g_cod1_entity_host.h"
++#include "g_cod1_native_grenade.h"
+ #include "bg_cod1_rocket.h"
+ 
+ #define MISSILE_PRESTEP_TIME    50
+@@ -640,6 +641,25 @@
+ 	vec3_t origin, dir;         // 'dir' is 'deltaMove'
+ 	trace_t tr;
+ 	int impactDamage;
++#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
++    GscEntityRef native;
++    if (G_Cod1NativeGrenadeFrameRef(ent,&native)) {
++        const cod1NativeGrenadeTurn_t *turn=G_Cod1NativeGrenadeEnter(&native);
++        const GscEntityRef *source=G_Cod1NativeGrenadeTurnCurrent(turn);
++        if (!source)
++            return;
++        /* Once the native path enters, the donor path cannot repeat its
++         * callbacks, link, damage or timer, even after an incomplete turn. */
++        if (!G_Cod1NativeGrenadeNotifyObservers(source) ||
++            !G_Cod1NativeGrenadeTurnCurrent(turn) ||
++            !G_Cod1NativeGrenadeFlightStep(source)) {
++            if (G_Cod1NativeGrenadeTurnCurrent(turn))
++                G_Printf("[CoD grenade] native physical turn refused for slot %u at %d\n",
++                         native.slot,level.time);
++        }
++        return;
++    }
++#endif
+ #if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
+     vec3_t cod1SegmentStart;GscEntityRef cod1Shot;int cod1Captured=G_Cod1MapEntities()&&G_Cod1EntityCapture(ent,&cod1Shot);
+     VectorCopy(ent->r.currentOrigin,cod1SegmentStart);
+diff --git a/src/game/g_cod1_native_grenade.h b/src/game/g_cod1_native_grenade.h
+--- a/src/game/g_cod1_native_grenade.h
++++ b/src/game/g_cod1_native_grenade.h
+@@ -82,4 +82,11 @@
+ /* Physical phase after the original pre-motion Actor event. */
+ int G_Cod1NativeGrenadeFlightStep(const GscEntityRef *ref);
+ 
++/* The native registry discriminates from legacy missiles by allocation. The
++ * opaque turn is created only by the real GAME entity dispatcher. */
++typedef struct cod1NativeGrenadeTurn cod1NativeGrenadeTurn_t;
++int G_Cod1NativeGrenadeFrameRef(const gentity_t *entity,GscEntityRef *out);
++const cod1NativeGrenadeTurn_t *G_Cod1NativeGrenadeEnter(const GscEntityRef *ref);
++const GscEntityRef *G_Cod1NativeGrenadeTurnCurrent(const cod1NativeGrenadeTurn_t *turn);
++
+ #endif
+diff --git a/src/game/g_cod1_native_grenade_forecast.inc b/src/game/g_cod1_native_grenade_forecast.inc
+--- a/src/game/g_cod1_native_grenade_forecast.inc
++++ b/src/game/g_cod1_native_grenade_forecast.inc
+@@ -153,6 +153,15 @@
+     return NativeGrenadeForecastOwner(ref)!=NULL;
+ }
+ 
++int G_Cod1NativeGrenadeFrameRef(const gentity_t *entity,GscEntityRef *out) {
++    GscEntityRef ref;
++    if (!entity || !out || entity->s.eType!=ET_MISSILE ||
++        !G_Cod1EntityCapture(entity,&ref) || !NativeGrenadeRegistered(&ref))
++        return 0;
++    *out=ref;
++    return 1;
++}
++
+ static void NativeGrenadeRegister(const GscEntityRef *ref) {
+     nativeGrenadeForecasts[ref->slot]=(C1GrenadeForecastOwner){.ref=*ref};
+ }

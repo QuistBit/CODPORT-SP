@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 379,
+  "last_completed_development_iteration": 380,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 315,
+    "completed_iterations_since_anchor": 316,
     "next_full_training_window": [
       70,
       72
@@ -180,6 +180,17 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_native_grenade_entity_turn": {
+    "iteration": 380,
+    "experiment": "E0382",
+    "status": "UNAPPLIED_EXACT_GAME_ENTITY_TURN_X86_ASAN",
+    "missile_turn_cases_per_configuration": 10,
+    "game_translation_units": 60,
+    "game_abi": 78,
+    "game_rerun": false,
+    "next": "CONNECT_ACTOR_BOUNCE_AND_SECONDARY_OWNER_THEN_HELD_RELEASE_AND_SCRIPT_BIND",
+    "evidence": "evidence/iteration-0380/README.md"
   },
   "latest_native_actor_route_storage": {
     "iteration": 379,

@@ -1,0 +1,72 @@
+{
+  "parent": "841007b5ec0dd4ab2e4c1771a05040610624be25",
+  "src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+  "candidate_source_inputs": 1899,
+  "composition": "E0381 plus separate E0382 native missile entity-turn candidate",
+  "changed_input_raw_bytes": {
+    "src/game/g_main.c": {
+      "bytes": 82634,
+      "sha256": "bdc24e8bb7e8efcc414d1b373cb17e3fe3acceb0beff6f4b7181a22111670b66"
+    },
+    "src/game/g_missile.c": {
+      "bytes": 47115,
+      "sha256": "56ffffea01f8ddadaef6f541292970df6cd990cdb29e85e3ba5bec2fc860cb28"
+    },
+    "src/game/g_cod1_native_grenade.h": {
+      "bytes": 4423,
+      "sha256": "b2209c43d0f3d04f426f0535c2a3822316a46665dc9995ad5b6daf0bda4f14d5"
+    },
+    "src/game/g_cod1_native_grenade_forecast.inc": {
+      "bytes": 12347,
+      "sha256": "122602173310c10c7c5cf0df44132714b230c7be28580b60111b08f3ba21d67c"
+    }
+  },
+  "missile_turn_cases_per_configuration": 10,
+  "game": {
+    "units": 60,
+    "project_count": 1024,
+    "toolchain_count": 128,
+    "project_file_sha256_index": {
+      "bytes": 155628,
+      "sha256": "6ce180cefc7492518aba146d020523bb166ccecaa408218eeb8c385370d96e29"
+    },
+    "abi": 78,
+    "warnings": 2090,
+    "warnings_C4013": 0,
+    "dll": {
+      "bytes": 4112896,
+      "sha256": "602f287e3bc1ac90d35a68e9958de3ca166650fc39f1c7846d3a887afadd7b48"
+    }
+  },
+  "components": {
+    "turn-plain": {
+      "units": 1,
+      "project_count": 34,
+      "toolchain_count": 30,
+      "project_file_sha256_index": {
+        "bytes": 5266,
+        "sha256": "c58ee14df9e53a7255b65efaa1b4c8b4a5338e91a4342450ea6725b08d0a40d4"
+      },
+      "binary": {
+        "bytes": 17408,
+        "sha256": "d93d4efb30c727e7c6b3c44862e360f208dc4071fca6c614f26db010cc65cf3e"
+      }
+    },
+    "turn-asan": {
+      "units": 1,
+      "project_count": 34,
+      "toolchain_count": 30,
+      "project_file_sha256_index": {
+        "bytes": 5266,
+        "sha256": "c58ee14df9e53a7255b65efaa1b4c8b4a5338e91a4342450ea6725b08d0a40d4"
+      },
+      "binary": {
+        "bytes": 52224,
+        "sha256": "fb8751e53180575a5d9ea6fef49395b0018180710e9ea37cc4295994dede8c2c"
+      }
+    }
+  },
+  "game_rerun": false,
+  "hardware_game_fps": null
+}
