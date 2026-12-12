@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 404,
+  "last_completed_development_iteration": 405,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 340,
+    "completed_iterations_since_anchor": 341,
     "next_full_training_window": [
       70,
       72
@@ -213,6 +213,32 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_dynamic_dobj_regions": {
+    "iteration": 405,
+    "experiment": "E0407",
+    "status": "UNAPPLIED_ENGINE_DYNAMIC_DOBJ_REGIONS",
+    "evidence": "evidence/iteration-0405/README.md",
+    "original_control": "evidence/iteration-0404/BANKS.json",
+    "bank_indices": [
+      0,
+      1,
+      1,
+      0
+    ],
+    "retained_snapshots": [
+      0,
+      2
+    ],
+    "engine_sv_world_compiled": true,
+    "plain_x86": true,
+    "asan_x86": true,
+    "controlled": "Entity allocation, definition, count, transfer boundary, snapshot configuration, VFS and allocator. Five original model/parts pairs. No clock or live clip.",
+    "game_bridge_connected": false,
+    "active_src_changed": false,
+    "game_rerun": false,
+    "prone_cause_proven": false,
+    "next": "GAME_ENTITY_OWNER_DEFINITION_AND_TYPED_ENGINE_TRANSFER"
   },
   "latest_map_entity_tree_route": {
     "iteration": 404,

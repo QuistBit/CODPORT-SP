@@ -1,0 +1,143 @@
+{
+  "experiment": "E0407",
+  "parent": "d58d972d2f1e6c78475a2a269be6905401111013",
+  "source": {
+    "source_count": 1907,
+    "source_hash_set": {
+      "bytes": 242315,
+      "sha256": "b374b60f62cec7f894f71c2a95c83b2a9671c9d55d8a2862a0b9234f4ab17a45"
+    },
+    "changed": {
+      "src/server/sv_cod1_actor_model_apply.inc": {
+        "bytes": 17038,
+        "sha256": "5c59124c43bece5b5189d5621ab972554f1b0ea89eec062e73eb5586cfeac4b9"
+      },
+      "src/server/sv_cod1_dobj.inc": {
+        "bytes": 20906,
+        "sha256": "b820f87f33ace5f202cabfdc79e7a586f871a90b4b32f82f3c682441a7e2fa30"
+      },
+      "src/server/sv_cod1_spatial.inc": {
+        "bytes": 28324,
+        "sha256": "c30fc95ec114ae281a1a65b08d773d0b989fb78aba000bb9a0d524d182771987"
+      }
+    }
+  },
+  "assets": {
+    "xmodel/c47": [
+      71,
+      "db95fe6da28546f3c22cafb823904cb1addea4f2d3753d9efc7dbb9e4d6ee483"
+    ],
+    "xmodelparts/c471": [
+      553,
+      "f59805041dfd7eb9b7ae23edac4312334b5a8b6d655b97fa6e3fb0f134e0bfbe"
+    ],
+    "xmodel/crate_misc1": [
+      826,
+      "91ad02f56772a78ecfab0385465e3e761be3724266f26a4345dd1d375aa5af2c"
+    ],
+    "xmodelparts/crate_misc10": [
+      32,
+      "4bc6184e9b6829d87028d171e51938c69157a33c196c7cdbd8f246350e7262b6"
+    ],
+    "xmodel/barrels": [
+      16243,
+      "22d8b62f147e3bdb174e26d7e31d1a664d3189886c637f70cce7cd06c0b7d3e6"
+    ],
+    "xmodelparts/barrels0": [
+      32,
+      "f3b4e9bf4951763ac5e2d5dc13fc0baa062e01d4db1ed838c7638ba49321214d"
+    ],
+    "xmodel/crate_misc2": [
+      826,
+      "351c80c17c20f32035000e5df10d1cf5003ec5939a6e8c9e12051bc16ac4f14e"
+    ],
+    "xmodelparts/crate_misc20": [
+      32,
+      "5f3834bb4899afef6eb13b936701d16cf38c4ae514cb06ac1cc38892889a9ac7"
+    ],
+    "xmodel/crate_champagne1": [
+      2629,
+      "4cd312b9a8f03caf743cb3e1794a8c547cde01cca386a6e06e11c81ff5fd9eec"
+    ],
+    "xmodelparts/crate_champagne10": [
+      32,
+      "5b5a2b2be4dd267954423cd098d344f98c8b62c3ba09ffd54c45fe027dbc0ca8"
+    ]
+  },
+  "original_control": "../iteration-0404/BANKS.json",
+  "compiled": {
+    "engine": {
+      "file": "sv_world.obj",
+      "artifact": {
+        "bytes": 218448,
+        "sha256": "f9cd7222be3d1492613be3a3d4d00debbf30c5c60eb0c7c8e783008bba1757e1"
+      },
+      "dependencies": 113,
+      "all_inputs": {
+        "bytes": 17027,
+        "sha256": "ae691a43fe1c59db51325ffa6ce83657b0ff677068de98cd754a4ba023c07e93"
+      },
+      "local_count": 67,
+      "log": {
+        "bytes": 12,
+        "sha256": "d53224db77b980ed5ce40211330489994cc9f49161cff479bc10bd0ca1278caa"
+      }
+    },
+    "plain": {
+      "file": "test.exe",
+      "artifact": {
+        "bytes": 47104,
+        "sha256": "c2a7f9beddf7f90fb8a9b6fc88e15e5e34d3ae2358bc1c4f7958c319b84776c4"
+      },
+      "dependencies": 100,
+      "all_inputs": {
+        "bytes": 15076,
+        "sha256": "9be72435d3e97f8e2040a5377da8a56219306d43dd8f0ed962e213d371b8a998"
+      },
+      "local_count": 54,
+      "log": {
+        "bytes": 11,
+        "sha256": "2f97a77084ba90d92dc3c08edf2f2487abda4d0d36774442aa09e351cf23a4f3"
+      }
+    },
+    "asan": {
+      "file": "test.exe",
+      "artifact": {
+        "bytes": 99328,
+        "sha256": "a08ce8f377703e8bdc4f2470d7696fdc21bdbb7f2435869c34e6e1c2ea6efbeb"
+      },
+      "dependencies": 100,
+      "all_inputs": {
+        "bytes": 15076,
+        "sha256": "9be72435d3e97f8e2040a5377da8a56219306d43dd8f0ed962e213d371b8a998"
+      },
+      "local_count": 54,
+      "log": {
+        "bytes": 11,
+        "sha256": "2f97a77084ba90d92dc3c08edf2f2487abda4d0d36774442aa09e351cf23a4f3"
+      }
+    }
+  },
+  "component": {
+    "fixture.c": {
+      "bytes": 11106,
+      "sha256": "c3099f6c165a40838aae9a69fc949a69f0d4b83f940a0a0e67263ad9261d34d9"
+    },
+    "basic.inc": {
+      "bytes": 822,
+      "sha256": "53b758a12b516136c47779b6031feb70ade7a1327bd48d7f21befaa17308e4e7"
+    },
+    "spatial.inc": {
+      "bytes": 3912,
+      "sha256": "188e9188e6a01bd1e43e4962637ec6beb270acee1aba400f9e1b11b0e205e861"
+    },
+    "plain.txt": {
+      "bytes": 286,
+      "sha256": "656ff716844ae009ed646bb780b92eab7ec1331ff06ba3a39bcf71941a9d4b2a"
+    },
+    "asan.txt": {
+      "bytes": 286,
+      "sha256": "656ff716844ae009ed646bb780b92eab7ec1331ff06ba3a39bcf71941a9d4b2a"
+    }
+  }
+}
