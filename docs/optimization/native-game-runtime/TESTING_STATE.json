@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 410,
+  "last_completed_development_iteration": 411,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 346,
+    "completed_iterations_since_anchor": 347,
     "next_full_training_window": [
       70,
       72
@@ -213,6 +213,39 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_script_model_lifetime": {
+    "iteration": 411,
+    "experiment": "E0413",
+    "status": "UNAPPLIED_SCRIPT_MODEL_LIFETIME_ABI80",
+    "evidence": "evidence/iteration-0411/README.md",
+    "game_abi": 80,
+    "cgame_abi": 59,
+    "game_tus": 60,
+    "engine_reused": "E0409",
+    "original_free_returns": 2,
+    "original_steps": 8,
+    "original_client_retained": true,
+    "backends": 2,
+    "cases_each": 4,
+    "normal_per_backend": {
+      "spawn": 2,
+      "delete": 2,
+      "logical_ticks": 3,
+      "physical_entries": 6
+    },
+    "prior_duplicate_reset_requests": 7,
+    "candidate_duplicate_reset_requests": 0,
+    "candidate_stale_reset_refusals": 2,
+    "late_refusal_preserves_tree": true,
+    "late_refusal_restores_link": false,
+    "plain_x86": true,
+    "asan_x86": true,
+    "controlled": "Original registry, unlink, model, allocator and slot reuse. Port diagnostic script, one eligible slot, map context, empty neighboring owners, link and unlink leaves, deliberate late veto and stale table. No actual map or active animation.",
+    "active_src_changed": false,
+    "game_rerun": false,
+    "prone_cause_proven": false,
+    "next": "SCRIPTED_ENTITY_CONSTRUCTOR_RECORD_AND_EVENT_OWNERSHIP"
   },
   "latest_map_tree_provider": {
     "iteration": 410,

@@ -1,0 +1,137 @@
+{
+  "game": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "engine": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+  "rows": [
+    {
+      "step": "empty pool",
+      "events": [],
+      "server": 0,
+      "client": 0,
+      "server_flags": 0,
+      "client_flags": 0,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 0,
+      "objects_disposed": 0
+    },
+    {
+      "step": "attach",
+      "events": [
+        145,
+        89,
+        94,
+        92
+      ],
+      "server": 2,
+      "client": 0,
+      "server_flags": 2,
+      "client_flags": 0,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 0,
+      "objects_disposed": 0
+    },
+    {
+      "step": "first transfer",
+      "events": [
+        146
+      ],
+      "server": 2,
+      "client": 2,
+      "server_flags": 3,
+      "client_flags": 3,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 0,
+      "objects_disposed": 0
+    },
+    {
+      "step": "free",
+      "events": [
+        67,
+        94,
+        "entity-release"
+      ],
+      "server": 0,
+      "client": 2,
+      "server_flags": 0,
+      "client_flags": 1,
+      "owned": 1,
+      "external": 0,
+      "trees_freed": 0,
+      "objects_disposed": 0,
+      "generation_after": 4,
+      "held_client": true,
+      "listed": true
+    },
+    {
+      "step": "attach",
+      "events": [
+        145,
+        89,
+        94,
+        92
+      ],
+      "server": 3,
+      "client": 2,
+      "server_flags": 2,
+      "client_flags": 1,
+      "owned": 1,
+      "external": 0,
+      "trees_freed": 0,
+      "objects_disposed": 0
+    },
+    {
+      "step": "transfer replacement",
+      "events": [
+        146,
+        105,
+        90
+      ],
+      "server": 3,
+      "client": 3,
+      "server_flags": 3,
+      "client_flags": 3,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 1,
+      "objects_disposed": 1
+    },
+    {
+      "step": "free",
+      "events": [
+        67,
+        94,
+        "entity-release"
+      ],
+      "server": 0,
+      "client": 3,
+      "server_flags": 0,
+      "client_flags": 1,
+      "owned": 1,
+      "external": 0,
+      "trees_freed": 1,
+      "objects_disposed": 1,
+      "generation_after": 5,
+      "held_client": true,
+      "listed": true
+    },
+    {
+      "step": "empty transfer",
+      "events": [
+        146,
+        105,
+        90
+      ],
+      "server": 0,
+      "client": 0,
+      "server_flags": 0,
+      "client_flags": 0,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 2,
+      "objects_disposed": 2
+    }
+  ],
+  "controlled": "Empty non-Actor dependencies, unlink, registry and string leaves, initial slot and reuse after list removal. E0409 model, definition, allocator and bank-only constructor."
+}
