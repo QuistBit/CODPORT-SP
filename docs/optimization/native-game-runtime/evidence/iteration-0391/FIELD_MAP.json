@@ -1,0 +1,135 @@
+{
+  "scope": "Source landmarks only. Assignment, write order and sync of mirrors remain open.",
+  "original_transfer_bytes": 382,
+  "unresolved_bytes": 9,
+  "fields": [
+    {
+      "source": "actor",
+      "offset": "0x25c",
+      "backup": "0x0",
+      "bytes": 4,
+      "candidate": "defaults.allocation.cell025c",
+      "anchor": "teleport"
+    },
+    {
+      "source": "actor",
+      "offset": "0x260",
+      "backup": "0x4",
+      "bytes": 4,
+      "candidate": null,
+      "anchor": "unresolved"
+    },
+    {
+      "source": "actor",
+      "offset": "0x264",
+      "backup": "0x8",
+      "bytes": 4,
+      "candidate": "nativeMode264",
+      "anchor": "animation_motion"
+    },
+    {
+      "source": "actor",
+      "offset": "0x268",
+      "backup": "0xc",
+      "bytes": 1,
+      "candidate": "scriptedController.nativeClass268",
+      "anchor": "locomotion_select"
+    },
+    {
+      "source": "actor",
+      "offset": "0x269",
+      "backup": "0xd",
+      "bytes": 1,
+      "candidate": null,
+      "anchor": "unresolved"
+    },
+    {
+      "source": "actor",
+      "offset": "0x26c",
+      "backup": "0x10",
+      "bytes": 264,
+      "candidate": "defaults.lifeWords[66]",
+      "anchor": "registry / animation_motion"
+    },
+    {
+      "source": "actor",
+      "offset": "0x134",
+      "backup": "0x118",
+      "bytes": 4,
+      "candidate": "defaults.allocation.cell0134",
+      "anchor": "immediate_host"
+    },
+    {
+      "source": "actor",
+      "offset": "0x138",
+      "backup": "0x11c",
+      "bytes": 12,
+      "candidate": "orientAngles138 and C1AIRecord angle projection",
+      "anchor": "immediate_host"
+    },
+    {
+      "source": "actor",
+      "offset": "0x144",
+      "backup": "0x128",
+      "bytes": 4,
+      "candidate": "C1AIRecord.cell0144",
+      "anchor": "immediate_host"
+    },
+    {
+      "source": "actor",
+      "offset": "0x120",
+      "backup": "0x12c",
+      "bytes": 4,
+      "candidate": "defaults.allocation.cell0120",
+      "anchor": "orientation"
+    },
+    {
+      "source": "actor",
+      "offset": "0x124",
+      "backup": "0x130",
+      "bytes": 8,
+      "candidate": "nativeData.orientation.pitch and yaw",
+      "anchor": "orientation / bg_cod1_actor_orientation14"
+    },
+    {
+      "source": "actor",
+      "offset": "0x12c",
+      "backup": "0x138",
+      "bytes": 4,
+      "candidate": "nativeData.orientation.yawCopy",
+      "anchor": "orientation / desired_angle"
+    },
+    {
+      "source": "actor",
+      "offset": "0x130",
+      "backup": "0x13c",
+      "bytes": 4,
+      "candidate": null,
+      "anchor": "unresolved"
+    },
+    {
+      "source": "actor",
+      "offset": "0x148",
+      "backup": "0x140",
+      "bytes": 4,
+      "candidate": "desiredAngle148 and associated availability",
+      "anchor": "desired_angle"
+    },
+    {
+      "source": "entity",
+      "offset": "0xe0",
+      "backup": "0x144",
+      "bytes": 24,
+      "candidate": "r.currentOrigin and currentAngles plus nativeData.entity origin and angles",
+      "anchor": "registry / animation_motion"
+    },
+    {
+      "source": "actor",
+      "offset": "0xfc",
+      "backup": "0x15c",
+      "bytes": 36,
+      "candidate": "nativeData.orientation lookforward, lookright and lookup",
+      "anchor": "orientation"
+    }
+  ]
+}
