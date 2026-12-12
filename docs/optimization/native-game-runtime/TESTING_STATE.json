@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 420,
+  "last_completed_development_iteration": 421,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 356,
+    "completed_iterations_since_anchor": 357,
     "next_full_training_window": [
       70,
       72
@@ -224,6 +224,38 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_direct_actor_record_commit": {
+    "iteration": 421,
+    "experiment": "E0423",
+    "status": "UNAPPLIED_DIRECT_RECORD_FRAME_COMMIT_CONTROLLED_OUTER_GATES",
+    "evidence": "evidence/iteration-0421/README.md",
+    "base": "E0421",
+    "candidate": {
+      "bytes": 242997,
+      "sha256": "aad21572ff3c4a24e4f4f834279fe9f6e78129bcaa0cf565cea654e05a5c73ca"
+    },
+    "original_isolated_observations": 10,
+    "direct_preserves_pending_replace": true,
+    "exit_preserves_name": true,
+    "stop_reduces_future_top_without_record": true,
+    "cases_per_backend": 33,
+    "backends": 2,
+    "x86_equal_asan": true,
+    "verified_record_reuse": true,
+    "late_retire_no_second_publication": true,
+    "controlled_placement_clock_closure_and_busy": true,
+    "game": {
+      "bytes": 4248064,
+      "sha256": "749ba2a44e389259c964a6efa6dc61f81239994c20e5dae0aa6afdcce210adca"
+    },
+    "game_tus": 60,
+    "game_abi": 82,
+    "cgame_abi": 59,
+    "game_profile_selected": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "next": "ACTOR_STATE9_EXIT_EXPLICIT_STOP_FUTURE_QUEUE_NOTIFY"
   },
   "latest_prone_branch_provenance": {
     "iteration": 420,
