@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 415,
+  "last_completed_development_iteration": 416,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 351,
+    "completed_iterations_since_anchor": 352,
     "next_full_training_window": [
       70,
       72
@@ -213,6 +213,43 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_script_entity_playback_abi": {
+    "iteration": 416,
+    "experiment": "E0418",
+    "status": "UNAPPLIED_ENTITY_SCRIPTED_PLAYBACK_ABI81",
+    "evidence": "evidence/iteration-0416/README.md",
+    "game_abi": 81,
+    "cgame_abi": 59,
+    "game_tus": 60,
+    "engine_tus": 196,
+    "backends": 2,
+    "frame_modes": [
+      "advance",
+      "R237"
+    ],
+    "cases_per_build": 20,
+    "late_refusals_per_build": 4,
+    "projections_per_build": 8,
+    "full_prepares": 134,
+    "full_steps": 136,
+    "compared_bytes_per_projection": 11968,
+    "terminal_events": 2,
+    "terminal_wakes": 1,
+    "wire_bytes": [
+      288,
+      2304,
+      144,
+      266240
+    ],
+    "x86_asan": true,
+    "live_scripted_provider": false,
+    "actual_port_waiter_in_component": true,
+    "controlled": "Paired syscall bodies in linked component, fixture FS with pinned model and xanim bytes. Real VM, Session, GAME record, ENGINE assets, step and transfer. Component selects scripted and drives phase, recipient and payload handoff. Original E0414/E0417 trace reused without original waiter.",
+    "active_src_changed": false,
+    "game_rerun": false,
+    "prone_cause_proven": false,
+    "next": "SCRIPTED_ENTITY_COMMON_FRAME_OWNER_AND_MAP_PROVIDER"
   },
   "latest_script_tree_vm_wait": {
     "iteration": 415,
