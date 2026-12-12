@@ -1,0 +1,335 @@
+{
+  "original_game_sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "script_strings": [
+    "movesuppressed",
+    "suppressed"
+  ],
+  "scope": "Actual 6B210/6B250/6B3E0, empty-tag 44B90 and Think 4E500. SCRIPT notify, path progress, attachment allocation, Sentient routine and downstream publication were controlled. In the actual traversal pop case the real 4E170/65120/4DEA0/4DC40 plus state row selection ran, with path replan and individual exit/resume/base leaf handlers controlled.",
+  "cases": {
+    "opposition_selects_oldest_first": {
+      "calls": [
+        "push_source",
+        "opponent_notify"
+      ],
+      "slot": 0,
+      "plane": [
+        10.0,
+        -0.0,
+        100.0
+      ],
+      "plane_bits": [
+        1092616192,
+        2147483648,
+        1120403456
+      ],
+      "marker": 0,
+      "cache_flags": [
+        0,
+        1
+      ],
+      "path_lengths": [
+        2,
+        3
+      ]
+    },
+    "matched_sentient_precedes_older_slot": {
+      "calls": [
+        "push_source",
+        "opponent_notify"
+      ],
+      "slot": 2,
+      "plane": [
+        -10.0,
+        0.0,
+        -100.0
+      ],
+      "plane_bits": [
+        3240099840,
+        0,
+        3267887104
+      ],
+      "marker": 0,
+      "cache_flags": [
+        0,
+        1
+      ],
+      "path_lengths": [
+        2,
+        3
+      ]
+    },
+    "opponent_replaces_timestamp_but_preserves_marker": {
+      "calls": [
+        "push_source",
+        "opponent_notify"
+      ],
+      "slot": 1,
+      "plane": [
+        10.0,
+        -0.0,
+        100.0
+      ],
+      "plane_bits": [
+        1092616192,
+        2147483648,
+        1120403456
+      ],
+      "marker": 1,
+      "cache_flags": [
+        0,
+        1
+      ],
+      "path_lengths": [
+        2,
+        3
+      ]
+    },
+    "nonclient_same_team_refuses": {
+      "calls": [],
+      "slot": null,
+      "plane": null,
+      "plane_bits": null,
+      "marker": 0,
+      "cache_flags": [
+        1,
+        1
+      ],
+      "path_lengths": [
+        2,
+        3
+      ]
+    },
+    "same_team_client_clears_path_then_notifies": {
+      "calls": [
+        "clear_path_progress",
+        "friend_notify"
+      ],
+      "slot": 0,
+      "plane": [
+        10.0,
+        -0.0,
+        100.0
+      ],
+      "plane_bits": [
+        1092616192,
+        2147483648,
+        1120403456
+      ],
+      "marker": 1,
+      "cache_flags": [
+        0,
+        1
+      ],
+      "path_lengths": [
+        0,
+        0
+      ]
+    },
+    "friendly_before_300": {
+      "cleared": false,
+      "remaining_slot_fields": [
+        1879388160,
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "cache_flags": [
+        1,
+        1
+      ]
+    },
+    "friendly_at_300": {
+      "cleared": true,
+      "remaining_slot_fields": [
+        1879388160,
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "cache_flags": [
+        0,
+        1
+      ]
+    },
+    "opposing_before_default_5000": {
+      "cleared": false,
+      "remaining_slot_fields": [
+        1879388160,
+        0.0,
+        0.0,
+        0.0,
+        0
+      ],
+      "cache_flags": [
+        1,
+        1
+      ]
+    },
+    "opposing_at_default_5000": {
+      "cleared": true,
+      "remaining_slot_fields": [
+        1879388160,
+        0.0,
+        0.0,
+        0.0,
+        0
+      ],
+      "cache_flags": [
+        0,
+        1
+      ]
+    },
+    "old_empty_slot_also_invalidates": {
+      "cleared": true,
+      "remaining_slot_fields": [
+        0,
+        0.0,
+        0.0,
+        0.0,
+        0
+      ],
+      "cache_flags": [
+        0,
+        1
+      ]
+    },
+    "empty_tag_structural_link": {
+      "return": 1,
+      "allocated_attachment": true,
+      "calls": [
+        "allocate_tag_link"
+      ]
+    },
+    "self_parent_refused": {
+      "return": 0,
+      "allocated_attachment": false,
+      "calls": []
+    },
+    "disabled_think_sets_next_deadline_only": {
+      "calls": [],
+      "cache_flags": [
+        1,
+        1
+      ],
+      "deadline": 5550
+    },
+    "unchanged_think_retains_cache": {
+      "calls": [
+        "expire_actor_planes",
+        "sentient_think",
+        "state_reducer",
+        "look_update",
+        "finish"
+      ],
+      "cache_flags": [
+        1,
+        1
+      ],
+      "deadline": 5550
+    },
+    "one_think_resumes_reducer_twice": {
+      "calls": [
+        "expire_actor_planes",
+        "sentient_think",
+        "state_reducer",
+        "state_reducer",
+        "state_reducer",
+        "look_update",
+        "finish"
+      ],
+      "cache_flags": [
+        1,
+        1
+      ],
+      "deadline": 5550
+    },
+    "origin_delta_invalidates_cache": {
+      "calls": [
+        "expire_actor_planes",
+        "sentient_think",
+        "state_reducer",
+        "link_after_pose_change",
+        "post_link_pose",
+        "look_update",
+        "finish"
+      ],
+      "cache_flags": [
+        0,
+        1
+      ],
+      "deadline": 5550
+    },
+    "angle_only_delta_invalidates_same_cache": {
+      "calls": [
+        "expire_actor_planes",
+        "sentient_think",
+        "state_reducer",
+        "link_after_pose_change",
+        "post_link_pose",
+        "look_update",
+        "finish"
+      ],
+      "cache_flags": [
+        0,
+        1
+      ],
+      "deadline": 5550
+    },
+    "expiry_can_invalidate_unchanged_pose": {
+      "calls": [
+        "expire_actor_planes",
+        "sentient_think",
+        "state_reducer",
+        "look_update",
+        "finish"
+      ],
+      "cache_flags": [
+        0,
+        1
+      ],
+      "deadline": 5550
+    },
+    "mode_two_selects_alternate_tail": {
+      "calls": [
+        "expire_actor_planes",
+        "sentient_think",
+        "state_reducer",
+        "look_update",
+        "finish_mode_2"
+      ],
+      "cache_flags": [
+        1,
+        1
+      ],
+      "deadline": 5550
+    },
+    "actual_traverse_pop_and_immediate_base_resume": {
+      "calls": [
+        "expire_actor_planes",
+        "sentient_think",
+        "state_reducer",
+        "traverse_think",
+        "traverse_select_gsc",
+        "clear_path_progress",
+        "traverse_repath_after_completion",
+        "queue_traverse_pop",
+        "state_reducer",
+        "apply_traverse_pop",
+        "traverse_exit",
+        "base_resume",
+        "base_think",
+        "look_update",
+        "finish"
+      ],
+      "deadline": 5550,
+      "state_top": 0,
+      "state_queue_count": 0,
+      "path_lengths_at_replan": [
+        0,
+        0
+      ]
+    }
+  }
+}
