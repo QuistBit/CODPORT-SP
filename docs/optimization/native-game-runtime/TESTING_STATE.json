@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 395,
+  "last_completed_development_iteration": 396,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 331,
+    "completed_iterations_since_anchor": 332,
     "next_full_training_window": [
       70,
       72
@@ -202,6 +202,26 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_actor_prediction_mode": {
+    "iteration": 396,
+    "experiment": "E0398",
+    "status": "UNAPPLIED_R232_MAP_ANIM_MODE_RESERVE_AND_LERP",
+    "plain_x86": true,
+    "asan_x86": true,
+    "vm_backends": 2,
+    "cases_per_backend": 10,
+    "expected_refusals_per_backend": 8,
+    "original_game_cases": 3,
+    "actor_mode_restored": true,
+    "entity_bit_restored": false,
+    "controlled": "tree copy and clear at original ENGINE boundary, post-bootstrap map and Session, synthetic catalog and tree, actor pools, DObj summary, GAME validation adapter and controller inputs",
+    "game_translation_units": 60,
+    "game_abi": 78,
+    "active_src_changed": false,
+    "game_rerun": false,
+    "next": "ACTOR_PREDICT_ROOT_INTERVAL_ORIENTATION_AND_MOTION",
+    "evidence": "evidence/iteration-0396/README.md"
   },
   "latest_actor_prediction_motion": {
     "iteration": 395,
