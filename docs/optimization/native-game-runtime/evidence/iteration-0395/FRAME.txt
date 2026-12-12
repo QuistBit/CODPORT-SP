@@ -1,0 +1,27 @@
+backend=0 control=0 callbacks=2 suspended=1 failure=0 settled=1
+expected_refusal=LerpPosition requires nophysics
+backend=0 control=1 callbacks=0 suspended=0 failure=1 settled=0
+expected_refusal=LerpPosition owner changed
+backend=0 control=2 callbacks=1 suspended=0 failure=1 settled=0
+expected_refusal=LerpPosition owner changed
+backend=0 control=3 callbacks=1 suspended=0 failure=1 settled=0
+expected_refusal=LerpPosition state changed
+backend=0 control=4 callbacks=1 suspended=0 failure=1 settled=0
+expected_refusal=LerpPosition owner changed
+backend=0 control=5 callbacks=1 suspended=0 failure=1 settled=0
+expected_refusal=LerpPosition state changed
+backend=0 control=6 callbacks=1 suspended=0 failure=1 settled=0
+backend=1 control=0 callbacks=2 suspended=1 failure=0 settled=1
+expected_refusal=LerpPosition requires nophysics
+backend=1 control=1 callbacks=0 suspended=0 failure=1 settled=0
+expected_refusal=LerpPosition owner changed
+backend=1 control=2 callbacks=1 suspended=0 failure=1 settled=0
+expected_refusal=LerpPosition owner changed
+backend=1 control=3 callbacks=1 suspended=0 failure=1 settled=0
+expected_refusal=LerpPosition state changed
+backend=1 control=4 callbacks=1 suspended=0 failure=1 settled=0
+expected_refusal=LerpPosition owner changed
+backend=1 control=5 callbacks=1 suspended=0 failure=1 settled=0
+expected_refusal=LerpPosition state changed
+backend=1 control=6 callbacks=1 suspended=0 failure=1 settled=0
+PASS typed LerpPosition reserve, restore, live and refusal

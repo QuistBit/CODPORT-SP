@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 394,
+  "last_completed_development_iteration": 395,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 330,
+    "completed_iterations_since_anchor": 331,
     "next_full_training_window": [
       70,
       72
@@ -202,6 +202,25 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_actor_prediction_motion": {
+    "iteration": 395,
+    "experiment": "E0397",
+    "status": "UNAPPLIED_TYPED_LERP_POSITION_AND_GAME_PHYSICS_DIFFERENTIAL",
+    "plain_x86": true,
+    "asan_x86": true,
+    "vm_backends": 2,
+    "lerp_cases_per_backend": 7,
+    "predict_anim_regression_cases": 10,
+    "game_physics_exact_records": 9,
+    "ordered_trace_matches": 8,
+    "controlled": "unit root rotation and prescribed deltas, empty traces, DObj sink, post-bootstrap pools, cursor, mode 8 and DObj summary",
+    "game_translation_units": 60,
+    "game_abi": 78,
+    "active_src_changed": false,
+    "game_rerun": false,
+    "next": "ACTOR_ANIM_MODE_OWNERSHIP_AND_PREDICT_MOTION",
+    "evidence": "evidence/iteration-0395/README.md"
   },
   "latest_actor_prediction_anim": {
     "iteration": 394,

@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0397 разделил расчёт физики, публикацию движения и прямую смену позиции через LerpPosition. У последнего Entity получает новую позицию, а начало физики Actor сохраняет старое значение. Обе VM проверены при заданном режиме 8. Подключение animMode и выбор единого источника движения открыты. [E0397](../native-game-runtime/evidence/iteration-0395/README.md)
+
 В E0396 на клипе узла 273 два входа PredictAnim с одинаковой исходной фазой дали одно пробуждение waittill на каждом исполнителе. Сводка модели и владелец часов заданы стендом. Это контроль механизма partial/resume. Визуальный повтор Training ещё требует сопоставления запусков в игре. [E0396](../native-game-runtime/evidence/iteration-0394/README.md)
 
 В E0395 кандидат прошёл вызов BeginPrediction и EndPrediction через два исполнителя VM, Session и GAME в компоненте. Предстоит связать шаг DObj с пробуждением сценарных задач. Исходный сценарий Pathfinder ещё не принят. [Границы опыта](../native-game-runtime/evidence/iteration-0393/README.md)
