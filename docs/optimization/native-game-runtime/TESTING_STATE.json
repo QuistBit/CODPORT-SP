@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 387,
+  "last_completed_development_iteration": 388,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 323,
+    "completed_iterations_since_anchor": 324,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,17 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 388,
+    "experiment": "E0390",
+    "status": "UNAPPLIED_DIRECT_RUNTIME_PREPARATION_STOPPED_ACTOR_BEGIN_PREDICTION",
+    "map_loaded": true,
+    "original_script_started": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "animscripts/death:352 unsupported Actor BeginPrediction",
+    "evidence": "evidence/iteration-0388/PATHFINDER_METHOD_ADMISSION.json"
+  },
+  "pathfinder_start_e0388": {
     "iteration": 386,
     "experiment": "E0388",
     "status": "UNAPPLIED_DIRECT_DESCRIPTOR_RUNTIME_PREPARATION_STOPPED_ACTOR_TELEPORT",
@@ -191,6 +202,18 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_actor_teleport_method": {
+    "iteration": 388,
+    "experiment": "E0390",
+    "status": "UNAPPLIED_PHYSICAL_ACTOR_TELEPORT_AND_TYPED_SCRIPT_LINK",
+    "transport_cases_per_configuration": 12,
+    "native_teleport_x86_asan": "PASS_IDENTICAL",
+    "game_translation_units_per_build": 60,
+    "game_abi": 78,
+    "audit_receiver_sites": 279,
+    "original_pathfinder_root_started": false,
+    "evidence": "evidence/iteration-0388/README.md"
   },
   "latest_retail_actor_teleport_and_held_expiry": {
     "iteration": 387,
