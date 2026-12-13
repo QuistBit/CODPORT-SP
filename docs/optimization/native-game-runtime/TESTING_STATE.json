@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 457,
+  "last_completed_development_iteration": 458,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 393,
+    "completed_iterations_since_anchor": 394,
     "next_full_training_window": [
       70,
       72
@@ -224,6 +224,171 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_script_record_visit": {
+    "iteration": 458,
+    "experiment": "E0460",
+    "status": "UNAPPLIED_PAIRED_RECORD_VISIT_AND_DEFINITION_HANDOFF",
+    "evidence": "evidence/iteration-0458/README.md",
+    "base": "E0458",
+    "source_set": {
+      "bytes": 243373,
+      "sha256": "2db7475bcde6590f271fbec76e6b04a4a68539ee0b68878182d8f4df7f67f29e"
+    },
+    "isolated": {
+      "bytes": 243781,
+      "sha256": "836f7ba01c8419235fc476dbd3c31cd5571941e9b25ef180801be88b2c3a2bc3"
+    },
+    "components": {
+      "paired-asan": {
+        "binary": {
+          "bytes": 2597888,
+          "sha256": "0715a5fcef0f22b011cb1cd64b62e9a41312054bc694b06c4ead58503de5afde"
+        },
+        "compile": {
+          "bytes": 2053,
+          "sha256": "59571c20c5147c6ddb18571f22bce6b196a2bf4394c4011582b9d79ac2b29f57"
+        },
+        "count": 484,
+        "inputs": {
+          "bytes": 78364,
+          "sha256": "df61dc69c1df8942a5e9c64c6cdba231596153d61c730722e8250f8fb249e504"
+        },
+        "output": {
+          "bytes": 2264,
+          "sha256": "9c10d1a99303998810e0118537175bc082466882ced68560f345e794fe301267"
+        },
+        "records": {
+          "bytes": 36608,
+          "sha256": "0d47ef4ff47454779b750df0ef8e7ba3f4bb51f47c70a955762ae66baf278fa4"
+        },
+        "warnings": 7
+      },
+      "paired-plain": {
+        "binary": {
+          "bytes": 1314304,
+          "sha256": "308586241123f620ad79e68001b675ca9e6f296b3627590d45eb2031aa17c865"
+        },
+        "compile": {
+          "bytes": 2053,
+          "sha256": "59571c20c5147c6ddb18571f22bce6b196a2bf4394c4011582b9d79ac2b29f57"
+        },
+        "count": 484,
+        "inputs": {
+          "bytes": 78364,
+          "sha256": "df61dc69c1df8942a5e9c64c6cdba231596153d61c730722e8250f8fb249e504"
+        },
+        "output": {
+          "bytes": 2264,
+          "sha256": "9c10d1a99303998810e0118537175bc082466882ced68560f345e794fe301267"
+        },
+        "records": {
+          "bytes": 36608,
+          "sha256": "0d47ef4ff47454779b750df0ef8e7ba3f4bb51f47c70a955762ae66baf278fa4"
+        },
+        "warnings": 7
+      },
+      "prod": {
+        "compile": {
+          "bytes": 754341,
+          "sha256": "04c53bd63cd7c30affdb4d781565e92fb58689699d9f0797f1f8587e8506f379"
+        },
+        "count": 611,
+        "inputs": {
+          "bytes": 98895,
+          "sha256": "06b6b753622ccfa26593417a6026046177c61b223a8e08dd0d2f886c84f926f3"
+        },
+        "objects": {
+          "g_cod1_entity_host.obj": {
+            "bytes": 2215719,
+            "sha256": "7927b73d45cafb7cc7782611be0a5871995b794737b58477e2a680bb99b099f2"
+          },
+          "g_cod1_gsc_test.obj": {
+            "bytes": 1008509,
+            "sha256": "89c33607c468e57ab0e3b205587f2d1e3ef7bc90d20853503914bd147713c6ed"
+          },
+          "g_main.obj": {
+            "bytes": 130231,
+            "sha256": "0f85a9a66f1b45eb10111c2b6f10ba50c0fe905a6ae2c95e8882f8b59ac390a3"
+          },
+          "g_syscalls.obj": {
+            "bytes": 45071,
+            "sha256": "ecb033bd41229e8d13c8079a73d8936335a8960232b3c169e4ed514e4772d7b2"
+          },
+          "sv_game.obj": {
+            "bytes": 53542,
+            "sha256": "7bb3b1ca0b564ba8bed83a16f749edf39045c9ebeecd87656e4a09fbebfd6caa"
+          },
+          "sv_world.obj": {
+            "bytes": 372627,
+            "sha256": "3c792957d3fb2d4d9e9f03579a84b52833e9465145b71051f2b90e5fe9feb31c"
+          }
+        },
+        "warnings": 2080
+      }
+    },
+    "original": {
+      "engine": {
+        "bytes": 21393408,
+        "sha256": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02"
+      },
+      "game": {
+        "bytes": 737280,
+        "sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577"
+      },
+      "pose": {
+        "bytes": 15232,
+        "sha256": "407198199db442a7f5d0dcce841795d4292e9e935f12aac6b800b9644681498e"
+      }
+    },
+    "observed": {
+      "backends": 2,
+      "corrected_and_published_words_each": 3536,
+      "end_wakes_each": [
+        1,
+        0
+      ],
+      "exact_public_pose_words_each": 816,
+      "explicit_tree_detach": true,
+      "full_clip_each": 136,
+      "playback_version": 3,
+      "pose_samples_each": 135,
+      "replaced_before_end": true,
+      "turns_each": 143
+    },
+    "build": {
+      "total_units": 299,
+      "warnings": 2133,
+      "abi": [
+        85,
+        61
+      ],
+      "protocol": 60,
+      "artifacts": {
+        "WolfSP.exe": {
+          "bytes": 2051584,
+          "sha256": "1f3bacaaba86861967f156fb23f9f96273c873edbc60bdf608091947eefdf3cf"
+        },
+        "cgamex86.dll": {
+          "bytes": 1223680,
+          "sha256": "f61a562d53a0a5dd14d69a91a1d90b20a615d9379266741137ebade2bdfd8717"
+        },
+        "qagamex86.dll": {
+          "bytes": 4291584,
+          "sha256": "35aeabaeedd9ae8a034c1b5a24b8f810ea8992a53edc288e2125c2aad94649c6"
+        },
+        "uix86.dll": {
+          "bytes": 319488,
+          "sha256": "26e39d6840859ba032a858f825c462916dfa5d5e19b7e168f4b0e64a987194a3"
+        }
+      }
+    },
+    "controlled": "Normal unbound script_model. Real clip, controlled neighbors and physical callbacks. Four original replacement probes, valid low ordinal, new active slot controlled only on original. No linked pose update, map admission, physical scene, Actor or performance result.",
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "pathfinder_main": false,
+    "next": "SELECT_LINK_AUTHORITY_WITH_COMMON_THREAD_ENTITIES_BEFORE_BINDING"
   },
   "latest_linked_script_record": {
     "iteration": 457,
