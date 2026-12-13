@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 452,
+  "last_completed_development_iteration": 453,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 388,
+    "completed_iterations_since_anchor": 389,
     "next_full_training_window": [
       70,
       72
@@ -224,6 +224,84 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_actor_contact_generation": {
+    "iteration": 453,
+    "experiment": "E0455",
+    "status": "UNAPPLIED_NATIVE_ACTOR_CONTACT_ROW_AND_SNAPSHOT_GENERATION",
+    "evidence": "evidence/iteration-0453/README.md",
+    "base": "E0451+E0454",
+    "source_set": {
+      "bytes": 243001,
+      "sha256": "65fdb79c0c2fdd8db765c861ece69101b3a7be3957d454ce6fd6062e22c3657e"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 204288,
+          "sha256": "9f75539cccb514f11fb42743848899113994557fe58b345b43a8fb59608d9756"
+        },
+        "count": 57,
+        "inputs": {
+          "bytes": 8297,
+          "sha256": "09bc7bddc961ed18d4eb4e228c8a121ef2c55a6d46b4feba9b33803b9c7e0372"
+        },
+        "log": {
+          "bytes": 608,
+          "sha256": "626bac1b9d784d190c79b3d2c83b6dc400a6471f7f05ce07ee8409cda5256c5c"
+        },
+        "warnings": 0
+      },
+      "plain": {
+        "binary": {
+          "bytes": 101888,
+          "sha256": "8f966d223caa40dc91feecaabbeed626583b01ea16cc102e5f6b625acfdd2212"
+        },
+        "count": 57,
+        "inputs": {
+          "bytes": 8297,
+          "sha256": "09bc7bddc961ed18d4eb4e228c8a121ef2c55a6d46b4feba9b33803b9c7e0372"
+        },
+        "log": {
+          "bytes": 608,
+          "sha256": "626bac1b9d784d190c79b3d2c83b6dc400a6471f7f05ce07ee8409cda5256c5c"
+        },
+        "warnings": 0
+      }
+    },
+    "original": {
+      "cgame": "6e51c61f3780654cbaecdef149810ccf3ab665aaeafa5ae75a13f714abc0f29b",
+      "engine": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+      "game": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577"
+    },
+    "comparison": {
+      "actor_matches": 10,
+      "actor_rows": 8,
+      "bits": 2731,
+      "frames": 10,
+      "initial": 2048,
+      "port": 11,
+      "shape": [
+        "membership",
+        "new_generation"
+      ],
+      "solid_list": [
+        "reuse_item",
+        "reuse_actor"
+      ],
+      "transfers": 23,
+      "trigger_list": [
+        "reuse_item",
+        "reuse_actor"
+      ]
+    },
+    "controlled": "Membership, registration, DObj availability and pose weights controlled. Actor-only rows for unmounted 3 and scripted 25. No live visibility, trigger fix, complete reset, renderer, prone or performance qualification.",
+    "full_port_linked_pmove": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "pathfinder_main": false,
+    "next": "BOUND_PMOVE_OWNER_AND_POST_TIMER_CONSUMER"
   },
   "latest_player_contact_class": {
     "iteration": 452,
