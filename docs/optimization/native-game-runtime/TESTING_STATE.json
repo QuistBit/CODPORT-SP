@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 429,
+  "last_completed_development_iteration": 430,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 365,
+    "completed_iterations_since_anchor": 366,
     "next_full_training_window": [
       70,
       72
@@ -224,6 +224,114 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_tag_matrix_and_tree_query": {
+    "iteration": 430,
+    "experiment": "E0432",
+    "status": "CONTROLLED_ORIGINAL_TAG_BIND_STAMP_AND_SCRIPT_TREE_QUERY_BOUNDARIES",
+    "evidence": "evidence/iteration-0430/README.md",
+    "base": "E0431",
+    "candidate": {
+      "bytes": 243000,
+      "sha256": "7d5b51400ad33eb4f3d46acd6e8586486573faf4e48969489a3c5cb8cb8e00aa"
+    },
+    "component": {
+      "asan": {
+        "binary": {
+          "bytes": 97280,
+          "sha256": "efd12bfc1cc2688881f0d4af8347b2de35ef8dbbcf8972385dcb6d34608711a9"
+        },
+        "count": 48,
+        "inputs": {
+          "bytes": 6414,
+          "sha256": "4c95751b592efb85c23ad95315f4033e84995953e55e406b090c2659d2fd59b8"
+        },
+        "result": {
+          "bytes": 3172,
+          "sha256": "76ed27194fdc8018c60717b1ea7a8f40978a2b8b3b4a23f62343da747ac7e0e2"
+        }
+      },
+      "plain": {
+        "binary": {
+          "bytes": 48128,
+          "sha256": "cddf3aabf52b1330e2752d754739f37c1f8488be37f647488f5af36857c1b5ff"
+        },
+        "count": 48,
+        "inputs": {
+          "bytes": 6414,
+          "sha256": "4c95751b592efb85c23ad95315f4033e84995953e55e406b090c2659d2fd59b8"
+        },
+        "result": {
+          "bytes": 3172,
+          "sha256": "76ed27194fdc8018c60717b1ea7a8f40978a2b8b3b4a23f62343da747ac7e0e2"
+        }
+      }
+    },
+    "x86_equal_asan": true,
+    "controlled_owners": true,
+    "original_bind_only": true,
+    "original": {
+      "replacement_index": -1,
+      "tag": 2,
+      "ready": 5,
+      "first": [
+        120,
+        124,
+        125,
+        126,
+        132
+      ],
+      "repeat": [
+        120,
+        132
+      ],
+      "next_stamp": [
+        120,
+        124,
+        125,
+        126,
+        132
+      ],
+      "controlled_ascii_calls": 45,
+      "intern_calls": 4,
+      "lookup": [
+        2,
+        2,
+        -1
+      ],
+      "original_game": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+      "original_engine": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+      "fixture": "098253160adac1d0c9ffccf5c8855689bb7226cffab241d1b80909cf0dcf499b"
+    },
+    "bind": {
+      "bones": 48,
+      "index": 2,
+      "required": 2,
+      "max_abs_error": 0.0
+    },
+    "tree": {
+      "rejected_by_find": 15,
+      "unbound_catalog_before_playback": true,
+      "configstring_change_only_rejected_by_eligible": true,
+      "callback_fences": 2
+    },
+    "query": {
+      "raw_lookup": [
+        -1,
+        2,
+        -1
+      ],
+      "fenced": 12,
+      "replacement_index": -1,
+      "restored_index": 2
+    },
+    "port_paired_phases": 1183,
+    "world_pose_proven": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "pathfinder_main": false,
+    "next": "SCRIPT_MODEL_CURRENT_ANIMATED_TAG_LEAVES_AND_TOPOLOGY_LIFETIME"
   },
   "latest_parent_dispatch_and_tag_track": {
     "iteration": 429,

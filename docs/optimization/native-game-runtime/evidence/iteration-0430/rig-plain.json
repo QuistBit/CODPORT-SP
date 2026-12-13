@@ -1,0 +1,127 @@
+{
+  "inputs": {
+    "maps/pathfinder.gsc": {
+      "bytes": 62752,
+      "sha256": "7d42c29df4d94e5801984a5c0bf31f039bf31c03145d6e120b21a4164a36a984"
+    },
+    "animtrees/animation_rig_parachute.atr": {
+      "bytes": 319,
+      "sha256": "6be7cbc652b89cf8e5ee74c7b11ea9c1b9e746c5b149d2e3df462e35f21fb8f8"
+    },
+    "xmodel/parachute_animrig": {
+      "bytes": 286,
+      "sha256": "41575081a8eb96963ee0a5f239443a21b6a451f117aeb80323c5eaf7aab646d2"
+    },
+    "xmodelparts/parachute_animrig1": {
+      "bytes": 2579,
+      "sha256": "bcd0c2638d4e6723b62799b43884bcaee07d4324be7aed0e437c801f34eecb58"
+    },
+    "xmodel/parachute_animrig_churchguy": {
+      "bytes": 522,
+      "sha256": "8257984097a5ae8954aafc76563f2b2547e1c00100ef94e93525296b3b5e8cf4"
+    },
+    "xmodelparts/parachute_animrig_churchguy1": {
+      "bytes": 1284,
+      "sha256": "fc5c7e9d724496a166b4fb4e277d402a0b7fa94db3fb2e50c91a3def5ef14b03"
+    },
+    "xanim/player_landing_roll": {
+      "bytes": 24756,
+      "sha256": "55c797868beebb2e22cda8ecbb5d4df2283c0e6b45659c75ef66564387ee8c30"
+    },
+    "xanim/parachute_landing_roll": {
+      "bytes": 38894,
+      "sha256": "ed0af22a6fbd7c1e5b5b3d614bd45b1e26516dfbdfce02d186583589d316b469"
+    },
+    "xanim/parachute_landing_firm": {
+      "bytes": 36663,
+      "sha256": "854e6cac829b9685726580bad324eb9e664411e7ec2870eda434921752ca58fc"
+    }
+  },
+  "original": {
+    "replacement_index": -1,
+    "tag": 2,
+    "ready": 5,
+    "first": [
+      120,
+      124,
+      125,
+      126,
+      132
+    ],
+    "repeat": [
+      120,
+      132
+    ],
+    "next_stamp": [
+      120,
+      124,
+      125,
+      126,
+      132
+    ],
+    "controlled_ascii_calls": 45,
+    "intern_calls": 4,
+    "lookup": [
+      2,
+      2,
+      -1
+    ],
+    "original_game": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+    "original_engine": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+    "fixture": "098253160adac1d0c9ffccf5c8855689bb7226cffab241d1b80909cf0dcf499b"
+  },
+  "counts": {
+    "player_landing_roll": {
+      "tracks": 30,
+      "mapped": 1,
+      "missing": 0,
+      "chain_tracks": 1,
+      "tag_tracks": 1,
+      "paired_samples": 201,
+      "matrix_bit_changes": 126,
+      "different_from_bind": 201
+    },
+    "parachute_landing_roll": {
+      "tracks": 39,
+      "mapped": 1,
+      "missing": 0,
+      "chain_tracks": 1,
+      "tag_tracks": 1,
+      "paired_samples": 481,
+      "matrix_bit_changes": 457,
+      "different_from_bind": 480
+    },
+    "parachute_landing_firm": {
+      "tracks": 38,
+      "mapped": 1,
+      "missing": 0,
+      "chain_tracks": 0,
+      "tag_tracks": 0,
+      "paired_samples": 501,
+      "matrix_bit_changes": 0,
+      "different_from_bind": 0
+    }
+  },
+  "query": {
+    "raw_lookup": [
+      -1,
+      2,
+      -1
+    ],
+    "fenced": 12,
+    "replacement_index": -1,
+    "restored_index": 2
+  },
+  "tree": {
+    "rejected_by_find": 15,
+    "unbound_catalog_before_playback": true,
+    "configstring_change_only_rejected_by_eligible": true,
+    "callback_fences": 2
+  },
+  "bind": {
+    "bones": 48,
+    "index": 2,
+    "required": 2,
+    "max_abs_error": 0.0
+  }
+}
