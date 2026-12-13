@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 444,
+  "last_completed_development_iteration": 445,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 380,
+    "completed_iterations_since_anchor": 381,
     "next_full_training_window": [
       70,
       72
@@ -224,6 +224,88 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_player_spawn_dimensions": {
+    "iteration": 445,
+    "experiment": "E0447",
+    "status": "UNAPPLIED_PLAYER_SPAWN_PS_DIMENSIONS_AND_STANDING_BOUNDS",
+    "evidence": "evidence/iteration-0445/README.md",
+    "base": "E0445",
+    "source_set": {
+      "bytes": 243001,
+      "sha256": "9614f8435c7f262303b7d44cf84931e99cfb6a40fcf52e60e47eecc97c40b7c6"
+    },
+    "targets": {
+      "cgame": {
+        "local_inputs": 262,
+        "revision_aware_inputs": {
+          "bytes": 32663,
+          "sha256": "d2daf900199fe203a5c3b7e9c1c17d97b8a6ecaf92a47367c96f349199e82ce3"
+        },
+        "tu": 33,
+        "warnings": 3
+      },
+      "game": {
+        "local_inputs": 1041,
+        "revision_aware_inputs": {
+          "bytes": 138554,
+          "sha256": "89043573c313fca0bf1541ec991fd532a1cd7f1222ccbd73740be7de8221f706"
+        },
+        "tu": 60,
+        "warnings": 2090
+      }
+    },
+    "artifacts": {
+      "cgamex86.dll": {
+        "bytes": 1222656,
+        "sha256": "9e4d675eb3b93c9278fa648ee3f2a6a791eb913f81d24792cc4e87757303fa99"
+      },
+      "qagamex86.dll": {
+        "bytes": 4278272,
+        "sha256": "d00dfd30a44d80e7f4f8ea6d06bbfc0c2ac09b51392f1ef49bc831e3094a7d10"
+      }
+    },
+    "abi": [
+      84,
+      60
+    ],
+    "original_spawn": {
+      "mins": [
+        -15.0,
+        -15.0,
+        0.0
+      ],
+      "maxs": [
+        15.0,
+        15.0,
+        72.0
+      ],
+      "heights": [
+        11,
+        40,
+        60,
+        8
+      ],
+      "desired": 60,
+      "eye": 60.0,
+      "target": 0
+    },
+    "original_link_steps": 25,
+    "original_bounds_steps": 8,
+    "inactive_target_representation_differences": 9,
+    "component_observed": "input=16 live=12 noclip=2 dead=2 series=10/10/2 paired=194 transfers=226",
+    "switch_rows_per_variant": 80,
+    "prior_standing_top": 70,
+    "candidate_standing_top": 72,
+    "controlled": "spawn producer and selected GAME lifecycle, PS codec, paired stance component, direct original bounds calls and controlled collision responses",
+    "full_client_spawn": false,
+    "full_port_pmove": false,
+    "port_event_delivery": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "pathfinder_main": false,
+    "next": "BOUND_PLAYER_INPUT_CORRECTION_EVENT_AND_SHARED_MOVEMENT_DISPATCH"
   },
   "latest_bound_player_stance": {
     "iteration": 444,
