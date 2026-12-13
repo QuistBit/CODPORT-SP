@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 432,
+  "last_completed_development_iteration": 433,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 368,
+    "completed_iterations_since_anchor": 369,
     "next_full_training_window": [
       70,
       72
@@ -224,6 +224,188 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_script_bind_before_load": {
+    "iteration": 433,
+    "experiment": "E0435",
+    "status": "UNAPPLIED_ENGINE_SCRIPT_BIND_BEFORE_LOAD_AND_LINK_POSE_DEMAND",
+    "evidence": "evidence/iteration-0433/README.md",
+    "base": "E0434",
+    "candidate": {
+      "changed": {
+        "src/server/sv_cod1_play_api.inc": {
+          "bytes": 22097,
+          "sha256": "5c6c1d6e60e0e026ff467b7e8cdb22a52d9cdc70780f5437ed17428141372973"
+        }
+      },
+      "source_count": 1912,
+      "source_hash_set": {
+        "bytes": 243000,
+        "sha256": "51f82f3490f07feb33e2ea688478772bcc875eb3e7e0aca3c35f4894f37e4ee3"
+      }
+    },
+    "component": {
+      "asan": {
+        "binary": {
+          "bytes": 233984,
+          "sha256": "894bbdce74a3bbcd0c51b8c591ffba33af30100fb1b649a6779c807de86713c3"
+        },
+        "count": 65,
+        "inputs": {
+          "bytes": 8855,
+          "sha256": "45370236a828bb31b60cc79bfb77e201e8448615c700f95495b3baf5292b4214"
+        },
+        "prior_C4090": 1,
+        "result": {
+          "bytes": 1868,
+          "sha256": "2ab4b736b431c108e33d3e5219a0015da7719dce925cc1944a81ae3af68de29c"
+        }
+      },
+      "plain": {
+        "binary": {
+          "bytes": 146432,
+          "sha256": "e6bd71bc41f00a80e825a9ce0ecaed7fb832e20b463e5b7d0309bdeed6492652"
+        },
+        "count": 65,
+        "inputs": {
+          "bytes": 8855,
+          "sha256": "45370236a828bb31b60cc79bfb77e201e8448615c700f95495b3baf5292b4214"
+        },
+        "prior_C4090": 1,
+        "result": {
+          "bytes": 1868,
+          "sha256": "2ab4b736b431c108e33d3e5219a0015da7719dce925cc1944a81ae3af68de29c"
+        }
+      }
+    },
+    "x86_equal_asan": true,
+    "controlled_vm_frame_vfs": true,
+    "reference": {
+      "original_engine": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+      "original_game": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577"
+    },
+    "original": {
+      "cold": 8,
+      "link_pose_reads": 4,
+      "link_trials": 12,
+      "reads": 17,
+      "tree_visits": 4,
+      "warm": 9
+    },
+    "results": {
+      "uninterrupted": {
+        "prepares": 134,
+        "samples": 137,
+        "events": 3,
+        "partial": 2,
+        "matrix_changes": 86,
+        "post_stop": 0,
+        "post_stop_nonbind": 0,
+        "post_stop_changes": 0,
+        "post_stop_phase_changes": 0,
+        "peak_axis_error": 0.0,
+        "peak_position_error": 0.0
+      },
+      "stop": {
+        "prepares": 134,
+        "samples": 136,
+        "events": 1,
+        "partial": 1,
+        "matrix_changes": 86,
+        "post_stop": 36,
+        "post_stop_nonbind": 36,
+        "post_stop_changes": 0,
+        "post_stop_phase_changes": 36,
+        "peak_axis_error": 0.0,
+        "peak_position_error": 0.0
+      },
+      "early": {
+        "prepares": 134,
+        "samples": 135,
+        "events": 0,
+        "partial": 0,
+        "matrix_changes": 86,
+        "post_stop": 124,
+        "post_stop_nonbind": 124,
+        "post_stop_changes": 76,
+        "post_stop_phase_changes": 124,
+        "peak_axis_error": 0.0,
+        "peak_position_error": 0.0
+      }
+    },
+    "sizes_and_counts": {
+      "clip_reads": 4,
+      "model_reads": 7,
+      "parts_reads": 7,
+      "fresh_comparisons": 408,
+      "repeated_reads": 410,
+      "pose_bytes": 24496,
+      "rig_bytes": 25544,
+      "prior_resource_bytes": 24776,
+      "clip_header_bytes": 20000,
+      "bank_bytes": 14132,
+      "selection_reads": 17,
+      "selection_cold": 8
+    },
+    "targets": {
+      "botlib": {
+        "local_inputs": 66,
+        "revision_aware_inputs": {
+          "bytes": 7775,
+          "sha256": "f70398bd62f34ec8c064fa85964ae60449b89f1ddb40871d1d88e7a2ba980f85"
+        },
+        "tu": 29,
+        "warnings": 16
+      },
+      "renderer": {
+        "local_inputs": 299,
+        "revision_aware_inputs": {
+          "bytes": 36034,
+          "sha256": "15e5c5be20de1b15a2bdf0d53a0c7553f805df844d5da43893de23ea1df06e68"
+        },
+        "tu": 97,
+        "warnings": 13
+      },
+      "splines": {
+        "local_inputs": 17,
+        "revision_aware_inputs": {
+          "bytes": 2030,
+          "sha256": "d1756b257a7d0a5cc8d029656b6f19e613c1667e2c95b6552306ead06afa1e2b"
+        },
+        "tu": 8,
+        "warnings": 0
+      },
+      "wolf": {
+        "local_inputs": 293,
+        "revision_aware_inputs": {
+          "bytes": 36681,
+          "sha256": "2d155a0042712bd308edf1c43ab35579ce43748de22cb2383fcaebf4c8f891c0"
+        },
+        "tu": 62,
+        "warnings": 11
+      }
+    },
+    "artifacts": {
+      "engine": {
+        "bytes": 2040320,
+        "sha256": "d4c002488d5ee5a4a6f8bc39765e47d9e7382c511a1e33e8eb78d3db416d24a3"
+      }
+    },
+    "reused_abi": {
+      "pair": [
+        82,
+        59
+      ],
+      "reason": "Only private sv_cod1_play_api.inc changed",
+      "source": "E0434"
+    },
+    "pre_load_admission": "ENGINE internal only",
+    "world_pose_proven": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "pathfinder_main": false,
+    "next": "SCRIPT_MODEL_SELECTION_OWNER_TAG_INDEX_AND_POSE_QUERY_CONTRACT"
   },
   "latest_script_track_owner_and_pose_binding": {
     "iteration": 432,

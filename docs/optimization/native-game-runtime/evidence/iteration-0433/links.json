@@ -1,0 +1,214 @@
+[
+  {
+    "implicit": false,
+    "receiver_record": false,
+    "target": "tag",
+    "success": true,
+    "calls": [
+      93,
+      131
+    ],
+    "steps": [
+      "0x20044d70"
+    ],
+    "pose_ready": false,
+    "subsequent_parent_query": [
+      120,
+      124,
+      125,
+      126,
+      132
+    ]
+  },
+  {
+    "implicit": false,
+    "receiver_record": false,
+    "target": "root",
+    "success": true,
+    "calls": [],
+    "steps": [
+      "0x20044d70"
+    ],
+    "pose_ready": false,
+    "subsequent_parent_query": []
+  },
+  {
+    "implicit": false,
+    "receiver_record": false,
+    "target": "absent",
+    "success": false,
+    "calls": [
+      93,
+      131
+    ],
+    "steps": [
+      "0x20044d70"
+    ],
+    "pose_ready": false
+  },
+  {
+    "implicit": false,
+    "receiver_record": true,
+    "target": "tag",
+    "success": true,
+    "calls": [
+      93,
+      131,
+      120,
+      124,
+      125,
+      126,
+      132
+    ],
+    "steps": [
+      "0x20044d70",
+      "0x20045130",
+      "0x20045a90"
+    ],
+    "pose_ready": true,
+    "subsequent_parent_query": [
+      120,
+      132
+    ]
+  },
+  {
+    "implicit": false,
+    "receiver_record": true,
+    "target": "root",
+    "success": true,
+    "calls": [],
+    "steps": [
+      "0x20044d70",
+      "0x20045130"
+    ],
+    "pose_ready": false,
+    "subsequent_parent_query": []
+  },
+  {
+    "implicit": false,
+    "receiver_record": true,
+    "target": "absent",
+    "success": false,
+    "calls": [
+      93,
+      131
+    ],
+    "steps": [
+      "0x20044d70"
+    ],
+    "pose_ready": false
+  },
+  {
+    "implicit": true,
+    "receiver_record": false,
+    "target": "tag",
+    "success": true,
+    "calls": [
+      93,
+      131,
+      120,
+      124,
+      125,
+      126,
+      132
+    ],
+    "steps": [
+      "0x20044d70",
+      "0x20045280",
+      "0x20045130",
+      "0x20045a90"
+    ],
+    "pose_ready": true,
+    "subsequent_parent_query": [
+      120,
+      132
+    ]
+  },
+  {
+    "implicit": true,
+    "receiver_record": false,
+    "target": "root",
+    "success": true,
+    "calls": [],
+    "steps": [
+      "0x20044d70",
+      "0x20045280",
+      "0x20045130"
+    ],
+    "pose_ready": false,
+    "subsequent_parent_query": []
+  },
+  {
+    "implicit": true,
+    "receiver_record": false,
+    "target": "absent",
+    "success": false,
+    "calls": [
+      93,
+      131
+    ],
+    "steps": [
+      "0x20044d70"
+    ],
+    "pose_ready": false
+  },
+  {
+    "implicit": true,
+    "receiver_record": true,
+    "target": "tag",
+    "success": true,
+    "calls": [
+      93,
+      131,
+      120,
+      124,
+      125,
+      126,
+      132,
+      120,
+      132
+    ],
+    "steps": [
+      "0x20044d70",
+      "0x20045130",
+      "0x20045a90",
+      "0x20045280",
+      "0x20045130",
+      "0x20045a90"
+    ],
+    "pose_ready": true,
+    "subsequent_parent_query": [
+      120,
+      132
+    ]
+  },
+  {
+    "implicit": true,
+    "receiver_record": true,
+    "target": "root",
+    "success": true,
+    "calls": [],
+    "steps": [
+      "0x20044d70",
+      "0x20045130",
+      "0x20045280",
+      "0x20045130"
+    ],
+    "pose_ready": false,
+    "subsequent_parent_query": []
+  },
+  {
+    "implicit": true,
+    "receiver_record": true,
+    "target": "absent",
+    "success": false,
+    "calls": [
+      93,
+      131
+    ],
+    "steps": [
+      "0x20044d70"
+    ],
+    "pose_ready": false
+  }
+]
