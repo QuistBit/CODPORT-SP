@@ -1,0 +1,84 @@
+trail n=0 tick=500 head=0 last=0 prior=0 x=0 y=0 z=0
+trail n=1 tick=501 head=1 last=501 prior=0 x=0 y=0 z=0
+trail n=0 tick=502 head=1 last=501 prior=0 x=0 y=0 z=0
+trail n=0 tick=1001 head=1 last=501 prior=0 x=0 y=0 z=0
+trail n=1 tick=1002 head=0 last=1002 prior=501 x=90 y=100 z=186
+trail n=0 tick=1002 head=0 last=1002 prior=501 x=90 y=100 z=186
+trail n=1 tick=1503 head=1 last=1503 prior=1002 x=120 y=100 z=186
+wire 288 2304 144 266240
+command backend=0 case=0 after=0 steps=7 target=17000 eye=60 x=80 y=100 z=186 mask=2010001
+command backend=0 case=0 after=1 steps=1 target=17050 eye=60 x=80 y=100 z=186 mask=2010001
+clock index=0 prior=16749 target=16849 steps=2
+clock index=1 prior=16950 target=17200 steps=4
+clock index=2 prior=15900 target=16000 steps=2
+slice stage=2 next=145
+notify tick=99 slot=144 payload=detach player woken=1
+current tick=99 signals=1 wakes=1
+slice stage=3 next=144
+calls load=1 start=1 stop=0 controls=497 late=0
+clock prepare=99 step=99
+signals=1 wakes=1 partial_currents=1 slices=2
+physical=106 links=9 unlinks=2 drops=2 resets=1 alloc=28 free=28
+backend=0 case=0 calls=1 births=2 visits=104
+wire 288 2304 144 266240
+command backend=0 case=2 after=0 steps=7 target=17000 eye=42.0000076 x=80 y=100 z=168 mask=10001
+command backend=0 case=2 after=1 steps=1 target=17050 eye=33.0000076 x=80 y=100 z=168 mask=10001
+slice stage=2 next=145
+notify tick=99 slot=144 payload=detach player woken=1
+current tick=99 signals=1 wakes=1
+slice stage=3 next=144
+calls load=1 start=1 stop=1 controls=501 late=0
+clock prepare=99 step=100
+signals=1 wakes=1 partial_currents=1 slices=2
+physical=106 links=7 unlinks=1 drops=1 resets=1 alloc=52 free=52
+backend=0 case=2 calls=1 births=1 visits=104
+wire 288 2304 144 266240
+command backend=0 case=4 after=0 steps=7 target=17000 eye=44.2400017 x=80 y=100 z=170.240005 mask=2010001
+command backend=0 case=4 after=1 steps=1 target=17050 eye=50.2400017 x=80 y=100 z=170.240005 mask=2010001
+notify tick=99 slot=144 payload=detach player woken=1
+current tick=99 signals=1 wakes=1
+notify tick=99 slot=145 payload=detach player woken=0
+current tick=99 signals=2 wakes=1
+calls load=2 start=2 stop=0 controls=997 late=0
+clock prepare=198 step=199
+signals=2 wakes=1 partial_currents=2 slices=0
+physical=104 links=9 unlinks=2 drops=2 resets=1 alloc=83 free=83
+backend=0 case=4 calls=2 births=2 visits=102
+wire 288 2304 144 266240
+command backend=1 case=0 after=0 steps=7 target=17000 eye=60 x=80 y=100 z=186 mask=2010001
+command backend=1 case=0 after=1 steps=1 target=17050 eye=60 x=80 y=100 z=186 mask=2010001
+slice stage=2 next=145
+notify tick=99 slot=144 payload=detach player woken=1
+current tick=99 signals=1 wakes=1
+slice stage=3 next=144
+calls load=1 start=1 stop=0 controls=497 late=0
+clock prepare=99 step=99
+signals=1 wakes=1 partial_currents=1 slices=2
+physical=106 links=9 unlinks=2 drops=2 resets=1 alloc=111 free=111
+backend=1 case=0 calls=1 births=2 visits=104
+wire 288 2304 144 266240
+command backend=1 case=2 after=0 steps=7 target=17000 eye=42.0000076 x=80 y=100 z=168 mask=10001
+command backend=1 case=2 after=1 steps=1 target=17050 eye=33.0000076 x=80 y=100 z=168 mask=10001
+slice stage=2 next=145
+notify tick=99 slot=144 payload=detach player woken=1
+current tick=99 signals=1 wakes=1
+slice stage=3 next=144
+calls load=1 start=1 stop=1 controls=501 late=0
+clock prepare=99 step=100
+signals=1 wakes=1 partial_currents=1 slices=2
+physical=106 links=7 unlinks=1 drops=1 resets=1 alloc=135 free=135
+backend=1 case=2 calls=1 births=1 visits=104
+wire 288 2304 144 266240
+command backend=1 case=4 after=0 steps=7 target=17000 eye=44.2400017 x=80 y=100 z=170.240005 mask=2010001
+command backend=1 case=4 after=1 steps=1 target=17050 eye=50.2400017 x=80 y=100 z=170.240005 mask=2010001
+notify tick=99 slot=144 payload=detach player woken=1
+current tick=99 signals=1 wakes=1
+notify tick=99 slot=145 payload=detach player woken=0
+current tick=99 signals=2 wakes=1
+calls load=2 start=2 stop=0 controls=997 late=0
+clock prepare=198 step=199
+signals=2 wakes=1 partial_currents=2 slices=0
+physical=104 links=9 unlinks=2 drops=2 resets=1 alloc=166 free=166
+backend=1 case=4 calls=2 births=2 visits=102
+commands=51 links=15 areas=11 timer=62
+PASS physical=6 detach=6 interrupts=18

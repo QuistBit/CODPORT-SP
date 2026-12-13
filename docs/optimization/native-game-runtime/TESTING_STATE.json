@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 455,
+  "last_completed_development_iteration": 456,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 391,
+    "completed_iterations_since_anchor": 392,
     "next_full_training_window": [
       70,
       72
@@ -224,6 +224,187 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_player_trail_clientthink": {
+    "iteration": 456,
+    "experiment": "E0458",
+    "status": "UNAPPLIED_GAME_CLIENTTHINK_BOUND_COMMAND_AND_PLAYER_TRAIL",
+    "evidence": "evidence/iteration-0456/README.md",
+    "base": "E0456",
+    "source_set": {
+      "bytes": 243249,
+      "sha256": "1668e9d167edc62ef01622821ff6ab0cf26a47a13832c15a5fa9a566ef030e90"
+    },
+    "isolated": {
+      "bytes": 243373,
+      "sha256": "2db7475bcde6590f271fbec76e6b04a4a68539ee0b68878182d8f4df7f67f29e"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 2696704,
+          "sha256": "964c3720a269dca36c3c9aadbf971df1977721b09d9e18575d845d82df985c6f"
+        },
+        "count": 481,
+        "inputs": {
+          "bytes": 70654,
+          "sha256": "0a4623e29a17bac598c63498efe2fce5b11516944dd2d553bbb1d3177fe8c93d"
+        },
+        "log": {
+          "bytes": 4316,
+          "sha256": "5150cf42d3d08483b28ae33f7e1f6e3600b528938c7a19a49e8e1598dedadc45"
+        },
+        "state": {
+          "bytes": 28224,
+          "sha256": "32beeb1bcb488c09003caa700bad46b81075abdc6136fa552efa1cee0a19dbf3"
+        },
+        "warnings": 7
+      },
+      "plain": {
+        "binary": {
+          "bytes": 1368064,
+          "sha256": "3cda0ce9ed1938c239f6a7488c190176bfcb9a21b3d4b804d3ef25e1a767695a"
+        },
+        "count": 481,
+        "inputs": {
+          "bytes": 70654,
+          "sha256": "0a4623e29a17bac598c63498efe2fce5b11516944dd2d553bbb1d3177fe8c93d"
+        },
+        "log": {
+          "bytes": 4316,
+          "sha256": "5150cf42d3d08483b28ae33f7e1f6e3600b528938c7a19a49e8e1598dedadc45"
+        },
+        "state": {
+          "bytes": 28224,
+          "sha256": "32beeb1bcb488c09003caa700bad46b81075abdc6136fa552efa1cee0a19dbf3"
+        },
+        "warnings": 7
+      },
+      "prod": {
+        "count": 91,
+        "inputs": {
+          "bytes": 12469,
+          "sha256": "fa8ea15939c1d88f85601a428dbe93e2b8b83ce9ddeef2fdd9de46947df89318"
+        },
+        "objects": {
+          "bg_pmove.obj": {
+            "bytes": 231903,
+            "sha256": "8ebb40c0d3e549bc6a20ac333ce4e1cd654f406003f228eb716b103504e70d4f"
+          },
+          "g_client.obj": {
+            "bytes": 91573,
+            "sha256": "d95ff5a87540d91c0e1878b3a9c3e1c4ec31093c27fa5781f9b00304411f9220"
+          },
+          "g_main.obj": {
+            "bytes": 129873,
+            "sha256": "ee2f1d75a4f62d7456de045e50f2bbde64f744e599bf1870e67047c91c9e1130"
+          }
+        },
+        "warnings": 1
+      }
+    },
+    "original": {
+      "cgame": "6e51c61f3780654cbaecdef149810ccf3ab665aaeafa5ae75a13f714abc0f29b",
+      "game": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+      "metadata": {
+        "0x20126a8c": [
+          "0x200a5590",
+          "bg_prone_softyawedge",
+          "1",
+          512
+        ],
+        "0x201270cc": [
+          "0x200a5578",
+          "bg_prone_yawcap",
+          "85",
+          512
+        ],
+        "0x20293bac": [
+          "0x200a5710",
+          "g_playerTrailTime",
+          "500",
+          512
+        ],
+        "0x20294c8c": [
+          "0x200a5218",
+          "pmove_msec",
+          "8",
+          8
+        ],
+        "0x202bd46c": [
+          "0x200a5200",
+          "pmove_fixed",
+          "0",
+          8
+        ],
+        "0x300cff6c": [
+          "0x30066090",
+          "bg_prone_softyawedge",
+          "1",
+          512
+        ],
+        "0x300d05ac": [
+          "0x30066080",
+          "bg_prone_yawcap",
+          "85",
+          512
+        ]
+      }
+    },
+    "observed": {
+      "area_queries": 11,
+      "clock_replays": 3,
+      "completed_steps": 56,
+      "detach": 6,
+      "duplicate_or_minus100": 12,
+      "early_stale": 12,
+      "late_activity": 6,
+      "main_pairs": 6,
+      "masks": {
+        "original": [
+          42057745,
+          8454161
+        ],
+        "port": [
+          33619969,
+          65537
+        ]
+      },
+      "partial_steps": 6,
+      "physical_tails": 6,
+      "previous_times": [
+        0,
+        0,
+        0,
+        0,
+        501,
+        501,
+        1002
+      ],
+      "rebirth_refusal": 6,
+      "requests": 51,
+      "samples": [
+        501,
+        1002,
+        1503
+      ],
+      "series_ticks": [
+        500,
+        501,
+        502,
+        1001,
+        1002,
+        1002,
+        1503
+      ],
+      "success": 15
+    },
+    "controlled": "ClientThink and ClientThink_real with controlled command, registration, lifecycle and adjacent services. Bound movement, slot 0, zero lean. Different masks. No ordinary command, live contacts, script admission, trail readers in port, save or full ClientBegin acceptance.",
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "pathfinder_main": false,
+    "next": "ENTITY_LINK_NONEMPTY_29C_AND_PARENT_CHANGE"
   },
   "latest_bound_snapshot_view_history": {
     "iteration": 455,
