@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 451,
+  "last_completed_development_iteration": 452,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 387,
+    "completed_iterations_since_anchor": 388,
     "next_full_training_window": [
       70,
       72
@@ -224,6 +224,145 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_player_contact_class": {
+    "iteration": 452,
+    "experiment": "E0454",
+    "status": "UNAPPLIED_PLAYER_DYNAMIC_MASK_ADMISSION_AND_V59_BRUSH_COMPARISON",
+    "evidence": "evidence/iteration-0452/README.md",
+    "base": "E0451+E0452",
+    "source_set": {
+      "bytes": 243001,
+      "sha256": "65fdb79c0c2fdd8db765c861ece69101b3a7be3957d454ce6fd6062e22c3657e"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 60928,
+          "sha256": "8c6ec14e74b13a894d231589b92e79c06502107598f7f1d0ba705765c692e75b"
+        },
+        "count": 14,
+        "inputs": {
+          "bytes": 1874,
+          "sha256": "154c48e3b157226532dd6118fca063fd4a0bbfa35357bca3a60afccb354e7ce9"
+        },
+        "log": {
+          "bytes": 1708,
+          "sha256": "5392491584f7b60ace76e69237c550511f81d4c5f5fa425ce48e09fb8ea2c062"
+        },
+        "warnings": 0
+      },
+      "plain": {
+        "binary": {
+          "bytes": 26112,
+          "sha256": "1f4e0c67755ce1dd3d73977bc49d59afa7c4d23e41abae8d3ea4bd50affd7b83"
+        },
+        "count": 14,
+        "inputs": {
+          "bytes": 1874,
+          "sha256": "154c48e3b157226532dd6118fca063fd4a0bbfa35357bca3a60afccb354e7ce9"
+        },
+        "log": {
+          "bytes": 1708,
+          "sha256": "5392491584f7b60ace76e69237c550511f81d4c5f5fa425ce48e09fb8ea2c062"
+        },
+        "warnings": 0
+      },
+      "world": {
+        "binary": {
+          "bytes": 62976,
+          "sha256": "cbcb562bab7dc57a78fecdc6171a94968a3ce2fd62dbb525a0afba0b5a4bf5b8"
+        },
+        "count": 36,
+        "inputs": {
+          "bytes": 5518,
+          "sha256": "8c21f156a6d5461d1ae77b888aa76a5a8feb3e73fa4808e9f2ce09cf49d05ac1"
+        },
+        "log": {
+          "bytes": 1185,
+          "sha256": "839577ca50cd1cdd9e8bcc5289f7cab13cd0f32a16cff7d8a52dd370d480b25b"
+        },
+        "warnings": 8
+      }
+    },
+    "original": {
+      "cgame": "6e51c61f3780654cbaecdef149810ccf3ab665aaeafa5ae75a13f714abc0f29b",
+      "engine": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+      "game": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577"
+    },
+    "cases": 18,
+    "dispatch": {
+      "client": {
+        "hit": [
+          "corpse",
+          "native_actor",
+          "coarse_body",
+          "inline_bit",
+          "worldbit"
+        ],
+        "original": 21,
+        "sequence": [
+          "support",
+          "fit",
+          "full",
+          "corpse",
+          "native_actor",
+          "coarse_body",
+          "inline_bit",
+          "worldbit"
+        ],
+        "transforms": 35
+      },
+      "legacy": {
+        "hit": [
+          "native_actor",
+          "sector_miss"
+        ],
+        "original": 21,
+        "sequence": [
+          "fit",
+          "native_actor",
+          "sector_miss",
+          "allsolid"
+        ],
+        "transforms": 23
+      },
+      "raw": {
+        "hit": [
+          "sector_miss"
+        ],
+        "original": 21,
+        "sequence": [
+          "sector_miss",
+          "allsolid"
+        ],
+        "transforms": 21
+      },
+      "typed": {
+        "hit": [],
+        "original": 21,
+        "sequence": [],
+        "transforms": 21
+      }
+    },
+    "bsp_inventory": 33,
+    "loaded": 7,
+    "world": {
+      "hull_diff": 85,
+      "hull_hits": 85,
+      "inline": 79,
+      "queries": 424,
+      "support_diff": 97,
+      "support_hits": 97,
+      "world": 27
+    },
+    "controlled": "Dynamic contacts use supplied lists, class and geometry results. Counts at transform entry. v59 local model probes on selected resource bounds only. No native class producer, live list, actor cost or hardware FPS qualification.",
+    "full_port_linked_pmove": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "pathfinder_main": false,
+    "next": "PACKED_CONTACT_CLASS_PRODUCER_AND_PLAYER_LINK_OWNERS"
   },
   "latest_linked_command_dispatch": {
     "iteration": 451,
