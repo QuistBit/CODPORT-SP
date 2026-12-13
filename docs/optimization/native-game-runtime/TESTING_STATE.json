@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 448,
+  "last_completed_development_iteration": 449,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 384,
+    "completed_iterations_since_anchor": 385,
     "next_full_training_window": [
       70,
       72
@@ -224,6 +224,130 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_player_prone_owners": {
+    "iteration": 449,
+    "experiment": "E0451",
+    "status": "UNAPPLIED_PLAYER_PRONE_YAW_AND_SEPARATE_GROUND_PITCH_OWNERS",
+    "evidence": "evidence/iteration-0449/README.md",
+    "base": "E0449+E0450",
+    "source_set": {
+      "bytes": 243001,
+      "sha256": "65fdb79c0c2fdd8db765c861ece69101b3a7be3957d454ce6fd6062e22c3657e"
+    },
+    "targets": {
+      "botlib": {
+        "local_inputs": 66,
+        "revision_aware_inputs": {
+          "bytes": 7775,
+          "sha256": "4c1655272eb7065a5ebacf5110b8f7bb83fc4b07474300df1330e424d040dd92"
+        },
+        "tu": 29,
+        "warnings": 16
+      },
+      "cgame": {
+        "local_inputs": 262,
+        "revision_aware_inputs": {
+          "bytes": 32663,
+          "sha256": "809c789ea1dc2c45acfbde16b472d43626cd0ffc9e1f3316c3dac19136d14461"
+        },
+        "tu": 33,
+        "warnings": 3
+      },
+      "game": {
+        "local_inputs": 1041,
+        "revision_aware_inputs": {
+          "bytes": 138554,
+          "sha256": "91b592a681660e929bbf909377c2ed40a673f59117fd38c5eb5bce75f205c05f"
+        },
+        "tu": 60,
+        "warnings": 2090
+      },
+      "renderer": {
+        "local_inputs": 299,
+        "revision_aware_inputs": {
+          "bytes": 36034,
+          "sha256": "ebaab6c970a883511c555a00fc55a809761764194f56220c58e81d2bd71e1e53"
+        },
+        "tu": 97,
+        "warnings": 13
+      },
+      "splines": {
+        "local_inputs": 17,
+        "revision_aware_inputs": {
+          "bytes": 2030,
+          "sha256": "d1756b257a7d0a5cc8d029656b6f19e613c1667e2c95b6552306ead06afa1e2b"
+        },
+        "tu": 8,
+        "warnings": 0
+      },
+      "ui": {
+        "local_inputs": 21,
+        "revision_aware_inputs": {
+          "bytes": 2429,
+          "sha256": "b5105029edec5f10b4303689c6a448b4bb7ecc9d857396f4442f4c621ae3d31b"
+        },
+        "tu": 10,
+        "warnings": 0
+      },
+      "wolf": {
+        "local_inputs": 293,
+        "revision_aware_inputs": {
+          "bytes": 36681,
+          "sha256": "509ac088cdb61ba1916f7c9ea0cbd1a36ea42206b67e5494924f2fbc266ec2a9"
+        },
+        "tu": 62,
+        "warnings": 11
+      }
+    },
+    "artifacts": {
+      "WolfSP.exe": {
+        "bytes": 2050560,
+        "sha256": "0e5b21fa1e83e5a1abbe9634a4fe57ac57b24d2f167b044392ed88675cdd104d"
+      },
+      "cgamex86.dll": {
+        "bytes": 1223680,
+        "sha256": "29378dd00fd5422e41fe14cc1c574c00005be7027dcfabfa84d3760940bba8f1"
+      },
+      "qagamex86.dll": {
+        "bytes": 4278784,
+        "sha256": "0d88c4643c04731a444af4c1c6e4f03b6a225ee0ea43711a64eaaeabd8a7e9d3"
+      },
+      "uix86.dll": {
+        "bytes": 319488,
+        "sha256": "0f7081acc3c3f2b6b5885b8cbf3855b0c004bdb7208e1c5bad362ead2c57ec50"
+      }
+    },
+    "abi": [
+      85,
+      61
+    ],
+    "protocol": 60,
+    "paired_states": 20,
+    "fit_and_capsule": 32,
+    "separate_box_probes": 16,
+    "registered_defaults": [
+      85,
+      1
+    ],
+    "paired_edge_cases": 11,
+    "paired_edge_traces": 16,
+    "wire_exchanges": 60,
+    "synthetic_records": 360,
+    "client_sizes": [
+      2248,
+      2264,
+      2272
+    ],
+    "turn_reused_steps": 63,
+    "turn_reused_traces": 92,
+    "controlled": "direct original bounds and post-ground operations with supplied trace responses. Port ordinary PS producer compiled in matched candidate. Separate component supplies box queries and command division. Physical terrain and full graph save recovery still open",
+    "full_port_linked_pmove": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "pathfinder_main": false,
+    "next": "PLAYER_PRONE_TRACE_PROVIDERS_AND_LINKED_ADJACENT_DISPATCH"
   },
   "latest_player_prone_orientation": {
     "iteration": 448,
