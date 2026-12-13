@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 442,
+  "last_completed_development_iteration": 443,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 378,
+    "completed_iterations_since_anchor": 379,
     "next_full_training_window": [
       70,
       72
@@ -224,6 +224,82 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_bound_player_transport": {
+    "iteration": 443,
+    "experiment": "E0445",
+    "status": "UNAPPLIED_PLAYER_LINK_PS_CODEC_AND_LEGACY_CLIENT_LAYOUT",
+    "evidence": "evidence/iteration-0443/README.md",
+    "base": "E0442",
+    "source_set": {
+      "bytes": 243001,
+      "sha256": "354de97ba087c10c261e06a4d4f7cfe95f7a2a60d8ed977d6801ed42546687d8"
+    },
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53632,
+        "sha256": "1289eb2bf65143d85b0816e47e322f70fb3c745e3cbff67ee602692f44d61c36"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53632,
+        "sha256": "1289eb2bf65143d85b0816e47e322f70fb3c745e3cbff67ee602692f44d61c36"
+      }
+    },
+    "abi": [
+      84,
+      60
+    ],
+    "layout": {
+      "new": [
+        1560,
+        2264,
+        1560,
+        1944,
+        1820,
+        1540,
+        40
+      ],
+      "old": [
+        1544,
+        2248,
+        1544,
+        1928,
+        1804,
+        1540,
+        40
+      ]
+    },
+    "artifacts": {
+      "WolfSP.exe": {
+        "bytes": 2050560,
+        "sha256": "d39d5d347bf85cee62d3da37ec46ede2e46b671623c04260aac7faa54e38ed0b"
+      },
+      "cgamex86.dll": {
+        "bytes": 1222656,
+        "sha256": "c008c5c26fe3f5e71f5a77b99cb1c2a4ca98d612352096d8592c88f4f3bf3d07"
+      },
+      "qagamex86.dll": {
+        "bytes": 4277760,
+        "sha256": "339c60cf497dbf65ba182761ab3ac2b4214b5dd82e3808484669e9ec4a552a89"
+      },
+      "uix86.dll": {
+        "bytes": 319488,
+        "sha256": "de9a452a1d54e12516592a5c3332e5306455594b8426c3ad28def2518336e772"
+      }
+    },
+    "units": 299,
+    "warnings": 2133,
+    "observed": "frames=42 modes=28/6/4/0/2/2 accumulated=5 exchanges=138 restores=552",
+    "component_outputs_equal": true,
+    "controlled": "actual server player and ClientEndFrame with adjacent services controlled, extracted snapshot and client record bodies, synthetic byte stream and previous x86 layout",
+    "full_port_pmove": false,
+    "candidate_ps_codec": true,
+    "full_save_restore": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "pathfinder_main": false,
+    "next": "BOUND_PLAYER_SHARED_MOVEMENT_PREDICTION_AND_VIEW_CONSUMERS"
   },
   "latest_bound_player_command": {
     "iteration": 442,
