@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 427,
+  "last_completed_development_iteration": 428,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 363,
+    "completed_iterations_since_anchor": 364,
     "next_full_training_window": [
       70,
       72
@@ -224,6 +224,71 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_structural_link_dispatch_audit": {
+    "iteration": 428,
+    "experiment": "E0430",
+    "status": "AUDIT_DIRECT_PARENT_SLOT_ORDER_AND_PLAYER_LINK_OBSERVATIONS",
+    "evidence": "evidence/iteration-0428/README.md",
+    "base": "E0429/clock",
+    "source": {
+      "bytes": 242999,
+      "sha256": "d439d5f3276416e035054b14d9e4566e9cf831fc3e8ad02b9149d720b98deb00"
+    },
+    "original_game": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+    "isolated_original_cases": 36,
+    "stage6_order_cases": 8,
+    "stage6_position_cases": 6,
+    "port_components": {
+      "frame-asan": {
+        "digest": {
+          "bytes": 4000,
+          "sha256": "12133492d1cf0d8ecdf1c108ffa60d58269b16e303e19238739c7a19cde012bc"
+        },
+        "local_inputs": 33,
+        "warnings": 0
+      },
+      "frame-plain": {
+        "digest": {
+          "bytes": 4000,
+          "sha256": "12133492d1cf0d8ecdf1c108ffa60d58269b16e303e19238739c7a19cde012bc"
+        },
+        "local_inputs": 33,
+        "warnings": 0
+      },
+      "probe-asan": {
+        "digest": {
+          "bytes": 3897,
+          "sha256": "a862573019f414042fad0582c9b64ee3a69d832885426315945f59b7b516c8a9"
+        },
+        "local_inputs": 32,
+        "warnings": 0
+      },
+      "probe-plain": {
+        "digest": {
+          "bytes": 3897,
+          "sha256": "a862573019f414042fad0582c9b64ee3a69d832885426315945f59b7b516c8a9"
+        },
+        "local_inputs": 32,
+        "warnings": 0
+      }
+    },
+    "x86_equal_asan": true,
+    "position_differences_of_four": {
+      "chain_sliced": 1,
+      "chain_whole": 1,
+      "higher_sliced": 4,
+      "higher_whole": 4,
+      "lower_sliced": 0,
+      "lower_whole": 0
+    },
+    "controlled_slots": true,
+    "controlled_engine_responses": true,
+    "real_map_launch": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "pathfinder_main": false,
+    "next": "FRAME_OWNER_REUSE_DURING_PARENT_DISPATCH_AND_PLAYER_TAG_MATRIX"
   },
   "latest_joint_actor_catalog_and_link": {
     "iteration": 427,
