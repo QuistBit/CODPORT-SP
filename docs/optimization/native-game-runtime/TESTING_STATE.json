@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 449,
+  "last_completed_development_iteration": 450,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 385,
+    "completed_iterations_since_anchor": 386,
     "next_full_training_window": [
       70,
       72
@@ -224,6 +224,109 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_player_stance_capsules": {
+    "iteration": 450,
+    "experiment": "E0452",
+    "status": "UNAPPLIED_PLAYER_STANCE_CAPSULE_PROVIDERS_AND_LINKED_LEAN_MASK",
+    "evidence": "evidence/iteration-0450/README.md",
+    "base": "E0451",
+    "source_set": {
+      "bytes": 243001,
+      "sha256": "65fdb79c0c2fdd8db765c861ece69101b3a7be3957d454ce6fd6062e22c3657e"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 58880,
+          "sha256": "04b8ecaa4b7107bf5af6cf43c2af30049ecab7cf2741bec4a42d6d152a1ca276"
+        },
+        "count": 20,
+        "inputs": {
+          "bytes": 2656,
+          "sha256": "afb554cffbd61e81da55210b25228ff9cddc7926571bd69e551acda003f6ab70"
+        },
+        "log": {
+          "bytes": 7944,
+          "sha256": "0fa6c6ad1c0fbd3ce8ffeb3b0a30be902afc76d3d9261d68837febb40ea7b310"
+        },
+        "warnings": 0
+      },
+      "link-asan": {
+        "binary": {
+          "bytes": 64000,
+          "sha256": "4631900cc1f6fa3e85e53cbe23a1e28e61049b00592894e25c92553f972b85b0"
+        },
+        "count": 27,
+        "inputs": {
+          "bytes": 3500,
+          "sha256": "712d75befacc514882539b6f3a68f2621ae18574a895d6e786285d9721b1272f"
+        },
+        "log": {
+          "bytes": 5402,
+          "sha256": "949dc8c6578183dcedad309605146ecc00ff13b58c0fc5977ca7f8c5d9112b47"
+        },
+        "warnings": 0
+      },
+      "link-plain": {
+        "binary": {
+          "bytes": 25088,
+          "sha256": "73e22e31b17c219f45af2380ed5c55d9d9a52b72523b19d131fe86096dc0469c"
+        },
+        "count": 27,
+        "inputs": {
+          "bytes": 3500,
+          "sha256": "712d75befacc514882539b6f3a68f2621ae18574a895d6e786285d9721b1272f"
+        },
+        "log": {
+          "bytes": 5402,
+          "sha256": "949dc8c6578183dcedad309605146ecc00ff13b58c0fc5977ca7f8c5d9112b47"
+        },
+        "warnings": 0
+      },
+      "plain": {
+        "binary": {
+          "bytes": 23552,
+          "sha256": "ceec68f079762d05e657ce7dfb474216098c1423356428358a937b21052a323f"
+        },
+        "count": 20,
+        "inputs": {
+          "bytes": 2656,
+          "sha256": "afb554cffbd61e81da55210b25228ff9cddc7926571bd69e551acda003f6ab70"
+        },
+        "log": {
+          "bytes": 7944,
+          "sha256": "0fa6c6ad1c0fbd3ce8ffeb3b0a30be902afc76d3d9261d68837febb40ea7b310"
+        },
+        "warnings": 0
+      }
+    },
+    "original": {
+      "cgame": "6e51c61f3780654cbaecdef149810ccf3ab665aaeafa5ae75a13f714abc0f29b",
+      "engine": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+      "game": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577"
+    },
+    "stock_paired": 48,
+    "game_override": 12,
+    "linked_paired": 28,
+    "linked_steps_per_module": 33,
+    "port_per_side": {
+      "ordinary_including_override": 60,
+      "linked": 28
+    },
+    "masks": {
+      "support": "0x00810011",
+      "stock_hull": "0x02810011",
+      "residual_lean": "0x0281C011"
+    },
+    "supersedes": "E0451 box interpretation and assumed masks only",
+    "controlled": "Supplied original dispatch to controlled world and empty dynamic leaves. Port component uses explicit native profile and extracted callback bodies. World mapping, local lifetime, adjacent effects and complete movement remain open.",
+    "full_port_linked_pmove": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "pathfinder_main": false,
+    "next": "LINKED_ADJACENT_STATE_AND_NATIVE_PROFILE_OWNERS"
   },
   "latest_player_prone_owners": {
     "iteration": 449,
