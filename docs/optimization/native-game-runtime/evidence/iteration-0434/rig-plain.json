@@ -1,0 +1,77 @@
+{
+  "original": {
+    "uninterrupted": {
+      "trace_sha256": "206b5aa33fe22ad3cb2e8002766b998fed04fff1401312ab9af38da2cc8109cf",
+      "matrix_changes": 86,
+      "changes_after_boundary": 0
+    },
+    "stop": {
+      "trace_sha256": "b71528f98de7c097f00b08e7447575b4330b7bb4594658ba4ecafc2b1ef49bde",
+      "matrix_changes": 86,
+      "changes_after_boundary": 0
+    },
+    "early": {
+      "trace_sha256": "d32a045e2798e98e295f46024604d5038d7a32c37d394c695e4b576ca507d550",
+      "matrix_changes": 86,
+      "changes_after_boundary": 76
+    }
+  },
+  "compared": {
+    "uninterrupted": {
+      "prepares": 134,
+      "samples": 137,
+      "events": 3,
+      "partial": 2,
+      "matrix_changes": 86,
+      "post_stop": 0,
+      "post_stop_nonbind": 0,
+      "post_stop_changes": 0,
+      "post_stop_phase_changes": 0,
+      "peak_axis_error": 0.0,
+      "peak_position_error": 0.0
+    },
+    "stop": {
+      "prepares": 134,
+      "samples": 136,
+      "events": 1,
+      "partial": 1,
+      "matrix_changes": 86,
+      "post_stop": 36,
+      "post_stop_nonbind": 36,
+      "post_stop_changes": 0,
+      "post_stop_phase_changes": 36,
+      "peak_axis_error": 0.0,
+      "peak_position_error": 0.0
+    },
+    "early": {
+      "prepares": 134,
+      "samples": 135,
+      "events": 0,
+      "partial": 0,
+      "matrix_changes": 86,
+      "post_stop": 124,
+      "post_stop_nonbind": 124,
+      "post_stop_changes": 76,
+      "post_stop_phase_changes": 124,
+      "peak_axis_error": 0.0,
+      "peak_position_error": 0.0
+    }
+  },
+  "counts": {
+    "clip_reads": 4,
+    "model_reads": 7,
+    "parts_reads": 7,
+    "fresh_comparisons": 408,
+    "repeated_reads": 410,
+    "pose_bytes": 24496,
+    "rig_bytes": 25544,
+    "prior_resource_bytes": 24776,
+    "clip_header_bytes": 20000,
+    "bank_bytes": 14132,
+    "selection_reads": 17,
+    "selection_cold": 8,
+    "tag_pairs": 433,
+    "copied_rows": 433,
+    "late_refusals": 9
+  }
+}
