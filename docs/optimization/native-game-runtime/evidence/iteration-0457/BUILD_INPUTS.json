@@ -1,0 +1,200 @@
+{
+  "components": {
+    "asan": {
+      "binary": {
+        "bytes": 54272,
+        "sha256": "86ee99c62008e2425d0eb14177485a64e1416fa5f3e0e6a6d22f4f8b0653d5c5"
+      },
+      "compile": {
+        "bytes": 9,
+        "sha256": "9f73cecd76282fe963195d12aaa18f9b3843aac97d78f6559f7bedc0e5147626"
+      },
+      "count": 6,
+      "inputs": {
+        "bytes": 896,
+        "sha256": "8c6c8852ed812a1ce0ca9ac01d753cd9ead7d36da777dc8b10bf3046097fd907"
+      },
+      "output": {
+        "bytes": 219,
+        "sha256": "dc9191c9dccc865133ea121880dcb3ac0158c5221122331eb49e4cb2f5bb1535"
+      },
+      "warnings": 0
+    },
+    "paired-asan": {
+      "binary": {
+        "bytes": 2567680,
+        "sha256": "712aac5f8f8d2193698223a78876e5e0fc48fd4cbe2aaed3c2d3655bc41340bf"
+      },
+      "compile": {
+        "bytes": 2053,
+        "sha256": "cc561aad3daa8fcdb084a7271b642c789d8629d5ce9bd65c8b11622f4a15bfcd"
+      },
+      "count": 481,
+      "inputs": {
+        "bytes": 77871,
+        "sha256": "ded0bfbd552096488f8bed0fa73f336de1f2256d7d5f8acf7f7fef08e3fcdfaa"
+      },
+      "output": {
+        "bytes": 737,
+        "sha256": "6f189218484cff2e8de4d0932c86f5cf5c46ac50867e0e5b2b0acbd8d04b3ed9"
+      },
+      "warnings": 7
+    },
+    "paired-plain": {
+      "binary": {
+        "bytes": 1297920,
+        "sha256": "512cd41976e92fff60fc7abf85a7da63762f19b45fe89f392740ea7b6c377003"
+      },
+      "compile": {
+        "bytes": 2053,
+        "sha256": "cc561aad3daa8fcdb084a7271b642c789d8629d5ce9bd65c8b11622f4a15bfcd"
+      },
+      "count": 481,
+      "inputs": {
+        "bytes": 77871,
+        "sha256": "ded0bfbd552096488f8bed0fa73f336de1f2256d7d5f8acf7f7fef08e3fcdfaa"
+      },
+      "output": {
+        "bytes": 737,
+        "sha256": "6f189218484cff2e8de4d0932c86f5cf5c46ac50867e0e5b2b0acbd8d04b3ed9"
+      },
+      "warnings": 7
+    },
+    "plain": {
+      "binary": {
+        "bytes": 20992,
+        "sha256": "efd3f2ade0c23ffa189e8d43a368a5815195b74d899c9984937ab871ca52577f"
+      },
+      "compile": {
+        "bytes": 9,
+        "sha256": "9f73cecd76282fe963195d12aaa18f9b3843aac97d78f6559f7bedc0e5147626"
+      },
+      "count": 6,
+      "inputs": {
+        "bytes": 896,
+        "sha256": "8c6c8852ed812a1ce0ca9ac01d753cd9ead7d36da777dc8b10bf3046097fd907"
+      },
+      "output": {
+        "bytes": 219,
+        "sha256": "dc9191c9dccc865133ea121880dcb3ac0158c5221122331eb49e4cb2f5bb1535"
+      },
+      "warnings": 0
+    }
+  },
+  "experiment": "E0459",
+  "observed": {
+    "bodies": 38,
+    "calls111": 32,
+    "calls134": 20,
+    "delta": 22,
+    "doubles": 4,
+    "due_think": 38,
+    "entries": 76,
+    "ordinary_links": 6,
+    "publications": 42,
+    "updates": 36
+  },
+  "original": {
+    "engine": {
+      "bytes": 21393408,
+      "sha256": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02"
+    },
+    "game": {
+      "bytes": 737280,
+      "sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577"
+    },
+    "private": {
+      "bytes": 6384,
+      "sha256": "20dfeb775fe6cb246349738e295ff6215d9139485b8e91ccf2d282e1697e3fed"
+    }
+  },
+  "parent": "7e4aee8ed214b020a3f49fdd03a32c999a7cd82a",
+  "resources": {
+    "first.atr": {
+      "bytes": 319,
+      "sha256": "6be7cbc652b89cf8e5ee74c7b11ea9c1b9e746c5b149d2e3df462e35f21fb8f8"
+    },
+    "second.atr": {
+      "bytes": 70,
+      "sha256": "582c5e95709a5dcd8eed032f88d4e15231f794aa10e3a40b93662d97f8d2107a"
+    },
+    "vfs/xanim/parachute_idleA": {
+      "bytes": 3246,
+      "sha256": "8911f2c9ce2433a677db020c7822aa6faddffa2912d687f5125e8798cbee528b"
+    },
+    "vfs/xanim/player_landing_roll": {
+      "bytes": 24756,
+      "sha256": "55c797868beebb2e22cda8ecbb5d4df2283c0e6b45659c75ef66564387ee8c30"
+    },
+    "vfs/xmodel/c47": {
+      "bytes": 71,
+      "sha256": "db95fe6da28546f3c22cafb823904cb1addea4f2d3753d9efc7dbb9e4d6ee483"
+    },
+    "vfs/xmodel/crate_misc1": {
+      "bytes": 826,
+      "sha256": "91ad02f56772a78ecfab0385465e3e761be3724266f26a4345dd1d375aa5af2c"
+    },
+    "vfs/xmodel/parachute_animrig": {
+      "bytes": 286,
+      "sha256": "41575081a8eb96963ee0a5f239443a21b6a451f117aeb80323c5eaf7aab646d2"
+    },
+    "vfs/xmodel/vehicle_car": {
+      "bytes": 181046,
+      "sha256": "e934542bc446b30e4f389cebc1bc4adf1b602245344901b0cf31bb8aeec810f8"
+    },
+    "vfs/xmodelparts/c471": {
+      "bytes": 553,
+      "sha256": "f59805041dfd7eb9b7ae23edac4312334b5a8b6d655b97fa6e3fb0f134e0bfbe"
+    },
+    "vfs/xmodelparts/car_viewmodel1": {
+      "bytes": 1967,
+      "sha256": "f42655fa501534b9f3e132e418698d906edf2cf2834c926e742f769f4dce4d69"
+    },
+    "vfs/xmodelparts/crate_misc10": {
+      "bytes": 32,
+      "sha256": "4bc6184e9b6829d87028d171e51938c69157a33c196c7cdbd8f246350e7262b6"
+    },
+    "vfs/xmodelparts/parachute_animrig1": {
+      "bytes": 2579,
+      "sha256": "bcd0c2638d4e6723b62799b43884bcaee07d4324be7aed0e437c801f34eecb58"
+    }
+  },
+  "source_set": {
+    "bytes": 243373,
+    "sha256": "2db7475bcde6590f271fbec76e6b04a4a68539ee0b68878182d8f4df7f67f29e"
+  },
+  "tools": {
+    "iteration-0341/verify_retail_grenade_engine_paths.py": {
+      "bytes": 15992,
+      "sha256": "5ef610721418abfaf1fbda63ed3d0c9351dff8aa30cb72bfefaa2c9f8907af88"
+    },
+    "iteration-0402/audit.py": {
+      "bytes": 4255,
+      "sha256": "6d3383d38a8f1dbc70aabfbb5bb6345cfa7f804b43943a4fafa00da1c2e8854b"
+    },
+    "iteration-0404/exchange.py": {
+      "bytes": 7033,
+      "sha256": "4b34038f3a41de4a945ed94f74f807dfce46f7086291762b2c7823321c01b5d3"
+    },
+    "iteration-0407/original.py": {
+      "bytes": 3444,
+      "sha256": "a5098e942cde5032756225a59041f32f1a9f85bdb1d8fb0d133cca5b2c387738"
+    },
+    "iteration-0411/original.py": {
+      "bytes": 2960,
+      "sha256": "0528ac96ca44759a8687248fcda8adb95d1f387104af95015654cef310092fb8"
+    },
+    "iteration-0412/original.py": {
+      "bytes": 5609,
+      "sha256": "e80b7e382fe418a99ad5b798f5138c8807745840a3fef105c3bdf0e93efef4e3"
+    },
+    "iteration-0435/math.py": {
+      "bytes": 2995,
+      "sha256": "dd5171215cf2115c8f300ca7f4159a58bac47e3d3887ffaf9e687d53349516e5"
+    },
+    "iteration-0456/BUILD_INPUTS.json": {
+      "bytes": 6950,
+      "sha256": "4c58df9db07c8517f056829a514c1de67d50a8994168035790e092472ee00f6d"
+    }
+  }
+}
