@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 447,
+  "last_completed_development_iteration": 448,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 383,
+    "completed_iterations_since_anchor": 384,
     "next_full_training_window": [
       70,
       72
@@ -224,6 +224,101 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_player_prone_orientation": {
+    "iteration": 448,
+    "experiment": "E0450",
+    "status": "UNAPPLIED_LINKED_PLAYER_PRONE_ORIENTATION_AND_PREDICTION_COMPONENT",
+    "evidence": "evidence/iteration-0448/README.md",
+    "base": "E0449",
+    "source_set": "f927c56cef8583659a79f6912c889ff37794e2bebd8e9c599d0dafad920e7e77",
+    "targets": {
+      "plain": {
+        "count": 52,
+        "system": 32,
+        "system_inputs": {
+          "bytes": 3445,
+          "sha256": "70213a26cccd6b5c5d133ccb0d16594b54a969dc24bc4a8ecb3e1b672dd0c0bf"
+        },
+        "executable": {
+          "bytes": 26112,
+          "sha256": "2683b5767651ff1b73464af70953bbc67213526707d19aac05207bcb76e1583c"
+        },
+        "compiler_output": {
+          "bytes": 9,
+          "sha256": "9f73cecd76282fe963195d12aaa18f9b3843aac97d78f6559f7bedc0e5147626"
+        },
+        "observations": {
+          "bytes": 10793,
+          "sha256": "9772b1e241b99532f2649efad2a0261f9b3a156f3ff49f050d9f0a869200e790"
+        }
+      },
+      "cgame": {
+        "count": 52,
+        "system": 32,
+        "system_inputs": {
+          "bytes": 3445,
+          "sha256": "70213a26cccd6b5c5d133ccb0d16594b54a969dc24bc4a8ecb3e1b672dd0c0bf"
+        },
+        "executable": {
+          "bytes": 26112,
+          "sha256": "da0a00cf898cf53fe107ea8a654ed562a9b4f629609b51ceec7b9352afb73a7a"
+        },
+        "compiler_output": {
+          "bytes": 9,
+          "sha256": "9f73cecd76282fe963195d12aaa18f9b3843aac97d78f6559f7bedc0e5147626"
+        },
+        "observations": {
+          "bytes": 10793,
+          "sha256": "9772b1e241b99532f2649efad2a0261f9b3a156f3ff49f050d9f0a869200e790"
+        }
+      },
+      "asan": {
+        "count": 52,
+        "system": 32,
+        "system_inputs": {
+          "bytes": 3445,
+          "sha256": "70213a26cccd6b5c5d133ccb0d16594b54a969dc24bc4a8ecb3e1b672dd0c0bf"
+        },
+        "executable": {
+          "bytes": 61952,
+          "sha256": "bf892f989f2d75d12c71d9ccbe93007c12ede21da8b5323424279f32bfeafd52"
+        },
+        "compiler_output": {
+          "bytes": 9,
+          "sha256": "9f73cecd76282fe963195d12aaa18f9b3843aac97d78f6559f7bedc0e5147626"
+        },
+        "observations": {
+          "bytes": 10793,
+          "sha256": "9772b1e241b99532f2649efad2a0261f9b3a156f3ff49f050d9f0a869200e790"
+        }
+      }
+    },
+    "paired_cases": 39,
+    "prediction_cases": 5,
+    "paired_steps_per_module": 50,
+    "paired_probes_per_module": 66,
+    "checked_steps": 63,
+    "checked_turns": 46,
+    "checked_traces": 92,
+    "fixed_prediction_pre_angles": 2,
+    "replicated_offsets": [
+      "350",
+      "354",
+      "358"
+    ],
+    "not_transmitted_in_test": [
+      "3bc",
+      "3c0",
+      "3c4"
+    ],
+    "controlled": "original movement and prediction, supplied controls and trace responses. Port component supplies command division and initial pose. Physical terrain and actual cvar owners remain open",
+    "full_port_pmove": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "pathfinder_main": false,
+    "next": "PLAYER_PRONE_YAW_OWNER_RESET_AND_LINKED_ADJACENT_DISPATCH"
   },
   "latest_player_rise_collision": {
     "iteration": 447,
