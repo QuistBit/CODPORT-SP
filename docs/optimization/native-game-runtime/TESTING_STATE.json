@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 430,
+  "last_completed_development_iteration": 431,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 366,
+    "completed_iterations_since_anchor": 367,
     "next_full_training_window": [
       70,
       72
@@ -224,6 +224,188 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_animated_tag_stamp_and_stop": {
+    "iteration": 431,
+    "experiment": "E0433",
+    "status": "ORIGINAL_ANIMATED_TAG_SAME_STAMP_AND_POST_STOP_TREE_MATCH",
+    "evidence": "evidence/iteration-0431/README.md",
+    "base": "E0431",
+    "candidate": {
+      "bytes": 243000,
+      "sha256": "7d5b51400ad33eb4f3d46acd6e8586486573faf4e48969489a3c5cb8cb8e00aa"
+    },
+    "component": {
+      "asan": {
+        "binary": {
+          "bytes": 195072,
+          "sha256": "bb4737f601d932eb9f89cd526e5442ed91e2e9919d470bbc3da881dde2ba7e12"
+        },
+        "count": 63,
+        "inputs": {
+          "bytes": 8581,
+          "sha256": "60062d274b44f5754ccda73ba967f8dab3e57036fe6c114b76d8c19747f189b1"
+        },
+        "prior_C4090": 1,
+        "result": {
+          "bytes": 1535,
+          "sha256": "935d3bac0e1918c63b59fce55094d791e2954bb9859dc04232998ad98c32e345"
+        }
+      },
+      "plain": {
+        "binary": {
+          "bytes": 120320,
+          "sha256": "3a61ea54c49113595a457314be04ef19236d3dd80cb046e5f5b554591dd62679"
+        },
+        "count": 63,
+        "inputs": {
+          "bytes": 8581,
+          "sha256": "60062d274b44f5754ccda73ba967f8dab3e57036fe6c114b76d8c19747f189b1"
+        },
+        "prior_C4090": 1,
+        "result": {
+          "bytes": 1535,
+          "sha256": "935d3bac0e1918c63b59fce55094d791e2954bb9859dc04232998ad98c32e345"
+        }
+      }
+    },
+    "x86_equal_asan": true,
+    "controlled_owners": true,
+    "reference": {
+      "original_engine": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+      "original_game": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577"
+    },
+    "results": {
+      "uninterrupted": {
+        "prepares": 134,
+        "samples": 137,
+        "events": 3,
+        "partial": 2,
+        "matrix_changes": 86,
+        "post_stop": 0,
+        "post_stop_nonbind": 0,
+        "post_stop_changes": 0,
+        "post_stop_phase_changes": 0,
+        "peak_axis_error": 0.0,
+        "peak_position_error": 0.0
+      },
+      "stop": {
+        "prepares": 134,
+        "samples": 136,
+        "events": 1,
+        "partial": 1,
+        "matrix_changes": 86,
+        "post_stop": 36,
+        "post_stop_nonbind": 36,
+        "post_stop_changes": 0,
+        "post_stop_phase_changes": 36,
+        "peak_axis_error": 0.0,
+        "peak_position_error": 0.0
+      },
+      "early": {
+        "prepares": 134,
+        "samples": 135,
+        "events": 0,
+        "partial": 0,
+        "matrix_changes": 86,
+        "post_stop": 124,
+        "post_stop_nonbind": 124,
+        "post_stop_changes": 76,
+        "post_stop_phase_changes": 124,
+        "peak_axis_error": 0.0,
+        "peak_position_error": 0.0
+      }
+    },
+    "direct_original_stamp": {
+      "calls": {
+        "before_start": [
+          120,
+          124,
+          125,
+          126,
+          132
+        ],
+        "warm_start": [
+          120,
+          132
+        ],
+        "0_0": [
+          120,
+          124,
+          125,
+          126,
+          132
+        ],
+        "warm_step": [
+          120,
+          132
+        ],
+        "1_0": [
+          120,
+          124,
+          125,
+          126,
+          132
+        ],
+        "10_0": [
+          120,
+          124,
+          125,
+          126,
+          132
+        ],
+        "98_0": [
+          120,
+          124,
+          125,
+          126,
+          132
+        ],
+        "99_0": [
+          120,
+          124,
+          125,
+          126,
+          132
+        ],
+        "warm_stop": [
+          120,
+          132
+        ],
+        "99_1": [
+          120,
+          124,
+          125,
+          126,
+          132
+        ],
+        "100_0": [
+          120,
+          124,
+          125,
+          126,
+          132
+        ],
+        "134_0": [
+          120,
+          124,
+          125,
+          126,
+          132
+        ]
+      },
+      "warm_step_preserves_prior": true,
+      "matched_live": 8,
+      "trace_unchanged": true,
+      "warm_start_same_as_previous": true,
+      "warm_stop_same_as_previous": true
+    },
+    "world_pose_proven": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "pathfinder_main": false,
+    "next": "SCRIPT_MODEL_TRACK_LIFETIME_AND_PHYSICAL_POSE_STAMP"
   },
   "latest_tag_matrix_and_tree_query": {
     "iteration": 430,
