@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 450,
+  "last_completed_development_iteration": 451,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 386,
+    "completed_iterations_since_anchor": 387,
     "next_full_training_window": [
       70,
       72
@@ -224,6 +224,81 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_linked_command_dispatch": {
+    "iteration": 451,
+    "experiment": "E0453",
+    "status": "UNAPPLIED_LINKED_COMMAND_SLICES_AND_PREDICTION_ANGLE_ORDER",
+    "evidence": "evidence/iteration-0451/README.md",
+    "base": "E0451+E0452",
+    "source_set": {
+      "bytes": 243001,
+      "sha256": "65fdb79c0c2fdd8db765c861ece69101b3a7be3957d454ce6fd6062e22c3657e"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 75776,
+          "sha256": "28d9b20f56d7cbdf9cd1d86cd65c3fa363b321f923544d8ded17ed847c778eb3"
+        },
+        "count": 40,
+        "inputs": {
+          "bytes": 5048,
+          "sha256": "d7d5f8f9d0525267b08e63a33b6cb79efd18dabe527d9790d4b787f5b5ec23bb"
+        },
+        "log": {
+          "bytes": 18076,
+          "sha256": "4ab319df2c26d031d0b1e67ff1c05025cbd0936a92fd89e255b7ef7c746e98d5"
+        },
+        "warnings": 0
+      },
+      "plain": {
+        "binary": {
+          "bytes": 34816,
+          "sha256": "4f6e5cac3fe6e48132859601ff7847da89c3e222536d3342ba84ecd50800d0bb"
+        },
+        "count": 40,
+        "inputs": {
+          "bytes": 5048,
+          "sha256": "d7d5f8f9d0525267b08e63a33b6cb79efd18dabe527d9790d4b787f5b5ec23bb"
+        },
+        "log": {
+          "bytes": 18076,
+          "sha256": "4ab319df2c26d031d0b1e67ff1c05025cbd0936a92fd89e255b7ef7c746e98d5"
+        },
+        "warnings": 0
+      }
+    },
+    "original": {
+      "cgame": "6e51c61f3780654cbaecdef149810ccf3ab665aaeafa5ae75a13f714abc0f29b",
+      "engine": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+      "game": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577"
+    },
+    "paired_per_module": {
+      "adjacent_net_changes": 1,
+      "adjacent_writes": 88,
+      "commands": 19,
+      "corrections": 2,
+      "dead": 26,
+      "live": 62
+    },
+    "prediction": {
+      "cases": 5,
+      "pre_angles": 8,
+      "steps": 13,
+      "support": 26
+    },
+    "controls_per_side": {
+      "interrupted": 6,
+      "refused": 3
+    },
+    "controlled": "Neutral player movement from supplied GAME and CGAME. Extracted port scheduler with required observer after timer. Retained E0450 prediction results, controlled command source and durations. Nonzero dead +A0 did not reach boundary, excluded. Full callback, lifetime, world masks and production activation open.",
+    "full_port_linked_pmove": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "pathfinder_main": false,
+    "next": "NATIVE_PLAYER_MASK_WORLD_AND_ENTITY_PROFILE_OWNERS"
   },
   "latest_player_stance_capsules": {
     "iteration": 450,
