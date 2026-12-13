@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 454,
+  "last_completed_development_iteration": 455,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 390,
+    "completed_iterations_since_anchor": 391,
     "next_full_training_window": [
       70,
       72
@@ -224,6 +224,122 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_bound_snapshot_view_history": {
+    "iteration": 455,
+    "experiment": "E0457",
+    "status": "UNAPPLIED_BOUND_SNAPSHOT_PAIR_AND_CLIENT_VIEW_FEEDBACK",
+    "evidence": "evidence/iteration-0455/README.md",
+    "base": "E0443+E0445+E0456",
+    "source_set": {
+      "bytes": 243249,
+      "sha256": "1668e9d167edc62ef01622821ff6ab0cf26a47a13832c15a5fa9a566ef030e90"
+    },
+    "player_states": {
+      "bytes": 28224,
+      "sha256": "33bb23053ff2b51509529529c30064a8cc2512d0e778fe8b1f48becc95967db1"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 85504,
+          "sha256": "3004c696cb03dc6ec192011fbdd75f8a0d65639a5008d2b0df943f4e658cae5c"
+        },
+        "count": 43,
+        "inputs": {
+          "bytes": 6017,
+          "sha256": "a32f8138dd570f908d93e58f0ec61d0b1e753fdac0c8d570195cbe747c07ce95"
+        },
+        "log": {
+          "bytes": 109,
+          "sha256": "9136ecef4bfd946cec879f8e09b5e2907fa86525dc7016d77b10a4d90e61d975"
+        },
+        "stream": {
+          "bytes": 11248,
+          "sha256": "9be09046a5cb954e5528333f44d7c512ff27f6381c494e3514b95e6d2cb55f77"
+        },
+        "warnings": 0
+      },
+      "plain": {
+        "binary": {
+          "bytes": 31744,
+          "sha256": "1d8729731442a0b7bc952dfb32055eac5181722948c398a96f0b5ef2b2faca7e"
+        },
+        "count": 43,
+        "inputs": {
+          "bytes": 6017,
+          "sha256": "a32f8138dd570f908d93e58f0ec61d0b1e753fdac0c8d570195cbe747c07ce95"
+        },
+        "log": {
+          "bytes": 109,
+          "sha256": "9136ecef4bfd946cec879f8e09b5e2907fa86525dc7016d77b10a4d90e61d975"
+        },
+        "stream": {
+          "bytes": 11248,
+          "sha256": "9be09046a5cb954e5528333f44d7c512ff27f6381c494e3514b95e6d2cb55f77"
+        },
+        "warnings": 0
+      }
+    },
+    "original": {
+      "cgame": "6e51c61f3780654cbaecdef149810ccf3ab665aaeafa5ae75a13f714abc0f29b",
+      "engine": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+      "unicorn": "2.1.4"
+    },
+    "comparison": {
+      "bit_differences": 0,
+      "body_bits": 22292,
+      "command_words": 111,
+      "controlled": 19,
+      "eligible_movement_pairs": 34,
+      "exchanges": 74,
+      "from_tail": 18,
+      "original_direct": "0001101",
+      "original_ring_reads": 2281,
+      "port_direct": "1111101",
+      "port_ring_reads": 102,
+      "projection_bytes": 5476,
+      "ring_queries": [
+        [
+          0,
+          0
+        ],
+        [
+          2,
+          -1
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          65,
+          1
+        ],
+        [
+          65,
+          2
+        ]
+      ],
+      "rows": 37,
+      "submitted": 21
+    },
+    "controlled": "Selected A/B, command clock, native flags, projection and synchronous port feedback. Movement boundary updates time only. No full client prediction, paired import, flag source, PS+3D0, CPU or gameplay qualification.",
+    "protected_integration": "BLOCKED_PENDING_COORDINATION",
+    "full_port_linked_pmove": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "pathfinder_main": false,
+    "next": "GAME_CLIENTTHINK_REAL_LINKED_COMMAND_AND_PUBLICATION"
   },
   "latest_bound_player_command_owner": {
     "iteration": 454,
