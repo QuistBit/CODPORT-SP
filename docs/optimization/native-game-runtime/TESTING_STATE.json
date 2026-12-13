@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 443,
+  "last_completed_development_iteration": 444,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 379,
+    "completed_iterations_since_anchor": 380,
     "next_full_training_window": [
       70,
       72
@@ -224,6 +224,42 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_bound_player_stance": {
+    "iteration": 444,
+    "experiment": "E0446",
+    "status": "UNAPPLIED_PLAYER_LINK_STANCE_EYE_AND_CORRECTION_EVENT",
+    "evidence": "evidence/iteration-0444/README.md",
+    "base": "E0445",
+    "source_set": "354de97ba087c10c261e06a4d4f7cfe95f7a2a60d8ed977d6801ed42546687d8",
+    "paired": {
+      "cases": 162,
+      "errors": 18,
+      "series": 29,
+      "steps": 2016,
+      "angle_traces": 36,
+      "corrections": 30
+    },
+    "held_pairs": 72,
+    "precision_differences_ms_1": 12,
+    "event_dispatch_to_boundary": 12,
+    "engine_precision_cases": 6,
+    "component_targets": [
+      "plain",
+      "cgame",
+      "asan"
+    ],
+    "component_outputs_equal": true,
+    "controlled": "paired x86 stock eye inputs, empty collision, isolated shared movement with command intent and explicit reversal precision",
+    "full_port_pmove": false,
+    "port_event_delivery": false,
+    "spawn_inputs_verified": false,
+    "live_fpu_verified": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "pathfinder_main": false,
+    "next": "BOUND_PLAYER_SPAWN_PS_DIMENSIONS_AND_SHARED_MOVEMENT_DISPATCH"
   },
   "latest_bound_player_transport": {
     "iteration": 443,
