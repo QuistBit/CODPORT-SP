@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 436,
+  "last_completed_development_iteration": 437,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 372,
+    "completed_iterations_since_anchor": 373,
     "next_full_training_window": [
       70,
       72
@@ -224,6 +224,172 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_named_link_parent_read": {
+    "iteration": 437,
+    "experiment": "E0439",
+    "status": "UNAPPLIED_NAMED_LINK_PARENT_IN_ENTITY_AND_FRAME_TAIL",
+    "evidence": "evidence/iteration-0437/README.md",
+    "base": "E0438",
+    "candidate": {
+      "changed": {
+        "src/game/g_cod1_entity_host.h": {
+          "bytes": 17203,
+          "sha256": "5809a8d3cd475857ece662a95c32296636c67a3b93378bb4d7dedb5346ac83e9"
+        },
+        "src/game/g_main.c": {
+          "bytes": 86748,
+          "sha256": "973eecf28e6a4f5f98e495e299f115ccb4b3e97a3a73b8dfea25d9aaee0a95d2"
+        },
+        "src/game/gsc_host/g_cod1_entity_links.inc": {
+          "bytes": 14866,
+          "sha256": "7a6cf928e7549a5f642f334878b40bd635378bc091b9a472487f98ab7ab21f79"
+        },
+        "src/game/gsc_host/g_cod1_script_model_thread.inc": {
+          "bytes": 11352,
+          "sha256": "c11345c7492ed0dd49125cd7273af518a19b316942c430d82d23fe6382032a00"
+        }
+      },
+      "source_count": 1912,
+      "source_hash_set": {
+        "bytes": 243001,
+        "sha256": "aebc23af7759070775e95ef766cbb1af81ca88a612d5fd232b5413efe8b5195b"
+      }
+    },
+    "component": {
+      "plain": {
+        "baseline": {
+          "bytes": 6742,
+          "sha256": "afd293d99ca31e759f51a67373dbbce0db07a3a090a1b1247395e5b4b588a6a7"
+        },
+        "binary": {
+          "bytes": 1253888,
+          "sha256": "34e4a4943a23bad43af0f2af671cd595e1392164aac7dea93cc2b023d7f819a2"
+        },
+        "count": 434,
+        "inputs": {
+          "bytes": 64460,
+          "sha256": "cc1e80fe82b1c5ddddf8ce1d35bd0d9c2071f34a401f0b87391d5256c2e53e61"
+        },
+        "log": {
+          "bytes": 6821,
+          "sha256": "2f9d90268179ba0aca2dfb9bc655ebdf8afd4d6c2d5b3884cf507b526ebaaac4"
+        },
+        "tapes": {
+          "trajectory0.bin": {
+            "bytes": 11968,
+            "sha256": "5003668bc67e5632c496be25152ceef56c16521b55b9724027e618e4c2c70325"
+          },
+          "trajectory1.bin": {
+            "bytes": 11968,
+            "sha256": "5003668bc67e5632c496be25152ceef56c16521b55b9724027e618e4c2c70325"
+          },
+          "trajectory2.bin": {
+            "bytes": 11968,
+            "sha256": "5003668bc67e5632c496be25152ceef56c16521b55b9724027e618e4c2c70325"
+          },
+          "trajectory3.bin": {
+            "bytes": 11968,
+            "sha256": "5003668bc67e5632c496be25152ceef56c16521b55b9724027e618e4c2c70325"
+          }
+        },
+        "warnings": 7
+      },
+      "asan": {
+        "baseline": {
+          "bytes": 6742,
+          "sha256": "afd293d99ca31e759f51a67373dbbce0db07a3a090a1b1247395e5b4b588a6a7"
+        },
+        "binary": {
+          "bytes": 2398720,
+          "sha256": "9c1b331ecbf2be5c601410cb3fd93773fa5a37931f8c624156020acaac4c7307"
+        },
+        "count": 434,
+        "inputs": {
+          "bytes": 64460,
+          "sha256": "cc1e80fe82b1c5ddddf8ce1d35bd0d9c2071f34a401f0b87391d5256c2e53e61"
+        },
+        "log": {
+          "bytes": 6821,
+          "sha256": "2f9d90268179ba0aca2dfb9bc655ebdf8afd4d6c2d5b3884cf507b526ebaaac4"
+        },
+        "tapes": {
+          "trajectory0.bin": {
+            "bytes": 11968,
+            "sha256": "5003668bc67e5632c496be25152ceef56c16521b55b9724027e618e4c2c70325"
+          },
+          "trajectory1.bin": {
+            "bytes": 11968,
+            "sha256": "5003668bc67e5632c496be25152ceef56c16521b55b9724027e618e4c2c70325"
+          },
+          "trajectory2.bin": {
+            "bytes": 11968,
+            "sha256": "5003668bc67e5632c496be25152ceef56c16521b55b9724027e618e4c2c70325"
+          },
+          "trajectory3.bin": {
+            "bytes": 11968,
+            "sha256": "5003668bc67e5632c496be25152ceef56c16521b55b9724027e618e4c2c70325"
+          }
+        },
+        "warnings": 7
+      }
+    },
+    "x86_equal_asan": true,
+    "controlled": {
+      "cases": 16,
+      "early_refusals": 64,
+      "entity_reads": 16,
+      "explicit": 8,
+      "implicit": 8,
+      "late_refusals": 80,
+      "matching": 16,
+      "shared_baseline_lines": 161,
+      "tag_bytes_per_slot": 184,
+      "tail_reads": 16,
+      "zone_baseline": 234,
+      "zone_candidate": 234
+    },
+    "targets": {
+      "game": {
+        "local_inputs": 1041,
+        "revision_aware_inputs": {
+          "bytes": 138554,
+          "sha256": "02f8f120b17ada4308319089baf40af9251feb0acfffb0937b2b34042dae89e6"
+        },
+        "tu": 60,
+        "warnings": 2090
+      }
+    },
+    "artifacts": {
+      "cgame": {
+        "bytes": 1224704,
+        "sha256": "0762c90a2e5042bd5fe3a65df2cb705a2d0c86462c7969c8fae51cd0da82017d"
+      },
+      "engine": {
+        "bytes": 2050048,
+        "sha256": "e818566e52c14fd84bf69b6de5359129cad273d83dbfa2d92268117338cca355"
+      },
+      "game": {
+        "bytes": 4276224,
+        "sha256": "ce39ca53f7e8a55afe6062f85e16c615f82353e4d41df46b30549a7c0adf3bfb"
+      }
+    },
+    "abi": [
+      83,
+      59
+    ],
+    "initial_mixed_rig": {
+      "channels": 30,
+      "missing": 30,
+      "refused": true
+    },
+    "client_input": "controlled tail read, no player publication",
+    "joint_player_path": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "pathfinder_main": false,
+    "next": "ORIGINAL_SCRIPT_BONE_CHANNEL_MAPPING_MISSING_PARTIAL_AND_MODEL_REPLACEMENT"
   },
   "latest_player_link_lifetime_and_view": {
     "iteration": 436,
