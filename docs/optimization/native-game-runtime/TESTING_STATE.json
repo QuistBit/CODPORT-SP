@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 446,
+  "last_completed_development_iteration": 447,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 382,
+    "completed_iterations_since_anchor": 383,
     "next_full_training_window": [
       70,
       72
@@ -224,6 +224,120 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_player_rise_collision": {
+    "iteration": 447,
+    "experiment": "E0449",
+    "status": "UNAPPLIED_PLAYER_STANCE_RISE_COLLISION_AND_COMMAND_BIT",
+    "evidence": "evidence/iteration-0447/README.md",
+    "base": "E0448",
+    "source_set": {
+      "bytes": 243001,
+      "sha256": "f927c56cef8583659a79f6912c889ff37794e2bebd8e9c599d0dafad920e7e77"
+    },
+    "targets": {
+      "botlib": {
+        "local_inputs": 66,
+        "revision_aware_inputs": {
+          "bytes": 7775,
+          "sha256": "cce297d043120709bfcd59f89ba48b1becd2659583bd530e4f4b61b757019958"
+        },
+        "tu": 29,
+        "warnings": 16
+      },
+      "cgame": {
+        "local_inputs": 262,
+        "revision_aware_inputs": {
+          "bytes": 32663,
+          "sha256": "be28570322323230ae1129f0e2a5547c10b4c5ff11c9b276f7a2071e2e748659"
+        },
+        "tu": 33,
+        "warnings": 3
+      },
+      "game": {
+        "local_inputs": 1041,
+        "revision_aware_inputs": {
+          "bytes": 138554,
+          "sha256": "312f8c899e307a9d99524a059937080cf412defcedbc6c18553306fe260a0d81"
+        },
+        "tu": 60,
+        "warnings": 2090
+      },
+      "renderer": {
+        "local_inputs": 299,
+        "revision_aware_inputs": {
+          "bytes": 36034,
+          "sha256": "a93d258d8efba2539f7338a60f75185b809598f515ab8c1375558b6bcfc607af"
+        },
+        "tu": 97,
+        "warnings": 13
+      },
+      "splines": {
+        "local_inputs": 17,
+        "revision_aware_inputs": {
+          "bytes": 2030,
+          "sha256": "d1756b257a7d0a5cc8d029656b6f19e613c1667e2c95b6552306ead06afa1e2b"
+        },
+        "tu": 8,
+        "warnings": 0
+      },
+      "ui": {
+        "local_inputs": 21,
+        "revision_aware_inputs": {
+          "bytes": 2429,
+          "sha256": "61711bd52cb4a228d95327fdcc04772e3f7761c96e6a0a48b5bf56e8136c7a9e"
+        },
+        "tu": 10,
+        "warnings": 0
+      },
+      "wolf": {
+        "local_inputs": 293,
+        "revision_aware_inputs": {
+          "bytes": 36681,
+          "sha256": "9d3a65b4471e234bab9bab10a2c41cbdca1cac092a177812202cbf129c192d13"
+        },
+        "tu": 62,
+        "warnings": 11
+      }
+    },
+    "artifacts": {
+      "WolfSP.exe": {
+        "bytes": 2050560,
+        "sha256": "9ba7b0c8b66d0dcfb83b63b57c280d9baf2cf45125775140abee067243f824f0"
+      },
+      "cgamex86.dll": {
+        "bytes": 1223168,
+        "sha256": "dbc67347ab7151fada5dbd65acca43bd83b8b0ecf5eae808d81afd204df83a26"
+      },
+      "qagamex86.dll": {
+        "bytes": 4278784,
+        "sha256": "885e75b6095fc6b56d65b21bde392d3507270428ee1094baf8ab48030922514b"
+      },
+      "uix86.dll": {
+        "bytes": 319488,
+        "sha256": "45146570a41ae9072f7357fd41dde10f5e06961eff3a2c67a475495ed516ec2a"
+      }
+    },
+    "abi": [
+      84,
+      60
+    ],
+    "protocol": 59,
+    "paired_cases": 100,
+    "fit_tests_per_module": 128,
+    "events_per_module": 80,
+    "dual_corrections": 15,
+    "held_suppressed": 30,
+    "paired_retries": 2,
+    "component_observed": "events 156 157 158 writes 1 lookups 1",
+    "controlled": "original bounds entry, selected player state, movement command and controlled trace flags. Port component uses both usercmd codecs, production movement stance handler and PS delivery. World masks and full Pmove remain open",
+    "held_flag_on_wire": true,
+    "full_port_pmove": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "pathfinder_main": false,
+    "next": "BOUND_PLAYER_PMOVE_ANGLES_PRONE_TRACES_AND_ADJACENT_DISPATCH"
   },
   "latest_player_stance_input": {
     "iteration": 446,
