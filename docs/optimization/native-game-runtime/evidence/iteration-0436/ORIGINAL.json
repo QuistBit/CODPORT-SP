@@ -1,0 +1,271 @@
+{
+  "initialization": [
+    {
+      "flags": 49152,
+      "height": 60,
+      "calls": [
+        70,
+        66,
+        66
+      ],
+      "endframe": 1,
+      "updates": 0,
+      "cleared": true
+    },
+    {
+      "flags": 49152,
+      "height": 60,
+      "calls": [
+        70,
+        66,
+        66
+      ],
+      "endframe": 1,
+      "updates": 0,
+      "cleared": true
+    }
+  ],
+  "tail": [
+    {
+      "case": "normal",
+      "linked": 1,
+      "health_input": 100,
+      "health_tail": 100,
+      "flags": [
+        0,
+        0
+      ],
+      "input_mode": 1,
+      "tail_mode": 1,
+      "calls": [
+        120,
+        132,
+        66
+      ],
+      "updates": 1,
+      "history_changed": true,
+      "accum_changed": false
+    },
+    {
+      "case": "height",
+      "linked": 1,
+      "health_input": 100,
+      "health_tail": 100,
+      "flags": [
+        0,
+        0
+      ],
+      "input_mode": 1,
+      "tail_mode": 1,
+      "calls": [
+        120,
+        132,
+        66
+      ],
+      "updates": 1,
+      "history_changed": false,
+      "accum_changed": false
+    },
+    {
+      "case": "special",
+      "linked": 1,
+      "health_input": 100,
+      "health_tail": 0,
+      "flags": [
+        1,
+        0
+      ],
+      "input_mode": 2,
+      "tail_mode": 2,
+      "calls": [],
+      "updates": 0,
+      "history_changed": false,
+      "accum_changed": false
+    },
+    {
+      "case": "special",
+      "linked": 1,
+      "health_input": 100,
+      "health_tail": 0,
+      "flags": [
+        0,
+        1
+      ],
+      "input_mode": 3,
+      "tail_mode": 3,
+      "calls": [],
+      "updates": 0,
+      "history_changed": false,
+      "accum_changed": false
+    },
+    {
+      "case": "special",
+      "linked": 1,
+      "health_input": 100,
+      "health_tail": 0,
+      "flags": [
+        1,
+        1
+      ],
+      "input_mode": 2,
+      "tail_mode": 2,
+      "calls": [],
+      "updates": 0,
+      "history_changed": false,
+      "accum_changed": false
+    },
+    {
+      "case": "loss",
+      "linked": 1,
+      "health_input": 100,
+      "health_tail": 0,
+      "flags": [
+        0,
+        0
+      ],
+      "input_mode": 1,
+      "tail_mode": 5,
+      "calls": [
+        120,
+        132,
+        66
+      ],
+      "updates": 1,
+      "history_changed": true,
+      "accum_changed": false
+    },
+    {
+      "case": "recover",
+      "linked": 1,
+      "health_input": -5,
+      "health_tail": 1,
+      "flags": [
+        0,
+        0
+      ],
+      "input_mode": 5,
+      "tail_mode": 1,
+      "calls": [
+        120,
+        132,
+        66
+      ],
+      "updates": 1,
+      "history_changed": false,
+      "accum_changed": false
+    },
+    {
+      "case": "zero",
+      "linked": 1,
+      "health_input": 0,
+      "health_tail": 0,
+      "flags": [
+        0,
+        0
+      ],
+      "input_mode": 5,
+      "tail_mode": 5,
+      "calls": [
+        120,
+        132,
+        66
+      ],
+      "updates": 1,
+      "history_changed": false,
+      "accum_changed": false
+    },
+    {
+      "case": "free",
+      "linked": 0,
+      "health_input": 1,
+      "health_tail": 0,
+      "flags": [
+        0,
+        0
+      ],
+      "input_mode": 0,
+      "tail_mode": 0,
+      "calls": [],
+      "updates": 0,
+      "history_changed": false,
+      "accum_changed": false
+    },
+    {
+      "case": "free_dead",
+      "linked": 0,
+      "health_input": 0,
+      "health_tail": 1,
+      "flags": [
+        0,
+        0
+      ],
+      "input_mode": 4,
+      "tail_mode": 4,
+      "calls": [],
+      "updates": 0,
+      "history_changed": false,
+      "accum_changed": false
+    },
+    {
+      "case": "scaled",
+      "linked": 1,
+      "health_input": 100,
+      "health_tail": 100,
+      "flags": [
+        0,
+        0
+      ],
+      "input_mode": 1,
+      "tail_mode": 1,
+      "calls": [
+        120,
+        132,
+        66
+      ],
+      "updates": 1,
+      "history_changed": true,
+      "accum_changed": true
+    },
+    {
+      "case": "ordinary_rebind",
+      "linked": 1,
+      "health_input": 100,
+      "health_tail": 100,
+      "flags": [
+        0,
+        0
+      ],
+      "input_mode": 1,
+      "tail_mode": 1,
+      "calls": [
+        120,
+        132,
+        66
+      ],
+      "updates": 1,
+      "history_changed": true,
+      "accum_changed": true
+    }
+  ],
+  "unlink_modes": [
+    [
+      5,
+      4
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      0
+    ]
+  ],
+  "vacant_endframe": 0,
+  "private": {
+    "bytes": 1584,
+    "sha256": "50883ffe67bc19c80d774fa45245c6a72342cdfe604c287ebd3515d0a484f1f8"
+  },
+  "game": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "engine": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02"
+}

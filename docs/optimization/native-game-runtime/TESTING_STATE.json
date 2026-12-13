@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 435,
+  "last_completed_development_iteration": 436,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 371,
+    "completed_iterations_since_anchor": 372,
     "next_full_training_window": [
       70,
       72
@@ -224,6 +224,118 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_player_link_lifetime_and_view": {
+    "iteration": 436,
+    "experiment": "E0438",
+    "status": "UNAPPLIED_PLAYER_LINK_HISTORY_AND_ORIGINAL_END_FRAME_CLIENT_GATES",
+    "evidence": "evidence/iteration-0436/README.md",
+    "base": "E0437",
+    "candidate": {
+      "changed": {
+        "src/game/g_client.c": {
+          "bytes": 62678,
+          "sha256": "18a01d159d3c447acdb2000eb091631e24c8279fef6bafc3156abd7fab5b0c32"
+        },
+        "src/game/g_cod1_player_lifetime.inc": {
+          "bytes": 16225,
+          "sha256": "f4ce62f1c87e050c7486776206cafc17336736031e477f41051e54fe10acd2df"
+        }
+      },
+      "source_count": 1912,
+      "source_hash_set": {
+        "bytes": 243001,
+        "sha256": "7d1bf97f349b83da749152eb892aaf6210a4b2dd06e4079651ff7200384324c2"
+      }
+    },
+    "component": {
+      "asan": {
+        "binary": {
+          "bytes": 55808,
+          "sha256": "4044c4e59d2c11cdadfa5119f2a5175e376f2bd04601d7f90bdea778f7776870"
+        },
+        "count": 33,
+        "inputs": {
+          "bytes": 4329,
+          "sha256": "5678bbe121493e5fc0edd1b48add6f7ed7ecdeb9056f9035aa9bea56a8166f3a"
+        },
+        "result": {
+          "bytes": 158,
+          "sha256": "663e560783eaea4b8982eb79d6cdbdccaaa39bf4a86bdf91a4b04112ba800d2c"
+        }
+      },
+      "plain": {
+        "binary": {
+          "bytes": 21504,
+          "sha256": "6561c90121f113cd8a416ca7c96496f625d8aa33f6d2bd25fec1d57fff4b2d76"
+        },
+        "count": 33,
+        "inputs": {
+          "bytes": 4329,
+          "sha256": "5678bbe121493e5fc0edd1b48add6f7ed7ecdeb9056f9035aa9bea56a8166f3a"
+        },
+        "result": {
+          "bytes": 158,
+          "sha256": "663e560783eaea4b8982eb79d6cdbdccaaa39bf4a86bdf91a4b04112ba800d2c"
+        }
+      }
+    },
+    "x86_equal_asan": true,
+    "original": {
+      "cgame": "6e51c61f3780654cbaecdef149810ccf3ab665aaeafa5ae75a13f714abc0f29b",
+      "engine": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+      "game": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+      "private": {
+        "bytes": 1584,
+        "sha256": "50883ffe67bc19c80d774fa45245c6a72342cdfe604c287ebd3515d0a484f1f8"
+      }
+    },
+    "controlled": {
+      "applied": 7,
+      "client_calls": 10,
+      "peak": 7.62939453125e-06,
+      "private_owner_bytes": 48,
+      "spawns": 2,
+      "tail_modes": 12,
+      "trap251": 5,
+      "unlink": 3
+    },
+    "targets": {
+      "game": {
+        "local_inputs": 1041,
+        "revision_aware_inputs": {
+          "bytes": 138554,
+          "sha256": "4df57e450abb5a5ee41864a82737fc630ea229d49180ff3ff3d31332b49f72c1"
+        },
+        "tu": 60,
+        "warnings": 2090
+      }
+    },
+    "artifacts": {
+      "cgame": {
+        "bytes": 1224704,
+        "sha256": "0762c90a2e5042bd5fe3a65df2cb705a2d0c86462c7969c8fae51cd0da82017d"
+      },
+      "engine": {
+        "bytes": 2050048,
+        "sha256": "e818566e52c14fd84bf69b6de5359129cad273d83dbfa2d92268117338cca355"
+      },
+      "game": {
+        "bytes": 4271616,
+        "sha256": "ba1e221d1d46f0b8568176d552c54d1662424b6a5e5178bce1471c078407131d"
+      }
+    },
+    "abi": [
+      83,
+      59
+    ],
+    "client_input": "controlled predicted fields, trap 251 intercepted",
+    "joint_player_path": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "pathfinder_main": false,
+    "next": "PARENT_TAG_PHYSICAL_READ_IN_ENTITY_AND_FRAME_TAIL_WITH_ALLOCATION_AND_MODEL_FENCES"
   },
   "latest_script_world_player_math": {
     "iteration": 435,
