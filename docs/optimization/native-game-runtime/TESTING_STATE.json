@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 439,
+  "last_completed_development_iteration": 440,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 375,
+    "completed_iterations_since_anchor": 376,
     "next_full_training_window": [
       70,
       72
@@ -224,6 +224,261 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_linked_player_endframe": {
+    "iteration": 440,
+    "experiment": "E0442",
+    "status": "UNAPPLIED_PLAYER_LINK_END_FRAME_PUBLICATION",
+    "evidence": "evidence/iteration-0440/README.md",
+    "base": "E0441",
+    "candidate": {
+      "changed": {
+        "src/game/g_active.c": {
+          "bytes": 52775,
+          "sha256": "3b5c155493aaac344f481e4425de4e7c8525ad4a97cccbf9908a5e9cf6339372"
+        },
+        "src/game/g_cod1_entity_host.h": {
+          "bytes": 17490,
+          "sha256": "0fc528cf7377a3299570686ea0d09246e5ce2e17ed64cd88079782742a7b9601"
+        },
+        "src/game/g_cod1_player_lifetime.h": {
+          "bytes": 2162,
+          "sha256": "3ba392770ef923fae7ab8c2ff80f53066c354687d037d0942418097616167809"
+        },
+        "src/game/g_cod1_player_lifetime.inc": {
+          "bytes": 19580,
+          "sha256": "9b809cf3ad522f6dc5e0a16b0c551ed0620e2362e141d295eb8038cc69418794"
+        },
+        "src/game/gsc_host/g_cod1_entity_links.inc": {
+          "bytes": 19952,
+          "sha256": "d9c33b1fe029c230f4bceb05d4080c8c3e838f1d8a123841a5b12cbb8ddef842"
+        }
+      },
+      "source_count": 1912,
+      "source_hash_set": {
+        "bytes": 243001,
+        "sha256": "73dbc9545ae7a6e6cd878efebef6f3e75ea3aa5c2673cab01f5b1abd5998c5a1"
+      }
+    },
+    "component": {
+      "plain": {
+        "baseline": {
+          "bytes": 6907,
+          "sha256": "f3c5a29050dc46e452f1b3c77fcf88248f8e8c1c478ece1ae821753caa2c0e50"
+        },
+        "binary": {
+          "bytes": 1277952,
+          "sha256": "142d694bda096ebbc7a6cc6fa75ab8091173696187c75dfa6362990386a39c97"
+        },
+        "count": 440,
+        "inputs": {
+          "bytes": 65183,
+          "sha256": "a2ab246bc1793296f812a508e2a8f49eaf530c677548723a9ea6e26e414dc09f"
+        },
+        "log": {
+          "bytes": 6986,
+          "sha256": "3216e27065aebf494133bad41af02b8b33a1047bca2942fb4e9f728e9a1ac009"
+        },
+        "tapes": {
+          "trajectory0.bin": {
+            "bytes": 11968,
+            "sha256": "5003668bc67e5632c496be25152ceef56c16521b55b9724027e618e4c2c70325"
+          },
+          "trajectory1.bin": {
+            "bytes": 11968,
+            "sha256": "5003668bc67e5632c496be25152ceef56c16521b55b9724027e618e4c2c70325"
+          },
+          "trajectory2.bin": {
+            "bytes": 11968,
+            "sha256": "5003668bc67e5632c496be25152ceef56c16521b55b9724027e618e4c2c70325"
+          },
+          "trajectory3.bin": {
+            "bytes": 11968,
+            "sha256": "5003668bc67e5632c496be25152ceef56c16521b55b9724027e618e4c2c70325"
+          }
+        },
+        "warnings": 7
+      },
+      "asan": {
+        "baseline": {
+          "bytes": 6907,
+          "sha256": "f3c5a29050dc46e452f1b3c77fcf88248f8e8c1c478ece1ae821753caa2c0e50"
+        },
+        "binary": {
+          "bytes": 2449408,
+          "sha256": "ac29506b0986cec9be89a3301b9bfdf398f2668b540da489cf0188a74e7bde46"
+        },
+        "count": 440,
+        "inputs": {
+          "bytes": 65183,
+          "sha256": "a2ab246bc1793296f812a508e2a8f49eaf530c677548723a9ea6e26e414dc09f"
+        },
+        "log": {
+          "bytes": 6986,
+          "sha256": "3216e27065aebf494133bad41af02b8b33a1047bca2942fb4e9f728e9a1ac009"
+        },
+        "tapes": {
+          "trajectory0.bin": {
+            "bytes": 11968,
+            "sha256": "5003668bc67e5632c496be25152ceef56c16521b55b9724027e618e4c2c70325"
+          },
+          "trajectory1.bin": {
+            "bytes": 11968,
+            "sha256": "5003668bc67e5632c496be25152ceef56c16521b55b9724027e618e4c2c70325"
+          },
+          "trajectory2.bin": {
+            "bytes": 11968,
+            "sha256": "5003668bc67e5632c496be25152ceef56c16521b55b9724027e618e4c2c70325"
+          },
+          "trajectory3.bin": {
+            "bytes": 11968,
+            "sha256": "5003668bc67e5632c496be25152ceef56c16521b55b9724027e618e4c2c70325"
+          }
+        },
+        "warnings": 7
+      }
+    },
+    "x86_equal_asan": true,
+    "controlled": {
+      "cases": 16,
+      "controlled_spawn_tails": 16,
+      "dead_committed": 2,
+      "early_refusals": 64,
+      "entity_reads": 16,
+      "explicit": 8,
+      "implicit": 8,
+      "late_refusals": 80,
+      "matching": 16,
+      "noclip": 2,
+      "ps_committed": 8,
+      "publication_prefix": 12,
+      "rejected_after": 4,
+      "rejected_before": 2,
+      "shared_baseline_lines": 163,
+      "tag_bytes_per_slot": 184,
+      "tail_reads": 16,
+      "unlinked_tails": 16,
+      "zone_baseline": 442,
+      "zone_candidate": 442
+    },
+    "targets": {
+      "game": {
+        "local_inputs": 1041,
+        "revision_aware_inputs": {
+          "bytes": 138554,
+          "sha256": "499ade1e2edad533a0db85f525c22f454b3f52bed1a877e01e609aa0addc32db"
+        },
+        "tu": 60,
+        "warnings": 2090
+      }
+    },
+    "artifacts": {
+      "cgame": {
+        "bytes": 1224704,
+        "sha256": "0762c90a2e5042bd5fe3a65df2cb705a2d0c86462c7969c8fae51cd0da82017d"
+      },
+      "engine": {
+        "bytes": 2050560,
+        "sha256": "63a58813e60d3625918ac4b69199a3c71747e39cb5bc74651126b9b4812ab00d"
+      },
+      "game": {
+        "bytes": 4277248,
+        "sha256": "a3435f11a3969bccd953ba67ad3eec2acc59c18d950d068a401c9ad65578e1b3"
+      }
+    },
+    "abi": [
+      83,
+      59
+    ],
+    "original": {
+      "boundaries": [
+        "45490",
+        "45653",
+        "12B0C",
+        "12B4C"
+      ],
+      "cases": [
+        {
+          "angles_preserved": true,
+          "changed_accum": false,
+          "changed_history": true,
+          "distinct_pre_copy": true,
+          "height": 60.0,
+          "mode": 1,
+          "trajectory": 1
+        },
+        {
+          "angles_preserved": true,
+          "changed_accum": false,
+          "changed_history": false,
+          "distinct_pre_copy": true,
+          "height": 39.5,
+          "mode": 1,
+          "trajectory": 1
+        },
+        {
+          "angles_preserved": true,
+          "changed_accum": false,
+          "changed_history": true,
+          "distinct_pre_copy": true,
+          "height": 39.5,
+          "mode": 5,
+          "trajectory": 1
+        },
+        {
+          "angles_preserved": true,
+          "changed_accum": false,
+          "changed_history": false,
+          "distinct_pre_copy": false,
+          "height": 39.5,
+          "mode": 1,
+          "trajectory": 1
+        },
+        {
+          "angles_preserved": true,
+          "changed_accum": false,
+          "changed_history": false,
+          "distinct_pre_copy": false,
+          "height": 39.5,
+          "mode": 5,
+          "trajectory": 1
+        },
+        {
+          "angles_preserved": true,
+          "changed_accum": true,
+          "changed_history": true,
+          "distinct_pre_copy": true,
+          "height": 39.5,
+          "mode": 1,
+          "trajectory": 1
+        },
+        {
+          "angles_preserved": true,
+          "changed_accum": true,
+          "changed_history": true,
+          "distinct_pre_copy": true,
+          "height": 39.5,
+          "mode": 1,
+          "trajectory": 1
+        }
+      ],
+      "engine": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+      "game": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+      "matched_tape": {
+        "bytes": 1584,
+        "sha256": "50883ffe67bc19c80d774fa45245c6a72342cdfe604c287ebd3515d0a484f1f8"
+      }
+    },
+    "engine_reused": "E0441",
+    "client_input": "actual GAME ClientEndFrame with controlled adjacent services and player input",
+    "joint_player_path": true,
+    "player_snapshot_transport": false,
+    "native_input_mode": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "pathfinder_main": false,
+    "next": "ORIGINAL_LINKED_PLAYER_PS_SNAPSHOT_PREDICTION_AND_ENGINE_251"
   },
   "latest_parent_model_and_child_relink": {
     "iteration": 439,
