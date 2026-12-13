@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 440,
+  "last_completed_development_iteration": 441,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 376,
+    "completed_iterations_since_anchor": 377,
     "next_full_training_window": [
       70,
       72
@@ -224,6 +224,39 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_linked_player_prediction": {
+    "iteration": 441,
+    "experiment": "E0443",
+    "status": "ORIGINAL_LINKED_PLAYER_SNAPSHOT_PREDICTION_AND_ENGINE_FEEDBACK",
+    "evidence": "evidence/iteration-0441/README.md",
+    "base": "E0442",
+    "candidate": {
+      "bytes": 243001,
+      "sha256": "73dbc9545ae7a6e6cd878efebef6f3e75ea3aa5c2673cab01f5b1abd5998c5a1"
+    },
+    "original": {
+      "cases": 22,
+      "snapshot_ok": 37,
+      "stale_or_invalid": 2,
+      "movement_calls": 20,
+      "ring_reads": 1342,
+      "ps_bytes": 29664,
+      "prediction_copies": 59,
+      "trap251": 15,
+      "command_words": 66
+    },
+    "original_game_ps_equal": 7,
+    "game_pairs_to_command_angles": 2,
+    "port_sources": 14,
+    "controlled": "offline x86 segments, empty codec baseline, selected snapshot pairs and times, movement and command angle update intercepted",
+    "actual_movement": false,
+    "port_player_snapshot_transport": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "pathfinder_main": false,
+    "next": "ORIGINAL_BOUND_PLAYER_MOVEMENT_AND_INPUT_OWNERSHIP_BEFORE_PS_ABI"
   },
   "latest_linked_player_endframe": {
     "iteration": 440,
