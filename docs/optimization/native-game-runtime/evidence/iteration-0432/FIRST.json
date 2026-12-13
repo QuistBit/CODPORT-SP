@@ -1,0 +1,142 @@
+{
+  "artifacts": {
+    "engine": {
+      "bytes": 2043392,
+      "sha256": "5b6c72596bbdf6f707516d844fe13b29c959ac05a595f953aa90edff25ac5799"
+    }
+  },
+  "bodies": {
+    "game/q_shared.c": {
+      "bytes": 26221,
+      "sha256": "77629f8e3480509d066197af68b0fe53f7b7ee8a1c278abf8e1f610bb3a2cf2a"
+    },
+    "server/sv_cod1_dobj.inc": {
+      "bytes": 30493,
+      "sha256": "66877e7b6733d046f641ed9ae67b5e7f197fe79bba91bff8ea6dedca679b9ab9"
+    },
+    "server/sv_cod1_dobj_query.inc": {
+      "bytes": 12725,
+      "sha256": "b62886a55bf8d16a247fe37313f4e11bbea9b0233dda81b8c09598b3c65219a0"
+    },
+    "server/sv_cod1_frame_work.inc": {
+      "bytes": 7867,
+      "sha256": "e7613214d6e1f49ce272c8270b0a021c5891fb10b2bfe978b62f5a96dd0849a4"
+    },
+    "server/sv_cod1_spatial.inc": {
+      "bytes": 28324,
+      "sha256": "c30fc95ec114ae281a1a65b08d773d0b989fb78aba000bb9a0d524d182771987"
+    },
+    "server/sv_game.c": {
+      "bytes": 40137,
+      "sha256": "89e2a367787c86db90d4fe782e3dd2d180bdeee7ee366bbf44cb6ea04bf73a13"
+    }
+  },
+  "components": {
+    "asan": {
+      "binary": {
+        "bytes": 224256,
+        "sha256": "c7a2450c9e43471c300d9fa13e59860fe154820214205c96001af85c6972d43b"
+      },
+      "count": 65,
+      "inputs": {
+        "bytes": 8855,
+        "sha256": "40c150e955f2c65a8804a7e3eadadb4c9aa62e501ef9c833d029384e3ef3ffd7"
+      },
+      "prior_C4090": 1,
+      "result": {
+        "bytes": 1817,
+        "sha256": "6756feba381834d4702445ce88e430cd73d1ffe5682ecc2458474348e2b40be5"
+      }
+    },
+    "plain": {
+      "binary": {
+        "bytes": 136704,
+        "sha256": "1ef996f77dfb7f487332d66fd316bca79a012f0750fcf11415053e5067dbc738"
+      },
+      "count": 65,
+      "inputs": {
+        "bytes": 8855,
+        "sha256": "40c150e955f2c65a8804a7e3eadadb4c9aa62e501ef9c833d029384e3ef3ffd7"
+      },
+      "prior_C4090": 1,
+      "result": {
+        "bytes": 1817,
+        "sha256": "6756feba381834d4702445ce88e430cd73d1ffe5682ecc2458474348e2b40be5"
+      }
+    }
+  },
+  "counts": {
+    "bank_bytes": 14132,
+    "clip_header_bytes": 20000,
+    "clip_reads": 4,
+    "fresh_comparisons": 408,
+    "model_reads": 5,
+    "parts_reads": 5,
+    "pose_bytes": 24480,
+    "prior_resource_bytes": 24776,
+    "repeated_reads": 410,
+    "rig_bytes": 450700
+  },
+  "experiment": "E0434",
+  "parent": "88a6e0595c66341dfa581d34e885aa606579a466",
+  "source": {
+    "changed": {
+      "src/server/sv_cod1_dobj.inc": {
+        "bytes": 30493,
+        "sha256": "66877e7b6733d046f641ed9ae67b5e7f197fe79bba91bff8ea6dedca679b9ab9"
+      },
+      "src/server/sv_cod1_dobj_pool.h": {
+        "bytes": 2838,
+        "sha256": "2d69c3c51c73caf467b854b131cf5c7519161edeea77be19352cd8c325b91490"
+      },
+      "src/server/sv_cod1_play_api.inc": {
+        "bytes": 19814,
+        "sha256": "44bf005431228c4937bc8c9f616b37c39a03ac25a24e11b931b20b4a32b6753f"
+      }
+    },
+    "source_count": 1912,
+    "source_hash_set": {
+      "bytes": 243000,
+      "sha256": "74b7965c7e8dc2fd6885f4471fbe890e8099a1958ca673caadf22f26839eb83f"
+    }
+  },
+  "status": "REJECTED_LARGE_SINGLE_MODEL_STORAGE",
+  "targets": {
+    "botlib": {
+      "local_inputs": 66,
+      "revision_aware_inputs": {
+        "bytes": 7775,
+        "sha256": "f70398bd62f34ec8c064fa85964ae60449b89f1ddb40871d1d88e7a2ba980f85"
+      },
+      "tu": 29,
+      "warnings": 16
+    },
+    "renderer": {
+      "local_inputs": 299,
+      "revision_aware_inputs": {
+        "bytes": 36034,
+        "sha256": "15e5c5be20de1b15a2bdf0d53a0c7553f805df844d5da43893de23ea1df06e68"
+      },
+      "tu": 97,
+      "warnings": 13
+    },
+    "splines": {
+      "local_inputs": 17,
+      "revision_aware_inputs": {
+        "bytes": 2030,
+        "sha256": "d1756b257a7d0a5cc8d029656b6f19e613c1667e2c95b6552306ead06afa1e2b"
+      },
+      "tu": 8,
+      "warnings": 0
+    },
+    "wolf": {
+      "local_inputs": 293,
+      "revision_aware_inputs": {
+        "bytes": 36681,
+        "sha256": "8158d5e5ea8691efb7e7fc316614e34a22a0160bc565198dd6a37ca0c6f81971"
+      },
+      "tu": 62,
+      "warnings": 11
+    }
+  }
+}

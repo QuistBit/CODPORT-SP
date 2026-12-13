@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 431,
+  "last_completed_development_iteration": 432,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 367,
+    "completed_iterations_since_anchor": 368,
     "next_full_training_window": [
       70,
       72
@@ -224,6 +224,203 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_script_track_owner_and_pose_binding": {
+    "iteration": 432,
+    "experiment": "E0434",
+    "status": "UNAPPLIED_ENGINE_SCRIPT_TRACKS_SINGLE_MODEL_BIND_AND_STAMPED_ROW",
+    "evidence": "evidence/iteration-0432/README.md",
+    "base": "E0431",
+    "candidate": {
+      "changed": {
+        "src/qcommon/cod1_dobj_bone_query.h": {
+          "bytes": 11994,
+          "sha256": "862b391fa69637f6c8c48757466b330f8cd46f1a8ac812c5b4e742232d6bd200"
+        },
+        "src/server/sv_cod1_dobj.inc": {
+          "bytes": 30530,
+          "sha256": "b431242a813adad27cde35d896c374aff1efab072277bfab4af6596d7681a810"
+        },
+        "src/server/sv_cod1_dobj_pool.h": {
+          "bytes": 2825,
+          "sha256": "a00b2a034321a979a248a43a68fce3909f22379bc8171a2e83b7b532249a0025"
+        },
+        "src/server/sv_cod1_play_api.inc": {
+          "bytes": 20699,
+          "sha256": "b6e6d5bf913d9ed6ff5a199281d5cefb9215b42c08bd86840ab4014becbcfc0c"
+        }
+      },
+      "source_count": 1912,
+      "source_hash_set": {
+        "bytes": 243000,
+        "sha256": "5689bfefe683a9f126661e95da05e84ba8daffa99c2d12550cd6baa10ecd5262"
+      }
+    },
+    "component": {
+      "asan": {
+        "binary": {
+          "bytes": 227840,
+          "sha256": "7d7d9722f611a551cc662872f9fe014c3712b56544ab5db692f0edc3dcd66f7a"
+        },
+        "count": 65,
+        "inputs": {
+          "bytes": 8855,
+          "sha256": "c399fe29725c905829bf98f2b8cdf203bad579d9923cb8d87da998146709aafe"
+        },
+        "prior_C4090": 1,
+        "result": {
+          "bytes": 1816,
+          "sha256": "623e8ed5a6475f666c557747d972fde4d334556f990cbe6a720934070b743b88"
+        }
+      },
+      "plain": {
+        "binary": {
+          "bytes": 140800,
+          "sha256": "bc84291aa154be41dd012f22d0a3589e733c87d6e43d5ea38b8669236defaf4b"
+        },
+        "count": 65,
+        "inputs": {
+          "bytes": 8855,
+          "sha256": "c399fe29725c905829bf98f2b8cdf203bad579d9923cb8d87da998146709aafe"
+        },
+        "prior_C4090": 1,
+        "result": {
+          "bytes": 1816,
+          "sha256": "623e8ed5a6475f666c557747d972fde4d334556f990cbe6a720934070b743b88"
+        }
+      }
+    },
+    "x86_equal_asan": true,
+    "controlled_vm_frame_vfs": true,
+    "reference": {
+      "original_engine": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+      "original_game": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577"
+    },
+    "results": {
+      "uninterrupted": {
+        "prepares": 134,
+        "samples": 137,
+        "events": 3,
+        "partial": 2,
+        "matrix_changes": 86,
+        "post_stop": 0,
+        "post_stop_nonbind": 0,
+        "post_stop_changes": 0,
+        "post_stop_phase_changes": 0,
+        "peak_axis_error": 0.0,
+        "peak_position_error": 0.0
+      },
+      "stop": {
+        "prepares": 134,
+        "samples": 136,
+        "events": 1,
+        "partial": 1,
+        "matrix_changes": 86,
+        "post_stop": 36,
+        "post_stop_nonbind": 36,
+        "post_stop_changes": 0,
+        "post_stop_phase_changes": 36,
+        "peak_axis_error": 0.0,
+        "peak_position_error": 0.0
+      },
+      "early": {
+        "prepares": 134,
+        "samples": 135,
+        "events": 0,
+        "partial": 0,
+        "matrix_changes": 86,
+        "post_stop": 124,
+        "post_stop_nonbind": 124,
+        "post_stop_changes": 76,
+        "post_stop_phase_changes": 124,
+        "peak_axis_error": 0.0,
+        "peak_position_error": 0.0
+      }
+    },
+    "sizes_and_counts": {
+      "clip_reads": 4,
+      "model_reads": 5,
+      "parts_reads": 5,
+      "fresh_comparisons": 408,
+      "repeated_reads": 410,
+      "pose_bytes": 24496,
+      "rig_bytes": 25544,
+      "prior_resource_bytes": 24776,
+      "clip_header_bytes": 20000,
+      "bank_bytes": 14132
+    },
+    "targets": {
+      "botlib": {
+        "local_inputs": 66,
+        "revision_aware_inputs": {
+          "bytes": 7775,
+          "sha256": "f70398bd62f34ec8c064fa85964ae60449b89f1ddb40871d1d88e7a2ba980f85"
+        },
+        "tu": 29,
+        "warnings": 16
+      },
+      "game": {
+        "local_inputs": 1041,
+        "revision_aware_inputs": {
+          "bytes": 138553,
+          "sha256": "3a2c17bc7dd4d51c4154087891aa8299aff2ebb41dd2858a81e1d97a32b421a2"
+        },
+        "tu": 60,
+        "warnings": 2090
+      },
+      "renderer": {
+        "local_inputs": 299,
+        "revision_aware_inputs": {
+          "bytes": 36034,
+          "sha256": "15e5c5be20de1b15a2bdf0d53a0c7553f805df844d5da43893de23ea1df06e68"
+        },
+        "tu": 97,
+        "warnings": 13
+      },
+      "splines": {
+        "local_inputs": 17,
+        "revision_aware_inputs": {
+          "bytes": 2030,
+          "sha256": "d1756b257a7d0a5cc8d029656b6f19e613c1667e2c95b6552306ead06afa1e2b"
+        },
+        "tu": 8,
+        "warnings": 0
+      },
+      "wolf": {
+        "local_inputs": 293,
+        "revision_aware_inputs": {
+          "bytes": 36681,
+          "sha256": "978c9d79e442848efa5eae686a9a0544b42a34d0a9df9e68b6d451a2f2609133"
+        },
+        "tu": 62,
+        "warnings": 11
+      }
+    },
+    "artifacts": {
+      "cgame": {
+        "bytes": 1224704,
+        "sha256": "0762c90a2e5042bd5fe3a65df2cb705a2d0c86462c7969c8fae51cd0da82017d"
+      },
+      "engine": {
+        "bytes": 2040320,
+        "sha256": "be3ccab07a981f1949e6c7966b23efa73c4d193ec357fb475661245a78e4aebf"
+      },
+      "game": {
+        "bytes": 4270592,
+        "sha256": "df1bba725481feeb0d642cfa3bc2ad84284b2eddc9aa3fe601138ca85549c49b"
+      }
+    },
+    "abi": [
+      82,
+      59
+    ],
+    "pre_load_admission": false,
+    "world_pose_proven": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "pathfinder_main": false,
+    "next": "SCRIPT_MODEL_PRE_LOAD_BIND_OWNER_BEFORE_TREE_AND_COMMAND"
   },
   "latest_animated_tag_stamp_and_stop": {
     "iteration": 431,
