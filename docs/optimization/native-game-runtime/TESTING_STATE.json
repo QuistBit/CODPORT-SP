@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 445,
+  "last_completed_development_iteration": 446,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 381,
+    "completed_iterations_since_anchor": 382,
     "next_full_training_window": [
       70,
       72
@@ -224,6 +224,120 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_player_stance_input": {
+    "iteration": 446,
+    "experiment": "E0448",
+    "status": "UNAPPLIED_PLAYER_STANCE_INPUT_PERMISSION_AND_EVENT_DELIVERY",
+    "evidence": "evidence/iteration-0446/README.md",
+    "base": "E0447",
+    "source_set": {
+      "bytes": 243001,
+      "sha256": "af09a94a8970646dd85c01fd69b4f837b9e8a0a264462edea0e5249bbc8bae80"
+    },
+    "targets": {
+      "botlib": {
+        "local_inputs": 66,
+        "revision_aware_inputs": {
+          "bytes": 7775,
+          "sha256": "cabc116e870919b59806eb9c6f31cd9ff4dde00bd02cc15f3c50df1926fa891f"
+        },
+        "tu": 29,
+        "warnings": 16
+      },
+      "cgame": {
+        "local_inputs": 262,
+        "revision_aware_inputs": {
+          "bytes": 32663,
+          "sha256": "073a1d60985ddabb611a1e024c50d93f7b2fec4222cbda75c66ec019b0af6e7f"
+        },
+        "tu": 33,
+        "warnings": 3
+      },
+      "game": {
+        "local_inputs": 1041,
+        "revision_aware_inputs": {
+          "bytes": 138554,
+          "sha256": "b6e76ac50ce97811c925802438ecd4ace62dbdfdc29e36f3589aae8abbb7bc06"
+        },
+        "tu": 60,
+        "warnings": 2090
+      },
+      "renderer": {
+        "local_inputs": 299,
+        "revision_aware_inputs": {
+          "bytes": 36034,
+          "sha256": "fb305014a04ad5163f63e4016112fd0fb08810f48002de7423e0235b9643b039"
+        },
+        "tu": 97,
+        "warnings": 13
+      },
+      "splines": {
+        "local_inputs": 17,
+        "revision_aware_inputs": {
+          "bytes": 2030,
+          "sha256": "d1756b257a7d0a5cc8d029656b6f19e613c1667e2c95b6552306ead06afa1e2b"
+        },
+        "tu": 8,
+        "warnings": 0
+      },
+      "ui": {
+        "local_inputs": 21,
+        "revision_aware_inputs": {
+          "bytes": 2429,
+          "sha256": "a08ef46adc0c785e91081e6b67fb12370fc42d9272282cdc23bce9e31fdc55fb"
+        },
+        "tu": 10,
+        "warnings": 0
+      },
+      "wolf": {
+        "local_inputs": 293,
+        "revision_aware_inputs": {
+          "bytes": 36681,
+          "sha256": "5377090729477c69dd1c6ab7d89c9383cab75aaf6a124aba573cbb0cad364420"
+        },
+        "tu": 62,
+        "warnings": 11
+      }
+    },
+    "artifacts": {
+      "WolfSP.exe": {
+        "bytes": 2050560,
+        "sha256": "1def63c19febb5b7593485f581e5db15559749073f62edce68ca57d285ab2fe6"
+      },
+      "cgamex86.dll": {
+        "bytes": 1223168,
+        "sha256": "1d33e77866bad5c1ca06582a755229dac997898f0d994a47604bd895ca7cebd9"
+      },
+      "qagamex86.dll": {
+        "bytes": 4278272,
+        "sha256": "7dd3dc19523a322dc177d26035f0367c8d603b8cd2d93ceebde33963cb5564a0"
+      },
+      "uix86.dll": {
+        "bytes": 319488,
+        "sha256": "cbbd8d7befa50a6f085fd0af1aadccbce8d456745d7c66892e5c3e484758f4ee"
+      }
+    },
+    "abi": [
+      84,
+      60
+    ],
+    "actions": 38,
+    "original_ordinary_pairs": 126,
+    "ordinary_corrections": 54,
+    "original_linked_held_pairs": 24,
+    "linked_corrections": 8,
+    "component_observed": "events 156 157 158 lookups 14 writes 8",
+    "controlled": "original key handlers, selected command bits, CGAME setter boundary, supplied Cvar values. Port component includes real Cvars, delta transport, event and correction dispatch with controlled adjacent services",
+    "candidate_ordinary_events": true,
+    "linked_events_component_only": true,
+    "held_flag_on_wire": false,
+    "full_port_pmove": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "pathfinder_main": false,
+    "next": "BOUND_PLAYER_PMOVE_ANGLES_HELD_FLAG_AND_ADJACENT_DISPATCH"
   },
   "latest_player_spawn_dimensions": {
     "iteration": 445,
