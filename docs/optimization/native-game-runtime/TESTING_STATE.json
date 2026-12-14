@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 461,
+  "last_completed_development_iteration": 462,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 397,
+    "completed_iterations_since_anchor": 398,
     "next_full_training_window": [
       70,
       72
@@ -257,6 +257,101 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_world_event": {
+    "iteration": 462,
+    "experiment": "E0464",
+    "status": "UNAPPLIED_IDLE_WORLD_NOTIFY_SESSION_STACK_ARCHIVE_PASS_SCRIPT_COMMAND_PENDING",
+    "evidence": "evidence/iteration-0462/README.md",
+    "base": "E0462",
+    "source_set": {
+      "bytes": 244850,
+      "sha256": "d1b2354a1dbf2565673ee53fb72f572fea8086e1b4875ee6a604a1c3bbe9a3ac"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 2103808,
+          "sha256": "7785b930d3be4c694d16d72e09e379811471b0a58dc014d001b74d4047f00e9a"
+        },
+        "compile": {
+          "bytes": 1743,
+          "sha256": "ca4319b6b87c3cbc0ec4dca8676800883abd52beec041e80e13155b6b4e9fbe0"
+        },
+        "count": 361,
+        "inputs": {
+          "bytes": 59622,
+          "sha256": "e7a414864f6e1e4e22d193ab14c839cbc64d9da0171b370cdc1490a7d54e54cf"
+        },
+        "output": {
+          "bytes": 1086,
+          "sha256": "3ff7a3fe1a5b271d16fdbe70837deb91972bca3878eacc03068a3a3670792dff"
+        },
+        "warnings": 6
+      },
+      "plain": {
+        "binary": {
+          "bytes": 1078272,
+          "sha256": "afa1a17419425002c8b74ac140d3048f34d9b63acfa53ed88c41a851c4b1d17c"
+        },
+        "compile": {
+          "bytes": 1743,
+          "sha256": "ca4319b6b87c3cbc0ec4dca8676800883abd52beec041e80e13155b6b4e9fbe0"
+        },
+        "count": 361,
+        "inputs": {
+          "bytes": 59622,
+          "sha256": "e7a414864f6e1e4e22d193ab14c839cbc64d9da0171b370cdc1490a7d54e54cf"
+        },
+        "output": {
+          "bytes": 1086,
+          "sha256": "3ff7a3fe1a5b271d16fdbe70837deb91972bca3878eacc03068a3a3670792dff"
+        },
+        "warnings": 6
+      }
+    },
+    "observed": {
+      "modes": [
+        "classic",
+        "stack",
+        "stack_wait_event_archive"
+      ],
+      "per_mode": {
+        "endon": 1,
+        "other_wakes": 2,
+        "partial": 1,
+        "refusals": 18,
+        "retirements_controlled": 1,
+        "sessions": 21,
+        "world_wakes": 3
+      }
+    },
+    "targets": {
+      "game": {
+        "local_inputs": 1054,
+        "revision_aware_inputs": {
+          "bytes": 140275,
+          "sha256": "9fc476ade292916b45bda39ab52cd678a9ec79d09b63e0c2c7eb37ca8c14b890"
+        },
+        "tu": 60,
+        "warnings": 2090
+      }
+    },
+    "abi": [
+      85,
+      61
+    ],
+    "internal_game": {
+      "bytes": 4301824,
+      "sha256": "6814302e99dcae41b45edff01ddbf403f7e681d078dbe76cc22f218ff1f4715c"
+    },
+    "controlled": "Idle native ticket with controlled map, module, entity validation, time, cache retirement and archive selection. No in-flight method, original waiter replay, production refcount, field registry or map transition.",
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": false,
+    "pathfinder_main": false,
+    "next": "IN_FLIGHT_COMMAND_NOTIFY_ENDON_AND_CALLER_LIFETIME"
   },
   "latest_script_damage_order": {
     "iteration": 461,

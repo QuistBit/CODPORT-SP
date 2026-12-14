@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0464. Для свободного вызова из GAME подтверждены выходы damage и death с объектом мира через Session в три режима VM. Архив и частичный возврат проверены на стенде. Публикация из исполняющегося метода и приёмка на карте ожидаются. [E0464](../native-game-runtime/evidence/iteration-0462/README.md)
+
 E0463. На исходном GAME установлено влияние перспективного стека на приём DoDamage, происхождение pain из Think 7 и освобождение сценарной записи при выходе из 9. Комплект x86 и ASan проверяет расчёт отдельно от живого метода. Последний адресный запуск E0462 остался на 1338. [E0463](../native-game-runtime/evidence/iteration-0461/README.md)
 
 E0462. Назначение текста Actor и trigger_use проверено в компоненте на двух VM. В оригинале доказано влияние useable, команды, препятствия и приоритета триггера. Вход Pathfinder дошёл до отказа на DoDamage до MAIN. [E0462](../native-game-runtime/evidence/iteration-0460/README.md)
