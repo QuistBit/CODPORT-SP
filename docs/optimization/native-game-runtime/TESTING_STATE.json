@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 486,
+  "last_completed_development_iteration": 487,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 422,
+    "completed_iterations_since_anchor": 423,
     "next_full_training_window": [
       70,
       72
@@ -257,6 +257,143 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_sparse_set_review": {
+    "iteration": 487,
+    "experiment": "E0489",
+    "status": "SPARSE_SET_REVIEW_ACTIVE_SIBLING_REGISTRATION_NO_WRITE",
+    "evidence": "evidence/iteration-0487/README.md",
+    "base": "E0488",
+    "source_set": {
+      "bytes": 246227,
+      "sha256": "cf0e2eeb9bb9930d1d9959f60f6e5834a5112a4e031f7c470c528eb4f09c55df"
+    },
+    "internal_game": {
+      "bytes": 4332032,
+      "sha256": "03111965c9222237c422400fce67d9f66c1dc1733095b561d388d0719e19b009"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 5099008,
+          "sha256": "96f785fb39e16dc836f680b98065cdb0bd23b9cd32098718b4d7843cb21c1127"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 2,
+          "C4102": 2070,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 661228,
+          "sha256": "b6ea3ad1d6edd117e338ff99ec6e13801f67b79b2314a20299289f646cd21d0d"
+        },
+        "count": 432,
+        "inputs": {
+          "bytes": 69495,
+          "sha256": "c5b0146ad6888f88cff3096e3d7945c17da70cd44d86d5c0ad22d2739f59ec92"
+        },
+        "output": {
+          "bytes": 14249,
+          "sha256": "6416ca47c28ec0c2b87162ccc1838818cc1ed63dafc0cc23463138fb9072e666"
+        },
+        "resources": {
+          "bytes": 1475285,
+          "cases": 30,
+          "reads": 263,
+          "sequence": "fffca0ec47a48f1350008efd79c4c5f38872ebc217e95258334282b158e0fe11",
+          "unique": 263
+        },
+        "warnings": 2081
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4272128,
+          "sha256": "712539e1c58924a496ae8d78084843c836603b96eea33f4ad1783415f2f3e4a3"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 2,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 594928,
+          "sha256": "86554056a1c6a3ab7d8a05705c1be90f7ecf2e64588a119c17da045ace6e1bf3"
+        },
+        "count": 432,
+        "inputs": {
+          "bytes": 69495,
+          "sha256": "c5b0146ad6888f88cff3096e3d7945c17da70cd44d86d5c0ad22d2739f59ec92"
+        },
+        "output": {
+          "bytes": 14249,
+          "sha256": "6416ca47c28ec0c2b87162ccc1838818cc1ed63dafc0cc23463138fb9072e666"
+        },
+        "resources": {
+          "bytes": 1475285,
+          "cases": 30,
+          "reads": 263,
+          "sequence": "fffca0ec47a48f1350008efd79c4c5f38872ebc217e95258334282b158e0fe11",
+          "unique": 263
+        },
+        "warnings": 2077
+      }
+    },
+    "observed": {
+      "after_current_refusals": 12,
+      "cases_per_mode": 30,
+      "client_measured": false,
+      "dependencies_by_case": [
+        1,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        null,
+        null,
+        7,
+        null,
+        3,
+        3,
+        2,
+        3
+      ],
+      "early_refusals": 6,
+      "entered": 24,
+      "expired": 30,
+      "host_commits": 0,
+      "live_playback": false,
+      "native_data": 30,
+      "prior_controlled": 28,
+      "program_sizes": [
+        6,
+        53
+      ],
+      "registry_retired": 30,
+      "reserve_resume_measured": false,
+      "review_spill": 2,
+      "reviews_valid": 12,
+      "unchanged_284_outside_edits": 22
+    },
+    "reuse": "E0484 original lifetime and detached arithmetic, E0488 Session pair and 59 objects",
+    "controlled": "Diagnostic roots, selected provider, Actor, faults, prior dense record and sparse rows. No live mission, clip publication or ENGINE DObj.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": false,
+    "pathfinder_main": false,
+    "next": "MAP_FIRST_GRAPH_CREATION_AND_PROJECTION_WITHOUT_DOUBLE_CLOCK"
   },
   "latest_map_command_scope": {
     "iteration": 486,
