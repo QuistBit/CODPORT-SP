@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 503,
+  "last_completed_development_iteration": 504,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 439,
+    "completed_iterations_since_anchor": 440,
     "next_full_training_window": [
       70,
       72
@@ -268,6 +268,141 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_node_radius": {
+    "iteration": 504,
+    "experiment": "E0506",
+    "status": "UNAPPLIED_NODE_RADIUS_AND_ORIGINAL_FRIENDLY_CHAIN_OWNERSHIP",
+    "evidence": "evidence/iteration-0504/README.md",
+    "base": "E0505",
+    "source_set": {
+      "bytes": 246486,
+      "sha256": "45191f01e2fdd8ad073057485e201f295af161b878f3631aabc289d894210d66"
+    },
+    "internal_game": {
+      "bytes": 4349952,
+      "sha256": "0971fbca90238c5fe221f196521ec157daa260afc409271a58d5efd456af4197"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 212480,
+          "sha256": "f65ffa39a6aff65ac4607d2215acdd6e22fa1db18dd669ba8c34d79875ebea3b"
+        },
+        "by_code": {},
+        "compile": {
+          "bytes": 9,
+          "sha256": "9f73cecd76282fe963195d12aaa18f9b3843aac97d78f6559f7bedc0e5147626"
+        },
+        "count": 3,
+        "inputs": {
+          "bytes": 427,
+          "sha256": "d5148723dbcbab035b2e00c6fbbf8b65df6053588d3509a2ea51310ee2183ede"
+        },
+        "output": {
+          "bytes": 221,
+          "sha256": "221f180127a5678481e34893ddb97a7a0351ef26f3607210f872f8b5ea2121c1"
+        },
+        "warnings": 0
+      },
+      "plain": {
+        "binary": {
+          "bytes": 162304,
+          "sha256": "35108896f070ba368db80e4cbb5ecb8455a0c2aeeb6d94ce5ba3d042939f3125"
+        },
+        "by_code": {},
+        "compile": {
+          "bytes": 9,
+          "sha256": "9f73cecd76282fe963195d12aaa18f9b3843aac97d78f6559f7bedc0e5147626"
+        },
+        "count": 3,
+        "inputs": {
+          "bytes": 427,
+          "sha256": "d5148723dbcbab035b2e00c6fbbf8b65df6053588d3509a2ea51310ee2183ede"
+        },
+        "output": {
+          "bytes": 221,
+          "sha256": "221f180127a5678481e34893ddb97a7a0351ef26f3607210f872f8b5ea2121c1"
+        },
+        "warnings": 0
+      },
+      "reader-asan": {
+        "binary": {
+          "bytes": 248832,
+          "sha256": "c876f1c7c10324d6808e340f02786a9f6d1785277497486431327bcbe4c3e540"
+        },
+        "by_code": {},
+        "compile": {
+          "bytes": 10,
+          "sha256": "f930dccb125c33677d3893ef8c620d4383292f19907b1548c8eaaa55c575ab98"
+        },
+        "count": 38,
+        "inputs": {
+          "bytes": 5714,
+          "sha256": "31b58006697b529d8e9b90952bce2104c01c95e994cf3d23722b02b8974c0b29"
+        },
+        "output": {
+          "bytes": 69,
+          "sha256": "a40fd174dfd13bc39efd89433dba9aeffe56b46b88b9494a1c6553d40ed63940"
+        },
+        "warnings": 0
+      },
+      "reader-plain": {
+        "binary": {
+          "bytes": 174592,
+          "sha256": "f857e8477910df01d2953f166168f132e9a1d7448cbf7e452dec22917a905bab"
+        },
+        "by_code": {},
+        "compile": {
+          "bytes": 10,
+          "sha256": "f930dccb125c33677d3893ef8c620d4383292f19907b1548c8eaaa55c575ab98"
+        },
+        "count": 38,
+        "inputs": {
+          "bytes": 5714,
+          "sha256": "31b58006697b529d8e9b90952bce2104c01c95e994cf3d23722b02b8974c0b29"
+        },
+        "output": {
+          "bytes": 69,
+          "sha256": "a40fd174dfd13bc39efd89433dba9aeffe56b46b88b9494a1c6553d40ed63940"
+        },
+        "warnings": 0
+      }
+    },
+    "observed": {
+      "active_prefix": 1035,
+      "controls": 16,
+      "live_activation": false,
+      "method_enabled": false,
+      "modules": 7,
+      "nodes": 8680,
+      "original": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+      "player_writes": 46,
+      "prepared": 843,
+      "radii": 828,
+      "reader_calls": 1686,
+      "remap_bytes": 17360,
+      "secondary": 12,
+      "serialized_sort_bytes": 1006880,
+      "sites": 23,
+      "trigger_contact_controlled": true,
+      "triggers": 99,
+      "unique_tokens": 258
+    },
+    "internal_client": {
+      "bytes": 1224192,
+      "sha256": "f8f9851a039c85cebdad37dfec0298bb756bbae8f85fc888e64cd900b7c6408d"
+    },
+    "reuse": "E0404 original method, E0468 numeric conversion, E0505 base and GAME ABI 85 and CGAME 61. Original key production compared to unchanged map sorting.",
+    "controlled": "Selected local node fields, controlled VM services, map contracts, trigger contact, queue and owner state. No execution of script on a live map.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": false,
+    "pathfinder_main": false,
+    "next": "SENTIENT_SET_FRIENDLY_CHAIN_AND_TRIGGER"
   },
   "latest_map_program_selection": {
     "iteration": 503,
