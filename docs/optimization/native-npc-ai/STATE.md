@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0508. Команда Sentient в закрытом кандидате. Новая остановка при подготовке скриптов до MAIN на cantAttackFromCover. Контакт и занятая заявка ещё не приняты. [E0508](../native-game-runtime/evidence/iteration-0506/README.md)
+
 E0507. В кандидате восстановлена связь подключения с пулом Sentient игрока. Требуется игровая проверка промежутка до Begin и выполнение штатного сценария. [E0507](../native-game-runtime/evidence/iteration-0505/README.md)
 
 E0506. Метод игрока и касание отдельно записывают назначение Sentient. Установлены условия вторичного обновления для сущности без клиента. В кандидате общее чтение и подготовка поля радиуса. [E0506](../native-game-runtime/evidence/iteration-0504/README.md)

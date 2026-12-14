@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 505,
+  "last_completed_development_iteration": 506,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 441,
+    "completed_iterations_since_anchor": 442,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,17 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 506,
+    "experiment": "E0508",
+    "status": "UNAPPLIED_DIRECT_RUNTIME_PREPARATION_STOPPED_CANTATTACKFROMCOVER_185",
+    "map_loaded": true,
+    "original_script_started": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "animscripts/utility:185 unsupported receiver cantAttackFromCover",
+    "evidence": "evidence/iteration-0506/ENTRY.json"
+  },
+  "pathfinder_start_e0505": {
     "iteration": 503,
     "experiment": "E0505",
     "status": "UNAPPLIED_DIRECT_RUNTIME_PREPARATION_STOPPED_SETFRIENDLYCHAIN_2205",
@@ -268,6 +279,192 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_sentient_chain": {
+    "iteration": 506,
+    "experiment": "E0508",
+    "status": "UNAPPLIED_SENTIENT_CHAIN_RUNTIME_CANTATTACKFROMCOVER_185",
+    "evidence": "evidence/iteration-0506/README.md",
+    "base": "E0507",
+    "source_set": {
+      "bytes": 246364,
+      "sha256": "ec4ceafd0316ec7dcfbf268258b2dd684f53e9d6f229d5e25fbe0c227ccfc6b3"
+    },
+    "internal_game": {
+      "bytes": 4356096,
+      "sha256": "52966e63411f048c4f33f2c3e80398ceb05caa3afa2ea7230ae4b9f134d3e8e1"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 6865408,
+          "sha256": "6b3e4e2c3d9eae7c7af8f7d26377baab5f5f17a782a8c7904db1fa6735a8f711"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 6,
+          "C4102": 2070,
+          "C4244": 2,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 663745,
+          "sha256": "7775d8cb5e568e87ef78ec92e99ba34ee151914edf159ec7c7e9752854a06afb"
+        },
+        "count": 939,
+        "inputs": {
+          "bytes": 153345,
+          "sha256": "d640a3936dc1e5d49b8e2ac9e7e811e762b9f400bdeab8e5eef6eaecde8542ad"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 6644703,
+            "sha256": "2bcd999aad721cc537c8fbbcd7160213dfc3e4a1e1b2f90e68689db829d47f89"
+          },
+          "gsc_session.obj": {
+            "bytes": 2681254,
+            "sha256": "9519ac73979c66ebd6bd4b4d349fb62ebc738c7eb2f340eee8238a952cafe96d"
+          },
+          "map.obj": {
+            "bytes": 158774,
+            "sha256": "aa826221f67c2b53c7d0f214e79d853752c742ebed221988e06b73b3b3201711"
+          },
+          "method.obj": {
+            "bytes": 3402877,
+            "sha256": "f32e55b2763cade702511bf124b6b575a2deca9882ca232264c60b2fc50db600"
+          },
+          "player.obj": {
+            "bytes": 335389,
+            "sha256": "51eaa8867aea7dd83de3d5f9aded9de5a69cbae5256b26feaaac23aff0d9185c"
+          },
+          "probe.obj": {
+            "bytes": 7912036,
+            "sha256": "9cc9448c03050f3d55f91a909a41600c82239355bd84056051f9ea7793512878"
+          },
+          "stage.obj": {
+            "bytes": 2105803,
+            "sha256": "9f2ad23406fdfe327fbbd6ce68ae27ab185b02e36130dd1f877dbab044cccdee"
+          }
+        },
+        "output": {
+          "bytes": 2959,
+          "sha256": "64a136dfe1ea026f443935e5c1bf7fa7e2ef60ed89092067d9ac96ea0c7e7b8d"
+        },
+        "warnings": 2087
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4321280,
+          "sha256": "d1cc2b2d6d07356ae89352b068c63013cb15bf7fcdcde119f5273ed1d72b8339"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 6,
+          "C4102": 2070,
+          "C4244": 2,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 661825,
+          "sha256": "5857246854ba8f6fe388cde073cb02d8d99788f90eef33ea90f0afea385769e9"
+        },
+        "count": 939,
+        "inputs": {
+          "bytes": 153345,
+          "sha256": "d640a3936dc1e5d49b8e2ac9e7e811e762b9f400bdeab8e5eef6eaecde8542ad"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 1973116,
+            "sha256": "a1b9783d14ac08880b2d78db942c6318ae3152e4bdeb6871890684015b8c6636"
+          },
+          "gsc_session.obj": {
+            "bytes": 830783,
+            "sha256": "e17988bf0155e0fe543411266a094a3496b1910cb20c046fd156da65e6c11609"
+          },
+          "map.obj": {
+            "bytes": 45607,
+            "sha256": "31a8b7f887fbb23916e9b6a2eec5fe11c86e710de10154ea1bb2cbb6fcebf55f"
+          },
+          "method.obj": {
+            "bytes": 1136576,
+            "sha256": "0a45c235a21f4ca3ea562228bb2351927cd4da4ad65b1497771c5e96a76f8d3f"
+          },
+          "player.obj": {
+            "bytes": 108213,
+            "sha256": "24192a0a4f7eaa501e04c788f07732323aa962cd4a7a3dc0c27ba8703cdb9e76"
+          },
+          "probe.obj": {
+            "bytes": 2579581,
+            "sha256": "dd5f4952b28318c3ec38f3d1ca8880edd9c5d2ba63443dc105d8f48b76fb603c"
+          },
+          "stage.obj": {
+            "bytes": 650529,
+            "sha256": "9a46b2f7d71e2c76ddf0fa6718eaaaae9c1fd37e19c2ee96a2a456e3936c2105"
+          }
+        },
+        "output": {
+          "bytes": 2959,
+          "sha256": "64a136dfe1ea026f443935e5c1bf7fa7e2ef60ed89092067d9ac96ea0c7e7b8d"
+        },
+        "warnings": 2083
+      }
+    },
+    "observed": {
+      "actual_contact": false,
+      "actual_sorted_targets": 23,
+      "claim_refusals": 18,
+      "commands": 8,
+      "controlled_contact_storage": 18,
+      "graph_publication_controlled": true,
+      "instrumented_tu": 7,
+      "live_activation": false,
+      "negative_sessions": 20,
+      "original": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+      "other_game_objects": 54,
+      "positive_sessions": 4,
+      "release_of_prior_live_claim": false,
+      "secondary_without_claim": 18,
+      "session_backends": 2,
+      "vm_scope": true
+    },
+    "internal_client": {
+      "bytes": 1224192,
+      "sha256": "f8f9851a039c85cebdad37dfec0298bb756bbae8f85fc888e64cd900b7c6408d"
+    },
+    "reuse": "E0506 original graph inputs, E0507 player, E0501 CGAME and E0460 ENGINE. Final E0508 GAME observed.",
+    "controlled": "Synthetic Session roots and node publication, real method and receiver. Isolated game reached the next unresolved method before root start.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "isolated_pathfinder": {
+      "status": "RUNTIME_PREPARATION_STOPPED_CANTATTACKFROMCOVER_185",
+      "checks": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "marker": {
+        "line": 577,
+        "marker": "[GSC R70] runtime preparation failed: animscripts/utility line 185: unsupported receiver method/thread cantAttackFromCover"
+      },
+      "game_observed": true,
+      "cgame_observed": false
+    },
+    "pathfinder_main": false,
+    "next": "CANTATTACKFROMCOVER_AND_REMAINING_RECEIVERS"
   },
   "latest_player_connection": {
     "iteration": 505,
