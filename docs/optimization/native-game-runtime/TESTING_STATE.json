@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 494,
+  "last_completed_development_iteration": 495,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 430,
+    "completed_iterations_since_anchor": 431,
     "next_full_training_window": [
       70,
       72
@@ -257,6 +257,138 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_body_occupied_exchange": {
+    "iteration": 495,
+    "experiment": "E0497",
+    "status": "TWO_ACTORS_RETAINED_TREE_EXCHANGE_PRIVATE_GAME_NO_READER_DRAIN",
+    "evidence": "evidence/iteration-0495/README.md",
+    "base": "E0496",
+    "source_set": {
+      "bytes": 246228,
+      "sha256": "05560748446417d7db73b92b5318918a2eac6ed751200aa05cdc53f01dff68b6"
+    },
+    "internal_game": {
+      "bytes": 4340224,
+      "sha256": "9db6f6be92ba59392737b0d773ca5998b0d390d0e567d3edc216eaa4af959b4d"
+    },
+    "targets": {
+      "game": {
+        "local_inputs": 1064,
+        "revision_aware_inputs": {
+          "bytes": 141653,
+          "sha256": "05216430f7cea6785ccc8972795ec4d8f4563411f6aa489f3adbf7ee77945018"
+        },
+        "tu": 60,
+        "warnings": 2090
+      }
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 5122560,
+          "sha256": "ecf5c6cfc8a5a346e441baabf3c9a94fef0d5ab806998b64a1d71e9f15ae2deb"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 2,
+          "C4102": 2070,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 661253,
+          "sha256": "d89fd0c68abc8f5564a9957bbfce4aa1930846aa2f53038aaa9e0854b561f710"
+        },
+        "count": 431,
+        "inputs": {
+          "bytes": 69477,
+          "sha256": "4808baabbe6287a30234c01d78cd2cccbcc75e40146969c6bbb1277efbdae63d"
+        },
+        "output": {
+          "bytes": 1848,
+          "sha256": "cfc7e3378e59d6a1848eb5369bd84d9dadae52fe80c5dad575c674eb390aad87"
+        },
+        "resources": {
+          "bytes": 1475285,
+          "cases": 12,
+          "reads": 263,
+          "sequence": "fffca0ec47a48f1350008efd79c4c5f38872ebc217e95258334282b158e0fe11",
+          "unique": 263
+        },
+        "warnings": 2081
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4288512,
+          "sha256": "a1962959bf3be838d1be662fd7fe0e075e073e9b734c6b9f752121086d2863bb"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 2,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 659333,
+          "sha256": "589ffdd48af1be1e4ef08e12f1242dea1dac187d48dc184fbefa74845fed8406"
+        },
+        "count": 431,
+        "inputs": {
+          "bytes": 69477,
+          "sha256": "4808baabbe6287a30234c01d78cd2cccbcc75e40146969c6bbb1277efbdae63d"
+        },
+        "output": {
+          "bytes": 1848,
+          "sha256": "cfc7e3378e59d6a1848eb5369bd84d9dadae52fe80c5dad575c674eb390aad87"
+        },
+        "resources": {
+          "bytes": 1475285,
+          "cases": 12,
+          "reads": 263,
+          "sequence": "fffca0ec47a48f1350008efd79c4c5f38872ebc217e95258334282b158e0fe11",
+          "unique": 263
+        },
+        "warnings": 2077
+      }
+    },
+    "observed": {
+      "actor_reservations": 24,
+      "authentic_game_conversion": false,
+      "callback_reentry": 2,
+      "cases_per_mode": 12,
+      "client_rendered": false,
+      "detached_tree_retained_after_release": 2,
+      "incoming_released": 2,
+      "map_close_refused": 2,
+      "map_end": 12,
+      "occupied_before_free_rejections": 12,
+      "occupied_exchange_attempts": 12,
+      "occupied_exchanges": 2,
+      "old_allocation_recycled": 2,
+      "post_stage7_cleanup": false,
+      "request_change": 2,
+      "server_reader_switched": false,
+      "stale_handles_rejected": 4,
+      "stale_request_refusals": 48,
+      "vacant_transfers": 12,
+      "vm_invokes": 48
+    },
+    "reuse": "E0478/E0479 original exchange and deferred cleanup order, E0496 base. Private GAME rebuilt and 59 fresh objects linked into probes.",
+    "controlled": "Diagnostic roots, player and capacity, entity lookup, death trigger and transfer timing. No second placement script, DObj, server transfer or CGAME draw.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": false,
+    "pathfinder_main": false,
+    "next": "BODY_DEFERRED_DRAIN_AND_ACTUAL_READER_SWITCH"
   },
   "latest_body_row_membership": {
     "iteration": 494,
