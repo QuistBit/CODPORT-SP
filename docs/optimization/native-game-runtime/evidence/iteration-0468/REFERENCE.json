@@ -1,0 +1,721 @@
+{
+ "game": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+ "cvar": "g_reloading",
+ "row": "0x200a5080",
+ "integer": "0x20298cac",
+ "cases": [
+  {
+   "label": "ctor",
+   "kind": "actor",
+   "mask": 0,
+   "reload": 0,
+   "disabled": false,
+   "constructor": {
+    "flags": 163840,
+    "enabled": 1,
+    "health": 100,
+    "hurt": 1,
+    "death": 1
+   },
+   "initial": 100,
+   "amount": 12,
+   "steps": [
+    "enabled",
+    "reload",
+    "aux",
+    "client",
+    "actor",
+    "scale",
+    "kind",
+    "client_state",
+    "direction",
+    "impulse_flag",
+    "protected",
+    "adjust_entry",
+    "return"
+   ],
+   "flow": [
+    "apply",
+    "adjust",
+    "subtract",
+    "damage",
+    "hurt_handler",
+    "state_callback",
+    "request_push"
+   ],
+   "health": 52,
+   "events": [
+    "damage"
+   ],
+   "velocity_changed": false
+  },
+  {
+   "label": "disabled_first",
+   "kind": "actor",
+   "mask": 1,
+   "reload": 4,
+   "disabled": true,
+   "constructor": {
+    "flags": 163841,
+    "enabled": 1,
+    "health": 100,
+    "hurt": 1,
+    "death": 1
+   },
+   "initial": 100,
+   "amount": 12,
+   "steps": [
+    "enabled",
+    "return"
+   ],
+   "flow": [
+    "apply"
+   ],
+   "health": 100,
+   "events": [],
+   "velocity_changed": false
+  },
+  {
+   "label": "reload_1",
+   "kind": "actor",
+   "mask": 0,
+   "reload": 1,
+   "disabled": false,
+   "constructor": {
+    "flags": 163840,
+    "enabled": 1,
+    "health": 100,
+    "hurt": 1,
+    "death": 1
+   },
+   "initial": 100,
+   "amount": 12,
+   "steps": [
+    "enabled",
+    "reload",
+    "return"
+   ],
+   "flow": [
+    "apply"
+   ],
+   "health": 100,
+   "events": [],
+   "velocity_changed": false
+  },
+  {
+   "label": "reload_4",
+   "kind": "actor",
+   "mask": 1,
+   "reload": 4,
+   "disabled": false,
+   "constructor": {
+    "flags": 163841,
+    "enabled": 1,
+    "health": 100,
+    "hurt": 1,
+    "death": 1
+   },
+   "initial": 100,
+   "amount": 12,
+   "steps": [
+    "enabled",
+    "reload",
+    "return"
+   ],
+   "flow": [
+    "apply"
+   ],
+   "health": 100,
+   "events": [],
+   "velocity_changed": false
+  },
+  {
+   "label": "reload_negative",
+   "kind": "actor",
+   "mask": 0,
+   "reload": -1,
+   "disabled": false,
+   "constructor": {
+    "flags": 163840,
+    "enabled": 1,
+    "health": 100,
+    "hurt": 1,
+    "death": 1
+   },
+   "initial": 100,
+   "amount": 12,
+   "steps": [
+    "enabled",
+    "reload",
+    "return"
+   ],
+   "flow": [
+    "apply"
+   ],
+   "health": 100,
+   "events": [],
+   "velocity_changed": false
+  },
+  {
+   "label": "protected",
+   "kind": "actor",
+   "mask": 1,
+   "reload": 0,
+   "disabled": false,
+   "constructor": {
+    "flags": 163841,
+    "enabled": 1,
+    "health": 100,
+    "hurt": 1,
+    "death": 1
+   },
+   "initial": 100,
+   "amount": 12,
+   "steps": [
+    "enabled",
+    "reload",
+    "aux",
+    "client",
+    "actor",
+    "scale",
+    "kind",
+    "client_state",
+    "direction",
+    "impulse_flag",
+    "protected",
+    "return"
+   ],
+   "flow": [
+    "apply"
+   ],
+   "health": 100,
+   "events": [],
+   "velocity_changed": false
+  },
+  {
+   "label": "impulse_only",
+   "kind": "actor",
+   "mask": 32,
+   "reload": 0,
+   "disabled": false,
+   "constructor": {
+    "flags": 163872,
+    "enabled": 1,
+    "health": 100,
+    "hurt": 1,
+    "death": 1
+   },
+   "initial": 100,
+   "amount": 12,
+   "steps": [
+    "enabled",
+    "reload",
+    "aux",
+    "client",
+    "actor",
+    "scale",
+    "kind",
+    "client_state",
+    "direction",
+    "impulse_flag",
+    "protected",
+    "adjust_entry",
+    "return"
+   ],
+   "flow": [
+    "apply",
+    "adjust",
+    "subtract",
+    "damage",
+    "hurt_handler",
+    "state_callback",
+    "request_push"
+   ],
+   "health": 52,
+   "events": [
+    "damage"
+   ],
+   "velocity_changed": false
+  },
+  {
+   "label": "other_bit",
+   "kind": "actor",
+   "mask": 16,
+   "reload": 0,
+   "disabled": false,
+   "constructor": {
+    "flags": 163856,
+    "enabled": 1,
+    "health": 100,
+    "hurt": 1,
+    "death": 1
+   },
+   "initial": 100,
+   "amount": 12,
+   "steps": [
+    "enabled",
+    "reload",
+    "aux",
+    "client",
+    "actor",
+    "scale",
+    "kind",
+    "client_state",
+    "direction",
+    "impulse_flag",
+    "protected",
+    "adjust_entry",
+    "return"
+   ],
+   "flow": [
+    "apply",
+    "adjust",
+    "subtract",
+    "damage",
+    "hurt_handler",
+    "state_callback",
+    "request_push"
+   ],
+   "health": 52,
+   "events": [
+    "damage"
+   ],
+   "velocity_changed": false
+  },
+  {
+   "label": "disabled",
+   "kind": "actor",
+   "mask": 0,
+   "reload": 0,
+   "disabled": true,
+   "constructor": {
+    "flags": 163840,
+    "enabled": 1,
+    "health": 100,
+    "hurt": 1,
+    "death": 1
+   },
+   "initial": 100,
+   "amount": 12,
+   "steps": [
+    "enabled",
+    "return"
+   ],
+   "flow": [
+    "apply"
+   ],
+   "health": 100,
+   "events": [],
+   "velocity_changed": false
+  },
+  {
+   "label": "protected_lethal",
+   "kind": "actor",
+   "mask": 1,
+   "reload": 0,
+   "disabled": false,
+   "constructor": {
+    "flags": 163841,
+    "enabled": 1,
+    "health": 100,
+    "hurt": 1,
+    "death": 1
+   },
+   "initial": 100,
+   "amount": 300,
+   "steps": [
+    "enabled",
+    "reload",
+    "aux",
+    "client",
+    "actor",
+    "scale",
+    "kind",
+    "client_state",
+    "direction",
+    "impulse_flag",
+    "protected",
+    "return"
+   ],
+   "flow": [
+    "apply"
+   ],
+   "health": 100,
+   "events": [],
+   "velocity_changed": false
+  },
+  {
+   "label": "caller_zero",
+   "kind": "actor",
+   "mask": 0,
+   "reload": 0,
+   "disabled": false,
+   "constructor": {
+    "flags": 163840,
+    "enabled": 1,
+    "health": 100,
+    "hurt": 1,
+    "death": 1
+   },
+   "initial": 0,
+   "amount": 12,
+   "steps": [
+    "enabled",
+    "reload",
+    "aux",
+    "client",
+    "actor",
+    "scale",
+    "kind",
+    "client_state",
+    "direction",
+    "impulse_flag",
+    "protected",
+    "adjust_entry",
+    "return"
+   ],
+   "flow": [
+    "apply",
+    "adjust",
+    "subtract",
+    "damage",
+    "death",
+    "death_handler",
+    "request_set"
+   ],
+   "health": -48,
+   "events": [
+    "damage",
+    "death"
+   ],
+   "velocity_changed": false
+  },
+  {
+   "label": "plain",
+   "kind": "entity",
+   "mask": 0,
+   "reload": 0,
+   "disabled": false,
+   "constructor": {},
+   "initial": 100,
+   "amount": 12,
+   "steps": [
+    "enabled",
+    "reload",
+    "aux",
+    "client",
+    "actor",
+    "kind",
+    "client_state",
+    "direction",
+    "impulse_flag",
+    "protected",
+    "adjust_entry",
+    "return"
+   ],
+   "flow": [
+    "apply",
+    "subtract",
+    "damage"
+   ],
+   "health": 88,
+   "events": [
+    "damage"
+   ],
+   "velocity_changed": false
+  },
+  {
+   "label": "plain_protected",
+   "kind": "entity",
+   "mask": 1,
+   "reload": 0,
+   "disabled": false,
+   "constructor": {},
+   "initial": 100,
+   "amount": 12,
+   "steps": [
+    "enabled",
+    "reload",
+    "aux",
+    "client",
+    "actor",
+    "kind",
+    "client_state",
+    "direction",
+    "impulse_flag",
+    "protected",
+    "return"
+   ],
+   "flow": [
+    "apply"
+   ],
+   "health": 100,
+   "events": [],
+   "velocity_changed": false
+  },
+  {
+   "label": "aux",
+   "kind": "entity",
+   "mask": 0,
+   "reload": 0,
+   "disabled": false,
+   "constructor": {},
+   "initial": 100,
+   "amount": 12,
+   "steps": [
+    "enabled",
+    "reload",
+    "aux",
+    "aux_filter",
+    "return"
+   ],
+   "flow": [
+    "apply"
+   ],
+   "health": 100,
+   "events": [],
+   "velocity_changed": false
+  },
+  {
+   "label": "special",
+   "kind": "entity",
+   "mask": 0,
+   "reload": 0,
+   "disabled": false,
+   "constructor": {},
+   "initial": 100,
+   "amount": 12,
+   "steps": [
+    "enabled",
+    "reload",
+    "aux",
+    "client",
+    "actor",
+    "kind",
+    "special",
+    "return"
+   ],
+   "flow": [
+    "apply"
+   ],
+   "health": 100,
+   "events": [],
+   "velocity_changed": false
+  },
+  {
+   "label": "clientA",
+   "kind": "client",
+   "mask": 0,
+   "reload": 0,
+   "disabled": false,
+   "constructor": {},
+   "initial": 100,
+   "amount": 12,
+   "steps": [
+    "enabled",
+    "reload",
+    "aux",
+    "client",
+    "client_filter",
+    "actor",
+    "kind",
+    "client_state",
+    "return"
+   ],
+   "flow": [
+    "apply"
+   ],
+   "health": 100,
+   "events": [],
+   "velocity_changed": false
+  },
+  {
+   "label": "clientB",
+   "kind": "client",
+   "mask": 0,
+   "reload": 0,
+   "disabled": false,
+   "constructor": {},
+   "initial": 100,
+   "amount": 12,
+   "steps": [
+    "enabled",
+    "reload",
+    "aux",
+    "client",
+    "client_filter",
+    "actor",
+    "kind",
+    "client_state",
+    "return"
+   ],
+   "flow": [
+    "apply"
+   ],
+   "health": 100,
+   "events": [],
+   "velocity_changed": false
+  },
+  {
+   "label": "linked",
+   "kind": "client",
+   "mask": 0,
+   "reload": 0,
+   "disabled": false,
+   "constructor": {},
+   "initial": 100,
+   "amount": 12,
+   "steps": [
+    "enabled",
+    "reload",
+    "aux",
+    "client",
+    "client_filter",
+    "return"
+   ],
+   "flow": [
+    "apply"
+   ],
+   "health": 100,
+   "events": [],
+   "velocity_changed": false
+  },
+  {
+   "label": "client_protected",
+   "kind": "client",
+   "mask": 1,
+   "reload": 0,
+   "disabled": false,
+   "constructor": {},
+   "initial": 100,
+   "amount": 12,
+   "steps": [
+    "enabled",
+    "reload",
+    "aux",
+    "client",
+    "client_filter",
+    "actor",
+    "kind",
+    "client_state",
+    "direction",
+    "impulse_flag",
+    "protected",
+    "return"
+   ],
+   "flow": [
+    "apply"
+   ],
+   "health": 100,
+   "events": [],
+   "velocity_changed": false
+  },
+  {
+   "label": "client_protected_moving",
+   "kind": "client",
+   "mask": 1,
+   "reload": 0,
+   "disabled": false,
+   "constructor": {},
+   "initial": 100,
+   "amount": 60,
+   "steps": [
+    "enabled",
+    "reload",
+    "aux",
+    "client",
+    "client_filter",
+    "actor",
+    "kind",
+    "client_state",
+    "direction",
+    "impulse_flag",
+    "velocity_x",
+    "protected",
+    "return"
+   ],
+   "flow": [
+    "apply"
+   ],
+   "health": 100,
+   "events": [],
+   "velocity_changed": true
+  },
+  {
+   "label": "client_both",
+   "kind": "client",
+   "mask": 33,
+   "reload": 0,
+   "disabled": false,
+   "constructor": {},
+   "initial": 100,
+   "amount": 60,
+   "steps": [
+    "enabled",
+    "reload",
+    "aux",
+    "client",
+    "client_filter",
+    "actor",
+    "kind",
+    "client_state",
+    "direction",
+    "impulse_flag",
+    "protected",
+    "return"
+   ],
+   "flow": [
+    "apply"
+   ],
+   "health": 100,
+   "events": [],
+   "velocity_changed": false
+  },
+  {
+   "label": "caller_negative",
+   "kind": "actor",
+   "mask": 0,
+   "reload": 0,
+   "disabled": false,
+   "constructor": {
+    "flags": 163840,
+    "enabled": 1,
+    "health": 100,
+    "hurt": 1,
+    "death": 1
+   },
+   "initial": -8,
+   "amount": 12,
+   "steps": [
+    "enabled",
+    "reload",
+    "aux",
+    "client",
+    "actor",
+    "scale",
+    "kind",
+    "client_state",
+    "direction",
+    "impulse_flag",
+    "protected",
+    "adjust_entry",
+    "return"
+   ],
+   "flow": [
+    "apply",
+    "adjust",
+    "subtract",
+    "damage",
+    "death",
+    "death_handler",
+    "request_set"
+   ],
+   "health": -56,
+   "events": [
+    "damage",
+    "death"
+   ],
+   "velocity_changed": false
+  }
+ ]
+}
