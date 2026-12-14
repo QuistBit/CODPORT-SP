@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 482,
+  "last_completed_development_iteration": 483,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 418,
+    "completed_iterations_since_anchor": 419,
     "next_full_training_window": [
       70,
       72
@@ -257,6 +257,121 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_map_slot_bank": {
+    "iteration": 483,
+    "experiment": "E0485",
+    "status": "COMPILED_MAP_SLOT_TREES_BOUND_REAL_RESERVE_REUSE_NO_PLAYBACK",
+    "evidence": "evidence/iteration-0483/README.md",
+    "base": "E0483",
+    "source_set": {
+      "bytes": 246227,
+      "sha256": "bf6f16aa0f45a78ecb2b218ff969b4406c50d6f90b38c4b63fdd1c8e4ffbef70"
+    },
+    "internal_game": {
+      "bytes": 4321792,
+      "sha256": "5252ddf275dc5daa3c5a3e649c8df18c8da6b5fcaa93a81966657735a272fb1e"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 5078528,
+          "sha256": "59e111ddcc4d87cee802a1569d6ad6fc55b9b87ebccfcfe18d440220bcf5a477"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 2,
+          "C4102": 2070,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 661253,
+          "sha256": "63033095ca84514146a5785829d1784edc2a047391a7b1f31b1a9cbf59ded750"
+        },
+        "count": 431,
+        "inputs": {
+          "bytes": 69476,
+          "sha256": "89492e260379ae372e50d8a2151c4bb4f9b9a63f70f60e5b4a8054f98d45692c"
+        },
+        "output": {
+          "bytes": 2110,
+          "sha256": "1e3733c08b63c4c440a5e47352b8591272590730943cfe1adc23cf1669d6f122"
+        },
+        "resources": {
+          "bytes": 1475285,
+          "cases": 8,
+          "reads": 263,
+          "sequence": "fffca0ec47a48f1350008efd79c4c5f38872ebc217e95258334282b158e0fe11",
+          "unique": 263
+        },
+        "warnings": 2081
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4259840,
+          "sha256": "995851b181ff4563e38f771fffc39dd5348d9151083ff3f5eb0f3158e5475639"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 2,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 659333,
+          "sha256": "a538137683e5dae622c248efa2a405078f729c285904ea0534274969d60896b8"
+        },
+        "count": 431,
+        "inputs": {
+          "bytes": 69476,
+          "sha256": "89492e260379ae372e50d8a2151c4bb4f9b9a63f70f60e5b4a8054f98d45692c"
+        },
+        "output": {
+          "bytes": 2110,
+          "sha256": "1e3733c08b63c4c440a5e47352b8591272590730943cfe1adc23cf1669d6f122"
+        },
+        "resources": {
+          "bytes": 1475285,
+          "cases": 8,
+          "reads": 263,
+          "sequence": "fffca0ec47a48f1350008efd79c4c5f38872ebc217e95258334282b158e0fe11",
+          "unique": 263
+        },
+        "warnings": 2077
+      }
+    },
+    "observed": {
+      "actor_headers": 32,
+      "body_headers": 64,
+      "cases": 8,
+      "command_refusals": 2,
+      "full_pool_cycles": 2,
+      "initial_live_rows": 0,
+      "ordinal_slots_per_header": 2078,
+      "other_headers": 1,
+      "port_publications": 0,
+      "receiver_revision_refusals": 4,
+      "rollback_checks": 4,
+      "slot_bytes": 403132,
+      "stale_handle_and_transaction_checks": 2,
+      "vm_backends": 2
+    },
+    "reuse": "E0484 original lifetime, E0483 59 objects, E0482 controlled host",
+    "controlled": "Real Actor reserve and release, controlled entity, clock, root, selection and synthetic sparse rows. No map playback or ENGINE DObj.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": false,
+    "pathfinder_main": false,
+    "next": "MAP_DEFINITION_INDEX_TO_SOURCE_ORDINAL_AND_READ_ONLY_CLIP_BINDING"
   },
   "latest_actor_tree_lifetime": {
     "iteration": 482,
