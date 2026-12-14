@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 479,
+  "last_completed_development_iteration": 480,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 415,
+    "completed_iterations_since_anchor": 416,
     "next_full_training_window": [
       70,
       72
@@ -257,6 +257,125 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_map_actor_receiver": {
+    "iteration": 480,
+    "experiment": "E0482",
+    "status": "UNAPPLIED_MAP_RECEIVER_CHECKED_INVOKE_REFUSED_NO_TREE_OR_CLOCK",
+    "evidence": "evidence/iteration-0480/README.md",
+    "base": "E0471",
+    "source_set": {
+      "bytes": 246227,
+      "sha256": "048ea0f722472deaebadaed13046c3bc6a85c9f035c346aacc7f279bafa6eea2"
+    },
+    "internal_game": {
+      "bytes": 4317696,
+      "sha256": "92b0c81f6b7cc0dcb3a806ea26e9d88df12809b563267f40dcefa2f611177c9b"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 6146048,
+          "sha256": "685d1a1341a225d3d41fcaa18df99c3708102bd0e602d81ef438fe2c4fb8ea85"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 6,
+          "C4102": 2070,
+          "C4244": 2,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 663565,
+          "sha256": "17c4aa63c46637a29780068273524d5a0527e390c9ace501e1905df9387a0d90"
+        },
+        "count": 747,
+        "inputs": {
+          "bytes": 122403,
+          "sha256": "8586d0839ce5a328e4bab1cf6a16cf09164dedc06a3813b2be1453a39c3ebda8"
+        },
+        "output": {
+          "bytes": 6048,
+          "sha256": "cd82a5c79397f504a239827e03f38d00e8a032080501dfae6728992eb702cb3e"
+        },
+        "resources": {
+          "bytes": 1475285,
+          "cases": 22,
+          "reads": 263,
+          "sequence": "fffca0ec47a48f1350008efd79c4c5f38872ebc217e95258334282b158e0fe11",
+          "unique": 263
+        },
+        "warnings": 2087
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4251136,
+          "sha256": "26d45689ddc2f7839167a71975300f88d2eeb440bd250b7f2060a920f2a93c95"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 6,
+          "C4102": 2070,
+          "C4244": 2,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 661645,
+          "sha256": "4e24273c3a84b84faa230693e99fe8d9da41f9dc41d1cd38e8239f5f72727f03"
+        },
+        "count": 747,
+        "inputs": {
+          "bytes": 122403,
+          "sha256": "8586d0839ce5a328e4bab1cf6a16cf09164dedc06a3813b2be1453a39c3ebda8"
+        },
+        "output": {
+          "bytes": 6048,
+          "sha256": "cd82a5c79397f504a239827e03f38d00e8a032080501dfae6728992eb702cb3e"
+        },
+        "resources": {
+          "bytes": 1475285,
+          "cases": 22,
+          "reads": 263,
+          "sequence": "fffca0ec47a48f1350008efd79c4c5f38872ebc217e95258334282b158e0fe11",
+          "unique": 263
+        },
+        "warnings": 2083
+      }
+    },
+    "observed": {
+      "constructed_entry_attempts": 22,
+      "diagnostic_main_attempts": 18,
+      "diagnostic_waiting_controls": 2,
+      "game_validation_returns": 8,
+      "hooks": 22,
+      "invocations": 6,
+      "late_vm_refusals": 2,
+      "loaded_clips_each": 263,
+      "mutation_successes": 0,
+      "placed_init_attempts": 20,
+      "placed_init_returns": 18,
+      "sessions": 22,
+      "setanim_ordinal": 273,
+      "trees_created": 0,
+      "validation_refusals": 12,
+      "vm_backends": 2
+    },
+    "reuse": "E0471 base, 56 objects only for component, E0420 via E0481",
+    "controlled": "Synthetic roots, controlled map inputs and Actor, actual GAME presence and validator. No mutation, activation or mission playback.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": false,
+    "pathfinder_main": false,
+    "next": "MAP_EXACT_INVOKE_AND_INDEPENDENT_TREE_OWNER"
   },
   "latest_map_actor_validation": {
     "iteration": 479,

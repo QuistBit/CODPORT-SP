@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0482. В отдельном кандидате шесть диагностических SetAnim дошли до ActorImmediateInvoke. Все отклонены при обработке команды. Переход на узел 273 не запущен. [E0482](../native-game-runtime/evidence/iteration-0480/README.md)
+
 E0481. При наличии всех 263 клипов и действующей аренде проверка получателя остановила шесть диагностических SetAnim до вызова обработчика. Учтены два варианта VM. [E0481](../native-game-runtime/evidence/iteration-0479/README.md)
 
 E0480. Две подготовленные Session с одним ATR дали 4 и 50 узлов определения VM и по 2078 узлов GAME. В обоих случаях создание старого банка, получение XAnim и перенос E0479 отклонены. [E0480](../native-game-runtime/evidence/iteration-0478/README.md)
