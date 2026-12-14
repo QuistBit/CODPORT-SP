@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 489,
+  "last_completed_development_iteration": 490,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 425,
+    "completed_iterations_since_anchor": 426,
     "next_full_training_window": [
       70,
       72
@@ -257,6 +257,128 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_vacant_body_exchange": {
+    "iteration": 490,
+    "experiment": "E0492",
+    "status": "COMPILED_MAP_VACANT_BODY_EXCHANGE_UNAPPLIED_NO_DOBJ",
+    "evidence": "evidence/iteration-0490/README.md",
+    "base": "E0491",
+    "source_set": {
+      "bytes": 246228,
+      "sha256": "757090f88f7c09436b11f455475e3be7544bf53521e2232a27fcc77e051f4f48"
+    },
+    "internal_game": {
+      "bytes": 4338176,
+      "sha256": "ebb9fe053968fff1686394a0ef4f265310f326ca21d197570d44a33577747cf4"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 5110784,
+          "sha256": "1c81533389b67ca6e990268907eccbdb151a54a67b920fad886674a305279d46"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 2,
+          "C4102": 2070,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 661253,
+          "sha256": "2bffac93a8846e503ff7a3f54d6e212f60f21e73cdc60ba0e1e04fe366e4f5d4"
+        },
+        "count": 431,
+        "inputs": {
+          "bytes": 69477,
+          "sha256": "b59573c88891379f0bdfd40870d95ee6bca01a7a2b8bc93cb103ce885defb06d"
+        },
+        "output": {
+          "bytes": 4741,
+          "sha256": "356517b2e12ac971f6b320031da59014ffd3c2569211506fa25954f41af5216c"
+        },
+        "resources": {
+          "bytes": 1475285,
+          "cases": 28,
+          "reads": 263,
+          "sequence": "fffca0ec47a48f1350008efd79c4c5f38872ebc217e95258334282b158e0fe11",
+          "unique": 263
+        },
+        "warnings": 2081
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4281344,
+          "sha256": "830f6071ae9e7cba5284e3bab924db0dc5464ede2d992bd237ada97752edcd92"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 2,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 659333,
+          "sha256": "e717fd6f5495ba05c10f3c148f069ed73ec421ac68af47e992fa0a2342060cc5"
+        },
+        "count": 431,
+        "inputs": {
+          "bytes": 69477,
+          "sha256": "b59573c88891379f0bdfd40870d95ee6bca01a7a2b8bc93cb103ce885defb06d"
+        },
+        "output": {
+          "bytes": 4741,
+          "sha256": "356517b2e12ac971f6b320031da59014ffd3c2569211506fa25954f41af5216c"
+        },
+        "resources": {
+          "bytes": 1475285,
+          "cases": 28,
+          "reads": 263,
+          "sequence": "fffca0ec47a48f1350008efd79c4c5f38872ebc217e95258334282b158e0fe11",
+          "unique": 263
+        },
+        "warnings": 2077
+      }
+    },
+    "observed": {
+      "accepted_commands": 32,
+      "attempts": 28,
+      "callbacks": 26,
+      "cases_per_mode": 28,
+      "client_measured": false,
+      "controlled_stops": 22,
+      "exchanges": 6,
+      "live_conversion": false,
+      "live_playback": false,
+      "occupied_destination": false,
+      "pre_dobj_only": true,
+      "program_sizes": [
+        6,
+        10,
+        53,
+        57
+      ],
+      "rekeyed_exchanges": 4,
+      "reserve_resume_measured": false,
+      "stale_transactions_refused": 12,
+      "transferred_rows": 44
+    },
+    "reuse": "E0478/E0479 original exchange and deferred reader order, E0491 initial tree and 59 objects",
+    "controlled": "Diagnostic roots, selected provider, Actor, death trigger, vacancy, callback, faults, startup time and pre-DObj state. No live mission, frame or client publication.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": false,
+    "pathfinder_main": false,
+    "next": "MAP_BODY_DOBJ_READER_HANDOFF_AND_ACTUAL_RELEASE_ORDER"
   },
   "latest_initial_prone": {
     "iteration": 489,
