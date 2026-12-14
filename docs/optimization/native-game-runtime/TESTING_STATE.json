@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 475,
+  "last_completed_development_iteration": 476,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 411,
+    "completed_iterations_since_anchor": 412,
     "next_full_training_window": [
       70,
       72
@@ -257,6 +257,84 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_body_pool": {
+    "iteration": 476,
+    "experiment": "E0478",
+    "status": "UNAPPLIED_FULL_BODY_POOL_STAGE7_DRAIN_SERVER_TREE_RELEASE_GAP",
+    "evidence": "evidence/iteration-0476/README.md",
+    "base": "E0471",
+    "source_set": {
+      "bytes": 246226,
+      "sha256": "85bee67334bc552b77bcc197deee224958974163281b530be2eb2f0ceca8ccc0"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 67072,
+          "sha256": "5119cd48a9a7e8795ce31b1317abb7300bf917ff40e95f8f28c9beb2aafc454f"
+        },
+        "compile": {
+          "bytes": 146184,
+          "sha256": "73e3385db3ae9d47d6e179871f12e83013b9916fe047ed2a01ba3a3b40c7d31f"
+        },
+        "count": 84,
+        "inputs": {
+          "bytes": 12907,
+          "sha256": "87612d506274d8c75e2ce016d5cc2941373c1b21f3dabad5cdcd0f0e681c304b"
+        },
+        "output": {
+          "bytes": 100,
+          "sha256": "ce1a9c299888fd6d3cf533f7b3fe2a9c16f7bc60ff8d443a787a85f58f94b77f"
+        },
+        "warnings": 577
+      },
+      "plain": {
+        "binary": {
+          "bytes": 26624,
+          "sha256": "d5d89dbe0cef9c472800aa1bcf927724f7f1e756bde2eddc3cc94c3f24a4b2e1"
+        },
+        "compile": {
+          "bytes": 92523,
+          "sha256": "a4cc81248f4b8c09249470e9888ceb4187d9fd309ccb5449e478557dae18a887"
+        },
+        "count": 84,
+        "inputs": {
+          "bytes": 12907,
+          "sha256": "87612d506274d8c75e2ce016d5cc2941373c1b21f3dabad5cdcd0f0e681c304b"
+        },
+        "output": {
+          "bytes": 100,
+          "sha256": "ce1a9c299888fd6d3cf533f7b3fe2a9c16f7bc60ff8d443a787a85f58f94b77f"
+        },
+        "warnings": 577
+      }
+    },
+    "observed": {
+      "changed_game_allocation": 1,
+      "controlled_reentrant_lookups": 19,
+      "deferred_105": 9,
+      "deferred_90": 1,
+      "distances": 85,
+      "full": 9,
+      "generic_retire": 1,
+      "ordinary_selector_actor_denials": 6,
+      "original_conversions": 10,
+      "same_key_model_replacement": 1,
+      "server_teardowns": 3,
+      "stale_server_keys": 3
+    },
+    "reuse": "iteration-0469/candidate-src and game-fields plus E0477 harness",
+    "controlled": "Synthetic body rows. Service 94 performs nested GAME lookup. Separate ordinary entity server control, controlled resource validation. No live Actor tree handoff.",
+    "original_full_pool": true,
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": false,
+    "pathfinder_main": false,
+    "next": "KIND13_FIRST_TICK_SERVICE105_AND_GENERIC_XANIM_LIFETIME"
   },
   "latest_actor_conversion": {
     "iteration": 475,
