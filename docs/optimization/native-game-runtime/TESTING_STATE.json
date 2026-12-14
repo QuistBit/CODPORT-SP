@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 470,
+  "last_completed_development_iteration": 471,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 406,
+    "completed_iterations_since_anchor": 407,
     "next_full_training_window": [
       70,
       72
@@ -257,6 +257,98 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_damage_animscripts": {
+    "iteration": 471,
+    "experiment": "E0473",
+    "status": "UNAPPLIED_ORIGINAL_YAW_CHANGES_CLIP_R203_FIELD_READS_PROVEN_NO_MAP_START_DIRECTION_OPEN",
+    "evidence": "evidence/iteration-0471/README.md",
+    "base": "E0471",
+    "source_set": {
+      "bytes": 246226,
+      "sha256": "85bee67334bc552b77bcc197deee224958974163281b530be2eb2f0ceca8ccc0"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 2172928,
+          "sha256": "3effbc70b8242d94da15b971b1be738e2e7c0a58b78deaaab54117bf37d781d1"
+        },
+        "compile": {
+          "bytes": 5818,
+          "sha256": "ab8c65a1fbdbc9148005dcb78e0c4c169ac3a3c1a8edad7ad7c2881b53d421fb"
+        },
+        "count": 389,
+        "host_recompile": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "inputs": {
+          "bytes": 64015,
+          "sha256": "ac6955ee06eb27c3fc9e7535cd5b84f52ccfad88bbe4c8271b4f85515dedb2c8"
+        },
+        "output": {
+          "bytes": 4414,
+          "sha256": "8e2c504ae7a878a3792d678f67968ad23d3269c400275b9a024c1d402a0b05ef"
+        },
+        "warnings": 24
+      },
+      "plain": {
+        "binary": {
+          "bytes": 1105408,
+          "sha256": "68ceb2e2537a79d229402ae0fa2aebbd10fecc9f29a41f1a2eabe9d3fb687f79"
+        },
+        "compile": {
+          "bytes": 5818,
+          "sha256": "ab8c65a1fbdbc9148005dcb78e0c4c169ac3a3c1a8edad7ad7c2881b53d421fb"
+        },
+        "count": 389,
+        "host_recompile": {
+          "bytes": 4084,
+          "sha256": "94daeeb44d7f3a843fc6594a4fdae4d654d61c2bc9b75bbb025201e9b941f833"
+        },
+        "inputs": {
+          "bytes": 64015,
+          "sha256": "ac6955ee06eb27c3fc9e7535cd5b84f52ccfad88bbe4c8271b4f85515dedb2c8"
+        },
+        "output": {
+          "bytes": 4414,
+          "sha256": "8e2c504ae7a878a3792d678f67968ad23d3269c400275b9a024c1d402a0b05ef"
+        },
+        "warnings": 24
+      }
+    },
+    "observed": {
+      "installed_scripts": 901,
+      "modes": [
+        "classic",
+        "stack",
+        "stack_wait_event_archive"
+      ],
+      "original": 22,
+      "per_mode": {
+        "completed": 4,
+        "refused_dir": 2,
+        "refused_yaw": 2,
+        "retired": 2,
+        "sessions": 10
+      },
+      "reads": {
+        "damagedir": 2,
+        "damagelocation": 5,
+        "damageyaw": 12
+      }
+    },
+    "reuse": "iteration-0469/candidate-src and game-fields",
+    "controlled": "Stock pain and death VM cuts, controlled Actor fields and locals. Three map source windows only. R203 actual hooks and prepared entry with controlled providers. No end-to-end map activation.",
+    "composed_actor_provider": false,
+    "direction_getter_parity": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": false,
+    "pathfinder_main": false,
+    "next": "ACTOR_STATE6_TRACE_AND_CALLER_DIRECTION_PROVENANCE"
   },
   "latest_damage_consumers": {
     "iteration": 470,
