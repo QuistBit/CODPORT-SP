@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 507,
+  "last_completed_development_iteration": 508,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 443,
+    "completed_iterations_since_anchor": 444,
     "next_full_training_window": [
       70,
       72
@@ -279,6 +279,222 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_actor_directives": {
+    "iteration": 508,
+    "experiment": "E0510",
+    "status": "UNAPPLIED_SHARED_ACTOR_STATE_PUSH_CUSTOM_HANDLE_PLAYER_MASK",
+    "evidence": "evidence/iteration-0508/README.md",
+    "base": "E0509",
+    "source_set": {
+      "bytes": 246364,
+      "sha256": "9257e5456906046d212bf747ba0e5db7694b67320cd02d9cd6a62036f7128a8c"
+    },
+    "internal_game": {
+      "bytes": 4362752,
+      "sha256": "c1db327a22e34ea58340e5da908e3e1cd87d8adeb9a631c615af60b670c48b0c"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 6948352,
+          "sha256": "3da25d8ce8d66cb5afcb7c0f88ad0a34e0ca026a60c48580095b74491c197a17"
+        },
+        "by_code": {
+          "C4005": 2,
+          "C4090": 2,
+          "C4101": 11,
+          "C4102": 2070,
+          "C4244": 2,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 665750,
+          "sha256": "3e2dc64142a167ea5ef787e58c89f021c8fed2a6e0fd655c72c12e29e6322629"
+        },
+        "count": 941,
+        "inputs": {
+          "bytes": 153587,
+          "sha256": "94fb4e7c61e2618b66075e6c0634eca67923f4fb243308d393b8d9237ab79001"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 6674708,
+            "sha256": "909f7b92f4df5ec7e61cec086a3f7e127ecce76aaba5117680c95cee5b7b2b00"
+          },
+          "gsc_session.obj": {
+            "bytes": 2683333,
+            "sha256": "760ffb31acaef76b73b0cc7fe09ea8de2d35660d1d7f4fc7c9583847ef1203b9"
+          },
+          "map.obj": {
+            "bytes": 223765,
+            "sha256": "c259e1f161f03a9fc7c1326c0691478d5482a38f2f3e75cf4f9199de5c1e0a05"
+          },
+          "method.obj": {
+            "bytes": 3410622,
+            "sha256": "d305496c9bb4f226a4e9a09075018aef3f34bec11222724d85d388f547c00780"
+          },
+          "player.obj": {
+            "bytes": 335389,
+            "sha256": "701bde6b58c8fcfdcbf66f314cb510b96a4a5283ba0bbb9e161635e8c6d0b7c7"
+          },
+          "probe.obj": {
+            "bytes": 8015622,
+            "sha256": "bf8aa7912fe1c5a8814ccf04f0dff5f7b88d53015692289da654b039fcd0d181"
+          },
+          "stage.obj": {
+            "bytes": 2070985,
+            "sha256": "c4ec8167f9f9d7264fddff914c362ff9333f935a7ea878c31b529e68df03992b"
+          }
+        },
+        "output": {
+          "bytes": 28046,
+          "sha256": "176c7bc71d8af5db37aace91e585fc890739c0543d41948d9d6ae390909983de"
+        },
+        "warnings": 2093
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4380672,
+          "sha256": "6bdeb983d4f5baceaf91c4b8ac37cb8979d66af2deab4925bbb9c3e54833a0c3"
+        },
+        "by_code": {
+          "C4005": 2,
+          "C4090": 2,
+          "C4101": 11,
+          "C4102": 2070,
+          "C4244": 2,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 663832,
+          "sha256": "4bfc104ba31f9999b3dc135f487e5101e753176764b8b9bb1237cb1a74f4b277"
+        },
+        "count": 941,
+        "inputs": {
+          "bytes": 153587,
+          "sha256": "94fb4e7c61e2618b66075e6c0634eca67923f4fb243308d393b8d9237ab79001"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 1982173,
+            "sha256": "581067f795a1020bf5a4ebc796f9c843103fe4cc1bdd9c0fbc279272174f8336"
+          },
+          "gsc_session.obj": {
+            "bytes": 831434,
+            "sha256": "d3eaee10f8ffef1d332972e004b11b9476b490870af037610409495d2656f459"
+          },
+          "map.obj": {
+            "bytes": 81868,
+            "sha256": "233077fdc9468553a4e3b58766a3670c7d4f50522027d588efc1ef2dec0a2368"
+          },
+          "method.obj": {
+            "bytes": 1139014,
+            "sha256": "960d77272bc7874e8e694c19e83c9c63f758beec72ab17e4022b65fe89a03020"
+          },
+          "player.obj": {
+            "bytes": 108213,
+            "sha256": "a3efa1af5a766c104a29c21b54e64d8878117464390f637d04e7c40b7ef10b2f"
+          },
+          "probe.obj": {
+            "bytes": 2623831,
+            "sha256": "5fec49cf869d9fecdf266e1a3f72e1bcdc883fcf90b0179043bf87fd8e9d7200"
+          },
+          "stage.obj": {
+            "bytes": 638719,
+            "sha256": "e4a3ff117b51f0a343f4e79b8260a282d487401b69b2d743e9ea93f05c2e2a70"
+          }
+        },
+        "output": {
+          "bytes": 28046,
+          "sha256": "176c7bc71d8af5db37aace91e585fc890739c0543d41948d9d6ae390909983de"
+        },
+        "warnings": 2089
+      }
+    },
+    "observed": {
+      "actual_selection_proved": false,
+      "api": "b1caf78848d7212ffbba1045faf61aea2d5304a46ab46b86a87d970e19bd7588",
+      "consumer_comparisons": 6270,
+      "descriptor_envelope": 59,
+      "direct": {
+        "10": {
+          "admitted": 930,
+          "blocked": 700,
+          "pruned": 800,
+          "reductions": 1730
+        },
+        "11": {
+          "admitted": 1140,
+          "blocked": 490,
+          "pruned": 1160,
+          "reductions": 2300
+        },
+        "7": {
+          "admitted": 940,
+          "blocked": 690,
+          "pruned": 600,
+          "reductions": 1540
+        },
+        "8": {
+          "admitted": 1170,
+          "blocked": 460,
+          "pruned": 480,
+          "reductions": 1650
+        },
+        "9": {
+          "admitted": 1390,
+          "blocked": 240,
+          "pruned": 1660,
+          "reductions": 3050
+        }
+      },
+      "engine": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+      "entered_state_10": false,
+      "instrumented_tu": 7,
+      "live_activation": false,
+      "live_prediction_mask": false,
+      "mask_inputs": 112,
+      "negative_sessions": 78,
+      "original": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+      "original_controller_dispatch": false,
+      "other_game_objects": 54,
+      "positive_sessions": 212,
+      "private_controls": 28,
+      "selected_callables": 28,
+      "session_backends": 2,
+      "state_pairs": 8150,
+      "unresolved": [
+        "melee",
+        "stopenginesound",
+        "setturrettargetent",
+        "clearturrettarget",
+        "freevehicle",
+        "maketurretunusable",
+        "setturretteam",
+        "getspeedmph",
+        "getwheelsurface"
+      ],
+      "vm_scope": true
+    },
+    "internal_client": {
+      "bytes": 1224192,
+      "sha256": "f8f9851a039c85cebdad37dfec0298bb756bbae8f85fc888e64cd900b7c6408d"
+    },
+    "reuse": "E0509 descriptor list and compiler context. E0501 client and E0460 ENGINE unchanged. New queue and VM consumers.",
+    "controlled": "ENGINE service inputs and GSC script, controlled interleaving and masks. State 11 push header remains a standalone component. No dispatched state 10 or real movement here.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": false,
+    "pathfinder_main": false,
+    "next": "PUSH_PLAYER_PREDICTION_MASK_AND_REMAINING_ACTOR"
   },
   "latest_actor_cover": {
     "iteration": 507,

@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0510. Общая постановка в планируемый стек подтверждена отдельно от запуска состояния. Получены первые вызовы animcustom и pushPlayer на двух VM, открыта маска при предсказании. [E0510](../native-game-runtime/evidence/iteration-0508/README.md)
+
 E0509. Контролируемые пары Sentient, четыре строки подавления и начальные состояния укрытия проверены на двух VM. Активная замена занятой заявки и реальные производители остаются открыты. [E0509](../native-game-runtime/evidence/iteration-0507/README.md)
 
 E0508. Команда Sentient в закрытом кандидате. Новая остановка при подготовке скриптов до MAIN на cantAttackFromCover. Контакт и занятая заявка ещё не приняты. [E0508](../native-game-runtime/evidence/iteration-0506/README.md)

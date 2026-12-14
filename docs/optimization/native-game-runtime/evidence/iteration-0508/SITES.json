@@ -1,0 +1,229 @@
+{
+  "symbols": [
+    {
+      "name": "melee",
+      "lookup": [
+        "0x20069e10",
+        "0x20066c80"
+      ],
+      "verbatim": true,
+      "site": [
+        "animscripts/melee",
+        354,
+        0,
+        3
+      ],
+      "rows": [
+        [
+          "0x20089550",
+          "0x20066c80"
+        ]
+      ],
+      "in_fixture_region": false
+    },
+    {
+      "name": "animcustom",
+      "lookup": [
+        "0x20069e10",
+        "0x20069ac0"
+      ],
+      "verbatim": true,
+      "site": [
+        "maps/_truck",
+        191,
+        1,
+        3
+      ],
+      "rows": [
+        [
+          "0x200896e8",
+          "0x20069ac0"
+        ]
+      ],
+      "in_fixture_region": false
+    },
+    {
+      "name": "pushPlayer",
+      "lookup": [
+        "0x20069e10",
+        "0x20069db0"
+      ],
+      "verbatim": false,
+      "site": [
+        "maps/_anim",
+        978,
+        1,
+        3
+      ],
+      "rows": [
+        [
+          "0x20089710",
+          "0x20069db0"
+        ]
+      ],
+      "in_fixture_region": false
+    }
+  ],
+  "sites": {
+    "maps/berlin.gsc": {
+      "pk3": "pak4.pk3",
+      "source": {
+        "bytes": 27531,
+        "sha256": "f9661488c2b96c551de623f8a9f7d1d55ae59f44ec210a27e28c41619c6ae324"
+      },
+      "sites": [
+        [
+          "animcustom",
+          331
+        ]
+      ]
+    },
+    "maps/carride.gsc": {
+      "pk3": "pak4.pk3",
+      "source": {
+        "bytes": 54830,
+        "sha256": "a54cee13c4913172158efe27f7ebc912bd516418db1d790693b79d00c9112314"
+      },
+      "sites": [
+        [
+          "pushplayer",
+          1519
+        ],
+        [
+          "pushplayer",
+          1520
+        ],
+        [
+          "pushplayer",
+          1522
+        ],
+        [
+          "pushplayer",
+          1523
+        ]
+      ]
+    },
+    "maps/redsquare.gsc": {
+      "pk3": "pak4.pk3",
+      "source": {
+        "bytes": 75558,
+        "sha256": "9bfef76e33383fd848488b073afae07f3129a2815e5f8e303e22dace742f9922"
+      },
+      "sites": [
+        [
+          "animcustom",
+          2567
+        ],
+        [
+          "animcustom",
+          2607
+        ]
+      ]
+    },
+    "maps/stalingrad.gsc": {
+      "pk3": "pak4.pk3",
+      "source": {
+        "bytes": 236980,
+        "sha256": "0110adc6bb8a95d2f5ba23197e72e100bb0c67d12c5b1e29d83413ab5c32bd7d"
+      },
+      "sites": [
+        [
+          "animcustom",
+          3075
+        ],
+        [
+          "animcustom",
+          3398
+        ],
+        [
+          "animcustom",
+          3426
+        ],
+        [
+          "animcustom",
+          3475
+        ],
+        [
+          "pushplayer",
+          3688
+        ],
+        [
+          "animcustom",
+          3943
+        ],
+        [
+          "animcustom",
+          4012
+        ],
+        [
+          "animcustom",
+          5218
+        ],
+        [
+          "animcustom",
+          5285
+        ],
+        [
+          "animcustom",
+          5313
+        ],
+        [
+          "animcustom",
+          5713
+        ],
+        [
+          "animcustom",
+          5716
+        ]
+      ]
+    },
+    "maps/_anim.gsc": {
+      "pk3": "pak4.pk3",
+      "source": {
+        "bytes": 26623,
+        "sha256": "47ff164b8e5e3f65100129fd904058434bca13ec10eabc2f0216f5de07e879b7"
+      },
+      "sites": [
+        [
+          "pushplayer",
+          978
+        ],
+        [
+          "pushplayer",
+          986
+        ]
+      ]
+    },
+    "maps/_truck.gsc": {
+      "pk3": "pak4.pk3",
+      "source": {
+        "bytes": 15309,
+        "sha256": "e1803f66919c546c78034b885b10abe74ac720591b3c6c99588b2934364a25c6"
+      },
+      "sites": [
+        [
+          "animcustom",
+          191
+        ]
+      ]
+    },
+    "animscripts/melee.gsc": {
+      "pk3": "pak5.pk3",
+      "source": {
+        "bytes": 11656,
+        "sha256": "5adfac46917628da4d9a06a4781615aecfa93d463a9a4615ade9a5d166484e1c"
+      },
+      "sites": [
+        [
+          "melee",
+          354
+        ]
+      ]
+    }
+  },
+  "counts": {
+    "animcustom": 15,
+    "pushplayer": 7,
+    "melee": 1
+  }
+}
