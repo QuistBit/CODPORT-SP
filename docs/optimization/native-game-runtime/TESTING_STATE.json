@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 483,
+  "last_completed_development_iteration": 484,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 419,
+    "completed_iterations_since_anchor": 420,
     "next_full_training_window": [
       70,
       72
@@ -257,6 +257,166 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_actor_definition_index": {
+    "iteration": 484,
+    "experiment": "E0486",
+    "status": "ACTOR_DEFINITION_BIDIRECTIONAL_INDEX_VERIFIED_NO_PLAYBACK",
+    "evidence": "evidence/iteration-0484/README.md",
+    "base": "E0485",
+    "source_set": {
+      "bytes": 246227,
+      "sha256": "aa7a65283f6de7edc657052f1a479d98153f8b014619c128cabd89401603cef3"
+    },
+    "internal_game": {
+      "bytes": 4327936,
+      "sha256": "c6f6708c9fa3de07db6d5b791c9b787b659ae32a1aac8af61b6b80501dd114b0"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 6179840,
+          "sha256": "3c50b06d5dbc907d510abdcb7b098ef699b785a3b87052cdac7a33497d7baeb9"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 6,
+          "C4102": 2070,
+          "C4244": 2,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 663294,
+          "sha256": "a76f160d3306223fb8538893e161988ffbfdded4193dc24388623474b1059192"
+        },
+        "count": 749,
+        "inputs": {
+          "bytes": 122520,
+          "sha256": "48ca345bafc9e50c1f15b9e472519316a2811f35a9f6606e3ead6de1cd04496d"
+        },
+        "output": {
+          "bytes": 4697,
+          "sha256": "303f1a3b4904b3c08aab2a899844c9b3ec8637be647c892cac0ac3ca50165730"
+        },
+        "resources": {
+          "bytes": 1475285,
+          "cases": 12,
+          "reads": 263,
+          "sequence": "fffca0ec47a48f1350008efd79c4c5f38872ebc217e95258334282b158e0fe11",
+          "unique": 263
+        },
+        "warnings": 2087
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4279296,
+          "sha256": "1cacdba5d5a768c37dd06b8272e0e05c799075c1fe4bdc44e11c55f8952d7973"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 6,
+          "C4102": 2070,
+          "C4244": 2,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 596994,
+          "sha256": "dc490c1f421936b57919a8cba9eda7800840b7cb50c789ec8ff4e0516960d2d9"
+        },
+        "count": 749,
+        "inputs": {
+          "bytes": 122520,
+          "sha256": "48ca345bafc9e50c1f15b9e472519316a2811f35a9f6606e3ead6de1cd04496d"
+        },
+        "output": {
+          "bytes": 4697,
+          "sha256": "303f1a3b4904b3c08aab2a899844c9b3ec8637be647c892cac0ac3ca50165730"
+        },
+        "resources": {
+          "bytes": 1475285,
+          "cases": 12,
+          "reads": 263,
+          "sequence": "fffca0ec47a48f1350008efd79c4c5f38872ebc217e95258334282b158e0fe11",
+          "unique": 263
+        },
+        "warnings": 2083
+      }
+    },
+    "observed": {
+      "actor_index_payload": 20780,
+      "cases": 12,
+      "changed_reply": 2,
+      "excluded_declarations": 75,
+      "guard_refusals": 4,
+      "implicit_leaves": 3,
+      "map_shapes": [
+        {
+          "changed": 0,
+          "checks": 0,
+          "entityRows": 1,
+          "fault": 0,
+          "guard": 0,
+          "index": 0,
+          "mode": 0,
+          "nodes": 4,
+          "wide": 0
+        },
+        {
+          "changed": 0,
+          "checks": 2,
+          "entityRows": 1,
+          "fault": 0,
+          "guard": 1,
+          "index": 5,
+          "mode": 3,
+          "nodes": 6,
+          "wide": 0
+        },
+        {
+          "changed": 0,
+          "checks": 0,
+          "entityRows": 0,
+          "fault": 0,
+          "guard": 0,
+          "index": 0,
+          "mode": 0,
+          "nodes": 50,
+          "wide": 1
+        },
+        {
+          "changed": 0,
+          "checks": 2,
+          "entityRows": 0,
+          "fault": 0,
+          "guard": 1,
+          "index": 12,
+          "mode": 3,
+          "nodes": 53,
+          "wide": 1
+        }
+      ],
+      "matched_declarations": 102,
+      "original_definitions": 16,
+      "port_publications": 0,
+      "stale_definition": 2,
+      "vm_backends": 2
+    },
+    "reuse": "E0410 x86 definition traces, E0480 input shapes, E0485 map slot storage",
+    "controlled": "E0410 controlled symbols and parser inputs. Diagnostic roots and controlled provider, Actor and clock. No live mission, clip publication or ENGINE DObj.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": false,
+    "pathfinder_main": false,
+    "next": "MAP_READ_ONLY_CLIP_BINDING_AND_ACTIVE_ASSETS_WITHOUT_LEGACY_CLOCK"
   },
   "latest_map_slot_bank": {
     "iteration": 483,
