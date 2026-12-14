@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 462,
+  "last_completed_development_iteration": 463,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 398,
+    "completed_iterations_since_anchor": 399,
     "next_full_training_window": [
       70,
       72
@@ -257,6 +257,133 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_notify_caller_order": {
+    "iteration": 463,
+    "experiment": "E0465",
+    "status": "UNAPPLIED_ACTIVE_ENDON_AND_REGISTRATION_ORDER_ORIGINAL_PORT_PASS_METHOD_DELIVERY_PENDING",
+    "evidence": "evidence/iteration-0463/README.md",
+    "base": "E0464",
+    "source_set": {
+      "bytes": 244984,
+      "sha256": "d1d08368015a7b90e43e7385d2435243022bb48386433d2fb968e49f41cc22e1"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 2102784,
+          "sha256": "03c16eae90910d700d021da556984c1796467560a93d0b3f2d459a797ef74e95"
+        },
+        "compile": {
+          "bytes": 1743,
+          "sha256": "5a95926416595aaa43f55851053d44cf2fd9fa10bbba9113ad9a0d4faad910fe"
+        },
+        "count": 362,
+        "host_recompile": {
+          "bytes": 9,
+          "sha256": "9f73cecd76282fe963195d12aaa18f9b3843aac97d78f6559f7bedc0e5147626"
+        },
+        "inputs": {
+          "bytes": 59784,
+          "sha256": "3e4089fe47cc4eeccef9a1f8c0dd6420210ab79f2334cbdf6cd6ba460384677d"
+        },
+        "output": {
+          "bytes": 1031,
+          "sha256": "bb99ee52c5ab2ef4f51e21b517f1215f5fe0616bbeab07403065f3afaed59b4c"
+        },
+        "warnings": 6
+      },
+      "old": {
+        "binary": {
+          "bytes": 1076224,
+          "sha256": "fb1dc5bf13822ca1f16b3a92e666103ce197117b91bd4b30ced8051e040505ae"
+        },
+        "compile": {
+          "bytes": 1743,
+          "sha256": "ca4319b6b87c3cbc0ec4dca8676800883abd52beec041e80e13155b6b4e9fbe0"
+        },
+        "count": 361,
+        "host_recompile": {
+          "bytes": 9,
+          "sha256": "9f73cecd76282fe963195d12aaa18f9b3843aac97d78f6559f7bedc0e5147626"
+        },
+        "inputs": {
+          "bytes": 59621,
+          "sha256": "0106da486698a8c664d8811a7bafcea74155e93d3e6181749da5b6565708cd9b"
+        },
+        "output": {
+          "bytes": 1034,
+          "sha256": "173ece4e08e7f52add64ca4aa19de7fdea792bcd15103aac57cb3ebe82413cae"
+        },
+        "warnings": 6
+      },
+      "plain": {
+        "binary": {
+          "bytes": 1077760,
+          "sha256": "d5e87c7ac0b0343465adea08db3527a7587bd1337b582d9cb05fce1025d5f807"
+        },
+        "compile": {
+          "bytes": 1743,
+          "sha256": "5a95926416595aaa43f55851053d44cf2fd9fa10bbba9113ad9a0d4faad910fe"
+        },
+        "count": 362,
+        "host_recompile": {
+          "bytes": 9,
+          "sha256": "9f73cecd76282fe963195d12aaa18f9b3843aac97d78f6559f7bedc0e5147626"
+        },
+        "inputs": {
+          "bytes": 59784,
+          "sha256": "3e4089fe47cc4eeccef9a1f8c0dd6420210ab79f2334cbdf6cd6ba460384677d"
+        },
+        "output": {
+          "bytes": 1031,
+          "sha256": "bb99ee52c5ab2ef4f51e21b517f1215f5fe0616bbeab07403065f3afaed59b4c"
+        },
+        "warnings": 6
+      }
+    },
+    "observed": {
+      "modes": [
+        "classic",
+        "stack",
+        "stack_wait_event_archive"
+      ],
+      "original": 10,
+      "per_mode": {
+        "group_world": 6,
+        "mixed": 1,
+        "partial": 6,
+        "script": 3,
+        "sessions": 5
+      },
+      "with_GAME": 7
+    },
+    "targets": {
+      "game": {
+        "local_inputs": 1055,
+        "revision_aware_inputs": {
+          "bytes": 140409,
+          "sha256": "e47196612814f375ba32593b4ace0c2648c04c6e8143f03237b6adab33c6a54c"
+        },
+        "tu": 60,
+        "warnings": 2090
+      }
+    },
+    "abi": [
+      85,
+      61
+    ],
+    "internal_game": {
+      "bytes": 4303360,
+      "sha256": "404d2a5c0ce0aa048508ebf32bd0c01cc343b597686998e1eb70292961611471"
+    },
+    "controlled": "Synthetic original script, class and actor seed. Seven actual ENGINE to GAME DoDamage paths. Port checks authored notify and idle WORLD only. Intermediate cancelled queue work differs. No claim for active parent, native producer rights or live map.",
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": false,
+    "pathfinder_main": false,
+    "next": "COMMAND_SCOPED_VM_GAME_WORLD_PUBLICATION"
   },
   "latest_world_event": {
     "iteration": 462,
