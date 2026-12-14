@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 474,
+  "last_completed_development_iteration": 475,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 410,
+    "completed_iterations_since_anchor": 411,
     "next_full_training_window": [
       70,
       72
@@ -257,6 +257,83 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_actor_conversion": {
+    "iteration": 475,
+    "experiment": "E0477",
+    "status": "UNAPPLIED_ACTOR_CONVERSION_OWNERSHIP_PEER_GAPS_FREE_BODY_TREE_ONLY",
+    "evidence": "evidence/iteration-0475/README.md",
+    "base": "E0471",
+    "source_set": {
+      "bytes": 246226,
+      "sha256": "85bee67334bc552b77bcc197deee224958974163281b530be2eb2f0ceca8ccc0"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 45056,
+          "sha256": "5b77c4b366b4ef969d89f98264debf2f812e51fabdb9fc6a78d1c5c7bcbd6d53"
+        },
+        "compile": {
+          "bytes": 9,
+          "sha256": "9f73cecd76282fe963195d12aaa18f9b3843aac97d78f6559f7bedc0e5147626"
+        },
+        "count": 41,
+        "inputs": {
+          "bytes": 6205,
+          "sha256": "a34f9a977495ab4486f5488eccafe9047ce55fbd9b12a142df00aac9a2bec022"
+        },
+        "output": {
+          "bytes": 43,
+          "sha256": "d92409fc59cd0ce88abd3000e6cf48d6cc4495dd71ab32e35ab5e226ee3a8088"
+        },
+        "warnings": 0
+      },
+      "plain": {
+        "binary": {
+          "bytes": 16896,
+          "sha256": "b8de54a913c34a38603be266b85955af5553a840973ea3090a87dcebfe40cc1c"
+        },
+        "compile": {
+          "bytes": 9,
+          "sha256": "9f73cecd76282fe963195d12aaa18f9b3843aac97d78f6559f7bedc0e5147626"
+        },
+        "count": 41,
+        "inputs": {
+          "bytes": 6205,
+          "sha256": "a34f9a977495ab4486f5488eccafe9047ce55fbd9b12a142df00aac9a2bec022"
+        },
+        "output": {
+          "bytes": 43,
+          "sha256": "d92409fc59cd0ce88abd3000e6cf48d6cc4495dd71ab32e35ab5e226ee3a8088"
+        },
+        "warnings": 0
+      }
+    },
+    "observed": {
+      "conversions": 12,
+      "lookup_transferred_tree": 12,
+      "model_create": 1,
+      "original_frames": 24,
+      "peer_rows": 36,
+      "stale_or_inactive_checks": 72,
+      "support_passes": 7,
+      "team_cleanup_entries": 36,
+      "trace_count": 63,
+      "unchanged_retire_helper_keeps_enemy": true,
+      "unchanged_retire_helper_keeps_favorite": true
+    },
+    "reuse": "iteration-0469/candidate-src and game-fields plus E0476 harness",
+    "controlled": "Synthetic subscribed scripts. Original conversion through stage 7 with free row, controlled model service. Private peer and pose projections only.",
+    "full_pool": false,
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": false,
+    "pathfinder_main": false,
+    "next": "FULL_BODY_POOL_EVICTION_TREE_DOBJ_AND_LIVE_ENTITY_OWNER"
   },
   "latest_ground_wake": {
     "iteration": 474,
