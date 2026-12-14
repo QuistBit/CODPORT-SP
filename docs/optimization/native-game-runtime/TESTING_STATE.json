@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 477,
+  "last_completed_development_iteration": 478,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 413,
+    "completed_iterations_since_anchor": 414,
     "next_full_training_window": [
       70,
       72
@@ -257,6 +257,100 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_body_catalog": {
+    "iteration": 478,
+    "experiment": "E0480",
+    "status": "UNAPPLIED_PREPARED_MAP_CATALOG_METADATA_ONLY_PLAYBACK_AND_MOVE_REFUSED",
+    "evidence": "evidence/iteration-0478/README.md",
+    "base": "E0471",
+    "source_set": {
+      "bytes": 246226,
+      "sha256": "85bee67334bc552b77bcc197deee224958974163281b530be2eb2f0ceca8ccc0"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 1243648,
+          "sha256": "3b8fa518e4ed57d5ee4a41884f8feca9fa690d7ed34c49c4f45d83c7e4372039"
+        },
+        "by_code": {
+          "C4090": 1,
+          "C4101": 4,
+          "C4102": 577,
+          "C4244": 2
+        },
+        "compile": {
+          "bytes": 148139,
+          "sha256": "c690ed453b534a184c118d6579f8f748d3a2621c3641e047daf35760702b0f27"
+        },
+        "count": 413,
+        "inputs": {
+          "bytes": 67868,
+          "sha256": "e62f5ac5b8fb1cbb2d9ec599d9ff30786b423075dc37e9707703661b2d7775a6"
+        },
+        "output": {
+          "bytes": 239,
+          "sha256": "61ae1b17ab0c79d95c45922b91a285fa654372ef3674cf4baff80f4da1c40327"
+        },
+        "warnings": 584
+      },
+      "plain": {
+        "binary": {
+          "bytes": 671744,
+          "sha256": "f7d6999244c3e7f0aa0f1003739f0ac2c07fbdce8efa71a4f8e96297d6653322"
+        },
+        "by_code": {
+          "C4090": 1,
+          "C4101": 4,
+          "C4102": 577,
+          "C4244": 2
+        },
+        "compile": {
+          "bytes": 94478,
+          "sha256": "3327966c2a7637bafee9f5421d6bbdd8cf0c43e25fbd3eb9f26e745ff31d3675"
+        },
+        "count": 413,
+        "inputs": {
+          "bytes": 67868,
+          "sha256": "e62f5ac5b8fb1cbb2d9ec599d9ff30786b423075dc37e9707703661b2d7775a6"
+        },
+        "output": {
+          "bytes": 239,
+          "sha256": "61ae1b17ab0c79d95c45922b91a285fa654372ef3674cf4baff80f4da1c40327"
+        },
+        "warnings": 584
+      }
+    },
+    "observed": {
+      "authored_each": 2077,
+      "controlled_dense_records": 2,
+      "dynamic_nodes": [
+        4,
+        50
+      ],
+      "game_topology_each": 2078,
+      "legacy_builds": 0,
+      "native_acquisitions": 0,
+      "peer_invalidations": 2,
+      "retired_records": 2,
+      "sessions": 2,
+      "transfers": 0,
+      "vm_rows_available": [
+        true,
+        false
+      ]
+    },
+    "reuse": "iteration-0469/candidate-src and game-fields plus E0479 isolated storage helper",
+    "controlled": "Strict Session with synthetic scripts and external providers, private E0420 resources, GAME host fields, empty locomotion bank and staged Actor. No MAIN or playback.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": false,
+    "pathfinder_main": false,
+    "next": "FIRST_ACTOR_COMMAND_AND_LIVE_MAP_TREE_OWNER_BEFORE_CONVERSION"
   },
   "latest_body_animation": {
     "iteration": 477,
