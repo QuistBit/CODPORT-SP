@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 502,
+  "last_completed_development_iteration": 503,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 438,
+    "completed_iterations_since_anchor": 439,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,17 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 503,
+    "experiment": "E0505",
+    "status": "UNAPPLIED_DIRECT_RUNTIME_PREPARATION_STOPPED_SETFRIENDLYCHAIN_2205",
+    "map_loaded": true,
+    "original_script_started": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "maps/pathfinder:2205 unsupported receiver SetFriendlyChain",
+    "evidence": "evidence/iteration-0503/ENTRY.json"
+  },
+  "pathfinder_start_e0462": {
     "iteration": 460,
     "experiment": "E0462",
     "status": "UNAPPLIED_DIRECT_RUNTIME_PREPARATION_STOPPED_DODAMAGE_1338",
@@ -257,6 +268,107 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_map_program_selection": {
+    "iteration": 503,
+    "experiment": "E0505",
+    "status": "UNAPPLIED_MAP_PROGRAM_DAMAGE_BOUND_SETFRIENDLYCHAIN_2205",
+    "evidence": "evidence/iteration-0503/README.md",
+    "base": "E0504",
+    "source_set": {
+      "bytes": 246363,
+      "sha256": "3421d2a2723e9d0c0813bd5f10543a3f26293b402e1f088a5d49435b1cd149ea"
+    },
+    "internal_game": {
+      "bytes": 4349952,
+      "sha256": "25d1109961a8cbe5199c68be1d33a3aab0b3a737d6ab69e87970c41632a69300"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 216064,
+          "sha256": "7ef015bac0b08243f054ce089495ce277a9d619cd6cd14fc5b0187420169b4c0"
+        },
+        "by_code": {},
+        "compile": {
+          "bytes": 9,
+          "sha256": "9f73cecd76282fe963195d12aaa18f9b3843aac97d78f6559f7bedc0e5147626"
+        },
+        "count": 7,
+        "inputs": {
+          "bytes": 1068,
+          "sha256": "233071249bacf779feb0de0d8ef7223525297f2ad3d37aab3b0eab05c24aa0a4"
+        },
+        "output": {
+          "bytes": 69,
+          "sha256": "9cbd4e38eb3c920867425e821606801be77037fca27976f907715256a6c12979"
+        },
+        "warnings": 0
+      },
+      "plain": {
+        "binary": {
+          "bytes": 156160,
+          "sha256": "74bd98ee7cbf6983f726d97e95f16fc4b19e1d112277920aad9a086f0ca2b78f"
+        },
+        "by_code": {},
+        "compile": {
+          "bytes": 9,
+          "sha256": "9f73cecd76282fe963195d12aaa18f9b3843aac97d78f6559f7bedc0e5147626"
+        },
+        "count": 7,
+        "inputs": {
+          "bytes": 1068,
+          "sha256": "233071249bacf779feb0de0d8ef7223525297f2ad3d37aab3b0eab05c24aa0a4"
+        },
+        "output": {
+          "bytes": 69,
+          "sha256": "9cbd4e38eb3c920867425e821606801be77037fca27976f907715256a6c12979"
+        },
+        "warnings": 0
+      }
+    },
+    "observed": {
+      "controlled_map_callbacks": true,
+      "controlled_session_selector": true,
+      "damage_executed": false,
+      "missing": 8,
+      "other_map_pairs": 1,
+      "phases": 2,
+      "redirects": 7,
+      "routes": 3,
+      "voice_option_pairs": 5760
+    },
+    "internal_client": {
+      "bytes": 1224192,
+      "sha256": "f8f9851a039c85cebdad37dfec0298bb756bbae8f85fc888e64cd900b7c6408d"
+    },
+    "reuse": "E0471 command, E0460 ENGINE and UI, E0501 CGAME, E0504 candidate base. Private GAME rebuilt and observed.",
+    "controlled": "Isolated new map. Controlled selection fixture, genuine game preparation. No live command or MAIN execution.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "isolated_pathfinder": {
+      "status": "RUNTIME_PREPARATION_STOPPED_SETFRIENDLYCHAIN_2205",
+      "checks": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "marker": {
+        "line": 577,
+        "marker": "[GSC R70] runtime preparation failed: maps/pathfinder line 2205: unsupported receiver method/thread SetFriendlyChain"
+      },
+      "game_observed": true,
+      "cgame_observed": false
+    },
+    "pathfinder_main": false,
+    "next": "SETFRIENDLYCHAIN_AND_TRIGGER_OWNERSHIP"
   },
   "latest_body_publish": {
     "iteration": 502,

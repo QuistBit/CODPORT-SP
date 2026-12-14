@@ -1,0 +1,108 @@
+{
+  "experiment": "E0505",
+  "status": "RUNTIME_PREPARATION_STOPPED_SETFRIENDLYCHAIN_2205",
+  "source_head": "44dbf6d7dd273d0652b7c7fa087ea7c156d93b24",
+  "active_src": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "candidate_set": {
+    "bytes": 246363,
+    "sha256": "3421d2a2723e9d0c0813bd5f10543a3f26293b402e1f088a5d49435b1cd149ea"
+  },
+  "runtime_inputs": {
+    "WolfSP.exe": {
+      "bytes": 2051584,
+      "sha256": "1f3bacaaba86861967f156fb23f9f96273c873edbc60bdf608091947eefdf3cf"
+    },
+    "qagamex86.dll": {
+      "bytes": 4349952,
+      "sha256": "25d1109961a8cbe5199c68be1d33a3aab0b3a737d6ab69e87970c41632a69300"
+    },
+    "cgamex86.dll": {
+      "bytes": 1224192,
+      "sha256": "f8f9851a039c85cebdad37dfec0298bb756bbae8f85fc888e64cd900b7c6408d"
+    },
+    "uix86.dll": {
+      "bytes": 319488,
+      "sha256": "26e39d6840859ba032a858f825c462916dfa5d5e19b7e168f4b0e64a987194a3"
+    }
+  },
+  "game_module_observed_in_process": true,
+  "cgame_module_observed": false,
+  "markers": [
+    {
+      "line": 239,
+      "marker": "[Campaign R47E] native map profile=pathfinder epoch=1"
+    },
+    {
+      "line": 244,
+      "marker": "[Campaign] map Actor providers selected with loaded damage table"
+    },
+    {
+      "line": 247,
+      "marker": "[Actor catalog] selected prefix, direct start and explicit stop before link"
+    },
+    {
+      "line": 251,
+      "marker": "[GSC R76] program compiled before BSP allocation epoch=1 id=1"
+    },
+    {
+      "line": 264,
+      "marker": "trigger_friendlychain doesn't have a spawn function"
+    },
+    {
+      "line": 269,
+      "marker": "trigger_friendlychain doesn't have a spawn function"
+    },
+    {
+      "line": 291,
+      "marker": "trigger_friendlychain doesn't have a spawn function"
+    },
+    {
+      "line": 292,
+      "marker": "[612 clip storage] sealed 5995648 bytes for current map"
+    },
+    {
+      "line": 300,
+      "marker": "trigger_friendlychain doesn't have a spawn function"
+    },
+    {
+      "line": 567,
+      "marker": "[Actor catalog] resources=1 peer=1 verified=1 mapProgram=1 legacy=0 clips=263"
+    },
+    {
+      "line": 568,
+      "marker": "[Actor catalog] prepared=0 epoch=1 id=1 early=1 program=1 source=6 declared=2077 runtime=0 namespace=0 definition=0 nodes=0 rows=0"
+    },
+    {
+      "line": 572,
+      "marker": "[GSC R203] prefix intake: placed=1 declarations=1; hidden pending originals, controller/publication held"
+    },
+    {
+      "line": 577,
+      "marker": "[GSC R70] runtime preparation failed: maps/pathfinder line 2205: unsupported receiver method/thread SetFriendlyChain"
+    }
+  ],
+  "scope": "Isolated startup. No prepared Actor VM or root execution. No natural transition.",
+  "unchanged_and_reaped": {
+    "owned_child_reaped": true,
+    "original_assets_unchanged": true,
+    "original_runtime_unchanged": true,
+    "runtime_unchanged": true,
+    "steam_inputs_unchanged": true,
+    "mesa_inputs_unchanged": true
+  },
+  "stop": "owned supervisor request",
+  "private_artifact_hashes": {
+    "console": {
+      "bytes": 63454,
+      "sha256": "2454c3ddca1ac48cf422c3c73c6399b82e1cb1162ae513a5ee9194d7a9d16403"
+    },
+    "supervisor": {
+      "bytes": 33842,
+      "sha256": "4102d18c3e54e99ccb2c3558e1916f70c18f569cd6cbe79077d77170d770ad02"
+    },
+    "inventory_output": {
+      "bytes": 2327,
+      "sha256": "5225843eaa7abb314047e624413aad149c68419944accac86af13d4b1b73a3db"
+    }
+  }
+}
