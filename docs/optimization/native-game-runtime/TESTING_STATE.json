@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 480,
+  "last_completed_development_iteration": 481,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 416,
+    "completed_iterations_since_anchor": 417,
     "next_full_training_window": [
       70,
       72
@@ -257,6 +257,168 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_map_actor_command": {
+    "iteration": 481,
+    "experiment": "E0483",
+    "status": "UNAPPLIED_EXACT_MAP_COMMAND_LEGACY_BUILDER_REFUSAL_NO_TREE_OR_CLOCK",
+    "evidence": "evidence/iteration-0481/README.md",
+    "base": "E0482",
+    "source_set": {
+      "bytes": 246227,
+      "sha256": "f35548a76dde33602fb12b5c5990d6782dcb994eb411c3f8e21b1a889a2e49f1"
+    },
+    "internal_game": {
+      "bytes": 4318208,
+      "sha256": "31e77d79182fc5765c69d2933264b4272d250d18b766d9168a68f6ab526ea94f"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 6151680,
+          "sha256": "afaef9e0bb7ae886b69a7942d79fd4c00563db937f999ff797fedef8826dcdd8"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 6,
+          "C4102": 2070,
+          "C4244": 2,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 663540,
+          "sha256": "aa81f440e883abaf747ab72f12ab9b88fcc966184911abfeba46781044c49e25"
+        },
+        "count": 747,
+        "inputs": {
+          "bytes": 122328,
+          "sha256": "bb83b649debd15f7662f3e4539ba7b510dfa7e8fe8f6b83b1a9598dde34711ef"
+        },
+        "output": {
+          "bytes": 12522,
+          "sha256": "300d161c2b330fd2f0b9046ed644b3fd58083b1b5ee12f3a39a2d9ab243aaa67"
+        },
+        "resources": {
+          "bytes": 1475285,
+          "cases": 42,
+          "reads": 263,
+          "sequence": "fffca0ec47a48f1350008efd79c4c5f38872ebc217e95258334282b158e0fe11",
+          "unique": 263
+        },
+        "warnings": 2087
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4253696,
+          "sha256": "d6f9bb1c693cecbecf58f19f69eb2893527d3839287b8a093d369326053c11ed"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 6,
+          "C4102": 2070,
+          "C4244": 2,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 597240,
+          "sha256": "833e22e46c9e5e6cbc49569607e021a4eb0d716662a446973cb2032007362c9f"
+        },
+        "count": 747,
+        "inputs": {
+          "bytes": 122328,
+          "sha256": "bb83b649debd15f7662f3e4539ba7b510dfa7e8fe8f6b83b1a9598dde34711ef"
+        },
+        "output": {
+          "bytes": 12522,
+          "sha256": "300d161c2b330fd2f0b9046ed644b3fd58083b1b5ee12f3a39a2d9ab243aaa67"
+        },
+        "resources": {
+          "bytes": 1475285,
+          "cases": 42,
+          "reads": 263,
+          "sequence": "fffca0ec47a48f1350008efd79c4c5f38872ebc217e95258334282b158e0fe11",
+          "unique": 263
+        },
+        "warnings": 2083
+      },
+      "prior": {
+        "binary": {
+          "bytes": 4252160,
+          "sha256": "3d32dad1e112a2cb52d032e3c1b21d2a0eca9babd24b11b0465e0305d5ade335"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 6,
+          "C4102": 2070,
+          "C4244": 2,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 607785,
+          "sha256": "c0fa0f2e7976b7ae30638ce7384217f10a21d33a448974b68da05a1c66f5e530"
+        },
+        "count": 747,
+        "inputs": {
+          "bytes": 122323,
+          "sha256": "b5f785122b17e1be37995269e434aa82b786199057930710078d7257c51741f5"
+        },
+        "output": {
+          "bytes": 3048,
+          "sha256": "e55ce30c3caaa942c09fbc10e7e58ece2cd69b4450319caff3eb83998e7b4112"
+        },
+        "resources": {
+          "bytes": 1475285,
+          "cases": 10,
+          "reads": 263,
+          "sequence": "fffca0ec47a48f1350008efd79c4c5f38872ebc217e95258334282b158e0fe11",
+          "unique": 263
+        },
+        "warnings": 2083
+      }
+    },
+    "observed": {
+      "changed_to_core": 0,
+      "constructed_entry_attempts": 42,
+      "core_checks": 6,
+      "diagnostic_main_attempts": 38,
+      "diagnostic_waiting_controls": 2,
+      "forwarded": 26,
+      "game_validation_returns": 28,
+      "hooks": 42,
+      "invoke_rejections_before_builder": 20,
+      "late_vm_refusals": 2,
+      "legacy_builder_refusals": 6,
+      "loaded_clips_each": 263,
+      "mutation_successes": 0,
+      "placed_init_attempts": 40,
+      "placed_init_returns": 38,
+      "prior_changed_to_core": 8,
+      "prior_core_checks": 10,
+      "prior_sessions": 10,
+      "sessions": 42,
+      "setanim_ordinal": 273,
+      "trees_created": 0,
+      "validation_refusals": 12,
+      "vm_backends": 2
+    },
+    "reuse": "E0482 base, E0471 56 objects for component only, E0420 resources",
+    "controlled": "Synthetic roots, controlled map inputs and Actor, real VM, Session and GAME. Two counters at Core entry and builder refusal. No mutation, activation or mission playback.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": false,
+    "pathfinder_main": false,
+    "next": "ORIGINAL_ACTOR_TREE_ALLOCATION_VS_FIRST_COMMAND_AND_DOBJ"
   },
   "latest_map_actor_receiver": {
     "iteration": 480,

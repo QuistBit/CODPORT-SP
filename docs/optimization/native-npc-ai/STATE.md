@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0483. Отдельный кандидат отклоняет замену выделения в интервале между проверкой и обработкой команды. Шесть неизменённых SetAnim дошли до отказа ActorGenericBuildFrom(NULL). Нового дерева нет. [E0483](../native-game-runtime/evidence/iteration-0481/README.md)
+
 E0482. В отдельном кандидате шесть диагностических SetAnim дошли до ActorImmediateInvoke. Все отклонены при обработке команды. Переход на узел 273 не запущен. [E0482](../native-game-runtime/evidence/iteration-0480/README.md)
 
 E0481. При наличии всех 263 клипов и действующей аренде проверка получателя остановила шесть диагностических SetAnim до вызова обработчика. Учтены два варианта VM. [E0481](../native-game-runtime/evidence/iteration-0479/README.md)
