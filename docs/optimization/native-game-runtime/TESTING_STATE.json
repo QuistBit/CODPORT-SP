@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 499,
+  "last_completed_development_iteration": 500,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 435,
+    "completed_iterations_since_anchor": 436,
     "next_full_training_window": [
       70,
       72
@@ -257,6 +257,91 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_body_pose_transfer": {
+    "iteration": 500,
+    "experiment": "E0502",
+    "status": "ORIGINAL_POSE_TRANSFER_AND_CLIENT_CLOCK_COMPONENT_ONLY",
+    "evidence": "evidence/iteration-0500/README.md",
+    "base": "E0501",
+    "source_set": {
+      "bytes": 246228,
+      "sha256": "93a0710617ea28025f887eb53462e30f3bf988070062b061bb584e580e22f67d"
+    },
+    "internal_game": {
+      "bytes": 4340224,
+      "sha256": "57b77337618584702217763394b8fa23405eb1434637be9a0eb5c05435793968"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 39424,
+          "sha256": "43060280e1feeb359420eadc330845d3ba4fa96724e29ab7f2511dc1aee9c225"
+        },
+        "compile": {
+          "bytes": 9,
+          "sha256": "9f73cecd76282fe963195d12aaa18f9b3843aac97d78f6559f7bedc0e5147626"
+        },
+        "count": 56,
+        "inputs": {
+          "bytes": 7027,
+          "sha256": "9d557e87a8ba5d08d1ebabbc173860bb51f6b338296c7a0567fcc208ffa9e598"
+        },
+        "output": {
+          "bytes": 1085,
+          "sha256": "21eaa571c574245bd53818eca0a1d46473222d0aa83943cc0b5895eaeab48c1f"
+        },
+        "warnings": 0
+      },
+      "plain": {
+        "binary": {
+          "bytes": 12800,
+          "sha256": "44a15d6f8a4aaa2f6e38af2573a04ec88376eba8ed3efb6876ea87017c37d84a"
+        },
+        "compile": {
+          "bytes": 9,
+          "sha256": "9f73cecd76282fe963195d12aaa18f9b3843aac97d78f6559f7bedc0e5147626"
+        },
+        "count": 56,
+        "inputs": {
+          "bytes": 7027,
+          "sha256": "9d557e87a8ba5d08d1ebabbc173860bb51f6b338296c7a0567fcc208ffa9e598"
+        },
+        "output": {
+          "bytes": 1085,
+          "sha256": "21eaa571c574245bd53818eca0a1d46473222d0aa83943cc0b5895eaeab48c1f"
+        },
+        "warnings": 0
+      }
+    },
+    "observed": {
+      "body_provider_activated": false,
+      "claim_refused": 2,
+      "client_timer_mutations": 12,
+      "controlled_models": true,
+      "controller_cases": 81,
+      "live_render": false,
+      "ordinary": 22,
+      "rejected_by_existing_validator": 17,
+      "sampled": 72,
+      "skips": 7,
+      "support": 50,
+      "transfer_cases": 12
+    },
+    "internal_client": {
+      "bytes": 1224192,
+      "sha256": "f8f9851a039c85cebdad37dfec0298bb756bbae8f85fc888e64cd900b7c6408d"
+    },
+    "reuse": "E0359 timing, E0474 terrain, E0477 conversion, E0479 survival, E0498 GAME and E0501 CGAME ABI unchanged.",
+    "controlled": "Supplied original modules. Controlled owner transition, indices, pose inputs, clocks, model and bone replies. Send intercepted. No actual gameplay or activation.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": false,
+    "pathfinder_main": false,
+    "next": "BODY_POSE_CAPTURE_AND_POST_SUPPORT_FINALIZATION"
   },
   "latest_body_resource_bank": {
     "iteration": 499,
