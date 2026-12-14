@@ -1,0 +1,394 @@
+{
+  "original": {
+    "bytes": 23390,
+    "sha256": "8a582557c9220320e276d051fe3e20086570411fe27c600433db9cda785a5252"
+  },
+  "inputs": {
+    "animscripts/corner.gsc": {
+      "pk3": "pak5.pk3",
+      "source": {
+        "bytes": 16969,
+        "sha256": "658aba916a591f7772a3da12dbc6767862a3a5c310ab76e97fd65a7af5e7e521"
+      },
+      "sites": [
+        [
+          "issuppressed",
+          17
+        ],
+        [
+          "issuppressed",
+          120
+        ],
+        [
+          "issuppressed",
+          204
+        ],
+        [
+          "issuppressed",
+          362
+        ]
+      ]
+    },
+    "animscripts/cover_crouch.gsc": {
+      "pk3": "pak5.pk3",
+      "source": {
+        "bytes": 15862,
+        "sha256": "720da3d541b71069a511bf4b69f6cadb8dbcf959a9a39d2bf3937af2b150dcd0"
+      },
+      "sites": [
+        [
+          "issuppressed",
+          35
+        ],
+        [
+          "issuppressed",
+          76
+        ],
+        [
+          "issuppressed",
+          88
+        ]
+      ]
+    },
+    "animscripts/cover_stand.gsc": {
+      "pk3": "pak5.pk3",
+      "source": {
+        "bytes": 7156,
+        "sha256": "c1ba5739dcf658ed23a410fc147d159e35499a5311a7796afc72c6ad34cf2c93"
+      },
+      "sites": [
+        [
+          "issuppressed",
+          34
+        ],
+        [
+          "canattackenemynode",
+          67
+        ],
+        [
+          "issuppressed",
+          82
+        ],
+        [
+          "issuppressed",
+          86
+        ],
+        [
+          "issuppressed",
+          183
+        ]
+      ]
+    },
+    "animscripts/cover_wide_left.gsc": {
+      "pk3": "pak5.pk3",
+      "source": {
+        "bytes": 1859,
+        "sha256": "edeea7a19f6b59ea360d50f2468fd8ae1b9c727f0262e14141427e33db7a3984"
+      },
+      "sites": [
+        [
+          "issuppressed",
+          48
+        ]
+      ]
+    },
+    "animscripts/cover_wide_right.gsc": {
+      "pk3": "pak5.pk3",
+      "source": {
+        "bytes": 1866,
+        "sha256": "eb749e94fab0ef12a61cb35f8c6914d63824de5be3dbf5b92e49d36f837344cc"
+      },
+      "sites": [
+        [
+          "issuppressed",
+          48
+        ]
+      ]
+    },
+    "animscripts/utility.gsc": {
+      "pk3": "pak5.pk3",
+      "source": {
+        "bytes": 30770,
+        "sha256": "6f2af2f95df5407a34ea8400df76141767bab432db31f128e51ce39506c1e584"
+      },
+      "sites": [
+        [
+          "cantattackfromcover",
+          185
+        ]
+      ]
+    },
+    "animscripts/scripted/stalingrad_cover_crouch.gsc": {
+      "pk3": "pak5.pk3",
+      "source": {
+        "bytes": 17450,
+        "sha256": "4c0005baa40b8b1093ff1c52c189cde690768aaeffb18477116956cbd7ecf52c"
+      },
+      "sites": [
+        [
+          "issuppressed",
+          103
+        ]
+      ]
+    }
+  },
+  "prior_literal": {
+    "beginprediction": [
+      "cod1_gsc/gsc_fixture.c"
+    ],
+    "endprediction": [
+      "cod1_gsc/gsc_fixture.c"
+    ],
+    "magicgrenademanual": [
+      "cod1_gsc/gsc_fixture.c"
+    ],
+    "startscriptedanim": [
+      "cod1_gsc/gsc_fixture.c"
+    ],
+    "useanimtree": [
+      "cod1_gsc/gsc_fixture.c"
+    ],
+    "linkto": [
+      "cod1_gsc/gsc_entity_links_descriptor.inc"
+    ],
+    "animscripted": [
+      "cod1_gsc/gsc_fixture.c"
+    ],
+    "unlink": [
+      "cod1_gsc/gsc_entity_links_descriptor.inc"
+    ],
+    "sethintstring": [
+      "cod1_gsc/gsc_fixture.c"
+    ],
+    "dodamage": [
+      "cod1_gsc/gsc_fixture.c"
+    ],
+    "stopanimscripted": [
+      "cod1_gsc/gsc_fixture.c"
+    ],
+    "setfriendlychain": [
+      "cod1_gsc/gsc_fixture.c"
+    ],
+    "cantattackfromcover": [],
+    "melee": [],
+    "dropweapon": [
+      "cod1_gsc/gsc_fixture.c"
+    ],
+    "setanimknobrestart": [
+      "cod1_gsc/gsc_fixture.c"
+    ],
+    "entercriticalsection": [
+      "cod1_gsc/gsc_fixture.c"
+    ],
+    "leavecriticalsection": [
+      "cod1_gsc/gsc_fixture.c"
+    ],
+    "predictanim": [
+      "cod1_gsc/gsc_fixture.c"
+    ],
+    "predictoriginandangles": [
+      "cod1_gsc/gsc_fixture.c"
+    ],
+    "lerpposition": [
+      "cod1_gsc/gsc_fixture.c"
+    ],
+    "shellshock": [
+      "cod1_gsc/gsc_player_descriptor.inc"
+    ],
+    "setnormalhealth": [
+      "cod1_gsc/gsc_player_descriptor.inc"
+    ],
+    "animcustom": [],
+    "allowedstances": [
+      "cod1_gsc/gsc_fixture.c"
+    ],
+    "pushplayer": [],
+    "useturret": [
+      "cod1_gsc/gsc_fixture.c"
+    ],
+    "setmode": [
+      "cod1_gsc/gsc_fixture.c"
+    ],
+    "settargetentity": [
+      "cod1_gsc/gsc_fixture.c"
+    ],
+    "stopuseturret": [
+      "cod1_gsc/gsc_fixture.c"
+    ],
+    "givemaxammo": [
+      "cod1_gsc/gsc_player_descriptor.inc"
+    ],
+    "cleartargetentity": [
+      "cod1_gsc/gsc_fixture.c"
+    ],
+    "stopenginesound": [],
+    "setturrettargetent": [],
+    "clearturrettarget": [],
+    "freevehicle": [],
+    "setviewmodel": [
+      "cod1_gsc/gsc_player_descriptor.inc"
+    ],
+    "startfiring": [
+      "cod1_gsc/gsc_fixture.c"
+    ],
+    "stopfiring": [
+      "cod1_gsc/gsc_fixture.c"
+    ],
+    "shootturret": [
+      "cod1_gsc/gsc_fixture.c"
+    ],
+    "maketurretunusable": [],
+    "setturretteam": [],
+    "isstanceallowed": [
+      "cod1_gsc/gsc_fixture.c"
+    ],
+    "getclosestenemysqdist": [
+      "cod1_gsc/gsc_fixture.c"
+    ],
+    "issuppressed": [],
+    "canattackenemynode": [],
+    "getgroundenttype": [
+      "cod1_gsc/gsc_fixture.c"
+    ],
+    "getmotionangle": [
+      "cod1_gsc/gsc_fixture.c"
+    ],
+    "getnormalhealth": [
+      "cod1_gsc/gsc_player_descriptor.inc"
+    ],
+    "approxpathdist": [
+      "cod1_gsc/gsc_fixture.c"
+    ],
+    "getstance": [
+      "cod1_gsc/gsc_player_descriptor.inc"
+    ],
+    "getanimtime": [
+      "cod1_gsc/gsc_fixture.c"
+    ],
+    "isincriticalsection": [
+      "cod1_gsc/gsc_fixture.c",
+      "cod1_gsc/gsc_vm_results.inc"
+    ],
+    "gethitenttype": [
+      "cod1_gsc/gsc_fixture.c"
+    ],
+    "gethityaw": [
+      "cod1_gsc/gsc_fixture.c"
+    ],
+    "isdeflected": [
+      "cod1_gsc/gsc_fixture.c"
+    ],
+    "getspeedmph": [],
+    "isfiringturret": [
+      "cod1_gsc/gsc_fixture.c"
+    ],
+    "getwheelsurface": []
+  },
+  "switches": [
+    "access_mode",
+    "actor_animations_selected",
+    "actor_critical_selected",
+    "actor_drop_selected",
+    "actor_float_selected",
+    "actor_goal_selected",
+    "actor_look_selected",
+    "actor_method_selected",
+    "actor_spawn_mode",
+    "animation_methods_selected",
+    "animtime_selected",
+    "carbine_items_selected",
+    "controls_mode",
+    "damage_selected",
+    "disconnectpaths_selected",
+    "entity_collision_selected",
+    "entity_links_selected",
+    "entity_mode",
+    "entity_model_methods_selected",
+    "entity_scripted_selected",
+    "grenade_items_selected",
+    "hints_selected",
+    "loop_sound_selected",
+    "map_actor_goal_selected",
+    "map_moveto_selected",
+    "names_syntax",
+    "native_queries_mode",
+    "player_max_ammo_selected",
+    "player_natives_selected",
+    "player_normal_health_selected",
+    "player_stance_permissions_selected",
+    "player_viewmodel_selected",
+    "r243_script_state_selected",
+    "r243_scripted_prefix_selected",
+    "r243_scripted_start_selected",
+    "script_sound_selected",
+    "shellshock_mode",
+    "spawner_team_method_selected",
+    "stance_selected",
+    "training_opening_selected",
+    "turret_animations_selected",
+    "turrets_selected",
+    "vehicle_methods_selected",
+    "yaw_motion_selected"
+  ],
+  "order": [
+    "beginprediction",
+    "endprediction",
+    "magicgrenademanual",
+    "startscriptedanim",
+    "useanimtree",
+    "linkto",
+    "animscripted",
+    "unlink",
+    "sethintstring",
+    "dodamage",
+    "stopanimscripted",
+    "setfriendlychain",
+    "cantattackfromcover",
+    "melee",
+    "dropweapon",
+    "setanimknobrestart",
+    "entercriticalsection",
+    "leavecriticalsection",
+    "predictanim",
+    "predictoriginandangles",
+    "lerpposition",
+    "shellshock",
+    "setnormalhealth",
+    "animcustom",
+    "allowedstances",
+    "pushplayer",
+    "useturret",
+    "setmode",
+    "settargetentity",
+    "stopuseturret",
+    "givemaxammo",
+    "cleartargetentity",
+    "stopenginesound",
+    "setturrettargetent",
+    "clearturrettarget",
+    "freevehicle",
+    "setviewmodel",
+    "startfiring",
+    "stopfiring",
+    "shootturret",
+    "maketurretunusable",
+    "setturretteam",
+    "isstanceallowed",
+    "getclosestenemysqdist",
+    "issuppressed",
+    "canattackenemynode",
+    "getgroundenttype",
+    "getmotionangle",
+    "getnormalhealth",
+    "approxpathdist",
+    "getstance",
+    "getanimtime",
+    "isincriticalsection",
+    "gethitenttype",
+    "gethityaw",
+    "isdeflected",
+    "getspeedmph",
+    "isfiringturret",
+    "getwheelsurface"
+  ]
+}

@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0509. Контролируемые пары Sentient, четыре строки подавления и начальные состояния укрытия проверены на двух VM. Активная замена занятой заявки и реальные производители остаются открыты. [E0509](../native-game-runtime/evidence/iteration-0507/README.md)
+
 E0508. Команда Sentient в закрытом кандидате. Новая остановка при подготовке скриптов до MAIN на cantAttackFromCover. Контакт и занятая заявка ещё не приняты. [E0508](../native-game-runtime/evidence/iteration-0506/README.md)
 
 E0507. В кандидате восстановлена связь подключения с пулом Sentient игрока. Требуется игровая проверка промежутка до Begin и выполнение штатного сценария. [E0507](../native-game-runtime/evidence/iteration-0505/README.md)
