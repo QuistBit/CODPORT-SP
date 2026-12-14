@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 488,
+  "last_completed_development_iteration": 489,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 424,
+    "completed_iterations_since_anchor": 425,
     "next_full_training_window": [
       70,
       72
@@ -257,6 +257,135 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_initial_prone": {
+    "iteration": 489,
+    "experiment": "E0491",
+    "status": "STARTUP_UPDATE_PRONE_UNAPPLIED_NO_FRAME",
+    "evidence": "evidence/iteration-0489/README.md",
+    "base": "E0490",
+    "source_set": {
+      "bytes": 246228,
+      "sha256": "db270200ddb26182e6cbf9a7719e4b20ea90d7ef1fd5acda5be192f9596ddbc9"
+    },
+    "internal_game": {
+      "bytes": 4338176,
+      "sha256": "e2f48b672a457d3fd4021c26f26ce7e63728aadbf967fa5c4e09850f804b6b91"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 5425152,
+          "sha256": "4e0c2bde1068392ced5cb6fc5f2c953254379b98e933920c232f4b16d0ae2849"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 5,
+          "C4102": 2070,
+          "C4244": 2,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 663163,
+          "sha256": "cfae2df2af1e054017ca542e79a597c4246843fbebb0a12c7fec971e3d2cdd57"
+        },
+        "count": 538,
+        "inputs": {
+          "bytes": 87631,
+          "sha256": "7cf361d2426b29bb9ba60b81daad1baa2cade6f8e09ea5216879891689903078"
+        },
+        "output": {
+          "bytes": 34740,
+          "sha256": "1bbffe603c62f058f59a3b5c1c23bd602fe9762eac3d02b4941fa9517d243cf8"
+        },
+        "resources": {
+          "bytes": 1475285,
+          "cases": 24,
+          "reads": 263,
+          "sequence": "fffca0ec47a48f1350008efd79c4c5f38872ebc217e95258334282b158e0fe11",
+          "unique": 263
+        },
+        "warnings": 2086
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4292096,
+          "sha256": "7ec01b43ae20d97b26ca258379b6b032bc8286fff7d79c3442e97dfc6269d9ea"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 5,
+          "C4102": 2070,
+          "C4244": 2,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 661021,
+          "sha256": "67793bc4df9f331ee510dcc4135b177e55cee90ba6e591da3be235d12e56124a"
+        },
+        "count": 538,
+        "inputs": {
+          "bytes": 87631,
+          "sha256": "7cf361d2426b29bb9ba60b81daad1baa2cade6f8e09ea5216879891689903078"
+        },
+        "output": {
+          "bytes": 34740,
+          "sha256": "1bbffe603c62f058f59a3b5c1c23bd602fe9762eac3d02b4941fa9517d243cf8"
+        },
+        "resources": {
+          "bytes": 1475285,
+          "cases": 24,
+          "reads": 263,
+          "sequence": "fffca0ec47a48f1350008efd79c4c5f38872ebc217e95258334282b158e0fe11",
+          "unique": 263
+        },
+        "warnings": 2082
+      }
+    },
+    "observed": {
+      "accepted_commands": 64,
+      "cases_per_mode": 24,
+      "client_measured": false,
+      "complete_sequences": 18,
+      "controlled_stops": 6,
+      "expired": 70,
+      "fields": 8,
+      "invokes": 70,
+      "live_playback": false,
+      "missing_bindings": 2,
+      "original_active": 6,
+      "original_dobj": false,
+      "original_ground_calls": 0,
+      "original_rows": 138,
+      "original_scenarios": 9,
+      "original_updates": 10,
+      "paired_edits": 60,
+      "paired_rows": 276,
+      "port_aborted_batches": 4,
+      "port_committed_batches": 12,
+      "port_inactive": 8,
+      "program_sizes": [
+        10,
+        57
+      ],
+      "reserve_resume_measured": false
+    },
+    "reuse": "E0484 private x86 input loader and controlled path projection, E0490 initial tree and 58 objects",
+    "controlled": "Diagnostic roots, selected provider, Actor, faults, start, duration, pitch, startup time and pre-DObj state. No live mission, frame or client publication.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": false,
+    "pathfinder_main": false,
+    "next": "MAP_SLOT_BODY_TRANSFER_AND_OWNER_RETIREMENT_BEFORE_FRAME"
   },
   "latest_initial_set_projection": {
     "iteration": 488,
