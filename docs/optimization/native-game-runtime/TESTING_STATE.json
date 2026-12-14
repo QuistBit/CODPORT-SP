@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 473,
+  "last_completed_development_iteration": 474,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 409,
+    "completed_iterations_since_anchor": 410,
     "next_full_training_window": [
       70,
       72
@@ -257,6 +257,95 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_ground_wake": {
+    "iteration": 474,
+    "experiment": "E0476",
+    "status": "UNAPPLIED_PHASE6_7_GROUND_WAKE_NEXT_FRAME_PARTIAL_ONE_THINK_CONVERSION_PENDING",
+    "evidence": "evidence/iteration-0474/README.md",
+    "base": "E0471",
+    "source_set": {
+      "bytes": 246226,
+      "sha256": "85bee67334bc552b77bcc197deee224958974163281b530be2eb2f0ceca8ccc0"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 2099712,
+          "sha256": "3acf71e91bb563dfea16e9b4f7f7a656898eddaabb23e7d03053b8ccafd06d70"
+        },
+        "compile": {
+          "bytes": 1743,
+          "sha256": "e30a2b5ec1d8bd8c83210b6ca98ed894cebcf7e17b00861839ebeed7c6cdb840"
+        },
+        "count": 363,
+        "inputs": {
+          "bytes": 59881,
+          "sha256": "4d31a19b5045b87cb329498330c7eb5faef7de5813cb7595be15a0df767af2cc"
+        },
+        "output": {
+          "bytes": 980,
+          "sha256": "8dfa956f8617c2494a0e80d0434459796e9b554bfd28fc9e12f725a311f987b9"
+        },
+        "relink": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "warnings": 6
+      },
+      "plain": {
+        "binary": {
+          "bytes": 1076736,
+          "sha256": "54ef55ced3ed1039ee50706bf4eca1368562a2d38ee31f2d49401cef1795e0ec"
+        },
+        "compile": {
+          "bytes": 2011,
+          "sha256": "764cebeab25ada80619e146bbda8d41c8bcd8cec4afb871c30c82736962ff830"
+        },
+        "count": 363,
+        "inputs": {
+          "bytes": 59881,
+          "sha256": "4d31a19b5045b87cb329498330c7eb5faef7de5813cb7595be15a0df767af2cc"
+        },
+        "output": {
+          "bytes": 980,
+          "sha256": "8dfa956f8617c2494a0e80d0434459796e9b554bfd28fc9e12f725a311f987b9"
+        },
+        "relink": {
+          "bytes": 9,
+          "sha256": "9f73cecd76282fe963195d12aaa18f9b3843aac97d78f6559f7bedc0e5147626"
+        },
+        "warnings": 6
+      }
+    },
+    "observed": {
+      "controlled_partial_122": true,
+      "dispatch_stop_before_convert": 4,
+      "origin_or_angles_links": 20,
+      "outer": 36,
+      "paired_links": 2,
+      "phase7_trajectory": true,
+      "phase_runs": 4,
+      "same_slot_guard": true,
+      "session_orders": [
+        "4123",
+        "413",
+        "4"
+      ],
+      "session_runs_per_config": 18,
+      "slice_returns_per_config": 24,
+      "tail_links": 4
+    },
+    "reuse": "iteration-0469/candidate-src and game-fields plus E0465 harness",
+    "controlled": "Synthetic subscribed scripts. Original GAME stage 6 through 7 and next frame to conversion entry. Port supplied notification points. No integrated Actor owner.",
+    "conversion_completed": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": false,
+    "pathfinder_main": false,
+    "next": "ACTOR_CONVERSION_4D4D0_RETIREMENT_AND_PHASE7_OWNER"
   },
   "latest_state6_motion": {
     "iteration": 473,

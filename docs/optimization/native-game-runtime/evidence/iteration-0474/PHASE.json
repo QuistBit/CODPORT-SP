@@ -1,0 +1,1136 @@
+{
+ "game": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+ "fixed_engine": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+ "prior_engine": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+ "cases": [
+  {
+   "label": "wake",
+   "services": 96,
+   "calls": [
+    "frame",
+    "slot",
+    "due",
+    "outer",
+    "dispatch",
+    "enter6",
+    "initial",
+    "think6",
+    "select",
+    "start",
+    "store:died:6",
+    "wait:died",
+    "step",
+    "motion",
+    "turn",
+    "root",
+    "move",
+    "solve",
+    "solved",
+    "publish",
+    "notify",
+    "api88",
+    "post:groundEntChanged",
+    "offer:died",
+    "offer:two",
+    "offer:one",
+    "touch",
+    "team",
+    "area",
+    "other",
+    "area",
+    "tail",
+    "refresh",
+    "result:0",
+    "link:0x2004e68f",
+    "continue",
+    "api88",
+    "post:noenemy",
+    "offer:four",
+    "stage7",
+    "published",
+    "service146",
+    "advance",
+    "frame",
+    "queue",
+    "scheduler",
+    "restore:four",
+    "store:four:4",
+    "end:four",
+    "restore:one",
+    "store:one:1",
+    "end:one",
+    "restore:two",
+    "store:two:2",
+    "end:two",
+    "restore:died",
+    "store:died:3",
+    "end:died",
+    "drained",
+    "prepare",
+    "step",
+    "slot",
+    "due",
+    "outer",
+    "dispatch",
+    "think6",
+    "live",
+    "finish",
+    "group",
+    "retire_team",
+    "retired_team",
+    "result:2",
+    "convert_entry"
+   ],
+   "links": [
+    {
+     "sent_team": 2,
+     "cells": [
+      1,
+      17000,
+      500,
+      872415232,
+      0,
+      0
+     ],
+     "clock": [
+      17000,
+      400,
+      17050,
+      17550
+     ],
+     "origin": [
+      1085276160,
+      1085800448,
+      1090519040
+     ],
+     "yaw": 0,
+     "flags": 16,
+     "contents": 33554432,
+     "mode": 4,
+     "ground": 2046,
+     "physical": 2046
+    }
+   ],
+   "initial_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     1069547520,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     0,
+     0,
+     0
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 28,
+    "contents": 33554432,
+    "mode": 0,
+    "ground": 0,
+    "physical": 2047
+   },
+   "use_goal": 0,
+   "physics_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 0,
+    "physical": 2047
+   },
+   "at_notify": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1085276160,
+     1085800448,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "refresh_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1085276160,
+     1085800448,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "trajectory": [
+    1085276160,
+    1085800448,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "current": [
+    1085276160,
+    1085800448,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "think_result": 2,
+   "stage7": {
+    "origin": [
+     1085276160,
+     1085800448,
+     1090519040
+    ],
+    "next": 17050,
+    "frame": 1
+   },
+   "at_convert": {
+    "sent_team": 4,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1085276160,
+     1085800448,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "counts": {
+    "initial": 9,
+    "physics": 2,
+    "refresh": 9,
+    "areas": 2
+   }
+  },
+  {
+   "label": "cancel",
+   "services": 96,
+   "calls": [
+    "frame",
+    "slot",
+    "due",
+    "outer",
+    "dispatch",
+    "enter6",
+    "initial",
+    "think6",
+    "select",
+    "start",
+    "store:died:6",
+    "wait:died",
+    "step",
+    "motion",
+    "turn",
+    "root",
+    "move",
+    "solve",
+    "solved",
+    "publish",
+    "notify",
+    "api88",
+    "post:groundEntChanged",
+    "offer:died",
+    "offer:two",
+    "offer:one",
+    "touch",
+    "team",
+    "area",
+    "other",
+    "area",
+    "tail",
+    "refresh",
+    "result:0",
+    "link:0x2004e68f",
+    "continue",
+    "api88",
+    "post:noenemy",
+    "offer:four",
+    "stage7",
+    "published",
+    "service146",
+    "advance",
+    "frame",
+    "queue",
+    "scheduler",
+    "restore:four",
+    "store:four:4",
+    "end:four",
+    "restore:one",
+    "store:one:1",
+    "end:one",
+    "restore:died",
+    "store:died:3",
+    "end:died",
+    "drained",
+    "prepare",
+    "step",
+    "slot",
+    "due",
+    "outer",
+    "dispatch",
+    "think6",
+    "live",
+    "finish",
+    "group",
+    "retire_team",
+    "retired_team",
+    "result:2",
+    "convert_entry"
+   ],
+   "links": [
+    {
+     "sent_team": 2,
+     "cells": [
+      1,
+      17000,
+      500,
+      872415232,
+      0,
+      0
+     ],
+     "clock": [
+      17000,
+      400,
+      17050,
+      17550
+     ],
+     "origin": [
+      1085276160,
+      1085800448,
+      1090519040
+     ],
+     "yaw": 0,
+     "flags": 16,
+     "contents": 33554432,
+     "mode": 4,
+     "ground": 2046,
+     "physical": 2046
+    }
+   ],
+   "initial_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     1069547520,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     0,
+     0,
+     0
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 28,
+    "contents": 33554432,
+    "mode": 0,
+    "ground": 0,
+    "physical": 2047
+   },
+   "use_goal": 0,
+   "physics_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 0,
+    "physical": 2047
+   },
+   "at_notify": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1085276160,
+     1085800448,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "refresh_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1085276160,
+     1085800448,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "trajectory": [
+    1085276160,
+    1085800448,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "current": [
+    1085276160,
+    1085800448,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "think_result": 2,
+   "stage7": {
+    "origin": [
+     1085276160,
+     1085800448,
+     1090519040
+    ],
+    "next": 17050,
+    "frame": 1
+   },
+   "at_convert": {
+    "sent_team": 4,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1085276160,
+     1085800448,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "counts": {
+    "initial": 9,
+    "physics": 2,
+    "refresh": 9,
+    "areas": 2
+   }
+  },
+  {
+   "label": "partial",
+   "services": 96,
+   "calls": [
+    "frame",
+    "slot",
+    "due",
+    "outer",
+    "dispatch",
+    "enter6",
+    "initial",
+    "think6",
+    "select",
+    "start",
+    "store:died:6",
+    "wait:died",
+    "step",
+    "motion",
+    "turn",
+    "root",
+    "move",
+    "solve",
+    "solved",
+    "publish",
+    "notify",
+    "api88",
+    "post:groundEntChanged",
+    "offer:died",
+    "offer:two",
+    "offer:one",
+    "touch",
+    "team",
+    "area",
+    "other",
+    "area",
+    "tail",
+    "refresh",
+    "result:0",
+    "link:0x2004e68f",
+    "continue",
+    "api88",
+    "post:noenemy",
+    "offer:four",
+    "stage7",
+    "published",
+    "service146",
+    "advance",
+    "frame",
+    "queue",
+    "scheduler",
+    "restore:four",
+    "store:four:4",
+    "end:four",
+    "restore:one",
+    "store:one:1",
+    "end:one",
+    "restore:two",
+    "store:two:2",
+    "end:two",
+    "restore:died",
+    "store:died:3",
+    "end:died",
+    "drained",
+    "prepare",
+    "step",
+    "partial",
+    "scheduler",
+    "step",
+    "slot",
+    "due",
+    "outer",
+    "dispatch",
+    "think6",
+    "live",
+    "finish",
+    "group",
+    "retire_team",
+    "retired_team",
+    "result:2",
+    "convert_entry"
+   ],
+   "links": [
+    {
+     "sent_team": 2,
+     "cells": [
+      1,
+      17000,
+      500,
+      872415232,
+      0,
+      0
+     ],
+     "clock": [
+      17000,
+      400,
+      17050,
+      17550
+     ],
+     "origin": [
+      1085276160,
+      1085800448,
+      1090519040
+     ],
+     "yaw": 0,
+     "flags": 16,
+     "contents": 33554432,
+     "mode": 4,
+     "ground": 2046,
+     "physical": 2046
+    }
+   ],
+   "initial_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     1069547520,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     0,
+     0,
+     0
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 28,
+    "contents": 33554432,
+    "mode": 0,
+    "ground": 0,
+    "physical": 2047
+   },
+   "use_goal": 0,
+   "physics_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 0,
+    "physical": 2047
+   },
+   "at_notify": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1085276160,
+     1085800448,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "refresh_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1085276160,
+     1085800448,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "trajectory": [
+    1085276160,
+    1085800448,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "current": [
+    1085276160,
+    1085800448,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "think_result": 2,
+   "stage7": {
+    "origin": [
+     1085276160,
+     1085800448,
+     1090519040
+    ],
+    "next": 17050,
+    "frame": 1
+   },
+   "at_convert": {
+    "sent_team": 4,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1085276160,
+     1085800448,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "counts": {
+    "initial": 9,
+    "physics": 2,
+    "refresh": 9,
+    "areas": 2
+   }
+  },
+  {
+   "label": "revisit",
+   "services": 96,
+   "calls": [
+    "frame",
+    "slot",
+    "due",
+    "outer",
+    "dispatch",
+    "enter6",
+    "initial",
+    "think6",
+    "select",
+    "start",
+    "store:died:6",
+    "wait:died",
+    "step",
+    "motion",
+    "turn",
+    "root",
+    "move",
+    "solve",
+    "solved",
+    "publish",
+    "notify",
+    "api88",
+    "post:groundEntChanged",
+    "offer:died",
+    "offer:two",
+    "offer:one",
+    "touch",
+    "team",
+    "area",
+    "other",
+    "area",
+    "tail",
+    "refresh",
+    "result:0",
+    "link:0x2004e68f",
+    "continue",
+    "api88",
+    "post:noenemy",
+    "offer:four",
+    "stage7",
+    "published",
+    "service146",
+    "slot",
+    "advance",
+    "frame",
+    "queue",
+    "scheduler",
+    "restore:four",
+    "store:four:4",
+    "end:four",
+    "restore:one",
+    "store:one:1",
+    "end:one",
+    "restore:two",
+    "store:two:2",
+    "end:two",
+    "restore:died",
+    "store:died:3",
+    "end:died",
+    "drained",
+    "prepare",
+    "step",
+    "slot",
+    "due",
+    "outer",
+    "dispatch",
+    "think6",
+    "live",
+    "finish",
+    "group",
+    "retire_team",
+    "retired_team",
+    "result:2",
+    "convert_entry"
+   ],
+   "links": [
+    {
+     "sent_team": 2,
+     "cells": [
+      1,
+      17000,
+      500,
+      872415232,
+      0,
+      0
+     ],
+     "clock": [
+      17000,
+      400,
+      17050,
+      17550
+     ],
+     "origin": [
+      1085276160,
+      1085800448,
+      1090519040
+     ],
+     "yaw": 0,
+     "flags": 16,
+     "contents": 33554432,
+     "mode": 4,
+     "ground": 2046,
+     "physical": 2046
+    }
+   ],
+   "initial_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     1069547520,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     0,
+     0,
+     0
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 28,
+    "contents": 33554432,
+    "mode": 0,
+    "ground": 0,
+    "physical": 2047
+   },
+   "use_goal": 0,
+   "physics_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 0,
+    "physical": 2047
+   },
+   "at_notify": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1085276160,
+     1085800448,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "refresh_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1085276160,
+     1085800448,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "trajectory": [
+    1085276160,
+    1085800448,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "current": [
+    1085276160,
+    1085800448,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "think_result": 2,
+   "stage7": {
+    "origin": [
+     1085276160,
+     1085800448,
+     1090519040
+    ],
+    "next": 17050,
+    "frame": 1
+   },
+   "at_convert": {
+    "sent_team": 4,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1085276160,
+     1085800448,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "counts": {
+    "initial": 9,
+    "physics": 2,
+    "refresh": 9,
+    "areas": 2
+   }
+  }
+ ]
+}

@@ -1,0 +1,6852 @@
+{
+ "game": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+ "fixed_engine": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+ "prior_engine": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+ "cases": [
+  {
+   "label": "wake",
+   "time": 0,
+   "before": {
+    "sent_team": 2,
+    "cells": [
+     0,
+     0,
+     0,
+     1069547520,
+     1091567616,
+     3239051264
+    ],
+    "clock": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 28,
+    "contents": 33554432,
+    "mode": 0,
+    "ground": 0,
+    "physical": 2047
+   },
+   "calls": [
+    "outer",
+    "dispatch",
+    "enter6",
+    "initial",
+    "think6",
+    "select",
+    "start",
+    "store:died:6",
+    "wait:died",
+    "step",
+    "motion",
+    "turn",
+    "root",
+    "move",
+    "solve",
+    "solved",
+    "publish",
+    "notify",
+    "api88",
+    "post:groundEntChanged",
+    "offer:died",
+    "offer:two",
+    "offer:one",
+    "touch",
+    "team",
+    "area",
+    "other",
+    "area",
+    "tail",
+    "refresh",
+    "result:0",
+    "link:0x2004e68f",
+    "continue",
+    "api88",
+    "post:noenemy",
+    "offer:four"
+   ],
+   "links": [
+    {
+     "sent_team": 2,
+     "cells": [
+      1,
+      17000,
+      500,
+      872415232,
+      0,
+      0
+     ],
+     "clock": [
+      17000,
+      400,
+      17050,
+      17550
+     ],
+     "origin": [
+      1085276160,
+      1085800448,
+      1090519040
+     ],
+     "yaw": 0,
+     "flags": 16,
+     "contents": 33554432,
+     "mode": 4,
+     "ground": 2046,
+     "physical": 2046
+    }
+   ],
+   "initial_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     1069547520,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     0,
+     0,
+     0
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 28,
+    "contents": 33554432,
+    "mode": 0,
+    "ground": 0,
+    "physical": 2047
+   },
+   "use_goal": 0,
+   "physics_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 0,
+    "physical": 2047
+   },
+   "at_notify": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1085276160,
+     1085800448,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "refresh_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1085276160,
+     1085800448,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "trajectory": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "current": [
+    1085276160,
+    1085800448,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "think_result": 0,
+   "after": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1085276160,
+     1085800448,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "published": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "next": 17050,
+   "stop": "return",
+   "counts": {
+    "initial": 9,
+    "physics": 2,
+    "refresh": 9,
+    "areas": 2
+   },
+   "drain": [
+    "scheduler",
+    "restore:four",
+    "store:four:4",
+    "end:four",
+    "restore:one",
+    "store:one:1",
+    "end:one",
+    "restore:two",
+    "store:two:2",
+    "end:two",
+    "restore:died",
+    "store:died:3",
+    "end:died"
+   ]
+  },
+  {
+   "label": "wake",
+   "time": 50,
+   "before": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1085276160,
+     1085800448,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "calls": [
+    "outer",
+    "dispatch",
+    "think6",
+    "live",
+    "finish",
+    "group",
+    "retire_team",
+    "retired_team",
+    "result:2",
+    "link:0x2004e68f",
+    "convert_entry"
+   ],
+   "links": [
+    {
+     "sent_team": 4,
+     "cells": [
+      1,
+      17000,
+      500,
+      872415232,
+      0,
+      0
+     ],
+     "clock": [
+      17000,
+      400,
+      17050,
+      17550
+     ],
+     "origin": [
+      1085276160,
+      1085800448,
+      1090519040
+     ],
+     "yaw": 0,
+     "flags": 16,
+     "contents": 33554432,
+     "mode": 4,
+     "ground": 2046,
+     "physical": 2046
+    }
+   ],
+   "trajectory": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "current": [
+    1085276160,
+    1085800448,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "think_result": 2,
+   "after": {
+    "sent_team": 4,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1085276160,
+     1085800448,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "published": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "next": 17050,
+   "stop": "before_convert",
+   "counts": {
+    "initial": 0,
+    "physics": 0,
+    "refresh": 0,
+    "areas": 0
+   },
+   "drain": []
+  },
+  {
+   "label": "cancel",
+   "time": 0,
+   "before": {
+    "sent_team": 2,
+    "cells": [
+     0,
+     0,
+     0,
+     1069547520,
+     1091567616,
+     3239051264
+    ],
+    "clock": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 28,
+    "contents": 33554432,
+    "mode": 0,
+    "ground": 0,
+    "physical": 2047
+   },
+   "calls": [
+    "outer",
+    "dispatch",
+    "enter6",
+    "initial",
+    "think6",
+    "select",
+    "start",
+    "store:died:6",
+    "wait:died",
+    "step",
+    "motion",
+    "turn",
+    "root",
+    "move",
+    "solve",
+    "solved",
+    "publish",
+    "notify",
+    "api88",
+    "post:groundEntChanged",
+    "offer:died",
+    "offer:two",
+    "offer:one",
+    "touch",
+    "team",
+    "area",
+    "other",
+    "area",
+    "tail",
+    "refresh",
+    "result:0",
+    "link:0x2004e68f",
+    "continue",
+    "api88",
+    "post:noenemy",
+    "offer:four"
+   ],
+   "links": [
+    {
+     "sent_team": 2,
+     "cells": [
+      1,
+      17000,
+      500,
+      872415232,
+      0,
+      0
+     ],
+     "clock": [
+      17000,
+      400,
+      17050,
+      17550
+     ],
+     "origin": [
+      1085276160,
+      1085800448,
+      1090519040
+     ],
+     "yaw": 0,
+     "flags": 16,
+     "contents": 33554432,
+     "mode": 4,
+     "ground": 2046,
+     "physical": 2046
+    }
+   ],
+   "initial_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     1069547520,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     0,
+     0,
+     0
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 28,
+    "contents": 33554432,
+    "mode": 0,
+    "ground": 0,
+    "physical": 2047
+   },
+   "use_goal": 0,
+   "physics_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 0,
+    "physical": 2047
+   },
+   "at_notify": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1085276160,
+     1085800448,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "refresh_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1085276160,
+     1085800448,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "trajectory": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "current": [
+    1085276160,
+    1085800448,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "think_result": 0,
+   "after": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1085276160,
+     1085800448,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "published": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "next": 17050,
+   "stop": "return",
+   "counts": {
+    "initial": 9,
+    "physics": 2,
+    "refresh": 9,
+    "areas": 2
+   },
+   "drain": [
+    "scheduler",
+    "restore:four",
+    "store:four:4",
+    "end:four",
+    "restore:one",
+    "store:one:1",
+    "end:one",
+    "restore:died",
+    "store:died:3",
+    "end:died"
+   ]
+  },
+  {
+   "label": "cancel",
+   "time": 50,
+   "before": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1085276160,
+     1085800448,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "calls": [
+    "outer",
+    "dispatch",
+    "think6",
+    "live",
+    "finish",
+    "group",
+    "retire_team",
+    "retired_team",
+    "result:2",
+    "link:0x2004e68f",
+    "convert_entry"
+   ],
+   "links": [
+    {
+     "sent_team": 4,
+     "cells": [
+      1,
+      17000,
+      500,
+      872415232,
+      0,
+      0
+     ],
+     "clock": [
+      17000,
+      400,
+      17050,
+      17550
+     ],
+     "origin": [
+      1085276160,
+      1085800448,
+      1090519040
+     ],
+     "yaw": 0,
+     "flags": 16,
+     "contents": 33554432,
+     "mode": 4,
+     "ground": 2046,
+     "physical": 2046
+    }
+   ],
+   "trajectory": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "current": [
+    1085276160,
+    1085800448,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "think_result": 2,
+   "after": {
+    "sent_team": 4,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1085276160,
+     1085800448,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "published": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "next": 17050,
+   "stop": "before_convert",
+   "counts": {
+    "initial": 0,
+    "physics": 0,
+    "refresh": 0,
+    "areas": 0
+   },
+   "drain": []
+  },
+  {
+   "label": "defer",
+   "time": 0,
+   "before": {
+    "sent_team": 2,
+    "cells": [
+     0,
+     0,
+     0,
+     1069547520,
+     1091567616,
+     3239051264
+    ],
+    "clock": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 28,
+    "contents": 33554432,
+    "mode": 0,
+    "ground": 0,
+    "physical": 2047
+   },
+   "calls": [
+    "outer",
+    "dispatch",
+    "enter6",
+    "initial",
+    "think6",
+    "select",
+    "start",
+    "store:died:6",
+    "wait:died",
+    "step",
+    "motion",
+    "turn",
+    "root",
+    "move",
+    "solve",
+    "solved",
+    "publish",
+    "notify",
+    "api88",
+    "post:groundEntChanged",
+    "offer:died",
+    "offer:two",
+    "offer:one",
+    "touch",
+    "team",
+    "area",
+    "other",
+    "area",
+    "tail",
+    "refresh",
+    "result:0",
+    "link:0x2004e68f",
+    "continue",
+    "api88",
+    "post:noenemy",
+    "offer:four"
+   ],
+   "links": [
+    {
+     "sent_team": 2,
+     "cells": [
+      1,
+      17000,
+      500,
+      872415232,
+      0,
+      0
+     ],
+     "clock": [
+      17000,
+      400,
+      17050,
+      17550
+     ],
+     "origin": [
+      1085276160,
+      1085800448,
+      1090519040
+     ],
+     "yaw": 0,
+     "flags": 16,
+     "contents": 33554432,
+     "mode": 4,
+     "ground": 2046,
+     "physical": 2046
+    }
+   ],
+   "initial_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     1069547520,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     0,
+     0,
+     0
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 28,
+    "contents": 33554432,
+    "mode": 0,
+    "ground": 0,
+    "physical": 2047
+   },
+   "use_goal": 0,
+   "physics_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 0,
+    "physical": 2047
+   },
+   "at_notify": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1085276160,
+     1085800448,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "refresh_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1085276160,
+     1085800448,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "trajectory": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "current": [
+    1085276160,
+    1085800448,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "think_result": 0,
+   "after": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1085276160,
+     1085800448,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "published": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "next": 17050,
+   "stop": "return",
+   "counts": {
+    "initial": 9,
+    "physics": 2,
+    "refresh": 9,
+    "areas": 2
+   },
+   "drain": []
+  },
+  {
+   "label": "defer",
+   "time": 50,
+   "before": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1085276160,
+     1085800448,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "calls": [
+    "outer",
+    "dispatch",
+    "think6",
+    "live",
+    "select",
+    "motion",
+    "turn",
+    "root",
+    "move",
+    "solve",
+    "solved",
+    "publish",
+    "touch",
+    "team",
+    "area",
+    "other",
+    "area",
+    "tail",
+    "refresh",
+    "result:0",
+    "link:0x2004e68f",
+    "continue",
+    "api88",
+    "post:noenemy"
+   ],
+   "links": [
+    {
+     "sent_team": 2,
+     "cells": [
+      1,
+      17000,
+      500,
+      872415232,
+      0,
+      0
+     ],
+     "clock": [
+      17000,
+      400,
+      17050,
+      17550
+     ],
+     "origin": [
+      1088421888,
+      1085276160,
+      1090519040
+     ],
+     "yaw": 0,
+     "flags": 16,
+     "contents": 33554432,
+     "mode": 4,
+     "ground": 2046,
+     "physical": 2046
+    }
+   ],
+   "use_goal": 0,
+   "physics_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1085276160,
+     1085800448,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "refresh_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1088421888,
+     1085276160,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "trajectory": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "current": [
+    1088421888,
+    1085276160,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "think_result": 0,
+   "after": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1088421888,
+     1085276160,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "published": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "next": 17100,
+   "stop": "return",
+   "counts": {
+    "initial": 0,
+    "physics": 2,
+    "refresh": 9,
+    "areas": 2
+   },
+   "drain": [
+    "scheduler",
+    "restore:four",
+    "store:four:4",
+    "end:four",
+    "restore:one",
+    "store:one:1",
+    "end:one",
+    "restore:two",
+    "store:two:2",
+    "end:two",
+    "restore:died",
+    "store:died:3",
+    "end:died"
+   ]
+  },
+  {
+   "label": "defer",
+   "time": 100,
+   "before": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1088421888,
+     1085276160,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "calls": [
+    "outer",
+    "dispatch",
+    "think6",
+    "live",
+    "finish",
+    "group",
+    "retire_team",
+    "retired_team",
+    "result:2",
+    "link:0x2004e68f",
+    "convert_entry"
+   ],
+   "links": [
+    {
+     "sent_team": 4,
+     "cells": [
+      1,
+      17000,
+      500,
+      872415232,
+      0,
+      0
+     ],
+     "clock": [
+      17000,
+      400,
+      17050,
+      17550
+     ],
+     "origin": [
+      1088421888,
+      1085276160,
+      1090519040
+     ],
+     "yaw": 0,
+     "flags": 16,
+     "contents": 33554432,
+     "mode": 4,
+     "ground": 2046,
+     "physical": 2046
+    }
+   ],
+   "trajectory": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "current": [
+    1088421888,
+    1085276160,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "think_result": 2,
+   "after": {
+    "sent_team": 4,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1088421888,
+     1085276160,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "published": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "next": 17100,
+   "stop": "before_convert",
+   "counts": {
+    "initial": 0,
+    "physics": 0,
+    "refresh": 0,
+    "areas": 0
+   },
+   "drain": []
+  },
+  {
+   "label": "still",
+   "time": 0,
+   "before": {
+    "sent_team": 2,
+    "cells": [
+     0,
+     0,
+     0,
+     1069547520,
+     1091567616,
+     3239051264
+    ],
+    "clock": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 28,
+    "contents": 33554432,
+    "mode": 0,
+    "ground": 0,
+    "physical": 2046
+   },
+   "calls": [
+    "outer",
+    "dispatch",
+    "enter6",
+    "initial",
+    "think6",
+    "select",
+    "start",
+    "store:died:6",
+    "wait:died",
+    "step",
+    "motion",
+    "turn",
+    "root",
+    "move",
+    "solve",
+    "solved",
+    "publish",
+    "touch",
+    "team",
+    "area",
+    "other",
+    "area",
+    "tail",
+    "refresh",
+    "result:0",
+    "continue",
+    "api88",
+    "post:noenemy",
+    "offer:four"
+   ],
+   "links": [],
+   "initial_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     1069547520,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     0,
+     0,
+     0
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 28,
+    "contents": 33554432,
+    "mode": 0,
+    "ground": 0,
+    "physical": 2046
+   },
+   "use_goal": 0,
+   "refresh_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "trajectory": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "current": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "think_result": 0,
+   "after": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "published": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "next": 17050,
+   "stop": "return",
+   "counts": {
+    "initial": 9,
+    "physics": 0,
+    "refresh": 9,
+    "areas": 2
+   },
+   "drain": [
+    "scheduler",
+    "restore:four",
+    "store:four:4",
+    "end:four"
+   ]
+  },
+  {
+   "label": "still",
+   "time": 50,
+   "before": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "calls": [
+    "outer",
+    "dispatch",
+    "think6",
+    "live",
+    "select",
+    "motion",
+    "turn",
+    "root",
+    "move",
+    "solve",
+    "solved",
+    "publish",
+    "touch",
+    "team",
+    "area",
+    "other",
+    "area",
+    "tail",
+    "refresh",
+    "result:0",
+    "continue",
+    "api88",
+    "post:noenemy"
+   ],
+   "links": [],
+   "use_goal": 0,
+   "refresh_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "trajectory": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "current": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "think_result": 0,
+   "after": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "published": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "next": 17100,
+   "stop": "return",
+   "counts": {
+    "initial": 0,
+    "physics": 0,
+    "refresh": 9,
+    "areas": 2
+   },
+   "drain": [
+    "scheduler"
+   ]
+  },
+  {
+   "label": "still",
+   "time": 100,
+   "before": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "calls": [
+    "outer",
+    "dispatch",
+    "think6",
+    "live",
+    "select",
+    "motion",
+    "turn",
+    "root",
+    "move",
+    "solve",
+    "solved",
+    "publish",
+    "touch",
+    "team",
+    "area",
+    "other",
+    "area",
+    "tail",
+    "refresh",
+    "result:0",
+    "continue",
+    "api88",
+    "post:noenemy"
+   ],
+   "links": [],
+   "use_goal": 0,
+   "refresh_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "trajectory": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "current": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "think_result": 0,
+   "after": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "published": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "next": 17150,
+   "stop": "return",
+   "counts": {
+    "initial": 0,
+    "physics": 0,
+    "refresh": 9,
+    "areas": 2
+   },
+   "drain": [
+    "scheduler"
+   ]
+  },
+  {
+   "label": "still",
+   "time": 150,
+   "before": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "calls": [
+    "outer",
+    "dispatch",
+    "think6",
+    "live",
+    "select",
+    "motion",
+    "turn",
+    "root",
+    "move",
+    "solve",
+    "solved",
+    "publish",
+    "touch",
+    "team",
+    "area",
+    "other",
+    "area",
+    "tail",
+    "refresh",
+    "result:0",
+    "continue",
+    "api88",
+    "post:noenemy"
+   ],
+   "links": [],
+   "use_goal": 0,
+   "refresh_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "trajectory": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "current": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "think_result": 0,
+   "after": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "published": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "next": 17200,
+   "stop": "return",
+   "counts": {
+    "initial": 0,
+    "physics": 0,
+    "refresh": 9,
+    "areas": 2
+   },
+   "drain": [
+    "scheduler"
+   ]
+  },
+  {
+   "label": "still",
+   "time": 200,
+   "before": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "calls": [
+    "outer",
+    "dispatch",
+    "think6",
+    "live",
+    "select",
+    "motion",
+    "turn",
+    "root",
+    "move",
+    "solve",
+    "solved",
+    "publish",
+    "touch",
+    "team",
+    "area",
+    "other",
+    "area",
+    "tail",
+    "refresh",
+    "result:0",
+    "continue",
+    "api88",
+    "post:noenemy"
+   ],
+   "links": [],
+   "use_goal": 0,
+   "refresh_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "trajectory": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "current": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "think_result": 0,
+   "after": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "published": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "next": 17250,
+   "stop": "return",
+   "counts": {
+    "initial": 0,
+    "physics": 0,
+    "refresh": 9,
+    "areas": 2
+   },
+   "drain": [
+    "scheduler"
+   ]
+  },
+  {
+   "label": "still",
+   "time": 250,
+   "before": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "calls": [
+    "outer",
+    "dispatch",
+    "think6",
+    "live",
+    "select",
+    "motion",
+    "turn",
+    "root",
+    "move",
+    "solve",
+    "solved",
+    "publish",
+    "touch",
+    "team",
+    "area",
+    "other",
+    "area",
+    "tail",
+    "refresh",
+    "result:0",
+    "continue",
+    "api88",
+    "post:noenemy"
+   ],
+   "links": [],
+   "use_goal": 0,
+   "refresh_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "trajectory": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "current": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "think_result": 0,
+   "after": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "published": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "next": 17300,
+   "stop": "return",
+   "counts": {
+    "initial": 0,
+    "physics": 0,
+    "refresh": 9,
+    "areas": 2
+   },
+   "drain": [
+    "scheduler"
+   ]
+  },
+  {
+   "label": "still",
+   "time": 300,
+   "before": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "calls": [
+    "outer",
+    "dispatch",
+    "think6",
+    "live",
+    "select",
+    "motion",
+    "turn",
+    "root",
+    "move",
+    "solve",
+    "solved",
+    "publish",
+    "touch",
+    "team",
+    "area",
+    "other",
+    "area",
+    "tail",
+    "refresh",
+    "result:0",
+    "continue",
+    "api88",
+    "post:noenemy"
+   ],
+   "links": [],
+   "use_goal": 0,
+   "refresh_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "trajectory": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "current": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "think_result": 0,
+   "after": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "published": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "next": 17350,
+   "stop": "return",
+   "counts": {
+    "initial": 0,
+    "physics": 0,
+    "refresh": 9,
+    "areas": 2
+   },
+   "drain": [
+    "scheduler"
+   ]
+  },
+  {
+   "label": "still",
+   "time": 350,
+   "before": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "calls": [
+    "outer",
+    "dispatch",
+    "think6",
+    "live",
+    "select",
+    "motion",
+    "turn",
+    "root",
+    "move",
+    "solve",
+    "solved",
+    "publish",
+    "touch",
+    "team",
+    "area",
+    "other",
+    "area",
+    "tail",
+    "refresh",
+    "result:0",
+    "continue",
+    "api88",
+    "post:noenemy"
+   ],
+   "links": [],
+   "use_goal": 0,
+   "refresh_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "trajectory": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "current": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "think_result": 0,
+   "after": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "published": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "next": 17400,
+   "stop": "return",
+   "counts": {
+    "initial": 0,
+    "physics": 0,
+    "refresh": 9,
+    "areas": 2
+   },
+   "drain": [
+    "scheduler"
+   ]
+  },
+  {
+   "label": "still",
+   "time": 400,
+   "before": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "calls": [
+    "outer",
+    "dispatch",
+    "think6",
+    "live",
+    "select",
+    "motion",
+    "turn",
+    "root",
+    "move",
+    "solve",
+    "solved",
+    "publish",
+    "touch",
+    "team",
+    "area",
+    "other",
+    "area",
+    "tail",
+    "refresh",
+    "result:0",
+    "continue",
+    "api88",
+    "post:noenemy"
+   ],
+   "links": [],
+   "use_goal": 0,
+   "refresh_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "trajectory": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "current": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "think_result": 0,
+   "after": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "published": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "next": 17450,
+   "stop": "return",
+   "counts": {
+    "initial": 0,
+    "physics": 0,
+    "refresh": 9,
+    "areas": 2
+   },
+   "drain": [
+    "scheduler"
+   ]
+  },
+  {
+   "label": "still",
+   "time": 450,
+   "before": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "calls": [
+    "outer",
+    "dispatch",
+    "think6",
+    "live",
+    "select",
+    "motion",
+    "turn",
+    "root",
+    "move",
+    "solve",
+    "solved",
+    "publish",
+    "touch",
+    "team",
+    "area",
+    "other",
+    "area",
+    "tail",
+    "refresh",
+    "result:0",
+    "continue",
+    "api88",
+    "post:noenemy"
+   ],
+   "links": [],
+   "use_goal": 0,
+   "refresh_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "trajectory": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "current": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "think_result": 0,
+   "after": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "published": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "next": 17500,
+   "stop": "return",
+   "counts": {
+    "initial": 0,
+    "physics": 0,
+    "refresh": 9,
+    "areas": 2
+   },
+   "drain": [
+    "scheduler"
+   ]
+  },
+  {
+   "label": "still",
+   "time": 500,
+   "before": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "calls": [
+    "outer",
+    "dispatch",
+    "think6",
+    "live",
+    "select",
+    "motion",
+    "turn",
+    "root",
+    "move",
+    "solve",
+    "solved",
+    "publish",
+    "touch",
+    "team",
+    "area",
+    "other",
+    "area",
+    "tail",
+    "refresh",
+    "link:0x200596bc",
+    "result:0",
+    "continue",
+    "api88",
+    "post:noenemy"
+   ],
+   "links": [
+    {
+     "sent_team": 2,
+     "cells": [
+      1,
+      17000,
+      500,
+      872415232,
+      0,
+      0
+     ],
+     "clock": [
+      17000,
+      400,
+      17050,
+      17550
+     ],
+     "origin": [
+      1082130432,
+      1086324736,
+      1090519040
+     ],
+     "yaw": 0,
+     "flags": 16,
+     "contents": 67108864,
+     "mode": 4,
+     "ground": 2046,
+     "physical": 2046
+    }
+   ],
+   "use_goal": 0,
+   "refresh_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "trajectory": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "current": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "think_result": 0,
+   "after": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 67108864,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "published": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "next": 17550,
+   "stop": "return",
+   "counts": {
+    "initial": 0,
+    "physics": 0,
+    "refresh": 9,
+    "areas": 2
+   },
+   "drain": [
+    "scheduler"
+   ]
+  },
+  {
+   "label": "still",
+   "time": 550,
+   "before": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 67108864,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "calls": [
+    "outer",
+    "dispatch",
+    "think6",
+    "live",
+    "select",
+    "motion",
+    "turn",
+    "root",
+    "move",
+    "solve",
+    "solved",
+    "publish",
+    "touch",
+    "team",
+    "area",
+    "other",
+    "area",
+    "tail",
+    "refresh",
+    "link:0x200596bc",
+    "result:0",
+    "continue",
+    "api88",
+    "post:noenemy"
+   ],
+   "links": [
+    {
+     "sent_team": 2,
+     "cells": [
+      1,
+      17000,
+      500,
+      872415232,
+      0,
+      0
+     ],
+     "clock": [
+      17000,
+      400,
+      17050,
+      17550
+     ],
+     "origin": [
+      1082130432,
+      1086324736,
+      1090519040
+     ],
+     "yaw": 0,
+     "flags": 16,
+     "contents": 67108864,
+     "mode": 4,
+     "ground": 2046,
+     "physical": 2046
+    }
+   ],
+   "use_goal": 0,
+   "refresh_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 67108864,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "trajectory": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "current": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "think_result": 0,
+   "after": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 67108864,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "published": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "next": 17600,
+   "stop": "return",
+   "counts": {
+    "initial": 0,
+    "physics": 0,
+    "refresh": 9,
+    "areas": 2
+   },
+   "drain": [
+    "scheduler"
+   ]
+  },
+  {
+   "label": "angle",
+   "time": 0,
+   "before": {
+    "sent_team": 2,
+    "cells": [
+     0,
+     0,
+     0,
+     1069547520,
+     1091567616,
+     3239051264
+    ],
+    "clock": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 28,
+    "contents": 33554432,
+    "mode": 0,
+    "ground": 0,
+    "physical": 2046
+   },
+   "calls": [
+    "outer",
+    "dispatch",
+    "enter6",
+    "initial",
+    "think6",
+    "select",
+    "start",
+    "store:died:6",
+    "wait:died",
+    "step",
+    "motion",
+    "turn",
+    "root",
+    "move",
+    "solve",
+    "solved",
+    "publish",
+    "touch",
+    "team",
+    "area",
+    "other",
+    "area",
+    "tail",
+    "refresh",
+    "result:0",
+    "link:0x2004e68f",
+    "continue",
+    "api88",
+    "post:noenemy",
+    "offer:four"
+   ],
+   "links": [
+    {
+     "sent_team": 2,
+     "cells": [
+      1,
+      17000,
+      500,
+      872415232,
+      0,
+      0
+     ],
+     "clock": [
+      17000,
+      400,
+      17050,
+      17550
+     ],
+     "origin": [
+      1082130432,
+      1086324736,
+      1090519040
+     ],
+     "yaw": 0,
+     "flags": 16,
+     "contents": 33554432,
+     "mode": 4,
+     "ground": 2046,
+     "physical": 2046
+    }
+   ],
+   "initial_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     1069547520,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     0,
+     0,
+     0
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 28,
+    "contents": 33554432,
+    "mode": 0,
+    "ground": 0,
+    "physical": 2046
+   },
+   "use_goal": 0,
+   "refresh_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "trajectory": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    1099431936,
+    0
+   ],
+   "current": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "think_result": 0,
+   "after": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "published": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "next": 17050,
+   "stop": "return",
+   "counts": {
+    "initial": 9,
+    "physics": 0,
+    "refresh": 9,
+    "areas": 2
+   },
+   "drain": [
+    "scheduler",
+    "restore:four",
+    "store:four:4",
+    "end:four"
+   ]
+  },
+  {
+   "label": "angle",
+   "time": 50,
+   "before": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "calls": [
+    "outer",
+    "dispatch",
+    "think6",
+    "live",
+    "select",
+    "motion",
+    "turn",
+    "root",
+    "move",
+    "solve",
+    "solved",
+    "publish",
+    "touch",
+    "team",
+    "area",
+    "other",
+    "area",
+    "tail",
+    "refresh",
+    "result:0",
+    "continue",
+    "api88",
+    "post:noenemy"
+   ],
+   "links": [],
+   "use_goal": 0,
+   "refresh_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "trajectory": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "current": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "think_result": 0,
+   "after": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "published": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "next": 17100,
+   "stop": "return",
+   "counts": {
+    "initial": 0,
+    "physics": 0,
+    "refresh": 9,
+    "areas": 2
+   },
+   "drain": [
+    "scheduler"
+   ]
+  },
+  {
+   "label": "signed_zero",
+   "time": 0,
+   "before": {
+    "sent_team": 2,
+    "cells": [
+     0,
+     0,
+     0,
+     1069547520,
+     1091567616,
+     3239051264
+    ],
+    "clock": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 28,
+    "contents": 33554432,
+    "mode": 0,
+    "ground": 0,
+    "physical": 2046
+   },
+   "calls": [
+    "outer",
+    "dispatch",
+    "enter6",
+    "initial",
+    "think6",
+    "select",
+    "start",
+    "store:died:6",
+    "wait:died",
+    "step",
+    "motion",
+    "turn",
+    "root",
+    "move",
+    "solve",
+    "solved",
+    "publish",
+    "touch",
+    "team",
+    "area",
+    "other",
+    "area",
+    "tail",
+    "refresh",
+    "result:0",
+    "continue",
+    "api88",
+    "post:noenemy",
+    "offer:four"
+   ],
+   "links": [],
+   "initial_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     1069547520,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     0,
+     0,
+     0
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 28,
+    "contents": 33554432,
+    "mode": 0,
+    "ground": 0,
+    "physical": 2046
+   },
+   "use_goal": 0,
+   "refresh_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "trajectory": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    2147483648,
+    0
+   ],
+   "current": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "think_result": 0,
+   "after": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "published": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "next": 17050,
+   "stop": "return",
+   "counts": {
+    "initial": 9,
+    "physics": 0,
+    "refresh": 9,
+    "areas": 2
+   },
+   "drain": [
+    "scheduler",
+    "restore:four",
+    "store:four:4",
+    "end:four"
+   ]
+  },
+  {
+   "label": "land",
+   "time": 0,
+   "before": {
+    "sent_team": 2,
+    "cells": [
+     0,
+     0,
+     0,
+     1069547520,
+     1091567616,
+     3239051264
+    ],
+    "clock": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 28,
+    "contents": 33554432,
+    "mode": 0,
+    "ground": 0,
+    "physical": 2047
+   },
+   "calls": [
+    "outer",
+    "dispatch",
+    "enter6",
+    "initial",
+    "think6",
+    "select",
+    "start",
+    "store:died:6",
+    "wait:died",
+    "step",
+    "motion",
+    "turn",
+    "root",
+    "move",
+    "solve",
+    "solved",
+    "publish",
+    "notify",
+    "api88",
+    "post:groundEntChanged",
+    "offer:died",
+    "offer:two",
+    "offer:one",
+    "touch",
+    "team",
+    "area",
+    "other",
+    "area",
+    "tail",
+    "refresh",
+    "result:0",
+    "continue",
+    "api88",
+    "post:noenemy",
+    "offer:four"
+   ],
+   "links": [],
+   "initial_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     1069547520,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     0,
+     0,
+     0
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 28,
+    "contents": 33554432,
+    "mode": 0,
+    "ground": 0,
+    "physical": 2047
+   },
+   "use_goal": 0,
+   "physics_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 0,
+    "physical": 2047
+   },
+   "at_notify": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "refresh_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "trajectory": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "current": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "think_result": 0,
+   "after": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "published": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "next": 17050,
+   "stop": "return",
+   "counts": {
+    "initial": 9,
+    "physics": 1,
+    "refresh": 9,
+    "areas": 2
+   },
+   "drain": [
+    "scheduler",
+    "restore:four",
+    "store:four:4",
+    "end:four",
+    "restore:one",
+    "store:one:1",
+    "end:one",
+    "restore:two",
+    "store:two:2",
+    "end:two",
+    "restore:died",
+    "store:died:3",
+    "end:died"
+   ]
+  },
+  {
+   "label": "land",
+   "time": 50,
+   "before": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "calls": [
+    "outer",
+    "dispatch",
+    "think6",
+    "live",
+    "finish",
+    "group",
+    "retire_team",
+    "retired_team",
+    "result:2",
+    "convert_entry"
+   ],
+   "links": [],
+   "trajectory": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "current": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "think_result": 2,
+   "after": {
+    "sent_team": 4,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "published": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "next": 17050,
+   "stop": "before_convert",
+   "counts": {
+    "initial": 0,
+    "physics": 0,
+    "refresh": 0,
+    "areas": 0
+   },
+   "drain": []
+  },
+  {
+   "label": "walk",
+   "time": 0,
+   "before": {
+    "sent_team": 2,
+    "cells": [
+     0,
+     0,
+     0,
+     1069547520,
+     1091567616,
+     3239051264
+    ],
+    "clock": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 28,
+    "contents": 33554432,
+    "mode": 0,
+    "ground": 0,
+    "physical": 2046
+   },
+   "calls": [
+    "outer",
+    "dispatch",
+    "enter6",
+    "initial",
+    "think6",
+    "select",
+    "start",
+    "store:died:6",
+    "wait:died",
+    "step",
+    "motion",
+    "turn",
+    "root",
+    "move",
+    "solve",
+    "solved",
+    "publish",
+    "touch",
+    "team",
+    "area",
+    "other",
+    "area",
+    "tail",
+    "refresh",
+    "result:0",
+    "link:0x2004e68f",
+    "continue",
+    "api88",
+    "post:noenemy",
+    "offer:four"
+   ],
+   "links": [
+    {
+     "sent_team": 2,
+     "cells": [
+      1,
+      17000,
+      500,
+      872415232,
+      0,
+      0
+     ],
+     "clock": [
+      17000,
+      400,
+      17050,
+      17550
+     ],
+     "origin": [
+      1085276160,
+      1085800448,
+      1090519040
+     ],
+     "yaw": 0,
+     "flags": 16,
+     "contents": 33554432,
+     "mode": 4,
+     "ground": 2046,
+     "physical": 2046
+    }
+   ],
+   "initial_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     1069547520,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     0,
+     0,
+     0
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 28,
+    "contents": 33554432,
+    "mode": 0,
+    "ground": 0,
+    "physical": 2046
+   },
+   "use_goal": 0,
+   "physics_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1082130432,
+     1086324736,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 0,
+    "physical": 2046
+   },
+   "refresh_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1085276160,
+     1085800448,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "trajectory": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "current": [
+    1085276160,
+    1085800448,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "think_result": 0,
+   "after": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1085276160,
+     1085800448,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "published": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "next": 17050,
+   "stop": "return",
+   "counts": {
+    "initial": 9,
+    "physics": 2,
+    "refresh": 9,
+    "areas": 2
+   },
+   "drain": [
+    "scheduler",
+    "restore:four",
+    "store:four:4",
+    "end:four"
+   ]
+  },
+  {
+   "label": "walk",
+   "time": 50,
+   "before": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1085276160,
+     1085800448,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "calls": [
+    "outer",
+    "dispatch",
+    "think6",
+    "live",
+    "select",
+    "motion",
+    "turn",
+    "root",
+    "move",
+    "solve",
+    "solved",
+    "publish",
+    "touch",
+    "team",
+    "area",
+    "other",
+    "area",
+    "tail",
+    "refresh",
+    "result:0",
+    "link:0x2004e68f",
+    "continue",
+    "api88",
+    "post:noenemy"
+   ],
+   "links": [
+    {
+     "sent_team": 2,
+     "cells": [
+      1,
+      17000,
+      500,
+      872415232,
+      0,
+      0
+     ],
+     "clock": [
+      17000,
+      400,
+      17050,
+      17550
+     ],
+     "origin": [
+      1088421888,
+      1085276160,
+      1090519040
+     ],
+     "yaw": 0,
+     "flags": 16,
+     "contents": 33554432,
+     "mode": 4,
+     "ground": 2046,
+     "physical": 2046
+    }
+   ],
+   "use_goal": 0,
+   "physics_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1085276160,
+     1085800448,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "refresh_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1088421888,
+     1085276160,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "trajectory": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "current": [
+    1088421888,
+    1085276160,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "think_result": 0,
+   "after": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1088421888,
+     1085276160,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "published": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "next": 17100,
+   "stop": "return",
+   "counts": {
+    "initial": 0,
+    "physics": 2,
+    "refresh": 9,
+    "areas": 2
+   },
+   "drain": [
+    "scheduler"
+   ]
+  },
+  {
+   "label": "walk",
+   "time": 100,
+   "before": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1088421888,
+     1085276160,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "calls": [
+    "outer",
+    "dispatch",
+    "think6",
+    "live",
+    "select",
+    "motion",
+    "turn",
+    "root",
+    "move",
+    "solve",
+    "solved",
+    "publish",
+    "touch",
+    "team",
+    "area",
+    "other",
+    "area",
+    "tail",
+    "refresh",
+    "result:0",
+    "link:0x2004e68f",
+    "continue",
+    "api88",
+    "post:noenemy"
+   ],
+   "links": [
+    {
+     "sent_team": 2,
+     "cells": [
+      1,
+      17000,
+      500,
+      872415232,
+      0,
+      0
+     ],
+     "clock": [
+      17000,
+      400,
+      17050,
+      17550
+     ],
+     "origin": [
+      1091043328,
+      1084751872,
+      1090519040
+     ],
+     "yaw": 0,
+     "flags": 16,
+     "contents": 33554432,
+     "mode": 4,
+     "ground": 2046,
+     "physical": 2046
+    }
+   ],
+   "use_goal": 0,
+   "physics_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1088421888,
+     1085276160,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "refresh_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1091043328,
+     1084751872,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "trajectory": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "current": [
+    1091043328,
+    1084751872,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "think_result": 0,
+   "after": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1091043328,
+     1084751872,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "published": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "next": 17150,
+   "stop": "return",
+   "counts": {
+    "initial": 0,
+    "physics": 2,
+    "refresh": 9,
+    "areas": 2
+   },
+   "drain": [
+    "scheduler"
+   ]
+  },
+  {
+   "label": "walk",
+   "time": 150,
+   "before": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1091043328,
+     1084751872,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "calls": [
+    "outer",
+    "dispatch",
+    "think6",
+    "live",
+    "select",
+    "motion",
+    "turn",
+    "root",
+    "move",
+    "solve",
+    "solved",
+    "publish",
+    "touch",
+    "team",
+    "area",
+    "other",
+    "area",
+    "tail",
+    "refresh",
+    "result:0",
+    "link:0x2004e68f",
+    "continue",
+    "api88",
+    "post:noenemy"
+   ],
+   "links": [
+    {
+     "sent_team": 2,
+     "cells": [
+      1,
+      17000,
+      500,
+      872415232,
+      0,
+      0
+     ],
+     "clock": [
+      17000,
+      400,
+      17050,
+      17550
+     ],
+     "origin": [
+      1092616192,
+      1084227584,
+      1090519040
+     ],
+     "yaw": 0,
+     "flags": 16,
+     "contents": 33554432,
+     "mode": 4,
+     "ground": 2046,
+     "physical": 2046
+    }
+   ],
+   "use_goal": 0,
+   "physics_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1091043328,
+     1084751872,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "refresh_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1092616192,
+     1084227584,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "trajectory": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "current": [
+    1092616192,
+    1084227584,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "think_result": 0,
+   "after": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1092616192,
+     1084227584,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "published": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "next": 17200,
+   "stop": "return",
+   "counts": {
+    "initial": 0,
+    "physics": 2,
+    "refresh": 9,
+    "areas": 2
+   },
+   "drain": [
+    "scheduler"
+   ]
+  },
+  {
+   "label": "walk",
+   "time": 200,
+   "before": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1092616192,
+     1084227584,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "calls": [
+    "outer",
+    "dispatch",
+    "think6",
+    "live",
+    "select",
+    "motion",
+    "turn",
+    "root",
+    "move",
+    "solve",
+    "solved",
+    "publish",
+    "touch",
+    "team",
+    "area",
+    "other",
+    "area",
+    "tail",
+    "refresh",
+    "result:0",
+    "link:0x2004e68f",
+    "continue",
+    "api88",
+    "post:noenemy"
+   ],
+   "links": [
+    {
+     "sent_team": 2,
+     "cells": [
+      1,
+      17000,
+      500,
+      872415232,
+      0,
+      0
+     ],
+     "clock": [
+      17000,
+      400,
+      17050,
+      17550
+     ],
+     "origin": [
+      1094189056,
+      1083703296,
+      1090519040
+     ],
+     "yaw": 0,
+     "flags": 16,
+     "contents": 33554432,
+     "mode": 4,
+     "ground": 2046,
+     "physical": 2046
+    }
+   ],
+   "use_goal": 0,
+   "physics_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1092616192,
+     1084227584,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "refresh_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1094189056,
+     1083703296,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "trajectory": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "current": [
+    1094189056,
+    1083703296,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "think_result": 0,
+   "after": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1094189056,
+     1083703296,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "published": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "next": 17250,
+   "stop": "return",
+   "counts": {
+    "initial": 0,
+    "physics": 2,
+    "refresh": 9,
+    "areas": 2
+   },
+   "drain": [
+    "scheduler"
+   ]
+  },
+  {
+   "label": "walk",
+   "time": 250,
+   "before": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1094189056,
+     1083703296,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "calls": [
+    "outer",
+    "dispatch",
+    "think6",
+    "live",
+    "select",
+    "motion",
+    "turn",
+    "root",
+    "move",
+    "solve",
+    "solved",
+    "publish",
+    "touch",
+    "team",
+    "area",
+    "other",
+    "area",
+    "tail",
+    "refresh",
+    "result:0",
+    "link:0x2004e68f",
+    "continue",
+    "api88",
+    "post:noenemy"
+   ],
+   "links": [
+    {
+     "sent_team": 2,
+     "cells": [
+      1,
+      17000,
+      500,
+      872415232,
+      0,
+      0
+     ],
+     "clock": [
+      17000,
+      400,
+      17050,
+      17550
+     ],
+     "origin": [
+      1095761920,
+      1083179008,
+      1090519040
+     ],
+     "yaw": 0,
+     "flags": 16,
+     "contents": 33554432,
+     "mode": 4,
+     "ground": 2046,
+     "physical": 2046
+    }
+   ],
+   "use_goal": 0,
+   "physics_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1094189056,
+     1083703296,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "refresh_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1095761920,
+     1083179008,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "trajectory": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "current": [
+    1095761920,
+    1083179008,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "think_result": 0,
+   "after": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1095761920,
+     1083179008,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "published": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "next": 17300,
+   "stop": "return",
+   "counts": {
+    "initial": 0,
+    "physics": 2,
+    "refresh": 9,
+    "areas": 2
+   },
+   "drain": [
+    "scheduler"
+   ]
+  },
+  {
+   "label": "walk",
+   "time": 300,
+   "before": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1095761920,
+     1083179008,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "calls": [
+    "outer",
+    "dispatch",
+    "think6",
+    "live",
+    "select",
+    "motion",
+    "turn",
+    "root",
+    "move",
+    "solve",
+    "solved",
+    "publish",
+    "touch",
+    "team",
+    "area",
+    "other",
+    "area",
+    "tail",
+    "refresh",
+    "result:0",
+    "link:0x2004e68f",
+    "continue",
+    "api88",
+    "post:noenemy"
+   ],
+   "links": [
+    {
+     "sent_team": 2,
+     "cells": [
+      1,
+      17000,
+      500,
+      872415232,
+      0,
+      0
+     ],
+     "clock": [
+      17000,
+      400,
+      17050,
+      17550
+     ],
+     "origin": [
+      1097334784,
+      1082654720,
+      1090519040
+     ],
+     "yaw": 0,
+     "flags": 16,
+     "contents": 33554432,
+     "mode": 4,
+     "ground": 2046,
+     "physical": 2046
+    }
+   ],
+   "use_goal": 0,
+   "physics_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1095761920,
+     1083179008,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "refresh_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1097334784,
+     1082654720,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "trajectory": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "current": [
+    1097334784,
+    1082654720,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "think_result": 0,
+   "after": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1097334784,
+     1082654720,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "published": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "next": 17350,
+   "stop": "return",
+   "counts": {
+    "initial": 0,
+    "physics": 2,
+    "refresh": 9,
+    "areas": 2
+   },
+   "drain": [
+    "scheduler"
+   ]
+  },
+  {
+   "label": "walk",
+   "time": 350,
+   "before": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1097334784,
+     1082654720,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "calls": [
+    "outer",
+    "dispatch",
+    "think6",
+    "live",
+    "select",
+    "motion",
+    "turn",
+    "root",
+    "move",
+    "solve",
+    "solved",
+    "publish",
+    "touch",
+    "team",
+    "area",
+    "other",
+    "area",
+    "tail",
+    "refresh",
+    "result:0",
+    "link:0x2004e68f",
+    "continue",
+    "api88",
+    "post:noenemy"
+   ],
+   "links": [
+    {
+     "sent_team": 2,
+     "cells": [
+      1,
+      17000,
+      500,
+      872415232,
+      0,
+      0
+     ],
+     "clock": [
+      17000,
+      400,
+      17050,
+      17550
+     ],
+     "origin": [
+      1098907648,
+      1082130432,
+      1090519040
+     ],
+     "yaw": 0,
+     "flags": 16,
+     "contents": 33554432,
+     "mode": 4,
+     "ground": 2046,
+     "physical": 2046
+    }
+   ],
+   "use_goal": 0,
+   "physics_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1097334784,
+     1082654720,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "refresh_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1098907648,
+     1082130432,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "trajectory": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "current": [
+    1098907648,
+    1082130432,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "think_result": 0,
+   "after": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1098907648,
+     1082130432,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "published": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "next": 17400,
+   "stop": "return",
+   "counts": {
+    "initial": 0,
+    "physics": 2,
+    "refresh": 9,
+    "areas": 2
+   },
+   "drain": [
+    "scheduler"
+   ]
+  },
+  {
+   "label": "walk",
+   "time": 400,
+   "before": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1098907648,
+     1082130432,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "calls": [
+    "outer",
+    "dispatch",
+    "think6",
+    "live",
+    "select",
+    "motion",
+    "turn",
+    "root",
+    "move",
+    "solve",
+    "solved",
+    "publish",
+    "touch",
+    "team",
+    "area",
+    "other",
+    "area",
+    "tail",
+    "refresh",
+    "result:0",
+    "link:0x2004e68f",
+    "continue",
+    "api88",
+    "post:noenemy"
+   ],
+   "links": [
+    {
+     "sent_team": 2,
+     "cells": [
+      1,
+      17000,
+      500,
+      872415232,
+      0,
+      0
+     ],
+     "clock": [
+      17000,
+      400,
+      17050,
+      17550
+     ],
+     "origin": [
+      1099694080,
+      1081081856,
+      1090519040
+     ],
+     "yaw": 0,
+     "flags": 16,
+     "contents": 33554432,
+     "mode": 4,
+     "ground": 2046,
+     "physical": 2046
+    }
+   ],
+   "use_goal": 0,
+   "physics_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1098907648,
+     1082130432,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "refresh_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1099694080,
+     1081081856,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "trajectory": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "current": [
+    1099694080,
+    1081081856,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "think_result": 0,
+   "after": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1099694080,
+     1081081856,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "published": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "next": 17450,
+   "stop": "return",
+   "counts": {
+    "initial": 0,
+    "physics": 2,
+    "refresh": 9,
+    "areas": 2
+   },
+   "drain": [
+    "scheduler"
+   ]
+  },
+  {
+   "label": "walk",
+   "time": 450,
+   "before": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1099694080,
+     1081081856,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "calls": [
+    "outer",
+    "dispatch",
+    "think6",
+    "live",
+    "select",
+    "motion",
+    "turn",
+    "root",
+    "move",
+    "solve",
+    "solved",
+    "publish",
+    "touch",
+    "team",
+    "area",
+    "other",
+    "area",
+    "tail",
+    "refresh",
+    "result:0",
+    "link:0x2004e68f",
+    "continue",
+    "api88",
+    "post:noenemy"
+   ],
+   "links": [
+    {
+     "sent_team": 2,
+     "cells": [
+      1,
+      17000,
+      500,
+      872415232,
+      0,
+      0
+     ],
+     "clock": [
+      17000,
+      400,
+      17050,
+      17550
+     ],
+     "origin": [
+      1100480512,
+      1080033280,
+      1090519040
+     ],
+     "yaw": 0,
+     "flags": 16,
+     "contents": 33554432,
+     "mode": 4,
+     "ground": 2046,
+     "physical": 2046
+    }
+   ],
+   "use_goal": 0,
+   "physics_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1099694080,
+     1081081856,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "refresh_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1100480512,
+     1080033280,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "trajectory": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "current": [
+    1100480512,
+    1080033280,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "think_result": 0,
+   "after": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1100480512,
+     1080033280,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "published": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "next": 17500,
+   "stop": "return",
+   "counts": {
+    "initial": 0,
+    "physics": 2,
+    "refresh": 9,
+    "areas": 2
+   },
+   "drain": [
+    "scheduler"
+   ]
+  },
+  {
+   "label": "walk",
+   "time": 500,
+   "before": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1100480512,
+     1080033280,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "calls": [
+    "outer",
+    "dispatch",
+    "think6",
+    "live",
+    "select",
+    "motion",
+    "turn",
+    "root",
+    "move",
+    "solve",
+    "solved",
+    "publish",
+    "touch",
+    "team",
+    "area",
+    "other",
+    "area",
+    "tail",
+    "refresh",
+    "link:0x200596bc",
+    "result:0",
+    "link:0x2004e68f",
+    "continue",
+    "api88",
+    "post:noenemy"
+   ],
+   "links": [
+    {
+     "sent_team": 2,
+     "cells": [
+      1,
+      17000,
+      500,
+      872415232,
+      0,
+      0
+     ],
+     "clock": [
+      17000,
+      400,
+      17050,
+      17550
+     ],
+     "origin": [
+      1101266944,
+      1078984704,
+      1090519040
+     ],
+     "yaw": 0,
+     "flags": 16,
+     "contents": 67108864,
+     "mode": 4,
+     "ground": 2046,
+     "physical": 2046
+    },
+    {
+     "sent_team": 2,
+     "cells": [
+      1,
+      17000,
+      500,
+      872415232,
+      0,
+      0
+     ],
+     "clock": [
+      17000,
+      400,
+      17050,
+      17550
+     ],
+     "origin": [
+      1101266944,
+      1078984704,
+      1090519040
+     ],
+     "yaw": 0,
+     "flags": 16,
+     "contents": 67108864,
+     "mode": 4,
+     "ground": 2046,
+     "physical": 2046
+    }
+   ],
+   "use_goal": 0,
+   "physics_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1100480512,
+     1080033280,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "refresh_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1101266944,
+     1078984704,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 33554432,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "trajectory": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "current": [
+    1101266944,
+    1078984704,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "think_result": 0,
+   "after": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1101266944,
+     1078984704,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 67108864,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "published": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "next": 17550,
+   "stop": "return",
+   "counts": {
+    "initial": 0,
+    "physics": 2,
+    "refresh": 9,
+    "areas": 2
+   },
+   "drain": [
+    "scheduler"
+   ]
+  },
+  {
+   "label": "walk",
+   "time": 550,
+   "before": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1101266944,
+     1078984704,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 67108864,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "calls": [
+    "outer",
+    "dispatch",
+    "think6",
+    "live",
+    "select",
+    "motion",
+    "turn",
+    "root",
+    "move",
+    "solve",
+    "solved",
+    "publish",
+    "touch",
+    "team",
+    "area",
+    "other",
+    "area",
+    "tail",
+    "refresh",
+    "link:0x200596bc",
+    "result:0",
+    "link:0x2004e68f",
+    "continue",
+    "api88",
+    "post:noenemy"
+   ],
+   "links": [
+    {
+     "sent_team": 2,
+     "cells": [
+      1,
+      17000,
+      500,
+      872415232,
+      0,
+      0
+     ],
+     "clock": [
+      17000,
+      400,
+      17050,
+      17550
+     ],
+     "origin": [
+      1102053376,
+      1077936128,
+      1090519040
+     ],
+     "yaw": 0,
+     "flags": 16,
+     "contents": 67108864,
+     "mode": 4,
+     "ground": 2046,
+     "physical": 2046
+    },
+    {
+     "sent_team": 2,
+     "cells": [
+      1,
+      17000,
+      500,
+      872415232,
+      0,
+      0
+     ],
+     "clock": [
+      17000,
+      400,
+      17050,
+      17550
+     ],
+     "origin": [
+      1102053376,
+      1077936128,
+      1090519040
+     ],
+     "yaw": 0,
+     "flags": 16,
+     "contents": 67108864,
+     "mode": 4,
+     "ground": 2046,
+     "physical": 2046
+    }
+   ],
+   "use_goal": 0,
+   "physics_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1101266944,
+     1078984704,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 67108864,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "refresh_visible": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1102053376,
+     1077936128,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 67108864,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "trajectory": [
+    1082130432,
+    1086324736,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "current": [
+    1102053376,
+    1077936128,
+    1090519040,
+    0,
+    0,
+    0
+   ],
+   "think_result": 0,
+   "after": {
+    "sent_team": 2,
+    "cells": [
+     1,
+     17000,
+     500,
+     872415232,
+     0,
+     0
+    ],
+    "clock": [
+     17000,
+     400,
+     17050,
+     17550
+    ],
+    "origin": [
+     1102053376,
+     1077936128,
+     1090519040
+    ],
+    "yaw": 0,
+    "flags": 16,
+    "contents": 67108864,
+    "mode": 4,
+    "ground": 2046,
+    "physical": 2046
+   },
+   "published": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "next": 17600,
+   "stop": "return",
+   "counts": {
+    "initial": 0,
+    "physics": 2,
+    "refresh": 9,
+    "areas": 2
+   },
+   "drain": [
+    "scheduler"
+   ]
+  }
+ ]
+}
