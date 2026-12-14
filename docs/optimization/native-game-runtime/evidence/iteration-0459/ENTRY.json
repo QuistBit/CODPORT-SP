@@ -1,0 +1,88 @@
+{
+  "experiment": "E0461",
+  "status": "RUNTIME_PREPARATION_STOPPED_SETHINTSTRING_1120",
+  "source_head": "32e2175b50778c1f34a2db1434eba13cc724b2cc",
+  "active_src": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "candidate_set": {
+    "bytes": 243925,
+    "sha256": "1672204c3d47d332ed8e4d34f08315a003e06e5bd79537e2d2d37a7c944eea43"
+  },
+  "runtime_inputs": {
+    "WolfSP.exe": {
+      "bytes": 2051584,
+      "sha256": "1f3bacaaba86861967f156fb23f9f96273c873edbc60bdf608091947eefdf3cf"
+    },
+    "qagamex86.dll": {
+      "bytes": 4291584,
+      "sha256": "607ce87fb793bccda93f95fe06b609eddd8d19f7a0d07d18f19f5ef978f7c409"
+    },
+    "cgamex86.dll": {
+      "bytes": 1223680,
+      "sha256": "f61a562d53a0a5dd14d69a91a1d90b20a615d9379266741137ebade2bdfd8717"
+    },
+    "uix86.dll": {
+      "bytes": 319488,
+      "sha256": "26e39d6840859ba032a858f825c462916dfa5d5e19b7e168f4b0e64a987194a3"
+    }
+  },
+  "game_module_observed_in_process": true,
+  "cgame_module_observed": false,
+  "markers": [
+    {
+      "line": 239,
+      "marker": "[Campaign R47E] native map profile=pathfinder epoch=1"
+    },
+    {
+      "line": 246,
+      "marker": "[Actor catalog] selected prefix, direct start and explicit stop before link"
+    },
+    {
+      "line": 250,
+      "marker": "[GSC R76] program compiled before BSP allocation epoch=1 id=1"
+    },
+    {
+      "line": 291,
+      "marker": "[612 clip storage] sealed 5995648 bytes for current map"
+    },
+    {
+      "line": 566,
+      "marker": "[Actor catalog] resources=1 peer=1 verified=1 mapProgram=1 legacy=0 clips=263"
+    },
+    {
+      "line": 567,
+      "marker": "[Actor catalog] prepared=0 epoch=1 id=1 early=1 program=1 source=6 declared=2077 runtime=0 namespace=0 definition=0 nodes=0 rows=0"
+    },
+    {
+      "line": 571,
+      "marker": "[GSC R203] prefix intake: placed=1 declarations=1; hidden pending originals, controller/publication held"
+    },
+    {
+      "line": 576,
+      "marker": "[GSC R70] runtime preparation failed: maps/pathfinder line 1120: unsupported receiver method/thread setHintString"
+    }
+  ],
+  "scope": "Isolated startup. No prepared Actor VM or root execution. No natural transition.",
+  "unchanged_and_reaped": {
+    "owned_child_reaped": true,
+    "original_assets_unchanged": true,
+    "original_runtime_unchanged": true,
+    "runtime_unchanged": true,
+    "steam_inputs_unchanged": true,
+    "mesa_inputs_unchanged": true
+  },
+  "stop": "owned supervisor request",
+  "private_artifact_hashes": {
+    "console": {
+      "bytes": 63241,
+      "sha256": "0219043dc90072fd0409cb97408a0a87337b9ea953af307997dbc84d98f36085"
+    },
+    "supervisor": {
+      "bytes": 33923,
+      "sha256": "108c8adcc8a3a0f49b628952782b2dcf98d172d8dce6ccd744367d5d107b7b70"
+    },
+    "inventory_output": {
+      "bytes": 2354,
+      "sha256": "a4628b050a1174f6db5bd2723a3ee6e0e5269dc825f8892ec34caf04886d90b6"
+    }
+  }
+}

@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 458,
+  "last_completed_development_iteration": 459,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 394,
+    "completed_iterations_since_anchor": 395,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,28 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 459,
+    "experiment": "E0461",
+    "status": "UNAPPLIED_DIRECT_RUNTIME_PREPARATION_STOPPED_SETHINTSTRING_1120",
+    "map_loaded": true,
+    "original_script_started": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "maps/pathfinder:1120 unsupported receiver setHintString",
+    "evidence": "evidence/iteration-0459/ENTRY.json"
+  },
+  "pathfinder_start_e0429": {
+    "iteration": 427,
+    "experiment": "E0429",
+    "status": "UNAPPLIED_DIRECT_RUNTIME_PREPARATION_STOPPED_LINKTO_840",
+    "map_loaded": true,
+    "original_script_started": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "maps/pathfinder:840 unsupported receiver linkto",
+    "evidence": "evidence/iteration-0427/joint/ENTRY.json"
+  },
+  "pathfinder_start_e0419": {
     "iteration": 417,
     "experiment": "E0419",
     "status": "UNAPPLIED_DIRECT_RUNTIME_PREPARATION_STOPPED_SCRIPTED_14",
@@ -224,6 +246,166 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_common_link_and_hint": {
+    "iteration": 459,
+    "experiment": "E0461",
+    "status": "UNAPPLIED_COMMON_LINK_SELECTION_PATHFINDER_HINT_1120",
+    "evidence": "evidence/iteration-0459/README.md",
+    "base": "E0460",
+    "source_set": {
+      "bytes": 243925,
+      "sha256": "1672204c3d47d332ed8e4d34f08315a003e06e5bd79537e2d2d37a7c944eea43"
+    },
+    "components": {
+      "paired-asan": {
+        "binary": {
+          "bytes": 2617344,
+          "sha256": "6dfd798f7300652f29e42ca53006f50d95de185e436d904ab52a88eae911c6c8"
+        },
+        "compile": {
+          "bytes": 2053,
+          "sha256": "951d7219003b34712a6be3195c05043a88eee9e5e4a88a160e3c93c77c536455"
+        },
+        "count": 485,
+        "inputs": {
+          "bytes": 78575,
+          "sha256": "6b25c645f712ddc75c9a932573084a701dee155e843c1125f107f2fc5e226976"
+        },
+        "output": {
+          "bytes": 1811,
+          "sha256": "f27818670f28031bb0da919ac5355094c6538cf6aa8c7d61f850e1ddd6ed1244"
+        },
+        "players": {
+          "bytes": 316736,
+          "sha256": "74866e4bb5afc13a0f1c2094ff2be74915a62cbb81b612ce9bf181ab6c989c41"
+        },
+        "records": {
+          "bytes": 34816,
+          "sha256": "07742df92b2ccdbfdacd42ab1c26828925bae38afbf56b195d542500162847ce"
+        },
+        "warnings": 7
+      },
+      "paired-plain": {
+        "binary": {
+          "bytes": 1324032,
+          "sha256": "b6f9259a54945b218278e1b626d58f71ca64a4224a4f08c685248beb9cb5e374"
+        },
+        "compile": {
+          "bytes": 2053,
+          "sha256": "951d7219003b34712a6be3195c05043a88eee9e5e4a88a160e3c93c77c536455"
+        },
+        "count": 485,
+        "inputs": {
+          "bytes": 78575,
+          "sha256": "6b25c645f712ddc75c9a932573084a701dee155e843c1125f107f2fc5e226976"
+        },
+        "output": {
+          "bytes": 1811,
+          "sha256": "f27818670f28031bb0da919ac5355094c6538cf6aa8c7d61f850e1ddd6ed1244"
+        },
+        "players": {
+          "bytes": 316736,
+          "sha256": "74866e4bb5afc13a0f1c2094ff2be74915a62cbb81b612ce9bf181ab6c989c41"
+        },
+        "records": {
+          "bytes": 34816,
+          "sha256": "07742df92b2ccdbfdacd42ab1c26828925bae38afbf56b195d542500162847ce"
+        },
+        "warnings": 7
+      }
+    },
+    "observed": {
+      "backends": 2,
+      "per_backend": {
+        "detach_wakes": 1,
+        "end_wakes": [
+          1,
+          0
+        ],
+        "linked_origin_frames": 99,
+        "linked_player_frames": 99,
+        "player_snapshots": 101,
+        "requests": 6,
+        "start": 17000,
+        "unchanged_record_turns": 136,
+        "unlink": 21950
+      }
+    },
+    "build": {
+      "total_units": 60,
+      "warnings": 2090,
+      "abi": [
+        85,
+        61
+      ],
+      "protocol": 60,
+      "artifacts": {
+        "WolfSP.exe": {
+          "bytes": 2051584,
+          "sha256": "1f3bacaaba86861967f156fb23f9f96273c873edbc60bdf608091947eefdf3cf"
+        },
+        "cgamex86.dll": {
+          "bytes": 1223680,
+          "sha256": "f61a562d53a0a5dd14d69a91a1d90b20a615d9379266741137ebade2bdfd8717"
+        },
+        "qagamex86.dll": {
+          "bytes": 4291584,
+          "sha256": "607ce87fb793bccda93f95fe06b609eddd8d19f7a0d07d18f19f5ef978f7c409"
+        },
+        "uix86.dll": {
+          "bytes": 319488,
+          "sha256": "26e39d6840859ba032a858f825c462916dfa5d5e19b7e168f4b0e64a987194a3"
+        }
+      }
+    },
+    "isolated_pathfinder": {
+      "status": "RUNTIME_PREPARATION_STOPPED_SETHINTSTRING_1120",
+      "checks": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "marker": {
+        "line": 576,
+        "marker": "[GSC R70] runtime preparation failed: maps/pathfinder line 1120: unsupported receiver method/thread setHintString"
+      },
+      "game_observed": true,
+      "cgame_observed": false,
+      "admitted": [
+        {
+          "source": 1120,
+          "bsp_ordinal": 1560,
+          "inline": 45,
+          "live_slot": 287,
+          "console": 284
+        },
+        {
+          "source": 1223,
+          "bsp_ordinal": 467,
+          "inline": 27,
+          "live_slot": 185,
+          "console": 265
+        }
+      ]
+    },
+    "reference": {
+      "game": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+      "cgame": "6e51c61f3780654cbaecdef149810ccf3ab665aaeafa5ae75a13f714abc0f29b",
+      "command_cases": 21,
+      "publication_cases": 9,
+      "capacity": 32,
+      "base": 975
+    },
+    "controlled": "Synthetic linked VM program. Real map stopped before prepared=1. Original GAME getters, candidates and configstrings controlled. CGAME received three copied fields. No live visibility, original ENGINE transport, or FPS result.",
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "pathfinder_main": false,
+    "next": "ORIGINAL_HINT_KIND_AND_SHARED_TRIGGER_ACTOR_MESSAGE_PROVIDER"
   },
   "latest_script_record_visit": {
     "iteration": 458,

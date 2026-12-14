@@ -1,0 +1,188 @@
+{
+  "game": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "handler": "20033b50",
+  "format": "20030220",
+  "pool": "20033a80",
+  "config_base": 975,
+  "capacity": 32,
+  "examples": [
+    "KEY_ONE\u0015",
+    "KEY_TWO\u0015",
+    "key_two\u0015",
+    "KEY_ONE\u0014KEY_TWO\u0015",
+    "KEY_ONE\u001512\u0014KEY_TWO\u0015",
+    "plain",
+    "\u001512",
+    "-\u0015"
+  ],
+  "cases": [
+    {
+      "case": "wrong_owner",
+      "receiver": "other",
+      "reads": 0,
+      "writes": 0,
+      "index": null,
+      "error": "owner"
+    },
+    {
+      "case": "initial",
+      "receiver": "trigger",
+      "reads": 1,
+      "writes": 1,
+      "index": 0,
+      "error": null
+    },
+    {
+      "case": "shared",
+      "receiver": "actor",
+      "reads": 1,
+      "writes": 0,
+      "index": 0,
+      "error": null
+    },
+    {
+      "case": "actor_write",
+      "receiver": "actor",
+      "reads": 2,
+      "writes": 1,
+      "index": 1,
+      "error": null
+    },
+    {
+      "case": "trigger_precedence",
+      "receiver": "both",
+      "reads": 2,
+      "writes": 0,
+      "index": 1,
+      "error": null
+    },
+    {
+      "case": "clear_first_empty",
+      "receiver": "trigger",
+      "reads": 0,
+      "writes": 0,
+      "index": -1,
+      "error": null
+    },
+    {
+      "case": "clear_actor",
+      "receiver": "actor",
+      "reads": 0,
+      "writes": 0,
+      "index": -1,
+      "error": null
+    },
+    {
+      "case": "still_present",
+      "receiver": "trigger",
+      "reads": 2,
+      "writes": 0,
+      "index": 1,
+      "error": null
+    },
+    {
+      "case": "different_case",
+      "receiver": "trigger",
+      "reads": 3,
+      "writes": 1,
+      "index": 2,
+      "error": null
+    },
+    {
+      "case": "two_keys",
+      "receiver": "trigger",
+      "reads": 4,
+      "writes": 1,
+      "index": 3,
+      "error": null
+    },
+    {
+      "case": "mixed",
+      "receiver": "actor",
+      "reads": 5,
+      "writes": 1,
+      "index": 4,
+      "error": null
+    },
+    {
+      "case": "literal",
+      "receiver": "actor",
+      "reads": 6,
+      "writes": 1,
+      "index": 5,
+      "error": null
+    },
+    {
+      "case": "literal_numbers",
+      "receiver": "trigger",
+      "reads": 7,
+      "writes": 1,
+      "index": 6,
+      "error": null
+    },
+    {
+      "case": "invalid_key",
+      "receiver": "trigger",
+      "reads": 0,
+      "writes": 0,
+      "index": null,
+      "error": "arg"
+    },
+    {
+      "case": "control",
+      "receiver": "trigger",
+      "reads": 0,
+      "writes": 0,
+      "index": null,
+      "error": "arg"
+    },
+    {
+      "case": "one_char_key",
+      "receiver": "trigger",
+      "reads": 8,
+      "writes": 1,
+      "index": 7,
+      "error": null
+    },
+    {
+      "case": "reserved_terminator",
+      "receiver": "trigger",
+      "reads": 9,
+      "writes": 1,
+      "index": 8,
+      "error": null
+    },
+    {
+      "case": "overflow",
+      "receiver": "trigger",
+      "reads": 0,
+      "writes": 0,
+      "index": null,
+      "error": "arg"
+    },
+    {
+      "case": "last_existing",
+      "receiver": "actor",
+      "reads": 32,
+      "writes": 0,
+      "index": 31,
+      "error": null
+    },
+    {
+      "case": "exhausted",
+      "receiver": "trigger",
+      "reads": 32,
+      "writes": 0,
+      "index": null,
+      "error": "pool"
+    },
+    {
+      "case": "first_gap",
+      "receiver": "trigger",
+      "reads": 3,
+      "writes": 1,
+      "index": 2,
+      "error": null
+    }
+  ]
+}
