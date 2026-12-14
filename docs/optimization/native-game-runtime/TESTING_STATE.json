@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 478,
+  "last_completed_development_iteration": 479,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 414,
+    "completed_iterations_since_anchor": 415,
     "next_full_training_window": [
       70,
       72
@@ -257,6 +257,118 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_map_actor_validation": {
+    "iteration": 479,
+    "experiment": "E0481",
+    "status": "UNAPPLIED_MAP_BANK_READY_ACTOR_GENERIC_VALIDATE_REFUSED_BEFORE_INVOKE",
+    "evidence": "evidence/iteration-0479/README.md",
+    "base": "E0471",
+    "source_set": {
+      "bytes": 246226,
+      "sha256": "85bee67334bc552b77bcc197deee224958974163281b530be2eb2f0ceca8ccc0"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 6131712,
+          "sha256": "235e7a182ad9227e55542f670d0c7dcd363f799ede736ca3a823b3de4873d264"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 6,
+          "C4102": 2070,
+          "C4244": 2,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 663673,
+          "sha256": "85231d9f2376648f311a17d61e53220de57b719edc74a23a5c75282081e35703"
+        },
+        "count": 747,
+        "inputs": {
+          "bytes": 122402,
+          "sha256": "96eebf5a244cd8f771bf95fd944aeb17e133df58715439b1398849264df28c49"
+        },
+        "output": {
+          "bytes": 1930,
+          "sha256": "49bb78273764dd948e06280a07b4e641ed4f323d2415d4e55dba33fe70ebd875"
+        },
+        "resources": {
+          "bytes": 1475285,
+          "cases": 8,
+          "reads": 263,
+          "sequence": "fffca0ec47a48f1350008efd79c4c5f38872ebc217e95258334282b158e0fe11",
+          "unique": 263
+        },
+        "warnings": 2087
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4241920,
+          "sha256": "bd4e29fecd8ba7f7f78c9e75a6b138be14deedac6c8483c3e69541f32ed636db"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 6,
+          "C4102": 2070,
+          "C4244": 2,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 661753,
+          "sha256": "bac651e0c36812abcf4899436b946284636ea38c91087686a019b94ada9e5c7a"
+        },
+        "count": 747,
+        "inputs": {
+          "bytes": 122402,
+          "sha256": "96eebf5a244cd8f771bf95fd944aeb17e133df58715439b1398849264df28c49"
+        },
+        "output": {
+          "bytes": 1930,
+          "sha256": "49bb78273764dd948e06280a07b4e641ed4f323d2415d4e55dba33fe70ebd875"
+        },
+        "resources": {
+          "bytes": 1475285,
+          "cases": 8,
+          "reads": 263,
+          "sequence": "fffca0ec47a48f1350008efd79c4c5f38872ebc217e95258334282b158e0fe11",
+          "unique": 263
+        },
+        "warnings": 2083
+      }
+    },
+    "observed": {
+      "constructed_entry_attempts": 8,
+      "diagnostic_main_attempts": 4,
+      "diagnostic_waiting_controls": 2,
+      "hooks": 8,
+      "invocations": 0,
+      "live_validation_refusals": 6,
+      "loaded_clips_each": 263,
+      "placed_init_attempts": 6,
+      "placed_init_returns": 4,
+      "sessions": 8,
+      "setanim_ordinal": 273,
+      "trees_created": 0,
+      "vm_backends": 2
+    },
+    "reuse": "iteration-0469/candidate-src, 56 game-fields objects and E0420 resources",
+    "controlled": "Diagnostic aitype, placed INIT and root, one staged Actor, controlled map inputs, real GAME map loaders and validator. No activation or mission playback.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": false,
+    "pathfinder_main": false,
+    "next": "MAP_VALIDATION_LIFETIME_VS_INVOKE_AND_FRAME_OWNERS"
   },
   "latest_body_catalog": {
     "iteration": 478,
