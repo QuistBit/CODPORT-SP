@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 497,
+  "last_completed_development_iteration": 498,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 433,
+    "completed_iterations_since_anchor": 434,
     "next_full_training_window": [
       70,
       72
@@ -257,6 +257,150 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_body_pose_consumption": {
+    "iteration": 498,
+    "experiment": "E0500",
+    "status": "BODY_SOURCE_WIRE_AND_SKELETON_COMPONENT_NO_LIVE_BODY_PROVIDER",
+    "evidence": "evidence/iteration-0498/README.md",
+    "base": "E0499",
+    "source_set": {
+      "bytes": 246228,
+      "sha256": "1b3374eabf48f88d0e42ff16912bfda0f2290e154229f30bc263ce34c6e23033"
+    },
+    "internal_game": {
+      "bytes": 4340224,
+      "sha256": "57b77337618584702217763394b8fa23405eb1434637be9a0eb5c05435793968"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 5524480,
+          "sha256": "45647cb5db16705264f98b75b3be5adcb234ada46b6f3bf9506d1090fd0e3a8c"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 2,
+          "C4102": 2070,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 661273,
+          "sha256": "a661cdff8212713d0f1f40704e51be81990e3ab4df750ddb63664c6278d50a33"
+        },
+        "count": 473,
+        "inputs": {
+          "bytes": 75490,
+          "sha256": "d3cee01bc35e7fc26ca3ba88cc35adc8011a66307c8ac515c8e1d13cfe757a94"
+        },
+        "output": {
+          "bytes": 3398,
+          "sha256": "df8a4fcb216329012b4f07089bbb3b2afa0563071ac23de1970e9e81b8d08697"
+        },
+        "resources": {
+          "cases": 6,
+          "clips": "fffca0ec47a48f1350008efd79c4c5f38872ebc217e95258334282b158e0fe11",
+          "order": {
+            "bytes": 32822,
+            "sha256": "e147532adf743616577c7ecbb9ff00cd7bbeb265ac04526c3e8e5b319ef99d7b"
+          },
+          "reads": [
+            340,
+            333,
+            332,
+            340,
+            333,
+            332
+          ],
+          "unique": 270
+        },
+        "warnings": 2081
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4556288,
+          "sha256": "514570128b565da785fda04789786e886424fdbd2fcfaef0b0f618e526adb940"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 2,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 659353,
+          "sha256": "1dc4eece0d7e7f85e1a3aec5d35e4d60b8255da0c8755bf1e6ccd94b7a35b43f"
+        },
+        "count": 473,
+        "inputs": {
+          "bytes": 75490,
+          "sha256": "d3cee01bc35e7fc26ca3ba88cc35adc8011a66307c8ac515c8e1d13cfe757a94"
+        },
+        "output": {
+          "bytes": 3398,
+          "sha256": "df8a4fcb216329012b4f07089bbb3b2afa0563071ac23de1970e9e81b8d08697"
+        },
+        "resources": {
+          "cases": 6,
+          "clips": "fffca0ec47a48f1350008efd79c4c5f38872ebc217e95258334282b158e0fe11",
+          "order": {
+            "bytes": 32822,
+            "sha256": "e147532adf743616577c7ecbb9ff00cd7bbeb265ac04526c3e8e5b319ef99d7b"
+          },
+          "reads": [
+            340,
+            333,
+            332,
+            340,
+            333,
+            332
+          ],
+          "unique": 270
+        },
+        "warnings": 2077
+      }
+    },
+    "observed": {
+      "actual_game_body_publisher": false,
+      "base_bones": 73,
+      "cases_per_mode": 6,
+      "catalog_names_per_body": 263,
+      "client_rendered": false,
+      "controlled_simulation_and_export": true,
+      "full_bones": 98,
+      "generation_change_during_read": 4,
+      "leaf": 273,
+      "live_release_permission": false,
+      "missing_static_clips": 10,
+      "model_builds": 12,
+      "pose_bindings": 8,
+      "profile_skeletons": 46,
+      "profile_trees": 46,
+      "resource": 219,
+      "shared_history_after_failed_end": 2,
+      "shared_history_equal_to_packet": 6,
+      "stale_wire_refusals": 8,
+      "static_clip_count": 49,
+      "vm_invokes": 24,
+      "wire_equal_dense_sparse": 12,
+      "wire_without_sidecar": 2
+    },
+    "reuse": "E0478/E0479 original exchange and deferred cleanup order, E0498 GAME, 59 objects and ABI reused. E0499 fixture extended with v29 envelopes, actual CGAME sampler and skeleton.",
+    "controlled": "Diagnostic roots, player and capacity, entity lookup, death trigger and transfer timing. Controlled simulation, packet, handoff and publication. Real model data, diagnostic model handles. No display or live activation.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": false,
+    "pathfinder_main": false,
+    "next": "BODY_RESOURCE_BINDING_AND_PUBLISHER_LIFETIME"
   },
   "latest_body_client_projection": {
     "iteration": 497,
