@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 472,
+  "last_completed_development_iteration": 473,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 408,
+    "completed_iterations_since_anchor": 409,
     "next_full_training_window": [
       70,
       72
@@ -257,6 +257,116 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_state6_motion": {
+    "iteration": 473,
+    "experiment": "E0475",
+    "status": "UNAPPLIED_CONTINUOUS_STATE6_MOTION_REUSE_TEAM_RETIREMENT_EMPTY_AREAS_NO_HOST",
+    "evidence": "evidence/iteration-0473/README.md",
+    "base": "E0471",
+    "source_set": {
+      "bytes": 246226,
+      "sha256": "85bee67334bc552b77bcc197deee224958974163281b530be2eb2f0ceca8ccc0"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 75776,
+          "sha256": "6f4d0d4140837d27d33dda44b04ddf884eb05e413781bba11721552cce004641"
+        },
+        "compile": {
+          "bytes": 505110,
+          "sha256": "b47cacedd11fc07b45702ee8176aea884e11cbdc6271aa2dd2a88b2c08c642e4"
+        },
+        "count": 26,
+        "inputs": {
+          "bytes": 3931,
+          "sha256": "096440fc1c08d188853e0a4c91331c2222e3ddbbdf90c49714d4cd9eb03d334d"
+        },
+        "output": {
+          "bytes": 75,
+          "sha256": "7771bd1ec9608276953cfb6177e846d292649f5663d801fb7b004d6fc718227f"
+        },
+        "warnings": 2070
+      },
+      "plain": {
+        "binary": {
+          "bytes": 32768,
+          "sha256": "b51a930d37f7aef155b2ce38e3d2ac23aeb9f5fd1f1e5317d140ee5c5eb87ae1"
+        },
+        "compile": {
+          "bytes": 366261,
+          "sha256": "e9ef09d921b327fb4587883491e6ef144f424dacc5fcc18f85989a4ed3d8ba2a"
+        },
+        "count": 26,
+        "inputs": {
+          "bytes": 3931,
+          "sha256": "096440fc1c08d188853e0a4c91331c2222e3ddbbdf90c49714d4cd9eb03d334d"
+        },
+        "output": {
+          "bytes": 75,
+          "sha256": "7771bd1ec9608276953cfb6177e846d292649f5663d801fb7b004d6fc718227f"
+        },
+        "warnings": 2070
+      }
+    },
+    "observed": {
+      "area_masks": {
+        "0x100000": 2,
+        "0x40000": 1,
+        "0x80000": 22,
+        "0x800000": 27
+      },
+      "calls": {
+        "area": 52,
+        "dispatch": 27,
+        "enter6": 9,
+        "finish": 1,
+        "group": 1,
+        "initial": 8,
+        "link": 8,
+        "motion": 27,
+        "move": 27,
+        "notify": 5,
+        "other": 27,
+        "publish": 27,
+        "refresh": 26,
+        "retire_team": 1,
+        "retired_team": 1,
+        "root": 27,
+        "select": 27,
+        "solve": 27,
+        "solved": 27,
+        "start": 9,
+        "step": 9,
+        "tail": 27,
+        "team": 27,
+        "think6": 27,
+        "touch": 27,
+        "turn": 27
+      },
+      "controlled_empty_areas": true,
+      "queries": {
+        "areas": 52,
+        "initial": 74,
+        "physics": 46,
+        "refresh": 237
+      },
+      "scratch_differences": 1,
+      "team_change_ms": 800,
+      "trace_count": 357,
+      "walk_ticks": 18
+    },
+    "reuse": "iteration-0469/candidate-src and game-fields plus E0474 Ground6",
+    "controlled": "Original dispatcher with synthetic actors, held script, supplied root and collision replies, empty areas. Arithmetic comparison without live host.",
+    "dispatcher_returned": true,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": false,
+    "pathfinder_main": false,
+    "next": "ACTOR_GROUND_NOTIFY_WAKE_ROOT_AUTHORITY_TEAM_CHANGE_AND_RETIREMENT"
   },
   "latest_ground6": {
     "iteration": 472,
