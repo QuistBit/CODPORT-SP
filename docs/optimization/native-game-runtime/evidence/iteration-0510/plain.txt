@@ -1,0 +1,248 @@
+descriptor beginprediction 1306 0
+descriptor endprediction 1307 0
+descriptor magicgrenademanual 1315 0
+descriptor startscriptedanim 1403 0
+descriptor useanimtree 1003 0
+descriptor linkto 13001 0
+descriptor animscripted 1404 0
+descriptor unlink 13002 0
+descriptor sethintstring 13091 0
+descriptor dodamage 13092 0
+descriptor stopanimscripted 1405 0
+descriptor setfriendlychain 1316 0
+descriptor cantattackfromcover 1317 1
+descriptor melee 1215 0
+descriptor dropweapon 1301 0
+descriptor setanimknobrestart 1002 0
+descriptor entercriticalsection 13 0
+descriptor leavecriticalsection 14 0
+descriptor predictanim 1308 1
+descriptor predictoriginandangles 1310 0
+descriptor lerpposition 1309 0
+descriptor shellshock 120 0
+descriptor setnormalhealth 116 0
+descriptor animcustom 1320 0
+descriptor allowedstances 1505 0
+descriptor pushplayer 1321 0
+descriptor useturret 905 1
+descriptor setmode 901 0
+descriptor settargetentity 904 0
+descriptor stopuseturret 910 0
+descriptor givemaxammo 119 0
+descriptor cleartargetentity 909 0
+descriptor stopenginesound -1 -1
+descriptor setturrettargetent -1 -1
+descriptor clearturrettarget -1 -1
+descriptor freevehicle -1 -1
+descriptor setviewmodel 118 0
+descriptor startfiring 902 0
+descriptor stopfiring 903 0
+descriptor shootturret 908 0
+descriptor maketurretunusable -1 -1
+descriptor setturretteam -1 -1
+descriptor isstanceallowed 1501 1
+descriptor getclosestenemysqdist 1503 1
+descriptor issuppressed 1318 1
+descriptor canattackenemynode 1319 1
+descriptor getgroundenttype 1311 1
+descriptor getmotionangle 1550 1
+descriptor getnormalhealth 117 1
+descriptor approxpathdist 1502 1
+descriptor getstance 115 1
+descriptor getanimtime 1504 1
+descriptor isincriticalsection 15 1
+descriptor gethitenttype 1312 1
+descriptor gethityaw 1313 1
+descriptor isdeflected 1314 1
+descriptor getspeedmph -1 -1
+descriptor isfiringturret 907 1
+descriptor getwheelsurface -1 -1
+vm=0 case=0 rc=1 state=3 reason=
+observed 0 first 17050 1 1 1 1 1 1 1 0
+vm=0 case=1 rc=1 state=3 reason=
+observed 1 same 17050 1 1 1 1 1 1 1 0
+vm=0 case=2 rc=1 state=3 reason=
+observed 2 cross 17050 1 1 1 1 1 1 1 0
+vm=0 case=3 rc=1 state=3 reason=
+observed 3 previous 17050 4 0 0 0 0 0 0 0
+vm=0 case=4 rc=1 state=3 reason=
+observed 4 cached 17050 1 1 0 0 0 1 1 0
+vm=0 case=5 rc=1 state=3 reason=
+observed 5 target 17050 1 1 1 1 1 1 1 0
+vm=0 case=6 rc=1 state=3 reason=
+observed 6 coincident 17050 1 1 1 1 1 1 1 0
+vm=0 case=7 rc=1 state=3 reason=
+observed 7 clear 17050 1 1 1 1 1 1 1 0
+vm=0 case=8 rc=1 state=3 reason=
+observed 8 surface 17050 1 1 1 1 1 1 1 0
+vm=0 case=9 rc=1 state=3 reason=
+observed 9 extra 17050 1 1 1 1 1 1 1 0
+vm=0 case=10 rc=1 state=3 reason=
+observed 10 other-trigger 17050 1 1 1 1 1 1 1 0
+vm=0 case=11 rc=0 state=5 reason=line 2: actor look host refused or changed request:  [maps/session_probe::main/56]
+observed 11 player 17000 4 0 0 0 0 0 0 0
+vm=0 case=12 rc=0 state=5 reason=line 2: actor look host refused or changed request:  [maps/session_probe::main/56]
+observed 12 no-bank 17000 4 0 0 0 0 0 0 0
+vm=0 case=13 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 13 unknown 17000 4 0 0 0 0 0 0 0
+vm=0 case=14 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 14 no-asset 17000 4 0 0 0 0 0 0 0
+vm=0 case=15 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 15 unmapped 17000 4 1 0 0 0 0 0 0
+vm=0 case=16 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 16 stale-resource 17000 4 1 0 0 0 0 0 0
+vm=0 case=17 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 17 stale-row 17000 4 1 0 0 0 0 0 0
+vm=0 case=18 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 18 no-tag 17000 4 1 1 1 0 0 0 0
+vm=0 case=19 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 19 no-eye 17000 4 1 1 1 1 0 0 0
+vm=0 case=20 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 20 no-pose 17000 4 1 1 0 0 0 0 0
+vm=0 case=21 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 21 retired-pose 17000 4 1 1 1 0 0 0 0
+vm=0 case=22 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 22 changed-request 17000 4 1 1 1 1 1 0 0
+vm=0 case=23 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 23 changed-owner 17000 66 1 1 1 1 1 0 0
+vm=0 case=24 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 24 retired-time 17000 4 1 1 1 1 1 0 0
+vm=0 case=25 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 25 retired-resource 17000 4 1 1 1 1 1 0 0
+vm=0 case=26 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 26 failed-trace 17000 4 1 1 1 1 1 0 0
+vm=0 case=27 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 27 nan-trace 17000 4 1 1 1 1 1 0 0
+vm=0 case=28 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 28 wrong-version 17000 4 1 1 1 1 1 0 0
+vm=0 case=29 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 29 solid 17000 4 1 1 1 1 1 0 0
+vm=0 case=30 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 30 hit-object 17000 4 1 1 1 1 1 0 0
+vm=0 case=31 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 31 impact 17000 4 1 1 1 1 1 0 0
+vm=0 case=32 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 32 trigger 17000 4 1 1 1 1 1 1 0
+vm=0 case=33 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 33 bad-area 17000 4 1 1 1 1 1 1 0
+vm=0 case=34 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 34 failed-area 17000 4 1 1 1 1 1 1 0
+vm=0 case=35 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 35 changed-area 17000 4 1 1 1 1 1 1 0
+vm=0 case=36 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 36 retired-area 17000 4 1 1 1 1 1 1 0
+vm=0 case=37 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 37 reused-during-trace 0 0 1 1 1 1 1 0 1
+vm=0 case=38 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 38 current-other 17000 4 0 0 0 0 0 0 0
+vm=0 case=39 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 39 old-target 17000 4 0 0 0 0 0 0 0
+vm=0 case=40 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 40 bad-end 17000 4 1 1 1 1 1 0 0
+vm=0 case=41 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 41 bad-part 17000 4 1 1 1 1 1 0 0
+vm=0 case=42 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 42 wrong-name 17000 4 1 1 1 1 0 0 0
+vm=0 case=43 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 43 wrong-mask 17000 4 1 1 1 1 1 0 0
+vm=0 case=44 rc=0 state=5 reason=line 2: actor look host refused or changed request: shoot: registered bullet WeaponDef required [maps/session_probe::main/56]
+observed 44 shoot-refused 17000 4 0 0 0 0 0 0 0
+vm=0 case=45 rc=1 state=3 reason=
+observed 45 shoot-prior 17050 4 0 0 0 0 0 0 0
+vm=0 case=46 rc=1 state=3 reason=
+observed 46 reallocated 17050 1 1 1 1 1 1 1 1
+vm=1 case=0 rc=1 state=3 reason=
+observed 0 first 17050 1 1 1 1 1 1 1 0
+vm=1 case=1 rc=1 state=3 reason=
+observed 1 same 17050 1 1 1 1 1 1 1 0
+vm=1 case=2 rc=1 state=3 reason=
+observed 2 cross 17050 1 1 1 1 1 1 1 0
+vm=1 case=3 rc=1 state=3 reason=
+observed 3 previous 17050 4 0 0 0 0 0 0 0
+vm=1 case=4 rc=1 state=3 reason=
+observed 4 cached 17050 1 1 0 0 0 1 1 0
+vm=1 case=5 rc=1 state=3 reason=
+observed 5 target 17050 1 1 1 1 1 1 1 0
+vm=1 case=6 rc=1 state=3 reason=
+observed 6 coincident 17050 1 1 1 1 1 1 1 0
+vm=1 case=7 rc=1 state=3 reason=
+observed 7 clear 17050 1 1 1 1 1 1 1 0
+vm=1 case=8 rc=1 state=3 reason=
+observed 8 surface 17050 1 1 1 1 1 1 1 0
+vm=1 case=9 rc=1 state=3 reason=
+observed 9 extra 17050 1 1 1 1 1 1 1 0
+vm=1 case=10 rc=1 state=3 reason=
+observed 10 other-trigger 17050 1 1 1 1 1 1 1 0
+vm=1 case=11 rc=0 state=5 reason=line 2: actor look host refused or changed request:  [maps/session_probe::main/56]
+observed 11 player 17000 4 0 0 0 0 0 0 0
+vm=1 case=12 rc=0 state=5 reason=line 2: actor look host refused or changed request:  [maps/session_probe::main/56]
+observed 12 no-bank 17000 4 0 0 0 0 0 0 0
+vm=1 case=13 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 13 unknown 17000 4 0 0 0 0 0 0 0
+vm=1 case=14 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 14 no-asset 17000 4 0 0 0 0 0 0 0
+vm=1 case=15 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 15 unmapped 17000 4 1 0 0 0 0 0 0
+vm=1 case=16 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 16 stale-resource 17000 4 1 0 0 0 0 0 0
+vm=1 case=17 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 17 stale-row 17000 4 1 0 0 0 0 0 0
+vm=1 case=18 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 18 no-tag 17000 4 1 1 1 0 0 0 0
+vm=1 case=19 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 19 no-eye 17000 4 1 1 1 1 0 0 0
+vm=1 case=20 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 20 no-pose 17000 4 1 1 0 0 0 0 0
+vm=1 case=21 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 21 retired-pose 17000 4 1 1 1 0 0 0 0
+vm=1 case=22 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 22 changed-request 17000 4 1 1 1 1 1 0 0
+vm=1 case=23 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 23 changed-owner 17000 66 1 1 1 1 1 0 0
+vm=1 case=24 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 24 retired-time 17000 4 1 1 1 1 1 0 0
+vm=1 case=25 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 25 retired-resource 17000 4 1 1 1 1 1 0 0
+vm=1 case=26 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 26 failed-trace 17000 4 1 1 1 1 1 0 0
+vm=1 case=27 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 27 nan-trace 17000 4 1 1 1 1 1 0 0
+vm=1 case=28 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 28 wrong-version 17000 4 1 1 1 1 1 0 0
+vm=1 case=29 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 29 solid 17000 4 1 1 1 1 1 0 0
+vm=1 case=30 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 30 hit-object 17000 4 1 1 1 1 1 0 0
+vm=1 case=31 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 31 impact 17000 4 1 1 1 1 1 0 0
+vm=1 case=32 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 32 trigger 17000 4 1 1 1 1 1 1 0
+vm=1 case=33 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 33 bad-area 17000 4 1 1 1 1 1 1 0
+vm=1 case=34 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 34 failed-area 17000 4 1 1 1 1 1 1 0
+vm=1 case=35 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 35 changed-area 17000 4 1 1 1 1 1 1 0
+vm=1 case=36 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 36 retired-area 17000 4 1 1 1 1 1 1 0
+vm=1 case=37 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 37 reused-during-trace 0 0 1 1 1 1 1 0 1
+vm=1 case=38 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 38 current-other 17000 4 0 0 0 0 0 0 0
+vm=1 case=39 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 39 old-target 17000 4 0 0 0 0 0 0 0
+vm=1 case=40 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 40 bad-end 17000 4 1 1 1 1 1 0 0
+vm=1 case=41 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 41 bad-part 17000 4 1 1 1 1 1 0 0
+vm=1 case=42 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 42 wrong-name 17000 4 1 1 1 1 0 0 0
+vm=1 case=43 rc=0 state=5 reason=line 2: actor look host refused or changed request: melee: current pose, registry, trace or effect owner unavailable [maps/session_probe::main/56]
+observed 43 wrong-mask 17000 4 1 1 1 1 1 0 0
+vm=1 case=44 rc=0 state=5 reason=line 2: actor look host refused or changed request: shoot: registered bullet WeaponDef required [maps/session_probe::main/56]
+observed 44 shoot-refused 17000 4 0 0 0 0 0 0 0
+vm=1 case=45 rc=1 state=3 reason=
+observed 45 shoot-prior 17050 4 0 0 0 0 0 0 0
+vm=1 case=46 rc=1 state=3 reason=
+observed 46 reallocated 17050 1 1 1 1 1 1 1 1
+PASS 94

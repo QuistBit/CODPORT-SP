@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 509,
+  "last_completed_development_iteration": 510,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 445,
+    "completed_iterations_since_anchor": 446,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,17 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 510,
+    "experiment": "E0512",
+    "status": "UNAPPLIED_DIRECT_RUNTIME_PREPARATION_STOPPED_DROPWEAPON_79",
+    "map_loaded": true,
+    "original_script_started": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "animscripts/shared:79 unsupported receiver DropWeapon",
+    "evidence": "evidence/iteration-0510/ENTRY.json"
+  },
+  "pathfinder_start_e0508": {
     "iteration": 506,
     "experiment": "E0508",
     "status": "UNAPPLIED_DIRECT_RUNTIME_PREPARATION_STOPPED_CANTATTACKFROMCOVER_185",
@@ -279,6 +290,745 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_actor_action": {
+    "iteration": 510,
+    "experiment": "E0512",
+    "status": "UNAPPLIED_ACTION_CLOCK_MELEE_RUNTIME_DROPWEAPON_79",
+    "evidence": "evidence/iteration-0510/README.md",
+    "base": "E0511",
+    "source_set": {
+      "bytes": 246500,
+      "sha256": "7fdd77c91e956a4ece8f3796da32c78331f9e4550e2c66554b0f0ecb9e16e223"
+    },
+    "internal_game": {
+      "bytes": 4366848,
+      "sha256": "89e985c4f006afb7c58c2f2316b502169bf0ceb71a9db2c326afe0345abd1fef"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 6903808,
+          "sha256": "b99e4d4012245268e482a9e794868913c66f3b9c4e3ad85ad165cd4cc4dc54c9"
+        },
+        "by_code": {
+          "C4005": 2,
+          "C4090": 2,
+          "C4101": 11,
+          "C4102": 2070,
+          "C4244": 2,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 665750,
+          "sha256": "f7cb02eccdcc3646c74a28a0ada1324658a8e21250e3b4721a3b14cd9cc1076d"
+        },
+        "count": 943,
+        "inputs": {
+          "bytes": 153779,
+          "sha256": "a96a29a78e73ff1174dae711d1a962dd24bda6f85f3eb85dfcc6f16f492aa333"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 6677949,
+            "sha256": "d93488d3b942e5817c4a44d5bc8b44a6433687c6e600c7ae28dd6aae7236c8f5"
+          },
+          "gsc_session.obj": {
+            "bytes": 2682429,
+            "sha256": "d1d757b69e36c05cf870dc6277f3c0203b8edf4a7a3d72b2ded67a906e3504c2"
+          },
+          "map.obj": {
+            "bytes": 196927,
+            "sha256": "8df8b9324319424d7362cc67e183b9e4deaf059dd0b008ffad6f586b00a48dbd"
+          },
+          "method.obj": {
+            "bytes": 3400690,
+            "sha256": "b1bbe7f799f102045aa9dcf8acc1a3b28ef12d2a4e81774714dbe1990f5f41e2"
+          },
+          "player.obj": {
+            "bytes": 335389,
+            "sha256": "d47240a1f07cf8dbbc30afba2ba416a2bf0073ba699f01b457dca5a5198a9050"
+          },
+          "probe.obj": {
+            "bytes": 8055154,
+            "sha256": "aa223d96e846d2be72516b0c5629850353b0d706419124d22afd88c6a3eb2269"
+          },
+          "stage.obj": {
+            "bytes": 2070982,
+            "sha256": "901dcdcd7f292a42c34bca51ebf253758e8a0136baaca8503070a3d37d3949c1"
+          }
+        },
+        "output": {
+          "bytes": 19088,
+          "sha256": "ccee9ee0c8be921fa29b69c90a2216b90a89999868229531a0a3e8d212d88d8a"
+        },
+        "warnings": 2093
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4341248,
+          "sha256": "509cd7d1ee3c8ea53ad0bfe4b57736a821c301a221a3ae3e089fae88c1064a4a"
+        },
+        "by_code": {
+          "C4005": 2,
+          "C4090": 2,
+          "C4101": 11,
+          "C4102": 2070,
+          "C4244": 2,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 663610,
+          "sha256": "fd416f03685281ed2993172d93842d06e1ddb0dd59e82c050334ca4750e398b9"
+        },
+        "count": 943,
+        "inputs": {
+          "bytes": 153779,
+          "sha256": "a96a29a78e73ff1174dae711d1a962dd24bda6f85f3eb85dfcc6f16f492aa333"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 1982624,
+            "sha256": "f30fa801407f2f96915adccf24b82f62e6c2a91e51f2e7e914e1ebad418a885f"
+          },
+          "gsc_session.obj": {
+            "bytes": 831085,
+            "sha256": "498a3cbe303555145f13d1af8db23a97c5d5237e205a2921d6571cb5f98db1a7"
+          },
+          "map.obj": {
+            "bytes": 56349,
+            "sha256": "4b4e4389692a182b28e654414da1c7c32268a044fdcb9df71d06c5ab25ab0349"
+          },
+          "method.obj": {
+            "bytes": 1135843,
+            "sha256": "9951a05158cd8dac829ea739d31387de5290c35e742869301a0fcdf00e623cb4"
+          },
+          "player.obj": {
+            "bytes": 108213,
+            "sha256": "543c8151d8c93f0a68cd279ec1cb1f6d6bc563879b81209789595ad9f3b6e453"
+          },
+          "probe.obj": {
+            "bytes": 2623770,
+            "sha256": "6abdb5bdf8d0f9af5645240b6544180c3328c48d9382302351f1771b9018ca6f"
+          },
+          "stage.obj": {
+            "bytes": 638719,
+            "sha256": "31377c5bed36d2549a37a7930b8c9420075d67dff20ba833e4b7c38501d5a381"
+          }
+        },
+        "output": {
+          "bytes": 19088,
+          "sha256": "ccee9ee0c8be921fa29b69c90a2216b90a89999868229531a0a3e8d212d88d8a"
+        },
+        "warnings": 2089
+      }
+    },
+    "observed": {
+      "action_domain": "clear or no-impact world and no matching trigger, known empty enemy or current cached Actor target",
+      "actual_selection_proved": false,
+      "api": "b1caf78848d7212ffbba1045faf61aea2d5304a46ab46b86a87d970e19bd7588",
+      "cases": {
+        "bad-area": [
+          17000,
+          4,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        "bad-end": [
+          17000,
+          4,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        "bad-part": [
+          17000,
+          4,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        "cached": [
+          17050,
+          1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0
+        ],
+        "changed-area": [
+          17000,
+          4,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        "changed-owner": [
+          17000,
+          66,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        "changed-request": [
+          17000,
+          4,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        "clear": [
+          17050,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        "coincident": [
+          17050,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        "cross": [
+          17050,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        "current-other": [
+          17000,
+          4,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "extra": [
+          17050,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        "failed-area": [
+          17000,
+          4,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        "failed-trace": [
+          17000,
+          4,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        "first": [
+          17050,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        "hit-object": [
+          17000,
+          4,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        "impact": [
+          17000,
+          4,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        "nan-trace": [
+          17000,
+          4,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        "no-asset": [
+          17000,
+          4,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "no-bank": [
+          17000,
+          4,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "no-eye": [
+          17000,
+          4,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0
+        ],
+        "no-pose": [
+          17000,
+          4,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "no-tag": [
+          17000,
+          4,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "old-target": [
+          17000,
+          4,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "other-trigger": [
+          17050,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        "player": [
+          17000,
+          4,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "previous": [
+          17050,
+          4,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "reallocated": [
+          17050,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "retired-area": [
+          17000,
+          4,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        "retired-pose": [
+          17000,
+          4,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "retired-resource": [
+          17000,
+          4,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        "retired-time": [
+          17000,
+          4,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        "reused-during-trace": [
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          1
+        ],
+        "same": [
+          17050,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        "shoot-prior": [
+          17050,
+          4,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "shoot-refused": [
+          17000,
+          4,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "solid": [
+          17000,
+          4,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        "stale-resource": [
+          17000,
+          4,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "stale-row": [
+          17000,
+          4,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "surface": [
+          17050,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        "target": [
+          17050,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        "trigger": [
+          17000,
+          4,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        "unknown": [
+          17000,
+          4,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "unmapped": [
+          17000,
+          4,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "wrong-mask": [
+          17000,
+          4,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        "wrong-name": [
+          17000,
+          4,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0
+        ],
+        "wrong-version": [
+          17000,
+          4,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0
+        ]
+      },
+      "columns": "stamp resource assets pose flash eye trace area reuse",
+      "descriptor_envelope": 59,
+      "engine": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+      "instrumented_tu": 7,
+      "live_activation": false,
+      "negative_sessions": 68,
+      "original": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+      "original_counts": {
+        "area": 14,
+        "asset": 14,
+        "damage": 2,
+        "event": 5,
+        "eye": 15,
+        "flash": 14,
+        "foe": 3,
+        "index": 14,
+        "matrix": 25,
+        "nested-enter": 1,
+        "nested-return": 1,
+        "prepare": 14,
+        "publication": 14,
+        "random": 2,
+        "receiver-error": 2,
+        "segment": 14,
+        "shoot-body-boundary": 1,
+        "tag": 26,
+        "time": 15,
+        "trace": 14,
+        "world": 14
+      },
+      "original_shoot_body": false,
+      "other_game_objects": 54,
+      "positive_sessions": 26,
+      "real_actor_allocation": true,
+      "real_bank_and_pose": false,
+      "session_backends": 2,
+      "unresolved": [
+        "stopenginesound",
+        "setturrettargetent",
+        "clearturrettarget",
+        "freevehicle",
+        "maketurretunusable",
+        "setturretteam",
+        "getspeedmph",
+        "getwheelsurface"
+      ],
+      "vm_scope": true
+    },
+    "internal_client": {
+      "bytes": 1224192,
+      "sha256": "f8f9851a039c85cebdad37dfec0298bb756bbae8f85fc888e64cd900b7c6408d"
+    },
+    "reuse": "E0508 map fixture and E0510 compiler inventory. E0501 client and E0460 ENGINE unchanged. Fresh GAME and direct startup.",
+    "controlled": "Actual Actor allocation and two Session VMs with controlled animation bank, pose, registered row and trace services. No live call proved. Actual startup stopped before MAIN.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "isolated_pathfinder": {
+      "status": "RUNTIME_PREPARATION_STOPPED_DROPWEAPON_79",
+      "checks": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "marker": {
+        "line": 577,
+        "marker": "[GSC R70] runtime preparation failed: animscripts/shared line 79: unsupported receiver method/thread DropWeapon"
+      },
+      "game_observed": true,
+      "cgame_observed": false
+    },
+    "pathfinder_main": false,
+    "next": "QUALIFY_MAP_DROPWEAPON_AND_EFFECTIVE_DESCRIPTOR_PROFILE"
   },
   "latest_prediction_mask": {
     "iteration": 509,

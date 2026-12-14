@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0512. Установлено совместное владение отметкой E8. Проверки VM и Session с управляемыми службами прошли. В игре подготовка дошла до DropWeapon в animscripts/shared:79. Запуска MAIN не было. [E0512](../native-game-runtime/evidence/iteration-0510/README.md)
+
 E0511. Маска pushPlayer проверена в предсказании на границе запроса. Интеграция с живой VM и миром остаётся открытой. [E0511](../native-game-runtime/evidence/iteration-0509/README.md)
 
 E0510. Общая постановка в планируемый стек подтверждена отдельно от запуска состояния. Получены первые вызовы animcustom и pushPlayer на двух VM, открыта маска при предсказании. [E0510](../native-game-runtime/evidence/iteration-0508/README.md)
