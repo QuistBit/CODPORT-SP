@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0463. На исходном GAME установлено влияние перспективного стека на приём DoDamage, происхождение pain из Think 7 и освобождение сценарной записи при выходе из 9. Комплект x86 и ASan проверяет расчёт отдельно от живого метода. Последний адресный запуск E0462 остался на 1338. [E0463](../native-game-runtime/evidence/iteration-0461/README.md)
+
 E0462. Назначение текста Actor и trigger_use проверено в компоненте на двух VM. В оригинале доказано влияние useable, команды, препятствия и приоритета триггера. Вход Pathfinder дошёл до отказа на DoDamage до MAIN. [E0462](../native-game-runtime/evidence/iteration-0460/README.md)
 
 E0461. Выбор связей вынесен из специального пути в общий вызов R243 в изолированной паре. На карте подготовка дошла до нового отказа на setHintString. В оригинале подсказку может назначить как trigger_use, так и Actor. [E0461](../native-game-runtime/evidence/iteration-0459/README.md)

@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 460,
+  "last_completed_development_iteration": 461,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 396,
+    "completed_iterations_since_anchor": 397,
     "next_full_training_window": [
       70,
       72
@@ -257,6 +257,139 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_script_damage_order": {
+    "iteration": 461,
+    "experiment": "E0463",
+    "status": "UNAPPLIED_DODAMAGE_STATE_ORDER_AND_LEXICAL_OUTPUTS_WORLD_LIFETIME_PENDING",
+    "evidence": "evidence/iteration-0461/README.md",
+    "base": "E0462",
+    "source_set": {
+      "bytes": 244315,
+      "sha256": "291493e9494b627e760839f366e60fe26c464e10f1df203efc7f7b919c25f6ca"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 83968,
+          "sha256": "74017a890e21db6763aa4a5e962768dabe129337453bad1cbfe20232d970a1d5"
+        },
+        "compile": {
+          "bytes": 9,
+          "sha256": "9f73cecd76282fe963195d12aaa18f9b3843aac97d78f6559f7bedc0e5147626"
+        },
+        "deps": 50,
+        "inputs": {
+          "bytes": 6218,
+          "sha256": "4e2610d66384cfe0537eff538845ce92f14cdaa96ef2e97542b2d5cba157c586"
+        },
+        "local": {
+          "test/cases.inc": {
+            "bytes": 8565,
+            "sha256": "0c6a256301d8618bce7b7e154e912b69b5b49d45fd962730cb141e58dc34168e"
+          },
+          "test/damage_plan.h": {
+            "bytes": 4715,
+            "sha256": "37dccb778d4d9c0ddc459f3229c7ead2fa1713c9221bd88c872a0e8e9e283f11"
+          },
+          "test/probe.c": {
+            "bytes": 9097,
+            "sha256": "86cc231900f41155dc3c02bc224f3a6ba08893580fedc3643fe6199464e26951"
+          },
+          "test/registry.inc": {
+            "bytes": 8839,
+            "sha256": "e2a7ba036d64b8bb876ff0d6d4ab2a02a4d0e212d2b7e6070e4195592c6ff37b"
+          },
+          "test/tail.inc": {
+            "bytes": 3566,
+            "sha256": "9bec4843531c36ff508264f87346de5a07333864b426bf956397fcae952ab6fa"
+          }
+        },
+        "output": {
+          "bytes": 649,
+          "sha256": "10e2dc82ceb2e0086957ada7029f37a3bda0d02af3242402dd63468d22f7bd9f"
+        },
+        "warnings": 0
+      },
+      "plain": {
+        "binary": {
+          "bytes": 39424,
+          "sha256": "ce80911784d3745388f094a0591674150892fa10452ff3ca2ca9216d7f2bca37"
+        },
+        "compile": {
+          "bytes": 9,
+          "sha256": "9f73cecd76282fe963195d12aaa18f9b3843aac97d78f6559f7bedc0e5147626"
+        },
+        "deps": 50,
+        "inputs": {
+          "bytes": 6218,
+          "sha256": "4e2610d66384cfe0537eff538845ce92f14cdaa96ef2e97542b2d5cba157c586"
+        },
+        "local": {
+          "test/cases.inc": {
+            "bytes": 8565,
+            "sha256": "0c6a256301d8618bce7b7e154e912b69b5b49d45fd962730cb141e58dc34168e"
+          },
+          "test/damage_plan.h": {
+            "bytes": 4715,
+            "sha256": "37dccb778d4d9c0ddc459f3229c7ead2fa1713c9221bd88c872a0e8e9e283f11"
+          },
+          "test/probe.c": {
+            "bytes": 9097,
+            "sha256": "86cc231900f41155dc3c02bc224f3a6ba08893580fedc3643fe6199464e26951"
+          },
+          "test/registry.inc": {
+            "bytes": 8839,
+            "sha256": "e2a7ba036d64b8bb876ff0d6d4ab2a02a4d0e212d2b7e6070e4195592c6ff37b"
+          },
+          "test/tail.inc": {
+            "bytes": 3566,
+            "sha256": "9bec4843531c36ff508264f87346de5a07333864b426bf956397fcae952ab6fa"
+          }
+        },
+        "output": {
+          "bytes": 649,
+          "sha256": "10e2dc82ceb2e0086957ada7029f37a3bda0d02af3242402dd63468d22f7bd9f"
+        },
+        "warnings": 0
+      }
+    },
+    "observed": {
+      "exit_required": 2,
+      "indeterminate_actor_vectors": 7,
+      "known_actor_vectors": 31,
+      "legacy_tail_cases": 5,
+      "plans": 44,
+      "queue_changes": 29,
+      "unchanged": 7
+    },
+    "reference": {
+      "cases": 50,
+      "compiler_cases": 14,
+      "engine": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+      "events": 60,
+      "game": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+      "matching_spans": 10,
+      "table": {
+        "bytes": 293,
+        "coefficient": 4.0,
+        "converted": 19,
+        "ordinal": 2,
+        "reads": [
+          11,
+          282
+        ],
+        "registered": 19,
+        "sha256": "63941debcf1202d175b980317e04de07389eaf63c56acbfa8129de339730288c"
+      }
+    },
+    "controlled": "GAME imports and actor state controlled. ENGINE class root, frame and restored input supplied. No armed notify delivery. Port commit tail and actual actor queue with controlled neighbours. No undefined vector inferred.",
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": false,
+    "pathfinder_main": false,
+    "next": "WORLD_OBJECT_OWNERSHIP_AND_SCRIPT_DAMAGE_DELIVERY"
   },
   "latest_map_hint_provider": {
     "iteration": 460,

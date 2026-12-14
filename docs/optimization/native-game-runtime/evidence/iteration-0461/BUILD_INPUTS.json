@@ -1,0 +1,145 @@
+{
+  "base_source": {
+    "bytes": 244315,
+    "sha256": "291493e9494b627e760839f366e60fe26c464e10f1df203efc7f7b919c25f6ca"
+  },
+  "components": {
+    "asan": {
+      "binary": {
+        "bytes": 83968,
+        "sha256": "74017a890e21db6763aa4a5e962768dabe129337453bad1cbfe20232d970a1d5"
+      },
+      "compile": {
+        "bytes": 9,
+        "sha256": "9f73cecd76282fe963195d12aaa18f9b3843aac97d78f6559f7bedc0e5147626"
+      },
+      "deps": 50,
+      "inputs": {
+        "bytes": 6218,
+        "sha256": "4e2610d66384cfe0537eff538845ce92f14cdaa96ef2e97542b2d5cba157c586"
+      },
+      "local": {
+        "test/cases.inc": {
+          "bytes": 8565,
+          "sha256": "0c6a256301d8618bce7b7e154e912b69b5b49d45fd962730cb141e58dc34168e"
+        },
+        "test/damage_plan.h": {
+          "bytes": 4715,
+          "sha256": "37dccb778d4d9c0ddc459f3229c7ead2fa1713c9221bd88c872a0e8e9e283f11"
+        },
+        "test/probe.c": {
+          "bytes": 9097,
+          "sha256": "86cc231900f41155dc3c02bc224f3a6ba08893580fedc3643fe6199464e26951"
+        },
+        "test/registry.inc": {
+          "bytes": 8839,
+          "sha256": "e2a7ba036d64b8bb876ff0d6d4ab2a02a4d0e212d2b7e6070e4195592c6ff37b"
+        },
+        "test/tail.inc": {
+          "bytes": 3566,
+          "sha256": "9bec4843531c36ff508264f87346de5a07333864b426bf956397fcae952ab6fa"
+        }
+      },
+      "output": {
+        "bytes": 649,
+        "sha256": "10e2dc82ceb2e0086957ada7029f37a3bda0d02af3242402dd63468d22f7bd9f"
+      },
+      "warnings": 0
+    },
+    "plain": {
+      "binary": {
+        "bytes": 39424,
+        "sha256": "ce80911784d3745388f094a0591674150892fa10452ff3ca2ca9216d7f2bca37"
+      },
+      "compile": {
+        "bytes": 9,
+        "sha256": "9f73cecd76282fe963195d12aaa18f9b3843aac97d78f6559f7bedc0e5147626"
+      },
+      "deps": 50,
+      "inputs": {
+        "bytes": 6218,
+        "sha256": "4e2610d66384cfe0537eff538845ce92f14cdaa96ef2e97542b2d5cba157c586"
+      },
+      "local": {
+        "test/cases.inc": {
+          "bytes": 8565,
+          "sha256": "0c6a256301d8618bce7b7e154e912b69b5b49d45fd962730cb141e58dc34168e"
+        },
+        "test/damage_plan.h": {
+          "bytes": 4715,
+          "sha256": "37dccb778d4d9c0ddc459f3229c7ead2fa1713c9221bd88c872a0e8e9e283f11"
+        },
+        "test/probe.c": {
+          "bytes": 9097,
+          "sha256": "86cc231900f41155dc3c02bc224f3a6ba08893580fedc3643fe6199464e26951"
+        },
+        "test/registry.inc": {
+          "bytes": 8839,
+          "sha256": "e2a7ba036d64b8bb876ff0d6d4ab2a02a4d0e212d2b7e6070e4195592c6ff37b"
+        },
+        "test/tail.inc": {
+          "bytes": 3566,
+          "sha256": "9bec4843531c36ff508264f87346de5a07333864b426bf956397fcae952ab6fa"
+        }
+      },
+      "output": {
+        "bytes": 649,
+        "sha256": "10e2dc82ceb2e0086957ada7029f37a3bda0d02af3242402dd63468d22f7bd9f"
+      },
+      "warnings": 0
+    }
+  },
+  "experiment": "E0463",
+  "observed": {
+    "exit_required": 2,
+    "indeterminate_actor_vectors": 7,
+    "known_actor_vectors": 31,
+    "legacy_tail_cases": 5,
+    "plans": 44,
+    "queue_changes": 29,
+    "unchanged": 7
+  },
+  "parent": "4c9f2d6c7c542db5ecf895b1be6ff181937c838e",
+  "prior": {
+    "iteration-0288/NOTIFY_ARGUMENT_FLOW.json": {
+      "bytes": 20125,
+      "sha256": "63de57d479475ad145a519cc57b2a9da60ac35d7f2d01a0ea0f4a321e6135120"
+    },
+    "iteration-0402/audit.py": {
+      "bytes": 4255,
+      "sha256": "6d3383d38a8f1dbc70aabfbb5bb6345cfa7f804b43943a4fafa00da1c2e8854b"
+    },
+    "iteration-0420/compiler.py": {
+      "bytes": 9386,
+      "sha256": "8341a9b2f10beff55965fa1091a6a28635ba813f8b016c2e85c071631a4d465b"
+    },
+    "iteration-0460/BUILD_INPUTS.json": {
+      "bytes": 7342,
+      "sha256": "1d79ab9b31de9bda7043808485eec3b9f2e168b4049048f73eb064a9417af5ed"
+    },
+    "iteration-0460/SITES.json": {
+      "bytes": 2027,
+      "sha256": "2fcbaa91f3f7de46e37183ce563bfd7ba1f21c3ea153df84b258509f5400ffe7"
+    }
+  },
+  "reference": {
+    "cases": 50,
+    "compiler_cases": 14,
+    "engine": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+    "events": 60,
+    "game": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+    "matching_spans": 10,
+    "table": {
+      "bytes": 293,
+      "coefficient": 4.0,
+      "converted": 19,
+      "ordinal": 2,
+      "reads": [
+        11,
+        282
+      ],
+      "registered": 19,
+      "sha256": "63941debcf1202d175b980317e04de07389eaf63c56acbfa8129de339730288c"
+    }
+  }
+}
