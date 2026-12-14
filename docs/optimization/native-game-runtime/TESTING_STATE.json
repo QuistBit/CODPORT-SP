@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 485,
+  "last_completed_development_iteration": 486,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 421,
+    "completed_iterations_since_anchor": 422,
     "next_full_training_window": [
       70,
       72
@@ -257,6 +257,131 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_map_command_scope": {
+    "iteration": 486,
+    "experiment": "E0488",
+    "status": "MAP_PRONE_SCOPE_SPARSE_STAGING_NO_PUBLICATION",
+    "evidence": "evidence/iteration-0486/README.md",
+    "base": "E0487",
+    "source_set": {
+      "bytes": 246227,
+      "sha256": "d09a5a663dcd76520fa406e9727036612f8856d0bcd9385b92e055de79aa9b78"
+    },
+    "internal_game": {
+      "bytes": 4331520,
+      "sha256": "ac87ee8fb8e36c0c94f021d2e5604c86e35cc7959eb68d5e2ab31f16c16a1d6f"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 5410304,
+          "sha256": "0737d4ba00d142ea80f56f45823cb4b505434e38c4f66c3976742289b1f9ebde"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 5,
+          "C4102": 2070,
+          "C4244": 2,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 663138,
+          "sha256": "4b230f61ba6f8e6eb1e832cf4721ef988370f969504062d8172b023d8b729423"
+        },
+        "count": 539,
+        "inputs": {
+          "bytes": 87675,
+          "sha256": "e38566285d36d66bcfbe4da5a815095f93295823034509647736247c07819209"
+        },
+        "output": {
+          "bytes": 10806,
+          "sha256": "45d7f22e54b3562e52615c09cec9c94167c9e6a196ceda32aefe6e5cc8c9eca8"
+        },
+        "resources": {
+          "bytes": 1475285,
+          "cases": 16,
+          "reads": 263,
+          "sequence": "fffca0ec47a48f1350008efd79c4c5f38872ebc217e95258334282b158e0fe11",
+          "unique": 263
+        },
+        "warnings": 2086
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4286464,
+          "sha256": "96b18c04dd7ce29dade9315c292fe0c4ee9f609db0abc3e968847022e1415a55"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 5,
+          "C4102": 2070,
+          "C4244": 2,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 596838,
+          "sha256": "4b4af97fc7c407ab30e0fcc072376359349d16dbacf0a9f29f59839abbfdd04a"
+        },
+        "count": 539,
+        "inputs": {
+          "bytes": 87675,
+          "sha256": "e38566285d36d66bcfbe4da5a815095f93295823034509647736247c07819209"
+        },
+        "output": {
+          "bytes": 10806,
+          "sha256": "45d7f22e54b3562e52615c09cec9c94167c9e6a196ceda32aefe6e5cc8c9eca8"
+        },
+        "resources": {
+          "bytes": 1475285,
+          "cases": 16,
+          "reads": 263,
+          "sequence": "fffca0ec47a48f1350008efd79c4c5f38872ebc217e95258334282b158e0fe11",
+          "unique": 263
+        },
+        "warnings": 2082
+      }
+    },
+    "observed": {
+      "cases_per_mode": 16,
+      "client_measured": false,
+      "detached_server_rows": 40,
+      "expired": 16,
+      "fields_per_row": 8,
+      "host_commits": 0,
+      "live_playback": false,
+      "program_sizes": [
+        6,
+        10,
+        53,
+        57
+      ],
+      "prone_at_graph": 2,
+      "prone_revoked": 10,
+      "prone_world_copies": 0,
+      "reference": "E0484",
+      "set_guard": 4,
+      "slot_revoked": 2,
+      "slot_rows": 6,
+      "slot_stable": 2,
+      "unpublished_slot_stages": 4
+    },
+    "reuse": "E0484 original lifetime and detached arithmetic, E0487 map and 58 objects",
+    "controlled": "Diagnostic roots, selected provider, Actor, faults, explicit SetAnim parameters and detached clocks. No live mission, clip publication or ENGINE DObj.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": false,
+    "pathfinder_main": false,
+    "next": "MAP_SPARSE_ACTIVE_LEAF_CLOSURE_AND_RECORD_OWNERSHIP"
   },
   "latest_map_clip_reads": {
     "iteration": 485,
