@@ -1,0 +1,133 @@
+{
+  "game": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "handler": "0x2005b2f0",
+  "cases": [
+    {
+      "returns": [],
+      "enabled": 0,
+      "prospective": 2,
+      "flag": 1,
+      "flow": [
+        "outer"
+      ],
+      "next": 17050
+    },
+    {
+      "returns": [
+        0
+      ],
+      "enabled": 1,
+      "prospective": 2,
+      "flag": 0,
+      "flow": [
+        "outer",
+        "prepare",
+        "sentient",
+        "visit",
+        "state2",
+        "tail",
+        "pending_check",
+        "normal",
+        "schedule"
+      ],
+      "next": 17050
+    },
+    {
+      "returns": [
+        1,
+        0
+      ],
+      "enabled": 1,
+      "prospective": 2,
+      "flag": 1,
+      "flow": [
+        "outer",
+        "prepare",
+        "sentient",
+        "visit",
+        "state2",
+        "visit",
+        "state2",
+        "tail",
+        "pending_check",
+        "deferred",
+        "normal",
+        "schedule"
+      ],
+      "next": 17050
+    },
+    {
+      "returns": [
+        1,
+        1,
+        2
+      ],
+      "enabled": 1,
+      "prospective": 2,
+      "flag": 1,
+      "flow": [
+        "outer",
+        "prepare",
+        "sentient",
+        "visit",
+        "state2",
+        "visit",
+        "state2",
+        "visit",
+        "state2",
+        "tail",
+        "pending_check",
+        "deferred",
+        "alternate",
+        "schedule"
+      ],
+      "next": 17050
+    },
+    {
+      "returns": [
+        1,
+        1,
+        2
+      ],
+      "enabled": 1,
+      "prospective": 9,
+      "flag": 1,
+      "flow": [
+        "outer",
+        "prepare",
+        "sentient",
+        "visit",
+        "state2",
+        "visit",
+        "state2",
+        "visit",
+        "state2",
+        "tail",
+        "pending_check",
+        "alternate",
+        "schedule"
+      ],
+      "next": 17050
+    },
+    {
+      "returns": [
+        2
+      ],
+      "enabled": 1,
+      "prospective": 11,
+      "flag": 1,
+      "flow": [
+        "outer",
+        "prepare",
+        "sentient",
+        "visit",
+        "state2",
+        "tail",
+        "pending_check",
+        "alternate",
+        "schedule"
+      ],
+      "next": 17050
+    }
+  ]
+}

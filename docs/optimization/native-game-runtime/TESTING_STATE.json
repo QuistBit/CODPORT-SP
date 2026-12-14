@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 464,
+  "last_completed_development_iteration": 465,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 400,
+    "completed_iterations_since_anchor": 401,
     "next_full_training_window": [
       70,
       72
@@ -257,6 +257,110 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_damage_owner": {
+    "iteration": 465,
+    "experiment": "E0467",
+    "status": "UNAPPLIED_DAMAGE_ACTOR_OWNER_PENDING_FLAG_AND_ORIGINAL_THINK_BRANCH_PASS_TABLE_AND_HANDLERS_PENDING",
+    "evidence": "evidence/iteration-0465/README.md",
+    "base": "E0466",
+    "source_set": {
+      "bytes": 245949,
+      "sha256": "557a8fa4cf72b5adce957f4396bb07d59863e65c28fb2b5226502cf1594c6a04"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 2138624,
+          "sha256": "52e5c316073221fd86fb7f8938a9b5d4345b7da2730230c0db5e4889f138bf8b"
+        },
+        "compile": {
+          "bytes": 3781,
+          "sha256": "1cf70b5a76a4c1aa7f8cb015cd01b92f683107161afb84c58ff266f1d80c2d7a"
+        },
+        "count": 379,
+        "host_recompile": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "inputs": {
+          "bytes": 62543,
+          "sha256": "8bfcb181df5a63b3643d482bc53fb0299dacec2609976700d3310b395ec73a4b"
+        },
+        "output": {
+          "bytes": 6987,
+          "sha256": "019ec67b137cedff0c7ec6ba35831bd69087ca8077901079f5d28ed9bc86143f"
+        },
+        "warnings": 15
+      },
+      "plain": {
+        "binary": {
+          "bytes": 1097216,
+          "sha256": "0e519dea0b33b097d5c009359230e73e8306981ea87e56353820f22042d54842"
+        },
+        "compile": {
+          "bytes": 3781,
+          "sha256": "1cf70b5a76a4c1aa7f8cb015cd01b92f683107161afb84c58ff266f1d80c2d7a"
+        },
+        "count": 379,
+        "host_recompile": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "inputs": {
+          "bytes": 62543,
+          "sha256": "8bfcb181df5a63b3643d482bc53fb0299dacec2609976700d3310b395ec73a4b"
+        },
+        "output": {
+          "bytes": 6987,
+          "sha256": "019ec67b137cedff0c7ec6ba35831bd69087ca8077901079f5d28ed9bc86143f"
+        },
+        "warnings": 15
+      }
+    },
+    "observed": {
+      "modes": [
+        "classic",
+        "stack",
+        "stack_wait_event_archive"
+      ],
+      "original_deferred": 9,
+      "original_think_with_controlled_returns": 6,
+      "per_mode": {
+        "flag_held": 3,
+        "partial": 19,
+        "refusals": 20,
+        "retired": 1,
+        "sessions": 29,
+        "successful_commands": 9
+      }
+    },
+    "targets": {
+      "game": {
+        "local_inputs": 1062,
+        "revision_aware_inputs": {
+          "bytes": 141374,
+          "sha256": "c26c01c2abb4b9c1b14c20164a4e1bf4325151e2ead1bb32fbf7d9d0869dc7c2"
+        },
+        "tu": 60,
+        "warnings": 2090
+      }
+    },
+    "abi": [
+      85,
+      61
+    ],
+    "internal_game": {
+      "bytes": 4310016,
+      "sha256": "85441dda78f6b22d0d96419127f1136a50884a44db495a5a10af6ad6d090cd21"
+    },
+    "controlled": "Original GAME with synthetic Actor and controlled intervening stack. Separate real Think loop with controlled state returns. Port actual lease checks, prospective state, pending flag and post-event record. Pool seed, eligibility, coefficient and handler controlled. Deferred decision read only.",
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": false,
+    "pathfinder_main": false,
+    "next": "MAP_OWNED_HIT_LOCATION_TABLE_AND_DAMAGE_COMPLETION"
   },
   "latest_damage_command": {
     "iteration": 464,
