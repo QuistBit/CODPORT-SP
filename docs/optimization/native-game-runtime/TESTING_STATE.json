@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 468,
+  "last_completed_development_iteration": 469,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 404,
+    "completed_iterations_since_anchor": 405,
     "next_full_training_window": [
       70,
       72
@@ -257,6 +257,119 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_damage_direction": {
+    "iteration": 469,
+    "experiment": "E0471",
+    "status": "UNAPPLIED_ENGINE_GAME_STACK_DEPENDENCE_PROVEN_15_PARTIAL_FIELDS_X86_ASAN_PASS_YAW_DIR_AND_PLAYER_OPEN",
+    "evidence": "evidence/iteration-0469/README.md",
+    "base": "E0470",
+    "source_set": {
+      "bytes": 246226,
+      "sha256": "85bee67334bc552b77bcc197deee224958974163281b530be2eb2f0ceca8ccc0"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 2160128,
+          "sha256": "9639f382e5cf24804f717442773184747c03b95eef4572a966e6e35e2cf093e1"
+        },
+        "compile": {
+          "bytes": 4917,
+          "sha256": "5e6eec8e240adbdaec598e379beff290614c8f921d4b6d4cc63eb8f3cbd3295e"
+        },
+        "count": 389,
+        "host_recompile": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "inputs": {
+          "bytes": 64015,
+          "sha256": "0a1d721de063605123ec33025f26553ced719370c687b0a23f5db7a6ed0b696f"
+        },
+        "output": {
+          "bytes": 2395,
+          "sha256": "126b235a81053260c0d99c77a5355a24fe651da3be722b997cb04a195aaa55a6"
+        },
+        "warnings": 20
+      },
+      "plain": {
+        "binary": {
+          "bytes": 1102336,
+          "sha256": "4a45c90bbaa79fdebd977eb968a0d615dbb37867a050e71e0949370a32d8a884"
+        },
+        "compile": {
+          "bytes": 4917,
+          "sha256": "5e6eec8e240adbdaec598e379beff290614c8f921d4b6d4cc63eb8f3cbd3295e"
+        },
+        "count": 389,
+        "host_recompile": {
+          "bytes": 3183,
+          "sha256": "71025533e99c7b16ac8086e9455eb723cb0bdf7677cf1ae4e58cf1144bae2a66"
+        },
+        "inputs": {
+          "bytes": 64015,
+          "sha256": "0a1d721de063605123ec33025f26553ced719370c687b0a23f5db7a6ed0b696f"
+        },
+        "output": {
+          "bytes": 2395,
+          "sha256": "126b235a81053260c0d99c77a5355a24fe651da3be722b997cb04a195aaa55a6"
+        },
+        "warnings": 20
+      }
+    },
+    "observed": {
+      "alignment_yaw": [
+        0,
+        90,
+        45,
+        45
+      ],
+      "field_returns": 59,
+      "modes": [
+        "classic",
+        "stack",
+        "stack_wait_event_archive"
+      ],
+      "original": 15,
+      "original_calls": 17,
+      "per_mode": {
+        "completed": 8,
+        "held_direction": 4,
+        "paired_outcomes": 7,
+        "partial": 19,
+        "refusals": 2,
+        "sessions": 10
+      }
+    },
+    "targets": {
+      "game": {
+        "local_inputs": 1064,
+        "revision_aware_inputs": {
+          "bytes": 141651,
+          "sha256": "9d2bc6a6fb3499d6bc508e62cb8a1057b653afc456d1b81e36ce2475fbee71bc"
+        },
+        "tu": 60,
+        "warnings": 2090
+      }
+    },
+    "abi": [
+      85,
+      61
+    ],
+    "internal_game": {
+      "bytes": 4313088,
+      "sha256": "09373c2e117072dd7435727589f72c1509c258e740481dd106512729aa4f26e1"
+    },
+    "controlled": "Original ENGINE compiler, scheduler, GAME, notify and separate field reads with synthetic script, controlled stack, fields and Actor state. Candidate holds unsupported direction reads. Controlled reservation, module check, FS, adjacent cleanup. No map selection.",
+    "direction_getter_parity": false,
+    "final_build": "game-fields",
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": false,
+    "pathfinder_main": false,
+    "next": "DAMAGE_STATE_6_7_ANIMSCRIPT_FIELD_CONSUMERS"
   },
   "latest_damage_admission": {
     "iteration": 468,
