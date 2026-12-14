@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 463,
+  "last_completed_development_iteration": 464,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 399,
+    "completed_iterations_since_anchor": 400,
     "next_full_training_window": [
       70,
       72
@@ -257,6 +257,108 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_damage_command": {
+    "iteration": 464,
+    "experiment": "E0466",
+    "status": "UNAPPLIED_DO_DAMAGE_COMMAND_WORLD_VM_SESSION_GAME_PASS_CONTROLLED_ACTOR_PROVIDER_PENDING",
+    "evidence": "evidence/iteration-0464/README.md",
+    "base": "E0465",
+    "source_set": {
+      "bytes": 245670,
+      "sha256": "0d19e97efe8cd7bc9f39adefa63ad572db3d17866b72a11c9a1220e782cb9e1c"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 2116608,
+          "sha256": "df844b83b60d1cb15091b83be11480cc63f5ba4cba24ef09a2db7f31115e41b4"
+        },
+        "compile": {
+          "bytes": 1743,
+          "sha256": "9eaaa2bfb4fb9bc948e52b8a80f92811f7a2bdb797dcfb0ad01c671b579f2463"
+        },
+        "count": 368,
+        "host_recompile": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "inputs": {
+          "bytes": 60776,
+          "sha256": "8772bda966178595f64555bf02215cd36f999561f15e39e893f14820360a1255"
+        },
+        "output": {
+          "bytes": 3851,
+          "sha256": "5d36d412758e95a743ff392dff0ffbae56f2f751f1801b8b2195a8fb66504870"
+        },
+        "warnings": 6
+      },
+      "plain": {
+        "binary": {
+          "bytes": 1087488,
+          "sha256": "2342b5a147f9d10e39246d612dc17808c94b0ef389989b2105dc128f58146341"
+        },
+        "compile": {
+          "bytes": 1743,
+          "sha256": "9eaaa2bfb4fb9bc948e52b8a80f92811f7a2bdb797dcfb0ad01c671b579f2463"
+        },
+        "count": 368,
+        "host_recompile": {
+          "bytes": 9,
+          "sha256": "9f73cecd76282fe963195d12aaa18f9b3843aac97d78f6559f7bedc0e5147626"
+        },
+        "inputs": {
+          "bytes": 60776,
+          "sha256": "8772bda966178595f64555bf02215cd36f999561f15e39e893f14820360a1255"
+        },
+        "output": {
+          "bytes": 3851,
+          "sha256": "5d36d412758e95a743ff392dff0ffbae56f2f751f1801b8b2195a8fb66504870"
+        },
+        "warnings": 6
+      }
+    },
+    "observed": {
+      "modes": [
+        "classic",
+        "stack",
+        "stack_wait_event_archive"
+      ],
+      "per_mode": {
+        "partial": 8,
+        "refusals": 12,
+        "retired": 1,
+        "sessions": 17,
+        "successful_commands": 5
+      },
+      "reused_E0465_original": 10
+    },
+    "targets": {
+      "game": {
+        "local_inputs": 1060,
+        "revision_aware_inputs": {
+          "bytes": 141095,
+          "sha256": "6960fad7f69e2871e5f98f7732e5685ba1d57041755e8ccf84a25ad330dc4cd9"
+        },
+        "tu": 60,
+        "warnings": 2090
+      }
+    },
+    "abi": [
+      85,
+      61
+    ],
+    "internal_game": {
+      "bytes": 4310016,
+      "sha256": "99f714e49a01597319c0134d0fc57e8fef5eb9cff708ee613dd00b757c37221d"
+    },
+    "controlled": "Synthetic script, entity storage and lookup, clock, module and map authority, actor eligibility, coefficient, state and completion. Actual command in both VMs, Session, GAME dispatch, damage and death WORLD payloads. No map selection.",
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": false,
+    "pathfinder_main": false,
+    "next": "LIVE_ACTOR_RECEIVER_STATE_TABLE_AND_COMPLETION"
   },
   "latest_notify_caller_order": {
     "iteration": 463,
