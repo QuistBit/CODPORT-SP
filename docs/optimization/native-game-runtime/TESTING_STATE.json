@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 466,
+  "last_completed_development_iteration": 467,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 402,
+    "completed_iterations_since_anchor": 403,
     "next_full_training_window": [
       70,
       72
@@ -257,6 +257,118 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_damage_handlers": {
+    "iteration": 467,
+    "experiment": "E0469",
+    "status": "UNAPPLIED_DIRECTED_ACTOR_HANDLERS_ORIGINAL_20_X86_ASAN_PASS_ELIGIBILITY_AND_OTHER_PATHS_PENDING",
+    "evidence": "evidence/iteration-0467/README.md",
+    "base": "E0468",
+    "source_set": {
+      "bytes": 246226,
+      "sha256": "3783811231a53d323bb3dcc2427b0483650aa055ec2a7208fb1cac17c99c98f4"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 2172416,
+          "sha256": "3fcea3519a978c62e424e8ca033726ee0c8eadfae2b7457788f26f38ff4b0cc6"
+        },
+        "compile": {
+          "bytes": 4917,
+          "sha256": "12444076c14f5c1f7a2778fb1c379a9dc9a88e492491143743c17f3aff23390e"
+        },
+        "count": 389,
+        "host_recompile": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "inputs": {
+          "bytes": 64015,
+          "sha256": "fcb71f7646a6cbd61c0edf4814e5af6f73db766aa624fc9f07bcec71357774f8"
+        },
+        "output": {
+          "bytes": 8226,
+          "sha256": "c55a123f1eca5d52d07a5ceb5148db94091fb3d19022958ae146e128c3370c4e"
+        },
+        "warnings": 20
+      },
+      "plain": {
+        "binary": {
+          "bytes": 1112064,
+          "sha256": "3842aaef9ea8556f86f057919ac60710ad699933c64054e2fb306d565cf8bbef"
+        },
+        "compile": {
+          "bytes": 4917,
+          "sha256": "12444076c14f5c1f7a2778fb1c379a9dc9a88e492491143743c17f3aff23390e"
+        },
+        "count": 389,
+        "host_recompile": {
+          "bytes": 3183,
+          "sha256": "e34358b26c9a30567ace5960a0cc02af3b1a730e99d92a2f6dd6a3ada3dae9ea"
+        },
+        "inputs": {
+          "bytes": 64015,
+          "sha256": "fcb71f7646a6cbd61c0edf4814e5af6f73db766aa624fc9f07bcec71357774f8"
+        },
+        "output": {
+          "bytes": 8226,
+          "sha256": "c55a123f1eca5d52d07a5ceb5148db94091fb3d19022958ae146e128c3370c4e"
+        },
+        "warnings": 20
+      }
+    },
+    "observed": {
+      "direct_matches": 16,
+      "held": [
+        "node",
+        "exit7",
+        "zero_direction"
+      ],
+      "modes": [
+        "classic",
+        "stack",
+        "stack_wait_event_archive"
+      ],
+      "original": 20,
+      "per_mode": {
+        "actor_finishes": 9,
+        "flag_held": 3,
+        "normal_releases": 1,
+        "partial": 19,
+        "refusals": 22,
+        "replanned_after_notify": 2,
+        "retired": 1,
+        "sessions": 32,
+        "successful_commands": 10
+      }
+    },
+    "targets": {
+      "game": {
+        "local_inputs": 1064,
+        "revision_aware_inputs": {
+          "bytes": 141651,
+          "sha256": "6635faa6ee7bf3fe84d0463a828b8003f0a5584842cc442a4ebac364767d006d"
+        },
+        "tu": 60,
+        "warnings": 2090
+      }
+    },
+    "abi": [
+      85,
+      61
+    ],
+    "internal_game": {
+      "bytes": 4311552,
+      "sha256": "72cab48ac05cfc53b53c1ff5962c36040a0671b35e6f745b7e878f220af045ac"
+    },
+    "controlled": "Original GAME x86 with synthetic imports and state. Port executes directed Actor handlers, queue, unclocked release, Session and VM. Controlled eligibility, record and resource seeds, FS and adjacent cleanup. No map selection.",
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": false,
+    "pathfinder_main": false,
+    "next": "DAMAGE_ELIGIBILITY_EARLY_RETURNS_AND_REAL_GAME_FIELDS"
   },
   "latest_damage_table": {
     "iteration": 466,
