@@ -1,0 +1,38 @@
+{
+  "before": {
+    "bytes": 246486,
+    "sha256": "45191f01e2fdd8ad073057485e201f295af161b878f3631aabc289d894210d66"
+  },
+  "after": {
+    "bytes": 246364,
+    "sha256": "78312620f51c204b32b35b38398753b47581ff8086b0f0139960c61ec94a529c"
+  },
+  "changes": {
+    "src/game/g_client.c": {
+      "bytes": 62494,
+      "sha256": "952429d63ba091321a9c913c3bc4ee2cd8611824a29e929c6ff654340507d3de"
+    },
+    "src/game/g_cod1_player_lifetime.h": {
+      "bytes": 2650,
+      "sha256": "db8c38effd2cf7e48290cfce528f9922cb4e1b86c10680e865f23532a7fe7126"
+    },
+    "src/game/g_cod1_player_lifetime.inc": {
+      "bytes": 25798,
+      "sha256": "eab5ffed99721e65c9c2e14799d7cd8819de28b8d30e2202353713e59d12b44b"
+    },
+    "src/game/gsc_host/g_cod1_actor_registry.inc": {
+      "bytes": 42218,
+      "sha256": "9271d43eeac56ccd6dea6b16e5946ee39b49c5cedad650788fc090e3605a5544"
+    },
+    "src/game/gsc_host/g_cod1_turret_shot_host.inc": {
+      "bytes": 16484,
+      "sha256": "41bc712abfff1c7795328b1facfc961ace6249bc287961e839ac45268ebadcee"
+    }
+  },
+  "removed": {
+    "src/game/g_cod1_turret_shot.h": {
+      "bytes": 370,
+      "sha256": "11078b8892beef6280f0ab72137043b7da411231345a8e1a7899956c0bb42e94"
+    }
+  }
+}

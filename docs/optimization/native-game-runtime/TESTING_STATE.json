@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 504,
+  "last_completed_development_iteration": 505,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 440,
+    "completed_iterations_since_anchor": 441,
     "next_full_training_window": [
       70,
       72
@@ -268,6 +268,115 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_player_connection": {
+    "iteration": 505,
+    "experiment": "E0507",
+    "status": "UNAPPLIED_PLAYER_CONNECTION_OWNS_SENTIENT",
+    "evidence": "evidence/iteration-0505/README.md",
+    "base": "E0506",
+    "source_set": {
+      "bytes": 246364,
+      "sha256": "78312620f51c204b32b35b38398753b47581ff8086b0f0139960c61ec94a529c"
+    },
+    "internal_game": {
+      "bytes": 4351488,
+      "sha256": "c1dda5f41850ca91e424a46c078f711de35e221fb7dd37b472de3016fe84c5d4"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 5098496,
+          "sha256": "700984425900a44e15aa206a96d366ff5af13820e315a854abc57e8f2f6f2b35"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 2,
+          "C4102": 2070,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 661256,
+          "sha256": "14245bd9215e57d5f14d1368341ae4ca186d6dd1e5f768f6941f162c80a349a5"
+        },
+        "count": 434,
+        "inputs": {
+          "bytes": 70142,
+          "sha256": "9de7753540cd346fe576f218ede576c7e32bd95f8ecc84ec0fd3a0aa271ee651"
+        },
+        "output": {
+          "bytes": 698,
+          "sha256": "73f4e6e06fd518c3f486e46806a47d23ac340cc0b324bfd60791ee6b34dcf34b"
+        },
+        "warnings": 2081
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4243968,
+          "sha256": "4ccd2fb80a7d7bf387c66458a88d98354a3fb23c305b04bd3af71bd7a59e1b22"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 2,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 659336,
+          "sha256": "fee955b3cd86c76bbb38aa80cb4190c4fec29d98d85b5a0b14712b700e499307"
+        },
+        "count": 434,
+        "inputs": {
+          "bytes": 70142,
+          "sha256": "9de7753540cd346fe576f218ede576c7e32bd95f8ecc84ec0fd3a0aa271ee651"
+        },
+        "output": {
+          "bytes": 698,
+          "sha256": "73f4e6e06fd518c3f486e46806a47d23ac340cc0b324bfd60791ee6b34dcf34b"
+        },
+        "warnings": 2077
+      }
+    },
+    "observed": {
+      "begin": 25,
+      "connect": 38,
+      "disconnect": 38,
+      "early_disconnect": 13,
+      "foreign": 2,
+      "instrumented_tu": 2,
+      "live_activation": false,
+      "method_enabled": false,
+      "original": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+      "other_game_objects": 58,
+      "recycled": [
+        0,
+        1
+      ],
+      "refused": 6,
+      "repeat_begin": 1,
+      "spawn_body_controlled": true,
+      "stale_epoch": 1
+    },
+    "internal_client": {
+      "bytes": 1224192,
+      "sha256": "f8f9851a039c85cebdad37dfec0298bb756bbae8f85fc888e64cd900b7c6408d"
+    },
+    "reuse": "E0506 node inputs, E0501 CGAME, E0460 ENGINE and ABI harness. Current GAME changed.",
+    "controlled": "Original graph services after sort, spawn body, miscellaneous cleanup and services. Port spawn body, map flag, peripheral callbacks. No map execution.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": false,
+    "pathfinder_main": false,
+    "next": "SENTIENT_FRIENDLY_CHAIN_PUBLISHED_GRAPH"
   },
   "latest_node_radius": {
     "iteration": 504,
