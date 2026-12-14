@@ -1,0 +1,300 @@
+{
+  "game": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "spawn": [
+    {
+      "case": "no_fields",
+      "kind": 2,
+      "index": -1,
+      "operations": []
+    },
+    {
+      "case": "inherit",
+      "kind": -1,
+      "index": 0,
+      "operations": [
+        [
+          "get",
+          0
+        ],
+        [
+          "set",
+          0
+        ]
+      ]
+    },
+    {
+      "case": "activate",
+      "kind": 2,
+      "index": 0,
+      "operations": [
+        [
+          "get",
+          0
+        ]
+      ]
+    },
+    {
+      "case": "unknown",
+      "kind": 2,
+      "index": -1,
+      "operations": []
+    },
+    {
+      "case": "none_name",
+      "kind": 1,
+      "index": -1,
+      "operations": []
+    },
+    {
+      "case": "table_1",
+      "kind": 1,
+      "index": -1,
+      "operations": []
+    },
+    {
+      "case": "table_2",
+      "kind": 2,
+      "index": -1,
+      "operations": []
+    },
+    {
+      "case": "table_3",
+      "kind": 3,
+      "index": -1,
+      "operations": []
+    },
+    {
+      "case": "table_4",
+      "kind": 4,
+      "index": -1,
+      "operations": []
+    },
+    {
+      "case": "table_5",
+      "kind": 5,
+      "index": -1,
+      "operations": []
+    },
+    {
+      "case": "table_6",
+      "kind": 6,
+      "index": -1,
+      "operations": []
+    },
+    {
+      "case": "table_7",
+      "kind": 7,
+      "index": -1,
+      "operations": []
+    },
+    {
+      "case": "table_8",
+      "kind": 8,
+      "index": -1,
+      "operations": []
+    },
+    {
+      "case": "table_9",
+      "kind": 9,
+      "index": -1,
+      "operations": []
+    },
+    {
+      "case": "table_10",
+      "kind": 10,
+      "index": -1,
+      "operations": []
+    },
+    {
+      "case": "script_reuse",
+      "kind": 2,
+      "index": 1,
+      "operations": [
+        [
+          "get",
+          0
+        ],
+        [
+          "get",
+          1
+        ]
+      ]
+    }
+  ],
+  "shared_pool": [
+    {
+      "case": "script_on_spawn",
+      "receiver": "actor",
+      "reads": 1,
+      "writes": 0,
+      "index": 0,
+      "error": null
+    },
+    {
+      "case": "script_localized",
+      "receiver": "actor",
+      "reads": 2,
+      "writes": 1,
+      "index": 1,
+      "error": null
+    }
+  ],
+  "selection": [
+    {
+      "case": "only_trigger",
+      "target": 155,
+      "kind": 2,
+      "index": 1,
+      "trace": [
+        155
+      ]
+    },
+    {
+      "case": "only_actor",
+      "target": 156,
+      "kind": 10,
+      "index": 1,
+      "trace": [
+        156
+      ]
+    },
+    {
+      "case": "actor_disabled",
+      "target": 2047,
+      "kind": 0,
+      "index": -1,
+      "trace": []
+    },
+    {
+      "case": "actor_low_byte",
+      "target": 2047,
+      "kind": 0,
+      "index": -1,
+      "trace": []
+    },
+    {
+      "case": "actor_contents",
+      "target": 156,
+      "kind": 10,
+      "index": 1,
+      "trace": [
+        156
+      ]
+    },
+    {
+      "case": "actor_team_3",
+      "target": 156,
+      "kind": 10,
+      "index": 1,
+      "trace": [
+        156
+      ]
+    },
+    {
+      "case": "actor_team_1",
+      "target": 2047,
+      "kind": 0,
+      "index": 1,
+      "trace": [
+        156
+      ]
+    },
+    {
+      "case": "reach",
+      "target": 155,
+      "kind": 2,
+      "index": 1,
+      "trace": [
+        155
+      ]
+    },
+    {
+      "case": "outside",
+      "target": 2047,
+      "kind": 0,
+      "index": -1,
+      "trace": []
+    },
+    {
+      "case": "side",
+      "target": 2047,
+      "kind": 0,
+      "index": -1,
+      "trace": []
+    },
+    {
+      "case": "trigger_wins",
+      "target": 155,
+      "kind": 2,
+      "index": 1,
+      "trace": [
+        155
+      ]
+    },
+    {
+      "case": "reverse",
+      "target": 155,
+      "kind": 2,
+      "index": 1,
+      "trace": [
+        155
+      ]
+    },
+    {
+      "case": "actor_fallback",
+      "target": 156,
+      "kind": 10,
+      "index": 1,
+      "trace": [
+        155,
+        156
+      ]
+    },
+    {
+      "case": "all_occluded",
+      "target": 2047,
+      "kind": 0,
+      "index": -1,
+      "trace": [
+        155,
+        156
+      ]
+    },
+    {
+      "case": "no_second",
+      "target": 2047,
+      "kind": 0,
+      "index": -1,
+      "trace": [
+        155
+      ]
+    },
+    {
+      "case": "inherit",
+      "target": 155,
+      "kind": -1,
+      "index": 1,
+      "trace": [
+        155
+      ]
+    },
+    {
+      "case": "oblique",
+      "target": 156,
+      "kind": 10,
+      "index": 1,
+      "trace": [
+        156
+      ]
+    },
+    {
+      "case": "actor_selected_no_hint",
+      "target": 2047,
+      "kind": 0,
+      "index": 1,
+      "trace": [
+        156
+      ]
+    }
+  ]
+}

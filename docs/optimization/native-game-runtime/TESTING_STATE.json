@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 459,
+  "last_completed_development_iteration": 460,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 395,
+    "completed_iterations_since_anchor": 396,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,17 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 460,
+    "experiment": "E0462",
+    "status": "UNAPPLIED_DIRECT_RUNTIME_PREPARATION_STOPPED_DODAMAGE_1338",
+    "map_loaded": true,
+    "original_script_started": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "maps/pathfinder:1338 unsupported receiver DoDamage",
+    "evidence": "evidence/iteration-0460/ENTRY.json"
+  },
+  "pathfinder_start_e0461": {
     "iteration": 459,
     "experiment": "E0461",
     "status": "UNAPPLIED_DIRECT_RUNTIME_PREPARATION_STOPPED_SETHINTSTRING_1120",
@@ -246,6 +257,125 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_map_hint_provider": {
+    "iteration": 460,
+    "experiment": "E0462",
+    "status": "UNAPPLIED_MAP_HINT_PROVIDER_PATHFINDER_DODAMAGE_1338",
+    "evidence": "evidence/iteration-0460/README.md",
+    "base": "E0461",
+    "source_set": {
+      "bytes": 244315,
+      "sha256": "291493e9494b627e760839f366e60fe26c464e10f1df203efc7f7b919c25f6ca"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 2096128,
+          "sha256": "032a3be69d2886f15d6e218c1c80adb79aeb6fa18b11cdc77eeecf25183ef7b0"
+        },
+        "compile": {
+          "bytes": 1745,
+          "sha256": "bf2bc70a639c3252cfa60a79514c456e00b19a93a9c0325873abc3e54697f993"
+        },
+        "count": 356,
+        "inputs": {
+          "bytes": 58849,
+          "sha256": "5b4fffc546e3b73f183d14f12249757c3763b724a20d64d99510ff4e249ef1c1"
+        },
+        "output": {
+          "bytes": 1095,
+          "sha256": "b757fc46265acbe430c0273a5f9e4cf2b7fc3e04de7cf557a76643ae0eddd554"
+        },
+        "warnings": 6
+      },
+      "plain": {
+        "binary": {
+          "bytes": 1073152,
+          "sha256": "d8ffb5218fc275081ab4469b683188b8ded559b34a6bd1b4e44a5400955bea16"
+        },
+        "compile": {
+          "bytes": 1745,
+          "sha256": "bf2bc70a639c3252cfa60a79514c456e00b19a93a9c0325873abc3e54697f993"
+        },
+        "count": 356,
+        "inputs": {
+          "bytes": 58849,
+          "sha256": "5b4fffc546e3b73f183d14f12249757c3763b724a20d64d99510ff4e249ef1c1"
+        },
+        "output": {
+          "bytes": 1095,
+          "sha256": "b757fc46265acbe430c0273a5f9e4cf2b7fc3e04de7cf557a76643ae0eddd554"
+        },
+        "warnings": 6
+      }
+    },
+    "observed": {
+      "backends": 2,
+      "capacity": 32,
+      "per_backend": {
+        "negative_scenarios": 8,
+        "positive_operations": 6,
+        "retired_tasks": 1
+      }
+    },
+    "build": {
+      "total_units": 93,
+      "warnings": 2093,
+      "abi": [
+        85,
+        61
+      ],
+      "protocol": 60,
+      "artifacts": {
+        "WolfSP.exe": {
+          "bytes": 2051584,
+          "sha256": "1f3bacaaba86861967f156fb23f9f96273c873edbc60bdf608091947eefdf3cf"
+        },
+        "cgamex86.dll": {
+          "bytes": 1223680,
+          "sha256": "f32881027c79899159ffe7e85674b548d4923de3d2c4dd29b25053378d54632c"
+        },
+        "qagamex86.dll": {
+          "bytes": 4299264,
+          "sha256": "4319bf7a0b5429e3065ad684b97b1348f686e6cc3b746002f809df900f6dde30"
+        },
+        "uix86.dll": {
+          "bytes": 319488,
+          "sha256": "26e39d6840859ba032a858f825c462916dfa5d5e19b7e168f4b0e64a987194a3"
+        }
+      }
+    },
+    "isolated_pathfinder": {
+      "status": "RUNTIME_PREPARATION_STOPPED_DODAMAGE_1338",
+      "checks": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "marker": {
+        "line": 576,
+        "marker": "[GSC R70] runtime preparation failed: maps/pathfinder line 1338: unsupported receiver method/thread DoDamage"
+      },
+      "game_observed": true,
+      "cgame_observed": false
+    },
+    "reference": {
+      "game": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+      "constructors": 16,
+      "shared_access": 2,
+      "selections": 18,
+      "capacity": 32
+    },
+    "controlled": "Original GAME spatial inputs and visibility controlled. Port uses synthetic scripts and controlled actor registry, configstrings and localization. Client rendering and selection pending. No performance measurement.",
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "pathfinder_main": false,
+    "next": "ORIGINAL_DODAMAGE_32F50_NOTIFICATION_AND_OWNER_ORDER"
   },
   "latest_common_link_and_hint": {
     "iteration": 459,

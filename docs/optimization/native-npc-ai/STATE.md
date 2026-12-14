@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0462. Назначение текста Actor и trigger_use проверено в компоненте на двух VM. В оригинале доказано влияние useable, команды, препятствия и приоритета триггера. Вход Pathfinder дошёл до отказа на DoDamage до MAIN. [E0462](../native-game-runtime/evidence/iteration-0460/README.md)
+
 E0461. Выбор связей вынесен из специального пути в общий вызов R243 в изолированной паре. На карте подготовка дошла до нового отказа на setHintString. В оригинале подсказку может назначить как trigger_use, так и Actor. [E0461](../native-game-runtime/evidence/iteration-0459/README.md)
 
 E0460. В изолированной паре GAME и сервера обычный script_model без родителя воспроизводит все 136 наблюдений позы оригинала на реальном клипе. Для Actor остаётся отдельный путь инициализации и обновления. [E0460](../native-game-runtime/evidence/iteration-0458/README.md)

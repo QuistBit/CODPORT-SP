@@ -1,0 +1,105 @@
+{
+  "lookup": [
+    {
+      "name": "DoDamage",
+      "lookup": [
+        "0x200388c0",
+        "0x20032f50"
+      ],
+      "verbatim": false,
+      "site": [
+        "maps/pathfinder",
+        1338,
+        2,
+        3
+      ],
+      "rows": [
+        [
+          "0x2008a970",
+          "0x20032f50"
+        ]
+      ],
+      "in_fixture_region": false
+    },
+    {
+      "name": "dodamage",
+      "lookup": [
+        "0x200388c0",
+        "0x20032f50"
+      ],
+      "verbatim": true,
+      "site": [
+        "maps/_truck",
+        407,
+        2,
+        3
+      ],
+      "rows": [
+        [
+          "0x2008a970",
+          "0x20032f50"
+        ]
+      ],
+      "in_fixture_region": false
+    }
+  ],
+  "scripts": {
+    "maps/pathfinder.gsc": {
+      "input": {
+        "bytes": 62752,
+        "sha256": "7d42c29df4d94e5801984a5c0bf31f039bf31c03145d6e120b21a4164a36a984"
+      },
+      "calls": [
+        1338,
+        2009
+      ]
+    },
+    "maps/_truck.gsc": {
+      "input": {
+        "bytes": 15309,
+        "sha256": "e1803f66919c546c78034b885b10abe74ac720591b3c6c99588b2934364a25c6"
+      },
+      "calls": [
+        407
+      ]
+    },
+    "maps/_utility.gsc": {
+      "input": {
+        "bytes": 25279,
+        "sha256": "ce4816bfbcfe2bf9d34e4994b208971624221e9ce7bd696e8a582e8f3ae37e27"
+      },
+      "calls": [
+        1142,
+        1149
+      ]
+    }
+  },
+  "sources": {
+    "g_combat.c": {
+      "input": {
+        "bytes": 47968,
+        "sha256": "371b9f8470a38a606c90e3601cee748f94f730ac2710791514018ed2e17ed78b"
+      },
+      "lines": [
+        1365,
+        1369,
+        1370
+      ]
+    },
+    "gsc_host/g_cod1_combat_events.inc": {
+      "input": {
+        "bytes": 4643,
+        "sha256": "be41cec4b9848c66d08999ce6090527f882597df912fde22a3a8bb1aecea1ca7"
+      },
+      "lines": [
+        18,
+        28,
+        30,
+        31,
+        59,
+        63
+      ]
+    }
+  },
+  "scope": "Selected raw script sites and structural landmarks only. No execution of the handler or of script control flow."
+}
