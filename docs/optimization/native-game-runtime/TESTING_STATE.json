@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 508,
+  "last_completed_development_iteration": 509,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 444,
+    "completed_iterations_since_anchor": 445,
     "next_full_training_window": [
       70,
       72
@@ -279,6 +279,141 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_prediction_mask": {
+    "iteration": 509,
+    "experiment": "E0511",
+    "status": "UNAPPLIED_PREDICTION_ACTOR_MASK_WITH_LOCAL_NARROWING",
+    "evidence": "evidence/iteration-0509/README.md",
+    "base": "E0510",
+    "source_set": {
+      "bytes": 246364,
+      "sha256": "c66d657c37909bef969dc66bf4c680a6187a684c1bc7bd526091a8549d7df1c2"
+    },
+    "internal_game": {
+      "bytes": 4362752,
+      "sha256": "07fc2ea7b2b78d7954983f70d724e6e623da9a8436a1bec84a19ee2b1057bb7c"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 82432,
+          "sha256": "fd8597aec7fc169a207b0d3780b93ee5627f71ad0abafada123e8f4935a6de15"
+        },
+        "by_code": {
+          "C4102": 2070
+        },
+        "compile": {
+          "bytes": 505110,
+          "sha256": "ff07910652107be9f07e61d8cc8f19000500db057ccd52d11a0b812832d8c1be"
+        },
+        "count": 31,
+        "inputs": {
+          "bytes": 4601,
+          "sha256": "a9aed2f314b70d23441c1466699a984ddb80cb7ca6ebd8255a5f552d88db9f42"
+        },
+        "object": {
+          "bytes": 244581,
+          "sha256": "d53c7b3e4799cb71e9f4280ee09474128ca13c1fb9642bfedbf334933e76596f"
+        },
+        "output": {
+          "bytes": 106,
+          "sha256": "d52edd3a479f361b729454ce58af17eb3425b78f5eea044308bf7542943562d0"
+        },
+        "warnings": 2070
+      },
+      "plain": {
+        "binary": {
+          "bytes": 35328,
+          "sha256": "67f223b6d92283dbc1eeac6dd37fa23246a3766e45b8f2e257f538cc8ffc555f"
+        },
+        "by_code": {
+          "C4102": 2070
+        },
+        "compile": {
+          "bytes": 339387,
+          "sha256": "fd925a798c12d0c02580ef5291dbdfe0a12b46bb4482b45fc9b3224d51ef633c"
+        },
+        "count": 31,
+        "inputs": {
+          "bytes": 4601,
+          "sha256": "a9aed2f314b70d23441c1466699a984ddb80cb7ca6ebd8255a5f552d88db9f42"
+        },
+        "object": {
+          "bytes": 64599,
+          "sha256": "92acf22f474f62d80cd9b4f9520f907f78f52b71cb4fe534c7d69c20240d450f"
+        },
+        "output": {
+          "bytes": 106,
+          "sha256": "d52edd3a479f361b729454ce58af17eb3425b78f5eea044308bf7542943562d0"
+        },
+        "warnings": 2070
+      }
+    },
+    "observed": {
+      "actual_host": false,
+      "actual_vm": false,
+      "area_requests": 22,
+      "changed_ground": 5,
+      "engine": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+      "live_activation": false,
+      "movement": 17,
+      "narrowed_retries": 2,
+      "negative": 12,
+      "original": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+      "private_scratch_differences": 1,
+      "rows": 11,
+      "scratch_comparison": [
+        {
+          "bytes_written": 92,
+          "counter": 1,
+          "differences": [],
+          "early": [],
+          "life_equal": true,
+          "time": 0,
+          "traces": 1
+        },
+        {
+          "bytes_written": 0,
+          "counter": 1,
+          "differences": [
+            "local",
+            "old_local"
+          ],
+          "early": [],
+          "life_equal": true,
+          "time": 50,
+          "traces": 0
+        },
+        {
+          "bytes_written": 92,
+          "counter": 2,
+          "differences": [
+            "old_local"
+          ],
+          "early": [],
+          "life_equal": true,
+          "time": 100,
+          "traces": 2
+        }
+      ],
+      "support": 176,
+      "world_receipts": 9
+    },
+    "internal_client": {
+      "bytes": 1224192,
+      "sha256": "f8f9851a039c85cebdad37dfec0298bb756bbae8f85fc888e64cd900b7c6408d"
+    },
+    "reuse": "E0475 controls, E0510 setter, E0501 client and E0460 ENGINE unchanged. New prediction consumer and paired scratch test.",
+    "controlled": "Real original dispatch with controlled spatial replies. Extracted prediction and movement with controlled callbacks. Live world consumer separate.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": false,
+    "pathfinder_main": false,
+    "next": "ACTOR_MELEE_SAME_TICK_EVENT"
   },
   "latest_actor_directives": {
     "iteration": 508,

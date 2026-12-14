@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0511. Маска pushPlayer проверена в предсказании на границе запроса. Интеграция с живой VM и миром остаётся открытой. [E0511](../native-game-runtime/evidence/iteration-0509/README.md)
+
 E0510. Общая постановка в планируемый стек подтверждена отдельно от запуска состояния. Получены первые вызовы animcustom и pushPlayer на двух VM, открыта маска при предсказании. [E0510](../native-game-runtime/evidence/iteration-0508/README.md)
 
 E0509. Контролируемые пары Sentient, четыре строки подавления и начальные состояния укрытия проверены на двух VM. Активная замена занятой заявки и реальные производители остаются открыты. [E0509](../native-game-runtime/evidence/iteration-0507/README.md)
