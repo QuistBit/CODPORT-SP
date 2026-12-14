@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 469,
+  "last_completed_development_iteration": 470,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 405,
+    "completed_iterations_since_anchor": 406,
     "next_full_training_window": [
       70,
       72
@@ -257,6 +257,138 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_damage_consumers": {
+    "iteration": 470,
+    "experiment": "E0472",
+    "status": "UNAPPLIED_ORIGINAL_STATE_6_7_DISPATCH_8_DRAINS_18_CALLBACKS_VM_FIELDS_PARTIAL_COMPOSED_HOST_AND_DIRECTION_OPEN",
+    "evidence": "evidence/iteration-0470/README.md",
+    "base": "E0471",
+    "source_set": {
+      "bytes": 246226,
+      "sha256": "85bee67334bc552b77bcc197deee224958974163281b530be2eb2f0ceca8ccc0"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 2166784,
+          "sha256": "744f644b6b549708863babe80d8e2ca72b66e2c4720f2b81824a35d139dbac47"
+        },
+        "compile": {
+          "bytes": 4917,
+          "sha256": "de6c295fec4eb1e5e3e4bcace793227a77c1b3d3692b4285bd6ace4f153ad3eb"
+        },
+        "core": {
+          "binary": {
+            "bytes": 39424,
+            "sha256": "5826ddf1844c87e239f4af4c034f1ccae9e753b21ecb0fcf03bbb452f1b3a8cc"
+          },
+          "compile": {
+            "bytes": 9,
+            "sha256": "7b6bbcb1f98275e2042d622002c9d2e84eaeb76e94eebb2613577a86d155432a"
+          },
+          "inputs": {
+            "bytes": 443,
+            "sha256": "33603a7d549984a7988a18f7ace495f4382d9920a7391e6cb5cab967d2d76b50"
+          },
+          "output": {
+            "bytes": 28,
+            "sha256": "cb68b1e0acbe59696a6ea4023c231fe9d6fce8eb6f11f4a3f9abee7fe026ec2d"
+          }
+        },
+        "count": 389,
+        "host_recompile": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "inputs": {
+          "bytes": 64014,
+          "sha256": "99451e8ba269076a4df53b9db69acd422170297d23048658763711020241f006"
+        },
+        "output": {
+          "bytes": 3583,
+          "sha256": "d134c14c3777cc855faecff390b0f64283f22007ce0b4ee4eb5d6d98264ac205"
+        },
+        "warnings": 20
+      },
+      "plain": {
+        "binary": {
+          "bytes": 1102848,
+          "sha256": "823f8e19b8d7ed59d5b8830e636af8a4102b623a43fa7951aaab37fe44ceea5a"
+        },
+        "compile": {
+          "bytes": 4917,
+          "sha256": "de6c295fec4eb1e5e3e4bcace793227a77c1b3d3692b4285bd6ace4f153ad3eb"
+        },
+        "core": {
+          "binary": {
+            "bytes": 11776,
+            "sha256": "c9a71ac6ea7c997e15ca792f0f023cfe8f1fdf32d7ae9cad53a64dbd4d4448aa"
+          },
+          "compile": {
+            "bytes": 9,
+            "sha256": "7b6bbcb1f98275e2042d622002c9d2e84eaeb76e94eebb2613577a86d155432a"
+          },
+          "inputs": {
+            "bytes": 443,
+            "sha256": "33603a7d549984a7988a18f7ace495f4382d9920a7391e6cb5cab967d2d76b50"
+          },
+          "output": {
+            "bytes": 28,
+            "sha256": "cb68b1e0acbe59696a6ea4023c231fe9d6fce8eb6f11f4a3f9abee7fe026ec2d"
+          }
+        },
+        "count": 389,
+        "host_recompile": {
+          "bytes": 3183,
+          "sha256": "7ca63282f55aa8221c06beca0413ef900e70eaca92898ecc87ca0bb2343a4e67"
+        },
+        "inputs": {
+          "bytes": 64014,
+          "sha256": "99451e8ba269076a4df53b9db69acd422170297d23048658763711020241f006"
+        },
+        "output": {
+          "bytes": 3583,
+          "sha256": "d134c14c3777cc855faecff390b0f64283f22007ce0b4ee4eb5d6d98264ac205"
+        },
+        "warnings": 20
+      }
+    },
+    "observed": {
+      "dispatcher_entries": 22,
+      "drains": 8,
+      "group5": 3,
+      "group6": 2,
+      "modes": [
+        "classic",
+        "stack",
+        "stack_wait_event_archive"
+      ],
+      "original": 7,
+      "pain": 8,
+      "per_mode": {
+        "completed": 4,
+        "partial": 16,
+        "refused_dir": 2,
+        "refused_yaw": 2,
+        "sessions": 8
+      },
+      "select": 16,
+      "start6": 3,
+      "start7": 3,
+      "state_callbacks": 18
+    },
+    "reuse": "iteration-0469/candidate-src and game-fields",
+    "controlled": "Original dispatcher prefixes, one Actor, synthetic slots, step 122 empty, controlled clocks. Recorded callback results replayed on production queue kernel. Session field bridge R216 only.",
+    "stock_animscripts_executed": false,
+    "composed_actor_provider": false,
+    "direction_getter_parity": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": false,
+    "pathfinder_main": false,
+    "next": "DAMAGE_ANIMSCRIPT_BRANCHES_AND_COMPOSED_FIELD_PROVIDER"
   },
   "latest_damage_direction": {
     "iteration": 469,
