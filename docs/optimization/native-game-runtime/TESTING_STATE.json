@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 476,
+  "last_completed_development_iteration": 477,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 412,
+    "completed_iterations_since_anchor": 413,
     "next_full_training_window": [
       70,
       72
@@ -257,6 +257,83 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_body_animation": {
+    "iteration": 477,
+    "experiment": "E0479",
+    "status": "UNAPPLIED_ENGINE_94_146_105_BODY_TICK_GAME_STORAGE_TRANSFER_ONLY",
+    "evidence": "evidence/iteration-0477/README.md",
+    "base": "E0471",
+    "source_set": {
+      "bytes": 246226,
+      "sha256": "85bee67334bc552b77bcc197deee224958974163281b530be2eb2f0ceca8ccc0"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 72192,
+          "sha256": "0edcd07a63b306e0d663bd0a0155d30502b533a326f2947b7b9072753baad82d"
+        },
+        "compile": {
+          "bytes": 146144,
+          "sha256": "e119de90f4ae47dfc1523d211ed1fd00aeaa7b5b1605aaaaaede126f209aebb4"
+        },
+        "count": 75,
+        "inputs": {
+          "bytes": 11645,
+          "sha256": "f4497b131ce71addf3081225fef5c051675a68481d3c79f98d8d46d108cc0e9e"
+        },
+        "output": {
+          "bytes": 70,
+          "sha256": "3948f9184ea7df0cf82040dac85615632869bb9cd2a4af2ab82c0a4353a478c7"
+        },
+        "warnings": 577
+      },
+      "plain": {
+        "binary": {
+          "bytes": 34304,
+          "sha256": "72f9ff62eae5f62fde695b7f37bf4dd555e01f9ae268f1b498f874c712daa7c4"
+        },
+        "compile": {
+          "bytes": 92483,
+          "sha256": "bd0d9830e3e427b3149b0038e7721a2fb82be86d6bd9175550bdd4802eaf6d25"
+        },
+        "count": 75,
+        "inputs": {
+          "bytes": 11645,
+          "sha256": "f4497b131ce71addf3081225fef5c051675a68481d3c79f98d8d46d108cc0e9e"
+        },
+        "output": {
+          "bytes": 70,
+          "sha256": "3948f9184ea7df0cf82040dac85615632869bb9cd2a4af2ab82c0a4353a478c7"
+        },
+        "warnings": 577
+      }
+    },
+    "observed": {
+      "callback_refusals": 17,
+      "controlled_early_partial": 1,
+      "engine_dispatches": 28,
+      "game_moves": 2,
+      "handler1_calls": 4,
+      "header_pair_bytes": 320,
+      "kind13_ticks": 4,
+      "old_rows_released": 8,
+      "original_conversions": 4,
+      "revisit": 1,
+      "source_reuse": 2,
+      "stale_handles": 2
+    },
+    "reuse": "iteration-0469/candidate-src and game-fields plus E0478 harness",
+    "controlled": "Original GAME and ENGINE dispatcher, synthetic DObj creation and roots. One controlled partial return. Isolated GAME storage transfer, no live body model owner.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": false,
+    "pathfinder_main": false,
+    "next": "COMPILED_MAP_RESOURCE_OWNER_AND_PRE_RETIREMENT_TRANSFER"
   },
   "latest_body_pool": {
     "iteration": 476,
