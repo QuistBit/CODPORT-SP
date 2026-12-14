@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 484,
+  "last_completed_development_iteration": 485,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 420,
+    "completed_iterations_since_anchor": 421,
     "next_full_training_window": [
       70,
       72
@@ -257,6 +257,299 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_map_clip_reads": {
+    "iteration": 485,
+    "experiment": "E0487",
+    "status": "MAP_OPERAND_CLIPS_REACQUIRED_NO_PLAYBACK",
+    "evidence": "evidence/iteration-0485/README.md",
+    "base": "E0486",
+    "source_set": {
+      "bytes": 246227,
+      "sha256": "6a7b9d5b08fcb2e782ea016cb22fa5b68c3fe0631ea9cb266ea6bd0319802660"
+    },
+    "internal_game": {
+      "bytes": 4329984,
+      "sha256": "055ca537ee94db50baf0a9ff0f355e710a462baa0ad4359d40f7f56c8329ecad"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 5087744,
+          "sha256": "74bbebc43280d8d7f36277040d94ebb5983f695970431a4d39df9dbac711c477"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 2,
+          "C4102": 2070,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 661228,
+          "sha256": "dbab5fdd79217b95162bdb867be52ce1fe87c5660a4d8597b29ee92b408a2727"
+        },
+        "count": 431,
+        "inputs": {
+          "bytes": 69351,
+          "sha256": "15a06db7a727feb09aa89a2a77688a6051ea92aec9ac458137f6a3fe3128482a"
+        },
+        "output": {
+          "bytes": 6144,
+          "sha256": "756ba2b3a834f6db788854ef025a739b6508223e3c871a918e33bb999b2ccf5b"
+        },
+        "resources": {
+          "bytes": 1475285,
+          "cases": 16,
+          "reads": 263,
+          "sequence": "fffca0ec47a48f1350008efd79c4c5f38872ebc217e95258334282b158e0fe11",
+          "unique": 263
+        },
+        "warnings": 2081
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4262400,
+          "sha256": "52e566ad918da357ab19f5b2573c428f2b5f4a7e1eb97e2fc2b946983a559b19"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 2,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 594928,
+          "sha256": "e3f198ab93b1ac6c5fd39a3867c6c64d08dbdf10380304141dd4f43141fdf5e4"
+        },
+        "count": 431,
+        "inputs": {
+          "bytes": 69351,
+          "sha256": "15a06db7a727feb09aa89a2a77688a6051ea92aec9ac458137f6a3fe3128482a"
+        },
+        "output": {
+          "bytes": 6144,
+          "sha256": "756ba2b3a834f6db788854ef025a739b6508223e3c871a918e33bb999b2ccf5b"
+        },
+        "resources": {
+          "bytes": 1475285,
+          "cases": 16,
+          "reads": 263,
+          "sequence": "fffca0ec47a48f1350008efd79c4c5f38872ebc217e95258334282b158e0fe11",
+          "unique": 263
+        },
+        "warnings": 2077
+      }
+    },
+    "single_trace": {
+      "binary": {
+        "bytes": 4263424,
+        "sha256": "42e9ce78f9f6c87d9a58603ca1b09d2283abbe6059bcbb8aa771c03943af1733"
+      },
+      "compile": {
+        "bytes": 607408,
+        "sha256": "bdb262254df4a2fd1942af6cf0230fe3e92f15555181ef33b72124b7818344ed"
+      },
+      "count": 431,
+      "inputs": {
+        "bytes": 69313,
+        "sha256": "ce927baf19acab81accb9ad28b582898da0d1d40e0b7f1b5edb63212262e2654"
+      },
+      "output": {
+        "bytes": 423,
+        "sha256": "696bee184b80bb84ede5251d4d42ee09f6028ad73a5c80fd81b90ce4e11f1716"
+      },
+      "resources": {
+        "bytes": 1475285,
+        "cases": 1,
+        "reads": 263,
+        "sequence": "fffca0ec47a48f1350008efd79c4c5f38872ebc217e95258334282b158e0fe11",
+        "unique": 263
+      },
+      "warnings": 2077
+    },
+    "observed": {
+      "authored": 113,
+      "borrowed": 107,
+      "cases": 16,
+      "command_rows": [
+        [
+          0,
+          0,
+          6,
+          "5/0",
+          2,
+          "1/1",
+          1
+        ],
+        [
+          0,
+          1,
+          6,
+          "5/0",
+          1,
+          "0/0",
+          0
+        ],
+        [
+          0,
+          2,
+          6,
+          "5/0",
+          1,
+          "0/0",
+          0
+        ],
+        [
+          0,
+          3,
+          6,
+          "5/0",
+          2,
+          "1/1",
+          0
+        ],
+        [
+          0,
+          4,
+          6,
+          "5/0",
+          1,
+          "1/0",
+          0
+        ],
+        [
+          0,
+          5,
+          6,
+          "5/0",
+          2,
+          "1/0",
+          0
+        ],
+        [
+          0,
+          6,
+          10,
+          "8/7",
+          2,
+          "2/2",
+          1
+        ],
+        [
+          0,
+          7,
+          10,
+          "8/7",
+          1,
+          "1/0",
+          0
+        ],
+        [
+          1,
+          0,
+          53,
+          "12/0",
+          2,
+          "1/1",
+          1
+        ],
+        [
+          1,
+          1,
+          53,
+          "12/0",
+          1,
+          "0/0",
+          0
+        ],
+        [
+          1,
+          2,
+          53,
+          "12/0",
+          1,
+          "0/0",
+          0
+        ],
+        [
+          1,
+          3,
+          53,
+          "12/0",
+          2,
+          "1/1",
+          0
+        ],
+        [
+          1,
+          4,
+          53,
+          "12/0",
+          1,
+          "1/0",
+          0
+        ],
+        [
+          1,
+          5,
+          53,
+          "12/0",
+          2,
+          "1/0",
+          0
+        ],
+        [
+          1,
+          6,
+          57,
+          "15/14",
+          2,
+          "2/2",
+          1
+        ],
+        [
+          1,
+          7,
+          57,
+          "15/14",
+          1,
+          "1/0",
+          0
+        ]
+      ],
+      "leaf273": {
+        "authored_notes": 1,
+        "detached_goal": true,
+        "fps": 30,
+        "frames": 26,
+        "legacy_assets": false
+      },
+      "legacy_set_guard": 2,
+      "loaded": 263,
+      "loop": 98,
+      "operand_acceptances": 4,
+      "port_publications": 0,
+      "refusals": 12,
+      "single_update_prone_refusal": "ActorProneRun -> ActorLookBegin -> ActorLookScope -> TurretAnimationMapCurrent(0)",
+      "vm_backends": 2,
+      "zero_frequency": 42
+    },
+    "reuse": "E0484 original lifetime and detached arithmetic, E0486 definition and 59 objects",
+    "controlled": "Diagnostic roots, selected provider, Actor, faults and clock. No live mission, clip publication or ENGINE DObj.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": false,
+    "pathfinder_main": false,
+    "next": "MAP_LOOK_SCOPE_AND_SPARSE_COMMAND_PROPOSAL"
   },
   "latest_actor_definition_index": {
     "iteration": 484,
