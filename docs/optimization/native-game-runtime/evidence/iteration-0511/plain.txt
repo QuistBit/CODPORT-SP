@@ -1,0 +1,281 @@
+descriptor beginprediction 1306 0
+descriptor endprediction 1307 0
+descriptor magicgrenademanual 1315 0
+descriptor startscriptedanim 1403 0
+descriptor useanimtree 1003 0
+descriptor linkto 13001 0
+descriptor animscripted 1404 0
+descriptor unlink 13002 0
+descriptor sethintstring 13091 0
+descriptor dodamage 13092 0
+descriptor stopanimscripted 1405 0
+descriptor setfriendlychain 1316 0
+descriptor cantattackfromcover 1317 1
+descriptor melee 1215 0
+descriptor dropweapon 1301 0
+descriptor setanimknobrestart 1002 0
+descriptor entercriticalsection 13 0
+descriptor leavecriticalsection 14 0
+descriptor predictanim 1308 1
+descriptor predictoriginandangles 1310 0
+descriptor lerpposition 1309 0
+descriptor shellshock 120 0
+descriptor setnormalhealth 116 0
+descriptor animcustom 1320 0
+descriptor allowedstances 1505 0
+descriptor pushplayer 1321 0
+descriptor useturret 905 1
+descriptor setmode 901 0
+descriptor settargetentity 904 0
+descriptor stopuseturret 910 0
+descriptor givemaxammo 119 0
+descriptor cleartargetentity 909 0
+descriptor stopenginesound -1 -1
+descriptor setturrettargetent -1 -1
+descriptor clearturrettarget -1 -1
+descriptor freevehicle -1 -1
+descriptor setviewmodel 118 0
+descriptor startfiring 902 0
+descriptor stopfiring 903 0
+descriptor shootturret 908 0
+descriptor maketurretunusable -1 -1
+descriptor setturretteam -1 -1
+descriptor isstanceallowed 1501 1
+descriptor getclosestenemysqdist 1503 1
+descriptor issuppressed 1318 1
+descriptor canattackenemynode 1319 1
+descriptor getgroundenttype 1311 1
+descriptor getmotionangle 1550 1
+descriptor getnormalhealth 117 1
+descriptor approxpathdist 1502 1
+descriptor getstance 115 1
+descriptor getanimtime 1504 1
+descriptor isincriticalsection 15 1
+descriptor gethitenttype 1312 1
+descriptor gethityaw 1313 1
+descriptor isdeflected 1314 1
+descriptor getspeedmph -1 -1
+descriptor isfiringturret 907 1
+descriptor getwheelsurface -1 -1
+plans 28
+profile beginprediction -1
+profile endprediction -1
+profile magicgrenademanual -1
+profile startscriptedanim 1403
+profile useanimtree 1003
+profile linkto -1
+profile animscripted 1404
+profile unlink -1
+profile sethintstring -1
+profile dodamage -1
+profile stopanimscripted 1405
+profile setfriendlychain -1
+profile cantattackfromcover -1
+profile melee 1215
+profile dropweapon 1301
+profile setanimknobrestart -1
+profile entercriticalsection -1
+profile leavecriticalsection -1
+profile predictanim -1
+profile predictoriginandangles -1
+profile lerpposition -1
+profile shellshock -1
+profile setnormalhealth -1
+profile animcustom -1
+profile allowedstances -1
+profile pushplayer -1
+profile useturret -1
+profile setmode -1
+profile settargetentity -1
+profile stopuseturret -1
+profile givemaxammo -1
+profile cleartargetentity -1
+profile stopenginesound -1
+profile setturrettargetent -1
+profile clearturrettarget -1
+profile freevehicle -1
+profile setviewmodel -1
+profile startfiring -1
+profile stopfiring -1
+profile shootturret -1
+profile maketurretunusable -1
+profile setturretteam -1
+profile isstanceallowed -1
+profile getclosestenemysqdist -1
+profile issuppressed -1
+profile canattackenemynode -1
+profile getgroundenttype -1
+profile getmotionangle -1
+profile getnormalhealth -1
+profile approxpathdist -1
+profile getstance -1
+profile getanimtime -1
+profile isincriticalsection -1
+profile gethitenttype -1
+profile gethityaw -1
+profile isdeflected -1
+profile getspeedmph -1
+profile isfiringturret -1
+profile getwheelsurface -1
+profile dropweapon 1301
+vm=0 case=0 rc=1 state=3 reason=
+observed 0 none 0 0 0 0 0 0 0 0 0 0
+vm=0 case=1 rc=1 state=3 reason=
+observed 1 none-extra 0 0 0 0 0 0 0 0 0 0
+vm=0 case=2 rc=1 state=3 reason=
+observed 2 nonempty 1 1 1 1 4 3 0 1 1 0
+vm=0 case=3 rc=1 state=3 reason=
+observed 3 empty-hand 1 1 1 1 4 3 0 1 1 0
+vm=0 case=4 rc=1 state=3 reason=
+observed 4 upper 1 1 1 1 4 3 0 1 1 0
+vm=0 case=5 rc=1 state=3 reason=
+observed 5 twice 2 2 2 2 8 6 0 2 2 0
+vm=0 case=6 rc=1 state=3 reason=
+observed 6 none-before 1 1 1 1 4 3 0 1 1 0
+vm=0 case=7 rc=0 state=5 reason=line 2: DropWeapon host refused:  [maps/session_probe::main/56]
+observed 7 wrong-receiver 0 0 0 0 0 0 0 0 0 0
+vm=0 case=8 rc=0 state=5 reason=line 2: DropWeapon host refused: Actor DropWeapon refused: existing weapon lookup [maps/session_probe::main/56]
+observed 8 bad-name 1 0 0 0 0 0 0 0 0 0
+vm=0 case=9 rc=0 state=5 reason=line 2: DropWeapon requires a hand string and speed [maps/session_probe::main/56]
+observed 9 incomplete 0 0 0 0 0 0 0 0 0 0
+vm=0 case=10 rc=0 state=5 reason=line 2: DropWeapon host refused: Actor DropWeapon refused: current Actor DObj tag query [maps/session_probe::main/56]
+observed 10 left-unavailable 1 1 1 1 2 3 1 0 0 0
+vm=0 case=11 rc=0 state=5 reason=line 2: DropWeapon host refused: Actor DropWeapon refused: current Actor DObj tag query [maps/session_probe::main/56]
+observed 11 right-unavailable 1 1 1 1 2 3 1 0 0 0
+vm=0 case=12 rc=0 state=5 reason=line 2: DropWeapon host refused: Actor DropWeapon refused: registered item creation [maps/session_probe::main/56]
+observed 12 registration 1 1 0 0 0 1 0 0 0 0
+vm=0 case=13 rc=0 state=5 reason=line 2: DropWeapon host refused: Actor DropWeapon refused: dropped weapon queue coverage [maps/session_probe::main/56]
+observed 13 incomplete-queue 1 0 0 0 0 0 0 0 0 0
+vm=0 case=14 rc=0 state=5 reason=line 2: DropWeapon host refused: Actor DropWeapon refused: registered item creation [maps/session_probe::main/56]
+observed 14 model 1 1 0 0 1 1 0 0 0 0
+vm=0 case=15 rc=0 state=5 reason=line 2: DropWeapon host refused: Actor DropWeapon refused: registered item creation [maps/session_probe::main/56]
+observed 15 link 1 1 1 1 1 1 1 0 0 0
+vm=0 case=16 rc=0 state=5 reason=line 2: DropWeapon host refused: Actor DropWeapon refused: registered item creation [maps/session_probe::main/56]
+observed 16 time 1 1 0 0 1 1 0 0 0 0
+vm=0 case=17 rc=0 state=5 reason=line 2: DropWeapon host refused: Actor DropWeapon refused: registered item creation [maps/session_probe::main/56]
+observed 17 retired 1 1 0 0 1 1 0 0 0 1
+vm=0 case=18 rc=0 state=5 reason=line 2: DropWeapon host refused: Actor DropWeapon refused: registered item creation [maps/session_probe::main/56]
+observed 18 mutate 1 1 0 0 1 1 0 0 0 0
+vm=0 case=19 rc=0 state=5 reason=line 2: DropWeapon host refused: Actor DropWeapon refused: registered item creation [maps/session_probe::main/56]
+observed 19 model-after-link 1 1 1 1 2 1 1 0 0 0
+vm=0 case=20 rc=0 state=5 reason=line 2: DropWeapon host refused:  [maps/session_probe::main/56]
+observed 20 foreign 0 0 0 0 0 0 0 0 0 0
+vm=0 case=21 rc=0 state=5 reason=line 2: DropWeapon host refused:  [maps/session_probe::main/56]
+observed 21 unready 0 0 0 0 0 0 0 0 0 0
+vm=0 case=22 rc=0 state=5 reason=line 2: DropWeapon host refused:  [maps/session_probe::main/56]
+observed 22 changed-host 0 0 0 0 0 0 0 0 0 0
+vm=0 case=23 rc=1 state=3 reason=
+observed 23 reuse 1 1 1 1 4 3 0 1 1 1
+vm=0 case=24 rc=1 state=3 reason=
+observed 24 full 33 33 33 33 132 99 0 32 33 0
+profile beginprediction -1
+profile endprediction -1
+profile magicgrenademanual -1
+profile startscriptedanim 1403
+profile useanimtree 1003
+profile linkto -1
+profile animscripted 1404
+profile unlink -1
+profile sethintstring -1
+profile dodamage -1
+profile stopanimscripted 1405
+profile setfriendlychain -1
+profile cantattackfromcover -1
+profile melee 1215
+profile dropweapon 1301
+profile setanimknobrestart -1
+profile entercriticalsection -1
+profile leavecriticalsection -1
+profile predictanim -1
+profile predictoriginandangles -1
+profile lerpposition -1
+profile shellshock -1
+profile setnormalhealth -1
+profile animcustom -1
+profile allowedstances -1
+profile pushplayer -1
+profile useturret -1
+profile setmode -1
+profile settargetentity -1
+profile stopuseturret -1
+profile givemaxammo -1
+profile cleartargetentity -1
+profile stopenginesound -1
+profile setturrettargetent -1
+profile clearturrettarget -1
+profile freevehicle -1
+profile setviewmodel -1
+profile startfiring -1
+profile stopfiring -1
+profile shootturret -1
+profile maketurretunusable -1
+profile setturretteam -1
+profile isstanceallowed -1
+profile getclosestenemysqdist -1
+profile issuppressed -1
+profile canattackenemynode -1
+profile getgroundenttype -1
+profile getmotionangle -1
+profile getnormalhealth -1
+profile approxpathdist -1
+profile getstance -1
+profile getanimtime -1
+profile isincriticalsection -1
+profile gethitenttype -1
+profile gethityaw -1
+profile isdeflected -1
+profile getspeedmph -1
+profile isfiringturret -1
+profile getwheelsurface -1
+profile dropweapon 1301
+vm=1 case=0 rc=1 state=3 reason=
+observed 0 none 0 0 0 0 0 0 0 0 0 0
+vm=1 case=1 rc=1 state=3 reason=
+observed 1 none-extra 0 0 0 0 0 0 0 0 0 0
+vm=1 case=2 rc=1 state=3 reason=
+observed 2 nonempty 1 1 1 1 4 3 0 1 1 0
+vm=1 case=3 rc=1 state=3 reason=
+observed 3 empty-hand 1 1 1 1 4 3 0 1 1 0
+vm=1 case=4 rc=1 state=3 reason=
+observed 4 upper 1 1 1 1 4 3 0 1 1 0
+vm=1 case=5 rc=1 state=3 reason=
+observed 5 twice 2 2 2 2 8 6 0 2 2 0
+vm=1 case=6 rc=1 state=3 reason=
+observed 6 none-before 1 1 1 1 4 3 0 1 1 0
+vm=1 case=7 rc=0 state=5 reason=line 2: DropWeapon host refused:  [maps/session_probe::main/56]
+observed 7 wrong-receiver 0 0 0 0 0 0 0 0 0 0
+vm=1 case=8 rc=0 state=5 reason=line 2: DropWeapon host refused: Actor DropWeapon refused: existing weapon lookup [maps/session_probe::main/56]
+observed 8 bad-name 1 0 0 0 0 0 0 0 0 0
+vm=1 case=9 rc=0 state=5 reason=line 2: DropWeapon requires a hand string and speed [maps/session_probe::main/56]
+observed 9 incomplete 0 0 0 0 0 0 0 0 0 0
+vm=1 case=10 rc=0 state=5 reason=line 2: DropWeapon host refused: Actor DropWeapon refused: current Actor DObj tag query [maps/session_probe::main/56]
+observed 10 left-unavailable 1 1 1 1 2 3 1 0 0 0
+vm=1 case=11 rc=0 state=5 reason=line 2: DropWeapon host refused: Actor DropWeapon refused: current Actor DObj tag query [maps/session_probe::main/56]
+observed 11 right-unavailable 1 1 1 1 2 3 1 0 0 0
+vm=1 case=12 rc=0 state=5 reason=line 2: DropWeapon host refused: Actor DropWeapon refused: registered item creation [maps/session_probe::main/56]
+observed 12 registration 1 1 0 0 0 1 0 0 0 0
+vm=1 case=13 rc=0 state=5 reason=line 2: DropWeapon host refused: Actor DropWeapon refused: dropped weapon queue coverage [maps/session_probe::main/56]
+observed 13 incomplete-queue 1 0 0 0 0 0 0 0 0 0
+vm=1 case=14 rc=0 state=5 reason=line 2: DropWeapon host refused: Actor DropWeapon refused: registered item creation [maps/session_probe::main/56]
+observed 14 model 1 1 0 0 1 1 0 0 0 0
+vm=1 case=15 rc=0 state=5 reason=line 2: DropWeapon host refused: Actor DropWeapon refused: registered item creation [maps/session_probe::main/56]
+observed 15 link 1 1 1 1 1 1 1 0 0 0
+vm=1 case=16 rc=0 state=5 reason=line 2: DropWeapon host refused: Actor DropWeapon refused: registered item creation [maps/session_probe::main/56]
+observed 16 time 1 1 0 0 1 1 0 0 0 0
+vm=1 case=17 rc=0 state=5 reason=line 2: DropWeapon host refused: Actor DropWeapon refused: registered item creation [maps/session_probe::main/56]
+observed 17 retired 1 1 0 0 1 1 0 0 0 1
+vm=1 case=18 rc=0 state=5 reason=line 2: DropWeapon host refused: Actor DropWeapon refused: registered item creation [maps/session_probe::main/56]
+observed 18 mutate 1 1 0 0 1 1 0 0 0 0
+vm=1 case=19 rc=0 state=5 reason=line 2: DropWeapon host refused: Actor DropWeapon refused: registered item creation [maps/session_probe::main/56]
+observed 19 model-after-link 1 1 1 1 2 1 1 0 0 0
+vm=1 case=20 rc=0 state=5 reason=line 2: DropWeapon host refused:  [maps/session_probe::main/56]
+observed 20 foreign 0 0 0 0 0 0 0 0 0 0
+vm=1 case=21 rc=0 state=5 reason=line 2: DropWeapon host refused:  [maps/session_probe::main/56]
+observed 21 unready 0 0 0 0 0 0 0 0 0 0
+vm=1 case=22 rc=0 state=5 reason=line 2: DropWeapon host refused:  [maps/session_probe::main/56]
+observed 22 changed-host 0 0 0 0 0 0 0 0 0 0
+vm=1 case=23 rc=1 state=3 reason=
+observed 23 reuse 1 1 1 1 4 3 0 1 1 1
+vm=1 case=24 rc=1 state=3 reason=
+observed 24 full 33 33 33 33 132 99 0 32 33 0
+PASS 50

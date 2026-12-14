@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0513. Карта выбирает общую команду DropWeapon без профиля турели. Две VM и Session с управляемыми службами прошли. В игре подготовка дошла до SetAnimKnobRestart в animscripts/corner:83. Запуска MAIN не было. [E0513](../native-game-runtime/evidence/iteration-0511/README.md)
+
 E0512. Установлено совместное владение отметкой E8. Проверки VM и Session с управляемыми службами прошли. В игре подготовка дошла до DropWeapon в animscripts/shared:79. Запуска MAIN не было. [E0512](../native-game-runtime/evidence/iteration-0510/README.md)
 
 E0511. Маска pushPlayer проверена в предсказании на границе запроса. Интеграция с живой VM и миром остаётся открытой. [E0511](../native-game-runtime/evidence/iteration-0509/README.md)

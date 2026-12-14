@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 510,
+  "last_completed_development_iteration": 511,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 446,
+    "completed_iterations_since_anchor": 447,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,17 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 511,
+    "experiment": "E0513",
+    "status": "UNAPPLIED_DIRECT_RUNTIME_PREPARATION_STOPPED_KNOB_RESTART_83",
+    "map_loaded": true,
+    "original_script_started": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "animscripts/corner:83 unsupported receiver SetAnimKnobRestart",
+    "evidence": "evidence/iteration-0511/ENTRY.json"
+  },
+  "pathfinder_start_e0512": {
     "iteration": 510,
     "experiment": "E0512",
     "status": "UNAPPLIED_DIRECT_RUNTIME_PREPARATION_STOPPED_DROPWEAPON_79",
@@ -290,6 +301,638 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_map_drop": {
+    "iteration": 511,
+    "experiment": "E0513",
+    "status": "UNAPPLIED_MAP_DROP_QUEUE_RUNTIME_KNOB_RESTART_83",
+    "evidence": "evidence/iteration-0511/README.md",
+    "base": "E0512",
+    "source_set": {
+      "bytes": 246500,
+      "sha256": "a2b8c4ac23d80d2910026ddb90ef680db7972c02a937d327006e584c93866ff0"
+    },
+    "internal_game": {
+      "bytes": 4372480,
+      "sha256": "afdf14d726b889ce72c8e98323980202e733952f1673f47905d6f5929eedfd45"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 6913536,
+          "sha256": "8530c38497f4a9db6319fa05111f2978540c0534313f5eb3da4ef4635b687d8f"
+        },
+        "by_code": {
+          "C4005": 2,
+          "C4090": 2,
+          "C4101": 11,
+          "C4102": 2070,
+          "C4244": 2,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 665750,
+          "sha256": "0d04d609d92a36cca95e88b8ebbce01e7a595549ea71f2ba8def9aebb2870aeb"
+        },
+        "count": 944,
+        "inputs": {
+          "bytes": 153944,
+          "sha256": "2d1561ac8cde64ca4970c4f29c9f8bc64b26b531f2936e0d47f52f558f755f58"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 6698188,
+            "sha256": "70dc1a6e390f54f3015d00403ee7f6e5f75d4079a6283c9a1130f1217d5eec9b"
+          },
+          "gsc_session.obj": {
+            "bytes": 2705628,
+            "sha256": "9f638aa4c3c31efd1b38d3c14071d20a011a178b2037782006121e8198241fee"
+          },
+          "map.obj": {
+            "bytes": 185661,
+            "sha256": "078deacc1ff9ad748ce6538b4efc65612cb37268ba4896ce9299216289e76f21"
+          },
+          "method.obj": {
+            "bytes": 3422408,
+            "sha256": "f18a2c9e860cf04bd2ab51996ea8c7ac7d7ddd2ec649d02e829c998dfd66043b"
+          },
+          "player.obj": {
+            "bytes": 335389,
+            "sha256": "ec2b9c72ddb56595a01e67437ac67a48594624bcebdd4a2f3c1577e41a85bddd"
+          },
+          "probe.obj": {
+            "bytes": 8041727,
+            "sha256": "02aa288f4d507cd248c42917a0c232be431a0004cf27d2789ee0f0b55df69b4b"
+          },
+          "stage.obj": {
+            "bytes": 2070982,
+            "sha256": "9c32b32a69c1139cff04adee8cbc66aff9a38fb2ace500d09f76b455ee6d413e"
+          }
+        },
+        "output": {
+          "bytes": 12206,
+          "sha256": "d412571cd4215d961181a27660944e34d7fef8a77503dcaa754fb86b88c37ff8"
+        },
+        "warnings": 2093
+      },
+      "pairs-asan": {
+        "binary": {
+          "bytes": 52224,
+          "sha256": "5ebf7678c9ce9670ee5e25f66192348264f4b3d381e18fc9c06b1f682b688a29"
+        },
+        "compile": {
+          "bytes": 9,
+          "sha256": "7e030e46257e28e2f35466c6b73331535a5f115aeb7ba7480d6bcc80761e1673"
+        },
+        "inputs": {
+          "iteration-0511/candidate-src/src/game/bg_cod1_drop_queue.h": {
+            "bytes": 1517,
+            "sha256": "5933e05b87142901dd55547ec4d892aa325a5bb4106990d13b72075bb1cd9cc2"
+          },
+          "iteration-0511/old.inc": {
+            "bytes": 1513,
+            "sha256": "590383d2cd379c3406c3ef63d36a6bb882db0cc2b65aa4f84556412382fbb8b6"
+          },
+          "iteration-0511/pairs.c": {
+            "bytes": 1421,
+            "sha256": "f0ab26147cc1eb7d5691e44df1b2681a4147b233c6000333d8df9790bc534393"
+          },
+          "iteration-0511/queue.inc": {
+            "bytes": 19273,
+            "sha256": "07c775e0b6a6dfcf9cbebaed096cb1a779d89a985df40a618be07923b2bf6320"
+          }
+        },
+        "output": {
+          "bytes": 45,
+          "sha256": "80712172ccf0f367605b342a3c6640614b2a7f90310166001bb37889dcf375a2"
+        }
+      },
+      "pairs-plain": {
+        "binary": {
+          "bytes": 24064,
+          "sha256": "699c62e5df5924f81e6347dc8d212bc9bcc93d30a47fbff4654168fe26fbece7"
+        },
+        "compile": {
+          "bytes": 9,
+          "sha256": "7e030e46257e28e2f35466c6b73331535a5f115aeb7ba7480d6bcc80761e1673"
+        },
+        "inputs": {
+          "iteration-0511/candidate-src/src/game/bg_cod1_drop_queue.h": {
+            "bytes": 1517,
+            "sha256": "5933e05b87142901dd55547ec4d892aa325a5bb4106990d13b72075bb1cd9cc2"
+          },
+          "iteration-0511/old.inc": {
+            "bytes": 1513,
+            "sha256": "590383d2cd379c3406c3ef63d36a6bb882db0cc2b65aa4f84556412382fbb8b6"
+          },
+          "iteration-0511/pairs.c": {
+            "bytes": 1421,
+            "sha256": "f0ab26147cc1eb7d5691e44df1b2681a4147b233c6000333d8df9790bc534393"
+          },
+          "iteration-0511/queue.inc": {
+            "bytes": 19273,
+            "sha256": "07c775e0b6a6dfcf9cbebaed096cb1a779d89a985df40a618be07923b2bf6320"
+          }
+        },
+        "output": {
+          "bytes": 45,
+          "sha256": "80712172ccf0f367605b342a3c6640614b2a7f90310166001bb37889dcf375a2"
+        }
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4344832,
+          "sha256": "06b00ebd244fced8a169bad3803bd34e917a914c7122615c46d914820a824314"
+        },
+        "by_code": {
+          "C4005": 2,
+          "C4090": 2,
+          "C4101": 11,
+          "C4102": 2070,
+          "C4244": 2,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 663665,
+          "sha256": "0dd5dc4412fc33a42f4dd3c8d4a1ae2ce87d6d34331cc7f08004152bdbbcd3c2"
+        },
+        "count": 944,
+        "inputs": {
+          "bytes": 153944,
+          "sha256": "2d1561ac8cde64ca4970c4f29c9f8bc64b26b531f2936e0d47f52f558f755f58"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 1990146,
+            "sha256": "b37a7820b305b97b1cbc18fbd88d688ea81e2c08af1a5a801131c5bebc12e661"
+          },
+          "gsc_session.obj": {
+            "bytes": 837565,
+            "sha256": "4971a5b849259939d08c64380440e71e1ad82005bf0a5fe1cbf41d2a03f5beca"
+          },
+          "map.obj": {
+            "bytes": 52836,
+            "sha256": "c1e1b837a4d29c7c81a89eacb57194833c817865b1b69dfea95a5eba25942256"
+          },
+          "method.obj": {
+            "bytes": 1142885,
+            "sha256": "fa6df16655b3d6f9c072629c59437a2ee17672f9fd4ee63a7f764019404cf587"
+          },
+          "player.obj": {
+            "bytes": 108213,
+            "sha256": "f9909c10cb9455587301485ff4f3e5c89534c3496c8e70a68da1cbfc322350d8"
+          },
+          "probe.obj": {
+            "bytes": 2623647,
+            "sha256": "e1bca41bb1c02177eff1124bb6834bb50d16c9bcca7a72a3fa7f2afb38ca764a"
+          },
+          "stage.obj": {
+            "bytes": 638719,
+            "sha256": "eab0889c81fe87b89ab5d053990aab1422a441f7b0d112c0fab9b25704e5be97"
+          }
+        },
+        "output": {
+          "bytes": 12206,
+          "sha256": "d412571cd4215d961181a27660944e34d7fef8a77503dcaa754fb86b88c37ff8"
+        },
+        "warnings": 2089
+      }
+    },
+    "observed": {
+      "api": "b1caf78848d7212ffbba1045faf61aea2d5304a46ab46b86a87d970e19bd7588",
+      "cases": {
+        "bad-name": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "changed-host": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "empty-hand": [
+          1,
+          1,
+          1,
+          1,
+          4,
+          3,
+          0,
+          1,
+          1,
+          0
+        ],
+        "foreign": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "full": [
+          33,
+          33,
+          33,
+          33,
+          132,
+          99,
+          0,
+          32,
+          33,
+          0
+        ],
+        "incomplete": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "incomplete-queue": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "left-unavailable": [
+          1,
+          1,
+          1,
+          1,
+          2,
+          3,
+          1,
+          0,
+          0,
+          0
+        ],
+        "link": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0
+        ],
+        "model": [
+          1,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "model-after-link": [
+          1,
+          1,
+          1,
+          1,
+          2,
+          1,
+          1,
+          0,
+          0,
+          0
+        ],
+        "mutate": [
+          1,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "none": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "none-before": [
+          1,
+          1,
+          1,
+          1,
+          4,
+          3,
+          0,
+          1,
+          1,
+          0
+        ],
+        "none-extra": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "nonempty": [
+          1,
+          1,
+          1,
+          1,
+          4,
+          3,
+          0,
+          1,
+          1,
+          0
+        ],
+        "registration": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "retired": [
+          1,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "reuse": [
+          1,
+          1,
+          1,
+          1,
+          4,
+          3,
+          0,
+          1,
+          1,
+          1
+        ],
+        "right-unavailable": [
+          1,
+          1,
+          1,
+          1,
+          2,
+          3,
+          1,
+          0,
+          0,
+          0
+        ],
+        "time": [
+          1,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "twice": [
+          2,
+          2,
+          2,
+          2,
+          8,
+          6,
+          0,
+          2,
+          2,
+          0
+        ],
+        "unready": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "upper": [
+          1,
+          1,
+          1,
+          1,
+          4,
+          3,
+          0,
+          1,
+          1,
+          0
+        ],
+        "wrong-receiver": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "columns": "lookup registration creates links models draws frees queued live reused",
+      "descriptor_envelope": 59,
+      "engine": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+      "instrumented_tu": 7,
+      "live_activation": false,
+      "negative_sessions": 32,
+      "original": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+      "original_counts": {
+        "argument": 3,
+        "none": 3,
+        "receiver": 2,
+        "registry": 2,
+        "row": 28
+      },
+      "original_factory": false,
+      "other_game_objects": 54,
+      "positive_sessions": 18,
+      "queue_cases": 163,
+      "queue_changed_mismatches": 0,
+      "queue_old_mismatches": 50,
+      "real_actor_allocation": true,
+      "real_tag_pose": false,
+      "selected_component_descriptors": {
+        "allowedstances": -1,
+        "animcustom": -1,
+        "animscripted": 1404,
+        "approxpathdist": -1,
+        "beginprediction": -1,
+        "canattackenemynode": -1,
+        "cantattackfromcover": -1,
+        "cleartargetentity": -1,
+        "clearturrettarget": -1,
+        "dodamage": -1,
+        "dropweapon": 1301,
+        "endprediction": -1,
+        "entercriticalsection": -1,
+        "freevehicle": -1,
+        "getanimtime": -1,
+        "getclosestenemysqdist": -1,
+        "getgroundenttype": -1,
+        "gethitenttype": -1,
+        "gethityaw": -1,
+        "getmotionangle": -1,
+        "getnormalhealth": -1,
+        "getspeedmph": -1,
+        "getstance": -1,
+        "getwheelsurface": -1,
+        "givemaxammo": -1,
+        "isdeflected": -1,
+        "isfiringturret": -1,
+        "isincriticalsection": -1,
+        "isstanceallowed": -1,
+        "issuppressed": -1,
+        "leavecriticalsection": -1,
+        "lerpposition": -1,
+        "linkto": -1,
+        "magicgrenademanual": -1,
+        "maketurretunusable": -1,
+        "melee": 1215,
+        "predictanim": -1,
+        "predictoriginandangles": -1,
+        "pushplayer": -1,
+        "setanimknobrestart": -1,
+        "setfriendlychain": -1,
+        "sethintstring": -1,
+        "setmode": -1,
+        "setnormalhealth": -1,
+        "settargetentity": -1,
+        "setturrettargetent": -1,
+        "setturretteam": -1,
+        "setviewmodel": -1,
+        "shellshock": -1,
+        "shootturret": -1,
+        "startfiring": -1,
+        "startscriptedanim": 1403,
+        "stopanimscripted": 1405,
+        "stopenginesound": -1,
+        "stopfiring": -1,
+        "stopuseturret": -1,
+        "unlink": -1,
+        "useanimtree": 1003,
+        "useturret": -1
+      },
+      "session_backends": 2,
+      "unresolved": [
+        "stopenginesound",
+        "setturrettargetent",
+        "clearturrettarget",
+        "freevehicle",
+        "maketurretunusable",
+        "setturretteam",
+        "getspeedmph",
+        "getwheelsurface"
+      ],
+      "vm_scope": true
+    },
+    "internal_client": {
+      "bytes": 1224192,
+      "sha256": "f8f9851a039c85cebdad37dfec0298bb756bbae8f85fc888e64cd900b7c6408d"
+    },
+    "reuse": "E0507 player, E0509 inventory, E0512 native map harness. E0501 client and E0460 ENGINE unchanged. Fresh GAME and direct startup.",
+    "controlled": "Current Actor and two Session VMs with controlled registry, world services and model. Original queue and real map preparation separate. No live drop proved.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "isolated_pathfinder": {
+      "status": "RUNTIME_PREPARATION_STOPPED_KNOB_RESTART_83",
+      "checks": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "marker": {
+        "line": 577,
+        "marker": "[GSC R70] runtime preparation failed: animscripts/corner line 83: unsupported receiver method/thread SetAnimKnobRestart other_unbound=enterCriticalSection@1111,leaveCriticalSection@1150,shellshock@943,setnormalhealth@98,allowedstances@303,useturret@968,setmode@969,settargetentity@976"
+      },
+      "game_observed": true,
+      "cgame_observed": false
+    },
+    "pathfinder_main": false,
+    "next": "ORIGINAL_KNOB_RESTART_AND_EFFECTIVE_MAP_SELECTION"
   },
   "latest_actor_action": {
     "iteration": 510,
