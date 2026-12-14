@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 465,
+  "last_completed_development_iteration": 466,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 401,
+    "completed_iterations_since_anchor": 402,
     "next_full_training_window": [
       70,
       72
@@ -257,6 +257,123 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_damage_table": {
+    "iteration": 466,
+    "experiment": "E0468",
+    "status": "UNAPPLIED_MAP_TABLE_ORIGINAL_25_AND_COMMAND_X86_ASAN_PASS_ELIGIBILITY_AND_HANDLERS_PENDING",
+    "evidence": "evidence/iteration-0466/README.md",
+    "base": "E0467",
+    "source_set": {
+      "bytes": 246084,
+      "sha256": "d0cadc3dae7196d589c03084d98c71cb44b03f7d3b22f7b8050357a54f7c4b72"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 2157056,
+          "sha256": "b1974b801fb9023090733ed9600d33860c1b2eedc0f5d57c1718bd9cc623aa53"
+        },
+        "compile": {
+          "bytes": 3781,
+          "sha256": "c5829cbd5c2743de0d83ddb9ce7d04e1f39ce3d215ab45887a1a07c17956f920"
+        },
+        "count": 383,
+        "host_recompile": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "inputs": {
+          "bytes": 63066,
+          "sha256": "2f1fbde4ef307be229487ed4b5d8de301da912808f977a96735d20283d7b262a"
+        },
+        "output": {
+          "bytes": 8834,
+          "sha256": "9c1486d6c3fa4a39b2928161348ed761f9b8bb9e4100372ac45d64f1c5853863"
+        },
+        "vectors": {
+          "bytes": 1900,
+          "sha256": "a2b350efbfcc7ac4a83e61f48b8a4c81d125d509a6bd3b221cf8c5c3e487064c"
+        },
+        "warnings": 15
+      },
+      "plain": {
+        "binary": {
+          "bytes": 1104896,
+          "sha256": "288029580bd565438009db5a47fea3ae90c998e4d91e79ec8c3fb6e607f37052"
+        },
+        "compile": {
+          "bytes": 3781,
+          "sha256": "c5829cbd5c2743de0d83ddb9ce7d04e1f39ce3d215ab45887a1a07c17956f920"
+        },
+        "count": 383,
+        "host_recompile": {
+          "bytes": 2047,
+          "sha256": "87bf3ef119e7ecb41fc41d336f7e16bde422fab6b835edb1549c81fcd00cd8ab"
+        },
+        "inputs": {
+          "bytes": 63066,
+          "sha256": "2f1fbde4ef307be229487ed4b5d8de301da912808f977a96735d20283d7b262a"
+        },
+        "output": {
+          "bytes": 8834,
+          "sha256": "9c1486d6c3fa4a39b2928161348ed761f9b8bb9e4100372ac45d64f1c5853863"
+        },
+        "vectors": {
+          "bytes": 1900,
+          "sha256": "a2b350efbfcc7ac4a83e61f48b8a4c81d125d509a6bd3b221cf8c5c3e487064c"
+        },
+        "warnings": 15
+      }
+    },
+    "observed": {
+      "accepted": 19,
+      "modes": [
+        "classic",
+        "stack",
+        "stack_wait_event_archive"
+      ],
+      "other_routes": 2,
+      "per_mode": {
+        "flag_held": 3,
+        "partial": 19,
+        "refusals": 22,
+        "retired": 1,
+        "sessions": 32,
+        "successful_commands": 10
+      },
+      "reentry": 4,
+      "refused": 6,
+      "retirement": 4,
+      "short_reads": 2,
+      "table_cases": 25
+    },
+    "targets": {
+      "game": {
+        "local_inputs": 1063,
+        "revision_aware_inputs": {
+          "bytes": 141509,
+          "sha256": "e5b4e96c2936c8e9cdca3738a9a0cdd58ac624c153792551401a6618a00fbc3a"
+        },
+        "tu": 60,
+        "warnings": 2090
+      }
+    },
+    "abi": [
+      85,
+      61
+    ],
+    "internal_game": {
+      "bytes": 4311552,
+      "sha256": "7c7dc7cb19cd7f5726350a3bdfc7e9e50089199bcf2a113607c5e2c60be9ad0f"
+    },
+    "controlled": "Original GAME loader and numeric parser with synthetic thread locale pointer and imports. Port executes map boundaries, FS wrappers, shared Info helpers and command. Controlled lower FS services, adjacent cleanup, Actor seed, eligibility and completion. No live map selection.",
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": false,
+    "pathfinder_main": false,
+    "next": "ACTOR_DAMAGE_ADMISSION_AND_POST_EVENT_HANDLERS"
   },
   "latest_damage_owner": {
     "iteration": 465,
