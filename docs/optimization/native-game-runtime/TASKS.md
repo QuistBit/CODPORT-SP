@@ -1,5 +1,9 @@
 # Задачи Native Campaign Restoration
 
+**IN_PROGRESS · Подготовка клипов по программе карты.** [E0514](evidence/iteration-0512/README.md)
+
+Восстановить загрузку затребованных программой карты листьев через действительную разметку VM, динамическое определение, связь с ранним владельцем Actor и общую подготовку банка. Проверить 42 ссылки E0514 и выборку по другим модулям, сохранение владельцев метаданных, полных групп и завершения. Не использовать список конкретной карты для выбора ресурсов. Затем enterCriticalSection и leaveCriticalSection, shellshock, setnormalhealth, allowedstances, useturret, setmode, settargetentity. Открыты команды позднего кадра, модели и тела, фактические метки DropWeapon, Look, эффекты melee, вход 10, занятая 40, производители восприятия, trigger_friendlychain и исходный inuse, E0471/E0504, сопоставление банков и затрат группы. Объединить проверенные изменения перед адресной проверкой и затем подтвердить естественную цепочку Training → us_intro → запуск исходного Pathfinder до ревизии и интеграции.
+
 **IN_PROGRESS · SetAnimKnobRestart и реальные привязки карты.** [E0513](evidence/iteration-0511/README.md)
 
 Сопоставить вызов SetAnimKnobRestart, владельца XAnim, обработку времени и реального restart с исходными GAME и ENGINE. Проверить выбор обработчиков в профиле карты. Диагностика этого диапазона также показала enterCriticalSection, leaveCriticalSection, shellshock, setnormalhealth, allowedstances, useturret, setmode, settargetentity. Не подменять допуском профиля турели. Открыты фактическая метка DropWeapon, Look, эффекты melee, реальные цели и источники, вход 10, занятая 40, производители восприятия, trigger_friendlychain и исходный inuse, E0471/E0504, сопоставление банков и затрат группы. После исправления причин проверить адресно и затем подтвердить естественную цепочку Training → us_intro → запуск исходного Pathfinder до ревизии и интеграции.

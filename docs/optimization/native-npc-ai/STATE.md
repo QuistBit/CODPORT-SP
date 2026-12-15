@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0514. SetAnimKnobRestart в начальном дереве Actor проверен на двух VM. Ссылки на 42 требуемых листа есть, все 42 файла существуют, банк из 263 клипов их не содержит. До запуска MAIN требуется общая привязка. [E0514](../native-game-runtime/evidence/iteration-0512/README.md)
+
 E0513. Карта выбирает общую команду DropWeapon без профиля турели. Две VM и Session с управляемыми службами прошли. В игре подготовка дошла до SetAnimKnobRestart в animscripts/corner:83. Запуска MAIN не было. [E0513](../native-game-runtime/evidence/iteration-0511/README.md)
 
 E0512. Установлено совместное владение отметкой E8. Проверки VM и Session с управляемыми службами прошли. В игре подготовка дошла до DropWeapon в animscripts/shared:79. Запуска MAIN не было. [E0512](../native-game-runtime/evidence/iteration-0510/README.md)
