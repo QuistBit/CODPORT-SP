@@ -1,5 +1,7 @@
 # Задачи Native NPC & AI Architecture Restoration
 
+**После E0558.** Проверить живой класс получателя и поле count текущего спавнера. Подтвердить два имени анимаций до оценки ветви диалога и поведения NPC. [E0558](../native-game-runtime/evidence/iteration-0556/README.md)
+
 **После E0557.** Сверить script_brushmodel и модель во время скрытия, затем дойти до friendly_chat. Проверить обращения к classname и счётчику спавнера. Вызовы Actor и транспорта не смешивать с обычной сущностью. [E0557](../native-game-runtime/evidence/iteration-0555/README.md)
 
 **После E0556.** Проверить реальную публикацию типизированных полей до исполнения функций, смену поколения и видимость в ожидающих задачах. Затем вернуть штатного владельца classname и count. [E0556](../native-game-runtime/evidence/iteration-0554/README.md)

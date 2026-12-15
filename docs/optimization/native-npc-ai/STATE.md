@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0558. Встроенная модель получила чтение по завершённому конструктору, отдельно от Actor. Оба цикла до перебора спавнеров пройдены без прежних предупреждений диалога. [E0558](../native-game-runtime/evidence/iteration-0556/README.md)
+
 E0557. Объявленные строки, целые и вещественные значения обычных сущностей доступны VM до начала прелюдии. В отдельном запуске достигнута проверка модели при script_exploder. [E0557](../native-game-runtime/evidence/iteration-0555/README.md)
 
 E0556. У двух триггеров диалога непустое значение script_animname из BSP не видно в VM. Позднее чтение classname потребовало Actor. [E0556](../native-game-runtime/evidence/iteration-0554/README.md)
