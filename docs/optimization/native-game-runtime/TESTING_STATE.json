@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 554,
+  "last_completed_development_iteration": 555,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 490,
+    "completed_iterations_since_anchor": 491,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,19 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 555,
+    "experiment": "E0557",
+    "status": "ORDINARY_FIELDS_IMPORTED_EXPLODER_MODEL_REFUSED",
+    "map_loaded": true,
+    "original_script_started": true,
+    "loader_effect_seen": true,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "The loader now takes the script_exploder branch. Native model read refused at slot 144 on line 209 before friendly chat and spawner class lookup.",
+    "evidence": "evidence/iteration-0555/ENTRY.json"
+  },
+  "pathfinder_start_e0556": {
     "iteration": 554,
     "experiment": "E0556",
     "status": "COMPOSED_BUDGET_PASSED_TRIGGER_CLASSNAME_REFUSED",
@@ -543,6 +556,211 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_ordinary_fields": {
+    "iteration": 555,
+    "experiment": "E0557",
+    "status": "UNAPPLIED_ORDINARY_FIELDS_IMPORTED_EXPLODER_MODEL_REFUSED",
+    "evidence": "evidence/iteration-0555/README.md",
+    "base": "E0556",
+    "source_set": {
+      "bytes": 246638,
+      "sha256": "3a8e08a4b2ec32a394c73ed643f22d8b885074fe5d744ec6d708af44428db444"
+    },
+    "internal_game": {
+      "bytes": 4475392,
+      "sha256": "06b8cf7027d5f1ee96654c1e2bc93e74ad87365e8344daecee40cd1b3e00ea79"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 6660608,
+          "sha256": "4675c269c48204fbbb800930769d93db2d1dc40173fc11787c0adeda8fbcc1c1"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 7,
+          "C4102": 2070,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 663131,
+          "sha256": "95922f10e4cbfd8e0fa0ed243d3d52e76445548b8be6f584c818d9316154126e"
+        },
+        "count": 800,
+        "inputs": {
+          "bytes": 130854,
+          "sha256": "37d964eb7bb5c3c1351465bdf70cb2199497893667aebd137c1974ebf2d937a9"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 6811827,
+            "sha256": "1e4359e2a639352b37e196dbb00dfd48badb921c8637c85d088efcb08226188a"
+          },
+          "gsc_session.obj": {
+            "bytes": 2817104,
+            "sha256": "12422fa42688d9a6accf6e2b9f2b067f1fa19aa681d5922df661502e51c161f5"
+          },
+          "life.obj": {
+            "bytes": 351569,
+            "sha256": "7b8cd2eaf9a29483c21b9428f820753a512d161b2d743d5c788cb4989b8b424a"
+          },
+          "map.obj": {
+            "bytes": 116463,
+            "sha256": "f957a6c05c53d77f8c781bc3898417421c19017f8529068b21074f26a7cce72e"
+          },
+          "probe.obj": {
+            "bytes": 8290704,
+            "sha256": "e8f154f11db088704a5c267969c99b640c10d55861b668f19deb739b9e6abfa6"
+          },
+          "roster.obj": {
+            "bytes": 2220046,
+            "sha256": "fad2fb84372c0f04df3fcdc0c9e66baa95374cf5b8584d753d4328186a3ceb63"
+          }
+        },
+        "output": {
+          "bytes": 14421,
+          "sha256": "d2c452183a2a4b78d34cf314cbf5039aacc9a5c6de1d3b981390550857caf36e"
+        },
+        "warnings": 2086
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4432896,
+          "sha256": "821f5b35c0cf6e0deab89be510187455eb18eb73b8b4fe51d25c49e3599deb10"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 7,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 661211,
+          "sha256": "b9fa75fbaf1cd9fb882315b5c80eca0df91d62ec188434d2a8a2df33eea40102"
+        },
+        "count": 800,
+        "inputs": {
+          "bytes": 130854,
+          "sha256": "37d964eb7bb5c3c1351465bdf70cb2199497893667aebd137c1974ebf2d937a9"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 2026945,
+            "sha256": "f62c71d0e8f092b6e0407c98f812bcad7df0f8b14cb17ca2c75921c8e5688116"
+          },
+          "gsc_session.obj": {
+            "bytes": 873277,
+            "sha256": "e63eefdac67311de6f4cd11581975a2ae9bfa580cb2ee6a3d4a475b7116b10c5"
+          },
+          "life.obj": {
+            "bytes": 110873,
+            "sha256": "83eedd8614e44b80caee69837d0da54e0d083e78d179fed3bd4e0495ab48ab6e"
+          },
+          "map.obj": {
+            "bytes": 32473,
+            "sha256": "4d488a5e6f553254ff34eaf1f7d3714f2751279e4a9cb3d966953618e14c4b23"
+          },
+          "probe.obj": {
+            "bytes": 2743502,
+            "sha256": "952dd568b607695d1b8f36cec759989d306d7134623a40545a851c8ac2ac07cd"
+          },
+          "roster.obj": {
+            "bytes": 687688,
+            "sha256": "57733d460e56541b6571f87134a6c25bf78a93f329a500ffbc9f473dbbc7d5e1"
+          }
+        },
+        "output": {
+          "bytes": 14421,
+          "sha256": "d2c452183a2a4b78d34cf314cbf5039aacc9a5c6de1d3b981390550857caf36e"
+        },
+        "warnings": 2082
+      }
+    },
+    "observed": {
+      "authored": 7538,
+      "calls": 42,
+      "cases": {
+        "authored": 873,
+        "crt": 30,
+        "namespace": 618,
+        "native": 114,
+        "type1": 490,
+        "type4": 204,
+        "type5": 521,
+        "unknown": 192
+      },
+      "completed_fields": 2,
+      "engine": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+      "instrumented_tu": 6,
+      "live_activation": false,
+      "maps": 33,
+      "models": 512,
+      "original": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+      "other_game_objects": 55,
+      "prior_controls": {
+        "completed": 4,
+        "guards": 34,
+        "refused": 18,
+        "transactions": 288
+      },
+      "refused_before_prelude": 18,
+      "risk": "The original dispatcher runs with controlled packed keys and C locale TLS, stopping before a native write or at script setter arguments. Both Session backends execute synthetic scripts with the real mounted declarations. Full traversal of live entities is separate.",
+      "with_fields": 20
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1225728,
+      "sha256": "3625f5552f5c8f8fde859d93cb4c2ca23072934c1f539eadf35999a5e406f776"
+    },
+    "internal_engine": {
+      "bytes": 2052096,
+      "sha256": "165ca404ab7b763c01cb44ddc987f434d105cc9002d5dc9c353f65394fb69de1"
+    },
+    "reuse": "Six E0550 target input sets and three paired binary hashes verified.",
+    "controlled": "1521 controlled original field comparisons across 33 BSPs and 42 Sessions per build including 18 denials before prelude.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": true,
+    "map_start_returned": false,
+    "next": "Restore the inline brush model field and prove the first original exploder path before evaluating friendly chat and spawner native fields.",
+    "isolated_pathfinder": {
+      "status": "ORDINARY_FIELDS_IMPORTED_EXPLODER_MODEL_REFUSED",
+      "checks": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "marker": {
+        "line": 2010,
+        "marker": "[GSC R77] start failed: line 209: native field read refused: native field read requires a current owned actor in a ready map (field=model slot=144) [maps/_load::main/9046] [maps/pathfinder::main/3425]"
+      },
+      "game_observed": true,
+      "cgame_observed": true
+    }
   },
   "latest_composed_budget": {
     "iteration": 554,
