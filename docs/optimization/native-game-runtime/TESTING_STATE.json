@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 566,
+  "last_completed_development_iteration": 567,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 502,
+    "completed_iterations_since_anchor": 503,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,20 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 567,
+    "experiment": "E0569",
+    "status": "LOOK_NODES_VALIDATED_GENERIC_TRANSACTION_REFUSED",
+    "map_loaded": true,
+    "original_script_started": true,
+    "loader_effect_seen": true,
+    "original_mission_fog_accepted": true,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "Look node registration passes validation but fails the generic transaction on a map program. The actor has a DObj, a fresh tree and no legacy receipt.",
+    "evidence": "evidence/iteration-0567/ENTRY.json"
+  },
+  "pathfinder_start_e0568": {
     "iteration": 566,
     "experiment": "E0568",
     "status": "ACTOR_POSE_PASSED_LOOK_NODE_REGISTRATION_REFUSED",
@@ -703,6 +717,196 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_look_census": {
+    "iteration": 567,
+    "experiment": "E0569",
+    "status": "EXCLUDED_DIAGNOSTIC_MAP_LOOK_OWNER",
+    "evidence": "evidence/iteration-0567/README.md",
+    "base": "E0568",
+    "source_set": {
+      "bytes": 246639,
+      "sha256": "5d1b47b391a9af7f3c2c1aa5193a70a0bfe3096cbb3e644c5148fdb19a0425ac"
+    },
+    "internal_game": {
+      "bytes": 4481536,
+      "sha256": "93ff9874cd36440b98948db754f8d666f4432aad68831f226b162a7b8755b923"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 6406144,
+          "sha256": "6735a5bd08ee0105ed2b147c87b824663cd95d90b4a96a337877487c30a1dda3"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 6,
+          "C4102": 2070,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 662776,
+          "sha256": "9fc605cb5eb3153ff55335b7d31188a0ef3fe75933c5980cf0c94ca5720e5727"
+        },
+        "count": 749,
+        "inputs": {
+          "bytes": 122735,
+          "sha256": "e58db0e101d8e5495db7c9c2a5414e1a2ac1a6212a2c123b50d9a77e1bb311ee"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 6813338,
+            "sha256": "77d51f9147c3b1ade20086182a45e520688a17a76f39ae8460bde6aa148e1de7"
+          },
+          "gsc_session.obj": {
+            "bytes": 2817104,
+            "sha256": "bc86e8cebbdb2eca0235a1f0314f3ed71f95cdfa3ba9feabfc71d4f72bf7f8bd"
+          },
+          "map.obj": {
+            "bytes": 158494,
+            "sha256": "b2d09b91dec57d6595f27e7a26c26ece4b44231ffe5952bd6faea08ea3f48249"
+          },
+          "probe.obj": {
+            "bytes": 8219809,
+            "sha256": "0109ee3b99bd041b259e7ae4c6abf8541f612034dce99c606fa7298ce59c70e7"
+          }
+        },
+        "output": {
+          "bytes": 6457,
+          "sha256": "d48d000d1687ce01d7ae5113da199d128caec0f1265e63a5a1299304b8df71fe"
+        },
+        "warnings": 2085
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4439552,
+          "sha256": "4509c0c2dc681012c6aef84ff6cffbe1bfc4701e7d2890f46a5668dccabd325f"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 6,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 660856,
+          "sha256": "f2842bd312e20c54dabc93bafc37d4af93759c8f9d07dfdcef0fe31128b5d6a9"
+        },
+        "count": 749,
+        "inputs": {
+          "bytes": 122735,
+          "sha256": "e58db0e101d8e5495db7c9c2a5414e1a2ac1a6212a2c123b50d9a77e1bb311ee"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 2027695,
+            "sha256": "b89fbf89e8269faac07edde53bbdf43bcf914844007a831d187013da6cb1e77b"
+          },
+          "gsc_session.obj": {
+            "bytes": 873277,
+            "sha256": "f3469706849df53796e8a963c5569874d1008657531f9ccf06389dd7fbb86773"
+          },
+          "map.obj": {
+            "bytes": 46111,
+            "sha256": "20847ebd452903b80f78ee56675a181508e1fcfa166ec28f7d4190c592d020ec"
+          },
+          "probe.obj": {
+            "bytes": 2710570,
+            "sha256": "c35fcfa462458d130350b94ea56c39031b508c76c0da526e9c032f591da7d261"
+          }
+        },
+        "output": {
+          "bytes": 6457,
+          "sha256": "d48d000d1687ce01d7ae5113da199d128caec0f1265e63a5a1299304b8df71fe"
+        },
+        "warnings": 2081
+      }
+    },
+    "observed": {
+      "base_passed": 4,
+      "calls": 16,
+      "client_rows_observed": 36,
+      "clips": {
+        "bytes": 1475285,
+        "cases": 16,
+        "reads": 263,
+        "sequence": "fffca0ec47a48f1350008efd79c4c5f38872ebc217e95258334282b158e0fe11",
+        "unique": 263
+      },
+      "component_samples": 36,
+      "diagnostic_only": true,
+      "instrumented_tu": 4,
+      "live_activation": false,
+      "ordinals": [
+        4,
+        2040,
+        2059
+      ],
+      "ordinary_candidate": {
+        "bytes": 246639,
+        "sha256": "f8b788caed5b85c63e172a433564bfc1ad33ccde71e9d89fbd3c7bee5aa5959b"
+      },
+      "original_arguments": 36,
+      "original_commands": 36,
+      "original_server_rows": 36,
+      "other_game_objects": 57,
+      "risk": "The detached port journal is only an arithmetic check. No command authority or live graph installation in this experiment. Without a turret peer the old validation already fails. Check the actual map separately.",
+      "validate_without_peer_refused": 12
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1225728,
+      "sha256": "3625f5552f5c8f8fde859d93cb4c2ca23072934c1f539eadf35999a5e406f776"
+    },
+    "internal_engine": {
+      "bytes": 2052096,
+      "sha256": "165ca404ab7b763c01cb44ddc987f434d105cc9002d5dc9c353f65394fb69de1"
+    },
+    "reuse": "Six E0550 target input sets and three paired binary hashes verified.",
+    "controlled": "36 original arguments and commands, 36 compared server rows. Per build 16 Sessions with 12 validation refusals without peer. Real map passes validation and fails in the generic transaction with a fresh tree and current DObj.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": true,
+    "map_start_returned": false,
+    "original_mission_fog_accepted": true,
+    "next": "Authenticate exact three look bindings in current actor map command scope. Return to E0568 first.",
+    "isolated_pathfinder": {
+      "status": "LOOK_NODES_VALIDATED_GENERIC_TRANSACTION_REFUSED",
+      "checks": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "marker": {
+        "line": 2028,
+        "marker": "[GSC R77] start failed: line 18: actor look host refused or changed request: E0569 g slot=536.50 row=1 nodes=4/2040/2059 tree=1/0/0 peer=1 old=0 actor=111 dobj=1 mount=0 face=0 native=00 graph=0/0 tick=0/1150 [animscripts/look::lookThread/8646]"
+      },
+      "game_observed": true,
+      "cgame_observed": true
+    }
   },
   "latest_actor_map_pose": {
     "iteration": 566,

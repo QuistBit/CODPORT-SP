@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0569. На строке 18 отказ внутри общей транзакции. Актёр 536.50 имеет DObj, дерево пусто. Три узла совпали с компонентными операндами. [E0569](../native-game-runtime/evidence/iteration-0567/README.md)
+
 E0568. Получено исполнение lookThread после записи исходной позы stand в сеансе карты. Регистрация трёх узлов не принята. [E0568](../native-game-runtime/evidence/iteration-0566/README.md)
 
 E0567. Изолированный вход после исходного тумана прошёл запись группы подсказок и достиг animscripts/init.gsc. Запись начального anim_pose отклонена. Подтверждения позы на клиенте нет. [E0567](../native-game-runtime/evidence/iteration-0565/README.md)
