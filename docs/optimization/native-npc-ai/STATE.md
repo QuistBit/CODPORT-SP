@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0561. goalradius обслуживается текущей записью Sentient. Исходная проверка жизни в следующем потоке прошла, чтение script_noteworthy пока прерывает запуск. [E0561](../native-game-runtime/evidence/iteration-0559/README.md)
+
 E0560. Исходный _load прошёл чтение спавнера и получил 10 подтверждений полномочий для шести триггеров. Запись goalradius в spawn_think_action прерывает вход. [E0560](../native-game-runtime/evidence/iteration-0558/README.md)
 
 E0559. Подтверждена передача точных строк двух триггеров через завершённый конструктор в обе VM. Выбор класса в карте пройден. Счётчик спавнера встретил другой диспетчер полей. [E0559](../native-game-runtime/evidence/iteration-0557/README.md)

@@ -1,0 +1,224 @@
+from pathlib import Path
+import sys,json,runpy,hashlib
+w=Path('build/native-game-runtime/iteration-0559').resolve()
+ev=Path('docs/optimization/native-game-runtime/evidence')
+where=Path(__file__).parent
+def read(p):return json.loads(p.read_bytes())
+def text(p):return p.read_text(encoding="utf-8-sig")
+def write(p,m):p.write_bytes((json.dumps(m,indent=2,sort_keys=True)+'\n').encode())
+for name in ["QUESTION.txt","original.py","ORIGINAL.json","RADIUS.json","prepare.py","source.json","build.cmd","ABI_GAME.txt","ABI_PAIR.txt","fixture.py","objects.json","map.c","probe.c","life.c","roster.c","trigger.c","sample.h","session.c","field_group.inc","probe.cmd","plain.txt","check.py"]:
+    assert text(w/name).rstrip()==text(where/name).rstrip(),name
+fixture=runpy.run_path(str(where/'fixture.py'),run_name='verify')
+scope=runpy.run_path(str(where/'prepare.py'),run_name='verify')
+pin=scope['pin']
+aggregate=scope['aggregate']
+prev=scope['prev'].resolve()
+s=scope['root'].resolve()
+compiled=scope['after']
+changes=scope['changes']
+base=read(ev/'iteration-0458/BUILD_INPUTS.json')
+prior=w.parent/'iteration-0458'
+r=dict(experiment='E0561',parent='49c209c6b9e563ccc5055ff4d085d0fc07538076',source=read(w/'source.json'),components={},tools={})
+
+b=scope['b']
+assert aggregate(scope['before'])==b['source']['after']
+assert len(changes)==1 and len(compiled)==1939
+from collections import Counter
+assert set(changes)=={'src/game/gsc_host/g_cod1_actor_script_fields.inc'}
+assert len(read(w/'objects.json'))==54
+for k,t in read(w/'objects.json').items():
+    assert pin((w/'game-fields/obj/game'/k).read_bytes())==t
+original=read(w/'ORIGINAL.json')
+assert pin((w/'ORIGINAL.json').read_bytes())['sha256']=='3a3bbade4f53d49b52c7d6b2db478eb5a549f0d79c25dd08c2be9cea0e5dd46d'
+ref=json.loads(scope['prior'](545,'ORIGINAL.json'))
+for k in ('game','engine'):assert original[k]==ref[k]
+assert original['maps']==33 and original['names']==149 and original['reads']==original['readonly']==600
+assert original['count_transactions']==432 and original['dialogue']==2 and original['pairs']==1284
+assert original['pathfinder_pairs']=={'info_vehicle_node':27,'trigger_multiple':10,'script_vehicle':5,'node_scripted':2}
+import struct,itertools
+blob=(w/'private.bin').read_bytes()
+assert len(blob)==4+149*64+2*6*192+432*20 and pin(blob)['sha256']==original['private_data']
+assert pin((w/'keys.bin').read_bytes())['sha256']==original['declarations']
+names=[s[0].rstrip(b'\0').decode() for s in struct.iter_unpack('<64s',blob[4:4+149*64])]
+assert len(set(names))==149 and names==sorted(names)
+def compact(seq):return pin(json.dumps(list(seq),separators=(',',':')).encode())['sha256']
+assert compact(itertools.product((0,144,318,941),[None,*names]))==original['classes']
+counts=[]
+for slot,prev,tag,raw,last in struct.iter_unpack('<IiIIi',blob[-20*432:]):
+    v=struct.unpack('<f'if tag==4 else'<i',struct.pack('<I',raw))[0]
+    assert tag in (4,5) and int(v)==last
+    counts.append((slot,prev,tag,v,last))
+assert compact(counts)==original['count_transcript']
+assert text(w/'roster.c').startswith(scope['prior'](545,'roster.c').strip())
+for k in ('sample.h','life.c'):
+    assert scope['prior'](545,k).strip()==text(w/k).strip()
+rows=ref['rows']
+assert len(rows)==144
+assert scope['prior'](557,'ORIGINAL.json').strip()==text(w/'ORIGINAL.json').strip()
+assert scope['prior'](558,'session.c').strip()==text(w/'session.c').strip()
+for name in ['trigger.c','sample.h','roster.c','life.c']:
+    assert scope['prior'](557,name).strip()==text(w/name).strip()
+assert 'GscMapCountFieldHost():GscMapItemFieldHost()' in fixture['candidate']
+assert fixture['candidate'].split('static int GscDeclarationItemSelect')[1]==fixture['base'].split('static int GscDeclarationItemSelect')[1]
+
+radius=read(w/'RADIUS.json')
+assert pin((w/'RADIUS.json').read_bytes())['sha256']=='a227c0b1dc5f9ad136b8e0022d11af300b4f230d04ea33db4bdc36f511c8a065'
+assert radius['registered_actor']==43 and radius['registered_sentient']==9 and radius['field']==0x4005
+assert radius['overrides']==199 and radius['placed']==18 and radius['spawn_points']==181 and radius['zero']==5 and not radius['pathfinder']
+assert all(original[k]==radius[k] for k in ('maps','game','engine'))
+radrows=list(struct.iter_unpack('<6I',(w/'radius.bin').read_bytes()))
+assert len(radrows)==radius['transactions']==379 and compact(radrows)==radius['trace']['sha256']
+assert sum(v[4]==0x7f800000 for v in radrows)==radius['overflow']==12
+assert fixture['candidate']==fixture['base']
+
+def deps(items):
+    items=list(items)
+    local={}
+    for p in items:
+        d=read(p)['Data']
+        for k in [d['Source']]+d['Includes']:
+            entry=Path(k).resolve()
+            if entry.is_relative_to(w.parent):
+                local[entry.relative_to(w.parent).as_posix()]=pin(entry.read_bytes())
+            elif entry==Path('tools/tests/xanim_commands_test.c').resolve():local['tools/tests/xanim_commands_test.c']=pin(entry.read_bytes())
+            else:assert 'microsoft visual studio' in k.lower() or 'windows kits' in k.lower(),k
+    return local
+
+for name in ('plain','asan'):
+    folder=w/name
+    items=list((folder/'deps').glob('*.json'))
+    assert len(items)==7,len(items)
+    local=deps(items)
+    for k,v in local.items():
+        if '/candidate-src/' in k:assert compiled[k.split('/candidate-src/')[1]]==v,k
+    assert {Path(p).name for p in local}>={'probe.c','life.c','map.c','g_cod1_player_health_fields.inc','g_cod1_actor_script_fields.inc','roster.c','sample.h','gsc_fixture.c','gsc_session.c','g_client.c','g_spawn.c','g_cod1_entity_host.c','g_cod1_spawner_registry.inc','g_cod1_path_entity_registry.inc','g_cod1_spawner_count.inc','g_cod1_placed_actor_intake.inc','trigger.c','g_trigger.c','session.c','field_group.inc','gsc_session_map_item_actor_fields.inc','gsc_session_grenade_items.inc'}
+    log=(folder/'vm.log').read_bytes()+b'\n'+(folder/'compile.log').read_bytes()
+    assert b'error C' not in log and b'error LNK' not in log
+    import re
+    from collections import Counter
+    counts=dict(Counter(re.findall(r'warning (C\d+)',log.decode('ascii','ignore'))))
+    assert 'C4013' not in counts and log.count(b'warning C')==sum(counts.values())
+    result=dict(by_code=counts,inputs=aggregate(local),count=len(local),warnings=log.count(b'warning C'),compile=pin(log))
+    write(w/(name+'-inputs.json'),local)
+    output=(w/(name+'.txt')).read_bytes()
+    lines=output.decode().splitlines()
+
+    assert lines[-1]=='PASS registered=22'
+    it=iter(lines[:-1]);totals=Counter()
+    for backend in [0,1]:
+        for f in range(11):
+            assert next(it)=='test %d 2 1 0 %d'%(backend,f)
+            good=f in (0,9)
+            answer='s00,p00,a,'+('anim,anim,live,default,floor,override,model,' if f==0 else '')+('gate,' if f in (0,4,5,6,7,10) else '')+('yes,done,' if good else '')
+            assert next(it)=='%s %d %d %s'%('ok' if good else 'refused',backend,f,answer)
+            snapshot=(33,1,33) if f in (0,10) else (19,1,-4) if f==9 else (33,0,-9999)
+            assert next(it)=='snapshot %d %d %d %d'%((f,)+snapshot)
+            totals['completed' if good else 'refused']+=1
+            if f:continue
+            assert next(it)=='native %d classes=150 readonly=150 counts=432 guards=10 triggers=2 exact=2'%backend
+            assert next(it)=='mixed %d previous=3 classified=3 reads=2 writes=1'%backend
+            assert next(it)=='owners %d cases=432 denied=16 item_reads=2 item_writes=3 separate=4'%backend
+            assert next(it)=='radius %d cases=379 authored=199 overflow=12 denied=16 aliases=6 script=3'%backend
+            assert next(it)=='model %d slots 256 script 2 drift 18 unsupported 17 alias 5 readonly 1 recycled 1'%backend
+            for record in rows:
+                v=[backend,record['slot'],record['field'],*record['before'],record['desired'],
+                   int('error' not in record['events']),int('warn' in record['events']),*record['after']]
+                actual=next(it)
+                assert actual=='field '+' '.join(str(x) for x in v),(actual,v)
+                totals['transactions']+=1
+            assert next(it)=='guards %d 17'%backend
+            totals['guards']+=17
+    assert next(it,None)==None and totals==dict(completed=4,refused=18,transactions=288,guards=34)
+    result.update(objects={p.name:pin(p.read_bytes()) for p in folder.glob('*.obj')},binary=pin((folder/'test.exe').read_bytes()),output=pin(output))
+    assert len(result['objects'])==7 and not {'C4013','C4098','C4047','C4133'}&counts.keys(),counts
+    r['components'][name]=result
+    print(name,result['count'],result['warnings'],result['by_code'])
+for k in ('inputs','output'):
+    assert r['components']['plain'][k]==r['components']['asan'][k],k
+r['observed']=dict(original=original['game'],maps=33,original_classes=600,original_transactions=432,source_pairs=1284,
+    calls=22,totals=totals,models=512,classes=300,counts=864,invalid=20,dialogue=4,script_count_writes=2,
+    composed_count_transactions=864,composed_denials=32,legacy_rejections=6,composed_reads=4,composed_writes=2,item_reads=4,item_writes=6,other_controls=8,
+    radius_cases=758,radius_controls=44,radius_scripts=6,square_inf=24,overrides=199,registered_radius=0x4005,
+    instrumented_tu=7,other_game_objects=54,
+    risk='The original class setter is stopped at the read-only entry and field arguments are observed before Add*. In the small Actor Session the test adapter temporarily selects the two exact composed providers during count access. The item registry and map lease are controlled, the spawner and Session dispatchers are real. Actual script actions on the live map require independent observation.',
+    live_activation=False)
+files={k.lower():v for k,v in compiled.items()}
+source={'changed':{k.lower():v for k,v in changes.items()},
+        'revision_headers':r['source']['revision_headers']}
+r.update(targets={},inputs={},artifacts={})
+r['inputs']['build_proposal_game.py']=pin((ev/'iteration-0101/build_proposal_game.py').read_bytes())
+targets=json.loads((s/'tools/windows-x86.json').read_bytes())
+sets=json.loads((s/'tools/windows-headers.json').read_bytes())
+used=set()
+for k,digest in source['revision_headers'].items():
+    assert pin((s/k).read_bytes())==digest==files['src/game/q_shared.h']
+pair=w.parent/'iteration-0548'
+approved=read(ev/'iteration-0548/BUILD_INPUTS.json')
+r['reused_targets']={}
+for name in set(targets)-{'game'}:
+    recorded=read(pair/(name+'-inputs.json'))
+    assert aggregate(recorded)==approved['targets'][name]['revision_aware_inputs']
+    for k,seal in recorded.items():
+        assert pin((s/k).read_bytes())==seal,(name,k)
+    r['reused_targets'][name]=approved['targets'][name]['revision_aware_inputs']
+for name in ['game']:
+    dest=w/'game-fields'
+    obj=dest/'obj'/name
+    root=dest/'obj/inputs'
+    seen={}
+    groups={}
+    for i,group in enumerate(targets[name]['compile']):
+        for a in group['sources']:
+            assert a.lower() not in groups
+            groups[a.lower()]=(i,group.get('headers'))
+    for p in (obj/'dependencies').glob('*.json'):
+        data=json.loads(p.read_bytes())['Data']
+        key=Path(data['Source']).relative_to(root).as_posix().lower()
+        i,h=groups.pop(key)
+        headers={k.lower():v for k,v in sets.get(h,{}).items()}
+        for entry in [data['Source'],*data['Includes']]:
+            path=Path(entry)
+            if not path.is_relative_to(root):continue
+            local=path.relative_to(root).as_posix().lower()
+            actual=headers.get(local,local)
+            if local=='src/game/q_shared.h':assert (s/actual).read_bytes()==(s/local).read_bytes()
+            if actual not in seen:
+                digest=pin((s/actual).read_bytes())
+                if all(local not in {x.lower() for x in hset.keys()} for hset in sets.values()):
+                    assert pin(path.read_bytes())==digest
+                seen[actual]=digest
+            if actual in source['changed']:
+                assert seen[actual]==source['changed'][actual]
+                used.add(actual)
+    assert not groups,groups
+    if name in ('game','cgame'):assert 'src/game/bg_cod1_prone_pitch.h' in seen and 'src/game/bg_public.h' in seen
+    if name=='wolf':assert 'src/client/cl_cod1_stance.h' in seen
+    log=b'\n'.join(p.read_bytes() for p in sorted(obj.glob('*.log')))
+    assert b'C4013' not in log and b'C4098' not in log and b'error C' not in log
+    r['targets'][name]={'tu':len(list((obj/'dependencies').glob('*.json'))),'local_inputs':len(seen),
+                        'revision_aware_inputs':aggregate(seen),'warnings':log.count(b'warning C')}
+    write(w/(name+'-inputs.json'),seen)
+    print(name,r['targets'][name]['tu'],len(seen),r['targets'][name]['warnings'])
+assert set(source['changed'])==used,set(source['changed'])-used
+d=Path('docs/optimization/native-game-runtime/evidence')
+r['abi']=[85,61]
+for binary in ('qagamex86.dll','cgamex86.dll','WolfSP.exe','uix86.dll'):
+    src=w if binary=='qagamex86.dll' else pair
+    r['artifacts'][binary]=pin((src/'game-fields/bin'/binary).read_bytes())
+    if src==pair:assert r['artifacts'][binary]==approved['artifacts'][binary]
+for k in ('abi.exe','pair.exe'):
+    r['inputs'][k]=pin((prior/k).read_bytes())
+    assert r['inputs'][k]==base['inputs'][k]
+assert r['inputs']['build_proposal_game.py']==base['inputs']['build_proposal_game.py']
+assert b'#define COD1_STATE_PROTOCOL 61 ' in (s/'src/game/q_shared.h').read_bytes()
+r['protocol']=61
+assert r['targets']['game']['tu']==60
+assert all('/DCOD1_GSC_TEST_WIP=1' in str(group) for group in targets['game']['compile'] if any(a.endswith(('g_active.c','g_main.c','g_utils.c','g_client.c','g_cod1_entity_host.c')) for a in group['sources']))
+for k in ('tools/windows-x86.json','tools/windows-headers.json'):
+    r['inputs'][k]=pin((s/k).read_bytes())
+assert b'GAME=85 CGAME=61 player=1568 usercmd=40 bad_sizes=8 syscalls=0' in (w/'ABI_PAIR.txt').read_bytes()
+assert b'PASS configured GAME ABI=85' in (w/'ABI_GAME.txt').read_bytes()
+r['total_units']=sum(t['tu'] for t in r['targets'].values())
+r['warnings']=sum(t['warnings'] for t in r['targets'].values())
+write(w/'BUILD_INPUTS.json',r)
+print(r['total_units'],r['warnings'],r['observed']['calls'])

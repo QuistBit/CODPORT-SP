@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 558,
+  "last_completed_development_iteration": 559,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 494,
+    "completed_iterations_since_anchor": 495,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,19 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 559,
+    "experiment": "E0561",
+    "status": "GOALRADIUS_PASSED_LIVING_SENTIENT_NOTEWORTHY_READ_REFUSED",
+    "map_loaded": true,
+    "original_script_started": true,
+    "loader_effect_seen": true,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "The next script thread reached the living Sentient branch. Reading script_noteworthy on slot 178 was refused at _spawner line 1857.",
+    "evidence": "evidence/iteration-0559/ENTRY.json"
+  },
+  "pathfinder_start_e0560": {
     "iteration": 558,
     "experiment": "E0560",
     "status": "COMPOSED_COUNT_PASSED_SPAWN_THINK_GOALRADIUS_REFUSED",
@@ -595,6 +608,226 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_sentient_radius": {
+    "iteration": 559,
+    "experiment": "E0561",
+    "status": "UNAPPLIED_GOALRADIUS_PASSED_LIVING_SENTIENT_NOTEWORTHY_READ_REFUSED",
+    "evidence": "evidence/iteration-0559/README.md",
+    "base": "E0560",
+    "source_set": {
+      "bytes": 246639,
+      "sha256": "6245f0c13c9ba1c0b6b10b6c46f043e9bd2855d06bd0fe596d571e93bdbca24e"
+    },
+    "internal_game": {
+      "bytes": 4477952,
+      "sha256": "fa780a4e5ae7e77172ea5f8274edf0a8ee42536ee5d5b8244e02d15216539991"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 6720000,
+          "sha256": "46479b212092c4c2cc151549869051200154d6d8bcca6aca96e6cd8fa1e10604"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 7,
+          "C4102": 2070,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 663030,
+          "sha256": "c64981a2f985b14d5152a7672daa2a08480c153c65ac51f0cfcc8b7f2b796c41"
+        },
+        "count": 807,
+        "inputs": {
+          "bytes": 131817,
+          "sha256": "7da3b9a23364db4d9076a786ce64be2e75fefe06c02d2164a6277b96007d4cee"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 6811827,
+            "sha256": "785d0174395a5931c575d083de312216752ccba11fc2d8d54213cb180316133a"
+          },
+          "life.obj": {
+            "bytes": 351569,
+            "sha256": "74b60025abc596c28c4301a7a06f8458fe26b8f17679aad1b0387d4c2f7d423a"
+          },
+          "map.obj": {
+            "bytes": 116116,
+            "sha256": "403a66ed8e5f267ee3b019a45eb2568f4049da539a382af829b009a3a43fe68a"
+          },
+          "probe.obj": {
+            "bytes": 8383749,
+            "sha256": "f8ac53cbd056583d90e02bf9d480e08565ebd262015c0b2b359a69c0a6f4b9ff"
+          },
+          "roster.obj": {
+            "bytes": 2228769,
+            "sha256": "5710d0f4bece9fe358a0db2b6747e80a222a9a74bbcc1234f28f169dcd000eea"
+          },
+          "session.obj": {
+            "bytes": 2839858,
+            "sha256": "e01cdf80e2c97e9ee6e2eaaacf7a32bf99d1a86f79a2d9c9a4f6c433615ff725"
+          },
+          "trigger.obj": {
+            "bytes": 235671,
+            "sha256": "a5504878c1394faf52fdc34181dff049ecfb36b742d06bc2abbcce432276d6fd"
+          }
+        },
+        "output": {
+          "bytes": 13302,
+          "sha256": "1cb7ed8a738468819955d3d37f61cd3a21a15a87c5654b9282dfdc8107aa9569"
+        },
+        "warnings": 2086
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4448768,
+          "sha256": "e53606f8d6ee0692857fc2f34685d5b8a77f01b194265417fc6d607bd796d69b"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 7,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 661110,
+          "sha256": "79ee74f258b3dd18a223b9a0b6f33b4e9254b7bf5f063e40c859585093f9a1b5"
+        },
+        "count": 807,
+        "inputs": {
+          "bytes": 131817,
+          "sha256": "7da3b9a23364db4d9076a786ce64be2e75fefe06c02d2164a6277b96007d4cee"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 2026945,
+            "sha256": "a98639b8009b1518a149a4381c16be6451a5b7947e7fe039737ccfc7f1fb3e22"
+          },
+          "life.obj": {
+            "bytes": 110873,
+            "sha256": "62e7cc3636021ce781c24fa3b68636f848c406dcd52e876fd2edec0d5030592f"
+          },
+          "map.obj": {
+            "bytes": 32327,
+            "sha256": "3c4844122627d42868b3d2ed2d5a6b32a25bebf7c53f81c59b06fbd92d36d0a8"
+          },
+          "probe.obj": {
+            "bytes": 2777389,
+            "sha256": "e7578a3c73ee78bc209909202abd0861e1c5797c8cdbefc71431421c82951ba2"
+          },
+          "roster.obj": {
+            "bytes": 691005,
+            "sha256": "8dd745d88ad4f551b0c3e7742bd8226da408793445618dc1c8b79f4cede06808"
+          },
+          "session.obj": {
+            "bytes": 880314,
+            "sha256": "f44f982a836122fcae320ffd47faf96c003debdb8a707fe5db7420cf7ea90e5b"
+          },
+          "trigger.obj": {
+            "bytes": 64844,
+            "sha256": "6158fe6416bdedeca68fe81b7f99ddec842718765edc2b1474a11916da9fd3a4"
+          }
+        },
+        "output": {
+          "bytes": 13302,
+          "sha256": "1cb7ed8a738468819955d3d37f61cd3a21a15a87c5654b9282dfdc8107aa9569"
+        },
+        "warnings": 2082
+      }
+    },
+    "observed": {
+      "calls": 22,
+      "classes": 300,
+      "composed_count_transactions": 864,
+      "composed_denials": 32,
+      "composed_reads": 4,
+      "composed_writes": 2,
+      "counts": 864,
+      "dialogue": 4,
+      "instrumented_tu": 7,
+      "invalid": 20,
+      "item_reads": 4,
+      "item_writes": 6,
+      "legacy_rejections": 6,
+      "live_activation": false,
+      "maps": 33,
+      "models": 512,
+      "original": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+      "original_classes": 600,
+      "original_transactions": 432,
+      "other_controls": 8,
+      "other_game_objects": 54,
+      "overrides": 199,
+      "radius_cases": 758,
+      "radius_controls": 44,
+      "radius_scripts": 6,
+      "registered_radius": 16389,
+      "risk": "The original class setter is stopped at the read-only entry and field arguments are observed before Add*. In the small Actor Session the test adapter temporarily selects the two exact composed providers during count access. The item registry and map lease are controlled, the spawner and Session dispatchers are real. Actual script actions on the live map require independent observation.",
+      "script_count_writes": 2,
+      "source_pairs": 1284,
+      "square_inf": 24,
+      "totals": {
+        "completed": 4,
+        "guards": 34,
+        "refused": 18,
+        "transactions": 288
+      }
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1225728,
+      "sha256": "3625f5552f5c8f8fde859d93cb4c2ca23072934c1f539eadf35999a5e406f776"
+    },
+    "internal_engine": {
+      "bytes": 2052096,
+      "sha256": "165ca404ab7b763c01cb44ddc987f434d105cc9002d5dc9c353f65394fb69de1"
+    },
+    "reuse": "Six E0550 target input sets and three paired binary hashes verified.",
+    "controlled": "22 Sessions each, 379 original radius transactions, 758 port transactions and 44 negative controls per build. Live progressed into killfriends_missionfail_think.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": true,
+    "map_start_returned": false,
+    "next": "Qualify the native script_noteworthy owner, present and absent values on placed Actors and typed spawners.",
+    "isolated_pathfinder": {
+      "status": "GOALRADIUS_PASSED_LIVING_SENTIENT_NOTEWORTHY_READ_REFUSED",
+      "checks": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "marker": {
+        "line": 2021,
+        "marker": "[GSC R77] start failed: line 1857: native field read refused: native actor field has no admitted readable provider (field=script_noteworthy slot=178) [maps/_spawner::killfriends_missionfail_think/11983]"
+      },
+      "game_observed": true,
+      "cgame_observed": true
+    }
   },
   "latest_composed_count": {
     "iteration": 558,
