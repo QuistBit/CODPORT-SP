@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 535,
+  "last_completed_development_iteration": 536,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 471,
+    "completed_iterations_since_anchor": 472,
     "next_full_training_window": [
       70,
       72
@@ -367,6 +367,208 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_dynamic_target": {
+    "iteration": 536,
+    "experiment": "E0538",
+    "status": "UNAPPLIED_DYNAMIC_TARGET_AND_GLOBAL_INIT_ANIMATION_PENDING",
+    "evidence": "evidence/iteration-0536/README.md",
+    "base": "E0537",
+    "source_set": {
+      "bytes": 246636,
+      "sha256": "0feda25941aa26493e403130cf66e9345768d59a0cbdd6634e5bfbbcb388ea0c"
+    },
+    "internal_game": {
+      "bytes": 4449792,
+      "sha256": "1c2c41096f17e9576b7ec132d1a2d64adcaec949c3cb3d823fa159dd6052026f"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 6601728,
+          "sha256": "b105b944d119e20ff200faeb9c410fae78a9a3d8f41d15c7b4b1c100eb869e24"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 11,
+          "C4102": 2070,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 664498,
+          "sha256": "ae72e1fe9472f2f4a7b0f63506c50ce8fff900333e5958ebf0f37b40671c7357"
+        },
+        "count": 800,
+        "inputs": {
+          "bytes": 130850,
+          "sha256": "57c5b6be59e5dac629ae966e34ee8bf2d40622cb270e32c91e17e3c791a1de51"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 6789844,
+            "sha256": "4037b57e2140c8d1db20c0d56960781ae707fc8dfdfc89d473115c1d4688f128"
+          },
+          "gsc_session.obj": {
+            "bytes": 2808587,
+            "sha256": "2231e885537bac831cd2c0eb5eb6c6411a3db3fc0c52b58ef85eae912c306c23"
+          },
+          "life.obj": {
+            "bytes": 351569,
+            "sha256": "692a4457ce95f053d31e09cc527a5b53d9dc12fff00e91578e04b6756a180fa6"
+          },
+          "map.obj": {
+            "bytes": 99440,
+            "sha256": "efb656786c6d639637cf3d74db59930bcd7ed3672cb49597e0390aaf0d108578"
+          },
+          "probe.obj": {
+            "bytes": 8234662,
+            "sha256": "54bb30ce940895303d7ca27aa74a30bfd431e367d633e458ef45e75fedd18a56"
+          },
+          "roster.obj": {
+            "bytes": 2110447,
+            "sha256": "0373aa7e074b711ec33ffcfb1d1faeefcd3934116690e6bc175a0c9a5f93ac53"
+          }
+        },
+        "output": {
+          "bytes": 255404,
+          "sha256": "6693075c0d45db6383fd1d4b8c857679b7a1ca9e25c2999aa5b0b12a96a74e53"
+        },
+        "warnings": 2090
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4390912,
+          "sha256": "d1331266a4280915ea2e1ce6174d030982098252454cc88cc4c589fbbdb2544a"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 11,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 662578,
+          "sha256": "3905d0e7ce8b6bfc42eede72c7400b2f8650a208830e501c69b752236a7412d1"
+        },
+        "count": 800,
+        "inputs": {
+          "bytes": 130850,
+          "sha256": "57c5b6be59e5dac629ae966e34ee8bf2d40622cb270e32c91e17e3c791a1de51"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 2019932,
+            "sha256": "6eb084c36736ac00827a47a3a0aeb60b3ea915ab54721cebe846e364ce41b02d"
+          },
+          "gsc_session.obj": {
+            "bytes": 870480,
+            "sha256": "f67099928c7d5e73c06d51679b83ce5ba3bf9638d1d5a588dc4e13ab69d544df"
+          },
+          "life.obj": {
+            "bytes": 110873,
+            "sha256": "73cdeea368febc6a2a29525b9139189ae0cfcd7d697a952f88d857a4c6bf3428"
+          },
+          "map.obj": {
+            "bytes": 27643,
+            "sha256": "744ac1f3ec8ffbc1ed01b12fa3c30dba130be306a8586b9f74976424761ac2ca"
+          },
+          "probe.obj": {
+            "bytes": 2721471,
+            "sha256": "d8b547e8ce556150f7aa428d9b4f7b93052fae7dafbe8dcd764bf791d953fd86"
+          },
+          "roster.obj": {
+            "bytes": 648930,
+            "sha256": "31e024904ea74790ca518f1e43a90b674349e97b7ac7f4aa2ad3286d6c08751c"
+          }
+        },
+        "output": {
+          "bytes": 255404,
+          "sha256": "6693075c0d45db6383fd1d4b8c857679b7a1ca9e25c2999aa5b0b12a96a74e53"
+        },
+        "warnings": 2086
+      }
+    },
+    "observed": {
+      "calls": 664,
+      "instrumented_tu": 6,
+      "live_activation": false,
+      "original": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+      "original_counts": {
+        "boundary": {
+          "init": 136,
+          "result": 116,
+          "search": 66
+        },
+        "early": 46,
+        "entity": 214,
+        "inputs": 318,
+        "node": 76,
+        "warn": {
+          "bad-vector": 8,
+          "missing": 8
+        }
+      },
+      "other_game_objects": 55,
+      "outcomes": {
+        "before-init": 92,
+        "retired-caller": 4,
+        "returned-init-before-animation": 560,
+        "suspended-init": 8
+      },
+      "risk": "The original uses controlled boundary responses, no task bodies and no execution beyond follow-search entry. The port executes a real R203 prepared placement, projected allocation, aitype and global INIT with tiny test sources and supplied graph and spatial replies. No real INIT animation owner, gameplay deployment or complete actor has been tested.",
+      "session_backends": 2,
+      "sessions": 664,
+      "totals": {
+        "ai": 664,
+        "cert": 664,
+        "end": 544,
+        "fault": 64,
+        "free": 664,
+        "grow": 664,
+        "init": 568,
+        "keep": 524,
+        "late": 284,
+        "links": 664,
+        "query": 544,
+        "trace": 664,
+        "warn": 44
+      }
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1225728,
+      "sha256": "4b21d92727c6b71c5e56ffded3546aaaa571e3e91c30d31392151188c2a03c15"
+    },
+    "internal_engine": {
+      "bytes": 2051584,
+      "sha256": "482a922075302f57fa95f0d4a7c5952d3615d9d517ebb4a9a3739504148c0a32"
+    },
+    "reuse": "Six E0522 target input sets and three paired binary hashes verified.",
+    "controlled": "Actual GAME target selection after controlled aitype return. Real port Session, short test scripts, issued graph reply and global INIT. No animation owner or full actor committed.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": false,
+    "pathfinder_main": false,
+    "next": "Check split placed replay, authentic INIT resources and owner, provision normal-map spawner bindings and measure the next distinct map frontier."
   },
   "latest_actor_birth": {
     "iteration": 535,
