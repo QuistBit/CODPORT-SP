@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0520. Общий банк загрузил в Pathfinder 782 клипа и 889 меток. Реальная подготовка VM остановилась на maps/_spawner:1404. [E0520](../native-game-runtime/evidence/iteration-0518/README.md)
+
 E0519. Команды Actor и сценарной сущности проверены на двух VM. Адресный запуск остановился на этапе ранней загрузки клипов после номера 241. Подготовка VM не достигнута. [E0519](../native-game-runtime/evidence/iteration-0517/README.md)
 
 E0518. Порядок записи +234 и запрос маски по физической строке маршрута проверены на двух VM. Компонентное сравнение +40 ещё не даёт права на чтение занятого узла в мире. [E0518](../native-game-runtime/evidence/iteration-0516/README.md)
