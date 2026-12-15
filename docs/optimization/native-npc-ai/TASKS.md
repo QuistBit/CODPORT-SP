@@ -1,5 +1,7 @@
 # Задачи Native NPC & AI Architecture Restoration
 
+**После E0537.** Сопоставить 736A0 на общем пути динамических и размещённых Actor. Проверить владельца графа, раннее восприятие для типов 2–12, настоящий контроллер INIT и передачу spawned. Проверить граф с ошибкой и вытеснение при флаге 2. [E0537](../native-game-runtime/evidence/iteration-0535/README.md)
+
 **После E0536.** Проверить владение создаваемым Actor, доступность aitype, синхронный запуск, доставку spawned и смену поколения на общем пути GAME. [E0536](../native-game-runtime/evidence/iteration-0534/README.md)
 
 **После E0535.** Установить связь постановочного спавнера с выделением, созданием и освобождением Actor в общем профиле. [E0535](../native-game-runtime/evidence/iteration-0533/README.md)
