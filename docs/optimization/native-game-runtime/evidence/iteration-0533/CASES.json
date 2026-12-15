@@ -1,0 +1,3268 @@
+[
+ {
+  "tag": "root0-key0-rhs0",
+  "script": "a=[];a[0]=19;a[\"keep\"]=6;old=a;a[0]=undefined;",
+  "watch": [
+   "a.size",
+   "a[0]",
+   "a[\"keep\"]",
+   "old.size",
+   "old[0]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   null,
+   6,
+   1,
+   null,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root0-key0-rhs1",
+  "script": "a=[];a[0]=19;a[\"keep\"]=6;old=a;a[0]=(undefined);",
+  "watch": [
+   "a.size",
+   "a[0]",
+   "a[\"keep\"]",
+   "old.size",
+   "old[0]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   2,
+   null,
+   6,
+   2,
+   19,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root0-key0-rhs2",
+  "script": "a=[];a[0]=19;a[\"keep\"]=6;old=a;tmp=undefined;a[0]=tmp;",
+  "watch": [
+   "a.size",
+   "a[0]",
+   "a[\"keep\"]",
+   "old.size",
+   "old[0]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   2,
+   null,
+   6,
+   2,
+   19,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root0-key0-rhs3",
+  "script": "a=[];a[0]=19;a[\"keep\"]=6;old=a;a[0]=409;",
+  "watch": [
+   "a.size",
+   "a[0]",
+   "a[\"keep\"]",
+   "old.size",
+   "old[0]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   2,
+   409,
+   6,
+   2,
+   19,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root0-miss0",
+  "script": "a=[];a[\"keep\"]=4;old=a;a[0]=undefined;",
+  "watch": [
+   "a.size",
+   "old.size",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   1,
+   4
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root0-key1-rhs0",
+  "script": "a=[];a[37]=19;a[\"keep\"]=6;old=a;a[37]=undefined;",
+  "watch": [
+   "a.size",
+   "a[37]",
+   "a[\"keep\"]",
+   "old.size",
+   "old[37]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   null,
+   6,
+   1,
+   null,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root0-key1-rhs1",
+  "script": "a=[];a[37]=19;a[\"keep\"]=6;old=a;a[37]=(undefined);",
+  "watch": [
+   "a.size",
+   "a[37]",
+   "a[\"keep\"]",
+   "old.size",
+   "old[37]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   2,
+   null,
+   6,
+   2,
+   19,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root0-key1-rhs2",
+  "script": "a=[];a[37]=19;a[\"keep\"]=6;old=a;tmp=undefined;a[37]=tmp;",
+  "watch": [
+   "a.size",
+   "a[37]",
+   "a[\"keep\"]",
+   "old.size",
+   "old[37]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   2,
+   null,
+   6,
+   2,
+   19,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root0-key1-rhs3",
+  "script": "a=[];a[37]=19;a[\"keep\"]=6;old=a;a[37]=409;",
+  "watch": [
+   "a.size",
+   "a[37]",
+   "a[\"keep\"]",
+   "old.size",
+   "old[37]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   2,
+   409,
+   6,
+   2,
+   19,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root0-miss1",
+  "script": "a=[];a[\"keep\"]=4;old=a;a[37]=undefined;",
+  "watch": [
+   "a.size",
+   "old.size",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   1,
+   4
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root0-key2-rhs0",
+  "script": "a=[];a[-1]=19;a[\"keep\"]=6;old=a;a[-1]=undefined;",
+  "watch": [
+   "a.size",
+   "a[-1]",
+   "a[\"keep\"]",
+   "old.size",
+   "old[-1]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   null,
+   6,
+   1,
+   null,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root0-miss2",
+  "script": "a=[];a[\"keep\"]=4;old=a;a[-1]=undefined;",
+  "watch": [
+   "a.size",
+   "old.size",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   1,
+   4
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root0-key3-rhs0",
+  "script": "a=[];a[-8257536]=19;a[\"keep\"]=6;old=a;a[-8257536]=undefined;",
+  "watch": [
+   "a.size",
+   "a[-8257536]",
+   "a[\"keep\"]",
+   "old.size",
+   "old[-8257536]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   null,
+   6,
+   1,
+   null,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root0-miss3",
+  "script": "a=[];a[\"keep\"]=4;old=a;a[-8257536]=undefined;",
+  "watch": [
+   "a.size",
+   "old.size",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   1,
+   4
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root0-key4-rhs0",
+  "script": "a=[];a[8388607]=19;a[\"keep\"]=6;old=a;a[8388607]=undefined;",
+  "watch": [
+   "a.size",
+   "a[8388607]",
+   "a[\"keep\"]",
+   "old.size",
+   "old[8388607]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   null,
+   6,
+   1,
+   null,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root0-miss4",
+  "script": "a=[];a[\"keep\"]=4;old=a;a[8388607]=undefined;",
+  "watch": [
+   "a.size",
+   "old.size",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   1,
+   4
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root0-key5-rhs0",
+  "script": "a=[];a[\"entry\"]=19;a[\"keep\"]=6;old=a;a[\"entry\"]=undefined;",
+  "watch": [
+   "a.size",
+   "a[\"entry\"]",
+   "a[\"keep\"]",
+   "old.size",
+   "old[\"entry\"]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   null,
+   6,
+   1,
+   null,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root0-key5-rhs1",
+  "script": "a=[];a[\"entry\"]=19;a[\"keep\"]=6;old=a;a[\"entry\"]=(undefined);",
+  "watch": [
+   "a.size",
+   "a[\"entry\"]",
+   "a[\"keep\"]",
+   "old.size",
+   "old[\"entry\"]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   2,
+   null,
+   6,
+   2,
+   19,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root0-key5-rhs2",
+  "script": "a=[];a[\"entry\"]=19;a[\"keep\"]=6;old=a;tmp=undefined;a[\"entry\"]=tmp;",
+  "watch": [
+   "a.size",
+   "a[\"entry\"]",
+   "a[\"keep\"]",
+   "old.size",
+   "old[\"entry\"]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   2,
+   null,
+   6,
+   2,
+   19,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root0-key5-rhs3",
+  "script": "a=[];a[\"entry\"]=19;a[\"keep\"]=6;old=a;a[\"entry\"]=409;",
+  "watch": [
+   "a.size",
+   "a[\"entry\"]",
+   "a[\"keep\"]",
+   "old.size",
+   "old[\"entry\"]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   2,
+   409,
+   6,
+   2,
+   19,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root0-miss5",
+  "script": "a=[];a[\"keep\"]=4;old=a;a[\"entry\"]=undefined;",
+  "watch": [
+   "a.size",
+   "old.size",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   1,
+   4
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root0-key6-rhs0",
+  "script": "a=[];a[\"\"]=19;a[\"keep\"]=6;old=a;a[\"\"]=undefined;",
+  "watch": [
+   "a.size",
+   "a[\"\"]",
+   "a[\"keep\"]",
+   "old.size",
+   "old[\"\"]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   null,
+   6,
+   1,
+   null,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root0-miss6",
+  "script": "a=[];a[\"keep\"]=4;old=a;a[\"\"]=undefined;",
+  "watch": [
+   "a.size",
+   "old.size",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   1,
+   4
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root0-key7-rhs0",
+  "script": "a=[];a[\"37\"]=19;a[\"keep\"]=6;old=a;a[\"37\"]=undefined;",
+  "watch": [
+   "a.size",
+   "a[\"37\"]",
+   "a[\"keep\"]",
+   "old.size",
+   "old[\"37\"]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   null,
+   6,
+   1,
+   null,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root0-miss7",
+  "script": "a=[];a[\"keep\"]=4;old=a;a[\"37\"]=undefined;",
+  "watch": [
+   "a.size",
+   "old.size",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   1,
+   4
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "nest0-0-0-0",
+  "script": "a=[];a[0][45]=29;a[0][\"keep\"]=11;whole=a;part=a[0];a[0][45]=undefined;",
+  "watch": [
+   "a[0].size",
+   "a[0][45]",
+   "part.size",
+   "part[45]",
+   "whole[0].size",
+   "whole[0][45]",
+   "part[\"keep\"]"
+  ],
+  "values": [
+   1,
+   null,
+   1,
+   null,
+   1,
+   null,
+   11
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "nest0-0-0-1",
+  "script": "a=[];a[0][45]=29;a[0][\"keep\"]=11;whole=a;part=a[0];a[0][45]=((undefined));",
+  "watch": [
+   "a[0].size",
+   "a[0][45]",
+   "part.size",
+   "part[45]",
+   "whole[0].size",
+   "whole[0][45]",
+   "part[\"keep\"]"
+  ],
+  "values": [
+   2,
+   null,
+   2,
+   29,
+   2,
+   29,
+   11
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "nest0-0-1-0",
+  "script": "a=[];a[0][\"talk\"]=29;a[0][\"keep\"]=11;whole=a;part=a[0];a[0][\"talk\"]=undefined;",
+  "watch": [
+   "a[0].size",
+   "a[0][\"talk\"]",
+   "part.size",
+   "part[\"talk\"]",
+   "whole[0].size",
+   "whole[0][\"talk\"]",
+   "part[\"keep\"]"
+  ],
+  "values": [
+   1,
+   null,
+   1,
+   null,
+   1,
+   null,
+   11
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "nest0-0-1-1",
+  "script": "a=[];a[0][\"talk\"]=29;a[0][\"keep\"]=11;whole=a;part=a[0];a[0][\"talk\"]=((undefined));",
+  "watch": [
+   "a[0].size",
+   "a[0][\"talk\"]",
+   "part.size",
+   "part[\"talk\"]",
+   "whole[0].size",
+   "whole[0][\"talk\"]",
+   "part[\"keep\"]"
+  ],
+  "values": [
+   2,
+   null,
+   2,
+   29,
+   2,
+   29,
+   11
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "nest0-1-0-0",
+  "script": "a=[];a[\"top\"][1][45]=29;a[\"top\"][1][\"keep\"]=11;whole=a;part=a[\"top\"][1];a[\"top\"][1][45]=undefined;",
+  "watch": [
+   "a[\"top\"][1].size",
+   "a[\"top\"][1][45]",
+   "part.size",
+   "part[45]",
+   "whole[\"top\"][1].size",
+   "whole[\"top\"][1][45]",
+   "part[\"keep\"]"
+  ],
+  "values": [
+   1,
+   null,
+   1,
+   null,
+   1,
+   null,
+   11
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "nest0-1-0-1",
+  "script": "a=[];a[\"top\"][1][45]=29;a[\"top\"][1][\"keep\"]=11;whole=a;part=a[\"top\"][1];a[\"top\"][1][45]=((undefined));",
+  "watch": [
+   "a[\"top\"][1].size",
+   "a[\"top\"][1][45]",
+   "part.size",
+   "part[45]",
+   "whole[\"top\"][1].size",
+   "whole[\"top\"][1][45]",
+   "part[\"keep\"]"
+  ],
+  "values": [
+   2,
+   null,
+   2,
+   29,
+   2,
+   29,
+   11
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "nest0-1-1-0",
+  "script": "a=[];a[\"top\"][1][\"talk\"]=29;a[\"top\"][1][\"keep\"]=11;whole=a;part=a[\"top\"][1];a[\"top\"][1][\"talk\"]=undefined;",
+  "watch": [
+   "a[\"top\"][1].size",
+   "a[\"top\"][1][\"talk\"]",
+   "part.size",
+   "part[\"talk\"]",
+   "whole[\"top\"][1].size",
+   "whole[\"top\"][1][\"talk\"]",
+   "part[\"keep\"]"
+  ],
+  "values": [
+   1,
+   null,
+   1,
+   null,
+   1,
+   null,
+   11
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "nest0-1-1-1",
+  "script": "a=[];a[\"top\"][1][\"talk\"]=29;a[\"top\"][1][\"keep\"]=11;whole=a;part=a[\"top\"][1];a[\"top\"][1][\"talk\"]=((undefined));",
+  "watch": [
+   "a[\"top\"][1].size",
+   "a[\"top\"][1][\"talk\"]",
+   "part.size",
+   "part[\"talk\"]",
+   "whole[\"top\"][1].size",
+   "whole[\"top\"][1][\"talk\"]",
+   "part[\"keep\"]"
+  ],
+  "values": [
+   2,
+   null,
+   2,
+   29,
+   2,
+   29,
+   11
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root1-key0-rhs0",
+  "script": "self.queue=[];self.queue[0]=19;self.queue[\"keep\"]=6;old=self.queue;self.queue[0]=undefined;",
+  "watch": [
+   "self.queue.size",
+   "self.queue[0]",
+   "self.queue[\"keep\"]",
+   "old.size",
+   "old[0]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   null,
+   6,
+   1,
+   null,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root1-key0-rhs1",
+  "script": "self.queue=[];self.queue[0]=19;self.queue[\"keep\"]=6;old=self.queue;self.queue[0]=(undefined);",
+  "watch": [
+   "self.queue.size",
+   "self.queue[0]",
+   "self.queue[\"keep\"]",
+   "old.size",
+   "old[0]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   2,
+   null,
+   6,
+   2,
+   19,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root1-key0-rhs2",
+  "script": "self.queue=[];self.queue[0]=19;self.queue[\"keep\"]=6;old=self.queue;tmp=undefined;self.queue[0]=tmp;",
+  "watch": [
+   "self.queue.size",
+   "self.queue[0]",
+   "self.queue[\"keep\"]",
+   "old.size",
+   "old[0]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   2,
+   null,
+   6,
+   2,
+   19,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root1-key0-rhs3",
+  "script": "self.queue=[];self.queue[0]=19;self.queue[\"keep\"]=6;old=self.queue;self.queue[0]=409;",
+  "watch": [
+   "self.queue.size",
+   "self.queue[0]",
+   "self.queue[\"keep\"]",
+   "old.size",
+   "old[0]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   2,
+   409,
+   6,
+   2,
+   19,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root1-miss0",
+  "script": "self.queue=[];self.queue[\"keep\"]=4;old=self.queue;self.queue[0]=undefined;",
+  "watch": [
+   "self.queue.size",
+   "old.size",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   1,
+   4
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root1-key1-rhs0",
+  "script": "self.queue=[];self.queue[37]=19;self.queue[\"keep\"]=6;old=self.queue;self.queue[37]=undefined;",
+  "watch": [
+   "self.queue.size",
+   "self.queue[37]",
+   "self.queue[\"keep\"]",
+   "old.size",
+   "old[37]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   null,
+   6,
+   1,
+   null,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root1-key1-rhs1",
+  "script": "self.queue=[];self.queue[37]=19;self.queue[\"keep\"]=6;old=self.queue;self.queue[37]=(undefined);",
+  "watch": [
+   "self.queue.size",
+   "self.queue[37]",
+   "self.queue[\"keep\"]",
+   "old.size",
+   "old[37]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   2,
+   null,
+   6,
+   2,
+   19,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root1-key1-rhs2",
+  "script": "self.queue=[];self.queue[37]=19;self.queue[\"keep\"]=6;old=self.queue;tmp=undefined;self.queue[37]=tmp;",
+  "watch": [
+   "self.queue.size",
+   "self.queue[37]",
+   "self.queue[\"keep\"]",
+   "old.size",
+   "old[37]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   2,
+   null,
+   6,
+   2,
+   19,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root1-key1-rhs3",
+  "script": "self.queue=[];self.queue[37]=19;self.queue[\"keep\"]=6;old=self.queue;self.queue[37]=409;",
+  "watch": [
+   "self.queue.size",
+   "self.queue[37]",
+   "self.queue[\"keep\"]",
+   "old.size",
+   "old[37]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   2,
+   409,
+   6,
+   2,
+   19,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root1-miss1",
+  "script": "self.queue=[];self.queue[\"keep\"]=4;old=self.queue;self.queue[37]=undefined;",
+  "watch": [
+   "self.queue.size",
+   "old.size",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   1,
+   4
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root1-key2-rhs0",
+  "script": "self.queue=[];self.queue[-1]=19;self.queue[\"keep\"]=6;old=self.queue;self.queue[-1]=undefined;",
+  "watch": [
+   "self.queue.size",
+   "self.queue[-1]",
+   "self.queue[\"keep\"]",
+   "old.size",
+   "old[-1]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   null,
+   6,
+   1,
+   null,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root1-miss2",
+  "script": "self.queue=[];self.queue[\"keep\"]=4;old=self.queue;self.queue[-1]=undefined;",
+  "watch": [
+   "self.queue.size",
+   "old.size",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   1,
+   4
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root1-key3-rhs0",
+  "script": "self.queue=[];self.queue[-8257536]=19;self.queue[\"keep\"]=6;old=self.queue;self.queue[-8257536]=undefined;",
+  "watch": [
+   "self.queue.size",
+   "self.queue[-8257536]",
+   "self.queue[\"keep\"]",
+   "old.size",
+   "old[-8257536]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   null,
+   6,
+   1,
+   null,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root1-miss3",
+  "script": "self.queue=[];self.queue[\"keep\"]=4;old=self.queue;self.queue[-8257536]=undefined;",
+  "watch": [
+   "self.queue.size",
+   "old.size",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   1,
+   4
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root1-key4-rhs0",
+  "script": "self.queue=[];self.queue[8388607]=19;self.queue[\"keep\"]=6;old=self.queue;self.queue[8388607]=undefined;",
+  "watch": [
+   "self.queue.size",
+   "self.queue[8388607]",
+   "self.queue[\"keep\"]",
+   "old.size",
+   "old[8388607]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   null,
+   6,
+   1,
+   null,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root1-miss4",
+  "script": "self.queue=[];self.queue[\"keep\"]=4;old=self.queue;self.queue[8388607]=undefined;",
+  "watch": [
+   "self.queue.size",
+   "old.size",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   1,
+   4
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root1-key5-rhs0",
+  "script": "self.queue=[];self.queue[\"entry\"]=19;self.queue[\"keep\"]=6;old=self.queue;self.queue[\"entry\"]=undefined;",
+  "watch": [
+   "self.queue.size",
+   "self.queue[\"entry\"]",
+   "self.queue[\"keep\"]",
+   "old.size",
+   "old[\"entry\"]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   null,
+   6,
+   1,
+   null,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root1-key5-rhs1",
+  "script": "self.queue=[];self.queue[\"entry\"]=19;self.queue[\"keep\"]=6;old=self.queue;self.queue[\"entry\"]=(undefined);",
+  "watch": [
+   "self.queue.size",
+   "self.queue[\"entry\"]",
+   "self.queue[\"keep\"]",
+   "old.size",
+   "old[\"entry\"]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   2,
+   null,
+   6,
+   2,
+   19,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root1-key5-rhs2",
+  "script": "self.queue=[];self.queue[\"entry\"]=19;self.queue[\"keep\"]=6;old=self.queue;tmp=undefined;self.queue[\"entry\"]=tmp;",
+  "watch": [
+   "self.queue.size",
+   "self.queue[\"entry\"]",
+   "self.queue[\"keep\"]",
+   "old.size",
+   "old[\"entry\"]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   2,
+   null,
+   6,
+   2,
+   19,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root1-key5-rhs3",
+  "script": "self.queue=[];self.queue[\"entry\"]=19;self.queue[\"keep\"]=6;old=self.queue;self.queue[\"entry\"]=409;",
+  "watch": [
+   "self.queue.size",
+   "self.queue[\"entry\"]",
+   "self.queue[\"keep\"]",
+   "old.size",
+   "old[\"entry\"]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   2,
+   409,
+   6,
+   2,
+   19,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root1-miss5",
+  "script": "self.queue=[];self.queue[\"keep\"]=4;old=self.queue;self.queue[\"entry\"]=undefined;",
+  "watch": [
+   "self.queue.size",
+   "old.size",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   1,
+   4
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root1-key6-rhs0",
+  "script": "self.queue=[];self.queue[\"\"]=19;self.queue[\"keep\"]=6;old=self.queue;self.queue[\"\"]=undefined;",
+  "watch": [
+   "self.queue.size",
+   "self.queue[\"\"]",
+   "self.queue[\"keep\"]",
+   "old.size",
+   "old[\"\"]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   null,
+   6,
+   1,
+   null,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root1-miss6",
+  "script": "self.queue=[];self.queue[\"keep\"]=4;old=self.queue;self.queue[\"\"]=undefined;",
+  "watch": [
+   "self.queue.size",
+   "old.size",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   1,
+   4
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root1-key7-rhs0",
+  "script": "self.queue=[];self.queue[\"37\"]=19;self.queue[\"keep\"]=6;old=self.queue;self.queue[\"37\"]=undefined;",
+  "watch": [
+   "self.queue.size",
+   "self.queue[\"37\"]",
+   "self.queue[\"keep\"]",
+   "old.size",
+   "old[\"37\"]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   null,
+   6,
+   1,
+   null,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root1-miss7",
+  "script": "self.queue=[];self.queue[\"keep\"]=4;old=self.queue;self.queue[\"37\"]=undefined;",
+  "watch": [
+   "self.queue.size",
+   "old.size",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   1,
+   4
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "nest1-0-0-0",
+  "script": "self.queue=[];self.queue[0][45]=29;self.queue[0][\"keep\"]=11;whole=self.queue;part=self.queue[0];self.queue[0][45]=undefined;",
+  "watch": [
+   "self.queue[0].size",
+   "self.queue[0][45]",
+   "part.size",
+   "part[45]",
+   "whole[0].size",
+   "whole[0][45]",
+   "part[\"keep\"]"
+  ],
+  "values": [
+   1,
+   null,
+   1,
+   null,
+   1,
+   null,
+   11
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "nest1-0-0-1",
+  "script": "self.queue=[];self.queue[0][45]=29;self.queue[0][\"keep\"]=11;whole=self.queue;part=self.queue[0];self.queue[0][45]=((undefined));",
+  "watch": [
+   "self.queue[0].size",
+   "self.queue[0][45]",
+   "part.size",
+   "part[45]",
+   "whole[0].size",
+   "whole[0][45]",
+   "part[\"keep\"]"
+  ],
+  "values": [
+   2,
+   null,
+   2,
+   29,
+   2,
+   29,
+   11
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "nest1-0-1-0",
+  "script": "self.queue=[];self.queue[0][\"talk\"]=29;self.queue[0][\"keep\"]=11;whole=self.queue;part=self.queue[0];self.queue[0][\"talk\"]=undefined;",
+  "watch": [
+   "self.queue[0].size",
+   "self.queue[0][\"talk\"]",
+   "part.size",
+   "part[\"talk\"]",
+   "whole[0].size",
+   "whole[0][\"talk\"]",
+   "part[\"keep\"]"
+  ],
+  "values": [
+   1,
+   null,
+   1,
+   null,
+   1,
+   null,
+   11
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "nest1-0-1-1",
+  "script": "self.queue=[];self.queue[0][\"talk\"]=29;self.queue[0][\"keep\"]=11;whole=self.queue;part=self.queue[0];self.queue[0][\"talk\"]=((undefined));",
+  "watch": [
+   "self.queue[0].size",
+   "self.queue[0][\"talk\"]",
+   "part.size",
+   "part[\"talk\"]",
+   "whole[0].size",
+   "whole[0][\"talk\"]",
+   "part[\"keep\"]"
+  ],
+  "values": [
+   2,
+   null,
+   2,
+   29,
+   2,
+   29,
+   11
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "nest1-1-0-0",
+  "script": "self.queue=[];self.queue[\"top\"][1][45]=29;self.queue[\"top\"][1][\"keep\"]=11;whole=self.queue;part=self.queue[\"top\"][1];self.queue[\"top\"][1][45]=undefined;",
+  "watch": [
+   "self.queue[\"top\"][1].size",
+   "self.queue[\"top\"][1][45]",
+   "part.size",
+   "part[45]",
+   "whole[\"top\"][1].size",
+   "whole[\"top\"][1][45]",
+   "part[\"keep\"]"
+  ],
+  "values": [
+   1,
+   null,
+   1,
+   null,
+   1,
+   null,
+   11
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "nest1-1-0-1",
+  "script": "self.queue=[];self.queue[\"top\"][1][45]=29;self.queue[\"top\"][1][\"keep\"]=11;whole=self.queue;part=self.queue[\"top\"][1];self.queue[\"top\"][1][45]=((undefined));",
+  "watch": [
+   "self.queue[\"top\"][1].size",
+   "self.queue[\"top\"][1][45]",
+   "part.size",
+   "part[45]",
+   "whole[\"top\"][1].size",
+   "whole[\"top\"][1][45]",
+   "part[\"keep\"]"
+  ],
+  "values": [
+   2,
+   null,
+   2,
+   29,
+   2,
+   29,
+   11
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "nest1-1-1-0",
+  "script": "self.queue=[];self.queue[\"top\"][1][\"talk\"]=29;self.queue[\"top\"][1][\"keep\"]=11;whole=self.queue;part=self.queue[\"top\"][1];self.queue[\"top\"][1][\"talk\"]=undefined;",
+  "watch": [
+   "self.queue[\"top\"][1].size",
+   "self.queue[\"top\"][1][\"talk\"]",
+   "part.size",
+   "part[\"talk\"]",
+   "whole[\"top\"][1].size",
+   "whole[\"top\"][1][\"talk\"]",
+   "part[\"keep\"]"
+  ],
+  "values": [
+   1,
+   null,
+   1,
+   null,
+   1,
+   null,
+   11
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "nest1-1-1-1",
+  "script": "self.queue=[];self.queue[\"top\"][1][\"talk\"]=29;self.queue[\"top\"][1][\"keep\"]=11;whole=self.queue;part=self.queue[\"top\"][1];self.queue[\"top\"][1][\"talk\"]=((undefined));",
+  "watch": [
+   "self.queue[\"top\"][1].size",
+   "self.queue[\"top\"][1][\"talk\"]",
+   "part.size",
+   "part[\"talk\"]",
+   "whole[\"top\"][1].size",
+   "whole[\"top\"][1][\"talk\"]",
+   "part[\"keep\"]"
+  ],
+  "values": [
+   2,
+   null,
+   2,
+   29,
+   2,
+   29,
+   11
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root2-key0-rhs0",
+  "script": "level.queue=[];level.queue[0]=19;level.queue[\"keep\"]=6;old=level.queue;level.queue[0]=undefined;",
+  "watch": [
+   "level.queue.size",
+   "level.queue[0]",
+   "level.queue[\"keep\"]",
+   "old.size",
+   "old[0]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   null,
+   6,
+   1,
+   null,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root2-key0-rhs1",
+  "script": "level.queue=[];level.queue[0]=19;level.queue[\"keep\"]=6;old=level.queue;level.queue[0]=(undefined);",
+  "watch": [
+   "level.queue.size",
+   "level.queue[0]",
+   "level.queue[\"keep\"]",
+   "old.size",
+   "old[0]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   2,
+   null,
+   6,
+   2,
+   19,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root2-key0-rhs2",
+  "script": "level.queue=[];level.queue[0]=19;level.queue[\"keep\"]=6;old=level.queue;tmp=undefined;level.queue[0]=tmp;",
+  "watch": [
+   "level.queue.size",
+   "level.queue[0]",
+   "level.queue[\"keep\"]",
+   "old.size",
+   "old[0]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   2,
+   null,
+   6,
+   2,
+   19,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root2-key0-rhs3",
+  "script": "level.queue=[];level.queue[0]=19;level.queue[\"keep\"]=6;old=level.queue;level.queue[0]=409;",
+  "watch": [
+   "level.queue.size",
+   "level.queue[0]",
+   "level.queue[\"keep\"]",
+   "old.size",
+   "old[0]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   2,
+   409,
+   6,
+   2,
+   19,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root2-miss0",
+  "script": "level.queue=[];level.queue[\"keep\"]=4;old=level.queue;level.queue[0]=undefined;",
+  "watch": [
+   "level.queue.size",
+   "old.size",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   1,
+   4
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root2-key1-rhs0",
+  "script": "level.queue=[];level.queue[37]=19;level.queue[\"keep\"]=6;old=level.queue;level.queue[37]=undefined;",
+  "watch": [
+   "level.queue.size",
+   "level.queue[37]",
+   "level.queue[\"keep\"]",
+   "old.size",
+   "old[37]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   null,
+   6,
+   1,
+   null,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root2-key1-rhs1",
+  "script": "level.queue=[];level.queue[37]=19;level.queue[\"keep\"]=6;old=level.queue;level.queue[37]=(undefined);",
+  "watch": [
+   "level.queue.size",
+   "level.queue[37]",
+   "level.queue[\"keep\"]",
+   "old.size",
+   "old[37]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   2,
+   null,
+   6,
+   2,
+   19,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root2-key1-rhs2",
+  "script": "level.queue=[];level.queue[37]=19;level.queue[\"keep\"]=6;old=level.queue;tmp=undefined;level.queue[37]=tmp;",
+  "watch": [
+   "level.queue.size",
+   "level.queue[37]",
+   "level.queue[\"keep\"]",
+   "old.size",
+   "old[37]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   2,
+   null,
+   6,
+   2,
+   19,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root2-key1-rhs3",
+  "script": "level.queue=[];level.queue[37]=19;level.queue[\"keep\"]=6;old=level.queue;level.queue[37]=409;",
+  "watch": [
+   "level.queue.size",
+   "level.queue[37]",
+   "level.queue[\"keep\"]",
+   "old.size",
+   "old[37]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   2,
+   409,
+   6,
+   2,
+   19,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root2-miss1",
+  "script": "level.queue=[];level.queue[\"keep\"]=4;old=level.queue;level.queue[37]=undefined;",
+  "watch": [
+   "level.queue.size",
+   "old.size",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   1,
+   4
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root2-key2-rhs0",
+  "script": "level.queue=[];level.queue[-1]=19;level.queue[\"keep\"]=6;old=level.queue;level.queue[-1]=undefined;",
+  "watch": [
+   "level.queue.size",
+   "level.queue[-1]",
+   "level.queue[\"keep\"]",
+   "old.size",
+   "old[-1]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   null,
+   6,
+   1,
+   null,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root2-miss2",
+  "script": "level.queue=[];level.queue[\"keep\"]=4;old=level.queue;level.queue[-1]=undefined;",
+  "watch": [
+   "level.queue.size",
+   "old.size",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   1,
+   4
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root2-key3-rhs0",
+  "script": "level.queue=[];level.queue[-8257536]=19;level.queue[\"keep\"]=6;old=level.queue;level.queue[-8257536]=undefined;",
+  "watch": [
+   "level.queue.size",
+   "level.queue[-8257536]",
+   "level.queue[\"keep\"]",
+   "old.size",
+   "old[-8257536]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   null,
+   6,
+   1,
+   null,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root2-miss3",
+  "script": "level.queue=[];level.queue[\"keep\"]=4;old=level.queue;level.queue[-8257536]=undefined;",
+  "watch": [
+   "level.queue.size",
+   "old.size",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   1,
+   4
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root2-key4-rhs0",
+  "script": "level.queue=[];level.queue[8388607]=19;level.queue[\"keep\"]=6;old=level.queue;level.queue[8388607]=undefined;",
+  "watch": [
+   "level.queue.size",
+   "level.queue[8388607]",
+   "level.queue[\"keep\"]",
+   "old.size",
+   "old[8388607]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   null,
+   6,
+   1,
+   null,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root2-miss4",
+  "script": "level.queue=[];level.queue[\"keep\"]=4;old=level.queue;level.queue[8388607]=undefined;",
+  "watch": [
+   "level.queue.size",
+   "old.size",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   1,
+   4
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root2-key5-rhs0",
+  "script": "level.queue=[];level.queue[\"entry\"]=19;level.queue[\"keep\"]=6;old=level.queue;level.queue[\"entry\"]=undefined;",
+  "watch": [
+   "level.queue.size",
+   "level.queue[\"entry\"]",
+   "level.queue[\"keep\"]",
+   "old.size",
+   "old[\"entry\"]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   null,
+   6,
+   1,
+   null,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root2-key5-rhs1",
+  "script": "level.queue=[];level.queue[\"entry\"]=19;level.queue[\"keep\"]=6;old=level.queue;level.queue[\"entry\"]=(undefined);",
+  "watch": [
+   "level.queue.size",
+   "level.queue[\"entry\"]",
+   "level.queue[\"keep\"]",
+   "old.size",
+   "old[\"entry\"]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   2,
+   null,
+   6,
+   2,
+   19,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root2-key5-rhs2",
+  "script": "level.queue=[];level.queue[\"entry\"]=19;level.queue[\"keep\"]=6;old=level.queue;tmp=undefined;level.queue[\"entry\"]=tmp;",
+  "watch": [
+   "level.queue.size",
+   "level.queue[\"entry\"]",
+   "level.queue[\"keep\"]",
+   "old.size",
+   "old[\"entry\"]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   2,
+   null,
+   6,
+   2,
+   19,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root2-key5-rhs3",
+  "script": "level.queue=[];level.queue[\"entry\"]=19;level.queue[\"keep\"]=6;old=level.queue;level.queue[\"entry\"]=409;",
+  "watch": [
+   "level.queue.size",
+   "level.queue[\"entry\"]",
+   "level.queue[\"keep\"]",
+   "old.size",
+   "old[\"entry\"]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   2,
+   409,
+   6,
+   2,
+   19,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root2-miss5",
+  "script": "level.queue=[];level.queue[\"keep\"]=4;old=level.queue;level.queue[\"entry\"]=undefined;",
+  "watch": [
+   "level.queue.size",
+   "old.size",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   1,
+   4
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root2-key6-rhs0",
+  "script": "level.queue=[];level.queue[\"\"]=19;level.queue[\"keep\"]=6;old=level.queue;level.queue[\"\"]=undefined;",
+  "watch": [
+   "level.queue.size",
+   "level.queue[\"\"]",
+   "level.queue[\"keep\"]",
+   "old.size",
+   "old[\"\"]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   null,
+   6,
+   1,
+   null,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root2-miss6",
+  "script": "level.queue=[];level.queue[\"keep\"]=4;old=level.queue;level.queue[\"\"]=undefined;",
+  "watch": [
+   "level.queue.size",
+   "old.size",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   1,
+   4
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root2-key7-rhs0",
+  "script": "level.queue=[];level.queue[\"37\"]=19;level.queue[\"keep\"]=6;old=level.queue;level.queue[\"37\"]=undefined;",
+  "watch": [
+   "level.queue.size",
+   "level.queue[\"37\"]",
+   "level.queue[\"keep\"]",
+   "old.size",
+   "old[\"37\"]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   null,
+   6,
+   1,
+   null,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root2-miss7",
+  "script": "level.queue=[];level.queue[\"keep\"]=4;old=level.queue;level.queue[\"37\"]=undefined;",
+  "watch": [
+   "level.queue.size",
+   "old.size",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   1,
+   4
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "nest2-0-0-0",
+  "script": "level.queue=[];level.queue[0][45]=29;level.queue[0][\"keep\"]=11;whole=level.queue;part=level.queue[0];level.queue[0][45]=undefined;",
+  "watch": [
+   "level.queue[0].size",
+   "level.queue[0][45]",
+   "part.size",
+   "part[45]",
+   "whole[0].size",
+   "whole[0][45]",
+   "part[\"keep\"]"
+  ],
+  "values": [
+   1,
+   null,
+   1,
+   null,
+   1,
+   null,
+   11
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "nest2-0-0-1",
+  "script": "level.queue=[];level.queue[0][45]=29;level.queue[0][\"keep\"]=11;whole=level.queue;part=level.queue[0];level.queue[0][45]=((undefined));",
+  "watch": [
+   "level.queue[0].size",
+   "level.queue[0][45]",
+   "part.size",
+   "part[45]",
+   "whole[0].size",
+   "whole[0][45]",
+   "part[\"keep\"]"
+  ],
+  "values": [
+   2,
+   null,
+   2,
+   29,
+   2,
+   29,
+   11
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "nest2-0-1-0",
+  "script": "level.queue=[];level.queue[0][\"talk\"]=29;level.queue[0][\"keep\"]=11;whole=level.queue;part=level.queue[0];level.queue[0][\"talk\"]=undefined;",
+  "watch": [
+   "level.queue[0].size",
+   "level.queue[0][\"talk\"]",
+   "part.size",
+   "part[\"talk\"]",
+   "whole[0].size",
+   "whole[0][\"talk\"]",
+   "part[\"keep\"]"
+  ],
+  "values": [
+   1,
+   null,
+   1,
+   null,
+   1,
+   null,
+   11
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "nest2-0-1-1",
+  "script": "level.queue=[];level.queue[0][\"talk\"]=29;level.queue[0][\"keep\"]=11;whole=level.queue;part=level.queue[0];level.queue[0][\"talk\"]=((undefined));",
+  "watch": [
+   "level.queue[0].size",
+   "level.queue[0][\"talk\"]",
+   "part.size",
+   "part[\"talk\"]",
+   "whole[0].size",
+   "whole[0][\"talk\"]",
+   "part[\"keep\"]"
+  ],
+  "values": [
+   2,
+   null,
+   2,
+   29,
+   2,
+   29,
+   11
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "nest2-1-0-0",
+  "script": "level.queue=[];level.queue[\"top\"][1][45]=29;level.queue[\"top\"][1][\"keep\"]=11;whole=level.queue;part=level.queue[\"top\"][1];level.queue[\"top\"][1][45]=undefined;",
+  "watch": [
+   "level.queue[\"top\"][1].size",
+   "level.queue[\"top\"][1][45]",
+   "part.size",
+   "part[45]",
+   "whole[\"top\"][1].size",
+   "whole[\"top\"][1][45]",
+   "part[\"keep\"]"
+  ],
+  "values": [
+   1,
+   null,
+   1,
+   null,
+   1,
+   null,
+   11
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "nest2-1-0-1",
+  "script": "level.queue=[];level.queue[\"top\"][1][45]=29;level.queue[\"top\"][1][\"keep\"]=11;whole=level.queue;part=level.queue[\"top\"][1];level.queue[\"top\"][1][45]=((undefined));",
+  "watch": [
+   "level.queue[\"top\"][1].size",
+   "level.queue[\"top\"][1][45]",
+   "part.size",
+   "part[45]",
+   "whole[\"top\"][1].size",
+   "whole[\"top\"][1][45]",
+   "part[\"keep\"]"
+  ],
+  "values": [
+   2,
+   null,
+   2,
+   29,
+   2,
+   29,
+   11
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "nest2-1-1-0",
+  "script": "level.queue=[];level.queue[\"top\"][1][\"talk\"]=29;level.queue[\"top\"][1][\"keep\"]=11;whole=level.queue;part=level.queue[\"top\"][1];level.queue[\"top\"][1][\"talk\"]=undefined;",
+  "watch": [
+   "level.queue[\"top\"][1].size",
+   "level.queue[\"top\"][1][\"talk\"]",
+   "part.size",
+   "part[\"talk\"]",
+   "whole[\"top\"][1].size",
+   "whole[\"top\"][1][\"talk\"]",
+   "part[\"keep\"]"
+  ],
+  "values": [
+   1,
+   null,
+   1,
+   null,
+   1,
+   null,
+   11
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "nest2-1-1-1",
+  "script": "level.queue=[];level.queue[\"top\"][1][\"talk\"]=29;level.queue[\"top\"][1][\"keep\"]=11;whole=level.queue;part=level.queue[\"top\"][1];level.queue[\"top\"][1][\"talk\"]=((undefined));",
+  "watch": [
+   "level.queue[\"top\"][1].size",
+   "level.queue[\"top\"][1][\"talk\"]",
+   "part.size",
+   "part[\"talk\"]",
+   "whole[\"top\"][1].size",
+   "whole[\"top\"][1][\"talk\"]",
+   "part[\"keep\"]"
+  ],
+  "values": [
+   2,
+   null,
+   2,
+   29,
+   2,
+   29,
+   11
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root3-key0-rhs0",
+  "script": "game[0]=19;game[\"keep\"]=6;old=game;game[0]=undefined;",
+  "watch": [
+   "game.size",
+   "game[0]",
+   "game[\"keep\"]",
+   "old.size",
+   "old[0]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   null,
+   6,
+   1,
+   null,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root3-key0-rhs1",
+  "script": "game[0]=19;game[\"keep\"]=6;old=game;game[0]=(undefined);",
+  "watch": [
+   "game.size",
+   "game[0]",
+   "game[\"keep\"]",
+   "old.size",
+   "old[0]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   2,
+   null,
+   6,
+   2,
+   19,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root3-key0-rhs2",
+  "script": "game[0]=19;game[\"keep\"]=6;old=game;tmp=undefined;game[0]=tmp;",
+  "watch": [
+   "game.size",
+   "game[0]",
+   "game[\"keep\"]",
+   "old.size",
+   "old[0]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   2,
+   null,
+   6,
+   2,
+   19,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root3-key0-rhs3",
+  "script": "game[0]=19;game[\"keep\"]=6;old=game;game[0]=409;",
+  "watch": [
+   "game.size",
+   "game[0]",
+   "game[\"keep\"]",
+   "old.size",
+   "old[0]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   2,
+   409,
+   6,
+   2,
+   19,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root3-miss0",
+  "script": "game[\"keep\"]=4;old=game;game[0]=undefined;",
+  "watch": [
+   "game.size",
+   "old.size",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   1,
+   4
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root3-key1-rhs0",
+  "script": "game[37]=19;game[\"keep\"]=6;old=game;game[37]=undefined;",
+  "watch": [
+   "game.size",
+   "game[37]",
+   "game[\"keep\"]",
+   "old.size",
+   "old[37]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   null,
+   6,
+   1,
+   null,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root3-key1-rhs1",
+  "script": "game[37]=19;game[\"keep\"]=6;old=game;game[37]=(undefined);",
+  "watch": [
+   "game.size",
+   "game[37]",
+   "game[\"keep\"]",
+   "old.size",
+   "old[37]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   2,
+   null,
+   6,
+   2,
+   19,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root3-key1-rhs2",
+  "script": "game[37]=19;game[\"keep\"]=6;old=game;tmp=undefined;game[37]=tmp;",
+  "watch": [
+   "game.size",
+   "game[37]",
+   "game[\"keep\"]",
+   "old.size",
+   "old[37]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   2,
+   null,
+   6,
+   2,
+   19,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root3-key1-rhs3",
+  "script": "game[37]=19;game[\"keep\"]=6;old=game;game[37]=409;",
+  "watch": [
+   "game.size",
+   "game[37]",
+   "game[\"keep\"]",
+   "old.size",
+   "old[37]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   2,
+   409,
+   6,
+   2,
+   19,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root3-miss1",
+  "script": "game[\"keep\"]=4;old=game;game[37]=undefined;",
+  "watch": [
+   "game.size",
+   "old.size",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   1,
+   4
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root3-key2-rhs0",
+  "script": "game[-1]=19;game[\"keep\"]=6;old=game;game[-1]=undefined;",
+  "watch": [
+   "game.size",
+   "game[-1]",
+   "game[\"keep\"]",
+   "old.size",
+   "old[-1]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   null,
+   6,
+   1,
+   null,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root3-miss2",
+  "script": "game[\"keep\"]=4;old=game;game[-1]=undefined;",
+  "watch": [
+   "game.size",
+   "old.size",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   1,
+   4
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root3-key3-rhs0",
+  "script": "game[-8257536]=19;game[\"keep\"]=6;old=game;game[-8257536]=undefined;",
+  "watch": [
+   "game.size",
+   "game[-8257536]",
+   "game[\"keep\"]",
+   "old.size",
+   "old[-8257536]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   null,
+   6,
+   1,
+   null,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root3-miss3",
+  "script": "game[\"keep\"]=4;old=game;game[-8257536]=undefined;",
+  "watch": [
+   "game.size",
+   "old.size",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   1,
+   4
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root3-key4-rhs0",
+  "script": "game[8388607]=19;game[\"keep\"]=6;old=game;game[8388607]=undefined;",
+  "watch": [
+   "game.size",
+   "game[8388607]",
+   "game[\"keep\"]",
+   "old.size",
+   "old[8388607]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   null,
+   6,
+   1,
+   null,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root3-miss4",
+  "script": "game[\"keep\"]=4;old=game;game[8388607]=undefined;",
+  "watch": [
+   "game.size",
+   "old.size",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   1,
+   4
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root3-key5-rhs0",
+  "script": "game[\"entry\"]=19;game[\"keep\"]=6;old=game;game[\"entry\"]=undefined;",
+  "watch": [
+   "game.size",
+   "game[\"entry\"]",
+   "game[\"keep\"]",
+   "old.size",
+   "old[\"entry\"]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   null,
+   6,
+   1,
+   null,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root3-key5-rhs1",
+  "script": "game[\"entry\"]=19;game[\"keep\"]=6;old=game;game[\"entry\"]=(undefined);",
+  "watch": [
+   "game.size",
+   "game[\"entry\"]",
+   "game[\"keep\"]",
+   "old.size",
+   "old[\"entry\"]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   2,
+   null,
+   6,
+   2,
+   19,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root3-key5-rhs2",
+  "script": "game[\"entry\"]=19;game[\"keep\"]=6;old=game;tmp=undefined;game[\"entry\"]=tmp;",
+  "watch": [
+   "game.size",
+   "game[\"entry\"]",
+   "game[\"keep\"]",
+   "old.size",
+   "old[\"entry\"]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   2,
+   null,
+   6,
+   2,
+   19,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root3-key5-rhs3",
+  "script": "game[\"entry\"]=19;game[\"keep\"]=6;old=game;game[\"entry\"]=409;",
+  "watch": [
+   "game.size",
+   "game[\"entry\"]",
+   "game[\"keep\"]",
+   "old.size",
+   "old[\"entry\"]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   2,
+   409,
+   6,
+   2,
+   19,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root3-miss5",
+  "script": "game[\"keep\"]=4;old=game;game[\"entry\"]=undefined;",
+  "watch": [
+   "game.size",
+   "old.size",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   1,
+   4
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root3-key6-rhs0",
+  "script": "game[\"\"]=19;game[\"keep\"]=6;old=game;game[\"\"]=undefined;",
+  "watch": [
+   "game.size",
+   "game[\"\"]",
+   "game[\"keep\"]",
+   "old.size",
+   "old[\"\"]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   null,
+   6,
+   1,
+   null,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root3-miss6",
+  "script": "game[\"keep\"]=4;old=game;game[\"\"]=undefined;",
+  "watch": [
+   "game.size",
+   "old.size",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   1,
+   4
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root3-key7-rhs0",
+  "script": "game[\"37\"]=19;game[\"keep\"]=6;old=game;game[\"37\"]=undefined;",
+  "watch": [
+   "game.size",
+   "game[\"37\"]",
+   "game[\"keep\"]",
+   "old.size",
+   "old[\"37\"]",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   null,
+   6,
+   1,
+   null,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "root3-miss7",
+  "script": "game[\"keep\"]=4;old=game;game[\"37\"]=undefined;",
+  "watch": [
+   "game.size",
+   "old.size",
+   "old[\"keep\"]"
+  ],
+  "values": [
+   1,
+   1,
+   4
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "nest3-0-0-0",
+  "script": "game[0][45]=29;game[0][\"keep\"]=11;whole=game;part=game[0];game[0][45]=undefined;",
+  "watch": [
+   "game[0].size",
+   "game[0][45]",
+   "part.size",
+   "part[45]",
+   "whole[0].size",
+   "whole[0][45]",
+   "part[\"keep\"]"
+  ],
+  "values": [
+   1,
+   null,
+   1,
+   null,
+   1,
+   null,
+   11
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "nest3-0-0-1",
+  "script": "game[0][45]=29;game[0][\"keep\"]=11;whole=game;part=game[0];game[0][45]=((undefined));",
+  "watch": [
+   "game[0].size",
+   "game[0][45]",
+   "part.size",
+   "part[45]",
+   "whole[0].size",
+   "whole[0][45]",
+   "part[\"keep\"]"
+  ],
+  "values": [
+   2,
+   null,
+   2,
+   29,
+   2,
+   29,
+   11
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "nest3-0-1-0",
+  "script": "game[0][\"talk\"]=29;game[0][\"keep\"]=11;whole=game;part=game[0];game[0][\"talk\"]=undefined;",
+  "watch": [
+   "game[0].size",
+   "game[0][\"talk\"]",
+   "part.size",
+   "part[\"talk\"]",
+   "whole[0].size",
+   "whole[0][\"talk\"]",
+   "part[\"keep\"]"
+  ],
+  "values": [
+   1,
+   null,
+   1,
+   null,
+   1,
+   null,
+   11
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "nest3-0-1-1",
+  "script": "game[0][\"talk\"]=29;game[0][\"keep\"]=11;whole=game;part=game[0];game[0][\"talk\"]=((undefined));",
+  "watch": [
+   "game[0].size",
+   "game[0][\"talk\"]",
+   "part.size",
+   "part[\"talk\"]",
+   "whole[0].size",
+   "whole[0][\"talk\"]",
+   "part[\"keep\"]"
+  ],
+  "values": [
+   2,
+   null,
+   2,
+   29,
+   2,
+   29,
+   11
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "nest3-1-0-0",
+  "script": "game[\"top\"][1][45]=29;game[\"top\"][1][\"keep\"]=11;whole=game;part=game[\"top\"][1];game[\"top\"][1][45]=undefined;",
+  "watch": [
+   "game[\"top\"][1].size",
+   "game[\"top\"][1][45]",
+   "part.size",
+   "part[45]",
+   "whole[\"top\"][1].size",
+   "whole[\"top\"][1][45]",
+   "part[\"keep\"]"
+  ],
+  "values": [
+   1,
+   null,
+   1,
+   null,
+   1,
+   null,
+   11
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "nest3-1-0-1",
+  "script": "game[\"top\"][1][45]=29;game[\"top\"][1][\"keep\"]=11;whole=game;part=game[\"top\"][1];game[\"top\"][1][45]=((undefined));",
+  "watch": [
+   "game[\"top\"][1].size",
+   "game[\"top\"][1][45]",
+   "part.size",
+   "part[45]",
+   "whole[\"top\"][1].size",
+   "whole[\"top\"][1][45]",
+   "part[\"keep\"]"
+  ],
+  "values": [
+   2,
+   null,
+   2,
+   29,
+   2,
+   29,
+   11
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "nest3-1-1-0",
+  "script": "game[\"top\"][1][\"talk\"]=29;game[\"top\"][1][\"keep\"]=11;whole=game;part=game[\"top\"][1];game[\"top\"][1][\"talk\"]=undefined;",
+  "watch": [
+   "game[\"top\"][1].size",
+   "game[\"top\"][1][\"talk\"]",
+   "part.size",
+   "part[\"talk\"]",
+   "whole[\"top\"][1].size",
+   "whole[\"top\"][1][\"talk\"]",
+   "part[\"keep\"]"
+  ],
+  "values": [
+   1,
+   null,
+   1,
+   null,
+   1,
+   null,
+   11
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "nest3-1-1-1",
+  "script": "game[\"top\"][1][\"talk\"]=29;game[\"top\"][1][\"keep\"]=11;whole=game;part=game[\"top\"][1];game[\"top\"][1][\"talk\"]=((undefined));",
+  "watch": [
+   "game[\"top\"][1].size",
+   "game[\"top\"][1][\"talk\"]",
+   "part.size",
+   "part[\"talk\"]",
+   "whole[\"top\"][1].size",
+   "whole[\"top\"][1][\"talk\"]",
+   "part[\"keep\"]"
+  ],
+  "values": [
+   2,
+   null,
+   2,
+   29,
+   2,
+   29,
+   11
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "separate-keys",
+  "script": "a=[];a[\"Test\"]=1;a[\"test\"]=2;a[1]=7;a[\"1\"]=9;b=a;a[\"Test\"]=undefined;a[\"1\"]=undefined;",
+  "watch": [
+   "a.size",
+   "b[\"Test\"]",
+   "b[\"test\"]",
+   "b[1]",
+   "b[\"1\"]"
+  ],
+  "values": [
+   2,
+   null,
+   2,
+   7,
+   null
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "empty-tail",
+  "script": "a=[];a[a.size-1]=undefined;",
+  "watch": [
+   "a.size"
+  ],
+  "values": [
+   0
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "face-queue",
+  "script": "self.queue=[];self.queue[0][\"e\"]=11;self.queue[1][\"e\"]=12;self.queue[2][\"e\"]=13;for(i=1;i<self.queue.size;i++){self.queue[i-1][\"e\"]=self.queue[i][\"e\"];}last=self.queue[2];self.queue[self.queue.size-1]=undefined;",
+  "watch": [
+   "self.queue.size",
+   "self.queue[0][\"e\"]",
+   "self.queue[1][\"e\"]",
+   "self.queue[2]",
+   "last[\"e\"]"
+  ],
+  "values": [
+   2,
+   12,
+   13,
+   null,
+   13
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "prediction",
+  "script": "self.q=[];for(i=0;i<5;i++){self.q[i]=i+1;}total=self.q.size;sum=0;for(i=0;i<total;i++){sum+=self.q[i];self.q[i]=undefined;}",
+  "watch": [
+   "sum",
+   "self.q.size",
+   "self.q[3]"
+  ],
+  "values": [
+   15,
+   0,
+   null
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "sparse-reinsert",
+  "script": "a=[];a[0]=1;a[2]=6;a[1]=8;b=a;a[1]=undefined;a[1]=17;",
+  "watch": [
+   "a.size",
+   "b.size",
+   "a[1]",
+   "b[1]",
+   "b[2]"
+  ],
+  "values": [
+   3,
+   2,
+   17,
+   null,
+   6
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "type-zero-member",
+  "script": "a=[];tmp=undefined;a[\"n\"]=tmp;b=a;a[\"n\"]=undefined;",
+  "watch": [
+   "a.size",
+   "b.size",
+   "a[\"n\"]",
+   "b[\"n\"]"
+  ],
+  "values": [
+   0,
+   0,
+   null,
+   null
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "two-paths",
+  "script": "leaf=[];leaf[2]=6;a=[];a[0]=leaf;a[1]=leaf;old=a;a[0][2]=undefined;",
+  "watch": [
+   "leaf.size",
+   "a[0].size",
+   "a[1].size",
+   "old[1].size"
+  ],
+  "values": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "for-init",
+  "script": "a=[];a[1]=4;for(a[1]=undefined;0;){bad=1/0;}",
+  "watch": [
+   "a.size"
+  ],
+  "values": [
+   0
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "for-step",
+  "script": "a=[];a[\"x\"]=4;i=0;for(;i<1;a[\"x\"]=undefined){i++;}",
+  "watch": [
+   "a.size"
+  ],
+  "values": [
+   0
+  ],
+  "tail": "",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "order0",
+  "script": "a=[];a[0][1]=27;b=a;level.order=0;a[first()][last()]=undefined;",
+  "watch": [
+   "level.order",
+   "a[0].size",
+   "b[0].size",
+   "a[0][1]",
+   "b[0][1]"
+  ],
+  "values": [
+   21,
+   0,
+   0,
+   null,
+   null
+  ],
+  "tail": "first(){level.order=level.order*10+1;return 0;} last(){level.order=level.order*10+2;return 1;} value(){level.order=level.order*10+3;return undefined;}",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "order1",
+  "script": "a=[];a[0][1]=27;b=a;level.order=0;a[first()][last()]=value();",
+  "watch": [
+   "level.order",
+   "a[0].size",
+   "b[0].size",
+   "a[0][1]",
+   "b[0][1]"
+  ],
+  "values": [
+   321,
+   1,
+   1,
+   null,
+   27
+  ],
+  "tail": "first(){level.order=level.order*10+1;return 0;} last(){level.order=level.order*10+2;return 1;} value(){level.order=level.order*10+3;return undefined;}",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "replacement0",
+  "script": "level.a=[];level.a[1]=12;old=level.a;level.a[change()]=undefined;",
+  "watch": [
+   "level.a.size",
+   "old.size",
+   "level.a[1]",
+   "old[1]",
+   "level.a[2]"
+  ],
+  "values": [
+   1,
+   1,
+   null,
+   12,
+   55
+  ],
+  "tail": "change(){level.a=[];level.a[1]=4;level.a[2]=55;return 1;}",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "replacement1",
+  "script": "level.a=[];level.a[1]=12;old=level.a;level.a[change()]=99;",
+  "watch": [
+   "level.a.size",
+   "old.size",
+   "level.a[1]",
+   "old[1]",
+   "level.a[2]"
+  ],
+  "values": [
+   2,
+   1,
+   99,
+   12,
+   55
+  ],
+  "tail": "change(){level.a=[];level.a[1]=4;level.a[2]=55;return 1;}",
+  "problem": "",
+  "mode": ""
+ },
+ {
+  "tag": "missing",
+  "script": "a=[];a[1][0]=undefined;",
+  "watch": [],
+  "values": [],
+  "tail": "",
+  "problem": "parent-missing",
+  "mode": ""
+ },
+ {
+  "tag": "missing-name",
+  "script": "a=[];a[\"none\"][0]=undefined;",
+  "watch": [],
+  "values": [],
+  "tail": "",
+  "problem": "parent-missing",
+  "mode": ""
+ },
+ {
+  "tag": "undefined-final",
+  "script": "a=undefined;a[1]=undefined;",
+  "watch": [],
+  "values": [],
+  "tail": "",
+  "problem": "leaf-owner",
+  "mode": ""
+ },
+ {
+  "tag": "scalar-final",
+  "script": "a=17;a[1]=undefined;",
+  "watch": [],
+  "values": [],
+  "tail": "",
+  "problem": "leaf-owner",
+  "mode": ""
+ },
+ {
+  "tag": "scalar-ancestor",
+  "script": "a=17;a[2][1]=undefined;",
+  "watch": [],
+  "values": [],
+  "tail": "",
+  "problem": "parent-owner",
+  "mode": ""
+ },
+ {
+  "tag": "scalar-nested",
+  "script": "a=[];a[\"n\"]=6;a[\"n\"][1]=undefined;",
+  "watch": [],
+  "values": [],
+  "tail": "",
+  "problem": "leaf-owner",
+  "mode": ""
+ },
+ {
+  "tag": "float-final",
+  "script": "a=[];a[0]=5;a[0.0]=undefined;",
+  "watch": [],
+  "values": [],
+  "tail": "",
+  "problem": "leaf-key",
+  "mode": ""
+ },
+ {
+  "tag": "float-parent",
+  "script": "a=[];a[0][1]=5;a[0.0][1]=undefined;",
+  "watch": [],
+  "values": [],
+  "tail": "",
+  "problem": "parent-key",
+  "mode": ""
+ },
+ {
+  "tag": "low-final",
+  "script": "a=[];a[-8257537]=undefined;",
+  "watch": [],
+  "values": [],
+  "tail": "",
+  "problem": "leaf-range",
+  "mode": ""
+ },
+ {
+  "tag": "high-final",
+  "script": "a=[];a[8388608]=undefined;",
+  "watch": [],
+  "values": [],
+  "tail": "",
+  "problem": "leaf-range",
+  "mode": ""
+ },
+ {
+  "tag": "low-parent",
+  "script": "a=[];a[-8257537][1]=undefined;",
+  "watch": [],
+  "values": [],
+  "tail": "",
+  "problem": "parent-range",
+  "mode": ""
+ },
+ {
+  "tag": "high-parent",
+  "script": "a=[];a[8388608][1]=undefined;",
+  "watch": [],
+  "values": [],
+  "tail": "",
+  "problem": "parent-range",
+  "mode": ""
+ },
+ {
+  "tag": "undef-key",
+  "script": "a=[];k=undefined;a[k]=undefined;",
+  "watch": [],
+  "values": [],
+  "tail": "",
+  "problem": "leaf-key",
+  "mode": ""
+ }
+]

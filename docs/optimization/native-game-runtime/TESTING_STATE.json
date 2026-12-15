@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 532,
+  "last_completed_development_iteration": 533,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 468,
+    "completed_iterations_since_anchor": 469,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,17 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 533,
+    "experiment": "E0535",
+    "status": "UNAPPLIED_DIRECT_RUNTIME_DOSPAWN_197",
+    "map_loaded": true,
+    "original_script_started": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "line 197 dospawn requires a complete actor-spawner capability",
+    "evidence": "evidence/iteration-0533/ENTRY.json"
+  },
+  "pathfinder_start_e0534": {
     "iteration": 532,
     "experiment": "E0534",
     "status": "UNAPPLIED_DIRECT_RUNTIME_INDEX_UNDEFINED_302",
@@ -356,6 +367,218 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_indexed_clear": {
+    "iteration": 533,
+    "experiment": "E0535",
+    "status": "UNAPPLIED_INDEXED_CLEAR_DIRECT_DOSPAWN_197",
+    "evidence": "evidence/iteration-0533/README.md",
+    "base": "E0534",
+    "source_set": {
+      "bytes": 246632,
+      "sha256": "87f3c231fa902e430ad975977d59fe6b92f6e513db26a03ad11c42e33593751f"
+    },
+    "internal_game": {
+      "bytes": 4440064,
+      "sha256": "218e6a34348ae06f89eb3b1793807aa48750e39a9603bd221316abd9c3cda512"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 5681152,
+          "sha256": "94bee16b92bbad8794a501dc71040616611626ae8cabc49cb3ca29d31ae25452"
+        },
+        "by_code": {
+          "C4101": 4
+        },
+        "compile": {
+          "bytes": 1625,
+          "sha256": "de642c2e7663e2f9f735c28dfe25448dc8d0ecb67c48bacfcd211eda9c792095"
+        },
+        "count": 337,
+        "inputs": {
+          "bytes": 56122,
+          "sha256": "62e9486b218c8010af8e31193f6facc6644f510c6ab0247fbc84fdfbb6a20b12"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 6787004,
+            "sha256": "4a3a9064711ae9a3e4555a3b93630ee18f8bed24da91f61a6a2dd720809ed834"
+          },
+          "gsc_native_imports.obj": {
+            "bytes": 82143,
+            "sha256": "ad6c632e08b67782e118f8439d479f58fca4a5ae2c2106727bf9e84db8a9263b"
+          },
+          "gsc_session.obj": {
+            "bytes": 2792578,
+            "sha256": "c5757b1f89d464102ca28c538f5a8484b7cfdf5f87776a1b469fb106d72aa746"
+          },
+          "map.obj": {
+            "bytes": 475637,
+            "sha256": "653d793f2a2ea92746168a5a7dbe4f8e60fd36fd85f7ceceac47eea8d97eb1c4"
+          }
+        },
+        "output": {
+          "bytes": 43512,
+          "sha256": "eb57ac3063f81cdc7f9322ddf95fc8cd50eaff79f4ca5c5ba304f060991464a2"
+        },
+        "warnings": 4
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4459520,
+          "sha256": "0e755b59d8794958827c93897a7ff6c44ba6b2e98be12c8abbd6fac9d212cf10"
+        },
+        "by_code": {
+          "C4101": 4
+        },
+        "compile": {
+          "bytes": 1625,
+          "sha256": "de642c2e7663e2f9f735c28dfe25448dc8d0ecb67c48bacfcd211eda9c792095"
+        },
+        "count": 337,
+        "inputs": {
+          "bytes": 56122,
+          "sha256": "62e9486b218c8010af8e31193f6facc6644f510c6ab0247fbc84fdfbb6a20b12"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 2018882,
+            "sha256": "5ec8b0460e17e64448f7951a08598ae087dea1429b935cac03cabfbf3c0f56c7"
+          },
+          "gsc_native_imports.obj": {
+            "bytes": 20189,
+            "sha256": "b8b24663e7fc780ee2d71c291c29a70ca445034c6ba5cd972f46e7a475ec92fe"
+          },
+          "gsc_session.obj": {
+            "bytes": 869326,
+            "sha256": "93885bd2e3549b3d9fc11377af20a6ef1549233a56ed9f167b9736ae298f4c07"
+          },
+          "map.obj": {
+            "bytes": 184703,
+            "sha256": "c2b6696097cceeb7bebd3daf120bf0cad9f0118de374e4877698cb8cd33d9a07"
+          }
+        },
+        "output": {
+          "bytes": 43512,
+          "sha256": "eb57ac3063f81cdc7f9322ddf95fc8cd50eaff79f4ca5c5ba304f060991464a2"
+        },
+        "warnings": 4
+      }
+    },
+    "observed": {
+      "calls": 356,
+      "checks": {
+        "actual_frames": 52,
+        "advance": 32,
+        "entity_checks": 271237,
+        "ready": 320,
+        "refused": 34,
+        "retired": 2,
+        "values": 1576
+      },
+      "compared": 324,
+      "controlled": 32,
+      "entity_guard_calls": {
+        "all": [
+          267278,
+          3959
+        ],
+        "collect": [
+          188210,
+          80
+        ],
+        "face_queue": [
+          822,
+          81
+        ],
+        "prediction": [
+          1144,
+          91
+        ],
+        "shared_original": [
+          56162,
+          3636
+        ]
+      },
+      "extra_reads": 4,
+      "instrumented_tu": 4,
+      "live_activation": false,
+      "matched_refusals": 26,
+      "matched_values": 1576,
+      "original": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+      "original_counts": {
+        "calls": 158,
+        "errors": 13,
+        "events": {
+          "clear": 103,
+          "clear-parent": 33,
+          "copy": 79,
+          "remove-numeric": 60,
+          "remove-string": 36,
+          "write-index": 450
+        },
+        "stores": 1429,
+        "values": 777,
+        "visits": 8382
+      },
+      "other_game_objects": 57,
+      "real_types": [
+        "local",
+        "self",
+        "level",
+        "game"
+      ],
+      "risk": "The original interpreter uses synthetic programs and a controlled receiver. The port uses Session source and entity services with a controlled owner. R237 time-bucket GC is exercised. Ordinary scheduling without R237 retains the container limit within a dispatch. Cross-map export, pruning and serialization are separate.",
+      "session_backends": 2,
+      "sessions": 356
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1225728,
+      "sha256": "4b21d92727c6b71c5e56ffded3546aaaa571e3e91c30d31392151188c2a03c15"
+    },
+    "internal_engine": {
+      "bytes": 2051584,
+      "sha256": "482a922075302f57fa95f0d4a7c5952d3615d9d517ebb4a9a3739504148c0a32"
+    },
+    "reuse": "Six E0522 target input sets and three paired binary hashes verified.",
+    "controlled": "Synthetic programs in original ENGINE and both Session backends. Controlled entity allocation. No natural entry, save or inter-map graph claim.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "isolated_pathfinder": {
+      "status": "RUNTIME_DOSPAWN_197",
+      "checks": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "marker": {
+        "line": 1096,
+        "marker": "[GSC R70] runtime preparation failed: line 197: dospawn requires a complete actor-spawner capability"
+      },
+      "game_observed": true,
+      "cgame_observed": false
+    },
+    "pathfinder_main": false,
+    "next": "Compare original Actor spawner ownership and dospawn execution including failure, depletion, replacement, pairing with map bootstrap and retirement."
   },
   "latest_vehicle_reads": {
     "iteration": 532,
