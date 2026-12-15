@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 552,
+  "last_completed_development_iteration": 553,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 488,
+    "completed_iterations_since_anchor": 489,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,19 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 553,
+    "experiment": "E0555",
+    "status": "MODEL_LOOP_PASSED_ROOT_INSTRUCTION_BUDGET_REFUSED",
+    "map_loaded": true,
+    "original_script_started": true,
+    "loader_effect_seen": true,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "After the model loop a new child printed its result. The VM refused more work in _load at 9044 due to the instruction budget.",
+    "evidence": "evidence/iteration-0553/ENTRY.json"
+  },
+  "pathfinder_start_e0554": {
     "iteration": 552,
     "experiment": "E0554",
     "status": "INTRO_PRECACHE_PASSED_SCRIPT_MODEL_READ_REFUSED",
@@ -517,6 +530,202 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_script_model_read": {
+    "iteration": 553,
+    "experiment": "E0555",
+    "status": "UNAPPLIED_MODEL_LOOP_PASSED_ROOT_INSTRUCTION_BUDGET_REFUSED",
+    "evidence": "evidence/iteration-0553/README.md",
+    "base": "E0554",
+    "source_set": {
+      "bytes": 246638,
+      "sha256": "739d51ff6a6bf5cc14e1d52c736d8e6e31d158301db46dae194dc50628e088be"
+    },
+    "internal_game": {
+      "bytes": 4469248,
+      "sha256": "5868c93ecf03213d0d937b8137c33854ae577769c853eed4f57c524dd88a3d19"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 6625792,
+          "sha256": "1f93ec82b66dd29161557bdf0fbde21d3d987bf3826881970d875f68043c3dcc"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 7,
+          "C4102": 2070,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 663131,
+          "sha256": "c40a435dacb7d5c8951ec5fd397316d4db00fbacf27700c66f435fca9bcdc869"
+        },
+        "count": 800,
+        "inputs": {
+          "bytes": 130853,
+          "sha256": "ecd36034bc0f03b5af9dc3a7b111784fa6b55e5b28635faf7d925ab38bc78718"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 6798786,
+            "sha256": "7eb5935b7e1b319a72d0d6504f8b3e961a45fae4a93b45ef8462bf7ffe910893"
+          },
+          "gsc_session.obj": {
+            "bytes": 2812624,
+            "sha256": "dff65aa295971e50a5bf4034eca644c1c1d41ab242e5406018b114e0efb1d5f2"
+          },
+          "life.obj": {
+            "bytes": 351569,
+            "sha256": "c9bdd7fac4b023be2eccf3348c841b6f5a00dcae29c53ceb8ac230cb6b74c720"
+          },
+          "map.obj": {
+            "bytes": 110250,
+            "sha256": "f6d895f3a980f0c6c6d3083833931d5641e476e793efd9fb182d5e407298de84"
+          },
+          "probe.obj": {
+            "bytes": 8217556,
+            "sha256": "3a95c62a4719791260935eb104afb803d8a40b434368c1df9f7618db2e247b96"
+          },
+          "roster.obj": {
+            "bytes": 2217718,
+            "sha256": "4ef9c511b95dba7f86b55e4b2a5687f61abbf9c50d583c8bf5d19faa6aeba109"
+          }
+        },
+        "output": {
+          "bytes": 12692,
+          "sha256": "9b41bfd17c9771232ff413c80c0f0fb5c8501ab08b0a5a3725da225658377e09"
+        },
+        "warnings": 2086
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4407296,
+          "sha256": "096ee7267c671a0052b07bd5661110dd2e70498abdafd4afdfcc5c9a020a8ba7"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 7,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 661211,
+          "sha256": "11a3ff26330c144ea9e0ce5966abde92f249e7f80631c70ede1be35036291b13"
+        },
+        "count": 800,
+        "inputs": {
+          "bytes": 130853,
+          "sha256": "ecd36034bc0f03b5af9dc3a7b111784fa6b55e5b28635faf7d925ab38bc78718"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 2022665,
+            "sha256": "871b9ac00244e80521bc7325699bacff00f411d27e5d86c8bdc71edf7a11237b"
+          },
+          "gsc_session.obj": {
+            "bytes": 871896,
+            "sha256": "e6a0d409dc6d08d7807ed464d477af7d6711526beb6aee7d10f3877f09b9cb20"
+          },
+          "life.obj": {
+            "bytes": 110873,
+            "sha256": "9d689e897afb45596301b67b0b2d75cede3774fbc1b3cd8b50199cba285be94c"
+          },
+          "map.obj": {
+            "bytes": 30040,
+            "sha256": "57c5cd8e95b865e823bcfa5fdfbc7e11c98ab0507a373b86fac727f6073f0f38"
+          },
+          "probe.obj": {
+            "bytes": 2716085,
+            "sha256": "4fc25b88aea110e821f79e5b0804efac57b11411c82095a9625d41e3ff59714e"
+          },
+          "roster.obj": {
+            "bytes": 687012,
+            "sha256": "d8a9088883090f7eab11aac49fa96488c57695414721bdc7bddd36588eed0fd7"
+          }
+        },
+        "output": {
+          "bytes": 12692,
+          "sha256": "9b41bfd17c9771232ff413c80c0f0fb5c8501ab08b0a5a3725da225658377e09"
+        },
+        "warnings": 2082
+      }
+    },
+    "observed": {
+      "alias_or_null": 10,
+      "calls": 22,
+      "changed_during_read": 36,
+      "instrumented_tu": 6,
+      "live_activation": false,
+      "models": 512,
+      "original": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+      "original_fields": 768,
+      "other_game_objects": 55,
+      "readonly": 2,
+      "recycled": 2,
+      "risk": "The original entity field getter runs with controlled engine replies. GAME, both VM implementations and Session use synthetic script entities and a controlled configuration table here. Actual map registration and script progress require independent observation.",
+      "script_reads": 4,
+      "totals": {
+        "completed": 4,
+        "guards": 34,
+        "refused": 18,
+        "transactions": 288
+      },
+      "unsupported_before": 34
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1225728,
+      "sha256": "3625f5552f5c8f8fde859d93cb4c2ca23072934c1f539eadf35999a5e406f776"
+    },
+    "internal_engine": {
+      "bytes": 2052096,
+      "sha256": "165ca404ab7b763c01cb44ddc987f434d105cc9002d5dc9c353f65394fb69de1"
+    },
+    "reuse": "Six E0550 target input sets and three paired binary hashes verified.",
+    "controlled": "Compare 768 original reads with 512 model reads and four script observations per configuration. Reject stale, reentrant, malformed and unsupported cases. Recheck Actor and player fields.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": true,
+    "map_start_returned": false,
+    "next": "Locate first dispatch charges and original ENGINE loop control. Preserve shared budgets and startup ownership across nested tasks.",
+    "isolated_pathfinder": {
+      "status": "MODEL_LOOP_PASSED_ROOT_INSTRUCTION_BUDGET_REFUSED",
+      "checks": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "marker": {
+        "line": 2007,
+        "marker": "[GSC R77] start failed: line 0: instruction budget exceeded [maps/_load::main/9044] [maps/pathfinder::main/3425]"
+      },
+      "game_observed": true,
+      "cgame_observed": true
+    }
   },
   "latest_precache_start": {
     "iteration": 552,

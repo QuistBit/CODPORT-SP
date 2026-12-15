@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0555. Для script_model доступно чтение существующей серверной строки без резервов Actor и Sentient. Обработчик Actor не расширен. [E0555](../native-game-runtime/evidence/iteration-0553/README.md)
+
 E0554. При выборе параметров карты ожидание дочерней задачи сохраняет возможность регистрации строк родителем до завершения его исходного вызова. [E0554](../native-game-runtime/evidence/iteration-0552/README.md)
 
 E0553. Дочерние задачи окон прошли прежний отказ выделения. При раннем обходе сохранены ожидающие задачи и ссылки состояния. [E0553](../native-game-runtime/evidence/iteration-0551/README.md)

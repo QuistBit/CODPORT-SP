@@ -1,5 +1,7 @@
 # Задачи Native NPC & AI Architecture Restoration
 
+**После E0555.** Проверить бюджет родителя и дочерних задач до прохождения getaiarray и ожидания уведомлений Actor. [E0555](../native-game-runtime/evidence/iteration-0553/README.md)
+
 **После E0554.** Установить границу общего поля model и обработчика Actor. Проверить пустое значение и смену регистрации модели. [E0554](../native-game-runtime/evidence/iteration-0552/README.md)
 
 **После E0553.** Проследить границу предварительной загрузки строк при ожидании дочернего потока. Отдельно проверять полномочия родителя и позднего продолжения. [E0553](../native-game-runtime/evidence/iteration-0551/README.md)
