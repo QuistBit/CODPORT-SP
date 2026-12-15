@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0526. Адресная подготовка Pathfinder прошла прежнюю границу, следующая ошибка в maps/_tankgun на setTurretTeam. Доставка в VM проверена на стенде с настоящим G_Damage. [E0526](../native-game-runtime/evidence/iteration-0524/README.md)
+
 E0525. Режим и запрос контроллера возвращены в одно поле. Запрос текущего состояния остаётся отдельной операцией. [E0525](../native-game-runtime/evidence/iteration-0523/README.md)
 
 E0524. Контроллер транспорта и его сценарная ссылка могут исчезнуть раньше связанной сущности и модели. У исходного активного вызова и ожидающих потоков разные границы исполнения. [E0524](../native-game-runtime/evidence/iteration-0522/README.md)

@@ -1,0 +1,2 @@
+native shot line 66 mode 1 bridge 0: t.outputs==(mode==7?(1<<9):((1<<7)|(1<<8)|(mode==1?0:(1<<9)))) ()
+NS_CASE backend=control bridge=0 mode=0 ok=1 effects=1 damage=1 death=1 outputs=896

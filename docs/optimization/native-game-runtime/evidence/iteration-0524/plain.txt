@@ -1,0 +1,113 @@
+vm=0 case=0 name=dry_direct rc=1 state=3 reason=
+ticket=119592 row=112 capacity=1024 count=164 operations=0 prepost=0 replay=0 typed=1 observed name=dry_direct traces=1 staged=2 exposed=1 active=1 hidden=0 discard=1 pain=0 death=0 markers=9 serial=1 remaining=150 healthDiff=0 checks=875 malloc=0 injected=0
+vm=0 case=1 name=sequence rc=1 state=3 reason=
+ticket=119592 row=112 capacity=1024 count=164 operations=5 prepost=45 replay=5 typed=5 observed name=sequence traces=5 staged=10 exposed=5 active=5 hidden=0 discard=5 pain=0 death=0 markers=9 serial=5 remaining=150 healthDiff=0 checks=1149 malloc=0 injected=0
+vm=0 case=2 name=ordinary rc=1 state=3 reason=
+ticket=119592 row=112 capacity=1024 count=164 operations=1 prepost=9 replay=1 typed=1 observed name=ordinary traces=1 staged=2 exposed=1 active=1 hidden=0 discard=1 pain=0 death=0 markers=9 serial=1 remaining=150 healthDiff=0 checks=877 malloc=0 injected=0
+vm=0 case=3 name=damage rc=1 state=3 reason=
+ticket=119592 row=112 capacity=1024 count=164 operations=1 prepost=9 replay=1 typed=1 observed name=damage traces=1 staged=2 exposed=1 active=1 hidden=0 discard=1 pain=1 death=0 markers=97 serial=1 remaining=150 healthDiff=30 checks=1108 malloc=0 injected=0
+vm=0 case=4 name=terminal rc=1 state=3 reason=
+ticket=119592 row=112 capacity=1024 count=164 operations=0 prepost=0 replay=0 typed=1 observed name=terminal traces=1 staged=2 exposed=1 active=1 hidden=0 discard=1 pain=0 death=1 markers=987 serial=1 remaining=150 healthDiff=30 checks=1166 malloc=0 injected=0
+vm=0 case=5 name=reverse rc=1 state=3 reason=
+ticket=119592 row=112 capacity=1024 count=164 operations=1 prepost=9 replay=1 typed=1 observed name=reverse traces=1 staged=2 exposed=1 active=1 hidden=0 discard=1 pain=0 death=1 markers=987 serial=1 remaining=150 healthDiff=30 checks=1168 malloc=0 injected=0
+vm=0 case=6 name=own_damage rc=1 state=3 reason=
+ticket=119592 row=112 capacity=1024 count=164 operations=1 prepost=9 replay=1 typed=1 observed name=own_damage traces=1 staged=2 exposed=1 active=1 hidden=0 discard=1 pain=1 death=0 markers=97 serial=1 remaining=150 healthDiff=30 checks=1143 malloc=0 injected=0
+vm=0 case=7 name=own_death rc=1 state=3 reason=
+ticket=119592 row=112 capacity=1024 count=164 operations=1 prepost=9 replay=1 typed=1 observed name=own_death traces=1 staged=2 exposed=1 active=1 hidden=0 discard=1 pain=0 death=1 markers=987 serial=1 remaining=150 healthDiff=30 checks=1203 malloc=0 injected=0
+vm=0 case=8 name=own_damage_to_death rc=1 state=3 reason=
+ticket=119592 row=112 capacity=1024 count=164 operations=1 prepost=9 replay=1 typed=1 observed name=own_damage_to_death traces=1 staged=2 exposed=1 active=1 hidden=0 discard=1 pain=0 death=1 markers=987 serial=1 remaining=150 healthDiff=30 checks=1203 malloc=0 injected=0
+vm=0 case=9 name=queued_live rc=1 state=3 reason=
+ticket=119592 row=112 capacity=1024 count=164 operations=1 prepost=9 replay=1 typed=1 observed name=queued_live traces=1 staged=2 exposed=1 active=1 hidden=0 discard=1 pain=1 death=0 markers=96 serial=1 remaining=150 healthDiff=30 checks=1143 malloc=0 injected=0
+vm=0 case=10 name=queued_cancelled rc=1 state=3 reason=
+ticket=119592 row=112 capacity=1024 count=164 operations=1 prepost=9 replay=1 typed=1 observed name=queued_cancelled traces=1 staged=2 exposed=1 active=1 hidden=0 discard=1 pain=0 death=1 markers=98 serial=1 remaining=150 healthDiff=30 checks=1127 malloc=0 injected=0
+vm=0 case=11 name=flags rc=1 state=3 reason=
+ticket=119592 row=112 capacity=1024 count=164 operations=1 prepost=25 replay=3 typed=1 observed name=flags traces=1 staged=2 exposed=1 active=1 hidden=0 discard=1 pain=0 death=0 markers=9 serial=1 remaining=150 healthDiff=0 checks=991 malloc=0 injected=0
+vm=0 case=12 name=unmounted rc=0 state=5 reason=line 2: native turret operation refused: map entity command owner expired [maps/session_probe::main/54]
+ticket=119592 row=112 capacity=1024 count=164 operations=1 prepost=8 replay=1 typed=0 observed name=unmounted traces=0 staged=0 exposed=0 active=0 hidden=0 discard=0 pain=0 death=0 markers=0 serial=0 remaining=0 healthDiff=0 checks=811 malloc=0 injected=0
+vm=0 case=13 name=inactive rc=0 state=5 reason=line 2: native turret operation refused: map entity command owner expired [maps/session_probe::main/54]
+ticket=119592 row=112 capacity=1024 count=164 operations=1 prepost=8 replay=1 typed=0 observed name=inactive traces=0 staged=0 exposed=0 active=0 hidden=0 discard=0 pain=0 death=0 markers=0 serial=0 remaining=0 healthDiff=0 checks=811 malloc=0 injected=0
+vm=0 case=14 name=other rc=0 state=5 reason=line 2: native turret operation refused: map entity command owner expired [maps/session_probe::main/54]
+ticket=119592 row=112 capacity=1024 count=164 operations=1 prepost=8 replay=1 typed=0 observed name=other traces=0 staged=0 exposed=0 active=0 hidden=0 discard=0 pain=0 death=0 markers=0 serial=0 remaining=0 healthDiff=0 checks=809 malloc=0 injected=0
+vm=0 case=15 name=epoch rc=0 state=5 reason=line 2: native turret operation refused: map entity command owner expired [maps/session_probe::main/56]
+ticket=119592 row=112 capacity=1024 count=164 operations=1 prepost=9 replay=1 typed=1 observed name=epoch traces=1 staged=2 exposed=0 active=0 hidden=2 discard=0 pain=0 death=0 markers=0 serial=0 remaining=0 healthDiff=0 checks=953 malloc=0 injected=1
+vm=0 case=16 name=frame rc=0 state=5 reason=line 2: native turret operation refused: map entity command owner expired [maps/session_probe::main/56]
+ticket=119592 row=112 capacity=1024 count=164 operations=1 prepost=9 replay=1 typed=1 observed name=frame traces=1 staged=2 exposed=0 active=0 hidden=0 discard=2 pain=0 death=0 markers=0 serial=0 remaining=0 healthDiff=0 checks=953 malloc=0 injected=1
+vm=0 case=17 name=previous rc=0 state=5 reason=line 2: native turret operation refused: map entity command owner expired [maps/session_probe::main/56]
+ticket=119592 row=112 capacity=1024 count=164 operations=1 prepost=9 replay=1 typed=1 observed name=previous traces=1 staged=2 exposed=0 active=0 hidden=0 discard=2 pain=0 death=0 markers=0 serial=0 remaining=0 healthDiff=0 checks=953 malloc=0 injected=1
+vm=0 case=18 name=time rc=0 state=5 reason=line 2: native turret operation refused: map entity command owner expired [maps/session_probe::main/56]
+ticket=119592 row=112 capacity=1024 count=164 operations=1 prepost=9 replay=1 typed=1 observed name=time traces=1 staged=2 exposed=0 active=0 hidden=0 discard=2 pain=0 death=0 markers=0 serial=0 remaining=0 healthDiff=0 checks=953 malloc=0 injected=1
+vm=0 case=19 name=owner rc=0 state=5 reason=line 2: native turret operation refused: map entity command owner expired [maps/session_probe::main/56]
+ticket=119592 row=112 capacity=1024 count=164 operations=1 prepost=9 replay=1 typed=1 observed name=owner traces=1 staged=2 exposed=0 active=0 hidden=0 discard=2 pain=0 death=0 markers=0 serial=0 remaining=0 healthDiff=0 checks=953 malloc=0 injected=1
+vm=0 case=20 name=plan rc=0 state=5 reason=line 2: native turret operation refused: map entity command owner expired [maps/session_probe::main/56]
+ticket=119592 row=112 capacity=1024 count=164 operations=1 prepost=9 replay=1 typed=1 observed name=plan traces=1 staged=2 exposed=0 active=0 hidden=0 discard=2 pain=0 death=0 markers=0 serial=0 remaining=0 healthDiff=0 checks=954 malloc=0 injected=1
+vm=0 case=21 name=actor rc=0 state=5 reason=line 2: native turret operation refused: map entity command owner expired [maps/session_probe::main/56]
+ticket=119592 row=112 capacity=1024 count=164 operations=1 prepost=9 replay=1 typed=1 observed name=actor traces=1 staged=2 exposed=0 active=0 hidden=0 discard=2 pain=0 death=0 markers=0 serial=0 remaining=0 healthDiff=0 checks=953 malloc=0 injected=1
+vm=0 case=22 name=pose rc=0 state=5 reason=line 2: native turret operation refused: map entity command owner expired [maps/session_probe::main/56]
+ticket=119592 row=112 capacity=1024 count=164 operations=1 prepost=9 replay=1 typed=1 observed name=pose traces=1 staged=2 exposed=0 active=0 hidden=0 discard=2 pain=0 death=0 markers=0 serial=0 remaining=0 healthDiff=0 checks=953 malloc=0 injected=1
+vm=0 case=23 name=scene rc=0 state=5 reason=line 2: native turret operation refused: map entity command owner expired [maps/session_probe::main/56]
+ticket=119592 row=112 capacity=1024 count=164 operations=1 prepost=9 replay=1 typed=1 observed name=scene traces=1 staged=2 exposed=0 active=0 hidden=0 discard=2 pain=0 death=0 markers=0 serial=0 remaining=0 healthDiff=0 checks=953 malloc=0 injected=1
+vm=0 case=24 name=source rc=0 state=5 reason=line 2: native turret operation refused: map entity command owner expired [maps/session_probe::main/56]
+ticket=119592 row=112 capacity=1024 count=164 operations=1 prepost=9 replay=1 typed=1 observed name=source traces=1 staged=2 exposed=0 active=0 hidden=0 discard=2 pain=0 death=0 markers=0 serial=0 remaining=0 healthDiff=0 checks=953 malloc=0 injected=1
+vm=0 case=25 name=allocation rc=0 state=5 reason=line 2: native turret operation refused: map entity command owner expired [maps/session_probe::main/56]
+ticket=119592 row=112 capacity=1024 count=164 operations=1 prepost=9 replay=1 typed=1 observed name=allocation traces=1 staged=2 exposed=0 active=0 hidden=0 discard=2 pain=0 death=0 markers=0 serial=0 remaining=0 healthDiff=0 checks=953 malloc=0 injected=1
+vm=0 case=26 name=team rc=0 state=5 reason=line 2: native turret operation refused: map entity command owner expired [maps/session_probe::main/56]
+ticket=119592 row=112 capacity=1024 count=164 operations=1 prepost=9 replay=1 typed=1 observed name=team traces=1 staged=2 exposed=0 active=0 hidden=0 discard=2 pain=0 death=0 markers=0 serial=0 remaining=0 healthDiff=0 checks=953 malloc=0 injected=1
+vm=0 case=27 name=removed rc=0 state=5 reason=line 2: native turret operation refused: map entity command owner expired [maps/session_probe::main/56]
+ticket=119592 row=112 capacity=1024 count=164 operations=1 prepost=9 replay=1 typed=1 observed name=removed traces=1 staged=2 exposed=0 active=0 hidden=0 discard=2 pain=0 death=0 markers=0 serial=0 remaining=0 healthDiff=0 checks=953 malloc=0 injected=1
+vm=1 case=0 name=dry_direct rc=1 state=3 reason=
+ticket=119592 row=112 capacity=1024 count=164 operations=0 prepost=0 replay=0 typed=1 observed name=dry_direct traces=1 staged=2 exposed=1 active=1 hidden=0 discard=1 pain=0 death=0 markers=9 serial=1 remaining=150 healthDiff=0 checks=58 malloc=0 injected=0
+vm=1 case=1 name=sequence rc=1 state=3 reason=
+ticket=119592 row=112 capacity=1024 count=164 operations=5 prepost=45 replay=5 typed=5 observed name=sequence traces=5 staged=10 exposed=5 active=5 hidden=0 discard=5 pain=0 death=0 markers=9 serial=5 remaining=150 healthDiff=0 checks=196 malloc=0 injected=0
+vm=1 case=2 name=ordinary rc=1 state=3 reason=
+ticket=119592 row=112 capacity=1024 count=164 operations=1 prepost=9 replay=1 typed=1 observed name=ordinary traces=1 staged=2 exposed=1 active=1 hidden=0 discard=1 pain=0 death=0 markers=9 serial=1 remaining=150 healthDiff=0 checks=60 malloc=0 injected=0
+vm=1 case=3 name=damage rc=1 state=3 reason=
+ticket=119592 row=112 capacity=1024 count=164 operations=1 prepost=9 replay=1 typed=1 observed name=damage traces=1 staged=2 exposed=1 active=1 hidden=0 discard=1 pain=1 death=0 markers=97 serial=1 remaining=150 healthDiff=30 checks=111 malloc=0 injected=0
+vm=1 case=4 name=terminal rc=1 state=3 reason=
+ticket=119592 row=112 capacity=1024 count=164 operations=0 prepost=0 replay=0 typed=1 observed name=terminal traces=1 staged=2 exposed=1 active=1 hidden=0 discard=1 pain=0 death=1 markers=987 serial=1 remaining=150 healthDiff=30 checks=121 malloc=0 injected=0
+vm=1 case=5 name=reverse rc=1 state=3 reason=
+ticket=119592 row=112 capacity=1024 count=164 operations=1 prepost=9 replay=1 typed=1 observed name=reverse traces=1 staged=2 exposed=1 active=1 hidden=0 discard=1 pain=0 death=1 markers=987 serial=1 remaining=150 healthDiff=30 checks=123 malloc=0 injected=0
+vm=1 case=6 name=own_damage rc=1 state=3 reason=
+ticket=119592 row=112 capacity=1024 count=164 operations=1 prepost=9 replay=1 typed=1 observed name=own_damage traces=1 staged=2 exposed=1 active=1 hidden=0 discard=1 pain=1 death=0 markers=97 serial=1 remaining=150 healthDiff=30 checks=119 malloc=0 injected=0
+vm=1 case=7 name=own_death rc=1 state=3 reason=
+ticket=119592 row=112 capacity=1024 count=164 operations=1 prepost=9 replay=1 typed=1 observed name=own_death traces=1 staged=2 exposed=1 active=1 hidden=0 discard=1 pain=0 death=1 markers=987 serial=1 remaining=150 healthDiff=30 checks=131 malloc=0 injected=0
+vm=1 case=8 name=own_damage_to_death rc=1 state=3 reason=
+ticket=119592 row=112 capacity=1024 count=164 operations=1 prepost=9 replay=1 typed=1 observed name=own_damage_to_death traces=1 staged=2 exposed=1 active=1 hidden=0 discard=1 pain=0 death=1 markers=987 serial=1 remaining=150 healthDiff=30 checks=131 malloc=0 injected=0
+vm=1 case=9 name=queued_live rc=1 state=3 reason=
+ticket=119592 row=112 capacity=1024 count=164 operations=1 prepost=9 replay=1 typed=1 observed name=queued_live traces=1 staged=2 exposed=1 active=1 hidden=0 discard=1 pain=1 death=0 markers=96 serial=1 remaining=150 healthDiff=30 checks=119 malloc=0 injected=0
+vm=1 case=10 name=queued_cancelled rc=1 state=3 reason=
+ticket=119592 row=112 capacity=1024 count=164 operations=1 prepost=9 replay=1 typed=1 observed name=queued_cancelled traces=1 staged=2 exposed=1 active=1 hidden=0 discard=1 pain=0 death=1 markers=98 serial=1 remaining=150 healthDiff=30 checks=127 malloc=0 injected=0
+vm=1 case=11 name=flags rc=1 state=3 reason=
+ticket=119592 row=112 capacity=1024 count=164 operations=1 prepost=25 replay=3 typed=1 observed name=flags traces=1 staged=2 exposed=1 active=1 hidden=0 discard=1 pain=0 death=0 markers=9 serial=1 remaining=150 healthDiff=0 checks=148 malloc=0 injected=0
+vm=1 case=12 name=unmounted rc=0 state=5 reason=line 2: native turret operation refused: map entity command owner expired [maps/session_probe::main/54]
+ticket=119592 row=112 capacity=1024 count=164 operations=1 prepost=8 replay=1 typed=0 observed name=unmounted traces=0 staged=0 exposed=0 active=0 hidden=0 discard=0 pain=0 death=0 markers=0 serial=0 remaining=0 healthDiff=0 checks=42 malloc=0 injected=0
+vm=1 case=13 name=inactive rc=0 state=5 reason=line 2: native turret operation refused: map entity command owner expired [maps/session_probe::main/54]
+ticket=119592 row=112 capacity=1024 count=164 operations=1 prepost=8 replay=1 typed=0 observed name=inactive traces=0 staged=0 exposed=0 active=0 hidden=0 discard=0 pain=0 death=0 markers=0 serial=0 remaining=0 healthDiff=0 checks=42 malloc=0 injected=0
+vm=1 case=14 name=other rc=0 state=5 reason=line 2: native turret operation refused: map entity command owner expired [maps/session_probe::main/54]
+ticket=119592 row=112 capacity=1024 count=164 operations=1 prepost=8 replay=1 typed=0 observed name=other traces=0 staged=0 exposed=0 active=0 hidden=0 discard=0 pain=0 death=0 markers=0 serial=0 remaining=0 healthDiff=0 checks=40 malloc=0 injected=0
+vm=1 case=15 name=epoch rc=0 state=5 reason=line 2: native turret operation refused: map entity command owner expired [maps/session_probe::main/56]
+ticket=119592 row=112 capacity=1024 count=164 operations=1 prepost=9 replay=1 typed=1 observed name=epoch traces=1 staged=2 exposed=0 active=0 hidden=2 discard=0 pain=0 death=0 markers=0 serial=0 remaining=0 healthDiff=0 checks=76 malloc=0 injected=1
+vm=1 case=16 name=frame rc=0 state=5 reason=line 2: native turret operation refused: map entity command owner expired [maps/session_probe::main/56]
+ticket=119592 row=112 capacity=1024 count=164 operations=1 prepost=9 replay=1 typed=1 observed name=frame traces=1 staged=2 exposed=0 active=0 hidden=0 discard=2 pain=0 death=0 markers=0 serial=0 remaining=0 healthDiff=0 checks=76 malloc=0 injected=1
+vm=1 case=17 name=previous rc=0 state=5 reason=line 2: native turret operation refused: map entity command owner expired [maps/session_probe::main/56]
+ticket=119592 row=112 capacity=1024 count=164 operations=1 prepost=9 replay=1 typed=1 observed name=previous traces=1 staged=2 exposed=0 active=0 hidden=0 discard=2 pain=0 death=0 markers=0 serial=0 remaining=0 healthDiff=0 checks=76 malloc=0 injected=1
+vm=1 case=18 name=time rc=0 state=5 reason=line 2: native turret operation refused: map entity command owner expired [maps/session_probe::main/56]
+ticket=119592 row=112 capacity=1024 count=164 operations=1 prepost=9 replay=1 typed=1 observed name=time traces=1 staged=2 exposed=0 active=0 hidden=0 discard=2 pain=0 death=0 markers=0 serial=0 remaining=0 healthDiff=0 checks=76 malloc=0 injected=1
+vm=1 case=19 name=owner rc=0 state=5 reason=line 2: native turret operation refused: map entity command owner expired [maps/session_probe::main/56]
+ticket=119592 row=112 capacity=1024 count=164 operations=1 prepost=9 replay=1 typed=1 observed name=owner traces=1 staged=2 exposed=0 active=0 hidden=0 discard=2 pain=0 death=0 markers=0 serial=0 remaining=0 healthDiff=0 checks=76 malloc=0 injected=1
+vm=1 case=20 name=plan rc=0 state=5 reason=line 2: native turret operation refused: map entity command owner expired [maps/session_probe::main/56]
+ticket=119592 row=112 capacity=1024 count=164 operations=1 prepost=9 replay=1 typed=1 observed name=plan traces=1 staged=2 exposed=0 active=0 hidden=0 discard=2 pain=0 death=0 markers=0 serial=0 remaining=0 healthDiff=0 checks=77 malloc=0 injected=1
+vm=1 case=21 name=actor rc=0 state=5 reason=line 2: native turret operation refused: map entity command owner expired [maps/session_probe::main/56]
+ticket=119592 row=112 capacity=1024 count=164 operations=1 prepost=9 replay=1 typed=1 observed name=actor traces=1 staged=2 exposed=0 active=0 hidden=0 discard=2 pain=0 death=0 markers=0 serial=0 remaining=0 healthDiff=0 checks=76 malloc=0 injected=1
+vm=1 case=22 name=pose rc=0 state=5 reason=line 2: native turret operation refused: map entity command owner expired [maps/session_probe::main/56]
+ticket=119592 row=112 capacity=1024 count=164 operations=1 prepost=9 replay=1 typed=1 observed name=pose traces=1 staged=2 exposed=0 active=0 hidden=0 discard=2 pain=0 death=0 markers=0 serial=0 remaining=0 healthDiff=0 checks=76 malloc=0 injected=1
+vm=1 case=23 name=scene rc=0 state=5 reason=line 2: native turret operation refused: map entity command owner expired [maps/session_probe::main/56]
+ticket=119592 row=112 capacity=1024 count=164 operations=1 prepost=9 replay=1 typed=1 observed name=scene traces=1 staged=2 exposed=0 active=0 hidden=0 discard=2 pain=0 death=0 markers=0 serial=0 remaining=0 healthDiff=0 checks=76 malloc=0 injected=1
+vm=1 case=24 name=source rc=0 state=5 reason=line 2: native turret operation refused: map entity command owner expired [maps/session_probe::main/56]
+ticket=119592 row=112 capacity=1024 count=164 operations=1 prepost=9 replay=1 typed=1 observed name=source traces=1 staged=2 exposed=0 active=0 hidden=0 discard=2 pain=0 death=0 markers=0 serial=0 remaining=0 healthDiff=0 checks=76 malloc=0 injected=1
+vm=1 case=25 name=allocation rc=0 state=5 reason=line 2: native turret operation refused: map entity command owner expired [maps/session_probe::main/56]
+ticket=119592 row=112 capacity=1024 count=164 operations=1 prepost=9 replay=1 typed=1 observed name=allocation traces=1 staged=2 exposed=0 active=0 hidden=0 discard=2 pain=0 death=0 markers=0 serial=0 remaining=0 healthDiff=0 checks=76 malloc=0 injected=1
+vm=1 case=26 name=team rc=0 state=5 reason=line 2: native turret operation refused: map entity command owner expired [maps/session_probe::main/56]
+ticket=119592 row=112 capacity=1024 count=164 operations=1 prepost=9 replay=1 typed=1 observed name=team traces=1 staged=2 exposed=0 active=0 hidden=0 discard=2 pain=0 death=0 markers=0 serial=0 remaining=0 healthDiff=0 checks=76 malloc=0 injected=1
+vm=1 case=27 name=removed rc=0 state=5 reason=line 2: native turret operation refused: map entity command owner expired [maps/session_probe::main/56]
+ticket=119592 row=112 capacity=1024 count=164 operations=1 prepost=9 replay=1 typed=1 observed name=removed traces=1 staged=2 exposed=0 active=0 hidden=0 discard=2 pain=0 death=0 markers=0 serial=0 remaining=0 healthDiff=0 checks=76 malloc=0 injected=1
+PASS 56

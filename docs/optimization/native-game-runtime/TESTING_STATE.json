@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 523,
+  "last_completed_development_iteration": 524,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 459,
+    "completed_iterations_since_anchor": 460,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,17 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 524,
+    "experiment": "E0526",
+    "status": "UNAPPLIED_DIRECT_RUNTIME_MAPS_TANKGUN_28",
+    "map_loaded": true,
+    "original_script_started": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "maps/_tankgun line 28 setTurretTeam during runtime preparation. Early bank 782/889, prior giveMaxAmmo failure passed. No proof of prior method execution.",
+    "evidence": "evidence/iteration-0524/ENTRY.json"
+  },
+  "pathfinder_start_e0520": {
     "iteration": 518,
     "experiment": "E0520",
     "status": "UNAPPLIED_DIRECT_EARLY_ACTOR_BANK_ACCEPTED_RUNTIME_MAPS_SPAWNER_1404",
@@ -323,6 +334,238 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_map_event_operation": {
+    "iteration": 524,
+    "experiment": "E0526",
+    "status": "UNAPPLIED_MAP_EVENT_AND_COMBAT_TASK_OWNERSHIP",
+    "evidence": "evidence/iteration-0524/README.md",
+    "base": "E0525",
+    "source_set": {
+      "bytes": 246507,
+      "sha256": "7f0db5445b2a738cf0850c52412119845c82e926ec3a83838d63697c9486fdc8"
+    },
+    "internal_game": {
+      "bytes": 4418560,
+      "sha256": "b17116e709b27ddffb47aaa054e25bf332d72f11108a1ff8e1b1407f34d440c2"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 6706176,
+          "sha256": "6ae5a3f25824809c4ae189f63684833381a719e1fabadad56bfad5f9425f3acf"
+        },
+        "by_code": {
+          "C4005": 2,
+          "C4090": 2,
+          "C4101": 6,
+          "C4102": 2070,
+          "C4244": 2,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "clips": {
+          "bytes": 1631920,
+          "cases": 56,
+          "previous": "fffca0ec47a48f1350008efd79c4c5f38872ebc217e95258334282b158e0fe11",
+          "reads": 313,
+          "sequence": "e64fe11811ba29e4c19e5337afe0039e117aef8db2bfe449e83f3264cfe205cd",
+          "unique": 312
+        },
+        "compile": {
+          "bytes": 664065,
+          "sha256": "dcce5652461c67387647de6cbfde261693822289420557ccb5ae5f2696fd6588"
+        },
+        "count": 891,
+        "inputs": {
+          "bytes": 145937,
+          "sha256": "8b9b8a00daa1aeb25ff7fd27699604c5af77997b9b1321cf765cf8e881bdd93b"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 6739860,
+            "sha256": "56caf3c47b713d9034ccae1f2b5cbf77e1ee81fec478e248e0855d056002a2cb"
+          },
+          "gsc_session.obj": {
+            "bytes": 2762823,
+            "sha256": "dfaaa3e49ef07cce2dcaee292ad68b9cbb7bd060cbe6d5e24c719a8ef4d6dd57"
+          },
+          "map.obj": {
+            "bytes": 184118,
+            "sha256": "cd0e5d5a8b0ce098e171dcbfa9ef2ea6f3c3f54e7f7156300797a968bea5c7e8"
+          },
+          "owner.obj": {
+            "bytes": 3530525,
+            "sha256": "6ae3b83e53b6b3546db15d80cafcad48e55ae49927378f32e399c3be178db542"
+          },
+          "probe.obj": {
+            "bytes": 8123982,
+            "sha256": "3ef3ff105511ecb0e154d0de4f43329eece6a84db41f8b1bc4aec7be641323bd"
+          }
+        },
+        "output": {
+          "bytes": 20398,
+          "sha256": "f2d2623e769d2f438b21e320bc7799e907437f5f8bb70c16b50cd2eaa7230938"
+        },
+        "warnings": 2088
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4380672,
+          "sha256": "d32722b6cb6e0dc168e4c3f8a4a1d4049a098b5cbd4902a0b1963aa51c3b1ac4"
+        },
+        "by_code": {
+          "C4005": 2,
+          "C4090": 2,
+          "C4101": 6,
+          "C4102": 2070,
+          "C4244": 2,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "clips": {
+          "bytes": 1631920,
+          "cases": 56,
+          "previous": "fffca0ec47a48f1350008efd79c4c5f38872ebc217e95258334282b158e0fe11",
+          "reads": 313,
+          "sequence": "e64fe11811ba29e4c19e5337afe0039e117aef8db2bfe449e83f3264cfe205cd",
+          "unique": 312
+        },
+        "compile": {
+          "bytes": 662147,
+          "sha256": "e532a17766be552527478934a4e9978b45d765d32a3866faf49368267ba85e91"
+        },
+        "count": 891,
+        "inputs": {
+          "bytes": 145937,
+          "sha256": "8b9b8a00daa1aeb25ff7fd27699604c5af77997b9b1321cf765cf8e881bdd93b"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 2003455,
+            "sha256": "728bfb6efc0920d1bf61c77ad79b7377547150ebd303003ebd8a28d0e7fc9a4f"
+          },
+          "gsc_session.obj": {
+            "bytes": 860793,
+            "sha256": "c8b7b8980f6cb0b3c74c047f16ab61d0a7ed05372ccf52fe9e2dd1718b22c4bf"
+          },
+          "map.obj": {
+            "bytes": 53880,
+            "sha256": "56b5ea8cd2da0dfe6c5f8eed890ba4ca43d762994ad3fa924cfc9bd28be48b97"
+          },
+          "owner.obj": {
+            "bytes": 1177390,
+            "sha256": "c4ff6bcca147f032d07801bfb99b65258cbf2032fd2e97e6eb0c5a33d1601b91"
+          },
+          "probe.obj": {
+            "bytes": 2685762,
+            "sha256": "c5661501c864ecd7de40ed3a73228b690fad9ce7ef2bd8fc121c51e4ea774b1b"
+          }
+        },
+        "output": {
+          "bytes": 20398,
+          "sha256": "f2d2623e769d2f438b21e320bc7799e907437f5f8bb70c16b50cd2eaa7230938"
+        },
+        "warnings": 2084
+      }
+    },
+    "observed": {
+      "calls": 64,
+      "capacity": 1024,
+      "checks": 30531,
+      "commands_per_sequence": 5,
+      "current_own_endon": 6,
+      "death": 10,
+      "dropped": 80,
+      "extra_negative": 566,
+      "foreign_epoch_hidden": 4,
+      "injected_after_staging": 26,
+      "instrumented_tu": 5,
+      "legacy_expectation": "E0465 active continuation",
+      "legacy_vm": 56,
+      "level_entities": 164,
+      "live_activation": false,
+      "malloc_in_entity_host": 0,
+      "original": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+      "original_counts": {
+        "a8": 90,
+        "ac": 21,
+        "active_tags": 126,
+        "commands": 114,
+        "denied": [
+          "method",
+          "receiver"
+        ],
+        "effects": 90,
+        "episodes": 42,
+        "prints": 24,
+        "ticks": 189
+      },
+      "other_game_objects": 56,
+      "pain": 6,
+      "positive_sessions": 24,
+      "published": 32,
+      "queued_cancel": 2,
+      "queued_control": 2,
+      "refusals": 32,
+      "replay": 64,
+      "risk": "Placement, mount state, physical clock and world trace controlled. Real animation resources and GAME damage. No owner ring, controller, visual result or cost equivalence claimed.",
+      "same_tick_sequences": 2,
+      "scene_row": 112,
+      "session_backends": 2,
+      "sessions": 56,
+      "staged": 116,
+      "ticket_size": 119592,
+      "traces": 58
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1225728,
+      "sha256": "4b21d92727c6b71c5e56ffded3546aaaa571e3e91c30d31392151188c2a03c15"
+    },
+    "internal_engine": {
+      "bytes": 2051584,
+      "sha256": "482a922075302f57fa95f0d4a7c5952d3615d9d517ebb4a9a3739504148c0a32"
+    },
+    "reuse": "Verified six E0522 input sets and paired binaries. E0465 active endon rule still byte-identical.",
+    "controlled": "Mounted actor state, scene and input time controlled. Real GAME events, assets, VM and queued observers. Original ring and later timing remain separate.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "isolated_pathfinder": {
+      "status": "RUNTIME_MAPS_TANKGUN_28",
+      "checks": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "marker": {
+        "line": 1096,
+        "marker": "[GSC R70] runtime preparation failed: maps/_tankgun line 28: unsupported receiver method/thread setTurretTeam"
+      },
+      "game_observed": true,
+      "cgame_observed": false
+    },
+    "pathfinder_main": false,
+    "next": "MAP_NATIVE_TEAM_FIELD_OWNER_AND_READERS"
   },
   "latest_map_controller_flags": {
     "iteration": 523,
