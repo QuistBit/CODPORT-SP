@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 548,
+  "last_completed_development_iteration": 549,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 484,
+    "completed_iterations_since_anchor": 485,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,19 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 549,
+    "experiment": "E0551",
+    "status": "WINDOW_INTEGER_GRID_PASSED_ARRAY_COW_CAPACITY_REFUSED",
+    "map_loaded": true,
+    "original_script_started": true,
+    "loader_effect_seen": true,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "Original window grid dimensions were evaluated. A nested point write hit the R238 array COW container capacity at line 80. The independent client glass effect remains open.",
+    "evidence": "evidence/iteration-0549/ENTRY.json"
+  },
+  "pathfinder_start_e0550": {
     "iteration": 548,
     "experiment": "E0550",
     "status": "WINDOW_AXES_PASSED_SOURCE_INTEGER_CAST_REFUSED",
@@ -465,6 +478,165 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_map_integer_cast": {
+    "iteration": 549,
+    "experiment": "E0551",
+    "status": "UNAPPLIED_MAP_CAST_PASSED_WINDOW_ARRAY_CAPACITY_REFUSED",
+    "evidence": "evidence/iteration-0549/README.md",
+    "base": "E0550",
+    "source_set": {
+      "bytes": 246638,
+      "sha256": "30ae1821f706308bb4c711e6c71bbac3fe5b22a5e39ae91db71a42cf45cc0d47"
+    },
+    "internal_game": {
+      "bytes": 4467712,
+      "sha256": "0f9895bac65a9c4f9eb25a6e9db1985b2097748d1eaa6d8226ca86965947919b"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 5596672,
+          "sha256": "92286bcfdb2d9a7843ebe6c7efdb7998f68314859bb4ceb21932c00aaac1e99d"
+        },
+        "by_code": {
+          "C4101": 4
+        },
+        "compile": {
+          "bytes": 1559,
+          "sha256": "3dbb3eb586ec00062b11930ac80f1593515c2570dd21bb713018619c872c73a9"
+        },
+        "count": 336,
+        "inputs": {
+          "bytes": 55956,
+          "sha256": "63c8ab30d5240e47dc121c4c88642d5a878462bb1766cca9a718d4864dd8df30"
+        },
+        "objects": {
+          "gsc_session.obj": {
+            "bytes": 2812624,
+            "sha256": "da4a7ec9c160d044112bb980435e70b4989cd36f750aea2b4ea1613b67dded82"
+          },
+          "map.obj": {
+            "bytes": 86251,
+            "sha256": "28f59592c97238eb7bc1b03e7c7ef303ef1d0c7ff2604aabd179d258e5c4af68"
+          },
+          "probe.obj": {
+            "bytes": 6823808,
+            "sha256": "beae18730c6c49e6c2a108e6f9d2ab536281780fddb77697211acb5e8ae11437"
+          }
+        },
+        "output": {
+          "bytes": 1654,
+          "sha256": "88fecb7539747d304c98cccc9f34306c2ab21017af2f9855ca1c113c2dadedef"
+        },
+        "warnings": 4
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4426240,
+          "sha256": "9cc41a62f29e585feda7fd29a248d381c146a3baf787491e10e738183365871f"
+        },
+        "by_code": {
+          "C4101": 4
+        },
+        "compile": {
+          "bytes": 1559,
+          "sha256": "3dbb3eb586ec00062b11930ac80f1593515c2570dd21bb713018619c872c73a9"
+        },
+        "count": 336,
+        "inputs": {
+          "bytes": 55956,
+          "sha256": "63c8ab30d5240e47dc121c4c88642d5a878462bb1766cca9a718d4864dd8df30"
+        },
+        "objects": {
+          "gsc_session.obj": {
+            "bytes": 871896,
+            "sha256": "26a8cc648b5f7accc0a5141d6927857180eb306eca748924b38b49455eba05c3"
+          },
+          "map.obj": {
+            "bytes": 23947,
+            "sha256": "2244f992a9162ec47b05e443e5c05923366076ec1f9eac774d60379c1571f788"
+          },
+          "probe.obj": {
+            "bytes": 2031231,
+            "sha256": "e1fdabc0bb3d50cd49d99a48ddfb7fdbc873cfc910c113be69f827e94cc7ca22"
+          }
+        },
+        "output": {
+          "bytes": 1654,
+          "sha256": "88fecb7539747d304c98cccc9f34306c2ab21017af2f9855ca1c113c2dadedef"
+        },
+        "warnings": 4
+      }
+    },
+    "observed": {
+      "calls": 18,
+      "cases": {
+        "bytes": 26592,
+        "sha256": "e883a0832822fc3e685ee076c287b0c89a21510778f96378d61be310c4b42eef"
+      },
+      "division_differences": 316,
+      "division_pairs": 2190,
+      "instrumented_tu": 3,
+      "live_activation": false,
+      "negative": 23,
+      "observed_cells": 2216,
+      "opcode": 49,
+      "original": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+      "other_game_objects": 58,
+      "per_path": 26592,
+      "profiles": 12,
+      "rejected": 6,
+      "retired": 2,
+      "risk": "The original VM and argument reader use controlled numeric cells. Component tests include direct operation and scope checks plus real Session programs. No string conversion, non-finite numeric expansion, event or live acceptance claim."
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1225728,
+      "sha256": "3625f5552f5c8f8fde859d93cb4c2ca23072934c1f539eadf35999a5e406f776"
+    },
+    "internal_engine": {
+      "bytes": 2052096,
+      "sha256": "165ca404ab7b763c01cb44ddc987f434d105cc9002d5dc9c353f65394fb69de1"
+    },
+    "reuse": "Six E0550 target input sets and three paired binary hashes verified.",
+    "controlled": "Controlled ENGINE dispatch and argument reader. Port checks the same tagged numeric domain plus current and retired map tasks in both execution backends.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": true,
+    "map_start_returned": false,
+    "next": "Measure live array roots and temporary COW containers during nested assignments. Distinguish ownership and reclamation from storage and entity collection limits. Track glass FX separately.",
+    "isolated_pathfinder": {
+      "status": "WINDOW_INTEGER_GRID_PASSED_ARRAY_COW_CAPACITY_REFUSED",
+      "checks": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "marker": {
+        "line": 2012,
+        "marker": "[GSC R77] start failed: line 80: R238 array COW container capacity [maps/_window::window/15062]"
+      },
+      "game_observed": true,
+      "cgame_observed": true
+    }
   },
   "latest_origin_contact": {
     "iteration": 548,
