@@ -1,5 +1,9 @@
 # Задачи Native Campaign Restoration
 
+**IN_PROGRESS · Интерфейсы Player в общей программе карты.** [E0516](evidence/iteration-0514/README.md)
+
+Сверить выбор shellshock и setnormalhealth общей картой и действительные владельцы Player. Далее allowedstances, useturret, setmode, settargetentity. Перед игровой проверкой объединить совместимые изменения. Остались потребление состояния 8, метаданные текущего скрипта при входе без аргумента, повторные чтения длительности, стартовых поз и сверки плана. Сохранены задачи позднего кадра, моделей и тел, фактических меток DropWeapon, Look, эффектов melee, входа 10, занятой 40, восприятия, trigger_friendlychain и исходного inuse, E0471/E0504, сопоставления банков и затрат группы. До ревизии и интеграции подтвердить естественную цепочку Training → us_intro → запуск исходного Pathfinder.
+
 **IN_PROGRESS · Владелец критической секции Actor на карте.** [E0515](evidence/iteration-0513/README.md)
 
 Проверить общую пару enterCriticalSection и leaveCriticalSection у Actor на карте по исходным GAME, GSC и владельцу состояний. Проверить повторные чтения длительности, стартовых поз и связь с действительным банком. Далее shellshock, setnormalhealth, allowedstances, useturret, setmode, settargetentity. Сохранены задачи позднего кадра, моделей и тел, фактических меток DropWeapon, Look, эффектов melee, входа 10, занятой 40, восприятия, trigger_friendlychain и исходного inuse, E0471/E0504, сопоставления банков и затрат группы. Объединить проверенные изменения перед адресной игровой проверкой. До ревизии и интеграции подтвердить естественную цепочку Training → us_intro → запуск исходного Pathfinder.
