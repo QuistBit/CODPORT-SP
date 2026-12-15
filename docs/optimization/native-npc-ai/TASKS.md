@@ -1,5 +1,7 @@
 # Задачи Native NPC & AI Architecture Restoration
 
+**После E0548.** Сопоставить результаты поиска сущностей и их право принимать дочерние потоки с исходным GAME. [E0548](../native-game-runtime/evidence/iteration-0546/README.md)
+
 **После E0547.** Сверить сертификаты модели игрока и карту слотов. Дальнейшие контроллеры Actor и присваивание общего состояния игрока проверять раздельно. [E0547](../native-game-runtime/evidence/iteration-0545/README.md)
 
 **После E0546.** Определить владельца health и maxhealth для текущего игрока. Сохранить проверки поколения и источника данных Actor. Отдельно учесть карты без размещённых Actor. [E0546](../native-game-runtime/evidence/iteration-0544/README.md)

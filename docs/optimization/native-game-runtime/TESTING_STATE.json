@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 545,
+  "last_completed_development_iteration": 546,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 481,
+    "completed_iterations_since_anchor": 482,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,19 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 546,
+    "experiment": "E0548",
+    "status": "SYNCHRONOUS_MODEL_PASSED_WINDOW_RECEIVER_REFUSED",
+    "map_loaded": true,
+    "original_script_started": true,
+    "loader_effect_seen": true,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "The loader passed the original loadout. A new R243 receiver was refused before window processing or sustained campaign startup.",
+    "evidence": "evidence/iteration-0546/ENTRY.json"
+  },
+  "pathfinder_start_e0547": {
     "iteration": 545,
     "experiment": "E0547",
     "status": "PLAYER_FIELDS_PASSED_LOADOUT_VIEWMODEL_REFUSED",
@@ -426,6 +439,353 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_synchronous_model": {
+    "iteration": 546,
+    "experiment": "E0548",
+    "status": "UNAPPLIED_SYNCHRONOUS_ROOT_MODEL_PASSED_WINDOW_RECEIVER_REFUSED",
+    "evidence": "evidence/iteration-0546/README.md",
+    "base": "E0547",
+    "source_set": {
+      "bytes": 246638,
+      "sha256": "d668e03e41d79032f3f1a09a600c96a65df493f0dae9cd4f78d859523cd06f22"
+    },
+    "internal_game": {
+      "bytes": 4465664,
+      "sha256": "b4a05094daa44b8f5ea3f4fc8c5368246a43bc1ea387ea6325bd6ee64456feac"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 6493184,
+          "sha256": "3706422a44cc9b0e2e1c0eeff3d0f1ca97b13793ea12e24ea8c0dd5859634c22"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4018": 1,
+          "C4090": 2,
+          "C4101": 6,
+          "C4102": 2070,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "clips": {
+          "bytes": 245344198,
+          "cases": 166,
+          "extra": {
+            "6722eec6f427313a10f21ecad99543e58a84b5edfa7660720b5da8a3dd1aea56": [
+              [
+                "6722eec6f427313a10f21ecad99543e58a84b5edfa7660720b5da8a3dd1aea56",
+                "pak0.pk3",
+                149,
+                "48c3344a340d44c44cfd25009fbc0dca28da889e56cd9afc25678c9aa2bf9887"
+              ],
+              [
+                "ad0c8ce21efce5dcc3dc21d9ba6c7d101c5c6eddf835f8c8f06177f410ab59be",
+                "pak0.pk3",
+                3283,
+                "e376bdc503bf91ad1076ac6bb2af6689decd2c67071b11c7a3cc9da64d2520da"
+              ]
+            ],
+            "84774ebb2b201d5c5ca1142763f2c3f81279aa03eb82f34903e8f3025472d476": [
+              [
+                "84774ebb2b201d5c5ca1142763f2c3f81279aa03eb82f34903e8f3025472d476",
+                "pak0.pk3",
+                157,
+                "347a9a07af6eca778bb66fe9c3b429c870f1d8d61a564df24ca13c9c6bd026ae"
+              ],
+              [
+                "ad0c8ce21efce5dcc3dc21d9ba6c7d101c5c6eddf835f8c8f06177f410ab59be",
+                "pak0.pk3",
+                3283,
+                "e376bdc503bf91ad1076ac6bb2af6689decd2c67071b11c7a3cc9da64d2520da"
+              ]
+            ],
+            "a097fce7106cb80a73b2e602396e95586ca4903f965e6e11d62470a1d6344a12": [
+              [
+                "a097fce7106cb80a73b2e602396e95586ca4903f965e6e11d62470a1d6344a12",
+                "pak0.pk3",
+                159,
+                "1bb0d6115b9f132f31bb2a6a050f2dc49eb89fc320e836a7f7a34a314ab0d85a"
+              ],
+              [
+                "ad0c8ce21efce5dcc3dc21d9ba6c7d101c5c6eddf835f8c8f06177f410ab59be",
+                "pak0.pk3",
+                3283,
+                "e376bdc503bf91ad1076ac6bb2af6689decd2c67071b11c7a3cc9da64d2520da"
+              ]
+            ],
+            "c215df21c101f9738569cc1e0eae589cb4659eb846723809485ff86e32ab5b82": [
+              [
+                "c215df21c101f9738569cc1e0eae589cb4659eb846723809485ff86e32ab5b82",
+                "pak0.pk3",
+                149,
+                "36665a48384e69fb807e1bca9b8cf256f46d5167439774fe811f4132b1274783"
+              ],
+              [
+                "ad0c8ce21efce5dcc3dc21d9ba6c7d101c5c6eddf835f8c8f06177f410ab59be",
+                "pak0.pk3",
+                3283,
+                "e376bdc503bf91ad1076ac6bb2af6689decd2c67071b11c7a3cc9da64d2520da"
+              ]
+            ]
+          },
+          "reads": 43918,
+          "sequence": "fb441868f409471038aa948f308a304600f4407ddb17a52125437e5dd223fb0a",
+          "unique": 268
+        },
+        "compile": {
+          "bytes": 662999,
+          "sha256": "b0a23e40455498bf23c82bcd71730a519d3a4676d047e58c6aae7dd190ed954c"
+        },
+        "count": 775,
+        "inputs": {
+          "bytes": 126526,
+          "sha256": "143cd82769b54298cf5986ace9c7a75fa5f2e7d54b196e0daa977893b1b48db2"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 6797354,
+            "sha256": "242653e76402c58e1d11201755cd4f5d68b5f2af49459e57d6d2ded8b119d837"
+          },
+          "gsc_session.obj": {
+            "bytes": 2812624,
+            "sha256": "5d6d9bd9a955832d4387f1121b69de49b8a7e4dcc76228fca4ff918fa840a7f2"
+          },
+          "life.obj": {
+            "bytes": 352057,
+            "sha256": "a5605813867c3ad58cf744b48d56cf9f0ca909cea01a5807efd66432329d554f"
+          },
+          "map.obj": {
+            "bytes": 252600,
+            "sha256": "db0b4a9840b6dce5c58a1527a79d4264dab8d09977a6ed78849a84c4839037bc"
+          },
+          "probe.obj": {
+            "bytes": 8385203,
+            "sha256": "57531f285eb361909434b07559a7c3223b8b65def09e1851905d8cf1a753b0ce"
+          },
+          "server.obj": {
+            "bytes": 101764,
+            "sha256": "d941a9c4d3ee34f1255a38013d20317e927a59c91e96b3dc6461670c38fd22bb"
+          }
+        },
+        "output": {
+          "bytes": 59296,
+          "sha256": "911ec29131be7ed73f2b4f4c185541e1296fd3692ef77dfcf8f7e3accb884fbf"
+        },
+        "warnings": 2086
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4456960,
+          "sha256": "2781cc97cc1d43abf785024cdd5184ff62776f289bcd796995549f89bd20876d"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4018": 1,
+          "C4090": 2,
+          "C4101": 6,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "clips": {
+          "bytes": 245344198,
+          "cases": 166,
+          "extra": {
+            "6722eec6f427313a10f21ecad99543e58a84b5edfa7660720b5da8a3dd1aea56": [
+              [
+                "6722eec6f427313a10f21ecad99543e58a84b5edfa7660720b5da8a3dd1aea56",
+                "pak0.pk3",
+                149,
+                "48c3344a340d44c44cfd25009fbc0dca28da889e56cd9afc25678c9aa2bf9887"
+              ],
+              [
+                "ad0c8ce21efce5dcc3dc21d9ba6c7d101c5c6eddf835f8c8f06177f410ab59be",
+                "pak0.pk3",
+                3283,
+                "e376bdc503bf91ad1076ac6bb2af6689decd2c67071b11c7a3cc9da64d2520da"
+              ]
+            ],
+            "84774ebb2b201d5c5ca1142763f2c3f81279aa03eb82f34903e8f3025472d476": [
+              [
+                "84774ebb2b201d5c5ca1142763f2c3f81279aa03eb82f34903e8f3025472d476",
+                "pak0.pk3",
+                157,
+                "347a9a07af6eca778bb66fe9c3b429c870f1d8d61a564df24ca13c9c6bd026ae"
+              ],
+              [
+                "ad0c8ce21efce5dcc3dc21d9ba6c7d101c5c6eddf835f8c8f06177f410ab59be",
+                "pak0.pk3",
+                3283,
+                "e376bdc503bf91ad1076ac6bb2af6689decd2c67071b11c7a3cc9da64d2520da"
+              ]
+            ],
+            "a097fce7106cb80a73b2e602396e95586ca4903f965e6e11d62470a1d6344a12": [
+              [
+                "a097fce7106cb80a73b2e602396e95586ca4903f965e6e11d62470a1d6344a12",
+                "pak0.pk3",
+                159,
+                "1bb0d6115b9f132f31bb2a6a050f2dc49eb89fc320e836a7f7a34a314ab0d85a"
+              ],
+              [
+                "ad0c8ce21efce5dcc3dc21d9ba6c7d101c5c6eddf835f8c8f06177f410ab59be",
+                "pak0.pk3",
+                3283,
+                "e376bdc503bf91ad1076ac6bb2af6689decd2c67071b11c7a3cc9da64d2520da"
+              ]
+            ],
+            "c215df21c101f9738569cc1e0eae589cb4659eb846723809485ff86e32ab5b82": [
+              [
+                "c215df21c101f9738569cc1e0eae589cb4659eb846723809485ff86e32ab5b82",
+                "pak0.pk3",
+                149,
+                "36665a48384e69fb807e1bca9b8cf256f46d5167439774fe811f4132b1274783"
+              ],
+              [
+                "ad0c8ce21efce5dcc3dc21d9ba6c7d101c5c6eddf835f8c8f06177f410ab59be",
+                "pak0.pk3",
+                3283,
+                "e376bdc503bf91ad1076ac6bb2af6689decd2c67071b11c7a3cc9da64d2520da"
+              ]
+            ]
+          },
+          "reads": 43918,
+          "sequence": "fb441868f409471038aa948f308a304600f4407ddb17a52125437e5dd223fb0a",
+          "unique": 268
+        },
+        "compile": {
+          "bytes": 661079,
+          "sha256": "f8c7854c5f157f66ea8ee05ca0b8e08c075e3a99ea29084aa825e1a945f2306c"
+        },
+        "count": 775,
+        "inputs": {
+          "bytes": 126526,
+          "sha256": "143cd82769b54298cf5986ace9c7a75fa5f2e7d54b196e0daa977893b1b48db2"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 2022138,
+            "sha256": "6597c473d4f1c29a00c31733342b006971c6e76024e5777574626ca975079650"
+          },
+          "gsc_session.obj": {
+            "bytes": 871896,
+            "sha256": "ad6f0818ddc2a735e84b6542a192701be4d32989d11a61da2f087d124e9754ac"
+          },
+          "life.obj": {
+            "bytes": 111152,
+            "sha256": "b5d06c3f179c80c7e4e999dfebf3af3bd88f3ab372170ffeb85baaa99bbc7a49"
+          },
+          "map.obj": {
+            "bytes": 74422,
+            "sha256": "8bb5e592d253466e5dbfcfd81826d523b8babf22c2435eb0087553b3398ca9f3"
+          },
+          "probe.obj": {
+            "bytes": 2762246,
+            "sha256": "139880b2d7b30b9c0ff1a59794953d788040e5b1167426d6d51fde358bc16f52"
+          },
+          "server.obj": {
+            "bytes": 31811,
+            "sha256": "8e9a8c1eabcdd42c2244e0f3c1d4df2ed5444c1948f8b5b5c352435f843e978d"
+          }
+        },
+        "output": {
+          "bytes": 59296,
+          "sha256": "911ec29131be7ed73f2b4f4c185541e1296fd3692ef77dfcf8f7e3accb884fbf"
+        },
+        "warnings": 2082
+      }
+    },
+    "observed": {
+      "calls": 166,
+      "instrumented_tu": 6,
+      "live_activation": false,
+      "original_game": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+      "other_game_objects": 56,
+      "phase": 16,
+      "risk": "The original initialization loop has controlled dependencies. Session, player, scheduler and server bank are real; early actor setup, file mount, CS strings and callbacks are controlled. E0522 consumer checks retained. No renderer or full campaign acceptance.",
+      "session_backends": 2,
+      "sessions": 166,
+      "totals": {
+        "at": 6400,
+        "child": 32,
+        "cold_player": 8,
+        "compared": 90,
+        "copied": 328,
+        "fault": 462,
+        "good": 98,
+        "injected": 42,
+        "refused": 66,
+        "repeated": 164,
+        "result": 49798,
+        "retired": 163,
+        "retired_plan": 2,
+        "same": 122
+      },
+      "transactions": {
+        "actors": 172,
+        "checks": 352,
+        "cold": 16,
+        "extra_loads": 8,
+        "extra_queries": 16,
+        "extra_reads": 32,
+        "extra_writes": 8,
+        "files": 260,
+        "loads": 38,
+        "queries": 160,
+        "reads": 5206,
+        "writes": 30
+      }
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1225728,
+      "sha256": "4b21d92727c6b71c5e56ffded3546aaaa571e3e91c30d31392151188c2a03c15"
+    },
+    "internal_engine": {
+      "bytes": 2051584,
+      "sha256": "482a922075302f57fa95f0d4a7c5952d3615d9d517ebb4a9a3739504148c0a32"
+    },
+    "reuse": "Six E0522 target input sets and three paired binary hashes verified.",
+    "controlled": "The original phase experiment isolates GAME call ordering. The two Session modes use real model assets with controlled scripts, one placed actor and test configuration strings. Runtime entry is separate.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": true,
+    "map_start_returned": false,
+    "next": "Trace the existing map allocation through R243 and the original thread target for the window array before changing the general authority contract.",
+    "isolated_pathfinder": {
+      "status": "SYNCHRONOUS_MODEL_PASSED_WINDOW_RECEIVER_REFUSED",
+      "checks": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "marker": {
+        "line": 2012,
+        "marker": "[GSC R77] start failed: line 12: R243 thread target authority refused: no owned allocation; caller=maps/_window::main slot=142 generation=1 [maps/_window::main/15014]"
+      },
+      "game_observed": true,
+      "cgame_observed": true
+    }
   },
   "latest_player_field_owner": {
     "iteration": 545,
