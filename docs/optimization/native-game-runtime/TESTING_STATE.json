@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 560,
+  "last_completed_development_iteration": 561,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 496,
+    "completed_iterations_since_anchor": 497,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,19 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 561,
+    "experiment": "E0563",
+    "status": "LOADER_RETURNED_PATHFINDER_PLAYER_THREATBIAS_REFUSED",
+    "map_loaded": true,
+    "original_script_started": true,
+    "loader_effect_seen": true,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "The loader returned to the original mission, which reached line 11 after musicplay. Assigning player threatbias was refused. Client FX and music errors remain.",
+    "evidence": "evidence/iteration-0561/ENTRY.json"
+  },
+  "pathfinder_start_e0562": {
     "iteration": 560,
     "experiment": "E0562",
     "status": "NOTEWORTHY_PASSED_SPAWNER_THREAD_TASK_LIMIT",
@@ -621,6 +634,198 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_map_tasks": {
+    "iteration": 561,
+    "experiment": "E0563",
+    "status": "UNAPPLIED_LOADER_RETURNED_PATHFINDER_PLAYER_THREATBIAS_REFUSED",
+    "evidence": "evidence/iteration-0561/README.md",
+    "base": "E0562",
+    "source_set": {
+      "bytes": 246639,
+      "sha256": "615131f89c8e3b31399be58fb22d9d765396769ab4a5dcaf2bf59608b7ae297d"
+    },
+    "internal_game": {
+      "bytes": 4478976,
+      "sha256": "f8a7c07301de70e2f0aaa33b6e168d0288af026ca4f60eb145e400872f3c8838"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 2376192,
+          "sha256": "941505dd4da540f54b56abe0e7b49493bcada189bb14d717d2ba6b1a142fd7bf"
+        },
+        "by_code": {
+          "C4101": 4
+        },
+        "compile": {
+          "bytes": 1447,
+          "sha256": "7c70b7b73a3cbe5a0a2c828797fa16038821d5107fa1b454bb9bc0bd64f26d93"
+        },
+        "count": 338,
+        "inputs": {
+          "bytes": 56194,
+          "sha256": "321189a87a678aa95362687263ebe0d6a4c9291cd0071e33432123ffeedb2797"
+        },
+        "objects": {
+          "map.obj": {
+            "bytes": 85120,
+            "sha256": "aee7ba28e44d65723d5297705a87d60363c2d8ca6cf864d57c89283532ddfc9f"
+          },
+          "probe.obj": {
+            "bytes": 6864514,
+            "sha256": "c490b6ac49b30d636cbc43580d9d99d8c38124c8fd17aa4510b7e462ca3278fc"
+          },
+          "session.obj": {
+            "bytes": 2817232,
+            "sha256": "ce614e96df864b95e5b18a5ec2ed5b7640444cd71e0028cbad9a1aecad6a1f01"
+          }
+        },
+        "output": {
+          "bytes": 4475,
+          "sha256": "7f9cf880313587b73127e20370e0a86763e8310818d21fa19e5507617064c7c8"
+        },
+        "warnings": 4
+      },
+      "plain": {
+        "binary": {
+          "bytes": 1295872,
+          "sha256": "3675bd05af3dcfa6982009e5b02baeb0366933e3d779736e03186565357f982c"
+        },
+        "by_code": {
+          "C4101": 4
+        },
+        "compile": {
+          "bytes": 1447,
+          "sha256": "7c70b7b73a3cbe5a0a2c828797fa16038821d5107fa1b454bb9bc0bd64f26d93"
+        },
+        "count": 338,
+        "inputs": {
+          "bytes": 56194,
+          "sha256": "321189a87a678aa95362687263ebe0d6a4c9291cd0071e33432123ffeedb2797"
+        },
+        "objects": {
+          "map.obj": {
+            "bytes": 24404,
+            "sha256": "20cf9045bfc9063d17d581768bedc3d2214a29f09aa031874a2f095b3b8ac61f"
+          },
+          "probe.obj": {
+            "bytes": 2044742,
+            "sha256": "6f078e88ca2fea9df3dd4a43740fd774bc65da634a714b59079ec4b0b06b598e"
+          },
+          "session.obj": {
+            "bytes": 873249,
+            "sha256": "2fabd3b67ae8e6f30e1604b01fcb7872547cb795116fbb1b348f806befbb785a"
+          }
+        },
+        "output": {
+          "bytes": 4475,
+          "sha256": "7f9cf880313587b73127e20370e0a86763e8310818d21fa19e5507617064c7c8"
+        },
+        "warnings": 4
+      }
+    },
+    "observed": {
+      "accepted": 22,
+      "calls": 36,
+      "extended_directory": [
+        256,
+        384
+      ],
+      "instrumented_tu": 3,
+      "live_activation": false,
+      "ordinary_candidate": {
+        "bytes": 246639,
+        "sha256": "24478a67a5b33acad8b9c9bb803dc36b76443ab36b0443f1aa05095df3cdccae"
+      },
+      "ordinary_limit": 128,
+      "original": {
+        "dispatch_heads": 4050,
+        "engine": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+        "inserts": 4050,
+        "order_sha256": "c5481bc6ec696e668a15d361302dcdc027aca92a788ac53995377fcf3c80d2b1",
+        "scope": "Controlled, non-colliding keys in an isolated 0F bucket with synthetic thread rows. Original 45DFA0 and 468BB0 through removal and free to 468C64. No stack execution, total VM capacity, clock latency or event ordering inferred.",
+        "sizes": [
+          1,
+          3,
+          7,
+          49,
+          92,
+          127,
+          128,
+          129,
+          141,
+          255,
+          256,
+          257,
+          300,
+          384,
+          385,
+          512,
+          1024
+        ]
+      },
+      "other_game_objects": 1,
+      "previous_child_limit": 127,
+      "previous_entry_refused_141": true,
+      "rejected": 14,
+      "risk": "The original insertion and removal slices use a controlled free ring. The port uses resource bootstrap and actual composed start with a controlled owner. The 49 timers and 92 listeners are a pressure model. Live task counts and native global limits are not inferred.",
+      "totals": {
+        "allocation_failures": 4,
+        "births": 5696,
+        "failed": 14,
+        "resumes": 3916,
+        "reuse": 600
+      },
+      "virtual_machines": 2
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1225728,
+      "sha256": "3625f5552f5c8f8fde859d93cb4c2ca23072934c1f539eadf35999a5e406f776"
+    },
+    "internal_engine": {
+      "bytes": 2052096,
+      "sha256": "165ca404ab7b763c01cb44ddc987f434d105cc9002d5dc9c353f65394fb69de1"
+    },
+    "reuse": "Six E0550 target input sets and three paired binary hashes verified.",
+    "controlled": "4050 insertions and head removals in controlled original timer buckets. 36 sessions per build with 5696 births, 3916 resumes and 600 slot reuses. Root returned from the loader.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": true,
+    "map_start_returned": false,
+    "next": "Verify typed spawner declarations and the original player sentient threatbias field. Preserve client music and FX diagnostics.",
+    "isolated_pathfinder": {
+      "status": "LOADER_RETURNED_PATHFINDER_PLAYER_THREATBIAS_REFUSED",
+      "checks": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "marker": {
+        "line": 2020,
+        "marker": "[GSC R77] start failed: line 11: native field write refused: native field write requires a hidden native-data actor in a ready map [maps/pathfinder::main/3432]"
+      },
+      "game_observed": true,
+      "cgame_observed": true
+    }
   },
   "latest_actor_static_text": {
     "iteration": 560,
