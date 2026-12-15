@@ -1,5 +1,7 @@
 # Задачи Native NPC & AI Architecture Restoration
 
+**После E0559.** Проверить совместную регистрацию предметов и Actor до входа doAutoSpawn. Сохранить различие между установкой счётчика и активацией, проверять текущего владельца при ожидании события. [E0559](../native-game-runtime/evidence/iteration-0557/README.md)
+
 **После E0558.** Проверить живой класс получателя и поле count текущего спавнера. Подтвердить два имени анимаций до оценки ветви диалога и поведения NPC. [E0558](../native-game-runtime/evidence/iteration-0556/README.md)
 
 **После E0557.** Сверить script_brushmodel и модель во время скрытия, затем дойти до friendly_chat. Проверить обращения к classname и счётчику спавнера. Вызовы Actor и транспорта не смешивать с обычной сущностью. [E0557](../native-game-runtime/evidence/iteration-0555/README.md)
