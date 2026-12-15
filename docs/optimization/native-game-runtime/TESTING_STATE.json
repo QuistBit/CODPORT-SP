@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 531,
+  "last_completed_development_iteration": 532,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 467,
+    "completed_iterations_since_anchor": 468,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,17 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 532,
+    "experiment": "E0534",
+    "status": "UNAPPLIED_DIRECT_RUNTIME_INDEX_UNDEFINED_302",
+    "map_loaded": true,
+    "original_script_started": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "line 302: indexed undefined writes are unsupported",
+    "evidence": "evidence/iteration-0532/ENTRY.json"
+  },
+  "pathfinder_start_e0527": {
     "iteration": 525,
     "experiment": "E0527",
     "status": "UNAPPLIED_DIRECT_RUNTIME_EXPRESSION_CLOSEST_ENEMY_80",
@@ -345,6 +356,217 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_vehicle_reads": {
+    "iteration": 532,
+    "experiment": "E0534",
+    "status": "UNAPPLIED_VEHICLE_READS_DIRECT_INDEX_UNDEFINED_302",
+    "evidence": "evidence/iteration-0532/README.md",
+    "base": "E0533",
+    "source_set": {
+      "bytes": 246632,
+      "sha256": "8407af654790a7ae2efad0594ceb62a494eebcb33ddae9f09f3be4b48d293ee1"
+    },
+    "internal_game": {
+      "bytes": 4437504,
+      "sha256": "84eccee31266ee9c7b7234dbf8164b5c7353a6c1d1e5bcfc81811e6dd580a97c"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 6808576,
+          "sha256": "270c9318becafcb96a41352c43223c6aebc3ed5e487d9d179e701371fba066c9"
+        },
+        "by_code": {
+          "C4005": 2,
+          "C4090": 2,
+          "C4101": 6,
+          "C4102": 2070,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 661218,
+          "sha256": "82de6431c2edd94ed59d6c49fd8cb8399674ca87d6400306641940868b4c28bb"
+        },
+        "count": 887,
+        "inputs": {
+          "bytes": 145492,
+          "sha256": "59536d8491f7f0ab35bac981c27d488b011aee8f986913e4ebe7224bc7f7de56"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 6774953,
+            "sha256": "db3250e26c6c025bee4928eedb09224a5df75b54a9a8a9eff952fd4a52fe88c4"
+          },
+          "gsc_session.obj": {
+            "bytes": 2792578,
+            "sha256": "8c2b37405aedca8c19b1cea3a299a0b8ec2b76712bf6202b960ffb496e64f86d"
+          },
+          "life.obj": {
+            "bytes": 8023358,
+            "sha256": "87af34bc6bab58d78f228cf6d191851b87b64d2106a022ad0b5c3b7663f695c1"
+          },
+          "map.obj": {
+            "bytes": 232285,
+            "sha256": "bb2ee7bcd98b80bc3295040290a4fad5538ebfcdb8443bf0a50e26178cc1409f"
+          },
+          "probe.obj": {
+            "bytes": 3705373,
+            "sha256": "83e089c31aea63657c1cd2d431a627d9f44dd4ab76e842edf848c6aab946880f"
+          }
+        },
+        "output": {
+          "bytes": 97716,
+          "sha256": "95df715020211aed2c28f521a1726cac664e231283eb5430ef1ecc50fe0351e5"
+        },
+        "warnings": 2086
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4453376,
+          "sha256": "3ecccb8e7ae0baec4fd729a586c0ae244de1437b7a7fc2aa3b0451ecd2caff66"
+        },
+        "by_code": {
+          "C4005": 2,
+          "C4090": 2,
+          "C4101": 6,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 659300,
+          "sha256": "f0303fca3b0a8f795ad82c256319207d083b4a77d14e81efdb903c6603f1c991"
+        },
+        "count": 887,
+        "inputs": {
+          "bytes": 145492,
+          "sha256": "59536d8491f7f0ab35bac981c27d488b011aee8f986913e4ebe7224bc7f7de56"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 2014257,
+            "sha256": "5fab6ecd1c68ce2af961f349268a019982fbb42300ad1e1fa30c9853fd39268f"
+          },
+          "gsc_session.obj": {
+            "bytes": 869326,
+            "sha256": "fcda0edf87c5a449075d90b1813a4c64a4a7bed05751d343d1d38806fbbcd988"
+          },
+          "life.obj": {
+            "bytes": 2644496,
+            "sha256": "1ad25cf4e59fb23b6ec3eb2c6923f14e6371f691c131c7afcee13bb1a9871dfa"
+          },
+          "map.obj": {
+            "bytes": 96636,
+            "sha256": "4e65b4c1e6dd55fd28f43196f7894d5ab81e065ee054102d13161bf6fe60f4e7"
+          },
+          "probe.obj": {
+            "bytes": 1260110,
+            "sha256": "f34bf29f384fe51bc4923303f9ed07e8fe6dfe8ce84f92e3f51b23fd9fcc9638"
+          }
+        },
+        "output": {
+          "bytes": 97716,
+          "sha256": "95df715020211aed2c28f521a1726cac664e231283eb5430ef1ecc50fe0351e5"
+        },
+        "warnings": 2082
+      }
+    },
+    "observed": {
+      "accepted": 490,
+      "callbacks": 3170,
+      "calls": 620,
+      "changed": 46,
+      "compared": 548,
+      "contacts": 80,
+      "expired": 619,
+      "foreign": 2480,
+      "instrumented_tu": 5,
+      "legacy_commands": 150,
+      "legacy_conversion": 72,
+      "live_activation": false,
+      "matched_refusals": 80,
+      "matched_values": 468,
+      "original": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+      "original_counts": {
+        "cases": 276,
+        "contact": 40,
+        "division": 36,
+        "errors": {
+          "class": 21,
+          "label": 12,
+          "missing": 3,
+          "receiver": 6
+        },
+        "extra": 86,
+        "fallback": 26,
+        "missing": 14,
+        "path": 36,
+        "reciprocal": 15,
+        "speed": 112,
+        "wheel": 122
+      },
+      "other_game_objects": 56,
+      "paths": 72,
+      "real_vehicle_factory": "C47 only",
+      "replay": 612,
+      "risk": "The selected spawn is a real C47 factory call with controlled definition, world and DObj. Other vehicle types, material contacts, speed inputs, path graph and health are controlled. No road-vehicle factory or live contact loop. The speed sink observes the VM operand without applying a command.",
+      "sample_bytes": 48,
+      "samples": 2,
+      "session_backends": 2,
+      "sessions": 620,
+      "transports": 236,
+      "vehicle_row_bytes": 1080
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1225728,
+      "sha256": "4b21d92727c6b71c5e56ffded3546aaaa571e3e91c30d31392151188c2a03c15"
+    },
+    "internal_engine": {
+      "bytes": 2051584,
+      "sha256": "482a922075302f57fa95f0d4a7c5952d3615d9d517ebb4a9a3739504148c0a32"
+    },
+    "reuse": "Six reused E0522 input sets and three paired binary hashes verified. Recompiled E0523 and E0524 callers of the changed private vehicle host.",
+    "controlled": "Controlled model and world, physical C47 factory, road definitions only as injected component inputs. No road factory or contact loop. Original trace reply supplied, path controller prefix isolated.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "isolated_pathfinder": {
+      "status": "RUNTIME_INDEX_UNDEFINED_302",
+      "checks": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "marker": {
+        "line": 1096,
+        "marker": "[GSC R70] runtime preparation failed: line 302: indexed undefined writes are unsupported"
+      },
+      "game_observed": true,
+      "cgame_observed": false
+    },
+    "pathfinder_main": false,
+    "next": "Compare indexed undefined writes with original VM, current sparse arrays and copy-on-write. Verify numeric and string keys, shared, nested and stale owners before grouped preflight."
   },
   "latest_map_actor_phase": {
     "iteration": 531,
