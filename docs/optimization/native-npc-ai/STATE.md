@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0527. Кандидат связывает команду с записью объекта в обеих формах создания. Запуск Pathfinder дошёл до непривязанного выражения GetClosestEnemySqDist на строке 80. [E0527](../native-game-runtime/evidence/iteration-0525/README.md)
+
 E0526. Адресная подготовка Pathfinder прошла прежнюю границу, следующая ошибка в maps/_tankgun на setTurretTeam. Доставка в VM проверена на стенде с настоящим G_Damage. [E0526](../native-game-runtime/evidence/iteration-0524/README.md)
 
 E0525. Режим и запрос контроллера возвращены в одно поле. Запрос текущего состояния остаётся отдельной операцией. [E0525](../native-game-runtime/evidence/iteration-0523/README.md)

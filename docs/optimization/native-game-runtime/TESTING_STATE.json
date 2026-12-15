@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 524,
+  "last_completed_development_iteration": 525,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 460,
+    "completed_iterations_since_anchor": 461,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,17 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 525,
+    "experiment": "E0527",
+    "status": "UNAPPLIED_DIRECT_RUNTIME_EXPRESSION_CLOSEST_ENEMY_80",
+    "map_loaded": true,
+    "original_script_started": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "GetClosestEnemySqDist at line 80 during expression preflight. No module in the error. Prior setTurretTeam binding passed, no invocation confirmed.",
+    "evidence": "evidence/iteration-0525/ENTRY.json"
+  },
+  "pathfinder_start_e0526": {
     "iteration": 524,
     "experiment": "E0526",
     "status": "UNAPPLIED_DIRECT_RUNTIME_MAPS_TANKGUN_28",
@@ -334,6 +345,231 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_map_controller_team": {
+    "iteration": 525,
+    "experiment": "E0527",
+    "status": "UNAPPLIED_MAP_CONTROLLER_TEAM_WORD",
+    "evidence": "evidence/iteration-0525/README.md",
+    "base": "E0526",
+    "source_set": {
+      "bytes": 246507,
+      "sha256": "9d476d8c16dcd47016cd4e3acddf2faaf72cbcf7cf3eaf097d16af1fa48d888b"
+    },
+    "internal_game": {
+      "bytes": 4418560,
+      "sha256": "05a52ed68000a367a458fcf219c5a1364645079468ad9af14a10600bd6b7083b"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 6746624,
+          "sha256": "1ba7a50f0c77013be01c1e49cbaf4bed20d2c06bc43c4889f01f077e36da4c52"
+        },
+        "by_code": {
+          "C4005": 2,
+          "C4090": 2,
+          "C4101": 6,
+          "C4102": 2070,
+          "C4244": 2,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "clips": {
+          "bytes": 1632644,
+          "cases": 196,
+          "previous": "e64fe11811ba29e4c19e5337afe0039e117aef8db2bfe449e83f3264cfe205cd",
+          "reads": 314,
+          "sequence": "95121bbbde344d8ee669c7d46a4bc719db61b3fd5c88994051287dcf908ec2e1",
+          "unique": 313
+        },
+        "compile": {
+          "bytes": 664065,
+          "sha256": "a8006260466311c5e3f855eab17195fdc223fbff97ceefcc73a96676e0777176"
+        },
+        "count": 891,
+        "inputs": {
+          "bytes": 145938,
+          "sha256": "b440065b5a63e0615793dd5d34d4cf500a7080763b9fc5e3b9b79bb3c879f0b0"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 6741849,
+            "sha256": "9e36b275e1aebd27dcb370f395063ba6fc008c118c3f68a9bbf085365b41eb86"
+          },
+          "gsc_session.obj": {
+            "bytes": 2762823,
+            "sha256": "c9d5b1ad5311534b6e9bf4d126eef77f01f8be7bbe1eb2beba5d14c6665ba456"
+          },
+          "map.obj": {
+            "bytes": 300565,
+            "sha256": "13cc0da1fdbcac28a2c4e2526a72e68d5e1bbb422b6219eaf5a654539ec10aed"
+          },
+          "owner.obj": {
+            "bytes": 3630632,
+            "sha256": "9fdadbaa499a58116db66a3d74fecc374aaad7a1816dbe3b53605886e6d49336"
+          },
+          "probe.obj": {
+            "bytes": 8248914,
+            "sha256": "087f0694ec0a5f700f96423defb767bd587fbfb8d4a4f78e0954eb369aa4cdaf"
+          }
+        },
+        "output": {
+          "bytes": 48368,
+          "sha256": "ed851237a6a672151c168442be679b64d103534d04faccb8203b294c64ae2045"
+        },
+        "warnings": 2088
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4405760,
+          "sha256": "7090107ca255fe91932f038f22f3b12841e35deefc8b197bee3070e75cb22580"
+        },
+        "by_code": {
+          "C4005": 2,
+          "C4090": 2,
+          "C4101": 6,
+          "C4102": 2070,
+          "C4244": 2,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "clips": {
+          "bytes": 1632644,
+          "cases": 196,
+          "previous": "e64fe11811ba29e4c19e5337afe0039e117aef8db2bfe449e83f3264cfe205cd",
+          "reads": 314,
+          "sequence": "95121bbbde344d8ee669c7d46a4bc719db61b3fd5c88994051287dcf908ec2e1",
+          "unique": 313
+        },
+        "compile": {
+          "bytes": 662147,
+          "sha256": "089d38eac3316af6616c29796edf1147df088b41266d0cb5df3ecfb2255b0e47"
+        },
+        "count": 891,
+        "inputs": {
+          "bytes": 145938,
+          "sha256": "b440065b5a63e0615793dd5d34d4cf500a7080763b9fc5e3b9b79bb3c879f0b0"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 2004124,
+            "sha256": "830c82e8bd0b45dbbf11148c34dadf209d02022d480a9e84e4b1dbe9c6572292"
+          },
+          "gsc_session.obj": {
+            "bytes": 860793,
+            "sha256": "9188afefc033169aac42c1994445ab9ca1b15dd9101e439554596df7047aa241"
+          },
+          "map.obj": {
+            "bytes": 93042,
+            "sha256": "2b21ee7992d0d349354c23e306ceedf8d5b093cc76a2fecd131def775e4b9b9a"
+          },
+          "owner.obj": {
+            "bytes": 1208668,
+            "sha256": "487b2fbbead0fe5602e0977bff91cc598a3b802c2c7157708abcab2848d1c81b"
+          },
+          "probe.obj": {
+            "bytes": 2728104,
+            "sha256": "196aa7a5d817a68779a500a8d72ad89f7f6bf451faca1d3195934cbd4b7d419f"
+          }
+        },
+        "output": {
+          "bytes": 48368,
+          "sha256": "ed851237a6a672151c168442be679b64d103534d04faccb8203b294c64ae2045"
+        },
+        "warnings": 2084
+      }
+    },
+    "observed": {
+      "accepted": 372,
+      "calls": 482,
+      "casing_forms": 80,
+      "checks": 2262,
+      "compared_and_observed": 420,
+      "controlled_constructors_per_type": 196,
+      "copied_or_fake": 2868,
+      "getter_refusals_before_host": 8,
+      "injected": 58,
+      "instrumented_tu": 5,
+      "invalid_in_host": 52,
+      "live_activation": false,
+      "malloc_in_entity_command": 0,
+      "original": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+      "original_counts": {
+        "changed": 53,
+        "consumers": 120,
+        "current": 24,
+        "digits": 2,
+        "errors": 21,
+        "gates": 36,
+        "methods": 101,
+        "visits": 699,
+        "writes": 80
+      },
+      "other_game_objects": 56,
+      "plan_retired": 4,
+      "priming_per_owner": 12,
+      "replay": 368,
+      "risk": "Placement keys, CW registration, model config, owner times, map certificate and world links controlled. No live linked model, automatic selection or reactive AI claim.",
+      "session_backends": 2,
+      "sessions": 196,
+      "sizes": {
+        "placed": 3816,
+        "request": 72,
+        "view": 64
+      },
+      "stores_with_new_value": 264,
+      "unchanged_value": 108,
+      "unwrapped": 4
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1225728,
+      "sha256": "4b21d92727c6b71c5e56ffded3546aaaa571e3e91c30d31392151188c2a03c15"
+    },
+    "internal_engine": {
+      "bytes": 2051584,
+      "sha256": "482a922075302f57fa95f0d4a7c5952d3615d9d517ebb4a9a3739504148c0a32"
+    },
+    "reuse": "Checked six E0522 input sets and three paired binaries. Both VM units reused within layout change with verified inputs.",
+    "controlled": "Both constructors and actual VM, controlled asset registration and world. Original 219C0 results controlled. Neither automatic sensing nor linked pose certified.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "isolated_pathfinder": {
+      "status": "RUNTIME_EXPRESSION_CLOSEST_ENEMY_80",
+      "checks": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "marker": {
+        "line": 1096,
+        "marker": "[GSC R70] runtime preparation failed: line 80: unsupported receiver expression binding GetClosestEnemySqDist (-1)"
+      },
+      "game_observed": true,
+      "cgame_observed": false
+    },
+    "pathfinder_main": false,
+    "next": "MAP_EXPRESSION_COVERAGE_AND_CLOSEST_ENEMY_OWNERSHIP"
   },
   "latest_map_event_operation": {
     "iteration": 524,
