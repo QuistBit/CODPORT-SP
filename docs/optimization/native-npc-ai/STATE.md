@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0523. Реальный владелец цели транспорта связан с выделением сущности. Операции выполняются через отдельный одноразовый вызов Session и сохраняют порядок ошибок GAME. [E0523](../native-game-runtime/evidence/iteration-0521/README.md)
+
 E0522. Общая регистрация модели доступна Actor и игроку с разными правами. Положительный индекс обрабатывается при принятии следующего снимка. [E0522](../native-game-runtime/evidence/iteration-0520/README.md)
 
 E0521. Подтверждён получатель level.player в четырёх одиночных местах giveMaxAmmo. Источник отказа при подготовке программы не доказывает действие NPC. [E0521](../native-game-runtime/evidence/iteration-0519/README.md)
