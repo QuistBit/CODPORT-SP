@@ -1,0 +1,28 @@
+threshold 128 guards 16 remapped 2 entries 2
+vm 0 case 0 load 0 grid 49 status 1 state 4 checks 32779 files 1 seen 103 err []
+vm 0 case 1 load 128 grid 49 status 1 state 4 checks 41685 files 1 seen 105 err []
+guard 103
+vm 0 case 2 load 131 grid 49 status 1 state 4 checks 41883 files 1 seen 105 err []
+guard 103
+vm 0 case 3 load 156 grid 49 status 1 state 4 checks 43533 files 1 seen 105 err []
+guard 103
+vm 0 case 4 load 184 grid 49 status 1 state 4 checks 45381 files 1 seen 105 err []
+guard 103
+vm 0 case 5 load 208 grid 49 status 1 state 4 checks 46965 files 1 seen 105 err []
+guard 103
+vm 0 case 6 load 0 grid 95 status 0 state 5 checks 45338 files 1 seen 0 err [line 1: array container limit [maps/grid_test::child/101]]
+vm 0 case 7 load 131 grid 95 status 0 state 5 checks 52598 files 1 seen 0 err [line 1: R238 array COW container capacity [maps/grid_test::child/119]]
+vm 1 case 0 load 0 grid 49 status 1 state 4 checks 683 files 1 seen 103 err []
+vm 1 case 1 load 128 grid 49 status 1 state 4 checks 953 files 1 seen 105 err []
+guard 103
+vm 1 case 2 load 131 grid 49 status 1 state 4 checks 959 files 1 seen 105 err []
+guard 103
+vm 1 case 3 load 156 grid 49 status 1 state 4 checks 1009 files 1 seen 105 err []
+guard 103
+vm 1 case 4 load 184 grid 49 status 1 state 4 checks 1065 files 1 seen 105 err []
+guard 103
+vm 1 case 5 load 208 grid 49 status 1 state 4 checks 1113 files 1 seen 105 err []
+guard 103
+vm 1 case 6 load 0 grid 95 status 0 state 5 checks 870 files 1 seen 0 err [line 1: array container limit [maps/grid_test::child/101]]
+vm 1 case 7 load 131 grid 95 status 0 state 5 checks 1108 files 1 seen 0 err [line 1: R238 array COW container capacity [maps/grid_test::child/119]]
+PASS 16
