@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0556. У двух триггеров диалога непустое значение script_animname из BSP не видно в VM. Позднее чтение classname потребовало Actor. [E0556](../native-game-runtime/evidence/iteration-0554/README.md)
+
 E0555. Для script_model доступно чтение существующей серверной строки без резервов Actor и Sentient. Обработчик Actor не расширен. [E0555](../native-game-runtime/evidence/iteration-0553/README.md)
 
 E0554. При выборе параметров карты ожидание дочерней задачи сохраняет возможность регистрации строк родителем до завершения его исходного вызова. [E0554](../native-game-runtime/evidence/iteration-0552/README.md)

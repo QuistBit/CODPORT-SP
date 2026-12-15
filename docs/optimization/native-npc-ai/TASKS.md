@@ -1,5 +1,7 @@
 # Задачи Native NPC & AI Architecture Restoration
 
+**После E0556.** Проверить реальную публикацию типизированных полей до исполнения функций, смену поколения и видимость в ожидающих задачах. Затем вернуть штатного владельца classname и count. [E0556](../native-game-runtime/evidence/iteration-0554/README.md)
+
 **После E0555.** Проверить бюджет родителя и дочерних задач до прохождения getaiarray и ожидания уведомлений Actor. [E0555](../native-game-runtime/evidence/iteration-0553/README.md)
 
 **После E0554.** Установить границу общего поля model и обработчика Actor. Проверить пустое значение и смену регистрации модели. [E0554](../native-game-runtime/evidence/iteration-0552/README.md)

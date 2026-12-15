@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 553,
+  "last_completed_development_iteration": 554,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 489,
+    "completed_iterations_since_anchor": 490,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,19 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 554,
+    "experiment": "E0556",
+    "status": "COMPOSED_BUDGET_PASSED_TRIGGER_CLASSNAME_REFUSED",
+    "map_loaded": true,
+    "original_script_started": true,
+    "loader_effect_seen": true,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "The loader passed its earlier work boundary. Two friendly_chat triggers lost script_animname, then classname was refused on the spawner path at line 330.",
+    "evidence": "evidence/iteration-0554/ENTRY.json"
+  },
+  "pathfinder_start_e0555": {
     "iteration": 553,
     "experiment": "E0555",
     "status": "MODEL_LOOP_PASSED_ROOT_INSTRUCTION_BUDGET_REFUSED",
@@ -530,6 +543,187 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_composed_budget": {
+    "iteration": 554,
+    "experiment": "E0556",
+    "status": "UNAPPLIED_COMPOSED_BUDGET_PASSED_TRIGGER_CLASSNAME_REFUSED",
+    "evidence": "evidence/iteration-0554/README.md",
+    "base": "E0555",
+    "source_set": {
+      "bytes": 246638,
+      "sha256": "dffec763ecace6c848f532a3c745c4afaa615911dbff4a9458e4dec8c0194c24"
+    },
+    "internal_game": {
+      "bytes": 4469248,
+      "sha256": "f458f687df2c7a196049d0c2776cbe2f7df878bdff0dd87209f6dba84db64ba9"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 2371584,
+          "sha256": "020856469179c4f767be7e396e39db9ce91af3ce2540a8176ca505f1b8cfbd71"
+        },
+        "by_code": {
+          "C4101": 4
+        },
+        "compile": {
+          "bytes": 1447,
+          "sha256": "0f474a7a8824f1cc11a37ba1b08512b16b149102708d1c0e20106612307caba6"
+        },
+        "count": 337,
+        "inputs": {
+          "bytes": 56073,
+          "sha256": "37019f43214d047571f160a36a9e4d67773dc7bd3402dea36d5edc84445466ef"
+        },
+        "objects": {
+          "map.obj": {
+            "bytes": 108007,
+            "sha256": "c926fcd2c1668fc1407d0546015855b8e0cb350fb77840e4d4c87115dfcec22e"
+          },
+          "probe.obj": {
+            "bytes": 6834118,
+            "sha256": "1efa7336a8a55af5ebc3d22556c1dbd83c3e0c9b8fd3984ba4f4b0a911b0d005"
+          },
+          "session.obj": {
+            "bytes": 2812756,
+            "sha256": "8675b95a227e4aabae438b193bb444576b896d865ce1b7860d447aaeb0e762b8"
+          }
+        },
+        "output": {
+          "bytes": 3191,
+          "sha256": "a55d4e308eef15837699d50c1cdb8bfbd7236b3d897bcfcff6af987cca72fb7a"
+        },
+        "warnings": 4
+      },
+      "plain": {
+        "binary": {
+          "bytes": 1291264,
+          "sha256": "d9a36084b9f1ac1d3d8b70c553cb806c614e7e4852c2165ba88dbde9c3e75b10"
+        },
+        "by_code": {
+          "C4101": 4
+        },
+        "compile": {
+          "bytes": 1447,
+          "sha256": "0f474a7a8824f1cc11a37ba1b08512b16b149102708d1c0e20106612307caba6"
+        },
+        "count": 337,
+        "inputs": {
+          "bytes": 56073,
+          "sha256": "37019f43214d047571f160a36a9e4d67773dc7bd3402dea36d5edc84445466ef"
+        },
+        "objects": {
+          "map.obj": {
+            "bytes": 30711,
+            "sha256": "29fab447c44927951227644bdaacf1c7dae5f5eb5cedb31f50a77399895d9ff0"
+          },
+          "probe.obj": {
+            "bytes": 2034686,
+            "sha256": "a0bdb4a5841640013934adf64fc5c5bef3aae489990b888137b9417ff23f73b2"
+          },
+          "session.obj": {
+            "bytes": 871872,
+            "sha256": "b32b2179ad9d4b20a7c10b72be1e79fbbbcc170c54dbb0b174de245f1986b14e"
+          }
+        },
+        "output": {
+          "bytes": 3191,
+          "sha256": "a55d4e308eef15837699d50c1cdb8bfbd7236b3d897bcfcff6af987cca72fb7a"
+        },
+        "warnings": 4
+      }
+    },
+    "observed": {
+      "accepted": 14,
+      "backedge_limit": 100000,
+      "calls": 28,
+      "composed_limit": 524288,
+      "finite_edges": 8000,
+      "finite_to_print": [
+        128020,
+        128019
+      ],
+      "instrumented_tu": 3,
+      "live_activation": false,
+      "nested_edges": [
+        0,
+        5,
+        11,
+        17,
+        18,
+        18,
+        -1
+      ],
+      "ordinary_after_wait": true,
+      "ordinary_candidate": {
+        "bytes": 246638,
+        "sha256": "739d51ff6a6bf5cc14e1d52c736d8e6e31d158301db46dae194dc50628e088be"
+      },
+      "ordinary_limit": 100000,
+      "original": {
+        "cases": 96,
+        "engine": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+        "outcomes": {
+          "continued": 72,
+          "error": 6,
+          "kill": 6,
+          "warning": 12
+        },
+        "trace": "170d1cc963e802826647897a8775a504fa73d481c1f4fd25948b27a402f94cc0"
+      },
+      "other_game_objects": 1,
+      "rejected": 14,
+      "risk": "The original opcode executes with a controlled clock origin. Outcomes name branch destinations only. The port limits are deterministic guards. The component uses real resource hook and composed entry dispatch with controlled script and map owners instead of a full actor cohort.",
+      "virtual_machines": 2
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1225728,
+      "sha256": "3625f5552f5c8f8fde859d93cb4c2ca23072934c1f539eadf35999a5e406f776"
+    },
+    "internal_engine": {
+      "bytes": 2052096,
+      "sha256": "165ca404ab7b763c01cb44ddc987f434d105cc9002d5dc9c353f65394fb69de1"
+    },
+    "reuse": "Six E0550 target input sets and three paired binary hashes verified.",
+    "controlled": "Execute 96 original clock branches. Check 28 Sessions per build with shared nested charges, implicit progress denied, ordinary frame limits and definite overloads.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": true,
+    "map_start_returned": false,
+    "next": "Restore authored BSP field visibility before certifying classname and spawner count. Both friendly_chat triggers have an authored field missing from the VM.",
+    "isolated_pathfinder": {
+      "status": "COMPOSED_BUDGET_PASSED_TRIGGER_CLASSNAME_REFUSED",
+      "checks": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "marker": {
+        "line": 2015,
+        "marker": "[GSC R77] start failed: line 330: native field read refused: native field read requires a current owned actor in a ready map (field=classname slot=318) [maps/_load::main/9134] [maps/pathfinder::main/3425]"
+      },
+      "game_observed": true,
+      "cgame_observed": true
+    }
   },
   "latest_script_model_read": {
     "iteration": 553,
