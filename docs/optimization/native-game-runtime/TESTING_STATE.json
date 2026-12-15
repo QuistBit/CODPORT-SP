@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 538,
+  "last_completed_development_iteration": 539,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 474,
+    "completed_iterations_since_anchor": 475,
     "next_full_training_window": [
       70,
       72
@@ -389,6 +389,165 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_health_placement": {
+    "iteration": 539,
+    "experiment": "E0541",
+    "status": "UNAPPLIED_NAMED_HEALTH_DELAYED_PLACEMENT_COMPONENT",
+    "evidence": "evidence/iteration-0539/README.md",
+    "base": "E0539",
+    "source_set": {
+      "bytes": 246637,
+      "sha256": "451ee0aeb6b265dfb0d277789973e64ed35fdf2639dc05a5e89549362b88108b"
+    },
+    "internal_game": {
+      "bytes": 4453376,
+      "sha256": "a0973f1f2c021ffcd49b88c97dffcbde238e3e2ab6e714b02e741cec52c13c4d"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 5410816,
+          "sha256": "0bb0d2c1c937cbffd8300c24fd6f8a8cb944339e0c134b3efd3db7c9707b91db"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 7,
+          "C4102": 2070,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 662962,
+          "sha256": "c3b54d78644b99d2959d9ca29388bfc087aabc49fd652af750169636c8e59ee2"
+        },
+        "count": 480,
+        "inputs": {
+          "bytes": 77438,
+          "sha256": "c979064003dfee5b640217bfb6f2d6bec0a70662e469133d81e26c294581c599"
+        },
+        "objects": {
+          "item.obj": {
+            "bytes": 242209,
+            "sha256": "5be687cfc1c225d5c4304b7a574fc6453b5d4ae9eecd050076cc82fa13d9bf41"
+          },
+          "probe.obj": {
+            "bytes": 2189771,
+            "sha256": "ba5803fd3dac336df4dc27a8edf74e2e7fc490a96a09e5b78650cd82952021db"
+          },
+          "world.obj": {
+            "bytes": 8073297,
+            "sha256": "c4c5a7806066677d72efeebdc0d4a7db9318affec8b7d774393bf3d5d3318d37"
+          }
+        },
+        "output": {
+          "bytes": 13187,
+          "sha256": "d532a6a2eafbe9360f124ada23d974229a80cc529d8a46145d437fea9991958b"
+        },
+        "warnings": 2086
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4368896,
+          "sha256": "95f26af28c05f40cb91cd67f16b6990bb0fac84ce001f78379fb3017b029186e"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 7,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 661042,
+          "sha256": "82514809dcc027f7346a23432e34cd89c5bc911d95b5e64f350cd96e87cdb07b"
+        },
+        "count": 480,
+        "inputs": {
+          "bytes": 77438,
+          "sha256": "c979064003dfee5b640217bfb6f2d6bec0a70662e469133d81e26c294581c599"
+        },
+        "objects": {
+          "item.obj": {
+            "bytes": 74056,
+            "sha256": "2fb50bffc74ec3925efa365b267e35ad2e582b0be4cd6e54c5ff4d520d3b92a1"
+          },
+          "probe.obj": {
+            "bytes": 676381,
+            "sha256": "a91cf78fb0fb56886f35bad0a53fb3e27851330d3c4aa2d58e010f1db5128a5a"
+          },
+          "world.obj": {
+            "bytes": 2661266,
+            "sha256": "cdca529ee8f99920108f975e9f6e1ddfeb08b42313ed52c82103bacfeae9c611"
+          }
+        },
+        "output": {
+          "bytes": 13187,
+          "sha256": "d532a6a2eafbe9360f124ada23d974229a80cc529d8a46145d437fea9991958b"
+        },
+        "warnings": 2082
+      }
+    },
+    "observed": {
+      "adversarial": 26,
+      "calls": 216,
+      "instrumented_tu": 3,
+      "live_activation": false,
+      "native_name_access": 0,
+      "original": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+      "original_calls": 270,
+      "other_game_objects": 57,
+      "risk": "The original stops at release entry. Both sides use controlled service replies. The port checks the delayed health map lifecycle only, with one active entity and real graph-world receipts. No full map, script, DObj, pickup or target activation equivalence is inferred.",
+      "static": {
+        "exploder": 8,
+        "health": 288,
+        "named": 31,
+        "named_suspended": 7,
+        "suspended": 50,
+        "targeted": 25
+      },
+      "totals": {
+        "compared_poses": 189,
+        "diagnostics": 27,
+        "freed": 27,
+        "links": 189,
+        "retries": 54,
+        "traces": 243
+      }
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1225728,
+      "sha256": "4b21d92727c6b71c5e56ffded3546aaaa571e3e91c30d31392151188c2a03c15"
+    },
+    "internal_engine": {
+      "bytes": 2051584,
+      "sha256": "482a922075302f57fa95f0d4a7c5952d3615d9d517ebb4a9a3739504148c0a32"
+    },
+    "reuse": "Six E0522 target input sets and three paired binary hashes verified.",
+    "controlled": "The native PE receives controlled boundary replies. Actual GAME map item dispatch, delayed think and graph-world validation run with supplied engine replies.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": false,
+    "pathfinder_main": false,
+    "next": "Verify flagged trigger_multiple and other absent path owners before retrying pre-player graph placement."
   },
   "latest_world_diagnosis": {
     "iteration": 538,
