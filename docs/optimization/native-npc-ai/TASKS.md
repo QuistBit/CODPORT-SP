@@ -1,5 +1,7 @@
 # Задачи Native NPC & AI Architecture Restoration
 
+**После E0565.** Проследить хранение ожидающих задач, графа массивов подсказок и полей сущностей без изменения их семантики. [E0565](../native-game-runtime/evidence/iteration-0563/README.md)
+
 **После E0564.** Проверить нативное свойство threatbias по двум владельцам. При последующем появлении персонажа проследить перенос нужных данных через исходный обработчик события. [E0564](../native-game-runtime/evidence/iteration-0562/README.md)
 
 **После E0563.** Установить, видит ли spawn_prethink все заданные картой поля. Сопоставить чтение и запись threatbias игрока с оригиналом. [E0563](../native-game-runtime/evidence/iteration-0561/README.md)

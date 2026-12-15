@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0565. Общее поле threatbias доступно по действующей записи Sentient. При подключении игрока исправлена соседняя ячейка. Подтверждена команда тумана из корня Pathfinder. [E0565](../native-game-runtime/evidence/iteration-0563/README.md)
+
 E0564. Сценарий получает дополнительные поля источника до появления NPC. В Pathfinder подготовлено 288 полей карты. Прервано на записи свойства игрока. [E0564](../native-game-runtime/evidence/iteration-0562/README.md)
 
 E0563. Загрузчик вернулся из _spawner::main и передал управление миссии. Запись смещения угрозы игрока не прошла проверку владельца. [E0563](../native-game-runtime/evidence/iteration-0561/README.md)
