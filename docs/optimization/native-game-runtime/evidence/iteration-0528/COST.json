@@ -1,0 +1,805 @@
+{
+  "calls": 16000,
+  "clock": "GetThreadTimes/GetProcessTimes/QPC",
+  "order": [
+    527,
+    528,
+    528,
+    527
+  ],
+  "raw_unit": "100ns CPU, QPC wall, bytes peak working set at end",
+  "samples": [
+    {
+      "binary": {
+        "bytes": 4375552,
+        "sha256": "2650db0deab691c7d040c4f983b86f3622a25d621af6b737dfe565ef686058fd"
+      },
+      "clips": {
+        "bytes": 1475285,
+        "cases": 8,
+        "reads": 263,
+        "sequence": "fffca0ec47a48f1350008efd79c4c5f38872ebc217e95258334282b158e0fe11",
+        "unique": 263
+      },
+      "cost": [
+        {
+          "actors": 1,
+          "calls": 16000,
+          "hz": 10000000,
+          "kernel": 156250,
+          "peak": 73596928,
+          "process_kernel": 156250,
+          "process_us": 128.90625,
+          "process_user": 20468750,
+          "thread_us": 128.90625,
+          "ticks": 21908571,
+          "user": 20468750,
+          "vm": 0,
+          "wall_us": 136.92856875
+        },
+        {
+          "actors": 2,
+          "calls": 16000,
+          "hz": 10000000,
+          "kernel": 0,
+          "peak": 76509184,
+          "process_kernel": 0,
+          "process_us": 124.0234375,
+          "process_user": 19843750,
+          "thread_us": 124.0234375,
+          "ticks": 20223477,
+          "user": 19843750,
+          "vm": 0,
+          "wall_us": 126.39673125
+        },
+        {
+          "actors": 7,
+          "calls": 16000,
+          "hz": 10000000,
+          "kernel": 156250,
+          "peak": 76771328,
+          "process_kernel": 156250,
+          "process_us": 130.859375,
+          "process_user": 20781250,
+          "thread_us": 130.859375,
+          "ticks": 21728922,
+          "user": 20781250,
+          "vm": 0,
+          "wall_us": 135.80576250000001
+        },
+        {
+          "actors": 32,
+          "calls": 16000,
+          "hz": 10000000,
+          "kernel": 156250,
+          "peak": 76955648,
+          "process_kernel": 156250,
+          "process_us": 154.296875,
+          "process_user": 24531250,
+          "thread_us": 154.296875,
+          "ticks": 26286823,
+          "user": 24531250,
+          "vm": 0,
+          "wall_us": 164.29264375
+        },
+        {
+          "actors": 1,
+          "calls": 16000,
+          "hz": 10000000,
+          "kernel": 156250,
+          "peak": 76955648,
+          "process_kernel": 156250,
+          "process_us": 112.3046875,
+          "process_user": 17812500,
+          "thread_us": 112.3046875,
+          "ticks": 18598623,
+          "user": 17812500,
+          "vm": 1,
+          "wall_us": 116.24139375
+        },
+        {
+          "actors": 2,
+          "calls": 16000,
+          "hz": 10000000,
+          "kernel": 0,
+          "peak": 77107200,
+          "process_kernel": 0,
+          "process_us": 115.234375,
+          "process_user": 18437500,
+          "thread_us": 115.234375,
+          "ticks": 19414339,
+          "user": 18437500,
+          "vm": 1,
+          "wall_us": 121.33961875
+        },
+        {
+          "actors": 7,
+          "calls": 16000,
+          "hz": 10000000,
+          "kernel": 468750,
+          "peak": 77340672,
+          "process_kernel": 468750,
+          "process_us": 133.7890625,
+          "process_user": 20937500,
+          "thread_us": 133.7890625,
+          "ticks": 22580280,
+          "user": 20937500,
+          "vm": 1,
+          "wall_us": 141.12675
+        },
+        {
+          "actors": 32,
+          "calls": 16000,
+          "hz": 10000000,
+          "kernel": 0,
+          "peak": 77479936,
+          "process_kernel": 0,
+          "process_us": 153.3203125,
+          "process_user": 24531250,
+          "thread_us": 153.3203125,
+          "ticks": 25582779,
+          "user": 24531250,
+          "vm": 1,
+          "wall_us": 159.89236875
+        }
+      ],
+      "raw": {
+        "bytes": 2214,
+        "sha256": "efd938aad8587aa9355d6007cc1cb41ac13345e2d7b7d22c58a40b19b4a65097"
+      },
+      "sequence": 0,
+      "version": 527
+    },
+    {
+      "binary": {
+        "bytes": 4376576,
+        "sha256": "661310fd65c7ab2a3bbe36fa65a3b915fe481c15bb8085ab7db7852c4d7e03b7"
+      },
+      "clips": {
+        "bytes": 1475285,
+        "cases": 8,
+        "reads": 263,
+        "sequence": "fffca0ec47a48f1350008efd79c4c5f38872ebc217e95258334282b158e0fe11",
+        "unique": 263
+      },
+      "cost": [
+        {
+          "actors": 1,
+          "calls": 16000,
+          "hz": 10000000,
+          "kernel": 0,
+          "peak": 73617408,
+          "process_kernel": 0,
+          "process_us": 28.3203125,
+          "process_user": 4531250,
+          "thread_us": 28.3203125,
+          "ticks": 4888327,
+          "user": 4531250,
+          "vm": 0,
+          "wall_us": 30.55204375
+        },
+        {
+          "actors": 2,
+          "calls": 16000,
+          "hz": 10000000,
+          "kernel": 0,
+          "peak": 76525568,
+          "process_kernel": 0,
+          "process_us": 29.296875,
+          "process_user": 4687500,
+          "thread_us": 29.296875,
+          "ticks": 4795665,
+          "user": 4687500,
+          "vm": 0,
+          "wall_us": 29.97290625
+        },
+        {
+          "actors": 7,
+          "calls": 16000,
+          "hz": 10000000,
+          "kernel": 156250,
+          "peak": 76787712,
+          "process_kernel": 156250,
+          "process_us": 25.390625,
+          "process_user": 3906250,
+          "thread_us": 25.390625,
+          "ticks": 4103486,
+          "user": 3906250,
+          "vm": 0,
+          "wall_us": 25.6467875
+        },
+        {
+          "actors": 32,
+          "calls": 16000,
+          "hz": 10000000,
+          "kernel": 0,
+          "peak": 76972032,
+          "process_kernel": 0,
+          "process_us": 27.34375,
+          "process_user": 4375000,
+          "thread_us": 27.34375,
+          "ticks": 4771566,
+          "user": 4375000,
+          "vm": 0,
+          "wall_us": 29.822287499999998
+        },
+        {
+          "actors": 1,
+          "calls": 16000,
+          "hz": 10000000,
+          "kernel": 0,
+          "peak": 76972032,
+          "process_kernel": 0,
+          "process_us": 17.578125,
+          "process_user": 2812500,
+          "thread_us": 17.578125,
+          "ticks": 2958547,
+          "user": 2812500,
+          "vm": 1,
+          "wall_us": 18.490918750000002
+        },
+        {
+          "actors": 2,
+          "calls": 16000,
+          "hz": 10000000,
+          "kernel": 0,
+          "peak": 77119488,
+          "process_kernel": 0,
+          "process_us": 21.484375,
+          "process_user": 3437500,
+          "thread_us": 21.484375,
+          "ticks": 3607544,
+          "user": 3437500,
+          "vm": 1,
+          "wall_us": 22.547150000000002
+        },
+        {
+          "actors": 7,
+          "calls": 16000,
+          "hz": 10000000,
+          "kernel": 0,
+          "peak": 77357056,
+          "process_kernel": 0,
+          "process_us": 21.484375,
+          "process_user": 3437500,
+          "thread_us": 21.484375,
+          "ticks": 3962887,
+          "user": 3437500,
+          "vm": 1,
+          "wall_us": 24.76804375
+        },
+        {
+          "actors": 32,
+          "calls": 16000,
+          "hz": 10000000,
+          "kernel": 0,
+          "peak": 77496320,
+          "process_kernel": 0,
+          "process_us": 25.390625,
+          "process_user": 4062500,
+          "thread_us": 25.390625,
+          "ticks": 4161734,
+          "user": 4062500,
+          "vm": 1,
+          "wall_us": 26.0108375
+        }
+      ],
+      "raw": {
+        "bytes": 2150,
+        "sha256": "a947fc041a6a92bbff4dc147668c014259b9e47a2720ad2ce87833dd7fdceed4"
+      },
+      "sequence": 1,
+      "version": 528
+    },
+    {
+      "binary": {
+        "bytes": 4376576,
+        "sha256": "661310fd65c7ab2a3bbe36fa65a3b915fe481c15bb8085ab7db7852c4d7e03b7"
+      },
+      "clips": {
+        "bytes": 1475285,
+        "cases": 8,
+        "reads": 263,
+        "sequence": "fffca0ec47a48f1350008efd79c4c5f38872ebc217e95258334282b158e0fe11",
+        "unique": 263
+      },
+      "cost": [
+        {
+          "actors": 1,
+          "calls": 16000,
+          "hz": 10000000,
+          "kernel": 156250,
+          "peak": 73609216,
+          "process_kernel": 156250,
+          "process_us": 27.34375,
+          "process_user": 4218750,
+          "thread_us": 27.34375,
+          "ticks": 4573442,
+          "user": 4218750,
+          "vm": 0,
+          "wall_us": 28.5840125
+        },
+        {
+          "actors": 2,
+          "calls": 16000,
+          "hz": 10000000,
+          "kernel": 156250,
+          "peak": 76517376,
+          "process_kernel": 156250,
+          "process_us": 24.4140625,
+          "process_user": 3750000,
+          "thread_us": 24.4140625,
+          "ticks": 4520895,
+          "user": 3750000,
+          "vm": 0,
+          "wall_us": 28.25559375
+        },
+        {
+          "actors": 7,
+          "calls": 16000,
+          "hz": 10000000,
+          "kernel": 156250,
+          "peak": 76779520,
+          "process_kernel": 156250,
+          "process_us": 23.4375,
+          "process_user": 3593750,
+          "thread_us": 23.4375,
+          "ticks": 4094791,
+          "user": 3593750,
+          "vm": 0,
+          "wall_us": 25.592443749999997
+        },
+        {
+          "actors": 32,
+          "calls": 16000,
+          "hz": 10000000,
+          "kernel": 156250,
+          "peak": 76967936,
+          "process_kernel": 156250,
+          "process_us": 27.34375,
+          "process_user": 4218750,
+          "thread_us": 27.34375,
+          "ticks": 4907393,
+          "user": 4218750,
+          "vm": 0,
+          "wall_us": 30.67120625
+        },
+        {
+          "actors": 1,
+          "calls": 16000,
+          "hz": 10000000,
+          "kernel": 156250,
+          "peak": 76967936,
+          "process_kernel": 156250,
+          "process_us": 22.4609375,
+          "process_user": 3437500,
+          "thread_us": 22.4609375,
+          "ticks": 3482493,
+          "user": 3437500,
+          "vm": 1,
+          "wall_us": 21.76558125
+        },
+        {
+          "actors": 2,
+          "calls": 16000,
+          "hz": 10000000,
+          "kernel": 156250,
+          "peak": 77111296,
+          "process_kernel": 156250,
+          "process_us": 21.484375,
+          "process_user": 3281250,
+          "thread_us": 21.484375,
+          "ticks": 3663774,
+          "user": 3281250,
+          "vm": 1,
+          "wall_us": 22.8985875
+        },
+        {
+          "actors": 7,
+          "calls": 16000,
+          "hz": 10000000,
+          "kernel": 0,
+          "peak": 77352960,
+          "process_kernel": 0,
+          "process_us": 23.4375,
+          "process_user": 3750000,
+          "thread_us": 23.4375,
+          "ticks": 4192846,
+          "user": 3750000,
+          "vm": 1,
+          "wall_us": 26.205287499999997
+        },
+        {
+          "actors": 32,
+          "calls": 16000,
+          "hz": 10000000,
+          "kernel": 156250,
+          "peak": 77488128,
+          "process_kernel": 156250,
+          "process_us": 33.203125,
+          "process_user": 5156250,
+          "thread_us": 33.203125,
+          "ticks": 5588660,
+          "user": 5156250,
+          "vm": 1,
+          "wall_us": 34.929125
+        }
+      ],
+      "raw": {
+        "bytes": 2210,
+        "sha256": "5ca2b97c3788750bf218f440a21d2dff8edee01d2e39b58f7975314ecde180db"
+      },
+      "sequence": 2,
+      "version": 528
+    },
+    {
+      "binary": {
+        "bytes": 4375552,
+        "sha256": "2650db0deab691c7d040c4f983b86f3622a25d621af6b737dfe565ef686058fd"
+      },
+      "clips": {
+        "bytes": 1475285,
+        "cases": 8,
+        "reads": 263,
+        "sequence": "fffca0ec47a48f1350008efd79c4c5f38872ebc217e95258334282b158e0fe11",
+        "unique": 263
+      },
+      "cost": [
+        {
+          "actors": 1,
+          "calls": 16000,
+          "hz": 10000000,
+          "kernel": 156250,
+          "peak": 73596928,
+          "process_kernel": 156250,
+          "process_us": 125.9765625,
+          "process_user": 20000000,
+          "thread_us": 125.9765625,
+          "ticks": 20576777,
+          "user": 20000000,
+          "vm": 0,
+          "wall_us": 128.60485624999998
+        },
+        {
+          "actors": 2,
+          "calls": 16000,
+          "hz": 10000000,
+          "kernel": 156250,
+          "peak": 76509184,
+          "process_kernel": 156250,
+          "process_us": 129.8828125,
+          "process_user": 20625000,
+          "thread_us": 129.8828125,
+          "ticks": 21093655,
+          "user": 20625000,
+          "vm": 0,
+          "wall_us": 131.83534375
+        },
+        {
+          "actors": 7,
+          "calls": 16000,
+          "hz": 10000000,
+          "kernel": 0,
+          "peak": 76763136,
+          "process_kernel": 0,
+          "process_us": 122.0703125,
+          "process_user": 19531250,
+          "thread_us": 122.0703125,
+          "ticks": 20732925,
+          "user": 19531250,
+          "vm": 0,
+          "wall_us": 129.58078125
+        },
+        {
+          "actors": 32,
+          "calls": 16000,
+          "hz": 10000000,
+          "kernel": 0,
+          "peak": 76951552,
+          "process_kernel": 0,
+          "process_us": 146.484375,
+          "process_user": 23437500,
+          "thread_us": 146.484375,
+          "ticks": 24340378,
+          "user": 23437500,
+          "vm": 0,
+          "wall_us": 152.12736249999998
+        },
+        {
+          "actors": 1,
+          "calls": 16000,
+          "hz": 10000000,
+          "kernel": 156250,
+          "peak": 76951552,
+          "process_kernel": 156250,
+          "process_us": 116.2109375,
+          "process_user": 18437500,
+          "thread_us": 116.2109375,
+          "ticks": 18529869,
+          "user": 18437500,
+          "vm": 1,
+          "wall_us": 115.81168124999999
+        },
+        {
+          "actors": 2,
+          "calls": 16000,
+          "hz": 10000000,
+          "kernel": 0,
+          "peak": 77107200,
+          "process_kernel": 0,
+          "process_us": 128.90625,
+          "process_user": 20625000,
+          "thread_us": 128.90625,
+          "ticks": 21682987,
+          "user": 20625000,
+          "vm": 1,
+          "wall_us": 135.51866875000002
+        },
+        {
+          "actors": 7,
+          "calls": 16000,
+          "hz": 10000000,
+          "kernel": 0,
+          "peak": 77344768,
+          "process_kernel": 0,
+          "process_us": 129.8828125,
+          "process_user": 20781250,
+          "thread_us": 129.8828125,
+          "ticks": 21812721,
+          "user": 20781250,
+          "vm": 1,
+          "wall_us": 136.32950625
+        },
+        {
+          "actors": 32,
+          "calls": 16000,
+          "hz": 10000000,
+          "kernel": 312500,
+          "peak": 77475840,
+          "process_kernel": 312500,
+          "process_us": 145.5078125,
+          "process_user": 22968750,
+          "thread_us": 145.5078125,
+          "ticks": 24278227,
+          "user": 22968750,
+          "vm": 1,
+          "wall_us": 151.73891875
+        }
+      ],
+      "raw": {
+        "bytes": 2204,
+        "sha256": "08b942b4a18026a9ecd18a8279c67e212f95964767cdc7d88e2daf620c36958a"
+      },
+      "sequence": 3,
+      "version": 527
+    }
+  ],
+  "scope": "Controlled all-opposing cohorts. From first timed provider entry through final provider exit. Includes intervening script dispatch and checks. No asset I/O, no actual map, no renderer, no original CPU comparison.",
+  "summary": [
+    {
+      "actors": 1,
+      "after": {
+        "kernel": 78125.0,
+        "peak": 73613312.0,
+        "process_kernel": 78125.0,
+        "process_us": 27.83203125,
+        "process_user": 4375000.0,
+        "thread_us": 27.83203125,
+        "user": 4375000.0,
+        "wall_us": 29.568028124999998
+      },
+      "before": {
+        "kernel": 156250.0,
+        "peak": 73596928.0,
+        "process_kernel": 156250.0,
+        "process_us": 127.44140625,
+        "process_user": 20234375.0,
+        "thread_us": 127.44140625,
+        "user": 20234375.0,
+        "wall_us": 132.76671249999998
+      },
+      "ratio": [
+        0.2196969696969697,
+        0.21705426356589147
+      ],
+      "vm": 0
+    },
+    {
+      "actors": 2,
+      "after": {
+        "kernel": 78125.0,
+        "peak": 76521472.0,
+        "process_kernel": 78125.0,
+        "process_us": 26.85546875,
+        "process_user": 4218750.0,
+        "thread_us": 26.85546875,
+        "user": 4218750.0,
+        "wall_us": 29.11425
+      },
+      "before": {
+        "kernel": 78125.0,
+        "peak": 76509184.0,
+        "process_kernel": 78125.0,
+        "process_us": 126.953125,
+        "process_user": 20234375.0,
+        "thread_us": 126.953125,
+        "user": 20234375.0,
+        "wall_us": 129.1160375
+      },
+      "ratio": [
+        0.23622047244094488,
+        0.18796992481203006
+      ],
+      "vm": 0
+    },
+    {
+      "actors": 7,
+      "after": {
+        "kernel": 156250.0,
+        "peak": 76783616.0,
+        "process_kernel": 156250.0,
+        "process_us": 24.4140625,
+        "process_user": 3750000.0,
+        "thread_us": 24.4140625,
+        "user": 3750000.0,
+        "wall_us": 25.619615624999998
+      },
+      "before": {
+        "kernel": 78125.0,
+        "peak": 76767232.0,
+        "process_kernel": 78125.0,
+        "process_us": 126.46484375,
+        "process_user": 20156250.0,
+        "thread_us": 126.46484375,
+        "user": 20156250.0,
+        "wall_us": 132.693271875
+      },
+      "ratio": [
+        0.19402985074626866,
+        0.192
+      ],
+      "vm": 0
+    },
+    {
+      "actors": 32,
+      "after": {
+        "kernel": 78125.0,
+        "peak": 76969984.0,
+        "process_kernel": 78125.0,
+        "process_us": 27.34375,
+        "process_user": 4296875.0,
+        "thread_us": 27.34375,
+        "user": 4296875.0,
+        "wall_us": 30.246746875
+      },
+      "before": {
+        "kernel": 78125.0,
+        "peak": 76953600.0,
+        "process_kernel": 78125.0,
+        "process_us": 150.390625,
+        "process_user": 23984375.0,
+        "thread_us": 150.390625,
+        "user": 23984375.0,
+        "wall_us": 158.210003125
+      },
+      "ratio": [
+        0.17721518987341772,
+        0.18666666666666668
+      ],
+      "vm": 0
+    },
+    {
+      "actors": 1,
+      "after": {
+        "kernel": 78125.0,
+        "peak": 76969984.0,
+        "process_kernel": 78125.0,
+        "process_us": 20.01953125,
+        "process_user": 3125000.0,
+        "thread_us": 20.01953125,
+        "user": 3125000.0,
+        "wall_us": 20.12825
+      },
+      "before": {
+        "kernel": 156250.0,
+        "peak": 76953600.0,
+        "process_kernel": 156250.0,
+        "process_us": 114.2578125,
+        "process_user": 18125000.0,
+        "thread_us": 114.2578125,
+        "user": 18125000.0,
+        "wall_us": 116.02653749999999
+      },
+      "ratio": [
+        0.1565217391304348,
+        0.19327731092436976
+      ],
+      "vm": 1
+    },
+    {
+      "actors": 2,
+      "after": {
+        "kernel": 78125.0,
+        "peak": 77115392.0,
+        "process_kernel": 78125.0,
+        "process_us": 21.484375,
+        "process_user": 3359375.0,
+        "thread_us": 21.484375,
+        "user": 3359375.0,
+        "wall_us": 22.722868750000004
+      },
+      "before": {
+        "kernel": 0.0,
+        "peak": 77107200.0,
+        "process_kernel": 0.0,
+        "process_us": 122.0703125,
+        "process_user": 19531250.0,
+        "thread_us": 122.0703125,
+        "user": 19531250.0,
+        "wall_us": 128.42914375
+      },
+      "ratio": [
+        0.1864406779661017,
+        0.16666666666666666
+      ],
+      "vm": 1
+    },
+    {
+      "actors": 7,
+      "after": {
+        "kernel": 0.0,
+        "peak": 77355008.0,
+        "process_kernel": 0.0,
+        "process_us": 22.4609375,
+        "process_user": 3593750.0,
+        "thread_us": 22.4609375,
+        "user": 3593750.0,
+        "wall_us": 25.486665625
+      },
+      "before": {
+        "kernel": 234375.0,
+        "peak": 77342720.0,
+        "process_kernel": 234375.0,
+        "process_us": 131.8359375,
+        "process_user": 20859375.0,
+        "thread_us": 131.8359375,
+        "user": 20859375.0,
+        "wall_us": 138.728128125
+      },
+      "ratio": [
+        0.16058394160583941,
+        0.18045112781954886
+      ],
+      "vm": 1
+    },
+    {
+      "actors": 32,
+      "after": {
+        "kernel": 78125.0,
+        "peak": 77492224.0,
+        "process_kernel": 78125.0,
+        "process_us": 29.296875,
+        "process_user": 4609375.0,
+        "thread_us": 29.296875,
+        "user": 4609375.0,
+        "wall_us": 30.46998125
+      },
+      "before": {
+        "kernel": 156250.0,
+        "peak": 77477888.0,
+        "process_kernel": 156250.0,
+        "process_us": 149.4140625,
+        "process_user": 23750000.0,
+        "thread_us": 149.4140625,
+        "user": 23750000.0,
+        "wall_us": 155.81564375
+      },
+      "ratio": [
+        0.16560509554140126,
+        0.22818791946308725
+      ],
+      "vm": 1
+    }
+  ],
+  "warmup": 128
+}

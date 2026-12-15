@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 527,
+  "last_completed_development_iteration": 528,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 463,
+    "completed_iterations_since_anchor": 464,
     "next_full_training_window": [
       70,
       72
@@ -345,6 +345,555 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_sentient_read_cost": {
+    "iteration": 528,
+    "experiment": "E0530",
+    "status": "UNAPPLIED_ONE_PHYSICAL_SENTIENT_READ",
+    "evidence": "evidence/iteration-0528/README.md",
+    "base": "E0529",
+    "source_set": {
+      "bytes": 246507,
+      "sha256": "0a4733b23ce62530b2a495addb75286b9eeec5e5188ae9e04ab883b11d2e2e98"
+    },
+    "internal_game": {
+      "bytes": 4421632,
+      "sha256": "1b595b1362b28e1629d6b6d42b73b01c066bea14cdf414e7132e33be2f1975a4"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 6660608,
+          "sha256": "4471218b6702f640cf0ae117a4fab021f233cbc3da9538d049b69747d3dbda1f"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 5,
+          "C4102": 2070,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "clips": {
+          "bytes": 1475285,
+          "cases": 480,
+          "reads": 263,
+          "sequence": "fffca0ec47a48f1350008efd79c4c5f38872ebc217e95258334282b158e0fe11",
+          "unique": 263
+        },
+        "compile": {
+          "bytes": 662093,
+          "sha256": "6d609bb3ada3af552cfe1cf4cd6e49876ec5bb0957811d4102cfdd1a31f1b01d"
+        },
+        "count": 806,
+        "inputs": {
+          "bytes": 131539,
+          "sha256": "6f870bf61b8a5494582c705bc9fe67b041aea70b87ac72199649ec665af1ad98"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 6744196,
+            "sha256": "1f31f96ae3a4e0433605b5512d628538b98e980ddba3edbfc083f3a2a8f05695"
+          },
+          "gsc_session.obj": {
+            "bytes": 2766685,
+            "sha256": "35a84157702d51f21015a0abc2a87e131e40aa0187b97fcccd099152295a0450"
+          },
+          "life.obj": {
+            "bytes": 352057,
+            "sha256": "1f70ba6bc15429d70c310b27f7760b55f16f1f8f5be3e0f37970705c755d7d65"
+          },
+          "map.obj": {
+            "bytes": 366297,
+            "sha256": "c35dc8363169e67089598a9a6e3c74fcb0aa3b3f6945f2eb08b184be16929d24"
+          },
+          "probe.obj": {
+            "bytes": 8391788,
+            "sha256": "d75a33be6ca45c49a0420db1f1d721f370d097989ccba3c3195ac906a3f49021"
+          },
+          "roster.obj": {
+            "bytes": 2088680,
+            "sha256": "b5615121c3757175bf4a0db3aa5bc7940fe268f1110e47d9537644a05849e37f"
+          }
+        },
+        "output": {
+          "bytes": 174518,
+          "sha256": "e5cc6ede045065306934caf46789d73a191bae72f8482a875b063d40b368e3d9"
+        },
+        "warnings": 2084
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4435456,
+          "sha256": "4e6a9bdcfbe8eeba278c9abfd7748b910a923dcc0e4d9468249ea80cb21fff3f"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 5,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "clips": {
+          "bytes": 1475285,
+          "cases": 480,
+          "reads": 263,
+          "sequence": "fffca0ec47a48f1350008efd79c4c5f38872ebc217e95258334282b158e0fe11",
+          "unique": 263
+        },
+        "compile": {
+          "bytes": 660173,
+          "sha256": "3126378646a04868608e7ea5382ec613b5ef9504c78bbf0dac92fb9c13c782b8"
+        },
+        "count": 806,
+        "inputs": {
+          "bytes": 131539,
+          "sha256": "6f870bf61b8a5494582c705bc9fe67b041aea70b87ac72199649ec665af1ad98"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 2005185,
+            "sha256": "43d840d1e55b659d13c879617067bc85cc2e127bde75cf1788557e7be86a755b"
+          },
+          "gsc_session.obj": {
+            "bytes": 861887,
+            "sha256": "6b60233b45d861dc5ed478bebbcfb2a2cca685f189a4a842770c84f37ca7f766"
+          },
+          "life.obj": {
+            "bytes": 111152,
+            "sha256": "0447c7b5e9391a8818e4faa1e2b13014d6baef494577a2d439b976c786b03795"
+          },
+          "map.obj": {
+            "bytes": 105325,
+            "sha256": "d051b592846d6bb1548135fcbc2f0d5e0a67d2cb105c8fe0ebbab286887a988d"
+          },
+          "probe.obj": {
+            "bytes": 2777324,
+            "sha256": "4cf32688b7d52c3c0787011bc12ce92f3ba3cb19a1580f094614743c5999eacf"
+          },
+          "roster.obj": {
+            "bytes": 643587,
+            "sha256": "f4fa8467470e082289b4a1174167be45e85784851521200b85065593342f7fe9"
+          }
+        },
+        "output": {
+          "bytes": 174518,
+          "sha256": "e5cc6ede045065306934caf46789d73a191bae72f8482a875b063d40b368e3d9"
+        },
+        "warnings": 2080
+      }
+    },
+    "observed": {
+      "accepted": 422,
+      "calls": 474,
+      "copies": 1896,
+      "counts": {
+        "active": 1360,
+        "allocated": 192288,
+        "bindings": 520,
+        "calls": 474,
+        "checks": 4134,
+        "collect": 0,
+        "compared": 2256,
+        "copies": 1896,
+        "fault": 1980,
+        "float": 420,
+        "hold": 52,
+        "injected": 38,
+        "malloc": 6,
+        "ready": 450,
+        "replay": 422,
+        "retired": 18,
+        "rows": 0,
+        "same": 422,
+        "span": 11562352,
+        "wrote": 816
+      },
+      "excluded": {
+        "0": "invalid or retiring owner",
+        "4": "invalid or retiring owner",
+        "191": "more than 32 Actor owners without extra players",
+        "192": "more than 32 Actor owners without extra players",
+        "202": "more than 32 Actor owners without extra players",
+        "203": "more than 32 Actor owners without extra players",
+        "204": "more than 32 Actor owners without extra players",
+        "205": "more than 32 Actor owners without extra players"
+      },
+      "instrumented_tu": 6,
+      "invalid_responses": 8,
+      "live_activation": false,
+      "matched": 398,
+      "measurement": "COST.json isolated player-free Actor group script, 128 warmup + 16000 measured calls per sample, order E0529 E0530 E0530 E0529",
+      "original": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+      "original_interpreter": 60,
+      "original_numeric": 184,
+      "original_rows": 207,
+      "original_undefined": 36,
+      "other_game_objects": 55,
+      "pre_call_denials": 6,
+      "receiver_actor": {
+        "arrays": 0,
+        "bindings": 1,
+        "calls_to_malloc": 0,
+        "compared_bytes": 25280,
+        "map_checks": 8,
+        "r242_comparisons": 5,
+        "ready": 1
+      },
+      "refusals": 52,
+      "risk": "Controlled membership and ownership, signed history. Nonempty path and motion unqualified. No live map acceptance. Cost relates only to the release script loop.",
+      "session_backends": 2,
+      "sessions": 480,
+      "sizes": {
+        "actor": 13768,
+        "entity": 3128,
+        "frame": 32048,
+        "reply": 8,
+        "sentient": 176
+      },
+      "successful_sessions": 414
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1225728,
+      "sha256": "4b21d92727c6b71c5e56ffded3546aaaa571e3e91c30d31392151188c2a03c15"
+    },
+    "internal_engine": {
+      "bytes": 2051584,
+      "sha256": "482a922075302f57fa95f0d4a7c5952d3615d9d517ebb4a9a3739504148c0a32"
+    },
+    "reuse": "Matched E0529 data and 454 previous scenarios. Verified paired E0522 module inputs and three binaries. Reused unchanged object code where applicable.",
+    "controlled": "Session map with separate roster, registered spawner coverage but no BSP Actor records, clock and resource controls. Isolated costs include VM dispatch, not hardware FPS.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": false,
+    "pathfinder_main": false,
+    "next": "NATIVE_MOTION_ANGLE_AND_RETAINED_PATH_OPERANDS",
+    "cost": {
+      "527": {
+        "binary": {
+          "bytes": 4375552,
+          "sha256": "2650db0deab691c7d040c4f983b86f3622a25d621af6b737dfe565ef686058fd"
+        },
+        "count": 485,
+        "inputs": {
+          "bytes": 78049,
+          "sha256": "9dc12b0e26c2a2532d7861d190dc2b04c8dc81f093c2ea11d67d25097e04833b"
+        },
+        "log": {
+          "bytes": 659333,
+          "sha256": "421b185ce0dd36a84b629e651c227f7499100ff24514504b6e038754d97047f3"
+        },
+        "objects": {
+          "map.obj": {
+            "bytes": 47169,
+            "sha256": "1ba3e533471d9c7049b8143654dc6fc1a5e581e33d3ca1647e2a3325fa609e12"
+          },
+          "probe.obj": {
+            "bytes": 2680420,
+            "sha256": "b423c152d94ccf01efb56aa055883f2ed10a49aff082f9b7395d1e6a7c735060"
+          }
+        },
+        "reused": {
+          "clock.obj": {
+            "bytes": 7179,
+            "sha256": "dd11d315d70226ec1cd7162032d8a50f73d9777a562b65b8de5576d3463f4964"
+          },
+          "roster.obj": {
+            "bytes": 641958,
+            "sha256": "d117dd0176efc1ef13a0a62c9c6fb94af61cec08a718bbf316dc27622a3f9e71"
+          }
+        },
+        "warnings": 2077
+      },
+      "528": {
+        "binary": {
+          "bytes": 4376576,
+          "sha256": "661310fd65c7ab2a3bbe36fa65a3b915fe481c15bb8085ab7db7852c4d7e03b7"
+        },
+        "count": 485,
+        "inputs": {
+          "bytes": 78049,
+          "sha256": "993807087fa48aaa3d8c37dd4a64fba4ed86ae2757773b10d81f7142ee1e5260"
+        },
+        "log": {
+          "bytes": 73,
+          "sha256": "d3d74e217ef0fe077b345d837afa2eb875874c60691b059a198fd870cdcef930"
+        },
+        "objects": {
+          "map.obj": {
+            "bytes": 47169,
+            "sha256": "8e3e6c7943c7c18a3bf01dca639d617c5adb8a02ab37861e91afdf73c2ff9f69"
+          },
+          "probe.obj": {
+            "bytes": 2681666,
+            "sha256": "682b07eb5fab84ef0cf47b8423d828beb5b14ff91957220b4fcb0aaa53248712"
+          }
+        },
+        "reused": {
+          "clock.obj": {
+            "bytes": 7179,
+            "sha256": "c47b91792ce65fbe9f4fb9f56c4d77257cfe31748c70c605398528a2cd596b90"
+          },
+          "roster.obj": {
+            "bytes": 642748,
+            "sha256": "44511099a75ccca15747d2d626b80d5fef82707785e75c9d1b828deacdda47e7"
+          }
+        },
+        "warnings": 0
+      },
+      "controls": 454,
+      "generated": {
+        "bytes": 3173,
+        "sha256": "f6a704838745a6cb2d5f84da2367f6c6a1172ca2ca6769aaca307ff3a57da142"
+      },
+      "report": {
+        "bytes": 20975,
+        "sha256": "c88f4ee5243140e29fdb388ec30be1ce37c03715e7d42f6ab48247b7bf409dd9"
+      }
+    },
+    "cost_summary": [
+      {
+        "actors": 1,
+        "after": {
+          "kernel": 78125.0,
+          "peak": 73613312.0,
+          "process_kernel": 78125.0,
+          "process_us": 27.83203125,
+          "process_user": 4375000.0,
+          "thread_us": 27.83203125,
+          "user": 4375000.0,
+          "wall_us": 29.568028124999998
+        },
+        "before": {
+          "kernel": 156250.0,
+          "peak": 73596928.0,
+          "process_kernel": 156250.0,
+          "process_us": 127.44140625,
+          "process_user": 20234375.0,
+          "thread_us": 127.44140625,
+          "user": 20234375.0,
+          "wall_us": 132.76671249999998
+        },
+        "ratio": [
+          0.2196969696969697,
+          0.21705426356589147
+        ],
+        "vm": 0
+      },
+      {
+        "actors": 2,
+        "after": {
+          "kernel": 78125.0,
+          "peak": 76521472.0,
+          "process_kernel": 78125.0,
+          "process_us": 26.85546875,
+          "process_user": 4218750.0,
+          "thread_us": 26.85546875,
+          "user": 4218750.0,
+          "wall_us": 29.11425
+        },
+        "before": {
+          "kernel": 78125.0,
+          "peak": 76509184.0,
+          "process_kernel": 78125.0,
+          "process_us": 126.953125,
+          "process_user": 20234375.0,
+          "thread_us": 126.953125,
+          "user": 20234375.0,
+          "wall_us": 129.1160375
+        },
+        "ratio": [
+          0.23622047244094488,
+          0.18796992481203006
+        ],
+        "vm": 0
+      },
+      {
+        "actors": 7,
+        "after": {
+          "kernel": 156250.0,
+          "peak": 76783616.0,
+          "process_kernel": 156250.0,
+          "process_us": 24.4140625,
+          "process_user": 3750000.0,
+          "thread_us": 24.4140625,
+          "user": 3750000.0,
+          "wall_us": 25.619615624999998
+        },
+        "before": {
+          "kernel": 78125.0,
+          "peak": 76767232.0,
+          "process_kernel": 78125.0,
+          "process_us": 126.46484375,
+          "process_user": 20156250.0,
+          "thread_us": 126.46484375,
+          "user": 20156250.0,
+          "wall_us": 132.693271875
+        },
+        "ratio": [
+          0.19402985074626866,
+          0.192
+        ],
+        "vm": 0
+      },
+      {
+        "actors": 32,
+        "after": {
+          "kernel": 78125.0,
+          "peak": 76969984.0,
+          "process_kernel": 78125.0,
+          "process_us": 27.34375,
+          "process_user": 4296875.0,
+          "thread_us": 27.34375,
+          "user": 4296875.0,
+          "wall_us": 30.246746875
+        },
+        "before": {
+          "kernel": 78125.0,
+          "peak": 76953600.0,
+          "process_kernel": 78125.0,
+          "process_us": 150.390625,
+          "process_user": 23984375.0,
+          "thread_us": 150.390625,
+          "user": 23984375.0,
+          "wall_us": 158.210003125
+        },
+        "ratio": [
+          0.17721518987341772,
+          0.18666666666666668
+        ],
+        "vm": 0
+      },
+      {
+        "actors": 1,
+        "after": {
+          "kernel": 78125.0,
+          "peak": 76969984.0,
+          "process_kernel": 78125.0,
+          "process_us": 20.01953125,
+          "process_user": 3125000.0,
+          "thread_us": 20.01953125,
+          "user": 3125000.0,
+          "wall_us": 20.12825
+        },
+        "before": {
+          "kernel": 156250.0,
+          "peak": 76953600.0,
+          "process_kernel": 156250.0,
+          "process_us": 114.2578125,
+          "process_user": 18125000.0,
+          "thread_us": 114.2578125,
+          "user": 18125000.0,
+          "wall_us": 116.02653749999999
+        },
+        "ratio": [
+          0.1565217391304348,
+          0.19327731092436976
+        ],
+        "vm": 1
+      },
+      {
+        "actors": 2,
+        "after": {
+          "kernel": 78125.0,
+          "peak": 77115392.0,
+          "process_kernel": 78125.0,
+          "process_us": 21.484375,
+          "process_user": 3359375.0,
+          "thread_us": 21.484375,
+          "user": 3359375.0,
+          "wall_us": 22.722868750000004
+        },
+        "before": {
+          "kernel": 0.0,
+          "peak": 77107200.0,
+          "process_kernel": 0.0,
+          "process_us": 122.0703125,
+          "process_user": 19531250.0,
+          "thread_us": 122.0703125,
+          "user": 19531250.0,
+          "wall_us": 128.42914375
+        },
+        "ratio": [
+          0.1864406779661017,
+          0.16666666666666666
+        ],
+        "vm": 1
+      },
+      {
+        "actors": 7,
+        "after": {
+          "kernel": 0.0,
+          "peak": 77355008.0,
+          "process_kernel": 0.0,
+          "process_us": 22.4609375,
+          "process_user": 3593750.0,
+          "thread_us": 22.4609375,
+          "user": 3593750.0,
+          "wall_us": 25.486665625
+        },
+        "before": {
+          "kernel": 234375.0,
+          "peak": 77342720.0,
+          "process_kernel": 234375.0,
+          "process_us": 131.8359375,
+          "process_user": 20859375.0,
+          "thread_us": 131.8359375,
+          "user": 20859375.0,
+          "wall_us": 138.728128125
+        },
+        "ratio": [
+          0.16058394160583941,
+          0.18045112781954886
+        ],
+        "vm": 1
+      },
+      {
+        "actors": 32,
+        "after": {
+          "kernel": 78125.0,
+          "peak": 77492224.0,
+          "process_kernel": 78125.0,
+          "process_us": 29.296875,
+          "process_user": 4609375.0,
+          "thread_us": 29.296875,
+          "user": 4609375.0,
+          "wall_us": 30.46998125
+        },
+        "before": {
+          "kernel": 156250.0,
+          "peak": 77477888.0,
+          "process_kernel": 156250.0,
+          "process_us": 149.4140625,
+          "process_user": 23750000.0,
+          "thread_us": 149.4140625,
+          "user": 23750000.0,
+          "wall_us": 155.81564375
+        },
+        "ratio": [
+          0.16560509554140126,
+          0.22818791946308725
+        ],
+        "vm": 1
+      }
+    ]
   },
   "latest_sentient_distance": {
     "iteration": 527,
