@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 543,
+  "last_completed_development_iteration": 544,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 479,
+    "completed_iterations_since_anchor": 480,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,19 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 544,
+    "experiment": "E0546",
+    "status": "ORIGINAL_ROOT_ENTERED_LOADER_PLAYER_HEALTH_REFUSED",
+    "map_loaded": true,
+    "original_script_started": true,
+    "loader_effect_seen": true,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "Placed actor returned and 99 entity hooks completed. The original Pathfinder root called _load and emitted its star. Reading health on slot 0 was incorrectly refused by an Actor-only owner at line 51.",
+    "evidence": "evidence/iteration-0544/ENTRY.json"
+  },
+  "pathfinder_start_e0545": {
     "iteration": 543,
     "experiment": "E0545",
     "status": "GRAPH_PUBLISHED_R77_ENTITY_HOOK_CAPACITY_REFUSAL",
@@ -400,6 +413,197 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_actor_hook_order": {
+    "iteration": 544,
+    "experiment": "E0546",
+    "status": "UNAPPLIED_COMPLETE_HOOKS_ORIGINAL_ROOT_ENTERED_LOADER_PLAYER_HEALTH_REFUSED",
+    "evidence": "evidence/iteration-0544/README.md",
+    "base": "E0545",
+    "source_set": {
+      "bytes": 246638,
+      "sha256": "c7b35420112e2f3deb6a0b86c6f7830fa9af488a0f806bdb326075dd66123b9b"
+    },
+    "internal_game": {
+      "bytes": 4463616,
+      "sha256": "ccf9d24d012d15fa4e59680108668f063def62957fc02418b2b897bf60579af1"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 6597120,
+          "sha256": "535dc714ec4a1d280b80742f39584f5f2f4420e7db1e6165c8f37217c5a552b8"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 7,
+          "C4102": 2070,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 663131,
+          "sha256": "0f3982bcc75e2dc222004d3b4e75143e354fb576241d073c78fdaaf1243171dd"
+        },
+        "count": 801,
+        "inputs": {
+          "bytes": 130972,
+          "sha256": "b20fc9ec8786b100144b2b59573db8f36a681e5a77007388703690f3889f8a8a"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 6791449,
+            "sha256": "b08a6a1b8d3e44c1598ea258328a53cbf0795ecf6cb5f931b0fe8ae5acdcd325"
+          },
+          "gsc_session.obj": {
+            "bytes": 2808700,
+            "sha256": "a6a0730d0aa3cd8d8c69f88df221f94139a751d172a402794a0dde4aad50ed50"
+          },
+          "life.obj": {
+            "bytes": 351567,
+            "sha256": "3c635079e8ef09327260073981b22118910a67e000ebf904cab46ba9f9d922fa"
+          },
+          "map.obj": {
+            "bytes": 101860,
+            "sha256": "790c8d59aafe018d122b1affd639e5202c336f5b973ed0adfbccbe704aa047ca"
+          },
+          "probe.obj": {
+            "bytes": 8129901,
+            "sha256": "70ff2be7f647d953a2f996a62c183740c2a4d3869adc42862e142f17b0dd672e"
+          },
+          "roster.obj": {
+            "bytes": 2211859,
+            "sha256": "c5c773a72765247dbb040d9416b9176680f5b9afcad1003eef05004f17d0a824"
+          }
+        },
+        "output": {
+          "bytes": 13202,
+          "sha256": "8abd2457890de92e802547748d3cde43f9efd56ba41fe49c3a4b74e089567ea4"
+        },
+        "warnings": 2086
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4390912,
+          "sha256": "3b122afaac122b8174119a72e707efe9c4e23aed800433b0d73263f33b3ceb5a"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 7,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 661211,
+          "sha256": "e0128cc34810784e6988b44fef02dd62ed89565b0100cb212db53af9aa9f3b73"
+        },
+        "count": 801,
+        "inputs": {
+          "bytes": 130972,
+          "sha256": "b20fc9ec8786b100144b2b59573db8f36a681e5a77007388703690f3889f8a8a"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 2020233,
+            "sha256": "4f7ee51763f9020134aa69e23302dcc0952bd5cab6b94d632e416ca7f4fb0829"
+          },
+          "gsc_session.obj": {
+            "bytes": 870532,
+            "sha256": "d88f53e866acdef078349832d79c15cd42ae31c44667e3977cc169c42126ba4d"
+          },
+          "life.obj": {
+            "bytes": 110873,
+            "sha256": "f6c9c588fea8846e99d6f0d83375c4cfb208c3b5e57166bf7c602d9a99907838"
+          },
+          "map.obj": {
+            "bytes": 27413,
+            "sha256": "1d8cd6888a5cebcd7df5a914d555966f696e6e5d463e074a7f7bd1b93da4eda5"
+          },
+          "probe.obj": {
+            "bytes": 2680130,
+            "sha256": "52e047f799caf7d1320bc32b2a29db477280670089a6a582f78dbe59872ae0c7"
+          },
+          "roster.obj": {
+            "bytes": 684653,
+            "sha256": "a753db15f143b28cab4ca3a1bafa8c551b77f216bc8abcdcaa73b5f8d7da5812"
+          }
+        },
+        "output": {
+          "bytes": 13202,
+          "sha256": "8abd2457890de92e802547748d3cde43f9efd56ba41fe49c3a4b74e089567ea4"
+        },
+        "warnings": 2082
+      }
+    },
+    "observed": {
+      "adversarial": 24,
+      "calls": 38,
+      "instrumented_tu": 6,
+      "live_activation": false,
+      "original": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+      "original_hooks": 2181,
+      "original_maps": 33,
+      "other_game_objects": 55,
+      "risk": "The original executes the resource pass with supplied slot classes, script handles and release sink. GAME uses a real reversed spawner registry, a placed actor and short scripts on both VM paths. Slot assignment, emitted markers and callback faults are controlled. No actual map launch in these components or proof of arbitrary concurrent actors.",
+      "totals": {
+        "finished": 16,
+        "hooks": 2964,
+        "partial": 916,
+        "refusals": 22
+      }
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1225728,
+      "sha256": "4b21d92727c6b71c5e56ffded3546aaaa571e3e91c30d31392151188c2a03c15"
+    },
+    "internal_engine": {
+      "bytes": 2051584,
+      "sha256": "482a922075302f57fa95f0d4a7c5952d3615d9d517ebb4a9a3739504148c0a32"
+    },
+    "reuse": "Six E0522 target input sets and three paired binary hashes verified.",
+    "controlled": "The original slot loop uses controlled script handles. GAME uses a reversed spawner registry and real Session on short scripts. A separate direct run confirmed the 99 hooks and the original loader effect.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": true,
+    "map_start_returned": false,
+    "next": "Separate the original player health owner from Actor dispatch and check the first stable script effect before the natural chain.",
+    "isolated_pathfinder": {
+      "status": "PREFIX_COMPLETE_ROOT_ENTERED_LOADER_PLAYER_HEALTH_REFUSED",
+      "checks": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "marker": {
+        "line": 2005,
+        "marker": "[GSC R77] start failed: line 51: native field read refused: native field read requires a current owned actor in a ready map (field=health slot=0) [maps/_load::main/8964] [maps/pathfinder::main/3425]"
+      },
+      "game_observed": true,
+      "cgame_observed": true
+    }
   },
   "latest_v7_placement": {
     "iteration": 543,
