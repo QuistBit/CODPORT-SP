@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0521. Подтверждён получатель level.player в четырёх одиночных местах giveMaxAmmo. Источник отказа при подготовке программы не доказывает действие NPC. [E0521](../native-game-runtime/evidence/iteration-0519/README.md)
+
 E0520. Общий банк загрузил в Pathfinder 782 клипа и 889 меток. Реальная подготовка VM остановилась на maps/_spawner:1404. [E0520](../native-game-runtime/evidence/iteration-0518/README.md)
 
 E0519. Команды Actor и сценарной сущности проверены на двух VM. Адресный запуск остановился на этапе ранней загрузки клипов после номера 241. Подготовка VM не достигнута. [E0519](../native-game-runtime/evidence/iteration-0517/README.md)
