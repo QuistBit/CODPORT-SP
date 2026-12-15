@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0547. Общий хост разделяет владельцев полей здоровья игрока и Actor. Вызов карты прошёл прежний отказ и достиг установки модели рук. [E0547](../native-game-runtime/evidence/iteration-0545/README.md)
+
 E0546. Стартовые вызовы aitype проверены на данных 33 карт. В игре завершились все 99 вызовов Pathfinder. После этого исходный сценарий дошёл до обращения к health игрока. [E0546](../native-game-runtime/evidence/iteration-0544/README.md)
 
 E0545. В адресном запуске граф Pathfinder опубликован до игрока. Есть 1057 узлов, 5655 связей и 8 ссылок Begin. Старт затем прерван при сборе сущностей, для которых нужны вызовы при инициализации. [E0545](../native-game-runtime/evidence/iteration-0543/README.md)

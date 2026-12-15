@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 544,
+  "last_completed_development_iteration": 545,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 480,
+    "completed_iterations_since_anchor": 481,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,19 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 545,
+    "experiment": "E0547",
+    "status": "PLAYER_FIELDS_PASSED_LOADOUT_VIEWMODEL_REFUSED",
+    "map_loaded": true,
+    "original_script_started": true,
+    "loader_effect_seen": true,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "The loader reached its actual map-name print after the health assignment. The American loadout thread refused setViewmodel at line 648.",
+    "evidence": "evidence/iteration-0545/ENTRY.json"
+  },
+  "pathfinder_start_e0546": {
     "iteration": 544,
     "experiment": "E0546",
     "status": "ORIGINAL_ROOT_ENTERED_LOADER_PLAYER_HEALTH_REFUSED",
@@ -413,6 +426,195 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_player_field_owner": {
+    "iteration": 545,
+    "experiment": "E0547",
+    "status": "UNAPPLIED_PLAYER_FIELDS_PASSED_LOADOUT_VIEWMODEL_REFUSED",
+    "evidence": "evidence/iteration-0545/README.md",
+    "base": "E0546",
+    "source_set": {
+      "bytes": 246638,
+      "sha256": "7213d8495ff4429756ce99d0d21c0b723f71c2bf8a238a7d2b0bbc007dbacaa8"
+    },
+    "internal_game": {
+      "bytes": 4464640,
+      "sha256": "2820daf477dc7f7057170896e7ad22ae5b57bb5f0f6b74215228477d04e3c6a5"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 6606848,
+          "sha256": "217530be85f27257c76e68ff5df1b713b14ab44e38a7fd2472e80a01bfeba2b5"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 7,
+          "C4102": 2070,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 663131,
+          "sha256": "6555da3c6438c8e9df5c9b71fb625c0d644fe6c26ca7c2ea1246ac6a17ec7776"
+        },
+        "count": 821,
+        "inputs": {
+          "bytes": 134187,
+          "sha256": "f6e15545a0364a8831e248bd56aee0b87c26735e222c8a2e63e04f471c089743"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 6791449,
+            "sha256": "b08a6a1b8d3e44c1598ea258328a53cbf0795ecf6cb5f931b0fe8ae5acdcd325"
+          },
+          "gsc_session.obj": {
+            "bytes": 2808700,
+            "sha256": "a6a0730d0aa3cd8d8c69f88df221f94139a751d172a402794a0dde4aad50ed50"
+          },
+          "life.obj": {
+            "bytes": 351569,
+            "sha256": "97e53f7e0fec0820d080ecc516537cd0997f2f14b84a908fa5b59c253c491e10"
+          },
+          "map.obj": {
+            "bytes": 106630,
+            "sha256": "7b0f69a9d38b14e2d30b579b878ee4e8df2dba1316b5de2b82e40585f399b4a9"
+          },
+          "probe.obj": {
+            "bytes": 8166126,
+            "sha256": "6188b5b98b548e1af4e5e23782adab8aced879e12799b9d6ef37e498684a3f47"
+          },
+          "roster.obj": {
+            "bytes": 2211327,
+            "sha256": "c6f97dfc8fbd8f402be29cb02dfdd7d1eb61b15a5d86e71cc9baffb72d21db8d"
+          }
+        },
+        "output": {
+          "bytes": 12516,
+          "sha256": "7dc78b07c472de27731b7ad267bc62591e50431066052692d037d6f22df25989"
+        },
+        "warnings": 2086
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4396032,
+          "sha256": "9cda8dea058669cc6baa6ced3b6a4744cfa128422edf4cb7720bdf1ccee04ab1"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 7,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 661211,
+          "sha256": "79e47095ac8923bb2499d13d63dfdabe4fd6d73aa0c2472b2a0d893ef9a082e2"
+        },
+        "count": 821,
+        "inputs": {
+          "bytes": 134187,
+          "sha256": "f6e15545a0364a8831e248bd56aee0b87c26735e222c8a2e63e04f471c089743"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 2020233,
+            "sha256": "4f7ee51763f9020134aa69e23302dcc0952bd5cab6b94d632e416ca7f4fb0829"
+          },
+          "gsc_session.obj": {
+            "bytes": 870532,
+            "sha256": "d88f53e866acdef078349832d79c15cd42ae31c44667e3977cc169c42126ba4d"
+          },
+          "life.obj": {
+            "bytes": 110873,
+            "sha256": "25a93edec6257bc19c9f7654493db2ecd2e0fd26896a78ab82590de4b485c75f"
+          },
+          "map.obj": {
+            "bytes": 28692,
+            "sha256": "580c81b981ba07046283224a483421855ee72dec0a0843deb144082b8547cac5"
+          },
+          "probe.obj": {
+            "bytes": 2694349,
+            "sha256": "114b29091eccaaadc3a9a9c2ec1577875ab222eec05c582dd4c8c71c3ea23902"
+          },
+          "roster.obj": {
+            "bytes": 684303,
+            "sha256": "d59e5ed80ceb702807ff24eedf8667bd2134681f63d088145e8ba1b3d14c0696"
+          }
+        },
+        "output": {
+          "bytes": 12516,
+          "sha256": "7dc78b07c472de27731b7ad267bc62591e50431066052692d037d6f22df25989"
+        },
+        "warnings": 2082
+      }
+    },
+    "observed": {
+      "calls": 22,
+      "instrumented_tu": 6,
+      "live_activation": false,
+      "original": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+      "original_fields": 144,
+      "other_game_objects": 55,
+      "risk": "The original enters both entity field dispatchers with a controlled integer source and script/warning sink. A real GAME player lifetime and placed actor use the common host on both Session paths. Map receipt, lookup, program and faults are controlled. Earlier accepted Training wrapper and restore remain separate.",
+      "totals": {
+        "completed": 4,
+        "guards": 34,
+        "refused": 18,
+        "transactions": 288
+      }
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1225728,
+      "sha256": "4b21d92727c6b71c5e56ffded3546aaaa571e3e91c30d31392151188c2a03c15"
+    },
+    "internal_engine": {
+      "bytes": 2051584,
+      "sha256": "482a922075302f57fa95f0d4a7c5952d3615d9d517ebb4a9a3739504148c0a32"
+    },
+    "reuse": "Six E0522 target input sets, three paired binaries and both VM object pairs from E0546 verified.",
+    "controlled": "The original field dispatchers use controlled int input. The mixed host tests use supplied script sources, map certificate and lookup. Actual loader progress is recorded separately.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": true,
+    "map_start_returned": false,
+    "next": "Locate the first failed setViewmodel transaction at the player lifetime, registration phase or resource boundary. Prove a common repair before repeating startup.",
+    "isolated_pathfinder": {
+      "status": "PLAYER_FIELDS_PASSED_LOADOUT_VIEWMODEL_REFUSED",
+      "checks": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "marker": {
+        "line": 2012,
+        "marker": "[GSC R77] start failed: line 648: player native refused: setViewmodel lost its player, slot, map phase or loaded model [maps/_loadout::setup_american/14885]"
+      },
+      "game_observed": true,
+      "cgame_observed": true
+    }
   },
   "latest_actor_hook_order": {
     "iteration": 544,
