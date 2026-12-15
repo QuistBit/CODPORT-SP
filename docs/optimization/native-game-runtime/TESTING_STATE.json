@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 521,
+  "last_completed_development_iteration": 522,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 457,
+    "completed_iterations_since_anchor": 458,
     "next_full_training_window": [
       70,
       72
@@ -323,6 +323,182 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_map_vehicle_handoff": {
+    "iteration": 522,
+    "experiment": "E0524",
+    "status": "UNAPPLIED_MAP_VEHICLE_SCRIPT_HANDOFF_AND_BODY_LIFETIME",
+    "evidence": "evidence/iteration-0522/README.md",
+    "base": "E0523",
+    "source_set": {
+      "bytes": 246505,
+      "sha256": "29cf963e57a82b86693f1c67f2fa1f66c5e3fa8205279bc4cb1437671d03261a"
+    },
+    "internal_game": {
+      "bytes": 4414464,
+      "sha256": "47426b9ee643810e94bcd9b8f136adf11f200ab82d806d92c01b2ebd0a0845f1"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 6649344,
+          "sha256": "bf715ae648d8de6762ac162a0807035bd492d37c5a352552d391fb2e56a1db49"
+        },
+        "by_code": {
+          "C4005": 2,
+          "C4090": 2,
+          "C4101": 6,
+          "C4102": 2070,
+          "C4244": 2,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 661986,
+          "sha256": "c46de4be0cab9d741c020632f2d8546be25a4121520e55f1060c10aaead3a5e8"
+        },
+        "count": 886,
+        "inputs": {
+          "bytes": 145335,
+          "sha256": "87d36c6f5c5135b7eafe57938f10752aaab8dd1b23b4d29f6b562e30ec9dfaf5"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 6730641,
+            "sha256": "c8310d3e46aa3dd28de4b4cc0ee2ad22ea9d468f43c7bd8cd5e779873f2609db"
+          },
+          "gsc_session.obj": {
+            "bytes": 2756304,
+            "sha256": "4c56e10b78fb63152004f84b5fa0ccb4cbcccd6ac8286c6a926df13c5f1fdd05"
+          },
+          "life.obj": {
+            "bytes": 7977620,
+            "sha256": "dce396326b124a4c11c8af279342590ba4671a1a574eb0d070f616f31b847c99"
+          },
+          "map.obj": {
+            "bytes": 80273,
+            "sha256": "be23e336459fa950243355d0f6370f5775823063d6f04f14c8a24e20dc6faee3"
+          },
+          "probe.obj": {
+            "bytes": 3516562,
+            "sha256": "1f7535db478aeaf105d3a6c6543764c29e03af0359518833934fd5d0c9134118"
+          }
+        },
+        "output": {
+          "bytes": 5962,
+          "sha256": "8afa1115ce1bdaa45ff7a761b6466f4ccd122d4f5df3f95a76ed4bd629f5b520"
+        },
+        "warnings": 2088
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4347392,
+          "sha256": "f12362c5d2ff9780d14035f76c05898bf79d360996d2015029515cafc5100e86"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4101": 4,
+          "C4244": 2
+        },
+        "compile": {
+          "bytes": 2887,
+          "sha256": "6ebdae5d2ff072aba9fd5d45db13ab921d3c3f9b467fa1a44003b6ab1339f41c"
+        },
+        "count": 886,
+        "inputs": {
+          "bytes": 145335,
+          "sha256": "87d36c6f5c5135b7eafe57938f10752aaab8dd1b23b4d29f6b562e30ec9dfaf5"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 2000625,
+            "sha256": "9e35d0d68ffbbdb7460391410bbda900d72a83c7cd94a191f32dbbfd2a059826"
+          },
+          "gsc_session.obj": {
+            "bytes": 857801,
+            "sha256": "36c5cb854b8ac8ca3bba0f4d07e0c290eec82cb5132d2059c63cfbda5c2c90e9"
+          },
+          "life.obj": {
+            "bytes": 2628564,
+            "sha256": "0a742d35ee9e6fae309ec9480cf318ba45e70e50ef627acbb57166149f180095"
+          },
+          "map.obj": {
+            "bytes": 23717,
+            "sha256": "a00f70e964236d0c46b0bb2721e31c286a9cd30c52b67066ad9c9912eaffaccb"
+          },
+          "probe.obj": {
+            "bytes": 1177976,
+            "sha256": "9c2215518bc909ac4899ffbf11b9a1da054a603930a927d52b8173d65a461db2"
+          }
+        },
+        "output": {
+          "bytes": 5962,
+          "sha256": "8afa1115ce1bdaa45ff7a761b6466f4ccd122d4f5df3f95a76ed4bd629f5b520"
+        },
+        "warnings": 7
+      }
+    },
+    "observed": {
+      "body_bytes": 56,
+      "calls": 72,
+      "cleanup_manual": 24,
+      "cleanup_map": 24,
+      "conversions": 48,
+      "copied_or_fake": 124,
+      "deadline_delta": 50,
+      "injected": 20,
+      "instrumented_tu": 5,
+      "live_activation": false,
+      "ordinary_delete": 4,
+      "original": {
+        "bytes": 737280,
+        "sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577"
+      },
+      "original_conversions": 12,
+      "original_flows": 4,
+      "other_game_objects": 56,
+      "physical_slots": 1024,
+      "real_vehicle_factory": true,
+      "replay": 48,
+      "risk": "Controlled definition, model, geometry, link and world. Original scheduler clock controlled. No rendering, savegame, live controller or complete subsequent corpse script qualification.",
+      "script_reservation_bytes": 4096,
+      "second_spawn": 24,
+      "selected_intercepts": 140,
+      "session_backends": 2,
+      "sessions": 72,
+      "vm_scope": true
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1225728,
+      "sha256": "4b21d92727c6b71c5e56ffded3546aaaa571e3e91c30d31392151188c2a03c15"
+    },
+    "internal_engine": {
+      "bytes": 2051584,
+      "sha256": "482a922075302f57fa95f0d4a7c5952d3615d9d517ebb4a9a3739504148c0a32"
+    },
+    "reuse": "Verified all six reused E0522 input sets and three paired binary hashes.",
+    "controlled": "Original definitions, geometry, link service, scheduler clock, symbols and port world are controlled. No rendering, savegame, live controller or complete subsequent corpse script qualification.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": false,
+    "pathfinder_main": false,
+    "next": "MAP_TURRET_COMMANDS_AND_EVENT_PUBLICATION"
   },
   "latest_map_vehicle_controls": {
     "iteration": 521,
