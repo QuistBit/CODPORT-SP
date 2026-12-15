@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 526,
+  "last_completed_development_iteration": 527,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 462,
+    "completed_iterations_since_anchor": 463,
     "next_full_training_window": [
       70,
       72
@@ -345,6 +345,238 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_sentient_distance": {
+    "iteration": 527,
+    "experiment": "E0529",
+    "status": "UNAPPLIED_SENTIENT_DISTANCE_TYPED_RESULT",
+    "evidence": "evidence/iteration-0527/README.md",
+    "base": "E0528",
+    "source_set": {
+      "bytes": 246507,
+      "sha256": "c268100b08b5a165e43eedaa07b88a9d214ac0669b71cde9c1781848f85d262b"
+    },
+    "internal_game": {
+      "bytes": 4420608,
+      "sha256": "86e59ab993bb8550baac273f2e6c50217d17bdba5b3e2991a83d80569ecfa435"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 6650368,
+          "sha256": "2574ea9e784770818f5e382ef64a13f3d4fc3035d786c20f25d2ad3b0f0420b4"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 11,
+          "C4102": 2070,
+          "C4244": 2,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "clips": {
+          "bytes": 1475285,
+          "cases": 454,
+          "reads": 263,
+          "sequence": "fffca0ec47a48f1350008efd79c4c5f38872ebc217e95258334282b158e0fe11",
+          "unique": 263
+        },
+        "compile": {
+          "bytes": 665267,
+          "sha256": "f32093421b06cce9c5d4c54190500204182a0169e7784d1aaa449114b6fbcaa5"
+        },
+        "count": 806,
+        "inputs": {
+          "bytes": 131539,
+          "sha256": "57378358e34d59fbc3763da13fc0300ea8db76726722bab6b7cada062eeea3ff"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 6743115,
+            "sha256": "1aaed6e2171affee7cf33ef8298cb176d1a67b88fffee946bd491f46f9c1d069"
+          },
+          "gsc_session.obj": {
+            "bytes": 2764675,
+            "sha256": "0cb835ccfd830a9574924c2b8bb1e8e601d1e6ad5b527b4525747a02b47c4436"
+          },
+          "life.obj": {
+            "bytes": 352057,
+            "sha256": "c0bbe46d52bac93e3999beb54097d2402415d9b3880c22fef0dd8efa9a79e36e"
+          },
+          "map.obj": {
+            "bytes": 355989,
+            "sha256": "92e494d7235f3ef55724b6792a5a3ea36c23388950ba058d856f3fb346e19a16"
+          },
+          "probe.obj": {
+            "bytes": 8363410,
+            "sha256": "018aa8c44bc41c155b84e9ce3a3f20e7d3acac46567d2bb5af6b7521d804675a"
+          },
+          "roster.obj": {
+            "bytes": 2086380,
+            "sha256": "d4cc96be57433fd3f90f9f09d47eb4f069ebf3cdaaf9d0e9978ab785c54c9a40"
+          }
+        },
+        "output": {
+          "bytes": 166440,
+          "sha256": "cc917a4ae986438056fbb8059cbc26c7aaf1e1141b569634958885523d8f6016"
+        },
+        "warnings": 2092
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4430336,
+          "sha256": "c5825a4c1a22affa660d132e64bbed8da2cb6645a229f311a63f614445559584"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 11,
+          "C4102": 2070,
+          "C4244": 2,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "clips": {
+          "bytes": 1475285,
+          "cases": 454,
+          "reads": 263,
+          "sequence": "fffca0ec47a48f1350008efd79c4c5f38872ebc217e95258334282b158e0fe11",
+          "unique": 263
+        },
+        "compile": {
+          "bytes": 663347,
+          "sha256": "4a1c30ce0d439c13e18d10075935504455987f2344261e74b93e0a7af5f304bf"
+        },
+        "count": 806,
+        "inputs": {
+          "bytes": 131539,
+          "sha256": "57378358e34d59fbc3763da13fc0300ea8db76726722bab6b7cada062eeea3ff"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 2004818,
+            "sha256": "48459d29de2384dcbfbe4b38db0ccc7adee41cc7da85330d019d9c3e3613e429"
+          },
+          "gsc_session.obj": {
+            "bytes": 861287,
+            "sha256": "b9c535566758315ca67ea4b6c5fbe1dacf9ba5b8166f3857f9a66d4811b4437c"
+          },
+          "life.obj": {
+            "bytes": 111152,
+            "sha256": "855c8e07d4d7c9d9d13c1e62969eab2c8aa2cfab75d617510dd13fb5b0bfba61"
+          },
+          "map.obj": {
+            "bytes": 102363,
+            "sha256": "cdef973844a6fd4ebed5c13c01d66bebcd2ca5553485e4a0976c2ecb16b1ce0f"
+          },
+          "probe.obj": {
+            "bytes": 2768657,
+            "sha256": "c89a0af2f83762684e0fdbd3d5cf85d3ee989f0e4d6cd83959e5a518c374e40a"
+          },
+          "roster.obj": {
+            "bytes": 642797,
+            "sha256": "ee53f45fdc50d32bfb79ed2980ec5eebe5ad23bd784caac47ca0e9c75b21bd96"
+          }
+        },
+        "output": {
+          "bytes": 166440,
+          "sha256": "cc917a4ae986438056fbb8059cbc26c7aaf1e1141b569634958885523d8f6016"
+        },
+        "warnings": 2088
+      }
+    },
+    "observed": {
+      "accepted": 418,
+      "calls": 448,
+      "copies": 1792,
+      "counts": {
+        "active": 1308,
+        "allocated": 14404096,
+        "bindings": 10794,
+        "calls": 448,
+        "checks": 82458,
+        "collect": 1696,
+        "compared": 27682,
+        "copies": 1792,
+        "fault": 914,
+        "float": 416,
+        "hold": 30,
+        "injected": 16,
+        "malloc": 448,
+        "ready": 2544,
+        "replay": 418,
+        "retired": 18,
+        "rows": 4672,
+        "same": 418,
+        "span": 139662832,
+        "wrote": 790
+      },
+      "excluded": {
+        "0": "invalid or retiring owner",
+        "4": "invalid or retiring owner",
+        "191": "more than 32 Actor owners without extra players",
+        "192": "more than 32 Actor owners without extra players",
+        "202": "more than 32 Actor owners without extra players",
+        "203": "more than 32 Actor owners without extra players",
+        "204": "more than 32 Actor owners without extra players",
+        "205": "more than 32 Actor owners without extra players"
+      },
+      "instrumented_tu": 6,
+      "invalid_responses": 8,
+      "live_activation": false,
+      "matched": 398,
+      "original": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+      "original_interpreter": 60,
+      "original_numeric": 184,
+      "original_rows": 207,
+      "original_undefined": 36,
+      "other_game_objects": 55,
+      "pre_call_denials": 6,
+      "refusals": 30,
+      "risk": "Controlled membership and ownership, signed history. Nonempty path and motion unqualified. No live map acceptance or timing claims.",
+      "session_backends": 2,
+      "sessions": 454,
+      "sizes": {
+        "actor": 13768,
+        "entity": 3128,
+        "frame": 32152,
+        "reply": 8,
+        "sentient": 176
+      },
+      "successful_sessions": 410
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1225728,
+      "sha256": "4b21d92727c6b71c5e56ffded3546aaaa571e3e91c30d31392151188c2a03c15"
+    },
+    "internal_engine": {
+      "bytes": 2051584,
+      "sha256": "482a922075302f57fa95f0d4a7c5952d3615d9d517ebb4a9a3739504148c0a32"
+    },
+    "reuse": "Checked all six E0522 input sets and three paired binaries. Original matrix E0528 reused for supported owners.",
+    "controlled": "Synthetic VM callers, actual host, controlled start, census and roster. 199 of 207 original cases paired in both VMs. Real map, nonempty path and motion not qualified.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": false,
+    "pathfinder_main": false,
+    "next": "SINGLE_ROSTER_BORROW_AND_EXPRESSION_COVERAGE"
   },
   "latest_sentient_ignore_word": {
     "iteration": 526,

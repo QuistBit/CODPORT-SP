@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0529. У наблюдателя восстановлено разделение знакового времени и текущей цели для GetClosestEnemySqDist. Интерпретатор оригинала подтвердил отсутствие значения для нейтральной команды. Проверены 454 сеанса на режим. Карта ещё не принята. [E0529](../native-game-runtime/evidence/iteration-0527/README.md)
+
 E0528. Установлен порядок фильтров GetClosestEnemySqDist и роль истории при повторном выделении. Кандидат подключает общее поле ignoreme на срок жизни Sentient. Результат самой функции в порте ещё не включён. [E0528](../native-game-runtime/evidence/iteration-0526/README.md)
 
 E0527. Кандидат связывает команду с записью объекта в обеих формах создания. Запуск Pathfinder дошёл до непривязанного выражения GetClosestEnemySqDist на строке 80. [E0527](../native-game-runtime/evidence/iteration-0525/README.md)
