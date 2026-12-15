@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 542,
+  "last_completed_development_iteration": 543,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 478,
+    "completed_iterations_since_anchor": 479,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,17 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 543,
+    "experiment": "E0545",
+    "status": "GRAPH_PUBLISHED_R77_ENTITY_HOOK_CAPACITY_REFUSAL",
+    "map_loaded": true,
+    "original_script_started": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "The pre-player graph published 1057 nodes, 5655 links and eight Begin references. The prepared-start path then refused the complete actor prefix entity hook collection at the current 32-entry limit. No map main effect established.",
+    "evidence": "evidence/iteration-0543/ENTRY.json"
+  },
+  "pathfinder_start_e0540": {
     "iteration": 538,
     "experiment": "E0540",
     "status": "UNAPPLIED_DIRECT_PREPLAYER_WORLD_ITEM_HEALTH_137",
@@ -389,6 +400,220 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_v7_placement": {
+    "iteration": 543,
+    "experiment": "E0545",
+    "status": "UNAPPLIED_V7_SCOPED_PLACEMENT_GRAPH_PUBLISHED_R77_ENTITY_HOOK_LIMIT",
+    "evidence": "evidence/iteration-0543/README.md",
+    "base": "E0544",
+    "source_set": {
+      "bytes": 246638,
+      "sha256": "5c76e97e003357a91517b779d819b24bca7214cae02f7c653a745ee440578f07"
+    },
+    "internal_game": {
+      "bytes": 4462080,
+      "sha256": "d4b75976898781eeb2c1949ff56775934dab5416e3f82ebb82d903165991cffb"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 5489152,
+          "sha256": "a575bf6273337e4e5518d386b11119c972d31848e668bb5c11c1711ff47081c8"
+        },
+        "by_code": {
+          "C4005": 2,
+          "C4090": 2,
+          "C4101": 7,
+          "C4102": 2070,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 663472,
+          "sha256": "95f68e71c98c59b3c1dabe3393fc9eaad853829bd74aea3dbc9216fa267f18dc"
+        },
+        "count": 488,
+        "inputs": {
+          "bytes": 78604,
+          "sha256": "f0f82d1e48e7ccabbce9149a7869d3886474098d1bf45df18899f311850fc118"
+        },
+        "objects": {
+          "frame.obj": {
+            "bytes": 474981,
+            "sha256": "34c527bfd657ec009fbef89fd7a55f1741f26fee2e7a333810bb736dcefe9f60"
+          },
+          "mover.obj": {
+            "bytes": 329940,
+            "sha256": "cca5cc68bec330fe4a2a01d4e8b4a53e9579a107b1fc4a5c6b59ddce1fbafcc0"
+          },
+          "probe.obj": {
+            "bytes": 2283259,
+            "sha256": "a2c4208bc6c9c99b607c8863eba1a57d0a04813a63b3efd246c007116a14253d"
+          },
+          "world.obj": {
+            "bytes": 8073297,
+            "sha256": "d0f7dfd512ef088815460a01f95ccb1f5a53e1feed3a0d893de738329ce9fbe0"
+          }
+        },
+        "output": {
+          "bytes": 2890,
+          "sha256": "c63563e2e792ef294aec7a51d16f5c3129c718bdcfe05a2f3a244982a8ea39bd"
+        },
+        "warnings": 2087
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4391936,
+          "sha256": "341cae155956a5f592955e2510925eb361877537eb8b6c31d9563f537cfab35d"
+        },
+        "by_code": {
+          "C4005": 2,
+          "C4090": 2,
+          "C4101": 7,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 661554,
+          "sha256": "0a5e5ed83f35e88eb6eb8aa570c0338eec304a6cdd273de2d5ca1e046c22c93c"
+        },
+        "count": 488,
+        "inputs": {
+          "bytes": 78604,
+          "sha256": "f0f82d1e48e7ccabbce9149a7869d3886474098d1bf45df18899f311850fc118"
+        },
+        "objects": {
+          "frame.obj": {
+            "bytes": 141828,
+            "sha256": "b2e574a1962b0423cfca2f6ccbe0e3ee33bf89647f7a7eb304c13ca4ea69bcaa"
+          },
+          "mover.obj": {
+            "bytes": 103083,
+            "sha256": "37a7eff28ee5cc7fbbc8a529bb0e3a8d729117bb4f5d26429d5b928d5d6310a4"
+          },
+          "probe.obj": {
+            "bytes": 713084,
+            "sha256": "4a97f1485c47db6bc958068a7d863d5479f0b8b3bdc6aa259c5eea53265c450d"
+          },
+          "world.obj": {
+            "bytes": 2661266,
+            "sha256": "4821873d6d93cfd1931e8390f6b67b3b280fb6f7f60485460cadd14c683f84c8"
+          }
+        },
+        "output": {
+          "bytes": 2890,
+          "sha256": "c63563e2e792ef294aec7a51d16f5c3129c718bdcfe05a2f3a244982a8ea39bd"
+        },
+        "warnings": 2083
+      }
+    },
+    "observed": {
+      "adversarial": 37,
+      "calls": 10,
+      "instrumented_tu": 4,
+      "live_activation": false,
+      "original": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+      "original_calls": 21,
+      "original_traces": 56,
+      "other_game_objects": 56,
+      "risk": "The original executes 6DBB0, 6D9F0 and 6FAD0 with controlled capsule outcomes, warnings and disconnect destination. GAME executes the scoped V7 builder, regular door and brush owners, and mixed cohort fences. No Actor mutation, Session substitution, provider integration, full campaign or general dynamic owner claim.",
+      "totals": {
+        "graphs": 10,
+        "invalid": 16,
+        "nodes": 20,
+        "traces": 28
+      }
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1225728,
+      "sha256": "4b21d92727c6b71c5e56ffded3546aaaa571e3e91c30d31392151188c2a03c15"
+    },
+    "internal_engine": {
+      "bytes": 2051584,
+      "sha256": "482a922075302f57fa95f0d4a7c5952d3615d9d517ebb4a9a3739504148c0a32"
+    },
+    "reuse": "Six E0522 target input sets and three paired binary hashes verified.",
+    "controlled": "Original placement uses controlled traces. The four-unit component checks mixed GAME ownership and the scoped builder. Only the separate live report establishes graph publication.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": false,
+    "next": "Separate complete map hook collection from simultaneous Actor capacity, then recheck R77 startup.",
+    "isolated_graph": {
+      "published": {
+        "nodes": 1057,
+        "links": 5655,
+        "begin_refs": 8
+      },
+      "nav": {
+        "ok": 1,
+        "total_ms": 21684,
+        "place": {
+          "calls": 2113,
+          "inclusive_ms": 21649
+        },
+        "acquire": {
+          "calls": 4229,
+          "inclusive_ms": 13980
+        },
+        "prepared": {
+          "calls": 4229,
+          "inclusive_ms": 111
+        },
+        "world": {
+          "calls": 8459,
+          "inclusive_ms": 13837
+        },
+        "ready": {
+          "calls": 12690,
+          "inclusive_ms": 6970
+        },
+        "trace": {
+          "calls": 2113,
+          "inclusive_ms": 7674
+        },
+        "backend": {
+          "calls": 2113,
+          "inclusive_ms": 167
+        }
+      },
+      "hook_bound": 32
+    },
+    "isolated_pathfinder": {
+      "status": "GRAPH_PUBLISHED_R77_ENTITY_HOOK_CAPACITY_REFUSAL",
+      "checks": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "marker": {
+        "line": 1991,
+        "marker": "[GSC R77] start failed: actor prefix hook collection exceeds complete bounded capacity"
+      },
+      "game_observed": true,
+      "cgame_observed": true
+    }
   },
   "latest_rotating_doors": {
     "iteration": 542,
