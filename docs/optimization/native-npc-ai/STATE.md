@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0566. В корне Pathfinder исчерпано хранилище доступных массивов. В графах полей и задач заняты соответственно 99 и 157 контейнеров. [E0566](../native-game-runtime/evidence/iteration-0564/README.md)
+
 E0565. Общее поле threatbias доступно по действующей записи Sentient. При подключении игрока исправлена соседняя ячейка. Подтверждена команда тумана из корня Pathfinder. [E0565](../native-game-runtime/evidence/iteration-0563/README.md)
 
 E0564. Сценарий получает дополнительные поля источника до появления NPC. В Pathfinder подготовлено 288 полей карты. Прервано на записи свойства игрока. [E0564](../native-game-runtime/evidence/iteration-0562/README.md)

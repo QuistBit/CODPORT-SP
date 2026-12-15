@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 563,
+  "last_completed_development_iteration": 564,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 499,
+    "completed_iterations_since_anchor": 500,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,20 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 564,
+    "experiment": "E0566",
+    "status": "EXCLUDED_DIAGNOSTIC_HINT_ARRAY_256_REACHABLE",
+    "map_loaded": true,
+    "original_script_started": true,
+    "loader_effect_seen": true,
+    "original_mission_fog_accepted": true,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "Original mission fog accepted. Failure on the hint write at line 57 with 256 reachable containers. Measurement only. No stable campaign start.",
+    "evidence": "evidence/iteration-0564/ENTRY.json"
+  },
+  "pathfinder_start_e0565": {
     "iteration": 563,
     "experiment": "E0565",
     "status": "PLAYER_BIAS_PASSED_MISSION_FOG_ACCEPTED_HINT_ARRAY_CAPACITY",
@@ -661,6 +675,255 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_hint_census": {
+    "iteration": 564,
+    "experiment": "E0566",
+    "status": "EXCLUDED_DIAGNOSTIC_HINT_ARRAY_256_REACHABLE",
+    "evidence": "evidence/iteration-0564/README.md",
+    "base": "E0565",
+    "source_set": {
+      "bytes": 246639,
+      "sha256": "b11176f863b36136ff71fcd826ddaee4c8a0c5515766555f0aa82e35cd148855"
+    },
+    "internal_game": {
+      "bytes": 4480512,
+      "sha256": "3a8eeed1087a74946550a913917e75752051fcdcbb2bf329fe1693c8e7f47953"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 2370048,
+          "sha256": "13d3870864b5a817e1953b68b71787fdfa929df7180e292e5129e329a02655da"
+        },
+        "by_code": {
+          "C4101": 4
+        },
+        "compile": {
+          "bytes": 1559,
+          "sha256": "54597673ed93b9ad883395b67b9d943b98b39467f444eacd904bdcfbaca76def"
+        },
+        "count": 337,
+        "inputs": {
+          "bytes": 56072,
+          "sha256": "72f9e526c8ea7f804b09db7208a4376b6051efc9535c30577eb2edb55a4a3103"
+        },
+        "objects": {
+          "gsc_session.obj": {
+            "bytes": 2817104,
+            "sha256": "6638d01de367a5bcfaeb732529c8446604742b1f21391d7e792e65e5bc9e9d8a"
+          },
+          "map.obj": {
+            "bytes": 91743,
+            "sha256": "95bb30a15a984bbc4b4eb969785eefa06bf252c9801b70f1023e5a7216691d80"
+          },
+          "probe.obj": {
+            "bytes": 6833250,
+            "sha256": "68f9718d4798222a499f341903a8b10dfd22a47c9978b0d307e47242dea2d87b"
+          }
+        },
+        "output": {
+          "bytes": 2172,
+          "sha256": "c85a2e82a4aee94a116a051b80efbc6920809092d3a277df1efd43c2623051c9"
+        },
+        "warnings": 4
+      },
+      "plain": {
+        "binary": {
+          "bytes": 1291776,
+          "sha256": "1711126f714d98f70f4aaf64eba93e8cf57b15bfb73cfa2a4dd9f41aec0c4fbe"
+        },
+        "by_code": {
+          "C4101": 4
+        },
+        "compile": {
+          "bytes": 1559,
+          "sha256": "54597673ed93b9ad883395b67b9d943b98b39467f444eacd904bdcfbaca76def"
+        },
+        "count": 337,
+        "inputs": {
+          "bytes": 56072,
+          "sha256": "72f9e526c8ea7f804b09db7208a4376b6051efc9535c30577eb2edb55a4a3103"
+        },
+        "objects": {
+          "gsc_session.obj": {
+            "bytes": 873277,
+            "sha256": "8242b8c14dd0308b5b8be072edb6b2ecb7dabd4a713f675f4383b692c39f8e6c"
+          },
+          "map.obj": {
+            "bytes": 25789,
+            "sha256": "e4906fde96f5b000121ca48207b6951bd7958f3b1da102ae657eb604661e5cc1"
+          },
+          "probe.obj": {
+            "bytes": 2034366,
+            "sha256": "823a7dfc67bba7187f1c1446378823e54208e8545731f8dbe724c16614f74749"
+          }
+        },
+        "output": {
+          "bytes": 2172,
+          "sha256": "c85a2e82a4aee94a116a051b80efbc6920809092d3a277df1efd43c2623051c9"
+        },
+        "warnings": 4
+      }
+    },
+    "observed": {
+      "calls": 12,
+      "children_resumed": 254,
+      "diagnostic_only": true,
+      "exhausted": 8,
+      "grid": {
+        "cases": {
+          "bytes": 330220,
+          "sha256": "e79d3951d8d87a3c35723b89119b2a26622d5e25a76d15b9dca96053509dd30a"
+        },
+        "estimates": {
+          "10": {
+            "ambiguous": 0,
+            "contacts": 978,
+            "containers": 48,
+            "entries": 96,
+            "models": 16,
+            "shapes": {
+              "2x2": 16
+            },
+            "vectors": 64
+          },
+          "12": {
+            "ambiguous": 1,
+            "contacts": 3357,
+            "containers": 157,
+            "entries": 324,
+            "models": 49,
+            "shapes": {
+              "2x2": 44,
+              "4x2": 5
+            },
+            "vectors": 216
+          },
+          "22": {
+            "ambiguous": 0,
+            "contacts": 700,
+            "containers": 42,
+            "entries": 84,
+            "models": 14,
+            "shapes": {
+              "2x2": 14
+            },
+            "vectors": 56
+          },
+          "3": {
+            "ambiguous": 0,
+            "contacts": 640,
+            "containers": 24,
+            "entries": 80,
+            "models": 8,
+            "shapes": {
+              "2x4": 8
+            },
+            "vectors": 64
+          },
+          "6": {
+            "ambiguous": 0,
+            "contacts": 212,
+            "containers": 12,
+            "entries": 24,
+            "models": 4,
+            "shapes": {
+              "2x2": 4
+            },
+            "vectors": 16
+          },
+          "8": {
+            "ambiguous": 0,
+            "contacts": 670,
+            "containers": 27,
+            "entries": 54,
+            "models": 9,
+            "shapes": {
+              "2x2": 9
+            },
+            "vectors": 36
+          }
+        },
+        "scope": "Counts use the sole inline target per group. One name also belongs to an entity without a model. No claim about runtime resolution or retained counts.",
+        "source_inputs": {
+          "10": "a0ecd9e312624f567241010bde9473aefdd2567f797866a6b549a255fe9cfcc1",
+          "12": "64afbf1369e174745630af4688548558838302af2c68151b6bedebade6e125c0",
+          "22": "57c14f363c915d3f09c78ed268b60877d1eaffa9095c0f54616d60af2053ae9c",
+          "3": "99b68217630d2835fccca798bb7333813d4383cb80b4dba665f60fccf038e2f1",
+          "6": "a80f265765a00637c2b1b09bea0f9ed2c8d9b4ae6e895aef696527dfa2ce305a",
+          "8": "80c0f19f1c108fc371e4a0db6b3b541f95b27f2d5fd6e5f39734daac218d43f4"
+        },
+        "synthetic_sizes": "64ca6c3919721e445d1130a541d0c5e03bec7ea712675903524ba4f3308ac308"
+      },
+      "instrumented_tu": 3,
+      "isolated_allocated": 256,
+      "isolated_reachable": 2,
+      "live_activation": false,
+      "ordinary_candidate": {
+        "bytes": 246639,
+        "sha256": "d9d47017f5552965aa4da8aeeb7a78e27034649474d108091beef3cbf0b24dbe"
+      },
+      "other_game_objects": 1,
+      "risk": "The unaffiliated components exercise the real VM and Session with generated grids. Counts at a live refusal must be observed separately. No remapping, resizing, script change or production activation.",
+      "root_events": 78,
+      "root_fields": 6,
+      "root_live_slots": 256,
+      "root_locals": 250,
+      "root_members": 526,
+      "synthetic_event_tasks": 79,
+      "synthetic_live_entries": 525,
+      "synthetic_live_slots": 256
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1225728,
+      "sha256": "3625f5552f5c8f8fde859d93cb4c2ca23072934c1f539eadf35999a5e406f776"
+    },
+    "internal_engine": {
+      "bytes": 2052096,
+      "sha256": "165ca404ab7b763c01cb44ddc987f434d105cc9002d5dc9c353f65394fb69de1"
+    },
+    "reuse": "Six E0550 target input sets and three paired binary hashes verified.",
+    "controlled": "Excluded census only. No ordinary change from E0565. All 256 containers and 728 entries reachable at mission hint write. 99 in field graph, 157 in task graph. 12 sessions per build.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": true,
+    "map_start_returned": false,
+    "original_mission_fog_accepted": true,
+    "diagnostic_excluded": true,
+    "next": "Retain E0565 and exclude the census. Separate map VM storage from host collection and portable graph contracts. Check lifetime, copying, recovery and guards.",
+    "isolated_pathfinder": {
+      "status": "EXCLUDED_DIAGNOSTIC_HINT_ARRAY_256_REACHABLE",
+      "checks": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "marker": {
+        "line": 2028,
+        "marker": "[GSC R77] start failed: line 57: R238 array COW container capacity E0566 a=256/256/256 m=728/728/729 root=71 owners=99/157/0 kinds=185/216 event=160 barrier=0/0/1 next=255/984 guard=1/1/0 [maps/pathfinder::main/3467]"
+      },
+      "game_observed": true,
+      "cgame_observed": true
+    }
   },
   "latest_sentient_bias": {
     "iteration": 563,
