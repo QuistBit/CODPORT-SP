@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 537,
+  "last_completed_development_iteration": 538,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 473,
+    "completed_iterations_since_anchor": 474,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,17 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 538,
+    "experiment": "E0540",
+    "status": "UNAPPLIED_DIRECT_PREPLAYER_WORLD_ITEM_HEALTH_137",
+    "map_loaded": true,
+    "original_script_started": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "R110 world acquisition stopped in Cod1PathQueryWorldReady at G_Cod1PathEntityRead for slot 137 before V7 loading",
+    "evidence": "evidence/iteration-0538/ENTRY.json"
+  },
+  "pathfinder_start_e0539": {
     "iteration": 537,
     "experiment": "E0539",
     "status": "UNAPPLIED_DIRECT_PREPARED_PREPLAYER_GRAPH_REFUSED",
@@ -378,6 +389,143 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_world_diagnosis": {
+    "iteration": 538,
+    "experiment": "E0540",
+    "status": "DIAGNOSTIC_ONLY_PREPLAYER_WORLD_ITEM_HEALTH_137",
+    "evidence": "evidence/iteration-0538/README.md",
+    "base": "E0539",
+    "source_set": {
+      "bytes": 246636,
+      "sha256": "f96ec85d4a07bc0a93caa4f04f1d3513e8c7483727ea2dd8ec72cf0fadf3879d"
+    },
+    "internal_game": {
+      "bytes": 4453888,
+      "sha256": "9f5dcda03b62efe385d37d040d30357595ac763d55b5fcf967496322aad80303"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 475648,
+          "sha256": "74141bfb57e6b3b834997ccf95ccf5b92d0761777d3e1a03d6054b8487e4245d"
+        },
+        "compile": {
+          "bytes": 7,
+          "sha256": "44ec2b37f0c883f01cd8c55b8fae25106a499752c62aa838f26c87ffeeac1ea2"
+        },
+        "count": 2,
+        "inputs": {
+          "bytes": 263,
+          "sha256": "9c13ea470b9210756f9878fc5ee1f8637a92ac22587696a58ffbac7bf2430df6"
+        },
+        "objects": {
+          "nav.obj": {
+            "bytes": 44036,
+            "sha256": "716eac5545cb67382411dda344da02907aaf292b53280350082e6447d0e267b6"
+          }
+        },
+        "output": {
+          "bytes": 3808,
+          "sha256": "b964b5889d151dcdfb7514f1dc52ed2403ea9ff0c2059c4c85ddf2db07f70a8c"
+        },
+        "warnings": 0
+      },
+      "plain": {
+        "binary": {
+          "bytes": 150016,
+          "sha256": "50091fb1d1383844f36ab0d50d28cb48659f72a0665d6060a8f6aa1a891bb3b1"
+        },
+        "compile": {
+          "bytes": 7,
+          "sha256": "44ec2b37f0c883f01cd8c55b8fae25106a499752c62aa838f26c87ffeeac1ea2"
+        },
+        "count": 2,
+        "inputs": {
+          "bytes": 263,
+          "sha256": "9c13ea470b9210756f9878fc5ee1f8637a92ac22587696a58ffbac7bf2430df6"
+        },
+        "objects": {
+          "nav.obj": {
+            "bytes": 14267,
+            "sha256": "8ecd72e09a50c5b2d3098dcfe37a661bef1a634f7149a8170ca3aa6d5861fb0b"
+          }
+        },
+        "output": {
+          "bytes": 3808,
+          "sha256": "b964b5889d151dcdfb7514f1dc52ed2403ea9ff0c2059c4c85ddf2db07f70a8c"
+        },
+        "warnings": 0
+      }
+    },
+    "observed": {
+      "calls": 33,
+      "probe_delta": "E0539 isolated failure markers only. Do not retain as gameplay.",
+      "risk": "The independent decoders test the BSP V7 data and bounds, not GAME placement or world acquisition. No authority calls were added by the diagnostic census.",
+      "static_inputs": {
+        "dynamic_brushes": 144,
+        "maps": 33,
+        "no_bytes": 6,
+        "nodes": 27917,
+        "nonzero_multiple": 679,
+        "unsupported_keys": 0,
+        "valid": 27
+      },
+      "totals": {
+        "bytes": 3666965,
+        "edges": 202518,
+        "negative": 135,
+        "nodes": 27917,
+        "valid": 27,
+        "visibility": 4294348
+      }
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1225728,
+      "sha256": "4b21d92727c6b71c5e56ffded3546aaaa571e3e91c30d31392151188c2a03c15"
+    },
+    "internal_engine": {
+      "bytes": 2051584,
+      "sha256": "482a922075302f57fa95f0d4a7c5952d3615d9d517ebb4a9a3739504148c0a32"
+    },
+    "reuse": "Six E0522 target input sets and three paired binary hashes verified.",
+    "controlled": "The diagnostic changes only record failure. V7 decode exercised separately on 33 local maps without placement or topology claims. Do not retain diagnostic delta for integration.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": false,
+    "next": "Restore the exact E0539 sources first. Verify native pending and named health item ownership and mask participation, then resolve other cohorts before retrying graph placement.",
+    "isolated_pathfinder": {
+      "status": "PREPLAYER_WORLD_ITEM_HEALTH_137",
+      "checks": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "marker": {
+        "line": 1291,
+        "marker": "[GSC R110] pre-player graph refused; exact Session/native prefix cleanup requested"
+      },
+      "game_observed": true,
+      "cgame_observed": false
+    }
   },
   "latest_map_spawner": {
     "iteration": 537,
