@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 519,
+  "last_completed_development_iteration": 520,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 455,
+    "completed_iterations_since_anchor": 456,
     "next_full_training_window": [
       70,
       72
@@ -323,6 +323,388 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_map_model_slot": {
+    "iteration": 520,
+    "experiment": "E0522",
+    "status": "UNAPPLIED_MAP_MODEL_PLAYER_SLOT_AND_NEXT_SNAPSHOT_PROTOCOL61",
+    "evidence": "evidence/iteration-0520/README.md",
+    "base": "E0521",
+    "source_set": {
+      "bytes": 246503,
+      "sha256": "df7dcaa3b9e5fa556440dc9f4dd692e0714dfe31130e65a70ebaf28fab6964fc"
+    },
+    "internal_game": {
+      "bytes": 4403712,
+      "sha256": "7815f413fdfb3f18122fd54e59f0bfe2e5398350e8d5e88bca8650529008db91"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 6382592,
+          "sha256": "c5599e084dc391edb7c56f15de2a9a0183f1d8e34bf39463e8866bfd14925730"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 6,
+          "C4102": 2070,
+          "C4244": 2,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "clips": {
+          "bytes": 195102032,
+          "cases": 132,
+          "extra": {
+            "6722eec6f427313a10f21ecad99543e58a84b5edfa7660720b5da8a3dd1aea56": [
+              [
+                "6722eec6f427313a10f21ecad99543e58a84b5edfa7660720b5da8a3dd1aea56",
+                "pak0.pk3",
+                149,
+                "48c3344a340d44c44cfd25009fbc0dca28da889e56cd9afc25678c9aa2bf9887"
+              ],
+              [
+                "ad0c8ce21efce5dcc3dc21d9ba6c7d101c5c6eddf835f8c8f06177f410ab59be",
+                "pak0.pk3",
+                3283,
+                "e376bdc503bf91ad1076ac6bb2af6689decd2c67071b11c7a3cc9da64d2520da"
+              ]
+            ],
+            "84774ebb2b201d5c5ca1142763f2c3f81279aa03eb82f34903e8f3025472d476": [
+              [
+                "84774ebb2b201d5c5ca1142763f2c3f81279aa03eb82f34903e8f3025472d476",
+                "pak0.pk3",
+                157,
+                "347a9a07af6eca778bb66fe9c3b429c870f1d8d61a564df24ca13c9c6bd026ae"
+              ],
+              [
+                "ad0c8ce21efce5dcc3dc21d9ba6c7d101c5c6eddf835f8c8f06177f410ab59be",
+                "pak0.pk3",
+                3283,
+                "e376bdc503bf91ad1076ac6bb2af6689decd2c67071b11c7a3cc9da64d2520da"
+              ]
+            ],
+            "a097fce7106cb80a73b2e602396e95586ca4903f965e6e11d62470a1d6344a12": [
+              [
+                "a097fce7106cb80a73b2e602396e95586ca4903f965e6e11d62470a1d6344a12",
+                "pak0.pk3",
+                159,
+                "1bb0d6115b9f132f31bb2a6a050f2dc49eb89fc320e836a7f7a34a314ab0d85a"
+              ],
+              [
+                "ad0c8ce21efce5dcc3dc21d9ba6c7d101c5c6eddf835f8c8f06177f410ab59be",
+                "pak0.pk3",
+                3283,
+                "e376bdc503bf91ad1076ac6bb2af6689decd2c67071b11c7a3cc9da64d2520da"
+              ]
+            ],
+            "c215df21c101f9738569cc1e0eae589cb4659eb846723809485ff86e32ab5b82": [
+              [
+                "c215df21c101f9738569cc1e0eae589cb4659eb846723809485ff86e32ab5b82",
+                "pak0.pk3",
+                149,
+                "36665a48384e69fb807e1bca9b8cf256f46d5167439774fe811f4132b1274783"
+              ],
+              [
+                "ad0c8ce21efce5dcc3dc21d9ba6c7d101c5c6eddf835f8c8f06177f410ab59be",
+                "pak0.pk3",
+                3283,
+                "e376bdc503bf91ad1076ac6bb2af6689decd2c67071b11c7a3cc9da64d2520da"
+              ]
+            ]
+          },
+          "reads": 34928,
+          "sequence": "0108f93bfb1cd88220a212455aeb6eee2e1374136135d8996f32870c88676ada",
+          "unique": 268
+        },
+        "compile": {
+          "bytes": 663675,
+          "sha256": "6a43bf78e81e0c8c5d5ce6762c64c586e4ff30f5c405294eba38704908df66ae"
+        },
+        "count": 775,
+        "inputs": {
+          "bytes": 126517,
+          "sha256": "b25f315c5922f993006112c960a229407c908c7c445ba3058ca1e21b875684b3"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 6708085,
+            "sha256": "85e13b99647cc0af96cd21c5857c77c55ad4fa2b8ff632d0d033610907ff3266"
+          },
+          "gsc_session.obj": {
+            "bytes": 2744359,
+            "sha256": "66bf2cebe0dfdb25d77981316a5063e8aa916c584fc01918fc61b777925ed89c"
+          },
+          "life.obj": {
+            "bytes": 350791,
+            "sha256": "8f5327a099c6ab687c5a4506bc1403923fee230a14bef3b2b4a12240224efb65"
+          },
+          "map.obj": {
+            "bytes": 229745,
+            "sha256": "4fc7690f2aed000b7558fb67f3b1e371128b25a009cc59357d5e896dae6154d8"
+          },
+          "probe.obj": {
+            "bytes": 8253625,
+            "sha256": "241f5b427731f2dfbc009f6abd19f2af1697278272d78a2b932ab22a9ebef619"
+          },
+          "server.obj": {
+            "bytes": 101764,
+            "sha256": "3ee1c69df49f45ef367b0edc32da1d234fcf83b0f0f8cab507bcde824edc0023"
+          }
+        },
+        "output": {
+          "bytes": 47642,
+          "sha256": "5b7689c2fd9a774f014ddd1b177062bcd43ee5f257febbc8d1f19c8afeb60648"
+        },
+        "warnings": 2087
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4392448,
+          "sha256": "e3b623a08e4e3a1a80986ec42968599563b42668c18cf3e45d502a3d086a1dd3"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 6,
+          "C4102": 2070,
+          "C4244": 2,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "clips": {
+          "bytes": 195102032,
+          "cases": 132,
+          "extra": {
+            "6722eec6f427313a10f21ecad99543e58a84b5edfa7660720b5da8a3dd1aea56": [
+              [
+                "6722eec6f427313a10f21ecad99543e58a84b5edfa7660720b5da8a3dd1aea56",
+                "pak0.pk3",
+                149,
+                "48c3344a340d44c44cfd25009fbc0dca28da889e56cd9afc25678c9aa2bf9887"
+              ],
+              [
+                "ad0c8ce21efce5dcc3dc21d9ba6c7d101c5c6eddf835f8c8f06177f410ab59be",
+                "pak0.pk3",
+                3283,
+                "e376bdc503bf91ad1076ac6bb2af6689decd2c67071b11c7a3cc9da64d2520da"
+              ]
+            ],
+            "84774ebb2b201d5c5ca1142763f2c3f81279aa03eb82f34903e8f3025472d476": [
+              [
+                "84774ebb2b201d5c5ca1142763f2c3f81279aa03eb82f34903e8f3025472d476",
+                "pak0.pk3",
+                157,
+                "347a9a07af6eca778bb66fe9c3b429c870f1d8d61a564df24ca13c9c6bd026ae"
+              ],
+              [
+                "ad0c8ce21efce5dcc3dc21d9ba6c7d101c5c6eddf835f8c8f06177f410ab59be",
+                "pak0.pk3",
+                3283,
+                "e376bdc503bf91ad1076ac6bb2af6689decd2c67071b11c7a3cc9da64d2520da"
+              ]
+            ],
+            "a097fce7106cb80a73b2e602396e95586ca4903f965e6e11d62470a1d6344a12": [
+              [
+                "a097fce7106cb80a73b2e602396e95586ca4903f965e6e11d62470a1d6344a12",
+                "pak0.pk3",
+                159,
+                "1bb0d6115b9f132f31bb2a6a050f2dc49eb89fc320e836a7f7a34a314ab0d85a"
+              ],
+              [
+                "ad0c8ce21efce5dcc3dc21d9ba6c7d101c5c6eddf835f8c8f06177f410ab59be",
+                "pak0.pk3",
+                3283,
+                "e376bdc503bf91ad1076ac6bb2af6689decd2c67071b11c7a3cc9da64d2520da"
+              ]
+            ],
+            "c215df21c101f9738569cc1e0eae589cb4659eb846723809485ff86e32ab5b82": [
+              [
+                "c215df21c101f9738569cc1e0eae589cb4659eb846723809485ff86e32ab5b82",
+                "pak0.pk3",
+                149,
+                "36665a48384e69fb807e1bca9b8cf256f46d5167439774fe811f4132b1274783"
+              ],
+              [
+                "ad0c8ce21efce5dcc3dc21d9ba6c7d101c5c6eddf835f8c8f06177f410ab59be",
+                "pak0.pk3",
+                3283,
+                "e376bdc503bf91ad1076ac6bb2af6689decd2c67071b11c7a3cc9da64d2520da"
+              ]
+            ]
+          },
+          "reads": 34928,
+          "sequence": "0108f93bfb1cd88220a212455aeb6eee2e1374136135d8996f32870c88676ada",
+          "unique": 268
+        },
+        "compile": {
+          "bytes": 661755,
+          "sha256": "4e24188ceffcd24d7ce961b5b0135880a5fc5a1f04b4375184ef966c66439bda"
+        },
+        "count": 775,
+        "inputs": {
+          "bytes": 126517,
+          "sha256": "b25f315c5922f993006112c960a229407c908c7c445ba3058ca1e21b875684b3"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 1993671,
+            "sha256": "01d57dbb187b5a6ce784a3f9fee19e83913f04850ef6a118dd9a3aadb173e52e"
+          },
+          "gsc_session.obj": {
+            "bytes": 854340,
+            "sha256": "03555d8ab5e7ec8e7541075d57e2fd6cc86cda8b76727dd52cba69ac2e0d72c1"
+          },
+          "life.obj": {
+            "bytes": 110792,
+            "sha256": "b6789de3116ee4ec8d3c0b85909084e543cebbdb0d6dcf0ac316b221894f407d"
+          },
+          "map.obj": {
+            "bytes": 67689,
+            "sha256": "35b0e9738859e1712f6038eaf604b2b82a39026f0020024ba0241f6dcb81f8a7"
+          },
+          "probe.obj": {
+            "bytes": 2720039,
+            "sha256": "b421d2c088f0b3273302f67a45bf2477586b219b6b96b249c514c1382dc647f5"
+          },
+          "server.obj": {
+            "bytes": 31811,
+            "sha256": "f2e386fa6f32ebbd7465bba9020322d1c2efef5c23456203f0343ce836e25c16"
+          }
+        },
+        "output": {
+          "bytes": 47642,
+          "sha256": "5b7689c2fd9a774f014ddd1b177062bcd43ee5f257febbc8d1f19c8afeb60648"
+        },
+        "warnings": 2083
+      },
+      "wire-asan": {
+        "binary": {
+          "bytes": 158720,
+          "sha256": "78d7b109c34f9d5e35d1e93e09d74884f16ef1b07e7ead2626d2fc9d75e032e9"
+        },
+        "compile": {
+          "bytes": 57,
+          "sha256": "7b07aec675358fb06512d2bafb7379e9d553bc74c7c4c79bcdcf2287b28212be"
+        },
+        "count": 46,
+        "inputs": {
+          "bytes": 6669,
+          "sha256": "ce034c335493dc06a1ce999e0145abe33b6c03b07154533d256f344720a27ea3"
+        },
+        "output": {
+          "bytes": 363,
+          "sha256": "a739f722be08511dd75dac50de13bb8e18911e26b4394f92890e5ed294bd49a4"
+        },
+        "warnings": 0
+      },
+      "wire-plain": {
+        "binary": {
+          "bytes": 55296,
+          "sha256": "e4370e5daed6f66768a0dc6202340999cf1a18025dea2f055b44f908664dfdcd"
+        },
+        "compile": {
+          "bytes": 57,
+          "sha256": "7b07aec675358fb06512d2bafb7379e9d553bc74c7c4c79bcdcf2287b28212be"
+        },
+        "count": 46,
+        "inputs": {
+          "bytes": 6669,
+          "sha256": "ce034c335493dc06a1ce999e0145abe33b6c03b07154533d256f344720a27ea3"
+        },
+        "output": {
+          "bytes": 363,
+          "sha256": "a739f722be08511dd75dac50de13bb8e18911e26b4394f92890e5ed294bd49a4"
+        },
+        "warnings": 0
+      }
+    },
+    "observed": {
+      "accepted": 74,
+      "actor_refused": 16,
+      "calls": 132,
+      "compared": 82,
+      "controls": 42,
+      "copied_refusals": 264,
+      "extra_reads": 128,
+      "instrumented_tu": 6,
+      "live_activation": false,
+      "new_from_actor": 8,
+      "no_creation_grant": 8,
+      "operations": {
+        "actors": 172,
+        "checks": 242,
+        "cold": 32,
+        "extra_loads": 22,
+        "extra_queries": 40,
+        "extra_reads": 572,
+        "extra_writes": 14,
+        "files": 212,
+        "loads": 0,
+        "queries": 86,
+        "reads": 5060,
+        "writes": 0
+      },
+      "original_cgame": "6e51c61f3780654cbaecdef149810ccf3ab665aaeafa5ae75a13f714abc0f29b",
+      "original_game": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+      "original_reads": 4256,
+      "original_views": 49,
+      "other_game_objects": 56,
+      "real_actor_allocation": true,
+      "registered": 64,
+      "repeat_refusals": 132,
+      "resolution_keys": 768,
+      "retired": 131,
+      "risk": "The returning bootstrap fixture does not grant synchronous map creation. Renderer handles, VM bodies, mount and initial state controlled. No cold player creation or visual acceptance.",
+      "session_backends": 2,
+      "sessions": 132,
+      "snapshot_reference": {
+        "calls": 2700,
+        "changes": 297,
+        "definitions": 48,
+        "live": 33,
+        "max_key": 60,
+        "reads": 27,
+        "steps": 32,
+        "visits": 583
+      },
+      "snapshots": 155,
+      "swaps": 1485,
+      "transfers": 2001,
+      "vm_scope": true
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1225728,
+      "sha256": "4b21d92727c6b71c5e56ffded3546aaaa571e3e91c30d31392151188c2a03c15"
+    },
+    "internal_engine": {
+      "bytes": 2051584,
+      "sha256": "482a922075302f57fa95f0d4a7c5952d3615d9d517ebb4a9a3739504148c0a32"
+    },
+    "reuse": "The original GAME table from E0521. Rebuilt all dependent x86 targets for protocol 61. The internal pair must stay together.",
+    "controlled": "Returning actor bootstrap has no synchronous map creation grant. Actual server loading under Actor and player reuse tested separately. CGAME received controlled handles.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": false,
+    "pathfinder_main": false,
+    "next": "MAP_VEHICLE_RECEIVER_LIFETIME_AND_EVENT_COMMANDS"
   },
   "latest_map_inventory": {
     "iteration": 519,

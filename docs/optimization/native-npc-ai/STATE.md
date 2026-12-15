@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0522. Общая регистрация модели доступна Actor и игроку с разными правами. Положительный индекс обрабатывается при принятии следующего снимка. [E0522](../native-game-runtime/evidence/iteration-0520/README.md)
+
 E0521. Подтверждён получатель level.player в четырёх одиночных местах giveMaxAmmo. Источник отказа при подготовке программы не доказывает действие NPC. [E0521](../native-game-runtime/evidence/iteration-0519/README.md)
 
 E0520. Общий банк загрузил в Pathfinder 782 клипа и 889 меток. Реальная подготовка VM остановилась на maps/_spawner:1404. [E0520](../native-game-runtime/evidence/iteration-0518/README.md)
