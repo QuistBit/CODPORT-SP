@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0515. Индекс связанной программы дошёл до загрузчика и обратно в исполняемую VM. В начальном времени обе VM приняли все 42 команды с теми же ссылками E0514. На карте остаётся проверить реальную программу и поздний кадр. [E0515](../native-game-runtime/evidence/iteration-0513/README.md)
+
 E0514. SetAnimKnobRestart в начальном дереве Actor проверен на двух VM. Ссылки на 42 требуемых листа есть, все 42 файла существуют, банк из 263 клипов их не содержит. До запуска MAIN требуется общая привязка. [E0514](../native-game-runtime/evidence/iteration-0512/README.md)
 
 E0513. Карта выбирает общую команду DropWeapon без профиля турели. Две VM и Session с управляемыми службами прошли. В игре подготовка дошла до SetAnimKnobRestart в animscripts/corner:83. Запуска MAIN не было. [E0513](../native-game-runtime/evidence/iteration-0511/README.md)
