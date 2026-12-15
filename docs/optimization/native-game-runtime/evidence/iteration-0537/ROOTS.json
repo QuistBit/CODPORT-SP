@@ -1,0 +1,1417 @@
+{
+  "maps": {
+    "maps/airfield.bsp": {
+      "actors": 27,
+      "distinct": 3,
+      "spawners": 27
+    },
+    "maps/allied_start.bsp": {
+      "actors": 0,
+      "distinct": 0,
+      "spawners": 0
+    },
+    "maps/berlin.bsp": {
+      "actors": 91,
+      "distinct": 11,
+      "spawners": 86
+    },
+    "maps/brecourt.bsp": {
+      "actors": 101,
+      "distinct": 13,
+      "spawners": 91
+    },
+    "maps/burnville.bsp": {
+      "actors": 122,
+      "distinct": 12,
+      "spawners": 111
+    },
+    "maps/carride.bsp": {
+      "actors": 83,
+      "distinct": 13,
+      "spawners": 77
+    },
+    "maps/chateau.bsp": {
+      "actors": 103,
+      "distinct": 6,
+      "spawners": 97
+    },
+    "maps/credits.bsp": {
+      "actors": 36,
+      "distinct": 7,
+      "spawners": 35
+    },
+    "maps/dam.bsp": {
+      "actors": 119,
+      "distinct": 10,
+      "spawners": 114
+    },
+    "maps/dawnville.bsp": {
+      "actors": 110,
+      "distinct": 9,
+      "spawners": 104
+    },
+    "maps/factory.bsp": {
+      "actors": 149,
+      "distinct": 17,
+      "spawners": 144
+    },
+    "maps/hurtgen.bsp": {
+      "actors": 68,
+      "distinct": 8,
+      "spawners": 58
+    },
+    "maps/pathfinder.bsp": {
+      "actors": 93,
+      "distinct": 7,
+      "roots": {
+        "aitype/ally_airborne_carbine_82nd.gsc": 1,
+        "aitype/ally_airborne_garand_82nd.gsc": 39,
+        "aitype/ally_airborne_officer_thompson.gsc": 1,
+        "aitype/axis_wehrmacht_nco_mp40.gsc": 11,
+        "aitype/axis_wehrmacht_officer_mp40.gsc": 1,
+        "aitype/axis_wehrmacht_soldier_kar98k.gsc": 35,
+        "aitype/axis_wehrmacht_soldier_mp40.gsc": 5
+      },
+      "spawners": 92
+    },
+    "maps/pavlov.bsp": {
+      "actors": 79,
+      "distinct": 13,
+      "spawners": 74
+    },
+    "maps/pegasusday.bsp": {
+      "actors": 81,
+      "distinct": 14,
+      "spawners": 58
+    },
+    "maps/pegasusnight.bsp": {
+      "actors": 58,
+      "distinct": 14,
+      "spawners": 36
+    },
+    "maps/powcamp.bsp": {
+      "actors": 98,
+      "distinct": 15,
+      "spawners": 94
+    },
+    "maps/railyard.bsp": {
+      "actors": 55,
+      "distinct": 15,
+      "spawners": 41
+    },
+    "maps/redsquare.bsp": {
+      "actors": 106,
+      "distinct": 12,
+      "spawners": 79
+    },
+    "maps/rocket.bsp": {
+      "actors": 89,
+      "distinct": 9,
+      "spawners": 80
+    },
+    "maps/ru_stalingrad.bsp": {
+      "actors": 0,
+      "distinct": 0,
+      "spawners": 0
+    },
+    "maps/sewer.bsp": {
+      "actors": 73,
+      "distinct": 13,
+      "spawners": 73
+    },
+    "maps/ship.bsp": {
+      "actors": 54,
+      "distinct": 6,
+      "spawners": 40
+    },
+    "maps/stalingrad.bsp": {
+      "actors": 131,
+      "distinct": 5,
+      "spawners": 129
+    },
+    "maps/tankdrivecountry.bsp": {
+      "actors": 13,
+      "distinct": 2,
+      "spawners": 13
+    },
+    "maps/tankdrivetown.bsp": {
+      "actors": 30,
+      "distinct": 7,
+      "spawners": 29
+    },
+    "maps/training.bsp": {
+      "actors": 11,
+      "distinct": 3,
+      "spawners": 1
+    },
+    "maps/trainstation.bsp": {
+      "actors": 68,
+      "distinct": 15,
+      "spawners": 66
+    },
+    "maps/truckride.bsp": {
+      "actors": 69,
+      "distinct": 4,
+      "spawners": 69
+    },
+    "maps/uk_6ab.bsp": {
+      "actors": 0,
+      "distinct": 0,
+      "spawners": 0
+    },
+    "maps/uk_sas.bsp": {
+      "actors": 0,
+      "distinct": 0,
+      "spawners": 0
+    },
+    "maps/us_intro.bsp": {
+      "actors": 0,
+      "distinct": 0,
+      "spawners": 0
+    },
+    "maps/us_mid.bsp": {
+      "actors": 0,
+      "distinct": 0,
+      "spawners": 0
+    }
+  },
+  "modules": {
+    "aitype/ally_airborne_bar.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 12,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 5,
+      "source": {
+        "bytes": 2048,
+        "sha256": "35bae24325ff70f60d35a0f0f560c1fa80bc467075bd31453ed02e04d1133deb"
+      }
+    },
+    "aitype/ally_airborne_bar_82nd.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 12,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 6,
+      "source": {
+        "bytes": 2101,
+        "sha256": "014f371bd117b38feef229604aa14ec6a6826e19683c4c85de111b976a2bb9d7"
+      }
+    },
+    "aitype/ally_airborne_carbine.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 12,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 3,
+      "source": {
+        "bytes": 2160,
+        "sha256": "53547550ee0ec82642f516fc87a6354c24249b5858529042416082aa11cd1a7e"
+      }
+    },
+    "aitype/ally_airborne_carbine_82nd.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 12,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 8,
+      "source": {
+        "bytes": 2213,
+        "sha256": "a17e8ab8649bbcd62d584438f53ee73364269fe266b8febe07c869cf2155a597"
+      }
+    },
+    "aitype/ally_airborne_garand.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 12,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 38,
+      "source": {
+        "bytes": 2133,
+        "sha256": "765b63efcde2208fa61d803ef6fc97e73a2805d6b0b2e162973308a97bc8e6bb"
+      }
+    },
+    "aitype/ally_airborne_garand_82nd.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 12,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 75,
+      "source": {
+        "bytes": 2186,
+        "sha256": "a159ea09b41b97fe7aaae2a5b49afced93abfb329eca85276181d35e7a86e92a"
+      }
+    },
+    "aitype/ally_airborne_medic.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 1,
+      "source": {
+        "bytes": 1001,
+        "sha256": "a1d589a30706cfc2be234927503589ee263fa4c269f1c1d60e307dbeb245b344"
+      }
+    },
+    "aitype/ally_airborne_officer_thompson.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 12,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 6,
+      "source": {
+        "bytes": 2383,
+        "sha256": "9ab4a986f0297a7483c4d59614b563e15ee8e72c52f2deb75a2e156563001158"
+      }
+    },
+    "aitype/ally_airborne_snow_bar.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 12,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 2,
+      "source": {
+        "bytes": 2173,
+        "sha256": "48d9fef5cc7ec9dd7593045120f933536847bfb5fec5ce14fb9a4706e9be9849"
+      }
+    },
+    "aitype/ally_airborne_snow_carbine.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 11,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 2,
+      "source": {
+        "bytes": 2173,
+        "sha256": "75938863d7d7769b8c5c969293ddcd23209332ddaff1a55ede4309c25f9b5a5f"
+      }
+    },
+    "aitype/ally_airborne_snow_garand.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 12,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 3,
+      "source": {
+        "bytes": 2258,
+        "sha256": "58c0b38481835b222674a65808848ba120f628b9e602d5826a2aa70a00442259"
+      }
+    },
+    "aitype/ally_airborne_snow_thompson.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 12,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 2,
+      "source": {
+        "bytes": 2308,
+        "sha256": "3df101c0f793d89a0a5ce472ea30c5c04b7665278effb746c07413ad0221b904"
+      }
+    },
+    "aitype/ally_airborne_thompson.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 12,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 12,
+      "source": {
+        "bytes": 2183,
+        "sha256": "9b3ffaaf721143823bb6a6cfba1274a19de0635fe2e9a5061e2e23d264d444fa"
+      }
+    },
+    "aitype/ally_airborne_thompson_82nd.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 12,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 20,
+      "source": {
+        "bytes": 2236,
+        "sha256": "daf412b3e1c7b348455008cf6697736154c6305929244f76e83940e4069d4c1c"
+      }
+    },
+    "aitype/ally_british_commando_bren.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 9,
+      "source": {
+        "bytes": 1013,
+        "sha256": "5725cfbd3b2c6c586655bba381ba3d9ba6d25ef2fe1b1893dfa89d41081af6be"
+      }
+    },
+    "aitype/ally_british_commando_enfield.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 6,
+      "source": {
+        "bytes": 1022,
+        "sha256": "2d0bbc6c446411f8eee7d114f7086af342e7e28756e9dd2e679caf6c46bf1a5f"
+      }
+    },
+    "aitype/ally_british_commando_panzerfaust.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 1,
+      "source": {
+        "bytes": 1063,
+        "sha256": "d9521bdf45e3f17d9a654515697607e85ab3d443ca99f9b46b3144f23c578d0d"
+      }
+    },
+    "aitype/ally_british_commando_sten.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 5,
+      "source": {
+        "bytes": 1013,
+        "sha256": "faccd83326e712257fd3d8f76ca42603ab68de73bb26394be7efc61dcf078985"
+      }
+    },
+    "aitype/ally_british_officer_sten.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 1,
+      "source": {
+        "bytes": 1012,
+        "sha256": "213f72e8669ac8479bb095ec1c0cbaad3e5870437eaa02aeb1313ec792217680"
+      }
+    },
+    "aitype/ally_british_snowcommando_bren.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 2,
+      "source": {
+        "bytes": 1033,
+        "sha256": "8d16e4b0b6660eece095b63c08b768d271916b364abeff59d0629e71afb01395"
+      }
+    },
+    "aitype/ally_british_snowcommando_enfield.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 1,
+      "source": {
+        "bytes": 1042,
+        "sha256": "d89bc47fe80e824fe4cce98742781b6e5729d8fd24b839084d28b9fbb99503c1"
+      }
+    },
+    "aitype/ally_british_snowcommando_mp40.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 1,
+      "source": {
+        "bytes": 1033,
+        "sha256": "df28a5c14575e54d88524468374c291bf911ca4a568b04709f44ed40d6c52fce"
+      }
+    },
+    "aitype/ally_british_snowcommando_sten.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 1,
+      "source": {
+        "bytes": 1033,
+        "sha256": "0a00c2ebba923080b5f3b2bd303e95b30de6c4b8f7b7ad35cafc46fee2787572"
+      }
+    },
+    "aitype/ally_britishairborne_bren.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 7,
+      "source": {
+        "bytes": 1012,
+        "sha256": "1677c0f72a59f95c618c7f37a0b92574bd2f4b473f5b727f54b5afb228a972e2"
+      }
+    },
+    "aitype/ally_britishairborne_enfield.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 18,
+      "source": {
+        "bytes": 1021,
+        "sha256": "6d9307c22c69c8f141fe695f64ddd26105407cb4b53b673aba63cdae2b04bdcd"
+      }
+    },
+    "aitype/ally_britishairborne_sten.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 19,
+      "source": {
+        "bytes": 1012,
+        "sha256": "31b71ede0c4268cb5a3eb48e7dfa72661ec1be2d9b25ccc1ffbba4f2e4643e31"
+      }
+    },
+    "aitype/ally_britishairborne_sten_engineer.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 1,
+      "source": {
+        "bytes": 1039,
+        "sha256": "67f049a278cd22811183efb82076a92c773ed97c56b3d49773e22108cd3b0d41"
+      }
+    },
+    "aitype/ally_disguised_mp40.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 1,
+      "source": {
+        "bytes": 1013,
+        "sha256": "67f3507f8bc83bd350c80e58ac99b837f48cadc255032a069646f1e48857ae32"
+      }
+    },
+    "aitype/ally_russianarmy_commissar_ppsh.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 8,
+      "source": {
+        "bytes": 1059,
+        "sha256": "3ce76d6d0191907955225e40df94b07149561e56c1e73ced84f19df7100ca32b"
+      }
+    },
+    "aitype/ally_russianarmy_mosin.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 5,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 58,
+      "source": {
+        "bytes": 1476,
+        "sha256": "0d32d7f69485caa85c4da8cded5baad01597ee467d0e40edcb3c9c271ed6870e"
+      }
+    },
+    "aitype/ally_russianarmy_nco_ppsh.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 5,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 1,
+      "source": {
+        "bytes": 1453,
+        "sha256": "b44da1870720c589830db5a248f7bc4e5685cfa093c8b4ac9939a26ce9573593"
+      }
+    },
+    "aitype/ally_russianarmy_ppsh.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 5,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 22,
+      "source": {
+        "bytes": 1449,
+        "sha256": "7bbd94b57d0f9ad52ca08a79ba34a16b75a1c5d1d99e01964f3b11ae0dad1b85"
+      }
+    },
+    "aitype/ally_russianarmy_recruit_mosin.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 116,
+      "source": {
+        "bytes": 1043,
+        "sha256": "30f4a89fc447821268c83b7c1780e753f2353e05fcf62109582c9805323891da"
+      }
+    },
+    "aitype/ally_russianarmy_recruit_ppsh.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 3,
+      "source": {
+        "bytes": 1022,
+        "sha256": "9d5a6de4b5f9afa3cafd4b1df33d563d656fa523e3a89c963ee7c340a02a0dcf"
+      }
+    },
+    "aitype/ally_russianarmy_sniper.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 5,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 8,
+      "source": {
+        "bytes": 1491,
+        "sha256": "052d943a20f249496d94284963832de0af7b684a2e590e4cb955dbdc9c59bc9d"
+      }
+    },
+    "aitype/ally_russianarmy_snow_mosin.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 4,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 39,
+      "source": {
+        "bytes": 1393,
+        "sha256": "5611e2263313f0c86ab09386d7b1d272e2661a00ddfa1ae676bd03b18da6d139"
+      }
+    },
+    "aitype/ally_russianarmy_snow_nco_ppsh.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 4,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 4,
+      "source": {
+        "bytes": 1372,
+        "sha256": "80f1f9c0f051c51da725197efa95730df304d2c94a820cfde8881a0a2f55c47e"
+      }
+    },
+    "aitype/ally_russianarmy_snow_officer_ppsh.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 2,
+      "source": {
+        "bytes": 1046,
+        "sha256": "2273a44c98ee8ad6e64191d0333cc2da12ea78ef89fd550f3159d0dbdb32b3c6"
+      }
+    },
+    "aitype/ally_russianarmy_snow_ppsh.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 4,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 30,
+      "source": {
+        "bytes": 1368,
+        "sha256": "6186bbb534faf2b167f0b40c0fc11be63a48cf9a250a6f1f85410ef6906ff0b6"
+      }
+    },
+    "aitype/axis_fallschirmjager_nco_fg42.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 3,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 1,
+      "source": {
+        "bytes": 1334,
+        "sha256": "700454d5c2d58df4cd01648d647633de3fa2c5ad3f57316a52af1414d44a1f3f"
+      }
+    },
+    "aitype/axis_fallschirmjager_officer_mp40.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 7,
+      "source": {
+        "bytes": 1033,
+        "sha256": "824ad4ec75e2cf78e3b4618b6cef32c085067b0a718b45fe4529e9f30891eca8"
+      }
+    },
+    "aitype/axis_fallschirmjager_soldier_fg42.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 3,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 6,
+      "source": {
+        "bytes": 1338,
+        "sha256": "30c91c13c8f39b083295a4a1ef167e940f6af89e41faeca102edb30b08b66d04"
+      }
+    },
+    "aitype/axis_fallschirmjager_soldier_kar98k.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 3,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 104,
+      "source": {
+        "bytes": 1338,
+        "sha256": "0f9b3053ed0706417810aaba206426a0bc962b53ee1ad0ef8367f661c5c3df0a"
+      }
+    },
+    "aitype/axis_fallschirmjager_soldier_mg42.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 6,
+      "source": {
+        "bytes": 1045,
+        "sha256": "8fbfaeada1eff765f9ad2f9f9df50614b536507b2dc52b612ba468eafb89a7cc"
+      }
+    },
+    "aitype/axis_fallschirmjager_soldier_mp40.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 3,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 99,
+      "source": {
+        "bytes": 1338,
+        "sha256": "1cfb1d56df7d90ec1162879464ad6d9ebc25e0017cf9b8dca7c35158fb883ba5"
+      }
+    },
+    "aitype/axis_fallschirmjager_soldiergrey_fg42.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 3,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 1,
+      "source": {
+        "bytes": 1377,
+        "sha256": "2411633497bda60aea6cfbef6d320183209b39686ff700e8de68234b9beea727"
+      }
+    },
+    "aitype/axis_fallschirmjager_soldiergrey_kar98k.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 3,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 16,
+      "source": {
+        "bytes": 1377,
+        "sha256": "bb5a3cc6be58bc3da4a14259c601bacd0591a43c9ababdd89065e4b73b6b2168"
+      }
+    },
+    "aitype/axis_fallschirmjager_soldiergrey_mp40.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 3,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 12,
+      "source": {
+        "bytes": 1377,
+        "sha256": "6995085e97fc20a748755f041d5a02c6b609ca411cab2d5f6b7268ac473a7ab6"
+      }
+    },
+    "aitype/axis_fallschirmjager_soldiergrey_stg44.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 3,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 6,
+      "source": {
+        "bytes": 1378,
+        "sha256": "3c9fcce3a728ea0441334f23c57fdb5e1d3144983c248fe2037fb96c36c8c32a"
+      }
+    },
+    "aitype/axis_kriegsmarine_officer.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 4,
+      "source": {
+        "bytes": 1026,
+        "sha256": "94bf7bf3955d0b9b6344be8aef4e9d252c821dc59046d3b6d719b8434e409458"
+      }
+    },
+    "aitype/axis_kriegsmarine_soldier_kar98k.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 9,
+      "source": {
+        "bytes": 1036,
+        "sha256": "f595f21e241336dbab2d6f42be745355e73440159043786a0224469d5477208f"
+      }
+    },
+    "aitype/axis_kriegsmarine_soldier_mp40.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 38,
+      "source": {
+        "bytes": 1030,
+        "sha256": "57348c53b93035f5717cb10219f3b59f563ef25eb6261e27ed13caad30fd7801"
+      }
+    },
+    "aitype/axis_kriegsmarine_soldier_stg44.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 1,
+      "source": {
+        "bytes": 1031,
+        "sha256": "c94b0f13ee365e8d8f3666a312411555fb92c69055374dbe9cdc51c07cd15e58"
+      }
+    },
+    "aitype/axis_snow_waffen_nco_mp40.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 19,
+      "source": {
+        "bytes": 1019,
+        "sha256": "d6ad7cb27bf4533541fd1f4c400c77f25afbb3b357fe34f30a9de7032645a8e7"
+      }
+    },
+    "aitype/axis_snow_waffen_officer_mp40.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 3,
+      "source": {
+        "bytes": 1023,
+        "sha256": "de0977e36c7337dc9d387e1e57bf614bcde2d556d68fb625f37122ffb47c4554"
+      }
+    },
+    "aitype/axis_snow_waffen_soldier_kar98k.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 98,
+      "source": {
+        "bytes": 1029,
+        "sha256": "f1e76a1e29510d8f08938687cc8c2a46bd3432585073f42e7cf8e43687f9ff3b"
+      }
+    },
+    "aitype/axis_snow_waffen_soldier_kar98k_pavlovsniper.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 7,
+      "source": {
+        "bytes": 1064,
+        "sha256": "a84098d90824b1504f291b192aee30faaae5fb5d52930741dd17e20200ca3e34"
+      }
+    },
+    "aitype/axis_snow_waffen_soldier_mg42.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 3,
+      "source": {
+        "bytes": 1025,
+        "sha256": "8594342bff6c0cb6cf395597ea728449e36c8c72785d8f2ba36ad40f71240371"
+      }
+    },
+    "aitype/axis_snow_waffen_soldier_mp40.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 54,
+      "source": {
+        "bytes": 1023,
+        "sha256": "18f42cfaccf1dbd3452ebb7aa2de2925d3f6b65985a6c60f777a7e408ce999d2"
+      }
+    },
+    "aitype/axis_snow_waffen_soldier_panzerfaust.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 27,
+      "source": {
+        "bytes": 1073,
+        "sha256": "9b3c92b2fab4baee6cc089e6dfbcdf6fb947f790a111ee669427dd1d51adb8a0"
+      }
+    },
+    "aitype/axis_snow_waffen_soldier_stg44.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 20,
+      "source": {
+        "bytes": 1024,
+        "sha256": "9fc8f123ab1b80ffe630d27d27f9e80128df7ae772ef9a9cb75d64f895a7f0c4"
+      }
+    },
+    "aitype/axis_snow_wehrmacht_nco_mp40.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 9,
+      "source": {
+        "bytes": 1026,
+        "sha256": "40d240a27cbb0ee772e78a18ca391fe26c22f578ac707c8e182215bc5f9edee3"
+      }
+    },
+    "aitype/axis_snow_wehrmacht_officer_mp40.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 8,
+      "source": {
+        "bytes": 1042,
+        "sha256": "e465d1afa77f9ea46147cd37aa9cfc508ecd780dde34ddb3a15a10a793726856"
+      }
+    },
+    "aitype/axis_snow_wehrmacht_soldier_kar98k.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 76,
+      "source": {
+        "bytes": 1036,
+        "sha256": "b1b055e3c17053b0e795ab0d8094f061fab629ec2e324b26411f913509ad1e75"
+      }
+    },
+    "aitype/axis_snow_wehrmacht_soldier_mg42.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 7,
+      "source": {
+        "bytes": 1032,
+        "sha256": "7e95cc028b4ce8a6f054dec042783adfa749d5f6c833f9c6fe6d2a321ddcc2ac"
+      }
+    },
+    "aitype/axis_snow_wehrmacht_soldier_mp40.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 52,
+      "source": {
+        "bytes": 1030,
+        "sha256": "d55fe2d401afeb86cbb9db378edfee70dbad8f53695e0eadd976bb283505a0c5"
+      }
+    },
+    "aitype/axis_snow_wehrmacht_soldier_panzerfaust.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 1,
+      "source": {
+        "bytes": 1080,
+        "sha256": "4a92f563d59facdc27789c1036ab97949abd13e3029e4228a74a6433fb843283"
+      }
+    },
+    "aitype/axis_snow_wehrmacht_soldier_stg44.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 17,
+      "source": {
+        "bytes": 1031,
+        "sha256": "6ab0af8323266da09f074447b1b640af02b28335e883246041534b991a97153e"
+      }
+    },
+    "aitype/axis_waffen_clean_soldier_mp40.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 5,
+      "source": {
+        "bytes": 1036,
+        "sha256": "1eee3ba7ba603c7e886195a37a7609826350858c4985a9896186a20284f45f8e"
+      }
+    },
+    "aitype/axis_waffen_nco_mp40.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 7,
+      "source": {
+        "bytes": 1001,
+        "sha256": "d1a600590ee0000faeeca3ac3384dd50c13456b3539f9060111c28843d1078f8"
+      }
+    },
+    "aitype/axis_waffen_officer_mp40.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 9,
+      "source": {
+        "bytes": 1018,
+        "sha256": "7dd2d67b1323e8183ed8d15d087b0e237fdcc21b9a79b233391b1472b34750f7"
+      }
+    },
+    "aitype/axis_waffen_soldier_fg42.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 3,
+      "source": {
+        "bytes": 1003,
+        "sha256": "ba9793e79cdaf24d37492515b8dc96fd215ac55a8feb906c050f1779328ef9c5"
+      }
+    },
+    "aitype/axis_waffen_soldier_kar98k.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 3,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 26,
+      "source": {
+        "bytes": 1280,
+        "sha256": "1567ce09f8ae33c679e68d1d2720dec5103cadbf54e7e373bfb03da8c0d5844e"
+      }
+    },
+    "aitype/axis_waffen_soldier_mg42.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 1,
+      "source": {
+        "bytes": 1015,
+        "sha256": "b70acc3a0c7c73f882fe4898ad22f28548b8962db9fb9649862f37581932e70d"
+      }
+    },
+    "aitype/axis_waffen_soldier_mp40.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 3,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 47,
+      "source": {
+        "bytes": 1280,
+        "sha256": "69ab5f08aaf30754b2e98278e788646ede93d310243ef9a38e982751a8633617"
+      }
+    },
+    "aitype/axis_waffen_soldier_panzerfaust.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 8,
+      "source": {
+        "bytes": 1063,
+        "sha256": "2774e7bcc7615eca88ce8a9c5356d27dcf87f813937e67299953408966c1e932"
+      }
+    },
+    "aitype/axis_waffen_soldier_stg44.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 3,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 19,
+      "source": {
+        "bytes": 1283,
+        "sha256": "fa34ef1d3a9c6aac082adc7c03f739f3a74e9105f0a82bd27b50e8f1d28208b3"
+      }
+    },
+    "aitype/axis_wehrmacht_clean_nco_mp40.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 10,
+      "source": {
+        "bytes": 1012,
+        "sha256": "6e0f90e4034543ce5ef38349131e79eced5c4fcdd26db61d78698dd486bb46ec"
+      }
+    },
+    "aitype/axis_wehrmacht_clean_officer_mp40.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 9,
+      "source": {
+        "bytes": 1043,
+        "sha256": "9438e141654d3d15eed9abf7dedd745dd0fb0ea4ee9c48f91b7cf20e8e8f50fd"
+      }
+    },
+    "aitype/axis_wehrmacht_clean_soldier_kar98k.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 5,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 100,
+      "source": {
+        "bytes": 1523,
+        "sha256": "61c449ed966458af65dcf9285bd04389c1241f4438db5e98a8c1360664b05fab"
+      }
+    },
+    "aitype/axis_wehrmacht_clean_soldier_mg42.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 2,
+      "source": {
+        "bytes": 1036,
+        "sha256": "22ba3506b137cc1c6655510df9dfa04b864b704010452b0e53c3b2ceee90aa3c"
+      }
+    },
+    "aitype/axis_wehrmacht_clean_soldier_mp40.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 5,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 29,
+      "source": {
+        "bytes": 1527,
+        "sha256": "aa068faa30538c642665b97325cad3d5f303004092d37723685f5bef8208d161"
+      }
+    },
+    "aitype/axis_wehrmacht_clean_soldier_stg44.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 5,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 2,
+      "source": {
+        "bytes": 1528,
+        "sha256": "baa5dd9d812f5f91f6e5d2c9a870b912bd5566ff53401431ed8f88bdd0dd6c9e"
+      }
+    },
+    "aitype/axis_wehrmacht_nco_mp40.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 45,
+      "source": {
+        "bytes": 1006,
+        "sha256": "bffe3f91c5a26cc6423b74cacc6a1b38b9ebe463308279611dd765865d4f143b"
+      }
+    },
+    "aitype/axis_wehrmacht_officer_mp40.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 9,
+      "source": {
+        "bytes": 1031,
+        "sha256": "5e5655e19b25eb93d9ccb948950cfaaad3d059ce2314cab502083182d6cc6628"
+      }
+    },
+    "aitype/axis_wehrmacht_soldier_kar98k.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 5,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 225,
+      "source": {
+        "bytes": 1517,
+        "sha256": "b86ecb373686251549d35e2befbbbf746de10c0eff1051615ae8984656e11020"
+      }
+    },
+    "aitype/axis_wehrmacht_soldier_mg42.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 16,
+      "source": {
+        "bytes": 1030,
+        "sha256": "4ea4ced675592f75908a1194d0711f024ea41cc32b32675103e2f6bf4e6ea98a"
+      }
+    },
+    "aitype/axis_wehrmacht_soldier_mp40.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 5,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 269,
+      "source": {
+        "bytes": 1521,
+        "sha256": "ab26de465a1f5f702b8a8ae02321b51bd5dbf3f29da698b4b13fa96cbff827c6"
+      }
+    },
+    "aitype/axis_wehrmacht_soldier_panzerfaust.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 1,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 1,
+      "source": {
+        "bytes": 1078,
+        "sha256": "c7740c3f3f19511043932076a167e5b999b1d2b8a4cfab7bea5b062ef87d0785"
+      }
+    },
+    "aitype/axis_wehrmacht_soldier_stg44.gsc": {
+      "archive": "pak5.pk3",
+      "character_calls": 5,
+      "entry": [
+        10
+      ],
+      "model_calls": [],
+      "rows": 17,
+      "source": {
+        "bytes": 1522,
+        "sha256": "de45cec258d8a0b741ae01d56272c6edb4dc1a1b84f733d5a14c7e467af9b394"
+      }
+    },
+    "animscripts/init.gsc": {
+      "archive": "pak5.pk3",
+      "direct_animation_calls": [],
+      "end": 136,
+      "entry": 28,
+      "guard": [
+        31
+      ],
+      "per_actor": [
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111
+      ],
+      "source": {
+        "bytes": 13258,
+        "sha256": "29b7a46d29f5b052b3f21c194fb3a1beec1569ba376baf757631dd685d1479af"
+      },
+      "threads": [
+        39,
+        116,
+        117
+      ],
+      "variants": [
+        114,
+        324
+      ]
+    },
+    "maps/pathfinder.gsc": {
+      "archive": "pak4.pk3",
+      "first_entry": 186,
+      "sites": [
+        197,
+        227,
+        280,
+        1832,
+        1942,
+        1971,
+        2026,
+        2493
+      ],
+      "source": {
+        "bytes": 62752,
+        "sha256": "7d42c29df4d94e5801984a5c0bf31f039bf31c03145d6e120b21a4164a36a984"
+      },
+      "unconditional_return": 189
+    }
+  },
+  "scope": "E0537 pinned BSP rows, case-folded aitype roots in installed VFS, bounded source inspection. The early return precedes one syntactic call. The arithmetic, internal call graph, actual invocation and resource ownership are not established by static occurrence counts.",
+  "summary": {
+    "maps": 33,
+    "native_rows": 2117,
+    "roots": 90,
+    "spawners": 1918,
+    "zero_placed": 4
+  }
+}

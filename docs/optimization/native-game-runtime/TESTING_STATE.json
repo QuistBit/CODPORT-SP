@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 536,
+  "last_completed_development_iteration": 537,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 472,
+    "completed_iterations_since_anchor": 473,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,17 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 537,
+    "experiment": "E0539",
+    "status": "UNAPPLIED_DIRECT_PREPARED_PREPLAYER_GRAPH_REFUSED",
+    "map_loaded": true,
+    "original_script_started": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "R110 pre-player graph refused after successful Session preparation and native constructors",
+    "evidence": "evidence/iteration-0537/ENTRY.json"
+  },
+  "pathfinder_start_e0535": {
     "iteration": 533,
     "experiment": "E0535",
     "status": "UNAPPLIED_DIRECT_RUNTIME_DOSPAWN_197",
@@ -367,6 +378,218 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_map_spawner": {
+    "iteration": 537,
+    "experiment": "E0539",
+    "status": "UNAPPLIED_MAP_SPAWNER_PREPARED_GRAPH_REFUSED",
+    "evidence": "evidence/iteration-0537/README.md",
+    "base": "E0538",
+    "source_set": {
+      "bytes": 246636,
+      "sha256": "b089db1534193531e342beb47052025875677632727fa6702b0a5d8d826e14b8"
+    },
+    "internal_game": {
+      "bytes": 4450816,
+      "sha256": "e6a76691446dabd9ea3fdde11a36c68b35e21e04b1b118d67578b0b09e9e8b4e"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 7005696,
+          "sha256": "2ac744df7bafb2e83754ce308489e4ca40498014069ffcd36b122d43c6a17455"
+        },
+        "by_code": {
+          "C4005": 2,
+          "C4090": 2,
+          "C4101": 11,
+          "C4102": 2070,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 665025,
+          "sha256": "75a733c7cbbcd223a8b0bf6f1083c08d635d30c762335af50d5ac4544f3f4431"
+        },
+        "count": 933,
+        "inputs": {
+          "bytes": 152746,
+          "sha256": "709c7c68e954bf06848fab013a909d386a676f514a59d0d6af1609b7a49a9253"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 6789844,
+            "sha256": "e84a5ab5d12dec20ea6c95436345696c2ca04f618818b669f36ae17dd980614a"
+          },
+          "gsc_session.obj": {
+            "bytes": 2808587,
+            "sha256": "4589fea8f75dad2199fb0214d9f09b1efb2d4d5cabc70135bbcc39d766c55443"
+          },
+          "life.obj": {
+            "bytes": 351569,
+            "sha256": "6bbd712069210c83e4b25fe75e050b351e071c3d4bc8e73c63f0a8ad31382412"
+          },
+          "map.obj": {
+            "bytes": 99938,
+            "sha256": "57077426befb19b3a894fe3bd5055dbe04bf371e702e1fe208d392764343a91f"
+          },
+          "probe.obj": {
+            "bytes": 8270351,
+            "sha256": "601edced53b6869920064c9a00a456233137e075f6504cb7ae64a63adea2a9e6"
+          },
+          "profile.obj": {
+            "bytes": 3498145,
+            "sha256": "e7bdc6a0e1446340cad5f85a6e74a3ba4d247b791bb958112cd5355d715f9dc4"
+          },
+          "roster.obj": {
+            "bytes": 2120378,
+            "sha256": "9c70181cb636b5190242fca9c2557b94614fffcf3550d50711836fe262596e6c"
+          }
+        },
+        "output": {
+          "bytes": 74565,
+          "sha256": "addf4b55336599110a4826c4cf0fb2c9353012956d75ebdd0ec104563daf8587"
+        },
+        "warnings": 2091
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4393472,
+          "sha256": "faff2bfa8d6cbfea3955704166fe48c8f8152d1db90053a4dd5910aecd113ff9"
+        },
+        "by_code": {
+          "C4005": 2,
+          "C4090": 2,
+          "C4101": 11,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 663107,
+          "sha256": "e0c2518bc3b098de96b58cff12ae5388f3f86569c0f04b5af8eab14b32aa3ff9"
+        },
+        "count": 933,
+        "inputs": {
+          "bytes": 152746,
+          "sha256": "709c7c68e954bf06848fab013a909d386a676f514a59d0d6af1609b7a49a9253"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 2019932,
+            "sha256": "82a00c4693aa34075f041b1027d73dd7539ed2960d1253325e239c2942ce80e0"
+          },
+          "gsc_session.obj": {
+            "bytes": 870480,
+            "sha256": "91884c3f9662b2b9ca470e2219c7114b0fea0f0985d244befe4a5e6f5e909dbd"
+          },
+          "life.obj": {
+            "bytes": 110873,
+            "sha256": "e8c5b06ac0cbd35058ce4e0d2bf9a575883dc5e75503aeeb1d38368b4f097a96"
+          },
+          "map.obj": {
+            "bytes": 27910,
+            "sha256": "b66fad5d67a994b40a0d8ac632348d1f59a9fc70652584ceffadb5857a85484c"
+          },
+          "probe.obj": {
+            "bytes": 2734455,
+            "sha256": "4e116b813c11c7170cc4e45da4aff731b7a342f72676c145f11f5994b53f44b0"
+          },
+          "profile.obj": {
+            "bytes": 1167823,
+            "sha256": "18a7723799ecd06f357fa248ff91e717231c66510d939959fa94418bd203afd6"
+          },
+          "roster.obj": {
+            "bytes": 653721,
+            "sha256": "c17254f8c940a83a73544b2f9d3a6e66a02ff10bbfc072d381ae37b1fd8bf886"
+          }
+        },
+        "output": {
+          "bytes": 74565,
+          "sha256": "addf4b55336599110a4826c4cf0fb2c9353012956d75ebdd0ec104563daf8587"
+        },
+        "warnings": 2087
+      }
+    },
+    "observed": {
+      "calls": 168,
+      "instrumented_tu": 7,
+      "other_game_objects": 54,
+      "outcomes": {
+        "placed-reply-refusal": 32,
+        "separate-dynamic-init": 136
+      },
+      "profiles": 88,
+      "risk": "The component supplies small scripts, spatial and graph responses and the placed roster around a real split constructor. The configuration matrix tests the pure profile and checks rejection without declaration authority. Returned test INIT lacks a live animation owner. Counts do not assert gameplay or publication.",
+      "session_backends": 2,
+      "sessions": 168,
+      "source_inventory": {
+        "maps": 33,
+        "native_rows": 2117,
+        "roots": 90,
+        "spawners": 1918,
+        "zero_placed": 4
+      },
+      "totals": {
+        "accepted": 300,
+        "applied": 136,
+        "end": 136,
+        "finish": 312,
+        "free": 136,
+        "late": 72,
+        "look": 312,
+        "query": 136,
+        "split": 84
+      }
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1225728,
+      "sha256": "4b21d92727c6b71c5e56ffded3546aaaa571e3e91c30d31392151188c2a03c15"
+    },
+    "internal_engine": {
+      "bytes": 2051584,
+      "sha256": "482a922075302f57fa95f0d4a7c5952d3615d9d517ebb4a9a3739504148c0a32"
+    },
+    "reuse": "Six E0522 target input sets and three paired binary hashes verified.",
+    "controlled": "The profile matrix, controlled spatial replies and split constructed rows are distinct from the direct launch. Only the launch binds the ordinary profile with the original level and declaration resources.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": false,
+    "next": "Isolate the pre-player graph failure across Session readiness, prepared nodes, world acquisition, v7 placement and publication. Test the first changed boundary.",
+    "isolated_pathfinder": {
+      "status": "PREPARED_PREPLAYER_GRAPH_REFUSAL",
+      "checks": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "marker": {
+        "line": 1264,
+        "marker": "[GSC R110] pre-player graph refused; exact Session/native prefix cleanup requested"
+      },
+      "game_observed": true,
+      "cgame_observed": false
+    }
   },
   "latest_dynamic_target": {
     "iteration": 536,
