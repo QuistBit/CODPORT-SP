@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0567. Изолированный вход после исходного тумана прошёл запись группы подсказок и достиг animscripts/init.gsc. Запись начального anim_pose отклонена. Подтверждения позы на клиенте нет. [E0567](../native-game-runtime/evidence/iteration-0565/README.md)
+
 E0566. В корне Pathfinder исчерпано хранилище доступных массивов. В графах полей и задач заняты соответственно 99 и 157 контейнеров. [E0566](../native-game-runtime/evidence/iteration-0564/README.md)
 
 E0565. Общее поле threatbias доступно по действующей записи Sentient. При подключении игрока исправлена соседняя ячейка. Подтверждена команда тумана из корня Pathfinder. [E0565](../native-game-runtime/evidence/iteration-0563/README.md)
