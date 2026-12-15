@@ -1,0 +1,822 @@
+{
+  "paths": [
+    {
+      "path": "animscripts/b30cal/common.gsc",
+      "pak": "pak5.pk3",
+      "source": "92bcaf51ec75c3d6899c61ae606f70e8d41af64d332130659755a58081f6856c",
+      "calls": [
+        {
+          "kind": "isfiringturret",
+          "line": 36,
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "path": "animscripts/b30cal/prone.gsc",
+      "pak": "pak5.pk3",
+      "source": "70a748ef0781c786aca35f17b925c6f404d3901a7274930f4c569bae5d94293c",
+      "calls": [
+        {
+          "kind": "getturret",
+          "line": 14,
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "shootturret",
+          "line": 83,
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "path": "animscripts/b30cal/stand.gsc",
+      "pak": "pak5.pk3",
+      "source": "eeef3e3a6fa7066c8133973d8a3488cc55c7abbc60edaa15ba4c4870224dbab4",
+      "calls": [
+        {
+          "kind": "getturret",
+          "line": 12,
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "shootturret",
+          "line": 69,
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "path": "animscripts/mg42/common.gsc",
+      "pak": "pak5.pk3",
+      "source": "b5b5e1c7fcddb9767380dacc2ad1a91c1df48f2d5427f07e1251a33fd5eab760",
+      "calls": [
+        {
+          "kind": "isfiringturret",
+          "line": 36,
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "path": "animscripts/mg42/prone.gsc",
+      "pak": "pak5.pk3",
+      "source": "302f5fa365446cb75c847dec2942a867c5888ba6d9a7664895358be749d0af4b",
+      "calls": [
+        {
+          "kind": "getturret",
+          "line": 13,
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "shootturret",
+          "line": 80,
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "path": "animscripts/mg42/stand.gsc",
+      "pak": "pak5.pk3",
+      "source": "f51ff5bc12e25c58144afdb47a14ea0374ecdf5ed91ecb2060e3118421be0f71",
+      "calls": [
+        {
+          "kind": "getturret",
+          "line": 12,
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "shootturret",
+          "line": 69,
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "path": "maps/_mg42.gsc",
+      "pak": "pak4.pk3",
+      "source": "d33973573bd021303147cebf140367da177da5435e8774fd633dc5812686fec7",
+      "calls": [
+        {
+          "kind": "setmode",
+          "line": 75,
+          "argument_hash": "2aa137dda46457e82cbae705e27824c11f24d7c4b54ded8a0e873d28e073fe25"
+        },
+        {
+          "kind": "settargetentity",
+          "line": 76,
+          "argument_hash": "62b5ebb4e80782d003fff450edf8345e53b2ad3af3df17faf495a81a720b112e"
+        },
+        {
+          "kind": "startfiring",
+          "line": 125,
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "stopfiring",
+          "line": 132,
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "isfiringturret",
+          "line": 166,
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "shootturret",
+          "line": 212,
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "settargetentity",
+          "line": 238,
+          "argument_hash": "adc5877fb1da7d50eec1c7b392202f8f8203bdd6809a262968179dd16c8ad7e6"
+        },
+        {
+          "kind": "startfiring",
+          "line": 269,
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "stopfiring",
+          "line": 271,
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "setmode",
+          "line": 353,
+          "argument_hash": "2aa137dda46457e82cbae705e27824c11f24d7c4b54ded8a0e873d28e073fe25"
+        },
+        {
+          "kind": "cleartargetentity",
+          "line": 354,
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "useturret",
+          "line": 355,
+          "argument_hash": "6dd607b895c528e9d525cef68b0bb28531f43869655730d172a7cee4a79d2d3f"
+        },
+        {
+          "kind": "setmode",
+          "line": 366,
+          "argument_hash": "2aa137dda46457e82cbae705e27824c11f24d7c4b54ded8a0e873d28e073fe25"
+        },
+        {
+          "kind": "settargetentity",
+          "line": 367,
+          "argument_hash": "62b5ebb4e80782d003fff450edf8345e53b2ad3af3df17faf495a81a720b112e"
+        },
+        {
+          "kind": "useturret",
+          "line": 368,
+          "argument_hash": "6dd607b895c528e9d525cef68b0bb28531f43869655730d172a7cee4a79d2d3f"
+        },
+        {
+          "kind": "setmode",
+          "line": 422,
+          "argument_hash": "2aa137dda46457e82cbae705e27824c11f24d7c4b54ded8a0e873d28e073fe25"
+        },
+        {
+          "kind": "cleartargetentity",
+          "line": 423,
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "useturret",
+          "line": 447,
+          "argument_hash": "6dd607b895c528e9d525cef68b0bb28531f43869655730d172a7cee4a79d2d3f"
+        },
+        {
+          "kind": "setmode",
+          "line": 449,
+          "argument_hash": "aafa476a37187d8f2f234790b7e576ff482ad368420144c7719a28b04ee4ba15"
+        },
+        {
+          "kind": "settargetentity",
+          "line": 450,
+          "argument_hash": "b434ffb64cb4a4e960e7455b0e79e03e934b92eb770697243323fee55fead2c3"
+        },
+        {
+          "kind": "useturret",
+          "line": 543,
+          "argument_hash": "6dd607b895c528e9d525cef68b0bb28531f43869655730d172a7cee4a79d2d3f"
+        },
+        {
+          "kind": "settargetentity",
+          "line": 548,
+          "argument_hash": "62b5ebb4e80782d003fff450edf8345e53b2ad3af3df17faf495a81a720b112e"
+        },
+        {
+          "kind": "setmode",
+          "line": 557,
+          "argument_hash": "aafa476a37187d8f2f234790b7e576ff482ad368420144c7719a28b04ee4ba15"
+        },
+        {
+          "kind": "useturret",
+          "line": 561,
+          "argument_hash": "6dd607b895c528e9d525cef68b0bb28531f43869655730d172a7cee4a79d2d3f"
+        },
+        {
+          "kind": "settargetentity",
+          "line": 572,
+          "argument_hash": "b434ffb64cb4a4e960e7455b0e79e03e934b92eb770697243323fee55fead2c3"
+        },
+        {
+          "kind": "useturret",
+          "line": 585,
+          "argument_hash": "6dd607b895c528e9d525cef68b0bb28531f43869655730d172a7cee4a79d2d3f"
+        },
+        {
+          "kind": "setmode",
+          "line": 589,
+          "argument_hash": "2aa137dda46457e82cbae705e27824c11f24d7c4b54ded8a0e873d28e073fe25"
+        },
+        {
+          "kind": "cleartargetentity",
+          "line": 590,
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "path": "maps/_spawner.gsc",
+      "pak": "pak4.pk3",
+      "source": "4f7c2fc541e0505b3c904833335bb866fe4145720ac76db2553ffaba4e7480a3",
+      "calls": [
+        {
+          "kind": "useturret",
+          "line": 968,
+          "argument_hash": "7aa28455a7dbd2657c3a3c73aa136d51e1fbb2f8d00def3942acaaab026b883f"
+        },
+        {
+          "kind": "setmode",
+          "line": 969,
+          "argument_hash": "2aa137dda46457e82cbae705e27824c11f24d7c4b54ded8a0e873d28e073fe25"
+        },
+        {
+          "kind": "settargetentity",
+          "line": 976,
+          "argument_hash": "34a04005bcaf206eec990bd9637d9fdb6725e0a0c0d4aebf003f17f4c956eb5c"
+        },
+        {
+          "kind": "setmode",
+          "line": 977,
+          "argument_hash": "aafa476a37187d8f2f234790b7e576ff482ad368420144c7719a28b04ee4ba15"
+        },
+        {
+          "kind": "useturret",
+          "line": 986,
+          "argument_hash": "7aa28455a7dbd2657c3a3c73aa136d51e1fbb2f8d00def3942acaaab026b883f"
+        },
+        {
+          "kind": "stopuseturret",
+          "line": 1072,
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "setmode",
+          "line": 1578,
+          "argument_hash": "2aa137dda46457e82cbae705e27824c11f24d7c4b54ded8a0e873d28e073fe25"
+        },
+        {
+          "kind": "cleartargetentity",
+          "line": 1579,
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "stopuseturret",
+          "line": 1631,
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "useturret",
+          "line": 1728,
+          "argument_hash": "6dd607b895c528e9d525cef68b0bb28531f43869655730d172a7cee4a79d2d3f"
+        },
+        {
+          "kind": "useturret",
+          "line": 1741,
+          "argument_hash": "6dd607b895c528e9d525cef68b0bb28531f43869655730d172a7cee4a79d2d3f"
+        },
+        {
+          "kind": "stopuseturret",
+          "line": 1768,
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "path": "maps/_stuka.gsc",
+      "pak": "pak4.pk3",
+      "source": "756cc574d0133ff939d805deb0fb8844c4ec634ca6cd205bd7abaf44570e7cb7",
+      "calls": [
+        {
+          "kind": "setmode",
+          "line": 29,
+          "argument_hash": "73d805be762751aa4785797620b276477490af34ab027cbfcb75c1004dc63ded"
+        },
+        {
+          "kind": "setmode",
+          "line": 30,
+          "argument_hash": "73d805be762751aa4785797620b276477490af34ab027cbfcb75c1004dc63ded"
+        },
+        {
+          "kind": "settargetentity",
+          "line": 217,
+          "argument_hash": "62b5ebb4e80782d003fff450edf8345e53b2ad3af3df17faf495a81a720b112e"
+        },
+        {
+          "kind": "settargetentity",
+          "line": 218,
+          "argument_hash": "62b5ebb4e80782d003fff450edf8345e53b2ad3af3df17faf495a81a720b112e"
+        },
+        {
+          "kind": "shootturret",
+          "line": 221,
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "shootturret",
+          "line": 222,
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "path": "maps/_tankgun.gsc",
+      "pak": "pak4.pk3",
+      "source": "fbeea1e76963584bf3fdc169efcdd4146d30604d4aa47974bc778da59bb549a8",
+      "calls": [
+        {
+          "kind": "setmode",
+          "line": 19,
+          "argument_hash": "73d805be762751aa4785797620b276477490af34ab027cbfcb75c1004dc63ded"
+        },
+        {
+          "kind": "setmode",
+          "line": 26,
+          "argument_hash": "5b53409a6bd2e088e51e18c50a13383df514c4b7087c4d28faceed24b6bb0e63"
+        }
+      ]
+    },
+    {
+      "path": "maps/_tankmg42.gsc",
+      "pak": "pak4.pk3",
+      "source": "47c6acfdf4105d96f71b5a8a3cb9f3397e40db4fa0c17108475149422b1f6dc7",
+      "calls": [
+        {
+          "kind": "settargetentity",
+          "line": 146,
+          "argument_hash": "41977da7369bd3933a4e0ae1d4df775a921ca99fa8eba491537ad545474c94e0"
+        },
+        {
+          "kind": "settargetentity",
+          "line": 190,
+          "argument_hash": "41977da7369bd3933a4e0ae1d4df775a921ca99fa8eba491537ad545474c94e0"
+        },
+        {
+          "kind": "settargetentity",
+          "line": 197,
+          "argument_hash": "41977da7369bd3933a4e0ae1d4df775a921ca99fa8eba491537ad545474c94e0"
+        },
+        {
+          "kind": "settargetentity",
+          "line": 212,
+          "argument_hash": "41977da7369bd3933a4e0ae1d4df775a921ca99fa8eba491537ad545474c94e0"
+        },
+        {
+          "kind": "settargetentity",
+          "line": 229,
+          "argument_hash": "41977da7369bd3933a4e0ae1d4df775a921ca99fa8eba491537ad545474c94e0"
+        },
+        {
+          "kind": "settargetentity",
+          "line": 268,
+          "argument_hash": "41977da7369bd3933a4e0ae1d4df775a921ca99fa8eba491537ad545474c94e0"
+        },
+        {
+          "kind": "settargetentity",
+          "line": 312,
+          "argument_hash": "727a1c394097c10036ef9e5833a6a5a5d9ae315e7526bdd727bbbd44ff4115da"
+        },
+        {
+          "kind": "settargetentity",
+          "line": 314,
+          "argument_hash": "ee10485ab01ab3cb4e292721b9ea9cec8307781ce33150f7b7d2dc5ba86ce421"
+        },
+        {
+          "kind": "settargetentity",
+          "line": 316,
+          "argument_hash": "e04801691630293de332d9b8078208564ec52201e3637fc838aff721aad10e1b"
+        },
+        {
+          "kind": "settargetentity",
+          "line": 318,
+          "argument_hash": "238c0a1613e82d6ad63a0f81eb4245b4680d5871609429aff27517c4ec824b5c"
+        },
+        {
+          "kind": "settargetentity",
+          "line": 320,
+          "argument_hash": "ea14b6dac07cfd29cc741be7c49e9c4d75bad6e7fc9b3ddb0e5b8f0ec3c21da0"
+        },
+        {
+          "kind": "settargetentity",
+          "line": 322,
+          "argument_hash": "83a785ca34c730f826c48af5c470e2565bfb345ef4ce40ba5bf594d157fdc1db"
+        },
+        {
+          "kind": "shootturret",
+          "line": 353,
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "path": "maps/burnville.gsc",
+      "pak": "pak4.pk3",
+      "source": "91bdabbbf0a5f539c8406ef37582596a447db00afa106200bb647f2d735e948c",
+      "calls": [
+        {
+          "kind": "useturret",
+          "line": 534,
+          "argument_hash": "7aa28455a7dbd2657c3a3c73aa136d51e1fbb2f8d00def3942acaaab026b883f"
+        },
+        {
+          "kind": "setmode",
+          "line": 535,
+          "argument_hash": "2aa137dda46457e82cbae705e27824c11f24d7c4b54ded8a0e873d28e073fe25"
+        },
+        {
+          "kind": "setmode",
+          "line": 537,
+          "argument_hash": "aafa476a37187d8f2f234790b7e576ff482ad368420144c7719a28b04ee4ba15"
+        },
+        {
+          "kind": "settargetentity",
+          "line": 550,
+          "argument_hash": "62b5ebb4e80782d003fff450edf8345e53b2ad3af3df17faf495a81a720b112e"
+        },
+        {
+          "kind": "setmode",
+          "line": 1339,
+          "argument_hash": "2aa137dda46457e82cbae705e27824c11f24d7c4b54ded8a0e873d28e073fe25"
+        },
+        {
+          "kind": "useturret",
+          "line": 1383,
+          "argument_hash": "6dd607b895c528e9d525cef68b0bb28531f43869655730d172a7cee4a79d2d3f"
+        },
+        {
+          "kind": "setmode",
+          "line": 1384,
+          "argument_hash": "aafa476a37187d8f2f234790b7e576ff482ad368420144c7719a28b04ee4ba15"
+        },
+        {
+          "kind": "settargetentity",
+          "line": 1385,
+          "argument_hash": "b434ffb64cb4a4e960e7455b0e79e03e934b92eb770697243323fee55fead2c3"
+        },
+        {
+          "kind": "setmode",
+          "line": 1425,
+          "argument_hash": "2aa137dda46457e82cbae705e27824c11f24d7c4b54ded8a0e873d28e073fe25"
+        },
+        {
+          "kind": "useturret",
+          "line": 1607,
+          "argument_hash": "6dd607b895c528e9d525cef68b0bb28531f43869655730d172a7cee4a79d2d3f"
+        },
+        {
+          "kind": "setmode",
+          "line": 1610,
+          "argument_hash": "2aa137dda46457e82cbae705e27824c11f24d7c4b54ded8a0e873d28e073fe25"
+        },
+        {
+          "kind": "startfiring",
+          "line": 1611,
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "settargetentity",
+          "line": 1619,
+          "argument_hash": "1ab65a5c1b55be7b894468e01ed340d1a4523fa033a29791a81f87b1db2ca859"
+        }
+      ]
+    },
+    {
+      "path": "maps/credits.gsc",
+      "pak": "pak4.pk3",
+      "source": "1dd840242c8ebee02910c6b1c7e198b6415a16f3a081da685467adc73f611e06",
+      "calls": [
+        {
+          "kind": "useturret",
+          "line": 439,
+          "argument_hash": "7aa28455a7dbd2657c3a3c73aa136d51e1fbb2f8d00def3942acaaab026b883f"
+        }
+      ]
+    },
+    {
+      "path": "maps/pegasusnight.gsc",
+      "pak": "pak4.pk3",
+      "source": "e5e92b0bca5251a92451366dbbdead9997e249181fe1c2369b556b5550dbc427",
+      "calls": [
+        {
+          "kind": "setmode",
+          "line": 505,
+          "argument_hash": "aafa476a37187d8f2f234790b7e576ff482ad368420144c7719a28b04ee4ba15"
+        },
+        {
+          "kind": "settargetentity",
+          "line": 507,
+          "argument_hash": "62b5ebb4e80782d003fff450edf8345e53b2ad3af3df17faf495a81a720b112e"
+        },
+        {
+          "kind": "setmode",
+          "line": 512,
+          "argument_hash": "aafa476a37187d8f2f234790b7e576ff482ad368420144c7719a28b04ee4ba15"
+        },
+        {
+          "kind": "settargetentity",
+          "line": 514,
+          "argument_hash": "62b5ebb4e80782d003fff450edf8345e53b2ad3af3df17faf495a81a720b112e"
+        },
+        {
+          "kind": "setmode",
+          "line": 525,
+          "argument_hash": "2aa137dda46457e82cbae705e27824c11f24d7c4b54ded8a0e873d28e073fe25"
+        },
+        {
+          "kind": "setmode",
+          "line": 530,
+          "argument_hash": "2aa137dda46457e82cbae705e27824c11f24d7c4b54ded8a0e873d28e073fe25"
+        },
+        {
+          "kind": "useturret",
+          "line": 796,
+          "argument_hash": "fe3992e6dda783c32292e247de83e0b01b1f1611e3d63279f7826dd1d89e6392"
+        },
+        {
+          "kind": "setmode",
+          "line": 797,
+          "argument_hash": "2aa137dda46457e82cbae705e27824c11f24d7c4b54ded8a0e873d28e073fe25"
+        },
+        {
+          "kind": "stopuseturret",
+          "line": 803,
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "path": "maps/redsquare.gsc",
+      "pak": "pak4.pk3",
+      "source": "9bfef76e33383fd848488b073afae07f3129a2815e5f8e303e22dace742f9922",
+      "calls": [
+        {
+          "kind": "useturret",
+          "line": 354,
+          "argument_hash": "e5962ab5fa4d77950031c025495dd7ac7cacd727dfdb7eea0268121efac542f8"
+        },
+        {
+          "kind": "useturret",
+          "line": 361,
+          "argument_hash": "a4986a4eb814ba6293d7db31ea677fe5cd33c3e2c88e9a6464c027241cf54fad"
+        },
+        {
+          "kind": "setmode",
+          "line": 694,
+          "argument_hash": "73d805be762751aa4785797620b276477490af34ab027cbfcb75c1004dc63ded"
+        },
+        {
+          "kind": "shootturret",
+          "line": 1956,
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "settargetentity",
+          "line": 1974,
+          "argument_hash": "e87cb45c05ad389d58904ea398345c24b50f46c15d412d0f671e66b766247d39"
+        },
+        {
+          "kind": "setmode",
+          "line": 2479,
+          "argument_hash": "aafa476a37187d8f2f234790b7e576ff482ad368420144c7719a28b04ee4ba15"
+        },
+        {
+          "kind": "useturret",
+          "line": 2483,
+          "argument_hash": "6dd607b895c528e9d525cef68b0bb28531f43869655730d172a7cee4a79d2d3f"
+        },
+        {
+          "kind": "settargetentity",
+          "line": 2505,
+          "argument_hash": "62b5ebb4e80782d003fff450edf8345e53b2ad3af3df17faf495a81a720b112e"
+        },
+        {
+          "kind": "shootturret",
+          "line": 2524,
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "stopuseturret",
+          "line": 2564,
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "setmode",
+          "line": 2565,
+          "argument_hash": "aafa476a37187d8f2f234790b7e576ff482ad368420144c7719a28b04ee4ba15"
+        }
+      ]
+    },
+    {
+      "path": "maps/stalingrad.gsc",
+      "pak": "pak4.pk3",
+      "source": "0110adc6bb8a95d2f5ba23197e72e100bb0c67d12c5b1e29d83413ab5c32bd7d",
+      "calls": [
+        {
+          "kind": "shootturret",
+          "line": 1679,
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "isfiringturret",
+          "line": 1688,
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "startfiring",
+          "line": 1699,
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "stopfiring",
+          "line": 1701,
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "startfiring",
+          "line": 1712,
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "stopfiring",
+          "line": 1714,
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "settargetentity",
+          "line": 1761,
+          "argument_hash": "34a04005bcaf206eec990bd9637d9fdb6725e0a0c0d4aebf003f17f4c956eb5c"
+        },
+        {
+          "kind": "settargetentity",
+          "line": 1771,
+          "argument_hash": "3dde33e6aa8b0074e3f087592cdff46fc140e4ada20b51a7a1f79be54a229dac"
+        },
+        {
+          "kind": "setmode",
+          "line": 1855,
+          "argument_hash": "73d805be762751aa4785797620b276477490af34ab027cbfcb75c1004dc63ded"
+        },
+        {
+          "kind": "settargetentity",
+          "line": 1874,
+          "argument_hash": "26cafb94003a654827f52047a9368c0821f01f4512828a68f7bd4b44e6a0afcf"
+        },
+        {
+          "kind": "stopfiring",
+          "line": 1880,
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "startfiring",
+          "line": 1897,
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "stopfiring",
+          "line": 1903,
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "startfiring",
+          "line": 1912,
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "stopfiring",
+          "line": 1914,
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "settargetentity",
+          "line": 1971,
+          "argument_hash": "d94d66a036fd90f0d1b6e15b1638ba8af6fa9d7cbc4170dd1bb5878320b87173"
+        },
+        {
+          "kind": "settargetentity",
+          "line": 1982,
+          "argument_hash": "62b5ebb4e80782d003fff450edf8345e53b2ad3af3df17faf495a81a720b112e"
+        },
+        {
+          "kind": "stopfiring",
+          "line": 2002,
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "settargetentity",
+          "line": 2007,
+          "argument_hash": "62b5ebb4e80782d003fff450edf8345e53b2ad3af3df17faf495a81a720b112e"
+        },
+        {
+          "kind": "settargetentity",
+          "line": 2026,
+          "argument_hash": "7747a027256d5fdb58b9a3a3c622384876f19530e002b17da74ac7d7548af97c"
+        },
+        {
+          "kind": "startfiring",
+          "line": 2027,
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "isfiringturret",
+          "line": 2081,
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "stopfiring",
+          "line": 2131,
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "setmode",
+          "line": 2151,
+          "argument_hash": "73d805be762751aa4785797620b276477490af34ab027cbfcb75c1004dc63ded"
+        },
+        {
+          "kind": "settargetentity",
+          "line": 2152,
+          "argument_hash": "e87cb45c05ad389d58904ea398345c24b50f46c15d412d0f671e66b766247d39"
+        },
+        {
+          "kind": "startfiring",
+          "line": 2153,
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "startfiring",
+          "line": 2188,
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "stopfiring",
+          "line": 2255,
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "path": "maps/training.gsc",
+      "pak": "pak4.pk3",
+      "source": "bb86a2a21f3fa39c8e53ecc59d47c099095a719aa11e59c56d7f87eb24170315",
+      "calls": [
+        {
+          "kind": "setmode",
+          "line": 1823,
+          "argument_hash": "73d805be762751aa4785797620b276477490af34ab027cbfcb75c1004dc63ded"
+        },
+        {
+          "kind": "startfiring",
+          "line": 1825,
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "settargetentity",
+          "line": 1832,
+          "argument_hash": "1ab65a5c1b55be7b894468e01ed340d1a4523fa033a29791a81f87b1db2ca859"
+        },
+        {
+          "kind": "stopfiring",
+          "line": 1839,
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    }
+  ],
+  "stats": {
+    "isfiringturret": 5,
+    "getturret": 4,
+    "shootturret": 11,
+    "setmode": 31,
+    "settargetentity": 37,
+    "startfiring": 11,
+    "stopfiring": 11,
+    "cleartargetentity": 4,
+    "useturret": 18,
+    "stopuseturret": 5
+  },
+  "scripts": 809,
+  "forms": 33
+}

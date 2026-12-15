@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 516,
+  "last_completed_development_iteration": 517,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 452,
+    "completed_iterations_since_anchor": 453,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,17 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 517,
+    "experiment": "E0519",
+    "status": "UNAPPLIED_DIRECT_EARLY_ACTOR_BANK_STOPPED_AFTER_241",
+    "map_loaded": true,
+    "original_script_started": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "early map Actor resources refused xanim/reload_cornerb_crouch_left_rifle",
+    "evidence": "evidence/iteration-0517/ENTRY.json"
+  },
+  "pathfinder_start_e0513": {
     "iteration": 511,
     "experiment": "E0513",
     "status": "UNAPPLIED_DIRECT_RUNTIME_PREPARATION_STOPPED_KNOB_RESTART_83",
@@ -301,6 +312,197 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_map_entity_commands": {
+    "iteration": 517,
+    "experiment": "E0519",
+    "status": "UNAPPLIED_MAP_ENTITY_COMMANDS_EARLY_ACTOR_BANK_AFTER_241",
+    "evidence": "evidence/iteration-0517/README.md",
+    "base": "E0518",
+    "source_set": {
+      "bytes": 246501,
+      "sha256": "cfe21cc6742be2365670858a4ab70f82b6b83af5618c08436054fc53ee71ebad"
+    },
+    "internal_game": {
+      "bytes": 4397056,
+      "sha256": "3ea27037d22aab8e148ab0800bc216662b0087994db02e9c30842d64a169bb81"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 6311936,
+          "sha256": "db3383e8b40645ddbaba84f77f91527f0090327a4ebdf52f3eb3df7a6992b03f"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 6,
+          "C4102": 2070,
+          "C4244": 2,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "clips": {
+          "bytes": 1475285,
+          "cases": 104,
+          "reads": 263,
+          "sequence": "fffca0ec47a48f1350008efd79c4c5f38872ebc217e95258334282b158e0fe11",
+          "unique": 263
+        },
+        "compile": {
+          "bytes": 663544,
+          "sha256": "c0b7561ef0563e5e03922a103a29d16edab2e2e7d7190fbb1778a88c05f66eb4"
+        },
+        "count": 751,
+        "inputs": {
+          "bytes": 122966,
+          "sha256": "b1b4337eef5a12b8de8c7530d78b85a0bb447df3870d6efdb58d08127589c5b0"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 6708063,
+            "sha256": "de6dbd81d58ea544648fb3fa560938a6f3e609e656078269516d589bd5d991d6"
+          },
+          "gsc_session.obj": {
+            "bytes": 2744549,
+            "sha256": "0cef0a9f354f47b5d901a9385182a034b3641874cd823a3985b61b889253dd3d"
+          },
+          "map.obj": {
+            "bytes": 215763,
+            "sha256": "b517de15bea8b70ea7124c7621bf052a34e7336a9e6764c3616608d307374969"
+          },
+          "probe.obj": {
+            "bytes": 8137161,
+            "sha256": "ff05e7a49b44d1113a98c3a7d5083c0c6db5fa3eeac1c0b2459286af88641a80"
+          }
+        },
+        "output": {
+          "bytes": 22166,
+          "sha256": "f2170c24ba1f589a22f3242ddf7141b3a2a3c24a0a02f7ca6749e8cc1b15f520"
+        },
+        "warnings": 2087
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4354560,
+          "sha256": "75785d7387856c2d5d29d1c2c16f2b6312270b1416219bf05ab98ed0922620df"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 6,
+          "C4102": 2070,
+          "C4244": 2,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "clips": {
+          "bytes": 1475285,
+          "cases": 104,
+          "reads": 263,
+          "sequence": "fffca0ec47a48f1350008efd79c4c5f38872ebc217e95258334282b158e0fe11",
+          "unique": 263
+        },
+        "compile": {
+          "bytes": 661624,
+          "sha256": "25bfb874cae7d7b6aab8737c2b8d0bdec437d9a87faca631d878693c6ff2699b"
+        },
+        "count": 751,
+        "inputs": {
+          "bytes": 122966,
+          "sha256": "b1b4337eef5a12b8de8c7530d78b85a0bb447df3870d6efdb58d08127589c5b0"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 1993632,
+            "sha256": "2166ffb4cb35a6fdc3e8d63b4f6b912ae07cad11263df89d690546571f2c1ceb"
+          },
+          "gsc_session.obj": {
+            "bytes": 854270,
+            "sha256": "79d855d8490230be5ba2a338c1b84c8c8552e7f25f2b8e0f20ca0d638d58e135"
+          },
+          "map.obj": {
+            "bytes": 64644,
+            "sha256": "fd7466f456094e9758013e4ffc7b64bc1185d9dc487c3dc26b75eee00b779a42"
+          },
+          "probe.obj": {
+            "bytes": 2655704,
+            "sha256": "d5da807f9eeaa8f70e7606fee8da9c06b80c0624d56695ed959c75a0aba2d944"
+          }
+        },
+        "output": {
+          "bytes": 22166,
+          "sha256": "f2170c24ba1f589a22f3242ddf7141b3a2a3c24a0a02f7ca6749e8cc1b15f520"
+        },
+        "warnings": 2083
+      }
+    },
+    "observed": {
+      "accepted": 244,
+      "authored_sites": 137,
+      "calls": 330,
+      "compared": 274,
+      "controller_prefix": 8,
+      "copied_refusals": 1980,
+      "entity_host_malloc_calls": 0,
+      "exact_slot_reuse": 2,
+      "faults": 56,
+      "instrumented_tu": 4,
+      "live_activation": false,
+      "map_checks_inside_host": 2162,
+      "original": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+      "original_calls": 153,
+      "original_stops": 23,
+      "other_game_objects": 57,
+      "real_actor_allocation": true,
+      "repeat_refusals": 244,
+      "retired_main_no_wait": 6,
+      "risk": "Controlled script entities and object records. No current enemy, mounted state transfer, later controller, occupancy notification, or map playback claim.",
+      "selected_sites": 99,
+      "session_backends": 2,
+      "sessions": 104,
+      "sizes": {
+        "later": 8,
+        "mount": 200,
+        "record": 3824,
+        "script_view": 48
+      },
+      "source_script_paths": 17,
+      "vm_scope": true
+    },
+    "internal_client": {
+      "bytes": 1224192,
+      "sha256": "f8f9851a039c85cebdad37dfec0298bb756bbae8f85fc888e64cd900b7c6408d"
+    },
+    "reuse": "Original GAME/ENGINE and E0518 Actor fixture. E0501 CGAME and E0460 ENGINE unchanged. Fresh GAME and direct startup.",
+    "controlled": "Current Actor and script records with controlled map object and no enemy. Late controller prefix only. Early bank failure before script execution.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "isolated_pathfinder": {
+      "status": "EARLY_ACTOR_BANK_STOPPED_AFTER_241",
+      "checks": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "marker": {
+        "line": 481,
+        "marker": "[377 locomotion bank] refused root=149 path=xanim/reload_cornerb_crouch_left_rifle"
+      },
+      "game_observed": true,
+      "cgame_observed": false
+    },
+    "pathfinder_main": false,
+    "next": "TRACE_ACTOR_BANK_AFTER_241_AND_FULL_LINKED_LEAF_SET"
   },
   "latest_map_stance": {
     "iteration": 516,
