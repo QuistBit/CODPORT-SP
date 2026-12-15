@@ -1,0 +1,49 @@
+{
+  "changes": {
+    "src/game/gsc_host/g_cod1_spatial_natives.inc": {
+      "bytes": 9959,
+      "sha256": "d71dc0115be35eb3ba6e377a81d3158eb8802ae904d5ecfe2ce9ba2b904d561d"
+    }
+  },
+  "disposition": "Rejected before ASan and live launch. Both orders disagree on 134 points. One failure per order for each of those points.",
+  "engine": "E0522",
+  "files": {
+    "contacts.bin": {
+      "bytes": 330220,
+      "sha256": "e79d3951d8d87a3c35723b89119b2a26622d5e25a76d15b9dca96053509dd30a"
+    },
+    "engine-inputs.json": {
+      "bytes": 4804,
+      "sha256": "9bd10d1a027867e7527dcc0f99a176f8f057121107b8def99627ec52c5c6c538"
+    },
+    "geometry/geometry.dll": {
+      "bytes": 281600,
+      "sha256": "754c21cd42299ba36af1f53098720ce8e209d41b68b92205bcf4e6263dae7d10"
+    },
+    "plain.txt": {
+      "bytes": 435,
+      "sha256": "a0d98ec7b72d9ea41c07750cec7a5b7d92c0bcf27bd70549fd248ace0885e97c"
+    },
+    "plain/compile.log": {
+      "bytes": 659326,
+      "sha256": "941ba276a8105349361e4f0cd1c9ac0f10056683e7d552d4382e69c9fb5bb4cd"
+    },
+    "plain/test.exe": {
+      "bytes": 4401664,
+      "sha256": "acc3865700a82e6e6327a5d121879d37ca61e9c8f042871c128204515a0115f4"
+    },
+    "prepare.py": {
+      "bytes": 3560,
+      "sha256": "e12f488cabbbe6c2c6ac20785777ad9f4291be450e93ed897af4b48fb4397b90"
+    },
+    "probe.c": {
+      "bytes": 10886,
+      "sha256": "afe29f3dfbdcaf394136233d4016e8d759cd117610e9d4a2c7b15f3455c4389f"
+    }
+  },
+  "result": "geometry 100 16371 13951 268 15 32819 76 16757 32874 3 65591",
+  "source": {
+    "bytes": 246638,
+    "sha256": "47398263a1e64bb84fdfb337e85bf7309501e2e96c1c07bb1c8da2c7888443c5"
+  }
+}

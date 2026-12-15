@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 547,
+  "last_completed_development_iteration": 548,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 483,
+    "completed_iterations_since_anchor": 484,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,19 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 548,
+    "experiment": "E0550",
+    "status": "WINDOW_AXES_PASSED_SOURCE_INTEGER_CAST_REFUSED",
+    "map_loaded": true,
+    "original_script_started": true,
+    "loader_effect_seen": true,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "The window child passed all three contact loops before a source integer cast at line 87 required an integer conversion module. The independent client glass effect also remains open.",
+    "evidence": "evidence/iteration-0548/ENTRY.json"
+  },
+  "pathfinder_start_e0549": {
     "iteration": 547,
     "experiment": "E0549",
     "status": "WINDOW_CHILD_ENTERED_ORIGIN_CONTACT_REFUSED",
@@ -452,6 +465,204 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_origin_contact": {
+    "iteration": 548,
+    "experiment": "E0550",
+    "status": "UNAPPLIED_WINDOW_AXES_PASSED_SOURCE_INTEGER_CAST_REFUSED",
+    "evidence": "evidence/iteration-0548/README.md",
+    "base": "E0549",
+    "source_set": {
+      "bytes": 246638,
+      "sha256": "c9eb280e1687ab9e5257a6b2d193fa57cbb13822e964110bb29c8d6cd5a95153"
+    },
+    "internal_game": {
+      "bytes": 4467712,
+      "sha256": "1e01f07292d0616f282ee8d5699a212182c4b38dba987cbf92339db079b92efb"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 6595584,
+          "sha256": "1744db028884374c120799019feb7ebea104e38b68ab4e79f031b14ac2959822"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 7,
+          "C4102": 2070,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 663132,
+          "sha256": "3abb40499bbe590dbfb76bde3fdf0fc0b342b12e7c5fdcda78c1380e55f31e8a"
+        },
+        "count": 817,
+        "inputs": {
+          "bytes": 133587,
+          "sha256": "b02353c08de2eace4728e13c75a33fe345b3fa8b4e5398f02a36d1b268a0ce7d"
+        },
+        "objects": {
+          "brush.obj": {
+            "bytes": 233415,
+            "sha256": "47c255633303a509e771254efa6f9dc3a2c263d967d2152aeb34ca04493cedf3"
+          },
+          "gsc_fixture.obj": {
+            "bytes": 6797354,
+            "sha256": "242653e76402c58e1d11201755cd4f5d68b5f2af49459e57d6d2ded8b119d837"
+          },
+          "gsc_session.obj": {
+            "bytes": 2812624,
+            "sha256": "5d6d9bd9a955832d4387f1121b69de49b8a7e4dcc76228fca4ff918fa840a7f2"
+          },
+          "map.obj": {
+            "bytes": 79657,
+            "sha256": "c4bd8dc475672203d2e0070b98e9c2e705a95c46d380393df54b44b2a1d841e7"
+          },
+          "probe.obj": {
+            "bytes": 8168921,
+            "sha256": "8492613e40819b28754ddec94f260d0b7168f3eb15b83639f235a6c30ba42cef"
+          },
+          "roster.obj": {
+            "bytes": 2188708,
+            "sha256": "b6aa015b09af2f95fb381ec934206c845a7f1a2c84594696977df8e6901d0f04"
+          }
+        },
+        "output": {
+          "bytes": 149,
+          "sha256": "f07f22d93bf330222ef91a8cb0b2200c10b8128fe442925e3ea512a5cb24ebc1"
+        },
+        "warnings": 2086
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4401664,
+          "sha256": "2efa5cf272f8c31e63808f3bf6934d3b0571f186c768ff5118a2e4f064d0208d"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 7,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 661212,
+          "sha256": "df1fc811e42b2d3c92d7c69a1f14298a1362ae3a43ea3a0697fc699e1bf76bad"
+        },
+        "count": 817,
+        "inputs": {
+          "bytes": 133587,
+          "sha256": "b02353c08de2eace4728e13c75a33fe345b3fa8b4e5398f02a36d1b268a0ce7d"
+        },
+        "objects": {
+          "brush.obj": {
+            "bytes": 66631,
+            "sha256": "921eae15f57993a72b5e1726b41a3d0dfaecf31fab1c7d8469bb70aba4b7084e"
+          },
+          "gsc_fixture.obj": {
+            "bytes": 2022138,
+            "sha256": "6597c473d4f1c29a00c31733342b006971c6e76024e5777574626ca975079650"
+          },
+          "gsc_session.obj": {
+            "bytes": 871896,
+            "sha256": "ad6f0818ddc2a735e84b6542a192701be4d32989d11a61da2f087d124e9754ac"
+          },
+          "map.obj": {
+            "bytes": 21806,
+            "sha256": "3b5cb02c43c3b69aa3d63d57beea988f185fbdaf37b41f3437da69b142e5373f"
+          },
+          "probe.obj": {
+            "bytes": 2695152,
+            "sha256": "e910ffe75a55e81a4157cb6fa3a53209e8c2483446a9436c2702931d04c0443b"
+          },
+          "roster.obj": {
+            "bytes": 675721,
+            "sha256": "f7ee3631e511c8ffee0d00cf2034acf96be190ab50fe486cd6f10f978846264f"
+          }
+        },
+        "output": {
+          "bytes": 149,
+          "sha256": "f07f22d93bf330222ef91a8cb0b2200c10b8128fe442925e3ea512a5cb24ebc1"
+        },
+        "warnings": 2082
+      }
+    },
+    "observed": {
+      "box_callbacks": 32874,
+      "calls": 30,
+      "cases": {
+        "bytes": 330220,
+        "sha256": "e79d3951d8d87a3c35723b89119b2a26622d5e25a76d15b9dca96053509dd30a"
+      },
+      "contacts": 32742,
+      "disagreements": 0,
+      "engine": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+      "guards": 76,
+      "instrumented_tu": 6,
+      "lease_checks": 65591,
+      "live_activation": false,
+      "models": 100,
+      "original": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+      "other_game_objects": 55,
+      "player_capsules": 3,
+      "points": 16371,
+      "real_geometry_objects": 17,
+      "risk": "Controlled original imports with real brush data. Component driver loads real BSP into CM, supplies model/link and script inputs, and runs two VM backends. Does not establish event delivery, general moving shapes or live session results.",
+      "source_maps": 6,
+      "unexpected_box_hits": 920
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1225728,
+      "sha256": "3625f5552f5c8f8fde859d93cb4c2ca23072934c1f539eadf35999a5e406f776"
+    },
+    "internal_engine": {
+      "bytes": 2052096,
+      "sha256": "165ca404ab7b763c01cb44ddc987f434d105cc9002d5dc9c353f65394fb69de1"
+    },
+    "reuse": "Full seven-target rebuild with compiler input verification. Two VM test objects reused per configuration from E0548.",
+    "controlled": "Original model tables and imports are controlled. Real GAME and ENGINE point results match on 100 authored models. No moving shape or universal x87 scope.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": true,
+    "map_start_returned": false,
+    "next": "Check original source integer cast separately from native argument conversion and select the proven module for the correct Session lifetime. Keep client model emitters independent.",
+    "isolated_pathfinder": {
+      "status": "WINDOW_AXES_PASSED_SOURCE_INTEGER_CAST_REFUSED",
+      "checks": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "marker": {
+        "line": 2006,
+        "marker": "[GSC R77] start failed: line 87: source int cast requires a selected integer conversion module [maps/_window::window/15065]"
+      },
+      "game_observed": true,
+      "cgame_observed": true
+    }
   },
   "latest_brush_thread_owner": {
     "iteration": 547,
