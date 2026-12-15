@@ -1,0 +1,650 @@
+{
+  "total": 809,
+  "calls": {
+    "isfiringturret": 5,
+    "issuppressed": 14,
+    "canattackenemynode": 1,
+    "getgroundenttype": 1,
+    "getstance": 32,
+    "gethitenttype": 1,
+    "gethityaw": 1,
+    "isdeflected": 1,
+    "getanimtime": 2,
+    "isincriticalsection": 2,
+    "getspeedmph": 15,
+    "getwheelsurface": 1
+  },
+  "sites": [
+    {
+      "path": "animscripts/b30cal/common.gsc",
+      "pak": "pak5.pk3",
+      "source": "92bcaf51ec75c3d6899c61ae606f70e8d41af64d332130659755a58081f6856c",
+      "calls": [
+        {
+          "kind": "isfiringturret",
+          "line": 36,
+          "receiver": "(turret",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "path": "animscripts/corner.gsc",
+      "pak": "pak5.pk3",
+      "source": "658aba916a591f7772a3da12dbc6767862a3a5c310ab76e97fd65a7af5e7e521",
+      "calls": [
+        {
+          "kind": "issuppressed",
+          "line": 17,
+          "receiver": "(self",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "issuppressed",
+          "line": 120,
+          "receiver": "!self",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "issuppressed",
+          "line": 204,
+          "receiver": "(!self",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "issuppressed",
+          "line": 362,
+          "receiver": "(!self",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "path": "animscripts/cover_crouch.gsc",
+      "pak": "pak5.pk3",
+      "source": "720da3d541b71069a511bf4b69f6cadb8dbcf959a9a39d2bf3937af2b150dcd0",
+      "calls": [
+        {
+          "kind": "issuppressed",
+          "line": 35,
+          "receiver": "!(self",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "issuppressed",
+          "line": 76,
+          "receiver": "self",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "issuppressed",
+          "line": 88,
+          "receiver": "(self",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "path": "animscripts/cover_stand.gsc",
+      "pak": "pak5.pk3",
+      "source": "c1ba5739dcf658ed23a410fc147d159e35499a5311a7796afc72c6ad34cf2c93",
+      "calls": [
+        {
+          "kind": "issuppressed",
+          "line": 34,
+          "receiver": "!(self",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "canattackenemynode",
+          "line": 67,
+          "receiver": "self",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "issuppressed",
+          "line": 82,
+          "receiver": "!(self",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "issuppressed",
+          "line": 86,
+          "receiver": "(!(self",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "issuppressed",
+          "line": 183,
+          "receiver": "(self",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "path": "animscripts/cover_wide_left.gsc",
+      "pak": "pak5.pk3",
+      "source": "edeea7a19f6b59ea360d50f2468fd8ae1b9c727f0262e14141427e33db7a3984",
+      "calls": [
+        {
+          "kind": "issuppressed",
+          "line": 48,
+          "receiver": "(self",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "path": "animscripts/cover_wide_right.gsc",
+      "pak": "pak5.pk3",
+      "source": "eb749e94fab0ef12a61cb35f8c6914d63824de5be3dbf5b92e49d36f837344cc",
+      "calls": [
+        {
+          "kind": "issuppressed",
+          "line": 48,
+          "receiver": "(self",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "path": "animscripts/death.gsc",
+      "pak": "pak5.pk3",
+      "source": "585d2f28e7f0d47e416e3866f49948a6e380cebc3dbf705b195d941c6f69a1e5",
+      "calls": [
+        {
+          "kind": "getgroundenttype",
+          "line": 86,
+          "receiver": "(self",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "path": "animscripts/melee.gsc",
+      "pak": "pak5.pk3",
+      "source": "5adfac46917628da4d9a06a4781615aecfa93d463a9a4615ade9a5d166484e1c",
+      "calls": [
+        {
+          "kind": "getstance",
+          "line": 73,
+          "receiver": "player",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "path": "animscripts/mg42/common.gsc",
+      "pak": "pak5.pk3",
+      "source": "b5b5e1c7fcddb9767380dacc2ad1a91c1df48f2d5427f07e1251a33fd5eab760",
+      "calls": [
+        {
+          "kind": "isfiringturret",
+          "line": 36,
+          "receiver": "(turret",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "path": "animscripts/predict.gsc",
+      "pak": "pak5.pk3",
+      "source": "dbce8b5bb02702b0d005e032715310d3f6bd2a11f8c6815aa1b01c07faacd4df",
+      "calls": [
+        {
+          "kind": "gethitenttype",
+          "line": 85,
+          "receiver": "(self",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "gethityaw",
+          "line": 88,
+          "receiver": "self",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "isdeflected",
+          "line": 117,
+          "receiver": "(self",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "path": "animscripts/scripted/stalingrad_cover_crouch.gsc",
+      "pak": "pak5.pk3",
+      "source": "4c0005baa40b8b1093ff1c52c189cde690768aaeffb18477116956cbd7ecf52c",
+      "calls": [
+        {
+          "kind": "issuppressed",
+          "line": 103,
+          "receiver": "!(self",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "path": "animscripts/setposemovement.gsc",
+      "pak": "pak5.pk3",
+      "source": "bfbda770825e513c19be2d0cd5200bf70a9421e2ec70bd9c0fe40b593e78bb56",
+      "calls": [
+        {
+          "kind": "getanimtime",
+          "line": 598,
+          "receiver": "(self",
+          "argument_hash": "5a379a0825943fe573d1494b7f7e291f32f540fde0e057cad13a7f5f6465b1f1"
+        },
+        {
+          "kind": "getanimtime",
+          "line": 623,
+          "receiver": "(self",
+          "argument_hash": "5a379a0825943fe573d1494b7f7e291f32f540fde0e057cad13a7f5f6465b1f1"
+        },
+        {
+          "kind": "isincriticalsection",
+          "line": 1107,
+          "receiver": "(!(self",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "isincriticalsection",
+          "line": 1164,
+          "receiver": "(!(self",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "path": "maps/_bmwbike.gsc",
+      "pak": "pak4.pk3",
+      "source": "0b89081db2c39a20657c983cafbddb46bf6b8b42d042abe39671e27ba40f342c",
+      "calls": [
+        {
+          "kind": "getspeedmph",
+          "line": 361,
+          "receiver": "if(self",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "getspeedmph",
+          "line": 413,
+          "receiver": "if(self",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "getspeedmph",
+          "line": 441,
+          "receiver": "(0,self",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "getspeedmph",
+          "line": 463,
+          "receiver": "if(self",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "path": "maps/_kubelwagon.gsc",
+      "pak": "pak4.pk3",
+      "source": "d8141eb5edcd9cf2f592cc1ae5eda726b37d91691c22c5a149a93d9786e9b3e0",
+      "calls": [
+        {
+          "kind": "getspeedmph",
+          "line": 299,
+          "receiver": "if(self",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "getspeedmph",
+          "line": 821,
+          "receiver": "if(self",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "getspeedmph",
+          "line": 831,
+          "receiver": "if(self",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "getspeedmph",
+          "line": 863,
+          "receiver": "(10,self",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "path": "maps/_mg42.gsc",
+      "pak": "pak4.pk3",
+      "source": "d33973573bd021303147cebf140367da177da5435e8774fd633dc5812686fec7",
+      "calls": [
+        {
+          "kind": "isfiringturret",
+          "line": 166,
+          "receiver": "(self",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "getstance",
+          "line": 381,
+          "receiver": "(level.player",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "getstance",
+          "line": 384,
+          "receiver": "(level.player",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "getstance",
+          "line": 392,
+          "receiver": "(level.player",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "getstance",
+          "line": 395,
+          "receiver": "(level.player",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "path": "maps/_treads.gsc",
+      "pak": "pak4.pk3",
+      "source": "b8b85247003d5425305115628577c82d5b581de73d5273cabf22645fbc2468bf",
+      "calls": [
+        {
+          "kind": "getwheelsurface",
+          "line": 69,
+          "receiver": "self",
+          "argument_hash": "ea7bf4bb723041e7d63fe6c74dc46c048c617eb49a454a1cd6edbf34d05a418e"
+        }
+      ]
+    },
+    {
+      "path": "maps/_truck.gsc",
+      "pak": "pak4.pk3",
+      "source": "e1803f66919c546c78034b885b10abe74ac720591b3c6c99588b2934364a25c6",
+      "calls": [
+        {
+          "kind": "getspeedmph",
+          "line": 228,
+          "receiver": "if(self",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "getspeedmph",
+          "line": 250,
+          "receiver": "if(self",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "getspeedmph",
+          "line": 481,
+          "receiver": "if(self",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "path": "maps/berlin.gsc",
+      "pak": "pak4.pk3",
+      "source": "f9661488c2b96c551de623f8a9f7d1d55ae59f44ec210a27e28c41619c6ae324",
+      "calls": [
+        {
+          "kind": "getspeedmph",
+          "line": 891,
+          "receiver": "(self",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "path": "maps/burnville.gsc",
+      "pak": "pak4.pk3",
+      "source": "91bdabbbf0a5f539c8406ef37582596a447db00afa106200bb647f2d735e948c",
+      "calls": [
+        {
+          "kind": "getstance",
+          "line": 367,
+          "receiver": "(level.player",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "getstance",
+          "line": 367,
+          "receiver": "(level.player",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "getstance",
+          "line": 1656,
+          "receiver": "(level.player",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "getstance",
+          "line": 1658,
+          "receiver": "(level.player",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "path": "maps/carride_anim.gsc",
+      "pak": "pak4.pk3",
+      "source": "61707f3974c2e75aa33c05e52ca2c33b74d34d998f357b4cdf26e229fbadcd20",
+      "calls": [
+        {
+          "kind": "getspeedmph",
+          "line": 216,
+          "receiver": "self",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "getspeedmph",
+          "line": 240,
+          "receiver": "self",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "path": "maps/pathfinder.gsc",
+      "pak": "pak4.pk3",
+      "source": "7d42c29df4d94e5801984a5c0bf31f039bf31c03145d6e120b21a4164a36a984",
+      "calls": [
+        {
+          "kind": "getstance",
+          "line": 2015,
+          "receiver": "(level.player",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "getstance",
+          "line": 2017,
+          "receiver": "(level.player",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "path": "maps/pavlov.gsc",
+      "pak": "pak4.pk3",
+      "source": "d59bd20426cc54b4c04aabb2dca6ab81e2be7e28f8641b6a6274e1c6dcb987b5",
+      "calls": [
+        {
+          "kind": "getstance",
+          "line": 374,
+          "receiver": "if(level.player",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "getstance",
+          "line": 374,
+          "receiver": "level.player",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "getstance",
+          "line": 387,
+          "receiver": "if(level.player",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "getstance",
+          "line": 387,
+          "receiver": "level.player",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "path": "maps/railyard.gsc",
+      "pak": "pak4.pk3",
+      "source": "30c53a31d6c01a582287f1abd2dae107bc61c67ac04d6f44e2920c382b81cc09",
+      "calls": [
+        {
+          "kind": "getspeedmph",
+          "line": 408,
+          "receiver": "(self",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "path": "maps/stalingrad.gsc",
+      "pak": "pak4.pk3",
+      "source": "0110adc6bb8a95d2f5ba23197e72e100bb0c67d12c5b1e29d83413ab5c32bd7d",
+      "calls": [
+        {
+          "kind": "isfiringturret",
+          "line": 1688,
+          "receiver": "(self",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "getstance",
+          "line": 1788,
+          "receiver": "(level.player",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "getstance",
+          "line": 1791,
+          "receiver": "(level.player",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "isfiringturret",
+          "line": 2081,
+          "receiver": "(turret",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "getstance",
+          "line": 2103,
+          "receiver": "(level.player",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "getstance",
+          "line": 2106,
+          "receiver": "(level.player",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "getstance",
+          "line": 2267,
+          "receiver": "(level.player",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "getstance",
+          "line": 6232,
+          "receiver": "(level.player",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "getstance",
+          "line": 8203,
+          "receiver": "(level.player",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "getstance",
+          "line": 8209,
+          "receiver": "(level.player",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "getstance",
+          "line": 8706,
+          "receiver": "((level.player",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "path": "maps/training.gsc",
+      "pak": "pak4.pk3",
+      "source": "bb86a2a21f3fa39c8e53ecc59d47c099095a719aa11e59c56d7f87eb24170315",
+      "calls": [
+        {
+          "kind": "getstance",
+          "line": 356,
+          "receiver": "(level.player",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "getstance",
+          "line": 358,
+          "receiver": "(level.player",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "getstance",
+          "line": 378,
+          "receiver": "(level.player",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "getstance",
+          "line": 380,
+          "receiver": "(level.player",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "getstance",
+          "line": 391,
+          "receiver": "(level.player",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "getstance",
+          "line": 393,
+          "receiver": "(level.player",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "getstance",
+          "line": 432,
+          "receiver": "(level.player",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "getstance",
+          "line": 434,
+          "receiver": "(level.player",
+          "argument_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    }
+  ]
+}
