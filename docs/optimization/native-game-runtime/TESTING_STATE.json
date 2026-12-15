@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 549,
+  "last_completed_development_iteration": 550,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 485,
+    "completed_iterations_since_anchor": 486,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,19 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 550,
+    "experiment": "E0552",
+    "status": "DIAGNOSTIC_ARRAY_133_REACHABLE_AT_CONTAINER_REFUSAL",
+    "map_loaded": true,
+    "original_script_started": true,
+    "loader_effect_seen": true,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "At the same R238 grid refusal 133 of 256 committed arrays and 304 of 1558 elements were marked. Two nested starts and three held tasks exclude ordinary compaction. E0551 remains the gameplay base.",
+    "evidence": "evidence/iteration-0550/ENTRY.json"
+  },
+  "pathfinder_start_e0551": {
     "iteration": 549,
     "experiment": "E0551",
     "status": "WINDOW_INTEGER_GRID_PASSED_ARRAY_COW_CAPACITY_REFUSED",
@@ -478,6 +491,272 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_array_owners": {
+    "iteration": 550,
+    "experiment": "E0552",
+    "status": "EXCLUDED_DIAGNOSTIC_ARRAY_133_REACHABLE_AT_CONTAINER_REFUSAL",
+    "evidence": "evidence/iteration-0550/README.md",
+    "base": "E0551",
+    "source_set": {
+      "bytes": 246638,
+      "sha256": "63b1c22bbf872240a7be85350e828d287255282e4c50c6f0f4bdd0af43dd8da9"
+    },
+    "internal_game": {
+      "bytes": 4468736,
+      "sha256": "f28c2064837151ba5a08447d60f5f70ac70bdff543f8d5e7b63da4fd16f8efa6"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 2362880,
+          "sha256": "fab3f4899f80b74eba300f0c05685f5560aa679d9cae1b865ac73bcaacc71bd8"
+        },
+        "by_code": {
+          "C4101": 4
+        },
+        "compile": {
+          "bytes": 1559,
+          "sha256": "59663b12845a03bfe9d04bc4b2e3675f8c45b612508d6d93e0e85b5175c85b81"
+        },
+        "count": 337,
+        "inputs": {
+          "bytes": 56072,
+          "sha256": "67ccefefc8f856d6e917487f8e8b5bb248cf32e4382d95feaa996f3e535ad1b7"
+        },
+        "objects": {
+          "gsc_session.obj": {
+            "bytes": 2812624,
+            "sha256": "596d910243330c5035a37ce43c5e73d58acab78bc8fa08ce9cd7c0ce5f5189e8"
+          },
+          "map.obj": {
+            "bytes": 89514,
+            "sha256": "5ee43bf8595a6813e236fa5a5071ac0f64b7d9ede2c82f05f3d81519e3b516a5"
+          },
+          "probe.obj": {
+            "bytes": 6818718,
+            "sha256": "a7074f64dce9b5a49cfe69c2ee3a69aafe290c350b7ce0426810aefb548c2da2"
+          }
+        },
+        "output": {
+          "bytes": 1417,
+          "sha256": "08755247d73e15838f793297fc90a00fdb02fff920b85031048baf8d1f9eba73"
+        },
+        "warnings": 4
+      },
+      "plain": {
+        "binary": {
+          "bytes": 1288192,
+          "sha256": "5c944adfe494d12530f2c6ca55fee2e29bd726df3723ab382b36c26189fff7e2"
+        },
+        "by_code": {
+          "C4101": 4
+        },
+        "compile": {
+          "bytes": 1559,
+          "sha256": "59663b12845a03bfe9d04bc4b2e3675f8c45b612508d6d93e0e85b5175c85b81"
+        },
+        "count": 337,
+        "inputs": {
+          "bytes": 56072,
+          "sha256": "67ccefefc8f856d6e917487f8e8b5bb248cf32e4382d95feaa996f3e535ad1b7"
+        },
+        "objects": {
+          "gsc_session.obj": {
+            "bytes": 871896,
+            "sha256": "62606707a99f6357bb1fc8a12f6a3d50a2363e842ba152ebb424070a6f43d745"
+          },
+          "map.obj": {
+            "bytes": 25249,
+            "sha256": "e3c0ef676e0d2babdae8fbf7ab475f404b2fc04e94f70070b731a4633e20c2a5"
+          },
+          "probe.obj": {
+            "bytes": 2029533,
+            "sha256": "01cb025be1cd8a71e7c1fc7d124481dfa401878b42f2052defc71278b7dfdcc8"
+          }
+        },
+        "output": {
+          "bytes": 1417,
+          "sha256": "08755247d73e15838f793297fc90a00fdb02fff920b85031048baf8d1f9eba73"
+        },
+        "warnings": 4
+      }
+    },
+    "observed": {
+      "calls": 8,
+      "children_resumed": 98,
+      "diagnostic_only": true,
+      "exhausted": 6,
+      "grid": {
+        "cases": {
+          "bytes": 330220,
+          "sha256": "e79d3951d8d87a3c35723b89119b2a26622d5e25a76d15b9dca96053509dd30a"
+        },
+        "estimates": {
+          "10": {
+            "ambiguous": 0,
+            "contacts": 978,
+            "containers": 48,
+            "entries": 96,
+            "models": 16,
+            "shapes": {
+              "2x2": 16
+            },
+            "vectors": 64
+          },
+          "12": {
+            "ambiguous": 1,
+            "contacts": 3357,
+            "containers": 157,
+            "entries": 324,
+            "models": 49,
+            "shapes": {
+              "2x2": 44,
+              "4x2": 5
+            },
+            "vectors": 216
+          },
+          "22": {
+            "ambiguous": 0,
+            "contacts": 700,
+            "containers": 42,
+            "entries": 84,
+            "models": 14,
+            "shapes": {
+              "2x2": 14
+            },
+            "vectors": 56
+          },
+          "3": {
+            "ambiguous": 0,
+            "contacts": 640,
+            "containers": 24,
+            "entries": 80,
+            "models": 8,
+            "shapes": {
+              "2x4": 8
+            },
+            "vectors": 64
+          },
+          "6": {
+            "ambiguous": 0,
+            "contacts": 212,
+            "containers": 12,
+            "entries": 24,
+            "models": 4,
+            "shapes": {
+              "2x2": 4
+            },
+            "vectors": 16
+          },
+          "8": {
+            "ambiguous": 0,
+            "contacts": 670,
+            "containers": 27,
+            "entries": 54,
+            "models": 9,
+            "shapes": {
+              "2x2": 9
+            },
+            "vectors": 36
+          }
+        },
+        "scope": "Counts use the sole inline target per group. One name also belongs to an entity without a model. No claim about runtime resolution or retained counts.",
+        "source_inputs": {
+          "10": "a0ecd9e312624f567241010bde9473aefdd2567f797866a6b549a255fe9cfcc1",
+          "12": "64afbf1369e174745630af4688548558838302af2c68151b6bedebade6e125c0",
+          "22": "57c14f363c915d3f09c78ed268b60877d1eaffa9095c0f54616d60af2053ae9c",
+          "3": "99b68217630d2835fccca798bb7333813d4383cb80b4dba665f60fccf038e2f1",
+          "6": "a80f265765a00637c2b1b09bea0f9ed2c8d9b4ae6e895aef696527dfa2ce305a",
+          "8": "80c0f19f1c108fc371e4a0db6b3b541f95b27f2d5fd6e5f39734daac218d43f4"
+        },
+        "synthetic_sizes": "64ca6c3919721e445d1130a541d0c5e03bec7ea712675903524ba4f3308ac308"
+      },
+      "instrumented_tu": 3,
+      "isolated_allocated": 256,
+      "isolated_reachable": 2,
+      "live_activation": false,
+      "ordinary_candidate": {
+        "bytes": 246638,
+        "sha256": "30ae1821f706308bb4c711e6c71bbac3fe5b22a5e39ae91db71a42cf45cc0d47"
+      },
+      "other_game_objects": 1,
+      "risk": "The unaffiliated components exercise the real VM and Session with generated grids. Counts at a live refusal must be observed separately. No remapping, resizing, script change or production activation.",
+      "synthetic_event_tasks": 79,
+      "synthetic_live_entries": 525,
+      "synthetic_live_slots": 256
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1225728,
+      "sha256": "3625f5552f5c8f8fde859d93cb4c2ca23072934c1f539eadf35999a5e406f776"
+    },
+    "internal_engine": {
+      "bytes": 2052096,
+      "sha256": "165ca404ab7b763c01cb44ddc987f434d105cc9002d5dc9c353f65394fb69de1"
+    },
+    "reuse": "Six E0550 target input sets and three paired binary hashes verified.",
+    "controlled": "Diagnostic excluded. The local census reads committed roots at the same failure and does not compact, retry or resize. The ordinary candidate remains E0551.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": true,
+    "map_start_returned": false,
+    "next": "Reproduce the accumulation and bound reclamation to legal owner boundaries. Preserve borrowed values, wait roots, entity collection sizes, failed transactions and the original VM contracts.",
+    "diagnostic_only": true,
+    "excluded_from_integration": true,
+    "ordinary_source": {
+      "bytes": 246638,
+      "sha256": "30ae1821f706308bb4c711e6c71bbac3fe5b22a5e39ae91db71a42cf45cc0d47"
+    },
+    "array_census": {
+      "live": 133,
+      "occupied": 256,
+      "staged": 256,
+      "used": 304,
+      "committed": 1558,
+      "prepared": 1559,
+      "roots": 48,
+      "fields": 8,
+      "locals": 125,
+      "archived": 0,
+      "arrays": 85,
+      "vectors": 168,
+      "waiting": 41,
+      "depth": 2,
+      "pins": 3,
+      "dispatcher": 0
+    },
+    "isolated_pathfinder": {
+      "status": "DIAGNOSTIC_ARRAY_133_REACHABLE_AT_CONTAINER_REFUSAL",
+      "checks": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "marker": {
+        "line": 2010,
+        "marker": "[GSC R77] start failed: line 80: R238 array COW container capacity E0552 a=133/256/256 m=304/1558/1559 root=48 owners=8/125/0 kinds=85/168 event=41 barrier=2/3/0 [maps/_window::window/15062]"
+      },
+      "game_observed": true,
+      "cgame_observed": true
+    }
   },
   "latest_map_integer_cast": {
     "iteration": 549,
