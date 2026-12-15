@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 540,
+  "last_completed_development_iteration": 541,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 476,
+    "completed_iterations_since_anchor": 477,
     "next_full_training_window": [
       70,
       72
@@ -389,6 +389,177 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_dynamic_items": {
+    "iteration": 541,
+    "experiment": "E0543",
+    "status": "UNAPPLIED_DYNAMIC_BSP_ITEM_TABLE_AND_PLACEMENT_COMPONENT",
+    "evidence": "evidence/iteration-0541/README.md",
+    "base": "E0542",
+    "source_set": {
+      "bytes": 246637,
+      "sha256": "33211502daa6aeb9afdb1e601847177123de4a96eda15ad19c162a7d6b2acec8"
+    },
+    "internal_game": {
+      "bytes": 4453888,
+      "sha256": "262580dcbb55fb1b296e8786a1b500f488d2032acfdd127cc97958569e2de051"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 5428224,
+          "sha256": "a59d4a9ee683692012ae812b881c1ee26fc10e61e0fd18e7cad0b50c046d3a9c"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 7,
+          "C4102": 2070,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 662962,
+          "sha256": "7b201458656781f0bdc44db9cf31efb88b3dc723b74a13d150899e870e8d89a9"
+        },
+        "count": 483,
+        "inputs": {
+          "bytes": 77793,
+          "sha256": "26827e5c00ffe06c7790447e0b1d7740bcaefbeb6174f78a871ffc2555eeece7"
+        },
+        "objects": {
+          "item.obj": {
+            "bytes": 242285,
+            "sha256": "c046f5b408d020d82f3de3753f7d58b1b2cd792808eb657c4c0ebb97799686fd"
+          },
+          "probe.obj": {
+            "bytes": 2267310,
+            "sha256": "386b5412da833c8a7b68f930f0d351c876baac396f380b914cdbc045dcaf3fe8"
+          },
+          "world.obj": {
+            "bytes": 8073297,
+            "sha256": "4bdae7ab827573dee059693527d850d39dfdeb86224463d0914ecb6dddbea18a"
+          }
+        },
+        "output": {
+          "bytes": 29287,
+          "sha256": "ba71237109b62796c356d4a11096bc1fd5f9a6f8308ba9945dc97ff8a6bf632f"
+        },
+        "warnings": 2086
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4380160,
+          "sha256": "83024eb5984050ddb470d864ad0641d1f8328d7a8c327555970b89aa44b19d78"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 7,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 661042,
+          "sha256": "ea39054b9d91e360b296af0d3ca75a050d0572da9e27715f55881a000ac974c3"
+        },
+        "count": 483,
+        "inputs": {
+          "bytes": 77793,
+          "sha256": "26827e5c00ffe06c7790447e0b1d7740bcaefbeb6174f78a871ffc2555eeece7"
+        },
+        "objects": {
+          "item.obj": {
+            "bytes": 73925,
+            "sha256": "0924b91de029ebd16a18a02f3a92211b0928877e9ab54bb8f0d99fb3bda01080"
+          },
+          "probe.obj": {
+            "bytes": 698707,
+            "sha256": "9daa18ae9451f8b223db31278772399a2d8fda0bc6e026062bed373f6dadac54"
+          },
+          "world.obj": {
+            "bytes": 2661266,
+            "sha256": "d64e5c1f7e6f6dfda75f5b655ce937a5e7537e58c0a874a971a4568a09d0e0d8"
+          }
+        },
+        "output": {
+          "bytes": 29287,
+          "sha256": "ba71237109b62796c356d4a11096bc1fd5f9a6f8308ba9945dc97ff8a6bf632f"
+        },
+        "warnings": 2082
+      }
+    },
+    "observed": {
+      "adversarial": 31,
+      "calls": 464,
+      "health_regression": {
+        "adversarial": 26,
+        "delayed": 216,
+        "reference": "E0541"
+      },
+      "instrumented_tu": 3,
+      "live_activation": false,
+      "native_name_access": 0,
+      "original": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+      "original_calls": 464,
+      "other_game_objects": 57,
+      "risk": "The original runs the table builder to the end of the dynamic portion with the two relevant string fields, original first-match lookup and map constructor. Other fields, virtual world replies and model handles are controlled. GAME uses the real local table parser. This does not certify pickup, animation, script or a whole graph.",
+      "static": {
+        "13": 5,
+        "14": 12,
+        "16": 2,
+        "18": 2,
+        "20": 2,
+        "29": 3,
+        "30": 10,
+        "31": 3,
+        "33": 7,
+        "35": 1,
+        "39": 2,
+        "46": 8,
+        "9": 1
+      },
+      "totals": {
+        "compared_poses": 406,
+        "diagnostics": 58,
+        "freed": 58,
+        "links": 406,
+        "retries": 116,
+        "traces": 522
+      }
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1225728,
+      "sha256": "4b21d92727c6b71c5e56ffded3546aaaa571e3e91c30d31392151188c2a03c15"
+    },
+    "internal_engine": {
+      "bytes": 2051584,
+      "sha256": "482a922075302f57fa95f0d4a7c5952d3615d9d517ebb4a9a3739504148c0a32"
+    },
+    "reuse": "Six E0522 target input sets and three paired binary hashes verified.",
+    "controlled": "The original table uses the two relevant string fields and controlled secondary model, registration and world services. GAME uses all 48 original table files, supplied world responses and independent regression.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": false,
+    "pathfinder_main": false,
+    "next": "Verify the rotating-door constructor, auxiliary entities and original dynamic-path bracket before the next pre-player graph attempt."
   },
   "latest_multiple_masks": {
     "iteration": 540,
