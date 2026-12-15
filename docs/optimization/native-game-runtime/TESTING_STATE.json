@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 551,
+  "last_completed_development_iteration": 552,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 487,
+    "completed_iterations_since_anchor": 488,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,19 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 552,
+    "experiment": "E0554",
+    "status": "INTRO_PRECACHE_PASSED_SCRIPT_MODEL_READ_REFUSED",
+    "map_loaded": true,
+    "original_script_started": true,
+    "loader_effect_seen": true,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "Original _load passed the intro string path. A script_model field read in the entity loop reaches an Actor-only check at line 129, slot 156.",
+    "evidence": "evidence/iteration-0552/ENTRY.json"
+  },
+  "pathfinder_start_e0553": {
     "iteration": 551,
     "experiment": "E0553",
     "status": "WINDOW_DISPATCH_RETURNED_INTRO_PRECACHE_STRING_REFUSED",
@@ -504,6 +517,269 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_precache_start": {
+    "iteration": 552,
+    "experiment": "E0554",
+    "status": "UNAPPLIED_INTRO_PRECACHE_PASSED_SCRIPT_MODEL_READ_REFUSED",
+    "evidence": "evidence/iteration-0552/README.md",
+    "base": "E0553",
+    "source_set": {
+      "bytes": 246638,
+      "sha256": "34e2611ebd6038f11d138d1576e8f2bc5f67bda9f675111d768a3ddaee7637cd"
+    },
+    "internal_game": {
+      "bytes": 4467712,
+      "sha256": "bf5ae11967cb6a41b91910d351f8665c702ee97380f77a0fd93deac73129a727"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 2369024,
+          "sha256": "a06eb7f738da93129e0e63b593d768759dc766aaf697b015aec4e5d212ba7b7b"
+        },
+        "by_code": {
+          "C4101": 4
+        },
+        "compile": {
+          "bytes": 1559,
+          "sha256": "da8ca8bf263452b34ca189d3400caf8191ac62eb18ca534db979dc43d99b1edc"
+        },
+        "count": 336,
+        "inputs": {
+          "bytes": 55956,
+          "sha256": "179f9afe850964573fe24b90cc69b69b3e5f0b8aa9c69332ea6b37f15aecd357"
+        },
+        "objects": {
+          "gsc_session.obj": {
+            "bytes": 2812624,
+            "sha256": "d2674f8f3d49d2a042a662df6b7dfe95a8452992315be7c2fc33ff3031a2a72f"
+          },
+          "map.obj": {
+            "bytes": 109800,
+            "sha256": "639da879e3d73b9320d64af9c0cd1c1b9493f3caedea24decb933673067c45e8"
+          },
+          "probe.obj": {
+            "bytes": 6817469,
+            "sha256": "88a021ae038b9e2d604119cdc2638f5cacd92fe518a2901153795c609f427720"
+          }
+        },
+        "output": {
+          "bytes": 5674,
+          "sha256": "f6904798688b0e0ed5da675871df57f29cb7f05dc561eac2883b7d7af9fc4b3a"
+        },
+        "warnings": 4
+      },
+      "plain": {
+        "binary": {
+          "bytes": 1301504,
+          "sha256": "c038f00b2ae67ab7eb16fad15d81cd48f7203f4c3ef59e8c2abc04f4de999e94"
+        },
+        "by_code": {
+          "C4101": 4
+        },
+        "compile": {
+          "bytes": 1559,
+          "sha256": "da8ca8bf263452b34ca189d3400caf8191ac62eb18ca534db979dc43d99b1edc"
+        },
+        "count": 336,
+        "inputs": {
+          "bytes": 55956,
+          "sha256": "179f9afe850964573fe24b90cc69b69b3e5f0b8aa9c69332ea6b37f15aecd357"
+        },
+        "objects": {
+          "gsc_session.obj": {
+            "bytes": 871896,
+            "sha256": "3d5279a4530964eb65d132c9a8649cadd0bf30d7337f3997b7eb39b97fbc9b11"
+          },
+          "map.obj": {
+            "bytes": 32139,
+            "sha256": "cab2633bf2f82021c9db1385000185ae1fe82df49af91582e927d8416ff5df71"
+          },
+          "probe.obj": {
+            "bytes": 2045006,
+            "sha256": "3bea22593cce5592e3b4adaf8ea462fb54ac675cd4f60ca99ef891c81442cabe"
+          }
+        },
+        "output": {
+          "bytes": 5674,
+          "sha256": "f6904798688b0e0ed5da675871df57f29cb7f05dc561eac2883b7d7af9fc4b3a"
+        },
+        "warnings": 4
+      }
+    },
+    "observed": {
+      "accepted": 14,
+      "calls": 34,
+      "guards": 16,
+      "host_or_certificate_denials": 10,
+      "instrumented_tu": 3,
+      "legacy_reproductions": 4,
+      "live_activation": false,
+      "ordinary_candidate": {
+        "bytes": 246638,
+        "sha256": "3187f034b7074ffd231ada40c2d0240dd5197be1f2ae30fbb202af1d2e1ae764"
+      },
+      "original": {
+        "cases": [
+          [
+            0,
+            0,
+            false,
+            [
+              "error"
+            ]
+          ],
+          [
+            0,
+            0,
+            true,
+            [
+              "error"
+            ]
+          ],
+          [
+            0,
+            1,
+            false,
+            [
+              "error"
+            ]
+          ],
+          [
+            0,
+            1,
+            true,
+            [
+              "error"
+            ]
+          ],
+          [
+            0,
+            2,
+            false,
+            [
+              "error"
+            ]
+          ],
+          [
+            0,
+            2,
+            true,
+            [
+              "error"
+            ]
+          ],
+          [
+            1,
+            0,
+            false,
+            [
+              "arg0"
+            ]
+          ],
+          [
+            1,
+            0,
+            true,
+            [
+              "arg0",
+              "publish"
+            ]
+          ],
+          [
+            1,
+            1,
+            false,
+            [
+              "arg0"
+            ]
+          ],
+          [
+            1,
+            1,
+            true,
+            [
+              "arg0",
+              "publish"
+            ]
+          ],
+          [
+            1,
+            2,
+            false,
+            [
+              "arg0"
+            ]
+          ],
+          [
+            1,
+            2,
+            true,
+            [
+              "arg0",
+              "publish"
+            ]
+          ]
+        ],
+        "engine": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+        "game": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+        "outer": 24
+      },
+      "other_game_objects": 1,
+      "post_wait_denials": 6,
+      "recovered": 4,
+      "rejected": 20,
+      "risk": "The original function uses the outer flag. Controlled callees replace string retrieval, errors and pool publication. The port retains the narrower selected invocation. VM hosts here are synthetic. GAME loading, real server receipts and map progress need separate observation.",
+      "virtual_machines": 2
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1225728,
+      "sha256": "3625f5552f5c8f8fde859d93cb4c2ca23072934c1f539eadf35999a5e406f776"
+    },
+    "internal_engine": {
+      "bytes": 2052096,
+      "sha256": "165ca404ab7b763c01cb44ddc987f434d105cc9002d5dc9c353f65394fb69de1"
+    },
+    "reuse": "Six E0550 target input sets and three paired binary hashes verified.",
+    "controlled": "Exercise the original string registration with controlled callers and 12 gate choices. Compare 34 Session cases and 16 guard changes per build.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": true,
+    "map_start_returned": false,
+    "next": "Verify native entity model field ownership, empty and stale cases, and map model identity before the next direct run.",
+    "isolated_pathfinder": {
+      "status": "INTRO_PRECACHE_PASSED_SCRIPT_MODEL_READ_REFUSED",
+      "checks": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "marker": {
+        "line": 2006,
+        "marker": "[GSC R77] start failed: line 129: native field read refused: native field read requires a current owned actor in a ready map (field=model slot=156) [maps/_load::main/9006] [maps/pathfinder::main/3425]"
+      },
+      "game_observed": true,
+      "cgame_observed": true
+    }
   },
   "latest_earlier_collection": {
     "iteration": 551,
