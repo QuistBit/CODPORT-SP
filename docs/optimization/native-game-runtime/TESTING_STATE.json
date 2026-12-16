@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 583,
+  "last_completed_development_iteration": 584,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 519,
+    "completed_iterations_since_anchor": 520,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,20 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 584,
+    "experiment": "E0586",
+    "status": "VISIBILITY_PASSED_BLOCKER_CONNECTPATHS_REFUSED",
+    "map_loaded": true,
+    "original_script_started": true,
+    "loader_effect_seen": true,
+    "original_mission_fog_accepted": true,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "The initial visibility call passed by order. The GAME callback for connectpaths refused at blocker_adder line 116, followed by a record error after startup failed.",
+    "evidence": "evidence/iteration-0584/ENTRY.json"
+  },
+  "pathfinder_start_e0585": {
     "iteration": 583,
     "experiment": "E0585",
     "status": "NATIVE_TEXT_LOOKUP_PASSED_FIRST_OBJECTIVE_INFERRED_VISIBILITY_REFUSED",
@@ -941,6 +955,215 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_map_visibility": {
+    "iteration": 584,
+    "experiment": "E0586",
+    "status": "UNAPPLIED_MAP_VISIBILITY",
+    "evidence": "evidence/iteration-0584/README.md",
+    "base": "E0585",
+    "source_set": {
+      "bytes": 247062,
+      "sha256": "188bf862360ce9c080b9281fbebe705fbdf16dffcdcda3b1453c23b380f555de"
+    },
+    "internal_game": {
+      "bytes": 4529664,
+      "sha256": "2ac92787d8960ca5e8a5a17d492deccd3a9d8d1559bbf7ed896d81ffc08b92b6"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 6756864,
+          "sha256": "d4576d77418550951618bba765e7431ce5b3f2a6d8d3190986d5fd7cd23e2fe0"
+        },
+        "by_code": {
+          "C4005": 2,
+          "C4090": 2,
+          "C4101": 7,
+          "C4102": 2070,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 663644,
+          "sha256": "17db3a79832fe744d0c701823a9048ef3abefcfc5c0f1f698f7eee9a9fa0b18a"
+        },
+        "count": 821,
+        "inputs": {
+          "bytes": 133844,
+          "sha256": "911a53dde4b14c707f4a8e519e73237552e5034b3de5f6278042fd8e5105e29a"
+        },
+        "objects": {
+          "context.obj": {
+            "bytes": 2207609,
+            "sha256": "0367ea043a49c348d9e2881f58f57858a4365c4b57af7ccb07511aeee9853b70"
+          },
+          "frame.obj": {
+            "bytes": 482727,
+            "sha256": "fd46519e55ed75685b719328d83c7a02f94a25439ff522c0b2faf5db6629c9c9"
+          },
+          "gsc_fixture.obj": {
+            "bytes": 6832815,
+            "sha256": "31a149cb95e62979b5c27ba47f5d4c8d7575c26359c7a92c712034843f390849"
+          },
+          "gsc_session.obj": {
+            "bytes": 2843520,
+            "sha256": "45f716b83427b9b1b87a9cad8b88faa9e34e4fe8004e0bb7042ec3a109a94716"
+          },
+          "map.obj": {
+            "bytes": 162560,
+            "sha256": "5bfba794be4a90640ce1ca9ebc7512e618696d61b54aa4fd94be6b3eadc20192"
+          },
+          "probe.obj": {
+            "bytes": 8544522,
+            "sha256": "4a5e541a8a2a1d6560a32d342ec39c3309047dd436f6281dfe910a63070e35be"
+          },
+          "render.obj": {
+            "bytes": 30994,
+            "sha256": "ba83e3d6a1ebcac880ab36d869a6e175ba8dbd0a469f0c69c5bbd4186a86d6fd"
+          }
+        },
+        "output": {
+          "bytes": 3529,
+          "sha256": "93a0c90a50634dcaff0f7f72769f46a3fa2453301e462126103ec5562e0baa8e"
+        },
+        "warnings": 2087
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4497920,
+          "sha256": "a083e0cde02e00fee701c447be283b96f11a7b25d4458c03e23e541b82c0d69f"
+        },
+        "by_code": {
+          "C4005": 2,
+          "C4090": 2,
+          "C4101": 7,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 661726,
+          "sha256": "16ba03284244c3fb3c88d8630a92d3157d7efc5ccddf2cc20b4c7da2a24b5487"
+        },
+        "count": 821,
+        "inputs": {
+          "bytes": 133844,
+          "sha256": "911a53dde4b14c707f4a8e519e73237552e5034b3de5f6278042fd8e5105e29a"
+        },
+        "objects": {
+          "context.obj": {
+            "bytes": 683350,
+            "sha256": "1b9bdf48ee5f2f8d1a20ed1c3c8aaf2a508fde5fea47fbdb5106c2523f5ccd89"
+          },
+          "frame.obj": {
+            "bytes": 143596,
+            "sha256": "9e6ead3a66d137e26e284b0e2f6009f14347a03a109430850de037e41095e1f8"
+          },
+          "gsc_fixture.obj": {
+            "bytes": 2032729,
+            "sha256": "733725da55db88160b308a289a1b1f88719ca8b02533911e52af1915cc7c71f5"
+          },
+          "gsc_session.obj": {
+            "bytes": 881393,
+            "sha256": "4df4456e7d8c054e762d7c50a749d530bafc2ef27b0a2788428fc97eeb5e363e"
+          },
+          "map.obj": {
+            "bytes": 47528,
+            "sha256": "7fdd440e4cc65e36902197fea5244420f1f1dd1551fb6ebdca9d6e091ae0eb4e"
+          },
+          "probe.obj": {
+            "bytes": 2840739,
+            "sha256": "2f58bdc94a912a9efed653545ef1f2f099a404d1475239383597159d43c737ca"
+          },
+          "render.obj": {
+            "bytes": 7110,
+            "sha256": "202e91151914485f1e78a4e030d2ca9159c65407e0a1f6222bf8533f24422bea"
+          }
+        },
+        "output": {
+          "bytes": 3529,
+          "sha256": "93a0c90a50634dcaff0f7f72769f46a3fa2453301e462126103ec5562e0baa8e"
+        },
+        "warnings": 2083
+      }
+    },
+    "observed": {
+      "calls": 24,
+      "clips": {
+        "bytes": 1475285,
+        "cases": 24,
+        "reads": 263,
+        "sequence": "fffca0ec47a48f1350008efd79c4c5f38872ebc217e95258334282b158e0fe11",
+        "unique": 263
+      },
+      "full_frame": false,
+      "immediate": 32,
+      "instrumented_tu": 7,
+      "late_packet_rejected": 1,
+      "model_success": 4,
+      "normal_tick_observed": false,
+      "original_entries": 1792,
+      "original_object_errors": 6,
+      "original_series": 896,
+      "other_game_objects": 55,
+      "projected": 32,
+      "render_gate_only": true,
+      "second_visit": 20,
+      "typed_success": 16,
+      "visibility_rejections": 27,
+      "wrong_generation_refused": 4
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1225728,
+      "sha256": "fada78d7214802080f0669c88c612fd12579d8e5b7da02725face27e4eac7b00"
+    },
+    "internal_engine": {
+      "bytes": 2053632,
+      "sha256": "144d26ca01d88c8cb0f80da4b6351d5bcf63761a040470b752888ab2090bf4a1"
+    },
+    "reuse": "Six E0583 target input sets and three paired binary hashes verified.",
+    "controlled": "Original show and hide with 896 paired sequences and 1792 frame fragments. Twenty-seven rejected visibility calls. Thirty-two immediate and visited snapshot decisions. Both VMs and two registry sizes, 20 accepted and four refused. Direct entry to blocker_adder.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": true,
+    "map_start_returned": false,
+    "original_mission_fog_accepted": true,
+    "next": "Check the GAME connectpaths callback and timing of per-entity owner acquisition against the original. Preserve separate initial placement, late changes and world lifetime.",
+    "isolated_pathfinder": {
+      "status": "VISIBILITY_PASSED_BLOCKER_CONNECTPATHS_REFUSED",
+      "checks": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "marker": {
+        "line": 2030,
+        "marker": "[GSC R77] start failed: line 116: connectpaths refused or changed its service/identity: invalid callback result [maps/pathfinder::blocker_adder/3502]"
+      },
+      "game_observed": true,
+      "cgame_observed": true
+    }
   },
   "latest_map_text_lookup": {
     "iteration": 583,
