@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 572,
+  "last_completed_development_iteration": 573,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 508,
+    "completed_iterations_since_anchor": 509,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,20 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 573,
+    "experiment": "E0575",
+    "status": "CHESS_SPAWNS_RETURNED_SCRIPT_MODEL_TAG_ORIGIN_REFUSED",
+    "map_loaded": true,
+    "original_script_started": true,
+    "loader_effect_seen": true,
+    "original_mission_fog_accepted": true,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "Pathfinder chess passed the original spawn and alive loop. First script model tag origin refused at line 1405.",
+    "evidence": "evidence/iteration-0573/ENTRY.json"
+  },
+  "pathfinder_start_e0574": {
     "iteration": 572,
     "experiment": "E0574",
     "status": "PLAYER_VISIBILITY_SCAN_RETURNED_THREAT_SCAN_REFUSED",
@@ -787,6 +801,203 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_map_spawn_threat": {
+    "iteration": 573,
+    "experiment": "E0575",
+    "status": "UNAPPLIED_MAP_SPAWN_THREAT",
+    "evidence": "evidence/iteration-0573/README.md",
+    "base": "E0574",
+    "source_set": {
+      "bytes": 246781,
+      "sha256": "6c4b1d2b5bc9923e8f5d001f5f30f7eec440ba2c9181f28ce0e9a50a96219b7b"
+    },
+    "internal_game": {
+      "bytes": 4506624,
+      "sha256": "cfa57331ac0e1531cb5395c4b9243adf3bf53905705bab6ff37ac9c856289f57"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 6522880,
+          "sha256": "2259a694778e6603ea1ece037f97dd02e3d908bf25620b2cbc47b3748448e670"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 6,
+          "C4102": 2070,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 662776,
+          "sha256": "1e5978689bce376fd5f64db642b82e228d0a1619c5e0966cb2720916b82a7f02"
+        },
+        "count": 750,
+        "inputs": {
+          "bytes": 122908,
+          "sha256": "b2c529d0c0c6583dee75dcbb8643cf303c2fe05e711924f3fae8bda3a50869b9"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 6823500,
+            "sha256": "e10e80bebc37f2d1539b1f96ea9a9f5e81d8ede7f9ecd411603539e477e44740"
+          },
+          "gsc_session.obj": {
+            "bytes": 2831787,
+            "sha256": "ee3e1eb74003a790514730a8d97bebdfb71d90912f52a1bdb093f0001f74b54c"
+          },
+          "map.obj": {
+            "bytes": 167908,
+            "sha256": "1676c440552ac07181716174a8bfe7125963824b79af57a6e3c1e67e8e03dcb5"
+          },
+          "probe.obj": {
+            "bytes": 8594121,
+            "sha256": "293f8fb01d388801e8f03a563362c01322a60521e4bec7f5ba543d014c711a06"
+          }
+        },
+        "output": {
+          "bytes": 2150,
+          "sha256": "f62a1e150054e6f67d026b928cec6ec598cce678a6c4c41a73df6b0ffd111b66"
+        },
+        "warnings": 2085
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4511744,
+          "sha256": "1f70a3a8dd3c01e008e445040d65ea8a45969be1aadc780a379bf75ac4288f0b"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 6,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 660856,
+          "sha256": "e733f7068a1b2ef5ac25df301ca3694779d457822b8d710643a7efdf7c87ac3c"
+        },
+        "count": 750,
+        "inputs": {
+          "bytes": 122908,
+          "sha256": "b2c529d0c0c6583dee75dcbb8643cf303c2fe05e711924f3fae8bda3a50869b9"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 2030571,
+            "sha256": "9501a02315da5edd51d3df1a6768f268618ac37e966f694f103cc8167dad3217"
+          },
+          "gsc_session.obj": {
+            "bytes": 878421,
+            "sha256": "9011cd5186f1dfcd21d45bf155abee2de0bad2d0d08d99fef7af7a449e69086b"
+          },
+          "map.obj": {
+            "bytes": 48861,
+            "sha256": "4f8e63df3e09875845d085599d00730c90f2472047fdccec1e1c184051cb3c39"
+          },
+          "probe.obj": {
+            "bytes": 2861754,
+            "sha256": "1f23396414ca0d04e1a138d6618b7ac59d3eff5caf92bbd980a43b4a1736d1e1"
+          }
+        },
+        "output": {
+          "bytes": 2150,
+          "sha256": "f62a1e150054e6f67d026b928cec6ec598cce678a6c4c41a73df6b0ffd111b66"
+        },
+        "warnings": 2081
+      }
+    },
+    "observed": {
+      "calls": 4,
+      "clips": {
+        "bytes": 1505947,
+        "cases": 4,
+        "reads": 287,
+        "sequence": "5125458c385187cffd795e27f3b401a330b1e7cab237606e811457e9b3684cd5",
+        "unique": 265
+      },
+      "controlled_issuance": true,
+      "instrumented_tu": 4,
+      "other_game_objects": 57,
+      "retail": {
+        "actors": 1063,
+        "candidates": 6096,
+        "curves": 2785,
+        "historical": 816,
+        "ignored": 1980,
+        "null": 564,
+        "pacifist": 515,
+        "players": 1073,
+        "preferred": 225,
+        "ranked": 4116,
+        "retire_observer": 1066,
+        "retire_target": 1070,
+        "rows": 2700,
+        "selected": 2136,
+        "skipped_deferred": 321,
+        "ties": 76,
+        "timers": 470,
+        "wrap": 409
+      },
+      "risk": "The Sessions return controlled placed INIT. Injected intake, issuance, metadata and fog. No existing-enemy, expired event, live score, full AI, natural transition or presentation proof.",
+      "selected": "fresh target selection after returned dynamic INIT in GAME",
+      "selection_denials": 44,
+      "selection_filters": 8,
+      "synthetic_metadata": true
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1225728,
+      "sha256": "3625f5552f5c8f8fde859d93cb4c2ca23072934c1f539eadf35999a5e406f776"
+    },
+    "internal_engine": {
+      "bytes": 2052096,
+      "sha256": "165ca404ab7b763c01cb44ddc987f434d105cc9002d5dc9c353f65394fb69de1"
+    },
+    "reuse": "Six E0550 target input sets and three paired binary hashes verified.",
+    "controlled": "2700 original GAME selections, 4116 scores, 3601 differences, 1070 target and 1066 observer removals. Four map Sessions per build. Plain and ASan outputs identical.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": true,
+    "map_start_returned": false,
+    "original_mission_fog_accepted": true,
+    "next": "Verify gettagorigin and gettagangles for a current script_model before skeletal playback.",
+    "isolated_pathfinder": {
+      "status": "CHESS_SPAWNS_RETURNED_SCRIPT_MODEL_TAG_ORIGIN_REFUSED",
+      "checks": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "marker": {
+        "line": 2024,
+        "marker": "[GSC R77] start failed: line 1405: actor look host refused or changed request:  [maps/pathfinder::chess/4238]"
+      },
+      "game_observed": true,
+      "cgame_observed": true
+    }
   },
   "latest_map_spawn_sight": {
     "iteration": 572,
