@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 592,
+  "last_completed_development_iteration": 593,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 528,
+    "completed_iterations_since_anchor": 529,
     "next_full_training_window": [
       70,
       72
@@ -44,6 +44,15 @@
     "game_duration_cap_is_acceptance_rule": false
   },
   "last_full_training_attempt": {
+    "iteration": 593,
+    "experiment": "E0595",
+    "status": "TRAINING_COURSE_UPDATE_PRONE_REFUSED",
+    "intended_scope": "Natural Training completion, us_intro briefing and initial Pathfinder original-script execution",
+    "actual_scope": "Training stock Start and objectives 1-3. Active objective 4. Script command for actor 220/1 refused in CrouchRunToProne. Neither briefing nor Pathfinder reached.",
+    "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+    "evidence": "evidence/iteration-0593/README.md"
+  },
+  "full_training_attempt_e0338": {
     "iteration": 336,
     "experiment": "E0338",
     "status": "TRAINING_AND_BRIEFING_PASS_PATHFINDER_SCRIPT_PENDING",
@@ -1077,6 +1086,90 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_natural_training_course": {
+    "iteration": 593,
+    "experiment": "E0595",
+    "status": "TRAINING_COURSE_UPDATE_PRONE_REFUSED",
+    "evidence": "evidence/iteration-0593/README.md",
+    "source_set": {
+      "bytes": 247062,
+      "sha256": "b97685fa32bacb53714467ca0a4011ae9a2978a8b14dc6e6b2da849446a36c7e"
+    },
+    "base": "E0594",
+    "modules": {
+      "WolfSP.exe": {
+        "bytes": 2054144,
+        "sha256": "66b4f8439b505cf9c110b1ad400ea41e5fb56e2dfef94e1c2ad921b3c335a2fe"
+      },
+      "cgamex86.dll": {
+        "bytes": 1230848,
+        "sha256": "bb31411a98f4c3ff9fa32d067703944702e1b339c8652cb014d94e730cc7ce67"
+      },
+      "qagamex86.dll": {
+        "bytes": 4534784,
+        "sha256": "b31b998bfd6a3411c9c8d3c5aedb3de9f1f25c517e143cfd99577e646fde29aa"
+      },
+      "uix86.dll": {
+        "bytes": 319488,
+        "sha256": "226b954f542a9e5aa9f5d9bc4725a5641fdb8d4a78c4e0159c75918c8fc04fb5"
+      }
+    },
+    "observed": {
+      "clip_restart_not_measured": true,
+      "command_line": 4246,
+      "core_line": 771,
+      "failure_line": 4248,
+      "generation": 1,
+      "leaf": 282,
+      "logical_ms": 73000,
+      "method": 9,
+      "missing_command_class": true,
+      "pc": 7501,
+      "phase": 1,
+      "physical_ms": 73950,
+      "request_time_matches": true,
+      "route_line": 4244,
+      "script_line": 1062,
+      "selected_tree_older_inferred": true,
+      "session_origin": 950,
+      "slot": 220,
+      "tree_tick_not_measured": true
+    },
+    "observer_targets": {
+      "cgame": {
+        "local_inputs": 263,
+        "revision_aware_inputs": {
+          "bytes": 32786,
+          "sha256": "80026fa61f65580c56f5a1a8c28ce733420ac22385e430486a08e88e4f89cef2"
+        },
+        "tu": 33,
+        "warnings": 3
+      },
+      "ui": {
+        "local_inputs": 21,
+        "revision_aware_inputs": {
+          "bytes": 2429,
+          "sha256": "1715c49ab1d1c71136955a9dbd96d03dd0fe16101c283dcd92d07141977ac804"
+        },
+        "tu": 10,
+        "warnings": 0
+      }
+    },
+    "full_campaign_attempt": true,
+    "new_live_attempt": true,
+    "training_pass": false,
+    "briefing": false,
+    "pathfinder_main": false,
+    "active_src_changed": false,
+    "checks": {
+      "mesa_inputs_unchanged": true,
+      "original_assets_unchanged": true,
+      "original_runtime_unchanged": true,
+      "runtime_unchanged": true,
+      "steam_inputs_unchanged": true
+    },
+    "next": "Recover typed VM admission for UPDATE_PRONE and committed instructor retirement in the combined source. Retest the natural route with the original missions."
   },
   "latest_map_vehicle_node_time": {
     "iteration": 592,

@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0595. В Training на 73950 мс команда UPDATE_PRONE для 220/1 отклонена до изменения дерева. Сценарий прерван при текущей цели 4. [E0595](../native-game-runtime/evidence/iteration-0593/README.md)
+
 E0594. Узлы маршрута передают физическую отметку GAME через Session, отсчёт VM сохранён. Клиент принял команды после старта. Связь со следующим кадром проверяется отдельно. [E0594](../native-game-runtime/evidence/iteration-0592/README.md)
 
 E0593. После восстановления обработки движения при паузе исходный plane_intro доходит до запроса узла транспорта на строке 2316 после ожидания. Готовность каталога подтверждена. [E0593](../native-game-runtime/evidence/iteration-0591/README.md)
