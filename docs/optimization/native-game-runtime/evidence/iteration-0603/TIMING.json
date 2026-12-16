@@ -1,0 +1,185 @@
+{
+  "case": "One fixed retained task, 1057 prepared refs, eight active. Two sides, no trace or ENGINE call.",
+  "inputs": {
+    "A": {
+      "bytes": 4491264,
+      "sha256": "aa04f38b290b3669d3f59ad4b127041b5073080aeed9fa06ce52c5fd602f0536"
+    },
+    "B": {
+      "bytes": 4492288,
+      "sha256": "0ffce504a96fc43e9345e982198f84166d9bbd91d89a06c8fdc066a0324c20f8"
+    }
+  },
+  "interactive_gameplay": false,
+  "limited_thread_time_resolution": true,
+  "order": "ABBABAAB",
+  "original_game_comparison": false,
+  "summary": {
+    "A": {
+      "bytes_per_side_per_pair": 363747456,
+      "cpu_ns_per_pair": 226725260,
+      "full_checks": 13824,
+      "full_checks_per_pair": 144,
+      "kernel_100ns": 1562500,
+      "pairs": 96,
+      "qpc_ns_per_pair": 237493825,
+      "user_100ns": 216093750
+    },
+    "B": {
+      "bytes_per_side_per_pair": 10104096,
+      "cpu_ns_per_pair": 1302083,
+      "full_checks": 384,
+      "full_checks_per_pair": 4,
+      "kernel_100ns": 156250,
+      "pairs": 96,
+      "qpc_ns_per_pair": 1061588,
+      "user_100ns": 1093750
+    }
+  },
+  "windows": [
+    {
+      "complete_calls": 3456,
+      "digest": {
+        "bytes": 161,
+        "sha256": "570465c53cf49dad6bce16f90fbb6d41824de43dd49665080e9dde92b7013d76"
+      },
+      "fields": 512,
+      "frequency": 10000000,
+      "kernel_100ns": 468750,
+      "key": "A",
+      "nodes": 1057,
+      "pairs": 24,
+      "qpc": 58848239,
+      "refs": 8,
+      "storage": 2022680,
+      "tasks": 503344,
+      "user_100ns": 54843750
+    },
+    {
+      "complete_calls": 96,
+      "digest": {
+        "bytes": 150,
+        "sha256": "f61a39dc50c14b3777df5a7b693460796cd89f43bc25d2fa7ac156e5c73fc4bc"
+      },
+      "fields": 512,
+      "frequency": 10000000,
+      "kernel_100ns": 0,
+      "key": "B",
+      "nodes": 1057,
+      "pairs": 24,
+      "qpc": 208212,
+      "refs": 8,
+      "storage": 2022680,
+      "tasks": 503344,
+      "user_100ns": 312500
+    },
+    {
+      "complete_calls": 96,
+      "digest": {
+        "bytes": 150,
+        "sha256": "cff84d74eb9fd8096f715b7e346b4a20a7ed8c8405f41cc0c4b6117b7a2b1924"
+      },
+      "fields": 512,
+      "frequency": 10000000,
+      "kernel_100ns": 0,
+      "key": "B",
+      "nodes": 1057,
+      "pairs": 24,
+      "qpc": 412408,
+      "refs": 8,
+      "storage": 2022680,
+      "tasks": 503344,
+      "user_100ns": 468750
+    },
+    {
+      "complete_calls": 3456,
+      "digest": {
+        "bytes": 161,
+        "sha256": "cdab7b4a2b9be4bf1fb10361a85c5e76cdc4863c656fe238f22998ddc65f6e7e"
+      },
+      "fields": 512,
+      "frequency": 10000000,
+      "kernel_100ns": 781250,
+      "key": "A",
+      "nodes": 1057,
+      "pairs": 24,
+      "qpc": 57840173,
+      "refs": 8,
+      "storage": 2022680,
+      "tasks": 503344,
+      "user_100ns": 54531250
+    },
+    {
+      "complete_calls": 96,
+      "digest": {
+        "bytes": 150,
+        "sha256": "ac7190b5e8ffa3b26ec8b7bd73203ce17f4b20beafb826f003a24c46ade4dd8f"
+      },
+      "fields": 512,
+      "frequency": 10000000,
+      "kernel_100ns": 0,
+      "key": "B",
+      "nodes": 1057,
+      "pairs": 24,
+      "qpc": 209857,
+      "refs": 8,
+      "storage": 2022680,
+      "tasks": 503344,
+      "user_100ns": 156250
+    },
+    {
+      "complete_calls": 3456,
+      "digest": {
+        "bytes": 156,
+        "sha256": "0e48719378cda3b2350bddd445a95583ceb1205718b2f152ce8bd660e3ce5368"
+      },
+      "fields": 512,
+      "frequency": 10000000,
+      "kernel_100ns": 0,
+      "key": "A",
+      "nodes": 1057,
+      "pairs": 24,
+      "qpc": 55395782,
+      "refs": 8,
+      "storage": 2022680,
+      "tasks": 503344,
+      "user_100ns": 52656250
+    },
+    {
+      "complete_calls": 3456,
+      "digest": {
+        "bytes": 161,
+        "sha256": "68a512b33da3c3e4f5bc1ca1952f625290a931fbba884f51d905098efaa67b90"
+      },
+      "fields": 512,
+      "frequency": 10000000,
+      "kernel_100ns": 312500,
+      "key": "A",
+      "nodes": 1057,
+      "pairs": 24,
+      "qpc": 55909878,
+      "refs": 8,
+      "storage": 2022680,
+      "tasks": 503344,
+      "user_100ns": 54062500
+    },
+    {
+      "complete_calls": 96,
+      "digest": {
+        "bytes": 155,
+        "sha256": "ee192665a10e69ab553ca3be709ff2a3d84f6b413e74c08853d31be801625c53"
+      },
+      "fields": 512,
+      "frequency": 10000000,
+      "kernel_100ns": 156250,
+      "key": "B",
+      "nodes": 1057,
+      "pairs": 24,
+      "qpc": 188647,
+      "refs": 8,
+      "storage": 2022680,
+      "tasks": 503344,
+      "user_100ns": 156250
+    }
+  ]
+}

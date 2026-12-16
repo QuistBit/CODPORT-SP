@@ -1,0 +1,181 @@
+{
+  "base": "12466608eefa295154686b389c2b01b0a53d8ab6",
+  "control_files": {
+    "src/cgame/cg_cod1_face_resource40.inc": {
+      "bytes": 2636,
+      "sha256": "1101839a0aae95a6cb7ebf310bedcc876d7d7807cbe6eb08913a50bda7fb4ff7"
+    },
+    "src/cgame/cg_cod1_face_unmounted_actor.inc": {
+      "bytes": 35325,
+      "sha256": "48b1f84012c4b0324ba1ad1de95aac3cd1d8a5dd7787c9391b67fd533bce5f2e"
+    },
+    "src/cgame/cg_cod1_grenade_feedback.h": {
+      "bytes": 15476,
+      "sha256": "2e6142d534488ee9abed874fc52cc46fc18baf546a7f374a56624b7b22aa75eb"
+    },
+    "src/cgame/cg_cod1_impacts.h": {
+      "bytes": 12053,
+      "sha256": "4139584004a5df7a56dba2eaec9ed1728793873f3bffc20f83620243c2f62090"
+    },
+    "src/cgame/cg_cod1_loop_sound.inc": {
+      "bytes": 7232,
+      "sha256": "db63ee18549279ca03843ccd96ecd9b7e3afc56d91f9938b147bbdefcba652e1"
+    },
+    "src/cgame/cg_cod1_prompts.h": {
+      "bytes": 21841,
+      "sha256": "9367ddafee5b0dca79450e6b4c6923e7e74c553d1a7e1cf833084f3c28cf1943"
+    },
+    "src/cgame/cg_cod1_viewmodel.h": {
+      "bytes": 28962,
+      "sha256": "9fdd15175838530a5bab124d2524657e85e6f2e664a1d3cfc96e50ae8b7101f2"
+    },
+    "src/cgame/cg_event.c": {
+      "bytes": 88698,
+      "sha256": "1189b3d6f26fc0186196e8e32ed33ade96a0b3078d5f19ec92d0d06c4e552dab"
+    },
+    "src/cgame/cg_local.h": {
+      "bytes": 88535,
+      "sha256": "c1ba45f32e82a59d7ca0e4618cdf1ee8665bd0e7f2ae843640adffd31c1da7a6"
+    },
+    "src/cgame/cg_main.c": {
+      "bytes": 89996,
+      "sha256": "40e500fd00af7f6ec76911df8d5a57b4514c65daf777b4150683bb27df1b4d7d"
+    },
+    "src/cgame/cg_snapshot.c": {
+      "bytes": 17241,
+      "sha256": "f0a61e03c59fb3aab9391b60d236d37c97a5d8384df8d49455591d019e8a74f3"
+    },
+    "src/cgame/cg_weapons.c": {
+      "bytes": 172949,
+      "sha256": "6e8fd1082264b36fc78b0de017e676aff94d216b7f5257cb3faf485354515b58"
+    },
+    "src/client/cl_cod1_keybinding.inc": {
+      "bytes": 9999,
+      "sha256": "746c89bfda20fb26f74216a0dd7928f6d7339eb12c1e75fca678f0c4ab63f021"
+    },
+    "src/client/cl_cod1_stance.h": {
+      "bytes": 3692,
+      "sha256": "8ce02d772817d8832bbf7102ef977a91a6b54d7ed96fc3aaee9c30c43552ba5a"
+    },
+    "src/client/cl_input.c": {
+      "bytes": 29068,
+      "sha256": "82a63e2e7af12be605802c4692a3f72f2b51186257417a276d6e8a58730de760"
+    },
+    "src/client/client.h": {
+      "bytes": 19454,
+      "sha256": "0e85892cd3b60cbd6f79113027346b21e6c2856a30e43e8768b144c359c4ae9e"
+    },
+    "src/client/snd_cod1_loop_sound.inc": {
+      "bytes": 13063,
+      "sha256": "39b87cef4c837468706f388791379a1b8b8d8769c400514ebe79ae88c2e357d6"
+    },
+    "src/client/snd_cod1_voice.inc": {
+      "bytes": 12922,
+      "sha256": "153c53d8b12c0151b9fc821ad82a5a22d39d17be6f41316caa1237b3a566b823"
+    }
+  },
+  "rows": [
+    {
+      "compiler_output": {
+        "bytes": 32,
+        "sha256": "e412b097d9e492df0e32efc23429905d6c914f183b3c58b613371734bf01497b"
+      },
+      "errors": [],
+      "exit": 0,
+      "index": 1,
+      "target": "wolf",
+      "units": [
+        "src/client/cl_cgame.c",
+        "src/client/cl_main.c",
+        "src/client/cl_ui.c"
+      ]
+    },
+    {
+      "compiler_output": {
+        "bytes": 11,
+        "sha256": "d81f485041d15ca34e80e6def7bb7f524dd7cc65a10fba2566fa60a1f06e97e5"
+      },
+      "errors": [],
+      "exit": 0,
+      "index": 2,
+      "target": "wolf",
+      "units": [
+        "src/client/snd_dma.c"
+      ]
+    },
+    {
+      "compiler_output": {
+        "bytes": 12,
+        "sha256": "e1e04b2af7e30e252d8fd7f951c3ec5b8f84ae15ad82f2a9dfd7a8a565423a7b"
+      },
+      "errors": [],
+      "exit": 0,
+      "index": 3,
+      "target": "wolf",
+      "units": [
+        "src/client/cl_input.c"
+      ]
+    },
+    {
+      "compiler_output": {
+        "bytes": 1059,
+        "sha256": "3b0b0997675e20b63bf12a002c9e5b703c221c4b439f5f9bf6d358ce0c44bd5f"
+      },
+      "errors": [],
+      "exit": 0,
+      "index": 0,
+      "target": "cgame",
+      "units": [
+        "src/cgame/cg_consolecmds.c",
+        "src/cgame/cg_draw.c",
+        "src/cgame/cg_drawtools.c",
+        "src/cgame/cg_effects.c",
+        "src/cgame/cg_event.c",
+        "src/cgame/cg_flamethrower.c",
+        "src/cgame/cg_info.c",
+        "src/cgame/cg_localents.c",
+        "src/cgame/cg_main.c",
+        "src/cgame/cg_marks.c",
+        "src/cgame/cg_newDraw.c",
+        "src/cgame/cg_particles.c",
+        "src/cgame/cg_players.c",
+        "src/cgame/cg_playerstate.c",
+        "src/cgame/cg_predict.c",
+        "src/cgame/cg_scoreboard.c",
+        "src/cgame/cg_snapshot.c",
+        "src/cgame/cg_sound.c",
+        "src/cgame/cg_syscalls.c",
+        "src/cgame/cg_trails.c",
+        "src/cgame/cg_view.c",
+        "src/cgame/cg_weapons.c"
+      ]
+    },
+    {
+      "compiler_output": {
+        "bytes": 11,
+        "sha256": "6438c27cc7b0c4e54a97d8b62caa0dd0cf466fd7dad8b14ac56932424762fec2"
+      },
+      "errors": [],
+      "exit": 0,
+      "index": 1,
+      "target": "cgame",
+      "units": [
+        "src/cgame/cg_ents.c"
+      ]
+    },
+    {
+      "compiler_output": {
+        "bytes": 288,
+        "sha256": "b0000ff007f517c911aba6e62f189fdd35c144ded7d966c111f16dc2dd648cf7"
+      },
+      "errors": [],
+      "exit": 0,
+      "index": 2,
+      "target": "cgame",
+      "units": [
+        "src/cgame/cg_servercmds.c"
+      ]
+    }
+  ],
+  "units": 29
+}
