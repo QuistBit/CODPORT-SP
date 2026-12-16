@@ -1,5 +1,7 @@
 # Задачи Native NPC & AI Architecture Restoration
 
+**После E0589.** Снять наблюдения и сравнить исходный запрос к модели с принятым расчётом поверхности по тем же данным. [E0589](../native-game-runtime/evidence/iteration-0587/README.md)
+
 **После E0588.** Подтвердить точное место отказа и исходную семантику запроса к поверхности одного объекта при проверке связей. [E0588](../native-game-runtime/evidence/iteration-0586/README.md)
 
 **После E0587.** Проверить реальную пару функций подтверждения и конструктор BSP на поздней границе. [E0587](../native-game-runtime/evidence/iteration-0585/README.md)

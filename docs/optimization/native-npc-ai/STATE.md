@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0589. Подтверждена геометрическая зависимость до запуска main. Цель 420.2 на модели *65 получила отказ службы при действующем графе. [E0589](../native-game-runtime/evidence/iteration-0587/README.md)
+
 E0588. Набор BSP опознан по конструктору, функции проверки и порядку ссылок. Начальный обход на карте отказал до main. [E0588](../native-game-runtime/evidence/iteration-0586/README.md)
 
 E0587. Размещение возвращается до 6FAD0. Пять серий совпали. На карте отказ перед main. [E0587](../native-game-runtime/evidence/iteration-0585/README.md)
