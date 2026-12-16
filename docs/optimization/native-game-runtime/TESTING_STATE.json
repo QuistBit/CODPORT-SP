@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 584,
+  "last_completed_development_iteration": 585,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 520,
+    "completed_iterations_since_anchor": 521,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,20 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 585,
+    "experiment": "E0587",
+    "status": "PLACED_RETURNED_COMPOSED_OWNER_PASS_REFUSED_BEFORE_MAIN",
+    "map_loaded": true,
+    "original_script_started": false,
+    "loader_effect_seen": false,
+    "original_mission_fog_accepted": false,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "After the placed prefix returned the composed owner pass refused before main. The new comparison requires the ordinary callback while BSP adoption keeps its own callback. Exact runtime condition was not logged.",
+    "evidence": "evidence/iteration-0585/ENTRY.json"
+  },
+  "pathfinder_start_e0586": {
     "iteration": 584,
     "experiment": "E0586",
     "status": "VISIBILITY_PASSED_BLOCKER_CONNECTPATHS_REFUSED",
@@ -955,6 +969,177 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_map_late_owners": {
+    "iteration": 585,
+    "experiment": "E0587",
+    "status": "UNAPPLIED_MAP_LATE_OWNERS_REFUSED",
+    "evidence": "evidence/iteration-0585/README.md",
+    "base": "E0586",
+    "source_set": {
+      "bytes": 247062,
+      "sha256": "250808ed8161a9b48b97f4ef4b6dcba979f1fed43f7175b62c1d616537f1970e"
+    },
+    "internal_game": {
+      "bytes": 4532224,
+      "sha256": "9ed4eefc47fa499b590aacd1584d374e03e1ffca47435166b7c881f1625f69fb"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 5515776,
+          "sha256": "804ede4c0c7fe402896e8d5d29d975103db153e58f5d31785270aaf2df22cd9d"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 3,
+          "C4102": 2070,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "calls": {
+          "bytes": 1200,
+          "sha256": "848a1de64fb76c86ff7e36fcaa7ef185eca8c32eb967e83496cd805455b36cbe"
+        },
+        "compile": {
+          "bytes": 661595,
+          "sha256": "d2c4556511ed078eef3939b6fa734fdc806d0c97130b04426b30e9c475d2e90e"
+        },
+        "count": 480,
+        "inputs": {
+          "bytes": 77540,
+          "sha256": "c63074cfb9998461c42fda89696ee005b0e6da72af285949c981028a11da342e"
+        },
+        "objects": {
+          "context.obj": {
+            "bytes": 2293519,
+            "sha256": "e8b8b69021b3fe2ab3d602618c64a54f62b487c86ae4804d0260b6940bf64eff"
+          },
+          "probe.obj": {
+            "bytes": 8313521,
+            "sha256": "603f8ec18a8e7ec73f1b513efad33860460c1ae981461243f083ffaa07a0507f"
+          }
+        },
+        "output": {
+          "bytes": 269,
+          "sha256": "21f61e979d31088b314b5f1a300351779325b0b2c921eac2809d74910b2c6a3b"
+        },
+        "warnings": 2082
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4461568,
+          "sha256": "b962ac6302b1717bfadc628ffee0990d186916ba5cce523b1dd796d594907298"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 3,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "calls": {
+          "bytes": 1200,
+          "sha256": "848a1de64fb76c86ff7e36fcaa7ef185eca8c32eb967e83496cd805455b36cbe"
+        },
+        "compile": {
+          "bytes": 659675,
+          "sha256": "26581556ee1b21630bfce9c2c0e64ba4495bc5665ca721c36dec5a422ae7b363"
+        },
+        "count": 480,
+        "inputs": {
+          "bytes": 77540,
+          "sha256": "c63074cfb9998461c42fda89696ee005b0e6da72af285949c981028a11da342e"
+        },
+        "objects": {
+          "context.obj": {
+            "bytes": 712269,
+            "sha256": "d56ead8645e0da2f01c8c927ce4dff5df79d2e1d954b3ec2c2bb9cbecb0fa793"
+          },
+          "probe.obj": {
+            "bytes": 2751389,
+            "sha256": "eb5e6d95a368cd1e542eb941ded3ced6a93781dceea2573147e677e5cf3c7006"
+          }
+        },
+        "output": {
+          "bytes": 269,
+          "sha256": "21f61e979d31088b314b5f1a300351779325b0b2c921eac2809d74910b2c6a3b"
+        },
+        "warnings": 2078
+      }
+    },
+    "observed": {
+      "artificial_graph": true,
+      "bytes": 582190,
+      "calls": 300,
+      "comparison_states": 35,
+      "controlled_session": true,
+      "controlled_target_sight": true,
+      "initial_hits": [
+        0,
+        1,
+        45,
+        15,
+        17
+      ],
+      "instrumented_tu": 2,
+      "invalid_paths": 39,
+      "original_series": 5,
+      "other_game_objects": 58,
+      "replaced_rejected": 10
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1225728,
+      "sha256": "fada78d7214802080f0669c88c612fd12579d8e5b7da02725face27e4eac7b00"
+    },
+    "internal_engine": {
+      "bytes": 2053632,
+      "sha256": "144d26ca01d88c8cb0f80da4b6351d5bcf63761a040470b752888ab2090bf4a1"
+    },
+    "reuse": "Six E0583 target input sets and three paired binary hashes verified.",
+    "controlled": "Original GAME placement return, initial scan, connect and disconnect. Five controlled sequences, 300 queries, 35 exact states, 39 rollbacks and ten stale identities. Isolated composed Session refused before main.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": false,
+    "map_start_returned": false,
+    "original_mission_fog_accepted": false,
+    "next": "Require the actual retained BSP construction certificate in the composed bridge, test both certificates and verify the full owner scan in the ordinary map.",
+    "isolated_pathfinder": {
+      "status": "PLACED_RETURNED_COMPOSED_OWNER_PASS_REFUSED_BEFORE_MAIN",
+      "checks": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "marker": {
+        "line": 1993,
+        "marker": "[GSC R77] start failed: composed map dynamic owner pass refused"
+      },
+      "game_observed": true,
+      "cgame_observed": true
+    }
   },
   "latest_map_visibility": {
     "iteration": 584,
