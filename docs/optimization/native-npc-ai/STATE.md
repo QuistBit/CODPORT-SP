@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0580. Принадлежность состава различается для актёра и script_model. Обновление возможно до первого назначения основной модели. На карте следующий отказ в привязке дочерней кисти. [E0580](../native-game-runtime/evidence/iteration-0578/README.md)
+
 E0579. Первый animscripted у двух актёров карты передал команду 9 в общую очередь. В обоих случаях вернулся исходный scripted::init. [E0579](../native-game-runtime/evidence/iteration-0577/README.md)
 
 E0578. Проверка команды узлов и запроса тега выбрана по методу выполняемой инструкции. Проверены 136 повторных выдач слота. В прямой карте получен отказ следующей подсистемы animscripted. [E0578](../native-game-runtime/evidence/iteration-0576/README.md)

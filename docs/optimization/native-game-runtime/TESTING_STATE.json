@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 577,
+  "last_completed_development_iteration": 578,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 513,
+    "completed_iterations_since_anchor": 514,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,20 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 578,
+    "experiment": "E0580",
+    "status": "SCRIPT_PARTS_PASSED_BRUSH_LINK_REFUSED",
+    "map_loaded": true,
+    "original_script_started": true,
+    "loader_effect_seen": true,
+    "original_mission_fog_accepted": true,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "The dynamically assembled model precedes a script_brushmodel linkto with tag_origin and explicit offsets. Current GAME does not grant this child class. The multi-model parent lookup remains independent.",
+    "evidence": "evidence/iteration-0578/ENTRY.json"
+  },
+  "pathfinder_start_e0579": {
     "iteration": 577,
     "experiment": "E0579",
     "status": "TWO_SCRIPTED_INITS_RETURNED_SCRIPT_MODEL_DETACH_ALL_REFUSED",
@@ -857,6 +871,197 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_map_script_parts": {
+    "iteration": 578,
+    "experiment": "E0580",
+    "status": "UNAPPLIED_MAP_SCRIPT_PARTS",
+    "evidence": "evidence/iteration-0578/README.md",
+    "base": "E0579",
+    "source_set": {
+      "bytes": 247062,
+      "sha256": "52d5976f936b9aa07ab9cd1b22013fec16434809eb86052c78f53672e78a7852"
+    },
+    "internal_game": {
+      "bytes": 4526080,
+      "sha256": "92469cd639f3bafdf585c701c18c4182db75747f6e45b3c8346f5a17ae6c3c96"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 6517248,
+          "sha256": "d943fdc586163f623356d5674671a643433904f7a2da1a59a09a5179858fcc83"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 6,
+          "C4102": 2070,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 662776,
+          "sha256": "31d0711d4b62d61d76d09e5b412dfffa9e5dd56750cd65e725d58397999911af"
+        },
+        "count": 752,
+        "inputs": {
+          "bytes": 123247,
+          "sha256": "1c178bea33b5cf864bd3479c360896efea3626a44cd3b665e6051d05fb3a7324"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 6832815,
+            "sha256": "59091c3392914cb331213387b21a54582e4c4efacb3b09ebb41a38a9bd7dddae"
+          },
+          "gsc_session.obj": {
+            "bytes": 2843520,
+            "sha256": "f4d489f37cbffa8b340c6dbedfd54af0f403fb69e33bde3023c0f9fd7d4002c6"
+          },
+          "map.obj": {
+            "bytes": 161668,
+            "sha256": "3f8e074ff1c3381c0e12ba3fc8ab8d9ef2644bb28905c4e53d925d85bb04d3dd"
+          },
+          "probe.obj": {
+            "bytes": 8552628,
+            "sha256": "da800293d845abb044d54a6f43ba3256c87fcdc789c008c74051029f938b4973"
+          }
+        },
+        "output": {
+          "bytes": 5598,
+          "sha256": "3dd6cdfbb0936fcba06e43657df2cc4d763004a447d2887250c75f787298d82e"
+        },
+        "warnings": 2085
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4509696,
+          "sha256": "40092c74aa057e03b7cb334a8224e519dd817ed156b591d58abd42d49602cff6"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 6,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 660856,
+          "sha256": "c213895dc7bd5024a320af831a91f012ab6f7036b52ed0d718d1de420e368d7e"
+        },
+        "count": 752,
+        "inputs": {
+          "bytes": 123247,
+          "sha256": "1c178bea33b5cf864bd3479c360896efea3626a44cd3b665e6051d05fb3a7324"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 2032729,
+            "sha256": "ba69c93e57b6e03daced9302c96c99cdc6bd8776b6c3de543b1ea92b621dea99"
+          },
+          "gsc_session.obj": {
+            "bytes": 881393,
+            "sha256": "05dfba5c25f11575ac5f8fe2aefcf2156ccf6fbeb2ff4fd93dea3673654adcaf"
+          },
+          "map.obj": {
+            "bytes": 47387,
+            "sha256": "5a543093f66000814db8bc61550c2c19586040c90e2ed254585b29ebfd599a17"
+          },
+          "probe.obj": {
+            "bytes": 2838099,
+            "sha256": "537b78bfca60b58840ce7feebaa9dfe2c84da23600dee9287455fb494cb41c27"
+          }
+        },
+        "output": {
+          "bytes": 5598,
+          "sha256": "3dd6cdfbb0936fcba06e43657df2cc4d763004a447d2887250c75f787298d82e"
+        },
+        "warnings": 2081
+      }
+    },
+    "observed": {
+      "calls": 24,
+      "clips": {
+        "bytes": 1475285,
+        "cases": 24,
+        "reads": 263,
+        "sequence": "fffca0ec47a48f1350008efd79c4c5f38872ebc217e95258334282b158e0fe11",
+        "unique": 263
+      },
+      "instrumented_tu": 4,
+      "links": 128,
+      "nested_refusals": 3880,
+      "original_rows": 2256,
+      "other_game_objects": 57,
+      "refresh": 1940,
+      "registration_and_refresh_controls": 12,
+      "resolved": 544,
+      "scripted_errors": 12,
+      "scripted_success": 12,
+      "server_assets": {
+        "bytes": 47643,
+        "reads": 78,
+        "sequence": "b3007596fd971cf9c5968bc1292ad07d02b75074ac07e9e258cbe90b703aaf3d",
+        "unique": 6
+      },
+      "server_bones": 98,
+      "server_callback_drifts": 24,
+      "server_duplicate": 4,
+      "server_parts": 3,
+      "server_rejections": 38,
+      "server_transfers": 8
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1225728,
+      "sha256": "885372b0776e119b01fb51c1d5ed26eb7ca09dd6f061875239b4dbe639312cb6"
+    },
+    "internal_engine": {
+      "bytes": 2052608,
+      "sha256": "aa0e350bcfa3393d72359e4310292264247fdb018d6d7fe4273ccd9a45f212dd"
+    },
+    "reuse": "Full build of all seven targets in E0580. Paired GAME and ENGINE use a versioned composition request.",
+    "controlled": "2256 original observations, 24 scripted runs per build, 8 transfers and 38 server rejections. Appearance setup passed in Pathfinder. First refusal is now linkto at line 1195.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": true,
+    "map_start_returned": false,
+    "original_mission_fog_accepted": true,
+    "next": "Verify native inline brush ownership, tag resolution and actual movement of the linked child while retaining its collision.",
+    "isolated_pathfinder": {
+      "status": "SCRIPT_PARTS_PASSED_BRUSH_LINK_REFUSED",
+      "checks": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "marker": {
+        "line": 2030,
+        "marker": "[GSC R77] start failed: line 1195: entity link refused: linkto requires current own script_origin constructor/parent/clock and supported parent transform [maps/pathfinder::hanging_treeguy/4108]"
+      },
+      "game_observed": true,
+      "cgame_observed": true
+    }
   },
   "latest_map_scripted_prefix": {
     "iteration": 577,

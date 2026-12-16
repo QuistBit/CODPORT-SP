@@ -1,0 +1,113 @@
+/* Script model attachments. Keep the packed GAME rows on the spawn
+ * receipt, including while no base is selected. They are separate from
+ * the subset admitted to the current DObj after tag resolution. */
+static int ScriptPartsApply(const GscEntityRef *ref,ScriptModelThreadOwner *r,
+        uint32_t method,const GscStringCastValue *args,int argc,
+        char *error,size_t size,int (*current)(void *),void *map) {
+    cod1ScriptParts_t next=r->parts;
+    cod1ActorModelString_t name,tag;
+    unsigned i;
+    int duplicate=0;
+    int now=level.time,frame=level.framenum;
+    uint64_t lease=r->tree.key.lease,revision=r->tree.revision;
+    char model[128]={0},lower[COD1_DOBJ_NAME_MAX]={0},message[384];
+    if (next.count>=COD1_DOBJ_MODELS_MAX) return 0;
+    if (method==GSC_ENTITY_METHOD_DETACH_ALL) {
+        memset(&next,0,sizeof(next));
+    } else {
+        unsigned found=next.count;
+        int valid=1;
+        if (method!=GSC_ENTITY_METHOD_ATTACH && method!=GSC_ENTITY_METHOD_DETACH) return 0;
+        if (!argc) { EntityError(error,size,"parameter 1 does not exist");return 0; }
+        if (G_Cod1ActorConvertModelValue(args,&name,error,size)!=1 ||
+            strlen(name.string)>=sizeof(model)) return 0;
+        strcpy(model,name.string);
+        memset(&tag,0,sizeof(tag));
+        if (argc>1 && G_Cod1ActorConvertModelValue(args+1,&tag,error,size)!=1) return 0;
+        if (strlen(tag.string)>=sizeof(lower)) return 0;
+        for (i=0;tag.string[i];++i) {
+            unsigned char c=(unsigned char)tag.string[i];
+            if (c<32 || c>126) return 0;
+            lower[i]=(char)(c>='A' && c<='Z' ? c+32 : c);
+        }
+        /* Original 44A90 compares the registered spelling, ignoring case,
+         * only for the same lower-case tag. Do not register on a miss
+         * in detach, or when all seven slots are occupied. */
+        r->loading=1;
+        for (i=0;i<next.count;++i) {
+            const cod1ScriptPart_t *p=next.part+i;
+            char registered[MAX_STRING_CHARS]={0};
+            if (strcmp(p->tag,lower)) continue;
+            if (!p->index || p->index>=MAX_MODELS) { valid=0;break; }
+            trap_GetConfigstring(CS_MODELS+p->index,registered,sizeof(registered));
+            if (!r->loading || !r->editing || memcmp(&r->owner,ref,sizeof(*ref)) ||
+                r->tree.key.lease!=lease) return 0;
+            if (!memchr(registered,0,sizeof(registered)) || strcmp(registered,p->path) ||
+                level.time!=now || level.framenum!=frame || r->tree.revision!=revision ||
+                !G_Cod1ScriptFrameEntered() || !ScriptModelThreadCurrent(ref,ref->generation) ||
+                !current(map)) { valid=0;break; }
+            if (!Q_stricmp(registered,model)) { found=i;break; }
+        }
+        if (valid && found<next.count) {
+            memmove(next.part+found,next.part+found+1,(next.count-found-1)*sizeof(next.part[0]));
+            memset(next.part+--next.count,0,sizeof(next.part[0]));
+            duplicate=method==GSC_ENTITY_METHOD_ATTACH;
+        } else if (valid && method==GSC_ENTITY_METHOD_DETACH) {
+            snprintf(message,sizeof(message),"failed to detach model '%s' from tag '%s'",model,tag.string);
+            EntityError(error,size,message);valid=0;
+        } else if (valid && next.count==COD1_DOBJ_MODELS_MAX-1) {
+            EntityError(error,size,"maximum attached models exceeded");valid=0;
+        } else if (valid) {
+            cod1ScriptPart_t *p=next.part+next.count;
+            const char *path=NULL;
+            int index=G_Cod1ScriptModelResolve(model,&path);
+            if (!r->loading || !r->editing || memcmp(&r->owner,ref,sizeof(*ref)) ||
+                r->tree.key.lease!=lease) return 0;
+            if (index<=0 || index>=MAX_MODELS || !path ||
+                strlen(path)>=sizeof(p->path) || strcmp(path,model)) valid=0;
+            else {
+                p->index=(unsigned)index;
+                strcpy(p->path,path);strcpy(p->tag,lower);++next.count;
+            }
+        }
+        r->loading=0;
+        if (!valid) return 0;
+    }
+    if (!r->editing || r->tree.key.lease!=lease || r->tree.revision!=revision ||
+        level.time!=now || level.framenum!=frame || level.restarted ||
+        !ScriptSetModelReady(ref,r) || !current(map)) return 0;
+    if (!lease && !ScriptTreeBeginLease(ref,r)) return 0;
+    /* 313E0 always calls 448F0. A duplicate attach removes the old
+     * descriptor and refreshes the model BEFORE the script error. */
+    ActorNativeStaticInvalidateSource(ref);
+    r->parts=next;
+    if (!ScriptTreeRefresh(ref,r) || !current(map)) return 0;
+    if (duplicate) {
+        snprintf(message,sizeof(message),"model '%s' already attached to tag '%s'",model,tag.string);
+        EntityError(error,size,message);return 0;
+    }
+    return 1;
+}
+
+int G_Cod1CampaignEntityMethod(const GscEntityRef *input,uint32_t method,
+        const GscStringCastValue *args,int argc,char *error,size_t size,
+        int (*current)(void *),void *map) {
+    GscEntityRef ref;
+    ScriptModelThreadOwner *r;
+    int ok;
+    if (!input || argc<0 || argc>GSC_NATIVE_MAX_ARGS || (argc && !args) ||
+        !ActorArguments(input,sizeof(*input),NULL,0,error,size) ||
+        !ActorArguments(args,(size_t)argc*sizeof(*args),NULL,0,error,size) ||
+        input->slot>=MAX_GENTITIES) return 0;
+    ref=*input;r=scriptModelThreads+ref.slot;
+    /* A former script object in a reused slot is not the receiver. */
+    if (!r->born || memcmp(&ref,&r->owner,sizeof(ref)))
+        return ActorScriptMethod(NULL,input,method,args,argc,error,size);
+    if (!current || !current(map) || level.restarted || r->editing || r->kind!=1 ||
+        !ScriptSetModelReady(&ref,r)) return 0;
+    r->editing=1;
+    ok=ScriptPartsApply(&ref,r,method,args,argc,error,size,current,map);
+    if (memcmp(&ref,&r->owner,sizeof(ref)) || !r->editing) return 0;
+    r->editing=0;
+    return ok;
+}
