@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 604,
+  "last_completed_development_iteration": 605,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 540,
+    "completed_iterations_since_anchor": 541,
     "next_full_training_window": [
       70,
       72
@@ -101,6 +101,37 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0598 through natural Pathfinder entry. Later preSpawnAlive target write failed, independently matched in the user log after briefing skip.",
   "latest_pathfinder_start": {
+    "iteration": 605,
+    "experiment": "E0607",
+    "status": "PATHFINDER_AMBIENT_ACCEPTED_MIX_ADVANCES_STOP_UNOBSERVED",
+    "map_loaded": true,
+    "original_script_started": true,
+    "loader_effect_seen": true,
+    "original_mission_fog_accepted": true,
+    "map_start_returned": true,
+    "client_music_command_seen": null,
+    "stable_mission_start": true,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "stock_start_observed": true,
+    "client_objective": "PATHFINDER_OBJ0",
+    "observed_after_draw": 384,
+    "plane_present_in_snapshots": false,
+    "blocker": "Stationary after landing, no first objective or hardware test. Sound output kept advancing, no matching stop at the client. Verify clip end and wake before identifying the cause.",
+    "evidence": "evidence/iteration-0605/ENTRY.json",
+    "direct_map": true,
+    "previous_natural_entry": "E0598",
+    "triggers_awakened": [
+      283,
+      282
+    ],
+    "first_ground": 8600,
+    "last_ground": 109700,
+    "movement_control_tested": false,
+    "ambient_accepted": true,
+    "local_stop_observed": false
+  },
+  "pathfinder_start_e0606": {
     "iteration": 604,
     "experiment": "E0606",
     "status": "PATHFINDER_GROUND_AND_CLIENT_LOADED_LOOP_ACCEPTED",
@@ -1290,6 +1321,136 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_ambient_loop": {
+    "iteration": 605,
+    "experiment": "E0607",
+    "status": "PATHFINDER_AMBIENT_ACCEPTED_MIX_ADVANCES_STOP_UNOBSERVED",
+    "evidence": "evidence/iteration-0605/README.md",
+    "base": "E0606",
+    "source_set": {
+      "bytes": 247955,
+      "sha256": "92f2cb52dd3d02bb2e7b5f108cf990b857d916ed051d4e9e903049ba43120a8c"
+    },
+    "internal_game": {
+      "bytes": 4544000,
+      "sha256": "cdf31323238f61d26133852d53491915a6e7cf97712bb860ee797120de99409a"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 344064,
+          "sha256": "2e9eab0cf6b1902b0842c0c5eaa5e0c8da444240ca73db47f5d440dbf734cc85"
+        },
+        "count": 39,
+        "inputs": {
+          "bytes": 4565,
+          "sha256": "509dbd27317f60093bdc61ae6c62aa539058a9c8c6b7ec5c586f8ba26dfa36bb"
+        },
+        "run": {
+          "bytes": 872,
+          "sha256": "3acd9ce957e1f3169865d72c7ed02c106d7dc564371034cd380c541c778a428e"
+        },
+        "tu": 1,
+        "warnings": 0
+      },
+      "control": {
+        "binary": {
+          "bytes": 237568,
+          "sha256": "cf0785d30c8d5d7cff63dbf01e51c221aaac9a2d5e655fc908bb87fcbc53a1d4"
+        },
+        "count": 37,
+        "inputs": {
+          "bytes": 4337,
+          "sha256": "7226da23b7907069744311aee56d174267d6114f5e85716edad7f186b8bb5c70"
+        },
+        "run": {
+          "bytes": 621,
+          "sha256": "434e225f4de8eefcd964cc5d31e0d49e64f929f31a550856bed9c0e3fb63b205"
+        },
+        "tu": 1,
+        "warnings": 0
+      },
+      "plain": {
+        "binary": {
+          "bytes": 249856,
+          "sha256": "8664b35f1b603212413e58edb065afd1a044f6b9049822846a120dd0e009d425"
+        },
+        "count": 39,
+        "inputs": {
+          "bytes": 4565,
+          "sha256": "509dbd27317f60093bdc61ae6c62aa539058a9c8c6b7ec5c586f8ba26dfa36bb"
+        },
+        "run": {
+          "bytes": 872,
+          "sha256": "3acd9ce957e1f3169865d72c7ed02c106d7dc564371034cd380c541c778a428e"
+        },
+        "tu": 1,
+        "warnings": 0
+      }
+    },
+    "observed": {
+      "callback_cases": 98,
+      "clock_and_files_controlled": true,
+      "file_admissions_after": 7,
+      "file_admissions_before": 1,
+      "frames": 13623118,
+      "full_alias_and_plan": "ambient_pathfinder_quiet",
+      "hardware_output": false,
+      "max_hz": 192000,
+      "max_offset": 70054,
+      "mp3_cache_checked": true,
+      "nonzero": 13620740,
+      "passes": 2,
+      "previous_refusal": true,
+      "rejections": 23,
+      "source_files": 7,
+      "synthetic_requests_other_files": 6
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1226240,
+      "sha256": "3ec19009a8d162cc5f4023a5a0d8e16b921dd6e3bf1153baabb399cf5bedd46b"
+    },
+    "internal_engine": {
+      "bytes": 2086912,
+      "sha256": "38da293017e2ff52be8e7d6ac38ab46e10f02097b6b705f661f67b7b366f4e3b"
+    },
+    "reuse": "One recompiled x86 ENGINE translation unit with no warnings. Same 61 objects and three libraries. GAME 85, CGAME 61. The optional E0331 ring was linked separately.",
+    "controlled": "All seven real files through the ambient mixer, 13623118 pairs, 23 malformed layouts, 98 lifetime and I/O cases, real MP3 decode and cache.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": true,
+    "next": "Trace the placed clip end and local stop path. Continue the movement, prone and actor arrival comparison with distinct GAME and client evidence.",
+    "audio_observation": {
+      "accepted": true,
+      "alias": "ambient_pathfinder_quiet",
+      "cg_time": 2450,
+      "fade": 900,
+      "gain": 0.5,
+      "line": 2302,
+      "loop": true
+    },
+    "nonzero": 2604344,
+    "stop_observed": false,
+    "source_archive_sha256": "950738d521acf0d74e0fbcb57cfb92c975efa0ca0ba57d7976aaad8a5b9b52de",
+    "checked_direct_start": "pathfinder",
+    "failed": null,
+    "original_metadata_failure_repeated": false
   },
   "latest_resident_loop": {
     "iteration": 604,

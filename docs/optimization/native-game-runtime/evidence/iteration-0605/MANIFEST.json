@@ -1,0 +1,183 @@
+{
+  "experiment": "E0607",
+  "iteration": 605,
+  "status": "PATHFINDER_AMBIENT_ACCEPTED_MIX_ADVANCES_STOP_UNOBSERVED",
+  "source_head": "41c79ea146271f636cc721438353ee5218b1eb59",
+  "active_src": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "active_tools": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+  "evidence_digest_basis": "canonical LF Git blobs",
+  "files": {
+    "ABI_GAME.txt": {
+      "bytes": 83,
+      "sha256": "86ea85ac7b180303cd287d55fdc87594a83fd07e32fe1641b54390090f5939da"
+    },
+    "ABI_OBSERVER.txt": {
+      "bytes": 63,
+      "sha256": "17965cbaf681abc60d2cbeed5a0dd1bd50a09f2570fa6cb5bc436e8dd04412f8"
+    },
+    "ABI_PAIR.txt": {
+      "bytes": 63,
+      "sha256": "17965cbaf681abc60d2cbeed5a0dd1bd50a09f2570fa6cb5bc436e8dd04412f8"
+    },
+    "asan.txt": {
+      "bytes": 859,
+      "sha256": "ba3b4fbe306a8bcedc776752ba9ccd06f333491cef93004ce36972a41799280f"
+    },
+    "BUILD_INPUTS.json": {
+      "bytes": 9020,
+      "sha256": "ebdc4e22b0c78569238bb00265966040d6abd66f7152f6a90842b5cc266fa2c1"
+    },
+    "cases.inc": {
+      "bytes": 7174,
+      "sha256": "56f88da9de5e01fb53d0f8afac2fbe06825869e0a213541700bda04a46d4718a"
+    },
+    "check.py": {
+      "bytes": 6579,
+      "sha256": "219c357e9a3c10f88a754b2e2ffed938900fd990ad8950ce9bdb80e278ba717d"
+    },
+    "control.txt": {
+      "bytes": 611,
+      "sha256": "c8404dbe2d4915d6af37bf18461963184a8ebd5884657a556e52891a82c59002"
+    },
+    "CUES.json": {
+      "bytes": 942,
+      "sha256": "36ff6bf70a0ad8b9c525080eefd9473d39a299a1c60aaf8dae1bfc451841a818"
+    },
+    "cues.py": {
+      "bytes": 3269,
+      "sha256": "0e2ab4057f54874adf18bb82ec2ee9d903670cbd1ef7b085d44b615294efe72d"
+    },
+    "engine.cmd": {
+      "bytes": 311,
+      "sha256": "5f8cb07004c98a4955508b0a49c1bf2b276d5bf5cb6387e27556ee27944c29a3"
+    },
+    "ENGINE.json": {
+      "bytes": 2507,
+      "sha256": "2bbd337346815f088475e28b43bbeb2906403ed1be39e0bc787a678bc1ba245b"
+    },
+    "engine.py": {
+      "bytes": 8397,
+      "sha256": "fa74b99ff96ecc3c196e4c389bd2e9373a7ebe698db355e947c1cfa3e46aaf79"
+    },
+    "ENTRY.json": {
+      "bytes": 218371,
+      "sha256": "6dbf7b4dc083720047cccabbf5f650a40884da3fc83228da45206db763c9bbb4"
+    },
+    "fixture.py": {
+      "bytes": 4177,
+      "sha256": "33f7f2ac442b0ae598f34c765034d1d3bf00098d57bc5452749904ac830b6058"
+    },
+    "inputs.py": {
+      "bytes": 5903,
+      "sha256": "6c956482b51d7295e5c9afa717ff2064019effb0d19c717c4a6023d35b5b402c"
+    },
+    "kit.py": {
+      "bytes": 1564,
+      "sha256": "01a436cbe67156d80da5ac536f0d72375a28017c971452911172dd2f436e22ba"
+    },
+    "KIT.txt": {
+      "bytes": 4666,
+      "sha256": "aff98c68ee9dc868fd5c5936dc86bdf5c8b3dbba561b7f5db351029fd9e420f8"
+    },
+    "kit_check.py": {
+      "bytes": 1908,
+      "sha256": "a341fbff43c1d9ca162d4686de376aaba61d220fb02c82527b0f1ef1b1e71ab0"
+    },
+    "live.py": {
+      "bytes": 3533,
+      "sha256": "c5d8d985e89f47b7b9659f6a3ff3391ec7b48ec5f9d5ef17e2f2fcd485717c74"
+    },
+    "LIVE_QUESTION.txt": {
+      "bytes": 1416,
+      "sha256": "2cbd9d19eb3f3fef79e9f47d9919bf3f2fd38aa8d4a3a894f0611e9da971f240"
+    },
+    "MEDIA.json": {
+      "bytes": 3606,
+      "sha256": "d51affeb6980bd31c69493dbcbd6e8314df47f6d363d01b15dce28f520a22099"
+    },
+    "observe.cmd": {
+      "bytes": 666,
+      "sha256": "25c5b4af1bfa53f3ded6eb2f24074a113ca3edd0864761f201c66421dd5eb8b0"
+    },
+    "observer.py": {
+      "bytes": 8988,
+      "sha256": "c6bcd980401fa25b38380e47219520334d5f3459e60d09ef403bbeda652d9eb7"
+    },
+    "PAIR.json": {
+      "bytes": 2985,
+      "sha256": "0464815c51b6c169fb5adbd59898b5a443ff376a9a08dc0290ab57b96fb55ba4"
+    },
+    "patches.py": {
+      "bytes": 5337,
+      "sha256": "0657944cb187d9c4110b1544d7f0be031b709b3f2096bc426ff1bfe0ed44af8a"
+    },
+    "plain.txt": {
+      "bytes": 859,
+      "sha256": "ba3b4fbe306a8bcedc776752ba9ccd06f333491cef93004ce36972a41799280f"
+    },
+    "plan.json": {
+      "bytes": 4157,
+      "sha256": "f843f070e9320efd91f94db55219e372ad45f4f4717e8fef478a41f6964f514b"
+    },
+    "prepare.py": {
+      "bytes": 7855,
+      "sha256": "2464f1d905034addee549f043604125ed6c2f750a36d7e8ad5026a4ee97498b0"
+    },
+    "probe.cmd": {
+      "bytes": 923,
+      "sha256": "c8557c642f60375cb424228c3fe58d85a1fe8056f63c3f312d962d9418ecd56b"
+    },
+    "QUESTION.txt": {
+      "bytes": 1768,
+      "sha256": "c9751197b3f49715aac1aaa397c23bef894c9bdc35e7743892cfeed92a7c1e9f"
+    },
+    "README.md": {
+      "bytes": 17072,
+      "sha256": "091b4e2c44d1440eae7165862e646cae483202f4a996b79c82c77eb1cbfa758e"
+    },
+    "REBUILT.json": {
+      "bytes": 4922,
+      "sha256": "c61fea5d8c91d70b05002afaf55997f8490c7d5d9a841ddddb18fe640a7e0e1b"
+    },
+    "rebuilt.py": {
+      "bytes": 4494,
+      "sha256": "19cad4bc23a0944983d4e74ee13553226cdb9c10e31fe60f28e0ca3ad850b1c4"
+    },
+    "receipt.py": {
+      "bytes": 21287,
+      "sha256": "de3a06a7de9a79d1cf19bbecc25a319ad90c52e033902cecd47dd3b938ea4a95"
+    },
+    "replay.py": {
+      "bytes": 3429,
+      "sha256": "55fcedd116f4c2b2b8cd75369f6e9b4f22d62b7dc03318251ff19ba40299761c"
+    },
+    "REPLAY_GAME.txt": {
+      "bytes": 83,
+      "sha256": "86ea85ac7b180303cd287d55fdc87594a83fd07e32fe1641b54390090f5939da"
+    },
+    "REPLAY_PAIR.txt": {
+      "bytes": 63,
+      "sha256": "17965cbaf681abc60d2cbeed5a0dd1bd50a09f2570fa6cb5bc436e8dd04412f8"
+    },
+    "reused.json": {
+      "bytes": 8381,
+      "sha256": "a4dc3ae18346b5114fce73540230abd594d139803aba6e515048327f3256a361"
+    },
+    "SET.json": {
+      "bytes": 695,
+      "sha256": "fe44a6779b7e1f105d193d8a118c42c2a34fafc396b4b63fe9f5d7edcda3e605"
+    },
+    "source.json": {
+      "bytes": 916,
+      "sha256": "105b95d652a19e114a347fab7c957d98c4e8f091014b2201090d8725215cf016"
+    },
+    "stream.c": {
+      "bytes": 11916,
+      "sha256": "bcbc2678d2d3807c89e6015bc5bb8df55d70fa4d2773a972a55ca69ba68599c4"
+    },
+    "timeline.py": {
+      "bytes": 2978,
+      "sha256": "2b6bf9e3fe8c59786c2d40667021adb8f6a2a05ce2055c7354e06824d534e5c3"
+    }
+  }
+}
