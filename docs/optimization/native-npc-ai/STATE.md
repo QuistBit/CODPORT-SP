@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0585. Поиск видит текущие строки размещённых объектов и полные поля актёров. В прямом тесте пройдены вызовы постановки первой задачи, затем отклонена видимость в enemy_waves. [E0585](../native-game-runtime/evidence/iteration-0583/README.md)
+
 E0584. Задача R243 на модели карты начала flare_think. На строке 1141 не принят поиск по script_noteworthy. На карте шесть запрошенных trigger_use. [E0584](../native-game-runtime/evidence/iteration-0582/README.md)
 
 E0583. Пройдено чтение команды до потока flare_think. В objectives PC 4114 отказал владелец 174.1. По карте это единственная цель flare класса script_model. [E0583](../native-game-runtime/evidence/iteration-0581/README.md)

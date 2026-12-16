@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 582,
+  "last_completed_development_iteration": 583,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 518,
+    "completed_iterations_since_anchor": 519,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,20 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 583,
+    "experiment": "E0585",
+    "status": "NATIVE_TEXT_LOOKUP_PASSED_FIRST_OBJECTIVE_INFERRED_VISIBILITY_REFUSED",
+    "map_loaded": true,
+    "original_script_started": true,
+    "loader_effect_seen": true,
+    "original_mission_fog_accepted": true,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "The original flare group query and first objective calls passed by order. The visibility host refused a live receiver in enemy_waves at line 2198. A record error followed the failed start.",
+    "evidence": "evidence/iteration-0583/ENTRY.json"
+  },
+  "pathfinder_start_e0584": {
     "iteration": 582,
     "experiment": "E0584",
     "status": "PLACED_MODEL_THREAD_ENTERED_NOTEWORTHY_COLLECTION_REFUSED",
@@ -927,6 +941,239 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_map_text_lookup": {
+    "iteration": 583,
+    "experiment": "E0585",
+    "status": "UNAPPLIED_MAP_TEXT_LOOKUP",
+    "evidence": "evidence/iteration-0583/README.md",
+    "base": "E0584",
+    "source_set": {
+      "bytes": 247062,
+      "sha256": "2d492279b1e6c458806afea55f8fbf4dad09972189e5a8c10ab41f709b15f889"
+    },
+    "internal_game": {
+      "bytes": 4529664,
+      "sha256": "b7bcde453f6d1b35772308a9654337f6bb7d58de2727271b55fb4c0525cae05a"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 6529536,
+          "sha256": "cd4bea95ed4832184e8f61683d96e4dd4aab32ba1a79584e7fbc3e1d1382e9a6"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 6,
+          "C4102": 2070,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 662776,
+          "sha256": "8f9dce3e512e7fe535f4c64c886e6a675511041eac9b262850ded0f8638474c3"
+        },
+        "count": 754,
+        "inputs": {
+          "bytes": 123487,
+          "sha256": "51ab67107ab55cd50dd5809c64a80503411a08d2d4067264637b0336175def1a"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 6832815,
+            "sha256": "1b793d9b23561cfaaf1db449e06b56b8367c066081be188fcc1078cbf22c235d"
+          },
+          "gsc_session.obj": {
+            "bytes": 2843520,
+            "sha256": "edcac156f123cdeac5a600ea7271208f4cf3690cb5ec42f9a1d646b5620896b3"
+          },
+          "map.obj": {
+            "bytes": 164191,
+            "sha256": "2f7d9900625b562e4929bef0ff918ca75dbe930ec2b5a33bb35f44ac6310b445"
+          },
+          "probe.obj": {
+            "bytes": 8587106,
+            "sha256": "f3d49e43fb451f1b7087879a00ad4313bb076eaa929beb77e27c489fbfeebef6"
+          }
+        },
+        "output": {
+          "bytes": 3521,
+          "sha256": "0a966f5524ba1a0ef1092508a07dbe6582e0b6b5dc0110690797382d26591bbc"
+        },
+        "warnings": 2085
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4517376,
+          "sha256": "ccf9a51bfa64ddb7f46672f3c08d22414400fc20f398216994f7734769ff2e59"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 6,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 660856,
+          "sha256": "6b0d493ce59bc62c34ed36c4a25fb027fef1014721bec5bbfe958d7c8b15a40b"
+        },
+        "count": 754,
+        "inputs": {
+          "bytes": 123487,
+          "sha256": "51ab67107ab55cd50dd5809c64a80503411a08d2d4067264637b0336175def1a"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 2032729,
+            "sha256": "8fc76c75644823c761c93b57ac8098ad45bd895da2dceee2e712309fc2c62b66"
+          },
+          "gsc_session.obj": {
+            "bytes": 881393,
+            "sha256": "22fb22c8f2b095d47ef231329f81c464c7308d50fd37b8d8b09da1ac08db7e55"
+          },
+          "map.obj": {
+            "bytes": 47947,
+            "sha256": "3eb0803f2c2748beddb779f8399a00a7450ef225cd1da2f0446ea3f0f392f5b7"
+          },
+          "probe.obj": {
+            "bytes": 2854943,
+            "sha256": "e5bbec6c011f1eb1cb8b6b378bcc5c507140fa817ce495b2e96dbe8058f02d03"
+          }
+        },
+        "output": {
+          "bytes": 3521,
+          "sha256": "0a966f5524ba1a0ef1092508a07dbe6582e0b6b5dc0110690797382d26591bbc"
+        },
+        "warnings": 2081
+      }
+    },
+    "observed": {
+      "ambiguous": 215,
+      "arrays": 840,
+      "calls": 24,
+      "clips": {
+        "bytes": 1475285,
+        "cases": 24,
+        "reads": 263,
+        "sequence": "fffca0ec47a48f1350008efd79c4c5f38872ebc217e95258334282b158e0fe11",
+        "unique": 263
+      },
+      "complete_rows": 1,
+      "copy_partial": false,
+      "duplicate_error": 4,
+      "empty_array_then_unique": 4,
+      "fields": {
+        "export": {
+          "actors": 1850,
+          "empty": 0,
+          "longest": 3,
+          "nonplain": 0,
+          "repeated": 0,
+          "rows": 1912
+        },
+        "script_noteworthy": {
+          "actors": 453,
+          "empty": 0,
+          "longest": 34,
+          "nonplain": 0,
+          "repeated": 0,
+          "rows": 1629
+        }
+      },
+      "generation_reuse_ignored": 1,
+      "instrumented_tu": 4,
+      "non_string": 16,
+      "one_or_none": 625,
+      "original_calls": 1696,
+      "other_game_objects": 57,
+      "partial_rows": 3,
+      "pathfinder": {
+        "counts": {
+          "export": {
+            "actors": 93,
+            "empty": 0,
+            "longest": 3,
+            "nonplain": 0,
+            "repeated": 0,
+            "rows": 94
+          },
+          "script_noteworthy": {
+            "actors": 6,
+            "empty": 0,
+            "longest": 14,
+            "nonplain": 0,
+            "repeated": 0,
+            "rows": 41
+          }
+        },
+        "entity_sha256": "5d8e436e598debe2a66a504d4c4a920145fd65c2e273af5c648c013e9476ec79",
+        "map_sha256": "64afbf1369e174745630af4688548558838302af2c68151b6bedebade6e125c0",
+        "noteworthy_detail": {
+          "actor": 6,
+          "info": 10,
+          "script": 6,
+          "trigger": 19
+        }
+      },
+      "reentry_rejected": 1,
+      "selected": 20,
+      "stability_recovered": 12,
+      "stability_rejected": 12,
+      "visible_group_order": 8
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1225728,
+      "sha256": "fada78d7214802080f0669c88c612fd12579d8e5b7da02725face27e4eac7b00"
+    },
+    "internal_engine": {
+      "bytes": 2053632,
+      "sha256": "144d26ca01d88c8cb0f80da4b6351d5bcf63761a040470b752888ab2090bf4a1"
+    },
+    "reuse": "Six E0583 target input sets and three paired binary hashes verified.",
+    "controlled": "1696 original GAME dispatch calls with controlled IDs. Five selected text fields, 33 map census, 12 atomic denials and recoveries. Two VM backends times two registry sizes, 20 accepted and four ambiguous. Direct enemy_waves entered beyond the first objective calls.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": true,
+    "map_start_returned": false,
+    "original_mission_fog_accepted": true,
+    "next": "Check original hide and show and restore typed visibility across the next frame without expanding unrelated capability. Recheck startup and normal playback.",
+    "isolated_pathfinder": {
+      "status": "NATIVE_TEXT_LOOKUP_PASSED_FIRST_OBJECTIVE_INFERRED_VISIBILITY_REFUSED",
+      "checks": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "marker": {
+        "line": 2032,
+        "marker": "[GSC R77] start failed: line 2198: visibility native dispatch: visibility requires a supported CoD script entity [maps/pathfinder::enemy_waves/4667]"
+      },
+      "game_observed": true,
+      "cgame_observed": true
+    }
   },
   "latest_map_placed_thread": {
     "iteration": 582,
