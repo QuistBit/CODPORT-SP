@@ -1,0 +1,82 @@
+{
+  "base": "E0607",
+  "experiment": "E0608",
+  "inputs": {
+    "src/game/gsc_host/g_cod1_actor_placed_init.inc": {
+      "bytes": 47987,
+      "sha256": "be8a100c4a37ad8bb139af573601f4287c02c101e754489e7b239d1a88e09190"
+    },
+    "src/game/gsc_host/g_cod1_actor_scripted_controller.inc": {
+      "bytes": 55285,
+      "sha256": "643993b21b7f1dc25e29afd846219a83b12770c239092b36265c17fbe826b907"
+    },
+    "src/game/gsc_host/g_cod1_actor_scripted_prefix.inc": {
+      "bytes": 15844,
+      "sha256": "19a2a597142cdea548304cc27c6eabe8db965a60f676c40083beab65d5e463c1"
+    },
+    "src/game/gsc_host/g_cod1_gsc_test.c": {
+      "bytes": 217774,
+      "sha256": "65e29565e0cd16fae5b60b1c21af51e1339da22f29f80777ba606e4d36d6cd82"
+    }
+  },
+  "live_clip_end_measured": false,
+  "live_controller_invocations_measured": false,
+  "live_stop_seen": false,
+  "local_witness": {
+    "bytes": 409039,
+    "sha256": "05fabc0937059fffaeab1a6469a832d4b43ffea4137aaed7e678c29d4cf905c2"
+  },
+  "observed_requests": [
+    {
+      "admitted": 1,
+      "argc": 4,
+      "generation": 50,
+      "line": 2102,
+      "ordinal": 927,
+      "slot": 536
+    },
+    {
+      "admitted": 1,
+      "argc": 4,
+      "generation": 1,
+      "line": 2103,
+      "ordinal": 918,
+      "slot": 537
+    },
+    {
+      "admitted": 1,
+      "argc": 4,
+      "generation": 1,
+      "line": 2346,
+      "ordinal": 914,
+      "slot": 178
+    }
+  ],
+  "resources": {
+    "914": [
+      "pisser_pissidle",
+      "301",
+      "300",
+      "30",
+      "1"
+    ],
+    "918": [
+      "chess_standguy_thinktwitch",
+      "76",
+      "75",
+      "30",
+      "1"
+    ],
+    "927": [
+      "chess_sitguy_thinktwitch",
+      "76",
+      "75",
+      "30",
+      "0"
+    ]
+  },
+  "source": {
+    "bytes": 247955,
+    "sha256": "92f2cb52dd3d02bb2e7b5f108cf990b857d916ed051d4e9e903049ba43120a8c"
+  }
+}
