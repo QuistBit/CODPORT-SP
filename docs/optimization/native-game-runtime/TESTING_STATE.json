@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 606,
+  "last_completed_development_iteration": 607,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 542,
+    "completed_iterations_since_anchor": 543,
     "next_full_training_window": [
       70,
       72
@@ -1321,6 +1321,197 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_map_clock": {
+    "iteration": 607,
+    "experiment": "E0609",
+    "status": "MAP_SCRIPTED_CLOCK_STEPS_WITH_CURRENT_VM_CONTROLLER_PENDING",
+    "evidence": "evidence/iteration-0607/README.md",
+    "base": "E0607",
+    "source_set": {
+      "bytes": 248363,
+      "sha256": "9888ff2f6c411300c321b7cf85b98cf6d055a31a4f2b599d06db4fc0533e0e74"
+    },
+    "internal_game": {
+      "bytes": 4553728,
+      "sha256": "591561fd15eadff79247ad4a964c40ae89cfbce66bb3fd549c179a5f1e066003"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 6829568,
+          "sha256": "2dd63f1a7fa71e230dc1ab5d1b5130e7a51f2809539b24a54c52faf6bfd596bd"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 3,
+          "C4102": 2070,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "calls": 32,
+        "closed_frames": 64,
+        "compile": {
+          "bytes": 661594,
+          "sha256": "991437bcdf0b461a14cdd7932a056c4af716b9c3c6ca792c13d2dc09e1681ad9"
+        },
+        "count": 826,
+        "inputs": {
+          "bytes": 134852,
+          "sha256": "dd46d2b58794f17a1b6a48d264845d1b56327f40d9ab01e623fcad43aa0d40b5"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 6833413,
+            "sha256": "8ca5c35a097c6a68f83b13dd7a4fc3ef38189474b9d5a389d509082fbdb7a38b"
+          },
+          "gsc_session.obj": {
+            "bytes": 2875059,
+            "sha256": "16dc4d5cc85eb026bf63d6ed0a72ae61a62284838700987bd3ec624f621b701c"
+          },
+          "map.obj": {
+            "bytes": 169972,
+            "sha256": "c0c56b2ea51d8ecd4120f02b57bad56280391b3c3a4107bb7e6ab63258d08f89"
+          },
+          "probe.obj": {
+            "bytes": 8852502,
+            "sha256": "78e20b5781642117084183d6ae748c9b5cb1d70fe2d0b11ec888f75812719dc4"
+          },
+          "row.obj": {
+            "bytes": 2219814,
+            "sha256": "c01d1a31aa8f81601806d1abda68ca976e9eba2a6a477e0b928bf7e266c5329d"
+          }
+        },
+        "output": {
+          "bytes": 24912,
+          "sha256": "42934cbe3ff4d17f09e1ab37ff5517f6d273130ba325085348bec4fb0bbb069b"
+        },
+        "warnings": 2082,
+        "with_queue": 48,
+        "without_queue": 16
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4572672,
+          "sha256": "9cbe19b116a5e1ccb4219e4809354cd9b9315f43f03963c85094509eeed3c545"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 3,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "calls": 32,
+        "closed_frames": 64,
+        "compile": {
+          "bytes": 659674,
+          "sha256": "5bbd0c13d575c935f043c1459f0c7554a19cd0ed1ad32a41961928b6737e8e90"
+        },
+        "count": 826,
+        "inputs": {
+          "bytes": 134852,
+          "sha256": "dd46d2b58794f17a1b6a48d264845d1b56327f40d9ab01e623fcad43aa0d40b5"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 2032895,
+            "sha256": "9d53fb7d88d6eeed17c331f32b7af35a6ba729e0a1444b6e09ccc41b0425c782"
+          },
+          "gsc_session.obj": {
+            "bytes": 893406,
+            "sha256": "e41367e8c2074becada941c10fd6822d23bd1e3f9174a8ce46b87802cef50f89"
+          },
+          "map.obj": {
+            "bytes": 49937,
+            "sha256": "3cc0d28d06c23b218b3ed9b2320857b3fed9f9b34e0032b4c6a41f5086ae7aa0"
+          },
+          "probe.obj": {
+            "bytes": 2968212,
+            "sha256": "55568ded6d9a89d8fa091525e5352d4174e4b1cc1895de4f09c35d5feb7b7702"
+          },
+          "row.obj": {
+            "bytes": 687012,
+            "sha256": "71412d812e4d8e645f0751864343f7708a3dc5b88dcd3f2245184474efa35177"
+          }
+        },
+        "output": {
+          "bytes": 24912,
+          "sha256": "42934cbe3ff4d17f09e1ab37ff5517f6d273130ba325085348bec4fb0bbb069b"
+        },
+        "warnings": 2078,
+        "with_queue": 48,
+        "without_queue": 16
+      }
+    },
+    "observed": {
+      "actual_state": 4,
+      "clips": {
+        "bytes": 1487900,
+        "cases": 32,
+        "reads": 266,
+        "sequence": "dd93c21aa674d4c1bf93d802e9f4c6fb7d9b8b133c433949b20915be4eed866d",
+        "unique": 266
+      },
+      "clock_advance_ms": [
+        50,
+        100
+      ],
+      "consumed": 0,
+      "controller_prefix_available": false,
+      "controls": 8,
+      "freed_and_reused": 8,
+      "future_state": 9,
+      "last_thread": 2,
+      "live_attempt": false,
+      "live_game_clock_measured": false,
+      "owners": [
+        "placed",
+        "controlled factory return"
+      ],
+      "partial": 16,
+      "ready_after_clock": 48,
+      "resource_changes": 8,
+      "retained": 6,
+      "scripted_queued": 24,
+      "sessions_per_binary": 32,
+      "two_actors": 8,
+      "vm_frames_per_session": 2,
+      "woken": 16
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1226240,
+      "sha256": "3ec19009a8d162cc5f4023a5a0d8e16b921dd6e3bf1153baabb399cf5bedd46b"
+    },
+    "internal_engine": {
+      "bytes": 2086912,
+      "sha256": "38da293017e2ff52be8e7d6ac38ab46e10f02097b6b705f661f67b7b366f4e3b"
+    },
+    "reuse": "The seven-target E0607 replay supplies 58 GAME objects. Checked all affected units and reused ABI 85 and 61 with the same actual consumer.",
+    "controlled": "Two consecutive Session frames with both backends and both map owner sources, an empty control, a second owner, real notetracks, retirement and owner changes.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": false,
+    "pathfinder_main": false,
+    "next": "Bind SELECT and MAIN to the closed current generation of a real map owner and observe the resulting start before proving end and interruption."
   },
   "latest_map_queue": {
     "iteration": 606,
