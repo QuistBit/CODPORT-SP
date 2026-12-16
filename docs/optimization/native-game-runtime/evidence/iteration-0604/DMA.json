@@ -1,0 +1,62 @@
+{
+  "actual_qpc": true,
+  "cases": 4,
+  "committed_only": true,
+  "device_audibility_verified": false,
+  "per_case_frames": 384,
+  "rates": [
+    22050,
+    44100,
+    11025,
+    22050
+  ],
+  "results": {
+    "asan": {
+      "binary": {
+        "bytes": 181760,
+        "sha256": "3c20ce8d4d29b555dab01f900b893e7823250a2b53007dca0a0e4b02641e24ea"
+      },
+      "dependencies": {
+        "bytes": 1752,
+        "sha256": "0e77b5f511cb6f08448cd65e298ca7d08469d4f1285c6c98e3d3d7c66466369d"
+      },
+      "input_count": 15,
+      "log": {
+        "bytes": 50,
+        "sha256": "8b51620dfcbf682dc4e7d438ec72e3aafb86348c0e540f06362d949a32444a43"
+      },
+      "platform_object": {
+        "bytes": 93824,
+        "sha256": "a6e13b92ca8ababd621d1ae260dfccafb05d64894a5cc696908fcb3551d2c481"
+      },
+      "result": {
+        "bytes": 248,
+        "sha256": "842fb27ddb9ad63fd5443186e1b3f19d99a89ceded5ac3351143c767f10fc192"
+      }
+    },
+    "plain": {
+      "binary": {
+        "bytes": 123904,
+        "sha256": "67abffd2b447a6d1d4da449d8b33ac20005b2fe8396ca38b128478d3ca58200b"
+      },
+      "dependencies": {
+        "bytes": 1521,
+        "sha256": "7c7bbba2b43b65c54c3b68654002001b2810411ef2fa7a2cc08fed331cff6f8b"
+      },
+      "input_count": 13,
+      "log": {
+        "bytes": 9,
+        "sha256": "15c6ab6aeedb6979dfab6c022e09089a09aba703cef0aead2c7f2cb057995860"
+      },
+      "platform_object": {
+        "bytes": 14977,
+        "sha256": "f293cec06d277b0badd4cb8ba10e0c99501ebb0f856487952448dfbb8fae84ba"
+      },
+      "result": {
+        "bytes": 248,
+        "sha256": "842fb27ddb9ad63fd5443186e1b3f19d99a89ceded5ac3351143c767f10fc192"
+      }
+    }
+  },
+  "system_audio_opened": false
+}
