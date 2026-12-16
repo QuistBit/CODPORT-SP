@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 587,
+  "last_completed_development_iteration": 588,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 523,
+    "completed_iterations_since_anchor": 524,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,20 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 588,
+    "experiment": "E0590",
+    "status": "INITIAL_SCAN_COMMITTED_CONNECTPATHS_PASSED_LOOP_PREPARE_REFUSED",
+    "map_loaded": true,
+    "original_script_started": true,
+    "loader_effect_seen": true,
+    "original_mission_fog_accepted": true,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "The initial pass committed on three owners. A later newFriends message proves progress beyond blocker_adder. The first refusal is loop sound prepare in germanRadio at 213 before sustained startup.",
+    "evidence": "evidence/iteration-0588/ENTRY.json"
+  },
+  "pathfinder_start_e0589": {
     "iteration": 587,
     "experiment": "E0589",
     "status": "EXCLUDED_INITIAL_SCAN_MODEL_65_SIGHT_UNAVAILABLE",
@@ -997,6 +1011,164 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_map_target_surface": {
+    "iteration": 588,
+    "experiment": "E0590",
+    "status": "UNAPPLIED_MAP_TARGET_SURFACE",
+    "evidence": "evidence/iteration-0588/README.md",
+    "base": "E0589",
+    "source_set": {
+      "bytes": 247062,
+      "sha256": "91287d3966a5a430dcc66621290743d61cfdabdd9131e1459dd0f1595f853e08"
+    },
+    "internal_game": {
+      "bytes": 4533248,
+      "sha256": "f49591a6c6e8b9ddd2b6b5bbcefd21b7aa276479ecd0717b836c0addd9fc19eb"
+    },
+    "components": {
+      "asan": {
+        "by_code": {
+          "C4101": 7,
+          "C4244": 1
+        },
+        "cases": {
+          "bytes": 31720,
+          "sha256": "d79c0d0f2c7778058b0459e581ad1a433d2bd2ed1beacd43fbbc32a8598f1061"
+        },
+        "compile": {
+          "bytes": 1237,
+          "sha256": "18ddf69239a3949b12a8af028ce9d09ed7f1db4e17a5f8bf93e09a31e7e2af17"
+        },
+        "count": 60,
+        "inputs": {
+          "bytes": 9174,
+          "sha256": "6af2ce4066cbdf43aea8b3d7c4d439a8efc1ef2e994ee8f8f473829fe6dfb2c1"
+        },
+        "output": {
+          "bytes": 213,
+          "sha256": "f8582375089bcd40a89bbea414aabbe36603642f18a95e32713d28e7b095bd66"
+        },
+        "warnings": 8
+      },
+      "plain": {
+        "by_code": {
+          "C4101": 7,
+          "C4244": 1
+        },
+        "cases": {
+          "bytes": 31720,
+          "sha256": "d79c0d0f2c7778058b0459e581ad1a433d2bd2ed1beacd43fbbc32a8598f1061"
+        },
+        "compile": {
+          "bytes": 1237,
+          "sha256": "b523bc8553b8cb25800137d3915c3b960faf24fc50ed9a2906047f8afb43eab9"
+        },
+        "count": 60,
+        "inputs": {
+          "bytes": 9174,
+          "sha256": "6af2ce4066cbdf43aea8b3d7c4d439a8efc1ef2e994ee8f8f473829fe6dfb2c1"
+        },
+        "output": {
+          "bytes": 213,
+          "sha256": "f8582375089bcd40a89bbea414aabbe36603642f18a95e32713d28e7b095bd66"
+        },
+        "warnings": 8
+      }
+    },
+    "observed": {
+      "calls": 793,
+      "denials_per_mode": 44,
+      "hits": 378,
+      "matches": {
+        "26": {
+          "hits": 144,
+          "matches": 264,
+          "old_unavailable": 0
+        },
+        "62": {
+          "hits": 144,
+          "matches": 264,
+          "old_unavailable": 0
+        },
+        "65": {
+          "hits": 90,
+          "matches": 265,
+          "old_unavailable": 145
+        }
+      },
+      "old_unavailable": 145,
+      "ordinary_candidate": {
+        "bytes": 247062,
+        "sha256": "2c6054507e77783b4392f07a2da5553cc881bbdf52d33e972a137527a10c3bfc"
+      },
+      "ordinary_changes": [
+        "src/server/sv_cod1_path_sight.inc"
+      ],
+      "original_counts": {
+        "brush": 288,
+        "leaf": 433,
+        "patch": 145,
+        "raw": 433,
+        "targets": 793,
+        "transform": 433
+      },
+      "original_geometry": "V59 shapes supplied by the port",
+      "saved": {
+        "old_status": -2,
+        "query": "083bd125aa76ba4894e8f12803db053e8a642a266b2d3404bdbb82b3e0d27900",
+        "raw": 0,
+        "result": 0
+      }
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1225728,
+      "sha256": "efc14cd4ac58af0a25de1a0f3684c5548d15288f923bf4c7ba9af9e096131d82"
+    },
+    "internal_engine": {
+      "bytes": 2052608,
+      "sha256": "2c7236a918f670b746e27fed9c730f73a848c6e7b4a1e19c217c66bcac5cce94"
+    },
+    "reuse": "Seven targets rebuilt from 1942 pinned inputs. GAME ABI 85 and CGAME protocol 61 verified.",
+    "controlled": "Original ENGINE dispatch and x86 SERVER agree for 793 queries on port-loaded shapes. Both modes also reject 44 controls. The live scan counted 16965 queries and 20 hits. A later newFriends message precedes germanRadio L213.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": true,
+    "map_start_returned": false,
+    "original_mission_fog_accepted": true,
+    "next": "Check loop sound plan and client delivery for two ordinary script origins. Separate the script failure from the subsequent frame error.",
+    "isolated_pathfinder": {
+      "status": "INITIAL_SCAN_COMMITTED_CONNECTPATHS_PASSED_LOOP_PREPARE_REFUSED",
+      "checks": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "marker": {
+        "line": 2028,
+        "marker": "[GSC R77] start failed: line 213: loop sound transaction refused or owner changed: loop sound prepare refused: allocation/Session/registry/resource admission changed [maps/pathfinder::germanRadio/3550]"
+      },
+      "game_observed": true,
+      "cgame_observed": true
+    }
   },
   "latest_map_scan_observer": {
     "iteration": 587,
