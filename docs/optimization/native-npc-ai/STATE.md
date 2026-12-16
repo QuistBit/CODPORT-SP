@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0576. Мировая матрица script_model имеет свою область чтения. На карте снова видна ошибка lookThread при установке узлов. Текущий получатель не установлен. [E0576](../native-game-runtime/evidence/iteration-0574/README.md)
+
 E0575. Первичный выбор цели в 6BA60 передаёт управление сценарию. На исходной карте удалось пройти цикл создания двух актёров. Следующий вызов gettagorigin адресован script_model. [E0575](../native-game-runtime/evidence/iteration-0573/README.md)
 
 E0574. Проверка взгляда при динамическом INIT доходит до отбора угроз. В E0573 для той же точки установлены наблюдатель 536 и игрок 0. Ни выбор противника, ни публикация сущности пока не подтверждены. [E0574](../native-game-runtime/evidence/iteration-0572/README.md)

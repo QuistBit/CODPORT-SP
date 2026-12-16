@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 573,
+  "last_completed_development_iteration": 574,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 509,
+    "completed_iterations_since_anchor": 510,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,20 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 574,
+    "experiment": "E0576",
+    "status": "MAP_LOOK_NODES_REFUSED_SCRIPT_MODEL_ORDER_UNRESOLVED",
+    "map_loaded": true,
+    "original_script_started": true,
+    "loader_effect_seen": true,
+    "original_mission_fog_accepted": true,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "Direct Pathfinder. Earlier tag refusal absent. First refusal is now setLookAtAnimNodes, original lookThread 18. Neither owner nor execution order relative to chess is present in this log.",
+    "evidence": "evidence/iteration-0574/ENTRY.json"
+  },
+  "pathfinder_start_e0575": {
     "iteration": 573,
     "experiment": "E0575",
     "status": "CHESS_SPAWNS_RETURNED_SCRIPT_MODEL_TAG_ORIGIN_REFUSED",
@@ -801,6 +815,234 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_map_script_tags": {
+    "iteration": 574,
+    "experiment": "E0576",
+    "status": "UNAPPLIED_MAP_SCRIPT_TAGS",
+    "evidence": "evidence/iteration-0574/README.md",
+    "base": "E0575",
+    "source_set": {
+      "bytes": 246921,
+      "sha256": "5abd5a4f8268fc77fd326088e3f65c3b29f045a7a4585eb52003f1ff60aa7aad"
+    },
+    "internal_game": {
+      "bytes": 4517376,
+      "sha256": "096af745425d6b232833b7881552de90aeeccedcdc2cf70eb7bd0617b54725b2"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 6503424,
+          "sha256": "be818959fe3bb05d2dcf17f24754a278a77d0b38020f92a9fd9703ed88052022"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 6,
+          "C4102": 2070,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 662776,
+          "sha256": "eaab97905b6aee95b4067df4bf87c49c42fe3ba4fdfeff15a87e9a08f2d85481"
+        },
+        "count": 751,
+        "inputs": {
+          "bytes": 123076,
+          "sha256": "92606b3730a8d928015753998c771d49321180e86d01c812ee85050bd6cb45fa"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 6828163,
+            "sha256": "c8b59c26a7f0649b50356af8744d2ab2e5f2261ddc7990f407abbe03b5a049e5"
+          },
+          "gsc_session.obj": {
+            "bytes": 2835318,
+            "sha256": "aca6b7bf743f36a867b9c78c97c2e23a8636bff78da8bc5a427862e073ff3d83"
+          },
+          "map.obj": {
+            "bytes": 161658,
+            "sha256": "5e01cb3574e9c05cc03171193cfba0dead53c590cd5fa6d8315a87d14ec8295c"
+          },
+          "probe.obj": {
+            "bytes": 8528777,
+            "sha256": "e58aae6b168bc37e7386906320a7d46567df7d80e5c177191a3d5186a7dd80fe"
+          }
+        },
+        "output": {
+          "bytes": 37342,
+          "sha256": "8764244916337695f252cd54de0f4ef28c12c09da30f85fe30a2198168168365"
+        },
+        "warnings": 2085
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4500480,
+          "sha256": "55a47aafa96527b34eaaf929b929154c1c7e693bd83e185cf6ec4d752a4efee0"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 6,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 660856,
+          "sha256": "ac2681387e0c203e6c6338bf565311de228b120eb9563a8f9aa438b787902f22"
+        },
+        "count": 751,
+        "inputs": {
+          "bytes": 123076,
+          "sha256": "92606b3730a8d928015753998c771d49321180e86d01c812ee85050bd6cb45fa"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 2031738,
+            "sha256": "e7ecd8a0efb5e1ef78d8662783d247186beb907620814e1c817f9d5bbf28839b"
+          },
+          "gsc_session.obj": {
+            "bytes": 879306,
+            "sha256": "efb664aa878eba016f980a5c95ec4590e5345db2830edcb0d6b76606fb53a994"
+          },
+          "map.obj": {
+            "bytes": 47027,
+            "sha256": "f1c3e606ee08c582ade95155dcd612c69774e599ea127a1c060a5640fdfb4ce0"
+          },
+          "probe.obj": {
+            "bytes": 2829856,
+            "sha256": "ecbeb2bb22ce395ccf0c5920df95aaead87ab6c3b826f39d8ca393aa59174f12"
+          }
+        },
+        "output": {
+          "bytes": 37342,
+          "sha256": "8764244916337695f252cd54de0f4ef28c12c09da30f85fe30a2198168168365"
+        },
+        "warnings": 2081
+      }
+    },
+    "observed": {
+      "angle_words": 6144,
+      "calls": 128,
+      "clips": {
+        "bytes": 1475489,
+        "cases": 128,
+        "reads": 265,
+        "sequence": "c9593d6d447e16bcd20829685fca1e1d15e631310ed21f337e6e3b321ea4827c",
+        "unique": 265
+      },
+      "controlled_frame_and_engine_calls": true,
+      "fp_restore_cases": 2048,
+      "initial_look_transactions": 128,
+      "instrumented_tu": 4,
+      "matrix_words": 32768,
+      "non_actor_only": true,
+      "original": {
+        "calls": 4096,
+        "engine": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+        "extra_cache_checks": 7,
+        "first": [
+          93,
+          "name",
+          131,
+          120,
+          132,
+          "token",
+          "retain",
+          "add"
+        ],
+        "game": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+        "hits": 2048,
+        "model": "db464bedf5c719e3431989a042c2a00595b2e06fc73bafd10bfe24409b19337e",
+        "note": "Controlled DObj replies. First row uses a candidate bind row and the BSP transform. GAME PC53 from the method through vector hand-off.",
+        "object_errors": 6,
+        "parameter_errors": 6,
+        "parts": "64754fc31c8de220f6415bf7d2b9d283c32435518af768ca4608fdbc43821da4",
+        "pose": "ed3002e4747c4752c57499142e6751ffc15176ec319729500ec10b9be8d6e254",
+        "rows": 2048,
+        "sample": {
+          "angles": [
+            1135861768,
+            1110769599,
+            3266576456
+          ],
+          "origin": [
+            3295812473,
+            1167593274,
+            1100979230
+          ]
+        },
+        "vectors": {
+          "bytes": 335872,
+          "sha256": "8e812af06377c6322348ce64300885afe4ce40308c0e51bbf1b63d9c84fc0253"
+        }
+      },
+      "other_game_objects": 57,
+      "totals": {
+        "denied": 1440,
+        "expired": 296,
+        "lookups": 116,
+        "recursive": 4,
+        "refusal": 104,
+        "returned_vectors": 48,
+        "samples": 96,
+        "sessions": 128,
+        "success": 24
+      }
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1225728,
+      "sha256": "3625f5552f5c8f8fde859d93cb4c2ca23072934c1f539eadf35999a5e406f776"
+    },
+    "internal_engine": {
+      "bytes": 2052096,
+      "sha256": "165ca404ab7b763c01cb44ddc987f434d105cc9002d5dc9c353f65394fb69de1"
+    },
+    "reuse": "Six E0550 target input sets and three paired binary hashes verified.",
+    "controlled": "Original GAME 4096 calls and 2048 bitwise world matrix and angle comparisons, 128 Sessions per build including expired grants, both VMs and ASan. Direct Pathfinder first refusal at lookThread 18, ordering against chess unknown.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": true,
+    "map_start_returned": false,
+    "original_mission_fog_accepted": true,
+    "next": "Identify the specific receiver, attempted transaction stage, resource and preceding script_model tag activity for the recurring lookThread refusal before changing policy.",
+    "isolated_pathfinder": {
+      "status": "MAP_LOOK_NODES_REFUSED_SCRIPT_MODEL_ORDER_UNRESOLVED",
+      "checks": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "marker": {
+        "line": 2022,
+        "marker": "[GSC R77] start failed: line 18: actor look host refused or changed request:  [animscripts/look::lookThread/8646]"
+      },
+      "game_observed": true,
+      "cgame_observed": true
+    }
   },
   "latest_map_spawn_threat": {
     "iteration": 573,
