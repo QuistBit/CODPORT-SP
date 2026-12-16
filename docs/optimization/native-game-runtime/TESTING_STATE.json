@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 590,
+  "last_completed_development_iteration": 591,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 526,
+    "completed_iterations_since_anchor": 527,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,24 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 591,
+    "experiment": "E0593",
+    "status": "PLAYER_TAIL_PASSED_PLANE_VEHICLE_NODE_REFUSED",
+    "map_loaded": true,
+    "original_script_started": true,
+    "loader_effect_seen": true,
+    "original_mission_fog_accepted": true,
+    "map_start_returned": true,
+    "player_link_endframe_refused": false,
+    "plane_wait_resumed": true,
+    "vehicle_node_refused": true,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "The first player tail passed by script order. The original plane_intro then refused the vehicle node query at line 2316. A separate record error followed the Session failure.",
+    "evidence": "evidence/iteration-0591/ENTRY.json"
+  },
+  "pathfinder_start_e0592": {
     "iteration": 590,
     "experiment": "E0592",
     "status": "ORIGINAL_SESSION_STARTED_PLAYER_EYE_TARGET_ZERO",
@@ -1043,6 +1061,267 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_map_pause_movement": {
+    "iteration": 591,
+    "experiment": "E0593",
+    "status": "UNAPPLIED_MAP_PAUSE_MOVEMENT",
+    "evidence": "evidence/iteration-0591/README.md",
+    "base": "E0592",
+    "source_set": {
+      "bytes": 247062,
+      "sha256": "6b1d86bc2e1f0cfd0733b90d8e4c182cd572defdaa63146571c67448b6b0ee49"
+    },
+    "internal_game": {
+      "bytes": 4533760,
+      "sha256": "8ed29181e95f38f3cb469390b16ca8618179dada50e0a588e7ed24442772b2e7"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 5656576,
+          "sha256": "a1be0bebcd74cfd3907d92b3cb33df9d94018095383a75c5b366a0f8ef48af02"
+        },
+        "by_code": {
+          "C4005": 2,
+          "C4090": 2,
+          "C4101": 3,
+          "C4102": 2070,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 662130,
+          "sha256": "bcf3568e0d57244fd97f36e5616718accc45ae82872594c9567fdfd5d7116a6a"
+        },
+        "count": 529,
+        "guards": 37,
+        "inputs": {
+          "bytes": 84826,
+          "sha256": "3ba0644aceede46bca398d5d2af50bdb7f32a74bd4f35088e0389e825862d2f0"
+        },
+        "objects": {
+          "active.obj": {
+            "bytes": 98817,
+            "sha256": "5a5038a73af0ed91499c2fa4ac9ff0f051ea1998e2d89e3700ac6fa6bf38f83a"
+          },
+          "context.obj": {
+            "bytes": 2260790,
+            "sha256": "df419773303e7c4ca34cb06a690273a208ad4467c4f2d84b4760c9a6a327110d"
+          },
+          "frame.obj": {
+            "bytes": 484323,
+            "sha256": "1868659a6436e6999630882e146f42bfaf460160100ab2fbf89a8f7c1613d3d6"
+          },
+          "life.obj": {
+            "bytes": 359481,
+            "sha256": "d51ea9dab97727d3480428b9361ce786b4ea91343869a45e733dc2efa9949046"
+          },
+          "move.obj": {
+            "bytes": 753774,
+            "sha256": "fb5c03990cad6e7850840c5b4c367cc849e05a803a359184c6b88c1ad11f51b9"
+          },
+          "probe.obj": {
+            "bytes": 8320254,
+            "sha256": "631a7b12782fd69053c0ab9b6b1745debe69552042d473163f9291737e1c2a26"
+          }
+        },
+        "output": {
+          "bytes": 2803,
+          "sha256": "9e38f08887080edac059baac4ae4aa9ec42fc3f0d6922a76c3acf78f1c6c9d72"
+        },
+        "passed": 24,
+        "trials": 32,
+        "warnings": 2083
+      },
+      "base": {
+        "binary": {
+          "bytes": 4438528,
+          "sha256": "650b0e71b2fb768d3971332c7de960fcbd1066346d7497a2c0dc5e78dc81e7ac"
+        },
+        "by_code": {
+          "C4005": 2,
+          "C4090": 2,
+          "C4101": 3,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 660212,
+          "sha256": "bd3f5c878e0554156b431fd24d78c9f75f2ae1f28e2e456e9c5a7db3fdfc5967"
+        },
+        "count": 529,
+        "guards": 0,
+        "inputs": {
+          "bytes": 84826,
+          "sha256": "509a9eb3b4adae4985d33d91719946188259238ca476c701fdb14f12224257fc"
+        },
+        "objects": {
+          "active.obj": {
+            "bytes": 31117,
+            "sha256": "2d7b19efdbac4623e82e217d92fc76434215663569e06e04c712533677cc258b"
+          },
+          "context.obj": {
+            "bytes": 701154,
+            "sha256": "ccd5257a796bc0db6ebfcab7fc5362da1dab7466d85de646602f749c5b26204b"
+          },
+          "frame.obj": {
+            "bytes": 144314,
+            "sha256": "7881f33efc471c6df765b7dce135998fa6f88c6153849fc5515c6d0e6b0f8492"
+          },
+          "life.obj": {
+            "bytes": 111969,
+            "sha256": "eda595b2448db8bfb313c7ce4f0348119359982843c59f7a3643b389bb8979e0"
+          },
+          "move.obj": {
+            "bytes": 256588,
+            "sha256": "df851bafea05e49b28063d48c54580aee69915d7be034124acc068ea4361cdf6"
+          },
+          "probe.obj": {
+            "bytes": 2753973,
+            "sha256": "94af9ed35f2c15391264e6dfbb8f5a924e31a1010420ffb36130e6e53ee0dcf8"
+          }
+        },
+        "output": {
+          "bytes": 2443,
+          "sha256": "73e70edc7da0b09b0dab50841ce80277b83e351339fee45448bbc921741446ac"
+        },
+        "passed": 12,
+        "trials": 28,
+        "warnings": 2079
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4441088,
+          "sha256": "1ee0a097335f226e53d0a1834b1a8d940d11872b0b01e49822291d5b87a24201"
+        },
+        "by_code": {
+          "C4005": 2,
+          "C4090": 2,
+          "C4101": 3,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 660212,
+          "sha256": "4ee6e11ac19edaa24869e197cf530cf883b7d60a0b5056af87d9ae603eab882b"
+        },
+        "count": 529,
+        "guards": 37,
+        "inputs": {
+          "bytes": 84826,
+          "sha256": "3ba0644aceede46bca398d5d2af50bdb7f32a74bd4f35088e0389e825862d2f0"
+        },
+        "objects": {
+          "active.obj": {
+            "bytes": 31271,
+            "sha256": "98f774f2aa1f8a22d03ece98b33992ba4172548ce90884b4b7a8432e346008a5"
+          },
+          "context.obj": {
+            "bytes": 701244,
+            "sha256": "c26aa262eaa62bb441a96a29af98b30df3f03b366d192918cf96d680e2e24ecc"
+          },
+          "frame.obj": {
+            "bytes": 144314,
+            "sha256": "3f4fe32f9d91c692f44e7ab5e4dab2b8b3ffb71d15c6dc6556c1b33b1ab2d671"
+          },
+          "life.obj": {
+            "bytes": 116128,
+            "sha256": "b76f40251d43a868aab33946d0cce3593193e4508fb9f1f1a673955e6fef2d77"
+          },
+          "move.obj": {
+            "bytes": 256588,
+            "sha256": "a8f6c4893ee2d9afa36593b5f11ef02598327c5a1fa4bead360a74aa9a534700"
+          },
+          "probe.obj": {
+            "bytes": 2753973,
+            "sha256": "592f49a3e1e63646c9f1b107d4c58156792d62bb86d3e7d6cecf1f0d982bbed4"
+          }
+        },
+        "output": {
+          "bytes": 2803,
+          "sha256": "9e38f08887080edac059baac4ae4aa9ec42fc3f0d6922a76c3acf78f1c6c9d72"
+        },
+        "passed": 24,
+        "trials": 32,
+        "warnings": 2079
+      }
+    },
+    "observed": {
+      "accepted": 24,
+      "calls": 32,
+      "changed_against_ordinary": 3,
+      "controlled_ENGINE": true,
+      "excluded_observers_removed": 4,
+      "instrumented_tu": 6,
+      "ordinary": {
+        "bytes": 247062,
+        "sha256": "4ce9916d4055ebc9c32f14fa78d4e852d80ca94be652493b81bc3081ef6a7adf"
+      },
+      "other_game_objects": 54,
+      "owner_guards": 37,
+      "refused": 8,
+      "reload_bound": 4,
+      "repaired": 8,
+      "shared": 28,
+      "unchanged": 20,
+      "unchanged_no_marker": 8
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1226240,
+      "sha256": "7bf003956306ec02af50602906607904a1e1d01de53d87948175368accde8dc6"
+    },
+    "internal_engine": {
+      "bytes": 2054144,
+      "sha256": "66b4f8439b505cf9c110b1ad400ea41e5fb56e2dfef94e1c2ad921b3c335a2fe"
+    },
+    "reuse": "Six E0591 target input sets and three paired binary hashes verified.",
+    "controlled": "Eight matching inputs regained posture and player publication. The 20 other shared cases matched and 37 ineligible states were refused. The map resumes plane_intro after its wait and refuses the class3 node query.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": true,
+    "map_start_returned": true,
+    "player_link_endframe_refused": false,
+    "plane_wait_resumed": true,
+    "vehicle_node_refused": true,
+    "original_mission_fog_accepted": true,
+    "next": "Check vehicle node query, validation and field reads at a nonzero Session origin. Preserve both clocks and an authenticated caller. Revisit record lifetime on an uninterrupted frame.",
+    "isolated_pathfinder": {
+      "status": "PLAYER_TAIL_PASSED_PLANE_VEHICLE_NODE_REFUSED",
+      "checks": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "marker": {
+        "line": 2033,
+        "marker": "[GSC R77] frame failed: line 2316: node query refused: host callback failed [maps/pathfinder::plane_intro/4722]"
+      },
+      "game_observed": true,
+      "cgame_observed": true
+    }
   },
   "latest_map_player_tail_observer": {
     "iteration": 590,

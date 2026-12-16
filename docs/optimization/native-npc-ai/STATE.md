@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0593. После восстановления обработки движения при паузе исходный plane_intro доходит до запроса узла транспорта на строке 2316 после ожидания. Готовность каталога подтверждена. [E0593](../native-game-runtime/evidence/iteration-0591/README.md)
+
 E0592. В конце кадра 19 у игрока 0 есть связь, но отсутствует цель высоты глаз. Обращения за матрицей родителя ещё нет. [E0592](../native-game-runtime/evidence/iteration-0590/README.md)
 
 E0591. Исходная Session Pathfinder впервые вернулась из запуска на отметке 1150 мс. Порядок выполнения подтверждает проход обеих команд потокового цикла. Далее отказала привязка игрока в ClientEndFrame. [E0591](../native-game-runtime/evidence/iteration-0589/README.md)
