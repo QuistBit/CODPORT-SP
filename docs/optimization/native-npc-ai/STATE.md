@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0577. Выбор проверки узлов по признаку born ошибочен при повторном использовании слота. У владельца 536.50 занята строка 1. Отказ до обработки команды. [E0577](../native-game-runtime/evidence/iteration-0575/README.md)
+
 E0576. Мировая матрица script_model имеет свою область чтения. На карте снова видна ошибка lookThread при установке узлов. Текущий получатель не установлен. [E0576](../native-game-runtime/evidence/iteration-0574/README.md)
 
 E0575. Первичный выбор цели в 6BA60 передаёт управление сценарию. На исходной карте удалось пройти цикл создания двух актёров. Следующий вызов gettagorigin адресован script_model. [E0575](../native-game-runtime/evidence/iteration-0573/README.md)

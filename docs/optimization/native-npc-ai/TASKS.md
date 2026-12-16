@@ -1,5 +1,7 @@
 # Задачи Native NPC & AI Architecture Restoration
 
+**После E0577.** Сохранить проверку владельца script_model, направить запрос актёра по типу операции и проверить смену поколения на том же слоте. [E0577](../native-game-runtime/evidence/iteration-0575/README.md)
+
 **После E0576.** Уточнить получателя setLookAtAnimNodes и состояние до отказа. Проверить владение DObj, ход чтений тегов и исходную операцию в журнале изменений. [E0576](../native-game-runtime/evidence/iteration-0574/README.md)
 
 **После E0575.** Восстановить общие чтения меток модели с действительной позой. Восприятие при смене цели, событие 4 и точечный запрос ENGINE ещё открыты. [E0575](../native-game-runtime/evidence/iteration-0573/README.md)
