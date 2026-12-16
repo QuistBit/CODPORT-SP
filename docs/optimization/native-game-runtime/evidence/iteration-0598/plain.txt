@@ -1,0 +1,16 @@
+vm stack=0 host=1 case=0 ok=1 active=1 reason=
+vm stack=0 host=0 case=0 ok=0 active=1 reason=line 1: entity target/targetname metadata is read-only [maps/field::main/2]
+vm stack=0 host=1 case=1 ok=0 active=1 reason=line 1: captured array root changed during expression [maps/field::main/2]
+vm stack=0 host=1 case=2 ok=1 active=0 reason=
+vm stack=0 host=1 case=3 ok=0 active=1 reason=line 1: native field write refused: cannot cast object to string [maps/field::main/2]
+vm stack=0 host=1 case=4 ok=1 active=0 reason=
+vm stack=1 host=1 case=0 ok=1 active=1 reason=
+vm stack=1 host=0 case=0 ok=0 active=1 reason=line 1: entity target/targetname metadata is read-only [maps/field::main/2]
+vm stack=1 host=1 case=1 ok=0 active=1 reason=line 1: native entity fields are not mutable private arrays [maps/field::main/2]
+vm stack=1 host=1 case=2 ok=1 active=0 reason=
+vm stack=1 host=1 case=3 ok=0 active=1 reason=line 1: native field write refused: cannot cast object to string [maps/field::main/2]
+vm stack=1 host=1 case=4 ok=1 active=0 reason=
+matched strings=28 conversions=8 queries=328 unsupported=4
+guards epochs=2 stale=1 reused=1 alias=3 shared=1 source=1 bound=127
+PASS previous=0 worlds=14 readonly=2 waits=2 writes=40 queries=368 refusals=18
+segment 432 9b6c87e62f389e3dd9557322c90d01f9c092e42c47155e33bf2ba832f68a534c

@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 597,
+  "last_completed_development_iteration": 598,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 533,
+    "completed_iterations_since_anchor": 534,
     "next_full_training_window": [
       70,
       72
@@ -101,6 +101,32 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0598 through natural Pathfinder entry. Later preSpawnAlive target write failed, independently matched in the user log after briefing skip.",
   "latest_pathfinder_start": {
+    "iteration": 598,
+    "experiment": "E0600",
+    "status": "TARGET_FIELD_WINDOW_PASSED_THEN_CLASSNAME_REFUSED",
+    "map_loaded": true,
+    "original_script_started": true,
+    "loader_effect_seen": true,
+    "original_mission_fog_accepted": true,
+    "map_start_returned": true,
+    "client_music_command_seen": null,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "stock_start_observed": true,
+    "client_objective": "PATHFINDER_OBJ0",
+    "observed_after_draw": 31,
+    "plane_present_in_snapshots": false,
+    "blocker": "The metadata refusal did not recur. Two trigger tasks woke, then the class name query failed in maps/_anim.gsc at 570. FX, save and ambience limitations persist.",
+    "evidence": "evidence/iteration-0598/ENTRY.json",
+    "direct_map": true,
+    "previous_natural_entry": "E0598",
+    "triggers_awakened": [
+      283,
+      282
+    ]
+  },
+  "pathfinder_start_e0598": {
     "iteration": 596,
     "experiment": "E0598",
     "status": "NATURAL_PATHFINDER_OBJECTIVE_OBSERVED_THEN_TARGET_WRITE_REFUSED",
@@ -1134,6 +1160,179 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_target_fields": {
+    "iteration": 598,
+    "experiment": "E0600",
+    "status": "TARGET_FIELD_WINDOW_PASSED_THEN_CLASSNAME_REFUSED",
+    "evidence": "evidence/iteration-0598/README.md",
+    "base": "E0596",
+    "source_set": {
+      "bytes": 247062,
+      "sha256": "9d00b8010681e65a5aa9474ff1e144ad036982e455482eab4dbcfd96736ff3a1"
+    },
+    "internal_game": {
+      "bytes": 4536320,
+      "sha256": "1fc86fd12c1b731825ea258ad9551e6a2f8bd2e8a6a1d7c3f1c86f50fb7d5e53"
+    },
+    "components": {
+      "asan": {
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 4,
+          "C4102": 2070,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 661807,
+          "sha256": "35211ceb1843e89b114826d967fc93503139abc823d39906163d66e0c77bf34d"
+        },
+        "count": 705,
+        "inputs": {
+          "bytes": 114852,
+          "sha256": "8a8202af4209e36af6ce5742ca1b8787e9f7c393caba51cffe16050180bb56fd"
+        },
+        "output": {
+          "bytes": 1338,
+          "sha256": "25f1a3213c0836e79f36c2bc11eaf3f1deb8d07f8c9b4aa83863416e1f15ad34"
+        },
+        "warnings": 2083,
+        "x86": {
+          "bytes": 6351872,
+          "sha256": "6269415fd33371d5cdd54dac5c02d63995b35fd975bbdeac9bd74aebc77840dd"
+        }
+      },
+      "base": {
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 4,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 659887,
+          "sha256": "b55c2831bba2c818fb2f2368332757693bf148427411c6a7ed7dd5e378981d7e"
+        },
+        "count": 705,
+        "inputs": {
+          "bytes": 114852,
+          "sha256": "d5c419c79e6f286e4db1f56c95b0a8d4d6256036974e628b8c03e7f0c2dcd5c3"
+        },
+        "output": {
+          "bytes": 469,
+          "sha256": "6c03d9965b8daac524f84def65e82e253670cddc0304a80e25de64536a0fca22"
+        },
+        "warnings": 2079,
+        "x86": {
+          "bytes": 4476416,
+          "sha256": "e3e7734c8e65f082dc231e161f3ec047048438b22af761a78a65cea54bc77c74"
+        }
+      },
+      "plain": {
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 4,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 659887,
+          "sha256": "1953113438cf681d5af1951580d1cdd11121cb73b3be6cebfeeaa79430e8daea"
+        },
+        "count": 705,
+        "inputs": {
+          "bytes": 114852,
+          "sha256": "8a8202af4209e36af6ce5742ca1b8787e9f7c393caba51cffe16050180bb56fd"
+        },
+        "output": {
+          "bytes": 1338,
+          "sha256": "25f1a3213c0836e79f36c2bc11eaf3f1deb8d07f8c9b4aa83863416e1f15ad34"
+        },
+        "warnings": 2079,
+        "x86": {
+          "bytes": 4477952,
+          "sha256": "fa61e8569cfb334944c620c223b4c4d615f7ea8c0e84c4b7f245ef0f79f5ce85"
+        }
+      }
+    },
+    "observed": {
+      "asan_component_only": true,
+      "baseline_failures": 2,
+      "baseline_line": 2519,
+      "complete_function_in_component": false,
+      "controlled_refusals": 4,
+      "direct_and_vm_queries": 368,
+      "direct_writes": 40,
+      "game_clock_hz": 20,
+      "map_change": true,
+      "matched_queries": 328,
+      "production_session_in_component": false,
+      "refused": 18,
+      "replay_string": 28,
+      "script_first_wait": 2,
+      "script_matching_wake": 2,
+      "script_unchanged": true,
+      "slot_reuse": true,
+      "stale_refused": true,
+      "typed": 8,
+      "vm_arrays_preserved": true,
+      "wrong_event_suppressed": 2
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1226240,
+      "sha256": "7bf003956306ec02af50602906607904a1e1d01de53d87948175368accde8dc6"
+    },
+    "internal_engine": {
+      "bytes": 2054144,
+      "sha256": "66b4f8439b505cf9c110b1ad400ea41e5fb56e2dfef94e1c2ad921b3c335a2fe"
+    },
+    "reuse": "Six E0591 target input sets and three paired binary hashes verified.",
+    "controlled": "The old host refused line 2519 on both backends. Both updated backends waited and woke once. Matched field dispatch and immediate queries. Full direct map evidence follows.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": true,
+    "next": "Check how the common class name query binds the current physical GAME tick and the VM clock. Resolve the earliest supported refusal in maps/_anim.gsc and then qualify the next build for private testing and integration.",
+    "checked_direct_start": "pathfinder",
+    "failed": {
+      "actual_missing_input_unknown": true,
+      "adjacent_client_snapshot": 7750,
+      "caller": "maps/pathfinder.gsc",
+      "caller_line": 1552,
+      "helper": "getWeaponClassname",
+      "log_line": 2346,
+      "owner_error": 2348,
+      "resource": {
+        "bytes": 26623,
+        "sha256": "47ff164b8e5e3f65100129fd904058434bca13ec10eabc2f0216f5de07e879b7"
+      },
+      "script": "maps/_anim.gsc",
+      "script_line": 570,
+      "shutdown": 2350
+    },
+    "original_metadata_failure_repeated": false
   },
   "latest_campaign_compatibility": {
     "iteration": 597,

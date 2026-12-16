@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0600. Общие строки target и targetname меняются у владельца сущности. После штатного Start проверены 31 снимок исходной цели и по одному пробуждению на двух триггерах. Затем скрипт анимации отказал при запросе имени класса. [E0600](../native-game-runtime/evidence/iteration-0598/README.md)
+
 E0599. Сверены входы GAME, CGAME, ENGINE и их потребителей. Для двух полей сущности подтверждён путём исполнения общий владелец, который меняет результат поиска сразу после записи. [E0599](../native-game-runtime/evidence/iteration-0597/README.md)
 
 E0598. Одна сессия дошла от первой цели Training до активной PATHFINDER_OBJ0. В двух журналах по семь курсантов с 19 прибытиями. На Pathfinder оба раза прервалась запись target в preSpawnAlive. [E0598](../native-game-runtime/evidence/iteration-0596/README.md)
