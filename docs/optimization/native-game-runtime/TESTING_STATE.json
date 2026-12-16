@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 593,
+  "last_completed_development_iteration": 594,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 529,
+    "completed_iterations_since_anchor": 530,
     "next_full_training_window": [
       70,
       72
@@ -1086,6 +1086,190 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_course_combined": {
+    "iteration": 594,
+    "experiment": "E0596",
+    "status": "UNAPPLIED_COMBINED_TRAINING_OWNERS",
+    "evidence": "evidence/iteration-0594/README.md",
+    "base": "E0594",
+    "source_set": {
+      "bytes": 247062,
+      "sha256": "66d7d8f84208f508b52ba672c0aa5e038b9d8c2f660f68ee743e5d0ec51877b5"
+    },
+    "internal_game": {
+      "bytes": 4534272,
+      "sha256": "65c12b8aa298387785e4f952ac1683769d112d0e6e4f050868b3a2cd26670008"
+    },
+    "components": {
+      "asan": {
+        "binaries": {
+          "course": {
+            "bytes": 181760,
+            "sha256": "5e36fb11b852432eef0c51943ef24d7dcf565034d0a859dac3818d923b09c404"
+          },
+          "prone": {
+            "bytes": 437248,
+            "sha256": "9f0aeb6bbd8aa0ff784f240bf56a41352c89d38a69dae83c6c7a2237f7b0b316"
+          }
+        },
+        "by_code": {
+          "C4090": 1,
+          "C4102": 577,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2
+        },
+        "compile": {
+          "bytes": 141697,
+          "sha256": "941a702f689f08155c8beea1286c72880dfc04d833cd371501f2536bf062de18"
+        },
+        "count": 155,
+        "inputs": {
+          "bytes": 23906,
+          "sha256": "ff637ad53d6b99a0d72b75784c59874202a3a0bd5e1547a4c6b7badfd820418f"
+        },
+        "objects": {
+          "course": {
+            "bytes": 98115,
+            "sha256": "800f19519506030b3482d881fd66f57c9572e402ad635ab144d698b0cec0363e"
+          },
+          "prone": {
+            "bytes": 1312821,
+            "sha256": "72fb68c728d161a72cf27e525bf08c0e26abf6ec4338e2cf22347abfc5e23dff"
+          }
+        },
+        "output": {
+          "course": "COURSE_RETIREMENT_RESULT cases=20 producer=controlled receipt_and_cursor=actual",
+          "prone": "PRONE_COMMAND_RESULT previous_script=1 cases=24 frame_and_notify_unchanged=1 late_revocation_atomic=1"
+        },
+        "trials": 44,
+        "warnings": 583
+      },
+      "base": {
+        "binaries": {
+          "prone": {
+            "bytes": 300032,
+            "sha256": "c6d94afbb4b519fc8c0919a8381cb20d35f782d9766bd35f1026ddfccfb8ecec"
+          }
+        },
+        "by_code": {
+          "C4090": 1,
+          "C4102": 577,
+          "C4405": 1
+        },
+        "compile": {
+          "bytes": 139764,
+          "sha256": "48bf03545936990a18488bc35308dba711864ff4633fa559a306b4a05e0b49b3"
+        },
+        "count": 149,
+        "inputs": {
+          "bytes": 22960,
+          "sha256": "8b07350ff102e7d986d78f9e554136e0ba6bcd44122b9441366d8ea7347af1dd"
+        },
+        "objects": {
+          "prone": {
+            "bytes": 407377,
+            "sha256": "93fd9bca8c95b92c5a27d9e3bb784fe604cc5ede8ca969fdda2283a1334a7555"
+          }
+        },
+        "output": {
+          "prone": "PRONE_COMMAND_RESULT previous_script=0 cases=24 frame_and_notify_unchanged=1 rejected_before_recheck=1"
+        },
+        "trials": 24,
+        "warnings": 579
+      },
+      "plain": {
+        "binaries": {
+          "course": {
+            "bytes": 126464,
+            "sha256": "2df9a46188e5cfbba508e5cfe22e100b2aa9ba601dc7b349ed063a863372be61"
+          },
+          "prone": {
+            "bytes": 300032,
+            "sha256": "393545d01a02ab12a0bd9740609feeb42de10a5a5001814efabdf806c908603d"
+          }
+        },
+        "by_code": {
+          "C4090": 1,
+          "C4102": 577,
+          "C4405": 1
+        },
+        "compile": {
+          "bytes": 139775,
+          "sha256": "fffeb8ce9479f89300fc33719527023684e5bf9ae0554dadfc6999985194ae7d"
+        },
+        "count": 155,
+        "inputs": {
+          "bytes": 23906,
+          "sha256": "ff637ad53d6b99a0d72b75784c59874202a3a0bd5e1547a4c6b7badfd820418f"
+        },
+        "objects": {
+          "course": {
+            "bytes": 27563,
+            "sha256": "e9a82e34c64b2b3f55bb4bf249d06836e58730014761f9285eeec045b423fb8e"
+          },
+          "prone": {
+            "bytes": 407391,
+            "sha256": "77c85e14839be695ffa68ec94c896a24ade543ccdbbef0c56dda3ced0d3fea68"
+          }
+        },
+        "output": {
+          "course": "COURSE_RETIREMENT_RESULT cases=20 producer=controlled receipt_and_cursor=actual",
+          "prone": "PRONE_COMMAND_RESULT previous_script=1 cases=24 frame_and_notify_unchanged=1 late_revocation_atomic=1"
+        },
+        "trials": 44,
+        "warnings": 579
+      }
+    },
+    "observed": {
+      "actual_prone_actor": false,
+      "adapted_hunks": 1,
+      "asan_component_only": true,
+      "calls": 44,
+      "changed_previous_command": 2,
+      "client_visual_unmeasured": true,
+      "clock_and_delete_producer_controlled": true,
+      "control": 24,
+      "course": 20,
+      "course_retirement_reader_and_steps": true,
+      "exact_hunks": 14,
+      "game_clock_hz": 20,
+      "pathfinder_rerun": false,
+      "production_core_and_apply": true,
+      "prone": 24,
+      "unchanged_result": 22,
+      "unchanged_step": true
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1226240,
+      "sha256": "7bf003956306ec02af50602906607904a1e1d01de53d87948175368accde8dc6"
+    },
+    "internal_engine": {
+      "bytes": 2054144,
+      "sha256": "66b4f8439b505cf9c110b1ad400ea41e5fb56e2dfef94e1c2ad921b3c335a2fe"
+    },
+    "reuse": "Six E0591 target input sets and three paired binary hashes verified.",
+    "controlled": "E0333 and E0336 rebased with one callsite adjustment. Matched plain and ASan results for 24 pose cases and 20 instructor cases. Two controlled outcomes changed over E0594. No live mission.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": false,
+    "pathfinder_main": false,
+    "next": "Retest from Training through the stock us_intro and Pathfinder menu with the paired E0595 scene observer and ordinary player input. Preserve the running process during progress."
   },
   "latest_natural_training_course": {
     "iteration": 593,
