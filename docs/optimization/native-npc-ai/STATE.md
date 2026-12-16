@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0592. В конце кадра 19 у игрока 0 есть связь, но отсутствует цель высоты глаз. Обращения за матрицей родителя ещё нет. [E0592](../native-game-runtime/evidence/iteration-0590/README.md)
+
 E0591. Исходная Session Pathfinder впервые вернулась из запуска на отметке 1150 мс. Порядок выполнения подтверждает проход обеих команд потокового цикла. Далее отказала привязка игрока в ClientEndFrame. [E0591](../native-game-runtime/evidence/iteration-0589/README.md)
 
 E0590. До вызова исходного корня завершена обработка 5655 направленных связей для трёх объектов. После blocker_adder наблюдается вывод newFriends. Подготовка звука в germanRadio остановила запуск. [E0590](../native-game-runtime/evidence/iteration-0588/README.md)
