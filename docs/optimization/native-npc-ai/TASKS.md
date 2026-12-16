@@ -1,5 +1,7 @@
 # Задачи Native NPC & AI Architecture Restoration
 
+**После E0578.** Проверить приём команды animscripted в реальном сеансе карты, от очереди до владения записью и деревом. [E0578](../native-game-runtime/evidence/iteration-0576/README.md)
+
 **После E0577.** Сохранить проверку владельца script_model, направить запрос актёра по типу операции и проверить смену поколения на том же слоте. [E0577](../native-game-runtime/evidence/iteration-0575/README.md)
 
 **После E0576.** Уточнить получателя setLookAtAnimNodes и состояние до отказа. Проверить владение DObj, ход чтений тегов и исходную операцию в журнале изменений. [E0576](../native-game-runtime/evidence/iteration-0574/README.md)

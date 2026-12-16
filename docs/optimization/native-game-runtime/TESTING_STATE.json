@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 575,
+  "last_completed_development_iteration": 576,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 511,
+    "completed_iterations_since_anchor": 512,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,20 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 576,
+    "experiment": "E0578",
+    "status": "TAG_READS_PASSED_SCRIPTED_PREFIX_REFUSED",
+    "map_loaded": true,
+    "original_script_started": true,
+    "loader_effect_seen": true,
+    "original_mission_fog_accepted": true,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "The fresh scripted prefix failed for maps/_anim::anim_loop/10607. No completed map start or natural transition.",
+    "evidence": "evidence/iteration-0576/ENTRY.json"
+  },
+  "pathfinder_start_e0577": {
     "iteration": 575,
     "experiment": "E0577",
     "status": "FIRST_ACTOR_RECEIVER_ROUTED_BY_SLOT_BIRTH_FLAG",
@@ -829,6 +843,208 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_map_look_method": {
+    "iteration": 576,
+    "experiment": "E0578",
+    "status": "UNAPPLIED_MAP_LOOK_METHOD",
+    "evidence": "evidence/iteration-0576/README.md",
+    "base": "E0577",
+    "source_set": {
+      "bytes": 246921,
+      "sha256": "905dc74220c22d4674a0677073b2973e244c780e29645b34730ca1f257884a80"
+    },
+    "internal_game": {
+      "bytes": 4516864,
+      "sha256": "ce49c300cf267312c8d2cb6ff96ed985f89f447bc0e44446b0bae3a49c599372"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 6512640,
+          "sha256": "5d7b84b364a91950e25cd77a4d23d3540b1cfba3bbf9cfa12afd3be6675f22ab"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 6,
+          "C4102": 2070,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 662776,
+          "sha256": "b13cf1a116d14cfc83335e3ee0c7b798f0f62e280af6d712971cee280c0c2042"
+        },
+        "count": 751,
+        "inputs": {
+          "bytes": 123076,
+          "sha256": "f0dd09eb6c74ba8e4cc2cee972988411abd06c4b48739d041988a8bc6efdbbb1"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 6828691,
+            "sha256": "d8dcf768a773c30dce68e52e17fc33a36248259d2f765a91292e23e54a93f41b"
+          },
+          "gsc_session.obj": {
+            "bytes": 2837260,
+            "sha256": "f2bfac5d5f985f701d29cdf264fe9724d9668c6ecfd5613c14a38df955997f4e"
+          },
+          "map.obj": {
+            "bytes": 165356,
+            "sha256": "59a815aa9e9b3c69bfa3fcc1f34356e6ef04c089b312a402716ef7e2db9931c3"
+          },
+          "probe.obj": {
+            "bytes": 8556632,
+            "sha256": "5f0e56a51321d5949f07f92ab9f46e131b1d84c9a201e8038e265183e9cca7e9"
+          }
+        },
+        "output": {
+          "bytes": 77113,
+          "sha256": "ce1dbcab074453c1f8d0c1c77bd6425d3d280a4ad8214a25f962fca0cef9a8ce"
+        },
+        "warnings": 2085
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4505600,
+          "sha256": "36b84f8292353944b762735834fc994b23fe5b5c14fcd7747202dcb6903c9e35"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 6,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 660856,
+          "sha256": "5855ae7b255fe32beabc6936e92e4c4392820fb601c29de7d41465d9878eae50"
+        },
+        "count": 751,
+        "inputs": {
+          "bytes": 123076,
+          "sha256": "f0dd09eb6c74ba8e4cc2cee972988411abd06c4b48739d041988a8bc6efdbbb1"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 2031605,
+            "sha256": "c2a884b94da361834d4fdbe112c36829777980cba20950ae86edd34d153ab5cb"
+          },
+          "gsc_session.obj": {
+            "bytes": 879788,
+            "sha256": "2003964dbb7e6da0914010314a96f78ecc2c3b803ac3d7ee28829312920e20b0"
+          },
+          "map.obj": {
+            "bytes": 48346,
+            "sha256": "c6aa9eecff02e0dc31c7801e6c434b3f2f52de7f41a26388f304fb8eb8a3a09c"
+          },
+          "probe.obj": {
+            "bytes": 2840718,
+            "sha256": "833042fdf0046ae50d99f1ed281a00ea220eb920277161148e65397fbec61c75"
+          }
+        },
+        "output": {
+          "bytes": 77113,
+          "sha256": "ce1dbcab074453c1f8d0c1c77bd6425d3d280a4ad8214a25f962fca0cef9a8ce"
+        },
+        "warnings": 2081
+      }
+    },
+    "observed": {
+      "angle_words": 6144,
+      "baseline": {
+        "denied": 1440,
+        "expired": 296,
+        "lookups": 116,
+        "recursive": 4,
+        "refusal": 104,
+        "returned_vectors": 48,
+        "samples": 96,
+        "sessions": 128,
+        "success": 24
+      },
+      "calls": 264,
+      "changes_from_ordinary": [
+        "src/game/cod1_gsc/gsc_session_map_actor_look.inc",
+        "src/game/cod1_gsc/gsc_vm_r232_actor_look.inc",
+        "src/game/gsc_host/g_cod1_actor_look_host.inc"
+      ],
+      "clips": {
+        "bytes": 1475489,
+        "cases": 264,
+        "reads": 265,
+        "sequence": "c9593d6d447e16bcd20829685fca1e1d15e631310ed21f337e6e3b321ea4827c",
+        "unique": 265
+      },
+      "denied_method_probes": 2304,
+      "generation_changes": 136,
+      "identical_initial_runs": 128,
+      "identical_reuse_runs": 128,
+      "instrumented_tu": 4,
+      "matrix_words": 32768,
+      "ordinary_candidate": {
+        "bytes": 246921,
+        "sha256": "5abd5a4f8268fc77fd326088e3f65c3b29f045a7a4585eb52003f1ff60aa7aad"
+      },
+      "other_game_objects": 57,
+      "script_model_retired": 68,
+      "script_origin_retired": 68,
+      "stale_rejections": 136,
+      "typed_receiver_validations": 576,
+      "wrong_class_refusals": 8
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1225728,
+      "sha256": "3625f5552f5c8f8fde859d93cb4c2ca23072934c1f539eadf35999a5e406f776"
+    },
+    "internal_engine": {
+      "bytes": 2052096,
+      "sha256": "165ca404ab7b763c01cb44ddc987f434d105cc9002d5dc9c353f65394fb69de1"
+    },
+    "reuse": "Six E0550 target input sets and three paired binary hashes verified.",
+    "controlled": "Both builds agree on 264 sessions including 136 reuses of a prior script entity slot. The original loop reached animscripted at line 139. Tag assignment and prop tree request returns are inferred from execution order.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": true,
+    "map_start_returned": false,
+    "original_mission_fog_accepted": true,
+    "next": "Trace and restore the active map Actor scripted animation command with selected resources, queue and record ownership.",
+    "isolated_pathfinder": {
+      "status": "TAG_READS_PASSED_SCRIPTED_PREFIX_REFUSED",
+      "checks": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "marker": {
+        "line": 2026,
+        "marker": "[GSC R77] start failed: line 139: native scripted prefix refused: fresh scripted prefix requires current exclusive normal/unattached Actor owner and selected resources (HELD) [maps/_anim::anim_loop/10607] [maps/pathfinder::anim_loop/4774]"
+      },
+      "game_observed": true,
+      "cgame_observed": true
+    }
   },
   "latest_map_look_boundary": {
     "iteration": 575,
