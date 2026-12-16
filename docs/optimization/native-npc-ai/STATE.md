@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0588. Набор BSP опознан по конструктору, функции проверки и порядку ссылок. Начальный обход на карте отказал до main. [E0588](../native-game-runtime/evidence/iteration-0586/README.md)
+
 E0587. Размещение возвращается до 6FAD0. Пять серий совпали. На карте отказ перед main. [E0587](../native-game-runtime/evidence/iteration-0585/README.md)
 
 E0586. Пройдена ранняя проверка видимости размещённого объекта. Получен отказ службы connectpaths до первого ожидания в blocker_adder. [E0586](../native-game-runtime/evidence/iteration-0584/README.md)

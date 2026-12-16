@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 585,
+  "last_completed_development_iteration": 586,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 521,
+    "completed_iterations_since_anchor": 522,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,20 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 586,
+    "experiment": "E0588",
+    "status": "RETAINED_BSP_NATIVE_OWNER_SCAN_REFUSED_BEFORE_MAIN",
+    "map_loaded": true,
+    "original_script_started": false,
+    "loader_effect_seen": false,
+    "original_mission_fog_accepted": false,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "The retained host passed the Session setup. Native scan refused before main. Dynamic model 65 has one surface and no brushes. The exact slot and result require measurement.",
+    "evidence": "evidence/iteration-0586/ENTRY.json"
+  },
+  "pathfinder_start_e0587": {
     "iteration": 585,
     "experiment": "E0587",
     "status": "PLACED_RETURNED_COMPOSED_OWNER_PASS_REFUSED_BEFORE_MAIN",
@@ -969,6 +983,181 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_map_bsp_owners": {
+    "iteration": 586,
+    "experiment": "E0588",
+    "status": "UNAPPLIED_MAP_BSP_OWNERS_REFUSED",
+    "evidence": "evidence/iteration-0586/README.md",
+    "base": "E0587",
+    "source_set": {
+      "bytes": 247062,
+      "sha256": "2c6054507e77783b4392f07a2da5553cc881bbdf52d33e972a137527a10c3bfc"
+    },
+    "internal_game": {
+      "bytes": 4533248,
+      "sha256": "23643610ba67d463e79441d396eb03e40a6906faac98593eb368af8ccdbbf90d"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 5519872,
+          "sha256": "44a9543a4d67e1d93c360e22394252960f149c893cae6212e4a8eab94b023488"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 3,
+          "C4102": 2070,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 2
+        },
+        "calls": {
+          "bytes": 1200,
+          "sha256": "848a1de64fb76c86ff7e36fcaa7ef185eca8c32eb967e83496cd805455b36cbe"
+        },
+        "compile": {
+          "bytes": 661905,
+          "sha256": "ec8d1b184dffdc1267af54e6c675e44dc45a8243073358cefdd6ce8bcfffed43"
+        },
+        "count": 480,
+        "inputs": {
+          "bytes": 77540,
+          "sha256": "745ac271e98217b301856e2f1b9eae9beab4bf37f4f1993e3cc4bdecf3aac2ff"
+        },
+        "objects": {
+          "context.obj": {
+            "bytes": 2308134,
+            "sha256": "4934fce5a2eb3c53517a0de65df1837d50ae1aeb5241f8cd7b6923486d6baf3e"
+          },
+          "probe.obj": {
+            "bytes": 8313521,
+            "sha256": "8f4038d6e298c057baadb706cd03308dd9e0768348181e1f0d0be7be81b41f6a"
+          }
+        },
+        "output": {
+          "bytes": 328,
+          "sha256": "ef9c74e39865e8d42cd272bc302a68fa4caa50ccc764d624de9536585331767e"
+        },
+        "warnings": 2083
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4465664,
+          "sha256": "ab3069506ef363e63cb575f85710242a2c33a0c7756772364341c2c88b703964"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 3,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 2
+        },
+        "calls": {
+          "bytes": 1200,
+          "sha256": "848a1de64fb76c86ff7e36fcaa7ef185eca8c32eb967e83496cd805455b36cbe"
+        },
+        "compile": {
+          "bytes": 659985,
+          "sha256": "913336486b8cd1e6c884bcf6b9992b4cd03fbfb23071e66b3290914fffc15f89"
+        },
+        "count": 480,
+        "inputs": {
+          "bytes": 77540,
+          "sha256": "745ac271e98217b301856e2f1b9eae9beab4bf37f4f1993e3cc4bdecf3aac2ff"
+        },
+        "objects": {
+          "context.obj": {
+            "bytes": 719516,
+            "sha256": "58b080ec8afe7c4725139153c93bce10cf3ceb574d0182796a1aa7d64849a7aa"
+          },
+          "probe.obj": {
+            "bytes": 2751389,
+            "sha256": "d4d2f05e128628a35c92cc578159f83c8714effed3b43345bdf14224073fb30b"
+          }
+        },
+        "output": {
+          "bytes": 328,
+          "sha256": "ef9c74e39865e8d42cd272bc302a68fa4caa50ccc764d624de9536585331767e"
+        },
+        "warnings": 2079
+      }
+    },
+    "observed": {
+      "accepted_pairs": 3,
+      "artificial_graph": true,
+      "bytes": 582190,
+      "calls": 300,
+      "comparison_states": 35,
+      "controlled_session": true,
+      "controlled_target_sight": true,
+      "identity_drifts": 76,
+      "initial_hits": [
+        0,
+        1,
+        45,
+        15,
+        17
+      ],
+      "instrumented_tu": 2,
+      "invalid_paths": 39,
+      "mixed_pairs": 189,
+      "no_live": 6,
+      "original_series": 5,
+      "other_game_objects": 58,
+      "replaced_rejected": 10
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1225728,
+      "sha256": "fada78d7214802080f0669c88c612fd12579d8e5b7da02725face27e4eac7b00"
+    },
+    "internal_engine": {
+      "bytes": 2053632,
+      "sha256": "144d26ca01d88c8cb0f80da4b6351d5bcf63761a040470b752888ab2090bf4a1"
+    },
+    "reuse": "Six E0583 target input sets and three paired binary hashes verified.",
+    "controlled": "Three exact BSP pairs admitted, 189 mixed pairs and 76 identity changes refused. Six missing live sets refused. Both x86 suites match 300 requests and 35 snapshots. Isolated entry refused inside the native scan.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": false,
+    "map_start_returned": false,
+    "original_mission_fog_accepted": false,
+    "next": "Trace the first refused query and verify the original single-target surface path. Retain the graph and world guards and test the actual mixed geometry of the map.",
+    "isolated_pathfinder": {
+      "status": "RETAINED_BSP_NATIVE_OWNER_SCAN_REFUSED_BEFORE_MAIN",
+      "checks": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "marker": {
+        "line": 1993,
+        "marker": "[GSC R77] start failed: composed map native owner scan refused"
+      },
+      "game_observed": true,
+      "cgame_observed": true
+    }
   },
   "latest_map_late_owners": {
     "iteration": 585,
