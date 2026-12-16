@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0598. Одна сессия дошла от первой цели Training до активной PATHFINDER_OBJ0. В двух журналах по семь курсантов с 19 прибытиями. На Pathfinder оба раза прервалась запись target в preSpawnAlive. [E0598](../native-game-runtime/evidence/iteration-0596/README.md)
+
 E0597. Все семь владельцев прошли участок отказа UPDATE_PRONE и достигли уведомления 24 в исходном Training. Сеанс закончился при отказе R227 после неуспешной инициализации звука. [E0597](../native-game-runtime/evidence/iteration-0595/README.md)
 
 E0596. В двух контролируемых вариантах UPDATE_PRONE принят на закрытой предыдущей строке, а очередной шаг отклонён. Удаление прежнего инструктора при продолжении не потребовало повторного открытия кадра курсанта. [E0596](../native-game-runtime/evidence/iteration-0594/README.md)

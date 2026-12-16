@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 595,
+  "last_completed_development_iteration": 596,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 531,
+    "completed_iterations_since_anchor": 532,
     "next_full_training_window": [
       70,
       72
@@ -44,6 +44,15 @@
     "game_duration_cap_is_acceptance_rule": false
   },
   "last_full_training_attempt": {
+    "iteration": 596,
+    "experiment": "E0598",
+    "status": "NATURAL_PATHFINDER_OBJECTIVE_OBSERVED_THEN_TARGET_WRITE_REFUSED",
+    "intended_scope": "Natural Training completion, us_intro briefing and initial Pathfinder original-script execution",
+    "actual_scope": "All 11 Training objectives, stock victory UI, 20 authored briefing clips and natural Pathfinder script start. After stock Start, 29 advancing client snapshots included PATHFINDER_OBJ0. A later write to target failed in preSpawnAlive at line 2519.",
+    "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+    "evidence": "evidence/iteration-0596/README.md"
+  },
+  "full_training_attempt_e0597": {
     "iteration": 595,
     "experiment": "E0597",
     "status": "TRAINING_VOICE_SCOPE_UNAVAILABLE",
@@ -71,6 +80,16 @@
     "evidence": "evidence/iteration-0336/README.md"
   },
   "last_full_training_pass": {
+    "iteration": 596,
+    "experiment": "E0598",
+    "status": "PASS",
+    "intended_scope": "Natural Training completion, us_intro briefing and initial Pathfinder original-script execution",
+    "actual_scope": "All 11 Training objectives, stock victory UI, 20 authored briefing clips and natural Pathfinder script start. After stock Start, 29 advancing client snapshots included PATHFINDER_OBJ0. A later write to target failed in preSpawnAlive at line 2519.",
+    "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+    "evidence": "evidence/iteration-0596/README.md",
+    "scope": "Full Training, unskipped us_intro, original Pathfinder entry and observed client objective in one process. E0596 GAME, E0595 CGAME/UI observers, E0598 software PCM. Stable continuation and release composition pending."
+  },
+  "full_training_pass_e0338": {
     "iteration": 336,
     "experiment": "E0338",
     "status": "PASS",
@@ -80,8 +99,28 @@
     "evidence": "evidence/iteration-0336/README.md",
     "scope": "Natural Training completion and transition into running original us_intro, diagnostic E0333 plus E0336 GAME; unrelated integrated build not yet accepted"
   },
-  "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
+  "full_training_baseline_status": "PASS diagnostic E0598 through natural Pathfinder entry. Later preSpawnAlive target write failed, independently matched in the user log after briefing skip.",
   "latest_pathfinder_start": {
+    "iteration": 596,
+    "experiment": "E0598",
+    "status": "NATURAL_PATHFINDER_OBJECTIVE_OBSERVED_THEN_TARGET_WRITE_REFUSED",
+    "map_loaded": true,
+    "original_script_started": true,
+    "loader_effect_seen": true,
+    "original_mission_fog_accepted": true,
+    "map_start_returned": true,
+    "client_music_command_seen": true,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": true,
+    "stock_start_observed": true,
+    "client_objective": "PATHFINDER_OBJ0",
+    "observed_after_draw": 29,
+    "plane_present_in_snapshots": false,
+    "blocker": "Entity target assignment in preSpawnAlive at line 2519 was rejected. The script record error followed. FX, save and ambience limitations persist.",
+    "evidence": "evidence/iteration-0596/ENTRY.json"
+  },
+  "pathfinder_start_e0594": {
     "iteration": 592,
     "experiment": "E0594",
     "status": "SESSION_STARTED_CLIENT_FX_AND_MUSIC_REACHED_POST_START_TICK_UNMEASURED",
@@ -1095,6 +1134,101 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_natural_campaign_pcm": {
+    "iteration": 596,
+    "experiment": "E0598",
+    "status": "NATURAL_PATHFINDER_OBJECTIVE_OBSERVED_THEN_TARGET_WRITE_REFUSED",
+    "evidence": "evidence/iteration-0596/README.md",
+    "source_set": {
+      "bytes": 247062,
+      "sha256": "66d7d8f84208f508b52ba672c0aa5e038b9d8c2f660f68ee743e5d0ec51877b5"
+    },
+    "base": "E0596",
+    "modules": {
+      "WolfSP.exe": {
+        "bytes": 2056192,
+        "sha256": "1efbb0cae1d65d26372e3114634cbc29ff1c6936ca108e5e8c6676d7e63a67cc"
+      },
+      "cgamex86.dll": {
+        "bytes": 1230848,
+        "sha256": "bb31411a98f4c3ff9fa32d067703944702e1b339c8652cb014d94e730cc7ce67"
+      },
+      "qagamex86.dll": {
+        "bytes": 4534272,
+        "sha256": "65c12b8aa298387785e4f952ac1683769d112d0e6e4f050868b3a2cd26670008"
+      },
+      "uix86.dll": {
+        "bytes": 319488,
+        "sha256": "226b954f542a9e5aa9f5d9bc4725a5641fdb8d4a78c4e0159c75918c8fc04fb5"
+      }
+    },
+    "observed": {
+      "adjacent_client_snapshot": 1983150,
+      "field": "target",
+      "first_failure_ms_unknown": true,
+      "function": "preSpawnAlive",
+      "log_line": 42327,
+      "owner_error": 42329,
+      "script": "maps/pathfinder.gsc",
+      "script_line": 2519,
+      "server_shutdown": 42331,
+      "value_is_literal_string": true
+    },
+    "placed_actors": 7,
+    "landings": 21,
+    "observer_targets": {
+      "cgame": {
+        "local_inputs": 263,
+        "revision_aware_inputs": {
+          "bytes": 32786,
+          "sha256": "80026fa61f65580c56f5a1a8c28ce733420ac22385e430486a08e88e4f89cef2"
+        },
+        "tu": 33,
+        "warnings": 3
+      },
+      "ui": {
+        "local_inputs": 21,
+        "revision_aware_inputs": {
+          "bytes": 2429,
+          "sha256": "1715c49ab1d1c71136955a9dbd96d03dd0fe16101c283dcd92d07141977ac804"
+        },
+        "tu": 10,
+        "warnings": 0
+      }
+    },
+    "full_campaign_attempt": true,
+    "new_live_attempt": true,
+    "training_pass": true,
+    "briefing": true,
+    "briefing_totals": {
+      "client": 20,
+      "drained": 20,
+      "event": 20,
+      "game": 20,
+      "playing": 20,
+      "received": 20
+    },
+    "pathfinder_main": true,
+    "active_src_changed": false,
+    "checks": {
+      "mesa_inputs_unchanged": true,
+      "original_assets_unchanged": true,
+      "original_runtime_unchanged": true,
+      "runtime_unchanged": true,
+      "steam_inputs_unchanged": true
+    },
+    "client_objective_observed": true,
+    "client_samples": 29,
+    "natural_entry": true,
+    "stable_mission_start": false,
+    "independent_failure_match": true,
+    "private_preview": {
+      "bytes": 5548676,
+      "name": "CODPORT-SP-E0596-Proton-Windows-x86.zip",
+      "sha256": "bf53eb9ef0c5e21faf160e42a0d9f68a7f2f9c99eb70fd34199e68f938b6e2ce"
+    },
+    "next": "Audit the compatibility and ownership of the accumulated candidate. Resolve the common entity target setter against the original GAME. Integrate qualified coherent groups and verify a reproducible build."
   },
   "latest_natural_training_voice": {
     "iteration": 595,

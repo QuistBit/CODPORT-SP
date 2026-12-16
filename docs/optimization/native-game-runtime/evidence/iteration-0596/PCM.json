@@ -1,0 +1,77 @@
+{
+  "base_engine": {
+    "bytes": 2054144,
+    "sha256": "66b4f8439b505cf9c110b1ad400ea41e5fb56e2dfef94e1c2ad921b3c335a2fe"
+  },
+  "changed": {
+    "src/client/snd_cod1_voice.inc": {
+      "bytes": 13568,
+      "sha256": "b88a31a38723d943639f03e37d46c0fa9c3f9ea256722cd7b0b51f74cf084306"
+    },
+    "src/win32/e0331_pcm.inc": {
+      "bytes": 3420,
+      "sha256": "cf8cc333fa9346a6b18fdcb31b60c445988d688524d0f39b598dabeb5c05f50c"
+    },
+    "src/win32/win_snd.c": {
+      "bytes": 10480,
+      "sha256": "859e09fc838d414897e9ff057c26a600e439720462cb06d1f54b695c3373b34e"
+    }
+  },
+  "compile_and_link": {
+    "bytes": 52,
+    "sha256": "40f826bab48fe02575a0bafb2c45ccf2b339efd024508e5670c825e734832f96"
+  },
+  "compiled": 2,
+  "engine": {
+    "bytes": 2056192,
+    "sha256": "1efbb0cae1d65d26372e3114634cbc29ff1c6936ca108e5e8c6676d7e63a67cc"
+  },
+  "engine_source": "E0591",
+  "engine_tu": 62,
+  "experiment": "E0598",
+  "game_source": "E0596",
+  "input_count": 54,
+  "inputs": {
+    "bytes": 6529,
+    "sha256": "185da01145deeb6ae8e4f879a07b9c3f2033a84ab8ad596a67d294cbd636b4ab"
+  },
+  "legacy_ring": {
+    "asan": "PASS staged/committed PCM, empty clock, digest, one-ring wrap, retirement",
+    "plain": "PASS staged/committed PCM, empty clock, digest, one-ring wrap, retirement"
+  },
+  "libraries": [
+    "renderer",
+    "botlib",
+    "splines"
+  ],
+  "linked_old_objects": 60,
+  "original": {
+    "bytes": 6412,
+    "sha256": "350877086e227a33bc7c4552bb21331fa97d4873a89b7ecbe9e0b21b8705e1c1"
+  },
+  "rebuilt": {
+    "snd_dma.obj": {
+      "bytes": 173680,
+      "sha256": "ce3519b3d5beb8d2a872e2e85183f7b56f4473129896ea7fe5984cb7efc2def2"
+    },
+    "win_snd.obj": {
+      "bytes": 14977,
+      "sha256": "d6e74897e56744c759b80a12f8dbea2aed7aaea9ee6466a369a3c42ded67a07b"
+    }
+  },
+  "responses": {
+    "compile": {
+      "bytes": 1770,
+      "sha256": "772e1374d3232549f1b72d584fad0e61d45dec4eeb4b68310e2292d3f9a0baf8"
+    },
+    "link": {
+      "bytes": 19524,
+      "sha256": "e63f73dab4527f23e2f2b95c3b8d1800f7c90f15e7a8187669f70dd54b889774"
+    }
+  },
+  "reused": {
+    "bytes": 7052,
+    "sha256": "6d0ba55c8741581dad01c4ba2058e01b00e20decc789b66072746fefc64b9e86"
+  },
+  "warnings": 0
+}
