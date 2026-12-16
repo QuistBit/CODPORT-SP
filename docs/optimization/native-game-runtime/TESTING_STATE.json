@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 600,
+  "last_completed_development_iteration": 601,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 536,
+    "completed_iterations_since_anchor": 537,
     "next_full_training_window": [
       70,
       72
@@ -101,6 +101,29 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0598 through natural Pathfinder entry. Later preSpawnAlive target write failed, independently matched in the user log after briefing skip.",
   "latest_pathfinder_start": {
+    "iteration": 601,
+    "experiment": "E0603",
+    "status": "PLACED_INIT_RETURNED_THEN_CONTROLLER_MAP_CAPTURE_REFUSED",
+    "map_loaded": true,
+    "original_script_started": false,
+    "loader_effect_seen": false,
+    "original_mission_fog_accepted": false,
+    "map_start_returned": false,
+    "client_music_command_seen": null,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "stock_start_observed": true,
+    "client_objective": null,
+    "observed_after_draw": 96,
+    "plane_present_in_snapshots": false,
+    "blocker": "Placed INIT returned but nested controller map capture accepts only a spawned actor. First failure before mission main, no playable objective.",
+    "evidence": "evidence/iteration-0601/ENTRY.json",
+    "direct_map": true,
+    "previous_natural_entry": "E0598",
+    "triggers_awakened": []
+  },
+  "pathfinder_start_e0602": {
     "iteration": 600,
     "experiment": "E0602",
     "status": "IMMEDIATE_SPAWN_PASSED_THEN_ACTOR_UNDEFINED_COMPARISON",
@@ -1212,6 +1235,163 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_placed_entry": {
+    "iteration": 601,
+    "experiment": "E0603",
+    "status": "PLACED_INIT_RETURNED_THEN_CONTROLLER_MAP_CAPTURE_REFUSED",
+    "evidence": "evidence/iteration-0601/README.md",
+    "base": "E0602",
+    "source_set": {
+      "bytes": 247062,
+      "sha256": "352714ae386ec62cdcb7db4c9dc86c671a48b61f92448c6d5a5ff131c2365275"
+    },
+    "internal_game": {
+      "bytes": 4542464,
+      "sha256": "cd19926967776fba0507a9146369564fe41a14b84245f2fc4da1112a3f787522"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 4876800,
+          "sha256": "9bb69cd4d73d84494f1aa49b831d0219cfd3e40204c714b31712d0d6170d7ecc"
+        },
+        "by_code": {
+          "C4101": 3
+        },
+        "compile": {
+          "bytes": 1095,
+          "sha256": "67882a9e713393adc1495a211c87d3aa4d134cfcea7f0b9d09d651129ec1565e"
+        },
+        "count": 125,
+        "inputs": {
+          "bytes": 20952,
+          "sha256": "4bd2f26fcd01262179dec10396ab563dcda63c9f3687460197c14b796ef1904d"
+        },
+        "objects": {
+          "probe.obj": {
+            "bytes": 2929358,
+            "sha256": "23a2388b68b91fd9855d0941560346547937f0e126efe4f605279a8dabe200ed"
+          }
+        },
+        "output": {
+          "bytes": 74,
+          "sha256": "57cfa16445148de368657360f2f1149f4e243ba6932dea8ce33b54992970ae97"
+        },
+        "warnings": 3
+      },
+      "base": {
+        "binary": {
+          "bytes": 4499968,
+          "sha256": "3ea6f2e5b00a5e27bc973301ab15373837765cc3705558f88f1be40ae7846796"
+        },
+        "by_code": {
+          "C4101": 3
+        },
+        "compile": {
+          "bytes": 1095,
+          "sha256": "7329c12afe36c53bd894711803211a5dd0a66e503932459a63ba06c26cb14e69"
+        },
+        "count": 125,
+        "inputs": {
+          "bytes": 20962,
+          "sha256": "d47c425cfe26fd32bc6b4c35d671d168a039035054a4c746346a85bc3495c580"
+        },
+        "objects": {
+          "probe.obj": {
+            "bytes": 906713,
+            "sha256": "8723011c1f5a9931bdefb84150ab931c7dc7027d7e4bccf84183514b494275a0"
+          }
+        },
+        "output": {
+          "bytes": 73,
+          "sha256": "34807ce141e7c8ad5ce1c1947901200d182ca9141d4bfcf984d475d29c2870d3"
+        },
+        "warnings": 3
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4516352,
+          "sha256": "b6d6f9cb3067003d3274625ccd6a68817a0cd95f6e7d258959d62fd374d947aa"
+        },
+        "by_code": {
+          "C4101": 3
+        },
+        "compile": {
+          "bytes": 1095,
+          "sha256": "67882a9e713393adc1495a211c87d3aa4d134cfcea7f0b9d09d651129ec1565e"
+        },
+        "count": 125,
+        "inputs": {
+          "bytes": 20952,
+          "sha256": "4bd2f26fcd01262179dec10396ab563dcda63c9f3687460197c14b796ef1904d"
+        },
+        "objects": {
+          "probe.obj": {
+            "bytes": 933763,
+            "sha256": "40abd64e771c427cc2f0862cc05efd92cc476b6723d8c43356a8c81c96a353d6"
+          }
+        },
+        "output": {
+          "bytes": 74,
+          "sha256": "57cfa16445148de368657360f2f1149f4e243ba6932dea8ce33b54992970ae97"
+        },
+        "warnings": 3
+      }
+    },
+    "observed": {
+      "actual_init_tested_in_components": false,
+      "bsp_gate": 1,
+      "bsp_guards": 26,
+      "comparisons": 18,
+      "controlled_provider_outcomes": true,
+      "instrumented_tu": 1,
+      "loader_guards": 14,
+      "mixed_refusals": 8,
+      "other_game_objects": 59,
+      "profiles": 3
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1226240,
+      "sha256": "7bf003956306ec02af50602906607904a1e1d01de53d87948175368accde8dc6"
+    },
+    "internal_engine": {
+      "bytes": 2054144,
+      "sha256": "66b4f8439b505cf9c110b1ad400ea41e5fb56e2dfef94e1c2ad921b3c335a2fe"
+    },
+    "reuse": "Six E0591 target input sets and three paired binary hashes verified.",
+    "controlled": "18 original VM comparisons, 8 incompatible operands. Three profile loaders. 26 BSP import checks, 14 resource refusals. Placed init reached the controller.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": false,
+    "next": "Require the genuine placed return, physical frame, map-owned model and tree through clock selection. Preserve the dynamic and Training paths. Requalify live before integration.",
+    "checked_direct_start": "pathfinder",
+    "failed": {
+      "helper": "ActorControllerMapCapture",
+      "log_line": 2065,
+      "main_not_started": true,
+      "phase": "placed currentstate callback",
+      "rejected_line": 2064,
+      "root_error_repeated_testable": false,
+      "script_line": null
+    },
+    "earlier_failure": true,
+    "accepted_for_preview": false
   },
   "latest_script_item_birth": {
     "iteration": 600,
