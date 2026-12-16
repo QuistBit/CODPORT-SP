@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 581,
+  "last_completed_development_iteration": 582,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 517,
+    "completed_iterations_since_anchor": 518,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,20 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 582,
+    "experiment": "E0584",
+    "status": "PLACED_MODEL_THREAD_ENTERED_NOTEWORTHY_COLLECTION_REFUSED",
+    "map_loaded": true,
+    "original_script_started": true,
+    "loader_effect_seen": true,
+    "original_mission_fog_accepted": true,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "Placed model thread entered. Collection by script_noteworthy refused inside flare_think at 1141 before objective zero. Another record error followed the ROOT failure.",
+    "evidence": "evidence/iteration-0582/ENTRY.json"
+  },
+  "pathfinder_start_e0583": {
     "iteration": 581,
     "experiment": "E0583",
     "status": "BINDING_PASSED_FLARE_MODEL_THREAD_REFUSED",
@@ -913,6 +927,200 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_map_placed_thread": {
+    "iteration": 582,
+    "experiment": "E0584",
+    "status": "UNAPPLIED_MAP_PLACED_THREAD",
+    "evidence": "evidence/iteration-0582/README.md",
+    "base": "E0583",
+    "source_set": {
+      "bytes": 247062,
+      "sha256": "d8c2a3c6b293975a47ec76b9d301bf5e4348509615536380833d80f0ca13fc7a"
+    },
+    "internal_game": {
+      "bytes": 4528640,
+      "sha256": "6277e3d74741c9deacb8ab42aa33104db30f70e5a8a53b02a4494572c2639dbe"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 6727168,
+          "sha256": "8c5c2d538d0bb90ffaf61705e12204096cf47fe783525e521648263c14beab5e"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 7,
+          "C4102": 2070,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 663121,
+          "sha256": "c9ba7858dcd90eff6d8202ac17c5467e3bbdfeafa6a228ab62a43a259467f515"
+        },
+        "count": 800,
+        "inputs": {
+          "bytes": 130765,
+          "sha256": "4ca6a5bdbb57bb78455b0bc2607936dd9dbc27af8f0b53f38ca5b4a4cf7a42ed"
+        },
+        "objects": {
+          "birth.obj": {
+            "bytes": 2214624,
+            "sha256": "1cc663291ddd4cb43cdd619138baf867d1ab33343a24795612d7fabdc103e204"
+          },
+          "gsc_fixture.obj": {
+            "bytes": 6832815,
+            "sha256": "a9ad56cabd4e5cb16ad5e376559ed884540a858295f3b08a0105ca049fa09548"
+          },
+          "gsc_session.obj": {
+            "bytes": 2843520,
+            "sha256": "ff4af65d65a7db3ab5db3fc9311959c5c904666a155e8e8b7575ea51532e1de6"
+          },
+          "map.obj": {
+            "bytes": 166920,
+            "sha256": "06528e3021a4f8414f531286e7873e33fa066daa08ae81fa20bb6bd6b3349884"
+          },
+          "probe.obj": {
+            "bytes": 8552248,
+            "sha256": "aa6c98ba962a493a6901bc65264fb82765c52a112f03e434ed54348ed2bbeb71"
+          }
+        },
+        "output": {
+          "bytes": 5218,
+          "sha256": "eccffe63ddf327813db65456a53809b8d4fcceb334184c9086855087fe8e6ef3"
+        },
+        "warnings": 2086
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4500992,
+          "sha256": "ebfba06e35f7c163b71385a3e3039db6501f4b4fb3da2c132d3d8f0d490ce754"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 6,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 660849,
+          "sha256": "f3dbb53bd29e9cf0ff6e62b04ddde4a7ef4af276461bbadd5ddb2c22015cd104"
+        },
+        "count": 800,
+        "inputs": {
+          "bytes": 130765,
+          "sha256": "4ca6a5bdbb57bb78455b0bc2607936dd9dbc27af8f0b53f38ca5b4a4cf7a42ed"
+        },
+        "objects": {
+          "birth.obj": {
+            "bytes": 685278,
+            "sha256": "b76f998794a0b230836166788a966b421f24aa9bed721dcf76c59b02a2e59c95"
+          },
+          "gsc_fixture.obj": {
+            "bytes": 2032729,
+            "sha256": "7c411d822cc593a44ea665b24ff6865224804282618c541f96d97f990dbdeba9"
+          },
+          "gsc_session.obj": {
+            "bytes": 881393,
+            "sha256": "9f81964cbc226a0349e0ce956c702334d16dd6d58b525dcbe3ed73f9ac6d11d3"
+          },
+          "map.obj": {
+            "bytes": 49090,
+            "sha256": "10ea97166c5a7e69aadb0b6794e193d02554ca0a330874a3e5e50aa70df95c57"
+          },
+          "probe.obj": {
+            "bytes": 2839014,
+            "sha256": "ab27a90a676af44b42eeaf6863c0e43265155c7d8abcb55b82422fcbd317f5fa"
+          }
+        },
+        "output": {
+          "bytes": 5218,
+          "sha256": "eccffe63ddf327813db65456a53809b8d4fcceb334184c9086855087fe8e6ef3"
+        },
+        "warnings": 2081
+      }
+    },
+    "observed": {
+      "birth_refused": 16,
+      "birth_success": 4,
+      "calls": 24,
+      "changed_role_no_show": 4,
+      "clips": {
+        "bytes": 1475285,
+        "cases": 24,
+        "reads": 263,
+        "sequence": "fffca0ec47a48f1350008efd79c4c5f38872ebc217e95258334282b158e0fe11",
+        "unique": 263
+      },
+      "dynamic": 1,
+      "exclusive_frame_preserved": true,
+      "instrumented_tu": 5,
+      "live_next_step_checked": false,
+      "new_generation_no_show": 4,
+      "original_constructors": 27,
+      "other_game_objects": 56,
+      "phases_checked": true,
+      "resumed_visible": 12,
+      "role_loss": 12,
+      "selected": 20,
+      "stale": 4,
+      "static_drop_order_checked": true,
+      "unowned_refused": 4
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1225728,
+      "sha256": "fada78d7214802080f0669c88c612fd12579d8e5b7da02725face27e4eac7b00"
+    },
+    "internal_engine": {
+      "bytes": 2053632,
+      "sha256": "144d26ca01d88c8cb0f80da4b6351d5bcf63761a040470b752888ab2090bf4a1"
+    },
+    "reuse": "Six E0583 target input sets and three paired binary hashes verified.",
+    "controlled": "27 constructor probes. Real BSP birth and R243 resolver, four accepted and sixteen rejected constructors, 12 revoked roles. Two VM backends times two registry sizes, 12 visible resumes, eight suppressed old tasks and four refused starts. Direct flare_think refused its first collection.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": true,
+    "map_start_returned": false,
+    "original_mission_fog_accepted": true,
+    "next": "Recover original field-selected getent and getentarray for script_noteworthy, with coherent live providers, duplicate and membership checks. Retain the normal playback gate.",
+    "isolated_pathfinder": {
+      "status": "PLACED_MODEL_THREAD_ENTERED_NOTEWORTHY_COLLECTION_REFUSED",
+      "checks": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "marker": {
+        "line": 2026,
+        "marker": "[GSC R77] start failed: line 1141: getentarray collection host: getentarray supports classname, targetname and target [maps/pathfinder::flare_think/4077]"
+      },
+      "game_observed": true,
+      "cgame_observed": true
+    }
   },
   "latest_map_binding_startup": {
     "iteration": 581,

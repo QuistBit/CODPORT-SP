@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0584. Задача R243 на модели карты начала flare_think. На строке 1141 не принят поиск по script_noteworthy. На карте шесть запрошенных trigger_use. [E0584](../native-game-runtime/evidence/iteration-0582/README.md)
+
 E0583. Пройдено чтение команды до потока flare_think. В objectives PC 4114 отказал владелец 174.1. По карте это единственная цель flare класса script_model. [E0583](../native-game-runtime/evidence/iteration-0581/README.md)
 
 E0582. Через один тик после отказа при запуске корня у 540.1 зарегистрирована попытка чтения записи без продвижения часов. [E0582](../native-game-runtime/evidence/iteration-0580/README.md)
