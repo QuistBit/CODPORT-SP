@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 588,
+  "last_completed_development_iteration": 589,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 524,
+    "completed_iterations_since_anchor": 525,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,22 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 589,
+    "experiment": "E0591",
+    "status": "ORIGINAL_SESSION_STARTED_PLAYER_LINK_ENDFRAME_REFUSED",
+    "map_loaded": true,
+    "original_script_started": true,
+    "loader_effect_seen": true,
+    "original_mission_fog_accepted": true,
+    "map_start_returned": true,
+    "player_link_endframe_refused": true,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "First successful Session start at 1150ms in an isolated Pathfinder process. ClientEndFrame then rejected the player link. No sustained frame or natural transition.",
+    "evidence": "evidence/iteration-0589/ENTRY.json"
+  },
+  "pathfinder_start_e0590": {
     "iteration": 588,
     "experiment": "E0590",
     "status": "INITIAL_SCAN_COMMITTED_CONNECTPATHS_PASSED_LOOP_PREPARE_REFUSED",
@@ -1011,6 +1027,162 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_map_loop_channels": {
+    "iteration": 589,
+    "experiment": "E0591",
+    "status": "UNAPPLIED_MAP_LOOP_CHANNELS",
+    "evidence": "evidence/iteration-0589/README.md",
+    "base": "E0590",
+    "source_set": {
+      "bytes": 247062,
+      "sha256": "4ce9916d4055ebc9c32f14fa78d4e852d80ca94be652493b81bc3081ef6a7adf"
+    },
+    "internal_game": {
+      "bytes": 4533248,
+      "sha256": "acde7ad42fe6cd27e12b718fa1c9e72ae6aecc39ebbf15a95111cc8e246dfcc0"
+    },
+    "components": {
+      "asan": {
+        "by_code": {},
+        "compile": {
+          "bytes": 22,
+          "sha256": "576dc0393a0d7838cecc9644e4c5bfc654f390450a71ee64d095ecde4d58475c"
+        },
+        "count": 55,
+        "inputs": {
+          "bytes": 8225,
+          "sha256": "ccfbbbabfa60e8e0d9e34d2d41c20e9219e6b1c89564afa37f13bc16f2fb555e"
+        },
+        "objects": {
+          "host.obj": {
+            "bytes": 358803,
+            "sha256": "223a26acc96ab4de0a8b06536f62cfbaffabc0733d37cc7b37816affd9204546"
+          },
+          "old.obj": {
+            "bytes": 70207,
+            "sha256": "a361f73a7dee258737b0270f13609640f62abdd98e3bd3b067efdb25ee3653e7"
+          },
+          "pcm.obj": {
+            "bytes": 245775,
+            "sha256": "c303f5d2dcccb2585f4a4c010b8bac1b1fbbba9d2c6c6f9fd5c51b8e45b9396e"
+          }
+        },
+        "output": {
+          "bytes": 264,
+          "sha256": "39abc3e80bfde9fd0b9cebfe873f618d773451158cd02ff5e02e4451d1f1338a"
+        },
+        "warnings": 0
+      },
+      "plain": {
+        "by_code": {},
+        "compile": {
+          "bytes": 22,
+          "sha256": "576dc0393a0d7838cecc9644e4c5bfc654f390450a71ee64d095ecde4d58475c"
+        },
+        "count": 55,
+        "inputs": {
+          "bytes": 8225,
+          "sha256": "ccfbbbabfa60e8e0d9e34d2d41c20e9219e6b1c89564afa37f13bc16f2fb555e"
+        },
+        "objects": {
+          "host.obj": {
+            "bytes": 110770,
+            "sha256": "526d6f6ba30a1f216ebe44e60a060d73cd62ebdc69e48fe1f110ed804e2049cb"
+          },
+          "old.obj": {
+            "bytes": 16155,
+            "sha256": "58361f8ad282875ff4a42b1ceb82bebf09fd7b6a08ee5fe04d5c8be6d2a30b50"
+          },
+          "pcm.obj": {
+            "bytes": 79508,
+            "sha256": "66066db7504ffb0bf6fd0833d8fc1eccd242eaf4053ab9a54026ad2aea0eb049"
+          }
+        },
+        "output": {
+          "bytes": 264,
+          "sha256": "39abc3e80bfde9fd0b9cebfe873f618d773451158cd02ff5e02e4451d1f1338a"
+        },
+        "warnings": 0
+      }
+    },
+    "observed": {
+      "callback_drift": 60,
+      "calls": 768,
+      "closes": 23,
+      "controlled_session": true,
+      "device": false,
+      "distance_cases": 6,
+      "malformed": 7,
+      "old_rejections": 2,
+      "opens": 23,
+      "original_order": {
+        "lookup draw draw create": 240,
+        "lookup refresh": 32,
+        "lookup replace close draw draw create": 24,
+        "lookup replace draw draw create": 216,
+        "outside": 256
+      },
+      "pairs": 4,
+      "pcm_bytes": 4098048,
+      "received": 8,
+      "reconnect_request": 1,
+      "refresh": 4,
+      "rewinds": 37,
+      "scene_drift": 2,
+      "script_calls": 48,
+      "v3_retained": true,
+      "v4_voice_channel": 3
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1226240,
+      "sha256": "7bf003956306ec02af50602906607904a1e1d01de53d87948175368accde8dc6"
+    },
+    "internal_engine": {
+      "bytes": 2054144,
+      "sha256": "66b4f8439b505cf9c110b1ad400ea41e5fb56e2dfef94e1c2ad921b3c335a2fe"
+    },
+    "reuse": "Seven targets rebuilt from 1942 pinned inputs. GAME ABI 85 and CGAME protocol 61 verified.",
+    "controlled": "The original channel parser and 768 dispatch cases distinguish auto and voice. Controlled paired PCM services read both files. The live Session started at 1150ms and the subsequent player link end-frame failed.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": true,
+    "map_start_returned": true,
+    "player_link_endframe_refused": true,
+    "original_mission_fog_accepted": true,
+    "next": "Locate the first failed player tail check, current frame stamp, pose and tag response. Keep the two record histories separate.",
+    "isolated_pathfinder": {
+      "status": "ORIGINAL_SESSION_STARTED_PLAYER_LINK_ENDFRAME_REFUSED",
+      "checks": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "marker": {
+        "line": 2034,
+        "marker": "[GSC R77] started at game time 1150ms"
+      },
+      "game_observed": true,
+      "cgame_observed": true
+    }
   },
   "latest_map_target_surface": {
     "iteration": 588,

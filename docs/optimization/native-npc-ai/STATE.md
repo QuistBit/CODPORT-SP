@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0591. Исходная Session Pathfinder впервые вернулась из запуска на отметке 1150 мс. Порядок выполнения подтверждает проход обеих команд потокового цикла. Далее отказала привязка игрока в ClientEndFrame. [E0591](../native-game-runtime/evidence/iteration-0589/README.md)
+
 E0590. До вызова исходного корня завершена обработка 5655 направленных связей для трёх объектов. После blocker_adder наблюдается вывод newFriends. Подготовка звука в germanRadio остановила запуск. [E0590](../native-game-runtime/evidence/iteration-0588/README.md)
 
 E0589. Подтверждена геометрическая зависимость до запуска main. Цель 420.2 на модели *65 получила отказ службы при действующем графе. [E0589](../native-game-runtime/evidence/iteration-0587/README.md)
