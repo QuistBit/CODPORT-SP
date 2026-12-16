@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 591,
+  "last_completed_development_iteration": 592,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 527,
+    "completed_iterations_since_anchor": 528,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,22 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 592,
+    "experiment": "E0594",
+    "status": "SESSION_STARTED_CLIENT_FX_AND_MUSIC_REACHED_POST_START_TICK_UNMEASURED",
+    "map_loaded": true,
+    "original_script_started": true,
+    "loader_effect_seen": true,
+    "original_mission_fog_accepted": true,
+    "map_start_returned": true,
+    "client_music_command_seen": true,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "The direct run processed client commands after startup. No recorded script failure. No stock Start input or confirmed post-menu tick, and 14 client FX plus one music refusal remain.",
+    "evidence": "evidence/iteration-0592/ENTRY.json"
+  },
+  "pathfinder_start_e0593": {
     "iteration": 591,
     "experiment": "E0593",
     "status": "PLAYER_TAIL_PASSED_PLANE_VEHICLE_NODE_REFUSED",
@@ -1061,6 +1077,208 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_map_vehicle_node_time": {
+    "iteration": 592,
+    "experiment": "E0594",
+    "status": "UNAPPLIED_MAP_VEHICLE_NODE_TIME",
+    "evidence": "evidence/iteration-0592/README.md",
+    "base": "E0593",
+    "source_set": {
+      "bytes": 247062,
+      "sha256": "b97685fa32bacb53714467ca0a4011ae9a2978a8b14dc6e6b2da849446a36c7e"
+    },
+    "internal_game": {
+      "bytes": 4534784,
+      "sha256": "b31b998bfd6a3411c9c8d3c5aedb3de9f1f25c517e143cfd99577e646fde29aa"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 5892608,
+          "sha256": "fd37076c1e86382507d093d028e2222fdd7f6ed7f5e3551c9f763a2b786a9dd5"
+        },
+        "by_code": {
+          "C4101": 5
+        },
+        "compile": {
+          "bytes": 1832,
+          "sha256": "764c408dcaf5c137cdd3fe9a85c18228822a072018eb0e872c7f932397c76e1e"
+        },
+        "count": 455,
+        "inputs": {
+          "bytes": 74406,
+          "sha256": "097d2cf4446800b30984a065e822ed1f1757634d7e9751328666947e892a036f"
+        },
+        "isolated_deny": 108,
+        "objects": {
+          "context.obj": {
+            "bytes": 2236728,
+            "sha256": "1f02b293a66133d1d85f9b3560c77ac8e442dbd785d4c053e44004c233ec9b57"
+          },
+          "gsc_fixture.obj": {
+            "bytes": 6832815,
+            "sha256": "e3766044af891dcde3a6fcef0f806a2dcd9c51688050bafecb1dd7c5fa1b1d52"
+          },
+          "session.obj": {
+            "bytes": 2968369,
+            "sha256": "655c0107f6e22a362dd6719193955c7e1ce837ea824137e19fecb50cbd50c18d"
+          }
+        },
+        "output": {
+          "bytes": 1933,
+          "sha256": "288c4cfc40f79e0b01a9487e3414a3eb2620032bea2546c849a29236b7eb6815"
+        },
+        "passed": 6,
+        "trials": 16,
+        "warnings": 5
+      },
+      "base": {
+        "binary": {
+          "bytes": 4491264,
+          "sha256": "4f90fccda2e3f950434e846199732b49e2f4c4d01bd9163597f1d489b4211072"
+        },
+        "by_code": {
+          "C4101": 5
+        },
+        "compile": {
+          "bytes": 1850,
+          "sha256": "e65ab1c6dc19b0bd661cd0e18a42ff75073393f0225a99a62536cdc5af57dbe2"
+        },
+        "count": 455,
+        "inputs": {
+          "bytes": 74406,
+          "sha256": "73fa93b3a948be66e6b07942ef3fa6b8431590cbb859b572632e6bfc46d53710"
+        },
+        "isolated_deny": 0,
+        "objects": {
+          "context.obj": {
+            "bytes": 692860,
+            "sha256": "2785f133b466f2e173eaceb7b8b8e58b62927ee1c33f6606883ef6f6b5f26980"
+          },
+          "gsc_fixture.obj": {
+            "bytes": 2032725,
+            "sha256": "f6e5413a211fe3798922757574c4d921dd954e1d0ced60068b01e42ce08f79c9"
+          },
+          "session.obj": {
+            "bytes": 910353,
+            "sha256": "048d149d634ec4fa54ea588940f144fc4f7645d4bf93928ef81aed9beeabe01c"
+          }
+        },
+        "output": {
+          "bytes": 1979,
+          "sha256": "f78ee074064f9175b0a2593d3087b80c8cc5239080097ae3b5e31e09c389b33a"
+        },
+        "passed": 4,
+        "trials": 16,
+        "warnings": 5
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4495360,
+          "sha256": "d04794f872bcb6ce5557bd2939b35612ab9a2718c91118f725e7fb1113857c22"
+        },
+        "by_code": {
+          "C4101": 5
+        },
+        "compile": {
+          "bytes": 1832,
+          "sha256": "764c408dcaf5c137cdd3fe9a85c18228822a072018eb0e872c7f932397c76e1e"
+        },
+        "count": 455,
+        "inputs": {
+          "bytes": 74406,
+          "sha256": "097d2cf4446800b30984a065e822ed1f1757634d7e9751328666947e892a036f"
+        },
+        "isolated_deny": 108,
+        "objects": {
+          "context.obj": {
+            "bytes": 692864,
+            "sha256": "aa62e300a7d1522c07ac84b449bfadbf807ad5c6933471f9b615775cc5e9cf99"
+          },
+          "gsc_fixture.obj": {
+            "bytes": 2032729,
+            "sha256": "ce834022caf549302d82c0d03e24fe8965b64565d6abd19e4ca7053702824c48"
+          },
+          "session.obj": {
+            "bytes": 921212,
+            "sha256": "c798948dad455612d6d50a3c37084275fea4aaa8544182fa631a6e4b8232fd95"
+          }
+        },
+        "output": {
+          "bytes": 1933,
+          "sha256": "288c4cfc40f79e0b01a9487e3414a3eb2620032bea2546c849a29236b7eb6815"
+        },
+        "passed": 6,
+        "trials": 16,
+        "warnings": 5
+      }
+    },
+    "observed": {
+      "accepted": 6,
+      "calls": 16,
+      "component_bucket": 50,
+      "component_logical": 100,
+      "component_physical": 1250,
+      "controlled_engine": true,
+      "instrumented_tu": 3,
+      "isolated_positive": 6,
+      "isolated_refusal": 108,
+      "other_game_objects": 57,
+      "refused": 10,
+      "repaired": 2,
+      "unchanged_result": 14,
+      "vm_count": 2
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1226240,
+      "sha256": "7bf003956306ec02af50602906607904a1e1d01de53d87948175368accde8dc6"
+    },
+    "internal_engine": {
+      "bytes": 2054144,
+      "sha256": "66b4f8439b505cf9c110b1ad400ea41e5fb56e2dfef94e1c2ad921b3c335a2fe"
+    },
+    "reuse": "Six E0591 target input sets and three paired binary hashes verified.",
+    "controlled": "R237 VM 100 and physical 1250 on a 199-node map. Two repaired outcomes, 14 stable outcomes including eight shifted refusals. Client commands resumed after startup, further script ticks unmeasured.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": true,
+    "map_start_returned": true,
+    "client_music_command_seen": true,
+    "original_mission_fog_accepted": true,
+    "next": "Observe a single natural run from Training with the stock UI start button, all briefing cues and Pathfinder snapshot progression. Keep the candidate and monitor the next script result.",
+    "isolated_pathfinder": {
+      "status": "SESSION_STARTED_CLIENT_FX_AND_MUSIC_REACHED_POST_START_TICK_UNMEASURED",
+      "checks": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "marker": {
+        "line": 2034,
+        "marker": "[GSC R77] started at game time 1150ms"
+      },
+      "game_observed": true,
+      "cgame_observed": true
+    }
   },
   "latest_map_pause_movement": {
     "iteration": 591,
