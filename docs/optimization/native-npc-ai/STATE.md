@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0570. Три привязки взгляда проходят проверку текущего вызова и применяются к дереву карты. Исходный INIT дошёл до чтения model у 536. [E0570](../native-game-runtime/evidence/iteration-0568/README.md)
+
 E0569. На строке 18 отказ внутри общей транзакции. Актёр 536.50 имеет DObj, дерево пусто. Три узла совпали с компонентными операндами. [E0569](../native-game-runtime/evidence/iteration-0567/README.md)
 
 E0568. Получено исполнение lookThread после записи исходной позы stand в сеансе карты. Регистрация трёх узлов не принята. [E0568](../native-game-runtime/evidence/iteration-0566/README.md)

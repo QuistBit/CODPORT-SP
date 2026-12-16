@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 567,
+  "last_completed_development_iteration": 568,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 503,
+    "completed_iterations_since_anchor": 504,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,20 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 568,
+    "experiment": "E0570",
+    "status": "MAP_LOOK_NODES_PASSED_ACTOR_MODEL_READ_REFUSED",
+    "map_loaded": true,
+    "original_script_started": true,
+    "loader_effect_seen": true,
+    "original_mission_fog_accepted": true,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "Initial node registration passed. The original actor init reaches a native model field read on slot 536 at line 175 and refuses it. Owned watchdog deadline during interruption.",
+    "evidence": "evidence/iteration-0568/ENTRY.json"
+  },
+  "pathfinder_start_e0569": {
     "iteration": 567,
     "experiment": "E0569",
     "status": "LOOK_NODES_VALIDATED_GENERIC_TRANSACTION_REFUSED",
@@ -717,6 +731,210 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_actor_map_look_nodes": {
+    "iteration": 568,
+    "experiment": "E0570",
+    "status": "UNAPPLIED_MAP_LOOK_NODES",
+    "evidence": "evidence/iteration-0568/README.md",
+    "base": "E0569",
+    "source_set": {
+      "bytes": 246640,
+      "sha256": "b5ad53375d2969689107308d507de0d79be94214fddc74b643152b4008b73017"
+    },
+    "internal_game": {
+      "bytes": 4487680,
+      "sha256": "bebb9ea2341426c8c1857bf8def74c27894fd46eca970d48386f3974941c82ed"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 6437888,
+          "sha256": "6d99f06ea1b04a00a040d5c80381e7e456f0fde5fff1fc9716c1151d8ed0a6e7"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 6,
+          "C4102": 2070,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 662776,
+          "sha256": "499579763f2135ebdb6104d8be9802e843b1e43ed6edf4b5b836e1d886d09087"
+        },
+        "count": 749,
+        "inputs": {
+          "bytes": 122737,
+          "sha256": "35621f7f53b2cf0a2a899ac614331c6ce0dae72d0ccdaa72a4017af7c46e4568"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 6823500,
+            "sha256": "3540e696f9634638c4f6be7f257d0e2fc4d6051b3cf30b3d0dfa09f38881da00"
+          },
+          "gsc_session.obj": {
+            "bytes": 2831787,
+            "sha256": "e34cf95764f10e469137b6d228b2e0b6579de719a0c6bc5a59f978637b16db21"
+          },
+          "map.obj": {
+            "bytes": 167584,
+            "sha256": "822fa277fd752f42012f7555d52e21b5bb266f52950e9fd18a8ffe8587572d4f"
+          },
+          "probe.obj": {
+            "bytes": 8303723,
+            "sha256": "4d65ab3c5b631e08375a50c54524cc752bd8d96847f496b15cbcbf3bbb1e2c7b"
+          }
+        },
+        "output": {
+          "bytes": 23697,
+          "sha256": "ba099645be37512aec25e8d6aecdd244e874cf487a1212b9fd9299dfcad6e1a5"
+        },
+        "warnings": 2085
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4457984,
+          "sha256": "2b63f683939dcda26fb2182045296fdfab1ed8d8ccf8710d7c7214ecf3ffbec6"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 6,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 660856,
+          "sha256": "6b7eef3c9369c1129bf5d94d5cb5a2fc35123a5f0c0039f07b2837ac735290dd"
+        },
+        "count": 749,
+        "inputs": {
+          "bytes": 122737,
+          "sha256": "35621f7f53b2cf0a2a899ac614331c6ce0dae72d0ccdaa72a4017af7c46e4568"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 2030571,
+            "sha256": "e6dc81fad6ad4795e9ebdf7d6160bf2f9ddee34cedac12a611a02aef02218e35"
+          },
+          "gsc_session.obj": {
+            "bytes": 878421,
+            "sha256": "f9abf4ae3331b4540b4cc755fb103e30a20d904cf7fbfe661cc3c26e8c678fa0"
+          },
+          "map.obj": {
+            "bytes": 48754,
+            "sha256": "3602b3d68b1f7b4657fb4137a46052d3a3d2e450bcc07efc245ff2529f4f4e94"
+          },
+          "probe.obj": {
+            "bytes": 2744506,
+            "sha256": "6437dc7473179998e365a1bc4af3661c825f399c0a2259844262b8531956b183"
+          }
+        },
+        "output": {
+          "bytes": 23697,
+          "sha256": "ba099645be37512aec25e8d6aecdd244e874cf487a1212b9fd9299dfcad6e1a5"
+        },
+        "warnings": 2081
+      }
+    },
+    "observed": {
+      "calls": 80,
+      "clips": {
+        "bytes": 1475285,
+        "cases": 80,
+        "reads": 263,
+        "sequence": "fffca0ec47a48f1350008efd79c4c5f38872ebc217e95258334282b158e0fe11",
+        "unique": 263
+      },
+      "excluded_diagnostic": {
+        "bytes": 246639,
+        "sha256": "5d1b47b391a9af7f3c2c1aa5193a70a0bfe3096cbb3e644c5148fdb19a0425ac"
+      },
+      "instrumented_tu": 4,
+      "ordinals": [
+        4,
+        2040,
+        2059
+      ],
+      "ordinary_candidate": {
+        "bytes": 246639,
+        "sha256": "f8b788caed5b85c63e172a433564bfc1ad33ccde71e9d89fbd3c7bee5aa5959b"
+      },
+      "original_arguments": 36,
+      "original_commands": 36,
+      "other_game_objects": 57,
+      "per_build": {
+        "commands": 112,
+        "drift": 28,
+        "expired": 224,
+        "failed": 40,
+        "installed": 72,
+        "look": 64,
+        "model": 36,
+        "rejected": 388,
+        "retired": 4,
+        "reviews": 100,
+        "server_rows": 72,
+        "sessions": 80,
+        "success": 40
+      },
+      "risk": "The tests use controlled copied model records, no ENGINE model calls. No frame advance, published pose or controller is claimed.",
+      "selected": "initial map look nodes only",
+      "synthetic_model_records": true
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1225728,
+      "sha256": "3625f5552f5c8f8fde859d93cb4c2ca23072934c1f539eadf35999a5e406f776"
+    },
+    "internal_engine": {
+      "bytes": 2052096,
+      "sha256": "165ca404ab7b763c01cb44ddc987f434d105cc9002d5dc9c353f65394fb69de1"
+    },
+    "reuse": "Six E0550 target input sets and three paired binary hashes verified.",
+    "controlled": "Per build 80 Sessions, 112 commands, 64 successful look assignments, 72 server rows against original, 28 drifts and 4 retirements. Initial map transaction only.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": true,
+    "map_start_returned": false,
+    "original_mission_fog_accepted": true,
+    "next": "Verify the ordinary actor model field against the live assigned registration and constructor. Preserve direct and natural acceptance separately.",
+    "isolated_pathfinder": {
+      "status": "MAP_LOOK_NODES_PASSED_ACTOR_MODEL_READ_REFUSED",
+      "checks": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "marker": {
+        "line": 2024,
+        "marker": "[GSC R77] start failed: line 175: native field read refused: native actor field has no admitted readable provider (field=model slot=536) [animscripts/weaponlist::RefillClip/6959] [animscripts/init::main/1897]"
+      },
+      "game_observed": true,
+      "cgame_observed": true
+    }
   },
   "latest_look_census": {
     "iteration": 567,
