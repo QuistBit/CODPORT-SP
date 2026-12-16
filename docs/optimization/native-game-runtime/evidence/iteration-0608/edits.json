@@ -1,0 +1,123 @@
+{
+ "new": [
+  "src/game/cod1_gsc/gsc_vm_map_controller.inc",
+  "src/game/cod1_gsc/gsc_session_map_controller_begin.inc",
+  "src/game/cod1_gsc/gsc_session_map_controller_scope.inc",
+  "src/game/cod1_gsc/gsc_session_map_controller_select.inc",
+  "src/game/gsc_host/g_cod1_map_controller_select.inc",
+  "src/game/gsc_host/g_cod1_actor_map_select.inc",
+  "src/game/gsc_host/g_cod1_map_controller_frame.inc",
+  "src/game/gsc_host/g_cod1_actor_map_ready.inc",
+  "src/game/gsc_host/g_cod1_map_controller_bind.inc"
+ ],
+ "edits": {
+  "src/game/cod1_gsc/gsc_vm_r243_controller_driver.inc": [
+   [
+    "static int r243_controller_step_run(void*context){",
+    "#include \"gsc_vm_map_controller.inc\"\nstatic int r243_controller_step_run(void*context){"
+   ]
+  ],
+  "src/game/cod1_gsc/gsc_session_r243_controller.inc": [
+   [
+    "typedef union {GscActorInitReturnRequest init;GscActorControllerRequest step;} SessionControllerForwardedQ;",
+    "#include \"gsc_session_map_controller_begin.inc\"\ntypedef union {GscActorInitReturnRequest init;GscActorControllerRequest step;} SessionControllerForwardedQ;"
+   ],
+   [
+    "} SessionControllerLease;",
+    " int mapped,taken;const SessionMapControllerCall*map;\n} SessionControllerLease;\n#include \"gsc_session_map_controller_scope.inc\""
+   ],
+   [
+    "session_turret_animation_scope(&l->base)&&l->base.session->r243_controller_enabled",
+    "session_controller_owner(l)&&l->base.session->r243_controller_enabled"
+   ],
+   [
+    "    session_turret_animation_current(&l->base)&&session_controller_scope(l);",
+    "    (l->mapped?(session_actor_program_current(l->base.session)&&session_controller_scope(l)&&\n      l->base.current&&l->base.current(l->base.context)==1&&session_controller_scope(l)&&\n      session_actor_program_current(l->base.session)&&session_r237_frame_resources_current(l->base.session)):\n      session_turret_animation_current(&l->base))&&session_controller_scope(l);"
+   ],
+   [
+    " memset(l,0,sizeof(*l));session_turret_animation_lease(s,&l->base,current,context);l->host=s->r243_controller;l->select=s->r243_select_with_cleanup;l->bootstrapMap=s->actor_bootstrap.map_certificate;",
+    " memset(l,0,sizeof(*l));session_turret_animation_lease(s,&l->base,current,context);l->host=s->r243_controller;l->select=s->r243_select_with_cleanup;l->bootstrapMap=s->actor_bootstrap.map_certificate;\n l->mapped=s->map_actor_animations_enabled;\n if(l->mapped)l->map=sessionMapControllerCall;"
+   ],
+   [
+    "static int session_controller_select_with_cleanup(void*user,const GscActorControllerRequest*input,GscActorControllerSelection*out,",
+    "#include \"gsc_session_map_controller_select.inc\"\nstatic int session_controller_select_with_cleanup(void*user,const GscActorControllerRequest*input,GscActorControllerSelection*out,"
+   ],
+   [
+    " ok=l.select?l.select(l.host.user,&q,&result,error,cap,session_controller_current,&l,service?&offer:NULL):\n    l.host.select_main(l.host.user,&q,&result,error,cap,session_controller_current,&l);",
+    " if(l.mapped){\n  if(sessionMapSelector||sessionMapSelectorToken==UINTPTR_MAX||!l.select||l.taken)return 0;\n  ++sessionMapSelectorToken;sessionMapSelector=&l;\n  ok=l.select(l.host.user,&q,&result,error,cap,session_map_selector_current,\n              (void*)sessionMapSelectorToken,service?&offer:NULL);\n  sessionMapSelector=NULL;\n  if(!l.taken)ok=0;\n }else ok=l.select?l.select(l.host.user,&q,&result,error,cap,session_controller_current,&l,service?&offer:NULL):\n    l.host.select_main(l.host.user,&q,&result,error,cap,session_controller_current,&l);"
+   ],
+   [
+    " GscEntityRef owner;GscActorControllerPrefixRun result;int ok;",
+    " GscEntityRef owner;GscActorControllerPrefixRun result;int ok;\n SessionMapControllerCall call={0};"
+   ],
+   [
+    " ok=gsc_runtime_r243_controller_prefix(s->runtime,&owner,serial,generation,&s->actor_bootstrap.map_certificate,&result);",
+    " if(s->map_actor_animations_enabled&&\n    !session_map_controller_begin(s,&call,&owner,serial,generation))\n  return session_leave_rejected(s,\"map controller requires current closed frame\",error,cap);\n ok=gsc_runtime_r243_controller_prefix(s->runtime,&owner,serial,generation,&s->actor_bootstrap.map_certificate,&result);\n if(call.s)sessionMapControllerCall=NULL;"
+   ]
+  ],
+  "src/game/gsc_host/g_cod1_map_clock.h": [
+   [
+    "unsigned count,next;",
+    "unsigned count,next,controller;"
+   ],
+   [
+    "int G_Cod1ActorMapClock(",
+    "int G_Cod1MapControllerReady(const C1MCPrepared*,int,uint64_t);\nint G_Cod1ActorMapClock("
+   ]
+  ],
+  "src/game/gsc_host/g_cod1_gsc_test.c": [
+   [
+    "extern int MapSessionTagView(",
+    "#include \"g_cod1_map_controller_select.inc\"\nextern int MapSessionTagView("
+   ],
+   [
+    "static int GscMapActorScriptedSelect(char*error,size_t cap){",
+    "#include \"g_cod1_map_controller_bind.inc\"\nstatic int GscMapActorScriptedSelect(char*error,size_t cap){"
+   ],
+   [
+    "  gsc_session_select_map_scripted_stop(seal.session,G_Cod1ActorExplicitStopHost(),error,cap)&&",
+    "  gsc_session_select_map_scripted_stop(seal.session,G_Cod1ActorExplicitStopHost(),error,cap)&&\n  GscDeclarationSelectionCurrent(&seal)&&GscMapControllerBind(seal.session,error,cap)&&"
+   ],
+   [
+    "static int GscTestResumeFrame(int now){",
+    "#include \"g_cod1_map_controller_frame.inc\"\nstatic int GscTestResumeFrame(int now){"
+   ],
+   [
+    "    if(gscFrameCursor.generation){\n        /* This certificate includes the selected map, native threads, script",
+    "    if(gscFrameCursor.mapClock.q.generation){\n        C1MCCursor*c=&gscFrameCursor.mapClock;\n        return !GscTestFrameSelectionRetired()&&GscMapControllerFrameCurrent(c)&&\n           gsc_session_resume_game_frame(gscTestSession,gscTestId,now,c->q.generation,0)&&\n           GscMapControllerFrameCurrent(c);\n    }\n    if(gscFrameCursor.generation){\n        /* This certificate includes the selected map, native threads, script"
+   ],
+   [
+    "    if(gscTestTurret.selected){\n        c1fp35Token profilePart=C1FP35_Begin(levelTime);\n        result=GscTestTurretFrame(levelTime,&gscFrameCursor.nextRunner,expired,error,sizeof(error));",
+    "    if(gscFrameCursor.mapClock.q.generation){\n        c1fp35Token profilePart=C1FP35_Begin(levelTime);\n        result=GscMapControllerFrames(levelTime,expired,error,sizeof(error));\n        C1FP35_End(C1FP35_ACTORS,profilePart,result);\n        if(result==2)return GscTestPauseFrame();\n        if(!result){\n            G_Printf(\"[Campaign] map Actor controller refused: %s\\n\",error);\n            GscTestDrop();return GscTestFinishFrame();\n        }\n    }else if(gscTestTurret.selected){\n        c1fp35Token profilePart=C1FP35_Begin(levelTime);\n        result=GscTestTurretFrame(levelTime,&gscFrameCursor.nextRunner,expired,error,sizeof(error));"
+   ]
+  ],
+  "src/game/gsc_host/g_cod1_actor_placed_init.inc": [
+   [
+    "static int ActorControllerMapSource(const C1ControllerOperation*o){",
+    "#include \"g_cod1_actor_map_select.inc\"\nstatic int ActorControllerMapSource(const C1ControllerOperation*o){"
+   ],
+   [
+    " if(o->kind!=C1CTRL_INIT||!m->bank.id||m->bank.epoch!=o->epoch||",
+    " if(o->kind==C1CTRL_SELECT)return ActorMapSelectGrant(o,0);\n if(o->kind!=C1CTRL_INIT||!m->bank.id||m->bank.epoch!=o->epoch||"
+   ],
+   [
+    " if(o->kind!=C1CTRL_INIT||!G_Cod1ActorPlacedMapDataCurrent(&cod1GenericMapOwner,C1GA_COUNT-1))return 0;",
+    " if((o->kind!=C1CTRL_INIT&&o->kind!=C1CTRL_SELECT)||\n    !G_Cod1ActorPlacedMapDataCurrent(&cod1GenericMapOwner,C1GA_COUNT-1))return 0;"
+   ],
+   [
+    " if(o->current==ActorPlacedControllerCurrent&&o->context==&cod1PlacedControllerScope){",
+    " if(o->kind==C1CTRL_SELECT){\n  m->source=o->lease.entity;\n }else if(o->current==ActorPlacedControllerCurrent&&o->context==&cod1PlacedControllerScope){"
+   ],
+   [
+    " if(!ActorControllerMapSame(o))return 0;",
+    " if(o->kind==C1CTRL_SELECT&&!ActorMapSelectGrant(o,1))return 0;\n if(!ActorControllerMapSame(o))return 0;"
+   ]
+  ],
+  "src/game/gsc_host/g_cod1_entity_host.c": [
+   [
+    "#include \"g_cod1_actor_map_clock.inc\"",
+    "#include \"g_cod1_actor_map_clock.inc\"\n#include \"g_cod1_actor_map_ready.inc\""
+   ]
+  ]
+ }
+}
