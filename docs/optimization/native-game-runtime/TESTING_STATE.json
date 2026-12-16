@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 579,
+  "last_completed_development_iteration": 580,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 515,
+    "completed_iterations_since_anchor": 516,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,20 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 580,
+    "experiment": "E0582",
+    "status": "DIAGNOSTIC_BEACON_SERVER_RELOAD_GUARD_AND_UNSTEPPED_SAMPLE",
+    "map_loaded": true,
+    "original_script_started": true,
+    "loader_effect_seen": true,
+    "original_mission_fog_accepted": true,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "Server rejected a nonzero reload state at beacon_think. After script failure a sample for 540.1 had not advanced from 1150 to 1200. No sustained start.",
+    "evidence": "evidence/iteration-0580/ENTRY.json"
+  },
+  "pathfinder_start_e0581": {
     "iteration": 579,
     "experiment": "E0581",
     "status": "BRUSH_ATTACH_PASSED_BEACON_BINDING_REFUSED_AND_RECORD_ERROR",
@@ -885,6 +899,204 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_map_binding_record_diagnostic": {
+    "iteration": 580,
+    "experiment": "E0582",
+    "status": "DIAGNOSTIC_MAP_BINDING_AND_RECORD_EXCLUDED",
+    "evidence": "evidence/iteration-0580/README.md",
+    "base": "E0581",
+    "source_set": {
+      "bytes": 247063,
+      "sha256": "841679a5327aa09f3d84e7cc4d7679ddb7e4686458469f3fccfedfb9a1eb3eb9"
+    },
+    "internal_game": {
+      "bytes": 4530176,
+      "sha256": "7a3552ab06e02d1fc8737aae23e0e1eb3c6fb9197bc21adf665fac8348e39a76"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 6557184,
+          "sha256": "4028773483f6961e6edf525bde6c1f6a54d3664d2606a8bd5bd2db83bd586b6b"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 6,
+          "C4102": 2070,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 662776,
+          "sha256": "e5d2e2aeebec61401eb9b2163fda220dea4b229c87edbf3a9f2c7116a46afcda"
+        },
+        "count": 754,
+        "inputs": {
+          "bytes": 123487,
+          "sha256": "2a34b77f80adbf3714069cc6a1e5bbd3feec5d1c4da24f70deb060db79cc2380"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 6832815,
+            "sha256": "b32ea38b901e3a7ed43281812b66efe05ac9e4c70aa869d4169368d892693fd8"
+          },
+          "gsc_session.obj": {
+            "bytes": 2843520,
+            "sha256": "4760ae62f6bd99e0245d34a80a21f120c4c3b5b5d05acb4330779cbca02a03ff"
+          },
+          "map.obj": {
+            "bytes": 161668,
+            "sha256": "c687067c63a73a4483256a28ab9d6f31033001129ff8e19e62704c9eafe522ea"
+          },
+          "probe.obj": {
+            "bytes": 8701499,
+            "sha256": "956efa10fd07d958bdd41077ff3f11d2dc4bf44b9d982cb854d61fb7cfde85d5"
+          }
+        },
+        "output": {
+          "bytes": 5838,
+          "sha256": "d065781d99b5b7b4375e3ac59fc1250718c0c54c252e707eb51f0ef5ea0ad85b"
+        },
+        "warnings": 2085
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4535296,
+          "sha256": "3c2f6f6fe725e695740b33e197ea41d7a1b16bcec327c9fc0bcaf58c5db1b155"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 6,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 660856,
+          "sha256": "d75c3eb88a7e487d76154afba1932d2944bdb8e81d2e71ace2493550a672c063"
+        },
+        "count": 754,
+        "inputs": {
+          "bytes": 123487,
+          "sha256": "2a34b77f80adbf3714069cc6a1e5bbd3feec5d1c4da24f70deb060db79cc2380"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 2032729,
+            "sha256": "9ac56587e027e40c525c05fd76ffae9641894ddd0f708eec359b68370eb6304e"
+          },
+          "gsc_session.obj": {
+            "bytes": 881393,
+            "sha256": "5ef3057c3084c4e8fbb7aefda7a8fddcb999f1a476b97fa050b34b372abd18fb"
+          },
+          "map.obj": {
+            "bytes": 47387,
+            "sha256": "80e6baf1a7c171cbd5d5a19bfd305a4e490f6e02816efecd114090e0cfb9e0e3"
+          },
+          "probe.obj": {
+            "bytes": 2898496,
+            "sha256": "9c9e46634f588fda7f87c14d6dea248e85e4f81c0200702c49209f441761c7a1"
+          }
+        },
+        "output": {
+          "bytes": 5838,
+          "sha256": "d065781d99b5b7b4375e3ac59fc1250718c0c54c252e707eb51f0ef5ea0ad85b"
+        },
+        "warnings": 2081
+      }
+    },
+    "observed": {
+      "binding_denials": 44,
+      "binding_reads": 6,
+      "binding_success": 12,
+      "binding_validations": 18,
+      "brush_denials": 33,
+      "brush_rows": 48,
+      "calls": 24,
+      "clips": {
+        "bytes": 1475285,
+        "cases": 24,
+        "reads": 263,
+        "sequence": "fffca0ec47a48f1350008efd79c4c5f38872ebc217e95258334282b158e0fe11",
+        "unique": 263
+      },
+      "diagnostic_only": true,
+      "diagnostic_owner_counts": [
+        44,
+        5,
+        18,
+        8
+      ],
+      "instrumented_tu": 4,
+      "matched_ordinary": true,
+      "ordinary_candidate": {
+        "bytes": 247062,
+        "sha256": "eb4d76ab950afd494e7ee29a002b97b891df17bd1c048c7a184449ac7dbb83d8"
+      },
+      "original_rows": 2256,
+      "other_game_objects": 57,
+      "primed_pre_scan_refusal": true,
+      "record_denials": 19,
+      "record_samples": 16,
+      "record_stops": 2,
+      "record_success": 2,
+      "scripted_errors": 12,
+      "scripted_success": 12,
+      "terminal_retired": 1
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1226752,
+      "sha256": "7d0b34cb3ceae3fd276e2e7f66e119aa23252edf3f291f376b6552e32610e53b"
+    },
+    "internal_engine": {
+      "bytes": 2055168,
+      "sha256": "6f0fe9d2e3dc617e746c54f6ca4acf655e3029a58044861051256896ba896d18"
+    },
+    "reuse": "Seven targets rebuilt from 1942 pinned inputs. GAME ABI 85 and CGAME protocol 61 verified.",
+    "controlled": "Matched 12 positive and 44 negative action calls, 21 record cases and 24 VM sessions per build against E0581. First refusal occurs in SV before any client call. A record created at 1150 lacks a completed step at 1200.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": true,
+    "map_start_returned": false,
+    "original_mission_fog_accepted": true,
+    "next": "Restore E0581 without all six observers. Distinguish the initial port pause from real reloads in the configured action read. Preserve two-phase validation and investigate the independent sample lifetime.",
+    "isolated_pathfinder": {
+      "status": "DIAGNOSTIC_BEACON_SERVER_RELOAD_GUARD_AND_UNSTEPPED_SAMPLE",
+      "checks": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "marker": {
+        "line": 2034,
+        "marker": "[GSC R77] start failed: line 1119: getkeybinding query host refused: getkeybinding query invalid, stale or cancelled outside current fresh GAME owner [maps/pathfinder::beacon_think/4061]"
+      },
+      "game_observed": true,
+      "cgame_observed": true
+    }
   },
   "latest_map_brush_link": {
     "iteration": 579,
