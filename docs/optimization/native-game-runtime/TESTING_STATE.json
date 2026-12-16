@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 599,
+  "last_completed_development_iteration": 600,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 535,
+    "completed_iterations_since_anchor": 536,
     "next_full_training_window": [
       70,
       72
@@ -101,6 +101,32 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0598 through natural Pathfinder entry. Later preSpawnAlive target write failed, independently matched in the user log after briefing skip.",
   "latest_pathfinder_start": {
+    "iteration": 600,
+    "experiment": "E0602",
+    "status": "IMMEDIATE_SPAWN_PASSED_THEN_ACTOR_UNDEFINED_COMPARISON",
+    "map_loaded": true,
+    "original_script_started": true,
+    "loader_effect_seen": true,
+    "original_mission_fog_accepted": true,
+    "map_start_returned": true,
+    "client_music_command_seen": null,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "stock_start_observed": true,
+    "client_objective": "PATHFINDER_OBJ0",
+    "observed_after_draw": 31,
+    "plane_present_in_snapshots": false,
+    "blocker": "The script advanced through the former spawn call. The first refusal moved to an undefined operand inside animscripts/shared.gsc at line 24. FX, save and ambience limitations persist.",
+    "evidence": "evidence/iteration-0600/ENTRY.json",
+    "direct_map": true,
+    "previous_natural_entry": "E0598",
+    "triggers_awakened": [
+      283,
+      282
+    ]
+  },
+  "pathfinder_start_e0601": {
     "iteration": 599,
     "experiment": "E0601",
     "status": "CLASSNAME_FRAME_PASSED_THEN_ENTITY_SPAWN_REFUSED",
@@ -1186,6 +1212,237 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_script_item_birth": {
+    "iteration": 600,
+    "experiment": "E0602",
+    "status": "IMMEDIATE_SPAWN_PASSED_THEN_ACTOR_UNDEFINED_COMPARISON",
+    "evidence": "evidence/iteration-0600/README.md",
+    "base": "E0601",
+    "source_set": {
+      "bytes": 247062,
+      "sha256": "dbfc6a322252aad0cf6a4fe6d801f156d78eaca68d69e202143d9c2873d1a742"
+    },
+    "internal_game": {
+      "bytes": 4541952,
+      "sha256": "9f09c9ace2529ab10146ed02a6e54836b9dd1269756baf888007d7ef2b89c601"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 5560832,
+          "sha256": "aee0805030006d89509cf52f054c9a4f8232c4ad1192c6e23951b4fdbd4ab256"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 3,
+          "C4102": 2070,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 661604,
+          "sha256": "2d6c8fbe3c612407ad30bcd60502d744563e2c741e4da883621353ee2838abfd"
+        },
+        "count": 487,
+        "extra_traces": 0,
+        "initial_matches": 78,
+        "inputs": {
+          "bytes": 78426,
+          "sha256": "f15949961cd599f6a01a74e37407e8decb10346395e692464c718d2b2b33a550"
+        },
+        "objects": {
+          "context.obj": {
+            "bytes": 2216481,
+            "sha256": "a8c4a3d595e2d53d9e1bda7d57e2999fc4fb9845672296bc5f304addeea175b0"
+          },
+          "item.obj": {
+            "bytes": 313075,
+            "sha256": "88777856a46bcbbb25e3c59077a4f7c4fcfe816da8947ce360649bcbd2ba24d7"
+          },
+          "probe.obj": {
+            "bytes": 8495124,
+            "sha256": "63843f4d4b59120f36bbda44e37082c763ead1d6211c8c18b36a56e5a2ef1c40"
+          }
+        },
+        "output": {
+          "bytes": 4139,
+          "sha256": "6584c36dd1ec9194364cacb456fe809bc1cbdce0084d901748e3452cecacb0cd"
+        },
+        "passed": 78,
+        "trials": 84,
+        "warnings": 2082
+      },
+      "base": {
+        "binary": {
+          "bytes": 4456448,
+          "sha256": "b0aa777a3b57be78355eedbe1e0fad2a52f5984cdd68eb60e4d04f70ba8412fa"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 3,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 659684,
+          "sha256": "f37b2fd3d3e727107fddae616c594ea2ddb7911872ee4427ad2e7730a5fa5ab1"
+        },
+        "count": 486,
+        "extra_traces": 8,
+        "initial_matches": 4,
+        "inputs": {
+          "bytes": 78306,
+          "sha256": "b13f8010fd646ad92ce1dd065930fb0856d634f202ff5648f9f8875cf6634f64"
+        },
+        "objects": {
+          "context.obj": {
+            "bytes": 685360,
+            "sha256": "d9488b82c41686a138dbe7dccc1242c88a609b87e964b2e685a3e0839a48a075"
+          },
+          "item.obj": {
+            "bytes": 73925,
+            "sha256": "43515d813702f643a9c99a955f35fb0a6188725aa2d866135db9ade1be396e8f"
+          },
+          "probe.obj": {
+            "bytes": 2783557,
+            "sha256": "e0831e9c24ea822dafc8f1b3cf0f67b772aa44b2b9220bf4f9a1201ba9d4b608"
+          }
+        },
+        "output": {
+          "bytes": 5509,
+          "sha256": "5893fc3d50535760e7faf9a05d98d02c77981323d6203b6f1b3ec141048fe0e4"
+        },
+        "passed": 12,
+        "trials": 84,
+        "warnings": 2078
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4472320,
+          "sha256": "c12eebbacef78af27d085bad76554b19f3ec34112a90f1a27889c8e6dcd641d4"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 3,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 659684,
+          "sha256": "d5370da0e9dd87483c80a48d8d028127d0471d8b597c5c74e0174fbe1936e1f9"
+        },
+        "count": 487,
+        "extra_traces": 0,
+        "initial_matches": 78,
+        "inputs": {
+          "bytes": 78426,
+          "sha256": "f15949961cd599f6a01a74e37407e8decb10346395e692464c718d2b2b33a550"
+        },
+        "objects": {
+          "context.obj": {
+            "bytes": 685364,
+            "sha256": "f78ed4a39fee985a4dc7add498e714ff17f42fc0bdb1f15224a54515cf6ff938"
+          },
+          "item.obj": {
+            "bytes": 89592,
+            "sha256": "913f252bed03020f280e267391c9bd37132e655d7fbcbe24e782e78cf1a967ec"
+          },
+          "probe.obj": {
+            "bytes": 2814865,
+            "sha256": "b24542c941be61002a14ae72305d0c9400bcb07f0e59b624ad2cadc07241c981"
+          }
+        },
+        "output": {
+          "bytes": 4139,
+          "sha256": "6584c36dd1ec9194364cacb456fe809bc1cbdce0084d901748e3452cecacb0cd"
+        },
+        "passed": 78,
+        "trials": 84,
+        "warnings": 2078
+      }
+    },
+    "observed": {
+      "acquisitions": 2,
+      "base_created": 12,
+      "base_matches": 4,
+      "controlled_engine": true,
+      "detached": 78,
+      "initial_matches": 78,
+      "instrumented_tu": 3,
+      "named_link_observed": false,
+      "negative": 25,
+      "notifications": 2,
+      "ordinary": 63,
+      "original_rows": 26,
+      "original_trials": 84,
+      "other_game_objects": 57,
+      "parent_updates": 156,
+      "protected_replacements": 1,
+      "registrations": 78,
+      "repaired": 74,
+      "retired": 78,
+      "transforms": 78,
+      "unsupported_rows": [
+        1,
+        15
+      ]
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1226240,
+      "sha256": "7bf003956306ec02af50602906607904a1e1d01de53d87948175368accde8dc6"
+    },
+    "internal_engine": {
+      "bytes": 2054144,
+      "sha256": "66b4f8439b505cf9c110b1ad400ea41e5fb56e2dfef94e1c2ad921b3c335a2fe"
+    },
+    "reuse": "Six E0591 target input sets and three paired binary hashes verified.",
+    "controlled": "84 original calls with immediate construction compared, 78 port matches, two unmapped rows. Checked pose updates, transform ownership, ordinary inventory pickup and callback reuse.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": true,
+    "next": "Verify original equality for absent values on either side before changing the VM expression handling in both paths. Then qualify the private preview and production integration.",
+    "checked_direct_start": "pathfinder",
+    "failed": {
+      "actual_undefined_operand_unknown": true,
+      "adjacent_client_snapshot": 8050,
+      "caller": "maps/_anim.gsc",
+      "caller_line": 586,
+      "helper": "PutGunInHand",
+      "log_line": 2344,
+      "owner_error": 2346,
+      "resource": {
+        "bytes": 14796,
+        "sha256": "f44705b1df96f7697cf589bcd2b766819d694fe733453cde8fb95784115ac1ef"
+      },
+      "root_line": 1552,
+      "script": "animscripts/shared.gsc",
+      "script_line": 24,
+      "shutdown": 2348
+    },
+    "original_metadata_failure_repeated": false
   },
   "latest_classname_frame": {
     "iteration": 599,
