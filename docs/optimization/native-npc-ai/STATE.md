@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0583. Пройдено чтение команды до потока flare_think. В objectives PC 4114 отказал владелец 174.1. По карте это единственная цель flare класса script_model. [E0583](../native-game-runtime/evidence/iteration-0581/README.md)
+
 E0582. Через один тик после отказа при запуске корня у 540.1 зарегистрирована попытка чтения записи без продвижения часов. [E0582](../native-game-runtime/evidence/iteration-0580/README.md)
 
 E0581. Связь с составной моделью доступна зарегистрированной встроенной кисти. После её установки сценарий впервые дошёл до запроса +activate в beacon_think. [E0581](../native-game-runtime/evidence/iteration-0579/README.md)

@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 580,
+  "last_completed_development_iteration": 581,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 516,
+    "completed_iterations_since_anchor": 517,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,20 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 581,
+    "experiment": "E0583",
+    "status": "BINDING_PASSED_FLARE_MODEL_THREAD_REFUSED",
+    "map_loaded": true,
+    "original_script_started": true,
+    "loader_effect_seen": true,
+    "original_mission_fog_accepted": true,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "Original map reaches objectives at line 1206. Entity 174.1 has no owned thread allocation. A later record error still occurs. Live binding text, hint presentation and sustained startup are unmeasured.",
+    "evidence": "evidence/iteration-0581/ENTRY.json"
+  },
+  "pathfinder_start_e0582": {
     "iteration": 580,
     "experiment": "E0582",
     "status": "DIAGNOSTIC_BEACON_SERVER_RELOAD_GUARD_AND_UNSTEPPED_SAMPLE",
@@ -899,6 +913,144 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_map_binding_startup": {
+    "iteration": 581,
+    "experiment": "E0583",
+    "status": "UNAPPLIED_MAP_BINDING_STARTUP",
+    "evidence": "evidence/iteration-0581/README.md",
+    "base": "E0582",
+    "source_set": {
+      "bytes": 247062,
+      "sha256": "d21e84d21ed9f43118df7f13ef5036ac9486650aab56d7d4f62b70b13541fd5e"
+    },
+    "internal_game": {
+      "bytes": 4528128,
+      "sha256": "521ad52cb7ee5883b93104d2bb47c8a22cc981265f6de368556a182f0338b2c7"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 535552,
+          "sha256": "0cb8cc1417793d4afe242369bdc15af5839e3e6fcf1849cc8ca5aa3003f45d98"
+        },
+        "compile": {
+          "bytes": 7,
+          "sha256": "37a9de5b6f540221e98b3f48b89442d81321c5c94976054b45b23db1e7c604e5"
+        },
+        "count": 20,
+        "inputs": {
+          "bytes": 2969,
+          "sha256": "f4ea47be1e795370b2801a0b49a7146254dc3b2c61767ae11c3c2e60e4954847"
+        },
+        "output": {
+          "bytes": 256,
+          "sha256": "79acdda382207a6d0e7bb313da6644c6bd016397cdb75cb9101d76a315780764"
+        },
+        "warnings": 0
+      },
+      "plain": {
+        "binary": {
+          "bytes": 204800,
+          "sha256": "c9dfd4b175e0244cfc4a997bc77397f8c1dd9b6e72b62a407507c7c429e3fb91"
+        },
+        "compile": {
+          "bytes": 7,
+          "sha256": "37a9de5b6f540221e98b3f48b89442d81321c5c94976054b45b23db1e7c604e5"
+        },
+        "count": 20,
+        "inputs": {
+          "bytes": 2969,
+          "sha256": "f4ea47be1e795370b2801a0b49a7146254dc3b2c61767ae11c3c2e60e4954847"
+        },
+        "output": {
+          "bytes": 256,
+          "sha256": "79acdda382207a6d0e7bb313da6644c6bd016397cdb75cb9101d76a315780764"
+        },
+        "warnings": 0
+      }
+    },
+    "observed": {
+      "calls": 7,
+      "fresh_denied": 116,
+      "fresh_success": 16,
+      "matched_baseline": true,
+      "matched_scans": 42711,
+      "nested_pairs": 58,
+      "ordinary_candidate": {
+        "bytes": 247062,
+        "sha256": "eb4d76ab950afd494e7ee29a002b97b891df17bd1c048c7a184449ac7dbb83d8"
+      },
+      "ordinary_changes": [
+        "src/client/cl_cod1_keybinding.inc",
+        "src/client/client.h",
+        "src/game/bg_cod1_keybinding.h",
+        "src/game/g_cod1_player_lifetime.h",
+        "src/game/g_save.c",
+        "src/game/gsc_host/g_cod1_keybinding_host.inc",
+        "src/server/sv_game.c"
+      ],
+      "ordinary_denied": 44,
+      "ordinary_success": 12,
+      "ordinary_trace": "d3c8d4d8",
+      "original_cases": 9,
+      "original_refresh": 4,
+      "original_scans": 42711,
+      "pause": 1100,
+      "primed_unscoped_refused": true,
+      "queries": 6,
+      "states": 2,
+      "validations": 18,
+      "wire2": 24
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1225728,
+      "sha256": "fada78d7214802080f0669c88c612fd12579d8e5b7da02725face27e4eac7b00"
+    },
+    "internal_engine": {
+      "bytes": 2053632,
+      "sha256": "144d26ca01d88c8cb0f80da4b6351d5bcf63761a040470b752888ab2090bf4a1"
+    },
+    "reuse": "Seven targets rebuilt from 1942 pinned inputs. GAME ABI 85 and CGAME protocol 61 verified.",
+    "controlled": "Nine original cases across GAME, ENGINE and CGAME. Matched 42711 controlled scans. Preserved 12 positive and 44 negative calls. Added 16 accepted calls and 116 denials across two client states. Direct map passed the former action query and reached line 1206.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": true,
+    "map_start_returned": false,
+    "original_mission_fog_accepted": true,
+    "next": "Establish the R243 lifetime of a placed script model, especially through hide, waits and reuse. Check the subsequent record visit independently of the first ROOT error.",
+    "isolated_pathfinder": {
+      "status": "BINDING_PASSED_FLARE_MODEL_THREAD_REFUSED",
+      "checks": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "marker": {
+        "line": 2030,
+        "marker": "[GSC R77] start failed: line 1206: R243 thread target authority refused: no owned allocation; caller=maps/pathfinder::objectives slot=174 generation=1 [maps/pathfinder::objectives/4114]"
+      },
+      "game_observed": true,
+      "cgame_observed": true
+    }
   },
   "latest_map_binding_record_diagnostic": {
     "iteration": 580,
