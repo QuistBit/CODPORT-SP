@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 594,
+  "last_completed_development_iteration": 595,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 530,
+    "completed_iterations_since_anchor": 531,
     "next_full_training_window": [
       70,
       72
@@ -44,6 +44,15 @@
     "game_duration_cap_is_acceptance_rule": false
   },
   "last_full_training_attempt": {
+    "iteration": 595,
+    "experiment": "E0597",
+    "status": "TRAINING_VOICE_SCOPE_UNAVAILABLE",
+    "intended_scope": "Natural Training completion, us_intro briefing and initial Pathfinder original-script execution",
+    "actual_scope": "Training stock Start and objectives 1-3. Active objective 4. Seven course actors advanced past notification 15 to 24. DirectSound initialization failed. All three CGAME voice receives lacked an audio scope. Sound timeout ended the session. Neither briefing nor Pathfinder reached.",
+    "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+    "evidence": "evidence/iteration-0595/README.md"
+  },
+  "full_training_attempt_e0595": {
     "iteration": 593,
     "experiment": "E0595",
     "status": "TRAINING_COURSE_UPDATE_PRONE_REFUSED",
@@ -1086,6 +1095,127 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_natural_training_voice": {
+    "iteration": 595,
+    "experiment": "E0597",
+    "status": "TRAINING_VOICE_SCOPE_UNAVAILABLE",
+    "evidence": "evidence/iteration-0595/README.md",
+    "source_set": {
+      "bytes": 247062,
+      "sha256": "66d7d8f84208f508b52ba672c0aa5e038b9d8c2f660f68ee743e5d0ec51877b5"
+    },
+    "base": "E0596",
+    "modules": {
+      "WolfSP.exe": {
+        "bytes": 2054144,
+        "sha256": "66b4f8439b505cf9c110b1ad400ea41e5fb56e2dfef94e1c2ad921b3c335a2fe"
+      },
+      "cgamex86.dll": {
+        "bytes": 1230848,
+        "sha256": "bb31411a98f4c3ff9fa32d067703944702e1b339c8652cb014d94e730cc7ce67"
+      },
+      "qagamex86.dll": {
+        "bytes": 4534272,
+        "sha256": "65c12b8aa298387785e4f952ac1683769d112d0e6e4f050868b3a2cd26670008"
+      },
+      "uix86.dll": {
+        "bytes": 319488,
+        "sha256": "226b954f542a9e5aa9f5d9bc4725a5641fdb8d4a78c4e0159c75918c8fc04fb5"
+      }
+    },
+    "observed": {
+      "actual_timeout_tick_unknown": true,
+      "adjacent_client_snapshots": [
+        125850,
+        126000
+      ],
+      "cg_receive_line_owner_generation_sequence_time_scope": [
+        [
+          1635,
+          199,
+          228,
+          2,
+          4034,
+          0
+        ],
+        [
+          3163,
+          223,
+          1,
+          95,
+          49754,
+          0
+        ],
+        [
+          3369,
+          199,
+          228,
+          99,
+          54833,
+          0
+        ]
+      ],
+      "completed_voices": 0,
+      "direct_sound_init_failed_line": 115,
+      "first_elapsed_limit": 122000,
+      "private_pcm_callback_present": false,
+      "session_dropped": true,
+      "timeout_line": 6686,
+      "timeout_owner_not_logged": true,
+      "voice_start_line_owner_tick_sequence_alias": [
+        [
+          1634,
+          199,
+          4000,
+          2,
+          "training_foley_start1"
+        ],
+        [
+          3157,
+          223,
+          49700,
+          95,
+          "training_elder1"
+        ]
+      ]
+    },
+    "placed_actors": 7,
+    "landings": 21,
+    "observer_targets": {
+      "cgame": {
+        "local_inputs": 263,
+        "revision_aware_inputs": {
+          "bytes": 32786,
+          "sha256": "80026fa61f65580c56f5a1a8c28ce733420ac22385e430486a08e88e4f89cef2"
+        },
+        "tu": 33,
+        "warnings": 3
+      },
+      "ui": {
+        "local_inputs": 21,
+        "revision_aware_inputs": {
+          "bytes": 2429,
+          "sha256": "1715c49ab1d1c71136955a9dbd96d03dd0fe16101c283dcd92d07141977ac804"
+        },
+        "tu": 10,
+        "warnings": 0
+      }
+    },
+    "full_campaign_attempt": true,
+    "new_live_attempt": true,
+    "training_pass": false,
+    "briefing": false,
+    "pathfinder_main": false,
+    "active_src_changed": false,
+    "checks": {
+      "mesa_inputs_unchanged": true,
+      "original_assets_unchanged": true,
+      "original_runtime_unchanged": true,
+      "runtime_unchanged": true,
+      "steam_inputs_unchanged": true
+    },
+    "next": "Restore the separate E0331 committed mixer sink on the current ENGINE for the VPS. Reuse verified GAME, CGAME and UI inputs. Retest an ordinary route after real audio initialization."
   },
   "latest_course_combined": {
     "iteration": 594,

@@ -1,0 +1,598 @@
+{
+  "active_src": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "briefing": false,
+  "candidate_build": "iteration-0594",
+  "checks": {
+    "mesa_inputs_unchanged": true,
+    "original_assets_unchanged": true,
+    "original_runtime_unchanged": true,
+    "runtime_unchanged": true,
+    "steam_inputs_unchanged": true
+  },
+  "completed_training": false,
+  "course_goal_reached": false,
+  "down_ladder_event_actors": 7,
+  "driver_outputs": 10,
+  "experiment": "E0597",
+  "failed": {
+    "actual_timeout_tick_unknown": true,
+    "adjacent_client_snapshots": [
+      125850,
+      126000
+    ],
+    "cg_receive_line_owner_generation_sequence_time_scope": [
+      [
+        1635,
+        199,
+        228,
+        2,
+        4034,
+        0
+      ],
+      [
+        3163,
+        223,
+        1,
+        95,
+        49754,
+        0
+      ],
+      [
+        3369,
+        199,
+        228,
+        99,
+        54833,
+        0
+      ]
+    ],
+    "completed_voices": 0,
+    "direct_sound_init_failed_line": 115,
+    "first_elapsed_limit": 122000,
+    "private_pcm_callback_present": false,
+    "session_dropped": true,
+    "timeout_line": 6686,
+    "timeout_owner_not_logged": true,
+    "voice_start_line_owner_tick_sequence_alias": [
+      [
+        1634,
+        199,
+        4000,
+        2,
+        "training_foley_start1"
+      ],
+      [
+        3157,
+        223,
+        49700,
+        95,
+        "training_elder1"
+      ]
+    ]
+  },
+  "input_rechecks": {
+    "after_route_failure": true,
+    "last_client_snapshot": 331650,
+    "last_player_seq": 459,
+    "objective4_state": 4
+  },
+  "landings": 21,
+  "maps": [
+    "training"
+  ],
+  "module_observations": 3,
+  "original_roots": {
+    "maps/pathfinder.gsc": "7d42c29df4d94e5801984a5c0bf31f039bf31c03145d6e120b21a4164a36a984",
+    "maps/training.gsc": "bb86a2a21f3fa39c8e53ecc59d47c099095a719aa11e59c56d7f87eb24170315",
+    "maps/us_intro.gsc": "1222726988daba6ecf3847db961a51f5241211ed62daac593ec2f7a40834c894"
+  },
+  "parent": "97bfe2b047816b3f583d3c2001270b6ea9f8a277",
+  "pathfinder": false,
+  "performance_measured": false,
+  "placed_course_actors": [
+    {
+      "dive_starts": [
+        3611,
+        3792,
+        3946
+      ],
+      "generation": 1,
+      "key_notifications": {
+        "15": [
+          4191,
+          67400
+        ],
+        "16": [
+          4648,
+          77900
+        ],
+        "17": [
+          4990,
+          86350
+        ],
+        "21": [
+          5506,
+          98050
+        ],
+        "24": [
+          5850,
+          103250
+        ]
+      },
+      "ladder_down": [
+        5566
+      ],
+      "landings": [
+        3730,
+        3867,
+        4014
+      ],
+      "placed": 1473,
+      "route_count": 19,
+      "slot": 141
+    },
+    {
+      "dive_starts": [
+        3757,
+        3896,
+        4064
+      ],
+      "generation": 1,
+      "key_notifications": {
+        "15": [
+          4297,
+          69550
+        ],
+        "16": [
+          4723,
+          80050
+        ],
+        "17": [
+          5071,
+          88500
+        ],
+        "21": [
+          5678,
+          100900
+        ],
+        "24": [
+          5965,
+          106250
+        ]
+      },
+      "ladder_down": [
+        5746
+      ],
+      "landings": [
+        3816,
+        3966,
+        4171
+      ],
+      "placed": 1477,
+      "route_count": 19,
+      "slot": 220
+    },
+    {
+      "dive_starts": [
+        3729,
+        3850,
+        4012
+      ],
+      "generation": 1,
+      "key_notifications": {
+        "15": [
+          4279,
+          69400
+        ],
+        "16": [
+          4721,
+          79900
+        ],
+        "17": [
+          5069,
+          88350
+        ],
+        "21": [
+          5658,
+          100800
+        ],
+        "24": [
+          5939,
+          104900
+        ]
+      },
+      "ladder_down": [
+        5740
+      ],
+      "landings": [
+        3805,
+        3953,
+        4141
+      ],
+      "placed": 1471,
+      "route_count": 19,
+      "slot": 221
+    },
+    {
+      "dive_starts": [
+        3631,
+        3804,
+        3959
+      ],
+      "generation": 1,
+      "key_notifications": {
+        "15": [
+          4198,
+          67800
+        ],
+        "16": [
+          4682,
+          78300
+        ],
+        "17": [
+          5030,
+          86750
+        ],
+        "21": [
+          5527,
+          98300
+        ],
+        "24": [
+          5806,
+          102400
+        ]
+      },
+      "ladder_down": [
+        5585
+      ],
+      "landings": [
+        3737,
+        3892,
+        4060
+      ],
+      "placed": 1481,
+      "route_count": 19,
+      "slot": 222
+    },
+    {
+      "dive_starts": [
+        3734,
+        3873,
+        4057
+      ],
+      "generation": 1,
+      "key_notifications": {
+        "15": [
+          4259,
+          69250
+        ],
+        "16": [
+          4719,
+          79750
+        ],
+        "17": [
+          5067,
+          88200
+        ],
+        "21": [
+          5619,
+          100100
+        ],
+        "24": [
+          5865,
+          104150
+        ]
+      },
+      "ladder_down": [
+        5655
+      ],
+      "landings": [
+        3811,
+        3960,
+        4168
+      ],
+      "placed": 1469,
+      "route_count": 19,
+      "slot": 223
+    },
+    {
+      "dive_starts": [
+        3788,
+        3950,
+        4149
+      ],
+      "generation": 1,
+      "key_notifications": {
+        "15": [
+          4300,
+          70650
+        ],
+        "16": [
+          4809,
+          81150
+        ],
+        "17": [
+          5153,
+          89600
+        ],
+        "21": [
+          5718,
+          101350
+        ],
+        "24": [
+          5984,
+          106600
+        ]
+      },
+      "ladder_down": [
+        5768
+      ],
+      "landings": [
+        3844,
+        4019,
+        4204
+      ],
+      "placed": 1475,
+      "route_count": 19,
+      "slot": 224
+    },
+    {
+      "dive_starts": [
+        3653,
+        3813,
+        3968
+      ],
+      "generation": 1,
+      "key_notifications": {
+        "15": [
+          4202,
+          67950
+        ],
+        "16": [
+          4684,
+          78450
+        ],
+        "17": [
+          5048,
+          86900
+        ],
+        "21": [
+          5531,
+          98450
+        ],
+        "24": [
+          5857,
+          103850
+        ]
+      },
+      "ladder_down": [
+        5605
+      ],
+      "landings": [
+        3758,
+        3897,
+        4065
+      ],
+      "placed": 1479,
+      "route_count": 19,
+      "slot": 225
+    }
+  ],
+  "previous_update_prone_refusal_repeated": false,
+  "private_hashes": {
+    "console.log": {
+      "bytes": 770239,
+      "sha256": "854dc296bed88f11c5f3472f34ffce238dc4352e719a3d2532877746309461f1"
+    },
+    "driver-course-check.err": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "driver-course-check.txt": {
+      "bytes": 212,
+      "sha256": "2d93245c479da650e6726818dde0df6357b3be218c148386219e3249a434d825"
+    },
+    "driver-course-forward.err": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "driver-course-forward.txt": {
+      "bytes": 422,
+      "sha256": "1fef9924140eccb5ceb0492e67cf78efa26fd63a5ff68a263a96e2d8ed96d595"
+    },
+    "driver-course-landing.err": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "driver-course-landing.txt": {
+      "bytes": 1268,
+      "sha256": "d0f14cd4144c7da3698e9b9a6d684279547f4dc9bde5238719771545a3f98ff4"
+    },
+    "driver-course-verify.err": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "driver-course-verify.txt": {
+      "bytes": 211,
+      "sha256": "9ea141751da32c95da771e134ebebc17bc79f1951e299ae2cfa793e15c6a2c26"
+    },
+    "driver-first.err": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "driver-first.txt": {
+      "bytes": 138,
+      "sha256": "fa6404b5ce54694e8140d3cc428df7ac0240c7a49756699fe699147d5f9c61a5"
+    },
+    "e0597-natural-course-course.log": {
+      "bytes": 55936,
+      "sha256": "1ae4b9b62655a3ff83beed47975d1779a62ec7dabc1094b165c26490830c1114"
+    },
+    "e0597-natural-course-gate.log": {
+      "bytes": 14996,
+      "sha256": "c6a5da395779ae41e4ec56e2ae5f41c4a68c77feaca4eea3d9116ef7bd9c7132"
+    },
+    "inputs.json": {
+      "bytes": 2609,
+      "sha256": "ea835284eaf75472f9a465d3e677745746f361f93b2d624972b22385913cfd38"
+    },
+    "plan.txt": {
+      "bytes": 6754,
+      "sha256": "f8abe009011c8145fc5a1bc2345a9fb4cfdfa36a42d7c84999abe2823e151701"
+    },
+    "report.json": {
+      "bytes": 34617,
+      "sha256": "85dbf7f4b52e41884c933a4a6707a5d85f602d554a393abe04a345e3f1947ca3"
+    },
+    "run.err": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "prone_clip_restarts_measured": false,
+  "reaped": true,
+  "retirement_not_observed": true,
+  "runtime_inputs": {
+    "WolfSP.exe": {
+      "bytes": 2054144,
+      "sha256": "66b4f8439b505cf9c110b1ad400ea41e5fb56e2dfef94e1c2ad921b3c335a2fe"
+    },
+    "cgamex86.dll": {
+      "bytes": 1230848,
+      "sha256": "bb31411a98f4c3ff9fa32d067703944702e1b339c8652cb014d94e730cc7ce67"
+    },
+    "qagamex86.dll": {
+      "bytes": 4534272,
+      "sha256": "65c12b8aa298387785e4f952ac1683769d112d0e6e4f050868b3a2cd26670008"
+    },
+    "uix86.dll": {
+      "bytes": 319488,
+      "sha256": "226b954f542a9e5aa9f5d9bc4725a5641fdb8d4a78c4e0159c75918c8fc04fb5"
+    }
+  },
+  "source_set": {
+    "bytes": 247062,
+    "sha256": "66d7d8f84208f508b52ba672c0aa5e038b9d8c2f660f68ee743e5d0ec51877b5"
+  },
+  "starts": [
+    [
+      1464,
+      950
+    ]
+  ],
+  "states": {
+    "1": [
+      [
+        1612,
+        1,
+        4
+      ],
+      [
+        2596,
+        58,
+        3
+      ]
+    ],
+    "10": [
+      [
+        1621,
+        1,
+        1
+      ]
+    ],
+    "11": [
+      [
+        1622,
+        1,
+        1
+      ]
+    ],
+    "2": [
+      [
+        1613,
+        1,
+        1
+      ],
+      [
+        2597,
+        58,
+        4
+      ],
+      [
+        2865,
+        74,
+        3
+      ]
+    ],
+    "3": [
+      [
+        1614,
+        1,
+        1
+      ],
+      [
+        2866,
+        74,
+        4
+      ],
+      [
+        3147,
+        91,
+        3
+      ]
+    ],
+    "4": [
+      [
+        1615,
+        1,
+        1
+      ],
+      [
+        3148,
+        91,
+        4
+      ]
+    ],
+    "5": [
+      [
+        1616,
+        1,
+        1
+      ]
+    ],
+    "6": [
+      [
+        1617,
+        1,
+        1
+      ]
+    ],
+    "7": [
+      [
+        1618,
+        1,
+        1
+      ]
+    ],
+    "8": [
+      [
+        1619,
+        1,
+        1
+      ]
+    ],
+    "9": [
+      [
+        1620,
+        1,
+        1
+      ]
+    ]
+  },
+  "status": "TRAINING_VOICE_SCOPE_UNAVAILABLE",
+  "stock_buttons": [
+    1592
+  ],
+  "termination": "owned supervisor request",
+  "update_prone_calls_measured": false
+}
