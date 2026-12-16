@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0581. Связь с составной моделью доступна зарегистрированной встроенной кисти. После её установки сценарий впервые дошёл до запроса +activate в beacon_think. [E0581](../native-game-runtime/evidence/iteration-0579/README.md)
+
 E0580. Принадлежность состава различается для актёра и script_model. Обновление возможно до первого назначения основной модели. На карте следующий отказ в привязке дочерней кисти. [E0580](../native-game-runtime/evidence/iteration-0578/README.md)
 
 E0579. Первый animscripted у двух актёров карты передал команду 9 в общую очередь. В обоих случаях вернулся исходный scripted::init. [E0579](../native-game-runtime/evidence/iteration-0577/README.md)

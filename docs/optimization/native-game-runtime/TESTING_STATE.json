@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 578,
+  "last_completed_development_iteration": 579,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 514,
+    "completed_iterations_since_anchor": 515,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,20 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 579,
+    "experiment": "E0581",
+    "status": "BRUSH_ATTACH_PASSED_BEACON_BINDING_REFUSED_AND_RECORD_ERROR",
+    "map_loaded": true,
+    "original_script_started": true,
+    "loader_effect_seen": true,
+    "original_mission_fog_accepted": true,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "Pathfinder passed the hanging clip link and reached beacon_think. The +activate binding was refused. A subsequent record visit lost its owner before server shutdown.",
+    "evidence": "evidence/iteration-0579/ENTRY.json"
+  },
+  "pathfinder_start_e0580": {
     "iteration": 578,
     "experiment": "E0580",
     "status": "SCRIPT_PARTS_PASSED_BRUSH_LINK_REFUSED",
@@ -871,6 +885,223 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_map_brush_link": {
+    "iteration": 579,
+    "experiment": "E0581",
+    "status": "UNAPPLIED_MAP_BRUSH_LINK",
+    "evidence": "evidence/iteration-0579/README.md",
+    "base": "E0580",
+    "source_set": {
+      "bytes": 247062,
+      "sha256": "eb4d76ab950afd494e7ee29a002b97b891df17bd1c048c7a184449ac7dbb83d8"
+    },
+    "internal_game": {
+      "bytes": 4526592,
+      "sha256": "36257a203e2118ed8aeb9c3c2164733e3445aab434c1447ff73dec2a8d2ca083"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 6541312,
+          "sha256": "e741ef8e0d8cd1ca24b2f2a59b605b7c317b5be08137a3bad5c3033f15fb41af"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 6,
+          "C4102": 2070,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 662776,
+          "sha256": "cf0a5fc13543d4ba5a10e6ba49a7f57df4a032f3ae6042c45a1ae824409a2cc8"
+        },
+        "count": 753,
+        "inputs": {
+          "bytes": 123368,
+          "sha256": "96d09b7d86e9e2445cf40b62b796b8cd9b0987a1fa5d2f7fbf0643c7787e17ec"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 6832815,
+            "sha256": "8ee890ca307cbe3805c16031dfd4fcd15b9b27e924f626283e8d1ac2cfaad56d"
+          },
+          "gsc_session.obj": {
+            "bytes": 2843520,
+            "sha256": "1de6d47d378493bed595afc45bca4ce16a4312ef9f1570dc9293a287a0267b8f"
+          },
+          "map.obj": {
+            "bytes": 161668,
+            "sha256": "f0bae2e1cf7605f504cacffce72edbe24c11b0d17a7aef5afc3efd9238c771b1"
+          },
+          "probe.obj": {
+            "bytes": 8644575,
+            "sha256": "c5bb46ade2be17c40f407917d4bc17cfa33ce01b703b7b3258043be89d5cb553"
+          }
+        },
+        "output": {
+          "bytes": 5780,
+          "sha256": "28013d05db00a1a9ff27c6c402e2b58c37e83d5f583105f40cc1f9b270657c8b"
+        },
+        "warnings": 2085
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4527104,
+          "sha256": "587b476b60875b6296a2609ad11408c1b716d4fdad9f4aca6c7f14a658baab2b"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 6,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 660856,
+          "sha256": "b24cfa7072c4d9a16d746252ee6bcadf0021948bee865c57acfc9fe2477fcc36"
+        },
+        "count": 753,
+        "inputs": {
+          "bytes": 123368,
+          "sha256": "96d09b7d86e9e2445cf40b62b796b8cd9b0987a1fa5d2f7fbf0643c7787e17ec"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 2032729,
+            "sha256": "3ebc1ef15717092705a7a24581d6c5d74f94aca2add475999f91c682ddc176ec"
+          },
+          "gsc_session.obj": {
+            "bytes": 881393,
+            "sha256": "e561de6ad2952eaf1a64b8ec6b5c2b51a6e18d6db7d6625f828bad21fba043ba"
+          },
+          "map.obj": {
+            "bytes": 47387,
+            "sha256": "f305b61ed2c4074f7a7a74b2e01616a7aa95384f49ac21949bf5a7ee35b7f30a"
+          },
+          "probe.obj": {
+            "bytes": 2878868,
+            "sha256": "73e51dfd754585da62ffdb7a8ca60f29209b1c734d1044f9426e4a94aa0f6142"
+          }
+        },
+        "output": {
+          "bytes": 5780,
+          "sha256": "28013d05db00a1a9ff27c6c402e2b58c37e83d5f583105f40cc1f9b270657c8b"
+        },
+        "warnings": 2081
+      }
+    },
+    "observed": {
+      "brush_cases": 12,
+      "brush_denials": 33,
+      "brush_different_values": 166,
+      "brush_link_drifts": 9,
+      "brush_max_angle": 2.28881835938e-05,
+      "brush_max_local": 7.62939453125e-06,
+      "brush_max_position": 3.0517578125e-05,
+      "brush_name_queries": 10,
+      "brush_pose_queries": 44,
+      "brush_relinks": 48,
+      "brush_rows": 48,
+      "brush_thinks": 48,
+      "brush_tolerance": 0.0001,
+      "calls": 24,
+      "clips": {
+        "bytes": 1475285,
+        "cases": 24,
+        "reads": 263,
+        "sequence": "fffca0ec47a48f1350008efd79c4c5f38872ebc217e95258334282b158e0fe11",
+        "unique": 263
+      },
+      "instrumented_tu": 4,
+      "links": 128,
+      "nested_refusals": 3880,
+      "original_rows": 2256,
+      "other_game_objects": 57,
+      "refresh": 1940,
+      "registration_and_refresh_controls": 12,
+      "resolved": 544,
+      "scripted_errors": 12,
+      "scripted_success": 12,
+      "server_assets": {
+        "bytes": 258171,
+        "reads": 884,
+        "sequence": "91dd4154c62fd2e499ac149247d94874f88123dbd0893642434d3bdb27437465",
+        "unique": 40
+      },
+      "server_bones": 98,
+      "server_cache_hits": 4200,
+      "server_callback_drifts": 24,
+      "server_channels": 28200,
+      "server_different_rows": 28800,
+      "server_different_values": 97566,
+      "server_duplicate": 4,
+      "server_duplicate_rows": 1200,
+      "server_masks": 29400,
+      "server_matrix_queries": 28200,
+      "server_max_axis": 5.96046447754e-08,
+      "server_max_position": 2.86102294922e-06,
+      "server_names": 29400,
+      "server_parts": 3,
+      "server_rejections": 38,
+      "server_stale": 2100,
+      "server_tolerance": 1e-05,
+      "server_transfers": 308,
+      "server_variants": 300
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1225728,
+      "sha256": "9be274768aed2bff1dc6031041ce40556234f599bcda67bd2dadcc5627864dca"
+    },
+    "internal_engine": {
+      "bytes": 2053120,
+      "sha256": "5ced825baa3ad649fba3577810f9dcdaf09ec315154e97cf52785784395436bf"
+    },
+    "reuse": "Seven targets rebuilt from 1942 pinned inputs. GAME ABI 85 and CGAME protocol 61 verified.",
+    "controlled": "300 assemblies, 29400 bone rows, 48 mover visits and 33 rejection controls per build. Pathfinder reached beacon_think after linkto. Key binding refused, then the active record failed in the entity visit.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": true,
+    "map_start_returned": false,
+    "original_mission_fog_accepted": true,
+    "next": "Check ownership of the original client binding query, then the first script record visit in the same frame.",
+    "isolated_pathfinder": {
+      "status": "BRUSH_ATTACH_PASSED_BEACON_BINDING_REFUSED_AND_RECORD_ERROR",
+      "checks": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "marker": {
+        "line": 2026,
+        "marker": "[GSC R77] start failed: line 1119: getkeybinding query host refused: getkeybinding query invalid, stale or cancelled outside current fresh GAME owner [maps/pathfinder::beacon_think/4061]"
+      },
+      "game_observed": true,
+      "cgame_observed": false
+    }
   },
   "latest_map_script_parts": {
     "iteration": 578,
