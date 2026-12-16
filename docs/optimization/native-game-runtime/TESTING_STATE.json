@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 571,
+  "last_completed_development_iteration": 572,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 507,
+    "completed_iterations_since_anchor": 508,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,20 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 572,
+    "experiment": "E0574",
+    "status": "PLAYER_VISIBILITY_SCAN_RETURNED_THREAT_SCAN_REFUSED",
+    "map_loaded": true,
+    "original_script_started": true,
+    "loader_effect_seen": true,
+    "original_mission_fog_accepted": true,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "Visibility scan returned. First opposing participant in 6BA60 reaches the explicit pre-ranking hold before filters, scoring and spawn publication.",
+    "evidence": "evidence/iteration-0572/ENTRY.json"
+  },
+  "pathfinder_start_e0573": {
     "iteration": 571,
     "experiment": "E0573",
     "status": "MAP_VISIBILITY_ORDER_PASSED_CURRENT_PLAYER_EYES_REQUIRED",
@@ -773,6 +787,196 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_map_spawn_sight": {
+    "iteration": 572,
+    "experiment": "E0574",
+    "status": "UNAPPLIED_MAP_SPAWN_SIGHT",
+    "evidence": "evidence/iteration-0572/README.md",
+    "base": "E0573",
+    "source_set": {
+      "bytes": 246781,
+      "sha256": "4515dcfc211daed33452b3a9a7166f0e47e211b3dbf1420bb6fcd3be897a230a"
+    },
+    "internal_game": {
+      "bytes": 4501504,
+      "sha256": "a1f8b11aecb754ea9d7e0f3c7f8bee744b16a9d5fd54c50aa994e709a1c2f589"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 6498816,
+          "sha256": "4d3e0f1a322404b8322faf2519188ce73041d6cc71822e610489c8f05c3f229d"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 6,
+          "C4102": 2070,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 662776,
+          "sha256": "d35346d211d8b6b0d2e15fb30d06f0c726aa991f6a57e2b28d47637a60fed595"
+        },
+        "count": 750,
+        "inputs": {
+          "bytes": 122908,
+          "sha256": "e8200c29409d53733c521ef76d0079e074035e49821ef8df1290e82b50868c82"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 6823500,
+            "sha256": "239c0812a65ad689eb0509141b3198abffffc7bc73167c2a5954a13a6fc77ee2"
+          },
+          "gsc_session.obj": {
+            "bytes": 2831787,
+            "sha256": "88e7cba4a0f05a8d45120b1394cf93e20877b163468b04a8ffd552e90234a83d"
+          },
+          "map.obj": {
+            "bytes": 167910,
+            "sha256": "693d8bf9e78888f7b4af70525398853f90251e40fd6eafdfa9125e8a20e2d99d"
+          },
+          "probe.obj": {
+            "bytes": 8512647,
+            "sha256": "bfa38606f32d99095bc91551dab30d1485adfa8842495702e3ff91fd947f644c"
+          }
+        },
+        "output": {
+          "bytes": 1907,
+          "sha256": "1d496b8f4c0cae04cddeb6d15faf7786c4c40875ee44e89ef33f1410c894dd39"
+        },
+        "warnings": 2085
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4496896,
+          "sha256": "2c5e3576ca4dc2aa1588ea54b23668206aad75ea5efd62e4436a87c5aa1c28f9"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 6,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 660856,
+          "sha256": "e97ed5c978ab2c6d1c78eef1dcbf310da652887f85e469193ee7d0273ea616fa"
+        },
+        "count": 750,
+        "inputs": {
+          "bytes": 122908,
+          "sha256": "e8200c29409d53733c521ef76d0079e074035e49821ef8df1290e82b50868c82"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 2030571,
+            "sha256": "cf2eff9d1b956f4c6b5fae0c1cbe0b2b33005fa188054c0c07cb5d6b956e35d6"
+          },
+          "gsc_session.obj": {
+            "bytes": 878421,
+            "sha256": "30e9ecebdb626ef3ef0d80b5bde92b265fd16fc8457a1827f661ab550949b2db"
+          },
+          "map.obj": {
+            "bytes": 48863,
+            "sha256": "83a4f07ae45937884d340095b423e242b944c15f7f9d212d185db360159ac8fa"
+          },
+          "probe.obj": {
+            "bytes": 2832329,
+            "sha256": "962cffb2bb2d252e74c5f48d75482646b47d11fb4f183e3428e05a083b826467"
+          }
+        },
+        "output": {
+          "bytes": 1907,
+          "sha256": "1d496b8f4c0cae04cddeb6d15faf7786c4c40875ee44e89ef33f1410c894dd39"
+        },
+        "warnings": 2081
+      }
+    },
+    "observed": {
+      "cache": 238,
+      "calls": 4,
+      "clips": {
+        "bytes": 1505947,
+        "cases": 4,
+        "reads": 287,
+        "sequence": "5125458c385187cffd795e27f3b401a330b1e7cab237606e811457e9b3684cd5",
+        "unique": 265
+      },
+      "controlled": {
+        "blocked": 362,
+        "bypass": 480,
+        "goal": 384,
+        "lean": 854,
+        "query": 733,
+        "rejected": 1699,
+        "rows": 2432,
+        "success": 371,
+        "visible": 811,
+        "wrap": 239
+      },
+      "descriptors": "controlled registration, real xmodel and parts",
+      "fs_drifts": 80,
+      "instrumented_tu": 4,
+      "negatives": 92,
+      "other_game_objects": 57,
+      "retail": 2432,
+      "risk": "The Sessions return controlled placed INIT. Injected intake, issuance and fog. Raw ENGINE results enter the numeric comparison only. The production physical query, actor targets, threat ranking and later MAIN are outside this evidence.",
+      "selected": "returned dynamic INIT player observation and geometric culling"
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1225728,
+      "sha256": "3625f5552f5c8f8fde859d93cb4c2ca23072934c1f539eadf35999a5e406f776"
+    },
+    "internal_engine": {
+      "bytes": 2052096,
+      "sha256": "165ca404ab7b763c01cb44ddc987f434d105cc9002d5dc9c353f65394fb69de1"
+    },
+    "reuse": "Six E0550 target input sets and three paired binary hashes verified.",
+    "controlled": "2432 actual GAME vectors with controlled head matrix and ENGINE results, 238 cache pairs, 4 map Sessions per build, 92 denials, identical normal and ASan outputs.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": true,
+    "map_start_returned": false,
+    "original_mission_fog_accepted": true,
+    "next": "Restore real 6BA60 filters and 6B6B0 ownership and score for the selected opponent. Keep raw point sight separate.",
+    "isolated_pathfinder": {
+      "status": "PLAYER_VISIBILITY_SCAN_RETURNED_THREAT_SCAN_REFUSED",
+      "checks": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "marker": {
+        "line": 2024,
+        "marker": "[GSC R77] start failed: line 1368: actor-spawner prepare: spawn native6BA60 hostile ranking6B6B0 remains unsupported [maps/pathfinder::chess/4215]"
+      },
+      "game_observed": true,
+      "cgame_observed": true
+    }
   },
   "latest_visibility_order": {
     "iteration": 571,
