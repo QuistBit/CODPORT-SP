@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 570,
+  "last_completed_development_iteration": 571,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 506,
+    "completed_iterations_since_anchor": 507,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,20 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 571,
+    "experiment": "E0573",
+    "status": "MAP_VISIBILITY_ORDER_PASSED_CURRENT_PLAYER_EYES_REQUIRED",
+    "map_loaded": true,
+    "original_script_started": true,
+    "loader_effect_seen": true,
+    "original_mission_fog_accepted": true,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "The first ordered check at GAME time 1150 needs the spawning actor and player eyes before visibility can be decided.",
+    "evidence": "evidence/iteration-0571/ENTRY.json"
+  },
+  "pathfinder_start_e0572": {
     "iteration": 570,
     "experiment": "E0572",
     "status": "MAP_SPAWN_CLOCK_PASSED_HOSTILE_PERCEPTION_REQUIRED",
@@ -759,6 +773,163 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_visibility_order": {
+    "iteration": 571,
+    "experiment": "E0573",
+    "status": "UNAPPLIED_VISIBILITY_ORDER",
+    "evidence": "evidence/iteration-0571/README.md",
+    "base": "E0572",
+    "source_set": {
+      "bytes": 246640,
+      "sha256": "9e74fb03a0e542b8b1a50c0409dce184ce8a7ebec3b5b3bf97bb593b3a80c3be"
+    },
+    "internal_game": {
+      "bytes": 4493824,
+      "sha256": "e0cbb1c49d619adf34f3f5f2c6ea2d38809b150d0f980966e016e0b89b8b18c9"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 5259776,
+          "sha256": "e777b65f5d5f7f956c701dff620dbae876b6f1b4a596133d004cd3e7d8c61deb"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 2,
+          "C4102": 2070,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 661246,
+          "sha256": "8cebf0fba521236c082345aa09389e75e2b705fb932e560db298092e6b44a250"
+        },
+        "count": 427,
+        "inputs": {
+          "bytes": 69131,
+          "sha256": "80cccd928b70826956edf92dff238a8ec32c91394c329e757b353c278d95cb6d"
+        },
+        "objects": {
+          "probe.obj": {
+            "bytes": 8217336,
+            "sha256": "47b37aea00ae5ce7198e54f96a4ccc6d2fa8d317803a0323e0139a2bd8d247ba"
+          }
+        },
+        "output": {
+          "bytes": 109,
+          "sha256": "75d958efd50547c132f14d4d16367de84830f173e640dc6117e0aa5afcf87814"
+        },
+        "warnings": 2081
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4424704,
+          "sha256": "6044f5492c91872654932ef96b04216b1907b7b2df49de175a9d3a4ddfa0d5fd"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 2,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 659326,
+          "sha256": "756747f0b1f08a13cdb058f2ee533b49530a424fa08f1dda25d382e10492985d"
+        },
+        "count": 427,
+        "inputs": {
+          "bytes": 69131,
+          "sha256": "80cccd928b70826956edf92dff238a8ec32c91394c329e757b353c278d95cb6d"
+        },
+        "objects": {
+          "probe.obj": {
+            "bytes": 2710761,
+            "sha256": "646cacebfeb77397fd02e88c18766885396e6b9370eeb15d367915b73af25c66"
+          }
+        },
+        "output": {
+          "bytes": 109,
+          "sha256": "75d958efd50547c132f14d4d16367de84830f173e640dc6117e0aa5afcf87814"
+        },
+        "warnings": 2077
+      }
+    },
+    "observed": {
+      "calls": 1944,
+      "drift": 7203,
+      "instrumented_tu": 1,
+      "original": {
+        "calls": 6196,
+        "changed": 667,
+        "exhausted": 915,
+        "largest": 35,
+        "neutral": 648,
+        "ranked": 22452,
+        "samples": 1944,
+        "skipped": 7902,
+        "sorts": 1218,
+        "ties": 15693,
+        "wrap": 227
+      },
+      "other_game_objects": 59,
+      "players": 688,
+      "retained_refusals": 1029,
+      "scope": "6AA70 private order and query budget. Controlled +F0 after original dispatch. No visibility decision or opponent ranking."
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1225728,
+      "sha256": "3625f5552f5c8f8fde859d93cb4c2ca23072934c1f539eadf35999a5e406f776"
+    },
+    "internal_engine": {
+      "bytes": 2052096,
+      "sha256": "165ca404ab7b763c01cb44ddc987f434d105cc9002d5dc9c353f65394fb69de1"
+    },
+    "reuse": "Six E0550 target input sets and three paired binary hashes verified.",
+    "controlled": "1944 original 6AA70 loops, 22452 priority words and 6196 query arguments. Identical order on both builds with 7203 owner drift checks each.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": true,
+    "map_start_returned": false,
+    "original_mission_fog_accepted": true,
+    "next": "Restore genuine player eye and observer head sources under the current map program and verify the 6A2B0 caller before ranking.",
+    "isolated_pathfinder": {
+      "status": "MAP_VISIBILITY_ORDER_PASSED_CURRENT_PLAYER_EYES_REQUIRED",
+      "checks": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "marker": {
+        "line": 2026,
+        "marker": "[GSC R77] start failed: line 1368: actor-spawner prepare: spawn native6A2B0 eye query required: observer=536 target=0 kind=2 index=1 due=1/1 now=1150 [maps/pathfinder::chess/4215]"
+      },
+      "game_observed": true,
+      "cgame_observed": true
+    }
   },
   "latest_map_spawn_clock": {
     "iteration": 570,

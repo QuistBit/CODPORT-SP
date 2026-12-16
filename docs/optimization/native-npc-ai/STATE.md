@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0573. Порядок обращений к 6A2B0 восстановлен. В первом запросе предстоит проверить актёра и игрока. [E0573](../native-game-runtime/evidence/iteration-0571/README.md)
+
 E0572. Вход динамического актёра в состояние 4 достигнут. На первом противнике требуется 6A2B0. [E0572](../native-game-runtime/evidence/iteration-0570/README.md)
 
 E0571. Поле model читает назначенную запись актёра. Завершена начальная процедура созданного актёра, передача контроллеру прерывается. [E0571](../native-game-runtime/evidence/iteration-0569/README.md)
