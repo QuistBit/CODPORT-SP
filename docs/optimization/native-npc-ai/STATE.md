@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0579. Первый animscripted у двух актёров карты передал команду 9 в общую очередь. В обоих случаях вернулся исходный scripted::init. [E0579](../native-game-runtime/evidence/iteration-0577/README.md)
+
 E0578. Проверка команды узлов и запроса тега выбрана по методу выполняемой инструкции. Проверены 136 повторных выдач слота. В прямой карте получен отказ следующей подсистемы animscripted. [E0578](../native-game-runtime/evidence/iteration-0576/README.md)
 
 E0577. Выбор проверки узлов по признаку born ошибочен при повторном использовании слота. У владельца 536.50 занята строка 1. Отказ до обработки команды. [E0577](../native-game-runtime/evidence/iteration-0575/README.md)

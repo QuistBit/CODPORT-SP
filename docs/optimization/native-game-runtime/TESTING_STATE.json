@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 576,
+  "last_completed_development_iteration": 577,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 512,
+    "completed_iterations_since_anchor": 513,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,20 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 577,
+    "experiment": "E0579",
+    "status": "TWO_SCRIPTED_INITS_RETURNED_SCRIPT_MODEL_DETACH_ALL_REFUSED",
+    "map_loaded": true,
+    "original_script_started": true,
+    "loader_effect_seen": true,
+    "original_mission_fog_accepted": true,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "The character utility called detachAll on a script_model before assigning its appearance. A native Actor-only check rejected the method on line 29.",
+    "evidence": "evidence/iteration-0577/ENTRY.json"
+  },
+  "pathfinder_start_e0578": {
     "iteration": 576,
     "experiment": "E0578",
     "status": "TAG_READS_PASSED_SCRIPTED_PREFIX_REFUSED",
@@ -843,6 +857,194 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_map_scripted_prefix": {
+    "iteration": 577,
+    "experiment": "E0579",
+    "status": "UNAPPLIED_MAP_SCRIPTED_PREFIX",
+    "evidence": "evidence/iteration-0577/README.md",
+    "base": "E0578",
+    "source_set": {
+      "bytes": 246921,
+      "sha256": "577a0d6b3bd722aaaf4ac5e697b8097988f47001a2910c0e2ebf7f571e3d353b"
+    },
+    "internal_game": {
+      "bytes": 4521984,
+      "sha256": "27d1f16e5c0c92aeee88dbc8adb4afdde25f0b011c8cb65f8532238c018547c8"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 6523392,
+          "sha256": "13654d7578b1eac661734692e68fba5e329995e66fa36285b74c99cbecc40f7a"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 6,
+          "C4102": 2070,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 662776,
+          "sha256": "47c94c9c11a4fe37a3f374fc9ef6dc1253d8fdfd95a08b96bac3911c7109d2b5"
+        },
+        "count": 751,
+        "inputs": {
+          "bytes": 123076,
+          "sha256": "31dece60a21cf2d0d88b17cf3aa1deb7de563b7dcaa7d9dae996e3c960f250b4"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 6832815,
+            "sha256": "915e8160eba5243c5441eab3c1779e048ebf711dcc516c679efa55b3179c1846"
+          },
+          "gsc_session.obj": {
+            "bytes": 2843520,
+            "sha256": "c34c671cca962da7b559ef8fd1e902588a953da9a6f56a2e4267e3f0ed612310"
+          },
+          "map.obj": {
+            "bytes": 162630,
+            "sha256": "c5738c01acf5fb0c4f3c9af1140b34d72550990708781c2b239d4ad748973900"
+          },
+          "probe.obj": {
+            "bytes": 8568439,
+            "sha256": "9084b1813d3abe5c5a6b3cee9d628e79c35415b60de5207d6f052deb6078ac79"
+          }
+        },
+        "output": {
+          "bytes": 53243,
+          "sha256": "1c686e2e7acf74bb78e03d03960319ba5793c3335ec7fe953dd7fdcf07fc4c1b"
+        },
+        "warnings": 2085
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4514816,
+          "sha256": "acf6f281dfba6f6fc8c0bbc1b3e16148cb81460574137693d00029596a53496b"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 6,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 660856,
+          "sha256": "248a3cb9750cfb3fc6fff6a2e08e50ccc18620526882dcddb5c834ee126e4f51"
+        },
+        "count": 751,
+        "inputs": {
+          "bytes": 123076,
+          "sha256": "31dece60a21cf2d0d88b17cf3aa1deb7de563b7dcaa7d9dae996e3c960f250b4"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 2032729,
+            "sha256": "91ae2823c80a010723603930920e91cb21da4205da41041510a6db5014a5fa84"
+          },
+          "gsc_session.obj": {
+            "bytes": 881393,
+            "sha256": "58f8370ee4a5315a5bfd0ad662864cd85252b5fa415e77354aa3b9434df9112b"
+          },
+          "map.obj": {
+            "bytes": 47375,
+            "sha256": "76a4c6378bf91b923f8a3a6ee4b99a27019cefa736641f090c86b284ccfee405"
+          },
+          "probe.obj": {
+            "bytes": 2851505,
+            "sha256": "2b759836bea74c12b15bb2d8832b49439a5e3f6ca2b5f4921cdeb8db256c02fc"
+          }
+        },
+        "output": {
+          "bytes": 53243,
+          "sha256": "1c686e2e7acf74bb78e03d03960319ba5793c3335ec7fe953dd7fdcf07fc4c1b"
+        },
+        "warnings": 2081
+      }
+    },
+    "observed": {
+      "calls": 96,
+      "clips": {
+        "bytes": 1478596,
+        "cases": 96,
+        "reads": 265,
+        "sequence": "450b8ae60e888223656c2e26d95bc437fd4d2e9d8109cbc2017d68b5f9fbfc87",
+        "unique": 265
+      },
+      "confirmed_views": 32,
+      "controlled_factory_completion": true,
+      "first_commits": 32,
+      "forced_callback_changes": 40,
+      "historical_native_cases": 9,
+      "instrumented_tu": 4,
+      "model_rows": 48,
+      "original_init_fields_verified": 28,
+      "other_game_objects": 57,
+      "precommit_refusals": 64,
+      "prior_tokens_denied": 71,
+      "queue_control": "iteration-0403/ORIGINAL.json",
+      "queue_denials": 4,
+      "queue_pushes": 24,
+      "queue_replacements": 4,
+      "repeat_refusals_after_commit": 4,
+      "retired": 4,
+      "substituted_requests_denied": 624,
+      "views": 72
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1225728,
+      "sha256": "3625f5552f5c8f8fde859d93cb4c2ca23072934c1f539eadf35999a5e406f776"
+    },
+    "internal_engine": {
+      "bytes": 2052096,
+      "sha256": "165ca404ab7b763c01cb44ddc987f434d105cc9002d5dc9c353f65394fb69de1"
+    },
+    "reuse": "Six E0550 target input sets and three paired binary hashes verified.",
+    "controlled": "96 sessions per build, 32 committed prefixes including 4 zero admissions and 4 replacements. Two live Actor calls returned from the original scripted init before the original chess marker and a later objective thread.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": true,
+    "map_start_returned": false,
+    "original_mission_fog_accepted": true,
+    "next": "Verify entity attachment ownership in the model path, beginning with detachAll before a model is assigned.",
+    "isolated_pathfinder": {
+      "status": "TWO_SCRIPTED_INITS_RETURNED_SCRIPT_MODEL_DETACH_ALL_REFUSED",
+      "checks": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "marker": {
+        "line": 2030,
+        "marker": "[GSC R77] start failed: line 29: native entity method refused: actor script method requires a hidden native-data actor in a ready map [character/_utility::new/10369] [maps/pathfinder::hanging_treeguy/4100]"
+      },
+      "game_observed": true,
+      "cgame_observed": true
+    }
   },
   "latest_map_look_method": {
     "iteration": 576,

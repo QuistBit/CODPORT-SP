@@ -1,5 +1,7 @@
 # Задачи Native NPC & AI Architecture Restoration
 
+**После E0579.** Восстановить обработку detachAll у другой сущности через её собственное состояние. Сохранить отдельные проверки MAIN, замены клипа и освобождения. [E0579](../native-game-runtime/evidence/iteration-0577/README.md)
+
 **После E0578.** Проверить приём команды animscripted в реальном сеансе карты, от очереди до владения записью и деревом. [E0578](../native-game-runtime/evidence/iteration-0576/README.md)
 
 **После E0577.** Сохранить проверку владельца script_model, направить запрос актёра по типу операции и проверить смену поколения на том же слоте. [E0577](../native-game-runtime/evidence/iteration-0575/README.md)
