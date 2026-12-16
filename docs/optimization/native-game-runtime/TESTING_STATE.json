@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 569,
+  "last_completed_development_iteration": 570,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 505,
+    "completed_iterations_since_anchor": 506,
     "next_full_training_window": [
       70,
       72
@@ -64,6 +64,20 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "latest_pathfinder_start": {
+    "iteration": 570,
+    "experiment": "E0572",
+    "status": "MAP_SPAWN_CLOCK_PASSED_HOSTILE_PERCEPTION_REQUIRED",
+    "map_loaded": true,
+    "original_script_started": true,
+    "loader_effect_seen": true,
+    "original_mission_fog_accepted": true,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "blocker": "The original spawn reached native6AA70 after controller entry and peer inheritance. Its opposite-team branch still requires native6A2B0.",
+    "evidence": "evidence/iteration-0570/ENTRY.json"
+  },
+  "pathfinder_start_e0571": {
     "iteration": 569,
     "experiment": "E0571",
     "status": "ACTOR_MODEL_READ_PASSED_SPAWN_CONTROLLER_BEGIN_REFUSED",
@@ -745,6 +759,192 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_map_spawn_clock": {
+    "iteration": 570,
+    "experiment": "E0572",
+    "status": "UNAPPLIED_MAP_SPAWN_CLOCK",
+    "evidence": "evidence/iteration-0570/README.md",
+    "base": "E0571",
+    "source_set": {
+      "bytes": 246640,
+      "sha256": "47d979240356aaeb20fe8ec501ebd0fbbad9f69d5b034466ff8af72191ec66fb"
+    },
+    "internal_game": {
+      "bytes": 4491264,
+      "sha256": "5572e9848c82265f3c7d04a02b99c977e1afa1bdab2803d5485456ae23b125af"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 6460928,
+          "sha256": "99fb63a6fbe247355a287f2c6247b6110ff8ba4a19a70f67b0c4ecd41da20382"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 6,
+          "C4102": 2070,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 662776,
+          "sha256": "f18cae3c454e2542540dad548a23674ebadbdd7c00465c72b4849cc5ad82cf65"
+        },
+        "count": 749,
+        "inputs": {
+          "bytes": 122738,
+          "sha256": "1e3e6a19c9cd65144be98259aed98f2cba17f7c4be1700cc60413d652f6b2b13"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 6823500,
+            "sha256": "5cc9042b74646433cb033c85b147ecaa13fb24a0d155c9a23705b9d6b4f203a1"
+          },
+          "gsc_session.obj": {
+            "bytes": 2831787,
+            "sha256": "9b18c0ce0ad8ca1e90e4e02d1a51fedfb96442004cb9644099481707d702b85c"
+          },
+          "map.obj": {
+            "bytes": 167974,
+            "sha256": "e864d8c17e00613503f45218eff79b6909591e2fed51e3f4cba950fe32bca0dc"
+          },
+          "probe.obj": {
+            "bytes": 8381142,
+            "sha256": "7756134a99865da43f3a50aa7f186c9570db9f6f2386af42135c5e756d859e74"
+          }
+        },
+        "output": {
+          "bytes": 40296,
+          "sha256": "4db180c50f6a7b9edaf13800821579a4073dad18dcfb3bf16c0fe079ff2aec74"
+        },
+        "warnings": 2085
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4474368,
+          "sha256": "131477f0634bb3ddc40d1a4e6ba6a1ed4640aa03ccbf48dc3880b8c436e568dd"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 6,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "compile": {
+          "bytes": 660849,
+          "sha256": "bffa091f8b17ff36ea716230eb1a7022314a8b220acd6b74dcf6bfcfc5d7890d"
+        },
+        "count": 749,
+        "inputs": {
+          "bytes": 122738,
+          "sha256": "1e3e6a19c9cd65144be98259aed98f2cba17f7c4be1700cc60413d652f6b2b13"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 2030571,
+            "sha256": "1293a377c9122f8ee3ff8d29545e612adf2c7a1ea67dea4cbedf80d42084da82"
+          },
+          "gsc_session.obj": {
+            "bytes": 878421,
+            "sha256": "fb14a4778bf19746ade68e5572c00dc1dce9b68218deb4e581ac092caba09362"
+          },
+          "map.obj": {
+            "bytes": 48847,
+            "sha256": "2b5d8b4a3e7e3d8f4afb0fe5a64af305d64faaf6f2fee2925b6f289aaa8b69af"
+          },
+          "probe.obj": {
+            "bytes": 2779387,
+            "sha256": "4e05a295e82596807f186279ab32da7d15a56c46bce2104bfedbdc78e59ff008"
+          }
+        },
+        "output": {
+          "bytes": 40296,
+          "sha256": "4db180c50f6a7b9edaf13800821579a4073dad18dcfb3bf16c0fe079ff2aec74"
+        },
+        "warnings": 2081
+      }
+    },
+    "observed": {
+      "calls": 128,
+      "clips": {
+        "bytes": 1475285,
+        "cases": 128,
+        "reads": 263,
+        "sequence": "fffca0ec47a48f1350008efd79c4c5f38872ebc217e95258334282b158e0fe11",
+        "unique": 263
+      },
+      "instrumented_tu": 4,
+      "other_game_objects": 57,
+      "per_build": {
+        "clocks": 40,
+        "drift": 40,
+        "issued": 608,
+        "protected": 464,
+        "reads": 160,
+        "refused": 88,
+        "retired": 4,
+        "timers": 40,
+        "with_model": 20
+      },
+      "retail": 180,
+      "risk": "The Sessions return controlled placed INIT. Only the intake and issued dynamic authority are substituted at the controller seam. The two later entity stores are checked on original GAME only. No peer, Think2 or frame proof.",
+      "selected": "returned dynamic INIT controller metadata only",
+      "synthetic_model_records": true
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1225728,
+      "sha256": "3625f5552f5c8f8fde859d93cb4c2ca23072934c1f539eadf35999a5e406f776"
+    },
+    "internal_engine": {
+      "bytes": 2052096,
+      "sha256": "165ca404ab7b763c01cb44ddc987f434d105cc9002d5dc9c353f65394fb69de1"
+    },
+    "reuse": "Six E0550 target input sets and three paired binary hashes verified.",
+    "controlled": "180 original post-INIT state-4 traces. Per build 128 Sessions, 40 initial clock selections, 88 denials, 40 drifts, 4 retirements and 464 protected calls.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": true,
+    "map_start_returned": false,
+    "original_mission_fog_accepted": true,
+    "next": "Trace the first opposing Sentient and restore the actual initial perception branch before considering ranking.",
+    "isolated_pathfinder": {
+      "status": "MAP_SPAWN_CLOCK_PASSED_HOSTILE_PERCEPTION_REQUIRED",
+      "checks": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "marker": {
+        "line": 2022,
+        "marker": "[GSC R77] start failed: line 1368: actor-spawner prepare: spawn native6AA70 hostile perception6A2B0 remains unsupported [maps/pathfinder::chess/4215]"
+      },
+      "game_observed": true,
+      "cgame_observed": true
+    }
   },
   "latest_map_actor_model": {
     "iteration": 569,

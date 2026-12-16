@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0572. Вход динамического актёра в состояние 4 достигнут. На первом противнике требуется 6A2B0. [E0572](../native-game-runtime/evidence/iteration-0570/README.md)
+
 E0571. Поле model читает назначенную запись актёра. Завершена начальная процедура созданного актёра, передача контроллеру прерывается. [E0571](../native-game-runtime/evidence/iteration-0569/README.md)
 
 E0570. Три привязки взгляда проходят проверку текущего вызова и применяются к дереву карты. Исходный INIT дошёл до чтения model у 536. [E0570](../native-game-runtime/evidence/iteration-0568/README.md)
