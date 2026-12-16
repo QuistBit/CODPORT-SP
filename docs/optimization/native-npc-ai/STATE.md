@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0599. Сверены входы GAME, CGAME, ENGINE и их потребителей. Для двух полей сущности подтверждён путём исполнения общий владелец, который меняет результат поиска сразу после записи. [E0599](../native-game-runtime/evidence/iteration-0597/README.md)
+
 E0598. Одна сессия дошла от первой цели Training до активной PATHFINDER_OBJ0. В двух журналах по семь курсантов с 19 прибытиями. На Pathfinder оба раза прервалась запись target в preSpawnAlive. [E0598](../native-game-runtime/evidence/iteration-0596/README.md)
 
 E0597. Все семь владельцев прошли участок отказа UPDATE_PRONE и достигли уведомления 24 в исходном Training. Сеанс закончился при отказе R227 после неуспешной инициализации звука. [E0597](../native-game-runtime/evidence/iteration-0595/README.md)

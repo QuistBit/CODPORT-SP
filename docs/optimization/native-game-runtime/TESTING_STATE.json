@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 596,
+  "last_completed_development_iteration": 597,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 532,
+    "completed_iterations_since_anchor": 533,
     "next_full_training_window": [
       70,
       72
@@ -1134,6 +1134,95 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_campaign_compatibility": {
+    "iteration": 597,
+    "experiment": "E0599",
+    "status": "CAMPAIGN_COMPOSITION_REBUILT_ORIGINAL_TARGET_FIELDS_CONFIRMED",
+    "evidence": "evidence/iteration-0597/README.md",
+    "base": "E0596",
+    "source_set": {
+      "bytes": 247062,
+      "sha256": "66d7d8f84208f508b52ba672c0aa5e038b9d8c2f660f68ee743e5d0ec51877b5"
+    },
+    "normalized_sources": {
+      "bytes": 247046,
+      "sha256": "9a24d4d6c267fba126b5be9b84a436a21a050a679dffd8ecafe92acc9af9cd3a"
+    },
+    "observed": {
+      "active_src_changed": false,
+      "controlled_errors": 4,
+      "lookups": 328,
+      "maps_checked": true,
+      "new_live_attempt": false,
+      "port_setter_pending": true,
+      "raw_binary_identity": false,
+      "rebuilt_units": 299,
+      "string_writes": 28,
+      "typed": 8,
+      "unclassified_differences": 0
+    },
+    "protocol": 61,
+    "abi": [
+      85,
+      61
+    ],
+    "artifacts": {
+      "WolfSP.exe": {
+        "bytes": 2054144,
+        "sha256": "1a7ed5f993b3a902b491c98ab07206d64e04db6c6abd51eebae5052447148e6a"
+      },
+      "cgamex86.dll": {
+        "bytes": 1226240,
+        "sha256": "9572ecb9f20fd0970d5485a25d1c21b8236980ba2721030c09de68500b267b09"
+      },
+      "qagamex86.dll": {
+        "bytes": 4534272,
+        "sha256": "232dd35f40cb45ae0f18c14cb1d23df853780c58e0b90263bce7ef7222561478"
+      },
+      "uix86.dll": {
+        "bytes": 319488,
+        "sha256": "601e1c02501c199d48e0b795e32e874acf7949269cef3e5e3338f14572b1f2f8"
+      }
+    },
+    "warnings": 2127,
+    "audit": {
+      "bytes": 24549,
+      "sha256": "3e339cef8f96d22ba9be5bf2e31ebec3feeaf29cfe79dabb85f2ac00ebd59494"
+    },
+    "delta": {
+      "tracked": 1870,
+      "files": 1942,
+      "added": 73,
+      "edited": 295,
+      "removed": [
+        "src/game/g_cod1_turret_shot.h"
+      ],
+      "compiled_targets": {
+        "botlib": 0,
+        "cgame": 30,
+        "game": 311,
+        "renderer": 6,
+        "splines": 0,
+        "ui": 2,
+        "wolf": 60
+      },
+      "revision_overrides": {
+        "tools/source-revisions/118C/game/q_shared.h": {
+          "bytes": 52313,
+          "sha256": "c22d02892c866edd5402aa7225fb30afa8b21b40b0b86ab2be1c8c2bfe8f0b7d"
+        },
+        "tools/source-revisions/453A/game/q_shared.h": {
+          "bytes": 52313,
+          "sha256": "c22d02892c866edd5402aa7225fb30afa8b21b40b0b86ab2be1c8c2bfe8f0b7d"
+        }
+      }
+    },
+    "full_campaign_attempt": false,
+    "new_live_attempt": false,
+    "active_src_changed": false,
+    "pathfinder_main": false,
+    "next": "Implement the native entity string writer for target and targetname. Test owner lifetime, scalar conversion, visibility and the first rejected operation. Preserve the audited seven-target composition through integration."
   },
   "latest_natural_campaign_pcm": {
     "iteration": 596,
