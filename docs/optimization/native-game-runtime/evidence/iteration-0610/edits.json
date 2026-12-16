@@ -1,0 +1,73 @@
+{
+ "new": [
+  "src/game/cod1_gsc/gsc_vm_map_step.inc",
+  "src/game/cod1_gsc/gsc_session_map_step.inc",
+  "src/game/gsc_host/g_cod1_map_controller_step.inc",
+  "src/game/gsc_host/g_cod1_actor_map_step.inc",
+  "src/game/gsc_host/g_cod1_actor_map_step_types.inc"
+ ],
+ "edits": {
+  "src/game/cod1_gsc/gsc_vm_r243_controller_driver.inc": [
+   [
+    "/* No certificate/resource/current or allocator callback in this transfer. */",
+    "#include \"gsc_vm_map_step.inc\"\n/* No certificate/resource/current or allocator callback in this transfer. */"
+   ]
+  ],
+  "src/game/cod1_gsc/gsc_session_r243_controller.inc": [
+   [
+    "static int session_controller_step(void*user,",
+    "#include \"gsc_session_map_step.inc\"\nstatic int session_controller_step(void*user,"
+   ],
+   [
+    " s->r243_source_controller=&l;\n ok=l.host.animation_step(l.host.user,&q,&api,error,cap,session_controller_current,&l);",
+    " if(l.mapped){\n  if(sessionMapStep||sessionMapStepToken==UINTPTR_MAX||l.taken)return 0;\n  ++sessionMapStepToken;sessionMapStep=&l;\n }\n s->r243_source_controller=&l;\n if(l.mapped){\n  ok=l.host.animation_step(l.host.user,&q,&api,error,cap,session_map_step_current,(void*)sessionMapStepToken);\n  sessionMapStep=NULL;\n  if(!l.taken)ok=0;\n }else ok=l.host.animation_step(l.host.user,&q,&api,error,cap,session_controller_current,&l);"
+   ]
+  ],
+  "src/game/gsc_host/g_cod1_map_controller_select.inc": [
+   [
+    "#include \"g_cod1_map_controller_start.inc\"",
+    "#include \"g_cod1_map_controller_start.inc\"\n#include \"g_cod1_map_controller_step.inc\""
+   ]
+  ],
+  "src/game/gsc_host/g_cod1_actor_controller_animation.inc": [
+   [
+    "typedef struct {\n int busy,cancelled,checking,vm_running",
+    "#include \"g_cod1_actor_map_step_types.inc\"\ntypedef struct {\n C1MapControllerStep map;\n int busy,cancelled,checking,vm_running"
+   ],
+   [
+    "static C1ControllerAnimationOperation cod1ControllerAnimation;",
+    "static C1ControllerAnimationOperation cod1ControllerAnimation;\nstatic int ActorMapStepBegin(C1ControllerAnimationOperation*);\nstatic int ActorMapStepOwner(const C1ControllerAnimationOperation*);"
+   ],
+   [
+    "!ActorScriptedReady(o->epoch))return 0;",
+    "!ActorScriptedReady(o->epoch)||!ActorMapStepOwner(o))return 0;"
+   ],
+   [
+    "owner=o->q.entity;\n if(!ActorControllerAnimationCurrent(o))goto done;",
+    "owner=o->q.entity;\n if(!ActorMapStepBegin(o)||!ActorControllerAnimationCurrent(o))goto done;"
+   ]
+  ],
+  "src/game/gsc_host/g_cod1_actor_map_clock.inc": [
+   [
+    "static int ActorMapClockCallBound(const C1FaceFrameCall*c){",
+    "#include \"g_cod1_actor_map_step.inc\"\nstatic int ActorMapClockCallBound(const C1FaceFrameCall*c){"
+   ],
+   [
+    "    return o&&c&&c->ctx==o&&c->current==ActorMapClockCurrent",
+    "    if(!o)return ActorMapStepCallBound(c);\n    return c&&c->ctx==o&&c->current==ActorMapClockCurrent"
+   ],
+   [
+    "static int ActorMapClockFrame(const C1FaceFrameCall*c){",
+    "static int ActorMapClockFrame(const C1FaceFrameCall*c){\n    if(!cod1MapActorCall)return ActorMapStepFrame(c);"
+   ],
+   [
+    "    if(!ActorMapClockCallBound(c)||!ActorMapClockOwner(cod1MapActorCall))return 0;",
+    "    if(!ActorMapClockCallBound(c))return 0;\n    if(cod1MapActorCall?!ActorMapClockOwner(cod1MapActorCall):!ActorMapStepOwner(&cod1ControllerAnimation))return 0;"
+   ],
+   [
+    "    cod1MapActorCall->before=x->tree;",
+    "    if(cod1MapActorCall)cod1MapActorCall->before=x->tree;\n    else cod1ControllerAnimation.map.before=x->tree;"
+   ]
+  ]
+ }
+}
