@@ -1,0 +1,63 @@
+{
+  "after": {
+    "bytes": 254859,
+    "sha256": "d0bce319d0aebb697924d37db852c559f1dcf7c647af7bff61730e264783e378"
+  },
+  "before": {
+    "bytes": 254859,
+    "sha256": "0febb8e6aa19d04d7b868e0a3619e0e50c79cba4cb08625d2afc886ab1d6c884"
+  },
+  "changes": {
+    "src/game/g_client.c": {
+      "bytes": 63205,
+      "sha256": "58c8eb582c59d29170a2285acced8d80c41597c33ddf324b965631fe22a9bec4"
+    },
+    "src/game/gsc_host/g_cod1_actor_map_ready.inc": {
+      "bytes": 32035,
+      "sha256": "b708d8511b1bed2da51e98f1203d8c1297ea155ac65f7b6475e35b0861c59d0b"
+    },
+    "src/game/gsc_host/g_cod1_actor_scripted_controller.inc": {
+      "bytes": 61227,
+      "sha256": "828fccf9b47275336b1b31d3a45c4001a1ac33e61183cab7f4ea0cd0562c72a7"
+    },
+    "src/game/gsc_host/g_cod1_entity_host.c": {
+      "bytes": 140601,
+      "sha256": "0106db01e21c96a0524965786eaf4763ffd93c64944e44bcc42205a12772e756"
+    },
+    "src/game/gsc_host/g_cod1_map_controller_frame.inc": {
+      "bytes": 6072,
+      "sha256": "8be4129954e238f86098ec9c526ad8bf84f861c60fece8c9304a24d1f48c83ea"
+    }
+  },
+  "hooks": {
+    "src/game/g_client.c": 1,
+    "src/game/gsc_host/g_cod1_actor_map_ready.inc": 2,
+    "src/game/gsc_host/g_cod1_actor_scripted_controller.inc": 2,
+    "src/game/gsc_host/g_cod1_entity_host.c": 2,
+    "src/game/gsc_host/g_cod1_map_controller_frame.inc": 2
+  },
+  "refusal_lines": {
+    "67": "o->frame!=level.framenum)return reject;",
+    "70": "g_cod1AIDebugThreat.integer==(int)l->entity.slot)return reject;",
+    "75": "!ActorVisibilityCollect(l,&p)||p.queries!=o->queries)return reject;",
+    "91": "!ActorSightPlayer(g_entities[0].r.currentOrigin,o->height,o->yaw,o->lean,end))return reject;",
+    "93": "if(need<0||o->issued!=need)return reject;",
+    "102": "memcmp(&o->ray,&q,sizeof(q)))return reject;",
+    "114": "if(!need&&ActorVisibilityNext(&p,&t)!=C1PER14_NONE)return reject;",
+    "115": "}else if(i!=C1PER14_NONE||o->sample||o->issued)return reject;",
+    "116": "if(!ActorPerceptionPoolRead(cells))return reject;",
+    "121": "memcmp(&p.owners[i],&t,sizeof(t))||!M21Advance(l,&t,&out.best,row))return reject;",
+    "126": "M21Current()!=o)return reject;"
+  },
+  "reverse": 5,
+  "revision_headers": {
+    "tools/source-revisions/118C/game/q_shared.h": {
+      "bytes": 53906,
+      "sha256": "d9a21d49914cb041b226c0cd4d3f22ec18c6cde85a3df5b4ef0ab529aa1ceb13"
+    },
+    "tools/source-revisions/453A/game/q_shared.h": {
+      "bytes": 53906,
+      "sha256": "d9a21d49914cb041b226c0cd4d3f22ec18c6cde85a3df5b4ef0ab529aa1ceb13"
+    }
+  }
+}

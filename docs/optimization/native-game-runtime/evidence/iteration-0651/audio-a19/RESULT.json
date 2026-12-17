@@ -1,0 +1,140 @@
+{
+  "abi": [
+    86,
+    61
+  ],
+  "baselines": {
+    "A10": {
+      "bytes": 250,
+      "sha256": "b5d5ad9775bceb2e96419102a0960e5e75c82624cb1d61eb20ba4478eb11a590"
+    },
+    "A16": {
+      "bytes": 274,
+      "sha256": "e28743f883722bf8d52594dc857d2c7c1523babf5f9e18f35351fd84649b1013"
+    }
+  },
+  "closure": {
+    "a18_inputs": {
+      "bytes": 6034,
+      "sha256": "caa92d66492c7f512af35fe732ff68ff47b0da66b7290fbe78f4f18a856bd8ad"
+    },
+    "archive_inputs": {
+      "bytes": 24195,
+      "sha256": "ee86520c9209c7de837b79c3c4e86d93f7cc279e700ef760b5f24075f12a9c29"
+    },
+    "changes": {
+      "snd_cod1_loaded_loop.inc": {
+        "after": "1074ceabc3b2dd437b7ad6da5418a003137a6647b24aee8b33766681ce06997b",
+        "before": "1074ceabc3b2dd437b7ad6da5418a003137a6647b24aee8b33766681ce06997b"
+      },
+      "snd_cod1_loaded_owner.inc": {
+        "after": "2793a1e8f282854842ef6bc10ef39f4752ff97b67e5d40953d0a13816aed4cfe",
+        "before": "9a7988c2704af906a451574cc321630184784120b0c12a80c797a5f4d398fd6c"
+      },
+      "snd_cod1_loop_sound.inc": {
+        "after": "af44af33425bac853ed7282db66a57e1cc716fe6fe80f9813e645cc4d64522c5",
+        "before": "5727bcbe53c6ac97f8aa627b55dfecc1f624206e76c0a688e4232202d96589c9"
+      },
+      "snd_mix.c": {
+        "after": "005176558e25e82b3aea6315e35af66a38e0222bd33c5dd6ea10deac9edc4f13",
+        "before": "a7befe92762856ddf0abb9dec34340310a29e3200ce385998d78e5c3fa523d2f"
+      }
+    },
+    "component": "8f6f50672f9edd6ca9ba57a55bbe2a8482a864bf88865af9f0539ecf8b8fe429",
+    "object_count": 62,
+    "reused": 60,
+    "units": {
+      "src/client/snd_dma.c": {
+        "baseline": {
+          "bytes": 6824,
+          "sha256": "4a73c3b5d57132a2693eb03035d1453013f5e4f6ab5a3ebbe176330aba894b37"
+        },
+        "candidate": {
+          "bytes": 6824,
+          "sha256": "a857a6545deb1d97d9e19ee5aee6473294c3d58ffdd305d54a270fec74eaf2ff"
+        },
+        "changes": [
+          "src/client/snd_cod1_loaded_owner.inc",
+          "src/client/snd_cod1_loop_sound.inc"
+        ],
+        "inputs": 56
+      },
+      "src/client/snd_mix.c": {
+        "baseline": {
+          "bytes": 2435,
+          "sha256": "9aeeee35e4d30db270e7f520943508399d9acf74c4a71b4ec3dee60fec9e295b"
+        },
+        "candidate": {
+          "bytes": 2435,
+          "sha256": "22b9e1bd568f7019a2b4d947487a3174dc4cf81854bc9808463bb49b239bdcd4"
+        },
+        "changes": [
+          "src/client/snd_mix.c"
+        ],
+        "inputs": 20
+      }
+    }
+  },
+  "control": {
+    "bytes": 2096640,
+    "sha256": "fe458db46114abf00342456e689b8ceda437978b403e01e1f44940c63ae02c59"
+  },
+  "drivers": {
+    "GAME": {
+      "bytes": 84,
+      "sha256": "56f99d52ba60c69daa4f5095464ccfcd36ee2f35c745d5ca6c9a6b9bf10af97e"
+    },
+    "PAIR": {
+      "bytes": 64,
+      "sha256": "326350fc2e969a45ddb0a8e80cbab5a3d12521f21673658dae6ccef583e682c0"
+    }
+  },
+  "engine": {
+    "bytes": 2099712,
+    "sha256": "a53eb8cd88e78e91407ce730211cd6042e83683558f53c8f626b1f8f925bac88"
+  },
+  "objects": {
+    "snd_dma.obj": {
+      "bytes": 209314,
+      "sha256": "0152adcc81d396138123fe77ad6ccda56e9987e43fd2ac42114afaa0300f4ea6"
+    },
+    "snd_mix.obj": {
+      "bytes": 17410,
+      "sha256": "acfb10d32c7e885e2e71dc4ee3eaf9f2f6f279888d8198b4686dba8870110c8d"
+    }
+  },
+  "protocol": 61,
+  "readers": {
+    "audio-a14/trace.py": "51357e35e9523458669d5279ea6958c9fa055a95d9224b1448c75c35c5c9e4f8",
+    "audio-a16/life.py": "04efaaba1d08882d308de16de879b093d4b16f5a686e2f19cc7abcbc3fc6926c",
+    "audio-a18/add.py": "fbbb3ec565c8340a0070f4cf2321836785f2ad544b9077048762bcbfbbf9661e"
+  },
+  "return_codes": {
+    "abi-GAME": 0,
+    "abi-PAIR": 0,
+    "before": 0,
+    "compile-snd_dma": 0,
+    "compile-snd_mix": 0,
+    "compiled": 0,
+    "link": 0,
+    "linked": 0,
+    "symbols-snd_dma": 0,
+    "symbols-snd_mix": 0
+  },
+  "symbols": {
+    "snd_dma": [
+      "A18_Bind",
+      "A18_Tag",
+      "S_Cod1LoadedMix",
+      "S_Cod1LoopStream",
+      "S_Update_Mix"
+    ],
+    "snd_mix": [
+      "A18_Integer",
+      "A18_Loop",
+      "A18_Paint",
+      "S_Cod1LoadedPaint",
+      "S_PaintChannels"
+    ]
+  }
+}

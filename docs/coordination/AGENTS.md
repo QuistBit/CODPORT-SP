@@ -1,5 +1,9 @@
 # Параллельное восстановление CODPORT-SP
 
+## [E0653](../optimization/native-game-runtime/evidence/iteration-0651/README.md) · 17 декабря, 23:11 МСК
+
+Ведущий в optimization/native-game-runtime на 8ebc011c324d2f73d86721bbc8b26447bca6fcd4 провёл общую проверку E0653. База специалистов 6b594d1614ed4a4c97b2bbe60f57c3d0d8bcd8ed. В optimization/sp-actor-goals готов M27 96d6948e1ea7c7bab78fdc90c22ed6a70874b09f, в optimization/sp-audio-loop готов A21 42afa9e0d9c77224608eafc7966fd9eae9dda321, в optimization/sp-xanim-events готов X27 f6e7e9a08a4abd19cef1f5b8a6ddf64c147a921c. Продолжаются M28, A22 и X28. Общая очередь игры свободна.
+
 ## [E0652](../optimization/native-game-runtime/evidence/iteration-0650/README.md) · 17 декабря, 22:38 МСК
 
 Ведущий в optimization/native-game-runtime от 0b1180586575bcbaf12f5e3d6b3fac736a09e4ec подготовил компонент E0652 и сверку зависимостей. База специалистов 6b594d1614ed4a4c97b2bbe60f57c3d0d8bcd8ed. В optimization/sp-actor-goals завершён M25 76af55c3bb3c403310b1144d5f0897b29f654ed8. В optimization/sp-audio-loop завершён A20 cbe4e62f9f7fee53b2ee9a6f3569634a2ae472a4. В optimization/sp-xanim-events завершён X23 830c303191fbb89dbacad023b8dbd3038954286c, идёт X24. У каждого отдельные журналы и точки восстановления. Игровая очередь свободна.

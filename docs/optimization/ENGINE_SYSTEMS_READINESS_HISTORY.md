@@ -4,6 +4,14 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0651 · [E0653](native-game-runtime/evidence/iteration-0651/README.md)
+
+На первом кадре Pathfinder подтверждён запрос данных глаза без подходящей опубликованной модели. При возврате 4 измерены позиции тех же четырёх участников. Ранее неудавшаяся остановка голоса 178 прошла после 132 обновлений и 127 повторных пересечений в микшере. Случай относится к тому же игровому участку в отдельной сборке. Полнота, второй контекст, штатная интеграция и производительность не подтверждены.
+
+Затронуты в технической работе — [Восприятие · глаза, сектор и видимость](ENGINE_SYSTEMS_READINESS.md#s-vision), [DObj · скелет, кости и теги](ENGINE_SYSTEMS_READINESS.md#s-dobj), [Выбор противника и оценка угроз](ENGINE_SYSTEMS_READINESS.md#s-threat), [Sentient · состояние, команды и память](ENGINE_SYSTEMS_READINESS.md#s-sentient), [NPC AI · Think и порядок обработки](ENGINE_SYSTEMS_READINESS.md#s-think), [NPC AI · стек состояний и контроллеры](ENGINE_SYSTEMS_READINESS.md#s-state), [Сценарная анимация · animscripted и MAIN](ENGINE_SYSTEMS_READINESS.md#s-scripted), [Передвижение и физика NPC](ENGINE_SYSTEMS_READINESS.md#s-motion), [Навигация · поиск пути и цель](ENGINE_SYSTEMS_READINESS.md#s-route), [Игрок · состояние и управление](ENGINE_SYSTEMS_READINESS.md#s-player), [Циклический звук, окружение и музыка](ENGINE_SYSTEMS_READINESS.md#s-loops), [Микшер, пространственные каналы и вывод](ENGINE_SYSTEMS_READINESS.md#s-mixer), [CGAME · кадр и построение сцены](ENGINE_SYSTEMS_READINESS.md#s-cgame), [Серверный кадр и планировщик GAME](ENGINE_SYSTEMS_READINESS.md#s-server).
+
+Критерии и оценки не изменились.
+
 ## 0650 · [E0652](native-game-runtime/evidence/iteration-0650/README.md)
 
 В E0652 исходный обход и отдельный C-компонент совпали до первого ближнего взаимодействия или конечного ответа 53500. Установлены прямые зависимости от восприятия, Sentient и игрока. Нет переноса обработки всех пар, действительного владения, штатной интеграции, игрового или производительного подтверждения. Баллы сохранены.
