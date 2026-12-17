@@ -4,6 +4,20 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0640 · [E0642](native-game-runtime/evidence/iteration-0640/README.md)
+
+В Pathfinder первичное выделение права выбора остановлено после назначения двух узлов из-за требования пустой цели. Уточнены зависимости и блокеры. Наблюдение не доказывает полноценный переход, движение, штатную интеграцию или производительность. Оценки сохранены.
+
+Затронуты в технической работе — [NPC AI · стек состояний и контроллеры](ENGINE_SYSTEMS_READINESS.md#s-state), [Сценарная анимация · animscripted и MAIN](ENGINE_SYSTEMS_READINESS.md#s-scripted), [Notetrack · регистрация, доставка и продолжение](ENGINE_SYSTEMS_READINESS.md#s-notes), [Циклический звук, окружение и музыка](ENGINE_SYSTEMS_READINESS.md#s-loops), [PathNodes · граф, видимость и связи](ENGINE_SYSTEMS_READINESS.md#s-nodes), [Навигация · поиск пути и цель](ENGINE_SYSTEMS_READINESS.md#s-route), [Передвижение и физика NPC](ENGINE_SYSTEMS_READINESS.md#s-motion), [Actor · создание, привязка и INIT](ENGINE_SYSTEMS_READINESS.md#s-actor), [NPC AI · Think и порядок обработки](ENGINE_SYSTEMS_READINESS.md#s-think), [GSC VM · задачи и кадры вызова](ENGINE_SYSTEMS_READINESS.md#s-vm), [GSC · R237, ожидания и продолжение кадра](ENGINE_SYSTEMS_READINESS.md#s-scheduler), [GSC · notify, waittill, endon и полезная нагрузка](ENGINE_SYSTEMS_READINESS.md#s-events), [GAME · сущности и жизненный цикл уровня](ENGINE_SYSTEMS_READINESS.md#s-game), [GAME, CGAME, UI · ABI и syscalls](ENGINE_SYSTEMS_READINESS.md#s-abi), [XAnim · банк, дерево и часы](ENGINE_SYSTEMS_READINESS.md#s-xanim), [DObj · скелет, кости и теги](ENGINE_SYSTEMS_READINESS.md#s-dobj), [Кампания · состояние между уровнями и главы](ENGINE_SYSTEMS_READINESS.md#s-campaign-life).
+
+**Сверка зависимостей.** Сверены 82 системы, 10 групп, две цели и 20 записей NPC. В граф сценарной анимации включены notetrack и DObj для регистрации, модели и передачи записи. Для циклов подтверждены отдельные зависимости от серверной отправки и CGAME. Число связей выросло с 182 до 186, в NPC их 56. Нет циклов и оборванных ссылок. Проверены внешние критические зависимости и повторно вычислены показатели. Следующая плановая сверка на 0650.
+
+**Сценарная анимация · animscripted и MAIN**
+- `dependencies` `["state", "xanim", "vm"]` → `["state", "xanim", "vm", "notes", "dobj"]`
+
+**Циклический звук, окружение и музыка**
+- `dependencies` `["mixer"]` → `["mixer", "server", "cgame"]`
+
 ## 0639 · [E0641](native-game-runtime/evidence/iteration-0639/README.md)
 
 На исходном Pathfinder сопоставлены обычное удаление с повторным выделением 536 и удаление связанного предмета 547 после death и unlink. Для жизненного цикла gentity_t этим закрыт третий игровой критерий, V вырос с 50 до 75 (+25 п.п.). Остальные системы не получили новых зачтённых критериев. Штатная интеграция и производительность не подтверждены.

@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 639,
+  "last_completed_development_iteration": 640,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 575,
+    "completed_iterations_since_anchor": 576,
     "next_full_training_window": [
       70,
       72
@@ -101,6 +101,37 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0598 through natural Pathfinder entry. Later preSpawnAlive target write failed, independently matched in the user log after briefing skip.",
   "latest_pathfinder_start": {
+    "iteration": 640,
+    "experiment": "E0642",
+    "status": "PATHFINDER_ORDERED_GRANT_REFUSED_AFTER_TWO_COMMITTED_NODE_GOALS",
+    "map_loaded": true,
+    "original_script_started": true,
+    "loader_effect_seen": true,
+    "original_mission_fog_accepted": true,
+    "map_start_returned": true,
+    "client_music_command_seen": null,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "stock_start_observed": true,
+    "client_objective": "PATHFINDER_OBJ0",
+    "observed_after_draw": 86,
+    "plane_present_in_snapshots": false,
+    "blocker": "Trace the original handoff from the active scripted record to an assigned node goal. Keep the latest assignment, clip, registration, motion and task ownership intact until their real update and release.",
+    "evidence": "evidence/iteration-0640/ENTRY.json",
+    "direct_map": true,
+    "previous_natural_entry": "E0598",
+    "triggers_awakened": [
+      283,
+      282
+    ],
+    "first_ground": 8800,
+    "last_ground": 24400,
+    "movement_control_tested": false,
+    "ambient_accepted": true,
+    "local_stop_observed": true
+  },
+  "pathfinder_start_e0641": {
     "iteration": 639,
     "experiment": "E0641",
     "status": "PATHFINDER_R204_ITEM_RETIRED_THEN_ACTOR_SELECT_PREFIX_REFUSED",
@@ -2319,6 +2350,818 @@
         536,
         537
       ]
+    }
+  },
+  "latest_map_grant_live": {
+    "iteration": 640,
+    "experiment": "E0642",
+    "status": "PATHFINDER_ORDERED_GRANT_REFUSED_AFTER_TWO_COMMITTED_NODE_GOALS",
+    "evidence": "evidence/iteration-0640/README.md",
+    "base": "E0640",
+    "live_origin": "E0641",
+    "source_set": {
+      "bytes": 254733,
+      "sha256": "6fb74944918ae1b01c923f854d99d87d4e5fba7f0acf3b19bbcb7f4f845723a6"
+    },
+    "observed_source": {
+      "bytes": 254735,
+      "sha256": "2076859be442c86570d58de9a480864de18adf0a00ab87c4bf1ea2b55c69d934"
+    },
+    "internal_game": {
+      "bytes": 4653056,
+      "sha256": "ef79ad544568445acb1c169de27f902260c4b317518f7298d4345b5ad80ba08c"
+    },
+    "internal_client": {
+      "bytes": 1231872,
+      "sha256": "805e1591047ca94f604ce56b5aca84a19604a59580bb10e107315ed88420f005"
+    },
+    "internal_engine": {
+      "bytes": 2093568,
+      "sha256": "056b4dc4ebe3965cae9d8028b5562a64d8ee619a7391c371de484dc5715d4a0f"
+    },
+    "abi": [
+      86,
+      61
+    ],
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53906,
+        "sha256": "d9a21d49914cb041b226c0cd4d3f22ec18c6cde85a3df5b4ef0ab529aa1ceb13"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53906,
+        "sha256": "d9a21d49914cb041b226c0cd4d3f22ec18c6cde85a3df5b4ef0ab529aa1ceb13"
+      }
+    },
+    "reuse": "Diagnostic GAME with the matched E0626 engine, E0331 DMA output and E0607 CGAME/UI. Branch sources unchanged.",
+    "controlled": "One Pathfinder direct start with a finite watchdog. No full Training, screen or original performance claim.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": true,
+    "next": "Trace the original handoff from the active scripted record to an assigned node goal. Keep the latest assignment, clip, registration, motion and task ownership intact until their real update and release.",
+    "stop_observed": true,
+    "checked_direct_start": "pathfinder",
+    "failed": {
+      "assignment": 2,
+      "branch": "ActorMapSelectGrant",
+      "capture_line": 3529,
+      "claim": 1,
+      "condition": "!a->goal.assigned",
+      "error": "ERROR: CoD script record lost its current owner",
+      "exact_predicate": true,
+      "first": 7,
+      "guard": "ActorControllerFreshDomain",
+      "line": 3530,
+      "node": 996,
+      "phase": "prefix",
+      "reason_line": 3531,
+      "select": 21,
+      "shutdown": 3535,
+      "slot": 178,
+      "terminal": 3533,
+      "text": "[E0641 FAIL] t=24700 phase=prefix slot=178 scan=0 guard=0 clock=0 select=21 start=0 phase6=0 update=0 link=0 finish=0 clear=0 contacts=0 near=0 init=0 current=0 tail=0 a=0 b=0 c=0 first=0 type=0 bits=0 bmodel=0 model=0 secondary=0",
+      "tick": 24700
+    },
+    "coverage": {
+      "collmap_not_spawned": 2,
+      "friendly_not_spawned": 4,
+      "line": 303,
+      "matched": 182,
+      "records": 4479,
+      "sealed": true
+    },
+    "controller": {
+      "actor_event": "touch",
+      "attempts": [
+        1,
+        2
+      ],
+      "clips": [
+        927,
+        918
+      ],
+      "clips_final": [
+        914,
+        913,
+        912
+      ],
+      "contact_generation": 1,
+      "contact_slot": 214,
+      "damage_type": "trigger_damage",
+      "end_events": [
+        18200,
+        20700,
+        24700,
+        24700
+      ],
+      "enemy_is_player": true,
+      "final_actor": 178,
+      "final_brush": 213,
+      "final_model": 32,
+      "first_frontier": 5,
+      "first_pair": 8400,
+      "inline": 33,
+      "item_generation": 1,
+      "item_slot": 547,
+      "last_pair": 18350,
+      "last_replacement": 24400,
+      "link_samples": 6,
+      "map_record": 1261,
+      "masks_completed": true,
+      "matched": [
+        0,
+        0
+      ],
+      "named": true,
+      "paired": 6,
+      "parent": 405,
+      "point_query_returned": true,
+      "raw_first_four": 3845,
+      "retained": true,
+      "sampled_pairs": 104,
+      "script_listener": "trigger",
+      "serials": [
+        3,
+        4
+      ],
+      "slots": [
+        536,
+        537
+      ],
+      "step": 21250,
+      "successful_replacements": 34,
+      "team_mask": 262144,
+      "tick": 1200
+    },
+    "deletion": {
+      "event": {
+        "actor": 178,
+        "line": 3399,
+        "tick": 21450,
+        "wakes": 2
+      },
+      "first_error_line": 3530,
+      "first_subsequent_call": {
+        "call": 415,
+        "change": 1,
+        "frame": 415,
+        "frontier": 5,
+        "leaf": 927,
+        "line": 3432,
+        "present": 1,
+        "receipt": 34,
+        "selection": 16,
+        "serial": 3,
+        "slot": 536,
+        "t": 21900,
+        "task": 707
+      },
+      "first_subsequent_snapshot": [
+        3413,
+        21550
+      ],
+      "item_samples": [
+        2909,
+        2914,
+        2919,
+        2924,
+        3093,
+        3277
+      ],
+      "link_samples": [
+        2896,
+        2901,
+        2907,
+        2908,
+        3092,
+        3258
+      ],
+      "sha256": "0b590f5c2710efabea7ec680e2089a81a4b898ae9e0a4b8e4e3517b65c164159",
+      "target": [
+        {
+          "birth": 1,
+          "epoch": 1,
+          "line": 3401,
+          "phase": "request",
+          "slot": 547,
+          "t": 21450
+        },
+        {
+          "birth": 1,
+          "line": 3402,
+          "linked": 1,
+          "parent": 405,
+          "parentBirth": 3,
+          "parentEpoch": 1,
+          "phase": "capture",
+          "slot": 547,
+          "t": 21450
+        },
+        {
+          "birth": 1,
+          "line": 3403,
+          "phase": "death",
+          "slot": 547,
+          "t": 21450
+        },
+        {
+          "birth": 1,
+          "line": 3404,
+          "phase": "validated",
+          "slot": 547,
+          "t": 21450
+        },
+        {
+          "birth": 1,
+          "line": 3405,
+          "linked": 0,
+          "phase": "guard",
+          "slot": 547,
+          "stage": 1,
+          "t": 21450
+        },
+        {
+          "birth": 1,
+          "line": 3406,
+          "linked": 0,
+          "phase": "guard",
+          "slot": 547,
+          "stage": 2,
+          "t": 21450
+        },
+        {
+          "birth": 1,
+          "line": 3407,
+          "linked": 0,
+          "live": 0,
+          "phase": "free",
+          "slot": 547,
+          "stage": 2,
+          "t": 21450
+        },
+        {
+          "birth": 1,
+          "line": 3408,
+          "phase": "retired",
+          "slot": 547,
+          "t": 21450
+        },
+        {
+          "birth": 1,
+          "item": 1,
+          "line": 3409,
+          "ok": 1,
+          "phase": "result",
+          "slot": 547,
+          "t": 21450
+        }
+      ],
+      "transactions": 51,
+      "verified": true
+    },
+    "early_reuse": {
+      "births": 49,
+      "first_line": 2088,
+      "last_line": 2381,
+      "next_birth": 50,
+      "slot": 536
+    },
+    "x01": {
+      "classifications": {
+        "leaf_then_terminal": 6,
+        "other_first": 26,
+        "other_pass_count": 2,
+        "quiet_unregistered": 6
+      },
+      "digest": {
+        "bytes": 95224,
+        "sha256": "d9362e87b5bcf7645b89dd6cbba257b14b33452956b705a70b99045580514998"
+      },
+      "first_lines": [
+        2656,
+        2969,
+        3116,
+        3219,
+        3354,
+        3494
+      ],
+      "groups": 40,
+      "issue_groups": 0,
+      "problems": [],
+      "subjects": [
+        536,
+        537
+      ]
+    },
+    "selection_proof": {
+      "committed_goals": [
+        {
+          "assignment": 1,
+          "before": 0,
+          "birth": 1,
+          "changed": 1,
+          "epoch": 1,
+          "lease": 1,
+          "line": 3523,
+          "node": 1007,
+          "placed": 0,
+          "slot": 178,
+          "t": 24700
+        },
+        {
+          "assignment": 2,
+          "before": 1,
+          "birth": 1,
+          "changed": 1,
+          "epoch": 1,
+          "lease": 1,
+          "line": 3524,
+          "node": 996,
+          "placed": 0,
+          "slot": 178,
+          "t": 24700
+        }
+      ],
+      "condition": "!a->goal.assigned",
+      "domain": {
+        "active": 0,
+        "actor": 1,
+        "alive": 1,
+        "assigned": 1,
+        "assignment": 2,
+        "bk": 1,
+        "blocker": 0,
+        "ck": 1,
+        "claimed": 0,
+        "critical": 0,
+        "data": 1,
+        "flags": 163840,
+        "init": 1,
+        "line": 3528,
+        "mode": 0,
+        "mounted": 0,
+        "native": 1,
+        "node": 996,
+        "notify": 0,
+        "occupied": 0,
+        "path": 0,
+        "path2": 0,
+        "pending": 0,
+        "ready": 1,
+        "requested": 0,
+        "restarted": 0,
+        "slot": 178,
+        "spawning": 0,
+        "stand": 0,
+        "t": 24700,
+        "tm": 1
+      },
+      "evaluation": {
+        "arch": "x86",
+        "combinations": 4096,
+        "compiled": {
+          "bytes": 92672,
+          "sha256": "f3f67b5e78f71a3190bb2f2c5aebd374623232edcd2e2cb7fc169f437e5f5310"
+        },
+        "compiler": {
+          "bytes": 9,
+          "sha256": "66def73f2ccc260674cf4ebfdb1a1b0467a531484be560a10e1bdbfee40bb834"
+        },
+        "exit_codes": [
+          0,
+          0
+        ],
+        "operands": 12,
+        "result": "PASS x86 ordered=4096 first=12 short-circuit=4096",
+        "source": {
+          "bytes": 1192,
+          "sha256": "ea3843881b056921b3d5d8184eef06e32027ed0f17da65fd3657e5ffd51b07db"
+        }
+      },
+      "grant": {
+        "birth": 1,
+        "claim": 1,
+        "epoch": 1,
+        "expected": 1,
+        "first": 7,
+        "frame": 471,
+        "game": 490,
+        "lease": 1,
+        "line": 3527,
+        "next": 0,
+        "queue": 0,
+        "seen": 490,
+        "select": 3,
+        "slot": 178,
+        "stack": 1,
+        "state": 4,
+        "t": 24700,
+        "tree": 1
+      },
+      "guard": "!ActorControllerFreshDomain(a)",
+      "mode_store_observed": false,
+      "only_disagreement": 14,
+      "passes": [
+        {
+          "assigned": 0,
+          "birth": 50,
+          "flags": 163840,
+          "frame": 51,
+          "lease": 3,
+          "line": 2668,
+          "queue": 1,
+          "slot": 536,
+          "t": 3700
+        },
+        {
+          "assigned": 0,
+          "birth": 1,
+          "flags": 163840,
+          "frame": 51,
+          "lease": 4,
+          "line": 2677,
+          "queue": 1,
+          "slot": 537,
+          "t": 3700
+        },
+        {
+          "assigned": 0,
+          "birth": 50,
+          "flags": 163840,
+          "frame": 67,
+          "lease": 3,
+          "line": 2710,
+          "queue": 2,
+          "slot": 536,
+          "t": 4500
+        },
+        {
+          "assigned": 0,
+          "birth": 1,
+          "flags": 163840,
+          "frame": 67,
+          "lease": 4,
+          "line": 2716,
+          "queue": 2,
+          "slot": 537,
+          "t": 4500
+        },
+        {
+          "assigned": 0,
+          "birth": 50,
+          "flags": 163840,
+          "frame": 84,
+          "lease": 3,
+          "line": 2754,
+          "queue": 3,
+          "slot": 536,
+          "t": 5350
+        },
+        {
+          "assigned": 0,
+          "birth": 1,
+          "flags": 163840,
+          "frame": 84,
+          "lease": 4,
+          "line": 2760,
+          "queue": 3,
+          "slot": 537,
+          "t": 5350
+        },
+        {
+          "assigned": 0,
+          "birth": 50,
+          "flags": 163840,
+          "frame": 100,
+          "lease": 3,
+          "line": 2780,
+          "queue": 4,
+          "slot": 536,
+          "t": 6150
+        },
+        {
+          "assigned": 0,
+          "birth": 1,
+          "flags": 163840,
+          "frame": 100,
+          "lease": 4,
+          "line": 2786,
+          "queue": 4,
+          "slot": 537,
+          "t": 6150
+        },
+        {
+          "assigned": 0,
+          "birth": 50,
+          "flags": 163840,
+          "frame": 117,
+          "lease": 3,
+          "line": 2815,
+          "queue": 5,
+          "slot": 536,
+          "t": 7000
+        },
+        {
+          "assigned": 0,
+          "birth": 1,
+          "flags": 163840,
+          "frame": 117,
+          "lease": 4,
+          "line": 2821,
+          "queue": 5,
+          "slot": 537,
+          "t": 7000
+        },
+        {
+          "assigned": 0,
+          "birth": 50,
+          "flags": 163840,
+          "frame": 134,
+          "lease": 3,
+          "line": 2857,
+          "queue": 6,
+          "slot": 536,
+          "t": 7850
+        },
+        {
+          "assigned": 0,
+          "birth": 1,
+          "flags": 163840,
+          "frame": 134,
+          "lease": 4,
+          "line": 2863,
+          "queue": 6,
+          "slot": 537,
+          "t": 7850
+        },
+        {
+          "assigned": 0,
+          "birth": 50,
+          "flags": 163840,
+          "frame": 184,
+          "lease": 3,
+          "line": 2979,
+          "queue": 7,
+          "slot": 536,
+          "t": 10350
+        },
+        {
+          "assigned": 0,
+          "birth": 1,
+          "flags": 163840,
+          "frame": 184,
+          "lease": 4,
+          "line": 2986,
+          "queue": 7,
+          "slot": 537,
+          "t": 10350
+        },
+        {
+          "assigned": 0,
+          "birth": 50,
+          "flags": 163840,
+          "frame": 200,
+          "lease": 3,
+          "line": 3014,
+          "queue": 8,
+          "slot": 536,
+          "t": 11150
+        },
+        {
+          "assigned": 0,
+          "birth": 1,
+          "flags": 163840,
+          "frame": 200,
+          "lease": 4,
+          "line": 3020,
+          "queue": 8,
+          "slot": 537,
+          "t": 11150
+        },
+        {
+          "assigned": 0,
+          "birth": 50,
+          "flags": 163840,
+          "frame": 217,
+          "lease": 3,
+          "line": 3049,
+          "queue": 9,
+          "slot": 536,
+          "t": 12000
+        },
+        {
+          "assigned": 0,
+          "birth": 1,
+          "flags": 163840,
+          "frame": 217,
+          "lease": 4,
+          "line": 3055,
+          "queue": 9,
+          "slot": 537,
+          "t": 12000
+        },
+        {
+          "assigned": 0,
+          "birth": 50,
+          "flags": 163840,
+          "frame": 267,
+          "lease": 3,
+          "line": 3126,
+          "queue": 10,
+          "slot": 536,
+          "t": 14500
+        },
+        {
+          "assigned": 0,
+          "birth": 1,
+          "flags": 163840,
+          "frame": 267,
+          "lease": 4,
+          "line": 3133,
+          "queue": 10,
+          "slot": 537,
+          "t": 14500
+        },
+        {
+          "assigned": 0,
+          "birth": 50,
+          "flags": 163840,
+          "frame": 283,
+          "lease": 3,
+          "line": 3166,
+          "queue": 11,
+          "slot": 536,
+          "t": 15300
+        },
+        {
+          "assigned": 0,
+          "birth": 1,
+          "flags": 163840,
+          "frame": 283,
+          "lease": 4,
+          "line": 3172,
+          "queue": 11,
+          "slot": 537,
+          "t": 15300
+        },
+        {
+          "assigned": 0,
+          "birth": 50,
+          "flags": 163840,
+          "frame": 333,
+          "lease": 3,
+          "line": 3229,
+          "queue": 12,
+          "slot": 536,
+          "t": 17800
+        },
+        {
+          "assigned": 0,
+          "birth": 1,
+          "flags": 163840,
+          "frame": 333,
+          "lease": 4,
+          "line": 3236,
+          "queue": 12,
+          "slot": 537,
+          "t": 17800
+        },
+        {
+          "assigned": 0,
+          "birth": 1,
+          "flags": 163840,
+          "frame": 341,
+          "lease": 1,
+          "line": 3264,
+          "queue": 1,
+          "slot": 178,
+          "t": 18200
+        },
+        {
+          "assigned": 0,
+          "birth": 50,
+          "flags": 163840,
+          "frame": 349,
+          "lease": 3,
+          "line": 3292,
+          "queue": 13,
+          "slot": 536,
+          "t": 18600
+        },
+        {
+          "assigned": 0,
+          "birth": 1,
+          "flags": 163840,
+          "frame": 349,
+          "lease": 4,
+          "line": 3298,
+          "queue": 13,
+          "slot": 537,
+          "t": 18600
+        },
+        {
+          "assigned": 0,
+          "birth": 1,
+          "flags": 163840,
+          "frame": 391,
+          "lease": 1,
+          "line": 3345,
+          "queue": 2,
+          "slot": 178,
+          "t": 20700
+        },
+        {
+          "assigned": 0,
+          "birth": 50,
+          "flags": 163840,
+          "frame": 399,
+          "lease": 3,
+          "line": 3364,
+          "queue": 14,
+          "slot": 536,
+          "t": 21100
+        },
+        {
+          "assigned": 0,
+          "birth": 1,
+          "flags": 163840,
+          "frame": 399,
+          "lease": 4,
+          "line": 3371,
+          "queue": 14,
+          "slot": 537,
+          "t": 21100
+        },
+        {
+          "assigned": 0,
+          "birth": 50,
+          "flags": 163840,
+          "frame": 415,
+          "lease": 3,
+          "line": 3427,
+          "queue": 15,
+          "slot": 536,
+          "t": 21900
+        },
+        {
+          "assigned": 0,
+          "birth": 1,
+          "flags": 163840,
+          "frame": 415,
+          "lease": 4,
+          "line": 3433,
+          "queue": 15,
+          "slot": 537,
+          "t": 21900
+        },
+        {
+          "assigned": 0,
+          "birth": 50,
+          "flags": 163840,
+          "frame": 465,
+          "lease": 3,
+          "line": 3504,
+          "queue": 16,
+          "slot": 536,
+          "t": 24400
+        },
+        {
+          "assigned": 0,
+          "birth": 1,
+          "flags": 163840,
+          "frame": 465,
+          "lease": 4,
+          "line": 3511,
+          "queue": 16,
+          "slot": 537,
+          "t": 24400
+        }
+      ],
+      "subject": [
+        {
+          "first": 3260,
+          "grant": 3264,
+          "leaf": 914,
+          "queued": 914,
+          "remaining": 0,
+          "second": 3263
+        },
+        {
+          "first": 3341,
+          "grant": 3345,
+          "leaf": 913,
+          "queued": 913,
+          "remaining": 0,
+          "second": 3344
+        }
+      ],
+      "terms": 19,
+      "transition_completed": false
     }
   },
   "latest_map_item_retirement": {

@@ -1,5 +1,15 @@
 # Параллельное восстановление CODPORT-SP
 
+## [E0642](../optimization/native-game-runtime/evidence/iteration-0640/README.md) · 17 декабря, 18:33 МСК
+
+Ведущий на optimization/native-game-runtime от eea92629 завершил один запуск C01. На момент сверки реестра от 18:33:48 МСК X06 готов, M06 и A07 ещё выполняются. Общая база рабочих веток 6b594d1614ed4a4c97b2bbe60f57c3d0d8bcd8ed. Изменений общих интерфейсов нет.
+
+| Ветка | Каталог | Последний коммит | Область и текущая задача |
+|---|---|---|---|
+| optimization/sp-audio-loop | sp-audio | A06 2b24c4839e7439f6c950980ccf82b748cecaa5d8 | A07 проверяет публикацию и снятие голоса, ожидается парная проверка |
+| optimization/sp-actor-goals | sp-goals | M05 b30bca89139800140ffc9b0f41a57f175f33ee8f | M06 проверяет узлы и задачу движения 178 |
+| optimization/sp-xanim-events | sp-xanim | X06 528c7b9417a88fc502682acaa7b0ed31207632ce | Снятие регистрации и владелец MAIN, ожидается проверка ведущего |
+
 ## [E0641](../optimization/native-game-runtime/evidence/iteration-0639/README.md) · 17 декабря, 18:12 МСК
 
 Ведущий на optimization/native-game-runtime от 391a1d6f провёл один C01. Сверены локальные коммиты и контрольные точки трёх специалистов. Общая база рабочих веток 6b594d1614ed4a4c97b2bbe60f57c3d0d8bcd8ed. Все три задания завершены, рабочие каталоги чисты. Запуском игры, публикацией и ABI управляет ведущий.

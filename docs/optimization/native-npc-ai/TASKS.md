@@ -1,5 +1,7 @@
 # Задачи Native NPC & AI Architecture Restoration
 
+**После E0642.** Разделить завершение прежнего scripted MAIN и активацию актуальной узловой цели. Проверить порядок, исходный маршрут и отмену при смене владельца. [E0642](../native-game-runtime/evidence/iteration-0640/README.md)
+
 **После E0641.** Различить первый отказ в ActorMapSelectGrant на захвате или при перепроверке. Сохранить исходные условия, end, смену MAIN и очереди. [E0641](../native-game-runtime/evidence/iteration-0639/README.md)
 
 **После E0640.** Записать в Pathfinder цель R204, поколение, родителя и порядок проверок до и после unlink. Проверить завершение CURRENT и дальнейшую работу исходного сценария после 21450 мс. [E0640](../native-game-runtime/evidence/iteration-0638/README.md)

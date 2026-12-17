@@ -1,0 +1,138 @@
+{
+  "abi": [
+    86,
+    61
+  ],
+  "affected": {
+    "game/g_cod1_entity_host.c.json": [
+      "src/game/gsc_host/g_cod1_actor_animation_motion.inc",
+      "src/game/gsc_host/g_cod1_actor_goal.inc",
+      "src/game/gsc_host/g_cod1_actor_map_select.inc"
+    ]
+  },
+  "artifacts": {
+    "WolfSP.exe": {
+      "bytes": 2092032,
+      "sha256": "dd060423c319eb6e3ef60d50c611da4b9acee2887479e1cedffeb249414d8930"
+    },
+    "cgamex86.dll": {
+      "bytes": 1226240,
+      "sha256": "3e9fbe50f962ad31582b5317cba73eea6986394dc8c7cdce87c23492c6ac0d43"
+    },
+    "qagamex86.dll": {
+      "bytes": 4653056,
+      "sha256": "ef79ad544568445acb1c169de27f902260c4b317518f7298d4345b5ad80ba08c"
+    },
+    "uix86.dll": {
+      "bytes": 319488,
+      "sha256": "51a192104a540e9cb8fa201a1811d88bb4884afaf4091652da299df0beeeb020"
+    }
+  },
+  "base": "E0641",
+  "base_rebuild": {
+    "bytes": 25011,
+    "sha256": "35bc77c69d8fc5f711c062ceab8fddeb29a6577e8fdceb3897987104d5d614a1"
+  },
+  "base_warnings": 2084,
+  "compile_and_link": {
+    "bytes": 528767,
+    "sha256": "9aac116e302b76fa5f6c013d588ff3ca408e48308c770e42d63815e548661190"
+  },
+  "compiled": [
+    "src/game/gsc_host/g_cod1_entity_host.c"
+  ],
+  "compiled_warnings": {
+    "C4005": 1,
+    "C4090": 2,
+    "C4101": 2,
+    "C4102": 2070,
+    "C4405": 1,
+    "C5287": 1
+  },
+  "experiment": "E0642",
+  "linked_old_objects": 59,
+  "local_inputs": 1116,
+  "new_consumer": {
+    "src/game/gsc_host/g_cod1_entity_host.c": "src/game/bg_cod1_surface14.h"
+  },
+  "normalized": {
+    "bytes": 148880,
+    "sha256": "07797e6fac465fc2f2f6d22b7ea61d80137be937d63ed0f04978d6b21c2b1b29"
+  },
+  "protocol": 61,
+  "rebuilt": {
+    "g_cod1_entity_host.obj": {
+      "bytes": 6057455,
+      "sha256": "befde8d2b1acadffeb10fcb916382bbe756cd74c7cad8ce4c675119a00c72247"
+    }
+  },
+  "responses": {
+    "compile": {
+      "bytes": 1906,
+      "sha256": "b844470e68a0bea46dd575bf2dfb478c6dea6f153ae1b3ec96b8ba898f262c04"
+    },
+    "link": {
+      "bytes": 17976,
+      "sha256": "1a30a11ab6bc6e93d0bd2394106b66312f4dd14f43554a7a4eba3e9bbe21b408"
+    }
+  },
+  "reused": {
+    "bytes": 6502,
+    "sha256": "a98627280c4818e28ab79ca92c86e5f9bbeebc1563e3691ae4dd3a251465f7f3"
+  },
+  "revision_aware_inputs": {
+    "bytes": 148887,
+    "sha256": "7094a6dcb13d43eeb3547aa07590e974b509c1a76de9b252a9ef963a62205c99"
+  },
+  "source": {
+    "after": {
+      "bytes": 254735,
+      "sha256": "2076859be442c86570d58de9a480864de18adf0a00ab87c4bf1ea2b55c69d934"
+    },
+    "before": {
+      "bytes": 254735,
+      "sha256": "ebec2415365a3e224aa6ea88522b897905115fde768bdde523783df03b4564d6"
+    },
+    "changes": {
+      "src/game/gsc_host/g_cod1_actor_animation_motion.inc": {
+        "bytes": 19429,
+        "sha256": "0988ef7f6a1615556b8fc6faebedc522a0c12fa0ba1e253db5b69a1a592c080a"
+      },
+      "src/game/gsc_host/g_cod1_actor_goal.inc": {
+        "bytes": 14612,
+        "sha256": "a9d35825d269976673f6024f2bdf44e8a80afccd22ee78d52d3412fac01a5dfe"
+      },
+      "src/game/gsc_host/g_cod1_actor_map_select.inc": {
+        "bytes": 4629,
+        "sha256": "eb7b091104bdb46899bd3f7e60eee8b9d14dd4f6c84b5dfe0260e1e98d6e491d"
+      }
+    },
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53906,
+        "sha256": "d9a21d49914cb041b226c0cd4d3f22ec18c6cde85a3df5b4ef0ab529aa1ceb13"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53906,
+        "sha256": "d9a21d49914cb041b226c0cd4d3f22ec18c6cde85a3df5b4ef0ab529aa1ceb13"
+      }
+    }
+  },
+  "tests": {
+    "GAME": {
+      "bytes": 84,
+      "sha256": "56f99d52ba60c69daa4f5095464ccfcd36ee2f35c745d5ca6c9a6b9bf10af97e"
+    },
+    "PAIR": {
+      "bytes": 64,
+      "sha256": "326350fc2e969a45ddb0a8e80cbab5a3d12521f21673658dae6ccef583e682c0"
+    }
+  },
+  "uses": {
+    "src/game/gsc_host/g_cod1_entity_host.c": [
+      "src/game/gsc_host/g_cod1_actor_animation_motion.inc",
+      "src/game/gsc_host/g_cod1_actor_goal.inc",
+      "src/game/gsc_host/g_cod1_actor_map_select.inc"
+    ]
+  }
+}
