@@ -1,0 +1,294 @@
+"""Verify a single owned direct map observation against its pinned inputs."""
+from pathlib import Path
+import hashlib,json,sys,re,runpy
+root=Path('build/native-game-runtime').resolve()
+docs=Path('docs/optimization/native-game-runtime/evidence')
+source=Path(__file__).parent
+def read(p):return json.loads(p.read_bytes())
+def pin(b):return dict(bytes=len(b),sha256=hashlib.sha256(b).hexdigest())
+def digest(p):return pin(p.read_bytes())
+def lf(p):return p.read_bytes().replace(b'\r\n',b'\n')
+def prev(n,name):
+    f=docs/('iteration-%04d'%n)/name
+    m=read(f.parent/'MANIFEST.json')
+    b=lf(f)
+    assert pin(b)==m.get('files',m)[f.name],f
+    return b
+def previous(n,name):return json.loads(prev(n,name))
+def put(p,d):p.write_bytes((json.dumps(d,indent=2,sort_keys=True)+'\n').encode())
+w=root/'iteration-0615'
+origin=root/'iteration-0605'
+pair=read(w/'PAIR.json')
+trial=pair['trial']
+rdir=Path('build/native-campaign-runtime')/trial
+assert pair['experiment']=='E0617' and trial=='e0617-map-controller'
+approved=read(w/'BUILD_INPUTS.json')
+assert pair==approved and pair['candidate']==approved['observed_source']['after']['sha256']
+base=previous(614,'BUILD_INPUTS.json')
+before=previous(605,'ENTRY.json')
+assert pair['previous']==before['source_set']['sha256']
+assert approved['source']['before']==approved['source']['after']==base['source']['after']==approved['observed_source']['before']
+assert not approved['source']['changes'] and approved['game']['source']==approved['observed_source']
+assert before['failed'] is None and not before['pathfinder']['ambience_refused']
+assert {k for k in pair['artifacts']if pair['artifacts'][k]!=before['runtime_inputs'][k]}=={'qagamex86.dll'}
+for f in ('inputs.py','live.py','LIVE_QUESTION.txt','PAIR.json','ABI_OBSERVER.txt','receipt.py','observe.py','game.py','source.json','BUILD_INPUTS.json'):
+    assert lf(source/f).rstrip()==lf(w/f).rstrip(),f
+r=read(rdir/'report.json')
+snap=[json.loads(line) for line in (w/'plan.txt').read_text(encoding="utf-8-sig").splitlines()]
+assert snap[0]['status']=='launched' and snap[-1]['status']=='executed'
+assert r['status']=='executed' and r['experiment']==pair['experiment'] and r['source_head']==pair['parent']
+assert r['production_src_tree']=='3ceeb3d9e35de33e46a14e4a81128693cc2e243b'
+assert r['diagnostic_scope']['candidate_sources']==pair['candidate'] and r['map']=='pathfinder'
+assert r['command'][-2:]==['+spmap','pathfinder'] and r['command'].count('+spmap')==1
+assert r['settings']['s_e0331Pcm']=='1' and previous(605,'PAIR.json')['diagnostic_engine']
+assert r['settings']['ui_e0337ClickPregame']=='1' and r['settings']['sv_fps']=='20'
+assert r['termination_reason']=='owned supervisor request'
+assert r['process']['owned_child_reaped'] and r['process']['terminated']
+assert r['owner']==snap[0]['owner'] and r['owner']['pid']>0
+assert Path(r['owner']['image']).resolve()==(rdir/'runtime/WolfSP.exe').resolve()
+assert len(snap)>=4
+checks={k:r[k] for k in ('original_assets_unchanged','original_runtime_unchanged','runtime_unchanged','steam_inputs_unchanged','mesa_inputs_unchanged')}
+assert all(v is True for v in checks.values())
+inputs={v['name']:{k:v[k] for k in ('bytes','sha256')} for v in r['runtime_inputs']}
+assert inputs==pair['artifacts']
+for name,h in inputs.items():
+    assert digest(rdir/'runtime'/name)==h
+    if name=='qagamex86.dll':assert h==approved['artifacts'][name]
+    elif name=='WolfSP.exe':assert h==previous(605,'ENGINE.json')['pcm']==digest(origin/'pcm/bin/WolfSP.exe')
+    else:assert digest(origin/'observer/bin'/name)==h
+seen=[]
+assert r['process']==snap[-1]['process'] and digest(rdir/'report.json')['sha256']==snap[-1]['report']['sha256']
+items=snap[1:-1]
+exts=[x for x in items if x['status']=='watchdog_extended']
+record=r.get('watchdog_extensions',[])
+assert len(exts)==len(record)
+budget=900
+for x,y in zip(exts,record):
+    assert x['owner']==r['owner'] and y['previous_deadline_seconds']==budget
+    assert 0<y['elapsed_seconds']<budget and x['deadline_seconds']==y['deadline_seconds']>budget
+    budget=y['deadline_seconds']
+assert budget==r['deadline_seconds']
+runs=[t for t in items if t['status']=='running']
+assert len(runs)+len(exts)==len(items) and len(runs)>=2
+assert all(a['elapsed_seconds']<b['elapsed_seconds'] for a,b in zip(runs,runs[1:]))
+for n,item in enumerate(runs):
+    assert item['status']=='running' and item['owner']==r['owner']
+    modules={x['module']:x['sha256'] for x in item['loaded_modules']['modules']}
+    present={k for k in modules if k in inputs}
+    seen.append(sorted(present))
+    for name in present:assert modules[name]==inputs[name]['sha256']
+assert ['qagamex86.dll','uix86.dll'] in seen and not any('cgamex86.dll'in a for a in seen)
+assert seen[-1]==['uix86.dll']
+console=rdir/'profile/main/console.log'
+rows=console.read_bytes().decode('cp1252','replace').splitlines()
+def matches(pat):return [(i,m) for i,l in enumerate(rows,1) if (m:=re.search(pat,l))]
+def one(pat):
+    answer=matches(pat)
+    assert len(answer)==1,(pat,len(answer))
+    return answer[0]
+maps=[m[1] for i,m in matches(r'^Server: (\w+)')]
+starts=[(i,int(m[1]))for i,m in matches(r'^\[GSC R77\] started at game time (\d+)ms')]
+buttons=[i for i,m in matches(r'^\[E0337 UI\] stock pregame click start=1 pause=0 catcher=0')]
+retained={f.name:digest(f) for f in [console,rdir/'report.json',w/'plan.txt',w/'run.err']}
+result=dict(experiment=pair['experiment'],parent=pair['parent'],source_set=approved['source']['after'],candidate_build=pair['game_iteration'],
+    active_src=r['production_src_tree'],runtime_inputs=inputs,checks=checks,reaped=True,termination=r['termination_reason'],
+    module_observations=seen,maps=maps,starts=starts,stock_buttons=buttons,
+    watchdog_extensions=record,deadline_seconds=budget,private_hashes=retained,performance_measured=False,full_transition=False,natural_entry_before=previous(596,'ENTRY.json')['natural_entry'])
+map_rows=[i for i,m in matches(r'^Server: (\w+)')]
+def scope_rows(a,b,pattern):return [(i,m) for i,m in matches(pattern) if a<=i<b]
+def scoped(a,b,pattern):
+    found=scope_rows(a,b,pattern)
+    assert len(found)==1,(pattern,len(found))
+    return found[0]
+import zipfile
+expected=previous(336,'NATURAL_CAMPAIGN.json')['e0330-full-continuous']
+assets=Path(sys.argv[1])
+scripts={}
+for arch in sorted(assets.glob("pak*.pk3"),reverse=True):
+    with zipfile.ZipFile(arch) as pack:
+        for path in pack.namelist():
+            k=path.casefold()
+            if k in expected['original_roots'] and k not in scripts:
+                scripts[k]=pack.read(path)
+    if len(scripts)==3:break
+assert {k:pin(v)['sha256'] for k,v in scripts.items()}==expected['original_roots']
+mission=scripts['maps/pathfinder.gsc'].splitlines()
+assert b'thread objectives();' in mission[70] and b'thread plane_intro();' in mission[73]
+assert b'objective_add(0, "active",' in mission[1211] and b'objective_current(0);' in mission[1212]
+result['original_roots']=expected['original_roots']
+
+def scenes(first):
+    items=[]
+    for i,m in matches(r'^\[E0595 SCENE\] (.*)'):
+        assert i>first
+        data={k:(list(map(float,v.split(','))) if k in ('pos','player') else int(v))for k,v in (w.split('=',1) for w in m[1].split())}
+        assert data['n']==len(items)+1 and data['flight']<=data['vehicles']
+        assert not items or items[-1]['snap']<data['snap']
+        items.append(dict(line=i,**data))
+    return items
+
+first=map_rows[0]
+def prefix(s):return scoped(first,len(rows)+1,r'^'+re.escape(s))[0]
+def star(n):
+    padding=[' '*9]*3
+    return padding+[' '*(n-i-1)+'*'*(2*i+1) for i in list(range(n))+list(range(n-2,-1,-1))]+padding
+pf_steps=[prefix(p) for p in ('[Campaign] map Actor providers selected with loaded damage table',
+    '[GSC R76] program compiled before BSP allocation',
+    '[Actor catalog] prepared=1','[GSC R77] prepared maps/pathfinder.gsc','[GSC R109] retained BSP runtime promoted in place',
+    '[GSC R110] native constructors complete','[GSC R104] prepared startup awaits completed ClientBegin; no script executed',
+    '[GSC R110] pre-player graph published receipt=1 nodes=1057 links=5655 BeginRefs=8; acquisition world consumed',
+    'CL_InitCGame:', '[GSC R203] ACTOR_PREFIX_COMPLETE placed=1 returned=1 resources=7 hooks=99; controller/postinit/publication held')]
+assert pf_steps==sorted(pf_steps),pf_steps
+pos,late=scoped(first,len(rows)+1,r'^\[Campaign\] late owners=(\d+) dynamic=(\d+) links=(\d+) traces=(\d+) blocked=(\d+) tick=(\d+)')
+prepared=prefix('[Campaign] prepared 288 ordinary BSP script fields')
+returned=prefix('[Training startup] completed late path scan after 1 placed actors')
+assert pf_steps[-2]<prepared<pos<returned<pf_steps[-1]
+assert not matches(r'init rejected ActorControllerMapCapture|start failed: placed currentstate')
+start_of_loader=pf_steps[-1]
+sizes=[n for n in range(4,8) if rows[start_of_loader:start_of_loader+len(star(n))]==star(n)]
+assert len(sizes)==1
+starLast=start_of_loader+len(star(sizes[0]))
+map_effect=prefix('level.script: pathfinder')
+assert starLast<map_effect
+ordinals=[int(m[1]) for i,m in scope_rows(first,len(rows)+1,r'\[377 locomotion resource\] ordinal=(\d+)')]
+assert len(ordinals)==782 and ordinals==previous(592,'ENTRY.json')['resource_ordinals']
+vehicle_prefix=prefix('CoD1 vehicle node catalog: 199 class3 nodes; ready')
+with zipfile.ZipFile(assets/'pak4.pk3') as z:
+    loader=z.read('maps/_load.gsc')
+    assert z.read('maps/pathfinder.gsc')==scripts['maps/pathfinder.gsc']
+assert pin(loader)['sha256']=='b80902856e2e266fc7eecb9b7f5edcf2a7e3f0ed1ec3d22def8f454157e2daff'
+assert mission[2].strip()==b'maps\\_load::main();'
+assert b'star (4 + randomint(4))' in loader.splitlines()[3] and b'level.script: ' in loader.splitlines()[59]
+assert b'PATHFINDER_OBJ0' in mission[1211] and b'legbag.origin' in mission[1211]
+assert b'wait (0.05);' in mission[2313] and b'"xmodel/c47"' in mission[2314]
+assert b'getvehiclenode ("player plane","targetname")' in mission[2315]
+assert b'plane attachPath(' in mission[2316] and b'plane startPath();' in mission[2318]
+assert b'plane waittill ("reached_end_node");' in mission[2319]
+assert b'plane delete();' in mission[2320]
+assert previous(592,'BUILD_INPUTS.json')['catalog']['row']==1606
+assert previous(591,'ENTRY.json')['effect']['vehicle_node_refused']
+draw=origin/'observer/obj/inputs/src/cgame/cg_draw.c'
+view=draw.read_text('utf-8-sig')
+assert view.index('trap_R_RenderScene(',view.rindex('void CG_DrawActive('))<view.rindex('CG_Draw2D(')<view.rindex('CG_E0595Scene();')
+assert 'cg_norender.integer' in view and 'SNAPFLAG_NOT_ACTIVE' in view
+assert 'PATHFINDER_OBJ0' in view and '"xmodel/c47"' in view and 'CS_COD1_OBJECTIVES' in view
+effects=dict(loader=pin(loader),ordered=pf_steps,vehicle_catalog=vehicle_prefix,ordinals=len(ordinals),late_owners_line=pos,
+             owners_dynamic_links_traces_blocked_tick=list(map(int,late.groups())),
+             loader_star_size=sizes[0],placed_return=returned,field_preparation=prepared,loader_first=start_of_loader+1,loader_last=starLast,level_script=map_effect,client_observer=digest(draw),
+             pixels_read_back=False,complete_pathfinder=False,comparison_with_retail=False)
+
+check,cover=one(r'^\[E0617 COVER\] t=(\d+) records=(\d+) matched=(\d+) sealed=(\d+) pending=(\d+) failed=(\d+) record=(\d+)$')
+assert list(map(int,cover.groups()))==[0,4479,182,1,0,0,4479]
+assert pf_steps[1]<check<pf_steps[3]
+assert len(matches(r"^trigger_friendlychain doesn't have a spawn function"))==4
+assert len(matches(r"^script_vehicle_collmap doesn't have a spawn function"))==2
+effects['map_coverage']=dict(line=check,records=4479,matched=182,sealed=True,friendly_not_spawned=4,collmap_not_spawned=2)
+assert list(map(int,late.groups()))==before['pathfinder']['owners_dynamic_links_traces_blocked_tick']
+assert not matches(r'init rejected ActorControllerMapCapture|start failed: placed currentstate')
+fx=matches(r'^CoD1 SCRIPT_FX_R115: definition refused ')
+save=matches(r'^CoD1 save refused: GSC VM/Session state is not serialized')
+ambient=matches(r'^CoD1 ambience: sound engine refused opening track')
+events=[(i,int(m[1]),int(m[2]),int(m[3])) for i,m in matches(r'^\[GSC R86\] entity event entity=(\d+) generation=(\d+) name=trigger awakened=(\d+)$')]
+assert not matches('entity target/targetname metadata is read-only|frame failed: line 2519:|weapon classname refused:|spawn native dispatch: R84')
+assert b'ai playloopsound ("Pissing_Guy");' in mission[1567]
+assert b'waittill ("stop trigger")' in mission[1572]
+assert previous(602,'ENTRY.json')['failed']['script_line']==1568
+assert mission[1551].find(b'gun_leave_behind')!=-1
+
+assert lf(source/'timeline.py').rstrip()==lf(w/'timeline.py').rstrip()
+probe=runpy.run_path(str(w/'timeline.py'),run_name='verify')
+assert probe['r']==rdir
+watch=[json.loads(line) for line in (w/'startup.jsonl').read_text('ascii').splitlines()]
+assert watch[0]==dict(pid=r['owner']['pid'],creation=r['owner']['creation_filetime'],trial=trial)
+raw=console.read_bytes()
+timeline={}
+ticks=[]
+for rec in watch[1:-1]:
+    event=rec['event']
+    assert event in probe['markers'] and event not in timeline
+    offset=rec['offset']
+    assert offset==raw.index(probe['markers'][event])
+    stop=rec['length']
+    assert offset<stop<=len(raw)
+    assert rec['sha256']==pin(raw[:stop])['sha256']
+    assert rec['lower_ns'] is None or rec['lower_ns']<rec['upper_ns']
+    ticks.append(rec['upper_ns'])
+    rel=rec['when_utc_ns']//10**6-(r['owner']['creation_filetime']//10000-11644473600000)
+    assert -1000<=rel<=r['process']['wall_seconds']*1000+1000
+    timeline[event]=dict(line=raw.count(b'\n',0,offset)+1,observed_ms=rel)
+assert ticks==sorted(ticks)
+assert sorted(set(probe['markers'])-set(timeline))==watch[-1]['pending']
+def estimate(a,b):
+    first,second=[next(row for row in watch[1:-1]if row['event']==k)for k in (a,b)]
+    assert first['upper_ns']<=second['upper_ns']
+    if first['lower_ns'] is None or second['lower_ns'] is None:return None
+    return dict(minimum=max(0,(second['lower_ns']-first['upper_ns'])//10**6),maximum=(second['upper_ns']-first['lower_ns']+999999)//10**6)
+retained['startup.jsonl']=digest(w/'startup.jsonl')
+result['observations']=dict(first_visible=timeline,
+    graph_interval_ms=estimate('fields','late'),game_cpu=False,
+    scope='First sightings in the flushed local log at half-second intervals, including scheduling and output latency.')
+assert timeline['fields']['line']==prepared and timeline['late']['line']==pos
+assert timeline['coverage']['line']==check
+assert not (w/'run.err').read_bytes() and r['process']['exit_code']==1
+
+def all_event(label):
+    output=[]
+    for i,m in matches(r'^\[E0617 '+label+r'\] (.*)'):
+        values={}
+        for word in m[1].split(' '):
+            k,sep,v=word.partition('=')
+            if not sep or not k or k in values:continue
+            values[k]=int(v) if re.fullmatch(r'-?\d+',v) else v
+        output.append(dict(line=i,**values))
+    return output
+clocks=all_event('CLOCK')
+controllers=all_event('CONTROL')
+notes=all_event('EVENT')
+rejected=all_event('FAIL')
+failures=[(i,m.group())for i,m in matches(r'^\[GSC R77\] (?:frame|start) failed:.*|^ERROR: .*')]
+shutdown=[i for i,m in matches('^----- Server Shutdown -----')]
+for tag,seq in [('clock',clocks),('control',controllers),('note',notes),('reject',rejected)]:
+    if seq:assert timeline[tag]['line']==seq[0]['line']
+    else:assert tag not in timeline
+assert all(x['t']>=starts[0][1] for x in clocks+controllers+notes+rejected)
+effects.update(clock_samples=clocks,controller_samples=controllers,events=notes,refusals=rejected)
+
+assert maps==['pathfinder'] and starts==[(timeline['main']['line'],1150)] and not buttons and not scenes(0)
+assert map_effect<starts[0][0] and starts[0][1]==int(late.groups()[-1])
+init=[(i,*map(int,m.groups()))for i,m in matches(r'^\[Foley private\] original scripted init returned slot=(\d+) gen=(\d+) ordinal=(\d+) admitted=1 argc=4$')]
+assert [z[1:]for z in init]==[(536,50,927),(537,1,918)]
+assert map_effect<init[0][0]<init[1][0]<starts[0][0]
+assert [tuple(a[k]for k in ('t','frame','slot','serial')) for a in clocks]==[(1200,1,178,1),(1200,1,536,3),(1200,1,537,4)]
+assert not controllers and not notes and len(rejected)==1
+x=rejected[0]
+assert [x[k]for k in ('t','phase','slot','tail','a','b','c')]==[1200,'prefix',536,28,927,0,0]
+assert all(x[k]==0 for k in ('scan','guard','clock','select','start','phase6','update','link','finish','clear','contacts','near','init','current'))
+line,issue=one(r'^\[Campaign\] map Actor controller refused: line 0: normal controller prefix refused: spawn native6A2B0 requires returned map INIT and an actual player pair$')
+assert len(shutdown)==len(failures)==1 and failures[0][1]=='ERROR: CoD script record lost its current owner'
+assert starts[0][0]<clocks[0]['line']<clocks[-1]['line']<x['line']<line<failures[0][0]<shutdown[0]
+assert not matches(r'^\[E0606 SAMPLE\]|^\[E0607 (STOP|AMBIENT|RETIRE)\]') and not events
+assert not matches(r'^\[GSC R77\] (?:frame|start) failed:') and 'button' not in timeline
+assert b'G_Cod1MapEmptyContacts' in (w/'candidate-src/src/game/gsc_host/foley_state9_tail.inc').read_bytes()
+path=Path('src/game/gsc_host/g_cod1_actor_scripted_controller.inc')
+raw=(w/'candidate-src'/path).read_text('utf-8-sig')
+assert 'if(o->map.bank.program&&!result){E617Mark(14,28);goto done;}' in raw
+assert raw.index('if(o->map.bank.program&&!ActorMapRecordLink')<raw.index('int result=ActorState9Tail(o,changed,error,cap);')<raw.index('E617Mark(14,28)')
+catalog=read(w/'game-inputs.json')
+for k in ('observation','spawn_sight'):
+    path=Path('src/game/gsc_host/g_cod1_actor_'+k+'.inc')
+    assert digest(w/'candidate-src'/path)==catalog[path.as_posix()]==digest(root/'iteration-0614/candidate-src'/path)
+audio=one(r'^\[E0331 PCM\] software output active rate=22050 channels=2 bits=16 frames=16384$')[0]
+effects.update(first_client_delay=None,last_client_delay=None,snapshots=0,post_draw=[],objective=None,
+    triggers=events,fx_refusals=len(fx),save_refusals=len(save),ambience_refused=[a for a,_ in ambient],
+    first_ground=None,last_ground=None,ground_samples=0,stop_observed=False,opening_ambient=None,player_transitions=[],
+    original_controller_inits=init,controller=dict(slot=536,serial=3,clip=927,tick=1200,frontier='spawn native6A2B0',
+    record_relink_returned=True,positive_contact_reached=False,scope_proven_by_message=False),
+    old_failure_reached=False,exact_assignment_traced_in_live_run=False,input_tested=False)
+result.update(status='PATHFINDER_THREE_CLOCKS_FIRST_CONTROLLER_SIGHT_OWNER_BEFORE_START',pathfinder=effects,first_failure_changed=True,diagnostic_output=audio,
+    complete_mission=False,observed_source=pair['observed_source']['after'],observer_cgame_module_observed=False,
+    failed=dict(line=line,text=issue.group(),terminal=failures[0][0],shutdown=shutdown[0],slot=536,tick=1200),
+    stop='controlled shutdown after pregame sight owner refusal')
+if source.resolve()==w and not (w/'ENTRY.json').exists():put(w/'ENTRY.json',result)
+assert read(w/'ENTRY.json')==json.loads(json.dumps(result))
+assert read(source/'ENTRY.json')==read(w/'ENTRY.json')
+print(result['status'],seen,effects['map_coverage'],line,estimate('fields','late'),estimate('map','main'))

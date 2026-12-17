@@ -1,0 +1,299 @@
+{
+  "active_src": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "candidate_build": "iteration-0615",
+  "checks": {
+    "mesa_inputs_unchanged": true,
+    "original_assets_unchanged": true,
+    "original_runtime_unchanged": true,
+    "runtime_unchanged": true,
+    "steam_inputs_unchanged": true
+  },
+  "complete_mission": false,
+  "deadline_seconds": 900,
+  "diagnostic_output": 114,
+  "experiment": "E0617",
+  "failed": {
+    "line": 2109,
+    "shutdown": 2113,
+    "slot": 536,
+    "terminal": 2111,
+    "text": "[Campaign] map Actor controller refused: line 0: normal controller prefix refused: spawn native6A2B0 requires returned map INIT and an actual player pair",
+    "tick": 1200
+  },
+  "first_failure_changed": true,
+  "full_transition": false,
+  "maps": [
+    "pathfinder"
+  ],
+  "module_observations": [
+    [
+      "qagamex86.dll",
+      "uix86.dll"
+    ],
+    [
+      "qagamex86.dll",
+      "uix86.dll"
+    ],
+    [
+      "uix86.dll"
+    ]
+  ],
+  "natural_entry_before": true,
+  "observations": {
+    "first_visible": {
+      "cgame": {
+        "line": 2061,
+        "observed_ms": 42654
+      },
+      "clock": {
+        "line": 2105,
+        "observed_ms": 237626
+      },
+      "coverage": {
+        "line": 303,
+        "observed_ms": 12943
+      },
+      "fields": {
+        "line": 2064,
+        "observed_ms": 44166
+      },
+      "late": {
+        "line": 2065,
+        "observed_ms": 155535
+      },
+      "main": {
+        "line": 2104,
+        "observed_ms": 237626
+      },
+      "map": {
+        "line": 2083,
+        "observed_ms": 156040
+      },
+      "reject": {
+        "line": 2108,
+        "observed_ms": 238133
+      },
+      "shutdown": {
+        "line": 2113,
+        "observed_ms": 238133
+      }
+    },
+    "game_cpu": false,
+    "graph_interval_ms": {
+      "maximum": 111875,
+      "minimum": 110865
+    },
+    "scope": "First sightings in the flushed local log at half-second intervals, including scheduling and output latency."
+  },
+  "observed_source": {
+    "bytes": 252122,
+    "sha256": "ae3643fe81824c6048535cb722fb3a0d2496ce7cf6e0839d438fda275a880953"
+  },
+  "observer_cgame_module_observed": false,
+  "original_roots": {
+    "maps/pathfinder.gsc": "7d42c29df4d94e5801984a5c0bf31f039bf31c03145d6e120b21a4164a36a984",
+    "maps/training.gsc": "bb86a2a21f3fa39c8e53ecc59d47c099095a719aa11e59c56d7f87eb24170315",
+    "maps/us_intro.gsc": "1222726988daba6ecf3847db961a51f5241211ed62daac593ec2f7a40834c894"
+  },
+  "parent": "5586183c4500ad4019e58e7e91924cf23fa079c3",
+  "pathfinder": {
+    "ambience_refused": [],
+    "client_observer": {
+      "bytes": 74004,
+      "sha256": "31ca5d69fefbb51db0b0fe2baa3d2ec06958b6498876407792eec9d3462803ed"
+    },
+    "clock_samples": [
+      {
+        "frame": 1,
+        "line": 2105,
+        "serial": 1,
+        "slot": 178,
+        "t": 1200
+      },
+      {
+        "frame": 1,
+        "line": 2106,
+        "serial": 3,
+        "slot": 536,
+        "t": 1200
+      },
+      {
+        "frame": 1,
+        "line": 2107,
+        "serial": 4,
+        "slot": 537,
+        "t": 1200
+      }
+    ],
+    "comparison_with_retail": false,
+    "complete_pathfinder": false,
+    "controller": {
+      "clip": 927,
+      "frontier": "spawn native6A2B0",
+      "positive_contact_reached": false,
+      "record_relink_returned": true,
+      "scope_proven_by_message": false,
+      "serial": 3,
+      "slot": 536,
+      "tick": 1200
+    },
+    "controller_samples": [],
+    "events": [],
+    "exact_assignment_traced_in_live_run": false,
+    "field_preparation": 2064,
+    "first_client_delay": null,
+    "first_ground": null,
+    "fx_refusals": 0,
+    "ground_samples": 0,
+    "input_tested": false,
+    "last_client_delay": null,
+    "last_ground": null,
+    "late_owners_line": 2065,
+    "level_script": 2083,
+    "loader": {
+      "bytes": 45878,
+      "sha256": "b80902856e2e266fc7eecb9b7f5edcf2a7e3f0ed1ec3d22def8f454157e2daff"
+    },
+    "loader_first": 2068,
+    "loader_last": 2082,
+    "loader_star_size": 5,
+    "map_coverage": {
+      "collmap_not_spawned": 2,
+      "friendly_not_spawned": 4,
+      "line": 303,
+      "matched": 182,
+      "records": 4479,
+      "sealed": true
+    },
+    "objective": null,
+    "old_failure_reached": false,
+    "opening_ambient": null,
+    "ordered": [
+      253,
+      260,
+      1097,
+      1099,
+      1100,
+      1101,
+      1102,
+      1267,
+      2061,
+      2067
+    ],
+    "ordinals": 782,
+    "original_controller_inits": [
+      [
+        2099,
+        536,
+        50,
+        927
+      ],
+      [
+        2100,
+        537,
+        1,
+        918
+      ]
+    ],
+    "owners_dynamic_links_traces_blocked_tick": [
+      536,
+      3,
+      5655,
+      16965,
+      20,
+      1150
+    ],
+    "pixels_read_back": false,
+    "placed_return": 2066,
+    "player_transitions": [],
+    "post_draw": [],
+    "refusals": [
+      {
+        "a": 927,
+        "b": 0,
+        "c": 0,
+        "clear": 0,
+        "clock": 0,
+        "contacts": 0,
+        "current": 0,
+        "finish": 0,
+        "guard": 0,
+        "init": 0,
+        "line": 2108,
+        "link": 0,
+        "near": 0,
+        "phase": "prefix",
+        "phase6": 0,
+        "scan": 0,
+        "select": 0,
+        "slot": 536,
+        "start": 0,
+        "t": 1200,
+        "tail": 28,
+        "update": 0
+      }
+    ],
+    "save_refusals": 0,
+    "snapshots": 0,
+    "stop_observed": false,
+    "triggers": [],
+    "vehicle_catalog": 1090
+  },
+  "performance_measured": false,
+  "private_hashes": {
+    "console.log": {
+      "bytes": 284090,
+      "sha256": "6e9f8ee4b39fde88819b655aa1dc2b5180ea0c54dd32b7a2bb2c601b26a27f9a"
+    },
+    "plan.txt": {
+      "bytes": 5596,
+      "sha256": "5d02fdde0b17014835e3746273f90ad22a6c038878c3eb172349d0209a81154f"
+    },
+    "report.json": {
+      "bytes": 33648,
+      "sha256": "4d50416624f2eac4396f35d3376e8608c193217ff1e084cf957f5fdc961d581b"
+    },
+    "run.err": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "startup.jsonl": {
+      "bytes": 2267,
+      "sha256": "a79ea9cfd3252ff32e980eb5bf1be7eda0cf5424f300e834f5ef94d6cbc83767"
+    }
+  },
+  "reaped": true,
+  "runtime_inputs": {
+    "WolfSP.exe": {
+      "bytes": 2088448,
+      "sha256": "f09bce9b435fe9fbe7a20aa27ea4ea4fff7a3542fef0663ed7c935827bf02a1d"
+    },
+    "cgamex86.dll": {
+      "bytes": 1231872,
+      "sha256": "805e1591047ca94f604ce56b5aca84a19604a59580bb10e107315ed88420f005"
+    },
+    "qagamex86.dll": {
+      "bytes": 4602368,
+      "sha256": "c79cfc358e0793f5cf919a3ff0cfd1585a0b87bc5962e356b1d74c033d8ac1b5"
+    },
+    "uix86.dll": {
+      "bytes": 319488,
+      "sha256": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+    }
+  },
+  "source_set": {
+    "bytes": 252122,
+    "sha256": "df693b975fc76bb6a95142fe070806b35d5168b663b8e8df0a936645549960a6"
+  },
+  "starts": [
+    [
+      2104,
+      1150
+    ]
+  ],
+  "status": "PATHFINDER_THREE_CLOCKS_FIRST_CONTROLLER_SIGHT_OWNER_BEFORE_START",
+  "stock_buttons": [],
+  "stop": "controlled shutdown after pregame sight owner refusal",
+  "termination": "owned supervisor request",
+  "watchdog_extensions": []
+}

@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 614,
+  "last_completed_development_iteration": 615,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 550,
+    "completed_iterations_since_anchor": 551,
     "next_full_training_window": [
       70,
       72
@@ -101,6 +101,34 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0598 through natural Pathfinder entry. Later preSpawnAlive target write failed, independently matched in the user log after briefing skip.",
   "latest_pathfinder_start": {
+    "iteration": 615,
+    "experiment": "E0617",
+    "status": "PATHFINDER_THREE_CLOCKS_FIRST_CONTROLLER_SIGHT_OWNER_BEFORE_START",
+    "map_loaded": true,
+    "original_script_started": true,
+    "loader_effect_seen": true,
+    "original_mission_fog_accepted": false,
+    "map_start_returned": true,
+    "client_music_command_seen": null,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "stock_start_observed": false,
+    "client_objective": null,
+    "observed_after_draw": 0,
+    "plane_present_in_snapshots": false,
+    "blocker": "Admit the actual retained update as a sight and threat owner. Preserve genuine target type, map tag pose, fog and spatial result. Protect all observer writes through controller commit before retrying.",
+    "evidence": "evidence/iteration-0615/ENTRY.json",
+    "direct_map": true,
+    "previous_natural_entry": "E0598",
+    "triggers_awakened": [],
+    "first_ground": null,
+    "last_ground": null,
+    "movement_control_tested": false,
+    "ambient_accepted": false,
+    "local_stop_observed": false
+  },
+  "pathfinder_start_e0607": {
     "iteration": 605,
     "experiment": "E0607",
     "status": "PATHFINDER_AMBIENT_ACCEPTED_MIX_ADVANCES_STOP_UNOBSERVED",
@@ -1321,6 +1349,82 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_map_entry": {
+    "iteration": 615,
+    "experiment": "E0617",
+    "status": "PATHFINDER_THREE_CLOCKS_FIRST_CONTROLLER_SIGHT_OWNER_BEFORE_START",
+    "evidence": "evidence/iteration-0615/README.md",
+    "base": "E0616",
+    "source_set": {
+      "bytes": 252122,
+      "sha256": "df693b975fc76bb6a95142fe070806b35d5168b663b8e8df0a936645549960a6"
+    },
+    "internal_game": {
+      "bytes": 4602368,
+      "sha256": "c79cfc358e0793f5cf919a3ff0cfd1585a0b87bc5962e356b1d74c033d8ac1b5"
+    },
+    "observed_source": {
+      "bytes": 252122,
+      "sha256": "ae3643fe81824c6048535cb722fb3a0d2496ce7cf6e0839d438fda275a880953"
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1231872,
+      "sha256": "805e1591047ca94f604ce56b5aca84a19604a59580bb10e107315ed88420f005"
+    },
+    "internal_engine": {
+      "bytes": 2088448,
+      "sha256": "f09bce9b435fe9fbe7a20aa27ea4ea4fff7a3542fef0663ed7c935827bf02a1d"
+    },
+    "reuse": "Diagnostic GAME with observed controller, E0607 PCM and CGAME/UI. Branch sources unchanged.",
+    "controlled": "One Pathfinder direct start with a finite watchdog. No full Training, screen or original performance claim.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": true,
+    "next": "Admit the actual retained update as a sight and threat owner. Preserve genuine target type, map tag pose, fog and spatial result. Protect all observer writes through controller commit before retrying.",
+    "stop_observed": false,
+    "checked_direct_start": "pathfinder",
+    "failed": {
+      "line": 2109,
+      "shutdown": 2113,
+      "slot": 536,
+      "terminal": 2111,
+      "text": "[Campaign] map Actor controller refused: line 0: normal controller prefix refused: spawn native6A2B0 requires returned map INIT and an actual player pair",
+      "tick": 1200
+    },
+    "coverage": {
+      "collmap_not_spawned": 2,
+      "friendly_not_spawned": 4,
+      "line": 303,
+      "matched": 182,
+      "records": 4479,
+      "sealed": true
+    },
+    "controller": {
+      "clip": 927,
+      "frontier": "spawn native6A2B0",
+      "positive_contact_reached": false,
+      "record_relink_returned": true,
+      "scope_proven_by_message": false,
+      "serial": 3,
+      "slot": 536,
+      "tick": 1200
+    }
   },
   "latest_map_contacts": {
     "iteration": 614,
