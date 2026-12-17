@@ -1,0 +1,35 @@
+example id=0 vm=0 wide=0 variant=7 point=0
+contacts records=5 rejected=7 cases=20 accepted=3 boxes=18 areas=21 current=39 projected=1 edge=3 beyond=3
+placed wide=0 variant=7 model=1 now=17050 low=4162 block=256 ok=1 returns=1 frames=2 drift=0
+stored 17050 4162 256 500 17100 19050 0 4162 0 17050 2
+vm=0 case=2 constructed=1 hooks=1 entries=1 init=1 returned=1 checks=1 accepted=1 invokes=1 injected=0 rc=1 state=3 reason=
+map placed=1 wide=0 ordinal=0 tick=1 delta=50 command=0 actual=4 future=4 ready=0 faceDelta=50 revisions=2 paused=1
+initial id=0 now=17100 live=2 count=2078 a=1 state=4,4 target=1 entered=1 f=1
+visit=0 owner=1 answer=0 reads=2 fog=0 calls=0 hit=-2147483648 changed=0 reason=spawn native6A2B0 head: observer=144 target=0 index=1 now=17100
+branch ordinal=0 parent=0 children=6 live=1 weight=3f800000 goal=3f800000 phase=00000000 reachable=1
+branch ordinal=4 parent=0 children=2 live=1 weight=3f800000 goal=3f800000 phase=00000000 reachable=1
+support sparse=2 leaves=0 packet=1 nodes=2 clips=0 model=1 bones=73 head=32
+complete id=0 rc=1 cursor=1 reads=2 fog=0 point=0 closed=1 resource=1 answer=0 unchanged=1
+end wide=0 case=2 model=1 installed=4 look=1 reviews=1 expired=2 rejected=4 live=2
+sight-trial=-1 current=144 boxes=0 masks=0
+observed links=0 position=0 angles=0 unchanged=0
+world links=0 position=0 angles=0 stale=0 outside=0 bounds=1 sectors=0 lost=0
+example id=0 vm=1 wide=1 variant=5 point=0
+contacts records=5 rejected=7 cases=20 accepted=3 boxes=18 areas=21 current=39 projected=1 edge=3 beyond=3
+placed wide=1 variant=5 model=1 now=1150 low=4162 block=1 ok=1 returns=1 frames=2 drift=0
+stored 1150 4162 1 500 1200 3150 0 4162 0 1150 2
+vm=1 case=2 constructed=1 hooks=1 entries=1 init=1 returned=1 checks=1 accepted=1 invokes=1 injected=0 rc=1 state=3 reason=
+map placed=1 wide=1 ordinal=0 tick=1 delta=50 command=0 actual=4 future=4 ready=0 faceDelta=50 revisions=2 paused=1
+initial id=0 now=1200 live=2 count=2078 a=1 state=4,4 target=1 entered=1 f=1
+visit=0 owner=1 answer=0 reads=2 fog=0 calls=0 hit=-2147483648 changed=0 reason=spawn native6A2B0 head: observer=144 target=0 index=1 now=1200
+branch ordinal=0 parent=0 children=6 live=1 weight=3f800000 goal=3f800000 phase=00000000 reachable=1
+branch ordinal=4 parent=0 children=2 live=1 weight=3f800000 goal=3f800000 phase=00000000 reachable=1
+support sparse=2 leaves=0 packet=1 nodes=2 clips=0 model=1 bones=73 head=32
+complete id=0 rc=1 cursor=1 reads=2 fog=0 point=0 closed=1 resource=1 answer=0 unchanged=1
+end wide=1 case=2 model=1 installed=4 look=1 reviews=1 expired=2 rejected=4 live=2
+sight-trial=-1 current=144 boxes=0 masks=0
+observed links=0 position=0 angles=0 unchanged=0
+world links=0 position=0 angles=0 stale=0 outside=0 bounds=1 sectors=0 lost=0
+PASS 2 first
+driver exit 0
+step coverage 1 268

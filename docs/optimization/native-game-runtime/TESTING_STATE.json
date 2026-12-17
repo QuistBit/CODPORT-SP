@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 651,
+  "last_completed_development_iteration": 652,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 587,
+    "completed_iterations_since_anchor": 588,
     "next_full_training_window": [
       70,
       72
@@ -3287,6 +3287,241 @@
       "terms": 19,
       "transition_completed": false
     }
+  },
+  "latest_first_sight_projection": {
+    "iteration": 652,
+    "experiment": "E0654",
+    "status": "FIRST_MAP_ROW_COLD_DOBJ_VISIBILITY_AND_THREAT_PROJECTION_WITHOUT_THINK_GRANT",
+    "evidence": "evidence/iteration-0652/README.md",
+    "base": "E0648",
+    "live_origin": "E0653",
+    "source_set": {
+      "bytes": 254858,
+      "sha256": "8ada2bd6ea09dcffc0b5b733c68814fe219dd98aa215ea1c48cc2012dc804452"
+    },
+    "components": {
+      "inspect": {
+        "binary": {
+          "bytes": 4923392,
+          "sha256": "535952ea3b0f1e67a279f06a0c45be3a400b725af769652b7f563ed0989cb2d7"
+        },
+        "compile": {
+          "bytes": 528414,
+          "sha256": "493a39ea2b7f5b6ebb4b58519f96d6de651d29745359ddfdfdf7cc6b19ec0d7b"
+        },
+        "count": 468,
+        "inputs": {
+          "bytes": 68721,
+          "sha256": "310a7e364211cb5bda0ab16caf92db5e387d8d1e1afa590efeb778fb6df79703"
+        },
+        "objects": {
+          "inspect.obj": {
+            "bytes": 3639981,
+            "sha256": "f91308e652aa87e555a843afa14750ece6efa7a990e42174ac9b3356cd440e22"
+          }
+        },
+        "warnings": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 2,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        }
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4922880,
+          "sha256": "ee7cb7836d4f7f1706365a0b249e50865aaaf2de2ee2c641137c3e71af392fcb"
+        },
+        "compile": {
+          "bytes": 528457,
+          "sha256": "754a286cae0d565fd89556cde55163fd4a9793cc84772d80ec9e040574abe155"
+        },
+        "count": 519,
+        "inputs": {
+          "bytes": 75476,
+          "sha256": "f3b0502934e8d22c72608a10278d1b1042f555f2c15f253e9f1c7d1bb84317ef"
+        },
+        "objects": {
+          "life.obj": {
+            "bytes": 115991,
+            "sha256": "a3003db9dcbde4ec177a5b70ec01eb0f52ee4d402a78e6c64c6d1160ee627042"
+          },
+          "map.obj": {
+            "bytes": 66829,
+            "sha256": "fda870609b7f6e53511243c18b862a81173edf5853a89cc469ad32786b1701a3"
+          },
+          "probe.obj": {
+            "bytes": 3637895,
+            "sha256": "88fb651126fbfe961d7febb4586704a544b2d6491102cb3aaf2a2c89da51a4f5"
+          }
+        },
+        "warnings": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 2,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        }
+      },
+      "safe": {
+        "binary": {
+          "bytes": 7463936,
+          "sha256": "4b57cbf28a7b32283892def3d8f15c33ab4dc590b4fbf308af52ba2ec955979a"
+        },
+        "compile": {
+          "bytes": 519971,
+          "sha256": "5a81e82786dc2f64635d4028e13cf1bebeadb7a2dc2196b6934ce1b3cba168da"
+        },
+        "count": 537,
+        "inputs": {
+          "bytes": 75776,
+          "sha256": "3c0e282217ce1004e8bdc48bb89c6c87802aba4935e69f6157c367e39af364c9"
+        },
+        "objects": {
+          "life.obj": {
+            "bytes": 353666,
+            "sha256": "6697e63232649c2005282d0710465c0d837bffdaceee583ada39c27cbf411543"
+          },
+          "map.obj": {
+            "bytes": 227918,
+            "sha256": "a6a371a2c54b6090fe984e771023330a74435b146ade60267fc27aab27694c07"
+          },
+          "pose.obj": {
+            "bytes": 10491496,
+            "sha256": "184629544d4a24d0299014ef88b210dfa8cadb8960e0d0a9a3a8154484771539"
+          }
+        },
+        "warnings": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 2,
+          "C4102": 2070,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        }
+      },
+      "sample": {
+        "binary": {
+          "bytes": 4922880,
+          "sha256": "c5a4a45aecb0950b4ec52b0a8df436437f4aaecb699e8ee99b4a8ac12a6da49f"
+        },
+        "compile": {
+          "bytes": 518026,
+          "sha256": "119befbe633c86292a8bc5800c6df8443f1b5a2a1f97cf5aabfe8167c95c8077"
+        },
+        "count": 475,
+        "inputs": {
+          "bytes": 67415,
+          "sha256": "50711208353b93e2845c231bc90917ccb604655246ee70c1ff9dddacd6713d5f"
+        },
+        "objects": {
+          "pose.obj": {
+            "bytes": 3638407,
+            "sha256": "fac6d7b9a417beda2aed7a4b4b1ee08a711e2cd8f58f7de8688b0bf7eac318ac"
+          }
+        },
+        "warnings": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 2,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        }
+      }
+    },
+    "observed": {
+      "comparisons": 20,
+      "models": [
+        [
+          "b448292d0e1c3410c75ee3416fa097167ba25e80d890dd630532578054ea65c7",
+          "pak0.pk3",
+          999,
+          "1c0b40f271fc8ea4ee0e361cf1ca42320d1c0d10140a697fc408c727a83ef3eb"
+        ],
+        [
+          "ac8f545545d07b971ff4bbbc4b601dabc339c5edd47251772be38c4f1ec01703",
+          "pak0.pk3",
+          4342,
+          "8f7987e546f2cfcd355b89855e821437515480c34c27dc72ed92397e7e814420"
+        ]
+      ],
+      "output": {
+        "bytes": 144875,
+        "sha256": "fcd9e6f93fdd222329bf01895ccbca6cfbdf44de42bd3e56756449ece151c2cb"
+      },
+      "per_mode": {
+        "ENGINE point sight query refused": 16,
+        "changed owner": 6,
+        "chosen": 10,
+        "clear": 8,
+        "filtered": 4,
+        "fog": 6,
+        "full": 48,
+        "head": 80,
+        "in_range": 16,
+        "ray_attempts": 32,
+        "reads": 176,
+        "refused": 108,
+        "returned": 20,
+        "stale_frame": 18,
+        "threshold_zero": 2,
+        "unmodified": 128,
+        "visits": 128
+      },
+      "rejected_mutations": 34,
+      "sequence": "9db18a2de65e9f0bab4e392609977a36a6e19dbe77b16236a738272582354a1d",
+      "source_nodes": [
+        0,
+        4
+      ],
+      "support": {
+        "bytes": 14877,
+        "sha256": "94171c61b18686197be5eb1ce1a1c6c6fa89192db066323953f432020be7aa5f"
+      }
+    },
+    "internal_game": {
+      "bytes": 4639232,
+      "sha256": "6c3a2ae784e20bf40a4f6e772e5fda69ff6c0c4c47ad95dc7a6dcd7bd350036b"
+    },
+    "internal_client": {
+      "bytes": 1226240,
+      "sha256": "3e9fbe50f962ad31582b5317cba73eea6986394dc8c7cdce87c23492c6ac0d43"
+    },
+    "internal_engine": {
+      "bytes": 2092032,
+      "sha256": "dd060423c319eb6e3ef60d50c611da4b9acee2887479e1cedffeb249414d8930"
+    },
+    "abi": [
+      86,
+      61
+    ],
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53906,
+        "sha256": "d9a21d49914cb041b226c0cd4d3f22ec18c6cde85a3df5b4ef0ab529aa1ceb13"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53906,
+        "sha256": "d9a21d49914cb041b226c0cd4d3f22ec18c6cde85a3df5b4ef0ab529aa1ceb13"
+      }
+    },
+    "reuse": "Three GAME units over E0648, then only the host. The last link reused 59 objects. Both VM and support closures verified.",
+    "controlled": "Cold one-model composition, real first controller frame, controlled lifetime preconditions, no active leaf, one due opponent. Real shadow query and ranking. No observation or enemy commit, no gameplay authorization.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": false,
+    "pathfinder_main": false,
+    "next": "Probe actual composition, first perception and eligibility at the separate entity dispatch. Retain the refusal after return to state 4 until the correct owner can continue."
   },
   "latest_pathfinder_context": {
     "iteration": 651,

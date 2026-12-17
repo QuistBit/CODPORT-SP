@@ -4,6 +4,15 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0652 · [E0654](native-game-runtime/evidence/iteration-0652/README.md)
+
+При актуальном кадре карты и завершённой жизни игрока подтверждено чтение BIP01 HEAD с холодной загрузкой скелета до первого клипа. Оба режима совпали на 128 случаях. Локальный результат не записывается в Actor. Для прав на Think, полной композиции, интеграции и затрат группы нужны другие данные. Добавлена непосредственная зависимость зрения от игрока.
+
+Затронуты в технической работе — [Восприятие · глаза, сектор и видимость](ENGINE_SYSTEMS_READINESS.md#s-vision), [ENGINE · point sight и кеш видимости](ENGINE_SYSTEMS_READINESS.md#s-sight-query), [Выбор противника и оценка угроз](ENGINE_SYSTEMS_READINESS.md#s-threat), [DObj · скелет, кости и теги](ENGINE_SYSTEMS_READINESS.md#s-dobj), [XModel · загрузка и состав моделей](ENGINE_SYSTEMS_READINESS.md#s-xmodel), [XAnim · банк, дерево и часы](ENGINE_SYSTEMS_READINESS.md#s-xanim), [Игрок · состояние и управление](ENGINE_SYSTEMS_READINESS.md#s-player), [Sentient · состояние, команды и память](ENGINE_SYSTEMS_READINESS.md#s-sentient), [NPC AI · стек состояний и контроллеры](ENGINE_SYSTEMS_READINESS.md#s-state), [NPC AI · Think и порядок обработки](ENGINE_SYSTEMS_READINESS.md#s-think).
+
+**Восприятие · глаза, сектор и видимость**
+- `dependencies` `["sentient", "sight-query", "dobj"]` → `["sentient", "sight-query", "dobj", "player"]`
+
 ## 0651 · [E0653](native-game-runtime/evidence/iteration-0651/README.md)
 
 На первом кадре Pathfinder подтверждён запрос данных глаза без подходящей опубликованной модели. При возврате 4 измерены позиции тех же четырёх участников. Ранее неудавшаяся остановка голоса 178 прошла после 132 обновлений и 127 повторных пересечений в микшере. Случай относится к тому же игровому участку в отдельной сборке. Полнота, второй контекст, штатная интеграция и производительность не подтверждены.
