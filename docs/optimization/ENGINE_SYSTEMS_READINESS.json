@@ -146,9 +146,9 @@
     "period": 10,
     "source": "native-game-runtime/evidence/iteration-0632/readiness.py"
   },
-  "iteration": 636,
-  "experiment": "E0638",
-  "development_count": 572,
+  "iteration": 637,
+  "experiment": "E0639",
+  "development_count": 573,
   "inventory_complete": false,
   "src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
   "evidence": {
@@ -308,7 +308,11 @@
     "E0441": "native-game-runtime/evidence/iteration-0439/README.md",
     "E0637": "native-game-runtime/evidence/iteration-0635/README.md",
     "E0638": "native-game-runtime/evidence/iteration-0636/README.md",
-    "E0534": "native-game-runtime/evidence/iteration-0532/README.md"
+    "E0534": "native-game-runtime/evidence/iteration-0532/README.md",
+    "E0639": "native-game-runtime/evidence/iteration-0637/README.md",
+    "E0257": "native-game-runtime/evidence/iteration-0255/README.md",
+    "E0336": "native-game-runtime/evidence/iteration-0334/README.md",
+    "E0413": "native-game-runtime/evidence/iteration-0411/README.md"
   },
   "groups": {
     "server": {
@@ -921,6 +925,7 @@
       "members": [
         "ballistics",
         "damage",
+        "entity-lifetime",
         "entity-link",
         "grenades",
         "inventory",
@@ -934,29 +939,28 @@
         "vehicles",
         "weapon"
       ],
-      "weight_total": 34,
+      "weight_total": 37,
       "coverage": {
         "F": {
-          "known_weight": 34,
+          "known_weight": 37,
           "missing": [],
           "missing_critical": []
         },
         "A": {
-          "known_weight": 34,
+          "known_weight": 37,
           "missing": [],
           "missing_critical": []
         },
         "I": {
-          "known_weight": 34,
+          "known_weight": 37,
           "missing": [],
           "missing_critical": []
         },
         "V": {
-          "known_weight": 24,
+          "known_weight": 29,
           "missing": [
             "ballistics",
             "damage",
-            "surface",
             "use"
           ],
           "missing_critical": [
@@ -968,6 +972,7 @@
           "missing": [
             "ballistics",
             "damage",
+            "entity-lifetime",
             "entity-link",
             "grenades",
             "inventory",
@@ -1209,6 +1214,7 @@
         "dialogue",
         "dobj",
         "engine",
+        "entity-lifetime",
         "entity-link",
         "events",
         "fs",
@@ -1273,10 +1279,10 @@
         "xanim",
         "xmodel"
       ],
-      "weight_total": 209,
+      "weight_total": 212,
       "coverage": {
         "F": {
-          "known_weight": 193,
+          "known_weight": 196,
           "missing": [
             "cinematic",
             "hearing",
@@ -1292,7 +1298,7 @@
           ]
         },
         "A": {
-          "known_weight": 190,
+          "known_weight": 193,
           "missing": [
             "cinematic",
             "hearing",
@@ -1309,7 +1315,7 @@
           ]
         },
         "I": {
-          "known_weight": 169,
+          "known_weight": 172,
           "missing": [
             "camera",
             "cinematic",
@@ -1338,7 +1344,7 @@
           ]
         },
         "V": {
-          "known_weight": 151,
+          "known_weight": 156,
           "missing": [
             "ballistics",
             "camera",
@@ -1363,7 +1369,6 @@
             "retire",
             "sentient",
             "squad",
-            "surface",
             "use",
             "values"
           ],
@@ -1392,6 +1397,7 @@
             "dialogue",
             "dobj",
             "engine",
+            "entity-lifetime",
             "entity-link",
             "events",
             "fs",
@@ -2961,7 +2967,7 @@
       ],
       "implemented": "Обработаны размещённые и динамические актёры. Проверены выдача записи и возврат из INIT.",
       "remaining": "Обобщить все профили спавнеров, наследование, повторную выдачу и удаление.",
-      "blockers": "Нужно проверить groundType на реальной карте после изменения в E0638. Открыты отдельные источники INIT.",
+      "blockers": "Шаг и следующее событие у 178 подтверждены. Требуются проверка происхождения слова при движении и остальные источники INIT.",
       "sources": [
         "../../src/game/gsc_host/g_cod1_actor_spawn_factory.inc",
         "../../src/game/gsc_host/g_cod1_actor_spawn_allocation.inc"
@@ -2974,7 +2980,8 @@
         "E0631",
         "E0636",
         "E0637",
-        "E0638"
+        "E0638",
+        "E0639"
       ],
       "gates": {
         "F": "++--",
@@ -3011,7 +3018,8 @@
         "V": [
           "E0604",
           "E0631",
-          "E0637"
+          "E0637",
+          "E0639"
         ],
         "P": [
           "budget",
@@ -3019,7 +3027,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 636,
+      "last_review": 637,
       "scores": {
         "F": 50,
         "A": 50,
@@ -3196,7 +3204,7 @@
       ],
       "implemented": "Воспроизведены переход 4→9, возврат к 4 и замена 9→9 с освобождением записи. В Pathfinder оба актёра сменили по шесть задач.",
       "remaining": "Продолжить базовый Think после возврата, состояния 8 и 10 и другие переходы.",
-      "blockers": "Требуется продолжение после шага на карте. Стенд E0638 проверяет только команду и чтение.",
+      "blockers": "В E0639 32 замены сохранены на следующем тике. Отказ на удалении не даёт проследить завершение клипа 912.",
       "sources": [
         "../../src/game/gsc_host/g_cod1_actor_scripted_controller.inc",
         "../../src/game/gsc_host/g_cod1_actor_scripted_queue.inc"
@@ -3210,7 +3218,8 @@
         "E0635",
         "E0636",
         "E0637",
-        "E0638"
+        "E0638",
+        "E0639"
       ],
       "gates": {
         "F": "++--",
@@ -3245,7 +3254,8 @@
         "V": [
           "E0631",
           "E0635",
-          "E0637"
+          "E0637",
+          "E0639"
         ],
         "P": [
           "budget",
@@ -3253,7 +3263,7 @@
         ]
       },
       "last_assessment": 633,
-      "last_review": 636,
+      "last_review": 637,
       "scores": {
         "F": 50,
         "A": 50,
@@ -3893,7 +3903,8 @@
       "confidence": "MEDIUM",
       "dependencies": [
         "actor",
-        "events"
+        "events",
+        "entity-lifetime"
       ],
       "implemented": "Проверено, что освобождение с повторной выдачей не переносит запись прежнего владельца новому.",
       "remaining": "Свести смерть, трупы, ссылки, отмену задач, освобождение моделей и повторную выдачу.",
@@ -3907,7 +3918,8 @@
         "E0502",
         "E0614",
         "E0633",
-        "E0634"
+        "E0634",
+        "E0639"
       ],
       "gates": {
         "F": "+---",
@@ -3946,7 +3958,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 632,
+      "last_review": 637,
       "scores": {
         "F": 20,
         "A": 25,
@@ -4111,7 +4123,7 @@
       ],
       "implemented": "Обе реализации выполняют сценарные задачи. Смена удерживаемой задачи MAIN подтверждена отдельно.",
       "remaining": "Свести остальные формы вызова, возврата, отмены и восстановления контекста.",
-      "blockers": "В E0635 смены у 536 и 537 прошли. Точный момент потери контекста при последующей ошибке предмета не установлен.",
+      "blockers": "В E0639 R204 отклонён до последующей ошибки владельца. Точный момент потери контекста не установлен.",
       "sources": [
         "../../src/game/cod1_gsc/gsc_fixture.c",
         "../../src/game/cod1_gsc/gsc_session.c"
@@ -4123,7 +4135,8 @@
         "E0634",
         "E0635",
         "E0637",
-        "E0638"
+        "E0638",
+        "E0639"
       ],
       "gates": {
         "F": "++--",
@@ -4157,7 +4170,8 @@
           "E0598",
           "E0631",
           "E0635",
-          "E0637"
+          "E0637",
+          "E0639"
         ],
         "P": [
           "budget",
@@ -4165,7 +4179,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 636,
+      "last_review": 637,
       "scores": {
         "F": 50,
         "A": 50,
@@ -4270,7 +4284,8 @@
         "E0634",
         "E0635",
         "E0637",
-        "E0638"
+        "E0638",
+        "E0639"
       ],
       "gates": {
         "F": "++--",
@@ -4314,7 +4329,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 636,
+      "last_review": 637,
       "scores": {
         "F": 50,
         "A": 50,
@@ -4337,7 +4352,7 @@
       ],
       "implemented": "Исправлены запись target и доступ к classname на живой сущности. Оба места пройдены в игре. В E0638 добавлено чтение groundType с сохранением undefined.",
       "remaining": "Завершить все используемые в кампании поля, классы и проверки аргументов.",
-      "blockers": "Путь до звука шага на реальном уровне не подтверждён. Остаются отдельные эффекты и сохранения.",
+      "blockers": "После groundType остановилась транзакция delete в maps/_anim.gsc на строке 541. Остаются отдельные эффекты и сохранения.",
       "sources": [
         "../../src/game/gsc_host/g_cod1_gsc_test.c",
         "../../src/game/gsc_host/g_cod1_actor_script_fields.inc"
@@ -4348,7 +4363,8 @@
         "E0602",
         "E0607",
         "E0637",
-        "E0638"
+        "E0638",
+        "E0639"
       ],
       "gates": {
         "F": "++--",
@@ -4384,7 +4400,8 @@
           "E0601",
           "E0602",
           "E0607",
-          "E0637"
+          "E0637",
+          "E0639"
         ],
         "P": [
           "budget",
@@ -4392,7 +4409,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 636,
+      "last_review": 637,
       "scores": {
         "F": 50,
         "A": 25,
@@ -4712,7 +4729,7 @@
       ],
       "implemented": "На карте проверены постановка, передача новому MAIN, последующий тик и продолжение после end. В E0637 были 10 повторов и 20 смен клипа, включая 914→913→912.",
       "remaining": "Сверить явную остановку, завершение у других актёров, длинные комбинации и следующие карты.",
-      "blockers": "Клип 912 прошёл step в изолированном окружении. Нужна проверка исходной последовательности Pathfinder.",
+      "blockers": "Клип 912 прошёл step и дошёл до attach gun left. Нужно подтвердить завершение, смену цели и дальнейшие действия.",
       "sources": [
         "../../src/game/gsc_host/g_cod1_actor_scripted_prefix.inc",
         "../../src/game/gsc_host/g_cod1_actor_scripted_record.inc"
@@ -4724,7 +4741,8 @@
         "E0634",
         "E0635",
         "E0637",
-        "E0638"
+        "E0638",
+        "E0639"
       ],
       "gates": {
         "F": "++--",
@@ -4756,7 +4774,8 @@
         "V": [
           "E0631",
           "E0635",
-          "E0637"
+          "E0637",
+          "E0639"
         ],
         "P": [
           "budget",
@@ -4764,7 +4783,7 @@
         ]
       },
       "last_assessment": 633,
-      "last_review": 636,
+      "last_review": 637,
       "scores": {
         "F": 50,
         "A": 50,
@@ -4787,7 +4806,7 @@
       ],
       "implemented": "В игре доставлены два end и события руки. На стенде подписка меняется независимо от строки дерева.",
       "remaining": "Сверить одновременные события разных моделей, отмену и повторное пробуждение в кампании.",
-      "blockers": "После отказа в E0637 на стенде событие step завершилось. Требуется проверка на карте. Не установлена причина второго end у 536 в E0635.",
+      "blockers": "step пройден. На следующем событии attach gun left отклонено удаление. У 536 в E0639 повторно наблюдаются два end за тик, причина не установлена.",
       "sources": [
         "../../src/game/gsc_host/g_cod1_actor_named_notify.inc",
         "../../src/game/gsc_host/g_cod1_actor_face_frame.inc"
@@ -4799,7 +4818,8 @@
         "E0634",
         "E0635",
         "E0637",
-        "E0638"
+        "E0638",
+        "E0639"
       ],
       "gates": {
         "F": "++--",
@@ -4832,7 +4852,8 @@
         "V": [
           "E0631",
           "E0635",
-          "E0637"
+          "E0637",
+          "E0639"
         ],
         "P": [
           "budget",
@@ -4840,7 +4861,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 636,
+      "last_review": 637,
       "scores": {
         "F": 50,
         "A": 50,
@@ -5473,7 +5494,8 @@
         "audio",
         "E0143",
         "E0606",
-        "E0607"
+        "E0607",
+        "E0639"
       ],
       "gates": {
         "F": "++--",
@@ -5504,7 +5526,8 @@
         ],
         "V": [
           "E0606",
-          "E0607"
+          "E0607",
+          "E0639"
         ],
         "P": [
           "budget",
@@ -5512,7 +5535,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 632,
+      "last_review": 637,
       "scores": {
         "F": 50,
         "A": 25,
@@ -5547,7 +5570,8 @@
         "E0184",
         "E0606",
         "E0607",
-        "E0637"
+        "E0637",
+        "E0639"
       ],
       "gates": {
         "F": "++--",
@@ -5582,7 +5606,8 @@
         "V": [
           "E0606",
           "E0607",
-          "E0637"
+          "E0637",
+          "E0639"
         ],
         "P": [
           "budget",
@@ -5590,7 +5615,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 635,
+      "last_review": 637,
       "scores": {
         "F": 50,
         "A": 25,
@@ -5612,7 +5637,7 @@
       ],
       "implemented": "Отделены образцы от потоков. WAV повторяется в границах данных, без блока LIST.",
       "remaining": "Проверить окончание цикла у владельца, музыку, переходы и прочие карты.",
-      "blockers": "E0637 зафиксировал ответ STOP = 0 и снятие записи CGAME после END_FRAME. Требуется установить причину ответа службы и проверить освобождение внутри микшера.",
+      "blockers": "В E0637 и E0639 STOP вернул 0, CGAME снял свою запись после END_FRAME. Отдельно проверяются курсор микшера и реальное состояние голоса.",
       "sources": [
         "../../src/client/snd_cod1_loop_sound.inc",
         "../../src/client/snd_cod1_ambient.inc",
@@ -5622,7 +5647,8 @@
         "E0591",
         "E0606",
         "E0607",
-        "E0637"
+        "E0637",
+        "E0639"
       ],
       "gates": {
         "F": "++--",
@@ -5651,7 +5677,8 @@
         "V": [
           "E0606",
           "E0607",
-          "E0637"
+          "E0637",
+          "E0639"
         ],
         "P": [
           "budget",
@@ -5659,7 +5686,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 635,
+      "last_review": 637,
       "scores": {
         "F": 50,
         "A": 25,
@@ -5763,7 +5790,8 @@
         "E0507",
         "E0593",
         "E0598",
-        "E0637"
+        "E0637",
+        "E0639"
       ],
       "gates": {
         "F": "++--",
@@ -5796,7 +5824,8 @@
           "E0598"
         ],
         "V": [
-          "E0598"
+          "E0598",
+          "E0639"
         ],
         "P": [
           "budget",
@@ -5804,7 +5833,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 635,
+      "last_review": 637,
       "scores": {
         "F": 50,
         "A": 25,
@@ -6056,11 +6085,12 @@
       "dependencies": [
         "weapon",
         "game",
-        "entity-link"
+        "entity-link",
+        "entity-lifetime"
       ],
       "implemented": "Подтверждены отдельные операции инвентаря, выброса и создания сценарного предмета. В кандидате непосредственная выдача предмета сохраняет его в списке области, а NPC не вызывает для него проверку капсулой.",
       "remaining": "Сверить лимиты, повторный подбор, все варианты выпадения и сохранение.",
-      "blockers": "Предмет 547 подтверждён в рабочем сценарии. Не проверены его подбор игроком и оставшиеся шесть вариантов конструктора.",
+      "blockers": "Отклонено удаление gun_on_ground. Предмет 547 наблюдался в области раньше, но целевой слот delete не записан. Открыты подбор и другие варианты создания.",
       "sources": [
         "../../src/game/bg_cod1_inventory.h",
         "../../src/game/gsc_host/g_cod1_item_lifecycle.inc"
@@ -6072,7 +6102,8 @@
         "E0607",
         "E0635",
         "E0636",
-        "E0637"
+        "E0637",
+        "E0639"
       ],
       "gates": {
         "F": "++--",
@@ -6106,7 +6137,8 @@
         "V": [
           "E0602",
           "E0607",
-          "E0637"
+          "E0637",
+          "E0639"
         ],
         "P": [
           "budget",
@@ -6114,7 +6146,7 @@
         ]
       },
       "last_assessment": 635,
-      "last_review": 635,
+      "last_review": 637,
       "scores": {
         "F": 50,
         "A": 25,
@@ -6367,7 +6399,8 @@
         "E0631",
         "E0635",
         "E0636",
-        "E0637"
+        "E0637",
+        "E0639"
       ],
       "gates": {
         "F": "++--",
@@ -6405,7 +6438,8 @@
           "E0600",
           "E0631",
           "E0635",
-          "E0637"
+          "E0637",
+          "E0639"
         ],
         "P": [
           "budget",
@@ -6413,7 +6447,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 635,
+      "last_review": 637,
       "scores": {
         "F": 50,
         "A": 50,
@@ -6713,7 +6747,7 @@
       ],
       "implemented": "В E0598 подтверждён путь Training → us_intro → запуск исходного Pathfinder в одном процессе. В E0607 отдельно пройдено приземление.",
       "remaining": "Повторить на согласованной сборке после правок NPC и расширить охват карт без подмены сценариев.",
-      "blockers": "В E0637 прямой вход прошёл Start и приземление. В 21250 мс прерван сценарий шага. Естественная цепочка E0598 относится к прежней сборке.",
+      "blockers": "После посадки E0639 прошёл step, затем R204 отклонил удаление в 21450 мс. Естественная цепочка E0598 относится к прежней сборке.",
       "sources": [
         "../../src/server/sv_init.c",
         "../../src/game/gsc_host/g_cod1_campaign_entry47.h"
@@ -6724,7 +6758,8 @@
         "E0607",
         "E0631",
         "E0635",
-        "E0637"
+        "E0637",
+        "E0639"
       ],
       "gates": {
         "F": "++--",
@@ -6759,7 +6794,8 @@
           "E0607",
           "E0631",
           "E0635",
-          "E0637"
+          "E0637",
+          "E0639"
         ],
         "P": [
           "budget",
@@ -6767,7 +6803,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 635,
+      "last_review": 637,
       "scores": {
         "F": 50,
         "A": 25,
@@ -7096,11 +7132,12 @@
       "dependencies": [
         "game",
         "dobj",
-        "scheduler"
+        "scheduler",
+        "entity-lifetime"
       ],
       "implemented": "Есть привязка без имени и по тегу, относительное смещение, обновление двух траекторий и снятие связи. Подтверждена постановка linkto у кисти в Pathfinder. На стенде проверены связи предмета с родителем до и после его посещения, в том числе по двум индексам кости.",
       "remaining": "Сверить последовательность нескольких дочерних объектов, удаления и смены модели, прочие классы, повторы загрузок. Локальные углы игрока и состав модели оцениваются отдельно.",
-      "blockers": "На карте проверена одна именованная связь предмета и серия обновлений. Другие классы и удаление родителя в игре остаются открытыми.",
+      "blockers": "Именованная связь с 405 проходит проверку. Не подтверждено освобождение связанного предмета в E0639.",
       "sources": [
         "../../src/game/gsc_host/g_cod1_entity_links.inc",
         "../../src/game/bg_cod1_entity_link_math.h",
@@ -7115,7 +7152,8 @@
         "E0602",
         "E0635",
         "E0636",
-        "E0637"
+        "E0637",
+        "E0639"
       ],
       "gates": {
         "F": "++--",
@@ -7146,7 +7184,8 @@
         "V": [
           "E0581",
           "E0635",
-          "E0637"
+          "E0637",
+          "E0639"
         ],
         "P": [
           "budget",
@@ -7163,7 +7202,7 @@
       "readiness": null,
       "delta_pp": null,
       "last_assessment": 635,
-      "last_review": 635
+      "last_review": 637
     },
     "surface": {
       "name": "Физические материалы · C1Surface14, surfacetype, groundType и wheelSurface",
@@ -7177,7 +7216,7 @@
       ],
       "implemented": "C1Surface14 сопоставляет индексы с именами. В кандидате проверены запись при контакте актёра, передача wheelSurface и чтение groundType. У нулевого индекса различаются результаты для колеса и актёра. Действующий bulletTrace выдаёт surfacetype в VM и отличает промах.",
       "remaining": "Сверить получение индекса на карте для актёров, колёс и попаданий, смену поверхности и выбор звуков и эффектов. Визуальные материалы renderer учтены отдельно.",
-      "blockers": "E0637 остановился до получения groundType. В E0638 движение проверено с заданным ответом трассы. Нет игровой проверки непрерывного пути до исходного сценария шага.",
+      "blockers": "На клипе 912 у актёра 178 получен ноль. Не доказаны источник слова в геометрии карты, ненулевой случай на карте и какая из резервных ветвей выбрала step_run_dirt.",
       "sources": [
         "../../src/game/gsc_host/g_cod1_bullet_trace.inc",
         "../../src/game/cod1_gsc/gsc_vm_bullet_trace.inc",
@@ -7187,13 +7226,14 @@
         "E0367",
         "E0534",
         "E0637",
-        "E0638"
+        "E0638",
+        "E0639"
       ],
       "gates": {
         "F": "++--",
         "A": "++--",
         "I": "+---",
-        "V": "????",
+        "V": "+---",
         "P": "????"
       },
       "basis": {
@@ -7213,7 +7253,8 @@
         ],
         "V": [
           "E0637",
-          "E0638"
+          "E0638",
+          "E0639"
         ],
         "P": [
           "budget",
@@ -7224,13 +7265,86 @@
         "F": 50,
         "A": 50,
         "I": 20,
-        "V": null,
+        "V": 20,
         "P": null
       },
       "readiness": null,
       "delta_pp": null,
-      "last_assessment": 636,
-      "last_review": 636
+      "last_assessment": 637,
+      "last_review": 637
+    },
+    "entity-lifetime": {
+      "name": "Жизненный цикл gentity_t · delete, G_FreeEntity и освобождение данных VM",
+      "group": "gameplay",
+      "weight": 3,
+      "status": "CANDIDATE",
+      "confidence": "MEDIUM",
+      "dependencies": [
+        "game",
+        "events",
+        "values"
+      ],
+      "implemented": "R204 проверяет текущее выделение, доставку death, освобождение и повторную выдачу слота. После подтверждённого освобождения снимаются корни полей. Для script_model проверены отложенное освобождение дерева и повтор слота. В Training удаление прошло на штатном пути.",
+      "remaining": "Разобрать удаление связанного предмета и снятие дочерних связей при освобождении, затем повторное использование слота и смену карты. Уход из состояния AI и освобождение конкретных ресурсов оцениваются отдельно.",
+      "blockers": "E0639 дошёл до self.gun_on_ground delete() и вернул отказ транзакции. Целевой слот и точный этап отказа пока не наблюдались.",
+      "sources": [
+        "../../src/game/gsc_host/g_cod1_entity_delete.inc",
+        "../../src/game/gsc_host/g_cod1_entity_delete_transaction.inc",
+        "../../src/game/cod1_gsc/gsc_vm_delete_transactions.inc",
+        "../../src/game/cod1_gsc/gsc_session_delete_transactions.inc",
+        "../../src/game/g_utils.c"
+      ],
+      "evidence": [
+        "E0257",
+        "E0336",
+        "E0413",
+        "E0639"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "++--",
+        "I": "+---",
+        "V": "++--",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "src",
+          "E0257",
+          "E0336",
+          "E0413",
+          "E0639"
+        ],
+        "A": [
+          "E0257",
+          "E0413",
+          "E0639"
+        ],
+        "I": [
+          "src",
+          "E0336",
+          "E0413"
+        ],
+        "V": [
+          "E0336",
+          "E0639"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "scores": {
+        "F": 50,
+        "A": 50,
+        "I": 20,
+        "V": 50,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null,
+      "last_assessment": 637,
+      "last_review": 637
     }
   },
   "goals": {
@@ -7263,7 +7377,7 @@
         "save"
       ],
       "required": "Штатная согласованная сборка, устойчивый ввод, прохождение кампании с сохранением и загрузкой, игровые сроки и стабильное потребление памяти.",
-      "missing": "Естественная цепочка до Pathfinder подтверждена в E0598. E0637 отдельно прошёл приземление, но сценарий остановился на groundType. Нужны прохождение кампании и восстановление из сохранений.",
+      "missing": "Естественная цепочка до Pathfinder подтверждена в E0598. E0639 с прямого входа прошёл приземление и шаг. Дальше отказ R204. Требуются продолжение кампании и восстановление из сохранений.",
       "members": [
         "abi",
         "actor",
@@ -7283,6 +7397,7 @@
         "dialogue",
         "dobj",
         "engine",
+        "entity-lifetime",
         "entity-link",
         "events",
         "fs",
@@ -7344,10 +7459,10 @@
         "xanim",
         "xmodel"
       ],
-      "weight_total": 201,
+      "weight_total": 204,
       "coverage": {
         "F": {
-          "known_weight": 190,
+          "known_weight": 193,
           "missing": [
             "cinematic",
             "hearing",
@@ -7359,7 +7474,7 @@
           "missing_critical": []
         },
         "A": {
-          "known_weight": 187,
+          "known_weight": 190,
           "missing": [
             "cinematic",
             "hearing",
@@ -7372,7 +7487,7 @@
           "missing_critical": []
         },
         "I": {
-          "known_weight": 166,
+          "known_weight": 169,
           "missing": [
             "camera",
             "cinematic",
@@ -7396,7 +7511,7 @@
           ]
         },
         "V": {
-          "known_weight": 151,
+          "known_weight": 156,
           "missing": [
             "ballistics",
             "camera",
@@ -7418,7 +7533,6 @@
             "retire",
             "sentient",
             "squad",
-            "surface",
             "use",
             "values"
           ],
@@ -7445,6 +7559,7 @@
             "dialogue",
             "dobj",
             "engine",
+            "entity-lifetime",
             "entity-link",
             "events",
             "fs",
@@ -7599,6 +7714,7 @@
         "dialogue",
         "dobj",
         "engine",
+        "entity-lifetime",
         "entity-link",
         "events",
         "fs",
@@ -7663,10 +7779,10 @@
         "xanim",
         "xmodel"
       ],
-      "weight_total": 209,
+      "weight_total": 212,
       "coverage": {
         "F": {
-          "known_weight": 193,
+          "known_weight": 196,
           "missing": [
             "cinematic",
             "hearing",
@@ -7682,7 +7798,7 @@
           ]
         },
         "A": {
-          "known_weight": 190,
+          "known_weight": 193,
           "missing": [
             "cinematic",
             "hearing",
@@ -7699,7 +7815,7 @@
           ]
         },
         "I": {
-          "known_weight": 169,
+          "known_weight": 172,
           "missing": [
             "camera",
             "cinematic",
@@ -7728,7 +7844,7 @@
           ]
         },
         "V": {
-          "known_weight": 151,
+          "known_weight": 156,
           "missing": [
             "ballistics",
             "camera",
@@ -7753,7 +7869,6 @@
             "retire",
             "sentient",
             "squad",
-            "surface",
             "use",
             "values"
           ],
@@ -7782,6 +7897,7 @@
             "dialogue",
             "dobj",
             "engine",
+            "entity-lifetime",
             "entity-link",
             "events",
             "fs",
@@ -8227,6 +8343,119 @@
             "A": 50,
             "I": 20,
             "V": null,
+            "P": null
+          }
+        }
+      }
+    },
+    {
+      "iteration": 637,
+      "experiment": "E0639",
+      "affected": [
+        "surface",
+        "actor",
+        "notes",
+        "events",
+        "natives",
+        "state",
+        "scripted",
+        "sound",
+        "loops",
+        "mixer",
+        "vm",
+        "inventory",
+        "entity-link",
+        "entity-lifetime",
+        "transition",
+        "player",
+        "trigger",
+        "retire"
+      ],
+      "reason": "В Pathfinder по событию step прочитано нулевое слово, VM получила undefined. Подтверждён первый критерий V для физических материалов. Отправка step_run_dirt сама по себе не доказывает контакт именно с грунтом. Полный путь от геометрии до шага пока не прослежен. После следующего события отказал delete. Жизненный цикл сущности выделен по E0257, E0336 и E0413. Другие оценки сохранены.",
+      "changes": {
+        "retire": {
+          "dependencies": [
+            [
+              "actor",
+              "events"
+            ],
+            [
+              "actor",
+              "events",
+              "entity-lifetime"
+            ]
+          ]
+        },
+        "inventory": {
+          "dependencies": [
+            [
+              "weapon",
+              "game",
+              "entity-link"
+            ],
+            [
+              "weapon",
+              "game",
+              "entity-link",
+              "entity-lifetime"
+            ]
+          ]
+        },
+        "entity-link": {
+          "dependencies": [
+            [
+              "game",
+              "dobj",
+              "scheduler"
+            ],
+            [
+              "game",
+              "dobj",
+              "scheduler",
+              "entity-lifetime"
+            ]
+          ]
+        },
+        "surface": {
+          "scores": [
+            {
+              "F": 50,
+              "A": 50,
+              "I": 20,
+              "V": null,
+              "P": null
+            },
+            {
+              "F": 50,
+              "A": 50,
+              "I": 20,
+              "V": 20,
+              "P": null
+            }
+          ],
+          "gates": [
+            {
+              "F": "++--",
+              "A": "++--",
+              "I": "+---",
+              "V": "????",
+              "P": "????"
+            },
+            {
+              "F": "++--",
+              "A": "++--",
+              "I": "+---",
+              "V": "+---",
+              "P": "????"
+            }
+          ]
+        },
+        "entity-lifetime": {
+          "added": {
+            "F": 50,
+            "A": 50,
+            "I": 20,
+            "V": 50,
             "P": null
           }
         }

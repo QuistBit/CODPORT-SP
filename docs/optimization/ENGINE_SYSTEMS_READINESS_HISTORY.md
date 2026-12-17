@@ -4,6 +4,28 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0637 · [E0639](native-game-runtime/evidence/iteration-0637/README.md)
+
+В Pathfinder по событию step прочитано нулевое слово, VM получила undefined. Подтверждён первый критерий V для физических материалов. Отправка step_run_dirt сама по себе не доказывает контакт именно с грунтом. Полный путь от геометрии до шага пока не прослежен. После следующего события отказал delete. Жизненный цикл сущности выделен по E0257, E0336 и E0413. Другие оценки сохранены.
+
+Затронуты в технической работе — [Физические материалы · C1Surface14, surfacetype, groundType и wheelSurface](ENGINE_SYSTEMS_READINESS.md#s-surface), [Actor · создание, привязка и INIT](ENGINE_SYSTEMS_READINESS.md#s-actor), [Notetrack · регистрация, доставка и продолжение](ENGINE_SYSTEMS_READINESS.md#s-notes), [GSC · notify, waittill, endon и полезная нагрузка](ENGINE_SYSTEMS_READINESS.md#s-events), [GSC · встроенные методы и поля объектов](ENGINE_SYSTEMS_READINESS.md#s-natives), [NPC AI · стек состояний и контроллеры](ENGINE_SYSTEMS_READINESS.md#s-state), [Сценарная анимация · animscripted и MAIN](ENGINE_SYSTEMS_READINESS.md#s-scripted), [Звук · S_RegisterSound, алиасы и декодирование](ENGINE_SYSTEMS_READINESS.md#s-sound), [Циклический звук, окружение и музыка](ENGINE_SYSTEMS_READINESS.md#s-loops), [Микшер, пространственные каналы и вывод](ENGINE_SYSTEMS_READINESS.md#s-mixer), [GSC VM · задачи и кадры вызова](ENGINE_SYSTEMS_READINESS.md#s-vm), [Инвентарь, боезапас и предметы](ENGINE_SYSTEMS_READINESS.md#s-inventory), [Связи сущностей · linkto, unlink и обход дочерних объектов](ENGINE_SYSTEMS_READINESS.md#s-entity-link), [Жизненный цикл gentity_t · delete, G_FreeEntity и освобождение данных VM](ENGINE_SYSTEMS_READINESS.md#s-entity-lifetime), [Переходы между миссиями и старт карты](ENGINE_SYSTEMS_READINESS.md#s-transition), [Игрок · состояние и управление](ENGINE_SYSTEMS_READINESS.md#s-player), [Триггеры, области и активация](ENGINE_SYSTEMS_READINESS.md#s-trigger), [Смерть, удаление и повторная выдача Actor](ENGINE_SYSTEMS_READINESS.md#s-retire).
+
+**Смерть, удаление и повторная выдача Actor**
+- `dependencies` `["actor", "events"]` → `["actor", "events", "entity-lifetime"]`
+
+**Инвентарь, боезапас и предметы**
+- `dependencies` `["weapon", "game", "entity-link"]` → `["weapon", "game", "entity-link", "entity-lifetime"]`
+
+**Связи сущностей · linkto, unlink и обход дочерних объектов**
+- `dependencies` `["game", "dobj", "scheduler"]` → `["game", "dobj", "scheduler", "entity-lifetime"]`
+
+**Физические материалы · C1Surface14, surfacetype, groundType и wheelSurface**
+- `scores` `{"F": 50, "A": 50, "I": 20, "V": null, "P": null}` → `{"F": 50, "A": 50, "I": 20, "V": 20, "P": null}`
+- `gates` `{"F": "++--", "A": "++--", "I": "+---", "V": "????", "P": "????"}` → `{"F": "++--", "A": "++--", "I": "+---", "V": "+---", "P": "????"}`
+
+**Жизненный цикл gentity_t · delete, G_FreeEntity и освобождение данных VM**
+- `added` `{"F": 50, "A": 50, "I": 20, "V": 50, "P": null}`
+
 ## 0636 · [E0638](native-game-runtime/evidence/iteration-0636/README.md)
 
 Добавлен учёт физических материалов по отдельным контрактам актёра, колеса и трассы. В E0638 результат чтения совпал с оригиналом, обе VM продолжили исполнение после step. Проверка с заданным ответом трассы не даёт нового V. У прежних систем оценки сохранены.

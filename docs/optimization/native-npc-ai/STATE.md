@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0639. У 178 на 21250 мс шаг продолжен при неопределённом groundType. На 21450 мс дополнительное событие привело к отказу удаления предмета. [E0639](../native-game-runtime/evidence/iteration-0637/README.md)
+
 E0638. Для Actor.groundType сверены все 1320 ответов с оригиналом и действующий путь из записи движения. Событие step завершилось на стенде. Проверка Pathfinder впереди. [E0638](../native-game-runtime/evidence/iteration-0636/README.md)
 
 E0637. Актёр 178 прошёл проверку предмета в игре и две смены MAIN. Первое оставшееся прерывание при чтении groundType в обработчике step. [E0637](../native-game-runtime/evidence/iteration-0635/README.md)

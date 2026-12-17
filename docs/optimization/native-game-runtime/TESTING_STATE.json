@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 636,
+  "last_completed_development_iteration": 637,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 572,
+    "completed_iterations_since_anchor": 573,
     "next_full_training_window": [
       70,
       72
@@ -101,6 +101,37 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0598 through natural Pathfinder entry. Later preSpawnAlive target write failed, independently matched in the user log after briefing skip.",
   "latest_pathfinder_start": {
+    "iteration": 637,
+    "experiment": "E0639",
+    "status": "PATHFINDER_STEP_SURFACE_READ_THEN_LINKED_GUN_DELETE_REFUSED",
+    "map_loaded": true,
+    "original_script_started": true,
+    "loader_effect_seen": true,
+    "original_mission_fog_accepted": true,
+    "map_start_returned": true,
+    "client_music_command_seen": null,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "stock_start_observed": true,
+    "client_objective": "PATHFINDER_OBJ0",
+    "observed_after_draw": 75,
+    "plane_present_in_snapshots": false,
+    "blocker": "Trace deletion of gun_on_ground after attach gun left, including ownership, R204 notify, unlink, disposal and continuation. Keep the original scripts.",
+    "evidence": "evidence/iteration-0637/ENTRY.json",
+    "direct_map": true,
+    "previous_natural_entry": "E0598",
+    "triggers_awakened": [
+      283,
+      282
+    ],
+    "first_ground": 8600,
+    "last_ground": 21150,
+    "movement_control_tested": false,
+    "ambient_accepted": true,
+    "local_stop_observed": true
+  },
+  "pathfinder_start_e0637": {
     "iteration": 635,
     "experiment": "E0637",
     "status": "PATHFINDER_ITEM_PASSED_LANDED_THEN_GROUNDTYPE",
@@ -1814,6 +1845,147 @@
       ],
       "step": 21250,
       "successful_replacements": 30,
+      "team_mask": 262144,
+      "tick": 1200
+    }
+  },
+  "latest_map_ground_live": {
+    "iteration": 637,
+    "experiment": "E0639",
+    "status": "PATHFINDER_STEP_SURFACE_READ_THEN_LINKED_GUN_DELETE_REFUSED",
+    "evidence": "evidence/iteration-0637/README.md",
+    "base": "E0638",
+    "live_origin": "E0637",
+    "source_set": {
+      "bytes": 254592,
+      "sha256": "48eed5f143f75f3d133927f5203aab8f1ff4c0123339892f3cbc4b850a31ce95"
+    },
+    "observed_source": {
+      "bytes": 254594,
+      "sha256": "53ec7df7e755d1ae5078ab696e42ae0539d574877057c24a9980513f37f8f0e9"
+    },
+    "internal_game": {
+      "bytes": 4646400,
+      "sha256": "a6d8cdc9ad1720191d8319ea4ec162c116b12c372eaa8f7eac05cf9426723220"
+    },
+    "internal_client": {
+      "bytes": 1231872,
+      "sha256": "805e1591047ca94f604ce56b5aca84a19604a59580bb10e107315ed88420f005"
+    },
+    "internal_engine": {
+      "bytes": 2093568,
+      "sha256": "056b4dc4ebe3965cae9d8028b5562a64d8ee619a7391c371de484dc5715d4a0f"
+    },
+    "abi": [
+      86,
+      61
+    ],
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53906,
+        "sha256": "d9a21d49914cb041b226c0cd4d3f22ec18c6cde85a3df5b4ef0ab529aa1ceb13"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53906,
+        "sha256": "d9a21d49914cb041b226c0cd4d3f22ec18c6cde85a3df5b4ef0ab529aa1ceb13"
+      }
+    },
+    "reuse": "Diagnostic GAME with the matched E0626 engine, E0331 DMA output and E0607 CGAME/UI. Branch sources unchanged.",
+    "controlled": "One Pathfinder direct start with a finite watchdog. No full Training, screen or original performance claim.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": true,
+    "next": "Trace deletion of gun_on_ground after attach gun left, including ownership, R204 notify, unlink, disposal and continuation. Keep the original scripts.",
+    "stop_observed": true,
+    "checked_direct_start": "pathfinder",
+    "failed": {
+      "error": "ERROR: CoD script record lost its current owner",
+      "event": "attach gun left",
+      "event_line": 3021,
+      "line": 3022,
+      "method": "delete",
+      "phase": "event",
+      "script": "maps/_anim.gsc",
+      "script_line": 541,
+      "shutdown": 3026,
+      "slot": 178,
+      "target_slot_observed": false,
+      "terminal": 3024,
+      "text": "[GSC R77] frame failed: line 541: delete transaction refused: R204 delete requires a fresh admitted ordinary entity or exact completed hidden actor prefix owner; death/free failure is terminal [maps/_anim::gun_pickup_left/10791] [maps/_anim::notetrack_wait/10713]",
+      "tick": 21450,
+      "transaction": "R204"
+    },
+    "coverage": {
+      "collmap_not_spawned": 2,
+      "friendly_not_spawned": 4,
+      "line": 303,
+      "matched": 182,
+      "records": 4479,
+      "sealed": true
+    },
+    "controller": {
+      "actor_event": "touch",
+      "attempts": [
+        1,
+        2
+      ],
+      "clips": [
+        927,
+        918
+      ],
+      "clips_final": [
+        914,
+        913,
+        912
+      ],
+      "contact_generation": 1,
+      "contact_slot": 214,
+      "damage_type": "trigger_damage",
+      "end_events": [
+        18200,
+        20700
+      ],
+      "enemy_is_player": true,
+      "final_actor": 178,
+      "final_brush": 213,
+      "final_model": 32,
+      "first_frontier": 5,
+      "first_pair": 8400,
+      "inline": 33,
+      "item_generation": 1,
+      "item_slot": 547,
+      "last_pair": 18350,
+      "last_replacement": 20700,
+      "link_samples": 6,
+      "map_record": 1261,
+      "masks_completed": true,
+      "matched": [
+        0,
+        0
+      ],
+      "named": true,
+      "paired": 6,
+      "parent": 405,
+      "point_query_returned": true,
+      "raw_first_four": 3845,
+      "retained": true,
+      "sampled_pairs": 97,
+      "script_listener": "trigger",
+      "serials": [
+        3,
+        4
+      ],
+      "slots": [
+        536,
+        537
+      ],
+      "step": 21250,
+      "successful_replacements": 32,
       "team_mask": 262144,
       "tick": 1200
     }
