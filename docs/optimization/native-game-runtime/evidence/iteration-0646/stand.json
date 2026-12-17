@@ -1,0 +1,65 @@
+{
+  "origin": {
+    "map": {
+      "bytes": 18494,
+      "sha256": "8d8af4ce93adeae3f78bab4de6a5d79c41c83a25d21fbdb509a266f850eb6c1f"
+    },
+    "row": {
+      "bytes": 7626,
+      "sha256": "689a4182c481bfcb274f1c339f0c864bdfc09546b8206dea53f0ce13616dacfc"
+    },
+    "probe": {
+      "bytes": 195421,
+      "sha256": "279872231a131680434fb55efca2e928218bb1db619d0bd1d1298e98705f2e17"
+    }
+  },
+  "probe": [
+    [
+      "static int observeGoal(void*u,",
+      "static int changeVisit,called;\nextern void changePublication(int restore);\nstatic int swapGraph(void*c){\n    if(++called==changeVisit)changePublication(0);\n    return 1;\n}\nstatic void placedControls(const GscActorGoalRequest*request){\n    cod1ActorRecord_t*a=cod1Actors+lease.actorIndex;\n    cod1SentientRecord_t*s=cod1Sentients+lease.sentientIndex;\n    cod1ActorRecord_t old=*a;\n    cod1SentientRecord_t before=*s;\n    C1NormalRecord*p=cod1NormalRecords[lease.actorIndex],history=*p;\n    char err[256]={0};\n    assert(old.goalGraphReceipt&&old.goal.assignment==1&&old.goal.node.index==0&&request->node.index==1);\n    for(changeVisit=1;changeVisit<=6;changeVisit++){\n        GscActorGoalRequest q=*request;called=0;\n        assert(!ActorGoalInvoke(NULL,&q,err,sizeof(err),swapGraph,NULL));\n        assert(called>=changeVisit);changePublication(1);\n        assert(!cod1ActorGoalBusy&&!cod1ActorGoalCancelled);\n        assert(!memcmp(&old,a,sizeof(old))&&!memcmp(&before,s,sizeof(before))&&!memcmp(p,&history,sizeof(history)));\n    }\n    changeVisit=0;\n    for(unsigned i=3;i<=4;i++){\n        GscActorGoalRequest q=*request;q.node.index=i;called=0;\n        assert(ActorGoalInvoke(NULL,&q,err,sizeof(err),swapGraph,NULL));\n        assert(called==6&&a->goal.assignment==i-1&&a->goal.changed&&\n               a->goal.position[2]==(i==3?13.5f:19.25f)&&a->goalGraphReceipt==old.goalGraphReceipt);\n        assert(!memcmp(a->goal.position,s->rawGoal.position,12)&&s->defaults.cell0020==(i==3?-1:90));\n        if(i==4){\n            s->defaults.cell0020=-1;a->defaults.cell0774=19;a->rawGoalCell07e4=7;\n            unsigned oldNear=a->rawGoalCell078f;called=0;\n            assert(ActorGoalInvoke(NULL,&q,err,sizeof(err),swapGraph,NULL));\n            assert(called==6&&a->goal.assignment==4&&!a->goal.changed&&s->defaults.cell0020==90);\n            assert(a->defaults.cell0774==19&&a->rawGoalCell07e4==7&&a->rawGoalCell078f==oldNear);\n        }\n    }\n    *a=old;*s=before;\n    assert(!memcmp(&history,p,sizeof(history)));\n    printf(\"physical transaction swaps=6 shifted=2 zero=1 repeat=1\\n\");\n}\nstatic int placedCase(void){return goalCase!=0&&goalCase!=2;}\nstatic int observeGoal(void*u,"
+    ],
+    [
+      " if(!goalCase&&assignedCalls==1)goalControls(q);",
+      " if(!goalCase&&assignedCalls==1)goalControls(q);\n if(goalCase==1&&assignedCalls==1)placedControls(q);"
+    ],
+    [
+      "a->goal.assignment==++assignedCalls&&s->defaults.cell0020==-1);",
+      "a->goal.assignment==++assignedCalls&&s->defaults.cell0020==(placedCase()&&q->node.index==1?90:-1));\n assert(!!a->goalGraphReceipt==placedCase());\n if(placedCase()){\n    cod1NodeGoalSource_t node=G_Cod1NodePathGoalSource(&q->node);\n    assert(node.status==(q->node.index!=2)&&node.receipt==a->goalGraphReceipt&&node.physical==4-q->node.index&&\n           !memcmp(node.position,a->goal.position,12)&&node.yaw==s->defaults.cell0020);\n }"
+    ],
+    [
+      "    NEGATE(test.kind=C1CTRL_INIT);",
+      "    NEGATE(++actor.goalGraphReceipt);\n    NEGATE(test.kind=C1CTRL_INIT);"
+    ],
+    [
+      "#undef NEGATE\n    assert(denied==domains*42&&ActorMapRecordGoal(parent,parent->stage));",
+      "#undef NEGATE\n    if(placedCase()){\n        float *yaw=&cod1Sentients[test.lease.sentientIndex].defaults.cell0020;\n        float old=*yaw;\n        *yaw=-1;assert(!ActorMapRecordGoal(&test,&actor));*yaw=old;\n        changePublication(0);assert(!ActorMapRecordGoal(&test,&actor));changePublication(1);\n        denied+=2;\n    }\n    assert(denied==domains*(placedCase()?45:43)&&ActorMapRecordGoal(parent,parent->stage));"
+    ],
+    [
+      "g->position[1]==-32&&g->position[2]==9);",
+      "g->position[1]==-32&&g->position[2]==(goalCase==6?7:placedCase()?3:9));"
+    ],
+    [
+      "            assert(cod1Sentients[lease.sentientIndex].defaults.cell0020==-1);",
+      "            assert(cod1Sentients[lease.sentientIndex].defaults.cell0020==(placedCase()&&goalCase!=6?90:-1));\n            assert(!!actor->goalGraphReceipt==placedCase());"
+    ],
+    [
+      "denied==42*domains",
+      "denied==(placedCase()?45:43)*domains"
+    ]
+  ],
+  "map": [],
+  "row": [
+    [
+      "void setupNodes(void){",
+      "/* Data boundary test. Intake and preparation are real; the trace endpoint,\n * permutation and publication fields are controlled in this fixture. */\nextern int goalCase;\nstatic const float floorZ[5]={5,3,7,13.5f,19.25f};\nstatic int placeTrace(void*ctx,const float*start,const float*mins,const float*maxs,const float*end,\n                      unsigned pass,unsigned mask,C1DPPlaceTrace*out){\n    unsigned alias=*(unsigned*)ctx;\n    assert(alias<5&&pass==2047&&mask==0x820011u&&mins[0]==-15);\n    memcpy(out->end,start,12);\n    if(maxs[2]==30){\n        assert(start[2]-end[2]==257);\n        out->fraction=(start[2]-floorZ[alias])/257.0f;\n        out->end[2]=floorZ[alias];\n        assert(out->fraction>0&&out->fraction<1);\n    }else{\n        assert(maxs[2]==72&&!memcmp(start,end,12)&&start[2]==floorZ[alias]);\n        if(alias==4||(alias==1&&goalCase%2==0))out->startsolid=1;\n    }\n    return 1;\n}\nstatic void makeRows(void){\n    assert(!cod1GraphPublished&&!cod1GraphReceipt&&!cod1NodePublication&&!cod1GraphPrepared&&!cod1GraphStaged);\n    C1NPPrepared *p=calloc(1,sizeof(*p));\n    C1DPGraphCandidate*g=calloc(1,sizeof(*g));\n    assert(g&&p&&cod1NodeCount==5);\n    p->registryEpoch=cod1NodeEpoch;p->sessionId=22;\n    p->records=calloc(5,116);g->records=calloc(5,116);g->authoredToPhysical=calloc(5,2);\n    assert(p->records&&g->records&&g->authoredToPhysical);\n    g->count=p->count=5;\n    for(unsigned j=0;j<5;j++){\n        unsigned physical=4-j,why=99;\n        unsigned char*in=p->records+116*j,*out=g->records+116*physical;\n        C1NPInput v={0};C1DPProjection proj={0};\n        v.type=cod1Nodes[j].type;v.index=j;v.targetname=(unsigned short)(j+1);\n        v.hasYaw=Cod1NodeRaw(cod1Nodes+j,\"angles\")!=NULL;\n        v.yaw=cod1Nodes[j].angles[1];memcpy(v.origin,cod1Nodes[j].origin,12);\n        assert(C1NP_Prepare(in,&v));memcpy(out,in,116);\n        C1NP_Word(g->authoredToPhysical+2*j,(uint16_t)physical);\n        proj.type=v.type;memcpy(proj.origin,v.origin,12);\n        assert(C1DP_PlaceCandidate(&proj,placeTrace,&j,&why));\n        assert(why==((j==4||(j==1&&goalCase%2==0))?C1DP_PLACE_NO_CLEARANCE:C1DP_PLACE_VALID));\n        assert(proj.type==(why?0:v.type)&&proj.origin[2]==floorZ[j]);\n        C1NP_Dword(out+0x24,proj.type);memcpy(out+0x38,proj.origin,12);\n    }\n    cod1NodeResource.incarnation=cod1NodeRetiredResource+1;\n    cod1NodeResource.version=COD1_NAV_RESOURCE_VERSION;cod1NodeResource.bytes=sizeof(cod1NodeResource);\n    cod1NodeResource.length=8;cod1GraphResource=cod1NodeResource;\n    cod1GraphPrepared=p;cod1GraphStaged=g;\n    cod1NodePublication=cod1GraphReceipt=++cod1GraphSerial;\n    cod1GraphTopologyRevision=1;cod1GraphPublished=1;cod1GraphCancelled=0;\n}\nstatic int duringField,readVisits;\nstatic int placementCurrent(void*ctx){\n    if(++readVisits==duringField)cod1GraphReceipt=++cod1NodePublication;\n    return 1;\n}\nstatic int readField(GscNodeRef ref,float expected,int good){\n    char error[128]={0};\n    GscNodeFieldValue value={0},snapshot;\n    memset(&value,0x55,sizeof(value));snapshot=value;\n    readVisits=0;\n    int accepted=Cod1NodeRead(NULL,&ref,\"origin\",level.time,&value,error,sizeof(error),placementCurrent,NULL);\n    assert(accepted==good);\n    if(good){\n        assert(readVisits==2&&value.kind==GSC_NODE_VALUE_VECTOR);\n        assert(value.vector[0]==cod1Nodes[ref.index].origin[0]&&value.vector[1]==cod1Nodes[ref.index].origin[1]);\n        assert(value.vector[2]==expected);\n    }else assert(!memcmp(&value,&snapshot,sizeof(value)));\n    return accepted;\n}\nvoid changePublication(int restore){\n    assert(cod1NodePublication&&cod1GraphPublished);\n    if(restore)cod1NodePublication=cod1GraphReceipt=cod1GraphSerial;\n    else cod1GraphReceipt=++cod1NodePublication;\n}\nstatic void checkPlacement(void){\n    GscNodeRef ref={0};ref.epoch=cod1NodeEpoch;ref.generation=1;ref.index=1;\n    assert(readField(ref,9,1));\n    if(goalCase==0||goalCase==2)return;\n    makeRows();\n    for(unsigned j=0;j<5;j++){\n        ref.index=j;\n        assert(readField(ref,floorZ[j],1));\n        cod1NodeGoalSource_t x=G_Cod1NodePathGoalSource(&ref);\n        assert(x.status==(j!=2)&&x.receipt==cod1GraphReceipt&&x.physical==4-j);\n        if(j!=2)assert(x.physical==4-j&&x.receipt==cod1GraphReceipt&&x.position[2]==floorZ[j]&&\n           x.yaw==(j==1||j==4?90:-1)&&G_Cod1NodePathGoalCurrent(&ref,x.position)&&\n           !G_Cod1NodePathGoalCurrent(&ref,cod1Nodes[j].origin));\n    }\n    ref.index=1;\n    if(goalCase==1){\n        unsigned lost=0;\n        unsigned char *source=cod1GraphStaged->records+3*116;\n        float z;\n#define REFUSE(chg,reset) do{chg;assert(!readField(ref,0,0));assert(G_Cod1NodePathGoalSource(&ref).status<0);reset;assert(readField(ref,3,1));lost++;}while(0)\n        REFUSE(cod1GraphPublished=0,cod1GraphPublished=1);\n        REFUSE(++cod1GraphReceipt,--cod1GraphReceipt);\n        REFUSE(cod1GraphBusy=1,cod1GraphBusy=0);\n        REFUSE(cod1GraphCancelled=1,cod1GraphCancelled=0);\n        REFUSE(cod1GraphWorld=1,cod1GraphWorld=0);\n        REFUSE(++cod1GraphPrepared->registryEpoch,--cod1GraphPrepared->registryEpoch);\n        REFUSE(--cod1GraphStaged->count,++cod1GraphStaged->count);\n        REFUSE(++cod1GraphResource.incarnation,--cod1GraphResource.incarnation);\n        REFUSE(++cod1NodeRetiredResource,--cod1NodeRetiredResource);\n        REFUSE(cod1GraphStaged->authoredToPhysical[2]=5,cod1GraphStaged->authoredToPhysical[2]=3);\n        REFUSE(source[0x28]++,source[0x28]--);\n        REFUSE(source[0x2c]++,source[0x2c]--);\n        REFUSE(source[0x2b]^=128,source[0x2b]^=128);\n        REFUSE(source[0x44]^=1,source[0x44]^=1);\n        z=NAN;\n        REFUSE(memcpy(source+0x40,&z,4),memcpy(source+0x40,floorZ+1,4));\n#undef REFUSE\n        for(duringField=1;duringField<=2;duringField++){\n            assert(!readField(ref,0,0)&&readVisits==2);changePublication(1);\n        }\n        duringField=0;\n        /* Same-epoch Training keeps its separate readiness and placement checks. */\n        trainingGoals.epoch=cod1NodeEpoch;trainingGoals.graphReceipt=cod1GraphReceipt;\n        trainingGoals.worldReady=1;\n        assert(readField(ref,3,1));\n        trainingGoals.busy=1;assert(!readField(ref,0,0));trainingGoals.busy=0;\n        assert(TrainingGraphGoal(1,&trainingGoals.placedByIndex[1]));\n        trainingGoals.placedByIndex[1].status=1;\n        cod1PlacedGoal_t placed=G_Cod1TrainingPlacedGoal(NULL,1,&ref);\n        assert(placed.status==1&&placed.yaw==90&&placed.position[2]==3);\n        memset(&trainingGoals,0,sizeof(trainingGoals));\n        /* Releasing a current graph may not revive the authored Z. */\n        Cod1GraphRelease();\n        assert(!readField(ref,0,0)&&G_Cod1NodePathGoalSource(&ref).status<0);\n        assert(cod1NodePublication);\n        cod1NodePublication=0;makeRows();\n        printf(\"placement refused=%u callbacks=2 training=3 retirement=1\\n\",lost);\n    }\n    if(goalCase==3){\n        assert(cod1NodeEpoch>1);\n        trainingGoals.epoch=cod1NodeEpoch-1;trainingGoals.graphReceipt=cod1GraphReceipt-1;\n        assert(trainingGoals.graphReceipt&&readField(ref,3,1));\n    }\n    printf(\"physical rows=5 z=3 alpha=5 yaw=90 zero=%d\\n\",1+(goalCase%2==0));\n}\nvoid setupNodes(void){\n    memset(&trainingGoals,0,sizeof(trainingGoals));"
+    ],
+    [
+      "level.numSpawnVars=i==1?4:3;",
+      "level.numSpawnVars=(i==1||i==4)?4:3;"
+    ],
+    [
+      "    cod1NodeInvalid=0;assert(G_Cod1NodePathGoalCurrent(&ref,p));",
+      "    cod1NodeInvalid=0;assert(G_Cod1NodePathGoalCurrent(&ref,p));\n    checkPlacement();"
+    ]
+  ]
+}

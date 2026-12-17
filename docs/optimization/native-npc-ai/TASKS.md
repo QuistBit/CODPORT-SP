@@ -1,5 +1,7 @@
 # Задачи Native NPC & AI Architecture Restoration
 
+**После E0648.** Сверить выбор на реальной топологии после изменения источника координат. Выделить вход в Think4 и замену MAIN только после подтверждения условий. [E0648](../native-game-runtime/evidence/iteration-0646/README.md)
+
 **После E0647.** Проверить привязку GSC к размещённой записи, задержку первого Think4 и выдачу нового MAIN на том же тике. Отсутствие кандидатов не разрешает немедленно выбирать stop. [E0647](../native-game-runtime/evidence/iteration-0645/README.md)
 
 **После E0646.** На одном проходе Pathfinder проверить координаты Sentient до возобновления сценария, условия выбора пути, задачу при снятии состояния 9 и замыкание зависимостей run, stop и walk. [E0646](../native-game-runtime/evidence/iteration-0644/README.md)

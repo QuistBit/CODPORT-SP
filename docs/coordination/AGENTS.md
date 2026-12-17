@@ -1,5 +1,15 @@
 # Параллельное восстановление CODPORT-SP
 
+## [E0648](../optimization/native-game-runtime/evidence/iteration-0646/README.md) · 17 декабря, 21:14 МСК
+
+Ведущий от dba24a04835755975fa9155851f4a72445d0355c в optimization/native-game-runtime проверил M14 и реализовал E0648. База специалистов 6b594d1614ed4a4c97b2bbe60f57c3d0d8bcd8ed. Сохранены три отдельных каталога и три ветки. Завершившие поручения готовы к следующей работе.
+
+| Ветка | Каталог | Последний локальный результат | Приём |
+|---|---|---|---|
+| optimization/sp-actor-goals | sp-goals | M16 22f0a951c5ea29253d283bb100ad22ec98d55673 | M14 проверен. M15 и M16 ожидают сверки на карте и в коде |
+| optimization/sp-xanim-events | sp-xanim | X16 39aa139dc2dc8b40f603dad5b1f929ee29aa8221 | Десять компонентных случаев требуют отдельной проверки ведущим |
+| optimization/sp-audio-loop | sp-audio | A12 dbdfe9932b68bfb1f31f05dc4245b7b2e619f889 | Нужны проверка ведущим A10 и замкнутый интервал на карте |
+
 ## [E0647](../optimization/native-game-runtime/evidence/iteration-0645/README.md) · 17 декабря, 20:44 МСК
 
 Ведущий выполнил E0647 от 89acb51afe3ef8d0a8ce750ac23c268e822e5bdf в optimization/native-game-runtime. Три независимых рабочих каталога от 6b594d1614ed4a4c97b2bbe60f57c3d0d8bcd8ed. После M13 и X12 сверены все четыре контрольные точки и чистые ветки. Новые задачи выданы после игрового прогона.
