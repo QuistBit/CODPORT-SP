@@ -1,5 +1,9 @@
 # Параллельное восстановление CODPORT-SP
 
+## [E0650](../optimization/native-game-runtime/evidence/iteration-0648/README.md) · 17 декабря, 22:12 МСК
+
+Ведущий в optimization/native-game-runtime от d09303dbdaec8c59075634a8756e4a6de442d11f завершил проверку E0650. База специалистов 6b594d1614ed4a4c97b2bbe60f57c3d0d8bcd8ed. В optimization/sp-actor-goals завершён M21 94a255d46af34dec2f927b80b380ba7a89687697, идёт M22. В optimization/sp-audio-loop завершён A17 f21dcf18edf6709e9f6ab744485a79301e7df3a1, идёт A18. В optimization/sp-xanim-events завершён X20 9ce6c53d1b504e368e4d480cb77c7481cfe80657, идёт X21. Проверены три рабочие области и отдельные контрольные точки. Игровых запусков нет.
+
 ## [E0649](../optimization/native-game-runtime/evidence/iteration-0647/README.md) · 17 декабря, 21:49 МСК
 
 Ведущий выполнил E0649 от f54bbabebf87b68acfb42e7433635d2ebe9e181e в optimization/native-game-runtime. База остальных 6b594d1614ed4a4c97b2bbe60f57c3d0d8bcd8ed. На момент сверки 21:49 МСК в optimization/sp-actor-goals завершён M18 4a62e9924c3cfe2f8d3ac090c49846afb36cbdd8, начат M19 по восприятию. В optimization/sp-audio-loop завершён A14 faf935eac15c017b124344456c0abeec59a6a620, начат A15 по микшеру. В optimization/sp-xanim завершён X17 ba6461813abe0a6e0a2c532eb8e9aab817498414, рабочая область X18 занята проверкой настоящего stop. У каждого отдельная точка восстановления. Единственный игровой процесс ведущего завершён.

@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 647,
+  "last_completed_development_iteration": 648,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 583,
+    "completed_iterations_since_anchor": 584,
     "next_full_training_window": [
       70,
       72
@@ -3256,6 +3256,56 @@
       "terms": 19,
       "transition_completed": false
     }
+  },
+  "latest_conditional_path_gait": {
+    "iteration": 648,
+    "experiment": "E0650",
+    "status": "PATHFINDER_RETAINED_GAIT_COMPARISON_AND_SAME_TICK_REQUEST_UNDER_CONTROLLED_INPUTS",
+    "evidence": "evidence/iteration-0648/README.md",
+    "base": "E0648",
+    "live_origin": "E0649",
+    "source_set": {
+      "bytes": 254858,
+      "sha256": "8f4d74345d150d9dab6ddaba8f33b4f170a17bc2d04a9798a6b98ccd8d2ddbf9"
+    },
+    "reference": {
+      "bytes": 737280,
+      "sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577"
+    },
+    "path": {
+      "bytes": 984,
+      "sha256": "849de6fafef4dd2b8771b876e6e828118e418b32118a6caf01eeb7702901192d"
+    },
+    "order": {
+      "bytes": 7110,
+      "sha256": "9b5906af8a9edfdfafda77a6d7fc9811fb8af1a2bdd14094c145a50f35d71c05"
+    },
+    "slices": {
+      "classify": 120,
+      "distance": 517,
+      "selector": 336
+    },
+    "requests": {
+      "run": 12,
+      "stop": 7,
+      "walk": 4
+    },
+    "negative_checks": 26,
+    "abi": [
+      86,
+      61
+    ],
+    "protocol": 61,
+    "compiled": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": false,
+    "active_src_changed": false,
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "actual_next_main_for_178_known": false,
+    "native_redispatch_same_tick": true,
+    "next": "Implement a checked path distance and motion request on captured inputs. Keep the classifier, real perception, ownership and same-tick VM dispatch as separate obligations."
   },
   "latest_placed_map_route_live": {
     "iteration": 647,

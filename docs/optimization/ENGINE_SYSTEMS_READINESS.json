@@ -146,9 +146,9 @@
     "period": 10,
     "source": "native-game-runtime/evidence/iteration-0632/readiness.py"
   },
-  "iteration": 647,
-  "experiment": "E0649",
-  "development_count": 583,
+  "iteration": 648,
+  "experiment": "E0650",
+  "development_count": 584,
   "inventory_complete": false,
   "src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
   "evidence": {
@@ -322,7 +322,8 @@
     "E0646": "native-game-runtime/evidence/iteration-0644/README.md",
     "E0647": "native-game-runtime/evidence/iteration-0645/README.md",
     "E0648": "native-game-runtime/evidence/iteration-0646/README.md",
-    "E0649": "native-game-runtime/evidence/iteration-0647/README.md"
+    "E0649": "native-game-runtime/evidence/iteration-0647/README.md",
+    "E0650": "native-game-runtime/evidence/iteration-0648/README.md"
   },
   "groups": {
     "server": {
@@ -3099,7 +3100,8 @@
         "E0646",
         "E0647",
         "E0648",
-        "E0649"
+        "E0649",
+        "E0650"
       ],
       "gates": {
         "F": "++--",
@@ -3150,7 +3152,7 @@
         ]
       },
       "last_assessment": 645,
-      "last_review": 647,
+      "last_review": 648,
       "scores": {
         "F": 50,
         "A": 50,
@@ -3190,7 +3192,8 @@
         "E0644",
         "E0645",
         "E0647",
-        "E0649"
+        "E0649",
+        "E0650"
       ],
       "gates": {
         "F": "+---",
@@ -3235,7 +3238,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 647,
+      "last_review": 648,
       "scores": {
         "F": 20,
         "A": 25,
@@ -3283,7 +3286,8 @@
         "E0646",
         "E0647",
         "E0648",
-        "E0649"
+        "E0649",
+        "E0650"
       ],
       "gates": {
         "F": "++--",
@@ -3337,7 +3341,7 @@
         ]
       },
       "last_assessment": 633,
-      "last_review": 647,
+      "last_review": 648,
       "scores": {
         "F": 50,
         "A": 50,
@@ -3735,7 +3739,8 @@
         "E0646",
         "E0647",
         "E0648",
-        "E0649"
+        "E0649",
+        "E0650"
       ],
       "gates": {
         "F": "+---",
@@ -3776,7 +3781,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 647,
+      "last_review": 648,
       "scores": {
         "F": 20,
         "A": 25,
@@ -3815,7 +3820,8 @@
         "E0638",
         "E0642",
         "E0644",
-        "E0645"
+        "E0645",
+        "E0650"
       ],
       "gates": {
         "F": "++--",
@@ -3862,7 +3868,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 643,
+      "last_review": 648,
       "scores": {
         "F": 50,
         "A": 25,
@@ -4255,7 +4261,8 @@
         "E0646",
         "E0647",
         "E0648",
-        "E0649"
+        "E0649",
+        "E0650"
       ],
       "gates": {
         "F": "++--",
@@ -4306,7 +4313,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 647,
+      "last_review": 648,
       "scores": {
         "F": 50,
         "A": 50,
@@ -4909,7 +4916,8 @@
         "E0646",
         "E0647",
         "E0648",
-        "E0649"
+        "E0649",
+        "E0650"
       ],
       "gates": {
         "F": "++--",
@@ -4962,7 +4970,7 @@
         ]
       },
       "last_assessment": 633,
-      "last_review": 647,
+      "last_review": 648,
       "scores": {
         "F": 50,
         "A": 50,
@@ -9088,6 +9096,21 @@
         "collision"
       ],
       "reason": "Обычные команды на опубликованном графе подтверждены в том же участке. Отдельная проба без выдачи пути и разграничение звуковых событий уточняют блокеры. Нового игрового контекста и пройденного критерия нет.",
+      "changes": {}
+    },
+    {
+      "iteration": 648,
+      "experiment": "E0650",
+      "affected": [
+        "state",
+        "think",
+        "route",
+        "motion",
+        "scripted",
+        "vm",
+        "sentient"
+      ],
+      "reason": "В исходном GAME с контролируемым миром получены совпадающий с E0649 путь и различимые условия выбора gait. Результат классификатора зависит от окружения, времени и начальных полей пути. Неизменившийся кандидат ещё не выполняет передачу от UPDATE к обычному MAIN, оснований повышать F, A, I, V или P нет.",
       "changes": {}
     }
   ],
