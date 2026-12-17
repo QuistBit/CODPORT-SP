@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0631. Кисть *33 подтверждена в обоих реальных UPDATE. Отказ E0628 пройден. После end у 536 и 537 общее сообщение времени не указывает причину. [E0631](../native-game-runtime/evidence/iteration-0629/README.md)
+
 E0630. Проверено касание ровно одной неклиентской кисти trigger_damage при ходе состояния 9. Предыдущая граница штатного запуска E0628 остаётся до Start. [E0630](../native-game-runtime/evidence/iteration-0628/README.md)
 
 E0629. На исходной карте проверены все 51 trigger_damage. У сцены с шахматистами в радиус обеих точек попадает *33. Капсула в исходном ENGINE и порте совпала во всех 10 254 проверках. E0628 ещё не указывает номер кисти. [E0629](../native-game-runtime/evidence/iteration-0627/README.md)

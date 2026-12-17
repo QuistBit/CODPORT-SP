@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 628,
+  "last_completed_development_iteration": 629,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 564,
+    "completed_iterations_since_anchor": 565,
     "next_full_training_window": [
       70,
       72
@@ -101,6 +101,34 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0598 through natural Pathfinder entry. Later preSpawnAlive target write failed, independently matched in the user log after briefing skip.",
   "latest_pathfinder_start": {
+    "iteration": 629,
+    "experiment": "E0631",
+    "status": "PATHFINDER_DAMAGE_TOUCH_THEN_CLOCK_AFTER_END",
+    "map_loaded": true,
+    "original_script_started": true,
+    "loader_effect_seen": true,
+    "original_mission_fog_accepted": false,
+    "map_start_returned": true,
+    "client_music_command_seen": null,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "stock_start_observed": false,
+    "client_objective": null,
+    "observed_after_draw": 0,
+    "plane_present_in_snapshots": false,
+    "blocker": "Preserve the exact reason in the map clock and exercise the real two-waiter continuation of the loop. Confirm the next proven mechanism before another launch.",
+    "evidence": "evidence/iteration-0629/ENTRY.json",
+    "direct_map": true,
+    "previous_natural_entry": "E0598",
+    "triggers_awakened": [],
+    "first_ground": null,
+    "last_ground": null,
+    "movement_control_tested": false,
+    "ambient_accepted": false,
+    "local_stop_observed": false
+  },
+  "pathfinder_start_e0628": {
     "iteration": 626,
     "experiment": "E0628",
     "status": "PATHFINDER_RETAINED_ENEMY_FIRST_AREA_CHECK",
@@ -1461,6 +1489,126 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_trigger_touch": {
+    "iteration": 629,
+    "experiment": "E0631",
+    "status": "PATHFINDER_DAMAGE_TOUCH_THEN_CLOCK_AFTER_END",
+    "evidence": "evidence/iteration-0629/README.md",
+    "base": "E0630",
+    "live_origin": "E0628",
+    "source_set": {
+      "bytes": 254042,
+      "sha256": "02096537c7f14fbd5a5f9cbed6ccef7a1bfee3546a98300d826de1a8b4ded676"
+    },
+    "observed_source": {
+      "bytes": 254044,
+      "sha256": "9e35f6910b4abbcb95916d6f0b6deab7b5ad3ff2c0c8f8f7e7db0fbdcacbf66a"
+    },
+    "internal_game": {
+      "bytes": 4628480,
+      "sha256": "cd7fac52b2c58313f7245000de0e594ab28f0a75ffb8f6282c38902f9e7c8694"
+    },
+    "internal_client": {
+      "bytes": 1231872,
+      "sha256": "805e1591047ca94f604ce56b5aca84a19604a59580bb10e107315ed88420f005"
+    },
+    "internal_engine": {
+      "bytes": 2093568,
+      "sha256": "056b4dc4ebe3965cae9d8028b5562a64d8ee619a7391c371de484dc5715d4a0f"
+    },
+    "abi": [
+      86,
+      61
+    ],
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53906,
+        "sha256": "d9a21d49914cb041b226c0cd4d3f22ec18c6cde85a3df5b4ef0ab529aa1ceb13"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53906,
+        "sha256": "d9a21d49914cb041b226c0cd4d3f22ec18c6cde85a3df5b4ef0ab529aa1ceb13"
+      }
+    },
+    "reuse": "Diagnostic GAME with the matched E0626 engine, E0331 DMA output and E0607 CGAME/UI. Branch sources unchanged.",
+    "controlled": "One Pathfinder direct start with a finite watchdog. No full Training, screen or original performance claim.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": true,
+    "next": "Preserve the exact reason in the map clock and exercise the real two-waiter continuation of the loop. Confirm the next proven mechanism before another launch.",
+    "stop_observed": false,
+    "checked_direct_start": "pathfinder",
+    "failed": {
+      "last_event_slot": 537,
+      "last_event_tick": 2000,
+      "line": 2132,
+      "shutdown": 2136,
+      "slot": null,
+      "terminal": 2134,
+      "text": "[GSC R77] frame failed: map actor clock refused",
+      "tick": null
+    },
+    "coverage": {
+      "collmap_not_spawned": 2,
+      "friendly_not_spawned": 4,
+      "line": 303,
+      "matched": 182,
+      "records": 4479,
+      "sealed": true
+    },
+    "controller": {
+      "actor_event": "touch",
+      "attempts": [
+        1,
+        2
+      ],
+      "clips": [
+        928,
+        919
+      ],
+      "contact_generation": 1,
+      "contact_slot": 214,
+      "damage_type": "trigger_damage",
+      "enemy_is_player": true,
+      "first_frontier": 5,
+      "frontier": "First observed loop end with a map clock refusal after two successful payload calls",
+      "inline": 33,
+      "inner_reason_known": false,
+      "map_record": 1261,
+      "masks_completed": true,
+      "matched": [
+        0,
+        0
+      ],
+      "point_query_returned": true,
+      "raw": 3845,
+      "retained": true,
+      "sampled_pairs": 4,
+      "scope_proven_by_message": false,
+      "script_listener": "trigger",
+      "serials": [
+        3,
+        4
+      ],
+      "slots": [
+        536,
+        537
+      ],
+      "specific_failed_actor_known": false,
+      "team_mask": 262144,
+      "tick": 1200,
+      "wake_counts": [
+        1,
+        2
+      ],
+      "wake_tick": 2000
+    }
   },
   "latest_actor_contacts": {
     "iteration": 628,
