@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0636. Актёр отличает проверенный сценарный предмет от trigger_damage в общей области. Оба порядка выдачи сохранены. Состояние связи перепроверяется после каждого внешнего вызова. [E0636](../native-game-runtime/evidence/iteration-0634/README.md)
+
 E0635. В игре 536 и 537 по шесть раз сменили MAIN. На 8400 мс отказ охвата у 178 после двух положительных контактов. [E0635](../native-game-runtime/evidence/iteration-0633/README.md)
 
 E0634. Команда 1/9 проходит EXIT9 и ENTER9. Проверены отдельные поколения выбора, уведомления и строки дерева. Следующий кадр сохраняет задачу. [E0634](../native-game-runtime/evidence/iteration-0632/README.md)

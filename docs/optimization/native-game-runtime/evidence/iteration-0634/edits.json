@@ -1,0 +1,53 @@
+{
+ "new": [
+  "src/game/gsc_host/g_cod1_contact_item.inc"
+ ],
+ "edits": {
+  "src/game/gsc_host/g_cod1_entity_links.inc": [
+   [
+    "/* 26720 -> 26808.",
+    "#include \"g_cod1_contact_item.inc\"\n/* 26720 -> 26808."
+   ]
+  ],
+  "src/game/g_cod1_contact_world.h": [
+   [
+    "#endif",
+    "/* GAME-only snapshot for an immediate type-1 item in an actor area.\n * The effect of this row is restricted to that contact query. */\ntypedef struct {\n uint64_t selection,serial,registry,model,revision;\n GscEntityRef parent;\n uint32_t first,next;\n int index,weapon,named,tag;\n float local[12];\n char name[128];\n} C1CWItem;\nint G_Cod1ContactItemRead(const GscEntityRef*,C1CWItem*);\n#endif"
+   ]
+  ],
+  "src/game/g_cod1_contact_world.inc": [
+   [
+    " C1NWRow rows[MAX_GENTITIES];",
+    " C1NWRow rows[MAX_GENTITIES];\n C1CWItem items[MAX_GENTITIES];"
+   ],
+   [
+    "static int Cod1ContactRow(unsigned slot,unsigned mask,C1NWRow*out){",
+    "enum { C1CW_IMMEDIATE_ITEM=14 };\nstatic int Cod1ContactRow(unsigned slot,unsigned mask,C1NWRow*out,C1CWItem*item){"
+   ],
+   [
+    " if(r->present&&r->birth==3&&!memcmp(&r->entity,&ref,sizeof(ref))&&",
+    " if(e->s.eType==ET_ITEM&&!(r->present&&!memcmp(&r->entity,&ref,sizeof(ref)))){\n  if(!G_Cod1ContactItemRead(&ref,item)||e->r.contents!=(CONTENTS_TRIGGER|CONTENTS_ITEM)||\n     ((unsigned)e->r.contents&mask))return 0;\n  memset(out,0,sizeof(*out));\n  out->active=1;out->ref=ref;out->kind=C1CW_IMMEDIATE_ITEM;\n  out->nativeContents=0x407c0108u;out->shape=e->r;out->state=e->s;\n  return 1;\n }\n if(r->present&&r->birth==3&&!memcmp(&r->entity,&ref,sizeof(ref))&&"
+   ],
+   [
+    "  C1NWRow v;",
+    "  C1NWRow v;\n  C1CWItem item;"
+   ],
+   [
+    "if(!Cod1ContactRow(i,w->teamMask|0x800000u,&v))return 0;",
+    "if(!Cod1ContactRow(i,w->teamMask|0x800000u,&v,&item))return 0;\n  if(v.kind==C1CW_IMMEDIATE_ITEM){\n   if(prepare)w->items[n]=item;\n   else if(n>=w->used||w->rows[n].kind!=v.kind||memcmp(w->items+n,&item,sizeof(item)))return 0;\n  }"
+   ],
+   [
+    "mask for a damage brush.",
+    "mask for both the damage brush and the port item."
+   ],
+   [
+    "unsigned contents=v->kind==25?",
+    "unsigned contents=(v->kind==25||v->kind==C1CW_IMMEDIATE_ITEM)?"
+   ],
+   [
+    "    if(!notify||damage||v->kind!=25)goto done;",
+    "    /* Original 11E10 considers the item's handler and type, then\n     * skips its narrow phase for this non-player actor. The whole\n     * linked item remains in every unfiltered and ownership check. */\n    if(v->kind==C1CW_IMMEDIATE_ITEM&&notify)continue;\n    if(!notify||damage||v->kind!=25)goto done;"
+   ]
+  ]
+ }
+}

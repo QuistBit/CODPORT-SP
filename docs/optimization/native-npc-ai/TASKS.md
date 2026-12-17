@@ -1,5 +1,7 @@
 # Задачи Native NPC & AI Architecture Restoration
 
+**После E0636.** Снять первый отказ Pathfinder и сопоставить путь ACTORS с обработкой связи предмета. [E0636](../native-game-runtime/evidence/iteration-0634/README.md)
+
 **После E0635.** Отделить начальный проход рядом со слотом 547 от более поздней ошибки привязки предмета. Сверить тип, содержимое и время жизни. [E0635](../native-game-runtime/evidence/iteration-0633/README.md)
 
 **После E0634.** Сверить замену на живом Pathfinder после настоящих сигналов end и найти первую оставшуюся границу. Сохранять отдельные оценки по системам. [E0634](../native-game-runtime/evidence/iteration-0632/README.md)

@@ -146,9 +146,9 @@
     "period": 10,
     "source": "native-game-runtime/evidence/iteration-0632/readiness.py"
   },
-  "iteration": 633,
-  "experiment": "E0635",
-  "development_count": 569,
+  "iteration": 634,
+  "experiment": "E0636",
+  "development_count": 570,
   "inventory_complete": false,
   "src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
   "evidence": {
@@ -301,7 +301,11 @@
     "E0445": "native-game-runtime/evidence/iteration-0443/README.md",
     "legacy": "native-game-runtime/LEGACY_STATUS.md",
     "aa": "OPT_R57A2_AAS_BSP_LOAD.md",
-    "E0635": "native-game-runtime/evidence/iteration-0633/README.md"
+    "E0635": "native-game-runtime/evidence/iteration-0633/README.md",
+    "E0636": "native-game-runtime/evidence/iteration-0634/README.md",
+    "E0435": "native-game-runtime/evidence/iteration-0433/README.md",
+    "E0439": "native-game-runtime/evidence/iteration-0437/README.md",
+    "E0441": "native-game-runtime/evidence/iteration-0439/README.md"
   },
   "groups": {
     "server": {
@@ -914,6 +918,7 @@
       "members": [
         "ballistics",
         "damage",
+        "entity-link",
         "grenades",
         "inventory",
         "player",
@@ -925,25 +930,25 @@
         "vehicles",
         "weapon"
       ],
-      "weight_total": 30,
+      "weight_total": 32,
       "coverage": {
         "F": {
-          "known_weight": 30,
+          "known_weight": 32,
           "missing": [],
           "missing_critical": []
         },
         "A": {
-          "known_weight": 30,
+          "known_weight": 32,
           "missing": [],
           "missing_critical": []
         },
         "I": {
-          "known_weight": 30,
+          "known_weight": 32,
           "missing": [],
           "missing_critical": []
         },
         "V": {
-          "known_weight": 22,
+          "known_weight": 24,
           "missing": [
             "ballistics",
             "damage",
@@ -958,6 +963,7 @@
           "missing": [
             "ballistics",
             "damage",
+            "entity-link",
             "grenades",
             "inventory",
             "player",
@@ -1197,6 +1203,7 @@
         "dialogue",
         "dobj",
         "engine",
+        "entity-link",
         "events",
         "fs",
         "fx",
@@ -1259,10 +1266,10 @@
         "xanim",
         "xmodel"
       ],
-      "weight_total": 205,
+      "weight_total": 207,
       "coverage": {
         "F": {
-          "known_weight": 189,
+          "known_weight": 191,
           "missing": [
             "cinematic",
             "hearing",
@@ -1278,7 +1285,7 @@
           ]
         },
         "A": {
-          "known_weight": 186,
+          "known_weight": 188,
           "missing": [
             "cinematic",
             "hearing",
@@ -1295,7 +1302,7 @@
           ]
         },
         "I": {
-          "known_weight": 165,
+          "known_weight": 167,
           "missing": [
             "camera",
             "cinematic",
@@ -1324,7 +1331,7 @@
           ]
         },
         "V": {
-          "known_weight": 149,
+          "known_weight": 151,
           "missing": [
             "ballistics",
             "camera",
@@ -1377,6 +1384,7 @@
             "dialogue",
             "dobj",
             "engine",
+            "entity-link",
             "events",
             "fs",
             "fx",
@@ -1854,7 +1862,8 @@
         "E0348",
         "E0629",
         "E0630",
-        "E0631"
+        "E0631",
+        "E0636"
       ],
       "gates": {
         "F": "++--",
@@ -1876,7 +1885,8 @@
           "E0348",
           "E0629",
           "E0630",
-          "E0631"
+          "E0631",
+          "E0636"
         ],
         "I": [
           "src",
@@ -1895,7 +1905,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 632,
+      "last_review": 634,
       "scores": {
         "F": 50,
         "A": 50,
@@ -2949,7 +2959,8 @@
         "E0564",
         "E0572",
         "E0604",
-        "E0631"
+        "E0631",
+        "E0636"
       ],
       "gates": {
         "F": "++--",
@@ -2991,7 +3002,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 632,
+      "last_review": 634,
       "scores": {
         "F": 50,
         "A": 50,
@@ -3179,7 +3190,8 @@
         "E0631",
         "E0633",
         "E0634",
-        "E0635"
+        "E0635",
+        "E0636"
       ],
       "gates": {
         "F": "++--",
@@ -3221,7 +3233,7 @@
         ]
       },
       "last_assessment": 633,
-      "last_review": 633,
+      "last_review": 634,
       "scores": {
         "F": 50,
         "A": 50,
@@ -5833,7 +5845,8 @@
       "confidence": "HIGH",
       "dependencies": [
         "player",
-        "attachments"
+        "attachments",
+        "entity-link"
       ],
       "implemented": "Есть связанная поза, передача углов и снятие связи в Pathfinder.",
       "remaining": "Проверить историю глаз, коррекции при повторном входе и переходы между всеми родителями.",
@@ -5849,7 +5862,8 @@
         "E0450",
         "E0458",
         "E0607",
-        "E0635"
+        "E0635",
+        "E0636"
       ],
       "gates": {
         "F": "++--",
@@ -5893,7 +5907,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 633,
+      "last_review": 634,
       "scores": {
         "F": 50,
         "A": 50,
@@ -5987,11 +6001,12 @@
       "confidence": "HIGH",
       "dependencies": [
         "weapon",
-        "game"
+        "game",
+        "entity-link"
       ],
-      "implemented": "Работают отдельные операции инвентаря, выброса и создания сценарного предмета.",
+      "implemented": "Подтверждены отдельные операции инвентаря, выброса и создания сценарного предмета. В кандидате непосредственная выдача предмета сохраняет его в списке области, а NPC не вызывает для него проверку капсулой.",
       "remaining": "Сверить лимиты, повторный подбор, все варианты выпадения и сохранение.",
-      "blockers": "После отказа у 178 в E0635 произошла ошибка привязки предмета. Тип соседнего объекта 547 и причинная связь ещё не подтверждены.",
+      "blockers": "Известен компонентный отказ E0634. Совпадение механизма с отказом в E0635 нужно подтвердить на карте.",
       "sources": [
         "../../src/game/bg_cod1_inventory.h",
         "../../src/game/gsc_host/g_cod1_item_lifecycle.inc"
@@ -6001,7 +6016,8 @@
         "E0521",
         "E0602",
         "E0607",
-        "E0635"
+        "E0635",
+        "E0636"
       ],
       "gates": {
         "F": "++--",
@@ -6015,13 +6031,15 @@
           "E0513",
           "E0521",
           "E0602",
-          "E0607"
+          "E0607",
+          "E0636"
         ],
         "A": [
           "E0513",
           "E0521",
           "E0602",
-          "E0607"
+          "E0607",
+          "E0636"
         ],
         "I": [
           "src",
@@ -6040,7 +6058,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 633,
+      "last_review": 634,
       "scores": {
         "F": 50,
         "A": 25,
@@ -6273,11 +6291,12 @@
       "dependencies": [
         "game",
         "collision",
-        "events"
+        "events",
+        "inventory"
       ],
       "implemented": "На Pathfinder подтверждены активации и 30 пар touch с моделями *33 и *32.",
       "remaining": "Завершить несколько контактов, обработчики, маски команд и trigger_friendlychain.",
-      "blockers": "Первый отказ при подготовке охвата рядом с 547. Сохраняются четыре trigger_friendlychain без полного конструктора.",
+      "blockers": "Воспроизведено участие сценарного предмета вместе с trigger_damage. Роль объекта 547 в игре не выяснена. Четыре trigger_friendlychain требуют отдельного конструктора.",
       "sources": [
         "../../src/game/g_trigger.c",
         "../../src/game/gsc_host/g_cod1_trigger_queue_host.inc"
@@ -6288,7 +6307,8 @@
         "E0629",
         "E0630",
         "E0631",
-        "E0635"
+        "E0635",
+        "E0636"
       ],
       "gates": {
         "F": "++--",
@@ -6303,14 +6323,16 @@
           "E0600",
           "E0629",
           "E0630",
-          "E0631"
+          "E0631",
+          "E0636"
         ],
         "A": [
           "E0298",
           "E0600",
           "E0629",
           "E0630",
-          "E0631"
+          "E0631",
+          "E0636"
         ],
         "I": [
           "src",
@@ -6331,7 +6353,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 633,
+      "last_review": 634,
       "scores": {
         "F": 50,
         "A": 50,
@@ -7000,6 +7022,82 @@
       },
       "readiness": null,
       "delta_pp": null
+    },
+    "entity-link": {
+      "name": "Связи сущностей · linkto, unlink и обход дочерних объектов",
+      "group": "gameplay",
+      "weight": 2,
+      "status": "CANDIDATE",
+      "confidence": "MEDIUM",
+      "dependencies": [
+        "game",
+        "dobj",
+        "scheduler"
+      ],
+      "implemented": "Есть привязка без имени и по тегу, относительное смещение, обновление двух траекторий и снятие связи. Подтверждена постановка linkto у кисти в Pathfinder. На стенде проверены связи предмета с родителем до и после его посещения, в том числе по двум индексам кости.",
+      "remaining": "Сверить последовательность нескольких дочерних объектов, удаления и смены модели, прочие классы, повторы загрузок. Локальные углы игрока и состав модели оцениваются отдельно.",
+      "blockers": "На E0635 после отказа контактов произошла ошибка привязки предмета. Порядок сообщений не устанавливает причину или владельца.",
+      "sources": [
+        "../../src/game/gsc_host/g_cod1_entity_links.inc",
+        "../../src/game/bg_cod1_entity_link_math.h",
+        "../../src/game/cod1_gsc/gsc_vm_entity_links.inc",
+        "../../src/game/g_main.c"
+      ],
+      "evidence": [
+        "E0435",
+        "E0439",
+        "E0441",
+        "E0581",
+        "E0602",
+        "E0635",
+        "E0636"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "++--",
+        "I": "+---",
+        "V": "+---",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "E0581",
+          "E0602",
+          "E0636"
+        ],
+        "A": [
+          "E0435",
+          "E0439",
+          "E0441",
+          "E0581",
+          "E0602",
+          "E0636"
+        ],
+        "I": [
+          "src",
+          "E0581",
+          "E0602"
+        ],
+        "V": [
+          "E0581",
+          "E0635"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "scores": {
+        "F": 50,
+        "A": 50,
+        "I": 20,
+        "V": 20,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null,
+      "last_assessment": 634,
+      "last_review": 634
     }
   },
   "goals": {
@@ -7052,6 +7150,7 @@
         "dialogue",
         "dobj",
         "engine",
+        "entity-link",
         "events",
         "fs",
         "fx",
@@ -7111,10 +7210,10 @@
         "xanim",
         "xmodel"
       ],
-      "weight_total": 197,
+      "weight_total": 199,
       "coverage": {
         "F": {
-          "known_weight": 186,
+          "known_weight": 188,
           "missing": [
             "cinematic",
             "hearing",
@@ -7126,7 +7225,7 @@
           "missing_critical": []
         },
         "A": {
-          "known_weight": 183,
+          "known_weight": 185,
           "missing": [
             "cinematic",
             "hearing",
@@ -7139,7 +7238,7 @@
           "missing_critical": []
         },
         "I": {
-          "known_weight": 162,
+          "known_weight": 164,
           "missing": [
             "camera",
             "cinematic",
@@ -7163,7 +7262,7 @@
           ]
         },
         "V": {
-          "known_weight": 149,
+          "known_weight": 151,
           "missing": [
             "ballistics",
             "camera",
@@ -7211,6 +7310,7 @@
             "dialogue",
             "dobj",
             "engine",
+            "entity-link",
             "events",
             "fs",
             "fx",
@@ -7363,6 +7463,7 @@
         "dialogue",
         "dobj",
         "engine",
+        "entity-link",
         "events",
         "fs",
         "fx",
@@ -7425,10 +7526,10 @@
         "xanim",
         "xmodel"
       ],
-      "weight_total": 205,
+      "weight_total": 207,
       "coverage": {
         "F": {
-          "known_weight": 189,
+          "known_weight": 191,
           "missing": [
             "cinematic",
             "hearing",
@@ -7444,7 +7545,7 @@
           ]
         },
         "A": {
-          "known_weight": 186,
+          "known_weight": 188,
           "missing": [
             "cinematic",
             "hearing",
@@ -7461,7 +7562,7 @@
           ]
         },
         "I": {
-          "known_weight": 165,
+          "known_weight": 167,
           "missing": [
             "camera",
             "cinematic",
@@ -7490,7 +7591,7 @@
           ]
         },
         "V": {
-          "known_weight": 149,
+          "known_weight": 151,
           "missing": [
             "ballistics",
             "camera",
@@ -7543,6 +7644,7 @@
             "dialogue",
             "dobj",
             "engine",
+            "entity-link",
             "events",
             "fs",
             "fx",
@@ -7752,6 +7854,72 @@
               "P": "????"
             }
           ]
+        }
+      }
+    },
+    {
+      "iteration": 634,
+      "experiment": "E0636",
+      "affected": [
+        "inventory",
+        "entity-link",
+        "trigger",
+        "collision",
+        "actor",
+        "state",
+        "player-link"
+      ],
+      "reason": "Проверена обработка немедленного сценарного предмета в области актёра. Прежняя версия отказывает до запроса. Новый кандидат сохраняет полную выборку и доставку соседнему триггеру. Критерии ранее учтённых систем не изменились. Отдельно учтены связи родителя и дочерних сущностей, для которых есть действующий частичный путь, сравнение с оригиналом и вход linkto в игре. Изменён состав игровых механик, добавлен вес 2 без повторного подсчёта позы игрока и состава модели.",
+      "changes": {
+        "player-link": {
+          "dependencies": [
+            [
+              "player",
+              "attachments"
+            ],
+            [
+              "player",
+              "attachments",
+              "entity-link"
+            ]
+          ]
+        },
+        "inventory": {
+          "dependencies": [
+            [
+              "weapon",
+              "game"
+            ],
+            [
+              "weapon",
+              "game",
+              "entity-link"
+            ]
+          ]
+        },
+        "trigger": {
+          "dependencies": [
+            [
+              "game",
+              "collision",
+              "events"
+            ],
+            [
+              "game",
+              "collision",
+              "events",
+              "inventory"
+            ]
+          ]
+        },
+        "entity-link": {
+          "added": {
+            "F": 50,
+            "A": 50,
+            "I": 20,
+            "V": 20,
+            "P": null
+          }
         }
       }
     }
