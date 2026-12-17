@@ -1,0 +1,47 @@
+{
+  "animation": "11a00fc7d801561f027b72873347ed7ce258e7c7",
+  "checks": {
+    "limit": true,
+    "malformed_rejected": 34,
+    "records": 10,
+    "unrelated_ignored": true
+  },
+  "current": {
+    "src/game/cod1_gsc/gsc_fixture.c": "0e9ae57afe7bb35eba3b4b6e9086b816f9e4d16401076e70e94d6b9eb2202778",
+    "src/game/cod1_gsc/gsc_fixture.h": "7d464e6a6e57862be499e5fc18a50760cb8dda87fb391cac084e2221c08601db",
+    "src/game/cod1_gsc/gsc_session_map_actor_goal.inc": "8ca529c1a83c01cb2b86a2acedec94f5f77d461719b692e3b99fd082ce853d18",
+    "src/game/cod1_gsc/gsc_vm_actor_goal.inc": "29f583890a3a1f8a9fe792e81c25ec7c3ea16c4ad08601f4975e8e7b68deb0ae",
+    "src/game/cod1_gsc/gsc_vm_r243_controller_driver.inc": "4487eb48033c0bbf90e4916e25a09e5db49898b371da13875ad4d116f70a2da2",
+    "src/game/g_cod1_actor.h": "15d53e487bbcf01551bc1472b7c48a84f35e0e4a3d06143e366dd92a82d67dac",
+    "src/game/g_cod1_actor_scripted_controller.h": "318e53b61db03737999c422976e1223abed1f84fafbf1ba8b606dec698b78d5d",
+    "src/game/g_main.c": "9fd1d6eaf1857366c8a321c123f96648f1e728b46fa20d2c36558c242653089c",
+    "src/game/gsc_host/g_cod1_actor_face_frame.inc": "07b5c14ce20d1a835f60eb6f583b18eddf12fac7b844e54afc0343be5838b90f",
+    "src/game/gsc_host/g_cod1_actor_generic_host.inc": "a671e2128cbf06ef72427eb116580e20e24339c856c386f2da13ca8de79f427b",
+    "src/game/gsc_host/g_cod1_actor_goal.inc": "65b66205da26aef1c4c904f948c5de2af6c3a3092abdf6f146601c65727c9dd3",
+    "src/game/gsc_host/g_cod1_actor_map_select.inc": "6929e9c8eb4698ce5cbe37cb229afa2b16a417f07bce2faca93fa34a9ec0b3d0",
+    "src/game/gsc_host/g_cod1_actor_placed_init.inc": "0239b95fb5b535b474b591b36b3316ee7294cc11b31876d82ee8c1de60a65fd4",
+    "src/game/gsc_host/g_cod1_actor_registry.inc": "c3516acdbd7b2940e2aa2d212e177cca241d33b7730b726848b6bffd94a2be75",
+    "src/game/gsc_host/g_cod1_actor_scripted_controller.inc": "e132481a4ca4b2f75a824f772ff47823c77c70cfd1281e579e709ec8d0dbe09c",
+    "src/game/gsc_host/g_cod1_actor_scripted_record.inc": "8833a92ea043f1c548026393dcc96c4002686de65791d465afa2baef533ded45",
+    "src/game/gsc_host/g_cod1_entity_host.c": "ecba36cc1443fb3209c3aa0b63ba5aecf9c822827eb69179d0ce7757140cf262",
+    "src/qcommon/cod1_xanim_instance.h": "49beebbef7f99e4e095781cf0ff4cce3e5f4458394758096f0df72e7702bc4d8"
+  },
+  "delta": {
+    "src/game/gsc_host/g_cod1_actor_map_select.inc": "6929e9c8eb4698ce5cbe37cb229afa2b16a417f07bce2faca93fa34a9ec0b3d0",
+    "src/game/gsc_host/g_cod1_actor_scripted_controller.inc": "e132481a4ca4b2f75a824f772ff47823c77c70cfd1281e579e709ec8d0dbe09c"
+  },
+  "files": {
+    "motion-m07/check.json": "292babe4e9f85816d80a0c373edd9f1041867dbee1c723e4940cd244871b9d46",
+    "motion-m07/check.py": "8abeb8f84b34bcf96db0aa5e89cfbb5e393e9a4c723e14094083cf9c406b594b",
+    "motion-m07/observe.py": "a832f5b2f1cd1d422ac8ea6c3f7e391bcd1e34e3f55378b71ee876caa32e0d01",
+    "motion-m07/pins.json": "0a2cbedc17fdd4c76ba91516166510d245a6708337a606f91f4c4224e457dd33",
+    "x07/inputs.json": "1b89fe0c0f76c68858acee86be2b6276d261957632eeb83380a34f3507316eda",
+    "x07/oracle.py": "bccb4c2804abd45766e5fe9b5931d547bf6acc5a5a1ff04c1b48d41f2fa68b61"
+  },
+  "motion": "1bed23440e8760b2aca96b150837749b31618d08",
+  "output": [
+    "PASS: POP9 vs replacement, POP11 replay order, POP7 Think4 entry",
+    "PASS: 6 same-source publications, 2 pre-cleanup boundaries, 9 request cases, 7 unknown controls",
+    "slot 178 after POP9: unknown request, unknown publication"
+  ]
+}

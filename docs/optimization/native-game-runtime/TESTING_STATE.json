@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 641,
+  "last_completed_development_iteration": 642,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 577,
+    "completed_iterations_since_anchor": 578,
     "next_full_training_window": [
       70,
       72
@@ -101,6 +101,37 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0598 through natural Pathfinder entry. Later preSpawnAlive target write failed, independently matched in the user log after briefing skip.",
   "latest_pathfinder_start": {
+    "iteration": 642,
+    "experiment": "E0644",
+    "status": "PATHFINDER_CURRENT_GOAL_RELEASED_RECORD_RETURN4_NEXT_READY_REFUSED",
+    "map_loaded": true,
+    "original_script_started": true,
+    "loader_effect_seen": true,
+    "original_mission_fog_accepted": true,
+    "map_start_returned": true,
+    "client_music_command_seen": null,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "stock_start_observed": true,
+    "client_objective": "PATHFINDER_OBJ0",
+    "observed_after_draw": 90,
+    "plane_present_in_snapshots": false,
+    "blocker": "Verify original state 4 work after POP9. Bind last goal adoption and any path request to the actual position. Establish the MAIN decision before changing readiness.",
+    "evidence": "evidence/iteration-0642/ENTRY.json",
+    "direct_map": true,
+    "previous_natural_entry": "E0598",
+    "triggers_awakened": [
+      283,
+      282
+    ],
+    "first_ground": 8800,
+    "last_ground": 24550,
+    "movement_control_tested": false,
+    "ambient_accepted": true,
+    "local_stop_observed": true
+  },
+  "pathfinder_start_e0642": {
     "iteration": 640,
     "experiment": "E0642",
     "status": "PATHFINDER_ORDERED_GRANT_REFUSED_AFTER_TWO_COMMITTED_NODE_GOALS",
@@ -3162,6 +3193,1147 @@
       ],
       "terms": 19,
       "transition_completed": false
+    }
+  },
+  "latest_map_return4_live": {
+    "iteration": 642,
+    "experiment": "E0644",
+    "status": "PATHFINDER_CURRENT_GOAL_RELEASED_RECORD_RETURN4_NEXT_READY_REFUSED",
+    "evidence": "evidence/iteration-0642/README.md",
+    "base": "E0643",
+    "live_origin": "E0642",
+    "source_set": {
+      "bytes": 254858,
+      "sha256": "72fe19f83f7ba8075ebb60cab0f7d898b52639781bb6de0883166bc3bea2cd7a"
+    },
+    "observed_source": {
+      "bytes": 254858,
+      "sha256": "659d200fb059aececf1b7aba1493dd85ee0e4ff1a7e1c7f756f82b81c8e81728"
+    },
+    "internal_game": {
+      "bytes": 4637696,
+      "sha256": "3146158fabd7ce743a27e1219b029d900cdd719deecf0e62fdc046e037617e35"
+    },
+    "internal_client": {
+      "bytes": 1231872,
+      "sha256": "805e1591047ca94f604ce56b5aca84a19604a59580bb10e107315ed88420f005"
+    },
+    "internal_engine": {
+      "bytes": 2093568,
+      "sha256": "056b4dc4ebe3965cae9d8028b5562a64d8ee619a7391c371de484dc5715d4a0f"
+    },
+    "abi": [
+      86,
+      61
+    ],
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53906,
+        "sha256": "d9a21d49914cb041b226c0cd4d3f22ec18c6cde85a3df5b4ef0ab529aa1ceb13"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53906,
+        "sha256": "d9a21d49914cb041b226c0cd4d3f22ec18c6cde85a3df5b4ef0ab529aa1ceb13"
+      }
+    },
+    "reuse": "Diagnostic GAME with the matched E0626 engine, E0331 DMA output and E0607 CGAME/UI. Branch sources unchanged.",
+    "controlled": "One Pathfinder direct start with a finite watchdog. No full Training, screen or original performance claim.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": true,
+    "next": "Verify original state 4 work after POP9. Bind last goal adoption and any path request to the actual position. Establish the MAIN decision before changing readiness.",
+    "stop_observed": true,
+    "checked_direct_start": "pathfinder",
+    "failed": {
+      "assignment": 2,
+      "branch": "FoleyPrivateQueuedController",
+      "clock": 473,
+      "cursor": 0,
+      "error": "ERROR: CoD script record lost its current owner",
+      "exact_predicate": true,
+      "guard": "a->scriptedController.resumed4",
+      "line": 2474,
+      "node": 996,
+      "phase": "readiness",
+      "reason_line": 2476,
+      "shutdown": 2480,
+      "slot": 178,
+      "terminal": 2478,
+      "text": "[Campaign] map Actor controller refused:",
+      "tick": 24800
+    },
+    "controller": {
+      "changed_source": false,
+      "end_mark": 471,
+      "first_goal_task": 606,
+      "first_post_resume_think_completed": false,
+      "main_receipt": 35,
+      "main_task": 706,
+      "record_released": 472,
+      "refusal": {
+        "clock": 473,
+        "cursor": 0,
+        "lease": 1,
+        "logline": 2474,
+        "result": -1,
+        "slot": 178,
+        "t": 24800
+      },
+      "returned": {
+        "assigned": 1,
+        "base": 4,
+        "clock": 473,
+        "entered": 1,
+        "invalid": 0,
+        "logline": 2473,
+        "moving": 0,
+        "path": 0,
+        "resumed": 1,
+        "serial": 1,
+        "slot": 178,
+        "source": 4,
+        "stack": 0,
+        "t": 24800
+      },
+      "samples": [
+        {
+          "after": 0,
+          "assigned": 1,
+          "birth": 1,
+          "changed": 0,
+          "clip": 912,
+          "clock": 471,
+          "commands": 0,
+          "current": 9,
+          "end": 0,
+          "force": 0,
+          "game": 490,
+          "generation": 3,
+          "logline": 2465,
+          "main": 0,
+          "marked": 0,
+          "moving": 0,
+          "names": 1,
+          "node": 996,
+          "number": 2,
+          "path": 0,
+          "present": 0,
+          "queue": 0,
+          "ready": 1,
+          "receipt": 0,
+          "record": 1,
+          "reg": 0,
+          "result": 0,
+          "resumed": 0,
+          "selection": 3,
+          "serial": 1,
+          "slot": 178,
+          "source": 4,
+          "t": 24700,
+          "task": 0,
+          "top": 1
+        },
+        {
+          "after": 1,
+          "assigned": 1,
+          "birth": 1,
+          "changed": 0,
+          "clip": 0,
+          "clock": 471,
+          "commands": 0,
+          "current": 9,
+          "end": 912,
+          "force": 0,
+          "game": 490,
+          "generation": 3,
+          "logline": 2469,
+          "main": 1,
+          "marked": 471,
+          "moving": 0,
+          "names": 0,
+          "node": 996,
+          "number": 2,
+          "path": 0,
+          "present": 1,
+          "queue": 0,
+          "ready": 1,
+          "receipt": 35,
+          "record": 1,
+          "reg": 3,
+          "result": 5,
+          "resumed": 0,
+          "selection": 3,
+          "serial": 1,
+          "slot": 178,
+          "source": 4,
+          "t": 24700,
+          "task": 706,
+          "top": 1
+        },
+        {
+          "after": 0,
+          "assigned": 1,
+          "birth": 1,
+          "changed": 0,
+          "clip": 0,
+          "clock": 472,
+          "commands": 0,
+          "current": 9,
+          "end": 912,
+          "force": 0,
+          "game": 491,
+          "generation": 3,
+          "logline": 2470,
+          "main": 0,
+          "marked": 471,
+          "moving": 0,
+          "names": 0,
+          "node": 996,
+          "number": 2,
+          "path": 0,
+          "present": 0,
+          "queue": 0,
+          "ready": 1,
+          "receipt": 0,
+          "record": 1,
+          "reg": 3,
+          "result": 0,
+          "resumed": 0,
+          "selection": 3,
+          "serial": 1,
+          "slot": 178,
+          "source": 4,
+          "t": 24750,
+          "task": 0,
+          "top": 1
+        },
+        {
+          "after": 1,
+          "assigned": 1,
+          "birth": 1,
+          "changed": 0,
+          "clip": 0,
+          "clock": 472,
+          "commands": 0,
+          "current": 4,
+          "end": 0,
+          "force": 0,
+          "game": 491,
+          "generation": 3,
+          "logline": 2471,
+          "main": 1,
+          "marked": 0,
+          "moving": 0,
+          "names": 0,
+          "node": 996,
+          "number": 2,
+          "path": 0,
+          "present": 0,
+          "queue": 0,
+          "ready": 1,
+          "receipt": 35,
+          "record": 0,
+          "reg": 0,
+          "result": 2,
+          "resumed": 1,
+          "selection": 3,
+          "serial": 1,
+          "slot": 178,
+          "source": 4,
+          "t": 24750,
+          "task": 706,
+          "top": 0
+        },
+        {
+          "after": 0,
+          "assigned": 1,
+          "birth": 1,
+          "changed": 0,
+          "clip": 0,
+          "clock": 473,
+          "commands": 0,
+          "current": 4,
+          "end": 0,
+          "force": 0,
+          "game": 492,
+          "generation": 3,
+          "logline": 2475,
+          "main": 0,
+          "marked": 0,
+          "moving": 0,
+          "names": 0,
+          "node": 996,
+          "number": 2,
+          "path": 0,
+          "present": 0,
+          "queue": 0,
+          "ready": -1,
+          "receipt": 0,
+          "record": 0,
+          "reg": 0,
+          "result": 0,
+          "resumed": 1,
+          "selection": 3,
+          "serial": 1,
+          "slot": 178,
+          "source": 4,
+          "t": 24800,
+          "task": 0,
+          "top": 0
+        }
+      ],
+      "signed_inserts": {
+        "src/game/gsc_host/g_cod1_actor_map_ready.inc": {
+          "bytes": 3840,
+          "sha256": "ad831c4c645b759a6e6a50feb1ac2de11a56294134be328e97d422b9fe5a9e5a"
+        },
+        "src/game/gsc_host/g_cod1_map_controller_frame.inc": {
+          "bytes": 2737,
+          "sha256": "f092d0a7d53fba88e37383055be41d901cf27db76b41384670562fdf822bff17"
+        },
+        "src/game/gsc_host/g_cod1_turret_host.inc": {
+          "bytes": 65511,
+          "sha256": "feedae7ddf77819ca12b091e71276ab9781f9eb99c6b3006ae9db1dcc1b6e893"
+        }
+      },
+      "subsequent_main_observed": false
+    },
+    "goals": {
+      "adoption_observed": false,
+      "distances": {
+        "first": {
+          "xy": 317.208851,
+          "xyz": 317.694831
+        },
+        "last": {
+          "xy": 1106.623923,
+          "xyz": 1109.552758
+        },
+        "raw": {
+          "xy": 104.176464,
+          "xyz": 105.565188
+        }
+      },
+      "first": [
+        92.0,
+        750.0,
+        40.0
+      ],
+      "groups": [
+        {
+          "A": {
+            "bound": 1,
+            "boundGen": 8,
+            "boundReg": 3,
+            "clip": 912,
+            "depth": 1,
+            "end": 0,
+            "flags": 163840,
+            "generation": 8,
+            "id": 1,
+            "leaf": 912,
+            "leaseMatch": 1,
+            "logline": 2454,
+            "mode": 0,
+            "phase": {
+              "bits": "3f800000",
+              "value": 1.0
+            },
+            "present": 1,
+            "queue": 0,
+            "queued": 0,
+            "record": 1,
+            "reg": 3,
+            "row": 6,
+            "selectedFrame": 391,
+            "selection": 3,
+            "source": 4,
+            "stage": 0,
+            "tag": "A",
+            "target": {
+              "bits": "3f800000",
+              "value": 1.0
+            },
+            "tree": 1,
+            "weight": {
+              "bits": "3f800000",
+              "value": 1.0
+            }
+          },
+          "I": {
+            "actor": 0,
+            "assigned": 0,
+            "assignment": 0,
+            "birth": 1,
+            "changed": 0,
+            "clock": 471,
+            "done": 0,
+            "epoch": 1,
+            "game": 490,
+            "id": 1,
+            "init": 101,
+            "lease": 1,
+            "logline": 2452,
+            "ne": 0,
+            "ng": 0,
+            "node": 0,
+            "opened": 1,
+            "runtime": 1,
+            "sent": 0,
+            "slot": 178,
+            "stage": 0,
+            "stationary": 0,
+            "t": 24700,
+            "tag": "I",
+            "tick": 24700
+          },
+          "P": {
+            "active": 0,
+            "adopted": 0,
+            "arrived": 0,
+            "blocked": 0,
+            "chain": 0,
+            "claim": 0,
+            "cursor": 0,
+            "destination": 0,
+            "goalX": {
+              "bits": "00000000",
+              "value": 0.0
+            },
+            "goalY": {
+              "bits": "00000000",
+              "value": 0.0
+            },
+            "goalZ": {
+              "bits": "00000000",
+              "value": 0.0
+            },
+            "id": 1,
+            "inRange": 1,
+            "length": 0,
+            "logline": 2453,
+            "moving": 0,
+            "nativeX": {
+              "bits": "43180178",
+              "value": 152.0057373046875
+            },
+            "nativeY": {
+              "bits": "4484af69",
+              "value": 1061.4815673828125
+            },
+            "nativeZ": {
+              "bits": "41b379a2",
+              "value": 22.434391021728516
+            },
+            "next": 0,
+            "notified": 0,
+            "path": 0,
+            "radius": {
+              "bits": "44000000",
+              "value": 512.0
+            },
+            "rawX": {
+              "bits": "43690000",
+              "value": 233.0
+            },
+            "rawY": {
+              "bits": "448ce000",
+              "value": 1127.0
+            },
+            "rawZ": {
+              "bits": "40abc3e0",
+              "value": 5.3676605224609375
+            },
+            "route": 0,
+            "square": {
+              "bits": "48800000",
+              "value": 262144.0
+            },
+            "stage": 0,
+            "tag": "P",
+            "worldX": {
+              "bits": "43180178",
+              "value": 152.0057373046875
+            },
+            "worldY": {
+              "bits": "4484af69",
+              "value": 1061.4815673828125
+            },
+            "worldZ": {
+              "bits": "41b379a2",
+              "value": 22.434391021728516
+            },
+            "yaw": {
+              "bits": "42840000",
+              "value": 66.0
+            }
+          }
+        },
+        {
+          "A": {
+            "bound": 1,
+            "boundGen": 8,
+            "boundReg": 3,
+            "clip": 912,
+            "depth": 1,
+            "end": 0,
+            "flags": 163840,
+            "generation": 8,
+            "id": 1,
+            "leaf": 912,
+            "leaseMatch": 1,
+            "logline": 2457,
+            "mode": 0,
+            "phase": {
+              "bits": "3f800000",
+              "value": 1.0
+            },
+            "present": 1,
+            "queue": 0,
+            "queued": 0,
+            "record": 1,
+            "reg": 3,
+            "row": 6,
+            "selectedFrame": 391,
+            "selection": 3,
+            "source": 4,
+            "stage": 1,
+            "tag": "A",
+            "target": {
+              "bits": "3f800000",
+              "value": 1.0
+            },
+            "tree": 1,
+            "weight": {
+              "bits": "3f800000",
+              "value": 1.0
+            }
+          },
+          "I": {
+            "actor": 0,
+            "assigned": 1,
+            "assignment": 1,
+            "birth": 1,
+            "changed": 1,
+            "clock": 471,
+            "done": 0,
+            "epoch": 1,
+            "game": 490,
+            "id": 1,
+            "init": 101,
+            "lease": 1,
+            "logline": 2455,
+            "ne": 1,
+            "ng": 1,
+            "node": 1007,
+            "opened": 1,
+            "runtime": 1,
+            "sent": 0,
+            "slot": 178,
+            "stage": 1,
+            "stationary": 0,
+            "t": 24700,
+            "tag": "I",
+            "tick": 24700
+          },
+          "P": {
+            "active": 0,
+            "adopted": 0,
+            "arrived": 0,
+            "blocked": 0,
+            "chain": 0,
+            "claim": 0,
+            "cursor": 0,
+            "destination": 0,
+            "goalX": {
+              "bits": "42b80000",
+              "value": 92.0
+            },
+            "goalY": {
+              "bits": "443b8000",
+              "value": 750.0
+            },
+            "goalZ": {
+              "bits": "42200000",
+              "value": 40.0
+            },
+            "id": 1,
+            "inRange": 1,
+            "length": 0,
+            "logline": 2456,
+            "moving": 0,
+            "nativeX": {
+              "bits": "43180178",
+              "value": 152.0057373046875
+            },
+            "nativeY": {
+              "bits": "4484af69",
+              "value": 1061.4815673828125
+            },
+            "nativeZ": {
+              "bits": "41b379a2",
+              "value": 22.434391021728516
+            },
+            "next": 0,
+            "notified": 0,
+            "path": 0,
+            "radius": {
+              "bits": "44000000",
+              "value": 512.0
+            },
+            "rawX": {
+              "bits": "43690000",
+              "value": 233.0
+            },
+            "rawY": {
+              "bits": "448ce000",
+              "value": 1127.0
+            },
+            "rawZ": {
+              "bits": "40abc3e0",
+              "value": 5.3676605224609375
+            },
+            "route": 0,
+            "square": {
+              "bits": "48800000",
+              "value": 262144.0
+            },
+            "stage": 1,
+            "tag": "P",
+            "worldX": {
+              "bits": "43180178",
+              "value": 152.0057373046875
+            },
+            "worldY": {
+              "bits": "4484af69",
+              "value": 1061.4815673828125
+            },
+            "worldZ": {
+              "bits": "41b379a2",
+              "value": 22.434391021728516
+            },
+            "yaw": {
+              "bits": "bf800000",
+              "value": -1.0
+            }
+          }
+        },
+        {
+          "A": {
+            "bound": 1,
+            "boundGen": 8,
+            "boundReg": 3,
+            "clip": 912,
+            "depth": 1,
+            "end": 0,
+            "flags": 163840,
+            "generation": 8,
+            "id": 2,
+            "leaf": 912,
+            "leaseMatch": 1,
+            "logline": 2461,
+            "mode": 0,
+            "phase": {
+              "bits": "3f800000",
+              "value": 1.0
+            },
+            "present": 1,
+            "queue": 0,
+            "queued": 0,
+            "record": 1,
+            "reg": 3,
+            "row": 6,
+            "selectedFrame": 391,
+            "selection": 3,
+            "source": 4,
+            "stage": 0,
+            "tag": "A",
+            "target": {
+              "bits": "3f800000",
+              "value": 1.0
+            },
+            "tree": 1,
+            "weight": {
+              "bits": "3f800000",
+              "value": 1.0
+            }
+          },
+          "I": {
+            "actor": 0,
+            "assigned": 1,
+            "assignment": 1,
+            "birth": 1,
+            "changed": 1,
+            "clock": 471,
+            "done": 0,
+            "epoch": 1,
+            "game": 490,
+            "id": 2,
+            "init": 101,
+            "lease": 1,
+            "logline": 2459,
+            "ne": 1,
+            "ng": 1,
+            "node": 1007,
+            "opened": 1,
+            "runtime": 1,
+            "sent": 0,
+            "slot": 178,
+            "stage": 0,
+            "stationary": 0,
+            "t": 24700,
+            "tag": "I",
+            "tick": 24700
+          },
+          "P": {
+            "active": 0,
+            "adopted": 0,
+            "arrived": 0,
+            "blocked": 0,
+            "chain": 0,
+            "claim": 0,
+            "cursor": 0,
+            "destination": 0,
+            "goalX": {
+              "bits": "42b80000",
+              "value": 92.0
+            },
+            "goalY": {
+              "bits": "443b8000",
+              "value": 750.0
+            },
+            "goalZ": {
+              "bits": "42200000",
+              "value": 40.0
+            },
+            "id": 2,
+            "inRange": 1,
+            "length": 0,
+            "logline": 2460,
+            "moving": 0,
+            "nativeX": {
+              "bits": "43180178",
+              "value": 152.0057373046875
+            },
+            "nativeY": {
+              "bits": "4484af69",
+              "value": 1061.4815673828125
+            },
+            "nativeZ": {
+              "bits": "41b379a2",
+              "value": 22.434391021728516
+            },
+            "next": 0,
+            "notified": 0,
+            "path": 0,
+            "radius": {
+              "bits": "44000000",
+              "value": 512.0
+            },
+            "rawX": {
+              "bits": "43690000",
+              "value": 233.0
+            },
+            "rawY": {
+              "bits": "448ce000",
+              "value": 1127.0
+            },
+            "rawZ": {
+              "bits": "40abc3e0",
+              "value": 5.3676605224609375
+            },
+            "route": 0,
+            "square": {
+              "bits": "48800000",
+              "value": 262144.0
+            },
+            "stage": 0,
+            "tag": "P",
+            "worldX": {
+              "bits": "43180178",
+              "value": 152.0057373046875
+            },
+            "worldY": {
+              "bits": "4484af69",
+              "value": 1061.4815673828125
+            },
+            "worldZ": {
+              "bits": "41b379a2",
+              "value": 22.434391021728516
+            },
+            "yaw": {
+              "bits": "bf800000",
+              "value": -1.0
+            }
+          }
+        },
+        {
+          "A": {
+            "bound": 1,
+            "boundGen": 8,
+            "boundReg": 3,
+            "clip": 912,
+            "depth": 1,
+            "end": 0,
+            "flags": 163840,
+            "generation": 8,
+            "id": 2,
+            "leaf": 912,
+            "leaseMatch": 1,
+            "logline": 2464,
+            "mode": 0,
+            "phase": {
+              "bits": "3f800000",
+              "value": 1.0
+            },
+            "present": 1,
+            "queue": 0,
+            "queued": 0,
+            "record": 1,
+            "reg": 3,
+            "row": 6,
+            "selectedFrame": 391,
+            "selection": 3,
+            "source": 4,
+            "stage": 1,
+            "tag": "A",
+            "target": {
+              "bits": "3f800000",
+              "value": 1.0
+            },
+            "tree": 1,
+            "weight": {
+              "bits": "3f800000",
+              "value": 1.0
+            }
+          },
+          "I": {
+            "actor": 0,
+            "assigned": 1,
+            "assignment": 2,
+            "birth": 1,
+            "changed": 1,
+            "clock": 471,
+            "done": 0,
+            "epoch": 1,
+            "game": 490,
+            "id": 2,
+            "init": 101,
+            "lease": 1,
+            "logline": 2462,
+            "ne": 1,
+            "ng": 1,
+            "node": 996,
+            "opened": 1,
+            "runtime": 1,
+            "sent": 0,
+            "slot": 178,
+            "stage": 1,
+            "stationary": 0,
+            "t": 24700,
+            "tag": "I",
+            "tick": 24700
+          },
+          "P": {
+            "active": 0,
+            "adopted": 0,
+            "arrived": 0,
+            "blocked": 0,
+            "chain": 0,
+            "claim": 0,
+            "cursor": 0,
+            "destination": 0,
+            "goalX": {
+              "bits": "449ca000",
+              "value": 1253.0
+            },
+            "goalY": {
+              "bits": "446d8000",
+              "value": 950.0
+            },
+            "goalZ": {
+              "bits": "42ce0000",
+              "value": 103.0
+            },
+            "id": 2,
+            "inRange": 1,
+            "length": 0,
+            "logline": 2463,
+            "moving": 0,
+            "nativeX": {
+              "bits": "43180178",
+              "value": 152.0057373046875
+            },
+            "nativeY": {
+              "bits": "4484af69",
+              "value": 1061.4815673828125
+            },
+            "nativeZ": {
+              "bits": "41b379a2",
+              "value": 22.434391021728516
+            },
+            "next": 0,
+            "notified": 0,
+            "path": 0,
+            "radius": {
+              "bits": "44000000",
+              "value": 512.0
+            },
+            "rawX": {
+              "bits": "43690000",
+              "value": 233.0
+            },
+            "rawY": {
+              "bits": "448ce000",
+              "value": 1127.0
+            },
+            "rawZ": {
+              "bits": "40abc3e0",
+              "value": 5.3676605224609375
+            },
+            "route": 0,
+            "square": {
+              "bits": "48800000",
+              "value": 262144.0
+            },
+            "stage": 1,
+            "tag": "P",
+            "worldX": {
+              "bits": "43180178",
+              "value": 152.0057373046875
+            },
+            "worldY": {
+              "bits": "4484af69",
+              "value": 1061.4815673828125
+            },
+            "worldZ": {
+              "bits": "41b379a2",
+              "value": 22.434391021728516
+            },
+            "yaw": {
+              "bits": "bf800000",
+              "value": -1.0
+            }
+          }
+        },
+        {
+          "A": {
+            "bound": 1,
+            "boundGen": 8,
+            "boundReg": 3,
+            "clip": 912,
+            "depth": 1,
+            "end": 0,
+            "flags": 163840,
+            "generation": 8,
+            "id": 2,
+            "leaf": 912,
+            "leaseMatch": 1,
+            "logline": 2468,
+            "mode": 0,
+            "phase": {
+              "bits": "3f800000",
+              "value": 1.0
+            },
+            "present": 1,
+            "queue": 0,
+            "queued": 0,
+            "record": 1,
+            "reg": 3,
+            "row": 6,
+            "selectedFrame": 391,
+            "selection": 3,
+            "source": 4,
+            "stage": 2,
+            "tag": "A",
+            "target": {
+              "bits": "3f800000",
+              "value": 1.0
+            },
+            "tree": 1,
+            "weight": {
+              "bits": "3f800000",
+              "value": 1.0
+            }
+          },
+          "I": {
+            "actor": 0,
+            "assigned": 1,
+            "assignment": 2,
+            "birth": 1,
+            "changed": 1,
+            "clock": 471,
+            "done": 1,
+            "epoch": 1,
+            "game": 490,
+            "id": 2,
+            "init": 101,
+            "lease": 1,
+            "logline": 2466,
+            "ne": 1,
+            "ng": 1,
+            "node": 996,
+            "opened": 0,
+            "runtime": 1,
+            "sent": 0,
+            "slot": 178,
+            "stage": 2,
+            "stationary": 0,
+            "t": 24700,
+            "tag": "I",
+            "tick": 24700
+          },
+          "P": {
+            "active": 0,
+            "adopted": 0,
+            "arrived": 0,
+            "blocked": 0,
+            "chain": 0,
+            "claim": 0,
+            "cursor": 0,
+            "destination": 0,
+            "goalX": {
+              "bits": "449ca000",
+              "value": 1253.0
+            },
+            "goalY": {
+              "bits": "446d8000",
+              "value": 950.0
+            },
+            "goalZ": {
+              "bits": "42ce0000",
+              "value": 103.0
+            },
+            "id": 2,
+            "inRange": 1,
+            "length": 0,
+            "logline": 2467,
+            "moving": 0,
+            "nativeX": {
+              "bits": "43180178",
+              "value": 152.0057373046875
+            },
+            "nativeY": {
+              "bits": "4484af69",
+              "value": 1061.4815673828125
+            },
+            "nativeZ": {
+              "bits": "41b379a2",
+              "value": 22.434391021728516
+            },
+            "next": 0,
+            "notified": 0,
+            "path": 0,
+            "radius": {
+              "bits": "44000000",
+              "value": 512.0
+            },
+            "rawX": {
+              "bits": "43690000",
+              "value": 233.0
+            },
+            "rawY": {
+              "bits": "448ce000",
+              "value": 1127.0
+            },
+            "rawZ": {
+              "bits": "40abc3e0",
+              "value": 5.3676605224609375
+            },
+            "route": 0,
+            "square": {
+              "bits": "48800000",
+              "value": 262144.0
+            },
+            "stage": 2,
+            "tag": "P",
+            "worldX": {
+              "bits": "43180178",
+              "value": 152.0057373046875
+            },
+            "worldY": {
+              "bits": "4484af69",
+              "value": 1061.4815673828125
+            },
+            "worldZ": {
+              "bits": "41b379a2",
+              "value": 22.434391021728516
+            },
+            "yaw": {
+              "bits": "bf800000",
+              "value": -1.0
+            }
+          }
+        }
+      ],
+      "last": [
+        1253.0,
+        950.0,
+        103.0
+      ],
+      "position": [
+        152.0057373046875,
+        1061.4815673828125,
+        22.434391021728516
+      ],
+      "previous_raw_goal": [
+        233.0,
+        1127.0,
+        5.3676605224609375
+      ],
+      "radius": 512,
+      "route_proved": false,
+      "vm": [
+        {
+          "birth": 1,
+          "clock": 471,
+          "epoch": 1,
+          "lease": 1,
+          "line": 1666,
+          "logical": 23550,
+          "logline": 2451,
+          "main": 706,
+          "ne": 1,
+          "ng": 1,
+          "node": 1007,
+          "receipt": 35,
+          "runtime": 1,
+          "selection": 3,
+          "slot": 178,
+          "tag": "V",
+          "task": 606
+        },
+        {
+          "birth": 1,
+          "clock": 471,
+          "epoch": 1,
+          "lease": 1,
+          "line": 1670,
+          "logical": 23550,
+          "logline": 2458,
+          "main": 706,
+          "ne": 1,
+          "ng": 1,
+          "node": 996,
+          "receipt": 35,
+          "runtime": 1,
+          "selection": 3,
+          "slot": 178,
+          "tag": "V",
+          "task": 606
+        }
+      ]
+    },
+    "loop_retirement": {
+      "newer": 1,
+      "ok": 0,
+      "retire": 2414,
+      "stop": 2413
     }
   },
   "latest_map_record_goal": {
