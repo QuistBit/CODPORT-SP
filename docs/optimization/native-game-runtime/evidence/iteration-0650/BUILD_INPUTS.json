@@ -1,0 +1,206 @@
+{
+  "abi": [
+    86,
+    61
+  ],
+  "actual_owner_confirmed": false,
+  "base": "E0648",
+  "checks": {
+    "asan": {
+      "accepted": 3428,
+      "architecture": "x86",
+      "asan": true,
+      "checked_caller": true,
+      "compiled_inputs": 1,
+      "distinct_headers": 29,
+      "executable": {
+        "bytes": 195584,
+        "sha256": "9abd243d382e6942331a6cb42ef063289bb949ab174ef7fc4d145219261f2d3c"
+      },
+      "headers": {
+        "src/game/bg_cod1_path_follow.h": {
+          "bytes": 23428,
+          "sha256": "a8555997ffc65f5d0a1ffca2a699563b85e2904648399cab6381f55814d12cf3"
+        },
+        "src/game/bg_cod1_path_reachable.h": {
+          "bytes": 3732,
+          "sha256": "ad8d65f3adb86cacab8d8b863ea3fa49b044389a31ed72454196294a6858e7d4"
+        },
+        "src/game/bg_cod1_path_search.h": {
+          "bytes": 5252,
+          "sha256": "9984d967b559a7ca08c6a007d976b8140c8d80defc3a9ae2c29ea2b0dfe1efc5"
+        },
+        "src/qcommon/cod1_actor_may_move14.h": {
+          "bytes": 5801,
+          "sha256": "c8aaccecd5963f8fc90edcd8b66c7a526d6819eb66ff59bab06368519b99ff57"
+        }
+      },
+      "includes": 30,
+      "log": {
+        "bytes": 87,
+        "sha256": "a85175fec54d07d07d4e95ab33d65b175ca17c2595b3201074a5794d1b62cd0e"
+      },
+      "object_file": {
+        "bytes": 83900,
+        "sha256": "600c657c0a290087ef1c1323671024f5e78b8ac6d599751e9dbdd0746b06087d"
+      },
+      "output": {
+        "bytes": 37708,
+        "sha256": "f405af661a071588586e3d834769987e15abe22d59c48e726668dbdc0105cfa5"
+      },
+      "private_headers": 6,
+      "refused": 80,
+      "restored": 6936,
+      "rows": 857,
+      "text": {
+        "bg_cod1_actor_filter14.h": {
+          "bytes": 6017,
+          "sha256": "9025bf48beaec2fc0d47578b4d0929923b597d835948180fdffcb08c7055745e"
+        },
+        "check.c": {
+          "bytes": 7012,
+          "sha256": "b4c5695601374bd9637b045c2c7cbe9569777258ddc78a8d7ca21f7ebf6ae4f2"
+        },
+        "probe.cmd": {
+          "bytes": 1376,
+          "sha256": "d97c7b8eaa9f466f20d3da35ab4362afcac33d079af0760d99101985c5102f5b"
+        }
+      },
+      "warnings": 0
+    },
+    "plain": {
+      "accepted": 3428,
+      "architecture": "x86",
+      "asan": false,
+      "checked_caller": true,
+      "compiled_inputs": 1,
+      "distinct_headers": 29,
+      "executable": {
+        "bytes": 138240,
+        "sha256": "eefdd72a6ea38db71107398889c6a45b459bfa44c570b58cbba0bf93e7292065"
+      },
+      "headers": {
+        "src/game/bg_cod1_path_follow.h": {
+          "bytes": 23428,
+          "sha256": "a8555997ffc65f5d0a1ffca2a699563b85e2904648399cab6381f55814d12cf3"
+        },
+        "src/game/bg_cod1_path_reachable.h": {
+          "bytes": 3732,
+          "sha256": "ad8d65f3adb86cacab8d8b863ea3fa49b044389a31ed72454196294a6858e7d4"
+        },
+        "src/game/bg_cod1_path_search.h": {
+          "bytes": 5252,
+          "sha256": "9984d967b559a7ca08c6a007d976b8140c8d80defc3a9ae2c29ea2b0dfe1efc5"
+        },
+        "src/qcommon/cod1_actor_may_move14.h": {
+          "bytes": 5801,
+          "sha256": "c8aaccecd5963f8fc90edcd8b66c7a526d6819eb66ff59bab06368519b99ff57"
+        }
+      },
+      "includes": 30,
+      "log": {
+        "bytes": 87,
+        "sha256": "a85175fec54d07d07d4e95ab33d65b175ca17c2595b3201074a5794d1b62cd0e"
+      },
+      "object_file": {
+        "bytes": 25061,
+        "sha256": "330b0e158bc93ac5bf6838eb459789820eee529581311c3356474c5088ffee5c"
+      },
+      "output": {
+        "bytes": 37708,
+        "sha256": "f405af661a071588586e3d834769987e15abe22d59c48e726668dbdc0105cfa5"
+      },
+      "private_headers": 6,
+      "refused": 80,
+      "restored": 6936,
+      "rows": 857,
+      "text": {
+        "bg_cod1_actor_filter14.h": {
+          "bytes": 6017,
+          "sha256": "9025bf48beaec2fc0d47578b4d0929923b597d835948180fdffcb08c7055745e"
+        },
+        "check.c": {
+          "bytes": 7012,
+          "sha256": "b4c5695601374bd9637b045c2c7cbe9569777258ddc78a8d7ca21f7ebf6ae4f2"
+        },
+        "probe.cmd": {
+          "bytes": 1376,
+          "sha256": "d97c7b8eaa9f466f20d3da35ab4362afcac33d079af0760d99101985c5102f5b"
+        }
+      },
+      "warnings": 0
+    }
+  },
+  "component_only": true,
+  "consumer": {
+    "bytes": 3903,
+    "sha256": "e245c3618145bcd575708605ea526343dc9590c43fac39dabd3451798ce671d1"
+  },
+  "controls": {
+    "answers": {
+      "bytes": 37708,
+      "sha256": "f405af661a071588586e3d834769987e15abe22d59c48e726668dbdc0105cfa5"
+    },
+    "calls": {
+      "bytes": 544829,
+      "sha256": "1d6a05ddf31a730e24d34e6e966074b46293da2d407ab046e2ac7ce70c822b5f"
+    },
+    "counts": {
+      "actor_near": 279,
+      "candidate": 780,
+      "other_near": 85,
+      "result_0": 413,
+      "result_1": 80,
+      "visits": 17331,
+      "writes": 3023
+    },
+    "input": {
+      "bytes": 789424,
+      "sha256": "96b251e0c2110cee753c46a55a89d63b3d74d560026e0f3be38d1fcea554bdcb"
+    },
+    "mask": {
+      "bytes": 33571,
+      "sha256": "e141c5ae074e5feffb2c14dfa8a8f3fa9e5bbf35980584078601604b5d5a4c18"
+    },
+    "path": {
+      "bytes": 984,
+      "sha256": "849de6fafef4dd2b8771b876e6e828118e418b32118a6caf01eeb7702901192d"
+    },
+    "sets": {
+      "axis": 198,
+      "behind": 36,
+      "edge": 30,
+      "map_inputs": 1,
+      "order": 12,
+      "player_mask": 64,
+      "radius": 84,
+      "sample": 256,
+      "separate": 4,
+      "teams": 64,
+      "timers": 108
+    },
+    "total": 857
+  },
+  "corrupt_answers": 99,
+  "eligible_for_map": false,
+  "experiment": "E0652",
+  "game_linked": false,
+  "iteration": 650,
+  "live_attempt": false,
+  "preserves_active_src": true,
+  "protocol": 61,
+  "real_main_confirmed": false,
+  "reference": {
+    "bytes": 737280,
+    "sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577"
+  },
+  "review": {
+    "bytes": 3850,
+    "sha256": "eab3b0b72daecaf9d1acfbc64300a7f0104c7f570ff3359e535d340b8aca0fc4"
+  },
+  "source": {
+    "bytes": 254858,
+    "sha256": "8f4d74345d150d9dab6ddaba8f33b4f170a17bc2d04a9798a6b98ccd8d2ddbf9"
+  },
+  "status": "ACTOR_FIRST_SENTIENT_PASS_53500_TO_PEER_BOUNDARY_OR_REQUEST_COMPONENT"
+}
