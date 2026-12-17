@@ -146,9 +146,9 @@
     "period": 10,
     "source": "native-game-runtime/evidence/iteration-0632/readiness.py"
   },
-  "iteration": 648,
-  "experiment": "E0650",
-  "development_count": 584,
+  "iteration": 649,
+  "experiment": "E0651",
+  "development_count": 585,
   "inventory_complete": false,
   "src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
   "evidence": {
@@ -323,7 +323,8 @@
     "E0647": "native-game-runtime/evidence/iteration-0645/README.md",
     "E0648": "native-game-runtime/evidence/iteration-0646/README.md",
     "E0649": "native-game-runtime/evidence/iteration-0647/README.md",
-    "E0650": "native-game-runtime/evidence/iteration-0648/README.md"
+    "E0650": "native-game-runtime/evidence/iteration-0648/README.md",
+    "E0651": "native-game-runtime/evidence/iteration-0649/README.md"
   },
   "groups": {
     "server": {
@@ -3101,7 +3102,8 @@
         "E0647",
         "E0648",
         "E0649",
-        "E0650"
+        "E0650",
+        "E0651"
       ],
       "gates": {
         "F": "++--",
@@ -3152,7 +3154,7 @@
         ]
       },
       "last_assessment": 645,
-      "last_review": 648,
+      "last_review": 649,
       "scores": {
         "F": 50,
         "A": 50,
@@ -3193,7 +3195,8 @@
         "E0645",
         "E0647",
         "E0649",
-        "E0650"
+        "E0650",
+        "E0651"
       ],
       "gates": {
         "F": "+---",
@@ -3238,7 +3241,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 648,
+      "last_review": 649,
       "scores": {
         "F": 20,
         "A": 25,
@@ -3287,7 +3290,8 @@
         "E0647",
         "E0648",
         "E0649",
-        "E0650"
+        "E0650",
+        "E0651"
       ],
       "gates": {
         "F": "++--",
@@ -3341,7 +3345,7 @@
         ]
       },
       "last_assessment": 633,
-      "last_review": 648,
+      "last_review": 649,
       "scores": {
         "F": 50,
         "A": 50,
@@ -3740,7 +3744,8 @@
         "E0647",
         "E0648",
         "E0649",
-        "E0650"
+        "E0650",
+        "E0651"
       ],
       "gates": {
         "F": "+---",
@@ -3781,7 +3786,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 648,
+      "last_review": 649,
       "scores": {
         "F": 20,
         "A": 25,
@@ -3804,9 +3809,9 @@
         "collision",
         "surface"
       ],
-      "implemented": "Курсанты двигаются на полосе. Есть шаги, скольжение и обновление пространственной связи.",
+      "implemented": "Курсанты двигаются на полосе. Есть шаги, скольжение и обновление пространственной связи. В E0651 отдельный компонент для непустого пути рассчитывает дальность, действие и категорию при известной классификации.",
       "remaining": "Сопоставить уступы, лестницу, переползание, маршрут и прерывания по каждому Actor.",
-      "blockers": "Конструктор 52A00 влияет на результат классификатора. Проверить ветви нагруженного пути, готовую позу и передачу действительного движения на карте.",
+      "blockers": "Проверить фильтр соседей и записи 53500, 53330, состояние +11D0 и право чтения позы до передачи решения на карте.",
       "sources": [
         "../../src/game/bg_cod1_actor_physics.h",
         "../../src/game/gsc_host/g_cod1_actor_motion.inc"
@@ -3821,7 +3826,8 @@
         "E0642",
         "E0644",
         "E0645",
-        "E0650"
+        "E0650",
+        "E0651"
       ],
       "gates": {
         "F": "++--",
@@ -3837,7 +3843,8 @@
           "E0475",
           "E0598",
           "E0604",
-          "E0638"
+          "E0638",
+          "E0651"
         ],
         "A": [
           "actors",
@@ -3846,7 +3853,8 @@
           "E0598",
           "E0604",
           "E0638",
-          "E0645"
+          "E0645",
+          "E0651"
         ],
         "I": [
           "src",
@@ -3868,7 +3876,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 648,
+      "last_review": 649,
       "scores": {
         "F": 50,
         "A": 25,
@@ -9111,6 +9119,19 @@
         "sentient"
       ],
       "reason": "В исходном GAME с контролируемым миром получены совпадающий с E0649 путь и различимые условия выбора gait. Результат классификатора зависит от окружения, времени и начальных полей пути. Неизменившийся кандидат ещё не выполняет передачу от UPDATE к обычному MAIN, оснований повышать F, A, I, V или P нет.",
+      "changes": {}
+    },
+    {
+      "iteration": 649,
+      "experiment": "E0651",
+      "affected": [
+        "motion",
+        "state",
+        "route",
+        "think",
+        "sentient"
+      ],
+      "reason": "В закрытом компоненте реализованы дальность и запрос после классификации непустого пути. Полного переноса 53500, 53330, выбора владельца и интеграции с GAME пока нет. Для повышения ступеней F и A нужны остальные ветви и подтверждённый поставщик. I, V и P без изменений.",
       "changes": {}
     }
   ],
