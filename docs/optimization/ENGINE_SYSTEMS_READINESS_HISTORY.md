@@ -4,6 +4,18 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0654 · [E0656](native-game-runtime/evidence/iteration-0654/README.md)
+
+При INIT в 1150 мс есть настоящий проход Entity с истёкшим сроком, но обработчик 2 не вызван. На 1200 мс игрок уже в другой точке. В V настроек отмечен первый результат за зарегистрированные и прочитанные значения в игре. Для полного балла недостаточно данных о записи и повторных входах, V остаётся N/A. Движение связано с кэшами гравитации и листвы. Оценки Think и производительности сохранены.
+
+Затронуты в технической работе — [NPC AI · Think и порядок обработки](ENGINE_SYSTEMS_READINESS.md#s-think), [GSC · R237, ожидания и продолжение кадра](ENGINE_SYSTEMS_READINESS.md#s-scheduler), [GSC VM · задачи и кадры вызова](ENGINE_SYSTEMS_READINESS.md#s-vm), [NPC AI · стек состояний и контроллеры](ENGINE_SYSTEMS_READINESS.md#s-state), [Жизненный цикл gentity_t · delete, G_FreeEntity и освобождение данных VM](ENGINE_SYSTEMS_READINESS.md#s-entity-lifetime), [Actor · создание, привязка и INIT](ENGINE_SYSTEMS_READINESS.md#s-actor), [Sentient · состояние, команды и память](ENGINE_SYSTEMS_READINESS.md#s-sentient), [Игрок · состояние и управление](ENGINE_SYSTEMS_READINESS.md#s-player), [Восприятие · глаза, сектор и видимость](ENGINE_SYSTEMS_READINESS.md#s-vision), [Cvar, CFG и привязки настроек](ENGINE_SYSTEMS_READINESS.md#s-config), [GAME · сущности и жизненный цикл уровня](ENGINE_SYSTEMS_READINESS.md#s-game), [Передвижение и физика NPC](ENGINE_SYSTEMS_READINESS.md#s-motion), [Взгляд, поворот корпуса и ориентация](ENGINE_SYSTEMS_READINESS.md#s-look), [Сценарная анимация · animscripted и MAIN](ENGINE_SYSTEMS_READINESS.md#s-scripted), [DObj · скелет, кости и теги](ENGINE_SYSTEMS_READINESS.md#s-dobj), [XAnim · банк, дерево и часы](ENGINE_SYSTEMS_READINESS.md#s-xanim), [Циклический звук, окружение и музыка](ENGINE_SYSTEMS_READINESS.md#s-loops), [CGAME · кадр и построение сцены](ENGINE_SYSTEMS_READINESS.md#s-cgame), [Серверный кадр и планировщик GAME](ENGINE_SYSTEMS_READINESS.md#s-server).
+
+**Cvar, CFG и привязки настроек**
+- `gates` `{"F": "++--", "A": "+---", "I": "+???", "V": "????", "P": "????"}` → `{"F": "++--", "A": "+---", "I": "+???", "V": "+???", "P": "????"}`
+
+**Передвижение и физика NPC**
+- `dependencies` `["state", "route", "collision", "surface", "sentient", "player"]` → `["state", "route", "collision", "surface", "sentient", "player", "config"]`
+
 ## 0653 · [E0655](native-game-runtime/evidence/iteration-0653/README.md)
 
 V DObj вырос с 50 до 75 (+25 п.п.). После смены состава у 536 и 537 в E0631 тот же контракт положения головы подтверждён на размещённом 178 при первой загрузке шести моделей до активных листьев. Сектор исключил луч, состояние не публиковалось. Для Think добавлены связи с конфигурацией g_ai и поколением сущности. Реальный вызов, голос внутри чистого микшера, смена карты и стоимость остаются открыты.
