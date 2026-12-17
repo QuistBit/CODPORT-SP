@@ -1,0 +1,111 @@
+{
+ "new": [
+  "src/qcommon/v59/v59_point_sight.h"
+ ],
+ "edits": {
+  "src/qcommon/v59/v59_path_sight.h": [
+   [
+    "typedef int (*C1VSSurface)",
+    "enum { C1VS_POINT = 2 };\ntypedef int (*C1VSSurface)"
+   ],
+   [
+    "offset=2048;",
+    "offset=q->box==C1VS_POINT?0:2048;"
+   ],
+   [
+    "C1PS_Axes(t,b->mins,b->maxs,&enter,&leave)",
+    "C1PS_AxesEntry(t,b->mins,b->maxs,&enter,&leave,query->box==C1VS_POINT)"
+   ],
+   [
+    "int hit=query->box ? C1PS_BoxPlane(t,plane->n,plane->d,&enter,&leave)",
+    "int hit=query->box==C1VS_POINT ? C1PS_BoxPlaneEntry(t,plane->n,plane->d,&enter,&leave,1)\n         : query->box ? C1PS_BoxPlane(t,plane->n,plane->d,&enter,&leave)"
+   ]
+  ],
+  "src/qcommon/v59/v59_collision.h": [
+   [
+    "/* Event kinds:",
+    "/* World sight with zero extents. A positive previous result refers\n * to this world only. On failure the output remains unchanged. */\nV59_API int v59_point_sight(v59_context *,const float start[3],const float end[3],\n uint32_t mask,int previous,int *result);\n\n/* Event kinds:"
+   ]
+  ],
+  "src/qcommon/v59/v59_path_query.inc": [
+   [
+    "#include \"v59_path_curve.h\"",
+    "#include \"v59_path_curve.h\"\n#include \"v59_point_sight.h\""
+   ],
+   [
+    " if(!s->type)*out=",
+    " if(box==C1VS_POINT)*out=C1VPSurface(t,s);\n else if(!s->type)*out="
+   ],
+   [
+    "static int v59_path_native(v59_context*c,const float*s,const float*e,const float*mins,const float*maxs,const float*origin,const float *angles,uint32_t mask,int model_id,int box,int*out){",
+    "static int v59_path_native(v59_context*c,const float*s,const float*e,const float*mins,const float*maxs,const float*origin,const float *angles,uint32_t mask,int model_id,int box,int previous,int*out){"
+   ],
+   [
+    "static int v59_sight(v59_context*c,const float*s,const float*e,const float*mins,const float*maxs,const float*origin,const float *angles,uint32_t mask,int model_id,int box,int*out){",
+    "static int v59_sight(v59_context*c,const float*s,const float*e,const float*mins,const float*maxs,const float*origin,const float *angles,uint32_t mask,int model_id,int box,int previous,int*out){"
+   ],
+   [
+    " if(box){\n  if(!v59_path_value(mins)",
+    " if(box==C1VS_POINT){\n  if(model_id||angles)return 0;\n }else if(box){\n  if(!v59_path_value(mins)"
+   ],
+   [
+    " if(!model_id){if(!C1VSWorld",
+    " if(box==C1VS_POINT)return C1VPWorld(&q,s,e,previous,out);\n if(!model_id){if(!C1VSWorld"
+   ],
+   [
+    " status=v59_path_native(c,s,e,mins,maxs,origin,angles,mask,model_id,box,out);\n __asm",
+    " status=v59_path_native(c,s,e,mins,maxs,origin,angles,mask,model_id,box,previous,out);\n __asm"
+   ],
+   [
+    "#else\n status=v59_path_native(c,s,e,mins,maxs,origin,angles,mask,model_id,box,out);",
+    "#else\n status=v59_path_native(c,s,e,mins,maxs,origin,angles,mask,model_id,box,previous,out);"
+   ],
+   [
+    "NULL,mask,model,0,out);",
+    "NULL,mask,model,0,0,out);"
+   ],
+   [
+    "NULL,mask,model,1,out);",
+    "NULL,mask,model,1,0,out);"
+   ],
+   [
+    "angles,mask,model,1,out);",
+    "angles,mask,model,1,0,out);"
+   ],
+   [
+    "V59_API int v59_path_sight(",
+    "V59_API int v59_point_sight(v59_context *context,const float *start,const float *end,\n uint32_t mask,int previous,int *out){\n static const float zero[3]={0,0,0};\n return v59_sight(context,start,end,zero,zero,zero,NULL,mask,0,C1VS_POINT,previous,out);\n}\nV59_API int v59_path_sight("
+   ]
+  ],
+  "src/qcommon/cod1_path_sight.h": [
+   [
+    "static int C1PS_Clip(float d1,double d2,float*enter,float*leave){",
+    "static int C1PS_ClipEntry(float d1,double d2,float*enter,float*leave,int compareBeforeStore){"
+   ],
+   [
+    "            *enter=C1PS_Store((double)d1/delta);\n            if(*enter>=*leave)return 0;",
+    "            /* 41DC47 / 41DD80 store the entry, but compare the live\n             * quotient against the already stored exit. Keep the existing\n             * volume policy until its own boundary cases are qualified. */\n            double quotient=(double)d1/delta;\n            *enter=C1PS_Store(quotient);\n            if((compareBeforeStore?quotient:*enter)>=*leave)return 0;"
+   ],
+   [
+    "static int C1PS_Axes(const C1PathSight*t,const float*mins,const float*maxs,\n    float*enter,float*leave){",
+    "static int C1PS_Clip(float d1,double d2,float*enter,float*leave){\n    return C1PS_ClipEntry(d1,d2,enter,leave,0);\n}\nstatic int C1PS_AxesEntry(const C1PathSight*t,const float*mins,const float*maxs,\n    float*enter,float*leave,int compareBeforeStore){"
+   ],
+   [
+    "if(!C1PS_Clip(d1,d2,enter,leave))",
+    "if(!C1PS_ClipEntry(d1,d2,enter,leave,compareBeforeStore))"
+   ],
+   [
+    "static int C1PS_Plane(",
+    "static int C1PS_Axes(const C1PathSight*t,const float*mins,const float*maxs,\n    float*enter,float*leave){\n    return C1PS_AxesEntry(t,mins,maxs,enter,leave,0);\n}\nstatic int C1PS_Plane("
+   ],
+   [
+    "static int C1PS_BoxPlane(const C1PathSight *shape, const float *normal, float distance,\n    float *enter, float *leave) {",
+    "static int C1PS_BoxPlaneEntry(const C1PathSight *shape, const float *normal, float distance,\n    float *enter, float *leave, int compareBeforeStore) {"
+   ],
+   [
+    "    return C1PS_Clip(start, end, enter, leave);",
+    "    return C1PS_ClipEntry(start, end, enter, leave, compareBeforeStore);\n}\nstatic int C1PS_BoxPlane(const C1PathSight *shape, const float *normal, float distance,\n    float *enter, float *leave) {\n    return C1PS_BoxPlaneEntry(shape, normal, distance, enter, leave, 0);"
+   ]
+  ]
+ }
+}

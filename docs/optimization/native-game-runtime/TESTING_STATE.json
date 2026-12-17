@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 621,
+  "last_completed_development_iteration": 622,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 557,
+    "completed_iterations_since_anchor": 558,
     "next_full_training_window": [
       70,
       72
@@ -1433,6 +1433,112 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_point_world": {
+    "iteration": 622,
+    "experiment": "E0624",
+    "status": "POINT_SIGHT_WORLD_COMPONENTS_ONLY",
+    "evidence": "evidence/iteration-0622/README.md",
+    "base": "E0622",
+    "diagnostic_parent": "E0623",
+    "source_set": {
+      "bytes": 253105,
+      "sha256": "9735669867693a12529c856ad9fc45231120d9ccb4d85f0ef447a8b69c7108c9"
+    },
+    "components": {
+      "asan": {
+        "dependencies": {
+          "bytes": 2190,
+          "sha256": "ac128545fa7f2d493811c0793c20d516a995d0b2684026a4c9d5716208644e3a"
+        },
+        "inputs": {
+          "bytes": 4079,
+          "sha256": "d9bdb32296863a3ad76e8cec403068c42090716e4063d2e81323ead3b37cac79"
+        },
+        "local_files": 32,
+        "test": {
+          "bytes": 647680,
+          "sha256": "3ec9a636243264895231fdc676ad793f1c76e745524a2d865a18b3e31753bda4"
+        },
+        "units": 7,
+        "warnings": {
+          "C4101": 7,
+          "C4244": 1
+        }
+      },
+      "old": {
+        "dependencies": {
+          "bytes": 2154,
+          "sha256": "51ce5a30ab5014edc3903e67a15bc56ba862d23b4342b128a03a00d24cd0f4aa"
+        },
+        "inputs": {
+          "bytes": 3952,
+          "sha256": "59a83a37656f04de4cea88710c95be5acb7668c6c1619e3d8c3e483463c55840"
+        },
+        "local_files": 31,
+        "test": {
+          "bytes": 189952,
+          "sha256": "45436e9c83d41cfee414ffd31737c577f7380a8bb29f73bb17fa1ca696eecd2e"
+        },
+        "units": 7,
+        "warnings": {
+          "C4101": 7,
+          "C4244": 1
+        }
+      },
+      "plain": {
+        "dependencies": {
+          "bytes": 2190,
+          "sha256": "ac128545fa7f2d493811c0793c20d516a995d0b2684026a4c9d5716208644e3a"
+        },
+        "inputs": {
+          "bytes": 4079,
+          "sha256": "d9bdb32296863a3ad76e8cec403068c42090716e4063d2e81323ead3b37cac79"
+        },
+        "local_files": 32,
+        "test": {
+          "bytes": 194048,
+          "sha256": "d671548a21c1a141dfea3a018f4cfe4e85185cb04e5bc4a6e71fda887762049a"
+        },
+        "units": 7,
+        "warnings": {
+          "C4101": 7,
+          "C4244": 1
+        }
+      }
+    },
+    "observed": {
+      "actor_integrated": false,
+      "entity_tree": "empty",
+      "integer_queries": 38093,
+      "live_game": false,
+      "regression_pairs": 9230,
+      "world": {
+        "bytes": 5365,
+        "sha256": "a07b62162dcbcd07d2586f48169fd056ded0b5e9d54da6a364ae7a9b555ffdb5"
+      }
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "reuse": "Only component executables were built. ABI values are inherited from E0622.",
+    "controlled": "Point rays preserve the original integer result, including warm starts, with an empty entity tree. The actor is not wired to this entry yet.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": false,
+    "pathfinder_main": false,
+    "next": "Establish the point entity path and its owner exclusions before supplying the result to GAME."
   },
   "latest_map_method": {
     "iteration": 621,

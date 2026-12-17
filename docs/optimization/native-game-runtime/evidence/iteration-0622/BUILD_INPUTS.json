@@ -1,0 +1,190 @@
+{
+  "abi": [
+    85,
+    61
+  ],
+  "abi_basis": "E0622 inherited, no module link",
+  "base": "E0622",
+  "components": {
+    "asan": {
+      "dependencies": {
+        "bytes": 2190,
+        "sha256": "ac128545fa7f2d493811c0793c20d516a995d0b2684026a4c9d5716208644e3a"
+      },
+      "inputs": {
+        "bytes": 4079,
+        "sha256": "d9bdb32296863a3ad76e8cec403068c42090716e4063d2e81323ead3b37cac79"
+      },
+      "local_files": 32,
+      "test": {
+        "bytes": 647680,
+        "sha256": "3ec9a636243264895231fdc676ad793f1c76e745524a2d865a18b3e31753bda4"
+      },
+      "units": 7,
+      "warnings": {
+        "C4101": 7,
+        "C4244": 1
+      }
+    },
+    "old": {
+      "dependencies": {
+        "bytes": 2154,
+        "sha256": "51ce5a30ab5014edc3903e67a15bc56ba862d23b4342b128a03a00d24cd0f4aa"
+      },
+      "inputs": {
+        "bytes": 3952,
+        "sha256": "59a83a37656f04de4cea88710c95be5acb7668c6c1619e3d8c3e483463c55840"
+      },
+      "local_files": 31,
+      "test": {
+        "bytes": 189952,
+        "sha256": "45436e9c83d41cfee414ffd31737c577f7380a8bb29f73bb17fa1ca696eecd2e"
+      },
+      "units": 7,
+      "warnings": {
+        "C4101": 7,
+        "C4244": 1
+      }
+    },
+    "plain": {
+      "dependencies": {
+        "bytes": 2190,
+        "sha256": "ac128545fa7f2d493811c0793c20d516a995d0b2684026a4c9d5716208644e3a"
+      },
+      "inputs": {
+        "bytes": 4079,
+        "sha256": "d9bdb32296863a3ad76e8cec403068c42090716e4063d2e81323ead3b37cac79"
+      },
+      "local_files": 32,
+      "test": {
+        "bytes": 194048,
+        "sha256": "d671548a21c1a141dfea3a018f4cfe4e85185cb04e5bc4a6e71fda887762049a"
+      },
+      "units": 7,
+      "warnings": {
+        "C4101": 7,
+        "C4244": 1
+      }
+    }
+  },
+  "diagnostic_parent": "E0623",
+  "experiment": "E0624",
+  "fixtures": {
+    "verify_retail_brush_sight.py": {
+      "bytes": 8423,
+      "sha256": "a7de73ff264c04e1492f3ac4a7c343c2511c3d30bedbb38d69209ad730ea821b"
+    },
+    "verify_retail_grenade_engine_paths.py": {
+      "bytes": 15992,
+      "sha256": "5ef610721418abfaf1fbda63ed3d0c9351dff8aa30cb72bfefaa2c9f8907af88"
+    },
+    "verify_retail_server_sight.py": {
+      "bytes": 6047,
+      "sha256": "a182bf6c7d94b6e07a928a4e606eb23871c1d0394534742abc0fea1c58785c93"
+    }
+  },
+  "inputs": {
+    "WORLD.json": {
+      "bytes": 5365,
+      "sha256": "a07b62162dcbcd07d2586f48169fd056ded0b5e9d54da6a364ae7a9b555ffdb5"
+    },
+    "check.py": {
+      "bytes": 6043,
+      "sha256": "ec5c50b545bfc29cbff1ab7ab7c565cb7700bb0af61da2968e9fc2b8b525c720"
+    },
+    "compare.cmd": {
+      "bytes": 225,
+      "sha256": "130455a40d6ceb8c44078b0d12f8e1a0c4ac709d4d928c24f3956fcced8c9f11"
+    },
+    "edits.json": {
+      "bytes": 5511,
+      "sha256": "99a234069e7a88cfb607fdc6a49554e04b05995670fe554ff2a513a8d1f27c46"
+    },
+    "point.c": {
+      "bytes": 7357,
+      "sha256": "7aba1f4f37b826a2503c555347e527ba04b0075d87f6dc7e8a43fec0610c3db2"
+    },
+    "point.cmd": {
+      "bytes": 882,
+      "sha256": "5c9253525bdae305da281ca575cf8e2167122605af1bde40109ebe43d5500f09"
+    },
+    "prepare.py": {
+      "bytes": 2844,
+      "sha256": "2e6562501b8d5a0623a7f52eac0564f3978200acec0681b427860a134043e3ab"
+    },
+    "source.json": {
+      "bytes": 1385,
+      "sha256": "f65b81f64e1c803d672c2358839f72d544bb0c000bb34ec429c5447d05ac195f"
+    },
+    "v59_point_sight.h": {
+      "bytes": 5311,
+      "sha256": "788cb1c8373a14898df413f91b2f1cc21d2c2ab103a273cac59da72c2f40464a"
+    },
+    "verify.py": {
+      "bytes": 6391,
+      "sha256": "20585f662139c10582dd884ea06f2f064e532997f65da8960daae4ebf5c48e45"
+    },
+    "world_model.py": {
+      "bytes": 7093,
+      "sha256": "070135a8a92e4cfee003d48e6a21e8ffbc63a547a38d3aed8107d16372d91ad9"
+    }
+  },
+  "observed": {
+    "actor_integrated": false,
+    "entity_tree": "empty",
+    "integer_queries": 38093,
+    "live_game": false,
+    "regression_pairs": 9230,
+    "world": {
+      "bytes": 5365,
+      "sha256": "a07b62162dcbcd07d2586f48169fd056ded0b5e9d54da6a364ae7a9b555ffdb5"
+    }
+  },
+  "original_engine": {
+    "bytes": 21393408,
+    "sha256": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02"
+  },
+  "protocol": 61,
+  "source": {
+    "after": {
+      "bytes": 253105,
+      "sha256": "9735669867693a12529c856ad9fc45231120d9ccb4d85f0ef447a8b69c7108c9"
+    },
+    "before": {
+      "bytes": 252978,
+      "sha256": "1bbd7b29080910db7fdeacf7bff31d0ccbc2c881278ac72f6d0b86aac555a14f"
+    },
+    "changes": {
+      "src/qcommon/cod1_path_sight.h": {
+        "bytes": 6928,
+        "sha256": "f15bbaf3e81acead849c7a95717f9a94f890a34701c553d4d7bd8340f6acfd54"
+      },
+      "src/qcommon/v59/v59_collision.h": {
+        "bytes": 5839,
+        "sha256": "9727334dc9b2c31de1565f6dc9bf840699b20275209f4d3be59247df86c1d658"
+      },
+      "src/qcommon/v59/v59_path_query.inc": {
+        "bytes": 4788,
+        "sha256": "879a0f8d28bd40f308450d2b2049dbc520f620aeab8a09c4a83b225c41d055fb"
+      },
+      "src/qcommon/v59/v59_path_sight.h": {
+        "bytes": 5538,
+        "sha256": "cb0c9187883bd4528b283755da9e32437e5c30be5b6ff0e351f789ec8882f49f"
+      },
+      "src/qcommon/v59/v59_point_sight.h": {
+        "bytes": 5311,
+        "sha256": "788cb1c8373a14898df413f91b2f1cc21d2c2ab103a273cac59da72c2f40464a"
+      }
+    },
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    }
+  }
+}
