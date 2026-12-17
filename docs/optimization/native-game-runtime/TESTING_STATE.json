@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 611,
+  "last_completed_development_iteration": 612,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 547,
+    "completed_iterations_since_anchor": 548,
     "next_full_training_window": [
       70,
       72
@@ -1321,6 +1321,223 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_map_finish": {
+    "iteration": 612,
+    "experiment": "E0614",
+    "status": "MAP_MAIN_FINISH_REGISTRATION_DEFERRED_FREE_RESUME4_THINK_HELD",
+    "evidence": "evidence/iteration-0612/README.md",
+    "base": "E0613",
+    "source_set": {
+      "bytes": 251726,
+      "sha256": "e70dfc433c6ed13d08a446a1ebf3320fa9f145458d7f7f55bb1a9379be3face1"
+    },
+    "internal_game": {
+      "bytes": 4589568,
+      "sha256": "2e70bceea67ccaca84672f43734bc7905e590e4621af13c24b67a1f842ba672c"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 6983680,
+          "sha256": "526f340e3f65c4285e9dc3e21395e624ff1df2c475510c4267f2c6d4749d6786"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 7,
+          "C4102": 2070,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "calls": 76,
+        "closed_frames": 3143,
+        "compile": {
+          "bytes": 663117,
+          "sha256": "d75fa3ee5fe889a60f65e521ba732cef4c51edb45ed26d3b6057ec40295d03d4"
+        },
+        "count": 829,
+        "inputs": {
+          "bytes": 135656,
+          "sha256": "23e3db28232772c7b24944fb5210af5b6ee7cd4f3a518a95fd84768284765a3e"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 6859865,
+            "sha256": "6a61f6fd3c2fde2605d8b24f805fa6e90625a587b948c5070430d86231e65156"
+          },
+          "gsc_session.obj": {
+            "bytes": 2912275,
+            "sha256": "ff77fcc190e58e11e247c582c8bf0bfff5dc5190f2263a6980608ab03f52879c"
+          },
+          "map.obj": {
+            "bytes": 175625,
+            "sha256": "64df132b9c641ac7ba1d13bb7657fcdbfb39efa7f9e761ccefa9ebfc9c5dbce7"
+          },
+          "probe.obj": {
+            "bytes": 9359599,
+            "sha256": "e6ab4248a8ab579e24418788dde4b00879a0bf75ef6a3e5e3ebd885c190a6a87"
+          },
+          "row.obj": {
+            "bytes": 2219814,
+            "sha256": "991ca14daa64d0dfe895942af8b4122c32377ba091b9dd6261ee71d09c973f24"
+          }
+        },
+        "output": {
+          "bytes": 95496,
+          "sha256": "589bc1fcf495016d26efabcb52fcb63907e216906a23b9ab10cf4e6ec7644834"
+        },
+        "warnings": 2086,
+        "with_queue": 68,
+        "without_queue": 44
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4667904,
+          "sha256": "79faed4dfb3f0dfd65f16db2d0b25eb73d27bf121585c7012050d9995a3dc1fa"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 7,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "calls": 76,
+        "closed_frames": 3143,
+        "compile": {
+          "bytes": 661197,
+          "sha256": "d7ab9fe51825ade33ce362e4adf8a05cc9fb12c5e078ee662dce6068317956de"
+        },
+        "count": 829,
+        "inputs": {
+          "bytes": 135656,
+          "sha256": "23e3db28232772c7b24944fb5210af5b6ee7cd4f3a518a95fd84768284765a3e"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 2040463,
+            "sha256": "b81404ede90298f40e852e586536d94d48ace49bdb87b930ddd3c6d6c6995657"
+          },
+          "gsc_session.obj": {
+            "bytes": 903224,
+            "sha256": "9e06c2802776172eaad0df26dada8ab65e2e8e98d96312d514babccc8fb5f19e"
+          },
+          "map.obj": {
+            "bytes": 52006,
+            "sha256": "5aee062cc0ede4dc0fb9e6ffd5c51c4ab7deb4a0969fbcbb353d51bf64103bee"
+          },
+          "probe.obj": {
+            "bytes": 3165303,
+            "sha256": "b98db115d712bc5cfc3b7f053a3eed6a894bd44f56f2f47d29001441254d7eb1"
+          },
+          "row.obj": {
+            "bytes": 687012,
+            "sha256": "d97523228bce850be797d5d8a609f1697345d62b1cc27160b5e1d1d8618e3541"
+          }
+        },
+        "output": {
+          "bytes": 95496,
+          "sha256": "589bc1fcf495016d26efabcb52fcb63907e216906a23b9ab10cf4e6ec7644834"
+        },
+        "warnings": 2082,
+        "with_queue": 68,
+        "without_queue": 44
+      }
+    },
+    "observed": {
+      "absent_model": 8,
+      "actual_state": 9,
+      "allocation_reuse": 2,
+      "before": 4,
+      "clips": {
+        "bytes": 1487900,
+        "cases": 76,
+        "reads": 266,
+        "sequence": "dd93c21aa674d4c1bf93d802e9f4c6fb7d9b8b133c433949b20915be4eed866d",
+        "unique": 266
+      },
+      "controls": 8,
+      "empty_steps": 44,
+      "first_visit": 36,
+      "initial_listener_wakes": 11,
+      "initial_partial_and_resume": 11,
+      "last_pose_ticks": [
+        201,
+        51,
+        51
+      ],
+      "leaves": [
+        914,
+        918,
+        927
+      ],
+      "live_attempt": false,
+      "live_game_clock_measured": false,
+      "natural_clears": 24,
+      "natural_frees": 24,
+      "natural_sequences": 24,
+      "owners": [
+        "placed"
+      ],
+      "phase6_completed": 44,
+      "phase6_grants": 52,
+      "poses_in_natural_sequences": 2424,
+      "post_step2_deliveries": 56,
+      "post_step2_woken": 16,
+      "post_step2_yields": 32,
+      "records": 60,
+      "registration_drift": 4,
+      "release_ticks": [
+        202,
+        52,
+        52
+      ],
+      "resume4_held": 24,
+      "returned_state": 4,
+      "scripted_queued": 68,
+      "second_start": 0,
+      "second_step": 0,
+      "second_visit": 36,
+      "sessions_per_binary": 76,
+      "stale_rejected": 6,
+      "start_invalidations": 8,
+      "step_invalidations": 8,
+      "update_refused": 8,
+      "vm_frames": 3143
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1226240,
+      "sha256": "3ec19009a8d162cc5f4023a5a0d8e16b921dd6e3bf1153baabb399cf5bedd46b"
+    },
+    "internal_engine": {
+      "bytes": 2086912,
+      "sha256": "38da293017e2ff52be8e7d6ac38ab46e10f02097b6b705f661f67b7b366f4e3b"
+    },
+    "reuse": "Four GAME units rebuilt from the seven-target E0607 input line. Unchanged GAME peers and six targets checked. No process.",
+    "controlled": "Actual map clock, live MAIN, nonloop leaf, signal and resume, phase completion, removal of registration and free in the following visit. State9 contact tail still held.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": false,
+    "pathfinder_main": false,
+    "next": "Check common spatial links and contacts before authorizing a map run. Preserve resume to state 4 and its retained task."
   },
   "latest_map_update": {
     "iteration": 611,
