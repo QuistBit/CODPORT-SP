@@ -1,0 +1,59 @@
+{
+ "new": [
+  "src/game/gsc_host/g_cod1_actor_point_sight.inc"
+ ],
+ "edits": {
+  "src/game/q_shared.h": [
+   [
+    "#define COD1_STATE_ABI 85 /* Body yaw and body pitch in playerState_t. */",
+    "#define COD1_STATE_ABI 86 /* Paired raw point sight for actor observations. */"
+   ]
+  ],
+  "src/game/cod1_spatial.h": [
+   [
+    "#define COD1_SPATIAL_ACTOR_CONTENTS ",
+    "#define G_COD1_SPATIAL_POINT_SIGHT 1036 /* private paired GAME/engine ABI86 */\n#define COD1_SPATIAL_ACTOR_CONTENTS "
+   ]
+  ],
+  "src/game/g_local.h": [
+   [
+    "int trap_Cod1SpatialBoxSight(",
+    "int trap_Cod1SpatialPointSight(const cod1SpatialTraceQuery_t *query, int previous, int *result);\nint trap_Cod1SpatialBoxSight("
+   ]
+  ],
+  "src/game/g_syscalls.c": [
+   [
+    "int trap_Cod1SpatialBoxSight(",
+    "int trap_Cod1SpatialPointSight(const cod1SpatialTraceQuery_t *query, int previous, int *result) {\n\treturn syscall(G_COD1_SPATIAL_POINT_SIGHT, query, previous, result);\n}\nint trap_Cod1SpatialBoxSight("
+   ]
+  ],
+  "src/server/sv_game.c": [
+   [
+    "\tcase G_COD1_SPATIAL_BOX_SIGHT:",
+    "\tcase G_COD1_SPATIAL_POINT_SIGHT:\n\t\tif (!gvm || !gvm->dllHandle || !gvm->entryPoint || currentVM != gvm)\n\t\t\treturn COD1_SPATIAL_UNAVAILABLE;\n\t\treturn SV_Cod1PointSight(VMA(1),args[2],VMA(3));\n\tcase G_COD1_SPATIAL_BOX_SIGHT:"
+   ]
+  ],
+  "src/game/gsc_host/g_cod1_actor_spawn_sight.inc": [
+   [
+    "int now,frame,cancelled,checking;",
+    "int now,frame,cancelled,checking,queryIssued;"
+   ],
+   [
+    "#include \"g_cod1_actor_map_sight_pose.inc\"",
+    "#include \"g_cod1_actor_map_sight_pose.inc\"\n#include \"g_cod1_actor_point_sight.inc\""
+   ],
+   [
+    " int enemy,favorite,goal,required,ok=0;",
+    " int enemy,favorite,goal,required,ok=0;\n uint32_t hit=0;"
+   ],
+   [
+    "  /* The boolean spatial operation cannot supply native row +10. */\n  why=\"ENGINE point sight raw result required\";goto done;",
+    "  why=\"ENGINE point sight query refused\";\n  if(!ActorSightQuery(o,&eye,end,&hit))goto done;"
+   ],
+   [
+    "ActorSightStore(a->observations.row+j,&sample,d->visibilitythreshold,NULL,",
+    "ActorSightStore(a->observations.row+j,&sample,d->visibilitythreshold,required?&hit:NULL,"
+   ]
+  ]
+ }
+}
