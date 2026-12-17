@@ -1,0 +1,59 @@
+{
+ "new": [
+  "src/game/gsc_host/g_cod1_actor_threat_update.inc"
+ ],
+ "edits": {
+  "src/game/gsc_host/g_cod1_actor_observation.inc": [
+   [
+    "static int ActorThreatScore(const cod1ActorLease_t*l,const cod1ActorLease_t*t,\n const c1per14Row_t*row,C1ThreatScore*out){",
+    "/* 6B6B0. The current target has two different distance tests. The\n * remembered target position is compared with its live position here.\n * Each delta crosses a float store before use. The earlier team-2 delay\n * test uses the observer's retained position without those stores. */\nstatic int ActorThreatDisplacement(const uint32_t*prior,const float*live,int packed,double*out){\n double d[3];\n unsigned i;\n for(i=0;i<3;i++){\n  d[i]=(double)ActorFloatFromBits(prior[i])-live[i];\n  if(packed)d[i]=(float)d[i];\n }\n *out=(d[2]*d[2]+d[1]*d[1])+d[0]*d[0];\n return isfinite(*out);\n}\nstatic int ActorThreatScore(const cod1ActorLease_t*l,const cod1ActorLease_t*t,\n const c1per14Row_t*row,C1ThreatScore*out){"
+   ],
+   [
+    " uint32_t now=(uint32_t)level.time,value=s->defaults.threatbias;",
+    " uint32_t now=(uint32_t)level.time,value=s->defaults.threatbias;\n const cod1SentientRecord_t*fromOwner=cod1Sentients+l->sentientIndex;\n unsigned team=fromOwner->defaults.team;\n int current=ActorRefEqual(&fromOwner->enemy,&t->entity);\n int visible=(w[0]&255u)!=0,direct=visible,extended=0;"
+   ],
+   [
+    " if((w[0]&255u)||ActorThreatSigned(now-w[6])<5000){\n  double from,to;\n  if(!ActorThreatCurve(l,distance,&from)||!ActorThreatCurve(t,distance,&to))return 0;\n  score.difference=(float)((double)(float)from-to);\n  if(!isfinite(score.difference))return 0;\n  score.compared=1;\n  value+=(w[0]&255u)?1000u:700u;\n }",
+    " if(!direct){\n  int32_t age=ActorThreatSigned(now-w[6]);\n  if(current&&team==2){\n   double displacement;\n   if(!ActorThreatDisplacement(w+8,g_entities[t->entity.slot].r.currentOrigin,1,&displacement))return 0;\n   /* Below 64 the original needs both real 735D0 queries and their\n    * visibility matrix. Do not rank the pair by elapsed time alone. */\n   if(displacement<4096.0)return 0;\n   extended=age<10000;\n  }else direct=age<5000;\n }\n if(direct||extended){\n  double from,to;\n  if(!ActorThreatCurve(l,distance,&from)||!ActorThreatCurve(t,distance,&to))return 0;\n  score.difference=(float)((double)(float)from-to);\n  if(!isfinite(score.difference))return 0;\n  score.compared=1;\n  value+=visible?1000u:direct?700u:400u;\n }"
+   ],
+   [
+    " if(cod1Sentients[l->sentientIndex].defaults.team!=2){\n  if(s->nativeAttackers3c>COD1_SENTIENT_CAPACITY)return 0;\n  value-=s->nativeAttackers3c>4?400u:s->nativeAttackers3c*100u;\n }",
+    " if(team!=2){\n  uint32_t others=s->nativeAttackers3c;\n  if(others>COD1_SENTIENT_CAPACITY||(current&&!others))return 0;\n  if(current)--others;\n  value-=others>4?400u:others*100u;\n }\n if(current)value+=team==2&&direct?1000u:team==2&&extended?500u:100u;"
+   ],
+   [
+    "/* 6AFCD supplies 1, permitting a deferred candidate until a preferred\n * non-deferred candidate is accepted. Keep physical order on equal scores. */",
+    "static int ActorThreatDelay(const cod1ActorLease_t*l,const cod1ActorLease_t*t,\n const c1per14Row_t*row,int*out){\n const cod1SentientRecord_t*s=cod1Sentients+l->sentientIndex;\n if(s->defaults.team==2&&ActorRefEqual(&s->enemy,&t->entity)){\n  double displacement;\n  if(!ActorThreatDisplacement(row->word+13,g_entities[l->entity.slot].r.currentOrigin,0,&displacement))return 0;\n  if(displacement<4096.0){*out=0;return 1;}\n }\n *out=ActorThreatSigned(row->word[7])>level.time;return 1;\n}\n/* 6AFCD supplies 1, permitting a deferred candidate until a preferred\n * non-deferred candidate is accepted. Keep physical order on equal scores. */"
+   ],
+   [
+    " delay=ActorThreatSigned(row->word[7])>level.time;",
+    " if(!ActorThreatDelay(l,t,row,&delay))return 0;"
+   ],
+   [
+    "static int ActorThreatTimer(cod1ActorScriptedController_t*m){\n int32_t minimum=ActorThreatSigned((uint32_t)level.time+500u);\n if(m->timer34>=minimum)return 1;\n if(!m->revision||m->revision>=UINT64_MAX-1)return 0;",
+    "static int ActorThreatTimerReady(const cod1ActorScriptedController_t*m){\n return m->timer34>=ActorThreatSigned((uint32_t)level.time+500u)||\n   (m->revision&&m->revision<UINT64_MAX-1);\n}\nstatic int ActorThreatTimer(cod1ActorScriptedController_t*m){\n int32_t minimum=ActorThreatSigned((uint32_t)level.time+500u);\n if(m->timer34>=minimum)return 1;\n if(!ActorThreatTimerReady(m))return 0;"
+   ],
+   [
+    "/* Only a fresh observer is admitted. No expired deadline, replacement or\n * known-enemy branch is silently handled as a new target. All reads and\n * the final stores below are callback-free in the synchronous GAME owner. */",
+    "static int ActorThreatScan(const cod1ActorLease_t*l,unsigned opponent,C1ThreatBest*best){\n cod1ActorRecord_t*a=cod1Actors+l->actorIndex;\n const uint32_t mask=UINT32_C(1)<<opponent;\n c1per14ScanCell_t cells[C1PER14_SLOTS];\n cod1ActorLease_t member;\n unsigned from=0;\n int i;\n if(!ActorPerceptionPoolRead(cells))return 0;\n if(a->favoriteEnemy10f8.epoch||a->favoriteEnemy10f8.slot||a->favoriteEnemy10f8.generation){\n  if(!SentientLeaseForEntity(&a->favoriteEnemy10f8,&member)||!ActorLeaseValid(&member))return 0;\n }\n best->score=INT32_MIN+1;best->delayed=1;\n while((i=C1PER14_Scan(cells,from,mask))>=0){\n  if(!ActorPerceptionMemberLease(cod1Sentients+i,&member)||!ActorThreatAdvance(l,&member,best))return 0;\n  from=(unsigned)i+1;\n }\n return i==C1PER14_NONE;\n}\n/* Only a fresh observer is admitted. No expired deadline, replacement or\n * known-enemy branch is silently handled as a new target. All reads and\n * the final stores below are callback-free in the synchronous GAME owner. */"
+   ],
+   [
+    " const uint32_t mask=UINT32_C(1)<<opponent;\n c1per14ScanCell_t cells[C1PER14_SLOTS];\n C1ThreatBest best={0};\n cod1ActorLease_t member;\n unsigned from=0;\n int i;\n if(!a->nativeDataInitialized||!s->enemyKnown||s->enemy.epoch||s->enemy.slot||s->enemy.generation||\n    (s->nativeEnemyDeadline38&&level.time>=s->nativeEnemyDeadline38)||!ActorPerceptionPoolRead(cells))return 0;\n if(a->favoriteEnemy10f8.epoch||a->favoriteEnemy10f8.slot||a->favoriteEnemy10f8.generation){\n  if(!SentientLeaseForEntity(&a->favoriteEnemy10f8,&member)||!ActorLeaseValid(&member))return 0;\n }\n best.score=INT32_MIN+1;best.delayed=1;\n while((i=C1PER14_Scan(cells,from,mask))>=0){\n  if(!ActorPerceptionMemberLease(cod1Sentients+i,&member)||!ActorThreatAdvance(l,&member,&best))return 0;\n  from=(unsigned)i+1;\n }\n if(i!=C1PER14_NONE)return 0;",
+    " C1ThreatBest best={0};\n if(!a->nativeDataInitialized||!s->enemyKnown||s->enemy.epoch||s->enemy.slot||s->enemy.generation||\n    (s->nativeEnemyDeadline38&&level.time>=s->nativeEnemyDeadline38)||!ActorThreatScan(l,opponent,&best))return 0;"
+   ],
+   [
+    "static int ActorThreatMapOwner(const cod1ActorLease_t*);",
+    "#include \"g_cod1_actor_threat_update.inc\"\nstatic int ActorThreatMapOwner(const cod1ActorLease_t*);"
+   ],
+   [
+    "map native6BA60 requires held UPDATE, fresh observer and current ranking inputs",
+    "map native6BA60 requires held UPDATE, complete ranking inputs and current enemy transition"
+   ]
+  ],
+  "src/game/gsc_host/g_cod1_actor_map_perception.inc": [
+   [
+    " if(!ActorThreatFresh(l,team,opponent))return 0;",
+    " if(!ActorThreatUpdate(l,team,opponent))return 0;"
+   ]
+  ]
+ }
+}
