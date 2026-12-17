@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 618,
+  "last_completed_development_iteration": 619,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 554,
+    "completed_iterations_since_anchor": 555,
     "next_full_training_window": [
       70,
       72
@@ -101,6 +101,34 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0598 through natural Pathfinder entry. Later preSpawnAlive target write failed, independently matched in the user log after briefing skip.",
   "latest_pathfinder_start": {
+    "iteration": 619,
+    "experiment": "E0621",
+    "status": "PATHFINDER_MODEL_REMOVAL_AT_FIRST_VM_WAKE",
+    "map_loaded": true,
+    "original_script_started": true,
+    "loader_effect_seen": true,
+    "original_mission_fog_accepted": false,
+    "map_start_returned": true,
+    "client_music_command_seen": null,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "stock_start_observed": false,
+    "client_objective": null,
+    "observed_after_draw": 0,
+    "plane_present_in_snapshots": false,
+    "blocker": "Qualify only proven map VM attachment edits on the authentic actor during the partial animation frame. Keep the saved motion owner, renewal provenance and topology checks through both real model commits and the resumed step.",
+    "evidence": "evidence/iteration-0619/ENTRY.json",
+    "direct_map": true,
+    "previous_natural_entry": "E0598",
+    "triggers_awakened": [],
+    "first_ground": null,
+    "last_ground": null,
+    "movement_control_tested": false,
+    "ambient_accepted": false,
+    "local_stop_observed": false
+  },
+  "pathfinder_start_e0619": {
     "iteration": 617,
     "experiment": "E0619",
     "status": "PATHFINDER_IDLE_VARIANT_UPDATE_CAPTURE_BEFORE_PERCEPTION",
@@ -1377,6 +1405,87 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_map_wake": {
+    "iteration": 619,
+    "experiment": "E0621",
+    "status": "PATHFINDER_MODEL_REMOVAL_AT_FIRST_VM_WAKE",
+    "evidence": "evidence/iteration-0619/README.md",
+    "base": "E0620",
+    "source_set": {
+      "bytes": 252408,
+      "sha256": "3bcb29b7cc02f524cb61474cb5ff9c73b9446622722e19be81779a8668e6eed3"
+    },
+    "internal_game": {
+      "bytes": 4610560,
+      "sha256": "6fff2c9f9a31ec6db20efbf65b506f4479132560f0530db4cd3dd916c9833ea8"
+    },
+    "observed_source": {
+      "bytes": 252409,
+      "sha256": "a7ae1aca9007feae7c31b955a6d3efe3e82df6fa5024061fc379c8a8ef16a66a"
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1231872,
+      "sha256": "805e1591047ca94f604ce56b5aca84a19604a59580bb10e107315ed88420f005"
+    },
+    "internal_engine": {
+      "bytes": 2088448,
+      "sha256": "f09bce9b435fe9fbe7a20aa27ea4ea4fff7a3542fef0663ed7c935827bf02a1d"
+    },
+    "reuse": "Diagnostic GAME with observed controller, E0607 PCM and CGAME/UI. Branch sources unchanged.",
+    "controlled": "One Pathfinder direct start with a finite watchdog. No full Training, screen or original performance claim.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": true,
+    "next": "Qualify only proven map VM attachment edits on the authentic actor during the partial animation frame. Keep the saved motion owner, renewal provenance and topology checks through both real model commits and the resumed step.",
+    "stop_observed": false,
+    "checked_direct_start": "pathfinder",
+    "failed": {
+      "line": 2112,
+      "shutdown": 2119,
+      "slot": 536,
+      "terminal": 2117,
+      "text": "[E0621 WAKE] t=1200 slot=536 check=3 closed=0 note=536 accepted=1 round=1 from=12,6,5,110,54,1,0 ran=1 owner=1 to=26,5,4,104,54,1,0 cancelled=0 changed=1 result=0 steps=1",
+      "tick": 1200
+    },
+    "coverage": {
+      "collmap_not_spawned": 2,
+      "friendly_not_spawned": 4,
+      "line": 303,
+      "matched": 182,
+      "records": 4479,
+      "sealed": true
+    },
+    "controller": {
+      "clip": 928,
+      "compound_guard": 0,
+      "frontier": "ActorMapStepOwner after VM model application",
+      "live_actor_lease": true,
+      "phase6_guard": 49,
+      "phase6_predicate": 3,
+      "positive_contact_reached": false,
+      "record_relink_returned": false,
+      "scope_proven_by_message": false,
+      "serial": 3,
+      "sight_reached": false,
+      "slot": 536,
+      "tick": 1200
+    }
   },
   "latest_map_loop": {
     "iteration": 618,
