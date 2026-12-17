@@ -1,0 +1,15 @@
+{
+ "new": [],
+ "edits": {
+  "src/game/gsc_host/g_cod1_actor_controller_animation.inc": [
+   [
+    "   o->vm_running=1;ok=o->api.run_current(o->api.context)==1;o->vm_running=0;\n   if(!ok||!ActorControllerAnimationCurrent(o))goto done;\n   if(cod1Actors[o->lease.actorIndex].nativeData.entity.nativeEntityFlags&0x10000u){ok=0;goto done;}",
+    "   /* A delivered note is committed. A successful VM wake alone never\n    * completes this phase or grants the subsequent UPDATE. */\n   int ran;\n   o->vm_running=1;ran=o->api.run_current(o->api.context);o->vm_running=0;\n   if(ran!=1||!ActorControllerAnimationCurrent(o))goto done;\n   if(cod1Actors[o->lease.actorIndex].nativeData.entity.nativeEntityFlags&0x10000u)goto done;"
+   ],
+   [
+    " }while(resume);\n ok=ActorControllerAnimationCurrent(o);",
+    " }while(resume);\n if(ActorControllerAnimationCurrent(o)){\n  const C1FaceFrame*f=cod1FaceFrames+o->lease.actorIndex;\n  ok=!o->framePermit&&!f->open&&f->done&&!f->count&&!f->nextNote;\n }"
+   ]
+  ]
+ }
+}
