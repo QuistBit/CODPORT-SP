@@ -1,0 +1,910 @@
+{
+  "cgame": {
+    "src/cgame/cg_cod1_face_unmounted_actor.inc": {
+      "candidate": {
+        "bytes": 42246,
+        "sha256": "9ab4e8bfe0f111a94fbaf41599c77f1b58c21ff3db3b3c2a63077c73f11a3ef7"
+      },
+      "control": {
+        "bytes": 36401,
+        "sha256": "226e8e5ceff8cbfdbc3ff56995f3af1385b124e3c14ebddf258ded89bccdcf64"
+      },
+      "edits": [
+        [
+          69,
+          69,
+          "",
+          "#define A30_SLOT A28Slot\n#define A30_SIDE \"C\"\n#define A30_LINK static\n#define A30_PRINT CG_Printf\n#define A30_HI a28.hi\n#define A30_LO a28.lo\n/* One instance per module, on its existing owner thread. */\nenum {A30_MAX=192,A30_EXTRA=128,A30_N=32};\ntypedef struct {unsigned x[A30_N];} A30Row;\ntypedef struct {uint64_t q,k,u;} A30Stamp;\nstatic struct {\n A30Row bins[A30_MAX][8],dup[A30_EXTRA];\n unsigned count,n,outside,bad,hash,thread,active,tick,slotgen[7],key,nd,have,prior;\n uint64_t hz;\n A30Stamp start;\n} a30;\nstatic uint64_t A30Wall(void){\n LARGE_INTEGER q;\n if(!QueryPerformanceCounter(&q)||q.QuadPart<=0){a30.bad=1;return 0;}\n return q.QuadPart;\n}\nstatic A30Stamp A30Read(void){\n A30Stamp r={0};FILETIME a,b,k,u;\n if(!GetThreadTimes(GetCurrentThread(),&a,&b,&k,&u)){a30.bad=1;return r;}\n r.k=((uint64_t)k.dwHighDateTime<<32)|k.dwLowDateTime;\n r.u=((uint64_t)u.dwHighDateTime<<32)|u.dwLowDateTime;\n r.q=A30Wall();return r;\n}\nstatic void A30Inc(unsigned *x,uint64_t v){\n if(v>0xffffffffu-*x)a30.bad=1;else *x+=(unsigned)v;\n}\nstatic unsigned *A30Bin(void){return a30.bins[a30.key][0].x;}\nstatic void A30Delta(unsigned *x,A30Stamp b,A30Stamp e){\n if(e.q<b.q||e.k<b.k||e.u<b.u){a30.bad=1;return;}\n A30Inc(x,e.q-b.q);A30Inc(x+1,e.k-b.k);A30Inc(x+2,e.u-b.u);\n}\nA30_LINK void A30Start(int tick,unsigned frame){\n unsigned *x;DWORD id=GetCurrentThreadId();\n if(a30.active||tick<0||(a30.thread&&a30.thread!=id)||(a30.n&&(unsigned)tick<a30.tick)){\n  a30.bad=1;return;\n }\n if(!a30.n||(unsigned)tick/2000!=a30.tick/2000){\n  LARGE_INTEGER f;A30Stamp b,e;\n  if(a30.n==A30_MAX||!QueryPerformanceFrequency(&f)||f.QuadPart<=0){a30.bad=1;return;}\n  if(a30.hz&&a30.hz!=(uint64_t)f.QuadPart)a30.bad=1;\n  a30.key=a30.n++;a30.thread=id;a30.hz=f.QuadPart;\n  x=A30Bin();x[0]=tick;x[13]=frame;\n  b=A30Read();e=A30Read();A30Delta(x+8,b,e);\n }\n x=A30Bin();x[1]=tick;x[14]=frame;\n if(!a30.have||frame!=a30.prior){\n  if(a30.have&&frame<a30.prior)a30.bad=1;\n  A30Inc(x+11,1);a30.prior=frame;a30.have=1;\n }\n A30Inc(x+2,1);a30.tick=tick;a30.active=1;a30.start=A30Read();\n}\nA30_LINK void A30Finish(unsigned done){\n unsigned*x;A30Stamp e=A30Read();\n if(!a30.active||a30.thread!=GetCurrentThreadId()){a30.bad=1;return;}\n x=A30Bin();A30Delta(x+5,a30.start,e);A30Inc(x+3,1);A30Inc(x+4,done);\n a30.active=0;\n}\nstatic void A30Global(unsigned k,uint64_t value){\n if(a30.active)A30Inc(A30Bin()+k,value);\n}\nstatic void A30Mix(unsigned v){\n if(a30.active){unsigned*x=A30Bin()+20;*x=(*x^v)*16777619u;}\n}\nstatic void A30Add(unsigned slot,unsigned gen,unsigned k,uint64_t v){\n int i=A30_SLOT(slot);unsigned*x;\n if(i<0)return;\n if(!a30.active){A30Inc(&a30.outside,1);return;}\n if(!gen||k>=31||(a30.slotgen[i]&&a30.slotgen[i]!=gen)){a30.bad=1;return;}\n a30.slotgen[i]=gen;x=a30.bins[a30.key][1+i].x;x[31]=gen;A30Inc(x+k,v);\n}\n#ifdef A30_GAME\nstatic void A30Dup(unsigned slot,unsigned gen,unsigned kind,unsigned frame,unsigned tick,unsigned prior){\n unsigned*x;\n if(a30.nd==A30_EXTRA){a30.bad=1;return;}\n x=a30.dup[a30.nd++].x;\n x[0]=slot;x[1]=gen;x[2]=kind;x[3]=frame;x[4]=tick;x[5]=prior;\n x[6]=a30.active;x[7]=a30.active?A30Bin()[2]:0;\n}\n#endif\nstatic void A30Write(unsigned bin,unsigned owner,const unsigned*x){\n unsigned i;char b[384];int n=0;\n unsigned h=a30.hash;\n h=(h^bin)*16777619u;h=(h^owner)*16777619u;\n for(i=0;i<A30_N;i++){\n  int k=snprintf(b+n,sizeof(b)-n,\" %x\",x[i]);\n  if(k<=0||(size_t)k>=sizeof(b)-n){a30.bad=1;return;}\n  n+=k;h=(h^x[i])*16777619u;\n }\n a30.hash=h;\n A30_PRINT(\"[A30\" A30_SIDE \"] R %u %u %u%s\\n\",++a30.count,bin,owner,b);\n}\nstatic void A30Flush(void){\n unsigned i,j;\n if(a30.n||a30.bad||a30.nd){\n  a30.hash=2166136261u;\n  A30_PRINT(\"[A30\" A30_SIDE \"] B %u %u %llu %u\\n\",A30_HI,A30_LO,(unsigned long long)a30.hz,a30.thread);\n  for(i=0;i<a30.n;i++)for(j=0;j<8;j++){\n   const unsigned*x=a30.bins[i][j].x;\n   if(!j||x[31])A30Write(i,j,x);\n  }\n  for(i=0;i<a30.nd;i++)A30Write(i,8,a30.dup[i].x);\n  A30_PRINT(\"[A30\" A30_SIDE \"] E %u %u %u %u %u %u\\n\",a30.count,a30.bad|a30.active,a30.hash,a30.outside,a30.n,a30.nd);\n }\n memset(&a30,0,sizeof(a30));\n}\n\nstatic void A30CG(const entityState_t*s,unsigned k,unsigned v){\n if(s->cod1TurretActorVersion==29)A30Add(s->number,s->cod1TurretActorGeneration,k,v);\n}\n\n"
+        ],
+        [
+          308,
+          423,
+          "",
+          " A30CG(s,3,1);A30CG(s,4,sizeof(localPhases));\n"
+        ],
+        [
+          317,
+          433,
+          "",
+          "  A30CG(s,5,1);\n"
+        ],
+        [
+          318,
+          435,
+          "",
+          "  A30CG(s,6,1);A30CG(s,7,pose.bones);\n"
+        ],
+        [
+          329,
+          447,
+          "",
+          "    A30CG(s,0,1);\n"
+        ],
+        [
+          331,
+          450,
+          "           !memcmp(&pair[i].wire,s,sizeof(*s))){if(profileHit)*profileHit=1;return pair+i;}\n",
+          "           !memcmp(&pair[i].wire,s,sizeof(*s))){A30CG(s,1,1);if(profileHit)*profileHit=1;return pair+i;}\n"
+        ],
+        [
+          335,
+          454,
+          "    slot->wire=*s;slot->revision=lease->revision;return slot;\n",
+          "    slot->wire=*s;A30CG(s,2,1);A30CG(s,3,1);A30CG(s,4,sizeof(*s));slot->revision=lease->revision;return slot;\n"
+        ],
+        [
+          363,
+          482,
+          "static int CGFA4_Entity(centity_t*cent){cgfa4Lease_t lease;cgfa4Resource_t*r;const entityState_t*s=NULL;int j,actors=0,ok=0;cod1TurretActorRenderState_t state;\n",
+          "static void A28Accepted(const entityState_t*s,unsigned role,unsigned peer,unsigned snap,\n unsigned frame,unsigned fraction,const cod1TurretActorRenderState_t*pose,int ok){\n A28Row r;unsigned *x=r.x,h;int k=A28Project(s,&r);\n if(k<0)return;\n if(!ok||!role||!pose||pose->ownerNum!=s->number||pose->generation!=x[1]||\n    pose->epochLo!=s->cod1TurretEpochLo||pose->epochHi!=s->cod1TurretEpochHi||\n    pose->boneCount<=0||pose->boneCount>sizeof(pose->p)/sizeof(pose->p[0])){a28.bad=1;return;}\n h=A28Digest(2166136261u,pose->q,pose->boneCount*4);\n h=A28Digest(h,pose->p,pose->boneCount*3);\n x[20]=role;x[21]=peer;x[22]=snap;x[23]=x[24]=frame;x[25]=x[26]=fraction;\n x[27]=x[28]=h;x[29]=1;A28Push(&r,k);\n}\nstatic int CGFA4_Entity(centity_t*cent){int a28blend=0;unsigned a28f=0,a28time=0;cgfa4Lease_t lease;cgfa4Resource_t*r;const entityState_t*s=NULL;int j,actors=0,ok=0;cod1TurretActorRenderState_t state;\n"
+        ],
+        [
+          375,
+          506,
+          "",
+          " A30CG(s,8,1);A30CG(s,3,1);A30CG(s,4,sizeof(*s));A30CG(s,18,shared+2*compare+4*direct);\n"
+        ],
+        [
+          383,
+          515,
+          "",
+          "        A30CG(s,12,1);\n"
+        ],
+        [
+          384,
+          517,
+          "",
+          "        A30CG(s,13,ok);\n"
+        ],
+        [
+          387,
+          521,
+          "",
+          "        A28Accepted(s,0,0,0,0,0,NULL,0);\n"
+        ],
+        [
+          398,
+          533,
+          "",
+          " A30CG(s,3,1);A30CG(s,4,sizeof(state));\n"
+        ],
+        [
+          407,
+          543,
+          "",
+          "    A30CG(s,3,2);A30CG(s,4,sizeof(lease)+sizeof(*n));\n"
+        ],
+        [
+          411,
+          548,
+          "",
+          "        A30CG(s,10,1);A30CG(s,11,state.boneCount);\n        a28blend=1;a28f=A28Bits(&cg.frameInterpolation);a28time=cg.nextSnap->serverTime;\n"
+        ],
+        [
+          418,
+          557,
+          "",
+          " A30CG(s,12,1);\n"
+        ],
+        [
+          419,
+          559,
+          "",
+          " A30CG(s,13,ok);\n {uint64_t t30=A30Wall();\n A28Accepted(s,a28blend?2:1,a28blend?n->cod1TurretActorTick:0,cg.snap->serverTime,\n   cg.clientFrame,a28f,&state,ok);\n if(a28blend)A28Accepted(n,3,s->cod1TurretActorTick,a28time,cg.clientFrame,a28f,&state,ok);\n A30Global(12,A30Wall()-t30);A30Global(21,1);}\n"
+        ],
+        [
+          510,
+          656,
+          "",
+          " A30CG(s,9,ok);\n"
+        ]
+      ]
+    },
+    "src/cgame/cg_cod1_shared_client_frame.inc": {
+      "candidate": {
+        "bytes": 6781,
+        "sha256": "fcb86a586c01f3c6b6c2207616739076574a8bda6adc8b7136e28f83cae5495a"
+      },
+      "control": {
+        "bytes": 6685,
+        "sha256": "8755ec3ee2939d0ae13c82432027bb4a574880de39c5784dc277c3ff91e99465"
+      },
+      "edits": [
+        [
+          129,
+          129,
+          "",
+          "    A30CG(actor,14,1);\n"
+        ],
+        [
+          138,
+          139,
+          "",
+          "        A30CG(actor,15,1);\n"
+        ],
+        [
+          140,
+          142,
+          "",
+          "    A30CG(actor,16,1);\n"
+        ],
+        [
+          142,
+          145,
+          "",
+          "    A30CG(actor,17,1);\n"
+        ]
+      ]
+    },
+    "src/cgame/cg_cod1_turret_actor.inc": {
+      "candidate": {
+        "bytes": 10170,
+        "sha256": "a2705c9b1444429da8340e1b75929c7b4a6e267f3cc586018dd82e0ea5291b90"
+      },
+      "control": {
+        "bytes": 7437,
+        "sha256": "a8a020de41b1e9e8ba0b4eed8ce340403aacbb1f36adea94efc0bd254b90343d"
+      },
+      "edits": [
+        [
+          19,
+          19,
+          "void CG_Cod1TurretActorReset(void){unsigned i,g,j;CG_TrainingRigsReset();CGFA4_Reset();CGUA3_Reset();CGTA2_Reset();for(i=0;i<CGTA_CACHE;i++){C1AW14_Free(cgtaCache[i].body);memset(cgtaCache+i,0,sizeof(cgtaCache[i]));}for(g=0;g<2;g++)for(j=0;j<21;j++){C1AB14_Free(cgtaClips[g][j]);cgtaClips[g][j]=NULL;}cgtaBankState=0;}\n",
+          "#define A28SIDE \"C\"\n#define A28PRINT CG_Printf\n/* A28 injected into a single TU in each module. No protocol change. */\n#include <stdio.h>\n#include <string.h>\nenum { A28_N=34, A28_MAX=1024 };\ntypedef struct {unsigned x[A28_N];} A28Row;\nstatic struct {unsigned n,bad,lo,hi,prior[7][4],seen[7],gen[7];A28Row rows[A28_MAX];} a28;\nstatic int A28Slot(unsigned slot){return slot==141?0:slot>=220&&slot<=225?(int)slot-219:-1;}\nstatic unsigned A28Mix(unsigned h,unsigned v){return (h^v)*16777619u;}\nstatic unsigned A28Bits(const float*p){unsigned b;memcpy(&b,p,4);return b;}\nstatic unsigned A28Digest(unsigned h,const void*data,unsigned count){\n unsigned i,b;for(i=0;i<count;i++){memcpy(&b,(const unsigned char*)data+4*i,4);h=A28Mix(h,b);}\n return h;\n}\nstatic void A28Flush(void){\n unsigned i,j,h=2166136261u;char b[384];\n if(!a28.n&&!a28.bad)return;\n A28PRINT(\"[A28\" A28SIDE \"] B %u %u\\n\",a28.hi,a28.lo);\n for(i=0;i<a28.n;i++){\n  int n=0;b[0]=0;\n  for(j=0;j<A28_N;j++){\n   unsigned x=a28.rows[i].x[j];\n   int k=snprintf(b+n,sizeof(b)-n,\" %x\",x);\n   if(k<=0||(size_t)k>=sizeof(b)-n){a28.bad=1;break;}\n   n+=k;h=A28Mix(h,x);\n  }\n  A28PRINT(\"[A28\" A28SIDE \"] R %u%s\\n\",i+1,b);\n }\n A28PRINT(\"[A28\" A28SIDE \"] E %u %u %u %u %u\\n\",a28.hi,a28.lo,a28.n,a28.bad,h);\n memset(&a28,0,sizeof(a28));\n}\nstatic int A28Project(const entityState_t*s,A28Row*r){\n static const float id[7]={229,230,231,273,274,275,276};\n unsigned w[190],i,j,*x=r->x;int k;\n if(!s||s->cod1TurretActorVersion!=29||(k=A28Slot(s->number))<0)return -1;\n memcpy(w,s->cod1TurretActorGenericCurrent,392);\n memcpy(w+98,s->cod1TurretActorPhases,168);\n memcpy(w+140,s->cod1TurretActorCurrent,200);\n memset(r,0,sizeof(*r));\n for(i=0;i<60;i++)if(w[120+i]){\n  for(j=0;j<7;j++)if(w[120+i]==A28Bits(id+j)){\n   if(x[4]&(1u<<j))a28.bad=1;\n   x[4]|=1u<<j;x[6+j]=w[60+i];x[13+j]=w[i];break;\n  }\n }\n if(!x[4])return -1;\n x[0]=s->number;x[1]=s->cod1TurretActorGeneration;x[2]=s->cod1TurretActorTick;\n x[3]=s->cod1TurretActorConfig;x[5]=A28Digest(2166136261u,w,190);\n if((a28.n&&(a28.lo!=(unsigned)s->cod1TurretEpochLo||a28.hi!=(unsigned)s->cod1TurretEpochHi))||\n    (a28.seen[k]&&a28.gen[k]!=x[1]))a28.bad=1;\n a28.lo=s->cod1TurretEpochLo;a28.hi=s->cod1TurretEpochHi;a28.seen[k]=1;a28.gen[k]=x[1];\n return k;\n}\nstatic void A28Push(A28Row*r,int k){\n unsigned *x=r->x,role=x[20],prev=a28.prior[k][role];\n if(role&&prev){\n  unsigned *p=a28.rows[prev-1].x;\n  if(!memcmp(x,p,23*4)&&x[23]==p[24]+1){\n   if(p[26]!=x[25])p[30]++;\n   if(p[28]==x[27]&&p[26]==x[25])p[33]++;\n   p[24]=x[23];p[26]=x[25];p[28]=x[27];p[29]++;\n   return;\n  }\n }\n if(a28.n==A28_MAX){a28.bad=1;return;}\n a28.rows[a28.n++]=*r;a28.prior[k][role]=a28.n;\n}\n\n#undef A28PRINT\n#undef A28SIDE\nstatic void A30Flush(void);\nvoid CG_Cod1TurretActorReset(void){A30Flush();A28Flush();unsigned i,g,j;CG_TrainingRigsReset();CGFA4_Reset();CGUA3_Reset();CGTA2_Reset();for(i=0;i<CGTA_CACHE;i++){C1AW14_Free(cgtaCache[i].body);memset(cgtaCache+i,0,sizeof(cgtaCache[i]));}for(g=0;g<2;g++)for(j=0;j<21;j++){C1AB14_Free(cgtaClips[g][j]);cgtaClips[g][j]=NULL;}cgtaBankState=0;}\n"
+        ]
+      ]
+    },
+    "src/cgame/cg_ents.c": {
+      "candidate": {
+        "bytes": 78926,
+        "sha256": "02bba6a5f6644604f8161ee795b4ab56d0a03a18beb8e5ee567244115fe74d20"
+      },
+      "control": {
+        "bytes": 78570,
+        "sha256": "9d7f2c4ebbcf36d03cb6f3ab8da44ed2ddfc64d73c7487d0e659749157a364e6"
+      },
+      "edits": [
+        [
+          2656,
+          2656,
+          "",
+          "\tA30Start(cg.time,cg.clientFrame);A30Mix(cg.snap->serverTime);A30Mix(cg.snap->numEntities);\n"
+        ],
+        [
+          2703,
+          2704,
+          "",
+          "    A30Global(15,cg.snap->numEntities);\n"
+        ],
+        [
+          2712,
+          2714,
+          "",
+          "    A30Global(16,cg.snap->numEntities);\n"
+        ],
+        [
+          2723,
+          2726,
+          "",
+          "            A30Global(18,1);A30Mix(cent->currentState.number);\n"
+        ],
+        [
+          2727,
+          2731,
+          "",
+          "    A30Global(17,cg.snap->numEntities);\n"
+        ],
+        [
+          2731,
+          2736,
+          "",
+          "            A30Global(19,1);A30Mix(cent->currentState.number);\n"
+        ],
+        [
+          2737,
+          2743,
+          "",
+          "    A30Finish(1);\n"
+        ]
+      ]
+    }
+  },
+  "engine": {
+    "src/qcommon/common.c": {
+      "candidate": {
+        "bytes": 81213,
+        "sha256": "983c8bf2f62c5a35589e49556723de326dd45d9829f00c59cb4778aa716df860"
+      },
+      "control": {
+        "bytes": 81126,
+        "sha256": "056d7e971d770690cafe0f6872b6195011ddb23160f014dd5bd22eb0bcdd4cf7"
+      },
+      "edits": [
+        [
+          398,
+          398,
+          "",
+          "#ifndef DEDICATED\n\t\t{ extern void CL_ShutdownCGame(void); CL_ShutdownCGame(); }\n#endif\n"
+        ]
+      ]
+    }
+  },
+  "extra": {
+    "src/game/cod1_gsc/gsc_vm_r232_actor_animations.inc": {
+      "candidate": {
+        "bytes": 31827,
+        "sha256": "ce6617488864b6b15aa35232d04a18c8e54dd553e2843628788a582cd7da43b2"
+      },
+      "control": {
+        "bytes": 31675,
+        "sha256": "50eb56b9692bf3eef9ead21f6af8c3d004ca83642d2a067389e957e51549a874"
+      },
+      "edits": [
+        [
+          3,
+          3,
+          "",
+          "extern void A34VM(unsigned,unsigned,const void*);\n"
+        ],
+        [
+          433,
+          434,
+          "",
+          "        if(kind==GSC_ACTOR_ANIMATION_UPDATE_PRONE)A34VM(a29tag,q.animation[1].ordinal,q.scalar_bits);\n"
+        ]
+      ]
+    },
+    "src/game/gsc_host/g_cod1_actor_active_prone.inc": {
+      "candidate": {
+        "bytes": 12168,
+        "sha256": "f9a288d48d256da219beebe4069db203d422becad3b709e3069e2e9aa1073605"
+      },
+      "control": {
+        "bytes": 12075,
+        "sha256": "2bcb4c1a7787065c7fad7e0bbdbbb6cdb3be42b276bf8de6961f7a0cb40d95c4"
+      },
+      "edits": [
+        [
+          30,
+          30,
+          " if(m->update)for(i=0;i<2;i++)if(!C1AGT14_SetAnim(cod1GenericDefinitions,r->nodes,C1GA_COUNT,m->q.animation[i].ordinal,f[0],f[1],f[2],0))return 0;\n",
+          " if(m->update)for(i=0;i<2;i++){\n  A34Set(r,i,m->q.animation[i].ordinal,0);\n  if(!C1AGT14_SetAnim(cod1GenericDefinitions,r->nodes,C1GA_COUNT,m->q.animation[i].ordinal,f[0],f[1],f[2],0))return 0;\n  A34Set(r,i,m->q.animation[i].ordinal,1);\n }\n"
+        ]
+      ]
+    },
+    "src/game/gsc_host/g_cod1_actor_generic_host.inc": {
+      "candidate": {
+        "bytes": 94245,
+        "sha256": "0c58f417af9d082b49bff3e8b9a7c3bbbcc42890f20b81fbed2d5bd5c7fb32a0"
+      },
+      "control": {
+        "bytes": 92614,
+        "sha256": "dc1cf2b0b32b6c8200045e64f493291fc6fe7278b360fe9e01704a9206e30259"
+      },
+      "edits": [
+        [
+          694,
+          694,
+          "",
+          "static void A34State(unsigned*x,const c1atl14Node_t*n){\n x[0]=A27Word(&n->phase);x[1]=n->cycle;x[2]=A27Word(&n->currentWeight);\n x[3]=A27Word(&n->goalWeight);x[4]=A27Word(&n->oldPhase);x[5]=n->oldCycle;\n}\nstatic void A34Boundary(const C1GARecord*r,unsigned end){\n unsigned i,*x,n,s,depth;\n C1ActorXAnimView view;\n if(!a34.open)return;\n for(i=0;i<2;i++){\n  x=a34.rows[a34.open-1+i];n=x[2];\n  if(!r||!r->used||!r->nodes||!n||n>=C1GA_COUNT||\n     x[3]!=r->lease.entity.slot||x[4]!=r->lease.entity.generation){a34.bad=1;continue;}\n  if(!end){\n   s=n;depth=0;\n   while(s<C1GA_COUNT&&s&&(!cod1GenericDefinitions[s].children||!(cod1GenericDefinitions[s].flags&4))&&depth++<C1GA_COUNT)s=cod1GenericDefinitions[s].parent;\n   if(s>=C1GA_COUNT||depth>=C1GA_COUNT){a34.bad=1;continue;}\n   x[10]=s;x[11]=!!cod1GenericDefinitions[n].children;\n  }\n  x[69]|=1u<<end;\n  A34State(x+40+6*end,r->nodes+n);\n  if(ActorXAnimClosureView(r,NULL,&view)){\n   const c1XAnimRow_t*row=ActorXAnimViewRow(&view,n);\n   x[52+5*end]=1;\n   if(row){A29Pair(x+53+5*end,row->generation);x[62+2*end]=row->slot;}\n   if(x[10]&&(row=ActorXAnimViewRow(&view,x[10]))!=NULL){\n    A29Pair(x+55+5*end,row->generation);x[63+2*end]=row->slot;\n   }\n  }\n }\n}\nstatic void A34Set(const C1GARecord*r,unsigned i,unsigned n,unsigned end){\n unsigned*x;\n if(!a34.open)return;\n x=a34.rows[a34.open-1+i];\n if(x[2]!=n||!n||n>=C1GA_COUNT||x[15]!=end||!(x[69]&1)){a34.bad=1;return;}\n x[15]++;\n A34State(x+16+6*end,r->nodes+n);\n if(x[10])A34State(x+28+6*end,r->nodes+x[10]);\n a34.which=end?0:a34.open+i;\n}\n"
+        ],
+        [
+          707,
+          747,
+          "",
+          " if(prone)A34Boundary(r,0);\n"
+        ],
+        [
+          733,
+          774,
+          "",
+          " if(x[11]==GSC_ACTOR_ANIMATION_UPDATE_PRONE)A34Boundary(r,1);\n"
+        ]
+      ]
+    },
+    "src/game/gsc_host/g_cod1_entity_host.c": {
+      "candidate": {
+        "bytes": 132010,
+        "sha256": "18074d789e9875059611a60fc8deb03baaf27c7cda1776fa9c05d5630bb51412"
+      },
+      "control": {
+        "bytes": 130321,
+        "sha256": "1b217467a726e7cb7de884fb668e38a1a812c80a59445f12d2d1f76209b95787"
+      },
+      "edits": [
+        [
+          378,
+          378,
+          "",
+          "extern void A34VM(unsigned,unsigned,const void*);\n/* One pair per VM UPDATE_PRONE. No changes to A27/A29 records. */\nenum {A34_WORDS=70,A34_CAP=256};\nstatic struct {\n unsigned rows[A34_CAP][A34_WORDS],n,bad,open,which;\n} a34;\nvoid A34VM(unsigned tag,unsigned other,const void*bits){\n unsigned i,*q;\n if(!tag)return;\n if(tag!=a29.open||tag>a29.n||a34.open||a34.n>A34_CAP-2){a34.bad=1;return;}\n q=a29.rows[tag-1].x;if(q[5]!=9){a34.bad=1;return;}\n a34.open=a34.n+1;\n for(i=0;i<2;i++){\n  unsigned*x=a34.rows[a34.n++];\n  x[0]=tag;x[1]=i;x[2]=i?other:q[6];memcpy(x+3,q+1,16);memcpy(x+66,bits,12);\n }\n}\nstatic void A34Phase(unsigned target,unsigned route,unsigned force){\n unsigned*x;\n if(!a34.which)return;\n x=a34.rows[a34.which-1];\n if(x[2]!=target||x[12]++){a34.bad=1;return;}\n x[13]=route;x[14]=force;\n}\nstatic void A34Close(unsigned*q){\n unsigned i;\n if(q[5]!=9)return;\n if(!a34.open||a34.which||!q[25]){a34.bad=1;return;}\n for(i=0;i<2;i++){\n  unsigned*x=a34.rows[a34.open-1+i];\n  if(x[0]!=a29.open||memcmp(x+3,q+1,16))a34.bad=1;\n  x[7]=q[23];x[8]=q[26];x[9]=q[27];\n }\n a34.open=0;\n}\nstatic void A34Flush(void){\n unsigned i,j,h=2166136261u;char b[672];\n if(!a27.epoch)return;\n if(a34.open||a34.which)a34.bad=1;\n G_Printf(\"[A34] B %u %u\\n\",(unsigned)(a27.epoch>>32),(unsigned)a27.epoch);\n for(i=0;i<a34.n;i++){\n  int n=0;b[0]=0;\n  for(j=0;j<A34_WORDS;j++){\n   unsigned x=a34.rows[i][j];\n   int k=snprintf(b+n,sizeof(b)-n,\" %x\",x);\n   if(k<=0||(size_t)k>=sizeof(b)-n){a34.bad=1;break;}\n   n+=k;h=(h^x)*16777619u;\n  }\n  G_Printf(\"[A34] R %u%s\\n\",i+1,b);\n }\n G_Printf(\"[A34] E %u %u %u\\n\",a34.n,a34.bad,h);\n memset(&a34,0,sizeof(a34));\n}\n"
+        ],
+        [
+          382,
+          435,
+          "",
+          " A34Phase(target,route,force);\n"
+        ],
+        [
+          392,
+          446,
+          "",
+          " A34Close(x);\n"
+        ],
+        [
+          728,
+          783,
+          "",
+          "A34Flush();\n"
+        ]
+      ]
+    }
+  },
+  "game": {
+    "src/game/cod1_gsc/gsc_vm_event_payloads.inc": {
+      "candidate": {
+        "bytes": 13441,
+        "sha256": "10169d1275ef325a93873306f31a0f9096c2e7bec5a773e79fe8c7a6824e1e7a"
+      },
+      "control": {
+        "bytes": 13344,
+        "sha256": "a0981d7db036ab5ef566ad8e0ad3cd22fedc1dad232b2dba3e9674ecdc5889d3"
+      },
+      "edits": [
+        [
+          173,
+          173,
+          "",
+          "        if(A29Inside&&owner)A29Ready(owner->slot,owner->generation,r->array_token,task->serial);\n"
+        ]
+      ]
+    },
+    "src/game/cod1_gsc/gsc_vm_r232_actor_animations.inc": {
+      "candidate": {
+        "bytes": 31675,
+        "sha256": "50eb56b9692bf3eef9ead21f6af8c3d004ca83642d2a067389e957e51549a874"
+      },
+      "control": {
+        "bytes": 30670,
+        "sha256": "16deea79e8f1ddbf7cb7e5a65cca1f99b8351c3339f44de8498455dc25a406b5"
+      },
+      "edits": [
+        [
+          0,
+          0,
+          "",
+          "#include <stdint.h>\nextern unsigned A29Pending,A29Inside;\nextern unsigned A29VM(unsigned,unsigned,uint64_t,uint64_t,unsigned,unsigned,unsigned,unsigned,unsigned,unsigned,unsigned);\nextern void A29Return(unsigned,int);\nextern void A29Ready(unsigned,unsigned,uint64_t,uint64_t);\nextern void A29Chosen(uint64_t,uint64_t,int);\nextern void A29Note(unsigned,unsigned,unsigned,uint64_t,uint64_t,int);\nextern void A29Bucket(unsigned,unsigned,int);\nextern void A29Count(unsigned,unsigned,unsigned);\nextern void A29Think(unsigned,unsigned);\nextern unsigned A29Lane;\n"
+        ],
+        [
+          280,
+          291,
+          "",
+          "    unsigned a29tag=0;\n"
+        ],
+        [
+          417,
+          429,
+          "",
+          "    if(l.task && l.task->depth>0 && l.task->depth<=MAX_FRAMES){\n        const Frame *trace=&l.task->frames[l.task->depth-1];\n        a29tag=A29VM(q.entity.slot,q.entity.generation,r->array_token,l.serial,q.method,q.animation[0].ordinal,\n             trace->fn,trace->pc,line,(source?1u:0)|(guarded?2u:0)|(r->map_actor_animations_enabled?4u:0),r->now_ms);\n    }\n"
+        ],
+        [
+          443,
+          460,
+          "",
+          "    A29Return(a29tag,1);\n"
+        ],
+        [
+          444,
+          462,
+          "retired:if(source&&r->r243_source_dispatch==&dispatch)r243_source_end(r,&dispatch,0);if(guarded)r243CommandActive=NULL;r->entity_method_busy=0;return r->error[0]?0:rfail(r,line,\"actor animation task/entity/resources retired\");\nrefused:if(source&&r->r243_source_dispatch==&dispatch)r243_source_end(r,&dispatch,0);if(guarded)r243CommandActive=NULL;r->entity_method_busy=0;return rfail(r,line,\"actor animation host refused or changed command: slot=%u generation=%u method=%d ordinal=%u notify=%.63s precision=%d rounding=%d %s\",original.entity.slot,original.entity.generation,(int)original.method,original.animation[0].ordinal,original.notify,original.precision_bits,original.rounding,error);\n",
+          "retired:A29Return(a29tag,0);if(source&&r->r243_source_dispatch==&dispatch)r243_source_end(r,&dispatch,0);if(guarded)r243CommandActive=NULL;r->entity_method_busy=0;return r->error[0]?0:rfail(r,line,\"actor animation task/entity/resources retired\");\nrefused:A29Return(a29tag,0);if(source&&r->r243_source_dispatch==&dispatch)r243_source_end(r,&dispatch,0);if(guarded)r243CommandActive=NULL;r->entity_method_busy=0;return rfail(r,line,\"actor animation host refused or changed command: slot=%u generation=%u method=%d ordinal=%u notify=%.63s precision=%d rounding=%d %s\",original.entity.slot,original.entity.generation,(int)original.method,original.animation[0].ordinal,original.notify,original.precision_bits,original.rounding,error);\n"
+        ]
+      ]
+    },
+    "src/game/cod1_gsc/gsc_vm_r237_frame_buckets.inc": {
+      "candidate": {
+        "bytes": 18009,
+        "sha256": "c8c92baade491bafbada7c12994224b17acd909bfcbe0c8a97887a7ba379cfd2"
+      },
+      "control": {
+        "bytes": 17878,
+        "sha256": "3b922cb7fc998ae3cc6b520fcc299c60e2aa53224fdf910e59cab2a48d6035e4"
+      },
+      "edits": [
+        [
+          104,
+          104,
+          "",
+          "   unsigned a29armed=0;\n"
+        ],
+        [
+          116,
+          117,
+          "",
+          "   if(A29Pending){a29armed=1;A29Chosen(r->array_token,chosen->serial,1);}\n"
+        ],
+        [
+          125,
+          127,
+          "",
+          "   if(a29armed)A29Chosen(0,0,0);\n"
+        ]
+      ]
+    },
+    "src/game/g_main.c": {
+      "candidate": {
+        "bytes": 89168,
+        "sha256": "65caad7eb4c1fdfa87eb6b9f423e36c6c05542e61b642b53b41ca260dc76419d"
+      },
+      "control": {
+        "bytes": 88255,
+        "sha256": "9fd1d6eaf1857366c8a321c123f96648f1e728b46fa20d2c36558c242653089c"
+      },
+      "edits": [
+        [
+          0,
+          0,
+          "",
+          "extern void A30Start(int,unsigned);\nextern void A30Finish(unsigned);\nextern void A30Visit(unsigned,unsigned);\n#include <stdint.h>\nextern unsigned A29Pending,A29Inside;\nextern unsigned A29VM(unsigned,unsigned,uint64_t,uint64_t,unsigned,unsigned,unsigned,unsigned,unsigned,unsigned,unsigned);\nextern void A29Return(unsigned,int);\nextern void A29Ready(unsigned,unsigned,uint64_t,uint64_t);\nextern void A29Chosen(uint64_t,uint64_t,int);\nextern void A29Note(unsigned,unsigned,unsigned,uint64_t,uint64_t,int);\nextern void A29Bucket(unsigned,unsigned,int);\nextern void A29Count(unsigned,unsigned,unsigned);\nextern void A29Think(unsigned,unsigned);\nextern unsigned A29Lane;\n"
+        ],
+        [
+          2679,
+          2693,
+          "",
+          "    A29Think((unsigned)ent->s.number,3);\n"
+        ],
+        [
+          2715,
+          2730,
+          "",
+          "    A29Think((unsigned)ent->s.number,18);\n"
+        ],
+        [
+          2961,
+          2977,
+          "",
+          "            A30Visit(i,15);\n"
+        ],
+        [
+          2967,
+          2984,
+          "",
+          "            A30Visit(i,16);\n"
+        ],
+        [
+          2973,
+          2991,
+          "",
+          "            A30Visit(i,17);\n"
+        ],
+        [
+          3056,
+          3075,
+          "",
+          "    A30Start(levelTime,level.framenum);\n"
+        ],
+        [
+          3057,
+          3077,
+          "",
+          "    A30Finish(result==COD1_FRAME_DONE);\n"
+        ]
+      ]
+    },
+    "src/game/gsc_host/g_cod1_actor_active_prone.inc": {
+      "candidate": {
+        "bytes": 12075,
+        "sha256": "2bcb4c1a7787065c7fad7e0bbdbbb6cdb3be42b276bf8de6961f7a0cb40d95c4"
+      },
+      "control": {
+        "bytes": 12007,
+        "sha256": "de89a8a0c44ded3e7cf6b088ac5d05c09e415d051c479357c1d04006a35215ad"
+      },
+      "edits": [
+        [
+          154,
+          154,
+          "",
+          " A29Prone(ref.slot,ref.generation,frame,v.update,v.weightsChanged);\n"
+        ]
+      ]
+    },
+    "src/game/gsc_host/g_cod1_actor_clone_storage45.h": {
+      "candidate": {
+        "bytes": 3234,
+        "sha256": "84825409505ae1df4dba5da33eec179a635f8c888240ced68c7d601583fc343f"
+      },
+      "control": {
+        "bytes": 2928,
+        "sha256": "3b6e6bf2a2458886290ace7076cedaac9e1d1b3df105f3ee364cd1500cdb70be"
+      },
+      "edits": [
+        [
+          47,
+          47,
+          "",
+          " A30Add(old->lease.entity.slot,old->lease.entity.generation,29,1);\n"
+        ],
+        [
+          55,
+          56,
+          " memcpy(stage->nodes,old->nodes,C1GA_COUNT*sizeof(*stage->nodes));memcpy(stage->notify,old->notify,sizeof(*stage->notify));memcpy(stage->names,old->names,(size_t)old->notify->nameCount*sizeof(*stage->names));return 1;\n",
+          " memcpy(stage->nodes,old->nodes,C1GA_COUNT*sizeof(*stage->nodes));memcpy(stage->notify,old->notify,sizeof(*stage->notify));memcpy(stage->names,old->names,(size_t)old->notify->nameCount*sizeof(*stage->names));A30Add(old->lease.entity.slot,old->lease.entity.generation,20,1);\n A30Add(old->lease.entity.slot,old->lease.entity.generation,23,C1GA_COUNT*sizeof(*stage->nodes)+sizeof(*stage->notify)+(size_t)old->notify->nameCount*sizeof(*stage->names));return 1;\n"
+        ]
+      ]
+    },
+    "src/game/gsc_host/g_cod1_actor_face_frame.inc": {
+      "candidate": {
+        "bytes": 43160,
+        "sha256": "81ac6cc6800c8e866ace62964737a94ce9b02111be213c71c1fb81a9983573df"
+      },
+      "control": {
+        "bytes": 42657,
+        "sha256": "4be847c1fe1dec66f11c380882be69d88319107e8887e7c314e9006f22da1d0f"
+      },
+      "edits": [
+        [
+          583,
+          583,
+          " done:ActorFaceFrameLeave(c);return ok;\n",
+          " done: if(ok)A29Count(c->owner.slot,c->owner.generation,0);if(ok)A27Count(c->owner.slot,c->owner.generation,c->lease.serial,28,0);\nActorFaceFrameLeave(c);return ok;\n"
+        ],
+        [
+          632,
+          633,
+          " done:ActorFaceFrameLeave(c);return ok;\n",
+          " done: if(ok){A29Count(c->owner.slot,c->owner.generation,4);if(*resume)A29Count(c->owner.slot,c->owner.generation,5);A27Count(c->owner.slot,c->owner.generation,c->lease.serial,29,0);if(*resume)A27Count(c->owner.slot,c->owner.generation,c->lease.serial,30,0);}\nActorFaceFrameLeave(c);return ok;\n"
+        ],
+        [
+          652,
+          654,
+          "",
+          "A29Count(c->owner.slot,c->owner.generation,9);\nA27Count(c->owner.slot,c->owner.generation,c->lease.serial,31,copy.ordinal);\n"
+        ]
+      ]
+    },
+    "src/game/gsc_host/g_cod1_actor_face_tags.inc": {
+      "candidate": {
+        "bytes": 17939,
+        "sha256": "54ae8f8f8d8d73ec6bc53a0973718d5a3dd974d5f53e2c86a9b955949196bd0b"
+      },
+      "control": {
+        "bytes": 17586,
+        "sha256": "7144c1e1eae4ffae8bda87765f6bb0dd53b0800265f02f79e9ddca160cd8ced4"
+      },
+      "edits": [
+        [
+          197,
+          197,
+          "",
+          " A30Add(c->actor.slot,c->actor.generation,25,1);\n"
+        ],
+        [
+          210,
+          211,
+          "",
+          "  A30Add(c->actor.slot,c->actor.generation,26,1);A30Add(c->actor.slot,c->actor.generation,27,plan.count);\n"
+        ],
+        [
+          241,
+          243,
+          "",
+          " A30Add(c->actor.slot,c->actor.generation,24,1);\n"
+        ],
+        [
+          251,
+          254,
+          "",
+          " A30Add(c->actor.slot,c->actor.generation,28,1);A30Add(c->actor.slot,c->actor.generation,27,bones);\n"
+        ],
+        [
+          256,
+          260,
+          "",
+          " A30Add(c->actor.slot,c->actor.generation,30,1);\n"
+        ]
+      ]
+    },
+    "src/game/gsc_host/g_cod1_actor_generic_host.inc": {
+      "candidate": {
+        "bytes": 92614,
+        "sha256": "dc1cf2b0b32b6c8200045e64f493291fc6fe7278b360fe9e01704a9206e30259"
+      },
+      "control": {
+        "bytes": 90115,
+        "sha256": "a671e2128cbf06ef72427eb116580e20e24339c856c386f2da13ca8de79f427b"
+      },
+      "edits": [
+        [
+          693,
+          693,
+          "",
+          "static int ActorProneApply(C1GARecord*,void*);\nstatic void A27Start(A27Before*b,const C1GARecord*r,const GscActorAnimationRequest*q,int now,int prone){\n unsigned i,*x;int pos;\n if(!a27.epoch||A27Slot(q->entity.slot)<0)return;\n if(prone&&q->method!=GSC_ACTOR_ANIMATION_UPDATE_PRONE)return;\n pos=A27Index(q->animation[0].ordinal);\n if(!prone&&pos<0)return;\n if(!r->used||!r->nodes||r->lease.entity.slot!=q->entity.slot||r->lease.entity.generation!=q->entity.generation){a27.bad=1;return;}\n b->pos=pos<0?8u:(unsigned)pos+1;\n x=b->event.x;memset(x,0,sizeof(b->event.x));\n x[0]=q->entity.slot;x[1]=q->entity.generation;\n x[2]=(unsigned)r->lease.serial;x[3]=(unsigned)(((uint64_t)r->lease.serial)>>32);\n x[4]=now;x[5]=r->tick;x[7]=(unsigned)r->revision;x[8]=(unsigned)(r->revision>>32);\n x[11]=q->method;x[12]=q->animation[0].ordinal;x[13]=prone?q->animation[1].ordinal:0;\n for(i=0;i<7;i++){\n  const c1atl14Node_t*n=r->nodes+a27id[i];\n  b->phase[i]=A27Word(&n->phase);b->weight[i]=A27Word(&n->currentWeight);\n  b->goal[i]=A27Word(&n->goalWeight);b->cycle[i]=n->cycle;\n }\n}\nstatic void A27Finish(A27Before*b,const C1GARecord*r,int ok,int direct,int prior){\n unsigned i,*x;A27Owner*o;\n if(!b->pos)return;\n if(!ok||a27.n>=A27_CAP||!r->used||!r->nodes){a27.bad=1;return;}\n x=b->event.x;\n if(x[0]!=r->lease.entity.slot||x[1]!=r->lease.entity.generation||\n    (((uint64_t)x[3]<<32)|x[2])!=r->lease.serial){a27.bad=1;return;}\n o=A27OwnerOf(x[0],x[1],r->lease.serial);if(!o)return;\n x[6]=r->tick;x[9]=(unsigned)r->revision;x[10]=(unsigned)(r->revision>>32);\n x[14]=direct?1:prior?2:3;\n for(i=0;i<7;i++){\n  const c1atl14Node_t*n=r->nodes+a27id[i];\n  unsigned p=A27Word(&n->phase);\n  if(p!=b->phase[i]||n->cycle!=b->cycle[i])x[23]|=1u<<i;\n  if(i+1==b->pos){\n   x[15]=b->phase[i];x[16]=p;x[17]=b->weight[i];x[18]=A27Word(&n->currentWeight);\n   x[19]=b->goal[i];x[20]=A27Word(&n->goalWeight);x[21]=b->cycle[i];x[22]=n->cycle;\n  }\n }\n if(!o->head)o->head=a27.n+1;\n a27.e[a27.n++]=b->event;\n}\n"
+        ],
+        [
+          698,
+          740,
+          "",
+          "A27Before a27before;a27before.pos=0;\n"
+        ],
+        [
+          709,
+          752,
+          "",
+          " A30Add(owner.slot,owner.generation,19,1);A30Add(owner.slot,owner.generation,22,bytes);\n"
+        ],
+        [
+          714,
+          758,
+          "",
+          " A30Add(owner.slot,owner.generation,19,2);A30Add(owner.slot,owner.generation,22,sizeof(*actorCopy)+sizeof(*entityCopy));\n"
+        ],
+        [
+          719,
+          764,
+          "",
+          "if(vmAnimationCommand && bytes==sizeof(GscActorAnimationRequest) &&\n (mutate==ActorGenericMutate||mutate==ActorProneApply))\n A27Start(&a27before,old,(const GscActorAnimationRequest*)borrowed,now,mutate==ActorProneApply);\n"
+        ],
+        [
+          861,
+          909,
+          "done:cod1GenericOperation.command=cod1GenericOperation.commandGuard=NULL;C1XAnimDiscard(&command.tx);if(lookState){stage.nodes=NULL;stage.notify=NULL;stage.names=NULL;}ActorGenericFreeOwned(&stage);free(copy);free(actorCopy);free(entityCopy);cod1GenericOperation.stage=NULL;cod1GenericOperation.bytes=0;cod1GenericOperation.notifyStage=NULL;cod1GenericOperation.notifyBytes=0;cod1GenericOperation.nameStage=NULL;cod1GenericOperation.nameBytes=0;cod1GenericOperation.proposalStage=NULL;cod1GenericOperation.proposalBytes=0;cod1GenericOperation.busy=0;return ok;\n",
+          "done: A27Finish(&a27before,old,ok,command.direct,phaseCommand);\ncod1GenericOperation.command=cod1GenericOperation.commandGuard=NULL;C1XAnimDiscard(&command.tx);if(lookState){stage.nodes=NULL;stage.notify=NULL;stage.names=NULL;}ActorGenericFreeOwned(&stage);free(copy);free(actorCopy);free(entityCopy);cod1GenericOperation.stage=NULL;cod1GenericOperation.bytes=0;cod1GenericOperation.notifyStage=NULL;cod1GenericOperation.notifyBytes=0;cod1GenericOperation.nameStage=NULL;cod1GenericOperation.nameBytes=0;cod1GenericOperation.proposalStage=NULL;cod1GenericOperation.proposalBytes=0;cod1GenericOperation.busy=0;return ok;\n"
+        ]
+      ]
+    },
+    "src/game/gsc_host/g_cod1_actor_unmounted_publisher.inc": {
+      "candidate": {
+        "bytes": 23478,
+        "sha256": "6afcad8a264bfb8599a3f61d6d782aef4fe525dbfd8fb18c78cde75083f84aff"
+      },
+      "control": {
+        "bytes": 22896,
+        "sha256": "3858f992eea15ed0d7f969baab7c59874bc9c6fd1866161300a6b1c492bd3962"
+      },
+      "edits": [
+        [
+          289,
+          289,
+          "",
+          "if(ok)A29Count(c->actor.slot,c->actor.generation,21);\nif(ok){uint64_t t30=A30Wall();A28Publish(&wire);A30Global(12,A30Wall()-t30);A30Global(18,1);}\nif(ok && A27Slot(c->actor.slot)>=0 && a27.owner[A27Slot(c->actor.slot)].head){\n float a27words[190];\n if(wire.cod1TurretActorVersion==29){\n  memcpy(a27words,wire.cod1TurretActorGenericCurrent,98*4);\n  memcpy(a27words+98,wire.cod1TurretActorPhases,42*4);\n  memcpy(a27words+140,wire.cod1TurretActorCurrent,50*4);\n }\n A27Wire(c->actor.slot,c->actor.generation,c->lease.serial,now,wire.cod1TurretActorVersion,a27words+120,a27words+60);\n}\n"
+        ]
+      ]
+    },
+    "src/game/gsc_host/g_cod1_entity_host.c": {
+      "candidate": {
+        "bytes": 130321,
+        "sha256": "1b217467a726e7cb7de884fb668e38a1a812c80a59445f12d2d1f76209b95787"
+      },
+      "control": {
+        "bytes": 113584,
+        "sha256": "ecba36cc1443fb3209c3aa0b63ba5aecf9c822827eb69179d0ce7757140cf262"
+      },
+      "edits": [
+        [
+          0,
+          0,
+          "",
+          "#include <stdint.h>\nextern unsigned A29Pending,A29Inside;\nextern unsigned A29VM(unsigned,unsigned,uint64_t,uint64_t,unsigned,unsigned,unsigned,unsigned,unsigned,unsigned,unsigned);\nextern void A29Return(unsigned,int);\nextern void A29Ready(unsigned,unsigned,uint64_t,uint64_t);\nextern void A29Chosen(uint64_t,uint64_t,int);\nextern void A29Note(unsigned,unsigned,unsigned,uint64_t,uint64_t,int);\nextern void A29Bucket(unsigned,unsigned,int);\nextern void A29Count(unsigned,unsigned,unsigned);\nextern void A29Think(unsigned,unsigned);\nextern unsigned A29Lane;\n#define COD1_A29_HOST 1\nstatic void A29Phase(unsigned,unsigned,unsigned,uint64_t);\n"
+        ],
+        [
+          38,
+          51,
+          "",
+          "/* Static numeric data only. GAME thread, one map. No output inside transactions. */\n#include <stdint.h>\n#include <stdio.h>\n#include <string.h>\nenum { A27_CAP=256, A27_N=32 };\ntypedef struct { unsigned x[A27_N]; } A27Event;\ntypedef struct { unsigned head,gen; uint64_t serial; } A27Owner;\ntypedef struct { unsigned pos,phase[7],weight[7],goal[7],cycle[7]; A27Event event; } A27Before;\nstatic struct { uint64_t epoch; unsigned n,bad; A27Owner owner[7]; A27Event e[A27_CAP]; } a27;\nstatic const unsigned a27id[7]={229,230,231,273,274,275,276};\nstatic int A27Slot(unsigned s){return s==141?0:s>=220&&s<=225?(int)(s-219):-1;}\nstatic int A27Index(unsigned id){\n unsigned i;for(i=0;i<7;i++)if(a27id[i]==id)return (int)i;return -1;\n}\nstatic unsigned A27Word(const float *f){unsigned u;memcpy(&u,f,4);return u;}\n#define A28SIDE \"S\"\n#define A28PRINT G_Printf\n/* A28 injected into a single TU in each module. No protocol change. */\n#include <stdio.h>\n#include <string.h>\nenum { A28_N=34, A28_MAX=1024 };\ntypedef struct {unsigned x[A28_N];} A28Row;\nstatic struct {unsigned n,bad,lo,hi,prior[7][4],seen[7],gen[7];A28Row rows[A28_MAX];} a28;\nstatic int A28Slot(unsigned slot){return slot==141?0:slot>=220&&slot<=225?(int)slot-219:-1;}\nstatic unsigned A28Mix(unsigned h,unsigned v){return (h^v)*16777619u;}\nstatic unsigned A28Bits(const float*p){unsigned b;memcpy(&b,p,4);return b;}\nstatic unsigned A28Digest(unsigned h,const void*data,unsigned count){\n unsigned i,b;for(i=0;i<count;i++){memcpy(&b,(const unsigned char*)data+4*i,4);h=A28Mix(h,b);}\n return h;\n}\nstatic void A28Flush(void){\n unsigned i,j,h=2166136261u;char b[384];\n if(!a28.n&&!a28.bad)return;\n A28PRINT(\"[A28\" A28SIDE \"] B %u %u\\n\",a28.hi,a28.lo);\n for(i=0;i<a28.n;i++){\n  int n=0;b[0]=0;\n  for(j=0;j<A28_N;j++){\n   unsigned x=a28.rows[i].x[j];\n   int k=snprintf(b+n,sizeof(b)-n,\" %x\",x);\n   if(k<=0||(size_t)k>=sizeof(b)-n){a28.bad=1;break;}\n   n+=k;h=A28Mix(h,x);\n  }\n  A28PRINT(\"[A28\" A28SIDE \"] R %u%s\\n\",i+1,b);\n }\n A28PRINT(\"[A28\" A28SIDE \"] E %u %u %u %u %u\\n\",a28.hi,a28.lo,a28.n,a28.bad,h);\n memset(&a28,0,sizeof(a28));\n}\nstatic int A28Project(const entityState_t*s,A28Row*r){\n static const float id[7]={229,230,231,273,274,275,276};\n unsigned w[190],i,j,*x=r->x;int k;\n if(!s||s->cod1TurretActorVersion!=29||(k=A28Slot(s->number))<0)return -1;\n memcpy(w,s->cod1TurretActorGenericCurrent,392);\n memcpy(w+98,s->cod1TurretActorPhases,168);\n memcpy(w+140,s->cod1TurretActorCurrent,200);\n memset(r,0,sizeof(*r));\n for(i=0;i<60;i++)if(w[120+i]){\n  for(j=0;j<7;j++)if(w[120+i]==A28Bits(id+j)){\n   if(x[4]&(1u<<j))a28.bad=1;\n   x[4]|=1u<<j;x[6+j]=w[60+i];x[13+j]=w[i];break;\n  }\n }\n if(!x[4])return -1;\n x[0]=s->number;x[1]=s->cod1TurretActorGeneration;x[2]=s->cod1TurretActorTick;\n x[3]=s->cod1TurretActorConfig;x[5]=A28Digest(2166136261u,w,190);\n if((a28.n&&(a28.lo!=(unsigned)s->cod1TurretEpochLo||a28.hi!=(unsigned)s->cod1TurretEpochHi))||\n    (a28.seen[k]&&a28.gen[k]!=x[1]))a28.bad=1;\n a28.lo=s->cod1TurretEpochLo;a28.hi=s->cod1TurretEpochHi;a28.seen[k]=1;a28.gen[k]=x[1];\n return k;\n}\nstatic void A28Push(A28Row*r,int k){\n unsigned *x=r->x,role=x[20],prev=a28.prior[k][role];\n if(role&&prev){\n  unsigned *p=a28.rows[prev-1].x;\n  if(!memcmp(x,p,23*4)&&x[23]==p[24]+1){\n   if(p[26]!=x[25])p[30]++;\n   if(p[28]==x[27]&&p[26]==x[25])p[33]++;\n   p[24]=x[23];p[26]=x[25];p[28]=x[27];p[29]++;\n   return;\n  }\n }\n if(a28.n==A28_MAX){a28.bad=1;return;}\n a28.rows[a28.n++]=*r;a28.prior[k][role]=a28.n;\n}\n\n#undef A28PRINT\n#undef A28SIDE\nstatic void A28Publish(const entityState_t*s){\n A28Row r;int k=A28Project(s,&r);\n if(k<0)return;\n r.x[31]=a27.owner[k].head;\n if(r.x[31])r.x[32]=a27.n;\n A28Push(&r,k);\n}\n/* Private GAME linkage. Numeric observations, one game thread per map. */\nenum {A29_WORDS=28,A29_CAP=1024};\ntypedef struct {unsigned x[A29_WORDS];} A29Row;\ntypedef struct {uint64_t runtime,serial; unsigned event;} A29Wait;\nstatic struct {\n A29Row rows[A29_CAP],summary[7];\n unsigned sites[512],n,bad,open,enter,selected,bucket,waitHigh,active,frame[7][4],seen[7],prev[7];\n A29Wait wait[32];\n} a29;\nunsigned A29Pending,A29Inside,A29Lane;\nstatic void A29Pair(unsigned*p,uint64_t v){p[0]=(unsigned)v;p[1]=(unsigned)(v>>32);}\nstatic unsigned *A29New(unsigned type,unsigned slot,unsigned gen){\n unsigned *x;\n if(a29.n==A29_CAP){a29.bad=1;return NULL;}\n x=a29.rows[a29.n++].x;\n x[0]=type;x[1]=slot;x[2]=gen;x[3]=level.time;x[4]=level.framenum;\n return x;\n}\n#define A30_SLOT A27Slot\n#define A30_SIDE \"G\"\n#define A30_GAME 1\n#define A30_LINK\n#define A30_PRINT G_Printf\n#define A30_HI ((unsigned)(a27.epoch>>32))\n#define A30_LO ((unsigned)a27.epoch)\n/* One instance per module, on its existing owner thread. */\nenum {A30_MAX=192,A30_EXTRA=128,A30_N=32};\ntypedef struct {unsigned x[A30_N];} A30Row;\ntypedef struct {uint64_t q,k,u;} A30Stamp;\nstatic struct {\n A30Row bins[A30_MAX][8],dup[A30_EXTRA];\n unsigned count,n,outside,bad,hash,thread,active,tick,slotgen[7],key,nd,have,prior;\n uint64_t hz;\n A30Stamp start;\n} a30;\nstatic uint64_t A30Wall(void){\n LARGE_INTEGER q;\n if(!QueryPerformanceCounter(&q)||q.QuadPart<=0){a30.bad=1;return 0;}\n return q.QuadPart;\n}\nstatic A30Stamp A30Read(void){\n A30Stamp r={0};FILETIME a,b,k,u;\n if(!GetThreadTimes(GetCurrentThread(),&a,&b,&k,&u)){a30.bad=1;return r;}\n r.k=((uint64_t)k.dwHighDateTime<<32)|k.dwLowDateTime;\n r.u=((uint64_t)u.dwHighDateTime<<32)|u.dwLowDateTime;\n r.q=A30Wall();return r;\n}\nstatic void A30Inc(unsigned *x,uint64_t v){\n if(v>0xffffffffu-*x)a30.bad=1;else *x+=(unsigned)v;\n}\nstatic unsigned *A30Bin(void){return a30.bins[a30.key][0].x;}\nstatic void A30Delta(unsigned *x,A30Stamp b,A30Stamp e){\n if(e.q<b.q||e.k<b.k||e.u<b.u){a30.bad=1;return;}\n A30Inc(x,e.q-b.q);A30Inc(x+1,e.k-b.k);A30Inc(x+2,e.u-b.u);\n}\nA30_LINK void A30Start(int tick,unsigned frame){\n unsigned *x;DWORD id=GetCurrentThreadId();\n if(a30.active||tick<0||(a30.thread&&a30.thread!=id)||(a30.n&&(unsigned)tick<a30.tick)){\n  a30.bad=1;return;\n }\n if(!a30.n||(unsigned)tick/2000!=a30.tick/2000){\n  LARGE_INTEGER f;A30Stamp b,e;\n  if(a30.n==A30_MAX||!QueryPerformanceFrequency(&f)||f.QuadPart<=0){a30.bad=1;return;}\n  if(a30.hz&&a30.hz!=(uint64_t)f.QuadPart)a30.bad=1;\n  a30.key=a30.n++;a30.thread=id;a30.hz=f.QuadPart;\n  x=A30Bin();x[0]=tick;x[13]=frame;\n  b=A30Read();e=A30Read();A30Delta(x+8,b,e);\n }\n x=A30Bin();x[1]=tick;x[14]=frame;\n if(!a30.have||frame!=a30.prior){\n  if(a30.have&&frame<a30.prior)a30.bad=1;\n  A30Inc(x+11,1);a30.prior=frame;a30.have=1;\n }\n A30Inc(x+2,1);a30.tick=tick;a30.active=1;a30.start=A30Read();\n}\nA30_LINK void A30Finish(unsigned done){\n unsigned*x;A30Stamp e=A30Read();\n if(!a30.active||a30.thread!=GetCurrentThreadId()){a30.bad=1;return;}\n x=A30Bin();A30Delta(x+5,a30.start,e);A30Inc(x+3,1);A30Inc(x+4,done);\n a30.active=0;\n}\nstatic void A30Global(unsigned k,uint64_t value){\n if(a30.active)A30Inc(A30Bin()+k,value);\n}\nstatic void A30Mix(unsigned v){\n if(a30.active){unsigned*x=A30Bin()+20;*x=(*x^v)*16777619u;}\n}\nstatic void A30Add(unsigned slot,unsigned gen,unsigned k,uint64_t v){\n int i=A30_SLOT(slot);unsigned*x;\n if(i<0)return;\n if(!a30.active){A30Inc(&a30.outside,1);return;}\n if(!gen||k>=31||(a30.slotgen[i]&&a30.slotgen[i]!=gen)){a30.bad=1;return;}\n a30.slotgen[i]=gen;x=a30.bins[a30.key][1+i].x;x[31]=gen;A30Inc(x+k,v);\n}\n#ifdef A30_GAME\nstatic void A30Dup(unsigned slot,unsigned gen,unsigned kind,unsigned frame,unsigned tick,unsigned prior){\n unsigned*x;\n if(a30.nd==A30_EXTRA){a30.bad=1;return;}\n x=a30.dup[a30.nd++].x;\n x[0]=slot;x[1]=gen;x[2]=kind;x[3]=frame;x[4]=tick;x[5]=prior;\n x[6]=a30.active;x[7]=a30.active?A30Bin()[2]:0;\n}\n#endif\nstatic void A30Write(unsigned bin,unsigned owner,const unsigned*x){\n unsigned i;char b[384];int n=0;\n unsigned h=a30.hash;\n h=(h^bin)*16777619u;h=(h^owner)*16777619u;\n for(i=0;i<A30_N;i++){\n  int k=snprintf(b+n,sizeof(b)-n,\" %x\",x[i]);\n  if(k<=0||(size_t)k>=sizeof(b)-n){a30.bad=1;return;}\n  n+=k;h=(h^x[i])*16777619u;\n }\n a30.hash=h;\n A30_PRINT(\"[A30\" A30_SIDE \"] R %u %u %u%s\\n\",++a30.count,bin,owner,b);\n}\nstatic void A30Flush(void){\n unsigned i,j;\n if(a30.n||a30.bad||a30.nd){\n  a30.hash=2166136261u;\n  A30_PRINT(\"[A30\" A30_SIDE \"] B %u %u %llu %u\\n\",A30_HI,A30_LO,(unsigned long long)a30.hz,a30.thread);\n  for(i=0;i<a30.n;i++)for(j=0;j<8;j++){\n   const unsigned*x=a30.bins[i][j].x;\n   if(!j||x[31])A30Write(i,j,x);\n  }\n  for(i=0;i<a30.nd;i++)A30Write(i,8,a30.dup[i].x);\n  A30_PRINT(\"[A30\" A30_SIDE \"] E %u %u %u %u %u %u\\n\",a30.count,a30.bad|a30.active,a30.hash,a30.outside,a30.n,a30.nd);\n }\n memset(&a30,0,sizeof(a30));\n}\n\nvoid A30Visit(unsigned id,unsigned k){A30Global(k,1);A30Mix(id);A30Mix(k);}\n\nvoid A29Count(unsigned slot,unsigned gen,unsigned k){\n int i=A27Slot(slot);unsigned*x;\n if(i<0||!a27.epoch)return;\n x=a29.summary[i].x;\n if(!gen||(x[2]&&x[2]!=gen)||k>=22){a29.bad=1;return;}\n A30Add(slot,gen,k,1);\n x[0]=4;x[1]=slot;x[2]=gen;\n if(!a29.seen[i]||a29.prev[i]!=(unsigned)level.framenum){\n  if(!a29.seen[i])x[3]=level.time;\n  a29.seen[i]=1;a29.prev[i]=level.framenum;x[4]=level.time;\n }\n if(++x[k+5]==0)a29.bad=1;\n if(k<4){\n  if(a29.frame[i][k]==(unsigned)level.framenum+1){A30Dup(slot,gen,k,level.framenum,level.time,a29.n);x[27]|=1u<<k;}\n  a29.frame[i][k]=(unsigned)level.framenum+1;\n }\n}\nvoid A29Bucket(unsigned slot,unsigned gen,int begin){\n if(!a27.epoch)return;\n if(begin){\n  if(a29.bucket)a29.bad=1;\n  a29.bucket=slot+1;A29Lane=1;A29Count(slot,gen,10);\n }else{\n  if(a29.bucket!=slot+1)a29.bad=1;\n  a29.bucket=0;A29Lane=0;\n }\n}\nvoid A29Note(unsigned slot,unsigned gen,unsigned ordinal,uint64_t frame,uint64_t id,int result){\n unsigned*x;\n if(!a27.epoch||A27Slot(slot)<0)return;\n if(result==-2){\n  A29Count(slot,gen,11);\n  if(A27Index(ordinal)<0)return;\n  if(A29Inside){a29.bad=1;return;}\n  x=A29New(2,slot,gen);if(!x)return;\n  A29Inside=a29.n;x[5]=ordinal;A29Pair(x+6,frame);A29Pair(x+8,id);\n }else if(A29Inside){\n  x=a29.rows[A29Inside-1].x;\n  if(x[1]!=slot||x[2]!=gen||x[5]!=ordinal||result<0||(unsigned)result!=x[10])a29.bad=1;\n  x[11]=(unsigned)result;A29Inside=0;\n }\n}\nvoid A29Ready(unsigned slot,unsigned gen,uint64_t runtime,uint64_t serial){\n unsigned i,*n,*x;\n if(!A29Inside)return;\n n=a29.rows[A29Inside-1].x;\n if(slot!=n[1]||gen!=n[2]||!runtime||!serial){a29.bad=1;return;}\n for(i=0;i<32&&a29.wait[i].event;i++);\n if(i==32){a29.bad=1;return;}\n x=A29New(3,slot,gen);if(!x)return;\n x[5]=A29Inside;A29Pair(x+6,runtime);A29Pair(x+8,serial);\n a29.wait[i].runtime=runtime;a29.wait[i].serial=serial;a29.wait[i].event=a29.n;\n ++n[10];++A29Pending;if(A29Pending>a29.waitHigh)a29.waitHigh=A29Pending;\n}\nvoid A29Chosen(uint64_t runtime,uint64_t serial,int enter){\n unsigned i,*x;\n if(!enter){a29.selected=0;a29.active=0;return;}\n if(a29.active){a29.bad=1;return;}\n a29.active=1;\n for(i=0;i<32;i++)if(a29.wait[i].event&&a29.wait[i].runtime==runtime&&a29.wait[i].serial==serial){\n  if(a29.selected)a29.bad=1;\n  a29.selected=a29.wait[i].event;x=a29.rows[a29.selected-1].x;\n  x[10]=1;x[11]=level.time;x[12]=level.framenum;x[13]=a29.bucket;x[14]=A29Lane;\n  --A29Pending;a29.wait[i].event=0;\n }\n}\nunsigned A29VM(unsigned slot,unsigned gen,uint64_t runtime,uint64_t task,unsigned method,unsigned node,\n unsigned fn,unsigned pc,unsigned line,unsigned path,unsigned logical){\n unsigned*x;\n if(!a27.epoch||A27Slot(slot)<0)return 0;\n if(method==2)A29Count(slot,gen,12);\n if(method==9)A29Count(slot,gen,13);\n path|=A29Lane<<8;\n if(method!=9&&A27Index(node)<0){\n  if(method==2){\n   unsigned i,h=(slot*31u+fn*17u+line+node+path*23u)&511;\n   for(i=0;i<512;i++,h=(h+1)&511){\n    if(!a29.sites[h]){\n     x=A29New(5,slot,gen);if(!x)return 0;a29.sites[h]=a29.n;\n     x[5]=node;x[6]=fn;x[7]=pc;x[8]=line;x[9]=path;\n    }\n    x=a29.rows[a29.sites[h]-1].x;\n    if(x[1]==slot&&x[2]==gen&&x[5]==node&&x[6]==fn&&x[7]==pc&&x[8]==line&&x[9]==path){\n     if(++x[10]==0)a29.bad=1;\n     return 0;\n    }\n   }\n   a29.bad=1;\n  }\n  return 0;\n }\n if(a29.open||!runtime||!task){a29.bad=1;return 0;}\n x=A29New(1,slot,gen);if(!x)return 0;\n x[5]=method;x[6]=node;A29Pair(x+7,runtime);A29Pair(x+9,task);\n x[11]=fn;x[12]=pc;x[13]=line;x[14]=path;x[15]=logical;x[16]=a29.bucket;\n if(a29.selected){\n  unsigned *p=a29.rows[a29.selected-1].x;\n  if(!memcmp(x+7,p+6,16))x[17]=a29.selected;\n }\n a29.enter=a27.n;a29.open=a29.n;\n return a29.open;\n}\nstatic void A29Phase(unsigned target,unsigned route,unsigned force,uint64_t generation){\n unsigned*x;\n if(!a29.open)return;\n x=a29.rows[a29.open-1].x;\n if(target!=x[6])return;\n ++x[18];x[19]=route;x[20]=force;A29Pair(x+21,generation);\n}\nvoid A29Return(unsigned tag,int ok){\n unsigned*x;\n if(!tag)return;\n if(tag!=a29.open||tag>a29.n){a29.bad=1;return;}\n x=a29.rows[tag-1].x;\n if(!ok||a27.n<a29.enter||a27.n>a29.enter+1)a29.bad=1;\n if(a27.n>a29.enter)x[23]=a27.n;\n x[24]=ok;a29.open=0;\n}\nstatic void A29Prone(unsigned slot,unsigned gen,unsigned frame,unsigned update,unsigned weight){\n if(frame)A29Count(slot,gen,14);\n if(update)A29Count(slot,gen,15);\n if(weight)A29Count(slot,gen,16);\n if(a29.open){\n  unsigned*x=a29.rows[a29.open-1].x;\n  if(x[1]==slot&&x[2]==gen&&x[5]==9){x[25]=1;x[26]=update;x[27]=weight;}\n }\n}\nstatic void A29Flush(void){\n unsigned i,j,h=2166136261u;char b[352];\n if(!a27.epoch)return;\n if(A29Lane||a29.open||A29Inside||a29.active||a29.bucket)a29.bad=1;\n for(i=0;i<7;i++)if(a29.seen[i]){\n  if(a29.n==A29_CAP){a29.bad=1;break;}\n  a29.rows[a29.n++]=a29.summary[i];\n }\n G_Printf(\"[A29] B %u %u\\n\",(unsigned)(a27.epoch>>32),(unsigned)a27.epoch);\n for(i=0;i<a29.n;i++){\n  int n=0;b[0]=0;\n  for(j=0;j<A29_WORDS;j++){\n   unsigned x=a29.rows[i].x[j];\n   int k=snprintf(b+n,sizeof(b)-n,\" %x\",x);\n   if(k<=0||(size_t)k>=sizeof(b)-n){a29.bad=1;break;}\n   n+=k;h=(h^x)*16777619u;\n  }\n  G_Printf(\"[A29] R %u%s\\n\",i+1,b);\n }\n G_Printf(\"[A29] E %u %u %u %u %u\\n\",a29.n,a29.bad,h,A29Pending,a29.waitHigh);\n memset(&a29,0,sizeof(a29));A29Pending=A29Inside=0;\n}\n\nstatic void A27Begin(uint64_t epoch){\n unsigned stale=a27.epoch!=0;\n memset(&a27,0,sizeof(a27));a27.epoch=epoch;a27.bad=stale;\n G_Printf(\"[A27] B %u %u\\n\",(unsigned)(epoch>>32),(unsigned)epoch);\n}\nstatic void A27End(void){\n unsigned i,j,h=2166136261u;char b[400];\n if(!a27.epoch)return;\n for(i=0;i<a27.n;i++){\n  int n=0;b[0]=0;\n  for(j=0;j<A27_N;j++){\n   unsigned x=a27.e[i].x[j];\n   h=(h^x)*16777619u;\n   {int k=snprintf(b+n,sizeof(b)-n,\" %u\",x);if(k<=0||(size_t)k>=sizeof(b)-n){a27.bad=1;break;}n+=k;}\n  }\n  G_Printf(\"[A27] R %u%s\\n\",i+1,b);\n }\n G_Printf(\"[A27] E %u %u %u %u %u\\n\",(unsigned)(a27.epoch>>32),(unsigned)a27.epoch,a27.n,a27.bad,h);\n a27.epoch=0;\n}\nstatic A27Owner *A27OwnerOf(unsigned slot,unsigned gen,uint64_t serial){\n int i=A27Slot(slot);A27Owner *o;\n if(i<0||!a27.epoch)return NULL;\n o=a27.owner+i;\n if(!gen||!serial||(o->gen&&(o->gen!=gen||o->serial!=serial))){a27.bad=1;return NULL;}\n o->gen=gen;o->serial=serial;return o;\n}\n/* head is the first event still waiting, stored as index+1. */\nstatic void A27Count(unsigned slot,unsigned gen,uint64_t serial,unsigned field,unsigned ordinal){\n int k=A27Slot(slot);A27Owner *o;unsigned i;\n if(k<0||!a27.owner[k].head)return;\n o=A27OwnerOf(slot,gen,serial);if(!o)return;\n for(i=o->head-1;i<a27.n;i++){\n  unsigned *x=a27.e[i].x;\n  if(x[0]==slot&&(field!=31||x[12]==ordinal))if(++x[field]==0)a27.bad=1;\n }\n}\nstatic void A27Wire(unsigned slot,unsigned gen,uint64_t serial,int now,unsigned version,\n const float *source,const float *phase){\n int k=A27Slot(slot);unsigned i,j,mask=0,bits[7]={0};A27Owner *o;\n if(k<0||!a27.owner[k].head)return;\n o=A27OwnerOf(slot,gen,serial);if(!o)return;\n if(version==29){\n  /* The caller passes a flat private copy of the exact 190 encoded words. */\n  for(i=0;i<60;i++){\n   unsigned b=A27Word(source+i);\n   if(!b)continue;\n   for(j=0;j<7;j++){\n    static const float f[]={229,230,231,273,274,275,276};\n    if(b==A27Word(f+j)){mask|=1u<<j;bits[j]=A27Word(phase+i);break;}\n   }\n  }\n }\n for(i=o->head-1;i<a27.n;i++){\n  unsigned *x=a27.e[i].x;int p=A27Index(x[12]);\n  if(x[0]!=slot)continue;\n  x[24]=(unsigned)now;x[25]=version;x[26]=mask;x[27]=p<0?0:bits[p];\n }\n o->head=0;\n}\n"
+        ],
+        [
+          40,
+          488,
+          "",
+          "void A29Think(unsigned slot,unsigned kind){if(A27Slot(slot)>=0)A29Count(slot,cod1EntityGeneration[slot],kind);}\n"
+        ],
+        [
+          269,
+          718,
+          "",
+          "A27Begin(cod1EntityEpoch);\n"
+        ],
+        [
+          277,
+          727,
+          "",
+          "A30Flush();\nA29Flush();\nA28Flush();\nA27End();\n"
+        ]
+      ]
+    },
+    "src/game/gsc_host/g_cod1_entity_links.inc": {
+      "candidate": {
+        "bytes": 24742,
+        "sha256": "cfccbf946211f4215d947562b8684838f747ffc64df73c2191e6bd4558a9d788"
+      },
+      "control": {
+        "bytes": 24664,
+        "sha256": "02bca0753d4e4b348ac0856e595cc2a9a11ff402a6520812575c320dde5b1135"
+      },
+      "edits": [
+        [
+          83,
+          83,
+          "        return;\n",
+          "        {A29Count(slot,generation,17);return;}\n"
+        ],
+        [
+          87,
+          87,
+          "",
+          "    if(!v->vacant)A29Count(slot,generation,1);\n"
+        ]
+      ]
+    },
+    "src/game/gsc_host/g_cod1_native_thread_frame.inc": {
+      "candidate": {
+        "bytes": 15116,
+        "sha256": "0e0775518fb7b746cfabbed4ab64de49e16013e158d0232efc73815a363437e5"
+      },
+      "control": {
+        "bytes": 15039,
+        "sha256": "c9fe89b0df8943128cbb0df41193335e274170a48f9dbe9e3f6bbecc4640d4c1"
+      },
+      "edits": [
+        [
+          195,
+          195,
+          "",
+          "    A29Lane=gscFrameCursor.nativeStage==NATIVE_EXCLUSIVE?3:2;\n"
+        ],
+        [
+          198,
+          199,
+          "",
+          "    A29Lane=0;\n"
+        ]
+      ]
+    },
+    "src/game/gsc_host/g_cod1_training_turret_host.inc": {
+      "candidate": {
+        "bytes": 70747,
+        "sha256": "91cc84bdd6b32dff7a180349ae41d476aae02c45479393eeb5c496da0be50851"
+      },
+      "control": {
+        "bytes": 69817,
+        "sha256": "42b54b540a8ab1058bd526289a20c1563a607c3eb23cc7588dcaa378ab7eaee5"
+      },
+      "edits": [
+        [
+          0,
+          0,
+          "",
+          "#include <stdint.h>\nextern unsigned A29Pending,A29Inside;\nextern unsigned A29VM(unsigned,unsigned,uint64_t,uint64_t,unsigned,unsigned,unsigned,unsigned,unsigned,unsigned,unsigned);\nextern void A29Return(unsigned,int);\nextern void A29Ready(unsigned,unsigned,uint64_t,uint64_t);\nextern void A29Chosen(uint64_t,uint64_t,int);\nextern void A29Note(unsigned,unsigned,unsigned,uint64_t,uint64_t,int);\nextern void A29Bucket(unsigned,unsigned,int);\nextern void A29Count(unsigned,unsigned,unsigned);\nextern void A29Think(unsigned,unsigned);\nextern unsigned A29Lane;\n"
+        ],
+        [
+          399,
+          410,
+          "",
+          " A29Note(note->entity.slot,note->entity.generation,note->ordinal,note->frame_generation,note->owner_identity,-2);\n"
+        ],
+        [
+          400,
+          412,
+          "",
+          " A29Note(note->entity.slot,note->entity.generation,note->ordinal,note->frame_generation,note->owner_identity,ok?awakened:-1);\n"
+        ],
+        [
+          445,
+          458,
+          "",
+          " A29Bucket(actor->slot,actor->generation,1);\n"
+        ],
+        [
+          446,
+          460,
+          "",
+          " A29Bucket(actor->slot,actor->generation,0);\n"
+        ],
+        [
+          710,
+          725,
+          "",
+          " A29Count(owner->slot,owner->generation,2);\n"
+        ]
+      ]
+    },
+    "src/game/gsc_host/g_cod1_turret_host.inc": {
+      "candidate": {
+        "bytes": 64991,
+        "sha256": "37b25351ada0248f5d6621b7d7cd08114216dd9ac5e30c7ea2a5c25df7b5ee02"
+      },
+      "control": {
+        "bytes": 64869,
+        "sha256": "bd5766b55f7cf64d670e639c988e91245d59c5d6862748c8febe996ca3736d1c"
+      },
+      "edits": [
+        [
+          547,
+          547,
+          "",
+          "  A29Count(ref->slot,ref->generation,8);\n"
+        ],
+        [
+          562,
+          563,
+          "",
+          "    A29Count(ref->slot,ref->generation,6);\n"
+        ],
+        [
+          589,
+          591,
+          "     if(yielded){*continuation=next;return 2;}\n",
+          "     if(yielded){A29Count(ref->slot,ref->generation,7);*continuation=next;return 2;}\n"
+        ]
+      ]
+    },
+    "src/qcommon/cod1_actor_generic_tree14.h": {
+      "candidate": {
+        "bytes": 11289,
+        "sha256": "424f3785a19c23f24e91d6b0e224facc973881185275dcb877a2faa261ef8b9b"
+      },
+      "control": {
+        "bytes": 11157,
+        "sha256": "58c00a158605cb60447ad681beab68ba1f9163a1b6ce9ca1d38aabd6f194d807"
+      },
+      "edits": [
+        [
+          137,
+          137,
+          "  if(!d[target].children&&(forceRestart||!C1AGT14_Active(d,stage,count,target))){stage[target].phase=stage[target].oldPhase=0;stage[target].cycle=stage[target].oldCycle=0;}\n",
+          "  if(!d[target].children&&(forceRestart||!C1AGT14_Active(d,stage,count,target))){\n#ifdef COD1_A29_HOST\n  A29Phase(target,3,forceRestart,0);\n#endif\nstage[target].phase=stage[target].oldPhase=0;stage[target].cycle=stage[target].oldCycle=0;}\n"
+        ],
+        [
+          139,
+          143,
+          "  if(forceRestart||!C1AGT14_Active(d,stage,count,sync)){stage[sync].phase=stage[sync].oldPhase=0;stage[sync].cycle=stage[sync].oldCycle=0;}\n",
+          "  if(forceRestart||!C1AGT14_Active(d,stage,count,sync)){\n#ifdef COD1_A29_HOST\n  A29Phase(target,4,forceRestart,0);\n#endif\nstage[sync].phase=stage[sync].oldPhase=0;stage[sync].cycle=stage[sync].oldCycle=0;}\n"
+        ]
+      ]
+    },
+    "src/qcommon/cod1_xanim_commands.h": {
+      "candidate": {
+        "bytes": 13099,
+        "sha256": "759c0011af14de29e464dc02fab887f582e27c64141131c73276d0f0d6e1dc3d"
+      },
+      "control": {
+        "bytes": 12939,
+        "sha256": "801086b86a7304327ffd0c00656b3ce7f47a33dfa60d7d0828e0f09a960e2b36"
+      },
+      "edits": [
+        [
+          142,
+          142,
+          "",
+          "#ifdef COD1_A29_HOST\n    else A29Phase(target,1,force,row->generation);\n#endif\n\n"
+        ],
+        [
+          147,
+          151,
+          "",
+          "#ifdef COD1_A29_HOST\n    else A29Phase(target,2,force,row->generation);\n#endif\n\n"
+        ]
+      ]
+    }
+  }
+}

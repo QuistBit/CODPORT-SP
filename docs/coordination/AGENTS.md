@@ -1,5 +1,9 @@
 # Параллельное восстановление CODPORT-SP
 
+## [E0657](../optimization/native-game-runtime/evidence/iteration-0655/README.md) · 18 декабря, 01:35 МСК
+
+Ведущий на d7a433efb4904ca258fe7dae78998220418464a7 провёл Training. Срез локальных веток от 6b594d1614ed4a4c97b2bbe60f57c3d0d8bcd8ed. M49 8b2c9af0e3c606212174de1da89405c03a5ee500 проверяет терминальный вызов Think. X40 7ec1fa3bcd53331818d04d66c4d4e7de1be7c801 проверяет первую очередь. A38 f0466145d9a231f179a6369d26b5a08dbac513f0 подготовил сравнение 190 слов. На срезе все три дерева чисты. A38 ещё не принят в игровой опыт.
+
 ## [E0656](../optimization/native-game-runtime/evidence/iteration-0654/README.md) · 18 декабря, 00:54 МСК
 
 Ведущий на 537fc954ea4d0aa60ed95e1a3a97f0b9eb76fa4c принял чтение отметок M37, двух пулов M38 и текущего времени X32d. Ветки от 6b594d1614ed4a4c97b2bbe60f57c3d0d8bcd8ed на момент среза

@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 654,
+  "last_completed_development_iteration": 655,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 590,
+    "completed_iterations_since_anchor": 591,
     "next_full_training_window": [
       70,
       72
@@ -3349,6 +3349,177 @@
       "terms": 19,
       "transition_completed": false
     }
+  },
+  "latest_training_pose_observation": {
+    "iteration": 655,
+    "experiment": "E0657",
+    "status": "TRAINING_SEVEN_SERVER_TRANSITIONS_MEASURED_CLIENT_CAPTURE_INCOMPLETE",
+    "base": "E0654",
+    "source_set": {
+      "bytes": 254858,
+      "sha256": "8ada2bd6ea09dcffc0b5b733c68814fe219dd98aa215ea1c48cc2012dc804452"
+    },
+    "observed_source": {
+      "bytes": 254858,
+      "sha256": "80daa633a2ef5313bb4592919dc593716a3cc7344a42388d857096ed8b00d12c"
+    },
+    "internal_game": {
+      "bytes": 4654592,
+      "sha256": "b1a33e784ac408b3c2f716018f23bc3f89a9494eb6a173f0b30a7c1c7a0f4120"
+    },
+    "internal_client": {
+      "bytes": 1239040,
+      "sha256": "4a92bd257e743fd1b78b07cffe27058b406e79824e5912d7d63af1a8c4c68a0d"
+    },
+    "internal_engine": {
+      "bytes": 2094592,
+      "sha256": "ba9da76f41f46e33202ceed1e41fcf36f769672753562d4eb04214a0e95aa7ff"
+    },
+    "abi": [
+      86,
+      61
+    ],
+    "protocol": 61,
+    "evidence": "evidence/iteration-0655/README.md",
+    "active_src_changed": false,
+    "new_live_attempt": true,
+    "full_campaign_attempt": false,
+    "full_training_attempt": false,
+    "stock_objectives": [
+      3,
+      3,
+      3,
+      4
+    ],
+    "actors": 7,
+    "server_rows": 560,
+    "held_targets": 56,
+    "wake_count": 35,
+    "arrival": 104850,
+    "tail": [
+      106850,
+      108450
+    ],
+    "actor_273_restart_observed": false,
+    "client_presentation_accepted": false,
+    "overflow": 1024,
+    "digest_difference_rows": 14,
+    "observed_cost": {
+      "cgame": {
+        "aggregate": {
+          "calls": 2062,
+          "cpu_ms": 4531.25,
+          "done": 2062,
+          "empty_cpu_ms": 0.0,
+          "empty_qpc_ms": 0.0192,
+          "frames": 2062,
+          "kernel_ms": 453.125,
+          "measured_a28_qpc_ms": 20.156,
+          "qpc_ms": 4660.9462,
+          "user_ms": 4078.125,
+          "zero_cpu_windows": 0
+        },
+        "global_15_21": [
+          76195,
+          76195,
+          76195,
+          76195,
+          0,
+          118912434450,
+          20520
+        ],
+        "hz": 10000000,
+        "observations": {
+          "blend": 10548,
+          "blend_input_bones": 1173828,
+          "bones": 1367486,
+          "bytes": 112929772,
+          "copies": 60334,
+          "endpoint": 24023,
+          "entity_admit": 13475,
+          "entity_done": 13475,
+          "hit": 11735,
+          "mode_sum": 0,
+          "new_sample_done": 0,
+          "new_sample_request": 0,
+          "refill": 12288,
+          "shared_request": 0,
+          "skeleton_done": 12288,
+          "skeleton_request": 12288,
+          "submit_done": 13475,
+          "submit_request": 13475,
+          "visual_reuse": 0
+        },
+        "outside": 0,
+        "sha256": "26841a08bf35645ed9e94f9b4f352a8f39a119597cd4c6a90d7164ca11059331",
+        "thread": 264,
+        "windows": 54
+      },
+      "game": {
+        "aggregate": {
+          "calls": 2170,
+          "cpu_ms": 56781.25,
+          "done": 2170,
+          "empty_cpu_ms": 0.0,
+          "empty_qpc_ms": 0.0197,
+          "frames": 2170,
+          "kernel_ms": 3031.25,
+          "measured_a28_qpc_ms": 7.2951,
+          "qpc_ms": 58389.0497,
+          "user_ms": 53750.0,
+          "zero_cpu_windows": 0
+        },
+        "global_15_21": [
+          522858,
+          245029,
+          245029,
+          21469,
+          0,
+          139733961389,
+          0
+        ],
+        "hz": 10000000,
+        "observations": {
+          "apply_pair": 28,
+          "begin": 15085,
+          "bones": 314709,
+          "built_dobj": 0,
+          "clone_bytes": 1229829328,
+          "clone_done": 9848,
+          "clone_request": 9848,
+          "closed_read": 15085,
+          "continuation": 0,
+          "delivered": 1037,
+          "drain": 1037,
+          "entry_bytes": 178781496,
+          "entry_copies": 30213,
+          "frame_math": 3792,
+          "full_tag": 2847,
+          "matrix": 2847,
+          "note_bucket": 863,
+          "plan_dobj": 0,
+          "publish": 15085,
+          "resume_step": 863,
+          "runner": 15085,
+          "set_vm": 4262,
+          "skip_visit": 0,
+          "step": 15969,
+          "tag_request": 2847,
+          "think_body": 0,
+          "think_entry": 15190,
+          "update_vm": 28,
+          "visit": 15190,
+          "weights": 1333,
+          "yield_save": 0
+        },
+        "outside": 0,
+        "sha256": "1c27481fc57da657d8f3143404b619a38df0911882960fe8e2a8db6e6949e1cd",
+        "thread": 264,
+        "windows": 55
+      }
+    },
+    "negative_controls": 309,
+    "next": "A38 raw endpoint comparison and frame and animation stage timings. Preserve Pathfinder E0656 at INIT."
   },
   "latest_placed_entity_tick": {
     "iteration": 654,
