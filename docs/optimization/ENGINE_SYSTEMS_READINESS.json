@@ -146,9 +146,9 @@
     "period": 10,
     "source": "native-game-runtime/evidence/iteration-0632/readiness.py"
   },
-  "iteration": 637,
-  "experiment": "E0639",
-  "development_count": 573,
+  "iteration": 638,
+  "experiment": "E0640",
+  "development_count": 574,
   "inventory_complete": false,
   "src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
   "evidence": {
@@ -312,7 +312,8 @@
     "E0639": "native-game-runtime/evidence/iteration-0637/README.md",
     "E0257": "native-game-runtime/evidence/iteration-0255/README.md",
     "E0336": "native-game-runtime/evidence/iteration-0334/README.md",
-    "E0413": "native-game-runtime/evidence/iteration-0411/README.md"
+    "E0413": "native-game-runtime/evidence/iteration-0411/README.md",
+    "E0640": "native-game-runtime/evidence/iteration-0638/README.md"
   },
   "groups": {
     "server": {
@@ -1592,7 +1593,8 @@
       "evidence": [
         "abi",
         "E0626",
-        "E0631"
+        "E0631",
+        "E0640"
       ],
       "gates": {
         "F": "++--",
@@ -1627,7 +1629,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 632,
+      "last_review": 638,
       "scores": {
         "F": 50,
         "A": 50,
@@ -1735,7 +1737,8 @@
         "campaign",
         "E0598",
         "E0605",
-        "E0631"
+        "E0631",
+        "E0640"
       ],
       "gates": {
         "F": "++--",
@@ -1775,7 +1778,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 632,
+      "last_review": 638,
       "scores": {
         "F": 50,
         "A": 25,
@@ -4062,7 +4065,8 @@
         "stack",
         "E0115",
         "E0602",
-        "E0638"
+        "E0638",
+        "E0640"
       ],
       "gates": {
         "F": "++--",
@@ -4099,7 +4103,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 636,
+      "last_review": 638,
       "scores": {
         "F": 50,
         "A": 25,
@@ -4136,7 +4140,8 @@
         "E0635",
         "E0637",
         "E0638",
-        "E0639"
+        "E0639",
+        "E0640"
       ],
       "gates": {
         "F": "++--",
@@ -4179,7 +4184,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 637,
+      "last_review": 638,
       "scores": {
         "F": 50,
         "A": 50,
@@ -4211,7 +4216,8 @@
         "E0314",
         "E0631",
         "E0634",
-        "E0635"
+        "E0635",
+        "E0640"
       ],
       "gates": {
         "F": "++--",
@@ -4250,7 +4256,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 633,
+      "last_review": 638,
       "scores": {
         "F": 50,
         "A": 50,
@@ -4285,7 +4291,8 @@
         "E0635",
         "E0637",
         "E0638",
-        "E0639"
+        "E0639",
+        "E0640"
       ],
       "gates": {
         "F": "++--",
@@ -4329,7 +4336,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 637,
+      "last_review": 638,
       "scores": {
         "F": 50,
         "A": 50,
@@ -4364,7 +4371,8 @@
         "E0607",
         "E0637",
         "E0638",
-        "E0639"
+        "E0639",
+        "E0640"
       ],
       "gates": {
         "F": "++--",
@@ -4409,7 +4417,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 637,
+      "last_review": 638,
       "scores": {
         "F": 50,
         "A": 25,
@@ -7153,7 +7161,8 @@
         "E0635",
         "E0636",
         "E0637",
-        "E0639"
+        "E0639",
+        "E0640"
       ],
       "gates": {
         "F": "++--",
@@ -7202,7 +7211,7 @@
       "readiness": null,
       "delta_pp": null,
       "last_assessment": 635,
-      "last_review": 637
+      "last_review": 638
     },
     "surface": {
       "name": "Физические материалы · C1Surface14, surfacetype, groundType и wheelSurface",
@@ -7284,8 +7293,8 @@
         "events",
         "values"
       ],
-      "implemented": "R204 проверяет текущее выделение, доставку death, освобождение и повторную выдачу слота. После подтверждённого освобождения снимаются корни полей. Для script_model проверены отложенное освобождение дерева и повтор слота. В Training удаление прошло на штатном пути.",
-      "remaining": "Разобрать удаление связанного предмета и снятие дочерних связей при освобождении, затем повторное использование слота и смену карты. Уход из состояния AI и освобождение конкретных ресурсов оцениваются отдельно.",
+      "implemented": "R204 проверяет текущее выделение, death, освобождение и повторную выдачу слота. После освобождения снимаются корни полей. Проверены отложенное освобождение дерева script_model и штатный путь Training. Отдельный кандидат E0640 различает связанный и отсоединённый сценарный предмет.",
+      "remaining": "Проверить цель в Pathfinder, снятие зависимых связей, повтор слота на карте и смену карты. Уход из состояния AI и освобождение конкретных ресурсов оцениваются отдельно.",
       "blockers": "E0639 дошёл до self.gun_on_ground delete() и вернул отказ транзакции. Целевой слот и точный этап отказа пока не наблюдались.",
       "sources": [
         "../../src/game/gsc_host/g_cod1_entity_delete.inc",
@@ -7298,7 +7307,8 @@
         "E0257",
         "E0336",
         "E0413",
-        "E0639"
+        "E0639",
+        "E0640"
       ],
       "gates": {
         "F": "++--",
@@ -7344,7 +7354,7 @@
       "readiness": null,
       "delta_pp": null,
       "last_assessment": 637,
-      "last_review": 637
+      "last_review": 638
     }
   },
   "goals": {
@@ -8460,6 +8470,23 @@
           }
         }
       }
+    },
+    {
+      "iteration": 638,
+      "experiment": "E0640",
+      "affected": [
+        "entity-lifetime",
+        "entity-link",
+        "vm",
+        "scheduler",
+        "events",
+        "natives",
+        "values",
+        "game",
+        "abi"
+      ],
+      "reason": "Проверено отсоединение предмета в отдельной сборке. Общий критерий освобождения всех типов, штатная интеграция, фактическое продолжение Pathfinder и время кадра остаются открыты. Оценки сохранены.",
+      "changes": {}
     }
   ],
   "last_dependency_review": 632,

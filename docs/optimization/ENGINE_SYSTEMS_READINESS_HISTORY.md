@@ -4,6 +4,14 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0638 · [E0640](native-game-runtime/evidence/iteration-0638/README.md)
+
+Проверено отсоединение предмета в отдельной сборке. Общий критерий освобождения всех типов, штатная интеграция, фактическое продолжение Pathfinder и время кадра остаются открыты. Оценки сохранены.
+
+Затронуты в технической работе — [Жизненный цикл gentity_t · delete, G_FreeEntity и освобождение данных VM](ENGINE_SYSTEMS_READINESS.md#s-entity-lifetime), [Связи сущностей · linkto, unlink и обход дочерних объектов](ENGINE_SYSTEMS_READINESS.md#s-entity-link), [GSC VM · задачи и кадры вызова](ENGINE_SYSTEMS_READINESS.md#s-vm), [GSC · R237, ожидания и продолжение кадра](ENGINE_SYSTEMS_READINESS.md#s-scheduler), [GSC · notify, waittill, endon и полезная нагрузка](ENGINE_SYSTEMS_READINESS.md#s-events), [GSC · встроенные методы и поля объектов](ENGINE_SYSTEMS_READINESS.md#s-natives), [GSC · значения, ссылки и массивы](ENGINE_SYSTEMS_READINESS.md#s-values), [GAME · сущности и жизненный цикл уровня](ENGINE_SYSTEMS_READINESS.md#s-game), [GAME, CGAME, UI · ABI и syscalls](ENGINE_SYSTEMS_READINESS.md#s-abi).
+
+Критерии и оценки не изменились.
+
 ## 0637 · [E0639](native-game-runtime/evidence/iteration-0637/README.md)
 
 В Pathfinder по событию step прочитано нулевое слово, VM получила undefined. Подтверждён первый критерий V для физических материалов. Отправка step_run_dirt сама по себе не доказывает контакт именно с грунтом. Полный путь от геометрии до шага пока не прослежен. После следующего события отказал delete. Жизненный цикл сущности выделен по E0257, E0336 и E0413. Другие оценки сохранены.

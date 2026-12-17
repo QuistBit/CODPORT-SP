@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 637,
+  "last_completed_development_iteration": 638,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 573,
+    "completed_iterations_since_anchor": 574,
     "next_full_training_window": [
       70,
       72
@@ -1989,6 +1989,369 @@
       "team_mask": 262144,
       "tick": 1200
     }
+  },
+  "latest_map_item_retirement": {
+    "iteration": 638,
+    "experiment": "E0640",
+    "status": "MAP_SCRIPT_ITEM_DELETE_AFTER_UNLINK_BOTH_VM_PAIRED",
+    "evidence": "evidence/iteration-0638/README.md",
+    "base": "E0638",
+    "live_origin": "E0639",
+    "source_set": {
+      "bytes": 254733,
+      "sha256": "6fb74944918ae1b01c923f854d99d87d4e5fba7f0acf3b19bbcb7f4f845723a6"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 5715968,
+          "sha256": "61ca09edcf816b33400db9b001a804f2ec6f2201b3d77fbb7cadf9e8b5127df6"
+        },
+        "compiler": {
+          "bytes": 530333,
+          "sha256": "616dd353996bf1a619ea8b46081bdeaddb877e49a23faf9c1dd60b604d027196"
+        },
+        "inherited": {
+          "context.obj": {
+            "bytes": 2270809,
+            "sha256": "675a483c57f6d0bca7fc0938a6d591ebab812120d1da039fa9ee8f204bbbe5ad"
+          },
+          "item.obj": {
+            "bytes": 313075,
+            "sha256": "72ecf86984b97f6152af329d8c1ddac2ec00908423e4788299ca738015813ba2"
+          },
+          "trigger.obj": {
+            "bytes": 233824,
+            "sha256": "c2acfe2ebb448d63f24e8bd6b5c6d0154069d9748c77b38cbc5582df49e6d358"
+          }
+        },
+        "inputs": {
+          "bytes": 74089,
+          "sha256": "7a8acd89586a05ff3a14612cce3dd68e5d72331aaab8d58a73979f25a1fbc2f7"
+        },
+        "local": 458,
+        "log": {
+          "bytes": 75851,
+          "sha256": "856f99d9058f75024c99070c09ae5d7f51beba5f9f80af7db0c9862681bfe1d4"
+        },
+        "warnings": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 2,
+          "C4102": 2070,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        }
+      },
+      "control": {
+        "binary": {
+          "bytes": 4559360,
+          "sha256": "e2ae5d8fdeb6331b93c2907bcfa166a76732864ebd7737e8f894bb1cf23bbf42"
+        },
+        "compiler": {
+          "bytes": 528409,
+          "sha256": "6bc3e578784e54ca31dfb5f00080c1558f85de788337d0b8f0d63f531161f75e"
+        },
+        "inherited": {
+          "context.obj": {
+            "bytes": 702544,
+            "sha256": "4342edf7cd686f96ca2b491bc7571e0156633f055b6b118e86eaeb0148ef5adc"
+          },
+          "item.obj": {
+            "bytes": 89596,
+            "sha256": "eb7e0dafe2f4a1094e5b0af9d2f6e221e446d625c84c3b5aa9123bede6dac9ee"
+          },
+          "trigger.obj": {
+            "bytes": 66885,
+            "sha256": "3e721480df3560932416eb51a95bfe4a02e0d26e99fe6a732fdb7db379b5a4f6"
+          }
+        },
+        "inputs": {
+          "bytes": 74039,
+          "sha256": "262b2c6a33a7137b0542ea12706cfd8f896da2d178dff9417aa3d7cbfc6189ec"
+        },
+        "local": 458,
+        "log": {
+          "bytes": 927,
+          "sha256": "949866c9807dada862ec11808d01b80ffa96e9b52b7cc4fd060ceb42e2d67ea7"
+        },
+        "warnings": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 2,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        }
+      },
+      "legacy": {
+        "binary": {
+          "bytes": 5718016,
+          "sha256": "d9f7fbf37788686bfbb058bec3ad27b99df12d415b3f76c98b3dabbdd34c6fab"
+        },
+        "compiler": {
+          "bytes": 530329,
+          "sha256": "a6e151760c881b24e2dae7b40d5bd38521d4152f63548e5489682286e85a494f"
+        },
+        "inherited": {
+          "context.obj": {
+            "bytes": 2270809,
+            "sha256": "675a483c57f6d0bca7fc0938a6d591ebab812120d1da039fa9ee8f204bbbe5ad"
+          },
+          "item.obj": {
+            "bytes": 313075,
+            "sha256": "72ecf86984b97f6152af329d8c1ddac2ec00908423e4788299ca738015813ba2"
+          },
+          "trigger.obj": {
+            "bytes": 233824,
+            "sha256": "c2acfe2ebb448d63f24e8bd6b5c6d0154069d9748c77b38cbc5582df49e6d358"
+          }
+        },
+        "inputs": {
+          "bytes": 74209,
+          "sha256": "189111698a4b4a5f5e268faf2887880e0df62fe7e7499ab8b891c94148a0bd3a"
+        },
+        "local": 459,
+        "log": {
+          "bytes": 1191,
+          "sha256": "d9cf3f4f46318c1d135d0a13046dd228f3c851ec4fe96a28311c5642237b8c7e"
+        },
+        "warnings": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 2,
+          "C4102": 2070,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        }
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4560896,
+          "sha256": "65c30dcbd20a84bd5821572741556fd76d207c4a1225234d297d50f8c47beba5"
+        },
+        "compiler": {
+          "bytes": 528413,
+          "sha256": "8bc5a6903a69ef30f806f650f5439a0c48fc90c1afa6c32b8fbefa9802727d41"
+        },
+        "inherited": {
+          "context.obj": {
+            "bytes": 702544,
+            "sha256": "4342edf7cd686f96ca2b491bc7571e0156633f055b6b118e86eaeb0148ef5adc"
+          },
+          "item.obj": {
+            "bytes": 89596,
+            "sha256": "eb7e0dafe2f4a1094e5b0af9d2f6e221e446d625c84c3b5aa9123bede6dac9ee"
+          },
+          "trigger.obj": {
+            "bytes": 66885,
+            "sha256": "3e721480df3560932416eb51a95bfe4a02e0d26e99fe6a732fdb7db379b5a4f6"
+          }
+        },
+        "inputs": {
+          "bytes": 74089,
+          "sha256": "7a8acd89586a05ff3a14612cce3dd68e5d72331aaab8d58a73979f25a1fbc2f7"
+        },
+        "local": 458,
+        "log": {
+          "bytes": 75851,
+          "sha256": "856f99d9058f75024c99070c09ae5d7f51beba5f9f80af7db0c9862681bfe1d4"
+        },
+        "warnings": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 2,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        }
+      },
+      "probe": {
+        "binary": {
+          "bytes": 4562944,
+          "sha256": "4b1ececd979358955238cc60837a10d03aba93d7178d1074a6047e6d127051ac"
+        },
+        "compiler": {
+          "bytes": 528409,
+          "sha256": "98da1bc23a6517c93a4ff4441a5941b44e2f6246f81d85db105c4714e1d328f9"
+        },
+        "inherited": {
+          "context.obj": {
+            "bytes": 702544,
+            "sha256": "4342edf7cd686f96ca2b491bc7571e0156633f055b6b118e86eaeb0148ef5adc"
+          },
+          "item.obj": {
+            "bytes": 89596,
+            "sha256": "eb7e0dafe2f4a1094e5b0af9d2f6e221e446d625c84c3b5aa9123bede6dac9ee"
+          },
+          "trigger.obj": {
+            "bytes": 66885,
+            "sha256": "3e721480df3560932416eb51a95bfe4a02e0d26e99fe6a732fdb7db379b5a4f6"
+          }
+        },
+        "inputs": {
+          "bytes": 74209,
+          "sha256": "189111698a4b4a5f5e268faf2887880e0df62fe7e7499ab8b891c94148a0bd3a"
+        },
+        "local": 459,
+        "log": {
+          "bytes": 1191,
+          "sha256": "d9cf3f4f46318c1d135d0a13046dd228f3c851ec4fe96a28311c5642237b8c7e"
+        },
+        "warnings": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 2,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        }
+      },
+      "stock": {
+        "binary": {
+          "bytes": 4559360,
+          "sha256": "16080776b422e1941c0e339e09aa0ac92ae29684c85a1e3ecc9e56300a25e36a"
+        },
+        "compiler": {
+          "bytes": 528413,
+          "sha256": "147580e3aa8876326928fcbb44ad4b7697ab88ffabd6ac366a77451fa8a7d040"
+        },
+        "inherited": {
+          "context.obj": {
+            "bytes": 702544,
+            "sha256": "4342edf7cd686f96ca2b491bc7571e0156633f055b6b118e86eaeb0148ef5adc"
+          },
+          "item.obj": {
+            "bytes": 89596,
+            "sha256": "eb7e0dafe2f4a1094e5b0af9d2f6e221e446d625c84c3b5aa9123bede6dac9ee"
+          },
+          "trigger.obj": {
+            "bytes": 66885,
+            "sha256": "3e721480df3560932416eb51a95bfe4a02e0d26e99fe6a732fdb7db379b5a4f6"
+          }
+        },
+        "inputs": {
+          "bytes": 73919,
+          "sha256": "0cfaa8c406f320b6697f7c33b84ec807717fd8a07ebfad462135dd4863580e19"
+        },
+        "local": 457,
+        "log": {
+          "bytes": 68215,
+          "sha256": "932afac8774363fb8ce394608c68438469a44ec197d73ccf20e61b258545bea9"
+        },
+        "warnings": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 2,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        }
+      }
+    },
+    "observed": {
+      "classes": 26,
+      "committed": 2,
+      "early_refused": 50,
+      "live_attempt": false,
+      "live_game_clock_measured": false,
+      "normal": 468,
+      "previous_failure": {
+        "error": "ERROR: CoD script record lost its current owner",
+        "event": "attach gun left",
+        "event_line": 3021,
+        "line": 3022,
+        "method": "delete",
+        "phase": "event",
+        "script": "maps/_anim.gsc",
+        "script_line": 541,
+        "shutdown": 3026,
+        "slot": 178,
+        "target_slot_observed": false,
+        "terminal": 3024,
+        "text": "[GSC R77] frame failed: line 541: delete transaction refused: R204 delete requires a fresh admitted ordinary entity or exact completed hidden actor prefix owner; death/free failure is terminal [maps/_anim::gun_pickup_left/10791] [maps/_anim::notetrack_wait/10713]",
+        "tick": 21450,
+        "transaction": "R204"
+      },
+      "reused": 6,
+      "variants": 78,
+      "vm_sessions_per_binary": 12,
+      "world_sources": {
+        "src/qcommon/vm.c": {
+          "bytes": 21159,
+          "sha256": "74309f90f35e329d7b0e64a8c39da4f56bf7bc3642c15c9b962af319d5c43c90"
+        },
+        "src/server/sv_cod1_actor_model_apply.inc": {
+          "bytes": 17038,
+          "sha256": "5c59124c43bece5b5189d5621ab972554f1b0ea89eec062e73eb5586cfeac4b9"
+        },
+        "src/server/sv_cod1_dobj.inc": {
+          "bytes": 32272,
+          "sha256": "6355cd1af080a23a63bda2fa18feb3f8ac50cfb2a6d1296714761f85ef1a780e"
+        },
+        "src/server/sv_cod1_dobj_query.inc": {
+          "bytes": 12725,
+          "sha256": "b62886a55bf8d16a247fe37313f4e11bbea9b0233dda81b8c09598b3c65219a0"
+        },
+        "src/server/sv_cod1_precache.inc": {
+          "bytes": 7930,
+          "sha256": "6741ccbed00258440f86cf4535cb27df02836da7f578cb1a433124ac640ed4bf"
+        },
+        "src/server/sv_cod1_spatial.inc": {
+          "bytes": 28324,
+          "sha256": "c30fc95ec114ae281a1a65b08d773d0b989fb78aba000bb9a0d524d182771987"
+        },
+        "src/server/sv_game.c": {
+          "bytes": 41810,
+          "sha256": "3e517e6cada38410b609c721ad850b030a72e0cad6a7beaa0ad124ff8ace0634"
+        },
+        "src/server/sv_world.c": {
+          "bytes": 23456,
+          "sha256": "00602e0ad70f9f94315d49c810cb8c1ee345501ba7e92561f7d08433d6fcfef3"
+        }
+      }
+    },
+    "internal_game": {
+      "bytes": 4628992,
+      "sha256": "9bd729ac10e16e96c7d37d87a73a22f46133bbdda743df2d13b6683642300c68"
+    },
+    "internal_client": {
+      "bytes": 1226240,
+      "sha256": "3e9fbe50f962ad31582b5317cba73eea6986394dc8c7cdce87c23492c6ac0d43"
+    },
+    "internal_engine": {
+      "bytes": 2092032,
+      "sha256": "dd060423c319eb6e3ef60d50c611da4b9acee2887479e1cedffeb249414d8930"
+    },
+    "abi": [
+      86,
+      61
+    ],
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53906,
+        "sha256": "d9a21d49914cb041b226c0cd4d3f22ec18c6cde85a3df5b4ef0ab529aa1ceb13"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53906,
+        "sha256": "d9a21d49914cb041b226c0cd4d3f22ec18c6cde85a3df5b4ef0ab529aa1ceb13"
+      }
+    },
+    "reuse": "Rebuilt 5 units with 55 unchanged GAME objects. Verified 56 peers and three inherited objects per test.",
+    "controlled": "468 prior refusals. Both candidate builds completed all 468 normal cases and matched on 52 interventions. Both VMs continued in all 12 cases per build.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": false,
+    "pathfinder_main": false,
+    "next": "Identify actual R204 target, parent, generation, unlink and continuation in Pathfinder."
   },
   "latest_map_ground_type": {
     "iteration": 636,

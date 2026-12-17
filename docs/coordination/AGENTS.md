@@ -1,5 +1,17 @@
 # Параллельное восстановление CODPORT-SP
 
+## [E0640](../optimization/native-game-runtime/evidence/iteration-0638/README.md) · 17 декабря, 17:11 МСК
+
+Ведущий продолжает C01 от b695020c в optimization/native-game-runtime. Три специалиста закончили поручения. Сверены чистые рабочие деревья и десять локальных коммитов от 6b594d16. Интеграции пока нет.
+
+| Ветка | Каталог | Завершено | Вершина | Ожидается |
+|---|---|---|---|---|
+| optimization/sp-audio-loop | sp-audio | A01–A04 | de662fdffd882f4bc136a64e7eecd0d47c039adc | Источник 178 и парная сборка |
+| optimization/sp-actor-goals | sp-goals | M01–M03 | ea9df5d8738cb06bfe52eb30cb5671d7909d3f9e | Think, момент goal и исполнение подписчика |
+| optimization/sp-xanim-events | sp-xanim | X01–X03 | 6cec3d7b82a3298bdaff6fd6a4798387241a9381 | Оба end и передача позы |
+
+### Предыдущая запись E0639
+
 Рабочая платформа Windows x86. Ведущий ведёт ветку `optimization/native-game-runtime`, общий mutex, очередь сборок, игровые сеансы, [технический журнал](../optimization/native-game-runtime/STATE.md) и [готовность движка](../optimization/ENGINE_SYSTEMS_READINESS.md). Работу распределяет текущий Persistent-чат. У специалистов отдельные локальные ветки и связанные Git worktree. Их процессы работают в пределах сессии по конкретным поручениям. Нового расписания нет.
 
 ## Правила передачи
