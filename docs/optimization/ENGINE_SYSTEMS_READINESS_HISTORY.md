@@ -4,6 +4,15 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0643 · [E0645](native-game-runtime/evidence/iteration-0643/README.md)
+
+В контролируемом GAME после результата 1 при POP9 тот же внешний Think вошёл в 4. Подтверждена прямая зависимость state от route. Найдено расхождение времени обновления rawGoal в E0643. Фактический маршрут 178, принятый MAIN и исполнение новой задачи в игре не подтверждены. Прежние баллы относятся к уже проверенным участкам. Новых оснований для изменения оценок нет.
+
+Затронуты в технической работе — [NPC AI · стек состояний и контроллеры](ENGINE_SYSTEMS_READINESS.md#s-state), [NPC AI · Think и порядок обработки](ENGINE_SYSTEMS_READINESS.md#s-think), [Sentient · состояние, команды и память](ENGINE_SYSTEMS_READINESS.md#s-sentient), [PathNodes · граф, видимость и связи](ENGINE_SYSTEMS_READINESS.md#s-nodes), [Навигация · поиск пути и цель](ENGINE_SYSTEMS_READINESS.md#s-route), [Передвижение и физика NPC](ENGINE_SYSTEMS_READINESS.md#s-motion), [Сценарная анимация · animscripted и MAIN](ENGINE_SYSTEMS_READINESS.md#s-scripted), [GSC VM · задачи и кадры вызова](ENGINE_SYSTEMS_READINESS.md#s-vm).
+
+**NPC AI · стек состояний и контроллеры**
+- `dependencies` `["think", "sentient"]` → `["think", "sentient", "route"]`
+
 ## 0642 · [E0644](native-game-runtime/evidence/iteration-0642/README.md)
 
 В Pathfinder прослежены две команды одной задачи, завершение записи, сохранение MAIN и возврат в состояние 4. Следующий вызов остановлен до префикса. Дальняя цель осталась без пути. Это новый участок того же перехода, повторное подтверждение полного контракта в другом контексте ещё требуется. Оценки не изменились.
