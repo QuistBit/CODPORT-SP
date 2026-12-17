@@ -1,0 +1,3818 @@
+{
+  "active_src": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "candidate_build": "iteration-0653",
+  "checks": {
+    "mesa_inputs_unchanged": true,
+    "original_assets_unchanged": true,
+    "original_runtime_unchanged": true,
+    "runtime_unchanged": true,
+    "steam_inputs_unchanged": true
+  },
+  "complete_mission": false,
+  "deadline_seconds": 900,
+  "diagnostic_output": 114,
+  "experiment": "E0655",
+  "failed": {
+    "branch": "FoleyPrivateQueuedController",
+    "clock": 473,
+    "error": "ERROR: CoD script record lost its current owner",
+    "exact_predicate": true,
+    "guard": "a->scriptedController.resumed4",
+    "line": 2615,
+    "phase": "readiness",
+    "reason_line": 2616,
+    "shutdown": 2620,
+    "slot": 178,
+    "terminal": 2618,
+    "text": "[Campaign] map Actor controller refused:",
+    "tick": 24800
+  },
+  "first_failure_changed": false,
+  "full_transition": false,
+  "maps": [
+    "pathfinder"
+  ],
+  "module_observations": [
+    [
+      "cgamex86.dll",
+      "qagamex86.dll",
+      "uix86.dll"
+    ],
+    [
+      "cgamex86.dll",
+      "qagamex86.dll",
+      "uix86.dll"
+    ],
+    [
+      "cgamex86.dll",
+      "qagamex86.dll",
+      "uix86.dll"
+    ],
+    [
+      "cgamex86.dll",
+      "qagamex86.dll",
+      "uix86.dll"
+    ],
+    [
+      "cgamex86.dll",
+      "qagamex86.dll",
+      "uix86.dll"
+    ],
+    [
+      "cgamex86.dll",
+      "qagamex86.dll",
+      "uix86.dll"
+    ],
+    [
+      "cgamex86.dll",
+      "qagamex86.dll",
+      "uix86.dll"
+    ]
+  ],
+  "natural_entry_before": true,
+  "observations": {
+    "first_visible": {
+      "ambient": {
+        "line": 2322,
+        "observed_ms": 212583
+      },
+      "button": {
+        "line": 2318,
+        "observed_ms": 209565
+      },
+      "cg_loop": {
+        "line": 2380,
+        "observed_ms": 223682
+      },
+      "cgame": {
+        "line": 2060,
+        "observed_ms": 29334
+      },
+      "decision": {
+        "line": 2114,
+        "observed_ms": 201992
+      },
+      "entity": {
+        "line": 2117,
+        "observed_ms": 203007
+      },
+      "entry": {
+        "line": 2126,
+        "observed_ms": 203007
+      },
+      "fields": {
+        "line": 2063,
+        "observed_ms": 30342
+      },
+      "game_loop": {
+        "line": 2377,
+        "observed_ms": 223682
+      },
+      "late": {
+        "line": 2064,
+        "observed_ms": 119212
+      },
+      "main": {
+        "line": 2105,
+        "observed_ms": 201992
+      },
+      "map": {
+        "line": 2084,
+        "observed_ms": 119718
+      },
+      "pose": {
+        "line": 2106,
+        "observed_ms": 201992
+      },
+      "rank": {
+        "line": 2112,
+        "observed_ms": 201992
+      },
+      "refuse": {
+        "line": 2615,
+        "observed_ms": 254445
+      },
+      "result": {
+        "line": 2115,
+        "observed_ms": 201992
+      },
+      "retire": {
+        "line": 2575,
+        "observed_ms": 241859
+      },
+      "sample": {
+        "line": 2379,
+        "observed_ms": 223682
+      },
+      "sample_row": {
+        "line": 2110,
+        "observed_ms": 201992
+      },
+      "scene": {
+        "line": 2321,
+        "observed_ms": 209565
+      },
+      "shutdown": {
+        "line": 2620,
+        "observed_ms": 254445
+      },
+      "stop": {
+        "line": 2574,
+        "observed_ms": 241859
+      },
+      "suppression": {
+        "line": 2113,
+        "observed_ms": 201992
+      },
+      "trigger": {
+        "line": 2373,
+        "observed_ms": 222677
+      }
+    },
+    "game_cpu": false,
+    "graph_interval_ms": {
+      "maximum": 89366,
+      "minimum": 88356
+    },
+    "scope": "First sightings in the flushed local log at half-second intervals, including scheduling and output latency."
+  },
+  "observed_source": {
+    "bytes": 254858,
+    "sha256": "5f5e9d36c0cb30bb283c9de9f8e2622a20460da490eaeea0c6328c8082c7c024"
+  },
+  "observer_cgame_module_observed": true,
+  "original_roots": {
+    "maps/pathfinder.gsc": "7d42c29df4d94e5801984a5c0bf31f039bf31c03145d6e120b21a4164a36a984",
+    "maps/training.gsc": "bb86a2a21f3fa39c8e53ecc59d47c099095a719aa11e59c56d7f87eb24170315",
+    "maps/us_intro.gsc": "1222726988daba6ecf3847db961a51f5241211ed62daac593ec2f7a40834c894"
+  },
+  "parent": "0bc693d9026399e2ebd2b127e6d350ce20af921a",
+  "pathfinder": {
+    "ambience_refused": [],
+    "client_observer": {
+      "bytes": 74004,
+      "sha256": "31ca5d69fefbb51db0b0fe2baa3d2ec06958b6498876407792eec9d3462803ed"
+    },
+    "comparison_with_retail": false,
+    "complete_pathfinder": false,
+    "controller": {
+      "active_selection_observed": false,
+      "first_post_resume_think_completed": false,
+      "modeled_stop_only": true,
+      "prior_frame_visit": true,
+      "refusal": {
+        "done": "1",
+        "due": "1150",
+        "entered": "1",
+        "frame": "473",
+        "game": "492",
+        "invalid": "0",
+        "line": 2615,
+        "queued": "0",
+        "ready": "-1",
+        "resumed": "1",
+        "selection": "3",
+        "serial": "1",
+        "slot": "178",
+        "src": "4",
+        "state": "4",
+        "t": "24800",
+        "top": "0"
+      }
+    },
+    "exact_assignment_traced_in_live_run": false,
+    "field_preparation": 2063,
+    "first_client_delay": 1250,
+    "first_ground": 8400,
+    "first_observation": {
+      "angle_copy": 65.994873046875,
+      "distance_squared": 3170727.25,
+      "dot": -1669.8087505897565,
+      "earliest_eligible_frame_known": false,
+      "fog": 154256400.0,
+      "fov": 0.009999999776482582,
+      "limit": 67108864.0,
+      "order": [
+        "pose",
+        "body",
+        "pose",
+        "body",
+        "sample",
+        "eye",
+        "rank",
+        "suppression",
+        "shadow",
+        "result",
+        "clock",
+        "entity",
+        "motion",
+        "angles",
+        "entity",
+        "entity",
+        "entity",
+        "motion",
+        "angles",
+        "visit",
+        "entry",
+        "refused"
+      ],
+      "query_required": false,
+      "raw_yaw": 66.0,
+      "rows": {
+        "angles": [
+          {
+            "at": "1",
+            "copy": "4283fd60",
+            "desired": "1,00000000",
+            "goal": "42840000",
+            "line": 2119,
+            "native": "42840000,42840000",
+            "origin": "233,1127,5.36766052",
+            "slot": "178",
+            "trBase": "233,1127,5.36766052",
+            "yaw": "42840000,42840000"
+          },
+          {
+            "at": "4",
+            "copy": "4283fd60",
+            "desired": "1,00000000",
+            "goal": "42840000",
+            "line": 2124,
+            "native": "42840000,42840000",
+            "origin": "233,1127,5.36766052",
+            "slot": "178",
+            "trBase": "233,1127,5.36766052",
+            "yaw": "42840000,42840000"
+          }
+        ],
+        "body": [
+          {
+            "bones": "0",
+            "cache": "0,0,0",
+            "current": "2",
+            "declared": "110",
+            "entries": "2",
+            "full": "2",
+            "head": "-1",
+            "line": 2107,
+            "match": "0",
+            "models": "6,6",
+            "post": "0",
+            "skipped": "0",
+            "slot": "178",
+            "t": "1200"
+          },
+          {
+            "bones": "110",
+            "cache": "0,0,0",
+            "current": "3",
+            "declared": "110",
+            "entries": "3",
+            "full": "3",
+            "head": "32",
+            "line": 2109,
+            "match": "1",
+            "models": "6,6",
+            "post": "1",
+            "skipped": "0",
+            "slot": "178",
+            "t": "1200"
+          }
+        ],
+        "clock": [
+          {
+            "at": "0",
+            "bucket": "50",
+            "count": "3",
+            "frame": "1",
+            "host": "50",
+            "line": 2116,
+            "slot": "178",
+            "stable": "1",
+            "t": "1200",
+            "taken": "1"
+          }
+        ],
+        "entity": [
+          {
+            "ai": "1",
+            "at": "1",
+            "due": "1150",
+            "entities": "1",
+            "entity": "178",
+            "fn": "0",
+            "handle": "516",
+            "handler": "2",
+            "line": 2117,
+            "mod": "1",
+            "next": "0",
+            "outer": "178",
+            "phase": "0",
+            "route": "0",
+            "slot": "178",
+            "stale": "0",
+            "t": "1200",
+            "time": "1200"
+          },
+          {
+            "ai": "1",
+            "at": "2",
+            "due": "1150",
+            "entities": "1",
+            "entity": "178",
+            "fn": "0",
+            "handle": "516",
+            "handler": "2",
+            "line": 2120,
+            "mod": "1",
+            "next": "0",
+            "outer": "178",
+            "phase": "0",
+            "route": "0",
+            "slot": "178",
+            "stale": "0",
+            "t": "1200",
+            "time": "1200"
+          },
+          {
+            "ai": "1",
+            "at": "3",
+            "due": "1150",
+            "entities": "1",
+            "entity": "178",
+            "fn": "0",
+            "handle": "516",
+            "handler": "2",
+            "line": 2121,
+            "mod": "1",
+            "next": "0",
+            "outer": "178",
+            "phase": "0",
+            "route": "0",
+            "slot": "178",
+            "stale": "0",
+            "t": "1200",
+            "time": "1200"
+          },
+          {
+            "ai": "1",
+            "at": "4",
+            "due": "1150",
+            "entities": "1",
+            "entity": "178",
+            "fn": "0",
+            "handle": "516",
+            "handler": "2",
+            "line": 2122,
+            "mod": "1",
+            "next": "0",
+            "outer": "178",
+            "phase": "0",
+            "route": "0",
+            "slot": "178",
+            "stale": "0",
+            "t": "1200",
+            "time": "1200"
+          }
+        ],
+        "entry": [
+          {
+            "active": "0,0",
+            "aiOff": "0",
+            "cell10": "10",
+            "due": "1150",
+            "flags": "28000",
+            "handler": "2",
+            "health": "1",
+            "init": "0,1",
+            "kind": "11",
+            "line": 2126,
+            "parent": "4294967295",
+            "phase": "0",
+            "role": "1",
+            "route": "0",
+            "same": "1",
+            "slot": "178"
+          }
+        ],
+        "eye": [
+          {
+            "body": "233,1127,5.36766052",
+            "end": "-981.588501,-162.496033,-131.971283",
+            "eye": "232.110703,1125.00281,68.049408",
+            "forward": "0.406680763,0.913570285,0",
+            "height": "36",
+            "lean": "0",
+            "line": 2111,
+            "player": "-981.588501,-162.496033,-167.971283",
+            "ps": "1",
+            "slot": "178"
+          }
+        ],
+        "motion": [
+          {
+            "at": "1",
+            "b16": "0",
+            "b17": "0",
+            "b27": "0",
+            "b65": "0",
+            "cell120": "1",
+            "cell134": "0",
+            "flags": "28000",
+            "ground": "2046,1,1023",
+            "hit": "2047",
+            "init": "1,1",
+            "line": 2118,
+            "path": "0",
+            "request": "00000000,00000000,00000000",
+            "slot": "178",
+            "t": "1200",
+            "velocity": "00000000,00000000,00000000"
+          },
+          {
+            "at": "4",
+            "b16": "0",
+            "b17": "0",
+            "b27": "0",
+            "b65": "0",
+            "cell120": "1",
+            "cell134": "0",
+            "flags": "28000",
+            "ground": "2046,1,1023",
+            "hit": "2047",
+            "init": "1,1",
+            "line": 2123,
+            "path": "0",
+            "request": "00000000,00000000,00000000",
+            "slot": "178",
+            "t": "1200",
+            "velocity": "00000000,00000000,00000000"
+          }
+        ],
+        "pose": [
+          {
+            "equal": "1",
+            "first": "0,4",
+            "graph": "5,5",
+            "leaves": "0,0",
+            "line": 2106,
+            "live": "2",
+            "native": "0,0",
+            "nodes": "2,2",
+            "ok": "1,1",
+            "post": "0",
+            "slot": "178",
+            "t": "1200",
+            "tree": "2,2",
+            "weights": "3f800000,3f800000"
+          },
+          {
+            "equal": "1",
+            "first": "0,4",
+            "graph": "5,5",
+            "leaves": "0,0",
+            "line": 2108,
+            "live": "2",
+            "native": "0,0",
+            "nodes": "2,2",
+            "ok": "1,1",
+            "post": "1",
+            "slot": "178",
+            "t": "1200",
+            "tree": "2,2",
+            "weights": "3f800000,3f800000"
+          }
+        ],
+        "rank": [
+          {
+            "attackers": "2",
+            "chosen": "0",
+            "delayed": "1",
+            "far": "67108864",
+            "fog": "154256400",
+            "fov": "0.00999999978",
+            "hit": "0",
+            "issued": "0",
+            "line": 2112,
+            "previous": "0",
+            "queries": "0",
+            "score": "-2147483647",
+            "slot": "178",
+            "stamp": "1200",
+            "stored": "0",
+            "threshold": "0.5",
+            "value": "00000000",
+            "visible": "0"
+          }
+        ],
+        "refused": [
+          {
+            "done": "1",
+            "due": "1150",
+            "entered": "1",
+            "frame": "473",
+            "game": "492",
+            "invalid": "0",
+            "line": 2615,
+            "queued": "0",
+            "ready": "-1",
+            "resumed": "1",
+            "selection": "3",
+            "serial": "1",
+            "slot": "178",
+            "src": "4",
+            "state": "4",
+            "t": "24800",
+            "top": "0"
+          }
+        ],
+        "result": [
+          {
+            "held": "1",
+            "line": 2115,
+            "ok": "1",
+            "reason": "-",
+            "slot": "178",
+            "t": "1200"
+          }
+        ],
+        "sample": [
+          {
+            "actor": "0",
+            "birth": "1",
+            "epoch": "1",
+            "f0": "0,0",
+            "frame": "20",
+            "life": "1",
+            "line": 2110,
+            "ok": "1",
+            "poses": "1,1,1",
+            "same": "1,1,1,1,1",
+            "serial": "1",
+            "si": "0",
+            "slot": "178",
+            "t": "1200",
+            "tBirth": "1",
+            "tSerial": "2",
+            "target": "0",
+            "ti": "1"
+          }
+        ],
+        "shadow": [
+          {
+            "conditionalStop": "1",
+            "flag78f": "1",
+            "fx": "21c",
+            "grant": "0",
+            "issued": "0",
+            "line": 2114,
+            "new30": "0",
+            "old30": "0",
+            "passed": "0",
+            "peers": "2",
+            "slot": "178",
+            "target": "0",
+            "ti": "1",
+            "to58": "0",
+            "turret": "0"
+          }
+        ],
+        "suppression": [
+          {
+            "changed": "0",
+            "expired": "f",
+            "friendly": "0,0,0,0",
+            "from58": "0",
+            "line": 2113,
+            "post58": "0",
+            "si": "0",
+            "since": "0,0,0,0",
+            "slot": "178",
+            "t": "1200",
+            "wait": "0"
+          }
+        ],
+        "visit": [
+          {
+            "aiKnown": "0",
+            "birth": "1",
+            "duplicate": "0",
+            "epoch": "1",
+            "frame": "20",
+            "generation": "1",
+            "grant": "0",
+            "line": 2125,
+            "outer": "178",
+            "post": "0",
+            "pre": "0",
+            "prior": "19,1,0",
+            "role": "1",
+            "serial": "1",
+            "slot": "178",
+            "stable": "1",
+            "t": "1200",
+            "visit": "178"
+          }
+        ]
+      },
+      "sight_published": false,
+      "think_called": false
+    },
+    "fx_refusals": 14,
+    "ground_samples": 57,
+    "initial_sample": {
+      "line": 2379,
+      "time": 8195
+    },
+    "input_tested": false,
+    "last_client_delay": 23550,
+    "last_ground": 24700,
+    "late_owners_line": 2064,
+    "level_script": 2084,
+    "loader": {
+      "bytes": 45878,
+      "sha256": "b80902856e2e266fc7eecb9b7f5edcf2a7e3f0ed1ec3d22def8f454157e2daff"
+    },
+    "loader_first": 2067,
+    "loader_last": 2083,
+    "loader_star_size": 6,
+    "loop_retirement": {
+      "ack": {
+        "a": 1,
+        "c": 1,
+        "e": 2,
+        "f": 220,
+        "g": 1,
+        "id": 178,
+        "inc": 3,
+        "j": 3,
+        "line": 2578,
+        "live": 0,
+        "lost": 0,
+        "n": 128,
+        "s": 8,
+        "t": 18173,
+        "tag": "ACK",
+        "total": 3,
+        "x": 10,
+        "y": 0
+      },
+      "audible_output": "UNVERIFIED",
+      "counts": {
+        "A06 CG": {
+          "ACK": 4,
+          "COMPARE": 2,
+          "QUEUE": 4,
+          "REFRESH": 114,
+          "STOP": 1,
+          "UPDATE": 3
+        },
+        "A06 G": {
+          "COMMIT": 2,
+          "PRIOR": 3,
+          "REPLY": 4,
+          "REPORT": 4,
+          "SEND": 4
+        }
+      },
+      "delivery_through_reply": true,
+      "direct": {
+        "active": "1",
+        "audible": "1",
+        "gen": "1",
+        "line": 2574,
+        "newer": "1",
+        "ok": "1",
+        "owner": "178",
+        "time": "18173"
+      },
+      "frames": [
+        103,
+        220
+      ],
+      "live": [
+        5,
+        6,
+        7
+      ],
+      "mixer_observed": false,
+      "report": {
+        "a": 1,
+        "c": 1,
+        "e": 2,
+        "f": 3,
+        "g": 1,
+        "id": 178,
+        "inc": 2,
+        "j": 2,
+        "line": 2581,
+        "live": 0,
+        "lost": 0,
+        "n": 17,
+        "s": 8,
+        "t": 18400,
+        "tag": "REPORT",
+        "total": 2,
+        "x": 8,
+        "y": 1
+      },
+      "retirement": {
+        "active": "0",
+        "audible": "0",
+        "gen": "1",
+        "line": 2575,
+        "owner": "178",
+        "state": "1",
+        "time": "18173"
+      },
+      "sequence_sha256": "d81d87ddc5f0387490369bdd3cf9f6ed7dfcb4de9bf889c25aadd002ab139d30",
+      "stop": 8,
+      "stop_request": {
+        "a": 1,
+        "c": 2,
+        "e": 2,
+        "f": 3,
+        "g": 1,
+        "id": 178,
+        "inc": 2,
+        "j": 3,
+        "line": 2573,
+        "live": 0,
+        "lost": 0,
+        "n": 15,
+        "s": 8,
+        "t": 18200,
+        "tag": "SEND",
+        "total": 3,
+        "x": 8,
+        "y": 3
+      }
+    },
+    "objective": "PATHFINDER_OBJ0",
+    "old_failure_reached": false,
+    "opening_ambient": {
+      "alias": "ambient_pathfinder_quiet",
+      "fade": 750,
+      "gain": 0.5,
+      "line": 2322,
+      "loop": 1,
+      "time": 2600
+    },
+    "ordered": [
+      253,
+      260,
+      1096,
+      1098,
+      1099,
+      1100,
+      1101,
+      1266,
+      2060,
+      2066
+    ],
+    "ordinals": 782,
+    "original_controller_inits": [
+      [
+        2100,
+        536,
+        50,
+        928
+      ],
+      [
+        2101,
+        537,
+        1,
+        919
+      ],
+      [
+        2127,
+        536,
+        50,
+        927
+      ],
+      [
+        2128,
+        537,
+        1,
+        918
+      ],
+      [
+        2346,
+        536,
+        50,
+        928
+      ],
+      [
+        2347,
+        537,
+        1,
+        919
+      ],
+      [
+        2351,
+        536,
+        50,
+        928
+      ],
+      [
+        2352,
+        537,
+        1,
+        919
+      ],
+      [
+        2356,
+        536,
+        50,
+        928
+      ],
+      [
+        2357,
+        537,
+        1,
+        919
+      ],
+      [
+        2361,
+        536,
+        50,
+        927
+      ],
+      [
+        2362,
+        537,
+        1,
+        918
+      ],
+      [
+        2375,
+        178,
+        1,
+        914
+      ],
+      [
+        2420,
+        536,
+        50,
+        928
+      ],
+      [
+        2421,
+        537,
+        1,
+        919
+      ],
+      [
+        2433,
+        536,
+        50,
+        928
+      ],
+      [
+        2434,
+        537,
+        1,
+        919
+      ],
+      [
+        2446,
+        536,
+        50,
+        928
+      ],
+      [
+        2447,
+        537,
+        1,
+        919
+      ],
+      [
+        2460,
+        536,
+        50,
+        927
+      ],
+      [
+        2461,
+        537,
+        1,
+        918
+      ],
+      [
+        2504,
+        536,
+        50,
+        928
+      ],
+      [
+        2505,
+        537,
+        1,
+        919
+      ],
+      [
+        2516,
+        536,
+        50,
+        927
+      ],
+      [
+        2517,
+        537,
+        1,
+        918
+      ],
+      [
+        2564,
+        536,
+        50,
+        928
+      ],
+      [
+        2565,
+        537,
+        1,
+        919
+      ],
+      [
+        2570,
+        178,
+        1,
+        913
+      ],
+      [
+        2582,
+        536,
+        50,
+        928
+      ],
+      [
+        2583,
+        537,
+        1,
+        919
+      ],
+      [
+        2587,
+        536,
+        50,
+        927
+      ],
+      [
+        2588,
+        537,
+        1,
+        918
+      ],
+      [
+        2596,
+        178,
+        1,
+        912
+      ],
+      [
+        2600,
+        536,
+        50,
+        928
+      ],
+      [
+        2601,
+        537,
+        1,
+        919
+      ],
+      [
+        2605,
+        536,
+        50,
+        927
+      ],
+      [
+        2606,
+        537,
+        1,
+        918
+      ]
+    ],
+    "owners_dynamic_links_traces_blocked_tick": [
+      536,
+      3,
+      5655,
+      16965,
+      20,
+      1150
+    ],
+    "pixels_read_back": false,
+    "placed_return": 2065,
+    "player_transitions": [
+      {
+        "blocked": 1,
+        "ground": 1023,
+        "line": 2321,
+        "link": 1,
+        "mode": 0,
+        "snapshot": 2400
+      },
+      {
+        "blocked": 0,
+        "ground": 1023,
+        "line": 2344,
+        "link": 1,
+        "mode": 0,
+        "snapshot": 4200
+      },
+      {
+        "blocked": 0,
+        "ground": 1023,
+        "line": 2383,
+        "link": 0,
+        "mode": 0,
+        "snapshot": 8000
+      },
+      {
+        "blocked": 0,
+        "ground": 1022,
+        "line": 2394,
+        "link": 0,
+        "mode": 0,
+        "snapshot": 8400
+      }
+    ],
+    "post_draw": [
+      {
+        "cmd": 1200,
+        "flight": 0,
+        "fog": 1,
+        "frame": 1,
+        "ground": 1023,
+        "ignore": 1,
+        "key": 1,
+        "line": 2321,
+        "link": 1,
+        "n": 1,
+        "org": 1,
+        "player": [
+          -981.589,
+          -162.496,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 2400,
+        "state": 4,
+        "time": 2400,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 1400,
+        "flight": 0,
+        "fog": 1,
+        "frame": 2,
+        "ground": 1023,
+        "ignore": 1,
+        "key": 1,
+        "line": 2323,
+        "link": 1,
+        "n": 2,
+        "org": 1,
+        "player": [
+          -981.589,
+          -162.496,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 2600,
+        "state": 4,
+        "time": 2600,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 2600,
+        "flight": 0,
+        "fog": 1,
+        "frame": 4,
+        "ground": 1023,
+        "ignore": 1,
+        "key": 1,
+        "line": 2324,
+        "link": 1,
+        "n": 3,
+        "org": 1,
+        "player": [
+          -981.589,
+          -162.496,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 2750,
+        "state": 4,
+        "time": 2750,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 2750,
+        "flight": 0,
+        "fog": 1,
+        "frame": 6,
+        "ground": 1023,
+        "ignore": 1,
+        "key": 1,
+        "line": 2325,
+        "link": 1,
+        "n": 4,
+        "org": 1,
+        "player": [
+          -981.589,
+          -162.496,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 2800,
+        "state": 4,
+        "time": 2838,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 2794,
+        "flight": 0,
+        "fog": 1,
+        "frame": 7,
+        "ground": 1023,
+        "ignore": 1,
+        "key": 1,
+        "line": 2326,
+        "link": 1,
+        "n": 5,
+        "org": 1,
+        "player": [
+          -981.589,
+          -162.496,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 2850,
+        "state": 4,
+        "time": 2869,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 2838,
+        "flight": 0,
+        "fog": 1,
+        "frame": 8,
+        "ground": 1023,
+        "ignore": 1,
+        "key": 1,
+        "line": 2328,
+        "link": 1,
+        "n": 6,
+        "org": 1,
+        "player": [
+          -1396.315,
+          -190.027,
+          2884.997
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 3000,
+        "state": 4,
+        "time": 3016,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 2869,
+        "flight": 0,
+        "fog": 1,
+        "frame": 9,
+        "ground": 1023,
+        "ignore": 1,
+        "key": 1,
+        "line": 2329,
+        "link": 1,
+        "n": 7,
+        "org": 1,
+        "player": [
+          -1343.302,
+          -201.747,
+          2637.412
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 3200,
+        "state": 4,
+        "time": 3214,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 3016,
+        "flight": 0,
+        "fog": 1,
+        "frame": 11,
+        "ground": 1023,
+        "ignore": 1,
+        "key": 1,
+        "line": 2330,
+        "link": 1,
+        "n": 8,
+        "org": 1,
+        "player": [
+          -1320.086,
+          -201.878,
+          2515.59
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 3300,
+        "state": 4,
+        "time": 3334,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 3296,
+        "flight": 0,
+        "fog": 1,
+        "frame": 12,
+        "ground": 1023,
+        "ignore": 1,
+        "key": 1,
+        "line": 2331,
+        "link": 1,
+        "n": 9,
+        "org": 1,
+        "player": [
+          -1308.36,
+          -201.797,
+          2454.744
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 3350,
+        "state": 4,
+        "time": 3368,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 3368,
+        "flight": 0,
+        "fog": 1,
+        "frame": 14,
+        "ground": 1023,
+        "ignore": 1,
+        "key": 1,
+        "line": 2332,
+        "link": 1,
+        "n": 10,
+        "org": 1,
+        "player": [
+          -1296.464,
+          -201.68,
+          2393.912
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 3400,
+        "state": 4,
+        "time": 3418,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 3418,
+        "flight": 0,
+        "fog": 1,
+        "frame": 16,
+        "ground": 1023,
+        "ignore": 1,
+        "key": 1,
+        "line": 2333,
+        "link": 1,
+        "n": 11,
+        "org": 1,
+        "player": [
+          -1284.496,
+          -201.546,
+          2333.088
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 3450,
+        "state": 4,
+        "time": 3473,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 3437,
+        "flight": 0,
+        "fog": 1,
+        "frame": 18,
+        "ground": 1023,
+        "ignore": 1,
+        "key": 1,
+        "line": 2334,
+        "link": 1,
+        "n": 12,
+        "org": 1,
+        "player": [
+          -1272.457,
+          -201.38,
+          2272.28
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 3500,
+        "state": 4,
+        "time": 3541,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 3494,
+        "flight": 0,
+        "fog": 1,
+        "frame": 19,
+        "ground": 1023,
+        "ignore": 1,
+        "key": 1,
+        "line": 2335,
+        "link": 1,
+        "n": 13,
+        "org": 1,
+        "player": [
+          -1260.417,
+          -201.213,
+          2211.471
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 3550,
+        "state": 4,
+        "time": 3574,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 3541,
+        "flight": 0,
+        "fog": 1,
+        "frame": 21,
+        "ground": 1023,
+        "ignore": 1,
+        "key": 1,
+        "line": 2336,
+        "link": 1,
+        "n": 14,
+        "org": 1,
+        "player": [
+          -1248.407,
+          -201.041,
+          2150.666
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 3600,
+        "state": 4,
+        "time": 3630,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 3597,
+        "flight": 0,
+        "fog": 1,
+        "frame": 22,
+        "ground": 1023,
+        "ignore": 1,
+        "key": 1,
+        "line": 2337,
+        "link": 1,
+        "n": 15,
+        "org": 1,
+        "player": [
+          -1236.456,
+          -200.86,
+          2089.866
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 3650,
+        "state": 4,
+        "time": 3665,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 3665,
+        "flight": 0,
+        "fog": 1,
+        "frame": 24,
+        "ground": 1023,
+        "ignore": 1,
+        "key": 1,
+        "line": 2338,
+        "link": 1,
+        "n": 16,
+        "org": 1,
+        "player": [
+          -1224.652,
+          -200.682,
+          2029.067
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 3700,
+        "state": 4,
+        "time": 3720,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 3892,
+        "flight": 0,
+        "fog": 1,
+        "frame": 32,
+        "ground": 1023,
+        "ignore": 1,
+        "key": 1,
+        "line": 2339,
+        "link": 1,
+        "n": 17,
+        "org": 1,
+        "player": [
+          -1169.007,
+          -200.018,
+          1725.021
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 3950,
+        "state": 4,
+        "time": 3957,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 4126,
+        "flight": 0,
+        "fog": 1,
+        "frame": 39,
+        "ground": 1023,
+        "ignore": 0,
+        "key": 1,
+        "line": 2344,
+        "link": 1,
+        "n": 18,
+        "org": 1,
+        "player": [
+          -1123.242,
+          -200.236,
+          1420.706
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 4200,
+        "state": 4,
+        "time": 4217,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 4366,
+        "flight": 0,
+        "fog": 1,
+        "frame": 46,
+        "ground": 1023,
+        "ignore": 0,
+        "key": 1,
+        "line": 2348,
+        "link": 1,
+        "n": 19,
+        "org": 1,
+        "player": [
+          -1090.881,
+          -202.132,
+          1114.598
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 4450,
+        "state": 4,
+        "time": 4482,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 4440,
+        "flight": 0,
+        "fog": 1,
+        "frame": 48,
+        "ground": 1023,
+        "ignore": 0,
+        "key": 1,
+        "line": 2349,
+        "link": 1,
+        "n": 20,
+        "org": 1,
+        "player": [
+          -1064.519,
+          -203.042,
+          812.686
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 4700,
+        "state": 4,
+        "time": 4785,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 4894,
+        "flight": 0,
+        "fog": 1,
+        "frame": 52,
+        "ground": 1023,
+        "ignore": 0,
+        "key": 1,
+        "line": 2350,
+        "link": 1,
+        "n": 21,
+        "org": 1,
+        "player": [
+          -1034.8,
+          -193.951,
+          460.905
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 5000,
+        "state": 4,
+        "time": 5005,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 5161,
+        "flight": 0,
+        "fog": 1,
+        "frame": 58,
+        "ground": 1023,
+        "ignore": 0,
+        "key": 1,
+        "line": 2353,
+        "link": 1,
+        "n": 22,
+        "org": 1,
+        "player": [
+          -1002.951,
+          -185.146,
+          106.667
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 5300,
+        "state": 4,
+        "time": 5471,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 5270,
+        "flight": 0,
+        "fog": 1,
+        "frame": 60,
+        "ground": 1023,
+        "ignore": 0,
+        "key": 1,
+        "line": 2354,
+        "link": 1,
+        "n": 23,
+        "org": 1,
+        "player": [
+          -976.615,
+          -157.123,
+          -201.959
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 5700,
+        "state": 4,
+        "time": 5770,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 5837,
+        "flight": 0,
+        "fog": 1,
+        "frame": 64,
+        "ground": 1023,
+        "ignore": 0,
+        "key": 1,
+        "line": 2355,
+        "link": 1,
+        "n": 24,
+        "org": 1,
+        "player": [
+          -980.571,
+          -140.853,
+          -214.025
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 5950,
+        "state": 4,
+        "time": 5969,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 6085,
+        "flight": 0,
+        "fog": 1,
+        "frame": 70,
+        "ground": 1023,
+        "ignore": 0,
+        "key": 1,
+        "line": 2358,
+        "link": 1,
+        "n": 25,
+        "org": 1,
+        "player": [
+          -980.173,
+          -139.748,
+          -211.867
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 6350,
+        "state": 4,
+        "time": 6443,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 6505,
+        "flight": 0,
+        "fog": 1,
+        "frame": 74,
+        "ground": 1023,
+        "ignore": 0,
+        "key": 1,
+        "line": 2359,
+        "link": 1,
+        "n": 26,
+        "org": 1,
+        "player": [
+          -980.173,
+          -139.748,
+          -211.867
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 6600,
+        "state": 4,
+        "time": 6636,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 6784,
+        "flight": 0,
+        "fog": 1,
+        "frame": 80,
+        "ground": 1023,
+        "ignore": 0,
+        "key": 1,
+        "line": 2360,
+        "link": 1,
+        "n": 27,
+        "org": 1,
+        "player": [
+          -977.218,
+          -146.387,
+          -208.445
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 6850,
+        "state": 4,
+        "time": 6859,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 6884,
+        "flight": 0,
+        "fog": 1,
+        "frame": 84,
+        "ground": 1023,
+        "ignore": 0,
+        "key": 1,
+        "line": 2363,
+        "link": 1,
+        "n": 28,
+        "org": 1,
+        "player": [
+          -973.141,
+          -155.761,
+          -196.71
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 7150,
+        "state": 4,
+        "time": 7226,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 7332,
+        "flight": 0,
+        "fog": 1,
+        "frame": 88,
+        "ground": 1023,
+        "ignore": 0,
+        "key": 1,
+        "line": 2364,
+        "link": 1,
+        "n": 29,
+        "org": 1,
+        "player": [
+          -973.119,
+          -156.354,
+          -179.081
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 7400,
+        "state": 4,
+        "time": 7416,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 7564,
+        "flight": 0,
+        "fog": 1,
+        "frame": 95,
+        "ground": 1023,
+        "ignore": 0,
+        "key": 1,
+        "line": 2365,
+        "link": 1,
+        "n": 30,
+        "org": 1,
+        "player": [
+          -973.768,
+          -155.253,
+          -167.418
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 7650,
+        "state": 4,
+        "time": 7674,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 7819,
+        "flight": 0,
+        "fog": 1,
+        "frame": 102,
+        "ground": 1023,
+        "ignore": 0,
+        "key": 1,
+        "line": 2383,
+        "link": 0,
+        "n": 31,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 8000,
+        "state": 4,
+        "time": 8195,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 7997,
+        "flight": 0,
+        "fog": 1,
+        "frame": 104,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2394,
+        "link": 0,
+        "n": 32,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 8400,
+        "state": 4,
+        "time": 8594,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 8393,
+        "flight": 0,
+        "fog": 1,
+        "frame": 106,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2405,
+        "link": 0,
+        "n": 33,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 8700,
+        "state": 4,
+        "time": 8774,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 8845,
+        "flight": 0,
+        "fog": 1,
+        "frame": 110,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2412,
+        "link": 0,
+        "n": 34,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 8950,
+        "state": 4,
+        "time": 8997,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 9095,
+        "flight": 0,
+        "fog": 1,
+        "frame": 115,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2418,
+        "link": 0,
+        "n": 35,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 9250,
+        "state": 4,
+        "time": 9297,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 9349,
+        "flight": 0,
+        "fog": 1,
+        "frame": 119,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2426,
+        "link": 0,
+        "n": 36,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 9650,
+        "state": 4,
+        "time": 9807,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 9807,
+        "flight": 0,
+        "fog": 1,
+        "frame": 121,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2429,
+        "link": 0,
+        "n": 37,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 10000,
+        "state": 4,
+        "time": 10002,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 10108,
+        "flight": 0,
+        "fog": 1,
+        "frame": 126,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2437,
+        "link": 0,
+        "n": 38,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 10250,
+        "state": 4,
+        "time": 10445,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 10247,
+        "flight": 0,
+        "fog": 1,
+        "frame": 128,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2440,
+        "link": 0,
+        "n": 39,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 10650,
+        "state": 4,
+        "time": 10757,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 10757,
+        "flight": 0,
+        "fog": 1,
+        "frame": 131,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2444,
+        "link": 0,
+        "n": 40,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 10950,
+        "state": 4,
+        "time": 10976,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 11024,
+        "flight": 0,
+        "fog": 1,
+        "frame": 135,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2452,
+        "link": 0,
+        "n": 41,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 11300,
+        "state": 4,
+        "time": 11481,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 11280,
+        "flight": 0,
+        "fog": 1,
+        "frame": 137,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2455,
+        "link": 0,
+        "n": 42,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 11600,
+        "state": 4,
+        "time": 11644,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 11746,
+        "flight": 0,
+        "fog": 1,
+        "frame": 142,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2463,
+        "link": 0,
+        "n": 43,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 11850,
+        "state": 4,
+        "time": 11894,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 11843,
+        "flight": 0,
+        "fog": 1,
+        "frame": 144,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2466,
+        "link": 0,
+        "n": 44,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 12100,
+        "state": 4,
+        "time": 12232,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 12095,
+        "flight": 0,
+        "fog": 1,
+        "frame": 146,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2469,
+        "link": 0,
+        "n": 45,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 12350,
+        "state": 4,
+        "time": 12437,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 12437,
+        "flight": 0,
+        "fog": 1,
+        "frame": 149,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2473,
+        "link": 0,
+        "n": 46,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 12600,
+        "state": 4,
+        "time": 12645,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 12699,
+        "flight": 0,
+        "fog": 1,
+        "frame": 153,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2479,
+        "link": 0,
+        "n": 47,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 12850,
+        "state": 4,
+        "time": 13020,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 13020,
+        "flight": 0,
+        "fog": 1,
+        "frame": 155,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2482,
+        "link": 0,
+        "n": 48,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 13200,
+        "state": 4,
+        "time": 13201,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 13277,
+        "flight": 0,
+        "fog": 1,
+        "frame": 159,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2487,
+        "link": 0,
+        "n": 49,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 13450,
+        "state": 4,
+        "time": 13483,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 13598,
+        "flight": 0,
+        "fog": 1,
+        "frame": 164,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2493,
+        "link": 0,
+        "n": 50,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 13750,
+        "state": 4,
+        "time": 13776,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 13901,
+        "flight": 0,
+        "fog": 1,
+        "frame": 168,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2498,
+        "link": 0,
+        "n": 51,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 14050,
+        "state": 4,
+        "time": 14051,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 14118,
+        "flight": 0,
+        "fog": 1,
+        "frame": 172,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2503,
+        "link": 0,
+        "n": 52,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 14300,
+        "state": 4,
+        "time": 14344,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 14344,
+        "flight": 0,
+        "fog": 1,
+        "frame": 175,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2509,
+        "link": 0,
+        "n": 53,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 14600,
+        "state": 4,
+        "time": 14797,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 14599,
+        "flight": 0,
+        "fog": 1,
+        "frame": 177,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2512,
+        "link": 0,
+        "n": 54,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 14900,
+        "state": 4,
+        "time": 14952,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 15013,
+        "flight": 0,
+        "fog": 1,
+        "frame": 181,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2519,
+        "link": 0,
+        "n": 55,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 15150,
+        "state": 4,
+        "time": 15163,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 15110,
+        "flight": 0,
+        "fog": 1,
+        "frame": 183,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2523,
+        "link": 0,
+        "n": 56,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 15400,
+        "state": 4,
+        "time": 15526,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 15364,
+        "flight": 0,
+        "fog": 1,
+        "frame": 185,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2526,
+        "link": 0,
+        "n": 57,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 15650,
+        "state": 4,
+        "time": 15693,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 15793,
+        "flight": 0,
+        "fog": 1,
+        "frame": 190,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2532,
+        "link": 0,
+        "n": 58,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 15900,
+        "state": 4,
+        "time": 15941,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 16035,
+        "flight": 0,
+        "fog": 1,
+        "frame": 195,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2538,
+        "link": 0,
+        "n": 59,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 16150,
+        "state": 4,
+        "time": 16288,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 16142,
+        "flight": 0,
+        "fog": 1,
+        "frame": 197,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2541,
+        "link": 0,
+        "n": 60,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 16400,
+        "state": 4,
+        "time": 16446,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 16548,
+        "flight": 0,
+        "fog": 1,
+        "frame": 202,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2547,
+        "link": 0,
+        "n": 61,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 16650,
+        "state": 4,
+        "time": 16695,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 16751,
+        "flight": 0,
+        "fog": 1,
+        "frame": 206,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2552,
+        "link": 0,
+        "n": 62,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 16900,
+        "state": 4,
+        "time": 16972,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 16972,
+        "flight": 0,
+        "fog": 1,
+        "frame": 209,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2556,
+        "link": 0,
+        "n": 63,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 17200,
+        "state": 4,
+        "time": 17235,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 17289,
+        "flight": 0,
+        "fog": 1,
+        "frame": 213,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2561,
+        "link": 0,
+        "n": 64,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 17450,
+        "state": 4,
+        "time": 17476,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 17537,
+        "flight": 0,
+        "fog": 1,
+        "frame": 217,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2568,
+        "link": 0,
+        "n": 65,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 17700,
+        "state": 4,
+        "time": 17871,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 17670,
+        "flight": 0,
+        "fog": 1,
+        "frame": 219,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2579,
+        "link": 0,
+        "n": 66,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 18100,
+        "state": 4,
+        "time": 18173,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 18072,
+        "flight": 0,
+        "fog": 1,
+        "frame": 221,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2584,
+        "link": 0,
+        "n": 67,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 18400,
+        "state": 4,
+        "time": 18575,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 18374,
+        "flight": 0,
+        "fog": 1,
+        "frame": 223,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2585,
+        "link": 0,
+        "n": 68,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 18800,
+        "state": 4,
+        "time": 18884,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 18884,
+        "flight": 0,
+        "fog": 1,
+        "frame": 226,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2586,
+        "link": 0,
+        "n": 69,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 19050,
+        "state": 4,
+        "time": 19081,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 19182,
+        "flight": 0,
+        "fog": 1,
+        "frame": 231,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2589,
+        "link": 0,
+        "n": 70,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 19300,
+        "state": 4,
+        "time": 19344,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 19286,
+        "flight": 0,
+        "fog": 1,
+        "frame": 233,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2591,
+        "link": 0,
+        "n": 71,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 19550,
+        "state": 4,
+        "time": 19743,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 19743,
+        "flight": 0,
+        "fog": 1,
+        "frame": 235,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2592,
+        "link": 0,
+        "n": 72,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 19900,
+        "state": 4,
+        "time": 19909,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 20008,
+        "flight": 0,
+        "fog": 1,
+        "frame": 240,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2593,
+        "link": 0,
+        "n": 73,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 20150,
+        "state": 4,
+        "time": 20182,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 20280,
+        "flight": 0,
+        "fog": 1,
+        "frame": 245,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2594,
+        "link": 0,
+        "n": 74,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 20400,
+        "state": 4,
+        "time": 20432,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 20578,
+        "flight": 0,
+        "fog": 1,
+        "frame": 250,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2595,
+        "link": 0,
+        "n": 75,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 20650,
+        "state": 4,
+        "time": 20669,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 20699,
+        "flight": 0,
+        "fog": 1,
+        "frame": 253,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2597,
+        "link": 0,
+        "n": 76,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 21000,
+        "state": 4,
+        "time": 21007,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 21075,
+        "flight": 0,
+        "fog": 1,
+        "frame": 256,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2598,
+        "link": 0,
+        "n": 77,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 21300,
+        "state": 4,
+        "time": 21303,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 21303,
+        "flight": 0,
+        "fog": 1,
+        "frame": 259,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2599,
+        "link": 0,
+        "n": 78,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 21700,
+        "state": 4,
+        "time": 21792,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 21699,
+        "flight": 0,
+        "fog": 1,
+        "frame": 261,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2602,
+        "link": 0,
+        "n": 79,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 22000,
+        "state": 4,
+        "time": 22194,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 21993,
+        "flight": 0,
+        "fog": 1,
+        "frame": 262,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2603,
+        "link": 0,
+        "n": 80,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 22300,
+        "state": 4,
+        "time": 22306,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 22445,
+        "flight": 0,
+        "fog": 1,
+        "frame": 267,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2604,
+        "link": 0,
+        "n": 81,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 22550,
+        "state": 4,
+        "time": 22595,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 22537,
+        "flight": 0,
+        "fog": 1,
+        "frame": 269,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2607,
+        "link": 0,
+        "n": 82,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 22800,
+        "state": 4,
+        "time": 22980,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 22980,
+        "flight": 0,
+        "fog": 1,
+        "frame": 271,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2609,
+        "link": 0,
+        "n": 83,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 23300,
+        "state": 4,
+        "time": 23303,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 23373,
+        "flight": 0,
+        "fog": 1,
+        "frame": 275,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2610,
+        "link": 0,
+        "n": 84,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 23550,
+        "state": 4,
+        "time": 23606,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 23675,
+        "flight": 0,
+        "fog": 1,
+        "frame": 279,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2611,
+        "link": 0,
+        "n": 85,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 23800,
+        "state": 4,
+        "time": 23842,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 23951,
+        "flight": 0,
+        "fog": 1,
+        "frame": 284,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2612,
+        "link": 0,
+        "n": 86,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 24100,
+        "state": 4,
+        "time": 24124,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 24230,
+        "flight": 0,
+        "fog": 1,
+        "frame": 289,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2613,
+        "link": 0,
+        "n": 87,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 24350,
+        "state": 4,
+        "time": 24370,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 24493,
+        "flight": 0,
+        "fog": 1,
+        "frame": 294,
+        "ground": 1022,
+        "ignore": 0,
+        "key": 1,
+        "line": 2614,
+        "link": 0,
+        "n": 88,
+        "org": 1,
+        "player": [
+          -973.762,
+          -155.2,
+          -167.971
+        ],
+        "pm": 0,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 24700,
+        "state": 4,
+        "time": 24712,
+        "ui": 0,
+        "vehicles": 0
+      }
+    ],
+    "save_refusals": 3,
+    "snapshots": 88,
+    "stop_observed": true,
+    "triggers": [
+      [
+        2373,
+        283,
+        1,
+        1
+      ],
+      [
+        2374,
+        282,
+        1,
+        1
+      ]
+    ],
+    "vehicle_catalog": 1089
+  },
+  "performance_measured": false,
+  "private_hashes": {
+    "console.log": {
+      "bytes": 376149,
+      "sha256": "aa20f929240bc366545eda19441a8c02b77f0ad058d5d6a1d257fdb2d6a68c93"
+    },
+    "launcher-exit.json": {
+      "bytes": 72,
+      "sha256": "c7090472a4c2bf5e4f3b6cd0eefb2f68795654db23e3cc109fc7fe20d82fbe35"
+    },
+    "owner-launch.json": {
+      "bytes": 166,
+      "sha256": "02c48f828641f888fd172d293d3ba1865720ef106afde3fbe96e1295e00c1399"
+    },
+    "owner-results.json": {
+      "bytes": 95,
+      "sha256": "52da0f08ee0f7f007053480ea93de8260674ed77c0ae432de24a77d57e68f04d"
+    },
+    "plan.txt": {
+      "bytes": 14375,
+      "sha256": "0e85eb9eb05677ac766c954b151bb1f079dc7f17c2e169addff16eab0190f529"
+    },
+    "report.json": {
+      "bytes": 33724,
+      "sha256": "33134d0c74575d1a7ef323ad39fb172372086251dbedc49e265a1bbd47ba931e"
+    },
+    "run.err": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "startup.jsonl": {
+      "bytes": 5556,
+      "sha256": "a298a64858cbab23f241511435165a24373a36d2e86cc43babb5ab86137a94ae"
+    },
+    "startup.log": {
+      "bytes": 253,
+      "sha256": "8e949c393aa8cfcc644ed6349ddcd0e698ae8844b47e6a5f71fbbad0825e068d"
+    }
+  },
+  "reaped": true,
+  "runtime_inputs": {
+    "WolfSP.exe": {
+      "bytes": 2094592,
+      "sha256": "d94f9cd4050911cb20237f3fb52ddafcf7145a50b42279f24466f850f5586e63"
+    },
+    "cgamex86.dll": {
+      "bytes": 1234432,
+      "sha256": "3c03ef43ee9bd627fcde9b460265e5ac9eae3d32be2020f28af3ef120a6939a0"
+    },
+    "qagamex86.dll": {
+      "bytes": 4655616,
+      "sha256": "ce1234c9a140975749bb03e0876eed00acbadab6df153870f1aa3499f46ae399"
+    },
+    "uix86.dll": {
+      "bytes": 319488,
+      "sha256": "87c73aa06cc5553547a14b779bdfbd0eb10e7bb057c0843cfcd29f31e93bd06f"
+    }
+  },
+  "source_set": {
+    "bytes": 254858,
+    "sha256": "8ada2bd6ea09dcffc0b5b733c68814fe219dd98aa215ea1c48cc2012dc804452"
+  },
+  "starts": [
+    [
+      2105,
+      1150
+    ]
+  ],
+  "status": "PATHFINDER_COLD_POSE_VISIT_AND_DUE_WITHOUT_CONSUMPTION",
+  "stock_buttons": [
+    2318
+  ],
+  "stop": "supervisor request after the server logged the real readiness failure and shutdown",
+  "termination": "owned supervisor request",
+  "watchdog_extensions": []
+}

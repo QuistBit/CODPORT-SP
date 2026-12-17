@@ -4,6 +4,19 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0653 · [E0655](native-game-runtime/evidence/iteration-0653/README.md)
+
+V DObj вырос с 50 до 75 (+25 п.п.). После смены состава у 536 и 537 в E0631 тот же контракт положения головы подтверждён на размещённом 178 при первой загрузке шести моделей до активных листьев. Сектор исключил луч, состояние не публиковалось. Для Think добавлены связи с конфигурацией g_ai и поколением сущности. Реальный вызов, голос внутри чистого микшера, смена карты и стоимость остаются открыты.
+
+Затронуты в технической работе — [NPC AI · Think и порядок обработки](ENGINE_SYSTEMS_READINESS.md#s-think), [Cvar, CFG и привязки настроек](ENGINE_SYSTEMS_READINESS.md#s-config), [GAME · сущности и жизненный цикл уровня](ENGINE_SYSTEMS_READINESS.md#s-game), [Жизненный цикл gentity_t · delete, G_FreeEntity и освобождение данных VM](ENGINE_SYSTEMS_READINESS.md#s-entity-lifetime), [Actor · создание, привязка и INIT](ENGINE_SYSTEMS_READINESS.md#s-actor), [Sentient · состояние, команды и память](ENGINE_SYSTEMS_READINESS.md#s-sentient), [NPC AI · стек состояний и контроллеры](ENGINE_SYSTEMS_READINESS.md#s-state), [Восприятие · глаза, сектор и видимость](ENGINE_SYSTEMS_READINESS.md#s-vision), [ENGINE · point sight и кеш видимости](ENGINE_SYSTEMS_READINESS.md#s-sight-query), [Выбор противника и оценка угроз](ENGINE_SYSTEMS_READINESS.md#s-threat), [DObj · скелет, кости и теги](ENGINE_SYSTEMS_READINESS.md#s-dobj), [XAnim · банк, дерево и часы](ENGINE_SYSTEMS_READINESS.md#s-xanim), [Передвижение и физика NPC](ENGINE_SYSTEMS_READINESS.md#s-motion), [Циклический звук, окружение и музыка](ENGINE_SYSTEMS_READINESS.md#s-loops), [Микшер, пространственные каналы и вывод](ENGINE_SYSTEMS_READINESS.md#s-mixer), [CGAME · кадр и построение сцены](ENGINE_SYSTEMS_READINESS.md#s-cgame), [Серверный кадр и планировщик GAME](ENGINE_SYSTEMS_READINESS.md#s-server).
+
+**NPC AI · Think и порядок обработки**
+- `dependencies` `["actor", "server", "scheduler"]` → `["actor", "server", "scheduler", "config", "entity-lifetime"]`
+
+**DObj · скелет, кости и теги**
+- `scores` `{"F": 50, "A": 50, "I": 20, "V": 50, "P": null}` → `{"F": 50, "A": 50, "I": 20, "V": 75, "P": null}`
+- `gates` `{"F": "++--", "A": "++--", "I": "+---", "V": "++--", "P": "????"}` → `{"F": "++--", "A": "++--", "I": "+---", "V": "+++-", "P": "????"}`
+
 ## 0652 · [E0654](native-game-runtime/evidence/iteration-0652/README.md)
 
 При актуальном кадре карты и завершённой жизни игрока подтверждено чтение BIP01 HEAD с холодной загрузкой скелета до первого клипа. Оба режима совпали на 128 случаях. Локальный результат не записывается в Actor. Для прав на Think, полной композиции, интеграции и затрат группы нужны другие данные. Добавлена непосредственная зависимость зрения от игрока.

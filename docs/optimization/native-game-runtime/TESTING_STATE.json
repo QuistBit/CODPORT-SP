@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 652,
+  "last_completed_development_iteration": 653,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 588,
+    "completed_iterations_since_anchor": 589,
     "next_full_training_window": [
       70,
       72
@@ -101,6 +101,37 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0598 through natural Pathfinder entry. Later preSpawnAlive target write failed, independently matched in the user log after briefing skip.",
   "latest_pathfinder_start": {
+    "iteration": 653,
+    "experiment": "E0655",
+    "status": "PATHFINDER_COLD_POSE_VISIT_AND_DUE_WITHOUT_CONSUMPTION",
+    "map_loaded": true,
+    "original_script_started": true,
+    "loader_effect_seen": true,
+    "original_mission_fog_accepted": true,
+    "map_start_returned": true,
+    "client_music_command_seen": null,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "stock_start_observed": true,
+    "client_objective": "PATHFINDER_OBJ0",
+    "observed_after_draw": 88,
+    "plane_present_in_snapshots": false,
+    "blocker": "Bind the first visit already at 1150 to actual placed INIT and the Session start boundary. Prove retirement and contact continuity. Keep the 24800 refusal until a legitimate ordinary controller can advance.",
+    "evidence": "evidence/iteration-0653/ENTRY.json",
+    "direct_map": true,
+    "previous_natural_entry": "E0598",
+    "triggers_awakened": [
+      283,
+      282
+    ],
+    "first_ground": 8400,
+    "last_ground": 24700,
+    "movement_control_tested": false,
+    "ambient_accepted": true,
+    "local_stop_observed": true
+  },
+  "pathfinder_start_e0653": {
     "iteration": 651,
     "experiment": "E0653",
     "status": "PATHFINDER_OWNER_CONTEXT_AND_RETAINED_MIX_BEFORE_READY_REFUSAL",
@@ -3287,6 +3318,648 @@
       "terms": 19,
       "transition_completed": false
     }
+  },
+  "latest_pathfinder_first_visit": {
+    "iteration": 653,
+    "experiment": "E0655",
+    "status": "PATHFINDER_COLD_POSE_VISIT_AND_DUE_WITHOUT_CONSUMPTION",
+    "evidence": "evidence/iteration-0653/README.md",
+    "base": "E0654",
+    "live_origin": "E0653",
+    "source_set": {
+      "bytes": 254858,
+      "sha256": "8ada2bd6ea09dcffc0b5b733c68814fe219dd98aa215ea1c48cc2012dc804452"
+    },
+    "observed_source": {
+      "bytes": 254858,
+      "sha256": "5f5e9d36c0cb30bb283c9de9f8e2622a20460da490eaeea0c6328c8082c7c024"
+    },
+    "internal_game": {
+      "bytes": 4655616,
+      "sha256": "ce1234c9a140975749bb03e0876eed00acbadab6df153870f1aa3499f46ae399"
+    },
+    "internal_client": {
+      "bytes": 1234432,
+      "sha256": "3c03ef43ee9bd627fcde9b460265e5ac9eae3d32be2020f28af3ef120a6939a0"
+    },
+    "internal_engine": {
+      "bytes": 2094592,
+      "sha256": "d94f9cd4050911cb20237f3fb52ddafcf7145a50b42279f24466f850f5586e63"
+    },
+    "abi": [
+      86,
+      61
+    ],
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53906,
+        "sha256": "d9a21d49914cb041b226c0cd4d3f22ec18c6cde85a3df5b4ef0ab529aa1ceb13"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53906,
+        "sha256": "d9a21d49914cb041b226c0cd4d3f22ec18c6cde85a3df5b4ef0ab529aa1ceb13"
+      }
+    },
+    "reuse": "Reconstructed final E0654 after the pose change. Added A06 and first-row observations to GAME. A23 ENGINE with no mixer traces. E0649 CGAME and UI unchanged.",
+    "controlled": "One Pathfinder direct start with a finite watchdog. No full Training, screen or original performance claim.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": true,
+    "next": "Bind the first visit already at 1150 to actual placed INIT and the Session start boundary. Prove retirement and contact continuity. Keep the 24800 refusal until a legitimate ordinary controller can advance.",
+    "stop_observed": true,
+    "checked_direct_start": "pathfinder",
+    "failed": {
+      "branch": "FoleyPrivateQueuedController",
+      "clock": 473,
+      "error": "ERROR: CoD script record lost its current owner",
+      "exact_predicate": true,
+      "guard": "a->scriptedController.resumed4",
+      "line": 2615,
+      "phase": "readiness",
+      "reason_line": 2616,
+      "shutdown": 2620,
+      "slot": 178,
+      "terminal": 2618,
+      "text": "[Campaign] map Actor controller refused:",
+      "tick": 24800
+    },
+    "controller": {
+      "active_selection_observed": false,
+      "first_post_resume_think_completed": false,
+      "modeled_stop_only": true,
+      "prior_frame_visit": true,
+      "refusal": {
+        "done": "1",
+        "due": "1150",
+        "entered": "1",
+        "frame": "473",
+        "game": "492",
+        "invalid": "0",
+        "line": 2615,
+        "queued": "0",
+        "ready": "-1",
+        "resumed": "1",
+        "selection": "3",
+        "serial": "1",
+        "slot": "178",
+        "src": "4",
+        "state": "4",
+        "t": "24800",
+        "top": "0"
+      }
+    },
+    "loop_retirement": {
+      "ack": {
+        "a": 1,
+        "c": 1,
+        "e": 2,
+        "f": 220,
+        "g": 1,
+        "id": 178,
+        "inc": 3,
+        "j": 3,
+        "line": 2578,
+        "live": 0,
+        "lost": 0,
+        "n": 128,
+        "s": 8,
+        "t": 18173,
+        "tag": "ACK",
+        "total": 3,
+        "x": 10,
+        "y": 0
+      },
+      "audible_output": "UNVERIFIED",
+      "counts": {
+        "A06 CG": {
+          "ACK": 4,
+          "COMPARE": 2,
+          "QUEUE": 4,
+          "REFRESH": 114,
+          "STOP": 1,
+          "UPDATE": 3
+        },
+        "A06 G": {
+          "COMMIT": 2,
+          "PRIOR": 3,
+          "REPLY": 4,
+          "REPORT": 4,
+          "SEND": 4
+        }
+      },
+      "delivery_through_reply": true,
+      "direct": {
+        "active": "1",
+        "audible": "1",
+        "gen": "1",
+        "line": 2574,
+        "newer": "1",
+        "ok": "1",
+        "owner": "178",
+        "time": "18173"
+      },
+      "frames": [
+        103,
+        220
+      ],
+      "live": [
+        5,
+        6,
+        7
+      ],
+      "mixer_observed": false,
+      "report": {
+        "a": 1,
+        "c": 1,
+        "e": 2,
+        "f": 3,
+        "g": 1,
+        "id": 178,
+        "inc": 2,
+        "j": 2,
+        "line": 2581,
+        "live": 0,
+        "lost": 0,
+        "n": 17,
+        "s": 8,
+        "t": 18400,
+        "tag": "REPORT",
+        "total": 2,
+        "x": 8,
+        "y": 1
+      },
+      "retirement": {
+        "active": "0",
+        "audible": "0",
+        "gen": "1",
+        "line": 2575,
+        "owner": "178",
+        "state": "1",
+        "time": "18173"
+      },
+      "sequence_sha256": "d81d87ddc5f0387490369bdd3cf9f6ed7dfcb4de9bf889c25aadd002ab139d30",
+      "stop": 8,
+      "stop_request": {
+        "a": 1,
+        "c": 2,
+        "e": 2,
+        "f": 3,
+        "g": 1,
+        "id": 178,
+        "inc": 2,
+        "j": 3,
+        "line": 2573,
+        "live": 0,
+        "lost": 0,
+        "n": 15,
+        "s": 8,
+        "t": 18200,
+        "tag": "SEND",
+        "total": 3,
+        "x": 8,
+        "y": 3
+      }
+    },
+    "first": {
+      "angle_copy": 65.994873046875,
+      "distance_squared": 3170727.25,
+      "dot": -1669.8087505897565,
+      "earliest_eligible_frame_known": false,
+      "fog": 154256400.0,
+      "fov": 0.009999999776482582,
+      "limit": 67108864.0,
+      "order": [
+        "pose",
+        "body",
+        "pose",
+        "body",
+        "sample",
+        "eye",
+        "rank",
+        "suppression",
+        "shadow",
+        "result",
+        "clock",
+        "entity",
+        "motion",
+        "angles",
+        "entity",
+        "entity",
+        "entity",
+        "motion",
+        "angles",
+        "visit",
+        "entry",
+        "refused"
+      ],
+      "query_required": false,
+      "raw_yaw": 66.0,
+      "rows": {
+        "angles": [
+          {
+            "at": "1",
+            "copy": "4283fd60",
+            "desired": "1,00000000",
+            "goal": "42840000",
+            "line": 2119,
+            "native": "42840000,42840000",
+            "origin": "233,1127,5.36766052",
+            "slot": "178",
+            "trBase": "233,1127,5.36766052",
+            "yaw": "42840000,42840000"
+          },
+          {
+            "at": "4",
+            "copy": "4283fd60",
+            "desired": "1,00000000",
+            "goal": "42840000",
+            "line": 2124,
+            "native": "42840000,42840000",
+            "origin": "233,1127,5.36766052",
+            "slot": "178",
+            "trBase": "233,1127,5.36766052",
+            "yaw": "42840000,42840000"
+          }
+        ],
+        "body": [
+          {
+            "bones": "0",
+            "cache": "0,0,0",
+            "current": "2",
+            "declared": "110",
+            "entries": "2",
+            "full": "2",
+            "head": "-1",
+            "line": 2107,
+            "match": "0",
+            "models": "6,6",
+            "post": "0",
+            "skipped": "0",
+            "slot": "178",
+            "t": "1200"
+          },
+          {
+            "bones": "110",
+            "cache": "0,0,0",
+            "current": "3",
+            "declared": "110",
+            "entries": "3",
+            "full": "3",
+            "head": "32",
+            "line": 2109,
+            "match": "1",
+            "models": "6,6",
+            "post": "1",
+            "skipped": "0",
+            "slot": "178",
+            "t": "1200"
+          }
+        ],
+        "clock": [
+          {
+            "at": "0",
+            "bucket": "50",
+            "count": "3",
+            "frame": "1",
+            "host": "50",
+            "line": 2116,
+            "slot": "178",
+            "stable": "1",
+            "t": "1200",
+            "taken": "1"
+          }
+        ],
+        "entity": [
+          {
+            "ai": "1",
+            "at": "1",
+            "due": "1150",
+            "entities": "1",
+            "entity": "178",
+            "fn": "0",
+            "handle": "516",
+            "handler": "2",
+            "line": 2117,
+            "mod": "1",
+            "next": "0",
+            "outer": "178",
+            "phase": "0",
+            "route": "0",
+            "slot": "178",
+            "stale": "0",
+            "t": "1200",
+            "time": "1200"
+          },
+          {
+            "ai": "1",
+            "at": "2",
+            "due": "1150",
+            "entities": "1",
+            "entity": "178",
+            "fn": "0",
+            "handle": "516",
+            "handler": "2",
+            "line": 2120,
+            "mod": "1",
+            "next": "0",
+            "outer": "178",
+            "phase": "0",
+            "route": "0",
+            "slot": "178",
+            "stale": "0",
+            "t": "1200",
+            "time": "1200"
+          },
+          {
+            "ai": "1",
+            "at": "3",
+            "due": "1150",
+            "entities": "1",
+            "entity": "178",
+            "fn": "0",
+            "handle": "516",
+            "handler": "2",
+            "line": 2121,
+            "mod": "1",
+            "next": "0",
+            "outer": "178",
+            "phase": "0",
+            "route": "0",
+            "slot": "178",
+            "stale": "0",
+            "t": "1200",
+            "time": "1200"
+          },
+          {
+            "ai": "1",
+            "at": "4",
+            "due": "1150",
+            "entities": "1",
+            "entity": "178",
+            "fn": "0",
+            "handle": "516",
+            "handler": "2",
+            "line": 2122,
+            "mod": "1",
+            "next": "0",
+            "outer": "178",
+            "phase": "0",
+            "route": "0",
+            "slot": "178",
+            "stale": "0",
+            "t": "1200",
+            "time": "1200"
+          }
+        ],
+        "entry": [
+          {
+            "active": "0,0",
+            "aiOff": "0",
+            "cell10": "10",
+            "due": "1150",
+            "flags": "28000",
+            "handler": "2",
+            "health": "1",
+            "init": "0,1",
+            "kind": "11",
+            "line": 2126,
+            "parent": "4294967295",
+            "phase": "0",
+            "role": "1",
+            "route": "0",
+            "same": "1",
+            "slot": "178"
+          }
+        ],
+        "eye": [
+          {
+            "body": "233,1127,5.36766052",
+            "end": "-981.588501,-162.496033,-131.971283",
+            "eye": "232.110703,1125.00281,68.049408",
+            "forward": "0.406680763,0.913570285,0",
+            "height": "36",
+            "lean": "0",
+            "line": 2111,
+            "player": "-981.588501,-162.496033,-167.971283",
+            "ps": "1",
+            "slot": "178"
+          }
+        ],
+        "motion": [
+          {
+            "at": "1",
+            "b16": "0",
+            "b17": "0",
+            "b27": "0",
+            "b65": "0",
+            "cell120": "1",
+            "cell134": "0",
+            "flags": "28000",
+            "ground": "2046,1,1023",
+            "hit": "2047",
+            "init": "1,1",
+            "line": 2118,
+            "path": "0",
+            "request": "00000000,00000000,00000000",
+            "slot": "178",
+            "t": "1200",
+            "velocity": "00000000,00000000,00000000"
+          },
+          {
+            "at": "4",
+            "b16": "0",
+            "b17": "0",
+            "b27": "0",
+            "b65": "0",
+            "cell120": "1",
+            "cell134": "0",
+            "flags": "28000",
+            "ground": "2046,1,1023",
+            "hit": "2047",
+            "init": "1,1",
+            "line": 2123,
+            "path": "0",
+            "request": "00000000,00000000,00000000",
+            "slot": "178",
+            "t": "1200",
+            "velocity": "00000000,00000000,00000000"
+          }
+        ],
+        "pose": [
+          {
+            "equal": "1",
+            "first": "0,4",
+            "graph": "5,5",
+            "leaves": "0,0",
+            "line": 2106,
+            "live": "2",
+            "native": "0,0",
+            "nodes": "2,2",
+            "ok": "1,1",
+            "post": "0",
+            "slot": "178",
+            "t": "1200",
+            "tree": "2,2",
+            "weights": "3f800000,3f800000"
+          },
+          {
+            "equal": "1",
+            "first": "0,4",
+            "graph": "5,5",
+            "leaves": "0,0",
+            "line": 2108,
+            "live": "2",
+            "native": "0,0",
+            "nodes": "2,2",
+            "ok": "1,1",
+            "post": "1",
+            "slot": "178",
+            "t": "1200",
+            "tree": "2,2",
+            "weights": "3f800000,3f800000"
+          }
+        ],
+        "rank": [
+          {
+            "attackers": "2",
+            "chosen": "0",
+            "delayed": "1",
+            "far": "67108864",
+            "fog": "154256400",
+            "fov": "0.00999999978",
+            "hit": "0",
+            "issued": "0",
+            "line": 2112,
+            "previous": "0",
+            "queries": "0",
+            "score": "-2147483647",
+            "slot": "178",
+            "stamp": "1200",
+            "stored": "0",
+            "threshold": "0.5",
+            "value": "00000000",
+            "visible": "0"
+          }
+        ],
+        "refused": [
+          {
+            "done": "1",
+            "due": "1150",
+            "entered": "1",
+            "frame": "473",
+            "game": "492",
+            "invalid": "0",
+            "line": 2615,
+            "queued": "0",
+            "ready": "-1",
+            "resumed": "1",
+            "selection": "3",
+            "serial": "1",
+            "slot": "178",
+            "src": "4",
+            "state": "4",
+            "t": "24800",
+            "top": "0"
+          }
+        ],
+        "result": [
+          {
+            "held": "1",
+            "line": 2115,
+            "ok": "1",
+            "reason": "-",
+            "slot": "178",
+            "t": "1200"
+          }
+        ],
+        "sample": [
+          {
+            "actor": "0",
+            "birth": "1",
+            "epoch": "1",
+            "f0": "0,0",
+            "frame": "20",
+            "life": "1",
+            "line": 2110,
+            "ok": "1",
+            "poses": "1,1,1",
+            "same": "1,1,1,1,1",
+            "serial": "1",
+            "si": "0",
+            "slot": "178",
+            "t": "1200",
+            "tBirth": "1",
+            "tSerial": "2",
+            "target": "0",
+            "ti": "1"
+          }
+        ],
+        "shadow": [
+          {
+            "conditionalStop": "1",
+            "flag78f": "1",
+            "fx": "21c",
+            "grant": "0",
+            "issued": "0",
+            "line": 2114,
+            "new30": "0",
+            "old30": "0",
+            "passed": "0",
+            "peers": "2",
+            "slot": "178",
+            "target": "0",
+            "ti": "1",
+            "to58": "0",
+            "turret": "0"
+          }
+        ],
+        "suppression": [
+          {
+            "changed": "0",
+            "expired": "f",
+            "friendly": "0,0,0,0",
+            "from58": "0",
+            "line": 2113,
+            "post58": "0",
+            "si": "0",
+            "since": "0,0,0,0",
+            "slot": "178",
+            "t": "1200",
+            "wait": "0"
+          }
+        ],
+        "visit": [
+          {
+            "aiKnown": "0",
+            "birth": "1",
+            "duplicate": "0",
+            "epoch": "1",
+            "frame": "20",
+            "generation": "1",
+            "grant": "0",
+            "line": 2125,
+            "outer": "178",
+            "post": "0",
+            "pre": "0",
+            "prior": "19,1,0",
+            "role": "1",
+            "serial": "1",
+            "slot": "178",
+            "stable": "1",
+            "t": "1200",
+            "visit": "178"
+          }
+        ]
+      },
+      "sight_published": false,
+      "think_called": false
+    },
+    "negative_controls": 52
   },
   "latest_first_sight_projection": {
     "iteration": 652,

@@ -1,5 +1,9 @@
 # Параллельное восстановление CODPORT-SP
 
+## [E0655](../optimization/native-game-runtime/evidence/iteration-0653/README.md) · 18 декабря, 00:26 МСК
+
+У ведущего подтверждены один процесс и одна очередь. M37 завершён после независимого разбора порядка вызова. X32c подтвердил частные операции дерева, A29 связал причины команд в стенде. Три исполнителя продолжают в прежних каталогах с собственными контрольными точками.
+
 ## [E0654](../optimization/native-game-runtime/evidence/iteration-0652/README.md) · 17 декабря, 23:50 МСК
 
 Ведущий в optimization/native-game-runtime на f272749d538f9a47ec34441ce356052f8d0cf179 проверил первую позу под удержанием текущей строки. База специалистов 6b594d1614ed4a4c97b2bbe60f57c3d0d8bcd8ed. В optimization/sp-actor-goals готов M32 6db49e42ce5eeef5bf02aeebb3dbf2092a7c11df, в optimization/sp-audio-loop готов A26 1a1c89b8742801636eb598b5ee564c9aa4a3583e, в optimization/sp-xanim-events готов X30 3f640508ccfdc1483ffb1bf3dd60a879982bc648. На момент среза продолжаются M33, A27 и X31. Рабочие деревья и контрольные точки раздельные.
