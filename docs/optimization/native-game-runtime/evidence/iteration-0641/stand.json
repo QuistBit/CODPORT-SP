@@ -1,0 +1,87 @@
+{
+  "map": [
+    [
+      "#include \"support.inc\"",
+      "#include \"support.inc\"\nint goalCase;\nconst GscNodeQueryHost *G_Cod1NodeQueryHost(void);\nconst GscActorGoalHost *G_Cod1ActorGoalHost(void);"
+    ],
+    [
+      "    snprintf(source,sizeof(source),\"#using_animtree(\\\"generic_human\\\");\\nseed(){level.seed=41;}report(a,b,c,d,e,f,g,h,i,j){level.report=d;}main(){anim.println=::report;%s%slevel.end=1;level.a waittill(\\\"sample\\\",payload);seen=getent(payload,\\\"targetname\\\");wait 1;\"\n        \"u=%%%s;v=%%%s;w=%%%s;xx=%%%s;yy=%%%s;}\",variant>=6?\"wait 0.05;\":\"\",trial?body:\"\",leaves[0],leaves[1],leaves[2],leaves[3],leaves[4]);",
+      "    const char*first=\"level.a setgoalnode(getnode(\\\"alpha\\\",\\\"targetname\\\"));\";\n    const char*second=\"level.a setgoalnode(getnode(\\\"beta\\\",\\\"targetname\\\"));\";\n    if(goalCase==2)first=second=\"\";\n    if(goalCase==3)first=\"\";\n    if(goalCase==4)first=second;\n    if(goalCase==6)second=\"level.a setgoalnode(getnode(\\\"covered\\\",\\\"targetname\\\"));\";\n    int count=snprintf(source,sizeof(source),\"#using_animtree(\\\"generic_human\\\");\\nseed(){level.seed=41;}report(a,b,c,d,e,f,g,h,i,j){level.report=d;}main(){anim.println=::report;%s%slevel.end=1;\"\n        \"level.a waittillmatch(\\\"sample\\\",\\\"%s\\\");%s%swait 1;\"\n        \"u=%%%s;v=%%%s;w=%%%s;xx=%%%s;yy=%%%s;}\",variant>=6?\"wait 0.05;\":\"\",trial?body:\"\",\n        goalCase==1?\"step\":\"end\",first,second,leaves[0],leaves[1],leaves[2],leaves[3],leaves[4]);\n    CHECK(count>0&&count<sizeof(source));"
+    ],
+    [
+      "    CHECK(gsc_session_select_map_actor_animations(s,&an,error,sizeof(error)));",
+      "    CHECK(gsc_session_select_r199_node_queries(s,G_Cod1NodeQueryHost(),error,sizeof(error)));\n    CHECK(gsc_session_select_r222_actor_goal(s,G_Cod1ActorGoalHost(),error,sizeof(error)));\n    CHECK(gsc_session_select_map_actor_animations(s,&an,error,sizeof(error)));"
+    ],
+    [
+      "int main(void){\n    _set_error_mode(_OUT_TO_STDERR);setbuf(stdout,NULL);\n    scenario=3;placedFlow=checkContacts=1;\n    trial=6;\n    unsigned rounds=0;\n    for(unsigned n=0;n<28;n++){\n        const unsigned edge[]={23,31,0x01600000u,0x80000000u,0xffffffffu};\n        ground=n<23?n:edge[n-23];\n        for(unsigned k=0;k<2;k++){\n           groundTrial=1+((k+n)&1);backend=k;wide=(k+n/2)&1;variant=((n+k)&1)?5:7;\n           printf(\"step input word=%08x vm=%d wide=%d variant=%d spelling=%d\\n\",ground,backend,wide,variant,groundTrial);\n           run();rounds++;\n        }\n    }\n    printf(\"PASS %u ground\\n\",rounds);\n    return 0;\n}",
+      "int main(void){\n    _set_error_mode(_OUT_TO_STDERR);setbuf(stdout,NULL);\n    scenario=3;placedFlow=checkContacts=1;\n    unsigned rounds=0;\n#ifdef BASELINE\n    const int limit=6;\n#else\n    const int limit=24;\n#endif\n    for(int n=0;n<limit;n++)for(int k=0;k<2;k++){\n        goalCase=n;trial=n==5?3:6;backend=k;wide=(k+n/2)&1;variant=((n+k)&1)?5:7;\n        endFault=n>=12?n-11:0;\n        printf(\"test case=%d vm=%d wide=%d variant=%d fault=%d trial=%d\\n\",n,k,wide,variant,endFault,trial);\n        run();rounds++;\n    }\n    printf(\"PASS %u goals\\n\",rounds);\n    return 0;\n}"
+    ]
+  ],
+  "probe": [
+    [
+      "extern int again,pairClock,groundTrial;",
+      "extern int again,pairClock,groundTrial,goalCase;"
+    ],
+    [
+      "assert((again||groundTrial)&&e",
+      "printf(\"phase failure case=%d reason=%s\\n\",goalCase,e);\n    assert(e"
+    ],
+    [
+      "extern void contactSetup(void);contactSetup();",
+      "extern void contactSetup(void),setupNodes(void);contactSetup();setupNodes();"
+    ],
+    [
+      "G_Cod1EntityMapReady();assert(cod1EntityReady);",
+      "G_Cod1EntityMapReady();assert(cod1EntityReady);\n    extern void finishNodes(void);finishNodes();"
+    ],
+    [
+      "int GuardSelection(const cod1ActorBankOwner_t*b,",
+      "static unsigned domains,denied;\n#ifndef BASELINE\nstatic void checkDomain(void){\n    const C1ControllerOperation *parent=&cod1ControllerOperation;\n    if(!parent->stage||!parent->stage->goal.assigned)return;\n    assert(!parent->busy&&parent->recordPointerBefore&&parent->before);\n    C1ControllerOperation test=*parent;\n    cod1ActorRecord_t actor=*parent->stage;\n    cod1ActorRecord_t before=*parent->before;\n    test.stage=&actor;test.before=&before;\n    assert(!ActorControllerFreshDomain(&actor)&&ActorMapRecordGoal(&test,&actor));\n    ++domains;\n#define NEGATE(change) do{change;assert(!ActorMapRecordGoal(&test,&actor));++denied; \\\n    actor=*parent->stage;before=*parent->before;test=*parent;test.before=&before;test.stage=&actor;}while(0)\n    NEGATE(test.kind=C1CTRL_INIT);\n    NEGATE(test.map.bank.program=0);\n    NEGATE(test.map.queued.selection=1);\n    NEGATE(test.replacing9=1);\n    NEGATE(test.q.step.locomotion_source=1);\n    NEGATE(++test.epoch);\n    NEGATE(test.lease.actorIndex=COD1_ACTOR_CAPACITY);\n    NEGATE(++test.lease.serial);\n    NEGATE(++actor.owner.generation);\n    NEGATE(actor.motion.active=1);\n    NEGATE(actor.motion.busy=1);\n    NEGATE(actor.turretMount.mounted=1);\n    NEGATE(actor.turretMount.claimedNode40=1);\n    NEGATE(actor.turretMount.blocker1164=1);\n    NEGATE(actor.defaults.pathWords[(0x6f4-0x374)/4]=1);\n    NEGATE(actor.defaults.pathWords[(0x6f8-0x374)/4]=1u<<16);\n    NEGATE(actor.stationaryGoal=1);\n    NEGATE(actor.goal.assignment=before.goal.assignment=0);\n    NEGATE(++actor.goal.assignment);\n    NEGATE(++actor.goal.node.generation;before.goal=actor.goal);\n    NEGATE(++actor.goal.node.epoch;before.goal=actor.goal);\n    NEGATE(actor.goal.node.index=0;before.goal=actor.goal);\n    NEGATE(actor.goal.position[2]+=1;before.goal=actor.goal);\n    NEGATE(actor.scriptedController.force250=1);\n    NEGATE(actor.scriptedController.resumed4=1);\n    NEGATE(actor.scriptedController.currentSource=2);\n    NEGATE(actor.scriptedController.lastSelectionFrame=test.q.step.frame_generation);\n    NEGATE(actor.turretMount.currentTop=0);\n    NEGATE(actor.critical.stack[1]=4);\n    NEGATE(actor.critical.command_count=1);\n    NEGATE(test.recordBefore.present=0);\n    NEGATE(test.recordBefore.mapSlot=0);\n    NEGATE(test.recordBefore.mapRegistration=0);\n    NEGATE(++test.recordBefore.mapSelection);\n    NEGATE(++test.recordBefore.mapIdentity);\n    NEGATE(++test.recordBefore.lease.serial);\n    NEGATE(++test.resourceRevision);\n    NEGATE(test.recordBefore.runtime=0);\n    NEGATE(test.recordBefore.catalog=0);\n    NEGATE(test.recordPointerBefore=NULL;test.recordBefore.endFrame=0);\n#undef NEGATE\n    assert(denied==domains*40&&ActorMapRecordGoal(parent,parent->stage));\n}\n#endif\nint GuardSelection(const cod1ActorBankOwner_t*b,"
+    ],
+    [
+      "        assert(!grants&&current&&token&&q&&q->now_ms==level.time);",
+      "        assert(!grants&&current&&token&&q&&q->now_ms==level.time);\n#ifndef BASELINE\n        checkDomain();\n#endif"
+    ],
+    [
+      "        assert(!upGrant&&token&&current&&!oldSelector(oldToken)&&!priorStart(startToken)&&!oldStep(stepToken));",
+      "        assert(!upGrant&&token&&current&&!oldSelector(oldToken)&&!priorStart(startToken)&&!oldStep(stepToken));\n#ifndef BASELINE\n        checkDomain();\n#endif"
+    ],
+    [
+      "    int cleared=0;\n    alteredQueue=",
+      "    int cleared=0;\n    cod1ActorGoalSnapshot_t saved={0};float rawStart[3];\n    domains=denied=0;memcpy(rawStart,cod1Sentients[lease.sentientIndex].rawGoal.position,12);\n    assert(!cod1Actors->goal.assigned);\n    alteredQueue="
+    ],
+    [
+      "if(endFault==11&&endNotes==1)releaseForReuse();",
+      "if(endFault==11&&endWakes==1&&cod1Actors->goal.assigned&&!retired)releaseForReuse();"
+    ],
+    [
+      "assert(endNotes==1+cleared&&endWakes==1&&G_Cod1ActorRelease(&lease,NULL,0));",
+      "assert(endNotes>=1&&endWakes==1&&!occupant.goal.assigned&&!occupant.goal.assignment&&G_Cod1ActorRelease(&lease,NULL,0));"
+    ],
+    [
+      "        if(cleared)switch(endFault){",
+      "        cod1ActorRecord_t *actor=cod1Actors;\n        if(endWakes&&goalCase!=2){\n            const cod1ActorGoalSnapshot_t*g=&actor->goal;\n            assert(g->assigned&&g->assignment==(goalCase==3?1:2)&&g->changed==(goalCase!=4));\n            assert(g->node.index==(goalCase==6?2:1)&&g->node.generation==1&&g->node.epoch);\n            assert(g->position[0]==256&&g->position[1]==-32&&g->position[2]==9);\n            assert(!actor->motion.active&&!actor->stationaryGoal);\n            assert(cod1Sentients[lease.sentientIndex].defaults.cell0020==-1);\n            assert(!memcmp(rawStart,cod1Sentients[lease.sentientIndex].rawGoal.position,12));\n            if(!saved.assigned){\n                saved=*g;\n                printf(\"goal assigned=%llu changed=%d node=%u at=%u clip=%u phase=%.9g\\n\",\n                      g->assignment,g->changed,g->node.index,tick,n,r->nodes[n].phase);\n            }else assert(!memcmp(&saved,g,sizeof(saved)));\n        }else assert(!actor->goal.assigned);\n        int expectRefusal=saved.assigned&&goalCase>=6&&goalCase<=11;\n#ifdef BASELINE\n        expectRefusal=saved.assigned;\n#endif\n        if(expectRefusal)switch(goalCase){\n            case 7:++actor->goal.node.generation;break;\n            case 8:++actor->goal.position[0];break;\n            case 9:++actor->goal.node.epoch;break;\n            case 10:actor->motion.active=1;break;\n            case 11:actor->stationaryGoal=1;break;\n        }\n        cod1ActorRecord_t priorActor=*actor;\n        if(cleared)switch(endFault){"
+    ],
+    [
+      "        if(endFault&&endFault<=10&&(endDrift||cleared)){",
+      "        if(expectRefusal){\n            printf(\"goal refusal case=%d step=%u select=%d update=%u status=%d state=%d\\n\",\n                   goalCase,tick,grants,upGrant,rc,t.state);\n            assert(!rc&&!t.busy&&t.state==GSC_SESSION_FAILED&&!c->controller&&!upGrant);\n            assert(p==record&&!memcmp(p,&seal,sizeof(seal))&&!memcmp(&priorActor,actor,sizeof(priorActor)));\n            assert(tree==cod1ActorXAnim->tree.revision&&r->revision==revision);\n            assert(!cod1NormalUpdate.busy&&!cod1FaceFrameOperation&&!cod1ControllerOperation.busy);\n            actor->goal=saved;actor->motion.active=0;actor->stationaryGoal=0;\n            endTrace=0;return;\n        }\n        assert(!memcmp(&priorActor.goal,&actor->goal,sizeof(actor->goal))&&!actor->motion.active);\n        assert(!memcmp(rawStart,cod1Sentients[lease.sentientIndex].rawGoal.position,12));\n        if(endFault&&endFault<=10&&(endDrift||cleared)){"
+    ],
+    [
+      "assert(n==927&&p==record&&p->updated==level.previousTime);",
+      "assert(n==912&&p==record&&p->updated==level.previousTime);"
+    ],
+    [
+      "assert(!boxes&&!checksumReads&&endNotes==2&&endWakes==1);",
+      "assert(!boxes&&!checksumReads&&endNotes>=2&&endWakes==1&&!strcmp(lastPayload,\"end\"));"
+    ],
+    [
+      "            printf(\"closed n=%u poses=",
+      "            assert(!memcmp(&saved,&actor->goal,sizeof(saved))&&endWakes==1);\n#ifndef BASELINE\n            assert((goalCase==2?!domains:domains>=4)&&denied==40*domains);\n#endif\n            printf(\"preserved assignment=%llu final=%u checks=%u denied=%u selection=%llu task=%llu receipt=%llu\\n\",\n              actor->goal.assignment,actor->goal.node.index,domains,denied,observedRun.selection_serial,\n              observedRun.task_serial,observedRun.main_receipt);\n            printf(\"closed n=%u poses="
+    ],
+    [
+      "        }else assert(nearby>0&&normalBoxes==requested+unchanged-1&&normalAreas==2*normalBoxes);",
+      "        }else{\n#ifdef BASELINE\n            const int resumed=(goalCase==2);\n#else\n            const int resumed=(goalCase<6);\n#endif\n            printf(\"counts before close case=%d areas=%d boxes=%d moves=%d stayed=%d resume=%d\\n\",goalCase,normalAreas,normalBoxes,requested,unchanged,resumed);\n            assert(nearby>0&&normalBoxes==requested+unchanged-resumed&&normalAreas==2*normalBoxes);\n        }"
+    ]
+  ],
+  "row": "/* Synthetic spawn fields. Only the map epoch and intake mode are seeded.\n * Use real intake, lookup, ref validation, read and placement status. */\nvoid setupNodes(void){\n    static char *names[]={\"alpha\",\"beta\",\"covered\"};\n    static char *poses[]={\"32 7 11\",\"256 -32 9\",\"256 -32 9\"};\n    assert(level.spawning&&!level.numSpawnVars&&G_Cod1MapEntities());\n    G_Cod1NodeRegistryClear();\n    ++cod1NodeEpoch;cod1NodeOwnerEpoch=G_Cod1EntityMapEpoch();cod1NodeConsume=1;\n    assert(Cod1NodeOwner());\n    for(unsigned i=0;i<3;i++){\n        level.numSpawnVars=i==1?4:3;\n        level.spawnVars[0][0]=\"classname\";\n        level.spawnVars[0][1]=i==2?\"node_cover_stand\":\"node_pathnode\";\n        level.spawnVars[1][0]=\"origin\";level.spawnVars[1][1]=poses[i];\n        level.spawnVars[2][0]=\"targetname\";level.spawnVars[2][1]=names[i];\n        level.spawnVars[3][0]=\"angles\";level.spawnVars[3][1]=\"0 90 0\";\n        level.numSpawnVarChars=0;\n        for(int j=0;j<level.numSpawnVars;j++)for(int k=0;k<2;k++)\n            level.spawnVars[j][k]=G_AddSpawnVarToken(level.spawnVars[j][k]);\n        assert(Cod1NodeRegistryIntake()&&!cod1NodeInvalid&&cod1NodeCount==i+1);\n    }\n    level.numSpawnVarChars=level.numSpawnVars=0;memset(level.spawnVars,0,sizeof(level.spawnVars));\n    assert(!Cod1NodeAvailable());\n}\nvoid finishNodes(void){\n    Cod1NodeRegistryFinish();\n    assert(Cod1NodeAvailable());\n#ifndef BASELINE\n    GscNodeRef ref={0};ref.epoch=cod1NodeEpoch;ref.generation=ref.index=1;\n    float p[3]={256,-32,9};\n    assert(G_Cod1NodePathGoalCurrent(&ref,p));\n    assert(!G_Cod1NodePathGoalCurrent(NULL,p)&&!G_Cod1NodePathGoalCurrent(&ref,NULL));\n    ref.index=2;assert(!G_Cod1NodePathGoalCurrent(&ref,p));\n    ref.index=3;assert(!G_Cod1NodePathGoalCurrent(&ref,p));\n    ref.index=0;assert(!G_Cod1NodePathGoalCurrent(&ref,p));\n    ref.index=1;p[1]=-31;assert(!G_Cod1NodePathGoalCurrent(&ref,p));\n    p[1]=-32;ref.generation++;assert(!G_Cod1NodePathGoalCurrent(&ref,p));\n    ref.generation--;ref.epoch++;assert(!G_Cod1NodePathGoalCurrent(&ref,p));\n    ref.epoch--;cod1NodeInvalid=1;assert(!G_Cod1NodePathGoalCurrent(&ref,p));\n    cod1NodeInvalid=0;assert(G_Cod1NodePathGoalCurrent(&ref,p));\n#endif\n}"
+}

@@ -1,5 +1,7 @@
 # Задачи Native NPC & AI Architecture Restoration
 
+**После E0643.** Измерить в Pathfinder принятие, окончание и снятие регистрации, следующий выбор с сохранённой задачей. Проверить настоящую исходную позицию, rawGoal, радиус и владельца цели до алгоритма построения пути. [E0643](../native-game-runtime/evidence/iteration-0641/README.md)
+
 **После E0642.** Разделить завершение прежнего scripted MAIN и активацию актуальной узловой цели. Проверить порядок, исходный маршрут и отмену при смене владельца. [E0642](../native-game-runtime/evidence/iteration-0640/README.md)
 
 **После E0641.** Различить первый отказ в ActorMapSelectGrant на захвате или при перепроверке. Сохранить исходные условия, end, смену MAIN и очереди. [E0641](../native-game-runtime/evidence/iteration-0639/README.md)

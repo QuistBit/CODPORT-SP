@@ -4,6 +4,15 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0641 · [E0643](native-game-runtime/evidence/iteration-0641/README.md)
+
+Текущая сценарная запись проходит с назначенным узлом до RESUME4 на двух VM. Две единицы GAME, без изменения ABI. Новая зависимость scripted от реестра nodes. Соседние состояния, интеграция в живой карте и производительность не подтверждены. Оценки сохранены.
+
+Затронуты в технической работе — [NPC AI · стек состояний и контроллеры](ENGINE_SYSTEMS_READINESS.md#s-state), [Сценарная анимация · animscripted и MAIN](ENGINE_SYSTEMS_READINESS.md#s-scripted), [PathNodes · граф, видимость и связи](ENGINE_SYSTEMS_READINESS.md#s-nodes), [GSC VM · задачи и кадры вызова](ENGINE_SYSTEMS_READINESS.md#s-vm), [Notetrack · регистрация, доставка и продолжение](ENGINE_SYSTEMS_READINESS.md#s-notes).
+
+**Сценарная анимация · animscripted и MAIN**
+- `dependencies` `["state", "xanim", "vm", "notes", "dobj"]` → `["state", "xanim", "vm", "notes", "dobj", "nodes"]`
+
 ## 0640 · [E0642](native-game-runtime/evidence/iteration-0640/README.md)
 
 В Pathfinder первичное выделение права выбора остановлено после назначения двух узлов из-за требования пустой цели. Уточнены зависимости и блокеры. Наблюдение не доказывает полноценный переход, движение, штатную интеграцию или производительность. Оценки сохранены.

@@ -1,0 +1,57 @@
+{
+  "new": [
+    "src/game/g_cod1_node_path_goal.h"
+  ],
+  "edits": {
+    "src/game/g_cod1_node_registry.inc": [
+      [
+        "static int Cod1NodeRefCurrent(const GscNodeRef *ref){\n    return ref&&ref->epoch==cod1NodeEpoch&&ref->generation==1&&ref->index<(uint32_t)cod1NodeCount;\n}",
+        "static int Cod1NodeRefCurrent(const GscNodeRef *ref){\n    return ref&&ref->epoch==cod1NodeEpoch&&ref->generation==1&&ref->index<(uint32_t)cod1NodeCount;\n}\n#include \"g_cod1_node_path_goal.h\"\n/* The node namespace is independent of the entity bank. Only read an\n * ordinary, untransformed pathnode at the assignment's authored origin. */\nint G_Cod1NodePathGoalCurrent(const GscNodeRef *node,const float position[3]){\n const Cod1NodeRecord *r;\n if(!position||!Cod1NodeAvailable()||!Cod1NodeRefCurrent(node))return 0;\n r=cod1Nodes+node->index;\n return r->type==1&&isfinite(position[0])&&isfinite(position[1])&&isfinite(position[2])&&\n        !memcmp(r->origin,position,sizeof(r->origin));\n}"
+      ]
+    ],
+    "src/game/gsc_host/g_cod1_actor_scripted_controller.inc": [
+      [
+        "static int ActorControllerFreshDomain(",
+        "static int ActorControllerUnrouted("
+      ],
+      [
+        "!a->motion.active&&!a->goal.assigned&&a->dataInitialized",
+        "!a->motion.active&&a->dataInitialized"
+      ],
+      [
+        "/* After a grounded first goal,",
+        "#include \"../g_cod1_node_path_goal.h\"\nstatic int ActorControllerFreshDomain(const cod1ActorRecord_t*a){\n return !a->goal.assigned&&ActorControllerUnrouted(a);\n}\n/* setgoalnode may run during CURRENT, before the next controller choice.\n * Preserve the committed destination while the existing script record owns\n * row 9. A queued restart, path following and a new MAIN remain separate.\n * ActorMapRecordRegistration checks the live row and the single adjacent\n * update allowed to free it, including the period after the pointer clears. */\nstatic int ActorMapRecordGoal(const C1ControllerOperation*o,const cod1ActorRecord_t*a){\n const cod1ActorScriptedController_t*m=&a->scriptedController;\n const cod1ActorGoalSnapshot_t*g=&a->goal;\n const C1NormalRecord*p=&o->recordBefore;\n const cod1ActorLease_t*l=&o->lease;\n if(!o->map.bank.program||(o->kind!=C1CTRL_SELECT&&o->kind!=C1CTRL_UPDATE)||\n    o->q.step.locomotion_source||o->map.queued.selection||o->replacing9||\n    o->epoch!=o->map.bank.epoch||l->actorIndex>=COD1_ACTOR_CAPACITY||\n    a->serial!=l->serial||!ActorRefEqual(&a->owner,&l->entity)||\n    !o->before||!ActorControllerUnrouted(a)||a->motion.busy||a->motion.model||\n    a->stationaryGoal||cod1ActorGoalBusy||g->assigned!=1||!g->assignment||\n    memcmp(g,&o->before->goal,sizeof(*g))||\n    !m->entered||m->invalid||m->actorSerial!=l->serial||m->currentSource!=4||\n    m->force250||m->resumed4||!m->selectionSerial||!m->lastSelectionFrame||\n    m->lastSelectionFrame>=o->q.step.frame_generation||\n    a->turretMount.currentTop!=1||a->turretMount.currentStack[0]!=4||a->turretMount.currentStack[1]!=9||\n    a->critical.top!=1||a->critical.stack[0]!=4||a->critical.stack[1]!=9||a->critical.command_count||\n    !p->present||!p->revision||!p->mapSlot||!p->mapRegistration||\n    p->mapSelection!=m->selectionSerial||p->mapIdentity!=o->treeOwnerIdentity||\n    memcmp(&p->lease,l,sizeof(*l))||p->resources!=o->resourceRevision||\n    p->runtime!=m->runtime||p->catalog!=m->catalog)return 0;\n if(!o->recordPointerBefore&&(o->kind!=C1CTRL_UPDATE||!o->busy||p->value.clip||\n    !p->endOrdinal||!p->endFrame||p->endFrame==UINT64_MAX||\n    p->endFrame+1!=o->q.step.frame_generation))return 0;\n return G_Cod1NodePathGoalCurrent(&g->node,g->position);\n}\nstatic int ActorControllerRecordDomain(const C1ControllerOperation*o,const cod1ActorRecord_t*a){\n return ActorControllerFreshDomain(a)||ActorMapRecordGoal(o,a);\n}\n/* After a grounded first goal,"
+      ],
+      [
+        "!cod1NormalRecords[o->lease.actorIndex]&&FoleyArrivedBody(o,a)",
+        "!cod1NormalRecords[o->lease.actorIndex]&&(FoleyArrivedBody(o,a)||ActorMapRecordGoal(o,a))"
+      ],
+      [
+        "||(!ActorControllerFreshDomain(a)&&!TrainingJumperLanding(o,a)&&!FoleyArrivedSelect(o,a)",
+        "||(!ActorControllerRecordDomain(o,a)&&!TrainingJumperLanding(o,a)&&!FoleyArrivedSelect(o,a)"
+      ],
+      [
+        "m->resumed4||(!ActorControllerFreshDomain(a)&&!TrainingJumperLanding(o,a)&&!FoleyArrivedBody(o,a))",
+        "m->resumed4||(!ActorControllerRecordDomain(o,a)&&!TrainingJumperLanding(o,a)&&!FoleyArrivedBody(o,a))"
+      ]
+    ],
+    "src/game/gsc_host/g_cod1_actor_map_select.inc": [
+      [
+        "!ActorControllerFreshDomain(a)",
+        "!ActorControllerRecordDomain(o,a)"
+      ]
+    ],
+    "src/game/gsc_host/g_cod1_actor_map_update.inc": [
+      [
+        "!ActorControllerFreshDomain(a)",
+        "!ActorControllerRecordDomain(o,a)"
+      ]
+    ],
+    "src/game/gsc_host/foley_state9_tail.inc": [
+      [
+        "!ActorControllerFreshDomain(a)",
+        "!ActorControllerRecordDomain(o,a)"
+      ]
+    ]
+  }
+}
