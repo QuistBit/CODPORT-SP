@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 620,
+  "last_completed_development_iteration": 621,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 556,
+    "completed_iterations_since_anchor": 557,
     "next_full_training_window": [
       70,
       72
@@ -101,6 +101,34 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0598 through natural Pathfinder entry. Later preSpawnAlive target write failed, independently matched in the user log after briefing skip.",
   "latest_pathfinder_start": {
+    "iteration": 621,
+    "experiment": "E0623",
+    "status": "PATHFINDER_REBOUND_MODEL_NEEDS_POINT_SIGHT",
+    "map_loaded": true,
+    "original_script_started": true,
+    "loader_effect_seen": true,
+    "original_mission_fog_accepted": false,
+    "map_start_returned": true,
+    "client_music_command_seen": null,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "stock_start_observed": false,
+    "client_objective": null,
+    "observed_after_draw": 0,
+    "plane_present_in_snapshots": false,
+    "blocker": "Restore the real raw point sight including world and entity results and the exact GAME write order. Qualify an existing enemy before a subsequent map threat transition.",
+    "evidence": "evidence/iteration-0621/ENTRY.json",
+    "direct_map": true,
+    "previous_natural_entry": "E0598",
+    "triggers_awakened": [],
+    "first_ground": null,
+    "last_ground": null,
+    "movement_control_tested": false,
+    "ambient_accepted": false,
+    "local_stop_observed": false
+  },
+  "pathfinder_start_e0621": {
     "iteration": 619,
     "experiment": "E0621",
     "status": "PATHFINDER_MODEL_REMOVAL_AT_FIRST_VM_WAKE",
@@ -1405,6 +1433,89 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_map_method": {
+    "iteration": 621,
+    "experiment": "E0623",
+    "status": "PATHFINDER_REBOUND_MODEL_NEEDS_POINT_SIGHT",
+    "evidence": "evidence/iteration-0621/README.md",
+    "base": "E0622",
+    "source_set": {
+      "bytes": 252978,
+      "sha256": "1bbd7b29080910db7fdeacf7bff31d0ccbc2c881278ac72f6d0b86aac555a14f"
+    },
+    "internal_game": {
+      "bytes": 4619264,
+      "sha256": "ea76ad8650deaedf60b2e4a10a43c9842559b793a5310c137e8a5d8194ae8473"
+    },
+    "observed_source": {
+      "bytes": 252979,
+      "sha256": "1012127d65d8af33c45a057cf6753c7c31def8058b08e094c645dc6f7b6ad9f0"
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1231872,
+      "sha256": "805e1591047ca94f604ce56b5aca84a19604a59580bb10e107315ed88420f005"
+    },
+    "internal_engine": {
+      "bytes": 2088448,
+      "sha256": "f09bce9b435fe9fbe7a20aa27ea4ea4fff7a3542fef0663ed7c935827bf02a1d"
+    },
+    "reuse": "Diagnostic GAME with observed controller, E0607 PCM and CGAME/UI. Branch sources unchanged.",
+    "controlled": "One Pathfinder direct start with a finite watchdog. No full Training, screen or original performance claim.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": true,
+    "next": "Restore the real raw point sight including world and entity results and the exact GAME write order. Qualify an existing enemy before a subsequent map threat transition.",
+    "stop_observed": false,
+    "checked_direct_start": "pathfinder",
+    "failed": {
+      "line": 2113,
+      "shutdown": 2117,
+      "slot": 536,
+      "terminal": 2115,
+      "text": "[Campaign] map Actor controller refused: line 0: normal controller prefix refused: spawn native6A2B0 ENGINE point sight raw result required: observer=536 target=0 index=1 now=1200",
+      "tick": 1200
+    },
+    "coverage": {
+      "collmap_not_spawned": 2,
+      "friendly_not_spawned": 4,
+      "line": 303,
+      "matched": 182,
+      "records": 4479,
+      "sealed": true
+    },
+    "controller": {
+      "clip": 928,
+      "compound_guard": 0,
+      "enemy_is_player": true,
+      "frontier": "ActorSpawnSight raw point sight required after verified VM detach",
+      "live_actor_lease": true,
+      "phase6_guard": 0,
+      "phase6_predicate": 0,
+      "point_query_returned": false,
+      "positive_contact_reached": false,
+      "record_relink_returned": true,
+      "scope_proven_by_message": true,
+      "serial": 3,
+      "sight_reached": true,
+      "slot": 536,
+      "tick": 1200
+    }
   },
   "latest_map_attachment": {
     "iteration": 620,
