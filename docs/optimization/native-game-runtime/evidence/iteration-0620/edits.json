@@ -1,0 +1,92 @@
+{
+ "new": [
+  "src/game/cod1_gsc/gsc_vm_map_attachment.inc",
+  "src/game/cod1_gsc/gsc_session_map_attachment.inc",
+  "src/game/gsc_host/g_cod1_actor_map_attachment.inc",
+  "src/game/gsc_host/g_cod1_map_controller_attachment.inc"
+ ],
+ "edits": {
+  "src/game/cod1_gsc/gsc_vm_r243_controller_driver.inc": [
+   [
+    "typedef struct {\n R243ControllerLease*lease;int(*run_current)(void*);void*run_context;\n} R243ControllerStep;",
+    "typedef struct {\n Task*task;uint64_t serial;\n GscEntityMethodHost host;\n const GscEntityRef*receiver;GscEntityRef entity;\n uint32_t method;int count;\n const GscStringCastValue*input;\n GscStringCastValue values[MAX_PARAMS];\n} R243MapMethod;\ntypedef struct {\n R243ControllerLease*lease;int(*run_current)(void*);void*run_context;\n R243MapMethod method;\n} R243ControllerStep;"
+   ],
+   [
+    "R243ControllerStep step;GscActorControllerAnimationServices api;",
+    "R243ControllerStep step={0};GscActorControllerAnimationServices api;"
+   ]
+  ],
+  "src/game/cod1_gsc/gsc_vm_map_step.inc": [
+   [
+    "/* The initial calendar step owns the MAIN that was just transferred.\n * The executing-task witness from the start command must already be gone. */\nint R243MapStepOwner(const GscRuntime*r,const GscActorControllerRequest*q,\n const GscActorControllerAnimationServices*api,int(*current)(void*),void*ctx,uint64_t selection){\n const R243MainCapture*c;\n const R243ControllerMainOwner*owner;\n const Task*t;\n unsigned i;\n if(!selection||!api||!r||!q||!r->map_actor_animations_enabled||\n    !r->r243_select_with_cleanup||!r->r243_actor_script_scope||r->entity_entry_depth||\n    !r->r243_source_step_active||r->r243_source_failed||!r->advancing||r->executing_task||\n    current!=r243_controller_step_current||ctx!=r->r243_source_step_owner||\n    api!=r->r243_source_step_api||r->r243_source_step_api_bytes!=sizeof(*api)||\n    api->context!=ctx||api->current!=current||api->run_current!=r243_controller_step_run||\n    api->notify!=r243_controller_step_notify||r->execution_budget!=&r->r237_frame_budget||\n    r237_bucket(r)!=r->r243_previous_host_ms||\n    !gsc_runtime_r243_controller_request_input(r,q,sizeof(*q),current,ctx))return 0;\n c=r->r243_controller_capture;\n if(c->lease!=r->r243_source_step_lease||r->r243_source_step_lease_bytes!=sizeof(*c->lease)||\n    !c->armed||!c->claimed||c->initial_stop||c->ordinary_source||c->pending||c->running||\n    c->runningSerial||c->runningFunction||!c->selection.source_changed||\n    c->selection.selection_serial!=selection||!(owner=c->owner))return 0;\n for(i=0;i<32&&owner!=r->r243_controller_main+i;++i){}\n if(i==32||memcmp(owner,&c->owner_seal,sizeof(*owner))||!owner->used||owner->initial_stop||\n    owner->ordinary_source||owner->runtime!=q->runtime_identity||owner->actor_serial!=q->actor_serial||\n    owner->selection!=selection||!owner->receipt||owner->receipt!=c->claimed_receipt||\n    !state_ref_equal(&owner->entity,&q->entity)||owner->task_serial!=c->claimed_serial||\n    !(t=owner->task)||t!=c->claimed_task||!r243_main_task_owned(r,t,c->claimed_serial))return 0;\n return t->retained_owner_refs==1&&!t->host_entry_pins&&t->status!=TASK_DEAD&&\n    t->initial_self.kind==V_ENTITY&&state_ref_equal(&t->initial_self.entity,&q->entity)&&\n    !memcmp(&t->certificate,&owner->certificate,sizeof(t->certificate))&&\n    !memcmp(&owner->certificate,&c->selection.certificate,sizeof(owner->certificate))&&\n    !memcmp(&t->map_certificate,&owner->map,sizeof(t->map_certificate))&&\n    !memcmp(&owner->map,&c->lease->map,sizeof(owner->map));\n}",
+    "/* The initial calendar step owns the MAIN that was just transferred.\n * The executing-task witness from the start command must already be gone. */\nstatic int r243_map_retained_main(const GscRuntime*r,const GscActorControllerRequest*q,uint64_t selection){\n const R243MainCapture*c;\n const R243ControllerMainOwner*owner;\n const Task*t;\n unsigned i;\n c=r->r243_controller_capture;\n if(c->lease!=r->r243_source_step_lease||r->r243_source_step_lease_bytes!=sizeof(*c->lease)||\n    !c->armed||!c->claimed||c->initial_stop||c->ordinary_source||c->pending||c->running||\n    c->runningSerial||c->runningFunction||!c->selection.source_changed||\n    c->selection.selection_serial!=selection||!(owner=c->owner))return 0;\n for(i=0;i<32&&owner!=r->r243_controller_main+i;++i){}\n if(i==32||memcmp(owner,&c->owner_seal,sizeof(*owner))||!owner->used||owner->initial_stop||\n    owner->ordinary_source||owner->runtime!=q->runtime_identity||owner->actor_serial!=q->actor_serial||\n    owner->selection!=selection||!owner->receipt||owner->receipt!=c->claimed_receipt||\n    !state_ref_equal(&owner->entity,&q->entity)||owner->task_serial!=c->claimed_serial||\n    !(t=owner->task)||t!=c->claimed_task||!r243_main_task_owned(r,t,c->claimed_serial))return 0;\n return t->retained_owner_refs==1&&!t->host_entry_pins&&t->status!=TASK_DEAD&&\n    t->initial_self.kind==V_ENTITY&&state_ref_equal(&t->initial_self.entity,&q->entity)&&\n    !memcmp(&t->certificate,&owner->certificate,sizeof(t->certificate))&&\n    !memcmp(&owner->certificate,&c->selection.certificate,sizeof(owner->certificate))&&\n    !memcmp(&t->map_certificate,&owner->map,sizeof(t->map_certificate))&&\n    !memcmp(&owner->map,&c->lease->map,sizeof(owner->map));\n}\nint R243MapStepOwner(const GscRuntime*r,const GscActorControllerRequest*q,\n const GscActorControllerAnimationServices*api,int(*current)(void*),void*ctx,uint64_t selection){\n if(!selection||!api||!r||!q||!r->map_actor_animations_enabled||\n    !r->r243_select_with_cleanup||!r->r243_actor_script_scope||r->entity_entry_depth||\n    !r->r243_source_step_active||r->r243_source_failed||!r->advancing||r->executing_task||\n    current!=r243_controller_step_current||ctx!=r->r243_source_step_owner||\n    api!=r->r243_source_step_api||r->r243_source_step_api_bytes!=sizeof(*api)||\n    api->context!=ctx||api->current!=current||api->run_current!=r243_controller_step_run||\n    api->notify!=r243_controller_step_notify||r->execution_budget!=&r->r237_frame_budget||\n    r237_bucket(r)!=r->r243_previous_host_ms||\n    !gsc_runtime_r243_controller_request_input(r,q,sizeof(*q),current,ctx))return 0;\n return r243_map_retained_main(r,q,selection);\n}\n#include \"gsc_vm_map_attachment.inc\""
+   ]
+  ],
+  "src/game/cod1_gsc/gsc_vm_entity_methods.inc": [
+   [
+    "    ok=r->entity_methods.invoke(r->entity_methods.user,&copied,method,values,argc,error,sizeof(error));",
+    "    ok=r243_map_invoke(r,&copied,method,values,argc,error,sizeof(error));"
+   ],
+   [
+    "int gsc_program_select_entity_model_methods(GscProgram *g) {",
+    "static int r243_map_invoke(GscRuntime*,const GscEntityRef*,uint32_t,const GscStringCastValue*,int,char*,size_t);\nint gsc_program_select_entity_model_methods(GscProgram *g) {"
+   ]
+  ],
+  "src/game/cod1_gsc/gsc_session_actor_bootstrap.inc": [
+   [
+    "static int session_actor_method(void *user,",
+    "#include \"gsc_session_map_attachment.inc\"\nstatic int session_actor_method(void *user,"
+   ],
+   [
+    "    ok=s->actor_bootstrap.methods.invoke(s->actor_bootstrap.methods.user,&copy,method,borrowed,argc,error,cap);",
+    "    ok=session_actor_method_call(s,ref,&copy,method,args,borrowed,expected,argc,error,cap);"
+   ]
+  ],
+  "src/game/gsc_host/g_cod1_actor_map_step_types.inc": [
+   [
+    "typedef struct {",
+    "/* Provisional model history for a single VM wake, never persisted across\n * animation steps. A new accepted topology can become the input of another\n * attachment operation in the same VM callback. */\ntypedef struct {\n cod1ActorRecord_t actor;\n gentity_t entity;\n} C1MapMethodBefore;\ntypedef struct {\n cod1ActorDObjState_t dobj;\n cod1ActorAssignedModel_t assigned;\n cod1ActorModelComposition_t models;\n cod1ActorRegisteredAttachments_t parts;\n C1MapMethodBefore*before;\n} C1MapMethodWake;\ntypedef struct {"
+   ],
+   [
+    " int mapped;",
+    " C1MapMethodWake*wake;\n int mapped;"
+   ]
+  ],
+  "src/game/gsc_host/g_cod1_actor_script_fields.inc": [
+   [
+    "static int ActorScriptMethodSelected(int runtime,",
+    "static int ActorMapAttachmentInvoke(const cod1ActorLease_t*,const GscEntityRef*,uint32_t,\n const GscStringCastValue*,int,uint32_t,const cod1ActorModelValue_t*,\n cod1ActorModelMethodResult_t*,char*,size_t);\nstatic int ActorScriptMethodSelected(int runtime,"
+   ],
+   [
+    "disposition=G_Cod1ActorInvokeTypedModelMethod(&lease,nativeMethod,copied,argc,&result,error,size);",
+    "disposition=ActorMapAttachmentInvoke(&lease,input,method,args,argc,nativeMethod,copied,&result,error,size);"
+   ]
+  ],
+  "src/game/gsc_host/g_cod1_actor_controller_animation.inc": [
+   [
+    "static int ActorMapStepBegin(C1ControllerAnimationOperation*);",
+    "static int ActorMapMethodRun(C1ControllerAnimationOperation*);\nstatic int ActorMapStepBegin(C1ControllerAnimationOperation*);"
+   ],
+   [
+    "static int ActorControllerAnimationPrivate(const void*p,size_t n){return ActorOverlap(p,n,&cod1ControllerAnimation,sizeof(cod1ControllerAnimation));}",
+    "static int ActorControllerAnimationPrivate(const void*p,size_t n){\n const C1MapMethodWake*w=cod1ControllerAnimation.map.wake;\n return ActorOverlap(p,n,&cod1ControllerAnimation,sizeof(cod1ControllerAnimation))||\n    (w&&(ActorOverlap(p,n,w,sizeof(*w))||(w->before&&ActorOverlap(p,n,w->before,sizeof(*w->before)))));\n}"
+   ],
+   [
+    "   o->vm_running=1;ran=o->api.run_current(o->api.context);o->vm_running=0;",
+    "   ran=ActorMapMethodRun(o);"
+   ]
+  ],
+  "src/game/gsc_host/g_cod1_actor_map_step.inc": [
+   [
+    "static int ActorMapStepBegin(C1ControllerAnimationOperation*o){",
+    "#include \"g_cod1_actor_map_attachment.inc\"\nstatic int ActorMapStepBegin(C1ControllerAnimationOperation*o){"
+   ]
+  ],
+  "src/game/gsc_host/g_cod1_map_controller_step.inc": [
+   [
+    "extern int MapSessionControllerStep(",
+    "#include \"g_cod1_map_controller_attachment.inc\"\nextern int MapSessionControllerStep("
+   ]
+  ]
+ }
+}
