@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 632,
+  "last_completed_development_iteration": 633,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 568,
+    "completed_iterations_since_anchor": 569,
     "next_full_training_window": [
       70,
       72
@@ -101,6 +101,37 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0598 through natural Pathfinder entry. Later preSpawnAlive target write failed, independently matched in the user log after briefing skip.",
   "latest_pathfinder_start": {
+    "iteration": 633,
+    "experiment": "E0635",
+    "status": "PATHFINDER_REPEATED_MAIN_THEN_CONTACT_NEIGHBOR",
+    "map_loaded": true,
+    "original_script_started": true,
+    "loader_effect_seen": true,
+    "original_mission_fog_accepted": true,
+    "map_start_returned": true,
+    "client_music_command_seen": null,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "stock_start_observed": true,
+    "client_objective": "PATHFINDER_OBJ0",
+    "observed_after_draw": 30,
+    "plane_present_in_snapshots": false,
+    "blocker": "Identify nearby native item, link lifetime and initial unfiltered sweep after gunhand before any new run.",
+    "evidence": "evidence/iteration-0633/ENTRY.json",
+    "direct_map": true,
+    "previous_natural_entry": "E0598",
+    "triggers_awakened": [
+      283,
+      282
+    ],
+    "first_ground": null,
+    "last_ground": null,
+    "movement_control_tested": false,
+    "ambient_accepted": true,
+    "local_stop_observed": false
+  },
+  "pathfinder_start_e0631": {
     "iteration": 629,
     "experiment": "E0631",
     "status": "PATHFINDER_DAMAGE_TOUCH_THEN_CLOCK_AFTER_END",
@@ -1489,6 +1520,131 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_map_replace_live": {
+    "iteration": 633,
+    "experiment": "E0635",
+    "status": "PATHFINDER_REPEATED_MAIN_THEN_CONTACT_NEIGHBOR",
+    "evidence": "evidence/iteration-0633/README.md",
+    "base": "E0634",
+    "live_origin": "E0631",
+    "source_set": {
+      "bytes": 254457,
+      "sha256": "b712ce0ae02070b34cb42e89056dc2b3f6e3444741b21369845d9116229c6f11"
+    },
+    "observed_source": {
+      "bytes": 254459,
+      "sha256": "e353ceb7faa76d92a5f514ae4ffdf3d79bcc5f215555261b26afe2bb8e0895aa"
+    },
+    "internal_game": {
+      "bytes": 4640256,
+      "sha256": "9c9a2d87ffe086fef052e8acdd694e3c0c6a43d50ae8c0b2ce873e09f26579cb"
+    },
+    "internal_client": {
+      "bytes": 1231872,
+      "sha256": "805e1591047ca94f604ce56b5aca84a19604a59580bb10e107315ed88420f005"
+    },
+    "internal_engine": {
+      "bytes": 2093568,
+      "sha256": "056b4dc4ebe3965cae9d8028b5562a64d8ee619a7391c371de484dc5715d4a0f"
+    },
+    "abi": [
+      86,
+      61
+    ],
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53906,
+        "sha256": "d9a21d49914cb041b226c0cd4d3f22ec18c6cde85a3df5b4ef0ab529aa1ceb13"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53906,
+        "sha256": "d9a21d49914cb041b226c0cd4d3f22ec18c6cde85a3df5b4ef0ab529aa1ceb13"
+      }
+    },
+    "reuse": "Diagnostic GAME with the matched E0626 engine, E0331 DMA output and E0607 CGAME/UI. Branch sources unchanged.",
+    "controlled": "One Pathfinder direct start with a finite watchdog. No full Training, screen or original performance claim.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": true,
+    "next": "Identify nearby native item, link lifetime and initial unfiltered sweep after gunhand before any new run.",
+    "stop_observed": false,
+    "checked_direct_start": "pathfinder",
+    "failed": {
+      "error": "ERROR: CoD item link lost the current allocation",
+      "last_overlap": 547,
+      "line": 2838,
+      "neighbor_type_known": false,
+      "phase": "initial contact sweep",
+      "reason": "[Campaign] map Actor controller refused: line 0: normal controller prefix refused:",
+      "refused": 2839,
+      "shutdown": 2843,
+      "slot": 178,
+      "terminal": 2841,
+      "text": "[E0635 FAIL] t=8400 phase=prefix slot=178 scan=0 guard=0 clock=0 select=0 start=0 phase6=0 update=0 link=0 finish=0 clear=0 contacts=115 near=547 init=0 current=0 tail=28 a=0 b=0 c=0",
+      "tick": 8400
+    },
+    "coverage": {
+      "collmap_not_spawned": 2,
+      "friendly_not_spawned": 4,
+      "line": 303,
+      "matched": 182,
+      "records": 4479,
+      "sealed": true
+    },
+    "controller": {
+      "actor_event": "touch",
+      "attempts": [
+        1,
+        2
+      ],
+      "clips": [
+        928,
+        919
+      ],
+      "contact_generation": 1,
+      "contact_slot": 214,
+      "damage_type": "trigger_damage",
+      "enemy_is_player": true,
+      "final_actor": 178,
+      "final_brush": 213,
+      "final_model": 32,
+      "first_frontier": 5,
+      "inline": 33,
+      "last_replacement": 7800,
+      "map_record": 1261,
+      "masks_completed": true,
+      "matched": [
+        0,
+        0
+      ],
+      "point_query_returned": true,
+      "raw_first_four": 3845,
+      "retained": true,
+      "sampled_pairs": 30,
+      "script_listener": "trigger",
+      "serials": [
+        3,
+        4
+      ],
+      "slots": [
+        536,
+        537
+      ],
+      "successful_replacements": 12,
+      "team_mask": 262144,
+      "tick": 1200,
+      "wake_counts": [
+        1,
+        2
+      ],
+      "wake_tick": 2000
+    }
   },
   "latest_map_replace_controller": {
     "iteration": 632,
