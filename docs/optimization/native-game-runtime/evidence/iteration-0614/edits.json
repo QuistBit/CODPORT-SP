@@ -1,0 +1,52 @@
+{
+ "new": [
+  "src/game/g_cod1_contact_world.h",
+  "src/game/g_cod1_contact_world.inc"
+ ],
+ "edits": {
+  "src/game/g_cod1_navigation_world.inc": [
+   [
+    "if(!G_Cod1NavigationWorldCurrent(receipt))return 0;*out=receipt;return 1;\n}",
+    "if(!G_Cod1NavigationWorldCurrent(receipt))return 0;*out=receipt;return 1;\n}\n#include \"g_cod1_contact_world.inc\""
+   ]
+  ],
+  "src/game/g_spawn.c": [
+   [
+    "spawned=G_CallSpawn(ent);",
+    "spawned=G_CallSpawn(ent);\n         Cod1ContactOutcome(&owner,spawned);"
+   ],
+   [
+    "\tSP_worldspawn();",
+    "\tSP_worldspawn();\n#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP\n    Cod1ContactBeginMap();\n#endif"
+   ],
+   [
+    "        if(!Cod1ActorPrepassRecordAdmit()){G_Error(\"CoD1 Actor record replay refused: %s\",cod1ActorPrefix.error);return;}",
+    "        if(!Cod1ActorPrepassRecordAdmit()){G_Error(\"CoD1 Actor record replay refused: %s\",cod1ActorPrefix.error);return;}\n        Cod1ContactRecord(cod1ActorPrepassRecords.seen);"
+   ],
+   [
+    "    if(!G_Cod1GscTestPreparePlacedResources())",
+    "    Cod1ContactSealMap(cod1ActorPrepassRecords.records,cod1ActorPrepassRecords.complete);\n    if(!G_Cod1GscTestPreparePlacedResources())"
+   ]
+  ],
+  "src/game/gsc_host/foley_state9_tail.inc": [
+   [
+    "#include \"../state9_result.h\"",
+    "#include \"../state9_result.h\"\n#include \"../g_cod1_contact_world.h\""
+   ],
+   [
+    "a->towerTouch.frame||!ActorState9Contacts(o,team,&hit)",
+    "a->towerTouch.frame||\n    !(o->map.bank.program?G_Cod1MapEmptyContacts(&o->lease,team,ActorControllerCurrent,o):ActorState9Contacts(o,team,&hit))"
+   ],
+   [
+    "++a->scriptedController.revision;\n if(!ActorControllerCurrent(o))",
+    "++a->scriptedController.revision;\n /* The map query just revalidated the complete scope and all rows after\n  * the last external call. Do not reopen a callback before publishing. */\n if(!(o->map.bank.program?ActorControllerScope(o):ActorControllerCurrent(o)))"
+   ]
+  ],
+  "src/game/gsc_host/g_cod1_actor_scripted_controller.inc": [
+   [
+    "int result=ActorState9Tail(o,changed,error,cap);",
+    "int result=ActorState9Tail(o,changed,error,cap);\n  if(o->map.bank.program&&!result)goto done;"
+   ]
+  ]
+ }
+}

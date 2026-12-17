@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 613,
+  "last_completed_development_iteration": 614,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 549,
+    "completed_iterations_since_anchor": 550,
     "next_full_training_window": [
       70,
       72
@@ -1321,6 +1321,281 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_map_contacts": {
+    "iteration": 614,
+    "experiment": "E0616",
+    "status": "MAP_EMPTY_CONTACTS_BSP_PROJECTION_AND_LIVE_ROW_CONTROLS",
+    "evidence": "evidence/iteration-0614/README.md",
+    "base": "E0615",
+    "source_set": {
+      "bytes": 252122,
+      "sha256": "df693b975fc76bb6a95142fe070806b35d5168b663b8e8df0a936645549960a6"
+    },
+    "internal_game": {
+      "bytes": 4596224,
+      "sha256": "de5b25986e9f62d648f620b7c7f31fa07735fe79a3297c2861fae71a4eb78fc4"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 7048192,
+          "sha256": "cecda313c590e645d390d19c262fb00fa4182577efd0c660569e5e5aad79eaf9"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 7,
+          "C4102": 2070,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "calls": 94,
+        "closed_frames": 3165,
+        "compile": {
+          "bytes": 663126,
+          "sha256": "e035f7d4acd0a6d2f2bda75c60eacd21fcc5c2fdea93239152c0232a1a493bff"
+        },
+        "count": 848,
+        "inputs": {
+          "bytes": 138465,
+          "sha256": "541b5b0a75e25e2716c130692be114c6cf1c766312482128efdebb84f15de614"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 6859865,
+            "sha256": "d2697c888be4c60115f1888fb280c2372f60f63db91ffa0716d1a9dc4afcdf23"
+          },
+          "gsc_session.obj": {
+            "bytes": 2912275,
+            "sha256": "583ab5486dd1c3db9f169c2256eb57492d9586948209824a57291f9e895ba590"
+          },
+          "map.obj": {
+            "bytes": 177756,
+            "sha256": "ab1328c518eda16493d2c886390e37cacf33bb5756e4e32f457d98b4bef27bc8"
+          },
+          "probe.obj": {
+            "bytes": 9425828,
+            "sha256": "52a1001a18906afee63cb9af7e99eb7050f969a548f6f2e41d72b7e93b6a1eaa"
+          },
+          "row.obj": {
+            "bytes": 2271205,
+            "sha256": "e5c41e1b37a26f7c6b821040190e6d9160ab3ac8c18072d53d78aa3a2b5b79f6"
+          },
+          "world.obj": {
+            "bytes": 149608,
+            "sha256": "d7074e6ab5d526d2b2a3512a94237fa386854d6f532df5c42ebcae2efd749a51"
+          }
+        },
+        "output": {
+          "bytes": 121938,
+          "sha256": "3109efc01eba5ba8020a9ecb46670d820c9e0f7bef7a687ec559c7ab29372545"
+        },
+        "warnings": 2086,
+        "with_queue": 86,
+        "without_queue": 48
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4701696,
+          "sha256": "969d054e884aaab8f6a14ec1bc85e862d469612e3b0f629c29ca5a7ef795cb60"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 7,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "calls": 94,
+        "closed_frames": 3165,
+        "compile": {
+          "bytes": 661206,
+          "sha256": "bb1b8b92a5dde5ad05039b39635b077626bf760a16e144c79a8f614ed8d2ad91"
+        },
+        "count": 848,
+        "inputs": {
+          "bytes": 138465,
+          "sha256": "541b5b0a75e25e2716c130692be114c6cf1c766312482128efdebb84f15de614"
+        },
+        "objects": {
+          "gsc_fixture.obj": {
+            "bytes": 2040463,
+            "sha256": "2aa43a12f21e6aa02d377c6f97c6797192402ad9d0f17faf4ec1fc41b3a4db06"
+          },
+          "gsc_session.obj": {
+            "bytes": 903224,
+            "sha256": "9e26827fab1d5738ba2e53263f8608b6638335d17547e96f7a606d2fb480a61e"
+          },
+          "map.obj": {
+            "bytes": 52671,
+            "sha256": "d442bd565db5db81f13f8501238027adf803679e76b610019cbb0390c0e9a73c"
+          },
+          "probe.obj": {
+            "bytes": 3191562,
+            "sha256": "433d20231495ae023a4d6ee7c8a763a45307f21f3ba56f6f8d283a2dfb11a358"
+          },
+          "row.obj": {
+            "bytes": 705534,
+            "sha256": "171f870ad5ff7311576973468736857c812d25a5a1e9751a3be228bf7929fb44"
+          },
+          "world.obj": {
+            "bytes": 45864,
+            "sha256": "08fc2085ca236fc445cadc51175564555054ff8602f32975c1f2e9c8ce2972e3"
+          }
+        },
+        "output": {
+          "bytes": 121938,
+          "sha256": "3109efc01eba5ba8020a9ecb46670d820c9e0f7bef7a687ec559c7ab29372545"
+        },
+        "warnings": 2082,
+        "with_queue": 86,
+        "without_queue": 48
+      }
+    },
+    "observed": {
+      "absent_model": 8,
+      "actual_state": 9,
+      "allocation_reuse": 2,
+      "before": 4,
+      "clips": {
+        "bytes": 1487900,
+        "cases": 94,
+        "reads": 266,
+        "sequence": "dd93c21aa674d4c1bf93d802e9f4c6fb7d9b8b133c433949b20915be4eed866d",
+        "unique": 266
+      },
+      "controls": 8,
+      "coverage": {
+        "accepted": 72,
+        "box_checks": 432,
+        "cases": 480,
+        "completed_empty": 2424,
+        "controller_refusals": 8,
+        "linked_neighbor": 72,
+        "mask_calls": 4848,
+        "native_calls": 504,
+        "projected_damage": 24,
+        "receipts": 936,
+        "records": 5,
+        "rejected_records": 7,
+        "runs": 24,
+        "team_edge": 72
+      },
+      "edge_checks": 281,
+      "empty_steps": 48,
+      "engine_links": 281,
+      "engine_refused": 5,
+      "first_visit": 36,
+      "game_after_link_refused": 5,
+      "initial_listener_wakes": 14,
+      "initial_partial_and_resume": 14,
+      "last_pose_ticks": [
+        201,
+        51,
+        51
+      ],
+      "leaves": [
+        914,
+        918,
+        927
+      ],
+      "live_attempt": false,
+      "live_game_clock_measured": false,
+      "natural_clears": 24,
+      "natural_frees": 24,
+      "natural_sequences": 24,
+      "owners": [
+        "placed"
+      ],
+      "phase6_completed": 62,
+      "phase6_grants": 70,
+      "poses_in_natural_sequences": 2424,
+      "post_step2_deliveries": 56,
+      "post_step2_woken": 16,
+      "post_step2_yields": 32,
+      "records": 78,
+      "registration_drift": 4,
+      "release_ticks": [
+        202,
+        52,
+        52
+      ],
+      "resume4_held": 24,
+      "retained_links": 268,
+      "returned_state": 4,
+      "scripted_queued": 86,
+      "second_start": 0,
+      "second_step": 0,
+      "second_visit": 36,
+      "sector_changes": 8,
+      "server_requests": 286,
+      "sessions_per_binary": 94,
+      "stale_rejected": 6,
+      "start_invalidations": 8,
+      "step_invalidations": 8,
+      "unchanged_visits": 2787,
+      "update_refused": 8,
+      "vm_frames": 3165,
+      "world_sources": {
+        "src/server/sv_cod1_actor_model_apply.inc": {
+          "bytes": 17038,
+          "sha256": "5c59124c43bece5b5189d5621ab972554f1b0ea89eec062e73eb5586cfeac4b9"
+        },
+        "src/server/sv_cod1_dobj.inc": {
+          "bytes": 32272,
+          "sha256": "6355cd1af080a23a63bda2fa18feb3f8ac50cfb2a6d1296714761f85ef1a780e"
+        },
+        "src/server/sv_cod1_dobj_query.inc": {
+          "bytes": 12725,
+          "sha256": "b62886a55bf8d16a247fe37313f4e11bbea9b0233dda81b8c09598b3c65219a0"
+        },
+        "src/server/sv_cod1_spatial.inc": {
+          "bytes": 28324,
+          "sha256": "c30fc95ec114ae281a1a65b08d773d0b989fb78aba000bb9a0d524d182771987"
+        },
+        "src/server/sv_game.c": {
+          "bytes": 41618,
+          "sha256": "d8f1b6de127dfe4d92fbce6454d10b970b42440bf2a63191865a459fa4f6f6d1"
+        },
+        "src/server/sv_world.c": {
+          "bytes": 23456,
+          "sha256": "00602e0ad70f9f94315d49c810cb8c1ee345501ba7e92561f7d08433d6fcfef3"
+        }
+      }
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "internal_client": {
+      "bytes": 1226240,
+      "sha256": "3ec19009a8d162cc5f4023a5a0d8e16b921dd6e3bf1153baabb399cf5bedd46b"
+    },
+    "internal_engine": {
+      "bytes": 2086912,
+      "sha256": "38da293017e2ff52be8e7d6ac38ab46e10f02097b6b705f661f67b7b366f4e3b"
+    },
+    "reuse": "Five GAME units including g_spawn with the private 713A header, 55 peers and six targets checked against E0607.",
+    "controlled": "Real server area calls and a controlled spawn stream, 24 full sequences with a linked zero-mask neighbor, 480 component cases and eight controller refusals. Positive touch service remains open.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": false,
+    "pathfinder_main": false,
+    "next": "Check the active map owners and MAIN lifecycle. Require actual nonempty contacts before granting any positive touch result."
   },
   "latest_map_link": {
     "iteration": 613,
