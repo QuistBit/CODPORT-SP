@@ -1,5 +1,7 @@
 # Задачи Native NPC & AI Architecture Restoration
 
+**После E0634.** Сверить замену на живом Pathfinder после настоящих сигналов end и найти первую оставшуюся границу. Сохранять отдельные оценки по системам. [E0634](../native-game-runtime/evidence/iteration-0632/README.md)
+
 **После E0633.** Проверить EXIT9, ENTER9, завершение старого MAIN и выдачу нового. Разделить новый номер регистрации, повторную установку веса и реальное изменение фазы. [E0633](../native-game-runtime/evidence/iteration-0631/README.md)
 
 **После E0632.** Сверить замену активной команды при сохранённом MAIN, из своего обработчика и после пробуждения на соседнем актёре. [E0632](../native-game-runtime/evidence/iteration-0630/README.md)

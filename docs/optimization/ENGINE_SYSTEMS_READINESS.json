@@ -1,0 +1,7651 @@
+{
+  "schema": 1,
+  "policy": {
+    "scope": "Call of Duty (2003) Windows x86 Single Player",
+    "states": [
+      "NOT_STARTED",
+      "RESEARCH",
+      "PARTIAL",
+      "CANDIDATE",
+      "INTEGRATED",
+      "VALIDATED",
+      "COMPLETE",
+      "BLOCKED"
+    ],
+    "confidence": {
+      "HIGH": "Прямой опыт и прослеживаемые входы на обозначенной границе.",
+      "MEDIUM": "Подтверждена часть пути или наблюдение зависит от другой сборки.",
+      "LOW": "Имеются только исходная привязка, ограниченное наблюдение или неполный аудит."
+    },
+    "gates": {
+      "+": "Пройдено по указанным материалам.",
+      "-": "Зафиксирован конкретный разрыв или не пройден обязательный охват. Баллы за критерий не начисляются.",
+      "?": "Недостаточно данных. Весь показатель равен N/A."
+    },
+    "weights": {
+      "F": 30,
+      "A": 25,
+      "I": 20,
+      "V": 15,
+      "P": 10
+    },
+    "rules": {
+      "F": {
+        "name": "Функциональная полнота",
+        "rules": [
+          [
+            20,
+            "Исполняется базовая операция для указанного механизма."
+          ],
+          [
+            30,
+            "Реализована его обычная последовательность от входных данных до наблюдаемого результата."
+          ],
+          [
+            25,
+            "Реализованы перечисленные в охвате варианты, прерывания и повторный вход."
+          ],
+          [
+            25,
+            "Функции во всём исходном объёме учтены, включая смежные вызовы и редкие ветви. Нет заменителей или известных отказов."
+          ]
+        ]
+      },
+      "A": {
+        "name": "Соответствие архитектуре оригинала",
+        "rules": [
+          [
+            25,
+            "В реализации подтверждены смысл, размерности и представление ключевых данных на указанной границе."
+          ],
+          [
+            25,
+            "Подтверждён порядок операций и уведомлений относительно оригинала на этой границе."
+          ],
+          [
+            25,
+            "Сверены владение, отмена и повторная выдача во всём контуре подсистемы."
+          ],
+          [
+            25,
+            "Сверены межмодульные связи и все остальные пути во всём исходном объёме. Нет отклонений."
+          ]
+        ]
+      },
+      "I": {
+        "name": "Интеграция в штатную сборку",
+        "rules": [
+          [
+            20,
+            "В активном src есть исполняемый механизм CoD SP, используемый штатным вызывающим кодом."
+          ],
+          [
+            30,
+            "Обычный путь этой реализации полностью присутствует в активном src без отдельного патча или наблюдателя."
+          ],
+          [
+            25,
+            "Проверена штатная сборка именно этого активного пути с согласованными потребителями."
+          ],
+          [
+            25,
+            "Все варианты включены по умолчанию, замещённый путь выведен из обращения, сверены зависимости сборки."
+          ]
+        ]
+      },
+      "V": {
+        "name": "Проверка в игре",
+        "rules": [
+          [
+            20,
+            "На настоящем игровом процессе подтверждён характерный результат подсистемы на исходных данных."
+          ],
+          [
+            30,
+            "Прослежено штатное взаимодействие с зависимостями до результата хотя бы на одном игровом участке."
+          ],
+          [
+            25,
+            "Тот же контракт подтверждён в другом контексте карты или жизненного цикла с сопоставимым наблюдением."
+          ],
+          [
+            25,
+            "Пройдены все требуемые игровые варианты, включая повторы, восстановление и смену карты. У подсистемы нет активных регрессий."
+          ]
+        ]
+      },
+      "P": {
+        "name": "Готовность по производительности",
+        "rules": [
+          [
+            30,
+            "Сопоставимые измерения CPU у оригинала и порта на равном игровом участке подтверждают установленный бюджет работы."
+          ],
+          [
+            30,
+            "Подтверждена стабильность интервалов, включая хвосты, паузы и сохранение порядка GAME при 20 Гц."
+          ],
+          [
+            20,
+            "Проверены пиковая и устойчивая память, повторные загрузки и освобождение на сопоставимом участке."
+          ],
+          [
+            20,
+            "Подтверждена воспроизводимость по остальным нагрузкам на целевой платформе без упрощения поведения."
+          ]
+        ]
+      }
+    },
+    "significance": {
+      "1": "Ограниченный самостоятельный вариант представления или сопровождения.",
+      "2": "Основной игровой путь или ресурс.",
+      "3": "Критическая цепочка запуска, корректности или владения."
+    },
+    "aggregation": "Только уникальные конечные системы. Веса значимости 3/2/1. Показатель группы — взвешенная сумма по полному составу, ограниченная минимумом критических зависимостей по той же оси. Нет пересчёта по известному подмножеству. Windows учитывает каждую конечную систему один раз. Внешние зависимости применяют ограничение без добавления веса.",
+    "comparison": "Изменение общей оценки относительно предыдущей технической итерации в п.п. При отсутствии любой из двух оценок изменение равно N/A.",
+    "period": 10,
+    "source": "native-game-runtime/evidence/iteration-0632/readiness.py"
+  },
+  "iteration": 632,
+  "experiment": "E0634",
+  "development_count": 568,
+  "inventory_complete": false,
+  "src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "evidence": {
+    "exe": "native-game-runtime/EXECUTABLE_STATUS.md",
+    "E0607": "native-game-runtime/evidence/iteration-0605/README.md",
+    "E0598": "native-game-runtime/evidence/iteration-0596/README.md",
+    "abi": "native-game-runtime/MODULE_ABI_STATUS.md",
+    "E0626": "native-game-runtime/evidence/iteration-0624/README.md",
+    "E0631": "native-game-runtime/evidence/iteration-0629/README.md",
+    "budget": "ORIGINAL_SP_TICK_BUDGET.md",
+    "tick": "OPT_R43A_SERVER_OWNERSHIP_DESIGN.md",
+    "E0314": "native-game-runtime/evidence/iteration-0312/README.md",
+    "campaign": "native-game-runtime/CAMPAIGN_STATUS.md",
+    "E0605": "native-game-runtime/evidence/iteration-0603/README.md",
+    "campaignLane": "OPT_R47E_CAMPAIGN_LANE.md",
+    "E0545": "native-game-runtime/evidence/iteration-0543/README.md",
+    "E0629": "native-game-runtime/evidence/iteration-0627/README.md",
+    "E0346": "native-game-runtime/evidence/iteration-0344/README.md",
+    "E0348": "native-game-runtime/evidence/iteration-0346/README.md",
+    "E0630": "native-game-runtime/evidence/iteration-0628/README.md",
+    "E0624": "native-game-runtime/evidence/iteration-0622/README.md",
+    "E0625": "native-game-runtime/evidence/iteration-0623/README.md",
+    "E0154": "native-game-runtime/evidence/iteration-0152/README.md",
+    "E0159": "native-game-runtime/evidence/iteration-0157/README.md",
+    "cfg": "native-game-runtime/CONFIG_STATUS.md",
+    "cvar": "native-game-runtime/CVAR_STATUS.md",
+    "E0219": "native-game-runtime/evidence/iteration-0217/README.md",
+    "E0220": "native-game-runtime/evidence/iteration-0218/README.md",
+    "fs": "native-game-runtime/FILESYSTEM_STATUS.md",
+    "E0237": "native-game-runtime/evidence/iteration-0235/README.md",
+    "E0239": "native-game-runtime/evidence/iteration-0237/README.md",
+    "hunk": "OPT_R36_HUNK.md",
+    "E0206": "native-game-runtime/evidence/iteration-0204/README.md",
+    "E0478": "native-game-runtime/evidence/iteration-0476/README.md",
+    "cs": "OPT_R50A_MODEL_CONFIGSTRING.md",
+    "E0072": "native-game-runtime/evidence/iteration-0070/README.md",
+    "E0205": "native-game-runtime/evidence/iteration-0203/README.md",
+    "E0602": "native-game-runtime/evidence/iteration-0600/README.md",
+    "client": "native-game-runtime/CLIENT_STATUS.md",
+    "view": "CLIENT_ARCHITECTURE_AUDIT.md",
+    "E0058": "native-game-runtime/evidence/iteration-0056/README.md",
+    "E0583": "native-game-runtime/evidence/iteration-0581/README.md",
+    "E0062": "native-game-runtime/evidence/iteration-0060/README.md",
+    "E0447": "native-game-runtime/evidence/iteration-0445/README.md",
+    "E0223": "native-game-runtime/evidence/iteration-0221/README.md",
+    "E0224": "native-game-runtime/evidence/iteration-0222/README.md",
+    "E0225": "native-game-runtime/evidence/iteration-0223/README.md",
+    "E0226": "native-game-runtime/evidence/iteration-0224/README.md",
+    "npc": "native-npc-ai/NPC_AI_SYSTEM_INVENTORY.json",
+    "E0564": "native-game-runtime/evidence/iteration-0562/README.md",
+    "E0572": "native-game-runtime/evidence/iteration-0570/README.md",
+    "E0604": "native-game-runtime/evidence/iteration-0602/README.md",
+    "E0561": "native-game-runtime/evidence/iteration-0559/README.md",
+    "E0565": "native-game-runtime/evidence/iteration-0563/README.md",
+    "E0575": "native-game-runtime/evidence/iteration-0573/README.md",
+    "E0627": "native-game-runtime/evidence/iteration-0625/README.md",
+    "actors": "ACTOR_ARCHITECTURE_AUDIT.md",
+    "perf": "native-npc-ai/NPC_AI_PERFORMANCE.md",
+    "E0619": "native-game-runtime/evidence/iteration-0617/README.md",
+    "E0614": "native-game-runtime/evidence/iteration-0612/README.md",
+    "E0633": "native-game-runtime/evidence/iteration-0631/README.md",
+    "E0634": "native-game-runtime/evidence/iteration-0632/README.md",
+    "E0573": "native-game-runtime/evidence/iteration-0571/README.md",
+    "E0574": "native-game-runtime/evidence/iteration-0572/README.md",
+    "E0618": "native-game-runtime/evidence/iteration-0616/README.md",
+    "E0628": "native-game-runtime/evidence/iteration-0626/README.md",
+    "deps": "native-npc-ai/NPC_AI_DEPENDENCIES.md",
+    "E0566": "native-game-runtime/evidence/iteration-0564/README.md",
+    "E0380": "native-game-runtime/evidence/iteration-0378/README.md",
+    "E0587": "native-game-runtime/evidence/iteration-0585/README.md",
+    "E0590": "native-game-runtime/evidence/iteration-0588/README.md",
+    "E0454": "native-game-runtime/evidence/iteration-0452/README.md",
+    "E0475": "native-game-runtime/evidence/iteration-0473/README.md",
+    "E0401": "native-game-runtime/evidence/iteration-0399/README.md",
+    "E0402": "native-game-runtime/evidence/iteration-0400/README.md",
+    "E0403": "native-game-runtime/evidence/iteration-0401/README.md",
+    "E0525": "native-game-runtime/evidence/iteration-0523/README.md",
+    "E0526": "native-game-runtime/evidence/iteration-0524/README.md",
+    "E0527": "native-game-runtime/evidence/iteration-0525/README.md",
+    "E0502": "native-game-runtime/evidence/iteration-0500/README.md",
+    "gsc": "GSC_VM_ARCHITECTURE.md",
+    "stack": "GSC_STACK_VM_EXPERIMENT.md",
+    "E0600": "native-game-runtime/evidence/iteration-0598/README.md",
+    "E0115": "native-game-runtime/evidence/iteration-0113/README.md",
+    "vm": "OPT_R55B_VM_BREAKDOWN.md",
+    "E0290": "native-game-runtime/evidence/iteration-0288/README.md",
+    "E0601": "native-game-runtime/evidence/iteration-0599/README.md",
+    "E0593": "native-game-runtime/evidence/iteration-0591/README.md",
+    "E0603": "native-game-runtime/evidence/iteration-0601/README.md",
+    "E0092": "native-game-runtime/evidence/iteration-0090/README.md",
+    "E0580": "native-game-runtime/evidence/iteration-0578/README.md",
+    "E0622": "native-game-runtime/evidence/iteration-0620/README.md",
+    "E0579": "native-game-runtime/evidence/iteration-0577/README.md",
+    "E0520": "native-game-runtime/evidence/iteration-0518/README.md",
+    "E0632": "native-game-runtime/evidence/iteration-0630/README.md",
+    "E0333": "native-game-runtime/evidence/iteration-0331/README.md",
+    "E0491": "native-game-runtime/evidence/iteration-0489/README.md",
+    "E0597": "native-game-runtime/evidence/iteration-0595/README.md",
+    "E0499": "native-game-runtime/evidence/iteration-0497/README.md",
+    "E0581": "native-game-runtime/evidence/iteration-0579/README.md",
+    "E0623": "native-game-runtime/evidence/iteration-0621/README.md",
+    "E0296": "native-game-runtime/evidence/iteration-0294/README.md",
+    "E0570": "native-game-runtime/evidence/iteration-0568/README.md",
+    "E0577": "native-game-runtime/evidence/iteration-0575/README.md",
+    "E0578": "native-game-runtime/evidence/iteration-0576/README.md",
+    "renderer": "native-game-runtime/RENDERER_STATUS.md",
+    "E0367": "native-game-runtime/evidence/iteration-0365/README.md",
+    "audio": "OPT_R56A1_SOUND_ALIAS_SCAN.md",
+    "E0143": "native-game-runtime/evidence/iteration-0141/README.md",
+    "E0606": "native-game-runtime/evidence/iteration-0604/README.md",
+    "E0171": "native-game-runtime/evidence/iteration-0169/README.md",
+    "E0180": "native-game-runtime/evidence/iteration-0178/README.md",
+    "E0184": "native-game-runtime/evidence/iteration-0182/README.md",
+    "E0591": "native-game-runtime/evidence/iteration-0589/README.md",
+    "E0338": "native-game-runtime/evidence/iteration-0336/README.md",
+    "player": "OPT_R57A2C_NATIVE_PLAYER_ADMISSION.md",
+    "E0438": "native-game-runtime/evidence/iteration-0436/README.md",
+    "E0507": "native-game-runtime/evidence/iteration-0505/README.md",
+    "E0448": "native-game-runtime/evidence/iteration-0446/README.md",
+    "E0449": "native-game-runtime/evidence/iteration-0447/README.md",
+    "E0442": "native-game-runtime/evidence/iteration-0440/README.md",
+    "E0443": "native-game-runtime/evidence/iteration-0441/README.md",
+    "E0444": "native-game-runtime/evidence/iteration-0442/README.md",
+    "E0450": "native-game-runtime/evidence/iteration-0448/README.md",
+    "E0458": "native-game-runtime/evidence/iteration-0456/README.md",
+    "E0037": "native-game-runtime/evidence/iteration-0035/README.md",
+    "E0083": "native-game-runtime/evidence/iteration-0081/README.md",
+    "E0087": "native-game-runtime/evidence/iteration-0085/README.md",
+    "E0513": "native-game-runtime/evidence/iteration-0511/README.md",
+    "E0521": "native-game-runtime/evidence/iteration-0519/README.md",
+    "E0074": "native-game-runtime/evidence/iteration-0072/README.md",
+    "E0355": "native-game-runtime/evidence/iteration-0353/README.md",
+    "E0361": "native-game-runtime/evidence/iteration-0359/README.md",
+    "E0362": "native-game-runtime/evidence/iteration-0360/README.md",
+    "E0340": "native-game-runtime/evidence/iteration-0338/README.md",
+    "E0364": "native-game-runtime/evidence/iteration-0362/README.md",
+    "E0366": "native-game-runtime/evidence/iteration-0364/README.md",
+    "E0388": "native-game-runtime/evidence/iteration-0386/README.md",
+    "E0298": "native-game-runtime/evidence/iteration-0296/README.md",
+    "E0463": "native-game-runtime/evidence/iteration-0461/README.md",
+    "E0466": "native-game-runtime/evidence/iteration-0464/README.md",
+    "E0517": "native-game-runtime/evidence/iteration-0515/README.md",
+    "E0462": "native-game-runtime/evidence/iteration-0460/README.md",
+    "E0508": "native-game-runtime/evidence/iteration-0506/README.md",
+    "E0089": "native-game-runtime/evidence/iteration-0087/README.md",
+    "E0268": "native-game-runtime/evidence/iteration-0266/README.md",
+    "E0523": "native-game-runtime/evidence/iteration-0521/README.md",
+    "E0524": "native-game-runtime/evidence/iteration-0522/README.md",
+    "save": "OPT_R57A2B_SAVE_STARTUP_OWNER.md",
+    "E0445": "native-game-runtime/evidence/iteration-0443/README.md",
+    "legacy": "native-game-runtime/LEGACY_STATUS.md",
+    "aa": "OPT_R57A2_AAS_BSP_LOAD.md"
+  },
+  "groups": {
+    "server": {
+      "name": "Серверная часть",
+      "critical": [
+        "engine",
+        "abi",
+        "server",
+        "game",
+        "bsp",
+        "collision",
+        "snapshot",
+        "fs",
+        "memory",
+        "resources"
+      ],
+      "members": [
+        "abi",
+        "bsp",
+        "collision",
+        "config",
+        "engine",
+        "fs",
+        "game",
+        "memory",
+        "resources",
+        "server",
+        "sight-query",
+        "snapshot"
+      ],
+      "weight_total": 34,
+      "coverage": {
+        "F": {
+          "known_weight": 31,
+          "missing": [
+            "memory"
+          ],
+          "missing_critical": [
+            "memory"
+          ]
+        },
+        "A": {
+          "known_weight": 31,
+          "missing": [
+            "memory"
+          ],
+          "missing_critical": [
+            "memory"
+          ]
+        },
+        "I": {
+          "known_weight": 26,
+          "missing": [
+            "config",
+            "fs",
+            "memory"
+          ],
+          "missing_critical": [
+            "fs",
+            "memory"
+          ]
+        },
+        "V": {
+          "known_weight": 26,
+          "missing": [
+            "config",
+            "memory",
+            "resources"
+          ],
+          "missing_critical": [
+            "memory",
+            "resources"
+          ]
+        },
+        "P": {
+          "known_weight": 0,
+          "missing": [
+            "abi",
+            "bsp",
+            "collision",
+            "config",
+            "engine",
+            "fs",
+            "game",
+            "memory",
+            "resources",
+            "server",
+            "sight-query",
+            "snapshot"
+          ],
+          "missing_critical": [
+            "engine",
+            "abi",
+            "server",
+            "game",
+            "bsp",
+            "collision",
+            "snapshot",
+            "fs",
+            "memory",
+            "resources"
+          ]
+        }
+      },
+      "scores": {
+        "F": null,
+        "A": null,
+        "I": null,
+        "V": null,
+        "P": null
+      },
+      "readiness": null
+    },
+    "client": {
+      "name": "Клиентская часть",
+      "critical": [
+        "client",
+        "cgame",
+        "input",
+        "ui",
+        "snapshot",
+        "abi",
+        "sound"
+      ],
+      "members": [
+        "camera",
+        "cgame",
+        "cinematic",
+        "client",
+        "dialogue",
+        "hud",
+        "input",
+        "interpolate",
+        "localization",
+        "loops",
+        "mixer",
+        "sound",
+        "ui"
+      ],
+      "weight_total": 29,
+      "coverage": {
+        "F": {
+          "known_weight": 28,
+          "missing": [
+            "cinematic"
+          ],
+          "missing_critical": []
+        },
+        "A": {
+          "known_weight": 28,
+          "missing": [
+            "cinematic"
+          ],
+          "missing_critical": []
+        },
+        "I": {
+          "known_weight": 19,
+          "missing": [
+            "camera",
+            "cinematic",
+            "interpolate",
+            "localization",
+            "ui"
+          ],
+          "missing_critical": [
+            "ui"
+          ]
+        },
+        "V": {
+          "known_weight": 22,
+          "missing": [
+            "camera",
+            "cinematic",
+            "interpolate",
+            "localization"
+          ],
+          "missing_critical": []
+        },
+        "P": {
+          "known_weight": 0,
+          "missing": [
+            "camera",
+            "cgame",
+            "cinematic",
+            "client",
+            "dialogue",
+            "hud",
+            "input",
+            "interpolate",
+            "localization",
+            "loops",
+            "mixer",
+            "sound",
+            "ui"
+          ],
+          "missing_critical": [
+            "client",
+            "cgame",
+            "input",
+            "ui",
+            "snapshot",
+            "abi",
+            "sound"
+          ]
+        }
+      },
+      "scores": {
+        "F": null,
+        "A": null,
+        "I": null,
+        "V": null,
+        "P": null
+      },
+      "readiness": null
+    },
+    "ai": {
+      "name": "NPC AI",
+      "critical": [
+        "actor",
+        "sentient",
+        "think",
+        "state",
+        "vision",
+        "threat",
+        "nodes",
+        "route",
+        "motion",
+        "npc-combat",
+        "vm",
+        "xanim"
+      ],
+      "members": [
+        "actor",
+        "hearing",
+        "motion",
+        "nodes",
+        "npc-combat",
+        "prediction",
+        "retire",
+        "route",
+        "sentient",
+        "squad",
+        "state",
+        "think",
+        "threat",
+        "vision"
+      ],
+      "weight_total": 38,
+      "coverage": {
+        "F": {
+          "known_weight": 36,
+          "missing": [
+            "hearing"
+          ],
+          "missing_critical": []
+        },
+        "A": {
+          "known_weight": 33,
+          "missing": [
+            "hearing",
+            "npc-combat"
+          ],
+          "missing_critical": [
+            "npc-combat"
+          ]
+        },
+        "I": {
+          "known_weight": 31,
+          "missing": [
+            "hearing",
+            "npc-combat",
+            "prediction"
+          ],
+          "missing_critical": [
+            "npc-combat"
+          ]
+        },
+        "V": {
+          "known_weight": 24,
+          "missing": [
+            "hearing",
+            "npc-combat",
+            "prediction",
+            "retire",
+            "sentient",
+            "squad"
+          ],
+          "missing_critical": [
+            "sentient",
+            "npc-combat"
+          ]
+        },
+        "P": {
+          "known_weight": 0,
+          "missing": [
+            "actor",
+            "hearing",
+            "motion",
+            "nodes",
+            "npc-combat",
+            "prediction",
+            "retire",
+            "route",
+            "sentient",
+            "squad",
+            "state",
+            "think",
+            "threat",
+            "vision"
+          ],
+          "missing_critical": [
+            "actor",
+            "sentient",
+            "think",
+            "state",
+            "vision",
+            "threat",
+            "nodes",
+            "route",
+            "motion",
+            "npc-combat",
+            "vm",
+            "xanim"
+          ]
+        }
+      },
+      "scores": {
+        "F": null,
+        "A": null,
+        "I": null,
+        "V": null,
+        "P": null
+      },
+      "readiness": null
+    },
+    "scripts": {
+      "name": "Скриптовая система",
+      "critical": [
+        "compiler",
+        "values",
+        "vm",
+        "scheduler",
+        "events",
+        "natives",
+        "bootstrap",
+        "game"
+      ],
+      "members": [
+        "bootstrap",
+        "compiler",
+        "events",
+        "natives",
+        "scheduler",
+        "values",
+        "vm"
+      ],
+      "weight_total": 20,
+      "coverage": {
+        "F": {
+          "known_weight": 20,
+          "missing": [],
+          "missing_critical": []
+        },
+        "A": {
+          "known_weight": 20,
+          "missing": [],
+          "missing_critical": []
+        },
+        "I": {
+          "known_weight": 18,
+          "missing": [
+            "values"
+          ],
+          "missing_critical": [
+            "values"
+          ]
+        },
+        "V": {
+          "known_weight": 18,
+          "missing": [
+            "values"
+          ],
+          "missing_critical": [
+            "values"
+          ]
+        },
+        "P": {
+          "known_weight": 0,
+          "missing": [
+            "bootstrap",
+            "compiler",
+            "events",
+            "natives",
+            "scheduler",
+            "values",
+            "vm"
+          ],
+          "missing_critical": [
+            "compiler",
+            "values",
+            "vm",
+            "scheduler",
+            "events",
+            "natives",
+            "bootstrap",
+            "game"
+          ]
+        }
+      },
+      "scores": {
+        "F": 50.0,
+        "A": 25.0,
+        "I": null,
+        "V": null,
+        "P": null
+      },
+      "readiness": null
+    },
+    "animation": {
+      "name": "Анимационная система",
+      "critical": [
+        "xanim",
+        "xmodel",
+        "dobj",
+        "scripted",
+        "notes",
+        "pose-client",
+        "events"
+      ],
+      "members": [
+        "attachments",
+        "dobj",
+        "look",
+        "notes",
+        "pose-client",
+        "prone",
+        "scripted",
+        "xanim",
+        "xmodel"
+      ],
+      "weight_total": 24,
+      "coverage": {
+        "F": {
+          "known_weight": 24,
+          "missing": [],
+          "missing_critical": []
+        },
+        "A": {
+          "known_weight": 24,
+          "missing": [],
+          "missing_critical": []
+        },
+        "I": {
+          "known_weight": 24,
+          "missing": [],
+          "missing_critical": []
+        },
+        "V": {
+          "known_weight": 20,
+          "missing": [
+            "look",
+            "pose-client"
+          ],
+          "missing_critical": [
+            "pose-client"
+          ]
+        },
+        "P": {
+          "known_weight": 0,
+          "missing": [
+            "attachments",
+            "dobj",
+            "look",
+            "notes",
+            "pose-client",
+            "prone",
+            "scripted",
+            "xanim",
+            "xmodel"
+          ],
+          "missing_critical": [
+            "xanim",
+            "xmodel",
+            "dobj",
+            "scripted",
+            "notes",
+            "pose-client",
+            "events"
+          ]
+        }
+      },
+      "scores": {
+        "F": 20.0,
+        "A": 25.0,
+        "I": 20.0,
+        "V": null,
+        "P": null
+      },
+      "readiness": null
+    },
+    "graphics": {
+      "name": "Графика и ресурсы",
+      "critical": [
+        "render",
+        "materials",
+        "lighting",
+        "bsp",
+        "resources",
+        "xmodel"
+      ],
+      "members": [
+        "fx",
+        "lighting",
+        "lod",
+        "materials",
+        "render"
+      ],
+      "weight_total": 10,
+      "coverage": {
+        "F": {
+          "known_weight": 5,
+          "missing": [
+            "lighting",
+            "lod",
+            "materials"
+          ],
+          "missing_critical": [
+            "materials",
+            "lighting"
+          ]
+        },
+        "A": {
+          "known_weight": 5,
+          "missing": [
+            "lighting",
+            "lod",
+            "materials"
+          ],
+          "missing_critical": [
+            "materials",
+            "lighting"
+          ]
+        },
+        "I": {
+          "known_weight": 2,
+          "missing": [
+            "lighting",
+            "lod",
+            "materials",
+            "render"
+          ],
+          "missing_critical": [
+            "render",
+            "materials",
+            "lighting"
+          ]
+        },
+        "V": {
+          "known_weight": 5,
+          "missing": [
+            "lighting",
+            "lod",
+            "materials"
+          ],
+          "missing_critical": [
+            "materials",
+            "lighting",
+            "resources"
+          ]
+        },
+        "P": {
+          "known_weight": 0,
+          "missing": [
+            "fx",
+            "lighting",
+            "lod",
+            "materials",
+            "render"
+          ],
+          "missing_critical": [
+            "render",
+            "materials",
+            "lighting",
+            "bsp",
+            "resources",
+            "xmodel"
+          ]
+        }
+      },
+      "scores": {
+        "F": null,
+        "A": null,
+        "I": null,
+        "V": null,
+        "P": null
+      },
+      "readiness": null
+    },
+    "gameplay": {
+      "name": "Игровые механики",
+      "critical": [
+        "player",
+        "pmove",
+        "weapon",
+        "damage",
+        "trigger",
+        "collision",
+        "vm"
+      ],
+      "members": [
+        "ballistics",
+        "damage",
+        "grenades",
+        "inventory",
+        "player",
+        "player-link",
+        "pmove",
+        "trigger",
+        "turret",
+        "use",
+        "vehicles",
+        "weapon"
+      ],
+      "weight_total": 30,
+      "coverage": {
+        "F": {
+          "known_weight": 30,
+          "missing": [],
+          "missing_critical": []
+        },
+        "A": {
+          "known_weight": 30,
+          "missing": [],
+          "missing_critical": []
+        },
+        "I": {
+          "known_weight": 30,
+          "missing": [],
+          "missing_critical": []
+        },
+        "V": {
+          "known_weight": 22,
+          "missing": [
+            "ballistics",
+            "damage",
+            "use"
+          ],
+          "missing_critical": [
+            "damage"
+          ]
+        },
+        "P": {
+          "known_weight": 0,
+          "missing": [
+            "ballistics",
+            "damage",
+            "grenades",
+            "inventory",
+            "player",
+            "player-link",
+            "pmove",
+            "trigger",
+            "turret",
+            "use",
+            "vehicles",
+            "weapon"
+          ],
+          "missing_critical": [
+            "player",
+            "pmove",
+            "weapon",
+            "damage",
+            "trigger",
+            "collision",
+            "vm"
+          ]
+        }
+      },
+      "scores": {
+        "F": 20.0,
+        "A": 25.0,
+        "I": 20.0,
+        "V": null,
+        "P": null
+      },
+      "readiness": null
+    },
+    "campaign": {
+      "name": "Восстановление кампании",
+      "critical": [
+        "objectives",
+        "transition",
+        "campaign-life",
+        "save",
+        "bootstrap",
+        "ui",
+        "player"
+      ],
+      "members": [
+        "campaign-life",
+        "objectives",
+        "save",
+        "transition"
+      ],
+      "weight_total": 12,
+      "coverage": {
+        "F": {
+          "known_weight": 12,
+          "missing": [],
+          "missing_critical": []
+        },
+        "A": {
+          "known_weight": 12,
+          "missing": [],
+          "missing_critical": []
+        },
+        "I": {
+          "known_weight": 12,
+          "missing": [],
+          "missing_critical": [
+            "ui"
+          ]
+        },
+        "V": {
+          "known_weight": 12,
+          "missing": [],
+          "missing_critical": []
+        },
+        "P": {
+          "known_weight": 0,
+          "missing": [
+            "campaign-life",
+            "objectives",
+            "save",
+            "transition"
+          ],
+          "missing_critical": [
+            "objectives",
+            "transition",
+            "campaign-life",
+            "save",
+            "bootstrap",
+            "ui",
+            "player"
+          ]
+        }
+      },
+      "scores": {
+        "F": 20.0,
+        "A": 25.0,
+        "I": null,
+        "V": 0.0,
+        "P": null
+      },
+      "readiness": null
+    },
+    "legacy": {
+      "name": "Архитектурная самостоятельность от RTCW",
+      "critical": [
+        "legacy-ai",
+        "legacy-game",
+        "legacy-client",
+        "state",
+        "snapshot"
+      ],
+      "members": [
+        "legacy-ai",
+        "legacy-client",
+        "legacy-game"
+      ],
+      "weight_total": 8,
+      "coverage": {
+        "F": {
+          "known_weight": 3,
+          "missing": [
+            "legacy-client",
+            "legacy-game"
+          ],
+          "missing_critical": [
+            "legacy-game",
+            "legacy-client"
+          ]
+        },
+        "A": {
+          "known_weight": 3,
+          "missing": [
+            "legacy-client",
+            "legacy-game"
+          ],
+          "missing_critical": [
+            "legacy-game",
+            "legacy-client"
+          ]
+        },
+        "I": {
+          "known_weight": 3,
+          "missing": [
+            "legacy-client",
+            "legacy-game"
+          ],
+          "missing_critical": [
+            "legacy-game",
+            "legacy-client"
+          ]
+        },
+        "V": {
+          "known_weight": 0,
+          "missing": [
+            "legacy-ai",
+            "legacy-client",
+            "legacy-game"
+          ],
+          "missing_critical": [
+            "legacy-ai",
+            "legacy-game",
+            "legacy-client"
+          ]
+        },
+        "P": {
+          "known_weight": 0,
+          "missing": [
+            "legacy-ai",
+            "legacy-client",
+            "legacy-game"
+          ],
+          "missing_critical": [
+            "legacy-ai",
+            "legacy-game",
+            "legacy-client",
+            "state",
+            "snapshot"
+          ]
+        }
+      },
+      "scores": {
+        "F": null,
+        "A": null,
+        "I": null,
+        "V": null,
+        "P": null
+      },
+      "readiness": null
+    },
+    "windows": {
+      "name": "Windows x86 SP в целом",
+      "critical": [
+        "engine",
+        "abi",
+        "server",
+        "game",
+        "bsp",
+        "collision",
+        "snapshot",
+        "client",
+        "cgame",
+        "input",
+        "ui",
+        "fs",
+        "vm",
+        "scheduler",
+        "events",
+        "bootstrap",
+        "actor",
+        "state",
+        "route",
+        "xanim",
+        "dobj",
+        "player",
+        "pmove",
+        "weapon",
+        "render",
+        "transition",
+        "campaign-life",
+        "save",
+        "legacy-game"
+      ],
+      "members": [
+        "abi",
+        "actor",
+        "attachments",
+        "ballistics",
+        "bootstrap",
+        "bsp",
+        "camera",
+        "campaign-life",
+        "cgame",
+        "cinematic",
+        "client",
+        "collision",
+        "compiler",
+        "config",
+        "damage",
+        "dialogue",
+        "dobj",
+        "engine",
+        "events",
+        "fs",
+        "fx",
+        "game",
+        "grenades",
+        "hearing",
+        "hud",
+        "input",
+        "interpolate",
+        "inventory",
+        "legacy-ai",
+        "legacy-client",
+        "legacy-game",
+        "lighting",
+        "localization",
+        "lod",
+        "look",
+        "loops",
+        "materials",
+        "memory",
+        "mixer",
+        "motion",
+        "natives",
+        "nodes",
+        "notes",
+        "npc-combat",
+        "objectives",
+        "player",
+        "player-link",
+        "pmove",
+        "pose-client",
+        "prediction",
+        "prone",
+        "render",
+        "resources",
+        "retire",
+        "route",
+        "save",
+        "scheduler",
+        "scripted",
+        "sentient",
+        "server",
+        "sight-query",
+        "snapshot",
+        "sound",
+        "squad",
+        "state",
+        "think",
+        "threat",
+        "transition",
+        "trigger",
+        "turret",
+        "ui",
+        "use",
+        "values",
+        "vehicles",
+        "vision",
+        "vm",
+        "weapon",
+        "xanim",
+        "xmodel"
+      ],
+      "weight_total": 205,
+      "coverage": {
+        "F": {
+          "known_weight": 189,
+          "missing": [
+            "cinematic",
+            "hearing",
+            "legacy-client",
+            "legacy-game",
+            "lighting",
+            "lod",
+            "materials",
+            "memory"
+          ],
+          "missing_critical": [
+            "legacy-game"
+          ]
+        },
+        "A": {
+          "known_weight": 186,
+          "missing": [
+            "cinematic",
+            "hearing",
+            "legacy-client",
+            "legacy-game",
+            "lighting",
+            "lod",
+            "materials",
+            "memory",
+            "npc-combat"
+          ],
+          "missing_critical": [
+            "legacy-game"
+          ]
+        },
+        "I": {
+          "known_weight": 165,
+          "missing": [
+            "camera",
+            "cinematic",
+            "config",
+            "fs",
+            "hearing",
+            "interpolate",
+            "legacy-client",
+            "legacy-game",
+            "lighting",
+            "localization",
+            "lod",
+            "materials",
+            "memory",
+            "npc-combat",
+            "prediction",
+            "render",
+            "ui",
+            "values"
+          ],
+          "missing_critical": [
+            "ui",
+            "fs",
+            "render",
+            "legacy-game"
+          ]
+        },
+        "V": {
+          "known_weight": 149,
+          "missing": [
+            "ballistics",
+            "camera",
+            "cinematic",
+            "config",
+            "damage",
+            "hearing",
+            "interpolate",
+            "legacy-ai",
+            "legacy-client",
+            "legacy-game",
+            "lighting",
+            "localization",
+            "lod",
+            "look",
+            "materials",
+            "memory",
+            "npc-combat",
+            "pose-client",
+            "prediction",
+            "resources",
+            "retire",
+            "sentient",
+            "squad",
+            "use",
+            "values"
+          ],
+          "missing_critical": [
+            "legacy-game"
+          ]
+        },
+        "P": {
+          "known_weight": 0,
+          "missing": [
+            "abi",
+            "actor",
+            "attachments",
+            "ballistics",
+            "bootstrap",
+            "bsp",
+            "camera",
+            "campaign-life",
+            "cgame",
+            "cinematic",
+            "client",
+            "collision",
+            "compiler",
+            "config",
+            "damage",
+            "dialogue",
+            "dobj",
+            "engine",
+            "events",
+            "fs",
+            "fx",
+            "game",
+            "grenades",
+            "hearing",
+            "hud",
+            "input",
+            "interpolate",
+            "inventory",
+            "legacy-ai",
+            "legacy-client",
+            "legacy-game",
+            "lighting",
+            "localization",
+            "lod",
+            "look",
+            "loops",
+            "materials",
+            "memory",
+            "mixer",
+            "motion",
+            "natives",
+            "nodes",
+            "notes",
+            "npc-combat",
+            "objectives",
+            "player",
+            "player-link",
+            "pmove",
+            "pose-client",
+            "prediction",
+            "prone",
+            "render",
+            "resources",
+            "retire",
+            "route",
+            "save",
+            "scheduler",
+            "scripted",
+            "sentient",
+            "server",
+            "sight-query",
+            "snapshot",
+            "sound",
+            "squad",
+            "state",
+            "think",
+            "threat",
+            "transition",
+            "trigger",
+            "turret",
+            "ui",
+            "use",
+            "values",
+            "vehicles",
+            "vision",
+            "vm",
+            "weapon",
+            "xanim",
+            "xmodel"
+          ],
+          "missing_critical": [
+            "engine",
+            "abi",
+            "server",
+            "game",
+            "bsp",
+            "collision",
+            "snapshot",
+            "client",
+            "cgame",
+            "input",
+            "ui",
+            "fs",
+            "vm",
+            "scheduler",
+            "events",
+            "bootstrap",
+            "actor",
+            "state",
+            "route",
+            "xanim",
+            "dobj",
+            "player",
+            "pmove",
+            "weapon",
+            "render",
+            "transition",
+            "campaign-life",
+            "save",
+            "legacy-game"
+          ]
+        }
+      },
+      "scores": {
+        "F": null,
+        "A": null,
+        "I": null,
+        "V": null,
+        "P": null
+      },
+      "readiness": null
+    }
+  },
+  "systems": {
+    "engine": {
+      "name": "ENGINE · запуск Windows x86 и цикл приложения",
+      "group": "server",
+      "weight": 3,
+      "status": "PARTIAL",
+      "confidence": "HIGH",
+      "dependencies": [
+        "abi",
+        "fs",
+        "config"
+      ],
+      "implemented": "WolfSP запускает отдельную SP-сессию и удерживает процесс при смене карт.",
+      "remaining": "Проверить перезапуск, восстановление после ошибки и все варианты завершения.",
+      "blockers": "Приёмка нескольких модулей пока зависит от согласованного комплекта.",
+      "sources": [
+        "../../src/win32/win_main.c",
+        "../../src/qcommon/common.c"
+      ],
+      "evidence": [
+        "exe",
+        "E0607",
+        "E0598"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "+---",
+        "I": "+---",
+        "V": "++--",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "exe",
+          "E0607",
+          "E0598"
+        ],
+        "A": [
+          "exe",
+          "E0607",
+          "E0598"
+        ],
+        "I": [
+          "src",
+          "exe",
+          "E0607",
+          "E0598"
+        ],
+        "V": [
+          "E0607",
+          "E0598"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 50,
+        "A": 25,
+        "I": 20,
+        "V": 50,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "abi": {
+      "name": "GAME, CGAME, UI · ABI и syscalls",
+      "group": "server",
+      "weight": 3,
+      "status": "CANDIDATE",
+      "confidence": "HIGH",
+      "dependencies": [],
+      "implemented": "Проверены запросы GAME 86 и CGAME 61, размеры состояний и отказы смешанных пар. В E0631 работала согласованная пара.",
+      "remaining": "Свести остальные вызовы, ширину данных, пересоздание VM и версии заголовков.",
+      "blockers": "У активной сборки другая пара версий. Новые заголовки идут с кандидатом.",
+      "sources": [
+        "../../src/game/q_shared.h",
+        "../../src/server/sv_game.c",
+        "../../src/client/cl_cgame.c"
+      ],
+      "evidence": [
+        "abi",
+        "E0626",
+        "E0631"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "++--",
+        "I": "+---",
+        "V": "++--",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "abi",
+          "E0626",
+          "E0631"
+        ],
+        "A": [
+          "abi",
+          "E0626",
+          "E0631"
+        ],
+        "I": [
+          "src",
+          "abi",
+          "E0626",
+          "E0631"
+        ],
+        "V": [
+          "E0631"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 50,
+        "A": 50,
+        "I": 20,
+        "V": 50,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "server": {
+      "name": "Серверный кадр и планировщик GAME",
+      "group": "server",
+      "weight": 3,
+      "status": "PARTIAL",
+      "confidence": "HIGH",
+      "dependencies": [
+        "engine",
+        "abi"
+      ],
+      "implemented": "Симуляция идёт с шагом 50 мс. Фазы кадра сохраняют незавершённый шаг до продолжения.",
+      "remaining": "Свести источники времени, все Think и порядок возобновления на смене ролей.",
+      "blockers": "Специализированные часы и стоимость длинных кадров требуют совместной трассы.",
+      "sources": [
+        "../../src/server/sv_main.c",
+        "../../src/server/sv_cod1_frame_work.inc",
+        "../../src/game/g_main.c"
+      ],
+      "evidence": [
+        "budget",
+        "tick",
+        "E0314",
+        "E0598",
+        "E0631"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "++--",
+        "I": "+---",
+        "V": "++--",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "budget",
+          "tick",
+          "E0314",
+          "E0598",
+          "E0631"
+        ],
+        "A": [
+          "budget",
+          "tick",
+          "E0314",
+          "E0598",
+          "E0631"
+        ],
+        "I": [
+          "src",
+          "budget",
+          "tick",
+          "E0314",
+          "E0598",
+          "E0631"
+        ],
+        "V": [
+          "E0598",
+          "E0631"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 50,
+        "A": 50,
+        "I": 20,
+        "V": 50,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "game": {
+      "name": "GAME · сущности и жизненный цикл уровня",
+      "group": "server",
+      "weight": 3,
+      "status": "CANDIDATE",
+      "confidence": "HIGH",
+      "dependencies": [
+        "server",
+        "bsp"
+      ],
+      "implemented": "Подтверждена загрузка, подготовка сущностей и запуск карт. На Pathfinder прочитаны 4479 записей после worldspawn.",
+      "remaining": "Завершить все конструкторы, удаление и повторную выдачу, проверить рестарт.",
+      "blockers": "Не все исходные классы получили полноценный конструктор.",
+      "sources": [
+        "../../src/game/g_main.c",
+        "../../src/game/g_spawn.c"
+      ],
+      "evidence": [
+        "campaign",
+        "E0598",
+        "E0605",
+        "E0631"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "+---",
+        "I": "+---",
+        "V": "++--",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "campaign",
+          "E0598",
+          "E0605",
+          "E0631"
+        ],
+        "A": [
+          "campaign",
+          "E0598",
+          "E0605",
+          "E0631"
+        ],
+        "I": [
+          "src",
+          "campaign",
+          "E0598",
+          "E0605",
+          "E0631"
+        ],
+        "V": [
+          "campaign",
+          "E0598",
+          "E0631"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 50,
+        "A": 25,
+        "I": 20,
+        "V": 50,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "bsp": {
+      "name": "BSP v59 и загрузка мира",
+      "group": "server",
+      "weight": 3,
+      "status": "PARTIAL",
+      "confidence": "HIGH",
+      "dependencies": [
+        "fs",
+        "memory"
+      ],
+      "implemented": "Прочитаны геометрия, entity lump и inline-модели. Привязан мир Pathfinder.",
+      "remaining": "Сверить полный состав таблиц и приёмку всех карт при повторной загрузке.",
+      "blockers": "Готовность всех потребителей данных мира ещё не проверена.",
+      "sources": [
+        "../../src/qcommon/cod1_bsp.c",
+        "../../src/game/g_spawn.c"
+      ],
+      "evidence": [
+        "campaignLane",
+        "E0545",
+        "E0629",
+        "E0631"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "+---",
+        "I": "+---",
+        "V": "++--",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "campaignLane",
+          "E0545",
+          "E0629",
+          "E0631"
+        ],
+        "A": [
+          "campaignLane",
+          "E0545",
+          "E0629",
+          "E0631"
+        ],
+        "I": [
+          "src",
+          "campaignLane",
+          "E0545",
+          "E0629",
+          "E0631"
+        ],
+        "V": [
+          "E0631"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 50,
+        "A": 25,
+        "I": 20,
+        "V": 50,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "collision": {
+      "name": "CM и SV · формы, маски и трассировка",
+      "group": "server",
+      "weight": 3,
+      "status": "CANDIDATE",
+      "confidence": "HIGH",
+      "dependencies": [
+        "bsp"
+      ],
+      "implemented": "Подтверждены отдельные объёмные запросы и контакт капсулы с trigger_damage на настоящем мире.",
+      "remaining": "Сверить остальные формы, сочетания масок, порядок кандидатов и динамику.",
+      "blockers": "Частный случай с одной положительной формой покрывает часть контактов.",
+      "sources": [
+        "../../src/qcommon/cod1_collision.c",
+        "../../src/server/sv_world.c"
+      ],
+      "evidence": [
+        "E0346",
+        "E0348",
+        "E0629",
+        "E0630",
+        "E0631"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "++--",
+        "I": "+---",
+        "V": "++--",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "E0346",
+          "E0348",
+          "E0629",
+          "E0630",
+          "E0631"
+        ],
+        "A": [
+          "E0346",
+          "E0348",
+          "E0629",
+          "E0630",
+          "E0631"
+        ],
+        "I": [
+          "src",
+          "E0346",
+          "E0348",
+          "E0629",
+          "E0630",
+          "E0631"
+        ],
+        "V": [
+          "E0631"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 50,
+        "A": 50,
+        "I": 20,
+        "V": 50,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "sight-query": {
+      "name": "ENGINE · point sight и кеш видимости",
+      "group": "server",
+      "weight": 2,
+      "status": "CANDIDATE",
+      "confidence": "HIGH",
+      "dependencies": [
+        "collision",
+        "abi"
+      ],
+      "implemented": "Сохранён числовой результат, включая код мира и попадание в сущность. В игре получено и повторно использовано 3845.",
+      "remaining": "Проверить остальных потребителей и сочетания подвижных моделей.",
+      "blockers": "Новая парная служба GAME и ENGINE остаётся в сборочном кандидате.",
+      "sources": [
+        "../../src/server/sv_cod1_spatial.inc",
+        "../../src/qcommon/cm_cod1_path_sight.inc"
+      ],
+      "evidence": [
+        "E0624",
+        "E0625",
+        "E0626",
+        "E0631"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "++--",
+        "I": "----",
+        "V": "++--",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "E0624",
+          "E0625",
+          "E0626",
+          "E0631"
+        ],
+        "A": [
+          "E0624",
+          "E0625",
+          "E0626",
+          "E0631"
+        ],
+        "I": [
+          "src",
+          "E0624",
+          "E0625",
+          "E0626",
+          "E0631"
+        ],
+        "V": [
+          "E0631"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 50,
+        "A": 50,
+        "I": 0,
+        "V": 50,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "snapshot": {
+      "name": "Серверные snapshots и передача состояния",
+      "group": "server",
+      "weight": 3,
+      "status": "PARTIAL",
+      "confidence": "MEDIUM",
+      "dependencies": [
+        "game",
+        "abi"
+      ],
+      "implemented": "Снимки доходят до CGAME, видны цель и отвязка игрока. Схема источника сущностей сверена отдельно.",
+      "remaining": "Восстановить полное чтение индексов из GAME, видимость и повторную выдачу.",
+      "blockers": "В порте остаются потребители delta и кольцевого буфера.",
+      "sources": [
+        "../../src/server/sv_snapshot.c",
+        "../../src/qcommon/msg.c"
+      ],
+      "evidence": [
+        "E0154",
+        "E0159",
+        "E0598",
+        "E0607"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "+---",
+        "I": "+---",
+        "V": "++--",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "E0154",
+          "E0159",
+          "E0598",
+          "E0607"
+        ],
+        "A": [
+          "E0154",
+          "E0159",
+          "E0598",
+          "E0607"
+        ],
+        "I": [
+          "src",
+          "E0154",
+          "E0159",
+          "E0598",
+          "E0607"
+        ],
+        "V": [
+          "E0598",
+          "E0607"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 50,
+        "A": 25,
+        "I": 20,
+        "V": 50,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "config": {
+      "name": "Cvar, CFG и привязки настроек",
+      "group": "server",
+      "weight": 2,
+      "status": "PARTIAL",
+      "confidence": "MEDIUM",
+      "dependencies": [
+        "fs"
+      ],
+      "implemented": "Реализованы разбор настроек, переменные и часть пользовательских привязок.",
+      "remaining": "Подтвердить флаги, порядок записи и чтения, смену профиля и сброс.",
+      "blockers": "Сохраняются различия локалей и отдельный патч клавиатуры.",
+      "sources": [
+        "../../src/qcommon/cvar.c",
+        "../../src/qcommon/cmd.c",
+        "../../src/client/cl_cod1_keybinding.inc"
+      ],
+      "evidence": [
+        "cfg",
+        "cvar",
+        "E0219",
+        "E0220"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "+---",
+        "I": "+???",
+        "V": "????",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "cfg",
+          "cvar",
+          "E0219",
+          "E0220"
+        ],
+        "A": [
+          "cfg",
+          "cvar",
+          "E0219",
+          "E0220"
+        ],
+        "I": [
+          "src",
+          "cfg",
+          "cvar",
+          "E0219",
+          "E0220"
+        ],
+        "V": [],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 50,
+        "A": 25,
+        "I": null,
+        "V": null,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "fs": {
+      "name": "Файловая система, PK3 и потоки",
+      "group": "server",
+      "weight": 3,
+      "status": "PARTIAL",
+      "confidence": "HIGH",
+      "dependencies": [],
+      "implemented": "Архивы читаются в игре. Проверены повторное открытие и контроль CRC при закрытии потока.",
+      "remaining": "Завершить сопоставление локализованных источников и поведение при смене языка.",
+      "blockers": "Известно расхождение при выборе архива чужой локали.",
+      "sources": [
+        "../../src/qcommon/files.c",
+        "../../src/qcommon/unzip.c"
+      ],
+      "evidence": [
+        "fs",
+        "E0220",
+        "E0237",
+        "E0239",
+        "E0607"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "++--",
+        "I": "+???",
+        "V": "++--",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "fs",
+          "E0220",
+          "E0237",
+          "E0239",
+          "E0607"
+        ],
+        "A": [
+          "fs",
+          "E0220",
+          "E0237",
+          "E0239",
+          "E0607"
+        ],
+        "I": [
+          "src",
+          "fs",
+          "E0220",
+          "E0237",
+          "E0239",
+          "E0607"
+        ],
+        "V": [
+          "E0607"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 50,
+        "A": 50,
+        "I": null,
+        "V": 50,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "memory": {
+      "name": "Память · Hunk, Zone и временные объекты",
+      "group": "server",
+      "weight": 3,
+      "status": "PARTIAL",
+      "confidence": "MEDIUM",
+      "dependencies": [],
+      "implemented": "Есть учёт Hunk и отдельные проверки арен и заполненного пула деревьев.",
+      "remaining": "Свести владение всеми аренами, границы сброса, пики и повторное использование.",
+      "blockers": "Нет единого баланса выделений оригинала и порта на полном уровне.",
+      "sources": [
+        "../../src/qcommon/common.c",
+        "../../src/qcommon/cod1_hunk_profile36.h"
+      ],
+      "evidence": [
+        "hunk",
+        "E0206",
+        "E0478"
+      ],
+      "gates": {
+        "F": "+???",
+        "A": "????",
+        "I": "+???",
+        "V": "????",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "hunk",
+          "E0206",
+          "E0478"
+        ],
+        "A": [],
+        "I": [
+          "src",
+          "hunk",
+          "E0206",
+          "E0478"
+        ],
+        "V": [],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": null,
+        "A": null,
+        "I": null,
+        "V": null,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "resources": {
+      "name": "Реестры ресурсов, precache и configstrings",
+      "group": "server",
+      "weight": 3,
+      "status": "PARTIAL",
+      "confidence": "MEDIUM",
+      "dependencies": [
+        "fs",
+        "memory"
+      ],
+      "implemented": "Используются каталоги ресурсов, регистрации моделей и подготовка предметов.",
+      "remaining": "Сверить общие адресные пространства, границы уровня, ссылки и повторное открытие.",
+      "blockers": "Остаются отдельные владельцы у VM, сервера и графики.",
+      "sources": [
+        "../../src/qcommon/cod1_model_configstring_r50.h",
+        "../../src/game/gsc_host/g_cod1_item_precache_host.inc"
+      ],
+      "evidence": [
+        "cs",
+        "E0072",
+        "E0205",
+        "E0602"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "+---",
+        "I": "+---",
+        "V": "+???",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "cs",
+          "E0072",
+          "E0205",
+          "E0602"
+        ],
+        "A": [
+          "cs",
+          "E0072",
+          "E0205",
+          "E0602"
+        ],
+        "I": [
+          "src",
+          "cs",
+          "E0072",
+          "E0205",
+          "E0602"
+        ],
+        "V": [
+          "E0602"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 50,
+        "A": 25,
+        "I": 20,
+        "V": null,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "client": {
+      "name": "Клиент ENGINE · подключение и смена состояния",
+      "group": "client",
+      "weight": 3,
+      "status": "PARTIAL",
+      "confidence": "MEDIUM",
+      "dependencies": [
+        "engine",
+        "snapshot"
+      ],
+      "implemented": "В одном локальном процессе клиент сменил уровни и получил новые снимки.",
+      "remaining": "Сверить надёжные команды, повторное подключение, паузу и первый снимок после загрузки.",
+      "blockers": "Нет полной матрицы переходов клиента.",
+      "sources": [
+        "../../src/client/cl_main.c",
+        "../../src/client/cl_parse.c"
+      ],
+      "evidence": [
+        "client",
+        "view",
+        "E0598",
+        "E0607"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "+---",
+        "I": "+---",
+        "V": "++--",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "client",
+          "view",
+          "E0598",
+          "E0607"
+        ],
+        "A": [
+          "client",
+          "view",
+          "E0598",
+          "E0607"
+        ],
+        "I": [
+          "src",
+          "client",
+          "view",
+          "E0598",
+          "E0607"
+        ],
+        "V": [
+          "client",
+          "view",
+          "E0598",
+          "E0607"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 50,
+        "A": 25,
+        "I": 20,
+        "V": 50,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "cgame": {
+      "name": "CGAME · кадр и построение сцены",
+      "group": "client",
+      "weight": 3,
+      "status": "CANDIDATE",
+      "confidence": "MEDIUM",
+      "dependencies": [
+        "client",
+        "abi"
+      ],
+      "implemented": "Подтверждена серия кадров после отрисовки, в том числе состояние цели и тумана.",
+      "remaining": "Проверить все режимы камеры, событий, сцены и синхронизации карт.",
+      "blockers": "Измерение состояния после отрисовки не даёт сравнения изображений.",
+      "sources": [
+        "../../src/cgame/cg_main.c",
+        "../../src/cgame/cg_view.c"
+      ],
+      "evidence": [
+        "view",
+        "client",
+        "E0598",
+        "E0607"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "+---",
+        "I": "+---",
+        "V": "++--",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "view",
+          "client",
+          "E0598",
+          "E0607"
+        ],
+        "A": [
+          "view",
+          "client",
+          "E0598",
+          "E0607"
+        ],
+        "I": [
+          "src",
+          "view",
+          "client",
+          "E0598",
+          "E0607"
+        ],
+        "V": [
+          "view",
+          "client",
+          "E0598",
+          "E0607"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 50,
+        "A": 25,
+        "I": 20,
+        "V": 50,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "interpolate": {
+      "name": "CGAME · интерполяция и prediction",
+      "group": "client",
+      "weight": 2,
+      "status": "PARTIAL",
+      "confidence": "MEDIUM",
+      "dependencies": [
+        "snapshot",
+        "client"
+      ],
+      "implemented": "Снимки последовательно меняют положение игрока и признак привязки.",
+      "remaining": "Сопоставить последовательности времени, коррекцию ошибок и стойки.",
+      "blockers": "Открыты точные источники сущностей и интерполяция после смены базы.",
+      "sources": [
+        "../../src/cgame/cg_snapshot.c",
+        "../../src/cgame/cg_predict.c"
+      ],
+      "evidence": [
+        "client",
+        "view",
+        "E0154",
+        "E0607"
+      ],
+      "gates": {
+        "F": "+---",
+        "A": "+---",
+        "I": "+???",
+        "V": "+???",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "client",
+          "view",
+          "E0154",
+          "E0607"
+        ],
+        "A": [
+          "client",
+          "view",
+          "E0154",
+          "E0607"
+        ],
+        "I": [
+          "src",
+          "client",
+          "view",
+          "E0154",
+          "E0607"
+        ],
+        "V": [
+          "client",
+          "view",
+          "E0607"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 20,
+        "A": 25,
+        "I": null,
+        "V": null,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "input": {
+      "name": "Windows, клавиатура, мышь и usercmd",
+      "group": "client",
+      "weight": 3,
+      "status": "CANDIDATE",
+      "confidence": "HIGH",
+      "dependencies": [
+        "config",
+        "client"
+      ],
+      "implemented": "Меню, штатная кнопка и управление Training работают в наблюдавшемся прохождении. Запрос привязки требует живого владельца клиента.",
+      "remaining": "Сверить скан-коды, паузу, блокировки, раскладки и все переназначения.",
+      "blockers": "Без согласованного патча клиента не связывается новый запрос CL_Cod1KeyBindingStartupQuery.",
+      "sources": [
+        "../../src/win32/win_input.c",
+        "../../src/client/cl_input.c",
+        "../../src/client/cl_cod1_keybinding.inc"
+      ],
+      "evidence": [
+        "E0058",
+        "E0583",
+        "E0598",
+        "E0605"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "+---",
+        "I": "+---",
+        "V": "++--",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "E0058",
+          "E0583",
+          "E0598",
+          "E0605"
+        ],
+        "A": [
+          "E0058",
+          "E0583",
+          "E0598",
+          "E0605"
+        ],
+        "I": [
+          "src",
+          "E0058",
+          "E0583",
+          "E0598",
+          "E0605"
+        ],
+        "V": [
+          "E0598"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 50,
+        "A": 25,
+        "I": 20,
+        "V": 50,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "camera": {
+      "name": "Камера, прицеливание и оружие от первого лица",
+      "group": "client",
+      "weight": 2,
+      "status": "PARTIAL",
+      "confidence": "MEDIUM",
+      "dependencies": [
+        "input",
+        "interpolate"
+      ],
+      "implemented": "Есть расчёт вида, покачивания и положения оружия. Начальная камера наблюдалась в Training.",
+      "remaining": "Сопоставить углы, bob, sway, ADS и переходы стоек на одинаковом вводе.",
+      "blockers": "Нет равной последовательности ввода и положений камеры.",
+      "sources": [
+        "../../src/cgame/cg_view.c",
+        "../../src/cgame/cg_cod1_sway.h",
+        "../../src/cgame/cg_cod1_viewmodel.h"
+      ],
+      "evidence": [
+        "client",
+        "view",
+        "E0062",
+        "E0447"
+      ],
+      "gates": {
+        "F": "+---",
+        "A": "+---",
+        "I": "+???",
+        "V": "+???",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "client",
+          "view",
+          "E0062",
+          "E0447"
+        ],
+        "A": [
+          "client",
+          "view",
+          "E0062",
+          "E0447"
+        ],
+        "I": [
+          "src",
+          "client",
+          "view",
+          "E0062",
+          "E0447"
+        ],
+        "V": [
+          "client",
+          "view",
+          "E0062"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 20,
+        "A": 25,
+        "I": null,
+        "V": null,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "ui": {
+      "name": "UI · меню, сложность и запуск миссии",
+      "group": "client",
+      "weight": 3,
+      "status": "PARTIAL",
+      "confidence": "HIGH",
+      "dependencies": [
+        "client",
+        "input"
+      ],
+      "implemented": "Подтверждены вход в Training из меню, дневник и штатные кнопки начала миссии.",
+      "remaining": "Проверить ветви профилей, возврат из паузы, повторное начало и загрузку.",
+      "blockers": "Закрыт только наблюдавшийся маршрут меню.",
+      "sources": [
+        "../../src/ui/ui_main.c",
+        "../../src/ui/ui_shared.c",
+        "../../src/ui/ui_cod1_resources.h"
+      ],
+      "evidence": [
+        "E0062",
+        "E0598",
+        "E0607"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "+---",
+        "I": "+???",
+        "V": "++--",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "E0062",
+          "E0598",
+          "E0607"
+        ],
+        "A": [
+          "E0062",
+          "E0598",
+          "E0607"
+        ],
+        "I": [
+          "src",
+          "E0062",
+          "E0598",
+          "E0607"
+        ],
+        "V": [
+          "E0062",
+          "E0598",
+          "E0607"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 50,
+        "A": 25,
+        "I": null,
+        "V": 50,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "hud": {
+      "name": "Цели, компас, подсказки и HUD",
+      "group": "client",
+      "weight": 2,
+      "status": "CANDIDATE",
+      "confidence": "MEDIUM",
+      "dependencies": [
+        "cgame",
+        "objectives"
+      ],
+      "implemented": "Видны указатели Training. После отрисовки подтверждены состояние и ключ первой цели Pathfinder.",
+      "remaining": "Проверить приоритеты, время жизни и отрисовку остальных команд HUD и интерактивных подсказок.",
+      "blockers": "На Pathfinder нет сравнения пикселей с оригиналом.",
+      "sources": [
+        "../../src/cgame/cg_cod1_hud.h",
+        "../../src/cgame/cg_cod1_objectives.h",
+        "../../src/cgame/cg_cod1_compass.h"
+      ],
+      "evidence": [
+        "E0062",
+        "E0598",
+        "E0607"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "+---",
+        "I": "+---",
+        "V": "++--",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "E0062",
+          "E0598",
+          "E0607"
+        ],
+        "A": [
+          "E0062",
+          "E0598",
+          "E0607"
+        ],
+        "I": [
+          "src",
+          "E0062",
+          "E0598",
+          "E0607"
+        ],
+        "V": [
+          "E0062",
+          "E0598",
+          "E0607"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 50,
+        "A": 25,
+        "I": 20,
+        "V": 50,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "localization": {
+      "name": "StringEd, язык и локализованные строки",
+      "group": "client",
+      "weight": 2,
+      "status": "PARTIAL",
+      "confidence": "MEDIUM",
+      "dependencies": [
+        "fs",
+        "config"
+      ],
+      "implemented": "Исследованы язык и хранилище, проверен отдельный каталог StringEd с исходными ресурсами.",
+      "remaining": "Сопоставить весь поиск и приоритет пакетов, меню, шрифты и язык при перезапуске.",
+      "blockers": "Порядок выбора локализованных архивов не закрыт.",
+      "sources": [
+        "../../src/qcommon/files.c",
+        "../../src/ui/ui_cod1_resources.h"
+      ],
+      "evidence": [
+        "E0223",
+        "E0224",
+        "E0225",
+        "E0226",
+        "fs"
+      ],
+      "gates": {
+        "F": "+---",
+        "A": "+---",
+        "I": "????",
+        "V": "????",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "E0223",
+          "E0224",
+          "E0225",
+          "E0226",
+          "fs"
+        ],
+        "A": [
+          "E0223",
+          "E0224",
+          "E0225",
+          "E0226",
+          "fs"
+        ],
+        "I": [],
+        "V": [],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 20,
+        "A": 25,
+        "I": null,
+        "V": null,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "cinematic": {
+      "name": "Видео, титры и видеовставки",
+      "group": "client",
+      "weight": 1,
+      "status": "RESEARCH",
+      "confidence": "LOW",
+      "dependencies": [
+        "client",
+        "fs"
+      ],
+      "implemented": "Найден путь воспроизведения клиента. Брифинг us_intro отдельно подтверждён как сценарное событие.",
+      "remaining": "Определить соответствие видеодекодера, синхронизации, пропуска и смены карты.",
+      "blockers": "Прохождение брифинга не подтверждает видеодекодер.",
+      "sources": [
+        "../../src/client/cl_cin.c"
+      ],
+      "evidence": [
+        "client",
+        "E0598"
+      ],
+      "gates": {
+        "F": "????",
+        "A": "????",
+        "I": "????",
+        "V": "????",
+        "P": "????"
+      },
+      "basis": {
+        "F": [],
+        "A": [],
+        "I": [],
+        "V": [],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": null,
+        "A": null,
+        "I": null,
+        "V": null,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "actor": {
+      "name": "Actor · создание, привязка и INIT",
+      "group": "ai",
+      "weight": 3,
+      "status": "CANDIDATE",
+      "confidence": "HIGH",
+      "dependencies": [
+        "game",
+        "bootstrap"
+      ],
+      "implemented": "Обработаны размещённые и динамические актёры. Проверены выдача записи и возврат из INIT.",
+      "remaining": "Обобщить все профили спавнеров, наследование, повторную выдачу и удаление.",
+      "blockers": "Остаются отдельные требования к источникам INIT.",
+      "sources": [
+        "../../src/game/gsc_host/g_cod1_actor_spawn_factory.inc",
+        "../../src/game/gsc_host/g_cod1_actor_spawn_allocation.inc"
+      ],
+      "evidence": [
+        "npc",
+        "E0564",
+        "E0572",
+        "E0604",
+        "E0631"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "++--",
+        "I": "+---",
+        "V": "++--",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "npc",
+          "E0564",
+          "E0572",
+          "E0604",
+          "E0631"
+        ],
+        "A": [
+          "npc",
+          "E0564",
+          "E0572",
+          "E0604",
+          "E0631"
+        ],
+        "I": [
+          "src",
+          "npc",
+          "E0564",
+          "E0572",
+          "E0604",
+          "E0631"
+        ],
+        "V": [
+          "E0604",
+          "E0631"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 50,
+        "A": 50,
+        "I": 20,
+        "V": 50,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "sentient": {
+      "name": "Sentient · состояние, команды и память",
+      "group": "ai",
+      "weight": 3,
+      "status": "CANDIDATE",
+      "confidence": "HIGH",
+      "dependencies": [
+        "actor"
+      ],
+      "implemented": "Восстановлены отдельные поля команды, радиус цели, ссылки и сроки наблюдения.",
+      "remaining": "Сверить полный порядок обновления пар и перенос сведений между командами.",
+      "blockers": "Не завершены все варианты записи и очистки памяти.",
+      "sources": [
+        "../../src/game/gsc_host/g_cod1_actor_observation.inc",
+        "../../src/game/gsc_host/g_cod1_actor_goal.inc"
+      ],
+      "evidence": [
+        "npc",
+        "E0561",
+        "E0565",
+        "E0575",
+        "E0627",
+        "E0631"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "+---",
+        "I": "+---",
+        "V": "+???",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "npc",
+          "E0561",
+          "E0565",
+          "E0575",
+          "E0627",
+          "E0631"
+        ],
+        "A": [
+          "npc",
+          "E0561",
+          "E0565",
+          "E0575",
+          "E0627",
+          "E0631"
+        ],
+        "I": [
+          "src",
+          "npc",
+          "E0561",
+          "E0565",
+          "E0575",
+          "E0627",
+          "E0631"
+        ],
+        "V": [
+          "E0631"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 50,
+        "A": 25,
+        "I": 20,
+        "V": null,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "think": {
+      "name": "NPC AI · Think и порядок обработки",
+      "group": "ai",
+      "weight": 3,
+      "status": "CANDIDATE",
+      "confidence": "HIGH",
+      "dependencies": [
+        "actor",
+        "server",
+        "scheduler"
+      ],
+      "implemented": "Обслуживаются часы актёров, выбор и обновление. В игре наблюдался отдельный проход двух актёров.",
+      "remaining": "Свести GscTestTurretFrame, общий цикл сущностей, повторный вход и поведение после RESUME4.",
+      "blockers": "Остаются отдельные специализированные этапы.",
+      "sources": [
+        "../../src/game/gsc_host/g_cod1_native_thread_frame.inc",
+        "../../src/game/gsc_host/g_cod1_actor_face_frame.inc"
+      ],
+      "evidence": [
+        "actors",
+        "perf",
+        "E0314",
+        "E0619",
+        "E0631"
+      ],
+      "gates": {
+        "F": "+---",
+        "A": "+---",
+        "I": "+---",
+        "V": "+---",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "actors",
+          "perf",
+          "E0314",
+          "E0619",
+          "E0631"
+        ],
+        "A": [
+          "actors",
+          "perf",
+          "E0314",
+          "E0619",
+          "E0631"
+        ],
+        "I": [
+          "src",
+          "actors",
+          "perf",
+          "E0314",
+          "E0619",
+          "E0631"
+        ],
+        "V": [
+          "E0619",
+          "E0631"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 20,
+        "A": 25,
+        "I": 20,
+        "V": 20,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "state": {
+      "name": "NPC AI · стек состояний и контроллеры",
+      "group": "ai",
+      "weight": 3,
+      "status": "CANDIDATE",
+      "confidence": "HIGH",
+      "dependencies": [
+        "think",
+        "sentient"
+      ],
+      "implemented": "Воспроизведены переход 4→9, возврат к 4 и замена 9→9 с освобождением записи.",
+      "remaining": "Проверить реальную замену, продолжение базового Think, состояния 8 и 10 и другие переходы.",
+      "blockers": "Прежний запуск остановился после двух end. Точная вложенная причина в нём потеряна.",
+      "sources": [
+        "../../src/game/gsc_host/g_cod1_actor_scripted_controller.inc",
+        "../../src/game/gsc_host/g_cod1_actor_scripted_queue.inc"
+      ],
+      "evidence": [
+        "npc",
+        "E0614",
+        "E0631",
+        "E0633",
+        "E0634"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "++--",
+        "I": "+---",
+        "V": "+---",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "npc",
+          "E0614",
+          "E0631",
+          "E0633",
+          "E0634"
+        ],
+        "A": [
+          "npc",
+          "E0614",
+          "E0631",
+          "E0633",
+          "E0634"
+        ],
+        "I": [
+          "src",
+          "npc",
+          "E0614",
+          "E0631",
+          "E0633",
+          "E0634"
+        ],
+        "V": [
+          "E0631"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 50,
+        "A": 50,
+        "I": 20,
+        "V": 20,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "vision": {
+      "name": "Восприятие · глаза, сектор и видимость",
+      "group": "ai",
+      "weight": 3,
+      "status": "CANDIDATE",
+      "confidence": "HIGH",
+      "dependencies": [
+        "sentient",
+        "sight-query",
+        "dobj"
+      ],
+      "implemented": "Проверены глаза, цель игрока, туман и кеш на настоящем актёре с изменением модели.",
+      "remaining": "Проверить прочие пары, наклоны, препятствия и смену состава модели в бою.",
+      "blockers": "Нет полной матрицы наблюдателей и целей.",
+      "sources": [
+        "../../src/game/gsc_host/g_cod1_actor_observation.inc",
+        "../../src/qcommon/cod1_actor_tags14.h"
+      ],
+      "evidence": [
+        "E0573",
+        "E0574",
+        "E0618",
+        "E0628",
+        "E0631"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "++--",
+        "I": "+---",
+        "V": "++--",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "E0573",
+          "E0574",
+          "E0618",
+          "E0628",
+          "E0631"
+        ],
+        "A": [
+          "E0573",
+          "E0574",
+          "E0618",
+          "E0628",
+          "E0631"
+        ],
+        "I": [
+          "src",
+          "E0573",
+          "E0574",
+          "E0618",
+          "E0628",
+          "E0631"
+        ],
+        "V": [
+          "E0628",
+          "E0631"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 50,
+        "A": 50,
+        "I": 20,
+        "V": 50,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "hearing": {
+      "name": "Восприятие · слух и источники шума",
+      "group": "ai",
+      "weight": 2,
+      "status": "RESEARCH",
+      "confidence": "LOW",
+      "dependencies": [
+        "sentient",
+        "events"
+      ],
+      "implemented": "Разделены наблюдения Sentient и воспроизведение звука. Путь слышимости NPC предстоит выделить.",
+      "remaining": "Установить источники игрового шума, радиусы, фильтры, память и реакцию.",
+      "blockers": "Слышимый микс не доказывает реакцию NPC.",
+      "sources": [
+        "../../src/game/gsc_host/g_cod1_actor_observation.inc",
+        "../../src/game/gsc_host/g_cod1_script_sound_host.inc"
+      ],
+      "evidence": [
+        "npc",
+        "deps",
+        "E0573"
+      ],
+      "gates": {
+        "F": "????",
+        "A": "????",
+        "I": "????",
+        "V": "????",
+        "P": "????"
+      },
+      "basis": {
+        "F": [],
+        "A": [],
+        "I": [],
+        "V": [],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": null,
+        "A": null,
+        "I": null,
+        "V": null,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "threat": {
+      "name": "Выбор противника и оценка угроз",
+      "group": "ai",
+      "weight": 3,
+      "status": "CANDIDATE",
+      "confidence": "HIGH",
+      "dependencies": [
+        "vision",
+        "nodes",
+        "sentient"
+      ],
+      "implemented": "На стенде проверены удержание, смена и очистка противника. В игре цель сохранена после обновления.",
+      "remaining": "Подключить проверку соседних узлов для скрытого противника и остальные боевые ветви.",
+      "blockers": "Проверка близкой скрытой цели требует текущего владельца графа.",
+      "sources": [
+        "../../src/game/gsc_host/g_cod1_actor_observation.inc",
+        "../../src/game/g_cod1_node_graph_stage.inc"
+      ],
+      "evidence": [
+        "E0575",
+        "E0627",
+        "E0628",
+        "E0631"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "++--",
+        "I": "----",
+        "V": "++--",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "E0575",
+          "E0627",
+          "E0628",
+          "E0631"
+        ],
+        "A": [
+          "E0575",
+          "E0627",
+          "E0628",
+          "E0631"
+        ],
+        "I": [
+          "src",
+          "E0575",
+          "E0627",
+          "E0628",
+          "E0631"
+        ],
+        "V": [
+          "E0628",
+          "E0631"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 50,
+        "A": 50,
+        "I": 0,
+        "V": 50,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "squad": {
+      "name": "Группы и координация NPC",
+      "group": "ai",
+      "weight": 2,
+      "status": "CANDIDATE",
+      "confidence": "MEDIUM",
+      "dependencies": [
+        "sentient",
+        "vm"
+      ],
+      "implemented": "Есть массивы спавнеров и отдельные случаи передачи наблюдения союзникам.",
+      "remaining": "Сверить принятие групповых решений, роли, команды, обмен и удаление участника.",
+      "blockers": "Нет сквозного игрового подтверждения взаимодействия отряда.",
+      "sources": [
+        "../../src/game/cod1_gsc/gsc_vm_spawner_team_arrays.inc",
+        "../../src/game/gsc_host/g_cod1_actor_observation.inc"
+      ],
+      "evidence": [
+        "npc",
+        "E0564",
+        "E0566",
+        "E0627"
+      ],
+      "gates": {
+        "F": "+---",
+        "A": "+---",
+        "I": "+---",
+        "V": "????",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "npc",
+          "E0564",
+          "E0566",
+          "E0627"
+        ],
+        "A": [
+          "npc",
+          "E0564",
+          "E0566",
+          "E0627"
+        ],
+        "I": [
+          "src",
+          "npc",
+          "E0564",
+          "E0566",
+          "E0627"
+        ],
+        "V": [],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 20,
+        "A": 25,
+        "I": 20,
+        "V": null,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "nodes": {
+      "name": "PathNodes · граф, видимость и связи",
+      "group": "ai",
+      "weight": 3,
+      "status": "CANDIDATE",
+      "confidence": "HIGH",
+      "dependencies": [
+        "bsp",
+        "collision"
+      ],
+      "implemented": "Построен граф Pathfinder. Проверены публикация и позднее обновление связей.",
+      "remaining": "Завершить все изменения занятости, блокировок и пересоздания при смене уровня.",
+      "blockers": "Открыто владение отдельными занятыми узлами.",
+      "sources": [
+        "../../src/game/g_cod1_node_graph_stage.inc",
+        "../../src/game/g_cod1_node_registry.inc",
+        "../../src/game/g_cod1_node_visibility.h"
+      ],
+      "evidence": [
+        "E0380",
+        "E0545",
+        "E0587",
+        "E0590",
+        "E0631"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "++--",
+        "I": "+---",
+        "V": "++--",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "E0380",
+          "E0545",
+          "E0587",
+          "E0590",
+          "E0631"
+        ],
+        "A": [
+          "E0380",
+          "E0545",
+          "E0587",
+          "E0590",
+          "E0631"
+        ],
+        "I": [
+          "src",
+          "E0380",
+          "E0545",
+          "E0587",
+          "E0590",
+          "E0631"
+        ],
+        "V": [
+          "E0631"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 50,
+        "A": 50,
+        "I": 20,
+        "V": 50,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "route": {
+      "name": "Навигация · поиск пути и цель",
+      "group": "ai",
+      "weight": 3,
+      "status": "PARTIAL",
+      "confidence": "MEDIUM",
+      "dependencies": [
+        "nodes",
+        "sentient"
+      ],
+      "implemented": "Есть назначение цели, обход графа и прямое движение. Зафиксированы прибытия в Training.",
+      "remaining": "Сопоставить радиус прибытия и момент уведомления с оригиналом, преграды и перестроение.",
+      "blockers": "Срабатывание у центра нельзя автоматически считать исходным порогом.",
+      "sources": [
+        "../../src/game/g_cod1_dynamic_path_graph.h",
+        "../../src/game/gsc_host/g_cod1_actor_goal.inc"
+      ],
+      "evidence": [
+        "E0380",
+        "E0561",
+        "E0604",
+        "npc"
+      ],
+      "gates": {
+        "F": "+---",
+        "A": "+---",
+        "I": "+---",
+        "V": "+---",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "E0380",
+          "E0561",
+          "E0604",
+          "npc"
+        ],
+        "A": [
+          "E0380",
+          "E0561",
+          "E0604",
+          "npc"
+        ],
+        "I": [
+          "src",
+          "E0380",
+          "E0561",
+          "E0604",
+          "npc"
+        ],
+        "V": [
+          "E0604"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 20,
+        "A": 25,
+        "I": 20,
+        "V": 20,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "motion": {
+      "name": "Передвижение и физика NPC",
+      "group": "ai",
+      "weight": 3,
+      "status": "PARTIAL",
+      "confidence": "MEDIUM",
+      "dependencies": [
+        "state",
+        "route",
+        "collision"
+      ],
+      "implemented": "Курсанты двигаются на полосе. Есть шаги, скольжение и обновление пространственной связи.",
+      "remaining": "Сопоставить уступы, лестницу, переползание, маршрут и прерывания по каждому Actor.",
+      "blockers": "Не закрыты исходные пороги и порядок переходов.",
+      "sources": [
+        "../../src/game/bg_cod1_actor_physics.h",
+        "../../src/game/gsc_host/g_cod1_actor_motion.inc"
+      ],
+      "evidence": [
+        "actors",
+        "E0454",
+        "E0475",
+        "E0598",
+        "E0604"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "+---",
+        "I": "+---",
+        "V": "++--",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "actors",
+          "E0454",
+          "E0475",
+          "E0598",
+          "E0604"
+        ],
+        "A": [
+          "actors",
+          "E0454",
+          "E0475",
+          "E0598",
+          "E0604"
+        ],
+        "I": [
+          "src",
+          "actors",
+          "E0454",
+          "E0475",
+          "E0598",
+          "E0604"
+        ],
+        "V": [
+          "E0598",
+          "E0604"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 50,
+        "A": 25,
+        "I": 20,
+        "V": 50,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "prediction": {
+      "name": "NPC · прогноз движения и проверка препятствий",
+      "group": "ai",
+      "weight": 2,
+      "status": "CANDIDATE",
+      "confidence": "MEDIUM",
+      "dependencies": [
+        "motion",
+        "xanim"
+      ],
+      "implemented": "Проверено чтение графа при исполнении метода и ограниченный прогноз пути.",
+      "remaining": "Проследить встречные препятствия, альтернативные шаги и итоговую команду.",
+      "blockers": "Не подтверждён полный путь от maymovetopoint до выбора движения.",
+      "sources": [
+        "../../src/game/bg_cod1_actor_direct_path.h",
+        "../../src/game/gsc_host/g_cod1_actor_direct_path.inc"
+      ],
+      "evidence": [
+        "npc",
+        "E0401",
+        "E0402",
+        "E0403"
+      ],
+      "gates": {
+        "F": "+---",
+        "A": "+---",
+        "I": "????",
+        "V": "????",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "npc",
+          "E0401",
+          "E0402",
+          "E0403"
+        ],
+        "A": [
+          "npc",
+          "E0401",
+          "E0402",
+          "E0403"
+        ],
+        "I": [],
+        "V": [],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 20,
+        "A": 25,
+        "I": null,
+        "V": null,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "npc-combat": {
+      "name": "NPC · атака, стрельба и укрытия",
+      "group": "ai",
+      "weight": 3,
+      "status": "PARTIAL",
+      "confidence": "MEDIUM",
+      "dependencies": [
+        "state",
+        "threat",
+        "route",
+        "weapon"
+      ],
+      "implemented": "Есть отдельные операции прицеливания, выбора оружия и проверки доступности.",
+      "remaining": "Сверить атаку, укрытия, подавление, перезарядку, реакцию на попадание и тактику групп.",
+      "blockers": "Обычный бой на нескольких исходных картах не принят.",
+      "sources": [
+        "../../src/game/gsc_host/g_cod1_actor_aim_at_pos.inc",
+        "../../src/game/gsc_host/g_cod1_actor_weapon_fields.inc"
+      ],
+      "evidence": [
+        "npc",
+        "E0525",
+        "E0526",
+        "E0527"
+      ],
+      "gates": {
+        "F": "+---",
+        "A": "????",
+        "I": "+???",
+        "V": "????",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "npc",
+          "E0525",
+          "E0526",
+          "E0527"
+        ],
+        "A": [],
+        "I": [
+          "src",
+          "npc",
+          "E0525",
+          "E0526",
+          "E0527"
+        ],
+        "V": [],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 20,
+        "A": null,
+        "I": null,
+        "V": null,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "retire": {
+      "name": "Смерть, удаление и повторная выдача Actor",
+      "group": "ai",
+      "weight": 2,
+      "status": "CANDIDATE",
+      "confidence": "MEDIUM",
+      "dependencies": [
+        "actor",
+        "events"
+      ],
+      "implemented": "Проверено, что освобождение с повторной выдачей не переносит запись прежнего владельца новому.",
+      "remaining": "Свести смерть, трупы, ссылки, отмену задач, освобождение моделей и повторную выдачу.",
+      "blockers": "Выход из состояния 9 отличается от полного удаления Actor.",
+      "sources": [
+        "../../src/game/gsc_host/g_cod1_actor_scripted_lifecycle.inc",
+        "../../src/game/gsc_host/g_cod1_actor_spawn_allocation.inc"
+      ],
+      "evidence": [
+        "npc",
+        "E0502",
+        "E0614",
+        "E0633",
+        "E0634"
+      ],
+      "gates": {
+        "F": "+---",
+        "A": "+---",
+        "I": "+---",
+        "V": "????",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "npc",
+          "E0502",
+          "E0614",
+          "E0633",
+          "E0634"
+        ],
+        "A": [
+          "npc",
+          "E0502",
+          "E0614",
+          "E0633",
+          "E0634"
+        ],
+        "I": [
+          "src",
+          "npc",
+          "E0502",
+          "E0614",
+          "E0633",
+          "E0634"
+        ],
+        "V": [],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 20,
+        "A": 25,
+        "I": 20,
+        "V": null,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "compiler": {
+      "name": "GSC · разбор, компиляция и связывание",
+      "group": "scripts",
+      "weight": 3,
+      "status": "PARTIAL",
+      "confidence": "MEDIUM",
+      "dependencies": [
+        "fs",
+        "resources"
+      ],
+      "implemented": "Загружаются неизменённые GSC, разрешаются функции и анимационные имена нескольких уровней.",
+      "remaining": "Сверить порядок вычислений, весь набор операций и разрешение символов во всей кампании.",
+      "blockers": "Поддержка двух реализаций VM не закрывает различия байткода.",
+      "sources": [
+        "../../src/game/cod1_gsc/gsc_fixture.c",
+        "../../src/game/cod1_gsc/gsc_stack_compile.inc"
+      ],
+      "evidence": [
+        "gsc",
+        "stack",
+        "E0598",
+        "E0600"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "+---",
+        "I": "+---",
+        "V": "++--",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "gsc",
+          "stack",
+          "E0598",
+          "E0600"
+        ],
+        "A": [
+          "gsc",
+          "stack",
+          "E0598",
+          "E0600"
+        ],
+        "I": [
+          "src",
+          "gsc",
+          "stack",
+          "E0598",
+          "E0600"
+        ],
+        "V": [
+          "E0598",
+          "E0600"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 50,
+        "A": 25,
+        "I": 20,
+        "V": 50,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "values": {
+      "name": "GSC · значения, ссылки и массивы",
+      "group": "scripts",
+      "weight": 2,
+      "status": "PARTIAL",
+      "confidence": "MEDIUM",
+      "dependencies": [
+        "compiler",
+        "memory"
+      ],
+      "implemented": "Используются типизированные значения и ссылки на сущности, массивы и копирование при изменении.",
+      "remaining": "Сопоставить все переходы типов, области жизни и освобождение на ошибке.",
+      "blockers": "Нет полной сверки форматов и удержания всех значений.",
+      "sources": [
+        "../../src/game/cod1_gsc/gsc_stack_value.inc",
+        "../../src/game/cod1_gsc/gsc_session_r238_array_value_cow.inc"
+      ],
+      "evidence": [
+        "gsc",
+        "stack",
+        "E0115",
+        "E0602"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "+---",
+        "I": "+???",
+        "V": "????",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "gsc",
+          "stack",
+          "E0115",
+          "E0602"
+        ],
+        "A": [
+          "gsc",
+          "stack",
+          "E0115",
+          "E0602"
+        ],
+        "I": [
+          "src",
+          "gsc",
+          "stack",
+          "E0115",
+          "E0602"
+        ],
+        "V": [],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 50,
+        "A": 25,
+        "I": null,
+        "V": null,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "vm": {
+      "name": "GSC VM · задачи и кадры вызова",
+      "group": "scripts",
+      "weight": 3,
+      "status": "CANDIDATE",
+      "confidence": "HIGH",
+      "dependencies": [
+        "compiler",
+        "values",
+        "server"
+      ],
+      "implemented": "Обе реализации выполняют сценарные задачи. Смена удерживаемой задачи MAIN подтверждена отдельно.",
+      "remaining": "Свести остальные формы вызова, возврата, отмены и восстановления контекста.",
+      "blockers": "E0634 не проверен при самостоятельном выборе анимаций картой.",
+      "sources": [
+        "../../src/game/cod1_gsc/gsc_fixture.c",
+        "../../src/game/cod1_gsc/gsc_session.c"
+      ],
+      "evidence": [
+        "gsc",
+        "E0598",
+        "E0631",
+        "E0634"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "++--",
+        "I": "+---",
+        "V": "++--",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "gsc",
+          "E0598",
+          "E0631",
+          "E0634"
+        ],
+        "A": [
+          "gsc",
+          "E0598",
+          "E0631",
+          "E0634"
+        ],
+        "I": [
+          "src",
+          "gsc",
+          "E0598",
+          "E0631",
+          "E0634"
+        ],
+        "V": [
+          "E0598",
+          "E0631"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 50,
+        "A": 50,
+        "I": 20,
+        "V": 50,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "scheduler": {
+      "name": "GSC · R237, ожидания и продолжение кадра",
+      "group": "scripts",
+      "weight": 3,
+      "status": "CANDIDATE",
+      "confidence": "HIGH",
+      "dependencies": [
+        "vm"
+      ],
+      "implemented": "Проверены частичные шаги, завершение bucket и возобновление слушателя на следующем тике.",
+      "remaining": "Сопоставить длинные очереди и несколько владельцев в одном незавершённом кадре на всех картах.",
+      "blockers": "Прежний отказ в игре скрывал вложенную причину.",
+      "sources": [
+        "../../src/game/cod1_gsc/gsc_vm_r237_frame_buckets.inc",
+        "../../src/game/cod1_gsc/gsc_session_r237_frame_buckets.inc"
+      ],
+      "evidence": [
+        "vm",
+        "E0314",
+        "E0631",
+        "E0634"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "++--",
+        "I": "+---",
+        "V": "++--",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "vm",
+          "E0314",
+          "E0631",
+          "E0634"
+        ],
+        "A": [
+          "vm",
+          "E0314",
+          "E0631",
+          "E0634"
+        ],
+        "I": [
+          "src",
+          "vm",
+          "E0314",
+          "E0631",
+          "E0634"
+        ],
+        "V": [
+          "E0631"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 50,
+        "A": 50,
+        "I": 20,
+        "V": 50,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "events": {
+      "name": "GSC · notify, waittill, endon и полезная нагрузка",
+      "group": "scripts",
+      "weight": 3,
+      "status": "CANDIDATE",
+      "confidence": "HIGH",
+      "dependencies": [
+        "scheduler"
+      ],
+      "implemented": "Проверены уведомления с аргументами, сопоставление end, очередность получателей touch и killanimscript.",
+      "remaining": "Проверить остальные типы аргументов, дерево отмен, смену уровня и сериализацию.",
+      "blockers": "Проверены только отдельные комбинации получателей и очередей.",
+      "sources": [
+        "../../src/game/cod1_gsc/gsc_vm_event_payloads.inc"
+      ],
+      "evidence": [
+        "E0290",
+        "E0598",
+        "E0630",
+        "E0631",
+        "E0634"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "++--",
+        "I": "+---",
+        "V": "++--",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "E0290",
+          "E0598",
+          "E0630",
+          "E0631",
+          "E0634"
+        ],
+        "A": [
+          "E0290",
+          "E0598",
+          "E0630",
+          "E0631",
+          "E0634"
+        ],
+        "I": [
+          "src",
+          "E0290",
+          "E0598",
+          "E0630",
+          "E0631",
+          "E0634"
+        ],
+        "V": [
+          "E0598",
+          "E0631"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 50,
+        "A": 50,
+        "I": 20,
+        "V": 50,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "natives": {
+      "name": "GSC · встроенные методы и поля объектов",
+      "group": "scripts",
+      "weight": 3,
+      "status": "CANDIDATE",
+      "confidence": "HIGH",
+      "dependencies": [
+        "vm",
+        "game"
+      ],
+      "implemented": "Исправлены запись target и доступ к classname на живой сущности. Сценарий проходит прежние места отказа.",
+      "remaining": "Завершить все используемые в кампании поля, классы и проверки аргументов.",
+      "blockers": "Есть недоступные ветви в эффектах, контактах и сохранении.",
+      "sources": [
+        "../../src/game/gsc_host/g_cod1_gsc_test.c",
+        "../../src/game/gsc_host/g_cod1_actor_script_fields.inc"
+      ],
+      "evidence": [
+        "E0600",
+        "E0601",
+        "E0602",
+        "E0607"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "+---",
+        "I": "+---",
+        "V": "++--",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "E0600",
+          "E0601",
+          "E0602",
+          "E0607"
+        ],
+        "A": [
+          "E0600",
+          "E0601",
+          "E0602",
+          "E0607"
+        ],
+        "I": [
+          "src",
+          "E0600",
+          "E0601",
+          "E0602",
+          "E0607"
+        ],
+        "V": [
+          "E0600",
+          "E0601",
+          "E0602",
+          "E0607"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 50,
+        "A": 25,
+        "I": 20,
+        "V": 50,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "bootstrap": {
+      "name": "Владелец программы карты, session и INIT",
+      "group": "scripts",
+      "weight": 3,
+      "status": "CANDIDATE",
+      "confidence": "HIGH",
+      "dependencies": [
+        "vm",
+        "game",
+        "resources"
+      ],
+      "implemented": "Переданы поля размещённых сущностей. Подтверждён запуск исходной программы Pathfinder после INIT.",
+      "remaining": "Сверить повторный вход и все профили карт, снять избыточные проверки с доказательством неизменности.",
+      "blockers": "Инициализация Pathfinder занимает длительное время. Полный бюджет ещё не измерен.",
+      "sources": [
+        "../../src/game/gsc_host/g_cod1_campaign_owner47.h",
+        "../../src/game/gsc_host/g_cod1_campaign_entry47.h"
+      ],
+      "evidence": [
+        "campaignLane",
+        "E0593",
+        "E0598",
+        "E0603",
+        "E0631"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "++--",
+        "I": "+---",
+        "V": "++--",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "campaignLane",
+          "E0593",
+          "E0598",
+          "E0603",
+          "E0631"
+        ],
+        "A": [
+          "campaignLane",
+          "E0593",
+          "E0598",
+          "E0603",
+          "E0631"
+        ],
+        "I": [
+          "src",
+          "campaignLane",
+          "E0593",
+          "E0598",
+          "E0603",
+          "E0631"
+        ],
+        "V": [
+          "E0598",
+          "E0631"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 50,
+        "A": 50,
+        "I": 20,
+        "V": 50,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "xanim": {
+      "name": "XAnim · банк, дерево и часы",
+      "group": "animation",
+      "weight": 3,
+      "status": "CANDIDATE",
+      "confidence": "HIGH",
+      "dependencies": [
+        "resources"
+      ],
+      "implemented": "Сопоставлены разреженное дерево, команды, часы, циклы и частичное продолжение. При замене сверены 2078 строк.",
+      "remaining": "Свести остальные ветви и потоки анимации, банк клиента и срок жизни всех деревьев.",
+      "blockers": "Часть путей всё ещё обслуживается разными механизмами.",
+      "sources": [
+        "../../src/qcommon/cod1_xanim_instance.h",
+        "../../src/qcommon/cod1_xanim_clock.h",
+        "../../src/qcommon/cod1_xanim_commands.h"
+      ],
+      "evidence": [
+        "actors",
+        "E0478",
+        "E0614",
+        "E0631",
+        "E0634"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "++--",
+        "I": "+---",
+        "V": "++--",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "actors",
+          "E0478",
+          "E0614",
+          "E0631",
+          "E0634"
+        ],
+        "A": [
+          "actors",
+          "E0478",
+          "E0614",
+          "E0631",
+          "E0634"
+        ],
+        "I": [
+          "src",
+          "actors",
+          "E0478",
+          "E0614",
+          "E0631",
+          "E0634"
+        ],
+        "V": [
+          "E0631"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 50,
+        "A": 50,
+        "I": 20,
+        "V": 50,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "xmodel": {
+      "name": "XModel · загрузка и состав моделей",
+      "group": "animation",
+      "weight": 3,
+      "status": "PARTIAL",
+      "confidence": "MEDIUM",
+      "dependencies": [
+        "resources"
+      ],
+      "implemented": "Загружаются модели и метаданные. Подтверждено изменение состава при переносе оружия.",
+      "remaining": "Сопоставить весь каталог, варианты поверхностей, кэширование и освобождение.",
+      "blockers": "Не проверены все сочетания моделей и геометрии.",
+      "sources": [
+        "../../src/qcommon/cod1_model_metadata.h",
+        "../../src/qcommon/cod1_model_resource.h",
+        "../../src/renderer/tr_model.c"
+      ],
+      "evidence": [
+        "E0092",
+        "E0580",
+        "E0622",
+        "E0631"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "+---",
+        "I": "+---",
+        "V": "++--",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "E0092",
+          "E0580",
+          "E0622",
+          "E0631"
+        ],
+        "A": [
+          "E0092",
+          "E0580",
+          "E0622",
+          "E0631"
+        ],
+        "I": [
+          "src",
+          "E0092",
+          "E0580",
+          "E0622",
+          "E0631"
+        ],
+        "V": [
+          "E0631"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 50,
+        "A": 25,
+        "I": 20,
+        "V": 50,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "dobj": {
+      "name": "DObj · скелет, кости и теги",
+      "group": "animation",
+      "weight": 3,
+      "status": "CANDIDATE",
+      "confidence": "HIGH",
+      "dependencies": [
+        "xmodel",
+        "xanim"
+      ],
+      "implemented": "Вычисляются поза и положение головы. В игре подтверждено изменение состава со 108 до 102 костей.",
+      "remaining": "Свести ленивый расчёт, инвалидирование, повторные запросы и потребителей CGAME.",
+      "blockers": "Полная симметрия на клиенте и сервере не доказана.",
+      "sources": [
+        "../../src/game/gsc_host/g_cod1_actor_dobj.inc",
+        "../../src/qcommon/cod1_actor_dobj_pose14.h"
+      ],
+      "evidence": [
+        "actors",
+        "E0502",
+        "E0618",
+        "E0622",
+        "E0631"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "++--",
+        "I": "+---",
+        "V": "++--",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "actors",
+          "E0502",
+          "E0618",
+          "E0622",
+          "E0631"
+        ],
+        "A": [
+          "actors",
+          "E0502",
+          "E0618",
+          "E0622",
+          "E0631"
+        ],
+        "I": [
+          "src",
+          "actors",
+          "E0502",
+          "E0618",
+          "E0622",
+          "E0631"
+        ],
+        "V": [
+          "E0631"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 50,
+        "A": 50,
+        "I": 20,
+        "V": 50,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "scripted": {
+      "name": "Сценарная анимация · animscripted и MAIN",
+      "group": "animation",
+      "weight": 3,
+      "status": "CANDIDATE",
+      "confidence": "HIGH",
+      "dependencies": [
+        "state",
+        "xanim",
+        "vm"
+      ],
+      "implemented": "Подтверждена постановка, замена записи и новый MAIN в том же кадре на стенде.",
+      "remaining": "Проверить несколько актёров с реальными задачами, повторения и завершение на карте.",
+      "blockers": "Новая замена 9→9 пока не проверена в игре.",
+      "sources": [
+        "../../src/game/gsc_host/g_cod1_actor_scripted_prefix.inc",
+        "../../src/game/gsc_host/g_cod1_actor_scripted_record.inc"
+      ],
+      "evidence": [
+        "E0579",
+        "E0631",
+        "E0633",
+        "E0634"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "++--",
+        "I": "+---",
+        "V": "+---",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "E0579",
+          "E0631",
+          "E0633",
+          "E0634"
+        ],
+        "A": [
+          "E0579",
+          "E0631",
+          "E0633",
+          "E0634"
+        ],
+        "I": [
+          "src",
+          "E0579",
+          "E0631",
+          "E0633",
+          "E0634"
+        ],
+        "V": [
+          "E0631"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 50,
+        "A": 50,
+        "I": 20,
+        "V": 20,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "notes": {
+      "name": "Notetrack · регистрация, доставка и продолжение",
+      "group": "animation",
+      "weight": 3,
+      "status": "CANDIDATE",
+      "confidence": "HIGH",
+      "dependencies": [
+        "xanim",
+        "events"
+      ],
+      "implemented": "В игре доставлены два end и события руки. На стенде подписка меняется независимо от строки дерева.",
+      "remaining": "Сверить одновременные события разных моделей, отмену и повторное пробуждение в кампании.",
+      "blockers": "Смена подписки после двух end требует игры.",
+      "sources": [
+        "../../src/game/gsc_host/g_cod1_actor_named_notify.inc",
+        "../../src/game/gsc_host/g_cod1_actor_face_frame.inc"
+      ],
+      "evidence": [
+        "E0520",
+        "E0631",
+        "E0632",
+        "E0634"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "++--",
+        "I": "+---",
+        "V": "++--",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "E0520",
+          "E0631",
+          "E0632",
+          "E0634"
+        ],
+        "A": [
+          "E0520",
+          "E0631",
+          "E0632",
+          "E0634"
+        ],
+        "I": [
+          "src",
+          "E0520",
+          "E0631",
+          "E0632",
+          "E0634"
+        ],
+        "V": [
+          "E0631"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 50,
+        "A": 50,
+        "I": 20,
+        "V": 50,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "prone": {
+      "name": "Стойки NPC, root motion и переход в prone",
+      "group": "animation",
+      "weight": 3,
+      "status": "PARTIAL",
+      "confidence": "MEDIUM",
+      "dependencies": [
+        "motion",
+        "xanim",
+        "dobj"
+      ],
+      "implemented": "Переход и UPDATE_PRONE проходят в Training. Для семи курсантов различены переход 273 и коррекции стоп 282 и 284.",
+      "remaining": "Свести реальный restart, оба продвигающихся клипа, кости, вызовы и время каждого актёра с оригиналом.",
+      "blockers": "Причина видимого двойного перехода остаётся открытой.",
+      "sources": [
+        "../../src/game/bg_cod1_actor_prone14.h",
+        "../../src/game/gsc_host/g_cod1_actor_active_prone.inc"
+      ],
+      "evidence": [
+        "perf",
+        "E0333",
+        "E0491",
+        "E0597",
+        "E0598"
+      ],
+      "gates": {
+        "F": "+---",
+        "A": "+---",
+        "I": "+---",
+        "V": "+---",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "perf",
+          "E0333",
+          "E0491",
+          "E0597",
+          "E0598"
+        ],
+        "A": [
+          "perf",
+          "E0333",
+          "E0491",
+          "E0597",
+          "E0598"
+        ],
+        "I": [
+          "src",
+          "perf",
+          "E0333",
+          "E0491",
+          "E0597",
+          "E0598"
+        ],
+        "V": [
+          "E0597",
+          "E0598"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 20,
+        "A": 25,
+        "I": 20,
+        "V": 20,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "pose-client": {
+      "name": "Клиентская поза и синхронизация анимации",
+      "group": "animation",
+      "weight": 2,
+      "status": "PARTIAL",
+      "confidence": "MEDIUM",
+      "dependencies": [
+        "cgame",
+        "snapshot",
+        "dobj"
+      ],
+      "implemented": "Есть чтение опубликованной позы и клиентская отрисовка персонажей.",
+      "remaining": "Проверить все источники и поколения, часы, кости и видимый restart на одинаковом тике.",
+      "blockers": "Серверный старт клипа сам по себе не доказывает его клиентское представление.",
+      "sources": [
+        "../../src/cgame/cg_cod1_source_pose.inc",
+        "../../src/cgame/cg_cod1_shared_pose.inc"
+      ],
+      "evidence": [
+        "view",
+        "actors",
+        "E0499",
+        "E0598"
+      ],
+      "gates": {
+        "F": "+---",
+        "A": "+---",
+        "I": "+---",
+        "V": "+???",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "view",
+          "actors",
+          "E0499",
+          "E0598"
+        ],
+        "A": [
+          "view",
+          "actors",
+          "E0499",
+          "E0598"
+        ],
+        "I": [
+          "src",
+          "view",
+          "actors",
+          "E0499",
+          "E0598"
+        ],
+        "V": [
+          "view",
+          "E0598"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 20,
+        "A": 25,
+        "I": 20,
+        "V": null,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "attachments": {
+      "name": "Крепления, модели оружия и связи по тегам",
+      "group": "animation",
+      "weight": 2,
+      "status": "CANDIDATE",
+      "confidence": "HIGH",
+      "dependencies": [
+        "game",
+        "dobj"
+      ],
+      "implemented": "Подтверждены detach и attach при отметке руки, обновление состава и связь через кость.",
+      "remaining": "Свести иерархии родителей, удаление звена и возврат при смене состояния.",
+      "blockers": "Остаются иные классы получателей и циклы перестройки.",
+      "sources": [
+        "../../src/game/gsc_host/g_cod1_actor_model_methods.inc",
+        "../../src/game/bg_cod1_entity_link_math.h"
+      ],
+      "evidence": [
+        "E0581",
+        "E0622",
+        "E0623",
+        "E0631"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "++--",
+        "I": "+---",
+        "V": "++--",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "E0581",
+          "E0622",
+          "E0623",
+          "E0631"
+        ],
+        "A": [
+          "E0581",
+          "E0622",
+          "E0623",
+          "E0631"
+        ],
+        "I": [
+          "src",
+          "E0581",
+          "E0622",
+          "E0623",
+          "E0631"
+        ],
+        "V": [
+          "E0623",
+          "E0631"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 50,
+        "A": 50,
+        "I": 20,
+        "V": 50,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "look": {
+      "name": "Взгляд, поворот корпуса и ориентация",
+      "group": "animation",
+      "weight": 2,
+      "status": "CANDIDATE",
+      "confidence": "MEDIUM",
+      "dependencies": [
+        "dobj",
+        "state"
+      ],
+      "implemented": "Регистрируются узлы взгляда. Отделены команды Actor и сценарной модели.",
+      "remaining": "Сопоставить углы, приоритеты, переходы и совместное действие прицела и позы.",
+      "blockers": "Не завершено сравнение движений на игровом участке.",
+      "sources": [
+        "../../src/game/bg_cod1_actor_look14.h",
+        "../../src/game/bg_cod1_actor_body_turn14.h"
+      ],
+      "evidence": [
+        "E0296",
+        "E0570",
+        "E0577",
+        "E0578"
+      ],
+      "gates": {
+        "F": "+---",
+        "A": "+---",
+        "I": "+---",
+        "V": "????",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "E0296",
+          "E0570",
+          "E0577",
+          "E0578"
+        ],
+        "A": [
+          "E0296",
+          "E0570",
+          "E0577",
+          "E0578"
+        ],
+        "I": [
+          "src",
+          "E0296",
+          "E0570",
+          "E0577",
+          "E0578"
+        ],
+        "V": [],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 20,
+        "A": 25,
+        "I": 20,
+        "V": null,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "render": {
+      "name": "Рендеринг · сцена и геометрия мира",
+      "group": "graphics",
+      "weight": 3,
+      "status": "PARTIAL",
+      "confidence": "MEDIUM",
+      "dependencies": [
+        "bsp",
+        "cgame"
+      ],
+      "implemented": "Есть игровой вывод Training, видны геометрия и персонажи на локальном программном OpenGL.",
+      "remaining": "Сопоставить проекцию, видимость поверхностей, глубину, сортировку и остальные карты.",
+      "blockers": "Нет аппаратной или покадровой визуальной приёмки.",
+      "sources": [
+        "../../src/renderer/tr_main.c",
+        "../../src/renderer/tr_bsp.c",
+        "../../src/renderer/tr_backend.c"
+      ],
+      "evidence": [
+        "renderer",
+        "E0062",
+        "view"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "+---",
+        "I": "+???",
+        "V": "++--",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "renderer",
+          "E0062",
+          "view"
+        ],
+        "A": [
+          "renderer",
+          "E0062",
+          "view"
+        ],
+        "I": [
+          "src",
+          "renderer",
+          "E0062",
+          "view"
+        ],
+        "V": [
+          "renderer",
+          "E0062",
+          "view"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 50,
+        "A": 25,
+        "I": null,
+        "V": 50,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "materials": {
+      "name": "Материалы, шейдеры, текстуры и вода",
+      "group": "graphics",
+      "weight": 2,
+      "status": "PARTIAL",
+      "confidence": "LOW",
+      "dependencies": [
+        "render",
+        "resources"
+      ],
+      "implemented": "В исходниках выделены материалы CoD и отдельная обработка воды.",
+      "remaining": "Проверить порядок слоёв, константы, текстуры и свойства воды на оригинальных сценах.",
+      "blockers": "Сборка модулей не подтверждает правильность материалов.",
+      "sources": [
+        "../../src/renderer/tr_shader.c",
+        "../../src/renderer/cod1_material_map.h",
+        "../../src/renderer/cod1_material_water_fixed2.h"
+      ],
+      "evidence": [
+        "renderer",
+        "E0062",
+        "E0626"
+      ],
+      "gates": {
+        "F": "+???",
+        "A": "????",
+        "I": "+???",
+        "V": "????",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "renderer",
+          "E0062",
+          "E0626"
+        ],
+        "A": [],
+        "I": [
+          "src",
+          "renderer",
+          "E0062",
+          "E0626"
+        ],
+        "V": [],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": null,
+        "A": null,
+        "I": null,
+        "V": null,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "lighting": {
+      "name": "Освещение, тени и туман",
+      "group": "graphics",
+      "weight": 2,
+      "status": "PARTIAL",
+      "confidence": "MEDIUM",
+      "dependencies": [
+        "render"
+      ],
+      "implemented": "Есть обработка освещения и флаг тумана в результате кадра.",
+      "remaining": "Сопоставить световые карты, динамический свет, затенение и фактическую глубину тумана.",
+      "blockers": "Переданный параметр не определяет итоговый цвет кадра.",
+      "sources": [
+        "../../src/renderer/tr_light.c",
+        "../../src/renderer/cod1_local_light.h",
+        "../../src/game/bg_cod1_direct_fog.h"
+      ],
+      "evidence": [
+        "renderer",
+        "E0598",
+        "E0607"
+      ],
+      "gates": {
+        "F": "+???",
+        "A": "????",
+        "I": "+???",
+        "V": "+???",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "renderer",
+          "E0598",
+          "E0607"
+        ],
+        "A": [],
+        "I": [
+          "src",
+          "renderer",
+          "E0598",
+          "E0607"
+        ],
+        "V": [
+          "renderer",
+          "E0598",
+          "E0607"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": null,
+        "A": null,
+        "I": null,
+        "V": null,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "lod": {
+      "name": "LOD и выбор видимых моделей",
+      "group": "graphics",
+      "weight": 1,
+      "status": "PARTIAL",
+      "confidence": "LOW",
+      "dependencies": [
+        "render",
+        "xmodel"
+      ],
+      "implemented": "Найдены исходные точки выбора детализации персонажа.",
+      "remaining": "Проверить исходные пороги, масштаб, переключение и крайние расстояния.",
+      "blockers": "Нет сохранённого сравнения выбора LOD с оригиналом на общей сцене.",
+      "sources": [
+        "../../src/renderer/cod1_actor_lod.h",
+        "../../src/renderer/tr_model.c"
+      ],
+      "evidence": [
+        "renderer",
+        "view"
+      ],
+      "gates": {
+        "F": "????",
+        "A": "????",
+        "I": "????",
+        "V": "????",
+        "P": "????"
+      },
+      "basis": {
+        "F": [],
+        "A": [],
+        "I": [],
+        "V": [],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": null,
+        "A": null,
+        "I": null,
+        "V": null,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "fx": {
+      "name": "FX, частицы и привязанные эффекты",
+      "group": "graphics",
+      "weight": 2,
+      "status": "PARTIAL",
+      "confidence": "MEDIUM",
+      "dependencies": [
+        "render",
+        "events",
+        "dobj"
+      ],
+      "implemented": "Есть обработка сценарных и материальных событий и части EFX.",
+      "remaining": "Классифицировать оставшиеся отказы, сверить частицы, время и привязки к тегам.",
+      "blockers": "В E0607 наблюдалось 14 отказов FX. Причины разделены не полностью.",
+      "sources": [
+        "../../src/cgame/cg_cod1_efx.h",
+        "../../src/cgame/cg_cod1_efx_script.inc",
+        "../../src/cgame/cg_particles.c"
+      ],
+      "evidence": [
+        "renderer",
+        "E0367",
+        "E0607"
+      ],
+      "gates": {
+        "F": "+---",
+        "A": "+---",
+        "I": "+---",
+        "V": "+---",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "renderer",
+          "E0367",
+          "E0607"
+        ],
+        "A": [
+          "renderer",
+          "E0367",
+          "E0607"
+        ],
+        "I": [
+          "src",
+          "renderer",
+          "E0367",
+          "E0607"
+        ],
+        "V": [
+          "renderer",
+          "E0607"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 20,
+        "A": 25,
+        "I": 20,
+        "V": 20,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "sound": {
+      "name": "Звук · S_RegisterSound, алиасы и декодирование",
+      "group": "client",
+      "weight": 2,
+      "status": "PARTIAL",
+      "confidence": "MEDIUM",
+      "dependencies": [
+        "fs",
+        "resources"
+      ],
+      "implemented": "В игре загружены образцы, найдены алиасы, проверены отдельные MP3 и WAV.",
+      "remaining": "Сверить все правила выбора, кэширование, повторную загрузку и освобождение.",
+      "blockers": "Охват исходных вариантов банков и декодеров неполон.",
+      "sources": [
+        "../../src/client/snd_cod1_alias.h",
+        "../../src/client/snd_mem.c",
+        "../../src/client/snd_cod1_mp3.h"
+      ],
+      "evidence": [
+        "audio",
+        "E0143",
+        "E0606",
+        "E0607"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "+---",
+        "I": "+---",
+        "V": "++--",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "audio",
+          "E0143",
+          "E0606",
+          "E0607"
+        ],
+        "A": [
+          "audio",
+          "E0143",
+          "E0606",
+          "E0607"
+        ],
+        "I": [
+          "src",
+          "audio",
+          "E0143",
+          "E0606",
+          "E0607"
+        ],
+        "V": [
+          "E0606",
+          "E0607"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 50,
+        "A": 25,
+        "I": 20,
+        "V": 50,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "mixer": {
+      "name": "Микшер, пространственные каналы и вывод",
+      "group": "client",
+      "weight": 2,
+      "status": "CANDIDATE",
+      "confidence": "MEDIUM",
+      "dependencies": [
+        "sound",
+        "client"
+      ],
+      "implemented": "Наблюдались обработка пространственного источника и ненулевые отсчёты программного микшера.",
+      "remaining": "Сопоставить затухание, классы, фильтры, положение слушателя и аппаратный вывод.",
+      "blockers": "Корректность отдельных PCM не гарантирует акустического совпадения.",
+      "sources": [
+        "../../src/client/snd_mix.c",
+        "../../src/client/snd_dma.c",
+        "../../src/client/snd_al_lab.inc"
+      ],
+      "evidence": [
+        "E0171",
+        "E0180",
+        "E0184",
+        "E0606",
+        "E0607"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "+---",
+        "I": "+---",
+        "V": "++--",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "E0171",
+          "E0180",
+          "E0184",
+          "E0606",
+          "E0607"
+        ],
+        "A": [
+          "E0171",
+          "E0180",
+          "E0184",
+          "E0606",
+          "E0607"
+        ],
+        "I": [
+          "src",
+          "E0171",
+          "E0180",
+          "E0184",
+          "E0606",
+          "E0607"
+        ],
+        "V": [
+          "E0606",
+          "E0607"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 50,
+        "A": 25,
+        "I": 20,
+        "V": 50,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "loops": {
+      "name": "Циклический звук, окружение и музыка",
+      "group": "client",
+      "weight": 2,
+      "status": "CANDIDATE",
+      "confidence": "HIGH",
+      "dependencies": [
+        "mixer"
+      ],
+      "implemented": "Отделены образцы от потоков. WAV повторяется в границах данных, без блока LIST.",
+      "remaining": "Проверить окончание цикла у владельца, музыку, переходы и прочие карты.",
+      "blockers": "Остановка конкретного источника по событию в игре пока не доказана.",
+      "sources": [
+        "../../src/client/snd_cod1_loop_sound.inc",
+        "../../src/client/snd_cod1_ambient.inc",
+        "../../src/client/snd_cod1_music.inc"
+      ],
+      "evidence": [
+        "E0591",
+        "E0606",
+        "E0607"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "+---",
+        "I": "+---",
+        "V": "++--",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "E0591",
+          "E0606",
+          "E0607"
+        ],
+        "A": [
+          "E0591",
+          "E0606",
+          "E0607"
+        ],
+        "I": [
+          "src",
+          "E0591",
+          "E0606",
+          "E0607"
+        ],
+        "V": [
+          "E0606",
+          "E0607"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 50,
+        "A": 25,
+        "I": 20,
+        "V": 50,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "dialogue": {
+      "name": "Диалоги, голос и sounddone",
+      "group": "client",
+      "weight": 2,
+      "status": "CANDIDATE",
+      "confidence": "HIGH",
+      "dependencies": [
+        "mixer",
+        "events",
+        "cgame"
+      ],
+      "implemented": "В естественном прохождении брифинга прослежены все 20 реплик до sounddone и пробуждения задачи.",
+      "remaining": "Проверить пропуск, конкурирующие реплики и прерывание при смене уровня.",
+      "blockers": "На прежнем варианте зафиксировано истечение ожидания. Нужна воспроизводимость по остальным ветвям.",
+      "sources": [
+        "../../src/client/snd_cod1_voice.inc",
+        "../../src/cgame/cg_cod1_sound_notify.inc",
+        "../../src/game/gsc_host/g_cod1_script_sound_notify_host.inc"
+      ],
+      "evidence": [
+        "E0338",
+        "E0597",
+        "E0598"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "++--",
+        "I": "+---",
+        "V": "++--",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "E0338",
+          "E0597",
+          "E0598"
+        ],
+        "A": [
+          "E0338",
+          "E0597",
+          "E0598"
+        ],
+        "I": [
+          "src",
+          "E0338",
+          "E0597",
+          "E0598"
+        ],
+        "V": [
+          "E0338",
+          "E0597",
+          "E0598"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 50,
+        "A": 50,
+        "I": 20,
+        "V": 50,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "player": {
+      "name": "Игрок · состояние и управление",
+      "group": "gameplay",
+      "weight": 3,
+      "status": "CANDIDATE",
+      "confidence": "HIGH",
+      "dependencies": [
+        "input",
+        "game"
+      ],
+      "implemented": "Игрок проходит Training. Проверены жизнь объекта, запреты ввода и переход после привязки.",
+      "remaining": "Сопоставить все режимы управления, смерть, возрождение, переход через сохранение.",
+      "blockers": "Комбинации режимов и карт остаются открытыми.",
+      "sources": [
+        "../../src/game/g_active.c",
+        "../../src/game/g_cod1_player_lifetime.inc"
+      ],
+      "evidence": [
+        "player",
+        "E0438",
+        "E0507",
+        "E0593",
+        "E0598"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "+---",
+        "I": "+---",
+        "V": "++--",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "player",
+          "E0438",
+          "E0507",
+          "E0593",
+          "E0598"
+        ],
+        "A": [
+          "player",
+          "E0438",
+          "E0507",
+          "E0593",
+          "E0598"
+        ],
+        "I": [
+          "src",
+          "player",
+          "E0438",
+          "E0507",
+          "E0593",
+          "E0598"
+        ],
+        "V": [
+          "E0598"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 50,
+        "A": 25,
+        "I": 20,
+        "V": 50,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "pmove": {
+      "name": "PMove · физика игрока, стойки и лестницы",
+      "group": "gameplay",
+      "weight": 3,
+      "status": "CANDIDATE",
+      "confidence": "MEDIUM",
+      "dependencies": [
+        "player",
+        "collision"
+      ],
+      "implemented": "Подтверждены отдельные переходы стоек, проверка пространства над игроком и состояние земли после спуска.",
+      "remaining": "Сверить точные позиции, ускорения, лестницы, переходы и высоту глаз по командам.",
+      "blockers": "Нет полных пар траекторий.",
+      "sources": [
+        "../../src/game/bg_pmove.c",
+        "../../src/game/bg_cod1_stance_move.h"
+      ],
+      "evidence": [
+        "E0447",
+        "E0448",
+        "E0449",
+        "E0598",
+        "E0607"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "+---",
+        "I": "+---",
+        "V": "++--",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "E0447",
+          "E0448",
+          "E0449",
+          "E0598",
+          "E0607"
+        ],
+        "A": [
+          "E0447",
+          "E0448",
+          "E0449",
+          "E0598",
+          "E0607"
+        ],
+        "I": [
+          "src",
+          "E0447",
+          "E0448",
+          "E0449",
+          "E0598",
+          "E0607"
+        ],
+        "V": [
+          "E0598",
+          "E0607"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 50,
+        "A": 25,
+        "I": 20,
+        "V": 50,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "player-link": {
+      "name": "Связанный игрок, транспорт и история взгляда",
+      "group": "gameplay",
+      "weight": 2,
+      "status": "CANDIDATE",
+      "confidence": "HIGH",
+      "dependencies": [
+        "player",
+        "attachments"
+      ],
+      "implemented": "Есть связанная поза, передача углов и снятие связи в Pathfinder.",
+      "remaining": "Проверить историю глаз, коррекции при повторном входе и переходы между всеми родителями.",
+      "blockers": "Положение и углы камеры на клиенте не сопоставлены полностью.",
+      "sources": [
+        "../../src/game/g_cod1_player_body_angles.inc",
+        "../../src/qcommon/cod1_player_view_angles14.h"
+      ],
+      "evidence": [
+        "E0442",
+        "E0443",
+        "E0444",
+        "E0450",
+        "E0458",
+        "E0607"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "++--",
+        "I": "+---",
+        "V": "++--",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "E0442",
+          "E0443",
+          "E0444",
+          "E0450",
+          "E0458",
+          "E0607"
+        ],
+        "A": [
+          "E0442",
+          "E0443",
+          "E0444",
+          "E0450",
+          "E0458",
+          "E0607"
+        ],
+        "I": [
+          "src",
+          "E0442",
+          "E0443",
+          "E0444",
+          "E0450",
+          "E0458",
+          "E0607"
+        ],
+        "V": [
+          "E0607"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 50,
+        "A": 50,
+        "I": 20,
+        "V": 50,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "weapon": {
+      "name": "Оружие · определения, режимы и выбор",
+      "group": "gameplay",
+      "weight": 3,
+      "status": "PARTIAL",
+      "confidence": "MEDIUM",
+      "dependencies": [
+        "resources",
+        "player"
+      ],
+      "implemented": "Читаются описания оружия. В Training доступны выдача и применение оружия.",
+      "remaining": "Свести все типы, режимы огня, переключения, ADS и длительности.",
+      "blockers": "Нет полной матрицы оригинального арсенала.",
+      "sources": [
+        "../../src/game/bg_cod1_weapondef.h",
+        "../../src/game/bg_cod1_weapon_io.h",
+        "../../src/game/gsc_host/g_cod1_player_slot_weapon.inc"
+      ],
+      "evidence": [
+        "E0037",
+        "E0083",
+        "E0087",
+        "E0525",
+        "E0598"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "+---",
+        "I": "+---",
+        "V": "++--",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "E0037",
+          "E0083",
+          "E0087",
+          "E0525",
+          "E0598"
+        ],
+        "A": [
+          "E0037",
+          "E0083",
+          "E0087",
+          "E0525",
+          "E0598"
+        ],
+        "I": [
+          "src",
+          "E0037",
+          "E0083",
+          "E0087",
+          "E0525",
+          "E0598"
+        ],
+        "V": [
+          "E0598"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 50,
+        "A": 25,
+        "I": 20,
+        "V": 50,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "inventory": {
+      "name": "Инвентарь, боезапас и предметы",
+      "group": "gameplay",
+      "weight": 2,
+      "status": "CANDIDATE",
+      "confidence": "HIGH",
+      "dependencies": [
+        "weapon",
+        "game"
+      ],
+      "implemented": "Работают отдельные операции инвентаря, выброса и создания сценарного предмета.",
+      "remaining": "Сверить лимиты, повторный подбор, все варианты выпадения и сохранение.",
+      "blockers": "Проверка предмета в Pathfinder не покрывает все классы.",
+      "sources": [
+        "../../src/game/bg_cod1_inventory.h",
+        "../../src/game/gsc_host/g_cod1_item_lifecycle.inc"
+      ],
+      "evidence": [
+        "E0513",
+        "E0521",
+        "E0602",
+        "E0607"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "+---",
+        "I": "+---",
+        "V": "+---",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "E0513",
+          "E0521",
+          "E0602",
+          "E0607"
+        ],
+        "A": [
+          "E0513",
+          "E0521",
+          "E0602",
+          "E0607"
+        ],
+        "I": [
+          "src",
+          "E0513",
+          "E0521",
+          "E0602",
+          "E0607"
+        ],
+        "V": [
+          "E0602",
+          "E0607"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 50,
+        "A": 25,
+        "I": 20,
+        "V": 20,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "ballistics": {
+      "name": "Баллистика, bullet trace и попадания",
+      "group": "gameplay",
+      "weight": 3,
+      "status": "CANDIDATE",
+      "confidence": "MEDIUM",
+      "dependencies": [
+        "weapon",
+        "collision",
+        "dobj"
+      ],
+      "implemented": "Есть путь трассы и частная проверка физической позы модели.",
+      "remaining": "Сопоставить все материалы, баллистические ветви, зоны попадания и реакцию.",
+      "blockers": "Обычный выстрел в игре не подтверждает точность участков попадания.",
+      "sources": [
+        "../../src/game/bg_cod1_bullet_trace14.h",
+        "../../src/game/gsc_host/g_cod1_bullet_trace.inc"
+      ],
+      "evidence": [
+        "E0074",
+        "E0355",
+        "E0361",
+        "E0362"
+      ],
+      "gates": {
+        "F": "+---",
+        "A": "+---",
+        "I": "+---",
+        "V": "????",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "E0074",
+          "E0355",
+          "E0361",
+          "E0362"
+        ],
+        "A": [
+          "E0074",
+          "E0355",
+          "E0361",
+          "E0362"
+        ],
+        "I": [
+          "src",
+          "E0074",
+          "E0355",
+          "E0361",
+          "E0362"
+        ],
+        "V": [],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 20,
+        "A": 25,
+        "I": 20,
+        "V": null,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "grenades": {
+      "name": "Гранаты, полёт, прогноз и подбор",
+      "group": "gameplay",
+      "weight": 2,
+      "status": "CANDIDATE",
+      "confidence": "HIGH",
+      "dependencies": [
+        "collision",
+        "weapon",
+        "state"
+      ],
+      "implemented": "Проверены отдельные стадии полёта, повторная трасса и вызовы Actor. В Training пройден учебный участок.",
+      "remaining": "Проследить реальный бой, смену владельца, отскок и контакты на разных картах.",
+      "blockers": "Поддержаны отдельные вызовы, общая матрица боевого применения открыта.",
+      "sources": [
+        "../../src/game/bg_cod1_grenade_math.h",
+        "../../src/game/g_cod1_grenade.h",
+        "../../src/game/gsc_host/g_cod1_grenade_player_natives.inc"
+      ],
+      "evidence": [
+        "E0340",
+        "E0364",
+        "E0366",
+        "E0388",
+        "E0598"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "++--",
+        "I": "+---",
+        "V": "+---",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "E0340",
+          "E0364",
+          "E0366",
+          "E0388",
+          "E0598"
+        ],
+        "A": [
+          "E0340",
+          "E0364",
+          "E0366",
+          "E0388",
+          "E0598"
+        ],
+        "I": [
+          "src",
+          "E0340",
+          "E0364",
+          "E0366",
+          "E0388",
+          "E0598"
+        ],
+        "V": [
+          "E0598"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 50,
+        "A": 50,
+        "I": 20,
+        "V": 20,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "damage": {
+      "name": "Здоровье, урон и события попадания",
+      "group": "gameplay",
+      "weight": 3,
+      "status": "CANDIDATE",
+      "confidence": "MEDIUM",
+      "dependencies": [
+        "game",
+        "events"
+      ],
+      "implemented": "Реализованы случаи контактного урона и передачи источника в VM.",
+      "remaining": "Сверить все типы урона, броню при наличии, смерть, взрыв и причинные уведомления.",
+      "blockers": "Приёмка полного взаимодействия оружия и Actor отсутствует.",
+      "sources": [
+        "../../src/game/g_combat.c",
+        "../../src/game/gsc_host/g_cod1_damage_source.inc"
+      ],
+      "evidence": [
+        "E0298",
+        "E0463",
+        "E0466",
+        "E0517"
+      ],
+      "gates": {
+        "F": "+---",
+        "A": "+---",
+        "I": "+---",
+        "V": "????",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "E0298",
+          "E0463",
+          "E0466",
+          "E0517"
+        ],
+        "A": [
+          "E0298",
+          "E0463",
+          "E0466",
+          "E0517"
+        ],
+        "I": [
+          "src",
+          "E0298",
+          "E0463",
+          "E0466",
+          "E0517"
+        ],
+        "V": [],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 20,
+        "A": 25,
+        "I": 20,
+        "V": null,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "trigger": {
+      "name": "Триггеры, области и активация",
+      "group": "gameplay",
+      "weight": 3,
+      "status": "CANDIDATE",
+      "confidence": "HIGH",
+      "dependencies": [
+        "game",
+        "collision",
+        "events"
+      ],
+      "implemented": "Проверены активация и обе стороны touch с положительным trigger_damage. Подтверждена фактическая кисть *33.",
+      "remaining": "Завершить несколько контактов, обработчики, маски команд и trigger_friendlychain.",
+      "blockers": "Четыре объявления trigger_friendlychain ещё не имеют полного пути создания.",
+      "sources": [
+        "../../src/game/g_trigger.c",
+        "../../src/game/gsc_host/g_cod1_trigger_queue_host.inc"
+      ],
+      "evidence": [
+        "E0298",
+        "E0600",
+        "E0629",
+        "E0630",
+        "E0631"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "++--",
+        "I": "+---",
+        "V": "++--",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "E0298",
+          "E0600",
+          "E0629",
+          "E0630",
+          "E0631"
+        ],
+        "A": [
+          "E0298",
+          "E0600",
+          "E0629",
+          "E0630",
+          "E0631"
+        ],
+        "I": [
+          "src",
+          "E0298",
+          "E0600",
+          "E0629",
+          "E0630",
+          "E0631"
+        ],
+        "V": [
+          "E0600",
+          "E0631"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 50,
+        "A": 50,
+        "I": 20,
+        "V": 50,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "use": {
+      "name": "Интерактивные объекты и trigger_use",
+      "group": "gameplay",
+      "weight": 2,
+      "status": "CANDIDATE",
+      "confidence": "MEDIUM",
+      "dependencies": [
+        "trigger",
+        "player"
+      ],
+      "implemented": "Есть операции подсказки, группы и запроса клавиши.",
+      "remaining": "Связать выбор цели, приоритет, строку, команду use и сброс на всём наборе объектов.",
+      "blockers": "Нужна сквозная проверка общего пути за пределами Training.",
+      "sources": [
+        "../../src/game/gsc_host/g_cod1_entity_hints.inc",
+        "../../src/game/g_trigger.c"
+      ],
+      "evidence": [
+        "E0462",
+        "E0508",
+        "E0566",
+        "E0583"
+      ],
+      "gates": {
+        "F": "+---",
+        "A": "+---",
+        "I": "+---",
+        "V": "????",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "E0462",
+          "E0508",
+          "E0566",
+          "E0583"
+        ],
+        "A": [
+          "E0462",
+          "E0508",
+          "E0566",
+          "E0583"
+        ],
+        "I": [
+          "src",
+          "E0462",
+          "E0508",
+          "E0566",
+          "E0583"
+        ],
+        "V": [],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 20,
+        "A": 25,
+        "I": 20,
+        "V": null,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "turret": {
+      "name": "Стационарное оружие и турели",
+      "group": "gameplay",
+      "weight": 2,
+      "status": "PARTIAL",
+      "confidence": "MEDIUM",
+      "dependencies": [
+        "weapon",
+        "dobj",
+        "state"
+      ],
+      "implemented": "Есть установка, посадка, поза и события стрельбы, учебный участок пройден.",
+      "remaining": "Свести свободное, управляемое NPC и игровое состояния, обслуживание всех карт.",
+      "blockers": "Остаётся специализированное обслуживание части сценариев.",
+      "sources": [
+        "../../src/game/bg_cod1_turret_mount.h",
+        "../../src/game/gsc_host/g_cod1_turret_host.inc"
+      ],
+      "evidence": [
+        "actors",
+        "E0089",
+        "E0598"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "+---",
+        "I": "+---",
+        "V": "+---",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "actors",
+          "E0089",
+          "E0598"
+        ],
+        "A": [
+          "actors",
+          "E0089",
+          "E0598"
+        ],
+        "I": [
+          "src",
+          "actors",
+          "E0089",
+          "E0598"
+        ],
+        "V": [
+          "E0598"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 50,
+        "A": 25,
+        "I": 20,
+        "V": 20,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "vehicles": {
+      "name": "Транспорт · VehicleNode, движение и события",
+      "group": "gameplay",
+      "weight": 2,
+      "status": "CANDIDATE",
+      "confidence": "HIGH",
+      "dependencies": [
+        "game",
+        "events",
+        "attachments"
+      ],
+      "implemented": "Есть граф и обновление транспорта. В игре событие reached_end_node разбудило ожидающую задачу.",
+      "remaining": "Проверить разные классы, аварийное удаление, столкновения и управление.",
+      "blockers": "Не показано визуальное совпадение всего пути и всех моделей.",
+      "sources": [
+        "../../src/game/bg_cod1_vehicle_graph14.h",
+        "../../src/game/gsc_host/g_cod1_vehicle_frame.inc"
+      ],
+      "evidence": [
+        "E0268",
+        "E0523",
+        "E0524",
+        "E0606"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "+---",
+        "I": "+---",
+        "V": "++--",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "E0268",
+          "E0523",
+          "E0524",
+          "E0606"
+        ],
+        "A": [
+          "E0268",
+          "E0523",
+          "E0524",
+          "E0606"
+        ],
+        "I": [
+          "src",
+          "E0268",
+          "E0523",
+          "E0524",
+          "E0606"
+        ],
+        "V": [
+          "E0606"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 50,
+        "A": 25,
+        "I": 20,
+        "V": 50,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "objectives": {
+      "name": "Цели миссии и сценарное продвижение",
+      "group": "campaign",
+      "weight": 3,
+      "status": "CANDIDATE",
+      "confidence": "HIGH",
+      "dependencies": [
+        "natives",
+        "trigger"
+      ],
+      "implemented": "Пройдены 11 целей Training. Исходная первая цель Pathfinder наблюдалась через CGAME.",
+      "remaining": "Сверить создание, изменение, снятие и восстановление целей на остальных картах.",
+      "blockers": "Подтверждена только часть кампании.",
+      "sources": [
+        "../../src/game/gsc_host/g_cod1_objective_host.inc",
+        "../../src/game/cod1_gsc/gsc_vm_objectives.inc"
+      ],
+      "evidence": [
+        "E0338",
+        "E0598",
+        "E0607"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "+---",
+        "I": "+---",
+        "V": "++--",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "E0338",
+          "E0598",
+          "E0607"
+        ],
+        "A": [
+          "E0338",
+          "E0598",
+          "E0607"
+        ],
+        "I": [
+          "src",
+          "E0338",
+          "E0598",
+          "E0607"
+        ],
+        "V": [
+          "E0338",
+          "E0598",
+          "E0607"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 50,
+        "A": 25,
+        "I": 20,
+        "V": 50,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "transition": {
+      "name": "Переходы между миссиями и старт карты",
+      "group": "campaign",
+      "weight": 3,
+      "status": "CANDIDATE",
+      "confidence": "HIGH",
+      "dependencies": [
+        "ui",
+        "bootstrap",
+        "objectives"
+      ],
+      "implemented": "В E0598 подтверждён путь Training → us_intro → запуск исходного Pathfinder в одном процессе. В E0607 отдельно пройдено приземление.",
+      "remaining": "Повторить на согласованной сборке после правок NPC и расширить охват карт без подмены сценариев.",
+      "blockers": "Более поздний E0631 остановился после двух end до штатного Start. Текущий результат карты открыт.",
+      "sources": [
+        "../../src/server/sv_init.c",
+        "../../src/game/gsc_host/g_cod1_campaign_entry47.h"
+      ],
+      "evidence": [
+        "E0338",
+        "E0598",
+        "E0607",
+        "E0631"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "+---",
+        "I": "+---",
+        "V": "++--",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "E0338",
+          "E0598",
+          "E0607",
+          "E0631"
+        ],
+        "A": [
+          "E0338",
+          "E0598",
+          "E0607",
+          "E0631"
+        ],
+        "I": [
+          "src",
+          "E0338",
+          "E0598",
+          "E0607",
+          "E0631"
+        ],
+        "V": [
+          "E0338",
+          "E0598",
+          "E0607",
+          "E0631"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 50,
+        "A": 25,
+        "I": 20,
+        "V": 50,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "campaign-life": {
+      "name": "Кампания · состояние между уровнями и главы",
+      "group": "campaign",
+      "weight": 3,
+      "status": "PARTIAL",
+      "confidence": "MEDIUM",
+      "dependencies": [
+        "transition",
+        "player"
+      ],
+      "implemented": "Подтверждён один маршрут вступления и загрузка следующей карты.",
+      "remaining": "Учесть перенос инвентаря, статистику, доступные главы, завершение и смены кампаний.",
+      "blockers": "Нет приёмки всей последовательности миссий.",
+      "sources": [
+        "../../src/game/gsc_host/g_cod1_campaign_lane47.h",
+        "../../src/game/g_cod1_campaign_api47.h"
+      ],
+      "evidence": [
+        "campaignLane",
+        "campaign",
+        "E0598"
+      ],
+      "gates": {
+        "F": "+---",
+        "A": "+---",
+        "I": "+---",
+        "V": "+---",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "campaignLane",
+          "campaign",
+          "E0598"
+        ],
+        "A": [
+          "campaignLane",
+          "campaign",
+          "E0598"
+        ],
+        "I": [
+          "src",
+          "campaignLane",
+          "campaign",
+          "E0598"
+        ],
+        "V": [
+          "campaign",
+          "E0598"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 20,
+        "A": 25,
+        "I": 20,
+        "V": 20,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "save": {
+      "name": "Сохранение, загрузка и автосохранение",
+      "group": "campaign",
+      "weight": 3,
+      "status": "BLOCKED",
+      "confidence": "MEDIUM",
+      "dependencies": [
+        "game",
+        "vm",
+        "player"
+      ],
+      "implemented": "Имеются обработчик сохранения и отдельные поля состояния игрока и Actor.",
+      "remaining": "Восстановить граф VM, ожидания, ссылки, анимацию и владельцев, затем проверить save→load→продолжение.",
+      "blockers": "В E0607 зафиксированы три отказа. Нет рабочего полного восстановления состояния.",
+      "sources": [
+        "../../src/game/g_save.c",
+        "../../src/game/gsc_host/g_cod1_save_game_host.inc",
+        "../../src/game/g_cod1_actor_save.h"
+      ],
+      "evidence": [
+        "save",
+        "npc",
+        "E0445",
+        "E0607"
+      ],
+      "gates": {
+        "F": "+---",
+        "A": "+---",
+        "I": "+---",
+        "V": "----",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "save",
+          "npc",
+          "E0445",
+          "E0607"
+        ],
+        "A": [
+          "save",
+          "npc",
+          "E0445",
+          "E0607"
+        ],
+        "I": [
+          "src",
+          "save",
+          "npc",
+          "E0445",
+          "E0607"
+        ],
+        "V": [
+          "E0607"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 20,
+        "A": 25,
+        "I": 20,
+        "V": 0,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "legacy-ai": {
+      "name": "RTCW · AI_Cast, AAS и Botlib",
+      "group": "legacy",
+      "weight": 3,
+      "status": "PARTIAL",
+      "confidence": "MEDIUM",
+      "dependencies": [
+        "state",
+        "nodes"
+      ],
+      "implemented": "Для отдельных путей SP изменены условия запуска донорских служб. Сохранены потребители.",
+      "remaining": "Проверить каждое обращение на всех картах и вывести замещённые реализации.",
+      "blockers": "Отсутствие нужных потребителей не доказано.",
+      "sources": [
+        "../../src/game/ai_cast.c",
+        "../../src/game/g_main.c",
+        "../../src/server/sv_bot.c",
+        "../../src/botlib/be_aas_main.c"
+      ],
+      "evidence": [
+        "legacy",
+        "aa",
+        "npc"
+      ],
+      "gates": {
+        "F": "+---",
+        "A": "+---",
+        "I": "+---",
+        "V": "????",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "legacy",
+          "aa",
+          "npc"
+        ],
+        "A": [
+          "legacy",
+          "aa",
+          "npc"
+        ],
+        "I": [
+          "src",
+          "legacy",
+          "aa",
+          "npc"
+        ],
+        "V": [],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": 20,
+        "A": 25,
+        "I": 20,
+        "V": null,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "legacy-game": {
+      "name": "RTCW · структуры, игровые скрипты и сущности",
+      "group": "legacy",
+      "weight": 3,
+      "status": "RESEARCH",
+      "confidence": "MEDIUM",
+      "dependencies": [
+        "game",
+        "vm"
+      ],
+      "implemented": "Учтены точки вызова прежних обработчиков и поля, связанные с ABI и сохранениями.",
+      "remaining": "Свести обращения, жизненный цикл и миграцию данных каждой категории.",
+      "blockers": "Удаление требует полноценного преемника и регрессионной проверки.",
+      "sources": [
+        "../../src/game/g_script.c",
+        "../../src/game/g_main.c",
+        "../../src/game/g_save.c"
+      ],
+      "evidence": [
+        "legacy",
+        "abi"
+      ],
+      "gates": {
+        "F": "????",
+        "A": "????",
+        "I": "????",
+        "V": "????",
+        "P": "????"
+      },
+      "basis": {
+        "F": [],
+        "A": [],
+        "I": [],
+        "V": [],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": null,
+        "A": null,
+        "I": null,
+        "V": null,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    },
+    "legacy-client": {
+      "name": "RTCW · клиент, передача данных и совместимость",
+      "group": "legacy",
+      "weight": 2,
+      "status": "RESEARCH",
+      "confidence": "MEDIUM",
+      "dependencies": [
+        "snapshot",
+        "client",
+        "render"
+      ],
+      "implemented": "Выделены пути обмена и загрузки графических форматов, у которых остаются потребители.",
+      "remaining": "Сверить источники снимков, графические форматы и старые переменные по всей кампании.",
+      "blockers": "Нельзя исключать общий код id Tech 3 только по происхождению.",
+      "sources": [
+        "../../src/client/cl_parse.c",
+        "../../src/server/sv_snapshot.c",
+        "../../src/renderer/tr_main.c"
+      ],
+      "evidence": [
+        "legacy",
+        "E0154",
+        "client"
+      ],
+      "gates": {
+        "F": "????",
+        "A": "????",
+        "I": "????",
+        "V": "????",
+        "P": "????"
+      },
+      "basis": {
+        "F": [],
+        "A": [],
+        "I": [],
+        "V": [],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "last_assessment": 632,
+      "last_review": 632,
+      "scores": {
+        "F": null,
+        "A": null,
+        "I": null,
+        "V": null,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null
+    }
+  },
+  "goals": {
+    "playable": {
+      "name": "Играбельная версия",
+      "groups": [
+        "server",
+        "client",
+        "ai",
+        "scripts",
+        "animation",
+        "graphics",
+        "gameplay",
+        "campaign"
+      ],
+      "critical": [
+        "engine",
+        "abi",
+        "server",
+        "game",
+        "input",
+        "cgame",
+        "vm",
+        "events",
+        "render",
+        "player",
+        "transition",
+        "campaign-life",
+        "objectives",
+        "save"
+      ],
+      "required": "Штатная согласованная сборка, устойчивый ввод, прохождение кампании с сохранением и загрузкой, игровые сроки и стабильное потребление памяти.",
+      "missing": "Естественно подтверждено вступление. На более позднем кандидате открыта регрессия до Start. Не подтверждены прохождение кампании и восстановление из сохранений.",
+      "members": [
+        "abi",
+        "actor",
+        "attachments",
+        "ballistics",
+        "bootstrap",
+        "bsp",
+        "camera",
+        "campaign-life",
+        "cgame",
+        "cinematic",
+        "client",
+        "collision",
+        "compiler",
+        "config",
+        "damage",
+        "dialogue",
+        "dobj",
+        "engine",
+        "events",
+        "fs",
+        "fx",
+        "game",
+        "grenades",
+        "hearing",
+        "hud",
+        "input",
+        "interpolate",
+        "inventory",
+        "lighting",
+        "localization",
+        "lod",
+        "look",
+        "loops",
+        "materials",
+        "memory",
+        "mixer",
+        "motion",
+        "natives",
+        "nodes",
+        "notes",
+        "npc-combat",
+        "objectives",
+        "player",
+        "player-link",
+        "pmove",
+        "pose-client",
+        "prediction",
+        "prone",
+        "render",
+        "resources",
+        "retire",
+        "route",
+        "save",
+        "scheduler",
+        "scripted",
+        "sentient",
+        "server",
+        "sight-query",
+        "snapshot",
+        "sound",
+        "squad",
+        "state",
+        "think",
+        "threat",
+        "transition",
+        "trigger",
+        "turret",
+        "ui",
+        "use",
+        "values",
+        "vehicles",
+        "vision",
+        "vm",
+        "weapon",
+        "xanim",
+        "xmodel"
+      ],
+      "weight_total": 197,
+      "coverage": {
+        "F": {
+          "known_weight": 186,
+          "missing": [
+            "cinematic",
+            "hearing",
+            "lighting",
+            "lod",
+            "materials",
+            "memory"
+          ],
+          "missing_critical": []
+        },
+        "A": {
+          "known_weight": 183,
+          "missing": [
+            "cinematic",
+            "hearing",
+            "lighting",
+            "lod",
+            "materials",
+            "memory",
+            "npc-combat"
+          ],
+          "missing_critical": []
+        },
+        "I": {
+          "known_weight": 162,
+          "missing": [
+            "camera",
+            "cinematic",
+            "config",
+            "fs",
+            "hearing",
+            "interpolate",
+            "lighting",
+            "localization",
+            "lod",
+            "materials",
+            "memory",
+            "npc-combat",
+            "prediction",
+            "render",
+            "ui",
+            "values"
+          ],
+          "missing_critical": [
+            "render"
+          ]
+        },
+        "V": {
+          "known_weight": 149,
+          "missing": [
+            "ballistics",
+            "camera",
+            "cinematic",
+            "config",
+            "damage",
+            "hearing",
+            "interpolate",
+            "lighting",
+            "localization",
+            "lod",
+            "look",
+            "materials",
+            "memory",
+            "npc-combat",
+            "pose-client",
+            "prediction",
+            "resources",
+            "retire",
+            "sentient",
+            "squad",
+            "use",
+            "values"
+          ],
+          "missing_critical": []
+        },
+        "P": {
+          "known_weight": 0,
+          "missing": [
+            "abi",
+            "actor",
+            "attachments",
+            "ballistics",
+            "bootstrap",
+            "bsp",
+            "camera",
+            "campaign-life",
+            "cgame",
+            "cinematic",
+            "client",
+            "collision",
+            "compiler",
+            "config",
+            "damage",
+            "dialogue",
+            "dobj",
+            "engine",
+            "events",
+            "fs",
+            "fx",
+            "game",
+            "grenades",
+            "hearing",
+            "hud",
+            "input",
+            "interpolate",
+            "inventory",
+            "lighting",
+            "localization",
+            "lod",
+            "look",
+            "loops",
+            "materials",
+            "memory",
+            "mixer",
+            "motion",
+            "natives",
+            "nodes",
+            "notes",
+            "npc-combat",
+            "objectives",
+            "player",
+            "player-link",
+            "pmove",
+            "pose-client",
+            "prediction",
+            "prone",
+            "render",
+            "resources",
+            "retire",
+            "route",
+            "save",
+            "scheduler",
+            "scripted",
+            "sentient",
+            "server",
+            "sight-query",
+            "snapshot",
+            "sound",
+            "squad",
+            "state",
+            "think",
+            "threat",
+            "transition",
+            "trigger",
+            "turret",
+            "ui",
+            "use",
+            "values",
+            "vehicles",
+            "vision",
+            "vm",
+            "weapon",
+            "xanim",
+            "xmodel"
+          ],
+          "missing_critical": [
+            "engine",
+            "abi",
+            "server",
+            "game",
+            "input",
+            "cgame",
+            "vm",
+            "events",
+            "render",
+            "player",
+            "transition",
+            "campaign-life",
+            "objectives",
+            "save"
+          ]
+        }
+      },
+      "scores": {
+        "F": null,
+        "A": null,
+        "I": null,
+        "V": null,
+        "P": null
+      },
+      "readiness": null,
+      "met": false
+    },
+    "equivalence": {
+      "name": "Полное архитектурное соответствие оригиналу",
+      "groups": [
+        "server",
+        "client",
+        "ai",
+        "scripts",
+        "animation",
+        "graphics",
+        "gameplay",
+        "campaign",
+        "legacy"
+      ],
+      "critical": [
+        "engine",
+        "abi",
+        "server",
+        "game",
+        "bsp",
+        "collision",
+        "snapshot",
+        "client",
+        "cgame",
+        "input",
+        "ui",
+        "fs",
+        "vm",
+        "scheduler",
+        "events",
+        "bootstrap",
+        "actor",
+        "state",
+        "route",
+        "xanim",
+        "dobj",
+        "player",
+        "pmove",
+        "weapon",
+        "render",
+        "transition",
+        "campaign-life",
+        "save",
+        "legacy-game"
+      ],
+      "required": "Полный перечень оригинальных механизмов, соответствие данных, порядка и владения, штатная интеграция, отсутствие подмен RTCW и приёмка по всем пяти осям.",
+      "missing": "Нет полного покрытия оригинала. Не закрыты владение снимками, оставшиеся донорские пути и затраты NPC.",
+      "members": [
+        "abi",
+        "actor",
+        "attachments",
+        "ballistics",
+        "bootstrap",
+        "bsp",
+        "camera",
+        "campaign-life",
+        "cgame",
+        "cinematic",
+        "client",
+        "collision",
+        "compiler",
+        "config",
+        "damage",
+        "dialogue",
+        "dobj",
+        "engine",
+        "events",
+        "fs",
+        "fx",
+        "game",
+        "grenades",
+        "hearing",
+        "hud",
+        "input",
+        "interpolate",
+        "inventory",
+        "legacy-ai",
+        "legacy-client",
+        "legacy-game",
+        "lighting",
+        "localization",
+        "lod",
+        "look",
+        "loops",
+        "materials",
+        "memory",
+        "mixer",
+        "motion",
+        "natives",
+        "nodes",
+        "notes",
+        "npc-combat",
+        "objectives",
+        "player",
+        "player-link",
+        "pmove",
+        "pose-client",
+        "prediction",
+        "prone",
+        "render",
+        "resources",
+        "retire",
+        "route",
+        "save",
+        "scheduler",
+        "scripted",
+        "sentient",
+        "server",
+        "sight-query",
+        "snapshot",
+        "sound",
+        "squad",
+        "state",
+        "think",
+        "threat",
+        "transition",
+        "trigger",
+        "turret",
+        "ui",
+        "use",
+        "values",
+        "vehicles",
+        "vision",
+        "vm",
+        "weapon",
+        "xanim",
+        "xmodel"
+      ],
+      "weight_total": 205,
+      "coverage": {
+        "F": {
+          "known_weight": 189,
+          "missing": [
+            "cinematic",
+            "hearing",
+            "legacy-client",
+            "legacy-game",
+            "lighting",
+            "lod",
+            "materials",
+            "memory"
+          ],
+          "missing_critical": [
+            "legacy-game"
+          ]
+        },
+        "A": {
+          "known_weight": 186,
+          "missing": [
+            "cinematic",
+            "hearing",
+            "legacy-client",
+            "legacy-game",
+            "lighting",
+            "lod",
+            "materials",
+            "memory",
+            "npc-combat"
+          ],
+          "missing_critical": [
+            "legacy-game"
+          ]
+        },
+        "I": {
+          "known_weight": 165,
+          "missing": [
+            "camera",
+            "cinematic",
+            "config",
+            "fs",
+            "hearing",
+            "interpolate",
+            "legacy-client",
+            "legacy-game",
+            "lighting",
+            "localization",
+            "lod",
+            "materials",
+            "memory",
+            "npc-combat",
+            "prediction",
+            "render",
+            "ui",
+            "values"
+          ],
+          "missing_critical": [
+            "ui",
+            "fs",
+            "render",
+            "legacy-game"
+          ]
+        },
+        "V": {
+          "known_weight": 149,
+          "missing": [
+            "ballistics",
+            "camera",
+            "cinematic",
+            "config",
+            "damage",
+            "hearing",
+            "interpolate",
+            "legacy-ai",
+            "legacy-client",
+            "legacy-game",
+            "lighting",
+            "localization",
+            "lod",
+            "look",
+            "materials",
+            "memory",
+            "npc-combat",
+            "pose-client",
+            "prediction",
+            "resources",
+            "retire",
+            "sentient",
+            "squad",
+            "use",
+            "values"
+          ],
+          "missing_critical": [
+            "legacy-game"
+          ]
+        },
+        "P": {
+          "known_weight": 0,
+          "missing": [
+            "abi",
+            "actor",
+            "attachments",
+            "ballistics",
+            "bootstrap",
+            "bsp",
+            "camera",
+            "campaign-life",
+            "cgame",
+            "cinematic",
+            "client",
+            "collision",
+            "compiler",
+            "config",
+            "damage",
+            "dialogue",
+            "dobj",
+            "engine",
+            "events",
+            "fs",
+            "fx",
+            "game",
+            "grenades",
+            "hearing",
+            "hud",
+            "input",
+            "interpolate",
+            "inventory",
+            "legacy-ai",
+            "legacy-client",
+            "legacy-game",
+            "lighting",
+            "localization",
+            "lod",
+            "look",
+            "loops",
+            "materials",
+            "memory",
+            "mixer",
+            "motion",
+            "natives",
+            "nodes",
+            "notes",
+            "npc-combat",
+            "objectives",
+            "player",
+            "player-link",
+            "pmove",
+            "pose-client",
+            "prediction",
+            "prone",
+            "render",
+            "resources",
+            "retire",
+            "route",
+            "save",
+            "scheduler",
+            "scripted",
+            "sentient",
+            "server",
+            "sight-query",
+            "snapshot",
+            "sound",
+            "squad",
+            "state",
+            "think",
+            "threat",
+            "transition",
+            "trigger",
+            "turret",
+            "ui",
+            "use",
+            "values",
+            "vehicles",
+            "vision",
+            "vm",
+            "weapon",
+            "xanim",
+            "xmodel"
+          ],
+          "missing_critical": [
+            "engine",
+            "abi",
+            "server",
+            "game",
+            "bsp",
+            "collision",
+            "snapshot",
+            "client",
+            "cgame",
+            "input",
+            "ui",
+            "fs",
+            "vm",
+            "scheduler",
+            "events",
+            "bootstrap",
+            "actor",
+            "state",
+            "route",
+            "xanim",
+            "dobj",
+            "player",
+            "pmove",
+            "weapon",
+            "render",
+            "transition",
+            "campaign-life",
+            "save",
+            "legacy-game"
+          ]
+        }
+      },
+      "scores": {
+        "F": null,
+        "A": null,
+        "I": null,
+        "V": null,
+        "P": null
+      },
+      "readiness": null,
+      "met": false
+    }
+  },
+  "history": [
+    {
+      "iteration": 632,
+      "experiment": "E0634",
+      "affected": [
+        "state",
+        "think",
+        "vm",
+        "scheduler",
+        "scripted",
+        "notes",
+        "xanim"
+      ],
+      "review": "Первичная сверка исходного дерева, 20 строк NPC, ABI и зависимостей между группами. Расширить инвентаризацию при новых данных. Следующая плановая сверка на 0640.",
+      "reason": "Начальный срез. Стенд подтвердил замену MAIN и следующий тик в 64 случаях на сборку. Интеграции в src, нового прогона карты и сопоставимого замера нет. E0598 подтверждает естественный старт. В отдельном запуске E0607 подтверждено приземление. В E0631 появилась остановка до Start. Архивные результаты не перенесены на последний кандидат.",
+      "changes": {}
+    }
+  ],
+  "last_dependency_review": 632,
+  "next_dependency_review": 640
+}

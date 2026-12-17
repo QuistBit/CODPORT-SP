@@ -1,0 +1,111 @@
+{
+ "new": [
+  "src/game/gsc_host/g_cod1_actor_map_queued.inc"
+ ],
+ "edits": {
+  "src/game/gsc_host/g_cod1_actor_generic_host.inc": [
+   [
+    "static struct {\n c1XAnimTree_t other[C1MAP_OTHER_COUNT];",
+    "/* Only a committed state-9 request can carry an issued replacement\n * across an open clock, SELECT, EXIT9 and the next scripted MAIN.\n * The registration number belongs to the tree, not the selector. */\ntypedef struct {\n uint64_t lease,identity,frame,selection,registration,slot,record,aux;\n unsigned ordinal;\n} C1MapQueued;\nstatic struct {\n c1XAnimTree_t other[C1MAP_OTHER_COUNT];"
+   ],
+   [
+    "struct {uint64_t record,tree;} projection[COD1_ACTOR_CAPACITY];",
+    "struct {uint64_t record,tree;C1MapQueued queued;} projection[COD1_ACTOR_CAPACITY];"
+   ],
+   [
+    "cod1MapTrees.projection[i].record=cod1MapTrees.projection[i].tree=0;",
+    "memset(&cod1MapTrees.projection[i],0,sizeof(cod1MapTrees.projection[i]));"
+   ]
+  ],
+  "src/game/gsc_host/g_cod1_actor_scripted_record.inc": [
+   [
+    " uint64_t endFrame,endSlot,endSelection,endTree,endRegistration;",
+    " uint64_t endFrame,endSlot,endSelection,endTree,endRegistration;\n uint64_t mapSelection,mapIdentity,mapRegistration,mapSlot;"
+   ]
+  ],
+  "src/game/gsc_host/g_cod1_actor_scripted_controller.inc": [
+   [
+    " uint64_t generation,peer,look,loco;c1XAnimTree_t tree;",
+    " uint64_t generation,peer,look,loco;c1XAnimTree_t tree;\n C1MapQueued queued;int exited9;"
+   ],
+   [
+    "static int InstructorReplaceRow(",
+    "static int ActorMapReplaceRow(const C1ControllerOperation*,const cod1ActorRecord_t*);\nstatic int InstructorReplaceRow("
+   ],
+   [
+    " }else if(InstructorReplaceRow(o,a)){",
+    " }else if(o->map.bank.program?ActorMapReplaceRow(o,a):InstructorReplaceRow(o,a)){"
+   ],
+   [
+    " ActorNormalReleaseOwned(i,aux);",
+    " ActorNormalReleaseOwned(i,aux);\n if(o->map.bank.program&&o->replacing9)o->map.exited9=1;"
+   ]
+  ],
+  "src/game/gsc_host/g_cod1_actor_placed_init.inc": [
+   [
+    " m->tree=cod1ActorXAnim[o->lease.actorIndex].tree;",
+    " m->tree=cod1ActorXAnim[o->lease.actorIndex].tree;\n m->queued=cod1MapTrees.projection[o->lease.actorIndex].queued;"
+   ]
+  ],
+  "src/game/gsc_host/g_cod1_actor_map_previous.inc": [
+   [
+    " if(!p)return !old",
+    " if(cod1MapTrees.projection[i].queued.selection)return 0;\n if(!p)return !old"
+   ],
+   [
+    " if(finish)return p==c->previousRecord",
+    " if(p->mapSelection!=m->selectionSerial||p->mapIdentity!=c->treeIdentity||\n    p->mapRegistration!=r->notify->serial||p->mapSlot!=row->generation)return 0;\n if(finish)return p==c->previousRecord"
+   ],
+   [
+    " *admitted=1;",
+    " {\n  C1MapQueued*q=&cod1MapTrees.projection[i].queued;\n  memset(q,0,sizeof(*q));\n  q->selection=a->scriptedController.selectionSerial;\n  q->lease=c->lease.serial;q->identity=c->treeIdentity;q->frame=old->frame.frame;\n  q->registration=old->row.registrationGeneration;q->slot=old->row.generation;\n  q->record=c->previousRevision;q->aux=a->scriptedAux.revision+1;q->ordinal=n;\n }\n *admitted=1;"
+   ]
+  ],
+  "src/game/gsc_host/g_cod1_actor_map_update.inc": [
+   [
+    "static int ActorMapRecordRegistration(",
+    "#include \"g_cod1_actor_map_queued.inc\"\nstatic int ActorMapRecordRegistration("
+   ],
+   [
+    " const int freed=!p;",
+    " const int freed=!p;\n if(memcmp(&o->map.queued,&cod1MapTrees.projection[i].queued,sizeof(o->map.queued)))return 0;\n if(o->map.queued.selection)return ActorMapQueuedSelection(o,r);"
+   ],
+   [
+    " n=p->value.clip;\n if(!n)return",
+    " if(!p->mapSelection||p->mapSelection!=m->selectionSerial||p->mapIdentity!=o->treeOwnerIdentity||\n    !p->mapRegistration||p->mapRegistration!=r->notify->serial||!p->mapSlot)return 0;\n n=p->value.clip;\n if(!n)return"
+   ],
+   [
+    "r->notify->nameCount!=1||r->notify->serial!=1||r->notify->generation[n]!=1||",
+    "r->notify->nameCount!=1||r->notify->generation[n]!=p->mapRegistration||"
+   ],
+   [
+    "return row&&row->registrationGeneration==r->notify->generation[n]&&row->server.goalWeight>0&&",
+    "return row&&row->generation==p->mapSlot&&row->registrationGeneration==r->notify->generation[n]&&row->server.goalWeight>0&&"
+   ]
+  ],
+  "src/game/gsc_host/g_cod1_actor_map_record.inc": [
+   [
+    " uint64_t identity;\n} C1MapStartSeal;",
+    " uint64_t identity;C1MapQueued queued;\n} C1MapStartSeal;\n/* Only a genuine fresh MAIN may consume the replacement. Its captured\n * request is already authenticated by G_Cod1MapStartView on both passes. */\nstatic int ActorMapStartPredecessor(const C1MapStartSeal*s,const cod1ActorLease_t*l,\n const cod1ActorRecord_t*a,const C1GARecord*r,const C1FaceFrame*f){\n const C1MapQueued*q=&s->queued;\n const cod1ActorScriptedController_t*m=&a->scriptedController;\n if(!q->selection)return !r->notify->serial&&m->selectionSerial==1&&\n     !memcmp(q,&cod1MapTrees.projection[l->actorIndex].queued,sizeof(*q));\n return ActorMapQueuedTree(q,l,r,s->identity,f->frame)&&\n     m->selectionSerial==q->selection+1&&!m->force250&&!m->resumed4&&\n     a->scriptedAux.admitted==1&&a->scriptedAux.revision==q->aux+1;\n}"
+   ],
+   [
+    "    r->notify->serial||r->notify->nameCount||ActorOrdinaryClockOwner(r)||!ActorReserveProjection(r)||",
+    "    !ActorMapStartPredecessor(s,l,a,r,f)||r->notify->nameCount||ActorOrdinaryClockOwner(r)||!ActorReserveProjection(r)||"
+   ],
+   [
+    " s->bank=cod1GenericMapOwner;",
+    " s->bank=cod1GenericMapOwner;s->queued=cod1MapTrees.projection[i].queued;"
+   ],
+   [
+    " cod1NormalRecords[i]=record;record=NULL;",
+    " record->mapSelection=s->actor.scriptedController.selectionSerial;record->mapIdentity=s->identity;\n record->mapSlot=C1XAnimGet(&cod1ActorXAnim[i].tree,n)->generation;record->mapRegistration=r->notify->serial;\n memset(&cod1MapTrees.projection[i].queued,0,sizeof(C1MapQueued));\n cod1NormalRecords[i]=record;record=NULL;"
+   ]
+  ],
+  "src/game/gsc_host/g_cod1_actor_map_finish.inc": [
+   [
+    "row&&row->generation==p->endSlot&&!row->registrationGeneration&&",
+    "row&&row->generation==p->endSlot&&p->mapSlot==p->endSlot&&!row->registrationGeneration&&"
+   ]
+  ]
+ }
+}
