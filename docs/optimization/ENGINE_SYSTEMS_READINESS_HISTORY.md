@@ -4,6 +4,16 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0639 · [E0641](native-game-runtime/evidence/iteration-0639/README.md)
+
+На исходном Pathfinder сопоставлены обычное удаление с повторным выделением 536 и удаление связанного предмета 547 после death и unlink. Для жизненного цикла gentity_t этим закрыт третий игровой критерий, V вырос с 50 до 75 (+25 п.п.). Остальные системы не получили новых зачтённых критериев. Штатная интеграция и производительность не подтверждены.
+
+Затронуты в технической работе — [Жизненный цикл gentity_t · delete, G_FreeEntity и освобождение данных VM](ENGINE_SYSTEMS_READINESS.md#s-entity-lifetime), [Связи сущностей · linkto, unlink и обход дочерних объектов](ENGINE_SYSTEMS_READINESS.md#s-entity-link), [GSC VM · задачи и кадры вызова](ENGINE_SYSTEMS_READINESS.md#s-vm), [GSC · R237, ожидания и продолжение кадра](ENGINE_SYSTEMS_READINESS.md#s-scheduler), [GSC · notify, waittill, endon и полезная нагрузка](ENGINE_SYSTEMS_READINESS.md#s-events), [GSC · встроенные методы и поля объектов](ENGINE_SYSTEMS_READINESS.md#s-natives), [GSC · значения, ссылки и массивы](ENGINE_SYSTEMS_READINESS.md#s-values), [GAME · сущности и жизненный цикл уровня](ENGINE_SYSTEMS_READINESS.md#s-game), [GAME, CGAME, UI · ABI и syscalls](ENGINE_SYSTEMS_READINESS.md#s-abi), [Actor · создание, привязка и INIT](ENGINE_SYSTEMS_READINESS.md#s-actor), [Notetrack · регистрация, доставка и продолжение](ENGINE_SYSTEMS_READINESS.md#s-notes), [Сценарная анимация · animscripted и MAIN](ENGINE_SYSTEMS_READINESS.md#s-scripted), [XAnim · банк, дерево и часы](ENGINE_SYSTEMS_READINESS.md#s-xanim), [NPC AI · стек состояний и контроллеры](ENGINE_SYSTEMS_READINESS.md#s-state), [Циклический звук, окружение и музыка](ENGINE_SYSTEMS_READINESS.md#s-loops), [Физические материалы · C1Surface14, surfacetype, groundType и wheelSurface](ENGINE_SYSTEMS_READINESS.md#s-surface), [Кампания · состояние между уровнями и главы](ENGINE_SYSTEMS_READINESS.md#s-campaign-life).
+
+**Жизненный цикл gentity_t · delete, G_FreeEntity и освобождение данных VM**
+- `scores` `{"F": 50, "A": 50, "I": 20, "V": 50, "P": null}` → `{"F": 50, "A": 50, "I": 20, "V": 75, "P": null}`
+- `gates` `{"F": "++--", "A": "++--", "I": "+---", "V": "++--", "P": "????"}` → `{"F": "++--", "A": "++--", "I": "+---", "V": "+++-", "P": "????"}`
+
 ## 0638 · [E0640](native-game-runtime/evidence/iteration-0638/README.md)
 
 Проверено отсоединение предмета в отдельной сборке. Общий критерий освобождения всех типов, штатная интеграция, фактическое продолжение Pathfinder и время кадра остаются открыты. Оценки сохранены.

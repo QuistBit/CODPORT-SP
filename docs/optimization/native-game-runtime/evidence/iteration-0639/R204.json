@@ -1,0 +1,126 @@
+{
+  "event": {
+    "actor": 178,
+    "line": 3431,
+    "tick": 21450,
+    "wakes": 2
+  },
+  "first_error_line": 3553,
+  "first_subsequent_call": {
+    "call": 280,
+    "change": 0,
+    "frame": 420,
+    "frontier": 5,
+    "leaf": 0,
+    "line": 3454,
+    "present": 1,
+    "receipt": 35,
+    "selection": 3,
+    "serial": 1,
+    "slot": 178,
+    "t": 22150,
+    "task": 706
+  },
+  "first_subsequent_snapshot": [
+    3445,
+    21700
+  ],
+  "item_samples": [
+    2844,
+    2849,
+    2854,
+    2859,
+    3109,
+    3285
+  ],
+  "link_samples": [
+    2831,
+    2838,
+    2842,
+    2843,
+    3106,
+    3268
+  ],
+  "sha256": "823584f1956774e247be7d95b60eebd05f49f6203442e943614f5bd5187f6d6b",
+  "target": [
+    {
+      "birth": 1,
+      "epoch": 1,
+      "line": 3433,
+      "phase": "request",
+      "slot": 547,
+      "t": 21450
+    },
+    {
+      "birth": 1,
+      "line": 3434,
+      "linked": 1,
+      "parent": 405,
+      "parentBirth": 3,
+      "parentEpoch": 1,
+      "phase": "capture",
+      "slot": 547,
+      "t": 21450
+    },
+    {
+      "birth": 1,
+      "line": 3435,
+      "phase": "death",
+      "slot": 547,
+      "t": 21450
+    },
+    {
+      "birth": 1,
+      "line": 3436,
+      "phase": "validated",
+      "slot": 547,
+      "t": 21450
+    },
+    {
+      "birth": 1,
+      "line": 3437,
+      "linked": 0,
+      "phase": "guard",
+      "slot": 547,
+      "stage": 1,
+      "t": 21450
+    },
+    {
+      "birth": 1,
+      "line": 3438,
+      "linked": 0,
+      "phase": "guard",
+      "slot": 547,
+      "stage": 2,
+      "t": 21450
+    },
+    {
+      "birth": 1,
+      "line": 3439,
+      "linked": 0,
+      "live": 0,
+      "phase": "free",
+      "slot": 547,
+      "stage": 2,
+      "t": 21450
+    },
+    {
+      "birth": 1,
+      "line": 3440,
+      "phase": "retired",
+      "slot": 547,
+      "t": 21450
+    },
+    {
+      "birth": 1,
+      "item": 1,
+      "line": 3441,
+      "ok": 1,
+      "phase": "result",
+      "slot": 547,
+      "t": 21450
+    }
+  ],
+  "transactions": 51,
+  "verified": true
+}

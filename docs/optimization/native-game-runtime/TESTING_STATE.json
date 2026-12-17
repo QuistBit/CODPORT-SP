@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 638,
+  "last_completed_development_iteration": 639,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 574,
+    "completed_iterations_since_anchor": 575,
     "next_full_training_window": [
       70,
       72
@@ -101,6 +101,37 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0598 through natural Pathfinder entry. Later preSpawnAlive target write failed, independently matched in the user log after briefing skip.",
   "latest_pathfinder_start": {
+    "iteration": 639,
+    "experiment": "E0641",
+    "status": "PATHFINDER_R204_ITEM_RETIRED_THEN_ACTOR_SELECT_PREFIX_REFUSED",
+    "map_loaded": true,
+    "original_script_started": true,
+    "loader_effect_seen": true,
+    "original_mission_fog_accepted": true,
+    "map_start_returned": true,
+    "client_music_command_seen": null,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "stock_start_observed": true,
+    "client_objective": "PATHFINDER_OBJ0",
+    "observed_after_draw": 85,
+    "plane_present_in_snapshots": false,
+    "blocker": "Disambiguate the first failed condition in ActorMapSelectGrant at 24700 ms on slot 178, recording claim and the original evaluation order. Keep the original scripts, tree and clock.",
+    "evidence": "evidence/iteration-0639/ENTRY.json",
+    "direct_map": true,
+    "previous_natural_entry": "E0598",
+    "triggers_awakened": [
+      283,
+      282
+    ],
+    "first_ground": 8700,
+    "last_ground": 24250,
+    "movement_control_tested": false,
+    "ambient_accepted": true,
+    "local_stop_observed": true
+  },
+  "pathfinder_start_e0639": {
     "iteration": 637,
     "experiment": "E0639",
     "status": "PATHFINDER_STEP_SURFACE_READ_THEN_LINKED_GUN_DELETE_REFUSED",
@@ -1988,6 +2019,306 @@
       "successful_replacements": 32,
       "team_mask": 262144,
       "tick": 1200
+    }
+  },
+  "latest_map_item_retirement_live": {
+    "iteration": 639,
+    "experiment": "E0641",
+    "status": "PATHFINDER_R204_ITEM_RETIRED_THEN_ACTOR_SELECT_PREFIX_REFUSED",
+    "evidence": "evidence/iteration-0639/README.md",
+    "base": "E0640",
+    "live_origin": "E0639",
+    "source_set": {
+      "bytes": 254733,
+      "sha256": "6fb74944918ae1b01c923f854d99d87d4e5fba7f0acf3b19bbcb7f4f845723a6"
+    },
+    "observed_source": {
+      "bytes": 254735,
+      "sha256": "ebec2415365a3e224aa6ea88522b897905115fde768bdde523783df03b4564d6"
+    },
+    "internal_game": {
+      "bytes": 4651008,
+      "sha256": "ed8de7cbc238779bcfd4f408c0e72e885082440a4d7647392109b563772d4b15"
+    },
+    "internal_client": {
+      "bytes": 1231872,
+      "sha256": "805e1591047ca94f604ce56b5aca84a19604a59580bb10e107315ed88420f005"
+    },
+    "internal_engine": {
+      "bytes": 2093568,
+      "sha256": "056b4dc4ebe3965cae9d8028b5562a64d8ee619a7391c371de484dc5715d4a0f"
+    },
+    "abi": [
+      86,
+      61
+    ],
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53906,
+        "sha256": "d9a21d49914cb041b226c0cd4d3f22ec18c6cde85a3df5b4ef0ab529aa1ceb13"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53906,
+        "sha256": "d9a21d49914cb041b226c0cd4d3f22ec18c6cde85a3df5b4ef0ab529aa1ceb13"
+      }
+    },
+    "reuse": "Diagnostic GAME with the matched E0626 engine, E0331 DMA output and E0607 CGAME/UI. Branch sources unchanged.",
+    "controlled": "One Pathfinder direct start with a finite watchdog. No full Training, screen or original performance claim.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": true,
+    "next": "Disambiguate the first failed condition in ActorMapSelectGrant at 24700 ms on slot 178, recording claim and the original evaluation order. Keep the original scripts, tree and clock.",
+    "stop_observed": true,
+    "checked_direct_start": "pathfinder",
+    "failed": {
+      "branch": "ActorMapSelectGrant",
+      "capture_line": 3552,
+      "error": "ERROR: CoD script record lost its current owner",
+      "exact_predicate": false,
+      "line": 3553,
+      "phase": "prefix",
+      "reason_line": 3554,
+      "select": 21,
+      "shutdown": 3558,
+      "slot": 178,
+      "terminal": 3556,
+      "text": "[E0641 FAIL] t=24700 phase=prefix slot=178 scan=0 guard=0 clock=0 select=21 start=0 phase6=0 update=0 link=0 finish=0 clear=0 contacts=0 near=0 init=0 current=0 tail=0 a=0 b=0 c=0 first=0 type=0 bits=0 bmodel=0 model=0 secondary=0",
+      "tick": 24700
+    },
+    "coverage": {
+      "collmap_not_spawned": 2,
+      "friendly_not_spawned": 4,
+      "line": 303,
+      "matched": 182,
+      "records": 4479,
+      "sealed": true
+    },
+    "controller": {
+      "actor_event": "touch",
+      "attempts": [
+        1,
+        2
+      ],
+      "clips": [
+        928,
+        919
+      ],
+      "clips_final": [
+        914,
+        913,
+        912
+      ],
+      "contact_generation": 1,
+      "contact_slot": 214,
+      "damage_type": "trigger_damage",
+      "end_events": [
+        18200,
+        20700,
+        24700,
+        24700
+      ],
+      "enemy_is_player": true,
+      "final_actor": 178,
+      "final_brush": 213,
+      "final_model": 32,
+      "first_frontier": 5,
+      "first_pair": 8400,
+      "inline": 33,
+      "item_generation": 1,
+      "item_slot": 547,
+      "last_pair": 18350,
+      "last_replacement": 24400,
+      "link_samples": 6,
+      "map_record": 1261,
+      "masks_completed": true,
+      "matched": [
+        0,
+        0
+      ],
+      "named": true,
+      "paired": 6,
+      "parent": 405,
+      "point_query_returned": true,
+      "raw_first_four": 3845,
+      "retained": true,
+      "sampled_pairs": 110,
+      "script_listener": "trigger",
+      "serials": [
+        3,
+        4
+      ],
+      "slots": [
+        536,
+        537
+      ],
+      "step": 21250,
+      "successful_replacements": 38,
+      "team_mask": 262144,
+      "tick": 1200
+    },
+    "deletion": {
+      "event": {
+        "actor": 178,
+        "line": 3431,
+        "tick": 21450,
+        "wakes": 2
+      },
+      "first_error_line": 3553,
+      "first_subsequent_call": {
+        "call": 280,
+        "change": 0,
+        "frame": 420,
+        "frontier": 5,
+        "leaf": 0,
+        "line": 3454,
+        "present": 1,
+        "receipt": 35,
+        "selection": 3,
+        "serial": 1,
+        "slot": 178,
+        "t": 22150,
+        "task": 706
+      },
+      "first_subsequent_snapshot": [
+        3445,
+        21700
+      ],
+      "item_samples": [
+        2844,
+        2849,
+        2854,
+        2859,
+        3109,
+        3285
+      ],
+      "link_samples": [
+        2831,
+        2838,
+        2842,
+        2843,
+        3106,
+        3268
+      ],
+      "sha256": "823584f1956774e247be7d95b60eebd05f49f6203442e943614f5bd5187f6d6b",
+      "target": [
+        {
+          "birth": 1,
+          "epoch": 1,
+          "line": 3433,
+          "phase": "request",
+          "slot": 547,
+          "t": 21450
+        },
+        {
+          "birth": 1,
+          "line": 3434,
+          "linked": 1,
+          "parent": 405,
+          "parentBirth": 3,
+          "parentEpoch": 1,
+          "phase": "capture",
+          "slot": 547,
+          "t": 21450
+        },
+        {
+          "birth": 1,
+          "line": 3435,
+          "phase": "death",
+          "slot": 547,
+          "t": 21450
+        },
+        {
+          "birth": 1,
+          "line": 3436,
+          "phase": "validated",
+          "slot": 547,
+          "t": 21450
+        },
+        {
+          "birth": 1,
+          "line": 3437,
+          "linked": 0,
+          "phase": "guard",
+          "slot": 547,
+          "stage": 1,
+          "t": 21450
+        },
+        {
+          "birth": 1,
+          "line": 3438,
+          "linked": 0,
+          "phase": "guard",
+          "slot": 547,
+          "stage": 2,
+          "t": 21450
+        },
+        {
+          "birth": 1,
+          "line": 3439,
+          "linked": 0,
+          "live": 0,
+          "phase": "free",
+          "slot": 547,
+          "stage": 2,
+          "t": 21450
+        },
+        {
+          "birth": 1,
+          "line": 3440,
+          "phase": "retired",
+          "slot": 547,
+          "t": 21450
+        },
+        {
+          "birth": 1,
+          "item": 1,
+          "line": 3441,
+          "ok": 1,
+          "phase": "result",
+          "slot": 547,
+          "t": 21450
+        }
+      ],
+      "transactions": 51,
+      "verified": true
+    },
+    "early_reuse": {
+      "births": 49,
+      "first_line": 2088,
+      "last_line": 2381,
+      "next_birth": 50,
+      "slot": 536
+    },
+    "x01": {
+      "classifications": {
+        "leaf_then_terminal": 5,
+        "other_first": 36,
+        "other_pass_count": 2,
+        "quiet_unregistered": 5
+      },
+      "digest": {
+        "bytes": 113750,
+        "sha256": "cafd0641318a5ea54629d0333e7db9996f3dd00f23d4f1e52106dd287b3a08d5"
+      },
+      "first_lines": [
+        2739,
+        2867,
+        3147,
+        3308,
+        3486
+      ],
+      "groups": 48,
+      "issue_groups": 0,
+      "problems": [],
+      "subjects": [
+        536,
+        537
+      ]
     }
   },
   "latest_map_item_retirement": {

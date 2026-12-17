@@ -1,5 +1,15 @@
 # Параллельное восстановление CODPORT-SP
 
+## [E0641](../optimization/native-game-runtime/evidence/iteration-0639/README.md) · 17 декабря, 18:12 МСК
+
+Ведущий на optimization/native-game-runtime от 391a1d6f провёл один C01. Сверены локальные коммиты и контрольные точки трёх специалистов. Общая база рабочих веток 6b594d1614ed4a4c97b2bbe60f57c3d0d8bcd8ed. Все три задания завершены, рабочие каталоги чисты. Запуском игры, публикацией и ABI управляет ведущий.
+
+| Ветка | Каталог | Готово | Проверенная вершина | Зависимость |
+|---|---|---|---|---|
+| optimization/sp-audio-loop | sp-audio | A01–A06 | 2b24c4839e7439f6c950980ccf82b748cecaa5d8 | Парный запуск GAME, CGAME и ENGINE с A01 и A06 |
+| optimization/sp-actor-goals | sp-goals | M01–M05 | b30bca89139800140ffc9b0f41a57f175f33ee8f | Предикат select и дальнейшая проверка goal |
+| optimization/sp-xanim-events | sp-xanim | X01–X05 | 3b4f062432a365e05ffb150a59d1db147a1feba7 | Состояние дерева при захвате и проверка prone |
+
 ## [E0640](../optimization/native-game-runtime/evidence/iteration-0638/README.md) · 17 декабря, 17:11 МСК
 
 Ведущий продолжает C01 от b695020c в optimization/native-game-runtime. Три специалиста закончили поручения. Сверены чистые рабочие деревья и десять локальных коммитов от 6b594d16. Интеграции пока нет.

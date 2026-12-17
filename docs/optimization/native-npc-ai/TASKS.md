@@ -1,5 +1,7 @@
 # Задачи Native NPC & AI Architecture Restoration
 
+**После E0641.** Различить первый отказ в ActorMapSelectGrant на захвате или при перепроверке. Сохранить исходные условия, end, смену MAIN и очереди. [E0641](../native-game-runtime/evidence/iteration-0639/README.md)
+
 **После E0640.** Записать в Pathfinder цель R204, поколение, родителя и порядок проверок до и после unlink. Проверить завершение CURRENT и дальнейшую работу исходного сценария после 21450 мс. [E0640](../native-game-runtime/evidence/iteration-0638/README.md)
 
 **После E0639.** Проверить R204 у сценарного предмета. Уточнить границы двух end отдельным наблюдением. Сохранить исходные условия для движения и целей. [E0639](../native-game-runtime/evidence/iteration-0637/README.md)

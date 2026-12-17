@@ -1,10 +1,10 @@
 # Готовность систем Call of Duty SP
 
-Windows x86 · [E0640](native-game-runtime/evidence/iteration-0638/README.md) · итерация 0638 · 82 подсистем. Инвентаризация продолжается.
+Windows x86 · [E0641](native-game-runtime/evidence/iteration-0639/README.md) · итерация 0639 · 82 подсистем. Инвентаризация продолжается.
 
 [Структурированные данные](ENGINE_SYSTEMS_READINESS.json) · [История](ENGINE_SYSTEMS_READINESS_HISTORY.md) · [Проверка расчёта](native-game-runtime/evidence/iteration-0632/readiness.py)
 
-Проверено отсоединение предмета в отдельной сборке. Общий критерий освобождения всех типов, штатная интеграция, фактическое продолжение Pathfinder и время кадра остаются открыты. Оценки сохранены.
+На исходном Pathfinder сопоставлены обычное удаление с повторным выделением 536 и удаление связанного предмета 547 после death и unlink. Для жизненного цикла gentity_t этим закрыт третий игровой критерий, V вырос с 50 до 75 (+25 п.п.). Остальные системы не получили новых зачтённых критериев. Штатная интеграция и производительность не подтверждены.
 
 RESEARCH 4 · PARTIAL 31 · CANDIDATE 46 · BLOCKED 1
 
@@ -227,7 +227,7 @@ F — функциональная полнота, A — архитектурн�
 |[Транспорт · VehicleNode, движение и события](#s-vehicles)|50%|25%|20%|50%|N/A|N/A|N/A|CANDIDATE|
 |[Связи сущностей · linkto, unlink и обход дочерних объектов](#s-entity-link)|50%|50%|20%|50%|N/A|N/A|N/A|CANDIDATE|
 |[Физические материалы · C1Surface14, surfacetype, groundType и wheelSurface](#s-surface)|50%|50%|20%|20%|N/A|N/A|N/A|CANDIDATE|
-|[Жизненный цикл gentity_t · delete, G_FreeEntity и освобождение данных VM](#s-entity-lifetime)|50%|50%|20%|50%|N/A|N/A|N/A|CANDIDATE|
+|[Жизненный цикл gentity_t · delete, G_FreeEntity и освобождение данных VM](#s-entity-lifetime)|50%|50%|20%|75%|N/A|N/A|N/A|CANDIDATE|
 
 Критические зависимости — [Игрок · состояние и управление](#s-player), [PMove · физика игрока, стойки и лестницы](#s-pmove), [Оружие · определения, режимы и выбор](#s-weapon), [Здоровье, урон и события попадания](#s-damage), [Триггеры, области и активация](#s-trigger), [CM и SV · формы, маски и трассировка](#s-collision), [GSC VM · задачи и кадры вызова](#s-vm).
 
@@ -279,7 +279,7 @@ F `++--` A `+---` I `+---` V `++--` P `????`
 
 ### GAME, CGAME, UI · ABI и syscalls
 
-[Серверная часть](#group-server) · CANDIDATE · HIGH · вес 3 · оценка 0632 · сверка 0638
+[Серверная часть](#group-server) · CANDIDATE · HIGH · вес 3 · оценка 0632 · сверка 0639
 
 F `++--` A `++--` I `+---` V `++--` P `????`
 
@@ -288,7 +288,7 @@ F `++--` A `++--` I `+---` V `++--` P `????`
 - **Ограничение.** У активной сборки другая пара версий. Новые заголовки идут с кандидатом.
 - **Зависимости.** Внешняя граница платформы или базовой службы.
 - **Исходники.** [q_shared.h](../../src/game/q_shared.h) · [sv_game.c](../../src/server/sv_game.c) · [cl_cgame.c](../../src/client/cl_cgame.c)
-- **Материалы.** [abi](native-game-runtime/MODULE_ABI_STATUS.md) · [E0626](native-game-runtime/evidence/iteration-0624/README.md) · [E0631](native-game-runtime/evidence/iteration-0629/README.md) · [E0640](native-game-runtime/evidence/iteration-0638/README.md)
+- **Материалы.** [abi](native-game-runtime/MODULE_ABI_STATUS.md) · [E0626](native-game-runtime/evidence/iteration-0624/README.md) · [E0631](native-game-runtime/evidence/iteration-0629/README.md) · [E0640](native-game-runtime/evidence/iteration-0638/README.md) · [E0641](native-game-runtime/evidence/iteration-0639/README.md)
 
 <a id="s-server"></a>
 
@@ -309,7 +309,7 @@ F `++--` A `++--` I `+---` V `++--` P `????`
 
 ### GAME · сущности и жизненный цикл уровня
 
-[Серверная часть](#group-server) · CANDIDATE · HIGH · вес 3 · оценка 0632 · сверка 0638
+[Серверная часть](#group-server) · CANDIDATE · HIGH · вес 3 · оценка 0632 · сверка 0639
 
 F `++--` A `+---` I `+---` V `++--` P `????`
 
@@ -318,7 +318,7 @@ F `++--` A `+---` I `+---` V `++--` P `????`
 - **Ограничение.** Не все исходные классы получили полноценный конструктор.
 - **Зависимости.** [Серверный кадр и планировщик GAME](#s-server), [BSP v59 и загрузка мира](#s-bsp)
 - **Исходники.** [g_main.c](../../src/game/g_main.c) · [g_spawn.c](../../src/game/g_spawn.c)
-- **Материалы.** [campaign](native-game-runtime/CAMPAIGN_STATUS.md) · [E0598](native-game-runtime/evidence/iteration-0596/README.md) · [E0605](native-game-runtime/evidence/iteration-0603/README.md) · [E0631](native-game-runtime/evidence/iteration-0629/README.md) · [E0640](native-game-runtime/evidence/iteration-0638/README.md)
+- **Материалы.** [campaign](native-game-runtime/CAMPAIGN_STATUS.md) · [E0598](native-game-runtime/evidence/iteration-0596/README.md) · [E0605](native-game-runtime/evidence/iteration-0603/README.md) · [E0631](native-game-runtime/evidence/iteration-0629/README.md) · [E0640](native-game-runtime/evidence/iteration-0638/README.md) · [E0641](native-game-runtime/evidence/iteration-0639/README.md)
 
 <a id="s-bsp"></a>
 
@@ -579,16 +579,16 @@ F `????` A `????` I `????` V `????` P `????`
 
 ### Actor · создание, привязка и INIT
 
-[NPC AI](#group-ai) · CANDIDATE · HIGH · вес 3 · оценка 0632 · сверка 0637
+[NPC AI](#group-ai) · CANDIDATE · HIGH · вес 3 · оценка 0632 · сверка 0639
 
 F `++--` A `++--` I `+---` V `++--` P `????`
 
 - **Подтверждено.** Обработаны размещённые и динамические актёры. Проверены выдача записи и возврат из INIT.
 - **Остаётся.** Обобщить все профили спавнеров, наследование, повторную выдачу и удаление.
-- **Ограничение.** Шаг и следующее событие у 178 подтверждены. Требуются проверка происхождения слова при движении и остальные источники INIT.
+- **Ограничение.** У 178 подтверждены два шага и продолжение после удаления предмета. Нужны остальные источники INIT, происхождение слова при движении и причина отказа при выборе после 912.
 - **Зависимости.** [GAME · сущности и жизненный цикл уровня](#s-game), [Владелец программы карты, session и INIT](#s-bootstrap)
 - **Исходники.** [g_cod1_actor_spawn_factory.inc](../../src/game/gsc_host/g_cod1_actor_spawn_factory.inc) · [g_cod1_actor_spawn_allocation.inc](../../src/game/gsc_host/g_cod1_actor_spawn_allocation.inc)
-- **Материалы.** [npc](native-npc-ai/NPC_AI_SYSTEM_INVENTORY.json) · [E0564](native-game-runtime/evidence/iteration-0562/README.md) · [E0572](native-game-runtime/evidence/iteration-0570/README.md) · [E0604](native-game-runtime/evidence/iteration-0602/README.md) · [E0631](native-game-runtime/evidence/iteration-0629/README.md) · [E0636](native-game-runtime/evidence/iteration-0634/README.md) · [E0637](native-game-runtime/evidence/iteration-0635/README.md) · [E0638](native-game-runtime/evidence/iteration-0636/README.md) · [E0639](native-game-runtime/evidence/iteration-0637/README.md)
+- **Материалы.** [npc](native-npc-ai/NPC_AI_SYSTEM_INVENTORY.json) · [E0564](native-game-runtime/evidence/iteration-0562/README.md) · [E0572](native-game-runtime/evidence/iteration-0570/README.md) · [E0604](native-game-runtime/evidence/iteration-0602/README.md) · [E0631](native-game-runtime/evidence/iteration-0629/README.md) · [E0636](native-game-runtime/evidence/iteration-0634/README.md) · [E0637](native-game-runtime/evidence/iteration-0635/README.md) · [E0638](native-game-runtime/evidence/iteration-0636/README.md) · [E0639](native-game-runtime/evidence/iteration-0637/README.md) · [E0641](native-game-runtime/evidence/iteration-0639/README.md)
 
 <a id="s-sentient"></a>
 
@@ -624,16 +624,16 @@ F `+---` A `+---` I `+---` V `+---` P `????`
 
 ### NPC AI · стек состояний и контроллеры
 
-[NPC AI](#group-ai) · CANDIDATE · HIGH · вес 3 · оценка 0633 · сверка 0637
+[NPC AI](#group-ai) · CANDIDATE · HIGH · вес 3 · оценка 0633 · сверка 0639
 
 F `++--` A `++--` I `+---` V `++--` P `????`
 
 - **Подтверждено.** Воспроизведены переход 4→9, возврат к 4 и замена 9→9 с освобождением записи. В Pathfinder оба актёра сменили по шесть задач.
 - **Остаётся.** Продолжить базовый Think после возврата, состояния 8 и 10 и другие переходы.
-- **Ограничение.** В E0639 32 замены сохранены на следующем тике. Отказ на удалении не даёт проследить завершение клипа 912.
+- **Ограничение.** В E0641 подтверждены 38 замен и следующий тик. В 24700 мс ActorMapSelectGrant отклоняет следующую попытку у 178 по одной из 12 проверок.
 - **Зависимости.** [NPC AI · Think и порядок обработки](#s-think), [Sentient · состояние, команды и память](#s-sentient)
 - **Исходники.** [g_cod1_actor_scripted_controller.inc](../../src/game/gsc_host/g_cod1_actor_scripted_controller.inc) · [g_cod1_actor_scripted_queue.inc](../../src/game/gsc_host/g_cod1_actor_scripted_queue.inc)
-- **Материалы.** [npc](native-npc-ai/NPC_AI_SYSTEM_INVENTORY.json) · [E0614](native-game-runtime/evidence/iteration-0612/README.md) · [E0631](native-game-runtime/evidence/iteration-0629/README.md) · [E0633](native-game-runtime/evidence/iteration-0631/README.md) · [E0634](native-game-runtime/evidence/iteration-0632/README.md) · [E0635](native-game-runtime/evidence/iteration-0633/README.md) · [E0636](native-game-runtime/evidence/iteration-0634/README.md) · [E0637](native-game-runtime/evidence/iteration-0635/README.md) · [E0638](native-game-runtime/evidence/iteration-0636/README.md) · [E0639](native-game-runtime/evidence/iteration-0637/README.md)
+- **Материалы.** [npc](native-npc-ai/NPC_AI_SYSTEM_INVENTORY.json) · [E0614](native-game-runtime/evidence/iteration-0612/README.md) · [E0631](native-game-runtime/evidence/iteration-0629/README.md) · [E0633](native-game-runtime/evidence/iteration-0631/README.md) · [E0634](native-game-runtime/evidence/iteration-0632/README.md) · [E0635](native-game-runtime/evidence/iteration-0633/README.md) · [E0636](native-game-runtime/evidence/iteration-0634/README.md) · [E0637](native-game-runtime/evidence/iteration-0635/README.md) · [E0638](native-game-runtime/evidence/iteration-0636/README.md) · [E0639](native-game-runtime/evidence/iteration-0637/README.md) · [E0641](native-game-runtime/evidence/iteration-0639/README.md)
 
 <a id="s-vision"></a>
 
@@ -804,7 +804,7 @@ F `++--` A `+---` I `+---` V `++--` P `????`
 
 ### GSC · значения, ссылки и массивы
 
-[Скриптовая система](#group-scripts) · PARTIAL · MEDIUM · вес 2 · оценка 0632 · сверка 0638
+[Скриптовая система](#group-scripts) · PARTIAL · MEDIUM · вес 2 · оценка 0632 · сверка 0639
 
 F `++--` A `+---` I `+???` V `????` P `????`
 
@@ -813,43 +813,43 @@ F `++--` A `+---` I `+???` V `????` P `????`
 - **Ограничение.** Нет полной сверки форматов и удержания всех значений.
 - **Зависимости.** [GSC · разбор, компиляция и связывание](#s-compiler), [Память · Hunk, Zone и временные объекты](#s-memory)
 - **Исходники.** [gsc_stack_value.inc](../../src/game/cod1_gsc/gsc_stack_value.inc) · [gsc_session_r238_array_value_cow.inc](../../src/game/cod1_gsc/gsc_session_r238_array_value_cow.inc)
-- **Материалы.** [gsc](GSC_VM_ARCHITECTURE.md) · [stack](GSC_STACK_VM_EXPERIMENT.md) · [E0115](native-game-runtime/evidence/iteration-0113/README.md) · [E0602](native-game-runtime/evidence/iteration-0600/README.md) · [E0638](native-game-runtime/evidence/iteration-0636/README.md) · [E0640](native-game-runtime/evidence/iteration-0638/README.md)
+- **Материалы.** [gsc](GSC_VM_ARCHITECTURE.md) · [stack](GSC_STACK_VM_EXPERIMENT.md) · [E0115](native-game-runtime/evidence/iteration-0113/README.md) · [E0602](native-game-runtime/evidence/iteration-0600/README.md) · [E0638](native-game-runtime/evidence/iteration-0636/README.md) · [E0640](native-game-runtime/evidence/iteration-0638/README.md) · [E0641](native-game-runtime/evidence/iteration-0639/README.md)
 
 <a id="s-vm"></a>
 
 ### GSC VM · задачи и кадры вызова
 
-[Скриптовая система](#group-scripts) · CANDIDATE · HIGH · вес 3 · оценка 0632 · сверка 0638
+[Скриптовая система](#group-scripts) · CANDIDATE · HIGH · вес 3 · оценка 0632 · сверка 0639
 
 F `++--` A `++--` I `+---` V `++--` P `????`
 
 - **Подтверждено.** Обе реализации выполняют сценарные задачи. Смена удерживаемой задачи MAIN подтверждена отдельно.
 - **Остаётся.** Свести остальные формы вызова, возврата, отмены и восстановления контекста.
-- **Ограничение.** В E0639 R204 отклонён до последующей ошибки владельца. Точный момент потери контекста не установлен.
+- **Ограничение.** E0641 подтвердил транзакцию предмета. Сообщение о потере владельца следует за отказом select. Не определено, где и почему потерян контекст.
 - **Зависимости.** [GSC · разбор, компиляция и связывание](#s-compiler), [GSC · значения, ссылки и массивы](#s-values), [Серверный кадр и планировщик GAME](#s-server)
 - **Исходники.** [gsc_fixture.c](../../src/game/cod1_gsc/gsc_fixture.c) · [gsc_session.c](../../src/game/cod1_gsc/gsc_session.c)
-- **Материалы.** [gsc](GSC_VM_ARCHITECTURE.md) · [E0598](native-game-runtime/evidence/iteration-0596/README.md) · [E0631](native-game-runtime/evidence/iteration-0629/README.md) · [E0634](native-game-runtime/evidence/iteration-0632/README.md) · [E0635](native-game-runtime/evidence/iteration-0633/README.md) · [E0637](native-game-runtime/evidence/iteration-0635/README.md) · [E0638](native-game-runtime/evidence/iteration-0636/README.md) · [E0639](native-game-runtime/evidence/iteration-0637/README.md) · [E0640](native-game-runtime/evidence/iteration-0638/README.md)
+- **Материалы.** [gsc](GSC_VM_ARCHITECTURE.md) · [E0598](native-game-runtime/evidence/iteration-0596/README.md) · [E0631](native-game-runtime/evidence/iteration-0629/README.md) · [E0634](native-game-runtime/evidence/iteration-0632/README.md) · [E0635](native-game-runtime/evidence/iteration-0633/README.md) · [E0637](native-game-runtime/evidence/iteration-0635/README.md) · [E0638](native-game-runtime/evidence/iteration-0636/README.md) · [E0639](native-game-runtime/evidence/iteration-0637/README.md) · [E0640](native-game-runtime/evidence/iteration-0638/README.md) · [E0641](native-game-runtime/evidence/iteration-0639/README.md)
 
 <a id="s-scheduler"></a>
 
 ### GSC · R237, ожидания и продолжение кадра
 
-[Скриптовая система](#group-scripts) · CANDIDATE · HIGH · вес 3 · оценка 0632 · сверка 0638
+[Скриптовая система](#group-scripts) · CANDIDATE · HIGH · вес 3 · оценка 0632 · сверка 0639
 
 F `++--` A `++--` I `+---` V `++--` P `????`
 
 - **Подтверждено.** Проверены частичные шаги, завершение bucket и возобновление слушателя на следующем тике.
 - **Остаётся.** Сопоставить длинные очереди и несколько владельцев в одном незавершённом кадре на всех картах.
-- **Ограничение.** На месте прежнего сбоя две задачи теперь меняются в одном кадре. Причина следующего отказа в начальном отборе контактов ещё не локализована.
+- **Ограничение.** Подтверждены 38 замен и события после освобождения предмета. Нужна проверка очередей 178 до смены контроллера в 24700 мс.
 - **Зависимости.** [GSC VM · задачи и кадры вызова](#s-vm)
 - **Исходники.** [gsc_vm_r237_frame_buckets.inc](../../src/game/cod1_gsc/gsc_vm_r237_frame_buckets.inc) · [gsc_session_r237_frame_buckets.inc](../../src/game/cod1_gsc/gsc_session_r237_frame_buckets.inc)
-- **Материалы.** [vm](OPT_R55B_VM_BREAKDOWN.md) · [E0314](native-game-runtime/evidence/iteration-0312/README.md) · [E0631](native-game-runtime/evidence/iteration-0629/README.md) · [E0634](native-game-runtime/evidence/iteration-0632/README.md) · [E0635](native-game-runtime/evidence/iteration-0633/README.md) · [E0640](native-game-runtime/evidence/iteration-0638/README.md)
+- **Материалы.** [vm](OPT_R55B_VM_BREAKDOWN.md) · [E0314](native-game-runtime/evidence/iteration-0312/README.md) · [E0631](native-game-runtime/evidence/iteration-0629/README.md) · [E0634](native-game-runtime/evidence/iteration-0632/README.md) · [E0635](native-game-runtime/evidence/iteration-0633/README.md) · [E0640](native-game-runtime/evidence/iteration-0638/README.md) · [E0641](native-game-runtime/evidence/iteration-0639/README.md)
 
 <a id="s-events"></a>
 
 ### GSC · notify, waittill, endon и полезная нагрузка
 
-[Скриптовая система](#group-scripts) · CANDIDATE · HIGH · вес 3 · оценка 0632 · сверка 0638
+[Скриптовая система](#group-scripts) · CANDIDATE · HIGH · вес 3 · оценка 0632 · сверка 0639
 
 F `++--` A `++--` I `+---` V `++--` P `????`
 
@@ -858,13 +858,13 @@ F `++--` A `++--` I `+---` V `++--` P `????`
 - **Ограничение.** Проверены только отдельные комбинации получателей и очередей.
 - **Зависимости.** [GSC · R237, ожидания и продолжение кадра](#s-scheduler)
 - **Исходники.** [gsc_vm_event_payloads.inc](../../src/game/cod1_gsc/gsc_vm_event_payloads.inc)
-- **Материалы.** [E0290](native-game-runtime/evidence/iteration-0288/README.md) · [E0598](native-game-runtime/evidence/iteration-0596/README.md) · [E0630](native-game-runtime/evidence/iteration-0628/README.md) · [E0631](native-game-runtime/evidence/iteration-0629/README.md) · [E0634](native-game-runtime/evidence/iteration-0632/README.md) · [E0635](native-game-runtime/evidence/iteration-0633/README.md) · [E0637](native-game-runtime/evidence/iteration-0635/README.md) · [E0638](native-game-runtime/evidence/iteration-0636/README.md) · [E0639](native-game-runtime/evidence/iteration-0637/README.md) · [E0640](native-game-runtime/evidence/iteration-0638/README.md)
+- **Материалы.** [E0290](native-game-runtime/evidence/iteration-0288/README.md) · [E0598](native-game-runtime/evidence/iteration-0596/README.md) · [E0630](native-game-runtime/evidence/iteration-0628/README.md) · [E0631](native-game-runtime/evidence/iteration-0629/README.md) · [E0634](native-game-runtime/evidence/iteration-0632/README.md) · [E0635](native-game-runtime/evidence/iteration-0633/README.md) · [E0637](native-game-runtime/evidence/iteration-0635/README.md) · [E0638](native-game-runtime/evidence/iteration-0636/README.md) · [E0639](native-game-runtime/evidence/iteration-0637/README.md) · [E0640](native-game-runtime/evidence/iteration-0638/README.md) · [E0641](native-game-runtime/evidence/iteration-0639/README.md)
 
 <a id="s-natives"></a>
 
 ### GSC · встроенные методы и поля объектов
 
-[Скриптовая система](#group-scripts) · CANDIDATE · HIGH · вес 3 · оценка 0632 · сверка 0638
+[Скриптовая система](#group-scripts) · CANDIDATE · HIGH · вес 3 · оценка 0632 · сверка 0639
 
 F `++--` A `+---` I `+---` V `++--` P `????`
 
@@ -873,7 +873,7 @@ F `++--` A `+---` I `+---` V `++--` P `????`
 - **Ограничение.** После groundType остановилась транзакция delete в maps/_anim.gsc на строке 541. Остаются отдельные эффекты и сохранения.
 - **Зависимости.** [GSC VM · задачи и кадры вызова](#s-vm), [GAME · сущности и жизненный цикл уровня](#s-game)
 - **Исходники.** [g_cod1_gsc_test.c](../../src/game/gsc_host/g_cod1_gsc_test.c) · [g_cod1_actor_script_fields.inc](../../src/game/gsc_host/g_cod1_actor_script_fields.inc)
-- **Материалы.** [E0600](native-game-runtime/evidence/iteration-0598/README.md) · [E0601](native-game-runtime/evidence/iteration-0599/README.md) · [E0602](native-game-runtime/evidence/iteration-0600/README.md) · [E0607](native-game-runtime/evidence/iteration-0605/README.md) · [E0637](native-game-runtime/evidence/iteration-0635/README.md) · [E0638](native-game-runtime/evidence/iteration-0636/README.md) · [E0639](native-game-runtime/evidence/iteration-0637/README.md) · [E0640](native-game-runtime/evidence/iteration-0638/README.md)
+- **Материалы.** [E0600](native-game-runtime/evidence/iteration-0598/README.md) · [E0601](native-game-runtime/evidence/iteration-0599/README.md) · [E0602](native-game-runtime/evidence/iteration-0600/README.md) · [E0607](native-game-runtime/evidence/iteration-0605/README.md) · [E0637](native-game-runtime/evidence/iteration-0635/README.md) · [E0638](native-game-runtime/evidence/iteration-0636/README.md) · [E0639](native-game-runtime/evidence/iteration-0637/README.md) · [E0640](native-game-runtime/evidence/iteration-0638/README.md) · [E0641](native-game-runtime/evidence/iteration-0639/README.md)
 
 <a id="s-bootstrap"></a>
 
@@ -894,7 +894,7 @@ F `++--` A `++--` I `+---` V `++--` P `????`
 
 ### XAnim · банк, дерево и часы
 
-[Анимационная система](#group-animation) · CANDIDATE · HIGH · вес 3 · оценка 0632 · сверка 0633
+[Анимационная система](#group-animation) · CANDIDATE · HIGH · вес 3 · оценка 0632 · сверка 0639
 
 F `++--` A `++--` I `+---` V `++--` P `????`
 
@@ -903,7 +903,7 @@ F `++--` A `++--` I `+---` V `++--` P `????`
 - **Ограничение.** Часть путей всё ещё обслуживается разными механизмами.
 - **Зависимости.** [Реестры ресурсов, precache и configstrings](#s-resources)
 - **Исходники.** [cod1_xanim_instance.h](../../src/qcommon/cod1_xanim_instance.h) · [cod1_xanim_clock.h](../../src/qcommon/cod1_xanim_clock.h) · [cod1_xanim_commands.h](../../src/qcommon/cod1_xanim_commands.h)
-- **Материалы.** [actors](ACTOR_ARCHITECTURE_AUDIT.md) · [E0478](native-game-runtime/evidence/iteration-0476/README.md) · [E0614](native-game-runtime/evidence/iteration-0612/README.md) · [E0631](native-game-runtime/evidence/iteration-0629/README.md) · [E0634](native-game-runtime/evidence/iteration-0632/README.md) · [E0635](native-game-runtime/evidence/iteration-0633/README.md)
+- **Материалы.** [actors](ACTOR_ARCHITECTURE_AUDIT.md) · [E0478](native-game-runtime/evidence/iteration-0476/README.md) · [E0614](native-game-runtime/evidence/iteration-0612/README.md) · [E0631](native-game-runtime/evidence/iteration-0629/README.md) · [E0634](native-game-runtime/evidence/iteration-0632/README.md) · [E0635](native-game-runtime/evidence/iteration-0633/README.md) · [E0641](native-game-runtime/evidence/iteration-0639/README.md)
 
 <a id="s-xmodel"></a>
 
@@ -939,31 +939,31 @@ F `++--` A `++--` I `+---` V `++--` P `????`
 
 ### Сценарная анимация · animscripted и MAIN
 
-[Анимационная система](#group-animation) · CANDIDATE · HIGH · вес 3 · оценка 0633 · сверка 0637
+[Анимационная система](#group-animation) · CANDIDATE · HIGH · вес 3 · оценка 0633 · сверка 0639
 
 F `++--` A `++--` I `+---` V `++--` P `????`
 
 - **Подтверждено.** На карте проверены постановка, передача новому MAIN, последующий тик и продолжение после end. В E0637 были 10 повторов и 20 смен клипа, включая 914→913→912.
 - **Остаётся.** Сверить явную остановку, завершение у других актёров, длинные комбинации и следующие карты.
-- **Ограничение.** Клип 912 прошёл step и дошёл до attach gun left. Нужно подтвердить завершение, смену цели и дальнейшие действия.
+- **Ограничение.** Клип 912 прошёл второй шаг и обе доставки end. После них нет следующего принятого контроллера 178. Проверить выбор и передачу.
 - **Зависимости.** [NPC AI · стек состояний и контроллеры](#s-state), [XAnim · банк, дерево и часы](#s-xanim), [GSC VM · задачи и кадры вызова](#s-vm)
 - **Исходники.** [g_cod1_actor_scripted_prefix.inc](../../src/game/gsc_host/g_cod1_actor_scripted_prefix.inc) · [g_cod1_actor_scripted_record.inc](../../src/game/gsc_host/g_cod1_actor_scripted_record.inc)
-- **Материалы.** [E0579](native-game-runtime/evidence/iteration-0577/README.md) · [E0631](native-game-runtime/evidence/iteration-0629/README.md) · [E0633](native-game-runtime/evidence/iteration-0631/README.md) · [E0634](native-game-runtime/evidence/iteration-0632/README.md) · [E0635](native-game-runtime/evidence/iteration-0633/README.md) · [E0637](native-game-runtime/evidence/iteration-0635/README.md) · [E0638](native-game-runtime/evidence/iteration-0636/README.md) · [E0639](native-game-runtime/evidence/iteration-0637/README.md)
+- **Материалы.** [E0579](native-game-runtime/evidence/iteration-0577/README.md) · [E0631](native-game-runtime/evidence/iteration-0629/README.md) · [E0633](native-game-runtime/evidence/iteration-0631/README.md) · [E0634](native-game-runtime/evidence/iteration-0632/README.md) · [E0635](native-game-runtime/evidence/iteration-0633/README.md) · [E0637](native-game-runtime/evidence/iteration-0635/README.md) · [E0638](native-game-runtime/evidence/iteration-0636/README.md) · [E0639](native-game-runtime/evidence/iteration-0637/README.md) · [E0641](native-game-runtime/evidence/iteration-0639/README.md)
 
 <a id="s-notes"></a>
 
 ### Notetrack · регистрация, доставка и продолжение
 
-[Анимационная система](#group-animation) · CANDIDATE · HIGH · вес 3 · оценка 0632 · сверка 0637
+[Анимационная система](#group-animation) · CANDIDATE · HIGH · вес 3 · оценка 0632 · сверка 0639
 
 F `++--` A `++--` I `+---` V `++--` P `????`
 
-- **Подтверждено.** В игре доставлены два end и события руки. На стенде подписка меняется независимо от строки дерева.
+- **Подтверждено.** Пройдены оба шага 912 и смена руки после attach gun left. В пяти парах 536 различены событие листа и следующая доставка в терминальной точке той же регистрации. У 178 в 24700 мс второй проход также сохранил регистрацию. На стенде подписка меняется независимо от строки дерева.
 - **Остаётся.** Сверить одновременные события разных моделей, отмену и повторное пробуждение в кампании.
-- **Ограничение.** step пройден. На следующем событии attach gun left отклонено удаление. У 536 в E0639 повторно наблюдаются два end за тик, причина не установлена.
+- **Ограничение.** Парные end различены по фазам. Причина отсутствия новой постановки до второго прохода у 178 и связь с отказом select пока не установлены.
 - **Зависимости.** [XAnim · банк, дерево и часы](#s-xanim), [GSC · notify, waittill, endon и полезная нагрузка](#s-events)
 - **Исходники.** [g_cod1_actor_named_notify.inc](../../src/game/gsc_host/g_cod1_actor_named_notify.inc) · [g_cod1_actor_face_frame.inc](../../src/game/gsc_host/g_cod1_actor_face_frame.inc)
-- **Материалы.** [E0520](native-game-runtime/evidence/iteration-0518/README.md) · [E0631](native-game-runtime/evidence/iteration-0629/README.md) · [E0632](native-game-runtime/evidence/iteration-0630/README.md) · [E0634](native-game-runtime/evidence/iteration-0632/README.md) · [E0635](native-game-runtime/evidence/iteration-0633/README.md) · [E0637](native-game-runtime/evidence/iteration-0635/README.md) · [E0638](native-game-runtime/evidence/iteration-0636/README.md) · [E0639](native-game-runtime/evidence/iteration-0637/README.md)
+- **Материалы.** [E0520](native-game-runtime/evidence/iteration-0518/README.md) · [E0631](native-game-runtime/evidence/iteration-0629/README.md) · [E0632](native-game-runtime/evidence/iteration-0630/README.md) · [E0634](native-game-runtime/evidence/iteration-0632/README.md) · [E0635](native-game-runtime/evidence/iteration-0633/README.md) · [E0637](native-game-runtime/evidence/iteration-0635/README.md) · [E0638](native-game-runtime/evidence/iteration-0636/README.md) · [E0639](native-game-runtime/evidence/iteration-0637/README.md) · [E0641](native-game-runtime/evidence/iteration-0639/README.md)
 
 <a id="s-prone"></a>
 
@@ -1134,16 +1134,16 @@ F `++--` A `+---` I `+---` V `++--` P `????`
 
 ### Циклический звук, окружение и музыка
 
-[Клиентская часть](#group-client) · CANDIDATE · HIGH · вес 2 · оценка 0632 · сверка 0637
+[Клиентская часть](#group-client) · CANDIDATE · HIGH · вес 2 · оценка 0632 · сверка 0639
 
 F `++--` A `+---` I `+---` V `++--` P `????`
 
 - **Подтверждено.** Отделены образцы от потоков. WAV повторяется в границах данных, без блока LIST.
 - **Остаётся.** Проверить окончание цикла у владельца, музыку, переходы и прочие карты.
-- **Ограничение.** В E0637 и E0639 STOP вернул 0, CGAME снял свою запись после END_FRAME. Отдельно проверяются курсор микшера и реальное состояние голоса.
+- **Ограничение.** В E0637, E0639 и E0641 STOP вернул 0. CGAME снял свою запись. Требуется сопоставление серверной последовательности, клиента и голоса микшера.
 - **Зависимости.** [Микшер, пространственные каналы и вывод](#s-mixer)
 - **Исходники.** [snd_cod1_loop_sound.inc](../../src/client/snd_cod1_loop_sound.inc) · [snd_cod1_ambient.inc](../../src/client/snd_cod1_ambient.inc) · [snd_cod1_music.inc](../../src/client/snd_cod1_music.inc)
-- **Материалы.** [E0591](native-game-runtime/evidence/iteration-0589/README.md) · [E0606](native-game-runtime/evidence/iteration-0604/README.md) · [E0607](native-game-runtime/evidence/iteration-0605/README.md) · [E0637](native-game-runtime/evidence/iteration-0635/README.md) · [E0639](native-game-runtime/evidence/iteration-0637/README.md)
+- **Материалы.** [E0591](native-game-runtime/evidence/iteration-0589/README.md) · [E0606](native-game-runtime/evidence/iteration-0604/README.md) · [E0607](native-game-runtime/evidence/iteration-0605/README.md) · [E0637](native-game-runtime/evidence/iteration-0635/README.md) · [E0639](native-game-runtime/evidence/iteration-0637/README.md) · [E0641](native-game-runtime/evidence/iteration-0639/README.md)
 
 <a id="s-dialogue"></a>
 
@@ -1374,7 +1374,7 @@ F `++--` A `+---` I `+---` V `++--` P `????`
 
 ### Кампания · состояние между уровнями и главы
 
-[Восстановление кампании](#group-campaign) · PARTIAL · MEDIUM · вес 3 · оценка 0632 · сверка 0632
+[Восстановление кампании](#group-campaign) · PARTIAL · MEDIUM · вес 3 · оценка 0632 · сверка 0639
 
 F `+---` A `+---` I `+---` V `+---` P `????`
 
@@ -1383,7 +1383,7 @@ F `+---` A `+---` I `+---` V `+---` P `????`
 - **Ограничение.** Нет приёмки всей последовательности миссий.
 - **Зависимости.** [Переходы между миссиями и старт карты](#s-transition), [Игрок · состояние и управление](#s-player)
 - **Исходники.** [g_cod1_campaign_lane47.h](../../src/game/gsc_host/g_cod1_campaign_lane47.h) · [g_cod1_campaign_api47.h](../../src/game/g_cod1_campaign_api47.h)
-- **Материалы.** [campaignLane](OPT_R47E_CAMPAIGN_LANE.md) · [campaign](native-game-runtime/CAMPAIGN_STATUS.md) · [E0598](native-game-runtime/evidence/iteration-0596/README.md)
+- **Материалы.** [campaignLane](OPT_R47E_CAMPAIGN_LANE.md) · [campaign](native-game-runtime/CAMPAIGN_STATUS.md) · [E0598](native-game-runtime/evidence/iteration-0596/README.md) · [E0641](native-game-runtime/evidence/iteration-0639/README.md)
 
 <a id="s-save"></a>
 
@@ -1449,22 +1449,22 @@ F `????` A `????` I `????` V `????` P `????`
 
 ### Связи сущностей · linkto, unlink и обход дочерних объектов
 
-[Игровые механики](#group-gameplay) · CANDIDATE · MEDIUM · вес 2 · оценка 0635 · сверка 0638
+[Игровые механики](#group-gameplay) · CANDIDATE · MEDIUM · вес 2 · оценка 0635 · сверка 0639
 
 F `++--` A `++--` I `+---` V `++--` P `????`
 
-- **Подтверждено.** Есть привязка без имени и по тегу, относительное смещение, обновление двух траекторий и снятие связи. Подтверждена постановка linkto у кисти в Pathfinder. На стенде проверены связи предмета с родителем до и после его посещения, в том числе по двум индексам кости.
+- **Подтверждено.** Есть привязка без имени и по тегу, относительное смещение, обновление двух траекторий и снятие связи. Подтверждены постановка linkto у кисти и снятие именованной связи предмета 547 с 405 на исходном Pathfinder. На стенде проверены связи предмета до и после посещения родителя, в том числе по двум индексам кости.
 - **Остаётся.** Сверить последовательность нескольких дочерних объектов, удаления и смены модели, прочие классы, повторы загрузок. Локальные углы игрока и состав модели оцениваются отдельно.
-- **Ограничение.** Именованная связь с 405 проходит проверку. Не подтверждено освобождение связанного предмета в E0639.
+- **Ограничение.** Подтверждена проверка снятой связи при удалении одного предмета. Нужна сопоставимая проверка всего контракта в другом контексте.
 - **Зависимости.** [GAME · сущности и жизненный цикл уровня](#s-game), [DObj · скелет, кости и теги](#s-dobj), [GSC · R237, ожидания и продолжение кадра](#s-scheduler), [Жизненный цикл gentity_t · delete, G_FreeEntity и освобождение данных VM](#s-entity-lifetime)
 - **Исходники.** [g_cod1_entity_links.inc](../../src/game/gsc_host/g_cod1_entity_links.inc) · [bg_cod1_entity_link_math.h](../../src/game/bg_cod1_entity_link_math.h) · [gsc_vm_entity_links.inc](../../src/game/cod1_gsc/gsc_vm_entity_links.inc) · [g_main.c](../../src/game/g_main.c)
-- **Материалы.** [E0435](native-game-runtime/evidence/iteration-0433/README.md) · [E0439](native-game-runtime/evidence/iteration-0437/README.md) · [E0441](native-game-runtime/evidence/iteration-0439/README.md) · [E0581](native-game-runtime/evidence/iteration-0579/README.md) · [E0602](native-game-runtime/evidence/iteration-0600/README.md) · [E0635](native-game-runtime/evidence/iteration-0633/README.md) · [E0636](native-game-runtime/evidence/iteration-0634/README.md) · [E0637](native-game-runtime/evidence/iteration-0635/README.md) · [E0639](native-game-runtime/evidence/iteration-0637/README.md) · [E0640](native-game-runtime/evidence/iteration-0638/README.md)
+- **Материалы.** [E0435](native-game-runtime/evidence/iteration-0433/README.md) · [E0439](native-game-runtime/evidence/iteration-0437/README.md) · [E0441](native-game-runtime/evidence/iteration-0439/README.md) · [E0581](native-game-runtime/evidence/iteration-0579/README.md) · [E0602](native-game-runtime/evidence/iteration-0600/README.md) · [E0635](native-game-runtime/evidence/iteration-0633/README.md) · [E0636](native-game-runtime/evidence/iteration-0634/README.md) · [E0637](native-game-runtime/evidence/iteration-0635/README.md) · [E0639](native-game-runtime/evidence/iteration-0637/README.md) · [E0640](native-game-runtime/evidence/iteration-0638/README.md) · [E0641](native-game-runtime/evidence/iteration-0639/README.md)
 
 <a id="s-surface"></a>
 
 ### Физические материалы · C1Surface14, surfacetype, groundType и wheelSurface
 
-[Игровые механики](#group-gameplay) · CANDIDATE · MEDIUM · вес 2 · оценка 0637 · сверка 0637
+[Игровые механики](#group-gameplay) · CANDIDATE · MEDIUM · вес 2 · оценка 0637 · сверка 0639
 
 F `++--` A `++--` I `+---` V `+---` P `????`
 
@@ -1473,22 +1473,22 @@ F `++--` A `++--` I `+---` V `+---` P `????`
 - **Ограничение.** На клипе 912 у актёра 178 получен ноль. Не доказаны источник слова в геометрии карты, ненулевой случай на карте и какая из резервных ветвей выбрала step_run_dirt.
 - **Зависимости.** [CM и SV · формы, маски и трассировка](#s-collision), [GAME · сущности и жизненный цикл уровня](#s-game)
 - **Исходники.** [g_cod1_bullet_trace.inc](../../src/game/gsc_host/g_cod1_bullet_trace.inc) · [gsc_vm_bullet_trace.inc](../../src/game/cod1_gsc/gsc_vm_bullet_trace.inc) · [bg_cod1_bullet_trace14.h](../../src/game/bg_cod1_bullet_trace14.h)
-- **Материалы.** [E0367](native-game-runtime/evidence/iteration-0365/README.md) · [E0534](native-game-runtime/evidence/iteration-0532/README.md) · [E0637](native-game-runtime/evidence/iteration-0635/README.md) · [E0638](native-game-runtime/evidence/iteration-0636/README.md) · [E0639](native-game-runtime/evidence/iteration-0637/README.md)
+- **Материалы.** [E0367](native-game-runtime/evidence/iteration-0365/README.md) · [E0534](native-game-runtime/evidence/iteration-0532/README.md) · [E0637](native-game-runtime/evidence/iteration-0635/README.md) · [E0638](native-game-runtime/evidence/iteration-0636/README.md) · [E0639](native-game-runtime/evidence/iteration-0637/README.md) · [E0641](native-game-runtime/evidence/iteration-0639/README.md)
 
 <a id="s-entity-lifetime"></a>
 
 ### Жизненный цикл gentity_t · delete, G_FreeEntity и освобождение данных VM
 
-[Игровые механики](#group-gameplay) · CANDIDATE · MEDIUM · вес 3 · оценка 0637 · сверка 0638
+[Игровые механики](#group-gameplay) · CANDIDATE · MEDIUM · вес 3 · оценка 0639 · сверка 0639
 
-F `++--` A `++--` I `+---` V `++--` P `????`
+F `++--` A `++--` I `+---` V `+++-` P `????`
 
-- **Подтверждено.** R204 проверяет текущее выделение, death, освобождение и повторную выдачу слота. После освобождения снимаются корни полей. Проверены отложенное освобождение дерева script_model и штатный путь Training. Отдельный кандидат E0640 различает связанный и отсоединённый сценарный предмет.
-- **Остаётся.** Проверить цель в Pathfinder, снятие зависимых связей, повтор слота на карте и смену карты. Уход из состояния AI и освобождение конкретных ресурсов оцениваются отдельно.
-- **Ограничение.** E0639 дошёл до self.gun_on_ground delete() и вернул отказ транзакции. Целевой слот и точный этап отказа пока не наблюдались.
+- **Подтверждено.** R204 проверяет текущее выделение, death, освобождение и повторную выдачу слота. После освобождения снимаются корни полей. Отложенное освобождение дерева script_model и обычный путь Training дополнены двумя случаями в Pathfinder. Для 536 пройдены удаления поколений 1–49 с последующим выделением 50, для предмета 547 подтверждены захват связанного объекта и завершение после unlink.
+- **Остаётся.** Проверить несколько зависимых связей, повторное выделение освобождённого предмета, прерывание и смену карты. Уход из состояния AI и освобождение конкретных ресурсов оцениваются отдельно.
+- **Ограничение.** На E0640 с наблюдением R204 продолжен за прежнюю точку отказа. Нет подтверждения по всем классам объектов, повторной выдаче предмета и переходу карты.
 - **Зависимости.** [GAME · сущности и жизненный цикл уровня](#s-game), [GSC · notify, waittill, endon и полезная нагрузка](#s-events), [GSC · значения, ссылки и массивы](#s-values)
 - **Исходники.** [g_cod1_entity_delete.inc](../../src/game/gsc_host/g_cod1_entity_delete.inc) · [g_cod1_entity_delete_transaction.inc](../../src/game/gsc_host/g_cod1_entity_delete_transaction.inc) · [gsc_vm_delete_transactions.inc](../../src/game/cod1_gsc/gsc_vm_delete_transactions.inc) · [gsc_session_delete_transactions.inc](../../src/game/cod1_gsc/gsc_session_delete_transactions.inc) · [g_utils.c](../../src/game/g_utils.c)
-- **Материалы.** [E0257](native-game-runtime/evidence/iteration-0255/README.md) · [E0336](native-game-runtime/evidence/iteration-0334/README.md) · [E0413](native-game-runtime/evidence/iteration-0411/README.md) · [E0639](native-game-runtime/evidence/iteration-0637/README.md) · [E0640](native-game-runtime/evidence/iteration-0638/README.md)
+- **Материалы.** [E0257](native-game-runtime/evidence/iteration-0255/README.md) · [E0336](native-game-runtime/evidence/iteration-0334/README.md) · [E0413](native-game-runtime/evidence/iteration-0411/README.md) · [E0639](native-game-runtime/evidence/iteration-0637/README.md) · [E0640](native-game-runtime/evidence/iteration-0638/README.md) · [E0641](native-game-runtime/evidence/iteration-0639/README.md)
 
 ## Порядок обновления
 
