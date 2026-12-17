@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 626,
+  "last_completed_development_iteration": 627,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 562,
+    "completed_iterations_since_anchor": 563,
     "next_full_training_window": [
       70,
       72
@@ -1461,6 +1461,111 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_damage_capsule": {
+    "iteration": 627,
+    "experiment": "E0629",
+    "status": "MAP_CONTROLLER_DAMAGE_CAPSULE_REFERENCE",
+    "evidence": "evidence/iteration-0627/README.md",
+    "base": "E0627",
+    "live_origin": "E0628",
+    "source_set": {
+      "bytes": 253641,
+      "sha256": "124540113c21ae461d6e0d18bd5b714fbf158939142a54dbe79ee05d39d94636"
+    },
+    "components": {
+      "asan": {
+        "answers": {
+          "bytes": 41016,
+          "sha256": "6eb2e2c2f13cc91e768d777dfa25b81c7f701c7aeedbd59b11262469289d1b0f"
+        },
+        "binary": {
+          "bytes": 336384,
+          "sha256": "630c6bd2c8547c1adcbd0dc40db984536b16973eb55e632b483f6b1f2d805653"
+        },
+        "compile": {
+          "bytes": 1411,
+          "sha256": "26e48a047805fbaf81a849787e3adad9e2f124c88947eaeffab16f6a852a5ad3"
+        },
+        "dependencies": {
+          "bytes": 7847,
+          "sha256": "a77d42bf0fa7d2e55d1d199d372de5f3374f93004b6a5a9b00ec5836d50ae6fe"
+        },
+        "local_files": 64,
+        "units": 10,
+        "warnings": {
+          "C4101": 7,
+          "C4244": 1
+        }
+      },
+      "plain": {
+        "answers": {
+          "bytes": 41016,
+          "sha256": "6eb2e2c2f13cc91e768d777dfa25b81c7f701c7aeedbd59b11262469289d1b0f"
+        },
+        "binary": {
+          "bytes": 224768,
+          "sha256": "eeac34681ada67f27668fce4297751de057cb4fbfb9db4e97d346fd8f9e26a29"
+        },
+        "compile": {
+          "bytes": 1411,
+          "sha256": "94f3c1d2fd8ca37a7547a81a56c86800ff55a8b05d8744c708bfc0c7b54673d7"
+        },
+        "dependencies": {
+          "bytes": 7847,
+          "sha256": "a77d42bf0fa7d2e55d1d199d372de5f3374f93004b6a5a9b00ec5836d50ae6fe"
+        },
+        "local_files": 64,
+        "units": 10,
+        "warnings": {
+          "C4101": 7,
+          "C4244": 1
+        }
+      }
+    },
+    "observed": {
+      "area_calls": 480,
+      "area_source": "controlled list",
+      "contacts": 60,
+      "event_pairs": 18,
+      "game_handler": "actor in state 9 vs non-client brush",
+      "game_paths": 240,
+      "hit": 36,
+      "intersections": 6582,
+      "misses": 3672,
+      "models": 51,
+      "original_frame_slot_proven": false,
+      "vm_delivery": "call boundary only"
+    },
+    "internal_game": {
+      "bytes": 4611072,
+      "sha256": "f57e6b8b81e33c36150eafc5ac72a415e7a189a0aa2314cfa7e69c66dc482e91"
+    },
+    "abi": [
+      86,
+      61
+    ],
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53906,
+        "sha256": "d9a21d49914cb041b226c0cd4d3f22ec18c6cde85a3df5b4ef0ab529aa1ceb13"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53906,
+        "sha256": "d9a21d49914cb041b226c0cd4d3f22ec18c6cde85a3df5b4ef0ab529aa1ceb13"
+      }
+    },
+    "reuse": "No changes to E0627 sources. Ten test units per mode, 60 engine files plus four fixture inputs.",
+    "controlled": "Original 11E10 and 11C10 with controlled areas and a real ENGINE capsule. Original and port agreed on 10,254 intersections across the 51 damage brushes. Actual observer slot remains unbound.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": false,
+    "pathfinder_main": false,
+    "next": "Restore projected actor contacts with the exact current trigger and ordered entity notifications. Confirm the branch in a matched run."
   },
   "latest_actor_target": {
     "iteration": 626,
