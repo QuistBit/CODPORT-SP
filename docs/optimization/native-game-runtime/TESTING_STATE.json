@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 625,
+  "last_completed_development_iteration": 626,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 561,
+    "completed_iterations_since_anchor": 562,
     "next_full_training_window": [
       70,
       72
@@ -101,6 +101,34 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0598 through natural Pathfinder entry. Later preSpawnAlive target write failed, independently matched in the user log after briefing skip.",
   "latest_pathfinder_start": {
+    "iteration": 626,
+    "experiment": "E0628",
+    "status": "PATHFINDER_RETAINED_ENEMY_FIRST_AREA_CHECK",
+    "map_loaded": true,
+    "original_script_started": true,
+    "loader_effect_seen": true,
+    "original_mission_fog_accepted": false,
+    "map_start_returned": true,
+    "client_music_command_seen": null,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "stock_start_observed": false,
+    "client_objective": null,
+    "observed_after_draw": 0,
+    "plane_present_in_snapshots": false,
+    "blocker": "Isolate the first team area condition, verify projected triggers against actual geometry, and retain real overlaps and handlers.",
+    "evidence": "evidence/iteration-0626/ENTRY.json",
+    "direct_map": true,
+    "previous_natural_entry": "E0598",
+    "triggers_awakened": [],
+    "first_ground": null,
+    "last_ground": null,
+    "movement_control_tested": false,
+    "ambient_accepted": false,
+    "local_stop_observed": false
+  },
+  "pathfinder_start_e0623": {
     "iteration": 621,
     "experiment": "E0623",
     "status": "PATHFINDER_REBOUND_MODEL_NEEDS_POINT_SIGHT",
@@ -1433,6 +1461,107 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_actor_target": {
+    "iteration": 626,
+    "experiment": "E0628",
+    "status": "PATHFINDER_RETAINED_ENEMY_FIRST_AREA_CHECK",
+    "evidence": "evidence/iteration-0626/README.md",
+    "base": "E0627",
+    "live_origin": "E0623",
+    "source_set": {
+      "bytes": 253641,
+      "sha256": "124540113c21ae461d6e0d18bd5b714fbf158939142a54dbe79ee05d39d94636"
+    },
+    "observed_source": {
+      "bytes": 253643,
+      "sha256": "fd1df1873fe3ee73f12e653173dbbd79a143f43d52556b6dac2e5eee20b77a58"
+    },
+    "internal_game": {
+      "bytes": 4623872,
+      "sha256": "a63e28b036d8b1d8036d22b47292778c0050fe22d9c0aa21ec647be5ced0068d"
+    },
+    "internal_client": {
+      "bytes": 1231872,
+      "sha256": "805e1591047ca94f604ce56b5aca84a19604a59580bb10e107315ed88420f005"
+    },
+    "internal_engine": {
+      "bytes": 2093568,
+      "sha256": "056b4dc4ebe3965cae9d8028b5562a64d8ee619a7391c371de484dc5715d4a0f"
+    },
+    "abi": [
+      86,
+      61
+    ],
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53906,
+        "sha256": "d9a21d49914cb041b226c0cd4d3f22ec18c6cde85a3df5b4ef0ab529aa1ceb13"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53906,
+        "sha256": "d9a21d49914cb041b226c0cd4d3f22ec18c6cde85a3df5b4ef0ab529aa1ceb13"
+      }
+    },
+    "reuse": "Diagnostic GAME with the matched E0626 engine, E0331 DMA output and E0607 CGAME/UI. Branch sources unchanged.",
+    "controlled": "One Pathfinder direct start with a finite watchdog. No full Training, screen or original performance claim.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": true,
+    "next": "Isolate the first team area condition, verify projected triggers against actual geometry, and retain real overlaps and handlers.",
+    "stop_observed": false,
+    "checked_direct_start": "pathfinder",
+    "failed": {
+      "line": 2113,
+      "shutdown": 2117,
+      "slot": 536,
+      "terminal": 2115,
+      "text": "[Campaign] map Actor controller refused: line 0: normal controller prefix refused:",
+      "tick": 1200
+    },
+    "coverage": {
+      "collmap_not_spawned": 2,
+      "friendly_not_spawned": 4,
+      "line": 303,
+      "matched": 182,
+      "records": 4479,
+      "sealed": true
+    },
+    "controller": {
+      "clip": 927,
+      "compound_guard": 119,
+      "deadline": 2150,
+      "enemy_is_player": true,
+      "frontier": "First team area check after held point observation and retained enemy",
+      "inner_condition_observed": false,
+      "last_swept": 536,
+      "live_actor_lease": true,
+      "new_stamp": 1200,
+      "old_stamp": 1150,
+      "pass_number": 1,
+      "phase6_guard": 0,
+      "phase6_predicate": 0,
+      "point_query_returned": true,
+      "positive_contact_reached": false,
+      "previous": 0,
+      "raw": 3845,
+      "record_relink_returned": true,
+      "reported_count": 0,
+      "retained": true,
+      "retained_last_seen": 1150,
+      "scope_proven_by_message": false,
+      "serial": 3,
+      "sight_reached": true,
+      "slot": 536,
+      "team_mask": 262144,
+      "tick": 1200,
+      "unfiltered_ok": true
+    }
   },
   "latest_enemy_update": {
     "iteration": 625,
