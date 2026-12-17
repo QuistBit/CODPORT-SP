@@ -4,6 +4,19 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0644 · [E0646](native-game-runtime/evidence/iteration-0644/README.md)
+
+В E0645 установлено, что обычное назначение меняет цель Sentient до следующей команды. E0646 воспроизвёл на обеих VM этот порядок, сохранение ячеек при повторе и сброс угла, включая два назначения из одного ожидания. На указанной границе закрыт второй критерий архитектуры Sentient. A вырос с 25 до 50 (+25 п.п.). У scripted учтено прямое чтение Sentient. Штатная интеграция, проверка карты и измерение производительности остаются открытыми.
+
+Затронуты в технической работе — [Sentient · состояние, команды и память](ENGINE_SYSTEMS_READINESS.md#s-sentient), [Actor · создание, привязка и INIT](ENGINE_SYSTEMS_READINESS.md#s-actor), [Сценарная анимация · animscripted и MAIN](ENGINE_SYSTEMS_READINESS.md#s-scripted), [PathNodes · граф, видимость и связи](ENGINE_SYSTEMS_READINESS.md#s-nodes), [Навигация · поиск пути и цель](ENGINE_SYSTEMS_READINESS.md#s-route), [NPC AI · стек состояний и контроллеры](ENGINE_SYSTEMS_READINESS.md#s-state), [GSC · встроенные методы и поля объектов](ENGINE_SYSTEMS_READINESS.md#s-natives), [GSC VM · задачи и кадры вызова](ENGINE_SYSTEMS_READINESS.md#s-vm), [Notetrack · регистрация, доставка и продолжение](ENGINE_SYSTEMS_READINESS.md#s-notes), [GAME · сущности и жизненный цикл уровня](ENGINE_SYSTEMS_READINESS.md#s-game), [GAME, CGAME, UI · ABI и syscalls](ENGINE_SYSTEMS_READINESS.md#s-abi).
+
+**Sentient · состояние, команды и память**
+- `scores` `{"F": 50, "A": 25, "I": 20, "V": null, "P": null}` → `{"F": 50, "A": 50, "I": 20, "V": null, "P": null}`
+- `gates` `{"F": "++--", "A": "+---", "I": "+---", "V": "+???", "P": "????"}` → `{"F": "++--", "A": "++--", "I": "+---", "V": "+???", "P": "????"}`
+
+**Сценарная анимация · animscripted и MAIN**
+- `dependencies` `["state", "xanim", "vm", "notes", "dobj", "nodes"]` → `["state", "xanim", "vm", "notes", "dobj", "nodes", "sentient"]`
+
 ## 0643 · [E0645](native-game-runtime/evidence/iteration-0643/README.md)
 
 В контролируемом GAME после результата 1 при POP9 тот же внешний Think вошёл в 4. Подтверждена прямая зависимость state от route. Найдено расхождение времени обновления rawGoal в E0643. Фактический маршрут 178, принятый MAIN и исполнение новой задачи в игре не подтверждены. Прежние баллы относятся к уже проверенным участкам. Новых оснований для изменения оценок нет.
