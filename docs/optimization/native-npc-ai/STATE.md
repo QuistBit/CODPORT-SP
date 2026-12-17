@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0638. Для Actor.groundType сверены все 1320 ответов с оригиналом и действующий путь из записи движения. Событие step завершилось на стенде. Проверка Pathfinder впереди. [E0638](../native-game-runtime/evidence/iteration-0636/README.md)
+
 E0637. Актёр 178 прошёл проверку предмета в игре и две смены MAIN. Первое оставшееся прерывание при чтении groundType в обработчике step. [E0637](../native-game-runtime/evidence/iteration-0635/README.md)
 
 E0636. Актёр отличает проверенный сценарный предмет от trigger_damage в общей области. Оба порядка выдачи сохранены. Состояние связи перепроверяется после каждого внешнего вызова. [E0636](../native-game-runtime/evidence/iteration-0634/README.md)

@@ -1,0 +1,220 @@
+{
+ "source": "iteration-0632/probe.c",
+ "before": 2960,
+ "after": 3108,
+ "edits": [
+  [
+   2718,
+   2719,
+   [
+    "        else{if(groundTrial)groundStart=level.time;visit_next(ordinal);through_end(ordinal);}"
+   ]
+  ],
+  [
+   2415,
+   2415,
+   [
+    "        if(groundTrial&&tick==13){",
+    "            assert(n==912&&endNotes==1&&endWakes==2&&groundOther==1&&groundResult[0]);",
+    "            assert(ground==cod1Actors->defaults.lifeWords[10]&&poseCount==13);",
+    "            printf(\"continued material=%08x selected=%s at=%d poses=%u\\n\",ground,groundResult,now,poseCount);",
+    "            endTrace=0;return;",
+    "        }"
+   ]
+  ],
+  [
+   2206,
+   2206,
+   [
+    "            if(groundTrial&&(rc!=1||endNotes||tick==13)){",
+    "            assert(gsc_session_timing(gscTestSession,&t));",
+    "            printf(\"ground tick=%u host=%d status=%d stage=%d current=%u state=%d notes=%u matches=%u other=%d selected=%s reason=%s\\n\",",
+    "              tick,now,rc,c->q.stage,c->next,t.state,endNotes,endWakes,groundOther,groundResult,e);",
+    "            if(rc!=1){",
+    "                assert(!rc&&phaseErrors==1&&strstr(e,\"native actor field has no admitted readable provider\"));",
+    "                endTrace=0;return;",
+    "            }",
+    "        }"
+   ]
+  ],
+  [
+   1144,
+   1144,
+   [
+    "    if(groundTrial&&!groundPass++){checkGroundHost();checkGroundMovement();}",
+    "    if(groundTrial){assert(!cod1Actors->defaults.lifeWords[10]);cod1Actors->defaults.lifeWords[10]=ground;groundOther=0;*groundResult=0;}"
+   ]
+  ],
+  [
+   1129,
+   1129,
+   [
+    "static unsigned planeQueries,materialWord;",
+    "static int planeTrace(void *u,const float*s,const float*e,const float*lo,const float*hi,",
+    "                      int owner,uint32_t mask,C1APTrace*out){",
+    "    assert(u==&materialWord&&owner==144&&mask==0x02820011);",
+    "    assert(s[2]==.25f&&e[2]==-.25f&&s[0]==e[0]&&s[1]==e[1]);",
+    "    assert(lo[0]<=hi[0]&&lo[1]<=hi[1]&&lo[2]<=hi[2]);",
+    "    memset(out,0,sizeof(*out));",
+    "    out->fraction=.5f;out->normal[2]=1;out->entity=2046;",
+    "    out->surface=materialWord;",
+    "    ++planeQueries;",
+    "    return 1;",
+    "}",
+    "static void checkGroundMovement(void){",
+    "    static C1GARecord view;",
+    "    static C1PredictionStep step;",
+    "    const GscEntityFieldHost*h=G_Cod1ActorTrainingFieldHost();",
+    "    const GscEntityRef*ref=&lease.entity;",
+    "    cod1ActorRecord_t before=*cod1Actors;",
+    "    C1AIRecord policy=*cod1ActorImmediate;",
+    "    gentity_t old=g_entities[144];",
+    "    unsigned char input[C1AP_BYTES],local[C1AP_LOCAL_BYTES]={0};",
+    "    GscStringCastValue out;",
+    "    view.lease=lease;",
+    "    planeQueries=0;",
+    "    for(unsigned value=0;value<32;value++){",
+    "        memcpy(input,before.defaults.lifeWords,sizeof(input));",
+    "        memset(input,0,24);",
+    "        memset(input+0x2c,0,12);",
+    "        C1APSetS(input,0x18,2047);",
+    "        C1APSetU(input,0x28,6);",
+    "        materialWord=0xa4034201u|(value<<20);",
+    "        assert(!((0xa4034201u>>20)&31));",
+    "        memset(&step,0,sizeof(step));",
+    "        assert(C1APMove(&step.move,input,local,0,planeTrace,&materialWord));",
+    "        assert(planeQueries==value+1&&step.move.result==1&&step.move.counter==1);",
+    "        assert(C1APU(step.move.physics,0x28)==value&&C1APS(step.move.physics,0x18)==2046);",
+    "        ActorPredictionWrite(&view,&step,2046);",
+    "        assert(!memcmp(cod1Actors->defaults.lifeWords,step.move.physics,C1AP_BYTES));",
+    "        int ok=h->read(h->user,ref,\"groundtype\",&out,NULL,0);",
+    "#ifdef PREVIOUS",
+    "        assert(!ok);",
+    "#else",
+    "        assert(ok&&out.type==!!value);",
+    "        printf(\"plane %08x %u %s\\n\",materialWord,value,value?out.string:\"-\");",
+    "#endif",
+    "        *cod1Actors=before;*cod1ActorImmediate=policy;g_entities[144]=old;",
+    "    }",
+    "    printf(\"physics traces=%u indices=32\\n\",planeQueries);",
+    "}",
+    "static unsigned groundPass;",
+    "static void checkGroundHost(void){",
+    "    static const unsigned edge[8]={0x00100000u,0x01600000u,0x40000000u,0x7fffffffu,0x80000000u,0xfffffffeu,0xffffffffu,0};",
+    "    const GscEntityFieldHost*h=G_Cod1ActorTrainingFieldHost();",
+    "    const GscEntityRef*ref=&lease.entity;",
+    "    cod1ActorRecord_t before=*cod1Actors;",
+    "    unsigned *cell=cod1Actors->defaults.lifeWords+10;",
+    "    GscStringCastValue out,sentinel,second,in;",
+    "    unsigned seed=0x94a754c1u;",
+    "    char why[384];",
+    "    assert(!*cell&&h&&h->classify(h->user,ref,\"groundType\",why,sizeof(why))==GSC_ENTITY_FIELD_VALUE);",
+    "    memset(&sentinel,0x5d,sizeof(sentinel));",
+    "    for(unsigned i=0;i<1320;i++){",
+    "        unsigned word=i<256?i:i<264?edge[i-256]:i<1288?(seed=seed*1664525u+1013904223u):1319-i;",
+    "        const char*n=i%2?\"GroundTYPE\":\"groundType\";",
+    "        *cell=word;",
+    "        out=second=sentinel;",
+    "        *why=0;",
+    "        int ok=h->read(h->user,ref,n,&out,why,sizeof(why));",
+    "#ifdef PREVIOUS",
+    "        assert(!ok&&!memcmp(&out,&sentinel,sizeof(out))&&strstr(why,\"no admitted readable provider\"));",
+    "#else",
+    "        assert(ok==1&&!*why&&out.type==!!word);",
+    "#endif",
+    "        *why=0;",
+    "        int other=G_Cod1ActorReadRuntimeField(ref,n,&second,why,sizeof(why));",
+    "#ifdef PREVIOUS",
+    "        if(word)assert(!other&&strstr(why,\"ground material\")&&!memcmp(&second,&sentinel,sizeof(second)));",
+    "        else assert(other==1&&!second.type);",
+    "#else",
+    "        assert(other==1&&!*why&&!memcmp(&out,&second,sizeof(out)));",
+    "        if(word)assert(out.string[0]&&memchr(out.string,0,sizeof(out.string)));",
+    "        printf(\"surface %08x %s\\n\",word,word?out.string:\"-\");",
+    "#endif",
+    "        assert(*cell==word);*cell=0;",
+    "    }",
+    "    assert(!memcmp(&before,cod1Actors,sizeof(before)));",
+    "    for(int test=0;test<7;test++){",
+    "        GscEntityRef q=*ref;",
+    "        switch(test){",
+    "            case 0:++q.generation;break;",
+    "            case 1:++q.epoch;break;",
+    "            case 2:q.slot=145;break;",
+    "            case 3:level.spawning=qtrue;break;",
+    "            case 4:level.restarted=qtrue;break;",
+    "            case 5:cod1Actors->modelBusy=1;break;",
+    "            case 6:cod1Actors->modelMethodBusy=1;break;",
+    "        }",
+    "        *why=0;out=second=sentinel;",
+    "        assert(!h->read(h->user,&q,\"groundtype\",&out,why,sizeof(why))&&!memcmp(&out,&sentinel,sizeof(out)));",
+    "        assert(!G_Cod1ActorReadRuntimeField(&q,\"groundtype\",&second,why,sizeof(why))&&!memcmp(&second,&sentinel,sizeof(second)));",
+    "        cod1Actors->modelBusy=cod1Actors->modelMethodBusy=0;",
+    "        level.restarted=level.spawning=qfalse;",
+    "        assert(!memcmp(&before,cod1Actors,sizeof(before)));",
+    "    }",
+    "    *why=0;",
+    "    memset(&in,0,sizeof(in));in.type=1;strcpy(in.string,\"wood\");",
+    "    assert(!h->write(h->user,ref,\"groundType\",&in,why,sizeof(why)));",
+    "    in.type=5;in.integer=22;",
+    "    assert(!h->write(h->user,ref,\"groundType\",&in,why,sizeof(why)));",
+    "    assert(!h->read(h->user,ref,\"groundType\",(GscStringCastValue*)ref,why,sizeof(why)));",
+    "    assert(!h->read(h->user,ref,\"groundType\",(GscStringCastValue*)cod1Actors,NULL,0));",
+    "    assert(!memcmp(&before,cod1Actors,sizeof(before)));",
+    "    printf(\"fields ordinary=1320 runtime=1320 states=14 writes=2 overlaps=2\\n\");",
+    "}"
+   ]
+  ],
+  [
+   930,
+   930,
+   [
+    "    if(groundTrial&&endTrace&&k&&!strcmp(k,\"targetname\")){",
+    "        assert(cod1NormalRecords[0]->value.clip==912);",
+    "        assert(level.time==groundStart+550);",
+    "        if(!strcmp(n,\"also\")){assert(!groundOther++);return;}",
+    "        assert(!groundResult[0]&&strlen(n)<sizeof(groundResult));strcpy(groundResult,n);",
+    "        return;",
+    "    }"
+   ]
+  ],
+  [
+   743,
+   744,
+   [
+    "        if(groundTrial){",
+    "            printf(\"before step boxes=%d areas=%d nearby=%d previous=%d\\n\",normalBoxes,normalAreas,nearby,requested+unchanged);",
+    "            assert(normalBoxes==requested+unchanged&&normalAreas==2*normalBoxes&&nearby>0);",
+    "#ifdef PREVIOUS",
+    "            assert(normalBoxes==11&&phaseErrors==1);",
+    "#else",
+    "            assert(normalBoxes==13&&!phaseErrors);",
+    "#endif",
+    "        }else if(again){"
+   ]
+  ],
+  [
+   129,
+   130,
+   [
+    "    assert(ok==1&&*awakened>=0&&*awakened<=((again>1||groundTrial)?2:1));"
+   ]
+  ],
+  [
+   118,
+   119,
+   [
+    "    assert((again||groundTrial)&&e&&*e&&strlen(e)<sizeof(cause)&&!phaseErrors++);"
+   ]
+  ],
+  [
+   113,
+   114,
+   [
+    "extern int again,pairClock,groundTrial;",
+    "extern unsigned ground;",
+    "static int groundOther,groundStart;static char groundResult[128];"
+   ]
+  ]
+ ]
+}

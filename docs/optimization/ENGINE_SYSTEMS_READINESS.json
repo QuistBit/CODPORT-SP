@@ -146,9 +146,9 @@
     "period": 10,
     "source": "native-game-runtime/evidence/iteration-0632/readiness.py"
   },
-  "iteration": 635,
-  "experiment": "E0637",
-  "development_count": 571,
+  "iteration": 636,
+  "experiment": "E0638",
+  "development_count": 572,
   "inventory_complete": false,
   "src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
   "evidence": {
@@ -306,7 +306,9 @@
     "E0435": "native-game-runtime/evidence/iteration-0433/README.md",
     "E0439": "native-game-runtime/evidence/iteration-0437/README.md",
     "E0441": "native-game-runtime/evidence/iteration-0439/README.md",
-    "E0637": "native-game-runtime/evidence/iteration-0635/README.md"
+    "E0637": "native-game-runtime/evidence/iteration-0635/README.md",
+    "E0638": "native-game-runtime/evidence/iteration-0636/README.md",
+    "E0534": "native-game-runtime/evidence/iteration-0532/README.md"
   },
   "groups": {
     "server": {
@@ -925,26 +927,27 @@
         "player",
         "player-link",
         "pmove",
+        "surface",
         "trigger",
         "turret",
         "use",
         "vehicles",
         "weapon"
       ],
-      "weight_total": 32,
+      "weight_total": 34,
       "coverage": {
         "F": {
-          "known_weight": 32,
+          "known_weight": 34,
           "missing": [],
           "missing_critical": []
         },
         "A": {
-          "known_weight": 32,
+          "known_weight": 34,
           "missing": [],
           "missing_critical": []
         },
         "I": {
-          "known_weight": 32,
+          "known_weight": 34,
           "missing": [],
           "missing_critical": []
         },
@@ -953,6 +956,7 @@
           "missing": [
             "ballistics",
             "damage",
+            "surface",
             "use"
           ],
           "missing_critical": [
@@ -970,6 +974,7 @@
             "player",
             "player-link",
             "pmove",
+            "surface",
             "trigger",
             "turret",
             "use",
@@ -1252,6 +1257,7 @@
         "sound",
         "squad",
         "state",
+        "surface",
         "think",
         "threat",
         "transition",
@@ -1267,10 +1273,10 @@
         "xanim",
         "xmodel"
       ],
-      "weight_total": 207,
+      "weight_total": 209,
       "coverage": {
         "F": {
-          "known_weight": 191,
+          "known_weight": 193,
           "missing": [
             "cinematic",
             "hearing",
@@ -1286,7 +1292,7 @@
           ]
         },
         "A": {
-          "known_weight": 188,
+          "known_weight": 190,
           "missing": [
             "cinematic",
             "hearing",
@@ -1303,7 +1309,7 @@
           ]
         },
         "I": {
-          "known_weight": 167,
+          "known_weight": 169,
           "missing": [
             "camera",
             "cinematic",
@@ -1357,6 +1363,7 @@
             "retire",
             "sentient",
             "squad",
+            "surface",
             "use",
             "values"
           ],
@@ -1433,6 +1440,7 @@
             "sound",
             "squad",
             "state",
+            "surface",
             "think",
             "threat",
             "transition",
@@ -1865,7 +1873,8 @@
         "E0630",
         "E0631",
         "E0636",
-        "E0637"
+        "E0637",
+        "E0638"
       ],
       "gates": {
         "F": "++--",
@@ -1908,7 +1917,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 635,
+      "last_review": 636,
       "scores": {
         "F": 50,
         "A": 50,
@@ -2952,7 +2961,7 @@
       ],
       "implemented": "Обработаны размещённые и динамические актёры. Проверены выдача записи и возврат из INIT.",
       "remaining": "Обобщить все профили спавнеров, наследование, повторную выдачу и удаление.",
-      "blockers": "Не установлено чтение groundType при событии step. Остаются отдельные требования к источникам INIT.",
+      "blockers": "Нужно проверить groundType на реальной карте после изменения в E0638. Открыты отдельные источники INIT.",
       "sources": [
         "../../src/game/gsc_host/g_cod1_actor_spawn_factory.inc",
         "../../src/game/gsc_host/g_cod1_actor_spawn_allocation.inc"
@@ -2964,7 +2973,8 @@
         "E0604",
         "E0631",
         "E0636",
-        "E0637"
+        "E0637",
+        "E0638"
       ],
       "gates": {
         "F": "++--",
@@ -2979,14 +2989,16 @@
           "E0564",
           "E0572",
           "E0604",
-          "E0631"
+          "E0631",
+          "E0638"
         ],
         "A": [
           "npc",
           "E0564",
           "E0572",
           "E0604",
-          "E0631"
+          "E0631",
+          "E0638"
         ],
         "I": [
           "src",
@@ -3007,7 +3019,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 635,
+      "last_review": 636,
       "scores": {
         "F": 50,
         "A": 50,
@@ -3184,7 +3196,7 @@
       ],
       "implemented": "Воспроизведены переход 4→9, возврат к 4 и замена 9→9 с освобождением записи. В Pathfinder оба актёра сменили по шесть задач.",
       "remaining": "Продолжить базовый Think после возврата, состояния 8 и 10 и другие переходы.",
-      "blockers": "В E0637 обработаны контакты и 30 замен MAIN. Событие step остановило продолжение до следующего тика.",
+      "blockers": "Требуется продолжение после шага на карте. Стенд E0638 проверяет только команду и чтение.",
       "sources": [
         "../../src/game/gsc_host/g_cod1_actor_scripted_controller.inc",
         "../../src/game/gsc_host/g_cod1_actor_scripted_queue.inc"
@@ -3197,7 +3209,8 @@
         "E0634",
         "E0635",
         "E0636",
-        "E0637"
+        "E0637",
+        "E0638"
       ],
       "gates": {
         "F": "++--",
@@ -3240,7 +3253,7 @@
         ]
       },
       "last_assessment": 633,
-      "last_review": 635,
+      "last_review": 636,
       "scores": {
         "F": 50,
         "A": 50,
@@ -3672,7 +3685,8 @@
       "dependencies": [
         "state",
         "route",
-        "collision"
+        "collision",
+        "surface"
       ],
       "implemented": "Курсанты двигаются на полосе. Есть шаги, скольжение и обновление пространственной связи.",
       "remaining": "Сопоставить уступы, лестницу, переползание, маршрут и прерывания по каждому Actor.",
@@ -3686,7 +3700,8 @@
         "E0454",
         "E0475",
         "E0598",
-        "E0604"
+        "E0604",
+        "E0638"
       ],
       "gates": {
         "F": "++--",
@@ -3701,14 +3716,16 @@
           "E0454",
           "E0475",
           "E0598",
-          "E0604"
+          "E0604",
+          "E0638"
         ],
         "A": [
           "actors",
           "E0454",
           "E0475",
           "E0598",
-          "E0604"
+          "E0604",
+          "E0638"
         ],
         "I": [
           "src",
@@ -3728,7 +3745,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 632,
+      "last_review": 636,
       "scores": {
         "F": 50,
         "A": 25,
@@ -3760,7 +3777,8 @@
         "npc",
         "E0401",
         "E0402",
-        "E0403"
+        "E0403",
+        "E0638"
       ],
       "gates": {
         "F": "+---",
@@ -3780,7 +3798,8 @@
           "npc",
           "E0401",
           "E0402",
-          "E0403"
+          "E0403",
+          "E0638"
         ],
         "I": [],
         "V": [],
@@ -3790,7 +3809,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 632,
+      "last_review": 636,
       "scores": {
         "F": 20,
         "A": 25,
@@ -4030,7 +4049,8 @@
         "gsc",
         "stack",
         "E0115",
-        "E0602"
+        "E0602",
+        "E0638"
       ],
       "gates": {
         "F": "++--",
@@ -4044,7 +4064,8 @@
           "gsc",
           "stack",
           "E0115",
-          "E0602"
+          "E0602",
+          "E0638"
         ],
         "A": [
           "gsc",
@@ -4066,7 +4087,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 632,
+      "last_review": 636,
       "scores": {
         "F": 50,
         "A": 25,
@@ -4101,7 +4122,8 @@
         "E0631",
         "E0634",
         "E0635",
-        "E0637"
+        "E0637",
+        "E0638"
       ],
       "gates": {
         "F": "++--",
@@ -4115,7 +4137,8 @@
           "gsc",
           "E0598",
           "E0631",
-          "E0634"
+          "E0634",
+          "E0638"
         ],
         "A": [
           "gsc",
@@ -4142,7 +4165,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 635,
+      "last_review": 636,
       "scores": {
         "F": 50,
         "A": 50,
@@ -4246,7 +4269,8 @@
         "E0631",
         "E0634",
         "E0635",
-        "E0637"
+        "E0637",
+        "E0638"
       ],
       "gates": {
         "F": "++--",
@@ -4261,7 +4285,8 @@
           "E0598",
           "E0630",
           "E0631",
-          "E0634"
+          "E0634",
+          "E0638"
         ],
         "A": [
           "E0290",
@@ -4289,7 +4314,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 635,
+      "last_review": 636,
       "scores": {
         "F": 50,
         "A": 50,
@@ -4310,9 +4335,9 @@
         "vm",
         "game"
       ],
-      "implemented": "Исправлены запись target и доступ к classname на живой сущности. Сценарий проходит прежние места отказа.",
+      "implemented": "Исправлены запись target и доступ к classname на живой сущности. Оба места пройдены в игре. В E0638 добавлено чтение groundType с сохранением undefined.",
       "remaining": "Завершить все используемые в кампании поля, классы и проверки аргументов.",
-      "blockers": "При обычном чтении у актёра нет поставщика groundType. Открыты отдельные эффекты и сохранения.",
+      "blockers": "Путь до звука шага на реальном уровне не подтверждён. Остаются отдельные эффекты и сохранения.",
       "sources": [
         "../../src/game/gsc_host/g_cod1_gsc_test.c",
         "../../src/game/gsc_host/g_cod1_actor_script_fields.inc"
@@ -4322,7 +4347,8 @@
         "E0601",
         "E0602",
         "E0607",
-        "E0637"
+        "E0637",
+        "E0638"
       ],
       "gates": {
         "F": "++--",
@@ -4336,13 +4362,15 @@
           "E0600",
           "E0601",
           "E0602",
-          "E0607"
+          "E0607",
+          "E0638"
         ],
         "A": [
           "E0600",
           "E0601",
           "E0602",
-          "E0607"
+          "E0607",
+          "E0638"
         ],
         "I": [
           "src",
@@ -4364,7 +4392,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 635,
+      "last_review": 636,
       "scores": {
         "F": 50,
         "A": 25,
@@ -4684,7 +4712,7 @@
       ],
       "implemented": "На карте проверены постановка, передача новому MAIN, последующий тик и продолжение после end. В E0637 были 10 повторов и 20 смен клипа, включая 914→913→912.",
       "remaining": "Сверить явную остановку, завершение у других актёров, длинные комбинации и следующие карты.",
-      "blockers": "На клипе 912 у актёра 178 событие step дошло до отсутствующего чтения поля groundType.",
+      "blockers": "Клип 912 прошёл step в изолированном окружении. Нужна проверка исходной последовательности Pathfinder.",
       "sources": [
         "../../src/game/gsc_host/g_cod1_actor_scripted_prefix.inc",
         "../../src/game/gsc_host/g_cod1_actor_scripted_record.inc"
@@ -4695,7 +4723,8 @@
         "E0633",
         "E0634",
         "E0635",
-        "E0637"
+        "E0637",
+        "E0638"
       ],
       "gates": {
         "F": "++--",
@@ -4735,7 +4764,7 @@
         ]
       },
       "last_assessment": 633,
-      "last_review": 635,
+      "last_review": 636,
       "scores": {
         "F": 50,
         "A": 50,
@@ -4758,7 +4787,7 @@
       ],
       "implemented": "В игре доставлены два end и события руки. На стенде подписка меняется независимо от строки дерева.",
       "remaining": "Сверить одновременные события разных моделей, отмену и повторное пробуждение в кампании.",
-      "blockers": "В E0637 обработка step прервана чтением groundType. Не установлена причина второго end у 536 в E0635.",
+      "blockers": "После отказа в E0637 на стенде событие step завершилось. Требуется проверка на карте. Не установлена причина второго end у 536 в E0635.",
       "sources": [
         "../../src/game/gsc_host/g_cod1_actor_named_notify.inc",
         "../../src/game/gsc_host/g_cod1_actor_face_frame.inc"
@@ -4769,7 +4798,8 @@
         "E0632",
         "E0634",
         "E0635",
-        "E0637"
+        "E0637",
+        "E0638"
       ],
       "gates": {
         "F": "++--",
@@ -4783,7 +4813,8 @@
           "E0520",
           "E0631",
           "E0632",
-          "E0634"
+          "E0634",
+          "E0638"
         ],
         "A": [
           "E0520",
@@ -4809,7 +4840,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 635,
+      "last_review": 636,
       "scores": {
         "F": 50,
         "A": 50,
@@ -6103,7 +6134,8 @@
       "dependencies": [
         "weapon",
         "collision",
-        "dobj"
+        "dobj",
+        "surface"
       ],
       "implemented": "Есть путь трассы и частная проверка физической позы модели.",
       "remaining": "Сопоставить все материалы, баллистические ветви, зоны попадания и реакцию.",
@@ -6116,7 +6148,8 @@
         "E0074",
         "E0355",
         "E0361",
-        "E0362"
+        "E0362",
+        "E0638"
       ],
       "gates": {
         "F": "+---",
@@ -6152,7 +6185,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 632,
+      "last_review": 636,
       "scores": {
         "F": 20,
         "A": 25,
@@ -6535,7 +6568,8 @@
       "dependencies": [
         "game",
         "events",
-        "attachments"
+        "attachments",
+        "surface"
       ],
       "implemented": "Есть граф и обновление транспорта. В игре событие reached_end_node разбудило ожидающую задачу.",
       "remaining": "Проверить разные классы, аварийное удаление, столкновения и управление.",
@@ -6548,7 +6582,8 @@
         "E0268",
         "E0523",
         "E0524",
-        "E0606"
+        "E0606",
+        "E0638"
       ],
       "gates": {
         "F": "++--",
@@ -6586,7 +6621,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 632,
+      "last_review": 636,
       "scores": {
         "F": 50,
         "A": 25,
@@ -7129,6 +7164,73 @@
       "delta_pp": null,
       "last_assessment": 635,
       "last_review": 635
+    },
+    "surface": {
+      "name": "Физические материалы · C1Surface14, surfacetype, groundType и wheelSurface",
+      "group": "gameplay",
+      "weight": 2,
+      "status": "CANDIDATE",
+      "confidence": "MEDIUM",
+      "dependencies": [
+        "collision",
+        "game"
+      ],
+      "implemented": "C1Surface14 сопоставляет индексы с именами. В кандидате проверены запись при контакте актёра, передача wheelSurface и чтение groundType. У нулевого индекса различаются результаты для колеса и актёра. Действующий bulletTrace выдаёт surfacetype в VM и отличает промах.",
+      "remaining": "Сверить получение индекса на карте для актёров, колёс и попаданий, смену поверхности и выбор звуков и эффектов. Визуальные материалы renderer учтены отдельно.",
+      "blockers": "E0637 остановился до получения groundType. В E0638 движение проверено с заданным ответом трассы. Нет игровой проверки непрерывного пути до исходного сценария шага.",
+      "sources": [
+        "../../src/game/gsc_host/g_cod1_bullet_trace.inc",
+        "../../src/game/cod1_gsc/gsc_vm_bullet_trace.inc",
+        "../../src/game/bg_cod1_bullet_trace14.h"
+      ],
+      "evidence": [
+        "E0367",
+        "E0534",
+        "E0637",
+        "E0638"
+      ],
+      "gates": {
+        "F": "++--",
+        "A": "++--",
+        "I": "+---",
+        "V": "????",
+        "P": "????"
+      },
+      "basis": {
+        "F": [
+          "src",
+          "E0534",
+          "E0638"
+        ],
+        "A": [
+          "E0534",
+          "E0638"
+        ],
+        "I": [
+          "src",
+          "E0534",
+          "E0638"
+        ],
+        "V": [
+          "E0637",
+          "E0638"
+        ],
+        "P": [
+          "budget",
+          "perf"
+        ]
+      },
+      "scores": {
+        "F": 50,
+        "A": 50,
+        "I": 20,
+        "V": null,
+        "P": null
+      },
+      "readiness": null,
+      "delta_pp": null,
+      "last_assessment": 636,
+      "last_review": 636
     }
   },
   "goals": {
@@ -7226,6 +7328,7 @@
         "sound",
         "squad",
         "state",
+        "surface",
         "think",
         "threat",
         "transition",
@@ -7241,10 +7344,10 @@
         "xanim",
         "xmodel"
       ],
-      "weight_total": 199,
+      "weight_total": 201,
       "coverage": {
         "F": {
-          "known_weight": 188,
+          "known_weight": 190,
           "missing": [
             "cinematic",
             "hearing",
@@ -7256,7 +7359,7 @@
           "missing_critical": []
         },
         "A": {
-          "known_weight": 185,
+          "known_weight": 187,
           "missing": [
             "cinematic",
             "hearing",
@@ -7269,7 +7372,7 @@
           "missing_critical": []
         },
         "I": {
-          "known_weight": 164,
+          "known_weight": 166,
           "missing": [
             "camera",
             "cinematic",
@@ -7315,6 +7418,7 @@
             "retire",
             "sentient",
             "squad",
+            "surface",
             "use",
             "values"
           ],
@@ -7386,6 +7490,7 @@
             "sound",
             "squad",
             "state",
+            "surface",
             "think",
             "threat",
             "transition",
@@ -7542,6 +7647,7 @@
         "sound",
         "squad",
         "state",
+        "surface",
         "think",
         "threat",
         "transition",
@@ -7557,10 +7663,10 @@
         "xanim",
         "xmodel"
       ],
-      "weight_total": 207,
+      "weight_total": 209,
       "coverage": {
         "F": {
-          "known_weight": 191,
+          "known_weight": 193,
           "missing": [
             "cinematic",
             "hearing",
@@ -7576,7 +7682,7 @@
           ]
         },
         "A": {
-          "known_weight": 188,
+          "known_weight": 190,
           "missing": [
             "cinematic",
             "hearing",
@@ -7593,7 +7699,7 @@
           ]
         },
         "I": {
-          "known_weight": 167,
+          "known_weight": 169,
           "missing": [
             "camera",
             "cinematic",
@@ -7647,6 +7753,7 @@
             "retire",
             "sentient",
             "squad",
+            "surface",
             "use",
             "values"
           ],
@@ -7723,6 +7830,7 @@
             "sound",
             "squad",
             "state",
+            "surface",
             "think",
             "threat",
             "transition",
@@ -8044,6 +8152,83 @@
               "P": "????"
             }
           ]
+        }
+      }
+    },
+    {
+      "iteration": 636,
+      "experiment": "E0638",
+      "affected": [
+        "surface",
+        "actor",
+        "motion",
+        "prediction",
+        "notes",
+        "natives",
+        "values",
+        "events",
+        "vm",
+        "scripted",
+        "state",
+        "collision",
+        "vehicles",
+        "ballistics"
+      ],
+      "reason": "Добавлен учёт физических материалов по отдельным контрактам актёра, колеса и трассы. В E0638 результат чтения совпал с оригиналом, обе VM продолжили исполнение после step. Проверка с заданным ответом трассы не даёт нового V. У прежних систем оценки сохранены.",
+      "changes": {
+        "motion": {
+          "dependencies": [
+            [
+              "state",
+              "route",
+              "collision"
+            ],
+            [
+              "state",
+              "route",
+              "collision",
+              "surface"
+            ]
+          ]
+        },
+        "ballistics": {
+          "dependencies": [
+            [
+              "weapon",
+              "collision",
+              "dobj"
+            ],
+            [
+              "weapon",
+              "collision",
+              "dobj",
+              "surface"
+            ]
+          ]
+        },
+        "vehicles": {
+          "dependencies": [
+            [
+              "game",
+              "events",
+              "attachments"
+            ],
+            [
+              "game",
+              "events",
+              "attachments",
+              "surface"
+            ]
+          ]
+        },
+        "surface": {
+          "added": {
+            "F": 50,
+            "A": 50,
+            "I": 20,
+            "V": null,
+            "P": null
+          }
         }
       }
     }

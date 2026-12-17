@@ -4,6 +4,24 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0636 · [E0638](native-game-runtime/evidence/iteration-0636/README.md)
+
+Добавлен учёт физических материалов по отдельным контрактам актёра, колеса и трассы. В E0638 результат чтения совпал с оригиналом, обе VM продолжили исполнение после step. Проверка с заданным ответом трассы не даёт нового V. У прежних систем оценки сохранены.
+
+Затронуты в технической работе — [Физические материалы · C1Surface14, surfacetype, groundType и wheelSurface](ENGINE_SYSTEMS_READINESS.md#s-surface), [Actor · создание, привязка и INIT](ENGINE_SYSTEMS_READINESS.md#s-actor), [Передвижение и физика NPC](ENGINE_SYSTEMS_READINESS.md#s-motion), [NPC · прогноз движения и проверка препятствий](ENGINE_SYSTEMS_READINESS.md#s-prediction), [Notetrack · регистрация, доставка и продолжение](ENGINE_SYSTEMS_READINESS.md#s-notes), [GSC · встроенные методы и поля объектов](ENGINE_SYSTEMS_READINESS.md#s-natives), [GSC · значения, ссылки и массивы](ENGINE_SYSTEMS_READINESS.md#s-values), [GSC · notify, waittill, endon и полезная нагрузка](ENGINE_SYSTEMS_READINESS.md#s-events), [GSC VM · задачи и кадры вызова](ENGINE_SYSTEMS_READINESS.md#s-vm), [Сценарная анимация · animscripted и MAIN](ENGINE_SYSTEMS_READINESS.md#s-scripted), [NPC AI · стек состояний и контроллеры](ENGINE_SYSTEMS_READINESS.md#s-state), [CM и SV · формы, маски и трассировка](ENGINE_SYSTEMS_READINESS.md#s-collision), [Транспорт · VehicleNode, движение и события](ENGINE_SYSTEMS_READINESS.md#s-vehicles), [Баллистика, bullet trace и попадания](ENGINE_SYSTEMS_READINESS.md#s-ballistics).
+
+**Передвижение и физика NPC**
+- `dependencies` `["state", "route", "collision"]` → `["state", "route", "collision", "surface"]`
+
+**Баллистика, bullet trace и попадания**
+- `dependencies` `["weapon", "collision", "dobj"]` → `["weapon", "collision", "dobj", "surface"]`
+
+**Транспорт · VehicleNode, движение и события**
+- `dependencies` `["game", "events", "attachments"]` → `["game", "events", "attachments", "surface"]`
+
+**Физические материалы · C1Surface14, surfacetype, groundType и wheelSurface**
+- `added` `{"F": 50, "A": 50, "I": 20, "V": null, "P": null}`
+
 ## 0635 · [E0637](native-game-runtime/evidence/iteration-0635/README.md)
 
 Pathfinder прошёл прежний отказ в 8400 мс. Связь 547 с родителем 405, его включение в область актёра и действие соседнего триггера дошли до проверяемого результата на карте. Выполнен второй критерий V для связей и предметов. Остальные оценки сохранены. Остановка команды звука вернула 0, после завершения кадра CGAME снял свою запись. Отдельная звуковая дорожка не проверена. Первая новая ошибка относится к groundType при событии step.
