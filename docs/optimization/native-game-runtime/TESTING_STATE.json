@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 622,
+  "last_completed_development_iteration": 623,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 558,
+    "completed_iterations_since_anchor": 559,
     "next_full_training_window": [
       70,
       72
@@ -1433,6 +1433,116 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_point_server": {
+    "iteration": 623,
+    "experiment": "E0625",
+    "status": "POINT_SIGHT_SERVER_COMPONENTS_ONLY",
+    "evidence": "evidence/iteration-0623/README.md",
+    "base": "E0624",
+    "live_origin": "E0623",
+    "source_set": {
+      "bytes": 253359,
+      "sha256": "1c7c45322b5e10817edac99a66195e1457f64f46287b77ccea727c98598ce8da"
+    },
+    "components": {
+      "asan": {
+        "dependencies": {
+          "bytes": 11000,
+          "sha256": "0b404cba1e3c1c3e2614c5ecd0f7a8eac2cb93e88936dd94bb58ecc3d34cb6e9"
+        },
+        "inputs": {
+          "bytes": 19876,
+          "sha256": "5a1dc39b09d22bdf4af7ee73fcc536baffd42e54f1e00017cd7ada0e8d62a1a0"
+        },
+        "local_files": 142,
+        "test": {
+          "bytes": 318976,
+          "sha256": "2cf1696267b70aca873799ac795fe2605906a2e6570727c53b6dc10dd0f7593e"
+        },
+        "units": 10,
+        "warnings": {
+          "C4090": 1,
+          "C4101": 7,
+          "C4244": 1
+        }
+      },
+      "native": {
+        "dependencies": {
+          "bytes": 10460,
+          "sha256": "17132380776f6ab90ebce09df882e87c1d7d537dbceb8613f3272fc296175cb2"
+        },
+        "inputs": {
+          "bytes": 20014,
+          "sha256": "791ea5ba50e5737a8ab99562d1871e01d20865019129902182278f3b15a09fed"
+        },
+        "local_files": 145,
+        "test": {
+          "bytes": 197632,
+          "sha256": "c0fd72675dda8d2b6f427f3fb1d4d27b7ef25f974e8fc467adec6719f54cade2"
+        },
+        "units": 10,
+        "warnings": {
+          "C4090": 1,
+          "C4101": 7,
+          "C4244": 1
+        }
+      },
+      "plain": {
+        "dependencies": {
+          "bytes": 11000,
+          "sha256": "0b404cba1e3c1c3e2614c5ecd0f7a8eac2cb93e88936dd94bb58ecc3d34cb6e9"
+        },
+        "inputs": {
+          "bytes": 19876,
+          "sha256": "5a1dc39b09d22bdf4af7ee73fcc536baffd42e54f1e00017cd7ada0e8d62a1a0"
+        },
+        "local_files": 142,
+        "test": {
+          "bytes": 211456,
+          "sha256": "1e3c6e4ed13f1243013ba7eab7ff90d2b08748322d854d53d8878c0520acfcb4"
+        },
+        "units": 10,
+        "warnings": {
+          "C4090": 1,
+          "C4101": 7,
+          "C4244": 1
+        }
+      }
+    },
+    "observed": {
+      "game_integrated": false,
+      "inline_models": 609,
+      "negative_controls": 30,
+      "point_world": 38093,
+      "report": {
+        "bytes": 6530,
+        "sha256": "0808691e3fc611c6c32fa17462b3eceb3620efe0e620701f471de646ae20d4b5"
+      },
+      "server_queries": 17287,
+      "volume_pairs": 9230
+    },
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    },
+    "reuse": "Only x86 components were built. The protocol and ABI are inherited.",
+    "controlled": "The raw result and complete ordered sequence agree across the controlled and transformed targets. An actor has not consumed the result yet.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": false,
+    "pathfinder_main": false,
+    "next": "Pass the raw point result through the paired native interface and verify the same actor and target across that call."
   },
   "latest_point_world": {
     "iteration": 622,
