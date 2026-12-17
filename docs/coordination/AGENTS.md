@@ -1,5 +1,15 @@
 # Параллельное восстановление CODPORT-SP
 
+## [E0647](../optimization/native-game-runtime/evidence/iteration-0645/README.md) · 17 декабря, 20:44 МСК
+
+Ведущий выполнил E0647 от 89acb51afe3ef8d0a8ce750ac23c268e822e5bdf в optimization/native-game-runtime. Три независимых рабочих каталога от 6b594d1614ed4a4c97b2bbe60f57c3d0d8bcd8ed. После M13 и X12 сверены все четыре контрольные точки и чистые ветки. Новые задачи выданы после игрового прогона.
+
+| Ветка | Каталог | Последний локальный результат | В работе |
+|---|---|---|---|
+| optimization/sp-actor-goals | sp-goals | M13 6074a279307113374723f45c246a7c328c54cdf7 | M14, чтение размещённого узла |
+| optimization/sp-xanim-events | sp-xanim | X12 3b968e56788746dee7299041d57e0a13aa0682de | X13, привязка замены ожидающего MAIN |
+| optimization/sp-audio-loop | sp-audio | A09 9e4295ad1028bc4aed29fdbbf75636ee7d5f7a65 | A10, отдельная компонентная сборка |
+
 ## [E0646](../optimization/native-game-runtime/evidence/iteration-0644/README.md) · 17 декабря, 20:18 МСК
 
 Ведущий от 9706235f проверил исправление цели у Sentient в отдельном кандидате. Все три исполнителя завершили поручения, их реестр и исходные вершины сверены. База 6b594d1614ed4a4c97b2bbe60f57c3d0d8bcd8ed. Рабочие каталоги сохранены.

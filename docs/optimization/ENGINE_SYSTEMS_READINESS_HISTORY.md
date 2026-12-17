@@ -4,6 +4,15 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0645 · [E0647](native-game-runtime/evidence/iteration-0645/README.md)
+
+На реальном Pathfinder две команды GSC изменили координаты и признак близости Sentient до возврата в сценарий. Последнее изменение дошло до следующего тика и выхода из 9. Это второй критерий V для записи цели. Другой контекст и полный охват неизвестны, V остаётся N/A. Положение узлов после размещения не проверено. Условный поиск на графе карты и ждущий MAIN уточняют препятствия без баллов за путь, обычный выбор или штатную интеграцию.
+
+Затронуты в технической работе — [Sentient · состояние, команды и память](ENGINE_SYSTEMS_READINESS.md#s-sentient), [Actor · создание, привязка и INIT](ENGINE_SYSTEMS_READINESS.md#s-actor), [Сценарная анимация · animscripted и MAIN](ENGINE_SYSTEMS_READINESS.md#s-scripted), [PathNodes · граф, видимость и связи](ENGINE_SYSTEMS_READINESS.md#s-nodes), [Навигация · поиск пути и цель](ENGINE_SYSTEMS_READINESS.md#s-route), [NPC AI · стек состояний и контроллеры](ENGINE_SYSTEMS_READINESS.md#s-state), [NPC AI · Think и порядок обработки](ENGINE_SYSTEMS_READINESS.md#s-think), [GSC · встроенные методы и поля объектов](ENGINE_SYSTEMS_READINESS.md#s-natives), [GSC VM · задачи и кадры вызова](ENGINE_SYSTEMS_READINESS.md#s-vm), [Notetrack · регистрация, доставка и продолжение](ENGINE_SYSTEMS_READINESS.md#s-notes), [GAME · сущности и жизненный цикл уровня](ENGINE_SYSTEMS_READINESS.md#s-game), [GAME, CGAME, UI · ABI и syscalls](ENGINE_SYSTEMS_READINESS.md#s-abi).
+
+**Sentient · состояние, команды и память**
+- `gates` `{"F": "++--", "A": "++--", "I": "+---", "V": "+???", "P": "????"}` → `{"F": "++--", "A": "++--", "I": "+---", "V": "++??", "P": "????"}`
+
 ## 0644 · [E0646](native-game-runtime/evidence/iteration-0644/README.md)
 
 В E0645 установлено, что обычное назначение меняет цель Sentient до следующей команды. E0646 воспроизвёл на обеих VM этот порядок, сохранение ячеек при повторе и сброс угла, включая два назначения из одного ожидания. На указанной границе закрыт второй критерий архитектуры Sentient. A вырос с 25 до 50 (+25 п.п.). У scripted учтено прямое чтение Sentient. Штатная интеграция, проверка карты и измерение производительности остаются открытыми.
