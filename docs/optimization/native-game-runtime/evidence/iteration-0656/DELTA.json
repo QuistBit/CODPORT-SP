@@ -1,0 +1,68 @@
+{
+  "src/cgame/cg_cod1_turret_actor.inc": {
+    "candidate": {
+      "bytes": 11657,
+      "sha256": "31507b312301c031786b9dd52b7aebb2ae5bae9127b46eb13e3fd215fd7b4f63"
+    },
+    "control": {
+      "bytes": 10170,
+      "sha256": "a2705c9b1444429da8340e1b75929c7b4a6e267f3cc586018dd82e0ea5291b90"
+    },
+    "edits": [
+      [
+        24,
+        24,
+        "enum { A28_N=34, A28_MAX=1024 };\n",
+        "enum { A28_N=34, A28_MAX=32768 };\n"
+      ],
+      [
+        34,
+        34,
+        "",
+        "/* Observed v29 projections only. Keep the 190 words private to this module. */\nenum {A38_CAP=1024,A38_WORDS=197};\ntypedef struct {unsigned x[A38_WORDS];} A38Row;\nstatic struct {unsigned n,bad,hash[2048];A38Row rows[A38_CAP];} a38;\nstatic void A38Visit(const unsigned*x,const unsigned*w){\n unsigned i,h=A28Mix(A28Mix(x[0],x[1]),x[2])&2047u;\n for(i=0;i<2048;i++,h=(h+1)&2047u){\n  unsigned *p;\n  if(!a38.hash[h]){\n   if(a38.n>=A38_CAP){a38.bad=1;return;}\n   p=a38.rows[a38.n++].x;a38.hash[h]=a38.n;\n   memcpy(p,x,6*sizeof(unsigned));p[6]=1;\n   memcpy(p+7,w,190*sizeof(unsigned));return;\n  }\n  p=a38.rows[a38.hash[h]-1].x;\n  if(p[0]!=x[0]||p[1]!=x[1]||p[2]!=x[2])continue;\n  if(memcmp(p+3,x+3,3*sizeof(unsigned))||memcmp(p+7,w,190*sizeof(unsigned))||p[6]==~0u)a38.bad=1;\n  else p[6]++;\n  return;\n }\n a38.bad=1;\n}\nstatic void A38Flush(void){\n unsigned i,j,part,h=2166136261u;char b[512];\n A28PRINT(\"[A38\" A28SIDE \"] B %u %u\\n\",a28.hi,a28.lo);\n for(i=0;i<a38.n;i++){\n  const unsigned*p=a38.rows[i].x;\n  for(j=0;j<A38_WORDS;j++)h=A28Mix(h,p[j]);\n  for(part=0;part<4;part++){\n   int n=0;b[0]=0;\n   for(j=0;j<7+(part==3?46u:48u);j++){\n    unsigned word=p[j<7?j:48*part+j];\n    int k=snprintf(b+n,sizeof(b)-n,\" %x\",word);\n    if(k<=0||(size_t)k>=sizeof(b)-n){a38.bad=1;break;}\n    n+=k;\n   }\n   A28PRINT(\"[A38\" A28SIDE \"] R %u %u%s\\n\",i+1,part,b);\n  }\n }\n A28PRINT(\"[A38\" A28SIDE \"] E %u %u %u %u %u\\n\",a28.hi,a28.lo,a38.n,a38.bad,h);\n memset(&a38,0,sizeof(a38));\n}\n"
+      ],
+      [
+        37,
+        79,
+        "",
+        " A38Flush();\n"
+      ],
+      [
+        68,
+        111,
+        "",
+        " A38Visit(x,w);\n"
+      ]
+    ]
+  },
+  "src/game/gsc_host/g_cod1_entity_host.c": {
+    "candidate": {
+      "bytes": 133496,
+      "sha256": "4bf071c47835018d3c3bd3e9eef4551a4d7839deee32d0ab084430875a8d2da9"
+    },
+    "control": {
+      "bytes": 132010,
+      "sha256": "18074d789e9875059611a60fc8deb03baaf27c7cda1776fa9c05d5630bb51412"
+    },
+    "edits": [
+      [
+        81,
+        81,
+        "",
+        "/* Observed v29 projections only. Keep the 190 words private to this module. */\nenum {A38_CAP=1024,A38_WORDS=197};\ntypedef struct {unsigned x[A38_WORDS];} A38Row;\nstatic struct {unsigned n,bad,hash[2048];A38Row rows[A38_CAP];} a38;\nstatic void A38Visit(const unsigned*x,const unsigned*w){\n unsigned i,h=A28Mix(A28Mix(x[0],x[1]),x[2])&2047u;\n for(i=0;i<2048;i++,h=(h+1)&2047u){\n  unsigned *p;\n  if(!a38.hash[h]){\n   if(a38.n>=A38_CAP){a38.bad=1;return;}\n   p=a38.rows[a38.n++].x;a38.hash[h]=a38.n;\n   memcpy(p,x,6*sizeof(unsigned));p[6]=1;\n   memcpy(p+7,w,190*sizeof(unsigned));return;\n  }\n  p=a38.rows[a38.hash[h]-1].x;\n  if(p[0]!=x[0]||p[1]!=x[1]||p[2]!=x[2])continue;\n  if(memcmp(p+3,x+3,3*sizeof(unsigned))||memcmp(p+7,w,190*sizeof(unsigned))||p[6]==~0u)a38.bad=1;\n  else p[6]++;\n  return;\n }\n a38.bad=1;\n}\nstatic void A38Flush(void){\n unsigned i,j,part,h=2166136261u;char b[512];\n A28PRINT(\"[A38\" A28SIDE \"] B %u %u\\n\",a28.hi,a28.lo);\n for(i=0;i<a38.n;i++){\n  const unsigned*p=a38.rows[i].x;\n  for(j=0;j<A38_WORDS;j++)h=A28Mix(h,p[j]);\n  for(part=0;part<4;part++){\n   int n=0;b[0]=0;\n   for(j=0;j<7+(part==3?46u:48u);j++){\n    unsigned word=p[j<7?j:48*part+j];\n    int k=snprintf(b+n,sizeof(b)-n,\" %x\",word);\n    if(k<=0||(size_t)k>=sizeof(b)-n){a38.bad=1;break;}\n    n+=k;\n   }\n   A28PRINT(\"[A38\" A28SIDE \"] R %u %u%s\\n\",i+1,part,b);\n  }\n }\n A28PRINT(\"[A38\" A28SIDE \"] E %u %u %u %u %u\\n\",a28.hi,a28.lo,a38.n,a38.bad,h);\n memset(&a38,0,sizeof(a38));\n}\n"
+      ],
+      [
+        84,
+        126,
+        "",
+        " A38Flush();\n"
+      ],
+      [
+        115,
+        158,
+        "",
+        " A38Visit(x,w);\n"
+      ]
+    ]
+  }
+}

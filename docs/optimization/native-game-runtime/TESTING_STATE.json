@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 655,
+  "last_completed_development_iteration": 656,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 591,
+    "completed_iterations_since_anchor": 592,
     "next_full_training_window": [
       70,
       72
@@ -3349,6 +3349,103 @@
       "terms": 19,
       "transition_completed": false
     }
+  },
+  "latest_training_client_observation": {
+    "iteration": 656,
+    "experiment": "E0658",
+    "status": "TRAINING_SEVEN_CLIENT_TRANSITIONS_TRACKED_STAGE_COSTS_BOUNDED",
+    "base": "E0657",
+    "source_set": {
+      "bytes": 254858,
+      "sha256": "80daa633a2ef5313bb4592919dc593716a3cc7344a42388d857096ed8b00d12c"
+    },
+    "observed_source": {
+      "bytes": 254858,
+      "sha256": "46d6a95be57a1209e1898a9e610e5efcdd3e3b368b9679ed98ae3d45555c70b7"
+    },
+    "internal_game": {
+      "bytes": 4655616,
+      "sha256": "ea4a90729cb6e6750c1a9332e34b566993741295a54e07df8a3ac3e05011c18e"
+    },
+    "internal_client": {
+      "bytes": 1239552,
+      "sha256": "da0f12f0fad7740e72bfe12d976b84a76853a1c2bbe3011195de0ef9fe3af719"
+    },
+    "internal_engine": {
+      "bytes": 2094592,
+      "sha256": "ba9da76f41f46e33202ceed1e41fcf36f769672753562d4eb04214a0e95aa7ff"
+    },
+    "abi": [
+      86,
+      61
+    ],
+    "protocol": 61,
+    "evidence": "evidence/iteration-0656/README.md",
+    "active_src_changed": false,
+    "new_live_attempt": true,
+    "full_campaign_attempt": false,
+    "full_training_attempt": false,
+    "stock_objectives": [
+      3,
+      3,
+      3,
+      4
+    ],
+    "actors": 7,
+    "server_rows": 560,
+    "held_targets": 56,
+    "wake_count": 35,
+    "arrival": 108850,
+    "tail": [
+      110750,
+      112350
+    ],
+    "actor_273_restart_observed": false,
+    "client_presentation_accepted": true,
+    "tracked_distinct": 486,
+    "server_unseen": 74,
+    "word_count": 92340,
+    "zero_sign_changes": 7,
+    "tracked_insertions": 501,
+    "tracked_both": 394,
+    "visible_pixels_verified": false,
+    "profile_receipts": {
+      "bucket_vm": 1164,
+      "complete_emission": true,
+      "course_note": 1494,
+      "game_requests_and_span_match": true,
+      "receipts": [
+        {
+          "calls": 11240,
+          "first_tail": 14909,
+          "lane": 0,
+          "receipt": 14914,
+          "rows": 2255,
+          "tail": 5
+        },
+        {
+          "calls": 30288,
+          "first_tail": 14915,
+          "lane": 1,
+          "receipt": 14921,
+          "rows": 3813,
+          "tail": 6
+        },
+        {
+          "calls": 170481,
+          "first_tail": 14922,
+          "lane": 2,
+          "receipt": 14940,
+          "rows": 5033,
+          "tail": 18
+        }
+      ],
+      "selected_bucket": 861,
+      "selected_notify": 1043
+    },
+    "aligned_frame_bins": [],
+    "negative_controls": 608,
+    "next": "Pathfinder at 1150 and natural frames. Separate native_other stages before attributing cost."
   },
   "latest_training_pose_observation": {
     "iteration": 655,

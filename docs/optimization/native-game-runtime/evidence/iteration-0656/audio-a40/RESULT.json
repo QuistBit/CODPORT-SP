@@ -1,0 +1,135 @@
+{
+  "overlay": [
+    {
+      "path": "src/game/g_main.c",
+      "input": "65caad7eb4c1fdfa87eb6b9f423e36c6c05542e61b642b53b41ca260dc76419d",
+      "output": "ef6eaff54a43ae0003c434fae5346d4ef023e6e5100e143570f8c58d7ded5623",
+      "added": 2,
+      "removed": 0
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_frame_profile35.h",
+      "input": "5a6075478cf18419d3442e2e0ea606325f0199c8ea08544c30ca54ec7174c86a",
+      "output": "3fa2e11f65877c0688a90c728ecb4565422ee9b58c83d36fae61188e835dc850",
+      "added": 36,
+      "removed": 0
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_anim_profile31.inc",
+      "input": "7e15c27ab6ce6176c67b559e721a581cf7dfe2c08c03476376bcecd66cd58d1c",
+      "output": "a6cb9f0a69237713a3c7f73de7c253e85ed721b37be4adbb8553db93f5117d18",
+      "added": 47,
+      "removed": 9
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_phase_profile46.h",
+      "input": "f6cb6bb83c044bc05d1a8edf71c006517045dbf648f9130604d467d921a4c456",
+      "output": "dbdcce08c448af9ba0f2d8b0d0009fa67de589bf2d9ec3bfb3d4338e9f995dfe",
+      "added": 1,
+      "removed": 0
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_entity_host.c",
+      "input": "4bf071c47835018d3c3bd3e9eef4551a4d7839deee32d0ab084430875a8d2da9",
+      "output": "12b4d27520497f8c492a46b0d2971a7aa2d3b5fe36244321faf951b907c3ebf1",
+      "added": 1,
+      "removed": 0
+    }
+  ],
+  "inputs": [
+    {
+      "name": "profile39-v2.pyz",
+      "sha256": "1103d7b4a61a0bf198c435f077aba340b47adb94aa9020d4a47d90bffcbeddde"
+    },
+    {
+      "name": "synthetic.txt",
+      "sha256": "a72e0c1d14ab55794fb28afae8207860ea55b4ef82762281f318b38307f4b363"
+    },
+    {
+      "name": "accept.log",
+      "sha256": "1f9a0b51f6b7cf4c8695f3e314efe1cae3f2b9c6de540a6e9794463acb9f6ad6"
+    },
+    {
+      "name": "cod1_anim_profile31.h",
+      "sha256": "d13b8483894505c3047e672bd078a38183e98f9e4ec9c404662b2727d0b26cca"
+    }
+  ],
+  "archive": {
+    "name": "profile40.pyz",
+    "sha256": "0a693e5632c14724ec9072e5fba43d7bfde92c13de82f6925004d5ef82baa929"
+  },
+  "local_executable": {
+    "name": "driver.exe",
+    "sha256": "f1f5db5a1de2d2144ac3c80e5ef1089486e798090454ca68d4a194e649a242ef"
+  },
+  "modes": {
+    "0": 0,
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 0,
+    "5": 0,
+    "6": 0,
+    "7": 0,
+    "9": 0
+  },
+  "metrics": {
+    "synthetic": true,
+    "negative": 212,
+    "receipt": {
+      "complete_emission": true,
+      "receipts": [
+        {
+          "lane": 0,
+          "rows": 15,
+          "calls": 60,
+          "tail": 5,
+          "first_tail": 183,
+          "receipt": 188
+        },
+        {
+          "lane": 1,
+          "rows": 27,
+          "calls": 108,
+          "tail": 9,
+          "first_tail": 189,
+          "receipt": 198
+        },
+        {
+          "lane": 2,
+          "rows": 54,
+          "calls": 207,
+          "tail": 18,
+          "first_tail": 199,
+          "receipt": 217
+        }
+      ],
+      "game_requests_and_span_match": false,
+      "course_note": 3,
+      "selected_notify": 0,
+      "bucket_vm": 12,
+      "selected_bucket": 0
+    },
+    "bytes": 18304,
+    "receipt_bytes": 118,
+    "ledger_bytes": 60,
+    "trials": 12,
+    "pairs": 60000,
+    "baseline_ns": 211.07,
+    "instrumented_ns": 205.44,
+    "paired_ns": [
+      -58.31,
+      -7.76,
+      2.29
+    ]
+  },
+  "live": false,
+  "commands": {
+    "stage": 0,
+    "prepare": 0,
+    "pack": 0,
+    "check2": 0,
+    "gate": 0,
+    "noledger": 2
+  }
+}

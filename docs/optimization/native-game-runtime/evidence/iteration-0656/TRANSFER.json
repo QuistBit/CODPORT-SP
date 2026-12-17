@@ -1,0 +1,123 @@
+{
+  "abi": [
+    86,
+    61
+  ],
+  "checks": {
+    "bucket_calls": 40,
+    "optional_note_loss_undetectable": true,
+    "rejections_or_unaligned": 32,
+    "split": 35,
+    "synthetic": true
+  },
+  "codec": {
+    "object": {
+      "bytes": 142985,
+      "sha256": "994441323011cedbb07cf979062a4415aed7c1a6686199ce9c8fefb5479c0248"
+    },
+    "source": {
+      "bytes": 75901,
+      "sha256": "c11cc36dea0a45e6e4821b2f26d0141df0b783e89556dd9bab0ee4b38b862d38"
+    },
+    "words": 190
+  },
+  "commits": {
+    "A38": "f0466145d9a231f179a6369d26b5a08dbac513f0",
+    "A39": "20b9c7ba4597c8a23b6d97a69e455689b9d49cdf"
+  },
+  "drivers": {
+    "audio-a38/RESULT.json": {
+      "bytes": 22695,
+      "sha256": "7d47e37d3bdebe02e44e6d869948c90de1f5905e2f3b261962f1f8c7b01d0bda"
+    },
+    "audio-a38/SOURCE.json": {
+      "bytes": 304,
+      "sha256": "04015f2a52e032f4d9cc4a35e72afa8443863ad502d0f259c8dd8de03af74347"
+    },
+    "audio-a38/capture.inc": {
+      "bytes": 1457,
+      "sha256": "9ec22d8e1ba962640e98227e816f46ad1c917dce1e3a3f272b41af6478a5633e"
+    },
+    "audio-a38/fixture.py": {
+      "bytes": 3656,
+      "sha256": "4aabc0cd3dea65c8e90ee9aebbed7db25e05bac159f91b46f6d44d22312e60b8"
+    },
+    "audio-a38/main38.py": {
+      "bytes": 1602,
+      "sha256": "a06842d0f33324aa6e6761b4092f04d8ca4c2a0883fbd013d973e05a7dc11a24"
+    },
+    "audio-a38/pack.py": {
+      "bytes": 1587,
+      "sha256": "70fe28ab680fed1beadb0bf941726fddf5935cd7bbe7516ecd9d20b3ff942d3e"
+    },
+    "audio-a38/prepare38.py": {
+      "bytes": 2921,
+      "sha256": "362befc5c3e2e1d52d15d0be1f1829ca40305e7d5a65fa767007af146d10a810"
+    },
+    "audio-a38/single.cmd": {
+      "bytes": 558,
+      "sha256": "77356924b3805b858dcf0897e68e11a3ba85249637621ed6ed43eeae6652912a"
+    },
+    "audio-a38/stage38.py": {
+      "bytes": 1947,
+      "sha256": "eb918be1edc80f8303d5e7c02b1103d83d16aee2782b766be51cf041348c9ca3"
+    },
+    "audio-a38/verify38.py": {
+      "bytes": 6973,
+      "sha256": "518f18f92ec18dc48b30629ad97ec3e1261e06b7b66238aa400dc8cb3698b9a5"
+    },
+    "audio-a38/wire38.py": {
+      "bytes": 4353,
+      "sha256": "139b85702015809de9a4efe677e3283e7db3ca6ef830000404f77e0f88a4959b"
+    },
+    "audio-a39/RESULT.json": {
+      "bytes": 3405,
+      "sha256": "4dfbfbba17c685ea61e34423b62092934d66736c19ae5efa121d8585b99c07a3"
+    },
+    "audio-a39/fixture.py": {
+      "bytes": 3850,
+      "sha256": "47b672fb4f2e9ee31f7a8b4479c23e05d1ef33fa067afa9bcba4b65e3c706eea"
+    },
+    "audio-a39/pack.py": {
+      "bytes": 998,
+      "sha256": "ce4783576c4cfa11c4b84a04aee0831b37ee4527dea5b3dda1de77f957afb554"
+    },
+    "audio-a39/profile39.py": {
+      "bytes": 8766,
+      "sha256": "b89e34978f07cc8da68cbb5b86ed647d645a4089a8c4ab9a365b93506a994ce6"
+    }
+  },
+  "game": {
+    "bytes": 133496,
+    "sha256": "4bf071c47835018d3c3bd3e9eef4551a4d7839deee32d0ab084430875a8d2da9"
+  },
+  "module": {
+    "bytes": 1239552,
+    "sha256": "da0f12f0fad7740e72bfe12d976b84a76853a1c2bbe3011195de0ef9fe3af719"
+  },
+  "previous_rejected": 2,
+  "profile": {
+    "bytes": 70627,
+    "sha256": "1103d7b4a61a0bf198c435f077aba340b47adb94aa9020d4a47d90bffcbeddde"
+  },
+  "readers": {
+    "link38.pyz": {
+      "bytes": 26788,
+      "sha256": "dd411fe04f8fc432c6324fbc534752c583a5f8274ae8221cc402b9aa76c80995"
+    },
+    "training38.pyz": {
+      "bytes": 50756,
+      "sha256": "294801c8eb7d3db8b2952fa530275bcbe9c02ad3acb2b77a5fa3ff75291c1c9f"
+    }
+  },
+  "unchanged": {
+    "WolfSP.exe": {
+      "bytes": 2094592,
+      "sha256": "ba9da76f41f46e33202ceed1e41fcf36f769672753562d4eb04214a0e95aa7ff"
+    },
+    "uix86.dll": {
+      "bytes": 319488,
+      "sha256": "87c73aa06cc5553547a14b779bdfbd0eb10e7bb057c0843cfcd29f31e93bd06f"
+    }
+  }
+}

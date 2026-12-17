@@ -146,9 +146,9 @@
     "period": 10,
     "source": "native-game-runtime/evidence/iteration-0632/readiness.py"
   },
-  "iteration": 655,
-  "experiment": "E0657",
-  "development_count": 591,
+  "iteration": 656,
+  "experiment": "E0658",
+  "development_count": 592,
   "inventory_complete": false,
   "src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
   "evidence": {
@@ -330,7 +330,8 @@
     "E0654": "native-game-runtime/evidence/iteration-0652/README.md",
     "E0655": "native-game-runtime/evidence/iteration-0653/README.md",
     "E0656": "native-game-runtime/evidence/iteration-0654/README.md",
-    "E0657": "native-game-runtime/evidence/iteration-0655/README.md"
+    "E0657": "native-game-runtime/evidence/iteration-0655/README.md",
+    "E0658": "native-game-runtime/evidence/iteration-0656/README.md"
   },
   "groups": {
     "server": {
@@ -500,11 +501,10 @@
           ]
         },
         "V": {
-          "known_weight": 22,
+          "known_weight": 24,
           "missing": [
             "camera",
             "cinematic",
-            "interpolate",
             "localization"
           ],
           "missing_critical": []
@@ -789,14 +789,11 @@
           "missing_critical": []
         },
         "V": {
-          "known_weight": 20,
+          "known_weight": 22,
           "missing": [
-            "look",
-            "pose-client"
+            "look"
           ],
-          "missing_critical": [
-            "pose-client"
-          ]
+          "missing_critical": []
         },
         "P": {
           "known_weight": 0,
@@ -1362,7 +1359,7 @@
           ]
         },
         "V": {
-          "known_weight": 156,
+          "known_weight": 160,
           "missing": [
             "ballistics",
             "camera",
@@ -1370,7 +1367,6 @@
             "config",
             "damage",
             "hearing",
-            "interpolate",
             "legacy-ai",
             "legacy-client",
             "legacy-game",
@@ -1381,7 +1377,6 @@
             "materials",
             "memory",
             "npc-combat",
-            "pose-client",
             "prediction",
             "resources",
             "retire",
@@ -1617,7 +1612,8 @@
         "E0646",
         "E0647",
         "E0648",
-        "E0657"
+        "E0657",
+        "E0658"
       ],
       "gates": {
         "F": "++--",
@@ -1652,7 +1648,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 655,
+      "last_review": 656,
       "scores": {
         "F": 50,
         "A": 50,
@@ -1691,7 +1687,8 @@
         "E0653",
         "E0655",
         "E0656",
-        "E0657"
+        "E0657",
+        "E0658"
       ],
       "gates": {
         "F": "++--",
@@ -1733,7 +1730,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 655,
+      "last_review": 656,
       "scores": {
         "F": 50,
         "A": 50,
@@ -1774,7 +1771,8 @@
         "E0648",
         "E0655",
         "E0656",
-        "E0657"
+        "E0657",
+        "E0658"
       ],
       "gates": {
         "F": "++--",
@@ -1814,7 +1812,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 655,
+      "last_review": 656,
       "scores": {
         "F": 50,
         "A": 25,
@@ -2069,7 +2067,8 @@
         "E0159",
         "E0598",
         "E0607",
-        "E0657"
+        "E0657",
+        "E0658"
       ],
       "gates": {
         "F": "++--",
@@ -2108,7 +2107,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 655,
+      "last_review": 656,
       "scores": {
         "F": 50,
         "A": 25,
@@ -2488,7 +2487,8 @@
         "E0653",
         "E0655",
         "E0656",
-        "E0657"
+        "E0657",
+        "E0658"
       ],
       "gates": {
         "F": "++--",
@@ -2529,7 +2529,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 655,
+      "last_review": 656,
       "scores": {
         "F": 50,
         "A": 25,
@@ -2550,9 +2550,9 @@
         "snapshot",
         "client"
       ],
-      "implemented": "Снимки последовательно меняют положение игрока и признак привязки.",
-      "remaining": "Сопоставить последовательности времени, коррекцию ошибок и стойки.",
-      "blockers": "Открыты точные источники сущностей и интерполяция после смены базы.",
+      "implemented": "Помимо движения игрока проверены соседние роли интерполяции опубликованных поз семи актёров в Training. За 200 кадров сверена 501 подача. Доступны 163 проверки согласованности границ с часами клиента.",
+      "remaining": "Проверить пропуск сетевых снимков, разрывы времени, смену владельца и карты, загрузку, восстановление и все стойки.",
+      "blockers": "Результат по двум соседним кадрам ограничен отмеченными концами интерполяции. В журнале нет полного подтверждения получения всех сообщений и конечного изображения.",
       "sources": [
         "../../src/cgame/cg_snapshot.c",
         "../../src/cgame/cg_predict.c"
@@ -2562,13 +2562,14 @@
         "view",
         "E0154",
         "E0607",
-        "E0657"
+        "E0657",
+        "E0658"
       ],
       "gates": {
         "F": "+---",
         "A": "+---",
         "I": "+???",
-        "V": "+???",
+        "V": "++--",
         "P": "????"
       },
       "basis": {
@@ -2594,20 +2595,21 @@
         "V": [
           "client",
           "view",
-          "E0607"
+          "E0607",
+          "E0658"
         ],
         "P": [
           "budget",
           "perf"
         ]
       },
-      "last_assessment": 632,
-      "last_review": 655,
+      "last_assessment": 656,
+      "last_review": 656,
       "scores": {
         "F": 20,
         "A": 25,
         "I": null,
-        "V": null,
+        "V": 50,
         "P": null
       },
       "readiness": null,
@@ -2636,7 +2638,8 @@
         "E0583",
         "E0598",
         "E0605",
-        "E0657"
+        "E0657",
+        "E0658"
       ],
       "gates": {
         "F": "++--",
@@ -2674,7 +2677,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 655,
+      "last_review": 656,
       "scores": {
         "F": 50,
         "A": 25,
@@ -3045,7 +3048,8 @@
         "E0649",
         "E0655",
         "E0656",
-        "E0657"
+        "E0657",
+        "E0658"
       ],
       "gates": {
         "F": "++--",
@@ -3093,7 +3097,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 655,
+      "last_review": 656,
       "scores": {
         "F": 50,
         "A": 50,
@@ -3239,7 +3243,8 @@
         "E0654",
         "E0655",
         "E0656",
-        "E0657"
+        "E0657",
+        "E0658"
       ],
       "gates": {
         "F": "+---",
@@ -3284,7 +3289,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 655,
+      "last_review": 656,
       "scores": {
         "F": 20,
         "A": 25,
@@ -3341,7 +3346,8 @@
         "E0654",
         "E0655",
         "E0656",
-        "E0657"
+        "E0657",
+        "E0658"
       ],
       "gates": {
         "F": "++--",
@@ -3395,7 +3401,7 @@
         ]
       },
       "last_assessment": 633,
-      "last_review": 655,
+      "last_review": 656,
       "scores": {
         "F": 50,
         "A": 50,
@@ -3897,7 +3903,8 @@
         "E0653",
         "E0655",
         "E0656",
-        "E0657"
+        "E0657",
+        "E0658"
       ],
       "gates": {
         "F": "++--",
@@ -3948,7 +3955,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 655,
+      "last_review": 656,
       "scores": {
         "F": 50,
         "A": 25,
@@ -4344,7 +4351,8 @@
         "E0649",
         "E0650",
         "E0656",
-        "E0657"
+        "E0657",
+        "E0658"
       ],
       "gates": {
         "F": "++--",
@@ -4395,7 +4403,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 655,
+      "last_review": 656,
       "scores": {
         "F": 50,
         "A": 50,
@@ -4432,7 +4440,8 @@
         "E0641",
         "E0642",
         "E0656",
-        "E0657"
+        "E0657",
+        "E0658"
       ],
       "gates": {
         "F": "++--",
@@ -4472,7 +4481,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 655,
+      "last_review": 656,
       "scores": {
         "F": 50,
         "A": 50,
@@ -4512,7 +4521,8 @@
         "E0641",
         "E0642",
         "E0649",
-        "E0657"
+        "E0657",
+        "E0658"
       ],
       "gates": {
         "F": "++--",
@@ -4556,7 +4566,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 655,
+      "last_review": 656,
       "scores": {
         "F": 50,
         "A": 50,
@@ -4602,7 +4612,8 @@
         "E0647",
         "E0648",
         "E0649",
-        "E0657"
+        "E0657",
+        "E0658"
       ],
       "gates": {
         "F": "++--",
@@ -4652,7 +4663,7 @@
         ]
       },
       "last_assessment": 646,
-      "last_review": 655,
+      "last_review": 656,
       "scores": {
         "F": 50,
         "A": 50,
@@ -4768,7 +4779,8 @@
         "E0654",
         "E0655",
         "E0656",
-        "E0657"
+        "E0657",
+        "E0658"
       ],
       "gates": {
         "F": "++--",
@@ -4811,7 +4823,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 655,
+      "last_review": 656,
       "scores": {
         "F": 50,
         "A": 50,
@@ -4921,7 +4933,8 @@
         "E0654",
         "E0655",
         "E0656",
-        "E0657"
+        "E0657",
+        "E0658"
       ],
       "gates": {
         "F": "++--",
@@ -4963,7 +4976,7 @@
         ]
       },
       "last_assessment": 653,
-      "last_review": 655,
+      "last_review": 656,
       "scores": {
         "F": 50,
         "A": 50,
@@ -5113,7 +5126,8 @@
         "E0646",
         "E0647",
         "E0649",
-        "E0657"
+        "E0657",
+        "E0658"
       ],
       "gates": {
         "F": "++--",
@@ -5160,7 +5174,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 655,
+      "last_review": 656,
       "scores": {
         "F": 50,
         "A": 50,
@@ -5184,7 +5198,7 @@
       ],
       "implemented": "В Training измерены последовательные клипы 229, 273 и 276 у каждого из семи курсантов. Тридцать, семнадцать и тридцать четыре отсчёта возрастают без перезапуска фазы. Все 28 команд UPDATE_PRONE обрабатывают оба листа 282/284 без сброса.",
       "remaining": "Дополнить проверку сопоставлением с оригинальным движением на карте, видимостью и графиком кадров клиента, а также другими стойками, прерыванием и продолжением после загрузки.",
-      "blockers": "Серверные переходы разделены, представление не принято. Запись клиента остановилась на 1024 строках, у семи первых ключей различается хеш полной позы.",
+      "blockers": "На сервере переходы 229 и 273 различаются. Их пересечение также прослежено в двух смежных кадрах у клиента. Требуются видимое сопоставление с оригиналом и проверка прочих переходов стоек.",
       "sources": [
         "../../src/game/bg_cod1_actor_prone14.h",
         "../../src/game/gsc_host/g_cod1_actor_active_prone.inc"
@@ -5195,7 +5209,8 @@
         "E0491",
         "E0597",
         "E0598",
-        "E0657"
+        "E0657",
+        "E0658"
       ],
       "gates": {
         "F": "+---",
@@ -5238,7 +5253,7 @@
         ]
       },
       "last_assessment": 655,
-      "last_review": 655,
+      "last_review": 656,
       "scores": {
         "F": 20,
         "A": 25,
@@ -5260,9 +5275,9 @@
         "snapshot",
         "dobj"
       ],
-      "implemented": "Есть чтение опубликованной позы и клиентская отрисовка персонажей.",
-      "remaining": "Проверить все источники и поколения, часы, кости и видимый restart на одинаковом тике.",
-      "blockers": "В E0657 подтверждены суммы работы CG_AddPacketEntities, 12 288 полных выборок скелета и 10 548 смешиваний. A28C отвергнута. Проверить обе стороны и точную передачу 190 слов до вывода о показе.",
+      "implemented": "В Training одной публикации начала 273 соответствуют следующие друг за другом роли следующей и текущей позы у всех семи актёров. Измерена клиентская подача по 21 началу, известны пределы стоимости построения скелета.",
+      "remaining": "Сопоставить позу и все источники костей на другой карте, после восстановления и повторного входа. Проверить видимость и кадры с заменой модели.",
+      "blockers": "На измеренном участке 74 из 560 ключей не имеют клиентской отметки. Для каждой подачи неизвестно точное число построений. Достижение экрана и соответствие оригинальной картинке не проверены.",
       "sources": [
         "../../src/cgame/cg_cod1_source_pose.inc",
         "../../src/cgame/cg_cod1_shared_pose.inc"
@@ -5272,13 +5287,14 @@
         "actors",
         "E0499",
         "E0598",
-        "E0657"
+        "E0657",
+        "E0658"
       ],
       "gates": {
         "F": "+---",
         "A": "+---",
         "I": "+---",
-        "V": "+???",
+        "V": "++--",
         "P": "????"
       },
       "basis": {
@@ -5303,20 +5319,21 @@
         ],
         "V": [
           "view",
-          "E0598"
+          "E0598",
+          "E0658"
         ],
         "P": [
           "budget",
           "perf"
         ]
       },
-      "last_assessment": 632,
-      "last_review": 655,
+      "last_assessment": 656,
+      "last_review": 656,
       "scores": {
         "F": 20,
         "A": 25,
         "I": 20,
-        "V": null,
+        "V": 50,
         "P": null
       },
       "readiness": null,
@@ -5483,7 +5500,8 @@
       "evidence": [
         "renderer",
         "E0062",
-        "view"
+        "view",
+        "E0658"
       ],
       "gates": {
         "F": "++--",
@@ -5520,7 +5538,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 632,
+      "last_review": 656,
       "scores": {
         "F": 50,
         "A": 25,
@@ -7014,7 +7032,8 @@
         "E0338",
         "E0598",
         "E0607",
-        "E0657"
+        "E0657",
+        "E0658"
       ],
       "gates": {
         "F": "++--",
@@ -7051,7 +7070,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 655,
+      "last_review": 656,
       "scores": {
         "F": 50,
         "A": 25,
@@ -7851,7 +7870,7 @@
           ]
         },
         "V": {
-          "known_weight": 156,
+          "known_weight": 160,
           "missing": [
             "ballistics",
             "camera",
@@ -7859,7 +7878,6 @@
             "config",
             "damage",
             "hearing",
-            "interpolate",
             "lighting",
             "localization",
             "lod",
@@ -7867,7 +7885,6 @@
             "materials",
             "memory",
             "npc-combat",
-            "pose-client",
             "prediction",
             "resources",
             "retire",
@@ -8184,7 +8201,7 @@
           ]
         },
         "V": {
-          "known_weight": 156,
+          "known_weight": 160,
           "missing": [
             "ballistics",
             "camera",
@@ -8192,7 +8209,6 @@
             "config",
             "damage",
             "hearing",
-            "interpolate",
             "legacy-ai",
             "legacy-client",
             "legacy-game",
@@ -8203,7 +8219,6 @@
             "materials",
             "memory",
             "npc-combat",
-            "pose-client",
             "prediction",
             "resources",
             "retire",
@@ -9545,6 +9560,105 @@
               "A": "+---",
               "I": "+---",
               "V": "+---",
+              "P": "????"
+            },
+            {
+              "F": "+---",
+              "A": "+---",
+              "I": "+---",
+              "V": "++--",
+              "P": "????"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "iteration": 656,
+      "experiment": "E0658",
+      "affected": [
+        "game",
+        "server",
+        "abi",
+        "actor",
+        "think",
+        "state",
+        "motion",
+        "vm",
+        "scheduler",
+        "events",
+        "natives",
+        "xanim",
+        "dobj",
+        "notes",
+        "prone",
+        "pose-client",
+        "cgame",
+        "snapshot",
+        "interpolate",
+        "input",
+        "objectives",
+        "render"
+      ],
+      "reason": "По записям Training у семи актёров прослежены появление каждой из 21 начальной фазы, парные роли 273, нарастающие фазы и подача поз. V позы клиента и интерполяции впервые получает проверяемую оценку 50 за один участок. Для второй карты и повторного запуска эквивалентной записи нет. 32 стадии наблюдались с дополнительным выводом. Быстродействие в штатной среде и видимость не оценивались.",
+      "changes": {
+        "interpolate": {
+          "scores": [
+            {
+              "F": 20,
+              "A": 25,
+              "I": null,
+              "V": null,
+              "P": null
+            },
+            {
+              "F": 20,
+              "A": 25,
+              "I": null,
+              "V": 50,
+              "P": null
+            }
+          ],
+          "gates": [
+            {
+              "F": "+---",
+              "A": "+---",
+              "I": "+???",
+              "V": "+???",
+              "P": "????"
+            },
+            {
+              "F": "+---",
+              "A": "+---",
+              "I": "+???",
+              "V": "++--",
+              "P": "????"
+            }
+          ]
+        },
+        "pose-client": {
+          "scores": [
+            {
+              "F": 20,
+              "A": 25,
+              "I": 20,
+              "V": null,
+              "P": null
+            },
+            {
+              "F": 20,
+              "A": 25,
+              "I": 20,
+              "V": 50,
+              "P": null
+            }
+          ],
+          "gates": [
+            {
+              "F": "+---",
+              "A": "+---",
+              "I": "+---",
+              "V": "+???",
               "P": "????"
             },
             {

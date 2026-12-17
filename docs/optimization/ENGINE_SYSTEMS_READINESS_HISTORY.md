@@ -4,6 +4,20 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0656 · [E0658](native-game-runtime/evidence/iteration-0656/README.md)
+
+По записям Training у семи актёров прослежены появление каждой из 21 начальной фазы, парные роли 273, нарастающие фазы и подача поз. V позы клиента и интерполяции впервые получает проверяемую оценку 50 за один участок. Для второй карты и повторного запуска эквивалентной записи нет. 32 стадии наблюдались с дополнительным выводом. Быстродействие в штатной среде и видимость не оценивались.
+
+Затронуты в технической работе — [GAME · сущности и жизненный цикл уровня](ENGINE_SYSTEMS_READINESS.md#s-game), [Серверный кадр и планировщик GAME](ENGINE_SYSTEMS_READINESS.md#s-server), [GAME, CGAME, UI · ABI и syscalls](ENGINE_SYSTEMS_READINESS.md#s-abi), [Actor · создание, привязка и INIT](ENGINE_SYSTEMS_READINESS.md#s-actor), [NPC AI · Think и порядок обработки](ENGINE_SYSTEMS_READINESS.md#s-think), [NPC AI · стек состояний и контроллеры](ENGINE_SYSTEMS_READINESS.md#s-state), [Передвижение и физика NPC](ENGINE_SYSTEMS_READINESS.md#s-motion), [GSC VM · задачи и кадры вызова](ENGINE_SYSTEMS_READINESS.md#s-vm), [GSC · R237, ожидания и продолжение кадра](ENGINE_SYSTEMS_READINESS.md#s-scheduler), [GSC · notify, waittill, endon и полезная нагрузка](ENGINE_SYSTEMS_READINESS.md#s-events), [GSC · встроенные методы и поля объектов](ENGINE_SYSTEMS_READINESS.md#s-natives), [XAnim · банк, дерево и часы](ENGINE_SYSTEMS_READINESS.md#s-xanim), [DObj · скелет, кости и теги](ENGINE_SYSTEMS_READINESS.md#s-dobj), [Notetrack · регистрация, доставка и продолжение](ENGINE_SYSTEMS_READINESS.md#s-notes), [Стойки NPC, root motion и переход в prone](ENGINE_SYSTEMS_READINESS.md#s-prone), [Клиентская поза и синхронизация анимации](ENGINE_SYSTEMS_READINESS.md#s-pose-client), [CGAME · кадр и построение сцены](ENGINE_SYSTEMS_READINESS.md#s-cgame), [Серверные snapshots и передача состояния](ENGINE_SYSTEMS_READINESS.md#s-snapshot), [CGAME · интерполяция и prediction](ENGINE_SYSTEMS_READINESS.md#s-interpolate), [Windows, клавиатура, мышь и usercmd](ENGINE_SYSTEMS_READINESS.md#s-input), [Цели миссии и сценарное продвижение](ENGINE_SYSTEMS_READINESS.md#s-objectives), [Рендеринг · сцена и геометрия мира](ENGINE_SYSTEMS_READINESS.md#s-render).
+
+**CGAME · интерполяция и prediction**
+- `scores` `{"F": 20, "A": 25, "I": null, "V": null, "P": null}` → `{"F": 20, "A": 25, "I": null, "V": 50, "P": null}`
+- `gates` `{"F": "+---", "A": "+---", "I": "+???", "V": "+???", "P": "????"}` → `{"F": "+---", "A": "+---", "I": "+???", "V": "++--", "P": "????"}`
+
+**Клиентская поза и синхронизация анимации**
+- `scores` `{"F": 20, "A": 25, "I": 20, "V": null, "P": null}` → `{"F": 20, "A": 25, "I": 20, "V": 50, "P": null}`
+- `gates` `{"F": "+---", "A": "+---", "I": "+---", "V": "+???", "P": "????"}` → `{"F": "+---", "A": "+---", "I": "+---", "V": "++--", "P": "????"}`
+
 ## 0655 · [E0657](native-game-runtime/evidence/iteration-0655/README.md)
 
 В Training по 17 последовательных публикаций 273 после 30 публикаций 229 у каждого из семи курсантов. Связаны серверный вызов, пробуждение в VM, обе фазы стоп и выход в снимок. V стоек 20 → 50 за прослеженную серверную цепочку. Переполнение A28C оставляет отображение открытым. Результат не устанавливает ускорение.
