@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 627,
+  "last_completed_development_iteration": 628,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 563,
+    "completed_iterations_since_anchor": 564,
     "next_full_training_window": [
       70,
       72
@@ -1461,6 +1461,301 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_actor_contacts": {
+    "iteration": 628,
+    "experiment": "E0630",
+    "status": "MAP_CONTROLLER_DAMAGE_TOUCH_TESTED",
+    "evidence": "evidence/iteration-0628/README.md",
+    "base": "E0627",
+    "live_origin": "E0628",
+    "source_set": {
+      "bytes": 254042,
+      "sha256": "02096537c7f14fbd5a5f9cbed6ccef7a1bfee3546a98300d826de1a8b4ded676"
+    },
+    "components": {
+      "asan": {
+        "binary": {
+          "bytes": 7412736,
+          "sha256": "02d3d832270d1b1d237bde53772095bef58a2a8949079d3e567d29b751d442e3"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 7,
+          "C4102": 2070,
+          "C4405": 1,
+          "C4731": 2,
+          "C5073": 2,
+          "C5287": 1
+        },
+        "calls": 485,
+        "compile": {
+          "bytes": 663223,
+          "sha256": "060a3bef84f82a209c8a7908f8279cb0cfd0124c093eab570eff109d5db10630"
+        },
+        "contacts": {
+          "bytes": 328913,
+          "sha256": "72d6bd7f34ffa64ec6af79504be00ecbda1402e9666da6571b6c0842226fa0c8"
+        },
+        "count": 896,
+        "inputs": {
+          "bytes": 145648,
+          "sha256": "e5e2f1c012a66c825a21642ee8b42e7a7789dd7349e29a5cbfef98ed54e15433"
+        },
+        "objects": {
+          "cm_trace.obj": {
+            "bytes": 107637,
+            "sha256": "4902b3b271490b0d56ac21a319ab5f07ad04459d95996af19fb09966ae806336"
+          },
+          "geometry.obj": {
+            "bytes": 21644,
+            "sha256": "f1dc3b8182f5779673949b2beb0f4c0f664379eccaa6b9f995dccbc87d0118b7"
+          },
+          "gsc_fixture.obj": {
+            "bytes": 6878262,
+            "sha256": "c6332428b122f9dfe62967254b3e1aae48e99797f439c3f550a40f9a8b1c11fb"
+          },
+          "gsc_session.obj": {
+            "bytes": 2929261,
+            "sha256": "cb045d83902a577e9a5c4d7fc2c56b559c17b9ecb7429f16aa45caca38f6f14e"
+          },
+          "map.obj": {
+            "bytes": 211557,
+            "sha256": "d67fd14c5cc9738541cec7e6d97b50ac50d613d0f9b7568928c3edb2aebe3abd"
+          },
+          "native.obj": {
+            "bytes": 916,
+            "sha256": "af250ccd74010f1990d186cc35d32fdf0ec5ecf64a85feda19e2750530b5e5a5"
+          },
+          "probe.obj": {
+            "bytes": 9934327,
+            "sha256": "f387b4faeeffc27b27e4bc8cacfa6157bf3063d97fde11b53da87f094fd70f8d"
+          },
+          "row.obj": {
+            "bytes": 2291815,
+            "sha256": "179f85b2a39cef15f70ca906ff505f83fc79811591a4c9cbe5a06daf254b2456"
+          },
+          "touch_cm.obj": {
+            "bytes": 54553,
+            "sha256": "e65d0e77795ee4735efacd54ec9d123b234f7382f9fdc137d071057317a5fb27"
+          },
+          "trigger.obj": {
+            "bytes": 233816,
+            "sha256": "879cec31ac17f0520d1bb32a930c140adaa547e55f0a6f7ee9603462a08c46b5"
+          },
+          "v59_narrow.obj": {
+            "bytes": 77048,
+            "sha256": "0e1d85fafcfd0fae6ba1460cac8a7e78d3da32a79f3896f4a1693d74b376aad6"
+          },
+          "v59_query.obj": {
+            "bytes": 188758,
+            "sha256": "db24bd8788db6428e5dce585db50ec46fa76ab7d3cec3bcab90b4d13fb98062a"
+          },
+          "world.obj": {
+            "bytes": 413965,
+            "sha256": "1883cf519111f62fb1e9d55da18cddf6045e0e36d0bef42cfbd99eb2acb9cf88"
+          }
+        },
+        "output": {
+          "bytes": 881285,
+          "sha256": "6915f70a1b75defbe8b595a0e7f3eedd216df45f4951a3e68f7a5dfdf147d568"
+        },
+        "prior": {
+          "bytes": 552356,
+          "sha256": "c58652fc144e2233e361fba84cf21387e8bc71d5dc48c3feb90e5dcedfead643"
+        },
+        "vm_frames": 4098,
+        "warnings": 2086
+      },
+      "plain": {
+        "binary": {
+          "bytes": 4897792,
+          "sha256": "7a76977ac84812c1dfe5c734164d440f502f4f2a3623119bd1168b6df5ac7224"
+        },
+        "by_code": {
+          "C4005": 1,
+          "C4090": 2,
+          "C4101": 7,
+          "C4102": 2070,
+          "C4405": 1,
+          "C5287": 1
+        },
+        "calls": 485,
+        "compile": {
+          "bytes": 661303,
+          "sha256": "016882a692bf80d3c72ea922ecb8df0ad45656178e6f06a91cf2bb46addea67d"
+        },
+        "contacts": {
+          "bytes": 328913,
+          "sha256": "72d6bd7f34ffa64ec6af79504be00ecbda1402e9666da6571b6c0842226fa0c8"
+        },
+        "count": 896,
+        "inputs": {
+          "bytes": 145648,
+          "sha256": "e5e2f1c012a66c825a21642ee8b42e7a7789dd7349e29a5cbfef98ed54e15433"
+        },
+        "objects": {
+          "cm_trace.obj": {
+            "bytes": 30464,
+            "sha256": "03f6afcc57ad2a0ae78757a3ff66b340f9c0d09a4c4917b62c03e83efcb032aa"
+          },
+          "geometry.obj": {
+            "bytes": 5148,
+            "sha256": "257b8c5aafe463dcce5b1854602179e7008cbacf43900881e5798b4e26937095"
+          },
+          "gsc_fixture.obj": {
+            "bytes": 2045324,
+            "sha256": "f5d203c881e351cbc80f9a42e8fd8819e4d2929ca053039ba6bdc6f8053ca68b"
+          },
+          "gsc_session.obj": {
+            "bytes": 907515,
+            "sha256": "924ccc9e8d5f1b6141f3722437b848f783964a240241fe8ecf1c1fdb066f5c5f"
+          },
+          "map.obj": {
+            "bytes": 63822,
+            "sha256": "905a2d86d2a8649d40d1c8f96482678924fc7d66ceb649769e5c73378ffc5174"
+          },
+          "native.obj": {
+            "bytes": 916,
+            "sha256": "acb804c99fd0d5f82ab7e65f132725142d4c2cd225cd4b51d2acf9f1adbe6d30"
+          },
+          "probe.obj": {
+            "bytes": 3390981,
+            "sha256": "f0000dc2905090bca167d03cb7d7ed005d659be6eb4255d2fc4fe3e6f8bd25b5"
+          },
+          "row.obj": {
+            "bytes": 711734,
+            "sha256": "d527055ab0ba0baad17cfac198498cb536e36988d6d32497d45dddd32236dbeb"
+          },
+          "touch_cm.obj": {
+            "bytes": 13813,
+            "sha256": "fff4e81b2820ed9100b9e53bcc2ca348cd1f1daf5769051806799c0abd83ffbf"
+          },
+          "trigger.obj": {
+            "bytes": 66885,
+            "sha256": "0d38099412461d991fe99df3a496a0d37603277e9cf4bb739e6128004b4c60f7"
+          },
+          "v59_narrow.obj": {
+            "bytes": 18933,
+            "sha256": "100fec130974aadcc2a6d7a850aaa37660ac8bc85c51cecad1d13adcc3cb5b88"
+          },
+          "v59_query.obj": {
+            "bytes": 51284,
+            "sha256": "a4e5dc9aed4e3da49482456adbb6031ee1187683438732f9144e15a85e7c173f"
+          },
+          "world.obj": {
+            "bytes": 130891,
+            "sha256": "514f408111eb078e0f1e58cae5f146bbad316323c6c8a393fdab858cc0f68a86"
+          }
+        },
+        "output": {
+          "bytes": 881285,
+          "sha256": "6915f70a1b75defbe8b595a0e7f3eedd216df45f4951a3e68f7a5dfdf147d568"
+        },
+        "prior": {
+          "bytes": 552356,
+          "sha256": "c58652fc144e2233e361fba84cf21387e8bc71d5dc48c3feb90e5dcedfead643"
+        },
+        "vm_frames": 4098,
+        "warnings": 2082
+      }
+    },
+    "observed": {
+      "clips_digest": {
+        "bytes": 62009,
+        "sha256": "39e04cf7c2fead1dd0011164b7a54634d43b90a5d571c8ee4d82e83d9739ed30"
+      },
+      "contacts": {
+        "checks": 320,
+        "frames": 454,
+        "hits": 240,
+        "interrupted": 4,
+        "misses": 80,
+        "negative": 36,
+        "negative_checks": 32,
+        "observed": 160,
+        "pairs": 240,
+        "positive": 160,
+        "post": 4,
+        "rejections": 2976,
+        "replacements": 6,
+        "unused": 160,
+        "visits": 5868
+      },
+      "live_attempt": false,
+      "live_game_clock_measured": false,
+      "owners": [
+        "placed"
+      ],
+      "prior_frames": 3644,
+      "prior_sessions": 289,
+      "sessions_per_binary": 485,
+      "vm_frames": 4098,
+      "world_sources": {
+        "src/qcommon/vm.c": {
+          "bytes": 21159,
+          "sha256": "74309f90f35e329d7b0e64a8c39da4f56bf7bc3642c15c9b962af319d5c43c90"
+        },
+        "src/server/sv_cod1_actor_model_apply.inc": {
+          "bytes": 17038,
+          "sha256": "5c59124c43bece5b5189d5621ab972554f1b0ea89eec062e73eb5586cfeac4b9"
+        },
+        "src/server/sv_cod1_dobj.inc": {
+          "bytes": 32272,
+          "sha256": "6355cd1af080a23a63bda2fa18feb3f8ac50cfb2a6d1296714761f85ef1a780e"
+        },
+        "src/server/sv_cod1_dobj_query.inc": {
+          "bytes": 12725,
+          "sha256": "b62886a55bf8d16a247fe37313f4e11bbea9b0233dda81b8c09598b3c65219a0"
+        },
+        "src/server/sv_cod1_precache.inc": {
+          "bytes": 7930,
+          "sha256": "6741ccbed00258440f86cf4535cb27df02836da7f578cb1a433124ac640ed4bf"
+        },
+        "src/server/sv_cod1_spatial.inc": {
+          "bytes": 28324,
+          "sha256": "c30fc95ec114ae281a1a65b08d773d0b989fb78aba000bb9a0d524d182771987"
+        },
+        "src/server/sv_game.c": {
+          "bytes": 41810,
+          "sha256": "3e517e6cada38410b609c721ad850b030a72e0cad6a7beaa0ad124ff8ace0634"
+        },
+        "src/server/sv_world.c": {
+          "bytes": 23456,
+          "sha256": "00602e0ad70f9f94315d49c810cb8c1ee345501ba7e92561f7d08433d6fcfef3"
+        }
+      }
+    },
+    "internal_game": {
+      "bytes": 4614656,
+      "sha256": "dc0260afbad39866f944592e223d4ebd4342e0a189e0a57d0c6f90cdc2358b22"
+    },
+    "abi": [
+      86,
+      61
+    ],
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53906,
+        "sha256": "d9a21d49914cb041b226c0cd4d3f22ec18c6cde85a3df5b4ef0ab529aa1ceb13"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53906,
+        "sha256": "d9a21d49914cb041b226c0cd4d3f22ec18c6cde85a3df5b4ef0ab529aa1ceb13"
+      }
+    },
+    "reuse": "Five rebuilt GAME units, 55 paired objects from E0626. Same ABI and protocol. Two new 13-unit probes and two shape controls.",
+    "controlled": "485 sessions and 4098 VM frames per build. 289 old sessions exact. The new cohort includes 240 successful contacts, 80 misses, 160 waiter returns and 36 interrupted attempts. 7905 additional pairs agree with the original engine.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": false,
+    "pathfinder_main": false,
+    "next": "Verify the matched game at the first state 9 contact. Identify the real brush and next stopping point."
   },
   "latest_damage_capsule": {
     "iteration": 627,

@@ -1,0 +1,117 @@
+{
+ "new": [
+  "src/game/g_cod1_contact_damage.inc",
+  "src/game/cod1_gsc/gsc_vm_map_touch.inc",
+  "src/game/gsc_host/g_cod1_actor_map_touch.inc"
+ ],
+ "edits": {
+  "src/game/g_cod1_contact_world.h": [
+   [
+    "/* Private to GAME. The synchronous query grants only a completed empty\n * pair. A match needs the full touch path before this tail may publish. */",
+    "/* GAME-only. Only a genuine controller can deliver touch. The older\n * entry still proves an empty pair and never sends notifications. */\ntypedef int(*C1CWNotify)(void*,const GscEntityRef*,int(*)(void*),void*);\nint G_Cod1MapActorContacts(const cod1ActorLease_t*,unsigned,int(*)(void*),void*,C1CWNotify);"
+   ]
+  ],
+  "src/game/g_cod1_contact_world.inc": [
+   [
+    " C1NWRow rows[MAX_GENTITIES];",
+    " void*pending;\n C1NWRow rows[MAX_GENTITIES];"
+   ],
+   [
+    "  if(mask&&!(v->nativeContents&mask))continue;",
+    "  /* CS_Contents consults registered actor contents but sees the physical\n   * mask for a damage brush. The native mask is handled separately. */\n  unsigned contents=v->kind==25?(unsigned)v->shape.contents:v->nativeContents;\n  if(mask&&!(contents&mask))continue;"
+   ],
+   [
+    "int G_Cod1MapEmptyContacts(const cod1ActorLease_t*lease,unsigned team,int(*current)(void*),void*ctx){",
+    "#include \"g_cod1_contact_damage.inc\"\nstatic int Cod1ContactAreas(const cod1ActorLease_t*lease,unsigned team,int(*current)(void*),void*ctx,C1CWNotify notify){\n const C1NWRow*damage=NULL;\n int narrow=1;"
+   ],
+   [
+    "  if(memcmp(&q,&expected,sizeof(q))||current(ctx)!=1||!Cod1ContactSweep(w,0)||\n     status!=COD1_SPATIAL_OK||!Cod1ContactListed(w,n,slots,expected.contentsMask)||n)goto done;",
+    "  if(memcmp(&q,&expected,sizeof(q))||current(ctx)!=1||!Cod1ContactSweep(w,0)||\n     status!=COD1_SPATIAL_OK||!Cod1ContactListed(w,n,slots,expected.contentsMask)||n)goto done;\n  if(!pass){\n   for(i=0;i<w->used;i++){\n    const C1NWRow*v=w->rows+i;\n    if(v->nativeContents&0x800000u)goto done;\n    if(!(v->nativeContents&w->teamMask))continue;\n    if(!notify||damage||v->kind!=25)goto done;\n    damage=v;\n   }\n   if(damage&&!(narrow=Cod1ContactCapsule(w,damage,current,ctx,notify)))goto done;\n  }else if(damage&&!Cod1ContactDamage(damage))goto done;"
+   ],
+   [
+    " w->used=0;w->busy=0;return ok;\n}",
+    " w->used=0;w->busy=0;return ok;\n}\nint G_Cod1MapEmptyContacts(const cod1ActorLease_t*lease,unsigned team,int(*current)(void*),void*ctx){\n return Cod1ContactAreas(lease,team,current,ctx,NULL);\n}\nint G_Cod1MapActorContacts(const cod1ActorLease_t*lease,unsigned team,int(*current)(void*),void*ctx,C1CWNotify notify){\n return notify?Cod1ContactAreas(lease,team,current,ctx,notify):0;\n}"
+   ],
+   [
+    " ok=1;\ndone:",
+    " ok=narrow;\ndone:"
+   ]
+  ],
+  "src/game/gsc_host/foley_state9_tail.inc": [
+   [
+    "#include \"../g_cod1_contact_world.h\"",
+    "#include \"../g_cod1_contact_world.h\"\n#include \"g_cod1_actor_map_touch.inc\""
+   ],
+   [
+    " GscEntityRef hit={0};",
+    " GscEntityRef hit={0};\n int contacts=0;"
+   ],
+   [
+    "!(o->map.bank.program?G_Cod1MapEmptyContacts(&o->lease,team,ActorControllerCurrent,o):ActorState9Contacts(o,team,&hit))",
+    "!(contacts=o->map.bank.program?G_Cod1MapActorContacts(&o->lease,team,ActorControllerCurrent,o,ActorMapTouchSend):ActorState9Contacts(o,team,&hit))"
+   ],
+   [
+    " return hit.epoch?C1_STATE9_TOWER_CONTACT_RETURNED:C1_STATE9_EMPTY_CONTACT_RETURNED;",
+    " if(o->map.bank.program&&contacts==2)return C1_STATE9_MAP_TOUCH_RETURNED;\n return hit.epoch?C1_STATE9_TOWER_CONTACT_RETURNED:C1_STATE9_EMPTY_CONTACT_RETURNED;"
+   ]
+  ],
+  "src/game/cod1_gsc/gsc_session_map_update.inc": [
+   [
+    "void*token,int claim,uint64_t selection){",
+    "void*token,int claim,uint64_t selection,\n int(*touchOwned)(const GscEntityRef*,uint64_t,int,\n    const GscEntityRef*,int(*)(void*),void*)){"
+   ],
+   [
+    " if(claim)l->taken=1;\n return 1;\n}",
+    " if(!touchOwned)return 0;\n if(claim){l->taken=1;l->touchOwned=touchOwned;}\n else if(l->touchOwned!=touchOwned)return 0;\n return 1;\n}\nextern int R243MapTouch(GscRuntime*,const GscActorControllerRequest*,int(*)(void*),void*,\n uint64_t,const GscEntityRef*,int(*)(void*),void*);\nint MapSessionControllerTouch(const GscActorControllerRequest*q,int(*current)(void*),void*token,\n uint64_t selection,const GscEntityRef*brush,int(*world)(void*),void*contact){\n SessionControllerLease*l=sessionMapUpdate;\n const SessionMapControllerCall*c=sessionMapControllerCall;\n if(!q||!l||l->checking||!l->mapped||!l->taken||!c||c!=l->map||!c->s||\n    c->s->r243_source_controller||sessionMapStep||sessionMapSelector||session_active_start||\n    !c->s->event_payloads_enabled||q!=l->forwardedQ||l->forwardedApi||l->originalApi||\n    current!=session_map_update_current||(uintptr_t)token!=sessionMapUpdateToken||\n    !session_controller_scope(l)||\n    !l->touchOwned||!l->touchOwned(&q->entity,q->actor_serial,q->now_ms,brush,world,contact))return 0;\n return R243MapTouch(c->r,l->originalQ,l->base.current,l->base.context,selection,brush,world,contact)&&\n    l==sessionMapUpdate&&c==sessionMapControllerCall&&session_controller_scope(l);\n}"
+   ]
+  ],
+  "src/game/cod1_gsc/gsc_vm_r243_controller_driver.inc": [
+   [
+    " R243ControllerMainOwner*updating;R243ControllerMainOwner updateSeal;",
+    " R243ControllerMainOwner*updating;R243ControllerMainOwner updateSeal;\n int contact;"
+   ],
+   [
+    "#include \"gsc_vm_map_update.inc\"",
+    "#include \"gsc_vm_map_update.inc\"\n#include \"gsc_vm_map_touch.inc\""
+   ],
+   [
+    "if(capture->updating!=owner||memcmp(owner,&capture->updateSeal,sizeof(*owner)))i=0;",
+    "if(capture->updating!=owner||capture->contact==1||memcmp(owner,&capture->updateSeal,sizeof(*owner)))i=0;"
+   ],
+   [
+    "frontier!=C1_STATE9_TOWER_CONTACT_RETURNED)||",
+    "frontier!=C1_STATE9_TOWER_CONTACT_RETURNED&&frontier!=C1_STATE9_MAP_TOUCH_RETURNED)||\n    ((frontier==C1_STATE9_MAP_TOUCH_RETURNED)!=(capture->contact==2))||"
+   ],
+   [
+    "||frontier==C1_STATE9_TOWER_CONTACT_RETURNED;",
+    "||frontier==C1_STATE9_TOWER_CONTACT_RETURNED||frontier==C1_STATE9_MAP_TOUCH_RETURNED;"
+   ]
+  ],
+  "src/game/state9_result.h": [
+   [
+    "#define C1_STATE9_TOWER_CONTACT_RETURNED 4",
+    "#define C1_STATE9_TOWER_CONTACT_RETURNED 4\n\n#define C1_STATE9_MAP_TOUCH_RETURNED 5"
+   ]
+  ],
+  "src/game/cod1_gsc/gsc_session_r243_controller.inc": [
+   [
+    " int mapped,taken;const SessionMapControllerCall*map;",
+    " int mapped,taken;const SessionMapControllerCall*map;\n int(*touchOwned)(const GscEntityRef*,uint64_t,int,\n    const GscEntityRef*,int(*)(void*),void*);"
+   ]
+  ],
+  "src/game/gsc_host/g_cod1_map_controller_update.inc": [
+   [
+    "extern int MapSessionControllerUpdate(",
+    "extern int G_Cod1MapTouchOwned(const GscEntityRef*,uint64_t,int,\n    const GscEntityRef*,int(*)(void*),void*);\nextern int MapSessionControllerUpdate("
+   ],
+   [
+    "void*,int,uint64_t);",
+    "void*,int,uint64_t,\n int(*)(const GscEntityRef*,uint64_t,int,\n    const GscEntityRef*,int(*)(void*),void*));"
+   ],
+   [
+    "host,q,current,token,claim,selection);",
+    "host,q,current,token,claim,selection,G_Cod1MapTouchOwned);"
+   ]
+  ]
+ }
+}
