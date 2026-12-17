@@ -1,5 +1,7 @@
 # Задачи Native NPC & AI Architecture Restoration
 
+**После E0637.** Сверить чтение поля из физики на стороне GAME для обычной VM на карте, сравнить с путём Training и исходной регистрацией. Не менять GSC и не подставлять имя материала. [E0637](../native-game-runtime/evidence/iteration-0635/README.md)
+
 **После E0636.** Снять первый отказ Pathfinder и сопоставить путь ACTORS с обработкой связи предмета. [E0636](../native-game-runtime/evidence/iteration-0634/README.md)
 
 **После E0635.** Отделить начальный проход рядом со слотом 547 от более поздней ошибки привязки предмета. Сверить тип, содержимое и время жизни. [E0635](../native-game-runtime/evidence/iteration-0633/README.md)

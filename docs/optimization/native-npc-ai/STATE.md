@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0637. Актёр 178 прошёл проверку предмета в игре и две смены MAIN. Первое оставшееся прерывание при чтении groundType в обработчике step. [E0637](../native-game-runtime/evidence/iteration-0635/README.md)
+
 E0636. Актёр отличает проверенный сценарный предмет от trigger_damage в общей области. Оба порядка выдачи сохранены. Состояние связи перепроверяется после каждого внешнего вызова. [E0636](../native-game-runtime/evidence/iteration-0634/README.md)
 
 E0635. В игре 536 и 537 по шесть раз сменили MAIN. На 8400 мс отказ охвата у 178 после двух положительных контактов. [E0635](../native-game-runtime/evidence/iteration-0633/README.md)

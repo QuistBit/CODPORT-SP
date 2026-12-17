@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 634,
+  "last_completed_development_iteration": 635,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 570,
+    "completed_iterations_since_anchor": 571,
     "next_full_training_window": [
       70,
       72
@@ -101,6 +101,37 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0598 through natural Pathfinder entry. Later preSpawnAlive target write failed, independently matched in the user log after briefing skip.",
   "latest_pathfinder_start": {
+    "iteration": 635,
+    "experiment": "E0637",
+    "status": "PATHFINDER_ITEM_PASSED_LANDED_THEN_GROUNDTYPE",
+    "map_loaded": true,
+    "original_script_started": true,
+    "loader_effect_seen": true,
+    "original_mission_fog_accepted": true,
+    "map_start_returned": true,
+    "client_music_command_seen": null,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "stock_start_observed": true,
+    "client_objective": "PATHFINDER_OBJ0",
+    "observed_after_draw": 77,
+    "plane_present_in_snapshots": false,
+    "blocker": "Trace the real actor groundType read in shared.gsc line 319 after the step at 21250 ms. Check native ownership and material selection. Keep the loop stop result separate.",
+    "evidence": "evidence/iteration-0635/ENTRY.json",
+    "direct_map": true,
+    "previous_natural_entry": "E0598",
+    "triggers_awakened": [
+      283,
+      282
+    ],
+    "first_ground": 8700,
+    "last_ground": 21050,
+    "movement_control_tested": false,
+    "ambient_accepted": true,
+    "local_stop_observed": true
+  },
+  "pathfinder_start_e0635": {
     "iteration": 633,
     "experiment": "E0635",
     "status": "PATHFINDER_REPEATED_MAIN_THEN_CONTACT_NEIGHBOR",
@@ -1644,6 +1675,147 @@
         2
       ],
       "wake_tick": 2000
+    }
+  },
+  "latest_map_item_live": {
+    "iteration": 635,
+    "experiment": "E0637",
+    "status": "PATHFINDER_ITEM_PASSED_LANDED_THEN_GROUNDTYPE",
+    "evidence": "evidence/iteration-0635/README.md",
+    "base": "E0636",
+    "live_origin": "E0635",
+    "source_set": {
+      "bytes": 254592,
+      "sha256": "47c20b2dc989fe9aca1aaae7852c033e54a03ce54c4bd1b9c82ce450d3340b39"
+    },
+    "observed_source": {
+      "bytes": 254594,
+      "sha256": "ed5237f4de2de53c4dda36531109936e20c4bf837547082f5ea5b2504236f301"
+    },
+    "internal_game": {
+      "bytes": 4644864,
+      "sha256": "a01f697b7ab702692fac27f76a717fe7c00478611b9d10dc694742ecb3180389"
+    },
+    "internal_client": {
+      "bytes": 1231872,
+      "sha256": "805e1591047ca94f604ce56b5aca84a19604a59580bb10e107315ed88420f005"
+    },
+    "internal_engine": {
+      "bytes": 2093568,
+      "sha256": "056b4dc4ebe3965cae9d8028b5562a64d8ee619a7391c371de484dc5715d4a0f"
+    },
+    "abi": [
+      86,
+      61
+    ],
+    "protocol": 61,
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53906,
+        "sha256": "d9a21d49914cb041b226c0cd4d3f22ec18c6cde85a3df5b4ef0ab529aa1ceb13"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53906,
+        "sha256": "d9a21d49914cb041b226c0cd4d3f22ec18c6cde85a3df5b4ef0ab529aa1ceb13"
+      }
+    },
+    "reuse": "Diagnostic GAME with the matched E0626 engine, E0331 DMA output and E0607 CGAME/UI. Branch sources unchanged.",
+    "controlled": "One Pathfinder direct start with a finite watchdog. No full Training, screen or original performance claim.",
+    "port_conversion_integrated": false,
+    "actual_world_provider": false,
+    "provider_activated": false,
+    "active_src_changed": false,
+    "full_campaign_attempt": false,
+    "new_live_attempt": true,
+    "pathfinder_main": true,
+    "next": "Trace the real actor groundType read in shared.gsc line 319 after the step at 21250 ms. Check native ownership and material selection. Keep the loop stop result separate.",
+    "stop_observed": true,
+    "checked_direct_start": "pathfinder",
+    "failed": {
+      "current_line": 2991,
+      "cursor": 178,
+      "error": "ERROR: CoD script record lost its current owner",
+      "event": "step",
+      "event_line": 2990,
+      "field": "groundType",
+      "line": 2992,
+      "phase": "CURRENT",
+      "script": "animscripts/shared.gsc",
+      "script_line": 319,
+      "shutdown": 2996,
+      "slot": 178,
+      "terminal": 2994,
+      "text": "[GSC R77] frame failed: line 319: native field read refused: native actor field has no admitted readable provider (field=groundType slot=178) [animscripts/shared::DoNoteTracks/6537] [maps/_anim::animscriptDoNoteTracksThread/10692]",
+      "tick": 21250
+    },
+    "coverage": {
+      "collmap_not_spawned": 2,
+      "friendly_not_spawned": 4,
+      "line": 303,
+      "matched": 182,
+      "records": 4479,
+      "sealed": true
+    },
+    "controller": {
+      "actor_event": "touch",
+      "attempts": [
+        1,
+        2
+      ],
+      "clips": [
+        928,
+        919
+      ],
+      "clips_final": [
+        914,
+        913,
+        912
+      ],
+      "contact_generation": 1,
+      "contact_slot": 214,
+      "damage_type": "trigger_damage",
+      "end_events": [
+        18200,
+        20700
+      ],
+      "enemy_is_player": true,
+      "final_actor": 178,
+      "final_brush": 213,
+      "final_model": 32,
+      "first_frontier": 5,
+      "first_pair": 8400,
+      "inline": 33,
+      "item_generation": 1,
+      "item_slot": 547,
+      "last_pair": 18350,
+      "last_replacement": 20700,
+      "link_samples": 6,
+      "map_record": 1261,
+      "masks_completed": true,
+      "matched": [
+        0,
+        0
+      ],
+      "named": true,
+      "paired": 6,
+      "parent": 405,
+      "point_query_returned": true,
+      "raw_first_four": 3845,
+      "retained": true,
+      "sampled_pairs": 93,
+      "script_listener": "trigger",
+      "serials": [
+        3,
+        4
+      ],
+      "slots": [
+        536,
+        537
+      ],
+      "step": 21250,
+      "successful_replacements": 30,
+      "team_mask": 262144,
+      "tick": 1200
     }
   },
   "latest_map_item_contacts": {
