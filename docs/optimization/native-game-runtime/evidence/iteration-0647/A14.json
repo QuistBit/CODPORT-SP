@@ -1,0 +1,45 @@
+{
+  "exit": 0,
+  "inputs": {
+    "audio-a14/pins.json": {
+      "bytes": 872,
+      "sha256": "7015c2ec060cb8f2301e2724ceb34b51cba30aba8677ff3dd3da2719d83b0bfd"
+    },
+    "audio-a14/test.py": {
+      "bytes": 2454,
+      "sha256": "e494fe98ddc88f0079051d32024a5064ae1243b56ac7646899faba2c086f65af"
+    },
+    "audio-a14/trace.py": {
+      "bytes": 11670,
+      "sha256": "51357e35e9523458669d5279ea6958c9fa055a95d9224b1448c75c35c5c9e4f8"
+    }
+  },
+  "negative": 40,
+  "observed": {
+    "before_start": 88,
+    "counts": {
+      "A06 CG": 120,
+      "A06 G": 17,
+      "A07": 388
+    },
+    "drops": 96,
+    "overlap_range": [
+      4379,
+      8892
+    ],
+    "refreshes": 106,
+    "repins": 95,
+    "revisit_cookies": [
+      1,
+      5,
+      37,
+      45,
+      51,
+      59,
+      89,
+      96
+    ],
+    "session_complete": "UNVERIFIED"
+  },
+  "sha": "faf935eac15c017b124344456c0abeec59a6a620"
+}

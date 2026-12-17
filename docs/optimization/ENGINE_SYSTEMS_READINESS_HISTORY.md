@@ -4,6 +4,14 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0647 · [E0649](native-game-runtime/evidence/iteration-0647/README.md)
+
+Обычные команды на опубликованном графе подтверждены в том же участке. Отдельная проба без выдачи пути и разграничение звуковых событий уточняют блокеры. Нового игрового контекста и пройденного критерия нет.
+
+Затронуты в технической работе — [PathNodes · граф, видимость и связи](ENGINE_SYSTEMS_READINESS.md#s-nodes), [GSC · встроенные методы и поля объектов](ENGINE_SYSTEMS_READINESS.md#s-natives), [Sentient · состояние, команды и память](ENGINE_SYSTEMS_READINESS.md#s-sentient), [Навигация · поиск пути и цель](ENGINE_SYSTEMS_READINESS.md#s-route), [NPC AI · Think и порядок обработки](ENGINE_SYSTEMS_READINESS.md#s-think), [NPC AI · стек состояний и контроллеры](ENGINE_SYSTEMS_READINESS.md#s-state), [Сценарная анимация · animscripted и MAIN](ENGINE_SYSTEMS_READINESS.md#s-scripted), [GSC VM · задачи и кадры вызова](ENGINE_SYSTEMS_READINESS.md#s-vm), [Циклический звук, окружение и музыка](ENGINE_SYSTEMS_READINESS.md#s-loops), [Микшер, пространственные каналы и вывод](ENGINE_SYSTEMS_READINESS.md#s-mixer), [Actor · создание, привязка и INIT](ENGINE_SYSTEMS_READINESS.md#s-actor), [GSC · notify, waittill, endon и полезная нагрузка](ENGINE_SYSTEMS_READINESS.md#s-events), [Notetrack · регистрация, доставка и продолжение](ENGINE_SYSTEMS_READINESS.md#s-notes), [Серверный кадр и планировщик GAME](ENGINE_SYSTEMS_READINESS.md#s-server), [CGAME · кадр и построение сцены](ENGINE_SYSTEMS_READINESS.md#s-cgame), [Звук · S_RegisterSound, алиасы и декодирование](ENGINE_SYSTEMS_READINESS.md#s-sound), [ENGINE · point sight и кеш видимости](ENGINE_SYSTEMS_READINESS.md#s-sight-query), [CM и SV · формы, маски и трассировка](ENGINE_SYSTEMS_READINESS.md#s-collision).
+
+Критерии и оценки не изменились.
+
 ## 0646 · [E0648](native-game-runtime/evidence/iteration-0646/README.md)
 
 На границе поля origin и метода setgoalnode проверены порядок разрешения физической записи, применение позиции, сброс и последующее назначение угла. Обе VM проверены до возврата в GSC, через повтор и до соседнего UPDATE. По второму критерию архитектуры встроенных методов A вырос с 25 до 50 (+25 п.п.). Добавлены прямые зависимости natives от nodes и sentient. Остальные операции, интеграция в штатную сборку и поведение размещённой цели на карте требуют отдельных доказательств.

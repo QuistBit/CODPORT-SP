@@ -1,5 +1,9 @@
 # Параллельное восстановление CODPORT-SP
 
+## [E0649](../optimization/native-game-runtime/evidence/iteration-0647/README.md) · 17 декабря, 21:49 МСК
+
+Ведущий выполнил E0649 от f54bbabebf87b68acfb42e7433635d2ebe9e181e в optimization/native-game-runtime. База остальных 6b594d1614ed4a4c97b2bbe60f57c3d0d8bcd8ed. На момент сверки 21:49 МСК в optimization/sp-actor-goals завершён M18 4a62e9924c3cfe2f8d3ac090c49846afb36cbdd8, начат M19 по восприятию. В optimization/sp-audio-loop завершён A14 faf935eac15c017b124344456c0abeec59a6a620, начат A15 по микшеру. В optimization/sp-xanim завершён X17 ba6461813abe0a6e0a2c532eb8e9aab817498414, рабочая область X18 занята проверкой настоящего stop. У каждого отдельная точка восстановления. Единственный игровой процесс ведущего завершён.
+
 ## [E0648](../optimization/native-game-runtime/evidence/iteration-0646/README.md) · 17 декабря, 21:14 МСК
 
 Ведущий от dba24a04835755975fa9155851f4a72445d0355c в optimization/native-game-runtime проверил M14 и реализовал E0648. База специалистов 6b594d1614ed4a4c97b2bbe60f57c3d0d8bcd8ed. Сохранены три отдельных каталога и три ветки. Завершившие поручения готовы к следующей работе.
