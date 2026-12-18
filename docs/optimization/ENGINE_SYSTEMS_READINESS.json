@@ -144,11 +144,11 @@
     "aggregation": "Только уникальные конечные системы. Веса значимости 3/2/1. Показатель группы — взвешенная сумма по полному составу, ограниченная минимумом критических зависимостей по той же оси. Нет пересчёта по известному подмножеству. Windows учитывает каждую конечную систему один раз. Внешние зависимости применяют ограничение без добавления веса.",
     "comparison": "Изменение общей оценки относительно предыдущей технической итерации в п.п. При отсутствии любой из двух оценок изменение равно N/A.",
     "period": 10,
-    "source": "native-game-runtime/evidence/iteration-0632/readiness.py"
+    "source": "../deferred-research/readiness.py"
   },
-  "iteration": 665,
-  "experiment": "E0667",
-  "development_count": 601,
+  "iteration": 666,
+  "experiment": "E0668",
+  "development_count": 602,
   "inventory_complete": false,
   "src_tree": "7ec7fa12f38e13a5bc7dcf05ec7e09f8e0616dda",
   "evidence": {
@@ -340,7 +340,18 @@
     "E0664": "native-game-runtime/evidence/iteration-0662/README.md",
     "E0665": "native-game-runtime/evidence/iteration-0663/README.md",
     "E0666": "native-game-runtime/evidence/iteration-0664/README.md",
-    "E0667": "native-game-runtime/evidence/iteration-0665/README.md"
+    "E0667": "native-game-runtime/evidence/iteration-0665/README.md",
+    "E0668": "native-game-runtime/evidence/iteration-0666/README.md",
+    "DR.E0630": "../deferred-research/cases/E0630/HANDOFF.md",
+    "DR.E0515": "../deferred-research/cases/E0515/HANDOFF.md",
+    "DR.M50": "../deferred-research/cases/M50/HANDOFF.md",
+    "DR.E0570": "../deferred-research/cases/E0570/HANDOFF.md",
+    "DR.X59": "../deferred-research/cases/X59/HANDOFF.md",
+    "DR.M69": "../deferred-research/cases/M69/HANDOFF.md",
+    "DR.X40": "../deferred-research/cases/X40/HANDOFF.md",
+    "DR.E0579": "../deferred-research/cases/E0579/HANDOFF.md",
+    "DR.X38": "../deferred-research/cases/X38/HANDOFF.md",
+    "DR.E0640": "../deferred-research/cases/E0640/HANDOFF.md"
   },
   "groups": {
     "server": {
@@ -1592,7 +1603,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "abi": {
       "name": "GAME, CGAME, UI · ABI и syscalls",
@@ -1628,7 +1640,8 @@
         "E0663",
         "E0664",
         "E0665",
-        "E0666"
+        "E0666",
+        "E0668"
       ],
       "gates": {
         "F": "++--",
@@ -1668,7 +1681,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 664,
+      "last_review": 666,
       "scores": {
         "F": 50,
         "A": 50,
@@ -1677,7 +1690,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "server": {
       "name": "Серверный кадр и планировщик GAME",
@@ -1765,7 +1779,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "game": {
       "name": "GAME · сущности и жизненный цикл уровня",
@@ -1805,7 +1820,8 @@
         "E0662",
         "E0663",
         "E0665",
-        "E0666"
+        "E0666",
+        "E0668"
       ],
       "gates": {
         "F": "++--",
@@ -1852,7 +1868,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 664,
+      "last_review": 666,
       "scores": {
         "F": 50,
         "A": 25,
@@ -1861,7 +1877,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "bsp": {
       "name": "BSP v59 и загрузка мира",
@@ -1931,7 +1948,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "collision": {
       "name": "CM и SV · формы, маски и трассировка",
@@ -1959,7 +1977,8 @@
         "E0637",
         "E0638",
         "E0649",
-        "E0664"
+        "E0664",
+        "DR.E0630"
       ],
       "gates": {
         "F": "++--",
@@ -2002,7 +2021,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 662,
+      "last_review": 666,
       "scores": {
         "F": 50,
         "A": 50,
@@ -2011,7 +2030,10 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": [
+        "E0630"
+      ]
     },
     "sight-query": {
       "name": "ENGINE · point sight и кеш видимости",
@@ -2084,7 +2106,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "snapshot": {
       "name": "Серверные snapshots и передача состояния",
@@ -2162,7 +2185,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "config": {
       "name": "Cvar, CFG и привязки настроек",
@@ -2234,7 +2258,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "fs": {
       "name": "Файловая система, PK3 и потоки",
@@ -2305,7 +2330,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "memory": {
       "name": "Память · Hunk, Zone и временные объекты",
@@ -2362,7 +2388,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "resources": {
       "name": "Реестры ресурсов, precache и configstrings",
@@ -2385,7 +2412,8 @@
         "cs",
         "E0072",
         "E0205",
-        "E0602"
+        "E0602",
+        "DR.E0515"
       ],
       "gates": {
         "F": "++--",
@@ -2423,7 +2451,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 632,
+      "last_review": 666,
       "scores": {
         "F": 50,
         "A": 25,
@@ -2432,7 +2460,10 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": [
+        "E0515"
+      ]
     },
     "client": {
       "name": "Клиент ENGINE · подключение и смена состояния",
@@ -2505,7 +2536,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "cgame": {
       "name": "CGAME · кадр и построение сцены",
@@ -2591,7 +2623,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "interpolate": {
       "name": "CGAME · интерполяция и prediction",
@@ -2669,7 +2702,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "input": {
       "name": "Windows, клавиатура, мышь и usercmd",
@@ -2750,7 +2784,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "camera": {
       "name": "Камера, прицеливание и оружие от первого лица",
@@ -2823,7 +2858,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "ui": {
       "name": "UI · меню, сложность и запуск миссии",
@@ -2893,7 +2929,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "hud": {
       "name": "Цели, компас, подсказки и HUD",
@@ -2962,7 +2999,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "localization": {
       "name": "StringEd, язык и локализованные строки",
@@ -3027,7 +3065,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "cinematic": {
       "name": "Видео, титры и видеовставки",
@@ -3076,7 +3115,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "actor": {
       "name": "Actor · создание, привязка и INIT",
@@ -3122,7 +3162,10 @@
         "E0663",
         "E0664",
         "E0665",
-        "E0666"
+        "E0666",
+        "DR.M50",
+        "DR.E0570",
+        "DR.E0630"
       ],
       "gates": {
         "F": "++--",
@@ -3170,7 +3213,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 664,
+      "last_review": 666,
       "scores": {
         "F": 50,
         "A": 50,
@@ -3179,7 +3222,12 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": [
+        "M50",
+        "E0570",
+        "E0630"
+      ]
     },
     "sentient": {
       "name": "Sentient · состояние, команды и память",
@@ -3277,7 +3325,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "think": {
       "name": "NPC AI · Think и порядок обработки",
@@ -3323,7 +3372,10 @@
         "E0659",
         "E0660",
         "E0664",
-        "E0665"
+        "E0665",
+        "DR.X59",
+        "DR.M69",
+        "DR.X40"
       ],
       "gates": {
         "F": "+---",
@@ -3369,7 +3421,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 663,
+      "last_review": 666,
       "scores": {
         "F": 20,
         "A": 25,
@@ -3378,7 +3430,12 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": [
+        "X59",
+        "M69",
+        "X40"
+      ]
     },
     "state": {
       "name": "NPC AI · стек состояний и контроллеры",
@@ -3434,7 +3491,9 @@
         "E0662",
         "E0663",
         "E0664",
-        "E0666"
+        "E0666",
+        "DR.E0579",
+        "DR.E0630"
       ],
       "gates": {
         "F": "++--",
@@ -3490,7 +3549,7 @@
         ]
       },
       "last_assessment": 633,
-      "last_review": 664,
+      "last_review": 666,
       "scores": {
         "F": 50,
         "A": 50,
@@ -3499,7 +3558,11 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": [
+        "E0579",
+        "E0630"
+      ]
     },
     "vision": {
       "name": "Восприятие · глаза, сектор и видимость",
@@ -3532,7 +3595,8 @@
         "E0655",
         "E0656",
         "E0659",
-        "E0664"
+        "E0664",
+        "DR.M50"
       ],
       "gates": {
         "F": "++--",
@@ -3576,7 +3640,7 @@
         ]
       },
       "last_assessment": 657,
-      "last_review": 662,
+      "last_review": 666,
       "scores": {
         "F": 50,
         "A": 50,
@@ -3585,7 +3649,10 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": [
+        "M50"
+      ]
     },
     "hearing": {
       "name": "Восприятие · слух и источники шума",
@@ -3636,7 +3703,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "threat": {
       "name": "Выбор противника и оценка угроз",
@@ -3713,7 +3781,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "squad": {
       "name": "Группы и координация NPC",
@@ -3781,7 +3850,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "nodes": {
       "name": "PathNodes · граф, видимость и связи",
@@ -3874,7 +3944,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "route": {
       "name": "Навигация · поиск пути и цель",
@@ -3957,7 +4028,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "motion": {
       "name": "Передвижение и физика NPC",
@@ -4068,7 +4140,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "prediction": {
       "name": "NPC · прогноз движения и проверка препятствий",
@@ -4132,7 +4205,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "npc-combat": {
       "name": "NPC · атака, стрельба и укрытия",
@@ -4197,7 +4271,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "retire": {
       "name": "Смерть, удаление и повторная выдача Actor",
@@ -4227,7 +4302,8 @@
         "E0662",
         "E0663",
         "E0666",
-        "E0667"
+        "E0667",
+        "DR.M69"
       ],
       "gates": {
         "F": "+---",
@@ -4269,7 +4345,7 @@
         ]
       },
       "last_assessment": 664,
-      "last_review": 665,
+      "last_review": 666,
       "scores": {
         "F": 20,
         "A": 25,
@@ -4278,7 +4354,10 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": [
+        "M69"
+      ]
     },
     "compiler": {
       "name": "GSC · разбор, компиляция и связывание",
@@ -4301,7 +4380,8 @@
         "gsc",
         "stack",
         "E0598",
-        "E0600"
+        "E0600",
+        "DR.E0515"
       ],
       "gates": {
         "F": "++--",
@@ -4340,7 +4420,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 632,
+      "last_review": 666,
       "scores": {
         "F": 50,
         "A": 25,
@@ -4349,7 +4429,10 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": [
+        "E0515"
+      ]
     },
     "values": {
       "name": "GSC · значения, ссылки и массивы",
@@ -4421,7 +4504,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "vm": {
       "name": "GSC VM · задачи и кадры вызова",
@@ -4471,7 +4555,8 @@
         "E0663",
         "E0664",
         "E0665",
-        "E0666"
+        "E0666",
+        "DR.X59"
       ],
       "gates": {
         "F": "++--",
@@ -4530,7 +4615,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 664,
+      "last_review": 666,
       "scores": {
         "F": 50,
         "A": 50,
@@ -4539,7 +4624,10 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": [
+        "X59"
+      ]
     },
     "scheduler": {
       "name": "GSC · R237, ожидания и продолжение кадра",
@@ -4576,7 +4664,11 @@
         "E0663",
         "E0664",
         "E0665",
-        "E0666"
+        "E0666",
+        "DR.X59",
+        "DR.M69",
+        "DR.X38",
+        "DR.X40"
       ],
       "gates": {
         "F": "++--",
@@ -4622,7 +4714,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 664,
+      "last_review": 666,
       "scores": {
         "F": 50,
         "A": 50,
@@ -4631,7 +4723,13 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": [
+        "X59",
+        "M69",
+        "X38",
+        "X40"
+      ]
     },
     "events": {
       "name": "GSC · notify, waittill, endon и полезная нагрузка",
@@ -4669,7 +4767,10 @@
         "E0662",
         "E0663",
         "E0665",
-        "E0666"
+        "E0666",
+        "DR.E0579",
+        "DR.X38",
+        "DR.X40"
       ],
       "gates": {
         "F": "++--",
@@ -4713,7 +4814,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 664,
+      "last_review": 666,
       "scores": {
         "F": 50,
         "A": 50,
@@ -4722,7 +4823,12 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": [
+        "E0579",
+        "X38",
+        "X40"
+      ]
     },
     "natives": {
       "name": "GSC · встроенные методы и поля объектов",
@@ -4826,7 +4932,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "bootstrap": {
       "name": "Владелец программы карты, session и INIT",
@@ -4853,7 +4960,8 @@
         "E0603",
         "E0631",
         "E0659",
-        "E0666"
+        "E0666",
+        "DR.E0515"
       ],
       "gates": {
         "F": "++--",
@@ -4896,7 +5004,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 664,
+      "last_review": 666,
       "scores": {
         "F": 50,
         "A": 50,
@@ -4905,7 +5013,10 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": [
+        "E0515"
+      ]
     },
     "xanim": {
       "name": "XAnim · банк, дерево и часы",
@@ -4917,7 +5028,7 @@
         "resources"
       ],
       "implemented": "Сопоставлены разреженное дерево, команды, часы, циклы и частичное продолжение. При замене сверены 2078 строк. В обычной GAME для Aim и Prone внутреннее копирование ограничено одним узлом в каждую сторону. Сверены предки, синхронизация, отказ и откат. В E0662 проверены класс команды VM, 56 SetAnim и 84 SetWeight для обычного пути с отдельным наблюдением. Временный подъём родителей и итоговая цель различаются.",
-      "remaining": "Свести остальные ветви и потоки анимации, банк клиента и срок жизни всех деревьев.",
+      "remaining": "Сопоставить новый внутренний обход X86 с обычным игровым путём, включая результат успешной публикации. Проверить общий банк клиента и срок жизни всех деревьев.",
       "blockers": "Сохраняются разные пути и запрос полного блока памяти. Требуются широкий набор команд, фазовые события и сопоставимая цена кадра. Зафиксированные снимки пяти узлов сами по себе не доказывают отсутствие сбросов времени.",
       "sources": [
         "../../src/qcommon/cod1_xanim_instance.h",
@@ -4945,7 +5056,12 @@
         "E0662",
         "E0663",
         "E0665",
-        "E0666"
+        "E0666",
+        "E0668",
+        "DR.E0515",
+        "DR.E0570",
+        "DR.E0579",
+        "DR.X38"
       ],
       "gates": {
         "F": "++--",
@@ -4997,7 +5113,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 664,
+      "last_review": 666,
       "scores": {
         "F": 50,
         "A": 50,
@@ -5006,7 +5122,13 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": [
+        "E0515",
+        "E0570",
+        "E0579",
+        "X38"
+      ]
     },
     "xmodel": {
       "name": "XModel · загрузка и состав моделей",
@@ -5077,7 +5199,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "dobj": {
       "name": "DObj · скелет, кости и теги",
@@ -5114,7 +5237,9 @@
         "E0661",
         "E0662",
         "E0664",
-        "E0665"
+        "E0665",
+        "DR.M50",
+        "DR.E0570"
       ],
       "gates": {
         "F": "++--",
@@ -5157,7 +5282,7 @@
         ]
       },
       "last_assessment": 653,
-      "last_review": 663,
+      "last_review": 666,
       "scores": {
         "F": 50,
         "A": 50,
@@ -5166,7 +5291,11 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": [
+        "M50",
+        "E0570"
+      ]
     },
     "scripted": {
       "name": "Сценарная анимация · animscripted и MAIN",
@@ -5213,7 +5342,10 @@
         "E0656",
         "E0659",
         "E0662",
-        "E0665"
+        "E0665",
+        "E0668",
+        "DR.X59",
+        "DR.E0579"
       ],
       "gates": {
         "F": "++--",
@@ -5266,7 +5398,7 @@
         ]
       },
       "last_assessment": 633,
-      "last_review": 663,
+      "last_review": 666,
       "scores": {
         "F": 50,
         "A": 50,
@@ -5275,7 +5407,11 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": [
+        "X59",
+        "E0579"
+      ]
     },
     "notes": {
       "name": "Notetrack · регистрация, доставка и продолжение",
@@ -5288,7 +5424,7 @@
         "events"
       ],
       "implemented": "Пройдены оба шага 912 и смена руки после attach gun left. В пяти парах 536 различены событие листа и следующая доставка в терминальной точке той же регистрации. У 178 в 24700 мс второй проход также сохранил регистрацию. На стенде подписка меняется независимо от строки дерева.",
-      "remaining": "Сверить одновременные события разных моделей, отмену и повторное пробуждение в кампании.",
+      "remaining": "Сверить 63 внешние цепочки старта X94 после изменения. Проверить доставку при повторной регистрации, смене владельца и переходе между мирами.",
       "blockers": "Список имён очищен на кадре 471, серийный номер 3 сохранён. Полный цикл до следующего источника на карте не пройден.",
       "sources": [
         "../../src/game/gsc_host/g_cod1_actor_named_notify.inc",
@@ -5315,7 +5451,10 @@
         "E0660",
         "E0661",
         "E0662",
-        "E0665"
+        "E0665",
+        "E0668",
+        "DR.X38",
+        "DR.X40"
       ],
       "gates": {
         "F": "++--",
@@ -5362,7 +5501,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 663,
+      "last_review": 666,
       "scores": {
         "F": 50,
         "A": 50,
@@ -5371,7 +5510,11 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": [
+        "X38",
+        "X40"
+      ]
     },
     "prone": {
       "name": "Стойки NPC, root motion и переход в prone",
@@ -5468,7 +5611,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "pose-client": {
       "name": "Клиентская поза и синхронизация анимации",
@@ -5498,7 +5642,8 @@
         "E0658",
         "E0660",
         "E0662",
-        "E0665"
+        "E0665",
+        "DR.M50"
       ],
       "gates": {
         "F": "+---",
@@ -5540,7 +5685,7 @@
         ]
       },
       "last_assessment": 656,
-      "last_review": 663,
+      "last_review": 666,
       "scores": {
         "F": 20,
         "A": 25,
@@ -5549,7 +5694,10 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": [
+        "M50"
+      ]
     },
     "attachments": {
       "name": "Крепления, модели оружия и связи по тегам",
@@ -5620,7 +5768,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "look": {
       "name": "Взгляд, поворот корпуса и ориентация",
@@ -5646,7 +5795,8 @@
         "E0578",
         "E0656",
         "E0659",
-        "E0665"
+        "E0665",
+        "DR.E0570"
       ],
       "gates": {
         "F": "+---",
@@ -5682,7 +5832,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 663,
+      "last_review": 666,
       "scores": {
         "F": 20,
         "A": 25,
@@ -5691,7 +5841,10 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": [
+        "E0570"
+      ]
     },
     "render": {
       "name": "Рендеринг · сцена и геометрия мира",
@@ -5762,7 +5915,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "materials": {
       "name": "Материалы, шейдеры, текстуры и вода",
@@ -5823,7 +5977,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "lighting": {
       "name": "Освещение, тени и туман",
@@ -5887,7 +6042,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "lod": {
       "name": "LOD и выбор видимых моделей",
@@ -5937,7 +6093,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "fx": {
       "name": "FX, частицы и привязанные эффекты",
@@ -6006,7 +6163,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "sound": {
       "name": "Звук · S_RegisterSound, алиасы и декодирование",
@@ -6083,7 +6241,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "mixer": {
       "name": "Микшер, пространственные каналы и вывод",
@@ -6170,7 +6329,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "loops": {
       "name": "Циклический звук, окружение и музыка",
@@ -6258,7 +6418,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "dialogue": {
       "name": "Диалоги, голос и sounddone",
@@ -6333,7 +6494,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "player": {
       "name": "Игрок · состояние и управление",
@@ -6415,7 +6577,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "pmove": {
       "name": "PMove · физика игрока, стойки и лестницы",
@@ -6493,7 +6656,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "player-link": {
       "name": "Связанный игрок, транспорт и история взгляда",
@@ -6575,7 +6739,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "weapon": {
       "name": "Оружие · определения, режимы и выбор",
@@ -6654,7 +6819,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "inventory": {
       "name": "Инвентарь, боезапас и предметы",
@@ -6686,7 +6852,8 @@
         "E0639",
         "E0662",
         "E0663",
-        "E0666"
+        "E0666",
+        "DR.E0640"
       ],
       "gates": {
         "F": "++--",
@@ -6730,7 +6897,7 @@
         ]
       },
       "last_assessment": 635,
-      "last_review": 664,
+      "last_review": 666,
       "scores": {
         "F": 50,
         "A": 25,
@@ -6739,7 +6906,10 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": [
+        "E0640"
+      ]
     },
     "ballistics": {
       "name": "Баллистика, bullet trace и попадания",
@@ -6810,7 +6980,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "grenades": {
       "name": "Гранаты, полёт, прогноз и подбор",
@@ -6890,7 +7061,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "damage": {
       "name": "Здоровье, урон и события попадания",
@@ -6958,7 +7130,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "trigger": {
       "name": "Триггеры, области и активация",
@@ -6991,7 +7164,8 @@
         "E0639",
         "E0664",
         "E0665",
-        "E0666"
+        "E0666",
+        "DR.E0630"
       ],
       "gates": {
         "F": "++--",
@@ -7039,7 +7213,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 664,
+      "last_review": 666,
       "scores": {
         "F": 50,
         "A": 50,
@@ -7048,7 +7222,10 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": [
+        "E0630"
+      ]
     },
     "use": {
       "name": "Интерактивные объекты и trigger_use",
@@ -7121,7 +7298,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "turret": {
       "name": "Стационарное оружие и турели",
@@ -7188,7 +7366,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "vehicles": {
       "name": "Транспорт · VehicleNode, движение и события",
@@ -7261,7 +7440,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "objectives": {
       "name": "Цели миссии и сценарное продвижение",
@@ -7340,7 +7520,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "transition": {
       "name": "Переходы между миссиями и старт карты",
@@ -7369,7 +7550,8 @@
         "E0637",
         "E0639",
         "E0666",
-        "E0667"
+        "E0667",
+        "DR.E0640"
       ],
       "gates": {
         "F": "++--",
@@ -7415,7 +7597,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 665,
+      "last_review": 666,
       "scores": {
         "F": 50,
         "A": 25,
@@ -7424,7 +7606,10 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": [
+        "E0640"
+      ]
     },
     "campaign-life": {
       "name": "Кампания · состояние между уровнями и главы",
@@ -7494,7 +7679,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "save": {
       "name": "Сохранение, загрузка и автосохранение",
@@ -7569,7 +7755,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "legacy-ai": {
       "name": "RTCW · AI_Cast, AAS и Botlib",
@@ -7635,7 +7822,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "legacy-game": {
       "name": "RTCW · структуры, игровые скрипты и сущности",
@@ -7686,7 +7874,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "legacy-client": {
       "name": "RTCW · клиент, передача данных и совместимость",
@@ -7739,7 +7928,8 @@
         "P": null
       },
       "readiness": null,
-      "delta_pp": null
+      "delta_pp": null,
+      "deferred_cases": []
     },
     "entity-link": {
       "name": "Связи сущностей · linkto, unlink и обход дочерних объектов",
@@ -7775,7 +7965,8 @@
         "E0640",
         "E0641",
         "E0659",
-        "E0664"
+        "E0664",
+        "DR.E0640"
       ],
       "gates": {
         "F": "++--",
@@ -7825,7 +8016,10 @@
       "readiness": null,
       "delta_pp": null,
       "last_assessment": 635,
-      "last_review": 662
+      "last_review": 666,
+      "deferred_cases": [
+        "E0640"
+      ]
     },
     "surface": {
       "name": "Физические материалы · C1Surface14, surfacetype, groundType и wheelSurface",
@@ -7896,7 +8090,8 @@
       "readiness": null,
       "delta_pp": null,
       "last_assessment": 637,
-      "last_review": 639
+      "last_review": 639,
+      "deferred_cases": []
     },
     "entity-lifetime": {
       "name": "Жизненный цикл gentity_t · delete, G_FreeEntity и освобождение данных VM",
@@ -7929,7 +8124,9 @@
         "E0655",
         "E0656",
         "E0663",
-        "E0666"
+        "E0666",
+        "DR.M69",
+        "DR.E0640"
       ],
       "gates": {
         "F": "++--",
@@ -7976,7 +8173,11 @@
       "readiness": null,
       "delta_pp": null,
       "last_assessment": 639,
-      "last_review": 664
+      "last_review": 666,
+      "deferred_cases": [
+        "M69",
+        "E0640"
+      ]
     }
   },
   "goals": {
@@ -10330,8 +10531,185 @@
       "reason": "Один завершённый процесс с обычным GAME и ограниченной CGAME. Все 11 целей, 1549 команд до смены мира и 20 пробуждений брифинга. Повторов на следующих картах не зарегистрировано. Pathfinder без старта GSC, история прямых контактов и состояние кнопок ENGINE не подтверждены. Оценки сохранены.",
       "changes": {},
       "review": "Прежняя интеграция E0666 и основная пара 77/59 сохранены. Устранено повторное чтение в испытательном контроллере на проверенном маршруте. Охват последующих миссий, сериализации и производительности не расширен."
+    },
+    {
+      "iteration": 666,
+      "experiment": "E0668",
+      "affected": [
+        "game",
+        "abi",
+        "xanim",
+        "notes",
+        "scripted",
+        "collision",
+        "resources",
+        "actor",
+        "think",
+        "state",
+        "vision",
+        "retire",
+        "compiler",
+        "vm",
+        "scheduler",
+        "events",
+        "bootstrap",
+        "dobj",
+        "pose-client",
+        "look",
+        "inventory",
+        "trigger",
+        "transition",
+        "entity-link",
+        "entity-lifetime"
+      ],
+      "reason": "Отдельная GAME X86. Подтверждены один затронутый потребитель, 59 повторно использованных объектов и ABI 77/59. Десять пакетов независимой документальной проверки связаны с 23 системами. Готовность и статусы систем не повышены.",
+      "changes": {},
+      "review": "Игра и инструментальные проверки разделены. Выводы об индивидуальных вызовах не следуют из внешнего совпадения. Зависимости и непринятые случаи остаются открытыми."
     }
   ],
-  "last_dependency_review": 665,
-  "next_dependency_review": 670
+  "last_dependency_review": 666,
+  "next_dependency_review": 670,
+  "deferred_research": {
+    "registry": "../deferred-research/REGISTRY.json",
+    "cases": {
+      "E0515": {
+        "status": "PARTIAL",
+        "systems": [
+          "xanim",
+          "resources",
+          "compiler",
+          "bootstrap"
+        ],
+        "critical": [
+          "campaign",
+          "architecture"
+        ],
+        "handoff": "../deferred-research/cases/E0515/HANDOFF.md"
+      },
+      "E0570": {
+        "status": "PARTIAL",
+        "systems": [
+          "look",
+          "xanim",
+          "dobj",
+          "actor"
+        ],
+        "critical": [
+          "campaign",
+          "architecture"
+        ],
+        "handoff": "../deferred-research/cases/E0570/HANDOFF.md"
+      },
+      "E0579": {
+        "status": "PARTIAL",
+        "systems": [
+          "scripted",
+          "state",
+          "events",
+          "xanim"
+        ],
+        "critical": [
+          "campaign",
+          "architecture"
+        ],
+        "handoff": "../deferred-research/cases/E0579/HANDOFF.md"
+      },
+      "E0630": {
+        "status": "PARTIAL",
+        "systems": [
+          "trigger",
+          "collision",
+          "actor",
+          "state"
+        ],
+        "critical": [
+          "campaign",
+          "architecture"
+        ],
+        "handoff": "../deferred-research/cases/E0630/HANDOFF.md"
+      },
+      "E0640": {
+        "status": "PARTIAL",
+        "systems": [
+          "inventory",
+          "entity-lifetime",
+          "entity-link",
+          "transition"
+        ],
+        "critical": [
+          "campaign",
+          "architecture"
+        ],
+        "handoff": "../deferred-research/cases/E0640/HANDOFF.md"
+      },
+      "M50": {
+        "status": "INTERRUPTED",
+        "systems": [
+          "vision",
+          "actor",
+          "pose-client",
+          "dobj"
+        ],
+        "critical": [
+          "campaign",
+          "architecture"
+        ],
+        "handoff": "../deferred-research/cases/M50/HANDOFF.md"
+      },
+      "M69": {
+        "status": "INTERRUPTED",
+        "systems": [
+          "retire",
+          "scheduler",
+          "entity-lifetime",
+          "think"
+        ],
+        "critical": [
+          "campaign",
+          "architecture"
+        ],
+        "handoff": "../deferred-research/cases/M69/HANDOFF.md"
+      },
+      "X38": {
+        "status": "PARTIAL",
+        "systems": [
+          "events",
+          "notes",
+          "xanim",
+          "scheduler"
+        ],
+        "critical": [
+          "architecture"
+        ],
+        "handoff": "../deferred-research/cases/X38/HANDOFF.md"
+      },
+      "X40": {
+        "status": "PARTIAL",
+        "systems": [
+          "events",
+          "scheduler",
+          "notes",
+          "think"
+        ],
+        "critical": [
+          "architecture"
+        ],
+        "handoff": "../deferred-research/cases/X40/HANDOFF.md"
+      },
+      "X59": {
+        "status": "INTERRUPTED",
+        "systems": [
+          "vm",
+          "scheduler",
+          "scripted",
+          "think"
+        ],
+        "critical": [
+          "campaign",
+          "architecture"
+        ],
+        "handoff": "../deferred-research/cases/X59/HANDOFF.md"
+      }
+    }
+  }
 }

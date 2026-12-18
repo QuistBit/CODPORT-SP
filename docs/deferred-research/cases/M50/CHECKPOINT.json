@@ -1,0 +1,87 @@
+{
+  "id": "M50",
+  "status": "INTERRUPTED",
+  "task": "Оценить, относится ли наблюдаемая поза и направление зрения к первому посещению INIT того же персонажа.",
+  "technical_iteration": "M50 · E0654 /0652",
+  "owner": "motion",
+  "branch": "optimization/sp-actor-goals",
+  "base_sha": "8b2c9af0e3c606212174de1da89405c03a5ee500",
+  "last_verified_commit": "8b2c9af0e3c606212174de1da89405c03a5ee500",
+  "worktree_at_interruption": "В каталоге motion-m50 восемь подготовленных файлов без коммита. Перечень и хеши приложены.",
+  "changed_files": [
+    "docs/coordination/work/motion-m50/api.inc",
+    "docs/coordination/work/motion-m50/fixture.inc",
+    "docs/coordination/work/motion-m50/held.inc",
+    "docs/coordination/work/motion-m50/providers.inc",
+    "docs/coordination/work/motion-m50/queue.inc",
+    "docs/coordination/work/motion-m50/read.inc",
+    "docs/coordination/work/motion-m50/session.inc",
+    "docs/coordination/work/motion-m50/stage.py"
+  ],
+  "last_completed": "После M49 выполнена подготовка fixture. Сохранились восемь незакоммиченных текстовых файлов с контрольными суммами.",
+  "last_operation": {
+    "bytes": 240421,
+    "exit_code": 0,
+    "finding": "Контрольная точка специалиста",
+    "head": "8b2c9af0e3c606212174de1da89405c03a5ee500",
+    "kind": "local",
+    "observed_utc": "2026-12-17T22:42:21.200960+00:00",
+    "operation": "fixture",
+    "path": "build/worker/checkpoint-history/4a85bc7a3c5023fa5e9ad65c604f1491c8f82945ca664cf05f08a7f729f4d47e.json",
+    "sha256": "4a85bc7a3c5023fa5e9ad65c604f1491c8f82945ca664cf05f08a7f729f4d47e",
+    "state": "completed"
+  },
+  "interrupted_session": {
+    "attribution": "CHECKPOINT",
+    "end": "2026-12-17T22:43:33.000Z",
+    "id": "M50",
+    "marker": "2026-12-17T22:42:21.200960+00:00",
+    "owner": "motion",
+    "start": "2026-12-17T22:36:35.000Z"
+  },
+  "technical_exit_at_interruption": null,
+  "artifacts": [
+    "build/worker/logs/m50-fixture-224220435423.txt",
+    "docs/coordination/work/motion-m50/fixture.inc",
+    "docs/coordination/work/motion-m50/api.inc",
+    "docs/coordination/work/motion-m50/held.inc",
+    "docs/coordination/work/motion-m50/providers.inc",
+    "docs/coordination/work/motion-m50/queue.inc",
+    "docs/coordination/work/motion-m50/read.inc",
+    "docs/coordination/work/motion-m50/session.inc",
+    "docs/coordination/work/motion-m50/stage.py",
+    "docs/coordination/work/motion-m49/README.md",
+    "docs/coordination/AGENTS.md",
+    "docs/optimization/native-game-runtime/evidence/iteration-0652/README.md",
+    "docs/optimization/native-game-runtime/evidence/iteration-0657/README.md",
+    "docs/optimization/native-game-runtime/evidence/iteration-0662/README.md"
+  ],
+  "logs": [
+    "build/worker/checkpoint-history/4a85bc7a3c5023fa5e9ad65c604f1491c8f82945ca664cf05f08a7f729f4d47e.json",
+    "build/worker/logs/m50-fixture-224220435423.txt",
+    "docs/coordination/work/motion-m50/fixture.inc",
+    "docs/coordination/work/motion-m50/api.inc",
+    "docs/coordination/work/motion-m50/held.inc",
+    "docs/coordination/work/motion-m50/providers.inc",
+    "docs/coordination/work/motion-m50/queue.inc",
+    "docs/coordination/work/motion-m50/read.inc",
+    "docs/coordination/work/motion-m50/session.inc",
+    "docs/coordination/work/motion-m50/stage.py"
+  ],
+  "checks": [
+    "Подготовка завершилась в 22:42:21 UTC с кодом 0. В том же задании motion в 22:43:33 UTC зарегистрирована остановка проверкой среды. Метаданные не называют конкретный файл или команду."
+  ],
+  "evidence": "evidence/FINDINGS.json",
+  "evidence_sha256": "adf8116ecd57d518c73feda3309b459bd07c9225d1abcb5bf0f06aa053446157",
+  "next_step": "Провести документальную сверку границ доказательства под контролем пользователя. Что подтверждают хеши восьми файлов и что остаётся только намерением?",
+  "dependencies": [
+    "Первое посещение Actor и идентичность кадра",
+    "Актуальная модель, DObj и происхождение позы",
+    "Граница серверного наблюдения и клиентского представления"
+  ],
+  "blockers": [
+    "Не подтверждены компиляция и исполнение M50, соответствие геометрии, источник и допустимость раннего чтения. Отдельное следующее уведомление не приписано M50."
+  ],
+  "review_history": [],
+  "origin": "Documentary snapshot. Does not replace the operator checkpoint."
+}

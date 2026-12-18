@@ -1,0 +1,60 @@
+{
+  "id": "E0579",
+  "status": "PARTIAL",
+  "task": "Проверить приём первого сценарного запроса и его связь с инициализацией Actor.",
+  "technical_iteration": "E0579 /0577",
+  "owner": "lead",
+  "branch": "optimization/native-game-runtime",
+  "base_sha": "39af3ce34fab210072d587bbb8a519d15f509090",
+  "last_verified_commit": "29e5095ba8721e00f2e0a5600b835db1dddfe5ea",
+  "worktree_at_interruption": "Снимка статуса Git на момент уведомления нет. Привязка опирается на локальную отметку и соседние коммиты.",
+  "changed_files": [],
+  "last_completed": "На момент прерывания сохранены подготовленные тексты компонента. Контрольные журналы и публикация E0579 относятся к последующему периоду.",
+  "last_operation": {
+    "bytes": 9319,
+    "exit_code": null,
+    "finding": "Локальная временная отметка последнего выбранного артефакта до остановки. Она не устанавливает причину срабатывания проверки.",
+    "head": "39af3ce34fab210072d587bbb8a519d15f509090",
+    "kind": "local",
+    "observed_utc": "2026-12-16T06:38:36.425225+00:00",
+    "operation": "Артефакт map.c",
+    "path": "build/native-game-runtime/iteration-0577/map.c",
+    "sha256": "12d065ef05f7c829f67e775fe2f7a345f9f363b40d85d65bbde2501628d1d06b",
+    "state": "OBSERVED"
+  },
+  "interrupted_session": {
+    "attribution": "TEMPORAL",
+    "end": "2026-12-16T06:39:56.000Z",
+    "id": "E0579",
+    "marker": "2026-12-16T06:38:36.425225+00:00",
+    "owner": "lead",
+    "published": "2026-12-16T08:21:00+00:00",
+    "start": "2026-12-16T03:37:49.000Z"
+  },
+  "technical_exit_at_interruption": null,
+  "artifacts": [
+    "docs/optimization/native-game-runtime/evidence/iteration-0577/QUESTION.txt",
+    "docs/optimization/native-game-runtime/evidence/iteration-0577/README.md",
+    "docs/optimization/native-game-runtime/evidence/iteration-0576/README.md",
+    "docs/optimization/native-game-runtime/evidence/iteration-0659/README.md"
+  ],
+  "logs": [
+    "build/native-game-runtime/iteration-0577/map.c"
+  ],
+  "checks": [
+    "Для двух актёров позже зафиксированы выбор листьев 927 и 918 и положительный ответ очереди. Наличие проверки потока триггера не доказывает его срабатывание."
+  ],
+  "evidence": "evidence/FINDINGS.json",
+  "evidence_sha256": "217ecae836401bd09e05010eb985c29db23a4d8d58b1f5fa4eee95d551b6ddd2",
+  "next_step": "Провести документальную сверку границ доказательства под контролем пользователя. Подтверждён ли на одном владельце путь от приёма до завершения без повторного старта?",
+  "dependencies": [
+    "Идентичность Actor",
+    "Очередь VM",
+    "Дерево и события XAnim"
+  ],
+  "blockers": [
+    "Полная последовательность от принятия запроса до наблюдаемого движения и уведомления на той же карте."
+  ],
+  "review_history": [],
+  "origin": "Documentary snapshot. Does not replace the operator checkpoint."
+}

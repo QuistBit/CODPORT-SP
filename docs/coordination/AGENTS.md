@@ -1,5 +1,19 @@
 # Параллельное восстановление CODPORT-SP
 
+<!-- deferred-research:begin -->
+
+## [Реестр исследований](../deferred-research/README.md)
+
+Исполнитель сохраняет новое событие и проверенные материалы в своей контрольной точке согласно [регламенту](../deferred-research/MAINTENANCE.md). Ведущий учитывает их при ближайшей штатной сверке.
+
+Прерваны — [X59](../deferred-research/cases/X59/HANDOFF.md) · [M69](../deferred-research/cases/M69/HANDOFF.md) · [M50](../deferred-research/cases/M50/HANDOFF.md).
+
+<!-- deferred-research:end -->
+
+## [E0668](../optimization/native-game-runtime/evidence/iteration-0666/README.md) · 18 декабря, 10:43 МСК
+
+Срез инвентаризации охватывает исходные ветки и 680 записей о заданиях Codex. Подтверждены три незавершённых исследования специалистов. В независимых задачах завершены X94 и X95, M101 и M102, A90 и A91. Все шесть локальных коммитов закреплены в COMPONENT.json. Их наличие не означает изменения общей рабочей сборки.
+
 ## [E0667](../optimization/native-game-runtime/evidence/iteration-0665/README.md) · 18 декабря, 09:40 МСК
 
 Ведущий на optimization/native-game-runtime от fec10e0ab8d5 проверил M95, M96, A86 и закрытый прогон. База специалистов 6b594d1614ed. Ветка optimization/sp-actor-goals закончила M100 на 61eb0f84a47f, optimization/sp-audio-loop закончила A89 на 9a4d6dcda02c, optimization/sp-xanim-events закончила X93 на dc7d4c741234. На 09:38 МСК их задачи завершены. У каждого собственный CHECKPOINT.json, ведущий поддерживает общий реестр. Незавершённые X59 и M69 не возобновлялись. В sp-goals сохраняется прежний незарегистрированный каталог M50.

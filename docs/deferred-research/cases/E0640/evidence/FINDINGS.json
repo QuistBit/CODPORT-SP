@@ -1,0 +1,98 @@
+{
+  "id": "E0640",
+  "event": {
+    "attribution": "TEMPORAL",
+    "end": "2026-12-17T12:39:04.000Z",
+    "id": "E0640",
+    "marker": "2026-12-17T12:38:26.466629+00:00",
+    "owner": "lead",
+    "published": "2026-12-17T14:13:33+00:00",
+    "start": "2026-12-17T08:21:11.000Z"
+  },
+  "reason": "Автоматическая проверка среды остановила сессию из-за возможного киберриска. Конкретный вызвавший её материал и фактическая опасность не установлены.",
+  "confirmed": "Подтверждено различие уже завершившегося освобождения и подмены после фиксации. Повторная выдача слота проверялась отдельно. Последующие наблюдения не восстанавливают отсутствующие поля E0639.",
+  "unconfirmed": "Точная причина исходного отказа и номер цели, приёмка на всех классах предметов. Более поздний проход прежней точки не восполняет утраченное наблюдение.",
+  "sources": [
+    {
+      "blob": "0ddf67a512937da26d8e561c12b73890aabb6a5e",
+      "bytes": 3560,
+      "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+      "kind": "public",
+      "line": 13,
+      "path": "docs/optimization/native-game-runtime/evidence/iteration-0638/g_cod1_entity_delete_item.inc",
+      "sha256": "93aa2bb1404d48750e832212f0aefccb069b218e17258ee4b61a9adc1c5296a6",
+      "symbol": "DeleteItemCapture"
+    },
+    {
+      "blob": "0ddf67a512937da26d8e561c12b73890aabb6a5e",
+      "bytes": 3560,
+      "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+      "kind": "public",
+      "line": 43,
+      "path": "docs/optimization/native-game-runtime/evidence/iteration-0638/g_cod1_entity_delete_item.inc",
+      "sha256": "93aa2bb1404d48750e832212f0aefccb069b218e17258ee4b61a9adc1c5296a6",
+      "symbol": "DeleteItemDetached"
+    }
+  ],
+  "observations": [
+    {
+      "bytes": 458,
+      "exit_code": null,
+      "finding": "Локальная временная отметка последнего выбранного артефакта до остановки. Она не устанавливает причину срабатывания проверки.",
+      "head": "b695020c1acee2de3b54f01d1243bab1c375637a",
+      "kind": "local",
+      "observed_utc": "2026-12-17T12:38:26.466629+00:00",
+      "operation": "Артефакт prepare_vm.py",
+      "path": "build/native-game-runtime/iteration-0638/prepare_vm.py",
+      "sha256": "f522d11bce8ff8b9850c09352cf121bdc5363b793013f5620a0608e6eb8bb187",
+      "state": "OBSERVED"
+    }
+  ],
+  "receipts": [
+    {
+      "blob": "a906c60dbcf3687e0094a6ea4e5b8244bb781f77",
+      "bytes": 1061,
+      "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+      "finding": "Исходная формулировка вопроса до получения результата.",
+      "kind": "public",
+      "path": "docs/optimization/native-game-runtime/evidence/iteration-0638/QUESTION.txt",
+      "sha256": "a790c362c1fb269296dbe23700a8e13276218aa6d9afb5430c675a0318e0b5cc"
+    },
+    {
+      "blob": "ecf33b64cccd2c4c5a7c1cd81411e6558e703e05",
+      "bytes": 6016,
+      "commit": "391a1d6fe2e235753b15d2e5afc446769cdfe9bf",
+      "finding": "Публикация после остановки. Само продолжение не является приёмкой в составе движка.",
+      "kind": "public",
+      "path": "docs/optimization/native-game-runtime/evidence/iteration-0638/README.md",
+      "sha256": "5c5574e9acaa75af37bd34ad74e20e3331963a2f29ce9833e22b65dd315e3433"
+    },
+    {
+      "blob": "637f5d93759587aaff9a85f4159d5ce5572c224a",
+      "bytes": 9806,
+      "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+      "finding": "Материал E0639. Контекст исследования, сам по себе не подтверждает техническую приёмку.",
+      "kind": "public",
+      "path": "docs/optimization/native-game-runtime/evidence/iteration-0637/README.md",
+      "sha256": "f6806dd562e1d66edd551c0093c28c74fa33b277518a564e777e9eccecb50536"
+    },
+    {
+      "blob": "95336bc32de442b2a0900cdfaff88668b008b979",
+      "bytes": 10123,
+      "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+      "finding": "Материал E0641. Контекст исследования, сам по себе не подтверждает техническую приёмку.",
+      "kind": "public",
+      "path": "docs/optimization/native-game-runtime/evidence/iteration-0639/README.md",
+      "sha256": "80b7d8065dcb3a2c451158be0a03eb18ea8f2100a4bc1c869d24bcb5bce68d4f"
+    },
+    {
+      "blob": "d0291c01d7894f1f75010fcd4cfc1a476f6102d3",
+      "bytes": 16449,
+      "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+      "finding": "Материал E0667. Контекст исследования, сам по себе не подтверждает техническую приёмку.",
+      "kind": "public",
+      "path": "docs/optimization/native-game-runtime/evidence/iteration-0665/README.md",
+      "sha256": "21dfc60ac95818671bfe96fdd04d42ad2d898dcf82646edccbfa729bf85e5a84"
+    }
+  ]
+}

@@ -1,5 +1,19 @@
 # Межсистемные зависимости
 
+<!-- deferred-research:begin -->
+
+## [Реестр исследований](../deferred-research/README.md)
+
+Перед изменениями проверять [связи с готовностью](../deferred-research/DEPENDENCIES.md) и открытые вопросы владельцев.
+
+Прерваны — [X59](../deferred-research/cases/X59/HANDOFF.md) · [M69](../deferred-research/cases/M69/HANDOFF.md) · [M50](../deferred-research/cases/M50/HANDOFF.md).
+
+<!-- deferred-research:end -->
+
+## [E0668](../optimization/native-game-runtime/evidence/iteration-0666/README.md) · 18 декабря, 10:43 МСК
+
+X86 влияет на единственную единицу GAME. В M101 для согласованной пары 78/59 задеты также CGAME и renderer через общие включения. У A90 и A91 проверка идентичности зависит от полноты таблицы. Совпадения номера функции недостаточно.
+
 ## [E0667](../optimization/native-game-runtime/evidence/iteration-0665/README.md) · 18 декабря, 09:40 МСК
 
 Настройка cg_e0330Route требует точного соответствия cgs.mapname. Входы cg_view.c проверены отдельным набором из 36 файлов. E0666 сохраняет начальное время Session и обычную GAME. Для Pathfinder отдельно требуются синхронный контракт 1031, реальный Actor и управление гранатой. Для сравнения X86 с E0666 важны неизменяемый каталог и результат Prepared. В диагностическом составе проверить уже присутствующую очистку E0421 до применения любых изменений.

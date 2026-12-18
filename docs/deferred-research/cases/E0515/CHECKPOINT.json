@@ -1,0 +1,60 @@
+{
+  "id": "E0515",
+  "status": "PARTIAL",
+  "task": "Установить, какие листья дерева нужны GAME до передачи программы работающей VM.",
+  "technical_iteration": "E0515 /0513",
+  "owner": "lead",
+  "branch": "optimization/native-game-runtime",
+  "base_sha": "b83963455ee28173ca2dedaad1888080269dc3af",
+  "last_verified_commit": "954c1ea4618a73956830f271a3d7983564143b29",
+  "worktree_at_interruption": "Снимка статуса Git на момент уведомления нет. Привязка опирается на локальную отметку и соседние коммиты.",
+  "changed_files": [],
+  "last_completed": "До окончания задания записаны материалы первого контроля. Позже сохранены сводка покрытия и коммит E0515.",
+  "last_operation": {
+    "bytes": 16073,
+    "exit_code": null,
+    "finding": "Локальная временная отметка последнего выбранного артефакта до остановки. Она не устанавливает причину срабатывания проверки.",
+    "head": "b83963455ee28173ca2dedaad1888080269dc3af",
+    "kind": "local",
+    "observed_utc": "2026-12-15T00:21:28.900158+00:00",
+    "operation": "Артефакт asan.txt",
+    "path": "build/native-game-runtime/iteration-0513/asan.txt",
+    "sha256": "2599fc58aef017f900590f39cbb1d6dfec82944b25050463b39349f0386b2810",
+    "state": "OBSERVED"
+  },
+  "interrupted_session": {
+    "attribution": "TEMPORAL",
+    "end": "2026-12-15T00:22:01.000Z",
+    "id": "E0515",
+    "marker": "2026-12-15T00:21:28.900158+00:00",
+    "owner": "lead",
+    "published": "2026-12-15T00:32:27+00:00",
+    "start": "2026-12-14T20:37:15.000Z"
+  },
+  "technical_exit_at_interruption": null,
+  "artifacts": [
+    "docs/optimization/native-game-runtime/evidence/iteration-0513/QUESTION.txt",
+    "docs/optimization/native-game-runtime/evidence/iteration-0513/README.md",
+    "docs/optimization/native-game-runtime/evidence/iteration-0512/README.md",
+    "docs/optimization/native-game-runtime/evidence/iteration-0568/README.md"
+  ],
+  "logs": [
+    "build/native-game-runtime/iteration-0513/asan.txt"
+  ],
+  "checks": [
+    "Поздняя публикация содержит сверку 42 ссылок, 24 сессий и 13 случаев проверки владельца. Подтверждена ограниченная подготовка банка."
+  ],
+  "evidence": "evidence/FINDINGS.json",
+  "evidence_sha256": "4d50c5d860dd7513356cda11f197e0f9303accf7df539bb717dbedb3e95e28b7",
+  "next_step": "Провести документальную сверку границ доказательства под контролем пользователя. Различены ли заявка на клипы, готовность экземпляра дерева и момент перехода владения?",
+  "dependencies": [
+    "Определение дерева в программе",
+    "Банк клипов карты",
+    "Время жизни VM"
+  ],
+  "blockers": [
+    "Эквивалентность последующего чтения длительностей, начальных поз и поведения при повторном входе общему пути."
+  ],
+  "review_history": [],
+  "origin": "Documentary snapshot. Does not replace the operator checkpoint."
+}

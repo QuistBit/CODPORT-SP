@@ -1,0 +1,61 @@
+{
+  "id": "E0640",
+  "status": "PARTIAL",
+  "task": "Установить границу допустимого удаления предмета на этапе после приземления.",
+  "technical_iteration": "E0640 /0638",
+  "owner": "lead",
+  "branch": "optimization/native-game-runtime",
+  "base_sha": "b695020c1acee2de3b54f01d1243bab1c375637a",
+  "last_verified_commit": "391a1d6fe2e235753b15d2e5afc446769cdfe9bf",
+  "worktree_at_interruption": "Снимка статуса Git на момент уведомления нет. Привязка опирается на локальную отметку и соседние коммиты.",
+  "changed_files": [],
+  "last_completed": "Перед прерыванием сохранена подготовка компонента. Позднее ведущий опубликовал проверки E0640.",
+  "last_operation": {
+    "bytes": 458,
+    "exit_code": null,
+    "finding": "Локальная временная отметка последнего выбранного артефакта до остановки. Она не устанавливает причину срабатывания проверки.",
+    "head": "b695020c1acee2de3b54f01d1243bab1c375637a",
+    "kind": "local",
+    "observed_utc": "2026-12-17T12:38:26.466629+00:00",
+    "operation": "Артефакт prepare_vm.py",
+    "path": "build/native-game-runtime/iteration-0638/prepare_vm.py",
+    "sha256": "f522d11bce8ff8b9850c09352cf121bdc5363b793013f5620a0608e6eb8bb187",
+    "state": "OBSERVED"
+  },
+  "interrupted_session": {
+    "attribution": "TEMPORAL",
+    "end": "2026-12-17T12:39:04.000Z",
+    "id": "E0640",
+    "marker": "2026-12-17T12:38:26.466629+00:00",
+    "owner": "lead",
+    "published": "2026-12-17T14:13:33+00:00",
+    "start": "2026-12-17T08:21:11.000Z"
+  },
+  "technical_exit_at_interruption": null,
+  "artifacts": [
+    "docs/optimization/native-game-runtime/evidence/iteration-0638/QUESTION.txt",
+    "docs/optimization/native-game-runtime/evidence/iteration-0638/README.md",
+    "docs/optimization/native-game-runtime/evidence/iteration-0637/README.md",
+    "docs/optimization/native-game-runtime/evidence/iteration-0639/README.md",
+    "docs/optimization/native-game-runtime/evidence/iteration-0665/README.md"
+  ],
+  "logs": [
+    "build/native-game-runtime/iteration-0638/prepare_vm.py"
+  ],
+  "checks": [
+    "Подтверждено различие уже завершившегося освобождения и подмены после фиксации. Повторная выдача слота проверялась отдельно. Последующие наблюдения не восстанавливают отсутствующие поля E0639."
+  ],
+  "evidence": "evidence/FINDINGS.json",
+  "evidence_sha256": "381ea59573e1f6484870b5173d39514fbfd9ccdcaeac35c6655e164b6f902e3c",
+  "next_step": "Провести документальную сверку границ доказательства под контролем пользователя. Как отделить известный отказ от гипотезы о конкретном предмете и последующей успешной работе другого состава?",
+  "dependencies": [
+    "Ссылка VM на предмет",
+    "Связь с миром",
+    "Поколение при повторном использовании"
+  ],
+  "blockers": [
+    "Точная причина исходного отказа и номер цели, приёмка на всех классах предметов. Более поздний проход прежней точки не восполняет утраченное наблюдение."
+  ],
+  "review_history": [],
+  "origin": "Documentary snapshot. Does not replace the operator checkpoint."
+}

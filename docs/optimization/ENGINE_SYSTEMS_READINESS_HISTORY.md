@@ -4,6 +4,16 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0666 · [E0668](native-game-runtime/evidence/iteration-0666/README.md)
+
+Отдельная GAME X86. Подтверждены один затронутый потребитель, 59 повторно использованных объектов и ABI 77/59. Десять пакетов независимой документальной проверки связаны с 23 системами. Готовность и статусы систем не повышены.
+
+Затронуты в технической работе — [GAME · сущности и жизненный цикл уровня](ENGINE_SYSTEMS_READINESS.md#s-game), [GAME, CGAME, UI · ABI и syscalls](ENGINE_SYSTEMS_READINESS.md#s-abi), [XAnim · банк, дерево и часы](ENGINE_SYSTEMS_READINESS.md#s-xanim), [Notetrack · регистрация, доставка и продолжение](ENGINE_SYSTEMS_READINESS.md#s-notes), [Сценарная анимация · animscripted и MAIN](ENGINE_SYSTEMS_READINESS.md#s-scripted), [CM и SV · формы, маски и трассировка](ENGINE_SYSTEMS_READINESS.md#s-collision), [Реестры ресурсов, precache и configstrings](ENGINE_SYSTEMS_READINESS.md#s-resources), [Actor · создание, привязка и INIT](ENGINE_SYSTEMS_READINESS.md#s-actor), [NPC AI · Think и порядок обработки](ENGINE_SYSTEMS_READINESS.md#s-think), [NPC AI · стек состояний и контроллеры](ENGINE_SYSTEMS_READINESS.md#s-state), [Восприятие · глаза, сектор и видимость](ENGINE_SYSTEMS_READINESS.md#s-vision), [Смерть, удаление и повторная выдача Actor](ENGINE_SYSTEMS_READINESS.md#s-retire), [GSC · разбор, компиляция и связывание](ENGINE_SYSTEMS_READINESS.md#s-compiler), [GSC VM · задачи и кадры вызова](ENGINE_SYSTEMS_READINESS.md#s-vm), [GSC · R237, ожидания и продолжение кадра](ENGINE_SYSTEMS_READINESS.md#s-scheduler), [GSC · notify, waittill, endon и полезная нагрузка](ENGINE_SYSTEMS_READINESS.md#s-events), [Владелец программы карты, session и INIT](ENGINE_SYSTEMS_READINESS.md#s-bootstrap), [DObj · скелет, кости и теги](ENGINE_SYSTEMS_READINESS.md#s-dobj), [Клиентская поза и синхронизация анимации](ENGINE_SYSTEMS_READINESS.md#s-pose-client), [Взгляд, поворот корпуса и ориентация](ENGINE_SYSTEMS_READINESS.md#s-look), [Инвентарь, боезапас и предметы](ENGINE_SYSTEMS_READINESS.md#s-inventory), [Триггеры, области и активация](ENGINE_SYSTEMS_READINESS.md#s-trigger), [Переходы между миссиями и старт карты](ENGINE_SYSTEMS_READINESS.md#s-transition), [Связи сущностей · linkto, unlink и обход дочерних объектов](ENGINE_SYSTEMS_READINESS.md#s-entity-link), [Жизненный цикл gentity_t · delete, G_FreeEntity и освобождение данных VM](ENGINE_SYSTEMS_READINESS.md#s-entity-lifetime).
+
+**Сверка зависимостей.** Игра и инструментальные проверки разделены. Выводы об индивидуальных вызовах не следуют из внешнего совпадения. Зависимости и непринятые случаи остаются открытыми.
+
+Критерии и оценки не изменились.
+
 ## 0665 · [E0667](native-game-runtime/evidence/iteration-0665/README.md)
 
 Один завершённый процесс с обычным GAME и ограниченной CGAME. Все 11 целей, 1549 команд до смены мира и 20 пробуждений брифинга. Повторов на следующих картах не зарегистрировано. Pathfinder без старта GSC, история прямых контактов и состояние кнопок ENGINE не подтверждены. Оценки сохранены.

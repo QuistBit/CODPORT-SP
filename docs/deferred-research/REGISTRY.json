@@ -1,0 +1,1705 @@
+{
+  "baseline": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+  "cases": {
+    "E0515": {
+      "acceptance": [
+        "Прослеживаются состав, владелец и момент передачи без потери ссылок.",
+        "Ранний результат не распространяется на повторную загрузку без совместимого свидетельства."
+      ],
+      "base_sha": "b83963455ee28173ca2dedaad1888080269dc3af",
+      "branch": "optimization/native-game-runtime",
+      "cause": "AUTOMATIC_ENVIRONMENT_REVIEW",
+      "checkpoints": [
+        {
+          "bytes": 16073,
+          "exit_code": null,
+          "finding": "Локальная временная отметка последнего выбранного артефакта до остановки. Она не устанавливает причину срабатывания проверки.",
+          "head": "b83963455ee28173ca2dedaad1888080269dc3af",
+          "kind": "local",
+          "observed_utc": "2026-12-15T00:21:28.900158+00:00",
+          "operation": "Артефакт asan.txt",
+          "path": "build/native-game-runtime/iteration-0513/asan.txt",
+          "sha256": "2599fc58aef017f900590f39cbb1d6dfec82944b25050463b39349f0386b2810",
+          "state": "OBSERVED"
+        }
+      ],
+      "commit": "954c1ea4618a73956830f271a3d7983564143b29",
+      "commit_public": true,
+      "constraints": "Только оценка сохранённых свидетельств под контролем пользователя. Передача не разрешает возобновление остановленного действия, обход ограничений, публикацию приватных материалов или автоматическое включение изменений.",
+      "critical": [
+        "campaign",
+        "architecture"
+      ],
+      "dependencies": [
+        "Определение дерева в программе",
+        "Банк клипов карты",
+        "Время жизни VM"
+      ],
+      "event": {
+        "attribution": "TEMPORAL",
+        "end": "2026-12-15T00:22:01.000Z",
+        "id": "E0515",
+        "marker": "2026-12-15T00:21:28.900158+00:00",
+        "owner": "lead",
+        "published": "2026-12-15T00:32:27+00:00",
+        "start": "2026-12-14T20:37:15.000Z"
+      },
+      "evidence": [
+        {
+          "blob": "d906565d76ad8523c8cd923c7a800c0f5478f8a9",
+          "bytes": 839,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "finding": "Исходная формулировка вопроса до получения результата.",
+          "kind": "public",
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0513/QUESTION.txt",
+          "sha256": "e33d10e177083eb550abbb54295a147c763ba1257951aa0b39ea625f264226f2"
+        },
+        {
+          "blob": "7131eae3ff0f0c36343a9ff8ca1ac0fc633a8118",
+          "bytes": 10322,
+          "commit": "954c1ea4618a73956830f271a3d7983564143b29",
+          "finding": "Публикация после остановки. Само продолжение не является приёмкой в составе движка.",
+          "kind": "public",
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0513/README.md",
+          "sha256": "e27652138812134d3376acd317af388ff9578d8e5f5c39afda1a929156d7e92b"
+        },
+        {
+          "blob": "440f5da7b916df4102c8169bc7b63f127ac9bd8c",
+          "bytes": 10544,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "finding": "Материал E0514. Контекст исследования, сам по себе не подтверждает техническую приёмку.",
+          "kind": "public",
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0512/README.md",
+          "sha256": "76e5c78a31646fe3cb0c29fb3b431fd4a21f95dd08fe0bf05ffdb4ca48f400bc"
+        },
+        {
+          "blob": "3103732ce23589b62b4371fa6787628d1294f360",
+          "bytes": 9278,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "finding": "Материал E0570. Контекст исследования, сам по себе не подтверждает техническую приёмку.",
+          "kind": "public",
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0568/README.md",
+          "sha256": "d541a359f80d5999379a2a05464b17530fe537c5802aff8cab37ac2060f8ec9b"
+        }
+      ],
+      "goal": "Установить, какие листья дерева нужны GAME до передачи программы работающей VM.",
+      "id": "E0515",
+      "impact": "Зависит доступность исходных клипов при запуске сценария карты.",
+      "iteration": "E0515 /0513",
+      "owner": "lead",
+      "problem": "К моменту подготовки банка состав используемых листьев мог быть неизвестен. Для первого обращения к узлу 421 в E0514 не хватало подготовленных метаданных.",
+      "questions": [
+        "Различены ли заявка на клипы, готовность экземпляра дерева и момент перехода владения?"
+      ],
+      "reason": "Автоматическая проверка среды остановила сессию из-за возможного киберриска. Конкретный вызвавший её материал и фактическая опасность не установлены.",
+      "related": [
+        "E0514",
+        "E0570"
+      ],
+      "sources": [
+        {
+          "blob": "bb4782a3425314fabb48e60168f8feea62b2fa4c",
+          "bytes": 780,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "kind": "public",
+          "line": 12,
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0513/map-api.inc",
+          "sha256": "1e738f8a389b0a542d052e940762562f3e4178c30f54328883c3735dae352b15",
+          "symbol": "gsc_bound_map_leaves"
+        },
+        {
+          "blob": "84b340258418c27d90d016bb619c6133470015d6",
+          "bytes": 434,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "kind": "public",
+          "line": 1,
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0513/game.inc",
+          "sha256": "86f945ac4fd70fca135f69204a2795976eb68ec2dbc6c5edb3d3e6135ac8799d",
+          "symbol": "G_Cod1GscPreparedActorLeaves"
+        }
+      ],
+      "stage": "До окончания задания записаны материалы первого контроля. Позже сохранены сводка покрытия и коммит E0515.",
+      "status": "PARTIAL",
+      "subsystem": "XAnim и загрузка ресурсов",
+      "summary": "Поздняя публикация содержит сверку 42 ссылок, 24 сессий и 13 случаев проверки владельца. Подтверждена ограниченная подготовка банка.",
+      "systems": [
+        "xanim",
+        "resources",
+        "compiler",
+        "bootstrap"
+      ],
+      "title": "Выбор клипов Actor из связанной программы",
+      "unverified": "Эквивалентность последующего чтения длительностей, начальных поз и поведения при повторном входе общему пути.",
+      "verified": "Поздняя публикация содержит сверку 42 ссылок, 24 сессий и 13 случаев проверки владельца. Подтверждена ограниченная подготовка банка.",
+      "changed_files": [],
+      "worktree": "Снимка статуса Git на момент уведомления нет. Привязка опирается на локальную отметку и соседние коммиты."
+    },
+    "E0570": {
+      "acceptance": [
+        "Согласованы владельцы дерева и модели при каждой регистрации.",
+        "Есть отдельное подтверждение движения головы, корректного срока и отсутствия регрессий при замене модели."
+      ],
+      "base_sha": "ab618f0222812530676db7474105c9f651ee2e78",
+      "branch": "optimization/native-game-runtime",
+      "cause": "AUTOMATIC_ENVIRONMENT_REVIEW",
+      "checkpoints": [
+        {
+          "bytes": 1245,
+          "exit_code": null,
+          "finding": "Локальная временная отметка последнего выбранного артефакта до остановки. Она не устанавливает причину срабатывания проверки.",
+          "head": "ab618f0222812530676db7474105c9f651ee2e78",
+          "kind": "local",
+          "observed_utc": "2026-12-15T19:14:31.277917+00:00",
+          "operation": "Артефакт LIVE_QUESTION.txt",
+          "path": "build/native-game-runtime/iteration-0568/LIVE_QUESTION.txt",
+          "sha256": "35c6b217aa8b1f1f6d226f68d6b7d35a0f1a1ea43c394f4aae00948c6748503a",
+          "state": "OBSERVED"
+        }
+      ],
+      "commit": "4e9fc11974c542295f554c4253636f39562c0def",
+      "commit_public": true,
+      "constraints": "Только оценка сохранённых свидетельств под контролем пользователя. Передача не разрешает возобновление остановленного действия, обход ограничений, публикацию приватных материалов или автоматическое включение изменений.",
+      "critical": [
+        "campaign",
+        "architecture"
+      ],
+      "dependencies": [
+        "Регистрация узлов",
+        "Модель и поза",
+        "Момент обращения VM"
+      ],
+      "event": {
+        "attribution": "TEMPORAL",
+        "end": "2026-12-15T19:15:22.000Z",
+        "id": "E0570",
+        "marker": "2026-12-15T19:14:31.277917+00:00",
+        "owner": "lead",
+        "published": "2026-12-16T03:43:43+00:00",
+        "start": "2026-12-15T13:13:16.000Z"
+      },
+      "evidence": [
+        {
+          "blob": "b5bc1162a2a95f3be23b8f9a3df292b25d1675b4",
+          "bytes": 1076,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "finding": "Исходная формулировка вопроса до получения результата.",
+          "kind": "public",
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0568/QUESTION.txt",
+          "sha256": "e24e2376d950d734b43a5c531af0124c0d33701020996ffb63074b4da63036fc"
+        },
+        {
+          "blob": "3103732ce23589b62b4371fa6787628d1294f360",
+          "bytes": 9278,
+          "commit": "4e9fc11974c542295f554c4253636f39562c0def",
+          "finding": "Публикация после остановки. Само продолжение не является приёмкой в составе движка.",
+          "kind": "public",
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0568/README.md",
+          "sha256": "d541a359f80d5999379a2a05464b17530fe537c5802aff8cab37ac2060f8ec9b"
+        },
+        {
+          "blob": "0f588b23edc62230e006c384d5607651db5e6069",
+          "bytes": 6314,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "finding": "Материал E0569. Контекст исследования, сам по себе не подтверждает техническую приёмку.",
+          "kind": "public",
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0567/README.md",
+          "sha256": "c0fdced548f19169737191955ea52d1800d936a5ded6d916a754817228796311"
+        },
+        {
+          "blob": "f644d3c1be4fd91bbe160fad3313acccfb80236a",
+          "bytes": 8748,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "finding": "Материал E0578. Контекст исследования, сам по себе не подтверждает техническую приёмку.",
+          "kind": "public",
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0576/README.md",
+          "sha256": "1e1e9d7a7080aaab5905a2662f247131c0be6269c33daaad64242c24dee668d4"
+        }
+      ],
+      "goal": "Установить применимость регистрации взгляда к действующему дереву персонажа.",
+      "id": "E0570",
+      "impact": "От корректности регистрации зависит прохождение ранних обращений сценария Pathfinder.",
+      "iteration": "E0570 /0568",
+      "owner": "lead",
+      "problem": "Ранняя регистрация и наблюдаемый поворот относятся к разным этапам. Завершение управляющей сессии приходится на этот опыт.",
+      "questions": [
+        "Где результаты регистрации заканчиваются и начинается оценка фактического поворота?"
+      ],
+      "reason": "Автоматическая проверка среды остановила сессию из-за возможного киберриска. Конкретный вызвавший её материал и фактическая опасность не установлены.",
+      "related": [
+        "E0569",
+        "E0578"
+      ],
+      "sources": [
+        {
+          "blob": "aa5fe6935098ae485ee49e735c0e6e1a4101056c",
+          "bytes": 49399,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "kind": "public",
+          "line": 61,
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0568/prepare.py",
+          "sha256": "94cc6dfd95274173827220eaed2ef79149b1c01ad78deee9d38618aad8580cd5",
+          "symbol": "map_look_nodes_current"
+        },
+        {
+          "blob": "aa5fe6935098ae485ee49e735c0e6e1a4101056c",
+          "bytes": 49399,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "kind": "public",
+          "line": 61,
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0568/prepare.py",
+          "sha256": "94cc6dfd95274173827220eaed2ef79149b1c01ad78deee9d38618aad8580cd5",
+          "symbol": "R232MapLookCaller"
+        }
+      ],
+      "stage": "Перед остановкой зафиксирован вопрос игрового опыта. В позднем отчёте E0570 есть отдельное завершение контроллера по его пределу 900 секунд.",
+      "status": "PARTIAL",
+      "subsystem": "Управление взглядом Actor",
+      "summary": "По опубликованной проверке принят 99-й вызов и пройдена прежняя граница строки 18. Затем чтение поля модели 536 завершилось отказом. Предел времени контроллера отделён от остановки чата.",
+      "systems": [
+        "look",
+        "xanim",
+        "dobj",
+        "actor"
+      ],
+      "title": "Регистрация трёх узлов взгляда на дереве карты",
+      "unverified": "Видимый результат и полная приёмка управления взглядом на всех деревьях. Поздние продвижения не доказывают, что именно делала проверка среды.",
+      "verified": "По опубликованной проверке принят 99-й вызов и пройдена прежняя граница строки 18. Затем чтение поля модели 536 завершилось отказом. Предел времени контроллера отделён от остановки чата.",
+      "changed_files": [],
+      "worktree": "Снимка статуса Git на момент уведомления нет. Привязка опирается на локальную отметку и соседние коммиты."
+    },
+    "E0579": {
+      "acceptance": [
+        "Разделены постановка, замена, реальное исполнение и уведомление.",
+        "Проверена связь с состоянием Actor и отказ при смене владельца."
+      ],
+      "base_sha": "39af3ce34fab210072d587bbb8a519d15f509090",
+      "branch": "optimization/native-game-runtime",
+      "cause": "AUTOMATIC_ENVIRONMENT_REVIEW",
+      "checkpoints": [
+        {
+          "bytes": 9319,
+          "exit_code": null,
+          "finding": "Локальная временная отметка последнего выбранного артефакта до остановки. Она не устанавливает причину срабатывания проверки.",
+          "head": "39af3ce34fab210072d587bbb8a519d15f509090",
+          "kind": "local",
+          "observed_utc": "2026-12-16T06:38:36.425225+00:00",
+          "operation": "Артефакт map.c",
+          "path": "build/native-game-runtime/iteration-0577/map.c",
+          "sha256": "12d065ef05f7c829f67e775fe2f7a345f9f363b40d85d65bbde2501628d1d06b",
+          "state": "OBSERVED"
+        }
+      ],
+      "commit": "29e5095ba8721e00f2e0a5600b835db1dddfe5ea",
+      "commit_public": true,
+      "constraints": "Только оценка сохранённых свидетельств под контролем пользователя. Передача не разрешает возобновление остановленного действия, обход ограничений, публикацию приватных материалов или автоматическое включение изменений.",
+      "critical": [
+        "campaign",
+        "architecture"
+      ],
+      "dependencies": [
+        "Идентичность Actor",
+        "Очередь VM",
+        "Дерево и события XAnim"
+      ],
+      "event": {
+        "attribution": "TEMPORAL",
+        "end": "2026-12-16T06:39:56.000Z",
+        "id": "E0579",
+        "marker": "2026-12-16T06:38:36.425225+00:00",
+        "owner": "lead",
+        "published": "2026-12-16T08:21:00+00:00",
+        "start": "2026-12-16T03:37:49.000Z"
+      },
+      "evidence": [
+        {
+          "blob": "c62e223272937cd46c83ae86e1a1bae9cc11f416",
+          "bytes": 1571,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "finding": "Исходная формулировка вопроса до получения результата.",
+          "kind": "public",
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0577/QUESTION.txt",
+          "sha256": "d65ff39c791125912562578600475947f8a8ac29c1dabbce48cb8a56c269fc60"
+        },
+        {
+          "blob": "4e60a53a802ae82600b35933796129c02eee28ab",
+          "bytes": 11423,
+          "commit": "29e5095ba8721e00f2e0a5600b835db1dddfe5ea",
+          "finding": "Публикация после остановки. Само продолжение не является приёмкой в составе движка.",
+          "kind": "public",
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0577/README.md",
+          "sha256": "3b64bcd54866f30bbe3eb2c46b97be326654f1a45a69c92230b7a304ab210f6f"
+        },
+        {
+          "blob": "f644d3c1be4fd91bbe160fad3313acccfb80236a",
+          "bytes": 8748,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "finding": "Материал E0578. Контекст исследования, сам по себе не подтверждает техническую приёмку.",
+          "kind": "public",
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0576/README.md",
+          "sha256": "1e1e9d7a7080aaab5905a2662f247131c0be6269c33daaad64242c24dee668d4"
+        },
+        {
+          "blob": "4d2c3591c09bf643e5be6bdc23eebbd1199e8e6b",
+          "bytes": 15623,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "finding": "Материал E0661. Контекст исследования, сам по себе не подтверждает техническую приёмку.",
+          "kind": "public",
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0659/README.md",
+          "sha256": "876b6fb2a916e82b7284215d0730ecfc558c3a9dd7f2c894a5b8183464610e14"
+        }
+      ],
+      "goal": "Проверить приём первого сценарного запроса и его связь с инициализацией Actor.",
+      "id": "E0579",
+      "impact": "От этого контракта зависит переход от сценарного действия к следующему решению NPC.",
+      "iteration": "E0579 /0577",
+      "owner": "lead",
+      "problem": "Положительный ответ очереди не устанавливает начало клипа, физическое представление и событие триггера.",
+      "questions": [
+        "Подтверждён ли на одном владельце путь от приёма до завершения без повторного старта?"
+      ],
+      "reason": "Автоматическая проверка среды остановила сессию из-за возможного киберриска. Конкретный вызвавший её материал и фактическая опасность не установлены.",
+      "related": [
+        "E0578",
+        "E0661"
+      ],
+      "sources": [
+        {
+          "blob": "e10d7a17001242b7ec9665dcc2eab58dac871e09",
+          "bytes": 5432,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "kind": "public",
+          "line": 64,
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0577/prefix.inc",
+          "sha256": "731c89d603539dc8813d7f053a0bae6adddb9d2cd73d4ff23c6777edd4ddffb0",
+          "symbol": "ActorMapPrefixCheck"
+        },
+        {
+          "blob": "8146c3f9022c9ddb492f490c039cfa7ebd214b91",
+          "bytes": 12510,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "kind": "public",
+          "line": 57,
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0577/prepare.py",
+          "sha256": "3aefe22a79064415bf48853be45fb4cf39c707a4caad47eba944997532d55cd1",
+          "symbol": "session_map_prefix_invoke"
+        }
+      ],
+      "stage": "На момент прерывания сохранены подготовленные тексты компонента. Контрольные журналы и публикация E0579 относятся к последующему периоду.",
+      "status": "PARTIAL",
+      "subsystem": "Очередь сценарных действий Actor",
+      "summary": "Для двух актёров позже зафиксированы выбор листьев 927 и 918 и положительный ответ очереди. Наличие проверки потока триггера не доказывает его срабатывание.",
+      "systems": [
+        "scripted",
+        "state",
+        "events",
+        "xanim"
+      ],
+      "title": "Первый запрос animscripted в очереди карты",
+      "unverified": "Полная последовательность от принятия запроса до наблюдаемого движения и уведомления на той же карте.",
+      "verified": "Для двух актёров позже зафиксированы выбор листьев 927 и 918 и положительный ответ очереди. Наличие проверки потока триггера не доказывает его срабатывание.",
+      "changed_files": [],
+      "worktree": "Снимка статуса Git на момент уведомления нет. Привязка опирается на локальную отметку и соседние коммиты."
+    },
+    "E0630": {
+      "acceptance": [
+        "Показано соответствие обеих масок и реального контакта.",
+        "Разделены получатели и исключена доставка новому поколению при повторной выдаче номера."
+      ],
+      "base_sha": "646cdc363fad63694d99ce4fb415105267d9f573",
+      "branch": "optimization/native-game-runtime",
+      "cause": "AUTOMATIC_ENVIRONMENT_REVIEW",
+      "checkpoints": [
+        {
+          "bytes": 5517,
+          "exit_code": null,
+          "finding": "Локальная временная отметка последнего выбранного артефакта до остановки. Она не устанавливает причину срабатывания проверки.",
+          "head": "646cdc363fad63694d99ce4fb415105267d9f573",
+          "kind": "local",
+          "observed_utc": "2026-12-17T08:07:07.623802+00:00",
+          "operation": "Артефакт touch.inc",
+          "path": "build/native-game-runtime/iteration-0628/touch.inc",
+          "sha256": "f292d8eba413921a36c2adb39f20def1ea309063636fb636daadb953fe178e4c",
+          "state": "OBSERVED"
+        }
+      ],
+      "commit": "055068a9deb06b40efca6bfb6298cb448fb65563",
+      "commit_public": true,
+      "constraints": "Только оценка сохранённых свидетельств под контролем пользователя. Передача не разрешает возобновление остановленного действия, обход ограничений, публикацию приватных материалов или автоматическое включение изменений.",
+      "critical": [
+        "campaign",
+        "architecture"
+      ],
+      "dependencies": [
+        "Пространственная связь",
+        "Физическая и командная маски",
+        "Поколение задачи и сущности"
+      ],
+      "event": {
+        "attribution": "TEMPORAL",
+        "end": "2026-12-17T08:09:52.000Z",
+        "id": "E0630",
+        "marker": "2026-12-17T08:07:07.623802+00:00",
+        "owner": "lead",
+        "published": "2026-12-17T08:26:11+00:00",
+        "start": "2026-12-16T08:10:25.000Z"
+      },
+      "evidence": [
+        {
+          "blob": "f39cf925485930aedbb6607169fad54e72d5ff0e",
+          "bytes": 877,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "finding": "Исходная формулировка вопроса до получения результата.",
+          "kind": "public",
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0628/QUESTION.txt",
+          "sha256": "27562f00720568ae4d670d9788adb05769c140842c0a93d466932eb87dcb51fb"
+        },
+        {
+          "blob": "0e9c37e72e82482faaf61a60b420088faf07036f",
+          "bytes": 12753,
+          "commit": "055068a9deb06b40efca6bfb6298cb448fb65563",
+          "finding": "Публикация после остановки. Само продолжение не является приёмкой в составе движка.",
+          "kind": "public",
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0628/README.md",
+          "sha256": "dab4a6e1576608dd204255352cd124fd3a559792c5acc168b1b16d592b1a7388"
+        },
+        {
+          "blob": "391497ed95891f34690c7ddad19bd999b5cb4818",
+          "bytes": 7493,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "finding": "Материал E0629. Контекст исследования, сам по себе не подтверждает техническую приёмку.",
+          "kind": "public",
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0627/README.md",
+          "sha256": "7b74c3d6f336e70881c67e0f9dacfec3616b5b22152262b89d66f246a1c7a6c7"
+        },
+        {
+          "blob": "33307c0b8daf793ab0ed435311e6b322a6e2db7d",
+          "bytes": 13722,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "finding": "Материал E0664. Контекст исследования, сам по себе не подтверждает техническую приёмку.",
+          "kind": "public",
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0662/README.md",
+          "sha256": "059e9e802219896de6afed59fc906eeef1551a9ac36ef96a2b2afac314f9262e"
+        }
+      ],
+      "goal": "Согласовать физический контакт с доставкой парных уведомлений действующей сущности.",
+      "id": "E0630",
+      "impact": "Полнота контактов влияет на выполнение сценарных условий при движении персонажей.",
+      "iteration": "E0630 /0628",
+      "owner": "lead",
+      "problem": "Две маски и принадлежность кисти определяют разные условия доставки. Одна форма не устанавливает общий порядок взаимодействий.",
+      "questions": [
+        "Подтверждается ли однократная доставка нужным поколениям при нескольких допустимых пересечениях?"
+      ],
+      "reason": "Автоматическая проверка среды остановила сессию из-за возможного киберриска. Конкретный вызвавший её материал и фактическая опасность не установлены.",
+      "related": [
+        "E0629",
+        "E0664"
+      ],
+      "sources": [
+        {
+          "blob": "70bde9a1085f125f7f1311728e7ab859b877934e",
+          "bytes": 1149,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "kind": "public",
+          "line": 6,
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0628/g_cod1_actor_map_touch.inc",
+          "sha256": "2bb073d63cd4a742de2aab97440ff5c281d8a3a80c75f0780087fbc177d76b57",
+          "symbol": "ActorMapTouchSend"
+        },
+        {
+          "blob": "a62008b3c30ba3b4ae2c01408b1e49cedea66b62",
+          "bytes": 3518,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "kind": "public",
+          "line": 6,
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0628/g_cod1_contact_damage.inc",
+          "sha256": "a62e2056298ccebdff972c8471da3b960575cb76ebd116d3b7ee12d751237e46",
+          "symbol": "Cod1ContactDamage"
+        }
+      ],
+      "stage": "Файлы стенда зафиксированы до окончания задания. Сводка проверок и публикация E0630 появились позже.",
+      "status": "PARTIAL",
+      "subsystem": "Контакты Actor и триггеры",
+      "summary": "Стенд с одной активной кистью и нулевыми spawnflags включает 36 целевых отказов и шесть замен сущности в прежнем слоте.",
+      "systems": [
+        "trigger",
+        "collision",
+        "actor",
+        "state"
+      ],
+      "title": "Один trigger_damage при исполнении состояния 9",
+      "unverified": "Несколько одновременно действующих областей, остальные флаги, динамические формы и общий игровой результат.",
+      "verified": "Стенд с одной активной кистью и нулевыми spawnflags включает 36 целевых отказов и шесть замен сущности в прежнем слоте.",
+      "changed_files": [],
+      "worktree": "Снимка статуса Git на момент уведомления нет. Привязка опирается на локальную отметку и соседние коммиты."
+    },
+    "E0640": {
+      "acceptance": [
+        "Раздельно подтверждены исходный владелец, завершение снятия связи и отсутствие влияния на новую сущность.",
+        "Есть совместимый результат прохождения и регрессий без неподтверждённой атрибуции исходного слота."
+      ],
+      "base_sha": "b695020c1acee2de3b54f01d1243bab1c375637a",
+      "branch": "optimization/native-game-runtime",
+      "cause": "AUTOMATIC_ENVIRONMENT_REVIEW",
+      "checkpoints": [
+        {
+          "bytes": 458,
+          "exit_code": null,
+          "finding": "Локальная временная отметка последнего выбранного артефакта до остановки. Она не устанавливает причину срабатывания проверки.",
+          "head": "b695020c1acee2de3b54f01d1243bab1c375637a",
+          "kind": "local",
+          "observed_utc": "2026-12-17T12:38:26.466629+00:00",
+          "operation": "Артефакт prepare_vm.py",
+          "path": "build/native-game-runtime/iteration-0638/prepare_vm.py",
+          "sha256": "f522d11bce8ff8b9850c09352cf121bdc5363b793013f5620a0608e6eb8bb187",
+          "state": "OBSERVED"
+        }
+      ],
+      "commit": "391a1d6fe2e235753b15d2e5afc446769cdfe9bf",
+      "commit_public": true,
+      "constraints": "Только оценка сохранённых свидетельств под контролем пользователя. Передача не разрешает возобновление остановленного действия, обход ограничений, публикацию приватных материалов или автоматическое включение изменений.",
+      "critical": [
+        "campaign",
+        "architecture"
+      ],
+      "dependencies": [
+        "Ссылка VM на предмет",
+        "Связь с миром",
+        "Поколение при повторном использовании"
+      ],
+      "event": {
+        "attribution": "TEMPORAL",
+        "end": "2026-12-17T12:39:04.000Z",
+        "id": "E0640",
+        "marker": "2026-12-17T12:38:26.466629+00:00",
+        "owner": "lead",
+        "published": "2026-12-17T14:13:33+00:00",
+        "start": "2026-12-17T08:21:11.000Z"
+      },
+      "evidence": [
+        {
+          "blob": "a906c60dbcf3687e0094a6ea4e5b8244bb781f77",
+          "bytes": 1061,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "finding": "Исходная формулировка вопроса до получения результата.",
+          "kind": "public",
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0638/QUESTION.txt",
+          "sha256": "a790c362c1fb269296dbe23700a8e13276218aa6d9afb5430c675a0318e0b5cc"
+        },
+        {
+          "blob": "ecf33b64cccd2c4c5a7c1cd81411e6558e703e05",
+          "bytes": 6016,
+          "commit": "391a1d6fe2e235753b15d2e5afc446769cdfe9bf",
+          "finding": "Публикация после остановки. Само продолжение не является приёмкой в составе движка.",
+          "kind": "public",
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0638/README.md",
+          "sha256": "5c5574e9acaa75af37bd34ad74e20e3331963a2f29ce9833e22b65dd315e3433"
+        },
+        {
+          "blob": "637f5d93759587aaff9a85f4159d5ce5572c224a",
+          "bytes": 9806,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "finding": "Материал E0639. Контекст исследования, сам по себе не подтверждает техническую приёмку.",
+          "kind": "public",
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0637/README.md",
+          "sha256": "f6806dd562e1d66edd551c0093c28c74fa33b277518a564e777e9eccecb50536"
+        },
+        {
+          "blob": "95336bc32de442b2a0900cdfaff88668b008b979",
+          "bytes": 10123,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "finding": "Материал E0641. Контекст исследования, сам по себе не подтверждает техническую приёмку.",
+          "kind": "public",
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0639/README.md",
+          "sha256": "80b7d8065dcb3a2c451158be0a03eb18ea8f2100a4bc1c869d24bcb5bce68d4f"
+        },
+        {
+          "blob": "d0291c01d7894f1f75010fcd4cfc1a476f6102d3",
+          "bytes": 16449,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "finding": "Материал E0667. Контекст исследования, сам по себе не подтверждает техническую приёмку.",
+          "kind": "public",
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0665/README.md",
+          "sha256": "21dfc60ac95818671bfe96fdd04d42ad2d898dcf82646edccbfa729bf85e5a84"
+        }
+      ],
+      "goal": "Установить границу допустимого удаления предмета на этапе после приземления.",
+      "id": "E0640",
+      "impact": "Связано с продолжением Pathfinder после приземления и обработкой предметов.",
+      "iteration": "E0640 /0638",
+      "owner": "lead",
+      "problem": "В E0639 в 21450 мс зафиксирован общий отказ R204 при удалении gun_on_ground. Слот и поколение конкретной цели в том сеансе отсутствуют.",
+      "questions": [
+        "Как отделить известный отказ от гипотезы о конкретном предмете и последующей успешной работе другого состава?"
+      ],
+      "reason": "Автоматическая проверка среды остановила сессию из-за возможного киберриска. Конкретный вызвавший её материал и фактическая опасность не установлены.",
+      "related": [
+        "E0639",
+        "E0641",
+        "E0667"
+      ],
+      "sources": [
+        {
+          "blob": "0ddf67a512937da26d8e561c12b73890aabb6a5e",
+          "bytes": 3560,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "kind": "public",
+          "line": 13,
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0638/g_cod1_entity_delete_item.inc",
+          "sha256": "93aa2bb1404d48750e832212f0aefccb069b218e17258ee4b61a9adc1c5296a6",
+          "symbol": "DeleteItemCapture"
+        },
+        {
+          "blob": "0ddf67a512937da26d8e561c12b73890aabb6a5e",
+          "bytes": 3560,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "kind": "public",
+          "line": 43,
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0638/g_cod1_entity_delete_item.inc",
+          "sha256": "93aa2bb1404d48750e832212f0aefccb069b218e17258ee4b61a9adc1c5296a6",
+          "symbol": "DeleteItemDetached"
+        }
+      ],
+      "stage": "Перед прерыванием сохранена подготовка компонента. Позднее ведущий опубликовал проверки E0640.",
+      "status": "PARTIAL",
+      "subsystem": "Предметы и жизненный цикл сущностей",
+      "summary": "Подтверждено различие уже завершившегося освобождения и подмены после фиксации. Повторная выдача слота проверялась отдельно. Последующие наблюдения не восстанавливают отсутствующие поля E0639.",
+      "systems": [
+        "inventory",
+        "entity-lifetime",
+        "entity-link",
+        "transition"
+      ],
+      "title": "Удаление сценарного предмета после снятия связи",
+      "unverified": "Точная причина исходного отказа и номер цели, приёмка на всех классах предметов. Более поздний проход прежней точки не восполняет утраченное наблюдение.",
+      "verified": "Подтверждено различие уже завершившегося освобождения и подмены после фиксации. Повторная выдача слота проверялась отдельно. Последующие наблюдения не восстанавливают отсутствующие поля E0639.",
+      "changed_files": [],
+      "worktree": "Снимка статуса Git на момент уведомления нет. Привязка опирается на локальную отметку и соседние коммиты."
+    },
+    "M50": {
+      "acceptance": [
+        "Подтверждена граница подготовленных материалов и отдельно зафиксировано решение пользователя.",
+        "Для технического закрытия нужны допустимые свидетельства об одном владельце, моменте, источнике и корректности направления. Совпадение геометрии отдельной пробы не засчитывается автоматически."
+      ],
+      "base_sha": "8b2c9af0e3c606212174de1da89405c03a5ee500",
+      "branch": "optimization/sp-actor-goals",
+      "cause": "AUTOMATIC_ENVIRONMENT_REVIEW",
+      "checkpoints": [
+        {
+          "bytes": 240421,
+          "exit_code": 0,
+          "finding": "Контрольная точка специалиста",
+          "head": "8b2c9af0e3c606212174de1da89405c03a5ee500",
+          "kind": "local",
+          "observed_utc": "2026-12-17T22:42:21.200960+00:00",
+          "operation": "fixture",
+          "path": "build/worker/checkpoint-history/4a85bc7a3c5023fa5e9ad65c604f1491c8f82945ca664cf05f08a7f729f4d47e.json",
+          "sha256": "4a85bc7a3c5023fa5e9ad65c604f1491c8f82945ca664cf05f08a7f729f4d47e",
+          "state": "completed"
+        }
+      ],
+      "commit": "8b2c9af0e3c606212174de1da89405c03a5ee500",
+      "commit_public": false,
+      "constraints": "Только оценка сохранённых свидетельств под контролем пользователя. Передача не разрешает возобновление остановленного действия, обход ограничений, публикацию приватных материалов или автоматическое включение изменений.",
+      "critical": [
+        "campaign",
+        "architecture"
+      ],
+      "dependencies": [
+        "Первое посещение Actor и идентичность кадра",
+        "Актуальная модель, DObj и происхождение позы",
+        "Граница серверного наблюдения и клиентского представления"
+      ],
+      "event": {
+        "attribution": "CHECKPOINT",
+        "end": "2026-12-17T22:43:33.000Z",
+        "id": "M50",
+        "marker": "2026-12-17T22:42:21.200960+00:00",
+        "owner": "motion",
+        "start": "2026-12-17T22:36:35.000Z"
+      },
+      "evidence": [
+        {
+          "bytes": 694,
+          "finding": "Сверены хеши файлов с контрольной точкой fixture. Код завершения подготовки 0.",
+          "kind": "local",
+          "path": "build/worker/logs/m50-fixture-224220435423.txt",
+          "sha256": "d93223f0352e556c798466c59ad3ae9bf7f0e6565751c82d3425bd5e117ffeb3"
+        },
+        {
+          "bytes": 4781,
+          "finding": "Сохранено восемь незарегистрированных текстов.",
+          "kind": "local",
+          "path": "docs/coordination/work/motion-m50/fixture.inc",
+          "sha256": "41d863065437ab6114c35223b58b72c3430c0757aea374d8301352c349e59321"
+        },
+        {
+          "bytes": 325,
+          "finding": "Сохранён файл подготовки. Исполнение не подтверждено.",
+          "kind": "local",
+          "path": "docs/coordination/work/motion-m50/api.inc",
+          "sha256": "bc403b6ed3e1f2d44633099548ca460f1e384569a7652867f115b1b27d25f385"
+        },
+        {
+          "bytes": 872,
+          "finding": "Сохранён файл подготовки. Исполнение не подтверждено.",
+          "kind": "local",
+          "path": "docs/coordination/work/motion-m50/held.inc",
+          "sha256": "97e3f8c4855ebc0863af301096e165a0044ba54a59d62d469c574d77180aa58c"
+        },
+        {
+          "bytes": 409,
+          "finding": "Сохранён файл подготовки. Исполнение не подтверждено.",
+          "kind": "local",
+          "path": "docs/coordination/work/motion-m50/providers.inc",
+          "sha256": "ad0e7c9e1eae50ca7c9fbbd770fcfac5d212786a8e1b3a59a008c82cfe82ddc4"
+        },
+        {
+          "bytes": 1429,
+          "finding": "Сохранён файл подготовки. Исполнение не подтверждено.",
+          "kind": "local",
+          "path": "docs/coordination/work/motion-m50/queue.inc",
+          "sha256": "0ab8746c436b0c43f5aedff32534ebfd5d1d3df409954383cfa1c06589ef09be"
+        },
+        {
+          "bytes": 1617,
+          "finding": "Сохранён файл подготовки. Исполнение не подтверждено.",
+          "kind": "local",
+          "path": "docs/coordination/work/motion-m50/read.inc",
+          "sha256": "9c3ecf87b71f8a90dc50b9025f2e4606155a5ce590555bf72dce3230f8042949"
+        },
+        {
+          "bytes": 1326,
+          "finding": "Сохранён файл подготовки. Исполнение не подтверждено.",
+          "kind": "local",
+          "path": "docs/coordination/work/motion-m50/session.inc",
+          "sha256": "208b6e494411d230d88f9c36c64024ab06090c7f2c72eed3315a28cf43335a8c"
+        },
+        {
+          "bytes": 3784,
+          "finding": "Сохранён файл подготовки. Исполнение не подтверждено.",
+          "kind": "local",
+          "path": "docs/coordination/work/motion-m50/stage.py",
+          "sha256": "69a6c79dd74320faeaa74f658a4e0d60a5c8de3caf90150dea3a4fdd4e24785b"
+        },
+        {
+          "blob": "7a6c2a71eed22f2cf54faeaaf1c2efc1992af6cb",
+          "bytes": 3987,
+          "commit": "8b2c9af0e3c606212174de1da89405c03a5ee500",
+          "finding": "Предшествующая проверенная работа. Её вывод не заменяет результат прерванного задания.",
+          "kind": "archive",
+          "path": "docs/coordination/work/motion-m49/README.md",
+          "sha256": "a9de26ac7c0f83ee9286b89dcce8db35fecd9d2d0e1e99979ced520b12c42e26"
+        },
+        {
+          "blob": "969d944b73d4e9c8de02c261e1da12f7b3ada7cc",
+          "bytes": 30751,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "finding": "Ведущий отдельно учёл незавершённую подготовку M50.",
+          "kind": "public",
+          "path": "docs/coordination/AGENTS.md",
+          "sha256": "c8ed927a4b4b9cf99e545dce3756276f25394f7c8a1786c9c288e2d7285b34cc"
+        },
+        {
+          "blob": "7830284b8bf470865cc207a875744d84b61e575d",
+          "bytes": 12628,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "finding": "Материал E0654. Контекст исследования, сам по себе не подтверждает техническую приёмку.",
+          "kind": "public",
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0652/README.md",
+          "sha256": "3565bdad1bc907618edf8b3d2683dbce4081df4a2fadc2f0169a608294857695"
+        },
+        {
+          "blob": "88d59721040aeedeaa9c8afa0c146677eb2ef2fd",
+          "bytes": 13114,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "finding": "Материал E0659. Контекст исследования, сам по себе не подтверждает техническую приёмку.",
+          "kind": "public",
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0657/README.md",
+          "sha256": "7d1b6d368a67bb8bd7ca1e77255ecdf3c1afb5825891b10200b9b54117a64473"
+        },
+        {
+          "blob": "33307c0b8daf793ab0ed435311e6b322a6e2db7d",
+          "bytes": 13722,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "finding": "Материал E0664. Контекст исследования, сам по себе не подтверждает техническую приёмку.",
+          "kind": "public",
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0662/README.md",
+          "sha256": "059e9e802219896de6afed59fc906eeef1551a9ac36ef96a2b2afac314f9262e"
+        }
+      ],
+      "goal": "Оценить, относится ли наблюдаемая поза и направление зрения к первому посещению INIT того же персонажа.",
+      "id": "M50",
+      "impact": "От этого вывода зависит достоверность раннего восприятия при старте Pathfinder. Причинная связь с конкретной остановкой кампании не доказана.",
+      "iteration": "M50 · E0654 /0652",
+      "owner": "motion",
+      "problem": "Раннее чтение позы и позднее наблюдение внешне могут совпадать, хотя относятся к разным моментам и владельцам. Подготовленный стенд не является наблюдением состояния игры.",
+      "questions": [
+        "Что подтверждают хеши восьми файлов и что остаётся только намерением?",
+        "Какие наблюдения в других работах относятся к тому же моменту INIT и позволяют ли они судить об источнике позы?"
+      ],
+      "reason": "Автоматическая проверка среды остановила сессию из-за возможного киберриска. Конкретный вызвавший её материал и фактическая опасность не установлены.",
+      "related": [
+        "M19",
+        "M22",
+        "M49",
+        "M59",
+        "E0654",
+        "E0659",
+        "M86"
+      ],
+      "sources": [
+        {
+          "blob": "5593c0e64376ec7f348bcac1e3bcfdd2c75f44ff",
+          "bytes": 11822,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "kind": "public",
+          "line": 49,
+          "path": "src/game/gsc_host/g_cod1_actor_observation.inc",
+          "sha256": "8debef5e5f4db89a6eb77ed7267b46b07d0f441a4fad839973c23c6c55aef8a2",
+          "symbol": "ActorObservationCurrentPose"
+        },
+        {
+          "blob": "5593c0e64376ec7f348bcac1e3bcfdd2c75f44ff",
+          "bytes": 11822,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "kind": "public",
+          "line": 17,
+          "path": "src/game/gsc_host/g_cod1_actor_observation.inc",
+          "sha256": "8debef5e5f4db89a6eb77ed7267b46b07d0f441a4fad839973c23c6c55aef8a2",
+          "symbol": "ActorPerceptionPoolRead"
+        }
+      ],
+      "stage": "После M49 выполнена подготовка fixture. Сохранились восемь незакоммиченных текстовых файлов с контрольными суммами.",
+      "status": "INTERRUPTED",
+      "subsystem": "Восприятие Actor и источник позы",
+      "summary": "Восемь файлов fixture сверены побайтно. Результат исполнения не найден.",
+      "systems": [
+        "vision",
+        "actor",
+        "pose-client",
+        "dobj"
+      ],
+      "title": "Поза и направление зрения при первом INIT",
+      "unverified": "Не подтверждены компиляция и исполнение M50, соответствие геометрии, источник и допустимость раннего чтения. Отдельное следующее уведомление не приписано M50.",
+      "verified": "Подготовка завершилась в 22:42:21 UTC с кодом 0. В том же задании motion в 22:43:33 UTC зарегистрирована остановка проверкой среды. Метаданные не называют конкретный файл или команду.",
+      "changed_files": [
+        "docs/coordination/work/motion-m50/api.inc",
+        "docs/coordination/work/motion-m50/fixture.inc",
+        "docs/coordination/work/motion-m50/held.inc",
+        "docs/coordination/work/motion-m50/providers.inc",
+        "docs/coordination/work/motion-m50/queue.inc",
+        "docs/coordination/work/motion-m50/read.inc",
+        "docs/coordination/work/motion-m50/session.inc",
+        "docs/coordination/work/motion-m50/stage.py"
+      ],
+      "worktree": "В каталоге motion-m50 восемь подготовленных файлов без коммита. Перечень и хеши приложены."
+    },
+    "M69": {
+      "acceptance": [
+        "В заключении отдельно учтены ранний и поздний случаи, повторное назначение номера и граница достоверных выводов.",
+        "Техническое принятие требует допустимого свидетельства о единственной обработке соответствующего владельца без пропусков остальных актёров и без влияния на нового владельца."
+      ],
+      "base_sha": "54f06f3c5bbc24a79b29b11d5e73158fcf6345b5",
+      "branch": "optimization/sp-actor-goals",
+      "cause": "AUTOMATIC_ENVIRONMENT_REVIEW",
+      "checkpoints": [
+        {
+          "bytes": 291078,
+          "exit_code": 0,
+          "finding": "Контрольная точка специалиста",
+          "head": "54f06f3c5bbc24a79b29b11d5e73158fcf6345b5",
+          "kind": "local",
+          "observed_utc": "2026-12-18T01:45:27.490299+00:00",
+          "operation": "recover",
+          "path": "build/worker/checkpoint-history/7c04dac14fa3b1f549fc3aaf9f4048224b3c1bf6f9a714a69f6fdf5599438703.json",
+          "sha256": "7c04dac14fa3b1f549fc3aaf9f4048224b3c1bf6f9a714a69f6fdf5599438703",
+          "state": "completed"
+        }
+      ],
+      "commit": "54f06f3c5bbc24a79b29b11d5e73158fcf6345b5",
+      "commit_public": false,
+      "constraints": "Только оценка сохранённых свидетельств под контролем пользователя. Передача не разрешает возобновление остановленного действия, обход ограничений, публикацию приватных материалов или автоматическое включение изменений.",
+      "critical": [
+        "campaign",
+        "architecture"
+      ],
+      "dependencies": [
+        "Поколение сущности и право владения Actor",
+        "Курсор кадрового обхода и специализированные часы инструктора",
+        "Регистрация задач и повторная выдача слота"
+      ],
+      "event": {
+        "attribution": "CHECKPOINT",
+        "end": "2026-12-18T01:45:45.000Z",
+        "id": "M69",
+        "marker": "2026-12-18T01:45:27.490299+00:00",
+        "owner": "motion",
+        "start": "2026-12-18T01:44:51.000Z"
+      },
+      "evidence": [
+        {
+          "bytes": 8752,
+          "finding": "Код возврата восстановления 0. Это не результат эксперимента.",
+          "kind": "local",
+          "path": "build/worker/logs/m69-recover-014521384640.txt",
+          "sha256": "99298db7fe4d0f2eb339c60e0fe04796f2c16f7b93c5f00e124bc131761908df"
+        },
+        {
+          "bytes": 502,
+          "finding": "Автоматическая проверка среды остановила задачу, указав на возможный киберриск. Это сообщение не устанавливает фактическую опасность.",
+          "kind": "local",
+          "path": "build/native-game-runtime/iteration-0659/M69_STATUS.txt",
+          "sha256": "9f25f705afd31843d8cd4c0ecf34c7b4a9bfc128906b9a3607349cdf89c37760"
+        },
+        {
+          "blob": "b45a85973c9524cd866902cf01892e80e3c1abb3",
+          "bytes": 20511,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "finding": "Ограничение зафиксировано ведущим. Остановка сохраняется.",
+          "kind": "public",
+          "path": "docs/coordination/BLOCKERS.md",
+          "sha256": "fe044bd1c9088579adbb299faa36f11b2572e81df5c8b8801f0663ed4f6cdbd6"
+        },
+        {
+          "blob": "a980040ecb24f033f4d66ded9dd458177d4f152e",
+          "bytes": 15265,
+          "commit": "54f06f3c5bbc24a79b29b11d5e73158fcf6345b5",
+          "finding": "Предшествующая проверенная работа. Её вывод не заменяет результат прерванного задания.",
+          "kind": "archive",
+          "path": "docs/coordination/work/motion-m68/README.md",
+          "sha256": "fe3689a355c9ae453ae821e25fac5f2dfaf810134998e129d8252f4731abe45b"
+        },
+        {
+          "blob": "e58ff3eea8a42d316479bdb0136029dc5b4ecc45",
+          "bytes": 6990,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "finding": "Материал E0336. Контекст исследования, сам по себе не подтверждает техническую приёмку.",
+          "kind": "public",
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0334/README.md",
+          "sha256": "8aed5652ddb8572ad0779234ced3da28dae4ebe093c9693853ceac6661eb78f8"
+        },
+        {
+          "blob": "4d2c3591c09bf643e5be6bdc23eebbd1199e8e6b",
+          "bytes": 15623,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "finding": "Материал E0661. Контекст исследования, сам по себе не подтверждает техническую приёмку.",
+          "kind": "public",
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0659/README.md",
+          "sha256": "876b6fb2a916e82b7284215d0730ecfc558c3a9dd7f2c894a5b8183464610e14"
+        },
+        {
+          "blob": "b407cb6d3615ce166179ebff3fb15c2937d2d7ed",
+          "bytes": 14049,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "finding": "Материал E0663. Контекст исследования, сам по себе не подтверждает техническую приёмку.",
+          "kind": "public",
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0661/README.md",
+          "sha256": "2dd4f4ae592d0c3e3195ae1caf15a68a79a3159791af4da4cdf72ab31e207074"
+        },
+        {
+          "blob": "d0291c01d7894f1f75010fcd4cfc1a476f6102d3",
+          "bytes": 16449,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "finding": "Материал E0667. Контекст исследования, сам по себе не подтверждает техническую приёмку.",
+          "kind": "public",
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0665/README.md",
+          "sha256": "21dfc60ac95818671bfe96fdd04d42ad2d898dcf82646edccbfa729bf85e5a84"
+        }
+      ],
+      "goal": "Выяснить, можно ли завершать обслуживание инструктора, когда удаление приходится на более позднюю часть того же логического шага.",
+      "id": "M69",
+      "impact": "Касается завершения этапов Training и корректности последующего обхода персонажей. Прохождение одной сборки не подтверждает поздний путь.",
+      "iteration": "M69 · E0661 /0659",
+      "owner": "motion",
+      "problem": "Принятый ранний случай и предполагаемое позднее удаление различаются положением относительно обхода актёров. Завершение сценарной анимации само по себе не подтверждает освобождение владельца.",
+      "questions": [
+        "К какой фазе относится каждое из имеющихся свидетельств об удалении?",
+        "Исключено ли ошибочное отождествление законченного состояния анимации и окончательного ухода Actor?"
+      ],
+      "reason": "Автоматическая проверка среды остановила сессию из-за возможного киберриска. Конкретный вызвавший её материал и фактическая опасность не установлены.",
+      "related": [
+        "M68",
+        "M74",
+        "M75",
+        "M79",
+        "M80",
+        "E0336",
+        "E0661",
+        "E0663"
+      ],
+      "sources": [
+        {
+          "blob": "2fd7ed568a6042595dc48386ec8204e3b6d06651",
+          "bytes": 2038,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "kind": "public",
+          "line": 7,
+          "path": "src/game/gsc_host/g_cod1_actor_scripted_lifecycle.inc",
+          "sha256": "d0745ed90e7eaa3872b64e47f0d7a5d636872af44fc3d5d1fe649e73d63088a0",
+          "symbol": "ActorNormalRetire"
+        },
+        {
+          "blob": "9aee7d146e6e03338b5bb7b77f2dd44d6f511bb2",
+          "bytes": 13209,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "kind": "public",
+          "line": 113,
+          "path": "src/game/gsc_host/g_cod1_native_thread_frame.inc",
+          "sha256": "32b0dd4f3ff7a57e38470d842a53ee0f88beaefa407806a8113c72b88e1fe38d",
+          "symbol": "GscTestNativeFrameAdvance"
+        }
+      ],
+      "stage": "M68 фиксирует различие двух случаев. В M69 завершено восстановление состояния, техническая проверка прервана.",
+      "status": "INTERRUPTED",
+      "subsystem": "Жизненный цикл Actor и часы курса",
+      "summary": "Подтверждено различие раннего и позднего вопросов. Отчёт о проверке позднего варианта отсутствует.",
+      "systems": [
+        "retire",
+        "scheduler",
+        "entity-lifetime",
+        "think"
+      ],
+      "title": "Позднее удаление инструктора в Training",
+      "unverified": "Не подтверждены момент окончательного удаления после ранней проверки, допустимость завершения часов и судьба уже назначенного обслуживания прежнего поколения.",
+      "verified": "Код 0 относится к восстановлению. Ведущий зафиксировал отсутствие нового доказательства. Более поздние материалы обычной GAME о раннем удалении не устанавливают исход позднего случая.",
+      "changed_files": [],
+      "worktree": "Уже существовал незарегистрированный каталог M50. Изменений по M69 не зафиксировано."
+    },
+    "X38": {
+      "acceptance": [
+        "Проверено содержание квитанции и явно ограничена область вывода.",
+        "Для интеграции необходимы допустимые данные о порядке, однократности, сохранении срока и совместимости общего пути."
+      ],
+      "base_sha": "e30c63907e6aaa26a2f6557edfa7052a7f4f984f",
+      "branch": "optimization/sp-xanim-events",
+      "cause": "AUTOMATIC_ENVIRONMENT_REVIEW",
+      "checkpoints": [
+        {
+          "bytes": 462395,
+          "exit_code": 0,
+          "finding": "Контрольная точка специалиста",
+          "head": "e30c63907e6aaa26a2f6557edfa7052a7f4f984f",
+          "kind": "local",
+          "observed_utc": "2026-12-17T22:07:11.585964+00:00",
+          "operation": "markers",
+          "path": "build/worker/history/CHECKPOINT-a0acf17e9bc3cfc8aa7c98ccb2d290f05b22f253010528e8e7bd7ff00e270887.json",
+          "sha256": "a0acf17e9bc3cfc8aa7c98ccb2d290f05b22f253010528e8e7bd7ff00e270887",
+          "state": "completed"
+        },
+        {
+          "bytes": 643856,
+          "exit_code": 0,
+          "finding": "Контрольная точка специалиста",
+          "head": "1f23baeaa42bd4ba666b0af02a5ed506ce9ba663",
+          "kind": "local",
+          "observed_utc": "2026-12-17T22:17:10.320015+00:00",
+          "operation": "verify",
+          "path": "build/worker/history/CHECKPOINT-366ebf54e015ce18561db85d72a805caa0426878b551102d8af28ec7fce74e20.json",
+          "sha256": "366ebf54e015ce18561db85d72a805caa0426878b551102d8af28ec7fce74e20",
+          "state": "completed"
+        }
+      ],
+      "commit": "1f23baeaa42bd4ba666b0af02a5ed506ce9ba663",
+      "commit_public": false,
+      "constraints": "Только оценка сохранённых свидетельств под контролем пользователя. Передача не разрешает возобновление остановленного действия, обход ограничений, публикацию приватных материалов или автоматическое включение изменений.",
+      "critical": [
+        "architecture"
+      ],
+      "dependencies": [
+        "Поколение регистрации и подписка задачи",
+        "Срок VM и порядок доставки уведомлений",
+        "Срок жизни сохранённой задачи"
+      ],
+      "event": {
+        "attribution": "CHECKPOINT",
+        "end": "2026-12-17T22:08:12.000Z",
+        "id": "X38",
+        "marker": "2026-12-17T22:07:11.585964+00:00",
+        "owner": "animation",
+        "published": "2026-12-17T22:17:10.320015+00:00",
+        "start": "2026-12-17T22:01:13.000Z"
+      },
+      "evidence": [
+        {
+          "blob": "663d5f3e6569ac0e576ae723aca7450ab2e9ea92",
+          "bytes": 10378,
+          "commit": "1f23baeaa42bd4ba666b0af02a5ed506ce9ba663",
+          "finding": "Обезличенные итоги приведены в карточке. Полный текст хранится в локальном коммите.",
+          "kind": "archive",
+          "path": "docs/coordination/work/x38/README.md",
+          "sha256": "ee9e9f631e7af95db7f9fff7f1f6d946ae2cddbf060cabae20525e12d2bde82f"
+        },
+        {
+          "blob": "c9122df3140e127a99219aa33064520f1ef0c99f",
+          "bytes": 3389,
+          "cases": 23,
+          "commit": "1f23baeaa42bd4ba666b0af02a5ed506ce9ba663",
+          "finding": "Квитанция изолированной проверки после остановки.",
+          "input_files": 1109,
+          "input_sha256": "c3548e84ce6ff63b1758a2a6fba0060d77f9b3d27a0f3fad9f07fd4dc5f46777",
+          "kind": "archive",
+          "path": "docs/coordination/work/x38/receipt.json",
+          "run_sha256": {
+            "case0_10": "67ef3f5222cee74735530ce95eb394ac952d3dd4f0a3120adab90184c1dd6b1e",
+            "case0_11": "fb68c39cb9a2d096b9662d1305f00dfca9ef8d053f183763bfd502685d4cd515",
+            "case0_12": "89557d66fdae1b61e20eecb980c117dffedb1711e4172ff63de85b8ca7c762b0",
+            "case0_13": "1b221fd34a74000b5d41abdbcf246caf85e4b1553c7d7ea252b9a3b9d1d93c91",
+            "case0_14": "cc4ebb578bd77ab89fb69d380c03b2a7be5421b6e67fce039131ac4f6798b093",
+            "case0_15": "3a284938c83de895eece5f373444bcfdc1e00e339e71d91113e28b3a11cf7960",
+            "case0_16": "a6cc4ce859ecd3dcb8fd21e66c136f5529e7873b580bb6be6bc162a269942909",
+            "case0_20": "e8b39fd293ba77d8a2d774ec8c2d99024ec8ac60dd246faa8bf4ebbc8f7c1481",
+            "case0_21": "98f877df428d8e02218536dc707f01ad36cdadee8e50ba29a5ef57c3bf83ea51",
+            "case0_22": "6e2d4f2c60607d5ceb6281a977f6a585d2d596cd3e61d3e80a1a9bab13b92c0a",
+            "case0_23": "8ce49ff5a832474790b00c85d6c5ad78fb1f5a32bb8adda389d800c96416cf6a",
+            "case1_10": "9aa1cf20f1121941fe6ccabf98c2cbdb75c450e9af818df97440545f02379081",
+            "case1_11": "11dc7d4c20b0c838efc1fc83fb8b47c6d6eea2bdef29e29287ed1e1c91de0f9c",
+            "case1_12": "ab65f4beab370b854b46e0b19673b85f6c6f4309f68b2adc1348f6d5cb44cefa",
+            "case1_13": "e1872f9039c38aa32bca46a6ec222582b23930fe75d17d71bfea8d554353fca2",
+            "case1_14": "b537a58d97e508c92612c21a50ffaaddd59d2decf9359ab5341f499f3c484048",
+            "case1_15": "d26c3f1fa7bd8ee07b7ce4993a2137b04d906b84792205e186419f4546045ee6",
+            "case1_16": "773b74f72677a01ffb247adbb8fc7d762a9b85738f5c2bf42e6f344c075516f6",
+            "case1_20": "182f3bb9b37f3bba5a9e3f3d9739f55381fd629b44b786f5d68cbfe6ed7afd06",
+            "case1_21": "007e4a5f47f41c3d1267b24c82b94a361380f5780db9b43e295f03f9f3560e5f",
+            "case1_22": "47ac0a85729e259c0aeb4599e34398a77654ae357139e8701749a0b812378007",
+            "case1_23": "136b72b8d6e0b5700608b935298191ab1db110649ac311e8e252b178eb75445f",
+            "case1_30": "6ea0de8a9c95fda36063367ac7a3635e6cfbac4a5ed75a70d4d9fb9e55e7238d"
+          },
+          "sha256": "3f60c071b4b63a18eb9e1bf34a3d8bbfa73d4a27ceb019888f371d46b7cde6ce"
+        },
+        {
+          "blob": "661b0cb86fd6a146825b1dd3bde165563826fb5d",
+          "bytes": 11924,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "finding": "Материал E0648. Контекст исследования, сам по себе не подтверждает техническую приёмку.",
+          "kind": "public",
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0646/README.md",
+          "sha256": "5b090f28fba7f6cc45c41a325d983491d5c0f9c99b116990386047fc8bcb7612"
+        },
+        {
+          "blob": "7830284b8bf470865cc207a875744d84b61e575d",
+          "bytes": 12628,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "finding": "Материал E0654. Контекст исследования, сам по себе не подтверждает техническую приёмку.",
+          "kind": "public",
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0652/README.md",
+          "sha256": "3565bdad1bc907618edf8b3d2683dbce4081df4a2fadc2f0169a608294857695"
+        }
+      ],
+      "goal": "Разграничить срок доставки события анимации и дальнейшую жизнь ожидающей задачи после отмены либо замены регистрации.",
+      "id": "X38",
+      "impact": "Порядок доставки влияет на повторное исполнение задач. Отдельное препятствие прохождению кампании этой записью не установлено.",
+      "iteration": "X38 · компонент на E0648 /0646",
+      "owner": "animation",
+      "problem": "На момент прерывания последним завершённым этапом X38 был учёт опорных мест. Появившиеся позднее синтетические проверки относятся к ограниченной модели событий.",
+      "questions": [
+        "Какие результаты подтверждают только изолированный компонент?",
+        "Может ли независимый рецензент отличить последующее пробуждение по сроку от нового события?"
+      ],
+      "reason": "Автоматическая проверка среды остановила сессию из-за возможного киберриска. Конкретный вызвавший её материал и фактическая опасность не установлены.",
+      "related": [
+        "X37",
+        "X39",
+        "X40",
+        "X56",
+        "X59",
+        "E0648"
+      ],
+      "sources": [
+        {
+          "blob": "fca3daddeceffc538eb4515865469b91350ca824",
+          "bytes": 15676,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "kind": "public",
+          "line": 217,
+          "path": "src/game/cod1_gsc/gsc_vm_r237_frame_buckets.inc",
+          "sha256": "ac1640efb6d9891ec4d416bda73387bf126df8465c33fb9c625f5846bff0f892",
+          "symbol": "gsc_r237_frame_begin"
+        },
+        {
+          "blob": "2eebd9ae6335eb76ac9840704d1b1d4f5cf0d7e5",
+          "bytes": 6599,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "kind": "public",
+          "line": 13,
+          "path": "src/game/gsc_host/g_cod1_actor_named_notify.inc",
+          "sha256": "c5fb0083648d59ce2949cbf130658715beacb045c03d842f07c6568d0eb597c3",
+          "symbol": "ActorGenericNamedCancelSubtree"
+        }
+      ],
+      "stage": "До остановки завершён markers. После неё зафиксирован отдельный локальный коммит X38 и проверка verify.",
+      "status": "PARTIAL",
+      "subsystem": "XAnim и события GSC",
+      "summary": "После прерывания появился изолированный отчёт. Приёмки на карте не было.",
+      "systems": [
+        "events",
+        "notes",
+        "xanim",
+        "scheduler"
+      ],
+      "title": "Регистрация XAnim и сроки ранней очереди",
+      "unverified": "Не установлено равенство живого календаря карты синтетическому интервалу или отсутствие повторов во всех очередях и при смене карты.",
+      "verified": "Итоговый отчёт X38 содержит 23 случая и 1109 входов. В изолированном компоненте доставленное пробуждение сохранялось после замены регистрации. Это более позднее свидетельство.",
+      "changed_files": [],
+      "worktree": "На границе последней операции перед остановкой незакоммиченных файлов не отмечено."
+    },
+    "X40": {
+      "acceptance": [
+        "Различены получатель команды и ожидающий слушатель, сопоставлены свидетельства до и после остановки.",
+        "Для интеграции подтверждены однократность, сохранение ожидания и отсутствие регрессии на допустимых данных общего пути."
+      ],
+      "base_sha": "2771be020f0e91e90d09d025d4592dafca3849cc",
+      "branch": "optimization/sp-xanim-events",
+      "cause": "AUTOMATIC_ENVIRONMENT_REVIEW",
+      "checkpoints": [
+        {
+          "bytes": 557408,
+          "exit_code": 1,
+          "finding": "Контрольная точка специалиста",
+          "head": "e30c63907e6aaa26a2f6557edfa7052a7f4f984f",
+          "kind": "local",
+          "observed_utc": "2026-12-17T22:13:39.652314+00:00",
+          "operation": "trial1",
+          "path": "build/worker/history/CHECKPOINT-8694a00aa8b2dee68cf1fb1532bc7cf8d459fa384a2d94d7b7912c5eab4030be.json",
+          "sha256": "8694a00aa8b2dee68cf1fb1532bc7cf8d459fa384a2d94d7b7912c5eab4030be",
+          "state": "failed"
+        },
+        {
+          "bytes": 631847,
+          "exit_code": 0,
+          "finding": "Контрольная точка специалиста",
+          "head": "2771be020f0e91e90d09d025d4592dafca3849cc",
+          "kind": "local",
+          "observed_utc": "2026-12-17T22:27:45.621146+00:00",
+          "operation": "trial2",
+          "path": "build/worker/history/CHECKPOINT-3dbcb0130fcb45f71a6d7a96f7380ed713ddc6175ef6aa024181788f993e7b51.json",
+          "sha256": "3dbcb0130fcb45f71a6d7a96f7380ed713ddc6175ef6aa024181788f993e7b51",
+          "state": "completed"
+        },
+        {
+          "bytes": 651234,
+          "exit_code": 0,
+          "finding": "Контрольная точка специалиста",
+          "head": "7ec1fa3bcd53331818d04d66c4d4e7de1be7c801",
+          "kind": "local",
+          "observed_utc": "2026-12-17T22:30:01.547876+00:00",
+          "operation": "verify",
+          "path": "build/worker/history/CHECKPOINT-3520b90464a3c62774c97e61a401cb79493deb7a1dc633d5f02758995aa69bc4.json",
+          "sha256": "3520b90464a3c62774c97e61a401cb79493deb7a1dc633d5f02758995aa69bc4",
+          "state": "completed"
+        }
+      ],
+      "commit": "7ec1fa3bcd53331818d04d66c4d4e7de1be7c801",
+      "commit_public": false,
+      "constraints": "Только оценка сохранённых свидетельств под контролем пользователя. Передача не разрешает возобновление остановленного действия, обход ограничений, публикацию приватных материалов или автоматическое включение изменений.",
+      "critical": [
+        "architecture"
+      ],
+      "dependencies": [
+        "Соответствие подписки и имени события",
+        "Первый и повторный визиты в одном логическом кадре",
+        "Архив и обычный стек задач"
+      ],
+      "event": {
+        "attribution": "CHECKPOINT",
+        "end": "2026-12-17T22:27:57.000Z",
+        "id": "X40",
+        "marker": "2026-12-17T22:27:45.621146+00:00",
+        "owner": "animation",
+        "published": "2026-12-17T22:30:01.547876+00:00",
+        "start": "2026-12-17T22:09:28.000Z"
+      },
+      "evidence": [
+        {
+          "blob": "356d9e447f250b8996f602aedb3680d4ab4503c1",
+          "bytes": 11241,
+          "commit": "7ec1fa3bcd53331818d04d66c4d4e7de1be7c801",
+          "finding": "Обезличенные итоги приведены в карточке. Полный текст хранится в локальном коммите.",
+          "kind": "archive",
+          "path": "docs/coordination/work/x40/README.md",
+          "sha256": "aa13f306558d57ea6271894e30bf06d191119230d70d5e73675a71bc5fcc27ba"
+        },
+        {
+          "blob": "b3ef7e52858da25094aa0aa3bf207d774687e59e",
+          "bytes": 4666,
+          "cases": 30,
+          "commit": "7ec1fa3bcd53331818d04d66c4d4e7de1be7c801",
+          "finding": "Квитанция изолированной проверки после остановки.",
+          "input_files": 1116,
+          "input_sha256": "5b7fd7bb69ef852ce4b52dc64d77bdc479493d6721657c6f2228cec377c488ec",
+          "kind": "archive",
+          "path": "docs/coordination/work/x40/receipt.json",
+          "run_sha256": {
+            "case0_50": "cb1874924909de0e9d6c1ef3f27fb55c1354b7f879ecc46a0c0c27f2948bdac7",
+            "case0_51": "0337a7640620f3cb58ff597b22ffbb4593854197a5624d92be83811ac71254bc",
+            "case0_52": "13dc11fc2c404435cbf2b623ef192f61a6c146f53fb393c46cd96de39c631de0",
+            "case0_53": "229a07a0eadc3e55fb2bfe9e25523f5e336f8651dc8b41b5d41c7de37fda7b35",
+            "case0_54": "e023860403c3e86674f8992755c7546785d63f05ce1c2fcb5f05bc8d72fe60b3",
+            "case0_55": "269c18c7d46cca0d99e2e79f81102b01959ec1bd2ed658c16c7b718ae2a57625",
+            "case0_56": "b797cfde8e9aee9741364d29d431a1ed6976e7ac373a5b521779bbfbc3c3a149",
+            "case0_57": "9b6a881bd46ea09996a286f6f2d56ee82dbe854bb940c32a0f716f80c45ae9b7",
+            "case0_58": "d60457810f9b62347d9e4d6df83d6f3cbd6fe98d3c5477cac17f36e95d10dc9e",
+            "case0_59": "59501864922ad68fca04d59a0cbf6a082a231b212a554c230cd2792f4643e5b2",
+            "case0_60": "a251297760f96803cceda26a7237246b33a520654fc569dab7f7ecbc1aa9739c",
+            "case0_61": "ed5d8aabb2f02cad6f5644a99bb7f1f9a03649307dcfe3aa0b22f6247d8465e2",
+            "case0_62": "a406afce121c1046e1a2e4e29f8093be0a84edca3ab97b495604b5430e8f3564",
+            "case0_63": "5717571e10a55b5aa5f804175606cba49fc40b2671897fb3ce04ff090b71461c",
+            "case0_64": "35de907c978a0395dfdcd1b51668143989a86ad77bbb5c9ceac0aeb3806b1942",
+            "case1_50": "443bb9d292562e93088a3b9ee82e309559d358351b9bdada25173ee347ba5c6f",
+            "case1_51": "bb5e88f8a8d024b1be1505a03c6d9ccb4631c45922fdf46383c475dc65331d2b",
+            "case1_52": "32b0d70c34f07957e36832384f733caa51fc17f450080f6dad03c2e62cc4b185",
+            "case1_53": "3d5fca61a42fbec20b4fac67aad0ec90b9e916f3b4a5918615b4ca02820c51ed",
+            "case1_54": "9f9dd8c8d7f641669ecb3c386b02067121496fb5750373a844d17f6659f90baf",
+            "case1_55": "a9a56e36613f92b402572c8e5ac82064e08cb50bebcc380d0780780d07015140",
+            "case1_56": "0f494eec8d4779238ebf2d8d6d3dfe966263b7f0cec0c0df3ba989b2cc96355f",
+            "case1_57": "6aa2a6306c2989cfd897a4deaadbd97d7bbe3baa3ebea03f4ab73aaef9952aaa",
+            "case1_58": "72fd9d330c92456f42f8102a9d52a01b15236cc72ca2de1e042ffab58ffc1d73",
+            "case1_59": "cd0c63f971e0335f42ad16de9649b3683ec7143fc84e36e5912bf99f1b092a54",
+            "case1_60": "e08e3cb617054a488d8eff1101f4034d208cc0f62f14ea17102623e0ba928bf2",
+            "case1_61": "716bc83e67f747990d15bf5919b8fb7d375ea1b9bcf747c82782f8f023388327",
+            "case1_62": "e7e7758da07020315275f6bc05e2c603ef54731829dc3d833ec3aaf2f1df31de",
+            "case1_63": "dba1e49b59cb1b0b6915594a41cc9eae9cdfab02a53de7f47bbbf20fc9bc4304",
+            "case1_64": "91d27be71b5d7fa09775fb08a4b8db7061c545f7f1454f3018f278b8928ca208"
+          },
+          "sha256": "eefb8df80d29d91ed7a4cfb92573bcfa0cef9372877d874d8f377f859ed40e09"
+        },
+        {
+          "blob": "7830284b8bf470865cc207a875744d84b61e575d",
+          "bytes": 12628,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "finding": "Материал E0654. Контекст исследования, сам по себе не подтверждает техническую приёмку.",
+          "kind": "public",
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0652/README.md",
+          "sha256": "3565bdad1bc907618edf8b3d2683dbce4081df4a2fadc2f0169a608294857695"
+        },
+        {
+          "blob": "4d2c3591c09bf643e5be6bdc23eebbd1199e8e6b",
+          "bytes": 15623,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "finding": "Материал E0661. Контекст исследования, сам по себе не подтверждает техническую приёмку.",
+          "kind": "public",
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0659/README.md",
+          "sha256": "876b6fb2a916e82b7284215d0730ecfc558c3a9dd7f2c894a5b8183464610e14"
+        }
+      ],
+      "goal": "Различить приемлемую доставку сообщения и пробуждение задачи с другой подпиской во время первого посещения NPC.",
+      "id": "X40",
+      "impact": "Влияет на сопоставление команд анимации с реальными ожиданиями NPC. Исход общей игровой приёмки открыт.",
+      "iteration": "X40 · компонент на E0654 /0652",
+      "owner": "animation",
+      "problem": "Отсутствие совпадающего слушателя не определяет, обработана ли команда. Успешный второй опыт до остановки и более поздняя итоговая проверка имеют разные границы.",
+      "questions": [
+        "Разведены ли отказ отдельного опыта, остановка задания и успешная более поздняя сверка?",
+        "Какие сценарии подтверждают отсутствие ложного пробуждения?"
+      ],
+      "reason": "Автоматическая проверка среды остановила сессию из-за возможного киберриска. Конкретный вызвавший её материал и фактическая опасность не установлены.",
+      "related": [
+        "X38",
+        "X39",
+        "X41",
+        "X56",
+        "X59",
+        "E0654"
+      ],
+      "sources": [
+        {
+          "blob": "fca3daddeceffc538eb4515865469b91350ca824",
+          "bytes": 15676,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "kind": "public",
+          "line": 217,
+          "path": "src/game/cod1_gsc/gsc_vm_r237_frame_buckets.inc",
+          "sha256": "ac1640efb6d9891ec4d416bda73387bf126df8465c33fb9c625f5846bff0f892",
+          "symbol": "gsc_r237_frame_begin"
+        },
+        {
+          "blob": "2eebd9ae6335eb76ac9840704d1b1d4f5cf0d7e5",
+          "bytes": 6599,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "kind": "public",
+          "line": 13,
+          "path": "src/game/gsc_host/g_cod1_actor_named_notify.inc",
+          "sha256": "c5fb0083648d59ce2949cbf130658715beacb045c03d842f07c6568d0eb597c3",
+          "symbol": "ActorGenericNamedCancelSubtree"
+        },
+        {
+          "blob": "41f752eb6cd4ee56986fd1d8c96c557dcdcb74e8",
+          "bytes": 79633,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "kind": "public",
+          "line": 2634,
+          "path": "src/game/g_main.c",
+          "sha256": "d450d88e5860f122770e6489c5f84d8884b7149bfdbc3e21fac6de70e084971e",
+          "symbol": "G_RunFrameEntity"
+        }
+      ],
+      "stage": "До остановки trial1 завершился с кодом 1, trial2 с кодом 0. Итоговая проверка X40 зафиксирована позднее.",
+      "status": "PARTIAL",
+      "subsystem": "XAnim и события GSC",
+      "summary": "После остановки появились локальная квитанция и сверка матрицы. Игровая приёмка не установлена.",
+      "systems": [
+        "events",
+        "scheduler",
+        "notes",
+        "think"
+      ],
+      "title": "Первый визит NPC и событие без совпавшего слушателя",
+      "unverified": "Для реальной очереди карты не подтверждены все сроки, путь повторного визита и последствия смены получателя. Общее число 69 нельзя складывать с количеством отдельных опытов.",
+      "verified": "Локальная квитанция X40 содержит 30 случаев и 1116 входов. В двух случаях без совпадающего слушателя задача продолжала ожидание. Матрица X38–X40 охватывает 69 случаев с перекрытием.",
+      "changed_files": [
+        "docs/coordination/work/x40/cases.inc",
+        "docs/coordination/work/x40/probe.py",
+        "docs/coordination/work/x40/receipt.json",
+        "docs/coordination/work/x40/turn.inc",
+        "docs/coordination/work/x40/unmatched.inc"
+      ],
+      "worktree": "В момент контрольной точки отмечены незарегистрированные файлы, перечень приведён в CHECKPOINT.json."
+    },
+    "X59": {
+      "acceptance": [
+        "Отражено решение пользователя по имеющимся материалам и пределам дальнейшей проверки.",
+        "Для технической приёмки нужны независимые допустимые свидетельства общего владельца, времени, результата передачи и отсутствия потери либо повторной доставки. Отдельная проверка регрессий обязательна."
+      ],
+      "base_sha": "49a18c1e4061d06430f7cc0d98f2ded901fb1002",
+      "branch": "optimization/sp-xanim-events",
+      "cause": "AUTOMATIC_ENVIRONMENT_REVIEW",
+      "checkpoints": [
+        {
+          "bytes": 325736,
+          "exit_code": 0,
+          "finding": "Контрольная точка специалиста",
+          "head": "49a18c1e4061d06430f7cc0d98f2ded901fb1002",
+          "kind": "local",
+          "observed_utc": "2026-12-18T01:05:15.630205+00:00",
+          "operation": "restore",
+          "path": "build/worker/history/CHECKPOINT-0807ddb837717e2a39eb48cf8aa9844beb35b7a0e3cbf387977e3290cc305e23.json",
+          "sha256": "0807ddb837717e2a39eb48cf8aa9844beb35b7a0e3cbf387977e3290cc305e23",
+          "state": "completed"
+        },
+        {
+          "bytes": 282061,
+          "exit_code": null,
+          "finding": "Контрольная точка специалиста",
+          "head": "49a18c1e4061d06430f7cc0d98f2ded901fb1002",
+          "kind": "local",
+          "observed_utc": "2026-12-18T01:09:48.770337+00:00",
+          "operation": "X59 stopped",
+          "path": "build/worker/history/CHECKPOINT-fd1a4d5b477474fef3e374449199a8f557244d6f36ddf099bcd5a46282100b3c.json",
+          "sha256": "fd1a4d5b477474fef3e374449199a8f557244d6f36ddf099bcd5a46282100b3c",
+          "state": "stopped"
+        }
+      ],
+      "commit": "49a18c1e4061d06430f7cc0d98f2ded901fb1002",
+      "commit_public": false,
+      "constraints": "Только оценка сохранённых свидетельств под контролем пользователя. Передача не разрешает возобновление остановленного действия, обход ограничений, публикацию приватных материалов или автоматическое включение изменений.",
+      "critical": [
+        "campaign",
+        "architecture"
+      ],
+      "dependencies": [
+        "Владение контроллером MAP и срок его жизни",
+        "Номер поколения Session и время VM",
+        "Очередь событий и переход между сценарным действием и обычным Think"
+      ],
+      "event": {
+        "attribution": "CHECKPOINT",
+        "end": "2026-12-18T01:05:41.000Z",
+        "id": "X59",
+        "marker": "2026-12-18T01:05:15.630205+00:00",
+        "owner": "animation",
+        "start": "2026-12-18T01:04:56.000Z"
+      },
+      "evidence": [
+        {
+          "blob": "3d8da0d98dd04a75cea9cf6468e3017013f96c35",
+          "bytes": 8207,
+          "commit": "49a18c1e4061d06430f7cc0d98f2ded901fb1002",
+          "finding": "До остановки зафиксирован отказ в ранней точке. Право запуска из него не следует.",
+          "kind": "archive",
+          "path": "docs/coordination/work/x58/README.md",
+          "sha256": "1279b1c23fb9543ba2843bf99ded0b5e10478982815638fd0da66bc894538fba"
+        },
+        {
+          "bytes": 95,
+          "finding": "Отдельное сообщение об остановке с последним подтверждённым этапом X58.",
+          "kind": "local",
+          "path": "build/worker/logs/x59-stop-202d88e579394f96a3b4e8b1409ee2c1.txt",
+          "sha256": "fdca0d887b3a0a9ed97e0378ce8ac3df8d692056343785769b2962e4c04b02a2"
+        },
+        {
+          "bytes": 900,
+          "finding": "Автоматическая проверка среды остановила задачу, указав на возможный киберриск. Это сообщение не устанавливает фактическую опасность.",
+          "kind": "local",
+          "path": "build/native-game-runtime/iteration-0659/X59_STATUS.txt",
+          "sha256": "fcc22cfffa47f7b0b21baf8d57e6b4b26d5f735113d7537deffeabd105dbe6ea"
+        },
+        {
+          "blob": "b45a85973c9524cd866902cf01892e80e3c1abb3",
+          "bytes": 20511,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "finding": "Ограничение зафиксировано ведущим. Остановка сохраняется.",
+          "kind": "public",
+          "path": "docs/coordination/BLOCKERS.md",
+          "sha256": "fe044bd1c9088579adbb299faa36f11b2572e81df5c8b8801f0663ed4f6cdbd6"
+        },
+        {
+          "blob": "88d59721040aeedeaa9c8afa0c146677eb2ef2fd",
+          "bytes": 13114,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "finding": "Материал E0659. Контекст исследования, сам по себе не подтверждает техническую приёмку.",
+          "kind": "public",
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0657/README.md",
+          "sha256": "7d1b6d368a67bb8bd7ca1e77255ecdf3c1afb5825891b10200b9b54117a64473"
+        },
+        {
+          "blob": "4d2c3591c09bf643e5be6bdc23eebbd1199e8e6b",
+          "bytes": 15623,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "finding": "Материал E0661. Контекст исследования, сам по себе не подтверждает техническую приёмку.",
+          "kind": "public",
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0659/README.md",
+          "sha256": "876b6fb2a916e82b7284215d0730ecfc558c3a9dd7f2c894a5b8183464610e14"
+        },
+        {
+          "blob": "33307c0b8daf793ab0ed435311e6b322a6e2db7d",
+          "bytes": 13722,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "finding": "Материал E0664. Контекст исследования, сам по себе не подтверждает техническую приёмку.",
+          "kind": "public",
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0662/README.md",
+          "sha256": "059e9e802219896de6afed59fc906eeef1551a9ac36ef96a2b2afac314f9262e"
+        }
+      ],
+      "goal": "Установить, допускает ли состояние контроллера карты передачу управления обычной задаче движения при ещё не начавшемся первом положительном интервале времени.",
+      "id": "X59",
+      "impact": "Без подтверждённой передачи нельзя считать принятым первое самостоятельное решение Actor на Pathfinder.",
+      "iteration": "X59 · E0661 /0659",
+      "owner": "animation",
+      "problem": "На раннем визите уже есть активная очередь. Временная граница обычного шага ещё не подтверждена. Одного наличия очереди недостаточно, чтобы считать задачу запущенной.",
+      "questions": [
+        "Различены ли в имеющихся материалах готовность очереди и наступление положительного интервала?",
+        "Какие выводы относятся к X58 и где заканчивается доказательство для X59?"
+      ],
+      "reason": "Автоматическая проверка среды остановила сессию из-за возможного киберриска. Конкретный вызвавший её материал и фактическая опасность не установлены.",
+      "related": [
+        "X58",
+        "X38",
+        "X40",
+        "E0659",
+        "E0661"
+      ],
+      "sources": [
+        {
+          "blob": "caaf804403d59ba4ef2214c8f75275b530946cc3",
+          "bytes": 17904,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "kind": "public",
+          "line": 212,
+          "path": "src/game/cod1_gsc/gsc_session_r243_controller.inc",
+          "sha256": "492dc02403c57171a4a64431340f032e1b514e9276518023b5070b44861544e9",
+          "symbol": "gsc_session_take_locomotion"
+        },
+        {
+          "blob": "fca3daddeceffc538eb4515865469b91350ca824",
+          "bytes": 15676,
+          "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+          "kind": "public",
+          "line": 224,
+          "path": "src/game/cod1_gsc/gsc_vm_r237_frame_buckets.inc",
+          "sha256": "ac1640efb6d9891ec4d416bda73387bf126df8465c33fb9c625f5846bff0f892",
+          "symbol": "r237_frame_time_root"
+        }
+      ],
+      "stage": "После X58 выполнено восстановление X59. Следующий этап остановлен до получения результата.",
+      "status": "INTERRUPTED",
+      "subsystem": "GSC VM и планировщик анимации",
+      "summary": "Подтверждена только подготовка к сравнению с X58. Составного результата нет.",
+      "systems": [
+        "vm",
+        "scheduler",
+        "scripted",
+        "think"
+      ],
+      "title": "Связь контроллера карты с задачей анимации",
+      "unverified": "Не установлены допустимость передачи, сохранность очереди, исход ожидающей задачи и момент первого законного продолжения на карте.",
+      "verified": "В X58 записан ранний отказ. У X59 подтверждены только восстановление с кодом 0 и отдельная запись об остановке. Подтверждения запуска или завершения обычной задачи нет.",
+      "changed_files": [],
+      "worktree": "На границе последней операции перед остановкой незакоммиченных файлов не отмечено."
+    }
+  },
+  "created": "2026-12-18",
+  "events": [
+    {
+      "action": "INVENTORY",
+      "date": "2026-12-18",
+      "evidence": "cases/X59/evidence/FINDINGS.json",
+      "id": "X59",
+      "status": "INTERRUPTED"
+    },
+    {
+      "action": "INVENTORY",
+      "date": "2026-12-18",
+      "evidence": "cases/M69/evidence/FINDINGS.json",
+      "id": "M69",
+      "status": "INTERRUPTED"
+    },
+    {
+      "action": "INVENTORY",
+      "date": "2026-12-18",
+      "evidence": "cases/M50/evidence/FINDINGS.json",
+      "id": "M50",
+      "status": "INTERRUPTED"
+    },
+    {
+      "action": "INVENTORY",
+      "date": "2026-12-18",
+      "evidence": "cases/X38/evidence/FINDINGS.json",
+      "id": "X38",
+      "status": "PARTIAL"
+    },
+    {
+      "action": "INVENTORY",
+      "date": "2026-12-18",
+      "evidence": "cases/X40/evidence/FINDINGS.json",
+      "id": "X40",
+      "status": "PARTIAL"
+    },
+    {
+      "action": "INVENTORY",
+      "date": "2026-12-18",
+      "evidence": "cases/E0515/evidence/FINDINGS.json",
+      "id": "E0515",
+      "status": "PARTIAL"
+    },
+    {
+      "action": "INVENTORY",
+      "date": "2026-12-18",
+      "evidence": "cases/E0570/evidence/FINDINGS.json",
+      "id": "E0570",
+      "status": "PARTIAL"
+    },
+    {
+      "action": "INVENTORY",
+      "date": "2026-12-18",
+      "evidence": "cases/E0579/evidence/FINDINGS.json",
+      "id": "E0579",
+      "status": "PARTIAL"
+    },
+    {
+      "action": "INVENTORY",
+      "date": "2026-12-18",
+      "evidence": "cases/E0630/evidence/FINDINGS.json",
+      "id": "E0630",
+      "status": "PARTIAL"
+    },
+    {
+      "action": "INVENTORY",
+      "date": "2026-12-18",
+      "evidence": "cases/E0640/evidence/FINDINGS.json",
+      "id": "E0640",
+      "status": "PARTIAL"
+    }
+  ],
+  "iteration": 666,
+  "schema": 1
+}

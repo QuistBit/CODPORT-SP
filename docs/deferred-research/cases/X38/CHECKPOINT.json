@@ -1,0 +1,61 @@
+{
+  "id": "X38",
+  "status": "PARTIAL",
+  "task": "Разграничить срок доставки события анимации и дальнейшую жизнь ожидающей задачи после отмены либо замены регистрации.",
+  "technical_iteration": "X38 · компонент на E0648 /0646",
+  "owner": "animation",
+  "branch": "optimization/sp-xanim-events",
+  "base_sha": "e30c63907e6aaa26a2f6557edfa7052a7f4f984f",
+  "last_verified_commit": "1f23baeaa42bd4ba666b0af02a5ed506ce9ba663",
+  "worktree_at_interruption": "На границе последней операции перед остановкой незакоммиченных файлов не отмечено.",
+  "changed_files": [],
+  "last_completed": "До остановки завершён markers. После неё зафиксирован отдельный локальный коммит X38 и проверка verify.",
+  "last_operation": {
+    "bytes": 643856,
+    "exit_code": 0,
+    "finding": "Контрольная точка специалиста",
+    "head": "1f23baeaa42bd4ba666b0af02a5ed506ce9ba663",
+    "kind": "local",
+    "observed_utc": "2026-12-17T22:17:10.320015+00:00",
+    "operation": "verify",
+    "path": "build/worker/history/CHECKPOINT-366ebf54e015ce18561db85d72a805caa0426878b551102d8af28ec7fce74e20.json",
+    "sha256": "366ebf54e015ce18561db85d72a805caa0426878b551102d8af28ec7fce74e20",
+    "state": "completed"
+  },
+  "interrupted_session": {
+    "attribution": "CHECKPOINT",
+    "end": "2026-12-17T22:08:12.000Z",
+    "id": "X38",
+    "marker": "2026-12-17T22:07:11.585964+00:00",
+    "owner": "animation",
+    "published": "2026-12-17T22:17:10.320015+00:00",
+    "start": "2026-12-17T22:01:13.000Z"
+  },
+  "technical_exit_at_interruption": null,
+  "artifacts": [
+    "docs/coordination/work/x38/README.md",
+    "docs/coordination/work/x38/receipt.json",
+    "docs/optimization/native-game-runtime/evidence/iteration-0646/README.md",
+    "docs/optimization/native-game-runtime/evidence/iteration-0652/README.md"
+  ],
+  "logs": [
+    "build/worker/history/CHECKPOINT-a0acf17e9bc3cfc8aa7c98ccb2d290f05b22f253010528e8e7bd7ff00e270887.json",
+    "build/worker/history/CHECKPOINT-366ebf54e015ce18561db85d72a805caa0426878b551102d8af28ec7fce74e20.json"
+  ],
+  "checks": [
+    "Итоговый отчёт X38 содержит 23 случая и 1109 входов. В изолированном компоненте доставленное пробуждение сохранялось после замены регистрации. Это более позднее свидетельство."
+  ],
+  "evidence": "evidence/FINDINGS.json",
+  "evidence_sha256": "bc6f65e8fa944f98c6aff7c240ebebda3884175bdfed3c488c78626b2866e1ec",
+  "next_step": "Провести документальную сверку границ доказательства под контролем пользователя. Какие результаты подтверждают только изолированный компонент?",
+  "dependencies": [
+    "Поколение регистрации и подписка задачи",
+    "Срок VM и порядок доставки уведомлений",
+    "Срок жизни сохранённой задачи"
+  ],
+  "blockers": [
+    "Не установлено равенство живого календаря карты синтетическому интервалу или отсутствие повторов во всех очередях и при смене карты."
+  ],
+  "review_history": [],
+  "origin": "Documentary snapshot. Does not replace the operator checkpoint."
+}

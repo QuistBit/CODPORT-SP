@@ -1,0 +1,89 @@
+{
+  "id": "E0630",
+  "event": {
+    "attribution": "TEMPORAL",
+    "end": "2026-12-17T08:09:52.000Z",
+    "id": "E0630",
+    "marker": "2026-12-17T08:07:07.623802+00:00",
+    "owner": "lead",
+    "published": "2026-12-17T08:26:11+00:00",
+    "start": "2026-12-16T08:10:25.000Z"
+  },
+  "reason": "Автоматическая проверка среды остановила сессию из-за возможного киберриска. Конкретный вызвавший её материал и фактическая опасность не установлены.",
+  "confirmed": "Стенд с одной активной кистью и нулевыми spawnflags включает 36 целевых отказов и шесть замен сущности в прежнем слоте.",
+  "unconfirmed": "Несколько одновременно действующих областей, остальные флаги, динамические формы и общий игровой результат.",
+  "sources": [
+    {
+      "blob": "70bde9a1085f125f7f1311728e7ab859b877934e",
+      "bytes": 1149,
+      "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+      "kind": "public",
+      "line": 6,
+      "path": "docs/optimization/native-game-runtime/evidence/iteration-0628/g_cod1_actor_map_touch.inc",
+      "sha256": "2bb073d63cd4a742de2aab97440ff5c281d8a3a80c75f0780087fbc177d76b57",
+      "symbol": "ActorMapTouchSend"
+    },
+    {
+      "blob": "a62008b3c30ba3b4ae2c01408b1e49cedea66b62",
+      "bytes": 3518,
+      "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+      "kind": "public",
+      "line": 6,
+      "path": "docs/optimization/native-game-runtime/evidence/iteration-0628/g_cod1_contact_damage.inc",
+      "sha256": "a62e2056298ccebdff972c8471da3b960575cb76ebd116d3b7ee12d751237e46",
+      "symbol": "Cod1ContactDamage"
+    }
+  ],
+  "observations": [
+    {
+      "bytes": 5517,
+      "exit_code": null,
+      "finding": "Локальная временная отметка последнего выбранного артефакта до остановки. Она не устанавливает причину срабатывания проверки.",
+      "head": "646cdc363fad63694d99ce4fb415105267d9f573",
+      "kind": "local",
+      "observed_utc": "2026-12-17T08:07:07.623802+00:00",
+      "operation": "Артефакт touch.inc",
+      "path": "build/native-game-runtime/iteration-0628/touch.inc",
+      "sha256": "f292d8eba413921a36c2adb39f20def1ea309063636fb636daadb953fe178e4c",
+      "state": "OBSERVED"
+    }
+  ],
+  "receipts": [
+    {
+      "blob": "f39cf925485930aedbb6607169fad54e72d5ff0e",
+      "bytes": 877,
+      "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+      "finding": "Исходная формулировка вопроса до получения результата.",
+      "kind": "public",
+      "path": "docs/optimization/native-game-runtime/evidence/iteration-0628/QUESTION.txt",
+      "sha256": "27562f00720568ae4d670d9788adb05769c140842c0a93d466932eb87dcb51fb"
+    },
+    {
+      "blob": "0e9c37e72e82482faaf61a60b420088faf07036f",
+      "bytes": 12753,
+      "commit": "055068a9deb06b40efca6bfb6298cb448fb65563",
+      "finding": "Публикация после остановки. Само продолжение не является приёмкой в составе движка.",
+      "kind": "public",
+      "path": "docs/optimization/native-game-runtime/evidence/iteration-0628/README.md",
+      "sha256": "dab4a6e1576608dd204255352cd124fd3a559792c5acc168b1b16d592b1a7388"
+    },
+    {
+      "blob": "391497ed95891f34690c7ddad19bd999b5cb4818",
+      "bytes": 7493,
+      "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+      "finding": "Материал E0629. Контекст исследования, сам по себе не подтверждает техническую приёмку.",
+      "kind": "public",
+      "path": "docs/optimization/native-game-runtime/evidence/iteration-0627/README.md",
+      "sha256": "7b74c3d6f336e70881c67e0f9dacfec3616b5b22152262b89d66f246a1c7a6c7"
+    },
+    {
+      "blob": "33307c0b8daf793ab0ed435311e6b322a6e2db7d",
+      "bytes": 13722,
+      "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+      "finding": "Материал E0664. Контекст исследования, сам по себе не подтверждает техническую приёмку.",
+      "kind": "public",
+      "path": "docs/optimization/native-game-runtime/evidence/iteration-0662/README.md",
+      "sha256": "059e9e802219896de6afed59fc906eeef1551a9ac36ef96a2b2afac314f9262e"
+    }
+  ]
+}

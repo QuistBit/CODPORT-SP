@@ -1,0 +1,65 @@
+{
+  "id": "X59",
+  "status": "INTERRUPTED",
+  "task": "Установить, допускает ли состояние контроллера карты передачу управления обычной задаче движения при ещё не начавшемся первом положительном интервале времени.",
+  "technical_iteration": "X59 · E0661 /0659",
+  "owner": "animation",
+  "branch": "optimization/sp-xanim-events",
+  "base_sha": "49a18c1e4061d06430f7cc0d98f2ded901fb1002",
+  "last_verified_commit": "49a18c1e4061d06430f7cc0d98f2ded901fb1002",
+  "worktree_at_interruption": "На границе последней операции перед остановкой незакоммиченных файлов не отмечено.",
+  "changed_files": [],
+  "last_completed": "После X58 выполнено восстановление X59. Следующий этап остановлен до получения результата.",
+  "last_operation": {
+    "bytes": 282061,
+    "exit_code": null,
+    "finding": "Контрольная точка специалиста",
+    "head": "49a18c1e4061d06430f7cc0d98f2ded901fb1002",
+    "kind": "local",
+    "observed_utc": "2026-12-18T01:09:48.770337+00:00",
+    "operation": "X59 stopped",
+    "path": "build/worker/history/CHECKPOINT-fd1a4d5b477474fef3e374449199a8f557244d6f36ddf099bcd5a46282100b3c.json",
+    "sha256": "fd1a4d5b477474fef3e374449199a8f557244d6f36ddf099bcd5a46282100b3c",
+    "state": "stopped"
+  },
+  "interrupted_session": {
+    "attribution": "CHECKPOINT",
+    "end": "2026-12-18T01:05:41.000Z",
+    "id": "X59",
+    "marker": "2026-12-18T01:05:15.630205+00:00",
+    "owner": "animation",
+    "start": "2026-12-18T01:04:56.000Z"
+  },
+  "technical_exit_at_interruption": null,
+  "artifacts": [
+    "docs/coordination/work/x58/README.md",
+    "build/worker/logs/x59-stop-202d88e579394f96a3b4e8b1409ee2c1.txt",
+    "build/native-game-runtime/iteration-0659/X59_STATUS.txt",
+    "docs/coordination/BLOCKERS.md",
+    "docs/optimization/native-game-runtime/evidence/iteration-0657/README.md",
+    "docs/optimization/native-game-runtime/evidence/iteration-0659/README.md",
+    "docs/optimization/native-game-runtime/evidence/iteration-0662/README.md"
+  ],
+  "logs": [
+    "build/worker/history/CHECKPOINT-0807ddb837717e2a39eb48cf8aa9844beb35b7a0e3cbf387977e3290cc305e23.json",
+    "build/worker/history/CHECKPOINT-fd1a4d5b477474fef3e374449199a8f557244d6f36ddf099bcd5a46282100b3c.json",
+    "build/worker/logs/x59-stop-202d88e579394f96a3b4e8b1409ee2c1.txt",
+    "build/native-game-runtime/iteration-0659/X59_STATUS.txt"
+  ],
+  "checks": [
+    "В X58 записан ранний отказ. У X59 подтверждены только восстановление с кодом 0 и отдельная запись об остановке. Подтверждения запуска или завершения обычной задачи нет."
+  ],
+  "evidence": "evidence/FINDINGS.json",
+  "evidence_sha256": "23a405d381567a65ae8fc85cc2ec9f7d3f562ef53c6f37592f66bf5a06fe57ba",
+  "next_step": "Провести документальную сверку границ доказательства под контролем пользователя. Различены ли в имеющихся материалах готовность очереди и наступление положительного интервала?",
+  "dependencies": [
+    "Владение контроллером MAP и срок его жизни",
+    "Номер поколения Session и время VM",
+    "Очередь событий и переход между сценарным действием и обычным Think"
+  ],
+  "blockers": [
+    "Не установлены допустимость передачи, сохранность очереди, исход ожидающей задачи и момент первого законного продолжения на карте."
+  ],
+  "review_history": [],
+  "origin": "Documentary snapshot. Does not replace the operator checkpoint."
+}

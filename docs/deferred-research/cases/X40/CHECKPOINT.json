@@ -1,0 +1,68 @@
+{
+  "id": "X40",
+  "status": "PARTIAL",
+  "task": "Различить приемлемую доставку сообщения и пробуждение задачи с другой подпиской во время первого посещения NPC.",
+  "technical_iteration": "X40 · компонент на E0654 /0652",
+  "owner": "animation",
+  "branch": "optimization/sp-xanim-events",
+  "base_sha": "2771be020f0e91e90d09d025d4592dafca3849cc",
+  "last_verified_commit": "7ec1fa3bcd53331818d04d66c4d4e7de1be7c801",
+  "worktree_at_interruption": "В момент контрольной точки отмечены незарегистрированные файлы, перечень приведён в CHECKPOINT.json.",
+  "changed_files": [
+    "docs/coordination/work/x40/cases.inc",
+    "docs/coordination/work/x40/probe.py",
+    "docs/coordination/work/x40/receipt.json",
+    "docs/coordination/work/x40/turn.inc",
+    "docs/coordination/work/x40/unmatched.inc"
+  ],
+  "last_completed": "До остановки trial1 завершился с кодом 1, trial2 с кодом 0. Итоговая проверка X40 зафиксирована позднее.",
+  "last_operation": {
+    "bytes": 651234,
+    "exit_code": 0,
+    "finding": "Контрольная точка специалиста",
+    "head": "7ec1fa3bcd53331818d04d66c4d4e7de1be7c801",
+    "kind": "local",
+    "observed_utc": "2026-12-17T22:30:01.547876+00:00",
+    "operation": "verify",
+    "path": "build/worker/history/CHECKPOINT-3520b90464a3c62774c97e61a401cb79493deb7a1dc633d5f02758995aa69bc4.json",
+    "sha256": "3520b90464a3c62774c97e61a401cb79493deb7a1dc633d5f02758995aa69bc4",
+    "state": "completed"
+  },
+  "interrupted_session": {
+    "attribution": "CHECKPOINT",
+    "end": "2026-12-17T22:27:57.000Z",
+    "id": "X40",
+    "marker": "2026-12-17T22:27:45.621146+00:00",
+    "owner": "animation",
+    "published": "2026-12-17T22:30:01.547876+00:00",
+    "start": "2026-12-17T22:09:28.000Z"
+  },
+  "technical_exit_at_interruption": null,
+  "artifacts": [
+    "docs/coordination/work/x40/README.md",
+    "docs/coordination/work/x40/receipt.json",
+    "docs/optimization/native-game-runtime/evidence/iteration-0652/README.md",
+    "docs/optimization/native-game-runtime/evidence/iteration-0659/README.md"
+  ],
+  "logs": [
+    "build/worker/history/CHECKPOINT-8694a00aa8b2dee68cf1fb1532bc7cf8d459fa384a2d94d7b7912c5eab4030be.json",
+    "build/worker/history/CHECKPOINT-3dbcb0130fcb45f71a6d7a96f7380ed713ddc6175ef6aa024181788f993e7b51.json",
+    "build/worker/history/CHECKPOINT-3520b90464a3c62774c97e61a401cb79493deb7a1dc633d5f02758995aa69bc4.json"
+  ],
+  "checks": [
+    "Локальная квитанция X40 содержит 30 случаев и 1116 входов. В двух случаях без совпадающего слушателя задача продолжала ожидание. Матрица X38–X40 охватывает 69 случаев с перекрытием."
+  ],
+  "evidence": "evidence/FINDINGS.json",
+  "evidence_sha256": "e611fa89fc4aaa6ee9717324248e0bd585646bf4d1d75f2bd2fe6dab5746da70",
+  "next_step": "Провести документальную сверку границ доказательства под контролем пользователя. Разведены ли отказ отдельного опыта, остановка задания и успешная более поздняя сверка?",
+  "dependencies": [
+    "Соответствие подписки и имени события",
+    "Первый и повторный визиты в одном логическом кадре",
+    "Архив и обычный стек задач"
+  ],
+  "blockers": [
+    "Для реальной очереди карты не подтверждены все сроки, путь повторного визита и последствия смены получателя. Общее число 69 нельзя складывать с количеством отдельных опытов."
+  ],
+  "review_history": [],
+  "origin": "Documentary snapshot. Does not replace the operator checkpoint."
+}

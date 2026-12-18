@@ -1,0 +1,65 @@
+{
+  "id": "M69",
+  "status": "INTERRUPTED",
+  "task": "Выяснить, можно ли завершать обслуживание инструктора, когда удаление приходится на более позднюю часть того же логического шага.",
+  "technical_iteration": "M69 · E0661 /0659",
+  "owner": "motion",
+  "branch": "optimization/sp-actor-goals",
+  "base_sha": "54f06f3c5bbc24a79b29b11d5e73158fcf6345b5",
+  "last_verified_commit": "54f06f3c5bbc24a79b29b11d5e73158fcf6345b5",
+  "worktree_at_interruption": "Уже существовал незарегистрированный каталог M50. Изменений по M69 не зафиксировано.",
+  "changed_files": [],
+  "last_completed": "M68 фиксирует различие двух случаев. В M69 завершено восстановление состояния, техническая проверка прервана.",
+  "last_operation": {
+    "bytes": 291078,
+    "exit_code": 0,
+    "finding": "Контрольная точка специалиста",
+    "head": "54f06f3c5bbc24a79b29b11d5e73158fcf6345b5",
+    "kind": "local",
+    "observed_utc": "2026-12-18T01:45:27.490299+00:00",
+    "operation": "recover",
+    "path": "build/worker/checkpoint-history/7c04dac14fa3b1f549fc3aaf9f4048224b3c1bf6f9a714a69f6fdf5599438703.json",
+    "sha256": "7c04dac14fa3b1f549fc3aaf9f4048224b3c1bf6f9a714a69f6fdf5599438703",
+    "state": "completed"
+  },
+  "interrupted_session": {
+    "attribution": "CHECKPOINT",
+    "end": "2026-12-18T01:45:45.000Z",
+    "id": "M69",
+    "marker": "2026-12-18T01:45:27.490299+00:00",
+    "owner": "motion",
+    "start": "2026-12-18T01:44:51.000Z"
+  },
+  "technical_exit_at_interruption": null,
+  "artifacts": [
+    "build/worker/logs/m69-recover-014521384640.txt",
+    "build/native-game-runtime/iteration-0659/M69_STATUS.txt",
+    "docs/coordination/BLOCKERS.md",
+    "docs/coordination/work/motion-m68/README.md",
+    "docs/optimization/native-game-runtime/evidence/iteration-0334/README.md",
+    "docs/optimization/native-game-runtime/evidence/iteration-0659/README.md",
+    "docs/optimization/native-game-runtime/evidence/iteration-0661/README.md",
+    "docs/optimization/native-game-runtime/evidence/iteration-0665/README.md"
+  ],
+  "logs": [
+    "build/worker/checkpoint-history/7c04dac14fa3b1f549fc3aaf9f4048224b3c1bf6f9a714a69f6fdf5599438703.json",
+    "build/worker/logs/m69-recover-014521384640.txt",
+    "build/native-game-runtime/iteration-0659/M69_STATUS.txt"
+  ],
+  "checks": [
+    "Код 0 относится к восстановлению. Ведущий зафиксировал отсутствие нового доказательства. Более поздние материалы обычной GAME о раннем удалении не устанавливают исход позднего случая."
+  ],
+  "evidence": "evidence/FINDINGS.json",
+  "evidence_sha256": "c375ba528ea816c66c0e8f4f14bb8cb2ab3d27303c2a664a00536c742e94be5f",
+  "next_step": "Провести документальную сверку границ доказательства под контролем пользователя. К какой фазе относится каждое из имеющихся свидетельств об удалении?",
+  "dependencies": [
+    "Поколение сущности и право владения Actor",
+    "Курсор кадрового обхода и специализированные часы инструктора",
+    "Регистрация задач и повторная выдача слота"
+  ],
+  "blockers": [
+    "Не подтверждены момент окончательного удаления после ранней проверки, допустимость завершения часов и судьба уже назначенного обслуживания прежнего поколения."
+  ],
+  "review_history": [],
+  "origin": "Documentary snapshot. Does not replace the operator checkpoint."
+}

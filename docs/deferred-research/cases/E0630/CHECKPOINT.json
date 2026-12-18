@@ -1,0 +1,60 @@
+{
+  "id": "E0630",
+  "status": "PARTIAL",
+  "task": "Согласовать физический контакт с доставкой парных уведомлений действующей сущности.",
+  "technical_iteration": "E0630 /0628",
+  "owner": "lead",
+  "branch": "optimization/native-game-runtime",
+  "base_sha": "646cdc363fad63694d99ce4fb415105267d9f573",
+  "last_verified_commit": "055068a9deb06b40efca6bfb6298cb448fb65563",
+  "worktree_at_interruption": "Снимка статуса Git на момент уведомления нет. Привязка опирается на локальную отметку и соседние коммиты.",
+  "changed_files": [],
+  "last_completed": "Файлы стенда зафиксированы до окончания задания. Сводка проверок и публикация E0630 появились позже.",
+  "last_operation": {
+    "bytes": 5517,
+    "exit_code": null,
+    "finding": "Локальная временная отметка последнего выбранного артефакта до остановки. Она не устанавливает причину срабатывания проверки.",
+    "head": "646cdc363fad63694d99ce4fb415105267d9f573",
+    "kind": "local",
+    "observed_utc": "2026-12-17T08:07:07.623802+00:00",
+    "operation": "Артефакт touch.inc",
+    "path": "build/native-game-runtime/iteration-0628/touch.inc",
+    "sha256": "f292d8eba413921a36c2adb39f20def1ea309063636fb636daadb953fe178e4c",
+    "state": "OBSERVED"
+  },
+  "interrupted_session": {
+    "attribution": "TEMPORAL",
+    "end": "2026-12-17T08:09:52.000Z",
+    "id": "E0630",
+    "marker": "2026-12-17T08:07:07.623802+00:00",
+    "owner": "lead",
+    "published": "2026-12-17T08:26:11+00:00",
+    "start": "2026-12-16T08:10:25.000Z"
+  },
+  "technical_exit_at_interruption": null,
+  "artifacts": [
+    "docs/optimization/native-game-runtime/evidence/iteration-0628/QUESTION.txt",
+    "docs/optimization/native-game-runtime/evidence/iteration-0628/README.md",
+    "docs/optimization/native-game-runtime/evidence/iteration-0627/README.md",
+    "docs/optimization/native-game-runtime/evidence/iteration-0662/README.md"
+  ],
+  "logs": [
+    "build/native-game-runtime/iteration-0628/touch.inc"
+  ],
+  "checks": [
+    "Стенд с одной активной кистью и нулевыми spawnflags включает 36 целевых отказов и шесть замен сущности в прежнем слоте."
+  ],
+  "evidence": "evidence/FINDINGS.json",
+  "evidence_sha256": "2265e9687f9d8c8008e57617b64ec7aba38b9335253dcdab29ef6f4032d6659a",
+  "next_step": "Провести документальную сверку границ доказательства под контролем пользователя. Подтверждается ли однократная доставка нужным поколениям при нескольких допустимых пересечениях?",
+  "dependencies": [
+    "Пространственная связь",
+    "Физическая и командная маски",
+    "Поколение задачи и сущности"
+  ],
+  "blockers": [
+    "Несколько одновременно действующих областей, остальные флаги, динамические формы и общий игровой результат."
+  ],
+  "review_history": [],
+  "origin": "Documentary snapshot. Does not replace the operator checkpoint."
+}

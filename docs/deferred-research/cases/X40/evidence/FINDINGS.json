@@ -1,0 +1,158 @@
+{
+  "id": "X40",
+  "event": {
+    "attribution": "CHECKPOINT",
+    "end": "2026-12-17T22:27:57.000Z",
+    "id": "X40",
+    "marker": "2026-12-17T22:27:45.621146+00:00",
+    "owner": "animation",
+    "published": "2026-12-17T22:30:01.547876+00:00",
+    "start": "2026-12-17T22:09:28.000Z"
+  },
+  "reason": "Автоматическая проверка среды остановила сессию из-за возможного киберриска. Конкретный вызвавший её материал и фактическая опасность не установлены.",
+  "confirmed": "Локальная квитанция X40 содержит 30 случаев и 1116 входов. В двух случаях без совпадающего слушателя задача продолжала ожидание. Матрица X38–X40 охватывает 69 случаев с перекрытием.",
+  "unconfirmed": "Для реальной очереди карты не подтверждены все сроки, путь повторного визита и последствия смены получателя. Общее число 69 нельзя складывать с количеством отдельных опытов.",
+  "sources": [
+    {
+      "blob": "fca3daddeceffc538eb4515865469b91350ca824",
+      "bytes": 15676,
+      "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+      "kind": "public",
+      "line": 217,
+      "path": "src/game/cod1_gsc/gsc_vm_r237_frame_buckets.inc",
+      "sha256": "ac1640efb6d9891ec4d416bda73387bf126df8465c33fb9c625f5846bff0f892",
+      "symbol": "gsc_r237_frame_begin"
+    },
+    {
+      "blob": "2eebd9ae6335eb76ac9840704d1b1d4f5cf0d7e5",
+      "bytes": 6599,
+      "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+      "kind": "public",
+      "line": 13,
+      "path": "src/game/gsc_host/g_cod1_actor_named_notify.inc",
+      "sha256": "c5fb0083648d59ce2949cbf130658715beacb045c03d842f07c6568d0eb597c3",
+      "symbol": "ActorGenericNamedCancelSubtree"
+    },
+    {
+      "blob": "41f752eb6cd4ee56986fd1d8c96c557dcdcb74e8",
+      "bytes": 79633,
+      "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+      "kind": "public",
+      "line": 2634,
+      "path": "src/game/g_main.c",
+      "sha256": "d450d88e5860f122770e6489c5f84d8884b7149bfdbc3e21fac6de70e084971e",
+      "symbol": "G_RunFrameEntity"
+    }
+  ],
+  "observations": [
+    {
+      "bytes": 557408,
+      "exit_code": 1,
+      "finding": "Контрольная точка специалиста",
+      "head": "e30c63907e6aaa26a2f6557edfa7052a7f4f984f",
+      "kind": "local",
+      "observed_utc": "2026-12-17T22:13:39.652314+00:00",
+      "operation": "trial1",
+      "path": "build/worker/history/CHECKPOINT-8694a00aa8b2dee68cf1fb1532bc7cf8d459fa384a2d94d7b7912c5eab4030be.json",
+      "sha256": "8694a00aa8b2dee68cf1fb1532bc7cf8d459fa384a2d94d7b7912c5eab4030be",
+      "state": "failed"
+    },
+    {
+      "bytes": 631847,
+      "exit_code": 0,
+      "finding": "Контрольная точка специалиста",
+      "head": "2771be020f0e91e90d09d025d4592dafca3849cc",
+      "kind": "local",
+      "observed_utc": "2026-12-17T22:27:45.621146+00:00",
+      "operation": "trial2",
+      "path": "build/worker/history/CHECKPOINT-3dbcb0130fcb45f71a6d7a96f7380ed713ddc6175ef6aa024181788f993e7b51.json",
+      "sha256": "3dbcb0130fcb45f71a6d7a96f7380ed713ddc6175ef6aa024181788f993e7b51",
+      "state": "completed"
+    },
+    {
+      "bytes": 651234,
+      "exit_code": 0,
+      "finding": "Контрольная точка специалиста",
+      "head": "7ec1fa3bcd53331818d04d66c4d4e7de1be7c801",
+      "kind": "local",
+      "observed_utc": "2026-12-17T22:30:01.547876+00:00",
+      "operation": "verify",
+      "path": "build/worker/history/CHECKPOINT-3520b90464a3c62774c97e61a401cb79493deb7a1dc633d5f02758995aa69bc4.json",
+      "sha256": "3520b90464a3c62774c97e61a401cb79493deb7a1dc633d5f02758995aa69bc4",
+      "state": "completed"
+    }
+  ],
+  "receipts": [
+    {
+      "blob": "356d9e447f250b8996f602aedb3680d4ab4503c1",
+      "bytes": 11241,
+      "commit": "7ec1fa3bcd53331818d04d66c4d4e7de1be7c801",
+      "finding": "Обезличенные итоги приведены в карточке. Полный текст хранится в локальном коммите.",
+      "kind": "archive",
+      "path": "docs/coordination/work/x40/README.md",
+      "sha256": "aa13f306558d57ea6271894e30bf06d191119230d70d5e73675a71bc5fcc27ba"
+    },
+    {
+      "blob": "b3ef7e52858da25094aa0aa3bf207d774687e59e",
+      "bytes": 4666,
+      "cases": 30,
+      "commit": "7ec1fa3bcd53331818d04d66c4d4e7de1be7c801",
+      "finding": "Квитанция изолированной проверки после остановки.",
+      "input_files": 1116,
+      "input_sha256": "5b7fd7bb69ef852ce4b52dc64d77bdc479493d6721657c6f2228cec377c488ec",
+      "kind": "archive",
+      "path": "docs/coordination/work/x40/receipt.json",
+      "run_sha256": {
+        "case0_50": "cb1874924909de0e9d6c1ef3f27fb55c1354b7f879ecc46a0c0c27f2948bdac7",
+        "case0_51": "0337a7640620f3cb58ff597b22ffbb4593854197a5624d92be83811ac71254bc",
+        "case0_52": "13dc11fc2c404435cbf2b623ef192f61a6c146f53fb393c46cd96de39c631de0",
+        "case0_53": "229a07a0eadc3e55fb2bfe9e25523f5e336f8651dc8b41b5d41c7de37fda7b35",
+        "case0_54": "e023860403c3e86674f8992755c7546785d63f05ce1c2fcb5f05bc8d72fe60b3",
+        "case0_55": "269c18c7d46cca0d99e2e79f81102b01959ec1bd2ed658c16c7b718ae2a57625",
+        "case0_56": "b797cfde8e9aee9741364d29d431a1ed6976e7ac373a5b521779bbfbc3c3a149",
+        "case0_57": "9b6a881bd46ea09996a286f6f2d56ee82dbe854bb940c32a0f716f80c45ae9b7",
+        "case0_58": "d60457810f9b62347d9e4d6df83d6f3cbd6fe98d3c5477cac17f36e95d10dc9e",
+        "case0_59": "59501864922ad68fca04d59a0cbf6a082a231b212a554c230cd2792f4643e5b2",
+        "case0_60": "a251297760f96803cceda26a7237246b33a520654fc569dab7f7ecbc1aa9739c",
+        "case0_61": "ed5d8aabb2f02cad6f5644a99bb7f1f9a03649307dcfe3aa0b22f6247d8465e2",
+        "case0_62": "a406afce121c1046e1a2e4e29f8093be0a84edca3ab97b495604b5430e8f3564",
+        "case0_63": "5717571e10a55b5aa5f804175606cba49fc40b2671897fb3ce04ff090b71461c",
+        "case0_64": "35de907c978a0395dfdcd1b51668143989a86ad77bbb5c9ceac0aeb3806b1942",
+        "case1_50": "443bb9d292562e93088a3b9ee82e309559d358351b9bdada25173ee347ba5c6f",
+        "case1_51": "bb5e88f8a8d024b1be1505a03c6d9ccb4631c45922fdf46383c475dc65331d2b",
+        "case1_52": "32b0d70c34f07957e36832384f733caa51fc17f450080f6dad03c2e62cc4b185",
+        "case1_53": "3d5fca61a42fbec20b4fac67aad0ec90b9e916f3b4a5918615b4ca02820c51ed",
+        "case1_54": "9f9dd8c8d7f641669ecb3c386b02067121496fb5750373a844d17f6659f90baf",
+        "case1_55": "a9a56e36613f92b402572c8e5ac82064e08cb50bebcc380d0780780d07015140",
+        "case1_56": "0f494eec8d4779238ebf2d8d6d3dfe966263b7f0cec0c0df3ba989b2cc96355f",
+        "case1_57": "6aa2a6306c2989cfd897a4deaadbd97d7bbe3baa3ebea03f4ab73aaef9952aaa",
+        "case1_58": "72fd9d330c92456f42f8102a9d52a01b15236cc72ca2de1e042ffab58ffc1d73",
+        "case1_59": "cd0c63f971e0335f42ad16de9649b3683ec7143fc84e36e5912bf99f1b092a54",
+        "case1_60": "e08e3cb617054a488d8eff1101f4034d208cc0f62f14ea17102623e0ba928bf2",
+        "case1_61": "716bc83e67f747990d15bf5919b8fb7d375ea1b9bcf747c82782f8f023388327",
+        "case1_62": "e7e7758da07020315275f6bc05e2c603ef54731829dc3d833ec3aaf2f1df31de",
+        "case1_63": "dba1e49b59cb1b0b6915594a41cc9eae9cdfab02a53de7f47bbbf20fc9bc4304",
+        "case1_64": "91d27be71b5d7fa09775fb08a4b8db7061c545f7f1454f3018f278b8928ca208"
+      },
+      "sha256": "eefb8df80d29d91ed7a4cfb92573bcfa0cef9372877d874d8f377f859ed40e09"
+    },
+    {
+      "blob": "7830284b8bf470865cc207a875744d84b61e575d",
+      "bytes": 12628,
+      "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+      "finding": "Материал E0654. Контекст исследования, сам по себе не подтверждает техническую приёмку.",
+      "kind": "public",
+      "path": "docs/optimization/native-game-runtime/evidence/iteration-0652/README.md",
+      "sha256": "3565bdad1bc907618edf8b3d2683dbce4081df4a2fadc2f0169a608294857695"
+    },
+    {
+      "blob": "4d2c3591c09bf643e5be6bdc23eebbd1199e8e6b",
+      "bytes": 15623,
+      "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+      "finding": "Материал E0661. Контекст исследования, сам по себе не подтверждает техническую приёмку.",
+      "kind": "public",
+      "path": "docs/optimization/native-game-runtime/evidence/iteration-0659/README.md",
+      "sha256": "876b6fb2a916e82b7284215d0730ecfc558c3a9dd7f2c894a5b8183464610e14"
+    }
+  ]
+}

@@ -1,0 +1,193 @@
+{
+  "branches": {
+    "architecture/native-actor-runtime": {
+      "base": "be32540c857f6b099eade25f843065263eb19c6b",
+      "count": 0,
+      "history": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "tip": "be32540c857f6b099eade25f843065263eb19c6b"
+    },
+    "optimization/native-game-runtime": {
+      "base": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+      "count": 999,
+      "history": {
+        "bytes": 111087,
+        "sha256": "4986d1cde8e0ee43995e81a105a220e881f497ed98873e67fd836b28bbee1605"
+      },
+      "tip": "6f6fb90292e7eacb4079e243cd036807c41bdff9"
+    },
+    "optimization/native-loaded-sound-runtime": {
+      "base": "f20622696db7cc08f88f38feba5a05e4c976e4b2",
+      "count": 7,
+      "history": {
+        "bytes": 795,
+        "sha256": "a0f735fb905867abe953833cd3656f81906cb0a20ead23888e78ca18838ef489"
+      },
+      "tip": "5b287dc9d35a86315ad576b17bc0d923c7acabb8"
+    },
+    "optimization/sp-actor-goals": {
+      "base": "6b594d1614ed4a4c97b2bbe60f57c3d0d8bcd8ed",
+      "count": 98,
+      "history": {
+        "bytes": 10974,
+        "sha256": "67d779299332c18c9a7bb1c2e37e1343a7da58ce23988f99e15174e7d38994d1"
+      },
+      "tip": "61eb0f84a47f702c187ab3adf6f521840c706885"
+    },
+    "optimization/sp-audio-loop": {
+      "base": "6b594d1614ed4a4c97b2bbe60f57c3d0d8bcd8ed",
+      "count": 89,
+      "history": {
+        "bytes": 10237,
+        "sha256": "36c7c3d31d65a4d6a0fc0eda2abee1f108d9ef00f8358d2cba78d0c4450cdacb"
+      },
+      "tip": "9a4d6dcda02c10a1732311a84275a917d024f6e8"
+    },
+    "optimization/sp-xanim-events": {
+      "base": "6b594d1614ed4a4c97b2bbe60f57c3d0d8bcd8ed",
+      "count": 98,
+      "history": {
+        "bytes": 10896,
+        "sha256": "2e9ff72295f14caca1da608a761f061875918c76b2888fb218d1b14703ce5c4d"
+      },
+      "tip": "dc7d4c741234259a8d063a6920728d7febd206ad"
+    },
+    "test/native-window-mouse-capture": {
+      "base": "ae049ddaeda25079b37085de655cd2eaf5af64fd",
+      "count": 3,
+      "history": {
+        "bytes": 354,
+        "sha256": "90a6c0e4c2d396f4ed06bf56a41ccc8af652bd43b14d5036ac60358ee282ff8d"
+      },
+      "tip": "b891876f84c162ce3f07e29adc042613383473db"
+    }
+  },
+  "documents": 1372,
+  "experiments": 665,
+  "lead_checkpoints": 2423,
+  "metadata": {
+    "lead-status.json": {
+      "bytes": 1361,
+      "sha256": "d4b2e4accd6c1bc7448853fc24b35cf0dd5984099e0a34f80d4c8654be754516"
+    },
+    "old-agent-summary.json": {
+      "bytes": 360,
+      "sha256": "9161a910d5f23b51ace5f7f8ebba2828b3171538369433cb2cc38f4b37e38112"
+    },
+    "turn-labels.json": {
+      "bytes": 2640,
+      "sha256": "60ec1b2d29a2c0b9685a02a23bf3f7d2186f56153dc86a14f4bc6b3c6309f410"
+    },
+    "turn-status.json": {
+      "bytes": 32647,
+      "sha256": "65cf3a5cc85505f963e9af5af35dec96d1c2c7556693495b742acceaf200ec42"
+    }
+  },
+  "notice_count": 11,
+  "turns": {
+    "animation": 91,
+    "audio": 86,
+    "lead": 406,
+    "motion": 97
+  },
+  "unassigned": [
+    {
+      "attribution": "UNKNOWN",
+      "end": "2026-12-17T22:46:38.000Z",
+      "id": null,
+      "owner": "motion",
+      "start": "2026-12-17T22:46:29.000Z"
+    }
+  ],
+  "worker_inventory": {
+    "animation": {
+      "branch": "optimization/sp-xanim-events",
+      "case_count": 17,
+      "head": "dc7d4c741234259a8d063a6920728d7febd206ad",
+      "inputs": {
+        "cases.json": {
+          "bytes": 61363,
+          "sha256": "4ede82683dfe91917ff472b83ee90b4aec911cf5c687fba0f13cc3056649ca31"
+        },
+        "coverage.json": {
+          "bytes": 56125,
+          "sha256": "af98a8bd5d2ecaef14b6acd97277f1a30bacae303c4cc9051f1ac5b42531970e"
+        }
+      }
+    },
+    "audio": {
+      "branch": "optimization/sp-audio-loop",
+      "case_count": 20,
+      "head": "9a4d6dcda02c10a1732311a84275a917d024f6e8",
+      "inputs": {
+        "cases.json": {
+          "bytes": 47583,
+          "sha256": "1a478b411151b5e5a122a44af82bc98f05b262179a7d7067c521ab3690cf730f"
+        },
+        "coverage.json": {
+          "bytes": 36015,
+          "sha256": "bdccc4b7ac123f24af9e473b46542185e077b8e2697db970a5046b25536cd2ec"
+        }
+      }
+    },
+    "audio-legacy": {
+      "branch": "optimization/native-loaded-sound-runtime",
+      "case_count": 11,
+      "head": "5b287dc9d35a86315ad576b17bc0d923c7acabb8",
+      "inputs": {
+        "cases.json": {
+          "bytes": 34498,
+          "sha256": "33a30da39d2a10d815f00c766dc709a115994f4ce75bd5353b4d319c9771fb85"
+        },
+        "coverage.json": {
+          "bytes": 11911,
+          "sha256": "d6d836d9b8db726d09c10618433723f8642a2b36011f119024bb3b9bce021cea"
+        }
+      }
+    },
+    "motion": {
+      "branch": "optimization/sp-actor-goals",
+      "case_count": 19,
+      "head": "61eb0f84a47f702c187ab3adf6f521840c706885",
+      "inputs": {
+        "cases.json": {
+          "bytes": 40429,
+          "sha256": "585e65bdd8e8f103d1b315759f8afbfd03472058d6ab8fa2cc886f815e1b0c09"
+        },
+        "coverage.json": {
+          "bytes": 26848,
+          "sha256": "ac6c970a029af3f16bee58861f58c96f437b15255c7781d0e6b1878f3bde2183"
+        }
+      }
+    },
+    "motion-input": {
+      "branch": "test/native-window-mouse-capture",
+      "case_count": 2,
+      "head": "b891876f84c162ce3f07e29adc042613383473db",
+      "inputs": {
+        "cases.json": {
+          "bytes": 9436,
+          "sha256": "b6bbf26dd69c1fc293960d111b22d6216551c7ef501107558f78f1750498190c"
+        },
+        "coverage.json": {
+          "bytes": 5777,
+          "sha256": "5e81cddf660a6688d14b014837cd6d538e71455d0e712df5fe35201a4382627a"
+        }
+      }
+    }
+  },
+  "initial_notices": [
+    "2026-12-15T00:22:01.000Z",
+    "2026-12-15T19:15:22.000Z",
+    "2026-12-16T06:39:56.000Z",
+    "2026-12-17T08:09:52.000Z",
+    "2026-12-17T12:39:04.000Z",
+    "2026-12-17T22:08:12.000Z",
+    "2026-12-17T22:27:57.000Z",
+    "2026-12-17T22:43:33.000Z",
+    "2026-12-18T01:05:41.000Z",
+    "2026-12-18T01:45:45.000Z"
+  ]
+}

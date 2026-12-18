@@ -1,0 +1,60 @@
+{
+  "id": "E0570",
+  "status": "PARTIAL",
+  "task": "Установить применимость регистрации взгляда к действующему дереву персонажа.",
+  "technical_iteration": "E0570 /0568",
+  "owner": "lead",
+  "branch": "optimization/native-game-runtime",
+  "base_sha": "ab618f0222812530676db7474105c9f651ee2e78",
+  "last_verified_commit": "4e9fc11974c542295f554c4253636f39562c0def",
+  "worktree_at_interruption": "Снимка статуса Git на момент уведомления нет. Привязка опирается на локальную отметку и соседние коммиты.",
+  "changed_files": [],
+  "last_completed": "Перед остановкой зафиксирован вопрос игрового опыта. В позднем отчёте E0570 есть отдельное завершение контроллера по его пределу 900 секунд.",
+  "last_operation": {
+    "bytes": 1245,
+    "exit_code": null,
+    "finding": "Локальная временная отметка последнего выбранного артефакта до остановки. Она не устанавливает причину срабатывания проверки.",
+    "head": "ab618f0222812530676db7474105c9f651ee2e78",
+    "kind": "local",
+    "observed_utc": "2026-12-15T19:14:31.277917+00:00",
+    "operation": "Артефакт LIVE_QUESTION.txt",
+    "path": "build/native-game-runtime/iteration-0568/LIVE_QUESTION.txt",
+    "sha256": "35c6b217aa8b1f1f6d226f68d6b7d35a0f1a1ea43c394f4aae00948c6748503a",
+    "state": "OBSERVED"
+  },
+  "interrupted_session": {
+    "attribution": "TEMPORAL",
+    "end": "2026-12-15T19:15:22.000Z",
+    "id": "E0570",
+    "marker": "2026-12-15T19:14:31.277917+00:00",
+    "owner": "lead",
+    "published": "2026-12-16T03:43:43+00:00",
+    "start": "2026-12-15T13:13:16.000Z"
+  },
+  "technical_exit_at_interruption": null,
+  "artifacts": [
+    "docs/optimization/native-game-runtime/evidence/iteration-0568/QUESTION.txt",
+    "docs/optimization/native-game-runtime/evidence/iteration-0568/README.md",
+    "docs/optimization/native-game-runtime/evidence/iteration-0567/README.md",
+    "docs/optimization/native-game-runtime/evidence/iteration-0576/README.md"
+  ],
+  "logs": [
+    "build/native-game-runtime/iteration-0568/LIVE_QUESTION.txt"
+  ],
+  "checks": [
+    "По опубликованной проверке принят 99-й вызов и пройдена прежняя граница строки 18. Затем чтение поля модели 536 завершилось отказом. Предел времени контроллера отделён от остановки чата."
+  ],
+  "evidence": "evidence/FINDINGS.json",
+  "evidence_sha256": "427c27f9b3c14e68c13b13f53b2860e5c5c7d6dcff07fcc4f3f8a35c89334405",
+  "next_step": "Провести документальную сверку границ доказательства под контролем пользователя. Где результаты регистрации заканчиваются и начинается оценка фактического поворота?",
+  "dependencies": [
+    "Регистрация узлов",
+    "Модель и поза",
+    "Момент обращения VM"
+  ],
+  "blockers": [
+    "Видимый результат и полная приёмка управления взглядом на всех деревьях. Поздние продвижения не доказывают, что именно делала проверка среды."
+  ],
+  "review_history": [],
+  "origin": "Documentary snapshot. Does not replace the operator checkpoint."
+}

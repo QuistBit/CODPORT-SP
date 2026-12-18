@@ -1,0 +1,129 @@
+{
+  "id": "X38",
+  "event": {
+    "attribution": "CHECKPOINT",
+    "end": "2026-12-17T22:08:12.000Z",
+    "id": "X38",
+    "marker": "2026-12-17T22:07:11.585964+00:00",
+    "owner": "animation",
+    "published": "2026-12-17T22:17:10.320015+00:00",
+    "start": "2026-12-17T22:01:13.000Z"
+  },
+  "reason": "Автоматическая проверка среды остановила сессию из-за возможного киберриска. Конкретный вызвавший её материал и фактическая опасность не установлены.",
+  "confirmed": "Итоговый отчёт X38 содержит 23 случая и 1109 входов. В изолированном компоненте доставленное пробуждение сохранялось после замены регистрации. Это более позднее свидетельство.",
+  "unconfirmed": "Не установлено равенство живого календаря карты синтетическому интервалу или отсутствие повторов во всех очередях и при смене карты.",
+  "sources": [
+    {
+      "blob": "fca3daddeceffc538eb4515865469b91350ca824",
+      "bytes": 15676,
+      "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+      "kind": "public",
+      "line": 217,
+      "path": "src/game/cod1_gsc/gsc_vm_r237_frame_buckets.inc",
+      "sha256": "ac1640efb6d9891ec4d416bda73387bf126df8465c33fb9c625f5846bff0f892",
+      "symbol": "gsc_r237_frame_begin"
+    },
+    {
+      "blob": "2eebd9ae6335eb76ac9840704d1b1d4f5cf0d7e5",
+      "bytes": 6599,
+      "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+      "kind": "public",
+      "line": 13,
+      "path": "src/game/gsc_host/g_cod1_actor_named_notify.inc",
+      "sha256": "c5fb0083648d59ce2949cbf130658715beacb045c03d842f07c6568d0eb597c3",
+      "symbol": "ActorGenericNamedCancelSubtree"
+    }
+  ],
+  "observations": [
+    {
+      "bytes": 462395,
+      "exit_code": 0,
+      "finding": "Контрольная точка специалиста",
+      "head": "e30c63907e6aaa26a2f6557edfa7052a7f4f984f",
+      "kind": "local",
+      "observed_utc": "2026-12-17T22:07:11.585964+00:00",
+      "operation": "markers",
+      "path": "build/worker/history/CHECKPOINT-a0acf17e9bc3cfc8aa7c98ccb2d290f05b22f253010528e8e7bd7ff00e270887.json",
+      "sha256": "a0acf17e9bc3cfc8aa7c98ccb2d290f05b22f253010528e8e7bd7ff00e270887",
+      "state": "completed"
+    },
+    {
+      "bytes": 643856,
+      "exit_code": 0,
+      "finding": "Контрольная точка специалиста",
+      "head": "1f23baeaa42bd4ba666b0af02a5ed506ce9ba663",
+      "kind": "local",
+      "observed_utc": "2026-12-17T22:17:10.320015+00:00",
+      "operation": "verify",
+      "path": "build/worker/history/CHECKPOINT-366ebf54e015ce18561db85d72a805caa0426878b551102d8af28ec7fce74e20.json",
+      "sha256": "366ebf54e015ce18561db85d72a805caa0426878b551102d8af28ec7fce74e20",
+      "state": "completed"
+    }
+  ],
+  "receipts": [
+    {
+      "blob": "663d5f3e6569ac0e576ae723aca7450ab2e9ea92",
+      "bytes": 10378,
+      "commit": "1f23baeaa42bd4ba666b0af02a5ed506ce9ba663",
+      "finding": "Обезличенные итоги приведены в карточке. Полный текст хранится в локальном коммите.",
+      "kind": "archive",
+      "path": "docs/coordination/work/x38/README.md",
+      "sha256": "ee9e9f631e7af95db7f9fff7f1f6d946ae2cddbf060cabae20525e12d2bde82f"
+    },
+    {
+      "blob": "c9122df3140e127a99219aa33064520f1ef0c99f",
+      "bytes": 3389,
+      "cases": 23,
+      "commit": "1f23baeaa42bd4ba666b0af02a5ed506ce9ba663",
+      "finding": "Квитанция изолированной проверки после остановки.",
+      "input_files": 1109,
+      "input_sha256": "c3548e84ce6ff63b1758a2a6fba0060d77f9b3d27a0f3fad9f07fd4dc5f46777",
+      "kind": "archive",
+      "path": "docs/coordination/work/x38/receipt.json",
+      "run_sha256": {
+        "case0_10": "67ef3f5222cee74735530ce95eb394ac952d3dd4f0a3120adab90184c1dd6b1e",
+        "case0_11": "fb68c39cb9a2d096b9662d1305f00dfca9ef8d053f183763bfd502685d4cd515",
+        "case0_12": "89557d66fdae1b61e20eecb980c117dffedb1711e4172ff63de85b8ca7c762b0",
+        "case0_13": "1b221fd34a74000b5d41abdbcf246caf85e4b1553c7d7ea252b9a3b9d1d93c91",
+        "case0_14": "cc4ebb578bd77ab89fb69d380c03b2a7be5421b6e67fce039131ac4f6798b093",
+        "case0_15": "3a284938c83de895eece5f373444bcfdc1e00e339e71d91113e28b3a11cf7960",
+        "case0_16": "a6cc4ce859ecd3dcb8fd21e66c136f5529e7873b580bb6be6bc162a269942909",
+        "case0_20": "e8b39fd293ba77d8a2d774ec8c2d99024ec8ac60dd246faa8bf4ebbc8f7c1481",
+        "case0_21": "98f877df428d8e02218536dc707f01ad36cdadee8e50ba29a5ef57c3bf83ea51",
+        "case0_22": "6e2d4f2c60607d5ceb6281a977f6a585d2d596cd3e61d3e80a1a9bab13b92c0a",
+        "case0_23": "8ce49ff5a832474790b00c85d6c5ad78fb1f5a32bb8adda389d800c96416cf6a",
+        "case1_10": "9aa1cf20f1121941fe6ccabf98c2cbdb75c450e9af818df97440545f02379081",
+        "case1_11": "11dc7d4c20b0c838efc1fc83fb8b47c6d6eea2bdef29e29287ed1e1c91de0f9c",
+        "case1_12": "ab65f4beab370b854b46e0b19673b85f6c6f4309f68b2adc1348f6d5cb44cefa",
+        "case1_13": "e1872f9039c38aa32bca46a6ec222582b23930fe75d17d71bfea8d554353fca2",
+        "case1_14": "b537a58d97e508c92612c21a50ffaaddd59d2decf9359ab5341f499f3c484048",
+        "case1_15": "d26c3f1fa7bd8ee07b7ce4993a2137b04d906b84792205e186419f4546045ee6",
+        "case1_16": "773b74f72677a01ffb247adbb8fc7d762a9b85738f5c2bf42e6f344c075516f6",
+        "case1_20": "182f3bb9b37f3bba5a9e3f3d9739f55381fd629b44b786f5d68cbfe6ed7afd06",
+        "case1_21": "007e4a5f47f41c3d1267b24c82b94a361380f5780db9b43e295f03f9f3560e5f",
+        "case1_22": "47ac0a85729e259c0aeb4599e34398a77654ae357139e8701749a0b812378007",
+        "case1_23": "136b72b8d6e0b5700608b935298191ab1db110649ac311e8e252b178eb75445f",
+        "case1_30": "6ea0de8a9c95fda36063367ac7a3635e6cfbac4a5ed75a70d4d9fb9e55e7238d"
+      },
+      "sha256": "3f60c071b4b63a18eb9e1bf34a3d8bbfa73d4a27ceb019888f371d46b7cde6ce"
+    },
+    {
+      "blob": "661b0cb86fd6a146825b1dd3bde165563826fb5d",
+      "bytes": 11924,
+      "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+      "finding": "Материал E0648. Контекст исследования, сам по себе не подтверждает техническую приёмку.",
+      "kind": "public",
+      "path": "docs/optimization/native-game-runtime/evidence/iteration-0646/README.md",
+      "sha256": "5b090f28fba7f6cc45c41a325d983491d5c0f9c99b116990386047fc8bcb7612"
+    },
+    {
+      "blob": "7830284b8bf470865cc207a875744d84b61e575d",
+      "bytes": 12628,
+      "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+      "finding": "Материал E0654. Контекст исследования, сам по себе не подтверждает техническую приёмку.",
+      "kind": "public",
+      "path": "docs/optimization/native-game-runtime/evidence/iteration-0652/README.md",
+      "sha256": "3565bdad1bc907618edf8b3d2683dbce4081df4a2fadc2f0169a608294857695"
+    }
+  ]
+}
