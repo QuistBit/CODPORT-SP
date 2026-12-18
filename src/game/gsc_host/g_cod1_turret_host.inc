@@ -738,9 +738,9 @@ static int TrainingCourseClockStepsCore(CourseClockCursor *cursor,const GscEntit
  if(!frame||now!=level.time||!current||current(ctx)!=1)return 0;
  if(cursor->stage==0){
   if(instructor)cursor->instructor=*instructor;
+  else memset(&cursor->instructor,0,sizeof(cursor->instructor));
   cursor->stage=1;
- }else if(!instructor||instructor->epoch!=cursor->instructor.epoch||
-          instructor->slot!=cursor->instructor.slot||instructor->generation!=cursor->instructor.generation)return 0;
+ }else if(instructor?!ActorRefEqual(instructor,&cursor->instructor):cursor->instructor.epoch!=0)return 0;
  while(cursor->stage==1 && cursor->next<COD1_ACTOR_CAPACITY){
   unsigned i=cursor->next++;
   if(!cod1FaceFrames[i].selected||!cod1FaceFrames[i].scripted)continue;
@@ -758,9 +758,11 @@ static int TrainingCourseClockStepsCore(CourseClockCursor *cursor,const GscEntit
  }
  if(cursor->stage==2){cursor->stage=3;cursor->next=0;}
  if(cursor->stage==3){
-  int result=FoleyPrivateSelectedBeforeVm(instructor,now,frame,current,ctx,&cursor->instructorLease,&cursor->continuation,expired);
-  if(!result||current(ctx)!=1){G_Printf("[474C course boundary] tick=%d line=%d\n",now,__LINE__);return 0;}
-  if(result==2){if(!ActorClockContinuationCurrent(&cursor->continuation,instructor,now,frame,current,ctx))return 0;return 2;}
+  if(instructor){
+   int result=FoleyPrivateSelectedBeforeVm(instructor,now,frame,current,ctx,&cursor->instructorLease,&cursor->continuation,expired);
+   if(!result||current(ctx)!=1){G_Printf("[474C course boundary] tick=%d line=%d\n",now,__LINE__);return 0;}
+   if(result==2){if(!ActorClockContinuationCurrent(&cursor->continuation,instructor,now,frame,current,ctx))return 0;return 2;}
+  }
   cursor->stage=4;cursor->next=0;
   if(cursor->count && expired && expired())return 2;
  }
@@ -796,7 +798,7 @@ int TrainingCourseClocksBeforeVmSlice(const GscEntityRef *instructor,int now,uin
  if(!resume){cursor.stage=cursor.next=cursor.count=0;memset(&cursor.continuation,0,sizeof(cursor.continuation));}
  /* After Foley's step, the remaining runners own their individual leases.
   * A note can commit the original instructor's deletion before we resume. */
- if(!G_Cod1EntitySameAllocation(instructor)){
+ if(instructor&&!G_Cod1EntitySameAllocation(instructor)){
   if(!resume || cursor.stage!=4 || !FoleySameBucketRetirement(instructor,&cursor.instructorLease)){memset(&cursor.continuation,0,sizeof(cursor.continuation));return 0;}
   if(g_debugMove.integer)G_Printf("[Training course] resumed after committed instructor retirement tick=%d remaining=%u\n",
                                   now,cursor.count-cursor.next);

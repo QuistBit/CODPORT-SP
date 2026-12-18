@@ -1,5 +1,9 @@
 # Параллельное восстановление CODPORT-SP
 
+## [E0663](../optimization/native-game-runtime/evidence/iteration-0661/README.md) · 18 декабря, 06:35 МСК
+
+Ведущий в optimization/native-game-runtime на 5219a9106bc75feee7bd23c6887a3732bbeb7c91 свёл пять файлов GAME. База специалистов 6b594d1614ed4a4c97b2bbe60f57c3d0d8bcd8ed. Ветка optimization/sp-actor-goals на de37aa952c6bd3031b7dab07eeedf23ae59f563a завершила M82, выдано M83 по продолжению курса. Ветка optimization/sp-xanim-events на 13fe15809887377b9fefc0c0d8b2e962ee9b4f0a проверяет применение X69 и X74 в X75. Ветка optimization/sp-audio-loop на a9e19b08c88abc36461d881a4ef8229560cb782e готовит проверку журналов A72. Работают прежние рабочие каталоги, один писатель на каталог, один игровой процесс у ведущего. Каждый ведёт свой CHECKPOINT.json, ведущий обновляет общий реестр.
+
 ## [E0662](../optimization/native-game-runtime/evidence/iteration-0660/README.md) · 18 декабря, 05:51 МСК
 
 Общая база специалистов 6b594d1614ed4a4c97b2bbe60f57c3d0d8bcd8ed. Ведущий в optimization/native-game-runtime, родитель 21261380a0a5f9ffd073d6816bad47887ae8cafd, единственный общий mutex. Работают прежние рабочие каталоги. На момент сверки sp-actor-goals завершил M76 на 48bdaa7a2674e42d4493f30a1a85c840f2c716a0, sp-xanim-events завершил X69 на 250b360c2cf2a39da1417ef0c361798980ea173c, sp-audio-loop завершил A66 на 3c66509c2b3f33e434a312c59498cf4854716b75. Задания M77, X70 и A67 выданы. Каждый участник ведёт собственный CHECKPOINT.json, ведущий обновляет реестр и исключает повтор успешных проверок после восстановления.

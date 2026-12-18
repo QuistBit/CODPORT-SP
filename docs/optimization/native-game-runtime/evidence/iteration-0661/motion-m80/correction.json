@@ -1,0 +1,170 @@
+{
+  "authoritative": [
+    {
+      "bytes": 13759,
+      "path": "build/worker/m75/final/fixture.c",
+      "sha256": "bee07cefd09f98e2d98b66567d8f120dab731a65833187d54c254a8ca8f70a0b"
+    },
+    {
+      "bytes": 59091,
+      "path": "build/worker/m75/final/fixture.obj",
+      "sha256": "da91b4e696d528d31ea71a70753216987aeda80d615eea235233f083f3de0dbb"
+    },
+    {
+      "bytes": 158208,
+      "path": "build/worker/m75/final/m75.exe",
+      "sha256": "ba2214e243c4cee62aacdb5ce38d7a90574c606d0345a04d68496f1ba572dc55"
+    },
+    {
+      "bytes": 4052,
+      "path": "build/worker/m75/final/sources.json",
+      "sha256": "b66428a0227d59b3399395ac2b5d1902784267e5fc68630fb964c04195488b9a"
+    }
+  ],
+  "compiler_log": {
+    "bytes": 14515,
+    "path": "build/worker/m75/final/m75-final_x86-023915913324.txt",
+    "sha256": "92c286b3200a5c21adf39ab7870e520326cee88bd041857e097c74c40e316322"
+  },
+  "intermediate": [
+    {
+      "bytes": 13428,
+      "path": "build/worker/m75/fixture.c",
+      "sha256": "b6f2bbf15333a3de3a8c81531123a18fdcd3f0910b3a5ac6e04165c958bc7a90"
+    },
+    {
+      "bytes": 58053,
+      "path": "build/worker/m75/fixture.obj",
+      "sha256": "0a90786c65ac7d85467625755a6ab1c8176ff026926e8f6679ec52be25c5143e"
+    },
+    {
+      "bytes": 157696,
+      "path": "build/worker/m75/m75.exe",
+      "sha256": "05fa42f2a31ec9d0d8910f103c6ab0d852ef29466702754e966144169abf83ee"
+    },
+    {
+      "bytes": 4052,
+      "path": "build/worker/m75/sources.json",
+      "sha256": "9420db0751ca02dd75c840ca92908a4b169b7cf0f079f875ff2d41b62f3dd8d8"
+    }
+  ],
+  "m75": "a0c7edfcdc1bf6028653fc64a6e7c5297a4c57e2",
+  "receipt": {
+    "bytes": 7749,
+    "path": "docs/coordination/work/motion-m75/receipt.json",
+    "sha256": "8c0bfc3ec058b016ea7fbc2c1a7a1ca8f7db4544a1aa2c241b51ffd7d19e84ab"
+  },
+  "records": [
+    {
+      "checkpoint": "1b23787268f752d5f4565d18d2c1e9aa15c8735353c31e42da1948f329bea0bf",
+      "log": {
+        "bytes": 676,
+        "path": "build/worker/logs/m75-prepare-023616996097.txt",
+        "sha256": "e16ad66d71956f3cf084ea49f25931d491f9c5ee5aa4b140f9749c9d22199c8d"
+      },
+      "name": "prepare",
+      "rc": 0,
+      "utc": "2026-12-18T02:36:19.568567+00:00"
+    },
+    {
+      "checkpoint": "f4fbf0bcd3c4ba6456df878cee0a190ab365c1fd48755cf6bb9a0c7780d7fc60",
+      "log": {
+        "bytes": 323,
+        "path": "build/worker/logs/m75-bindings-023711047946.txt",
+        "sha256": "1450b68fdcb572a36c1634922036174f0de39a6cd102dd12cc66279659db818a"
+      },
+      "name": "bindings",
+      "rc": 0,
+      "utc": "2026-12-18T02:37:14.821212+00:00"
+    },
+    {
+      "checkpoint": "d930556a4a1a0626b2c047ee7ed15633df16c7df7fca0241d6d8d02460ab572b",
+      "log": {
+        "bytes": 319,
+        "path": "build/worker/logs/m75-full-023814566330.txt",
+        "sha256": "5bf6bd694db2c156290c9044ecf199b452032cbb4033ec0311b926057320c812"
+      },
+      "name": "full",
+      "rc": 0,
+      "utc": "2026-12-18T02:38:18.066707+00:00"
+    },
+    {
+      "checkpoint": "434db90c73fef8d68b42588a3c5588d581f86ff528edd3287fc53ba3acad5e6a",
+      "log": {
+        "bytes": 436,
+        "path": "build/worker/logs/m75-cases-023825005122.txt",
+        "sha256": "7f73721823a49ed8c5f7dfd19adfebd3dbbd9c79d8e92200798b4a126eceeafd"
+      },
+      "name": "cases",
+      "rc": 0,
+      "utc": "2026-12-18T02:38:25.493544+00:00"
+    },
+    {
+      "checkpoint": "d940873fa335b1f88d8f38e417e74fab311079a20d1af939518959f2577b5f15",
+      "log": {
+        "bytes": 698,
+        "path": "build/worker/logs/m75-final_sources-023905026602.txt",
+        "sha256": "80b5b8d406dd1820b3e8eb47e04e7ae5b45f97f8e95c698e165dae4fd2ca7a93"
+      },
+      "name": "final_sources",
+      "rc": 0,
+      "utc": "2026-12-18T02:39:07.986994+00:00"
+    },
+    {
+      "checkpoint": "7529adb25f25f2f433b095d5a5e24c59e73ee768650aa3b8492827e016c7b799",
+      "log": {
+        "bytes": 339,
+        "path": "build/worker/logs/m75-final_x86-023915913324.txt",
+        "sha256": "f0ec912780274528cbc4dad3205d03fda478686a3b9e2fc179902b678e67b90e"
+      },
+      "name": "final_x86",
+      "rc": 0,
+      "utc": "2026-12-18T02:39:21.004354+00:00"
+    },
+    {
+      "checkpoint": "64a3d96862fae6b582cfe4f0a95acb53cd24447163cccbd4e908be5ec9ba87a4",
+      "log": {
+        "bytes": 472,
+        "path": "build/worker/logs/m75-final_run-023934379766.txt",
+        "sha256": "752fc0e586d103f1bce938b0c200f0efbfa94d1584d2520b578ac2f1a6af24e6"
+      },
+      "name": "final_run",
+      "rc": 0,
+      "utc": "2026-12-18T02:39:35.109235+00:00"
+    },
+    {
+      "checkpoint": "c57dd3c39eec5c595cbe50e1e251e57c121e83ea81bc853e21e48f0728bede00",
+      "log": {
+        "bytes": 304,
+        "path": "build/worker/logs/m75-review-024033703775.txt",
+        "sha256": "7d88a3139eb11ba7eca163577984165d26acae3739969eeebc7a48d398a44521"
+      },
+      "name": "review",
+      "rc": 0,
+      "utc": "2026-12-18T02:40:34.297293+00:00"
+    },
+    {
+      "checkpoint": "26a5d039894abcb69f7e545a8a15c93998b99445e908e099205a1af4dd983f0e",
+      "log": {
+        "bytes": 1487,
+        "path": "build/worker/logs/m75-commit-024043631716.txt",
+        "sha256": "c1e18a04b650f4f7a3173b054e98afc07e7f833c57381111904aa757ac0e05d2"
+      },
+      "name": "commit",
+      "rc": 0,
+      "utc": "2026-12-18T02:40:44.788313+00:00"
+    }
+  ],
+  "same_stdout_crlf": "6afbfcdc4ef7a8e6ce3b2703384f534d6b32a1af8f20721708abdecd53d9c779",
+  "scope": "Historical build and test receipts. No recorded launch argv.",
+  "superseded_binding_fixture": {
+    "bytes": 5599,
+    "path": "build/worker/m75/fixture.c",
+    "sha256": "0bb5cb86c308e5c0f04061d28cc54ab8f226851c036100157be1b38446052e31"
+  },
+  "superseded_root_manifest_fixture": {
+    "bytes": 10,
+    "path": "build/worker/m75/fixture.c",
+    "sha256": "d472e561286e2561add105abdb508fbef1b7a9f878d8b1c86fbefa040d6b2f6d"
+  }
+}

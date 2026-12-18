@@ -1,0 +1,65 @@
+{
+  "artifacts": {
+    "WolfSP.exe": {
+      "bytes": 1987584,
+      "sha256": "f9ea5bd749f289a7700fe476ee904667123eb44a8dd0cc561180271128c868d7"
+    },
+    "cgamex86.dll": {
+      "bytes": 1224704,
+      "sha256": "0762c90a2e5042bd5fe3a65df2cb705a2d0c86462c7969c8fae51cd0da82017d"
+    },
+    "qagamex86.dll": {
+      "bytes": 4078592,
+      "sha256": "6028b81be64c637499903df177b3017f8332554e40711454f18e58c8da64bdbd"
+    },
+    "uix86.dll": {
+      "bytes": 319488,
+      "sha256": "7ebedf8e7564d002b91faec7ec41e2819ece4f309f20084842499f7bcd8f41ec"
+    }
+  },
+  "candidate": "5ce825f4a3a0d8ca2055551ee51560e830866e92",
+  "controls": {
+    "advance_source": {
+      "bytes": 3346,
+      "sha256": "5a19a07e7507e7563041cd41b63111f5a08256ae8055b5008f581ecad4677d0f"
+    },
+    "generated": {
+      "advance_range.py": "4b8d13c0d9a233a2eab1252e5ef0e26a0ff51435a21ebb326b9f9d05590f3a31",
+      "range_driver.py": "6ee4d9aa1037d3e9773f58eb1d376437f3182dc552c4a254b323bf66e090ba65",
+      "send_route_step.py": "ce55b83c0bf89b0c8500da62a9793e5525dfe67dc0234aa5bfe73fe84fef0bf0",
+      "walk_to_gate.py": "827904fc4dd91ac9e6934253c2ecf82d129e16ea7123028cd5d5bb6ebe4ea3af"
+    },
+    "source": "e0662-ordinary-candidate",
+    "trial": "e0663-ordinary-candidate"
+  },
+  "experiment": "E0663",
+  "files": {
+    "WolfSP.exe": "build/native-game-runtime/iteration-0329/engine-pcm/bin/WolfSP.exe",
+    "cgamex86.dll": "build/native-game-runtime/iteration-0335/weapon-observer-cgame/bin/cgamex86.dll",
+    "qagamex86.dll": "build/native-game-runtime/iteration-0661/ordinary/bin/qagamex86.dll",
+    "uix86.dll": "build/native-game-runtime/iteration-0335/pregame-ui/bin/uix86.dll"
+  },
+  "observer_abi": {
+    "output": {
+      "bytes": 126,
+      "sha256": "729a742948c68eb6cafe1e05834690cc5c437ee518ba29edc90b06c29a2a77ef"
+    },
+    "result": "PASS module_load_exports GAME_ABI=77 CGAME_ABI=59 player=1544 usercmd=40 bad_sizes=4 syscalls=0 no_GAME_init no_audio_device",
+    "status": 0
+  },
+  "parent": "5219a9106bc75feee7bd23c6887a3732bbeb7c91",
+  "production_src_tree": "9d66bea94e061e91efea75827a624a7f76b5706e",
+  "question": {
+    "bytes": 1655,
+    "sha256": "f2399b95016110041c56befd8411c054df4432ec4d23c93fca2adcbdc9da4e3b"
+  },
+  "settings": {
+    "cg_e0330Route": "1",
+    "cl_anglespeedkey": "0.1",
+    "g_debugMove": "2",
+    "s_e0331Pcm": "1",
+    "ui_e0337ClickPregame": "1"
+  },
+  "side": "candidate",
+  "trial": "e0663-ordinary-candidate"
+}

@@ -1,0 +1,302 @@
+{
+  "abi": "PASS module_load_exports GAME_ABI=77 CGAME_ABI=59 player=1544 usercmd=40 bad_sizes=4 syscalls=0 no_GAME_init no_audio_device",
+  "consumers": [
+    "src/game/g_client.c",
+    "src/game/g_cmds.c",
+    "src/game/g_combat.c",
+    "src/game/g_items.c",
+    "src/game/g_main.c",
+    "src/game/g_misc.c",
+    "src/game/g_missile.c",
+    "src/game/g_mover.c",
+    "src/game/g_spawn.c",
+    "src/game/g_trigger.c",
+    "src/game/g_utils.c",
+    "src/game/g_weapon.c",
+    "src/game/gsc_host/g_cod1_entity_host.c",
+    "src/game/gsc_host/g_cod1_gsc_test.c"
+  ],
+  "control": {
+    "bytes": 4079104,
+    "sha256": "98089d8cf91c9b2fb17f125ace432110f754c25bb153f9f2053364a9f0f689f9"
+  },
+  "course": {
+    "seq": 283,
+    "state": [
+      3,
+      3,
+      3,
+      3,
+      4,
+      1
+    ],
+    "tick": 147600
+  },
+  "experiment": "E0663",
+  "failure": null,
+  "files": [
+    "src/game/g_cod1_entity_host.h",
+    "src/game/gsc_host/g_cod1_actor_delete_receipts.inc",
+    "src/game/gsc_host/g_cod1_native_thread_frame.inc",
+    "src/game/gsc_host/g_cod1_training_turret_host.inc",
+    "src/game/gsc_host/g_cod1_turret_host.inc"
+  ],
+  "flags": [
+    {
+      "flags": [
+        "/nologo",
+        "/c",
+        "/O2",
+        "/Ob2",
+        "/Oy-",
+        "/MT",
+        "/GS",
+        "/Gy",
+        "/fp:precise",
+        "/W3",
+        "/TC",
+        "/std:c11",
+        "/DWIN32",
+        "/DNDEBUG",
+        "/D_WINDOWS",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DGAMEDLL",
+        "/DCOD1_WATER_RUNTIME_R50=1",
+        "/DCOD1_BSP59_EXACT_VERTEX_ALPHA=1",
+        "/DCOD1_NATIVE_STAGE_FOG_COLOR_WIP=1",
+        "/DCOD1_DIRECT_FOG_WIP=1",
+        "/DCOD1_STAGE_BACKEND_INFRA=1",
+        "/DCOD1_MATERIAL_STAGE_COMPILER=1",
+        "/DCOD1_WATER_FIXED2_CANDIDATE=1",
+        "/DCOD1_WATER_FIXED2_CONSTLIGHT_SCALE=1.0f",
+        "/DCOD1_BSP59_SORT_ADDITIVE_CANDIDATE=1",
+        "/DCOD1_GSC_TEST_WIP=1",
+        "/DCOD1_GSC_R216_GAMEPLAY_WIP=1",
+        "/GL",
+        "/Isrc/game"
+      ],
+      "headers": "609A",
+      "units": 54
+    },
+    {
+      "flags": [
+        "/nologo",
+        "/c",
+        "/O2",
+        "/Ob2",
+        "/Oy-",
+        "/MT",
+        "/GS",
+        "/Gy",
+        "/fp:precise",
+        "/W3",
+        "/TC",
+        "/std:c11",
+        "/DWIN32",
+        "/DNDEBUG",
+        "/D_WINDOWS",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DGAMEDLL",
+        "/DCOD1_WATER_RUNTIME_R50=1",
+        "/DCOD1_BSP59_EXACT_VERTEX_ALPHA=1",
+        "/DCOD1_NATIVE_STAGE_FOG_COLOR_WIP=1",
+        "/DCOD1_DIRECT_FOG_WIP=1",
+        "/DCOD1_STAGE_BACKEND_INFRA=1",
+        "/DCOD1_MATERIAL_STAGE_COMPILER=1",
+        "/DCOD1_WATER_FIXED2_CANDIDATE=1",
+        "/DCOD1_WATER_FIXED2_CONSTLIGHT_SCALE=1.0f",
+        "/DCOD1_BSP59_SORT_ADDITIVE_CANDIDATE=1",
+        "/DCOD1_GSC_TEST_WIP=1",
+        "/DCOD1_GSC_R216_GAMEPLAY_WIP=1",
+        "/GL",
+        "/Isrc/game"
+      ],
+      "headers": null,
+      "units": 5
+    },
+    {
+      "flags": [
+        "/nologo",
+        "/c",
+        "/O2",
+        "/Ob2",
+        "/Oy-",
+        "/MT",
+        "/GS",
+        "/Gy",
+        "/fp:precise",
+        "/W3",
+        "/TC",
+        "/std:c11",
+        "/DWIN32",
+        "/DNDEBUG",
+        "/D_WINDOWS",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DGAMEDLL",
+        "/DCOD1_WATER_RUNTIME_R50=1",
+        "/DCOD1_BSP59_EXACT_VERTEX_ALPHA=1",
+        "/DCOD1_NATIVE_STAGE_FOG_COLOR_WIP=1",
+        "/DCOD1_DIRECT_FOG_WIP=1",
+        "/DCOD1_STAGE_BACKEND_INFRA=1",
+        "/DCOD1_MATERIAL_STAGE_COMPILER=1",
+        "/DCOD1_WATER_FIXED2_CANDIDATE=1",
+        "/DCOD1_WATER_FIXED2_CONSTLIGHT_SCALE=1.0f",
+        "/DCOD1_BSP59_SORT_ADDITIVE_CANDIDATE=1",
+        "/DCOD1_GSC_TEST_WIP=1",
+        "/DCOD1_GSC_R216_GAMEPLAY_WIP=1",
+        "/GL",
+        "/Isrc/game"
+      ],
+      "headers": "713A",
+      "units": 1
+    }
+  ],
+  "game": {
+    "bytes": 4078592,
+    "sha256": "6028b81be64c637499903df177b3017f8332554e40711454f18e58c8da64bdbd"
+  },
+  "game_inputs": {
+    "bytes": 134520,
+    "sha256": "17cb7e1f8c959f44b6e204cf55525fa3d517366920c3159c9161c4741e67e185"
+  },
+  "gameplay_performance_accepted": false,
+  "instructor": {
+    "first": {
+      "gen": 228,
+      "goal": 3,
+      "line": 94991,
+      "motion": 3,
+      "slot": 199,
+      "tick": 187350
+    },
+    "lease": [
+      199,
+      228
+    ],
+    "line": 95010,
+    "tick": 187350,
+    "transaction": 2
+  },
+  "iteration": 661,
+  "normalized": {
+    "bytes": 4078592,
+    "sha256": "2d3716dab15e380c7d47583b25162dc4b14da2a353c1c6b4954a9e88cde0d244"
+  },
+  "old_failure": {
+    "cause_established": false,
+    "frame_line": 101049,
+    "gsc_line": 101050,
+    "gsc_reason": "",
+    "phase": 6,
+    "tick": 199950
+  },
+  "parent": "5219a9106bc75feee7bd23c6887a3732bbeb7c91",
+  "range_passed": true,
+  "receipts": {
+    "ABI.json": {
+      "bytes": 1084,
+      "sha256": "32588b05e12502f3f38eda4897ab2cdd430731d2bf3e8cff303b123cc9d7744c"
+    },
+    "APPLIED.json": {
+      "bytes": 965,
+      "sha256": "ca3bca79761d20a20e35fd1a0504b2f5fd8e42d3176f2c0bf1972eec4182014a"
+    },
+    "CHANGE.json": {
+      "bytes": 7452,
+      "sha256": "59f4bb10f631fb96a3b81271b5609bd69e6e8f7c778b4f93ffaa53ed004ba030"
+    },
+    "COMPONENT.json": {
+      "bytes": 8879,
+      "sha256": "7e7b8e4afd452f3e9a85ee194ff680e6df7aaa4c7b1ca4755fc32662713f7b36"
+    },
+    "CURSOR.json": {
+      "bytes": 7936,
+      "sha256": "c11d6a5457cd3151afc646983995b7715bb6ca06c99c5f77846dedbc43c6ef00"
+    },
+    "DIALOGUE.json": {
+      "bytes": 2819,
+      "sha256": "46ec44e0ef2259173606f2a2010e210ca16a403fc5ed3bb62819b5f6fe71a220"
+    },
+    "GAME.json": {
+      "bytes": 16534,
+      "sha256": "c555b2f196e34edecc1c88e8ed83162b3e687624d67a4c610e6c579518959549"
+    },
+    "INDEX.json": {
+      "bytes": 502,
+      "sha256": "250349482fa700647af4b2c4fee27f66293e7041fb89e963ea9ab020bde28333"
+    },
+    "INTEGRATION.json": {
+      "bytes": 10148,
+      "sha256": "f81e5f070e5a1cd74317491373c97593fbae38e1c36e9554f5d129de7a75861e"
+    },
+    "REUSE.json": {
+      "bytes": 6346,
+      "sha256": "d0aacb71e64d7c3729e4504a2e0c401aa8a245b49fda5f0b347c488c4458ca9a"
+    },
+    "candidate/ENTRY.json": {
+      "bytes": 43680,
+      "sha256": "0a94febc6890391cb51d851d19deb3e1129d9c3b958d26aab46755d26d21681a"
+    },
+    "candidate/PAIR.json": {
+      "bytes": 2446,
+      "sha256": "6705d9ce5dd1f581fee834d6b81ba15d07102c5cb065b51121250cb0151895db"
+    }
+  },
+  "reused": 46,
+  "save_refusals": 4,
+  "source_acceptance": "Original instructor committed deletion, seven runners and carbine goal 5 in ordinary GAME",
+  "source_sha256": {
+    "bytes": 237442,
+    "sha256": "60efc661a160b7e9b5648fb1f09a72d0aa74d9035cda29c2f10d3801e885ab47"
+  },
+  "src_tree": "5ce825f4a3a0d8ca2055551ee51560e830866e92",
+  "toolchain": {
+    "bytes": 1228,
+    "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+  },
+  "tools_tree": "e2aeb4adb7c33cf432dc95191586918807836693",
+  "transition": {
+    "seq": 481,
+    "state": [
+      3,
+      3,
+      3,
+      3,
+      3,
+      4
+    ],
+    "tick": 215450
+  },
+  "trials": {
+    "candidate": {
+      "console": {
+        "bytes": 9330421,
+        "sha256": "eac282d42c660cedad34d98b49ff16ae9149c02fb7d7b4aaab2ea661b73ee7e5"
+      },
+      "modules": {
+        "WolfSP.exe": {
+          "bytes": 1987584,
+          "sha256": "f9ea5bd749f289a7700fe476ee904667123eb44a8dd0cc561180271128c868d7"
+        },
+        "cgamex86.dll": {
+          "bytes": 1224704,
+          "sha256": "0762c90a2e5042bd5fe3a65df2cb705a2d0c86462c7969c8fae51cd0da82017d"
+        },
+        "qagamex86.dll": {
+          "bytes": 4078592,
+          "sha256": "6028b81be64c637499903df177b3017f8332554e40711454f18e58c8da64bdbd"
+        },
+        "uix86.dll": {
+          "bytes": 319488,
+          "sha256": "7ebedf8e7564d002b91faec7ec41e2819ece4f309f20084842499f7bcd8f41ec"
+        }
+      },
+      "subject": {
+        "bytes": 4078592,
+        "sha256": "6028b81be64c637499903df177b3017f8332554e40711454f18e58c8da64bdbd"
+      },
+      "trial": "e0663-ordinary-candidate"
+    }
+  },
+  "whole_training": false
+}

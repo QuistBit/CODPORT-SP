@@ -13,14 +13,23 @@ static int FoleyPrivateBeforeVm(int now,uint64_t generation,int resume,int (*exp
  GscSessionSnapshot session;
  const GscEntityRef *actor=&gscTestTurret.instructor;
  if(!gscTestTurret.programSelected || gscTestTurret.instructorStopped)return !resume;
- if(!resume && !GscTestResolveInstructor())return 0;
- if(!actor->epoch)return !resume;
+ const int resolved=resume||gscTestTurret.instructorDeleteTransaction||GscTestResolveInstructor();
+ if(!actor->epoch)return resolved&&!resume;
  if(!gsc_session_snapshot(gscTestSession,&session) || session.session_id!=gscTestId || session.busy ||
     session.error[0] || session.last_host_ms!=now || session.origin_host_ms<0 ||
     !gsc_session_r237_frame_view(gscTestSession,gscTestId,&view) || !view.frame_open ||
     view.frame_generation!=generation || view.host_now_ms!=session.logical_ms ||
     now-session.origin_host_ms!=session.logical_ms || actor->epoch!=gscTestTurret.epoch)return 0;
- return TrainingCourseClocksBeforeVmSlice(actor,now,generation,GscTestTurretCurrent,NULL,resume,expired);
+ if(!resolved){
+  cod1ActorDeleteReceipt_t receipt;
+  if(!gscTestTurret.instructorResolved||!GscTestTurretCurrent(NULL)||
+     !GscTestReadPlacedRetirement(actor,&receipt))return 0;
+  gscTestTurret.instructorDeleteTransaction=receipt.transaction;
+  if(g_debugMove.integer)G_Printf("[course] original actor retired entity=%u/%u tick=%d transaction=%llu\n",
+    actor->slot,actor->generation,now,(unsigned long long)receipt.transaction);
+ }
+ return TrainingCourseClocksBeforeVmSlice(gscTestTurret.instructorDeleteTransaction?NULL:actor,
+                                         now,generation,GscTestTurretCurrent,NULL,resume,expired);
 }
 int TrainingMoodyFrame(const GscEntityRef*,int,uint64_t,int,int(*)(void*),void*);
 int TrainingJumperClock(int,uint64_t,int,int(*)(void*),void*);

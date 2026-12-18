@@ -1,0 +1,2052 @@
+{
+  "arm": "candidate",
+  "artifacts": {
+    "console.log": {
+      "bytes": 9330421,
+      "sha256": "eac282d42c660cedad34d98b49ff16ae9149c02fb7d7b4aaab2ea661b73ee7e5"
+    },
+    "course.log": {
+      "bytes": 46808,
+      "sha256": "5cd03fb2ad5c1156fb28c2417f684b5dc9cb39d9a1056b12be486e636636f3ea"
+    },
+    "gate.log": {
+      "bytes": 10376,
+      "sha256": "a976e4db83040a2788d089a93300c56a19578b818b92b4b6ac9dd31ed6bdea7d"
+    },
+    "launcher-exit.json": {
+      "bytes": 71,
+      "sha256": "89fc6939d350f3c3bb64077538826ab3a64f3b02fefad12fdaf3c07396c12d1b"
+    },
+    "owner-launch.json": {
+      "bytes": 170,
+      "sha256": "5a86b7521522b8c1828e428d4020e56d3f1ddb74e49abce882107c6252cfeba6"
+    },
+    "owner-results.json": {
+      "bytes": 95,
+      "sha256": "06f9b95b2ca3502f84dc27e3ad62961c6fb25fbe004e28c4215f0a1292ace81e"
+    },
+    "plan.txt": {
+      "bytes": 14309,
+      "sha256": "4386933f0c1714377303ff01eb132face578973838076d1c51bc54109123220f"
+    },
+    "progress-28.json": {
+      "bytes": 1250,
+      "sha256": "8e1b969dc43759b299db6b9e82d4d59dbed87ae12eacad8920694938077bca79"
+    },
+    "progress-course.json": {
+      "bytes": 1250,
+      "sha256": "d229888a2afce21abe74b2bac7dffbd11144e9eb5e4a7a84088ec75c37739796"
+    },
+    "progress-first.json": {
+      "bytes": 1249,
+      "sha256": "6b496b921744c0817a76735a10e4d66ec1df25b4212142470b8e90d180a2c075"
+    },
+    "progress-gate.json": {
+      "bytes": 1159,
+      "sha256": "3332aa98943592b3314b547b47bffdaa15e6f59f8368b3c8b0a544704662140f"
+    },
+    "range.log": {
+      "bytes": 11703,
+      "sha256": "093500091e3ae7e9e1538069f0193f6ede79ec883b0990e6e5ad51e33f91ce74"
+    },
+    "report.json": {
+      "bytes": 33932,
+      "sha256": "0c9d265e3659c8ff04a0d1cd25fd8470fcb14598f68d888d67d96e6f4d4bc19e"
+    },
+    "run.err": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "startup.jsonl": {
+      "bytes": 4135,
+      "sha256": "9c0f125a7e99fa3bd2471bce67649fa3f9d70649dd346b1865dead55837312f3"
+    },
+    "startup.log": {
+      "bytes": 428,
+      "sha256": "42275ad470b78edb719efa6270cc91f1e176b61eb627a32251e9ed6af7804462"
+    }
+  },
+  "checks": {
+    "mesa_inputs_unchanged": true,
+    "original_assets_unchanged": true,
+    "original_runtime_unchanged": true,
+    "runtime_unchanged": true,
+    "steam_inputs_unchanged": true
+  },
+  "control_failure": {
+    "cause_established": false,
+    "frame_line": 101049,
+    "gsc_line": 101050,
+    "gsc_reason": "",
+    "phase": 6,
+    "tick": 199950
+  },
+  "control_sequence": {
+    "bytes": 2415,
+    "sha256": "2c014f783aa7ad964f14d5c8a6053494382ee966e8cb4bf5fc5ab93ee7b652d5"
+  },
+  "control_voices": [
+    {
+      "alias": "training_elder1",
+      "line": 20604,
+      "seq": 144,
+      "slot": 223,
+      "tick": 49650
+    },
+    {
+      "alias": "training_elder2",
+      "line": 22803,
+      "seq": 150,
+      "slot": 223,
+      "tick": 54300
+    }
+  ],
+  "controls": 483,
+  "course_completed": true,
+  "course_driver_exit": 0,
+  "events_sha256": {
+    "bytes": 14625,
+    "sha256": "9ad6aadc2de0c86fe87a4b8dbfcb3de0e5681f4905392988776821767a3531ee"
+  },
+  "experiment": "E0663",
+  "failure": null,
+  "first_carbine": {
+    "moody_line": 95007,
+    "press": 94942,
+    "script_line": 95005
+  },
+  "gate_completed": true,
+  "inputs": {
+    "WolfSP.exe": {
+      "bytes": 1987584,
+      "sha256": "f9ea5bd749f289a7700fe476ee904667123eb44a8dd0cc561180271128c868d7"
+    },
+    "cgamex86.dll": {
+      "bytes": 1224704,
+      "sha256": "0762c90a2e5042bd5fe3a65df2cb705a2d0c86462c7969c8fae51cd0da82017d"
+    },
+    "qagamex86.dll": {
+      "bytes": 4078592,
+      "sha256": "6028b81be64c637499903df177b3017f8332554e40711454f18e58c8da64bdbd"
+    },
+    "uix86.dll": {
+      "bytes": 319488,
+      "sha256": "7ebedf8e7564d002b91faec7ec41e2819ece4f309f20084842499f7bcd8f41ec"
+    }
+  },
+  "instructor": {
+    "first": {
+      "gen": 228,
+      "goal": 3,
+      "line": 94991,
+      "motion": 3,
+      "slot": 199,
+      "tick": 187350
+    },
+    "lease": [
+      199,
+      228
+    ],
+    "line": 95010,
+    "tick": 187350,
+    "transaction": 2
+  },
+  "leaf_ordinals_in_live_log": false,
+  "loaded_samples": [
+    [
+      "qagamex86.dll",
+      "uix86.dll"
+    ],
+    [
+      "cgamex86.dll",
+      "qagamex86.dll",
+      "uix86.dll"
+    ],
+    [
+      "cgamex86.dll",
+      "qagamex86.dll",
+      "uix86.dll"
+    ],
+    [
+      "cgamex86.dll",
+      "qagamex86.dll",
+      "uix86.dll"
+    ],
+    [
+      "cgamex86.dll",
+      "qagamex86.dll",
+      "uix86.dll"
+    ],
+    [
+      "cgamex86.dll",
+      "qagamex86.dll",
+      "uix86.dll"
+    ],
+    [
+      "cgamex86.dll",
+      "qagamex86.dll",
+      "uix86.dll"
+    ]
+  ],
+  "origin": 950,
+  "owners": [
+    {
+      "arrival24": {
+        "generation": 1,
+        "line": 51444,
+        "name": "Davis",
+        "tick": 100150
+      },
+      "first_commands": [
+        {
+          "duration": 0,
+          "fit": 0,
+          "line": 30703,
+          "method": 3,
+          "owner": 141,
+          "start": 0,
+          "tick": 64350,
+          "traces": 0
+        },
+        {
+          "duration": 1000,
+          "fit": 1,
+          "line": 30704,
+          "method": 4,
+          "owner": 141,
+          "start": 64350,
+          "tick": 64350,
+          "traces": 7
+        },
+        {
+          "duration": 1000,
+          "fit": 1,
+          "line": 30705,
+          "method": 9,
+          "owner": 141,
+          "start": 64350,
+          "tick": 64350,
+          "traces": 0
+        }
+      ],
+      "owner": 141,
+      "updates": [
+        {
+          "duration": 1000,
+          "fit": 1,
+          "line": 30705,
+          "method": 9,
+          "owner": 141,
+          "start": 64350,
+          "tick": 64350,
+          "traces": 0
+        },
+        {
+          "duration": 1000,
+          "fit": 1,
+          "line": 31143,
+          "method": 9,
+          "owner": 141,
+          "start": 64350,
+          "tick": 65050,
+          "traces": 0
+        },
+        {
+          "duration": 0,
+          "fit": 1,
+          "line": 32168,
+          "method": 9,
+          "owner": 141,
+          "start": 64350,
+          "tick": 66700,
+          "traces": 0
+        },
+        {
+          "duration": -1000,
+          "fit": 1,
+          "line": 44577,
+          "method": 9,
+          "owner": 141,
+          "start": 89700,
+          "tick": 89700,
+          "traces": 0
+        }
+      ]
+    },
+    {
+      "arrival24": {
+        "generation": 1,
+        "line": 52477,
+        "name": "Lawrence",
+        "tick": 101800
+      },
+      "first_commands": [
+        {
+          "duration": 0,
+          "fit": 0,
+          "line": 31311,
+          "method": 3,
+          "owner": 220,
+          "start": 0,
+          "tick": 65300,
+          "traces": 0
+        },
+        {
+          "duration": 1000,
+          "fit": 1,
+          "line": 31312,
+          "method": 4,
+          "owner": 220,
+          "start": 65300,
+          "tick": 65300,
+          "traces": 7
+        },
+        {
+          "duration": 1000,
+          "fit": 1,
+          "line": 31313,
+          "method": 9,
+          "owner": 220,
+          "start": 65300,
+          "tick": 65300,
+          "traces": 0
+        }
+      ],
+      "owner": 220,
+      "updates": [
+        {
+          "duration": 1000,
+          "fit": 1,
+          "line": 31313,
+          "method": 9,
+          "owner": 220,
+          "start": 65300,
+          "tick": 65300,
+          "traces": 0
+        },
+        {
+          "duration": 1000,
+          "fit": 1,
+          "line": 31738,
+          "method": 9,
+          "owner": 220,
+          "start": 65300,
+          "tick": 66000,
+          "traces": 0
+        },
+        {
+          "duration": 0,
+          "fit": 1,
+          "line": 32666,
+          "method": 9,
+          "owner": 220,
+          "start": 65300,
+          "tick": 67650,
+          "traces": 0
+        },
+        {
+          "duration": -1000,
+          "fit": 1,
+          "line": 45523,
+          "method": 9,
+          "owner": 220,
+          "start": 91400,
+          "tick": 91400,
+          "traces": 0
+        }
+      ]
+    },
+    {
+      "arrival24": {
+        "generation": 1,
+        "line": 52159,
+        "name": "Mantarro",
+        "tick": 101300
+      },
+      "first_commands": [
+        {
+          "duration": 0,
+          "fit": 0,
+          "line": 32228,
+          "method": 3,
+          "owner": 221,
+          "start": 0,
+          "tick": 66800,
+          "traces": 0
+        },
+        {
+          "duration": 1000,
+          "fit": 1,
+          "line": 32229,
+          "method": 4,
+          "owner": 221,
+          "start": 66800,
+          "tick": 66800,
+          "traces": 7
+        },
+        {
+          "duration": 1000,
+          "fit": 1,
+          "line": 32230,
+          "method": 9,
+          "owner": 221,
+          "start": 66800,
+          "tick": 66800,
+          "traces": 0
+        }
+      ],
+      "owner": 221,
+      "updates": [
+        {
+          "duration": 1000,
+          "fit": 1,
+          "line": 32230,
+          "method": 9,
+          "owner": 221,
+          "start": 66800,
+          "tick": 66800,
+          "traces": 0
+        },
+        {
+          "duration": 1000,
+          "fit": 1,
+          "line": 32569,
+          "method": 9,
+          "owner": 221,
+          "start": 66800,
+          "tick": 67500,
+          "traces": 0
+        },
+        {
+          "duration": 0,
+          "fit": 1,
+          "line": 33521,
+          "method": 9,
+          "owner": 221,
+          "start": 66800,
+          "tick": 69150,
+          "traces": 0
+        },
+        {
+          "duration": -1000,
+          "fit": 1,
+          "line": 46020,
+          "method": 9,
+          "owner": 221,
+          "start": 92150,
+          "tick": 92150,
+          "traces": 0
+        }
+      ]
+    },
+    {
+      "arrival24": {
+        "generation": 1,
+        "line": 50437,
+        "name": "Murphy",
+        "tick": 98700
+      },
+      "first_commands": [
+        {
+          "duration": 0,
+          "fit": 0,
+          "line": 30636,
+          "method": 3,
+          "owner": 222,
+          "start": 0,
+          "tick": 64250,
+          "traces": 0
+        },
+        {
+          "duration": 1000,
+          "fit": 1,
+          "line": 30637,
+          "method": 4,
+          "owner": 222,
+          "start": 64250,
+          "tick": 64250,
+          "traces": 7
+        },
+        {
+          "duration": 1000,
+          "fit": 1,
+          "line": 30638,
+          "method": 9,
+          "owner": 222,
+          "start": 64250,
+          "tick": 64250,
+          "traces": 0
+        }
+      ],
+      "owner": 222,
+      "updates": [
+        {
+          "duration": 1000,
+          "fit": 1,
+          "line": 30638,
+          "method": 9,
+          "owner": 222,
+          "start": 64250,
+          "tick": 64250,
+          "traces": 0
+        },
+        {
+          "duration": 1000,
+          "fit": 1,
+          "line": 31073,
+          "method": 9,
+          "owner": 222,
+          "start": 64250,
+          "tick": 64950,
+          "traces": 0
+        },
+        {
+          "duration": 0,
+          "fit": 1,
+          "line": 32112,
+          "method": 9,
+          "owner": 222,
+          "start": 64250,
+          "tick": 66600,
+          "traces": 0
+        },
+        {
+          "duration": -1000,
+          "fit": 1,
+          "line": 44530,
+          "method": 9,
+          "owner": 222,
+          "start": 89600,
+          "tick": 89600,
+          "traces": 0
+        }
+      ]
+    },
+    {
+      "arrival24": {
+        "generation": 1,
+        "line": 51261,
+        "name": "Elder",
+        "tick": 99900
+      },
+      "first_commands": [
+        {
+          "duration": 0,
+          "fit": 0,
+          "line": 31235,
+          "method": 3,
+          "owner": 223,
+          "start": 0,
+          "tick": 65200,
+          "traces": 0
+        },
+        {
+          "duration": 1000,
+          "fit": 1,
+          "line": 31236,
+          "method": 4,
+          "owner": 223,
+          "start": 65200,
+          "tick": 65200,
+          "traces": 7
+        },
+        {
+          "duration": 1000,
+          "fit": 1,
+          "line": 31237,
+          "method": 9,
+          "owner": 223,
+          "start": 65200,
+          "tick": 65200,
+          "traces": 0
+        }
+      ],
+      "owner": 223,
+      "updates": [
+        {
+          "duration": 1000,
+          "fit": 1,
+          "line": 31237,
+          "method": 9,
+          "owner": 223,
+          "start": 65200,
+          "tick": 65200,
+          "traces": 0
+        },
+        {
+          "duration": 1000,
+          "fit": 1,
+          "line": 31669,
+          "method": 9,
+          "owner": 223,
+          "start": 65200,
+          "tick": 65900,
+          "traces": 0
+        },
+        {
+          "duration": 0,
+          "fit": 1,
+          "line": 32616,
+          "method": 9,
+          "owner": 223,
+          "start": 65200,
+          "tick": 67550,
+          "traces": 0
+        },
+        {
+          "duration": -1000,
+          "fit": 1,
+          "line": 45178,
+          "method": 9,
+          "owner": 223,
+          "start": 90800,
+          "tick": 90800,
+          "traces": 0
+        }
+      ]
+    },
+    {
+      "arrival24": {
+        "generation": 1,
+        "line": 52887,
+        "name": "Ambrose",
+        "tick": 102500
+      },
+      "first_commands": [
+        {
+          "duration": 0,
+          "fit": 0,
+          "line": 31728,
+          "method": 3,
+          "owner": 224,
+          "start": 0,
+          "tick": 66000,
+          "traces": 0
+        },
+        {
+          "duration": 1000,
+          "fit": 1,
+          "line": 31729,
+          "method": 4,
+          "owner": 224,
+          "start": 66000,
+          "tick": 66000,
+          "traces": 7
+        },
+        {
+          "duration": 1000,
+          "fit": 1,
+          "line": 31730,
+          "method": 9,
+          "owner": 224,
+          "start": 66000,
+          "tick": 66000,
+          "traces": 0
+        }
+      ],
+      "owner": 224,
+      "updates": [
+        {
+          "duration": 1000,
+          "fit": 1,
+          "line": 31730,
+          "method": 9,
+          "owner": 224,
+          "start": 66000,
+          "tick": 66000,
+          "traces": 0
+        },
+        {
+          "duration": 1000,
+          "fit": 1,
+          "line": 32169,
+          "method": 9,
+          "owner": 224,
+          "start": 66000,
+          "tick": 66700,
+          "traces": 0
+        },
+        {
+          "duration": 0,
+          "fit": 1,
+          "line": 33072,
+          "method": 9,
+          "owner": 224,
+          "start": 66000,
+          "tick": 68350,
+          "traces": 0
+        },
+        {
+          "duration": -1000,
+          "fit": 1,
+          "line": 45985,
+          "method": 9,
+          "owner": 224,
+          "start": 92100,
+          "tick": 92100,
+          "traces": 0
+        }
+      ]
+    },
+    {
+      "arrival24": {
+        "generation": 1,
+        "line": 50945,
+        "name": "Cline",
+        "tick": 99400
+      },
+      "first_commands": [
+        {
+          "duration": 0,
+          "fit": 0,
+          "line": 30245,
+          "method": 3,
+          "owner": 225,
+          "start": 0,
+          "tick": 63700,
+          "traces": 0
+        },
+        {
+          "duration": 1000,
+          "fit": 1,
+          "line": 30246,
+          "method": 4,
+          "owner": 225,
+          "start": 63700,
+          "tick": 63700,
+          "traces": 7
+        },
+        {
+          "duration": 1000,
+          "fit": 1,
+          "line": 30247,
+          "method": 9,
+          "owner": 225,
+          "start": 63700,
+          "tick": 63700,
+          "traces": 0
+        }
+      ],
+      "owner": 225,
+      "updates": [
+        {
+          "duration": 1000,
+          "fit": 1,
+          "line": 30247,
+          "method": 9,
+          "owner": 225,
+          "start": 63700,
+          "tick": 63700,
+          "traces": 0
+        },
+        {
+          "duration": 1000,
+          "fit": 1,
+          "line": 30735,
+          "method": 9,
+          "owner": 225,
+          "start": 63700,
+          "tick": 64400,
+          "traces": 0
+        },
+        {
+          "duration": 0,
+          "fit": 1,
+          "line": 31783,
+          "method": 9,
+          "owner": 225,
+          "start": 63700,
+          "tick": 66050,
+          "traces": 0
+        },
+        {
+          "duration": -1000,
+          "fit": 1,
+          "line": 44239,
+          "method": 9,
+          "owner": 225,
+          "start": 89050,
+          "tick": 89050,
+          "traces": 0
+        }
+      ]
+    }
+  ],
+  "partial_progress": {
+    "bytes": 4882667,
+    "sha256": "ce5b42265c3c3df03f773ec1383bc847bafab13d6af22c5a1c4273bc59609682"
+  },
+  "previous_tree_clock_in_live_log": false,
+  "process": {
+    "cpu_seconds": 422.1875,
+    "exit_code": 0,
+    "kernel_cpu_seconds": 16.796875,
+    "owned_child_reaped": true,
+    "peak_pagefile_bytes": 973955072,
+    "peak_working_set_bytes": 717320192,
+    "terminated": false,
+    "user_cpu_seconds": 405.390625,
+    "wall_seconds": 273.7278303999992
+  },
+  "range_driver_exit": 0,
+  "range_passed": true,
+  "reports_397": 0,
+  "reports_398": 0,
+  "reports_417": 129,
+  "retired": [
+    {
+      "gen": 1,
+      "goal": 24,
+      "line": 94990,
+      "motion": 24,
+      "slot": 141,
+      "tick": 187350
+    },
+    {
+      "gen": 228,
+      "goal": 3,
+      "line": 94991,
+      "motion": 3,
+      "slot": 199,
+      "tick": 187350
+    },
+    {
+      "gen": 1,
+      "goal": 24,
+      "line": 94992,
+      "motion": 24,
+      "slot": 220,
+      "tick": 187350
+    },
+    {
+      "gen": 1,
+      "goal": 24,
+      "line": 94993,
+      "motion": 24,
+      "slot": 221,
+      "tick": 187350
+    },
+    {
+      "gen": 1,
+      "goal": 24,
+      "line": 94994,
+      "motion": 24,
+      "slot": 222,
+      "tick": 187350
+    },
+    {
+      "gen": 1,
+      "goal": 24,
+      "line": 94995,
+      "motion": 24,
+      "slot": 223,
+      "tick": 187350
+    },
+    {
+      "gen": 1,
+      "goal": 24,
+      "line": 94996,
+      "motion": 24,
+      "slot": 224,
+      "tick": 187350
+    },
+    {
+      "gen": 1,
+      "goal": 24,
+      "line": 94997,
+      "motion": 24,
+      "slot": 225,
+      "tick": 187350
+    },
+    {
+      "gen": 12,
+      "goal": 0,
+      "line": 94998,
+      "motion": 0,
+      "slot": 233,
+      "tick": 187350
+    }
+  ],
+  "revision_recorded_in_live_log": false,
+  "route": {
+    "ads": {
+      "clip": 15,
+      "cmd": 207103,
+      "events": 0,
+      "flags": 0,
+      "ground": 1022,
+      "height": 36,
+      "hint": 0,
+      "inventory": {
+        "autoswitch": 2,
+        "clip": 15,
+        "command": 36,
+        "owned": 1,
+        "predicted": 36,
+        "reserve": 165,
+        "selected": 36,
+        "slot1": 36,
+        "slot2": 0
+      },
+      "line": 96618,
+      "reserve": 165,
+      "seq": 443,
+      "stance": "stand",
+      "state": 0,
+      "tick": 207150,
+      "time": 207151,
+      "value": 0,
+      "weapon": 36,
+      "xyz": [
+        5429.12,
+        -5993.46,
+        -66.87
+      ]
+    },
+    "counts": {
+      "C": 1,
+      "D": 1,
+      "F": 54,
+      "J": 3,
+      "L": 10,
+      "M": 1,
+      "N": 1,
+      "P": 327,
+      "Q": 1,
+      "R": 10,
+      "T": 2,
+      "U": 1,
+      "V": 2,
+      "X": 12,
+      "d": 7,
+      "l": 25,
+      "r": 21,
+      "u": 4
+    },
+    "course_complete": {
+      "seq": 283,
+      "state": [
+        3,
+        3,
+        3,
+        3,
+        4,
+        1
+      ],
+      "tick": 147600
+    },
+    "final": {
+      "clip": 9,
+      "cmd": 218938,
+      "events": 0,
+      "flags": 0,
+      "ground": 1022,
+      "height": 36,
+      "hint": 0,
+      "inventory": {
+        "autoswitch": 2,
+        "clip": 9,
+        "command": 36,
+        "owned": 1,
+        "predicted": 36,
+        "reserve": 159,
+        "selected": 36,
+        "slot1": 36,
+        "slot2": 0
+      },
+      "line": 97701,
+      "reserve": 159,
+      "seq": 483,
+      "stance": "stand",
+      "state": 0,
+      "tick": 219000,
+      "time": 219015,
+      "value": 0,
+      "weapon": 36,
+      "xyz": [
+        5429.12,
+        -5993.46,
+        -66.87
+      ]
+    },
+    "objective_rows": 479,
+    "obstacles": [
+      {
+        "action": "J",
+        "confirmed": {
+          "clip": 0,
+          "cmd": 77759,
+          "events": 4,
+          "flags": 0,
+          "ground": 1022,
+          "height": 36,
+          "hint": 0,
+          "inventory": {
+            "autoswitch": 2,
+            "clip": 0,
+            "command": 0,
+            "owned": 0,
+            "predicted": 0,
+            "reserve": 0,
+            "selected": 0,
+            "slot1": 0,
+            "slot2": 0
+          },
+          "line": 38200,
+          "reserve": 0,
+          "seq": 144,
+          "stance": "stand",
+          "state": 0,
+          "tick": 77900,
+          "time": 77915,
+          "value": 0,
+          "weapon": 0,
+          "xyz": [
+            4575.37,
+            -4219.42,
+            -63.87
+          ]
+        },
+        "duration": 710,
+        "release": {
+          "clip": 0,
+          "cmd": 77283,
+          "events": 2,
+          "flags": 2,
+          "ground": 1023,
+          "height": 36,
+          "hint": 0,
+          "inventory": {
+            "autoswitch": 2,
+            "clip": 0,
+            "command": 0,
+            "owned": 0,
+            "predicted": 0,
+            "reserve": 0,
+            "selected": 0,
+            "slot1": 0,
+            "slot2": 0
+          },
+          "line": 38024,
+          "reserve": 0,
+          "seq": 142,
+          "stance": "stand",
+          "state": 0,
+          "tick": 77500,
+          "time": 77580,
+          "value": 0,
+          "weapon": 0,
+          "xyz": [
+            4575.37,
+            -4164.69,
+            -36.17
+          ]
+        },
+        "seq": 142
+      },
+      {
+        "action": "J",
+        "confirmed": {
+          "clip": 0,
+          "cmd": 83136,
+          "events": 2,
+          "flags": 0,
+          "ground": 1022,
+          "height": 36,
+          "hint": 0,
+          "inventory": {
+            "autoswitch": 2,
+            "clip": 0,
+            "command": 0,
+            "owned": 0,
+            "predicted": 0,
+            "reserve": 0,
+            "selected": 0,
+            "slot1": 0,
+            "slot2": 0
+          },
+          "line": 41192,
+          "reserve": 0,
+          "seq": 163,
+          "stance": "stand",
+          "state": 0,
+          "tick": 83350,
+          "time": 83350,
+          "value": 0,
+          "weapon": 0,
+          "xyz": [
+            4580.94,
+            -4381.09,
+            -63.87
+          ]
+        },
+        "duration": 710,
+        "release": {
+          "clip": 0,
+          "cmd": 82778,
+          "events": 1,
+          "flags": 2,
+          "ground": 1023,
+          "height": 36,
+          "hint": 0,
+          "inventory": {
+            "autoswitch": 2,
+            "clip": 0,
+            "command": 0,
+            "owned": 0,
+            "predicted": 0,
+            "reserve": 0,
+            "selected": 0,
+            "slot1": 0,
+            "slot2": 0
+          },
+          "line": 41010,
+          "reserve": 0,
+          "seq": 161,
+          "stance": "stand",
+          "state": 0,
+          "tick": 82950,
+          "time": 83026,
+          "value": 0,
+          "weapon": 0,
+          "xyz": [
+            4581.26,
+            -4317.18,
+            -27.99
+          ]
+        },
+        "seq": 161
+      },
+      {
+        "action": "J",
+        "confirmed": {
+          "clip": 0,
+          "cmd": 88284,
+          "events": 5,
+          "flags": 0,
+          "ground": 1022,
+          "height": 36,
+          "hint": 0,
+          "inventory": {
+            "autoswitch": 2,
+            "clip": 0,
+            "command": 0,
+            "owned": 0,
+            "predicted": 0,
+            "reserve": 0,
+            "selected": 0,
+            "slot1": 0,
+            "slot2": 0
+          },
+          "line": 44004,
+          "reserve": 0,
+          "seq": 177,
+          "stance": "stand",
+          "state": 0,
+          "tick": 88500,
+          "time": 88565,
+          "value": 0,
+          "weapon": 0,
+          "xyz": [
+            4588.06,
+            -4605.74,
+            -63.87
+          ]
+        },
+        "duration": 740,
+        "release": {
+          "clip": 0,
+          "cmd": 87691,
+          "events": 4,
+          "flags": 2,
+          "ground": 1023,
+          "height": 36,
+          "hint": 0,
+          "inventory": {
+            "autoswitch": 2,
+            "clip": 0,
+            "command": 0,
+            "owned": 0,
+            "predicted": 0,
+            "reserve": 0,
+            "selected": 0,
+            "slot1": 0,
+            "slot2": 0
+          },
+          "line": 43675,
+          "reserve": 0,
+          "seq": 175,
+          "stance": "stand",
+          "state": 0,
+          "tick": 87900,
+          "time": 87990,
+          "value": 0,
+          "weapon": 0,
+          "xyz": [
+            4588.39,
+            -4550.32,
+            -43.01
+          ]
+        },
+        "seq": 175
+      },
+      {
+        "action": "F",
+        "confirmed": {
+          "clip": 0,
+          "cmd": 135282,
+          "events": 0,
+          "flags": 4,
+          "ground": 1023,
+          "height": 36,
+          "hint": 0,
+          "inventory": {
+            "autoswitch": 2,
+            "clip": 0,
+            "command": 0,
+            "owned": 0,
+            "predicted": 0,
+            "reserve": 0,
+            "selected": 0,
+            "slot1": 0,
+            "slot2": 0
+          },
+          "line": 68673,
+          "reserve": 0,
+          "seq": 251,
+          "stance": "stand",
+          "state": 0,
+          "tick": 135300,
+          "time": 135336,
+          "value": 0,
+          "weapon": 0,
+          "xyz": [
+            4653.77,
+            -5506.88,
+            77.1
+          ]
+        },
+        "duration": 1950,
+        "release": {
+          "clip": 0,
+          "cmd": 135127,
+          "events": 0,
+          "flags": 4,
+          "ground": 1023,
+          "height": 36,
+          "hint": 0,
+          "inventory": {
+            "autoswitch": 2,
+            "clip": 0,
+            "command": 0,
+            "owned": 0,
+            "predicted": 0,
+            "reserve": 0,
+            "selected": 0,
+            "slot1": 0,
+            "slot2": 0
+          },
+          "line": 68595,
+          "reserve": 0,
+          "seq": 250,
+          "stance": "stand",
+          "state": 0,
+          "tick": 135150,
+          "time": 135183,
+          "value": 0,
+          "weapon": 0,
+          "xyz": [
+            4653.77,
+            -5506.86,
+            69.02
+          ]
+        },
+        "seq": 250
+      },
+      {
+        "action": "F",
+        "confirmed": {
+          "clip": 0,
+          "cmd": 136678,
+          "events": 5,
+          "flags": 0,
+          "ground": 1023,
+          "height": 36,
+          "hint": 0,
+          "inventory": {
+            "autoswitch": 2,
+            "clip": 0,
+            "command": 0,
+            "owned": 0,
+            "predicted": 0,
+            "reserve": 0,
+            "selected": 0,
+            "slot1": 0,
+            "slot2": 0
+          },
+          "line": 69330,
+          "reserve": 0,
+          "seq": 253,
+          "stance": "stand",
+          "state": 0,
+          "tick": 136700,
+          "time": 136702,
+          "value": 0,
+          "weapon": 0,
+          "xyz": [
+            4653.6,
+            -5695.18,
+            110.12
+          ]
+        },
+        "duration": 1100,
+        "release": {
+          "clip": 0,
+          "cmd": 136481,
+          "events": 5,
+          "flags": 0,
+          "ground": 1022,
+          "height": 36,
+          "hint": 0,
+          "inventory": {
+            "autoswitch": 2,
+            "clip": 0,
+            "command": 0,
+            "owned": 0,
+            "predicted": 0,
+            "reserve": 0,
+            "selected": 0,
+            "slot1": 0,
+            "slot2": 0
+          },
+          "line": 69244,
+          "reserve": 0,
+          "seq": 252,
+          "stance": "stand",
+          "state": 0,
+          "tick": 136500,
+          "time": 136542,
+          "value": 0,
+          "weapon": 0,
+          "xyz": [
+            4653.63,
+            -5670.14,
+            110.12
+          ]
+        },
+        "seq": 252
+      }
+    ],
+    "phases": [
+      {
+        "seq": 1,
+        "state": [
+          4,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "tick": 2200
+      },
+      {
+        "seq": 46,
+        "state": [
+          3,
+          4,
+          1,
+          1,
+          1,
+          1
+        ],
+        "tick": 31000
+      },
+      {
+        "seq": 57,
+        "state": [
+          3,
+          3,
+          4,
+          1,
+          1,
+          1
+        ],
+        "tick": 35700
+      },
+      {
+        "seq": 73,
+        "state": [
+          3,
+          3,
+          3,
+          4,
+          1,
+          1
+        ],
+        "tick": 47550
+      },
+      {
+        "seq": 283,
+        "state": [
+          3,
+          3,
+          3,
+          3,
+          4,
+          1
+        ],
+        "tick": 147600
+      },
+      {
+        "seq": 481,
+        "state": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          4
+        ],
+        "tick": 215450
+      }
+    ],
+    "pickups": [
+      {
+        "before": {
+          "clip": 0,
+          "cmd": 186966,
+          "events": 0,
+          "flags": 0,
+          "ground": 1022,
+          "height": 36,
+          "hint": 26,
+          "inventory": {
+            "autoswitch": 2,
+            "clip": 0,
+            "command": 0,
+            "owned": 0,
+            "predicted": 0,
+            "reserve": 0,
+            "selected": 0,
+            "slot1": 0,
+            "slot2": 0
+          },
+          "line": 94883,
+          "reserve": 0,
+          "seq": 397,
+          "stance": "stand",
+          "state": 0,
+          "tick": 187050,
+          "time": 187084,
+          "value": 73,
+          "weapon": 0,
+          "xyz": [
+            5301.15,
+            -6032.09,
+            -66.87
+          ]
+        },
+        "confirmed": {
+          "clip": 15,
+          "cmd": 187641,
+          "events": 1,
+          "flags": 0,
+          "ground": 1022,
+          "height": 36,
+          "hint": 0,
+          "inventory": {
+            "autoswitch": 2,
+            "clip": 15,
+            "command": 36,
+            "owned": 1,
+            "predicted": 36,
+            "reserve": 75,
+            "selected": 36,
+            "slot1": 36,
+            "slot2": 0
+          },
+          "line": 95092,
+          "reserve": 75,
+          "seq": 399,
+          "stance": "stand",
+          "state": 1,
+          "tick": 187700,
+          "time": 187706,
+          "value": 0,
+          "weapon": 36,
+          "xyz": [
+            5301.15,
+            -6032.09,
+            -66.87
+          ]
+        },
+        "event": "got1carbine",
+        "item": 171,
+        "press": 94942,
+        "release": {
+          "clip": 0,
+          "cmd": 187246,
+          "events": 1,
+          "flags": 0,
+          "ground": 1022,
+          "height": 36,
+          "hint": 0,
+          "inventory": {
+            "autoswitch": 2,
+            "clip": 15,
+            "command": 36,
+            "owned": 1,
+            "predicted": 36,
+            "reserve": 75,
+            "selected": 36,
+            "slot1": 36,
+            "slot2": 0
+          },
+          "line": 95059,
+          "reserve": 0,
+          "seq": 398,
+          "stance": "stand",
+          "state": 0,
+          "tick": 187350,
+          "time": 187536,
+          "value": 0,
+          "weapon": 0,
+          "xyz": [
+            5301.15,
+            -6032.09,
+            -66.87
+          ]
+        },
+        "script_line": 95005,
+        "selected_line": 94961
+      },
+      {
+        "before": {
+          "clip": 15,
+          "cmd": 198831,
+          "events": 0,
+          "flags": 0,
+          "ground": 1022,
+          "height": 36,
+          "hint": 27,
+          "inventory": {
+            "autoswitch": 2,
+            "clip": 15,
+            "command": 36,
+            "owned": 1,
+            "predicted": 36,
+            "reserve": 75,
+            "selected": 36,
+            "slot1": 36,
+            "slot2": 0
+          },
+          "line": 96009,
+          "reserve": 75,
+          "seq": 421,
+          "stance": "stand",
+          "state": 0,
+          "tick": 198900,
+          "time": 198904,
+          "value": 73,
+          "weapon": 36,
+          "xyz": [
+            5307.36,
+            -5891.99,
+            -66.73
+          ]
+        },
+        "confirmed": {
+          "clip": 15,
+          "cmd": 199272,
+          "events": 1,
+          "flags": 0,
+          "ground": 1022,
+          "height": 36,
+          "hint": 0,
+          "inventory": {
+            "autoswitch": 2,
+            "clip": 15,
+            "command": 36,
+            "owned": 1,
+            "predicted": 36,
+            "reserve": 165,
+            "selected": 36,
+            "slot1": 36,
+            "slot2": 0
+          },
+          "line": 96054,
+          "reserve": 165,
+          "seq": 423,
+          "stance": "stand",
+          "state": 0,
+          "tick": 199350,
+          "time": 199375,
+          "value": 0,
+          "weapon": 36,
+          "xyz": [
+            5307.36,
+            -5891.99,
+            -66.73
+          ]
+        },
+        "event": "got2carbine",
+        "item": 152,
+        "press": 96025,
+        "release": {
+          "clip": 15,
+          "cmd": 199080,
+          "events": 1,
+          "flags": 0,
+          "ground": 1022,
+          "height": 36,
+          "hint": 0,
+          "inventory": {
+            "autoswitch": 2,
+            "clip": 15,
+            "command": 36,
+            "owned": 1,
+            "predicted": 36,
+            "reserve": 165,
+            "selected": 36,
+            "slot1": 36,
+            "slot2": 0
+          },
+          "line": 96034,
+          "reserve": 165,
+          "seq": 422,
+          "stance": "stand",
+          "state": 0,
+          "tick": 199150,
+          "time": 199192,
+          "value": 0,
+          "weapon": 36,
+          "xyz": [
+            5307.36,
+            -5891.99,
+            -66.73
+          ]
+        },
+        "script_line": 96028,
+        "selected_line": 96026
+      }
+    ],
+    "press": 152,
+    "reloads": [
+      {
+        "before": {
+          "clip": 9,
+          "cmd": 209981,
+          "events": 6,
+          "flags": 0,
+          "ground": 1022,
+          "height": 36,
+          "hint": 0,
+          "inventory": {
+            "autoswitch": 2,
+            "clip": 9,
+            "command": 36,
+            "owned": 1,
+            "predicted": 36,
+            "reserve": 165,
+            "selected": 36,
+            "slot1": 36,
+            "slot2": 0
+          },
+          "line": 96925,
+          "reserve": 165,
+          "seq": 457,
+          "stance": "stand",
+          "state": 0,
+          "tick": 210050,
+          "time": 210064,
+          "value": 0,
+          "weapon": 36,
+          "xyz": [
+            5429.12,
+            -5993.46,
+            -66.87
+          ]
+        },
+        "confirmed": {
+          "clip": 15,
+          "cmd": 211671,
+          "events": 0,
+          "flags": 0,
+          "ground": 1022,
+          "height": 36,
+          "hint": 0,
+          "inventory": {
+            "autoswitch": 2,
+            "clip": 15,
+            "command": 36,
+            "owned": 1,
+            "predicted": 36,
+            "reserve": 159,
+            "selected": 36,
+            "slot1": 36,
+            "slot2": 0
+          },
+          "line": 97104,
+          "reserve": 159,
+          "seq": 464,
+          "stance": "stand",
+          "state": 11,
+          "tick": 211750,
+          "time": 211764,
+          "value": 0,
+          "weapon": 36,
+          "xyz": [
+            5429.12,
+            -5993.46,
+            -66.87
+          ]
+        },
+        "press": 96942,
+        "release": {
+          "clip": 9,
+          "cmd": 210397,
+          "events": 7,
+          "flags": 0,
+          "ground": 1022,
+          "height": 36,
+          "hint": 0,
+          "inventory": {
+            "autoswitch": 2,
+            "clip": 9,
+            "command": 36,
+            "owned": 1,
+            "predicted": 36,
+            "reserve": 165,
+            "selected": 36,
+            "slot1": 36,
+            "slot2": 0
+          },
+          "line": 96950,
+          "reserve": 165,
+          "seq": 458,
+          "stance": "stand",
+          "state": 11,
+          "tick": 210450,
+          "time": 210494,
+          "value": 0,
+          "weapon": 36,
+          "xyz": [
+            5429.12,
+            -5993.46,
+            -66.87
+          ]
+        },
+        "seq": 458
+      }
+    ],
+    "roles_sha256": "e9793df4011a551e7683d836f200e65480836276d8fcc9f1b0b67ab57084b60d",
+    "rounds": [
+      {
+        "after": 14,
+        "before": 15,
+        "confirmed": 447,
+        "press": 96683,
+        "release": 207750,
+        "reserve": 165,
+        "seq": 446,
+        "tick": 207900
+      },
+      {
+        "after": 13,
+        "before": 14,
+        "confirmed": 449,
+        "press": 96732,
+        "release": 208200,
+        "reserve": 165,
+        "seq": 448,
+        "tick": 208350
+      },
+      {
+        "after": 12,
+        "before": 13,
+        "confirmed": 451,
+        "press": 96774,
+        "release": 208700,
+        "reserve": 165,
+        "seq": 450,
+        "tick": 208850
+      },
+      {
+        "after": 11,
+        "before": 12,
+        "confirmed": 453,
+        "press": 96815,
+        "release": 209050,
+        "reserve": 165,
+        "seq": 452,
+        "tick": 209250
+      },
+      {
+        "after": 10,
+        "before": 11,
+        "confirmed": 455,
+        "press": 96856,
+        "release": 209450,
+        "reserve": 165,
+        "seq": 454,
+        "tick": 209650
+      },
+      {
+        "after": 9,
+        "before": 10,
+        "confirmed": 457,
+        "press": 96897,
+        "release": 209850,
+        "reserve": 165,
+        "seq": 456,
+        "tick": 210050
+      },
+      {
+        "after": 14,
+        "before": 15,
+        "confirmed": 472,
+        "press": 97268,
+        "release": 213350,
+        "reserve": 159,
+        "seq": 471,
+        "tick": 213500
+      },
+      {
+        "after": 13,
+        "before": 14,
+        "confirmed": 474,
+        "press": 97315,
+        "release": 213750,
+        "reserve": 159,
+        "seq": 473,
+        "tick": 213950
+      },
+      {
+        "after": 12,
+        "before": 13,
+        "confirmed": 476,
+        "press": 97370,
+        "release": 214250,
+        "reserve": 159,
+        "seq": 475,
+        "tick": 214450
+      },
+      {
+        "after": 11,
+        "before": 12,
+        "confirmed": 478,
+        "press": 97419,
+        "release": 214700,
+        "reserve": 159,
+        "seq": 477,
+        "tick": 214850
+      },
+      {
+        "after": 10,
+        "before": 11,
+        "confirmed": 480,
+        "press": 97469,
+        "release": 215050,
+        "reserve": 159,
+        "seq": 479,
+        "tick": 215200
+      },
+      {
+        "after": 9,
+        "before": 10,
+        "confirmed": 482,
+        "press": 97518,
+        "release": 215450,
+        "reserve": 159,
+        "seq": 481,
+        "tick": 215650
+      }
+    ],
+    "samples": 327,
+    "transitions": [
+      {
+        "action": "C",
+        "confirmed": {
+          "clip": 0,
+          "cmd": 55043,
+          "events": 0,
+          "flags": 1,
+          "ground": 1022,
+          "height": 16,
+          "hint": 0,
+          "inventory": {
+            "autoswitch": 2,
+            "clip": 0,
+            "command": 0,
+            "owned": 0,
+            "predicted": 0,
+            "reserve": 0,
+            "selected": 0,
+            "slot1": 0,
+            "slot2": 0
+          },
+          "line": 24611,
+          "reserve": 0,
+          "seq": 93,
+          "stance": "crouch",
+          "state": 0,
+          "tick": 55200,
+          "time": 55312,
+          "value": 0,
+          "weapon": 0,
+          "xyz": [
+            4620.06,
+            -3452.8,
+            -63.87
+          ]
+        },
+        "seq": 92
+      },
+      {
+        "action": "T",
+        "confirmed": {
+          "clip": 0,
+          "cmd": 71462,
+          "events": 0,
+          "flags": 0,
+          "ground": 1022,
+          "height": 36,
+          "hint": 0,
+          "inventory": {
+            "autoswitch": 2,
+            "clip": 0,
+            "command": 0,
+            "owned": 0,
+            "predicted": 0,
+            "reserve": 0,
+            "selected": 0,
+            "slot1": 0,
+            "slot2": 0
+          },
+          "line": 34861,
+          "reserve": 0,
+          "seq": 126,
+          "stance": "stand",
+          "state": 0,
+          "tick": 71700,
+          "time": 71711,
+          "value": 0,
+          "weapon": 0,
+          "xyz": [
+            4598.02,
+            -3958.27,
+            -63.87
+          ]
+        },
+        "seq": 125
+      },
+      {
+        "action": "N",
+        "confirmed": {
+          "clip": 0,
+          "cmd": 91991,
+          "events": 0,
+          "flags": 129,
+          "ground": 1022,
+          "height": -13,
+          "hint": 0,
+          "inventory": {
+            "autoswitch": 2,
+            "clip": 0,
+            "command": 0,
+            "owned": 0,
+            "predicted": 0,
+            "reserve": 0,
+            "selected": 0,
+            "slot1": 0,
+            "slot2": 0
+          },
+          "line": 46124,
+          "reserve": 0,
+          "seq": 190,
+          "stance": "prone",
+          "state": 0,
+          "tick": 92200,
+          "time": 92268,
+          "value": 0,
+          "weapon": 0,
+          "xyz": [
+            4602.85,
+            -4698.1,
+            -63.87
+          ]
+        },
+        "seq": 189
+      },
+      {
+        "action": "T",
+        "confirmed": {
+          "clip": 0,
+          "cmd": 129857,
+          "events": 0,
+          "flags": 0,
+          "ground": 1022,
+          "height": 36,
+          "hint": 0,
+          "inventory": {
+            "autoswitch": 2,
+            "clip": 0,
+            "command": 0,
+            "owned": 0,
+            "predicted": 0,
+            "reserve": 0,
+            "selected": 0,
+            "slot1": 0,
+            "slot2": 0
+          },
+          "line": 66159,
+          "reserve": 0,
+          "seq": 241,
+          "stance": "stand",
+          "state": 0,
+          "tick": 130000,
+          "time": 130066,
+          "value": 0,
+          "weapon": 0,
+          "xyz": [
+            4653.86,
+            -5417.58,
+            -66.14
+          ]
+        },
+        "seq": 240
+      }
+    ],
+    "triplets": 479
+  },
+  "save_refusals": 4,
+  "second_carbine": {
+    "press": 96025,
+    "script_line": 96028
+  },
+  "shutdown_line": 97722,
+  "source_tag_eye": 7734,
+  "src": "5ce825f4a3a0d8ca2055551ee51560e830866e92",
+  "subject": {
+    "bytes": 4078592,
+    "sha256": "6028b81be64c637499903df177b3017f8332554e40711454f18e58c8da64bdbd"
+  },
+  "successful_update_observed": true,
+  "sv_fps": 20,
+  "timing_scope": "owned process only, not a paired game time comparison",
+  "ui_click_line": 2142,
+  "updates": 28,
+  "voice_sequence_equal": false,
+  "voices": [
+    {
+      "alias": "training_elder1",
+      "line": 19867,
+      "seq": 144,
+      "slot": 223,
+      "tick": 47650
+    }
+  ],
+  "wall_performance_accepted": false,
+  "whole_training": false
+}

@@ -49,6 +49,7 @@ static struct {
  GscEntityRef actor,gun;
  GscEntityRef instructor;
  int instructorResolved,instructorStopped;
+ uint64_t instructorDeleteTransaction;
  TrainingRunner runners[TRAINING_RUNNER_COUNT];
  GscActorControllerPrefixRun heldThink,moodyThink;
  cod1ActorLease_t deleteLease;uint64_t deleteReceipt;uint32_t deleteRow;int actorRetired;
@@ -402,30 +403,20 @@ int FoleySessionQueueFrameNote(const cod1ActorFaceNote_t *note){
     note->entity.slot,note->entity.generation,note->produced_ms,note->ordinal,note->event,note->payload,ok,awakened,error);
  return ok&&awakened>=0&&FoleyFrameNoteCurrent(note)&&GscTestTurretCurrent(NULL);
 }
-/* close_door can delete this instructor inside the resumed GSC bucket.
- * Only the committed original row can discharge the pre-VM actor update. */
-int FoleySameBucketRetirement(const GscEntityRef *actor,const cod1ActorLease_t *lease){
- cod1ActorDeleteSnapshot_t d;
- cod1ActorBootstrapSnapshot_t p;
- uint32_t row;
- if(!lease||memcmp(actor,&lease->entity,sizeof(*actor))||
-    !G_Cod1EntityDeleteRetiredIdentity(actor,lease))return 0;
- if(G_Cod1TrainingJumperDeleteCommitted(actor,lease))return 1;
- if(!G_Cod1ActorBootstrapDeleteRead(&d,NULL,0)||!G_Cod1ActorBootstrapRead(&p,NULL,0)||
-    !p.enabled||!p.declarationsReady||!p.sealed||!p.selected||!p.runComplete||p.closed||p.invalid||
-    p.epoch!=actor->epoch||d.epoch!=p.epoch||!p.receipt||p.receipt!=d.receipt||
-    d.count!=p.placedRows||d.count>COD1_ACTOR_CAPACITY||
-    !gscTestCarbineActors.map_certificate.current||
-    gscTestCarbineActors.map_certificate.receipt!=p.receipt||
-    gscTestCarbineActors.map_certificate.current(p.receipt)!=1)return 0;
- for(row=0;row<d.count;row++){
-    if(memcmp(&p.rows[row].entity,actor,sizeof(*actor)))continue;
-    return p.rows[row].retired&&d.rows[row].state==COD1_ACTOR_DELETE_RETIRED&&
-       d.rows[row].transaction&&!memcmp(&d.rows[row].entity,actor,sizeof(*actor))&&
-       !memcmp(&p.rows[row].lease,lease,sizeof(*lease))&&!memcmp(&d.rows[row].lease,lease,sizeof(*lease));
- }
- return 0;
+/* Only the current map authority can present a committed placed-actor row
+ * to either the fresh course entry or the already-open note bucket. */
+static int GscTestReadPlacedRetirement(const GscEntityRef *actor,cod1ActorDeleteReceipt_t *out){
+ GscMapExecutionCertificate map=gscTestCarbineActors.map_certificate;
+ return map.current&&map.receipt&&map.current(map.receipt)==1&&
+    G_Cod1ActorBootstrapReadCommittedDelete(actor,map.receipt,out);
 }
+int FoleySameBucketRetirement(const GscEntityRef *actor,const cod1ActorLease_t *lease){
+ cod1ActorDeleteReceipt_t receipt;
+ if(!lease||memcmp(actor,&lease->entity,sizeof(*actor)))return 0;
+ if(G_Cod1TrainingJumperDeleteCommitted(actor,lease))return 1;
+ return GscTestReadPlacedRetirement(actor,&receipt)&&!memcmp(&receipt.lease,lease,sizeof(*lease));
+}
+
 static int FoleyBucketPost53(const GscEntityRef *actor,int now,uint64_t generation,
                              const cod1ActorLease_t *retirementLease,int *retired,int ok,const char *error){
  GscR237FrameView view;
@@ -625,7 +616,7 @@ static void GscTestInstructorFrame(int now) {
     GscEntityRef *ref = &gscTestTurret.instructor;
     int present;
     const char *stage = "actor identity";
-    if (gscTestTurret.instructorStopped || !gscTestTurret.programSelected) return;
+    if (gscTestTurret.instructorStopped || gscTestTurret.instructorDeleteTransaction || !gscTestTurret.programSelected) return;
     if (!GscTestResolveInstructor()) goto stopped;
     if (!ref->epoch) return;
     present = G_Cod1ActorGenericPresent(ref);

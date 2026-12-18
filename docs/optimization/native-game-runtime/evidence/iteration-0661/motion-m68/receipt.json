@@ -1,0 +1,86 @@
+{
+  "actor": {
+    "allocation": 228,
+    "entity": 199,
+    "host_ms": 160950,
+    "transaction": 2
+  },
+  "base": "3783b4f67fa11f67f9269726a6442b6203378b70",
+  "foley_only_tree": "d212292bd901378e406c16c3d0c1ef20be761446",
+  "full_tree": "5ce825f4a3a0d8ca2055551ee51560e830866e92",
+  "hunks": [
+    6,
+    9
+  ],
+  "inputs": {
+    "docs/optimization/native-game-runtime/evidence/iteration-0331/MANIFEST.json": "dff0fac845c563948a9f82e00980af9f775b586fffa10b04dcb29603598b3d68",
+    "docs/optimization/native-game-runtime/evidence/iteration-0331/README.md": "807bad47e13b60398fb91d2773b7b3e1a01602909e54d06dff2c2575a4291c7e",
+    "docs/optimization/native-game-runtime/evidence/iteration-0331/prone-command.patch": "69b639ea93c24e4aa37578bfc6bf6676a6f3617503bf5c652b8e29ccb790c92e",
+    "docs/optimization/native-game-runtime/evidence/iteration-0332/README.md": "f3def1dcb28471782a2e1b876d4395e227a4b867a60cb02a5a7983b02d56ec7d",
+    "docs/optimization/native-game-runtime/evidence/iteration-0333/NATIVE_CARBINE_FRONTIER.json": "3b5b7d07aeb51610c81c87171120713af1d31923721b795affaabd618e063d6b",
+    "docs/optimization/native-game-runtime/evidence/iteration-0333/README.md": "fe2d403bfe127cd3b336c236c29261b735e85760e9f17672321f2dcc1cde7c38",
+    "docs/optimization/native-game-runtime/evidence/iteration-0334/COURSE_RETIREMENT.json": "deb0c19f5752cbd621b14ae5a997929ec465b6efb6c27cd775fe0311531c2dc2",
+    "docs/optimization/native-game-runtime/evidence/iteration-0334/MANIFEST.json": "2de355cd9438b534775e7eb30321b7ea55ef6161c08653e9d5da754daef20cac",
+    "docs/optimization/native-game-runtime/evidence/iteration-0334/README.md": "8aed5652ddb8572ad0779234ced3da28dae4ebe093c9693853ceac6661eb78f8",
+    "docs/optimization/native-game-runtime/evidence/iteration-0334/build_course_retirement.py": "029cba8636bb883b1d0d76e0208ac9057f57ab496d8c2aaf1ab67ab600939f13",
+    "docs/optimization/native-game-runtime/evidence/iteration-0334/course-retirement.patch": "bcbb9a81b0a0dfc698b00e9a33965dcd8a86ff8fd14e3bcd6d193a0c18be9810",
+    "docs/optimization/native-game-runtime/evidence/iteration-0334/course_retirement_test.c": "395f81758fc224d013ebbaa53b1715df30970c0f811fdfdbb82855af1799f723",
+    "docs/optimization/native-game-runtime/evidence/iteration-0335/README.md": "d2be20e763ef717f67b0878a6c8ffb70e686fcab0c52d969fe00e3af814c8905",
+    "docs/optimization/native-game-runtime/evidence/iteration-0336/PATCH_COMPATIBILITY.json": "d020a0e7edf3e369537f0d212a59148a9e3a60aca63539e1d08d3713fa13fb1a",
+    "docs/optimization/native-game-runtime/evidence/iteration-0336/README.md": "195c87fe293755febe70435aed72abb14881101b8dba08034ab1d5a435982099",
+    "docs/optimization/native-game-runtime/evidence/iteration-0593/README.md": "70b91012acbe272701e5eba52a8ce2f2abf0e3ecb2680cb0d1d6f304ec954d0f",
+    "docs/optimization/native-game-runtime/evidence/iteration-0594/README.md": "e1c187e30091650310956f7c0a64ce540df638ff95dc3d13fe06be0b5f07a3b2",
+    "docs/optimization/native-game-runtime/evidence/iteration-0594/fixture.py": "c1a2b75587022194a16a0c77b6d90cb2831f481e0659c36e9ca61530115af3bb",
+    "docs/optimization/native-game-runtime/evidence/iteration-0594/prepare.py": "2316b786a69933cccab22bb4259210eab46003008e0f7bec208135d16d2ea2fe",
+    "docs/optimization/native-game-runtime/evidence/iteration-0594/source.json": "3b708c9cdb7e11388e822b3801a2cc79cac8cf96dc5edc29897db388a304a6e2",
+    "docs/optimization/native-game-runtime/evidence/iteration-0595/README.md": "7f6af8d7dfb838ef16528f429a2001b2e1f063a16db4622710580adffa43a15d",
+    "docs/optimization/native-game-runtime/evidence/iteration-0596/README.md": "bccc77f88da3b5bddfb3e2a6369bb1a03ca17b265e769e5e611835f116eb79c9",
+    "docs/optimization/native-game-runtime/evidence/iteration-0658/README.md": "bbb2f60286c00782d38b25347f3d349d325062680cf64f4cf8c6da3cf5be23df",
+    "src/game/g_cod1_entity_host.h": "caf71663098602290576706458494366175a8cc9ee12e689eea9d6a7080b1534",
+    "src/game/gsc_host/g_cod1_actor_active_prone.inc": "b1358e4d988e6fdd1af20a00e1686d8f486211c4a0b5cb56a91896006a86d20e",
+    "src/game/gsc_host/g_cod1_actor_aim_at_pos.inc": "57b9b390daace733037b6d9d260e2eb22b7a57b788a15a1cbdf30e1a002c355d",
+    "src/game/gsc_host/g_cod1_actor_bootstrap_host.inc": "603a39f0d6fe763262a562c4f808504df71cf95a8e4725ca5c1cd6ca02a551ce",
+    "src/game/gsc_host/g_cod1_actor_delete_receipts.inc": "a330345e1e9e0ce0660daca8c12c61a76707d2f6e0d27ab521fe8764ad6f47ec",
+    "src/game/gsc_host/g_cod1_actor_generic_host.inc": "1469a0ca7f66633cc0657c3fc07c5d8d0264dad9ddb8ce70674e179df1a61e1b",
+    "src/game/gsc_host/g_cod1_actor_immediate_host.inc": "b6e8951e768566eb32aa6279cc1105e0620e8315b7ef5e307578bdfdd8e02e5c",
+    "src/game/gsc_host/g_cod1_entity_delete_runtime_actor.inc": "d16db6a09adfcf5d0e0afd4caf33f899655cea9c33a6c3aaf6577334422e4721",
+    "src/game/gsc_host/g_cod1_entity_delete_transaction.inc": "897b8b214e56118b12e2853a15cd4bc330876ac4a93050eac57550fda51dd5f2",
+    "src/game/gsc_host/g_cod1_gsc_test.c": "9d57e616ecbeab25984113f0a29a00f5a69a268a82f1a6794f316fadec2f8709",
+    "src/game/gsc_host/g_cod1_native_thread_frame.inc": "d8f5452d57ededa0147cc3704da89aee92b791a2fa73addbceeaa9ce9b78bf85",
+    "src/game/gsc_host/g_cod1_training_carbine_host.inc": "b640e2859ba5c07410877e0bde3c8a89550a6d126416b5c7283c479fb8334916",
+    "src/game/gsc_host/g_cod1_training_turret_host.inc": "05e8733a73622813baf1573ca33de1955002aabc756662ec374e630006180572",
+    "src/game/gsc_host/g_cod1_turret_host.inc": "23f481c4e6e6c57b7fa95e168b4c6dc0adff4aabad461b77821fadc6bc67d62d",
+    "src/qcommon/cod1_actor_aim_weight14.h": "f5e3807aac3e4fa23ee6d638650154141d544fbc5c782a9c8607adcaabba2395"
+  },
+  "ordinary_tree": "7bd561bc3c96c6cbc925d295760e6b4c0d413166",
+  "patched_lf": {
+    "src/game/g_cod1_entity_host.h": "6218dfdbe17cbb792e10749683b963d2eb706363b6523a54f11bde7ff14adb60",
+    "src/game/gsc_host/g_cod1_actor_active_prone.inc": "d2bf066db5e1393a160722921ee11b3b26676dba0fdd6f85675d094af3b2f38d",
+    "src/game/gsc_host/g_cod1_actor_aim_at_pos.inc": "22b80e7282faae7480b5daa7a64c6332053d973d98132a395658d174196f6954",
+    "src/game/gsc_host/g_cod1_actor_delete_receipts.inc": "2db04b67eef78286546dfb95b1fb593e41d5d1d541e9a8ca0b12adb9ef62046c",
+    "src/game/gsc_host/g_cod1_actor_generic_host.inc": "8892e1fc74edac426b569b654fce56692b357e543fa48a8706670a1a04ea49ec",
+    "src/game/gsc_host/g_cod1_actor_immediate_host.inc": "8771824dd4f5d124b885e857a424e23da2e1518b9ffbb175a5bde6ed726af8ff",
+    "src/game/gsc_host/g_cod1_native_thread_frame.inc": "431fdd4db7413a3588e05ccf22700ddfb360e7d2c3efbcc73d7bad41f04e77a2",
+    "src/game/gsc_host/g_cod1_training_turret_host.inc": "19f8f8847745bdc18e41655832a3e9c210500bd5b40b99cef6624fa756c9fc87",
+    "src/game/gsc_host/g_cod1_turret_host.inc": "7643cadfb61e98c54ab326260b213e2775c95950c61f02e6f8ecefeae6f76d32",
+    "src/qcommon/cod1_actor_aim_weight14.h": "175c3aa5b086a39a9e066e074f111084eeba4a82429ecb7f5f19a97344e6943e"
+  },
+  "verified_components": {
+    "course_cursor_actual.inc": {
+      "bytes": 197,
+      "sha256": "d3c2a87b1f2597fbb71e2c5a7f0cc15bd2dcce31b9e6b96440b51402cab89519"
+    },
+    "course_entry_actual.inc": {
+      "bytes": 1518,
+      "sha256": "3eaecc0b3b86186dea9a28afcce5e24aedda169213d80f20d623b94840ba348e"
+    },
+    "course_steps_actual.inc": {
+      "bytes": 4075,
+      "sha256": "bc9577197e8278d6e8156b6bacf047c14e9c1f265da7acc4f452fbb35a66e20b"
+    },
+    "retirement_receipt_actual.inc": {
+      "bytes": 3234,
+      "sha256": "52e8e4763663eaaf66e3c2ed5fed9d25d03c77204fb350719816fc1a6e45a52b"
+    }
+  }
+}

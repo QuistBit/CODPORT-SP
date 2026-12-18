@@ -1,0 +1,502 @@
+{
+  "command_inputs": {
+    "bytes": 134520,
+    "sha256": "17cb7e1f8c959f44b6e204cf55525fa3d517366920c3159c9161c4741e67e185"
+  },
+  "consumers": [
+    "src/game/g_client.c",
+    "src/game/g_cmds.c",
+    "src/game/g_combat.c",
+    "src/game/g_items.c",
+    "src/game/g_main.c",
+    "src/game/g_misc.c",
+    "src/game/g_missile.c",
+    "src/game/g_mover.c",
+    "src/game/g_spawn.c",
+    "src/game/g_trigger.c",
+    "src/game/g_utils.c",
+    "src/game/g_weapon.c",
+    "src/game/gsc_host/g_cod1_entity_host.c",
+    "src/game/gsc_host/g_cod1_gsc_test.c"
+  ],
+  "dll": {
+    "bytes": 4078592,
+    "sha256": "6028b81be64c637499903df177b3017f8332554e40711454f18e58c8da64bdbd"
+  },
+  "experiment": "E0663",
+  "exports": [
+    "dllEntry",
+    "vmMain"
+  ],
+  "groups": [
+    {
+      "changed_files_reporting": [],
+      "compile": {
+        "exit_code": 0,
+        "inputs": {
+          "argv": {
+            "bytes": 2417,
+            "sha256": "a9bb77086ba2873d89ae74a97d07464127921a89210fb7959d8111b23da57592"
+          },
+          "data": {
+            "external": {
+              "bytes": 22375,
+              "sha256": "0db1ddbe6211244df9356dcdef4f54c48a62f0ecc30236183e4b8cfca8f227f2"
+            },
+            "source": {
+              "bytes": 10417,
+              "sha256": "f6871c607dac7b10271882d494ac87023cb876ca63a6d77c52f437e0db2c4051"
+            }
+          },
+          "tool": "cl.exe",
+          "toolchain": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          }
+        },
+        "outputs": {
+          "compile-0.log": {
+            "bytes": 115,
+            "sha256": "02bac9d5864635d3dc27be91372240a40ca3654bdb30a4707cef9268f0a3644e"
+          },
+          "compile-0.rsp": {
+            "bytes": 4374,
+            "sha256": "7d71fb437e450b992e6a1f04e6fc6ffe00833d1ec1430b0ce123247b21c92dd4"
+          },
+          "g_client.c.json": {
+            "bytes": 11794,
+            "sha256": "4c8f593ee10f7b358d74e053ba714faa4578ac2864b409204554f46d11ae9d78"
+          },
+          "g_client.obj": {
+            "bytes": 330870,
+            "sha256": "b8ea9eacc235a90d42a50e48d473fcba1507c8fe0bd7f5f284e06157c08c8d34"
+          },
+          "g_cmds.c.json": {
+            "bytes": 10411,
+            "sha256": "cdd2ecbd5d218db6c218bbd1e80bfe4efb39c52c504a47a4d0f16cf74ea5fce0"
+          },
+          "g_cmds.obj": {
+            "bytes": 351776,
+            "sha256": "4090c00175eade2dec76ef0906abf3777e7e7c4fc65da31c7afb4d34693acae9"
+          },
+          "g_combat.c.json": {
+            "bytes": 10135,
+            "sha256": "5fe04142a231176b5b77cc8e6637e2f0a362027395adc6283ec91d18d6657577"
+          },
+          "g_combat.obj": {
+            "bytes": 297222,
+            "sha256": "6ceac6a46df978430f65b6b4c794030afa6bb58e37b0086e49e2dced1508a1a4"
+          },
+          "g_items.c.json": {
+            "bytes": 11584,
+            "sha256": "f1a108322f61cbbd2e40ba490a8c5c3263f7fec0a1bf67d21de0e2fccb0c9df1"
+          },
+          "g_items.obj": {
+            "bytes": 324868,
+            "sha256": "7caf23f095f34e8560f5fb80447b67543185c534d1d448a39b083c085403894d"
+          },
+          "g_misc.c.json": {
+            "bytes": 8783,
+            "sha256": "000e4d7a22ec15933e9a6608ac762c1f634f31b08ff81880f065cae811f806bc"
+          },
+          "g_misc.obj": {
+            "bytes": 317823,
+            "sha256": "1fff998d8020f06c7f2421895ab33ad145211351096e8499b43473ff340e4d17"
+          },
+          "g_missile.c.json": {
+            "bytes": 10022,
+            "sha256": "a4a77397544ed4e351ce98abb5604351b3c83d68fbd212bc4f52a1a21c4b038b"
+          },
+          "g_missile.obj": {
+            "bytes": 296757,
+            "sha256": "a393e3a668c1ba1863a38c43eb57a9b7298b09eb09b85dbbc0d0a6bc879d9b0a"
+          },
+          "g_mover.c.json": {
+            "bytes": 9144,
+            "sha256": "feb01143e61461232babeca44bf92bd8dc3268c1e6cd3e4a2fcde612f0613ce5"
+          },
+          "g_mover.obj": {
+            "bytes": 386216,
+            "sha256": "2b399d18a2abc8f887e89070a4da771bf1f59f9cfcbe7a30ee9af917d2515bcf"
+          },
+          "g_trigger.c.json": {
+            "bytes": 10709,
+            "sha256": "2de096585e079aa45d019ac2908c79c5e2da6ec1a522f73a2942f1701f51400a"
+          },
+          "g_trigger.obj": {
+            "bytes": 288012,
+            "sha256": "9eb62f5e9d72a5870ea2b4156692c11429ca827d1ae03b9b38f192d381a2023e"
+          },
+          "g_utils.c.json": {
+            "bytes": 12353,
+            "sha256": "5140584edf08ebe00f9bcb85ebd86f339c23dcce3ea35f775b4d371559276664"
+          },
+          "g_utils.obj": {
+            "bytes": 304516,
+            "sha256": "77733c5b3801d87b1bbec0c95240080c54aeefb101e0a8d614ec1cc11fd75a82"
+          },
+          "g_weapon.c.json": {
+            "bytes": 10192,
+            "sha256": "321649916517181703456864e47ed79065f666c8aaf7401bc7392a1515912bcd"
+          },
+          "g_weapon.obj": {
+            "bytes": 322217,
+            "sha256": "39a0bb48203cf6741a0ca893316e78abf174e4127c2b715d41832870d6ce0c54"
+          }
+        }
+      },
+      "files": 85,
+      "header_set": "609A",
+      "label": "compile-0",
+      "units": {
+        "src/game/g_client.c": {
+          "external": {
+            "bytes": 5317,
+            "sha256": "b56116fd2dcb08f7490b3999a14fbec0fd452d9822ea49ad78e76169b48aaca2"
+          },
+          "files": 38,
+          "headers": {
+            "bytes": 2587,
+            "sha256": "32afc896630b8221d13f342654f51c34aefad3ccd9a6fe5de2373b18785c0228"
+          }
+        },
+        "src/game/g_cmds.c": {
+          "external": {
+            "bytes": 5317,
+            "sha256": "b56116fd2dcb08f7490b3999a14fbec0fd452d9822ea49ad78e76169b48aaca2"
+          },
+          "files": 36,
+          "headers": {
+            "bytes": 2377,
+            "sha256": "f1357e15fc8d9ee818f7340099faa09e8dae453ba1283c27856cb35c1bfd9078"
+          }
+        },
+        "src/game/g_combat.c": {
+          "external": {
+            "bytes": 5317,
+            "sha256": "b56116fd2dcb08f7490b3999a14fbec0fd452d9822ea49ad78e76169b48aaca2"
+          },
+          "files": 32,
+          "headers": {
+            "bytes": 2061,
+            "sha256": "1b120626889b2bf6bacd8afa88a256f29a9fa0f09783961dc2d8ab92eff6eb2d"
+          }
+        },
+        "src/game/g_items.c": {
+          "external": {
+            "bytes": 5317,
+            "sha256": "b56116fd2dcb08f7490b3999a14fbec0fd452d9822ea49ad78e76169b48aaca2"
+          },
+          "files": 38,
+          "headers": {
+            "bytes": 2481,
+            "sha256": "bb486ab7416e4dd89e5134cbc131fc2e2f8c614e22e5aa03451ca295f7e85852"
+          }
+        },
+        "src/game/g_misc.c": {
+          "external": {
+            "bytes": 5317,
+            "sha256": "b56116fd2dcb08f7490b3999a14fbec0fd452d9822ea49ad78e76169b48aaca2"
+          },
+          "files": 27,
+          "headers": {
+            "bytes": 1745,
+            "sha256": "ebb658aa8e49d06344e3e271f27026b430fa41ae65979b5870f2f852f3f02059"
+          }
+        },
+        "src/game/g_missile.c": {
+          "external": {
+            "bytes": 5317,
+            "sha256": "b56116fd2dcb08f7490b3999a14fbec0fd452d9822ea49ad78e76169b48aaca2"
+          },
+          "files": 34,
+          "headers": {
+            "bytes": 2165,
+            "sha256": "78efee2da02b7d866dbc2705c1e57623cec905f7c2eb4492780b84a3fe45f14b"
+          }
+        },
+        "src/game/g_mover.c": {
+          "external": {
+            "bytes": 5317,
+            "sha256": "b56116fd2dcb08f7490b3999a14fbec0fd452d9822ea49ad78e76169b48aaca2"
+          },
+          "files": 28,
+          "headers": {
+            "bytes": 1809,
+            "sha256": "3d01de6cbcd58ec1cb78f45fcf5b39e073021e63e280672f984d69345d5f9ad3"
+          }
+        },
+        "src/game/g_trigger.c": {
+          "external": {
+            "bytes": 5317,
+            "sha256": "b56116fd2dcb08f7490b3999a14fbec0fd452d9822ea49ad78e76169b48aaca2"
+          },
+          "files": 35,
+          "headers": {
+            "bytes": 2349,
+            "sha256": "cf2ecbe9bb31ebd54316d4e3192a4cf810c2f6898550493df8d9872828b2c053"
+          }
+        },
+        "src/game/g_utils.c": {
+          "external": {
+            "bytes": 6064,
+            "sha256": "1574dcce19cbf6de970805a40da31015357768fdda5ebf755a0c2a7ccf0fca69"
+          },
+          "files": 39,
+          "headers": {
+            "bytes": 2603,
+            "sha256": "268f6bb2eb60d5516faa91fea4d75f6f9f183e57d19e20468e62876fd7f3395e"
+          }
+        },
+        "src/game/g_weapon.c": {
+          "external": {
+            "bytes": 5317,
+            "sha256": "b56116fd2dcb08f7490b3999a14fbec0fd452d9822ea49ad78e76169b48aaca2"
+          },
+          "files": 35,
+          "headers": {
+            "bytes": 2211,
+            "sha256": "0326cd20ef41a7d1e7120c9dc7bf8dace398df44b84eecfef3de5452b10df428"
+          }
+        }
+      },
+      "warnings": 0
+    },
+    {
+      "changed_files_reporting": [
+        "g_cod1_turret_host.inc"
+      ],
+      "compile": {
+        "exit_code": 0,
+        "inputs": {
+          "argv": {
+            "bytes": 1372,
+            "sha256": "be3e53bb4af2aca90672befeba6964e8ce28cee7d523e3d57b2a3a5a2dd77667"
+          },
+          "data": {
+            "external": {
+              "bytes": 22375,
+              "sha256": "0db1ddbe6211244df9356dcdef4f54c48a62f0ecc30236183e4b8cfca8f227f2"
+            },
+            "source": {
+              "bytes": 72140,
+              "sha256": "b9ca21e14ff8dc3e0866c352fa45d186bcb894295d3b7cf7943e8e659c039b77"
+            }
+          },
+          "tool": "cl.exe",
+          "toolchain": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          }
+        },
+        "outputs": {
+          "compile-1.log": {
+            "bytes": 968411,
+            "sha256": "35aa523a5bb3e3ca33f7afc47abfec7568e22d0dce399c3d048135fb53ee4139"
+          },
+          "compile-1.rsp": {
+            "bytes": 2476,
+            "sha256": "e81490f35e42c03ba3d493489735dccdbaaff324d7da36d20f9a2928b9e83d60"
+          },
+          "g_cod1_entity_host.c.json": {
+            "bytes": 99542,
+            "sha256": "7c10654198213362b9cf3e399da067828835e71ca7a28ae5b6ddf9887899d7d2"
+          },
+          "g_cod1_entity_host.obj": {
+            "bytes": 4761330,
+            "sha256": "72049fb911b4436cc0c0919932969ee0f60a8696da0258ef2633da71f6dbf833"
+          },
+          "g_cod1_gsc_test.c.json": {
+            "bytes": 70776,
+            "sha256": "1aa759aafbac8825e69e695ef5d8426312e52a001eb56a8add3f2f99b9cb9c23"
+          },
+          "g_cod1_gsc_test.obj": {
+            "bytes": 2410511,
+            "sha256": "36c5cd96de135072462616d42ec387e4c2eed2a8a9183aab2d5759aef6b7fb69"
+          },
+          "g_main.c.json": {
+            "bytes": 25239,
+            "sha256": "bbb6c441a391eb958253c4b250b16bda1f0887ad91a8e08eee2567a18de2f85e"
+          },
+          "g_main.obj": {
+            "bytes": 461640,
+            "sha256": "63fd357ec186c58280892d401471960dc03d720707a3141ecb947a59d6f5d3dd"
+          }
+        }
+      },
+      "files": 540,
+      "header_set": null,
+      "label": "compile-1",
+      "units": {
+        "src/game/g_main.c": {
+          "external": {
+            "bytes": 19145,
+            "sha256": "45c1fa5f479d9d7d526f282506e7ca36ff9fe9e34b80c39ef0f8c56c7b78e453"
+          },
+          "files": 49,
+          "headers": {
+            "bytes": 3129,
+            "sha256": "e408c62da79ea8ccfb04e556813d9f825c09c8dc621056425ea5c326da3d5b4f"
+          }
+        },
+        "src/game/gsc_host/g_cod1_entity_host.c": {
+          "external": {
+            "bytes": 22210,
+            "sha256": "fd50a358b73ea53a71813f57c6dfc0b7522171ba564a5e9be973e51b97f0ad7b"
+          },
+          "files": 387,
+          "headers": {
+            "bytes": 32635,
+            "sha256": "a0a12eb2a9e746ef327b8fc03903538c1e013d0d88f2aad6612d3ca37f9c0cc7"
+          }
+        },
+        "src/game/gsc_host/g_cod1_gsc_test.c": {
+          "external": {
+            "bytes": 22210,
+            "sha256": "fd50a358b73ea53a71813f57c6dfc0b7522171ba564a5e9be973e51b97f0ad7b"
+          },
+          "files": 240,
+          "headers": {
+            "bytes": 19501,
+            "sha256": "7f5b303ed88e324a534187408ec5cbca5992bb4bc3ec458790b66c4e025711db"
+          }
+        }
+      },
+      "warnings": 2079
+    },
+    {
+      "changed_files_reporting": [],
+      "compile": {
+        "exit_code": 0,
+        "inputs": {
+          "argv": {
+            "bytes": 1026,
+            "sha256": "4a7033a8432a8e4aff5fd1fa3c303ef80495bc98eac4f5056dd7e1b0de121f23"
+          },
+          "data": {
+            "external": {
+              "bytes": 22375,
+              "sha256": "0db1ddbe6211244df9356dcdef4f54c48a62f0ecc30236183e4b8cfca8f227f2"
+            },
+            "source": {
+              "bytes": 14977,
+              "sha256": "d68e19d2ee0378dc6ac49990300ff08080734ecf6eb10795302df3d76fb3110d"
+            }
+          },
+          "tool": "cl.exe",
+          "toolchain": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          }
+        },
+        "outputs": {
+          "compile-2.log": {
+            "bytes": 1375,
+            "sha256": "a63e542d7497f1b98d9b3f676ecafc3de14342e211c536653e15f45cc0085517"
+          },
+          "compile-2.rsp": {
+            "bytes": 1844,
+            "sha256": "33b2663c0042547c7c604defae0329163c3a1537cb16a7a3eb86d6a7a17503cf"
+          },
+          "g_spawn.c.json": {
+            "bytes": 32189,
+            "sha256": "828963093b11c2ac560648f20bbb738893f329b55df65c5c76f7dee7387effef"
+          },
+          "g_spawn.obj": {
+            "bytes": 1404934,
+            "sha256": "275744f5b61bcc1877634ada98f60a352ecc0beddbcdf771522e8f002c9e6b3b"
+          }
+        }
+      },
+      "files": 118,
+      "header_set": "713A",
+      "label": "compile-2",
+      "units": {
+        "src/game/g_spawn.c": {
+          "external": {
+            "bytes": 8547,
+            "sha256": "4785178c04795d50d623d803e09efd1d7580503546b015c2ecddf6b3bc1df798"
+          },
+          "files": 118,
+          "headers": {
+            "bytes": 8481,
+            "sha256": "74d729f67874706a993bc557769dce8d95962b1585d6f75a80cd74b007a7b320"
+          }
+        }
+      },
+      "warnings": 5
+    }
+  ],
+  "link": {
+    "exit_code": 0,
+    "inputs": {
+      "argv": {
+        "bytes": 10262,
+        "sha256": "d6c1924525b8b4853815f89df198fd4311ff8fef692a225032c45bf2c354e980"
+      },
+      "data": {
+        "definition": {
+          "bytes": 29,
+          "sha256": "ac1e6d04733a3ae77d8591c7b947da2205f2d31c15194f0318954467458fae5b"
+        },
+        "objects": {
+          "bytes": 7110,
+          "sha256": "f4bd9225d74c09818793d1719860cbef9e1bad37fd1ddc30884312c093190db3"
+        }
+      },
+      "tool": "link.exe",
+      "toolchain": {
+        "bytes": 1228,
+        "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+      }
+    },
+    "outputs": {
+      "link.log": {
+        "bytes": 409,
+        "sha256": "6ea3bbfc1bd4fe2fff00b23bd5184bd78650bdd6acf6bce9973000c4397516ba"
+      },
+      "link.rsp": {
+        "bytes": 18676,
+        "sha256": "9355c3905b9baced90872e2fe74edd21323fa6166d574ad2f4fed7caa66ab5ec"
+      },
+      "qagamex86.dll": {
+        "bytes": 4078592,
+        "sha256": "6028b81be64c637499903df177b3017f8332554e40711454f18e58c8da64bdbd"
+      },
+      "qagamex86.exp": {
+        "bytes": 1133,
+        "sha256": "98bd03104cea31746728c918229495b1903f22c488aa2f06fadab56bad918217"
+      },
+      "qagamex86.lib": {
+        "bytes": 1884,
+        "sha256": "9feff71ea63806aab0ce18a43e4441936e4ae0dcf0cbe0e5c3dc839da9c12786"
+      }
+    }
+  },
+  "machine": "x86",
+  "normalized": {
+    "bytes": 4078592,
+    "sha256": "2d3716dab15e380c7d47583b25162dc4b14da2a353c1c6b4954a9e88cde0d244"
+  },
+  "parent": "5219a9106bc75feee7bd23c6887a3732bbeb7c91",
+  "reused": {
+    "bytes": 5470,
+    "sha256": "d2406987cfd74d67829f5bc2b59d42a0193e442383b462750fe5560591c9fabd"
+  },
+  "reused_count": 46,
+  "src_tree": "5ce825f4a3a0d8ca2055551ee51560e830866e92",
+  "toolchain": {
+    "bytes": 1228,
+    "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+  },
+  "tools_tree": "e2aeb4adb7c33cf432dc95191586918807836693",
+  "warning_sites_subset_of_prior_group": true,
+  "warnings": {
+    "C4005": 3,
+    "C4090": 2,
+    "C4101": 7,
+    "C4102": 2070,
+    "C4405": 1,
+    "C5287": 1
+  }
+}

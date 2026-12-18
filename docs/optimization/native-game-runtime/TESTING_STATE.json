@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 660,
+  "last_completed_development_iteration": 661,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 596,
+    "completed_iterations_since_anchor": 597,
     "next_full_training_window": [
       70,
       72
@@ -3380,6 +3380,109 @@
       "terms": 19,
       "transition_completed": false
     }
+  },
+  "latest_ordinary_course_retirement": {
+    "iteration": 661,
+    "experiment": "E0663",
+    "status": "ORDINARY_ORIGINAL_INSTRUCTOR_RETIRED_TWO_PICKUPS_RANGE_PASSED_GOAL6",
+    "evidence": "evidence/iteration-0661/README.md",
+    "active_src_changed": true,
+    "src": "5ce825f4a3a0d8ca2055551ee51560e830866e92",
+    "tools": "e2aeb4adb7c33cf432dc95191586918807836693",
+    "new_live_attempt": true,
+    "full_campaign_attempt": false,
+    "full_training_attempt": false,
+    "new_package": false,
+    "matched_work": false,
+    "performance_accepted": false,
+    "screen_verified": false,
+    "abi": [
+      77,
+      59
+    ],
+    "observations": {
+      "candidate": {
+        "modules": {
+          "WolfSP.exe": {
+            "bytes": 1987584,
+            "sha256": "f9ea5bd749f289a7700fe476ee904667123eb44a8dd0cc561180271128c868d7"
+          },
+          "cgamex86.dll": {
+            "bytes": 1224704,
+            "sha256": "0762c90a2e5042bd5fe3a65df2cb705a2d0c86462c7969c8fae51cd0da82017d"
+          },
+          "qagamex86.dll": {
+            "bytes": 4078592,
+            "sha256": "6028b81be64c637499903df177b3017f8332554e40711454f18e58c8da64bdbd"
+          },
+          "uix86.dll": {
+            "bytes": 319488,
+            "sha256": "7ebedf8e7564d002b91faec7ec41e2819ece4f309f20084842499f7bcd8f41ec"
+          }
+        },
+        "trial": "e0663-ordinary-candidate",
+        "controls": 483,
+        "sv_fps": 20,
+        "ordinary_game": true,
+        "console": {
+          "bytes": 9330421,
+          "sha256": "eac282d42c660cedad34d98b49ff16ae9149c02fb7d7b4aaab2ea661b73ee7e5"
+        },
+        "updates": 28,
+        "owners": 7,
+        "course": {
+          "seq": 283,
+          "state": [
+            3,
+            3,
+            3,
+            3,
+            4,
+            1
+          ],
+          "tick": 147600
+        },
+        "retired": 9,
+        "instructor": {
+          "first": {
+            "gen": 228,
+            "goal": 3,
+            "line": 94991,
+            "motion": 3,
+            "slot": 199,
+            "tick": 187350
+          },
+          "lease": [
+            199,
+            228
+          ],
+          "line": 95010,
+          "tick": 187350,
+          "transaction": 2
+        },
+        "transition": {
+          "seq": 481,
+          "state": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            4
+          ],
+          "tick": 215450
+        },
+        "pickups": [
+          171,
+          152
+        ],
+        "rounds": 12,
+        "reloads": 1,
+        "save_refusals": 4,
+        "whole_training": false
+      }
+    },
+    "next": "Trace the first Pathfinder visit and costs of Training. Keep the end of Training and campaign transition separate."
   },
   "latest_ordinary_prone_admission": {
     "iteration": 660,

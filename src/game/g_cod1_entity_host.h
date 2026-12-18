@@ -189,6 +189,7 @@ int G_Cod1ActorBootstrapDeleteRead(cod1ActorDeleteSnapshot_t *,char *,size_t);
 /* Internal synchronous GAME receipt operations. No public completion setter:
  * Commit proves the actual exact-generation free and component retirement. */
 int G_Cod1ActorBootstrapDeleteCandidate(const GscEntityRef *,cod1ActorLease_t *);
+int G_Cod1ActorBootstrapReadCommittedDelete(const GscEntityRef *,uint64_t,cod1ActorDeleteReceipt_t *);
 int G_Cod1ActorBootstrapDeleteAdmit(const GscEntityRef *,const cod1ActorLease_t *,cod1ActorDeleteReceipt_t *);
 int G_Cod1ActorBootstrapDeleteNotified(const cod1ActorDeleteReceipt_t *);
 int G_Cod1ActorBootstrapDeleteCurrent(const cod1ActorDeleteReceipt_t *);
