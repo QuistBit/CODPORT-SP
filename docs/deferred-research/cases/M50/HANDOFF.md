@@ -34,6 +34,21 @@
 
 **Остаётся открытым.** Не подтверждены компиляция и исполнение M50, соответствие геометрии, источник и допустимость раннего чтения. Отдельное следующее уведомление не приписано M50.
 
+## Полученные заключения
+
+### 2026-12-18 · [Независимая сверка](https://github.com/QuistBit/CODPORT-SP/blob/e78edc6ccea414e986c9bced12bdbcd97fad24bf/docs/deferred-research/CODPORT-SP_Architecture_9ac023f6.md#L269)
+
+Проекция направления, положение цели в памяти и восстановление позы головы проверяются раздельно. Данные первого визита допускают отрицательный результат геометрической проверки без трассы. Из них нельзя установить одну фактически опубликованную позу. Восемь файлов подготовки не подтверждают выполнения опыта.
+
+Сверенные участки порта
+
+- [`src/game/gsc_host/g_cod1_actor_observation.inc`](https://github.com/QuistBit/CODPORT-SP/blob/9ac023f63f760d4de3f3733bccf8baa3caafea53/src/game/gsc_host/g_cod1_actor_observation.inc#L57) · строки 57–72
+- [`docs/optimization/native-game-runtime/evidence/iteration-0662/x77/README.md`](https://github.com/QuistBit/CODPORT-SP/blob/9ac023f63f760d4de3f3733bccf8baa3caafea53/docs/optimization/native-game-runtime/evidence/iteration-0662/x77/README.md#L1) · строки 1–5
+
+**Критерий из заключения.** Первая реальная матрица и ось с одной меткой и владельцем, затем действительная публикация. Восемь хешей подготовки без журнала запуска этого не дают.
+
+Сверка относится к исходникам и сохранённым данным. Нового игрового испытания по этой карточке не проводилось. Решение о статусе принимается отдельно. [Свидетельства](https://github.com/QuistBit/CODPORT-SP/blob/e78edc6ccea414e986c9bced12bdbcd97fad24bf/docs/deferred-research/CODPORT-SP_Evidence_9ac023f6.json) · [Проверка ведущего](../../../optimization/native-game-runtime/evidence/iteration-0667/REPORT_CHECK.json)
+
 ## Архитектурные зависимости
 
 - Первое посещение Actor и идентичность кадра

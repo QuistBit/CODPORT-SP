@@ -34,6 +34,21 @@ M68 фиксирует различие двух случаев. В M69 заве
 
 **Остаётся открытым.** Не подтверждены момент окончательного удаления после ранней проверки, допустимость завершения часов и судьба уже назначенного обслуживания прежнего поколения.
 
+## Полученные заключения
+
+### 2026-12-18 · [Независимая сверка](https://github.com/QuistBit/CODPORT-SP/blob/e78edc6ccea414e986c9bced12bdbcd97fad24bf/docs/deferred-research/CODPORT-SP_Architecture_9ac023f6.md#L268)
+
+Подтверждена ранняя транзакция снятия инструктора 199/228. Для продолжения после снятия важны точка проверки и наличие самой ссылки. Условие стадии 4 при несовпадении личности переданного инструктора не распространяется на случай, где раннее снятие уже подтверждено и ссылки нет. Поздний уход остаётся без доказательства.
+
+Сверенные участки порта
+
+- [`src/game/gsc_host/g_cod1_turret_host.inc`](https://github.com/QuistBit/CODPORT-SP/blob/9ac023f63f760d4de3f3733bccf8baa3caafea53/src/game/gsc_host/g_cod1_turret_host.inc#L795) · строки 795–806
+- [`docs/optimization/native-game-runtime/evidence/iteration-0665/candidate/ENTRY.json`](https://github.com/QuistBit/CODPORT-SP/blob/9ac023f63f760d4de3f3733bccf8baa3caafea53/docs/optimization/native-game-runtime/evidence/iteration-0665/candidate/ENTRY.json#L435) · строки 435–452
+
+**Критерий из заключения.** Удаление после ранней проверки, точная стадия курсора, отсутствие повторного обслуживания прежнего владельца и судьба оставшихся.
+
+Сверка относится к исходникам и сохранённым данным. Нового игрового испытания по этой карточке не проводилось. Решение о статусе принимается отдельно. [Свидетельства](https://github.com/QuistBit/CODPORT-SP/blob/e78edc6ccea414e986c9bced12bdbcd97fad24bf/docs/deferred-research/CODPORT-SP_Evidence_9ac023f6.json) · [Проверка ведущего](../../../optimization/native-game-runtime/evidence/iteration-0667/REPORT_CHECK.json)
+
 ## Архитектурные зависимости
 
 - Поколение сущности и право владения Actor

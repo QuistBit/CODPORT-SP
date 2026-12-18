@@ -1,5 +1,7 @@
 # Состояние Native NPC & AI Architecture Restoration
 
+E0669. На новой GAME семь бойцов достигли цели 24. В одной пробе курсант 240/2 снова двигался через 500 мс и получил отметку уведомления через 1050 мс. Различие жеста у 174/1 сопровождается другой репликой. [E0669](../native-game-runtime/evidence/iteration-0667/README.md)
+
 E0668. В отдельной GAME подготовлена X86. Сверены входы, случаи смены клипа до SET и граница отказа Commit. [E0668](../native-game-runtime/evidence/iteration-0666/README.md)
 
 E0667. На тех же игровых исходниках подтверждены полоса, снятие девяти Actor, семь завершённых представлений и 11 целей. Предыдущие записи Training в us_intro не наблюдались. [E0667](../native-game-runtime/evidence/iteration-0665/README.md)

@@ -35,6 +35,24 @@ GSC VM и планировщик анимации · X59 · E0661 /0659 · `anim
 
 **Остаётся открытым.** Не установлены допустимость передачи, сохранность очереди, исход ожидающей задачи и момент первого законного продолжения на карте.
 
+## Полученные заключения
+
+### 2026-12-18 · [Независимая сверка](https://github.com/QuistBit/CODPORT-SP/blob/e78edc6ccea414e986c9bced12bdbcd97fad24bf/docs/deferred-research/CODPORT-SP_Architecture_9ac023f6.md#L267)
+
+Нулевое поколение препятствует показанному пути VM. Прямой вызов с временным владельцем подтверждён для бегуна Training. Вызов take_locomotion у Actor 178 на Pathfinder не доказан. Срок AI в 1150 мс не означает такой же nextthink. Поколение 1 на 1200 мс получено отдельно. Причинная связь со сбоем на 24800 мс не установлена.
+
+Сверенные участки порта
+
+- [`src/game/cod1_gsc/gsc_vm_locomotion_main.inc`](https://github.com/QuistBit/CODPORT-SP/blob/9ac023f63f760d4de3f3733bccf8baa3caafea53/src/game/cod1_gsc/gsc_vm_locomotion_main.inc#L36) · строки 36–36
+- [`src/game/gsc_host/g_cod1_training_turret_host.inc`](https://github.com/QuistBit/CODPORT-SP/blob/9ac023f63f760d4de3f3733bccf8baa3caafea53/src/game/gsc_host/g_cod1_training_turret_host.inc#L777) · строки 777–793
+- [`docs/optimization/native-game-runtime/evidence/iteration-0662/ENTRY.json`](https://github.com/QuistBit/CODPORT-SP/blob/9ac023f63f760d4de3f3733bccf8baa3caafea53/docs/optimization/native-game-runtime/evidence/iteration-0662/ENTRY.json#L121) · строки 121–178
+- [`docs/optimization/native-game-runtime/evidence/iteration-0662/README.md`](https://github.com/QuistBit/CODPORT-SP/blob/9ac023f63f760d4de3f3733bccf8baa3caafea53/docs/optimization/native-game-runtime/evidence/iteration-0662/README.md#L25) · строки 25–25
+- [`docs/optimization/native-game-runtime/evidence/iteration-0653/README.md`](https://github.com/QuistBit/CODPORT-SP/blob/9ac023f63f760d4de3f3733bccf8baa3caafea53/docs/optimization/native-game-runtime/evidence/iteration-0653/README.md#L9) · строки 9–13
+
+**Критерий из заключения.** Один владелец от первого срока до первого положительного интервала. Доказать сохранность решения и число стартов.
+
+Сверка относится к исходникам и сохранённым данным. Нового игрового испытания по этой карточке не проводилось. Решение о статусе принимается отдельно. [Свидетельства](https://github.com/QuistBit/CODPORT-SP/blob/e78edc6ccea414e986c9bced12bdbcd97fad24bf/docs/deferred-research/CODPORT-SP_Evidence_9ac023f6.json) · [Проверка ведущего](../../../optimization/native-game-runtime/evidence/iteration-0667/REPORT_CHECK.json)
+
 ## Архитектурные зависимости
 
 - Владение контроллером MAP и срок его жизни

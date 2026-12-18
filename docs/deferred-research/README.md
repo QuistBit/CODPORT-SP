@@ -8,6 +8,14 @@
 
 [Хронология](HISTORY.md) · [Зависимости и готовность](DEPENDENCIES.md) · [Реестр JSON](REGISTRY.json) · [Охват](COVERAGE.json) · [Шаблон заключения](HANDOFF_TEMPLATE.md) · [Порядок обновления](MAINTENANCE.md)
 
+## Возвращённые результаты
+
+### 2026-12-18 · 10 карточек
+
+Проверены 135 ссылок, 41 исходный материал, архив, три модуля и 38 контрольных сумм диапазонов. Ведущий сопоставил заключение с открытыми данными порта. Статическая сверка уточняет критерии приёмки. Новых игровых испытаний по этим делам нет. Статусы и оценки сохранены.
+
+[Технический отчёт](https://github.com/QuistBit/CODPORT-SP/blob/e78edc6ccea414e986c9bced12bdbcd97fad24bf/docs/deferred-research/CODPORT-SP_Architecture_9ac023f6.md) · [Свидетельства](https://github.com/QuistBit/CODPORT-SP/blob/e78edc6ccea414e986c9bced12bdbcd97fad24bf/docs/deferred-research/CODPORT-SP_Evidence_9ac023f6.json) · [Проверка ведущего](../optimization/native-game-runtime/evidence/iteration-0667/REPORT_CHECK.json) · [Очередь интеграции](../coordination/INTEGRATION_QUEUE.md)
+
 ## Прямые ссылки на пакеты
 
 |Пакет передачи|Направление|Статус|Остановка UTC|

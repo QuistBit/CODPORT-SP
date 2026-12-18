@@ -61,5 +61,47 @@
     "Не подтверждены момент окончательного удаления после ранней проверки, допустимость завершения часов и судьба уже назначенного обслуживания прежнего поколения."
   ],
   "review_history": [],
-  "origin": "Documentary snapshot. Does not replace the operator checkpoint."
+  "origin": "Documentary snapshot. Does not replace the operator checkpoint.",
+  "static_reviews": [
+    {
+      "date": "2026-12-18",
+      "commit": "e78edc6ccea414e986c9bced12bdbcd97fad24bf",
+      "report": "docs/deferred-research/CODPORT-SP_Architecture_9ac023f6.md",
+      "evidence": "docs/deferred-research/CODPORT-SP_Evidence_9ac023f6.json",
+      "verification": {
+        "path": "docs/optimization/native-game-runtime/evidence/iteration-0667/REPORT_CHECK.json",
+        "sha256": "f05400ef60949529d3393fd65e9f3ca79e3e64fbe29e22293e4c576320c8ad05",
+        "bytes": 5011
+      },
+      "assessment": "Подтверждена ранняя транзакция снятия инструктора 199/228. Для продолжения после снятия важны точка проверки и наличие самой ссылки. Условие стадии 4 при несовпадении личности переданного инструктора не распространяется на случай, где раннее снятие уже подтверждено и ссылки нет. Поздний уход остаётся без доказательства.",
+      "references": [
+        {
+          "blob": "93124aeddb8167a938c6ff02c44a467bac7a946e",
+          "bytes": 61495,
+          "commit": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+          "end": 806,
+          "kind": "public",
+          "line": 795,
+          "path": "src/game/gsc_host/g_cod1_turret_host.inc",
+          "range_sha256": "c5d0de2bf573cc4bb5c42151025b0d6d9b98a3d51af3ed3ea0e2a08ee3a04b38",
+          "sha256": "7643cadfb61e98c54ab326260b213e2775c95950c61f02e6f8ecefeae6f76d32",
+          "symbol": "int TrainingCourseClocksBeforeVmSlice(const GscE"
+        },
+        {
+          "blob": "32eaa5cab7d34e4e545c7e6410df71bf9d48cdce",
+          "bytes": 83885,
+          "commit": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+          "end": 452,
+          "kind": "public",
+          "line": 435,
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0665/candidate/ENTRY.json",
+          "range_sha256": "0123251d0a7329f26e7298861e0ece4a8f1371848845e7dc7ddde60f414b2a36",
+          "sha256": "d5314bc2365378c951bde6ecf512696ed4940fcb747967854238176878cdf142",
+          "symbol": "\"instructor\": {"
+        }
+      ],
+      "remaining": "Удаление после ранней проверки, точная стадия курсора, отсутствие повторного обслуживания прежнего владельца и судьба оставшихся.",
+      "line": 268
+    }
+  ]
 }

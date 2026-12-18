@@ -56,5 +56,47 @@
     "Полная последовательность от принятия запроса до наблюдаемого движения и уведомления на той же карте."
   ],
   "review_history": [],
-  "origin": "Documentary snapshot. Does not replace the operator checkpoint."
+  "origin": "Documentary snapshot. Does not replace the operator checkpoint.",
+  "static_reviews": [
+    {
+      "date": "2026-12-18",
+      "commit": "e78edc6ccea414e986c9bced12bdbcd97fad24bf",
+      "report": "docs/deferred-research/CODPORT-SP_Architecture_9ac023f6.md",
+      "evidence": "docs/deferred-research/CODPORT-SP_Evidence_9ac023f6.json",
+      "verification": {
+        "path": "docs/optimization/native-game-runtime/evidence/iteration-0667/REPORT_CHECK.json",
+        "sha256": "f05400ef60949529d3393fd65e9f3ca79e3e64fbe29e22293e4c576320c8ad05",
+        "bytes": 5011
+      },
+      "assessment": "Принятие очередью, отказ и возврат init различимы. Первый запрос, фактическое воспроизведение и завершение на той же регистрации пока не связаны. Результат отдельного испытания жестов к этому случаю напрямую не переносится.",
+      "references": [
+        {
+          "blob": "16e549d785fc98c1ac573c159b78e45c8a2d2872",
+          "bytes": 16179,
+          "commit": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+          "end": 234,
+          "kind": "public",
+          "line": 218,
+          "path": "src/game/gsc_host/g_cod1_actor_scripted_prefix.inc",
+          "range_sha256": "44623031fdc0a3cadbbfb62a4e6fadbbfcd9fb03b4c888b29028c8113def3985",
+          "sha256": "ae7a55224c92ec75a28bf684dd49feaab6f4c76ef5d8396a9ade1f6a51384af3",
+          "symbol": "if(!G_Cod1ActorScriptedQueuePush(&lease,&admitte"
+        },
+        {
+          "blob": "4e60a53a802ae82600b35933796129c02eee28ab",
+          "bytes": 11423,
+          "commit": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+          "end": 35,
+          "kind": "public",
+          "line": 33,
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0577/README.md",
+          "range_sha256": "3fac4f0d9827fa57a168cc7f7881081be514c8bb2b986363d7ec1dcede32b2fc",
+          "sha256": "3b64bcd54866f30bbe3eb2c46b97be326654f1a45a69c92230b7a304ab210f6f",
+          "symbol": "[Проверка](receipt.py) связывает [маркеры](ENTRY"
+        }
+      ],
+      "remaining": "Одна непрерывная цепочка от команды до результата и уведомления с проверкой замены.",
+      "line": 272
+    }
+  ]
 }

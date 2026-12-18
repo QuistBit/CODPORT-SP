@@ -57,5 +57,47 @@
     "Не установлено равенство живого календаря карты синтетическому интервалу или отсутствие повторов во всех очередях и при смене карты."
   ],
   "review_history": [],
-  "origin": "Documentary snapshot. Does not replace the operator checkpoint."
+  "origin": "Documentary snapshot. Does not replace the operator checkpoint.",
+  "static_reviews": [
+    {
+      "date": "2026-12-18",
+      "commit": "e78edc6ccea414e986c9bced12bdbcd97fad24bf",
+      "report": "docs/deferred-research/CODPORT-SP_Architecture_9ac023f6.md",
+      "evidence": "docs/deferred-research/CODPORT-SP_Evidence_9ac023f6.json",
+      "verification": {
+        "path": "docs/optimization/native-game-runtime/evidence/iteration-0667/REPORT_CHECK.json",
+        "sha256": "f05400ef60949529d3393fd65e9f3ca79e3e64fbe29e22293e4c576320c8ad05",
+        "bytes": 5011
+      },
+      "assessment": "Копия сообщения сохраняет строки. Доставка Foley дополнительно зависит от совпадения поколения регистрации до и после постановки. Время жизни копии не удостоверяет действительность получателя и момент исполнения.",
+      "references": [
+        {
+          "blob": "e37fdb63b6172833358a65329d4edb9e3b3c0554",
+          "bytes": 40623,
+          "commit": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+          "end": 506,
+          "kind": "public",
+          "line": 469,
+          "path": "src/game/gsc_host/g_cod1_actor_face_frame.inc",
+          "range_sha256": "2f164c4ba0ae4be6a061bc96f764855e15984bc83c8fd10098551fac910135ad",
+          "sha256": "b144d2b6cca6a91ed57656214d01498672b90de9f1478aaace658461b80266c9",
+          "symbol": "static int ActorXAnimFrameCommit(C1FaceFrameCall"
+        },
+        {
+          "blob": "e37fdb63b6172833358a65329d4edb9e3b3c0554",
+          "bytes": 40623,
+          "commit": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+          "end": 617,
+          "kind": "public",
+          "line": 600,
+          "path": "src/game/gsc_host/g_cod1_actor_face_frame.inc",
+          "range_sha256": "ce6ffb79a89718883ee27e09b86543a8e6c82cdb6d326864d2f5f02a9cbebf75",
+          "sha256": "b144d2b6cca6a91ed57656214d01498672b90de9f1478aaace658461b80266c9",
+          "symbol": "int G_Cod1ActorFaceFrameDrain(const GscEntityRef"
+        }
+      ],
+      "remaining": "Отследить один номер доставки, смену регистрации и последующий срок в календаре карты.",
+      "line": 275
+    }
+  ]
 }

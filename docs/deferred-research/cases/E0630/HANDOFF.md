@@ -34,6 +34,21 @@
 
 **Остаётся открытым.** Несколько одновременно действующих областей, остальные флаги, динамические формы и общий игровой результат.
 
+## Полученные заключения
+
+### 2026-12-18 · [Независимая сверка](https://github.com/QuistBit/CODPORT-SP/blob/e78edc6ccea414e986c9bced12bdbcd97fad24bf/docs/deferred-research/CODPORT-SP_Architecture_9ac023f6.md#L273)
+
+На стенде одной кисти порядок уведомлений touch и порядок исполнения продолжений через 50 мс противоположны. Для 160 пар из 240 на сборку ожидающих задач не было. Вывод ограничен проверенной геометрией, нулевыми флагами и составом стенда.
+
+Сверенные участки порта
+
+- [`docs/optimization/native-game-runtime/evidence/iteration-0628/gsc_vm_map_touch.inc`](https://github.com/QuistBit/CODPORT-SP/blob/9ac023f63f760d4de3f3733bccf8baa3caafea53/docs/optimization/native-game-runtime/evidence/iteration-0628/gsc_vm_map_touch.inc#L43) · строки 43–53
+- [`docs/optimization/native-game-runtime/evidence/iteration-0628/README.md`](https://github.com/QuistBit/CODPORT-SP/blob/9ac023f63f760d4de3f3733bccf8baa3caafea53/docs/optimization/native-game-runtime/evidence/iteration-0628/README.md#L15) · строки 15–17
+
+**Критерий из заключения.** Несколько одновременных контактов, смена поколения, исходный порядок и допустимые флаги.
+
+Сверка относится к исходникам и сохранённым данным. Нового игрового испытания по этой карточке не проводилось. Решение о статусе принимается отдельно. [Свидетельства](https://github.com/QuistBit/CODPORT-SP/blob/e78edc6ccea414e986c9bced12bdbcd97fad24bf/docs/deferred-research/CODPORT-SP_Evidence_9ac023f6.json) · [Проверка ведущего](../../../optimization/native-game-runtime/evidence/iteration-0667/REPORT_CHECK.json)
+
 ## Архитектурные зависимости
 
 - Пространственная связь

@@ -159,6 +159,75 @@ def review_gate(event, prior):
              strip_block(queue.read_text(encoding='utf-8'))), 'Нет отдельного решения в ' + str(queue))
 
 
+def checked_copy(artifact):
+    path_ok(artifact['path'])
+    need(artifact['path'].startswith('docs/'), 'Ожидается опубликованный документ')
+    path = Path(artifact['path'])
+    need(path.is_file() and not path.is_symlink(), 'Материал проверки ' + str(path))
+    content = path.read_bytes().replace(b'\r\n', b'\n')
+    need(digest(content) == artifact['sha256'] and len(content) == artifact['bytes'], 'Изменён материал ' + str(path))
+    return content
+
+
+def check_returns(data, refs):
+    seen = set()
+    for review in data.get('reviews', []):
+        key = review['commit']
+        need(SHA.fullmatch(key) and key not in seen, 'Повторный возврат')
+        seen.add(key)
+        need(review['scope'] == 'static' and review['changes_status'] is False, 'Отдельное решение по статусу')
+        need(dt.date.fromisoformat(review['date']).isoformat() == review['date'], 'Дата возврата')
+        plain(review['summary'])
+        need(review['queue'] == 'docs/coordination/INTEGRATION_QUEUE.md' and
+             key in Path(review['queue']).read_text('utf-8'), 'Нет ссылки на возврат в очереди')
+        proof = json.loads(checked_copy(review['verification']))
+        port = json.loads(checked_copy(review['port_sources']))
+        need(port['external'] == key and port['revision'] == review['base'], 'Основание рецензии')
+        need(set(port['sources']) == set(review['cases']), 'Охват ссылок порта')
+        need(proof['review'] == key and proof['revision'] == review['base'], 'Ревизия возврата')
+        need(proof['dynamic_test'] is False and proof['status_change'] is False, 'Область решения')
+        for field in ('report', 'evidence'):
+            artifact = review[field]
+            ref_ok(artifact)
+            need(artifact['kind'] == 'public' and artifact['commit'] == key, field)
+            need(artifact['sha256'] == proof['sha256'][artifact['path']], field)
+            checked_copy(artifact)
+            refs.append(artifact)
+        need(review['cases'] and set(review['cases']) == set(proof['cases']) <= set(data['cases']), 'Охват заключения')
+        for k, item in review['cases'].items():
+            need(item['references'] and item['references'] == port['sources'][k], 'Ссылки на порт')
+            for q in item['references']:
+                ref_ok(q)
+                need(q['kind'] == 'public' and q['commit'] == review['base'] and 0 < q['line'] <= q['end'], 'Опора рецензии')
+                refs.append(q)
+            plain(item['assessment'])
+            plain(item['remaining'])
+            line = item['line']
+            need(type(line) is int and line > 0 and line == proof['cases'][k]['line'], 'Строка заключения')
+            need(item['remaining'] == proof['cases'][k]['remaining'], 'Условия заключения')
+            refs.append(dict(review['report'], symbol='/cases/' + k + '/HANDOFF.md)', line=line))
+
+
+def review_text(review, case=None):
+    if case is None:
+        count = len(review['cases'])
+        return md('### ' + review['date'] + ' · ' + str(count) + ' карточек', review['summary'],
+                  '[Технический отчёт](' + PUBLIC + review['commit'] + '/' + review['report']['path'] + ') · ' +
+                  '[Свидетельства](' + PUBLIC + review['commit'] + '/' + review['evidence']['path'] + ') · ' +
+                  '[Проверка ведущего](../' + review['verification']['path'][5:] + ') · ' +
+                  '[Очередь интеграции](../coordination/INTEGRATION_QUEUE.md)').rstrip()
+    item = review['cases'][case]
+    ref = PUBLIC + review['commit'] + '/' + review['report']['path'] + '#L' + str(item['line'])
+    return md('### ' + review['date'] + ' · [Независимая сверка](' + ref + ')',
+              item['assessment'],
+              'Сверенные участки порта',
+              bullets(blob_ref(q) + ' · строки ' + str(q['line']) + '–' + str(q['end']) for q in item['references']),
+              '**Критерий из заключения.** ' + item['remaining'],
+              'Сверка относится к исходникам и сохранённым данным. Нового игрового испытания по этой карточке не проводилось. '
+              'Решение о статусе принимается отдельно. [Свидетельства](' + PUBLIC + review['commit'] + '/' +
+              review['evidence']['path'] + ') · [Проверка ведущего](../../../' + review['verification']['path'][5:] + ')').rstrip()
+
+
 def validate(data, cov, ready, verify_git=True):
     need(data['schema'] == 1 and SHA.fullmatch(data['baseline']), 'Схема')
     cases = data['cases']
@@ -223,6 +292,7 @@ def validate(data, cov, ready, verify_git=True):
         need(not SENSITIVE.search(json.dumps(z, ensure_ascii=False)), 'Требуется обезличивание ' + k)
     need(set(cov['initial_notices']) <= notices, 'Пропущено историческое уведомление')
     need(cov['notice_count'] == len(set(cov['initial_notices'])) + len(cov['unassigned']), 'Счётчик уведомлений')
+    check_returns(data, refs)
     if verify_git:
         check_public(refs)
 
@@ -315,6 +385,11 @@ def packet(data, z, ready):
               checks=[z['verified']], evidence='evidence/FINDINGS.json', evidence_sha256=digest(dump(findings).encode()),
               next_step=next_step, dependencies=z['dependencies'], blockers=[z['unverified']] if state != 'RESOLVED' else [],
               review_history=changes, origin='Documentary snapshot. Does not replace the operator checkpoint.')
+    reviews = [row for row in data.get('reviews', []) if k in row['cases']]
+    if reviews:
+        cp['static_reviews'] = [dict(date=r['date'], commit=r['commit'], report=r['report']['path'],
+                                     evidence=r['evidence']['path'], verification=r['verification'],
+                                     **r['cases'][k]) for r in reviews]
     overview = md('# ' + title, status, z['goal'], z['summary'], z['impact'],
                   '[Пакет передачи](HANDOFF.md) · [Контрольная точка](CHECKPOINT.json) · [Источники](REFERENCES.md) · [Свидетельства](evidence/FINDINGS.json)',
                   '[Реестр](../../README.md) · [Зависимости](../../DEPENDENCIES.md) · [Хронология](../../HISTORY.md)')
@@ -323,6 +398,7 @@ def packet(data, z, ready):
                  '## Граница подтверждённого', z['stage'], 'Последний проверенный коммит — ' + verified_commit(z) + '.',
                  'База на момент прерывания — `' + z['base_sha'] + '`. ' + z['worktree'],
                  '**Подтверждено.** ' + z['verified'], '**Остаётся открытым.** ' + z['unverified'],
+                 '## Полученные заключения' if reviews else '', *(review_text(row, k) for row in reviews),
                  '## Архитектурные зависимости', bullets(z['dependencies']), z['impact'], systems,
                  '## Исходники и сохранённые результаты', src, linked,
                  'Связанные работы — ' + related + '.' if related else '',
@@ -367,6 +443,8 @@ def render(data, cov, ready):
         f"**{len(cases)} карточек, {notices} уведомлений автоматической проверки.** Уведомления относятся к сессиям Codex. Предупреждение о возможном киберриске не устанавливает фактическую опасность и не доказывает технический сбой ChatGPT.",
         'В первый выпуск по уточнению пользователя вошли остановки автоматической проверкой среды. Решения разработчиков перенести исследование на будущее в эту выборку не включены. Время указано в UTC.',
         '[Хронология](HISTORY.md) · [Зависимости и готовность](DEPENDENCIES.md) · [Реестр JSON](REGISTRY.json) · [Охват](COVERAGE.json) · [Шаблон заключения](HANDOFF_TEMPLATE.md) · [Порядок обновления](MAINTENANCE.md)',
+        '## Возвращённые результаты' if data.get('reviews') else '',
+        *(review_text(r) for r in reversed(data.get('reviews', []))),
         '## Прямые ссылки на пакеты', '\n'.join(table),
         'Остановки на X38 и X40 сопоставлены по контрольным точкам. Позже найдены отдельные локальные результаты. У пяти исторических работ ведущего связь с завершением сессии установлена только по времени. Их более поздние публикации не объясняют срабатывание проверки.',
         '**Без установленного исследования.** 17 декабря 2026 года в 22:46:38 UTC задание motion завершилось тем же уведомлением. Доступных действий и отдельной контрольной точки этого интервала нет. Идентификатор `UNKNOWN`. Это событие учтено один раз и не приписано M50.',
@@ -412,6 +490,8 @@ def render(data, cov, ready):
         dep.append(z['impact'])
         dep.append(bullets(z['dependencies']))
         dep.append(system_links(z['systems'], ready, '../'))
+    if data.get('reviews'):
+        hist += ['## Заключения без изменения статуса'] + [review_text(r) for r in data['reviews']]
     files.update({'README.md': first, 'HISTORY.md': md(*hist), 'DEPENDENCIES.md': md(*dep)})
     return files
 
@@ -558,6 +638,8 @@ def check_history(data, cov):
     if not git('ls-tree', '--name-only', 'HEAD', '--', name.as_posix()):
         return
     old = json.loads(git('show', 'HEAD:' + name.as_posix()))
+    reviews = old.get('reviews', [])
+    need(data.get('reviews', [])[:len(reviews)] == reviews, 'Изменена предыдущая независимая сверка')
     need(data['events'][:len(old['events'])] == old['events'], 'Изменена история решений')
     for key, row in old['cases'].items():
         need(key in data['cases'] and dict(data['cases'][key], status=row['status']) == row, 'Изменена первичная карточка ' + key)

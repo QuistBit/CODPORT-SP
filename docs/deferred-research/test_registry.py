@@ -31,7 +31,26 @@ def changed(key, field, value):
     m.validate(d, cov, rd, verify_git=False)
 
 
+def review_controls():
+    def invalid(label, update):
+        modified = copy.deepcopy(data)
+        update(modified['reviews'])
+        reject(label, lambda: m.check_returns(modified, []))
+    invalid('repeat review', lambda r: r.append(r[0]))
+    invalid('review scope', lambda r: r[0].update(scope='campaign'))
+    invalid('review status', lambda r: r[0].update(changes_status=True))
+    invalid('review case', lambda r: r[0]['cases'].pop('M69'))
+    invalid('review revision', lambda r: r[0].update(base='0'*40))
+    invalid('review proof', lambda r: r[0]['evidence'].update(sha256='f'*64))
+    invalid('review local', lambda r: r[0]['report'].update(kind='local'))
+    invalid('review record', lambda r: r[0]['verification'].update(sha256='f'*64))
+    invalid('review row', lambda r: r[0]['cases']['X59'].update(line=1))
+    invalid('review condition', lambda r: r[0]['cases']['M50'].update(remaining='OK'))
+    invalid('review queue', lambda r: r[0].update(queue='docs/coordination/AGENTS.md'))
+
+
 def test():
+    review_controls()
     reference = data['cases']['X59']
     reject('unknown system', lambda: changed('X59', 'systems', ['xyz']))
     reject('orphan status', lambda: changed('X59', 'status', 'EXTERNAL_REVIEW'))

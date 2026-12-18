@@ -83,5 +83,47 @@
     "Не подтверждены компиляция и исполнение M50, соответствие геометрии, источник и допустимость раннего чтения. Отдельное следующее уведомление не приписано M50."
   ],
   "review_history": [],
-  "origin": "Documentary snapshot. Does not replace the operator checkpoint."
+  "origin": "Documentary snapshot. Does not replace the operator checkpoint.",
+  "static_reviews": [
+    {
+      "date": "2026-12-18",
+      "commit": "e78edc6ccea414e986c9bced12bdbcd97fad24bf",
+      "report": "docs/deferred-research/CODPORT-SP_Architecture_9ac023f6.md",
+      "evidence": "docs/deferred-research/CODPORT-SP_Evidence_9ac023f6.json",
+      "verification": {
+        "path": "docs/optimization/native-game-runtime/evidence/iteration-0667/REPORT_CHECK.json",
+        "sha256": "f05400ef60949529d3393fd65e9f3ca79e3e64fbe29e22293e4c576320c8ad05",
+        "bytes": 5011
+      },
+      "assessment": "Проекция направления, положение цели в памяти и восстановление позы головы проверяются раздельно. Данные первого визита допускают отрицательный результат геометрической проверки без трассы. Из них нельзя установить одну фактически опубликованную позу. Восемь файлов подготовки не подтверждают выполнения опыта.",
+      "references": [
+        {
+          "blob": "5593c0e64376ec7f348bcac1e3bcfdd2c75f44ff",
+          "bytes": 11822,
+          "commit": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+          "end": 72,
+          "kind": "public",
+          "line": 57,
+          "path": "src/game/gsc_host/g_cod1_actor_observation.inc",
+          "range_sha256": "c9b34e170a5f56d7a90e44524f0875d83bdc9a1e9ce1a945d13e73a8f20b462b",
+          "sha256": "8debef5e5f4db89a6eb77ed7267b46b07d0f441a4fad839973c23c6c55aef8a2",
+          "symbol": "static int ActorObservationWriteBody(const cod1A"
+        },
+        {
+          "blob": "f77518588a229b63eef616928ecc08dd8af57d72",
+          "bytes": 6680,
+          "commit": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+          "end": 5,
+          "kind": "public",
+          "line": 1,
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0662/x77/README.md",
+          "range_sha256": "60feaae6968d0683e4639c32b259109366a64b7e9f9d447b9bbe664905cf769b",
+          "sha256": "c4bfc4a40da87e346f4b62d70ca505a02d18de11fbb3989768c6e7a1485a9de3",
+          "symbol": "# X77. Первый визит E0664"
+        }
+      ],
+      "remaining": "Первая реальная матрица и ось с одной меткой и владельцем, затем действительная публикация. Восемь хешей подготовки без журнала запуска этого не дают.",
+      "line": 269
+    }
+  ]
 }

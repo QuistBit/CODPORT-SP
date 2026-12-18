@@ -34,6 +34,21 @@
 
 **Остаётся открытым.** Полная последовательность от принятия запроса до наблюдаемого движения и уведомления на той же карте.
 
+## Полученные заключения
+
+### 2026-12-18 · [Независимая сверка](https://github.com/QuistBit/CODPORT-SP/blob/e78edc6ccea414e986c9bced12bdbcd97fad24bf/docs/deferred-research/CODPORT-SP_Architecture_9ac023f6.md#L272)
+
+Принятие очередью, отказ и возврат init различимы. Первый запрос, фактическое воспроизведение и завершение на той же регистрации пока не связаны. Результат отдельного испытания жестов к этому случаю напрямую не переносится.
+
+Сверенные участки порта
+
+- [`src/game/gsc_host/g_cod1_actor_scripted_prefix.inc`](https://github.com/QuistBit/CODPORT-SP/blob/9ac023f63f760d4de3f3733bccf8baa3caafea53/src/game/gsc_host/g_cod1_actor_scripted_prefix.inc#L218) · строки 218–234
+- [`docs/optimization/native-game-runtime/evidence/iteration-0577/README.md`](https://github.com/QuistBit/CODPORT-SP/blob/9ac023f63f760d4de3f3733bccf8baa3caafea53/docs/optimization/native-game-runtime/evidence/iteration-0577/README.md#L33) · строки 33–35
+
+**Критерий из заключения.** Одна непрерывная цепочка от команды до результата и уведомления с проверкой замены.
+
+Сверка относится к исходникам и сохранённым данным. Нового игрового испытания по этой карточке не проводилось. Решение о статусе принимается отдельно. [Свидетельства](https://github.com/QuistBit/CODPORT-SP/blob/e78edc6ccea414e986c9bced12bdbcd97fad24bf/docs/deferred-research/CODPORT-SP_Evidence_9ac023f6.json) · [Проверка ведущего](../../../optimization/native-game-runtime/evidence/iteration-0667/REPORT_CHECK.json)
+
 ## Архитектурные зависимости
 
 - Идентичность Actor

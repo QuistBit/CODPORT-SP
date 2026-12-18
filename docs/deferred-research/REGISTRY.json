@@ -1701,5 +1701,390 @@
     }
   ],
   "iteration": 666,
-  "schema": 1
+  "schema": 1,
+  "reviews": [
+    {
+      "date": "2026-12-18",
+      "scope": "static",
+      "changes_status": false,
+      "summary": "Проверены 135 ссылок, 41 исходный материал, архив, три модуля и 38 контрольных сумм диапазонов. Ведущий сопоставил заключение с открытыми данными порта. Статическая сверка уточняет критерии приёмки. Новых игровых испытаний по этим делам нет. Статусы и оценки сохранены.",
+      "queue": "docs/coordination/INTEGRATION_QUEUE.md",
+      "base": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+      "commit": "e78edc6ccea414e986c9bced12bdbcd97fad24bf",
+      "report": {
+        "kind": "public",
+        "commit": "e78edc6ccea414e986c9bced12bdbcd97fad24bf",
+        "path": "docs/deferred-research/CODPORT-SP_Architecture_9ac023f6.md",
+        "blob": "2e26ae44411739cbbea2551b7e6e99f6b5cb6c8b",
+        "sha256": "66d82f49b0d27e59ad6dfa842bba219a3533047a2b46ae8459ed57e151c30f08",
+        "bytes": 99768
+      },
+      "evidence": {
+        "kind": "public",
+        "commit": "e78edc6ccea414e986c9bced12bdbcd97fad24bf",
+        "path": "docs/deferred-research/CODPORT-SP_Evidence_9ac023f6.json",
+        "blob": "5bdee3cc741efeb74394f6a94e30cf8997be3a5d",
+        "sha256": "6974cf35c48ea7c95590c1884d2e17f5b74fc6bd57280903fd6e3237096ba1dd",
+        "bytes": 66415
+      },
+      "port_sources": {
+        "path": "docs/optimization/native-game-runtime/evidence/iteration-0667/PORT_REVIEW.json",
+        "sha256": "ca82234acfeddca6f4c0de8bcd9f8a1e7780117cf644f1f6be2aaad70efada7d",
+        "bytes": 13923
+      },
+      "verification": {
+        "path": "docs/optimization/native-game-runtime/evidence/iteration-0667/REPORT_CHECK.json",
+        "sha256": "f05400ef60949529d3393fd65e9f3ca79e3e64fbe29e22293e4c576320c8ad05",
+        "bytes": 5011
+      },
+      "cases": {
+        "E0515": {
+          "assessment": "В исследованном кандидате индекс декларации определяет бит маски, а ячейка дерева проверяется отдельно. Одинаковое количество листьев не доказывает тождество масок. Действующий загрузчик отбирает семейства. Результаты отдельных сборок на него не переносятся.",
+          "references": [
+            {
+              "blob": "1deb882136d72cf3708e6d033490b07a033bc1e6",
+              "bytes": 4994,
+              "commit": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+              "end": 85,
+              "kind": "public",
+              "line": 67,
+              "path": "docs/optimization/native-game-runtime/evidence/iteration-0513/bound.inc",
+              "range_sha256": "740ac0afaa89cecb629ae48ff93254a4dddc5c2ecfa083eda15501c548991f09",
+              "sha256": "4c4a493e9574e2746ae4f4ba663f8e4b39e5a30de2719a939c4813f96c14c861",
+              "symbol": "GscActorLeafSelection gsc_bound_map_leaves(const"
+            },
+            {
+              "blob": "4915ce707a12e7f7e7cbd6e4d941f6dd90cd56bb",
+              "bytes": 31550,
+              "commit": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+              "end": 208,
+              "kind": "public",
+              "line": 193,
+              "path": "src/game/gsc_host/g_cod1_actor_locomotion_resources.inc",
+              "range_sha256": "05eb0080d8a5f9e3b67c7e451aa00dac42d1b7227f3eb1cd513037f86bb020b3",
+              "sha256": "1e351fcd5e6a32838061d90d9a36077acc9e2658589cd6d33c3a9ead615500ef",
+              "symbol": "}"
+            }
+          ],
+          "remaining": "Выбор, первое чтение, передача индекса и повторная загрузка в одном составе.",
+          "line": 270
+        },
+        "E0570": {
+          "assessment": "В E0569 контролируемая постановка показала порядок назначения, а Pathfinder остановился на регистрации. В E0570 в отдельном составе пройдена прежняя граница. Настройка узлов не доказывает фактического поворота головы и не определяет итоговую матрицу.",
+          "references": [
+            {
+              "blob": "0f588b23edc62230e006c384d5607651db5e6069",
+              "bytes": 6314,
+              "commit": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+              "end": 17,
+              "kind": "public",
+              "line": 13,
+              "path": "docs/optimization/native-game-runtime/evidence/iteration-0567/README.md",
+              "range_sha256": "70b89818868bf1246fb2bc5a40a3d70419338dbecc6ef8e7925ddab43d7a29c7",
+              "sha256": "c0fdced548f19169737191955ea52d1800d936a5ded6d916a754817228796311",
+              "symbol": "В обеих сборках 16 сеансов с двумя исполнителями"
+            },
+            {
+              "blob": "3103732ce23589b62b4371fa6787628d1294f360",
+              "bytes": 9278,
+              "commit": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+              "end": 29,
+              "kind": "public",
+              "line": 27,
+              "path": "docs/optimization/native-game-runtime/evidence/iteration-0568/README.md",
+              "range_sha256": "299e8be448e457bd94e598f6937ffcf40815935b6811e2fa6d254188fe33d7e8",
+              "sha256": "d541a359f80d5999379a2a05464b17530fe537c5802aff8cab37ac2060f8ec9b",
+              "symbol": "Набор b5ad53375d2969689107308d507de0d79be94214fd"
+            }
+          ],
+          "remaining": "Получить итоговый угол и матрицу после шага, включая повторное назначение на другом дереве.",
+          "line": 271
+        },
+        "E0579": {
+          "assessment": "Принятие очередью, отказ и возврат init различимы. Первый запрос, фактическое воспроизведение и завершение на той же регистрации пока не связаны. Результат отдельного испытания жестов к этому случаю напрямую не переносится.",
+          "references": [
+            {
+              "blob": "16e549d785fc98c1ac573c159b78e45c8a2d2872",
+              "bytes": 16179,
+              "commit": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+              "end": 234,
+              "kind": "public",
+              "line": 218,
+              "path": "src/game/gsc_host/g_cod1_actor_scripted_prefix.inc",
+              "range_sha256": "44623031fdc0a3cadbbfb62a4e6fadbbfcd9fb03b4c888b29028c8113def3985",
+              "sha256": "ae7a55224c92ec75a28bf684dd49feaab6f4c76ef5d8396a9ade1f6a51384af3",
+              "symbol": "if(!G_Cod1ActorScriptedQueuePush(&lease,&admitte"
+            },
+            {
+              "blob": "4e60a53a802ae82600b35933796129c02eee28ab",
+              "bytes": 11423,
+              "commit": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+              "end": 35,
+              "kind": "public",
+              "line": 33,
+              "path": "docs/optimization/native-game-runtime/evidence/iteration-0577/README.md",
+              "range_sha256": "3fac4f0d9827fa57a168cc7f7881081be514c8bb2b986363d7ec1dcede32b2fc",
+              "sha256": "3b64bcd54866f30bbe3eb2c46b97be326654f1a45a69c92230b7a304ab210f6f",
+              "symbol": "[Проверка](receipt.py) связывает [маркеры](ENTRY"
+            }
+          ],
+          "remaining": "Одна непрерывная цепочка от команды до результата и уведомления с проверкой замены.",
+          "line": 272
+        },
+        "E0630": {
+          "assessment": "На стенде одной кисти порядок уведомлений touch и порядок исполнения продолжений через 50 мс противоположны. Для 160 пар из 240 на сборку ожидающих задач не было. Вывод ограничен проверенной геометрией, нулевыми флагами и составом стенда.",
+          "references": [
+            {
+              "blob": "52ff52818396cdd123f2b747a7854215f4a45695",
+              "bytes": 2345,
+              "commit": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+              "end": 53,
+              "kind": "public",
+              "line": 43,
+              "path": "docs/optimization/native-game-runtime/evidence/iteration-0628/gsc_vm_map_touch.inc",
+              "range_sha256": "32ae9a5da1edec68a6cd834866721282fedfbc81d2e56f97b114e375f70773de",
+              "sha256": "37146e0197617d6658aa2ee36e59200f801ce3753d87c1fda537fc37c21b5a0a",
+              "symbol": "for(side=0;side<2;side++){"
+            },
+            {
+              "blob": "0e9c37e72e82482faaf61a60b420088faf07036f",
+              "bytes": 12753,
+              "commit": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+              "end": 17,
+              "kind": "public",
+              "line": 15,
+              "path": "docs/optimization/native-game-runtime/evidence/iteration-0628/README.md",
+              "range_sha256": "877dc51656c41ce0be707fcb2cda8de98587640a50f15f5939ac638f9d7d14a6",
+              "sha256": "dab4a6e1576608dd204255352cd124fd3a559792c5acc168b1b16d592b1a7388",
+              "symbol": "Обе доставки выполняются в том же ходе VM с удер"
+            }
+          ],
+          "remaining": "Несколько одновременных контактов, смена поколения, исходный порядок и допустимые флаги.",
+          "line": 273
+        },
+        "E0640": {
+          "assessment": "В отдельном кандидате уже проверены 26 классов предметов, три формы и шесть состояний. Новая сверка должна учитывать имеющиеся 468 сочетаний. Успех E0641 не позволяет восстановить исторические слот и поколение E0639. Их значение остаётся UNKNOWN.",
+          "references": [
+            {
+              "blob": "ecf33b64cccd2c4c5a7c1cd81411e6558e703e05",
+              "bytes": 6016,
+              "commit": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+              "end": 19,
+              "kind": "public",
+              "line": 13,
+              "path": "docs/optimization/native-game-runtime/evidence/iteration-0638/README.md",
+              "range_sha256": "6840f26e484397b5c96f89997ab960707207b99f2002f293e053f28e8ea40b54",
+              "sha256": "5c5574e9acaa75af37bd34ad74e20e3331963a2f29ce9833e22b65dd315e3433",
+              "symbol": "| Стенд | E0638 | E0640 обычный | E0640 ASan |"
+            },
+            {
+              "blob": "95336bc32de442b2a0900cdfaff88668b008b979",
+              "bytes": 10123,
+              "commit": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+              "end": 10,
+              "kind": "public",
+              "line": 7,
+              "path": "docs/optimization/native-game-runtime/evidence/iteration-0639/README.md",
+              "range_sha256": "bd9c7553a0091405cd193be917ad4b41054703d9a66ae6d9005b9583d6aaf357",
+              "sha256": "80b7d8065dcb3a2c451158be0a03eb18ea8f2100a4bc1c869d24bcb5bce68d4f",
+              "symbol": "## Что проверялось"
+            }
+          ],
+          "remaining": "Расширить доказательство на другие классы. Историческую цель E0639 без нового первичного следа считать неизвестной.",
+          "line": 274
+        },
+        "M50": {
+          "assessment": "Проекция направления, положение цели в памяти и восстановление позы головы проверяются раздельно. Данные первого визита допускают отрицательный результат геометрической проверки без трассы. Из них нельзя установить одну фактически опубликованную позу. Восемь файлов подготовки не подтверждают выполнения опыта.",
+          "references": [
+            {
+              "blob": "5593c0e64376ec7f348bcac1e3bcfdd2c75f44ff",
+              "bytes": 11822,
+              "commit": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+              "end": 72,
+              "kind": "public",
+              "line": 57,
+              "path": "src/game/gsc_host/g_cod1_actor_observation.inc",
+              "range_sha256": "c9b34e170a5f56d7a90e44524f0875d83bdc9a1e9ce1a945d13e73a8f20b462b",
+              "sha256": "8debef5e5f4db89a6eb77ed7267b46b07d0f441a4fad839973c23c6c55aef8a2",
+              "symbol": "static int ActorObservationWriteBody(const cod1A"
+            },
+            {
+              "blob": "f77518588a229b63eef616928ecc08dd8af57d72",
+              "bytes": 6680,
+              "commit": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+              "end": 5,
+              "kind": "public",
+              "line": 1,
+              "path": "docs/optimization/native-game-runtime/evidence/iteration-0662/x77/README.md",
+              "range_sha256": "60feaae6968d0683e4639c32b259109366a64b7e9f9d447b9bbe664905cf769b",
+              "sha256": "c4bfc4a40da87e346f4b62d70ca505a02d18de11fbb3989768c6e7a1485a9de3",
+              "symbol": "# X77. Первый визит E0664"
+            }
+          ],
+          "remaining": "Первая реальная матрица и ось с одной меткой и владельцем, затем действительная публикация. Восемь хешей подготовки без журнала запуска этого не дают.",
+          "line": 269
+        },
+        "M69": {
+          "assessment": "Подтверждена ранняя транзакция снятия инструктора 199/228. Для продолжения после снятия важны точка проверки и наличие самой ссылки. Условие стадии 4 при несовпадении личности переданного инструктора не распространяется на случай, где раннее снятие уже подтверждено и ссылки нет. Поздний уход остаётся без доказательства.",
+          "references": [
+            {
+              "blob": "93124aeddb8167a938c6ff02c44a467bac7a946e",
+              "bytes": 61495,
+              "commit": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+              "end": 806,
+              "kind": "public",
+              "line": 795,
+              "path": "src/game/gsc_host/g_cod1_turret_host.inc",
+              "range_sha256": "c5d0de2bf573cc4bb5c42151025b0d6d9b98a3d51af3ed3ea0e2a08ee3a04b38",
+              "sha256": "7643cadfb61e98c54ab326260b213e2775c95950c61f02e6f8ecefeae6f76d32",
+              "symbol": "int TrainingCourseClocksBeforeVmSlice(const GscE"
+            },
+            {
+              "blob": "32eaa5cab7d34e4e545c7e6410df71bf9d48cdce",
+              "bytes": 83885,
+              "commit": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+              "end": 452,
+              "kind": "public",
+              "line": 435,
+              "path": "docs/optimization/native-game-runtime/evidence/iteration-0665/candidate/ENTRY.json",
+              "range_sha256": "0123251d0a7329f26e7298861e0ece4a8f1371848845e7dc7ddde60f414b2a36",
+              "sha256": "d5314bc2365378c951bde6ecf512696ed4940fcb747967854238176878cdf142",
+              "symbol": "\"instructor\": {"
+            }
+          ],
+          "remaining": "Удаление после ранней проверки, точная стадия курсора, отсутствие повторного обслуживания прежнего владельца и судьба оставшихся.",
+          "line": 268
+        },
+        "X38": {
+          "assessment": "Копия сообщения сохраняет строки. Доставка Foley дополнительно зависит от совпадения поколения регистрации до и после постановки. Время жизни копии не удостоверяет действительность получателя и момент исполнения.",
+          "references": [
+            {
+              "blob": "e37fdb63b6172833358a65329d4edb9e3b3c0554",
+              "bytes": 40623,
+              "commit": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+              "end": 506,
+              "kind": "public",
+              "line": 469,
+              "path": "src/game/gsc_host/g_cod1_actor_face_frame.inc",
+              "range_sha256": "2f164c4ba0ae4be6a061bc96f764855e15984bc83c8fd10098551fac910135ad",
+              "sha256": "b144d2b6cca6a91ed57656214d01498672b90de9f1478aaace658461b80266c9",
+              "symbol": "static int ActorXAnimFrameCommit(C1FaceFrameCall"
+            },
+            {
+              "blob": "e37fdb63b6172833358a65329d4edb9e3b3c0554",
+              "bytes": 40623,
+              "commit": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+              "end": 617,
+              "kind": "public",
+              "line": 600,
+              "path": "src/game/gsc_host/g_cod1_actor_face_frame.inc",
+              "range_sha256": "ce6ffb79a89718883ee27e09b86543a8e6c82cdb6d326864d2f5f02a9cbebf75",
+              "sha256": "b144d2b6cca6a91ed57656214d01498672b90de9f1478aaace658461b80266c9",
+              "symbol": "int G_Cod1ActorFaceFrameDrain(const GscEntityRef"
+            }
+          ],
+          "remaining": "Отследить один номер доставки, смену регистрации и последующий срок в календаре карты.",
+          "line": 275
+        },
+        "X40": {
+          "assessment": "Приём уведомления с нулём пробуждений допустим. Отдельно нужны подписка, фильтр, постановка и фактическое исполнение. Обработка задачи одного владельца при обслуживании другого остаётся гипотезой.",
+          "references": [
+            {
+              "blob": "b4a644e489bcc2d489e2eb24f4fe7a766e95248c",
+              "bytes": 11705,
+              "commit": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+              "end": 165,
+              "kind": "public",
+              "line": 85,
+              "path": "src/game/cod1_gsc/gsc_vm_event_payloads.inc",
+              "range_sha256": "970306b9f667bb637446a77cd9ddb32c8118052e0d861e7edc931351228b62a1",
+              "sha256": "3e5830ce4934712146fd2922c7af3dc1009a0df45e2a95a75040fac1f3a5871b",
+              "symbol": "/* Validate every matched binding before writing"
+            },
+            {
+              "blob": "fca3daddeceffc538eb4515865469b91350ca824",
+              "bytes": 15676,
+              "commit": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+              "end": 175,
+              "kind": "public",
+              "line": 133,
+              "path": "src/game/cod1_gsc/gsc_vm_r237_frame_buckets.inc",
+              "range_sha256": "7a71394c462e5e0dbf134080ebc4b5060c7d62f8785a700137409d88ce271c14",
+              "sha256": "ac1640efb6d9891ec4d416bda73387bf126df8465c33fb9c625f5846bff0f892",
+              "symbol": "static int r237_drain_bucket_core54(GscRuntime *"
+            }
+          ],
+          "remaining": "На повторном визите исключить ложный запуск, проверить нового владельца и смену карты.",
+          "line": 276
+        },
+        "X59": {
+          "assessment": "Нулевое поколение препятствует показанному пути VM. Прямой вызов с временным владельцем подтверждён для бегуна Training. Вызов take_locomotion у Actor 178 на Pathfinder не доказан. Срок AI в 1150 мс не означает такой же nextthink. Поколение 1 на 1200 мс получено отдельно. Причинная связь со сбоем на 24800 мс не установлена.",
+          "references": [
+            {
+              "blob": "05b472db898a28aa601bb7ef23b2c2abe53b3ed1",
+              "bytes": 7500,
+              "commit": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+              "end": 36,
+              "kind": "public",
+              "line": 36,
+              "path": "src/game/cod1_gsc/gsc_vm_locomotion_main.inc",
+              "range_sha256": "2a291908819645a74594cdd0b883f3369f6f0c92ef1ac847bfde7449ae211f93",
+              "sha256": "364f4fbb0336b723d5a7da6899d37be7e2cc01e55da0b123fd2b69c79f3ccede",
+              "symbol": "!map->receipt||!map->current||!r->r237_frame_gen"
+            },
+            {
+              "blob": "301b8c47eb2db3d4af7635578c9f68b22639e9cd",
+              "bytes": 69956,
+              "commit": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+              "end": 793,
+              "kind": "public",
+              "line": 777,
+              "path": "src/game/gsc_host/g_cod1_training_turret_host.inc",
+              "range_sha256": "25467dbe72ac9c58a13f01f11a140e58ee5c3e48459f13cb65ef906452ce80ee",
+              "sha256": "19f8f8847745bdc18e41655832a3e9c210500bd5b40b99cef6624fa756c9fc87",
+              "symbol": "if(runner->published){"
+            },
+            {
+              "blob": "c2acd31adbcf0151309bdec34535227c60c1d8b0",
+              "bytes": 9572,
+              "commit": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+              "end": 178,
+              "kind": "public",
+              "line": 121,
+              "path": "docs/optimization/native-game-runtime/evidence/iteration-0662/ENTRY.json",
+              "range_sha256": "a4d203147378303703d0b2eeef915164d9e5cbdafe490bbae66df2752e97d94a",
+              "sha256": "cdf38a77259bb15e1cdf60c1f38936bc3923ac7940eec645aaa825c68a9b2772",
+              "symbol": "\"due\": 1150,"
+            },
+            {
+              "blob": "33307c0b8daf793ab0ed435311e6b322a6e2db7d",
+              "bytes": 13722,
+              "commit": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+              "end": 25,
+              "kind": "public",
+              "line": 25,
+              "path": "docs/optimization/native-game-runtime/evidence/iteration-0662/README.md",
+              "range_sha256": "5bbced5f1d6613e2766cb37eba4f5aee7db54afff4afd12d7cf5c978c1c4e05b",
+              "sha256": "059e9e802219896de6afed59fc906eeef1551a9ac36ef96a2b2afac314f9262e",
+              "symbol": "До и после визита сохранены прямой INIT и отсутс"
+            },
+            {
+              "blob": "fb26991ac8561beff2f463f0af8cf168fd197279",
+              "bytes": 13491,
+              "commit": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+              "end": 13,
+              "kind": "public",
+              "line": 9,
+              "path": "docs/optimization/native-game-runtime/evidence/iteration-0653/README.md",
+              "range_sha256": "002134e60a9aca908e265a42433cc99492ae6355150913dffefc7a450cac64f8",
+              "sha256": "893a3f9f72522b568607abe454a104025011fe6ddf5f7f6f2df49c8fcd457601",
+              "symbol": "Сценарий вернулся в 1150 мс. На кадре 20 в 1200 "
+            }
+          ],
+          "remaining": "Один владелец от первого срока до первого положительного интервала. Доказать сохранность решения и число стартов.",
+          "line": 267
+        }
+      }
+    }
+  ]
 }

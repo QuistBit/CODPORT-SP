@@ -56,5 +56,47 @@
     "Несколько одновременно действующих областей, остальные флаги, динамические формы и общий игровой результат."
   ],
   "review_history": [],
-  "origin": "Documentary snapshot. Does not replace the operator checkpoint."
+  "origin": "Documentary snapshot. Does not replace the operator checkpoint.",
+  "static_reviews": [
+    {
+      "date": "2026-12-18",
+      "commit": "e78edc6ccea414e986c9bced12bdbcd97fad24bf",
+      "report": "docs/deferred-research/CODPORT-SP_Architecture_9ac023f6.md",
+      "evidence": "docs/deferred-research/CODPORT-SP_Evidence_9ac023f6.json",
+      "verification": {
+        "path": "docs/optimization/native-game-runtime/evidence/iteration-0667/REPORT_CHECK.json",
+        "sha256": "f05400ef60949529d3393fd65e9f3ca79e3e64fbe29e22293e4c576320c8ad05",
+        "bytes": 5011
+      },
+      "assessment": "На стенде одной кисти порядок уведомлений touch и порядок исполнения продолжений через 50 мс противоположны. Для 160 пар из 240 на сборку ожидающих задач не было. Вывод ограничен проверенной геометрией, нулевыми флагами и составом стенда.",
+      "references": [
+        {
+          "blob": "52ff52818396cdd123f2b747a7854215f4a45695",
+          "bytes": 2345,
+          "commit": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+          "end": 53,
+          "kind": "public",
+          "line": 43,
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0628/gsc_vm_map_touch.inc",
+          "range_sha256": "32ae9a5da1edec68a6cd834866721282fedfbc81d2e56f97b114e375f70773de",
+          "sha256": "37146e0197617d6658aa2ee36e59200f801ce3753d87c1fda537fc37c21b5a0a",
+          "symbol": "for(side=0;side<2;side++){"
+        },
+        {
+          "blob": "0e9c37e72e82482faaf61a60b420088faf07036f",
+          "bytes": 12753,
+          "commit": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+          "end": 17,
+          "kind": "public",
+          "line": 15,
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0628/README.md",
+          "range_sha256": "877dc51656c41ce0be707fcb2cda8de98587640a50f15f5939ac638f9d7d14a6",
+          "sha256": "dab4a6e1576608dd204255352cd124fd3a559792c5acc168b1b16d592b1a7388",
+          "symbol": "Обе доставки выполняются в том же ходе VM с удер"
+        }
+      ],
+      "remaining": "Несколько одновременных контактов, смена поколения, исходный порядок и допустимые флаги.",
+      "line": 273
+    }
+  ]
 }

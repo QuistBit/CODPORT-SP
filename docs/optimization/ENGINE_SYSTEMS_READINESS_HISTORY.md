@@ -4,6 +4,14 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0667 · [E0669](native-game-runtime/evidence/iteration-0667/README.md)
+
+В отдельной GAME X86 достигнуты 11 целей Training и 20 завершений брифинга без повторного ввода. Расходятся команды, охват жестов и владельцы. M83 не принял интервал 9950 мс. По A94 дата серверной записи не установлена. Путь до Pathfinder GSC и парное равенство не подтверждены. Сборка поставки и оценки без изменений.
+
+Затронуты в технической работе — [GAME · сущности и жизненный цикл уровня](ENGINE_SYSTEMS_READINESS.md#s-game), [GAME, CGAME, UI · ABI и syscalls](ENGINE_SYSTEMS_READINESS.md#s-abi), [Actor · создание, привязка и INIT](ENGINE_SYSTEMS_READINESS.md#s-actor), [XAnim · банк, дерево и часы](ENGINE_SYSTEMS_READINESS.md#s-xanim), [Сценарная анимация · animscripted и MAIN](ENGINE_SYSTEMS_READINESS.md#s-scripted), [Notetrack · регистрация, доставка и продолжение](ENGINE_SYSTEMS_READINESS.md#s-notes), [Взгляд, поворот корпуса и ориентация](ENGINE_SYSTEMS_READINESS.md#s-look), [Стойки NPC, root motion и переход в prone](ENGINE_SYSTEMS_READINESS.md#s-prone), [Смерть, удаление и повторная выдача Actor](ENGINE_SYSTEMS_READINESS.md#s-retire), [Передвижение и физика NPC](ENGINE_SYSTEMS_READINESS.md#s-motion), [Windows, клавиатура, мышь и usercmd](ENGINE_SYSTEMS_READINESS.md#s-input), [Переходы между миссиями и старт карты](ENGINE_SYSTEMS_READINESS.md#s-transition), [Цели миссии и сценарное продвижение](ENGINE_SYSTEMS_READINESS.md#s-objectives), [Гранаты, полёт, прогноз и подбор](ENGINE_SYSTEMS_READINESS.md#s-grenades), [Диалоги, голос и sounddone](ENGINE_SYSTEMS_READINESS.md#s-dialogue), [CGAME · кадр и построение сцены](ENGINE_SYSTEMS_READINESS.md#s-cgame), [Оружие · определения, режимы и выбор](ENGINE_SYSTEMS_READINESS.md#s-weapon), [Инвентарь, боезапас и предметы](ENGINE_SYSTEMS_READINESS.md#s-inventory), [Интерактивные объекты и trigger_use](ENGINE_SYSTEMS_READINESS.md#s-use), [Триггеры, области и активация](ENGINE_SYSTEMS_READINESS.md#s-trigger), [Кампания · состояние между уровнями и главы](ENGINE_SYSTEMS_READINESS.md#s-campaign-life), [Сохранение, загрузка и автосохранение](ENGINE_SYSTEMS_READINESS.md#s-save), [Серверные snapshots и передача состояния](ENGINE_SYSTEMS_READINESS.md#s-snapshot).
+
+Критерии и оценки не изменились.
+
 ## 0666 · [E0668](native-game-runtime/evidence/iteration-0666/README.md)
 
 Отдельная GAME X86. Подтверждены один затронутый потребитель, 59 повторно использованных объектов и ABI 77/59. Десять пакетов независимой документальной проверки связаны с 23 системами. Готовность и статусы систем не повышены.

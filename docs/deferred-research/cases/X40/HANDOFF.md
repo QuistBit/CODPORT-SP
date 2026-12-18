@@ -36,6 +36,21 @@ XAnim и события GSC · X40 · компонент на E0654 /0652 · `an
 
 **Остаётся открытым.** Для реальной очереди карты не подтверждены все сроки, путь повторного визита и последствия смены получателя. Общее число 69 нельзя складывать с количеством отдельных опытов.
 
+## Полученные заключения
+
+### 2026-12-18 · [Независимая сверка](https://github.com/QuistBit/CODPORT-SP/blob/e78edc6ccea414e986c9bced12bdbcd97fad24bf/docs/deferred-research/CODPORT-SP_Architecture_9ac023f6.md#L276)
+
+Приём уведомления с нулём пробуждений допустим. Отдельно нужны подписка, фильтр, постановка и фактическое исполнение. Обработка задачи одного владельца при обслуживании другого остаётся гипотезой.
+
+Сверенные участки порта
+
+- [`src/game/cod1_gsc/gsc_vm_event_payloads.inc`](https://github.com/QuistBit/CODPORT-SP/blob/9ac023f63f760d4de3f3733bccf8baa3caafea53/src/game/cod1_gsc/gsc_vm_event_payloads.inc#L85) · строки 85–165
+- [`src/game/cod1_gsc/gsc_vm_r237_frame_buckets.inc`](https://github.com/QuistBit/CODPORT-SP/blob/9ac023f63f760d4de3f3733bccf8baa3caafea53/src/game/cod1_gsc/gsc_vm_r237_frame_buckets.inc#L133) · строки 133–175
+
+**Критерий из заключения.** На повторном визите исключить ложный запуск, проверить нового владельца и смену карты.
+
+Сверка относится к исходникам и сохранённым данным. Нового игрового испытания по этой карточке не проводилось. Решение о статусе принимается отдельно. [Свидетельства](https://github.com/QuistBit/CODPORT-SP/blob/e78edc6ccea414e986c9bced12bdbcd97fad24bf/docs/deferred-research/CODPORT-SP_Evidence_9ac023f6.json) · [Проверка ведущего](../../../optimization/native-game-runtime/evidence/iteration-0667/REPORT_CHECK.json)
+
 ## Архитектурные зависимости
 
 - Соответствие подписки и имени события

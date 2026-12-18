@@ -35,6 +35,21 @@ XAnim и события GSC · X38 · компонент на E0648 /0646 · `an
 
 **Остаётся открытым.** Не установлено равенство живого календаря карты синтетическому интервалу или отсутствие повторов во всех очередях и при смене карты.
 
+## Полученные заключения
+
+### 2026-12-18 · [Независимая сверка](https://github.com/QuistBit/CODPORT-SP/blob/e78edc6ccea414e986c9bced12bdbcd97fad24bf/docs/deferred-research/CODPORT-SP_Architecture_9ac023f6.md#L275)
+
+Копия сообщения сохраняет строки. Доставка Foley дополнительно зависит от совпадения поколения регистрации до и после постановки. Время жизни копии не удостоверяет действительность получателя и момент исполнения.
+
+Сверенные участки порта
+
+- [`src/game/gsc_host/g_cod1_actor_face_frame.inc`](https://github.com/QuistBit/CODPORT-SP/blob/9ac023f63f760d4de3f3733bccf8baa3caafea53/src/game/gsc_host/g_cod1_actor_face_frame.inc#L469) · строки 469–506
+- [`src/game/gsc_host/g_cod1_actor_face_frame.inc`](https://github.com/QuistBit/CODPORT-SP/blob/9ac023f63f760d4de3f3733bccf8baa3caafea53/src/game/gsc_host/g_cod1_actor_face_frame.inc#L600) · строки 600–617
+
+**Критерий из заключения.** Отследить один номер доставки, смену регистрации и последующий срок в календаре карты.
+
+Сверка относится к исходникам и сохранённым данным. Нового игрового испытания по этой карточке не проводилось. Решение о статусе принимается отдельно. [Свидетельства](https://github.com/QuistBit/CODPORT-SP/blob/e78edc6ccea414e986c9bced12bdbcd97fad24bf/docs/deferred-research/CODPORT-SP_Evidence_9ac023f6.json) · [Проверка ведущего](../../../optimization/native-game-runtime/evidence/iteration-0667/REPORT_CHECK.json)
+
 ## Архитектурные зависимости
 
 - Поколение регистрации и подписка задачи

@@ -56,5 +56,47 @@
     "Эквивалентность последующего чтения длительностей, начальных поз и поведения при повторном входе общему пути."
   ],
   "review_history": [],
-  "origin": "Documentary snapshot. Does not replace the operator checkpoint."
+  "origin": "Documentary snapshot. Does not replace the operator checkpoint.",
+  "static_reviews": [
+    {
+      "date": "2026-12-18",
+      "commit": "e78edc6ccea414e986c9bced12bdbcd97fad24bf",
+      "report": "docs/deferred-research/CODPORT-SP_Architecture_9ac023f6.md",
+      "evidence": "docs/deferred-research/CODPORT-SP_Evidence_9ac023f6.json",
+      "verification": {
+        "path": "docs/optimization/native-game-runtime/evidence/iteration-0667/REPORT_CHECK.json",
+        "sha256": "f05400ef60949529d3393fd65e9f3ca79e3e64fbe29e22293e4c576320c8ad05",
+        "bytes": 5011
+      },
+      "assessment": "В исследованном кандидате индекс декларации определяет бит маски, а ячейка дерева проверяется отдельно. Одинаковое количество листьев не доказывает тождество масок. Действующий загрузчик отбирает семейства. Результаты отдельных сборок на него не переносятся.",
+      "references": [
+        {
+          "blob": "1deb882136d72cf3708e6d033490b07a033bc1e6",
+          "bytes": 4994,
+          "commit": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+          "end": 85,
+          "kind": "public",
+          "line": 67,
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0513/bound.inc",
+          "range_sha256": "740ac0afaa89cecb629ae48ff93254a4dddc5c2ecfa083eda15501c548991f09",
+          "sha256": "4c4a493e9574e2746ae4f4ba663f8e4b39e5a30de2719a939c4813f96c14c861",
+          "symbol": "GscActorLeafSelection gsc_bound_map_leaves(const"
+        },
+        {
+          "blob": "4915ce707a12e7f7e7cbd6e4d941f6dd90cd56bb",
+          "bytes": 31550,
+          "commit": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+          "end": 208,
+          "kind": "public",
+          "line": 193,
+          "path": "src/game/gsc_host/g_cod1_actor_locomotion_resources.inc",
+          "range_sha256": "05eb0080d8a5f9e3b67c7e451aa00dac42d1b7227f3eb1cd513037f86bb020b3",
+          "sha256": "1e351fcd5e6a32838061d90d9a36077acc9e2658589cd6d33c3a9ead615500ef",
+          "symbol": "}"
+        }
+      ],
+      "remaining": "Выбор, первое чтение, передача индекса и повторная загрузка в одном составе.",
+      "line": 270
+    }
+  ]
 }

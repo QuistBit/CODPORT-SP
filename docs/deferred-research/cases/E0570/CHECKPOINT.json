@@ -56,5 +56,47 @@
     "Видимый результат и полная приёмка управления взглядом на всех деревьях. Поздние продвижения не доказывают, что именно делала проверка среды."
   ],
   "review_history": [],
-  "origin": "Documentary snapshot. Does not replace the operator checkpoint."
+  "origin": "Documentary snapshot. Does not replace the operator checkpoint.",
+  "static_reviews": [
+    {
+      "date": "2026-12-18",
+      "commit": "e78edc6ccea414e986c9bced12bdbcd97fad24bf",
+      "report": "docs/deferred-research/CODPORT-SP_Architecture_9ac023f6.md",
+      "evidence": "docs/deferred-research/CODPORT-SP_Evidence_9ac023f6.json",
+      "verification": {
+        "path": "docs/optimization/native-game-runtime/evidence/iteration-0667/REPORT_CHECK.json",
+        "sha256": "f05400ef60949529d3393fd65e9f3ca79e3e64fbe29e22293e4c576320c8ad05",
+        "bytes": 5011
+      },
+      "assessment": "В E0569 контролируемая постановка показала порядок назначения, а Pathfinder остановился на регистрации. В E0570 в отдельном составе пройдена прежняя граница. Настройка узлов не доказывает фактического поворота головы и не определяет итоговую матрицу.",
+      "references": [
+        {
+          "blob": "0f588b23edc62230e006c384d5607651db5e6069",
+          "bytes": 6314,
+          "commit": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+          "end": 17,
+          "kind": "public",
+          "line": 13,
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0567/README.md",
+          "range_sha256": "70b89818868bf1246fb2bc5a40a3d70419338dbecc6ef8e7925ddab43d7a29c7",
+          "sha256": "c0fdced548f19169737191955ea52d1800d936a5ded6d916a754817228796311",
+          "symbol": "В обеих сборках 16 сеансов с двумя исполнителями"
+        },
+        {
+          "blob": "3103732ce23589b62b4371fa6787628d1294f360",
+          "bytes": 9278,
+          "commit": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+          "end": 29,
+          "kind": "public",
+          "line": 27,
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0568/README.md",
+          "range_sha256": "299e8be448e457bd94e598f6937ffcf40815935b6811e2fa6d254188fe33d7e8",
+          "sha256": "d541a359f80d5999379a2a05464b17530fe537c5802aff8cab37ac2060f8ec9b",
+          "symbol": "Набор b5ad53375d2969689107308d507de0d79be94214fd"
+        }
+      ],
+      "remaining": "Получить итоговый угол и матрицу после шага, включая повторное назначение на другом дереве.",
+      "line": 271
+    }
+  ]
 }
