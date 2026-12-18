@@ -1,0 +1,1959 @@
+{
+  "report_date_msk": "2026-12-18",
+  "repository": "QuistBit/CODPORT-SP",
+  "ref": "optimization/native-game-runtime",
+  "revision": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+  "registry_baseline": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+  "active_src_tree": "7ec7fa12f38e13a5bc7dcf05ec7e09f8e0616dda",
+  "comparison": {
+    "baseline_to_revision": {
+      "commits": 1,
+      "changed_paths": 101,
+      "src_changes": 0
+    }
+  },
+  "method": "Адреса VA даны до перемещения DLL. Конец диапазона не включён. SHA-256 вычислен по исходным байтам архива или диапазона файла. Хеш диапазона удостоверяет вход, без подтверждения трактовки или достижимости. Исходные DLL и проект не запускались. Выдержки кода и байты модулей не включены.",
+  "tool": "GNU objdump (GNU Binutils for Debian) 2.44",
+  "archive": {
+    "name": "CoDSP-SP-af73842d.zip",
+    "sha256": "df539f7b8fdb46e5f96aa0ddde695b83f72878df74a7ac2ad09a112ee25c61aa"
+  },
+  "modules": {
+    "CoDSP.exe": {
+      "size": 610816,
+      "sha256": "af73842df4612ac8ea0163d0d65def6f1052733d1765ec1a4c093c4cf771d79b",
+      "image_base": "0x00400000",
+      "format": "PE32 i386",
+      "use": "file_identity_only"
+    },
+    "cgamex86.dll": {
+      "size": 462848,
+      "sha256": "6e51c61f3780654cbaecdef149810ccf3ab665aaeafa5ae75a13f714abc0f29b",
+      "image_base": "0x30000000",
+      "format": "PE32 i386",
+      "use": "selected_gameplay_ranges"
+    },
+    "gamex86.dll": {
+      "size": 737280,
+      "sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+      "image_base": "0x20000000",
+      "format": "PE32 i386",
+      "use": "selected_gameplay_ranges"
+    }
+  },
+  "data_points": {
+    "gamex86.dll": {
+      "0x200A5980": "0x2004E500",
+      "0x20089D70": "64.0f",
+      "0x2008E164": "BIP01 HEAD"
+    },
+    "cgamex86.dll": {
+      "0x30057F50..0x30057F20 step -16": "noteTrackSoundA..D"
+    }
+  },
+  "segments": [
+    {
+      "id": "F01",
+      "module": "gamex86.dll",
+      "subject": "Открытие кадра GAME и шаг 50 мс",
+      "VA_start": "0x2001F090",
+      "VA_end_exclusive": "0x2001F0B3",
+      "file_offset": 127120,
+      "length": 35,
+      "sha256": "dd0772bac00ce7c860844f2a063ceba9b04dabb72e7f29f488e12f9aedb39679"
+    },
+    {
+      "id": "F02",
+      "module": "gamex86.dll",
+      "subject": "Очередь триггеров, счётчики поколений, перестановка, текущая VM",
+      "VA_start": "0x2001F1C0",
+      "VA_end_exclusive": "0x2001F31E",
+      "file_offset": 127424,
+      "length": 350,
+      "sha256": "5186f7df5eead01d06b200c95ba127918ae14c3845384df2dbdf3193ce613a6b"
+    },
+    {
+      "id": "F03",
+      "module": "gamex86.dll",
+      "subject": "Подготовка 123 и сброс индекса в 4",
+      "VA_start": "0x2001F31E",
+      "VA_end_exclusive": "0x2001F3BF",
+      "file_offset": 127774,
+      "length": 161,
+      "sha256": "5922df95763f7d60329338584e64a30450553c0c2a38be778239ecbabd3ca1e9"
+    },
+    {
+      "id": "F04",
+      "module": "gamex86.dll",
+      "subject": "Шаг 122, ветвь 96, проверка бюджета, занятости и маски",
+      "VA_start": "0x2001F3BF",
+      "VA_end_exclusive": "0x2001F459",
+      "file_offset": 127935,
+      "length": 154,
+      "sha256": "1254383207ed878cb390f50dde3001c026f789d7fa790c8d402f2270df6bc4d9"
+    },
+    {
+      "id": "F05",
+      "module": "gamex86.dll",
+      "subject": "Передача времени GAME и переход к фазе 5",
+      "VA_start": "0x2001F475",
+      "VA_end_exclusive": "0x2001F494",
+      "file_offset": 128117,
+      "length": 31,
+      "sha256": "5440ca9c7b9a151dd44a7bb4b81d116b2429cea6f88e7da470a925c26471b179"
+    },
+    {
+      "id": "F06",
+      "module": "gamex86.dll",
+      "subject": "Родитель перед текущей сущностью и возврат по бюджету",
+      "VA_start": "0x2001F753",
+      "VA_end_exclusive": "0x2001F7F5",
+      "file_offset": 128851,
+      "length": 162,
+      "sha256": "3871fb5a452f1e6f09d44f273791477d4ba44dc34f70ded0ef1302d8d2defa3a"
+    },
+    {
+      "id": "F07",
+      "module": "gamex86.dll",
+      "subject": "Начало развёрнутого цикла публикации траектории",
+      "VA_start": "0x2001F85E",
+      "VA_end_exclusive": "0x2001F8A0",
+      "file_offset": 129118,
+      "length": 66,
+      "sha256": "9057fee80f9908c572dcea3e122a64c2061882f6a254c75d3c7845bb9637004f"
+    },
+    {
+      "id": "F08",
+      "module": "gamex86.dll",
+      "subject": "Штамп обхода до обработки сущности",
+      "VA_start": "0x2001EF10",
+      "VA_end_exclusive": "0x2001EF31",
+      "file_offset": 126736,
+      "length": 33,
+      "sha256": "56a23aa50feeab0c456bc318591861d85c86f2d96ca32412cadcc1aeef74800d"
+    },
+    {
+      "id": "F09",
+      "module": "gamex86.dll",
+      "subject": "Входы из обхода в обработчик срока",
+      "VA_start": "0x2001F038",
+      "VA_end_exclusive": "0x2001F085",
+      "file_offset": 127032,
+      "length": 77,
+      "sha256": "93d079905c56239489d440d09cff51fd7cc90638c0f2efe9e01121563509d681"
+    },
+    {
+      "id": "F10",
+      "module": "gamex86.dll",
+      "subject": "Условие срока и обнуление до косвенного вызова",
+      "VA_start": "0x2001E8F0",
+      "VA_end_exclusive": "0x2001E933",
+      "file_offset": 125168,
+      "length": 67,
+      "sha256": "76fb1d82763a18b07842da3fa083406d2521cf416c4f32127d556cebbf689a6a"
+    },
+    {
+      "id": "F11",
+      "module": "gamex86.dll",
+      "subject": "Назначение текущего срока и индекса 2",
+      "VA_start": "0x2004D898",
+      "VA_end_exclusive": "0x2004D8B0",
+      "file_offset": 317592,
+      "length": 24,
+      "sha256": "659f63758f053a0aa411294b18aafcb169b0bc459979a878add2d5316d46914c"
+    },
+    {
+      "id": "F12",
+      "module": "gamex86.dll",
+      "subject": "Начало Actor Think, обслуживание плоскостей, повтор при результате 1",
+      "VA_start": "0x2004E500",
+      "VA_end_exclusive": "0x2004E5A0",
+      "file_offset": 320768,
+      "length": 160,
+      "sha256": "ce5f802e3afa0dfc4d8cb04b5430dc716c55996a6ae2e7503d0864000321d964"
+    },
+    {
+      "id": "F13",
+      "module": "gamex86.dll",
+      "subject": "Развилка результата 2 и следующий срок",
+      "VA_start": "0x2004E743",
+      "VA_end_exclusive": "0x2004E773",
+      "file_offset": 321347,
+      "length": 48,
+      "sha256": "1481a72607a759a2f6c989576d5d6613fd4a347b63209ee93784d2f2e4f6a427"
+    },
+    {
+      "id": "F14",
+      "module": "gamex86.dll",
+      "subject": "Сброс актуальности узла перед связью с миром",
+      "VA_start": "0x2004E67F",
+      "VA_end_exclusive": "0x2004E68F",
+      "file_offset": 321151,
+      "length": 16,
+      "sha256": "4bb64123eb810a83a6631accc0d8dddcc6a3853068a33b93f4ec990367697dfa"
+    },
+    {
+      "id": "S01",
+      "module": "gamex86.dll",
+      "subject": "Состояние 9, возможная команда старому клипу и вызов с шестью аргументами",
+      "VA_start": "0x20036DF2",
+      "VA_end_exclusive": "0x20036EC2",
+      "file_offset": 224754,
+      "length": 208,
+      "sha256": "f3831250e32d0ac5352ed2558773988e726617c8a97eefcfc82b8c73737586f1"
+    },
+    {
+      "id": "S02",
+      "module": "gamex86.dll",
+      "subject": "Ранний возврат до записи команды или постановка операции 2",
+      "VA_start": "0x2004E060",
+      "VA_end_exclusive": "0x2004E0A3",
+      "file_offset": 319584,
+      "length": 67,
+      "sha256": "402693817388e20e6632d0de5131e508b15b38c41bc36f36659734100a14e0a9"
+    },
+    {
+      "id": "S03",
+      "module": "gamex86.dll",
+      "subject": "Вызов обработки переходов",
+      "VA_start": "0x2004E170",
+      "VA_end_exclusive": "0x2004E187",
+      "file_offset": 319856,
+      "length": 23,
+      "sha256": "69bdd4433b141501e2df32dd82da79441b139807995b9bb00921481960dc4a9c"
+    },
+    {
+      "id": "S04",
+      "module": "gamex86.dll",
+      "subject": "Четыре проверки срока и сброс байта Sentient",
+      "VA_start": "0x2006B3E0",
+      "VA_end_exclusive": "0x2006B425",
+      "file_offset": 439264,
+      "length": 69,
+      "sha256": "c723660efa3933707c310643fa767a197289eca8d27cd8157043d32e156a63d3"
+    },
+    {
+      "id": "S05",
+      "module": "gamex86.dll",
+      "subject": "Выбор строки по источнику или наименьшей отметке",
+      "VA_start": "0x2006B210",
+      "VA_end_exclusive": "0x2006B250",
+      "file_offset": 438800,
+      "length": 64,
+      "sha256": "c29002c72b7a77db55d75821396ecba6eae123fb294cca77c812f4fff35cff40"
+    },
+    {
+      "id": "D01",
+      "module": "gamex86.dll",
+      "subject": "Отвязка, службы 67 и 94, две очереди, освобождение компонентов",
+      "VA_start": "0x20046200",
+      "VA_end_exclusive": "0x20046338",
+      "file_offset": 287232,
+      "length": 312,
+      "sha256": "8c7e291671f85b036abf47d2734e88513cb96d1edcffd2c082d5550e53186376"
+    },
+    {
+      "id": "D02",
+      "module": "gamex86.dll",
+      "subject": "Строка тела, очистка записи и увеличение поколения",
+      "VA_start": "0x20046443",
+      "VA_end_exclusive": "0x20046524",
+      "file_offset": 287811,
+      "length": 225,
+      "sha256": "e9dfd390d6af0e40749d81de38cfbe7707d4ebca3d2dfc06b9f773814ba071ef"
+    },
+    {
+      "id": "D03",
+      "module": "gamex86.dll",
+      "subject": "Обход других Sentient и обновление ссылок",
+      "VA_start": "0x20073015",
+      "VA_end_exclusive": "0x20073073",
+      "file_offset": 471061,
+      "length": 94,
+      "sha256": "35c3986b333263edcfcacf8cc6a27ca6e65f48dce92ab58a6049e7f2bfd9e3e9"
+    },
+    {
+      "id": "D04",
+      "module": "gamex86.dll",
+      "subject": "Сброс начала наблюдения, четырёх зависимых записей и ссылок противника",
+      "VA_start": "0x2004D9D0",
+      "VA_end_exclusive": "0x2004DA66",
+      "file_offset": 317904,
+      "length": 150,
+      "sha256": "258de0b13267b01f286bd34989d82b870004f3111e417828131cb728b1d25676"
+    },
+    {
+      "id": "D05",
+      "module": "gamex86.dll",
+      "subject": "Смена обработчика и типа сущности на 13",
+      "VA_start": "0x2004D572",
+      "VA_end_exclusive": "0x2004D5D8",
+      "file_offset": 316786,
+      "length": 102,
+      "sha256": "1ca46ab828c1542702f8c880e1ad3a553f700d20ff6f86587309280ac04ae57c"
+    },
+    {
+      "id": "D06",
+      "module": "gamex86.dll",
+      "subject": "Обмен двух указателей деревьев и установка номера тела",
+      "VA_start": "0x2004D62C",
+      "VA_end_exclusive": "0x2004D66D",
+      "file_offset": 316972,
+      "length": 65,
+      "sha256": "727a975e1e48a7db94e705aaf71379e096ac213da8db9b2a59ecc51f81db7b5a"
+    },
+    {
+      "id": "D07",
+      "module": "gamex86.dll",
+      "subject": "Источник дерева по типу сущности",
+      "VA_start": "0x20044860",
+      "VA_end_exclusive": "0x200448C0",
+      "file_offset": 280672,
+      "length": 96,
+      "sha256": "8a6e704358d47843a38250126976b4f07d52439579aa22d797648d042c0a54b1"
+    },
+    {
+      "id": "P01",
+      "module": "gamex86.dll",
+      "subject": "Положение цели и наблюдателя, поля цели и время записи",
+      "VA_start": "0x2004FD10",
+      "VA_end_exclusive": "0x2004FD8D",
+      "file_offset": 326928,
+      "length": 125,
+      "sha256": "4fdf3c988de18613566730cd413d7de25f70db7b48c910ea8f7b99c09691d153"
+    },
+    {
+      "id": "P02",
+      "module": "gamex86.dll",
+      "subject": "Метка глаза, поиск головы, оба пути заполнения кэша",
+      "VA_start": "0x2004FAA0",
+      "VA_end_exclusive": "0x2004FB96",
+      "file_offset": 326304,
+      "length": 246,
+      "sha256": "8ec7a0d496573fe95949a6422a5af7fd4359ee9a3cdc717e47a1467e9598a5b7"
+    },
+    {
+      "id": "P03",
+      "module": "gamex86.dll",
+      "subject": "Два потребителя одной отметки глаз",
+      "VA_start": "0x2004FBA0",
+      "VA_end_exclusive": "0x2004FBF4",
+      "file_offset": 326560,
+      "length": 84,
+      "sha256": "ea60e29dd226640fa7ab6161a85e8c71e066ccef49909dc9a60c4b898f42f24d"
+    },
+    {
+      "id": "P04",
+      "module": "gamex86.dll",
+      "subject": "Готовность кости, маска, контроллер и матрицы",
+      "VA_start": "0x20045A90",
+      "VA_end_exclusive": "0x20045B03",
+      "file_offset": 285328,
+      "length": 115,
+      "sha256": "e00379661b03cb818cb5833b4c9446cdffff9d626ce1531d60d5949929940c36"
+    },
+    {
+      "id": "P05",
+      "module": "gamex86.dll",
+      "subject": "Вход мировой матрицы, углы и текущая позиция",
+      "VA_start": "0x20045B40",
+      "VA_end_exclusive": "0x20045BAC",
+      "file_offset": 285504,
+      "length": 108,
+      "sha256": "4de29feb45631e30dde738eaf877f6d4766bcefc043562ee9f0e86c5f7b24800"
+    },
+    {
+      "id": "P06",
+      "module": "gamex86.dll",
+      "subject": "Прежний или предпочтительный враг и аргумент проверки угла",
+      "VA_start": "0x2006A3D0",
+      "VA_end_exclusive": "0x2006A425",
+      "file_offset": 435152,
+      "length": 85,
+      "sha256": "c458b6b7c6d21243a84920fc3aadca77b0a0b57bfd360ec3da7b1b336612a292"
+    },
+    {
+      "id": "P07",
+      "module": "gamex86.dll",
+      "subject": "Применение направления, дальности и угла до трассировки",
+      "VA_start": "0x2006A060",
+      "VA_end_exclusive": "0x2006A1C5",
+      "file_offset": 434272,
+      "length": 357,
+      "sha256": "03873abf038c44a12577b76ad77b68bf7ab869fba8bfe30d51a57322558df526"
+    },
+    {
+      "id": "P08",
+      "module": "gamex86.dll",
+      "subject": "Три индекса на дереве Actor",
+      "VA_start": "0x20067380",
+      "VA_end_exclusive": "0x20067404",
+      "file_offset": 422784,
+      "length": 132,
+      "sha256": "05e6dcad82827a4209ac71b10e3152b6293860515d253b76bf7b7b25311e3d4a"
+    },
+    {
+      "id": "P09",
+      "module": "gamex86.dll",
+      "subject": "Две команды 97, одна 109, время и готовность",
+      "VA_start": "0x2005EA40",
+      "VA_end_exclusive": "0x2005EB26",
+      "file_offset": 387648,
+      "length": 230,
+      "sha256": "0aeda428651bc312b6ebce5bebca9e3ef184385a35ae3d572328df588354a3cc"
+    },
+    {
+      "id": "P10",
+      "module": "gamex86.dll",
+      "subject": "Двумерная норма направления",
+      "VA_start": "0x2000E0C0",
+      "VA_end_exclusive": "0x2000E110",
+      "file_offset": 57536,
+      "length": 80,
+      "sha256": "4475ad897ca0ed67b8486598f7e0f64d94df5933e18ce1b18ca8972c71e1dbe0"
+    },
+    {
+      "id": "T01",
+      "module": "gamex86.dll",
+      "subject": "Проверка пересечения и две встречные доставки до обработчика",
+      "VA_start": "0x20011FA0",
+      "VA_end_exclusive": "0x20012032",
+      "file_offset": 73632,
+      "length": 146,
+      "sha256": "74efd52a4d5ccc93d21d7ef52a49bd0a1d60b9b45c9e939f94906550a2f969c8"
+    },
+    {
+      "id": "C01",
+      "module": "cgamex86.dll",
+      "subject": "Клиентская обработка звуковых меток и шаг 12 байт",
+      "VA_start": "0x30026FD4",
+      "VA_end_exclusive": "0x3002709C",
+      "file_offset": 159700,
+      "length": 200,
+      "sha256": "992574cc958435c47de394585736eed98d1e52997ea76de6f9d8581df087397d"
+    }
+  ],
+  "registry_file_verification": {
+    "n_unique": 41,
+    "result": "Штатные открытые поля sources и evidence с kind=public. Длина, SHA-256 и Git blob каждого совпали с реестром. Два документа координации прочитаны в baseline. Локальные позиции не включены.",
+    "files": {
+      "docs/optimization/native-game-runtime/evidence/iteration-0513/map-api.inc": {
+        "checked_at": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+        "sha256": "1e738f8a389b0a542d052e940762562f3e4178c30f54328883c3735dae352b15",
+        "git_blob": "bb4782a3425314fabb48e60168f8feea62b2fa4c",
+        "bytes": 780,
+        "cases": [
+          "E0515"
+        ]
+      },
+      "docs/optimization/native-game-runtime/evidence/iteration-0513/game.inc": {
+        "checked_at": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+        "sha256": "86f945ac4fd70fca135f69204a2795976eb68ec2dbc6c5edb3d3e6135ac8799d",
+        "git_blob": "84b340258418c27d90d016bb619c6133470015d6",
+        "bytes": 434,
+        "cases": [
+          "E0515"
+        ]
+      },
+      "docs/optimization/native-game-runtime/evidence/iteration-0513/QUESTION.txt": {
+        "checked_at": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+        "sha256": "e33d10e177083eb550abbb54295a147c763ba1257951aa0b39ea625f264226f2",
+        "git_blob": "d906565d76ad8523c8cd923c7a800c0f5478f8a9",
+        "bytes": 839,
+        "cases": [
+          "E0515"
+        ]
+      },
+      "docs/optimization/native-game-runtime/evidence/iteration-0513/README.md": {
+        "checked_at": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+        "sha256": "e27652138812134d3376acd317af388ff9578d8e5f5c39afda1a929156d7e92b",
+        "git_blob": "7131eae3ff0f0c36343a9ff8ca1ac0fc633a8118",
+        "bytes": 10322,
+        "cases": [
+          "E0515"
+        ]
+      },
+      "docs/optimization/native-game-runtime/evidence/iteration-0512/README.md": {
+        "checked_at": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+        "sha256": "76e5c78a31646fe3cb0c29fb3b431fd4a21f95dd08fe0bf05ffdb4ca48f400bc",
+        "git_blob": "440f5da7b916df4102c8169bc7b63f127ac9bd8c",
+        "bytes": 10544,
+        "cases": [
+          "E0515"
+        ]
+      },
+      "docs/optimization/native-game-runtime/evidence/iteration-0568/README.md": {
+        "checked_at": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+        "sha256": "d541a359f80d5999379a2a05464b17530fe537c5802aff8cab37ac2060f8ec9b",
+        "git_blob": "3103732ce23589b62b4371fa6787628d1294f360",
+        "bytes": 9278,
+        "cases": [
+          "E0515",
+          "E0570"
+        ]
+      },
+      "docs/optimization/native-game-runtime/evidence/iteration-0568/prepare.py": {
+        "checked_at": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+        "sha256": "94cc6dfd95274173827220eaed2ef79149b1c01ad78deee9d38618aad8580cd5",
+        "git_blob": "aa5fe6935098ae485ee49e735c0e6e1a4101056c",
+        "bytes": 49399,
+        "cases": [
+          "E0570"
+        ]
+      },
+      "docs/optimization/native-game-runtime/evidence/iteration-0568/QUESTION.txt": {
+        "checked_at": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+        "sha256": "e24e2376d950d734b43a5c531af0124c0d33701020996ffb63074b4da63036fc",
+        "git_blob": "b5bc1162a2a95f3be23b8f9a3df292b25d1675b4",
+        "bytes": 1076,
+        "cases": [
+          "E0570"
+        ]
+      },
+      "docs/optimization/native-game-runtime/evidence/iteration-0567/README.md": {
+        "checked_at": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+        "sha256": "c0fdced548f19169737191955ea52d1800d936a5ded6d916a754817228796311",
+        "git_blob": "0f588b23edc62230e006c384d5607651db5e6069",
+        "bytes": 6314,
+        "cases": [
+          "E0570"
+        ]
+      },
+      "docs/optimization/native-game-runtime/evidence/iteration-0576/README.md": {
+        "checked_at": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+        "sha256": "1e1e9d7a7080aaab5905a2662f247131c0be6269c33daaad64242c24dee668d4",
+        "git_blob": "f644d3c1be4fd91bbe160fad3313acccfb80236a",
+        "bytes": 8748,
+        "cases": [
+          "E0570",
+          "E0579"
+        ]
+      },
+      "docs/optimization/native-game-runtime/evidence/iteration-0577/prefix.inc": {
+        "checked_at": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+        "sha256": "731c89d603539dc8813d7f053a0bae6adddb9d2cd73d4ff23c6777edd4ddffb0",
+        "git_blob": "e10d7a17001242b7ec9665dcc2eab58dac871e09",
+        "bytes": 5432,
+        "cases": [
+          "E0579"
+        ]
+      },
+      "docs/optimization/native-game-runtime/evidence/iteration-0577/prepare.py": {
+        "checked_at": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+        "sha256": "3aefe22a79064415bf48853be45fb4cf39c707a4caad47eba944997532d55cd1",
+        "git_blob": "8146c3f9022c9ddb492f490c039cfa7ebd214b91",
+        "bytes": 12510,
+        "cases": [
+          "E0579"
+        ]
+      },
+      "docs/optimization/native-game-runtime/evidence/iteration-0577/QUESTION.txt": {
+        "checked_at": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+        "sha256": "d65ff39c791125912562578600475947f8a8ac29c1dabbce48cb8a56c269fc60",
+        "git_blob": "c62e223272937cd46c83ae86e1a1bae9cc11f416",
+        "bytes": 1571,
+        "cases": [
+          "E0579"
+        ]
+      },
+      "docs/optimization/native-game-runtime/evidence/iteration-0577/README.md": {
+        "checked_at": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+        "sha256": "3b64bcd54866f30bbe3eb2c46b97be326654f1a45a69c92230b7a304ab210f6f",
+        "git_blob": "4e60a53a802ae82600b35933796129c02eee28ab",
+        "bytes": 11423,
+        "cases": [
+          "E0579"
+        ]
+      },
+      "docs/optimization/native-game-runtime/evidence/iteration-0659/README.md": {
+        "checked_at": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+        "sha256": "876b6fb2a916e82b7284215d0730ecfc558c3a9dd7f2c894a5b8183464610e14",
+        "git_blob": "4d2c3591c09bf643e5be6bdc23eebbd1199e8e6b",
+        "bytes": 15623,
+        "cases": [
+          "E0579",
+          "M69",
+          "X40",
+          "X59"
+        ]
+      },
+      "docs/optimization/native-game-runtime/evidence/iteration-0628/g_cod1_actor_map_touch.inc": {
+        "checked_at": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+        "sha256": "2bb073d63cd4a742de2aab97440ff5c281d8a3a80c75f0780087fbc177d76b57",
+        "git_blob": "70bde9a1085f125f7f1311728e7ab859b877934e",
+        "bytes": 1149,
+        "cases": [
+          "E0630"
+        ]
+      },
+      "docs/optimization/native-game-runtime/evidence/iteration-0628/g_cod1_contact_damage.inc": {
+        "checked_at": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+        "sha256": "a62e2056298ccebdff972c8471da3b960575cb76ebd116d3b7ee12d751237e46",
+        "git_blob": "a62008b3c30ba3b4ae2c01408b1e49cedea66b62",
+        "bytes": 3518,
+        "cases": [
+          "E0630"
+        ]
+      },
+      "docs/optimization/native-game-runtime/evidence/iteration-0628/QUESTION.txt": {
+        "checked_at": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+        "sha256": "27562f00720568ae4d670d9788adb05769c140842c0a93d466932eb87dcb51fb",
+        "git_blob": "f39cf925485930aedbb6607169fad54e72d5ff0e",
+        "bytes": 877,
+        "cases": [
+          "E0630"
+        ]
+      },
+      "docs/optimization/native-game-runtime/evidence/iteration-0628/README.md": {
+        "checked_at": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+        "sha256": "dab4a6e1576608dd204255352cd124fd3a559792c5acc168b1b16d592b1a7388",
+        "git_blob": "0e9c37e72e82482faaf61a60b420088faf07036f",
+        "bytes": 12753,
+        "cases": [
+          "E0630"
+        ]
+      },
+      "docs/optimization/native-game-runtime/evidence/iteration-0627/README.md": {
+        "checked_at": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+        "sha256": "7b74c3d6f336e70881c67e0f9dacfec3616b5b22152262b89d66f246a1c7a6c7",
+        "git_blob": "391497ed95891f34690c7ddad19bd999b5cb4818",
+        "bytes": 7493,
+        "cases": [
+          "E0630"
+        ]
+      },
+      "docs/optimization/native-game-runtime/evidence/iteration-0662/README.md": {
+        "checked_at": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+        "sha256": "059e9e802219896de6afed59fc906eeef1551a9ac36ef96a2b2afac314f9262e",
+        "git_blob": "33307c0b8daf793ab0ed435311e6b322a6e2db7d",
+        "bytes": 13722,
+        "cases": [
+          "E0630",
+          "M50",
+          "X59"
+        ]
+      },
+      "docs/optimization/native-game-runtime/evidence/iteration-0638/g_cod1_entity_delete_item.inc": {
+        "checked_at": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+        "sha256": "93aa2bb1404d48750e832212f0aefccb069b218e17258ee4b61a9adc1c5296a6",
+        "git_blob": "0ddf67a512937da26d8e561c12b73890aabb6a5e",
+        "bytes": 3560,
+        "cases": [
+          "E0640"
+        ]
+      },
+      "docs/optimization/native-game-runtime/evidence/iteration-0638/QUESTION.txt": {
+        "checked_at": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+        "sha256": "a790c362c1fb269296dbe23700a8e13276218aa6d9afb5430c675a0318e0b5cc",
+        "git_blob": "a906c60dbcf3687e0094a6ea4e5b8244bb781f77",
+        "bytes": 1061,
+        "cases": [
+          "E0640"
+        ]
+      },
+      "docs/optimization/native-game-runtime/evidence/iteration-0638/README.md": {
+        "checked_at": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+        "sha256": "5c5574e9acaa75af37bd34ad74e20e3331963a2f29ce9833e22b65dd315e3433",
+        "git_blob": "ecf33b64cccd2c4c5a7c1cd81411e6558e703e05",
+        "bytes": 6016,
+        "cases": [
+          "E0640"
+        ]
+      },
+      "docs/optimization/native-game-runtime/evidence/iteration-0637/README.md": {
+        "checked_at": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+        "sha256": "f6806dd562e1d66edd551c0093c28c74fa33b277518a564e777e9eccecb50536",
+        "git_blob": "637f5d93759587aaff9a85f4159d5ce5572c224a",
+        "bytes": 9806,
+        "cases": [
+          "E0640"
+        ]
+      },
+      "docs/optimization/native-game-runtime/evidence/iteration-0639/README.md": {
+        "checked_at": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+        "sha256": "80b7d8065dcb3a2c451158be0a03eb18ea8f2100a4bc1c869d24bcb5bce68d4f",
+        "git_blob": "95336bc32de442b2a0900cdfaff88668b008b979",
+        "bytes": 10123,
+        "cases": [
+          "E0640"
+        ]
+      },
+      "docs/optimization/native-game-runtime/evidence/iteration-0665/README.md": {
+        "checked_at": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+        "sha256": "21dfc60ac95818671bfe96fdd04d42ad2d898dcf82646edccbfa729bf85e5a84",
+        "git_blob": "d0291c01d7894f1f75010fcd4cfc1a476f6102d3",
+        "bytes": 16449,
+        "cases": [
+          "E0640",
+          "M69"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_observation.inc": {
+        "checked_at": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+        "sha256": "8debef5e5f4db89a6eb77ed7267b46b07d0f441a4fad839973c23c6c55aef8a2",
+        "git_blob": "5593c0e64376ec7f348bcac1e3bcfdd2c75f44ff",
+        "bytes": 11822,
+        "cases": [
+          "M50"
+        ]
+      },
+      "docs/coordination/AGENTS.md": {
+        "checked_at": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+        "sha256": "c8ed927a4b4b9cf99e545dce3756276f25394f7c8a1786c9c288e2d7285b34cc",
+        "git_blob": "969d944b73d4e9c8de02c261e1da12f7b3ada7cc",
+        "bytes": 30751,
+        "cases": [
+          "M50"
+        ]
+      },
+      "docs/optimization/native-game-runtime/evidence/iteration-0652/README.md": {
+        "checked_at": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+        "sha256": "3565bdad1bc907618edf8b3d2683dbce4081df4a2fadc2f0169a608294857695",
+        "git_blob": "7830284b8bf470865cc207a875744d84b61e575d",
+        "bytes": 12628,
+        "cases": [
+          "M50",
+          "X38",
+          "X40"
+        ]
+      },
+      "docs/optimization/native-game-runtime/evidence/iteration-0657/README.md": {
+        "checked_at": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+        "sha256": "7d1b6d368a67bb8bd7ca1e77255ecdf3c1afb5825891b10200b9b54117a64473",
+        "git_blob": "88d59721040aeedeaa9c8afa0c146677eb2ef2fd",
+        "bytes": 13114,
+        "cases": [
+          "M50",
+          "X59"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_scripted_lifecycle.inc": {
+        "checked_at": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+        "sha256": "d0745ed90e7eaa3872b64e47f0d7a5d636872af44fc3d5d1fe649e73d63088a0",
+        "git_blob": "2fd7ed568a6042595dc48386ec8204e3b6d06651",
+        "bytes": 2038,
+        "cases": [
+          "M69"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_native_thread_frame.inc": {
+        "checked_at": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+        "sha256": "32b0dd4f3ff7a57e38470d842a53ee0f88beaefa407806a8113c72b88e1fe38d",
+        "git_blob": "9aee7d146e6e03338b5bb7b77f2dd44d6f511bb2",
+        "bytes": 13209,
+        "cases": [
+          "M69"
+        ]
+      },
+      "docs/coordination/BLOCKERS.md": {
+        "checked_at": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+        "sha256": "fe044bd1c9088579adbb299faa36f11b2572e81df5c8b8801f0663ed4f6cdbd6",
+        "git_blob": "b45a85973c9524cd866902cf01892e80e3c1abb3",
+        "bytes": 20511,
+        "cases": [
+          "M69",
+          "X59"
+        ]
+      },
+      "docs/optimization/native-game-runtime/evidence/iteration-0334/README.md": {
+        "checked_at": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+        "sha256": "8aed5652ddb8572ad0779234ced3da28dae4ebe093c9693853ceac6661eb78f8",
+        "git_blob": "e58ff3eea8a42d316479bdb0136029dc5b4ecc45",
+        "bytes": 6990,
+        "cases": [
+          "M69"
+        ]
+      },
+      "docs/optimization/native-game-runtime/evidence/iteration-0661/README.md": {
+        "checked_at": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+        "sha256": "2dd4f4ae592d0c3e3195ae1caf15a68a79a3159791af4da4cdf72ab31e207074",
+        "git_blob": "b407cb6d3615ce166179ebff3fb15c2937d2d7ed",
+        "bytes": 14049,
+        "cases": [
+          "M69"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_r237_frame_buckets.inc": {
+        "checked_at": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+        "sha256": "ac1640efb6d9891ec4d416bda73387bf126df8465c33fb9c625f5846bff0f892",
+        "git_blob": "fca3daddeceffc538eb4515865469b91350ca824",
+        "bytes": 15676,
+        "cases": [
+          "X38",
+          "X40",
+          "X59"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_named_notify.inc": {
+        "checked_at": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+        "sha256": "c5fb0083648d59ce2949cbf130658715beacb045c03d842f07c6568d0eb597c3",
+        "git_blob": "2eebd9ae6335eb76ac9840704d1b1d4f5cf0d7e5",
+        "bytes": 6599,
+        "cases": [
+          "X38",
+          "X40"
+        ]
+      },
+      "docs/optimization/native-game-runtime/evidence/iteration-0646/README.md": {
+        "checked_at": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+        "sha256": "5b090f28fba7f6cc45c41a325d983491d5c0f9c99b116990386047fc8bcb7612",
+        "git_blob": "661b0cb86fd6a146825b1dd3bde165563826fb5d",
+        "bytes": 11924,
+        "cases": [
+          "X38"
+        ]
+      },
+      "src/game/g_main.c": {
+        "checked_at": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+        "sha256": "d450d88e5860f122770e6489c5f84d8884b7149bfdbc3e21fac6de70e084971e",
+        "git_blob": "41f752eb6cd4ee56986fd1d8c96c557dcdcb74e8",
+        "bytes": 79633,
+        "cases": [
+          "X40"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_session_r243_controller.inc": {
+        "checked_at": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+        "sha256": "492dc02403c57171a4a64431340f032e1b514e9276518023b5070b44861544e9",
+        "git_blob": "caaf804403d59ba4ef2214c8f75275b530946cc3",
+        "bytes": 17904,
+        "cases": [
+          "X59"
+        ]
+      }
+    }
+  },
+  "report": {
+    "filename": "CODPORT-SP_Architecture_9ac023f6.md",
+    "sha256": "66d82f49b0d27e59ad6dfa842bba219a3533047a2b46ae8459ed57e151c30f08"
+  },
+  "report_links": {
+    "docs/deferred-research/REGISTRY.json": {
+      "sha256": "d6cf98ec8024560629dc74eb625b439fe07ee73b058a40413d895d3f9cbfb0fc",
+      "git_blob": "18059cd20d9aa9305fb10ecda058000117fa133c",
+      "size": 103880,
+      "anchors": [
+        {
+          "text": "Реестр",
+          "ref": ""
+        },
+        {
+          "text": "реестру",
+          "ref": ""
+        }
+      ]
+    },
+    "docs/optimization/native-game-runtime/STATE.md": {
+      "sha256": "691a86735da5b0fa18c05028a7fee0127a54b32ebcace3e16e3a1aa9ea338670",
+      "git_blob": "d85713a8f5af307c49ccf2011ebc3f1567ecec93",
+      "size": 1187531,
+      "anchors": [
+        {
+          "text": "Состояние ветки",
+          "ref": "#L1-L13"
+        },
+        {
+          "text": "Отслеживаемый src",
+          "ref": "#L1-L9"
+        }
+      ]
+    },
+    "docs/optimization/GSC_VM_ARCHITECTURE.md": {
+      "sha256": "3fba4b4615cbee1ee157cdadf1442a80fa5e13554502293c436eea9251b363a6",
+      "git_blob": "76ac355766e48e27065be90ca266a87aa5d14dcc",
+      "size": 35354,
+      "anchors": [
+        {
+          "text": "манифесту VM",
+          "ref": "#L90-L99"
+        }
+      ]
+    },
+    "docs/optimization/ACTOR_ARCHITECTURE_AUDIT.md": {
+      "sha256": "1d94d94915a308c12d73e97683e9287d3e04760a577bec11c090dc370b00d3ce",
+      "git_blob": "b539222d196ea26cae477ae0973f8bb9e7ad2a75",
+      "size": 104817,
+      "anchors": [
+        {
+          "text": "аудиту Actor",
+          "ref": "#L144-L152"
+        },
+        {
+          "text": "сохранённый разбор",
+          "ref": "#L116-L137"
+        },
+        {
+          "text": "аудиту",
+          "ref": "#L27-L33"
+        }
+      ]
+    },
+    "docs/optimization/native-game-runtime/evidence/iteration-0094/original-eye-contract.json": {
+      "sha256": "5869882bf35a95affcbfb316991a3eeaa58b4554a52a7a6f23dbc566ccbbc570",
+      "git_blob": "d75cd2912f414ddd6cf7223779c10292517db5db",
+      "size": 5440,
+      "anchors": [
+        {
+          "text": "E0096",
+          "ref": ""
+        }
+      ]
+    },
+    "docs/optimization/native-game-runtime/evidence/iteration-0512/REFERENCE.json": {
+      "sha256": "ecfabb68fe6df4aad64ca0395a4c2d625d9853d30827c3dd426fc7d3229209e3",
+      "git_blob": "f68f475a8a672384ee20b3caf560938ad233b1d3",
+      "size": 184986,
+      "anchors": [
+        {
+          "text": "E0514",
+          "ref": "#L1-L6"
+        }
+      ]
+    },
+    "docs/optimization/native-game-runtime/evidence/iteration-0646/REVIEW.json": {
+      "sha256": "fde8f78b602db55d4f9ca03990011b02a8500310240ba22b0559ff5f5b21ab04",
+      "git_blob": "6f18b5213a40af4f3e1c3c1e5b814cdcd6a8d672",
+      "size": 1359,
+      "anchors": [
+        {
+          "text": "E0648",
+          "ref": ""
+        }
+      ]
+    },
+    "docs/research/gsc-vm-scheduling.md": {
+      "sha256": "59327d44b63e8a362a3fc6edc5414e739c4c4745d3f03a31756918bb55e14eb4",
+      "git_blob": "19d1cf6a72ba87c7713379cf1232a87ebc5585aa",
+      "size": 26514,
+      "anchors": [
+        {
+          "text": "исследованию расписания VM",
+          "ref": ""
+        },
+        {
+          "text": "сохранённому исследованию ENGINE",
+          "ref": "#L37-L61"
+        },
+        {
+          "text": "D35",
+          "ref": "#L26-L31"
+        }
+      ]
+    },
+    "docs/optimization/native-game-runtime/evidence/iteration-0662/README.md": {
+      "sha256": "059e9e802219896de6afed59fc906eeef1551a9ac36ef96a2b2afac314f9262e",
+      "git_blob": "33307c0b8daf793ab0ed435311e6b322a6e2db7d",
+      "size": 13722,
+      "anchors": [
+        {
+          "text": "E0664",
+          "ref": ""
+        }
+      ]
+    },
+    "docs/optimization/native-game-runtime/evidence/iteration-0662/ENTRY.json": {
+      "sha256": "cdf38a77259bb15e1cdf60c1f38936bc3923ac7940eec645aaa825c68a9b2772",
+      "git_blob": "c2acd31adbcf0151309bdec34535227c60c1d8b0",
+      "size": 9572,
+      "anchors": [
+        {
+          "text": "Журнал",
+          "ref": ""
+        },
+        {
+          "text": "E0664",
+          "ref": "#L121-L175"
+        },
+        {
+          "text": "E0664",
+          "ref": "#L145-L180"
+        }
+      ]
+    },
+    "docs/optimization/native-game-runtime/evidence/iteration-0664/README.md": {
+      "sha256": "608a0c028c33436747f0c8434fd2ec04326c75f397bce1de6d26214b6b43a884",
+      "git_blob": "be2a05b8a5b36067d99f761d717a2641bd4a74bb",
+      "size": 14314,
+      "anchors": [
+        {
+          "text": "E0666",
+          "ref": ""
+        }
+      ]
+    },
+    "docs/optimization/native-game-runtime/evidence/iteration-0665/README.md": {
+      "sha256": "21dfc60ac95818671bfe96fdd04d42ad2d898dcf82646edccbfa729bf85e5a84",
+      "git_blob": "d0291c01d7894f1f75010fcd4cfc1a476f6102d3",
+      "size": 16449,
+      "anchors": [
+        {
+          "text": "E0667",
+          "ref": ""
+        },
+        {
+          "text": "E0667",
+          "ref": "#L33-L37"
+        }
+      ]
+    },
+    "docs/optimization/native-game-runtime/evidence/iteration-0666/MANIFEST.json": {
+      "sha256": "5c3561804c1dc222dfe272a7f8a58d7fcb92f00892a9d1f3b976cb7750ba4749",
+      "git_blob": "c062596db5e5206d5d7a6f550f15c83a772df134",
+      "size": 2487,
+      "anchors": [
+        {
+          "text": "E0668",
+          "ref": ""
+        }
+      ]
+    },
+    "docs/optimization/native-game-runtime/evidence/iteration-0666/x86/clear.patch": {
+      "sha256": "ca38d8d21e32fd768c9578411be099e8a0ffa11515c0bcc3f2f82a3bddf40318",
+      "git_blob": "4c49822c41279327eac9f0b4ab7dd4eb547a979a",
+      "size": 5698,
+      "anchors": [
+        {
+          "text": "Разница",
+          "ref": ""
+        }
+      ]
+    },
+    "docs/optimization/native-game-runtime/evidence/iteration-0474/README.md": {
+      "sha256": "462481e841606eda79138394d992bf14afc2fdd08f7595dd5acf67e82c899018",
+      "git_blob": "3167ed99275ed6a539adf5e176068c4dc4331599",
+      "size": 6978,
+      "anchors": [
+        {
+          "text": "E0476",
+          "ref": "#L7-L14"
+        },
+        {
+          "text": "E0476",
+          "ref": "#L16-L35"
+        }
+      ]
+    },
+    "docs/optimization/native-game-runtime/evidence/iteration-0403/README.md": {
+      "sha256": "a5bcff12e4a03a36501ccb62239f4fca467fbf791703617ffd71e5c8e846afb2",
+      "git_blob": "b10e30f93e412550aa5ab9c987fc5aa8ba724b73",
+      "size": 14271,
+      "anchors": [
+        {
+          "text": "E0405",
+          "ref": ""
+        }
+      ]
+    },
+    "docs/optimization/native-game-runtime/evidence/iteration-0577/README.md": {
+      "sha256": "3b64bcd54866f30bbe3eb2c46b97be326654f1a45a69c92230b7a304ab210f6f",
+      "git_blob": "4e60a53a802ae82600b35933796129c02eee28ab",
+      "size": 11423,
+      "anchors": [
+        {
+          "text": "E0579",
+          "ref": "#L5-L23"
+        },
+        {
+          "text": "E0579",
+          "ref": ""
+        }
+      ]
+    },
+    "src/game/gsc_host/g_cod1_actor_scripted_prefix.inc": {
+      "sha256": "ae7a55224c92ec75a28bf684dd49feaab6f4c76ef5d8396a9ade1f6a51384af3",
+      "git_blob": "16e549d785fc98c1ac573c159b78e45c8a2d2872",
+      "size": 16179,
+      "anchors": [
+        {
+          "text": "FreshPrefixInvoke",
+          "ref": "#L186-L235"
+        }
+      ]
+    },
+    "src/game/cod1_gsc/gsc_session_r243_controller.inc": {
+      "sha256": "492dc02403c57171a4a64431340f032e1b514e9276518023b5070b44861544e9",
+      "git_blob": "caaf804403d59ba4ef2214c8f75275b530946cc3",
+      "size": 17904,
+      "anchors": [
+        {
+          "text": "Session",
+          "ref": "#L204-L251"
+        }
+      ]
+    },
+    "src/game/cod1_gsc/gsc_vm_locomotion_main.inc": {
+      "sha256": "364f4fbb0336b723d5a7da6899d37be7e2cc01e55da0b123fd2b69c79f3ccede",
+      "git_blob": "05b472db898a28aa601bb7ef23b2c2abe53b3ed1",
+      "size": 7500,
+      "anchors": [
+        {
+          "text": "Адаптер",
+          "ref": "#L115-L120"
+        },
+        {
+          "text": "Основная функция",
+          "ref": "#L20-L55"
+        },
+        {
+          "text": "Результат",
+          "ref": "#L71-L100"
+        }
+      ]
+    },
+    "src/game/cod1_gsc/gsc_session_r237_frame_buckets.inc": {
+      "sha256": "7526e8348518900d9b75ffbf04503856b1f3fdc06a3a26a62b9ea175143872d7",
+      "git_blob": "04ba577c29e7ab1ffedbc7773ad64b9889834a22",
+      "size": 8712,
+      "anchors": [
+        {
+          "text": "R237 в Session",
+          "ref": "#L36-L64"
+        }
+      ]
+    },
+    "src/game/cod1_gsc/gsc_vm_r237_frame_buckets.inc": {
+      "sha256": "ac1640efb6d9891ec4d416bda73387bf126df8465c33fb9c625f5846bff0f892",
+      "git_blob": "fca3daddeceffc538eb4515865469b91350ca824",
+      "size": 15676,
+      "anchors": [
+        {
+          "text": "R237 в VM",
+          "ref": "#L217-L226"
+        },
+        {
+          "text": "R237",
+          "ref": "#L133-L175"
+        },
+        {
+          "text": "R237",
+          "ref": "#L234-L255"
+        },
+        {
+          "text": "training_tower_bootstrap_wait",
+          "ref": "#L62-L89"
+        }
+      ]
+    },
+    "src/game/gsc_host/g_cod1_native_thread_frame.inc": {
+      "sha256": "32b0dd4f3ff7a57e38470d842a53ee0f88beaefa407806a8113c72b88e1fe38d",
+      "git_blob": "9aee7d146e6e03338b5bb7b77f2dd44d6f511bb2",
+      "size": 13209,
+      "anchors": [
+        {
+          "text": "Хост",
+          "ref": "#L122-L135"
+        },
+        {
+          "text": "FoleyPrivateBeforeVm",
+          "ref": "#L11-L32"
+        },
+        {
+          "text": "Стадии хоста",
+          "ref": "#L137-L185"
+        },
+        {
+          "text": "Внешний обработчик",
+          "ref": "#L167-L185"
+        }
+      ]
+    },
+    "src/game/gsc_host/g_cod1_gsc_test.c": {
+      "sha256": "9d57e616ecbeab25984113f0a29a00f5a69a268a82f1a6794f316fadec2f8709",
+      "git_blob": "83ec79064b4e25ae938b221ad5e287615a51e687",
+      "size": 187996,
+      "anchors": [
+        {
+          "text": "Внешний вызов",
+          "ref": "#L2331-L2373"
+        },
+        {
+          "text": "GSC_FRAME_ACTORS",
+          "ref": "#L2331-L2375"
+        }
+      ]
+    },
+    "src/game/gsc_host/g_cod1_actor_locomotion_select.inc": {
+      "sha256": "0e19b3523ed153c3efb5e945bf8278a2607a1a954080f95fa99381887430cf35",
+      "git_blob": "7c2a1079ddceeca4b1d1132c1eafbd8014a390fb",
+      "size": 5721,
+      "anchors": [
+        {
+          "text": "ActorLocomotionControllerCurrent",
+          "ref": "#L1-L12"
+        },
+        {
+          "text": "выборе движения",
+          "ref": "#L61-L71"
+        }
+      ]
+    },
+    "docs/optimization/native-game-runtime/evidence/iteration-0657/README.md": {
+      "sha256": "7d1b6d368a67bb8bd7ca1e77255ecdf3c1afb5825891b10200b9b54117a64473",
+      "git_blob": "88d59721040aeedeaa9c8afa0c146677eb2ef2fd",
+      "size": 13114,
+      "anchors": [
+        {
+          "text": "E0659",
+          "ref": "#L9-L24"
+        },
+        {
+          "text": "E0659",
+          "ref": "#L22-L37"
+        }
+      ]
+    },
+    "docs/optimization/native-game-runtime/evidence/iteration-0653/README.md": {
+      "sha256": "893a3f9f72522b568607abe454a104025011fe6ddf5f7f6f2df49c8fcd457601",
+      "git_blob": "fb26991ac8561beff2f463f0af8cf168fd197279",
+      "size": 13491,
+      "anchors": [
+        {
+          "text": "E0655",
+          "ref": "#L3-L15"
+        }
+      ]
+    },
+    "docs/optimization/native-game-runtime/evidence/iteration-0637/README.md": {
+      "sha256": "f6806dd562e1d66edd551c0093c28c74fa33b277518a564e777e9eccecb50536",
+      "git_blob": "637f5d93759587aaff9a85f4159d5ce5572c224a",
+      "size": 9806,
+      "anchors": [
+        {
+          "text": "E0639",
+          "ref": "#L7-L16"
+        }
+      ]
+    },
+    "docs/optimization/native-game-runtime/evidence/iteration-0475/README.md": {
+      "sha256": "1afabe689ed2f3937c7c8785a1a8c79c28b2dcac61814567013bff6d72c93a9d",
+      "git_blob": "f9935a71fb8402fbcd881d4fa7b5aac4c16e0409",
+      "size": 6375,
+      "anchors": [
+        {
+          "text": "E0477",
+          "ref": ""
+        }
+      ]
+    },
+    "docs/optimization/native-game-runtime/evidence/iteration-0476/README.md": {
+      "sha256": "3d5d762853984c19af94e68ec2f2ed4dfbdbbb768c7bf5d35a072c2053035770",
+      "git_blob": "0fffbc8ca63719bf2393b65f715bbacdcdea2db4",
+      "size": 6932,
+      "anchors": [
+        {
+          "text": "E0478",
+          "ref": ""
+        }
+      ]
+    },
+    "docs/optimization/native-game-runtime/evidence/iteration-0477/README.md": {
+      "sha256": "2506e2f80b3d1d0aa34795c589f707da23f1332751b3672d5349672a7d1f7803",
+      "git_blob": "89acae5c3b08f3458e973fb78e5e8ae1dfcbf185",
+      "size": 6612,
+      "anchors": [
+        {
+          "text": "E0479",
+          "ref": ""
+        },
+        {
+          "text": "E0479",
+          "ref": "#L5-L18"
+        }
+      ]
+    },
+    "docs/optimization/native-game-runtime/evidence/iteration-0377/README.md": {
+      "sha256": "f67b083a38c9ee28159e551345334293864329cda14a93d8cf5ccb7496edbac5",
+      "git_blob": "7208c4118efb2a79252707c561b3e54750c0fdc5",
+      "size": 5904,
+      "anchors": [
+        {
+          "text": "E0379",
+          "ref": "#L9-L15"
+        }
+      ]
+    },
+    "docs/optimization/native-game-runtime/evidence/iteration-0573/README.md": {
+      "sha256": "6e97df3d254e2476cac32255c53415a072e4ccf5ecdf976100eadfd2dfde6517",
+      "git_blob": "84289a9304a8361478a48b14d8e880f4fec01e53",
+      "size": 9652,
+      "anchors": [
+        {
+          "text": "Выбор врага E0575",
+          "ref": ""
+        }
+      ]
+    },
+    "src/game/gsc_host/g_cod1_entity_delete_transaction.inc": {
+      "sha256": "897b8b214e56118b12e2853a15cd4bc330876ac4a93050eac57550fda51dd5f2",
+      "git_blob": "8636dfe829025a8a079aedfe4a3ec0c56eca266d",
+      "size": 16516,
+      "anchors": [
+        {
+          "text": "DeleteTransactionInvoke",
+          "ref": "#L180-L224"
+        }
+      ]
+    },
+    "src/game/g_utils.c": {
+      "sha256": "f494745980cd48c6ec253a13f3594dc4b291c99584b77963a749a9a8da681ca0",
+      "git_blob": "43d108dc83d14a386d3f97c43d439540bd190956",
+      "size": 25336,
+      "anchors": [
+        {
+          "text": "Освобождение сущности",
+          "ref": "#L578-L615"
+        }
+      ]
+    },
+    "src/game/gsc_host/g_cod1_entity_host.c": {
+      "sha256": "772babbc8b18625e71475f00c083ea704d27359cf61690cc4d695a9b5205914b",
+      "git_blob": "55e67b4a1373a10c817a12613fc3e17bdf6403ed",
+      "size": 70507,
+      "anchors": [
+        {
+          "text": "G_Cod1EntityFree",
+          "ref": "#L322-L341"
+        }
+      ]
+    },
+    "src/game/gsc_host/g_cod1_actor_delete_receipts.inc": {
+      "sha256": "2db04b67eef78286546dfb95b1fb593e41d5d1d541e9a8ca0b12adb9ef62046c",
+      "git_blob": "ca1fad8f6dd26ba0da3e0903bbd0dd2085db8f1e",
+      "size": 7033,
+      "anchors": [
+        {
+          "text": "Чтение результата",
+          "ref": "#L79-L94"
+        }
+      ]
+    },
+    "src/game/gsc_host/g_cod1_actor_registry.inc": {
+      "sha256": "5361e96dcff284ff0ca948fa0ed615fff4b90451e4b52fbd5267e45efc0ae4da",
+      "git_blob": "fd54ecc2a50e7ee8e4794fdb9dc9d23febd92472",
+      "size": 37236,
+      "anchors": [
+        {
+          "text": "ActorRetireSentient",
+          "ref": "#L280-L305"
+        },
+        {
+          "text": "Структуры",
+          "ref": "#L105-L112"
+        }
+      ]
+    },
+    "src/game/gsc_host/g_cod1_actor_observation.inc": {
+      "sha256": "8debef5e5f4db89a6eb77ed7267b46b07d0f441a4fad839973c23c6c55aef8a2",
+      "git_blob": "5593c0e64376ec7f348bcac1e3bcfdd2c75f44ff",
+      "size": 11822,
+      "anchors": [
+        {
+          "text": "actor_observation",
+          "ref": "#L53-L66"
+        },
+        {
+          "text": "ограничения выбора противника",
+          "ref": "#L170-L186"
+        },
+        {
+          "text": "ActorObservationCurrentPose",
+          "ref": "#L46-L75"
+        },
+        {
+          "text": "Первичное заполнение",
+          "ref": "#L81-L108"
+        }
+      ]
+    },
+    "src/game/gsc_host/g_cod1_training_turret_host.inc": {
+      "sha256": "19f8f8847745bdc18e41655832a3e9c210500bd5b40b99cef6624fa756c9fc87",
+      "git_blob": "301b8c47eb2db3d4af7635578c9f68b22639e9cd",
+      "size": 69956,
+      "anchors": [
+        {
+          "text": "FoleyBucketPost53",
+          "ref": "#L408-L452"
+        },
+        {
+          "text": "FoleySessionQueueFrameNote",
+          "ref": "#L386-L405"
+        }
+      ]
+    },
+    "src/game/gsc_host/g_cod1_turret_host.inc": {
+      "sha256": "7643cadfb61e98c54ab326260b213e2775c95950c61f02e6f8ecefeae6f76d32",
+      "git_blob": "93124aeddb8167a938c6ff02c44a467bac7a946e",
+      "size": 61495,
+      "anchors": [
+        {
+          "text": "код шага",
+          "ref": "#L495-L518"
+        },
+        {
+          "text": "курсор курса",
+          "ref": "#L759-L806"
+        },
+        {
+          "text": "Хост",
+          "ref": "#L495-L520"
+        },
+        {
+          "text": "Продолжение шага",
+          "ref": "#L463-L520"
+        },
+        {
+          "text": "FoleyDispatchFrameSliceCore",
+          "ref": "#L499-L516"
+        }
+      ]
+    },
+    "docs/optimization/native-game-runtime/evidence/iteration-0661/motion-m75/README.md": {
+      "sha256": "453a8c9885f11e5b8a52dd12f9d7c9f75a080b1fbd9b2f04b810a138c7629e4b",
+      "git_blob": "945f3cde08cccd65afe37825740f1e705fe2e4ff",
+      "size": 8136,
+      "anchors": [
+        {
+          "text": "M75",
+          "ref": "#L5-L12"
+        }
+      ]
+    },
+    "docs/optimization/native-game-runtime/evidence/iteration-0661/motion-m79/README.md": {
+      "sha256": "5fee27707f52a5dd63d087431e61bce8ee81cf39b5f206b9694664c36eab622b",
+      "git_blob": "8687fae56ad7cab6eb8b532861dcbcda75c89c13",
+      "size": 7866,
+      "anchors": [
+        {
+          "text": "M79",
+          "ref": ""
+        }
+      ]
+    },
+    "src/game/gsc_host/g_cod1_entity_delete.inc": {
+      "sha256": "a2620e9b2a14b49dcb8f3cb11faa3f40f6036bde56b95381ba3a5509bcd04b53",
+      "git_blob": "246541e0f4e4f9d40f96670735a53d561247e707",
+      "size": 4284,
+      "anchors": [
+        {
+          "text": "EntityDeleteEligible",
+          "ref": "#L10-L36"
+        }
+      ]
+    },
+    "docs/optimization/native-game-runtime/evidence/iteration-0638/g_cod1_entity_delete_item.inc": {
+      "sha256": "93aa2bb1404d48750e832212f0aefccb069b218e17258ee4b61a9adc1c5296a6",
+      "git_blob": "0ddf67a512937da26d8e561c12b73890aabb6a5e",
+      "size": 3560,
+      "anchors": [
+        {
+          "text": "отдельном кандидате",
+          "ref": "#L1-L49"
+        }
+      ]
+    },
+    "docs/optimization/native-game-runtime/evidence/iteration-0639/README.md": {
+      "sha256": "80b7d8065dcb3a2c451158be0a03eb18ea8f2100a4bc1c869d24bcb5bce68d4f",
+      "git_blob": "95336bc32de442b2a0900cdfaff88668b008b979",
+      "size": 10123,
+      "anchors": [
+        {
+          "text": "E0641",
+          "ref": "#L3-L15"
+        }
+      ]
+    },
+    "src/game/gsc_host/g_cod1_actor_look_host.inc": {
+      "sha256": "139532e9a00a5e581bf0cf5bf02b058f9b45c30099e691db739c56f9e37835f0",
+      "git_blob": "4504d5f7fb45b2fc426d6306dcf094b7ff423b26",
+      "size": 24233,
+      "anchors": [
+        {
+          "text": "ActorEyeInvoke",
+          "ref": "#L215-L275"
+        },
+        {
+          "text": "кэше",
+          "ref": "#L10-L15"
+        },
+        {
+          "text": "Назначение",
+          "ref": "#L88-L115"
+        },
+        {
+          "text": "последующий шаг",
+          "ref": "#L277-L290"
+        },
+        {
+          "text": "ActorLookApply",
+          "ref": "#L92-L101"
+        }
+      ]
+    },
+    "src/qcommon/cod1_actor_dobj_pose14.h": {
+      "sha256": "e202ed30545da3a93556f70766fb3ca6054edeede82ffb4a5eac2b7023285137",
+      "git_blob": "329855c527d024c0a34ee3b6faa2e3127986d261",
+      "size": 4727,
+      "anchors": [
+        {
+          "text": "Расчёт позы",
+          "ref": "#L13-L40"
+        },
+        {
+          "text": "C1AD14_Build",
+          "ref": "#L26-L39"
+        }
+      ]
+    },
+    "src/game/gsc_host/g_cod1_actor_face_tags.inc": {
+      "sha256": "d6cbdd92a186524c019449a540bc0541a0ddc49ef094fb70419717845cf281ac",
+      "git_blob": "91c2a852767b53e3c6fe29a37f85162fa7f88faf",
+      "size": 17318,
+      "anchors": [
+        {
+          "text": "теги",
+          "ref": ""
+        }
+      ]
+    },
+    "docs/optimization/native-game-runtime/evidence/iteration-0572/README.md": {
+      "sha256": "19f7596301496284dc2acad38da29515e89b311910b7a7fda73bb87167edbf3e",
+      "git_blob": "dacc7da290075b722c4755922d08018167f6c341",
+      "size": 8527,
+      "anchors": [
+        {
+          "text": "E0574",
+          "ref": ""
+        }
+      ]
+    },
+    "docs/optimization/native-game-runtime/evidence/iteration-0662/x77/README.md": {
+      "sha256": "c4bfc4a40da87e346f4b62d70ca505a02d18de11fbb3989768c6e7a1485a9de3",
+      "git_blob": "f77518588a229b63eef616928ecc08dd8af57d72",
+      "size": 6680,
+      "anchors": [
+        {
+          "text": "E0664, X77",
+          "ref": "#L3-L16"
+        }
+      ]
+    },
+    "docs/optimization/native-game-runtime/evidence/iteration-0567/README.md": {
+      "sha256": "c0fdced548f19169737191955ea52d1800d936a5ded6d916a754817228796311",
+      "git_blob": "0f588b23edc62230e006c384d5607651db5e6069",
+      "size": 6314,
+      "anchors": [
+        {
+          "text": "E0569",
+          "ref": ""
+        },
+        {
+          "text": "E0569",
+          "ref": "#L5-L11"
+        }
+      ]
+    },
+    "docs/optimization/native-game-runtime/evidence/iteration-0568/README.md": {
+      "sha256": "d541a359f80d5999379a2a05464b17530fe537c5802aff8cab37ac2060f8ec9b",
+      "git_blob": "3103732ce23589b62b4371fa6787628d1294f360",
+      "size": 9278,
+      "anchors": [
+        {
+          "text": "E0570",
+          "ref": ""
+        }
+      ]
+    },
+    "docs/optimization/native-game-runtime/evidence/iteration-0652/README.md": {
+      "sha256": "3565bdad1bc907618edf8b3d2683dbce4081df4a2fadc2f0169a608294857695",
+      "git_blob": "7830284b8bf470865cc207a875744d84b61e575d",
+      "size": 12628,
+      "anchors": [
+        {
+          "text": "E0654",
+          "ref": "#L7-L21"
+        }
+      ]
+    },
+    "docs/optimization/native-game-runtime/evidence/iteration-0377/RETAIL_PATH_OWNERS.json": {
+      "sha256": "6ae55330523bdb4f8bfedbdb7725f647fe2a8fbc9bf28fab0da6f74c4cc09cae",
+      "git_blob": "a37d095f4a23313ee198162af19b89b87a892beb",
+      "size": 6506,
+      "anchors": [
+        {
+          "text": "опыт E0379",
+          "ref": ""
+        }
+      ]
+    },
+    "src/game/gsc_host/g_cod1_actor_face_frame.inc": {
+      "sha256": "b144d2b6cca6a91ed57656214d01498672b90de9f1478aaace658461b80266c9",
+      "git_blob": "e37fdb63b6172833358a65329d4edb9e3b3c0554",
+      "size": 40623,
+      "anchors": [
+        {
+          "text": "Часы лица и тела",
+          "ref": "#L469-L505"
+        },
+        {
+          "text": "Drain",
+          "ref": "#L600-L615"
+        },
+        {
+          "text": "ActorFrameCadence",
+          "ref": "#L433-L443"
+        },
+        {
+          "text": "Begin",
+          "ref": "#L533-L542"
+        },
+        {
+          "text": "Step",
+          "ref": "#L563-L574"
+        }
+      ]
+    },
+    "src/game/cod1_gsc/gsc_vm_event_payloads.inc": {
+      "sha256": "3e5830ce4934712146fd2922c7af3dc1009a0df45e2a95a75040fac1f3a5871b",
+      "git_blob": "b4a644e489bcc2d489e2eb24f4fe7a766e95248c",
+      "size": 11705,
+      "anchors": [
+        {
+          "text": "payload_deliver",
+          "ref": "#L85-L165"
+        }
+      ]
+    },
+    "src/game/gsc_host/g_cod1_actor_named_notify.inc": {
+      "sha256": "c5fb0083648d59ce2949cbf130658715beacb045c03d842f07c6568d0eb597c3",
+      "git_blob": "2eebd9ae6335eb76ac9840704d1b1d4f5cf0d7e5",
+      "size": 6599,
+      "anchors": [
+        {
+          "text": "Очистка поддерева",
+          "ref": "#L13-L16"
+        },
+        {
+          "text": "Отдельная доставка окончания",
+          "ref": "#L58-L80"
+        }
+      ]
+    },
+    "docs/optimization/native-game-runtime/evidence/iteration-0408/README.md": {
+      "sha256": "da1aebfc3a325efe8264b08c9701b88ce2a728fcd4bda518a956d6bdb42b4058",
+      "git_blob": "c5b8cd46c33b5f0a1fc30c1b528fad3aa7a17ac7",
+      "size": 12356,
+      "anchors": [
+        {
+          "text": "Сохранённая проверка E0410",
+          "ref": "#L3-L22"
+        }
+      ]
+    },
+    "docs/optimization/native-game-runtime/evidence/iteration-0411/README.md": {
+      "sha256": "8aa565090d9c9d7d42f04ca1d1f1bc9a9186a00ce208c19f7d5cb4e14f9cce36",
+      "git_blob": "4f9b3e619ead123aa4fc226545095f078a9cf2d4",
+      "size": 11559,
+      "anchors": [
+        {
+          "text": "E0413",
+          "ref": "#L7-L19"
+        }
+      ]
+    },
+    "src/game/gsc_host/g_cod1_actor_locomotion_resources.inc": {
+      "sha256": "1e351fcd5e6a32838061d90d9a36077acc9e2658589cd6d33c3a9ead615500ef",
+      "git_blob": "4915ce707a12e7f7e7cbd6e4d941f6dd90cd56bb",
+      "size": 31550,
+      "anchors": [
+        {
+          "text": "Загрузчик ресурсов движения",
+          "ref": "#L193-L241"
+        },
+        {
+          "text": "Освобождение",
+          "ref": "#L15-L25"
+        }
+      ]
+    },
+    "docs/optimization/native-game-runtime/evidence/iteration-0513/README.md": {
+      "sha256": "e27652138812134d3376acd317af388ff9578d8e5f5c39afda1a929156d7e92b",
+      "git_blob": "7131eae3ff0f0c36343a9ff8ca1ac0fc633a8118",
+      "size": 10322,
+      "anchors": [
+        {
+          "text": "кандидате E0515",
+          "ref": "#L5-L27"
+        }
+      ]
+    },
+    "docs/optimization/native-game-runtime/evidence/iteration-0513/bound.inc": {
+      "sha256": "4c4a493e9574e2746ae4f4ba663f8e4b39e5a30de2719a939c4813f96c14c861",
+      "git_blob": "1deb882136d72cf3708e6d033490b07a033bc1e6",
+      "size": 4994,
+      "anchors": [
+        {
+          "text": "Выбор листьев",
+          "ref": ""
+        }
+      ]
+    },
+    "docs/optimization/native-game-runtime/evidence/iteration-0513/map-api.inc": {
+      "sha256": "1e738f8a389b0a542d052e940762562f3e4178c30f54328883c3735dae352b15",
+      "git_blob": "bb4782a3425314fabb48e60168f8feea62b2fa4c",
+      "size": 780,
+      "anchors": [
+        {
+          "text": "Интерфейс",
+          "ref": ""
+        }
+      ]
+    },
+    "docs/optimization/native-game-runtime/evidence/iteration-0513/game.inc": {
+      "sha256": "86f945ac4fd70fca135f69204a2795976eb68ec2dbc6c5edb3d3e6135ac8799d",
+      "git_blob": "84b340258418c27d90d016bb619c6133470015d6",
+      "size": 434,
+      "anchors": [
+        {
+          "text": "Получатель",
+          "ref": ""
+        }
+      ]
+    },
+    "src/game/g_main.c": {
+      "sha256": "d450d88e5860f122770e6489c5f84d8884b7149bfdbc3e21fac6de70e084971e",
+      "git_blob": "41f752eb6cd4ee56986fd1d8c96c557dcdcb74e8",
+      "size": 79633,
+      "anchors": [
+        {
+          "text": "G_OpenFrame",
+          "ref": "#L2613-L2631"
+        },
+        {
+          "text": "общего цикла",
+          "ref": "#L2764-L2792"
+        },
+        {
+          "text": "G_RunThink",
+          "ref": "#L2574-L2604"
+        }
+      ]
+    },
+    "src/game/g_cod1_trigger_queue.h": {
+      "sha256": "d99967c9fcd23a889dc3ea51a7772a5860d3b2c8922b80d2d187e1da8789fa60",
+      "git_blob": "288dd82005e3a01a8b4f0fc2eb26e44531a41d39",
+      "size": 5389,
+      "anchors": [
+        {
+          "text": "C1TQ_Drain",
+          "ref": "#L64-L128"
+        }
+      ]
+    },
+    "src/server/sv_main.c": {
+      "sha256": "be916b014ba7b60a5efdc7726c3b1dd0d0c4e33c76014dda7f3b8bbfd213ae2f",
+      "git_blob": "1e0baae6beeee9e22eba2eba4e23d715b45552c9",
+      "size": 32501,
+      "anchors": [
+        {
+          "text": "SV_FrameWithBudget",
+          "ref": "#L1021-L1043"
+        },
+        {
+          "text": "SV_PublishFrame",
+          "ref": "#L878-L901"
+        }
+      ]
+    },
+    "src/game/gsc_host/g_cod1_actor_scripted_controller.inc": {
+      "sha256": "d2348e6515580c25c087be768481e802abcb5eee9d9cde00f9b7291ec58525f2",
+      "git_blob": "0e6cdb60f413f56ec19f2811e29e7ece3652d9ac",
+      "size": 52729,
+      "anchors": [
+        {
+          "text": "контроллере",
+          "ref": "#L674-L686"
+        }
+      ]
+    },
+    "src/game/cod1_gsc/gsc_fixture.c": {
+      "sha256": "43adafc22db7e0a31a32a7f8c65a45aa053343741a66cdbb6a487d38365d45a0",
+      "git_blob": "35dab43655b9a9a81e2ae5e17be81ab9e2e45b1d",
+      "size": 510068,
+      "anchors": [
+        {
+          "text": "GscRuntime",
+          "ref": "#L424"
+        },
+        {
+          "text": "Классический путь",
+          "ref": "#L5775-L5779"
+        }
+      ]
+    },
+    "src/game/cod1_gsc/gsc_stack_exec.inc": {
+      "sha256": "e317cd70a59f5fbf508e727fa5bc92fa33f74cdb7ac1b9c52d91be6015ccb3e2",
+      "git_blob": "08b3ddea0149989a43066c78772a60f3b06278ed",
+      "size": 28870,
+      "anchors": [
+        {
+          "text": "стековый путь",
+          "ref": "#L76-L83"
+        }
+      ]
+    },
+    "src/server/sv_init.c": {
+      "sha256": "6e9fdd0c99b9724dafd14999648099d23a8bc9a1a4eb3ec4ae72e57ea416c09a",
+      "git_blob": "66d0b9d6510ad56f179b21e3b097ad59df9b654a",
+      "size": 31993,
+      "anchors": [
+        {
+          "text": "Инициализация сервера",
+          "ref": "#L811-L871"
+        }
+      ]
+    },
+    "docs/optimization/native-game-runtime/evidence/iteration-0627/README.md": {
+      "sha256": "7b74c3d6f336e70881c67e0f9dacfec3616b5b22152262b89d66f246a1c7a6c7",
+      "git_blob": "391497ed95891f34690c7ddad19bd999b5cb4818",
+      "size": 7493,
+      "anchors": [
+        {
+          "text": "E0629",
+          "ref": "#L13-L17"
+        }
+      ]
+    },
+    "docs/optimization/native-game-runtime/evidence/iteration-0628/g_cod1_contact_damage.inc": {
+      "sha256": "a62e2056298ccebdff972c8471da3b960575cb76ebd116d3b7ee12d751237e46",
+      "git_blob": "a62008b3c30ba3b4ae2c01408b1e49cedea66b62",
+      "size": 3518,
+      "anchors": [
+        {
+          "text": "E0630",
+          "ref": ""
+        }
+      ]
+    },
+    "docs/optimization/native-game-runtime/evidence/iteration-0628/g_cod1_actor_map_touch.inc": {
+      "sha256": "2bb073d63cd4a742de2aab97440ff5c281d8a3a80c75f0780087fbc177d76b57",
+      "git_blob": "70bde9a1085f125f7f1311728e7ab859b877934e",
+      "size": 1149,
+      "anchors": [
+        {
+          "text": "обработчике",
+          "ref": ""
+        }
+      ]
+    },
+    "docs/deferred-research/cases/X59/HANDOFF.md": {
+      "sha256": "de7792cfa6d0685bcb3462f7725ee44cccb5354b53ad3fab1546bb65173f4475",
+      "git_blob": "40d0ed007bd63d3f8340e89887d6c7f2c479be5a",
+      "size": 8629,
+      "anchors": [
+        {
+          "text": "X59",
+          "ref": ""
+        }
+      ]
+    },
+    "docs/deferred-research/cases/M69/HANDOFF.md": {
+      "sha256": "3d55b81a63129f9ad4e7bf37ee06acf4ea6950544b414f3f56fb3c7ce4b5a749",
+      "git_blob": "175ec48b14accaa04c14b500d02cd3f514c15225",
+      "size": 9175,
+      "anchors": [
+        {
+          "text": "M69",
+          "ref": ""
+        }
+      ]
+    },
+    "docs/deferred-research/cases/M50/HANDOFF.md": {
+      "sha256": "28a30d5e7584f974374b2c5c6d9009915d00ad39d5d6c5563072ecc5fd8ae762",
+      "git_blob": "e75ddf451148101200f74ff3a3fb2fb05962a1d4",
+      "size": 8588,
+      "anchors": [
+        {
+          "text": "M50",
+          "ref": ""
+        }
+      ]
+    },
+    "docs/deferred-research/cases/E0515/HANDOFF.md": {
+      "sha256": "1243fd1936d28177542cd1e87beb5b1a172aedcd65f04e4c612d082c48ba2023",
+      "git_blob": "e1ddca06ff8040aac4be45a2cdcfa95f1ce70268",
+      "size": 8189,
+      "anchors": [
+        {
+          "text": "E0515",
+          "ref": ""
+        }
+      ]
+    },
+    "docs/deferred-research/cases/E0570/HANDOFF.md": {
+      "sha256": "4a28a829bc9f3c454cc89fe9e832aa92b6e7a291b90f632ea362ee84b13f6803",
+      "git_blob": "137b30b00a9ae854ccf9057954b5dda72cd4bf59",
+      "size": 8332,
+      "anchors": [
+        {
+          "text": "E0570",
+          "ref": ""
+        }
+      ]
+    },
+    "docs/deferred-research/cases/E0579/HANDOFF.md": {
+      "sha256": "27a25d1f6d12cdb11923ac7f3ebd79df52bb7d5ac6bfa7d35b7864bf7c7666ca",
+      "git_blob": "7bc7833988735daa7d1c67735a89e63d204a871f",
+      "size": 8100,
+      "anchors": [
+        {
+          "text": "E0579",
+          "ref": ""
+        }
+      ]
+    },
+    "docs/deferred-research/cases/E0630/HANDOFF.md": {
+      "sha256": "3de685846864f525ed08f842fd93930e621928d1217f1a0378a627037960e524",
+      "git_blob": "01af7e900cd72c021dac7429a9fba2131f0e0e77",
+      "size": 8216,
+      "anchors": [
+        {
+          "text": "E0630",
+          "ref": ""
+        }
+      ]
+    },
+    "docs/deferred-research/cases/E0640/HANDOFF.md": {
+      "sha256": "4d4d908ad19c4a36cfcaf484d065ddbced3f9db3fb6976e821a079c29857ed6e",
+      "git_blob": "68292edffca74c72f7ecdf97da4243728a4053f2",
+      "size": 9116,
+      "anchors": [
+        {
+          "text": "E0640",
+          "ref": ""
+        }
+      ]
+    },
+    "docs/deferred-research/cases/X38/HANDOFF.md": {
+      "sha256": "127977285b2314c7a5caf9665cb92fc3478ca33eeba8127ab020c19bac8e2042",
+      "git_blob": "9b40dd04a8b383918155c5a47389631886c608df",
+      "size": 7767,
+      "anchors": [
+        {
+          "text": "X38",
+          "ref": ""
+        }
+      ]
+    },
+    "docs/deferred-research/cases/X40/HANDOFF.md": {
+      "sha256": "febf94f418ad7764da521fb8029630e7c8966ece6ea759e04c1a75edac5b17f8",
+      "git_blob": "b188b07d942570a3e7e692fa62f5990d237340d1",
+      "size": 8162,
+      "anchors": [
+        {
+          "text": "X40",
+          "ref": ""
+        }
+      ]
+    }
+  }
+}
