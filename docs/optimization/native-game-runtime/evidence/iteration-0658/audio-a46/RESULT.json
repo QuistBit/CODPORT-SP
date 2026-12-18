@@ -1,0 +1,89 @@
+{
+  "inputs": {
+    "entity_A40": "12b4d27520497f8c492a46b0d2971a7aa2d3b5fe36244321faf951b907c3ebf1",
+    "aim": "60fdcfbc6d7fe727be47464954560f961ce920ff0512ed1e1843c8b505bb2e96",
+    "active_prone_A34": "f9a288d48d256da219beebe4069db203d422becad3b709e3069e2e9aa1073605",
+    "weight_E0658": "094a2435a5a533f3489d769303173e0108b613cca2063d18329ce628e057b900",
+    "weight_A45": "01997e5df39b0fb0667d1ae7f4bea8da7ea17edc37765e0389e69d32bf593af0"
+  },
+  "dependencies": {
+    "g_cod1_actor_look_host.inc": "a517bf81966c6c5fb8a530ffeed53b0c3dbfbea111a79fcb142596193cfcf33a",
+    "cod1_actor_generic_tree14.h": "5906475a463dd872a453ca47aed18ae31434acab84732091453942d9c9e38845",
+    "cod1_actor_tree_clock14.h": "db7223af910f8533aff8f8664b770eb4945f7a728533930993573a613116d89d",
+    "cod1_actor_definition14.h": "29fd11c4ef5a2c42899d5d3534aba29db00b9b17049446f2132f21dc5a928cd3",
+    "cod1_exact_bytes_r242.h": "e413b46cf9cd1da89cdf380df8706f198c13e1078967b6a313eea0af0cd1d1cf",
+    "cod1_actor_active_paths37.h": "bdeb394c99712f9d892b37e7a61ddc9e0035200892dee71e7db3097cf541e7ab",
+    "cod1_actor_sibling_paths49.h": "090ab80217e51c611c33b43f9826ccea7c9e792c897b17eb2c4514eb4ac546e5",
+    "profile43.pyz": "e6a01c6dd88e709e2b3bb14c9aa137621a5d3f06e5f469757bb14048a5ad6579"
+  },
+  "staged": {
+    "baseline": {
+      "src/game/gsc_host/g_cod1_entity_host.c": "51e11a7810afb1ca00351a15b87fed56364e0e122603eb5946679091956baa30",
+      "src/game/gsc_host/g_cod1_actor_aim_at_pos.inc": "7cb155caf2c7c9bfe94a3ca2d60806dc1ee06de68227ace23e35dfc9d120f8da",
+      "src/game/gsc_host/g_cod1_actor_active_prone.inc": "e14e657751fc5f3ae2c2fd2e4a49721da25cd25c7d2f61a3e854b12c0d806783",
+      "src/qcommon/cod1_actor_weight46.h": "7f29b92f8586f3d8b48bddfcf87721180f093b1523247a31a72a7afabdc8aa8e"
+    },
+    "candidate": {
+      "src/game/gsc_host/g_cod1_entity_host.c": "8ede18e1ffc57763a3f8f0378652c61b0f0cf64610f447afe9032522ac5d9433",
+      "src/game/gsc_host/g_cod1_actor_aim_at_pos.inc": "7cb155caf2c7c9bfe94a3ca2d60806dc1ee06de68227ace23e35dfc9d120f8da",
+      "src/game/gsc_host/g_cod1_actor_active_prone.inc": "e14e657751fc5f3ae2c2fd2e4a49721da25cd25c7d2f61a3e854b12c0d806783",
+      "src/qcommon/cod1_actor_weight46.h": "e08d42baf04ece2732c83c0cd4112d019317aa47c4c502cd68bf351ae35344af"
+    }
+  },
+  "archive": {
+    "profile46-v2.pyz": "a4cefb995b44a785e8808632b042530643287335ac47aa84173b256a61a0b4bc"
+  },
+  "x86": {
+    "build_rc": [
+      0,
+      0
+    ],
+    "run_rc": [
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "transactions": 10,
+    "inner": 18,
+    "requested": 17,
+    "allocations": 16,
+    "completed": 15,
+    "copies": 31,
+    "bytes": [
+      2061376,
+      992
+    ],
+    "delta": 2060384,
+    "negative_cases": 76
+  },
+  "synthetic_gate": {
+    "joined_sha": "05d8c52f9f2d21e6e5c16b571ee35b0fb2ecfed352477aaccaafae5f261452d7",
+    "success_rc": [
+      0,
+      0
+    ],
+    "absent_rc": 2,
+    "transfer": [
+      398976,
+      192
+    ]
+  },
+  "live_acceptance": false
+}

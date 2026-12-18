@@ -1,0 +1,846 @@
+{
+  "archive": {
+    "bytes": 90079,
+    "sha256": "a4cefb995b44a785e8808632b042530643287335ac47aa84173b256a61a0b4bc"
+  },
+  "comparison": {
+    "accepted": false,
+    "changed_groups": {
+      "frame/220/pass": {
+        "all_three": [
+          210,
+          207
+        ],
+        "allocations": [
+          630,
+          621
+        ],
+        "calls": [
+          630,
+          621
+        ],
+        "goal_ok": [
+          630,
+          621
+        ],
+        "inner_ok": [
+          630,
+          621
+        ],
+        "input_bytes": [
+          41892480,
+          19872
+        ],
+        "no_sync": [
+          630,
+          621
+        ],
+        "output_bytes": [
+          41892480,
+          19872
+        ],
+        "requested_bytes": [
+          41892480,
+          41294016
+        ],
+        "transactions": [
+          210,
+          207
+        ]
+      },
+      "frame/223/pass": {
+        "all_three": [
+          213,
+          210
+        ],
+        "allocations": [
+          639,
+          630
+        ],
+        "calls": [
+          639,
+          630
+        ],
+        "goal_ok": [
+          639,
+          630
+        ],
+        "inner_ok": [
+          639,
+          630
+        ],
+        "input_bytes": [
+          42490944,
+          20160
+        ],
+        "no_sync": [
+          639,
+          630
+        ],
+        "output_bytes": [
+          42490944,
+          20160
+        ],
+        "requested_bytes": [
+          42490944,
+          41892480
+        ],
+        "transactions": [
+          213,
+          210
+        ]
+      },
+      "frame/224/pass": {
+        "all_three": [
+          140,
+          135
+        ],
+        "allocations": [
+          420,
+          405
+        ],
+        "calls": [
+          420,
+          405
+        ],
+        "goal_ok": [
+          420,
+          405
+        ],
+        "inner_ok": [
+          420,
+          405
+        ],
+        "input_bytes": [
+          27928320,
+          12960
+        ],
+        "no_sync": [
+          420,
+          405
+        ],
+        "output_bytes": [
+          27928320,
+          12960
+        ],
+        "requested_bytes": [
+          27928320,
+          26930880
+        ],
+        "transactions": [
+          140,
+          135
+        ]
+      },
+      "frame/225/pass": {
+        "all_three": [
+          208,
+          214
+        ],
+        "allocations": [
+          624,
+          642
+        ],
+        "calls": [
+          624,
+          642
+        ],
+        "goal_ok": [
+          624,
+          642
+        ],
+        "inner_ok": [
+          624,
+          642
+        ],
+        "input_bytes": [
+          41493504,
+          20544
+        ],
+        "no_sync": [
+          624,
+          642
+        ],
+        "output_bytes": [
+          41493504,
+          20544
+        ],
+        "requested_bytes": [
+          41493504,
+          42690432
+        ],
+        "transactions": [
+          208,
+          214
+        ]
+      }
+    },
+    "logical_difference": null,
+    "matched_observed_native_work": [],
+    "native_spans": {
+      "15-16": [
+        "bounds",
+        "route_work",
+        "native_work",
+        "A46"
+      ],
+      "15-17": [
+        "bounds",
+        "route_work",
+        "native_work",
+        "A46"
+      ],
+      "16-17": [
+        "bounds",
+        "route_work",
+        "native_work",
+        "A46"
+      ],
+      "17-21": [
+        "bounds",
+        "route_work",
+        "native_work",
+        "A46"
+      ],
+      "3-24": [
+        "incomplete",
+        "A46"
+      ],
+      "6-13": [
+        "bounds",
+        "route_work",
+        "native_work",
+        "A46"
+      ]
+    },
+    "reasons": [
+      "group_counts",
+      "order_digest"
+    ]
+  },
+  "limit": "Only completed calls are normalized. No allocation change. Unmatched inputs give no timing verdict.",
+  "runs": [
+    {
+      "aim_observed": false,
+      "bytes": 532632960,
+      "bytes_per_inner": 132992,
+      "groups": {
+        "frame/141/pass": {
+          "all_three": 144,
+          "allocation_failures": 0,
+          "allocations": 432,
+          "calls": 432,
+          "goal_failed": 0,
+          "goal_ok": 432,
+          "inner_ok": 432,
+          "input_bytes": 28726272,
+          "invalid": 0,
+          "no_calls": 0,
+          "no_sync": 432,
+          "output_bytes": 28726272,
+          "requested_bytes": 28726272,
+          "sync": 0,
+          "transactions": 144
+        },
+        "frame/220/pass": {
+          "all_three": 210,
+          "allocation_failures": 0,
+          "allocations": 630,
+          "calls": 630,
+          "goal_failed": 0,
+          "goal_ok": 630,
+          "inner_ok": 630,
+          "input_bytes": 41892480,
+          "invalid": 0,
+          "no_calls": 0,
+          "no_sync": 630,
+          "output_bytes": 41892480,
+          "requested_bytes": 41892480,
+          "sync": 0,
+          "transactions": 210
+        },
+        "frame/221/pass": {
+          "all_three": 195,
+          "allocation_failures": 0,
+          "allocations": 585,
+          "calls": 585,
+          "goal_failed": 0,
+          "goal_ok": 585,
+          "inner_ok": 585,
+          "input_bytes": 38900160,
+          "invalid": 0,
+          "no_calls": 0,
+          "no_sync": 585,
+          "output_bytes": 38900160,
+          "requested_bytes": 38900160,
+          "sync": 0,
+          "transactions": 195
+        },
+        "frame/222/pass": {
+          "all_three": 197,
+          "allocation_failures": 0,
+          "allocations": 591,
+          "calls": 591,
+          "goal_failed": 0,
+          "goal_ok": 591,
+          "inner_ok": 591,
+          "input_bytes": 39299136,
+          "invalid": 0,
+          "no_calls": 0,
+          "no_sync": 591,
+          "output_bytes": 39299136,
+          "requested_bytes": 39299136,
+          "sync": 0,
+          "transactions": 197
+        },
+        "frame/223/pass": {
+          "all_three": 213,
+          "allocation_failures": 0,
+          "allocations": 639,
+          "calls": 639,
+          "goal_failed": 0,
+          "goal_ok": 639,
+          "inner_ok": 639,
+          "input_bytes": 42490944,
+          "invalid": 0,
+          "no_calls": 0,
+          "no_sync": 639,
+          "output_bytes": 42490944,
+          "requested_bytes": 42490944,
+          "sync": 0,
+          "transactions": 213
+        },
+        "frame/224/pass": {
+          "all_three": 140,
+          "allocation_failures": 0,
+          "allocations": 420,
+          "calls": 420,
+          "goal_failed": 0,
+          "goal_ok": 420,
+          "inner_ok": 420,
+          "input_bytes": 27928320,
+          "invalid": 0,
+          "no_calls": 0,
+          "no_sync": 420,
+          "output_bytes": 27928320,
+          "requested_bytes": 27928320,
+          "sync": 0,
+          "transactions": 140
+        },
+        "frame/225/pass": {
+          "all_three": 208,
+          "allocation_failures": 0,
+          "allocations": 624,
+          "calls": 624,
+          "goal_failed": 0,
+          "goal_ok": 624,
+          "inner_ok": 624,
+          "input_bytes": 41493504,
+          "invalid": 0,
+          "no_calls": 0,
+          "no_sync": 624,
+          "output_bytes": 41493504,
+          "requested_bytes": 41493504,
+          "sync": 0,
+          "transactions": 208
+        },
+        "update/141/pass": {
+          "all_three": 4,
+          "allocation_failures": 0,
+          "allocations": 12,
+          "calls": 12,
+          "goal_failed": 0,
+          "goal_ok": 12,
+          "inner_ok": 12,
+          "input_bytes": 797952,
+          "invalid": 0,
+          "no_calls": 0,
+          "no_sync": 12,
+          "output_bytes": 797952,
+          "requested_bytes": 797952,
+          "sync": 0,
+          "transactions": 4
+        },
+        "update/220/pass": {
+          "all_three": 4,
+          "allocation_failures": 0,
+          "allocations": 12,
+          "calls": 12,
+          "goal_failed": 0,
+          "goal_ok": 12,
+          "inner_ok": 12,
+          "input_bytes": 797952,
+          "invalid": 0,
+          "no_calls": 0,
+          "no_sync": 12,
+          "output_bytes": 797952,
+          "requested_bytes": 797952,
+          "sync": 0,
+          "transactions": 4
+        },
+        "update/221/pass": {
+          "all_three": 4,
+          "allocation_failures": 0,
+          "allocations": 12,
+          "calls": 12,
+          "goal_failed": 0,
+          "goal_ok": 12,
+          "inner_ok": 12,
+          "input_bytes": 797952,
+          "invalid": 0,
+          "no_calls": 0,
+          "no_sync": 12,
+          "output_bytes": 797952,
+          "requested_bytes": 797952,
+          "sync": 0,
+          "transactions": 4
+        },
+        "update/222/pass": {
+          "all_three": 4,
+          "allocation_failures": 0,
+          "allocations": 12,
+          "calls": 12,
+          "goal_failed": 0,
+          "goal_ok": 12,
+          "inner_ok": 12,
+          "input_bytes": 797952,
+          "invalid": 0,
+          "no_calls": 0,
+          "no_sync": 12,
+          "output_bytes": 797952,
+          "requested_bytes": 797952,
+          "sync": 0,
+          "transactions": 4
+        },
+        "update/223/pass": {
+          "all_three": 4,
+          "allocation_failures": 0,
+          "allocations": 12,
+          "calls": 12,
+          "goal_failed": 0,
+          "goal_ok": 12,
+          "inner_ok": 12,
+          "input_bytes": 797952,
+          "invalid": 0,
+          "no_calls": 0,
+          "no_sync": 12,
+          "output_bytes": 797952,
+          "requested_bytes": 797952,
+          "sync": 0,
+          "transactions": 4
+        },
+        "update/224/pass": {
+          "all_three": 4,
+          "allocation_failures": 0,
+          "allocations": 12,
+          "calls": 12,
+          "goal_failed": 0,
+          "goal_ok": 12,
+          "inner_ok": 12,
+          "input_bytes": 797952,
+          "invalid": 0,
+          "no_calls": 0,
+          "no_sync": 12,
+          "output_bytes": 797952,
+          "requested_bytes": 797952,
+          "sync": 0,
+          "transactions": 4
+        },
+        "update/225/pass": {
+          "all_three": 4,
+          "allocation_failures": 0,
+          "allocations": 12,
+          "calls": 12,
+          "goal_failed": 0,
+          "goal_ok": 12,
+          "inner_ok": 12,
+          "input_bytes": 797952,
+          "invalid": 0,
+          "no_calls": 0,
+          "no_sync": 12,
+          "output_bytes": 797952,
+          "requested_bytes": 797952,
+          "sync": 0,
+          "transactions": 4
+        }
+      },
+      "interval": "a876270a1e13bf82927851fff328a30cfb8e512e11d173b0a90d673a317b656e",
+      "lanes": {
+        "frame/pass": {
+          "all_three": 1307,
+          "allocation_failures": 0,
+          "allocations": 3921,
+          "calls": 3921,
+          "copied": 521461632,
+          "goal_failed": 0,
+          "goal_ok": 3921,
+          "inner_ok": 3921,
+          "input_bytes": 260730816,
+          "invalid": 0,
+          "no_calls": 0,
+          "no_sync": 3921,
+          "outer_failed_after_three": 0,
+          "output_bytes": 260730816,
+          "requested_bytes": 260730816,
+          "started_without_three_successes": 0,
+          "sync": 0,
+          "transactions": 1307
+        },
+        "update/pass": {
+          "all_three": 28,
+          "allocation_failures": 0,
+          "allocations": 84,
+          "calls": 84,
+          "copied": 11171328,
+          "goal_failed": 0,
+          "goal_ok": 84,
+          "inner_ok": 84,
+          "input_bytes": 5585664,
+          "invalid": 0,
+          "no_calls": 0,
+          "no_sync": 84,
+          "outer_failed_after_three": 0,
+          "output_bytes": 5585664,
+          "requested_bytes": 5585664,
+          "started_without_three_successes": 0,
+          "sync": 0,
+          "transactions": 28
+        }
+      },
+      "order_digest": 1881779602,
+      "profile_request_span_match": true,
+      "totals": {
+        "all_three": 1335,
+        "allocation_failures": 0,
+        "allocations": 4005,
+        "calls": 4005,
+        "copied": 532632960,
+        "goal_failed": 0,
+        "goal_ok": 4005,
+        "inner_ok": 4005,
+        "input_bytes": 266316480,
+        "invalid": 0,
+        "no_calls": 0,
+        "no_sync": 4005,
+        "outer_failed_after_three": 0,
+        "output_bytes": 266316480,
+        "requested_bytes": 266316480,
+        "started_without_three_successes": 0,
+        "sync": 0,
+        "transactions": 1335
+      },
+      "variant": 0
+    },
+    {
+      "aim_observed": false,
+      "bytes": 255360,
+      "bytes_per_inner": 64,
+      "groups": {
+        "frame/141/pass": {
+          "all_three": 144,
+          "allocation_failures": 0,
+          "allocations": 432,
+          "calls": 432,
+          "goal_failed": 0,
+          "goal_ok": 432,
+          "inner_ok": 432,
+          "input_bytes": 13824,
+          "invalid": 0,
+          "no_calls": 0,
+          "no_sync": 432,
+          "output_bytes": 13824,
+          "requested_bytes": 28726272,
+          "sync": 0,
+          "transactions": 144
+        },
+        "frame/220/pass": {
+          "all_three": 207,
+          "allocation_failures": 0,
+          "allocations": 621,
+          "calls": 621,
+          "goal_failed": 0,
+          "goal_ok": 621,
+          "inner_ok": 621,
+          "input_bytes": 19872,
+          "invalid": 0,
+          "no_calls": 0,
+          "no_sync": 621,
+          "output_bytes": 19872,
+          "requested_bytes": 41294016,
+          "sync": 0,
+          "transactions": 207
+        },
+        "frame/221/pass": {
+          "all_three": 195,
+          "allocation_failures": 0,
+          "allocations": 585,
+          "calls": 585,
+          "goal_failed": 0,
+          "goal_ok": 585,
+          "inner_ok": 585,
+          "input_bytes": 18720,
+          "invalid": 0,
+          "no_calls": 0,
+          "no_sync": 585,
+          "output_bytes": 18720,
+          "requested_bytes": 38900160,
+          "sync": 0,
+          "transactions": 195
+        },
+        "frame/222/pass": {
+          "all_three": 197,
+          "allocation_failures": 0,
+          "allocations": 591,
+          "calls": 591,
+          "goal_failed": 0,
+          "goal_ok": 591,
+          "inner_ok": 591,
+          "input_bytes": 18912,
+          "invalid": 0,
+          "no_calls": 0,
+          "no_sync": 591,
+          "output_bytes": 18912,
+          "requested_bytes": 39299136,
+          "sync": 0,
+          "transactions": 197
+        },
+        "frame/223/pass": {
+          "all_three": 210,
+          "allocation_failures": 0,
+          "allocations": 630,
+          "calls": 630,
+          "goal_failed": 0,
+          "goal_ok": 630,
+          "inner_ok": 630,
+          "input_bytes": 20160,
+          "invalid": 0,
+          "no_calls": 0,
+          "no_sync": 630,
+          "output_bytes": 20160,
+          "requested_bytes": 41892480,
+          "sync": 0,
+          "transactions": 210
+        },
+        "frame/224/pass": {
+          "all_three": 135,
+          "allocation_failures": 0,
+          "allocations": 405,
+          "calls": 405,
+          "goal_failed": 0,
+          "goal_ok": 405,
+          "inner_ok": 405,
+          "input_bytes": 12960,
+          "invalid": 0,
+          "no_calls": 0,
+          "no_sync": 405,
+          "output_bytes": 12960,
+          "requested_bytes": 26930880,
+          "sync": 0,
+          "transactions": 135
+        },
+        "frame/225/pass": {
+          "all_three": 214,
+          "allocation_failures": 0,
+          "allocations": 642,
+          "calls": 642,
+          "goal_failed": 0,
+          "goal_ok": 642,
+          "inner_ok": 642,
+          "input_bytes": 20544,
+          "invalid": 0,
+          "no_calls": 0,
+          "no_sync": 642,
+          "output_bytes": 20544,
+          "requested_bytes": 42690432,
+          "sync": 0,
+          "transactions": 214
+        },
+        "update/141/pass": {
+          "all_three": 4,
+          "allocation_failures": 0,
+          "allocations": 12,
+          "calls": 12,
+          "goal_failed": 0,
+          "goal_ok": 12,
+          "inner_ok": 12,
+          "input_bytes": 384,
+          "invalid": 0,
+          "no_calls": 0,
+          "no_sync": 12,
+          "output_bytes": 384,
+          "requested_bytes": 797952,
+          "sync": 0,
+          "transactions": 4
+        },
+        "update/220/pass": {
+          "all_three": 4,
+          "allocation_failures": 0,
+          "allocations": 12,
+          "calls": 12,
+          "goal_failed": 0,
+          "goal_ok": 12,
+          "inner_ok": 12,
+          "input_bytes": 384,
+          "invalid": 0,
+          "no_calls": 0,
+          "no_sync": 12,
+          "output_bytes": 384,
+          "requested_bytes": 797952,
+          "sync": 0,
+          "transactions": 4
+        },
+        "update/221/pass": {
+          "all_three": 4,
+          "allocation_failures": 0,
+          "allocations": 12,
+          "calls": 12,
+          "goal_failed": 0,
+          "goal_ok": 12,
+          "inner_ok": 12,
+          "input_bytes": 384,
+          "invalid": 0,
+          "no_calls": 0,
+          "no_sync": 12,
+          "output_bytes": 384,
+          "requested_bytes": 797952,
+          "sync": 0,
+          "transactions": 4
+        },
+        "update/222/pass": {
+          "all_three": 4,
+          "allocation_failures": 0,
+          "allocations": 12,
+          "calls": 12,
+          "goal_failed": 0,
+          "goal_ok": 12,
+          "inner_ok": 12,
+          "input_bytes": 384,
+          "invalid": 0,
+          "no_calls": 0,
+          "no_sync": 12,
+          "output_bytes": 384,
+          "requested_bytes": 797952,
+          "sync": 0,
+          "transactions": 4
+        },
+        "update/223/pass": {
+          "all_three": 4,
+          "allocation_failures": 0,
+          "allocations": 12,
+          "calls": 12,
+          "goal_failed": 0,
+          "goal_ok": 12,
+          "inner_ok": 12,
+          "input_bytes": 384,
+          "invalid": 0,
+          "no_calls": 0,
+          "no_sync": 12,
+          "output_bytes": 384,
+          "requested_bytes": 797952,
+          "sync": 0,
+          "transactions": 4
+        },
+        "update/224/pass": {
+          "all_three": 4,
+          "allocation_failures": 0,
+          "allocations": 12,
+          "calls": 12,
+          "goal_failed": 0,
+          "goal_ok": 12,
+          "inner_ok": 12,
+          "input_bytes": 384,
+          "invalid": 0,
+          "no_calls": 0,
+          "no_sync": 12,
+          "output_bytes": 384,
+          "requested_bytes": 797952,
+          "sync": 0,
+          "transactions": 4
+        },
+        "update/225/pass": {
+          "all_three": 4,
+          "allocation_failures": 0,
+          "allocations": 12,
+          "calls": 12,
+          "goal_failed": 0,
+          "goal_ok": 12,
+          "inner_ok": 12,
+          "input_bytes": 384,
+          "invalid": 0,
+          "no_calls": 0,
+          "no_sync": 12,
+          "output_bytes": 384,
+          "requested_bytes": 797952,
+          "sync": 0,
+          "transactions": 4
+        }
+      },
+      "interval": "956274aba0d8153bfeb60b9f08bb1ce15e9e57147486081dacf15584d06d977b",
+      "lanes": {
+        "frame/pass": {
+          "all_three": 1302,
+          "allocation_failures": 0,
+          "allocations": 3906,
+          "calls": 3906,
+          "copied": 249984,
+          "goal_failed": 0,
+          "goal_ok": 3906,
+          "inner_ok": 3906,
+          "input_bytes": 124992,
+          "invalid": 0,
+          "no_calls": 0,
+          "no_sync": 3906,
+          "outer_failed_after_three": 0,
+          "output_bytes": 124992,
+          "requested_bytes": 259733376,
+          "started_without_three_successes": 0,
+          "sync": 0,
+          "transactions": 1302
+        },
+        "update/pass": {
+          "all_three": 28,
+          "allocation_failures": 0,
+          "allocations": 84,
+          "calls": 84,
+          "copied": 5376,
+          "goal_failed": 0,
+          "goal_ok": 84,
+          "inner_ok": 84,
+          "input_bytes": 2688,
+          "invalid": 0,
+          "no_calls": 0,
+          "no_sync": 84,
+          "outer_failed_after_three": 0,
+          "output_bytes": 2688,
+          "requested_bytes": 5585664,
+          "started_without_three_successes": 0,
+          "sync": 0,
+          "transactions": 28
+        }
+      },
+      "order_digest": 4170149240,
+      "profile_request_span_match": true,
+      "totals": {
+        "all_three": 1330,
+        "allocation_failures": 0,
+        "allocations": 3990,
+        "calls": 3990,
+        "copied": 255360,
+        "goal_failed": 0,
+        "goal_ok": 3990,
+        "inner_ok": 3990,
+        "input_bytes": 127680,
+        "invalid": 0,
+        "no_calls": 0,
+        "no_sync": 3990,
+        "outer_failed_after_three": 0,
+        "output_bytes": 127680,
+        "requested_bytes": 265319040,
+        "started_without_three_successes": 0,
+        "sync": 0,
+        "transactions": 1330
+      },
+      "variant": 1
+    }
+  ]
+}

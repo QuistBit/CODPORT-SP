@@ -1,5 +1,9 @@
 # Ответственность за системы
 
+## [E0660](../optimization/native-game-runtime/evidence/iteration-0658/README.md) · 18 декабря, 03:47 МСК
+
+На срезе sp-goals 77f3bd8063c2b76b7390249a33c03d343041b4d8 отвечает за состав Actor и Sentient и транзакцию GAME, sp-xanim da4a9685708efd7cd8714c0ad14a54c09dde74ec за право MAIN, ожидания и VM, sp-audio 192f75ef3ade0aac403614c0759e18d12b6e2954 за замыкание GAME, стоимость операций и потребителей. Ведущий единолично проверяет и публикует общую интеграцию. Непринятое M50 отдельно.
+
 ## [E0659](../optimization/native-game-runtime/evidence/iteration-0657/README.md) · 18 декабря, 03:00 МСК
 
 Срез от 6b594d1614ed4a4c97b2bbe60f57c3d0d8bcd8ed. Ветка sp-goals на 88fca667391ee75ae10bd920366ca894dc461c7a отвечает за неподвижное состояние и выбор команды, sp-xanim на cea174335921b99f16306f21768f22e6fc6d3aff за время очереди и удержание задачи. Ветка sp-audio на 48dea8f09a2129894a1c671b727d12cacbe7af08 готовит сравнение объёма копий дерева. Интеграция и запуск игры закреплены за ведущим.

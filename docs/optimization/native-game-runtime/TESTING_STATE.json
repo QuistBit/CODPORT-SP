@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 657,
+  "last_completed_development_iteration": 658,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 593,
+    "completed_iterations_since_anchor": 594,
     "next_full_training_window": [
       70,
       72
@@ -3380,6 +3380,129 @@
       "terms": 19,
       "transition_completed": false
     }
+  },
+  "latest_training_weight_comparison": {
+    "iteration": 658,
+    "experiment": "E0660",
+    "status": "TRAINING_SETWEIGHT_BYTES_CONFIRMED_EARLY_SOURCE_PAIR_UNMATCHED",
+    "base": "E0658",
+    "evidence": "evidence/iteration-0658/README.md",
+    "active_src_changed": false,
+    "new_live_attempt": true,
+    "full_campaign_attempt": false,
+    "full_training_attempt": false,
+    "matched_work": false,
+    "performance_accepted": false,
+    "relative_clip_series_verified": 21,
+    "screen_verified": false,
+    "abi": [
+      86,
+      61
+    ],
+    "protocol": 61,
+    "observations": {
+      "baseline": {
+        "trial": "e0660-training-baseline",
+        "source_set": {
+          "bytes": 254858,
+          "sha256": "46d6a95be57a1209e1898a9e610e5efcdd3e3b368b9679ed98ae3d45555c70b7"
+        },
+        "observed_source": {
+          "bytes": 254986,
+          "sha256": "7d0147ce7e2e3d82a6985e30930aa7138eae6034c14489edf645600e80ff2d4b"
+        },
+        "internal_game": {
+          "bytes": 4661760,
+          "sha256": "4922fb8f592c3ccbf703e6e4a2c112b10447bd8105667cc69ffd64501868dc53"
+        },
+        "internal_client": {
+          "bytes": 1239552,
+          "sha256": "da0f12f0fad7740e72bfe12d976b84a76853a1c2bbe3011195de0ef9fe3af719"
+        },
+        "internal_engine": {
+          "bytes": 2094592,
+          "sha256": "ba9da76f41f46e33202ceed1e41fcf36f769672753562d4eb04214a0e95aa7ff"
+        },
+        "stock_objectives": [
+          3,
+          3,
+          3,
+          4
+        ],
+        "action_count": 89,
+        "actors": 7,
+        "server_rows": 560,
+        "held_targets": 56,
+        "wake_count": 35,
+        "arrival": 107450,
+        "tail": [
+          109450,
+          111050
+        ],
+        "actor_273_restart_observed": false,
+        "first_endpoints": 21,
+        "tracked_distinct": 558,
+        "server_unseen": 2,
+        "word_count": 106020,
+        "zero_sign_changes": 7,
+        "weight_calls": 4005,
+        "weight_copy_bytes": 532632960,
+        "signature": 1881779602,
+        "negative_controls": 744,
+        "early_source_ticks": 148242688
+      },
+      "candidate": {
+        "trial": "e0660-training-candidate",
+        "source_set": {
+          "bytes": 254858,
+          "sha256": "46d6a95be57a1209e1898a9e610e5efcdd3e3b368b9679ed98ae3d45555c70b7"
+        },
+        "observed_source": {
+          "bytes": 254986,
+          "sha256": "db515a333edac81d0e5e38e1c61f0f618022e00691c680c988548a61f74afa7f"
+        },
+        "internal_game": {
+          "bytes": 4661760,
+          "sha256": "d40459a571584ea5481c865c131052be6aab1fad96071e12554d72503c4de2a0"
+        },
+        "internal_client": {
+          "bytes": 1239552,
+          "sha256": "da0f12f0fad7740e72bfe12d976b84a76853a1c2bbe3011195de0ef9fe3af719"
+        },
+        "internal_engine": {
+          "bytes": 2094592,
+          "sha256": "ba9da76f41f46e33202ceed1e41fcf36f769672753562d4eb04214a0e95aa7ff"
+        },
+        "stock_objectives": [
+          3,
+          3,
+          3,
+          4
+        ],
+        "action_count": 94,
+        "actors": 7,
+        "server_rows": 560,
+        "held_targets": 56,
+        "wake_count": 35,
+        "arrival": 110100,
+        "tail": [
+          112200,
+          113750
+        ],
+        "actor_273_restart_observed": false,
+        "first_endpoints": 19,
+        "tracked_distinct": 507,
+        "server_unseen": 53,
+        "word_count": 96330,
+        "zero_sign_changes": 6,
+        "weight_calls": 3990,
+        "weight_copy_bytes": 255360,
+        "signature": 4170149240,
+        "negative_controls": 729,
+        "early_source_ticks": 163025915
+      }
+    },
+    "next": "Prove ordinary GAME admission and failure coverage. Attribute early SOURCE. Bind first Pathfinder visit to actual GAME observations and VM ownership."
   },
   "latest_training_client_observation": {
     "iteration": 656,

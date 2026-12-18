@@ -1,0 +1,176 @@
+{
+  "overlay": {
+    "g_cod1_frame_profile35.h": {
+      "old": "3fa2e11f65877c0688a90c728ecb4565422ee9b58c83d36fae61188e835dc850",
+      "new": "c08f17321a4186859fce29257bbd419cfb5bcf27b4da25b11c48fb67dee492af",
+      "net_lines": 55
+    },
+    "g_cod1_native_thread_frame.inc": {
+      "old": "0e0775518fb7b746cfabbed4ab64de49e16013e158d0232efc73815a363437e5",
+      "new": "0b0b9947484262c7bd70058f49fd3f5f243047debc1a194b6b90b7ac4d044362",
+      "net_lines": 1
+    }
+  },
+  "reader": {
+    "name": "profile42.pyz",
+    "bytes": 78280,
+    "sha256": "977901051ad25b608e369f1486272c0947c5159caa50da59b87b7cb12b4b3ab1"
+  },
+  "base_reader": {
+    "name": "profile40.pyz",
+    "bytes": 74299,
+    "sha256": "0a693e5632c14724ec9072e5fba43d7bfde92c13de82f6925004d5ef82baa929"
+  },
+  "objects": [
+    {
+      "name": "main.obj",
+      "bytes": 12429,
+      "sha256": "5c4dac3b948927277a6290441a89141a0bc7eb262f01870d2fff1cbbe3e80912"
+    },
+    {
+      "name": "host.obj",
+      "bytes": 14190,
+      "sha256": "9c03c991e8274f063f47f0bd47bfeba97a150c2f598ab40ec5ce21b23e52e80e"
+    },
+    {
+      "name": "anim1.obj",
+      "bytes": 14336,
+      "sha256": "ae5d5910a9a1b194cf73873c19f9e3a2ca6535ff19bbfa507d9535d40c82049b"
+    },
+    {
+      "name": "driver.exe",
+      "bytes": 127488,
+      "sha256": "79ababcfca564b4504f354777997642f65b9c1b66d3a614d4ef37c5c62fda197"
+    }
+  ],
+  "modes": [
+    {
+      "mode": 0,
+      "rc": 0,
+      "clock": "calls=205 qpc=410",
+      "bytes": 6663
+    },
+    {
+      "mode": 1,
+      "rc": 0,
+      "clock": "calls=188 qpc=376",
+      "bytes": 4493
+    },
+    {
+      "mode": 2,
+      "rc": 0,
+      "clock": "calls=205 qpc=410",
+      "bytes": 6661
+    },
+    {
+      "mode": 3,
+      "rc": 0,
+      "clock": "calls=26130 qpc=52260",
+      "bytes": 3400571
+    },
+    {
+      "mode": 4,
+      "rc": 0,
+      "clock": "calls=0 qpc=0",
+      "bytes": 0
+    },
+    {
+      "mode": 5,
+      "rc": 0,
+      "clock": "calls=26113 qpc=52226",
+      "bytes": 3398430
+    },
+    {
+      "mode": 6,
+      "rc": 0,
+      "clock": "calls=120 qpc=240",
+      "bytes": 5906
+    },
+    {
+      "mode": 7,
+      "rc": 0,
+      "clock": "calls=193 qpc=386",
+      "bytes": 6660
+    },
+    {
+      "mode": 8,
+      "rc": 0,
+      "clock": "calls=205 qpc=410",
+      "bytes": 6662
+    }
+  ],
+  "check": {
+    "synthetic": true,
+    "parent": {
+      "calls": 85,
+      "paused": 1,
+      "failed": 0,
+      "sum_ticks": 452
+    },
+    "tested_cap": 1536,
+    "negative": 123,
+    "lines": 4,
+    "max_line": 84,
+    "bytes": 284
+  },
+  "totals": {
+    "triggers": {
+      "calls": 12,
+      "paused": 0,
+      "failed": 0,
+      "sum_ticks": 24,
+      "qpc_ms": 0.0024
+    },
+    "goals": {
+      "calls": 12,
+      "paused": 0,
+      "failed": 0,
+      "sum_ticks": 36,
+      "qpc_ms": 0.0036
+    },
+    "rig": {
+      "calls": 12,
+      "paused": 0,
+      "failed": 0,
+      "sum_ticks": 48,
+      "qpc_ms": 0.0048
+    },
+    "jumper_begin": {
+      "calls": 12,
+      "paused": 0,
+      "failed": 0,
+      "sum_ticks": 60,
+      "qpc_ms": 0.006
+    },
+    "moody_begin": {
+      "calls": 12,
+      "paused": 0,
+      "failed": 0,
+      "sum_ticks": 72,
+      "qpc_ms": 0.0072
+    },
+    "moody_end": {
+      "calls": 13,
+      "paused": 1,
+      "failed": 0,
+      "sum_ticks": 104,
+      "qpc_ms": 0.0104
+    },
+    "jumper_end": {
+      "calls": 12,
+      "paused": 0,
+      "failed": 0,
+      "sum_ticks": 108,
+      "qpc_ms": 0.0108
+    }
+  },
+  "status": {
+    "stage": 0,
+    "prepare": 0,
+    "pack": 0,
+    "test": 0,
+    "gate": 0,
+    "absent": 2
+  },
+  "live": false
+}

@@ -4,6 +4,14 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0658 · [E0660](native-game-runtime/evidence/iteration-0658/README.md)
+
+Две проверки Training. У 21 пары переходов совпали относительные времена, фазы и веса. На один внутренний SetWeight подтверждено 132 992 и 64 байта копирования. Клиенту доступны 21 и 19 начальных поз. Состав и порядок вызовов различны. Плата за ранние задачи измерена отдельно от сканирования. Доказательств ускорения в тех же условиях и совпадения экрана нет, баллы сохранены.
+
+Затронуты в технической работе — [GAME · сущности и жизненный цикл уровня](ENGINE_SYSTEMS_READINESS.md#s-game), [Серверный кадр и планировщик GAME](ENGINE_SYSTEMS_READINESS.md#s-server), [GAME, CGAME, UI · ABI и syscalls](ENGINE_SYSTEMS_READINESS.md#s-abi), [Actor · создание, привязка и INIT](ENGINE_SYSTEMS_READINESS.md#s-actor), [NPC AI · Think и порядок обработки](ENGINE_SYSTEMS_READINESS.md#s-think), [NPC AI · стек состояний и контроллеры](ENGINE_SYSTEMS_READINESS.md#s-state), [Передвижение и физика NPC](ENGINE_SYSTEMS_READINESS.md#s-motion), [GSC VM · задачи и кадры вызова](ENGINE_SYSTEMS_READINESS.md#s-vm), [GSC · R237, ожидания и продолжение кадра](ENGINE_SYSTEMS_READINESS.md#s-scheduler), [GSC · notify, waittill, endon и полезная нагрузка](ENGINE_SYSTEMS_READINESS.md#s-events), [GSC · встроенные методы и поля объектов](ENGINE_SYSTEMS_READINESS.md#s-natives), [XAnim · банк, дерево и часы](ENGINE_SYSTEMS_READINESS.md#s-xanim), [DObj · скелет, кости и теги](ENGINE_SYSTEMS_READINESS.md#s-dobj), [Notetrack · регистрация, доставка и продолжение](ENGINE_SYSTEMS_READINESS.md#s-notes), [Стойки NPC, root motion и переход в prone](ENGINE_SYSTEMS_READINESS.md#s-prone), [Клиентская поза и синхронизация анимации](ENGINE_SYSTEMS_READINESS.md#s-pose-client), [CGAME · кадр и построение сцены](ENGINE_SYSTEMS_READINESS.md#s-cgame), [Серверные snapshots и передача состояния](ENGINE_SYSTEMS_READINESS.md#s-snapshot), [CGAME · интерполяция и prediction](ENGINE_SYSTEMS_READINESS.md#s-interpolate), [Windows, клавиатура, мышь и usercmd](ENGINE_SYSTEMS_READINESS.md#s-input), [Цели миссии и сценарное продвижение](ENGINE_SYSTEMS_READINESS.md#s-objectives), [Рендеринг · сцена и геометрия мира](ENGINE_SYSTEMS_READINESS.md#s-render).
+
+Критерии и оценки не изменились.
+
 ## 0657 · [E0659](native-game-runtime/evidence/iteration-0657/README.md)
 
 В прямом Pathfinder E0659 проверен результат чтения головы и сектора при INIT до первого завершённого такта, с иным положением игрока, чем в E0655. Это второй контекст жизненного цикла для V зрения. Для оригинальной команды, поворота и производительности подтверждения пока нет.

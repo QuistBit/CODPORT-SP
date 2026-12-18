@@ -1,0 +1,2272 @@
+{
+  "observed_matches": [],
+  "reports": [
+    {
+      "full_frame_claim": false,
+      "game_span": true,
+      "hz": 10000000,
+      "interval": "a876270a1e13bf82927851fff328a30cfb8e512e11d173b0a90d673a317b656e",
+      "measured": true,
+      "session": {
+        "blocked": [],
+        "completed": {
+          "drains": 2205,
+          "extra_completed_passes": 15,
+          "resumed_phase_calls": 0
+        },
+        "immediate": {
+          "calls": 0,
+          "clock_reads": 0,
+          "woken": 0
+        },
+        "initially_empty": {
+          "early": {
+            "calls": 2148,
+            "dispatch_ticks": 146604568,
+            "dispatches": 6127,
+            "examined": 1747253,
+            "no_dispatch": 0,
+            "no_source": 0,
+            "paused": 0,
+            "phase_ticks": 150136159,
+            "scan_ticks": 190938,
+            "scans": 8275,
+            "source_calls": 6111,
+            "source_ticks": 146181656
+          },
+          "generations": 2148
+        },
+        "lanes": {
+          "course": {
+            "calls": 2205,
+            "failed": 0,
+            "paused": 0,
+            "sum_ticks": 59718099
+          },
+          "native": {
+            "calls": 2205,
+            "failed": 0,
+            "paused": 0,
+            "sum_ticks": 251102998
+          },
+          "native_other": {
+            "calls": 15435,
+            "failed": 0,
+            "paused": 0,
+            "sum_ticks": 173069615
+          },
+          "vm_current": {
+            "calls": 2205,
+            "failed": 0,
+            "paused": 0,
+            "sum_ticks": 6863873
+          },
+          "vm_exclusive": {
+            "calls": 2205,
+            "failed": 0,
+            "paused": 0,
+            "sum_ticks": 9660491
+          }
+        },
+        "observer_operations": {
+          "current_updates": 4425,
+          "drain_pairs": 2205,
+          "queued_notify_clock_reads": 144,
+          "stage_updates": 15435,
+          "weight_hash_steps": 25365
+        },
+        "residual_ticks": {
+          "early": 3447250,
+          "early_dispatch": 431192,
+          "late": 3803062,
+          "late_dispatch": 20003,
+          "native_other": 0,
+          "triggers": 1624495,
+          "vm_current": 45278
+        },
+        "stages": {
+          "goals": {
+            "calls": 2205,
+            "failed": 0,
+            "paused": 0,
+            "sum_ticks": 759170
+          },
+          "jumper_begin": {
+            "calls": 2205,
+            "failed": 0,
+            "paused": 0,
+            "sum_ticks": 3286058
+          },
+          "jumper_end": {
+            "calls": 2205,
+            "failed": 0,
+            "paused": 0,
+            "sum_ticks": 9477357
+          },
+          "moody_begin": {
+            "calls": 2205,
+            "failed": 0,
+            "paused": 0,
+            "sum_ticks": 2969344
+          },
+          "moody_end": {
+            "calls": 2205,
+            "failed": 0,
+            "paused": 0,
+            "sum_ticks": 2342687
+          },
+          "rig": {
+            "calls": 2205,
+            "failed": 0,
+            "paused": 0,
+            "sum_ticks": 280262
+          },
+          "triggers": {
+            "calls": 2205,
+            "failed": 0,
+            "paused": 0,
+            "sum_ticks": 153954737
+          }
+        },
+        "vm": {
+          "after_wave_one": 15,
+          "drain_pauses": 0,
+          "drains": 2205,
+          "early": {
+            "calls": 2220,
+            "dispatch_ticks": 148673880,
+            "dispatches": 6240,
+            "examined": 1781490,
+            "no_dispatch": 15,
+            "no_source": 15,
+            "paused": 0,
+            "phase_ticks": 152314773,
+            "scan_ticks": 193643,
+            "scans": 8460,
+            "source_calls": 6222,
+            "source_ticks": 148242688
+          },
+          "early_and_late_source": 124,
+          "early_requested": 2220,
+          "generations": 2205,
+          "initial": 72,
+          "late": {
+            "calls": 2205,
+            "dispatch_ticks": 2883478,
+            "dispatches": 128,
+            "examined": 483052,
+            "no_dispatch": 2081,
+            "no_source": 2081,
+            "paused": 0,
+            "phase_ticks": 6818595,
+            "scan_ticks": 132055,
+            "scans": 2333,
+            "source_calls": 128,
+            "source_ticks": 2863475
+          },
+          "late_incomplete_or_absent": 0,
+          "late_source_after_idle_early": 0,
+          "notified": 72,
+          "notify_ticks": 15469,
+          "woken": 2
+        }
+      },
+      "spans_nonadditive": {
+        "15-16": {
+          "blocked": [],
+          "bounds": [
+            72000,
+            76000
+          ],
+          "completed": {
+            "drains": 80,
+            "extra_completed_passes": 0,
+            "resumed_phase_calls": 0
+          },
+          "frame_checks": [
+            "split_game",
+            "tick_span_game",
+            "completions_game",
+            "slice_count",
+            "split_gsc",
+            "tick_span_gsc",
+            "completions_gsc",
+            "split_entities",
+            "tick_span_entities",
+            "completions_entities",
+            "split_ai",
+            "tick_span_ai",
+            "completions_ai",
+            "split_game_post",
+            "tick_span_game_post",
+            "completions_game_post",
+            "nesting_gsc",
+            "A30_envelope",
+            "bucket_split",
+            "bucket_counts"
+          ],
+          "initially_empty": {
+            "early": {
+              "calls": 80,
+              "dispatch_ticks": 6701489,
+              "dispatches": 259,
+              "examined": 76275,
+              "no_dispatch": 0,
+              "no_source": 0,
+              "paused": 0,
+              "phase_ticks": 6847977,
+              "scan_ticks": 7452,
+              "scans": 339,
+              "source_calls": 257,
+              "source_ticks": 6683761
+            },
+            "generations": 80
+          },
+          "lanes": {
+            "course": {
+              "calls": 80,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 1626993
+            },
+            "native": {
+              "calls": 80,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 9895874
+            },
+            "native_other": {
+              "calls": 560,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 7317883
+            },
+            "vm_current": {
+              "calls": 80,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 331519
+            },
+            "vm_exclusive": {
+              "calls": 80,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 536666
+            }
+          },
+          "native_residual_ticks": 82813,
+          "native_work": "d78708deb3a975fe64a53c630fd502ba1fc52819ad9ecdebe764b562c4842628",
+          "observer_operations": {
+            "current_updates": 160,
+            "drain_pairs": 80,
+            "queued_notify_clock_reads": 0,
+            "stage_updates": 560
+          },
+          "residual_ticks": {
+            "early": 139036,
+            "early_dispatch": 17728,
+            "late": 160251,
+            "late_dispatch": 729,
+            "native_other": 0,
+            "triggers": 79736,
+            "vm_current": 1609
+          },
+          "route_work": "3107136cc28684787beaf519817105184ee5085b9f70d4aeefd9f818db365436",
+          "stages": {
+            "goals": {
+              "calls": 80,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 1133
+            },
+            "jumper_begin": {
+              "calls": 80,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 111410
+            },
+            "jumper_end": {
+              "calls": 80,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 67711
+            },
+            "moody_begin": {
+              "calls": 80,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 110165
+            },
+            "moody_end": {
+              "calls": 80,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 84872
+            },
+            "rig": {
+              "calls": 80,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 14879
+            },
+            "triggers": {
+              "calls": 80,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 6927713
+            }
+          },
+          "vm": {
+            "after_wave_one": 0,
+            "drain_pauses": 0,
+            "drains": 80,
+            "early": {
+              "calls": 80,
+              "dispatch_ticks": 6701489,
+              "dispatches": 259,
+              "examined": 76275,
+              "no_dispatch": 0,
+              "no_source": 0,
+              "paused": 0,
+              "phase_ticks": 6847977,
+              "scan_ticks": 7452,
+              "scans": 339,
+              "source_calls": 257,
+              "source_ticks": 6683761
+            },
+            "early_and_late_source": 9,
+            "early_requested": 80,
+            "generations": 80,
+            "initial": 0,
+            "late": {
+              "calls": 80,
+              "dispatch_ticks": 163772,
+              "dispatches": 9,
+              "examined": 20025,
+              "no_dispatch": 71,
+              "no_source": 71,
+              "paused": 0,
+              "phase_ticks": 329910,
+              "scan_ticks": 5887,
+              "scans": 89,
+              "source_calls": 9,
+              "source_ticks": 163043
+            },
+            "late_incomplete_or_absent": 0,
+            "late_source_after_idle_early": 0,
+            "notified": 0,
+            "notify_ticks": 0,
+            "woken": 0
+          }
+        },
+        "15-17": {
+          "blocked": [],
+          "bounds": [
+            72000,
+            84000
+          ],
+          "completed": {
+            "drains": 240,
+            "extra_completed_passes": 0,
+            "resumed_phase_calls": 0
+          },
+          "frame_checks": [
+            "split_game",
+            "tick_span_game",
+            "completions_game",
+            "slice_count",
+            "split_gsc",
+            "tick_span_gsc",
+            "completions_gsc",
+            "split_entities",
+            "tick_span_entities",
+            "completions_entities",
+            "split_ai",
+            "tick_span_ai",
+            "completions_ai",
+            "split_game_post",
+            "tick_span_game_post",
+            "completions_game_post",
+            "A30_envelope",
+            "bucket_split",
+            "bucket_counts"
+          ],
+          "initially_empty": {
+            "early": {
+              "calls": 240,
+              "dispatch_ticks": 21004065,
+              "dispatches": 817,
+              "examined": 237825,
+              "no_dispatch": 0,
+              "no_source": 0,
+              "paused": 0,
+              "phase_ticks": 21412363,
+              "scan_ticks": 25087,
+              "scans": 1057,
+              "source_calls": 815,
+              "source_ticks": 20949461
+            },
+            "generations": 240
+          },
+          "lanes": {
+            "course": {
+              "calls": 240,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 4631448
+            },
+            "native": {
+              "calls": 240,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 30619389
+            },
+            "native_other": {
+              "calls": 1680,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 23791552
+            },
+            "vm_current": {
+              "calls": 240,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 787883
+            },
+            "vm_exclusive": {
+              "calls": 240,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 1182498
+            }
+          },
+          "native_residual_ticks": 226008,
+          "native_work": "5aeec040feadeca931da5af1011a3f13a302004639b0a145396613b5874cd514",
+          "observer_operations": {
+            "current_updates": 480,
+            "drain_pairs": 240,
+            "queued_notify_clock_reads": 0,
+            "stage_updates": 1680
+          },
+          "residual_ticks": {
+            "early": 383211,
+            "early_dispatch": 54604,
+            "late": 472028,
+            "late_dispatch": 1143,
+            "native_other": 0,
+            "triggers": 282039,
+            "vm_current": 4982
+          },
+          "route_work": "1d635f017084bc6e71b44e6208bbc4ad7aabb80fc1a952c2d6136e8dc07c54ef",
+          "stages": {
+            "goals": {
+              "calls": 240,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 4290
+            },
+            "jumper_begin": {
+              "calls": 240,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 389258
+            },
+            "jumper_end": {
+              "calls": 240,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 1090952
+            },
+            "moody_begin": {
+              "calls": 240,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 323229
+            },
+            "moody_end": {
+              "calls": 240,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 255757
+            },
+            "rig": {
+              "calls": 240,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 33664
+            },
+            "triggers": {
+              "calls": 240,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 21694402
+            }
+          },
+          "vm": {
+            "after_wave_one": 0,
+            "drain_pauses": 0,
+            "drains": 240,
+            "early": {
+              "calls": 240,
+              "dispatch_ticks": 21004065,
+              "dispatches": 817,
+              "examined": 237825,
+              "no_dispatch": 0,
+              "no_source": 0,
+              "paused": 0,
+              "phase_ticks": 21412363,
+              "scan_ticks": 25087,
+              "scans": 1057,
+              "source_calls": 815,
+              "source_ticks": 20949461
+            },
+            "early_and_late_source": 15,
+            "early_requested": 240,
+            "generations": 240,
+            "initial": 0,
+            "late": {
+              "calls": 240,
+              "dispatch_ticks": 295897,
+              "dispatches": 15,
+              "examined": 57375,
+              "no_dispatch": 225,
+              "no_source": 225,
+              "paused": 0,
+              "phase_ticks": 782901,
+              "scan_ticks": 14976,
+              "scans": 255,
+              "source_calls": 15,
+              "source_ticks": 294754
+            },
+            "late_incomplete_or_absent": 0,
+            "late_source_after_idle_early": 0,
+            "notified": 0,
+            "notify_ticks": 0,
+            "woken": 0
+          }
+        },
+        "16-17": {
+          "blocked": [],
+          "bounds": [
+            82000,
+            84000
+          ],
+          "completed": {
+            "drains": 40,
+            "extra_completed_passes": 0,
+            "resumed_phase_calls": 0
+          },
+          "frame_checks": [
+            "split_game",
+            "tick_span_game",
+            "completions_game",
+            "slice_count",
+            "split_gsc",
+            "tick_span_gsc",
+            "completions_gsc",
+            "split_entities",
+            "tick_span_entities",
+            "completions_entities",
+            "split_ai",
+            "tick_span_ai",
+            "completions_ai",
+            "split_game_post",
+            "tick_span_game_post",
+            "completions_game_post",
+            "nesting_gsc",
+            "A30_envelope"
+          ],
+          "initially_empty": {
+            "early": {
+              "calls": 40,
+              "dispatch_ticks": 3531278,
+              "dispatches": 142,
+              "examined": 40950,
+              "no_dispatch": 0,
+              "no_source": 0,
+              "paused": 0,
+              "phase_ticks": 3589639,
+              "scan_ticks": 3771,
+              "scans": 182,
+              "source_calls": 142,
+              "source_ticks": 3522491
+            },
+            "generations": 40
+          },
+          "lanes": {
+            "course": {
+              "calls": 40,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 723850
+            },
+            "native": {
+              "calls": 40,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 5241287
+            },
+            "native_other": {
+              "calls": 280,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 4221008
+            },
+            "vm_current": {
+              "calls": 40,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 98278
+            },
+            "vm_exclusive": {
+              "calls": 40,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 162031
+            }
+          },
+          "native_residual_ticks": 36120,
+          "native_work": "20bdad3b8cdcf827db8fc90dd600adac667432d4940d91ef81830282d3bdd923",
+          "observer_operations": {
+            "current_updates": 80,
+            "drain_pairs": 40,
+            "queued_notify_clock_reads": 0,
+            "stage_updates": 280
+          },
+          "residual_ticks": {
+            "early": 54590,
+            "early_dispatch": 8787,
+            "late": 73953,
+            "late_dispatch": 73,
+            "native_other": 0,
+            "triggers": 46906,
+            "vm_current": 1083
+          },
+          "route_work": "9b5a953e3fe565dc6d12dd68771c9101d844240200f9b4fb2915ddec8b63e50d",
+          "stages": {
+            "goals": {
+              "calls": 40,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 711
+            },
+            "jumper_begin": {
+              "calls": 40,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 69502
+            },
+            "jumper_end": {
+              "calls": 40,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 420182
+            },
+            "moody_begin": {
+              "calls": 40,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 49692
+            },
+            "moody_end": {
+              "calls": 40,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 43902
+            },
+            "rig": {
+              "calls": 40,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 474
+            },
+            "triggers": {
+              "calls": 40,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 3636545
+            }
+          },
+          "vm": {
+            "after_wave_one": 0,
+            "drain_pauses": 0,
+            "drains": 40,
+            "early": {
+              "calls": 40,
+              "dispatch_ticks": 3531278,
+              "dispatches": 142,
+              "examined": 40950,
+              "no_dispatch": 0,
+              "no_source": 0,
+              "paused": 0,
+              "phase_ticks": 3589639,
+              "scan_ticks": 3771,
+              "scans": 182,
+              "source_calls": 142,
+              "source_ticks": 3522491
+            },
+            "early_and_late_source": 1,
+            "early_requested": 40,
+            "generations": 40,
+            "initial": 0,
+            "late": {
+              "calls": 40,
+              "dispatch_ticks": 21411,
+              "dispatches": 1,
+              "examined": 9225,
+              "no_dispatch": 39,
+              "no_source": 39,
+              "paused": 0,
+              "phase_ticks": 97195,
+              "scan_ticks": 1831,
+              "scans": 41,
+              "source_calls": 1,
+              "source_ticks": 21338
+            },
+            "late_incomplete_or_absent": 0,
+            "late_source_after_idle_early": 0,
+            "notified": 0,
+            "notify_ticks": 0,
+            "woken": 0
+          }
+        },
+        "17-21": {
+          "blocked": [],
+          "bounds": [
+            90000,
+            96000
+          ],
+          "completed": {
+            "drains": 120,
+            "extra_completed_passes": 0,
+            "resumed_phase_calls": 0
+          },
+          "frame_checks": [
+            "split_game",
+            "tick_span_game",
+            "completions_game",
+            "slice_count",
+            "split_gsc",
+            "tick_span_gsc",
+            "completions_gsc",
+            "split_entities",
+            "tick_span_entities",
+            "completions_entities",
+            "split_ai",
+            "tick_span_ai",
+            "completions_ai",
+            "split_game_post",
+            "tick_span_game_post",
+            "completions_game_post",
+            "A30_envelope"
+          ],
+          "initially_empty": {
+            "early": {
+              "calls": 120,
+              "dispatch_ticks": 10317996,
+              "dispatches": 410,
+              "examined": 119780,
+              "no_dispatch": 0,
+              "no_source": 0,
+              "paused": 0,
+              "phase_ticks": 10522108,
+              "scan_ticks": 13508,
+              "scans": 530,
+              "source_calls": 410,
+              "source_ticks": 10291431
+            },
+            "generations": 120
+          },
+          "lanes": {
+            "course": {
+              "calls": 120,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 2710209
+            },
+            "native": {
+              "calls": 120,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 15765533
+            },
+            "native_other": {
+              "calls": 840,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 12039232
+            },
+            "vm_current": {
+              "calls": 120,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 408120
+            },
+            "vm_exclusive": {
+              "calls": 120,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 500326
+            }
+          },
+          "native_residual_ticks": 107646,
+          "native_work": "0bb89f6c574645beba1b3818457fb387f8b5cb7d76cc186975d7e63812e1ee5c",
+          "observer_operations": {
+            "current_updates": 240,
+            "drain_pairs": 120,
+            "queued_notify_clock_reads": 0,
+            "stage_updates": 840
+          },
+          "residual_ticks": {
+            "early": 190604,
+            "early_dispatch": 26565,
+            "late": 227658,
+            "late_dispatch": 492,
+            "native_other": 0,
+            "triggers": 137319,
+            "vm_current": 2638
+          },
+          "route_work": "f695926dff48c71c50768fe44844aa5deaa273e3df10f8f831a964276153cb64",
+          "stages": {
+            "goals": {
+              "calls": 120,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 2296
+            },
+            "jumper_begin": {
+              "calls": 120,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 208041
+            },
+            "jumper_end": {
+              "calls": 120,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 878007
+            },
+            "moody_begin": {
+              "calls": 120,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 159977
+            },
+            "moody_end": {
+              "calls": 120,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 124996
+            },
+            "rig": {
+              "calls": 120,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 6488
+            },
+            "triggers": {
+              "calls": 120,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 10659427
+            }
+          },
+          "vm": {
+            "after_wave_one": 0,
+            "drain_pauses": 0,
+            "drains": 120,
+            "early": {
+              "calls": 120,
+              "dispatch_ticks": 10317996,
+              "dispatches": 410,
+              "examined": 119780,
+              "no_dispatch": 0,
+              "no_source": 0,
+              "paused": 0,
+              "phase_ticks": 10522108,
+              "scan_ticks": 13508,
+              "scans": 530,
+              "source_calls": 410,
+              "source_ticks": 10291431
+            },
+            "early_and_late_source": 7,
+            "early_requested": 120,
+            "generations": 120,
+            "initial": 0,
+            "late": {
+              "calls": 120,
+              "dispatch_ticks": 170618,
+              "dispatches": 7,
+              "examined": 28702,
+              "no_dispatch": 113,
+              "no_source": 113,
+              "paused": 0,
+              "phase_ticks": 405482,
+              "scan_ticks": 7206,
+              "scans": 127,
+              "source_calls": 7,
+              "source_ticks": 170126
+            },
+            "late_incomplete_or_absent": 0,
+            "late_source_after_idle_early": 0,
+            "notified": 0,
+            "notify_ticks": 0,
+            "woken": 0
+          }
+        },
+        "3-24": {
+          "blocked": [
+            "A40_span_or_A35_route"
+          ],
+          "bounds": [
+            58000,
+            102000
+          ],
+          "frame_checks": [
+            "A35_ineligible",
+            "split_game",
+            "tick_span_game",
+            "completions_game",
+            "slice_count",
+            "split_gsc",
+            "tick_span_gsc",
+            "completions_gsc",
+            "split_entities",
+            "tick_span_entities",
+            "completions_entities",
+            "split_ai",
+            "tick_span_ai",
+            "completions_ai",
+            "split_game_post",
+            "tick_span_game_post",
+            "completions_game_post",
+            "A30_envelope",
+            "bucket_split",
+            "bucket_counts"
+          ]
+        },
+        "6-13": {
+          "blocked": [],
+          "bounds": [
+            62000,
+            64000
+          ],
+          "completed": {
+            "drains": 40,
+            "extra_completed_passes": 0,
+            "resumed_phase_calls": 0
+          },
+          "frame_checks": [
+            "split_game",
+            "tick_span_game",
+            "completions_game",
+            "slice_count",
+            "split_gsc",
+            "tick_span_gsc",
+            "completions_gsc",
+            "split_entities",
+            "tick_span_entities",
+            "completions_entities",
+            "split_ai",
+            "tick_span_ai",
+            "completions_ai",
+            "split_game_post",
+            "tick_span_game_post",
+            "completions_game_post",
+            "nesting_gsc",
+            "A30_envelope"
+          ],
+          "initially_empty": {
+            "early": {
+              "calls": 40,
+              "dispatch_ticks": 4922510,
+              "dispatches": 163,
+              "examined": 45675,
+              "no_dispatch": 0,
+              "no_source": 0,
+              "paused": 0,
+              "phase_ticks": 4994479,
+              "scan_ticks": 7207,
+              "scans": 203,
+              "source_calls": 163,
+              "source_ticks": 4911868
+            },
+            "generations": 40
+          },
+          "lanes": {
+            "course": {
+              "calls": 40,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 1137064
+            },
+            "native": {
+              "calls": 40,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 6668649
+            },
+            "native_other": {
+              "calls": 280,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 5233594
+            },
+            "vm_current": {
+              "calls": 40,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 121174
+            },
+            "vm_exclusive": {
+              "calls": 40,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 141572
+            }
+          },
+          "native_residual_ticks": 35245,
+          "native_work": "fed2371ca749ec6e7d6da0bd75ba5fe5ad428b506fe24b0c5e2488a3c5d78f18",
+          "observer_operations": {
+            "current_updates": 80,
+            "drain_pairs": 40,
+            "queued_notify_clock_reads": 0,
+            "stage_updates": 280
+          },
+          "residual_ticks": {
+            "early": 64762,
+            "early_dispatch": 10642,
+            "late": 69914,
+            "late_dispatch": 131,
+            "native_other": 0,
+            "triggers": 47629,
+            "vm_current": 571
+          },
+          "route_work": "131eb54b81c5c890bad8dcd8b7fbd7e589edb03d509f12c05997c21e0f11dd9c",
+          "stages": {
+            "goals": {
+              "calls": 40,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 616
+            },
+            "jumper_begin": {
+              "calls": 40,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 60214
+            },
+            "jumper_end": {
+              "calls": 40,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 29335
+            },
+            "moody_begin": {
+              "calls": 40,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 50659
+            },
+            "moody_end": {
+              "calls": 40,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 41358
+            },
+            "rig": {
+              "calls": 40,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 9304
+            },
+            "triggers": {
+              "calls": 40,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 5042108
+            }
+          },
+          "vm": {
+            "after_wave_one": 0,
+            "drain_pauses": 0,
+            "drains": 40,
+            "early": {
+              "calls": 40,
+              "dispatch_ticks": 4922510,
+              "dispatches": 163,
+              "examined": 45675,
+              "no_dispatch": 0,
+              "no_source": 0,
+              "paused": 0,
+              "phase_ticks": 4994479,
+              "scan_ticks": 7207,
+              "scans": 203,
+              "source_calls": 163,
+              "source_ticks": 4911868
+            },
+            "early_and_late_source": 2,
+            "early_requested": 40,
+            "generations": 40,
+            "initial": 0,
+            "late": {
+              "calls": 40,
+              "dispatch_ticks": 48738,
+              "dispatches": 2,
+              "examined": 9450,
+              "no_dispatch": 38,
+              "no_source": 38,
+              "paused": 0,
+              "phase_ticks": 120603,
+              "scan_ticks": 1951,
+              "scans": 42,
+              "source_calls": 2,
+              "source_ticks": 48607
+            },
+            "late_incomplete_or_absent": 0,
+            "late_source_after_idle_early": 0,
+            "notified": 0,
+            "notify_ticks": 0,
+            "woken": 0
+          }
+        }
+      },
+      "trace": "6da9c82fa34907724b69bfb6ea81c3c5bedf9fb6c41a6edc1e8e7213d84cb0b8"
+    },
+    {
+      "full_frame_claim": false,
+      "game_span": true,
+      "hz": 10000000,
+      "interval": "956274aba0d8153bfeb60b9f08bb1ce15e9e57147486081dacf15584d06d977b",
+      "measured": true,
+      "session": {
+        "blocked": [],
+        "completed": {
+          "drains": 2260,
+          "extra_completed_passes": 22,
+          "resumed_phase_calls": 0
+        },
+        "immediate": {
+          "calls": 0,
+          "clock_reads": 0,
+          "woken": 0
+        },
+        "initially_empty": {
+          "early": {
+            "calls": 2146,
+            "dispatch_ticks": 158665044,
+            "dispatches": 6289,
+            "examined": 1776733,
+            "no_dispatch": 0,
+            "no_source": 0,
+            "paused": 0,
+            "phase_ticks": 162539984,
+            "scan_ticks": 228205,
+            "scans": 8435,
+            "source_calls": 6273,
+            "source_ticks": 158210118
+          },
+          "generations": 2146
+        },
+        "lanes": {
+          "course": {
+            "calls": 2260,
+            "failed": 0,
+            "paused": 0,
+            "sum_ticks": 64512320
+          },
+          "native": {
+            "calls": 2260,
+            "failed": 0,
+            "paused": 0,
+            "sum_ticks": 275888432
+          },
+          "native_other": {
+            "calls": 15820,
+            "failed": 0,
+            "paused": 0,
+            "sum_ticks": 190176426
+          },
+          "vm_current": {
+            "calls": 2260,
+            "failed": 0,
+            "paused": 0,
+            "sum_ticks": 8097568
+          },
+          "vm_exclusive": {
+            "calls": 2260,
+            "failed": 0,
+            "paused": 0,
+            "sum_ticks": 11194848
+          }
+        },
+        "observer_operations": {
+          "current_updates": 4542,
+          "drain_pairs": 2260,
+          "queued_notify_clock_reads": 272,
+          "stage_updates": 15820,
+          "weight_hash_steps": 25270
+        },
+        "residual_ticks": {
+          "early": 3865383,
+          "early_dispatch": 473012,
+          "late": 4484732,
+          "late_dispatch": 10986,
+          "native_other": 0,
+          "triggers": 1831762,
+          "vm_current": 50711
+        },
+        "stages": {
+          "goals": {
+            "calls": 2260,
+            "failed": 0,
+            "paused": 0,
+            "sum_ticks": 826792
+          },
+          "jumper_begin": {
+            "calls": 2260,
+            "failed": 0,
+            "paused": 0,
+            "sum_ticks": 3729205
+          },
+          "jumper_end": {
+            "calls": 2260,
+            "failed": 0,
+            "paused": 0,
+            "sum_ticks": 10129242
+          },
+          "moody_begin": {
+            "calls": 2260,
+            "failed": 0,
+            "paused": 0,
+            "sum_ticks": 3211260
+          },
+          "moody_end": {
+            "calls": 2260,
+            "failed": 0,
+            "paused": 0,
+            "sum_ticks": 2508850
+          },
+          "rig": {
+            "calls": 2260,
+            "failed": 0,
+            "paused": 0,
+            "sum_ticks": 306479
+          },
+          "triggers": {
+            "calls": 2260,
+            "failed": 0,
+            "paused": 0,
+            "sum_ticks": 169464598
+          }
+        },
+        "vm": {
+          "after_wave_one": 22,
+          "drain_pauses": 0,
+          "drains": 2260,
+          "early": {
+            "calls": 2282,
+            "dispatch_ticks": 163498927,
+            "dispatches": 6535,
+            "examined": 1847714,
+            "no_dispatch": 22,
+            "no_source": 22,
+            "paused": 0,
+            "phase_ticks": 167599834,
+            "scan_ticks": 235524,
+            "scans": 8817,
+            "source_calls": 6517,
+            "source_ticks": 163025915
+          },
+          "early_and_late_source": 129,
+          "early_requested": 2282,
+          "generations": 2260,
+          "initial": 136,
+          "late": {
+            "calls": 2260,
+            "dispatch_ticks": 3394459,
+            "dispatches": 136,
+            "examined": 493857,
+            "no_dispatch": 2131,
+            "no_source": 2131,
+            "paused": 0,
+            "phase_ticks": 8046857,
+            "scan_ticks": 167666,
+            "scans": 2396,
+            "source_calls": 136,
+            "source_ticks": 3383473
+          },
+          "late_incomplete_or_absent": 0,
+          "late_source_after_idle_early": 0,
+          "notified": 136,
+          "notify_ticks": 33002,
+          "woken": 2
+        }
+      },
+      "spans_nonadditive": {
+        "15-16": {
+          "blocked": [],
+          "bounds": [
+            74000,
+            80000
+          ],
+          "completed": {
+            "drains": 120,
+            "extra_completed_passes": 0,
+            "resumed_phase_calls": 0
+          },
+          "frame_checks": [
+            "split_game",
+            "tick_span_game",
+            "completions_game",
+            "slice_count",
+            "split_gsc",
+            "tick_span_gsc",
+            "completions_gsc",
+            "split_entities",
+            "tick_span_entities",
+            "completions_entities",
+            "split_ai",
+            "tick_span_ai",
+            "completions_ai",
+            "split_game_post",
+            "tick_span_game_post",
+            "completions_game_post",
+            "A30_envelope",
+            "bucket_split",
+            "bucket_counts"
+          ],
+          "initially_empty": {
+            "early": {
+              "calls": 120,
+              "dispatch_ticks": 10777920,
+              "dispatches": 398,
+              "examined": 116550,
+              "no_dispatch": 0,
+              "no_source": 0,
+              "paused": 0,
+              "phase_ticks": 11032973,
+              "scan_ticks": 13215,
+              "scans": 518,
+              "source_calls": 396,
+              "source_ticks": 10747040
+            },
+            "generations": 120
+          },
+          "lanes": {
+            "course": {
+              "calls": 120,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 2795318
+            },
+            "native": {
+              "calls": 120,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 16363076
+            },
+            "native_other": {
+              "calls": 840,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 12170598
+            },
+            "vm_current": {
+              "calls": 120,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 514907
+            },
+            "vm_exclusive": {
+              "calls": 120,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 770184
+            }
+          },
+          "native_residual_ticks": 112069,
+          "native_work": "eaad5d0a8cf2ae7dffc9a8cf6089baa8d1a942acc8fb91ccfd08015639ca13c4",
+          "observer_operations": {
+            "current_updates": 240,
+            "drain_pairs": 120,
+            "queued_notify_clock_reads": 0,
+            "stage_updates": 840
+          },
+          "residual_ticks": {
+            "early": 241838,
+            "early_dispatch": 30880,
+            "late": 271735,
+            "late_dispatch": 1027,
+            "native_other": 0,
+            "triggers": 184972,
+            "vm_current": 3261
+          },
+          "route_work": "6355302c2b7eeec38823bafd55211afa972ccfcccd3c5c85564792e16ea59684",
+          "stages": {
+            "goals": {
+              "calls": 120,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 2184
+            },
+            "jumper_begin": {
+              "calls": 120,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 215263
+            },
+            "jumper_end": {
+              "calls": 120,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 412030
+            },
+            "moody_begin": {
+              "calls": 120,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 165224
+            },
+            "moody_end": {
+              "calls": 120,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 133403
+            },
+            "rig": {
+              "calls": 120,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 24549
+            },
+            "triggers": {
+              "calls": 120,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 11217945
+            }
+          },
+          "vm": {
+            "after_wave_one": 0,
+            "drain_pauses": 0,
+            "drains": 120,
+            "early": {
+              "calls": 120,
+              "dispatch_ticks": 10777920,
+              "dispatches": 398,
+              "examined": 116550,
+              "no_dispatch": 0,
+              "no_source": 0,
+              "paused": 0,
+              "phase_ticks": 11032973,
+              "scan_ticks": 13215,
+              "scans": 518,
+              "source_calls": 396,
+              "source_ticks": 10747040
+            },
+            "early_and_late_source": 10,
+            "early_requested": 120,
+            "generations": 120,
+            "initial": 0,
+            "late": {
+              "calls": 120,
+              "dispatch_ticks": 228959,
+              "dispatches": 10,
+              "examined": 29250,
+              "no_dispatch": 110,
+              "no_source": 110,
+              "paused": 0,
+              "phase_ticks": 511646,
+              "scan_ticks": 10952,
+              "scans": 130,
+              "source_calls": 10,
+              "source_ticks": 227932
+            },
+            "late_incomplete_or_absent": 0,
+            "late_source_after_idle_early": 0,
+            "notified": 0,
+            "notify_ticks": 0,
+            "woken": 0
+          }
+        },
+        "15-17": {
+          "blocked": [],
+          "bounds": [
+            74000,
+            88000
+          ],
+          "completed": {
+            "drains": 280,
+            "extra_completed_passes": 0,
+            "resumed_phase_calls": 0
+          },
+          "frame_checks": [
+            "split_game",
+            "tick_span_game",
+            "completions_game",
+            "slice_count",
+            "split_gsc",
+            "tick_span_gsc",
+            "completions_gsc",
+            "split_entities",
+            "tick_span_entities",
+            "completions_entities",
+            "split_ai",
+            "tick_span_ai",
+            "completions_ai",
+            "split_game_post",
+            "tick_span_game_post",
+            "completions_game_post",
+            "A30_envelope",
+            "bucket_split",
+            "bucket_counts"
+          ],
+          "initially_empty": {
+            "early": {
+              "calls": 280,
+              "dispatch_ticks": 26787801,
+              "dispatches": 974,
+              "examined": 282160,
+              "no_dispatch": 0,
+              "no_source": 0,
+              "paused": 0,
+              "phase_ticks": 27351327,
+              "scan_ticks": 32827,
+              "scans": 1254,
+              "source_calls": 970,
+              "source_ticks": 26718298
+            },
+            "generations": 280
+          },
+          "lanes": {
+            "course": {
+              "calls": 280,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 6191240
+            },
+            "native": {
+              "calls": 280,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 39798535
+            },
+            "native_other": {
+              "calls": 1960,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 30521548
+            },
+            "vm_current": {
+              "calls": 280,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 1109629
+            },
+            "vm_exclusive": {
+              "calls": 280,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 1711800
+            }
+          },
+          "native_residual_ticks": 264318,
+          "native_work": "b370b93318091f00231047a7184b7c0f38797f51b7e9fa1ab1f4cfefbe9e933b",
+          "observer_operations": {
+            "current_updates": 560,
+            "drain_pairs": 280,
+            "queued_notify_clock_reads": 0,
+            "stage_updates": 1960
+          },
+          "residual_ticks": {
+            "early": 530699,
+            "early_dispatch": 69503,
+            "late": 635438,
+            "late_dispatch": 1706,
+            "native_other": 0,
+            "triggers": 385023,
+            "vm_current": 7181
+          },
+          "route_work": "513e44a3a10e6bd10078cb550f05c9f22959af12ba6a6776526923afc534944f",
+          "stages": {
+            "goals": {
+              "calls": 280,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 5044
+            },
+            "jumper_begin": {
+              "calls": 280,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 521388
+            },
+            "jumper_end": {
+              "calls": 280,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 1508717
+            },
+            "moody_begin": {
+              "calls": 280,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 401236
+            },
+            "moody_end": {
+              "calls": 280,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 310900
+            },
+            "rig": {
+              "calls": 280,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 37913
+            },
+            "triggers": {
+              "calls": 280,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 27736350
+            }
+          },
+          "vm": {
+            "after_wave_one": 0,
+            "drain_pauses": 0,
+            "drains": 280,
+            "early": {
+              "calls": 280,
+              "dispatch_ticks": 26787801,
+              "dispatches": 974,
+              "examined": 282160,
+              "no_dispatch": 0,
+              "no_source": 0,
+              "paused": 0,
+              "phase_ticks": 27351327,
+              "scan_ticks": 32827,
+              "scans": 1254,
+              "source_calls": 970,
+              "source_ticks": 26718298
+            },
+            "early_and_late_source": 19,
+            "early_requested": 280,
+            "generations": 280,
+            "initial": 0,
+            "late": {
+              "calls": 280,
+              "dispatch_ticks": 443806,
+              "dispatches": 19,
+              "examined": 67278,
+              "no_dispatch": 261,
+              "no_source": 261,
+              "paused": 0,
+              "phase_ticks": 1102448,
+              "scan_ticks": 23204,
+              "scans": 299,
+              "source_calls": 19,
+              "source_ticks": 442100
+            },
+            "late_incomplete_or_absent": 0,
+            "late_source_after_idle_early": 0,
+            "notified": 0,
+            "notify_ticks": 0,
+            "woken": 0
+          }
+        },
+        "16-17": {
+          "blocked": [],
+          "bounds": [
+            84000,
+            88000
+          ],
+          "completed": {
+            "drains": 80,
+            "extra_completed_passes": 0,
+            "resumed_phase_calls": 0
+          },
+          "frame_checks": [
+            "split_game",
+            "tick_span_game",
+            "completions_game",
+            "slice_count",
+            "split_gsc",
+            "tick_span_gsc",
+            "completions_gsc",
+            "split_entities",
+            "tick_span_entities",
+            "completions_entities",
+            "split_ai",
+            "tick_span_ai",
+            "completions_ai",
+            "split_game_post",
+            "tick_span_game_post",
+            "completions_game_post",
+            "nesting_gsc",
+            "A30_envelope"
+          ],
+          "initially_empty": {
+            "early": {
+              "calls": 80,
+              "dispatch_ticks": 8363882,
+              "dispatches": 291,
+              "examined": 83485,
+              "no_dispatch": 0,
+              "no_source": 0,
+              "paused": 0,
+              "phase_ticks": 8521895,
+              "scan_ticks": 9170,
+              "scans": 371,
+              "source_calls": 289,
+              "source_ticks": 8345329
+            },
+            "generations": 80
+          },
+          "lanes": {
+            "course": {
+              "calls": 80,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 1760621
+            },
+            "native": {
+              "calls": 80,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 12434735
+            },
+            "native_other": {
+              "calls": 560,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 9712978
+            },
+            "vm_current": {
+              "calls": 80,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 312111
+            },
+            "vm_exclusive": {
+              "calls": 80,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 572440
+            }
+          },
+          "native_residual_ticks": 76585,
+          "native_work": "7341f70197e27ba892bb4829983fd9f00544ccd616b4f7b348d675b081cc6076",
+          "observer_operations": {
+            "current_updates": 160,
+            "drain_pairs": 80,
+            "queued_notify_clock_reads": 0,
+            "stage_updates": 560
+          },
+          "residual_ticks": {
+            "early": 148843,
+            "early_dispatch": 18553,
+            "late": 192903,
+            "late_dispatch": 349,
+            "native_other": 0,
+            "triggers": 109313,
+            "vm_current": 2442
+          },
+          "route_work": "314489208379f12c1126be12c298297e4138f6843a77d417a9abb5ae76c01711",
+          "stages": {
+            "goals": {
+              "calls": 80,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 1482
+            },
+            "jumper_begin": {
+              "calls": 80,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 154371
+            },
+            "jumper_end": {
+              "calls": 80,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 717123
+            },
+            "moody_begin": {
+              "calls": 80,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 117370
+            },
+            "moody_end": {
+              "calls": 80,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 89535
+            },
+            "rig": {
+              "calls": 80,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 1889
+            },
+            "triggers": {
+              "calls": 80,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 8631208
+            }
+          },
+          "vm": {
+            "after_wave_one": 0,
+            "drain_pauses": 0,
+            "drains": 80,
+            "early": {
+              "calls": 80,
+              "dispatch_ticks": 8363882,
+              "dispatches": 291,
+              "examined": 83485,
+              "no_dispatch": 0,
+              "no_source": 0,
+              "paused": 0,
+              "phase_ticks": 8521895,
+              "scan_ticks": 9170,
+              "scans": 371,
+              "source_calls": 289,
+              "source_ticks": 8345329
+            },
+            "early_and_late_source": 5,
+            "early_requested": 80,
+            "generations": 80,
+            "initial": 0,
+            "late": {
+              "calls": 80,
+              "dispatch_ticks": 109770,
+              "dispatches": 5,
+              "examined": 19128,
+              "no_dispatch": 75,
+              "no_source": 75,
+              "paused": 0,
+              "phase_ticks": 309669,
+              "scan_ticks": 6996,
+              "scans": 85,
+              "source_calls": 5,
+              "source_ticks": 109421
+            },
+            "late_incomplete_or_absent": 0,
+            "late_source_after_idle_early": 0,
+            "notified": 0,
+            "notify_ticks": 0,
+            "woken": 0
+          }
+        },
+        "17-21": {
+          "blocked": [],
+          "bounds": [
+            94000,
+            100000
+          ],
+          "completed": {
+            "drains": 120,
+            "extra_completed_passes": 0,
+            "resumed_phase_calls": 0
+          },
+          "frame_checks": [
+            "split_game",
+            "tick_span_game",
+            "completions_game",
+            "slice_count",
+            "split_gsc",
+            "tick_span_gsc",
+            "completions_gsc",
+            "split_entities",
+            "tick_span_entities",
+            "completions_entities",
+            "split_ai",
+            "tick_span_ai",
+            "completions_ai",
+            "split_game_post",
+            "tick_span_game_post",
+            "completions_game_post",
+            "A30_envelope",
+            "bucket_split",
+            "bucket_counts"
+          ],
+          "initially_empty": {
+            "early": {
+              "calls": 120,
+              "dispatch_ticks": 11369064,
+              "dispatches": 420,
+              "examined": 122393,
+              "no_dispatch": 0,
+              "no_source": 0,
+              "paused": 0,
+              "phase_ticks": 11620415,
+              "scan_ticks": 17075,
+              "scans": 540,
+              "source_calls": 418,
+              "source_ticks": 11337297
+            },
+            "generations": 120
+          },
+          "lanes": {
+            "course": {
+              "calls": 120,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 3175916
+            },
+            "native": {
+              "calls": 120,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 17864331
+            },
+            "native_other": {
+              "calls": 840,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 13371701
+            },
+            "vm_current": {
+              "calls": 120,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 412763
+            },
+            "vm_exclusive": {
+              "calls": 120,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 782494
+            }
+          },
+          "native_residual_ticks": 121457,
+          "native_work": "4169088c79769311c32a84935c7af86a6db24255d363ffa2bb49acacf0203d3c",
+          "observer_operations": {
+            "current_updates": 240,
+            "drain_pairs": 120,
+            "queued_notify_clock_reads": 0,
+            "stage_updates": 840
+          },
+          "residual_ticks": {
+            "early": 234276,
+            "early_dispatch": 31767,
+            "late": 264475,
+            "late_dispatch": 364,
+            "native_other": 0,
+            "triggers": 161250,
+            "vm_current": 2787
+          },
+          "route_work": "5720e48733752d08932cd80c4dac214d15535087d41d730e4493019e87c163c8",
+          "stages": {
+            "goals": {
+              "calls": 120,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 2202
+            },
+            "jumper_begin": {
+              "calls": 120,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 225937
+            },
+            "jumper_end": {
+              "calls": 120,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 1034492
+            },
+            "moody_begin": {
+              "calls": 120,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 183116
+            },
+            "moody_end": {
+              "calls": 120,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 135699
+            },
+            "rig": {
+              "calls": 120,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 8590
+            },
+            "triggers": {
+              "calls": 120,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 11781665
+            }
+          },
+          "vm": {
+            "after_wave_one": 0,
+            "drain_pauses": 0,
+            "drains": 120,
+            "early": {
+              "calls": 120,
+              "dispatch_ticks": 11369064,
+              "dispatches": 420,
+              "examined": 122393,
+              "no_dispatch": 0,
+              "no_source": 0,
+              "paused": 0,
+              "phase_ticks": 11620415,
+              "scan_ticks": 17075,
+              "scans": 540,
+              "source_calls": 418,
+              "source_ticks": 11337297
+            },
+            "early_and_late_source": 5,
+            "early_requested": 120,
+            "generations": 120,
+            "initial": 0,
+            "late": {
+              "calls": 120,
+              "dispatch_ticks": 136491,
+              "dispatches": 5,
+              "examined": 28358,
+              "no_dispatch": 115,
+              "no_source": 115,
+              "paused": 0,
+              "phase_ticks": 409976,
+              "scan_ticks": 9010,
+              "scans": 125,
+              "source_calls": 5,
+              "source_ticks": 136127
+            },
+            "late_incomplete_or_absent": 0,
+            "late_source_after_idle_early": 0,
+            "notified": 0,
+            "notify_ticks": 0,
+            "woken": 0
+          }
+        },
+        "3-24": {
+          "blocked": [
+            "A40_span_or_A35_route"
+          ],
+          "bounds": [
+            62000,
+            104000
+          ],
+          "frame_checks": [
+            "A35_ineligible",
+            "split_game",
+            "tick_span_game",
+            "completions_game",
+            "slice_count",
+            "split_gsc",
+            "tick_span_gsc",
+            "completions_gsc",
+            "split_entities",
+            "tick_span_entities",
+            "completions_entities",
+            "split_ai",
+            "tick_span_ai",
+            "completions_ai",
+            "split_game_post",
+            "tick_span_game_post",
+            "completions_game_post",
+            "A30_envelope",
+            "bucket_split",
+            "bucket_counts"
+          ]
+        },
+        "6-13": {
+          "blocked": [],
+          "bounds": [
+            66000,
+            68000
+          ],
+          "completed": {
+            "drains": 40,
+            "extra_completed_passes": 0,
+            "resumed_phase_calls": 0
+          },
+          "frame_checks": [
+            "split_game",
+            "tick_span_game",
+            "completions_game",
+            "slice_count",
+            "split_gsc",
+            "tick_span_gsc",
+            "completions_gsc",
+            "split_entities",
+            "tick_span_entities",
+            "completions_entities",
+            "split_ai",
+            "tick_span_ai",
+            "completions_ai",
+            "split_game_post",
+            "tick_span_game_post",
+            "completions_game_post",
+            "nesting_gsc",
+            "A30_envelope",
+            "bucket_split",
+            "bucket_counts"
+          ],
+          "initially_empty": {
+            "early": {
+              "calls": 40,
+              "dispatch_ticks": 5373489,
+              "dispatches": 164,
+              "examined": 45900,
+              "no_dispatch": 0,
+              "no_source": 0,
+              "paused": 0,
+              "phase_ticks": 5440771,
+              "scan_ticks": 6195,
+              "scans": 204,
+              "source_calls": 164,
+              "source_ticks": 5362848
+            },
+            "generations": 40
+          },
+          "lanes": {
+            "course": {
+              "calls": 40,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 1298200
+            },
+            "native": {
+              "calls": 40,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 7346598
+            },
+            "native_other": {
+              "calls": 280,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 5714163
+            },
+            "vm_current": {
+              "calls": 40,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 139712
+            },
+            "vm_exclusive": {
+              "calls": 40,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 158939
+            }
+          },
+          "native_residual_ticks": 35584,
+          "native_work": "11f08341a72e4a14fe5df1ce40c5f400661cd593046d4b5830808231b685988a",
+          "observer_operations": {
+            "current_updates": 80,
+            "drain_pairs": 40,
+            "queued_notify_clock_reads": 0,
+            "stage_updates": 280
+          },
+          "residual_ticks": {
+            "early": 61087,
+            "early_dispatch": 10641,
+            "late": 89532,
+            "late_dispatch": 109,
+            "native_other": 0,
+            "triggers": 68808,
+            "vm_current": 1250
+          },
+          "route_work": "760fd4eacf77401101eed0d76f2b3972a8351b85bbcc4c1ecdedbd8d68a9a401",
+          "stages": {
+            "goals": {
+              "calls": 40,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 712
+            },
+            "jumper_begin": {
+              "calls": 40,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 68577
+            },
+            "jumper_end": {
+              "calls": 40,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 30013
+            },
+            "moody_begin": {
+              "calls": 40,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 51465
+            },
+            "moody_end": {
+              "calls": 40,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 42143
+            },
+            "rig": {
+              "calls": 40,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 11674
+            },
+            "triggers": {
+              "calls": 40,
+              "failed": 0,
+              "paused": 0,
+              "sum_ticks": 5509579
+            }
+          },
+          "vm": {
+            "after_wave_one": 0,
+            "drain_pauses": 0,
+            "drains": 40,
+            "early": {
+              "calls": 40,
+              "dispatch_ticks": 5373489,
+              "dispatches": 164,
+              "examined": 45900,
+              "no_dispatch": 0,
+              "no_source": 0,
+              "paused": 0,
+              "phase_ticks": 5440771,
+              "scan_ticks": 6195,
+              "scans": 204,
+              "source_calls": 164,
+              "source_ticks": 5362848
+            },
+            "early_and_late_source": 2,
+            "early_requested": 40,
+            "generations": 40,
+            "initial": 0,
+            "late": {
+              "calls": 40,
+              "dispatch_ticks": 46036,
+              "dispatches": 2,
+              "examined": 9450,
+              "no_dispatch": 38,
+              "no_source": 38,
+              "paused": 0,
+              "phase_ticks": 138462,
+              "scan_ticks": 2894,
+              "scans": 42,
+              "source_calls": 2,
+              "source_ticks": 45927
+            },
+            "late_incomplete_or_absent": 0,
+            "late_source_after_idle_early": 0,
+            "notified": 0,
+            "notify_ticks": 0,
+            "woken": 0
+          }
+        }
+      },
+      "trace": "4c73d03079c723ce419253d7cd430facfead9a709fd537e8102aecb64f3280ee"
+    }
+  ]
+}
