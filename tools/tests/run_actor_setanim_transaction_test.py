@@ -19,7 +19,7 @@ from run_native_game_runtime import measure, windows_api, require_x86, git_outpu
 ROOT, HOST = base.ROOT, base.HOST
 
 
-def build_command(directory, timing=False, profiling=False, asan=False, detail=False):
+def build_command(directory, timing=False, profiling=False, asan=False, detail=False, standalone=False):
     if profiling and not timing:
         raise ValueError("profiling requires timing=True (operation counters disabled)")
     if detail and not (profiling and timing):
@@ -129,6 +129,20 @@ def build_command(directory, timing=False, profiling=False, asan=False, detail=F
     if stripped != original_core:
         raise ValueError("Core profiling reverse body is not exactly production")
     fragments[core_name] = instrumented
+    if standalone:
+        # This fixture does not export the Look functions supplied by its consumers.
+        look_path = HOST / "g_cod1_actor_look_host.inc"
+        look = look_path.read_text(encoding="utf-8")
+        start = look.index("static int ActorLookBinding(")
+        end = base.function(look, "static int ActorLookCommandPreservesNamed(")
+        bundle = look[start:look.index(end, start) + len(end)]
+        for name in ("ActorLookBinding", "ActorLookApply", "ActorLookStateOnlyProposal",
+                     "ActorLookNodeCommandProposal", "ActorLookCommandPreservesNamed"):
+            signature = "static int " + name + "("
+            if bundle.count(signature) != 1 or base.function(bundle, signature) != base.function(look, signature):
+                raise ValueError("Look body extraction changed: " + name)
+        fragments["setanim_look.inc"] = bundle
+        command.insert(1, "/DSETANIM_STANDALONE_LOOK=1")
     for name, body in fragments.items():
         with (directory / name).open("x", encoding="utf-8") as destination: destination.write(body)
     command[command.index(str(ROOT / "tools/tests/actor_eye_query_test.c"))] = str(ROOT / "tools/tests/actor_setanim_transaction_test.c")
@@ -144,6 +158,7 @@ def build_command(directory, timing=False, profiling=False, asan=False, detail=F
     digest = lambda value: hashlib.sha256(value.encode("utf-8")).hexdigest()
     sources = [*paths.values(), ROOT / "tools/tests/actor_setanim_transaction_test.c",
                ROOT / "tools/tests/actor_setanim_profile.h", Path(__file__)]
+    if standalone: sources.extend((look_path, ROOT / "src/game/bg_cod1_actor_look14.h"))
     compiler = Path(shutil.which(command[0]) or command[0])
     identity = {"configuration": "profiled" if profiling else "quiet" if timing else "counted",
         "sources": [{"path": str(p.relative_to(ROOT)), "sha256": hashlib.sha256(p.read_bytes()).hexdigest()} for p in sources],
@@ -209,7 +224,7 @@ def main():
         directory.mkdir(parents=True, exist_ok=True)
         report = {"status": "running", "steps": [], "resource_inputs": []}; api = windows_api()
         try:
-            compiled = measure(build_command(directory, args.timing, args.profiling, args.asan, args.detail), directory, "compile", api); report["steps"].append(compiled)
+            compiled = measure(build_command(directory, args.timing, args.profiling, args.asan, args.detail, standalone=True), directory, "compile", api); report["steps"].append(compiled)
             if compiled["exit_code"]: raise RuntimeError("Compilation failed; see retained compiler logs")
             exe = directory / "actor-setanim-transaction.exe"; require_x86(exe)
             report["binary_sha256"] = hashlib.sha256(exe.read_bytes()).hexdigest()

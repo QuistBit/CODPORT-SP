@@ -1,0 +1,159 @@
+{
+  "A61": {
+    "artifacts": {
+      "bytes": 3789,
+      "sha256": "71c8b5341e81b691247a74ad298ba95bf9e8cdbdd7cc71edd2b97e1cc8654124"
+    },
+    "checkpoint": {
+      "bytes": 937629,
+      "sha256": "eb9ea9d30b4980f021ac32e268afa8a2a9c200451f5bf600f9b6231e8cc5fe43"
+    },
+    "commit": "b637d49dbcb15d2fd7a03fca0d971862bd025a2f",
+    "control": {
+      "bytes": 1650,
+      "sha256": "3845bc4338032084b620a2126087bb166913c46b9a3dd024360bc353899be601"
+    },
+    "counter": {
+      "bytes": 2301,
+      "sha256": "0e53199d310bfa1bc9e06799219f48836cb4211460df5b0d18b15fd0d0feba59"
+    },
+    "files": {
+      "README.md": {
+        "bytes": 5017,
+        "sha256": "d51b7aaf43834e69ef9f05c43e1b9c4d700e30cca7060decc93238aff3f0a155"
+      },
+      "cases.c": {
+        "bytes": 5036,
+        "sha256": "cd40d6313ed629ba56adf8a463079550df5c3df41c7a66c5182f7da8e3788eac"
+      },
+      "pins.json": {
+        "bytes": 735,
+        "sha256": "482fd23487825afeeb456bbfb193c8ee96ead63b7bc4ba30345381e5225c5696"
+      },
+      "run.py": {
+        "bytes": 1363,
+        "sha256": "8b1419e913671f1ded935be7623395106d1ee739f395f65131ebce4e68203f95"
+      },
+      "stage.py": {
+        "bytes": 4029,
+        "sha256": "3ddb7a00b28b3a34593995971b0292058425c756b5bfde348b60da997162ef0b"
+      },
+      "verify.py": {
+        "bytes": 2741,
+        "sha256": "fe37b44d41c49d913b5d9d83671be9c6909934c770a35be3a408eb0336e59e8a"
+      }
+    },
+    "rows": [
+      "initial time=1000 tree=950 pose=950 rev=2 frame=2 traces=0 writes=0 282=0/0/0/0/0 284=0/0/0/0/0 166=0.25",
+      "early time=1000 tree=950 pose=1000 rev=3 frame=2 traces=0 writes=3 282=0/0/0.000700000033/0.5/0 284=0/0/0.000700000033/0.5/0 166=0.25",
+      "begin time=1000 tree=1000 pose=1000 rev=4 frame=3 traces=0 writes=3 282=0/0/0.5/0.5/0 284=0/0/0.5/0.5/0 166=0.25",
+      "step time=1000 tree=1000 pose=1000 rev=5 frame=3 traces=0 writes=3 282=0/0/0.5/0.5/0 284=0/0/0.5/0.5/0 166=0.075000003",
+      "frame1 time=1000 tree=1000 pose=1000 rev=5 frame=3 traces=0 writes=0 282=0/0/0.5/0.5/0 284=0/0/0.5/0.5/0 166=0.075000003",
+      "early time=1050 tree=1000 pose=1000 rev=6 frame=3 traces=0 writes=3 282=0/0/0.5/0.5/0 284=0/0/0.5/0.5/0 166=0.075000003",
+      "begin time=1050 tree=1050 pose=1000 rev=7 frame=4 traces=0 writes=3 282=0/0/0.5/0.5/0 284=0/0/0.5/0.5/0 166=0.075000003",
+      "step time=1050 tree=1050 pose=1000 rev=8 frame=4 traces=0 writes=3 282=0/0/0.5/0.5/0 284=0/0/0.5/0.5/0 166=0.150000006",
+      "refused time=1050 tree=1050 pose=1000 rev=8 frame=4 traces=6 writes=3 282=0/0/0.5/0.5/0 284=0/0/0.5/0.5/0 166=0.150000006",
+      "frame2 time=1050 tree=1050 pose=1050 rev=9 frame=4 traces=12 writes=3 282=0/0/0.5/1/0 284=0/0/0.5/0/0 166=0.150000006"
+    ],
+    "verification": {
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 14,
+        "sha256": "238fff1e502b0f606891bf90936e1ab3b562fa3af224e9079e4d215193fc4584"
+      }
+    }
+  },
+  "X64": {
+    "commit": "c5ccb615540cb4cfc4ada543219501e5a7b8468d",
+    "files": {
+      "README.md": {
+        "bytes": 5788,
+        "sha256": "dc0ca0fcc92f4bbda549cf8dc79dea5f2fc066e2391accb02146a837f87ea7db"
+      },
+      "baseline.py": {
+        "bytes": 603,
+        "sha256": "19a428e001d780fc00012794a2419c5bcab2298bf951280bff864364041f3f03"
+      },
+      "eye.patch": {
+        "bytes": 7458,
+        "sha256": "d28ebedc00c7c69156a7aea9ce0da05e84c15ecfa95bd49fa45df65dc3e3fbef"
+      },
+      "phase.py": {
+        "bytes": 1030,
+        "sha256": "d3f4e5d210235ff90e865f7c679adbb69269a46f2ce4beed142c86e9ae8e98c8"
+      },
+      "prepare.py": {
+        "bytes": 2025,
+        "sha256": "4ab3891b567a79503e622201182829ecd4d6e6ec6471b46f8ddf09e9318c2de6"
+      },
+      "receipt.json": {
+        "bytes": 952,
+        "sha256": "a49186da1afb42f6a11937da0f438b7ecfe8e7f5617340442295d4278ef48f67"
+      },
+      "verify.py": {
+        "bytes": 4395,
+        "sha256": "c3b2b644ed367f7b023561efcb5f12dcc6d3ae2109aa61d6df937a28be6d1db7"
+      }
+    },
+    "receipt": {
+      "changes": [
+        "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+        "tools/tests/actor_setanim_transaction_test.c",
+        "tools/tests/run_actor_look_phase_test.py",
+        "tools/tests/run_actor_setanim_transaction_test.py"
+      ],
+      "composition": "5c6ce662ef124baaa039a27dacb669b1e20272814c0fc9019e4d22807dfac599",
+      "current_eye": {
+        "body_count": 37,
+        "compile": 0,
+        "core": "572d475db882e5273f86d27d247f8e2c156ddf5d3c65a9d43855708339062ea8",
+        "failure_line": 52,
+        "functional": 1
+      },
+      "current_phase": "572d475db882e5273f86d27d247f8e2c156ddf5d3c65a9d43855708339062ea8",
+      "eye_patch": "d28ebedc00c7c69156a7aea9ce0da05e84c15ecfa95bd49fa45df65dc3e3fbef",
+      "legacy_phase": "59adfa4ef34aaa4c8240c922acbcb02b3102897a5d3e6c417bc999bbfa0366a6",
+      "previous_eye": {
+        "body_count": 37,
+        "compile": 0,
+        "core": "f0cac3ea9458fc5dcf4c78845551e99e2fdf8f43d907aefdcaae3fe1162dbe6b",
+        "failure_line": 52,
+        "functional": 1
+      }
+    },
+    "verification": {
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 978,
+        "sha256": "2321659d7967d06518dc30d4bdf5b16fab7b33a513ba7de98326c4f9213da2ac"
+      }
+    }
+  },
+  "X65": {
+    "commit": "80409e957d482e6fc290198af9b74b349c89e1ff",
+    "files": {
+      "README.md": {
+        "bytes": 8849,
+        "sha256": "15f8d50d35324aa5dff014d5d56100d0223f33bec09359813bc88c990e26176b"
+      },
+      "sources.json": {
+        "bytes": 3831,
+        "sha256": "4759f64fbcee1d0d9e767456196fd12a9ef57a10ca06ed698f0c1f6b80fdf74b"
+      },
+      "verify.py": {
+        "bytes": 4871,
+        "sha256": "7b069fcb13febdf6a73c5afebda7c1249b7c7779c18b3418e28993bbae322eaf"
+      }
+    }
+  },
+  "eye_benchmark_passed": false,
+  "phase_compilation_only": true
+}

@@ -177,13 +177,19 @@ static int ActorGenericMutate(C1GARecord *r,void *q){if(!cod1GenericOperation.co
 #include "setanim_ActorXAnimFinishSpecialized.inc"
 #undef ActorXAnimFinishSpecialized
 static int ActorXAnimFinishSpecialized(C1ActorXAnimCommand *c,int face,unsigned map[2][25]){int ok;SAP_ENTER(SAP_COMMIT);ok=SAOriginalFinish(c,face,map);SAP_LEAVE(SAP_COMMIT);if(ok)SACOUNT(specializedCommits,1);return ok;}
+#ifdef SETANIM_STANDALONE_LOOK
+#include "../../src/game/bg_cod1_actor_look14.h"
+#include "setanim_look.inc"
+/* ActorFaceClockSelected and ActorPhaseCommandBegin both reject this lane. */
+static int ActorFaceFrameClosure(const C1GARecord*r){(void)r;abort();return 0;}
+#endif
 #define ActorGenericTransactionCore SAOriginalCore
 #include "setanim_ActorGenericTransactionCore.inc"
 #undef ActorGenericTransactionCore
 static int ActorGenericTransactionCore(const GscEntityRef *ref,uint64_t runtime,uint64_t catalog,int now,
  const void *borrowed,size_t bytes,char *error,size_t cap,int(*current)(void*),void *ctx,
- int(*mutate)(C1GARecord*,void*),void *user){int ok;SAD_ENTER(SAD_RESIDUAL);
-    ok=SAOriginalCore(ref,runtime,catalog,now,borrowed,bytes,error,cap,current,ctx,mutate,user);
+ int(*mutate)(C1GARecord*,void*),void *user,int vmAnimationCommand){int ok;SAD_ENTER(SAD_RESIDUAL);
+    ok=SAOriginalCore(ref,runtime,catalog,now,borrowed,bytes,error,cap,current,ctx,mutate,user,vmAnimationCommand);
     SAD_LEAVE(SAD_RESIDUAL);return ok;}
 #include "setanim_ActorGenericTransaction.inc"
 #include "setanim_ActorGenericInvoke.inc"

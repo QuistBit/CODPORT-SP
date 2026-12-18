@@ -93,7 +93,9 @@ static int ActorProneRun(const GscActorAnimationRequest*input,const GscEntityRef
  }
  if(!ActorProneMath(&v,frame,&query)||(query&&!ActorProneGround(m,&v,query==2))||!ActorProneFence(m))goto done;
  if(v.update||v.weightsChanged){
-  if(!ActorGenericTransactionCore(&ref,v.q.runtime_identity,v.q.catalog_identity,now,borrowed,bytes,error,cap,ActorProneFence,m,ActorProneApply,&v))goto done;
+  /* ActorProneFrame uses the same mutator but belongs to the clock.
+   * Only a script command can use the previous-row admission. */
+  if(!ActorGenericTransactionCore(&ref,v.q.runtime_identity,v.q.catalog_identity,now,borrowed,bytes,error,cap,ActorProneFence,m,ActorProneApply,&v,!frame))goto done;
  }else if(!ActorProneFence(m))goto done;
  /* GenericCore closes all external callbacks before committing its tree.
   * Publish the paired numeric state immediately, without a new callback. */

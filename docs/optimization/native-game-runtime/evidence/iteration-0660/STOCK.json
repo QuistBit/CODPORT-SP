@@ -1,0 +1,38 @@
+{
+  "argv": [
+    "python",
+    "-B",
+    "tools/tests/run_xanim_commands_test.py"
+  ],
+  "exit_code": 0,
+  "index": {
+    "files": [
+      "src/game/gsc_host/g_cod1_actor_active_prone.inc",
+      "src/game/gsc_host/g_cod1_actor_aim_at_pos.inc",
+      "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+      "src/game/gsc_host/g_cod1_actor_immediate_host.inc",
+      "tools/tests/actor_setanim_transaction_test.c",
+      "tools/tests/run_actor_look_phase_test.py",
+      "tools/tests/run_actor_setanim_transaction_test.py"
+    ],
+    "parent": "21261380a0a5f9ffd073d6816bad47887ae8cafd",
+    "source_index": "cf8fcce2cb19672f7f856fb00d44041f451edc9e",
+    "src": "9d66bea94e061e91efea75827a624a7f76b5706e",
+    "tools": "e2aeb4adb7c33cf432dc95191586918807836693"
+  },
+  "output": {
+    "bytes": 648,
+    "sha256": "73121467013913a83c12e5c12ab6816fd00aeed70dbce9157099005232752420"
+  },
+  "parent": "21261380a0a5f9ffd073d6816bad47887ae8cafd",
+  "results": [
+    "xanim_commands_test.c",
+    "dense oracle: 1296 accepted, 0 rejected, 12960 paired-clock and registration rows",
+    "sparse materialization, order ties, endpoint cursors, rollback and client fades passed",
+    "xanim_game_command_test.c",
+    "Positive subthreshold named knob: absent target preserves sibling/ancestor effects without a generation; present target registers at zero goal",
+    "Specialized SET: unnamed target, named child, exact reached-clock cancellation, external fence and reversible asset rejection",
+    "GAME GSC staged and direct dispatch: same names, generation, cancellation and resource/revision/lifetime rejection; live read view unchanged until publish"
+  ],
+  "retail": false
+}

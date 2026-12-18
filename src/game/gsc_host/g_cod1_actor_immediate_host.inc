@@ -135,7 +135,7 @@ static int ActorSourceFlaggedAllInvoke(const GscActorAnimationRequest*input,char
  owned=ActorControllerGenericSourceEnter(&input->entity,q.runtime_identity,q.catalog_identity,q.now_ms,input,sizeof(*input),current,ctx,&q,5);
  if(owned!=1)return 0;
  ok=ActorGenericTransactionCore(&input->entity,q.runtime_identity,q.catalog_identity,q.now_ms,input,sizeof(*input),error,cap,
-    ActorControllerGenericSourceCurrent,ActorControllerGenericSourceContext(),ActorGenericMutate,&q);
+    ActorControllerGenericSourceCurrent,ActorControllerGenericSourceContext(),ActorGenericMutate,&q,1);
  return ActorControllerGenericSourceFinish(owned,ok);
 }
 static int ActorSourceAnimationInvoke(void*u,const GscActorAnimationRequest*q,char*error,size_t cap,int(*current)(void*),void*ctx){

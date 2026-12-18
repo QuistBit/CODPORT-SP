@@ -26,6 +26,18 @@ def build(d,asan,expected,control_ref=None):
   prefix='static void 'if name=='ActorFaceFrameFinishSelection'else'static int '
   old=base.base.function(fixture.read_text(),prefix+name+'(');actual=base.base.function(face,prefix+name+'(');replace(old,(support if name=='ActorScriptedClockSelected'else'')+actual)
  replace('#define ActorGenericTransactionCore SAOriginalCore','static int ActorLookStateOnlyProposal(int(*)(C1GARecord*,void*),void*);\nstatic int ActorLookNodeCommandProposal(int(*)(C1GARecord*,void*),void*);\nstatic int ActorLookCommandPreservesNamed(const C1GARecord*,const C1GARecord*);\n#define ActorGenericTransactionCore SAOriginalCore')
+ if control_ref:
+  if not re.fullmatch('[0-9a-f]{40}',control_ref):raise ValueError('Full baseline SHA required')
+  core_path='src/game/gsc_host/g_cod1_actor_generic_host.inc';look_path='src/game/gsc_host/g_cod1_actor_look_host.inc'
+  oldcore=subprocess.check_output(['git','show',control_ref+':'+core_path],cwd=ROOT).decode();oldlook=subprocess.check_output(['git','show',control_ref+':'+look_path],cwd=ROOT).decode()
+  body=base.base.function(oldcore,'static int ActorGenericTransactionCore(');(d/'setanim_ActorGenericTransactionCore.inc').write_text(body,encoding='utf-8')
+  prototype=body.split('{',1)[0]
+  live=base.base.function((HOST/'g_cod1_actor_generic_host.inc').read_text(),'static int ActorGenericTransactionCore(').split('{',1)[0]
+  if live.count(',int vmAnimationCommand')!=1:raise ValueError('Current Core declaration changed')
+  if prototype==live.replace(',int vmAnimationCommand',''):
+   replace('ok=SAOriginalCore(ref,runtime,catalog,now,borrowed,bytes,error,cap,current,ctx,mutate,user,vmAnimationCommand);',
+           '(void)vmAnimationCommand;ok=SAOriginalCore(ref,runtime,catalog,now,borrowed,bytes,error,cap,current,ctx,mutate,user);')
+  elif prototype!=live:raise ValueError('Unsupported historical Core declaration')
  reverse=s
  for a,b in reversed(replacements):reverse=reverse.replace(b,a,1)
  assert reverse==fixture.read_text()
@@ -39,10 +51,6 @@ def build(d,asan,expected,control_ref=None):
  functions='\n'.join(base.base.function(look,'static int '+n+'(')for n in ['ActorLookBinding','ActorLookApply','ActorLookStateOnlyProposal','ActorLookNodeCommandProposal','ActorLookCommandPreservesNamed'])
  control=None
  if control_ref:
-  if not re.fullmatch('[0-9a-f]{40}',control_ref):raise ValueError('Full baseline SHA required')
-  core_path='src/game/gsc_host/g_cod1_actor_generic_host.inc';look_path='src/game/gsc_host/g_cod1_actor_look_host.inc'
-  oldcore=subprocess.check_output(['git','show',control_ref+':'+core_path],cwd=ROOT).decode();oldlook=subprocess.check_output(['git','show',control_ref+':'+look_path],cwd=ROOT).decode()
-  body=base.base.function(oldcore,'static int ActorGenericTransactionCore(');(d/'setanim_ActorGenericTransactionCore.inc').write_text(body,encoding='utf-8')
   functions='\n'.join(base.base.function(oldlook,'static int '+n+'(')for n in ['ActorLookBinding','ActorLookApply','ActorLookStateOnlyProposal'])
   control={'ref':control_ref,'core_path':core_path,'look_path':look_path,'core_body_sha256':hashlib.sha256(body.encode()).hexdigest(),'look_functions_sha256':hashlib.sha256(functions.encode()).hexdigest(),'scope':'Exact historical Core and Look functions override the generated candidate fragments; unchanged helpers/layout remain current. No baseline profiling insertion.'}
  (d/'phase_look.inc').write_text(typedef+functions,encoding='utf-8')

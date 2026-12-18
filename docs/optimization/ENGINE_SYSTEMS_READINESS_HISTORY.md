@@ -4,6 +4,20 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0660 · [E0662](native-game-runtime/evidence/iteration-0660/README.md)
+
+В обычной GAME исправлен допуск ранней команды анимации. Прошли 28 вызовов, движение курсантов и полоса игрока до получения первого карабина. Сохраняется остановка в фазе 6. Отдельно установлены порядок записи весов и граница вывода о перезапуске клипов. Пройден пересмотр зависимостей без изменения баллов.
+
+Затронуты в технической работе — [GAME · сущности и жизненный цикл уровня](ENGINE_SYSTEMS_READINESS.md#s-game), [Серверный кадр и планировщик GAME](ENGINE_SYSTEMS_READINESS.md#s-server), [GAME, CGAME, UI · ABI и syscalls](ENGINE_SYSTEMS_READINESS.md#s-abi), [Actor · создание, привязка и INIT](ENGINE_SYSTEMS_READINESS.md#s-actor), [NPC AI · стек состояний и контроллеры](ENGINE_SYSTEMS_READINESS.md#s-state), [Передвижение и физика NPC](ENGINE_SYSTEMS_READINESS.md#s-motion), [GSC VM · задачи и кадры вызова](ENGINE_SYSTEMS_READINESS.md#s-vm), [GSC · R237, ожидания и продолжение кадра](ENGINE_SYSTEMS_READINESS.md#s-scheduler), [GSC · notify, waittill, endon и полезная нагрузка](ENGINE_SYSTEMS_READINESS.md#s-events), [GSC · встроенные методы и поля объектов](ENGINE_SYSTEMS_READINESS.md#s-natives), [XAnim · банк, дерево и часы](ENGINE_SYSTEMS_READINESS.md#s-xanim), [DObj · скелет, кости и теги](ENGINE_SYSTEMS_READINESS.md#s-dobj), [Notetrack · регистрация, доставка и продолжение](ENGINE_SYSTEMS_READINESS.md#s-notes), [Стойки NPC, root motion и переход в prone](ENGINE_SYSTEMS_READINESS.md#s-prone), [Windows, клавиатура, мышь и usercmd](ENGINE_SYSTEMS_READINESS.md#s-input), [Цели миссии и сценарное продвижение](ENGINE_SYSTEMS_READINESS.md#s-objectives), [Смерть, удаление и повторная выдача Actor](ENGINE_SYSTEMS_READINESS.md#s-retire), [Клиентская поза и синхронизация анимации](ENGINE_SYSTEMS_READINESS.md#s-pose-client), [Сценарная анимация · animscripted и MAIN](ENGINE_SYSTEMS_READINESS.md#s-scripted), [Интерактивные объекты и trigger_use](ENGINE_SYSTEMS_READINESS.md#s-use), [Оружие · определения, режимы и выбор](ENGINE_SYSTEMS_READINESS.md#s-weapon), [Инвентарь, боезапас и предметы](ENGINE_SYSTEMS_READINESS.md#s-inventory).
+
+**Сверка зависимостей.** Сверены 82 системы, 10 групп, две цели и 20 строк NPC. По 183 источникам проверены ссылки, зависимые критерии, веса и границы переносимости. В графе движка добавлены связи от позы клиента к интерполяции, от prone к нативным командам и планировщику. В NPC добавлена связь от локомоции к VM. Дуги движка 198→201, NPC 58→59. Оба графа без циклов. Явно учтены разные фазы MAIN из E0659 и E0649, стоимость SOURCE по E0660 и измерения ядра E0661. Баллы сохранены. Для P нет принятого бюджета ни у одной системы.
+
+**Стойки NPC, root motion и переход в prone**
+- `dependencies` `["motion", "xanim", "dobj"]` → `["motion", "xanim", "dobj", "natives", "scheduler"]`
+
+**Клиентская поза и синхронизация анимации**
+- `dependencies` `["cgame", "snapshot", "dobj"]` → `["cgame", "snapshot", "dobj", "interpolate"]`
+
 ## 0659 · [E0661](native-game-runtime/evidence/iteration-0659/README.md)
 
 Обычная GAME использует частный путь SetWeight. Сверены входы, штатный тест, три группы компиляции, два владельца и 24 пары затрат ядра. Первое UPDATE_PRONE в двух сеансах прервано проверкой метки времени до применения веса. Бюджет тика и полный проход не подтверждены. Баллы сохранены.

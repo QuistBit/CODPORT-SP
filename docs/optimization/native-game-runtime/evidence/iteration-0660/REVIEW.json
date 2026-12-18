@@ -1,0 +1,213 @@
+{
+  "anchors": {
+    "650/README.md": {
+      "bytes": 10458,
+      "sha256": "dbe4093b4ef96a32b77601961e4fbe244641035a53c667429e817df6c68a8ca1"
+    },
+    "651/README.md": {
+      "bytes": 12590,
+      "sha256": "056509a835647d7d1ee9535c03c31d079225192a4fa67e2f27629508b0691a33"
+    },
+    "652/README.md": {
+      "bytes": 12628,
+      "sha256": "3565bdad1bc907618edf8b3d2683dbce4081df4a2fadc2f0169a608294857695"
+    },
+    "653/README.md": {
+      "bytes": 13491,
+      "sha256": "893a3f9f72522b568607abe454a104025011fe6ddf5f7f6f2df49c8fcd457601"
+    },
+    "654/README.md": {
+      "bytes": 13464,
+      "sha256": "e76e6345b36f3754b3906f3f1f708e5fe6bc9d60ac0f3629563ae80012af2bfc"
+    },
+    "655/README.md": {
+      "bytes": 15530,
+      "sha256": "eedf0c68cfbd1e2a3bed8e0e164da3c72eb90d4cd1cadc6d10ae2e8d83a0b25f"
+    },
+    "656/README.md": {
+      "bytes": 22134,
+      "sha256": "802a41316f2b787265cb1527617120b8567bc5ddb7d9c6873ddd790b04861fb1"
+    },
+    "657/ENTRY.json": {
+      "bytes": 76387,
+      "sha256": "ca8dd5250eee442d24c8e020636f0fb37c4e5de86c1a2312e8ffda6fb7e3439c"
+    },
+    "657/README.md": {
+      "bytes": 13114,
+      "sha256": "7d1b6d368a67bb8bd7ca1e77255ecdf3c1afb5825891b10200b9b54117a64473"
+    },
+    "658/ACCOUNTING.json": {
+      "bytes": 20946,
+      "sha256": "ce51c8cadf9185557bc088d59344a6ba18d0b2e3a2b69f97373a21050b985be1"
+    },
+    "658/EARLY.json": {
+      "bytes": 27936,
+      "sha256": "8d74a86c1120f91c4621cfe56b3fda41302b490bf4c3efdb112c39b1f28df8fb"
+    },
+    "658/PRESENTATION.json": {
+      "bytes": 31955,
+      "sha256": "83a22776290a7a246559558b69e5c6815df783019d6c61b0bb7d3d783f3b2a01"
+    },
+    "658/README.md": {
+      "bytes": 18285,
+      "sha256": "bbb2f60286c00782d38b25347f3d349d325062680cf64f4cf8c6da3cf5be23df"
+    },
+    "659/BUILD_INPUTS.json": {
+      "bytes": 10111,
+      "sha256": "0ca444c8f4c2132992bd03d68f32536e8eb2115b93f22a69de182ea94e3c964f"
+    },
+    "659/README.md": {
+      "bytes": 15623,
+      "sha256": "876b6fb2a916e82b7284215d0730ecfc558c3a9dd7f2c894a5b8183464610e14"
+    },
+    "CHANGE.json": {
+      "bytes": 8032,
+      "sha256": "e33fb8ff56cff3bb8d31032f0bff3f02304466d2e68ace6816d18e436b644db2"
+    },
+    "GAME.json": {
+      "bytes": 4098,
+      "sha256": "62646b31ee8a367e6bebfda4aa808520e17864796a7a87aec4dbf6d268d02500"
+    },
+    "generic": {
+      "bytes": 77511,
+      "sha256": "1469a0ca7f66633cc0657c3fc07c5d8d0264dad9ddb8ce70674e179df1a61e1b"
+    },
+    "prone": {
+      "bytes": 9220,
+      "sha256": "b1358e4d988e6fdd1af20a00e1686d8f486211c4a0b5cb56a91896006a86d20e"
+    },
+    "weight": {
+      "bytes": 3357,
+      "sha256": "175c3aa5b086a39a9e066e074f111084eeba4a82429ecb7f5f19a97344e6943e"
+    }
+  },
+  "changed": {
+    "pose-client": [
+      [
+        "cgame",
+        "snapshot",
+        "dobj"
+      ],
+      [
+        "cgame",
+        "snapshot",
+        "dobj",
+        "interpolate"
+      ]
+    ],
+    "prone": [
+      [
+        "motion",
+        "xanim",
+        "dobj"
+      ],
+      [
+        "motion",
+        "xanim",
+        "dobj",
+        "natives",
+        "scheduler"
+      ]
+    ]
+  },
+  "changed_npc": {
+    "locomotion": [
+      [
+        "ai-state",
+        "navigation",
+        "animtree",
+        "actor-sentient"
+      ],
+      [
+        "ai-state",
+        "navigation",
+        "animtree",
+        "actor-sentient",
+        "vm"
+      ]
+    ]
+  },
+  "external_critical": {
+    "ai": [
+      "vm",
+      "xanim"
+    ],
+    "animation": [
+      "events"
+    ],
+    "campaign": [
+      "bootstrap",
+      "player",
+      "ui"
+    ],
+    "client": [
+      "abi",
+      "snapshot"
+    ],
+    "gameplay": [
+      "collision",
+      "vm"
+    ],
+    "graphics": [
+      "bsp",
+      "resources",
+      "xmodel"
+    ],
+    "legacy": [
+      "snapshot",
+      "state"
+    ],
+    "scripts": [
+      "game"
+    ],
+    "server": [],
+    "windows": []
+  },
+  "goals": [
+    "equivalence",
+    "playable"
+  ],
+  "groups": 10,
+  "initial": {
+    "acyclic": true,
+    "edges": 198,
+    "rows": 82
+  },
+  "iteration": 660,
+  "npc": {
+    "acyclic": true,
+    "edges": 59,
+    "rows": 20
+  },
+  "old_npc": {
+    "acyclic": true,
+    "edges": 58,
+    "rows": 20
+  },
+  "parent": "21261380a0a5f9ffd073d6816bad47887ae8cafd",
+  "previous": {
+    "npc": {
+      "bytes": 337341,
+      "sha256": "34ea80b3b7e0a06ed633ba3ff72d8da49dc227e55864370d8ed61c6d067ad613"
+    },
+    "readiness": {
+      "bytes": 271772,
+      "sha256": "843076aa4e89508e1df0d79c2a1a6b085c2c234120bf82881bd11b7d4323f6ba"
+    }
+  },
+  "prior_src": "7bd561bc3c96c6cbc925d295760e6b4c0d413166",
+  "proposed": {
+    "acyclic": true,
+    "edges": 201,
+    "rows": 82
+  },
+  "references": 183,
+  "src": "9d66bea94e061e91efea75827a624a7f76b5706e",
+  "valid_scores": {
+    "A": 73,
+    "F": 74,
+    "I": 64,
+    "P": 0,
+    "V": 59
+  }
+}

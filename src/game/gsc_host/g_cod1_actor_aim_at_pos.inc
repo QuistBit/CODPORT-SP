@@ -52,7 +52,7 @@ static int ActorAimTransaction(C1AimPosition*m,char*error,size_t cap){
  if(c->sourceOwned){
   if(!ActorControllerLookSourceMatch(c->source,c->bytes,c->current,c->ctx,q))return 0;
   return ActorGenericTransactionCore(&q->entity,q->runtime_identity,q->catalog_identity,q->now_ms,
-   c->source,c->bytes,error,cap,ActorAimFence,m,ActorAimApply,m);
+   c->source,c->bytes,error,cap,ActorAimFence,m,ActorAimApply,m,0);
  }
  return ActorGenericTransaction(&q->entity,q->runtime_identity,q->catalog_identity,q->now_ms,
    c->source,c->bytes,error,cap,ActorAimFence,m,ActorAimApply,m);
