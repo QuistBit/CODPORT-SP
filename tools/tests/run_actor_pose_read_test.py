@@ -41,7 +41,7 @@ def main():
   else:step=measure([str(exe)],d,'run',windows_api());report['steps'].append(step)
   assert step['exit_code']==0 and not Path(step['stderr']).read_bytes()
   output=Path(step['stdout']).read_text()
-  expected={'abi':r'EYE_CACHE_RESULT cases=41 inherited_cases=834 retained_allocations=0','phase':r'ACTOR_READ_PHASE_RESULT cases=27 rejected_output_unchanged=1 instance_identity=1','resources':r'EYE_PREPHASE_RESULT cases=26 host_now=1000 tree_tick=950 unchanged_numeric_tree=1 tracked_live=0'}[a.suite]
+  expected={'abi':r'EYE_CACHE_RESULT cases=41 inherited_cases=834 retained_allocations=0','phase':r'ACTOR_READ_PHASE_RESULT cases=38 stages=10 rejected_output_unchanged=1 instance_identity=1','resources':r'EYE_PREPHASE_RESULT cases=26 host_now=1000 tree_tick=950 unchanged_numeric_tree=1 tracked_live=0'}[a.suite]
   assert re.search(expected+r'\s*$',output)
   report.update(status='passed',output=output,binary=pin(exe),dependencies=json.loads((d/'pose-dependencies.json').read_text(encoding='utf-8-sig')),generated=[pin(q)for q in sorted(d.glob('*.inc'))]);print(output.splitlines()[-1])
  finally:(d/'report.json').write_text(json.dumps(report,indent=2)+'\n')

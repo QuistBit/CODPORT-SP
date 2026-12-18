@@ -1,5 +1,9 @@
 # Ответственность за системы
 
+## [E0666](../optimization/native-game-runtime/evidence/iteration-0664/README.md) · 18 декабря, 08:54 МСК
+
+За gsc_session_timing и обоих потребителей в обычной GAME отвечает ведущий. У направления motion остаются допуск к кадру и испытательная очередь CGAME, у audio разграничение озвучки и ввода, у animation узкое обнуление ветвей и контракт публикации. Права записи остаются раздельными.
+
 ## [E0665](../optimization/native-game-runtime/evidence/iteration-0663/README.md) · 18 декабря, 07:53 МСК
 
 Сборки, ABI, часы, игровая очередь и публикация у ведущего. В своём sp-audio на optimization/sp-audio-loop от 790e26dc32a3 идёт A80 по завершению инструкций VM. На sp-goals, optimization/sp-actor-goals от abaae15ed9fd идёт M90 по чтению Session. На sp-xanim, optimization/sp-xanim-events от 1403a6867983 идёт X82 по цене запуска анимации. Существующий черновик M50 вне интеграции.

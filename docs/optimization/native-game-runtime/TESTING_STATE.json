@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 663,
+  "last_completed_development_iteration": 664,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 599,
+    "completed_iterations_since_anchor": 600,
     "next_full_training_window": [
       70,
       72
@@ -44,6 +44,265 @@
     "game_duration_cap_is_acceptance_rule": false
   },
   "last_full_training_attempt": {
+    "iteration": 664,
+    "experiment": "E0666",
+    "status": "ORDINARY_77_SESSION_TIMING_11_TRAINING_GOALS_US_INTRO_QUEUE_REPLAY_143_PATHFINDER_FOG_ONLY",
+    "evidence": "evidence/iteration-0664/README.md",
+    "active_src_changed": true,
+    "production_src_tree": "7ec7fa12f38e13a5bc7dcf05ec7e09f8e0616dda",
+    "tools": "64114127239f95ea5791c6d63b043c0b4ff78b53",
+    "intended_scope": "Ordinary GAME Training through all reachable objectives and observed change of world",
+    "actual_scope": "Original Training completed, 20 briefing voices. Previous route replayed on us_intro. Pathfinder loaded fog only.",
+    "new_live_attempt": true,
+    "full_campaign_attempt": false,
+    "full_training_attempt": true,
+    "new_package": false,
+    "matched_work": false,
+    "performance_accepted": false,
+    "screen_verified": false,
+    "abi": [
+      77,
+      59
+    ],
+    "sv_fps": 20,
+    "observations": {
+      "candidate": {
+        "modules": {
+          "WolfSP.exe": {
+            "bytes": 1987584,
+            "sha256": "f9ea5bd749f289a7700fe476ee904667123eb44a8dd0cc561180271128c868d7"
+          },
+          "cgamex86.dll": {
+            "bytes": 1224704,
+            "sha256": "0762c90a2e5042bd5fe3a65df2cb705a2d0c86462c7969c8fae51cd0da82017d"
+          },
+          "qagamex86.dll": {
+            "bytes": 4078592,
+            "sha256": "7917dfa1c225fb0d071ccf9ce3a00e03967b2b71fa69ad75e85907ff55399060"
+          },
+          "uix86.dll": {
+            "bytes": 319488,
+            "sha256": "7ebedf8e7564d002b91faec7ec41e2819ece4f309f20084842499f7bcd8f41ec"
+          }
+        },
+        "trial": "e0666-ordinary-candidate",
+        "controls": 1359,
+        "acknowledged": 1358,
+        "ordinary_game": true,
+        "ordinary_cgame": false,
+        "console": {
+          "bytes": 12758660,
+          "sha256": "3c6e6a17e27247db89f3f71ad369b78cf36361b9ae09c951835e4eb6a48cb868"
+        },
+        "updates": 28,
+        "owners": 7,
+        "course": {
+          "seq": 325,
+          "state": [
+            3,
+            3,
+            3,
+            3,
+            4,
+            1
+          ],
+          "tick": 166700
+        },
+        "retired": 9,
+        "instructor": {
+          "first": {
+            "gen": 228,
+            "goal": 3,
+            "line": 101144,
+            "motion": 3,
+            "slot": 199,
+            "tick": 200450
+          },
+          "lease": [
+            199,
+            228
+          ],
+          "line": 101154,
+          "tick": 200450,
+          "transaction": 2
+        },
+        "transition": [
+          1358,
+          681800,
+          14,
+          0,
+          1,
+          "12,42",
+          14,
+          14,
+          14
+        ],
+        "pickups": [
+          171,
+          152
+        ],
+        "rounds": 12,
+        "reloads": 1,
+        "save_refusals_before_goal6": 4,
+        "whole_training": true,
+        "objective_marks": {
+          "1": [
+            40,
+            28650,
+            0,
+            0,
+            0,
+            "0,0",
+            0,
+            0,
+            0
+          ],
+          "2": [
+            55,
+            34800,
+            0,
+            0,
+            0,
+            "0,0",
+            0,
+            0,
+            0
+          ],
+          "3": [
+            71,
+            47250,
+            0,
+            0,
+            0,
+            "0,0",
+            0,
+            0,
+            0
+          ],
+          "4": [
+            325,
+            166700,
+            0,
+            0,
+            0,
+            "0,0",
+            0,
+            0,
+            0
+          ],
+          "5": [
+            502,
+            227450,
+            36,
+            8,
+            9,
+            "36,0",
+            36,
+            36,
+            36
+          ],
+          "6": [
+            759,
+            301700,
+            42,
+            8,
+            4,
+            "36,42",
+            42,
+            42,
+            42
+          ],
+          "7": [
+            865,
+            340850,
+            12,
+            8,
+            18,
+            "12,42",
+            12,
+            12,
+            12
+          ],
+          "8": [
+            896,
+            347900,
+            42,
+            11,
+            0,
+            "12,42",
+            42,
+            42,
+            42
+          ],
+          "9": [
+            1073,
+            530100,
+            14,
+            0,
+            1,
+            "12,42",
+            14,
+            14,
+            14
+          ],
+          "10": [
+            1257,
+            624600,
+            14,
+            0,
+            1,
+            "12,42",
+            14,
+            14,
+            14
+          ],
+          "11": [
+            1358,
+            681800,
+            14,
+            0,
+            1,
+            "12,42",
+            14,
+            14,
+            14
+          ]
+        },
+        "menu": {
+          "keys": [
+            "TAB",
+            "ENTER"
+          ],
+          "verified": "77c7074d86385d6790bff5239aa703a45af27a778ab27e81c1fd69f4d39afaa6"
+        },
+        "briefing": 20,
+        "clean_handover": false,
+        "replay": {
+          "by_action": {
+            "C": 1,
+            "F": 11,
+            "L": 4,
+            "P": 101,
+            "R": 5,
+            "d": 3,
+            "l": 5,
+            "r": 11,
+            "u": 2
+          },
+          "count": 143,
+          "detected_at": 132,
+          "last": 143,
+          "removed_from_queue": [
+            1,
+            144
+          ]
+        },
+        "pathfinder_gsc": false
+      }
+    },
+    "next": "Scope the 77/59 input reader to maps/training.bsp. Preserve E0598 as the confirmed natural original Pathfinder start."
+  },
+  "full_training_attempt_e0598": {
     "iteration": 596,
     "experiment": "E0598",
     "status": "NATURAL_PATHFINDER_OBJECTIVE_OBSERVED_THEN_TARGET_WRITE_REFUSED",

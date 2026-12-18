@@ -1,0 +1,91 @@
+/* Private data carriers. No engine or VM startup. */
+enum { TASK_DEAD=42 };
+typedef struct {int status;} Task;
+struct GscRuntime {
+ int lifetime_enabled,task_count,native_registry;
+ Task tasks[32];
+ Task *lifetime_tasks[GSC_LIFETIME_TASK_CAPACITY], *extra_tasks[2];
+ GscRuntimeNativeStats native_stats;
+ GscRuntimeFogNativeStats fog_native_stats;
+};
+struct GscSession {
+ GscProgram *program;
+ GscRuntime *runtime,*bsp_runtime;
+ GscSessionSnapshot view;
+ int busy;
+};
+/* ACTUAL */
+
+static GscRuntime active,bsp;
+static Task pool[GSC_LIFETIME_TASK_CAPACITY+2];
+static GscSession session;
+static unsigned pairs,accepted;
+static void init(void){
+ reset();
+ memset(&session,0,sizeof(session));
+ session.view=snapshot;session.view.busy=0;session.busy=1;
+ session.runtime=&active;session.bsp_runtime=&bsp;gscTestSession=&session;
+}
+static void compare(int expected){
+ cod1ActorReadPhase_t x,y,untouched;
+ GscSession before;
+ int a,b;
+ memset(&untouched,0xa5,sizeof(untouched));
+ memcpy(&x,&untouched,sizeof(x));memcpy(&y,&untouched,sizeof(y));
+ memcpy(&before,&session,sizeof(before));
+ a=before_phase(&x);b=after_phase(&y);
+ CHECK(a==expected&&a==b&&!memcmp(&x,&y,sizeof(x)));
+ CHECK(a||!memcmp(&x,&untouched,sizeof(x)));
+ CHECK(!memcmp(&before,&session,sizeof(before)));
+ pairs++;accepted+=a;
+}
+int main(void){
+ int i;
+ GscSessionSnapshot census;
+ CHECK(sizeof(void*)==4);
+ CHECK(phase_test()==0);
+ active.lifetime_enabled=1;active.task_count=GSC_LIFETIME_TASK_CAPACITY+2;
+ for(i=0;i<active.task_count;i++){
+  if(i<GSC_LIFETIME_TASK_CAPACITY)active.lifetime_tasks[i]=pool+i;
+  else active.extra_tasks[i-GSC_LIFETIME_TASK_CAPACITY]=pool+i;
+ }
+ active.native_registry=1;pool[1].status=TASK_DEAD;
+ bsp.task_count=7;init();
+ CHECK(gsc_session_snapshot(&session,&census)&&census.active_threads==active.task_count-1+7);
+ CHECK(!before_phase(NULL)&&!after_phase(NULL));
+ for(i=NATIVE_BEGIN;i<=NATIVE_EXCLUSIVE+1;i++){
+  init();gscFrameCursor.nativeStage=i;
+  compare(i>=NATIVE_TRIGGERS&&i<=NATIVE_EXCLUSIVE);
+ }
+ for(i=0;i<20;i++){
+  init();
+  switch(i){
+   case 0:session.busy=0;session.view.busy=1;break;
+   case 1:session.view.error[0]=(char)0x80;break;
+   case 2:session.view.origin_host_ms=-1;break;
+   case 3:session.view.origin_host_ms=INT64_MAX;break;
+   case 4:session.view.last_host_ms+=(INT64_C(1)<<32);break;
+   case 5:session.view.logical_ms++;break;
+   case 6:session.view.state=GSC_SESSION_COMPLETED;break;
+   case 7:session.view.session_id+=(UINT64_C(1)<<32);break;
+   case 8:gscFrameCursor.generation+=(UINT64_C(1)<<32);break;
+   case 9:view.frame_open=0;break;
+   case 10:view.host_now_ms++;break;
+   case 11:viewReady=0;break;
+   case 12:selected=0;break;
+   case 13:gscTestSession=NULL;break;
+   case 14:gscTestStopRequested=1;break;
+   case 15:epoch=0;break;
+   case 16:session.view.error[1]='x';break;
+   case 17:session.bsp_runtime=NULL;break;
+   case 18:session.busy=2;break;
+   case 19:session.view.active_threads=INT_MAX;break;
+  }
+  compare(i>=16);
+ }
+ init();compare(1);session.view.error[0]='x';compare(0);session.view.error[0]=0;
+ compare(1);view.frame_generation++;compare(0);
+ printf("matched=%u accepted=%u current=%d extra_tasks=%d sizes=%u/%u\n",pairs,accepted,
+  NATIVE_CURRENT,active.task_count+bsp.task_count,(unsigned)sizeof(census),(unsigned)sizeof(GscSessionTiming));
+ return 0;
+}

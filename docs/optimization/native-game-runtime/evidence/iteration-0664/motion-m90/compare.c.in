@@ -1,0 +1,178 @@
+#include <string.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include "cod1_gsc/gsc_session.h"
+#include "g_cod1_native_thread_frame_policy.h"
+#define CHECK(x) do{if(!(x)){fprintf(stderr,"failed at line %d case %d\n",__LINE__,mode);exit(1);}}while(0)
+/* ACTUAL */
+static int mode,gscVehicleFramesSelected,gscTestEntityMode,gscTestStopRequested;
+static uint64_t gscTestId;
+static GscSession instance,*gscTestSession;
+static GscRuntime primary,secondary;
+static struct {int restarted;} level;
+static struct {int nativeThreads;} gscTestTurret;
+/* DEFINITIONS */
+
+typedef struct {
+ int rc[3],advanced[3],cursor[3],paused[3],reads[3],frames;
+ unsigned calls,events[120];
+ uint64_t generation;
+ char err[100];
+} Trace;
+static Trace result;
+static int stopAt,stopInside,early,selected,beginOK,viewOK;
+static GscR237FrameView v;
+static void mark(int n){
+ CHECK(result.calls<120);
+ result.events[result.calls++]=(unsigned)n;
+}
+static int oldReads,newReads;
+#define gsc_session_snapshot(s,out) (mark(50),oldReads++,gsc_session_snapshot((s),(out)))
+#define gsc_session_timing(s,out) (mark(50),newReads++,gsc_session_timing((s),(out)))
+#define GscVehicleSessionAdvance(...) (mark(51),1)
+#define gsc_session_advance(...) (mark(52),1)
+#define gsc_session_r237_frame_buckets_selected(s) (mark(53),selected)
+#define G_Cod1GscFeature47(x) 1
+#define GscTestEarlyCurrent() early
+#define gsc_session_r237_frame_view(s,id,out) (mark(54),*(out)=v,viewOK)
+#define gsc_session_r237_frame_begin(s,id,now,out,e,cap) (mark(55),*(out)=37,beginOK)
+#define G_Printf(...) mark(56)
+static int expire(void){
+ mark(60);
+ if(stopAt==gscFrameCursor.nativeStage){stopAt=-1;return 1;}
+ return 0;
+}
+static int step(int stage, int resumed){
+ CHECK(stage==gscFrameCursor.nativeStage);
+ mark(stage+20*resumed);
+ if(stopInside==stage){stopInside=-1;return 2;}
+ if(stage==NATIVE_TRIGGERS){
+  switch(mode){
+  case 1:case 2:instance.view.state=GSC_SESSION_COMPLETED;break;
+  case 3:instance.busy=1;break;
+  case 4:instance.view.session_id+=UINT64_C(1)<<32;break;
+  case 5:instance.view.error[0]=(char)0x80;break;
+  case 6:gscTestSession=NULL;break;
+  case 7:return 0;
+  case 8:instance.view.state=GSC_SESSION_COMPLETED;instance.busy=1;break;
+  case 9:instance.view.state=GSC_SESSION_COMPLETED;instance.view.error[0]='x';break;
+  case 10:instance.view.logical_ms++;break;
+  case 11:instance.view.state=GSC_SESSION_FAILED;break;
+  }
+ }
+ if(mode==12&&stage==NATIVE_EXCLUSIVE)return 0;
+ return 1;
+}
+#define GscTestTriggerQueueFrame(...) step(NATIVE_TRIGGERS,0)
+#define G_Cod1TrainingStationaryGoals(...) step(NATIVE_GOALS,0)
+#define TrainingRigFrame(...) step(NATIVE_RIG,0)
+#define TrainingJumperClock(...) step(NATIVE_JUMPER_BEGIN,0)
+#define TrainingMoodyBeforeVm(...) step(NATIVE_MOODY_BEGIN,0)
+#define FoleyPrivateBeforeVm(now,g,r,e) step(NATIVE_COURSE,r)
+#define TrainingMoodyEndBeforeVm(now,g,r,e) step(NATIVE_MOODY_END,r)
+#define TrainingJumperClockEndSlice(now,g,r,...) step(NATIVE_JUMPER_END,r)
+#define GscProfilePhase53(s,id,g,x,...) ((g)==37?step((x)?NATIVE_EXCLUSIVE:NATIVE_CURRENT,0):0)
+typedef int c1fp35Token;
+#define C1FP35_Begin(n) (n)
+#define C1FP35_End(id,t,r) do{CHECK(t==1000);mark(70+stageAtStart+(r)*12);}while(0)
+/* ADVANCE */
+
+static Trace run(int candidate,int edge,int pause){
+ int i;
+ int(*call)(int,int*,int(*)(void),char*,size_t)=candidate?after:before;
+ memset(&result,0,sizeof(result));
+ memset(&instance,0,sizeof(instance));
+ memset(&v,0,sizeof(v));
+ memset(&gscFrameCursor,0,sizeof(gscFrameCursor));
+ oldReads=newReads=0;stopAt=edge;stopInside=pause;
+ gscTestSession=&instance;instance.runtime=&primary;instance.bsp_runtime=&secondary;
+ primary.task_count=8;secondary.task_count=2;primary.native_registry=1;
+ gscTestId=instance.view.session_id=12;instance.view.busy=1;instance.busy=0;
+ instance.view.state=GSC_SESSION_RUNNING;
+ instance.view.origin_host_ms=900;instance.view.last_host_ms=950;
+ instance.view.logical_ms=v.host_now_ms=50;
+ selected=early=viewOK=beginOK=gscTestTurret.nativeThreads=1;
+ gscTestEntityMode=43;gscVehicleFramesSelected=gscTestStopRequested=level.restarted=0;
+ switch(mode){
+ case 2:stopAt=NATIVE_EXCLUSIVE;break;
+ case 13:instance.busy=1;break;
+ case 14:instance.view.error[0]=(char)0x80;break;
+ case 15:instance.view.session_id+=UINT64_C(1)<<32;break;
+ case 16:instance.view.origin_host_ms=-1;break;
+ case 17:instance.view.last_host_ms+=(INT64_C(1)<<32);break;
+ case 18:instance.view.last_host_ms=899;break;
+ case 19:instance.view.logical_ms=51;break;
+ case 20:v.frame_open=1;break;
+ case 21:viewOK=0;break;
+ case 22:beginOK=0;break;
+ case 23:instance.view.last_host_ms=1000;instance.view.logical_ms=v.host_now_ms=100;break;
+ case 24:gscTestEntityMode=42;break;
+ case 25:gscTestStopRequested=1;break;
+ case 26:level.restarted=1;break;
+ case 27:early=0;break;
+ case 28:selected=0;break;
+ case 29:selected=gscTestTurret.nativeThreads=0;break;
+ case 30:gscVehicleFramesSelected=1;break;
+ case 31:gscFrameCursor.nativeStage=NATIVE_EXCLUSIVE+1;break;
+ case 32:gscTestSession=NULL;break;
+ case 33:v.host_now_ms=49;break;
+ case 34:instance.view.state=GSC_SESSION_COMPLETED;break;
+ case 35:instance.view.error[1]='x';break;
+ }
+ for(i=0;i<3;i++){
+  result.rc[i]=call(1000,&result.advanced[i],expire,result.err,sizeof(result.err));
+  result.frames++;
+  result.cursor[i]=gscFrameCursor.nativeStage;result.paused[i]=gscFrameCursor.actorClockPaused;
+  result.generation=gscFrameCursor.generation;
+  CHECK((candidate?oldReads:newReads)==0);
+  result.reads[i]=oldReads+newReads;
+  if(result.rc[i]!=2)break;
+ }
+ CHECK(i<3);
+ return result;
+}
+static int countStage(const Trace*t,int stage){
+ int n=0;unsigned i;
+ for(i=0;i<t->calls;i++)n+=t->events[i]==(unsigned)stage;
+ return n;
+}
+static int pairs;
+static void check(int edge,int pause){
+ Trace a=run(0,edge,pause),b=run(1,edge,pause);
+ int last=a.frames-1;
+ CHECK(!memcmp(&a,&b,sizeof(a)));pairs++;
+ if(mode==0){
+  CHECK(a.rc[last]==1&&a.reads[last]==2&&a.generation==37);
+  CHECK(a.frames==1+(edge>=0)+(pause>=0));
+  if(pause==NATIVE_TRIGGERS)CHECK(a.reads[0]==1);
+  if(pause>=NATIVE_COURSE&&pause<=NATIVE_JUMPER_END)
+   CHECK(a.paused[0]&&countStage(&a,20+pause)==1&&!a.paused[last]);
+ }
+ if(mode==1||mode==2){
+  CHECK(a.rc[last]==1&&a.reads[last]==2&&a.cursor[last]==NATIVE_EXCLUSIVE);
+  CHECK(!countStage(&a,NATIVE_GOALS)&&!countStage(&a,NATIVE_CURRENT));
+  CHECK(countStage(&a,NATIVE_EXCLUSIVE)==1);
+  if(mode==2)CHECK(a.rc[0]==2&&a.reads[0]==2&&a.frames==2);
+ }
+ if((mode>=3&&mode<=6)||mode==8||mode==9){
+  CHECK(a.rc[last]==0&&a.reads[last]==2&&!countStage(&a,NATIVE_GOALS));
+  CHECK(!strcmp(a.err,"trigger wave retired its Session"));
+ }
+ if(mode==7)CHECK(a.rc[0]==0&&a.reads[0]==1);
+ if(mode==12)CHECK(a.rc[0]==0&&a.reads[0]==2);
+ if(mode>=13&&mode<=22)CHECK(a.rc[0]==0&&a.reads[0]==1);
+ if(mode==23)CHECK(a.rc[0]==1&&!a.advanced[0]&&a.reads[0]==1);
+ if(mode==24)CHECK(a.rc[0]==1&&a.reads[0]==1&&!countStage(&a,NATIVE_TRIGGERS));
+}
+int main(void){
+ int i;
+ CHECK(sizeof(void*)==4);
+ for(mode=0;mode<=35;mode++)check(-1,-1);
+ mode=0;
+ for(i=NATIVE_GOALS;i<=NATIVE_EXCLUSIVE;i++)check(i,-1);
+ for(i=NATIVE_TRIGGERS;i<=NATIVE_EXCLUSIVE;i++)
+  if(i==NATIVE_TRIGGERS||i>=NATIVE_COURSE)check(-1,i);
+ check(NATIVE_CURRENT,NATIVE_COURSE);
+ printf("matched=%d ordinary_reads=2 completion_pause=1 errors=1 order=1\n",pairs);
+ return 0;
+}

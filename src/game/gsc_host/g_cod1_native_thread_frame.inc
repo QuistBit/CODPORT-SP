@@ -92,14 +92,14 @@ enum { NATIVE_BEGIN,NATIVE_TRIGGERS,NATIVE_GOALS,NATIVE_RIG,NATIVE_JUMPER_BEGIN,
        NATIVE_COURSE,NATIVE_MOODY_END,NATIVE_JUMPER_END,NATIVE_CURRENT,NATIVE_EXCLUSIVE };
 #include "../g_cod1_actor_read_phase.h"
 int G_Cod1GscActorReadPhase(cod1ActorReadPhase_t*out){
- GscSessionSnapshot s;GscR237FrameView v;cod1ActorReadPhase_t p;uint64_t epoch;
+ GscSessionTiming s;GscR237FrameView v;cod1ActorReadPhase_t p;uint64_t epoch;
  if(!out||!gscTestSession||!gscTestId||gscTestStopRequested||gscTestCompleted||level.spawning||level.restarted||
      gscFrameCursor.stage!=GSC_FRAME_NATIVE||gscFrameCursor.nativeStage<NATIVE_TRIGGERS||
      gscFrameCursor.nativeStage>NATIVE_EXCLUSIVE||
     gscFrameCursor.sessionId!=gscTestId||!gscFrameCursor.generation||
     !(epoch=G_Cod1EntityMapEpoch())||!gsc_session_r237_frame_buckets_selected(gscTestSession)||
-    !gsc_session_snapshot(gscTestSession,&s)||s.session_id!=gscTestId||s.state!=GSC_SESSION_RUNNING||
-    !s.busy||s.error[0]||s.origin_host_ms<0||s.last_host_ms!=level.time||
+    !gsc_session_timing(gscTestSession,&s)||s.session_id!=gscTestId||s.state!=GSC_SESSION_RUNNING||
+    !s.busy||s.has_error||s.origin_host_ms<0||s.last_host_ms!=level.time||
     (int64_t)level.time-s.origin_host_ms!=s.logical_ms||
     !gsc_session_r237_frame_view(gscTestSession,gscTestId,&v)||!v.frame_open||
     v.frame_generation!=gscFrameCursor.generation||v.host_now_ms!=s.logical_ms)return 0;
@@ -111,7 +111,7 @@ int G_Cod1GscActorReadPhase(cod1ActorReadPhase_t*out){
  *out=p;return 1;
 }
 static int GscTestNativeFrameAdvance(int now,int*advanced,int (*expired)(void),char*error,size_t cap){
- GscSessionSnapshot s;GscR237FrameView view;int decision,result;
+ GscSessionTiming s;GscR237FrameView view;int decision,result;
  if(!advanced)return 0;*advanced=1;
  if(gscFrameCursor.nativeStage==NATIVE_BEGIN){
   if(gscVehicleFramesSelected)return GscVehicleSessionAdvance(now,advanced,error,cap);
@@ -121,7 +121,7 @@ static int GscTestNativeFrameAdvance(int now,int*advanced,int (*expired)(void),c
   }
   if(!gscTestTurret.nativeThreads||G_Cod1GscFeature47(C1CP47_F_NATIVE_THREADS)!=1||
      !GscTestEarlyCurrent()||gscTestStopRequested||level.restarted||
-     !gsc_session_snapshot(gscTestSession,&s)||s.session_id!=gscTestId||s.busy||s.error[0]||
+     !gsc_session_timing(gscTestSession,&s)||s.session_id!=gscTestId||s.busy||s.has_error||
      !gsc_session_r237_frame_view(gscTestSession,gscTestId,&view)||view.frame_open||s.origin_host_ms<0||
      s.last_host_ms<s.origin_host_ms||now<s.last_host_ms)
    return GscTestNativeFrameError(error,cap,"native thread/frame owner or monotonic host clock retired");
@@ -169,7 +169,7 @@ static int GscTestNativeFrameAdvance(int now,int*advanced,int (*expired)(void),c
   if(!result){G_Printf("[native frame] tick=%d failed phase=%d\n",now,gscFrameCursor.nativeStage);return 0;}
   if(result==2)return 2;
   if(stageAtStart==NATIVE_TRIGGERS){
-   if(!gsc_session_snapshot(gscTestSession,&s)||s.session_id!=gscTestId||s.busy||s.error[0])
+   if(!gsc_session_timing(gscTestSession,&s)||s.session_id!=gscTestId||s.busy||s.has_error)
     return GscTestNativeFrameError(error,cap,"trigger wave retired its Session");
    /* The new early current pass can finish the last script. Close its
     * logical frame before POST; do not enter actor producers on a completed

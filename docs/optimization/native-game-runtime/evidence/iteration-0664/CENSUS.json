@@ -1,0 +1,119 @@
+{
+  "base": "5ce825f4a3a0d8ca2055551ee51560e830866e92",
+  "executed_in_current_game": false,
+  "fields": [
+    "session_id",
+    "origin_host_ms",
+    "last_host_ms",
+    "state",
+    "logical_ms",
+    "busy",
+    "has_error"
+  ],
+  "files": {
+    "motion-m89/README.md": {
+      "bytes": 10663,
+      "sha256": "fa6f1ada8b5e727fea5b3cbce0709c2dffce2eeec5326abef91990c95cc9fec0"
+    },
+    "motion-m89/compare.c.in": {
+      "bytes": 3311,
+      "sha256": "f310c79b2d242a9d76fc37a92db8418313fd1ef31bacda1f9eca9d0be37af31e"
+    },
+    "motion-m89/prepare.py": {
+      "bytes": 4262,
+      "sha256": "a969e46064476c4c34c97abae428ea87be55874b38da0c4436b55930c49e8cd6"
+    },
+    "motion-m89/stage.py": {
+      "bytes": 2217,
+      "sha256": "999bd4eb6d616cf26e8e9e79def0a7ede4ebae8ad1be798244671aaf3d8cee39"
+    },
+    "motion-m90/README.md": {
+      "bytes": 8754,
+      "sha256": "db61fbc3b0f606d51569c4e43382e77b842e8bc8a28daadc231032cc5fdb6039"
+    },
+    "motion-m90/compare.c.in": {
+      "bytes": 7281,
+      "sha256": "41399962fb41c630a22d98a4318c1b497a5ac347690ababbd249eb6f63af47b4"
+    },
+    "motion-m90/inventory.py": {
+      "bytes": 4046,
+      "sha256": "acfd8be6bb2331994c84322a3bd257b2641ef6ab494f4e21f2f49ab41ee12311"
+    },
+    "motion-m90/prepare.py": {
+      "bytes": 2649,
+      "sha256": "a60fb353303554d4ff03f36688351baf33a833e449fca48fa871af7264f7b85e"
+    },
+    "motion-m90/sites.txt": {
+      "bytes": 5371,
+      "sha256": "8719a7071e7877443a28219f2b57d1b032e644884e479060a624d06798a8eba6"
+    },
+    "motion-m90/stage.py": {
+      "bytes": 1328,
+      "sha256": "3ddd55280019e278aabf88257f2513522519c5182a2ad7916c455429848a07c1"
+    }
+  },
+  "frame_or_thread_cpu_proven": false,
+  "full46": {
+    "bytes": 4008502,
+    "sha256": "3932fb2487cd934fc72338e3288f0daee5a3fe3d676b68eb409c721cc0be3b23"
+  },
+  "inferred": {
+    "native_ticks": 2101,
+    "read_phase_not_counted": true,
+    "reads_on_success": 4202
+  },
+  "m89": {
+    "bytes": 13213,
+    "sha256": "542f6115d08d89ef0e0d81fa17148a1e4b702509e061b984215ccf9da7e25cd3"
+  },
+  "m90": {
+    "bytes": 13209,
+    "sha256": "32b0dd4f3ff7a57e38470d842a53ee0f88beaefa407806a8113c72b88e1fe38d"
+  },
+  "pairs": {
+    "89": {
+      "label": "phase.c",
+      "log": {
+        "bytes": 281,
+        "sha256": "52234fbb0bdf7a64797fa0cf6d0ff0c52faf3ad869c87698f4c52feaeb1799ab"
+      },
+      "sha256": "aa5c5294845a027a940ecbcba407befa1fe5382920c1a6235eb00a8c34236aa5"
+    },
+    "90": {
+      "label": "frame.c",
+      "log": {
+        "bytes": 148,
+        "sha256": "56628105fbc4798ba05257ee5ed0a458d917af26a18cf6d9a6cb5d2a65a51a15"
+      },
+      "sha256": "5ead99967fa4634d9c679b80310f923be172b79fe818c58c9b8193968de59488"
+    }
+  },
+  "parent": "68afe4878cfd6a3533fe6a4725dbdac09ba9ed0a",
+  "profile": {
+    "bytes": 15163,
+    "sha256": "0b0b9947484262c7bd70058f49fd3f5f243047debc1a194b6b90b7ac4d044362"
+  },
+  "sites": {
+    "FULL": 13,
+    "M89": 1,
+    "M90": 2,
+    "fields": 38
+  },
+  "snapshot": {
+    "bytes": 521,
+    "sha256": "7e9cac8898f43264a1153e4920166fe15c05acf8ea9e1ef4b0a9f83bf84f81de"
+  },
+  "source": {
+    "bytes": 13216,
+    "sha256": "431fdd4db7413a3588e05ccf22700ddfb360e7d2c3efbcc73d7bad41f04e77a2"
+  },
+  "test": {
+    "bytes": 3555,
+    "sha256": "7f1d00fe5f81fda01c67d68904850e02fdbf70ad64cddc59907af2f012d7c131"
+  },
+  "timing": {
+    "bytes": 409,
+    "sha256": "6ada5b4f0c39b9ce2ed3cc79152705b592eab83ef2a0aff3f558f692afc23cc0"
+  },
+  "tools": "e2aeb4adb7c33cf432dc95191586918807836693"
+}
