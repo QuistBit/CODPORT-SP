@@ -86,9 +86,66 @@ static int ActorNormalLook104(C1GARecord*r,unsigned selected,float weight){
  return C1AKA14_Select(cod1GenericDefinitions,r->nodes,C1GA_COUNT,selected,
         cod1GenericDefinitions[selected].parent,weight,.2f,1,0);
 }
+/* GAME constructor op 99. Only the private ActorFaceFrame stage may enter.
+ * No callbacks or publication until the complete constructor commits.
+ * Every sibling subtree is disjoint. ClearGoal uses only its own row and
+ * the pre-clear active mask. A prepared catalog has parent < child, so
+ * ascending source order within each subtree is parent-first and retains
+ * the previous order of sparse name removals, including tail bytes. */
+static int ActorNormalClearInner(C1GARecord *r,unsigned root){
+ const c1agt14Definition_t *d=cod1GenericDefinitions;
+ uint16_t first[C1GA_COUNT]={0},next[C1GA_COUNT];
+ unsigned char active[C1GA_COUNT];
+ unsigned i,p,k;
+ if(!C1AGT14_Valid(d,r->nodes,C1GA_COUNT))return 0;
+ for(i=C1GA_COUNT-1;i>root;i--){
+  p=i;
+  while(d[p].parent>root){
+   if(d[p].parent>=p)return 0;
+   p=d[p].parent;
+  }
+  if(d[p].parent!=root)continue;
+  next[i]=first[p];first[p]=(uint16_t)i;
+ }
+ C1AGT37_ActivePaths(d,r->nodes,C1GA_COUNT,active);
+ for(k=root+1;k<C1GA_COUNT;k++)for(i=first[k];i;i=next[i]){
+  c1atl14Node_t *n=r->nodes+i;
+  if(!C1AGT49_ClearDormant(n,1,active[i])&&!C1ATL14_ClearGoal(n,.2f,active[i]))return 0;
+  ActorGenericNamedCancelCell(r,i);
+ }
+ return 1;
+}
+static int ActorNormalClearChildren(C1GARecord *r,unsigned root){
+ int ok;
+ if(!r||!r->nodes||!r->notify||!r->names||!root||root>=C1GA_COUNT||
+    !cod1GenericDefinitions[root].children)return 0;
+ if(!ActorCurrentRootPrepared()){
+  unsigned i;
+  for(i=1;i<C1GA_COUNT;i++)if(cod1GenericDefinitions[i].parent==root){
+   if(!C1AGT14_Clear(cod1GenericDefinitions,r->nodes,C1GA_COUNT,i,.2f))return 0;
+   ActorGenericNamedCancelSubtree(r,i);
+  }
+  return 1;
+ }
+#if defined(_MSC_VER) && defined(_M_IX86)
+ {
+  unsigned char outer[108];uint32_t savedMx,nearestMx=0x1f80;const unsigned short cw=0x027f;
+  __asm fnsave outer
+  __asm stmxcsr savedMx
+  __asm fldcw cw
+  __asm ldmxcsr nearestMx
+  ok=ActorNormalClearInner(r,root);
+  __asm ldmxcsr savedMx
+  __asm frstor outer
+ }
+#else
+ ok=ActorNormalClearInner(r,root);
+#endif
+ return ok;
+}
 static int ActorNormalConstruct(C1NormalOperation*o){
  C1FaceFrameCall*c=o->frame;C1GARecord*r=&c->stage;C1NormalRecord*record=o->record;
- unsigned clip=o->q.animation.ordinal,root=o->q.root.ordinal,i;float origin[3],angles[3],straight,left,right; c1al14State_t look;
+ unsigned clip=o->q.animation.ordinal,root=o->q.root.ordinal;float origin[3],angles[3],straight,left,right; c1al14State_t look;
  GscActorAnimationRequest request;c1arc14Result_t sample;
  if(memcmp(&record->lease,&c->lease,sizeof(c->lease))||r->runtime!=o->q.runtime_identity||r->catalog!=o->q.catalog_identity||
     !ActorScriptedClockSelected(c->lease.actorIndex)||!c->frame.scripted||c->frame.count||
@@ -116,10 +173,7 @@ static int ActorNormalConstruct(C1NormalOperation*o){
  /* Actual selected registered definition lookup, not a successful dummy95. */
  if(!ActorGenericBinding(&o->q.animation,o->q.runtime_identity)||
     !ActorGenericBinding(&o->q.root,o->q.runtime_identity)||!cod1GenericDefinitions[root].children){G_Printf("[Foley start] rejected at record.inc line 112\n");return 0;}
- for(i=1;i<C1GA_COUNT;i++)if(cod1GenericDefinitions[i].parent==root){
-  if(!C1AGT14_Clear(cod1GenericDefinitions,r->nodes,C1GA_COUNT,i,.2f)){G_Printf("[Foley start] rejected at record.inc line 114\n");return 0;}
-  ActorGenericNamedCancelSubtree(r,i);
- }
+ if(!ActorNormalClearChildren(r,root)){G_Printf("[Foley start] rejected at record.inc line 114\n");return 0;}
  memset(&request,0,sizeof(request));request.entity=o->q.entity;request.runtime_identity=o->q.runtime_identity;
  request.catalog_identity=o->q.catalog_identity;request.now_ms=o->q.now_ms;request.method=GSC_ACTOR_ANIMATION_SET;
  request.animation[0]=o->q.animation;request.scalar_bits[0]=0x3f800000u;request.scalar_bits[1]=0x3e4ccccdu;

@@ -146,11 +146,11 @@
     "period": 10,
     "source": "../deferred-research/readiness.py"
   },
-  "iteration": 667,
-  "experiment": "E0669",
-  "development_count": 603,
+  "iteration": 668,
+  "experiment": "E0670",
+  "development_count": 604,
   "inventory_complete": false,
-  "src_tree": "7ec7fa12f38e13a5bc7dcf05ec7e09f8e0616dda",
+  "src_tree": "fb04f205d3263931f2af52dbfa9a4bee3f6b9d96",
   "evidence": {
     "exe": "native-game-runtime/EXECUTABLE_STATUS.md",
     "E0607": "native-game-runtime/evidence/iteration-0605/README.md",
@@ -352,7 +352,8 @@
     "DR.E0579": "../deferred-research/cases/E0579/HANDOFF.md",
     "DR.X38": "../deferred-research/cases/X38/HANDOFF.md",
     "DR.E0640": "../deferred-research/cases/E0640/HANDOFF.md",
-    "E0669": "native-game-runtime/evidence/iteration-0667/README.md"
+    "E0669": "native-game-runtime/evidence/iteration-0667/README.md",
+    "E0670": "native-game-runtime/evidence/iteration-0668/README.md"
   },
   "groups": {
     "server": {
@@ -1643,7 +1644,8 @@
         "E0665",
         "E0666",
         "E0668",
-        "E0669"
+        "E0669",
+        "E0670"
       ],
       "gates": {
         "F": "++--",
@@ -1683,7 +1685,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 667,
+      "last_review": 668,
       "scores": {
         "F": 50,
         "A": 50,
@@ -1824,7 +1826,8 @@
         "E0665",
         "E0666",
         "E0668",
-        "E0669"
+        "E0669",
+        "E0670"
       ],
       "gates": {
         "F": "++--",
@@ -1871,7 +1874,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 667,
+      "last_review": 668,
       "scores": {
         "F": 50,
         "A": 25,
@@ -2417,7 +2420,8 @@
         "E0072",
         "E0205",
         "E0602",
-        "DR.E0515"
+        "DR.E0515",
+        "E0670"
       ],
       "gates": {
         "F": "++--",
@@ -2455,7 +2459,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 666,
+      "last_review": 668,
       "scores": {
         "F": 50,
         "A": 25,
@@ -3172,7 +3176,8 @@
         "DR.M50",
         "DR.E0570",
         "DR.E0630",
-        "E0669"
+        "E0669",
+        "E0670"
       ],
       "gates": {
         "F": "++--",
@@ -3220,7 +3225,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 667,
+      "last_review": 668,
       "scores": {
         "F": 50,
         "A": 50,
@@ -4312,7 +4317,8 @@
         "E0666",
         "E0667",
         "DR.M69",
-        "E0669"
+        "E0669",
+        "E0670"
       ],
       "gates": {
         "F": "+---",
@@ -4354,7 +4360,7 @@
         ]
       },
       "last_assessment": 664,
-      "last_review": 667,
+      "last_review": 668,
       "scores": {
         "F": 20,
         "A": 25,
@@ -5071,7 +5077,8 @@
         "DR.E0570",
         "DR.E0579",
         "DR.X38",
-        "E0669"
+        "E0669",
+        "E0670"
       ],
       "gates": {
         "F": "++--",
@@ -5123,7 +5130,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 667,
+      "last_review": 668,
       "scores": {
         "F": 50,
         "A": 50,
@@ -5356,7 +5363,8 @@
         "E0668",
         "DR.X59",
         "DR.E0579",
-        "E0669"
+        "E0669",
+        "E0670"
       ],
       "gates": {
         "F": "++--",
@@ -5409,7 +5417,7 @@
         ]
       },
       "last_assessment": 633,
-      "last_review": 667,
+      "last_review": 668,
       "scores": {
         "F": 50,
         "A": 50,
@@ -5466,7 +5474,8 @@
         "E0668",
         "DR.X38",
         "DR.X40",
-        "E0669"
+        "E0669",
+        "E0670"
       ],
       "gates": {
         "F": "++--",
@@ -5513,7 +5522,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 667,
+      "last_review": 668,
       "scores": {
         "F": 50,
         "A": 50,
@@ -6461,7 +6470,8 @@
         "E0663",
         "E0666",
         "E0667",
-        "E0669"
+        "E0669",
+        "E0670"
       ],
       "gates": {
         "F": "++--",
@@ -6500,7 +6510,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 667,
+      "last_review": 668,
       "scores": {
         "F": 50,
         "A": 50,
@@ -10619,6 +10629,23 @@
         "snapshot"
       ],
       "reason": "В отдельной GAME X86 достигнуты 11 целей Training и 20 завершений брифинга без повторного ввода. Расходятся команды, охват жестов и владельцы. M83 не принял интервал 9950 мс. По A94 дата серверной записи не установлена. Путь до Pathfinder GSC и парное равенство не подтверждены. Сборка поставки и оценки без изменений.",
+      "changes": {}
+    },
+    {
+      "iteration": 668,
+      "experiment": "E0670",
+      "affected": [
+        "game",
+        "abi",
+        "actor",
+        "xanim",
+        "scripted",
+        "notes",
+        "dialogue",
+        "retire",
+        "resources"
+      ],
+      "reason": "Частная очистка 99 принята на проверенных исходниках GAME. В двух режимах совпали регистрации и пакеты до приёмника. Установлены границы валидности каталога. Поведение VM, нагрузка всей игры и оставшиеся исследования не подтверждены.",
       "changes": {}
     }
   ],

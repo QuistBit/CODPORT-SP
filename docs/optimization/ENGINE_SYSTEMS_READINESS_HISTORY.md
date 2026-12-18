@@ -4,6 +4,14 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0668 · [E0670](native-game-runtime/evidence/iteration-0668/README.md)
+
+Частная очистка 99 принята на проверенных исходниках GAME. В двух режимах совпали регистрации и пакеты до приёмника. Установлены границы валидности каталога. Поведение VM, нагрузка всей игры и оставшиеся исследования не подтверждены.
+
+Затронуты в технической работе — [GAME · сущности и жизненный цикл уровня](ENGINE_SYSTEMS_READINESS.md#s-game), [GAME, CGAME, UI · ABI и syscalls](ENGINE_SYSTEMS_READINESS.md#s-abi), [Actor · создание, привязка и INIT](ENGINE_SYSTEMS_READINESS.md#s-actor), [XAnim · банк, дерево и часы](ENGINE_SYSTEMS_READINESS.md#s-xanim), [Сценарная анимация · animscripted и MAIN](ENGINE_SYSTEMS_READINESS.md#s-scripted), [Notetrack · регистрация, доставка и продолжение](ENGINE_SYSTEMS_READINESS.md#s-notes), [Диалоги, голос и sounddone](ENGINE_SYSTEMS_READINESS.md#s-dialogue), [Смерть, удаление и повторная выдача Actor](ENGINE_SYSTEMS_READINESS.md#s-retire), [Реестры ресурсов, precache и configstrings](ENGINE_SYSTEMS_READINESS.md#s-resources).
+
+Критерии и оценки не изменились.
+
 ## 0667 · [E0669](native-game-runtime/evidence/iteration-0667/README.md)
 
 В отдельной GAME X86 достигнуты 11 целей Training и 20 завершений брифинга без повторного ввода. Расходятся команды, охват жестов и владельцы. M83 не принял интервал 9950 мс. По A94 дата серверной записи не установлена. Путь до Pathfinder GSC и парное равенство не подтверждены. Сборка поставки и оценки без изменений.

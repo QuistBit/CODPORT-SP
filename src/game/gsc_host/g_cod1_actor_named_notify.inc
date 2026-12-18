@@ -1,6 +1,9 @@
 /* R233 owned name/state foundation. No script command is admitted here and
  * no completion event is fabricated. The enclosing record owns lease, runtime,
  * catalog, revision and staged commit; this sidecar follows that ownership. */
+static void ActorGenericNamedCancelCell(C1GARecord*r,unsigned i){
+ memset(r->notify->flags+i,0,sizeof(r->notify->flags[i]));r->notify->flags[i].cursor=-1;(void)ActorGenericNameSet(r,i,NULL,0);r->notify->generation[i]=0;r->notify->pending[i]=0;r->notify->pendingTick[i]=0;
+}
 static int ActorGenericNamedActive(const C1GARecord*r){
  C1ActorXAnimView v;unsigned i;
  if(!r->notify)return 0;
@@ -11,7 +14,7 @@ static int ActorGenericNamedActive(const C1GARecord*r){
  return 0;
 }
 static void ActorGenericNamedCancelSubtree(C1GARecord*r,unsigned root){unsigned i;if(!r->notify)return;for(i=0;i<C1GA_COUNT;i++)if(C1AGT14_Descendant(cod1GenericDefinitions,i,root)){
- memset(r->notify->flags+i,0,sizeof(r->notify->flags[i]));r->notify->flags[i].cursor=-1;(void)ActorGenericNameSet(r,i,NULL,0);r->notify->generation[i]=0;r->notify->pending[i]=0;r->notify->pendingTick[i]=0;
+ ActorGenericNamedCancelCell(r,i);
 }}
 static int ActorGenericNamedLeafStage(C1GARecord*stage,void*user){
  const GscActorAnimationRequest*q=user;unsigned i,n=q->animation[0].ordinal;const char*end;float f[3];
