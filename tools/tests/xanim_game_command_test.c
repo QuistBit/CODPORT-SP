@@ -38,6 +38,7 @@ static void G_Error(const char *text) { fprintf(stderr,"%s\n",text); exit(1); }
 static struct {
     C1ActorXAnimCommand *command,*commandGuard;
     void *stage,*notifyStage,*nameStage;size_t bytes,notifyBytes,nameBytes;
+    void *proposalStage;size_t proposalBytes;
 } cod1GenericOperation;
 static C1GARecord actorClonePool[2];
 static unsigned cod1GenericMGMap,cod1GenericUnmountedBank,cod1GenericLookBusy,cod1GenericLookRevision;
@@ -140,7 +141,7 @@ static int invoke_weight(unsigned target,unsigned method,const char *name,float 
     C1GARecord *live=cod1GenericActors, stage=*live;
     C1ActorXAnimCommand command={0};
     GscActorAnimationRequest q={0};float scalar[]={weight,.125f,1};
-    int ok;
+    int ok,lookState=0;
     stage.nodes=clocks[1]; stage.notify=receipts+1;stage.names=names[1];
     memcpy(stage.nodes,live->nodes,sizeof(clocks[0]));*stage.notify=*live->notify;
     memcpy(stage.names,live->names,sizeof(names[0]));
@@ -251,7 +252,9 @@ static void specialized_set(unsigned n,float weight,int scenario,int expected){
     C1GANameEntry beforeNames[C1GA_COUNT];
     unsigned map[2][25]={{0}};
     float f[]={weight,0,1};
-    int ok;
+    /* A direct specialized command never borrows a Look stage. */
+    C1GARecord stage={0};
+    int ok,lookState=0;
     memcpy(beforeClocks,r->nodes,sizeof(beforeClocks));memcpy(beforeNames,r->names,sizeof(beforeNames));
     q.method=GSC_ACTOR_ANIMATION_SET;q.runtime_identity=q.animation[0].runtime_identity=3;
     q.animation[0].ordinal=n;memcpy(q.scalar_bits,f,sizeof(f));
@@ -311,7 +314,21 @@ static void check_specialized(void){
     ActorXAnimRetire(0);
 }
 
+static void check_proposal_range(void) {
+    unsigned char span[8]={0};
+    CHECK(!ActorGenericPrivate(span,sizeof(span)));
+    cod1GenericOperation.proposalStage=span+2;
+    cod1GenericOperation.proposalBytes=4;
+    CHECK(!ActorGenericPrivate(span,2) && !ActorGenericPrivate(span+6,2));
+    CHECK(ActorGenericPrivate(span+1,2) && ActorGenericPrivate(span+5,2));
+    CHECK(ActorGenericPrivate(span+2,4) && ActorGenericPrivate(span,sizeof(span)));
+    cod1GenericOperation.proposalStage=NULL;
+    cod1GenericOperation.proposalBytes=0;
+    CHECK(!ActorGenericPrivate(span,sizeof(span)));
+}
+
 int main(void) {
+    check_proposal_range();
     check_dispatch();direct=1;
     memset(clocks,0,sizeof(clocks));memset(receipts,0,sizeof(receipts));memset(names,0,sizeof(names));
     memset(cod1GenericActors,0,sizeof(cod1GenericActors));check_dispatch();

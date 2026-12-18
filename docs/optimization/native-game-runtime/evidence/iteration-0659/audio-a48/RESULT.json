@@ -1,0 +1,69 @@
+{
+  "a45_crlf": "01997e5df39b0fb0667d1ae7f4bea8da7ea17edc37765e0389e69d32bf593af0",
+  "a45_lf": "91b00eb43f9aa67768f0c08596f3f11755c58516bd74f1aa86452c3c94aec687",
+  "assembly": {
+    "Game48": {
+      "direct_memcpy_calls": 0,
+      "malloc": "00401A86",
+      "null_exit": "00401D1A"
+    },
+    "Oracle48": {
+      "direct_memcpy_calls": 2,
+      "malloc": "00401E1A",
+      "null_exit": "0040208E"
+    }
+  },
+  "build_rc": 0,
+  "check_rc": 0,
+  "compiler_outputs": {
+    "driver.asm": "77b0195f8c2214f31fed13f0545897f2bdfa7aef6367520dd651b760391434b4",
+    "driver.exe": "272173bbee0aeb939ce1cf5ed368358dbd8f484e3f19d8b6290abef9096a2376",
+    "driver.map": "098ef880666ee6c69e1d7c94f91313ced667661439e101c8845e6a955377734e"
+  },
+  "execution": "small x86 MSVC 14.52 release only",
+  "flags": [
+    "/nologo",
+    "/c",
+    "/O2",
+    "/Ob2",
+    "/Oy-",
+    "/MT",
+    "/GS",
+    "/Gy",
+    "/fp:precise",
+    "/W3",
+    "/TC",
+    "/std:c11",
+    "/DWIN32",
+    "/DNDEBUG",
+    "/D_WINDOWS",
+    "/D_CRT_SECURE_NO_WARNINGS",
+    "/DGAMEDLL",
+    "/DCOD1_WATER_RUNTIME_R50=1",
+    "/DCOD1_BSP59_EXACT_VERTEX_ALPHA=1",
+    "/DCOD1_NATIVE_STAGE_FOG_COLOR_WIP=1",
+    "/DCOD1_DIRECT_FOG_WIP=1",
+    "/DCOD1_STAGE_BACKEND_INFRA=1",
+    "/DCOD1_MATERIAL_STAGE_COMPILER=1",
+    "/DCOD1_WATER_FIXED2_CANDIDATE=1",
+    "/DCOD1_WATER_FIXED2_CONSTLIGHT_SCALE=1.0f",
+    "/DCOD1_BSP59_SORT_ADDITIVE_CANDIDATE=1",
+    "/DCOD1_GSC_TEST_WIP=1",
+    "/DCOD1_GSC_R216_GAMEPLAY_WIP=1",
+    "/GL",
+    "/Isrc/game"
+  ],
+  "game_tested": false,
+  "host": "src/game/gsc_host/g_cod1_entity_host.c",
+  "probe_rc": 0,
+  "production_changed": false,
+  "revision": "c84f39ca943a668ba16130e8de1b0002080ad905",
+  "source": "f5e3807aac3e4fa23ee6d638650154141d544fbc5c782a9c8607adcaabba2395",
+  "source_crlf": "094a2435a5a533f3489d769303173e0108b613cca2063d18329ce628e057b900",
+  "source_delta": [
+    "src/qcommon/cod1_actor_aim_weight14.h"
+  ],
+  "target": "d35b8c33f5affb1cb26a5d3f400464e57ca9361a7ba1e4f322bc8743a6b212d2",
+  "target_crlf": "162ecb11a3696f49730d3630e6c97083844a3e770706a253287055f0e63bdf4e",
+  "test_oracle": "tools/tests/xanim_commands_test.c"
+}

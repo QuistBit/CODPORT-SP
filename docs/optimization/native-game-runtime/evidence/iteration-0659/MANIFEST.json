@@ -1,0 +1,387 @@
+{
+  "experiment": "E0661",
+  "iteration": 659,
+  "status": "ORDINARY_GAME_PRIVATE_SETWEIGHT_INTEGRATED_UPDATE_PRONE_BLOCKED",
+  "source_head": "3783b4f67fa11f67f9269726a6442b6203378b70",
+  "active_src": "7bd561bc3c96c6cbc925d295760e6b4c0d413166",
+  "active_tools": "9e010f493cc7c59cb460b787ce3d5fddffbe8698",
+  "evidence_digest_basis": "canonical LF Git blobs",
+  "files": {
+    "ABI.json": {
+      "bytes": 1084,
+      "sha256": "1ef94e9baf788a8f2f4c1c6e6c9c739b827a8957da8319b24ee9e04c0907df8d"
+    },
+    "abi.py": {
+      "bytes": 2870,
+      "sha256": "90daab6c837652b4f13f29b2374471a1ad8371750a57b6cec5b7aae5073bc7db"
+    },
+    "APPLIED.json": {
+      "bytes": 622,
+      "sha256": "e6915f69c981c4269f1897687ad3c7dbc66a9f489bbbc482fdbee4c8dcb71883"
+    },
+    "apply_source.py": {
+      "bytes": 2936,
+      "sha256": "0772391fb31d28b6bca7f35bf568c594066e7e9e82dcfd9049589c53ff748415"
+    },
+    "ASAN.json": {
+      "bytes": 2216,
+      "sha256": "45c65ca70e8e60fc7c7907778465769857d5969d4001b6c07f46302d9ddc4430"
+    },
+    "audio-a48/check.py": {
+      "bytes": 2655,
+      "sha256": "6c1a0a2c66d9613594b729d8672b466c07e5338a523c5228c959faf406c4217f"
+    },
+    "audio-a48/PINS.json": {
+      "bytes": 2811,
+      "sha256": "32dddb87201da78d9224613ad1ca5aed6d26610182dd814a588c20e88e63c17e"
+    },
+    "audio-a48/prepare.py": {
+      "bytes": 3365,
+      "sha256": "a9e5d74e06c1e35a8ae9b96a4054d3e206ebbf81788396c3b855a77c08d03340"
+    },
+    "audio-a48/probe.cmd": {
+      "bytes": 602,
+      "sha256": "dc701ac48ac7428e82ea3808af79f5e5522f0249f58e137edb08579dc8acb161"
+    },
+    "audio-a48/README.md": {
+      "bytes": 6893,
+      "sha256": "ded4e523d6fae9fdce85fbdae8630681e158b366cb53e63f9d09b0c06aaef2ca"
+    },
+    "audio-a48/RESULT.json": {
+      "bytes": 2141,
+      "sha256": "fb8d3eef3696c86a18bdc8ca0250c98f39c463fa09c71557536a2176ac738284"
+    },
+    "audio-a48/trial.c": {
+      "bytes": 1462,
+      "sha256": "9b019c46cb2a6fd6aee82c6716940d2eed0042051bbedf30fe833d4554fca4f0"
+    },
+    "audio-a53/manifest.json": {
+      "bytes": 567,
+      "sha256": "3622593f32d1db314a9a8e6e8b541d61122cf9c93b3a33883ae40bae12853766"
+    },
+    "audio-a53/owner-pins.json": {
+      "bytes": 675,
+      "sha256": "9f67d32e4927882bb83e3e5892a4ba7ad57060ccac7323284e5902a810f52108"
+    },
+    "audio-a53/owner.c": {
+      "bytes": 7829,
+      "sha256": "eec8315e79117d38a51aa218941cdfa9af4c110be6acf55ad3281d722442756a"
+    },
+    "audio-a53/prepare.py": {
+      "bytes": 3836,
+      "sha256": "26be044d34d8b86ba174eb7ce07eb55b1bbe316ab83fe10dabda0815120d914e"
+    },
+    "audio-a53/probe.cmd": {
+      "bytes": 546,
+      "sha256": "a0ff1782c2c7b25176bc6893f58963ee5982809f629e35333ae19bb3975d9b7b"
+    },
+    "audio-a53/README.md": {
+      "bytes": 6920,
+      "sha256": "09bc3c36180856113a463e7c64d5773bb36aece03183c391e9c5fca3c3899209"
+    },
+    "audio-a53/unit.cmd": {
+      "bytes": 276,
+      "sha256": "d93e9b01795e7a95899261699f0cb223aa828ac3d602a5f3ddfab6ebd5b09a24"
+    },
+    "audio-a53/unit.py": {
+      "bytes": 2522,
+      "sha256": "9be2061bb7226c5cd6b20ec7d2b5cee5af11ea6fa49860f993c524417684b82a"
+    },
+    "audio-a53/verify.py": {
+      "bytes": 1509,
+      "sha256": "3e9d819389440dc2b301e0223147ac15c7dc751621c30bb8f83564808fffcbbb"
+    },
+    "audio-a55/check.py": {
+      "bytes": 4375,
+      "sha256": "192614a6b1710b67f6e62f1238ecc2dc294b4e102312770198bee461fc1faeae"
+    },
+    "audio-a55/inputs.json": {
+      "bytes": 3037,
+      "sha256": "225bb4b6512018a3ff7a8887cd4108cba1cda1995e943a4a06f0ac263199d3f4"
+    },
+    "audio-a55/README.md": {
+      "bytes": 6318,
+      "sha256": "73f1212b0cac75554b6deee04df3572bd467f7cbbbddee3588a556d45c11d6b4"
+    },
+    "audio-a56/count.h": {
+      "bytes": 503,
+      "sha256": "ef9fecd8e4f2410b384d9c243f8a04d35bbc403f50d22fb09b0494ab9bd64eb9"
+    },
+    "audio-a56/pins.json": {
+      "bytes": 8556,
+      "sha256": "139b861aa02eda690db17c30b85422abe2dce0f5fcdbc423441f9be1cf3123d8"
+    },
+    "audio-a56/pipe.h": {
+      "bytes": 371,
+      "sha256": "0a647a467dde50184d61bbf44db1e945aa96a2d20dbeea173ff04cfc63266cd7"
+    },
+    "audio-a56/prepare.py": {
+      "bytes": 5421,
+      "sha256": "82f21bc332d5a0e80b00eec72807896180609e957fcb5666c01d91052b1e896f"
+    },
+    "audio-a56/probe.cmd": {
+      "bytes": 542,
+      "sha256": "0ee9a6e04199fb6f725090aeca231e1b18c95b081b06c951b7903b07cc58a77c"
+    },
+    "audio-a56/README.md": {
+      "bytes": 2949,
+      "sha256": "e2c841c5527bf18d77e4bbb3547ddcfef6785f987eb822b9ae062f82ea1c9338"
+    },
+    "audio-a56/run.py": {
+      "bytes": 1573,
+      "sha256": "7d8ba4223e32b2caa24a94160d08d2b29b4496d1caa5c3c939932423dadf71a5"
+    },
+    "audio-a56/test.c": {
+      "bytes": 2161,
+      "sha256": "d2c8b0bef946d5b4f6c8f44ec4b019d10681bb872dd3dce5d2a3822664c5cad9"
+    },
+    "audio-a56/verify.py": {
+      "bytes": 1713,
+      "sha256": "8bec62f7790bc5c4264f7fff601a9991b7f94dda970b88e1df15ff00582c3bb5"
+    },
+    "audio-a57/count.h": {
+      "bytes": 503,
+      "sha256": "ef9fecd8e4f2410b384d9c243f8a04d35bbc403f50d22fb09b0494ab9bd64eb9"
+    },
+    "audio-a57/pins.json": {
+      "bytes": 9956,
+      "sha256": "1f2b7b85469e58978833ff6ec53961cffb9a2c8c8c60c31403b8fbf2366227be"
+    },
+    "audio-a57/pipe.h": {
+      "bytes": 1399,
+      "sha256": "66fbc8d08209157aaa39d9238c88aa5d87fe2ce2434f12d7a8b7fce6b10c2b56"
+    },
+    "audio-a57/prepare.py": {
+      "bytes": 5581,
+      "sha256": "6385744ca0cee5b00700499a57aff379fdde75e24d1d3374c25238dd8404213d"
+    },
+    "audio-a57/probe.cmd": {
+      "bytes": 556,
+      "sha256": "26246ddf43b7294668e7004e0ee15382f87803b7d2f6b4de89ffaf18d73f0390"
+    },
+    "audio-a57/README.md": {
+      "bytes": 3874,
+      "sha256": "bfc0de85c4e1f80e26a2febd826638ba12c9adfa6077c720f3ff7e991b45e56d"
+    },
+    "audio-a57/run.py": {
+      "bytes": 2465,
+      "sha256": "cf5b56a28d312d94e8c10ecb345148886e4a3d968ad8a67711d7bfe8cb817933"
+    },
+    "audio-a57/test.c": {
+      "bytes": 4341,
+      "sha256": "790cf27e7aa9c8abb4ad05788bfe9da4696a6bc56d68a3f12579d564a370fb91"
+    },
+    "audio-a57/verify.py": {
+      "bytes": 2487,
+      "sha256": "7e8883b9e05dc6c57953700444ec91da53bffc6040c455b8d6d71dece435dd80"
+    },
+    "baseline/ENTRY.json": {
+      "bytes": 9904,
+      "sha256": "29551fda429d9119107afe46f1896c3538f2f866dd9a468e8804475e1af9ab93"
+    },
+    "baseline/PAIR.json": {
+      "bytes": 2221,
+      "sha256": "34572fca620b36daf21ba65cb3bb0be63abc4c8bd5acc4b1f1a5ce93db0235b9"
+    },
+    "basis.py": {
+      "bytes": 7883,
+      "sha256": "3669df435eeb6017542297c6fb28319e329fa509795f16a321b300d09eeb2a5b"
+    },
+    "bench.c": {
+      "bytes": 3486,
+      "sha256": "d1871e0c64ec7cfb6942a9b5331f6a12c46365904e51c391e5367ff24df8a631"
+    },
+    "bench.cmd": {
+      "bytes": 230,
+      "sha256": "bbdef52a6d98c25b204d2a8f6619b29e62756d403b37786f0e833db710d00ce4"
+    },
+    "bench.py": {
+      "bytes": 9070,
+      "sha256": "154fcd8134872d7c77b75f8fd306ed6816b12c752a179c3df4d680202bffd6eb"
+    },
+    "bind.py": {
+      "bytes": 5124,
+      "sha256": "6f29b28c66cd93e7b713ef00115b03c40a441e5384d7d10b854cd07162ee9f07"
+    },
+    "BUILD_INPUTS.json": {
+      "bytes": 10111,
+      "sha256": "0ca444c8f4c2132992bd03d68f32536e8eb2115b93f22a69de182ea94e3c964f"
+    },
+    "candidate/ENTRY.json": {
+      "bytes": 9736,
+      "sha256": "6eda34156ca5cbd9fefec7666fc7aef03c1c43a30cede0211173ffd2c9a809fb"
+    },
+    "candidate/PAIR.json": {
+      "bytes": 2216,
+      "sha256": "59b3a7d7fec0169c7b2fa6a673c77d330e453ab43b5b0a53de1beb8e30560437"
+    },
+    "CHANGE.json": {
+      "bytes": 3203,
+      "sha256": "7eb37ff70adf6cc3fe12857c9413fe232275d1e791980db63225a71a95ebc1c2"
+    },
+    "compare.cmd": {
+      "bytes": 223,
+      "sha256": "2c303c4591815509bd189253539a1e9c575d37411a89d578846b853c9746e752"
+    },
+    "compare.py": {
+      "bytes": 7972,
+      "sha256": "566a5d50b56ab3833cd9bd52486ff701ad6157a1bb2c4ee5701250c3717d0528"
+    },
+    "control.cmd": {
+      "bytes": 223,
+      "sha256": "8b4fd7f7a6b3949c628394ec34df2b1b7e7badad54ce7556b391dc7de7fbaba3"
+    },
+    "CONTROL.json": {
+      "bytes": 3803,
+      "sha256": "cd826161e63d4745cee8dd109cb66e20f44692001c800df60e8f43c792e74178"
+    },
+    "control.py": {
+      "bytes": 7332,
+      "sha256": "e2970a5181ea325dc7ef125c5eac035be5e5432228e1ac733f44959aa4ee9f33"
+    },
+    "COST.json": {
+      "bytes": 13319,
+      "sha256": "d8625a85eea46779dbc13b2a2a2b9223bb61e5772876fb162e7ab8ec34cf4511"
+    },
+    "COST_BUILD.json": {
+      "bytes": 2450,
+      "sha256": "4d4e0d8808f6f28494fbc64df239d5265afdceeafa5f7eb4d8e560f9b74aaa7a"
+    },
+    "dispatch.cmd": {
+      "bytes": 224,
+      "sha256": "5be62dc69e2ac1d616ff393529c64a38b30d84cf46008c4e2e436742a01dc3cd"
+    },
+    "DISPATCH.json": {
+      "bytes": 4387,
+      "sha256": "6c786729eca3c6d2d810f14640a5b3f6f42f06d4aa3ad348b0d6eb0a3e20b903"
+    },
+    "dispatch.py": {
+      "bytes": 8818,
+      "sha256": "2cc6dd5691bc4f06d5ffcf3a3f2467dce2f8f0e06846d8e0bd4ef99816d264a2"
+    },
+    "game.cmd": {
+      "bytes": 220,
+      "sha256": "fe5ab33031fe4e3e833e5f4e85f639573ae043715a9b44c34e8cbdc8cd1e0706"
+    },
+    "GAME.json": {
+      "bytes": 4098,
+      "sha256": "9c78ddd0727c648e4effa2c194480afa4d846861c4d48946e09695b1d051db69"
+    },
+    "game.py": {
+      "bytes": 10975,
+      "sha256": "4dba560fa17a7956ebc09b9f6d4b7e1e744ab7df97056cb11005ce6a7048a0ea"
+    },
+    "INDEX.json": {
+      "bytes": 389,
+      "sha256": "0a2bc0d059a1b4e17973937f75710cb6bbc65d9db0e23a61d4d669d0d4d1484e"
+    },
+    "index.py": {
+      "bytes": 2563,
+      "sha256": "54aef7f18d13540cd25e105e28be763fb0b501af5b4ce1112e6dbe1bebbd0556"
+    },
+    "INTEGRATION.json": {
+      "bytes": 2872,
+      "sha256": "2ba53b3193eada5215ec97d0853a51cb917b1fefc42585e740c02214fbf28978"
+    },
+    "integration.py": {
+      "bytes": 5543,
+      "sha256": "86e67e8bb07d637b168af01d45310693b926fa72afe1fb40c1e38b3b6333f1cc"
+    },
+    "launch_local.py": {
+      "bytes": 2558,
+      "sha256": "2fd7966c4204e8707aa9394929de342d8ea439bf1c4bc61d5709fa238e62fe98"
+    },
+    "live.py": {
+      "bytes": 4636,
+      "sha256": "a145536efa9cb94197e9ae191838be69ce8675b3dacfe06832c030d0a42ca576"
+    },
+    "LIVE_QUESTION.txt": {
+      "bytes": 2965,
+      "sha256": "3107c4778fb059d43b5d94a74a688ecd37cf7cfbb728fe17d2336065d5892a34"
+    },
+    "OWNER_REVIEW.json": {
+      "bytes": 4182,
+      "sha256": "bff68269c4c5504a4bb2a9de209b2fdbc0a609c5bdfc19aa0e09139d95c71e43"
+    },
+    "OWNERS.json": {
+      "bytes": 5278,
+      "sha256": "f12bfc11203ac77af7837db0af895e35cd365f8f99c99a895ca8220bab4de54f"
+    },
+    "owners.py": {
+      "bytes": 6361,
+      "sha256": "9a9785675929affbdbebeda7c74e05991f24a2efb03d50d106f079562d624d97"
+    },
+    "prepare.py": {
+      "bytes": 7119,
+      "sha256": "427ddf6c7ce912abd53c5dd39f5c1342507cc26aaaa0d923878be24db5c6b9a1"
+    },
+    "PRIOR.json": {
+      "bytes": 5114,
+      "sha256": "fcd1b8e222954c67f266f6ee0837341be93934b7b486f719edaef5359ce095ff"
+    },
+    "PRIVATE.json": {
+      "bytes": 4334,
+      "sha256": "9acdc1ff50c0115003a88cd1d182855c2516602181d68bb9f0bacb6dc44744ef"
+    },
+    "QUESTION.txt": {
+      "bytes": 1433,
+      "sha256": "fd737c496f830f40441650bcd723c91b4b7f761934544a0b3c44a9236ba2d54e"
+    },
+    "README.md": {
+      "bytes": 15623,
+      "sha256": "876b6fb2a916e82b7284215d0730ecfc558c3a9dd7f2c894a5b8183464610e14"
+    },
+    "receipt.py": {
+      "bytes": 12291,
+      "sha256": "a05d3789edefb1751d7c0d04b0cc2a807b7fe78a1ab4d1b3928aac926192417e"
+    },
+    "REUSE.json": {
+      "bytes": 8098,
+      "sha256": "7fefb809bcf82416c625f959616fe08c36c1eae6684b9bb3e088a3be38ec971a"
+    },
+    "REVIEW.json": {
+      "bytes": 3635,
+      "sha256": "72d9ebc072102e1993748d6c4df8199e7cae8530a28e6f74ac19595c7d7cdd18"
+    },
+    "review.py": {
+      "bytes": 10421,
+      "sha256": "645df7f6fbc60a87a66759434593f6f8248a641ba30d3600c18f6fb68f15e43d"
+    },
+    "seal.py": {
+      "bytes": 3685,
+      "sha256": "ffc393940d8ec4898da81b904ffd6d7e983f19351ab3a746a732a71ba83d3c59"
+    },
+    "seal_owners.py": {
+      "bytes": 3183,
+      "sha256": "1e60af2d9e9568f1b9017164f1c80571f39460ad436507b0128e155ea87a1bd0"
+    },
+    "SELECTOR.json": {
+      "bytes": 4715,
+      "sha256": "436a8725f6f063df97f763abf0fb4859ae3b53ba6712ca3dd79f45f768621cba"
+    },
+    "stock.cmd": {
+      "bytes": 221,
+      "sha256": "ccc6d28eaeab6a8108c744c1334da0d200879e94cfa7c5c0aa0fce9f0fe888b8"
+    },
+    "STOCK.json": {
+      "bytes": 1430,
+      "sha256": "8ce0ea535fe05dec8103e5a1a657667685f5e190793c9c1929197945604e6ef5"
+    },
+    "stock.py": {
+      "bytes": 2274,
+      "sha256": "a43dda94f295d0eed980e5b2ae8be97c2353de354553edc7accca01e90e9ad9c"
+    },
+    "suite.cmd": {
+      "bytes": 224,
+      "sha256": "49f35eacdab413d95d079f807fb0e474efdac6650934b4af9d8a85c3f4d72011"
+    },
+    "suite.py": {
+      "bytes": 9782,
+      "sha256": "3c494d399621927b764744c426beeb6511ffafd3d04c930926e7884309dba9ab"
+    },
+    "timeline.py": {
+      "bytes": 8006,
+      "sha256": "8c140d96a1a6426c0faa8291ee6762a60501b3f1d58905eef5f9bcee74b46251"
+    }
+  }
+}

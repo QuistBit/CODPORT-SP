@@ -1,0 +1,155 @@
+{
+  "consumer": "src/game/gsc_host/g_cod1_entity_host.c",
+  "mode": "selector",
+  "observed": {
+    "host": {
+      "body": {
+        "bytes": 1343,
+        "sha256": "7b26fe284a881e1d167d649962881debe8376a88940f49b2ebb41c7b2ee5dae2"
+      },
+      "private": true
+    },
+    "reference": {
+      "body": {
+        "bytes": 1317,
+        "sha256": "a09b453f1bdf9916a6488440b15f6ac94749018d6788a3e187f88bfcd97257d7"
+      },
+      "private": false
+    },
+    "reference-game-flags": {
+      "body": {
+        "bytes": 1317,
+        "sha256": "a09b453f1bdf9916a6488440b15f6ac94749018d6788a3e187f88bfcd97257d7"
+      },
+      "private": false
+    }
+  },
+  "src_tree": "7bd561bc3c96c6cbc925d295760e6b4c0d413166",
+  "steps": {
+    "host": {
+      "receipt": {
+        "exit_code": 0,
+        "inputs": {
+          "argv": {
+            "bytes": 1026,
+            "sha256": "f3a661eaec349bae6ecafe7d761fe60b36b0a126347ac9decfa6abf362ed701c"
+          },
+          "data": {
+            "fixtures": {
+              "bytes": 718,
+              "sha256": "99baf673db4e4beec504741e6e9fde9244bf41ad2d1b3927f3d490bfff65ac25"
+            },
+            "stage": {
+              "bytes": 62703,
+              "sha256": "66a1a682a7871061130fec7797f5f849644f729c6d8b2c9f04aab36e937a57e1"
+            }
+          },
+          "tool": "cl.exe",
+          "toolchain": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          }
+        },
+        "outputs": {
+          "host.i": {
+            "bytes": 5595584,
+            "sha256": "a9cff5e5111dd641b245822b1500a6624dac2699f1a5fe2c4990f7f419a820bc"
+          },
+          "host.log": {
+            "bytes": 361,
+            "sha256": "bc152d532a59b043723d2bc90d9a5b5fb3da364b8ae3d9774c4b8a4cc3893538"
+          },
+          "host.rsp": {
+            "bytes": 1848,
+            "sha256": "cc9406be4ee803d52e0210e51c4fbccf99282d377bd593df8ab43c6246b57081"
+          }
+        }
+      },
+      "warnings": [
+        "C4005"
+      ]
+    },
+    "reference": {
+      "receipt": {
+        "exit_code": 0,
+        "inputs": {
+          "argv": {
+            "bytes": 522,
+            "sha256": "f2c038311266c903855fe965e7109adead8669ba2581733aaf2ea5160d75e192"
+          },
+          "data": {
+            "fixtures": {
+              "bytes": 718,
+              "sha256": "99baf673db4e4beec504741e6e9fde9244bf41ad2d1b3927f3d490bfff65ac25"
+            },
+            "stage": {
+              "bytes": 62703,
+              "sha256": "66a1a682a7871061130fec7797f5f849644f729c6d8b2c9f04aab36e937a57e1"
+            }
+          },
+          "tool": "cl.exe",
+          "toolchain": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          }
+        },
+        "outputs": {
+          "reference.i": {
+            "bytes": 1085453,
+            "sha256": "0652e6b0fb8d4b0dc3101864853e094a994e00fe51c8198560b8a5cebf5ec6fd"
+          },
+          "reference.log": {
+            "bytes": 23,
+            "sha256": "71ab366c408553c3aff4ea9625f9b93556f22998a7730631fe2edf6bc2deb1d6"
+          },
+          "reference.rsp": {
+            "bytes": 946,
+            "sha256": "85457f9d424feeb6807fe8abcbeb2c988fdacc3fcd913228e02117e7684e5149"
+          }
+        }
+      },
+      "warnings": []
+    },
+    "reference-game-flags": {
+      "receipt": {
+        "exit_code": 0,
+        "inputs": {
+          "argv": {
+            "bytes": 1039,
+            "sha256": "bd8b10f1d7d82430ebb8baed6530b0c1691ff19699aea9be0f1ec428e6dab1fb"
+          },
+          "data": {
+            "fixtures": {
+              "bytes": 718,
+              "sha256": "99baf673db4e4beec504741e6e9fde9244bf41ad2d1b3927f3d490bfff65ac25"
+            },
+            "stage": {
+              "bytes": 62703,
+              "sha256": "66a1a682a7871061130fec7797f5f849644f729c6d8b2c9f04aab36e937a57e1"
+            }
+          },
+          "tool": "cl.exe",
+          "toolchain": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          }
+        },
+        "outputs": {
+          "reference-game-flags.i": {
+            "bytes": 1064679,
+            "sha256": "d545fd259981965f67ab6fe5faca9903f06a9c6487a7fb7c37f0d5cf899f2fcd"
+          },
+          "reference-game-flags.log": {
+            "bytes": 23,
+            "sha256": "71ab366c408553c3aff4ea9625f9b93556f22998a7730631fe2edf6bc2deb1d6"
+          },
+          "reference-game-flags.rsp": {
+            "bytes": 1876,
+            "sha256": "62f643e167964bef62c6d0dc13675d678c11cf42ebbee9d1fbcee2d8be705f58"
+          }
+        }
+      },
+      "warnings": []
+    }
+  }
+}

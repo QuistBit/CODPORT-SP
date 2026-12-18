@@ -1,0 +1,121 @@
+{
+  "accepted": "60 inputs reproduce the ordinary image byte-for-byte excluding only matched COFF and debug directory timestamps",
+  "normalized": {
+    "bytes": 4079104,
+    "sha256": "56aa1a14d4553a55cff64b4efa200c918c60feb0d956a3cec3df470d3733aa6a"
+  },
+  "original": {
+    "bytes": 4079104,
+    "sha256": "3d246f46e4865940b0c7d955d0f17cf669d498b0bcaafa7e6b0cec29a2974ae7"
+  },
+  "receipt": {
+    "exit_code": 0,
+    "inputs": {
+      "argv": {
+        "bytes": 10387,
+        "sha256": "4131568b78ccc3ebcc778db1a883a782c124c5fbd6871383d6dc8417af2e50a3"
+      },
+      "data": {
+        "definition": {
+          "bytes": 29,
+          "sha256": "ac1e6d04733a3ae77d8591c7b947da2205f2d31c15194f0318954467458fae5b"
+        },
+        "objects": {
+          "bytes": 7110,
+          "sha256": "b08a66d56a381e49f5b4fd9fc30e9759f2d2abf9fd690e08086c30c08a3a5e0e"
+        }
+      },
+      "tool": "link.exe",
+      "toolchain": {
+        "bytes": 1228,
+        "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+      }
+    },
+    "outputs": {
+      "link.log": {
+        "bytes": 407,
+        "sha256": "a37d7c476163cf0aa897c32e51359b261691f27ba62577f1eb23e80add891494"
+      },
+      "link.rsp": {
+        "bytes": 18898,
+        "sha256": "19a130458f5c2ecad29f25cb438e8c208c7d6f6bf9f6054ea7b484c1a3515bec"
+      },
+      "qagamex86.dll": {
+        "bytes": 4079104,
+        "sha256": "f27a645a311fe86bc43f2570b061f6fd0bc8696b03a2f0c2c49084b5278b6b83"
+      },
+      "qagamex86.exp": {
+        "bytes": 1129,
+        "sha256": "68e62e38c438e7b659cb1243d9b8c98a5190c5743f3fae193587f5bb606654e0"
+      },
+      "qagamex86.lib": {
+        "bytes": 1884,
+        "sha256": "9feff71ea63806aab0ce18a43e4441936e4ae0dcf0cbe0e5c3dc839da9c12786"
+      }
+    }
+  },
+  "relinked": {
+    "bytes": 4079104,
+    "sha256": "f27a645a311fe86bc43f2570b061f6fd0bc8696b03a2f0c2c49084b5278b6b83"
+  },
+  "retained": {
+    "bytes": 7110,
+    "sha256": "b08a66d56a381e49f5b4fd9fc30e9759f2d2abf9fd690e08086c30c08a3a5e0e"
+  },
+  "stamp_after": 1797555819,
+  "stamp_before": 1796914690,
+  "time_offsets": {
+    "coff": 264,
+    "debug": 3836804
+  },
+  "toolchain": {
+    "files": {
+      "c1.dll": {
+        "bytes": 3088184,
+        "sha256": "0ad86b7d86548281752956f9a453a561c00f914f8479a8156b8989dd0c524372"
+      },
+      "c2.dll": {
+        "bytes": 8948024,
+        "sha256": "f5dd8aaf29eb1963b0ecc863a58b96949b5889f602221ccdab633c5c227c0822"
+      },
+      "cl.exe": {
+        "bytes": 712592,
+        "sha256": "9eb84a3507e079fb7da2da87aa7516da5b87f5fa633d632a3def890c95511e3d"
+      },
+      "kernel32.lib": {
+        "bytes": 329914,
+        "sha256": "262dceec3f47a036887c3c9934452d1fc529514619f9148ce212e5264df0f310"
+      },
+      "libcmt.lib": {
+        "bytes": 6532556,
+        "sha256": "4ab8d99a7605861133f5ae6323d9717580eed1d986197b6592a247980b07104b"
+      },
+      "libucrt.lib": {
+        "bytes": 40600518,
+        "sha256": "6fb648f9cd48347011a175cff7f097d3eb22455993e6d31b935f95e790b8c061"
+      },
+      "libvcruntime.lib": {
+        "bytes": 2031016,
+        "sha256": "7457d24ccf39587d3374e2bb7d78bed6f6f29e94a0d69c69a856fea7d06131d8"
+      },
+      "link.exe": {
+        "bytes": 3109216,
+        "sha256": "59a0445cad5fbc30ba8aff10c05be84774fd332147c8aa2d0ca7781b542bfcae"
+      },
+      "mspdbcore.dll": {
+        "bytes": 1292128,
+        "sha256": "7f8eb26c93c133ffdc6a97a1a230b0139eab230a08894d33848467ec20a65ea3"
+      },
+      "oldnames.lib": {
+        "bytes": 150794,
+        "sha256": "f57934ad981cfc08558a41f8f8d12f088871eae4f6a1fdad7f9542f75b630fdc"
+      },
+      "winmm.lib": {
+        "bytes": 42736,
+        "sha256": "549fb561414304d3f48665497247d3c82c0fe6f0c127ac08aab0e4497e44dc71"
+      }
+    },
+    "sdk": "10.0.26100.0",
+    "vctools": "14.52.37025"
+  }
+}

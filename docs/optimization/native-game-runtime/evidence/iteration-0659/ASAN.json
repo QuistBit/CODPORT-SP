@@ -1,0 +1,71 @@
+{
+  "consumer": "src/game/gsc_host/g_cod1_entity_host.c",
+  "mode": "asan",
+  "src_tree": "7bd561bc3c96c6cbc925d295760e6b4c0d413166",
+  "steps": {
+    "owner": {
+      "receipt": {
+        "exit_code": 0,
+        "inputs": {
+          "argv": {
+            "bytes": 1369,
+            "sha256": "69c83b656c39913df717be7ac6a4345bfcacb4ad87ff5fdd2f53f7949b5ccecb"
+          },
+          "data": {
+            "fixtures": {
+              "bytes": 718,
+              "sha256": "99baf673db4e4beec504741e6e9fde9244bf41ad2d1b3927f3d490bfff65ac25"
+            },
+            "stage": {
+              "bytes": 62703,
+              "sha256": "66a1a682a7871061130fec7797f5f849644f729c6d8b2c9f04aab36e937a57e1"
+            }
+          },
+          "tool": "cl.exe",
+          "toolchain": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          }
+        },
+        "outputs": {
+          "owner.exe": {
+            "bytes": 512000,
+            "sha256": "81d3d62ac5a99f2b968826ff2a0d8d88a1322828791fd0ab07844115edd21777"
+          },
+          "owner.log": {
+            "bytes": 9,
+            "sha256": "32d386d925c8132f86f79a0c43c262e86bf8abdb37f85d0bfb9973636879a76c"
+          },
+          "owner.obj": {
+            "bytes": 183158,
+            "sha256": "cdd00a4bf77ec1b14e43c3f6973cdbc78ef1031de889488d628a3294682735e2"
+          },
+          "owner.rsp": {
+            "bytes": 2472,
+            "sha256": "68ce260579e62b06f0b4e7a7868c28d90a90b67ac3a5a71de679732b6f6579d5"
+          }
+        }
+      },
+      "warnings": []
+    },
+    "owner-run": {
+      "exit_code": 0,
+      "inputs": {
+        "exe": {
+          "bytes": 512000,
+          "sha256": "81d3d62ac5a99f2b968826ff2a0d8d88a1322828791fd0ab07844115edd21777"
+        },
+        "mode": "asan",
+        "runtime": {
+          "bytes": 1427320,
+          "sha256": "2454136c93f64bd9d46e2858d34f0fb88ddd9638b245d7e6d935a7160a3b3ca0"
+        }
+      },
+      "output": {
+        "bytes": 72,
+        "sha256": "c50669a8d3a46632490ef422acf10d1d01a1c718506f67a2d78b0dbf5d6e7fa8"
+      }
+    }
+  },
+  "transaction": "cases=532 commits=24 refusals=484 synthetic_epoch_only=24 block=266008"
+}

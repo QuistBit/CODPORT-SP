@@ -1,5 +1,9 @@
 # Ответственность за системы
 
+## [E0661](../optimization/native-game-runtime/evidence/iteration-0659/README.md) · 18 декабря, 04:54 МСК
+
+Ведущий отвечает за два исходника GAME, стенд диспетчера и проверенную компоновку на 77/59. Ветка sp-audio передала A48, A53 и A55–57 для проверки весов. Ветка sp-xanim сверяет вызывающие тесты и зависимости. Ветка sp-actor-goals подготовила M67 и M70 для движения Pathfinder.
+
 ## [E0660](../optimization/native-game-runtime/evidence/iteration-0658/README.md) · 18 декабря, 03:47 МСК
 
 На срезе sp-goals 77f3bd8063c2b76b7390249a33c03d343041b4d8 отвечает за состав Actor и Sentient и транзакцию GAME, sp-xanim da4a9685708efd7cd8714c0ad14a54c09dde74ec за право MAIN, ожидания и VM, sp-audio 192f75ef3ade0aac403614c0759e18d12b6e2954 за замыкание GAME, стоимость операций и потребителей. Ведущий единолично проверяет и публикует общую интеграцию. Непринятое M50 отдельно.

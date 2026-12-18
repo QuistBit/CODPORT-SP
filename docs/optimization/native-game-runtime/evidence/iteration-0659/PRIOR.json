@@ -1,0 +1,183 @@
+{
+  "abi": {
+    "abi.exe": {
+      "bytes": 117248,
+      "sha256": "f8212d219c32f3ca93c7a8076ff7abe6f8e03ad705fb64a2f4f8d5122eaa0b14"
+    },
+    "cgamex86.dll": {
+      "bytes": 1221632,
+      "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2"
+    },
+    "qagamex86.dll": {
+      "bytes": 4079104,
+      "sha256": "3d246f46e4865940b0c7d955d0f17cf669d498b0bcaafa7e6b0cec29a2974ae7"
+    },
+    "soft_oal.dll": {
+      "bytes": 4071950,
+      "sha256": "606cf8b4c22c7ae00813585279ac045115907bc66d1483eb26355907021ea4b0"
+    },
+    "uix86.dll": {
+      "bytes": 318976,
+      "sha256": "2a07bde9cc717469a6e2f62dcf4a4aef946de337d1680c6f1148506d2de0e9df"
+    }
+  },
+  "changed_consumers": {
+    "src/game/gsc_host/g_cod1_actor_aim_at_pos.inc": [
+      "src/game/gsc_host/g_cod1_entity_host.c"
+    ],
+    "src/qcommon/cod1_actor_aim_weight14.h": [
+      "src/game/gsc_host/g_cod1_entity_host.c"
+    ]
+  },
+  "consumer_files": 387,
+  "dependencies": {
+    "bytes": 187548,
+    "sha256": "525a0e9b3d023887847b4135c744c3840c8f405b73a9ffc29e384e8875c79e41"
+  },
+  "excluded_test": {
+    "bytes": 11347,
+    "sha256": "2a18deff89fce41e995c99d6386925e8a12879a4a31da9ee3d3218ac0553c710"
+  },
+  "experiment": "E0661",
+  "external": {
+    "bytes": 22375,
+    "sha256": "0db1ddbe6211244df9356dcdef4f54c48a62f0ecc30236183e4b8cfca8f227f2"
+  },
+  "external_files": 128,
+  "files": 1870,
+  "frozen_src": {
+    "bytes": 237442,
+    "sha256": "dbe82433970409a198b55836f6fe97fdbafc557b3a828f3426f78c198b056881"
+  },
+  "groups": [
+    {
+      "flags": [
+        "/nologo",
+        "/c",
+        "/O2",
+        "/Ob2",
+        "/Oy-",
+        "/MT",
+        "/GS",
+        "/Gy",
+        "/fp:precise",
+        "/W3",
+        "/TC",
+        "/std:c11",
+        "/DWIN32",
+        "/DNDEBUG",
+        "/D_WINDOWS",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DGAMEDLL",
+        "/DCOD1_WATER_RUNTIME_R50=1",
+        "/DCOD1_BSP59_EXACT_VERTEX_ALPHA=1",
+        "/DCOD1_NATIVE_STAGE_FOG_COLOR_WIP=1",
+        "/DCOD1_DIRECT_FOG_WIP=1",
+        "/DCOD1_STAGE_BACKEND_INFRA=1",
+        "/DCOD1_MATERIAL_STAGE_COMPILER=1",
+        "/DCOD1_WATER_FIXED2_CANDIDATE=1",
+        "/DCOD1_WATER_FIXED2_CONSTLIGHT_SCALE=1.0f",
+        "/DCOD1_BSP59_SORT_ADDITIVE_CANDIDATE=1",
+        "/DCOD1_GSC_TEST_WIP=1",
+        "/DCOD1_GSC_R216_GAMEPLAY_WIP=1",
+        "/GL",
+        "/Isrc/game"
+      ],
+      "headers": "609A",
+      "units": 54
+    },
+    {
+      "flags": [
+        "/nologo",
+        "/c",
+        "/O2",
+        "/Ob2",
+        "/Oy-",
+        "/MT",
+        "/GS",
+        "/Gy",
+        "/fp:precise",
+        "/W3",
+        "/TC",
+        "/std:c11",
+        "/DWIN32",
+        "/DNDEBUG",
+        "/D_WINDOWS",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DGAMEDLL",
+        "/DCOD1_WATER_RUNTIME_R50=1",
+        "/DCOD1_BSP59_EXACT_VERTEX_ALPHA=1",
+        "/DCOD1_NATIVE_STAGE_FOG_COLOR_WIP=1",
+        "/DCOD1_DIRECT_FOG_WIP=1",
+        "/DCOD1_STAGE_BACKEND_INFRA=1",
+        "/DCOD1_MATERIAL_STAGE_COMPILER=1",
+        "/DCOD1_WATER_FIXED2_CANDIDATE=1",
+        "/DCOD1_WATER_FIXED2_CONSTLIGHT_SCALE=1.0f",
+        "/DCOD1_BSP59_SORT_ADDITIVE_CANDIDATE=1",
+        "/DCOD1_GSC_TEST_WIP=1",
+        "/DCOD1_GSC_R216_GAMEPLAY_WIP=1",
+        "/GL",
+        "/Isrc/game"
+      ],
+      "headers": null,
+      "units": 5
+    },
+    {
+      "flags": [
+        "/nologo",
+        "/c",
+        "/O2",
+        "/Ob2",
+        "/Oy-",
+        "/MT",
+        "/GS",
+        "/Gy",
+        "/fp:precise",
+        "/W3",
+        "/TC",
+        "/std:c11",
+        "/DWIN32",
+        "/DNDEBUG",
+        "/D_WINDOWS",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DGAMEDLL",
+        "/DCOD1_WATER_RUNTIME_R50=1",
+        "/DCOD1_BSP59_EXACT_VERTEX_ALPHA=1",
+        "/DCOD1_NATIVE_STAGE_FOG_COLOR_WIP=1",
+        "/DCOD1_DIRECT_FOG_WIP=1",
+        "/DCOD1_STAGE_BACKEND_INFRA=1",
+        "/DCOD1_MATERIAL_STAGE_COMPILER=1",
+        "/DCOD1_WATER_FIXED2_CANDIDATE=1",
+        "/DCOD1_WATER_FIXED2_CONSTLIGHT_SCALE=1.0f",
+        "/DCOD1_BSP59_SORT_ADDITIVE_CANDIDATE=1",
+        "/DCOD1_GSC_TEST_WIP=1",
+        "/DCOD1_GSC_R216_GAMEPLAY_WIP=1",
+        "/GL",
+        "/Isrc/game"
+      ],
+      "headers": "713A",
+      "units": 1
+    }
+  ],
+  "inputs": {
+    "bytes": 134520,
+    "sha256": "7f83d0b30ab7893bae6a1ec9096be3f4e78f46ceb734ce9d06d82ade1d51344f"
+  },
+  "integration_parent": "3783b4f67fa11f67f9269726a6442b6203378b70",
+  "local_inputs": 1011,
+  "objects": {
+    "bytes": 7110,
+    "sha256": "b08a66d56a381e49f5b4fd9fc30e9759f2d2abf9fd690e08086c30c08a3a5e0e"
+  },
+  "old_dll": {
+    "bytes": 4079104,
+    "sha256": "3d246f46e4865940b0c7d955d0f17cf669d498b0bcaafa7e6b0cec29a2974ae7"
+  },
+  "ordinary": "136ba3d3267c61b9bd5e00014de171c0ce730218",
+  "prior_check": "PASS module_load_exports GAME_ABI=77 CGAME_ABI=59 player=1544 usercmd=40 bad_sizes=4 syscalls=0 no_GAME_init no_audio_device\n",
+  "result": "eligible for control relink only",
+  "src": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "tools": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+  "translation_units": 60,
+  "warnings": 2090
+}

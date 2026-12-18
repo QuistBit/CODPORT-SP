@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 658,
+  "last_completed_development_iteration": 659,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 594,
+    "completed_iterations_since_anchor": 595,
     "next_full_training_window": [
       70,
       72
@@ -3380,6 +3380,203 @@
       "terms": 19,
       "transition_completed": false
     }
+  },
+  "latest_ordinary_weight_integration": {
+    "iteration": 659,
+    "experiment": "E0661",
+    "status": "ORDINARY_GAME_PRIVATE_SETWEIGHT_INTEGRATED_UPDATE_PRONE_BLOCKED",
+    "evidence": "evidence/iteration-0659/README.md",
+    "active_src_changed": true,
+    "src": "7bd561bc3c96c6cbc925d295760e6b4c0d413166",
+    "tools": "9e010f493cc7c59cb460b787ce3d5fddffbe8698",
+    "new_live_attempt": true,
+    "full_campaign_attempt": false,
+    "full_training_attempt": false,
+    "new_package": false,
+    "matched_work": false,
+    "performance_accepted": false,
+    "screen_verified": false,
+    "abi": [
+      77,
+      59
+    ],
+    "observations": {
+      "baseline": {
+        "trial": "e0661-ordinary-baseline",
+        "source": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+        "modules": {
+          "WolfSP.exe": {
+            "bytes": 1987584,
+            "sha256": "f9ea5bd749f289a7700fe476ee904667123eb44a8dd0cc561180271128c868d7"
+          },
+          "cgamex86.dll": {
+            "bytes": 1224704,
+            "sha256": "0762c90a2e5042bd5fe3a65df2cb705a2d0c86462c7969c8fae51cd0da82017d"
+          },
+          "qagamex86.dll": {
+            "bytes": 4079104,
+            "sha256": "3d246f46e4865940b0c7d955d0f17cf669d498b0bcaafa7e6b0cec29a2974ae7"
+          },
+          "uix86.dll": {
+            "bytes": 319488,
+            "sha256": "7ebedf8e7564d002b91faec7ec41e2819ece4f309f20084842499f7bcd8f41ec"
+          }
+        },
+        "actions": {
+          "F": 5,
+          "P": 55,
+          "R": 2,
+          "d": 3,
+          "l": 6,
+          "r": 7,
+          "u": 2
+        },
+        "hz": 20,
+        "objectives": [
+          3,
+          3,
+          3,
+          4
+        ],
+        "origin": 950,
+        "reports_417": 24,
+        "tag_eye": 2979,
+        "refusal": {
+          "command_line": 31781,
+          "core_line": 499,
+          "core_reason": "ActorFaceClockSelected and stage.tick != now",
+          "core_sha256": "1469a0ca7f66633cc0657c3fc07c5d8d0264dad9ddb8ce70674e179df1a61e1b",
+          "earlier_same_tick": [
+            {
+              "duration": 0,
+              "fit": 0,
+              "line": 31779,
+              "method": 3,
+              "owner": 222,
+              "start": 0,
+              "tick": 68300,
+              "traces": 0
+            },
+            {
+              "duration": 1000,
+              "fit": 1,
+              "line": 31780,
+              "method": 4,
+              "owner": 222,
+              "start": 68300,
+              "tick": 68300,
+              "traces": 7
+            }
+          ],
+          "frame_line": 31782,
+          "generation": 1,
+          "issuer": "SetPoseMovement::CrouchRunToProne",
+          "logical": 67350,
+          "method": 9,
+          "ordinal": 282,
+          "phase": 1,
+          "refusal_line": 31783,
+          "script_line": 1062,
+          "slot": 222,
+          "tick": 68300
+        },
+        "successful_update": false,
+        "save_refusals": 3,
+        "exit_code": 0,
+        "console": {
+          "bytes": 2996155,
+          "sha256": "c5c6fec3ead620d6b8fade63f288fad8c9f2932ee59974a57187bfb75ef381b3"
+        }
+      },
+      "candidate": {
+        "trial": "e0661-ordinary-candidate",
+        "source": "7bd561bc3c96c6cbc925d295760e6b4c0d413166",
+        "modules": {
+          "WolfSP.exe": {
+            "bytes": 1987584,
+            "sha256": "f9ea5bd749f289a7700fe476ee904667123eb44a8dd0cc561180271128c868d7"
+          },
+          "cgamex86.dll": {
+            "bytes": 1224704,
+            "sha256": "0762c90a2e5042bd5fe3a65df2cb705a2d0c86462c7969c8fae51cd0da82017d"
+          },
+          "qagamex86.dll": {
+            "bytes": 4079104,
+            "sha256": "9b3f3172f45151c90dec829669f39669baf1611a4fcafaa25cfd38947b88aa26"
+          },
+          "uix86.dll": {
+            "bytes": 319488,
+            "sha256": "7ebedf8e7564d002b91faec7ec41e2819ece4f309f20084842499f7bcd8f41ec"
+          }
+        },
+        "actions": {
+          "F": 5,
+          "P": 56,
+          "R": 2,
+          "d": 3,
+          "l": 6,
+          "r": 7,
+          "u": 2
+        },
+        "hz": 20,
+        "objectives": [
+          3,
+          3,
+          3,
+          4
+        ],
+        "origin": 950,
+        "reports_417": 23,
+        "tag_eye": 2935,
+        "refusal": {
+          "command_line": 31202,
+          "core_line": 499,
+          "core_reason": "ActorFaceClockSelected and stage.tick != now",
+          "core_sha256": "1469a0ca7f66633cc0657c3fc07c5d8d0264dad9ddb8ce70674e179df1a61e1b",
+          "earlier_same_tick": [
+            {
+              "duration": 0,
+              "fit": 0,
+              "line": 31200,
+              "method": 3,
+              "owner": 141,
+              "start": 0,
+              "tick": 67350,
+              "traces": 0
+            },
+            {
+              "duration": 1000,
+              "fit": 1,
+              "line": 31201,
+              "method": 4,
+              "owner": 141,
+              "start": 67350,
+              "tick": 67350,
+              "traces": 7
+            }
+          ],
+          "frame_line": 31203,
+          "generation": 1,
+          "issuer": "SetPoseMovement::CrouchRunToProne",
+          "logical": 66400,
+          "method": 9,
+          "ordinal": 282,
+          "phase": 1,
+          "refusal_line": 31204,
+          "script_line": 1062,
+          "slot": 141,
+          "tick": 67350
+        },
+        "successful_update": false,
+        "save_refusals": 3,
+        "exit_code": 0,
+        "console": {
+          "bytes": 2934495,
+          "sha256": "cae0e93a5fc97a311054d6035bbe2144397b92eb70d37aeb9c35300065cc26a9"
+        }
+      }
+    },
+    "next": "Check VM animation admission in standard GAME and retain the frame and Aim guards. Correlate first Pathfinder visit separately."
   },
   "latest_training_weight_comparison": {
     "iteration": 658,

@@ -1,0 +1,130 @@
+{
+  "after": {
+    "bytes": 18811,
+    "sha256": "d6ac40a969d44214a175c77c9dcf25d70fd35f77b3226e56123ec12bd8944571"
+  },
+  "after_lf": {
+    "bytes": 18465,
+    "sha256": "81cab9e48995e899e762b153fffd4e6da5cc65b1ea8ea09874d94763f3d3b7ab"
+  },
+  "before": {
+    "bytes": 18014,
+    "sha256": "cd46c5d4c29167adbf53a3253a1ac9786570c641f8d1e1eba04a92ae6b4c1e13"
+  },
+  "consumer": "src/game/gsc_host/g_cod1_entity_host.c",
+  "extracts": {
+    "game-direct-command-call.inc": {
+      "bytes": 198,
+      "sha256": "33941ecd9772b05fd3e00d17cfe2adeec63454ca6180ef827329ae55a3f66410"
+    },
+    "game-direct-command-release.inc": {
+      "bytes": 163,
+      "sha256": "9392e3a0b7633efc841ef0257e4b977144296dddccb502bc48cb1dad8692c849"
+    },
+    "game-locomotion-command.inc": {
+      "bytes": 6640,
+      "sha256": "1eb6b47e0d56d8239c31df76f6fafe9fd9266cbd27642a8ef26ab88033af6173"
+    },
+    "game-private-ranges.inc": {
+      "bytes": 2759,
+      "sha256": "f8041e39559983dc790bfc1cab44a1321975e58d5175f1a4023106320ace8f6c"
+    },
+    "game-specialized-command.inc": {
+      "bytes": 1040,
+      "sha256": "862584caf1028f9112ee3a0e1a0018253696c8a96504954e31cde4f139e35c8b"
+    },
+    "game-stale-predicate.inc": {
+      "bytes": 2614,
+      "sha256": "d652b832ef6cfc0a367c072ec83af81896de778796a3b9147aace12f12e515e1"
+    }
+  },
+  "independent": {
+    "exit_code": 0,
+    "inputs": {
+      "exe": {
+        "bytes": 239104,
+        "sha256": "ab51419ab651017bad15a1567b0070c4ed491fdc474865feec766619bec12db2"
+      },
+      "mode": "xanim"
+    },
+    "output": {
+      "bytes": 171,
+      "sha256": "34edaa7f9949e3dd46c72fd5c7c3e3967608f47b262b4243b1dbd7840a33d00e"
+    }
+  },
+  "mode": "dispatch",
+  "prior_errors": {
+    "C2039": 2,
+    "C2065": 5,
+    "C2198": 1,
+    "C2224": 3
+  },
+  "proposal_checks": 5,
+  "reference": {
+    "bytes": 11347,
+    "sha256": "2a18deff89fce41e995c99d6386925e8a12879a4a31da9ee3d3218ac0553c710"
+  },
+  "result": "Positive subthreshold named knob: absent target preserves sibling/ancestor effects without a generation; present target registers at zero goal\nSpecialized SET: unnamed target, named child, exact reached-clock cancellation, external fence and reversible asset rejection\nGAME GSC staged and direct dispatch: same names, generation, cancellation and resource/revision/lifetime rejection; live read view unchanged until publish\n",
+  "src_tree": "7bd561bc3c96c6cbc925d295760e6b4c0d413166",
+  "steps": {
+    "xanim_game_command_test": {
+      "receipt": {
+        "exit_code": 0,
+        "inputs": {
+          "argv": {
+            "bytes": 863,
+            "sha256": "59e82abb6334f9382a2c7f2916e294399f05eb9d8099db149447ba16980ca38d"
+          },
+          "data": {
+            "fixtures": {
+              "bytes": 718,
+              "sha256": "99baf673db4e4beec504741e6e9fde9244bf41ad2d1b3927f3d490bfff65ac25"
+            },
+            "stage": {
+              "bytes": 62703,
+              "sha256": "66a1a682a7871061130fec7797f5f849644f729c6d8b2c9f04aab36e937a57e1"
+            }
+          },
+          "tool": "cl.exe",
+          "toolchain": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          }
+        },
+        "outputs": {
+          "xanim_game_command_test.exe": {
+            "bytes": 218112,
+            "sha256": "b89faf2d2311452fbc899e5556e4c3b772415047ea2ab9bd42b34be2efbd5bb1"
+          },
+          "xanim_game_command_test.log": {
+            "bytes": 27,
+            "sha256": "fe7e394307ce5bb9f33ce0d8c2666ed78eabe623f3969dee107b1008e9f76d5e"
+          },
+          "xanim_game_command_test.obj": {
+            "bytes": 164896,
+            "sha256": "06ebb61017b8e44c789735e9f494a2712c73c292a73d5c9f2d37d13d114e2be1"
+          },
+          "xanim_game_command_test.rsp": {
+            "bytes": 1572,
+            "sha256": "7d63f19d5a72b0ac6a065a4153b0fd5080d784c04a67148dc5884d187c334094"
+          }
+        }
+      },
+      "warnings": []
+    },
+    "xanim_game_command_test-run": {
+      "exit_code": 0,
+      "inputs": {
+        "exe": {
+          "bytes": 218112,
+          "sha256": "b89faf2d2311452fbc899e5556e4c3b772415047ea2ab9bd42b34be2efbd5bb1"
+        },
+        "mode": "dispatch"
+      },
+      "output": {
+        "bytes": 427,
+        "sha256": "1d07f1743b51b73de099b2e3a33ad914950b3f40171e9b6a1ea9003995c7298e"
+      }
+    }
+  }
+}

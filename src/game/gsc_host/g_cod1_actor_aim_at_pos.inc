@@ -1,5 +1,11 @@
 #include "../../qcommon/cod1_actor_aim_math14.h"
+/* Aim and prone mutate an unpublished ActorGeneric clone. SetWeight may
+ * update that clone in place after its last fallible operation. */
+#if defined(GAMEDLL) && defined(_MSC_VER) && defined(_M_IX86) && !defined(__clang__) && defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+#define C1AAW14_PRIVATE_TREE 1
+#endif
 #include "../../qcommon/cod1_actor_aim_weight14.h"
+#undef C1AAW14_PRIVATE_TREE
 typedef struct {
  C1ALCall *call;GscActorLookRequest request;
  cod1ActorRecord_t actor;gentity_t body;C1GARecord graph;

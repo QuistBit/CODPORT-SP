@@ -1,0 +1,640 @@
+{
+  "combined_peak": {
+    "pagefile": 2342912,
+    "working_set": 6713344
+  },
+  "consumer": "src/game/gsc_host/g_cod1_entity_host.c",
+  "flags": [
+    "/nologo",
+    "/c",
+    "/O2",
+    "/Ob2",
+    "/Oy-",
+    "/MT",
+    "/GS",
+    "/Gy",
+    "/fp:precise",
+    "/W3",
+    "/TC",
+    "/std:c11",
+    "/DWIN32",
+    "/DNDEBUG",
+    "/D_WINDOWS",
+    "/D_CRT_SECURE_NO_WARNINGS",
+    "/DGAMEDLL",
+    "/DCOD1_WATER_RUNTIME_R50=1",
+    "/DCOD1_BSP59_EXACT_VERTEX_ALPHA=1",
+    "/DCOD1_NATIVE_STAGE_FOG_COLOR_WIP=1",
+    "/DCOD1_DIRECT_FOG_WIP=1",
+    "/DCOD1_STAGE_BACKEND_INFRA=1",
+    "/DCOD1_MATERIAL_STAGE_COMPILER=1",
+    "/DCOD1_WATER_FIXED2_CANDIDATE=1",
+    "/DCOD1_WATER_FIXED2_CONSTLIGHT_SCALE=1.0f",
+    "/DCOD1_BSP59_SORT_ADDITIVE_CANDIDATE=1",
+    "/DCOD1_GSC_TEST_WIP=1",
+    "/DCOD1_GSC_R216_GAMEPLAY_WIP=1",
+    "/GL",
+    "/Isrc/game"
+  ],
+  "mode": "bench",
+  "qpc_frequency": 10000000,
+  "rows": [
+    {
+      "actors": 1,
+      "allocation_request_each": 66496,
+      "bytes_per_side": [
+        1600292736,
+        770112
+      ],
+      "calls_per_side": 12033,
+      "cycles": [
+        {
+          "high": 196709494.0,
+          "low": 171740583.0,
+          "median": 182439097.0,
+          "total": 1472093030.0
+        },
+        {
+          "high": 99644280.0,
+          "low": 72498805.0,
+          "median": 76814810.5,
+          "total": 650648367.0
+        }
+      ],
+      "median_paired_wall_ratio": 0.4213407101814227,
+      "pairs": [
+        {
+          "cpu100ns": [
+            937500,
+            312500
+          ],
+          "cycles": [
+            177824301,
+            72498805
+          ],
+          "private_first": true,
+          "qpc": [
+            812538,
+            331165
+          ]
+        },
+        {
+          "cpu100ns": [
+            781250,
+            468750
+          ],
+          "cycles": [
+            193859105,
+            95462068
+          ],
+          "private_first": false,
+          "qpc": [
+            886980,
+            435953
+          ]
+        },
+        {
+          "cpu100ns": [
+            937500,
+            312500
+          ],
+          "cycles": [
+            196709494,
+            78031289
+          ],
+          "private_first": true,
+          "qpc": [
+            985338,
+            356878
+          ]
+        },
+        {
+          "cpu100ns": [
+            781250,
+            312500
+          ],
+          "cycles": [
+            190659610,
+            74263211
+          ],
+          "private_first": false,
+          "qpc": [
+            871324,
+            339203
+          ]
+        },
+        {
+          "cpu100ns": [
+            625000,
+            468750
+          ],
+          "cycles": [
+            181114524,
+            75598332
+          ],
+          "private_first": true,
+          "qpc": [
+            891450,
+            345040
+          ]
+        },
+        {
+          "cpu100ns": [
+            937500,
+            312500
+          ],
+          "cycles": [
+            183763670,
+            80224992
+          ],
+          "private_first": false,
+          "qpc": [
+            841699,
+            366234
+          ]
+        },
+        {
+          "cpu100ns": [
+            781250,
+            312500
+          ],
+          "cycles": [
+            171740583,
+            74925390
+          ],
+          "private_first": true,
+          "qpc": [
+            784096,
+            341853
+          ]
+        },
+        {
+          "cpu100ns": [
+            937500,
+            468750
+          ],
+          "cycles": [
+            176421743,
+            99644280
+          ],
+          "private_first": false,
+          "qpc": [
+            804900,
+            459756
+          ]
+        }
+      ],
+      "private_lower_wall_count": 8,
+      "qpc_ms": [
+        {
+          "high": 98.5338,
+          "low": 78.4096,
+          "median": 85.65115,
+          "total": 687.8325
+        },
+        {
+          "high": 45.9756,
+          "low": 33.1165,
+          "median": 35.0959,
+          "total": 297.6082
+        }
+      ],
+      "rounds": 4011,
+      "sync": 0,
+      "thread_ms": [
+        {
+          "high": 93.75,
+          "low": 62.5,
+          "median": 85.9375,
+          "total": 671.875
+        },
+        {
+          "high": 46.875,
+          "low": 31.25,
+          "median": 31.25,
+          "total": 296.875
+        }
+      ]
+    },
+    {
+      "actors": 7,
+      "allocation_request_each": 66496,
+      "bytes_per_side": [
+        1600292736,
+        770112
+      ],
+      "calls_per_side": 12033,
+      "cycles": [
+        {
+          "high": 196044018.0,
+          "low": 165700812.0,
+          "median": 171149156.0,
+          "total": 1400892857.0
+        },
+        {
+          "high": 85782964.0,
+          "low": 73803384.0,
+          "median": 78174753.5,
+          "total": 631552488.0
+        }
+      ],
+      "median_paired_wall_ratio": 0.46077727670031937,
+      "pairs": [
+        {
+          "cpu100ns": [
+            625000,
+            468750
+          ],
+          "cycles": [
+            165700812,
+            78670393
+          ],
+          "private_first": true,
+          "qpc": [
+            757348,
+            359668
+          ]
+        },
+        {
+          "cpu100ns": [
+            937500,
+            312500
+          ],
+          "cycles": [
+            182727126,
+            75719830
+          ],
+          "private_first": false,
+          "qpc": [
+            835697,
+            351179
+          ]
+        },
+        {
+          "cpu100ns": [
+            781250,
+            468750
+          ],
+          "cycles": [
+            169798663,
+            81973807
+          ],
+          "private_first": true,
+          "qpc": [
+            782693,
+            388474
+          ]
+        },
+        {
+          "cpu100ns": [
+            625000,
+            468750
+          ],
+          "cycles": [
+            196044018,
+            73803384
+          ],
+          "private_first": false,
+          "qpc": [
+            1064025,
+            336470
+          ]
+        },
+        {
+          "cpu100ns": [
+            781250,
+            312500
+          ],
+          "cycles": [
+            178148792,
+            82590500
+          ],
+          "private_first": true,
+          "qpc": [
+            817028,
+            379496
+          ]
+        },
+        {
+          "cpu100ns": [
+            781250,
+            468750
+          ],
+          "cycles": [
+            169533257,
+            77679114
+          ],
+          "private_first": false,
+          "qpc": [
+            777052,
+            355168
+          ]
+        },
+        {
+          "cpu100ns": [
+            781250,
+            312500
+          ],
+          "cycles": [
+            172499649,
+            75332496
+          ],
+          "private_first": true,
+          "qpc": [
+            818096,
+            343884
+          ]
+        },
+        {
+          "cpu100ns": [
+            781250,
+            312500
+          ],
+          "cycles": [
+            166440540,
+            85782964
+          ],
+          "private_first": false,
+          "qpc": [
+            760193,
+            394198
+          ]
+        }
+      ],
+      "private_lower_wall_count": 8,
+      "qpc_ms": [
+        {
+          "high": 106.4025,
+          "low": 75.7348,
+          "median": 79.98605,
+          "total": 661.2132
+        },
+        {
+          "high": 39.4198,
+          "low": 33.647,
+          "median": 35.7418,
+          "total": 290.8537
+        }
+      ],
+      "rounds": 573,
+      "sync": 0,
+      "thread_ms": [
+        {
+          "high": 93.75,
+          "low": 62.5,
+          "median": 78.125,
+          "total": 609.375
+        },
+        {
+          "high": 46.875,
+          "low": 31.25,
+          "median": 39.0625,
+          "total": 312.5
+        }
+      ]
+    },
+    {
+      "actors": 7,
+      "allocation_request_each": 66496,
+      "bytes_per_side": [
+        533430912,
+        256704
+      ],
+      "calls_per_side": 4011,
+      "cycles": [
+        {
+          "high": 232805323.0,
+          "low": 207881018.0,
+          "median": 221080704.0,
+          "total": 1760105026.0
+        },
+        {
+          "high": 196266354.0,
+          "low": 174569451.0,
+          "median": 186318894.0,
+          "total": 1480277512.0
+        }
+      ],
+      "median_paired_wall_ratio": 0.8453086186240866,
+      "pairs": [
+        {
+          "cpu100ns": [
+            937500,
+            937500
+          ],
+          "cycles": [
+            207881018,
+            180307786
+          ],
+          "private_first": true,
+          "qpc": [
+            1012663,
+            836259
+          ]
+        },
+        {
+          "cpu100ns": [
+            1093750,
+            781250
+          ],
+          "cycles": [
+            221225816,
+            185025411
+          ],
+          "private_first": false,
+          "qpc": [
+            1011306,
+            848175
+          ]
+        },
+        {
+          "cpu100ns": [
+            937500,
+            937500
+          ],
+          "cycles": [
+            223364161,
+            191044303
+          ],
+          "private_first": true,
+          "qpc": [
+            1021081,
+            878311
+          ]
+        },
+        {
+          "cpu100ns": [
+            937500,
+            781250
+          ],
+          "cycles": [
+            209747378,
+            174569451
+          ],
+          "private_first": false,
+          "qpc": [
+            957673,
+            798416
+          ]
+        },
+        {
+          "cpu100ns": [
+            937500,
+            625000
+          ],
+          "cycles": [
+            226544971,
+            177730485
+          ],
+          "private_first": true,
+          "qpc": [
+            1037536,
+            813199
+          ]
+        },
+        {
+          "cpu100ns": [
+            1093750,
+            1093750
+          ],
+          "cycles": [
+            232805323,
+            187721345
+          ],
+          "private_first": false,
+          "qpc": [
+            1074116,
+            1049269
+          ]
+        },
+        {
+          "cpu100ns": [
+            937500,
+            937500
+          ],
+          "cycles": [
+            217600767,
+            196266354
+          ],
+          "private_first": true,
+          "qpc": [
+            996917,
+            900964
+          ]
+        },
+        {
+          "cpu100ns": [
+            1093750,
+            781250
+          ],
+          "cycles": [
+            220935592,
+            187612377
+          ],
+          "private_first": false,
+          "qpc": [
+            1009978,
+            860425
+          ]
+        }
+      ],
+      "private_lower_wall_count": 8,
+      "qpc_ms": [
+        {
+          "high": 107.4116,
+          "low": 95.7673,
+          "median": 101.19845000000001,
+          "total": 812.127
+        },
+        {
+          "high": 104.9269,
+          "low": 79.8416,
+          "median": 85.43,
+          "total": 698.5018
+        }
+      ],
+      "rounds": 191,
+      "sync": 1,
+      "thread_ms": [
+        {
+          "high": 109.375,
+          "low": 93.75,
+          "median": 93.75,
+          "total": 796.875
+        },
+        {
+          "high": 109.375,
+          "low": 62.5,
+          "median": 85.9375,
+          "total": 687.5
+        }
+      ]
+    }
+  ],
+  "src_tree": "7bd561bc3c96c6cbc925d295760e6b4c0d413166",
+  "steps": {
+    "bench": {
+      "receipt": {
+        "exit_code": 0,
+        "inputs": {
+          "argv": {
+            "bytes": 1457,
+            "sha256": "37142b7c5cfff0f8285ae4bf546c18c625d0a212f120372cf2e5b8feb16605ec"
+          },
+          "data": {
+            "fixtures": {
+              "bytes": 718,
+              "sha256": "99baf673db4e4beec504741e6e9fde9244bf41ad2d1b3927f3d490bfff65ac25"
+            },
+            "stage": {
+              "bytes": 62703,
+              "sha256": "66a1a682a7871061130fec7797f5f849644f729c6d8b2c9f04aab36e937a57e1"
+            }
+          },
+          "tool": "cl.exe",
+          "toolchain": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          }
+        },
+        "outputs": {
+          "bench.exe": {
+            "bytes": 168448,
+            "sha256": "00e35a323dd8a78f3b3041485d36d2eed5f900b9ef17b7e11aec6902f8997461"
+          },
+          "bench.log": {
+            "bytes": 82,
+            "sha256": "90934eb8ddfe40f3f95182d1e26178d407b3a1d9015ea654821d14a70a60d872"
+          },
+          "bench.obj": {
+            "bytes": 295633,
+            "sha256": "052ef7e7f5da92380428f2e5b04dbdeddb5c031a93f336e483d36313d4013640"
+          },
+          "bench.rsp": {
+            "bytes": 2632,
+            "sha256": "0606ecd33f986d9b42f84548bf54ad7793c94515f057796c42e8a291129345d5"
+          }
+        }
+      },
+      "warnings": []
+    },
+    "bench-run": {
+      "exit_code": 0,
+      "inputs": {
+        "exe": {
+          "bytes": 168448,
+          "sha256": "00e35a323dd8a78f3b3041485d36d2eed5f900b9ef17b7e11aec6902f8997461"
+        },
+        "mode": "bench"
+      },
+      "output": {
+        "bytes": 1503,
+        "sha256": "1e7cdccb50e235715e3db7ecf91eaca9bda554226eeb99f6fb6e7f2995c437e7"
+      }
+    }
+  },
+  "workload": {
+    "bytes": 3487,
+    "sha256": "0a8abc706b3f5f52dacffe244275b0082c679ae056c4b38758f07f89c1400cdf"
+  }
+}

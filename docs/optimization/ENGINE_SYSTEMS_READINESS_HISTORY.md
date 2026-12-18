@@ -4,6 +4,14 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0659 · [E0661](native-game-runtime/evidence/iteration-0659/README.md)
+
+Обычная GAME использует частный путь SetWeight. Сверены входы, штатный тест, три группы компиляции, два владельца и 24 пары затрат ядра. Первое UPDATE_PRONE в двух сеансах прервано проверкой метки времени до применения веса. Бюджет тика и полный проход не подтверждены. Баллы сохранены.
+
+Затронуты в технической работе — [GAME · сущности и жизненный цикл уровня](ENGINE_SYSTEMS_READINESS.md#s-game), [Серверный кадр и планировщик GAME](ENGINE_SYSTEMS_READINESS.md#s-server), [GAME, CGAME, UI · ABI и syscalls](ENGINE_SYSTEMS_READINESS.md#s-abi), [Actor · создание, привязка и INIT](ENGINE_SYSTEMS_READINESS.md#s-actor), [NPC AI · стек состояний и контроллеры](ENGINE_SYSTEMS_READINESS.md#s-state), [Передвижение и физика NPC](ENGINE_SYSTEMS_READINESS.md#s-motion), [GSC VM · задачи и кадры вызова](ENGINE_SYSTEMS_READINESS.md#s-vm), [GSC · R237, ожидания и продолжение кадра](ENGINE_SYSTEMS_READINESS.md#s-scheduler), [GSC · notify, waittill, endon и полезная нагрузка](ENGINE_SYSTEMS_READINESS.md#s-events), [GSC · встроенные методы и поля объектов](ENGINE_SYSTEMS_READINESS.md#s-natives), [XAnim · банк, дерево и часы](ENGINE_SYSTEMS_READINESS.md#s-xanim), [DObj · скелет, кости и теги](ENGINE_SYSTEMS_READINESS.md#s-dobj), [Notetrack · регистрация, доставка и продолжение](ENGINE_SYSTEMS_READINESS.md#s-notes), [Стойки NPC, root motion и переход в prone](ENGINE_SYSTEMS_READINESS.md#s-prone), [Windows, клавиатура, мышь и usercmd](ENGINE_SYSTEMS_READINESS.md#s-input), [Цели миссии и сценарное продвижение](ENGINE_SYSTEMS_READINESS.md#s-objectives).
+
+Критерии и оценки не изменились.
+
 ## 0658 · [E0660](native-game-runtime/evidence/iteration-0658/README.md)
 
 Две проверки Training. У 21 пары переходов совпали относительные времена, фазы и веса. На один внутренний SetWeight подтверждено 132 992 и 64 байта копирования. Клиенту доступны 21 и 19 начальных поз. Состав и порядок вызовов различны. Плата за ранние задачи измерена отдельно от сканирования. Доказательств ускорения в тех же условиях и совпадения экрана нет, баллы сохранены.
