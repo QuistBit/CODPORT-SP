@@ -1,5 +1,9 @@
 # Параллельное восстановление CODPORT-SP
 
+## [E0664](../optimization/native-game-runtime/evidence/iteration-0662/README.md) · 18 декабря, 07:14 МСК
+
+Ведущий выполнил один прямой Pathfinder и сверил процесс с неизменными архивами. Три независимых разбора A75, M85 и X77 включены после сверки локальных коммитов и первичных данных. Сохранены индивидуальные контрольные точки. Игровая очередь остаётся у ведущего.
+
 ## [E0663](../optimization/native-game-runtime/evidence/iteration-0661/README.md) · 18 декабря, 06:35 МСК
 
 Ведущий в optimization/native-game-runtime на 5219a9106bc75feee7bd23c6887a3732bbeb7c91 свёл пять файлов GAME. База специалистов 6b594d1614ed4a4c97b2bbe60f57c3d0d8bcd8ed. Ветка optimization/sp-actor-goals на de37aa952c6bd3031b7dab07eeedf23ae59f563a завершила M82, выдано M83 по продолжению курса. Ветка optimization/sp-xanim-events на 13fe15809887377b9fefc0c0d8b2e962ee9b4f0a проверяет применение X69 и X74 в X75. Ветка optimization/sp-audio-loop на a9e19b08c88abc36461d881a4ef8229560cb782e готовит проверку журналов A72. Работают прежние рабочие каталоги, один писатель на каталог, один игровой процесс у ведущего. Каждый ведёт свой CHECKPOINT.json, ведущий обновляет общий реестр.

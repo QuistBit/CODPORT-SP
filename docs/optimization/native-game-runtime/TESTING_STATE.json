@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 661,
+  "last_completed_development_iteration": 662,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 597,
+    "completed_iterations_since_anchor": 598,
     "next_full_training_window": [
       70,
       72
@@ -101,6 +101,37 @@
   },
   "full_training_baseline_status": "PASS diagnostic E0598 through natural Pathfinder entry. Later preSpawnAlive target write failed, independently matched in the user log after briefing skip.",
   "latest_pathfinder_start": {
+    "iteration": 662,
+    "experiment": "E0664",
+    "status": "PATHFINDER_WORLD_ONLY_BEFORE_VISIT_UNCHANGED_EXPIRY_BLOCKS_CONTACT",
+    "map_loaded": true,
+    "original_script_started": true,
+    "loader_effect_seen": true,
+    "original_mission_fog_accepted": true,
+    "map_start_returned": true,
+    "client_music_command_seen": null,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": false,
+    "stock_start_observed": true,
+    "client_objective": null,
+    "observed_after_draw": 87,
+    "plane_present_in_snapshots": false,
+    "blocker": "Keep first visit separate from later movement. Resolve suppression expiry semantics, queue ownership and a real next actor frame before accepting any transition.",
+    "evidence": "evidence/iteration-0662/ENTRY.json",
+    "direct_map": true,
+    "previous_natural_entry": "E0598",
+    "triggers_awakened": [
+      283,
+      282
+    ],
+    "first_ground": 8200,
+    "last_ground": 24700,
+    "movement_control_tested": false,
+    "ambient_accepted": true,
+    "local_stop_observed": true
+  },
+  "pathfinder_start_e0659": {
     "iteration": 657,
     "experiment": "E0659",
     "status": "PATHFINDER_INIT_DIRECT_MAIN_MISSING_AT_BOTH_BOUNDARIES",
@@ -4716,6 +4747,199 @@
       "sha256": "c68d69e5fb476f79817c6450be17bfded2c9c114fa089c489bd4213ce7309bf5"
     },
     "negative_controls": 210
+  },
+  "latest_pathfinder_initial_motion": {
+    "iteration": 662,
+    "experiment": "E0664",
+    "status": "PATHFINDER_WORLD_ONLY_BEFORE_VISIT_UNCHANGED_EXPIRY_BLOCKS_CONTACT",
+    "evidence": "evidence/iteration-0662/README.md",
+    "active_src_changed": false,
+    "new_live_attempt": true,
+    "full_campaign_attempt": false,
+    "full_training_attempt": false,
+    "new_package": false,
+    "performance_accepted": false,
+    "diagnostic_only": true,
+    "base": "E0659",
+    "source_set": {
+      "bytes": 254859,
+      "sha256": "b2f2b5dea36589d2f06729c69fb5b150c9b1df96f36a6b391ce7c9022aaca415"
+    },
+    "abi": [
+      86,
+      61
+    ],
+    "protocol": 61,
+    "modules": {
+      "WolfSP.exe": {
+        "bytes": 2094592,
+        "sha256": "d94f9cd4050911cb20237f3fb52ddafcf7145a50b42279f24466f850f5586e63"
+      },
+      "cgamex86.dll": {
+        "bytes": 1234432,
+        "sha256": "3c03ef43ee9bd627fcde9b460265e5ac9eae3d32be2020f28af3ef120a6939a0"
+      },
+      "qagamex86.dll": {
+        "bytes": 4704768,
+        "sha256": "0ab16c11eee9a2eff08243ea6fd167a95887ad3d789b44923bddc6f6128e193b"
+      },
+      "uix86.dll": {
+        "bytes": 319488,
+        "sha256": "87c73aa06cc5553547a14b779bdfbd0eb10e7bb057c0843cfcd29f31e93bd06f"
+      }
+    },
+    "pm": {
+      "command_count": 2,
+      "contact_pairs": 0,
+      "cuts": [
+        "[M67] end=0 f=19 h=1150 epoch=1 player=2 rows=22 issue=0 grant=0",
+        "[M67] end=1 f=20 h=1200 epoch=1 player=2 rows=22 issue=0 grant=0"
+      ],
+      "delta_ms": [
+        66,
+        34
+      ],
+      "frame": 18,
+      "pm_count": 1,
+      "position_samples": 18,
+      "stream": {
+        "bytes": 3781,
+        "sha256": "0e0b52fdee4c6ee93150d12d39aac0b37715c7ae60f44110c32c9c7c586314ef"
+      },
+      "tick": 1100,
+      "trace_actor_matches": 0,
+      "world_attempts": 4
+    },
+    "suppression": {
+      "at": "0",
+      "blocks": "80",
+      "changed": "0",
+      "chosen": "0",
+      "contactRc": "47",
+      "dispatch": "unconfirmed",
+      "end": "1",
+      "expired": "f",
+      "f": "19",
+      "far": "1",
+      "fx": "7",
+      "grant": "0",
+      "h": "1150",
+      "history": "unknown",
+      "index": "unavailable",
+      "joined": "0",
+      "link": "unknown",
+      "mask": "7",
+      "miss": "1",
+      "missing": "7f",
+      "noNear": "1",
+      "order": "1234",
+      "physical": "unavailable",
+      "provider": "0",
+      "reverse": "6",
+      "roster": "0",
+      "rowTime": "0",
+      "sample": "1",
+      "slot": "178",
+      "sources": "3",
+      "targetSerial": "0",
+      "timer770": "unknown",
+      "x52": "0"
+    },
+    "next_actor_observed": false,
+    "transition_granted": false,
+    "initial_motion_controls": false,
+    "final_refusal": {
+      "done": 1,
+      "due": 1150,
+      "entered": 1,
+      "frame": 473,
+      "game": 492,
+      "invalid": 0,
+      "queued": 0,
+      "ready": -1,
+      "resumed": 1,
+      "selection": 3,
+      "serial": 1,
+      "slot": 178,
+      "src": 4,
+      "state": 4,
+      "t": 24800,
+      "top": 0
+    },
+    "early_ordinary_unchanged": "E0663",
+    "audio": {
+      "acks": [
+        {
+          "cg": 8184,
+          "frame": 106,
+          "line": 2399,
+          "sequence": 5
+        },
+        {
+          "cg": 8586,
+          "frame": 108,
+          "line": 2407,
+          "sequence": 6
+        },
+        {
+          "cg": 8910,
+          "frame": 110,
+          "line": 2416,
+          "sequence": 7
+        },
+        {
+          "cg": 18226,
+          "frame": 231,
+          "line": 2591,
+          "sequence": 8
+        }
+      ],
+      "by_sequence": {
+        "5": 1,
+        "6": 1,
+        "7": 120
+      },
+      "cuts": [
+        2141,
+        2147
+      ],
+      "events": 22,
+      "frames": [
+        106,
+        231
+      ],
+      "game_delivery_observed": false,
+      "init_lines": [
+        2394,
+        2586,
+        2606
+      ],
+      "last_snapshot": 24700,
+      "pcm_post": 13,
+      "pcm_pre": 6,
+      "refresh": 122,
+      "refusal": {
+        "done": "1",
+        "due": "1150",
+        "entered": "1",
+        "frame": "473",
+        "game": "492",
+        "invalid": "0",
+        "queued": "0",
+        "ready": "-1",
+        "resumed": "1",
+        "selection": "3",
+        "serial": "1",
+        "slot": "178",
+        "src": "4",
+        "state": "4",
+        "t": "24800",
+        "top": "0"
+      },
+      "refusal_line": 2626,
+      "retire_line": 2588,
+      "stop_line": 2587
+    }
   },
   "latest_placed_entity_tick": {
     "iteration": 654,

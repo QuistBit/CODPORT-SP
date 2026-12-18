@@ -1,0 +1,246 @@
+{
+  "audio": {
+    "baseline": {
+      "acks": [
+        {
+          "cg": 8194,
+          "frame": 118,
+          "line": 2371,
+          "sequence": 5
+        },
+        {
+          "cg": 8593,
+          "frame": 120,
+          "line": 2379,
+          "sequence": 6
+        },
+        {
+          "cg": 8760,
+          "frame": 122,
+          "line": 2386,
+          "sequence": 7
+        },
+        {
+          "cg": 18184,
+          "frame": 275,
+          "line": 2594,
+          "sequence": 8
+        }
+      ],
+      "by_sequence": {
+        "5": 1,
+        "6": 1,
+        "7": 152
+      },
+      "cuts": [],
+      "frames": [
+        118,
+        275
+      ],
+      "game_delivery_observed": false,
+      "init_lines": [
+        2366,
+        2589,
+        2609
+      ],
+      "last_snapshot": 24600,
+      "pcm_post": 2,
+      "pcm_pre": 6,
+      "refresh": 154,
+      "refusal": {
+        "done": "1",
+        "due": "1150",
+        "entered": "1",
+        "frame": "473",
+        "game": "492",
+        "invalid": "0",
+        "queued": "0",
+        "ready": "-1",
+        "resumed": "1",
+        "selection": "3",
+        "serial": "1",
+        "slot": "178",
+        "src": "4",
+        "state": "4",
+        "t": "24800",
+        "top": "0"
+      },
+      "refusal_line": 2631,
+      "retire_line": 2591,
+      "stop_line": 2590
+    },
+    "observed": {
+      "acks": [
+        {
+          "cg": 8184,
+          "frame": 106,
+          "line": 2399,
+          "sequence": 5
+        },
+        {
+          "cg": 8586,
+          "frame": 108,
+          "line": 2407,
+          "sequence": 6
+        },
+        {
+          "cg": 8910,
+          "frame": 110,
+          "line": 2416,
+          "sequence": 7
+        },
+        {
+          "cg": 18226,
+          "frame": 231,
+          "line": 2591,
+          "sequence": 8
+        }
+      ],
+      "by_sequence": {
+        "5": 1,
+        "6": 1,
+        "7": 120
+      },
+      "cuts": [
+        2141,
+        2147
+      ],
+      "events": 22,
+      "frames": [
+        106,
+        231
+      ],
+      "game_delivery_observed": false,
+      "init_lines": [
+        2394,
+        2586,
+        2606
+      ],
+      "last_snapshot": 24700,
+      "pcm_post": 13,
+      "pcm_pre": 6,
+      "refresh": 122,
+      "refusal": {
+        "done": "1",
+        "due": "1150",
+        "entered": "1",
+        "frame": "473",
+        "game": "492",
+        "invalid": "0",
+        "queued": "0",
+        "ready": "-1",
+        "resumed": "1",
+        "selection": "3",
+        "serial": "1",
+        "slot": "178",
+        "src": "4",
+        "state": "4",
+        "t": "24800",
+        "top": "0"
+      },
+      "refusal_line": 2626,
+      "retire_line": 2588,
+      "stop_line": 2587
+    },
+    "rejected": 12
+  },
+  "eye": [
+    "angle",
+    3118387.5,
+    -1612.1150409562615
+  ],
+  "eye_negative": 6,
+  "inputs": {
+    "audio-a73/path.py": {
+      "bytes": 6414,
+      "commit": "49bf1ea0963cb27d2d15bd254498ec855a86dedc",
+      "sha256": "d269f31a2c0c3532be807bd1609c8c2616c1e947485091b654c6b43aa9daf728"
+    },
+    "audio-a73/pins.json": {
+      "bytes": 1199,
+      "commit": "49bf1ea0963cb27d2d15bd254498ec855a86dedc",
+      "sha256": "d64c73df39bc69bb3c95468f1a14909c730864b7ebdd9f3a911de1cbb4bd1a46"
+    },
+    "audio-a75/README.md": {
+      "bytes": 3014,
+      "commit": "ad1be590740416b480c157034367654e33d33dc9",
+      "sha256": "885c70e9f24acd8f2be50a82c101de89d2fa596fd5ccb8c93b5580583877e4eb"
+    },
+    "audio-a75/pins.json": {
+      "bytes": 321,
+      "commit": "ad1be590740416b480c157034367654e33d33dc9",
+      "sha256": "24b18840ea377133039a77840f669d7b532f6dfa9a67ea955b5c34df42e5d53c"
+    },
+    "audio-a75/verify.py": {
+      "bytes": 4814,
+      "commit": "ad1be590740416b480c157034367654e33d33dc9",
+      "sha256": "13269411fec56ca4019b93211ba20c4e103091e44db68a5427c9240059ed713e"
+    },
+    "motion-m85/README.md": {
+      "bytes": 8653,
+      "commit": "e899daff4c278be32c3e859f08c49f1ba1b7b8f1",
+      "sha256": "7f39b29d1c466b4eb17c8dd14788111581c1ab879f0102eacdee669bfc6eb432"
+    },
+    "motion-m85/audit.py": {
+      "bytes": 6491,
+      "commit": "e899daff4c278be32c3e859f08c49f1ba1b7b8f1",
+      "sha256": "62237a30ea90095e261f62fd18325fa6d28669617fa6db667e35a653e3477c64"
+    },
+    "motion-m85/receipt.json": {
+      "bytes": 2011,
+      "commit": "e899daff4c278be32c3e859f08c49f1ba1b7b8f1",
+      "sha256": "a2d3c73f3aa66d1ea23d919671f4f7f2569bd80b2e3ae9d400900ef67326ef3c"
+    },
+    "x76/verify.py": {
+      "bytes": 6014,
+      "commit": "27ce1b8bd19107fc02d79510ce71989f9aa56f87",
+      "sha256": "5fa0a878b2203d64ed403807b7c6a3efc1306265962dee2c4da4fa75b5f86e15"
+    },
+    "x77/README.md": {
+      "bytes": 6680,
+      "commit": "27f534e1326547dcabf8f1b3dd121d3f5d643a28",
+      "sha256": "c4bfc4a40da87e346f4b62d70ca505a02d18de11fbb3989768c6e7a1485a9de3"
+    },
+    "x77/check.py": {
+      "bytes": 5166,
+      "commit": "27f534e1326547dcabf8f1b3dd121d3f5d643a28",
+      "sha256": "5c31826e2c478dbc96a6fe62fe455ca772c585ea82237292dfba122a7c78f771"
+    }
+  },
+  "motion": {
+    "conditional_vz": 0.05280303955078125,
+    "inputs": {
+      "bg_cod1_postmove.h": "e9889b47a1322eabc77c96032458ce226eb764923514828012a84ffb5306218f",
+      "bg_cod1_speed.h": "2fb9b25b8262dfd9f06b3e50d7deb0d8e171596e59f5eaa13f493b683793585b",
+      "bg_cod1_step.h": "558ef64109664b66c02ba951a7b7712ea642de1875712d8e8eb3a033011c7d35",
+      "bg_local.h": "018743944f675a8bd966b0858cfab728822afb1e37270f10c41b747d079457d9",
+      "bg_pmove.c": "32a5608b2653186c9d8d7a747487f2a9ca636a5ecf8d17e7636b163b98f55b18",
+      "bg_public.h": "c903f81d327429f03fcba619485f0b3db593a765aee37f2acc8139fb193150fe",
+      "bg_slidemove.c": "c7cf9475c6fd467d7d200e2240c9d915122b0cb472ecdc411565462eca3d3e5a",
+      "cod1_gsc/gsc_fixture.c": "e5f8fb5eb34f9c02acaa764ced788e6e96debf1203d0a290c35faa3474507422",
+      "cod1_gsc/gsc_session.c": "f90b5f247664ea8eb2b7f02e5bd5b5f3ccd7a28dbc0821043d5c746404b4d5b0",
+      "cod_step.c": "467d5ae11897fce9de6ae0ac648cd3d39908c1a785e2f8dcd597a0f95af7ecc8",
+      "g_active.c": "a30e6cb399dfd1720a159cd6aa7c9b0ec5825fafd5b04c5d14227dc58a9b6c91",
+      "g_client.c": "30296d63c0ddc65eb7a1a9404242a683d2b7301305f434bfb59f778af9ab2dfc",
+      "g_main.c": "3636a8e26372841edac5e60d0bc986c54cfcd9c923df7c41583e24e1c1176151",
+      "gsc_host/g_cod1_actor_registry.inc": "8d4860d75c9537a85ee94e8f51f546fcc1e9cf6159b7de6d0414af39545ac69a",
+      "gsc_host/g_cod1_actor_reserve.inc": "37d8254fd5b72fb8cdf15bd6a718d5aad8e179c416c54c800dc05ec338e989bf",
+      "gsc_host/g_cod1_entity_host.c": "1c7aad3fffba7ad9b1a69526e52485805bb763c792b95e2cdd93522da23ef72a",
+      "gsc_host/g_cod1_gsc_test.c": "0a175e5ca9c36155a29db6d795002ea134bfb6b967355262a148939cd0140e28",
+      "q_shared.h": "d9a21d49914cb041b226c0cd4d3f22ec18c6cde85a3df5b4ef0ab529aa1ceb13",
+      "surfaceflags.h": "aa5bb4e75ecfbc5a76cc40cc1521bcd4e74a469e6afdff9b902d2c5dafc49ebd"
+    },
+    "log": "07f867e5488041c1563bbcb8fdc224222e1a4294cb65861ec4e8a360e4ab40c6",
+    "negative": 4,
+    "position": [
+      -1052.0,
+      -68.0,
+      -182.8724365234375
+    ],
+    "world_attempts": 4
+  },
+  "timers": [
+    32768,
+    34
+  ]
+}

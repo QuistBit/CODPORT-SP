@@ -4,6 +4,14 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0662 · [E0664](native-game-runtime/evidence/iteration-0662/README.md)
+
+Pathfinder при 20 Гц. Две команды и один Pmove до визита Actor 178, четыре обращения к миру без контакта с Actor. Четыре тождественных истечения остановили проверку до чтения контактов. Следующий кадр Actor не измерен. Прямой запуск завершился прежним отказом.
+
+Затронуты в технической работе — [PMove · физика игрока, стойки и лестницы](ENGINE_SYSTEMS_READINESS.md#s-pmove), [CM и SV · формы, маски и трассировка](ENGINE_SYSTEMS_READINESS.md#s-collision), [Игрок · состояние и управление](ENGINE_SYSTEMS_READINESS.md#s-player), [Связи сущностей · linkto, unlink и обход дочерних объектов](ENGINE_SYSTEMS_READINESS.md#s-entity-link), [Триггеры, области и активация](ENGINE_SYSTEMS_READINESS.md#s-trigger), [Actor · создание, привязка и INIT](ENGINE_SYSTEMS_READINESS.md#s-actor), [Sentient · состояние, команды и память](ENGINE_SYSTEMS_READINESS.md#s-sentient), [NPC AI · Think и порядок обработки](ENGINE_SYSTEMS_READINESS.md#s-think), [Восприятие · глаза, сектор и видимость](ENGINE_SYSTEMS_READINESS.md#s-vision), [NPC AI · стек состояний и контроллеры](ENGINE_SYSTEMS_READINESS.md#s-state), [Передвижение и физика NPC](ENGINE_SYSTEMS_READINESS.md#s-motion), [DObj · скелет, кости и теги](ENGINE_SYSTEMS_READINESS.md#s-dobj), [GSC VM · задачи и кадры вызова](ENGINE_SYSTEMS_READINESS.md#s-vm), [GSC · R237, ожидания и продолжение кадра](ENGINE_SYSTEMS_READINESS.md#s-scheduler), [CGAME · кадр и построение сцены](ENGINE_SYSTEMS_READINESS.md#s-cgame), [Циклический звук, окружение и музыка](ENGINE_SYSTEMS_READINESS.md#s-loops), [Серверные snapshots и передача состояния](ENGINE_SYSTEMS_READINESS.md#s-snapshot), [GAME, CGAME, UI · ABI и syscalls](ENGINE_SYSTEMS_READINESS.md#s-abi).
+
+Критерии и оценки не изменились.
+
 ## 0661 · [E0663](native-game-runtime/evidence/iteration-0661/README.md)
 
 В обычной GAME введено чтение подтверждённого освобождения исходного владельца. На Training приняты обе выдачи, перезарядка и цель 5. Отдельно проверены поведение раннего курсора и условия реплик. Остаются другие владельцы, сохранения и окончание Training на этом дереве. Баллы сохранены.
