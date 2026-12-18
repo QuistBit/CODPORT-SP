@@ -1,5 +1,9 @@
 # Параллельное восстановление CODPORT-SP
 
+## [E0667](../optimization/native-game-runtime/evidence/iteration-0665/README.md) · 18 декабря, 09:40 МСК
+
+Ведущий на optimization/native-game-runtime от fec10e0ab8d5 проверил M95, M96, A86 и закрытый прогон. База специалистов 6b594d1614ed. Ветка optimization/sp-actor-goals закончила M100 на 61eb0f84a47f, optimization/sp-audio-loop закончила A89 на 9a4d6dcda02c, optimization/sp-xanim-events закончила X93 на dc7d4c741234. На 09:38 МСК их задачи завершены. У каждого собственный CHECKPOINT.json, ведущий поддерживает общий реестр. Незавершённые X59 и M69 не возобновлялись. В sp-goals сохраняется прежний незарегистрированный каталог M50.
+
 ## [E0666](../optimization/native-game-runtime/evidence/iteration-0664/README.md) · 18 декабря, 08:54 МСК
 
 Ведущий на optimization/native-game-runtime от 68afe4878cfd проверил и перенёс M89 и M90. Общая база специалистов 6b594d1614ed. На 08:54 МСК sp-goals на optimization/sp-actor-goals завершил M96 (6e557b5a5a2e), sp-audio на optimization/sp-audio-loop завершил A86 (c0651d3ae40f). В sp-xanim на optimization/sp-xanim-events готов X87 (513ee04ead86), на момент сверки шла проверка X88. У каждого собственный CHECKPOINT.json, ведущий обновляет общий реестр. Статус X59 и M69 сохраняется.

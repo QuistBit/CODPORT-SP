@@ -1,0 +1,92 @@
+{
+  "build": {
+    "exit_code": 0,
+    "inputs": {
+      "argv": {
+        "bytes": 123,
+        "sha256": "54cbbed6f7bd9091d4c03a41f5925ee531379ee53bdb610f23991b153793defc"
+      },
+      "data": {
+        "buttons.inc": {
+          "bytes": 928,
+          "sha256": "48addb1319c786681ac329e035ff81980de82abb5e7867d5b63d3f15ff4d0c35"
+        },
+        "frame.inc": {
+          "bytes": 3190,
+          "sha256": "69cd414910c29a6ec9156e8b8a404f1507ac0c29bdc27340ed604d4849d59663"
+        },
+        "test.c": {
+          "bytes": 5924,
+          "sha256": "4e79756eebab2d0215477c8c3f823fafe62dd57c32862dd8a9d822383b9a3e79"
+        }
+      },
+      "tool": "cl.exe",
+      "toolchain": {
+        "bytes": 1228,
+        "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+      }
+    },
+    "outputs": {
+      "compile.log": {
+        "bytes": 8,
+        "sha256": "a8252e3dca74519092c66804c9767dfafceb8748d43bbbef7135c33de3e87dad"
+      },
+      "compile.rsp": {
+        "bytes": 196,
+        "sha256": "3035d75cf6e89fda9df8a125932008dee3fcc0d4b61e2f5e6eadfd161a3732b9"
+      },
+      "test.exe": {
+        "bytes": 69120,
+        "sha256": "bf297111d96d363f7bb954e257875e7702857b4910821503a46fe6eb3e7f77ce"
+      },
+      "test.obj": {
+        "bytes": 94754,
+        "sha256": "6ef37ed222686222c0f736ec6521a493680e313aa9cc821af3512a336b9b4af7"
+      }
+    }
+  },
+  "engine_release_not_observed": true,
+  "guard": {
+    "bytes": 6470,
+    "sha256": "58061a00bd8707dc884bed2bb76847e5b51263db775dd1f517030739ce48251f"
+  },
+  "inputs": {
+    "buttons.inc": {
+      "bytes": 928,
+      "sha256": "48addb1319c786681ac329e035ff81980de82abb5e7867d5b63d3f15ff4d0c35"
+    },
+    "frame.inc": {
+      "bytes": 3190,
+      "sha256": "69cd414910c29a6ec9156e8b8a404f1507ac0c29bdc27340ed604d4849d59663"
+    },
+    "test.c": {
+      "bytes": 5924,
+      "sha256": "4e79756eebab2d0215477c8c3f823fafe62dd57c32862dd8a9d822383b9a3e79"
+    }
+  },
+  "observations": [
+    "same instance held switch: opens=1 reads=1 commands=2 samples=0",
+    "fresh intro: extra opens=0 reads=0 commands=0 samples=0 (no inherited release)",
+    "fresh training reopens step 1; total opens=9 reads=7 closes=8 commands=7 samples=3"
+  ],
+  "run": {
+    "binary": {
+      "bytes": 69120,
+      "sha256": "bf297111d96d363f7bb954e257875e7702857b4910821503a46fe6eb3e7f77ce"
+    },
+    "err": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "exit_code": 0,
+    "output": {
+      "bytes": 229,
+      "sha256": "dfeba9a34c6e7db4a40e56c1be5dce2fa7978925675f986e54bf4911ab5e2d3c"
+    }
+  },
+  "runtime": {
+    "bytes": 1427320,
+    "sha256": "2454136c93f64bd9d46e2858d34f0fb88ddd9638b245d7e6d935a7160a3b3ca0"
+  },
+  "simulated_filesystem": true
+}

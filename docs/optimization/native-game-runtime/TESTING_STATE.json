@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 664,
+  "last_completed_development_iteration": 665,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 600,
+    "completed_iterations_since_anchor": 601,
     "next_full_training_window": [
       70,
       72
@@ -44,6 +44,327 @@
     "game_duration_cap_is_acceptance_rule": false
   },
   "last_full_training_attempt": {
+    "iteration": 665,
+    "experiment": "E0667",
+    "status": "TRAINING_SCOPED_CONTROLLER_11_GOALS_US_INTRO_20_NO_REPLAY_PATHFINDER_FOG_ONLY",
+    "evidence": "evidence/iteration-0665/README.md",
+    "active_src_changed": false,
+    "production_src_tree": "7ec7fa12f38e13a5bc7dcf05ec7e09f8e0616dda",
+    "tools": "64114127239f95ea5791c6d63b043c0b4ff78b53",
+    "intended_scope": "Check the map constraint, normal release and transfer to the briefing with the existing ordinary GAME",
+    "actual_scope": "Original Training completed, 20 briefing voices. No route replay observed after Training. Pathfinder loaded fog only.",
+    "new_live_attempt": true,
+    "full_campaign_attempt": false,
+    "full_training_attempt": true,
+    "new_package": false,
+    "matched_work": false,
+    "performance_accepted": false,
+    "screen_verified": false,
+    "abi": [
+      77,
+      59
+    ],
+    "sv_fps": 20,
+    "observations": {
+      "candidate": {
+        "modules": {
+          "WolfSP.exe": {
+            "bytes": 1987584,
+            "sha256": "f9ea5bd749f289a7700fe476ee904667123eb44a8dd0cc561180271128c868d7"
+          },
+          "cgamex86.dll": {
+            "bytes": 1224704,
+            "sha256": "d98d4dcc753ca74e80778797aefb7590e2a7c82d3a837dda857b3c305f6e9178"
+          },
+          "qagamex86.dll": {
+            "bytes": 4078592,
+            "sha256": "7917dfa1c225fb0d071ccf9ce3a00e03967b2b71fa69ad75e85907ff55399060"
+          },
+          "uix86.dll": {
+            "bytes": 319488,
+            "sha256": "7ebedf8e7564d002b91faec7ec41e2819ece4f309f20084842499f7bcd8f41ec"
+          }
+        },
+        "trial": "e0667-training-bound",
+        "controls": 1549,
+        "acknowledged": 1549,
+        "ordinary_game": true,
+        "ordinary_cgame": false,
+        "console": {
+          "bytes": 15259964,
+          "sha256": "7b34a194f7802c44a8e732dbd8969229ae44f001937a0fcaa370cc778a2ff464"
+        },
+        "updates": 28,
+        "owners": 7,
+        "course": {
+          "seq": 283,
+          "state": [
+            3,
+            3,
+            3,
+            3,
+            4,
+            1
+          ],
+          "tick": 148500
+        },
+        "retired": 9,
+        "instructor": {
+          "first": {
+            "gen": 228,
+            "goal": 3,
+            "line": 125624,
+            "motion": 3,
+            "slot": 199,
+            "tick": 252500
+          },
+          "lease": [
+            199,
+            228
+          ],
+          "line": 125641,
+          "tick": 252500,
+          "transaction": 2
+        },
+        "transition": [
+          1548,
+          761150,
+          12,
+          0,
+          20,
+          "12,42",
+          12,
+          12,
+          12
+        ],
+        "pickups": [
+          171,
+          152
+        ],
+        "rounds": 12,
+        "reloads": 1,
+        "save_refusals_before_goal6": 4,
+        "whole_training": true,
+        "objective_marks": {
+          "1": [
+            43,
+            29500,
+            0,
+            0,
+            0,
+            "0,0",
+            0,
+            0,
+            0
+          ],
+          "2": [
+            57,
+            34650,
+            0,
+            0,
+            0,
+            "0,0",
+            0,
+            0,
+            0
+          ],
+          "3": [
+            73,
+            47150,
+            0,
+            0,
+            0,
+            "0,0",
+            0,
+            0,
+            0
+          ],
+          "4": [
+            283,
+            148500,
+            0,
+            0,
+            0,
+            "0,0",
+            0,
+            0,
+            0
+          ],
+          "5": [
+            539,
+            291500,
+            36,
+            8,
+            9,
+            "36,0",
+            36,
+            36,
+            36
+          ],
+          "6": [
+            868,
+            380400,
+            42,
+            8,
+            1,
+            "36,42",
+            42,
+            42,
+            42
+          ],
+          "7": [
+            961,
+            413800,
+            12,
+            8,
+            21,
+            "12,42",
+            12,
+            12,
+            12
+          ],
+          "8": [
+            1009,
+            424800,
+            42,
+            8,
+            2,
+            "12,42",
+            42,
+            42,
+            42
+          ],
+          "9": [
+            1212,
+            574550,
+            14,
+            0,
+            1,
+            "12,42",
+            14,
+            14,
+            14
+          ],
+          "10": [
+            1426,
+            689750,
+            12,
+            0,
+            20,
+            "12,42",
+            12,
+            12,
+            12
+          ],
+          "11": [
+            1548,
+            761150,
+            12,
+            0,
+            20,
+            "12,42",
+            12,
+            12,
+            12
+          ]
+        },
+        "menu": {
+          "keys": [
+            "TAB",
+            "ENTER"
+          ],
+          "verified": "77c7074d86385d6790bff5239aa703a45af27a778ab27e81c1fd69f4d39afaa6"
+        },
+        "briefing": 20,
+        "clean_handover": true,
+        "late_extra_throw": {
+          "after_objective_attack": 149928,
+          "all_blasts_before_nine": false,
+          "authenticated_contact": false,
+          "changed": 150152,
+          "completed": 149308,
+          "distinct_blast_targets_before_snapshot": 2,
+          "last_active": 149031,
+          "reports": [
+            [
+              146562,
+              184,
+              1,
+              201,
+              1
+            ],
+            [
+              149234,
+              185,
+              1,
+              247,
+              0
+            ],
+            [
+              150107,
+              186,
+              1,
+              165,
+              0
+            ]
+          ],
+          "script": "bb86a2a21f3fa39c8e53ecc59d47c099095a719aa11e59c56d7f87eb24170315",
+          "source": "827942045716f444307ac1e9a7f507c00cc3f26e09c6dcc7a7a0552cc869ddce",
+          "spent": 149972,
+          "voice": 149074
+        },
+        "interruptions": [
+          [
+            "auto-015-charge",
+            1
+          ],
+          [
+            "auto-029-exit",
+            1
+          ],
+          [
+            "auto-034-exit",
+            4
+          ]
+        ],
+        "course_driver_exit": 1,
+        "guard": {
+          "after_last_marker": 20,
+          "completions": 20,
+          "intro": {
+            "paired": 0,
+            "requests": 0,
+            "samples": 0,
+            "steps": 0
+          },
+          "last_control_line": null,
+          "matched_prefix": 0,
+          "pf_script_failure": 0,
+          "pf_script_start": 0,
+          "times": {
+            "deadline": 882100,
+            "fade": 881100,
+            "last_wake": 880600,
+            "queue": 882150
+          },
+          "training": {
+            "paired": 487,
+            "requests": 8,
+            "samples": 1054,
+            "steps": 1549
+          }
+        },
+        "replay": {
+          "by_action": {},
+          "count": 0,
+          "removed_from_queue": []
+        },
+        "pathfinder_gsc": false
+      }
+    },
+    "next": "Test the catalog clear against the E0666 GAME and assess the synchronized 78/59 dependencies. Preserve E0598 as the confirmed natural original Pathfinder start."
+  },
+  "full_training_attempt_e0666": {
     "iteration": 664,
     "experiment": "E0666",
     "status": "ORDINARY_77_SESSION_TIMING_11_TRAINING_GOALS_US_INTRO_QUEUE_REPLAY_143_PATHFINDER_FOG_ONLY",
