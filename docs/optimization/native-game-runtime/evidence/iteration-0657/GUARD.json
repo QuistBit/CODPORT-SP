@@ -1,0 +1,35 @@
+{
+  "codes": [
+    0,
+    0
+  ],
+  "command": [
+    "cl",
+    "/nologo",
+    "/TC",
+    "/std:c11",
+    "/W3",
+    "/WX",
+    "/O2",
+    "/MP1",
+    "/MT",
+    "guard.c"
+  ],
+  "exe": {
+    "bytes": 139776,
+    "sha256": "ebadcb3b03399f8c37688ea3702ee50f8e8215160d94e62184de8b34d9133b02"
+  },
+  "guard": {
+    "bytes": 2193,
+    "sha256": "5a7c9d2370434ad17c2b5c9df1eee7a5764186a2a213a7eeeb585e692cf3c7af"
+  },
+  "log": {
+    "bytes": 88,
+    "sha256": "007df0123adb7b956f0c0e6e72c6d47f7bd27ad6debea2031acd9c35f61ebe4f"
+  },
+  "result": "E0659 guard OK one observed, inactive and repeat closed, refused=415 seal=128",
+  "source": {
+    "bytes": 5209,
+    "sha256": "7aa2d79c4968648d78e01ca20aca1caefb0860ab14da2b47eee6baed244a18b9"
+  }
+}

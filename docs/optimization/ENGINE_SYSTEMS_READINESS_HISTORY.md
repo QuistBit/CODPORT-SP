@@ -4,6 +4,16 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0657 · [E0659](native-game-runtime/evidence/iteration-0657/README.md)
+
+В прямом Pathfinder E0659 проверен результат чтения головы и сектора при INIT до первого завершённого такта, с иным положением игрока, чем в E0655. Это второй контекст жизненного цикла для V зрения. Для оригинальной команды, поворота и производительности подтверждения пока нет.
+
+Затронуты в технической работе — [GAME · сущности и жизненный цикл уровня](ENGINE_SYSTEMS_READINESS.md#s-game), [Серверный кадр и планировщик GAME](ENGINE_SYSTEMS_READINESS.md#s-server), [GAME, CGAME, UI · ABI и syscalls](ENGINE_SYSTEMS_READINESS.md#s-abi), [Actor · создание, привязка и INIT](ENGINE_SYSTEMS_READINESS.md#s-actor), [Sentient · состояние, команды и память](ENGINE_SYSTEMS_READINESS.md#s-sentient), [NPC AI · Think и порядок обработки](ENGINE_SYSTEMS_READINESS.md#s-think), [NPC AI · стек состояний и контроллеры](ENGINE_SYSTEMS_READINESS.md#s-state), [Восприятие · глаза, сектор и видимость](ENGINE_SYSTEMS_READINESS.md#s-vision), [Выбор противника и оценка угроз](ENGINE_SYSTEMS_READINESS.md#s-threat), [Передвижение и физика NPC](ENGINE_SYSTEMS_READINESS.md#s-motion), [Взгляд, поворот корпуса и ориентация](ENGINE_SYSTEMS_READINESS.md#s-look), [DObj · скелет, кости и теги](ENGINE_SYSTEMS_READINESS.md#s-dobj), [GSC VM · задачи и кадры вызова](ENGINE_SYSTEMS_READINESS.md#s-vm), [GSC · R237, ожидания и продолжение кадра](ENGINE_SYSTEMS_READINESS.md#s-scheduler), [Владелец программы карты, session и INIT](ENGINE_SYSTEMS_READINESS.md#s-bootstrap), [Связи сущностей · linkto, unlink и обход дочерних объектов](ENGINE_SYSTEMS_READINESS.md#s-entity-link), [CGAME · кадр и построение сцены](ENGINE_SYSTEMS_READINESS.md#s-cgame), [Циклический звук, окружение и музыка](ENGINE_SYSTEMS_READINESS.md#s-loops).
+
+**Восприятие · глаза, сектор и видимость**
+- `scores` `{"F": 50, "A": 50, "I": 20, "V": 50, "P": null}` → `{"F": 50, "A": 50, "I": 20, "V": 75, "P": null}`
+- `gates` `{"F": "++--", "A": "++--", "I": "+---", "V": "++--", "P": "????"}` → `{"F": "++--", "A": "++--", "I": "+---", "V": "+++-", "P": "????"}`
+
 ## 0656 · [E0658](native-game-runtime/evidence/iteration-0656/README.md)
 
 По записям Training у семи актёров прослежены появление каждой из 21 начальной фазы, парные роли 273, нарастающие фазы и подача поз. V позы клиента и интерполяции впервые получает проверяемую оценку 50 за один участок. Для второй карты и повторного запуска эквивалентной записи нет. 32 стадии наблюдались с дополнительным выводом. Быстродействие в штатной среде и видимость не оценивались.
