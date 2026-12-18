@@ -4,6 +4,14 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0663 · [E0665](native-game-runtime/evidence/iteration-0663/README.md)
+
+E0665. Для семи владельцев в прямом Training закрыты интервалы раннего SOURCE и 2116 тиков GAME. Несовпадение максимумов окна и тика проверено по времени потока и QPC. Измерены 11 клиентских подач у шести владельцев. У 141 отсутствует конец 63350. Сопоставлены 26 стартов вышки и 26 медленных завершающих фаз в трёх записях, совпали 25. Привязка времени к одной команде, обычная приёмка и выигрыш остаются открытыми.
+
+Затронуты в технической работе — [GAME · сущности и жизненный цикл уровня](ENGINE_SYSTEMS_READINESS.md#s-game), [GAME, CGAME, UI · ABI и syscalls](ENGINE_SYSTEMS_READINESS.md#s-abi), [Actor · создание, привязка и INIT](ENGINE_SYSTEMS_READINESS.md#s-actor), [NPC AI · Think и порядок обработки](ENGINE_SYSTEMS_READINESS.md#s-think), [Передвижение и физика NPC](ENGINE_SYSTEMS_READINESS.md#s-motion), [Серверные snapshots и передача состояния](ENGINE_SYSTEMS_READINESS.md#s-snapshot), [CGAME · кадр и построение сцены](ENGINE_SYSTEMS_READINESS.md#s-cgame), [CGAME · интерполяция и prediction](ENGINE_SYSTEMS_READINESS.md#s-interpolate), [GSC VM · задачи и кадры вызова](ENGINE_SYSTEMS_READINESS.md#s-vm), [GSC · R237, ожидания и продолжение кадра](ENGINE_SYSTEMS_READINESS.md#s-scheduler), [GSC · notify, waittill, endon и полезная нагрузка](ENGINE_SYSTEMS_READINESS.md#s-events), [XAnim · банк, дерево и часы](ENGINE_SYSTEMS_READINESS.md#s-xanim), [DObj · скелет, кости и теги](ENGINE_SYSTEMS_READINESS.md#s-dobj), [Notetrack · регистрация, доставка и продолжение](ENGINE_SYSTEMS_READINESS.md#s-notes), [Стойки NPC, root motion и переход в prone](ENGINE_SYSTEMS_READINESS.md#s-prone), [Клиентская поза и синхронизация анимации](ENGINE_SYSTEMS_READINESS.md#s-pose-client), [Сценарная анимация · animscripted и MAIN](ENGINE_SYSTEMS_READINESS.md#s-scripted), [Триггеры, области и активация](ENGINE_SYSTEMS_READINESS.md#s-trigger), [Взгляд, поворот корпуса и ориентация](ENGINE_SYSTEMS_READINESS.md#s-look).
+
+Критерии и оценки не изменились.
+
 ## 0662 · [E0664](native-game-runtime/evidence/iteration-0662/README.md)
 
 Pathfinder при 20 Гц. Две команды и один Pmove до визита Actor 178, четыре обращения к миру без контакта с Actor. Четыре тождественных истечения остановили проверку до чтения контактов. Следующий кадр Actor не измерен. Прямой запуск завершился прежним отказом.

@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 662,
+  "last_completed_development_iteration": 663,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 598,
+    "completed_iterations_since_anchor": 599,
     "next_full_training_window": [
       70,
       72
@@ -4940,6 +4940,122 @@
       "retire_line": 2588,
       "stop_line": 2587
     }
+  },
+  "latest_training_joint_profile": {
+    "iteration": 663,
+    "experiment": "E0665",
+    "status": "TRAINING_A76_GAME_KEYS_A68_SOURCE_A78_VM_PHASES_TOWER_25_OF_26_X80_CLIENT_141_GAP_NO_SPEED_OR_GAMEPLAY_CLAIM",
+    "evidence": "evidence/iteration-0663/README.md",
+    "active_src_changed": false,
+    "new_live_attempt": true,
+    "full_campaign_attempt": false,
+    "full_training_attempt": false,
+    "new_package": false,
+    "performance_accepted": false,
+    "diagnostic_only": true,
+    "base": "E0660 baseline",
+    "source_set": {
+      "bytes": 255116,
+      "sha256": "fc5334b39f0eba02b424d407ffb34632417530b249e82291213b15dd67da06cb"
+    },
+    "abi": [
+      86,
+      61
+    ],
+    "protocol": 61,
+    "modules": {
+      "WolfSP.exe": {
+        "bytes": 2094592,
+        "sha256": "ba9da76f41f46e33202ceed1e41fcf36f769672753562d4eb04214a0e95aa7ff"
+      },
+      "cgamex86.dll": {
+        "bytes": 1242112,
+        "sha256": "d002f86a6fa9458252fc1737a37965f805990123bfc3a205cd72dd00e7eb5b65"
+      },
+      "qagamex86.dll": {
+        "bytes": 4666880,
+        "sha256": "c6ea700943f89f29ca5a59db378698924cfdd1daddd013b5d4f69237a2998b81"
+      },
+      "uix86.dll": {
+        "bytes": 319488,
+        "sha256": "87c73aa06cc5553547a14b779bdfbd0eb10e7bb057c0843cfcd29f31e93bd06f"
+      }
+    },
+    "transport": {
+      "children": 7879,
+      "headroom": 11413195,
+      "host_ticks": 2116,
+      "raw_bytes": 5364021,
+      "roots": 6016,
+      "x71_count": 11
+    },
+    "server_keys": 560,
+    "client_observed": 526,
+    "client_unseen": 34,
+    "missing_first": [
+      [
+        141,
+        273
+      ]
+    ],
+    "all_client_poses": false,
+    "arrivals": {
+      "141": 97600,
+      "220": 99700,
+      "221": 101150,
+      "222": 98600,
+      "223": 100600,
+      "224": 100800,
+      "225": 102300
+    },
+    "tail": [
+      104150,
+      105700
+    ],
+    "hottest_bin": {
+      "bucket": 48,
+      "cpu": 48,
+      "qpc": 48
+    },
+    "hottest_game": {
+      "children": 1083,
+      "early_source": 24643,
+      "game": 559593,
+      "own": 23560,
+      "root_entry_self_inclusive": [
+        [
+          431,
+          23560,
+          24643
+        ]
+      ],
+      "tick": 98300
+    },
+    "exclusive_at_peak": {
+      "available_after_early_source": {
+        "98250": 133449,
+        "98300": 534950,
+        "98350": 239772,
+        "98400": 328297,
+        "98450": 137038
+      },
+      "budget": 3274,
+      "calls": 6,
+      "early_source": 24643,
+      "game": 559593,
+      "group": [
+        98250,
+        98450
+      ],
+      "outer": 332108,
+      "paired_start": true,
+      "phase": 330910,
+      "source": 328931
+    },
+    "source_attribution": "Early SOURCE only",
+    "natural_transition_unchanged": "E0598",
+    "early_ordinary_unchanged": "E0663",
+    "pathfinder_unchanged": "E0664"
   },
   "latest_placed_entity_tick": {
     "iteration": 654,

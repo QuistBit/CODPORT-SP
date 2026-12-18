@@ -1,5 +1,9 @@
 # Ответственность за системы
 
+## [E0665](../optimization/native-game-runtime/evidence/iteration-0663/README.md) · 18 декабря, 07:53 МСК
+
+Сборки, ABI, часы, игровая очередь и публикация у ведущего. В своём sp-audio на optimization/sp-audio-loop от 790e26dc32a3 идёт A80 по завершению инструкций VM. На sp-goals, optimization/sp-actor-goals от abaae15ed9fd идёт M90 по чтению Session. На sp-xanim, optimization/sp-xanim-events от 1403a6867983 идёт X82 по цене запуска анимации. Существующий черновик M50 вне интеграции.
+
 ## [E0664](../optimization/native-game-runtime/evidence/iteration-0662/README.md) · 18 декабря, 07:14 МСК
 
 Ведущий отвечает за сборку и порядок визита. M85 проверил движение и обе системы нумерации. X77 проверил направление обзора, истечение таймеров и фактическую границу исполнения. A75 сопоставил события голоса, INIT и поздний отказ без предположения о доставке ACK.
