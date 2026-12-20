@@ -35,6 +35,7 @@ typedef struct {
     C1MCPrepared owners[COD1_ACTOR_CAPACITY];
 } C1MCCursor;
 int G_Cod1MapControllerReady(const C1MCPrepared*,int,uint64_t);
+int G_Cod1GscMapPathPartial(const cod1ActorLease_t*,uint64_t,uint64_t);
 int G_Cod1ActorMapClock(const C1MCRequest*,C1MCReply*);
 int G_Cod1GscMapClockCurrent(const C1MCRequest*,const C1MCReply*,int);
 int G_Cod1GscMapClockDeliver(const C1MCRequest*,const C1MCReply*,const cod1ActorFaceNote_t*);

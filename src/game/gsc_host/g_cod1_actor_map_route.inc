@@ -169,7 +169,6 @@ void G_Cod1MapActorPlayerContact(gentity_t*player,gentity_t*other){
  * tree has never been imported and must not enter ActorXAnimAcquire. */
 extern int MapSessionPathCommand(const GscActorAnimationRequest*,int(*)(void*),void*,
  uint64_t,uint64_t,uint64_t,int,int,uint64_t);
-extern int G_Cod1GscMapPathPartial(const cod1ActorLease_t*,uint64_t,uint64_t);
 static int ActorMapPathCommandCurrent(C1ActorMapCommand*m,int take){
  const unsigned i=m->lease.actorIndex;
  const cod1ActorRecord_t*a=cod1Actors+i;

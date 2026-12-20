@@ -74,13 +74,15 @@ int G_Cod1GscMapPathPartial(const cod1ActorLease_t*l,uint64_t identity,uint64_t 
  unsigned i;
  if(!l||!identity||!frame||w!=&gscFrameCursor.mapClock||gscMapClockCall||
     w->next>=w->count||w->count>COD1_ACTOR_CAPACITY||gscFrameCursor.stage!=GSC_FRAME_NATIVE||
-    gscFrameCursor.sessionId!=gscTestId||gscTestCompleted||level.restarted||level.spawning)return 0;
+    gscFrameCursor.sessionId!=gscTestId||gscTestCompleted||gscTestStopRequested||
+    level.restarted||level.spawning)return 0;
  q=&w->q;
  if(q->stage!=C1MC_STEP||q->generation!=frame||q->now!=level.time||
     q->gameFrame!=level.framenum||q->previous!=level.previousTime||
     memcmp(&q->expected,w->owners+w->next,sizeof(q->expected))||
     memcmp(&resources,&b->resources,sizeof(resources))||memcmp(b,&q->binding,sizeof(*b))||
-    b->bank.epoch!=gscVehicleBankEpoch||!GscMapReceiverScope(&b->bank,map))return 0;
+    b->bank.epoch!=gscVehicleBankEpoch||b->bank.program!=b->key.program||
+    !GscMapReceiverScope(&b->bank,map))return 0;
  for(i=w->next;i<w->count;i++)
   if(w->owners[i].identity==identity&&!memcmp(l,&w->owners[i].lease,sizeof(*l)))return 1;
  return 0;
