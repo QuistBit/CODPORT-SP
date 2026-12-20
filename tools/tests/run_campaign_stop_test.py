@@ -117,6 +117,13 @@ static int StanceCurrent(R243StanceGameFrame*f){
  case 7:cod1Sentients[0].rawGoal.node0040=2;break;
  case 8:a->pathGraphReceipt=2;break;
  case 9:a->goal.assigned=0;break;
+ case 10:a->combat.receipt++;break;
+ case 11:a->turretMount.currentStack[0]=4;break;
+ case 12:a->defaults.allocation.cell0120=2;break;
+ case 13:a->mapPath.kind=1;break;
+ case 14:a->critical.stack[0]=4;break;
+ case 15:a->critical.command_count=1;break;
+ case 16:a->combat.active=0;a->mapPath.source=1;a->mapPath.category=7;break;
  }
  return f->lease.actorIndex==0;
 }
@@ -226,6 +233,23 @@ static void validateStop(void){
  assert(!ActorMapStopped(cod1Actors)&&ActorMapSelectedPath(cod1Actors));
  assert(StancePathMask(&f)==3&&f.receipt==11&&!f.reading);
  puts("PASS stopped stance=24 stale=17 planning, occupied and canonical path");
+ src.turretMount.currentStack[0]=src.critical.stack[0]=2;
+ src.mapPath.source=5;src.mapPath.category=4;src.defaults.allocation.cell0120=3;
+ src.combat.active=1;src.combat.receipt=src.goalGraphReceipt;
+ assert(!ActorMapStopped(&src)&&ActorMapSelectedPath(&src));
+ cod1Actors[0]=src;local=0;
+ for(mask=0;mask<=7;mask++)for(bit=1;bit<=4;bit*=2){
+  int path=StancePathMask(&f);
+  assert(path==7&&C1APS14_Allowed(mask,path,bit,&allowed));
+  assert(allowed==!!(mask&bit));
+ }
+ for(i=1;i<=16;i++){
+  change=i;
+  assert(StancePathMask(&f)<0&&!local);
+  cod1Sentients[0].rawGoal.node0040=0;cod1Actors[0]=src;
+ }
+ change=0;
+ puts("PASS exposed combat stance=24 stale=16");
 }
 """
 

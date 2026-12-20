@@ -128,14 +128,15 @@ static int StancePathMask(R243StanceGameFrame*f){
  }
  /* +44 and +4c do not authorize a +40 occupied-node read. */
  if(cod1Sentients[f->lease.sentientIndex].rawGoal.node0040)return -1;
- /* After a canonical path ends the script may still own its destination.
+ /* A stop or exposed combat can retire the path while GSC owns the goal.
   * With neither path nor claimed node only Actor+234 restricts stance.
   * The standing-node cache (+44) must not supply a cover mask here. */
- if(ActorMapStopped(a)&&!a->motion.active&&!a->motion.busy&&
+ if((a->combat.active?ActorMapSelectedPath(a):ActorMapStopped(a))&&!a->motion.active&&!a->motion.busy&&
     a->goal.assigned&&ActorMapRouteGoal(&f->lease,a)){
+  const int engaged=a->combat.active;
   const uint64_t assignment=a->goal.assignment,graph=a->goalGraphReceipt;
-  if(!StanceCurrent(f)||!ActorMapStopped(a)||a->motion.active||a->motion.busy||
-     a->goal.assignment!=assignment||a->goalGraphReceipt!=graph||
+  if(!StanceCurrent(f)||!(a->combat.active?ActorMapSelectedPath(a):ActorMapStopped(a))||a->motion.active||a->motion.busy||
+     a->combat.active!=engaged||a->goal.assignment!=assignment||a->goalGraphReceipt!=graph||
      cod1Sentients[f->lease.sentientIndex].rawGoal.node0040||
      !ActorMapRouteGoal(&f->lease,a))return -1;
   return 7;
