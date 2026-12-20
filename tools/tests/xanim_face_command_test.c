@@ -275,7 +275,21 @@ static void BoundClock(unsigned face,unsigned expectedTick){
     assert(ActorFaceMutate(r,&q)&&ActorFaceCommandCurrent(&edit));
     cod1GenericOperation.command=NULL;
     assert(edit.named&&!strcmp(edit.name,q.notify));
-    assert(C1XAnimApply(&edit.tx));C1XAnimDiscard(&edit.tx);
+    {
+        uint64_t revision=r->revision,serial=r->notify->serial;
+        const c1XAnimRow_t *row;
+        assert(C1XAnimApply(&edit.tx));
+        assert(r->revision==revision&&r->notify->serial==serial);
+        assert(ActorXAnimPublishRows(&edit));
+        row=C1XAnimGet(&owner->tree,n);
+        assert(row&&row->registrationGeneration==serial+1&&row->flag.token==n+1);
+        assert(r->revision==revision+1&&r->notify->serial==serial+1);
+        assert(r->notify->generation[n]==row->registrationGeneration);
+        assert(!memcmp(&row->server,r->nodes+n,sizeof(row->server)));
+        assert(!memcmp(&row->flag,r->notify->flags+n,sizeof(row->flag)));
+        assert(ActorXAnimCommandNamesCurrent(r)&&!strcmp(ActorGenericName(r,n),q.notify));
+        C1XAnimDiscard(&edit.tx);
+    }
     for(tick=1;tick<=expectedTick;++tick){
         c1XAnimTxn_t tx={0};
         assert(C1XAnimStart(&tx,&owner->tree)&&C1XAnimBegin(&tx,.05f));

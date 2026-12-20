@@ -292,10 +292,10 @@ static int ActorXAnimCommandNamesCurrent(const C1GARecord *r) {
 /* Apply retains the ordinal journal until the caller's discard. A published
  * slot may have moved. Fetch it from the owner using that ordinal. The
  * validated name prefix has full catalog capacity. */
-static int ActorXAnimPublishCommand(C1ActorXAnimCommand *edit){
+static int ActorXAnimPublishRows(C1ActorXAnimCommand *edit){
     C1GARecord *live=edit->stage;
     unsigned i;
-    if(!ActorXAnimCommitCommand(edit))return 0;
+
     for(i=0;i<edit->tx.count;i++){
         unsigned n=edit->tx.changes[i].ordinal;
         const c1XAnimRow_t *r=C1XAnimGet(&edit->owner->tree,n);
@@ -314,6 +314,10 @@ static int ActorXAnimPublishCommand(C1ActorXAnimCommand *edit){
     }
     ++live->revision;
     return 1;
+}
+
+static int ActorXAnimPublishCommand(C1ActorXAnimCommand *edit){
+    return ActorXAnimCommitCommand(edit)&&ActorXAnimPublishRows(edit);
 }
 
 /* Specialized compatibility predicates use GAME's existing numeric read
