@@ -6,17 +6,22 @@
  * Sorting loop is the retained, qualified node-sort implementation specialized
  * to8-byte candidates and this native comparator. */
 static int C1NRCompare(const C1NQCandidate*p,int a,int b,const unsigned char*flags){
- unsigned aa=flags[p[a].node],bb=flags[p[b].node];
+ /* Cover (51B30) sorts by score alone and DOES return zero on ties.
+  * Both comparators share the original partition and equal-key order. */
+ unsigned aa,bb;
+ if(!flags)return (p[a].distanceSquared>p[b].distanceSquared)-
+                  (p[a].distanceSquared<p[b].distanceSquared);
+ aa=flags[p[a].node];bb=flags[p[b].node];
  if(!aa&&bb)return 1;if(aa&&!bb)return -1;
  return p[a].distanceSquared<p[b].distanceSquared?-1:1;
 }
 static void C1NRSwap(C1NQCandidate*p,int a,int b){C1NQCandidate v=p[a];p[a]=p[b];p[b]=v;}
 static void C1NRSort(C1NQCandidate*p,unsigned count,const unsigned char*records){
- unsigned char flags[2048];unsigned k;
+ unsigned char classes[2048],*flags=records?classes:NULL;unsigned k;
  int lo=0,hi,mid,l,r,max,i,n=0,los[32],his[32];if(count<2)return;hi=(int)count-1;
  /* Candidate IDs are validated by C1NQQuery before sorting. Only the
   * zero/nonzero class is used by the native comparator. */
- for(k=0;k<count;k++)flags[p[k].node]=(unsigned char)(C1NQU16(records+p[k].node*116+0x20)!=0);
+ if(records)for(k=0;k<count;k++)flags[p[k].node]=(unsigned char)(C1NQU16(records+p[k].node*116+0x20)!=0);
  for(;;){
   if(hi-lo+1<=8){
    while(hi>lo){max=lo;for(i=lo+1;i<=hi;i++)if(C1NRCompare(p,i,max,flags)>0)max=i;C1NRSwap(p,max,hi);hi--;}
