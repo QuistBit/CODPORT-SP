@@ -115,7 +115,7 @@ static int ActorMapChoosePath(const cod1ActorLease_t*l,cod1ActorRecord_t*a,int n
   if(!ActorMapCombatGait(path,&in,&gait))return 0;
  }else if(!C1AG14Decide(path,&in,&gait))return 0;
  if(discard){
-  if(gait.action!=C1AG14_STOP||gait.category!=7||gait.cell0120!=(a->combat.active?4:2))return 0;
+  if(gait.action!=C1AG14_STOP||gait.category!=7||gait.cell0120!=(a->combat.active||in.inRange?4:2))return 0;
   C1PFSetWord(path,0x380,0);
   a->pathGraphReceipt=0;
   a->defaults.cell0774=0;
@@ -270,8 +270,11 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
   /* An unchanged assignment can remain at rest. This never satisfies
    * a script objective or prevents the next setgoalnode from replanning. */
   stage=11;
-  if(run||!ActorMapStopped(a)||a->rawGoalCell078f||v.node8||v.node40||v.node4c||
+  if(run||!ActorMapStopped(a)||v.node8||v.node40||v.node4c||
      !ActorMapStopClear(l,q->now))goto done;
+  /* 655D3/65517. Once the route has gone, an explicit goal yaw
+   * selects face-angle. Otherwise a reached goal selects interest. */
+  a->defaults.allocation.cell0120=!a->rawGoalCell078f?2:t->defaults.cell0020==-1.0f?4:5;
   a->mapPath.frame=q->generation;
  }else{
   stage=2;

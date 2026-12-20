@@ -214,6 +214,89 @@ static int ActorMapTravelAngles(const C1MapMovement*c,const C1PathStep*plan,cons
  t->desired=mode?t->alternate[2]:t->base[2];
  return 1;
 }
+/* 553E0. Scan physical Sentient order with the opposite team mask.
+ * The client term is one quarter of squared distance. Only dx is
+ * rounded before squaring and only a winning score is stored. */
+static double ActorInterestCost(const float from[3],const float to[3],int client){
+ const float x=(float)((double)to[0]-from[0]);
+ const double y=(double)to[1]-from[1],z=(double)to[2]-from[2];
+ const double cost=(z*z+y*y)+(double)x*x;
+ return client?cost*.25:cost;
+}
+static int ActorInterestTarget(const cod1ActorLease_t*l,cod1ActorLease_t*target){
+ const cod1SentientRecord_t*s=cod1Sentients+l->sentientIndex;
+ const unsigned other=s->defaults.team==1?2:s->defaults.team==2?1:0;
+ c1per14ScanCell_t cells[C1PER14_SLOTS];
+ const float*from=g_entities[l->entity.slot].r.currentOrigin;
+ float best=FLT_MAX;
+ int n;
+ memset(target,0,sizeof(*target));
+ if(s->defaults.team>4||!s->enemyKnown||s->enemy.epoch)return 0;
+ if(!other)return 1;
+ if(!ActorPerceptionPoolRead(cells)||!C1MMP14_Vec(from))return 0;
+ for(n=C1PER14_Scan(cells,0,1u<<other);n>=0;n=C1PER14_Scan(cells,n+1,1u<<other)){
+  cod1ActorLease_t candidate;
+  const gentity_t*e;
+  double cost;
+  if(!ActorPerceptionMemberLease(cod1Sentients+n,&candidate))return 0;
+  e=g_entities+candidate.entity.slot;
+  if(!C1MMP14_Vec(e->r.currentOrigin))return 0;
+  cost=ActorInterestCost(from,e->r.currentOrigin,e->client!=NULL);
+  if(cost<best){best=(float)cost;*target=candidate;}
+ }
+ return n==-1;
+}
+typedef struct {
+ C1MapMovement*motion;
+ cod1ActorLease_t target;
+ C1SentientPosition point[2];
+ unsigned team;
+} C1MapInterestRead;
+C1EnemyNodeResult G_Cod1NodeInterest(uint64_t,int,int,const C1SentientPosition[2],
+ C1NRTrace,void*,int*,float[3]);
+static int ActorInterestCurrent(C1MapInterestRead*q){
+ const cod1ActorLease_t*l=&q->motion->owner->clock.owner.lease;
+ C1SentientPosition p[2]={{0}};
+ return ActorMapMovementCurrent(q->motion)&&ActorLeaseValid(&q->target)&&
+   cod1Sentients[q->target.sentientIndex].defaults.team==q->team&&
+   ActorEnemyEndpoint(l,p)&&ActorEnemyEndpoint(&q->target,p+1)&&
+   !memcmp(q->point,p,sizeof(p));
+}
+static int ActorInterestTrace(void*ctx,const float*a,const float*mins,const float*maxs,
+ const float*b,unsigned pass,unsigned pass2,unsigned mask,int*blocked){
+ return ActorInterestCurrent(ctx)&&ActorRouteSight(NULL,a,mins,maxs,b,pass,pass2,mask,blocked)&&
+   ActorInterestCurrent(ctx);
+}
+static int ActorInterestFacing(C1MapMovement*c,const float*from,float angles[3]){
+ const cod1ActorLease_t*l=&c->owner->clock.owner.lease;
+ const int now=c->owner->request.now;
+ C1MapInterestRead q={0};
+ C1EnemyNodeResult result;
+ cod1ActorLease_t after;
+ int selected=-1;
+ float origin[3];
+ q.motion=c;
+ if(!ActorInterestTarget(l,&q.target))return 0;
+ if(!q.target.serial)return 1;
+ q.team=cod1Sentients[q.target.sentientIndex].defaults.team;
+ if(!ActorEnemyEndpoint(l,q.point)||!ActorEnemyEndpoint(&q.target,q.point+1)||
+    !ActorInterestCurrent(&q))return 0;
+ result=G_Cod1NodeInterest(c->graph,q.team,now,q.point,ActorInterestTrace,&q,&selected,origin);
+ if(!result.receipt||result.receipt!=c->graph||!ActorInterestCurrent(&q)||
+    !ActorInterestTarget(l,&after)||memcmp(&after,&q.target,sizeof(after)))return 0;
+ /* Cache stores occur in Sentient order. Empty lookup preserves the
+  * previous slot. Its fallback/valid bytes still belong to this graph. */
+ for(unsigned j=0;j<2;j++)if(result.refresh[j]){
+  cod1SentientRecord_t*s=cod1Sentients+(j?q.target.sentientIndex:l->sentientIndex);
+  s->nearestGraphReceipt=result.receipt;
+  if(result.replace[j])s->observation54=result.slot[j];
+  s->observation59=result.fallback[j];s->observation58=1;
+ }
+ if(selected>=0&&!ActorVisibleAngles(from,origin,0,angles))return 0;
+ if(g_debugMove.integer>1)G_Printf("[map interest] owner=%u tick=%d target=%u nodes=%d/%d selected=%d yaw=%.3f\n",
+    l->entity.slot,now,q.target.entity.slot,(int)result.slot[0]-1,(int)result.slot[1]-1,selected,angles[2]);
+ return 1;
+}
 static int ActorMapMotionStep(C1MapPoseCall*owner){
  const C1MCRequest*q=owner->clock.q;
  const cod1ActorLease_t*l=&owner->clock.owner.lease;
@@ -231,15 +314,17 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
  const unsigned char*life=c.fields.image+0x10;
  const float*position=c.fields.origin;
  unsigned hit=2047;
- int ok,stage=0;
+ int ok,stage=0,interest=0;
  const int stopped=ActorMapStopped(a),combat=a->combat.active;
+ const int orientation=a->defaults.allocation.cell0120;
  const int moving=combat&&ActorMapCombatMoving(a);
  const int aiming=combat&&!moving&&!stopped;
  if(!tree||memcmp(l,&r->lease,sizeof(*l))||!a->mapPath.frame||!ActorMapSelectedPath(a)||
     !a->mapPath.goal||!m->selectionSerial||
     (aiming?m->currentSource!=GSC_MAP_COMBAT:(stopped?m->currentSource!=1:(m->currentSource<(moving?1:2)||m->currentSource>3)))||
     a->defaults.allocation.cell025c!=(aiming?4:(stopped?7:1))||a->nativeMode264||m->nativeClass268||
-    a->defaults.allocation.cell0120!=(aiming?3:combat?4:2)||(!combat&&a->defaults.allocation.cell0134)||
+    (combat?orientation!=(aiming?3:4):
+     (a->defaults.allocation.cell0134||(orientation!=2&&orientation!=4&&(!stopped||orientation!=5))))||
     a->mapPath.contact.serial||a->mapPath.timeout>q->now)goto fail;
  stage=1;
  c.owner=owner;c.gravity=g_gravity.value;c.selection=m->selectionSerial;
@@ -270,6 +355,17 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
     C1APU(life,0x48)!=50||!ActorPredictionMask(life)||memcmp(e->r.currentOrigin,position,12)||
     !ActorContactCurrent(C1APU(life,0xf0),&c.fields.contacts.hit)||
     !ActorContactCurrent(C1APS(life,0x18),&c.fields.contacts.ground)||!ActorMapMovementCurrent(&c))goto fail;
+ /* 55700 dispatches mode 4 to the path heading when there is no
+  * current enemy and the Actor is still travelling. A standing Actor
+  * instead requires 553E0, including its separate interest query. */
+ if(!combat&&orientation==4){
+  float v[2];
+  const cod1SentientRecord_t*from=cod1Sentients+l->sentientIndex;
+  memcpy(v,life+0xc,sizeof(v));
+  if(!a->rawGoalCell078f||!from->enemyKnown||from->enemy.epoch||
+     !isfinite(v[0])||!isfinite(v[1]))goto fail;
+  interest=stopped||(!v[0]&&!v[1])||C1PFShort(c.path,0x380)<=0;
+ }
  stage=2;
  if(!MotionCollectRoots(r->nodes,tree,ActorMapMotionRoot,0,-1,0,0,&active)||
     !C1ARI14_Interval(active.roots,active.leaves,active.nodes,active.count,0,&t->root)||
@@ -296,6 +392,11 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
   memcpy(plan.path,c.path,sizeof(plan.path));
   plan.history=c.history;
   t->base[0]=o->pitch;t->base[1]=o->yaw;t->base[2]=plan.heading=o->yawCopy;
+  if(!combat&&orientation==5){
+   float goal=cod1Sentients[l->sentientIndex].defaults.cell0020;
+   if(goal==-1.0f||!ActorQuantizeAngle(goal,&plan.heading))goto fail;
+   t->base[0]=0;t->base[1]=t->base[2]=plan.heading;
+  }
   t->category=7;
  }else{
   if(!C1PathStepPrepare(&plan,c.path,&c.history,position,t->root.translation))goto fail;
@@ -306,6 +407,12 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
   t->physics=1;t->desired=plan.heading;
   memcpy(t->alternate,a->orientAngles138,12);memcpy(t->world,plan.delta,12);
   if(moving&&!ActorMapTravelAngles(&c,&plan,a,q->now,position,life,t))goto fail;
+  if(interest){
+   const cod1ActorOrientationDefaults_t*o=&a->nativeData.orientation;
+   t->base[0]=o->pitch;t->base[1]=o->yaw;t->base[2]=o->yawCopy;
+   if(!ActorInterestFacing(&c,position,t->base)||!ActorMapMovementCurrent(&c))goto fail;
+   t->desired=t->base[2];
+  }
   /* A retained path owns the heading even when the clip itself turns. */
   if(!isfinite(t->root.q2[0])||!isfinite(t->root.q2[1])||
      !C1ABT14_Apply(e->r.currentAngles[YAW],t->desired,c.turn[0],c.turn[1],c.turn[2],q->now,&t->body)||

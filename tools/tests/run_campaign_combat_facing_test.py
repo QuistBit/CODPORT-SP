@@ -13,6 +13,7 @@ CHECK = r"""
 #include <math.h>
 #include <string.h>
 static float ActorFloatFromBits(uint32_t x){float y;memcpy(&y,&x,4);return y;}
+#include "bg_cod1_path_search.h"
 #include "bg_cod1_actor_immediate14.h"
 #include "bg_cod1_actor_orientation14.h"
 #include "bg_cod1_actor_body_turn14.h"
@@ -22,6 +23,41 @@ static float ActorFloatFromBits(uint32_t x){float y;memcpy(&y,&x,4);return y;}
 #include "g_cod1_actor_postinit_target.h"
 #include <stdlib.h>
 /* pure functions */
+static void interest(void){
+ C1PSNode nodes[4]={{0,2,{0}},{2,1,{2,0,0}},{3,0,{100,0,0}},{3,0,{3,0,0}}};
+ C1PSLink links[3]={{1,{0},1},{2,{0,1},1},{3,{0},1}};
+ C1PSScratch scratch[4];
+ C1PSResult result;
+ C1PSInterest query={{0,1,1,0},-1};
+ float from[3]={10,-1,2},to[3]={12,2,-4},target[3]={3,0,0};
+ float planes[1][2]={{1,0}},limit[1]={1};
+ assert(ActorInterestCost(from,to,0)==49);
+ assert(ActorInterestCost(from,to,1)==12.25);
+ /* Both visible nodes cost one. The second active link wins the tie,
+  * even though its endpoint is much farther from the observer. */
+ for(unsigned team=0;team<4;team++){
+  assert(C1PSRun(nodes,4,links,3,0,3,team,target,NULL,NULL,0,scratch,&result,&query));
+  assert(query.selected==(team==1?1:2)&&result.found&&result.expanded==1);
+  assert(!scratch[1].heuristic&&!scratch[2].heuristic);
+ }
+ query.visible[0]=1;
+ assert(C1PSRun(nodes,4,links,3,0,3,2,target,NULL,NULL,0,scratch,&result,&query));
+ assert(query.selected==0&&!result.expanded);
+ memset(query.visible,0,sizeof(query.visible));
+ assert(C1PSRun(nodes,4,links,3,0,3,2,target,NULL,NULL,0,scratch,&result,&query));
+ assert(query.selected==3&&result.found&&scratch[3].parent==1);
+ links[2].blocked[2]=1;
+ assert(C1PSRun(nodes,4,links,3,0,3,2,target,NULL,NULL,0,scratch,&result,&query));
+ assert(query.selected==-1&&!result.found);
+ query.visible[3]=2;
+ assert(!C1PSRun(nodes,4,links,3,0,3,2,target,NULL,NULL,0,scratch,&result,&query));
+ assert(query.selected==-1&&!result.found);
+ assert(C1PSSearch(nodes,4,links,3,0,3,1,target,scratch,&result));
+ assert(result.found&&scratch[1].heuristic==1);
+ assert(C1PSSearchWithPlanes(nodes,4,links,3,0,3,1,target,planes,limit,1,scratch,&result));
+ assert(!result.found&&result.expanded==1);
+ puts("PASS interest weighting, visibility, team, frontier order and ordinary path planes");
+}
 static void arrival(void){
  unsigned char p[C1PF_BYTES]={0};
  float target[3]={0},pos[]={32,0,80};
@@ -151,7 +187,7 @@ static void combat_path(void){
  printf("PASS combat deadline decisions %d\n",n);
 }
 int main(void){
- combat_path();approach();
+ combat_path();approach();interest();
  float a[]={-2,0,350},b[]={2,0,0},p[]={0,3,-90},q[]={0,-3,850};
  float keep[]={30,42,42},from[]={0,0,0},to[]={0,1,1};
  int count=0;
@@ -190,6 +226,7 @@ def main():
     a = movement.index("typedef struct {", movement.index('#include "../bg_cod1_actor_body_turn14.h"'))
     b = movement.index("/* The prediction class", a)
     step = (ROOT / "src/game/gsc_host/g_cod1_actor_path_step.inc").read_text(encoding="utf-8")
+    cost = step[step.index("static double ActorInterestCost("):step.index("static int ActorInterestTarget(")]
     index = step.index("static int ActorMapDirectFacing(")
     function_for_path = step[index:step.index("static int ActorMapTravelAngles(", index)]
     route = (ROOT / "src/game/gsc_host/g_cod1_actor_map_route.inc").read_text(encoding="utf-8")
@@ -198,7 +235,7 @@ def main():
     code = CHECK.replace("/* pure functions */", "\n".join((
         function("g_cod1_actor_registry.inc", "int ActorQuantizeAngle"),
         movement[a:b],
-        function_for_path, gait,
+        function_for_path, gait, cost,
         function("g_cod1_actor_may_move.inc", "double ActorMoveSide"),
         function("g_cod1_actor_may_move.inc", "int ActorMoveCross"))))
     with tempfile.TemporaryDirectory() as work:

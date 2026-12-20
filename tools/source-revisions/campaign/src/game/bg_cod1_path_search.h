@@ -32,11 +32,14 @@ static int C1PSOutsidePlanes(const float (*normals)[2],const float*limits,unsign
  }
  return 0;
 }
-/* 638D0 adds ordered Actor planes after the team link check, before relaxation. */
-static int C1PSSearchWithPlanes(const C1PSNode*nodes,unsigned count,const C1PSLink*links,
+/* 64F00 uses the same ordered frontier, but visits by cost alone and
+ * stops on the first visible node. Build the mask from the pinned graph
+ * outside this numeric operation. A missing result is represented by -1. */
+typedef struct { unsigned char visible[2048]; int selected; } C1PSInterest;
+static int C1PSRun(const C1PSNode*nodes,unsigned count,const C1PSLink*links,
  unsigned linkCount,unsigned start,unsigned goal,unsigned team,const float target[3],
  const float (*normals)[2],const float*limits,unsigned planeCount,
- C1PSScratch*out,C1PSResult*result){
+ C1PSScratch*out,C1PSResult*result,C1PSInterest*interest){
  C1PSScratch*s;C1PSResult r={0};int head,current,at,before,after;unsigned i,j;
  size_t ns=(size_t)count*sizeof(*nodes),ls=(size_t)linkCount*sizeof(*links),os=(size_t)count*sizeof(*out);
  if(!nodes||!count||count>2048||(linkCount&&!links)||!out||!result||!target||
@@ -49,8 +52,13 @@ static int C1PSSearchWithPlanes(const C1PSNode*nodes,unsigned count,const C1PSLi
     (planeCount&&(C1PSOverlap(out,os,normals,planeCount*8)||C1PSOverlap(out,os,limits,planeCount*4)||
       C1PSOverlap(result,sizeof(*result),normals,planeCount*8)||C1PSOverlap(result,sizeof(*result),limits,planeCount*4))))
   return 0;
+ if(interest&&(planeCount||C1PSOverlap(interest,sizeof(*interest),out,os)||
+    C1PSOverlap(interest,sizeof(*interest),nodes,ns)||C1PSOverlap(interest,sizeof(*interest),target,12)||
+    (linkCount&&C1PSOverlap(interest,sizeof(*interest),links,ls))||
+    C1PSOverlap(interest,sizeof(*interest),result,sizeof(*result))))return 0;
  for(i=0;i<3;i++)if(!isfinite(target[i])||fabsf(target[i])>1000000)return 0;
  for(i=0;i<count;i++){
+  if(interest&&interest->visible[i]>1)return 0;
   if(nodes[i].first>linkCount||nodes[i].active>32767||nodes[i].active>linkCount-nodes[i].first)return 0;
   for(j=0;j<3;j++)if(!isfinite(nodes[i].origin[j])||fabsf(nodes[i].origin[j])>1000000)return 0;
   for(j=0;j<nodes[i].active;j++){const C1PSLink*l=links+nodes[i].first+j;
@@ -62,7 +70,8 @@ static int C1PSSearchWithPlanes(const C1PSNode*nodes,unsigned count,const C1PSLi
  for(i=0;i<count;i++)s[i].next=s[i].previous=s[i].parent=-1;
  s[start].seen=1;s[start].previous=s[start].parent=-2;head=(int)start;
  while(head>=0){
-  current=head;if((unsigned)current==goal){r.found=1;break;}
+  current=head;
+  if((unsigned)current==goal||(interest&&interest->visible[current])){r.found=1;break;}
   head=s[current].next;if(head>=0)s[head].previous=-2;r.expanded++;
   for(j=0;j<nodes[current].active;j++){
    const C1PSLink*l=links+nodes[current].first+j;double cost;float priority;
@@ -73,7 +82,8 @@ static int C1PSSearchWithPlanes(const C1PSNode*nodes,unsigned count,const C1PSLi
     before=s[at].previous;after=s[at].next;
     if(before!=-1){if(before==-2)head=after;else s[before].next=after;if(after>=0)s[after].previous=before;}
     else r.reopened++;
-   }else{
+   }else if(interest)s[at].seen=1;
+   else{
     double dx=(double)nodes[at].origin[0]-target[0],dy=(double)nodes[at].origin[1]-target[1];
     s[at].seen=1;s[at].heuristic=(float)sqrt(dy*dy+dx*dx);
    }
@@ -85,7 +95,15 @@ static int C1PSSearchWithPlanes(const C1PSNode*nodes,unsigned count,const C1PSLi
   }
   s[current].previous=-1;
  }
+ if(interest)interest->selected=r.found?head:-1;
  *result=r;return 1;
+}
+/* 638D0 adds ordered Actor planes after the team link check, before relaxation. */
+static int C1PSSearchWithPlanes(const C1PSNode*nodes,unsigned count,const C1PSLink*links,
+ unsigned linkCount,unsigned start,unsigned goal,unsigned team,const float target[3],
+ const float (*normals)[2],const float*limits,unsigned planeCount,
+ C1PSScratch*out,C1PSResult*result){
+ return C1PSRun(nodes,count,links,linkCount,start,goal,team,target,normals,limits,planeCount,out,result,NULL);
 }
 static int C1PSSearch(const C1PSNode*nodes,unsigned count,const C1PSLink*links,
  unsigned linkCount,unsigned start,unsigned goal,unsigned team,const float target[3],
