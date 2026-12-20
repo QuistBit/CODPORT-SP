@@ -305,15 +305,24 @@ extern int MapSessionPathCommand(const GscActorAnimationRequest*,int(*)(void*),v
  uint64_t,uint64_t,uint64_t,int,int,uint64_t);
 extern int MapSessionPathAim(const GscActorLookRequest*,int(*)(void*),void*,
  uint64_t,uint64_t,uint64_t,int,int,uint64_t);
+/* A note can wake unrelated GSC waiters before all prepared actors
+ * have closed their frame. Only the clock driver's current STEP bucket
+ * can vouch for a still open face clock, including on the second read. */
+static int ActorMapBlendClock(const C1ActorMapCommand*m){
+ const unsigned i=m->lease.actorIndex;
+ const cod1ActorRecord_t*a=cod1Actors+i;
+ const C1FaceFrame*f=cod1FaceFrames+i;
+ return m->now==level.time&&ActorMapFaceBound(i)&&!f->count&&!f->nextNote&&
+  ((f->done&&!f->open)||(!f->done&&f->open&&f->frame>a->mapPath.frame&&
+   G_Cod1GscMapPathPartial(&m->lease,f->identity,f->frame)))&&
+  f->tick==level.time&&f->gameFrame==level.framenum&&f->frame>=a->mapPath.frame;
+}
 static int ActorMapPathCommandCurrent(C1ActorMapCommand*m,int take){
  const unsigned i=m->lease.actorIndex;
  const cod1ActorRecord_t*a=cod1Actors+i;
  const C1FaceFrame*f=cod1FaceFrames+i;
  const cod1ActorScriptedController_t*c=&a->scriptedController;
- return ActorMapFaceBound(i)&&!f->count&&!f->nextNote&&
-  ((f->done&&!f->open)||(!f->done&&f->open&&f->frame>a->mapPath.frame&&
-   G_Cod1GscMapPathPartial(&m->lease,f->identity,f->frame)))&&
-  f->tick==level.time&&f->gameFrame==level.framenum&&f->frame>=a->mapPath.frame&&
+ return ActorMapBlendClock(m)&&
   a->mapPath.frame==c->lastSelectionFrame&&c->selectionSerial&&c->entered&&!c->invalid&&
   GscMapOrdinarySource(c->currentSource)&&c->currentSource==a->mapPath.source&&
   !c->resumed4&&c->actorSerial==m->lease.serial&&!cod1NormalRecords[i]&&
@@ -337,12 +346,10 @@ static int ActorMapFacialPose(const GscActorAnimationRequest*q){
 }
 static int ActorMapFacialCurrent(C1ActorMapCommand*m,C1MapClipRead*saved,int finish){
  const unsigned i=m->lease.actorIndex,n=m->q->animation[0].ordinal;
- const C1FaceFrame*f=cod1FaceFrames+i;
  const C1GARecord*r=cod1GenericActors+i;
  const c1XAnimRow_t*row;
  C1MapClipRead item={0};
- if(!ActorMapFacialPose(m->q)||!ActorMapFaceBound(i)||f->count||f->nextNote||
-    !f->done||f->open||f->tick!=m->now||f->gameFrame!=level.framenum||
+ if(!ActorMapFacialPose(m->q)||!ActorMapBlendClock(m)||
     !ActorGenericBinding(m->q->animation,m->view.instance)||
     (!cod1GenericDefinitions[n].children&&(!ActorMapClipRead(n,m->lease.entity.epoch,&item)||
      item.frames!=1||item.notes||item.frequencyBits))||r->notify->pending[n]||ActorGenericName(r,n)[0])return 0;

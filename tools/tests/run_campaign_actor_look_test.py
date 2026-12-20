@@ -13,7 +13,38 @@ CHECK = r"""
 #include <math.h>
 #include <string.h>
 #include "bg_cod1_actor_look14.h"
+/* Isolate the admission predicate with a fixed identity and an
+ * independently variable response from the STEP bucket owner. */
+typedef struct {unsigned actorIndex;} Lease;
+typedef struct {Lease lease;int now;} C1ActorMapCommand;
+typedef struct {struct {uint64_t frame;}mapPath;} cod1ActorRecord_t;
+typedef struct {int open,done,count,nextNote,tick,gameFrame;uint64_t identity,frame;} C1FaceFrame;
+static cod1ActorRecord_t cod1Actors[1];
+static C1FaceFrame cod1FaceFrames[1];
+static struct {int time,framenum;}level={500,10};
+static int bound,partial;
+static int ActorMapFaceBound(unsigned i){return i==0&&bound;}
+static int G_Cod1GscMapPathPartial(const Lease*l,uint64_t identity,uint64_t frame){
+ return l->actorIndex==0&&identity==11&&frame==10&&partial;
+}
+/* clock */
+static void blend_clocks(void){
+ int total=0,passed=0;
+ for(unsigned bits=0;bits<1024;bits++)for(int last=9;last<=11;last++){
+  C1ActorMapCommand c={{0},500-50*!!(bits&1)};
+  C1FaceFrame f={!!(bits&2),!!(bits&4),!!(bits&8),!!(bits&16),
+   500-50*!!(bits&32),10-!!(bits&64),11-!!(bits&128),10};
+  cod1FaceFrames[0]=f;cod1Actors[0].mapPath.frame=last;
+  partial=!!(bits&256);bound=!!(bits&512);
+  int ok=ActorMapBlendClock(&c);
+  int expected=bound&&!(bits&(1|8|16|32|64))&&last<=10&&
+    ((f.done&&!f.open)||(!f.done&&f.open&&last==9&&partial&&f.identity==11));
+  assert(ok==expected);total++;passed+=ok;
+ }
+ printf("PASS %d blend clock combinations, %d admitted\n",total,passed);
+}
 int main(void){
+ blend_clocks();
  c1al14State_t state={0};
  c1al14Result_t change;
  uint32_t nodes[]={4,2040,2059};
@@ -61,7 +92,9 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--asan", action="store_true")
     args = parser.parse_args()
-    code = CHECK
+    source = (ROOT / "src/game/gsc_host/g_cod1_actor_map_route.inc").read_text(encoding="utf-8")
+    index = source.index("static int ActorMapBlendClock(")
+    code = CHECK.replace("/* clock */", source[index:source.index("\n}", index) + 2])
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)
         (path / "target.c").write_text(code, encoding="utf-8")
