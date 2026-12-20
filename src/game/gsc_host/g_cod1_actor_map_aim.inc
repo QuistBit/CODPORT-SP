@@ -22,6 +22,17 @@ static int ActorMapAimClips(const unsigned nodes[6],uint64_t epoch,C1MapClipRead
  }
  return 1;
 }
+/* ClearGoal (47D440) leaves a sync group's last selected leaf intact.
+ * It carries no delivery once the token, cursor and registration have
+ * gone. Require a real leaf of that group and keep it for normal XAnim
+ * command processing, including ancestor promotion. */
+static int ActorMapAimAvailable(const c1XAnimRow_t*row,const c1agt14Definition_t*defs,
+ unsigned count,unsigned node){
+ unsigned leaf=row->flag.descendant;
+ if(row->flag.token||row->flag.clientType||row->flag.cursor!=-1||row->registrationGeneration)return 0;
+ return !leaf||(leaf<count&&defs[node].children&&(defs[node].flags&3)&&
+   !defs[leaf].children&&C1AGT14_Descendant(defs,leaf,node));
+}
 static int ActorMapAimTransaction(C1AimPosition*pos,char*error,size_t cap){
  C1ALCall*c=pos->call;
  C1ActorMapCommand*m=c->aimCommand;
@@ -44,8 +55,8 @@ static int ActorMapAimTransaction(C1AimPosition*pos,char*error,size_t cap){
   if(!ActorAimLeaf(nodes[j]))goto done;
   for(p=nodes[j];;p=cod1GenericDefinitions[p].parent){
    const c1XAnimRow_t*row=C1XAnimGet(&cod1ActorXAnim[i].tree,p);
-   if(row&&(row->flag.token||row->flag.clientType||row->flag.cursor!=-1||row->flag.descendant||
-      row->registrationGeneration||r->notify->pending[p]||ActorGenericName(r,p)[0]))goto done;
+   if(row&&(!ActorMapAimAvailable(row,cod1GenericDefinitions,C1GA_COUNT,p)||
+      r->notify->pending[p]||ActorGenericName(r,p)[0]))goto done;
    if(!p)break;
   }
  }
