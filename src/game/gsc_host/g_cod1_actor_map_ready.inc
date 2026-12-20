@@ -108,6 +108,7 @@ static int ActorMapPublishCurrent(void*ctx){
     c->tree==cod1ActorXAnim[i].tree.revision;
 }
 #include "g_cod1_actor_path_step.inc"
+static int ActorMapLookFrame(C1MapPoseCall*,int*);
 int G_Cod1MapActorPublish(const C1MCRequest*q,const C1MCPrepared*row){
  unsigned i,j,body=0;
  C1MapPoseCall call={0};
@@ -130,6 +131,11 @@ int G_Cod1MapActorPublish(const C1MCRequest*q,const C1MCPrepared*row){
  }
  if(cod1Actors[i].mapPath.frame&&(!body||!ActorMapMotionStep(&call)))return 0;
  if(!body)return 1;
+ {
+  int changed;
+  if(!ActorMapLookFrame(&call,&changed))return 0;
+  if(changed&&!C1XAnimCollectPose(tree,&packet,&decoded))return 0;
+ }
  if(!ActorPronePosePacket(cod1Actors+i,q->now,packet.controller)||
     !ActorPublishUnmounted(&ref,q->now,ActorMapPublishCurrent,&call,&packet)||
     !ActorMapPublishCurrent(&call))return 0;

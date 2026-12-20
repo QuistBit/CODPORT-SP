@@ -159,13 +159,14 @@ static int ActorImmediateInvoke(void*unused,const GscActorAnimationRequest*input
   if(input->method==GSC_ACTOR_ANIMATION_AIM_NODES&&cod1Actors[scope.lease.actorIndex].mapPath.frame)
    return ActorMapAimNodes(mapCommand);
   if(ActorFaceCommandCanStage(cod1GenericActors+scope.lease.actorIndex,input))return ActorMapFaceCommand(mapCommand);
+  if(ActorMapFacialPose(input))return ActorMapBlendCommand(mapCommand,1);
   if(cod1Actors[scope.lease.actorIndex].mapPath.frame&&
      (input->method==GSC_ACTOR_ANIMATION_SET||input->method==GSC_ACTOR_ANIMATION_KNOB||
       input->method==GSC_ACTOR_ANIMATION_CLEAR||input->method==GSC_ACTOR_ANIMATION_KNOB_ALL||
       input->method==GSC_ACTOR_ANIMATION_KNOB_ALL_RESTART||input->method==GSC_ACTOR_ANIMATION_FLAGGED_RESTART||
       input->method==GSC_ACTOR_ANIMATION_FLAGGED_KNOB||input->method==GSC_ACTOR_ANIMATION_FLAGGED_ALL||
       input->method==GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART))
-   return ActorMapPathCommand(mapCommand);
+   return ActorMapBlendCommand(mapCommand,0);
   if(input->method==GSC_ACTOR_ANIMATION_SET||input->method==GSC_ACTOR_ANIMATION_KNOB_RESTART||
      input->method==GSC_ACTOR_ANIMATION_KNOB)return ActorMapInitialSet(mapCommand);
  }

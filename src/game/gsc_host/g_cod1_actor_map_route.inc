@@ -323,7 +323,37 @@ static int ActorMapPathCommandCurrent(C1ActorMapCommand*m,int take){
     MapSessionPathAim(m->lookNodes,m->current,m->ctx,c->actorSerial,c->selectionSerial,f->frame,c->currentSource,take,a->mapPath.frame):
     MapSessionPathCommand(m->q,m->current,m->ctx,c->actorSerial,c->selectionSerial,f->frame,c->currentSource,take,a->mapPath.frame));
 }
-static int ActorMapPathCommand(C1ActorMapCommand*m){
+/* Independent gaze threads blend the direct children of facial.
+ * These are single-frame poses or the neutral expression parent. They own no movement MAIN. The VM, Session and receiver
+ * already pinned this exact SetAnim instruction and the live Actor.
+ * Use the face clock and check both the asset and notifications again
+ * after the command callback, without taking a movement handle. */
+static int ActorMapFacialPose(const GscActorAnimationRequest*q){
+ unsigned n,parent;
+ if(!q||q->method!=GSC_ACTOR_ANIMATION_SET||q->notify[0]||
+    !(n=q->animation[0].ordinal)||n>=C1GA_COUNT)return 0;
+ parent=cod1GenericDefinitions[n].parent;
+ return parent&&parent<C1GA_COUNT&&!strcmp(cod1GenericNames[parent].name,"facial");
+}
+static int ActorMapFacialCurrent(C1ActorMapCommand*m,C1MapClipRead*saved,int finish){
+ const unsigned i=m->lease.actorIndex,n=m->q->animation[0].ordinal;
+ const C1FaceFrame*f=cod1FaceFrames+i;
+ const C1GARecord*r=cod1GenericActors+i;
+ const c1XAnimRow_t*row;
+ C1MapClipRead item={0};
+ if(!ActorMapFacialPose(m->q)||!ActorMapFaceBound(i)||f->count||f->nextNote||
+    !f->done||f->open||f->tick!=m->now||f->gameFrame!=level.framenum||
+    !ActorGenericBinding(m->q->animation,m->view.instance)||
+    (!cod1GenericDefinitions[n].children&&(!ActorMapClipRead(n,m->lease.entity.epoch,&item)||
+     item.frames!=1||item.notes||item.frequencyBits))||r->notify->pending[n]||ActorGenericName(r,n)[0])return 0;
+ row=C1XAnimGet(&cod1ActorXAnim[i].tree,n);
+ if(row&&(row->flag.token||row->flag.clientType||row->flag.descendant||
+          row->registrationGeneration||row->flag.cursor!=-1))return 0;
+ if(finish)return !memcmp(saved,&item,sizeof(item));
+ memcpy(saved,&item,sizeof(item));return 1;
+}
+static int ActorMapBlendCommand(C1ActorMapCommand*m,int facial){
+ C1MapClipRead clip={0};
  unsigned i=m->lease.actorIndex;
  C1MapSetReview a={0};
  C1ActorXAnimCommand edit={0};
@@ -332,7 +362,7 @@ static int ActorMapPathCommand(C1ActorMapCommand*m){
  const GscActorAnimationRequest*q=m->q;
  if(!q||!m->current||q->precision_bits!=53||q->rounding||cod1MapReview||cod1GenericOperation.busy||
     !ActorMapReviewOwner(m,&a,0))goto done;
- stage=-1;if(!ActorMapPathCommandCurrent(m,0)){
+ stage=-1;if(!(facial?ActorMapFacialCurrent(m,&clip,0):ActorMapPathCommandCurrent(m,0))){
   const C1FaceFrame*f=cod1FaceFrames+i;
   G_Printf("[map path owner] actor=%u time=%d frame=%llu selected=%llu clock=%d/%d/%d/%d bound=%d\n",
    m->lease.entity.slot,m->now,f->frame,cod1Actors[i].mapPath.frame,f->done,f->open,f->nextNote,f->count,ActorMapFaceBound(i));goto done;
@@ -351,7 +381,7 @@ static int ActorMapPathCommand(C1ActorMapCommand*m){
  if(!live||!ActorMapReviewOwner(m,&a,1)||!ActorMapReviewRows(&a,r,1)||
     !edit.locomotionProvider||edit.resources!=cod1LocoResources.revision||
     edit.revision!=r->revision||edit.identity!=edit.owner->identity||
-    !ActorMapPathCommandCurrent(m,1)||!C1XAnimApply(&edit.tx))goto done;
+    !(facial?ActorMapFacialCurrent(m,&clip,1):ActorMapPathCommandCurrent(m,1))||!C1XAnimApply(&edit.tx))goto done;
  ActorXAnimPublishRows(&edit);ActorMapFaceProject(i);ok=1;
 done:
  if(!ok||g_debugMove.integer>1)

@@ -117,8 +117,10 @@ static int ActorLookTagMatrix(C1ALCall*c,const char*name,float matrix[16]){
 /* A server pose is independent of the client packet's leaf vocabulary.
  * Map validation and the actual getter must name the same owner, DObj
  * topology and animation revision. No script_model uses this branch. */
+static int ActorMapLookFrameCurrent(void*ctx);
 static int ActorMapTagName(const C1ALCall*v,const char*name){
  const GscActorLookRequest*q;
+ if(v->mapEye==3)return v->current==ActorMapLookFrameCurrent&&!strcmp(name,"TAG_EYE");
  if(v->mapEye==1)return !strcmp(name,"BIP01 HEAD");
  if(v->mapEye!=2||v->bytes!=sizeof(*q)||!(q=v->copy))return 0;
  if(q->method==GSC_ACTOR_LOOK_AIM_AT_POS)return v->aimCommand&&!strcmp(name,"TAG_EYE");
@@ -313,12 +315,39 @@ static int ActorFireAsset(C1ALCall*c,uint32_t revision,uint8_t*asset){
 #include "g_cod1_actor_aim_at_pos.inc"
 #undef C1_ACTOR_MAP_AIM
 #include "g_cod1_actor_traverse_methods.inc"
+/* Map state commands own only the 64 Look cells. Animation phases and
+ * weights are updated once by the closed map pose pass. */
+static int ActorMapLookCommand(C1ALCall*c,C1ALMutation*m,char*error,size_t cap){
+ const unsigned i=c->lease.actorIndex;
+ C1GARecord*r=cod1GenericActors+i,stage=*r;
+ C1ActorLookClock clock=cod1ActorLookClocks[i];
+ c1al14State_t state;
+ if(c->mapEye!=2||c->poseRead||!ActorLookStateOnlyProposal(ActorLookApply,m)||
+    !r->used||r->detachedMG||r->revision==UINT64_MAX||r->tick!=c->eye.tick||
+    r->runtime!=m->q.runtime_identity||r->catalog!=m->q.catalog_identity||
+    clock.epoch!=c->epoch||clock.lease!=c->lease.serial||clock.tick>c->now||
+    !ActorLookFence(c)||memcmp(r,&stage,sizeof(stage)))goto fail;
+ memcpy(&state,r->lookCells,sizeof(state));
+ if(!state.ready||!C1AL14_StateValid(&state)||!ActorLookApply(&stage,m)||
+    !ActorLookFence(c)||memcmp(&clock,cod1ActorLookClocks+i,sizeof(clock))||
+    memcmp(r->lookCells,&state,sizeof(state))||r->revision!=stage.revision||
+    !ActorMapFaceBound(i))goto fail;
+ memcpy(r->lookCells,stage.lookCells,sizeof(stage.lookCells));
+ ++r->revision;ActorMapFaceProject(i);c->eye.record=r->revision;
+ if(g_debugMove.integer>1&&!state.active&&m->q.method==GSC_ACTOR_LOOK_TARGET)
+  G_Printf("[map look] owner=%u tick=%d acquired speed=%.4g\n",c->entity.slot,c->now,ActorFloatFromBits(m->q.scalar_bits[0]));
+ return 1;
+fail:
+ if(error&&cap)snprintf(error,cap,"map Look command %d refused owner=%u at %d",m->q.method,c->entity.slot,c->now);
+ return 0;
+}
 static int ActorLookInvokeCore(void*user,const GscActorLookRequest*input,GscActorLookReply*out,char*error,size_t cap,int(*current)(void*),void*ctx,int sourceOwned){
  C1ALCall c;C1ALMutation m;C1ActorPoseRead read;GscActorLookReply reply;cod1ActorNativeData_t native;gentity_t body;float origin[3],angles[3],matrix[16];int ok=0;(void)user;
  if(!input||!out||!ActorGoalBuffers(input,sizeof(*input),out,sizeof(*out),error,cap)||ActorLookPrivate(out,sizeof(*out))||ActorLookPrivate(error,cap))return 0;
  memset(&m,0,sizeof(m));m.q=*input;memset(&reply,0,sizeof(reply));if(!m.q.runtime_identity||!m.q.catalog_identity||m.q.precision_bits!=53||m.q.rounding||m.q.method<1||m.q.method>GSC_ACTOR_LOOK_MELEE)return 0;
  if(!ActorLookBeginScope(&c,&m.q.entity,m.q.now_ms,input,sizeof(*input),&m.q,current,ctx,NULL,
-      (m.q.method==GSC_ACTOR_LOOK_CAN_SHOOT||m.q.method==GSC_ACTOR_LOOK_SHOOT)?2:0))return 0;
+      (m.q.method==GSC_ACTOR_LOOK_CAN_SHOOT||m.q.method==GSC_ACTOR_LOOK_SHOOT||
+       ActorLookStateOnlyProposal(ActorLookApply,&m))?2:0))return 0;
  c.sourceOwned=sourceOwned;
  if(m.q.method==GSC_ACTOR_TRAVERSE_MODE||m.q.method==GSC_ACTOR_NEGOTIATION_END){
   ok=ActorTraverseMethod(&c,&m.q,&reply,error,cap);
@@ -333,6 +362,9 @@ static int ActorLookInvokeCore(void*user,const GscActorLookRequest*input,GscActo
      cod1Actors[c.lease.actorIndex].nativeData.actor.lastActionTime!=c.now&&
      !ActorLookPrepareQuery(&c,&read))goto done;
   ok=ActorAction(&c,&m.q,&read,&reply,error,cap);
+ }else if(c.mapEye&&ActorLookStateOnlyProposal(ActorLookApply,&m)){
+  ok=ActorMapLookCommand(&c,&m,error,cap);
+  if(ok)reply.kind=GSC_ACTOR_LOOK_RESULT_VOID;
  }else if(m.q.method==GSC_ACTOR_LOOK_CAN_SHOOT){
   if(c.mapEye&&!ActorLookPrepareQuery(&c,&read))goto done;
   ok=ActorCanShoot(&c,&m.q,&reply,error,cap);
@@ -507,4 +539,96 @@ int G_Cod1ActorLookFrame(const GscEntityRef*input,int now,int(*current)(void*),v
  if(!ActorGenericTransaction(&ref,m.q.runtime_identity,m.q.catalog_identity,now,&m.q,sizeof(m.q),NULL,0,ActorLookFence,&c,ActorLookApply,&m))goto done;
  cod1ActorLookClocks[index].tick=now;ok=1;
 done:if(ok&&!ActorLookFence(&c))ok=0;cod1ActorLookOperation.busy=0;return ok;
+}
+
+/* 5EA40 installs the Look nodes. SetLookAt, limits and stop change the
+ * input state. Consume it after motion on the completed server clock,
+ * preserving the current tree when any weight cannot be staged. */
+static int ActorMapLookFrameCurrent(void*ctx){
+ const C1MapPoseCall*p=ctx;
+ const unsigned i=p->clock.owner.lease.actorIndex;
+ return i<COD1_ACTOR_CAPACITY&&p->record==cod1GenericActors[i].revision&&
+   p->tree==cod1ActorXAnim[i].tree.revision&&
+   !memcmp(p->clock.q,&p->request,sizeof(p->request))&&
+   !memcmp(p->borrowed,&p->clock.owner,sizeof(p->clock.owner))&&
+   G_Cod1GscMapPoseCurrent(p->clock.q,p->borrowed);
+}
+static int ActorMapLookFrame(C1MapPoseCall*p,int*changed){
+ const cod1ActorLease_t*l=&p->clock.owner.lease;
+ const unsigned i=l->actorIndex;
+ const int now=p->request.now;
+ C1GARecord*r=cod1GenericActors+i;
+ C1ActorLookClock*clock=cod1ActorLookClocks+i,before=*clock;
+ c1al14State_t state;
+ c1al14Result_t change;
+ C1ActorXAnimCommand edit={0};
+ C1ALCall call;
+ GscEntityRef ref=l->entity;
+ float eye[3],weights[3],matrix[16];
+ int stage=1,ok=0;
+ *changed=0;
+ memcpy(&state,r->lookCells,sizeof(state));
+ if(!state.ready)return 1;
+ if(!C1AL14_StateValid(&state)||clock->epoch!=ref.epoch||clock->lease!=l->serial||
+    clock->tick>now||!ActorMapPublishCurrent(p)||!ActorMapFaceBound(i))goto done;
+ if(clock->tick==now)return 1;
+ if(!state.active&&!state.yaw){clock->tick=now;return 1;}
+ stage=2;
+ if(now-clock->tick!=50||r->revision==UINT64_MAX||!r->nodes||!r->notify||!r->names||
+    !ActorLookBeginScope(&call,&ref,now,&l->entity,sizeof(ref),&ref,ActorMapLookFrameCurrent,p,NULL,3))goto done;
+ stage=3;
+ ok=call.eye.tick==now&&!call.eye.partial&&ActorLookTagMatrix(&call,"TAG_EYE",matrix)&&
+    ActorEyeMatrixOrigin(matrix,eye)&&ActorLookFence(&call);
+ cod1ActorLookOperation.busy=0;
+ if(!ok)goto done;
+ ok=0;
+ if(!ActorMapPublishCurrent(p)||memcmp(&before,clock,sizeof(before))||
+    memcmp(&state,r->lookCells,sizeof(state)))goto done;
+ stage=4;
+ for(unsigned j=0;j<3;j++){
+  const unsigned n=state.nodes[j];
+  if(n>=C1GA_COUNT)return 0;
+  weights[j]=r->nodes[n].currentWeight;
+ }
+ if(!C1AL14_Step(&state,now,eye,g_entities[ref.slot].r.currentAngles[YAW],weights,&change)||
+    change.count>3||!C1AL14_StateValid(&change.state))goto done;
+ stage=5;
+ if(change.count){
+  edit.owner=cod1ActorXAnim+i;edit.source=edit.stage=r;edit.direct=1;
+  edit.identity=edit.owner->identity;edit.revision=r->revision;
+  if(!C1XAnimStart(&edit.tx,&edit.owner->tree))goto done;
+  for(unsigned j=0;j<change.count;j++){
+   const c1al14Command_t*cmd=change.command+j;
+   c1XAnimCommand_t v={0};
+   if((cmd->kind!=97&&cmd->kind!=109)||
+      (cmd->node!=state.nodes[0]&&cmd->node!=state.nodes[1]&&cmd->node!=state.nodes[2]))goto done;
+   v.kind=cmd->kind==97?C1XANIM_CLEAR:C1XANIM_SET;v.target=cmd->node;
+   v.weight=cmd->weight;v.blend=cmd->blend;v.rate=cmd->rate;
+   if(!C1XAnimCommandStage(&edit.tx,&v,cod1LocoResources.metadata))goto done;
+  }
+  /* A look blend cannot retire a notification owned by another script. */
+  for(unsigned j=0;j<edit.tx.count;j++){
+   unsigned n=edit.tx.changes[j].ordinal;
+   const c1XAnimRow_t*row=C1XAnimGet(&edit.owner->tree,n);
+   if(row&&(row->flag.token||row->flag.clientType||row->flag.cursor!=-1||row->flag.descendant||
+      row->registrationGeneration||r->notify->pending[n]||ActorGenericName(r,n)[0]))goto done;
+  }
+ }
+ stage=6;
+ if(!ActorMapPublishCurrent(p)||!ActorMapFaceBound(i)||memcmp(&before,clock,sizeof(before))||
+    memcmp(&state,r->lookCells,sizeof(state)))goto done;
+ if(change.count){
+  if(!C1XAnimApply(&edit.tx))goto done;
+  ActorXAnimPublishRows(&edit);*changed=1;
+ }else ++r->revision;
+ memcpy(r->lookCells,&change.state,sizeof(change.state));clock->tick=now;
+ ActorMapFaceProject(i);p->record=r->revision;p->tree=cod1ActorXAnim[i].tree.revision;
+ ok=1;
+ if(g_debugMove.integer>1&&(now%250==0||!state.yaw))
+  G_Printf("[map look step] owner=%u tick=%d yaw=%.3f cmd=%u weights=%.4f %.4f %.4f\n",
+    ref.slot,now,change.state.yaw,change.count,weights[0],weights[1],weights[2]);
+done:
+ C1XAnimDiscard(&edit.tx);
+ if(!ok)G_Printf("[map look] owner=%u tick=%d failed at stage %d prior=%d\n",ref.slot,now,stage,clock->tick);
+ return ok;
 }
