@@ -86,13 +86,73 @@ static int GscTestEarlyCapture(void){
  gscTestEarlyProgram.busy=0;return GscTestEarlyCurrent();
 }
 
+/* Native GAME and its BSP declaration reader are synchronous. Profile
+ * values come from the immutable map table. Bind those bytes at handoff.
+ * Every execution still reads every live engine value and the map owner.
+ * The legacy callback path, including construction, remains separate. */
+#if defined(COD1_CAMPAIGN_PROGRAM_READER)
+extern int G_Cod1NativeProgramReader(int(*)(void*,uint64_t,uint64_t),void*);
+static struct {
+ unsigned char image[sizeof(gscTestEarlyProgram)];
+ GscSession*session;
+ uint64_t epoch,id;
+ c1cp47Profile profile;
+ unsigned live[sizeof(gscEarlyKeys)/sizeof(*gscEarlyKeys)],count;
+} gscNativeProgram;
+
+static void GscNativeProgramBind(void){
+ unsigned i;
+ memset(&gscNativeProgram,0,sizeof(gscNativeProgram));
+ if(GscCampaignLane47()!=1||!gscTestSession||!gscTestId||gscTestEarlyProgram.id!=gscTestId||
+    !G_Cod1NativeProgramReader(gscTestEarlyProgram.current,gscTestEarlyProgram.user))return;
+ for(i=0;i<sizeof(gscEarlyKeys)/sizeof(*gscEarlyKeys);i++)
+  if(!C1CP47_MapOwnedKey(gscEarlyKeys[i]))gscNativeProgram.live[gscNativeProgram.count++]=i;
+ memcpy(gscNativeProgram.image,&gscTestEarlyProgram,sizeof(gscTestEarlyProgram));
+ gscNativeProgram.profile=gscCampaignOwner47.profile;gscNativeProgram.session=gscTestSession;
+ gscNativeProgram.id=gscTestId;gscNativeProgram.epoch=gscTestEarlyProgram.epoch;
+}
+static int GscNativeProgramSame(uint64_t epoch){
+ return epoch==gscNativeProgram.epoch&&gscNativeProgram.profile==gscCampaignOwner47.profile&&
+    gscTestSession==gscNativeProgram.session&&gscTestId==gscNativeProgram.id&&
+    !gscTestPreparingEarly&&!level.spawning&&!level.restarted&&!gscTestStopRequested&&
+    GscCampaignLane47()==1&&GscVehicleMapCurrent(epoch)&&
+    !memcmp(&gscTestEarlyProgram,gscNativeProgram.image,sizeof(gscTestEarlyProgram));
+}
+static int GscNativeProgramCurrent(uint64_t epoch){
+ char value[MAX_CVAR_VALUE_STRING],trees[C1DT45_READ_CAPACITY];
+ unsigned n;
+ int now=level.time,count=level.num_entities,ok=1;
+ if(gscTestEarlyProgram.busy){gscTestEarlyProgram.cancelled=1;return 0;}
+ if(!GscNativeProgramSame(epoch)||!GscTestEarlyOwner())return 0;
+ gscTestEarlyProgram.busy=1;
+ for(n=0;n<gscNativeProgram.count;n++){
+  unsigned i=gscNativeProgram.live[n],key=gscEarlyKeys[i];
+  memset(value,0,sizeof(value));GscConfigString47(key,value,sizeof(value));
+  if(!memchr(value,0,sizeof(value))||strcmp(value,gscTestEarlyProgram.values[i])||
+     (key==C1CP47_K_FLOAT32_RANDOMFLOAT&&C1CP47_Float32RandomFloatValue(value)<0)||
+     !GscTestEarlyOwner()){ok=0;break;}
+ }
+ if(ok){
+  memset(trees,0xff,sizeof(trees));GscConfigString47(C1CP47_K_DECLARATION_TREES,trees,sizeof(trees));
+  ok=memchr(trees,0,sizeof(trees))&&!strcmp(trees,gscTestEarlyProgram.declarationTrees)&&GscTestEarlyOwner();
+ }
+ if(!ok)gscTestEarlyProgram.cancelled=1;
+ gscTestEarlyProgram.busy=0;
+ return ok&&now==level.time&&count==level.num_entities&&GscNativeProgramSame(epoch);
+}
+#endif
+
 static int GscTestEarlyConsume(const GscSessionSnapshot*s,uint64_t id,int spawning,int restarted){
  if(!s||!gscTestEarlyProgram.prepared||gscTestEarlyProgram.consumed||spawning||restarted||
     !GscTestEarlyCurrent()||s->state!=GSC_SESSION_COMPILED||s->busy||!s->has_program||(s->has_runtime&&G_Cod1GscFeature47(C1CP47_F_BSP_CONSTRUCT)!=1)||
     s->session_id!=gscTestEarlyProgram.id||id!=gscTestEarlyProgram.id||!id){
   gscTestEarlyProgram.cancelled=1;return 0;
  }
- gscTestEarlyProgram.consumed=1;return 1;
+ gscTestEarlyProgram.consumed=1;
+#if defined(COD1_CAMPAIGN_PROGRAM_READER)
+ GscNativeProgramBind();
+#endif
+ return 1;
 }
 
 uint64_t G_Cod1GscTestEarlyProgramIdentity(uint64_t epoch,uint64_t receipt){
@@ -127,6 +187,10 @@ static int GscCampaignProgramSealed(const GscCampaignProgramSeal*c){
 static int GscCampaignProgramCurrent(uint64_t epoch){
  GscCampaignProgramSeal seal;int ok=0;
  if(!epoch||epoch!=G_Cod1EntityMapEpoch()||g_gametype.integer!=GT_SINGLE_PLAYER||level.restarted||gscTestStopRequested)return 0;
+#if defined(COD1_CAMPAIGN_PROGRAM_READER)
+ if(gscNativeProgram.epoch==epoch&&!level.spawning&&!gscTestPreparingEarly)
+  return GscNativeProgramCurrent(epoch);
+#endif
  memcpy(seal.early,&gscTestEarlyProgram,sizeof(seal.early));seal.session=gscTestSession;seal.id=gscTestId;seal.epoch=epoch;
  seal.preparing=gscTestPreparingEarly;seal.spawning=level.spawning;seal.now=level.time;seal.count=level.num_entities;
  if(gscTestEarlyProgram.attempted){

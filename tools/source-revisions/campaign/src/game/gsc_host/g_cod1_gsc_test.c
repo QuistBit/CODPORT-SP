@@ -1259,7 +1259,9 @@ static void GscTestCheckCompleted( void ) {
             snap.fog.exp_callbacks, snap.fog.cull_callbacks);
     }
 }
+#define COD1_CAMPAIGN_PROGRAM_READER 1
 #include "g_cod1_early_program_handoff.inc"
+#undef COD1_CAMPAIGN_PROGRAM_READER
 #include "g_cod1_declaration_length.inc"
 #include "g_cod1_declaration_start_pose.inc"
 #include "g_cod1_declaration_namespace.inc"

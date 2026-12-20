@@ -1,0 +1,146 @@
+"""Verify native declaration handoff and every live setting with real profile tables."""
+import argparse
+from pathlib import Path
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[2]
+HOST = ROOT / "src/game/gsc_host"
+CAMPAIGN = ROOT / "tools/source-revisions/campaign/src/game/gsc_host"
+PRELUDE = r"""
+#include <assert.h>
+#include <stdio.h>
+#include <stdint.h>
+#include <string.h>
+#include "g_cod1_campaign_lane47.h"
+#define COD1_CAMPAIGN_PROGRAM_READER 1
+#define C1DT45_READ_CAPACITY 512
+#define MAX_CVAR_VALUE_STRING 256
+#define GSC_SESSION_COMPILED 1
+#define GT_SINGLE_PLAYER 1
+typedef struct {int state,busy,has_program,has_runtime;uint64_t session_id;} GscSessionSnapshot;
+typedef int GscSession;
+static GscSession pool[2],*gscTestSession;
+static struct {int spawning,restarted,time,num_entities;} level;
+static struct {int integer;} g_gametype;
+static int gscTestPreparingEarly,gscTestStopRequested,valid,bsp,ready,mode,which,reads,counts[C1CP47_K_COUNT];
+static uint64_t epoch,gscTestId;
+static c1cp47Owner gscCampaignOwner47;
+static uint64_t G_Cod1EntityMapEpoch(void){return epoch;}
+static int GscCampaignLane47(void){
+ return C1CP47_Lane(&gscCampaignOwner47,epoch,g_gametype.integer==GT_SINGLE_PLAYER,bsp,level.restarted);
+}
+static int GscVehicleMapCurrent(uint64_t e){
+ return epoch==e&&ready&&bsp&&g_gametype.integer==GT_SINGLE_PLAYER&&!level.spawning&&!level.restarted;
+}
+static int G_Cod1GscFeature47(unsigned k){(void)k;return 1;}
+static int native(void*u,uint64_t e,uint64_t r){return !u&&e==epoch&&r==17&&valid;}
+static int custom(void*u,uint64_t e,uint64_t r){return ready&&native(u,e,r);}
+int G_Cod1NativeProgramReader(int(*fn)(void*,uint64_t,uint64_t),void*u){
+ return fn==native&&!u;
+}
+static int GscCampaignProgramCurrent(uint64_t);
+static void config(const char*name,char*out,int cap){
+ const char*value=!strcmp(name,"mapname")?"pathfinder":"1";
+ unsigned k;
+ for(k=C1CP47_K_MAP;k<C1CP47_K_COUNT;k++)if(!strcmp(name,C1CP47_KeyName(k)))break;
+ assert(k<C1CP47_K_COUNT);
+ ++reads;++counts[k];
+ if(which==(int)k){
+  switch(mode){
+  case 1:value="2";break;
+  case 2:memset(out,65,cap);return;
+  case 3:++level.time;break;
+  case 4:++level.num_entities;break;
+  case 5:valid=0;break;
+  case 6:ready=0;break;
+  case 7:gscTestSession=pool+1;break;
+  case 8:gscTestId++;break;
+  case 9:gscCampaignOwner47.native=0;break;
+  case 10:level.restarted=1;break;
+  case 11:gscTestStopRequested=1;break;
+  case 12:gscTestPreparingEarly=1;break;
+  case 13:assert(!GscCampaignProgramCurrent(epoch));break;
+  case 14:epoch++;break;
+  case 15:bsp=0;break;
+  case 16:g_gametype.integer=0;break;
+  case 17:level.spawning=1;break;
+  case 18:gscCampaignOwner47.profile=(c1cp47Profile)0;break;
+  }
+ }
+ assert(strlen(value)<(size_t)cap);memcpy(out,value,strlen(value)+1);
+}
+static void GscConfigString47(unsigned key,char*out,int cap){
+ C1CP47_LaneString(C1CP47_MapOwnedKey(key)?GscCampaignLane47():-1,gscCampaignOwner47.profile,key,out,cap,config);
+}
+#include "handoff.inc"
+static void reset(int alt){
+ unsigned i;
+ GscSessionSnapshot s={GSC_SESSION_COMPILED,0,1,1,35};
+ mode=which=0;bsp=ready=valid=1;epoch=121;gscTestId=35;
+ gscTestPreparingEarly=gscTestStopRequested=0;g_gametype.integer=GT_SINGLE_PLAYER;
+ level.time=15700;level.num_entities=436;level.spawning=level.restarted=0;
+ gscCampaignOwner47.epoch=epoch;gscCampaignOwner47.phase=C1CP47_O_ACTIVE;
+ gscCampaignOwner47.native=1;gscCampaignOwner47.profile=C1CP47_PROFILE_PATHFINDER;
+ gscTestSession=pool;
+ memset(&gscTestEarlyProgram,0,sizeof(gscTestEarlyProgram));
+ gscTestEarlyProgram.epoch=epoch;gscTestEarlyProgram.receipt=17;
+ gscTestEarlyProgram.id=35;gscTestEarlyProgram.attempted=gscTestEarlyProgram.prepared=1;
+ gscTestEarlyProgram.current=alt?custom:native;
+ for(i=0;i<sizeof(gscEarlyKeys)/sizeof(*gscEarlyKeys);i++)
+  GscConfigString47(gscEarlyKeys[i],gscTestEarlyProgram.values[i],MAX_CVAR_VALUE_STRING);
+ GscConfigString47(C1CP47_K_DECLARATION_TREES,gscTestEarlyProgram.declarationTrees,C1DT45_READ_CAPACITY);
+ assert(GscTestEarlyConsume(&s,35,0,0));
+ assert(alt?!gscNativeProgram.epoch:(gscNativeProgram.epoch==epoch&&gscNativeProgram.count==4));
+ memset(counts,0,sizeof(counts));reads=0;
+}
+int main(void){
+ int n,m,cases=0;
+ reset(0);
+ for(n=0;n<10;n++){
+  level.time+=50;level.num_entities++;
+  assert(GscCampaignProgramCurrent(epoch));assert(reads==5*(n+1));
+  for(m=C1CP47_K_MAP;m<C1CP47_K_COUNT;m++)assert(counts[m]==n+1);
+ }
+ for(n=C1CP47_K_MAP;n<C1CP47_K_COUNT;n++)for(m=1;m<=18;m++){
+  reset(0);which=n;mode=m;
+  assert(!GscCampaignProgramCurrent(epoch)&&!gscTestEarlyProgram.busy);cases++;
+ }
+ for(n=0;n<(int)(sizeof(gscEarlyKeys)/sizeof(*gscEarlyKeys));n++){
+  reset(0);gscTestEarlyProgram.values[n][0]^=1;assert(!GscCampaignProgramCurrent(epoch));cases++;
+ }
+ reset(0);gscTestEarlyProgram.current=custom;assert(!GscCampaignProgramCurrent(epoch));cases++;
+ reset(0);gscTestEarlyProgram.consumed=0;assert(!GscCampaignProgramCurrent(epoch));cases++;
+ reset(0);gscTestEarlyProgram.receipt++;assert(!GscCampaignProgramCurrent(epoch));cases++;
+ reset(0);assert(!GscCampaignProgramCurrent(epoch+1));cases++;
+ reset(0);gscTestEarlyProgram.busy=1;assert(!GscCampaignProgramCurrent(epoch)&&gscTestEarlyProgram.cancelled);cases++;
+ reset(1);assert(GscCampaignProgramCurrent(epoch)&&reads==10);
+ reset(0);assert(GscCampaignProgramCurrent(epoch)&&reads==5);
+ printf("PASS program handoff live=5 callback=10 invalid=%d\n",cases);
+ return 0;
+}
+"""
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--asan", action="store_true")
+    args = parser.parse_args()
+    flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
+    src = (HOST / "g_cod1_early_program_handoff.inc").read_text(encoding="utf-8")
+    keep = (src[:src.index("static int GscTestEarlySelected(")] +
+            src[src.index("static int GscTestEarlyOwner("):src.index("static int GscTestEarlyCapture(")] +
+            src[src.index("/* Native GAME"):src.index("uint64_t G_Cod1GscTestEarlyProgramIdentity(")] +
+            src[src.index("/* Compilation resources"):])
+    with tempfile.TemporaryDirectory() as temp:
+        path = Path(temp)
+        (path / "handoff.inc").write_text(keep, encoding="utf-8")
+        (path / "program.c").write_text(PRELUDE, encoding="utf-8")
+        subprocess.run(["cl", "/nologo", "/std:c11", "/MT", "/W3", "/fp:strict",
+                        "/I" + str(CAMPAIGN), "/I" + str(HOST), *flags, "program.c",
+                        "/link", "/incremental:no"], cwd=path, check=True)
+        subprocess.run([path / "program.exe"], cwd=path, check=True)
+
+
+if __name__ == "__main__":
+    main()

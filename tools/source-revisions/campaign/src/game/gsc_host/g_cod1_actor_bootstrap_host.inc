@@ -573,6 +573,9 @@ static int Cod1ActorProgramCurrent(void*unused,uint64_t epoch,uint64_t receipt){
  (void)unused;return Cod1ActorPrefixOwner()&&epoch==cod1ActorPrefix.epoch&&receipt==cod1ActorPrefix.receipt&&
  cod1ActorPrefix.enabled&&cod1ActorPrefix.declarationsReady&&cod1ActorPrefix.prepassReady&&!cod1ActorPrefix.closed&&!cod1ActorPrefix.invalid;
 }
+int G_Cod1NativeProgramReader(int(*current)(void*,uint64_t,uint64_t),void*user){
+ return current==Cod1ActorProgramCurrent&&user==NULL;
+}
 #include "g_cod1_early_turret_resources.inc"
 int G_Cod1EarlyNodeProgramPlan(GscSessionNodeProgramPlan *out){
  GscSessionNodeProgramPlan plan;
