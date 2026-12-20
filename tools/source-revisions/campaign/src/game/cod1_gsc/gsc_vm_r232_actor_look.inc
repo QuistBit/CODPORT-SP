@@ -1,3 +1,4 @@
+#include "gsc_actor_hit14.h"
 /* Explicit immediate-command capability. The VM supplies no prone physics,
  * tree state, notify completion or successful replacement implementation. */
 int gsc_program_select_r232_actor_look(GscProgram *g) {
@@ -173,6 +174,8 @@ static int actor_look_invoke(GscRuntime *r,const Value *receiver,int descriptor,
         for(i=0;i<3;i++)if((q.vector_bits[i]&0x7f800000u)==0x7f800000u||(q.scalar_bits[i]&0x7f800000u)==0x7f800000u)return rfail(r,line,"canShoot requires finite vectors");
     }
     if(kind==GSC_ACTOR_LOOK_SHOOT){
+        if(r->map_actor_look_enabled&&(!r->event_payloads_enabled||!r->endon_enabled||
+           !r->r237_frame_buckets_enabled))return rfail(r,line,"shoot requires the campaign damage event queue");
         q.scalar_bits[0]=0x3f800000u;
         if(argc==1&&!actor_animation_float(r,&args[0],line,1,&q.scalar_bits[0]))return 0;
         if(argc>=2){
@@ -217,7 +220,19 @@ static int actor_look_invoke(GscRuntime *r,const Value *receiver,int descriptor,
     error[sizeof(error)-1]=0;
     if(!actor_look_current(&l))goto retired;if(ok!=1||memcmp(&q,&original,sizeof(q)))goto refused;
     if(mapNodes&&m.presence.current(m.presence.user,&q.entity,m.serial)!=1)goto retired;
-    if(kind==GSC_ACTOR_LOOK_CAN_SEE){
+    if(kind==GSC_ACTOR_LOOK_SHOOT&&reply.kind==GSC_ACTOR_LOOK_RESULT_DAMAGE){
+        GscEntityRef victim={0};
+        Value payload[2]={{0}};
+        int damage;
+        if(!r->map_actor_look_enabled||!r->event_payloads_enabled||!r->endon_enabled||
+           !r->r237_frame_buckets_enabled||!GscActorHit14Read(&reply,&q.entity,&victim,&damage)||
+           state_entity_live(r,&victim)!=1||!actor_look_current(&l))goto invalid;
+        /* Same damage(amount,attacker) binding and waiter ordering as a
+         * native combat event. Delivery queues tasks, never enters Session. */
+        payload[0].kind=V_NUMBER;payload[0].number=(float)damage;
+        payload[1].kind=V_ENTITY;payload[1].entity=q.entity;
+        if(payload_deliver(r,&victim,"damage",payload,2,line)<0)goto retired;
+    }else if(kind==GSC_ACTOR_LOOK_CAN_SEE){
         if(reply.kind!=GSC_ACTOR_LOOK_RESULT_FLOAT||reply.boolean||reply.vector_bits[1]||reply.vector_bits[2]||
            state_entity_live(r,&q.argument)!=1||!actor_look_current(&l))goto invalid;
         value.kind=V_NUMBER;memcpy(&value.number,reply.vector_bits,4);

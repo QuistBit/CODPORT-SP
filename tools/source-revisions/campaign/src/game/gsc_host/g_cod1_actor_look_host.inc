@@ -302,6 +302,13 @@ static int ActorLookCommandPreservesNamed(const C1GARecord*before,const C1GAReco
 #include "g_cod1_actor_canshoot.inc"
 #include "g_cod1_actor_shoot.inc"
 #include "g_cod1_actor_action.inc"
+static int ActorFireAsset(C1ALCall*c,uint32_t revision,uint8_t*asset){
+ C1ActorAction action={0};
+ action.revision=revision;
+ action.strings=cod1Actors[c->lease.actorIndex].scriptStrings;
+ if(!ActorActionAsset(c,&action))return 0;
+ *asset=action.asset;return 1;
+}
 #define C1_ACTOR_MAP_AIM 1
 #include "g_cod1_actor_aim_at_pos.inc"
 #undef C1_ACTOR_MAP_AIM

@@ -1,4 +1,5 @@
-#include "../bg_cod1_actor_accuracy14.h"
+#include "../bg_cod1_actor_bullet14.h"
+#include "../cod1_gsc/gsc_actor_hit14.h"
 extern vmCvar_t g_accuracyStanceProneMod,g_accuracyStanceCrouchMod;
 extern int G_Cod1PlayerTrailPrevious(const GscEntityRef*,uint64_t,float[3],int*);
 static int ActorEyeMatrixOrigin(const float matrix[16],float origin[3]);
@@ -136,6 +137,94 @@ fail:
  return 0;
 }
 
+static int ActorFireAsset(C1ALCall*,uint32_t,uint8_t*);
+
+typedef struct {
+ cod1ActorLease_t player;
+ gclient_t*client;
+ playerState_t before;
+ c1ab14Player_t after;
+ int health,flags,team,damage,blood;
+ float knockback;
+} C1ActorBulletContact;
+
+static int ActorBulletContactCurrent(const C1ActorBulletContact*v){
+ const gentity_t*t;
+ cod1ActorLease_t l;int team;
+ if(!v->player.serial)return 1;
+ t=g_entities+v->player.entity.slot;
+ return TurretShotSentient(&v->player.entity,&l,&team)&&team==v->team&&
+   !memcmp(&l,&v->player,sizeof(l))&&t->client==v->client&&t->takedamage&&
+   t->health==v->health&&t->flags==v->flags&&t->client->damage_blood==v->blood&&
+   !t->client->noclip&&g_knockback.value==v->knockback&&
+   !memcmp(&t->client->ps,&v->before,sizeof(v->before));
+}
+
+/* GAME 48BD0. Use the actual trace, even if the accuracy draw was a
+ * miss. Friendly and lateral passes preserve damage. A rifle continues
+ * beyond a sentient with half damage and the struck entity excluded. */
+static int ActorBulletTrace(C1ALCall*c,C1ActorBulletContact*v,cod1SpatialTraceQuery_t*query,
+ trace_t*trace,const float dir[3],int team,int rifle,int damage,int*stage){
+ for(int depth=0;depth<=12;depth++){
+  cod1SpatialTraceQuery_t copy=*query;
+  gentity_t*t;
+  GscEntityRef ref;
+  float offset[3],width;
+  int stance,inside;
+  *stage=2;
+  if(trap_Cod1SpatialPointTrace(&copy,trace)!=COD1_SPATIAL_OK||
+     memcmp(&copy,query,sizeof(copy))||!ActorLookFence(c)||!ActorBulletContactCurrent(v)||
+     !isfinite(trace->fraction)||trace->fraction<0||trace->fraction>1||
+     trace->startsolid||trace->allsolid||(trace->contents&0x10))return 0;
+  for(unsigned i=0;i<3;i++)if(!isfinite(trace->endpos[i])||!isfinite(trace->plane.normal[i]))return 0;
+  if(trace->fraction==1||trace->entityNum==ENTITYNUM_WORLD)return 1;
+  *stage=3;
+  if(trace->entityNum!=0||!c->mapEye||v->player.serial)return 0;
+  t=g_entities+trace->entityNum;
+  if(!t->client||!t->takedamage||!G_Cod1EntityCapture(t,&ref)||
+     !TurretShotSentient(&ref,&v->player,&v->team)||v->player.kind!=COD1_ACTOR_LEASE_PLAYER||
+     !v->player.serial||ref.epoch!=c->entity.epoch||t->client->noclip||
+     t->client->ps.pm_type!=PM_NORMAL||t->client->ps.persistant[PERS_HWEAPON_USE])return 0;
+  v->client=t->client;v->before=t->client->ps;v->blood=t->client->damage_blood;
+  v->health=t->health;v->flags=t->flags;v->knockback=g_knockback.value;
+  for(unsigned i=0;i<3;i++)offset[i]=(float)((double)trace->endpos[i]-v->before.origin[i]);
+  inside=C1AB14_PlayerWidth(dir,offset,&width);
+  if(inside<0)return 0;
+  if(inside&&!C1TS_FriendlyPass(1,team,1,v->team)){
+   stance=(v->before.pm_flags&PMF_COD1_PRONE)?1:(v->before.pm_flags&PMF_DUCKED)?2:0;
+   *stage=4;
+   if(!C1AB14_Player(dir,v->before.velocity,v->knockback,v->before.pm_time,stance,
+       v->flags&FL_NO_KNOCKBACK,v->blood,damage,v->health,&v->after))return 0;
+   /* Death needs the player lifecycle callback and its script notification. */
+   if(v->after.remaining<=0&&!(v->flags&FL_GODMODE)){*stage=5;return 0;}
+   v->damage=damage?damage:1;
+   if(!rifle||(damage/=2)<=0)return 1;
+  }
+  query->passEntity[0]=trace->entityNum;
+  query->passEntity[1]=ENTITYNUM_NONE;
+  memcpy(query->start,trace->endpos,sizeof(query->start));
+ }
+ *stage=6;
+ return 0;
+}
+
+static void ActorBulletContactCommit(const C1ActorBulletContact*v,GscActorLookReply*out){
+ gclient_t*client=v->client;
+ const c1ab14Player_t*r=&v->after;
+ if(!v->damage)return;
+ memcpy(client->ps.velocity,r->velocity,sizeof(r->velocity));
+ if(r->start){
+  client->ps.pm_time=r->time;
+  client->ps.pm_flags|=PMF_TIME_KNOCKBACK;
+ }
+ if(v->flags&FL_GODMODE)return;
+ client->damage_blood=r->feedback;
+ memcpy(client->damage_from,r->direction,sizeof(r->direction));
+ client->damage_fromWorld=qfalse;
+ g_entities[v->player.entity.slot].health=client->ps.stats[STAT_HEALTH]=r->remaining;
+ GscActorHit14Write(out,&v->player.entity,v->damage);
+}
+
 /* GAME56CC0. The actor owns the once-per-tick gate. The GSC thread
  * owns clip count and cadence. Prepare the real end point and event
  * before committing the random streams or transferring observations. */
@@ -145,28 +234,32 @@ static int ActorShoot(C1ALCall*c,const GscActorLookRequest*q,GscActorLookReply*o
  C1AMuzzle muzzle;const cwDef_t*def;uint32_t revision=CW_RegistryRevision(),seed=cod1TurretShotRandom.crt;
  cod1SpatialTraceQuery_t query;trace_t trace;float basis[3][3],end[3];int index,weapon=WP_NONE,i;
  GscEntityRef events[2]={{0}};gentity_t*shotEvent=NULL,*impactEvent=NULL;int ok=0;
- C1ActorFire fire={0};
+ C1ActorFire fire={0};C1ActorBulletContact contact={0};
+ int stage=1,damage,rifle;double value;uint8_t asset;
  const uint32_t previousQR=cod1ActorMissRandom;
  fire.qr=previousQR;
  if(!ActorLookFence(c))return 0;
  if(!actor.scriptStrings.weaponPresent||(index=CW_Find(actor.scriptStrings.weapon))<0||!(def=CW_Get(index))||strcmp(CW_String(def,"weaponType"),"bullet")){if(error&&cap)snprintf(error,cap,"shoot: registered bullet WeaponDef required");return 0;}
  for(i=1;i<WP_NUM_WEAPONS;i++)if(CW_WeaponRoot(i)==CW_FamilyRoot(index)){weapon=i;break;}
  if(weapon==WP_NONE||!ActorMuzzle(c,&muzzle,error,cap))return 0;
+ if(!ActorFireAsset(c,revision,&asset))goto done;
+ value=CW_Number(def,"damage");
+ if(!CW_String(def,"damage")[0]||!(value>=0&&value<=INT_MAX)||(int)value!=value)goto done;
+ damage=(int)value;rifle=CW_Number(def,"rifleBullet")!=0;
  if(!ActorFireDirection(c,&fire,&actor,&sentient,q,def,&muzzle,&seed,basis[0],error,cap))return 0;
  memcpy(basis[1],actor.nativeData.orientation.lookright,12);memcpy(basis[2],actor.nativeData.orientation.lookup,12);
  if(!C1TB_EndPoint(basis[0],basis[1],basis[2],muzzle.origin,0,&seed,end))return 0;
  memset(&query,0,sizeof(query));query.version=COD1_SPATIAL_VERSION;query.bytes=sizeof(query);query.contentsMask=C1TS_TRACE_MASK;
  query.passEntity[0]=c->entity.slot;query.passEntity[1]=ENTITYNUM_NONE;memcpy(query.start,muzzle.origin,12);memcpy(query.end,end,12);
- /* Actor generic damage/penetration and hit-location contracts are not
-  * the mounted MG42 damage contract. World/clear shots are the admitted
-  * domain; dynamic entity hits fail before discharge or damage is committed. */
- if(trap_Cod1SpatialPointTrace(&query,&trace)!=COD1_SPATIAL_OK||!ActorLookFence(c)||!isfinite(trace.fraction)||trace.fraction<0||trace.fraction>1||trace.startsolid||trace.allsolid||trace.contents&0x10)goto done;
- if(trace.fraction<1&&trace.entityNum!=ENTITYNUM_WORLD)goto done;
+ if(!ActorBulletTrace(c,&contact,&query,&trace,basis[0],sentient.defaults.team,rifle,damage,&stage))goto done;
+ stage=7;
  shotEvent=TurretShotAllocate(muzzle.origin,&events[0]);if(!shotEvent)goto done;
- if(trace.fraction<1){impactEvent=TurretShotAllocate(trace.endpos,&events[1]);if(!impactEvent)goto done;}
+ if(trace.fraction<1&&trace.entityNum==ENTITYNUM_WORLD){impactEvent=TurretShotAllocate(trace.endpos,&events[1]);if(!impactEvent)goto done;}
  if(!ActorLookFence(c)||oldSeed!=cod1TurretShotRandom.crt||memcmp(&ownerBody,g_entities+c->entity.slot,sizeof(ownerBody))||revision!=CW_RegistryRevision()||memcmp(&actor,cod1Actors+c->lease.actorIndex,sizeof(actor))||
     memcmp(&sentient,cod1Sentients+c->lease.sentientIndex,sizeof(sentient)))goto done;
- if(previousQR!=cod1ActorMissRandom||!ActorFireTargetCurrent(&fire))goto done;
+ stage=8;
+ if(previousQR!=cod1ActorMissRandom||!ActorFireTargetCurrent(&fire)||!ActorBulletContactCurrent(&contact))goto done;
+ if(!G_Cod1EntitySameAllocation(&events[0])||(impactEvent&&!G_Cod1EntitySameAllocation(&events[1])))goto done;
  if(fire.target.serial){
   cod1ActorRecord_t*owner=cod1Actors+c->lease.actorIndex;
   if(!ActorThreatAudience(&c->lease,&fire.target,sentient.defaults.team,&fire.relay))goto done;
@@ -174,22 +267,27 @@ static int ActorShoot(C1ALCall*c,const GscActorLookRequest*q,GscActorLookReply*o
   owner->nativeData.actor.cell00e4=fire.chance;
   owner->nativeData.actor.cell00dc=fire.hit?0:owner->nativeData.actor.cell00dc+1u;
  }
+ cod1Actors[c->lease.actorIndex].nativeData.entity.cell0003=asset;
  cod1ActorMissRandom=fire.qr;
  cod1TurretShotRandom.crt=seed;
  /* Publish the real discharge after all fallible preparation. No ammo field
   * mutation: combat::ShootRunningVolley decrements its own script counter. */
- out->kind=GSC_ACTOR_LOOK_RESULT_VOID;ok=1;
+ out->kind=GSC_ACTOR_LOOK_RESULT_VOID;
+ ActorBulletContactCommit(&contact,out);
+ ok=1;
  if(G_Cod1EntitySameAllocation(&events[0])&&G_Cod1EntitySameAllocation(&c->entity)){
   shotEvent=g_entities+events[0].slot;shotEvent->s.eType=ET_EVENTS+EV_FIRE_WEAPON;shotEvent->s.weapon=weapon;shotEvent->s.eventParm=index+1;
   shotEvent->s.clientNum=c->entity.slot;shotEvent->s.otherEntityNum=c->entity.slot;shotEvent->r.svFlags&=~SVF_NOCLIENT;trap_LinkEntity(shotEvent);
  }
  if(impactEvent&&G_Cod1EntitySameAllocation(&events[1])){
-  impactEvent=g_entities+events[1].slot;impactEvent->s.eType=ET_EVENTS+EV_COD1_TURRET_IMPACT;
-  CI_WriteEvent(&impactEvent->s,&trace,trace.endpos,muzzle.origin,end,weapon,CW_Number(def,"rifleBullet")!=0);
+  impactEvent=g_entities+events[1].slot;impactEvent->s.eType=ET_EVENTS+EV_BULLET_HIT_WALL;
+  CI_WriteEvent(&impactEvent->s,&trace,trace.endpos,query.start,end,weapon,rifle);
   impactEvent->s.otherEntityNum=c->entity.slot;impactEvent->r.svFlags&=~SVF_NOCLIENT;trap_LinkEntity(impactEvent);
  }
- G_Printf("[actor shoot] owner=%u tick=%d weapon=%s hit=%d\n",c->entity.slot,c->now,actor.scriptStrings.weapon,trace.entityNum);
+ if(g_debugMove.integer>1)
+  G_Printf("[actor shoot] owner=%u tick=%d weapon=%s damage=%d end=%d\n",c->entity.slot,c->now,
+    actor.scriptStrings.weapon,out->kind==GSC_ACTOR_LOOK_RESULT_DAMAGE?contact.damage:0,trace.entityNum);
 done:
- if(!ok){TurretShotDrop(&events[0]);TurretShotDrop(&events[1]);if(error&&cap)snprintf(error,cap,"shoot: physical discharge ownership/domain unavailable");}
+ if(!ok){TurretShotDrop(&events[0]);TurretShotDrop(&events[1]);if(error&&cap)snprintf(error,cap,"shoot: physical discharge stage %d refused",stage);}
  return ok;
 }
