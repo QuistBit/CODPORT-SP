@@ -15,6 +15,11 @@ CHECK = r"""
 #include "g_local.h"
 level_locals_t level;
 /* event predicate */
+static int classify(gentity_t *e){
+ struct { int kind; } v={0};
+ /* classify event */
+ return v.kind;
+}
 static void reject(gentity_t *self,gentity_t *other,trace_t *trace){}
 static void rejectUse(gentity_t *self,gentity_t *other,gentity_t *activator){}
 int main(void){
@@ -27,7 +32,8 @@ int main(void){
  for(int k=-1;k<=EV_MAX_EVENTS+1;k++){
   v.s.eType=ET_EVENTS+k;
   assert(Cod1NavigationEvent(&v)==(k>0&&k<EV_MAX_EVENTS));
-  if(!Cod1NavigationEvent(&v))continue;
+  if(!Cod1NavigationEvent(&v)){assert(!classify(&v));continue;}
+  assert(classify(&v)==C1NW_EVENT&&classify(&v)!=C1CW_IMMEDIATE_ITEM);
 #define REJECT(field,value) do{e=v;e.field=value;assert(!Cod1NavigationEvent(&e));count++;}while(0)
   REJECT(freeAfterEvent,qfalse);REJECT(unlinkAfterEvent,qtrue);
   e=v;e.eventTime=e.r.eventTime=1101;assert(!Cod1NavigationEvent(&e));count++;
@@ -51,8 +57,10 @@ def main():
     parser.add_argument("--asan", action="store_true")
     args = parser.parse_args()
     world = (GAME / "g_cod1_navigation_world.inc").read_text(encoding="utf-8")
-    a = world.index("static int Cod1NavigationEvent(")
+    a = world.index("enum { C1NW_TRIGGER")
     code = CHECK.replace("/* event predicate */", world[a:world.index("\n}", a) + 2])
+    start = world.index("if(Cod1NavigationEvent(e))")
+    code = code.replace("/* classify event */", world[start:world.index(";", start) + 1])
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)
         (path / "target.c").write_text(code, encoding="utf-8")

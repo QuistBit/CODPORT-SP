@@ -98,7 +98,6 @@ typedef struct {
  C1CWItem items[MAX_GENTITIES];
 } C1CWWorld;
 static C1CWWorld cod1ContactWorld;
-enum { C1CW_IMMEDIATE_ITEM=14 };
 static int Cod1ContactRow(unsigned slot,unsigned mask,C1NWRow*out,C1CWItem*item){
  C1PathEntityRecord*r=cod1PathEntities+slot;
  gentity_t*e=g_entities+slot;

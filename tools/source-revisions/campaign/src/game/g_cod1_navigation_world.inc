@@ -32,6 +32,9 @@ static int Cod1NavigationTriggerMask(const GscEntityRef*ref,unsigned mask,unsign
  if(memcmp(&shape,&r->shape,sizeof(shape))||e->s.modelindex!=r->model||e->s.eType!=r->type||e->spawnflags!=r->spawnflags||e->takedamage!=r->takedamage||e->touch!=r->touch||e->use!=r->use)return 0;
  *out=r->nativeContents;return 1;
 }
+/* Navigation and contact sweeps share the same rows. Only the item
+ * discriminator has an accompanying C1CWItem snapshot. */
+enum { C1NW_TRIGGER=13, C1CW_IMMEDIATE_ITEM, C1NW_EVENT };
 /* Free-standing event entities stay linked while snapshots deliver
  * them. Their lifetime is owned by G_RunEntity. They have no movement
  * channels. Keep the allocation, event state and shape in the same
@@ -49,7 +52,7 @@ static int Cod1NavigationWorldRow(unsigned slot,unsigned mask,C1NWRow*out){
  if(G_Cod1BodyReserveCurrent(&v.ref))v.kind=1;
  else if(G_Cod1ScriptHelperCurrent(&v.ref))v.kind=2;
  else if(G_Cod1TeleportEffectCurrent(&v.ref)&&!e->r.contents&&!e->r.bmodel)v.kind=3;
- else if(Cod1NavigationEvent(e))v.kind=14;
+ else if(Cod1NavigationEvent(e))v.kind=C1NW_EVENT;
  else if(G_Cod1ActorPathRead(&v.ref,&v.actor)){
   if(!!v.actor.linked!=!!e->r.linked)return 0;v.kind=4;v.nativeContents=v.actor.contents;v.flags=v.actor.flags;
  }else if(e->client){
@@ -65,7 +68,7 @@ static int Cod1NavigationWorldRow(unsigned slot,unsigned mask,C1NWRow*out){
  else if(G_Cod1TurretNavigationMask(&v.ref,&contents)){
   if((contents|(unsigned)e->r.contents)&mask)return 0;v.kind=12;v.nativeContents=contents;
  }
- else if(Cod1NavigationTriggerMask(&v.ref,mask,&contents)){v.kind=13;v.nativeContents=contents;}
+ else if(Cod1NavigationTriggerMask(&v.ref,mask,&contents)){v.kind=C1NW_TRIGGER;v.nativeContents=contents;}
  else if(Cod1NavigationModelMask(&v.ref,mask,&contents)){v.kind=8;v.nativeContents=contents;}
  else if(G_Cod1ScriptBrushNonsolidOwned(&v.ref)){v.kind=11;v.nativeContents=0;}
  else if(G_Cod1RuntimeScriptMask(&v.ref,&contents)){
