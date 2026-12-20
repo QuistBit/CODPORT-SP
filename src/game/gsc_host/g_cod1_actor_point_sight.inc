@@ -23,7 +23,11 @@ static int ActorSightQuery(C1ActorSight *o,const C1ActorEyeCache *eye,
  sent=q;
  o->queryIssued=1;
  o->actor.nativeVisibilityQueriesF0=++a->nativeVisibilityQueriesF0;
- if(o->update){
+ if(o->update&&o->update->path){
+  /* Closed ordinary movement checks the live Actor against its path
+   * snapshot at every callback, including the trace below. */
+  o->update->path->actor.nativeVisibilityQueriesF0=a->nativeVisibilityQueriesF0;
+ }else if(o->update){
   C1ControllerOperation *owner=o->update->owner;
   owner->before->nativeVisibilityQueriesF0=a->nativeVisibilityQueriesF0;
   owner->stage->nativeVisibilityQueriesF0=a->nativeVisibilityQueriesF0;

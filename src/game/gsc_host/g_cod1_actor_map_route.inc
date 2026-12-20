@@ -212,8 +212,8 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
     m->lastSelectionFrame!=q->generation||!ActorMapRouteGoal(l,a))goto done;
  ok=1;
 done:
- if(!ok)G_Printf("[map route] rejected owner=%u tick=%d stage=%d enemy=%d/%u hit=%u contact=%llu path=%d\n",
-  l->entity.slot,q->now,stage,t->enemyKnown,t->enemy.slot,a->defaults.lifeWords[(0x35c-0x26c)/4],
+ if(!ok)G_Printf("[map route] rejected owner=%u tick=%d stage=%d enemyKnown=%d enemy=%d/%u hit=%u contact=%llu path=%d\n",
+  l->entity.slot,q->now,stage,t->enemyKnown,!!t->enemy.epoch,t->enemy.slot,a->defaults.lifeWords[(0x35c-0x26c)/4],
   a->mapPath.contact.serial,C1PFShort((const unsigned char*)a->defaults.pathWords,0x380));
  free(c);return ok;
 }
