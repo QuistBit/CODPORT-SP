@@ -146,11 +146,11 @@
     "period": 10,
     "source": "../deferred-research/readiness.py"
   },
-  "iteration": 674,
-  "experiment": "E0676",
-  "development_count": 610,
+  "iteration": 675,
+  "experiment": "E0677",
+  "development_count": 611,
   "inventory_complete": false,
-  "src_tree": "1642d8af19249ca6f2633c565f18058f1f776796",
+  "src_tree": "8bcb0c5931d0426c1f75783851dcb74c8167fde9",
   "evidence": {
     "exe": "native-game-runtime/EXECUTABLE_STATUS.md",
     "E0607": "native-game-runtime/evidence/iteration-0605/README.md",
@@ -359,7 +359,8 @@
     "E0673": "native-game-runtime/evidence/iteration-0671/README.md",
     "E0674": "native-game-runtime/evidence/iteration-0672/README.md",
     "E0675": "native-game-runtime/evidence/iteration-0673/README.md",
-    "E0676": "native-game-runtime/evidence/iteration-0674/README.md"
+    "E0676": "native-game-runtime/evidence/iteration-0674/README.md",
+    "E0677": "native-game-runtime/evidence/iteration-0675/README.md"
   },
   "groups": {
     "server": {
@@ -1845,7 +1846,8 @@
         "E0673",
         "E0674",
         "E0675",
-        "E0676"
+        "E0676",
+        "E0677"
       ],
       "gates": {
         "F": "++--",
@@ -1892,7 +1894,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 674,
+      "last_review": 675,
       "scores": {
         "F": 50,
         "A": 25,
@@ -2161,7 +2163,8 @@
         "E0664",
         "E0665",
         "E0667",
-        "E0669"
+        "E0669",
+        "E0677"
       ],
       "gates": {
         "F": "++--",
@@ -2201,7 +2204,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 667,
+      "last_review": 675,
       "scores": {
         "F": 50,
         "A": 25,
@@ -3207,7 +3210,8 @@
         "E0673",
         "E0674",
         "E0675",
-        "E0676"
+        "E0676",
+        "E0677"
       ],
       "gates": {
         "F": "++--",
@@ -3255,7 +3259,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 674,
+      "last_review": 675,
       "scores": {
         "F": 50,
         "A": 50,
@@ -3909,7 +3913,7 @@
         "bsp",
         "collision"
       ],
-      "implemented": "Построен граф Pathfinder. Проверены публикация и позднее обновление связей. В E0648 поле origin читает физическую запись по сохранённому номеру. Обнуление типа не лишает её координат.",
+      "implemented": "Построен граф Pathfinder. Проверены публикация и позднее обновление связей. В E0648 поле origin читает физическую запись по сохранённому номеру. Обнуление типа не лишает её координат. E0677. Чтение origin использует опубликованный граф карты без зависимости от учебных целей. Проверены координаты шахмат и отсутствие позы актёра 178.",
       "remaining": "Завершить все изменения занятости, блокировок и пересоздания при смене уровня.",
       "blockers": "На 995–997 подтверждены размещение, обратные индексы и совпадение отбора с деревом. Нужны занятость, перестройка и другие карты.",
       "sources": [
@@ -3930,7 +3934,8 @@
         "E0646",
         "E0647",
         "E0648",
-        "E0649"
+        "E0649",
+        "E0677"
       ],
       "gates": {
         "F": "++--",
@@ -3981,7 +3986,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 647,
+      "last_review": 675,
       "scores": {
         "F": 50,
         "A": 50,
@@ -10833,6 +10838,18 @@
         "dialogue"
       ],
       "reason": "В GAME выделена публикация строк XAnim. На отдельной сборке 85/61 получена сумка и открыта цель 2 Pathfinder. Оценки сохранены.",
+      "changes": {}
+    },
+    {
+      "iteration": 675,
+      "experiment": "E0677",
+      "affected": [
+        "nodes",
+        "game",
+        "actor",
+        "snapshot"
+      ],
+      "reason": "Чтение origin использует опубликованный граф карты без зависимости от учебных целей. Проверены координаты шахмат и отсутствие позы актёра 178. Оценки сохранены.",
       "changes": {}
     }
   ],

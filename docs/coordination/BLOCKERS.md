@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0677](../optimization/native-game-runtime/evidence/iteration-0675/README.md)** Актёр 178 существует, но без активного клипа тела и пакета позы. Проверить также 536/537.
+
 **[E0676](../optimization/native-game-runtime/evidence/iteration-0674/README.md)** На 85/61 пройдена строка 335. Проверить проход к маяку и повторяемость end.
 
 **[E0675](../optimization/native-game-runtime/evidence/iteration-0673/README.md)** У Actor 536/50 в момент команды 6 граф отстаёт от игрового времени. Отказ PlayFaceThread:335 сохраняется.

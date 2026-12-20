@@ -4,6 +4,14 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0675 · [E0677](native-game-runtime/evidence/iteration-0675/README.md)
+
+Чтение origin использует опубликованный граф карты без зависимости от учебных целей. Проверены координаты шахмат и отсутствие позы актёра 178. Оценки сохранены.
+
+Затронуты в технической работе — [PathNodes · граф, видимость и связи](ENGINE_SYSTEMS_READINESS.md#s-nodes), [GAME · сущности и жизненный цикл уровня](ENGINE_SYSTEMS_READINESS.md#s-game), [Actor · создание, привязка и INIT](ENGINE_SYSTEMS_READINESS.md#s-actor), [Серверные snapshots и передача состояния](ENGINE_SYSTEMS_READINESS.md#s-snapshot).
+
+Критерии и оценки не изменились.
+
 ## 0674 · [E0676](native-game-runtime/evidence/iteration-0674/README.md)
 
 В GAME выделена публикация строк XAnim. На отдельной сборке 85/61 получена сумка и открыта цель 2 Pathfinder. Оценки сохранены.

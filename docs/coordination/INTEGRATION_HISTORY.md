@@ -1,5 +1,7 @@
 # История интеграции
 
+**[E0677](../optimization/native-game-runtime/evidence/iteration-0675/README.md)** 244e17c2 читает размещённую позицию узла за пределами Training. Проверена опора шахмат в Pathfinder.
+
 **[E0676](../optimization/native-game-runtime/evidence/iteration-0674/README.md)** 3cba5a91 выделяет публикацию строк XAnim. В профиле кампании подтверждён trigger_use 185/6.
 
 **[E0675](../optimization/native-game-runtime/evidence/iteration-0673/README.md)** 73e30426 — подготовка на проверенном дереве и тест регистрации. Полная обработка в кадре карты открыта.
