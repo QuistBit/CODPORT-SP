@@ -14,9 +14,16 @@ CHECK = r"""
 #include <string.h>
 #include "g_local.h"
 level_locals_t level;
+typedef struct {uint64_t epoch;uint32_t slot,generation;} GscEntityRef;
+static GscEntityRef registered;
+static int G_Cod1NativeGrenadeFrameRef(const gentity_t*e,GscEntityRef*out){
+ if(!registered.epoch||e->s.eType!=ET_MISSILE)return 0;
+ *out=registered;return 1;
+}
 /* event predicate */
 static int classify(gentity_t *e){
- struct { int kind; } v={0};
+ struct { int kind;GscEntityRef ref; } v={0};
+ v.ref=(GscEntityRef){9,543,12};
  /* classify event */
  return v.kind;
 }
@@ -46,6 +53,28 @@ int main(void){
 #undef REJECT
  }
  assert(count==16*(EV_MAX_EVENTS-1));
+ {
+  int invalid=0;
+  memset(&v,0,sizeof(v));
+  v.s.eType=ET_MISSILE;v.s.number=543;v.classname="grenade";v.clipmask=0x0280e091;
+  assert(!classify(&v));
+  registered=(GscEntityRef){9,543,12};
+  assert(classify(&v)==C1NW_GRENADE);
+  v.r.linked=qtrue;assert(classify(&v)==C1NW_GRENADE);
+  assert(C1NW_GRENADE!=C1NW_EVENT&&C1NW_GRENADE!=C1CW_IMMEDIATE_ITEM);
+  registered.generation++;assert(!classify(&v));registered.generation--;
+  registered.epoch++;assert(!classify(&v));registered.epoch--;
+  registered.slot++;assert(!classify(&v));registered.slot--;
+#define BAD(field,value) do{e=v;e.field=value;assert(!classify(&e));invalid++;}while(0)
+  BAD(s.eType,ET_GENERAL);BAD(s.number,544);
+  BAD(freeAfterEvent,qtrue);BAD(unlinkAfterEvent,qtrue);BAD(touch,reject);
+  BAD(classname,NULL);BAD(classname,"rocket");BAD(use,rejectUse);
+  BAD(client,(gclient_t*)&v);BAD(takedamage,qtrue);BAD(r.bmodel,qtrue);
+  BAD(r.contents,CONTENTS_BODY);BAD(r.contents,CONTENTS_SOLID);BAD(r.contents,CONTENTS_TRIGGER);
+#undef BAD
+  assert(invalid==14);
+  puts("PASS registered flight before/after link and 18 shape or ownership refusals");
+ }
  printf("PASS %d event types, %d invalid shapes or lifetimes\n",EV_MAX_EVENTS-1,count);
  return 0;
 }
@@ -59,8 +88,11 @@ def main():
     world = (GAME / "g_cod1_navigation_world.inc").read_text(encoding="utf-8")
     a = world.index("enum { C1NW_TRIGGER")
     code = CHECK.replace("/* event predicate */", world[a:world.index("\n}", a) + 2])
+    a = world.index("static int Cod1NavigationGrenade(")
+    code = code.replace("static int classify(", world[a:world.index("\n}", a) + 2] + "\nstatic int classify(")
     start = world.index("if(Cod1NavigationEvent(e))")
-    code = code.replace("/* classify event */", world[start:world.index(";", start) + 1])
+    code = code.replace("/* classify event */", world[start:world.index("v.kind=C1NW_GRENADE;", start) +
+                        len("v.kind=C1NW_GRENADE;")])
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)
         (path / "target.c").write_text(code, encoding="utf-8")
