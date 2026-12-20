@@ -122,10 +122,15 @@ static int Cod1SS_Sequence(const char *p,uint32_t *out) {
  while(*p==' '||*p=='\t')++p;if(*p||!n)return 0;*out=x;return 1;
 }
 static int Cod1SS_Path(const char *p,char out[COD1_SS_PATH_BYTES]) {
- size_t n,i,start=0;if(!Cod1SS_Length(p,COD1_SS_PATH_BYTES,&n)||n<5||n+6>=COD1_SS_PATH_BYTES||p[0]=='/')return 0;
+ int spaced=0;size_t n,i,start=0;if(!Cod1SS_Length(p,COD1_SS_PATH_BYTES,&n)||n<5||n+6>=COD1_SS_PATH_BYTES||p[0]=='/')return 0;
  if(!Cod1SS_Equal(p+n-4,".wav"))return 0;
  for(i=0;i<=n;++i){unsigned c=(unsigned char)p[i];
-  if(!c||c=='/'){size_t len=i-start;if(!len||(len==1&&p[start]=='.')||(len==2&&p[start]=='.'&&p[start+1]=='.'))return 0;start=i+1;}
+  if(!c||c=='/'){size_t len=i-start;if((c&&spaced)||!len||(len==1&&p[start]=='.')||(len==2&&p[start]=='.'&&p[start+1]=='.'))return 0;start=i+1;}
+  /* Authored alternate takes have spaces inside the WAV stem. */
+  else if(c==' '){
+   if(i==start||i+1>=n-4||p[i+1]==' ')return 0;
+   spaced=1;
+  }
   else if(!((c>='a'&&c<='z')||(c>='A'&&c<='Z')||(c>='0'&&c<='9')||c=='_'||c=='-'||c=='.'||c=='@'))return 0;
  }
  memcpy(out,"sound/",6);memcpy(out+6,p,n+1);return 1;
