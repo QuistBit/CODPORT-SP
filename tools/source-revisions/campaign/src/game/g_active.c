@@ -815,7 +815,8 @@ void ClientThink_real( gentity_t *ent ) {
 	int validkick;
 	static int wolfkicktimer = 0;
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
-    int cod1PauseStance=0;
+    extern int G_Cod1PlayerFreeTrail(gentity_t *,int);
+    int cod1PauseStance=0,cod1PreMoveTime;
 #endif
 	G_Cod1PlayerLifetimeActivity( ent );
 
@@ -1095,11 +1096,16 @@ void ClientThink_real( gentity_t *ent ) {
         pm.cmd.wbuttons=cod1PauseStance;
         pm.cmd.cod1StanceTemporary=0;
     }
+    cod1PreMoveTime=pm.ps->commandTime;
 #endif
 	monsterslick = Pmove( &pm );
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
     if(monsterslick<0 && monsterslick>=-3){
         G_Error("Bound player movement refused (%d)",monsterslick);
+        return;
+    }
+    if(!G_Cod1PlayerFreeTrail(ent,cod1PreMoveTime)){
+        G_Error("Player eye history unavailable after movement");
         return;
     }
 #endif

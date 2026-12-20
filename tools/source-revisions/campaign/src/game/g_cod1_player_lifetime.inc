@@ -464,6 +464,37 @@ extern int PM_Cod1BoundRun(pmove_t *,int (*)(void *),void *);
 #include "g_cod1_player_trail.h"
 static c1TrailOwner_t cod1TrailOwner;
 extern vmCvar_t g_playerTrailTime;
+static uint64_t cod1TrailConnection,cod1TrailCompletion;
+static int Cod1PlayerTrailRecord(const C1PlayerLife*r,const GscEntityRef*ref,const playerState_t*ps){
+    if(!r->connection||!r->receipt.completion||!Cod1PlayerLifeRefEqual(ref,&r->receipt.entity))return 0;
+    if(cod1TrailConnection!=r->connection||cod1TrailCompletion!=r->receipt.completion){
+        cod1TrailOwner.epoch=0;
+        cod1TrailConnection=r->connection;
+        cod1TrailCompletion=r->receipt.completion;
+    }
+    return C1TrailAdvance(&cod1TrailOwner,ref->epoch,level.time,g_playerTrailTime.integer,
+                          g_entities[ref->slot].r.currentOrigin,ps)>=0;
+}
+
+/* 863D records the eye on command completion before the new origin is
+ * linked. The bound movement path already does so inside its transaction. */
+int G_Cod1PlayerFreeTrail(gentity_t*e,int previous){
+    C1PlayerLife*r=cod1PlayerLife;
+    const playerState_t*ps;
+    if(e!=g_entities||!e->client||!r->receipt.completion)return 1;
+    ps=&e->client->ps;
+    if(ps->commandTime==previous||ps->cod1LinkMode==C1LINK_BOUND||
+       ps->cod1LinkMode==C1LINK_DEAD_BOUND)return 1;
+    if(!Cod1PlayerLifeCompleted(&r->born))return 0;
+    return Cod1PlayerTrailRecord(r,&r->born,ps);
+}
+
+int G_Cod1PlayerTrailPrevious(const GscEntityRef*ref,uint64_t serial,float eye[3],int*stamp){
+    return G_Cod1PlayerLifetimeOwnsSentient(ref,serial)&&serial==cod1TrailConnection&&
+        cod1PlayerLife[0].receipt.completion==cod1TrailCompletion&&
+        C1TrailPrevious(&cod1TrailOwner,ref->epoch,eye,stamp);
+}
+
 int G_Cod1LinkCommand(pmove_t *move){
     int initial;
     C1CommandRead read;
@@ -486,8 +517,7 @@ int G_Cod1LinkCommand(pmove_t *move){
     /* Command end precedes entity packing. Origin belongs to the last
      * link. Eye height already includes this command's posture change. */
     if(read.ps->commandTime!=initial &&
-       C1TrailAdvance(&cod1TrailOwner,read.life.entity.epoch,level.time,
-            g_playerTrailTime.integer,g_entities[slot].r.currentOrigin,read.ps)<0)
+       !Cod1PlayerTrailRecord(r,&read.life.entity,read.ps))
         return -3;
     return 0;
 }

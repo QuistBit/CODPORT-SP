@@ -126,6 +126,7 @@ vmCvar_t g_enableBreath;
 vmCvar_t g_smoothClients;
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
 vmCvar_t bg_prone_yawcap,bg_prone_softyawedge,g_playerTrailTime;
+vmCvar_t g_accuracyStanceProneMod,g_accuracyStanceCrouchMod;
 #endif
 vmCvar_t pmove_fixed;
 vmCvar_t pmove_msec;
@@ -172,6 +173,8 @@ cvarTable_t gameCvarTable[] = {
     { &bg_prone_yawcap, "bg_prone_yawcap", "85", CVAR_CHEAT, 0, qfalse },
     { &bg_prone_softyawedge, "bg_prone_softyawedge", "1", CVAR_CHEAT, 0, qfalse },
     { &g_playerTrailTime, "g_playerTrailTime", "500", CVAR_CHEAT, 0, qfalse },
+    { &g_accuracyStanceProneMod, "g_accuracyStanceProneMod", "0.5", CVAR_CHEAT, 0, qfalse },
+    { &g_accuracyStanceCrouchMod, "g_accuracyStanceCrouchMod", "0.75", CVAR_CHEAT, 0, qfalse },
 #endif
 	// don't override the cheat state set by the system
 	{ &g_cheats, "sv_cheats", "", 0, qfalse },
