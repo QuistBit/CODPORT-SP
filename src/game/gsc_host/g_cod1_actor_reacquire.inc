@@ -177,7 +177,7 @@ static int ActorMapReacquireNodes(C1MapEngagement*c,const cod1ActorLease_t*targe
     a->nativeThreatCount7c8>C1AC14_MAX||
     C1PFShort((const unsigned char*)a->defaults.pathWords,0x380))return 0;
  if(m->timer2c){
-  if(!G_Cod1ReacquireSearch(a->goalGraphReceipt,team,c->now,t->rawGoal.position,
+  if(!G_Cod1ReacquireSearch(a->goalGraphReceipt,team,c->now,l->serial,t->rawGoal.position,
      t->defaults.goalradius,origin,&list))return 0;
   m->timer2c=0;
   memcpy(a->combat.candidates,list.nodes,sizeof(list.nodes));
@@ -188,7 +188,7 @@ static int ActorMapReacquireNodes(C1MapEngagement*c,const cod1ActorLease_t*targe
  }
  if(!a->nativeThreatCount7c8){*next=206;return 1;}
  n=a->combat.candidates+a->nativeThreatCount7c8-1;
- if(!G_Cod1ReacquireAvailable(a->goalGraphReceipt,team,c->now,n,&available))return 0;
+ if(!G_Cod1CoverAvailable(a->goalGraphReceipt,team,c->now,l->serial,n,&available))return 0;
  if(available){
   v.c=c;v.target=*target;
   if(!ActorMapReacquireEye(target,f->target))return 0;

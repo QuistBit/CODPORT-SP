@@ -108,10 +108,12 @@ static int C1AC14Arc(const C1AC14Node*n,const float*enemy){
  i=n->kind-2;
  return rel>=arcs[i].low||rel<=arcs[i].high?arcs[i].root:0;
 }
-/* Read-only search in the current graph and per-team rejection of an
- * unclaimed node. Both operations are synchronous on the GAME thread. */
-int G_Cod1CoverSearch(uint64_t,int,int,const float*,float,const C1AC14Score*,C1AC14List*);
-int G_Cod1ReacquireSearch(uint64_t,int,int,const float*,float,const float*,C1AC14List*);
-int G_Cod1ReacquireAvailable(uint64_t,int,int,const C1AC14Node*,int*);
-int G_Cod1CoverInvalid(uint64_t,int,int,const C1AC14Node*);
+/* Physical slots use index+1. Serial identifies a Sentient on this
+ * publication and remains private to the GAME thread. */
+int G_Cod1CoverSearch(uint64_t,int,int,uint64_t,const float*,float,const C1AC14Score*,C1AC14List*);
+int G_Cod1ReacquireSearch(uint64_t,int,int,uint64_t,const float*,float,const float*,C1AC14List*);
+int G_Cod1CoverAvailable(uint64_t,int,int,uint64_t,const C1AC14Node*,int*);
+int G_Cod1CoverInvalid(uint64_t,int,int,uint64_t,const C1AC14Node*);
+int G_Cod1CoverChange(uint64_t,int,int,uint64_t,unsigned,const C1AC14Node*);
+C1AC14Node G_Cod1CoverOwned(uint64_t,int,int,uint64_t,unsigned);
 #endif

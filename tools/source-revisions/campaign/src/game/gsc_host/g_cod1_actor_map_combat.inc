@@ -226,7 +226,7 @@ static int ActorMapCoverAttempt(C1MapEngagement*c,const cod1ActorLease_t*target,
  const unsigned team=t->defaults.team;
  const float*enemy=g_entities[target->entity.slot].r.currentOrigin;
  const C1AC14Node*n;
- int arc;
+ int arc,available;
  if(t->rawGoal.node0040||a->nativeThreatCount7c8>C1AC14_MAX||
     !a->goalGraphReceipt||!a->goal.assigned||!C1AC14Position(enemy))return 0;
  if(!a->nativeThreatCount7c8){
@@ -244,7 +244,7 @@ static int ActorMapCoverAttempt(C1MapEngagement*c,const cod1ActorLease_t*target,
     r[0]=p->normal[0];r[1]=p->normal[1];r[2]=p->limit;
    }
   }
-  if(!G_Cod1CoverSearch(a->goalGraphReceipt,team,c->now,t->rawGoal.position,t->defaults.goalradius,&weight,&list))return 0;
+  if(!G_Cod1CoverSearch(a->goalGraphReceipt,team,c->now,c->owner->serial,t->rawGoal.position,t->defaults.goalradius,&weight,&list))return 0;
   memcpy(a->combat.candidates,list.nodes,sizeof(list.nodes));
   a->nativeThreatCount7c8=list.count;a->combat.receipt=a->goalGraphReceipt;
  }
@@ -252,6 +252,9 @@ static int ActorMapCoverAttempt(C1MapEngagement*c,const cod1ActorLease_t*target,
  a->combat.attempt=c->now;
  if(!a->nativeThreatCount7c8)return 1;
  n=a->combat.candidates+a->nativeThreatCount7c8-1;
+ /* 58370 rechecks the owner even when this node was previously free. */
+ if(!G_Cod1CoverAvailable(a->goalGraphReceipt,team,c->now,c->owner->serial,n,&available))return 0;
+ if(!available){--a->nativeThreatCount7c8;return 1;}
  arc=C1AC14Arc(n,enemy);
  if(g_debugMove.integer>1)
   G_Printf("[combat cover] owner=%u tick=%d physical=%u kind=%u arc=%d count=%u\n",
@@ -264,7 +267,7 @@ static int ActorMapCoverAttempt(C1MapEngagement*c,const cod1ActorLease_t*target,
   /* A usable path must be followed by the physical claim operation. */
   if(pass)return 0;
  }
- if(!G_Cod1CoverInvalid(a->goalGraphReceipt,team,c->now,n))return 0;
+ if(!G_Cod1CoverInvalid(a->goalGraphReceipt,team,c->now,c->owner->serial,n))return 0;
  --a->nativeThreatCount7c8;
  return 1;
 }

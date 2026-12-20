@@ -106,24 +106,70 @@ static void reacquire(void){
  memcpy(data+116+8,&t,4);
  g.tree=C1NTreeBuild(data,sizeof(data),g.count);assert(g.tree);cod1GraphStaged=&g;
  level.time=t;
-#define FIND(team) G_Cod1ReacquireSearch(42,team,level.time,goal,200,origin,&list)
+#define FIND(team) G_Cod1ReacquireSearch(42,team,level.time,77,goal,200,origin,&list)
  assert(FIND(1)&&list.count==10&&list.nodes[9].index==0&&list.nodes[0].index==10);
  assert(FIND(2)&&list.count==10&&list.nodes[9].index==1);
- n=list.nodes[9];assert(C1AC14Arc(&n,origin)==-1&&!G_Cod1CoverInvalid(42,1,t,&n));
- assert(G_Cod1ReacquireAvailable(42,1,t,&n,&available)&&!available);
- assert(G_Cod1ReacquireAvailable(42,2,t,&n,&available)&&available);
+ n=list.nodes[9];assert(C1AC14Arc(&n,origin)==-1&&!G_Cod1CoverInvalid(42,1,t,77,&n));
+ assert(G_Cod1CoverAvailable(42,1,t,77,&n,&available)&&!available);
+ assert(G_Cod1CoverAvailable(42,2,t,77,&n,&available)&&available);
  level.time++;
- assert(G_Cod1ReacquireAvailable(42,1,t+1,&n,&available)&&available);
+ assert(G_Cod1CoverAvailable(42,1,t+1,77,&n,&available)&&available);
  assert(FIND(1)&&list.count==10&&list.nodes[9].index==1&&list.nodes[8].index==0);
- n.position[0]++;assert(!G_Cod1ReacquireAvailable(42,1,t+1,&n,&available));n.position[0]--;
- assert(!G_Cod1ReacquireAvailable(41,1,t+1,&n,&available));
- assert(!G_Cod1ReacquireAvailable(42,1,t,&n,&available));
- assert(!G_Cod1ReacquireAvailable(42,0,t+1,&n,&available));
+ n.position[0]++;assert(!G_Cod1CoverAvailable(42,1,t+1,77,&n,&available));n.position[0]--;
+ assert(!G_Cod1CoverAvailable(41,1,t+1,77,&n,&available));
+ assert(!G_Cod1CoverAvailable(42,1,t,77,&n,&available));
+ assert(!G_Cod1CoverAvailable(42,0,t+1,77,&n,&available));
  before=list;calls=0;stale=2;assert(!FIND(1)&&!memcmp(&before,&list,sizeof(list)));stale=0;
- assert(G_Cod1CoverSearch(42,1,t+1,goal,200,&weight,&list)&&list.count==1&&list.nodes[0].index==15);
- assert(G_Cod1ReacquireSearch(42,1,t+1,origin,1,origin,&list)&&!list.count);
+ assert(G_Cod1CoverSearch(42,1,t+1,77,goal,200,&weight,&list)&&list.count==1&&list.nodes[0].index==15);
+ assert(G_Cod1ReacquireSearch(42,1,t+1,77,origin,1,origin,&list)&&!list.count);
  C1NTreeFree(g.tree);
  puts("PASS reacquire mask, top ten, pop order, expiration, team, exclusion, stale row, empty");
+}
+static void adjacent(unsigned char*r,short first,short second){
+ memcpy(r+0x4c,&first,2);memcpy(r+0x4e,&second,2);
+}
+static void claims(void){
+ unsigned char data[7*116]={0},saved[sizeof(data)];
+ C1DPGraphCandidate g={7,data,NULL};
+ C1AC14Node n[7];
+ unsigned char before[sizeof(cod1Cover)];
+ int available=-1;
+ uint64_t a=UINT64_C(0x100000086),b=134;
+ cod1GraphStaged=&g;++cod1NodeEpoch;level.time=550;
+ for(int i=0;i<7;i++){
+  row(data+i*116,i==4?13:6,(float)i*10,20);
+  Cod1CoverRow(data+i*116,i,&n[i]);
+ }
+ adjacent(data,1,2);adjacent(data+3*116,1,-1);
+ adjacent(data+5*116,1,8);adjacent(data+6*116,-1,1);
+ memcpy(saved,data,sizeof(data));
+#define CHANGE(who,old,nxt) G_Cod1CoverChange(42,1,level.time,who,old,nxt)
+#define OPEN(team,who,node) (G_Cod1CoverAvailable(42,team,level.time,who,n+node,&available)&&available)
+ assert(CHANGE(a,0,n));
+ assert(G_Cod1CoverOwned(42,1,550,a,1).kind==6&&!G_Cod1CoverOwned(42,1,550,b,1).kind);
+ assert(OPEN(1,a,0)&&!OPEN(1,b,0)&&!OPEN(2,b,0)&&!OPEN(1,a,1));
+ assert(CHANGE(a,1,n)&&cod1Cover.rows[1].overlaps==1);
+ assert(CHANGE(b,0,n+3)&&cod1Cover.rows[1].overlaps==2);
+ memcpy(before,&cod1Cover,sizeof(before));
+ assert(!CHANGE(b,1,NULL)&&!CHANGE(a,1,n+5)&&!CHANGE(0,0,n));
+ calls=0;stale=2;assert(!CHANGE(a,1,n+4));stale=0;
+ assert(!memcmp(before,&cod1Cover,sizeof(before)));
+ assert(CHANGE(a,1,n+4)&&cod1Cover.rows[1].overlaps==1);
+ assert(OPEN(1,a,2)&&!OPEN(1,b,2)&&!OPEN(1,a,1)&&!OPEN(1,b,1));
+ assert(CHANGE(b,4,NULL)&&!cod1Cover.rows[1].overlaps&&OPEN(1,b,1));
+ assert(!OPEN(1,a,1)&&!OPEN(2,b,0)&&OPEN(1,a,0));
+ assert(CHANGE(a,5,NULL)&&!G_Cod1CoverOwned(42,1,550,a,5).kind);
+ assert(G_Cod1CoverInvalid(42,1,550,a,n)&&!OPEN(1,a,0)&&OPEN(2,b,0));
+ assert(OPEN(2,a,1)&&OPEN(2,b,2));
+ assert(CHANGE(a,0,n+6)&&!cod1Cover.rows[1].overlaps);
+ level.time=5550;assert(!OPEN(1,a,0)&&!OPEN(2,b,4));
+ level.time++;assert(OPEN(1,a,0)&&OPEN(2,b,4));
+ ++cod1NodeEpoch;
+ assert(OPEN(2,b,6)&&!G_Cod1CoverOwned(42,1,level.time,a,7).kind);
+ assert(!memcmp(saved,data,sizeof(data)));
+#undef OPEN
+#undef CHANGE
+ puts("PASS claims, two overlaps, release, owner priority, expiry, invalidation and atomic rejection");
 }
 int main(void){
  unsigned char data[6*116]={0};
@@ -132,25 +178,25 @@ int main(void){
  C1AC14Score weight={0};
  C1AC14Node close;
  float goal[3]={0};
- reacquire();
+ claims();reacquire();
  row(data,6,175,0);row(data+116,6,92,0);
  row(data+232,1,1,0);row(data+348,3,200.01f,0);
  row(data+464,3,2,80.1f);row(data+580,6,10,0);data[580+0x2a]=1;
  g.tree=C1NTreeBuild(data,sizeof(data),g.count);assert(g.tree);cod1GraphStaged=&g;
  level.time=301;
-#define QUERY(team) G_Cod1CoverSearch(42,team,level.time,goal,200,&weight,&list)
+#define QUERY(team) G_Cod1CoverSearch(42,team,level.time,77,goal,200,&weight,&list)
  assert(QUERY(1)&&list.count==2&&list.nodes[1].index==1);
  close=list.nodes[1];neighborhood(&g,&close);
- assert(G_Cod1CoverInvalid(42,1,301,&close));
+ assert(G_Cod1CoverInvalid(42,1,301,77,&close));
  assert(QUERY(1)&&list.count==1&&list.nodes[0].index==0);
  assert(QUERY(2)&&list.count==2);
  level.time=5301;assert(QUERY(1)&&list.count==1);
  level.time=5302;assert(QUERY(1)&&list.count==2);
- assert(G_Cod1CoverInvalid(42,1,5302,&close));
+ assert(G_Cod1CoverInvalid(42,1,5302,77,&close));
  cod1NodeEpoch++;assert(QUERY(1)&&list.count==2);
- close.position[0]++;assert(!G_Cod1CoverInvalid(42,1,5302,&close));close.position[0]--;
- assert(!G_Cod1CoverInvalid(41,1,5302,&close));
- assert(!G_Cod1CoverInvalid(42,2,5301,&close));
+ close.position[0]++;assert(!G_Cod1CoverInvalid(42,1,5302,77,&close));close.position[0]--;
+ assert(!G_Cod1CoverInvalid(41,1,5302,77,&close));
+ assert(!G_Cod1CoverInvalid(42,2,5301,77,&close));
  assert(QUERY(1)&&list.count==2);before=list;
  calls=0;stale=2;assert(!QUERY(1)&&!memcmp(&before,&list,sizeof(list)));
  stale=0;level.restarted=1;assert(!QUERY(1));level.restarted=0;
