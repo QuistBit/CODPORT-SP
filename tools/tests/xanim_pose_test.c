@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include "cod1_xanim_pose.h"
 #include "cod1_actor_source_order14.h"
+#include "cod1_actor_source_pose_payload14.h"
 
 static c1agt14Definition_t defs[C1ASP14_CATALOG];
 static c1atl14Node_t dense[C1ASP14_CATALOG];
@@ -57,12 +58,36 @@ static int Compare(void) {
     return actual;
 }
 
+static void SingleLeaves(void) {
+    unsigned id;
+    for (id = 0; id < C1ASP14_RESOURCES; ++id) {
+        unsigned source = c1asp14Source[id];
+        c1XAnimTxn_t tx;
+        c1asp14Packet_t packet, copy;
+        c1asp14Decoded_t decoded;
+        float payload[C1ASP14_WORDS];
+        assert(source < C1ASP14_CATALOG && c1asp14Definition[source].leaf == (int)id);
+        assert(c1asp14Name[id] && c1asp14Name[id][0]);
+        Begin();
+        assert(C1XAnimStart(&tx, &tree));
+        SetPath(&tx, source, .375f);
+        assert(C1XAnimCommit(&tx));
+        assert(C1XAnimCollectPose(&tree, &packet, &decoded));
+        assert(C1ASP14_EncodePayload(&packet, payload));
+        assert(C1ASP14_DecodePayload(payload, &copy));
+        assert(!memcmp(&packet, &copy, sizeof(copy)) && C1ASP14_Decode(&copy, &decoded));
+        assert(decoded.leaves == 1 && decoded.resource[0] == id);
+        C1XAnimDestroy(&tree);
+    }
+}
+
 static void Runs(unsigned reverse) {
     unsigned i, s, frontier;
     c1XAnimTxn_t tx;
     if (reverse) for (i = 0; i < C1ASP14_CATALOG; ++i) order[i] = i;
     else assert(C1AGO14_Build(defs, C1ASP14_CATALOG, first, next, order, &frontier));
     assert(C1AGF14_Build(defs, C1ASP14_CATALOG, order, &topology));
+    SingleLeaves();
     for (s = 0; s < C1ASP14_RESOURCES; ++s) {
         Begin();
         assert(C1XAnimStart(&tx, &tree));
