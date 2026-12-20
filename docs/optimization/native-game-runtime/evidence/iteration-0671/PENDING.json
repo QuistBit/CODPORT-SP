@@ -1,0 +1,158 @@
+{
+  "trial": "e0673-pending",
+  "parent": "bb35040c0aab753551f401b6767a247811b9a712",
+  "src": "de9e17a79136c6e33793a3a8a7d24de3cf7ae0d0",
+  "modules": {
+    "WolfSP.exe": {
+      "bytes": 2088448,
+      "sha256": "f09bce9b435fe9fbe7a20aa27ea4ea4fff7a3542fef0663ed7c935827bf02a1d"
+    },
+    "cgamex86.dll": {
+      "bytes": 1231872,
+      "sha256": "805e1591047ca94f604ce56b5aca84a19604a59580bb10e107315ed88420f005"
+    },
+    "qagamex86.dll": {
+      "bytes": 4544512,
+      "sha256": "932934e0a235d9fe357ba3f10e50e66ad6da156b06fd8a8e22b0c129538d71e0"
+    },
+    "uix86.dll": {
+      "bytes": 319488,
+      "sha256": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+    }
+  },
+  "loaded_samples": 5,
+  "observed": [
+    120.849,
+    243.273
+  ],
+  "assets_unchanged": true,
+  "log": {
+    "bytes": 529922,
+    "sha256": "124d80e515aa0b431168a9d9ed5f8816b2d0cc20b64ff01a10ff71a0fa35d3bf"
+  },
+  "report": {
+    "bytes": 33225,
+    "sha256": "a44e0b42ed26708524dc8cf381778f624036b2ecdca90184b231a91c380951de"
+  },
+  "events": {
+    "bytes": 5553,
+    "sha256": "a3cfa589e9ea435b659bb1a92cf6d6d84f379a75bfae330940066d74f2b84a94"
+  },
+  "process": {
+    "exit_code": 0,
+    "owned_child_reaped": true,
+    "terminated": false,
+    "wall_seconds": 272.405983500008,
+    "user_cpu_seconds": 371.09375,
+    "kernel_cpu_seconds": 8.578125,
+    "cpu_seconds": 379.671875,
+    "peak_working_set_bytes": 821886976,
+    "peak_pagefile_bytes": 1041055744
+  },
+  "commands": {
+    "bytes": 595,
+    "sha256": "656c8b830a4bdb66ac2c6c80928da88360a147c73965d107b47b1a41977a66bb"
+  },
+  "plans": {
+    "bytes": 574,
+    "sha256": "2376a9a484ca69b38aded51954e8cf9942cf8a7db8faa4575e06ce43994a5a7f"
+  },
+  "input_exits": [
+    0,
+    0,
+    0,
+    1
+  ],
+  "submitted": 119,
+  "answered": 118,
+  "released": 35,
+  "unanswered": [
+    119
+  ],
+  "missing_release": [
+    118
+  ],
+  "landing": 8400,
+  "poses": [
+    {
+      "seq": 1,
+      "snap": 9100,
+      "cmd": 9004,
+      "xyz": [
+        -973.76,
+        -155.2,
+        -167.87
+      ],
+      "yaw": 29.998
+    },
+    {
+      "seq": 5,
+      "snap": 10950,
+      "cmd": 10891,
+      "xyz": [
+        -973.76,
+        -155.2,
+        -167.87
+      ],
+      "yaw": 14.617
+    },
+    {
+      "seq": 7,
+      "snap": 12000,
+      "cmd": 11936,
+      "xyz": [
+        -834.64,
+        -118.92,
+        -167.87
+      ],
+      "yaw": 14.617
+    },
+    {
+      "seq": 117,
+      "snap": 99400,
+      "cmd": 99267,
+      "xyz": [
+        417.12,
+        3292.55,
+        16.26
+      ],
+      "yaw": 103.788
+    }
+  ],
+  "forward_delta": 143.7728,
+  "triggers": [
+    [
+      283,
+      1,
+      1
+    ],
+    [
+      282,
+      1,
+      1
+    ],
+    [
+      212,
+      1,
+      1
+    ],
+    [
+      176,
+      1,
+      1
+    ]
+  ],
+  "errors": [
+    "[GSC R77] frame failed: line 225: numeric operator requires numbers [animscripts/face::PlayFaceThread/6693]",
+    "ERROR: CoD script record lost its current owner"
+  ],
+  "saves_refused": 3,
+  "fx_refused": 0,
+  "display_release_failed": true,
+  "ordered": [
+    "[Foley private] original scripted init returned slot=178 gen=1 ordinal=914 admitted=1 argc=4",
+    "[GSC R86] entity event entity=212 generation=1 name=trigger awakened=1",
+    "[Foley private] original scripted init returned slot=178 gen=1 ordinal=911 admitted=1 argc=4",
+    "[GSC R86] entity event entity=176 generation=1 name=trigger awakened=1"
+  ]
+}

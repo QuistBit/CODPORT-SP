@@ -146,9 +146,9 @@
     "period": 10,
     "source": "../deferred-research/readiness.py"
   },
-  "iteration": 670,
-  "experiment": "E0672",
-  "development_count": 606,
+  "iteration": 671,
+  "experiment": "E0673",
+  "development_count": 607,
   "inventory_complete": false,
   "src_tree": "f2590505d7d86f5f2361e5ae9f2df4cf32ce04da",
   "evidence": {
@@ -355,7 +355,8 @@
     "E0669": "native-game-runtime/evidence/iteration-0667/README.md",
     "E0670": "native-game-runtime/evidence/iteration-0668/README.md",
     "E0671": "native-game-runtime/evidence/iteration-0669/README.md",
-    "E0672": "native-game-runtime/evidence/iteration-0670/README.md"
+    "E0672": "native-game-runtime/evidence/iteration-0670/README.md",
+    "E0673": "native-game-runtime/evidence/iteration-0671/README.md"
   },
   "groups": {
     "server": {
@@ -1649,7 +1650,8 @@
         "E0669",
         "E0670",
         "E0671",
-        "E0672"
+        "E0672",
+        "E0673"
       ],
       "gates": {
         "F": "++--",
@@ -1689,7 +1691,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 670,
+      "last_review": 671,
       "scores": {
         "F": 50,
         "A": 50,
@@ -1833,7 +1835,8 @@
         "E0669",
         "E0670",
         "E0671",
-        "E0672"
+        "E0672",
+        "E0673"
       ],
       "gates": {
         "F": "++--",
@@ -1880,7 +1883,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 670,
+      "last_review": 671,
       "scores": {
         "F": 50,
         "A": 25,
@@ -2755,7 +2758,8 @@
         "E0667",
         "E0669",
         "E0671",
-        "E0672"
+        "E0672",
+        "E0673"
       ],
       "gates": {
         "F": "++--",
@@ -2795,7 +2799,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 670,
+      "last_review": 671,
       "scores": {
         "F": 50,
         "A": 25,
@@ -3189,7 +3193,8 @@
         "E0669",
         "E0670",
         "E0671",
-        "E0672"
+        "E0672",
+        "E0673"
       ],
       "gates": {
         "F": "++--",
@@ -3237,7 +3242,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 670,
+      "last_review": 671,
       "scores": {
         "F": 50,
         "A": 50,
@@ -3518,7 +3523,8 @@
         "E0664",
         "E0666",
         "DR.E0579",
-        "DR.E0630"
+        "DR.E0630",
+        "E0673"
       ],
       "gates": {
         "F": "++--",
@@ -3574,7 +3580,7 @@
         ]
       },
       "last_assessment": 633,
-      "last_review": 666,
+      "last_review": 671,
       "scores": {
         "F": 50,
         "A": 50,
@@ -4588,7 +4594,8 @@
         "E0665",
         "E0666",
         "DR.X59",
-        "E0671"
+        "E0671",
+        "E0673"
       ],
       "gates": {
         "F": "++--",
@@ -4647,7 +4654,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 669,
+      "last_review": 671,
       "scores": {
         "F": 50,
         "A": 50,
@@ -4804,7 +4811,8 @@
         "DR.X38",
         "DR.X40",
         "E0671",
-        "E0672"
+        "E0672",
+        "E0673"
       ],
       "gates": {
         "F": "++--",
@@ -4848,7 +4856,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 670,
+      "last_review": 671,
       "scores": {
         "F": 50,
         "A": 50,
@@ -5348,7 +5356,7 @@
         "nodes",
         "sentient"
       ],
-      "implemented": "На карте проверены постановка, передача новому MAIN, последующий тик и продолжение после end. В E0637 были 10 повторов и 20 смен клипа, включая 914→913→912.",
+      "implemented": "На карте проверены постановка, передача новому MAIN, последующий тик и продолжение после end. В E0637 были 10 повторов и 20 смен клипа, включая 914→913→912. E0673. Общий допуск повторного push 2/9 проверен в GAME. В профиле 85/61 подтверждены оба INIT и дальнейшее движение до PlayFaceThread.",
       "remaining": "Сверить явную остановку, завершение у других актёров, длинные комбинации и следующие карты.",
       "blockers": "В E0659 у 178 на 1150 мс исполнен INIT 101 при пустом MAIN до и после шага. Это не даёт разрешения. В E0649 после выхода 9 удерживается MAIN 694/31. Нужны решение состояния 4, уведомление владельца, снятие ссылки, новый источник и шаг.",
       "sources": [
@@ -5384,7 +5392,8 @@
         "DR.E0579",
         "E0669",
         "E0670",
-        "E0672"
+        "E0672",
+        "E0673"
       ],
       "gates": {
         "F": "++--",
@@ -5437,7 +5446,7 @@
         ]
       },
       "last_assessment": 633,
-      "last_review": 670,
+      "last_review": 671,
       "scores": {
         "F": 50,
         "A": 50,
@@ -6494,7 +6503,8 @@
         "E0667",
         "E0669",
         "E0670",
-        "E0671"
+        "E0671",
+        "E0673"
       ],
       "gates": {
         "F": "++--",
@@ -6533,7 +6543,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 669,
+      "last_review": 671,
       "scores": {
         "F": 50,
         "A": 50,
@@ -10730,6 +10740,23 @@
       "reason": "R204 допускает штатное снятие связи триггера при удалении. На отдельной паре 85/61 в Pathfinder подтверждены поворот и движение до повторного animscripted. Оценки сохранены.",
       "changes": {},
       "review": "Проверены 82 системы, 201 зависимость без циклов и 167 уникальных путей исходников. Сохранены связи trigger с GAME, коллизиями, событиями и инвентарём. Игровые проверки 85/61 не переносятся на 77/59. Дерево src учитывает также уже зафиксированные изменения E0673 и E0674, их результаты оформлены отдельно."
+    },
+    {
+      "iteration": 671,
+      "experiment": "E0673",
+      "affected": [
+        "scripted",
+        "state",
+        "actor",
+        "game",
+        "abi",
+        "events",
+        "vm",
+        "dialogue",
+        "input"
+      ],
+      "reason": "Общий допуск повторного push 2/9 проверен в GAME. В профиле 85/61 подтверждены оба INIT и дальнейшее движение до PlayFaceThread. Оценки сохранены.",
+      "changes": {}
     }
   ],
   "last_dependency_review": 670,
