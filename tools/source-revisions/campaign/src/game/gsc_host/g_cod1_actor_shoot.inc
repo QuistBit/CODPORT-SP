@@ -1,22 +1,159 @@
-/* GAME56CC0: the once-per-server-tick gate belongs to the Actor, not
- * the weapon or script task. GSC owns bulletsInClip and firing cadence.
- * This first domain is a genuine no-enemy bullet shot. Enemy aiming, forced
- * vector clamping, projectiles and all dynamic entity hits remain explicit
- * refusals, never an acknowledged shot without discharge. */
+#include "../bg_cod1_actor_accuracy14.h"
+extern vmCvar_t g_accuracyStanceProneMod,g_accuracyStanceCrouchMod;
+extern int G_Cod1PlayerTrailPrevious(const GscEntityRef*,uint64_t,float[3],int*);
+static int ActorEyeMatrixOrigin(const float matrix[16],float origin[3]);
+static int ActorSightRequired(const C1ActorEyeCache*,const float[3],float,float,float,int);
+
+typedef struct {
+ cod1ActorLease_t target;
+ playerState_t player;
+ float origin[3],previousEye[3];
+ int stamp,hit;
+ float chance,miss;
+ uint32_t qr;
+ C1ThreatRelay relay;
+} C1ActorFire;
+
+static uint32_t cod1ActorMissRandom=6969;
+
+static int ActorFireTargetCurrent(const C1ActorFire*f){
+ const gentity_t*e;
+ cod1ActorLease_t other;
+ vec3_t eye;
+ int stamp;
+ if(!f->target.serial)return 1;
+ if(!SentientLeaseForEntity(&f->target.entity,&other)||memcmp(&other,&f->target,sizeof(other))||
+    !G_Cod1PlayerTrailPrevious(&other.entity,other.serial,eye,&stamp)||
+    stamp!=f->stamp||memcmp(eye,f->previousEye,sizeof(eye)))return 0;
+ e=g_entities+other.entity.slot;
+ return e->client&&!memcmp(&e->client->ps,&f->player,sizeof(f->player))&&
+   !memcmp(e->r.currentOrigin,f->origin,12);
+}
+
+/* 55D80 checks feet, the midpoint and the eye independently via 6A1E0.
+ * A blocked sight test is a valid result. It never writes the persistent
+ * visibility row or reuses its previous brush code. */
+static int ActorFireExposure(C1ALCall*c,C1ActorFire*f,cod1ActorRecord_t*owner,
+                             const float feet[3],const float eye[3],int*count){
+ const cod1ActorAllocatorDefaults_t*d=&owner->defaults.allocation;
+ C1ActorEyeCache head=cod1ActorEyes[c->lease.actorIndex];
+ cod1DirectFogVisibility_t fog={0},after;
+ const cod1ActorLease_t*l=&c->lease;
+ cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
+ float matrix[16];
+ int exposed=0;
+ if(owner->turretMount.mounted)return 0;
+ if(!head.valid||!head.direction||head.tick!=c->now||memcmp(&head.lease,l,sizeof(*l))){
+  if(!ActorLookTagMatrix(c,"BIP01 HEAD",matrix)||!ActorEyeMatrixOrigin(matrix,head.origin)||
+     !ActorEyeHeading(matrix,head.forward)||!ActorLookFence(c))return 0;
+ }
+ if(d->maxsightdistsqrd&&(!G_Cod1DirectFogVisibility(&fog)||!ActorLookFence(c)))return 0;
+ for(unsigned i=0;i<3;i++){
+  cod1SpatialTraceQuery_t q={0},sent;
+  int required,result=INT_MIN;
+  q.version=COD1_SPATIAL_VERSION;q.bytes=sizeof(q);
+  memcpy(q.start,head.origin,12);
+  for(unsigned j=0;j<3;j++){
+   double delta=(double)feet[j]-eye[j];
+   if(j==2)delta=(float)delta;
+   q.end[j]=i==0?feet[j]:i==2?eye[j]:(float)(eye[j]+.5*delta);
+  }
+  required=ActorSightRequired(&head,q.end,d->fovcosine,d->maxsightdistsqrd,fog.squared,0);
+  if(required<0)return 0;
+  if(!required)continue;
+  q.passEntity[0]=(int)l->entity.slot;q.passEntity[1]=(int)f->target.entity.slot;
+  q.contentsMask=UINT32_C(0x0280d003);
+  sent=q;
+  if(!ActorFireTargetCurrent(f)||a->nativeVisibilityQueriesF0!=owner->nativeVisibilityQueriesF0)return 0;
+  owner->nativeVisibilityQueriesF0=++a->nativeVisibilityQueriesF0;
+  if(trap_Cod1SpatialPointSight(&sent,0,&result)!=COD1_SPATIAL_OK||result< -1||
+     memcmp(&sent,&q,sizeof(q))||!ActorLookFence(c))return 0;
+  exposed+=result==0;
+ }
+ if(d->maxsightdistsqrd&&(!G_Cod1DirectFogVisibility(&after)||memcmp(&after,&fog,sizeof(fog))))return 0;
+ if(!ActorLookFence(c)||!ActorFireTargetCurrent(f)||memcmp(owner,a,sizeof(*owner)))return 0;
+ *count=exposed;
+ return 1;
+}
+
+static int ActorFireDirection(C1ALCall*c,C1ActorFire*f,cod1ActorRecord_t*a,
+ const cod1SentientRecord_t*s,const GscActorLookRequest*q,const cwDef_t*def,
+ const C1AMuzzle*m,uint32_t*seed,float dir[3],char*error,size_t cap){
+ c1ash14Aim_t v={0};
+ const gentity_t*t;
+ const playerState_t*ps;
+ float feet[3];
+ int standing,stage=0;
+ if(q->tag[0]){
+  float target[3];
+  memcpy(target,q->vector_bits,12);
+  for(unsigned i=0;i<3;i++)dir[i]=(float)((double)target[i]-m->origin[i]);
+  if(C1ASH14_Unit(dir)>0&&C1ASH14_Clamp(m->forward,dir))return 1;
+  goto fail;
+ }
+ if(!s->enemyKnown)goto fail;
+ if(!s->enemy.epoch){
+  if(s->enemy.slot||s->enemy.generation)goto fail;
+  memcpy(dir,m->forward,12);
+  return 1;
+ }
+ stage=1;
+ if(!SentientLeaseForEntity(&s->enemy,&f->target)||f->target.kind!=COD1_ACTOR_LEASE_PLAYER||
+    !f->target.serial||f->target.sentientIndex==c->lease.sentientIndex||
+    !G_Cod1PlayerTrailPrevious(&s->enemy,f->target.serial,f->previousEye,&f->stamp)||
+    f->stamp<0||f->stamp>=c->now||!ActorPlayerEye(&s->enemy,v.eye))goto fail;
+ t=g_entities+s->enemy.slot;ps=&t->client->ps;
+ f->player=*ps;memcpy(f->origin,t->r.currentOrigin,12);
+ memcpy(v.previousEye,f->previousEye,12);
+ memcpy(v.origin,a->nativeData.entity.origin,12);
+ memcpy(v.target,f->origin,12);memcpy(feet,ps->origin,12);
+ /* CoD1's player origin is at the feet. This bridge stores the center
+  * above the feet and offsets both standing height and trace bounds. */
+ v.target[2]+=ps->mins[2];feet[2]+=ps->mins[2];
+ standing=ps->standViewHeight-(int)ps->mins[2];
+ v.speed=ps->speed;v.elapsed=c->now-f->stamp;
+ v.stance=(ps->pm_flags&PMF_COD1_PRONE)?1:(ps->pm_flags&PMF_DUCKED)?2:0;
+ v.skill=g_gameskill.integer;v.proneMod=g_accuracyStanceProneMod.value;
+ v.crouchMod=g_accuracyStanceCrouchMod.value;
+ v.accuracy=a->nativeData.actor.accuracy;
+ v.stationary=a->nativeData.actor.accuracystationarymod;
+ v.scale=ActorFloatFromBits(q->scalar_bits[0]);
+ stage=2;
+ if(!CW_String(def,"aiEffectiveRange")[0]||!CW_String(def,"aiMissRange")[0])goto fail;
+ v.effective=(float)CW_Number(def,"aiEffectiveRange");
+ v.miss=(float)CW_Number(def,"aiMissRange");
+ stage=3;
+ if(!ActorFireExposure(c,f,a,feet,v.eye,&v.exposure))goto fail;
+ stage=4;
+ if(!C1ASH14_Chance(&v,&f->chance,&f->miss))goto fail;
+ f->hit=C1ASH14_Hit(f->chance,C1TB_Draw(seed));
+ stage=5;
+ if(!C1ASH14_PlayerDirection(m->origin,a->nativeData.orientation.lookup,v.eye,
+   standing,f->hit,seed,&f->qr,dir)||!C1ASH14_Clamp(m->forward,dir))goto fail;
+ return 1;
+fail:
+ if(error&&cap)snprintf(error,cap,"shoot: aim stage %d cannot resolve current target, trail, sight or direction",stage);
+ return 0;
+}
+
+/* GAME56CC0. The actor owns the once-per-tick gate. The GSC thread
+ * owns clip count and cadence. Prepare the real end point and event
+ * before committing the random streams or transferring observations. */
 static int ActorShoot(C1ALCall*c,const GscActorLookRequest*q,GscActorLookReply*out,char*error,size_t cap){
  cod1ActorRecord_t actor=cod1Actors[c->lease.actorIndex];cod1SentientRecord_t sentient=cod1Sentients[c->lease.sentientIndex];
  gentity_t ownerBody=g_entities[c->entity.slot];uint32_t oldSeed=cod1TurretShotRandom.crt;
  C1AMuzzle muzzle;const cwDef_t*def;uint32_t revision=CW_RegistryRevision(),seed=cod1TurretShotRandom.crt;
  cod1SpatialTraceQuery_t query;trace_t trace;float basis[3][3],end[3];int index,weapon=WP_NONE,i;
  GscEntityRef events[2]={{0}};gentity_t*shotEvent=NULL,*impactEvent=NULL;int ok=0;
+ C1ActorFire fire={0};
+ const uint32_t previousQR=cod1ActorMissRandom;
+ fire.qr=previousQR;
  if(!ActorLookFence(c))return 0;
- if(q->tag[0]||!sentient.enemyKnown||sentient.enemy.epoch||sentient.enemy.slot||sentient.enemy.generation){if(error&&cap)snprintf(error,cap,"shoot: enemy/forced-target aiming not qualified");return 0;}
  if(!actor.scriptStrings.weaponPresent||(index=CW_Find(actor.scriptStrings.weapon))<0||!(def=CW_Get(index))||strcmp(CW_String(def,"weaponType"),"bullet")){if(error&&cap)snprintf(error,cap,"shoot: registered bullet WeaponDef required");return 0;}
  for(i=1;i<WP_NUM_WEAPONS;i++)if(CW_WeaponRoot(i)==CW_FamilyRoot(index)){weapon=i;break;}
  if(weapon==WP_NONE||!ActorMuzzle(c,&muzzle,error,cap))return 0;
- /* Retail no-enemy path uses the muzzle's forward direction. Zero spread
-  * still consumes the two native CRT draws in the existing48AC0 kernel. */
- memcpy(basis[0],muzzle.forward,12);memcpy(basis[1],actor.nativeData.orientation.lookright,12);memcpy(basis[2],actor.nativeData.orientation.lookup,12);
+ if(!ActorFireDirection(c,&fire,&actor,&sentient,q,def,&muzzle,&seed,basis[0],error,cap))return 0;
+ memcpy(basis[1],actor.nativeData.orientation.lookright,12);memcpy(basis[2],actor.nativeData.orientation.lookup,12);
  if(!C1TB_EndPoint(basis[0],basis[1],basis[2],muzzle.origin,0,&seed,end))return 0;
  memset(&query,0,sizeof(query));query.version=COD1_SPATIAL_VERSION;query.bytes=sizeof(query);query.contentsMask=C1TS_TRACE_MASK;
  query.passEntity[0]=c->entity.slot;query.passEntity[1]=ENTITYNUM_NONE;memcpy(query.start,muzzle.origin,12);memcpy(query.end,end,12);
@@ -29,6 +166,15 @@ static int ActorShoot(C1ALCall*c,const GscActorLookRequest*q,GscActorLookReply*o
  if(trace.fraction<1){impactEvent=TurretShotAllocate(trace.endpos,&events[1]);if(!impactEvent)goto done;}
  if(!ActorLookFence(c)||oldSeed!=cod1TurretShotRandom.crt||memcmp(&ownerBody,g_entities+c->entity.slot,sizeof(ownerBody))||revision!=CW_RegistryRevision()||memcmp(&actor,cod1Actors+c->lease.actorIndex,sizeof(actor))||
     memcmp(&sentient,cod1Sentients+c->lease.sentientIndex,sizeof(sentient)))goto done;
+ if(previousQR!=cod1ActorMissRandom||!ActorFireTargetCurrent(&fire))goto done;
+ if(fire.target.serial){
+  cod1ActorRecord_t*owner=cod1Actors+c->lease.actorIndex;
+  if(!ActorThreatAudience(&c->lease,&fire.target,sentient.defaults.team,&fire.relay))goto done;
+  ActorThreatRelay(&c->lease,&fire.target,&fire.relay);
+  owner->nativeData.actor.cell00e4=fire.chance;
+  owner->nativeData.actor.cell00dc=fire.hit?0:owner->nativeData.actor.cell00dc+1u;
+ }
+ cod1ActorMissRandom=fire.qr;
  cod1TurretShotRandom.crt=seed;
  /* Publish the real discharge after all fallible preparation. No ammo field
   * mutation: combat::ShootRunningVolley decrements its own script counter. */

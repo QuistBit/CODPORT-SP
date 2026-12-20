@@ -122,6 +122,7 @@ static int ActorMapTagName(const C1ALCall*v,const char*name){
  if(v->mapEye==1)return !strcmp(name,"BIP01 HEAD");
  if(v->mapEye!=2||v->bytes!=sizeof(*q)||!(q=v->copy))return 0;
  if(q->method==GSC_ACTOR_LOOK_AIM_AT_POS)return v->aimCommand&&!strcmp(name,"TAG_EYE");
+ if(q->method==GSC_ACTOR_LOOK_SHOOT&&!strcmp(name,"BIP01 HEAD"))return 1;
  if(q->method==GSC_ACTOR_LOOK_CAN_SHOOT||q->method==GSC_ACTOR_LOOK_SHOOT)
   return !strcmp(name,"tag_flash");
  return (q->method==GSC_ACTOR_LOOK_TAG_ORIGIN||q->method==GSC_ACTOR_LOOK_TAG_ANGLES)&&
@@ -321,6 +322,9 @@ static int ActorLookInvokeCore(void*user,const GscActorLookRequest*input,GscActo
  }else if(m.q.method==GSC_ACTOR_LOOK_AIM_AT_POS){
   ok=ActorAimAtPos(&c,&m.q,&reply,error,cap);
  }else if(m.q.method==GSC_ACTOR_LOOK_SHOOT||m.q.method==GSC_ACTOR_LOOK_MELEE){
+  if(c.mapEye&&m.q.method==GSC_ACTOR_LOOK_SHOOT&&
+     cod1Actors[c.lease.actorIndex].nativeData.actor.lastActionTime!=c.now&&
+     !ActorLookPrepareQuery(&c,&read))goto done;
   ok=ActorAction(&c,&m.q,&read,&reply,error,cap);
  }else if(m.q.method==GSC_ACTOR_LOOK_CAN_SHOOT){
   if(c.mapEye&&!ActorLookPrepareQuery(&c,&read))goto done;
