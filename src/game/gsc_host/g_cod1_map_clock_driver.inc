@@ -1,0 +1,118 @@
+/* Original GAME phase 2 prepares all animated slots in ascending order.
+ * Phase 3 returns to the same prepared slot after a partial + current VM.
+ * This producer covers the map Actor pool. Other owners keep their clocks. */
+typedef struct {
+    const C1MCRequest *input;
+    const C1MCReply *out;
+    C1MCRequest seal;
+    int claimed;
+} C1MCCall;
+static C1MCCall *gscMapClockCall;
+
+static int GscMapClockCurrent(const C1MCRequest*q){
+    const C1MCBinding*b=&gscMapClockBinding;
+    C1MCResources resources=G_Cod1ActorMapClockResources();
+    GscMapExecutionCertificate map={G_Cod1EntityMapEpoch(),GscCampaignProgramCurrent};
+    return !memcmp(&resources,&b->resources,sizeof(resources))&&q&&q==&gscFrameCursor.mapClock.q&&q->stage&&q->generation&&
+        gscFrameCursor.stage==GSC_FRAME_NATIVE&&gscFrameCursor.sessionId==gscTestId&&
+        !gscTestCompleted&&!gscTestStopRequested&&!level.restarted&&!level.spawning&&
+        q->now==level.time&&q->gameFrame==level.framenum&&q->previous==level.previousTime&&
+        b->bank.epoch==gscVehicleBankEpoch&&b->bank.program==b->key.program&&
+        !memcmp(b,&q->binding,sizeof(*b))&&GscMapReceiverScope(&b->bank,map)&&
+        gsc_session_entity_clock(gscTestSession,b->bank.id,q->now,q->generation,b->bank.epoch,b->key);
+}
+int G_Cod1GscMapClockCurrent(const C1MCRequest*q,const C1MCReply*out,int claim){
+    C1MCCall*c=gscMapClockCall;
+    if(!c||!q||!out||c->input!=q||out!=c->out||claim<0||claim>1||c->claimed==claim||
+       memcmp(q,&c->seal,sizeof(*q))||!GscMapClockCurrent(q))return 0;
+    if(claim)c->claimed=1;
+    return 1;
+}
+int FoleyFrameNoteCurrent(const cod1ActorFaceNote_t *);
+int G_Cod1GscMapClockDeliver(const C1MCRequest*q,const C1MCReply*out,const cod1ActorFaceNote_t*n){
+    GscEventValue value={0};char error[GSC_SESSION_ERROR_CAP]={0};
+    int awakened=-1,ok;
+    if(!G_Cod1GscMapClockCurrent(q,out,0)||q->stage!=C1MC_STEP||!n||
+       !FoleyFrameNoteCurrent(n)||n->entity.slot!=q->slot||
+       n->owner_identity!=q->expected.identity||n->frame_generation!=q->generation||
+       n->produced_ms!=q->now||n->runtime!=q->binding.key.runtime||n->catalog!=q->binding.key.catalog||
+       !n->event[0]||!memchr(n->event,0,sizeof(n->event))||
+       !memchr(n->payload,0,sizeof(n->payload)))return 0;
+    value.kind=GSC_EVENT_STRING;
+    memcpy(value.string,n->payload,sizeof(n->payload));
+    ok=gsc_session_notify_entity_with_payload(gscTestSession,gscTestId,&n->entity,n->event,
+                                              &value,1,&awakened,error,sizeof(error));
+    return ok==1&&awakened>=0&&!error[0]&&G_Cod1GscMapClockCurrent(q,out,0)&&FoleyFrameNoteCurrent(n);
+}
+static int GscMapClockCall(const C1MCRequest*q,C1MCReply*out){
+    C1MCCall call;
+    int ok;
+    if(gscMapClockCall||!q||!out)return 0;
+    call.input=q;call.out=out;memcpy(&call.seal,q,sizeof(call.seal));call.claimed=0;
+    gscMapClockCall=&call;
+    ok=G_Cod1ActorMapClock(q,out);
+    gscMapClockCall=NULL;
+    return ok==1&&call.claimed&&!memcmp(&call.seal,q,sizeof(*q));
+}
+/* This cursor does not identify the script receiver. A resuming task
+ * may issue a command for a different actor in the same frame. */
+static int GscMapClockRefuse(const C1MCRequest*q,const char*phase,char*error,size_t cap){
+    if(error&&cap)snprintf(error,cap,"map actor clock refused at %s (host=%d cursor=%d)",
+                           phase,q->now,q->slot);
+    return 0;
+}
+static int GscMapClockAdvance(GscVehicleSessionFrame*c,int (*expired)(void),char*error,size_t cap){
+    C1MCCursor*work=&gscFrameCursor.mapClock;
+    C1MCRequest*q=&work->q;
+    if(!q->stage){
+        if(!gsc_session_r243_scripted_init_dependency_selected(c->session))return 1;
+        if(!GscVehicleSessionCurrent(c)||!c->generation)return GscMapClockRefuse(q,"begin",error,cap);
+        q->binding=gscMapClockBinding;q->generation=c->generation;
+        q->now=c->now;q->previous=level.previousTime;q->gameFrame=level.framenum;
+        q->stage=C1MC_PREPARE;q->slot=4;
+    }
+    if(!GscVehicleSessionCurrent(c)||q->generation!=c->generation||!GscMapClockCurrent(q)||
+       work->next>work->count||work->count>COD1_ACTOR_CAPACITY)return GscMapClockRefuse(q,"admission",error,cap);
+    while(q->stage==C1MC_PREPARE){
+        C1MCReply result={0};
+        if(!GscMapClockCall(q,&result))return GscMapClockRefuse(q,"prepare",error,cap);
+        if(!result.found){q->stage=C1MC_STEP;break;}
+        if(work->count>=COD1_ACTOR_CAPACITY||result.prepared.lease.entity.slot<(unsigned)q->slot||
+           result.prepared.lease.entity.slot>=MAX_GENTITIES||!result.prepared.identity)return GscMapClockRefuse(q,"prepared row",error,cap);
+        work->owners[work->count++]=result.prepared;
+        q->slot=(int)result.prepared.lease.entity.slot+1;
+        /* 2001F36D: preparation is already committed at this yield point. */
+        if(expired&&expired())return 2;
+    }
+    if(q->stage!=C1MC_STEP)return GscMapClockRefuse(q,"stage",error,cap);
+    while(work->next<work->count){
+        C1MCReply result={0};
+        q->expected=work->owners[work->next];q->slot=(int)q->expected.lease.entity.slot;
+        if(!GscMapClockCall(q,&result))return GscMapClockRefuse(q,"step",error,cap);
+        if(!result.resume){++work->next;continue;}
+        if(!GscMapClockCurrent(q))return GscMapClockRefuse(q,"before current",error,cap);
+        /* Only the current VM can supply a nested diagnostic here.
+         * Never reuse an earlier caller message or overwrite the VM's. */
+        if(error&&cap)error[0]=0;
+        if(GscProfilePhase53(c->session,c->id,c->generation,0,NULL,error,cap,GSC53_CURRENT)!=1){
+            if(error&&cap&&error[0])return 0;
+            return GscMapClockRefuse(q,"current VM",error,cap);
+        }
+        if(!GscVehicleSessionCurrent(c)){
+            GscSessionTiming t;
+            if(!gsc_session_timing(c->session,&t)||t.state!=GSC_SESSION_COMPLETED||t.busy||
+               t.last_host_ms!=c->now||gscTestSession!=c->session||gscTestId!=c->id||
+               gscTestStopRequested||!GscMapClockCurrent(q))return GscMapClockRefuse(q,"current completion",error,cap);
+            /* No task remains for the next partial. Close the VM before POST. */
+            q->stage=0;
+            return C1MC_COMPLETE;
+        }
+        if(!GscMapClockCurrent(q))return GscMapClockRefuse(q,"after current",error,cap);
+        /* 2001F42A: no increment here. The next step checks allocation,
+         * entity flags and live registrations afresh after the current VM. */
+        if(expired&&expired())return 2;
+    }
+    if(!GscMapClockCurrent(q))return GscMapClockRefuse(q,"finish",error,cap);
+    q->stage=0;
+    return 1;
+}

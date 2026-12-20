@@ -1,0 +1,223 @@
+/* Explicit map lifetime, native host clock, copied immutable requests. */
+int gsc_session_select_map_actor_animations(GscSession*s,const GscActorAnimationHost*input,char*error,size_t cap){
+ GscActorAnimationHost h;GscMapExecutionCertificate map;
+ if(!s||!input||(cap&&!error)||session_animation_namespace_private(s,input,sizeof(*input))||
+    session_animation_namespace_private(s,error,cap)||session_animation_namespace_overlap(input,sizeof(*input),error,cap))return 0;
+ h=*input;map=s->root_map;
+ if(s->busy||s->view.state!=GSC_SESSION_EMPTY||s->program||s->runtime||s->view.error[0]||s->abort_requested||
+    !s->root_map_enabled||!s->map_actor_program_enabled||!s->actor_program_enabled||s->actor_bootstrap_enabled||
+    !s->animation_namespace_enabled||!s->map_animation_names.count||strcmp(s->map_animation_names.names[0],"generic_human")||
+    s->turret_animations_enabled||s->actor_animations_enabled||s->map_actor_animations_enabled||!h.validate||!h.invoke||
+    !map.receipt||!map.current||map.receipt!=s->actor_program.epoch)return session_reject(error,cap,"map commands require idle same-map Actor program and generic namespace");
+ if(!session_enter(s,error,cap))return 0;
+ if(!session_animation_resources_current(s)||!session_actor_program_current(s)||!session_animation_resources_current(s)||
+    memcmp(input,&h,sizeof(h))||memcmp(&s->root_map,&map,sizeof(map)))return session_failed(s,"map Actor animation resources retired",error,cap);
+ s->actor_animations=h;s->actor_animations_enabled=s->map_actor_animations_enabled=1;s->busy=0;return 1;
+}
+int gsc_session_select_map_flagged_all(GscSession*s,char*error,size_t cap){
+ if(!s||(cap&&!error)||session_animation_namespace_private(s,error,cap))return 0;
+ if(s->busy||s->view.state!=GSC_SESSION_EMPTY||s->program||s->runtime||s->view.error[0]||s->abort_requested||
+    !s->map_actor_animations_enabled||!s->actor_animations_enabled||!s->root_map_enabled||!s->map_actor_program_enabled||
+    !s->actor_animation_end_enabled||!s->event_payloads_enabled||s->map_flagged_all_enabled||s->flagged_all_method_enabled||s->flagged_all_restart_enabled)return 0;
+ if(!session_enter(s,error,cap))return 0;
+ if(!session_animation_resources_current(s)||!session_actor_program_current(s)||!session_animation_resources_current(s))
+  return session_failed(s,"map named animation resources retired",error,cap);
+ s->map_flagged_all_enabled=s->flagged_all_restart_enabled=1;s->busy=0;return 1;
+}
+typedef struct {
+ GscSession*s;GscRuntime*r;uint64_t id,instance;int now,hostNow,checking,cancelled,taken,initialSetTaken;uintptr_t nonce;int64_t origin;
+ GscMapExecutionCertificate map;GscActorAnimationHost host;int(*current)(void*);void*context;
+ GscEntityRef owner,forwardedOwner;const GscEntityRef*input;
+ GscActorAnimationRequest q,original,expected;const GscActorAnimationRequest*borrowed;
+} SessionMapActorAnimationLease;
+static int session_map_actor_animation_scope(const SessionMapActorAnimationLease*l){
+ GscSession*s=l->s;
+ return !l->cancelled&&s&&s->busy&&!s->abort_requested&&!s->view.error[0]&&s->view.state==GSC_SESSION_RUNNING&&
+  s->runtime==l->r&&l->r&&s->view.session_id==l->id&&l->id&&s->view.logical_ms==l->now&&
+  s->view.origin_host_ms==l->origin&&l->origin>=0&&l->origin<=INT32_MAX&&l->now>=0&&l->now<=INT32_MAX-l->origin&&
+  l->hostNow==l->origin+l->now&&s->view.last_host_ms==l->hostNow&&
+  gsc_runtime_instance_identity(l->r)==l->instance&&l->instance&&s->map_actor_animations_enabled&&s->actor_animations_enabled&&
+  s->map_actor_program_enabled&&s->actor_program_enabled&&s->actor_bootstrap_enabled&&s->root_map_enabled&&
+  !memcmp(&s->root_map,&l->map,sizeof(l->map))&&!memcmp(&s->actor_animations,&l->host,sizeof(l->host))&&
+  !memcmp(l->input,&l->owner,sizeof(l->owner))&&!memcmp(&l->forwardedOwner,&l->owner,sizeof(l->owner))&&
+  (!l->borrowed||(!memcmp(l->borrowed,&l->original,sizeof(l->original))&&!memcmp(&l->q,&l->expected,sizeof(l->q))));
+}
+static int session_map_actor_animation_resources(const SessionMapActorAnimationLease*l){
+ return session_map_actor_animation_scope(l)&&session_r237_frame_resources_current(l->s)&&
+  session_map_actor_animation_scope(l)&&session_actor_program_current(l->s)&&
+  session_map_actor_animation_scope(l)&&session_r237_frame_resources_current(l->s)&&session_map_actor_animation_scope(l);
+}
+static int session_map_actor_animation_current(void*u){
+ SessionMapActorAnimationLease*l=u;int ok;
+ if(!session_map_actor_animation_scope(l))return 0;
+ if(l->checking){l->cancelled=1;return 0;}l->checking=1;
+ ok=session_map_actor_animation_resources(l)&&l->current(l->context)==1&&session_map_actor_animation_resources(l);
+ l->checking=0;return ok;
+}
+static int session_map_actor_animation_begin(GscSession*s,const GscEntityRef*input,uint64_t identity,int now,
+ SessionMapActorAnimationLease*l,char*error,size_t cap,int(*current)(void*),void*ctx){
+ if(!s||!input||!current||(cap&&!error)||session_animation_namespace_private(s,input,sizeof(*input))||
+    session_animation_namespace_private(s,error,cap)||session_animation_namespace_overlap(input,sizeof(*input),error,cap))return 0;
+ memset(l,0,sizeof(*l));l->s=s;l->r=s->runtime;l->id=s->view.session_id;l->instance=gsc_runtime_instance_identity(l->r);l->now=s->view.logical_ms;
+ l->origin=s->view.origin_host_ms;if(l->origin<0||l->origin>INT32_MAX||now<0||now>INT32_MAX-l->origin)return 0;
+ l->hostNow=(int)(l->origin+now);l->map=s->root_map;l->host=s->actor_animations;l->current=current;l->context=ctx;
+ l->input=input;l->owner=l->forwardedOwner=*input;
+ return identity==l->instance&&now==l->now&&session_map_actor_animation_scope(l);
+}
+/* A fresh nonce instead of an address that can recur on the next call.
+ * The receiver check expires before invoke. An ordinary invocation uses a fresh pair. */
+extern GscActorCatalogView R232MapValidationData(const GscRuntime*,const GscAnimationCatalog*,
+ GscMapExecutionCertificate,const GscEntityRef*,int(*)(void*),void*,const GscActorPresenceHost*,uint64_t,const GscActorAnimationRequest*);
+static SessionMapActorAnimationLease *sessionMapValidation;
+static uintptr_t sessionMapValidationSerial;
+static int session_map_look_private(const void*,size_t);
+int MapSessionLookCaller(int(*)(void*));
+static int session_map_validation_private(const void*p,size_t n){
+ return session_map_look_private(p,n)||session_animation_namespace_overlap(p,n,&sessionMapValidation,sizeof(sessionMapValidation))||
+  session_animation_namespace_overlap(p,n,&sessionMapValidationSerial,sizeof(sessionMapValidationSerial))||
+  (sessionMapValidation&&session_animation_namespace_overlap(p,n,sessionMapValidation,sizeof(*sessionMapValidation)));
+}
+static int session_map_validation_current(void*ctx){
+ SessionMapActorAnimationLease*l=sessionMapValidation;
+ if(!l||l->nonce!=(uintptr_t)ctx)return 0;
+ if(!session_map_actor_animation_current(l)){l->cancelled=1;return 0;}
+ return 1;
+}
+int MapSessionValidationCaller(int(*current)(void*)){
+ return current==session_map_validation_current||sessionMapValidation!=NULL;
+}
+/* -1 offered, 0 exact forwarded request claimed, 1 open, 2 complete.
+ * No host callback or permission to write here. */
+int MapSessionBeginCommand(const GscActorAnimationRequest*q,int(*current)(void*),void*ctx){
+ SessionMapActorAnimationLease*l=sessionMapValidation;
+ if(!l||!l->borrowed||l->taken!=-1||l->checking||q!=&l->q||
+    current!=session_map_validation_current||l->nonce!=(uintptr_t)ctx||
+    !session_map_actor_animation_scope(l))return 0;
+ l->taken=0;
+ return 1;
+}
+/* A completed validation pair is not write authority. Claim a separate,
+ * exact startup SetAnim, map knob, SetProneAnimNodes or UpdateProne at most once while the original invoke owns it.
+ * The initial zero bucket is not a partial step or an open frame. */
+int MapSessionInitialSet(const GscActorAnimationRequest*q,int(*current)(void*),void*ctx,int take){
+ SessionMapActorAnimationLease*l=sessionMapValidation;
+ GscR237FrameView v;
+ if(!l||l->initialSetTaken||!l->borrowed||l->taken!=2||l->checking||
+    q!=&l->q||(q->method!=GSC_ACTOR_ANIMATION_SET&&q->method!=GSC_ACTOR_ANIMATION_KNOB&&
+    q->method!=GSC_ACTOR_ANIMATION_KNOB_RESTART&&q->method!=GSC_ACTOR_ANIMATION_UPDATE_PRONE&&
+    q->method!=GSC_ACTOR_ANIMATION_PRONE_NODES)||
+    current!=session_map_validation_current||
+    l->nonce!=(uintptr_t)ctx||(take!=0&&take!=1)||!session_map_actor_animation_scope(l)||
+    l->now||!l->s->actor_construct_complete||!l->s->r237_frame_buckets_enabled||
+    !gsc_runtime_r237_frame_view(l->r,&v)||v.frame_open||v.frame_generation||
+    v.host_now_ms||v.vm_bucket_ms)return 0;
+ if(take)l->initialSetTaken=1;
+ return 1;
+}
+/* A single map certificate and a single program own both kinds of
+ * request. The caller still has to prove its own VM and Session borrows. */
+static int MapSessionResources(const GscSession*s,uint64_t early,GscMapExecutionCertificate map,
+ GscMapExecutionCertificate owner,const GscActorPresenceHost*presence){
+ if(!s->actor_admission_attempted||
+    s->animation_namespace_map_busy||s->actor_program_busy||!s->actor_cache_ready||
+    !s->script_roots_ready||!s->animation_namespace_enabled||!s->map_animation_names.count||
+    !early||early!=s->actor_program.receipt||early!=s->actor_bootstrap.map_certificate.receipt||
+    s->actor_program.epoch!=map.receipt||owner.receipt!=map.receipt||owner.current!=map.current||
+    s->animation_namespace_map.receipt!=map.receipt||s->animation_namespace_map.current!=map.current)return 0;
+ if(!presence||!s->actor_presence_enabled||!s->map_actor_presence_enabled||
+    presence->read!=s->actor_presence.read||presence->current!=s->actor_presence.current||
+    presence->user!=s->actor_presence.user)return 0;
+ return 1;
+}
+static GscActorCatalogView MapSessionLookView(GscSession*s,uint64_t id,uint64_t early,
+ GscMapExecutionCertificate map,const GscEntityRef*input,uint64_t instance,int now,
+ int(*current)(void*),void*ctx,int finish,const GscActorPresenceHost*presence,uint64_t serial);
+GscActorCatalogView MapSessionValidationView(GscSession*s,uint64_t id,uint64_t early,
+ GscMapExecutionCertificate map,const GscEntityRef*input,uint64_t instance,int now,
+ int(*current)(void*),void*ctx,int finish,const GscActorPresenceHost*presence,uint64_t serial){
+ SessionMapActorAnimationLease*l=sessionMapValidation;
+ GscActorCatalogView none={0},v;
+ if(MapSessionLookCaller(current))
+  return MapSessionLookView(s,id,early,map,input,instance,now,current,ctx,finish,presence,serial);
+ if(!l||!s||l->s!=s||l->id!=id||l->checking||
+    l->nonce!=(uintptr_t)ctx||current!=session_map_validation_current||input!=(l->borrowed?&l->q.entity:&l->forwardedOwner)||
+    (finish!=0&&finish!=1&&!(finish==2&&l->borrowed))||l->taken!=finish||instance!=l->instance||now!=l->hostNow||
+    !session_map_actor_animation_scope(l)||!MapSessionResources(s,early,map,l->map,presence))return none;
+ v=R232MapValidationData(l->r,s->animation_namespace_catalogs[0],map,l->input,l->current,l->context,presence,serial,l->borrowed);
+ if(!v.program||v.instance!=l->instance||v.program!=s->actor_cache_program||
+    v.program!=s->script_roots_program||v.program!=gsc_program_identity(s->program))return none;
+ /* A command may recheck its completed pair while still inside the
+  * exact host invocation. A validation-only lease never has a request. */
+ if(finish!=2)++l->taken;
+ return v;
+}
+static int session_map_actor_animation_validate(void*u,const GscEntityRef*input,uint64_t identity,int32_t now,
+ char*error,size_t cap,int(*current)(void*),void*ctx){
+ SessionMapActorAnimationLease l;int ok;
+ if(!session_map_actor_animation_begin(u,input,identity,now,&l,error,cap,current,ctx)||!session_map_actor_animation_current(&l))return 0;
+ if(MapSessionLookCaller(NULL)||sessionMapValidation||sessionMapValidationSerial==UINTPTR_MAX)return 0;
+ l.nonce=++sessionMapValidationSerial;sessionMapValidation=&l;
+ ok=l.host.validate(l.host.user,&l.forwardedOwner,identity,l.hostNow,error,cap,session_map_validation_current,(void*)l.nonce);
+ sessionMapValidation=NULL;
+ return ok==1&&l.taken==2&&session_map_actor_animation_current(&l);
+}
+static SessionMapActorAnimationLease*sessionMapCommandActive;
+static uintptr_t sessionMapCommandNonce;
+static int session_map_command_current(void*ctx){
+ SessionMapActorAnimationLease*l=sessionMapCommandActive;
+ return l&&(uintptr_t)ctx==l->nonce&&l->s->map_flagged_all_enabled&&l->s->actor_animation_end_enabled&&
+  l->borrowed&&l->original.method==GSC_ACTOR_ANIMATION_FLAGGED_ALL&&
+  R243CommandExactCurrent(l->borrowed,l->current,l->context)&&session_map_actor_animation_current(l);
+}
+int MapCommandSessionTake(const GscActorAnimationRequest*q,int(*current)(void*),void*ctx){
+ SessionMapActorAnimationLease*l=sessionMapCommandActive;
+ if(!l||!q||l->taken||q!=&l->q||current!=session_map_command_current||(uintptr_t)ctx!=l->nonce||
+    memcmp(q,&l->expected,sizeof(*q))||!session_map_command_current(ctx))return 0;
+ l->taken=1;return 1;
+}
+extern uint64_t R232MapModeFrame(const GscRuntime *,const GscActorAnimationRequest *,int (*)(void *),void *);
+static SessionMapActorAnimationLease *sessionMapModeActive;
+/* A failed take in a map call must not fall through to a different owner. */
+int MapModeSessionTake(const GscActorAnimationRequest *q,int (*current)(void *),void *ctx,
+                       const void **session,uint64_t *frame) {
+    SessionMapActorAnimationLease *l=sessionMapModeActive;
+    if(!l)return current==session_map_actor_animation_current?-1:0;
+    if(!q || q!=&l->q || ctx!=l || l->taken || l->checking ||
+       current!=session_map_actor_animation_current || !session_map_actor_animation_scope(l) ||
+       !(*frame=R232MapModeFrame(l->r,l->borrowed,l->current,l->context)))return -1;
+    *session=l->s;
+    l->taken=1;
+    return 1;
+}
+static int session_map_actor_animation_invoke(void*u,const GscActorAnimationRequest*input,char*error,size_t cap,int(*current)(void*),void*ctx){
+ SessionMapActorAnimationLease l;int ok,command;int(*fence)(void*)=session_map_actor_animation_current;void*fenceContext=&l;GscSession*s=u;
+ if(!s||!input||(cap&&!error)||session_animation_namespace_private(s,input,sizeof(*input))||
+    session_animation_namespace_overlap(input,sizeof(*input),error,cap)||
+    !session_map_actor_animation_begin(s,&input->entity,input->runtime_identity,input->now_ms,&l,error,cap,current,ctx))return 0;
+ l.borrowed=input;l.original=*input;l.q=l.original;l.q.now_ms=l.hostNow;l.expected=l.q;
+ if(!l.q.catalog_identity||!session_map_actor_animation_current(&l))return 0;
+ command=l.q.method==GSC_ACTOR_ANIMATION_FLAGGED_ALL;
+ if(command){
+  if(!s->map_flagged_all_enabled||!s->actor_animation_end_enabled||sessionMapCommandActive||sessionMapCommandNonce==UINTPTR_MAX||
+     !R243CommandExactCurrent(input,current,ctx))return 0;
+  l.nonce=++sessionMapCommandNonce;sessionMapCommandActive=&l;fence=session_map_command_current;fenceContext=(void*)l.nonce;
+ }
+ if(l.q.method==GSC_ACTOR_ANIMATION_ANIM_MODE){
+  if(sessionMapModeActive||!R232MapModeFrame(l.r,input,current,ctx)||!fence(fenceContext))return 0;
+  sessionMapModeActive=&l;
+  ok=l.host.invoke(l.host.user,&l.q,error,cap,fence,fenceContext)==1&&l.taken;
+  sessionMapModeActive=NULL;
+  ok=ok&&fence(fenceContext);
+ }else if(!command){
+  if(!fence(fenceContext)||MapSessionLookCaller(NULL)||sessionMapValidation||sessionMapValidationSerial==UINTPTR_MAX)return 0;
+  l.nonce=++sessionMapValidationSerial;l.taken=-1;sessionMapValidation=&l;
+  ok=l.host.invoke(l.host.user,&l.q,error,cap,session_map_validation_current,(void*)l.nonce)==1&&l.taken==2;
+  sessionMapValidation=NULL;
+  ok=ok&&fence(fenceContext);
+ }else ok=fence(fenceContext)&&l.host.invoke(l.host.user,&l.q,error,cap,fence,fenceContext)==1&&fence(fenceContext)&&l.taken;
+ if(command)sessionMapCommandActive=NULL;
+ if(ok&&s->actor_animation_end_enabled&&l.original.method!=GSC_ACTOR_ANIMATION_ORIENT_ERROR_PREFIX){
+  s->actor_animation_end_runtime=l.instance;s->actor_animation_end_catalog=l.original.catalog_identity;
+ }
+ return ok;
+}

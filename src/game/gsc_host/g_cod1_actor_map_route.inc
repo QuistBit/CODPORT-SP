@@ -1,0 +1,218 @@
+/* Closed controller visit after a timed scripted MAIN returns through POP.
+ * Setgoalnode stores the destination while state 9 still owns the clip.
+ * Resolve the live graph only after EXIT9 and only at that same visit. */
+#include "../bg_cod1_actor_filter14.h"
+#include "../bg_cod1_actor_gait14.h"
+#include "../cod1_gsc/gsc_session.h"
+
+typedef struct {
+ C1MapPoseCall frame;
+ cod1ActorRecord_t actor;
+ cod1SentientRecord_t sentient;
+} C1MapPathOperation;
+
+static int ActorMapPathPlanning(void*ctx){
+ C1MapPathOperation*c=ctx;
+ const cod1ActorLease_t*l=&c->frame.clock.owner.lease;
+ return ActorMapPublishCurrent(&c->frame)&&!cod1NormalRecords[l->actorIndex]&&
+  !memcmp(cod1Actors+l->actorIndex,&c->actor,sizeof(c->actor))&&
+  !memcmp(cod1Sentients+l->sentientIndex,&c->sentient,sizeof(c->sentient));
+}
+static int ActorMapChoosePath(const cod1ActorLease_t*l,cod1ActorRecord_t*a,int now,uint64_t frame){
+ C1AF14Frame v={0};
+ C1AF14Stage step={0};
+ C1AG14Input in={0};
+ C1AG14Result gait={0};
+ const Cod1ObservationTarget empty={0};
+ unsigned char*path=(unsigned char*)a->defaults.pathWords;
+ unsigned i;
+ if((unsigned)COD1_SENTIENT_CAPACITY!=(unsigned)C1AF14_ROWS||C1PFShort(path,0x380)<=0||
+    a->pathGraphReceipt!=a->goalGraphReceipt||!a->pathGraphReceipt)return 0;
+ v.now=now;v.owner=l->sentientIndex;v.category=a->defaults.allocation.cell025c;
+ v.deadline=a->defaults.cell0774;v.timeout=a->mapPath.timeout;
+ v.empty778=!memcmp(&a->avoidance778,&empty,sizeof(empty));
+ v.nonzero11d0=a->mapPath.contact.serial!=0;
+ v.interval=a->defaults.allocation.interval;
+ memcpy(v.origin,g_entities[l->entity.slot].r.currentOrigin,sizeof(v.origin));
+ memcpy(v.delta,a->defaults.lifeWords+(0x298-0x26c)/4,sizeof(v.delta));
+ v.mask=a->defaults.lifeWords[(0x2d0-0x26c)/4];
+ for(i=0;i<C1AF14_ROWS;i++){
+  const cod1SentientRecord_t*t=cod1Sentients+i;
+  C1AF14Member*p=v.members+i;
+  cod1ActorLease_t owner;
+  if(t->activation<0){p->kind=C1AF14_FREE;continue;}
+  if(!ActorPerceptionMemberLease(t,&owner))return 0;
+  p->slot=owner.entity.slot;p->team=t->defaults.team;
+  p->kind=owner.kind==COD1_ACTOR_LEASE_ACTOR?C1AF14_ACTOR:C1AF14_OTHER;
+  memcpy(p->trBase,g_entities[p->slot].s.pos.trBase,sizeof(p->trBase));
+ }
+ /* A pending peer needs the pair resolver. A stationary decision still
+  * requires the second neighbour pass. Never turn either into clear space. */
+ if(!C1AF14Resolve(path,&v,&step)||step.classified==1){
+  int scanned=C1AF14Scan(path,&v,&step);
+  G_Printf("[map route] neighbour pending owner=%u tick=%d scan=%d class=%d peer=%d tail=%d category=%d\n",
+     l->entity.slot,now,scanned,step.classified,step.nearIndex,step.tail,v.category);
+  return 0;
+ }
+ memcpy(in.origin,v.origin,sizeof(in.origin));
+ in.walkdist=a->defaults.allocation.walkdist;in.inRange=a->rawGoalCell078f;
+ in.now=now;in.nonzero11d0=v.nonzero11d0;in.classified=step.classified;
+ memcpy(in.velocity,a->defaults.lifeWords+(0x278-0x26c)/4,sizeof(in.velocity));
+ if(!C1AG14Decide(path,&in,&gait))return 0;
+ if(step.store6fe)C1PFSetShort(path,0x38a,step.tail);
+ if(step.store774)a->defaults.cell0774=step.deadline;
+ if(step.store770)a->mapPath.timeout=step.timeout;
+ a->mapPath.goal=a->goal.assignment;
+ a->mapPath.frame=frame;
+ a->mapPath.source=gait.action==C1AG14_RUN?2:gait.action==C1AG14_WALK?3:1;
+ a->mapPath.category=gait.category;
+ a->mapPath.kind=gait.cell0269;
+ a->defaults.allocation.cell0120=gait.cell0120;
+ if(g_debugMove.integer)
+  G_Printf("[map route] owner=%u tick=%d node=%u count=%d class=%d far=%d source=%d category=%d mode=%d\n",
+     l->entity.slot,now,a->goal.node.index,C1PFShort(path,0x380),step.classified,gait.farBranch,
+     a->mapPath.source,gait.category,gait.cell0120);
+ return 1;
+}
+static int ActorMapRouteGoal(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
+ const cod1ActorGoalSnapshot_t*g=&a->goal;
+ cod1NodeGoalSource_t node;
+ if(!g->assigned||!g->assignment||!a->goalGraphReceipt||cod1ActorGoalBusy||
+    !ActorMapRawGoalCurrent(l,g->position))return 0;
+ node=G_Cod1NodePathGoalSource(&g->node);
+ return node.status==1&&node.receipt==a->goalGraphReceipt&&!memcmp(node.position,g->position,12)&&
+    node.yaw==cod1Sentients[l->sentientIndex].defaults.cell0020;
+}
+
+int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCPrepared*row,
+ const GscActorControllerPrefixRun*run,char*error,size_t cap){
+ C1MapPathOperation*c;
+ const cod1ActorLease_t*l;
+ cod1ActorRecord_t*a;
+ const cod1SentientRecord_t*t;
+ const cod1ActorScriptedController_t*m;
+ unsigned i,hit;
+ C1PostinitPosition v={0};
+ cod1ActorRouteRequest_t request={0};
+ C1PNActorRouteResult result={0};
+ GscEntityExecutionCertificate cert={0};
+ GscLocomotionMainResult main;
+ int ok=0,stage=0;
+ if(!s||!q||!id||id!=q->binding.bank.id||!row||!run||run->record_present||
+    run->frontier!=GSC_ACTOR_CONTROLLER_RESUMED4_THINK_HELD||!run->task_serial||!run->main_receipt||
+    !G_Cod1GscMapPoseCurrent(q,row))return 0;
+ l=&row->lease;i=l->actorIndex;
+ if(!ActorLeaseValid(l)||i>=COD1_ACTOR_CAPACITY||l->kind!=COD1_ACTOR_LEASE_ACTOR||
+    !ActorRefEqual(&l->entity,&run->entity)||run->actor_serial!=l->serial)return 0;
+ a=cod1Actors+i;t=cod1Sentients+l->sentientIndex;m=&a->scriptedController;
+ if(!a->goal.assigned)return 1;
+ c=calloc(1,sizeof(*c));if(!c)return 0;
+ c->frame.clock.q=q;c->frame.clock.owner=*row;c->frame.borrowed=row;c->frame.request=*q;
+ c->frame.record=cod1GenericActors[i].revision;c->frame.tree=cod1ActorXAnim[i].tree.revision;
+ if(!ActorMapPublishCurrent(&c->frame)||!ActorMapRouteGoal(l,a)||!m->resumed4||
+    m->currentSource!=4||m->force250||!m->selectionSerial||m->selectionSerial!=run->selection_serial||
+    a->turretMount.currentTop||a->turretMount.currentStack[0]!=4||a->critical.top||
+    a->critical.stack[0]!=4||a->critical.command_count||a->motion.busy||a->motion.model||
+    a->stationaryGoal||a->pathPlanning||cod1NormalRecords[i]||cod1MapTrees.projection[i].queued.selection||
+    !ActorControllerUnrouted(a)||!ActorGoalPosition(l,&v))goto done;
+ stage=1;
+ hit=a->defaults.lifeWords[(0x35c-0x26c)/4];
+ if(!t->enemyKnown||t->enemy.epoch||!ActorContactCurrent(hit,&a->contacts.hit)||
+    (hit<ENTITYNUM_WORLD&&cod1SentientByEntity[hit])||a->mapPath.contact.serial||
+    a->mapPath.timeout>q->now||!isfinite(v.radius)||v.radius<0||
+    !isfinite(a->nativeData.actor.cell074c)||a->nativeData.actor.cell074c<0||
+    C1TargetRange(v.position,v.goal,a->nativeData.actor.cell074c)||C1TargetRange(v.position,v.goal,v.radius))goto done;
+ stage=2;
+ memcpy(&c->actor,a,sizeof(*a));memcpy(&c->sentient,t,sizeof(*t));
+ request.actor=l->entity;request.time=q->now;request.moveAllowanceSquared=25.0f;request.allowTraverse=1;
+ memcpy(request.goal,t->rawGoal.position,sizeof(request.goal));
+ c->actor.pathPlanning=1;
+ if(!G_Cod1ActorRoutePublish(s,id,&request,ActorMapPathPlanning,c,&result)||
+    !ActorMapPublishCurrent(&c->frame)||!ActorMapRouteGoal(l,a))goto done;
+ stage=3;
+ if(!ActorMapChoosePath(l,a,q->now,q->generation))goto done;
+ stage=4;
+ cert.owner=l->entity;cert.serial=l->serial;cert.current=ActorInheritedCertificate;
+ main=gsc_session_owned_locomotion_main(s,id,cert,a->mapPath.source);
+ if(!main.ok){
+  G_Printf("[map route] MAIN refused owner=%u tick=%d error=%s\n",l->entity.slot,q->now,main.error);
+  if(error&&cap&&*main.error)Q_strncpyz(error,main.error,cap);
+  goto done;
+ }
+ stage=5;
+ if(!G_Cod1GscMapPoseCurrent(q,row)||!ActorLeaseValid(l)||m->resumed4||
+    m->currentSource!=a->mapPath.source||m->selectionSerial!=run->selection_serial+1||
+    m->lastSelectionFrame!=q->generation||!ActorMapRouteGoal(l,a))goto done;
+ ok=1;
+done:
+ if(!ok)G_Printf("[map route] rejected owner=%u tick=%d stage=%d enemy=%d/%u hit=%u contact=%llu path=%d\n",
+  l->entity.slot,q->now,stage,t->enemyKnown,t->enemy.slot,a->defaults.lifeWords[(0x35c-0x26c)/4],
+  a->mapPath.contact.serial,C1PFShort((const unsigned char*)a->defaults.pathWords,0x380));
+ free(c);return ok;
+}
+/* Observe the unique PM contact before touch callbacks can retire either
+ * allocation. The reference is meaningful only to the same map/actor. */
+void G_Cod1MapActorPlayerContact(gentity_t*player,gentity_t*other){
+ GscEntityRef ref,hit;
+ cod1ActorLease_t self,target;
+ if(!cod1GenericMapOwner.program||!player||!other||player!=g_entities||
+    !player->client||other->s.number<0||other->s.number>=ENTITYNUM_WORLD||
+    !cod1ActorByEntity[other->s.number]||!G_Cod1EntityCapture(player,&ref)||
+    !G_Cod1EntityCapture(other,&hit)||!SentientLeaseForEntity(&ref,&self)||
+    !SentientLeaseForEntity(&hit,&target)||target.kind!=COD1_ACTOR_LEASE_ACTOR||
+    self.kind!=COD1_ACTOR_LEASE_PLAYER||self.entity.epoch!=cod1GenericMapOwner.epoch)return;
+ if(!cod1Actors[target.actorIndex].mapPath.contact.serial)
+  cod1Actors[target.actorIndex].mapPath.contact=self;
+}
+/* Ordinary animation commands on the live map tree. Use the same command
+ * decoder and sparse transaction as the retained locomotion clock. A map
+ * tree has never been imported and must not enter ActorXAnimAcquire. */
+extern int MapSessionPathCommand(const GscActorAnimationRequest*,int(*)(void*),void*,
+ uint64_t,uint64_t,uint64_t,int,int);
+static int ActorMapPathCommandCurrent(C1ActorMapCommand*m,int take){
+ const unsigned i=m->lease.actorIndex;
+ const cod1ActorRecord_t*a=cod1Actors+i;
+ const C1FaceFrame*f=cod1FaceFrames+i;
+ const cod1ActorScriptedController_t*c=&a->scriptedController;
+ return ActorMapFaceBound(i)&&f->done&&!f->open&&!f->count&&!f->nextNote&&
+  f->tick==level.time&&f->gameFrame==level.framenum&&f->frame==a->mapPath.frame&&
+  a->mapPath.frame==c->lastSelectionFrame&&c->selectionSerial&&c->entered&&!c->invalid&&
+  c->currentSource>=1&&c->currentSource<=3&&c->currentSource==a->mapPath.source&&
+  !c->resumed4&&c->actorSerial==m->lease.serial&&!cod1NormalRecords[i]&&
+  ActorLocomotionControllerCurrent(a,m->lease.serial)&&a->goal.assignment==a->mapPath.goal&&
+  ActorMapRouteGoal(&m->lease,a)&&cod1LocoResources.epoch==cod1EntityEpoch&&!cod1LocoResources.busy&&
+  MapSessionPathCommand(m->q,m->current,m->ctx,c->actorSerial,c->selectionSerial,f->frame,c->currentSource,take);
+}
+static int ActorMapPathCommand(C1ActorMapCommand*m){
+ unsigned i=m->lease.actorIndex;
+ C1MapSetReview a={0};
+ C1ActorXAnimCommand edit={0};
+ C1GARecord*r=cod1GenericActors+i;
+ int live,ok=0,stage=0;
+ const GscActorAnimationRequest*q=m->q;
+ if(!q||!m->current||q->precision_bits!=53||q->rounding||cod1MapReview||cod1GenericOperation.busy||
+    !ActorMapReviewOwner(m,&a,0))goto done;
+ stage=-1;if(!ActorMapPathCommandCurrent(m,0))goto done;
+ edit.owner=cod1ActorXAnim+i;edit.source=edit.stage=r;edit.direct=1;
+ edit.identity=edit.owner->identity;edit.revision=r->revision;
+ a.items=a.local;a.capacity=sizeof(a.local)/sizeof(a.local[0]);
+ stage=1;
+ if(!C1XAnimStart(&a.tx,&edit.owner->tree)||!ActorMapReviewRows(&a,r,0))goto done;
+ stage=2;
+ if(!ActorLocomotionStage(r,q,&edit))goto done;
+ stage=3;
+ cod1MapReview=&a;cod1GenericOperation.commandGuard=&edit;cod1GenericOperation.busy=1;
+ live=m->current(m->ctx)==1;
+ cod1GenericOperation.busy=0;cod1GenericOperation.commandGuard=NULL;cod1MapReview=NULL;
+ if(!live||!ActorMapReviewOwner(m,&a,1)||!ActorMapReviewRows(&a,r,1)||
+    !edit.locomotionProvider||edit.resources!=cod1LocoResources.revision||
+    edit.revision!=r->revision||edit.identity!=edit.owner->identity||
+    !ActorMapPathCommandCurrent(m,1)||!C1XAnimApply(&edit.tx))goto done;
+ ActorXAnimPublishRows(&edit);ActorMapFaceProject(i);ok=1;
+done:
+ if(!ok||g_debugMove.integer>1)
+  G_Printf("[map path command] owner=%u tick=%d method=%d node=%u stage=%d applied=%d\n",
+    m->lease.entity.slot,m->now,q?q->method:0,q?q->animation[0].ordinal:0,stage,ok);
+ C1XAnimDiscard(&edit.tx);C1XAnimDiscard(&a.tx);if(a.items!=a.local)free(a.items);
+ return ok;
+}

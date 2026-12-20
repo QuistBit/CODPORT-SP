@@ -1,0 +1,636 @@
+#include "../qcommon/cod1_actor_generic_clock14.h"
+#include "../qcommon/cod1_actor_sparse_tree14.h"
+#include "../qcommon/cod1_dobj_bone_query.h"
+#include "../qcommon/cod1_actor_current_root14.h"
+#include "../qcommon/cod1_actor_scripted_record14.h"
+
+typedef struct {
+    c1atl14Node_t nodes[32];
+    c1afl14State_t flags[32];
+    c1asr14Record_t record;
+    unsigned present;
+} CDPEntityScripted;
+typedef struct {
+    const c1agt14Definition_t *def;
+    unsigned count, id;
+    const c1ar14Root_t *const *clips;
+    const c1anm14Metadata_t *const *meta;
+} CDPEntityCatalog;
+typedef struct {
+    unsigned clip, root, token;
+    float origin[3], angles[3], current[3], facing[3];
+} CDPNormalStart;
+
+static void CDPCancel(c1afl14State_t *f) {
+    f->token=0; f->cursor=-1; f->descendant=0;
+}
+static int CDPValidTree(const CDPEntityCatalog *c, const CDPEntityScripted *s) {
+    unsigned i;
+    if (!c || !s || !c->id || c->id>65535 || c->count<2 || c->count>32 ||
+        !c->clips || !c->meta || s->present>1 ||
+        !C1AGT14_Valid(c->def,s->nodes,c->count)) return 0;
+    for (i=0;i<c->count;i++) {
+        const c1afl14State_t *f=s->flags+i;
+        if (c->def[i].flags || (i && c->def[i].parent>=i) || f->descendant ||
+            f->cursor< -1 || (!f->token && f->cursor!=-1)) return 0;
+        if (f->token && (c->def[i].children || !C1AGM14_Valid(c->meta[i]) ||
+                         f->cursor>=(int)c->meta[i]->count)) return 0;
+    }
+    return 1;
+}
+static int CDPSelectLeaf(const CDPEntityCatalog *c, CDPEntityScripted *s, unsigned i,
+                      unsigned token, int restart) {
+    const c1anm14Metadata_t *m=c->meta[i];
+    unsigned p,cursor;
+    if (!C1AGM14_Valid(m) || !c->clips[i] || m->loop!=(c->clips[i]->flags&1u)) return 0;
+    for (p=i;p;) {
+        p=c->def[p].parent;
+        if (s->nodes[p].goalWeight==0) CDPCancel(s->flags+p);
+    }
+    if (!C1AGT14_SetAnim(c->def,s->nodes,c->count,i,1,.2f,1,restart)) return 0;
+    CDPCancel(s->flags+i);
+    if (!token) return 1;
+    cursor=C1ANC14_Cursor(m->notes,m->count,s->nodes[i].phase);
+    if (cursor>=m->count) return 0;
+    s->flags[i].token=(uint16_t)token;
+    if (s->nodes[i].phase!=1) s->flags[i].cursor=(int16_t)cursor;
+    return 1;
+}
+static int CDPNormalConstruct(const CDPEntityCatalog *c, CDPEntityScripted *s, const CDPNormalStart *a) {
+    CDPEntityScripted next;
+    unsigned i,leaf,root;
+    c1arc14Node_t node={0};
+    c1arc14Result_t sample;
+    if (!a || !a->token || a->token>65535 || !CDPValidTree(c,s) ||
+        a->clip>>16!=c->id || a->root>>16!=c->id) return 0;
+    leaf=a->clip&65535; root=a->root&65535;
+    if (!leaf || leaf>=c->count || root>=c->count || c->def[leaf].children ||
+        !c->def[root].children || !C1AGT14_Descendant(c->def,leaf,root) ||
+        !c->clips[leaf]) return 0;
+    next=*s;
+    if (!C1ASR14_NormalBasis(&next.record,a->clip,a->root,a->origin,a->angles)) return 0;
+    /* Native parent before child. Independent siblings have no shared
+     * descendant in the validated hierarchy. Keep the requested root. */
+    for (i=root+1;i<c->count;i++) if (C1AGT14_Descendant(c->def,i,root)) {
+        if (!C1ATL14_ClearGoal(next.nodes+i,.2f,C1AGT14_Active(c->def,next.nodes,c->count,i))) return 0;
+        CDPCancel(next.flags+i);
+    }
+    if (!CDPSelectLeaf(c,&next,leaf,a->token,!(c->clips[leaf]->flags&1))) return 0;
+    node.ordinal=leaf; node.parent=-1; node.runtime_present=1;
+    node.goalWeight=next.nodes[leaf].goalWeight;
+    node.currentWeight=next.nodes[leaf].currentWeight;
+    node.phase=next.nodes[leaf].phase;
+    if (!C1ARC14_Current(c->clips+leaf,1,&node,1,0,&sample) ||
+        !C1ASR14_StartCorrection(&next.record,sample.q2,sample.translation,a->current,a->facing)) return 0;
+    next.present=1;
+    *s=next;
+    return 1;
+}
+static int CDPNormalStop(const CDPEntityCatalog *c, CDPEntityScripted *s) {
+    CDPEntityScripted next;
+    unsigned leaf;
+    if (!CDPValidTree(c,s)) return 0;
+    if (!s->present) return 1;
+    leaf=s->record.clip&65535;
+    if (s->record.clip>>16!=c->id || !leaf || leaf>=c->count || c->def[leaf].children) return 0;
+    next=*s;
+    if (!CDPSelectLeaf(c,&next,leaf,0,0)) return 0;
+    next.present=0;
+    *s=next;
+    return 1;
+}
+
+/* Immutable compiled order and winning VFS resources. Shared within one
+ * allocation epoch and runtime definition. No mutable playback here. */
+struct cdAssets_s {
+    cdAssets_t *next;
+    uint64_t epoch;
+    cod1PlaySpace_t space;
+    cod1PlayLayout_t layout;
+    c1agt14Definition_t def[32];
+    c1agf14Topology_t topology;
+    float hz[32];
+    const c1ar14Root_t *clips[32];
+    const c1ab14Clip_t *body[32];
+    const c1anm14Metadata_t *meta[32];
+    unsigned refs;
+};
+static cdAssets_t *cdAssetList;
+static int cdPlayBusy;
+static uint64_t cdPlaySerial;
+
+static void CDPA_Dispose(cdAssets_t *a) {
+    unsigned i;
+    for (i=0;i<a->space.nodes;++i) {
+        C1AB14_Free((c1ab14Clip_t *)a->body[i]);
+        if (a->clips[i]) C1AR14_Free((c1ar14Root_t *)a->clips[i]);
+        if (a->meta[i]) Z_Free((void *)a->meta[i]);
+    }
+    Z_Free(a);
+}
+static void CDPA_Release(cdAssets_t *a) {
+    cdAssets_t **link;
+    if (!a || --a->refs) return;
+    for (link=&cdAssetList;*link;link=&(*link)->next) if (*link==a) {
+        *link=a->next;
+        CDPA_Dispose(a);
+        return;
+    }
+}
+static cdTree_t *CDPA_Find(const cod1PlayRequest_t *q,cdScriptSpace_t *space) {
+    cdTree_t *tree;
+    const cdTreeSlot_t *s;
+    sharedEntity_t *ent;
+    space->runtime=q->space.runtime;space->program=q->space.program;
+    space->catalog=q->space.catalog;space->index=q->space.index;
+    tree=CDP_Current(&q->key,q->topology,q->revision,q->space.definition,
+        q->space.nodes,q->gameTime,space);
+    if (!tree || (tree->playback ? tree->playback->cursor : 0)!=q->cursor) return NULL;
+    s=cdTrees+q->key.slot;
+    ent=s->script;
+    if (ent->r.bmodel || ent->r.contents || ent->s.solid ||
+        ent->s.eType!=ET_GENERAL || ent->s.density!=COD1_SCRIPT_MODEL_NET_MARKER ||
+        (ent->r.svFlags&(SVF_BOT|SVF_CASTAI)) || cod1SpatialActors[q->key.slot].active ||
+        !CD_QueryResourcesValid(s->server.model)) return NULL;
+    return tree;
+}
+static int CDPA_Still(const cod1PlayRequest_t *q,uint64_t mutation,uint64_t frame) {
+    cdScriptSpace_t space;
+    return mutation==cod1DObjMutation && frame==SV_Cod1DObjFrameWorkCurrent().generation &&
+        CDPA_Find(q,&space)!=NULL;
+}
+static int CDPA_Decode(cdAssets_t *a,unsigned i,const cod1PlayRequest_t *q,uint64_t mutation,uint64_t frame) {
+    char path[80];
+    void *bytes=NULL;
+    int n,ok;
+    c1ar14Root_t *clip=NULL;
+    c1ab14Clip_t *body=NULL;
+    c1anm14Metadata_t *meta;
+    strcpy(path,"xanim/");
+    strcat(path,a->layout.row[i].name);
+    n=FS_ReadFile(path,&bytes);
+    ok=n>0 && n<=C1AR14_CLIP_LIMIT && bytes && CDPA_Still(q,mutation,frame) &&
+        C1AR14_Decode(bytes,(size_t)n,&clip);
+    /* Keep the same winning bytes. Absent channels deny a fresh pose,
+     * without weakening or narrowing existing clock-only admission. */
+    if (ok && C1AB14_DecodeBody(bytes,(size_t)n,clip,&body)) a->body[i]=body;
+    if (bytes) FS_FreeFile(bytes);
+    if (!ok) return 0;
+    a->clips[i]=clip;
+    if (!CDPA_Still(q,mutation,frame)) return 0;
+    meta=Z_Malloc(sizeof(*meta));
+    if (!meta) return 0;
+    a->meta[i]=meta;
+    if (!C1AGM14_Build(clip,meta)) return 0;
+    a->hz[i]=meta->frequency;
+    return 1;
+}
+static int CDPA_Load(cdTree_t *tree,const cod1PlayRequest_t *q,const cod1PlayLayout_t *input,uint64_t frame) {
+    uint64_t mutation=cod1DObjMutation;
+    cdAssets_t *a;
+    unsigned i,order[32],count=q->space.nodes;
+    if (!input || count<2 || count>32) return 0;
+    for (a=cdAssetList;a;a=a->next) {
+        if (a->epoch!=q->key.epoch || memcmp(&a->space,&q->space,sizeof(q->space))) continue;
+        if (memcmp(&a->layout,input,count*sizeof(input->row[0]))) return 0;
+        if (tree->assets) return tree->assets==a;
+        if (a->refs==UINT_MAX) return 0;
+        ++a->refs;
+        tree->assets=a;
+        return 1;
+    }
+    if (tree->assets) return 0;
+    a=Z_Malloc(sizeof(*a));
+    if (!a) return 0;
+    memset(a,0,sizeof(*a));
+    a->space=q->space;
+    a->epoch=q->key.epoch;
+    memcpy(&a->layout,input,count*sizeof(input->row[0]));
+    for (i=0;i<count;++i) {
+        const cod1PlayRow_t *row=&a->layout.row[i];
+        if ((i && row->parent>=i) || (!i && (row->parent || !row->children)) ||
+            row->children>=count || (row->children ? row->name[0]!=0 : !CD_Path(row->name,sizeof(row->name)))) goto fail;
+        a->def[i].parent=row->parent;
+        a->def[i].children=row->children;
+        order[i]=i;
+    }
+    if (!C1AGF14_Build(a->def,count,order,&a->topology)) goto fail;
+    for (i=1;i<count;++i) if (!a->def[i].children && !CDPA_Decode(a,i,q,mutation,frame)) goto fail;
+    if (!CDPA_Still(q,mutation,frame) || tree->assets) goto fail;
+    a->refs=1;a->next=cdAssetList;cdAssetList=a;
+    tree->assets=a;
+    return 1;
+fail:
+    CDPA_Dispose(a);
+    return 0;
+}
+/* No file or VM calls after resource admission. Local working state is
+ * disposable until the whole operation, including event extraction, fits. */
+static int CDPA_Command(cdTree_t *tree,const cod1PlayRequest_t *q,cdScriptSpace_t *space,
+                        cod1PlayResult_t *result) {
+    cdAssets_t *a=tree->assets;
+    cdScriptNodes_t state;
+    CDPEntityCatalog c={a->def,q->space.nodes,q->space.index,a->clips,a->meta};
+    CDPEntityScripted op={0};
+    CDPNormalStart start={0};
+    int begin=q->operation==COD1_PLAY_START;
+    CDP_Read(tree,&state);
+    memcpy(op.nodes,state.nodes,sizeof(state.nodes));
+    memcpy(op.flags,state.flags,sizeof(state.flags));
+    if (begin) {
+        start.clip=q->clip;start.root=q->root;
+        start.token=CDP_Token(tree,q->notify);
+        memcpy(start.origin,q->origin,12);memcpy(start.angles,q->angles,12);
+        memcpy(start.current,q->current,12);memcpy(start.facing,q->facing,12);
+        if (!CDPNormalConstruct(&c,&op,&start)) return 0;
+    } else {
+        if (!tree->playback) {
+            unsigned leaf=q->clip&65535;
+            if (!leaf || q->cursor || tree->inheritedClip!=q->clip || leaf>=c.count ||
+                c.def[leaf].children || !CDPValidTree(&c,&op) ||
+                !CDPSelectLeaf(&c,&op,leaf,0,0))return 0;
+        } else {
+            if (!q->clip || q->clip!=tree->playback->activeClip) return 0;
+            op.present=1;op.record.clip=q->clip;
+            if (!CDPNormalStop(&c,&op)) return 0;
+        }
+    }
+    memcpy(state.nodes,op.nodes,sizeof(state.nodes));
+    memcpy(state.flags,op.flags,sizeof(state.flags));
+    if (!CDP_Commit(tree,space,&state,start.token,begin?q->notify:NULL)) return 0;
+    tree->inheritedClip=0;
+    tree->playback->activeClip=begin?q->clip:0;
+    if (begin) {
+        tree->playback->startTime=q->gameTime;
+        memcpy(result->record,&op.record,sizeof(op.record));
+    }
+    return 1;
+}
+
+static int CDPA_Clock(cdTree_t *tree,const cod1PlayRequest_t *q,cdScriptSpace_t *space,
+                      cod1PlayResult_t *result,cod1PlayBatch_t *batch) {
+    cdPlayback_t *p=tree->playback;
+    cdAssets_t *a=tree->assets;
+    cdScriptNodes_t stage;
+    c1agc14Step_t out;
+    unsigned i;
+    if (!p) return 0;
+    if (q->operation==COD1_PLAY_PREPARE) {
+        if (p->pending || (p->prepared && q->gameTime<=p->prepareTime) ||
+            (p->stepped && q->gameTime<=p->time)) return 0;
+        CDP_Read(tree,&stage);
+        for (i=0;i<tree->nodes;++i) {
+            stage.nodes[i].oldPhase=stage.nodes[i].phase;
+            stage.nodes[i].oldCycle=stage.nodes[i].cycle;
+            if (!C1ATL14_AdvanceWeight(stage.nodes+i,.05f)) return 0;
+        }
+        if (!CDP_Commit(tree,space,&stage,0,NULL)) return 0;
+        p->prepareTime=q->gameTime;p->prepared=1;
+        return 1;
+    }
+    if (!batch) return 0;
+    if (q->operation==COD1_PLAY_STEP) {
+        /* A tree first created during current inside stage 3 has not
+         * visited stage 2. Never prepare it implicitly on first Step. */
+        if (p->pending || (p->stepped && q->gameTime<=p->time) ||
+            ((p->prepared || p->stepped) && (!p->prepared || q->gameTime!=p->prepareTime))) return 0;
+    } else if (!p->pending || q->gameTime!=p->time) return 0;
+    CDP_Read(tree,&stage);
+    if (!C1AGC14_AdvanceDisposable(a->def,stage.nodes,stage.flags,&a->topology,
+            a->meta,a->hz,.05f,1,1,&out) || out.count>COD1_PLAYBACK_EVENTS) return 0;
+    for (i=0;i<out.count;++i) {
+        const c1agc14Event_t *e=&out.event[i];
+        if (e->node>=tree->nodes || !e->notify || e->notify>tree->nodes ||
+            !p->names[e->notify-1] || stage.flags[e->node].token!=e->notify) return 0;
+        if (e->leaf && (e->leaf>=tree->nodes || !e->payload || !a->meta[e->leaf] ||
+            e->payload>a->meta[e->leaf]->count)) return 0;
+    }
+    if (!CDP_Commit(tree,space,&stage,0,NULL)) return 0;
+    p->pending=out.resume;p->time=q->gameTime;p->stepped=1;
+    result->used=out.usedDt;result->count=out.count;result->resume=out.resume;
+    for (i=0;i<out.count;++i) {
+        const c1agc14Event_t *e=&out.event[i];
+        cod1PlayEvent_t *item=batch->events+i;
+        item->node=e->node;
+        strcpy(item->name,p->names[e->notify-1]);
+        strcpy(item->payload,e->leaf?a->meta[e->leaf]->payload[e->payload-1]:"end");
+    }
+    return 1;
+}
+
+#include "sv_cod1_play_sample.inc"
+
+int SV_Cod1DObjPlayback(const cod1PlayRequest_t *input,const cod1PlayLayout_t *layout,
+                        cod1PlayResult_t *out,cod1PlayBatch_t *batch) {
+    cod1PlayRequest_t q;
+    cod1PlayResult_t result={0};
+    cdScriptSpace_t space;
+    cdTree_t *tree;
+    int ok;
+    if (cdPlayBusy) return COD1_DOBJ_UNAVAILABLE;
+    if (!input || !out || CD_ExportOverlap(input,sizeof(*input),out,sizeof(*out)) ||
+        CD_ExportOverlap(layout,sizeof(*layout),out,sizeof(*out)) ||
+        CD_ExportOverlap(input,sizeof(*input),batch,sizeof(*batch)) ||
+        CD_ExportOverlap(batch,sizeof(*batch),out,sizeof(*out))) return COD1_DOBJ_INVALID;
+    q=*input;
+    if (q.version!=COD1_PLAYBACK_VERSION || q.bytes!=sizeof(q) || q.gameTime<0 ||
+        q.operation<COD1_PLAY_LOAD || q.operation>COD1_PLAY_SAMPLE ||
+        !!layout!=(q.operation==COD1_PLAY_LOAD) || !!batch!=(q.operation==COD1_PLAY_STEP || q.operation==COD1_PLAY_RESUME))
+        return COD1_DOBJ_INVALID;
+    tree=CDPA_Find(&q,&space);
+    if (!tree) return COD1_DOBJ_STALE;
+    result.frame=SV_Cod1DObjFrameWorkCurrent().generation;
+    result.version=q.version;result.bytes=sizeof(result);result.cursor=q.cursor;
+    if (q.operation==COD1_PLAY_SAMPLE) {
+        if (!CDPA_Sample(tree,&q,&result)) return COD1_DOBJ_STALE;
+    } else if (q.operation==COD1_PLAY_LOAD) {
+        cdPlayBusy=1;
+        ok=CDPA_Load(tree,&q,layout,result.frame);
+        cdPlayBusy=0;
+        if (!ok) return COD1_DOBJ_UNAVAILABLE;
+    } else {
+        if (!tree->assets || memcmp(&tree->assets->space,&q.space,sizeof(q.space))) return COD1_DOBJ_STALE;
+        if (cdPlaySerial==UINT64_MAX) return COD1_DOBJ_OVERFLOW;
+        ok=q.operation>=COD1_PLAY_PREPARE ? CDPA_Clock(tree,&q,&space,&result,batch) : CDPA_Command(tree,&q,&space,&result);
+        if (!ok) return COD1_DOBJ_INVALID;
+        result.cursor=tree->playback->cursor=++cdPlaySerial;
+    }
+    *out=result;
+    return COD1_DOBJ_OK;
+}
+
+/* Internal server read. Borrow the original topology and bind data.
+ * Do not reconstruct a second model or retain any caller-supplied pointer.
+ * No VM call, VFS read, animation command or world placement in this interval.
+ * A tree's old mappings and ready bits cannot migrate to a new association. */
+struct cdScriptPose_s {
+    uint64_t topology, revision, resource[C1DT_MAX_MODELS];
+    unsigned count;
+    c1DObjSingle_t views[C1DT_MAX_MODELS];
+    c1DObjBones_t bones;
+    c1ast14Bank_t bank;
+    unsigned char byNode[32];
+};
+
+/* Check the accumulated ranges separately from a missing name. */
+static int CDS_NamesValid(const c1dtTopology_t *top) {
+    unsigned i,offset=0;
+    if (!top || !top->modelCount || top->modelCount>C1DT_MAX_MODELS ||
+        !top->boneCount || top->boneCount>=C1DT_MAX_BONES) return 0;
+    for (i=0;i<top->modelCount;++i) {
+        const c1dtModel_t *m=top->models+i;
+        if (m->firstBone!=offset || !C1DT_ResourceValid(m->resource) ||
+            m->boneCount!=m->resource->skeleton.boneCount ||
+            m->boneCount>top->boneCount-offset) return 0;
+        offset+=m->boneCount;
+    }
+    return offset==top->boneCount;
+}
+static int CDS_Index(const c1dtTopology_t *top,const char *name) {
+    char lower[C1MR_NAME_MAX];
+    unsigned i;
+    if (!name || !*name) return -1;
+    for (i=0;i<sizeof(lower);++i) {
+        unsigned c=(unsigned char)name[i];
+        if (c>=128) return -1;
+        if (!c) {
+            int index;
+            lower[i]=0;
+            index=C1DT_FindBone(top,lower);
+            if (index<0 && CDS_NamesValid(top)) return COD1_DOBJ_TAG_ABSENT;
+            return index;
+        }
+        lower[i]=(char)(c>='A' && c<='Z'?c+32:c);
+    }
+    return -1;
+}
+
+/* ENGINE 478FC0: the last channel of a name maps to its first
+ * physical occurrence, scanning accepted models in order. Other
+ * channels keep the native sentinel. Tag lookup uses 476190 instead. */
+static int CDS_Map(const c1dtTopology_t *top,const c1ab14Clip_t *body,unsigned char *map) {
+    unsigned i,j,k;
+    unsigned char staged[128],used[128]={0};
+    if (!map || !CDS_NamesValid(top) ||
+        !body || body->magic!=C1AB14_MAGIC || !body->bones || body->bones>=128) return 0;
+    memset(staged,127,body->bones);
+    for (i=body->bones;i>0;--i) {
+        char lower[C1MR_NAME_MAX];
+        const char *name=body->bone[i-1].name;
+        for (j=0;j<sizeof(body->bone[0].name) && j<sizeof(lower);++j) {
+            unsigned c=(unsigned char)name[j];
+            if (c>=128) return 0;
+            lower[j]=(char)(c>='A' && c<='Z'?c+32:c);
+            if (!c) break;
+        }
+        if (!j || j==sizeof(body->bone[0].name) || j==sizeof(lower)) return 0;
+        for (k=0;k<top->modelCount;++k) {
+            const c1dtModel_t *model=top->models+k;
+            const c1mrSkeleton_t *s=&model->resource->skeleton;
+            for (j=0;j<model->boneCount;++j) {
+                unsigned bone;
+                if (strcmp(s->boneName[j],lower)) continue;
+                bone=model->firstBone+j;
+                if (!used[bone]) {
+                    used[bone]=1;
+                    staged[i-1]=(unsigned char)bone;
+                }
+                break;
+            }
+            if (j<model->boneCount) break;
+        }
+    }
+    memcpy(map,staged,body->bones);
+    return 1;
+}
+
+static int CDS_ActiveNodes(cdScriptPose_t *pose,const cdTree_t *tree,
+        c1ast14Node_t nodes[32],unsigned *count) {
+    const cdAssets_t *a=tree->assets;
+    const cdPlayback_t *play=tree->playback;
+    unsigned i,n=1;
+    unsigned char ordinal[32]={0};
+    nodes[0].ordinal=0;
+    nodes[0].parent=nodes[0].leaf=-1;
+    nodes[0].phase=0;
+    nodes[0].currentWeight=1;
+    ordinal[0]=1;
+    if (play) for (i=1;i<tree->nodes;++i) {
+        const c1atl14Node_t *src=&play->state.nodes[i];
+        unsigned parent=a->def[i].parent;
+        int leaf=-1;
+        if (parent>=i || !(src->currentWeight>=0 && src->currentWeight<=1)) return 0;
+        if (!ordinal[parent] || !src->currentWeight) continue;
+        if (!a->def[i].children) {
+            const c1ab14Clip_t *body=a->body[i];
+            if (!body) return 0;
+            if (!pose->byNode[i]) {
+                unsigned next=pose->bank.count;
+                if (next>=C1AST14_LEAVES ||
+                    !CDS_Map(pose->views[0].top,body,pose->bank.map[next])) return 0;
+                pose->bank.clip[next]=body;
+                pose->bank.count=next+1;
+                pose->byNode[i]=(unsigned char)(next+1);
+            }
+            leaf=(int)pose->byNode[i]-1;
+            if (pose->bank.clip[leaf]!=body) return 0;
+        }
+        ordinal[i]=(unsigned char)(n+1);
+        nodes[n].ordinal=i;
+        nodes[n].parent=ordinal[parent]-1;
+        nodes[n].leaf=leaf;
+        nodes[n].currentWeight=src->currentWeight;
+        nodes[n].phase=src->phase;
+        ++n;
+    }
+    *count=n;
+    return 1;
+}
+
+/* Borrow only for immediate internal use. Validate the VM owner in GAME.
+ * Before LOAD the caller must identify the exact selection, including an
+ * explicitly absent tree. An existing asset binding always requires the
+ * playback receipt, even with no active command or an already ready row. */
+static int CDS_ResolveTag(const cod1ScriptModelRequest_t *model,
+        uint64_t frame,const char *name,uint64_t definition,unsigned count,
+        const cod1PlayRequest_t *q,int want,const float **row) {
+    cdScriptSpace_t space;
+    cdTree_t *tree;
+    cdTreeSlot_t *slot;
+    cdScriptPose_t *pose;
+    const cod1DObjInstance_t *object;
+    const cod1DObjResourceEntry_t *entry;
+    sharedEntity_t *ent;
+    c1DObjBonePlan_t plan;
+    int index;
+    unsigned i;
+    if (!model || cod1DObjBuildBusy || cdPlayBusy || !frame ||
+        frame!=SV_Cod1DObjFrameWorkCurrent().generation ||
+        model->version!=COD1_TREE_API || model->bytes!=sizeof(*model) ||
+        !model->topology || !model->expected || !model->modelIndex || model->gameTime<0 ||
+        CD_ScriptEligible(model,&ent)!=COD1_DOBJ_OK) return -1;
+    slot=cdTrees+model->key.slot;
+    object=slot->server.model;
+    tree=slot->owner;
+    if (q) {
+        if (definition || count || !tree ||
+            q->version!=COD1_PLAYBACK_VERSION || q->bytes!=sizeof(*q) ||
+            !CS_KeyEqual(&model->key,&q->key) || model->topology!=q->topology ||
+            model->expected!=q->revision || model->gameTime!=q->gameTime ||
+            CDPA_Find(q,&space)!=tree || !tree->assets || !tree->assets->refs ||
+            tree->assets->epoch!=q->key.epoch ||
+            memcmp(&tree->assets->space,&q->space,sizeof(q->space))) return -1;
+    } else {
+        if (slot->script!=ent || slot->scriptIndex!=(int)model->modelIndex ||
+            !object || object!=cod1DObjInstances[model->key.slot] ||
+            slot->server.tree!=tree || !CD_QueryResourcesValid(object)) return -1;
+        if (tree) {
+            if (!definition || !count || count>32 || tree->definition!=definition ||
+                tree->nodes!=count || !CS_KeyEqual(&tree->key,&model->key) ||
+                tree->assets || tree->playback) return -1;
+        } else if (definition || count) return -1;
+    }
+    if (object->entity!=ent || !object->topology.modelCount ||
+        object->topology.modelCount>C1DT_MAX_MODELS) return -1;
+    entry=cod1DObjResources+object->resources[0].slot;
+    if (Q_stricmp(entry->path,model->path)) return -1;
+    index=CDS_Index(&object->topology,name);
+    if (index==COD1_DOBJ_TAG_ABSENT && want==-1) return index;
+    if (index<0 || (unsigned)index>=object->topology.boneCount) return -1;
+    if (want==-1) return index;
+    if (want!=index || !row) return -1;
+    pose=slot->pose;
+    if (pose && (pose->topology!=model->topology || pose->revision!=model->expected ||
+                 pose->bank.bones!=object->topology.boneCount || pose->count!=object->topology.modelCount)) return -1;
+    /* CD_QueryResourcesValid already checked all references and offsets.
+     * Also seal the raw bind arrays, even on a hit in the pose cache. */
+    for (i=0;i<object->topology.modelCount;++i) {
+        const cod1DObjResourceEntry_t *part=cod1DObjResources+object->resources[i].slot;
+        if (!part->scriptBind || !part->scriptDecoded) return -1;
+        if (pose && (pose->resource[i]!=part->identity ||
+            pose->views[i].top!=&object->topology || pose->views[i].bindQ!=part->scriptBind ||
+            pose->views[i].count!=object->topology.models[i].boneCount)) return -1;
+    }
+    if (!pose) {
+        pose=Z_Malloc(sizeof(*pose));
+        if (!pose) return -1;
+        memset(pose,0,sizeof(*pose));
+        pose->topology=model->topology;
+        pose->revision=model->expected;
+        pose->count=object->topology.modelCount;
+        pose->bank.bones=object->topology.boneCount;
+        for (i=0;i<pose->count;++i) {
+            const cod1DObjResourceEntry_t *part=cod1DObjResources+object->resources[i].slot;
+            pose->resource[i]=part->identity;
+            pose->views[i].top=&object->topology;
+            pose->views[i].bindQ=part->scriptBind;
+            pose->views[i].count=object->topology.models[i].boneCount;
+        }
+        slot->pose=pose;
+    }
+    if (frame!=pose->bones.generation &&
+        !C1DObjBonesResetViews(&pose->bones,pose->views,pose->count,frame)) return -1;
+    if (!C1DObjBoneReady(&pose->bones,(unsigned)index)) {
+        c1ab14Accumulator_t compact[128];
+        c1ast14Node_t nodes[32];
+        unsigned n=1;
+        if (!C1DObjPlanBone(&pose->bones,(unsigned)index,&plan) ||
+            (tree && tree->playback && !CDS_ActiveNodes(pose,tree,nodes,&n))) return -1;
+        if (n==1) memset(compact,0,plan.count*sizeof(*compact));
+        else if (!C1AST14_SampleBonesMode(&pose->bank,nodes,n,plan.lane,plan.count,compact,128,1))
+            return -1;
+        if (!C1DObjBuildBones(&pose->bones,&plan,compact)) return -1;
+    }
+    *row=pose->bones.pose.matrix[index];
+    return index;
+}
+
+int SV_Cod1DObjScriptTag(const cod1ScriptTagRequest_t *q,cod1ScriptTagResult_t *out) {
+    cod1ScriptTagResult_t result={0};
+    cod1PlayRequest_t receipt={0};
+    cod1PlaySpace_t empty={0};
+    const cod1ScriptModelRequest_t *m;
+    const cdTree_t *tree;
+    const float *row=NULL;
+    uint64_t frame=SV_Cod1DObjFrameWorkCurrent().generation;
+    unsigned i;
+    int loaded,index;
+    if (!q || !out || CD_ExportOverlap(q,sizeof(*q),out,sizeof(*out)) ||
+        q->version!=COD1_SCRIPT_TAG_API || q->bytes!=sizeof(*q) ||
+        q->expectedIndex< -1 || q->expectedIndex>=128 ||
+        !q->name[0] || !memchr(q->name,0,sizeof(q->name))) return COD1_DOBJ_INVALID;
+    if (!frame || cdPlayBusy || cod1DObjBuildBusy) return COD1_DOBJ_UNAVAILABLE;
+    m=&q->model;
+    if (m->key.slot>=MAX_GENTITIES) return COD1_DOBJ_INVALID;
+    tree=cdTrees[m->key.slot].owner;
+    loaded=tree && tree->assets;
+    if (tree) {
+        if (!q->space.runtime || !q->space.program || !q->space.catalog ||
+            !q->space.index || q->space.index>65535 ||
+            !q->space.definition || !q->space.nodes) return COD1_DOBJ_STALE;
+    } else if (memcmp(&empty,&q->space,sizeof(empty))) return COD1_DOBJ_STALE;
+    if (loaded) {
+        receipt.version=COD1_PLAYBACK_VERSION;receipt.bytes=sizeof(receipt);
+        receipt.key=m->key;receipt.topology=m->topology;receipt.revision=m->expected;
+        receipt.gameTime=m->gameTime;receipt.space=q->space;receipt.cursor=q->cursor;
+    } else if (q->cursor) return COD1_DOBJ_STALE;
+    index=CDS_ResolveTag(m,frame,q->name,loaded?0:q->space.definition,
+        loaded?0:q->space.nodes,loaded?&receipt:NULL,q->expectedIndex,&row);
+    if ((index<0 && index!=COD1_DOBJ_TAG_ABSENT) ||
+        frame!=SV_Cod1DObjFrameWorkCurrent().generation)
+        return COD1_DOBJ_STALE;
+    result.version=q->version;result.bytes=sizeof(result);result.frame=frame;
+    result.topology=m->topology;result.revision=m->expected;
+    if (index==COD1_DOBJ_TAG_ABSENT) {
+        result.index=-1;
+        *out=result;
+        return COD1_DOBJ_TAG_ABSENT;
+    }
+    result.index=index;
+    if (row) {
+        for (i=0;i<4;i++) memcpy(result.matrix[i],row+4*i,3*sizeof(float));
+        result.hasMatrix=1;
+    }
+    *out=result;
+    return COD1_DOBJ_OK;
+}

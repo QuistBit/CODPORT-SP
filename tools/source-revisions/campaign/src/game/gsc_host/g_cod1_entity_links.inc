@@ -1,0 +1,428 @@
+/* Separate generation-owned native structural topology. No RTCW tagParent,
+ * raw native pointer/flags or Actor bootstrap certificate is manufactured. */
+#include "../bg_cod1_entity_link_math.h"
+typedef struct {GscEntityRef owner,parent;uint32_t next;float local[12];int named,brushIndex;} C1EntityLink;
+/* Owned by the same edge as local[]. Keep the name out of the hot
+ * entity snapshot. A reused model index cannot renew this binding. */
+typedef struct {
+    GscTreeModel model;
+    int index;
+    char name[128];
+} C1LinkTag;
+static C1LinkTag cod1LinkTags[MAX_GENTITIES];
+
+static int EntityLinkModelCurrent(const GscEntityRef *parent,const C1LinkTag *tag) {
+    const GscTreeModel *current;
+    if(!parent || parent->slot>=MAX_GENTITIES || !tag->name[0])return 0;
+    current=&scriptModelThreads[parent->slot].tree;
+    return G_Cod1ScriptTreeCurrent(parent,current) && !memcmp(current,&tag->model,sizeof(*current));
+}
+
+static int EntityLinkLookup(const GscEntityLinkRequest *q,C1LinkTag *tag) {
+    const GscTreeModel *model;
+    cod1ScriptTagResult_t lookup;
+    if(q->parent.slot>=MAX_GENTITIES || !G_Cod1ScriptFrameEntered())return 0;
+    model=&scriptModelThreads[q->parent.slot].tree;
+    if(!G_Cod1ScriptTag(&q->parent,model,q->tag,-1,&lookup))return 0;
+    tag->model=*model;
+    tag->index=lookup.index;
+    strcpy(tag->name,q->tag);
+    return 1;
+}
+
+/* E0435 lookup can precede the first pose. A bound row is always
+ * sampled against the current physical entry and the live parent pose. */
+static int EntityLinkParentFrame(const GscEntityRef *child,const GscEntityRef *parent,
+        const C1LinkTag *tag,uint64_t turn,float frame[12]) {
+    cod1ScriptTagResult_t row;
+    const gentity_t *p;
+    const GscTreeModel *model;
+    float origin[3],angles[3];
+    if(!G_Cod1EntitySameAllocation(parent) || !G_Cod1EntitySameAllocation(child))return 0;
+    p=g_entities+parent->slot;
+    if(!tag)return C1EL_Parent(p->r.currentOrigin,p->r.currentAngles,0,NULL,frame);
+    if(!EntityLinkModelCurrent(parent,tag))return 0;
+    model=&scriptModelThreads[parent->slot].tree;
+    memcpy(origin,p->r.currentOrigin,sizeof(origin));
+    memcpy(angles,p->r.currentAngles,sizeof(angles));
+    if(!ScriptTagRead(parent,model,tag->name,tag->index,&row,child,turn) ||
+       !G_Cod1EntitySameAllocation(child) || !G_Cod1EntitySameAllocation(parent) ||
+       !EntityLinkModelCurrent(parent,tag) || memcmp(origin,p->r.currentOrigin,sizeof(origin)) ||
+       memcmp(angles,p->r.currentAngles,sizeof(angles)))return 0;
+    return C1EL_Parent(origin,angles,1,row.matrix,frame);
+}
+static uint64_t cod1PlayerBinding[MAX_CLIENTS];
+static C1EntityLink cod1EntityLinks[MAX_GENTITIES];
+static GscEntityRef cod1EntityLinkParents[MAX_GENTITIES];
+static uint32_t cod1EntityLinkHeads[MAX_GENTITIES];
+static int cod1EntityLinkBusy,cod1EntityLinkCancelled;
+/* Map-local visit state. The outer cursor and the owner of the synchronous
+ * callback can differ. Only the direct parent is considered for each cursor. */
+typedef struct {
+    int frame;
+    uint32_t generation;
+    int vacant;
+} EntityVisit;
+static EntityVisit entityVisits[MAX_GENTITIES];
+
+static void EntityVisitBorn(const GscEntityRef *previous) {
+    EntityVisit *v=&entityVisits[previous->slot];
+    if (v->vacant && v->frame==level.framenum && v->generation==previous->generation &&
+        previous->epoch==cod1EntityEpoch) {
+        /* A parent removed the cursor allocation and its empty turn already
+         * elapsed. Bind this one mark to the first actual birth on that turn. */
+        v->generation=cod1EntityGeneration[previous->slot];
+    }
+    v->vacant=0;
+}
+
+static void EntityVisitOne(int slot,void (*visit)(int,gentity_t *)) {
+    EntityVisit *v=&entityVisits[slot];
+    uint32_t generation=cod1EntityGeneration[slot];
+    gentity_t *ent=&g_entities[slot];
+    if (ent->inuse && generation && v->frame==level.framenum && v->generation==generation && !v->vacant)
+        return;
+    v->frame=level.framenum;
+    v->generation=generation;
+    v->vacant=!ent->inuse;
+    if (!v->vacant) visit(slot,ent);
+}
+
+int G_Cod1EntityFrameSlot(int slot,void (*visit)(int,gentity_t *)) {
+    const C1EntityLink *edge;
+    uint64_t epoch;
+    int frame,now;
+    if (!visit || (unsigned)slot>=MAX_GENTITIES || slot>=level.num_entities ||
+        !g_entities[slot].inuse) return 0;
+    if (!cod1EntityReady) {
+        visit(slot,&g_entities[slot]);
+        return 1;
+    }
+    epoch=cod1EntityEpoch;
+    frame=level.framenum;
+    now=level.time;
+    edge=&cod1EntityLinks[slot];
+    if (edge->parent.epoch) {
+        if (edge->owner.slot!=(uint32_t)slot || edge->parent.slot==(uint32_t)slot ||
+            !G_Cod1EntitySameAllocation(&edge->owner) ||
+            !G_Cod1EntitySameAllocation(&edge->parent)) return 0;
+        EntityVisitOne((int)edge->parent.slot,visit);
+        /* No borrowed link or old child identity crosses this callback. */
+        if (!cod1EntityReady || cod1EntityEpoch!=epoch || level.framenum!=frame ||
+            level.time!=now || slot>=level.num_entities || level.restarted) return 0;
+        if (g_entities[slot].inuse) {
+            GscEntityRef current;
+            if (!G_Cod1EntityCapture(&g_entities[slot],&current)) return 0;
+        }
+    }
+    EntityVisitOne(slot,visit);
+    return cod1EntityReady && cod1EntityEpoch==epoch && level.framenum==frame && level.time==now;
+}
+static int EntityLinkPrivate(const void*p,size_t n){return
+ ActorOverlap(p,n,cod1PlayerBinding,sizeof(cod1PlayerBinding))||
+ ActorOverlap(p,n,cod1LinkTags,sizeof(cod1LinkTags))||
+ ActorOverlap(p,n,entityVisits,sizeof(entityVisits))||
+ ActorOverlap(p,n,cod1EntityLinks,sizeof(cod1EntityLinks))||ActorOverlap(p,n,cod1EntityLinkParents,sizeof(cod1EntityLinkParents))||ActorOverlap(p,n,cod1EntityLinkHeads,sizeof(cod1EntityLinkHeads))||
+ ActorOverlap(p,n,&cod1EntityLinkBusy,sizeof(cod1EntityLinkBusy))||ActorOverlap(p,n,&cod1EntityLinkCancelled,sizeof(cod1EntityLinkCancelled))||ActorOverlap(p,n,G_Cod1EntityLinkHost(),sizeof(GscEntityLinkHost));}
+static int EntityLinkSame(const GscEntityRef*a,const GscEntityRef*b){return a->epoch==b->epoch&&a->slot==b->slot&&a->generation==b->generation;}
+static int EntityLinkOwner(const GscEntityRef*r){return r&&r->slot<MAX_GENTITIES&&EntityLinkSame(r,&cod1EntityLinks[r->slot].owner);}
+static int ScriptMotionParent(const GscEntityRef *r){return EntityLinkOwner(r) && cod1EntityLinks[r->slot].parent.epoch!=0;}
+static int EntityLinkMap(void){return cod1EntityReady&&!level.spawning&&!level.restarted&&level.time>=0&&ActorMapAvailable();}
+/* GAME 397B0 installs an inline solid and shares the 39640 mover
+ * eligibility bit with the other script mover constructors. Only the
+ * real brush constructor may record the allocation and inline index. */
+void G_Cod1EntityLinkBrushBorn(const GscEntityRef *r){
+    const gentity_t *e;
+    C1EntityLink *edge;
+    if(!r || r->slot<MAX_CLIENTS || r->slot>=ENTITYNUM_WORLD ||
+       !G_Cod1EntitySameAllocation(r) || EntityLinkOwner(r))return;
+    e=g_entities+r->slot;
+    if(!e->classname || strcmp(e->classname,"script_brushmodel") || e->client ||
+       e->s.eType!=ET_MOVER || !e->r.bmodel || !e->r.linked ||
+       e->r.contents!=CONTENTS_SOLID || !EntityControlInlineModel(e))return;
+    edge=cod1EntityLinks+r->slot;
+    memset(edge,0,sizeof(*edge));
+    edge->owner=*r;edge->brushIndex=e->s.modelindex;
+}
+static int EntityLinkBrushCurrent(const GscEntityRef *r,const gentity_t *e){
+    const C1EntityLink *edge=cod1EntityLinks+r->slot;
+    if(e->s.modelindex!=edge->brushIndex || !ScriptBrushThreadCurrent(r,r->generation) ||
+       e->tagParent || e->tagName || e->neverFree || e->teamchain || e->teammaster ||
+       (e->flags&FL_TEAMSLAVE) || e->client || (e->r.svFlags&(SVF_BOT|SVF_CASTAI)))return 0;
+    return e->s.solid==SOLID_BMODEL ||
+        (!e->r.contents && !e->s.solid && !e->clipmask && G_Cod1ScriptBrushNonsolidOwned(r));
+}
+static int EntityLinkCapable(const GscEntityRef*r){const gentity_t*e;
+ if(!EntityLinkMap()||!EntityLinkOwner(r)||!G_Cod1EntitySameAllocation(r))return 0;e=g_entities+r->slot;
+ if(r->slot<MAX_CLIENTS)return G_Cod1PlayerLinkReady(r);
+ if(e->s.eType==ET_ITEM)return ScriptItemBody(r);
+ if(cod1EntityLinks[r->slot].brushIndex)return EntityLinkBrushCurrent(r,e);
+ return e->classname&&!strcmp(e->classname,"script_origin")&&!e->client&&!e->r.contents&&!e->r.bmodel&&e->s.eType==ET_GENERAL&&!e->tagParent&&!e->tagName&&!e->neverFree&&!e->teamchain&&!e->teammaster;
+}
+static void EntityLinkPose(gentity_t*e,const float*o,const float*a,int interpolated){
+ vec3_t origin,angles;memcpy(origin,o,12);memcpy(angles,a,12);G_SetOrigin(e,origin);G_SetAngle(e,angles);memcpy(e->s.origin,o,12);memcpy(e->s.angles,a,12);
+ if(interpolated){e->s.pos.trType=TR_INTERPOLATE;e->s.apos.trType=TR_INTERPOLATE;}
+}
+static int EntityLinkDetach(const GscEntityRef*r,int preserve){
+ C1EntityLink*l;uint32_t*cursor,n;int limit=0;gentity_t*e;
+ if(!EntityLinkOwner(r))return 1;l=cod1EntityLinks+r->slot;if(!l->parent.epoch)return 1;
+ if(l->parent.slot>=MAX_GENTITIES||!EntityLinkSame(&l->parent,cod1EntityLinkParents+l->parent.slot))return 0;
+ cursor=cod1EntityLinkHeads+l->parent.slot;
+ while((n=*cursor)!=r->slot+1){if(!n||n>MAX_GENTITIES||++limit>MAX_GENTITIES)return 0;cursor=&cod1EntityLinks[n-1].next;}
+ *cursor=l->next;
+ if(preserve&&G_Cod1EntitySameAllocation(r)){e=g_entities+r->slot;EntityLinkPose(e,e->r.currentOrigin,e->r.currentAngles,0);}
+ if(l->named){memset(cod1LinkTags+r->slot,0,sizeof(C1LinkTag));l->named=0;}
+ memset(&l->parent,0,sizeof(l->parent));l->next=0;memset(l->local,0,sizeof(l->local));return 1;
+}
+static int EntityLinksRetire(const GscEntityRef*r,int born){
+ uint32_t n;int limit=0;GscEntityRef child;
+ if(!r||r->slot>=MAX_GENTITIES)return 0;
+ if(EntityLinkOwner(r)&&!EntityLinkDetach(r,!born))return 0;
+ if(EntityLinkSame(r,cod1EntityLinkParents+r->slot)){
+  while((n=cod1EntityLinkHeads[r->slot])!=0){if(n>MAX_GENTITIES||++limit>MAX_GENTITIES)return 0;child=cod1EntityLinks[n-1].owner;if(!child.epoch||!EntityLinkDetach(&child,1))return 0;}
+  memset(cod1EntityLinkParents+r->slot,0,sizeof(*cod1EntityLinkParents));
+ }
+ if(EntityLinkOwner(r))memset(cod1EntityLinks+r->slot,0,sizeof(*cod1EntityLinks));return 1;
+}
+static void EntityLinksReset(void){
+ memset(cod1LinkTags,0,sizeof(cod1LinkTags));
+ memset(entityVisits,0,sizeof(entityVisits));
+ memset(cod1EntityLinks,0,sizeof(cod1EntityLinks));memset(cod1EntityLinkParents,0,sizeof(cod1EntityLinkParents));memset(cod1EntityLinkHeads,0,sizeof(cod1EntityLinkHeads));
+ if(cod1EntityLinkBusy)cod1EntityLinkCancelled=1;else cod1EntityLinkCancelled=0;
+}
+void G_Cod1EntityLinkOriginBorn(const GscEntityRef*r){
+ /* Called only by the actual script_origin initializer after its real link
+  * and allocation check. This is constructor provenance, not classname inference. */
+ if(r&&G_Cod1EntitySameAllocation(r)&&r->slot<MAX_GENTITIES&&!EntityLinkOwner(r)){memset(cod1EntityLinks+r->slot,0,sizeof(*cod1EntityLinks));cod1EntityLinks[r->slot].owner=*r;}
+}
+int G_Cod1EntityLinksBeforeFree(const GscEntityRef*r){
+ if(cod1EntityLinkBusy&&(EntityLinkOwner(r)||(r&&r->slot<MAX_GENTITIES&&EntityLinkSame(r,cod1EntityLinkParents+r->slot))))cod1EntityLinkCancelled=1;
+ return EntityLinksRetire(r,0);
+}
+/* GAME 450C0 runs after DObj replacement and before entity publication.
+ * Only a confirmed missing name or a cleared model authorizes detach. */
+int G_Cod1ScriptRelink(const GscEntityRef *parent,const GscTreeModel *previous) {
+    ScriptModelThreadOwner *r;
+    GscTreeModel current;
+    uint32_t next;
+    unsigned limit=0;
+    int ok=0;
+    if(!parent || !previous || parent->slot>=MAX_GENTITIES)return 0;
+    next=cod1EntityLinkHeads[parent->slot];
+    if(!next)return 1;
+    if(cod1EntityLinkBusy){cod1EntityLinkCancelled=1;return 0;}
+    r=scriptModelThreads+parent->slot;
+    if(!EntityLinkSame(parent,cod1EntityLinkParents+parent->slot) ||
+       !G_Cod1ScriptFrameEntered() || !G_Cod1ScriptTreeCurrent(parent,&r->tree) ||
+       memcmp(&previous->key,&r->tree.key,sizeof(previous->key)) ||
+       r->tree.revision<=previous->revision)return 0;
+    current=r->tree;
+    cod1EntityLinkBusy=1;
+    cod1EntityLinkCancelled=0;
+    while(next){
+        C1EntityLink *edge;
+        C1LinkTag *tag;
+        GscEntityRef child;
+        cod1ScriptTagResult_t row;
+        int found=0;
+        if(next>MAX_GENTITIES || ++limit>MAX_GENTITIES)goto done;
+        edge=cod1EntityLinks+next-1;
+        child=edge->owner;
+        if(child.slot!=next-1 || !EntityLinkCapable(&child) ||
+           !EntityLinkSame(&edge->parent,parent))goto done;
+        next=edge->next;
+        if(!edge->named)continue;
+        tag=cod1LinkTags+child.slot;
+        if(!tag->name[0] || memcmp(&tag->model,previous,sizeof(*previous)))goto done;
+        if(current.topology){
+            C1LinkTag saved=*tag;
+            int missing=0;
+            found=ScriptTagQuery(parent,&r->tree,saved.name,-1,&row,NULL,0,&missing);
+            if((!found && !missing) || cod1EntityLinkCancelled ||
+               !EntityLinkCapable(&child) || !EntityLinkSame(&edge->parent,parent) ||
+               edge->next!=next || !edge->named || memcmp(tag,&saved,sizeof(saved)) ||
+               !EntityLinkSame(parent,cod1EntityLinkParents+parent->slot) ||
+               memcmp(&current,&r->tree,sizeof(current)))goto done;
+        }
+        if(found){
+            tag->model=current;
+            tag->index=row.index;
+        }else if(!EntityLinkDetach(&child,1))goto done;
+    }
+    ok=!cod1EntityLinkCancelled;
+done:
+    cod1EntityLinkBusy=0;
+    cod1EntityLinkCancelled=0;
+    if(!ok && !memcmp(&r->owner,parent,sizeof(*parent)) &&
+       !memcmp(&current,&r->tree,sizeof(current)))r->broken=1;
+    return ok;
+}
+void G_Cod1EntityLinkPlayerBorn(const GscEntityRef *r){
+    if(!r || r->slot>=MAX_CLIENTS || !G_Cod1PlayerLinkReady(r) ||
+       cod1EntityLinks[r->slot].owner.epoch)return;
+    cod1EntityLinks[r->slot].owner=*r;
+}
+int G_Cod1EntityLinkPlayerBound(const GscEntityRef *r){
+    return EntityLinkOwner(r) && r->slot<MAX_CLIENTS && cod1EntityLinks[r->slot].parent.epoch;
+}
+
+/* Same edge as a structural child. A player uses the physical tail,
+ * never the ordinary entity transform writer. Keep the edge busy until
+ * publication returns. A deleted child cannot receive the PS copy. */
+int G_Cod1EntityLinkPlayerVisit(const GscEntityRef *child,uint64_t turn,
+        int (*publish)(void *,const float *),void *context){
+    C1EntityLink before;
+    C1LinkTag *tag;
+    float frame[12],world[12],origin[3],angles[3];
+    const gentity_t *p;
+    int ok=0;
+    if(cod1EntityLinkBusy){cod1EntityLinkCancelled=1;return 0;}
+    if(!publish || !context || !turn || G_Cod1LinkReadStamp(child)!=turn ||
+       !G_Cod1EntityLinkPlayerBound(child) || !EntityLinkCapable(child))return 0;
+    before=cod1EntityLinks[child->slot];
+    if(!G_Cod1EntitySameAllocation(&before.parent))return 0;
+    p=g_entities+before.parent.slot;
+    tag=before.named?cod1LinkTags+child->slot:NULL;
+    memcpy(origin,p->r.currentOrigin,12);memcpy(angles,p->r.currentAngles,12);
+    cod1EntityLinkBusy=1;cod1EntityLinkCancelled=0;
+    if(!EntityLinkParentFrame(child,&before.parent,tag,turn,frame) ||
+       cod1EntityLinkCancelled || !EntityLinkCapable(child) ||
+       G_Cod1LinkReadStamp(child)!=turn ||
+       memcmp(&before,cod1EntityLinks+child->slot,sizeof(before)) ||
+       !C1EL_Multiply(before.local,frame,world) || !publish(context,world))goto done;
+    ok=!cod1EntityLinkCancelled && G_Cod1LinkReadStamp(child)==turn &&
+       EntityLinkCapable(child) && G_Cod1EntitySameAllocation(&before.parent) &&
+       !memcmp(&before,cod1EntityLinks+child->slot,sizeof(before)) &&
+       !memcmp(origin,p->r.currentOrigin,12) && !memcmp(angles,p->r.currentAngles,12) &&
+       (!tag || EntityLinkModelCurrent(&before.parent,tag));
+done:
+    cod1EntityLinkBusy=0;cod1EntityLinkCancelled=0;
+    return ok;
+}
+static int EntityLinkContext(const GscEntityLinkRequest*q,int(*current)(void*),void*ctx){return !cod1EntityLinkCancelled&&EntityLinkMap()&&q->now_ms==level.time&&current(ctx)==1&&!cod1EntityLinkCancelled&&EntityLinkMap()&&q->now_ms==level.time;}
+static int EntityLinkInvoke(void*u,const GscEntityLinkRequest*input,char*error,size_t cap,int(*current)(void*),void*ctx){
+ C1LinkTag tag={0};
+ GscEntityLinkRequest q;C1EntityLink*l;GscEntityRef parent;gentity_t childBefore,parentBefore;float frame[12],local[12],bindOrigin[3],feet=0;int ok=0,limit=0;(void)u;
+ if(!input||!current||!ActorGoalBuffers(input,sizeof(*input),NULL,0,error,cap))return 0;
+ if(cod1EntityLinkBusy){cod1EntityLinkCancelled=1;return 0;}q=*input;cod1EntityLinkBusy=1;cod1EntityLinkCancelled=0;
+ if(!EntityLinkContext(&q,current,ctx)||memcmp(input,&q,sizeof(q))||!EntityLinkCapable(&q.child))goto done;
+ if(q.operation==GSC_ENTITY_LINK_CHECK){ok=1;goto done;}
+ if(q.operation==GSC_ENTITY_UNLINK){ok=EntityLinkDetach(&q.child,1);goto done;}
+ if(q.operation!=GSC_ENTITY_LINK_ATTACH||!G_Cod1EntitySameAllocation(&q.parent)||q.parent.epoch!=q.child.epoch||!memchr(q.tag,0,sizeof(q.tag))||(q.explicit_offsets!=0&&q.explicit_offsets!=1))goto done;
+ /* The unlink prefix precedes tag errors. Lookup never loads a model. */
+ if(!EntityLinkDetach(&q.child,1))goto done;
+ if(q.tag[0]&&(!EntityLinkLookup(&q,&tag)||cod1EntityLinkCancelled||
+    !EntityLinkCapable(&q.child)||!G_Cod1EntitySameAllocation(&q.parent))){
+    EntityError(error,cap,"linkto requires a current parent tag");goto done;
+ }
+ parent=q.parent;
+ while(parent.epoch){if(EntityLinkSame(&parent,&q.child)||++limit>MAX_GENTITIES){EntityError(error,cap,"failed to link entity due to link cycle");goto done;}if(!EntityLinkOwner(&parent))break;parent=cod1EntityLinks[parent.slot].parent;}
+ childBefore=g_entities[q.child.slot];parentBefore=g_entities[q.parent.slot];
+ if(!q.explicit_offsets && q.child.slot<MAX_CLIENTS){
+    feet=childBefore.client->ps.mins[2];
+    memcpy(bindOrigin,childBefore.r.currentOrigin,12);
+    bindOrigin[2]+=feet;
+    if(!C1EL_Finite(bindOrigin,3))goto done;
+ }
+ if(!q.explicit_offsets && !EntityLinkParentFrame(&q.child,&q.parent,q.tag[0]?&tag:NULL,0,frame))goto done;
+ if(!C1EL_Bind(q.explicit_offsets?NULL:frame,q.explicit_offsets,
+     q.explicit_offsets?q.origin:(q.child.slot<MAX_CLIENTS?bindOrigin:childBefore.r.currentOrigin),
+     q.explicit_offsets?q.angles:childBefore.r.currentAngles,local,NULL))goto done;
+ if(!EntityLinkContext(&q,current,ctx)||memcmp(input,&q,sizeof(q))||!EntityLinkCapable(&q.child)||!G_Cod1EntitySameAllocation(&q.parent)||memcmp(&childBefore,g_entities+q.child.slot,sizeof(childBefore))||memcmp(&parentBefore,g_entities+q.parent.slot,sizeof(parentBefore)))goto done;
+ if(!q.explicit_offsets && q.child.slot<MAX_CLIENTS && childBefore.client->ps.mins[2]!=feet)goto done;
+ if(cod1EntityLinkHeads[q.parent.slot]&&!EntityLinkSame(&q.parent,cod1EntityLinkParents+q.parent.slot))goto done;
+ if(q.tag[0]&&(!G_Cod1ScriptFrameEntered()||!EntityLinkModelCurrent(&q.parent,&tag)))goto done;
+ if(q.child.slot<MAX_CLIENTS){
+    if(cod1PlayerBinding[q.child.slot]==UINT64_MAX)goto done;
+    ++cod1PlayerBinding[q.child.slot];
+ }
+ l=cod1EntityLinks+q.child.slot;
+ if(q.tag[0]){cod1LinkTags[q.child.slot]=tag;l->named=1;}
+ cod1EntityLinkParents[q.parent.slot]=q.parent;l->parent=q.parent;l->next=cod1EntityLinkHeads[q.parent.slot];memcpy(l->local,local,sizeof(local));cod1EntityLinkHeads[q.parent.slot]=q.child.slot+1;ok=1;
+done:cod1EntityLinkBusy=0;cod1EntityLinkCancelled=0;if(!ok&&error&&cap&&!error[0])EntityError(error,cap,"linkto requires a current child constructor, parent and clock with a supported transform");return ok;
+}
+const GscEntityLinkHost*G_Cod1EntityLinkHost(void){static const GscEntityLinkHost h={NULL,EntityLinkInvoke};return &h;}
+int G_Cod1EntityLinkRunEntity(gentity_t*e){
+ uint64_t turn=0;
+ GscEntityRef child,parent;C1EntityLink before;float frame[12],world[12],angles[3],parentOrigin[3],parentAngles[3];trajectory_t pos,apos;uint64_t epoch;int now,ok=0;
+ if(!e||!G_Cod1EntityCapture(e,&child)||!EntityLinkOwner(&child)||!cod1EntityLinks[child.slot].parent.epoch)return 1;
+ if(cod1EntityLinkBusy){cod1EntityLinkCancelled=1;return 0;}cod1EntityLinkBusy=1;cod1EntityLinkCancelled=0;before=cod1EntityLinks[child.slot];parent=before.parent;epoch=child.epoch;now=level.time;
+ if(before.named && !(turn=G_Cod1LinkReadStamp(&child)))goto done;
+ if(!EntityLinkCapable(&child)||
+    !EntityLinkParentFrame(&child,&parent,before.named?cod1LinkTags+child.slot:NULL,turn,frame)||
+    cod1EntityLinkCancelled || !EntityLinkCapable(&child) ||
+    memcmp(&before,cod1EntityLinks+child.slot,sizeof(before)) ||
+    !C1EL_Multiply(before.local,frame,world)||!C1EL_Angles(world,angles))goto done;
+ memcpy(parentOrigin,g_entities[parent.slot].r.currentOrigin,12);memcpy(parentAngles,g_entities[parent.slot].r.currentAngles,12);EntityLinkPose(e,world+9,angles,1);pos=e->s.pos;apos=e->s.apos;trap_LinkEntity(e);
+ ok=(!before.named || (G_Cod1LinkReadStamp(&child)==turn && EntityLinkModelCurrent(&parent,cod1LinkTags+child.slot))) &&
+    !cod1EntityLinkCancelled&&EntityLinkMap()&&level.time==now&&G_Cod1EntityMapEpoch()==epoch&&EntityLinkCapable(&child)&&G_Cod1EntitySameAllocation(&parent)&&!memcmp(&before,cod1EntityLinks+child.slot,sizeof(before))&&!memcmp(parentOrigin,g_entities[parent.slot].r.currentOrigin,12)&&!memcmp(parentAngles,g_entities[parent.slot].r.currentAngles,12)&&!memcmp(world+9,e->r.currentOrigin,12)&&!memcmp(angles,e->r.currentAngles,12)&&!memcmp(&pos,&e->s.pos,sizeof(pos))&&!memcmp(&apos,&e->s.apos,sizeof(apos))&&!memcmp(world+9,e->s.origin,12)&&!memcmp(angles,e->s.angles,12);
+done:cod1EntityLinkBusy=0;cod1EntityLinkCancelled=0;return ok;
+}
+/* Only a bound immediate item owns this transform. Its frame must not
+ * enter item trajectory integration a second time after the parent visit. */
+static int ScriptItemAttached(const GscEntityRef *r){
+    return EntityLinkOwner(r)&&cod1EntityLinks[r->slot].parent.epoch!=0;
+}
+static int ScriptItemLinkBorn(const GscEntityRef *r){
+    C1EntityLink *edge;
+    if(!ScriptItemBody(r)||EntityLinkOwner(r))return 0;
+    edge=cod1EntityLinks+r->slot;
+    memset(edge,0,sizeof(*edge));
+    edge->owner=*r;
+    return 1;
+}
+int G_Cod1ScriptItemLinkFrame(gentity_t *e){
+    int slot;
+    GscEntityRef ref;
+    if(!e||(slot=e->s.number)<MAX_CLIENTS||slot>=ENTITYNUM_MAX_NORMAL||
+       !cod1EntityLinks[slot].parent.epoch)return 0;
+    if(e!=g_entities+slot||!G_Cod1EntityCapture(e,&ref)||
+       !ScriptItemAttached(&ref)||!ScriptItemBody(&ref)||
+       !G_Cod1EntityLinkRunEntity(e)||!ScriptItemBody(&ref))return -1;
+    return 1;
+}
+#include "g_cod1_contact_item.inc"
+/* 26720 -> 26808. A live link owns the mover transform. In particular
+ * TR_INTERPOLATE here is not a request for a second platform move. */
+int G_Cod1EntityLinkBrushFrame(gentity_t *e){
+    GscEntityRef ref;
+    const C1EntityLink *edge;
+    int slot,contents,clipmask,solid;
+    vec3_t mins,maxs;
+    if(!e || (slot=e->s.number)<MAX_CLIENTS || slot>=ENTITYNUM_WORLD)return 0;
+    edge=cod1EntityLinks+slot;
+    if(!edge->brushIndex || !edge->parent.epoch)return 0;
+    if(e!=g_entities+slot || !G_Cod1EntityCapture(e,&ref) ||
+       !EntityLinkCapable(&ref))return -1;
+    contents=e->r.contents;clipmask=e->clipmask;solid=e->s.solid;
+    memcpy(mins,e->r.mins,sizeof(mins));memcpy(maxs,e->r.maxs,sizeof(maxs));
+    if(!G_Cod1EntityLinkRunEntity(e) || !EntityLinkCapable(&ref) ||
+       !e->r.linked || e->r.contents!=contents || e->clipmask!=clipmask ||
+       e->s.solid!=solid || memcmp(e->r.mins,mins,sizeof(mins)) ||
+       memcmp(e->r.maxs,maxs,sizeof(maxs)))return -1;
+    return 1;
+}
+int G_Cod1PlayerLinkOccupied(int slot){
+    return slot>=0 && slot<MAX_CLIENTS && cod1EntityLinks[slot].parent.epoch!=0;
+}
+/* This observes a binding, not a pose. Never acquire a DObj, advance
+ * a clock or authorize tag reads in the command phase. */
+int G_Cod1PlayerLinkEdge(const GscEntityRef *child,cod1CommandEdge_t *out){
+    const C1EntityLink *edge;
+    const GscEntityRef *parent;
+    const C1LinkTag *tag;
+    if(!out || !child || child->slot>=MAX_CLIENTS || cod1EntityLinkBusy ||
+       !G_Cod1EntityLinkPlayerBound(child) || !EntityLinkCapable(child))return 0;
+    edge=cod1EntityLinks+child->slot;
+    parent=&edge->parent;
+    if(parent->slot>=MAX_GENTITIES || parent->epoch!=child->epoch ||
+       !G_Cod1EntitySameAllocation(parent) ||
+       !EntityLinkSame(parent,cod1EntityLinkParents+parent->slot) ||
+       !cod1PlayerBinding[child->slot])return 0;
+    tag=edge->named?cod1LinkTags+child->slot:NULL;
+    if(tag && !EntityLinkModelCurrent(parent,tag))return 0;
+    out->parent=*parent;
+    out->binding=cod1PlayerBinding[child->slot];
+    out->revision=tag?tag->model.revision:0;
+    return 1;
+}

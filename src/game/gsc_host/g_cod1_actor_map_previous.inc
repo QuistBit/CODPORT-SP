@@ -1,0 +1,115 @@
+static int ActorMapOutsideClock(void);
+/* The script issuing animscripted can run on a different entity. Capture
+ * the receiver, its unreleased record and its own phase of this map frame. */
+typedef struct {
+ C1MapSetReview review;
+ C1NormalRecord record;
+ C1FaceFrame frame;
+ c1XAnimRow_t row;
+} C1MapPrevious;
+static int ActorMapPreviousOwner(FreshPrefixCall*c,C1MapPrevious*old,int finish){
+ const cod1ActorLease_t*l=&c->lease;
+ unsigned i=l->actorIndex,n;
+ const cod1ActorRecord_t*a=cod1Actors+i;
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ const C1NormalRecord*p=cod1NormalRecords[i];
+ const C1GARecord*r=cod1GenericActors+i;
+ const C1FaceFrame*f=cod1FaceFrames+i;
+ const C1ActorXAnim*x=cod1ActorXAnim+i;
+ const c1XAnimRow_t*row;
+ if(cod1MapTrees.projection[i].queued.selection)return 0;
+ if(!p)return !old&&!c->previousRecord&&a->scriptedAux.record==FRESH_AUX_EMPTY;
+ if(!old||cod1ControllerOperation.busy||!ActorMapOutsideClock()||actorStop.busy||
+    !ActorControllerAnimationMutationAllowed()||!ActorControllerForeignMutationAllowed()||
+    !ActorControllerFreshDomain(a)||a->scriptStateBusy||!a->dobj.present||
+    a->scriptedAux.record!=FRESH_AUX_OWNED||a->scriptedAux.revision>=UINT64_MAX-2||
+    !m->initialized||!m->entered||!m->initTask||m->invalid||m->resumed4||m->force250||
+    m->actorSerial!=l->serial||m->runtime!=r->runtime||m->catalog!=r->catalog||
+    m->currentSource!=4||!m->selectionSerial||m->selectionSerial==UINT64_MAX||
+    !m->lastSelectionFrame||m->lastSelectionFrame>=f->frame||
+    a->turretMount.currentTop!=1||a->turretMount.currentStack[0]!=4||a->turretMount.currentStack[1]!=9||
+    a->critical.top!=1||a->critical.stack[0]!=4||a->critical.stack[1]!=9||a->critical.command_count||
+    (a->nativeData.entity.nativeEntityFlags&0x30000u)!=0x20000u||
+    !p->present||!p->revision||p->clockSelection||p->created>p->updated||
+    p->updated!=level.previousTime||p->updated>=level.time||!p->value.firstUpdate||
+    !C1ASR14_Record(&p->value)||p->resources!=c->scriptedRevision||
+    p->runtime!=r->runtime||p->catalog!=r->catalog||memcmp(&p->lease,l,sizeof(*l))||
+    p->endOrdinal||p->endFrame||p->endSlot||p->endTree||p->endSelection||p->endRegistration||
+    !f->selected||!f->scripted||f->poisoned||f->count||f->nextNote||!f->frame||
+    !((f->open==1&&!f->done)||(!f->open&&f->done==1))||
+    f->tick!=level.time||f->gameFrame!=level.framenum||f->identity!=c->treeIdentity||
+    f->runtime!=m->runtime||f->catalog!=m->catalog||memcmp(&f->lease,l,sizeof(*l))||
+    x->importChecked||x->importedRevision||x->commandBaseValid||x->closureBaseValid||
+    r->tick!=f->tick||r->revision==UINT64_MAX||x->tree.revision==UINT64_MAX)return 0;
+ n=p->value.clip;
+ if(!n||n>=C1GA_COUNT||cod1GenericDefinitions[n].children||
+    p->clipNative!=cod1GenericSourceOrder.order[n]||
+    r->notify->nameCount!=1||!r->notify->serial||r->notify->serial==UINT64_MAX||
+    r->notify->generation[n]!=r->notify->serial||r->notify->flags[n].token!=n+1||
+    r->notify->pending[n]||r->notify->pendingTick[n]||!ActorGenericName(r,n)[0]||
+    !memchr(ActorGenericName(r,n),0,64)||!(row=C1XAnimGet(&x->tree,n))||
+    !row->generation||row->registrationGeneration!=r->notify->serial||
+    row->server.goalWeight<=0||memcmp(&row->flag,r->notify->flags+n,sizeof(row->flag))||
+    memcmp(&row->server,r->nodes+n,sizeof(row->server)))return 0;
+ if(p->mapSelection!=m->selectionSerial||p->mapIdentity!=c->treeIdentity||
+    p->mapRegistration!=r->notify->serial||p->mapSlot!=row->generation)return 0;
+ if(finish)return p==c->previousRecord&&p->revision==c->previousRevision&&n==c->previousClip&&
+   !memcmp(p,&old->record,sizeof(*p))&&!memcmp(f,&old->frame,sizeof(*f))&&!memcmp(row,&old->row,sizeof(*row));
+ c->previousRecord=p;c->previousRevision=p->revision;c->previousClip=n;
+ memcpy(&old->record,p,sizeof(*p));memcpy(&old->frame,f,sizeof(*f));memcpy(&old->row,row,sizeof(*row));
+ return 1;
+}
+/* GAME queues state 9 before service 109. The map tree is already live.
+ * Preflight the reducer and a bounded edit on existing rows. No allocator,
+ * user callback, pose change or task switch occurs between the two commits. */
+static int ActorMapPreviousCommit(const FreshPrefixCall*c,C1MapPrevious*old,int*admitted){
+ const unsigned i=c->lease.actorIndex,n=c->previousClip;
+ cod1ActorRecord_t*a=cod1Actors+i;
+ cod1ActorCriticalState_t queue=ActorStateQueueKernel(a);
+ C1GARecord*r=cod1GenericActors+i;
+ c1XAnimTxn_t*tx=&old->review.tx;
+ c1XAnimTree_t*t=&cod1ActorXAnim[i].tree;
+ c1XAnimCommand_t cmd={C1XANIM_SET,n,0,0,1,.2f,1,0};
+ c1XAnimRow_t*leaf;
+ unsigned j;
+ if(!queue.native_cell02a4||Cod1ActorScriptedQueuePush(&queue)!=1||
+    queue.top!=1||queue.stack[0]!=4||queue.stack[1]!=9||queue.command_count!=1||
+    queue.commands[0].operation!=1||queue.commands[0].state!=9||
+    tx->tree!=t||tx->revision!=t->revision||tx->failed||tx->count||
+    !C1XAnimCommandStage(tx,&cmd,cod1LocoResources.metadata)||!(leaf=C1XAnimEdit(tx,n))||
+    leaf->generation!=old->row.generation||leaf->registrationGeneration!=old->row.registrationGeneration||
+    leaf->flag.token||leaf->flag.cursor!=-1||leaf->flag.descendant||
+    leaf->server.goalWeight!=1||leaf->server.rate!=1)return 0;
+ leaf->registrationGeneration=0;
+ for(j=0;j<tx->count;++j){
+  const c1XAnimChange_t*edit=tx->changes+j;
+  const c1XAnimRow_t*v=&edit->row,*before=C1XAnimGet(t,edit->ordinal);
+  if(!before||!edit->present||edit->created||edit->ordinal>=C1GA_COUNT||
+     v->ordinal!=edit->ordinal||v->generation!=before->generation||v->slot!=before->slot||
+     !C1XAnimValidClock(&v->server)||v->registrationGeneration||
+     v->flag.token||v->flag.cursor!= -1||v->flag.descendant||
+     memcmp(&v->client,&before->client,sizeof(v->client))||
+     memcmp(&v->server.currentWeight,&before->server.currentWeight,sizeof(float))||
+     memcmp(&v->server.phase,&before->server.phase,sizeof(float))||
+     v->server.oldPhase!=before->server.oldPhase||v->server.cycle!=before->server.cycle||
+     v->server.oldCycle!=before->server.oldCycle)return 0;
+ }
+ if(tx->failed||!tx->count||!ActorCriticalReady(&c->lease)||cod1ActorCriticalBusy||
+    t->live>t->capacity||t->capacity>t->count||t->revision==UINT64_MAX)return 0;
+ ActorStateQueueCommit(a,&queue);
+ if(!C1XAnimApply(tx))return 0;
+ ActorXAnimFrameMirror(r,tx,0);
+ ActorGenericNamedCancelCell(r,n);
+ cod1MapTrees.projection[i].record=++r->revision;
+ cod1MapTrees.projection[i].tree=t->revision;
+ {
+  C1MapQueued*q=&cod1MapTrees.projection[i].queued;
+  memset(q,0,sizeof(*q));
+  q->selection=a->scriptedController.selectionSerial;
+  q->lease=c->lease.serial;q->identity=c->treeIdentity;q->frame=old->frame.frame;
+  q->registration=old->row.registrationGeneration;q->slot=old->row.generation;
+  q->record=c->previousRevision;q->aux=a->scriptedAux.revision+1;q->ordinal=n;
+ }
+ *admitted=1;
+ return 1;
+}

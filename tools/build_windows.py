@@ -1,4 +1,4 @@
-"""Build the Training profile from an x86 MSVC developer command prompt."""
+"""Build Training or the campaign profile from an x86 MSVC developer command prompt."""
 import argparse
 import hashlib
 import json
@@ -24,6 +24,8 @@ def run(tool, arguments, directory, label):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT / "build")
+    parser.add_argument("--campaign", action="store_true",
+                        help="Use the matched campaign ENGINE/GAME 86 and CGAME/UI 61 source revisions.")
     parser.add_argument("--game-pgd", type=Path,
                         help="Use an existing compatible MSVC GAME profile for the final /LTCG link.")
     parser.add_argument("--openal", type=Path,
@@ -51,6 +53,31 @@ def main():
     menu_header = Path("main/ui/menudef.h")
     (inputs / menu_header).parent.mkdir(parents=True)
     shutil.copyfile(ROOT / menu_header, inputs / menu_header)
+    # Map clocks and raw point sight require the matching engine, GAME and
+    # network data layout. Install the profile once before selecting headers.
+    campaign = ROOT / "tools/source-revisions/campaign" if args.campaign else None
+    if campaign is not None:
+        shutil.copytree(campaign / "src", inputs / "src", dirs_exist_ok=True)
+
+        # Player contacts and the map actor host share the live campaign
+        # headers. The older 609A group remains isolated on both profiles.
+        groups = targets["game"]["compile"]
+        player = "src/game/g_active.c"
+        legacy = next(group for group in groups if player in group["sources"])
+        live = next(group for group in groups if "src/game/gsc_host/g_cod1_entity_host.c" in group["sources"])
+        if legacy is not live:
+            if legacy["flags"] != live["flags"]:
+                parser.error("Incompatible GAME compile flags for player contacts")
+            legacy["sources"].remove(player)
+            live["sources"].append(player)
+
+    def source(path):
+        # A group reset must restore the selected profile, including when
+        # switching back from a saved per-object header revision.
+        if campaign is not None and (campaign / path).is_file():
+            return campaign / path
+        return ROOT / path
+
     active_headers = {}
     products = {}
     for name, target in targets.items():
@@ -63,7 +90,7 @@ def main():
             for header in active_headers.keys() | headers.keys():
                 revision = headers.get(header, header)
                 if revision != active_headers.get(header, header):
-                    shutil.copyfile(ROOT / revision, inputs / header)
+                    shutil.copyfile(source(revision), inputs / header)
             active_headers = headers
             sources = [inputs / path for path in group["sources"]]
             flags = ["/I" + str(inputs / flag[2:]) if flag.startswith("/I") else flag
@@ -103,6 +130,8 @@ def main():
     for name in ("Play-Training.cmd", "Play-Training-Single.cmd",
                  "Play-Training-Multi.cmd", "Play-Training-Native.cmd", "Play-Training.ps1", "THREADING-MODES.md"):
         shutil.copyfile(ROOT / "packaging/windows" / name, build / name)
+    if args.campaign:
+        shutil.copyfile(ROOT / "packaging/windows/Play-Pathfinder.cmd", build / "Play-Pathfinder.cmd")
     if args.openal:
         shutil.copyfile(args.openal, runtime / "soft_oal.dll")
     print(f"Game modules: {runtime}\nTraining profile: {main_dir.parent}")

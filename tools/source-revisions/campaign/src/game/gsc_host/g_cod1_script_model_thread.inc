@@ -1,0 +1,263 @@
+/* Allocation authority for models and origins born through the real GSC spawn host.
+ * This receipt certifies lifetime only, never a model resource, pose, collision
+ * or method result. Motion and model changes retain identity; free/reuse and
+ * an observed role change cannot revive a former thread. */
+typedef struct {GscEntityRef owner;int born,broken,kind;unsigned nativeContents;int loading,releasing,editing;cod1ScriptParts_t parts;GscTreeModel tree;GscScriptPlayback playback;} ScriptModelThreadOwner;
+static ScriptModelThreadOwner scriptModelThreads[MAX_GENTITIES];
+/* One bit per allocated tree with a clock. Membership outlives STOP.
+ * Read the next word afresh after a callback, including on the same slot. */
+static uint32_t scriptPlaying[(MAX_GENTITIES+31)/32];
+static void ScriptPlayingSet(unsigned slot,int enabled){
+    uint32_t mask=1u<<(slot&31);
+    if(enabled)scriptPlaying[slot>>5]|=mask;
+    else scriptPlaying[slot>>5]&=~mask;
+}
+int G_Cod1ScriptPlayingSet(const GscEntityRef *ref,GscTreeModel *model) {
+    if(!G_Cod1ScriptTreeCurrent(ref,model))return 0;
+    ScriptPlayingSet(ref->slot,scriptModelThreads[ref->slot].playback.cursor!=0);
+    return 1;
+}
+/* Returns one slot, zero at the end or -1 on a stale membership. */
+int G_Cod1ScriptPlayingNext(unsigned first,GscEntityRef *out){
+    unsigned i;
+    if(!out || level.num_entities<0 || level.num_entities>MAX_GENTITIES)return -1;
+    for(i=first;i<(unsigned)level.num_entities;){
+        unsigned bit=i&31;
+        uint32_t word=scriptPlaying[i>>5]>>bit;
+        ScriptModelThreadOwner *r;
+        if(!word){i+=32-bit;continue;}
+        while(!(word&1)){++i;word>>=1;}
+        if(i>=(unsigned)level.num_entities)break;
+        r=scriptModelThreads+i;
+        if(!r->playback.cursor || r->owner.slot!=i || !G_Cod1ScriptTreeCurrent(&r->owner,&r->tree))return -1;
+        if(r->tree.topology){*out=r->owner;return 1;}
+        ++i;
+    }
+    return 0;
+}
+GscTreeModel *G_Cod1ScriptTreePlaying(const GscEntityRef *ref){
+    ScriptModelThreadOwner *r;
+    if(!ref || ref->slot>=MAX_GENTITIES)return NULL;
+    r=scriptModelThreads+ref->slot;
+    return r->playback.cursor && r->tree.topology && G_Cod1ScriptTreeCurrent(ref,&r->tree)?&r->tree:NULL;
+}
+static int ScriptModelThreadKind(const gentity_t *e){
+    if(!e->classname||e->client||e->aiCharacter||e->r.bmodel||e->r.contents||e->neverFree||
+       e->s.eType!=ET_GENERAL||e->touch||e->use)return 0;
+    if(!strcmp(e->classname,"script_model")&&e->s.density==COD1_SCRIPT_MODEL_NET_MARKER)return 1;
+    if(!strcmp(e->classname,"script_origin")&&!e->s.density&&!e->s.modelindex&&(!e->model||!e->model[0]))return 2;
+    return 0;
+}
+static int ScriptModelThreadBody(const GscEntityRef *ref){
+    if(!ref||!ActorOwnerAllowed(ref,0))return 0;
+    return ScriptModelThreadKind(g_entities+ref->slot);
+}
+/* BSP models share the receiver shape, not the dynamic tree registration.
+ * Before MapReady only the real map constructor can record this role. */
+int G_Cod1PlacedModelThreadRole(const GscEntityRef *ref){
+    const ScriptModelThreadOwner *dynamic;
+    if(!G_Cod1EntitySameAllocation(ref) || ref->slot<MAX_CLIENTS ||
+       ref->slot>=ENTITYNUM_MAX_NORMAL)return 0;
+    dynamic=scriptModelThreads+ref->slot;
+    if((dynamic->born || dynamic->tree.key.lease) &&
+       !memcmp(&dynamic->owner,ref,sizeof(*ref)))return 0;
+    if(level.spawning)return ScriptModelThreadKind(g_entities+ref->slot)==1;
+    return ScriptModelThreadBody(ref)==1;
+}
+static void ScriptModelThreadBorn(const GscEntityRef *ref){
+    ScriptModelThreadOwner *row;int kind;
+    if(!ref||ref->slot>=MAX_GENTITIES||!(kind=ScriptModelThreadBody(ref)))return;
+    row=scriptModelThreads+ref->slot;
+    /* A second birth cannot replace/revive an existing receipt for this allocation. */
+    if(row->born&&!memcmp(&row->owner,ref,sizeof(*ref)))return;
+    memset(row,0,sizeof(*row));row->owner=*ref;row->born=1;row->kind=kind;row->nativeContents=kind==1?0x2080u:0;
+}
+static int ScriptModelThreadCurrent(const GscEntityRef *ref,uint64_t serial){
+    ScriptModelThreadOwner *row;
+    if(!ref||!serial||serial!=ref->generation||ref->slot>=MAX_GENTITIES)return 0;
+    row=scriptModelThreads+ref->slot;
+    if(!row->born||row->broken||memcmp(&row->owner,ref,sizeof(*ref)))return 0;
+    if(ScriptModelThreadBody(ref)!=row->kind){row->broken=1;return 0;}
+    return 1;
+}
+
+/* Each registration has one stable owner until explicit free or map reset.
+ * A valid lease can outlive a removed model and may precede the first model. */
+static uint64_t scriptModelSerial,scriptModelScene;
+static int ScriptTreeRelease(const GscEntityRef *ref) {
+    ScriptModelThreadOwner *r;
+    cod1DObjFree_t q={0};
+    uint64_t lease;
+    if (!ref || ref->slot>=MAX_GENTITIES) return 0;
+    r=scriptModelThreads+ref->slot;
+    if (!r->tree.key.lease || memcmp(ref,&r->owner,sizeof(*ref))) return 1;
+    q.version=COD1_DOBJ_VERSION;q.bytes=sizeof(q);q.key=r->tree.key;
+    lease=q.key.lease;
+    if (r->releasing) return 0;
+    r->releasing=1;
+    if (trap_Cod1DObjFree(&q)!=COD1_DOBJ_OK) {
+        if (r->tree.key.lease==lease) r->releasing=0;
+        return 0;
+    }
+    if (r->tree.key.lease!=lease || memcmp(ref,&r->owner,sizeof(*ref))) return 0;
+    memset(&r->tree,0,sizeof(r->tree));
+    ScriptPlayingSet(ref->slot,0);
+    memset(&r->playback,0,sizeof(r->playback));
+    memset(&r->parts,0,sizeof(r->parts));
+    r->releasing=r->loading=0;
+    return 1;
+}
+
+static int ScriptTreeRefresh(const GscEntityRef *ref,ScriptModelThreadOwner *r) {
+    cod1ScriptComposition_t request={0};
+    cod1ScriptModelRequest_t *q=&request.base;
+    cod1ScriptModelResult_t out={0};
+    GscTreeModel previous=r->tree;
+    gentity_t *ent;
+    int status,frame=level.framenum;
+    if (r->loading || r->releasing || !r->tree.key.lease || !G_Cod1ScriptFrameEntered() ||
+        !ScriptModelThreadCurrent(ref,ref->generation) || r->kind!=1) return 0;
+    ent=g_entities+ref->slot;
+    q->version=COD1_TREE_API;q->bytes=sizeof(*q);q->key=r->tree.key;
+    q->gameTime=level.time;q->topology=r->tree.topology;q->expected=r->tree.revision;
+    q->modelIndex=ent->s.modelindex;
+    if (q->modelIndex) {
+        if (!ent->model || strlen(ent->model)>=sizeof(q->path)) return 0;
+        strcpy(q->path,ent->model);
+    } else if (ent->model && ent->model[0]) return 0;
+    if (r->parts.count) {
+        if (r->parts.count>=COD1_DOBJ_MODELS_MAX) return 0;
+        q->version=COD1_SCRIPT_COMPOSITION_API;q->bytes=sizeof(request);
+        request.parts=r->parts;
+    }
+    r->loading=1;
+    scriptModelScene=ref->epoch;
+    status=trap_Cod1DObjScriptModel(q,&out);
+    if (!r->loading || r->tree.key.lease!=q->key.lease ||
+        memcmp(&r->owner,ref,sizeof(*ref))) return 0;
+    r->loading=0;
+    if (status!=COD1_DOBJ_OK || !G_Cod1ScriptFrameEntered() ||
+        level.time!=q->gameTime || level.framenum!=frame ||
+        !ScriptModelThreadCurrent(ref,ref->generation) ||
+        memcmp(&r->parts,&request.parts,sizeof(r->parts)) ||
+        (unsigned)ent->s.modelindex!=q->modelIndex ||
+        strcmp(ent->model ? ent->model : "",q->path) ||
+        out.version!=COD1_TREE_API || out.bytes!=sizeof(out) ||
+        !out.frame || out.revision<=q->expected || (!!q->modelIndex != !!out.topology)) {
+        if (status!=COD1_DOBJ_OK && !q->expected) memset(&r->tree,0,sizeof(r->tree));
+        r->broken=1;
+        return 0;
+    }
+    r->tree.topology=out.topology;r->tree.revision=out.revision;
+    return G_Cod1ScriptRelink(ref,&previous) && level.time==q->gameTime &&
+        level.framenum==frame && G_Cod1ScriptFrameEntered() &&
+        G_Cod1ScriptTreeCurrent(ref,&r->tree) && r->tree.key.lease==q->key.lease &&
+        r->tree.revision==out.revision && !memcmp(&r->parts,&request.parts,sizeof(r->parts));
+}
+
+int G_Cod1ScriptTreeCurrent(const GscEntityRef *ref,const GscTreeModel *model) {
+    ScriptModelThreadOwner *r;
+    if (!ref || !model || !ScriptModelThreadCurrent(ref,ref->generation)) return 0;
+    r=scriptModelThreads+ref->slot;
+    return r->kind==1 && &r->tree==model && !r->loading && !r->releasing &&
+        model->key.lease && model->revision && model->script &&
+        (!!model->topology == !!g_entities[ref->slot].s.modelindex);
+}
+/* Both SetModel and the tree selector may be first. Reserve only the
+ * identity here. The first refresh publishes the actual fields once. */
+static int ScriptTreeBeginLease(const GscEntityRef *ref,ScriptModelThreadOwner *r) {
+    if (r->tree.key.lease || scriptModelSerial==UINT64_MAX) return 0;
+    r->tree.key.epoch=ref->epoch;r->tree.key.generation=ref->generation;
+    r->tree.key.slot=ref->slot;r->tree.key.lease=++scriptModelSerial;r->tree.script=1;
+    return 1;
+}
+GscScriptPlayback *G_Cod1ScriptPlayback(const GscEntityRef *ref,const GscTreeModel *model) {
+    if (!G_Cod1ScriptTreeCurrent(ref,model)) return NULL;
+    return &scriptModelThreads[ref->slot].playback;
+}
+GscTreeModel *G_Cod1ScriptTreeAcquire(const GscEntityRef *input) {
+    GscEntityRef ref;
+    ScriptModelThreadOwner *r;
+    if (!input || !G_Cod1ScriptFrameEntered()) return NULL;
+    ref=*input;
+    if (!ScriptModelThreadCurrent(&ref,ref.generation)) return NULL;
+    r=scriptModelThreads+ref.slot;
+    if (r->kind!=1 || r->loading || r->releasing) return NULL;
+    if (!r->tree.key.lease) {
+        if (!ScriptTreeBeginLease(&ref,r)) return NULL;
+        if (!ScriptTreeRefresh(&ref,r)) {
+            if (!r->tree.revision && !memcmp(&r->owner,&ref,sizeof(ref)) && !r->broken)
+                memset(&r->tree,0,sizeof(r->tree));
+            return NULL;
+        }
+    }
+    return G_Cod1ScriptTreeCurrent(&ref,&r->tree) ? &r->tree : NULL;
+}
+
+/* Caller owns the script action or entity update. This read does not
+ * acquire a slot, load files or grant any script mutation authority. */
+static int ScriptTagQuery(const GscEntityRef *ref,const GscTreeModel *model,
+        const char *name,int expected,cod1ScriptTagResult_t *result,
+        const GscEntityRef *child,uint64_t turn,int *missing) {
+    int status;
+    cod1ScriptTagRequest_t in={0};
+    cod1ScriptTagResult_t out;
+    GscTreeModel seal;
+    GscEntityRef owner;
+    GscScriptPlayback *play;
+    const gentity_t *entity;
+    int frame=level.framenum;
+    if (!ref || !model || !result || !name || !*name || expected< -1 || expected>=128 ||
+        strlen(name)>=sizeof(in.name) || (turn ? (expected<0 || G_Cod1LinkReadStamp(child)!=turn) : !G_Cod1ScriptFrameEntered()) ||
+        !(play=G_Cod1ScriptPlayback(ref,model)) || !model->topology ||
+        ref->slot>=MAX_GENTITIES) return 0;
+    seal=*model;owner=*ref;
+    entity=g_entities+owner.slot;
+    if (!entity->model || !entity->s.modelindex || strlen(entity->model)>=sizeof(in.model.path)) return 0;
+    in.version=COD1_SCRIPT_TAG_API;in.bytes=sizeof(in);
+    in.model.version=COD1_TREE_API;in.model.bytes=sizeof(in.model);
+    in.model.gameTime=level.time;in.model.key=seal.key;
+    in.model.topology=seal.topology;in.model.expected=seal.revision;
+    in.model.modelIndex=entity->s.modelindex;
+    strcpy(in.model.path,entity->model);
+    in.cursor=play->cursor;in.space=play->space;in.expectedIndex=expected;
+    strcpy(in.name,name);
+    status=trap_Cod1DObjScriptTag(&in,&out);
+    if ((status!=COD1_DOBJ_OK && !(missing && expected==-1 && status==COD1_DOBJ_TAG_ABSENT)) ||
+        (turn ? (expected<0 || G_Cod1LinkReadStamp(child)!=turn) : !G_Cod1ScriptFrameEntered()) || level.time!=in.model.gameTime || level.framenum!=frame ||
+        memcmp(&owner,ref,sizeof(owner)) || play!=G_Cod1ScriptPlayback(&owner,model) ||
+        memcmp(model,&seal,sizeof(seal)) || play->cursor!=in.cursor ||
+        memcmp(&play->space,&in.space,sizeof(in.space)) ||
+        (unsigned)entity->s.modelindex!=in.model.modelIndex || !entity->model ||
+        strcmp(entity->model,in.model.path) ||
+        out.version!=in.version || out.bytes!=sizeof(out) || !out.frame ||
+        out.topology!=seal.topology || out.revision!=seal.revision ||
+        out.hasMatrix!=(unsigned)(expected>=0) ||
+        (expected>=0 && expected!=out.index)) return 0;
+    if (status==COD1_DOBJ_TAG_ABSENT) {
+        if (out.index==-1)*missing=1;
+        return 0;
+    }
+    if (out.index<0 || out.index>=128)return 0;
+    *result=out;
+    return 1;
+}
+
+static int ScriptTagRead(const GscEntityRef *ref,const GscTreeModel *model,
+        const char *name,int expected,cod1ScriptTagResult_t *result,
+        const GscEntityRef *child,uint64_t turn) {
+    return ScriptTagQuery(ref,model,name,expected,result,child,turn,NULL);
+}
+
+int G_Cod1ScriptTag(const GscEntityRef *ref,const GscTreeModel *model,
+        const char *name,int expected,cod1ScriptTagResult_t *result) {
+    return ScriptTagRead(ref,model,name,expected,result,NULL,0);
+}
+
+/* Actual supported spawn(model/origin) constructors397F0/39640 preserve
+ * C4=2080/0 under the admitted transform/render-only body. No geometry grant. */
+int G_Cod1RuntimeScriptMask(const GscEntityRef*ref,unsigned*out){
+ ScriptModelThreadOwner*r;
+ if(!ref||!out||(G_Cod1EntityStorageProtected(out,sizeof(*out))||ActorOverlap(out,sizeof(*out),scriptModelThreads,sizeof(scriptModelThreads)))||!ScriptModelThreadCurrent(ref,ref->generation))return 0;
+ r=scriptModelThreads+ref->slot;if(r->nativeContents!=(r->kind==1?0x2080u:0))return 0;*out=r->nativeContents;return 1;
+}

@@ -1,0 +1,329 @@
+#include "../g_cod1_navigation_route.h"
+
+typedef struct {
+    cod1ActorLease_t lease;
+    cod1ActorRouteGraphInput_t input;
+    uint64_t pathReceipt,nearestReceipt;
+    uint32_t nearestIndex;
+    unsigned char nearestValid,nearestFallback;
+    int frame,previousTime;
+    GscEntityRef parent;
+    Cod1ActorSuppressionPlane planes[4];
+    int (*current)(void*);
+    void*context;
+} Cod1ActorRoute;
+
+static int ActorRouteParent(const GscEntityRef*ref,GscEntityRef*out) {
+    const C1EntityLink*link=cod1EntityLinks+ref->slot;
+    const gentity_t*entity=g_entities+ref->slot;
+
+    if(entity->tagParent||entity->tagName||cod1EntityLinkBusy)
+        return 0;
+    memset(out,0,sizeof(*out));
+    if(!link->owner.epoch)
+        return !link->parent.epoch;
+    if(!EntityLinkOwner(ref))
+        return 0;
+    if(link->parent.epoch&&(!G_Cod1EntitySameAllocation(&link->parent)||
+        !EntityLinkSame(&cod1EntityLinkParents[link->parent.slot],&link->parent)))
+        return 0;
+    *out=link->parent;
+    return 1;
+}
+
+static int ActorRouteSourceCurrent(const Cod1ActorRoute*c) {
+    const cod1ActorRecord_t*actor;
+    const cod1SentientRecord_t*sentient;
+    GscEntityRef parent;
+
+    if(!ActorLeaseValid(&c->lease)||!cod1EntityReady||level.spawning||level.restarted||
+       level.time!=c->input.request.now||level.previousTime!=c->previousTime||
+       level.framenum!=c->frame)
+        return 0;
+    actor=cod1Actors+c->lease.actorIndex;
+    sentient=cod1Sentients+c->lease.sentientIndex;
+    return actor->nativeDataInitialized&&actor->pathPlanning&&
+        actor->defaults.cell0774==c->input.path.actor0774&&actor->pathGraphReceipt==c->pathReceipt&&
+        sentient->defaults.team==(unsigned)c->input.request.team&&
+        sentient->nearestGraphReceipt==c->nearestReceipt&&sentient->observation54==c->nearestIndex&&
+        sentient->observation58==c->nearestValid&&sentient->observation59==c->nearestFallback&&
+        !memcmp(actor->suppressionPlanes,c->planes,sizeof(c->planes))&&
+        !memcmp(g_entities[c->lease.entity.slot].r.currentOrigin,c->input.request.origin,12)&&
+        ActorRouteParent(&c->lease.entity,&parent)&&ActorRefEqual(&parent,&c->parent);
+}
+
+static int ActorRouteCurrent(void*context) {
+    Cod1ActorRoute*c=context;
+    return ActorRouteSourceCurrent(c)&&c->current(c->context)==1&&ActorRouteSourceCurrent(c);
+}
+
+static void ActorRouteQuery(cod1SpatialTraceQuery_t*query,const float*a,const float*b,
+    const float*mins,const float*maxs) {
+    memset(query,0,sizeof(*query));
+    query->version=COD1_SPATIAL_VERSION;
+    query->bytes=sizeof(*query);
+    query->passEntity[0]=query->passEntity[1]=ENTITYNUM_NONE;
+    query->contentsMask=UINT32_C(0x00820011);
+    memcpy(query->start,a,12);
+    memcpy(query->end,b,12);
+    memcpy(query->mins,mins,12);
+    memcpy(query->maxs,maxs,12);
+}
+
+static int ActorRouteSight(void*context,const float*a,const float*mins,const float*maxs,const float*b,
+    unsigned pass,unsigned pass2,unsigned mask,int*blocked) {
+    cod1SpatialTraceQuery_t query;
+    int blockedCode;
+
+    (void)context;
+    if(pass!=2047||pass2!=2047||mask!=UINT32_C(0x00820011))
+        return 0;
+    ActorRouteQuery(&query,a,b,mins,maxs);
+    if(trap_Cod1PathWorldSight(&query,&blockedCode)!=COD1_SPATIAL_OK)
+        return 0;
+    *blocked=blockedCode!=0;
+    return 1;
+}
+
+/* 68540 tests the four physical rows, irrespective of expiry or path
+ * projection. The producer owns removal. Avoid testing inactive payloads. */
+static int ActorIsSuppressed(const cod1ActorRecord_t*a){
+    unsigned i;
+    for(i=0;i<4;i++)if(a->suppressionPlanes[i].since&&!a->suppressionPlanes[i].friendly)return 1;
+    return 0;
+}
+static int ActorEnemyRef(const cod1SentientRecord_t*s,cod1ActorLease_t*enemy){
+    if(!s->enemyKnown)return -1;
+    if(!s->enemy.epoch)return s->enemy.slot||s->enemy.generation?-1:0;
+    return SentientLeaseForEntity(&s->enemy,enemy)?1:-1;
+}
+static const char*ActorCantAttackFromCover(const cod1ActorRecord_t*a,
+    const cod1SentientRecord_t*s,int*answer){
+    cod1ActorLease_t target;
+    int active,planned,enemy;
+    if(!a->turretMount.initialized || a->turretMount.serial!=a->serial)
+        return "cover state stack unavailable";
+    active=a->turretMount.currentStack[0];
+    planned=a->critical.stack[0];
+    *answer=0;
+    if(active!=1 && planned!=1){
+        G_Printf("^3WARNING: cantAttackFromCover called outside cover behavior\n");
+        return NULL;
+    }
+    /* 58E10 uses the base entries, not the current tops. A transition in
+     * only one stack does not perform a search, even with an occupied node. */
+    if(active!=1 || planned!=1)return NULL;
+    if(!a->turretMount.claimedNode40Known ||
+       !!a->turretMount.claimedNode40!=!!s->rawGoal.node0040)
+        return "inconsistent Sentient cover claim";
+    if(!s->rawGoal.node0040)return NULL;
+    enemy=ActorEnemyRef(s,&target);
+    if(enemy<0)return "cover enemy ownership unavailable";
+    if(!enemy)return NULL;
+    /* 51B70, 586D0 and the follow-up state controller require live claim
+     * and link owners. Neither goal004c nor a script node grants a claim. */
+    return "occupied cover needs the native claim and replacement controller";
+}
+typedef struct {
+    C1EnemyNodeQuery query;
+    cod1ActorLease_t lease[2];
+} ActorEnemyPair;
+static const ActorEnemyPair*actorEnemyPair;
+static int ActorEnemyEndpoint(const cod1ActorLease_t*l,C1SentientPosition*point){
+    const cod1SentientRecord_t*s;
+    const gentity_t*e;
+    if(!ActorLeaseValid(l))return 0;
+    e=g_entities+l->entity.slot;
+    s=cod1Sentients+l->sentientIndex;
+    if(l->kind==COD1_ACTOR_LEASE_PLAYER){
+        if(!level.clients || l->entity.slot>=MAX_CLIENTS || e->client!=level.clients+l->entity.slot ||
+           e->client->pers.connected!=CON_CONNECTED)return 0;
+    }else if(e->client || l->actorIndex>=COD1_ACTOR_CAPACITY ||
+             !cod1Actors[l->actorIndex].nativeDataInitialized || cod1Actors[l->actorIndex].pathPlanning)
+        return 0;
+    if(s->observation54>2048 || s->observation58>1 || s->observation59>1)return 0;
+    point->graph=s->nearestGraphReceipt;
+    point->slot=s->observation54;
+    point->valid=s->observation58;
+    point->fallback=s->observation59;
+    memcpy(point->origin,e->r.currentOrigin,12);
+    return 1;
+}
+int G_Cod1ActorEnemyNodeCurrent(const C1EnemyNodeQuery*q){
+    const ActorEnemyPair*c=actorEnemyPair;
+    const cod1SentientRecord_t*s;
+    unsigned i;
+    if(!c || q!=&c->query || q->request->method!=GSC_ACTOR_CAN_ATTACK_ENEMY_NODE ||
+       !G_Cod1GameSentientCurrent(q->session,q->id,q->request,q->context,0))return 0;
+    for(i=0;i<2;i++){
+        C1SentientPosition now={0};
+        const C1SentientPosition*before=q->point+i;
+        if(!ActorEnemyEndpoint(c->lease+i,&now) || now.graph!=before->graph ||
+           now.slot!=before->slot || now.valid!=before->valid || now.fallback!=before->fallback ||
+           memcmp(now.origin,before->origin,12))return 0;
+    }
+    s=cod1Sentients+c->lease[0].sentientIndex;
+    return s->enemyKnown && ActorRefEqual(&s->enemy,&c->lease[1].entity);
+}
+int G_Cod1ActorEnemyNodeSight(const C1EnemyNodeQuery*q,const float*a,const float*mins,const float*maxs,
+    const float*b,unsigned pass,unsigned pass2,unsigned mask,int*blocked){
+    return actorEnemyPair && q==&actorEnemyPair->query &&
+        ActorRouteSight(NULL,a,mins,maxs,b,pass,pass2,mask,blocked);
+}
+static const char*ActorCanAttackEnemyNode(ActorEnemyPair*c,int*answer){
+    const cod1SentientRecord_t*s=cod1Sentients+c->lease[0].sentientIndex;
+    C1EnemyNodeResult result;
+    unsigned i;
+    int current,enemy=ActorEnemyRef(s,&c->lease[1]);
+    if(enemy<0)return "enemy Sentient unavailable";
+    if(!enemy){*answer=0;return NULL;}
+    c->query.same=c->lease[0].sentientIndex==c->lease[1].sentientIndex;
+    if(actorEnemyPair || !ActorEnemyEndpoint(c->lease,c->query.point) ||
+       !ActorEnemyEndpoint(c->lease+1,c->query.point+1))return "enemy node inputs unavailable";
+    actorEnemyPair=c;
+    result=G_Cod1NodeEnemyPair(&c->query);
+    current=result.receipt && G_Cod1ActorEnemyNodeCurrent(&c->query);
+    actorEnemyPair=NULL;
+    if(!current)return "enemy node graph or allocation expired";
+    /* No callback between validating the pair and publishing both. Preserve
+     * original hit/no-candidate distinctions and 54,59,58 store order. */
+    for(i=0;i<2;i++)if(result.refresh[i]){
+        cod1SentientRecord_t*owner=cod1Sentients+c->lease[i].sentientIndex;
+        owner->nearestGraphReceipt=result.receipt;
+        if(result.replace[i])owner->observation54=result.slot[i];
+        owner->observation59=result.fallback[i];
+        owner->observation58=1;
+    }
+    *answer=result.visible;
+    return NULL;
+}
+const char*G_Cod1ActorCover(GscSession*s,uint64_t id,const GscActorMethodRequest*q,
+    void*context,int*answer){
+    ActorEnemyPair c={0};
+    cod1ActorLease_t*lease=c.lease;
+    const cod1ActorRecord_t*a;
+    if(!answer || !q || q->method<GSC_ACTOR_CANT_ATTACK_FROM_COVER ||
+       q->method>GSC_ACTOR_CAN_ATTACK_ENEMY_NODE ||
+       !G_Cod1GameSentientTake(s,id,q,context) || !SentientLeaseForEntity(&q->entity,lease) ||
+       lease->kind!=COD1_ACTOR_LEASE_ACTOR || lease->actorIndex>=COD1_ACTOR_CAPACITY ||
+       !G_Cod1GameSentientCurrent(s,id,q,context,1) || !ActorLeaseValid(lease))
+        return "cover method requires a current Actor";
+    a=cod1Actors+lease->actorIndex;
+    if(!a->nativeDataInitialized || g_entities[lease->entity.slot].client)
+        return "cover method requires a constructed Actor";
+    if(q->method==GSC_ACTOR_IS_SUPPRESSED){*answer=ActorIsSuppressed(a);return NULL;}
+    if(q->method==GSC_ACTOR_CANT_ATTACK_FROM_COVER)
+        return ActorCantAttackFromCover(a,cod1Sentients+lease->sentientIndex,answer);
+    c.query.session=s;c.query.id=id;c.query.request=q;c.query.context=context;
+    return ActorCanAttackEnemyNode(&c,answer);
+}
+static int ActorRouteTrace(void*context,int capsule,const float*a,const float*b,
+    const float*mins,const float*maxs,int pass,uint32_t mask,c1mmp14Trace_t*out) {
+    cod1SpatialTraceQuery_t query;
+    trace_t trace;
+
+    (void)context;
+    if(capsule!=1||pass!=2047||mask!=UINT32_C(0x00820011))
+        return 0;
+    ActorRouteQuery(&query,a,b,mins,maxs);
+    if(trap_Cod1SpatialCapsuleTrace(&query,&trace)!=COD1_SPATIAL_OK)
+        return 0;
+    if((trace.allsolid||trace.fraction<1)&&trace.entityNum<ENTITYNUM_WORLD){
+        GscEntityRef hit;
+        cod1ActorPathView_t other;
+        if(trace.entityNum<MAX_CLIENTS||!G_Cod1EntityCapture(g_entities+trace.entityNum,&hit)||
+           G_Cod1ActorPathRead(&hit,&other))
+            return 0;
+    }
+    memset(out,0,sizeof(*out));
+    out->fraction=trace.fraction;
+    out->allsolid=trace.allsolid;
+    out->startsolid=trace.startsolid;
+    memcpy(out->end,trace.endpos,12);
+    memcpy(out->normal,trace.plane.normal,12);
+    return 1;
+}
+
+int G_Cod1ActorRoutePublish(GscSession*session,uint64_t id,const cod1ActorRouteRequest_t*request,
+    int(*current)(void*),void*context,C1PNActorRouteResult*out) {
+    Cod1ActorRoute call={0};
+    cod1ActorPathView_t body;
+    cod1ActorRouteRequest_t value;
+    cod1ActorRouteGraphServices_t services={ActorRouteSight,ActorRouteTrace,ActorRouteCurrent,&call};
+    cod1ActorRouteGraphPlan_t plan;
+    cod1ActorRecord_t*actor;
+    cod1SentientRecord_t*sentient;
+    int ok=0;
+
+    if(!request||!current||!out||!ActorGoalBuffers(request,sizeof(*request),out,sizeof(*out),NULL,0))
+        return 0;
+    memcpy(&value,request,sizeof(value));
+    if(value.time!=level.time||!G_Cod1ActorPathRead(&value.actor,&body)||
+       !ActorRouteParent(&value.actor,&call.parent))
+        return 0;
+    call.lease=body.lease;
+    actor=cod1Actors+call.lease.actorIndex;
+    sentient=cod1Sentients+call.lease.sentientIndex;
+    if(actor->pathPlanning||sentient->observation54>2048)
+        return 0;
+    call.current=current;
+    call.context=context;
+    call.frame=level.framenum;
+    call.previousTime=level.previousTime;
+    call.pathReceipt=actor->pathGraphReceipt;
+    call.nearestReceipt=sentient->nearestGraphReceipt;
+    call.nearestIndex=sentient->observation54;
+    call.nearestValid=sentient->observation58;
+    call.nearestFallback=sentient->observation59;
+    memcpy(call.planes,actor->suppressionPlanes,sizeof(call.planes));
+    call.input.request.now=value.time;
+    call.input.request.allowTraverse=value.allowTraverse;
+    call.input.request.moveAllowanceSquared=value.moveAllowanceSquared;
+    call.input.request.team=(int)sentient->defaults.team;
+    call.input.request.tagLinked=call.parent.epoch!=0;
+    memcpy(call.input.request.origin,g_entities[value.actor.slot].r.currentOrigin,12);
+    memcpy(call.input.request.goal,value.goal,12);
+    memcpy(call.input.path.words,actor->defaults.pathWords,sizeof(call.input.path.words));
+    call.input.path.actor0774=actor->defaults.cell0774;
+    call.input.graphReceipt=C1PFShort(call.input.path.words,0x380)>0?call.pathReceipt:call.nearestReceipt;
+    call.input.path.nearestNode=-1;
+    if(call.input.graphReceipt&&call.input.graphReceipt==call.nearestReceipt){
+        call.input.path.nearestNode=(int)call.nearestIndex-1;
+        call.input.path.nearestValid=call.nearestValid;
+        call.input.path.nearestFallback=call.nearestFallback;
+    }
+    for(unsigned i=0;i<4;i++){
+        const Cod1ActorSuppressionPlane*plane=call.planes+i;
+        unsigned n=call.input.request.planeCount;
+        if(!plane->since)
+            continue;
+        memcpy(call.input.request.normals[n],plane->normal,8);
+        call.input.request.limits[n]=plane->limit;
+        ++call.input.request.planeCount;
+    }
+    actor->pathPlanning=1;
+    if(!G_Cod1NodeGraphPlanActorPath(session,id,&call.input,&services,&plan)||
+       !ActorRouteSourceCurrent(&call)||memcmp(request,&value,sizeof(value))||
+       memcmp(actor->defaults.pathWords,call.input.path.words,sizeof(call.input.path.words)))
+        goto done;
+
+    /* After the last graph/world fence this commit has no callbacks. A retained
+     * path changes neither owner. A nearest query writes only Sentient's cell. */
+    if(plan.result.action!=C1PN_ACTOR_ROUTE_RETAINED){
+        memcpy(actor->defaults.pathWords,plan.path.words,sizeof(plan.path.words));
+        actor->defaults.cell0774=plan.path.actor0774;
+        actor->pathGraphReceipt=C1PFShort(plan.path.words,0x380)>0?plan.graphReceipt:0;
+    }
+    if(plan.result.startQueries){
+        sentient->nearestGraphReceipt=plan.graphReceipt;
+        sentient->observation54=(uint32_t)(plan.path.nearestNode+1);
+        sentient->observation58=(unsigned char)plan.path.nearestValid;
+        sentient->observation59=(unsigned char)plan.path.nearestFallback;
+    }
+    *out=plan.result;
+    ok=1;
+done:
+    if(ActorLeaseValid(&call.lease))
+        actor->pathPlanning=0;
+    return ok;
+}

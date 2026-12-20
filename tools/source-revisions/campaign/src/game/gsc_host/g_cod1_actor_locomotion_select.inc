@@ -1,0 +1,125 @@
+/* A locomotion request must originate in the graph decision made for
+ * this actual closed frame. A stale input or an unassigned goal is invalid. */
+static int ActorMapRouteGoal(const cod1ActorLease_t*,const cod1ActorRecord_t*);
+static int ActorMapRouteDomain(const C1ControllerOperation*o,const cod1ActorRecord_t*a){
+ const GscActorControllerRequest*q=&o->q.step;
+ const cod1ActorLease_t*l=&o->lease;
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ return o->kind==C1CTRL_SELECT&&o->map.bank.program&&o->map.bank.epoch==l->entity.epoch&&
+  !o->map.queued.selection&&!o->replacing9&&o->before&&a->serial==l->serial&&
+  q->locomotion_source>=1&&q->locomotion_source<=3&&q->locomotion_source==a->mapPath.source&&
+  q->frame_generation==a->mapPath.frame&&a->mapPath.goal==a->goal.assignment&&
+  a->mapPath.kind==0&&(a->mapPath.category==1||a->mapPath.category==7)&&
+  !memcmp(&a->goal,&o->before->goal,sizeof(a->goal))&&ActorMapRouteGoal(l,a)&&
+  a->pathGraphReceipt==a->goalGraphReceipt&&!a->pathPlanning&&
+  C1PFShort((const unsigned char*)a->defaults.pathWords,0x380)>0&&
+  !a->motion.busy&&!a->motion.model&&!a->motion.active&&!a->stationaryGoal&&
+  m->entered&&!m->invalid&&m->actorSerial==l->serial&&!m->force250&&m->selectionSerial&&
+  m->lastSelectionFrame&&m->lastSelectionFrame<=q->frame_generation&&
+  ((m->currentSource==4&&m->resumed4)||
+    (!m->resumed4&&m->currentSource>=1&&m->currentSource<=3))&&
+  !a->turretMount.currentTop&&a->turretMount.currentStack[0]==4&&!a->critical.top&&
+  a->critical.stack[0]==4&&!a->critical.command_count&&!cod1NormalRecords[l->actorIndex]&&
+  a->scriptedAux.record==FRESH_AUX_EMPTY&&a->scriptedAux.link==FRESH_LINK_UNATTACHED;
+}
+/* Shared canonical native MAIN source and actual state queue. The selected
+ * ordinary domain has only base4 and critical8; no fabricated queue flags. */
+static int ActorLocomotionSourceCurrent(const cod1ActorRecord_t*a,uint64_t serial){
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ return a->alive&&a->dataInitialized&&a->nativeDataInitialized&&m->entered&&!m->invalid&&
+  m->actorSerial==serial&&!a->turretMount.mounted&&!a->motion.busy&&
+  a->turretMount.currentStack[0]==4&&(a->turretMount.currentTop==0||
+   (a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==8))&&
+  a->scriptedAux.link==FRESH_LINK_UNATTACHED;
+}
+static int ActorLocomotionControllerCurrent(const cod1ActorRecord_t*a,uint64_t serial){
+ return ActorLocomotionSourceCurrent(a,serial)&&!cod1NormalRecords[a-cod1Actors]&&
+        a->scriptedAux.record==FRESH_AUX_EMPTY;
+}
+static int ActorOrdinarySourceCurrent(const C1GARecord*r){
+ const cod1ActorRecord_t*a;const cod1ActorScriptedController_t*m;
+ if(!r||!r->used||!r->nodes||!r->notify||r->lease.actorIndex>=COD1_ACTOR_CAPACITY||
+    !ActorLeaseValid(&r->lease)||!ActorScriptedClockSelected(r->lease.actorIndex)||
+    !ActorLocomotionReady(cod1EntityEpoch))return 0;
+ a=cod1Actors+r->lease.actorIndex;m=&a->scriptedController;
+ return ActorLocomotionSourceCurrent(a,r->lease.serial)&&m->selectionSerial&&m->nativeClass268==1&&
+  (m->currentSource==1||m->currentSource==2)&&m->runtime==r->runtime&&m->catalog==r->catalog;
+}
+static int ActorOrdinaryClockOwner(const C1GARecord*r){
+ return ActorOrdinarySourceCurrent(r)&&!cod1NormalRecords[r->lease.actorIndex]&&
+        cod1Actors[r->lease.actorIndex].scriptedAux.record==FRESH_AUX_EMPTY;
+}
+static int ActorLocomotionAnimationScope(const cod1ActorRecord_t*a,const GscActorControllerRequest*q){
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ if(cod1GenericMapOwner.program)
+  return q->locomotion_source>=1&&q->locomotion_source<=3&&
+   ActorLocomotionControllerCurrent(a,q->actor_serial)&&m->currentSource==q->locomotion_source&&
+   m->selectionSerial&&m->lastSelectionFrame==q->frame_generation&&!m->resumed4&&
+   m->nativeClass268==a->mapPath.kind&&a->mapPath.frame==q->frame_generation&&
+   a->mapPath.source==m->currentSource&&a->mapPath.goal==a->goal.assignment;
+ return (q->locomotion_source==1||q->locomotion_source==2)&&
+  ActorLocomotionControllerCurrent(a,q->actor_serial)&&m->currentSource==q->locomotion_source&&
+  m->selectionSerial&&m->lastSelectionFrame==q->frame_generation&&m->nativeClass268==1;
+}
+static int ActorLocomotionState(void*ctx,int phase,int state,int related,int*out){
+ C1ControllerOperation*o=ctx;cod1ActorRecord_t*a=o->stage;(void)related;
+ if(!out)return 0;
+ if(state==4&&(phase==COD1_ACTOR_STATE_SUSPEND||phase==COD1_ACTOR_STATE_RESUME)){*out=0;return 1;}
+ if(state==8){
+  if(phase==COD1_ACTOR_STATE_ENTER||phase==COD1_ACTOR_STATE_RESUME)a->scriptedController.criticalEnteredMs=o->now;
+  else if(phase!=COD1_ACTOR_STATE_EXIT&&phase!=COD1_ACTOR_STATE_SUSPEND)return 0;
+  *out=0;return 1;
+ }
+ return 0;
+}
+static int ActorLocomotionSelect(const GscActorControllerRequest*input,GscActorControllerSelection*out,
+ char*error,size_t cap,int(*current)(void*),void*ctx,const GscMainReplacementService*service){
+ C1ControllerOperation*o=&cod1ControllerOperation;cod1ActorRecord_t*a;cod1ActorScriptedController_t*m;
+ cod1ActorActualState_t actual;cod1ActorCriticalState_t queue;cod1ActorStateCallbacks_t cb;
+ GscActorControllerSelection result;int source,changed,critical,category,ok=0;uint64_t selection;
+ if(!input||!out||!current||(input->locomotion_source!=-1&&input->locomotion_source!=1&&input->locomotion_source!=2&&input->locomotion_source!=3)||
+    !ActorGoalBuffers(input,sizeof(*input),out,sizeof(*out),error,cap)||ActorOverlap(input,sizeof(*input),out,sizeof(*out)))return 0;
+ if(!ActorControllerBegin(input,sizeof(*input),C1CTRL_SELECT,&input->entity,input->now_ms,current,ctx))return 0;
+ a=o->stage;m=&a->scriptedController;
+ /* The staged copy cannot index allocation tables. Validate that part on the
+  * captured canonical owner before consuming any queued command. */
+ if(!ActorLocomotionControllerCurrent(cod1Actors+o->lease.actorIndex,input->actor_serial)||
+    input->actor_serial!=o->lease.serial||m->runtime!=input->runtime_identity||m->catalog!=input->catalog_identity||
+    !ActorControllerClosedFrame(o)||a->scriptStateBusy||!C1AST14_State(&a->scriptState)||
+    (o->map.bank.program?!ActorMapRouteDomain(o,a):
+      (input->locomotion_source==3||m->currentSource<0||m->currentSource>2))||m->force250||m->selectionSerial==UINT64_MAX||
+    (m->lastSelectionFrame>=input->frame_generation&&
+      !(o->map.bank.program&&m->resumed4&&m->lastSelectionFrame==input->frame_generation))||m->revision>=UINT64_MAX-2)goto done;
+ ActorControllerActualRead(a,&actual);queue=ActorStateQueueKernel(a);
+ cb.context=o;cb.invoke=ActorLocomotionState;
+ if(!Cod1ActorStateConsume(&actual,&queue,o->now,&cb)||actual.stack[0]!=4||
+    (actual.top!=0&&(actual.top!=1||actual.stack[1]!=8)))goto done;
+ ActorControllerActualCommit(a,&actual);ActorStateQueueCommit(a,&queue);critical=actual.top==1;
+ source=input->locomotion_source;
+ if(source==-1){if(!critical||!m->currentSource)goto done;source=m->currentSource;}
+ else if(critical&&m->currentSource&&source!=m->currentSource)goto done;
+ category=critical?(int)a->defaults.allocation.cell025c:(source==1?7:1);if(!category)goto done;
+ if(o->map.bank.program)ActorSelectCategory(a,a->mapPath.category,(unsigned char)a->mapPath.kind,0);
+ else ActorSelectCategory(a,(uint32_t)category,1,critical);
+ changed=m->currentSource!=source;selection=m->selectionSerial;
+ if(changed){
+  if((selection!=0)!=!!(service&&service->run))goto done;
+  if(service&&(!service->run(service->context,0,selection,ActorControllerCurrent,o)||!ActorControllerCurrent(o)))goto done;
+  m->force250=0;a->defaults.allocation.cell0134=0;
+  a->nativeInteraction1170=0;a->nativeMode264=0;a->nativeData.entity.nativeEntityFlags&=~UINT32_C(0x10000);
+  ++m->revision;cod1Actors[o->lease.actorIndex]=*a;*o->before=*a;
+  if(service&&(!service->run(service->context,1,selection,ActorControllerCurrent,o)||!ActorControllerCurrent(o)))goto done;
+  if(!C1AST14_MainSelected(&a->scriptState))goto done;
+  m->currentSource=source;m->selectionSerial=selection+1;m->resumed4=0;
+ }else if(!selection||!service||!service->run)goto done;
+ ActorFinishCategory(a);m->lastSelectionFrame=input->frame_generation;++m->revision;
+ memset(&result,0,sizeof(result));result.certificate.owner=o->lease.entity;result.certificate.serial=o->lease.serial;
+ result.certificate.current=ActorInheritedCertificate;result.selection_serial=m->selectionSerial;result.source_changed=changed;
+ if(!ActorControllerCurrent(o))goto done;cod1Actors[o->lease.actorIndex]=*a;*out=result;ok=1;
+done:
+ if(!ok&&o->map.bank.program)
+  G_Printf("[map route] select refused owner=%u tick=%d old=%d frame=%llu selected=%llu revision=%llu path=%d\n",
+   o->lease.entity.slot,o->now,m->currentSource,input->frame_generation,m->lastSelectionFrame,
+   m->revision,C1PFShort((const unsigned char*)a->defaults.pathWords,0x380));
+ ActorControllerEnd();return ok;
+}

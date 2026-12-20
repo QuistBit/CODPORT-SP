@@ -1,0 +1,85 @@
+/* A clock that was suppressed in pass three was never completed. Do not
+ * present it as a valid state transition, even if its flag has since changed. */
+extern int FoleyPrivateQueuedController(const GscEntityRef*,int,uint64_t,uint64_t*);
+int G_Cod1MapControllerReady(const C1MCPrepared*row,int now,uint64_t generation){
+ cod1ActorLease_t actual;
+ uint64_t serial=0;
+ const C1FaceFrame*f;
+ unsigned i;
+ int ready;
+ if(!row||!generation||now!=level.time||!row->identity||
+    (i=row->lease.actorIndex)>=COD1_ACTOR_CAPACITY||
+    row->lease.entity.epoch!=cod1EntityEpoch)return -1;
+ f=cod1FaceFrames+i;
+ if(!G_Cod1EntitySameAllocation(&row->lease.entity))
+  return !ActorLeaseRecordsValid(&row->lease)&&f->identity!=row->identity?0:-1;
+ if(!ActorGoalLease(&row->lease.entity,&actual)||memcmp(&actual,&row->lease,sizeof(actual))||
+    f->identity!=row->identity||!ActorScriptedClockSelected(i)||f->gameFrame!=level.framenum||
+    f->tick!=now||f->frame!=generation||f->open||f->count||f->nextNote||f->poisoned||
+    memcmp(&f->lease,&row->lease,sizeof(f->lease)))return -1;
+ if(!f->done)return 0;
+ ready=FoleyPrivateQueuedController(&row->lease.entity,now,generation,&serial);
+ if(ready<0&&g_debugMove.integer){
+  const cod1ActorRecord_t*a=cod1Actors+i;
+  G_Printf("[map ready] refused owner=%u tick=%d source=%u top=%d resume=%d selection=%llu record=%d goal=%d motion=%d queued=%d\n",row->lease.entity.slot,now,a->scriptedController.currentSource,a->turretMount.currentTop,a->scriptedController.resumed4,a->scriptedController.selectionSerial,a->scriptedAux.record,a->goal.assigned,a->motion.active,a->critical.command_count);
+ }
+ return ready==1&&serial!=row->lease.serial?-1:ready;
+}
+
+/* This transfer runs between completed Actor visits. Reuse the map clock's
+ * allocation and resource checks at each configstring callback. */
+extern int G_Cod1GscMapPoseCurrent(const C1MCRequest *,const C1MCPrepared *);
+typedef struct {
+ C1MCOperation clock;
+ const C1MCPrepared *borrowed;
+ C1MCRequest request;
+ uint64_t record,tree;
+} C1MapPoseCall;
+static int ActorMapPublishCurrent(void*ctx){
+ const C1MapPoseCall*c=ctx;
+ const C1MCOperation*o=c?&c->clock:NULL;
+ const C1MCRequest*q=o?o->q:NULL;
+ unsigned i;
+ if(!q||!c->borrowed||cod1MapActorCall||!ActorMapOutsideClock()||
+    (i=o->owner.lease.actorIndex)>=COD1_ACTOR_CAPACITY||
+    memcmp(q,&c->request,sizeof(*q))||memcmp(c->borrowed,&o->owner,sizeof(o->owner))||
+    !G_Cod1GscMapPoseCurrent(q,c->borrowed)||!ActorMapClockOwner(o))return 0;
+ const C1FaceFrame*f=cod1FaceFrames+i;
+ return !f->open&&f->done&&!f->count&&!f->nextNote&&f->tick==q->now&&f->frame==q->generation&&
+    f->gameFrame==q->gameFrame&&c->record==cod1GenericActors[i].revision&&
+    c->tree==cod1ActorXAnim[i].tree.revision;
+}
+int G_Cod1MapActorPublish(const C1MCRequest*q,const C1MCPrepared*row){
+ unsigned i,j,body=0;
+ C1MapPoseCall call={0};
+ c1asp14Packet_t packet;
+ c1asp14Decoded_t decoded;
+ C1MapClipRead read;
+ GscEntityRef ref;
+ const c1XAnimTree_t*tree;
+ if(!q||!row||(i=row->lease.actorIndex)>=COD1_ACTOR_CAPACITY||
+    !G_Cod1GscMapPoseCurrent(q,row))return 0;
+ ref=row->lease.entity;tree=&cod1ActorXAnim[i].tree;
+ call.clock.q=q;call.clock.owner=*row;call.borrowed=row;call.request=*q;
+ call.record=cod1GenericActors[i].revision;call.tree=tree->revision;
+ if(!ActorMapPublishCurrent(&call)||!C1XAnimCollectPose(tree,&packet,&decoded))return 0;
+ for(j=0;j<decoded.leaves;j++){
+  unsigned resource=decoded.resource[j],n=c1asp14Source[resource];
+  if(strcmp(cod1GenericNames[n].name,c1asp14Name[resource])||
+     !ActorMapClipRead(n,ref.epoch,&read))return 0;
+  if(C1AGT14_Descendant(cod1GenericDefinitions,n,5))body=n;
+ }
+ if(!body)return 1;
+ if(!ActorPronePosePacket(cod1Actors+i,q->now,packet.controller)||
+    !ActorPublishUnmounted(&ref,q->now,ActorMapPublishCurrent,&call,&packet)||
+    !ActorMapPublishCurrent(&call))return 0;
+ if(g_debugMove.integer&&(q->now%1000==0||cod1Actors[i].scriptedController.lastSelectionFrame==q->generation&&
+    (cod1Actors[i].scriptedController.selectionSerial==1||q->now%500==0)))
+  G_Printf("[map pose] owner=%u tick=%d clip=%u phase=%.5f leaves=%u models=%u wire=%d at=%.1f %.1f %.1f\n",
+    ref.slot,q->now,body,cod1GenericActors[i].nodes[body].phase,decoded.leaves,
+    cod1Actors[i].dobj.summary.modelCount,g_entities[ref.slot].s.cod1TurretActorVersion,
+    g_entities[ref.slot].r.currentOrigin[0],g_entities[ref.slot].r.currentOrigin[1],g_entities[ref.slot].r.currentOrigin[2]);
+ return 1;
+}
+
+#include "g_cod1_actor_map_route.inc"
