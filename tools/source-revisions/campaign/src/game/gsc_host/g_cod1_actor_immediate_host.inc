@@ -22,6 +22,47 @@ static int ActorImmediateScope(C1AICall*c){cod1ActorLease_t after;
   !memcmp(&c->actor,&cod1Actors[c->lease.actorIndex],sizeof(c->actor))&&!memcmp(&c->body,g_entities+c->q.entity.slot,sizeof(c->body))&&!memcmp(&c->previous,cod1ActorImmediate+c->lease.actorIndex,sizeof(c->previous));
 }
 static int ActorImmediateFence(C1AICall*c){return ActorImmediateScope(c)&&c->current(c->ctx)==1&&ActorImmediateScope(c);}
+static void ActorStoreAimNodes(cod1ActorRecord_t*a,const GscActorAnimationRequest*q){
+ unsigned i;
+ for(i=0;i<6;i++)a->aimNodes154[i]=q->animation[i].ordinal;
+ a->aimNodesRuntime=q->runtime_identity;a->aimNodesCatalog=q->catalog_identity;a->aimNodesSet=1;
+ if(g_debugMove.integer>1)G_Printf("[397 aim nodes] owner=%u/%u tick=%d nodes=%u,%u,%u,%u,%u,%u\n",
+   q->entity.slot,q->entity.generation,q->now_ms,a->aimNodes154[0],a->aimNodes154[1],a->aimNodes154[2],
+   a->aimNodes154[3],a->aimNodes154[4],a->aimNodes154[5]);
+}
+/* 66CF0 stores six declarations on the receiver without changing any clock.
+ * The map owns a separate catalog. Recheck all six bindings on its live
+ * tree, then consume the same MAIN/child lease as the preceding knobs. */
+static int ActorMapAimNodes(C1ActorMapCommand*m){
+ C1MapSetReview review={0};
+ C1MapInitialSnapshot*before;
+ const GscActorAnimationRequest*q=m->q;
+ GscActorAnimationRequest saved;
+ const unsigned i=m->lease.actorIndex;
+ C1GARecord*r=cod1GenericActors+i;
+ cod1ActorRecord_t*a=cod1Actors+i;
+ const gentity_t*body=g_entities+m->lease.entity.slot;
+ unsigned j;
+ int live,ok=0;
+ if(!q||!m->current||q->method!=GSC_ACTOR_ANIMATION_AIM_NODES||
+    q->precision_bits!=53||q->rounding||q->scalar_bits[0]||q->scalar_bits[1]||q->scalar_bits[2]||q->notify[0]||
+    cod1MapReview||cod1GenericOperation.busy||cod1ActorImmediateOperation.busy||
+    !r->used||r->runtime!=q->runtime_identity||r->catalog!=q->catalog_identity||
+    !ActorMapReviewOwner(m,&review,0)||!ActorMapPathCommandCurrent(m,0))return 0;
+ for(j=0;j<6;j++)if(!q->animation[j].ordinal||!ActorGenericBinding(q->animation+j,q->runtime_identity))return 0;
+ before=malloc(sizeof(*before));if(!before)return 0;
+ saved=*q;
+ memcpy(&before->actor,a,sizeof(*a));memcpy(&before->entity,body,sizeof(*body));memcpy(&before->graph,r,sizeof(*r));
+ cod1MapReview=&review;cod1GenericOperation.busy=1;
+ live=m->current(m->ctx)==1;
+ cod1GenericOperation.busy=0;cod1MapReview=NULL;
+ if(live&&!memcmp(q,&saved,sizeof(saved))&&!memcmp(&before->actor,a,sizeof(*a))&&
+    !memcmp(&before->entity,body,sizeof(*body))&&!memcmp(&before->graph,r,sizeof(*r))&&
+    ActorMapReviewOwner(m,&review,1)&&ActorMapPathCommandCurrent(m,1)){
+  ActorStoreAimNodes(a,&saved);ok=1;
+ }
+ free(before);return ok;
+}
 static int ActorImmediateInvokeCore(void*unused,const GscActorAnimationRequest*input,char*error,size_t cap,int(*current)(void*),void*ctx,int sourceOwned){
  C1AICall*c=NULL;GscActorAnimationRequest q;cod1ActorLease_t lease;C1AIRecord record;uint32_t cells[5]={0},staged[5];int ok=0;(void)unused;
  if(!input||!current||!ActorGoalBuffers(input,sizeof(*input),NULL,0,error,cap)||ActorImmediatePrivate(input,sizeof(*input))||ActorImmediatePrivate(error,cap))return 0;
@@ -61,12 +102,7 @@ static int ActorImmediateInvokeCore(void*unused,const GscActorAnimationRequest*i
  cod1ActorImmediateOperation.stage=c;cod1ActorImmediateOperation.bytes=sizeof(*c);cod1ActorImmediateOperation.busy=1;cod1ActorImmediateOperation.cancelled=0;c->serial=++cod1ActorImmediateOperation.serial;
  if(!ActorImmediateFence(c)||!ActorImmediateFence(c)||!ActorGoalBuffers(input,sizeof(*input),NULL,0,error,cap)||ActorImmediatePrivate(error,cap))goto done;
  if(q.method==GSC_ACTOR_ANIMATION_AIM_NODES){
-  unsigned i;cod1ActorRecord_t*a=cod1Actors+lease.actorIndex;
-  /* No borrowed code after the closing fences; nodes retain the actor's
-   * actual allocation lifetime. No playback, state event or fake aim. */
-  for(i=0;i<6;i++)a->aimNodes154[i]=q.animation[i].ordinal;
-  a->aimNodesRuntime=q.runtime_identity;a->aimNodesCatalog=q.catalog_identity;a->aimNodesSet=1;
-  if(g_debugMove.integer>1)G_Printf("[397 aim nodes] owner=%u/%u tick=%d nodes=%u,%u,%u,%u,%u,%u\n",q.entity.slot,q.entity.generation,q.now_ms,a->aimNodes154[0],a->aimNodes154[1],a->aimNodes154[2],a->aimNodes154[3],a->aimNodes154[4],a->aimNodes154[5]);
+  ActorStoreAimNodes(cod1Actors+lease.actorIndex,&q);
  }
  else if(q.method==GSC_ACTOR_ANIMATION_ORIENT_ERROR_PREFIX){
   memset(&record,0,sizeof(record));
@@ -120,6 +156,8 @@ static int ActorImmediateInvoke(void*unused,const GscActorAnimationRequest*input
      !MapSessionBeginCommand(input,current,ctx)||
      !ActorMapReceiverValidate(&input->entity,input->runtime_identity,input->now_ms,current,ctx,input,&scope))return 0;
   mapCommand=&scope;
+  if(input->method==GSC_ACTOR_ANIMATION_AIM_NODES&&cod1Actors[scope.lease.actorIndex].mapPath.frame)
+   return ActorMapAimNodes(mapCommand);
   if(ActorFaceCommandCanStage(cod1GenericActors+scope.lease.actorIndex,input))return ActorMapFaceCommand(mapCommand);
   if(cod1Actors[scope.lease.actorIndex].mapPath.frame&&
      (input->method==GSC_ACTOR_ANIMATION_SET||input->method==GSC_ACTOR_ANIMATION_KNOB||

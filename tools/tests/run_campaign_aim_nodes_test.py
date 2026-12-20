@@ -1,0 +1,117 @@
+"""Run the campaign SetAimAnims registration with changing Actor and VM owners."""
+import argparse
+from pathlib import Path
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[2]
+HOST = ROOT / "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_immediate_host.inc"
+
+FIXTURE = r"""
+#include <assert.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#define G_Printf printf
+enum { GSC_ACTOR_ANIMATION_AIM_NODES=18 };
+typedef struct { unsigned ordinal, runtime; } Binding;
+typedef struct {
+ int method,precision_bits,rounding,now_ms;
+ unsigned scalar_bits[3],runtime_identity,catalog_identity;
+ char notify[8];
+ struct { unsigned slot,generation; } entity;
+ Binding animation[6];
+} GscActorAnimationRequest;
+typedef struct {
+ unsigned sentinel,aimNodes154[6],aimNodesRuntime,aimNodesCatalog,aimNodesSet;
+} cod1ActorRecord_t;
+typedef struct { int sentinel; } gentity_t;
+typedef struct { unsigned used,runtime,catalog,revision; } C1GARecord;
+typedef struct { cod1ActorRecord_t actor;gentity_t entity;C1GARecord graph; } C1MapInitialSnapshot;
+typedef struct { unsigned revision; } C1MapSetReview;
+typedef struct {
+ const GscActorAnimationRequest*q;
+ struct { unsigned actorIndex;struct { unsigned slot; } entity; } lease;
+ int (*current)(void*); void*ctx;
+} C1ActorMapCommand;
+static C1MapSetReview*cod1MapReview;
+static C1GARecord cod1GenericActors[2];
+static cod1ActorRecord_t cod1Actors[2];
+static gentity_t g_entities[4];
+static struct { int busy; } cod1GenericOperation,cod1ActorImmediateOperation;
+static struct { int integer; } g_debugMove;
+static GscActorAnimationRequest q;
+static int scenario,consumed,calls;
+static int ActorMapReviewOwner(C1ActorMapCommand*m,C1MapSetReview*r,int finish){
+ if(!finish)r->revision=cod1GenericActors[1].revision;
+ return m->q==&q&&r->revision==7&&scenario!=1+finish;
+}
+static int ActorMapPathCommandCurrent(C1ActorMapCommand*m,int take){
+ if(m->q!=&q||consumed||scenario==3+take)return 0;
+ consumed+=take;return 1;
+}
+static int ActorGenericBinding(const Binding*b,unsigned rt){return rt==b->runtime&&b->ordinal<100;}
+/* registration */
+static int current(void*x){
+ assert(x==&q&&cod1MapReview&&cod1GenericOperation.busy);
+ ++calls;
+ if(scenario==5)cod1Actors[1].sentinel++;
+ if(scenario==6)cod1GenericActors[1].revision++;
+ if(scenario==7)g_entities[3].sentinel++;
+ if(scenario==8)q.animation[4].ordinal++;
+ return scenario!=9;
+}
+int main(void){
+ unsigned i;
+ C1ActorMapCommand m={&q,{1,{3}},current,&q};
+ for(scenario=0;scenario<31;scenario++){
+  memset(&q,0,sizeof(q));memset(cod1Actors,0,sizeof(cod1Actors));
+  cod1GenericActors[1]=(C1GARecord){1,2,3,7};
+  q.method=18;q.precision_bits=53;q.runtime_identity=2;q.catalog_identity=3;
+  for(i=0;i<6;i++)q.animation[i]=(Binding){42-i,2};
+  if(scenario==10)q.precision_bits=24;
+  if(scenario==11)q.rounding=1;
+  if(scenario==12)q.notify[0]='x';
+  if(scenario==13)q.method=3;
+  if(scenario==14)q.runtime_identity++;
+  if(scenario==15)q.catalog_identity++;
+  if(scenario==16)cod1GenericActors[1].used=0;
+  if(scenario>=17&&scenario<23)q.animation[scenario-17].runtime++;
+  if(scenario>=23&&scenario<29)q.animation[scenario-23].ordinal=0;
+  if(scenario==29)q.scalar_bits[2]=1;
+  if(scenario==30)cod1ActorImmediateOperation.busy=1;
+  calls=consumed=0;
+  assert(ActorMapAimNodes(&m)==(scenario==0));
+  assert(!cod1MapReview&&!cod1GenericOperation.busy&&!cod1Actors[0].aimNodesSet);
+  assert(consumed==(scenario==0)&&cod1Actors[1].aimNodesSet==(scenario==0));
+  if(!scenario){
+   assert(calls==1&&cod1Actors[1].aimNodesRuntime==2&&cod1Actors[1].aimNodesCatalog==3);
+   assert(!ActorMapAimNodes(&m)&&calls==1);
+  }
+  for(i=0;i<6;i++)assert(cod1Actors[1].aimNodes154[i]==(scenario?0:42-i));
+ }
+ puts("PASS six ordered aim declarations, single use and 30 refused variants");
+ return 0;
+}
+"""
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--asan", action="store_true")
+    args = parser.parse_args()
+    source = HOST.read_text(encoding="utf-8")
+    start = source.index("static void ActorStoreAimNodes(")
+    end = source.index("static int ActorImmediateInvokeCore(", start)
+    fixture = FIXTURE.replace("/* registration */", source[start:end])
+    flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
+    with tempfile.TemporaryDirectory() as temp:
+        path = Path(temp)
+        (path / "registration.c").write_text(fixture, encoding="utf-8")
+        subprocess.run(["cl", "/nologo", "/std:c11", "/MT", "/W3",
+                        *flags, "registration.c", "/link", "/incremental:no"], cwd=path, check=True)
+        subprocess.run([path / "registration.exe"], cwd=path, check=True)
+
+
+if __name__ == "__main__":
+    main()
