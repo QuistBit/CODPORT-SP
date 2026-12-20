@@ -30,6 +30,6 @@ static int ActorSourceTagChannels(C1FActorTagCall*c,C1FActorTagResource*r,const 
 static int ActorMapSightUpdate(void);
 static int ActorMapSightPose(C1FActorTagCall*,C1FActorTagResource*,c1ab14Accumulator_t*,unsigned*);
 static int ActorSourceTagSample(C1FActorTagCall*c,C1FActorTagResource*r,c1ab14Accumulator_t*out,unsigned*bones){
- if(c&&c->sourcePose==2&&ActorMapSightUpdate())return ActorMapSightPose(c,r,out,bones);
+ if(c&&(c->sourcePose==3||(c->sourcePose==2&&ActorMapSightUpdate())))return ActorMapSightPose(c,r,out,bones);
  return ActorSourceTagChannels(c,r,NULL,NULL,out,bones);
 }

@@ -46,6 +46,7 @@ typedef struct {
 } C1FActorTagCall;
 static uint64_t ActorSourceTagRevision(uint64_t);
 static int ActorSightTagOwned(const C1FActorTagCall*,uint64_t*);
+static int ActorMapEyeTagOwned(const C1FActorTagCall*,uint64_t*);
 static const c1ab14Clip_t*ActorSightClip(const C1FActorTagCall*,unsigned);
 static int ActorSourceTagSample(C1FActorTagCall*,C1FActorTagResource*,c1ab14Accumulator_t*,unsigned*);
 static int ActorPronePosePacket(const cod1ActorRecord_t*,int,float[6]);
@@ -104,7 +105,7 @@ static int ActorFaceTagJumperCurrent(const C1FActorTagCall*c){
 static int ActorFaceTagCurrent(const C1FActorTagCall *c){
  const cod1ActorRecord_t *a;const C1GARecord *g;
  if(!c||cod1FaceTagOperation!=c||cod1FaceTagExhausted||c->serial!=cod1FaceTagSerial||
- (c->sourcePose==2?!ActorSightTagOwned(c,NULL):c->sourcePose&&(!c->sourceRevision||c->sourceRevision!=ActorSourceTagRevision(c->actor.epoch)))||
+ (c->sourcePose==3?!ActorMapEyeTagOwned(c,NULL):c->sourcePose==2?!ActorSightTagOwned(c,NULL):c->sourcePose&&(!c->sourceRevision||c->sourceRevision!=ActorSourceTagRevision(c->actor.epoch)))||
  (c->jumper&&!ActorFaceTagJumperCurrent(c))||
  c->faceRevision!=cod1FaceResources.revision||!ActorFaceReady(c->actor.epoch)||c->scriptedRevision!=cod1ScriptedResources.revision||c->scripted!=ActorScriptedClockSelected(c->lease.actorIndex)||(c->scripted&&!ActorScriptedReady(c->actor.epoch))||
  !ActorGoalBuffers(c->borrowed,sizeof(*c->borrowed),NULL,0,NULL,0)||
@@ -227,9 +228,9 @@ static int ActorFaceTagMatrixRead(const GscEntityRef *actor,const char *name,int
  c->treeOwnerIdentity=c->genericBefore.notify->ownerIdentity;
  c->jumper=c->scripted&&TrainingJumperAllocation(actor);
  if(c->jumper)c->jumperRevision=cod1JumperResources.revision;
- c->sourcePose=ActorSightTagOwned(c,&c->sourceRevision)?2:c->scripted?(c->jumper?ActorJumperSourceTagSelected(&c->genericBefore):ActorSourcePoseSelection(&c->genericBefore)):0;
+ c->sourcePose=ActorMapEyeTagOwned(c,&c->sourceRevision)?3:ActorSightTagOwned(c,&c->sourceRevision)?2:c->scripted?(c->jumper?ActorJumperSourceTagSelected(&c->genericBefore):ActorSourcePoseSelection(&c->genericBefore)):0;
  if(c->sourcePose<0)goto done;
- if(c->sourcePose){if(c->sourcePose!=2)c->sourceRevision=ActorSourceTagRevision(actor->epoch);if((c->sourcePose!=2&&!c->sourceRevision)||!ActorPoseReadAllowed(cod1GenericActors+c->lease.actorIndex,now,read))goto done;}
+ if(c->sourcePose){if(c->sourcePose==1)c->sourceRevision=ActorSourceTagRevision(actor->epoch);if((c->sourcePose==1&&!c->sourceRevision)||!ActorPoseReadAllowed(cod1GenericActors+c->lease.actorIndex,now,read))goto done;}
  memcpy(c->origin,c->entityBefore.r.currentOrigin,12);memcpy(c->angles,c->entityBefore.r.currentAngles,12);
  cod1FaceTagOperation=c;cod1FaceTagBusy=c->actor.epoch;
  if(!c->sourcePose){
@@ -240,7 +241,7 @@ static int ActorFaceTagMatrixRead(const GscEntityRef *actor,const char *name,int
  r=ActorFaceTagResource(c);
  if(!r||!ActorFaceTagFence(c)||(bone=C1AT14_Find(r->full->assembly,c->copiedName))<0)goto done;
  if(cod1NativeDObjEnabled){
-  if(!ActorFaceQueryBones(c,r,(unsigned)bone,facial,matrix))goto done;
+  if(c->sourcePose==3||!ActorFaceQueryBones(c,r,(unsigned)bone,facial,matrix))goto done;
  }else{
  if(c->sourcePose){if(!ActorSourceTagSample(c,r,accum,&bones))goto done;}
  else{

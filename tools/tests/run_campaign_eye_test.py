@@ -1,0 +1,200 @@
+"""Exercise the actual map eye reader and its allocation, frame and graph checks."""
+import argparse
+from pathlib import Path
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[2]
+HOST = ROOT / "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_look_host.inc"
+
+FIXTURE = r"""
+#include <assert.h>
+#include <limits.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+#define COD1_ACTOR_CAPACITY 2
+typedef struct { uint64_t epoch; unsigned slot,generation; } GscEntityRef;
+typedef struct { GscEntityRef entity; unsigned actorIndex,serial; } cod1ActorLease_t;
+typedef struct { uint64_t frame,identity; int done,open,count,nextNote,tick,gameFrame; } C1FaceFrame;
+typedef struct { int sentinel; } C1ActorPoseRead;
+typedef struct { int sentinel; } C1ActorMapCommand;
+static int insideClock,invalid,cod1MapReview,cod1DisplacedReview,cod1LocoStage;
+static struct { int time,framenum; } level={250,5};
+static struct { int busy; } cod1GenericOperation;
+static struct { int busy; uint64_t epoch,revision; } cod1LocoResources={0,5,0};
+static struct { cod1ActorLease_t lease; uint64_t revision; } cod1GenericActors[2];
+static struct { struct { uint64_t revision; } tree; } cod1ActorXAnim[2];
+static C1FaceFrame cod1FaceFrames[2];
+static int ActorMapOutsideClock(void){return !insideClock;}
+static int ActorMapFaceBound(unsigned i){return i==1&&!invalid;}
+/* reader */
+typedef struct {
+ int (*current)(void*);void*context;int scripted,jumper;
+ const GscEntityRef*borrowed;const C1ActorPoseRead*poseRead;
+ int now;char copiedName[32];cod1ActorLease_t lease;
+ uint64_t treeOwnerIdentity;struct { uint64_t revision; } genericBefore;
+ int sourcePose;uint64_t sourceRevision;
+} C1FActorTagCall;
+static int ActorLookScope(C1ALCall*c){return ActorMapEyeRead(&c->lease,c->now,&c->eye,1);}
+static int ActorLookFence(void*p){return ActorLookScope(p);}
+/* tag */
+static int count;
+#define CHANGE(x,val) do{ \
+ unsigned char tmp[sizeof(x)];memcpy(tmp,&(x),sizeof(x));(x)=(val);++count; \
+ assert(!ActorMapEyeTagOwned(&t,NULL));memcpy(&(x),tmp,sizeof(x)); \
+ assert(ActorMapEyeTagOwned(&t,NULL)); \
+}while(0)
+int main(void){
+ C1ALCall c={0}; C1FActorTagCall t={0};C1ActorPoseRead receipt={0};
+ C1FaceFrame*f=cod1FaceFrames+1;C1MapEyeRead saved;
+ GscEntityRef copy;
+ c.mapEye=1;c.now=250;c.lease.actorIndex=1;c.lease.serial=19;
+ c.lease.entity.epoch=5;c.lease.entity.slot=11;c.lease.entity.generation=3;
+ c.entity=copy=c.lease.entity;cod1GenericActors[1].lease=c.lease;
+ cod1GenericActors[1].revision=97;cod1ActorXAnim[1].tree.revision=41;
+ f->frame=9;f->identity=8;f->gameFrame=5;f->tick=250;f->done=1;
+ assert(ActorMapEyeRead(&c.lease,250,&c.eye,0));saved=c.eye;
+ t.current=ActorLookFence;t.context=&c;t.scripted=1;t.borrowed=&c.entity;
+ t.now=c.now;t.lease=c.lease;t.treeOwnerIdentity=8;t.genericBefore.revision=97;
+ memcpy(t.copiedName,"BIP01 HEAD",sizeof("BIP01 HEAD"));t.sourceRevision=UINT64_MAX;
+ assert(ActorMapEyeTagOwned(&t,&t.sourceRevision)&&!t.sourceRevision);
+ t.sourcePose=3;assert(ActorMapEyeTagOwned(&t,NULL));
+ CHANGE(insideClock,1);CHANGE(invalid,1);CHANGE(cod1MapReview,1);CHANGE(cod1DisplacedReview,1);
+ CHANGE(cod1LocoStage,1);CHANGE(cod1GenericOperation.busy,1);CHANGE(cod1LocoResources.busy,1);
+ CHANGE(cod1LocoResources.epoch,8);CHANGE(cod1LocoResources.revision,1);
+ CHANGE(cod1LocoResources.revision,UINT64_MAX);CHANGE(level.time,251);CHANGE(level.framenum,8);
+ CHANGE(cod1GenericActors[1].lease.serial,21);CHANGE(cod1GenericActors[1].lease.entity.generation,4);
+ CHANGE(cod1GenericActors[1].revision,98);CHANGE(cod1ActorXAnim[1].tree.revision,42);
+ CHANGE(f->frame,0);CHANGE(f->frame,10);CHANGE(f->identity,9);CHANGE(f->done,0);CHANGE(f->open,1);
+ CHANGE(f->nextNote,1);CHANGE(f->count,1);CHANGE(f->tick,251);CHANGE(f->gameFrame,4);
+ CHANGE(c.mapEye,0);CHANGE(t.scripted,0);CHANGE(t.jumper,1);CHANGE(t.now,249);
+ CHANGE(t.lease.serial,20);CHANGE(t.treeOwnerIdentity,10);CHANGE(t.genericBefore.revision,99);
+ CHANGE(t.sourcePose,2);CHANGE(t.sourceRevision,1);CHANGE(t.copiedName[0],'T');
+ t.borrowed=&copy;assert(!ActorMapEyeTagOwned(&t,NULL));t.borrowed=&c.entity;
+ t.poseRead=&receipt;assert(!ActorMapEyeTagOwned(&t,NULL));t.poseRead=NULL;
+ assert(!memcmp(&c.eye,&saved,sizeof(saved)));
+ f->tick=200;f->gameFrame=4;
+ assert(!ActorMapEyeTagOwned(&t,NULL));
+ c.poseRead=t.poseRead=&receipt;
+ assert(ActorMapEyeRead(&c.lease,250,&c.eye,0)&&ActorMapEyeTagOwned(&t,NULL));
+ f->gameFrame=INT_MAX;assert(!ActorMapEyeRead(&c.lease,250,&c.eye,0));
+ c.lease.actorIndex=2;assert(!ActorMapEyeRead(&c.lease,250,&c.eye,0));
+ printf("PASS map eye mutations=%d, current and previous frame, borrowed addresses\n",count);
+ return 0;
+}
+"""
+
+TIME = r"""
+#include <assert.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+enum {GSC_SPATIAL_IS_TOUCHING=1,GSC_SPATIAL_GET_EYE,GSC_SPATIAL_STANDING_NODE};
+enum {GSC_SESSION_RUNNING=1};
+typedef struct {int kind,now_ms;} GscSpatialNativeRequest;
+typedef struct {int kind,value;} GscSpatialNativeResult;
+typedef struct {
+ struct {int64_t origin_host_ms,last_host_ms,logical_ms;int state;uint64_t session_id;} view;
+ int busy,abort_requested,spatial_natives_enabled,map_actor_program_enabled,map_actor_look_enabled;
+ struct {void*user;int(*invoke)(void*,const GscSpatialNativeRequest*,GscSpatialNativeResult*,
+                               char*,size_t,int(*)(void*),void*);}spatial_natives;
+} GscSession;
+static int session_reject(char*error,size_t n,const char*reason){
+ snprintf(error,n,"%s",reason);return 0;
+}
+/* production clock */
+static GscSession s;
+static int fault,active,delivered,calls,checks;
+static int valid(void*v){return v==&s&&active;}
+static int host(void*v,const GscSpatialNativeRequest*q,GscSpatialNativeResult*out,
+                char*error,size_t cap,int(*current)(void*),void*context){
+ assert(v==&s&&current(context));calls++;delivered=q->now_ms;
+ out->kind=q->kind;out->value=1;
+ switch(fault){
+ case 1:return 0;
+ case 2:s.view.origin_host_ms++;break;
+ case 3:s.view.last_host_ms++;break;
+ case 4:s.view.logical_ms++;break;
+ case 5:s.view.session_id++;break;
+ case 6:s.map_actor_look_enabled=0;break;
+ case 7:s.map_actor_program_enabled=0;break;
+ case 8:s.abort_requested=1;break;
+ case 9:active=0;break;
+ case 10:((GscSpatialNativeRequest*)q)->now_ms++;break;
+ }
+ return 1;
+}
+static void check(int kind,int mode,int logical,int64_t origin,int64_t game,int64_t vm,
+                  int failure,int expected,int time){
+ GscSpatialNativeRequest q={kind,logical},saved=q;
+ GscSpatialNativeResult result={7,19};
+ char error[128]={0};
+ memset(&s,0,sizeof(s));
+ s.view.state=GSC_SESSION_RUNNING;s.view.session_id=12;
+ s.view.origin_host_ms=origin;s.view.logical_ms=vm;s.view.last_host_ms=game;
+ s.map_actor_program_enabled=!!(mode&1);s.map_actor_look_enabled=!!(mode&2);
+ s.spatial_natives_enabled=s.busy=active=1;s.spatial_natives.user=&s;s.spatial_natives.invoke=host;
+ calls=0;delivered=-1;fault=failure;
+ assert(session_spatial_native(&s,&q,&result,error,sizeof(error),valid,&s)==expected);
+ assert(!memcmp(&q,&saved,sizeof(saved))&&delivered==time&&calls==(time!=-1));
+ assert(result.kind==(expected?kind:7)&&result.value==(expected?1:19));checks++;
+}
+int main(void){
+ int k,i;
+ for(k=2;k<=3;k++){
+  for(i=0;i<4;i++)check(k,i,23600,1150,24750,23600,0,1,i==3?24750:23600);
+  for(i=1;i<=10;i++)check(k,3,23600,1150,24750,23600,i,0,24750);
+  check(k,3,0,1150,1150,0,0,1,1150);
+  check(k,3,40,0,40,40,0,1,40);
+  check(k,3,40,-1,39,40,0,0,-1);
+  check(k,3,-1,1150,1149,-1,0,0,-1);
+  check(k,3,40,INT32_MAX-40,INT32_MAX,40,0,1,INT32_MAX);
+  check(k,3,40,INT32_MAX-39,INT32_MAX+1LL,40,0,0,-1);
+  check(k,3,40,1150,1191,40,0,0,-1);
+  check(k,3,40,1150,1190,41,0,0,-1);
+ }
+ check(1,3,23600,1150,24750,23600,0,1,23600);
+ printf("PASS spatial clock cases=%d\n",checks);
+ return 0;
+}
+"""
+
+def time_fixture():
+    session = (HOST.parent.parent / "cod1_gsc/gsc_session.c").read_text(encoding="utf-8")
+    clock = (ROOT / "src/game/cod1_gsc/gsc_session_r232_actor_animations.inc").read_text(encoding="utf-8")
+
+    def function(text, signature):
+        p = text.index(signature)
+        return text[p:text.index("\n}", p) + 2] + "\n"
+
+    return TIME.replace("/* production clock */", "".join((
+        function(clock, "static int r243_command_host_time("),
+        function(session, "typedef struct {GscSession *session;uint64_t id;int (*current)(void *);void *context;} SessionPlayerLease;"),
+        function(session, "static int session_spatial_native("),
+    )))
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--asan", action="store_true")
+    args = parser.parse_args()
+    source = HOST.read_text(encoding="utf-8")
+    start = source.index("/* The map owns a separate sparse graph.")
+    end = source.index("static int ActorLookScope(", start)
+    fixture = FIXTURE.replace("/* reader */", source[start:end])
+    start = source.index("static int ActorMapEyeTagOwned(")
+    end = source.index("static int ActorLookBeginScope(", start)
+    fixture = fixture.replace("/* tag */", source[start:end])
+    flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
+    with tempfile.TemporaryDirectory() as temp:
+        path = Path(temp)
+        for name, code in (("eye", fixture), ("clock", time_fixture())):
+            (path / (name + ".c")).write_text(code, encoding="utf-8")
+            subprocess.run(["cl", "/nologo", "/std:c11", "/MT", "/W3",
+                            *flags, name + ".c", "/link", "/incremental:no"], cwd=path, check=True)
+            subprocess.run([path / (name + ".exe")], cwd=path, check=True)
+
+
+if __name__ == "__main__":
+    main()

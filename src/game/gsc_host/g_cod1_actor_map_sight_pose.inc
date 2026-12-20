@@ -3,6 +3,15 @@
  * ordinary active leaf. Use the actual borrowed map clips, in source
  * order, with exactly the same sampling and controller application.
  * No packet ID is assigned and no model-local mapping is reused by ID. */
+static int ActorMapEyeProjection(C1FActorTagCall*c){
+ C1MapSetReview check={0};
+ int ok;
+ check.items=check.local;check.capacity=sizeof(check.local)/sizeof(*check.local);
+ ok=ActorMapEyeTagOwned(c,NULL)&&C1XAnimStart(&check.tx,&cod1ActorXAnim[c->lease.actorIndex].tree)&&
+    ActorMapReviewRows(&check,&c->genericBefore,0);
+ C1XAnimDiscard(&check.tx);if(check.items!=check.local)free(check.items);
+ return ok;
+}
 static int ActorMapSightUpdate(void){return cod1Sight&&cod1Sight->update!=NULL;}
 static int ActorMapSightPose(C1FActorTagCall*c,C1FActorTagResource*r,
  c1ab14Accumulator_t*out,unsigned*bones){
@@ -13,8 +22,9 @@ static int ActorMapSightPose(C1FActorTagCall*c,C1FActorTagResource*r,
  unsigned i,count=0;
  float controller[6];
  if(!c||!r||!r->full||!r->full->assembly||!out||!bones||
-    !ActorMapSightUpdate()||!ActorSightTagOwned(c,NULL)||!ActorFaceTagFence(c)||
-    !ActorSightProjection(cod1Sight)||cod1NativeDObjEnabled||
+    (c->sourcePose==3?!ActorMapEyeProjection(c):
+     !ActorMapSightUpdate()||!ActorSightTagOwned(c,NULL)||!ActorSightProjection(cod1Sight))||
+    !ActorFaceTagFence(c)||cod1NativeDObjEnabled||
     !(tree=ActorMapTreeForLease(&c->lease))||tree->count!=C1GA_COUNT)return 0;
  memset(&bank,0,sizeof(bank));memset(active,0,sizeof(active));
  bank.bones=r->full->assembly->topology.boneCount;
@@ -38,7 +48,12 @@ static int ActorMapSightPose(C1FActorTagCall*c,C1FActorTagResource*r,
   pose->leaf=-1;
   if(!d->children){
    const c1ab14Clip_t*clip;
-   if(bank.count>=C1AST14_LEAVES||!(clip=ActorSightClip(c,i))||
+   C1MapClipRead read;
+   if(c->sourcePose==3){
+    if(!ActorMapEyeTagOwned(c,NULL)||!ActorMapClipRead(i,c->actor.epoch,&read))return 0;
+    clip=(const c1ab14Clip_t*)read.body;
+   }else clip=ActorSightClip(c,i);
+   if(bank.count>=C1AST14_LEAVES||!clip||
       !C1AD14_Map(r->full,clip,bank.map[bank.count]))return 0;
    pose->leaf=(int)bank.count;bank.clip[bank.count++]=clip;
   }

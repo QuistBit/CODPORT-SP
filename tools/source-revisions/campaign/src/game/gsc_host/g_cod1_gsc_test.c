@@ -1817,7 +1817,10 @@ static void GscTestInitPhase( int levelTime,int early ) {
            (!gsc_session_select_r198_execution(gscTestSession,GSC_TEST_R216_PLAYER_HOST,error,sizeof(error)) || !gsc_session_select_player_stance_permissions(gscTestSession,error,sizeof(error))||
             !gsc_session_select_r198_entity_operations(gscTestSession,G_Cod1EntityDeleteHost(),error,sizeof(error))||
             !gsc_session_select_origin_method(gscTestSession,G_Cod1OriginMethodHost(),error,sizeof(error))||
-            !gsc_session_select_r198_spatial_natives(gscTestSession,GSC_TEST_R232_SPATIAL_HOST,error,sizeof(error)))) {
+            /* The actor facade handles actor eyes and standing nodes. It
+             * delegates player eyes and brush contacts to the spatial host. */
+            !gsc_session_select_r198_spatial_natives(gscTestSession,
+                profile ? G_Cod1ActorSpatialNativeHost() : GSC_TEST_R232_SPATIAL_HOST,error,sizeof(error)))) {
             G_Printf("[GSC R198] execution selection failed: %s\n",error);GscTestDrop();GscTestLeave();return;
         }
         if((gscTestEntityMode==42||gscTestEntityMode==43)&&gscTestSession&&

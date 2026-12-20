@@ -1838,13 +1838,27 @@ static int session_player_native(void *user,const GscPlayerNativeRequest *reques
 static int session_spatial_native(void *user,const GscSpatialNativeRequest *request,
  GscSpatialNativeResult *out,char *error,size_t cap,int (*current)(void *),void *context) {
  GscSession *s=user;GscSpatialNativeRequest copy,expected;GscSpatialNativeResult result;SessionPlayerLease lease;int ok;
+ int mapTime,physical=0,logical;
  if(!s||!request||!out||!s->spatial_natives_enabled||!s->spatial_natives.invoke)
   return session_reject(error,cap,"spatial native outside selected session");
  lease.session=s;lease.id=s->view.session_id;lease.current=current;lease.context=context;
  if(!session_player_current(&lease))return session_reject(error,cap,"spatial native session lease expired");
- copy=*request;memcpy(&expected,&copy,sizeof(copy));memset(&result,0,sizeof(result));
+ /* The VM counts from Session origin. Model queries consume the current
+  * GAME clock, exactly like animation commands. Keep the VM borrow intact. */
+ copy=*request;logical=copy.now_ms;
+ mapTime=s->map_actor_program_enabled&&s->map_actor_look_enabled&&
+    (copy.kind==GSC_SPATIAL_GET_EYE||copy.kind==GSC_SPATIAL_STANDING_NODE);
+ if(mapTime){
+  if(!r243_command_host_time(s,logical,&physical))
+   return session_reject(error,cap,"actor spatial request outside current GAME time");
+  copy.now_ms=physical;
+ }
+ memcpy(&expected,&copy,sizeof(copy));memset(&result,0,sizeof(result));
  ok=s->spatial_natives.invoke(s->spatial_natives.user,&copy,&result,error,cap,session_player_current,&lease);
  if(ok!=1||!session_player_current(&lease))return 0;
+ if(mapTime&&(!s->map_actor_program_enabled||!s->map_actor_look_enabled||
+    request->now_ms!=logical||!r243_command_host_time(s,logical,&physical)||physical!=expected.now_ms))
+  return session_reject(error,cap,"actor spatial clock changed during query");
  if(memcmp(&copy,&expected,sizeof(copy)))return session_reject(error,cap,"spatial host mutated its borrowed request");
  *out=result;return 1;
 }
