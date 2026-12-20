@@ -463,6 +463,15 @@ static int ActorMapWallFinish(C1MapReplan*c,C1MapMovement*move,C1PredictionStep*
    c->plan.path.nearestNode,c->plan.path.nearestFallback,same,C1APF(body,0),C1APF(body,4),C1APF(body,8));
  return 1;
 }
+/* 572C0 leaves the GSC orientation at +134 intact. Its angle belongs to
+ * the same Actor and animation runtime as a moving override. */
+static int ActorMapOverrideCurrent(const cod1ActorLease_t*l,const C1GARecord*r,
+                                   const C1AIRecord*p,unsigned mode,int now){
+ return (mode==1||mode==3)&&p->knownAngle&&p->known144&&!p->cell0144&&
+    !memcmp(l,&p->lease,sizeof(*l))&&!memcmp(l,&r->lease,sizeof(*l))&&
+    p->runtime==r->runtime&&p->catalog==r->catalog&&p->tick<=now;
+}
+
 static int ActorMapMotionStep(C1MapPoseCall*owner){
  const C1MCRequest*q=owner->clock.q;
  const cod1ActorLease_t*l=&owner->clock.owner.lease;
@@ -512,9 +521,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
   if(aiming&&c.overrideMode!=1&&!ActorMapDirectFacing(q->now,c.path,a->observations.row[c.target.sentientIndex].word))goto fail;
   if(c.overrideMode){
    const C1AIRecord*p=cod1ActorImmediate+i;
-   if((c.overrideMode!=3&&c.overrideMode!=1)||!p->knownAngle||!p->known144||p->cell0144||
-      memcmp(l,&p->lease,sizeof(*l))||p->runtime!=r->runtime||p->catalog!=r->catalog||
-      p->tick>q->now)goto fail;
+   if(!ActorMapOverrideCurrent(l,r,p,c.overrideMode,q->now))goto fail;
    c.immediate=*p;
   }
   c.offset130=a->orientWord130;

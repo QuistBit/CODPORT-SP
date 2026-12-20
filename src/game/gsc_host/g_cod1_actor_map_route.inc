@@ -33,12 +33,15 @@ static int ActorMapPathPlanning(void*ctx){
 /* Physical Actor order is independent of the preceding Sentient scan.
  * A close peer must retain its allocation for contact handling. */
 static int ActorMapStopClear(const cod1ActorLease_t*l,int now){
+ const cod1ActorRecord_t*owner=cod1Actors+l->actorIndex;
  C1AS14Pool pool={0};
  int peer;
  unsigned i;
  if((unsigned)COD1_ACTOR_CAPACITY!=C1AS14_ROWS||
     (cod1Sentients[l->sentientIndex].rawGoal.node0040&&!ActorMapCoverTravel(cod1Actors+l->actorIndex))||
-    cod1Actors[l->actorIndex].defaults.allocation.cell0134)return 0;
+    (owner->defaults.allocation.cell0134&&(!owner->combat.active||
+     !ActorMapOverrideCurrent(l,cod1GenericActors+l->actorIndex,cod1ActorImmediate+l->actorIndex,
+                              owner->defaults.allocation.cell0134,now))))return 0;
  pool.owner=l->actorIndex;
  for(i=0;i<C1AS14_ROWS;i++){
   const cod1ActorRecord_t*a=cod1Actors+i;

@@ -276,7 +276,36 @@ static void validateStack(cod1ActorRecord_t a){
  assert(!ActorMapSelectedPath(&a));
  puts("PASS stopped MAIN push, suspend, enter, pop, exit, resume and stale queues");
 }
+typedef struct {cod1ActorLease_t lease;uint64_t runtime,catalog;} C1GARecord;
+typedef struct {cod1ActorLease_t lease;uint64_t runtime,catalog;int knownAngle,known144,cell0144,tick;} C1AIRecord;
+/* stop override */
+static void validateOverride(void){
+ cod1ActorLease_t l={3,17};
+ C1GARecord r={l,610,56};
+ C1AIRecord p={l,610,56,1,1,0,981};
+ int i;
+ for(i=0;i<8;i++)assert(ActorMapOverrideCurrent(&l,&r,&p,i,981)==(i==1||i==3));
+ for(i=0;i<9;i++){
+  C1GARecord h=r;
+  C1AIRecord v=p;
+  switch(i){
+  case 0:v.knownAngle=0;break;
+  case 1:v.known144=0;break;
+  case 2:v.cell0144=1;break;
+  case 3:v.lease.actorIndex++;break;
+  case 4:v.lease.sentientIndex++;break;
+  case 5:h.lease.actorIndex++;break;
+  case 6:h.runtime++;break;
+  case 7:v.catalog++;break;
+  case 8:v.tick++;break;
+  }
+  assert(!ActorMapOverrideCurrent(&l,&h,&v,1,981));
+  assert(!ActorMapOverrideCurrent(&l,&h,&v,3,981));
+ }
+}
+
 static void validateStop(void){
+ validateOverride();
  cod1ActorRecord_t src={0};
  R243StanceGameFrame f={0};
  int allowed,i,mask,bit;
@@ -442,7 +471,9 @@ def stop_guard():
     start = route.index("static int ActorMapCriticalLimit(")
     end = route.index("int G_Cod1MapActorRoute(", start)
     guards = GUARDS.replace("/* transition deadline */", route[start:end])
-    return STAGE + select[a:b] + select[a0:b0] + stance[c:d] + guards
+    step = (ROOT / "src/game/gsc_host/g_cod1_actor_path_step.inc").read_text(encoding="utf-8")
+    override = step[step.index("static int ActorMapOverrideCurrent("):step.index("static int ActorMapMotionStep(")]
+    return STAGE + select[a:b] + select[a0:b0] + stance[c:d] + guards.replace("/* stop override */", override)
 
 
 def main():
