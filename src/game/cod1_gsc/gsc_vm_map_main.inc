@@ -7,6 +7,8 @@ static int r243_map_main_running(GscRuntime*r,Task*t,Task**where,int fn,int begi
  if(begin){
   if(!c->armed||c->claimed||c->pending||c->running||!t->serial||!t->host_entry_pins||t->retained_owner_refs||
      r->executing_task!=t||t->depth!=1||t->frames[0].fn!=fn)return 0;
+  if(c->ordinary_source>=1&&c->ordinary_source<=3&&!c->initial_stop)
+   t->map_path_main=t->serial;
   c->running=t;c->runningSerial=t->serial;c->runningFunction=fn;return 1;
  }
  match=c->running==t&&c->runningSerial==t->serial&&c->runningFunction==fn;
@@ -51,6 +53,19 @@ GscActorCatalogView R243MapMainBindings(GscRuntime*r,const GscAnimationCatalog*d
  args[0]=input->animation;args[1]=input->root;
  return R232MapBindings(&m,r,def,map,presence,serial,l->instance,l->catalog,args,2);
 }
+/* During the synchronous part of a thread start, its parent is still
+ * pinned by r243_spawn_initial. An unrelated script with the same self
+ * cannot borrow a movement MAIN just by naming its receiver. */
+static int r243_map_path_executing(GscRuntime*r,const Task*t){
+ const Task*e=r->executing_task;
+ if(!e||!t->serial||t->status!=TASK_READY||t->context_retired||
+    t->map_path_main!=t->serial||t->retained_owner_refs)return 0;
+ if(e==t)return !r->r243_thread_start_depth&&t->host_entry_pins==1;
+ return r->r243_thread_start_depth&&t->host_entry_pins==2&&task_member(r,e)&&
+    e->host_entry_pins==1&&!e->retained_owner_refs&&e->status==TASK_READY&&
+    e->depth>0&&!e->context_retired&&e->map_path_main==t->serial&&
+    r243_map_path_child(t,e)==t->serial;
+}
 /* Only the executing ordinary root or its own nested calls may borrow
  * this dispatch. Other script tasks can address the same entity. */
 int R243MapPathCommand(GscRuntime*r,const GscActorAnimationRequest*q,
@@ -68,8 +83,8 @@ int R243MapPathCommand(GscRuntime*r,const GscActorAnimationRequest*q,
     !(c=r->r243_controller_capture)||r->r243_controller_capture_bytes!=sizeof(R243ControllerCall)||
     !(l=c->lease)||l->r!=r||!r243_controller_scope(l)||l->checking||!c->armed||c->claimed||
     !c->owner||c->owner->used||c->pending||c->initial_stop||c->ordinary_source!=source||c->claimed_task||
-    !(t=c->running)||t!=r->executing_task||!task_member(r,t)||!c->runningSerial||c->runningSerial!=t->serial||
-    t->host_entry_pins!=1||t->retained_owner_refs||t->depth<1||t->frames[0].fn!=c->runningFunction||
+    !(t=c->running)||!task_member(r,t)||!c->runningSerial||c->runningSerial!=t->serial||
+    !r243_map_path_executing(r,t)||t->depth<1||t->frames[0].fn!=c->runningFunction||
     t->initial_self.kind!=V_ENTITY||!state_ref_equal(&t->initial_self.entity,&l->q.entity)||
     !state_ref_equal(&q->entity,&l->q.entity)||l->q.actor_serial!=serial||
     q->now_ms!=l->now||q->runtime_identity!=l->instance||q->catalog_identity!=l->catalog||

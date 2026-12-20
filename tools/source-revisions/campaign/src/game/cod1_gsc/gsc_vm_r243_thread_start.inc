@@ -99,6 +99,21 @@ static int prepared_entry_script_scope_current(const GscRuntime*r,const Task*par
   parent->initial_self.kind==V_ENTITY&&state_ref_equal(&parent->initial_self.entity,&s->entry_seal.entity)&&
   !memcmp(&parent->certificate,&s->certificate_seal,sizeof(parent->certificate));
 }
+/* Only a genuine thread spawn on the same actor may inherit the
+ * movement owner's serial. A serial stays a value when the task sleeps.
+ * It cannot keep the owner alive or designate a recycled slot. */
+static uint64_t r243_map_path_child(const Task*parent,const Task*child){
+ if(!parent->map_path_main||!parent->serial||!child->serial||
+    parent->serial>=child->serial||parent->map_path_main>parent->serial||
+    parent->initial_self.kind!=V_ENTITY||child->initial_self.kind!=V_ENTITY||
+    !state_ref_equal(&parent->initial_self.entity,&child->initial_self.entity)||
+    !parent->certificate.serial||!parent->certificate.current||
+    !state_ref_equal(&child->initial_self.entity,&parent->certificate.owner)||
+    !parent->map_certificate.receipt||!parent->map_certificate.current||
+    memcmp(&parent->map_certificate,&child->map_certificate,sizeof(child->map_certificate))||
+    memcmp(&parent->certificate,&child->certificate,sizeof(child->certificate)))return 0;
+ return parent->map_path_main;
+}
 static int r243_spawn_initial(GscRuntime*r,int fn,const Value*args,int argc,const Value*self,int line,Value *initial_result){
  Task*parent=r->executing_task,*child=NULL;Value owned_args[MAX_PARAMS],owned_self;
  GscMapExecutionCertificate map;GscEntityExecutionCertificate entity;
@@ -131,6 +146,7 @@ static int r243_spawn_initial(GscRuntime*r,int fn,const Value*args,int argc,cons
  child=task_acquire(r,line);if(!child)goto done;
  ++child->host_entry_pins;child->status=TASK_READY;child->serial=r->next_serial++;child_serial=child->serial;
  child->certificate=entity;child->map_certificate=map;child->initial_self=owned_self;
+ child->map_path_main=r243_map_path_child(parent,child);
  /* Formal binding may validate opaque anim data: the newborn is already the
   * executing target, while both stable task/continuation allocations are pinned. */
  r->executing_task=child;

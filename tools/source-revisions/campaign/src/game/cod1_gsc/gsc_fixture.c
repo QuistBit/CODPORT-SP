@@ -261,7 +261,7 @@ typedef struct GscEventTask { int status, depth, retired_depth, wake_ms,cadence_
                  int event_scope; uint32_t event_struct_id; GscEntityRef event_owner; Value initial_self;
                  unsigned host_entry_pins,retained_owner_refs,retained_archive_refs; int context_retired;
                  GscEntityExecutionCertificate certificate,returned_body;
-                 uint64_t returned_serial;
+                 uint64_t returned_serial,map_path_main;
                  GscMapExecutionCertificate map_certificate;
                  int event_frame, event_count, event_slots[GSC_EVENT_PAYLOAD_CAPACITY];
                  int endon_count;EndonSubscription endon[GSC_ENDON_CAPACITY];
