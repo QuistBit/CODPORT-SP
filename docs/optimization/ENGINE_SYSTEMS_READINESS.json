@@ -146,11 +146,11 @@
     "period": 10,
     "source": "../deferred-research/readiness.py"
   },
-  "iteration": 677,
-  "experiment": "E0679",
-  "development_count": 613,
+  "iteration": 678,
+  "experiment": "E0680",
+  "development_count": 614,
   "inventory_complete": false,
-  "src_tree": "2d4cc5aa132955dd44883857fd62f824cd5117f7",
+  "src_tree": "1865b271285f070b9872549561474862db2fe5b2",
   "evidence": {
     "exe": "native-game-runtime/EXECUTABLE_STATUS.md",
     "E0607": "native-game-runtime/evidence/iteration-0605/README.md",
@@ -362,7 +362,8 @@
     "E0676": "native-game-runtime/evidence/iteration-0674/README.md",
     "E0677": "native-game-runtime/evidence/iteration-0675/README.md",
     "E0678": "native-game-runtime/evidence/iteration-0676/README.md",
-    "E0679": "native-game-runtime/evidence/iteration-0677/README.md"
+    "E0679": "native-game-runtime/evidence/iteration-0677/README.md",
+    "E0680": "native-game-runtime/evidence/iteration-0678/README.md"
   },
   "groups": {
     "server": {
@@ -1662,7 +1663,8 @@
         "E0675",
         "E0676",
         "E0678",
-        "E0679"
+        "E0679",
+        "E0680"
       ],
       "gates": {
         "F": "++--",
@@ -1702,7 +1704,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 677,
+      "last_review": 678,
       "scores": {
         "F": 50,
         "A": 50,
@@ -1853,7 +1855,8 @@
         "E0676",
         "E0677",
         "E0678",
-        "E0679"
+        "E0679",
+        "E0680"
       ],
       "gates": {
         "F": "++--",
@@ -1900,7 +1903,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 677,
+      "last_review": 678,
       "scores": {
         "F": 50,
         "A": 25,
@@ -2612,7 +2615,8 @@
         "E0669",
         "E0671",
         "E0672",
-        "E0678"
+        "E0678",
+        "E0680"
       ],
       "gates": {
         "F": "++--",
@@ -2654,7 +2658,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 676,
+      "last_review": 678,
       "scores": {
         "F": 50,
         "A": 25,
@@ -3221,7 +3225,8 @@
         "E0676",
         "E0677",
         "E0678",
-        "E0679"
+        "E0679",
+        "E0680"
       ],
       "gates": {
         "F": "++--",
@@ -3269,7 +3274,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 677,
+      "last_review": 678,
       "scores": {
         "F": 50,
         "A": 50,
@@ -3433,7 +3438,8 @@
         "DR.X59",
         "DR.M69",
         "DR.X40",
-        "E0679"
+        "E0679",
+        "E0680"
       ],
       "gates": {
         "F": "+---",
@@ -3479,7 +3485,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 677,
+      "last_review": 678,
       "scores": {
         "F": 20,
         "A": 25,
@@ -4585,7 +4591,7 @@
         "values",
         "server"
       ],
-      "implemented": "Обе реализации выполняют сценарные задачи. Смена удерживаемой задачи MAIN подтверждена отдельно. Ранние команды VM используют подтверждение строки до шага выбранного актёра. Кадр и Aim сохраняют прежние условия. В обычной GAME чтение предыдущей позы и два чтения GscTestNativeFrameAdvance получают семь полей Session через gsc_session_timing. E0679. Проверка поставщика анимации Actor в Session для карт без турельного профиля.",
+      "implemented": "Обе реализации выполняют сценарные задачи. Смена удерживаемой задачи MAIN подтверждена отдельно. Ранние команды VM используют подтверждение строки до шага выбранного актёра. Кадр и Aim сохраняют прежние условия. В обычной GAME чтение предыдущей позы и два чтения GscTestNativeFrameAdvance получают семь полей Session через gsc_session_timing. E0679. Проверка поставщика анимации Actor в Session для карт без турельного профиля. E0680. В сборке 86/61 клиент принял позу 178, сервер сменил клипы 914, 913, 912. После возврата в 4 остановка в 24800 мс.",
       "remaining": "Свести остальные формы вызова, возврата, отмены и восстановления контекста.",
       "blockers": "В строгом режиме три MAIN пройдены до проверки допуска. Нужны действительный переход, доставка уведомления и первый шаг обычного MAIN.",
       "sources": [
@@ -4627,7 +4633,8 @@
         "E0671",
         "E0673",
         "E0674",
-        "E0679"
+        "E0679",
+        "E0680"
       ],
       "gates": {
         "F": "++--",
@@ -4686,7 +4693,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 677,
+      "last_review": 678,
       "scores": {
         "F": 50,
         "A": 50,
@@ -4740,7 +4747,8 @@
         "DR.M69",
         "DR.X38",
         "DR.X40",
-        "E0679"
+        "E0679",
+        "E0680"
       ],
       "gates": {
         "F": "++--",
@@ -4786,7 +4794,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 677,
+      "last_review": 678,
       "scores": {
         "F": 50,
         "A": 50,
@@ -5143,7 +5151,8 @@
         "E0670",
         "E0675",
         "E0676",
-        "E0678"
+        "E0678",
+        "E0680"
       ],
       "gates": {
         "F": "++--",
@@ -5195,7 +5204,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 676,
+      "last_review": 678,
       "scores": {
         "F": 50,
         "A": 50,
@@ -5435,7 +5444,8 @@
         "E0674",
         "E0675",
         "E0676",
-        "E0679"
+        "E0679",
+        "E0680"
       ],
       "gates": {
         "F": "++--",
@@ -5488,7 +5498,7 @@
         ]
       },
       "last_assessment": 633,
-      "last_review": 677,
+      "last_review": 678,
       "scores": {
         "F": 50,
         "A": 50,
@@ -10894,6 +10904,23 @@
         "abi"
       ],
       "reason": "Проверка поставщика анимации Actor в Session для карт без турельного профиля. Оценки сохранены.",
+      "changes": {}
+    },
+    {
+      "iteration": 678,
+      "experiment": "E0680",
+      "affected": [
+        "vm",
+        "actor",
+        "think",
+        "scripted",
+        "scheduler",
+        "xanim",
+        "game",
+        "cgame",
+        "abi"
+      ],
+      "reason": "В сборке 86/61 клиент принял позу 178, сервер сменил клипы 914, 913, 912. После возврата в 4 остановка в 24800 мс. Оценки сохранены.",
       "changes": {}
     }
   ],

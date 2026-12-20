@@ -1,5 +1,7 @@
 # История интеграции
 
+**[E0680](../optimization/native-game-runtime/evidence/iteration-0678/README.md)** В сборке 86/61 клиент принял позу 178, сервер сменил клипы 914, 913, 912. После возврата в 4 остановка в 24800 мс.
+
 **[E0679](../optimization/native-game-runtime/evidence/iteration-0677/README.md)** Проверка поставщика анимации Actor в Session для карт без турельного профиля.
 
 **[E0678](../optimization/native-game-runtime/evidence/iteration-0676/README.md)** Добавлены 20 записей каталога поз. Проверены 283 записи и подбор сумки в Pathfinder.
