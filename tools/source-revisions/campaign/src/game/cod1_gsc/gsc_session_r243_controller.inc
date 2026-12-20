@@ -298,7 +298,8 @@ static int session_locomotion_execute(GscSession*s,uint64_t id,const GscEntityEx
  if(ok&&(!session_r237_frame_resources_current(s)||memcmp(input,&cert,sizeof(cert))))
   return session_failed(s,"locomotion MAIN resources retired",error,cap);
  if(!session_after_vm(s,ok,error,cap))return 0;
- return result.task_serial&&(result.status==GSC_ENTITY_ENTRY_WAITING||result.status==GSC_ENTITY_ENTRY_SLEEPING);
+ return result.task_serial&&(result.status==GSC_ENTITY_ENTRY_WAITING||result.status==GSC_ENTITY_ENTRY_SLEEPING||
+    (owned&&mapped.s&&GscMapOrdinarySource(source)&&result.status==GSC_ENTITY_ENTRY_RETURNED));
 }
 
 int gsc_session_locomotion_main(GscSession*s,uint64_t id,const GscEntityExecutionCertificate*input,int source,char*error,size_t cap){

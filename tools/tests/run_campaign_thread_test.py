@@ -31,7 +31,7 @@ typedef struct {
  Task*task;GscEntityExecutionCertificate certificate;GscMapExecutionCertificate map;
 } R243ControllerMainOwner;
 typedef struct {
- Task *executing_task; unsigned r243_thread_start_depth; Task *actors[3];
+ int task_count;Task *executing_task; unsigned r243_thread_start_depth; Task *actors[3];
  int map_actor_animations_enabled,r243_select_with_cleanup,entity_method_busy,r243_controller_enabled;
  int r243_controller_busy,r243_controller_capture,r243_actor_script_scope,r243_source_step_active;
  int advancing,started,r237_frame_open,r237_frame_target_ms,now_ms,r243_previous_host_ms;
@@ -54,7 +54,8 @@ static int valid(void){return 1;}
 /* Keep a distinct target even with MSVC identical COMDAT folding. */
 static int other(void){return 0;}
 static int state_ref_equal(const Ref*a,const Ref*b){return !memcmp(a,b,sizeof(*b));}
-static int task_member(GscRuntime*r,const Task*t){
+static const Task*task_at(const GscRuntime*r,int i){assert(i>=0&&i<3);return r->actors[i];}
+static int task_member(const GscRuntime*r,const Task*t){
  return t==r->actors[0]||t==r->actors[1]||t==r->actors[2];
 }
 /* checks */
@@ -108,7 +109,25 @@ static void resumed(Task parent,Task child){
  REJECT(r.actors[1],NULL);REJECT(r.actors[0],NULL);REJECT(r.r237_frame_time_root,6);
  r.r243_controller_main[4]=*o;assert(!CALL);
  r.r243_controller_main[4].used=0;
- parent.status=TASK_READY;r.executing_task=&parent;assert(CALL);
+ parent.status=TASK_DEAD;parent.depth=0;r.task_count=3;
+ assert(CALL&&r243_map_returned_main(&r,&parent,5));
+ assert(!r243_map_returned_main(&r,&parent,4));
+ REJECT(parent.depth,1);REJECT(parent.context_retired,1);REJECT(parent.host_entry_pins,1);
+ REJECT(child.depth,0);REJECT(child.serial,parent.serial);REJECT(child.map_path_main,9);
+ REJECT(child.context_retired,1);REJECT(child.map_certificate.receipt,17);
+ REJECT(child.certificate.current,other);REJECT(child.initial_self.entity.epoch,9);
+ child.status=TASK_SLEEP;assert(r243_map_returned_main(&r,&parent,5)&&!CALL);
+ child.status=TASK_EVENT;assert(r243_map_returned_main(&r,&parent,5)&&!CALL);
+ child.status=TASK_DEAD;assert(!r243_map_returned_main(&r,&parent,5)&&!CALL);
+ {
+  Task otherChild=child;otherChild.serial=105;otherChild.status=TASK_EVENT;
+  otherChild.retained_owner_refs=1;r.actors[2]=&otherChild;
+  assert(!r243_map_returned_main(&r,&parent,5));
+  otherChild.retained_owner_refs=0;assert(r243_map_returned_main(&r,&parent,5));
+  otherChild.context_retired=1;assert(!r243_map_returned_main(&r,&parent,5));
+  r.actors[2]=NULL;
+ }
+ parent.depth=1;parent.status=TASK_READY;r.executing_task=&parent;assert(CALL);
  printf("PASS resumed child, root, duplicate owner and %d mutations\n",mutations-before);
  mapValidationInput=NULL;
 #undef CALL
@@ -180,7 +199,10 @@ def main():
     running = read_function(ROOT / "src/game/cod1_gsc/gsc_vm_map_main.inc", "static int r243_map_path_executing(")
     resumed = read_function(ROOT / "src/game/cod1_gsc/gsc_vm_map_main.inc", "int R243MapPathResume(")
     source = (ROOT / "src/game/cod1_gsc/gsc_map_ordinary_source.h").read_text(encoding="utf-8")
-    fixture = FIXTURE.replace("/* checks */", "\n".join((source, binding, running, resumed)))
+    path = ROOT / "src/game/cod1_gsc/gsc_vm_map_main.inc"
+    family = read_function(path, "static int r243_map_family_member(")
+    returned = read_function(path, "static int r243_map_returned_main(")
+    fixture = FIXTURE.replace("/* checks */", "\n".join((source, binding, running, family, returned, resumed)))
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)

@@ -101,6 +101,28 @@ int R243MapPathCommand(GscRuntime*r,const GscActorAnimationRequest*q,
 /* The movement controller can be asleep while a thread started by it
  * wakes in the current VM bucket. Find the retained root by its serial
  * and allocation, never by module name, owner slot or task address alone. */
+/* A MAIN may start another thread on self and then return. The
+ * retained root is still the animation handle. It can identify a
+ * running family only while certified descendants remain on that actor.
+ * The old task is never woken, reparented or treated as a sleeper. */
+static int r243_map_family_member(const Task*root,const Task*t){
+ return root&&t&&t!=root&&t->map_path_main==root->serial&&t->depth>0&&
+    !t->context_retired&&!t->retained_owner_refs&&
+    (t->status==TASK_SLEEP||t->status==TASK_EVENT||t->status==TASK_READY)&&
+    r243_map_path_child(root,t)==root->serial;
+}
+static int r243_map_returned_main(const GscRuntime*r,const Task*root,int source){
+ int i;
+ if(!r||!r->map_actor_animations_enabled||!GscMapOrdinarySource(source)||!root||
+    !task_member(r,root)||!root->serial||root->map_path_main!=root->serial||
+    root->status!=TASK_DEAD||root->depth||root->context_retired||
+    root->host_entry_pins||root->retained_owner_refs!=1)return 0;
+ for(i=0;i<r->task_count;i++){
+  const Task*t=task_at(r,i);
+  if(r243_map_family_member(root,t))return 1;
+ }
+ return 0;
+}
 int R243MapPathResume(GscRuntime*r,const GscActorAnimationRequest*q,
  int(*current)(void*),void*ctx,uint64_t serial,uint64_t selection,uint64_t frame,
  int source,uint64_t selected,GscMapExecutionCertificate map){
@@ -134,7 +156,8 @@ int R243MapPathResume(GscRuntime*r,const GscActorAnimationRequest*q,
     !owner->certificate.current||owner->certificate.serial!=serial||
     !state_ref_equal(&owner->certificate.owner,&q->entity)||!(root=owner->task)||
     !task_member(r,root)||root->serial!=owner->task_serial||root->map_path_main!=root->serial||
-    root->retained_owner_refs!=1||root->context_retired||root->status==TASK_DEAD||
+    root->retained_owner_refs!=1||root->context_retired||
+    (root->status==TASK_DEAD&&(root->depth||root->host_entry_pins||!r243_map_family_member(root,t)))||
     memcmp(&owner->map,&root->map_certificate,sizeof(map))||
     memcmp(&owner->certificate,&root->certificate,sizeof(root->certificate)))return 0;
  return t==root||(!t->retained_owner_refs&&r243_map_path_child(root,t)==root->serial);

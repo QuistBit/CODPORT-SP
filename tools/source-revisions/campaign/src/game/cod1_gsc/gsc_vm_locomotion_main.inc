@@ -74,9 +74,12 @@ static int locomotion_vm_execute(GscRuntime*r,const GscEntityExecutionCertificat
  if(!selected.source_changed){
   Task*t=owner->task;
   if(!owner->used||owner->selection!=selected.selection_serial||!r243_main_task_owned(r,t,owner->task_serial)||
-     (source&&owner->ordinary_source!=source)||(t->status!=TASK_EVENT&&t->status!=TASK_SLEEP))goto done;
+     (source&&owner->ordinary_source!=source)||t->context_retired||
+     (t->status!=TASK_EVENT&&t->status!=TASK_SLEEP&&
+      (!owned||!r243_map_returned_main(r,t,owner->ordinary_source))))goto done;
   run.entity=owner->entity;run.task_serial=t->serial;
-  run.status=t->status==TASK_EVENT?GSC_ENTITY_ENTRY_WAITING:GSC_ENTITY_ENTRY_SLEEPING;
+  run.status=t->status==TASK_DEAD?GSC_ENTITY_ENTRY_RETURNED:
+             t->status==TASK_EVENT?GSC_ENTITY_ENTRY_WAITING:GSC_ENTITY_ENTRY_SLEEPING;
  }else{
   if(!source||owner->used)goto done;
   c->owner=owner;c->selection=selected;c->ordinary_source=source;c->armed=1;
@@ -85,7 +88,8 @@ static int locomotion_vm_execute(GscRuntime*r,const GscEntityExecutionCertificat
       r243_controller_phase6_step,l,&run,&c->pending,r243_controller_entry_retained,c);
   r->advancing=1;
   if(!i||!c->claimed||c->pending||!r243_controller_current(l)||
-     (run.status!=GSC_ENTITY_ENTRY_WAITING&&run.status!=GSC_ENTITY_ENTRY_SLEEPING))goto done;
+     (run.status!=GSC_ENTITY_ENTRY_WAITING&&run.status!=GSC_ENTITY_ENTRY_SLEEPING&&
+      (run.status!=GSC_ENTITY_ENTRY_RETURNED||!owned||!r243_map_returned_main(r,owner->task,source))))goto done;
  }
  if(memcmp(input,&cert,sizeof(cert))||memcmp(map,&l->map,sizeof(*map))||
     (owned&&!gsc_session_locomotion_map_matches(r,l->map))||
@@ -95,9 +99,9 @@ static int locomotion_vm_execute(GscRuntime*r,const GscEntityExecutionCertificat
  if(owned&&!gsc_session_locomotion_map_matches(r,l->map))goto done;
  owner->last_frame=l->q.frame_generation;
  if(selected.source_changed)
- G_Printf("[464 owned MAIN] tick=%d owner=%u source=%s task=%llu selection=%llu receipt=%llu\n",
+ G_Printf("[464 owned MAIN] tick=%d owner=%u source=%s task=%llu selection=%llu receipt=%llu status=%d\n",
   l->now,cert.owner.slot,entry.module,(unsigned long long)run.task_serial,
-  (unsigned long long)selected.selection_serial,(unsigned long long)owner->receipt);
+  (unsigned long long)selected.selection_serial,(unsigned long long)owner->receipt,run.status);
  *out=run;ok=1;
 done:
  if(!ok)r243_main_capture_abort(c);

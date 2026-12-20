@@ -16,7 +16,8 @@ static int r243_map_retained_main(const GscRuntime*r,const GscActorControllerReq
     owner->selection!=selection||!owner->receipt||owner->receipt!=c->claimed_receipt||
     !state_ref_equal(&owner->entity,&q->entity)||owner->task_serial!=c->claimed_serial||
     !(t=owner->task)||t!=c->claimed_task||!r243_main_task_owned(r,t,c->claimed_serial))return 0;
- return t->retained_owner_refs==1&&!t->host_entry_pins&&t->status!=TASK_DEAD&&
+ return t->retained_owner_refs==1&&!t->host_entry_pins&&!t->context_retired&&
+    (t->status!=TASK_DEAD||r243_map_returned_main(r,t,owner->ordinary_source))&&
     t->initial_self.kind==V_ENTITY&&state_ref_equal(&t->initial_self.entity,&q->entity)&&
     !memcmp(&t->certificate,&owner->certificate,sizeof(t->certificate))&&
     !memcmp(&owner->certificate,&c->selection.certificate,sizeof(owner->certificate))&&
