@@ -25,7 +25,7 @@ static int ActorMapSideCurrent(const C1MapSide*v){
 }
 /* Unlike 6A420 this is an independent sight line from a hypothetical
  * eye. It uses no previous hit and never updates the perception row. */
-static int ActorMapSideSight(void*ctx,const float*eye,const float*end,int*visible){
+static int ActorMapSearchTrace(void*ctx,const float*eye,const float*end,int previous,int*result){
  C1MapSide*v=ctx;
  C1MapEngagement*c=v->c;
  cod1SpatialTraceQuery_t q={0},sent;
@@ -38,8 +38,13 @@ static int ActorMapSideSight(void*ctx,const float*eye,const float*end,int*visibl
  sent=q;
  c->operation->actor.nativeVisibilityQueriesF0=++c->actor->nativeVisibilityQueriesF0;
  ++v->queries;
- if(trap_Cod1SpatialPointSight(&sent,0,&value)!=COD1_SPATIAL_OK||value< -1||
+ if(trap_Cod1SpatialPointSight(&sent,previous,&value)!=COD1_SPATIAL_OK||value< -1||
     memcmp(&sent,&q,sizeof(q))||!ActorMapSideCurrent(v))return 0;
+ *result=value;return 1;
+}
+static int ActorMapSideSight(void*ctx,const float*eye,const float*end,int*visible){
+ int value;
+ if(!ActorMapSearchTrace(ctx,eye,end,0,&value))return 0;
  *visible=value==0;return 1;
 }
 static int ActorMapSideTrace(void*ctx,int capsule,const float*a,const float*b,
@@ -252,5 +257,66 @@ static int ActorMapPursue(C1MapEngagement*c,const cod1ActorLease_t*target,int*ne
   G_Printf("[combat pursue] owner=%u tick=%d target=%u nodes=%d/%d queries=%u/%u outside=%d keep=%d count=%d next=%d\n",
     l->entity.slot,c->now,target->entity.slot,t->observation54,result.targetNode+1,
     result.startQueries,result.goalQueries,outside,keep,C1PFShort(p,0x380),*next);
+ return 1;
+}
+
+static int ActorSightOwner(const GscEntityRef*,const cod1ActorLease_t*);
+static int ActorSightRequired(const C1ActorEyeCache*,const float*,float,float,float,int);
+static void ActorSightStore(c1per14Row_t*,const c1per14Observation_t*,float,const uint32_t*,uint32_t*,uint32_t*);
+/* 5AD00 ends movement with 572C0 and an unrestricted view angle.
+ * 6A7D0 can reuse a positive observation from this tick. On a fresh
+ * trace, 6A2B0 writes the hit independently of the fraction update. */
+static int ActorMapSearchEnd(C1MapEngagement*c,const cod1ActorLease_t*target,int*next){
+ cod1ActorRecord_t*a=c->actor;
+ const cod1ActorLease_t*l=c->owner;
+ const cod1ActorAllocatorDefaults_t*d=&a->defaults.allocation;
+ const unsigned j=target->sentientIndex;
+ C1MapSide v={0};
+ C1RAView*f=&v.view;
+ c1per14Observation_t sample={0};
+ cod1DirectFogVisibility_t fog={0};
+ c1per14Row_t*row;
+ float cached;
+ int seen,goal,required=0,previous,result=-1;
+ uint32_t code;
+ if(!ActorMapPathOwner(c->operation)||a->pathPlanning||a->mapPath.contact.serial||
+    !ActorLeaseValid(target)||!ActorMapStopClear(l,c->now)||
+    !ActorMapSightFraction(a,target,c->now,1000,&cached)||
+    !isfinite(d->visibilitythreshold)||!isfinite(d->fovcosine))return 0;
+ row=a->observations.row+j;
+ seen=cached>0&&row->word[2]==(uint32_t)c->now&&d->fovcosine>=0;
+ if(!seen){
+  v.c=c;v.target=*target;
+  goal=ActorSightOwner(&c->member->rawGoal.entityGoal,target);
+  if(goal<0||!ActorMapReacquireEye(target,f->target))return 0;
+  memcpy(f->origin,g_entities[l->entity.slot].r.currentOrigin,12);
+  memcpy(f->enemy,g_entities[target->entity.slot].r.currentOrigin,12);
+  memcpy(f->goal,c->member->rawGoal.position,12);f->radiusSquared=c->member->defaults.goalradiusSquared;
+  f->maxSquared=d->maxsightdistsqrd;
+  memcpy(&c->operation->actor,a,sizeof(*a));memcpy(&c->operation->sentient,c->member,sizeof(*c->member));
+  if(!ActorMapSideHead(&v)||(f->maxSquared&&!G_Cod1DirectFogVisibility(&v.fog))||
+     !ActorMapSideCurrent(&v))return 0;
+  required=ActorSightRequired(&v.head,f->target,0,f->maxSquared,v.fog.squared,1);
+  memcpy(&previous,row->word+4,4);
+  if(required<0||(required&&!ActorMapSearchTrace(&v,f->eye,f->target,previous,&result))||
+     (f->maxSquared&&(!G_Cod1DirectFogVisibility(&fog)||memcmp(&fog,&v.fog,sizeof(fog))))||
+     !ActorMapSideCurrent(&v))return 0;
+  seen=required&&result==0;
+  memcpy(&code,&result,4);
+  if(required)row->word[4]=code;
+  if(seen?d->fovcosine<=0:d->fovcosine>=0){
+   sample.time=(uint32_t)c->now;
+   sample.sentient54=cod1Sentients[j].observation54;sample.sentient58=cod1Sentients[j].observation58;
+   memcpy(sample.observerOrigin,f->origin,12);memcpy(sample.targetOrigin,f->enemy,12);
+   ActorSightStore(row,&sample,d->visibilitythreshold,required?&code:NULL,
+    goal?&a->rawGoalCell07e4:NULL,a->goalObservationTail);
+   cached=seen?1.f:0.f;
+  }
+ }
+ if(!seen)row->word[7]=INT_MAX;
+ *next=cached>0?200:202;
+ if(g_debugMove.integer>1)
+  G_Printf("[combat search end] owner=%u tick=%d checked=%d sight=%d cached=%.4f order=%d action=%d\n",
+   l->entity.slot,c->now,required,seen,cached,(int32_t)row->word[7],*next);
  return 1;
 }

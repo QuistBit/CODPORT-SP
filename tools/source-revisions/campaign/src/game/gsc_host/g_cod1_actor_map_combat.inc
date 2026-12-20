@@ -314,6 +314,7 @@ static void ActorMapCombatTimer(cod1ActorScriptedController_t*m,int now,int acti
 static int ActorMapReacquireFire(C1MapPoseCall*,const cod1ActorLease_t*,int*,char*,size_t);
 static int ActorMapReacquireMove(C1MapEngagement*,const cod1ActorLease_t*,int*);
 static int ActorMapReacquireNodes(C1MapEngagement*,const cod1ActorLease_t*,int*);
+static int ActorMapSearchEnd(C1MapEngagement*,const cod1ActorLease_t*,int*);
 static int ActorMapPursue(C1MapEngagement*,const cod1ActorLease_t*,int*);
 static int ActorMapCombatStep(GscSession*s,uint64_t id,C1MapPathOperation*operation,char*error,size_t cap){
  const cod1ActorLease_t*l=&operation->frame.clock.owner.lease;
@@ -383,7 +384,17 @@ static int ActorMapCombatStep(GscSession*s,uint64_t id,C1MapPathOperation*operat
     /* 5AEFE chooses the movement source only on the following think. */
     const Cod1ObservationTarget empty={0};
     stage=10;
-    if(C1PFShort(path,0x380)<=0||memcmp(&a->avoidance778,&empty,sizeof(empty))||
+    if(!C1PFShort(path,0x380)){
+     int next;
+     stage=13;
+     if(!ActorMapSearchEnd(&c,&enemy,&next))goto fail;
+     ActorMapCombatTimer(m,now,next);
+     a->mapPath.goal=a->goal.assignment;
+     a->mapPath.frame=operation->frame.request.generation;
+     a->mapPath.source=GSC_MAP_REACQUIRE;a->mapPath.category=7;a->mapPath.kind=0;
+     return 1;
+    }
+    if(C1PFShort(path,0x380)<0||memcmp(&a->avoidance778,&empty,sizeof(empty))||
        !ActorMapChoosePath(l,a,now,operation->frame.request.generation))goto fail;
     return 1;
    }else{

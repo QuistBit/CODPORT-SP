@@ -348,6 +348,12 @@ static void validateStop(void){
    side.scriptedController.timer28=action;
    assert(ActorMapSelectedPath(&side)==((action>=203&&action<=206)||action==208));
   }
+  side.mapPath.category=7;
+  for(int action=200;action<=215;action++){
+   side.scriptedController.timer28=action;
+   assert(ActorMapSelectedPath(&side)==(action==200||action==202));
+  }
+  side.mapPath.category=2;
   side.scriptedController.timer28=211;side.defaults.allocation.cell0120=3;
   assert(!ActorMapSelectedPath(&side));
   side.pathGraphReceipt=side.goalGraphReceipt;

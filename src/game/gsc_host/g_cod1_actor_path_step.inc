@@ -475,11 +475,12 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
  const int moving=combat&&ActorMapCombatMoving(a);
  const int searching=combat&&ActorMapCombatSearching(a);
  const int aiming=combat&&!moving&&!stopped;
+ const int searchEnd=searching&&a->mapPath.category==7;
  if(!tree||memcmp(l,&r->lease,sizeof(*l))||!a->mapPath.frame||!ActorMapSelectedPath(a)||
     !a->mapPath.goal||!m->selectionSerial||
     (aiming?m->currentSource!=(searching?GSC_MAP_REACQUIRE:GSC_MAP_COMBAT):(stopped?m->currentSource!=1:(m->currentSource<(moving?1:2)||m->currentSource>3)))||
-    a->defaults.allocation.cell025c!=(aiming?(searching?2:4):(stopped?7:1))||a->nativeMode264||m->nativeClass268||
-    (combat?orientation!=(aiming&&(!searching||m->timer28==211)?3:4):
+    a->defaults.allocation.cell025c!=(aiming?(searching?a->mapPath.category:4):(stopped?7:1))||a->nativeMode264||m->nativeClass268||
+    (combat?(searchEnd?(orientation!=3&&orientation!=4):orientation!=(aiming&&(!searching||m->timer28==211)?3:4)):
      (a->defaults.allocation.cell0134||(orientation!=2&&orientation!=4&&(!stopped||orientation!=5))))||
     a->mapPath.contact.serial||a->mapPath.timeout>q->now)goto fail;
  stage=1;
@@ -537,7 +538,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
   f.useAlternate=c.overrideMode!=0;
   if(c.overrideMode==1)f.enemy=NULL;
   if(!c.overrideMode)memcpy(&f.offset130,&c.offset130,4);
-  if(!ActorPredictionCompute(&f,searching?2:4,&t->root,t)||t->physics!=2)goto fail;
+  if(!ActorPredictionCompute(&f,searching?a->mapPath.category:4,&t->root,t)||t->physics!=(searchEnd?1:2))goto fail;
   memcpy(plan.path,c.path,sizeof(plan.path));
   plan.history=c.history;plan.heading=t->desired;
   plan.step=(float)sqrt((double)t->world[0]*t->world[0]+(double)t->world[1]*t->world[1]);

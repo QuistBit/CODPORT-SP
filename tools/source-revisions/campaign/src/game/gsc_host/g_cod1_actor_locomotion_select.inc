@@ -37,7 +37,11 @@ static int ActorMapCombatSearching(const cod1ActorRecord_t*a){
  const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
  if(!a->combat.active||!a->mapPath.frame||!a->mapPath.goal||
     a->mapPath.goal!=a->goal.assignment||a->mapPath.source!=GSC_MAP_REACQUIRE||
-    a->mapPath.category!=2||a->mapPath.kind)return 0;
+    a->mapPath.kind)return 0;
+ if(a->mapPath.category==7)return (action==200||action==202)&&
+   (a->defaults.allocation.cell0120==3||a->defaults.allocation.cell0120==4)&&
+   !a->pathGraphReceipt&&!C1PFWord(p,0x380);
+ if(a->mapPath.category!=2)return 0;
  if(action==211)return a->defaults.allocation.cell0120==3&&
    a->pathGraphReceipt&&a->pathGraphReceipt==a->goalGraphReceipt&&C1PFShort(p,0x380)>0;
  if(action==207)return a->defaults.allocation.cell0120==4&&a->pathGraphReceipt&&
