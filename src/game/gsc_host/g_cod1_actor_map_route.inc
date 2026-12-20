@@ -468,6 +468,14 @@ static int ActorMapFacialPose(const GscActorAnimationRequest*q){
  const char*end;
  if(!q||!(n=q->animation[0].ordinal)||n>=C1GA_COUNT)return 0;
  parent=cod1GenericDefinitions[n].parent;
+ if(!parent||parent>=C1GA_COUNT)return 0;
+ /* In generic_human the four direct gaze leaves share a group with
+  * eyes_straight. Its children are timed expressions and speech clips. */
+ if(q->method==GSC_ACTOR_ANIMATION_FLAGGED_RESTART&&
+    !strcmp(cod1GenericNames[parent].name,"eyes_straight")){
+  if(!cod1GenericDefinitions[parent].children)return 0;
+  parent=cod1GenericDefinitions[parent].parent;
+ }
  if(!parent||parent>=C1GA_COUNT||strcmp(cod1GenericNames[parent].name,"facial"))return 0;
  if(q->method==GSC_ACTOR_ANIMATION_SET)return !q->notify[0];
  if(q->method!=GSC_ACTOR_ANIMATION_FLAGGED_RESTART||cod1GenericDefinitions[n].children)return 0;
@@ -487,7 +495,8 @@ static int ActorMapFacialCurrent(C1ActorMapCommand*m,C1MapClipRead*saved,int fin
  if(!cod1GenericDefinitions[n].children){
   if(!ActorMapClipRead(n,m->lease.entity.epoch,&item))return 0;
   if(named){
-   if(item.frames<2||!item.frequencyBits||(item.flags&1))return 0;
+   if(item.frames<2||!item.frequencyBits||
+      ((item.flags&1)&&strcmp(cod1GenericNames[cod1GenericDefinitions[n].parent].name,"eyes_straight")))return 0;
   }else if(item.frames!=1||item.notes||item.frequencyBits)return 0;
  }
  row=C1XAnimGet(&cod1ActorXAnim[i].tree,n);

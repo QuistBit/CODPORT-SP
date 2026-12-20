@@ -26,7 +26,7 @@ typedef struct { struct { unsigned clientType,descendant,token; int cursor; } fl
 typedef struct { unsigned pending[C1GA_COUNT],pendingTick[C1GA_COUNT],generation[C1GA_COUNT]; } Notes;
 typedef struct { Notes*notify; } C1GARecord;
 static struct { unsigned parent,children; } cod1GenericDefinitions[C1GA_COUNT];
-static struct { char name[12]; } cod1GenericNames[C1GA_COUNT];
+static struct { char name[24]; } cod1GenericNames[C1GA_COUNT];
 static struct { unsigned tree; } cod1ActorXAnim[1];
 static Notes notes;
 static C1GARecord cod1GenericActors[1]={{&notes}};
@@ -69,6 +69,23 @@ int main(void){
  clip.frames=101;clip.frequencyBits=50;clip.flags=0;selected=1;
  name=q.notify;row.flag.token=n+1;row.flag.cursor=1;row.registrationGeneration=notes.generation[n]=7;
  assert(ActorMapFacialCurrent(&m,&save,0));
+ cod1GenericDefinitions[n].parent=5;
+ strcpy(cod1GenericNames[5].name,"eyes_straight");
+ assert(!ActorMapFacialPose(&q));
+ cod1GenericDefinitions[5].children=1;
+ assert(!ActorMapFacialPose(&q));
+ cod1GenericDefinitions[5].parent=4;
+ assert(ActorMapFacialCurrent(&m,&save,0)&&ActorMapFacialCurrent(&m,&save,1));
+ clip.flags=1;assert(!ActorMapFacialCurrent(&m,&save,1));
+ assert(ActorMapFacialCurrent(&m,&save,0)&&ActorMapFacialCurrent(&m,&save,1));
+ notes.pendingTick[n]=1;assert(!ActorMapFacialCurrent(&m,&save,0));notes.pendingTick[n]=0;
+ q.method=GSC_ACTOR_ANIMATION_SET;q.notify[0]=0;assert(!ActorMapFacialPose(&q));
+ q.method=GSC_ACTOR_ANIMATION_FLAGGED_RESTART;strcpy(q.notify,"finished");
+ cod1GenericDefinitions[5].parent=C1GA_COUNT;
+ assert(!ActorMapFacialPose(&q));cod1GenericDefinitions[5].parent=4;
+ strcpy(cod1GenericNames[5].name,"other");assert(!ActorMapFacialPose(&q));
+ cod1GenericDefinitions[n].parent=4;assert(!ActorMapFacialCurrent(&m,&save,0));
+ clip.flags=0;assert(ActorMapFacialCurrent(&m,&save,0));
  name="other";assert(!ActorMapFacialCurrent(&m,&save,1));name=q.notify;
  row.flag.clientType=1;assert(!ActorMapFacialCurrent(&m,&save,1));row.flag.clientType=0;
  row.flag.descendant=2;assert(!ActorMapFacialCurrent(&m,&save,1));row.flag.descendant=0;
@@ -86,7 +103,7 @@ int main(void){
  cod1GenericDefinitions[n].children=1;assert(ActorMapFacialCurrent(&m,&save,0));
  assert(!ActorMapFacialPose(NULL));
  q.animation[0].ordinal=C1GA_COUNT;assert(!ActorMapFacialPose(&q));
- printf("PASS timed clips %u/%u, stale name and generation, static and group poses\n",pass,pass+deny);
+ printf("PASS timed clips %u/%u, nested expressions, loop and owner checks, static poses\n",pass,pass+deny);
  return 0;
 }
 """
