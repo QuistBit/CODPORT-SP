@@ -114,6 +114,31 @@ static void UpperBody(void) {
     }
 }
 
+/* Full-body rifle cycling can start while crouch/stand aim fades out.
+ * Both body leaves must survive the same packet as the facial layer. */
+static void Rechamber(void) {
+    unsigned n;
+    for (n = 73; n <= 74; ++n) {
+        const int id = c1asp14Definition[n].leaf;
+        c1XAnimTxn_t tx;
+        c1asp14Packet_t packet;
+        c1asp14Decoded_t decoded;
+        assert(id >= 0 && id < C1ASP14_RESOURCES);
+        assert(!strcmp(c1asp14Name[id], n == 73 ? "stand_rechamber" : "crouch_rechamber"));
+        Begin();
+        assert(C1XAnimStart(&tx, &tree));
+        SetPath(&tx, n, 0);
+        SetPath(&tx, 131, .95f);
+        SetPath(&tx, 1621, .5f);
+        assert(C1XAnimCommit(&tx) && Compare());
+        assert(C1XAnimCollectPose(&tree, &packet, &decoded) && decoded.leaves == 3);
+        assert(c1asp14Source[decoded.resource[0]] == n);
+        assert(c1asp14Source[decoded.resource[1]] == 131);
+        assert(c1asp14Source[decoded.resource[2]] == 1621);
+        C1XAnimDestroy(&tree);
+    }
+}
+
 static void Runs(unsigned reverse) {
     unsigned i, s, frontier;
     c1XAnimTxn_t tx;
@@ -122,6 +147,7 @@ static void Runs(unsigned reverse) {
     assert(C1AGF14_Build(defs, C1ASP14_CATALOG, order, &topology));
     SingleLeaves();
     UpperBody();
+    Rechamber();
     for (s = 0; s < C1ASP14_RESOURCES; ++s) {
         Begin();
         assert(C1XAnimStart(&tx, &tree));
