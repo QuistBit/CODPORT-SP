@@ -272,6 +272,16 @@ static int readonly_certificate_matches(const GscMapExecutionCertificate *a,
     const GscMapExecutionCertificate *b) {
     return a->receipt == b->receipt && a->current == b->current;
 }
+/* Independent campaign programs keep the captured developer callback
+ * in the immutable program. A turret admission owns a separate copy. */
+static int readonly_developer_selected(const GscRuntime*r,const GscReadOnlyContext*c){
+    const GscProgram*g=r->program;
+    if(g->developer_value_only)return r->developer_admitted&&
+        readonly_certificate_matches(&r->developer_admission.certificate,&c->developer);
+    return r->native_readonly_scan&&c->frame_active&&r->map_actor_animations_enabled&&
+        g->developer_selected&&g->map_developer_selected&&!r->developer_admitted&&
+        readonly_certificate_matches(&g->developer.certificate,&c->developer);
+}
 static int readonly_context_selected(const GscRuntime *r, const Task *task) {
     const GscReadOnlyContext *c = &r->readonly_context;
     int actor=task->certificate.serial!=0;
@@ -281,12 +291,11 @@ static int readonly_context_selected(const GscRuntime *r, const Task *task) {
         r->entities.user == r->readonly_entity_user && r->entities.validate == r->readonly_entity_validate &&
         !r->error[0] && r->entities_enabled && r->anim_data_enabled &&
         r->animation_namespace_enabled && !r->animation_refs_enabled &&
-        r->program->developer_value_only && r->developer_admitted &&
+        readonly_developer_selected(r,c) &&
         (readonly_certificate_matches(&task->map_certificate,&c->map) ||
          (actor && (!task->map_certificate.receipt ||
                     readonly_certificate_matches(&task->map_certificate,&c->animation)))) &&
-        readonly_certificate_matches(&r->anim_data,&c->animation) &&
-        readonly_certificate_matches(&r->developer_admission.certificate,&c->developer);
+        readonly_certificate_matches(&r->anim_data,&c->animation);
 }
 /* The selected Session validator only reads its state and the actual GAME
  * allocation table. No script, trap or event dispatch occurs inside this

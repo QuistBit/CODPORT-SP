@@ -1261,6 +1261,16 @@ static void GscTestCheckCompleted( void ) {
 }
 #define COD1_CAMPAIGN_PROGRAM_READER 1
 #include "g_cod1_early_program_handoff.inc"
+static int GscCampaignScanActive(void){
+ const uint64_t epoch=G_Cod1EntityMapEpoch();
+ return epoch&&epoch==gscNativeProgram.epoch&&epoch==gscMapDeveloper.epoch&&
+    gscMapDeveloper.session==gscTestSession&&gscMapDeveloper.token&&
+    gscNativeProgram.session==gscTestSession&&gscNativeProgram.id==gscTestId&&
+    gscVehicleFramesSelected&&!gscTestPreparingEarly&&!gscTestStopRequested&&
+    !level.spawning&&!level.restarted&&GscCampaignLane47()==1&&
+    gsc_session_is_running(gscTestSession,gscTestId);
+}
+
 #undef COD1_CAMPAIGN_PROGRAM_READER
 #include "g_cod1_declaration_length.inc"
 #include "g_cod1_declaration_start_pose.inc"
@@ -2381,7 +2391,16 @@ admit_program:
         }
         G_Printf("[GSC] experimental stack VM selected\n");
     }
-    if (readonlyContext.map.current && readonlyContext.animation.current) {
+    if(gscVehicleFramesSelected&&!gscTestTurret.selected&&readonlyContext.map.current&&!readonlyContext.animation.current&&
+       gscNativeProgram.epoch&&GscCampaignLane47()==1&&gscMapDeveloper.token){
+        readonlyContext.animation.receipt=gscNativeProgram.epoch;
+        readonlyContext.animation.current=GscCampaignProgramCurrent;
+        readonlyContext.developer.receipt=gscMapDeveloper.token;
+        readonlyContext.developer.current=GscMapDeveloperCurrent;
+        readonlyContext.frame_active=GscCampaignScanActive;
+        G_Cod1BindReadOnlyActor(&readonlyContext);
+        gsc_session_bind_scan(gscTestSession,gscTestId,G_Cod1EntityHost(),&readonlyContext,1);
+    }else if (readonlyContext.map.current && readonlyContext.animation.current) {
         readonlyContext.frame_active=GscTestReadOnlyFrameActive;
         G_Cod1BindReadOnlyActor(&readonlyContext);
         gsc_session_bind_scan(gscTestSession,gscTestId,G_Cod1EntityHost(),&readonlyContext,

@@ -1,0 +1,187 @@
+"""Verify the campaign-only selection for the existing synchronous VM receiver scan."""
+import argparse
+from pathlib import Path
+import subprocess
+import tempfile
+
+GAME = Path(__file__).resolve().parents[2] / "tools/source-revisions/campaign/src/game"
+
+PRELUDE = r"""
+#include <assert.h>
+#include <stdio.h>
+#include <stdint.h>
+#include <string.h>
+typedef struct {uint64_t receipt;int(*current)(uint64_t);} GscMapExecutionCertificate;
+typedef struct {uint64_t epoch;unsigned slot,generation;} GscEntityRef;
+typedef struct {
+ GscMapExecutionCertificate map,animation,developer;
+ int(*frame_active)(void);
+ int(*actor_current)(const GscEntityRef*,uint64_t);
+} GscReadOnlyContext;
+typedef struct {GscMapExecutionCertificate certificate;} Setting;
+typedef struct {int developer_selected,map_developer_selected,developer_value_only;Setting developer;} GscProgram;
+typedef struct {
+ int map_actor_program_enabled,actor_bootstrap_enabled,turret_program_admitted,root_map_enabled;
+ int map_developer_selected,developer_selected,animation_namespace_enabled;
+ struct {unsigned count;} map_animation_names;
+ GscMapExecutionCertificate root_map,animation_namespace_map;
+ Setting developer;
+ int actor_program_enabled;
+ struct {GscMapExecutionCertificate map_certificate;} actor_bootstrap;
+} GscSession;
+enum {TASK_DEAD=3,V_ENTITY=2};
+typedef struct {int kind;GscEntityRef entity;} Value;
+typedef struct {
+ struct {uint64_t serial;int(*current)(const GscEntityRef*,uint64_t);} certificate;
+ GscMapExecutionCertificate map_certificate;
+ int depth,status;
+ Value initial_self;
+ struct {Value self;} frames[5];
+ struct {uint64_t serial;} returned_body;
+} Task;
+typedef struct {
+ GscReadOnlyContext readonly_context;
+ int native_readonly_scan,entities_enabled,anim_data_enabled,animation_namespace_enabled;
+ int animation_refs_enabled,map_actor_animations_enabled,developer_admitted,state_enabled;
+ int entity_certificate_busy,entity_prepare_busy,started;
+ GscMapExecutionCertificate anim_data;
+ Setting developer_admission;
+ GscProgram*program;
+ Task*executing_task;
+ void*readonly_entity_user;
+ int (*readonly_entity_validate)(void*,const GscEntityRef*);
+ struct {void*user;int(*validate)(void*,const GscEntityRef*);}entities;
+ char error[128];
+} GscRuntime;
+static int active=1,calls,missing,mutate,checks,retired;
+static int frame(void){return active;}
+static int valid(uint64_t a){return a>0;}
+static int other(uint64_t a){return a>1;}
+static int actor(const GscEntityRef*q,uint64_t serial){return q->generation==serial;}
+static int allocation(void*u,const GscEntityRef*q){
+ assert(u);
+ calls++;
+ if(mutate)((GscEntityRef*)q)->slot++;
+ return q->slot!=missing;
+}
+static int state_ref_equal(const GscEntityRef*a,const GscEntityRef*b){return !memcmp(a,b,sizeof(*a));}
+static int rfail(GscRuntime*r,int i,const char*s){r->error[0]=1;return 0;}
+static int entity_certificate_current(GscRuntime*r,Task*t){++checks;return 1;}
+static void r54_dirty_mark_task(GscRuntime*r,Task*t){++retired;}
+static void entity_task_retire(Task*t){t->status=TASK_DEAD;}
+static int returning_self(GscRuntime*r,Task*t,const GscEntityRef*q){return 0;}
+static int state_entity_live(GscRuntime*r,const GscEntityRef*q){assert(0);return -1;}
+"""
+CHECK = r"""
+int main(void){
+ GscProgram g={1,1,0,{{42,other}}};
+ GscSession s={1,1,0,1,1,1,1,{2},{31,valid},{31,valid},{{42,other}},1,{{30,other}}};
+ GscReadOnlyContext c={{30,other},{31,valid},{42,other},frame,actor};
+ GscRuntime r={0};
+ Task t={0};
+ int i,refused=0;
+ assert(session_map_scan_matches(&s,&c));
+#define NO(x) do{assert(!(x));refused++;}while(0)
+ for(i=0;i<19;++i){
+  GscSession a=s;
+  GscReadOnlyContext b=c;
+  switch(i){
+  case 0:a.map_actor_program_enabled=0;break;
+  case 1:a.actor_bootstrap_enabled=0;break;
+  case 2:a.turret_program_admitted=1;break;
+  case 3:a.root_map_enabled=0;break;
+  case 4:a.map_developer_selected=0;break;
+  case 5:a.developer_selected=0;break;
+  case 6:a.animation_namespace_enabled=0;break;
+  case 7:a.map_animation_names.count=0;break;
+  case 8:b.map.receipt++;break;
+  case 9:b.map.current=valid;break;
+  case 10:a.animation_namespace_map.current=other;break;
+  case 11:b.animation.receipt++;break;
+  case 12:b.developer.receipt++;break;
+  case 13:b.developer.current=valid;break;
+  case 14:b.frame_active=NULL;break;
+  case 15:b.actor_current=NULL;break;
+  case 16:a.actor_program_enabled=0;break;
+  case 17:a.root_map.receipt++;break;
+  case 18:a.root_map.current=other;break;
+  }
+  NO(session_map_scan_matches(&a,&b));
+ }
+ r.program=&g;
+ r.entities.user=&s;r.entities.validate=allocation;
+ r.state_enabled=r.entities_enabled=r.anim_data_enabled=r.animation_namespace_enabled=r.map_actor_animations_enabled=1;
+ r.anim_data=c.animation;
+ gsc_runtime_bind_scan(&r,&c,&s,allocation,1);
+ t.map_certificate=c.map;t.certificate.current=actor;t.certificate.serial=22;
+ t.depth=5;t.initial_self.kind=V_ENTITY;
+ t.initial_self.entity.epoch=3;t.initial_self.entity.slot=1;t.initial_self.entity.generation=22;
+ for(i=0;i<5;i++){t.frames[i].self=t.initial_self;t.frames[i].self.entity.slot=i+2;}
+ r.executing_task=&t;
+ assert(readonly_context_selected(&r,&t));
+ for(i=0;i<18;i++){
+  GscProgram changed=g;GscRuntime a=r;Task b=t;
+  a.program=&changed;a.executing_task=&b;
+  switch(i){
+  case 0:active=0;break;
+  case 1:b.certificate.current=NULL;break;
+  case 2:a.anim_data.receipt++;break;
+  case 3:b.map_certificate.current=valid;break;
+  case 4:a.entities.user=NULL;break;
+  case 5:a.entities.validate=NULL;break;
+  case 6:a.native_readonly_scan=0;break;
+  case 7:a.readonly_context.frame_active=NULL;break;
+  case 8:a.entities_enabled=0;break;
+  case 9:a.anim_data_enabled=0;break;
+  case 10:a.map_actor_animations_enabled=0;break;
+  case 11:a.animation_refs_enabled=1;break;
+  case 12:a.developer_admitted=1;break;
+  case 13:changed.developer.certificate.receipt++;break;
+  case 14:changed.developer.certificate.current=valid;break;
+  case 15:changed.map_developer_selected=0;break;
+  case 16:a.executing_task=NULL;break;
+  case 17:changed.developer_selected=0;break;
+  }
+  NO(readonly_context_selected(&a,&b));active=1;
+ }
+ assert(refresh_state_context(&r,&t)&&calls==6&&checks==1&&!retired);
+ checks=calls=0;missing=4;
+ assert(refresh_state_context(&r,&t)&&calls==4&&checks==2&&retired==1&&t.status==TASK_DEAD);
+ checks=calls=missing=0;t.status=1;mutate=1;
+ assert(!refresh_state_context(&r,&t)&&r.error[0]&&calls==1&&t.initial_self.entity.slot==1);
+ r.error[0]=0;mutate=0;g.developer_value_only=1;r.developer_admitted=1;
+ r.developer_admission=g.developer;r.map_actor_animations_enabled=0;
+ assert(readonly_context_selected(&r,&t));
+ r.developer_admission.certificate.receipt++;
+ NO(readonly_context_selected(&r,&t));
+ printf("PASS map scan guards=%d live=6 stale, mutation, previous admission\n",refused);
+ return 0;
+}
+"""
+
+
+def function(source, prefix):
+    start = source.index(prefix)
+    return source[start:source.index("\n}", start) + 2] + "\n"
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--asan", action="store_true")
+    args = parser.parse_args()
+    session = (GAME / "cod1_gsc/gsc_session.c").read_text(encoding="utf-8")
+    vm = (GAME / "cod1_gsc/gsc_vm_state.inc").read_text(encoding="utf-8")
+    code = PRELUDE + function(session, "static int session_map_scan_matches(")
+    code += function(vm, "void gsc_runtime_bind_scan(")
+    code += vm[vm.index("static int readonly_certificate_matches("):]
+    with tempfile.TemporaryDirectory() as work:
+        path = Path(work)
+        (path / "scan.c").write_text(code + CHECK, encoding="utf-8")
+        flags = ["/Od", "/fsanitize=address", "/Zi"] if args.asan else ["/O2"]
+        subprocess.run(["cl", "/nologo", "/W3", "/MT", "/std:c11", *flags,
+                        "scan.c", "/link", "/incremental:no"], check=True, cwd=path)
+        subprocess.run([path / "scan.exe"], check=True, cwd=path)
+
+
+if __name__ == "__main__":
+    main()

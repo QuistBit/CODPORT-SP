@@ -2085,11 +2085,26 @@ int gsc_session_prepare_program(GscSession *s, const char *path, int ready,
 }
 #include "gsc_session_bsp_construction.inc"
 #include "gsc_training_readonly.h"
+/* Native map GAME supplies its own non-reentrant allocation reader.
+ * Match the root, animation namespace and developer owners at admission.
+ * No frame or allocation result is cached here. */
+static int session_map_scan_matches(const GscSession*s,const GscReadOnlyContext*c){
+    return c->frame_active && c->actor_current && s->map_actor_program_enabled &&
+        s->actor_program_enabled && s->actor_bootstrap_enabled && !s->turret_program_admitted && s->root_map_enabled &&
+        s->map_developer_selected && s->developer_selected && s->animation_namespace_enabled &&
+        s->map_animation_names.count && c->map.receipt==s->actor_bootstrap.map_certificate.receipt &&
+        c->map.current==s->actor_bootstrap.map_certificate.current &&
+        c->animation.current==s->root_map.current && c->animation.receipt==s->root_map.receipt && c->animation.current==s->animation_namespace_map.current &&
+        c->animation.receipt==s->animation_namespace_map.receipt &&
+        c->developer.receipt==s->developer.certificate.receipt &&
+        c->developer.current==s->developer.certificate.current;
+}
 void gsc_session_bind_scan(GscSession *s, uint64_t id,
     const GscEntityHost *host, const GscReadOnlyContext *context,int native) {
     if (!s || !host || !context || s->busy || s->abort_requested ||
         !session_id_matches(s,id) || s->view.state != GSC_SESSION_PREPARED ||
-        !s->runtime || !s->turret_program_admitted || !s->entities_enabled ||
+        !s->runtime || (!s->turret_program_admitted && !(native==1 && session_map_scan_matches(s,context))) ||
+        !s->entities_enabled ||
         s->entities.validate != host->validate || s->entities.user != host->user) return;
     gsc_runtime_bind_scan(s->runtime,context,s,session_entity_validate,native);
 }
