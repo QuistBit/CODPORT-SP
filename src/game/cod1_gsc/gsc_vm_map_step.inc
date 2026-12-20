@@ -1,13 +1,12 @@
 /* The initial calendar step owns the MAIN that was just transferred.
  * The executing-task witness from the start command must already be gone. */
-static int r243_map_retained_main(const GscRuntime*r,const GscActorControllerRequest*q,uint64_t selection){
+static int r243_map_transferred_main(const GscRuntime*r,const GscActorControllerRequest*q,uint64_t selection){
  const R243MainCapture*c;
  const R243ControllerMainOwner*owner;
  const Task*t;
  unsigned i;
  c=r->r243_controller_capture;
- if(c->lease!=r->r243_source_step_lease||r->r243_source_step_lease_bytes!=sizeof(*c->lease)||
-    !c->armed||!c->claimed||c->initial_stop||c->ordinary_source!=q->locomotion_source||c->pending||c->running||
+ if(!c||!c->lease||!c->armed||!c->claimed||c->initial_stop||c->ordinary_source!=q->locomotion_source||c->pending||c->running||
     c->runningSerial||c->runningFunction||!c->selection.source_changed||
     c->selection.selection_serial!=selection||!(owner=c->owner))return 0;
  for(i=0;i<32&&owner!=r->r243_controller_main+i;++i){}
@@ -23,6 +22,11 @@ static int r243_map_retained_main(const GscRuntime*r,const GscActorControllerReq
     !memcmp(&owner->certificate,&c->selection.certificate,sizeof(owner->certificate))&&
     !memcmp(&t->map_certificate,&owner->map,sizeof(t->map_certificate))&&
     !memcmp(&owner->map,&c->lease->map,sizeof(owner->map));
+}
+static int r243_map_retained_main(const GscRuntime*r,const GscActorControllerRequest*q,uint64_t selection){
+ const R243MainCapture*c=r->r243_controller_capture;
+ return c&&c->lease==r->r243_source_step_lease&&r->r243_source_step_lease_bytes==sizeof(*c->lease)&&
+    r243_map_transferred_main(r,q,selection);
 }
 int R243MapStepOwner(const GscRuntime*r,const GscActorControllerRequest*q,
  const GscActorControllerAnimationServices*api,int(*current)(void*),void*ctx,uint64_t selection){

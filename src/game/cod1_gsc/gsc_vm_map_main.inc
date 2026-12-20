@@ -67,6 +67,21 @@ static int r243_map_path_executing(GscRuntime*r,const Task*t){
     e->depth>0&&!e->context_retired&&e->map_path_main==t->serial&&
     r243_map_path_child(t,e)==t->serial;
 }
+static int r243_map_transferred_main(const GscRuntime*,const GscActorControllerRequest*,uint64_t);
+static int r243_map_family_member(const Task*,const Task*);
+/* After the transfer at 571E1 the interpreter drains queued notifications
+ * up to, but excluding, H. A descendant can run here before the next
+ * open server frame. It still belongs to this exact closed selection. */
+static int r243_map_drain_command(const GscRuntime*r,const R243MainCapture*c){
+ const Task*e=r->executing_task;
+ const R243ControllerLease*l=c->lease;
+ if(!r->advancing||r->entity_entry_depth||r237_bucket(r)<r->r243_previous_host_ms||
+    r237_bucket(r)>=l->now||!e||!task_member(r,e)||e->status!=TASK_READY||
+    e->depth<=0||e->context_retired||!e->serial||
+    !r243_map_transferred_main(r,&l->q,c->selection.selection_serial)||
+    c->owner->last_frame||c->claimed_task->map_path_main!=c->claimed_serial)return 0;
+ return e==c->claimed_task||r243_map_family_member(c->claimed_task,e);
+}
 /* Only the executing ordinary root or its own nested calls may borrow
  * this dispatch. Other script tasks can address the same entity. */
 int R243MapPathCommand(GscRuntime*r,const GscActorAnimationRequest*q,
@@ -79,19 +94,21 @@ int R243MapPathCommand(GscRuntime*r,const GscActorAnimationRequest*q,
  if(!r||!q||!serial||!selection||!frame||!GscMapOrdinarySource(source)||!m||m->request!=q||
     m->current!=current||m->context!=ctx||!m->lease||m->lease->task!=r->executing_task||
     !r->r243_actor_script_scope||!r->map_actor_animations_enabled||!r->r243_select_with_cleanup||
-    !r->entity_method_busy||r->entity_entry_depth!=1||r->r243_source_step_active||
-    r->execution_budget!=&r->r237_frame_budget||r237_bucket(r)!=r->r243_previous_host_ms||
+    !r->entity_method_busy||r->r243_source_step_active||
+    r->execution_budget!=&r->r237_frame_budget||
     !(c=r->r243_controller_capture)||r->r243_controller_capture_bytes!=sizeof(R243ControllerCall)||
-    !(l=c->lease)||l->r!=r||!r243_controller_scope(l)||l->checking||!c->armed||c->claimed||
-    !c->owner||c->owner->used||c->pending||c->initial_stop||c->ordinary_source!=source||c->claimed_task||
-    !(t=c->running)||!task_member(r,t)||!c->runningSerial||c->runningSerial!=t->serial||
-    !r243_map_path_executing(r,t)||t->depth<1||t->frames[0].fn!=c->runningFunction||
-    t->initial_self.kind!=V_ENTITY||!state_ref_equal(&t->initial_self.entity,&l->q.entity)||
+    !(l=c->lease)||l->r!=r||!r243_controller_scope(l)||l->checking||!c->armed||
+    !c->owner||c->pending||c->initial_stop||c->ordinary_source!=source||
     !state_ref_equal(&q->entity,&l->q.entity)||l->q.actor_serial!=serial||
     q->now_ms!=l->now||q->runtime_identity!=l->instance||q->catalog_identity!=l->catalog||
     l->q.frame_generation!=frame||l->q.locomotion_source!=source||!c->selection.source_changed||
     c->selection.selection_serial!=selection||c->selection.certificate.serial!=serial||
-    !c->selection.certificate.current||!state_ref_equal(&c->selection.certificate.owner,&q->entity)||
+    !c->selection.certificate.current||!state_ref_equal(&c->selection.certificate.owner,&q->entity))return 0;
+ if(c->claimed)return r243_map_drain_command(r,c);
+ if(r->entity_entry_depth!=1||r237_bucket(r)!=r->r243_previous_host_ms||c->owner->used||c->claimed_task||
+    !(t=c->running)||!task_member(r,t)||!c->runningSerial||c->runningSerial!=t->serial||
+    !r243_map_path_executing(r,t)||t->depth<1||t->frames[0].fn!=c->runningFunction||
+    t->initial_self.kind!=V_ENTITY||!state_ref_equal(&t->initial_self.entity,&l->q.entity)||
     memcmp(&t->certificate,&c->selection.certificate,sizeof(t->certificate))||
     memcmp(&t->map_certificate,&l->map,sizeof(t->map_certificate)))return 0;
  module=find_module(r->program,GscMapOrdinaryModule(source));
