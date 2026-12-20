@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0690](../optimization/native-game-runtime/evidence/iteration-0688/README.md)** Выстрел Actor пересёк игрока. Открыты урон и события, остановка при прибытии в бою, обновление CanSee, занятие укрытия и более поздний anim_loop.
+
 **[E0689](../optimization/native-game-runtime/evidence/iteration-0687/README.md)** На разных маршрутах противник дошёл до shoot() в ShootRunningVolley и CanSee() в say_enemy_sighted. Оба метода требуют подключения живой цели. Остаётся занятие укрытия.
 
 **[E0688](../optimization/native-game-runtime/evidence/iteration-0686/README.md)** SetAimAnims в aim.gsc отклоняет каталог карты после смены стойки. Для пригодного укрытия требуется занятие физического узла.

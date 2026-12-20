@@ -4,6 +4,14 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0688 · [E0690](native-game-runtime/evidence/iteration-0688/README.md)
+
+Противник сохраняет выбранного игрока во время смены цели GSC, следует к узлу при краткой потере видимости и рассчитывает выстрел из оружия на ходу. На Pathfinder луч достиг игрока. В этом проходе повреждение и событие выстрела ещё не переданы. Оценки сохранены.
+
+Затронуты в технической работе — [Actor · создание, привязка и INIT](ENGINE_SYSTEMS_READINESS.md#s-actor), [NPC AI · Think и порядок обработки](ENGINE_SYSTEMS_READINESS.md#s-think), [Сценарная анимация · animscripted и MAIN](ENGINE_SYSTEMS_READINESS.md#s-scripted), [GSC VM · задачи и кадры вызова](ENGINE_SYSTEMS_READINESS.md#s-vm), [GSC · R237, ожидания и продолжение кадра](ENGINE_SYSTEMS_READINESS.md#s-scheduler), [XAnim · банк, дерево и часы](ENGINE_SYSTEMS_READINESS.md#s-xanim), [GAME · сущности и жизненный цикл уровня](ENGINE_SYSTEMS_READINESS.md#s-game), [CGAME · кадр и построение сцены](ENGINE_SYSTEMS_READINESS.md#s-cgame), [GAME, CGAME, UI · ABI и syscalls](ENGINE_SYSTEMS_READINESS.md#s-abi).
+
+Критерии и оценки не изменились.
+
 ## 0687 · [E0689](native-game-runtime/evidence/iteration-0687/README.md)
 
 Противник на Pathfinder применил шесть весов прицела к текущему XAnim, перешёл из боевой стойки на бег и получил от ShootRunningVolley команду shoot с целью-игроком. Выстрел пока не выполнен. Оценки сохранены.
