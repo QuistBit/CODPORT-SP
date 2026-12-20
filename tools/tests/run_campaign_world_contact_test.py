@@ -85,7 +85,7 @@ def main():
     parser.add_argument("--asan", action="store_true")
     args = parser.parse_args()
     step = (ROOT / "src/game/gsc_host/g_cod1_actor_path_step.inc").read_text(encoding="utf-8")
-    gate = step.split(" stage=6;\n", 1)[1].split(" stage=7;\n", 1)[0]
+    gate = step.split(" stage=6;\n", 1)[1].split(" stage=9;\n", 1)[0]
     code = CHECK.replace("/* map contact gate */", gate)
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)

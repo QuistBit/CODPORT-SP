@@ -297,6 +297,156 @@ static int ActorInterestFacing(C1MapMovement*c,const float*from,float angles[3])
     l->entity.slot,now,q.target.entity.slot,(int)result.slot[0]-1,(int)result.slot[1]-1,selected,angles[2]);
  return 1;
 }
+#include "../bg_cod1_actor_path_wall.h"
+extern int G_Cod1GscMapReplan(const C1MCRequest*,const C1MCPrepared*,
+ const cod1ActorRouteGraphInput_t*,const cod1ActorRouteGraphServices_t*,cod1ActorRouteGraphPlan_t*);
+typedef struct {
+ C1MapMovement*move;
+ C1SentientPosition nearest;
+ Cod1ActorSuppressionPlane planes[4];
+ unsigned team;
+ int built;
+ cod1ActorRouteGraphPlan_t plan;
+} C1MapReplan;
+static int ActorMapReplanCurrent(void*ctx){
+ const C1MapReplan*c=ctx;
+ const cod1ActorLease_t*l=&c->move->owner->clock.owner.lease;
+ const cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
+ C1SentientPosition p={0};
+ GscEntityRef parent;
+ return ActorMapMovementCurrent(c->move)&&ActorRouteParent(&l->entity,&parent)&&!parent.epoch&&
+   cod1Sentients[l->sentientIndex].defaults.team==c->team&&
+   !memcmp(c->planes,a->suppressionPlanes,sizeof(c->planes))&&
+   ActorEnemyEndpoint(l,&p)&&!memcmp(&c->nearest,&p,sizeof(p));
+}
+/* 5039A retires the old route and replans to the physical endpoint
+ * with no allowance. Keep the requested goal vector at +38C even if
+ * the new physical endpoint was rounded. Nothing here relinks an Actor. */
+static int ActorMapWallPlan(C1MapReplan*c,C1MapMovement*move,unsigned char*p){
+ C1MapPoseCall*frame=move->owner;
+ const cod1ActorLease_t*l=&frame->clock.owner.lease;
+ const cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
+ cod1ActorRouteGraphInput_t input={0};
+ cod1ActorRouteGraphServices_t services={ActorRouteSight,ActorRouteTrace,ActorMapReplanCurrent,c};
+ cod1ActorRouteGraphPlan_t*plan=&c->plan;
+ const int old=C1PFShort(p,0x380);
+ c->move=move;c->team=cod1Sentients[l->sentientIndex].defaults.team;
+ memcpy(c->planes,a->suppressionPlanes,sizeof(c->planes));
+ if(!ActorEnemyEndpoint(l,&c->nearest)||!ActorMapReplanCurrent(c)||old<=0||
+    c->nearest.slot>2048||!move->graph||move->graph!=move->pathGraph)return 0;
+ input.graphReceipt=move->graph;
+ input.request.team=c->team;input.request.now=frame->request.now;
+ input.request.allowTraverse=(C1PFWord(p,0x3b8)>>4)&1;
+ memcpy(input.request.origin,move->fields.origin,12);memcpy(input.request.goal,p,12);
+ if(!C1PFRetire(input.path.words,p,input.request.origin))return 0;
+ C1PFSetWord(input.path.words,0x380,0);
+ input.path.nearestNode=-1;
+ if(c->nearest.graph==move->graph){
+  input.path.nearestNode=(int)c->nearest.slot-1;
+  input.path.nearestValid=c->nearest.valid;input.path.nearestFallback=c->nearest.fallback;
+ }
+ for(unsigned i=0;i<4;i++)if(c->planes[i].since){
+  unsigned n=input.request.planeCount++;
+  memcpy(input.request.normals[n],c->planes[i].normal,8);input.request.limits[n]=c->planes[i].limit;
+ }
+ if(!G_Cod1GscMapReplan(frame->clock.q,frame->borrowed,&input,&services,plan)||
+    !ActorMapReplanCurrent(c)||plan->graphReceipt!=move->graph||
+    plan->result.action!=C1PN_ACTOR_ROUTE_BUILT||C1PFShort(plan->path.words,0x380)<=0)return 0;
+ memcpy(plan->path.words+0x38c,p+0x38c,12);
+ memcpy(p,plan->path.words,C1PF_BYTES);
+ c->built=1;
+ return 1;
+}
+/* 5128B calls 4FEB0 instead of the stationary solver. A completed
+ * move returning zero has a separate path fallback at 512E5. An absent
+ * collision result or stale provider is still an error. */
+static int ActorMapTravelSolve(C1MapMovement*c,C1PredictionStep*s,const unsigned char*life){
+ unsigned char input[C1AP_BYTES],local[C1AP_LOCAL_BYTES]={0};
+ memcpy(input,life,sizeof(input));memcpy(input,c->fields.origin,12);
+ memcpy(input+0x2c,s->motion.world,12);
+ C1APSetU(input,0x40,s->motion.physics);C1APSetF(input,0x44,c->gravity);
+ s->flags=c->flags&~12u;
+ if(!C1APMove(&s->move,input,local,0,ActorMapMovementTrace,c)||!ActorMapMovementCurrent(c))return 0;
+ C1APSetU(s->move.physics,0x40,0);
+ s->ground=C1APS(s->move.physics,0x18);s->changed=s->ground!=C1APS(life,0x18);
+ return 1;
+}
+/* Run the path-only part of 4FEB0 in the same pinned collision
+ * world as the first solve. The static world and the empty entity
+ * have no Sentient, moving contents or later trajectory stamp (4FE50). */
+static int ActorMapWallTurn(C1MapMovement*c,C1PredictionStep*s,
+ const unsigned char*p,const unsigned char*life,int*replan){
+ C1PWTurn turn={0};
+ unsigned char*body=s->move.physics;
+ const unsigned first=C1APU(body,0xf0);
+ const unsigned i=c->owner->clock.owner.lease.actorIndex;
+ const float*position=c->fields.origin;
+ float delta[3],solved[3];
+ int pass;
+ *replan=0;
+ if(first==2047||!s->move.result)return 1;
+ if(first!=2046||!c->world||!ActorMapMovementCurrent(c))return 0;
+ memcpy(delta,body+0x2c,12);
+ if((int32_t)C1PFWord(p,0x3bc)>0&&C1PWActive(p)){
+  for(pass=0;pass<2&&!body[0x104];pass++){
+   unsigned char start[C1AP_BYTES];
+   float hit[2],normal[2];
+   C1APMovement result;
+   memcpy(hit,body+0xf4,8);memcpy(normal,body+0xfc,8);
+   if(!C1PWAdjust(p,c->flags,hit,normal,delta,&turn)||!C1MMP14_Vec(delta))return 0;
+   memcpy(start,body,sizeof(start));
+   memcpy(start,position,12);memcpy(start+0xc,life+0xc,12);
+   memcpy(start+0x18,life+0x18,2);memcpy(start+0x1c,life+0x1c,12);
+   memcpy(start+0x2c,delta,12);memcpy(start+0xfc,normal,8);
+   C1APSetU(start,0x40,s->motion.physics);
+   if(!C1APMove(&result,start,s->move.local,s->move.counter,ActorMapMovementTrace,c)||
+      !ActorMapMovementCurrent(c)||C1APU(result.physics,0xf0)<2046||
+      C1APU(result.physics,0xf0)>2047)return 0;
+   s->move=result;
+   if(!result.result){
+    C1APSetU(body,0x40,0);
+    s->ground=C1APS(body,0x18);s->changed=s->ground!=C1APS(life,0x18);
+    return 1;
+   }
+   memcpy(delta,body+0x2c,12);
+  }
+ }
+ s->flags=(c->flags&~12u)|turn.side;
+ memcpy(solved,body,12);
+ if(C1APU(body,0xf0)!=2047)*replan=C1PWRebuild(p,c->flags,turn.side,position,solved,delta);
+ if(g_debugMove.integer>1)
+  G_Printf("[wall turn] owner=%u tick=%d side=%u contact=%u request=%d budget=%.5f current=%d\n",
+    c->owner->clock.owner.lease.entity.slot,c->owner->request.now,turn.side,C1APU(body,0xf0),
+    *replan,C1PFFloat(p,0x3b0),cod1Actors[i].mapPath.source);
+ C1APSetU(body,0xf0,first);C1APSetU(body,0x40,0);
+ s->ground=C1APS(body,0x18);s->changed=s->ground!=C1APS(life,0x18);
+ return 1;
+}
+/* 51290 uses the original displacement when a rebuild returned the
+ * same point count. This follows the full graph and collision queries
+ * and leaves the new route active. It never writes the script goal. */
+static int ActorMapWallFinish(C1MapReplan*c,C1MapMovement*move,C1PredictionStep*s,
+ unsigned char*p,int request){
+ const int count=C1PFShort(p,0x380);
+ const float*from=move->fields.origin;
+ unsigned char*body=s->move.physics;
+ const cod1ActorLease_t*l=&move->owner->clock.owner.lease;
+ int same=0;
+ if(request){
+  if(!ActorMapWallPlan(c,move,p))return 0;
+  same=count==C1PFShort(p,0x380);
+ }
+ C1PWFinish(p,body,from,s->move.result&&!same,
+   c->built?c->plan.path.nearestFallback:cod1Sentients[l->sentientIndex].observation59);
+ if(g_debugMove.integer>1&&!s->move.result)
+  G_Printf("[wall zero] owner=%u tick=%d count=%d at=%.3f %.3f %.3f\n",
+    l->entity.slot,move->owner->request.now,count,C1APF(body,0),C1APF(body,4),C1APF(body,8));
+ if(g_debugMove.integer>1&&request)
+  G_Printf("[wall route] owner=%u tick=%d count=%d/%d nearest=%d fallback=%d same=%d at=%.3f %.3f %.3f\n",
+   l->entity.slot,move->owner->request.now,count,C1PFShort(p,0x380),
+   c->plan.path.nearestNode,c->plan.path.nearestFallback,same,C1APF(body,0),C1APF(body,4),C1APF(body,8));
+ return 1;
+}
 static int ActorMapMotionStep(C1MapPoseCall*owner){
  const C1MCRequest*q=owner->clock.q;
  const cod1ActorLease_t*l=&owner->clock.owner.lease;
@@ -307,6 +457,8 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  const c1XAnimTree_t*tree=ActorMapTreeForLease(l);
  C1MapMovement c={0};
+ C1MapReplan wall={0};
+ int replan=0;
  C1PathStep plan={0};
  C1PredictionStep s={0};
  C1PredictionMotion*t=&s.motion;
@@ -419,7 +571,11 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
      !C1AO14_Apply(c.look,c.overrideMode?t->alternate:t->base,1,&t->look))goto fail;
  }
  stage=5;
- ok=ActorPredictionSolve(&s,life,position,c.flags,c.gravity,0,ActorMapMovementTrace,&c,NULL,NULL);
+ if(aiming||stopped)ok=ActorPredictionSolve(&s,life,position,c.flags,c.gravity,0,ActorMapMovementTrace,&c,NULL,NULL);
+ else{
+  ok=ActorMapTravelSolve(&c,&s,life);
+  if(ok){stage=10;ok=ActorMapWallTurn(&c,&s,plan.path,life,&replan);}
+ }
  if(ok){
   hit=C1APU(s.move.physics,0xf0);
   ok=(hit==2047||c.world)&&ActorContactBind(hit,&s.contacts.hit)&&
@@ -433,6 +589,20 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
   * geometry. Carry that contact to the next think with the solved origin,
   * normal and velocity. Entity contacts still require their own handling. */
  if((s.ground!=2046&&s.ground!=2047)||(hit!=2046&&hit!=2047))goto fail;
+ stage=9;
+ if(!aiming&&!stopped&&(!ActorMapWallFinish(&wall,&c,&s,plan.path,replan)||
+    !ActorMapMovementCurrent(&c)))goto fail;
+ if(wall.built){
+  cod1SentientRecord_t*ownerSentient=cod1Sentients+l->sentientIndex;
+  if(!ActorMapReplanCurrent(&wall))goto fail;
+  if(wall.plan.result.startQueries){
+   ownerSentient->nearestGraphReceipt=wall.plan.graphReceipt;
+   ownerSentient->observation54=(unsigned)(wall.plan.path.nearestNode+1);
+   ownerSentient->observation58=(unsigned char)wall.plan.path.nearestValid;
+   ownerSentient->observation59=(unsigned char)wall.plan.path.nearestFallback;
+  }
+  a->defaults.cell0774=wall.plan.path.actor0774;
+ }
  stage=7;
  ActorMovementWrite(r,&s,s.ground==2046?ENTITYNUM_WORLD:ENTITYNUM_NONE,m->nativeClass268);
  memcpy(a->defaults.pathWords,plan.path,sizeof(plan.path));

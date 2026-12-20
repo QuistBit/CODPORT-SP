@@ -26,6 +26,17 @@ int G_Cod1GscMapPoseCurrent(const C1MCRequest*q,const C1MCPrepared*row){
    GscMapControllerFrameCurrent(c);
 }
 
+/* A movement retry may plan a route between the solve and publication
+ * on a closed Actor visit. Bind the graph to this exact slot and frame. */
+#include "../g_cod1_navigation_route.h"
+int G_Cod1GscMapReplan(const C1MCRequest*q,const C1MCPrepared*row,
+ const cod1ActorRouteGraphInput_t*in,const cod1ActorRouteGraphServices_t*services,
+ cod1ActorRouteGraphPlan_t*out){
+ return G_Cod1GscMapPoseCurrent(q,row)&&in&&in->request.now==q->now&&
+     G_Cod1NodeGraphPlanActorPath(gscTestSession,gscTestId,in,services,out)&&
+     G_Cod1GscMapPoseCurrent(q,row);
+}
+
 /* Called after the new physics and ground entity become visible, on the
  * completed actor frame. Entity notification queues existing waiters only. */
 static int GscMapActorMotionEvent(const C1MCRequest*q,const C1MCPrepared*row,const char*name,int trace){
