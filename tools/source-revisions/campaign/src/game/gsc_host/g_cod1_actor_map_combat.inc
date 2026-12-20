@@ -319,7 +319,11 @@ static int ActorMapCombatStep(GscSession*s,uint64_t id,C1MapPathOperation*operat
  stage=4;
  if(!ActorRefEqual(&a->combat.enemy,&t->enemy)||a->combat.receipt!=a->goalGraphReceipt||
     !ActorMapOrdinaryStack(a)||(m->timer28!=200&&m->timer28!=214&&m->timer28!=215)||
-    !ActorMapCombatTarget(&c,2000,&enemy,&visible)||visible<=0)goto fail;
+    !ActorMapCombatTarget(&c,2000,&enemy,&visible))goto fail;
+ /* 5B0D0 takes the visibility branch only for team 2. A team 1 actor
+  * following an existing route can keep moving after losing sight.
+  * Facing and weapon queries still use their own visibility checks. */
+ if(visible<=0&&(m->timer28!=215||a->rawGoalCell078f||C1PFShort(path,0x380)<=0))goto fail;
  /* 5A42F can request a new path when none remains and the goal is out
   * of range. That request must be serviced before dispatching 59F50. */
  stage=5;
