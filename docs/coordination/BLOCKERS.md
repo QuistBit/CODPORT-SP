@@ -10,6 +10,12 @@
 
 <!-- deferred-research:end -->
 
+## [E0671](../optimization/native-game-runtime/evidence/iteration-0669/README.md) · 20 декабря, 09:03 МСК
+
+Граница отдельной пары 85/61 — первая цель Pathfinder и 350 снимков на земле без движения. Основная сборка 77/59 не получила полный профиль запуска. Остаются 14 отказов FX и три отказа сохранения VM/Session на третьей карте. Для A74 и A86 в WolfSP нет отметок запуска и окончания голоса в микшере. X59, M69 и M50 остаются INTERRUPTED под контролем пользователя.
+
+[Очередь по 325 результатам](../optimization/native-game-runtime/evidence/iteration-0669/WORKER_RESULTS.md) · [42 решения по архитектуре](../optimization/native-game-runtime/evidence/iteration-0669/ARCHITECTURE_REVIEW.md)
+
 ## [E0670](../optimization/native-game-runtime/evidence/iteration-0668/README.md) · 18 декабря, 12:30 МСК
 
 Снята зависимость переноса X86 от однозначного сравнения двух разных игровых маршрутов. На равном входе установлен порядок событий до приёмника. Выбор конкретной реплики, пробуждение VM, время записи цели, решение M83 и граничные условия X38 и X40 остаются открыты. В E0669 нет подтверждённого исполнения Pathfinder GSC.

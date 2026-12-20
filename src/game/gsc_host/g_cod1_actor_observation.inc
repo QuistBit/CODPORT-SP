@@ -50,10 +50,9 @@ static int ActorObservationCurrentPose(const GscEntityRef*ref,uint32_t bits[3]){
  if(!ref||!bits||!G_Cod1EntitySameAllocation(ref))return 0;
  memcpy(bits,g_entities[ref->slot].r.currentOrigin,12);return 1;
 }
-/* Native row provenance is separate from the 0x40 bytes. If a target slot is
- * reused, preserve its historical row and refuse until native4D9D0/reuse
- * clearing is implemented. Neither zeroing nor silently rebinding stale
- * history is justified by the current source contract. */
+/* Retirement clears the binding and the first word of the native row.
+ * Reject any surviving mismatched binding here, without reassigning it or
+ * discarding the historical tail of the row. */
 static int ActorObservationWriteBody(const cod1ActorLease_t*observer,
  const cod1SentientRecord_t*target,const cod1ActorLease_t*targetIdentity){
  cod1ActorLease_t observed;c1per14Observation_t input;cod1ActorRecord_t*a;
@@ -131,8 +130,8 @@ static int ActorObservationInheritPeers(const cod1ActorLease_t*observer){
    int32_t before,after;const Cod1ObservationTarget*binding=peer->observationTargets+j;
    memcpy(&before,staged.row[j].word+0x18/4,4);memcpy(&after,peer->observations.row[j].word+0x18/4,4);
    if(before<after){cod1ActorLease_t target;
-    /* Never invent a current binding from row index. General inactive/reused
-     * target reconciliation4D9D0 and unowned restore/history remain OPEN. */
+    /* Never invent a current binding from row index. Unowned restore data and
+     * inactive targets still require an explicit current binding. */
     if(!binding->serial||!ActorPerceptionMemberLease(cod1Sentients+j,&target)||
        target.serial!=binding->serial||!ActorRefEqual(&target.entity,&binding->owner))return 0;
     C1PER14_InheritRow(staged.row+j,peer->observations.row+j);bindings[j]=*binding;

@@ -4,6 +4,14 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0669 · [E0671](native-game-runtime/evidence/iteration-0669/README.md)
+
+В GAME принята очистка D04 с проверкой M75. В отдельной паре 85/61 пройдены Training, все 20 реплик us_intro и посадка в Pathfinder. Движение после посадки, полная проверка микшера, сохранения и прохождение миссии открыты. Показатели сохранены.
+
+Затронуты в технической работе — [GAME · сущности и жизненный цикл уровня](ENGINE_SYSTEMS_READINESS.md#s-game), [GAME, CGAME, UI · ABI и syscalls](ENGINE_SYSTEMS_READINESS.md#s-abi), [Actor · создание, привязка и INIT](ENGINE_SYSTEMS_READINESS.md#s-actor), [Sentient · состояние, команды и память](ENGINE_SYSTEMS_READINESS.md#s-sentient), [Выбор противника и оценка угроз](ENGINE_SYSTEMS_READINESS.md#s-threat), [Восприятие · глаза, сектор и видимость](ENGINE_SYSTEMS_READINESS.md#s-vision), [Смерть, удаление и повторная выдача Actor](ENGINE_SYSTEMS_READINESS.md#s-retire), [Жизненный цикл gentity_t · delete, G_FreeEntity и освобождение данных VM](ENGINE_SYSTEMS_READINESS.md#s-entity-lifetime), [GSC · notify, waittill, endon и полезная нагрузка](ENGINE_SYSTEMS_READINESS.md#s-events), [GSC VM · задачи и кадры вызова](ENGINE_SYSTEMS_READINESS.md#s-vm), [CGAME · кадр и построение сцены](ENGINE_SYSTEMS_READINESS.md#s-cgame), [Windows, клавиатура, мышь и usercmd](ENGINE_SYSTEMS_READINESS.md#s-input), [Диалоги, голос и sounddone](ENGINE_SYSTEMS_READINESS.md#s-dialogue), [Переходы между миссиями и старт карты](ENGINE_SYSTEMS_READINESS.md#s-transition), [Кампания · состояние между уровнями и главы](ENGINE_SYSTEMS_READINESS.md#s-campaign-life), [Связанный игрок, транспорт и история взгляда](ENGINE_SYSTEMS_READINESS.md#s-player-link), [Цели миссии и сценарное продвижение](ENGINE_SYSTEMS_READINESS.md#s-objectives), [Сохранение, загрузка и автосохранение](ENGINE_SYSTEMS_READINESS.md#s-save), [FX, частицы и привязанные эффекты](ENGINE_SYSTEMS_READINESS.md#s-fx).
+
+Критерии и оценки не изменились.
+
 ## 0668 · [E0670](native-game-runtime/evidence/iteration-0668/README.md)
 
 Частная очистка 99 принята на проверенных исходниках GAME. В двух режимах совпали регистрации и пакеты до приёмника. Установлены границы валидности каталога. Поведение VM, нагрузка всей игры и оставшиеся исследования не подтверждены.

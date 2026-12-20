@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 668,
+  "last_completed_development_iteration": 669,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 604,
+    "completed_iterations_since_anchor": 605,
     "next_full_training_window": [
       70,
       72
@@ -44,6 +44,426 @@
     "game_duration_cap_is_acceptance_rule": false
   },
   "last_full_training_attempt": {
+    "iteration": 669,
+    "experiment": "E0671",
+    "evidence": "evidence/iteration-0669/README.md",
+    "production_src_tree": "fb04f205d3263931f2af52dbfa9a4bee3f6b9d96",
+    "candidate_src": "76251bf59e00f5ce15a47d08a732a97d7ec9476076f3c3cf93a8e3a24017512f",
+    "profile": "isolated x86 85/61",
+    "ordinary_trial": false,
+    "intended_scope": "Uninterrupted original campaign from Training through Pathfinder landing",
+    "actual_scope": "Training 11, stock victory UI, 20 unskipped script replies, original Pathfinder script, first objective, first ground. Per-voice mixer telemetry incomplete.",
+    "status": "TRAINING_11_BRIEFING_20_NATURAL_PATHFINDER_LANDING",
+    "active_src_changed": true,
+    "tools": "64114127239f95ea5791c6d63b043c0b4ff78b53",
+    "integrated_src_tree": "dcc17d5ce92a5a5c0fa4021db9c4eee4188646ec",
+    "new_live_attempt": true,
+    "full_campaign_attempt": false,
+    "full_training_attempt": true,
+    "new_package": false,
+    "matched_work": false,
+    "performance_accepted": false,
+    "screen_verified": false,
+    "abi": [
+      85,
+      61
+    ],
+    "sv_fps": 20,
+    "observations": {
+      "candidate": {
+        "modules": {
+          "WolfSP.exe": {
+            "bytes": 2088448,
+            "sha256": "f09bce9b435fe9fbe7a20aa27ea4ea4fff7a3542fef0663ed7c935827bf02a1d"
+          },
+          "cgamex86.dll": {
+            "bytes": 1231872,
+            "sha256": "805e1591047ca94f604ce56b5aca84a19604a59580bb10e107315ed88420f005"
+          },
+          "qagamex86.dll": {
+            "bytes": 4544000,
+            "sha256": "4b2f5a91d91c3ca13eb27e560bac6f28fc61b80259fbd011ea96ebed176e472f"
+          },
+          "uix86.dll": {
+            "bytes": 319488,
+            "sha256": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+          }
+        },
+        "trial": "e0671-linked",
+        "controls": 1265,
+        "acknowledged": 1265,
+        "candidate_src": "76251bf59e00f5ce15a47d08a732a97d7ec9476076f3c3cf93a8e3a24017512f",
+        "integrated": false,
+        "ordinary_game": false,
+        "ordinary_cgame": false,
+        "console": {
+          "bytes": 12641015,
+          "sha256": "f78842fb57cb34f733f97e0652605503e6158a5cf8add7edd1a2baded30a2be4"
+        },
+        "updates": 28,
+        "course": {
+          "seq": 283,
+          "state": [
+            3,
+            3,
+            3,
+            3,
+            4,
+            1
+          ],
+          "tick": 149400
+        },
+        "retired": 9,
+        "instructor": {
+          "first": {
+            "gen": 228,
+            "goal": 3,
+            "line": 101611,
+            "motion": 3,
+            "slot": 199,
+            "tick": 202450
+          },
+          "lease": [
+            199,
+            228
+          ],
+          "line": 101628,
+          "tick": 202450,
+          "transaction": 2
+        },
+        "whole_training": true,
+        "objective_marks": {
+          "1": [
+            44,
+            30350,
+            0,
+            0,
+            0,
+            "0,0",
+            0,
+            0,
+            0
+          ],
+          "2": [
+            53,
+            34350,
+            0,
+            0,
+            0,
+            "0,0",
+            0,
+            0,
+            0
+          ],
+          "3": [
+            69,
+            44800,
+            0,
+            0,
+            0,
+            "0,0",
+            0,
+            0,
+            0
+          ],
+          "4": [
+            283,
+            149400,
+            0,
+            0,
+            0,
+            "0,0",
+            0,
+            0,
+            0
+          ],
+          "5": [
+            511,
+            229150,
+            36,
+            8,
+            9,
+            "36,0",
+            36,
+            36,
+            36
+          ],
+          "6": [
+            721,
+            293700,
+            42,
+            11,
+            0,
+            "36,42",
+            42,
+            42,
+            42
+          ],
+          "7": [
+            809,
+            324700,
+            12,
+            0,
+            20,
+            "12,42",
+            12,
+            12,
+            12
+          ],
+          "8": [
+            856,
+            335400,
+            42,
+            8,
+            2,
+            "12,42",
+            42,
+            42,
+            42
+          ],
+          "9": [
+            978,
+            442650,
+            14,
+            0,
+            1,
+            "12,42",
+            14,
+            14,
+            14
+          ],
+          "10": [
+            1156,
+            525100,
+            14,
+            0,
+            1,
+            "12,42",
+            14,
+            14,
+            14
+          ],
+          "11": [
+            1265,
+            583950,
+            14,
+            0,
+            1,
+            "12,42",
+            14,
+            14,
+            14
+          ]
+        },
+        "menu": {
+          "keys": [
+            "TAB",
+            "ENTER"
+          ],
+          "verified": "77c7074d86385d6790bff5239aa703a45af27a778ab27e81c1fd69f4d39afaa6"
+        },
+        "briefing": 20,
+        "clean_handover": true,
+        "grenades": {
+          "after_objective_attack": null,
+          "all_blasts_before_nine": true,
+          "authenticated_contact": false,
+          "completed": 118857,
+          "distinct_blast_targets_before_snapshot": 3,
+          "last_active": 118641,
+          "remaining": 1,
+          "reports": [
+            [
+              115898,
+              185,
+              1,
+              247,
+              0
+            ],
+            [
+              116251,
+              186,
+              1,
+              167,
+              0
+            ],
+            [
+              118775,
+              184,
+              1,
+              201,
+              1
+            ]
+          ],
+          "script": "bb86a2a21f3fa39c8e53ecc59d47c099095a719aa11e59c56d7f87eb24170315",
+          "source": "827942045716f444307ac1e9a7f507c00cc3f26e09c6dcc7a7a0552cc869ddce",
+          "throw_seq": [
+            934,
+            941,
+            969,
+            976
+          ],
+          "voice": 118778
+        },
+        "strict_charge_passed": true,
+        "release_to_done_ms": 10150,
+        "interruptions": [
+          [
+            "auto-008-charge",
+            1
+          ],
+          [
+            "auto-013-exit",
+            1
+          ],
+          [
+            "auto-018-exit",
+            4
+          ]
+        ],
+        "guard": {
+          "after_last_marker": 20,
+          "completions": 20,
+          "intro": {
+            "paired": 0,
+            "requests": 0,
+            "samples": 0,
+            "steps": 0
+          },
+          "last_control_line": null,
+          "matched_prefix": 0,
+          "pf_script_failure": 0,
+          "pf_script_start": 1,
+          "times": {
+            "deadline": 704700,
+            "fade": 703700,
+            "last_wake": 703200,
+            "queue": 704750
+          },
+          "training": {
+            "paired": 419,
+            "requests": 6,
+            "samples": 840,
+            "steps": 1265
+          }
+        },
+        "replay": {
+          "by_action": {},
+          "count": 0,
+          "removed_from_queue": []
+        },
+        "pathfinder_gsc": true,
+        "pathfinder": {
+          "actor_178_init_returned": 2007,
+          "after_landing_input": false,
+          "complete_mission": false,
+          "first_ms": 706800,
+          "fx_refusals": 14,
+          "landed": [
+            -973.762,
+            -155.2,
+            -167.875
+          ],
+          "last_ms": 801550,
+          "line_origin": 148298,
+          "natural_transition": true,
+          "objective": "PATHFINDER_OBJ0",
+          "observer": {
+            "bytes": 74004,
+            "sha256": "31ca5d69fefbb51db0b0fe2baa3d2ec06958b6498876407792eec9d3462803ed"
+          },
+          "ordered": [
+            86,
+            93,
+            929,
+            931,
+            932,
+            933,
+            934,
+            938,
+            1709,
+            1712,
+            1717,
+            1737,
+            1764,
+            1953
+          ],
+          "original_level": true,
+          "original_roots": {
+            "maps/pathfinder.gsc": "7d42c29df4d94e5801984a5c0bf31f039bf31c03145d6e120b21a4164a36a984",
+            "maps/training.gsc": "bb86a2a21f3fa39c8e53ecc59d47c099095a719aa11e59c56d7f87eb24170315",
+            "maps/us_intro.gsc": "1222726988daba6ecf3847db961a51f5241211ed62daac593ec2f7a40834c894"
+          },
+          "performance_measured": false,
+          "pixels_read_back": false,
+          "player": [
+            {
+              "blocked": 1,
+              "ground": 1023,
+              "line": 1957,
+              "link": 1,
+              "mode": 0,
+              "snapshot": 706800
+            },
+            {
+              "blocked": 0,
+              "ground": 1023,
+              "line": 1981,
+              "link": 1,
+              "mode": 0,
+              "snapshot": 708700
+            },
+            {
+              "blocked": 0,
+              "ground": 1023,
+              "line": 2006,
+              "link": 0,
+              "mode": 0,
+              "snapshot": 712700
+            },
+            {
+              "blocked": 0,
+              "ground": 1022,
+              "line": 2011,
+              "link": 0,
+              "mode": 0,
+              "snapshot": 712950
+            }
+          ],
+          "save_refusals": 3,
+          "scope": "Pathfinder from Server line, continued clock. No movement after landing attempted",
+          "script_start_ms": 705700,
+          "snapshot_receipt": {
+            "bytes": 94989,
+            "sha256": "9f054b32904fb32cd3b17f098a86a44030ae59be30021a390473cedcd3133f6a"
+          },
+          "snapshots": 384,
+          "stale_rejected": 2008,
+          "stationary_ground_samples": 350,
+          "stock_start_line": 1953,
+          "triggers": [
+            [
+              2004,
+              283,
+              1,
+              1
+            ],
+            [
+              2005,
+              282,
+              1,
+              1
+            ]
+          ],
+          "vehicle_tick": 717300,
+          "vehicle_woken": 2031
+        },
+        "six_stage_voice_accepted": false
+      }
+    },
+    "next": "Confirm original player movement after landing and the next script milestone with the same matched input modules."
+  },
+  "full_training_attempt_e0669": {
     "iteration": 667,
     "experiment": "E0669",
     "status": "ORDINARY_GAME_X86_TRAINING_11_BRIEFING_20_DIFFERENT_INPUTS_NOT_INTEGRATED",
@@ -992,6 +1412,19 @@
     "evidence": "evidence/iteration-0336/README.md"
   },
   "last_full_training_pass": {
+    "iteration": 669,
+    "experiment": "E0671",
+    "evidence": "evidence/iteration-0669/README.md",
+    "production_src_tree": "fb04f205d3263931f2af52dbfa9a4bee3f6b9d96",
+    "candidate_src": "76251bf59e00f5ce15a47d08a732a97d7ec9476076f3c3cf93a8e3a24017512f",
+    "profile": "isolated x86 85/61",
+    "ordinary_trial": false,
+    "intended_scope": "Uninterrupted original campaign from Training through Pathfinder landing",
+    "actual_scope": "Training 11, stock victory UI, 20 unskipped script replies, original Pathfinder script, first objective, first ground. Per-voice mixer telemetry incomplete.",
+    "status": "PASS",
+    "scope": "Training and scripted handoff only. The approved production source change covers D04. Full 85/61 parity, mixer, post-landing input, FX and saves remain open."
+  },
+  "full_training_pass_e0598": {
     "iteration": 596,
     "experiment": "E0598",
     "status": "PASS",
@@ -1011,8 +1444,40 @@
     "evidence": "evidence/iteration-0336/README.md",
     "scope": "Natural Training completion and transition into running original us_intro, diagnostic E0333 plus E0336 GAME; unrelated integrated build not yet accepted"
   },
-  "full_training_baseline_status": "PASS diagnostic E0598 through natural Pathfinder entry. Later preSpawnAlive target write failed, independently matched in the user log after briefing skip.",
+  "full_training_baseline_status": "PASS E0671 isolated 85/61 through original Pathfinder entry and landing. Physical input after landing pending. Production pair remains 77/59.",
+  "baseline_status_e0598": "PASS diagnostic E0598 through natural Pathfinder entry. Later preSpawnAlive target write failed, independently matched in the user log after briefing skip.",
   "latest_pathfinder_start": {
+    "iteration": 669,
+    "experiment": "E0671",
+    "status": "NATURAL_ORIGINAL_PATHFINDER_ENTRY_AND_LANDING",
+    "map_loaded": true,
+    "original_script_started": true,
+    "loader_effect_seen": true,
+    "original_mission_fog_accepted": true,
+    "map_start_returned": true,
+    "client_music_command_seen": null,
+    "stable_mission_start": false,
+    "native_profile": true,
+    "natural_pathfinder_start_pass": true,
+    "stock_start_observed": true,
+    "client_objective": "PATHFINDER_OBJ0",
+    "observed_after_draw": 384,
+    "plane_present_in_snapshots": false,
+    "blocker": "No input after landing tested. Three save and fourteen FX refusals. The production 77/59 tree has no full paired profile.",
+    "evidence": "evidence/iteration-0669/candidate/ENTRY.json",
+    "direct_map": false,
+    "previous_natural_entry": "E0598",
+    "triggers_awakened": [
+      283,
+      282
+    ],
+    "first_ground": 712950,
+    "last_ground": 801550,
+    "movement_control_tested": false,
+    "ambient_accepted": false,
+    "local_stop_observed": true
+  },
+  "pathfinder_start_e0664": {
     "iteration": 662,
     "experiment": "E0664",
     "status": "PATHFINDER_WORLD_ONLY_BEFORE_VISIT_UNCHANGED_EXPIRY_BLOCKS_CONTACT",

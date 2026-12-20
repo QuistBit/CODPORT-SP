@@ -1,0 +1,1507 @@
+{
+  "experiment": "E0671",
+  "external": "e78edc6ccea414e986c9bced12bdbcd97fad24bf",
+  "analyzed_revision": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+  "parent": "ac1e34c646884d38b09a506803e1b15213ea0c71",
+  "src_tree": "dcc17d5ce92a5a5c0fa4021db9c4eee4188646ec",
+  "inputs": {
+    "docs/deferred-research/CODPORT-SP_Architecture_9ac023f6.md": "66d82f49b0d27e59ad6dfa842bba219a3533047a2b46ae8459ed57e151c30f08",
+    "docs/deferred-research/CODPORT-SP_Evidence_9ac023f6.json": "6974cf35c48ea7c95590c1884d2e17f5b74fc6bd57280903fd6e3237096ba1dd"
+  },
+  "chapters": {
+    "1": "GSC VM, планировщик анимации и Actor Runtime",
+    "2": "Удаление NPC и судьба зависимых объектов",
+    "3": "Пространственные данные, поза и направление взгляда",
+    "4": "Доставка XAnim в GSC VM",
+    "5": "Подготовка анимационных ресурсов и срок жизни деревьев",
+    "6": "Серверный игровой кадр и его продолжение"
+  },
+  "coverage": [
+    "C01",
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05",
+    "D06",
+    "D07",
+    "F01",
+    "F02",
+    "F03",
+    "F04",
+    "F05",
+    "F06",
+    "F07",
+    "F08",
+    "F09",
+    "F10",
+    "F11",
+    "F12",
+    "F13",
+    "F14",
+    "P01",
+    "P02",
+    "P03",
+    "P04",
+    "P05",
+    "P06",
+    "P07",
+    "P08",
+    "P09",
+    "P10",
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "T01"
+  ],
+  "rows": [
+    {
+      "id": "1.1",
+      "section": 1,
+      "subsystem": "GAME / Actor",
+      "conclusion": "Срок сущности, визит и повтор состояния внутри Think различны.",
+      "novelty": "Уточнение границ E0476",
+      "confidence": "Высокая для переходов, порядок на карте открыт",
+      "implementation": "G_RunThink и отдельный сценарный проход читают разное состояние. Срок AI сам по себе не доказывает вызов обработчика 2.",
+      "required_change": "Согласовать порядок обхода и передачу срока. Удерживать единственный внешний визит.",
+      "lead_decision": "Принять различие. Синтетический первый кадр исключён.",
+      "source_paths": [
+        "src/game/cod1_gsc/gsc_vm_locomotion_main.inc",
+        "src/game/cod1_gsc/gsc_session_r237_frame_buckets.inc",
+        "src/game/cod1_gsc/gsc_vm_r237_frame_buckets.inc",
+        "src/game/gsc_host/g_cod1_native_thread_frame.inc",
+        "src/game/gsc_host/g_cod1_gsc_test.c",
+        "src/game/g_main.c"
+      ],
+      "lines": [
+        [
+          57,
+          57
+        ],
+        [
+          67,
+          69
+        ],
+        [
+          234,
+          234
+        ]
+      ],
+      "segments": [
+        "F08",
+        "F09",
+        "F10",
+        "F11",
+        "F12",
+        "F13",
+        "S03"
+      ]
+    },
+    {
+      "id": "1.2",
+      "section": 1,
+      "subsystem": "Actor / GSC",
+      "conclusion": "Отказ записи команды допускает обработку прежнего клипа и вызов scripted INIT.",
+      "novelty": "Подтверждение E0405 и E0579",
+      "confidence": "Высокая для проверенного пути",
+      "implementation": "FreshPrefixInvoke раздельно сообщает успех вызова и admitted, использует копию прежнего клипа.",
+      "required_change": "Сохранить два результата, отдельно учитывать начало и завершение воспроизведения.",
+      "lead_decision": "Сохранить реализацию. Статус очереди недостаточен для приёмки анимации.",
+      "source_paths": [
+        "src/game/gsc_host/g_cod1_actor_scripted_prefix.inc"
+      ],
+      "lines": [
+        [
+          59,
+          59
+        ],
+        [
+          65,
+          65
+        ],
+        [
+          78,
+          78
+        ]
+      ],
+      "segments": [
+        "S01",
+        "S02"
+      ]
+    },
+    {
+      "id": "1.3",
+      "section": 1,
+      "subsystem": "Session / VM",
+      "conclusion": "Однократная выдача запроса происходит раньше проверки готовности VM.",
+      "novelty": "Новое объяснение ограничения X59",
+      "confidence": "Высокая по коду",
+      "implementation": "gsc_session_take_locomotion меняет claimed во временном контексте. Внешний контекст восстанавливается после вызова.",
+      "required_change": "Судьбу выбора AI учитывать отдельно от выдачи запроса.",
+      "lead_decision": "Принять условие. Потеря команды и потребность автоматического повтора остаются UNKNOWN.",
+      "source_paths": [
+        "src/game/cod1_gsc/gsc_session_r243_controller.inc",
+        "src/game/cod1_gsc/gsc_vm_locomotion_main.inc",
+        "src/game/gsc_host/g_cod1_actor_locomotion_select.inc"
+      ],
+      "lines": [
+        [
+          66,
+          68
+        ],
+        [
+          71,
+          71
+        ]
+      ],
+      "segments": []
+    },
+    {
+      "id": "1.4",
+      "section": 1,
+      "subsystem": "GSC / R237",
+      "conclusion": "Generation 0 исключает запуск обычного MAIN через показанный вход.",
+      "novelty": "Новое следствие условий готовности",
+      "confidence": "Высокая по коду, средняя для связи с первым Think",
+      "implementation": "locomotion_vm_execute требует закрытого кадра, совпадения времени и положительного поколения. При SAME штатное продвижение пропускается.",
+      "required_change": "При согласовании часов сохранить проверку поколения и различие SAME и первого продвижения.",
+      "lead_decision": "Принять. Данные 1150 и 1200 мс относятся к разным сеансам. Допуск VM не расширять.",
+      "source_paths": [
+        "src/game/cod1_gsc/gsc_vm_locomotion_main.inc",
+        "src/game/cod1_gsc/gsc_session_r237_frame_buckets.inc",
+        "src/game/cod1_gsc/gsc_vm_r237_frame_buckets.inc",
+        "src/game/gsc_host/g_cod1_native_thread_frame.inc",
+        "src/game/gsc_host/g_cod1_gsc_test.c",
+        "src/game/gsc_host/g_cod1_actor_locomotion_select.inc"
+      ],
+      "lines": [
+        [
+          67,
+          71
+        ],
+        [
+          75,
+          76
+        ]
+      ],
+      "segments": []
+    },
+    {
+      "id": "1.5",
+      "section": 1,
+      "subsystem": "Session / Actor",
+      "conclusion": "Существующий MAIN может продолжиться без создания новой задачи.",
+      "novelty": "Подтверждение",
+      "confidence": "Высокая по коду",
+      "implementation": "Session сверяет владельца, serial, ожидание или сон и last_frame.",
+      "required_change": "Сохранить владение и запрет повторного старта на том же кадре.",
+      "lead_decision": "Сохранить проверки. Один факт INIT не подтверждает MAIN.",
+      "source_paths": [
+        "src/game/cod1_gsc/gsc_vm_locomotion_main.inc",
+        "src/game/cod1_gsc/gsc_session_r237_frame_buckets.inc",
+        "src/game/cod1_gsc/gsc_vm_r237_frame_buckets.inc",
+        "src/game/gsc_host/g_cod1_native_thread_frame.inc",
+        "src/game/gsc_host/g_cod1_gsc_test.c"
+      ],
+      "lines": [
+        [
+          67,
+          69
+        ],
+        [
+          78,
+          78
+        ],
+        [
+          84,
+          84
+        ]
+      ],
+      "segments": []
+    },
+    {
+      "id": "1.6",
+      "section": 1,
+      "subsystem": "Pathfinder / Actor",
+      "conclusion": "Связь первого визита со сбоем в 24 800 мс остаётся открытой.",
+      "novelty": "Уточнение E0655, E0659 и E0664",
+      "confidence": "Наблюдения раздельны, причинность UNKNOWN",
+      "implementation": "В отдельной диагностике contactRc=47 получен раньше точки выбора. В E0671 в другом составе зафиксирован возврат init с ordinal 914.",
+      "required_change": "Общий порядок требует проверки в разрешённых границах. Не смешивать 927 и 918 с цепочкой 914, 913, 912.",
+      "lead_decision": "Сохранить X59 и E0579 открытыми. Исключить пропуск Think и принудительный переход.",
+      "source_paths": [
+        "src/game/gsc_host/g_cod1_actor_scripted_controller.inc"
+      ],
+      "lines": [
+        [
+          75,
+          82
+        ]
+      ],
+      "segments": []
+    },
+    {
+      "id": "2.1",
+      "section": 2,
+      "subsystem": "GAME / DObj",
+      "conclusion": "Освобождение удаляет связи, освобождает компоненты и меняет идентичность.",
+      "novelty": "Подтверждение E0413 и M75",
+      "confidence": "Высокая для отдельных операций",
+      "implementation": "G_FreeEntity снимает связи до unlink. G_Cod1EntityFree снимает DObj, движение и Actor.",
+      "required_change": "Общий путь сохраняет собственную проверку прежней идентичности.",
+      "lead_decision": "Сохранить порядок и сверять завершение транзакции.",
+      "source_paths": [
+        "src/game/gsc_host/g_cod1_entity_delete_transaction.inc",
+        "src/game/g_utils.c",
+        "src/game/gsc_host/g_cod1_entity_host.c",
+        "src/game/gsc_host/g_cod1_actor_delete_receipts.inc"
+      ],
+      "lines": [
+        [
+          94,
+          94
+        ],
+        [
+          106,
+          106
+        ]
+      ],
+      "segments": [
+        "D01",
+        "D02"
+      ]
+    },
+    {
+      "id": "2.2",
+      "section": 2,
+      "subsystem": "Actor / тело / XAnim",
+      "conclusion": "Преобразование тела меняет тип и владельца дерева при сохранении сущности.",
+      "novelty": "Уточнение E0479",
+      "confidence": "Высокая по маршруту, полное покрытие карты открыто",
+      "implementation": "Транзакция удаления в порте описывает другой исход. Эквивалентность переноса дерева для всех типов не подтверждена.",
+      "required_change": "Отдельно проверять нового владельца и шаг следующего кадра.",
+      "lead_decision": "Принять разделение. Не освобождать переданное дерево как при окончательном удалении.",
+      "source_paths": [
+        "src/game/gsc_host/g_cod1_entity_delete_transaction.inc",
+        "src/game/gsc_host/g_cod1_actor_dobj.inc"
+      ],
+      "lines": [
+        [
+          95,
+          95
+        ],
+        [
+          196,
+          198
+        ]
+      ],
+      "segments": [
+        "F13",
+        "D05",
+        "D06",
+        "D07"
+      ]
+    },
+    {
+      "id": "2.3",
+      "section": 2,
+      "subsystem": "Actor / Sentient",
+      "conclusion": "Снятие источника очищает время, источник и friendly во всех совпавших строках. Обычное истечение оставляет источник.",
+      "novelty": "Новая связь D04 с E0379",
+      "confidence": "Высокая для полей, проверено на компоненте",
+      "implementation": "В исходной ветке очищались первое слово наблюдения и привязка. Комплект E0607 уже содержал четыре плоскости. В E0671 обработка учитывает в том числе истёкшие строки.",
+      "required_change": "Очищать только ссылки точной аллокации, сохранять геометрию, хвост наблюдения и посторонние строки.",
+      "lead_decision": "Реализовано в ActorThreatRelease. Проверены 16 масок в составе 512 сочетаний. Достижимость всех состояний на карте не установлена.",
+      "source_paths": [
+        "src/game/gsc_host/g_cod1_actor_observation.inc",
+        "src/game/gsc_host/g_cod1_actor_registry.inc",
+        "tools/tests/actor_retirement_links_test.c",
+        "tools/tests/run_actor_retirement_links_test.py"
+      ],
+      "lines": [
+        [
+          96,
+          96
+        ],
+        [
+          98,
+          100
+        ],
+        [
+          108,
+          108
+        ]
+      ],
+      "segments": [
+        "D03",
+        "D04",
+        "S04",
+        "S05"
+      ]
+    },
+    {
+      "id": "2.4",
+      "section": 2,
+      "subsystem": "Восприятие / выбор угрозы",
+      "conclusion": "При равных временных метках сохранённый источник изменяет последующий выбор строки.",
+      "novelty": "Новое условное следствие",
+      "confidence": "Высокая по условиям выбора",
+      "implementation": "Проверка E0671 различает старое поколение, слот и эпоху и подтверждает сохранность несовпавших записей.",
+      "required_change": "Оставить приоритет совпавшего источника перед самым старым при переносе потребителя.",
+      "lead_decision": "Принять семантику очистки. Решение следующего Think в игре остаётся непроверенным.",
+      "source_paths": [
+        "src/game/gsc_host/g_cod1_actor_registry.inc",
+        "tools/tests/actor_retirement_links_test.c",
+        "src/game/gsc_host/g_cod1_actor_observation.inc"
+      ],
+      "lines": [
+        [
+          98,
+          102
+        ],
+        [
+          108,
+          108
+        ]
+      ],
+      "segments": [
+        "S05",
+        "D04",
+        "P06"
+      ]
+    },
+    {
+      "id": "2.5",
+      "section": 2,
+      "subsystem": "AI / зрение",
+      "conclusion": "Текущий и предпочтительный враги сбрасываются независимо. Срок и счётчик связаны с текущим врагом.",
+      "novelty": "Дополнение к E0575",
+      "confidence": "Высокая по коду и проверке связанного соседа",
+      "implementation": "До E0671 очистка ActorThreatRelease и ActorThreatTimer присутствовала в E0607. В основной GAME удаление не обслуживало обе ссылки на врага. Заполнение всех полей в игровом сценарии отдельно не доказано.",
+      "required_change": "Перенести очистку и обновление timer34 для команды 2 с нижним пределом GAME + 500 мс и защитой ревизии.",
+      "lead_decision": "Реализовано. Проверены сохранение более позднего срока, переполнение ревизии, счётчик и независимость предпочитаемой цели. Влияние на видимость открыто.",
+      "source_paths": [
+        "src/game/gsc_host/g_cod1_actor_registry.inc",
+        "tools/tests/actor_retirement_links_test.c",
+        "src/game/gsc_host/g_cod1_actor_observation.inc"
+      ],
+      "lines": [
+        [
+          96,
+          96
+        ],
+        [
+          102,
+          102
+        ],
+        [
+          108,
+          108
+        ]
+      ],
+      "segments": [
+        "D03",
+        "D04",
+        "P06"
+      ]
+    },
+    {
+      "id": "2.6",
+      "section": 2,
+      "subsystem": "GAME / Session",
+      "conclusion": "Уведомление о смерти допускает последующий отказ. Ранний уход и продолжение текущей корзины проверяются раздельно.",
+      "novelty": "Уточнение M69, M75 и M79",
+      "confidence": "Высокая для транзакции, поздний путь UNKNOWN",
+      "implementation": "DeleteTransactionInvoke помечает notified до вызова. FoleyBucketPost53 и курсор проверяют прежнюю аренду в разных точках.",
+      "required_change": "Считать завершённым только подтверждённое снятие, не закрывать чужой кадр VM.",
+      "lead_decision": "Четыре отказа с зависимым Actor сохранены. Девять прежних снятий не закрывают M69.",
+      "source_paths": [
+        "src/game/gsc_host/g_cod1_entity_delete_transaction.inc",
+        "src/game/g_utils.c",
+        "src/game/gsc_host/g_cod1_entity_host.c",
+        "src/game/gsc_host/g_cod1_actor_delete_receipts.inc",
+        "src/game/gsc_host/g_cod1_native_thread_frame.inc",
+        "src/game/gsc_host/g_cod1_training_turret_host.inc",
+        "src/game/gsc_host/g_cod1_turret_host.inc"
+      ],
+      "lines": [
+        [
+          106,
+          106
+        ],
+        [
+          110,
+          112
+        ]
+      ],
+      "segments": []
+    },
+    {
+      "id": "2.7",
+      "section": 2,
+      "subsystem": "Предметы / карта",
+      "conclusion": "Успешное удаление в одной сборке не восстанавливает историческую аллокацию.",
+      "novelty": "Уточнение E0640 и E0641",
+      "confidence": "Высокая для 547/1, E0639 UNKNOWN",
+      "implementation": "EntityDeleteEligible ограничивает ветку. В отдельном составе проверены unlink и 468 сочетаний классов, форм и состояний.",
+      "required_change": "Сохранять привязку к родителю, поколению и моменту unlink.",
+      "lead_decision": "Оставить E0640 открытым. Результат на NPC имеет отдельные границы.",
+      "source_paths": [
+        "src/game/gsc_host/g_cod1_entity_delete.inc"
+      ],
+      "lines": [
+        [
+          114,
+          114
+        ],
+        [
+          118,
+          120
+        ]
+      ],
+      "segments": []
+    },
+    {
+      "id": "3.1",
+      "section": 3,
+      "subsystem": "Восприятие",
+      "conclusion": "Строка наблюдения содержит текущие позиции обоих участников, время и данные цели.",
+      "novelty": "Подтверждение",
+      "confidence": "Высокая для указанного пути",
+      "implementation": "ActorObservationCurrentPose читает r.currentOrigin. ActorObservationWriteBody проверяет идентичность, затем записывает память.",
+      "required_change": "Сохранить отдельные поля наблюдателя и цели.",
+      "lead_decision": "Сохранить чтение. В E0671 уточнён комментарий о привязке после снятия.",
+      "source_paths": [
+        "src/game/gsc_host/g_cod1_actor_observation.inc"
+      ],
+      "lines": [
+        [
+          130,
+          130
+        ],
+        [
+          151,
+          151
+        ]
+      ],
+      "segments": [
+        "P01"
+      ]
+    },
+    {
+      "id": "3.2",
+      "section": 3,
+      "subsystem": "Actor / кэш глаз",
+      "conclusion": "Один обновитель заполняет XYZ и горизонтальную ось. Время ставится до поиска кости.",
+      "novelty": "Новое расхождение полноты кэша",
+      "confidence": "Высокая для полей, смешанная поза остаётся гипотезой",
+      "implementation": "ActorEyeInvoke хранит позицию, время и личность. Доказательства единого снимка с осью в этой структуре нет.",
+      "required_change": "Согласовать позицию и ось по одной версии позы. Исключить чтение незавершённой записи.",
+      "lead_decision": "Принять требование к снимку. Сохранять текущую проверку перед публикацией.",
+      "source_paths": [
+        "src/game/gsc_host/g_cod1_actor_look_host.inc"
+      ],
+      "lines": [
+        [
+          131,
+          131
+        ],
+        [
+          138,
+          138
+        ],
+        [
+          155,
+          155
+        ]
+      ],
+      "segments": [
+        "P02",
+        "P03",
+        "P10"
+      ]
+    },
+    {
+      "id": "3.3",
+      "section": 3,
+      "subsystem": "DObj / скелет",
+      "conclusion": "Готовность кости, построение матрицы и получение мирового тега разделены.",
+      "novelty": "Подтверждение границы",
+      "confidence": "Высокая для порядка",
+      "implementation": "Порт имеет расчёт позы DObj и чтение тегов. Разные времена готовности нельзя свести к одному флагу.",
+      "required_change": "Сверять матрицу, позу, местоположение и углы на момент потребления.",
+      "lead_decision": "Сохранить раздельные проверки.",
+      "source_paths": [
+        "src/qcommon/cod1_actor_dobj_pose14.h",
+        "src/game/gsc_host/g_cod1_actor_face_tags.inc"
+      ],
+      "lines": [
+        [
+          132,
+          132
+        ],
+        [
+          138,
+          139
+        ]
+      ],
+      "segments": [
+        "P04",
+        "P05"
+      ]
+    },
+    {
+      "id": "3.4",
+      "section": 3,
+      "subsystem": "Actor / голова",
+      "conclusion": "При отсутствующей кости есть отдельная ветвь с высотой 64 и исходным направлением.",
+      "novelty": "Новое ограничение применимости",
+      "confidence": "Высокая для ветвления, применение на первом INIT неизвестно",
+      "implementation": "Действующая проверка не доказывает тождество отсутствующей кости, ошибки композиции и отсутствия клипа.",
+      "required_change": "Отделить результат поиска кости от ошибок подготовки и просроченного владения.",
+      "lead_decision": "Сохранить отказ при недостоверной позе. Подставлять фиксированную высоту при ошибке загрузки нельзя.",
+      "source_paths": [
+        "src/game/gsc_host/g_cod1_actor_look_host.inc"
+      ],
+      "lines": [
+        [
+          131,
+          131
+        ],
+        [
+          139,
+          139
+        ],
+        [
+          157,
+          157
+        ]
+      ],
+      "segments": [
+        "P02",
+        "P10"
+      ]
+    },
+    {
+      "id": "3.5",
+      "section": 3,
+      "subsystem": "Видимость / противник",
+      "conclusion": "Отрицательная проекция при активном фильтре допускает ранний выход до трассировки.",
+      "novelty": "Уточнение E0574, E0659 и E0664",
+      "confidence": "Высокая для условия, конкретная мировая поза UNKNOWN",
+      "implementation": "В отдельном составе отрицательная проекция около −1612,115. Данные подготовки X77 не определяют итоговую матрицу.",
+      "required_change": "Учитывать текущую и предпочтительную цель при выборе аргумента фильтра.",
+      "lead_decision": "Оставить M50 открытым. Ранний выход сам по себе не доказывает неисправность трассы.",
+      "source_paths": [
+        "src/game/gsc_host/g_cod1_actor_look_host.inc",
+        "src/game/gsc_host/g_cod1_actor_observation.inc"
+      ],
+      "lines": [
+        [
+          133,
+          133
+        ],
+        [
+          144,
+          144
+        ],
+        [
+          153,
+          153
+        ]
+      ],
+      "segments": [
+        "P06",
+        "P07"
+      ]
+    },
+    {
+      "id": "3.6",
+      "section": 3,
+      "subsystem": "XAnim / взгляд",
+      "conclusion": "Назначение трёх индексов, команды 97, 97, 109 и последующее чтение TAG_EYE разделены.",
+      "novelty": "Уточнение E0569 и E0570",
+      "confidence": "Высокая для вызовов, результат вращения открыт",
+      "implementation": "ActorLookApply дополнительно сверяет три имени у именованной регистрации. Доказательства правила во внутренних службах оригинала нет.",
+      "required_change": "Уточнить контракт индексов до изменения ограничителя. Сохранить привязку к владельцу.",
+      "lead_decision": "Текущую проверку оставить. Назначение узла не закрывает E0570.",
+      "source_paths": [
+        "src/game/gsc_host/g_cod1_actor_look_host.inc"
+      ],
+      "lines": [
+        [
+          134,
+          134
+        ],
+        [
+          140,
+          140
+        ]
+      ],
+      "segments": [
+        "P08",
+        "P09"
+      ]
+    },
+    {
+      "id": "3.7",
+      "section": 3,
+      "subsystem": "Actor / подавление",
+      "conclusion": "Обычное истечение срабатывает на 300 мс для friendly или на пороге suppressionwait. Сбрасывается также байт ближайшего узла наблюдателя.",
+      "novelty": "Новая связь со смыслом маски 0x80",
+      "confidence": "Высокая для условий, эффект на карте открыт",
+      "implementation": "Ветка содержит suppressionwait и observation58. E0671 обрабатывает уход источника. Полного общего обслуживания истечения этим изменением не добавлено.",
+      "required_change": "Разделять запись нуля, изменение значения, актуальность узла и кэш глаз.",
+      "lead_decision": "Сохранить отдельную проверку срока. Нулевые входы не доказывают изменение состояния при записи нулей.",
+      "source_paths": [
+        "src/game/gsc_host/g_cod1_actor_script_fields.inc",
+        "src/game/gsc_host/g_cod1_actor_registry.inc"
+      ],
+      "lines": [
+        [
+          146,
+          153
+        ]
+      ],
+      "segments": [
+        "F12",
+        "F14",
+        "S04",
+        "P01"
+      ]
+    },
+    {
+      "id": "4.1",
+      "section": 4,
+      "subsystem": "XAnim / часы",
+      "conclusion": "Имя регистрации является событием, пересечённая метка передаётся параметром. Конец и частичное продвижение различны.",
+      "novelty": "Подтверждение R237",
+      "confidence": "Высокая для эталонного клипа",
+      "implementation": "Часы тела и лица формируют сообщения с собственной копией строк и состоянием продолжения.",
+      "required_change": "Сохранять различие события и параметра, время end и поправку 0,001 с в соответствующей операции.",
+      "lead_decision": "Сохранить контракт. Проверять порядок 141, 142, затем 143 и end на исходном примере.",
+      "source_paths": [
+        "src/game/gsc_host/g_cod1_actor_face_frame.inc",
+        "src/game/gsc_host/g_cod1_turret_host.inc"
+      ],
+      "lines": [
+        [
+          165,
+          165
+        ],
+        [
+          176,
+          176
+        ]
+      ],
+      "segments": [
+        "F04"
+      ]
+    },
+    {
+      "id": "4.2",
+      "section": 4,
+      "subsystem": "GAME / VM",
+      "conclusion": "Частичный шаг обслуживает текущую VM. При полном шаге специального входа здесь нет.",
+      "novelty": "Подтверждение и уточнение",
+      "confidence": "Высокая для условия",
+      "implementation": "CourseClockStep46 и Drain передают события. FoleyDispatchFrameSliceCore вызывает Bucket при resume.",
+      "required_change": "Сохранять индекс и единственную подготовку при исчерпании бюджета.",
+      "lead_decision": "Не добавлять вызов VM после каждого end.",
+      "source_paths": [
+        "src/game/gsc_host/g_cod1_actor_face_frame.inc",
+        "src/game/gsc_host/g_cod1_turret_host.inc"
+      ],
+      "lines": [
+        [
+          169,
+          170
+        ],
+        [
+          176,
+          176
+        ]
+      ],
+      "segments": [
+        "F03",
+        "F04"
+      ]
+    },
+    {
+      "id": "4.3",
+      "section": 4,
+      "subsystem": "XAnim / очередь",
+      "conclusion": "Момент постановки относительно фиксации дерева различается.",
+      "novelty": "Новое ограничение наблюдаемости",
+      "confidence": "Средняя для эффекта",
+      "implementation": "В порте публикация дерева предшествует Drain. Повторный вход в этом промежутке не доказан.",
+      "required_change": "Сверять видимость фазы у первого потребителя. Не переставлять запись без проверки отката.",
+      "lead_decision": "Порядок зафиксирован как открытое расхождение.",
+      "source_paths": [
+        "src/game/gsc_host/g_cod1_actor_face_frame.inc",
+        "src/game/gsc_host/g_cod1_turret_host.inc"
+      ],
+      "lines": [
+        [
+          165,
+          165
+        ],
+        [
+          176,
+          176
+        ],
+        [
+          182,
+          182
+        ]
+      ],
+      "segments": []
+    },
+    {
+      "id": "4.4",
+      "section": 4,
+      "subsystem": "Session / GSC",
+      "conclusion": "Успешная доставка возможна без пробуждений. Выбор задачи зависит от фильтра, endon и порядка вставки.",
+      "novelty": "Подтверждение X40 и E0476",
+      "confidence": "Высокая по коду",
+      "implementation": "FoleySessionQueueFrameNote допускает ноль. payload_deliver и R237 управляют переходом и выбором задачи.",
+      "required_change": "Различать подписку, согласование, очередь и выполнение. Сохранить отмену.",
+      "lead_decision": "Сохранить правила. Отдельно проверять порядок 4,1,2,3 и 4,1,3 с отменой.",
+      "source_paths": [
+        "src/game/gsc_host/g_cod1_training_turret_host.inc",
+        "src/game/cod1_gsc/gsc_vm_event_payloads.inc",
+        "src/game/cod1_gsc/gsc_vm_r237_frame_buckets.inc"
+      ],
+      "lines": [
+        [
+          177,
+          177
+        ],
+        [
+          186,
+          186
+        ]
+      ],
+      "segments": []
+    },
+    {
+      "id": "4.5",
+      "section": 4,
+      "subsystem": "XAnim / регистрация",
+      "conclusion": "Регистрация, отделённый пакет и продолжение VM имеют разные сроки жизни.",
+      "novelty": "Уточнение X38",
+      "confidence": "Высокая для раздельных хранилищ",
+      "implementation": "ActorGenericNamedCancelCell сбрасывает локальные данные. E0670 использует его при очистке поддерева. Доставка дополнительно проверяет поколение.",
+      "required_change": "Не удалять принятую задачу только при сбросе регистрации. Сохранять обработку endon и ухода владельца.",
+      "lead_decision": "Принять границы. Совпадение строки не подтверждает личность получателя.",
+      "source_paths": [
+        "src/game/gsc_host/g_cod1_actor_face_frame.inc",
+        "src/game/gsc_host/g_cod1_turret_host.inc",
+        "src/game/gsc_host/g_cod1_training_turret_host.inc",
+        "src/game/cod1_gsc/gsc_vm_event_payloads.inc",
+        "src/game/cod1_gsc/gsc_vm_r237_frame_buckets.inc",
+        "src/game/gsc_host/g_cod1_actor_named_notify.inc"
+      ],
+      "lines": [
+        [
+          176,
+          178
+        ],
+        [
+          184,
+          184
+        ]
+      ],
+      "segments": []
+    },
+    {
+      "id": "4.6",
+      "section": 4,
+      "subsystem": "Actor / GSC",
+      "conclusion": "Задача A после полного шага может выполняться при частичном шаге B.",
+      "novelty": "Новая гипотеза",
+      "confidence": "Средняя для возможности, конкретный случай UNKNOWN",
+      "implementation": "Отдельные точки VM допускают разное происхождение события и владельца текущего обхода.",
+      "required_change": "В разрешённой проверке различать источник и обслуживаемый слот, повторно сверять владение после VM.",
+      "lead_decision": "X38 и X40 остаются открытыми. Смена владельца в конкретном кадре не доказана.",
+      "source_paths": [
+        "src/game/cod1_gsc/gsc_vm_r237_frame_buckets.inc",
+        "src/game/gsc_host/g_cod1_turret_host.inc"
+      ],
+      "lines": [
+        [
+          169,
+          170
+        ],
+        [
+          180,
+          184
+        ]
+      ],
+      "segments": [
+        "F04"
+      ]
+    },
+    {
+      "id": "4.7",
+      "section": 4,
+      "subsystem": "CGAME / звук",
+      "conclusion": "Клиентская обработка noteTrackSoundA…D отделена от серверной доставки.",
+      "novelty": "Подтверждение разграничения",
+      "confidence": "Высокая для указанного обхода",
+      "implementation": "Клиентское наблюдение, микшер и пробуждение GSC дают разные свидетельства. В E0671 прошли все 20 цепочек GAME и CGAME брифинга. Отметки запуска и окончания каждого голоса в микшере отсутствуют.",
+      "required_change": "Не использовать слышимость или PCM как достаточное доказательство серверной ноты.",
+      "lead_decision": "Сохранить раздельную приёмку. Выводов о физическом устройстве нет.",
+      "source_paths": [
+        "src/cgame/cg_cod1_sound_notify.inc",
+        "src/game/gsc_host/g_cod1_script_sound_notify_host.inc"
+      ],
+      "lines": [
+        [
+          172,
+          172
+        ]
+      ],
+      "segments": [
+        "C01"
+      ]
+    },
+    {
+      "id": "5.1",
+      "section": 5,
+      "subsystem": "ATR / банк клипов",
+      "conclusion": "Состав узлов зависит от ссылок и режима связывания. Один ATR давал 2, 3 и 16 узлов.",
+      "novelty": "Подтверждение E0410",
+      "confidence": "Высокая на указанном примере",
+      "implementation": "Загрузчик отбирает семейства и ordinal 892. В E0515 определение создаёт связанная программа.",
+      "required_change": "Сводить отбор к результату связывания с отдельным учётом обязательных ресурсов. Соблюдать порядок детей.",
+      "lead_decision": "Оставить E0515 открытым. Равенство каталога не означает одинаковый выбор.",
+      "source_paths": [
+        "src/game/gsc_host/g_cod1_actor_locomotion_resources.inc"
+      ],
+      "lines": [
+        [
+          194,
+          194
+        ],
+        [
+          202,
+          204
+        ]
+      ],
+      "segments": []
+    },
+    {
+      "id": "5.2",
+      "section": 5,
+      "subsystem": "XAnim / GSC",
+      "conclusion": "Бит маски принадлежит декларации ordinal−1. Проверка динамической ячейки и её родителя отдельна.",
+      "novelty": "Новая формализация границы",
+      "confidence": "Высокая по коду E0515",
+      "implementation": "В кандидате E0515 gsc_bound_map_leaves разделяет проверяемый узел и номер бита. В основном дереве такой функции нет. Составы на 263 и 286 клипов различаются.",
+      "required_change": "Различать типы индексов. Проверять соответствие, границы 31/32 и 63/64 и первое чтение.",
+      "lead_decision": "Принять правило индексации. Количество листьев недостаточно для переноса.",
+      "source_paths": [
+        "src/game/gsc_host/g_cod1_actor_locomotion_resources.inc",
+        "docs/optimization/native-game-runtime/evidence/iteration-0513/bound.inc"
+      ],
+      "lines": [
+        [
+          204,
+          206
+        ],
+        [
+          219,
+          219
+        ]
+      ],
+      "segments": []
+    },
+    {
+      "id": "5.3",
+      "section": 5,
+      "subsystem": "XAnim / тело",
+      "conclusion": "Источники дерева различаются у Actor, тела и обычного объекта.",
+      "novelty": "Уточнение E0479",
+      "confidence": "Высокая для показанных маршрутов",
+      "implementation": "Раздельное хранение и выдача ссылок в порте ещё не покрывают весь переход типа.",
+      "required_change": "Передавать право изменения при смене владельца отдельно от снятия записи.",
+      "lead_decision": "Не вводить универсальное немедленное освобождение.",
+      "source_paths": [
+        "src/game/gsc_host/g_cod1_actor_dobj.inc",
+        "src/game/gsc_host/g_cod1_shared_dobj.inc"
+      ],
+      "lines": [
+        [
+          196,
+          198
+        ],
+        [
+          212,
+          212
+        ]
+      ],
+      "segments": [
+        "D01",
+        "D05",
+        "D06",
+        "D07"
+      ]
+    },
+    {
+      "id": "5.4",
+      "section": 5,
+      "subsystem": "DObj / клиент",
+      "conclusion": "Снятие серверного объекта и прекращение использования клиентом могут расходиться во времени.",
+      "novelty": "Подтверждение E0413",
+      "confidence": "Высокая на script_model, средняя для полного цикла",
+      "implementation": "Серверные проверки владения и клиентская замена раздельны. Прохождение повторной загрузки для всех типов открыто.",
+      "required_change": "Отделять снятие, последнюю ссылку клиента и возврат памяти.",
+      "lead_decision": "Принять критерий. Требуется регрессия на замене и смене карты.",
+      "source_paths": [
+        "src/game/gsc_host/g_cod1_shared_dobj.inc",
+        "src/cgame/cg_cod1_shared_model.inc"
+      ],
+      "lines": [
+        [
+          198,
+          198
+        ],
+        [
+          210,
+          215
+        ]
+      ],
+      "segments": [
+        "D01",
+        "D07"
+      ]
+    },
+    {
+      "id": "5.5",
+      "section": 5,
+      "subsystem": "VM / ресурсы",
+      "conclusion": "Определение программы передаётся однократно. Заимствованные root и body живут до последнего потребителя.",
+      "novelty": "Синтез существующих ограничений",
+      "confidence": "Средняя для всех ветвей завершения",
+      "implementation": "Освобождение в загрузчике различает собственные и заимствованные ресурсы. Один полный цикл до повторной карты не доказан.",
+      "required_change": "Сверять отмену до передачи, уничтожение после передачи и первый реальный клип.",
+      "lead_decision": "Сохранить текущие гарантии. Приёмку банка по одному имени исключить.",
+      "source_paths": [
+        "src/game/gsc_host/g_cod1_actor_locomotion_resources.inc"
+      ],
+      "lines": [
+        [
+          202,
+          202
+        ],
+        [
+          210,
+          219
+        ]
+      ],
+      "segments": []
+    },
+    {
+      "id": "6.1",
+      "section": 6,
+      "subsystem": "Сервер / GAME",
+      "conclusion": "Повторный вход в открытый кадр сохраняет его время.",
+      "novelty": "Подтверждение",
+      "confidence": "Высокая",
+      "implementation": "G_OpenFrame сохраняет открытый кадр с временем сервера.",
+      "required_change": "Контролировать номер, фазу и индекс до повторного входа.",
+      "lead_decision": "Сохранить 20 Гц и отсутствие второго открытия при паузе.",
+      "source_paths": [
+        "src/game/g_main.c",
+        "src/server/sv_init.c",
+        "src/game/gsc_host/g_cod1_actor_face_frame.inc"
+      ],
+      "lines": [
+        [
+          229,
+          229
+        ],
+        [
+          247,
+          247
+        ]
+      ],
+      "segments": [
+        "F01"
+      ]
+    },
+    {
+      "id": "6.2",
+      "section": 6,
+      "subsystem": "GAME / триггеры",
+      "conclusion": "Повтор получателя отделён волной. Важны поколения, перестановка с последней записью и текущая VM.",
+      "novelty": "Подтверждение с ограничением профиля",
+      "confidence": "Высокая для механизма",
+      "implementation": "C1TQ_Drain имеет волны и перестановку. Реальный выбор службы зависит от профиля.",
+      "required_change": "Сохранять семантику обслуживания и на пустом входе.",
+      "lead_decision": "Сохранить проверенный алгоритм. Факт использования учитывать отдельно.",
+      "source_paths": [
+        "src/game/g_cod1_trigger_queue.h"
+      ],
+      "lines": [
+        [
+          230,
+          230
+        ]
+      ],
+      "segments": [
+        "F02"
+      ]
+    },
+    {
+      "id": "6.3",
+      "section": 6,
+      "subsystem": "XAnim / обход",
+      "conclusion": "Проход подготовки и проход шага начинаются с индекса 4. При паузах их индексы меняются по-разному.",
+      "novelty": "Уточнение механизма паузы",
+      "confidence": "Высокая для границ",
+      "implementation": "Хост имеет стадии разных владельцев, есть продолжение внутри текущего Actor.",
+      "required_change": "Согласовать порядок всех слотов. Различать переход после подготовки и возврат на тот же частичный шаг.",
+      "lead_decision": "Уточнить прежний вывод о паузе только между Actor. Единство обхода карты пока открыто.",
+      "source_paths": [
+        "src/game/gsc_host/g_cod1_native_thread_frame.inc",
+        "src/game/gsc_host/g_cod1_turret_host.inc"
+      ],
+      "lines": [
+        [
+          231,
+          232
+        ],
+        [
+          257,
+          257
+        ]
+      ],
+      "segments": [
+        "F03",
+        "F04"
+      ]
+    },
+    {
+      "id": "6.4",
+      "section": 6,
+      "subsystem": "R237 / серверное время",
+      "conclusion": "Продвижение до цели оставляет её корзину. Обслуживание CURRENT имеет отдельную причину.",
+      "novelty": "Подтверждение",
+      "confidence": "Высокая для семантики",
+      "implementation": "R237 сохраняет правую границу. Хост также вызывает CURRENT.",
+      "required_change": "Отмечать причину обслуживания при сравнении сроков.",
+      "lead_decision": "Не объединять запись срока и фактический запуск.",
+      "source_paths": [
+        "src/game/cod1_gsc/gsc_vm_r237_frame_buckets.inc"
+      ],
+      "lines": [
+        [
+          233,
+          233
+        ],
+        [
+          245,
+          245
+        ]
+      ],
+      "segments": [
+        "F05"
+      ]
+    },
+    {
+      "id": "6.5",
+      "section": 6,
+      "subsystem": "GAME / SV",
+      "conclusion": "Родитель обрабатывается раньше связанной сущности. Штамп ставится до срока. Подготовка публикации отличается от отправки.",
+      "novelty": "Уточнение сопоставления стадий",
+      "confidence": "Высокая для фрагментов, общая эквивалентность открыта",
+      "implementation": "GSC_FRAME_ACTORS предшествует общему циклу. SV_FrameWithBudget и SV_PublishFrame отделяют готовность и отправку.",
+      "required_change": "Контролировать повтор визита, обход родителя и единственность публикации.",
+      "lead_decision": "Оставить открытым порядок общей фазы Actor. Не считать итоговый снимок достаточным.",
+      "source_paths": [
+        "src/game/gsc_host/g_cod1_gsc_test.c",
+        "src/game/g_main.c",
+        "src/server/sv_main.c"
+      ],
+      "lines": [
+        [
+          234,
+          235
+        ]
+      ],
+      "segments": [
+        "F06",
+        "F07",
+        "F08",
+        "F09",
+        "F10"
+      ]
+    },
+    {
+      "id": "6.6",
+      "section": 6,
+      "subsystem": "XAnim / возврат VM",
+      "conclusion": "Живой владелец с 0x10000 после частичного шага пропускает остаток слота на показанном пути.",
+      "novelty": "Новое конкретное расхождение",
+      "confidence": "Высокая для ветвления, достижимость на карте UNKNOWN",
+      "implementation": "FoleyDispatchFrameSliceCore отказывает до сохранения продолжения. Доказаны пути сброса бита, установка в нужном окне не установлена.",
+      "required_change": "Согласовать судьбу открытого дерева и повторную проверку после паузы. Условие владения сохраняется.",
+      "lead_decision": "Не заменять отказ успехом. В очередь отдельная проверка частичного шага и следующего слота.",
+      "source_paths": [
+        "src/game/gsc_host/g_cod1_turret_host.inc",
+        "src/game/gsc_host/g_cod1_native_thread_frame.inc",
+        "src/game/gsc_host/g_cod1_actor_scripted_controller.inc",
+        "src/game/gsc_host/g_cod1_actor_locomotion_select.inc"
+      ],
+      "lines": [
+        [
+          239,
+          241
+        ]
+      ],
+      "segments": [
+        "F04"
+      ]
+    },
+    {
+      "id": "6.7",
+      "section": 6,
+      "subsystem": "GSC / ожидание",
+      "conclusion": "Для первого подходящего wait в jumpers прибавляется 50 мс. Признак общий для экземпляра VM.",
+      "novelty": "Новая оценка области действия прежней поправки",
+      "confidence": "Высокая по коду, участие в данном сеансе UNKNOWN",
+      "implementation": "training_tower_bootstrap_wait в общем R237 проверяет конкретный модуль, функцию и аргумент. Оба исполнителя используют общий расчёт.",
+      "required_change": "Заменить зависимость от имени общей привязкой к созданию потока только после подтверждения сроков и регрессии Training.",
+      "lead_decision": "Зафиксировать долг. Новые исключения по имени карты не вводить.",
+      "source_paths": [
+        "src/game/cod1_gsc/gsc_vm_r237_frame_buckets.inc",
+        "src/game/cod1_gsc/gsc_fixture.c",
+        "src/game/cod1_gsc/gsc_stack_exec.inc"
+      ],
+      "lines": [
+        [
+          243,
+          245
+        ]
+      ],
+      "segments": [
+        "F05"
+      ]
+    },
+    {
+      "id": "6.8",
+      "section": 6,
+      "subsystem": "SV / GAME / XAnim",
+      "conclusion": "При передаче карты возможны 150 мс между соседними временами GAME при шаге XAnim 50 мс.",
+      "novelty": "Уточнение нескольких шкал",
+      "confidence": "Высокая для кода, реальный интервал зависит от фазы",
+      "implementation": "В sv_init выполняются подготовительные вызовы. ActorFrameCadence разрешает особые интервалы при проверке соседства и владельца.",
+      "required_change": "Различать фактическое время сервера, логические корзины и фиксированное dt анимации.",
+      "lead_decision": "Сохранить контроль соседства и поколений, не масштабировать dt по общей разнице.",
+      "source_paths": [
+        "src/server/sv_init.c",
+        "src/game/gsc_host/g_cod1_actor_face_frame.inc"
+      ],
+      "lines": [
+        [
+          247,
+          247
+        ]
+      ],
+      "segments": [
+        "F01",
+        "F03",
+        "F04",
+        "F05"
+      ]
+    },
+    {
+      "id": "6.9",
+      "section": 6,
+      "subsystem": "Контакт / VM",
+      "conclusion": "Уведомления touch переданы кисти и Actor по порядку, продолжения могут исполниться в обратном порядке.",
+      "novelty": "Уточнение E0629 и E0630",
+      "confidence": "Высокая для одной кисти, обобщение UNKNOWN",
+      "implementation": "В отдельном составе без флагов подтверждён разный порядок. Для 160 из 240 пар в каждой сборке не было ожиданий.",
+      "required_change": "Отделять порядок отправки от очереди задач и собственного обработчика.",
+      "lead_decision": "Сохранить E0630 открытым для нескольких объектов и флагов.",
+      "source_paths": [
+        "src/game/g_cod1_trigger_queue.h",
+        "src/game/gsc_host/g_cod1_trigger_queue_host.inc"
+      ],
+      "lines": [
+        [
+          249,
+          253
+        ]
+      ],
+      "segments": [
+        "T01"
+      ]
+    },
+    {
+      "id": "6.10",
+      "section": 6,
+      "subsystem": "Интеграция / переносимость",
+      "conclusion": "Владельцем времени и возобновления должен быть один игровой кадр.",
+      "novelty": "Сводное требование приёмки",
+      "confidence": "Архитектурный критерий",
+      "implementation": "Состояние распределено между сервером, открытым GAME, курсорами Actor и VM.",
+      "required_change": "Сверять одинаковые входы без пауз и с паузами по фазе, индексу, поколению, событиям, позе и снятию владельца. Адреса x86 не переносить в интерфейсы.",
+      "lead_decision": "Принять порядок проверки. Совпадение маршрута кампании не заменяет проверку эквивалентности.",
+      "source_paths": [
+        "src/game/g_main.c",
+        "src/server/sv_main.c",
+        "src/game/cod1_gsc/gsc_session.c",
+        "src/qcommon/cod1_actor_dobj_pose14.h"
+      ],
+      "lines": [
+        [
+          255,
+          257
+        ],
+        [
+          280,
+          297
+        ]
+      ],
+      "segments": [
+        "F01",
+        "F02",
+        "F03",
+        "F04",
+        "F05",
+        "F06",
+        "F07"
+      ]
+    }
+  ],
+  "current_references": {
+    "src/game/cod1_gsc/gsc_vm_locomotion_main.inc": {
+      "blob": "05b472db898a28aa601bb7ef23b2c2abe53b3ed1",
+      "bytes": 7500,
+      "sha256": "364f4fbb0336b723d5a7da6899d37be7e2cc01e55da0b123fd2b69c79f3ccede"
+    },
+    "src/game/cod1_gsc/gsc_session_r237_frame_buckets.inc": {
+      "blob": "04ba577c29e7ab1ffedbc7773ad64b9889834a22",
+      "bytes": 8712,
+      "sha256": "7526e8348518900d9b75ffbf04503856b1f3fdc06a3a26a62b9ea175143872d7"
+    },
+    "src/game/cod1_gsc/gsc_vm_r237_frame_buckets.inc": {
+      "blob": "fca3daddeceffc538eb4515865469b91350ca824",
+      "bytes": 15676,
+      "sha256": "ac1640efb6d9891ec4d416bda73387bf126df8465c33fb9c625f5846bff0f892"
+    },
+    "src/game/gsc_host/g_cod1_native_thread_frame.inc": {
+      "blob": "9aee7d146e6e03338b5bb7b77f2dd44d6f511bb2",
+      "bytes": 13209,
+      "sha256": "32b0dd4f3ff7a57e38470d842a53ee0f88beaefa407806a8113c72b88e1fe38d"
+    },
+    "src/game/gsc_host/g_cod1_gsc_test.c": {
+      "blob": "83ec79064b4e25ae938b221ad5e287615a51e687",
+      "bytes": 187996,
+      "sha256": "9d57e616ecbeab25984113f0a29a00f5a69a268a82f1a6794f316fadec2f8709"
+    },
+    "src/game/g_main.c": {
+      "blob": "41f752eb6cd4ee56986fd1d8c96c557dcdcb74e8",
+      "bytes": 79633,
+      "sha256": "d450d88e5860f122770e6489c5f84d8884b7149bfdbc3e21fac6de70e084971e"
+    },
+    "src/game/gsc_host/g_cod1_actor_scripted_prefix.inc": {
+      "blob": "16e549d785fc98c1ac573c159b78e45c8a2d2872",
+      "bytes": 16179,
+      "sha256": "ae7a55224c92ec75a28bf684dd49feaab6f4c76ef5d8396a9ade1f6a51384af3"
+    },
+    "src/game/cod1_gsc/gsc_session_r243_controller.inc": {
+      "blob": "caaf804403d59ba4ef2214c8f75275b530946cc3",
+      "bytes": 17904,
+      "sha256": "492dc02403c57171a4a64431340f032e1b514e9276518023b5070b44861544e9"
+    },
+    "src/game/gsc_host/g_cod1_actor_locomotion_select.inc": {
+      "blob": "7c2a1079ddceeca4b1d1132c1eafbd8014a390fb",
+      "bytes": 5721,
+      "sha256": "0e19b3523ed153c3efb5e945bf8278a2607a1a954080f95fa99381887430cf35"
+    },
+    "src/game/gsc_host/g_cod1_actor_scripted_controller.inc": {
+      "blob": "0e6cdb60f413f56ec19f2811e29e7ece3652d9ac",
+      "bytes": 52729,
+      "sha256": "d2348e6515580c25c087be768481e802abcb5eee9d9cde00f9b7291ec58525f2"
+    },
+    "src/game/gsc_host/g_cod1_entity_delete_transaction.inc": {
+      "blob": "8636dfe829025a8a079aedfe4a3ec0c56eca266d",
+      "bytes": 16516,
+      "sha256": "897b8b214e56118b12e2853a15cd4bc330876ac4a93050eac57550fda51dd5f2"
+    },
+    "src/game/g_utils.c": {
+      "blob": "43d108dc83d14a386d3f97c43d439540bd190956",
+      "bytes": 25336,
+      "sha256": "f494745980cd48c6ec253a13f3594dc4b291c99584b77963a749a9a8da681ca0"
+    },
+    "src/game/gsc_host/g_cod1_entity_host.c": {
+      "blob": "55e67b4a1373a10c817a12613fc3e17bdf6403ed",
+      "bytes": 70507,
+      "sha256": "772babbc8b18625e71475f00c083ea704d27359cf61690cc4d695a9b5205914b"
+    },
+    "src/game/gsc_host/g_cod1_actor_delete_receipts.inc": {
+      "blob": "ca1fad8f6dd26ba0da3e0903bbd0dd2085db8f1e",
+      "bytes": 7033,
+      "sha256": "2db04b67eef78286546dfb95b1fb593e41d5d1d541e9a8ca0b12adb9ef62046c"
+    },
+    "src/game/gsc_host/g_cod1_actor_dobj.inc": {
+      "blob": "be2c2217407d3db59c173332aec263cc6bc7e9be",
+      "bytes": 12109,
+      "sha256": "93ac72825e9db9f7d222f52e5e914732b46113e8d79134de302e5310f9c6a016"
+    },
+    "src/game/gsc_host/g_cod1_actor_observation.inc": {
+      "blob": "6cbeb2461d05fcbd40bb2875550f65f40408adce",
+      "bytes": 11726,
+      "sha256": "33a206c307726463da653f1f3fd70b1c5f301790e27344b1b6c51d795b74a325"
+    },
+    "src/game/gsc_host/g_cod1_actor_registry.inc": {
+      "blob": "735f85a932716f127e721cf714001b7b4b9b74fd",
+      "bytes": 39860,
+      "sha256": "2dff2ec2efe7ef2641947df6c337b5e5259054d4600b0f969cdc4cebb8f2c707"
+    },
+    "tools/tests/actor_retirement_links_test.c": {
+      "blob": "8f8b4b5c46b9155dc65ca3ae9b8baa1a88f5491f",
+      "bytes": 18622,
+      "sha256": "024df2520eb9aefc9a29a161fe37fa72714cbd87708647d1361af2b2171619c8"
+    },
+    "tools/tests/run_actor_retirement_links_test.py": {
+      "blob": "7970ad11d5b40c6983fdcd1ebf470ef43492e1de",
+      "bytes": 5940,
+      "sha256": "3b0f6aaeaaff5e46ed337f0a144175f3d706554960aceac047e312bfc682c393"
+    },
+    "src/game/gsc_host/g_cod1_training_turret_host.inc": {
+      "blob": "301b8c47eb2db3d4af7635578c9f68b22639e9cd",
+      "bytes": 69956,
+      "sha256": "19f8f8847745bdc18e41655832a3e9c210500bd5b40b99cef6624fa756c9fc87"
+    },
+    "src/game/gsc_host/g_cod1_turret_host.inc": {
+      "blob": "93124aeddb8167a938c6ff02c44a467bac7a946e",
+      "bytes": 61495,
+      "sha256": "7643cadfb61e98c54ab326260b213e2775c95950c61f02e6f8ecefeae6f76d32"
+    },
+    "src/game/gsc_host/g_cod1_entity_delete.inc": {
+      "blob": "246541e0f4e4f9d40f96670735a53d561247e707",
+      "bytes": 4284,
+      "sha256": "a2620e9b2a14b49dcb8f3cb11faa3f40f6036bde56b95381ba3a5509bcd04b53"
+    },
+    "src/game/gsc_host/g_cod1_actor_look_host.inc": {
+      "blob": "4504d5f7fb45b2fc426d6306dcf094b7ff423b26",
+      "bytes": 24233,
+      "sha256": "139532e9a00a5e581bf0cf5bf02b058f9b45c30099e691db739c56f9e37835f0"
+    },
+    "src/qcommon/cod1_actor_dobj_pose14.h": {
+      "blob": "329855c527d024c0a34ee3b6faa2e3127986d261",
+      "bytes": 4727,
+      "sha256": "e202ed30545da3a93556f70766fb3ca6054edeede82ffb4a5eac2b7023285137"
+    },
+    "src/game/gsc_host/g_cod1_actor_face_tags.inc": {
+      "blob": "91c2a852767b53e3c6fe29a37f85162fa7f88faf",
+      "bytes": 17318,
+      "sha256": "d6cbdd92a186524c019449a540bc0541a0ddc49ef094fb70419717845cf281ac"
+    },
+    "src/game/gsc_host/g_cod1_actor_script_fields.inc": {
+      "blob": "1172a2960558cf9ff07cad115cc7507a4bb043d5",
+      "bytes": 30727,
+      "sha256": "3b4ba2ab6bc7dd5954e51f9d89d9f7141b714b6745a25948e078f1fb83b3fd0e"
+    },
+    "src/game/gsc_host/g_cod1_actor_face_frame.inc": {
+      "blob": "e37fdb63b6172833358a65329d4edb9e3b3c0554",
+      "bytes": 40623,
+      "sha256": "b144d2b6cca6a91ed57656214d01498672b90de9f1478aaace658461b80266c9"
+    },
+    "src/game/cod1_gsc/gsc_vm_event_payloads.inc": {
+      "blob": "b4a644e489bcc2d489e2eb24f4fe7a766e95248c",
+      "bytes": 11705,
+      "sha256": "3e5830ce4934712146fd2922c7af3dc1009a0df45e2a95a75040fac1f3a5871b"
+    },
+    "src/game/gsc_host/g_cod1_actor_named_notify.inc": {
+      "blob": "30e19329586c86c3c0caa3ee0e77c453580f12bd",
+      "bytes": 6702,
+      "sha256": "202c2547f6bfdc322a3759260ded7cde6602f957b178c3b667a3cac122683037"
+    },
+    "src/cgame/cg_cod1_sound_notify.inc": {
+      "blob": "835983ecacf4f50baf9b28e8be8e66cb9622c69f",
+      "bytes": 2282,
+      "sha256": "23ff283cb112751c29ef4182f7a3c28f7d5a7cc5a88aae4831afea45212db72d"
+    },
+    "src/game/gsc_host/g_cod1_script_sound_notify_host.inc": {
+      "blob": "394ed532425db4d7419a39bf9a11b105589ff088",
+      "bytes": 21900,
+      "sha256": "c27a2c9ee7f4d6a7513ada1c69e15e826dbd39153fe1cb9420d90bddfeb72c4a"
+    },
+    "src/game/gsc_host/g_cod1_actor_locomotion_resources.inc": {
+      "blob": "4915ce707a12e7f7e7cbd6e4d941f6dd90cd56bb",
+      "bytes": 31550,
+      "sha256": "1e351fcd5e6a32838061d90d9a36077acc9e2658589cd6d33c3a9ead615500ef"
+    },
+    "docs/optimization/native-game-runtime/evidence/iteration-0513/bound.inc": {
+      "blob": "1deb882136d72cf3708e6d033490b07a033bc1e6",
+      "bytes": 4994,
+      "sha256": "4c4a493e9574e2746ae4f4ba663f8e4b39e5a30de2719a939c4813f96c14c861"
+    },
+    "src/game/gsc_host/g_cod1_shared_dobj.inc": {
+      "blob": "4c8e8e040b76fe81df710f2ba7649ffb5a65d858",
+      "bytes": 7834,
+      "sha256": "65ffd57cc4fc3e7fdd8398077a9613c4766b08dc79d3e934b86934956f604ca8"
+    },
+    "src/cgame/cg_cod1_shared_model.inc": {
+      "blob": "5768fcd5fb97b951d324a8db1a87afa81bc3fa98",
+      "bytes": 3805,
+      "sha256": "93c7908f535f2f4b0642351d691912cb55ccde0ec63410f44f265ac04fe699cd"
+    },
+    "src/server/sv_init.c": {
+      "blob": "66d0b9d6510ad56f179b21e3b097ad59df9b654a",
+      "bytes": 31993,
+      "sha256": "6e9fdd0c99b9724dafd14999648099d23a8bc9a1a4eb3ec4ae72e57ea416c09a"
+    },
+    "src/game/g_cod1_trigger_queue.h": {
+      "blob": "288dd82005e3a01a8b4f0fc2eb26e44531a41d39",
+      "bytes": 5389,
+      "sha256": "d99967c9fcd23a889dc3ea51a7772a5860d3b2c8922b80d2d187e1da8789fa60"
+    },
+    "src/server/sv_main.c": {
+      "blob": "1e0baae6beeee9e22eba2eba4e23d715b45552c9",
+      "bytes": 32501,
+      "sha256": "be916b014ba7b60a5efdc7726c3b1dd0d0c4e33c76014dda7f3b8bbfd213ae2f"
+    },
+    "src/game/cod1_gsc/gsc_fixture.c": {
+      "blob": "35dab43655b9a9a81e2ae5e17be81ab9e2e45b1d",
+      "bytes": 510068,
+      "sha256": "43adafc22db7e0a31a32a7f8c65a45aa053343741a66cdbb6a487d38365d45a0"
+    },
+    "src/game/cod1_gsc/gsc_stack_exec.inc": {
+      "blob": "08b3ddea0149989a43066c78772a60f3b06278ed",
+      "bytes": 28870,
+      "sha256": "e317cd70a59f5fbf508e727fa5bc92fa33f74cdb7ac1b9c52d91be6015ccb3e2"
+    },
+    "src/game/gsc_host/g_cod1_trigger_queue_host.inc": {
+      "blob": "22eaac172151f467a5ba0eff6b0d068c86c8c1cc",
+      "bytes": 3418,
+      "sha256": "d73ccb319f1876ae31108c433e1c2b8b840b3812863ba1b687fa847f4393b2e5"
+    },
+    "src/game/cod1_gsc/gsc_session.c": {
+      "blob": "4d1ae730c885b3412afa93337f6ecd7c799ae974",
+      "bytes": 215303,
+      "sha256": "6c1dc00a3d56d7e29e490c9080d67f69d09dcd9ad31ce95ea5b405584c48fd16"
+    }
+  },
+  "cases": {
+    "X59": "Нулевое поколение препятствует показанному пути VM. Прямой вызов с временным владельцем подтверждён для бегуна Training. Вызов take_locomotion у Actor 178 на Pathfinder не доказан. Срок AI в 1150 мс не означает такой же nextthink. Поколение 1 на 1200 мс получено отдельно. Причинная связь со сбоем на 24800 мс не установлена.",
+    "M69": "Подтверждена ранняя транзакция снятия инструктора 199/228. Для продолжения после снятия важны точка проверки и наличие самой ссылки. Условие стадии 4 при несовпадении личности переданного инструктора не распространяется на случай, где раннее снятие уже подтверждено и ссылки нет. Поздний уход остаётся без доказательства.",
+    "M50": "Проекция направления, положение цели в памяти и восстановление позы головы проверяются раздельно. Данные первого визита допускают отрицательный результат геометрической проверки без трассы. Из них нельзя установить одну фактически опубликованную позу. Восемь файлов подготовки не подтверждают выполнения опыта.",
+    "E0515": "В исследованном кандидате индекс декларации определяет бит маски, а ячейка дерева проверяется отдельно. Одинаковое количество листьев не доказывает тождество масок. Действующий загрузчик отбирает семейства. Результаты отдельных сборок на него не переносятся.",
+    "E0570": "В E0569 контролируемая постановка показала порядок назначения, а Pathfinder остановился на регистрации. В E0570 в отдельном составе пройдена прежняя граница. Настройка узлов не доказывает фактического поворота головы и не определяет итоговую матрицу.",
+    "E0579": "Принятие очередью, отказ и возврат init различимы. Первый запрос, фактическое воспроизведение и завершение на той же регистрации пока не связаны. Результат отдельного испытания жестов к этому случаю напрямую не переносится.",
+    "E0630": "На стенде одной кисти порядок уведомлений touch и порядок исполнения продолжений через 50 мс противоположны. Для 160 пар из 240 на сборку ожидающих задач не было. Вывод ограничен проверенной геометрией, нулевыми флагами и составом стенда.",
+    "E0640": "В отдельном кандидате уже проверены 26 классов предметов, три формы и шесть состояний. Новая сверка должна учитывать имеющиеся 468 сочетаний. Успех E0641 не позволяет восстановить исторические слот и поколение E0639. Их значение остаётся UNKNOWN.",
+    "X38": "Копия сообщения сохраняет строки. Доставка Foley дополнительно зависит от совпадения поколения регистрации до и после постановки. Время жизни копии не удостоверяет действительность получателя и момент исполнения.",
+    "X40": "Приём уведомления с нулём пробуждений допустим. Отдельно нужны подписка, фильтр, постановка и фактическое исполнение. Обработка задачи одного владельца при обслуживании другого остаётся гипотезой."
+  }
+}

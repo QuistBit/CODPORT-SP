@@ -1,0 +1,157 @@
+{
+  "abi": [
+    85,
+    61
+  ],
+  "base_subject": {
+    "bytes": 4544000,
+    "sha256": "15c4f89a5e73822e51371b6515377949b87227cbd557ad961c06863e91618c62"
+  },
+  "before": {
+    "WolfSP.exe": {
+      "bytes": 2086912,
+      "sha256": "bbdc9fcae5c48dde6be49c605c3063dff8a1cb1c5be7253f8f9fbd4703008eda"
+    },
+    "cgamex86.dll": {
+      "bytes": 1226240,
+      "sha256": "cdadac76420ffa4861649fe45a525db084f4b3f15eaea156ff1c9fe56a75a41d"
+    },
+    "qagamex86.dll": {
+      "bytes": 4544000,
+      "sha256": "cf5f79cc0dc78d5993a2798d10ce6d873b528f730615a9cdc4888c8d1d521bdb"
+    },
+    "uix86.dll": {
+      "bytes": 319488,
+      "sha256": "a410a08e2805f2544175a757802a74291693a7a4007f734c86b48ced1b0313ff"
+    }
+  },
+  "compile": {
+    "bytes": 532506,
+    "sha256": "6f3500609b62ff7d954bdd33a656db2b1eaaebff9fcdc8d91bf9b8963cf6baee"
+  },
+  "compiled": [
+    "src/game/gsc_host/g_cod1_entity_host.c"
+  ],
+  "compiler": {
+    "files": {
+      "c1.dll": {
+        "bytes": 3088184,
+        "sha256": "0ad86b7d86548281752956f9a453a561c00f914f8479a8156b8989dd0c524372"
+      },
+      "c2.dll": {
+        "bytes": 8948024,
+        "sha256": "f5dd8aaf29eb1963b0ecc863a58b96949b5889f602221ccdab633c5c227c0822"
+      },
+      "cl.exe": {
+        "bytes": 712592,
+        "sha256": "9eb84a3507e079fb7da2da87aa7516da5b87f5fa633d632a3def890c95511e3d"
+      },
+      "kernel32.lib": {
+        "bytes": 329914,
+        "sha256": "262dceec3f47a036887c3c9934452d1fc529514619f9148ce212e5264df0f310"
+      },
+      "libcmt.lib": {
+        "bytes": 6532556,
+        "sha256": "4ab8d99a7605861133f5ae6323d9717580eed1d986197b6592a247980b07104b"
+      },
+      "libucrt.lib": {
+        "bytes": 40600518,
+        "sha256": "6fb648f9cd48347011a175cff7f097d3eb22455993e6d31b935f95e790b8c061"
+      },
+      "libvcruntime.lib": {
+        "bytes": 2031016,
+        "sha256": "7457d24ccf39587d3374e2bb7d78bed6f6f29e94a0d69c69a856fea7d06131d8"
+      },
+      "link.exe": {
+        "bytes": 3109216,
+        "sha256": "59a0445cad5fbc30ba8aff10c05be84774fd332147c8aa2d0ca7781b542bfcae"
+      },
+      "mspdbcore.dll": {
+        "bytes": 1292128,
+        "sha256": "7f8eb26c93c133ffdc6a97a1a230b0139eab230a08894d33848467ec20a65ea3"
+      },
+      "oldnames.lib": {
+        "bytes": 150794,
+        "sha256": "f57934ad981cfc08558a41f8f8d12f088871eae4f6a1fdad7f9542f75b630fdc"
+      },
+      "winmm.lib": {
+        "bytes": 42736,
+        "sha256": "549fb561414304d3f48665497247d3c82c0fe6f0c127ac08aab0e4497e44dc71"
+      }
+    },
+    "sdk": "10.0.26100.0",
+    "vctools": "14.52.37025"
+  },
+  "experiment": "E0671",
+  "inputs": {
+    "bytes": 78695,
+    "sha256": "76251bf59e00f5ce15a47d08a732a97d7ec9476076f3c3cf93a8e3a24017512f"
+  },
+  "link": {
+    "bytes": 409,
+    "sha256": "e7e6597f5c3149dbcbaeb25e6f839e592e1e2587abc3ffd742a89eca8d0acfd5"
+  },
+  "objects": {
+    "g_cod1_entity_host.obj": {
+      "compile_files": 429,
+      "dependency_log": {
+        "bytes": 112667,
+        "sha256": "c49a8de6edbf96bc9637c94f619360bcbc267adcde93b57245e242dec638d239"
+      },
+      "inputs": {
+        "bytes": 57078,
+        "sha256": "33cc52e340b8f20d502a94acf90123175b3be7d633f2b59ca29ad015d989f864"
+      },
+      "output": {
+        "bytes": 5841496,
+        "sha256": "4dfbf03d83aa0cf1e3f742ee8b32f3019c13726b18db01b2c27405bcdc1d4185"
+      },
+      "src": "src/game/gsc_host/g_cod1_entity_host.c"
+    },
+    "g_cod1_gsc_test.obj": {
+      "compile_files": 271,
+      "dependency_log": {
+        "bytes": 79805,
+        "sha256": "ff2c297d7db567200762c33820a34db9aedbd1e9559d531b73a8ed417a7560e8"
+      },
+      "inputs": {
+        "bytes": 35601,
+        "sha256": "f5bd2301ebced0601b508c61e5db9dffcc8c772a72e8123fc346cfbd9e38d6cc"
+      },
+      "output": {
+        "bytes": 2796164,
+        "sha256": "5c15e8dd766df24ecaef11431e7befd8f5acd00ba547a0c49c498596823d241f"
+      },
+      "src": "src/game/gsc_host/g_cod1_gsc_test.c"
+    }
+  },
+  "parent": "ac1e34c646884d38b09a506803e1b15213ea0c71",
+  "protocol": 61,
+  "result": {
+    "bytes": 4544000,
+    "sha256": "4b2f5a91d91c3ca13eb27e560bac6f28fc61b80259fbd011ea96ebed176e472f"
+  },
+  "retained": 59,
+  "reused": {
+    "bytes": 6386,
+    "sha256": "b355ff6cc4193e0555e1403408a3601ce23a852572a18dab5e3ed4b7b9e051c4"
+  },
+  "scope": "D04 private GAME. Current actor timing, aim and notify preserved.",
+  "tests": {
+    "GAME": {
+      "probe": {
+        "bytes": 136704,
+        "sha256": "99a973027a126c76b7f720827ab04270af4bdf57aa17235c447acbeb21c02a92"
+      },
+      "result": "PASS configured GAME ABI=85 paired location request=64 result=112 point=28 calls=0"
+    },
+    "PAIR": {
+      "probe": {
+        "bytes": 117248,
+        "sha256": "deb32dc900ba51d735dbb3a31b06c6c1467560ab4e35c10b05f4f3acda6a9d7e"
+      },
+      "result": "GAME=85 CGAME=61 player=1568 usercmd=40 bad_sizes=8 syscalls=0"
+    }
+  },
+  "warnings": 2077
+}

@@ -10,6 +10,12 @@
 
 <!-- deferred-research:end -->
 
+## [E0671](../optimization/native-game-runtime/evidence/iteration-0669/README.md) · 20 декабря, 09:03 МСК
+
+После смены приоритетов ведущий выполняет интеграцию и испытания самостоятельно. Новых исполнителей 0. Существующие рабочие каталоги и контрольные точки сохранены. Специалист привлекается только для отдельного вопроса с проверяемым критерием завершения.
+
+[Очередь по 325 результатам](../optimization/native-game-runtime/evidence/iteration-0669/WORKER_RESULTS.md) · [42 решения по архитектуре](../optimization/native-game-runtime/evidence/iteration-0669/ARCHITECTURE_REVIEW.md)
+
 ## [E0670](../optimization/native-game-runtime/evidence/iteration-0668/README.md) · 18 декабря, 12:30 МСК
 
 Ведущий на optimization/native-game-runtime, родитель `de7e0f8b1960eb413ae8cfbe9f4e4ffd847c3f49`, принял одну производственную дельту X86. Отдельно проверены тексты X99, X100, X102, X103. На 12:30 МСК три локальные ветки и их контрольные точки подтверждены. Их полное содержимое в основную ветку не переносилось.

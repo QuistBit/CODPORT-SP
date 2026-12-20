@@ -1,0 +1,3379 @@
+{
+  "experiment": "E0671",
+  "revision": "ac1e34c646884d38b09a506803e1b15213ea0c71",
+  "src": "dcc17d5ce92a5a5c0fa4021db9c4eee4188646ec",
+  "tools": "d9507c8fd58f6b60dd0bab4bd22b90f9028bf961",
+  "branches": {
+    "X": {
+      "branch": "optimization/sp-xanim-events",
+      "head": "78799e39fcf2fdc09bbe20db7ffea7b503680dc9",
+      "previous_head": "dc7d4c741234259a8d063a6920728d7febd206ad",
+      "archived": 98,
+      "additional": 12,
+      "commits": 110
+    },
+    "A": {
+      "branch": "optimization/sp-audio-loop",
+      "head": "affe71b22547cc72e16ae83d052c824306f493d2",
+      "previous_head": "9a4d6dcda02c10a1732311a84275a917d024f6e8",
+      "archived": 89,
+      "additional": 12,
+      "commits": 101
+    },
+    "M": {
+      "branch": "optimization/sp-actor-goals",
+      "head": "a2ab449c63908bfdd93c054c50cc0f0da1888a89",
+      "previous_head": "61eb0f84a47f702c187ab3adf6f521840c706885",
+      "archived": 98,
+      "additional": 13,
+      "commits": 111
+    }
+  },
+  "scope": "Worker outputs, including three interrupted records without a result commit. Categories are decisions on transfer. No readiness change.",
+  "counts": {
+    "ready": 2,
+    "bounded": 39,
+    "covered": 7,
+    "diagnostic": 248,
+    "open": 29
+  },
+  "by_family": {
+    "X": {
+      "ready": 2,
+      "bounded": 10,
+      "covered": 3,
+      "diagnostic": 83,
+      "open": 13
+    },
+    "M": {
+      "ready": 0,
+      "bounded": 14,
+      "covered": 4,
+      "diagnostic": 86,
+      "open": 9
+    },
+    "A": {
+      "ready": 0,
+      "bounded": 15,
+      "covered": 0,
+      "diagnostic": 79,
+      "open": 7
+    }
+  },
+  "patch_checks": {
+    "X62": {
+      "source": "docs/coordination/work/x62/state.patch",
+      "patch": {
+        "bytes": 2474,
+        "sha256": "60045b52f6ea4acccaf8d8b1413a0dc30fa371b6785f9558c45e8d882ebdc765"
+      },
+      "targets": {
+        "tools/tests/run_actor_look_state_test.py": "c68624fd584d12b1e3d2d9d6feff8148786cdc0f"
+      },
+      "exit_code": 0
+    },
+    "X75": {
+      "source": "docs/coordination/work/x75/combined.patch",
+      "patch": {
+        "bytes": 6702,
+        "sha256": "453b059312ca6b099f7ce3b14c065ded0f5b8da4e6fca020fc529f85cf87593a"
+      },
+      "targets": {
+        "tools/tests/run_actor_eye_cache_test.py": "95828edbade0fadac78ff101ac71b6b994d5251e",
+        "tools/tests/actor_eye_head_resource_test.c": "9e27f09a48a6fed78146f2775034791677f23051"
+      },
+      "exit_code": 0
+    }
+  },
+  "reasons": {
+    "1": {
+      "category": "ready",
+      "reason": "Сверено применение патча теста Look. Проверить обе реально достижимые точки Valid и отказ устаревшей мутации при принятии."
+    },
+    "2": {
+      "category": "ready",
+      "reason": "Совместно применимы проверки GET_EYE и TAG_EYE. При принятии нужны обе ветви ресурса головы и исходный отрицательный контроль."
+    },
+    "3": {
+      "category": "covered",
+      "reason": "В E0662 исправлены зависимые проверки Look, generic и SetAnim. Повторный перенос не требуется."
+    },
+    "4": {
+      "category": "covered",
+      "reason": "В E0670 принят ограниченный участок очистки дерева с исходным обходом при отсутствии подготовки."
+    },
+    "5": {
+      "category": "covered",
+      "reason": "В E0666 приняты три чтения времени Session без копирования полного состояния. Другие вызовы в решение не входят."
+    },
+    "6": {
+      "category": "covered",
+      "reason": "В E0671 адаптирован конечный компонент реального освобождения Actor с учётом M80. D04 отдельно добавляет зависимого наблюдателя."
+    },
+    "7": {
+      "category": "covered",
+      "reason": "В E0667 принят ограничитель ввода испытательной CGAME. В E0671 проверена та же привязка. Область применения ограничена наблюдателем."
+    },
+    "8": {
+      "category": "bounded",
+      "reason": "Проверка очереди есть в E0667 и E0671. Остаётся проверить физическое освобождение удерживаемой кнопки при смене экземпляра."
+    },
+    "9": {
+      "category": "bounded",
+      "reason": "Согласовать поставщиков и обоих потребителей видимости 1031. Не смешивать двоичные контракты 78/59 и 85/61. В E0671 использована согласованная пара 85/61."
+    },
+    "10": {
+      "category": "bounded",
+      "reason": "Старт VM Pathfinder есть в изолированном E0671. Проверить первый фактический запрос Actor и полный состав поставщиков в принимаемой сборке."
+    },
+    "11": {
+      "category": "bounded",
+      "reason": "Подтвердить передачу одного срока и одного результата в активный обход владельца без второго визита и потери отказа."
+    },
+    "12": {
+      "category": "bounded",
+      "reason": "Сопоставить диапазоны чтения с действующей транзакцией перед любым снятием повторной проверки."
+    },
+    "13": {
+      "category": "bounded",
+      "reason": "В E0671 принят разбор первой реплики нового мира. Контракт сохранения и уничтожения прежней Session открыт."
+    },
+    "14": {
+      "category": "bounded",
+      "reason": "Сравнение на компонентах учтено при проверке X86. Отдельно требуется проследить следующую публикацию и доставку при той же регистрации на работающем уровне."
+    },
+    "15": {
+      "category": "bounded",
+      "reason": "Установить связь смены модели с временем жизни конкретной подписки и продолжением уже ожидающей задачи."
+    },
+    "16": {
+      "category": "bounded",
+      "reason": "Сверить отрицательные и положительные решения с реальным источником глаз, сроком и принадлежностью строк восприятия."
+    },
+    "17": {
+      "category": "bounded",
+      "reason": "Сверить обновление звукового цикла с живым микшером на пустом интервале и при смене владельца. Отдельная область клиента."
+    },
+    "18": {
+      "category": "bounded",
+      "reason": "Установить отсутствие оставшихся читателей обнулённой части снимка каждого типа перед снятием записи."
+    },
+    "19": {
+      "category": "bounded",
+      "reason": "В E0671 оба полных критерия отклонены. Для поштучной проверки нужны отметки ENGINE_START и ENGINE_DRAIN именно той же сборки."
+    },
+    "20": {
+      "category": "bounded",
+      "reason": "Привязать готовые средства к тем же входам и измерить стоимость самого профиля. Оставить вне производственного кода."
+    },
+    "21": {
+      "category": "open",
+      "reason": "INTERRUPTED. Сохраняется действующая карточка. Нового разрешения на остановленный шаг нет. Доказательства соседних опытов его не заменяют."
+    },
+    "22": {
+      "category": "open",
+      "reason": "Независимое заключение рассмотрено. Не доказана вся цепочка от подписки через доставку до исполнения задачи. Сохранить PARTIAL."
+    },
+    "23": {
+      "category": "open",
+      "reason": "Незакрытые условия и границы доказательства остаются по материалам соответствующей задачи. Частный тест не заменяет проверку с реальным владельцем."
+    },
+    "24": {
+      "category": "open",
+      "reason": "Проверены отдельные наблюдения. Для общего решения недостаёт сведений о полном визите, взаимодействии или порядке событий."
+    },
+    "25": {
+      "category": "open",
+      "reason": "Имеется частичный результат. Сохраняются открытые условия по соответствующему механизму. Перенос изменения по этому основанию не одобрен."
+    },
+    "0": {
+      "category": "diagnostic",
+      "reason": "Сохранено как свидетельство по указанной теме. Самостоятельного переноса в текущую сборку по этому результату не требуется."
+    }
+  },
+  "rows": [
+    {
+      "id": "X01",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X01: verify sparse XAnim end order and prepare a two-file map observer",
+      "local_commit": "947abad31fc3d140f1162b1859c31b36cb233aa6",
+      "archive_topics": [
+        "X56",
+        "X04"
+      ]
+    },
+    {
+      "id": "X02",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "Trace Training prone clocks and compare isolated DObj poses with preserved evidence",
+      "local_commit": "7c70a79ed4d144d0bf626da8ccb4fa1822a95448",
+      "archive_topics": [
+        "X80"
+      ]
+    },
+    {
+      "id": "X03",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X03: trace snapshot and shared DObj pose selection for Training prone",
+      "local_commit": "6cec3d7b82a3298bdaff6fd6a4798387241a9381",
+      "archive_topics": [
+        "X80"
+      ]
+    },
+    {
+      "id": "X04",
+      "category": "open",
+      "decision": "23",
+      "scope": "X04: distinguish resumed end deliveries from same-packet indices and incomplete traces",
+      "local_commit": "074b9f53ccfed3ee184793cf1c5a9d645230f14b",
+      "archive_topics": [
+        "X56"
+      ]
+    },
+    {
+      "id": "X05",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X05: bound post-drain clock state before controller grant using E0641",
+      "local_commit": "3b4f062432a365e05ffb150a59d1db147a1feba7",
+      "archive_topics": [
+        "X24",
+        "X04"
+      ]
+    },
+    {
+      "id": "X06",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X06: separate terminal registration, record retirement and retained MAIN ownership",
+      "local_commit": "528c7b9417a88fc502682acaa7b0ed31207632ce",
+      "archive_topics": [
+        "X24",
+        "X04"
+      ]
+    },
+    {
+      "id": "X07",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X07: bound post-POP Think4 request and source selection from separate original receipts",
+      "local_commit": "11a00fc7d801561f027b72873347ed7ce258e7c7",
+      "archive_topics": [
+        "X24"
+      ]
+    },
+    {
+      "id": "X08",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X08: compare retained MAIN handover order and distinguish task status from ownership",
+      "local_commit": "c55dd9ff86319fb492041fcbe1150b0c2ee9ca45",
+      "archive_topics": [
+        "X24"
+      ]
+    },
+    {
+      "id": "X09",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X09: resolve original MAIN slots against linked roots and prepared actor clip names",
+      "local_commit": "c7311f92931be39b909893833aea85274bcf1b39",
+      "archive_topics": [
+        "X24",
+        "X57"
+      ]
+    },
+    {
+      "id": "X10",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X10: separate source dependencies from Pathfinder VM closure admission",
+      "local_commit": "d89d52880093ff72f3f33785503dd3c063e83e57",
+      "archive_topics": [
+        "X24",
+        "X57"
+      ]
+    },
+    {
+      "id": "X11",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X11: observe retained MAIN at readiness, UPDATE and controller return",
+      "local_commit": "0941227c9eaef459f57525e62e94ae8182bb42c8",
+      "archive_topics": [
+        "X24"
+      ]
+    },
+    {
+      "id": "X12",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X12: distinguish strict map linkage from deferred function admission",
+      "local_commit": "3b968e56788746dee7299041d57e0a13aa0682de",
+      "archive_topics": [
+        "X24",
+        "X57"
+      ]
+    },
+    {
+      "id": "X13",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X13: model scripted EVENT replacement and closed map handoff guards",
+      "local_commit": "3bb88bcf5eaafc2ab011443a392941c2a8b02b21",
+      "archive_topics": [
+        "X24",
+        "X19"
+      ]
+    },
+    {
+      "id": "X14",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X14: correlate placed actor startup, script delay and first map selection",
+      "local_commit": "3eb645a6229a4024b71bd8bb2819ae9462126aa9",
+      "archive_topics": [
+        "X57"
+      ]
+    },
+    {
+      "id": "X15",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X15: prepare isolated Session and VM probes for retained EVENT replacement",
+      "local_commit": "80ee2aea3863a3ee3bee9cf209c9daf84cc2f695",
+      "archive_topics": [
+        "X24"
+      ]
+    },
+    {
+      "id": "X16",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X16: verify ten isolated R243 and first MAIN cases against E0646",
+      "local_commit": "39aa139dc2dc8b40f603dad5b1f929ee29aa8221",
+      "archive_topics": [
+        "X24",
+        "X19"
+      ]
+    },
+    {
+      "id": "X17",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X17: exercise private scripted EVENT to ordinary owned MAIN handoff on E0648",
+      "local_commit": "ba6461813abe0a6e0a2c532eb8e9aab817498414",
+      "archive_topics": [
+        "X24",
+        "X19"
+      ]
+    },
+    {
+      "id": "X18",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X18: verify Pathfinder stop entry dependencies and MAP queue boundary",
+      "local_commit": "bc57303971fc76bda771c85a965b6a881d54e2fd",
+      "archive_topics": [
+        "X19",
+        "X57"
+      ]
+    },
+    {
+      "id": "X19",
+      "category": "open",
+      "decision": "23",
+      "scope": "X19: measure ordinary MAIN retirement and scripted replacement on stock R243",
+      "local_commit": "264703e8b54c789ff487cc35540976024d11cf82",
+      "archive_topics": [
+        "X20"
+      ]
+    },
+    {
+      "id": "X20",
+      "category": "open",
+      "decision": "23",
+      "scope": "X20: isolate stack return evidence for terminal MAIN replacement",
+      "local_commit": "9ce6c53d1b504e368e4d480cb77c7481cfe80657",
+      "archive_topics": [
+        "X19"
+      ]
+    },
+    {
+      "id": "X21",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X21: exercise sealed same-frame continuation after scripted UPDATE",
+      "local_commit": "d605601c85e83a5ea8c9ba78a8ac25770c6f83f5",
+      "archive_topics": [
+        "X24",
+        "X20"
+      ]
+    },
+    {
+      "id": "X22",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X22: bind SELECT and STEP claims to sealed same-frame VM capture",
+      "local_commit": "c6e8b098f971632e978d00095ad844b2dbffd37a",
+      "archive_topics": [
+        "X24"
+      ]
+    },
+    {
+      "id": "X23",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X23: isolate post-UPDATE actor authorization for same-frame MAP claims",
+      "local_commit": "830c303191fbb89dbacad023b8dbd3038954286c",
+      "archive_topics": [
+        "X24"
+      ]
+    },
+    {
+      "id": "X24",
+      "category": "open",
+      "decision": "23",
+      "scope": "X24: exercise same-frame GAME wake via Session and VM and package guarded MAP seams",
+      "local_commit": "f6a1095e5125ab1453f3aa6511c73176eb92bfc7",
+      "archive_topics": [
+        "X20"
+      ]
+    },
+    {
+      "id": "X25",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X25: define ordinary first MAP selection, registration and queued handoff gates",
+      "local_commit": "40c7220af4af5f433f9e9fec56a35d423487ceac",
+      "archive_topics": [
+        "X19",
+        "X57"
+      ]
+    },
+    {
+      "id": "X26",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X26: gate first and retained ordinary MAP decisions before SELECT on E0648",
+      "local_commit": "14419a4eabf29cd47bd948b0bb2f74578244098e",
+      "archive_topics": [
+        "X57"
+      ]
+    },
+    {
+      "id": "X27",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X27: verify closed first and retained MAP decision gates in an isolated x86 stand",
+      "local_commit": "f6e7e9a08a4abd19cef1f5b8a6ddf64c147a921c",
+      "archive_topics": [
+        "X57"
+      ]
+    },
+    {
+      "id": "X28",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X28: bind ordinary SELECT and STEP claims to one active MAP Session decision",
+      "local_commit": "681d8afc83eadbad2aa001ec15193059fb1c634a",
+      "archive_topics": [
+        "X57"
+      ]
+    },
+    {
+      "id": "X29",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X29: bind active GAME selector and STEP to the X28 Session scope",
+      "local_commit": "dbe72aaf005e15f1ca5a037ee326415113e6c662",
+      "archive_topics": [
+        "X19",
+        "X57"
+      ]
+    },
+    {
+      "id": "X30",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X30: isolate class zero STOP admission and deferred category closure",
+      "local_commit": "3f640508ccfdc1483ffb1bf3dd60a879982bc648",
+      "archive_topics": [
+        "X57"
+      ]
+    },
+    {
+      "id": "X31",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X31: verify compiled STOP instructions and MAP command barriers",
+      "local_commit": "06a738f7820bdd2ef378ea507266fda7503a466f",
+      "archive_topics": [
+        "X57"
+      ]
+    },
+    {
+      "id": "X31b",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X31b: reserve the MAP row before consuming the motion decision",
+      "local_commit": "42819edef5384ea426e942cda35afeee5f82a7d7",
+      "archive_topics": [
+        "X57"
+      ]
+    },
+    {
+      "id": "X32",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X32: bind pre-retain animation commands to running task and caller PCs",
+      "local_commit": "e2dc04a54fec79dc38a6b7c88dcec0e806f86b6b",
+      "archive_topics": [
+        "X57"
+      ]
+    },
+    {
+      "id": "X32b",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X32b: publish checked ordinary command journals before STEP",
+      "local_commit": "a54c66a376c012eda3cf4226f67066ee571322be",
+      "archive_topics": [
+        "X57"
+      ]
+    },
+    {
+      "id": "X32c",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X32c: bind ordinary command operands and retained owner at STEP",
+      "local_commit": "03e825d98f066a3f6af4923ed06b4b1f3a8dc812",
+      "archive_topics": [
+        "X57"
+      ]
+    },
+    {
+      "id": "X32d",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X32d: separate zero-time bootstrap observation from ordinary frame admission",
+      "local_commit": "1adfd47f54ab93abf2c04cb53c8aafbd03bd3c7b",
+      "archive_topics": [
+        "X58",
+        "X56"
+      ]
+    },
+    {
+      "id": "X33",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X33: verify original Entity scheduling and MAIN time boundaries",
+      "local_commit": "349086c14b0a945f30defe29782dcb8b5e0e0778",
+      "archive_topics": [
+        "X58",
+        "X56"
+      ]
+    },
+    {
+      "id": "X33b",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X33b: verify first named leaf registration without importing tree",
+      "local_commit": "414c20e76c3a344b09f58b0431ba5e12a460196a",
+      "archive_topics": [
+        "X57"
+      ]
+    },
+    {
+      "id": "X33c",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X33c: bind both standing branches to event and output slot witnesses",
+      "local_commit": "6ec299352d9fa08f4ca7ff7a3574a54e79f0cb1b",
+      "archive_topics": [
+        "X57"
+      ]
+    },
+    {
+      "id": "X34",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X34: test origin-only retained MAIN and first positive scripted replacement",
+      "local_commit": "93f25190d33477986586741599d71a733b1aadeb",
+      "archive_topics": [
+        "X58",
+        "X56"
+      ]
+    },
+    {
+      "id": "X35",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X35: verify absolute GAME clock and early queue projection",
+      "local_commit": "7e58a429aca65105f677c67c5caa018487b07b76",
+      "archive_topics": [
+        "X56"
+      ]
+    },
+    {
+      "id": "X36",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X36: prove exact-origin queue insertion beside a live pending event",
+      "local_commit": "a7aa28c607cba01eaae9394c5531e6309abf05cd",
+      "archive_topics": [
+        "X56"
+      ]
+    },
+    {
+      "id": "X37",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X37: verify repeated early STEP delivery and queue head rereads",
+      "local_commit": "e30c63907e6aaa26a2f6557edfa7052a7f4f984f",
+      "archive_topics": [
+        "X56"
+      ]
+    },
+    {
+      "id": "X38",
+      "category": "open",
+      "decision": "22",
+      "scope": "X38: bind XAnim registrations to mixed early and ordinary deadlines",
+      "local_commit": "1f23baeaa42bd4ba666b0af02a5ed506ce9ba663",
+      "archive_topics": [
+        "X56",
+        "X04"
+      ],
+      "case_status": "PARTIAL"
+    },
+    {
+      "id": "X39",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X39: retire verified child insertions before slot reuse",
+      "local_commit": "2771be020f0e91e90d09d025d4592dafca3849cc",
+      "archive_topics": [
+        "X56",
+        "X04"
+      ]
+    },
+    {
+      "id": "X40",
+      "category": "open",
+      "decision": "22",
+      "scope": "X40: verify first NPC visit, cancellation and commands without listeners",
+      "local_commit": "7ec1fa3bcd53331818d04d66c4d4e7de1be7c801",
+      "archive_topics": [
+        "X56",
+        "X04"
+      ],
+      "case_status": "PARTIAL"
+    },
+    {
+      "id": "X41",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X41: guard the first Entity visit against the frame opening and R77",
+      "local_commit": "8047e12ab9be4eef1728354c09539f1ac53af6ae",
+      "archive_topics": [
+        "X56"
+      ]
+    },
+    {
+      "id": "X42",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X42: observe and verify the terminal INIT visit across ScriptRun",
+      "local_commit": "f2c6de3dc2345303db87bdaad58c1aab74e0bd78",
+      "archive_topics": [
+        "X56"
+      ]
+    },
+    {
+      "id": "X43",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X43: check bounded ordinary SELECT and STEP phase receipts",
+      "local_commit": "88ec269f132821c9d0ad0f06b8928e3c9593f751",
+      "archive_topics": [
+        "X57",
+        "X56"
+      ]
+    },
+    {
+      "id": "X44",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X44: verify signed zero in v29 prone root translation",
+      "local_commit": "6e28cb0a97d83536802303336bdae48ff46fc8c9",
+      "archive_topics": [
+        "X80"
+      ]
+    },
+    {
+      "id": "X45",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X45: separate first Think reservation from repeats and retained MAIN",
+      "local_commit": "ab57b469d3a2b32c1e99ea2d52c7471ca36e48fa",
+      "archive_topics": [
+        "X57",
+        "X56"
+      ]
+    },
+    {
+      "id": "X46",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X46: project verified X42 evidence without inferring a Think grant",
+      "local_commit": "f65c27c0824974ad2c1c5bcf000cf9a3bc912569",
+      "archive_topics": [
+        "X57",
+        "X56"
+      ]
+    },
+    {
+      "id": "X47",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X47: distinguish retained MAIN identity and terminal observations",
+      "local_commit": "7d8d5e3abde797af6fa4dfbad6ad57580d39c0ac",
+      "archive_topics": [
+        "X57",
+        "X56"
+      ]
+    },
+    {
+      "id": "X48",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X48: observe retained initial MAIN at the two X42 samples",
+      "local_commit": "efa8493a6ea70fbc20b806c72b14e4b7c2f1ed90",
+      "archive_topics": [
+        "X57",
+        "X56"
+      ]
+    },
+    {
+      "id": "X49",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X49: check origin constraints and first positive controller handoff",
+      "local_commit": "f96116994f7a1e064cd1575ff7aeb24b237a99d2",
+      "archive_topics": [
+        "X58",
+        "X56"
+      ]
+    },
+    {
+      "id": "X50",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X50: consume a fresh ordinary observation on the first closed MAP row",
+      "local_commit": "cea174335921b99f16306f21768f22e6fc6d3aff",
+      "archive_topics": [
+        "X57",
+        "X58",
+        "X78"
+      ]
+    },
+    {
+      "id": "X51",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X51: bind one origin read to Session and the live R237 root",
+      "local_commit": "2e2c335cf8c80d5194c106133d44c905c58096e3",
+      "archive_topics": [
+        "X56",
+        "X78"
+      ]
+    },
+    {
+      "id": "X52",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X52: bracket one Session read with independent C141 observations",
+      "local_commit": "3d3e50379bc8cab066cf54acc7957f6f2bf79098",
+      "archive_topics": [
+        "X57",
+        "X56",
+        "X78"
+      ]
+    },
+    {
+      "id": "X53",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X53: verify M59Held and X52 exits and trace ordinary MAIN ownership",
+      "local_commit": "eea1ecd81aa655426caff565fb557e24012524cd",
+      "archive_topics": [
+        "X57",
+        "X56",
+        "X78"
+      ]
+    },
+    {
+      "id": "X54",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X54: isolate early MAIN reference and event handoff accounting",
+      "local_commit": "8eb96b784aa9c7f91f6524bf5f24180a4045a025",
+      "archive_topics": [
+        "X56"
+      ]
+    },
+    {
+      "id": "X55",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X55: preserve archive and live stack semantics for first MAIN delivery",
+      "local_commit": "da4a9685708efd7cd8714c0ad14a54c09dde74ec",
+      "archive_topics": [
+        "X56"
+      ]
+    },
+    {
+      "id": "X56",
+      "category": "open",
+      "decision": "23",
+      "scope": "X56: join M62 and guard retained MAIN after early queue removal",
+      "local_commit": "4cd5740f2d49f78c6452d7dfbbd70526a9dda830",
+      "archive_topics": [
+        "X57",
+        "X04",
+        "X78"
+      ]
+    },
+    {
+      "id": "X57",
+      "category": "open",
+      "decision": "23",
+      "scope": "X57: correct bootstrap binding and Results continuation storage",
+      "local_commit": "e2759b088fb91d257008d24bcb949268e3e658ca",
+      "archive_topics": [
+        "X24",
+        "X58",
+        "X56",
+        "X78"
+      ]
+    },
+    {
+      "id": "X58",
+      "category": "open",
+      "decision": "23",
+      "scope": "X58: refuse origin MAP locomotion before Session handoff",
+      "local_commit": "49a18c1e4061d06430f7cc0d98f2ded901fb1002",
+      "archive_topics": [
+        "X59",
+        "X57"
+      ]
+    },
+    {
+      "id": "X59",
+      "category": "open",
+      "decision": "21",
+      "scope": "Связь контроллера карты с задачей анимации",
+      "local_commit": null,
+      "archive_topics": [
+        "X58"
+      ],
+      "case_status": "INTERRUPTED"
+    },
+    {
+      "id": "X60",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X60: audit animation evidence and integration criteria for readiness review",
+      "local_commit": "666943fd5c26a2c920d7ce7174e78b4049515fe0",
+      "archive_topics": [
+        "X86"
+      ]
+    },
+    {
+      "id": "X61",
+      "category": "covered",
+      "decision": "3",
+      "scope": "X61: adapt generic transaction fixture and legacy look control for E0333",
+      "local_commit": "2569fe9cf81fe8c7132b6a83c448f65d1aeff7e6",
+      "archive_topics": [
+        "X62",
+        "X64"
+      ]
+    },
+    {
+      "id": "X62",
+      "category": "ready",
+      "decision": "1",
+      "scope": "X62: check both dense validation paths in Look test generation",
+      "local_commit": "d659c114e86c5160837631b4b23c9f878beaadef",
+      "archive_topics": [
+        "X64"
+      ]
+    },
+    {
+      "id": "X63",
+      "category": "covered",
+      "decision": "3",
+      "scope": "X63: restore standalone SETANIM consumer with exact Look functions",
+      "local_commit": "c55535424e51cfa4f1eba6fee1c0e66520a4a6ae",
+      "archive_topics": [
+        "X62",
+        "X64"
+      ]
+    },
+    {
+      "id": "X64",
+      "category": "open",
+      "decision": "23",
+      "scope": "X64: verify both phase consumers and isolate prior Eye oracle mismatch",
+      "local_commit": "c5ccb615540cb4cfc4ada543219501e5a7b8468d",
+      "archive_topics": [
+        "X62",
+        "X75"
+      ]
+    },
+    {
+      "id": "X65",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X65: trace GetEye, Aim and Look tag contracts from published evidence",
+      "local_commit": "80409e957d482e6fc290198af9b74b349c89e1ff",
+      "archive_topics": [
+        "X77",
+        "X64",
+        "X75"
+      ]
+    },
+    {
+      "id": "X66",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X66: complete the isolated E0662 head cache resource fixture",
+      "local_commit": "c56dfec4e96b7d79ddbf28863895a3779689864d",
+      "archive_topics": [
+        "X77",
+        "X64",
+        "X75"
+      ]
+    },
+    {
+      "id": "X67",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X67: separate head cache and direct tag contracts in the resource fixture",
+      "local_commit": "a69c373567b8c9360d8a62e6cbb5bb05aaa751a2",
+      "archive_topics": [
+        "X64",
+        "X75"
+      ]
+    },
+    {
+      "id": "X68",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X68: verify E0662 Training hierarchy and distinguish parent goal operations",
+      "local_commit": "e822c2a382d04a3625cff580dcee343a58c66383",
+      "archive_topics": [
+        "X80"
+      ]
+    },
+    {
+      "id": "X69",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X69: verify independent head cache and Look tag paths in E0662 resources",
+      "local_commit": "250b360c2cf2a39da1417ef0c361798980ea173c",
+      "archive_topics": [
+        "X77",
+        "X64",
+        "X75"
+      ]
+    },
+    {
+      "id": "X70",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X70: join Training transitions by logical time and projection owner",
+      "local_commit": "a007a34109bde14e9776f23b2d7cc12570086101",
+      "archive_topics": [
+        "X80"
+      ]
+    },
+    {
+      "id": "X71",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X71: trace accepted Training blend endpoints and three existing bone transforms",
+      "local_commit": "a4c472f4b109ac2f84a6add1691b97d958c645b3",
+      "archive_topics": [
+        "X80"
+      ]
+    },
+    {
+      "id": "X72",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X72: gate X71 on complete CGAME mode counters and verify A68 input separation",
+      "local_commit": "bdc934a3b9286ba1a98fc85f680f46698b0cdb21",
+      "archive_topics": [
+        "X80"
+      ]
+    },
+    {
+      "id": "X73",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X73: verify render clocks and distinguish changes across and within snapshot pairs",
+      "local_commit": "35ffbccb5393a8caeb673c5572e7e06830ea8afe",
+      "archive_topics": [
+        "X80"
+      ]
+    },
+    {
+      "id": "X74",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X74: declare the existing face guard before Core in inherited eye fixtures",
+      "local_commit": "13fe15809887377b9fefc0c0d8b2e962ee9b4f0a",
+      "archive_topics": [
+        "X75"
+      ]
+    },
+    {
+      "id": "X75",
+      "category": "ready",
+      "decision": "2",
+      "scope": "X75: verify inherited pose and tag resource tests on E0663 and stage combined patch",
+      "local_commit": "695feeeaab64da3305f2f6fff9945f7838bd0761",
+      "archive_topics": [
+        "X77",
+        "X64"
+      ]
+    },
+    {
+      "id": "X76",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X76: verify first sight provenance and bound live observation gaps",
+      "local_commit": "27ce1b8bd19107fc02d79510ce71989f9aa56f87",
+      "archive_topics": [
+        "X77",
+        "X78"
+      ]
+    },
+    {
+      "id": "X77",
+      "category": "bounded",
+      "decision": "16",
+      "scope": "X77: isolate E0664 pre-consumer timer refusal and eye effects",
+      "local_commit": "27f534e1326547dcabf8f1b3dd121d3f5d643a28",
+      "archive_topics": [
+        "X78"
+      ]
+    },
+    {
+      "id": "X78",
+      "category": "bounded",
+      "decision": "16",
+      "scope": "X78: isolate full expiry identity and test unchanged M61 entry guard",
+      "local_commit": "4036a9a92f898d0377f43434077f91fb99387718",
+      "archive_topics": [
+        "X57",
+        "X77"
+      ]
+    },
+    {
+      "id": "X79",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X79: stage the A38 client closure for X71 and bound combined log volume",
+      "local_commit": "1ce8cd9adff5d78795351af80ff7b898ad5864ab",
+      "archive_topics": [
+        "X80"
+      ]
+    },
+    {
+      "id": "X80",
+      "category": "open",
+      "decision": "23",
+      "scope": "X80: preserve E0665 coverage failure and replay measured joint transforms",
+      "local_commit": "487962f3214609e7ef03274197f95b9c2ab12487"
+    },
+    {
+      "id": "X81",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X81: exercise ordinary two-snapshot actor blending across a missed tick",
+      "local_commit": "1403a686798332cf1525fed88d8aab3e0ba91878",
+      "archive_topics": [
+        "X80"
+      ]
+    },
+    {
+      "id": "X82",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X82: isolate tower start costs and test validated leaf clear",
+      "local_commit": "334db63bd379e7aaa5f426bc74bae0107943dec6",
+      "archive_topics": [
+        "X84",
+        "X86"
+      ]
+    },
+    {
+      "id": "X83",
+      "category": "bounded",
+      "decision": "20",
+      "scope": "X83: observe prepared and fallback animation starts in E0665 GAME",
+      "local_commit": "4e487d93ef621d8a820af6f59cef06c726f4ca93",
+      "archive_topics": [
+        "X84"
+      ]
+    },
+    {
+      "id": "X84",
+      "category": "open",
+      "decision": "23",
+      "scope": "X84: join A81 selections and X83 host intervals without duplicate charges",
+      "local_commit": "ce17c0958772914ddafd465a26d3056967fee872",
+      "archive_topics": [
+        "X86"
+      ]
+    },
+    {
+      "id": "X85",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X85: trace E0421 clear provenance and isolate ordinary host prerequisites",
+      "local_commit": "d82aec27588003ab51ae590da2ee6d0ddebf55e1",
+      "archive_topics": [
+        "X84",
+        "X86"
+      ]
+    },
+    {
+      "id": "X86",
+      "category": "covered",
+      "decision": "4",
+      "scope": "X86: package reversible two-file ordinary clear patch for 68afe48",
+      "local_commit": "d39b4e3f63994ce9f53b203e0d6c0e4e2913d982",
+      "archive_topics": [
+        "X84",
+        "X93"
+      ]
+    },
+    {
+      "id": "X87",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X87: test two-file clear change with real x86 constructor and refusal fences",
+      "local_commit": "513ee04ead863f093af4fbf15f80e0c4ed3d44b8",
+      "archive_topics": [
+        "X86",
+        "X93"
+      ]
+    },
+    {
+      "id": "X88",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X88: bound normal clear call sites and compare closed Training events",
+      "local_commit": "bfd4fb8feba872b453fe2295d809a9939e3ed460",
+      "archive_topics": [
+        "X04",
+        "X86",
+        "X93"
+      ]
+    },
+    {
+      "id": "X89",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X89: isolate clear cost on identical restored X87 inputs",
+      "local_commit": "08edfb5bf8a2ee80100fddd364525d53c91ed0ea",
+      "archive_topics": [
+        "X84",
+        "X86"
+      ]
+    },
+    {
+      "id": "X90",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X90: verify optimized clear and record bounded component measurements",
+      "local_commit": "4b1b2c5706a3a89c21390d75a8857d7e8c2b1070",
+      "archive_topics": [
+        "X84",
+        "X86"
+      ]
+    },
+    {
+      "id": "X91",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X91: delimit clear equivalence on the E0666 catalog and private stage",
+      "local_commit": "94557095cc7ca6412acf610a88c83bf681788f5e",
+      "archive_topics": [
+        "X86",
+        "X93"
+      ]
+    },
+    {
+      "id": "X92",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X92: isolate post-Look comparison before SET and observe publication boundaries",
+      "local_commit": "624dd5e86c38874c753996affbcf988dd4c12cb4",
+      "archive_topics": [
+        "X86",
+        "X93"
+      ]
+    },
+    {
+      "id": "X93",
+      "category": "bounded",
+      "decision": "14",
+      "scope": "X93: verify post-Look clear and pre-commit lease loss in x86 fixture",
+      "local_commit": "dc7d4c741234259a8d063a6920728d7febd206ad",
+      "archive_topics": [
+        "X84",
+        "X86"
+      ]
+    },
+    {
+      "id": "X94",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X94: bind ordinary Training clears to closed delivery and owner event chains",
+      "local_commit": "0f60af5dc56d2f2225a630f6a09ff492f839c372"
+    },
+    {
+      "id": "X95",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X95: account for present FaceFrame ownership and controller note array copies",
+      "local_commit": "b01411f97a0a60a667994861e7f75c3d5b26ba70"
+    },
+    {
+      "id": "X96",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X96: verify exact thirteen-file control lineage for E0669 separately from X94",
+      "local_commit": "5bf7ced208943229e56751a7fd7e8530b9a6b1ec"
+    },
+    {
+      "id": "X97",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X97: decompose verified Training traces by owner, interruption, timing and wakes",
+      "local_commit": "b2bdd9330f9bf20c7346dbf4fb58076736e31174"
+    },
+    {
+      "id": "X98",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X98: trace Training gesture ordinals through VM binding and record replacement",
+      "local_commit": "0aa00a12eedd13d5402aa1e60745ced01cfe05c7"
+    },
+    {
+      "id": "X99",
+      "category": "bounded",
+      "decision": "14",
+      "scope": "X99: verify paired scripted SET, FaceFrame commit and native owner reimport",
+      "local_commit": "36fdf6c7299f81452998844c59f9cba1c7b0323e"
+    },
+    {
+      "id": "X100",
+      "category": "bounded",
+      "decision": "14",
+      "scope": "X100: compare native frame event receipts after scripted replacement",
+      "local_commit": "cd33104235a314812c50be3a8d38ce91f284c274"
+    },
+    {
+      "id": "X101",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "X101: qualify event and asset claims against pinned port sources",
+      "local_commit": "636a58026ef1d7743db250d1650a21c65f5094bb"
+    },
+    {
+      "id": "X102",
+      "category": "bounded",
+      "decision": "14",
+      "scope": "X102: trace initial cursor through scripted leaf registration and active import",
+      "local_commit": "41d93524c5ace66e8798033aefc4a420b1b2ffef"
+    },
+    {
+      "id": "X103",
+      "category": "bounded",
+      "decision": "14",
+      "scope": "X103: verify clear mask invariance and sparse cancellation sequence on boundary trees",
+      "local_commit": "18f477c26ad50e8e3fdd5809d6783988eeb69ef4"
+    },
+    {
+      "id": "X104",
+      "category": "bounded",
+      "decision": "15",
+      "scope": "X104: distinguish entity subscription lifetime from model topology changes",
+      "local_commit": "9386b59d226cef27d4e38b2a65fee4f80d9d7bb4"
+    },
+    {
+      "id": "X105",
+      "category": "bounded",
+      "decision": "15",
+      "scope": "X105: verify existing waiter identity across isolated script model changes",
+      "local_commit": "78799e39fcf2fdc09bbe20db7ffea7b503680dc9"
+    },
+    {
+      "id": "M01",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M01: verify repeated direct-goal delivery against E0638 movement ownership",
+      "local_commit": "e52e73679579c4964d2f54931e507aa0b13678db",
+      "archive_topics": [
+        "M15"
+      ]
+    },
+    {
+      "id": "M02",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M02: verify Session goal delivery and actor motion publication",
+      "local_commit": "4d90cc31531db46dadc7e1da4a553842c2233070",
+      "archive_topics": [
+        "M15"
+      ]
+    },
+    {
+      "id": "M03",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M03: distinguish goal producers, actor controller boundaries and queued resumption",
+      "local_commit": "ea9df5d8738cb06bfe52eb30cb5671d7909d3f9e",
+      "archive_topics": [
+        "M15"
+      ]
+    },
+    {
+      "id": "M04",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M04: plan isolated Training goal and VM observations for E0638 and M01",
+      "local_commit": "8b1a20c7e0227606f553d6039d3bac6a1395cd30",
+      "archive_topics": [
+        "M15"
+      ]
+    },
+    {
+      "id": "M05",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M05: bound three actor selection checks against verified E0641 inputs",
+      "local_commit": "b30bca89139800140ffc9b0f41a57f175f33ee8f",
+      "archive_topics": [
+        "M15"
+      ]
+    },
+    {
+      "id": "M06",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M06: verify sequential Pathfinder assignments and static graph reachability",
+      "local_commit": "57e779d62ace2c6b71f3da29c0ab5c799e99c828",
+      "archive_topics": [
+        "M15"
+      ]
+    },
+    {
+      "id": "M07",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M07: trace unplaced actor goals through controller selection",
+      "local_commit": "1bed23440e8760b2aca96b150837749b31618d08",
+      "archive_topics": [
+        "M15"
+      ]
+    },
+    {
+      "id": "M08",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M08: distinguish retained goal, radius check and route request",
+      "local_commit": "893526dabcd1368bc27ea4eeb0b001637a82fffa",
+      "archive_topics": [
+        "M15"
+      ]
+    },
+    {
+      "id": "M09",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M09: verify actor route request ownership and authored nearest candidates",
+      "local_commit": "49815c337cbd381a8f1f4dd48e593fe902f8603f",
+      "archive_topics": [
+        "M15"
+      ]
+    },
+    {
+      "id": "M10",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M10: bind ordinary Think4 inputs to actor lifetime and field evidence",
+      "local_commit": "47395e6a0e32f96133a16ff2757ced01b1058b51",
+      "archive_topics": [
+        "M64"
+      ]
+    },
+    {
+      "id": "M11",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M11: verify actor allocation and path deadline ownership from static evidence",
+      "local_commit": "ca4fd233a0f0eb052895f9e869042b61c038bab1",
+      "archive_topics": [
+        "M64"
+      ]
+    },
+    {
+      "id": "M12",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M12: track actor deadline provenance to first resume",
+      "local_commit": "6da4ed3bb38047990e83d211663baec044ac4961",
+      "archive_topics": [
+        "M64"
+      ]
+    },
+    {
+      "id": "M13",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M13: verify BSP endpoint candidates and isolate graph placement observations",
+      "local_commit": "6074a279307113374723f45c246a7c328c54cdf7",
+      "archive_topics": [
+        "M15"
+      ]
+    },
+    {
+      "id": "M14",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M14: distinguish physical node origin from the authored lookup in E0646",
+      "local_commit": "7e735ce3add1669d8e0705521f773b507bec8021",
+      "archive_topics": [
+        "M15"
+      ]
+    },
+    {
+      "id": "M15",
+      "category": "open",
+      "decision": "24",
+      "scope": "M15: audit candidate filtering at the actual route goal",
+      "local_commit": "02a6c8e84efc1cf03bdd86611b45821c163e9159"
+    },
+    {
+      "id": "M16",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M16: bound early actor deadline writes and isolate the pre-read window",
+      "local_commit": "22f0a951c5ea29253d283bb100ad22ec98d55673",
+      "archive_topics": [
+        "M64"
+      ]
+    },
+    {
+      "id": "M17",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M17: trace ordinary Think4 prerequisites and first range decision",
+      "local_commit": "5192cea870c12ef288d9bdaf9e73c92b7fce4cd3",
+      "archive_topics": [
+        "M57"
+      ]
+    },
+    {
+      "id": "M18",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M18: evaluate first stationary request on observed E0649 data",
+      "local_commit": "4a62e9924c3cfe2f8d3ac090c49846afb36cbdd8",
+      "archive_topics": [
+        "M57"
+      ]
+    },
+    {
+      "id": "M19",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M19: distinguish first player sight and threat selection from peer INIT",
+      "local_commit": "81173abf9f2a68fcf0530d91a7cce282a28a290d",
+      "archive_topics": [
+        "M86"
+      ]
+    },
+    {
+      "id": "M20",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M20: bound passive perception snapshot and specify private first-selection checks",
+      "local_commit": "936ffead69a4414658eca29fcf233163f011510c",
+      "archive_topics": [
+        "M86"
+      ]
+    },
+    {
+      "id": "M21",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M21: test private first perception and rank against the E0648 scan",
+      "local_commit": "94a255d46af34dec2f927b80b380ba7a89687697",
+      "archive_topics": [
+        "M86"
+      ]
+    },
+    {
+      "id": "M22",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M22: fence conditional first-frame perception snapshot across Session and GAME",
+      "local_commit": "d810731bdce60cd7bba517237d19bd4a86ab5145",
+      "archive_topics": [
+        "M86"
+      ]
+    },
+    {
+      "id": "M23",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M23: bind avoidance links and complete sentient reads to verified owners",
+      "local_commit": "2cb85161d77b1e60af208698c1b23956b64cdfca",
+      "archive_topics": [
+        "M64"
+      ]
+    },
+    {
+      "id": "M24",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M24: capture paired environment snapshots without changing scene",
+      "local_commit": "251f4c175f56ad8886e74cd6c270caf570c3ef67",
+      "archive_topics": [
+        "M64"
+      ]
+    },
+    {
+      "id": "M25",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M25: guard directed contact history and timer transitions by ownership",
+      "local_commit": "76af55c3bb3c403310b1144d5f0897b29f654ed8",
+      "archive_topics": [
+        "M64"
+      ]
+    },
+    {
+      "id": "M26",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M26: bind stationary neighbour check to M25 and E0651",
+      "local_commit": "161b4b3ee03dea21b25b8a7cbca39f5f339607e9",
+      "archive_topics": [
+        "M64"
+      ]
+    },
+    {
+      "id": "M27",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M27: compare E0653 snapshots against conditional filter and stationary gates",
+      "local_commit": "96d6948e1ea7c7bab78fdc90c22ed6a70874b09f",
+      "archive_topics": [
+        "M86"
+      ]
+    },
+    {
+      "id": "M28",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M28: separate allocation-owned deadline and proven expiry from absent evidence",
+      "local_commit": "6a51965afcb47b845ab4481680dad1e0579a3a4a",
+      "archive_topics": [
+        "M64"
+      ]
+    },
+    {
+      "id": "M29",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M29: verify the initial stationary actor decision through the first VM boundary",
+      "local_commit": "f29edd31327f49ae0e0ab9a3bf68436ffcb9fcb2",
+      "archive_topics": [
+        "M57"
+      ]
+    },
+    {
+      "id": "M30",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M30: check early suppression and gate the first stationary request on completed perception",
+      "local_commit": "912ef0e20affbb66644cca3fd2f28571438f4cb6",
+      "archive_topics": [
+        "M87"
+      ]
+    },
+    {
+      "id": "M31",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M31: observe held first sight, cache ownership and uncommitted effects",
+      "local_commit": "1e3e1d8abb4457f2d557f8080891a06b86fbe0ce",
+      "archive_topics": [
+        "M86"
+      ]
+    },
+    {
+      "id": "M32",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M32: verify the ordinary actor dispatch before perception",
+      "local_commit": "6db49e42ce5eeef5bf02aeebb3dbf2092a7c11df",
+      "archive_topics": [
+        "M58"
+      ]
+    },
+    {
+      "id": "M33",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M33: observe first actor entity visits across parent and allocation changes",
+      "local_commit": "e578379bec4136332cfb8c72508590130318d5b3",
+      "archive_topics": [
+        "M58"
+      ]
+    },
+    {
+      "id": "M34",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M34: verify handler tail effects before scheduling the next actor tick",
+      "local_commit": "dd86bd61d9e478a0b43719e4168c0344ba191b47",
+      "archive_topics": [
+        "M58"
+      ]
+    },
+    {
+      "id": "M35",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M35: verify ordinary STOP motion provider boundary",
+      "local_commit": "b4e134f9d771a5672235c9225a23224e9cab32ba",
+      "archive_topics": [
+        "M86-motion"
+      ]
+    },
+    {
+      "id": "M36",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M36: bound first Actor counterpart from complete allocation histories",
+      "local_commit": "ad09cf73215a54b6a5c58a4e122129ce30cc8c9e",
+      "archive_topics": [
+        "M64"
+      ]
+    },
+    {
+      "id": "M37",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M37: observe placed INIT before the first controller frame",
+      "local_commit": "55db215c89459f6ee0cd2ad506fd8451ff85d532",
+      "archive_topics": [
+        "M58"
+      ]
+    },
+    {
+      "id": "M38",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M38: bound first dispatch contacts under complete pool identities",
+      "local_commit": "9375eaedaba588b7e2f875baac7f43d9e96e41f7",
+      "archive_topics": [
+        "M64"
+      ]
+    },
+    {
+      "id": "M39",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M39: verify stationary physics stage and ground publication",
+      "local_commit": "b92db4c11099e22d1a6dce370c41649dc95f5934",
+      "archive_topics": [
+        "M86-motion"
+      ]
+    },
+    {
+      "id": "M40",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M40: verify ordered contact and callback obligations before scheduling",
+      "local_commit": "591e65a783a3e0ab1a97d10433745edd1bbde3d9",
+      "archive_topics": [
+        "M86-motion"
+      ]
+    },
+    {
+      "id": "M41",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M41: verify stationary post-link cache reads and reset timing",
+      "local_commit": "d25d012eb9c94e004ca2c7ab82331c98f00e9123",
+      "archive_topics": [
+        "M86-motion"
+      ]
+    },
+    {
+      "id": "M42",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M42: verify state-4 contact filtering and no-effect continuation",
+      "local_commit": "4ad6f5131af869d28a142b663d8e3d3bcf8d2aa5",
+      "archive_topics": [
+        "M86-motion"
+      ]
+    },
+    {
+      "id": "M43",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M43: verify conditional E0656 first visitor slices and aim refusal",
+      "local_commit": "57ec3f066edd110689ed1e7d42378e8046f3fcf2",
+      "archive_topics": [
+        "M86-motion"
+      ]
+    },
+    {
+      "id": "M44",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M44: isolate first visitor orientation and verify conditional aim",
+      "local_commit": "44ef840d2b90516744396a41d5d101ea58c5bf32",
+      "archive_topics": [
+        "M86-motion"
+      ]
+    },
+    {
+      "id": "M45",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M45: compare original prediction rollback and retained scalar aim",
+      "local_commit": "57a8f02c40e709cf8f40c361feb89189e10d9445",
+      "archive_topics": [
+        "M86-motion"
+      ]
+    },
+    {
+      "id": "M46",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M46: bind first orientation probe to current entity visitor",
+      "local_commit": "d4d3fe3b1eb5d7d23c98c5c62235fdeaa84655bd",
+      "archive_topics": [
+        "M86-motion"
+      ]
+    },
+    {
+      "id": "M47",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M47: isolate same-frame INIT entity visit without observer dependencies",
+      "local_commit": "d823cf1797cf6df837dc7e74b2352d3f7a1660fb",
+      "archive_topics": [
+        "M58"
+      ]
+    },
+    {
+      "id": "M48",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M48: verify current orientation snapshot from the real queue contract",
+      "local_commit": "fef2ad382e520027bc8561da367be8a234ffbeea",
+      "archive_topics": [
+        "M86-motion"
+      ]
+    },
+    {
+      "id": "M49",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M49: restrict orientation read to terminal entity route across script",
+      "local_commit": "8b2c9af0e3c606212174de1da89405c03a5ee500",
+      "archive_topics": [
+        "M58"
+      ]
+    },
+    {
+      "id": "M50",
+      "category": "open",
+      "decision": "21",
+      "scope": "Поза и направление зрения при первом INIT",
+      "local_commit": null,
+      "checkpoint_base_only": "8b2c9af0e3c606212174de1da89405c03a5ee500",
+      "case_status": "INTERRUPTED"
+    },
+    {
+      "id": "M51",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M51: compare Training intervals and bound shifted group profiles",
+      "local_commit": "b362dcadddb40e3f6972d290bb88ca437def2548",
+      "archive_topics": [
+        "M89"
+      ]
+    },
+    {
+      "id": "M52",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M52: bound seven Training stages and isolate repeated checks",
+      "local_commit": "6d45bb7f72f1d7a2f47525efe75e6e851d631278",
+      "archive_topics": [
+        "M89"
+      ]
+    },
+    {
+      "id": "M53",
+      "category": "bounded",
+      "decision": "12",
+      "scope": "M53: prove equivalent face clock range gates on two frozen bases",
+      "local_commit": "2f5c07c7acac048298d2a6d494bd3d05815a3c4a"
+    },
+    {
+      "id": "M54",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M54: verify single-run orientation projection records",
+      "local_commit": "8ae64865e25aba5a6cfb9825f4b884049d99d357",
+      "archive_topics": [
+        "M86-motion"
+      ]
+    },
+    {
+      "id": "M55",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M55: inspect conditional INIT orientation through stationary contact boundary",
+      "local_commit": "2f7076d783ece377388dd2f18ad6d4e4869103d3",
+      "archive_topics": [
+        "M86-motion"
+      ]
+    },
+    {
+      "id": "M56",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M56: separate held sentinel ownership from INIT motion and area checks",
+      "local_commit": "88fca667391ee75ae10bd920366ca894dc461c7a",
+      "archive_topics": [
+        "M86-motion"
+      ]
+    },
+    {
+      "id": "M57",
+      "category": "open",
+      "decision": "24",
+      "scope": "M57: classify the early stationary decision under explicit ordered ownership",
+      "local_commit": "dcdadf2d53fe8b075e9ab4f8604493266822e369"
+    },
+    {
+      "id": "M58",
+      "category": "bounded",
+      "decision": "11",
+      "scope": "M58: consume first handler deadline only in a fenced private transaction",
+      "local_commit": "6ea076c28fd137ae50d8bbf7bca129bd32202fb1"
+    },
+    {
+      "id": "M59",
+      "category": "bounded",
+      "decision": "11",
+      "scope": "M59: guard the first GAME transaction across orientation and sight",
+      "local_commit": "4f1c1945780189dc29db3e5fc2135485f75b6e59",
+      "archive_topics": [
+        "M86"
+      ]
+    },
+    {
+      "id": "M60",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M60: bind allocation and roster to the first private sight projection",
+      "local_commit": "67b797320452c235f97a63818c29061c66181745",
+      "archive_topics": [
+        "M86"
+      ]
+    },
+    {
+      "id": "M61",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M61: transfer a single fresh sight projection through the held GAME transaction",
+      "local_commit": "700b6c5e55efdf2fb4af73c46211e6674e1fe06d",
+      "archive_topics": [
+        "M86"
+      ]
+    },
+    {
+      "id": "M62",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M62: verify M61 and X52 together on E0659 and retain measured physical inputs",
+      "local_commit": "77f3bd8063c2b76b7390249a33c03d343041b4d8",
+      "archive_topics": [
+        "M86"
+      ]
+    },
+    {
+      "id": "M63",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M63: close physical actor and player roster over M62 and report missing contact history",
+      "local_commit": "64268c693d2699c8955f8889f92453b710472c8b",
+      "archive_topics": [
+        "M64"
+      ]
+    },
+    {
+      "id": "M64",
+      "category": "open",
+      "decision": "24",
+      "scope": "M64: verify proximity provenance without inferring reciprocal contacts",
+      "local_commit": "d15cf5208d37f23d051fadf039cefb1ab8054311"
+    },
+    {
+      "id": "M65",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M65: observe reservation and ordinary player impact delivery without contact authority",
+      "local_commit": "06520aa19cfbb846d75c188097ffcc4f76b017a2",
+      "archive_topics": [
+        "M64"
+      ]
+    },
+    {
+      "id": "M66",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M66: distinguish player movement masks, substep contacts and delivery",
+      "local_commit": "e801dab21b24d2cf261a29432383812d055f8dbc",
+      "archive_topics": [
+        "M85"
+      ]
+    },
+    {
+      "id": "M67",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M67: trace PM substep touch sources and actual delivery across the first visit",
+      "local_commit": "21795580c34bfc7a45c052c9b8356483cbbdffb2",
+      "archive_topics": [
+        "M85"
+      ]
+    },
+    {
+      "id": "M68",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M68: verify Foley retirement portability and isolate late deletion gap",
+      "local_commit": "54f06f3c5bbc24a79b29b11d5e73158fcf6345b5"
+    },
+    {
+      "id": "M69",
+      "category": "open",
+      "decision": "21",
+      "scope": "Позднее удаление инструктора в Training",
+      "local_commit": null,
+      "checkpoint_base_only": "54f06f3c5bbc24a79b29b11d5e73158fcf6345b5",
+      "case_status": "INTERRUPTED"
+    },
+    {
+      "id": "M70",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M70: separate Pathfinder pose samples by host frame and visit boundary",
+      "local_commit": "25b5dc7e7a4ac11b3c2a8888f451327b49ec6614",
+      "archive_topics": [
+        "M85"
+      ]
+    },
+    {
+      "id": "M71",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M71: verify ordinary Training controls and fourth objective boundaries",
+      "local_commit": "108858d87f1444b25313d2f020196e7ff95065cb"
+    },
+    {
+      "id": "M72",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M72: trace issued player movements through exported touches and impact callbacks",
+      "local_commit": "e7fe86f6f708dc18de61b8efbbb55cf923094c5e",
+      "archive_topics": [
+        "M85"
+      ]
+    },
+    {
+      "id": "M73",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M73: distinguish carbine ownership, second pickup and fifth objective transition",
+      "local_commit": "3b823660c2ca3359cf0054af3334fead54a41520"
+    },
+    {
+      "id": "M74",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M74: verify early E0336 extraction boundaries on ordinary E0662 texts",
+      "local_commit": "8d8885714cc3d5716f8552ee73417e7952f11989"
+    },
+    {
+      "id": "M75",
+      "category": "covered",
+      "decision": "6",
+      "scope": "M75: exercise placed actor free and commit through the original GAME transaction",
+      "local_commit": "a0c7edfcdc1bf6028653fc64a6e7c5297a4c57e2"
+    },
+    {
+      "id": "M76",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M76: correlate first visit, unsent sight query and movement contacts",
+      "local_commit": "48bdaa7a2674e42d4493f30a1a85c840f2c716a0",
+      "archive_topics": [
+        "M85"
+      ]
+    },
+    {
+      "id": "M77",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M77: verify ClientImpacts calls against first Actor pair without extra events",
+      "local_commit": "5ef0eaad3c59e618a1d7f5828a18eb76a2627778",
+      "archive_topics": [
+        "M85"
+      ]
+    },
+    {
+      "id": "M78",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M78: verify Training input composition and first shot acceptance boundaries",
+      "local_commit": "3c8e02d492ffe486200528dc780eb2e7c8c6eed1"
+    },
+    {
+      "id": "M79",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M79: exercise early retirement and all seven course clocks across native resumes",
+      "local_commit": "cb863203ba803509022807e2ee0027fd1b01401a"
+    },
+    {
+      "id": "M80",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M80: identify the final M75 fixture and link its archived receipts by full path",
+      "local_commit": "4aec0648421e9a53b4d8fadb12a24e18a05fbe58"
+    },
+    {
+      "id": "M81",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M81: verify E0659 P1 inputs and reconcile first movement and contact windows",
+      "local_commit": "08104e3d7bb48d408f30afc6d4aa330f1d89d091",
+      "archive_topics": [
+        "M85"
+      ]
+    },
+    {
+      "id": "M82",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M82: compare Training exit source dependencies and historical method",
+      "local_commit": "de37aa952c6bd3031b7dab07eeedf23ae59f563a",
+      "archive_topics": [
+        "M92"
+      ]
+    },
+    {
+      "id": "M83",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M83: join Training snapshots with weapons, charge retreat and map boundary",
+      "local_commit": "d8e5dc564a1dae8ad12e57c86d6fcc5ffbe48fdd",
+      "archive_topics": [
+        "M92"
+      ]
+    },
+    {
+      "id": "M84",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M84: verify M67 PM consumers and separate GAME header groups",
+      "local_commit": "0760d9da5d63d99fccc20a51bbc6058ec665da26",
+      "archive_topics": [
+        "M85"
+      ]
+    },
+    {
+      "id": "M85",
+      "category": "open",
+      "decision": "24",
+      "scope": "M85: check spawn movement, world sentinels and the first suppression boundary",
+      "local_commit": "e899daff4c278be32c3e859f08c49f1ba1b7b8f1"
+    },
+    {
+      "id": "M86",
+      "category": "open",
+      "decision": "24",
+      "scope": "M86: establish first-slice motion inputs and limits of second-frame evidence",
+      "local_commit": "1df464f8ab8af3fd4190c8c7a141c1ecb2f8d370",
+      "archive_topics": [
+        "M86-motion"
+      ]
+    },
+    {
+      "id": "M87",
+      "category": "open",
+      "decision": "24",
+      "scope": "M87: distinguish suppression write intent and downstream field changes",
+      "local_commit": "b19b6c26610f750b94981e10a81f379f1ed968ed"
+    },
+    {
+      "id": "M88",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M88: match Training movement and publication to measured GAME ticks",
+      "local_commit": "8ece3b349cb43c2b0e674bdaf29bfb6c2adbb3ec",
+      "archive_topics": [
+        "M89"
+      ]
+    },
+    {
+      "id": "M89",
+      "category": "covered",
+      "decision": "5",
+      "scope": "M89: qualify Session timing reads at repeated Actor pose fences",
+      "local_commit": "abaae15ed9fd8db322659fb641f4994bf2072a4f"
+    },
+    {
+      "id": "M90",
+      "category": "covered",
+      "decision": "5",
+      "scope": "M90: verify two live Session timing reads around trigger processing",
+      "local_commit": "12c3d626a29a98bb347e507e1917d16b35aec7ff",
+      "archive_topics": [
+        "M89"
+      ]
+    },
+    {
+      "id": "M91",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M91: verify continuous Training progress at the carbine handoff",
+      "local_commit": "8437bddd0d6bb1e189e7ec256a5782fd4bd5bae8",
+      "archive_topics": [
+        "M92"
+      ]
+    },
+    {
+      "id": "M92",
+      "category": "bounded",
+      "decision": "13",
+      "scope": "M92: qualify Training handoff and first live briefing receipt",
+      "local_commit": "c4e27c64a440cd0430403ee083886ebbec15f67b"
+    },
+    {
+      "id": "M93",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M93: distinguish Training grenade blast observations from objective completion",
+      "local_commit": "d51272d64dc157cad906784999c791f839addf6e",
+      "archive_topics": [
+        "M100"
+      ]
+    },
+    {
+      "id": "M94",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M94: verify first carbine event dependencies across early VM and course",
+      "local_commit": "b30219d0fe92ad7a1858aff245858c036453446f"
+    },
+    {
+      "id": "M95",
+      "category": "covered",
+      "decision": "7",
+      "scope": "M95: bind the Training input controller to its world on the 77/59 baseline",
+      "local_commit": "5b2e8b19c31d03d04385ef38e79972632411987b",
+      "archive_topics": [
+        "M96"
+      ]
+    },
+    {
+      "id": "M96",
+      "category": "bounded",
+      "decision": "8",
+      "scope": "M96: exercise guarded Training input across retained and fresh x86 state",
+      "local_commit": "6e557b5a5a2ec47db268f75baaf59ca0bcf0a0c3"
+    },
+    {
+      "id": "M97",
+      "category": "bounded",
+      "decision": "10",
+      "scope": "M97: separate campaign profile admission and Pathfinder runtime readiness",
+      "local_commit": "9e58a29b6daccf372018094b2618ff6c08e42bc0",
+      "archive_topics": [
+        "M97-start"
+      ]
+    },
+    {
+      "id": "M98",
+      "category": "bounded",
+      "decision": "10",
+      "scope": "M98: map Actor grenade ownership and provider prerequisites for Pathfinder",
+      "local_commit": "efeeebdfb6e4edacc88a671441026833eafb2730"
+    },
+    {
+      "id": "M99",
+      "category": "bounded",
+      "decision": "9",
+      "scope": "M99: verify the paired 1031 sight source delta on the ordinary 77/59 tree",
+      "local_commit": "4a03ddb15d3f040a88dfa0b07f1fc673ee0b272b"
+    },
+    {
+      "id": "M100",
+      "category": "open",
+      "decision": "24",
+      "scope": "M100: distinguish Training objective completion from blast delivery order",
+      "local_commit": "61eb0f84a47f702c187ab3adf6f521840c706885"
+    },
+    {
+      "id": "M101",
+      "category": "bounded",
+      "decision": "9",
+      "scope": "M101: map paired 78/59 include and link closure across ordinary E0668 inputs",
+      "local_commit": "94cb1deb477eff3de35d6c02670b38d7a3d32cb9"
+    },
+    {
+      "id": "M102",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M102: reconcile Training continuation boundaries with ordinary goal observations",
+      "local_commit": "46b883fb7708a97f816395ad9ea27d19095736e4"
+    },
+    {
+      "id": "M103",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M103: compare independent complete Training summaries with variable observation times",
+      "local_commit": "4c3c70249f97a271e2a82e07ac36977ef1edc24f"
+    },
+    {
+      "id": "M104",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M104: separate post-carbine stage and player checks from differing Training queues",
+      "local_commit": "b95c3cc9a1d26f7d3fcf0bcbc5fa1fdb6b35f718"
+    },
+    {
+      "id": "M105",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M105: bound Training tower motion refusal and recovery evidence",
+      "local_commit": "341797210d4cf0fa94400e776bf4ce1bb5f7a4e4"
+    },
+    {
+      "id": "M106",
+      "category": "bounded",
+      "decision": "9",
+      "scope": "M106: separate paired sight ABI consumers from header dependency edges",
+      "local_commit": "7d5b07889ac786f757022735cebb1e135ee6088c"
+    },
+    {
+      "id": "M107",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M107: verify retained object provenance and bound client alternatives",
+      "local_commit": "b85ca0bb7de43aa89f03c9d3def4fd1e23d9b872"
+    },
+    {
+      "id": "M108",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M108: verify alternate engine inputs and separate PCM profile headers",
+      "local_commit": "e1974df3ea7f7b5d32b344b36344cf408909a8b0"
+    },
+    {
+      "id": "M109",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "M109: review published actor retirement and gaze evidence boundaries",
+      "local_commit": "337d7aa21d016aa882fc0739f31f7550f7657797"
+    },
+    {
+      "id": "M110",
+      "category": "bounded",
+      "decision": "9",
+      "scope": "M110: stage and verify WolfSP source queues for paired ordinary and PCM variants",
+      "local_commit": "54d8bcda56e6fdbacb14b0295777b97aed4f7911"
+    },
+    {
+      "id": "M111",
+      "category": "bounded",
+      "decision": "9",
+      "scope": "M111: stage paired GAME inputs and isolate the optional X86 host consumer",
+      "local_commit": "492533166a5ab8f55215c04fb5e74b6fb5513316"
+    },
+    {
+      "id": "M112",
+      "category": "bounded",
+      "decision": "9",
+      "scope": "M112: pin paired client inputs and separate observer and ordinary queues",
+      "local_commit": "e2dde8d020c0d7bea5eed9a73e4da59b1f5e7cd8"
+    },
+    {
+      "id": "M113",
+      "category": "bounded",
+      "decision": "9",
+      "scope": "M113: bind paired export checks and both sight calls to prepared queues",
+      "local_commit": "a2ab449c63908bfdd93c054c50cc0f0da1888a89"
+    },
+    {
+      "id": "A01",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A01: preserve loaded loop ownership across bounded DMA repaints",
+      "local_commit": "ca0841d8cca6967ce6a774cfd73ccc956aef0215",
+      "archive_topics": [
+        "A23",
+        "A25"
+      ]
+    },
+    {
+      "id": "A02",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A02: stage the verified E0607 client and CGAME sources for paired integration",
+      "local_commit": "71924e4b662a532c64d8142d265e9870f4e3b785",
+      "archive_topics": [
+        "A23",
+        "A25"
+      ]
+    },
+    {
+      "id": "A03",
+      "category": "open",
+      "decision": "25",
+      "scope": "A03: reproduce 14 script FX refusals and test bounded oriented particle lifetimes",
+      "local_commit": "4a44cb6b25968c1f5b51a8d8f2c27e0492539dff",
+      "archive_topics": [
+        "A03-FX",
+        "A03-GEO",
+        "A03-ALPHA",
+        "A05"
+      ]
+    },
+    {
+      "id": "A04",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A04: verify A01 observation inputs against A02 and distinguish repaint from restart",
+      "local_commit": "de662fdffd882f4bc136a64e7eecd0d47c039adc",
+      "archive_topics": [
+        "A23"
+      ]
+    },
+    {
+      "id": "A05",
+      "category": "open",
+      "decision": "25",
+      "scope": "A05: trace five script FX Sound blocks to thirteen local WAV variants",
+      "local_commit": "25c862b3d452f75c2e1d3ee0fdfe6d05111fae8a",
+      "archive_topics": [
+        "A03-FX"
+      ]
+    },
+    {
+      "id": "A06",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A06: trace selected loop commits, pending replacement and receipts in private paired builds",
+      "local_commit": "2b24c4839e7439f6c950980ccf82b748cecaa5d8",
+      "archive_topics": [
+        "A23",
+        "A25"
+      ]
+    },
+    {
+      "id": "A07",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A07: distinguish loaded loop pin, publication and DMA retirement in A01 control",
+      "local_commit": "b1c2f8498477ba46c6b56d9ba8a850301a8a1a51",
+      "archive_topics": [
+        "A23",
+        "A25"
+      ]
+    },
+    {
+      "id": "A08",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A08: reconcile seven 0641 manifests with PCM and paired loop observers",
+      "local_commit": "406096d4bf4618927c5eeddacc605f543848c4ab",
+      "archive_topics": [
+        "A23",
+        "A25"
+      ]
+    },
+    {
+      "id": "A09",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A09: derive six E0646 compile closures and verify numbered loop refresh intervals",
+      "local_commit": "9e4295ad1028bc4aed29fdbbf75636ee7d5f7a65",
+      "archive_topics": [
+        "A23",
+        "A25"
+      ]
+    },
+    {
+      "id": "A10",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A10: verify six E0646 diagnostic objects, four binaries and paired ABI",
+      "local_commit": "a9b43c1a74193abc6651e69aef5858b5872d6e58",
+      "archive_topics": [
+        "A23",
+        "A25"
+      ]
+    },
+    {
+      "id": "A11",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A11 bind the A10 quartet to pinned Pathfinder review texts and check capture boundaries",
+      "local_commit": "67fdbe3737be95046ada937892c2a0216560abe8",
+      "archive_topics": [
+        "A23",
+        "A25"
+      ]
+    },
+    {
+      "id": "A12",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A12 verify closed 178 cycle with existing A10 ordinals and mandatory terminal receipts",
+      "local_commit": "dbdfe9932b68bfb1f31f05dc4245b7b2e619f889",
+      "archive_topics": [
+        "A23",
+        "A25"
+      ]
+    },
+    {
+      "id": "A13",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A13 qualify observed voice retirement by lane, batch, frame and clock witnesses",
+      "local_commit": "0928f06a30c2285291f330b083fcdcc8e5c48d1e",
+      "archive_topics": [
+        "A23",
+        "A25"
+      ]
+    },
+    {
+      "id": "A14",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A14 verify E0649 repeated allocation and DMA overlap on sequence 7",
+      "local_commit": "faf935eac15c017b124344456c0abeec59a6a620",
+      "archive_topics": [
+        "A23",
+        "A25"
+      ]
+    },
+    {
+      "id": "A15",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A15 replay E0649 overlap windows with A01 and check stereo samples and neighbor retirement",
+      "local_commit": "89609d20e07cc321696d427e210d95b7f09aad71",
+      "archive_topics": [
+        "A23",
+        "A25"
+      ]
+    },
+    {
+      "id": "A16",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A16 assemble checked A15 ENGINE with positive repaint and direct retirement receipt",
+      "local_commit": "973fd18babef64ecc2df004cc6fef34e32555d3e",
+      "archive_topics": [
+        "A23",
+        "A25"
+      ]
+    },
+    {
+      "id": "A17",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A17 measure synthetic PCM contribution and verify phase across repeated ring windows",
+      "local_commit": "f21dcf18edf6709e9f6ab744485a79301e7df3a1",
+      "archive_topics": [
+        "A23",
+        "A25"
+      ]
+    },
+    {
+      "id": "A18",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A18 observe per-playback mixer additions and bounded resource tags for owner 178",
+      "local_commit": "519c6d4acb4b1ab6133c0107768bba9d8a2502d0",
+      "archive_topics": [
+        "A23",
+        "A25"
+      ]
+    },
+    {
+      "id": "A19",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A19 pin diagnostic ENGINE and join process, loop and addition receipts",
+      "local_commit": "1344aaca6761fd51211a1f357cb6c7381b5bed52",
+      "archive_topics": [
+        "A23",
+        "A25"
+      ]
+    },
+    {
+      "id": "A20",
+      "category": "bounded",
+      "decision": "17",
+      "scope": "A20 isolate DMA repaint correction and exercise empty windows and clock resets",
+      "local_commit": "cbe4e62f9f7fee53b2ee9a6f3569634a2ae472a4",
+      "archive_topics": [
+        "A23",
+        "A25"
+      ]
+    },
+    {
+      "id": "A21",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A21 verify retained E0653 voice continuity, direct stop and mixer accounting",
+      "local_commit": "42afa9e0d9c77224608eafc7966fd9eae9dda321",
+      "archive_topics": [
+        "A23",
+        "A25"
+      ]
+    },
+    {
+      "id": "A22",
+      "category": "bounded",
+      "decision": "17",
+      "scope": "A22 preserve verified loop renewals across empty DMA windows with adjacent voices",
+      "local_commit": "cff83c61de3b0895d84086151ac06873eb82a9f1",
+      "archive_topics": [
+        "A23",
+        "A25"
+      ]
+    },
+    {
+      "id": "A23",
+      "category": "bounded",
+      "decision": "17",
+      "scope": "A23 pin clean A22 ENGINE and verify PCM source bindings, logs and ABI",
+      "local_commit": "3d83fbef441ff98664994c34eb963de29b6299d2",
+      "archive_topics": [
+        "A25"
+      ]
+    },
+    {
+      "id": "A24",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A24 replay E0653 frame order and bound stale STOP after loop re-entry",
+      "local_commit": "b5b91f951ea29a7c13397cfdcd42de66b9007f49",
+      "archive_topics": [
+        "A23",
+        "A25"
+      ]
+    },
+    {
+      "id": "A25",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A25 audit STOP frame boundaries and test saturated DMA writes with concurrent contributions",
+      "local_commit": "70382b2af10682431d3d679a5cc087a55bc5242b",
+      "archive_topics": [
+        "A23"
+      ]
+    },
+    {
+      "id": "A26",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A26 bound Training prone observability through v29 projection and client endpoint cache",
+      "local_commit": "1a1c89b8742801636eb598b5ee564c9aa4a3583e",
+      "archive_topics": [
+        "A50"
+      ]
+    },
+    {
+      "id": "A27",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A27 observe committed Training prone command edges and first wire publication",
+      "local_commit": "33dc8e4ba0452c6d66cfaa06b508429ec0d2451b",
+      "archive_topics": [
+        "A50"
+      ]
+    },
+    {
+      "id": "A28",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A28 correlate Training v29 publication to accepted CG scene endpoints",
+      "local_commit": "5e6ad91334e8089b0c73fa2232ba16eb1baf78ea",
+      "archive_topics": [
+        "A50"
+      ]
+    },
+    {
+      "id": "A29",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A29 trace Training command provenance, clock ownership and VM wake",
+      "local_commit": "f0678be3ad264154505419e7c0f4a3f5d05224fb",
+      "archive_topics": [
+        "A50"
+      ]
+    },
+    {
+      "id": "A30",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A30 correlate Training repeat entries with per-owner work and thread CPU",
+      "local_commit": "a0d2a8987ba74d8126e64daab3728dfe5f4767b4",
+      "archive_topics": [
+        "A50"
+      ]
+    },
+    {
+      "id": "A31",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A31 build and bind the Training CGAME observer to E0655 scene submission",
+      "local_commit": "6b3ecdf3dd24b91a1fcbc144a694cc7d4cd7a14f",
+      "archive_topics": [
+        "A50"
+      ]
+    },
+    {
+      "id": "A32",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A32 qualify Training course endpoints and offline paired diagnostics",
+      "local_commit": "8f3cd7a157fbed8a422bef12f5272805cd191f5a",
+      "archive_topics": [
+        "A50"
+      ]
+    },
+    {
+      "id": "A33",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A33 flush A31 CGAME on diagnostic quit after GAME shutdown",
+      "local_commit": "e2d48c85175c9bd5c114a2ec0f03f3e967aa2994",
+      "archive_topics": [
+        "A50"
+      ]
+    },
+    {
+      "id": "A34",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A34 observe both Training UPDATE_PRONE leaves across SetAnim and Core",
+      "local_commit": "120fda7db6cb24935fae22624730588bd2fb39e2",
+      "archive_topics": [
+        "A50",
+        "A62"
+      ]
+    },
+    {
+      "id": "A35",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A35 qualify Training course timing and mixed owner windows",
+      "local_commit": "1a39427d3936c472b0528648aadda071895e69ad",
+      "archive_topics": [
+        "A50",
+        "A62"
+      ]
+    },
+    {
+      "id": "A36",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A36 bound Training copy work and reconstruct shared publication counters",
+      "local_commit": "8be8ca1c0bb9d9a1d84aeee73b129b97d307c791",
+      "archive_topics": [
+        "A50",
+        "A62"
+      ]
+    },
+    {
+      "id": "A37",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A37 expand CGAME endpoint history and bound paired offline readers",
+      "local_commit": "011804187ae5e7d0a61e9a4e9ad20f51b50bb034",
+      "archive_topics": [
+        "A50"
+      ]
+    },
+    {
+      "id": "A38",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A38 verify raw 190-word Training projections and signed-zero decoding",
+      "local_commit": "f0466145d9a231f179a6369d26b5a08dbac513f0",
+      "archive_topics": [
+        "A50"
+      ]
+    },
+    {
+      "id": "A39",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A39 correlate retained Training stage profiles with verified A35 course windows",
+      "local_commit": "20b9c7ba4597c8a23b6d97a69e455689b9d49cdf",
+      "archive_topics": [
+        "A50",
+        "A62",
+        "A78"
+      ]
+    },
+    {
+      "id": "A40",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A40 verify Training profile emissions and terminal windows",
+      "local_commit": "3ebf4100538b965ca09c087d9132814f01ef89a2",
+      "archive_topics": [
+        "A50",
+        "A62",
+        "A78"
+      ]
+    },
+    {
+      "id": "A41",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A41 link accepted Training poses to client frames and first skeleton builds",
+      "local_commit": "bc824203235c2250890b5020a1ffd4308b86a004",
+      "archive_topics": [
+        "A50",
+        "A62",
+        "A78"
+      ]
+    },
+    {
+      "id": "A42",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A42 split native_other using original timing samples and verify seven phases",
+      "local_commit": "0125e494f0a2d04ef759f1537063461be3742061",
+      "archive_topics": [
+        "A50",
+        "A62",
+        "A78"
+      ]
+    },
+    {
+      "id": "A43",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A43 separate trigger queue admission from early and late current VM work",
+      "local_commit": "a0149b78b7e9701b723249333bf7ac00263ce223",
+      "archive_topics": [
+        "A50",
+        "A62",
+        "A78"
+      ]
+    },
+    {
+      "id": "A44",
+      "category": "bounded",
+      "decision": "18",
+      "scope": "A44 avoid redundant zero initialization of private actor publication snapshots",
+      "local_commit": "84711875651402036859aa5756e36d46b15a5cc5"
+    },
+    {
+      "id": "A45",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A45 stage only the SetWeight target before sync on private actor trees",
+      "local_commit": "0e23806e6ab40877d3f9498e045379e4b15c8e3c",
+      "archive_topics": [
+        "A57"
+      ]
+    },
+    {
+      "id": "A46",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A46 count SetWeight transfers and refusals inside Aim and prone transactions",
+      "local_commit": "48dea8f09a2129894a1c671b727d12cacbe7af08",
+      "archive_topics": [
+        "A57"
+      ]
+    },
+    {
+      "id": "A47",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A47 audit E0658 consumers and generate paired SetWeight overlays",
+      "local_commit": "e30e83efa2542fb8b1e4f9f2cc9519050be472af",
+      "archive_topics": [
+        "A57"
+      ]
+    },
+    {
+      "id": "A48",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A48 isolate GAME SetWeight on ordinary x86 and retain the independent oracle",
+      "local_commit": "40a4b974e048bdca68461d92c40d3f099cb390f3",
+      "archive_topics": [
+        "A57"
+      ]
+    },
+    {
+      "id": "A49",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A49 validate native Training intervals and distinguish early and late current work",
+      "local_commit": "5b683f17aa68a382af7df65813072e624371317a",
+      "archive_topics": [
+        "A50",
+        "A78"
+      ]
+    },
+    {
+      "id": "A50",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A50 verify single endpoint submissions across the first Training 273 transition",
+      "local_commit": "20d24c59c31ea3f92afbc9d3f7bc130644745ece",
+      "archive_topics": [
+        "A78"
+      ]
+    },
+    {
+      "id": "A51",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A51 bound early CURRENT source work on both E0660 profiles",
+      "local_commit": "b2bd5fe4e2f88ceef6ef60076fc077fc709c257f",
+      "archive_topics": [
+        "A50",
+        "A78"
+      ]
+    },
+    {
+      "id": "A52",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A52 attribute early CURRENT continuations to entry cursors using existing clocks",
+      "local_commit": "192f75ef3ade0aac403614c0759e18d12b6e2954",
+      "archive_topics": [
+        "A78"
+      ]
+    },
+    {
+      "id": "A53",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A53 verify private GAME SetWeight projection and ordinary owner rollback",
+      "local_commit": "931611911c54f8038dc5006fc464091c258d9153",
+      "archive_topics": [
+        "A57"
+      ]
+    },
+    {
+      "id": "A54",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A54 measure synchronous VM children and reconcile disjoint SOURCE time",
+      "local_commit": "6a3871ee379ed3e5d2221f723e5845697b240379",
+      "archive_topics": [
+        "A78",
+        "A62"
+      ]
+    },
+    {
+      "id": "A55",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A55 trace ordinary Training mutator gates and pin owner test boundaries",
+      "local_commit": "90b02bbf932f36d2790c32f3f52c1c14152c1289",
+      "archive_topics": [
+        "A57",
+        "A50",
+        "A78"
+      ]
+    },
+    {
+      "id": "A56",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A56 test ordinary E0303 Prone owner commit and rollback against private GAME",
+      "local_commit": "2afe5eaa2ddbdb923242415f255649e684377351",
+      "archive_topics": [
+        "A57",
+        "A50",
+        "A78"
+      ]
+    },
+    {
+      "id": "A57",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A57 verify ordinary Aim through the real scripted TAG_EYE provider",
+      "local_commit": "d4d285aaf4d286c72410e37ec9e28ad0d7992c7b",
+      "archive_topics": [
+        "A50",
+        "A78"
+      ]
+    },
+    {
+      "id": "A58",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A58 verify previous-row command admission through Prone and Aim owners",
+      "local_commit": "d654970411b27ce2aebd9238b69d9cab0b76c4f2",
+      "archive_topics": [
+        "A57",
+        "A50",
+        "A78"
+      ]
+    },
+    {
+      "id": "A59",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A59 verify consecutive E0333 commands and private weight recovery on E0661",
+      "local_commit": "2a072f734d4b50060d944d513a3debf9993113b9",
+      "archive_topics": [
+        "A57",
+        "A50",
+        "A78"
+      ]
+    },
+    {
+      "id": "A60",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A60 audit CURRENT coverage and disjoint SOURCE time over E0660 profiles",
+      "local_commit": "e85ff295b36d793258839673e8e48ee5ab2377d9",
+      "archive_topics": [
+        "A57",
+        "A50",
+        "A78"
+      ]
+    },
+    {
+      "id": "A61",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A61 verify previous-row prone continuation through native Begin Step and frame retry",
+      "local_commit": "b637d49dbcb15d2fd7a03fca0d971862bd025a2f",
+      "archive_topics": [
+        "A57",
+        "A50",
+        "A78"
+      ]
+    },
+    {
+      "id": "A62",
+      "category": "open",
+      "decision": "25",
+      "scope": "A62 separate SOURCE child timer overhead from order and client workload",
+      "local_commit": "4838cad46cf59d2c1dc24fa679aa04a01b3f751a"
+    },
+    {
+      "id": "A63",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A63 verify ordinary UPDATE_PRONE weights and previous-row receipt design",
+      "local_commit": "2ebfc4e898df6dbd839647c9fe8d155170052e93",
+      "archive_topics": [
+        "A50",
+        "A78"
+      ]
+    },
+    {
+      "id": "A64",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A64 bind early SOURCE and child work to observed VM statement contexts",
+      "local_commit": "8b843c252df190a3ae1eafcb945f38001ca43f3a",
+      "archive_topics": [
+        "A50",
+        "A78"
+      ]
+    },
+    {
+      "id": "A65",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A65 bound reset inference on 28 observed E0662 commands with hidden ancestor counterexamples",
+      "local_commit": "e8a6e41d7a703ae1fb37c3f1213d449decaa11fd",
+      "archive_topics": [
+        "A50",
+        "A78"
+      ]
+    },
+    {
+      "id": "A66",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A66 trace dense ancestor invariant and verify E0662 weight receipts",
+      "local_commit": "3c66509c2b3f33e434a312c59498cf4854716b75",
+      "archive_topics": [
+        "A50",
+        "A78"
+      ]
+    },
+    {
+      "id": "A67",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A67 correlate E0662 Training voice starts, script wakes and final course failure",
+      "local_commit": "b1d775b349833f890ed64ae9071652e1bf2fc20b",
+      "archive_topics": [
+        "A70"
+      ]
+    },
+    {
+      "id": "A68",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A68 compose E0660 early SOURCE probes and verify nested execution context and include traces",
+      "local_commit": "ba9f73afbf90483feb80ace08444da1709e29d47",
+      "archive_topics": [
+        "A78"
+      ]
+    },
+    {
+      "id": "A69",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A69 separate Training movement peaks from task and CPU attribution",
+      "local_commit": "f797b92792e4bbfd3edcf78e9d0c22f2f11a5b33",
+      "archive_topics": [
+        "A78"
+      ]
+    },
+    {
+      "id": "A70",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A70 verify retained Training carbine voice delivery and gating",
+      "local_commit": "e9bd01b320055213579fdfb36670b26845b52f13",
+      "archive_topics": [
+        "A89"
+      ]
+    },
+    {
+      "id": "A71",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A71 check Training conditional Elder dialogue across three runs",
+      "local_commit": "a9e19b08c88abc36461d881a4ef8229560cb782e",
+      "archive_topics": [
+        "A70",
+        "A89"
+      ]
+    },
+    {
+      "id": "A72",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A72 bound combined Training capture and verify SOURCE shutdown transport",
+      "local_commit": "c6844c5fef0b85f0913d31205cfc619a86259853",
+      "archive_topics": [
+        "A84"
+      ]
+    },
+    {
+      "id": "A73",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A73 separate Pathfinder P1 cuts from later audio acknowledgments",
+      "local_commit": "49bf1ea0963cb27d2d15bd254498ec855a86dedc",
+      "archive_topics": [
+        "A23",
+        "A86"
+      ]
+    },
+    {
+      "id": "A74",
+      "category": "bounded",
+      "decision": "19",
+      "scope": "A74 scope Training audio closure and briefing evidence by map",
+      "local_commit": "595a9f9e51dfeaf1fb1e0b1e4f4a21c47d927309",
+      "archive_topics": [
+        "A23",
+        "A86"
+      ]
+    },
+    {
+      "id": "A75",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A75 verify E0664 late loop delivery order across the first contact cuts",
+      "local_commit": "ad1be590740416b480c157034367654e33d33dc9",
+      "archive_topics": [
+        "A23",
+        "A86"
+      ]
+    },
+    {
+      "id": "A76",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A76 bound GAME peaks against SOURCE and provide optional tick keys",
+      "local_commit": "34b877815adcfc20460d32434a113b5d29c041a7",
+      "archive_topics": [
+        "A78",
+        "A62"
+      ]
+    },
+    {
+      "id": "A77",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A77 verify combined Training dependencies and shutdown transport",
+      "local_commit": "091724566f23dc9865e987c344e4fc6337441e87",
+      "archive_topics": [
+        "A78",
+        "A62"
+      ]
+    },
+    {
+      "id": "A78",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A78 attribute E0665 early SOURCE charges to VM roots and child sites",
+      "local_commit": "25cf75603cbcb34518626182f02aefb6cd42aaf9",
+      "archive_topics": [
+        "A62"
+      ]
+    },
+    {
+      "id": "A79",
+      "category": "open",
+      "decision": "25",
+      "scope": "A79 bound terminal Results reset to committed arguments in ordinary VM",
+      "local_commit": "790e26dc32a31a7e93772ce7213f7462634ffcee",
+      "archive_topics": [
+        "A80"
+      ]
+    },
+    {
+      "id": "A80",
+      "category": "open",
+      "decision": "25",
+      "scope": "A80 audit Results tail lifetime and compare paired ordinary x86 continuations",
+      "local_commit": "1a8621343efa2c00089fe9dfefbbc030a4940c97"
+    },
+    {
+      "id": "A81",
+      "category": "bounded",
+      "decision": "20",
+      "scope": "A81 isolate terminal exclusive VM selections and link namespace receipts",
+      "local_commit": "671e267d9954f997105bea75a1b741336f19de5c",
+      "archive_topics": [
+        "A84"
+      ]
+    },
+    {
+      "id": "A82",
+      "category": "bounded",
+      "decision": "20",
+      "scope": "A82 verify A81 X83 joint closure and bounded shutdown transport",
+      "local_commit": "312773abf97279c07bbbcb697c26372f58b83d3e",
+      "archive_topics": [
+        "A81",
+        "A84"
+      ]
+    },
+    {
+      "id": "A83",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A83 separate Training voice, notify and objective observations",
+      "local_commit": "972fd5d8e321056a7535145711ffb7d4731ff164",
+      "archive_topics": [
+        "A70",
+        "A85",
+        "A85-563",
+        "A86"
+      ]
+    },
+    {
+      "id": "A84",
+      "category": "bounded",
+      "decision": "20",
+      "scope": "A84 bound successful transport and check periodic VM samples and exit",
+      "local_commit": "16c5e938f9f1b58b4543268400592cd91bd9b626"
+    },
+    {
+      "id": "A85",
+      "category": "open",
+      "decision": "25",
+      "scope": "A85 distinguish voice handoff, drain and queued notification",
+      "local_commit": "80200f0189872592316af6c7c7c2c9b4512185e1",
+      "archive_topics": [
+        "A85-563"
+      ]
+    },
+    {
+      "id": "A86",
+      "category": "bounded",
+      "decision": "19",
+      "scope": "A86 separate route replay from briefing continuity and verify historical map gate",
+      "local_commit": "c0651d3ae40f5f9e6ec969061237e95c8d357c9d"
+    },
+    {
+      "id": "A87",
+      "category": "bounded",
+      "decision": "20",
+      "scope": "A87 project E0666 timing into A82 and isolate X86 source identity",
+      "local_commit": "35babf39d73bc930a712277039876f352d0c22ee",
+      "archive_topics": [
+        "A81",
+        "A84"
+      ]
+    },
+    {
+      "id": "A88",
+      "category": "bounded",
+      "decision": "20",
+      "scope": "A88 attribute VM ownership, rig targets and serial re-entry after closure",
+      "local_commit": "e960c558f8c62528681f5c085d01c3cc820e747e",
+      "archive_topics": [
+        "A81",
+        "A84"
+      ]
+    },
+    {
+      "id": "A89",
+      "category": "open",
+      "decision": "25",
+      "scope": "A89 verify conditional Elder greetings against Training runner activation",
+      "local_commit": "9a4d6dcda02c10a1732311a84275a917d024f6e8"
+    },
+    {
+      "id": "A90",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A90 reject unproven cross-run VM naming and verify bounded Training metadata",
+      "local_commit": "e20c341a4dc55658530f9c5e5b21a4c7a4b2c63f"
+    },
+    {
+      "id": "A91",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A91 validate ordered VM dictionary metadata on synthetic pairs",
+      "local_commit": "63722d9ce62720c852e8c69b9f0bfc89f8346668"
+    },
+    {
+      "id": "A92",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A92 bind synthetic dictionary witnesses to independent port VM counts",
+      "local_commit": "0ba90192fa6cd8e60e5a3e68502858c32acf618a"
+    },
+    {
+      "id": "A93",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A93 separate E0669 server ticks, activation and voice clocks",
+      "local_commit": "48bd04f46fcfb78b4990a40d96057619fa42c870"
+    },
+    {
+      "id": "A94",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A94 bound objective visibility across SP snapshot transitions",
+      "local_commit": "d133060e23a897c9dac1bf14952a5a98fc9b03c7"
+    },
+    {
+      "id": "A95",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A95 account terminal VM windows and reject incompatible host timing",
+      "local_commit": "8ae41f0597836f0e38b96d5b4ed28a5843ce37ea"
+    },
+    {
+      "id": "A96",
+      "category": "bounded",
+      "decision": "20",
+      "scope": "A96 seal A87 X83 handoff and distinguish static from runtime VM markers",
+      "local_commit": "a99a404a71b96b5f6d07de16f36a83ba5b25175c"
+    },
+    {
+      "id": "A97",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A97 verify chapters 1 and 6 citations and bound X59 and E0630 claims",
+      "local_commit": "2df24af9c250ea291bbf24ea1d9b868aa7eeb577"
+    },
+    {
+      "id": "A98",
+      "category": "bounded",
+      "decision": "20",
+      "scope": "A98 package unchanged offline readers with isolated synthetic interface checks",
+      "local_commit": "69582c6cbf570d983bb5114cc6d6f0a3bce57b79"
+    },
+    {
+      "id": "A99",
+      "category": "bounded",
+      "decision": "20",
+      "scope": "A99 verify E0669 control and X86 provenance for one A96 profile",
+      "local_commit": "f100c969a178b323474fe52540b439e6893a5e36"
+    },
+    {
+      "id": "A100",
+      "category": "diagnostic",
+      "decision": "0",
+      "scope": "A100 verify terminal VM dispatch budgets and paused slice boundaries",
+      "local_commit": "e5f931e35f30504f34b429875556b9a9f31e242e"
+    },
+    {
+      "id": "A101",
+      "category": "bounded",
+      "decision": "20",
+      "scope": "A101 restore A96 diagnostic text kit from Git without retained stages",
+      "local_commit": "affe71b22547cc72e16ae83d052c824306f493d2"
+    }
+  ]
+}

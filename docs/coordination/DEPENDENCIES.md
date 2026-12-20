@@ -10,6 +10,12 @@
 
 <!-- deferred-research:end -->
 
+## [E0671](../optimization/native-game-runtime/evidence/iteration-0669/README.md) · 20 декабря, 09:03 МСК
+
+Для естественной посадки проверены 299 единиц сборки и семь целей. Изменения 77/59 и 85/61 разделены. Перед переносом требуются согласованные модули, обработка запросов видимости и повторная проверка потребителей. На освобождении проверять поколение, serial и взаимную привязку Actor и Sentient.
+
+[Очередь по 325 результатам](../optimization/native-game-runtime/evidence/iteration-0669/WORKER_RESULTS.md) · [42 решения по архитектуре](../optimization/native-game-runtime/evidence/iteration-0669/ARCHITECTURE_REVIEW.md)
+
 ## [E0670](../optimization/native-game-runtime/evidence/iteration-0668/README.md) · 18 декабря, 12:30 МСК
 
 ActorNormalClearChildren требует действующей подготовленной топологии или резервного обхода. Только частный объект ActorFaceFrame без обратного вызова. Перед следующей компоновкой GAME исходить из fb04f205. Профиль A96 замещает тексты собственного набора. Применять X86 поверх уже подготовленного набора A96 нельзя.
