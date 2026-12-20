@@ -32,6 +32,16 @@ static int Cod1NavigationTriggerMask(const GscEntityRef*ref,unsigned mask,unsign
  if(memcmp(&shape,&r->shape,sizeof(shape))||e->s.modelindex!=r->model||e->s.eType!=r->type||e->spawnflags!=r->spawnflags||e->takedamage!=r->takedamage||e->touch!=r->touch||e->use!=r->use)return 0;
  *out=r->nativeContents;return 1;
 }
+/* Free-standing event entities stay linked while snapshots deliver
+ * them. Their lifetime is owned by G_RunEntity. They have no movement
+ * channels. Keep the allocation, event state and shape in the same
+ * world receipt so a replacement or a contents change invalidates it. */
+static int Cod1NavigationEvent(const gentity_t*e){
+ return e->s.eType>ET_EVENTS&&e->s.eType<ET_EVENTS+EV_MAX_EVENTS&&
+   e->freeAfterEvent&&!e->unlinkAfterEvent&&e->eventTime>0&&e->eventTime<=level.time&&
+   e->eventTime==e->r.eventTime&&e->r.linked&&!e->r.contents&&!e->r.bmodel&&
+   !e->client&&!e->takedamage&&!e->touch&&!e->use&&e->classname&&!strcmp(e->classname,"tempEntity");
+}
 static int Cod1NavigationWorldRow(unsigned slot,unsigned mask,C1NWRow*out){
  C1NWRow v;gentity_t*e=g_entities+slot;C1PathEntityRecord*r=cod1PathEntities+slot;unsigned contents;
  memset(&v,0,sizeof(v));v.active=!!e->inuse;if(!v.active){*out=v;return 1;}
@@ -39,6 +49,7 @@ static int Cod1NavigationWorldRow(unsigned slot,unsigned mask,C1NWRow*out){
  if(G_Cod1BodyReserveCurrent(&v.ref))v.kind=1;
  else if(G_Cod1ScriptHelperCurrent(&v.ref))v.kind=2;
  else if(G_Cod1TeleportEffectCurrent(&v.ref)&&!e->r.contents&&!e->r.bmodel)v.kind=3;
+ else if(Cod1NavigationEvent(e))v.kind=14;
  else if(G_Cod1ActorPathRead(&v.ref,&v.actor)){
   if(!!v.actor.linked!=!!e->r.linked)return 0;v.kind=4;v.nativeContents=v.actor.contents;v.flags=v.actor.flags;
  }else if(e->client){
