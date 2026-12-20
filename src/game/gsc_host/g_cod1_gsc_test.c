@@ -1578,6 +1578,13 @@ static void GscTestInitPhase( int levelTime,int early ) {
                !gsc_session_select_owned_wait_delivery(gscTestSession,error,sizeof(error))){
                 G_Printf("[GSC R113] native wait delivery selection failed: %s\n",error);GscTestDrop();GscTestLeave();return;
             }
+            /* Shared Actor scripts compare numeric priorities with symbolic
+             * names. The turret program selects R239 in its own setup. */
+            if(!gscTestTurret.selected&&
+               !gsc_session_select_r239_mixed_scalar_equality(gscTestSession,error,sizeof(error))){
+                G_Printf("[GSC R239] mixed scalar equality selection failed: %s\n",error);
+                GscTestDrop();GscTestLeave();return;
+            }
             if(!strcmp(path,"maps/pathfinder.gsc")&&!gsc_session_select_map_actor_animations(gscTestSession,G_Cod1ActorComposedAnimationHost(),error,sizeof(error))){G_Printf("[Campaign] Actor animation selection refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
             if(!strcmp(path,"maps/pathfinder.gsc")&&(!gsc_session_select_r233_actor_animation_end(gscTestSession,error,sizeof(error))||!gsc_session_select_map_flagged_all(gscTestSession,error,sizeof(error)))){G_Printf("[Campaign] named animation selection refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
             if(!strcmp(path,"maps/pathfinder.gsc")&&!gsc_session_select_map_actor_look(gscTestSession,G_Cod1ActorLookHost(),error,sizeof(error))){G_Printf("[Campaign] Actor look selection refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
