@@ -472,6 +472,13 @@ static int ActorMapOverrideCurrent(const cod1ActorLease_t*l,const C1GARecord*r,
     p->runtime==r->runtime&&p->catalog==r->catalog&&p->tick<=now;
 }
 
+/* 55700 with no enemy. A goal can change after path selection and
+ * clear +78F. Only the remaining route and XY velocity select 553E0. */
+static int ActorMapInterestMode(int remaining,float vx,float vy){
+ if(!isfinite(vx)||!isfinite(vy))return -1;
+ return remaining<=0||(!vx&&!vy);
+}
+
 static int ActorMapMotionStep(C1MapPoseCall*owner){
  const C1MCRequest*q=owner->clock.q;
  const cod1ActorLease_t*l=&owner->clock.owner.lease;
@@ -539,9 +546,9 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
   float v[2];
   const cod1SentientRecord_t*from=cod1Sentients+l->sentientIndex;
   memcpy(v,life+0xc,sizeof(v));
-  if(!a->rawGoalCell078f||!from->enemyKnown||from->enemy.epoch||
-     !isfinite(v[0])||!isfinite(v[1]))goto fail;
-  interest=stopped||(!v[0]&&!v[1])||C1PFShort(c.path,0x380)<=0;
+  if(!from->enemyKnown||from->enemy.epoch)goto fail;
+  interest=ActorMapInterestMode(C1PFShort(c.path,0x380),v[0],v[1]);
+  if(interest<0)goto fail;
  }
  stage=2;
  if(!MotionCollectRoots(r->nodes,tree,ActorMapMotionRoot,0,-1,0,0,&active)||

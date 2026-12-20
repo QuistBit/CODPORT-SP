@@ -306,6 +306,9 @@ static void validateOverride(void){
 
 static void validateStop(void){
  validateOverride();
+ assert(ActorMapInterestMode(0,44,-120)==1&&ActorMapInterestMode(1,-0.0f,0)==1);
+ assert(!ActorMapInterestMode(2,0,.001f)&&!ActorMapInterestMode(1,-60,0));
+ assert(ActorMapInterestMode(0,NAN,0)<0&&ActorMapInterestMode(7,0,INFINITY)<0);
  cod1ActorRecord_t src={0};
  R243StanceGameFrame f={0};
  int allowed,i,mask,bit;
