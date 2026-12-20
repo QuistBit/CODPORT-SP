@@ -1,0 +1,219 @@
+{
+  "access": "direct +spmap pathfinder after earlier natural campaign landing",
+  "archives": 16,
+  "assets": {
+    "bytes": 1778,
+    "sha256": "bdd637f78494dac57af12239a2fa99b930c3d781ad82aa4428598124a586e73f"
+  },
+  "completed": false,
+  "displacement": 127.1108,
+  "display_release_failed": true,
+  "events": {
+    "bytes": 3429,
+    "sha256": "5f1b66ccdbe833dfd2e067a463c06e4bb369a04c9345e1ef83bfc6ae606fbc3e"
+  },
+  "exit": {
+    "child": 0,
+    "reaped": true,
+    "status": "executed",
+    "supervisor": 0,
+    "timeline": 0
+  },
+  "experiment": "E0672",
+  "fx_refusals": 0,
+  "inputs": {
+    "bytes": 50,
+    "sha256": "b02fbe3f552f24075e44e3162a1d6b6b98b2a7ea8e6a53df8c562420772a93bd"
+  },
+  "landing_tick": 8650,
+  "last_ground_tick": 22600,
+  "last_xyz": [
+    -548.162,
+    -43.112,
+    -167.875
+  ],
+  "loaded_at": [
+    120.952,
+    192.215
+  ],
+  "log": {
+    "bytes": 363849,
+    "sha256": "df985588c2fb0c7bff439d470e9bbda519697feeeae87228ea658d49f1a03bce"
+  },
+  "missing_release": [
+    9
+  ],
+  "modules": {
+    "WolfSP.exe": {
+      "bytes": 2088448,
+      "sha256": "f09bce9b435fe9fbe7a20aa27ea4ea4fff7a3542fef0663ed7c935827bf02a1d"
+    },
+    "cgamex86.dll": {
+      "bytes": 1231872,
+      "sha256": "805e1591047ca94f604ce56b5aca84a19604a59580bb10e107315ed88420f005"
+    },
+    "qagamex86.dll": {
+      "bytes": 4544000,
+      "sha256": "4b2f5a91d91c3ca13eb27e560bac6f28fc61b80259fbd011ea96ebed176e472f"
+    },
+    "uix86.dll": {
+      "bytes": 319488,
+      "sha256": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+    }
+  },
+  "move_exits": [
+    0,
+    1
+  ],
+  "moves": [
+    [
+      [
+        "sample"
+      ],
+      [
+        "turn",
+        15,
+        0
+      ],
+      [
+        "pulse",
+        "F",
+        640
+      ]
+    ],
+    [
+      [
+        "walk",
+        -462,
+        -12,
+        40
+      ],
+      [
+        "walk",
+        -103,
+        60,
+        35
+      ],
+      [
+        "walk",
+        170,
+        315,
+        38
+      ]
+    ]
+  ],
+  "ordered_lines": [
+    290,
+    1098,
+    2109,
+    2350,
+    2367,
+    2461,
+    2541,
+    2548,
+    2549,
+    2550,
+    2552
+  ],
+  "original": {
+    "maps/pathfinder.bsp": {
+      "bytes": 12537132,
+      "sha256": "64afbf1369e174745630af4688548558838302af2c68151b6bedebade6e125c0"
+    },
+    "maps/pathfinder.gsc": {
+      "bytes": 62752,
+      "sha256": "7d42c29df4d94e5801984a5c0bf31f039bf31c03145d6e120b21a4164a36a984"
+    }
+  },
+  "parent": "a00b3465f9dcedb377c1be44769faafba3cedfd8",
+  "poses": [
+    {
+      "command": 9693,
+      "seq": 1,
+      "snapshot": 9800,
+      "time": 9804,
+      "xyz": [
+        -973.76,
+        -155.2,
+        -167.87
+      ],
+      "yaw": 29.998
+    },
+    {
+      "command": 11731,
+      "seq": 5,
+      "snapshot": 11800,
+      "time": 11804,
+      "xyz": [
+        -973.76,
+        -155.2,
+        -167.87
+      ],
+      "yaw": 14.755
+    },
+    {
+      "command": 12742,
+      "seq": 7,
+      "snapshot": 12800,
+      "time": 12835,
+      "xyz": [
+        -850.84,
+        -122.83,
+        -167.87
+      ],
+      "yaw": 14.755
+    },
+    {
+      "command": 20646,
+      "seq": 8,
+      "snapshot": 20700,
+      "time": 20706,
+      "xyz": [
+        -843.71,
+        -120.95,
+        -167.87
+      ],
+      "yaw": 14.755
+    }
+  ],
+  "posted": 10,
+  "process": {
+    "cpu_seconds": 223.171875,
+    "exit_code": 0,
+    "kernel_cpu_seconds": 4.234375,
+    "owned_child_reaped": true,
+    "peak_pagefile_bytes": 1024897024,
+    "peak_working_set_bytes": 807747584,
+    "terminated": false,
+    "user_cpu_seconds": 218.9375,
+    "wall_seconds": 206.165407100023
+  },
+  "read": 9,
+  "refusal": {
+    "entity": [
+      282,
+      1
+    ],
+    "frame": "R77",
+    "kind": "trigger_multiple",
+    "line": 346,
+    "method": "delete",
+    "script": "maps/pathfinder::hint_print",
+    "time": 23050,
+    "transaction": "R204"
+  },
+  "released": [
+    3,
+    6
+  ],
+  "report": {
+    "bytes": 32851,
+    "sha256": "054b41e0ad4c7fcacb05159d78f16dc6e47b91e23be4a9908bc2c3a577bca9df"
+  },
+  "save_refusals": 3,
+  "snapshots": 91,
+  "speed_claim": false,
+  "unanswered": [
+    10
+  ]
+}

@@ -4,6 +4,16 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0670 · [E0672](native-game-runtime/evidence/iteration-0670/README.md)
+
+R204 допускает штатное снятие связи триггера при удалении. На отдельной паре 85/61 в Pathfinder подтверждены поворот и движение до повторного animscripted. Оценки сохранены.
+
+Затронуты в технической работе — [Триггеры, области и активация](ENGINE_SYSTEMS_READINESS.md#s-trigger), [Жизненный цикл gentity_t · delete, G_FreeEntity и освобождение данных VM](ENGINE_SYSTEMS_READINESS.md#s-entity-lifetime), [GSC · notify, waittill, endon и полезная нагрузка](ENGINE_SYSTEMS_READINESS.md#s-events), [GAME · сущности и жизненный цикл уровня](ENGINE_SYSTEMS_READINESS.md#s-game), [GAME, CGAME, UI · ABI и syscalls](ENGINE_SYSTEMS_READINESS.md#s-abi), [Игрок · состояние и управление](ENGINE_SYSTEMS_READINESS.md#s-player), [Windows, клавиатура, мышь и usercmd](ENGINE_SYSTEMS_READINESS.md#s-input), [PMove · физика игрока, стойки и лестницы](ENGINE_SYSTEMS_READINESS.md#s-pmove), [CGAME · кадр и построение сцены](ENGINE_SYSTEMS_READINESS.md#s-cgame), [Взгляд, поворот корпуса и ориентация](ENGINE_SYSTEMS_READINESS.md#s-look), [Actor · создание, привязка и INIT](ENGINE_SYSTEMS_READINESS.md#s-actor), [Сценарная анимация · animscripted и MAIN](ENGINE_SYSTEMS_READINESS.md#s-scripted), [Сохранение, загрузка и автосохранение](ENGINE_SYSTEMS_READINESS.md#s-save).
+
+**Сверка зависимостей.** Проверены 82 системы, 201 зависимость без циклов и 167 уникальных путей исходников. Сохранены связи trigger с GAME, коллизиями, событиями и инвентарём. Игровые проверки 85/61 не переносятся на 77/59. Дерево src учитывает также уже зафиксированные изменения E0673 и E0674, их результаты оформлены отдельно.
+
+Критерии и оценки не изменились.
+
 ## 0669 · [E0671](native-game-runtime/evidence/iteration-0669/README.md)
 
 В GAME принята очистка D04 с проверкой M75. В отдельной паре 85/61 пройдены Training, все 20 реплик us_intro и посадка в Pathfinder. Движение после посадки, полная проверка микшера, сохранения и прохождение миссии открыты. Показатели сохранены.

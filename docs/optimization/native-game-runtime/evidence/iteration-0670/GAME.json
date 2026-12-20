@@ -1,0 +1,103 @@
+{
+  "experiment": "E0672",
+  "base": "a00b3465f9dcedb377c1be44769faafba3cedfd8",
+  "compiled": [
+    "src/game/gsc_host/g_cod1_entity_host.c"
+  ],
+  "changed": {
+    "src/game/gsc_host/g_cod1_entity_delete.inc": {
+      "bytes": 4547,
+      "sha256": "456c408afbf361dda04add0a89b5d22d7704403b7530a7f786ff0906086210a5"
+    },
+    "src/game/gsc_host/g_cod1_entity_delete_transaction.inc": {
+      "bytes": 17743,
+      "sha256": "4b4dba13244fedae234c2a5dca6c91ca0c0f80cf06bf9902819c6abecd2c858c"
+    }
+  },
+  "inputs": {
+    "bytes": 134520,
+    "sha256": "8ea6e4ab04c5cf322483e504a8fea93f3067c16b764ca0014ca200a56c057788"
+  },
+  "total": 1011,
+  "reused": {
+    "bytes": 6975,
+    "sha256": "b132470874ac99138ed579d22928b3de5f3d9e837c5d9950c86de0251219a033"
+  },
+  "retained": 59,
+  "toolchain": {
+    "bytes": 1228,
+    "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+  },
+  "warnings": {
+    "C4005": 1,
+    "C5287": 1,
+    "C4405": 1,
+    "C4101": 2,
+    "C4102": 2070,
+    "C4090": 2
+  },
+  "dependency_count": 387,
+  "dependencies": {
+    "bytes": 111442,
+    "sha256": "0ee91fe08a569ce732b5c6879a6ea885baa7a1662731d648e4180f0e427ec199"
+  },
+  "external": {
+    "bytes": 23171,
+    "sha256": "c4949d76e8a00ebb9bba933c553c1e0a83d6ab6f6cca674a8f1e59de80915cb7"
+  },
+  "commands": {
+    "link.rsp": {
+      "bytes": 18784,
+      "sha256": "d1b1f1cee3bab10b48908c00609d767a854a843813ecefcc35b36dd7c3949c0c"
+    },
+    "compile.rsp": {
+      "bytes": 2016,
+      "sha256": "8d19b484f5c9637d2124488cf8996b84c464b4fe9b60287df31147f01de1f2b7"
+    }
+  },
+  "logs": {
+    "compile.log": {
+      "bytes": 569892,
+      "sha256": "311cf23bf38857de0b6496c29cd5ff9b6e2e8746136b5df43ffa7934ab18ec44"
+    },
+    "link.log": {
+      "bytes": 445,
+      "sha256": "d2d4188cf647f2a2ff01fd86a59aa781d9d7d2e61b841f2f273ed0cff8edaadc"
+    },
+    "abi.log": {
+      "bytes": 126,
+      "sha256": "729a742948c68eb6cafe1e05834690cc5c437ee518ba29edc90b06c29a2a77ef"
+    }
+  },
+  "object": {
+    "bytes": 4784608,
+    "sha256": "506cda426bfb65cbd5e0d71c4ebeb32f908137926cb5aec507f7d91734c97da6"
+  },
+  "result": {
+    "bytes": 4080128,
+    "sha256": "308bc5e0af52c104a9b47e274f983741fbbdabebebb50093982a36435e00154a"
+  },
+  "abi": "PASS module_load_exports GAME_ABI=77 CGAME_ABI=59 player=1544 usercmd=40 bad_sizes=4 syscalls=0 no_GAME_init no_audio_device",
+  "abi_inputs": {
+    "abi.exe": {
+      "bytes": 117248,
+      "sha256": "f8212d219c32f3ca93c7a8076ff7abe6f8e03ad705fb64a2f4f8d5122eaa0b14"
+    },
+    "qagamex86.dll": {
+      "bytes": 4080128,
+      "sha256": "308bc5e0af52c104a9b47e274f983741fbbdabebebb50093982a36435e00154a"
+    },
+    "cgamex86.dll": {
+      "bytes": 1221632,
+      "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2"
+    },
+    "uix86.dll": {
+      "bytes": 318976,
+      "sha256": "2a07bde9cc717469a6e2f62dcf4a4aef946de337d1680c6f1148506d2de0e9df"
+    },
+    "soft_oal.dll": {
+      "bytes": 4071950,
+      "sha256": "606cf8b4c22c7ae00813585279ac045115907bc66d1483eb26355907021ea4b0"
+    }
+  }
+}

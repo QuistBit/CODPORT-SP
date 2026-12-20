@@ -1,0 +1,95 @@
+{
+  "r204": {
+    "control": [
+      "trigger use=0 fault=0 success=0 death=1 unlinks=1 linked=0 inuse=1 guards=0 phases=2",
+      "383 success==(fault==TG_NORMAL)"
+    ],
+    "asan": [
+      "R204 triggers=2 rejected=34 real_free=1 post_unlink_guards=2",
+      "D04 dependent=512 rejected=4 masks=16 expired=1 preserved_geometry=1",
+      "failure=1 notifications=1 unlinks=0 live=1 failed=1 no_replay=1",
+      "failure=2 notifications=1 unlinks=0 live=1 failed=1 no_replay=1",
+      "failure=3 notifications=1 unlinks=1 live=1 failed=1 no_replay=1",
+      "failure=4 notifications=1 unlinks=0 live=1 failed=1 no_replay=1",
+      "success x86=1 real_free=1 real_commit=1 stale_epoch_generation=refused peer=unchanged"
+    ],
+    "plain": [
+      "R204 triggers=2 rejected=34 real_free=1 post_unlink_guards=2",
+      "D04 dependent=512 rejected=4 masks=16 expired=1 preserved_geometry=1",
+      "failure=1 notifications=1 unlinks=0 live=1 failed=1 no_replay=1",
+      "failure=2 notifications=1 unlinks=0 live=1 failed=1 no_replay=1",
+      "failure=3 notifications=1 unlinks=1 live=1 failed=1 no_replay=1",
+      "failure=4 notifications=1 unlinks=0 live=1 failed=1 no_replay=1",
+      "success x86=1 real_free=1 real_commit=1 stale_epoch_generation=refused peer=unchanged"
+    ]
+  },
+  "x62": {
+    "source": "1fcf503a60a7eaca3d796e86d6bb54cd6715dbe1eacfd07bc2d2112d74241ea1",
+    "core": "572d475db882e5273f86d27d247f8e2c156ddf5d3c65a9d43855708339062ea8",
+    "rejected": 12,
+    "cases": 108,
+    "observer": "46eb1f8faff3694b262627e03a7ee6b744bd4bb730a12f925c782d0392a9eb2c",
+    "worker": "d659c114e86c5160837631b4b23c9f878beaadef",
+    "fixture": "54eb4a71319dd4d6732b99601bc86383d48d34c8851dcd96b04cf2e1aa0f19fd",
+    "exit": 0
+  },
+  "x75": {
+    "head": {
+      "report": {
+        "bytes": 101010,
+        "sha256": "ab7e8837085b37ae7dd9150cb9f9dec9bd38eb6fb0140f5b284f4bbb2d0047d4"
+      },
+      "output": [
+        "EYE_SOURCE_PAIR backends=2 ordinal=2041 direct_tag=77 head_cold=2 head_warm=2 tag_world=2",
+        "EYE_HEAD_RESOURCE_RESULT cases=17 original_models=4 original_clips=47 bones=104 tracked_live=0"
+      ]
+    },
+    "pose": {
+      "report": {
+        "bytes": 101147,
+        "sha256": "8111263a2361fad29baa391ffbce3b5cd33dcac3cf16715200bdd26e8a49c9ec"
+      },
+      "output": [
+        "EYE_PREPHASE_RESULT cases=26 host_now=1000 tree_tick=950 unchanged_numeric_tree=1 tracked_live=0"
+      ]
+    },
+    "tag": {
+      "report": {
+        "bytes": 107928,
+        "sha256": "6bbe7491389110d3908afe97e96e2c7f47640efd37da3be896f69f5e9735e813"
+      },
+      "output": [
+        "TAG_READ_RESULT cases=45 typed_core=1 host_now=1000 tree_tick=950 output_atomic=1 tracked_live=0"
+      ]
+    },
+    "head-asan": {
+      "report": {
+        "bytes": 101730,
+        "sha256": "13b0620cdaa7e04a538b1ca2a731a9ec7b4ca10af5beb931a070d0da8a21fb85"
+      },
+      "output": [
+        "EYE_SOURCE_PAIR backends=2 ordinal=2041 direct_tag=77 head_cold=2 head_warm=2 tag_world=2",
+        "EYE_HEAD_RESOURCE_RESULT cases=17 original_models=4 original_clips=47 bones=104 tracked_live=0"
+      ]
+    },
+    "pose-asan": {
+      "report": {
+        "bytes": 101882,
+        "sha256": "a28011f5f059b583536a30e887f0521eceb4fd3d590ef948bec366ada8c33b27"
+      },
+      "output": [
+        "EYE_PREPHASE_RESULT cases=26 host_now=1000 tree_tick=950 unchanged_numeric_tree=1 tracked_live=0"
+      ]
+    },
+    "tag-asan": {
+      "report": {
+        "bytes": 108675,
+        "sha256": "ca4ee09fb4ca371e2924dd6d7feea7856da0e3bf5439bb49746d95aef84f7b06"
+      },
+      "output": [
+        "TAG_READ_RESULT cases=45 typed_core=1 host_now=1000 tree_tick=950 output_atomic=1 tracked_live=0"
+      ]
+    }
+  },
+  "origin": "695feeeaab64da3305f2f6fff9945f7838bd0761"
+}

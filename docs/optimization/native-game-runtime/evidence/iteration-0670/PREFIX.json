@@ -1,0 +1,144 @@
+{
+  "trial": "e0672-prefix",
+  "parent": "755a82ef22b90cad45b966c2c8ed6880a4835125",
+  "src": "accd2e33f9e8899fdf1225132ca05e94ec292411",
+  "modules": {
+    "WolfSP.exe": {
+      "bytes": 2088448,
+      "sha256": "f09bce9b435fe9fbe7a20aa27ea4ea4fff7a3542fef0663ed7c935827bf02a1d"
+    },
+    "cgamex86.dll": {
+      "bytes": 1231872,
+      "sha256": "805e1591047ca94f604ce56b5aca84a19604a59580bb10e107315ed88420f005"
+    },
+    "qagamex86.dll": {
+      "bytes": 4545536,
+      "sha256": "9c68f6f2bac7a57ac6a41f3139c4a5a225a303b7ccab7e9d289987bda2f65e2c"
+    },
+    "uix86.dll": {
+      "bytes": 319488,
+      "sha256": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+    }
+  },
+  "loaded_samples": 2,
+  "observed": [
+    120.756,
+    181.157
+  ],
+  "assets_unchanged": true,
+  "log": {
+    "bytes": 410113,
+    "sha256": "48146ab3806191d6c6461955a58d3d9e99708d175bc053515f9e62be5c1922ed"
+  },
+  "report": {
+    "bytes": 33542,
+    "sha256": "f107bfb60711fbb27bca4112d4da7cf9bfcdd3bcc59a727c3d5c18e60539226a"
+  },
+  "events": {
+    "bytes": 3578,
+    "sha256": "065ac6a263dbd26b0932727c3d100069d69fca1a6d1330b5f486a2e6a7c3d9a3"
+  },
+  "process": {
+    "exit_code": 0,
+    "owned_child_reaped": true,
+    "terminated": false,
+    "wall_seconds": 209.91692630000762,
+    "user_cpu_seconds": 249.890625,
+    "kernel_cpu_seconds": 4.296875,
+    "cpu_seconds": 254.1875,
+    "peak_working_set_bytes": 812314624,
+    "peak_pagefile_bytes": 1026879488
+  },
+  "commands": {
+    "bytes": 220,
+    "sha256": "d3f2baee364569cadea7f00acc2e006a03e021cf4da34b855bc5c85720cbb493"
+  },
+  "plans": {
+    "bytes": 242,
+    "sha256": "b129d3c189d1cb2518cd5576aa3e166f114ab14fe31444af2d6cb5abacc94c24"
+  },
+  "input_exits": [
+    0,
+    1
+  ],
+  "submitted": 44,
+  "answered": 43,
+  "released": 15,
+  "unanswered": [
+    44
+  ],
+  "missing_release": [],
+  "landing": 8400,
+  "poses": [
+    {
+      "seq": 1,
+      "snap": 9350,
+      "cmd": 9281,
+      "xyz": [
+        -973.76,
+        -155.2,
+        -167.87
+      ],
+      "yaw": 29.998
+    },
+    {
+      "seq": 4,
+      "snap": 11000,
+      "cmd": 10929,
+      "xyz": [
+        -973.76,
+        -155.2,
+        -167.87
+      ],
+      "yaw": 14.474
+    },
+    {
+      "seq": 6,
+      "snap": 11900,
+      "cmd": 11820,
+      "xyz": [
+        -851.86,
+        -123.73,
+        -167.87
+      ],
+      "yaw": 14.474
+    },
+    {
+      "seq": 42,
+      "snap": 35350,
+      "cmd": 35267,
+      "xyz": [
+        -206.27,
+        1065.61,
+        -4.16
+      ],
+      "yaw": -11.201
+    }
+  ],
+  "forward_delta": 125.8967,
+  "triggers": [
+    [
+      283,
+      1,
+      1
+    ],
+    [
+      282,
+      1,
+      1
+    ],
+    [
+      212,
+      1,
+      1
+    ]
+  ],
+  "errors": [
+    "[GSC R77] frame failed: line 235: native scripted prefix refused: fresh scripted prefix requires current exclusive normal/unattached Actor owner and selected resources (HELD) [maps/_anim::anim_single/10655] [maps/pathfinder::anim_single/4777] [maps/pathfinder::piss/4335]",
+    "ERROR: CoD script record lost its current owner"
+  ],
+  "saves_refused": 3,
+  "fx_refused": 0,
+  "display_release_failed": true,
+  "diagnostic": "[map prefix check] tick=37200 frame=740 slot=178/1 ordinal=911 prior=0 record=1 link=1 prefix=1 admitted=1 commands=1 top=1 current=0 finish=0 predicate=57"
+}
