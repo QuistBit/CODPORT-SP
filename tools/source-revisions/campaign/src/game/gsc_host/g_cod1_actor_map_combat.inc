@@ -360,8 +360,8 @@ static int ActorMapCombatStep(GscSession*s,uint64_t id,C1MapPathOperation*operat
  }
  stage=4;
  if(!ActorRefEqual(&a->combat.enemy,&t->enemy)||a->combat.receipt!=a->goalGraphReceipt||
-    !ActorMapOrdinaryStack(a)||(m->timer28!=200&&(m->timer28<202||m->timer28>206)&&
-       m->timer28!=208&&m->timer28!=210&&m->timer28!=211&&m->timer28!=214&&m->timer28!=215)||
+    !ActorMapOrdinaryStack(a)||(m->timer28!=200&&(m->timer28<202||m->timer28>211)&&
+       m->timer28!=214&&m->timer28!=215)||
     !ActorMapCombatTarget(&c,2000,&enemy,&visible))goto fail;
  /* The route deadline precedes dispatch even after a team-one target
   * disappears. Action 200 still runs 59F50 and can select 202. */
@@ -387,7 +387,7 @@ static int ActorMapCombatStep(GscSession*s,uint64_t id,C1MapPathOperation*operat
   if(C1PFShort(path,0x380)||!ActorMapFinishSearch(&c,&enemy))goto fail;
   return 1;
  }
- if((m->timer28>=202&&m->timer28<=206)||m->timer28==208||m->timer28==211){
+ if(m->timer28>=202&&m->timer28<=211){
   int fire=0;
   stage=8;
   if(!ActorMapSightFraction(a,&enemy,now,a->defaults.allocation.defaultsightlatency,&visible)||
@@ -410,7 +410,19 @@ static int ActorMapCombatStep(GscSession*s,uint64_t id,C1MapPathOperation*operat
    }else{
     int next=0;
     stage=9;
-    if(m->timer28==206||m->timer28==208){
+    if(m->timer28==207||m->timer28==209){
+     stage=14;
+     if(!ActorMapPursuitStep(&c,&enemy,&next))goto fail;
+     if(next==211){
+      const Cod1ObservationTarget empty={0};
+      if(memcmp(&a->avoidance778,&empty,sizeof(empty)))goto fail;
+      /* 5AC50 uses the same fixed interval as ordinary 211 travel. */
+      ActorMapCombatTimer(m,now,211);
+      a->defaults.allocation.cell0120=4;
+      if(!ActorMapChoosePath(l,a,now,operation->frame.request.generation))goto fail;
+      return 1;
+     }
+    }else if(m->timer28==206||m->timer28==208){
      stage=12;
      if(!ActorMapPursue(&c,&enemy,&next))goto fail;
     }else if(m->timer28==205){

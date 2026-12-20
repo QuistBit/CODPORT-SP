@@ -103,4 +103,37 @@ static int C1PGClip(unsigned char*path,const float*goal,float radius,int*accepte
  if(!C1PFData(p,goal))return 0;
  memcpy(path,p,sizeof(p));*accepted=1;return 1;
 }
+/* 61300 tests one point per think, starting at the moving end.
+ * A clear point after a two-point step requires one test back toward
+ * the actor before choosing the new goal. */
+typedef int (*C1PGTrace)(void*ctx,const float eye[3],int*visible);
+static int C1PGSight(unsigned char*path,const float*origin,int*point,int*step,
+ C1PGTrace trace,void*ctx,int*pending){
+ int count,index,current,seen=-1;
+ float eye[3];
+ if(!path||!origin||!point||!step||!trace||!pending||
+    !C1PFData(path,origin))return 0;
+ count=C1PFShort(path,0x380);
+ if(*point<0||*point>count+1||(*step!=-2&&*step!=-1&&*step!=1)||
+    (*step==-1&&*point!=1))return 0;
+ index=*point+*step;
+ if(index<0||index>=count)return 0;
+ current=index==count-1;
+ memcpy(eye,path+(current?0x3c8:index*28),12);
+ eye[2]=(float)((double)eye[2]+64);
+ if(!C1MMP14_Vec(eye)||!trace(ctx,eye,&seen)||(unsigned)seen>1)return 0;
+ if(seen&&*step==-2&&!current){
+  *point=index;*step=1;*pending=1;return 1;
+ }
+ if(seen||*step==1){
+  C1PGShift(path,seen?index:*point);
+ }else if(!index){
+  if(!C1PFRetire(path,path,origin))return 0;
+  C1PFSetWord(path,0x380,0);
+ }else{
+  *point=index;if(index==1)*step=-1;
+  *pending=1;return 1;
+ }
+ *pending=0;return 1;
+}
 #endif

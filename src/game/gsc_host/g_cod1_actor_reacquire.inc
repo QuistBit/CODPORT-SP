@@ -273,6 +273,54 @@ static int ActorMapPursue(C1MapEngagement*c,const cod1ActorLease_t*target,int*ne
  return 1;
 }
 
+/* 549B0 uses the enemy eye and the ordinary distance/fog test for
+ * each route point. No perception sample is published by 69E90. */
+static int ActorMapPursuitSight(void*ctx,const float*eye,int*seen){
+ C1MapSide*v=ctx;
+ if(!C1RAInSight(&v->view,eye)){*seen=0;return 1;}
+ return ActorMapSideSight(v,eye,v->view.target,seen);
+}
+static int ActorMapPursuitStep(C1MapEngagement*c,const cod1ActorLease_t*target,int*next){
+ cod1ActorRecord_t*a=c->actor;
+ const cod1ActorLease_t*l=c->owner;
+ const cod1SentientRecord_t*t=c->member;
+ const int action=a->scriptedController.timer28;
+ unsigned char p[C1PF_BYTES];
+ C1MapSide v={0};
+ C1RAView*f=&v.view;
+ cod1DirectFogVisibility_t fog={0};
+ int pending=0,point=a->combat.sightPoint,step=a->combat.sightLimit;
+ if((action!=207&&action!=209)||!ActorMapPathOwner(c->operation)||a->pathPlanning||
+    !ActorLeaseValid(target)||!ActorRefEqual(&target->entity,&t->enemy)||
+    !a->pathGraphReceipt||a->pathGraphReceipt!=a->goalGraphReceipt)return 0;
+ v.c=c;v.target=*target;
+ if(!ActorMapReacquireEye(target,f->target))return 0;
+ v.head=cod1ActorEyes[l->actorIndex];
+ memcpy(f->origin,g_entities[l->entity.slot].r.currentOrigin,12);
+ memcpy(f->enemy,g_entities[target->entity.slot].r.currentOrigin,12);
+ memcpy(f->goal,t->rawGoal.position,12);f->radiusSquared=t->defaults.goalradiusSquared;
+ f->maxSquared=a->defaults.allocation.maxsightdistsqrd;
+ memcpy(&c->operation->actor,a,sizeof(*a));memcpy(&c->operation->sentient,t,sizeof(*t));
+ if(!isfinite(f->maxSquared)||f->maxSquared<0||
+    (f->maxSquared&&!G_Cod1DirectFogVisibility(&v.fog))||
+    !isfinite(v.fog.squared)||v.fog.squared<0||!ActorMapSideCurrent(&v))return 0;
+ f->fogSquared=v.fog.squared;
+ memcpy(p,a->defaults.pathWords,sizeof(p));
+ if(!C1PGSight(p,f->origin,&point,&step,ActorMapPursuitSight,&v,&pending)||
+    (f->maxSquared&&(!G_Cod1DirectFogVisibility(&fog)||memcmp(&fog,&v.fog,sizeof(fog))))||
+    !ActorMapSideCurrent(&v))return 0;
+ memcpy(a->defaults.pathWords,p,sizeof(p));
+ a->combat.sightPoint=point;a->combat.sightLimit=step;
+ if(!C1PFShort(p,0x380)){
+  a->pathGraphReceipt=0;a->defaults.cell0774=0;
+  *next=action+1;
+ }else *next=pending?action:211;
+ if(g_debugMove.integer>1)
+  G_Printf("[combat path sight] owner=%u tick=%d action=%d point=%d step=%d tests=%u path=%d next=%d\n",
+   l->entity.slot,c->now,action,point,step,v.queries,C1PFShort(p,0x380),*next);
+ return 1;
+}
+
 static int ActorSightOwner(const GscEntityRef*,const cod1ActorLease_t*);
 static int ActorSightRequired(const C1ActorEyeCache*,const float*,float,float,float,int);
 static void ActorSightStore(c1per14Row_t*,const c1per14Observation_t*,float,const uint32_t*,uint32_t*,uint32_t*);

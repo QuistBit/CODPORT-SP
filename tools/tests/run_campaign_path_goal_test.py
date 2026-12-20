@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 GAME = ROOT / "tools/source-revisions/campaign/src/game"
 CHECK = r"""
 #include <assert.h>
+#include <limits.h>
 #include <stdio.h>
 #include "bg_cod1_path_goal.h"
 static void line(unsigned char*p,int n){
@@ -22,7 +23,49 @@ static void line(unsigned char*p,int n){
  }
  memcpy(p+0x38c,p,12);C1PFSetFloat(p,0x3c4,64);
 }
+typedef struct{int n,last,calls,mode;} Test;
+static int query(void*arg,const float*eye,int*seen){
+ Test*t=arg;
+ int index=t->n-1-(int)eye[0]/64;
+ ++t->calls;
+ assert(index>=0&&index<t->n);
+ assert(eye[1]==(index==t->n-1?3:0)&&eye[2]==64);
+ *seen=t->mode==2?2:index<=t->last;
+ return t->mode!=1;
+}
+static void scan(void){
+ unsigned char p[C1PF_BYTES],saved[C1PF_BYTES];
+ float origin[3]={0,3,0};
+ int point,step,more,routes=0;
+ for(int n=1;n<=32;n++)for(int last=-1;last<n;last++){
+  Test t={n,last};
+  point=n+1;step=-2;line(p,n);C1PFSetFloat(p,0x3cc,3);
+  memcpy(saved,p,sizeof(p));
+  do{
+   const int old=t.calls;
+   assert(C1PGSight(p,origin,&point,&step,query,&t,&more));
+   assert(t.calls==old+1&&t.calls<=18);
+   if(more)assert(!memcmp(saved,p,sizeof(p)));
+  }while(more);
+  assert(C1PFShort(p,0x380)==(last<0?0:n-last));
+  if(last>=0){
+   assert(C1PFData(p,origin));
+   assert(C1PFFloat(p,0)==(float)(n-last-1)*64);
+  }else assert(!C1PFShort(p,0x382));
+  ++routes;
+ }
+ line(p,3);C1PFSetFloat(p,0x3cc,3);
+ memcpy(saved,p,sizeof(p));
+ for(int i=1;i<=5;i++){
+  Test t={3,0,0,i};
+  point=i==3?INT_MAX:4;step=i==4?0:i==5?1:-2;more=7;
+  assert(!C1PGSight(p,origin,&point,&step,query,&t,&more));
+  assert(t.calls==(i<=2)&&more==7&&!memcmp(saved,p,sizeof(p)));
+ }
+ printf("PASS %d route visibility scans, first clear, refinement, cancellation and invalid inputs\n",routes);
+}
 int main(void){
+ scan();
  unsigned char p[C1PF_BYTES],saved[C1PF_BYTES];
  float g[3]={0};
  int keep,count=0;
