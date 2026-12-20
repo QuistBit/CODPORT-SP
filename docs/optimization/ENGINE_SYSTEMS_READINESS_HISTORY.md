@@ -4,6 +4,16 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0690 · [E0692](native-game-runtime/evidence/iteration-0690/README.md)
+
+В ранней встрече Pathfinder противник ложится, поворачивает, встаёт на колено и повторяет выстрелы. Возврат из прерванного перехода дошёл до действия 202. Поиск цели и поворот после остановки ещё открыты. Оценки сохранены.
+
+Затронуты в технической работе — [Actor · создание, привязка и INIT](ENGINE_SYSTEMS_READINESS.md#s-actor), [NPC AI · Think и порядок обработки](ENGINE_SYSTEMS_READINESS.md#s-think), [Сценарная анимация · animscripted и MAIN](ENGINE_SYSTEMS_READINESS.md#s-scripted), [GSC VM · задачи и кадры вызова](ENGINE_SYSTEMS_READINESS.md#s-vm), [GSC · R237, ожидания и продолжение кадра](ENGINE_SYSTEMS_READINESS.md#s-scheduler), [XAnim · банк, дерево и часы](ENGINE_SYSTEMS_READINESS.md#s-xanim), [Клиентская поза и синхронизация анимации](ENGINE_SYSTEMS_READINESS.md#s-pose-client), [GAME · сущности и жизненный цикл уровня](ENGINE_SYSTEMS_READINESS.md#s-game), [CGAME · кадр и построение сцены](ENGINE_SYSTEMS_READINESS.md#s-cgame), [GAME, CGAME, UI · ABI и syscalls](ENGINE_SYSTEMS_READINESS.md#s-abi), [Звук · S_RegisterSound, алиасы и декодирование](ENGINE_SYSTEMS_READINESS.md#s-sound).
+
+**Сверка зависимостей.** Проверены 82 системы, 201 зависимость без циклов и 167 уникальных путей исходников. Проверены единый профиль позы GAME, CGAME и ENGINE, состояние уведомлений на смене позы и передача пути реплики через разборщик команд. Прямой запуск Pathfinder с профилем 86/61 не подтверждает полную цепочку кампании.
+
+Критерии и оценки не изменились.
+
 ## 0689 · [E0691](native-game-runtime/evidence/iteration-0689/README.md)
 
 В Pathfinder подтверждены выстрел из kar98k, нелетальное попадание в игрока, продолжение трассы и работа отдельного потока lookAtTarget. Встреча ещё не завершена. Оценки сохранены.
