@@ -4,6 +4,14 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0682 · [E0684](native-game-runtime/evidence/iteration-0682/README.md)
+
+GAME сохранила активный MAIN при повторном setgoalnode. На 190 тактах бега среднее GAME снизилось с 375,05 до 174,82 мс. Оценки сохранены.
+
+Затронуты в технической работе — [GSC VM · задачи и кадры вызова](ENGINE_SYSTEMS_READINESS.md#s-vm), [Actor · создание, привязка и INIT](ENGINE_SYSTEMS_READINESS.md#s-actor), [NPC AI · Think и порядок обработки](ENGINE_SYSTEMS_READINESS.md#s-think), [Сценарная анимация · animscripted и MAIN](ENGINE_SYSTEMS_READINESS.md#s-scripted), [GSC · R237, ожидания и продолжение кадра](ENGINE_SYSTEMS_READINESS.md#s-scheduler), [XAnim · банк, дерево и часы](ENGINE_SYSTEMS_READINESS.md#s-xanim), [GAME · сущности и жизненный цикл уровня](ENGINE_SYSTEMS_READINESS.md#s-game), [CGAME · кадр и построение сцены](ENGINE_SYSTEMS_READINESS.md#s-cgame), [GAME, CGAME, UI · ABI и syscalls](ENGINE_SYSTEMS_READINESS.md#s-abi).
+
+Критерии и оценки не изменились.
+
 ## 0681 · [E0683](native-game-runtime/evidence/iteration-0681/README.md)
 
 GAME 86 принимает команды действующего потока бега после wait, читает GetEye между шагами анимации и передаёт последующие позы в CGAME. В 34700 мс новое назначение № 3 потеряло связь с графом. Оценки сохранены.

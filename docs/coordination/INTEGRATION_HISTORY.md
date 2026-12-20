@@ -1,5 +1,7 @@
 # История интеграции
 
+**[E0684](../optimization/native-game-runtime/evidence/iteration-0682/README.md)** GAME сохранила активный MAIN при повторном setgoalnode. На 190 тактах бега среднее GAME снизилось с 375,05 до 174,82 мс.
+
 **[E0683](../optimization/native-game-runtime/evidence/iteration-0681/README.md)** GAME 86 принимает команды действующего потока бега после wait, читает GetEye между шагами анимации и передаёт последующие позы в CGAME. В 34700 мс новое назначение № 3 потеряло связь с графом.
 
 **[E0682](../optimization/native-game-runtime/evidence/iteration-0680/README.md)** Для GAME 86 исправлены время и источник GetEye. В Pathfinder обычный run::main получил позу головы, применил четыре направления и зарегистрировал переход. Следующий вызов после wait остановлен в 24950 мс.
