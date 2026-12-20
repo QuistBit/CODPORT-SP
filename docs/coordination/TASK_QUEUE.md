@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0678](../optimization/native-game-runtime/evidence/iteration-0676/README.md)** Сверить исполнение scripted MAIN и передачу активной позы актёра 178.
+
 **[E0677](../optimization/native-game-runtime/evidence/iteration-0675/README.md)** Сверить выбор scripted MAIN, готовность ресурсов и передачу позы при наличии активного клипа.
 
 **[E0676](../optimization/native-game-runtime/evidence/iteration-0674/README.md)** Сверить траекторию к цели 2 и коллизии прохода без изменения размеров игрока.

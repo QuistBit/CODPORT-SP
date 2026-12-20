@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0678](../optimization/native-game-runtime/evidence/iteration-0676/README.md)** Актёр 178 принимает INIT. Вывод позы тела в CGAME не подтверждён.
+
 **[E0677](../optimization/native-game-runtime/evidence/iteration-0675/README.md)** Актёр 178 существует, но без активного клипа тела и пакета позы. Проверить также 536/537.
 
 **[E0676](../optimization/native-game-runtime/evidence/iteration-0674/README.md)** На 85/61 пройдена строка 335. Проверить проход к маяку и повторяемость end.

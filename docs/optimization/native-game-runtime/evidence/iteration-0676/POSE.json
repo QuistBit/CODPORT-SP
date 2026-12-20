@@ -1,0 +1,166 @@
+{
+  "trial": "e0678-pose",
+  "parent": "c569d0cccf482759b6e44a2f2c48b251521f8edf",
+  "src": "4fb496b7e5d05e2329a71088ce17c22296a7f066",
+  "modules": {
+    "WolfSP.exe": {
+      "bytes": 2088448,
+      "sha256": "63b6b340b1c3ef9ee6bd09583204b2f0b3419fded1a417f0dce1b71b8978efc4"
+    },
+    "cgamex86.dll": {
+      "bytes": 1232384,
+      "sha256": "7c14b224bea798417294210f8e88da57690267586614e5b05eb360fc3cad94bc"
+    },
+    "qagamex86.dll": {
+      "bytes": 4550144,
+      "sha256": "9034a240231d29b3c517262a694fd1a169267ef494338205018d8c9ef788a1da"
+    },
+    "uix86.dll": {
+      "bytes": 319488,
+      "sha256": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+    }
+  },
+  "loaded_samples": 7,
+  "observed": [
+    120.679,
+    291.419
+  ],
+  "assets_unchanged": true,
+  "log": {
+    "bytes": 593002,
+    "sha256": "f1fd99583903fd45f849fb45c45c641d7ac9ba41b0deac7d2ae97b4b34a1a48d"
+  },
+  "report": {
+    "bytes": 34123,
+    "sha256": "201a4427599fe35ec18d91f6ccc3608caf0940a41cd46a5afca610123ea76904"
+  },
+  "events": {
+    "bytes": 6286,
+    "sha256": "af95382653c5b679c96d04faa580528f8397e19f324831c1ed734397a3872fb2"
+  },
+  "process": {
+    "exit_code": 0,
+    "owned_child_reaped": true,
+    "terminated": false,
+    "wall_seconds": 298.2779827999766,
+    "user_cpu_seconds": 393.84375,
+    "kernel_cpu_seconds": 13.796875,
+    "cpu_seconds": 407.640625,
+    "peak_working_set_bytes": 824291328,
+    "peak_pagefile_bytes": 1042460672
+  },
+  "commands": {
+    "bytes": 880,
+    "sha256": "94974221a4d58f891413c079862e47b4d9d30863d05134ef21f875a8f678a9f3"
+  },
+  "plans": {
+    "bytes": 628,
+    "sha256": "58a32d6b8aa320ef42787983a2bf74596d245a3a17124dfffeddec33f18a106d"
+  },
+  "input_exits": [
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "submitted": 176,
+  "answered": 176,
+  "released": 58,
+  "unanswered": [],
+  "missing_release": [],
+  "landing": 8150,
+  "poses": [
+    {
+      "seq": 1,
+      "snap": 8950,
+      "cmd": 8868,
+      "xyz": [
+        -973.76,
+        -155.2,
+        -167.97
+      ],
+      "yaw": 29.998
+    },
+    {
+      "seq": 4,
+      "snap": 10700,
+      "cmd": 10631,
+      "xyz": [
+        -973.76,
+        -155.2,
+        -167.97
+      ],
+      "yaw": 14.711
+    },
+    {
+      "seq": 6,
+      "snap": 11700,
+      "cmd": 11647,
+      "xyz": [
+        -853.44,
+        -123.61,
+        -167.97
+      ],
+      "yaw": 14.711
+    },
+    {
+      "seq": 176,
+      "snap": 104000,
+      "cmd": 103959,
+      "xyz": [
+        177.62,
+        3836.95,
+        27.06
+      ],
+      "yaw": 108.018
+    }
+  ],
+  "forward_delta": 124.3979,
+  "triggers": [
+    [
+      283,
+      1,
+      1
+    ],
+    [
+      282,
+      1,
+      1
+    ],
+    [
+      212,
+      1,
+      1
+    ],
+    [
+      176,
+      1,
+      1
+    ],
+    [
+      284,
+      1,
+      2
+    ],
+    [
+      185,
+      6,
+      1
+    ]
+  ],
+  "errors": [],
+  "saves_refused": 3,
+  "fx_refused": 0,
+  "display_release_failed": true,
+  "observations": [
+    "[scene node] index=34 physical=1056 from=-1058.000 4745.000 20.000 to=-1058.000 4745.000 -23.875",
+    "[scene node] index=35 physical=96 from=182.000 1072.000 22.000 to=182.000 1072.000 6.805",
+    "[Foley private] original scripted init returned slot=178 gen=1 ordinal=914 admitted=1 argc=4",
+    "[Foley private] original scripted init returned slot=178 gen=1 ordinal=911 admitted=1 argc=4",
+    "[GSC R86] entity event entity=185 generation=6 name=trigger awakened=1",
+    "[E0330 OBJ] seq=174 index=2 state=4 org=-1391 5255 0",
+    "[E0330 OBJ] seq=175 index=2 state=4 org=-1391 5255 0",
+    "[E0330 OBJ] seq=176 index=2 state=4 org=-1391 5255 0"
+  ]
+}

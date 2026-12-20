@@ -1,5 +1,7 @@
 # Native executable status
 
+**0676/E0678.** [Каталог поз](evidence/iteration-0676/README.md). ENGINE, GAME и CGAME обновлены согласованно, UI сохранён. Проверены ABI 77/59 и 85/61, запуск 85/61 на Mesa.
+
 **E0677.** [NODE](evidence/iteration-0675/NODE.json) проверен на 85/61. Упакован отдельный ZIP на VPS. Обычная 77/59 прошла проверку ABI.
 
 **E0676.** [GAME 77/59](evidence/iteration-0674/GAME.json) прошёл загрузку. Локальный ZIP для ручного просмотра содержит отдельный вариант PHASE 85/61.

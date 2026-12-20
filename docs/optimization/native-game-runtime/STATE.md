@@ -1,5 +1,7 @@
 # Состояние Native Campaign Restoration
 
+**0676/E0678.** [Каталог поз](evidence/iteration-0676/README.md). Добавлены 20 клипов. Видимость актёра 178 не подтверждена. Technical676/count612.
+
 **0675/E0677.** [Проверка положения](evidence/iteration-0675/README.md). Опора шахмат опущена на 43,875 по графу. У актёра 178 после INIT отсутствует пакет позы. Граница прохождения — цель 2. Technical675/count611.
 
 **0674/E0676.** [Проверка Pathfinder](evidence/iteration-0674/README.md). На 85/61 пройдена строка PlayFaceThread:335, получена сумка и открыта цель 2. Путь к маяку пока не подтверждён. Technical674/count610.

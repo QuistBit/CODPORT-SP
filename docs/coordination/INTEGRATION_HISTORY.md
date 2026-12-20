@@ -1,5 +1,7 @@
 # История интеграции
 
+**[E0678](../optimization/native-game-runtime/evidence/iteration-0676/README.md)** Добавлены 20 записей каталога поз. Проверены 283 записи и подбор сумки в Pathfinder.
+
 **[E0677](../optimization/native-game-runtime/evidence/iteration-0675/README.md)** 244e17c2 читает размещённую позицию узла за пределами Training. Проверена опора шахмат в Pathfinder.
 
 **[E0676](../optimization/native-game-runtime/evidence/iteration-0674/README.md)** 3cba5a91 выделяет публикацию строк XAnim. В профиле кампании подтверждён trigger_use 185/6.
