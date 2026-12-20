@@ -96,7 +96,7 @@ typedef struct {
  unsigned sentientIndex;
  struct {int criticalEnteredMs,timer28;} scriptedController;
  struct {int active;uint64_t receipt;} combat;
- struct {int currentTop,currentStack[6];} turretMount;
+ struct {int currentTop,currentStack[6],claimedNode40;} turretMount;
  cod1ActorCriticalState_t critical;
  struct {unsigned char pathWords[C1PF_BYTES];struct {int cell0120;} allocation;} defaults;
  struct {uint64_t frame,goal;int kind,category,source;} mapPath;
@@ -107,6 +107,9 @@ typedef struct {
 static struct { int time; } level;
 static cod1ActorRecord_t cod1Actors[1];
 static struct {struct {unsigned node0040;} rawGoal;} cod1Sentients[1];
+static int ActorCoverBinding(const cod1ActorRecord_t*a){
+ return !a->sentientIndex&&a->turretMount.claimedNode40&&cod1Sentients[0].rawGoal.node0040!=0;
+}
 typedef struct {unsigned actorIndex,sentientIndex;} cod1ActorLease_t;
 typedef struct {int reading,physical;uint64_t receipt;cod1ActorLease_t lease;void*source;} R243StanceGameFrame;
 static int change,local;
@@ -383,6 +386,24 @@ static void validateStop(void){
   C1PFSetShort((unsigned char*)moving.defaults.pathWords,0x380,4);
   C1PFSetShort((unsigned char*)moving.defaults.pathWords,0x382,4);
   assert(ActorMapCombatMoving(&moving)&&ActorMapSelectedPath(&moving));
+  {
+   cod1ActorRecord_t cover=moving;
+   cover.scriptedController.timer28=200;cover.mapPath.source=GSC_MAP_COMBAT;
+   cover.mapPath.category=4;cover.defaults.allocation.cell0120=3;
+   assert(Cod1ActorCriticalAppend(&cover.critical,1,1));cover.critical.stack[0]=1;
+   assert(!ActorMapOrdinaryStack(&cover));
+   cod1Sentients[0].rawGoal.node0040=12;cover.turretMount.claimedNode40=1;
+   assert(ActorMapCoverQueued(&cover)&&ActorMapSelectedPath(&cover));
+   cover.critical.commands[0].state=2;assert(!ActorMapSelectedPath(&cover));
+   cover.critical.command_count=0;cover.turretMount.currentStack[0]=1;
+   cover.scriptedController.timer28=100;cover.defaults.allocation.cell0120=4;
+   cover.mapPath.source=2;cover.mapPath.category=1;
+   assert(ActorMapCoverTravel(&cover)&&ActorMapCombatMoving(&cover)&&ActorMapSelectedPath(&cover));
+   cover.scriptedController.timer28=215;assert(!ActorMapSelectedPath(&cover));
+   cover.scriptedController.timer28=100;cod1Sentients[0].rawGoal.node0040=0;
+   assert(!ActorMapOrdinaryStack(&cover));
+   puts("PASS pending cover, movement, stale claim and wrong base action");
+  }
   assert(Cod1ActorCriticalBegin(&moving.critical,0)==COD1_CRITICAL_READ_LABEL);
   assert(ActorMapSelectedPath(&moving));
   mutated=moving;mutated.scriptedController.timer28=200;assert(!ActorMapSelectedPath(&mutated));

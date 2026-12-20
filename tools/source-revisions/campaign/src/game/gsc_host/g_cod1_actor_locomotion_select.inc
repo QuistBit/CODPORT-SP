@@ -11,20 +11,39 @@ static int ActorMapStopShape(const cod1ActorRecord_t*a){
 static int ActorMapStopped(const cod1ActorRecord_t*a){
  return ActorMapStopShape(a)&&a->mapPath.goal==a->goal.assignment;
 }
+/* A successful interrupt can publish a path during MAIN. The current
+ * animation remains in state 2 until the queued replacement is consumed. */
+static int ActorMapCoverQueued(const cod1ActorRecord_t*a){
+ return a->combat.active&&a->combat.receipt==a->goalGraphReceipt&&ActorCoverBinding(a)&&
+    !a->turretMount.currentTop&&a->turretMount.currentStack[0]==2&&
+    !a->critical.top&&a->critical.stack[0]==1&&a->critical.command_count==1&&
+    a->critical.commands[0].operation==1&&a->critical.commands[0].state==1;
+}
+static int ActorMapCoverTravel(const cod1ActorRecord_t*a){
+ return a->combat.active&&a->turretMount.currentStack[0]==1&&
+   a->scriptedController.timer28==100&&ActorCoverBinding(a);
+}
+static int ActorMapCombatTravel(const cod1ActorRecord_t*a){
+ return a->combat.active&&(a->turretMount.currentStack[0]==2?
+   (a->scriptedController.timer28==215||a->scriptedController.timer28==211):
+   ActorMapCoverTravel(a));
+}
 /* 5B227 selects the ordinary stop source while action 215 and
  * orientation mode 4 still belong to combat. */
 static int ActorMapCombatStopped(const cod1ActorRecord_t*a){
- return a->combat.active&&(a->scriptedController.timer28==215||a->scriptedController.timer28==211)&&
+ return ActorMapCombatTravel(a)&&
    a->defaults.allocation.cell0120==4&&ActorMapStopShape(a);
 }
 static int ActorMapCombatStationary(const cod1ActorRecord_t*a){
  return a->combat.active&&a->mapPath.frame&&a->mapPath.goal&&a->mapPath.goal<=a->goal.assignment&&
    a->mapPath.source==GSC_MAP_COMBAT&&a->mapPath.category==4&&!a->mapPath.kind&&
-   a->defaults.allocation.cell0120==3&&!a->pathGraphReceipt&&
-   !C1PFWord((const unsigned char*)a->defaults.pathWords,0x380);
+   a->defaults.allocation.cell0120==3&&
+   ((!a->pathGraphReceipt&&!C1PFWord((const unsigned char*)a->defaults.pathWords,0x380))||
+    (ActorMapCoverQueued(a)&&a->pathGraphReceipt==a->goalGraphReceipt&&
+     C1PFShort((const unsigned char*)a->defaults.pathWords,0x380)>0));
 }
 static int ActorMapCombatMoving(const cod1ActorRecord_t*a){
- return a->combat.active&&(a->scriptedController.timer28==215||a->scriptedController.timer28==211)&&a->mapPath.frame&&
+ return ActorMapCombatTravel(a)&&a->mapPath.frame&&
    a->mapPath.goal&&a->mapPath.goal==a->goal.assignment&&a->mapPath.source>=1&&a->mapPath.source<=3&&
    a->mapPath.category==1&&!a->mapPath.kind&&a->defaults.allocation.cell0120==4&&
    a->pathGraphReceipt&&a->pathGraphReceipt==a->goalGraphReceipt&&
@@ -60,7 +79,9 @@ static int ActorMapCombatShape(const cod1ActorRecord_t*a){
 static int ActorMapOrdinaryStack(const cod1ActorRecord_t*a){
  const int current=a->turretMount.currentTop,planned=a->critical.top;
  const cod1ActorStateCommand_t*command=a->critical.commands;
- const int base=a->combat.active?2:4;
+ const int base=a->combat.active?(a->turretMount.currentStack[0]==1?1:2):4;
+ if(ActorMapCoverQueued(a))return 1;
+ if(base==1&&!ActorCoverBinding(a))return 0;
  if(a->turretMount.currentStack[0]!=base||a->critical.stack[0]!=base||
     (a->combat.active&&(!a->combat.receipt||a->combat.receipt!=a->goalGraphReceipt)))return 0;
  if(!current&&!planned&&!a->critical.command_count)return 1;
@@ -179,7 +200,7 @@ static int ActorLocomotionSelect(const GscActorControllerRequest*input,GscActorC
       !(o->map.bank.program&&m->resumed4&&m->lastSelectionFrame==input->frame_generation))||m->revision>=UINT64_MAX-2)goto done;
  ActorControllerActualRead(a,&actual);queue=ActorStateQueueKernel(a);
  cb.context=a;cb.invoke=ActorLocomotionState;
- if(!Cod1ActorStateConsume(&actual,&queue,o->now,&cb)||actual.stack[0]!=(a->combat.active?2:4)||
+ if(!Cod1ActorStateConsume(&actual,&queue,o->now,&cb)||actual.stack[0]!=(a->combat.active?(a->turretMount.currentStack[0]==1?1:2):4)||
     (actual.top!=0&&(actual.top!=1||actual.stack[1]!=8)))goto done;
  ActorControllerActualCommit(a,&actual);ActorStateQueueCommit(a,&queue);critical=actual.top==1;
  source=input->locomotion_source;

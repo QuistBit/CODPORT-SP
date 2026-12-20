@@ -252,7 +252,7 @@ typedef struct {
      * no native node/path setter or restore is admitted in this profile. */
     struct { GscEntityRef entityGoal;float position[3];uint32_t node0040,node004c; } rawGoal;
     /* Selected chain and optional destination use one graph incarnation. */
-    uint64_t chainGraph;
+    uint64_t chainGraph,claimGraph;
     uint32_t node0044;
     /* Lifetime-owned nearest node shared with the perception snapshot.
      * Zero is null; nonzero stores one plus the placed physical index. */
@@ -423,6 +423,9 @@ static void ActorThreatRelease(cod1SentientRecord_t *retiring,
 static void ActorRetireSentient( uint32_t index ) {
     cod1SentientRecord_t *s = &cod1Sentients[index];
     unsigned i;
+    if(s->claimGraph&&s->rawGoal.node0040&&
+       !G_Cod1CoverChange(s->claimGraph,s->defaults.team,level.time,s->serial,s->rawGoal.node0040,NULL))
+        G_Printf("[combat claim] retired node release unavailable slot=%u physical=%u\n",index,s->rawGoal.node0040-1);
     /* 73031..73068. Teammates inherit the retiring Sentient's target.
      * Row retirement in 4D9D0 clears its first word, preserving the tail. */
     for(i=0;i<COD1_SENTIENT_CAPACITY;i++){
@@ -627,6 +630,40 @@ static int ActorLeaseValid( const cod1ActorLease_t *lease ) {
     return lease && ActorMapAvailable() && G_Cod1EntitySameAllocation(&lease->entity) &&
            ActorLeaseRecordsValid(lease);
 }
+/* +40 is an owned physical node. The scripted goal and the chain
+ * reference have independent lifetimes and must survive a release. */
+static int ActorCoverBinding(const cod1ActorRecord_t*a){
+    const cod1SentientRecord_t*s;
+    if(a->sentientIndex>=COD1_SENTIENT_CAPACITY)return 0;
+    s=cod1Sentients+a->sentientIndex;
+    return a->serial&&s->serial==a->serial&&ActorRefEqual(&s->owner,&a->owner)&&
+       s->rawGoal.node0040&&s->claimGraph&&s->claimGraph==a->goalGraphReceipt&&
+       a->turretMount.claimedNode40Known&&a->turretMount.claimedNode40;
+}
+static int ActorClaimRead(const cod1ActorLease_t*l,int now,C1AC14Node*out){
+    const cod1SentientRecord_t*s;
+    C1AC14Node n;
+    if(!out||!ActorLeaseValid(l)||l->kind!=COD1_ACTOR_LEASE_ACTOR||
+       !ActorCoverBinding(cod1Actors+l->actorIndex))return 0;
+    s=cod1Sentients+l->sentientIndex;
+    n=G_Cod1CoverOwned(s->claimGraph,s->defaults.team,now,l->serial,s->rawGoal.node0040);
+    if((!C1AC14Valid(&n)&&!C1AC14ReacquireNode(&n))||n.index+1!=s->rawGoal.node0040)return 0;
+    *out=n;return 1;
+}
+static int ActorClaimChange(const cod1ActorLease_t*l,int now,const C1AC14Node*n){
+    cod1ActorRecord_t*a;
+    cod1SentientRecord_t*s;
+    if(!ActorLeaseValid(l)||l->kind!=COD1_ACTOR_LEASE_ACTOR)return 0;
+    a=cod1Actors+l->actorIndex;s=cod1Sentients+l->sentientIndex;
+    if(!a->goalGraphReceipt||!a->turretMount.claimedNode40Known||
+       (s->rawGoal.node0040?!ActorCoverBinding(a):(s->claimGraph||a->turretMount.claimedNode40))||
+       !G_Cod1CoverChange(a->goalGraphReceipt,s->defaults.team,now,l->serial,s->rawGoal.node0040,n))return 0;
+    s->rawGoal.node0040=n?n->index+1:0;
+    s->claimGraph=n?a->goalGraphReceipt:0;
+    a->turretMount.claimedNode40=n!=NULL;
+    return 1;
+}
+
 /* Entity+10C, represented by the one reverse index for Actor and player.
  * A lookup is read only and never manufactures the missing reservation. */
 static int SentientLeaseForEntity(const GscEntityRef*ref,cod1ActorLease_t*lease){
@@ -673,6 +710,11 @@ void G_Cod1SentientGraphReleased(uint64_t receipt){
         if(s->nearestGraphReceipt==receipt){
             s->nearestGraphReceipt=0;s->observation54=0;s->observation58=s->observation59=0;
         }
+        if(s->claimGraph==receipt){
+            if(s->actorIndex<COD1_ACTOR_CAPACITY&&cod1Actors[s->actorIndex].serial==s->serial)
+                cod1Actors[s->actorIndex].turretMount.claimedNode40=0;
+            s->claimGraph=0;s->rawGoal.node0040=0;
+        }
         if(s->chainGraph!=receipt)continue;
         s->chainGraph=0;s->node0044=0;
         if(s->kind==COD1_ACTOR_LEASE_ACTOR)s->rawGoal.node004c=0;
@@ -698,8 +740,7 @@ static const char*SentientChainWrite(const cod1ActorLease_t*lease,C1SentientNode
         return "friendly chain requires a constructed Sentient";
     destination=method && !e->client;
     if(destination){
-        /* No producer currently binds a live 40 claim to the graph's
-         * neighbor counters. Refuse before either store if one appears. */
+        /* A chain reassignment must first resolve any combat claim. */
         if(s->rawGoal.node0040 || (s->rawGoal.node004c && !s->chainGraph))
             return "friendly chain requires a bound node claim";
         if(node.radius!=0){

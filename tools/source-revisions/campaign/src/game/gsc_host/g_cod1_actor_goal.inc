@@ -31,14 +31,15 @@ static int ActorGoalPositionBound(const cod1ActorLease_t *l,C1PostinitPosition *
     GscEntityRef empty={0};
     if(enemy)memset(enemy,0,sizeof(*enemy));
     if (!s->enemyKnown ||
-        memcmp(&s->rawGoal.entityGoal,&empty,sizeof(empty)) || s->rawGoal.node0040 || s->rawGoal.node004c ||
+        memcmp(&s->rawGoal.entityGoal,&empty,sizeof(empty)) || s->rawGoal.node004c ||
+        (s->rawGoal.node0040&&(!enemy||!a->combat.active||!ActorCoverBinding(a))) ||
         memcmp(a->nativeData.entity.origin,g_entities[l->entity.slot].r.currentOrigin,12)) return 0;
     if(memcmp(&s->enemy,&empty,sizeof(empty))&&
        (!enemy||!s->enemy.epoch||!SentientLeaseForEntity(&s->enemy,enemy)||!enemy->serial||
         enemy->sentientIndex==l->sentientIndex||
         (a->turretMount.currentStack[0]!=4&&a->mapPath.contact.serial)))return 0;
     memset(v,0,sizeof(*v));
-    v->enemy=enemy&&enemy->serial;
+    v->enemy=enemy&&enemy->serial;v->node40=s->rawGoal.node0040;
     memcpy(v->position,a->nativeData.entity.origin,12);memcpy(v->goal,s->rawGoal.position,12);
     v->cell20=s->defaults.cell0020;v->radius=s->defaults.goalradius;
     v->path6f4=a->defaults.pathWords[(0x6f4-0x374)/4];

@@ -37,7 +37,7 @@ static int ActorMapStopClear(const cod1ActorLease_t*l,int now){
  int peer;
  unsigned i;
  if((unsigned)COD1_ACTOR_CAPACITY!=C1AS14_ROWS||
-    cod1Sentients[l->sentientIndex].rawGoal.node0040||
+    (cod1Sentients[l->sentientIndex].rawGoal.node0040&&!ActorMapCoverTravel(cod1Actors+l->actorIndex))||
     cod1Actors[l->actorIndex].defaults.allocation.cell0134)return 0;
  pool.owner=l->actorIndex;
  for(i=0;i<C1AS14_ROWS;i++){
@@ -64,7 +64,7 @@ static int ActorMapStopClear(const cod1ActorLease_t*l,int now){
 static int ActorMapCombatGait(const unsigned char*path,const C1AG14Input*in,C1AG14Result*out,int action){
  /* Only goal travel (214/215) stops upon entering the GSC radius.
   * 5AE40 follows an independent sidestep inside that same radius. */
- const int arrived=action!=211&&in->inRange;
+ const int arrived=action!=211&&action!=100&&in->inRange;
  const uint32_t until=C1PFWord(path,0x3d4);
  const uint32_t delta=until-(uint32_t)in->now;
  /* 53500 returned 1 after discarding a stationary path. 572C0 then
@@ -97,7 +97,7 @@ static int ActorMapChoosePath(const cod1ActorLease_t*l,cod1ActorRecord_t*a,int n
  v.nonzero11d0=a->mapPath.contact.serial!=0;
  /* 5AEFE calls 53500 with argument zero. This uses the fixed
   * 30-unit separation before the common speed comparison. */
- v.interval=a->combat.active&&a->scriptedController.timer28==211?30.f:a->defaults.allocation.interval;
+ v.interval=a->combat.active&&(a->scriptedController.timer28==211||a->scriptedController.timer28==100)?30.f:a->defaults.allocation.interval;
  memcpy(v.origin,g_entities[l->entity.slot].r.currentOrigin,sizeof(v.origin));
  memcpy(v.delta,a->defaults.lifeWords+(0x298-0x26c)/4,sizeof(v.delta));
  v.mask=a->defaults.lifeWords[(0x2d0-0x26c)/4];
@@ -240,7 +240,11 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
  /* Consume the real transition before choosing the state to visit.
   * A GSC goal change can coincide with the exit from the stop blend. */
  stage=12;
- if(!run&&a->critical.command_count&&!ActorMapConsumeState(a,q->now,0))goto done;
+ if(!run&&a->critical.command_count){
+  if(ActorMapCoverQueued(a)){
+   if(!ActorMapConsumeCover(l,q->now))goto done;
+  }else if(!ActorMapConsumeState(a,q->now,0))goto done;
+ }
  if(!run&&a->turretMount.currentTop){
   int limit=ActorMapCriticalLimit(q->now,m->criticalEnteredMs);
   if(limit<0)goto done;
@@ -433,7 +437,10 @@ static int ActorMapCombatInterrupt(C1ActorMapCommand*m){
  stage=6;
  if(!ActorMapPathOwner(operation)||!ActorLeaseValid(&target)||
     !ActorRefEqual(&t->enemy,&target.entity)||!ActorMapRouteGoal(l,a))goto done;
- if(C1PFShort(p,0x380)<=0){
+ if(engagement.choice.kind){
+  stage=7;
+  if(!ActorMapTakeCover(&engagement,1))goto done;
+ }else if(C1PFShort(p,0x380)<=0){
   if(!ActorInterruptRestore(p,saved))goto done;
   a->pathGraphReceipt=graph;
  }

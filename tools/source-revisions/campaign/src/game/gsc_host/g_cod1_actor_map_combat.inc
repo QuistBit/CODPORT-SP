@@ -8,6 +8,7 @@ typedef struct {
  C1MapPathOperation*operation;
  GscSession*session;
  uint64_t id;
+ C1AC14Node choice;
 } C1MapEngagement;
 C1EnemyNodeResult G_Cod1CoverNeighborhood(uint64_t,int,int,const C1SentientPosition*,
  const C1AC14Node*,C1NRTrace,void*);
@@ -264,11 +265,73 @@ static int ActorMapCoverAttempt(C1MapEngagement*c,const cod1ActorLease_t*target,
   int pass;
   if(!ActorCoverNeighborhood(c,target,n,&pass))return 0;
   if(pass&&!ActorCoverTravel(c,target,n,&pass))return 0;
-  /* A usable path must be followed by the physical claim operation. */
-  if(pass)return 0;
+  if(pass){c->choice=*n;return 1;}
  }
  if(!G_Cod1CoverInvalid(a->goalGraphReceipt,team,c->now,c->owner->serial,n))return 0;
  --a->nativeThreatCount7c8;
+ return 1;
+}
+/* 58A40 uses the full displacement and a strict three-unit radius. */
+static int ActorMapAtCover(const float*origin,const C1AC14Node*n){
+ const double x=(double)origin[0]-n->position[0],y=(double)origin[1]-n->position[1];
+ const double z=(double)origin[2]-n->position[2];
+ return ((z*z+y*y)+x*x)<9;
+}
+static int ActorMapCoverPath(const cod1ActorRecord_t*a,const float*origin,const C1AC14Node*n){
+ const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
+ return a->pathGraphReceipt==a->goalGraphReceipt&&C1PFData(p,origin)&&
+   C1PFFloat(p,0x38c)==n->position[0]&&C1PFFloat(p,0x390)==n->position[1]&&
+   C1PFFloat(p,0x394)==n->position[2];
+}
+static int ActorMapTakeCover(C1MapEngagement*c,int queueChange){
+ cod1ActorRecord_t*a=c->actor;
+ const C1AC14Node*n=&c->choice;
+ const float*origin=g_entities[c->owner->entity.slot].r.currentOrigin;
+ cod1ActorCriticalState_t queue=ActorStateQueueKernel(a);
+ if(!C1AC14Valid(n)||!C1AC14Position(origin)||c->now>INT_MAX-550||
+    (!ActorMapAtCover(origin,n)&&!ActorMapCoverPath(a,origin,n)))return 0;
+ if(queueChange){
+  if(!a->combat.active||a->turretMount.currentTop||a->turretMount.currentStack[0]!=2||
+     queue.command_count||queue.top||queue.stack[0]!=2||!Cod1ActorCriticalAppend(&queue,1,1))return 0;
+  queue.stack[0]=1;
+ }
+ if(!ActorClaimChange(c->owner,c->now,n))return 0;
+ a->nativeThreatCount7c8=0;
+ if(queueChange)ActorStateQueueCommit(a,&queue);
+ if(g_debugMove.integer>1)
+  G_Printf("[combat claim] owner=%u tick=%d node=%u queued=%d path=%d\n",
+   c->owner->entity.slot,c->now,n->index,queueChange,C1PFShort((const unsigned char*)a->defaults.pathWords,0x380));
+ return 1;
+}
+static void ActorMapCombatTimer(cod1ActorScriptedController_t*,int,int);
+/* 5A2E0 keeps a physical cover claim when leaving 2 for 1. 58A90
+ * reuses the current route only if its exact endpoint is that node. */
+static int ActorMapCoverEnter(void*ctx,int phase,int state,int related,int*out){
+ C1MapEngagement*c=ctx;
+ cod1ActorRecord_t*a=c->actor;
+ const float*origin=g_entities[c->owner->entity.slot].r.currentOrigin;
+ C1AC14Node n;
+ if(!out||!a->combat.active||!ActorClaimRead(c->owner,c->now,&n)||!C1AC14Valid(&n)||
+    !ActorRefEqual(&c->member->enemy,&a->combat.enemy))return 0;
+ *out=0;
+ if(phase==COD1_ACTOR_STATE_EXIT&&state==2&&related==1)return 1;
+ if(phase!=COD1_ACTOR_STATE_ENTER||state!=1||related!=2||c->now>INT_MAX-550)return 0;
+ if(ActorMapAtCover(origin,&n)||!ActorMapCoverPath(a,origin,&n))return 0;
+ ActorMapCombatTimer(&a->scriptedController,c->now,100);
+ return 1;
+}
+static int ActorMapConsumeCover(const cod1ActorLease_t*l,int now){
+ cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
+ C1MapEngagement c={l,a,cod1Sentients+l->sentientIndex,now};
+ cod1ActorActualState_t actual;
+ cod1ActorCriticalState_t queue=ActorStateQueueKernel(a);
+ cod1ActorStateCallbacks_t callbacks={&c,ActorMapCoverEnter};
+ if(!ActorMapCoverQueued(a)||a->scriptedController.revision==UINT64_MAX)return 0;
+ ActorControllerActualRead(a,&actual);
+ if(!Cod1ActorStateConsume(&actual,&queue,now,&callbacks)||actual.top||actual.stack[0]!=1||
+    queue.top||queue.command_count||queue.stack[0]!=1)return 0;
+ ActorControllerActualCommit(a,&actual);ActorStateQueueCommit(a,&queue);
+ ++a->scriptedController.revision;
  return 1;
 }
 static int ActorMapEnterCombat(void*ctx,int phase,int state,int related,int*out){
@@ -277,13 +340,17 @@ static int ActorMapEnterCombat(void*ctx,int phase,int state,int related,int*out)
  cod1ActorScriptedController_t*m=&a->scriptedController;
  cod1ActorLease_t enemy;
  float value;
+ if(state==1)return ActorMapCoverEnter(ctx,phase,state,related,out);
  if(!out||c->member->rawGoal.node0040)return 0;
  *out=0;
  if(phase==COD1_ACTOR_STATE_EXIT&&state==4&&related==2)return 1;
  if(phase!=COD1_ACTOR_STATE_ENTER||state!=2||related!=4||a->combat.active||
     !ActorMapCombatTarget(c,a->defaults.allocation.defaultsightlatency,&enemy,&value)||
     !ActorMapCoverAttempt(c,&enemy,1)||c->now>INT_MAX-550)return 0;
- m->timer28=value>0?200:202;m->timer2c=c->now+50;m->timer34=c->now+550;
+ if(c->choice.kind){
+  if(!ActorMapTakeCover(c,0))return 0;
+  *out=1;
+ }else ActorMapCombatTimer(m,c->now,value>0?200:202);
  a->combat.active=1;a->combat.enemy=enemy.entity;
  return 1;
 }
@@ -329,6 +396,40 @@ static int ActorMapFinishSearch(C1MapEngagement*c,const cod1ActorLease_t*enemy){
  a->mapPath.source=GSC_MAP_REACQUIRE;a->mapPath.category=7;a->mapPath.kind=0;
  return 1;
 }
+/* 59080 -> 58F00. Cover travel uses 53500 with the same fixed
+ * separation as pursuit, independent of the script destination. */
+static int ActorMapCoverThink(C1MapEngagement*c){
+ cod1ActorRecord_t*a=c->actor;
+ cod1ActorScriptedController_t*m=&a->scriptedController;
+ const cod1ActorLease_t*l=c->owner;
+ const float*origin=g_entities[l->entity.slot].r.currentOrigin;
+ const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
+ C1AC14Node n={0};
+ cod1ActorLease_t target;
+ Cod1ObservationTarget empty={0};
+ int stage=1;
+ if(!a->turretMount.blocker1164Known||a->turretMount.blocker1164||
+    !ActorMapOrdinaryStack(a)||!ActorRefEqual(&a->combat.enemy,&c->member->enemy)||
+    !SentientLeaseForEntity(&c->member->enemy,&target)||target.sentientIndex==l->sentientIndex||
+    !ActorClaimRead(l,c->now,&n)||!C1AC14Valid(&n)||!C1AC14Position(origin)||
+    memcmp(&a->avoidance778,&empty,sizeof(empty))||m->timer28!=100)goto fail;
+ stage=2;
+ if(!C1PFShort(p,0x380)||!ActorMapCoverPath(a,origin,&n))goto fail;
+ stage=3;
+ if(c->now-m->base_entered_ms>=2500&&!ActorMapAtCover(origin,&n))goto fail;
+ stage=4;
+ a->defaults.allocation.cell0120=4;
+ if(!ActorMapChoosePath(l,a,c->now,c->operation->frame.request.generation))goto fail;
+ if(g_debugMove.integer>1)
+  G_Printf("[cover travel] owner=%u tick=%d node=%u action=%d path=%d source=%d\n",
+   l->entity.slot,c->now,n.index,m->timer28,C1PFShort(p,0x380),a->mapPath.source);
+ return 1;
+fail:
+ G_Printf("[cover held] owner=%u tick=%d stage=%d node=%u action=%d path=%d at=%.2f %.2f %.2f goal=%.2f %.2f %.2f\n",
+  l->entity.slot,c->now,stage,n.index,m->timer28,C1PFShort(p,0x380),
+  origin[0],origin[1],origin[2],n.position[0],n.position[1],n.position[2]);
+ return 0;
+}
 static int ActorMapCombatStep(GscSession*s,uint64_t id,C1MapPathOperation*operation,char*error,size_t cap){
  const cod1ActorLease_t*l=&operation->frame.clock.owner.lease;
  cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
@@ -353,14 +454,16 @@ static int ActorMapCombatStep(GscSession*s,uint64_t id,C1MapPathOperation*operat
   stage=2;
   if(actual.stack[0]!=4||queue.stack[0]!=4||!Cod1ActorCriticalAppend(&queue,1,2))goto fail;
   queue.stack[0]=2;
-  if(!Cod1ActorStateConsume(&actual,&queue,now,&callbacks)||actual.top||actual.stack[0]!=2||
-     !a->combat.active||queue.top||queue.command_count||queue.stack[0]!=2)goto fail;
+  if(!Cod1ActorStateConsume(&actual,&queue,now,&callbacks)||actual.top||
+     actual.stack[0]!=(c.choice.kind?1:2)||!a->combat.active||
+     queue.top||queue.command_count||queue.stack[0]!=actual.stack[0])goto fail;
   ActorControllerActualCommit(a,&actual);ActorStateQueueCommit(a,&queue);
   ++m->revision;
   stage=3;
   /* The second dispatch performs perception again in the same tick. */
   if(!ActorMapPathObserve(operation,error,cap))goto fail;
  }
+ if(a->turretMount.currentStack[0]==1)return ActorMapCoverThink(&c);
  stage=4;
  if(!ActorRefEqual(&a->combat.enemy,&t->enemy)||a->combat.receipt!=a->goalGraphReceipt||
     !ActorMapOrdinaryStack(a)||(m->timer28!=200&&(m->timer28<202||m->timer28>211)&&
@@ -477,6 +580,11 @@ static int ActorMapCombatStep(GscSession*s,uint64_t id,C1MapPathOperation*operat
  a->mapPath.frame=operation->frame.request.generation;
  a->mapPath.source=GSC_MAP_COMBAT;a->mapPath.category=4;a->mapPath.kind=0;
  if(visible>0&&!ActorMapCoverAttempt(&c,&enemy,0))goto fail;
+ if(c.choice.kind){
+  stage=15;
+  if(!ActorMapTakeCover(&c,1)||!ActorMapConsumeCover(l,now))goto fail;
+  return ActorMapCoverThink(&c);
+ }
  if(g_debugMove.integer>1&&m->currentSource!=GSC_MAP_COMBAT)
   G_Printf("[combat] owner=%u tick=%d enemy=%u state=2 action=%d since=%d next=%d deadline=%d remaining=%u\n",
    l->entity.slot,now,enemy.entity.slot,m->timer28,m->base_entered_ms,m->timer2c,m->timer34,a->nativeThreatCount7c8);
