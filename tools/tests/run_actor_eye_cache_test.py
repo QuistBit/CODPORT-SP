@@ -32,6 +32,38 @@ def build(d,resources,asan):
             command=['/Od'if s=='/O2'else s for s in command];command[1:1]=['/fsanitize=address','/Zi']
     original=fixture.read_text();assert original.count(old_main)==1
     adapted,read_adapter=adapt_pose(d,original,resources)
+    if resources:
+        # Keep the frozen SET parent intact. Complete only the head fixture.
+        generic=(HOST/'g_cod1_actor_generic_host.inc').read_text()
+        look=(HOST/'g_cod1_actor_look_host.inc').read_text()
+        aim=HOST/'g_cod1_actor_aim_at_pos.inc'
+        adaptation['aim']=pin(aim)
+        assert 'ActorLookTagWorld(c,"TAG_EYE",eye,angles)' in abi.function(aim.read_text(),'static int ActorAimAtPos(')
+        assert 'ActorLookTagWorld(&c,"TAG_EYE",m.eye,angles)' in abi.function(look,'int G_Cod1ActorLookFrame(')
+        assert 'ActorLookTagMatrix(&c,"BIP01 HEAD",matrix)' in abi.function(look,'static int ActorEyeInvoke(')
+        names=('ActorLookNodeCommandProposal','ActorLookCommandPreservesNamed')
+        # Core precedes the fixture's refusing definition in the non-standalone include.
+        closure, = (line for line in generic.splitlines() if line.startswith('static int ActorFaceFrameClosure('))
+        assert closure=='static int ActorFaceFrameClosure(const C1GARecord*);'
+        declarations,bodies=closure+'\n',''
+        for n in names:
+            sig='static int '+n+'('
+            assert generic.count(sig)==look.count(sig)==1
+            declarations+=sig+generic.split(sig,1)[1].split(';',1)[0]+';\n'
+            bodies+=abi.function(look,sig)
+        parent=(d/'eye_face_setanim.inc').read_text()
+        marker='#define ActorGenericTransactionCore SAOriginalCore'
+        assert parent.count(marker)==1 and not any(n in parent for n in names)
+        child=parent.replace(marker,declarations+marker)
+        assert child.replace(declarations+marker,marker)==parent
+        (d/'eye_head_setanim.inc').write_text(child)
+        (d/'eye_head_guards.inc').write_text(bodies)
+        adaptation['generic']=pin(HOST/'g_cod1_actor_generic_host.inc')
+        for a,b in (('#include "eye_face_setanim.inc"','#include "eye_head_setanim.inc"'),
+                    ('#include "look_functions.inc"','#include "look_functions.inc"\n#include "eye_head_guards.inc"')):
+            assert adapted.count(a)==1
+            adapted=adapted.replace(a,b)
+            read_adapter['fixture_edits'].append([a,b])
     for before,after in reversed(read_adapter['fixture_edits']):adapted=adapted.replace(after,before,1)
     assert adapted==original
     text=original.replace(old_main,new_main);assert text.replace(new_main,old_main)==original
@@ -63,7 +95,9 @@ def main():
             step=measure([str(exe)],d,'run',windows_api());report['steps'].append(step)
         assert step['exit_code']==0 and not Path(step['stderr']).read_bytes()
         output=Path(step['stdout']).read_text()
-        if a.resources:assert re.search(r'EYE_HEAD_RESOURCE_RESULT cases=17 original_models=4 original_clips=47 bones=104 tracked_live=0\s*$',output)
+        if a.resources:
+            assert output.splitlines().count('EYE_SOURCE_PAIR backends=2 ordinal=2041 direct_tag=77 head_cold=2 head_warm=2 tag_world=2')==1
+            assert re.search(r'EYE_HEAD_RESOURCE_RESULT cases=17 original_models=4 original_clips=47 bones=104 tracked_live=0\s*$',output)
         else:assert 'functional_cases=834 'in output and re.search(r'EYE_CACHE_RESULT cases=41 inherited_cases=834 retained_allocations=0\s*$',output)
         report.update(status='passed',output=output,binary=pin(exe),dependencies=json.loads((d/'final-dependencies.json').read_text(encoding='utf-8-sig')),generated=[pin(q)for q in sorted(d.glob('*.inc'))])
         print(output.splitlines()[-1])

@@ -24,6 +24,32 @@ ROOT,HOST=base.ROOT,base.HOST
 def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def observe_dense(before,old,new):
+    # A previous-row node command jumps to currentFence. The ordinary
+    # mutation first drops command. Count only predicates actually reached.
+    early=('  if(!ActorFaceFrameCanMutate(&stage,0,0)||!mutate(&stage,user)||\n'
+           '     '+old+'||\n     !ActorGenericActiveAssets(&stage,0,0,map,NULL,epoch,NULL)||')
+    late=(' mutationOk=mutate(&stage,user);\n cod1GenericOperation.command=NULL;\n'
+          ' if(!mutationOk||'+old+'){')
+    if before.count('C1AGT14_Valid')!=2 or 'LookObservedDenseValid' in before:
+        raise ValueError('Dense validation inventory changed')
+    anchors=('if(lookState&&stage.tick<now&&ActorFaceClockSelected(lease.actorIndex)){\n'
+             '  if(!ActorFaceFrameCanMutate(&stage,0,0)||!mutate(&stage,user))goto done;\n  goto currentFence;',
+             'if(!ActorPhaseCommandBegin(old,now,&phaseOwner))goto done;',early,
+             '(lookNodes&&!ActorLookCommandPreservesNamed(old,&stage)))goto done;\n  goto currentFence;',
+             late,'if(!ActorGenericActiveAssets(&stage,faceRequested,haveMG,map,mgBefore,epoch,NULL)){',
+             '\ncurrentFence:\n')
+    end=0
+    for part in anchors:
+        if before.count(part)!=1 or before.index(part)<end:
+            raise ValueError('Dense validation site or order changed')
+        end=before.index(part)+len(part)
+    after=before.replace(old,new)
+    if after.count(new)!=2 or after.replace(new,old)!=before:
+        raise ValueError('Dense validation observer reverse proof failed')
+    return after
+
+
 def build_command(directory,timing=False,asan=False):
     d=Path(directory).resolve();command=base.build_command(d,timing=timing,asan=asan)
     source=ROOT/'tools/tests/actor_look_state_test.c';fixture=ROOT/'tools/tests/actor_setanim_transaction_test.c';raw=fixture.read_text(encoding='utf-8')
@@ -58,9 +84,7 @@ static int LookObservedDenseValid(const c1agt14Definition_t*d,const c1atl14Node_
     if stripped_scaffold!=raw:raise ValueError('Final scaffold reverse proof is not exact E15 fixture')
     (d/'look_setanim_fixture.inc').write_text(scaffold,encoding='utf-8')
     core=d/'setanim_ActorGenericTransactionCore.inc';before=core.read_text(encoding='utf-8');old='!C1AGT14_Valid(cod1GenericDefinitions,stage.nodes,C1GA_COUNT)';new=old.replace('C1AGT14_Valid','LookObservedDenseValid')
-    if before.count(old)!=1:raise ValueError('Actual dense validation anchor changed')
-    after=before.replace(old,new)
-    if after.replace(new,old)!=before:raise ValueError('Dense validation observer reverse proof failed')
+    after=observe_dense(before,old,new)
     core.write_text(after,encoding='utf-8')
     path=HOST/'g_cod1_actor_look_host.inc';look=path.read_text(encoding='utf-8')
     binding=base.base.function(look,'static int ActorLookBinding(');apply=base.base.function(look,'static int ActorLookApply(')
