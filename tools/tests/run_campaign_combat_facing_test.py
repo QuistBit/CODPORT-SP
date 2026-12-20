@@ -18,6 +18,7 @@ static float ActorFloatFromBits(uint32_t x){float y;memcpy(&y,&x,4);return y;}
 #include "bg_cod1_actor_body_turn14.h"
 #include "cod1_actor_root_interval14.h"
 #include "bg_cod1_path_follow.h"
+#include "bg_cod1_actor_gait14.h"
 /* pure functions */
 static void target_age(void){
  unsigned char path[C1PF_BYTES]={0};
@@ -57,7 +58,32 @@ static void turn_modes(void){
 }
 
 static int degree(float ang){return (int)(ang*65536./360.+.5);}
+static void combat_path(void){
+ C1AG14Input in={0};
+ C1AG14Result out={0};
+ unsigned char path[C1PF_BYTES]={0};
+ int i,j,n=0;
+ uint32_t times[]={250,35050,INT32_MAX-50};
+ for(i=0;i<3;i++)for(j=-400;j<=400;j++){
+  in.now=times[i];
+  for(int k=0;k<=2;k++){
+   uint32_t until=times[i]+j;
+   in.classified=k;
+   C1PFSetWord(path,0x3d4,until);
+   assert(ActorMapCombatGait(path,&in,&out)==(k!=1));
+   if(k==1)continue;
+   assert(out.cell0120==4&&out.category==1&&!out.cell0269);
+   assert(out.action==(until&&j<200?C1AG14_STOP:k?C1AG14_WALK:C1AG14_RUN));
+   ++n;
+  }
+ }
+ in.nonzero11d0=1;assert(!ActorMapCombatGait(path,&in,&out));in.nonzero11d0=0;
+ in.inRange=1;assert(!ActorMapCombatGait(path,&in,&out));in.inRange=0;
+ in.stationaryComplete=1;assert(!ActorMapCombatGait(path,&in,&out));
+ printf("PASS combat deadline decisions %d\n",n);
+}
 int main(void){
+ combat_path();
  float a[]={-2,0,350},b[]={2,0,0},p[]={0,3,-90},q[]={0,-3,850};
  float keep[]={30,42,42},from[]={0,0,0},to[]={0,1,1};
  int count=0;
@@ -98,10 +124,13 @@ def main():
     step = (ROOT / "src/game/gsc_host/g_cod1_actor_path_step.inc").read_text(encoding="utf-8")
     index = step.index("static int ActorMapDirectFacing(")
     function_for_path = step[index:step.index("\n}", index) + 2]
+    route = (ROOT / "src/game/gsc_host/g_cod1_actor_map_route.inc").read_text(encoding="utf-8")
+    start = route.index("static int ActorMapCombatGait(")
+    gait = route[start:route.index("\n}", start) + 2]
     code = CHECK.replace("/* pure functions */", "\n".join((
         function("g_cod1_actor_registry.inc", "int ActorQuantizeAngle"),
         movement[a:b],
-        function_for_path,
+        function_for_path, gait,
         function("g_cod1_actor_may_move.inc", "double ActorMoveSide"),
         function("g_cod1_actor_may_move.inc", "int ActorMoveCross"))))
     with tempfile.TemporaryDirectory() as work:

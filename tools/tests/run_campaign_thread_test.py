@@ -18,7 +18,8 @@ typedef struct { uint64_t epoch; unsigned slot,generation; } Ref;
 typedef Ref GscEntityRef;
 typedef struct {
  uint64_t serial,map_path_main;
- int status,depth,context_retired;
+ int status,depth,context_retired,kill,endon_count,r237_enqueued,wake_ms;
+ uint64_t r237_insertion,r243_time_root_incarnation;
  unsigned retained_owner_refs,host_entry_pins;
  struct {int kind; Ref entity;} initial_self;
  struct {uint64_t serial;Ref owner;int(*current)(void);} certificate;
@@ -56,7 +57,7 @@ static int valid(void){return 1;}
 /* Keep a distinct target even with MSVC identical COMDAT folding. */
 static int other(void){return 0;}
 static int state_ref_equal(const Ref*a,const Ref*b){return !memcmp(a,b,sizeof(*b));}
-static const Task*task_at(const GscRuntime*r,int i){assert(i>=0&&i<3);return r->actors[i];}
+static Task*task_at(const GscRuntime*r,int i){assert(i>=0&&i<3);return r->actors[i];}
 static int task_member(const GscRuntime*r,const Task*t){
  return t==r->actors[0]||t==r->actors[1]||t==r->actors[2];
 }
@@ -71,6 +72,10 @@ typedef struct {
 } R243MainCapture;
 static int r243_main_task_owned(const GscRuntime*r,const Task*t,uint64_t serial){
  return t&&task_member(r,t)&&serial&&serial==t->serial&&t->retained_owner_refs;
+}
+static int endon_matches_owner(const GscRuntime*r,const Task*t,const Ref*owner,const char*event,unsigned object){
+ return r&&t->kill&&t->endon_count&&state_ref_equal(owner,&t->initial_self.entity)&&
+  !strcmp(event,"killanimscript")&&!object;
 }
 /* checks */
 static int mutations;
@@ -126,6 +131,34 @@ static void resumed(Task parent,Task child){
  parent.status=TASK_DEAD;parent.depth=0;r.task_count=3;
  assert(CALL&&r243_map_returned_main(&r,&parent,5));
  assert(!r243_map_returned_main(&r,&parent,4));
+ {
+  Task waiter=child,otherChild=child;
+  R243MapEndon endons[2];
+  otherChild.serial=103;otherChild.status=TASK_SLEEP;
+  r.actors[2]=&otherChild;
+  child.endon_count=child.kill=1;
+  child.r237_enqueued=1;child.r237_insertion=3;child.wake_ms=177;
+  child.r243_time_root_incarnation=5;
+  assert(r243_map_collect_endons(&r,&parent,&q.entity,NULL,0)==1);
+  otherChild.endon_count=otherChild.kill=1;
+  assert(!r243_map_collect_endons(&r,&parent,&q.entity,endons,1));
+  otherChild.host_entry_pins=1;assert(!r243_map_collect_endons(&r,&parent,&q.entity,NULL,0));
+  otherChild.host_entry_pins=0;otherChild.map_path_main++;
+  assert(r243_map_collect_endons(&r,&parent,&q.entity,NULL,0)==1);
+  otherChild.map_path_main--;otherChild.certificate.current=other;
+  assert(!r243_map_collect_endons(&r,&parent,&q.entity,NULL,0));
+  otherChild.certificate.current=child.certificate.current;
+  assert(r243_map_collect_endons(&r,&parent,&q.entity,endons,2)==2);
+  assert(!r243_map_endons_retired(&r,endons,2));
+  child.status=otherChild.status=TASK_DEAD;
+  child.context_retired=otherChild.context_retired=1;
+  child.endon_count=otherChild.endon_count=child.depth=otherChild.depth=0;
+  assert(r243_map_endons_retired(&r,endons,2));
+  child.wake_ms++;assert(!r243_map_endons_retired(&r,endons,2));child.wake_ms--;
+  otherChild.serial++;assert(!r243_map_endons_retired(&r,endons,2));
+  r.actors[2]=NULL;child=waiter;
+  puts("PASS returned MAIN children, shared kill, retained queue and reused slots");
+ }
  REJECT(parent.depth,1);REJECT(parent.context_retired,1);REJECT(parent.host_entry_pins,1);
  REJECT(child.depth,0);REJECT(child.serial,parent.serial);REJECT(child.map_path_main,9);
  REJECT(child.context_retired,1);REJECT(child.map_certificate.receipt,17);
@@ -247,7 +280,10 @@ def main():
     returned = read_function(path, "static int r243_map_returned_main(")
     transfer = read_function(path.with_name("gsc_vm_map_step.inc"), "static int r243_map_transferred_main(")
     drain = read_function(path, "static int r243_map_drain_command(")
-    fixture = FIXTURE.replace("/* checks */", "\n".join((source, binding, running, family, returned, transfer, drain, resume_owner, resumed)))
+    controller = (CAMPAIGN / "gsc_vm_r243_controller_driver.inc").read_text(encoding="utf-8")
+    start = controller.index("/* A returned MAIN has no continuation.")
+    kill = controller[start:controller.index("static int r243_replace_main(", start)]
+    fixture = FIXTURE.replace("/* checks */", "\n".join((source, binding, running, family, returned, transfer, drain, resume_owner, resumed, kill)))
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)

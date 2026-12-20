@@ -261,6 +261,46 @@ typedef struct {
  int next,busy,failed;
 } R243MainReplacement;
 
+/* A returned MAIN has no continuation. Its live descendants can still
+ * own killanimscript endons. Remember each actual recipient before the
+ * notify and verify the corresponding retirement without waking the root. */
+typedef struct {
+ Task*task;
+ uint64_t serial,insertion,stamp;
+ int queued,wake;
+} R243MapEndon;
+static int r243_map_collect_endons(GscRuntime*r,const Task*root,const GscEntityRef*owner,
+ R243MapEndon*saved,int capacity){
+ int i,count=0;
+ for(i=0;i<r->task_count;i++){
+  Task*t=task_at(r,i);
+  if(!t||t==root||t->status==TASK_DEAD||t->map_path_main!=root->serial||
+     !endon_matches_owner(r,t,owner,"killanimscript",0))continue;
+  if(!r243_map_family_member(root,t)||t->host_entry_pins||!t->serial)return 0;
+  if(saved){
+   R243MapEndon*entry;
+   if(count>=capacity)return 0;
+   entry=saved+count;entry->task=t;entry->serial=t->serial;
+   entry->insertion=t->r237_insertion;entry->stamp=t->r243_time_root_incarnation;
+   entry->queued=t->r237_enqueued;entry->wake=t->wake_ms;
+  }
+  ++count;
+ }
+ return count;
+}
+static int r243_map_endons_retired(const GscRuntime*r,const R243MapEndon*saved,int count){
+ int i;
+ if(!saved||count<=0)return 0;
+ for(i=0;i<count;i++){
+  const R243MapEndon*entry=saved+i;
+  const Task*t=entry->task;
+  if(!task_member(r,t)||t->serial!=entry->serial||t->status!=TASK_DEAD||
+     !t->context_retired||t->depth||t->endon_count||t->retained_owner_refs||t->host_entry_pins||
+     t->r237_enqueued!=entry->queued||t->wake_ms!=entry->wake||
+     t->r237_insertion!=entry->insertion||t->r243_time_root_incarnation!=entry->stamp)return 0;
+ }
+ return 1;
+}
 static int r243_replace_main(void *context,int phase,uint64_t selection,int (*fence)(void*),void *game){
  R243MainReplacement *x=context;
  R243ControllerLease *l;
@@ -268,6 +308,8 @@ static int r243_replace_main(void *context,int phase,uint64_t selection,int (*fe
  GscRuntime *r;
  Task *t;
  int matched,ok=0,kill_endon=0,j,queued,wake;uint64_t insertion,stamp;
+ int children=0;
+ R243MapEndon*saved=NULL;
  if(!x)return 0;
  if(x->busy||x->failed||phase!=x->next||phase<0||phase>1||!fence){x->failed=1;return 0;}
  x->busy=1;l=x->lease;r=l->r;o=x->owner;
@@ -280,7 +322,14 @@ static int r243_replace_main(void *context,int phase,uint64_t selection,int (*fe
  /* Initial stop owns an endon, whereas scripted MAIN owns an ordinary
   * waiter. Both are real native57080 recipients; the runtime gate is not a
   * task-status test. Keep unsupported receiver domains closed. */
- if(o->initial_stop||o->ordinary_source){
+ if(o->ordinary_source&&!o->initial_stop&&t->status==TASK_DEAD){
+  if(!r243_map_returned_main(r,t,o->ordinary_source)||
+     !(children=r243_map_collect_endons(r,t,&l->q.entity,NULL,0)))goto done;
+  if(phase==1){
+   saved=calloc((size_t)children,sizeof(*saved));
+   if(!saved||r243_map_collect_endons(r,t,&l->q.entity,saved,children)!=children)goto done;
+  }
+ }else if(o->initial_stop||o->ordinary_source){
   if((o->initial_stop&&o->selection)||t->status==TASK_DEAD||t->context_retired)goto done;
   for(j=0;j<t->endon_count;j++)if(t->endon[j].scope==EVENT_ENTITY&&
      state_ref_equal(&t->endon[j].owner,&l->q.entity)&&!strcmp(t->endon[j].event,"killanimscript"))kill_endon++;
@@ -295,7 +344,11 @@ static int r243_replace_main(void *context,int phase,uint64_t selection,int (*fe
   if(matched<0||r->error[0]||x->failed||!r243_controller_scope(l)||!fence(game)||
      x->failed||memcmp(o,&x->seal,sizeof(*o))||!r243_main_task_owned(r,t,x->seal.task_serial)||
      t->retained_owner_refs!=1||r237_bucket(r)!=l->now)goto done;
-  if(kill_endon){
+  if(children){
+   if(t->status!=TASK_DEAD||t->context_retired||t->depth||t->host_entry_pins||
+      t->r237_enqueued!=queued||t->wake_ms!=wake||t->r237_insertion!=insertion||
+      t->r243_time_root_incarnation!=stamp||!r243_map_endons_retired(r,saved,children))goto done;
+  }else if(kill_endon){
    /* Actual endon retirement leaves inert queue metadata on DEAD tasks.
     * The scheduler visits READY/SLEEP only. Preserve that metadata exactly;
     * do not dequeue or force a continuation while releasing the reference. */
@@ -304,6 +357,8 @@ static int r243_replace_main(void *context,int phase,uint64_t selection,int (*fe
   }else if(matched<1||t->status!=TASK_READY||!t->r237_enqueued||t->wake_ms!=l->now||
            t->r243_time_root_incarnation!=l->time_root)goto done;
   --t->retained_owner_refs;
+  if(children)G_Printf("[map MAIN cleanup] tick=%d owner=%u root=%llu ended=%d woken=%d\n",
+     l->now,l->q.entity.slot,(unsigned long long)t->serial,children,matched);
   if(kill_endon)G_Printf("[395 MAIN cleanup] tick=%d owner=%u task=%llu endonDead=1 refs=1->0 ordinaryWoken=%d\n",
       l->now,l->q.entity.slot,(unsigned long long)t->serial,matched);
   memset(o,0,sizeof(*o));x->seal.task=NULL;
@@ -311,7 +366,7 @@ static int r243_replace_main(void *context,int phase,uint64_t selection,int (*fe
  }
  ++x->next;ok=1;
 done:
- x->busy=0;if(!ok)x->failed=1;return ok;
+ free(saved);x->busy=0;if(!ok)x->failed=1;return ok;
 }
 
 int gsc_runtime_r243_controller_prefix(GscRuntime*r,const GscEntityRef*input,uint64_t actor_serial,uint64_t generation,

@@ -35,9 +35,16 @@ static int ActorMapOrdinaryStack(const cod1ActorRecord_t*a){
    (planned?(command->operation==2&&command->state==COD1_CRITICAL_STATE):
             (command->operation==3&&!command->state));
 }
+static int ActorMapCombatMoving(const cod1ActorRecord_t*a){
+ return a->combat.active&&a->scriptedController.timer28==215&&a->mapPath.frame&&
+   a->mapPath.goal&&a->mapPath.goal==a->goal.assignment&&a->mapPath.source>=1&&a->mapPath.source<=3&&
+   a->mapPath.category==1&&!a->mapPath.kind&&a->defaults.allocation.cell0120==4&&
+   a->pathGraphReceipt&&a->pathGraphReceipt==a->goalGraphReceipt&&
+   C1PFShort((const unsigned char*)a->defaults.pathWords,0x380)>0;
+}
 static int ActorMapSelectedPath(const cod1ActorRecord_t*a){
  if(a->combat.active)return ActorMapOrdinaryStack(a)&&!a->pathPlanning&&
-   a->mapPath.goal==a->goal.assignment&&ActorMapCombatStationary(a);
+   a->mapPath.goal==a->goal.assignment&&(ActorMapCombatStationary(a)||ActorMapCombatMoving(a));
  return !a->pathPlanning&&(ActorMapStopped(a)||
    (a->pathGraphReceipt&&a->pathGraphReceipt==a->goalGraphReceipt&&
     C1PFShort((const unsigned char*)a->defaults.pathWords,0x380)>0));
@@ -50,7 +57,7 @@ static int ActorMapRouteDomain(const C1ControllerOperation*o,const cod1ActorReco
   !o->map.queued.selection&&!o->replacing9&&o->before&&a->serial==l->serial&&
   GscMapOrdinarySource(q->locomotion_source)&&q->locomotion_source==a->mapPath.source&&
   q->frame_generation==a->mapPath.frame&&a->mapPath.goal==a->goal.assignment&&
-  a->mapPath.kind==0&&(a->combat.active?(a->mapPath.source==GSC_MAP_COMBAT&&a->mapPath.category==4):
+  a->mapPath.kind==0&&(a->combat.active?(ActorMapCombatStationary(a)||ActorMapCombatMoving(a)):
    (a->mapPath.source!=GSC_MAP_COMBAT&&(a->mapPath.category==1||a->mapPath.category==7)))&&
   !memcmp(&a->goal,&o->before->goal,sizeof(a->goal))&&ActorMapRouteGoal(l,a)&&
   ActorMapSelectedPath(a)&&

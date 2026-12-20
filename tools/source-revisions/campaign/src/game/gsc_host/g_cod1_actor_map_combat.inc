@@ -247,6 +247,33 @@ static int ActorMapEnterCombat(void*ctx,int phase,int state,int related,int*out)
  a->combat.active=1;a->combat.enemy=enemy.entity;
  return 1;
 }
+/* 5A42F and 5B12E ask 51F90 for the script destination, not a
+ * cover candidate. The original zero allowance forces an exact endpoint
+ * check. Preserve both the Sentient reference and the current graph. */
+static int ActorMapCombatGoalPath(C1MapEngagement*c,const cod1ActorLease_t*enemy){
+ cod1ActorRecord_t*a=c->actor;
+ C1MapPathOperation*operation=c->operation;
+ C1PNActorRouteResult result={0};
+ cod1ActorRouteRequest_t request={0};
+ const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
+ if(c->member->rawGoal.node0040||c->member->rawGoal.node004c||
+    !ActorMapRouteGoal(c->owner,a)||C1PFShort(p,0x380)>0||a->rawGoalCell078f)return 0;
+ memcpy(&operation->actor,a,sizeof(*a));memcpy(&operation->sentient,c->member,sizeof(*c->member));
+ operation->actor.pathPlanning=1;
+ request.actor=c->owner->entity;request.time=c->now;request.allowTraverse=1;
+ memcpy(request.goal,c->member->rawGoal.position,sizeof(request.goal));
+ if(!G_Cod1ActorRoutePublish(c->session,c->id,&request,ActorMapPathPlanning,operation,&result)||
+    !ActorMapPublishCurrent(&operation->frame)||!ActorMapRouteGoal(c->owner,a)||
+    !ActorLeaseValid(enemy)||!ActorRefEqual(&enemy->entity,&c->member->enemy))return 0;
+ if(g_debugMove.integer>1)
+  G_Printf("[combat path] owner=%u tick=%d node=%u action=%d start=%d end=%d count=%d length=%.2f\n",
+    c->owner->entity.slot,c->now,a->goal.node.index,result.action,result.start.node,result.goal.node,
+    C1PFShort(p,0x380),C1PFFloat(p,0x3ac));
+ return 1;
+}
+static void ActorMapCombatTimer(cod1ActorScriptedController_t*m,int now,int action){
+ m->timer28=action;m->timer2c=now+50;m->timer34=now+550;
+}
 static int ActorMapCombatStep(GscSession*s,uint64_t id,C1MapPathOperation*operation,char*error,size_t cap){
  const cod1ActorLease_t*l=&operation->frame.clock.owner.lease;
  cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
@@ -281,14 +308,33 @@ static int ActorMapCombatStep(GscSession*s,uint64_t id,C1MapPathOperation*operat
  }
  stage=4;
  if(!ActorRefEqual(&a->combat.enemy,&t->enemy)||a->combat.receipt!=a->goalGraphReceipt||
-    !ActorMapOrdinaryStack(a)||m->timer28!=200||
+    !ActorMapOrdinaryStack(a)||(m->timer28!=200&&m->timer28!=214&&m->timer28!=215)||
     !ActorMapCombatTarget(&c,2000,&enemy,&visible)||visible<=0)goto fail;
  /* 5A42F can request a new path when none remains and the goal is out
   * of range. That request must be serviced before dispatching 59F50. */
  stage=5;
+ if(now>INT_MAX-2999||t->rawGoal.node0040||t->rawGoal.node004c)goto fail;
  if(now>a->combat.nextPath&&!C1PFShort(path,0x380)){
-  if(!a->rawGoalCell078f||now>INT_MAX-2999)goto fail;
-  a->combat.nextPath=now+2999;
+  a->combat.nextPath=now+(now==a->activation?50:2999);
+  if(!a->rawGoalCell078f){
+   if(!ActorMapCombatGoalPath(&c,&enemy))goto fail;
+   if(C1PFShort(path,0x380)>0)ActorMapCombatTimer(m,now,214);
+  }
+ }
+ if(m->timer28==214||m->timer28==215){
+  const Cod1ObservationTarget empty={0};
+  stage=7;
+  if(memcmp(&a->avoidance778,&empty,sizeof(empty)))goto fail;
+  if(m->timer28==215&&!a->rawGoalCell078f&&!C1PFShort(path,0x380)&&
+     !ActorMapCombatGoalPath(&c,&enemy))goto fail;
+  if(!a->rawGoalCell078f&&C1PFShort(path,0x380)>0){
+   if(m->timer28==214)a->mapPath.timeout=0;
+   if(!ActorMapChoosePath(l,a,now,operation->frame.request.generation))goto fail;
+   if(m->timer28==214)ActorMapCombatTimer(m,now,215);
+   return 1;
+  }
+  if(m->timer28!=215)goto fail;
+  ActorMapCombatTimer(m,now,200);
  }
  stage=6;
  if(!C1PFRetire(path,path,pos))goto fail;

@@ -47,6 +47,18 @@ static int ActorMapStopClear(const cod1ActorLease_t*l,int now){
  }
  return 1;
 }
+/* 57460 -> 57400 and 573A0 -> 57340. A clear combat path always
+ * selects run unless its deadline is less than 200 ms away. */
+static int ActorMapCombatGait(const unsigned char*path,const C1AG14Input*in,C1AG14Result*out){
+ const uint32_t until=C1PFWord(path,0x3d4);
+ const uint32_t delta=until-(uint32_t)in->now;
+ if(in->nonzero11d0||in->inRange||in->stationaryComplete||
+    (in->classified!=0&&in->classified!=2))return 0;
+ out->cell0120=4;out->cell0269=0;out->category=1;
+ out->action=until&&(delta<200u||delta>INT32_MAX)?C1AG14_STOP:
+   in->classified==0?C1AG14_RUN:C1AG14_WALK;
+ return 1;
+}
 static int ActorMapChoosePath(const cod1ActorLease_t*l,cod1ActorRecord_t*a,int now,uint64_t frame){
  C1AF14Frame v={0};
  C1AF14Stage step={0};
@@ -76,7 +88,7 @@ static int ActorMapChoosePath(const cod1ActorLease_t*l,cod1ActorRecord_t*a,int n
   p->kind=owner.kind==COD1_ACTOR_LEASE_ACTOR?C1AF14_ACTOR:C1AF14_OTHER;
   memcpy(p->trBase,g_entities[p->slot].s.pos.trBase,sizeof(p->trBase));
  }
- discard=C1AS14Discard(path,&v);
+ discard=!a->combat.active&&C1AS14Discard(path,&v);
  if(discard){
   if(!ActorMapStopClear(l,now))return 0;
   step.classified=1;
@@ -91,7 +103,9 @@ static int ActorMapChoosePath(const cod1ActorLease_t*l,cod1ActorRecord_t*a,int n
  in.walkdist=a->defaults.allocation.walkdist;in.inRange=a->rawGoalCell078f;
  in.now=now;in.nonzero11d0=v.nonzero11d0;in.classified=step.classified;
  memcpy(in.velocity,a->defaults.lifeWords+(0x278-0x26c)/4,sizeof(in.velocity));
- if(!C1AG14Decide(path,&in,&gait))return 0;
+ if(a->combat.active){
+  if(!ActorMapCombatGait(path,&in,&gait))return 0;
+ }else if(!C1AG14Decide(path,&in,&gait))return 0;
  if(discard){
   if(gait.action!=C1AG14_STOP||gait.category!=7||gait.cell0120!=2)return 0;
   C1PFSetWord(path,0x380,0);
