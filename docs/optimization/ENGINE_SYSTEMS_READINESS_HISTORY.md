@@ -4,6 +4,14 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0672 · [E0674](native-game-runtime/evidence/iteration-0672/README.md)
+
+Подключено смешанное равенство R239 в профиле Actor без турелей. На 85/61 пройдены назначение цели 1 и завершение первой реплики до отказа лицевой команды. Оценки сохранены.
+
+Затронуты в технической работе — [GSC · значения, ссылки и массивы](ENGINE_SYSTEMS_READINESS.md#s-values), [GAME · сущности и жизненный цикл уровня](ENGINE_SYSTEMS_READINESS.md#s-game), [GAME, CGAME, UI · ABI и syscalls](ENGINE_SYSTEMS_READINESS.md#s-abi), [GSC VM · задачи и кадры вызова](ENGINE_SYSTEMS_READINESS.md#s-vm), [Actor · создание, привязка и INIT](ENGINE_SYSTEMS_READINESS.md#s-actor), [Диалоги, голос и sounddone](ENGINE_SYSTEMS_READINESS.md#s-dialogue), [Сценарная анимация · animscripted и MAIN](ENGINE_SYSTEMS_READINESS.md#s-scripted), [Цели миссии и сценарное продвижение](ENGINE_SYSTEMS_READINESS.md#s-objectives), [Триггеры, области и активация](ENGINE_SYSTEMS_READINESS.md#s-trigger), [Windows, клавиатура, мышь и usercmd](ENGINE_SYSTEMS_READINESS.md#s-input), [Сохранение, загрузка и автосохранение](ENGINE_SYSTEMS_READINESS.md#s-save).
+
+Критерии и оценки не изменились.
+
 ## 0671 · [E0673](native-game-runtime/evidence/iteration-0671/README.md)
 
 Общий допуск повторного push 2/9 проверен в GAME. В профиле 85/61 подтверждены оба INIT и дальнейшее движение до PlayFaceThread. Оценки сохранены.

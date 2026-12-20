@@ -1,5 +1,7 @@
 # Native executable status
 
+**E0674.** MSVC x86, [GAME 77/59](evidence/iteration-0672/normal01.json) b51ee4be, [GAME 85/61](evidence/iteration-0672/dialog01.json) ab98b880. Оба прошли проверку ABI. Для игрового прогона использован только отдельный комплект 85/61 с наблюдателем. Нового релиза нет.
+
 **2026-12-10 — fresh accepted full x86 user build distributed.** EXE+3DLLs+OpenAL at ZIP root, direct WolfSP.exe/Proton, no BAT/PS/CFG; current root copy in user's separate game directory.299dependencies and exported load/ABI query checks PASS; no full gameplay acceptance. P9 executable/module naming remains unfinished; CoDSP.exe is not replaced. [2026-12-10 user build](deliveries/2026-12-10-fa1c2ac/README.md)
 
 **E0239/0237 — CRC review ENGINE rebuilt from unzip.c+61qualified objects/link/3DLLreuse/no warnings. Source/binary hashes retained; no new distribution or activation, E0185 user archives unchanged.** [evidence/native stream CRC restoration](evidence/iteration-0237/README.md)

@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0672–E0674](../optimization/native-game-runtime/evidence/iteration-0672/README.md)** X62 и X75 приняты в объёме тестов, d2c4d225. Историческая классификация E0671 сохранена.
+
 ## [E0671](../optimization/native-game-runtime/evidence/iteration-0669/README.md) · 20 декабря, 09:03 МСК
 
 [Очередь по 325 результатам](../optimization/native-game-runtime/evidence/iteration-0669/WORKER_RESULTS.md) · [42 решения по архитектуре](../optimization/native-game-runtime/evidence/iteration-0669/ARCHITECTURE_REVIEW.md)
