@@ -336,9 +336,8 @@ static int ActorLookInvokeCore(void*user,const GscActorLookRequest*input,GscActo
   if(!ActorLookPrepareQuery(&c,&read)||!ActorLookTagWorld(&c,m.q.tag,origin,angles)||!ActorLookFence(&c)||memcmp(&body,&g_entities[c.entity.slot],sizeof(body))||memcmp(&native,&cod1Actors[c.lease.actorIndex].nativeData,sizeof(native)))goto done;
   reply.kind=GSC_ACTOR_LOOK_RESULT_VECTOR;memcpy(reply.vector_bits,angles,12);ok=1;
  }else if(m.q.method==GSC_ACTOR_LOOK_CAN_SEE){
-  /* Original676B0 returns a visibility fraction via6A680/6A2B0. An arbitrary
-   * clear ray is not that perception authority; refuse until it is supplied. */
-  goto done;
+  /* Read the current observation after the final task/owner callback. */
+  ok=1;
  }else{
   c1al14State_t prior;
   if(g_debugMove.integer && m.q.method==GSC_ACTOR_LOOK_TARGET)
@@ -355,6 +354,17 @@ static int ActorLookInvokeCore(void*user,const GscActorLookRequest*input,GscActo
   reply.kind=GSC_ACTOR_LOOK_RESULT_VOID;ok=1;
  }
 done:if(ok&&(!(sourceOwned?(ActorLookScope(&c)&&ActorControllerLookSourcePure()):ActorLookFence(&c))||!ActorGoalBuffers(input,sizeof(*input),out,sizeof(*out),error,cap)||ActorLookPrivate(out,sizeof(*out))||ActorLookPrivate(error,cap)))ok=0;
+ if(ok&&m.q.method==GSC_ACTOR_LOOK_CAN_SEE){
+  cod1ActorLease_t target;
+  const cod1ActorRecord_t*a=cod1Actors+c.lease.actorIndex;
+  float fraction;
+  ok=SentientLeaseForEntity(&m.q.argument,&target)&&target.sentientIndex!=c.lease.sentientIndex&&
+     ActorMapSightFraction(a,&target,c.now,a->defaults.allocation.defaultsightlatency,&fraction);
+  if(ok){
+   reply.kind=GSC_ACTOR_LOOK_RESULT_FLOAT;
+   memcpy(reply.vector_bits,&fraction,4);
+  }else if(error&&cap)snprintf(error,cap,"CanSee: current target observation unavailable");
+ }
  if(ok)*out=reply;cod1ActorLookOperation.readStage=NULL;cod1ActorLookOperation.readBytes=0;cod1ActorLookOperation.busy=0;return ok;
 }
 static int ActorLookInvoke(void*user,const GscActorLookRequest*input,GscActorLookReply*out,char*error,size_t cap,int(*current)(void*),void*ctx){

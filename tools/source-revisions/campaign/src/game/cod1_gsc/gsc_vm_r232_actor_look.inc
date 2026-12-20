@@ -217,8 +217,13 @@ static int actor_look_invoke(GscRuntime *r,const Value *receiver,int descriptor,
     error[sizeof(error)-1]=0;
     if(!actor_look_current(&l))goto retired;if(ok!=1||memcmp(&q,&original,sizeof(q)))goto refused;
     if(mapNodes&&m.presence.current(m.presence.user,&q.entity,m.serial)!=1)goto retired;
-    if(kind==GSC_ACTOR_LOOK_CAN_SEE||kind==GSC_ACTOR_LOOK_CAN_SHOOT||kind==GSC_ACTOR_LOOK_MAY_MOVE||kind==GSC_ACTOR_LOOK_CHECK_PRONE){
-        if(reply.kind!=GSC_ACTOR_LOOK_RESULT_BOOL||(reply.boolean!=0&&reply.boolean!=1)||reply.vector_bits[0]||reply.vector_bits[1]||reply.vector_bits[2]||(kind==GSC_ACTOR_LOOK_CAN_SEE&&state_entity_live(r,&q.argument)!=1)||!actor_look_current(&l))goto invalid;
+    if(kind==GSC_ACTOR_LOOK_CAN_SEE){
+        if(reply.kind!=GSC_ACTOR_LOOK_RESULT_FLOAT||reply.boolean||reply.vector_bits[1]||reply.vector_bits[2]||
+           state_entity_live(r,&q.argument)!=1||!actor_look_current(&l))goto invalid;
+        value.kind=V_NUMBER;memcpy(&value.number,reply.vector_bits,4);
+        if(!isfinite(value.number)||value.number<0||value.number>1)goto invalid;
+    }else if(kind==GSC_ACTOR_LOOK_CAN_SHOOT||kind==GSC_ACTOR_LOOK_MAY_MOVE||kind==GSC_ACTOR_LOOK_CHECK_PRONE){
+        if(reply.kind!=GSC_ACTOR_LOOK_RESULT_BOOL||(reply.boolean!=0&&reply.boolean!=1)||reply.vector_bits[0]||reply.vector_bits[1]||reply.vector_bits[2]||!actor_look_current(&l))goto invalid;
         scalar_integer(&value,reply.boolean);
     }else if(kind==GSC_ACTOR_LOOK_AIM_AT_POS){
         if(reply.kind!=GSC_ACTOR_LOOK_RESULT_FLOAT||reply.boolean||reply.vector_bits[0]!=0x3dcccccdu||reply.vector_bits[1]||reply.vector_bits[2])goto invalid;

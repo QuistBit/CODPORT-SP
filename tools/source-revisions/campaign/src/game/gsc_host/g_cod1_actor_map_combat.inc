@@ -58,20 +58,30 @@ static int ActorCoverNeighborhood(C1MapEngagement*c,const cod1ActorLease_t*targe
  return 1;
 }
 
+/* GAME 6A680. Both combat and script CanSee use the stored fraction.
+ * A row belongs to one allocation of the target sentient and expires
+ * strictly after stamp + latency. A stale row needs a new sight query. */
+static int ActorMapSightFraction(const cod1ActorRecord_t*a,const cod1ActorLease_t*target,
+                                 int now,int latency,float*visibility){
+ const Cod1ObservationTarget*b;
+ const uint32_t*w;
+ float f;
+ if(target->sentientIndex>=COD1_SENTIENT_CAPACITY||now<0||latency<0)return 0;
+ b=a->observationTargets+target->sentientIndex;
+ w=a->observations.row[target->sentientIndex].word;
+ if(!target->serial||b->serial!=target->serial||!ActorRefEqual(&b->owner,&target->entity)||
+    !w[2]||w[2]>(unsigned)now||(int32_t)(w[2]+(uint32_t)latency)<now)return 0;
+ memcpy(&f,w+1,4);
+ if(!isfinite(f)||f<0||f>1)return 0;
+ *visibility=f;
+ return 1;
+}
 static int ActorMapCombatTarget(const C1MapEngagement*c,int latency,cod1ActorLease_t*target,float*visibility){
  const cod1ActorRecord_t*a=c->actor;
  const cod1SentientRecord_t*t=c->member;
- const Cod1ObservationTarget*b;
- const uint32_t*w;
  if(!ActorLeaseValid(c->owner)||!t->enemyKnown||!t->enemy.epoch||
-    !SentientLeaseForEntity(&t->enemy,target)||target->sentientIndex==c->owner->sentientIndex||
-    target->sentientIndex>=COD1_SENTIENT_CAPACITY||latency<0)return 0;
- b=a->observationTargets+target->sentientIndex;
- w=a->observations.row[target->sentientIndex].word;
- if(b->serial!=target->serial||!ActorRefEqual(&b->owner,&target->entity)||
-    !w[2]||w[2]>(unsigned)c->now||(unsigned)c->now-w[2]>(unsigned)latency)return 0;
- memcpy(visibility,w+1,4);
- return isfinite(*visibility)&&*visibility>=0&&*visibility<=1;
+    !SentientLeaseForEntity(&t->enemy,target)||target->sentientIndex==c->owner->sentientIndex)return 0;
+ return ActorMapSightFraction(a,target,c->now,latency,visibility);
 }
 /* 616E0 measures the lead, the partial segment at +388, then the
  * remaining reversed path records. The projection bounds are inclusive,
