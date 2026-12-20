@@ -284,6 +284,8 @@ static int ActorMapCombatGoalPath(C1MapEngagement*c,const cod1ActorLease_t*enemy
 static void ActorMapCombatTimer(cod1ActorScriptedController_t*m,int now,int action){
  m->timer28=action;m->timer2c=now+50;m->timer34=now+550;
 }
+static int ActorMapReacquireFire(C1MapPoseCall*,const cod1ActorLease_t*,int*,char*,size_t);
+static int ActorMapReacquireMove(C1MapEngagement*,const cod1ActorLease_t*,int*);
 static int ActorMapCombatStep(GscSession*s,uint64_t id,C1MapPathOperation*operation,char*error,size_t cap){
  const cod1ActorLease_t*l=&operation->frame.clock.owner.lease;
  cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
@@ -318,12 +320,15 @@ static int ActorMapCombatStep(GscSession*s,uint64_t id,C1MapPathOperation*operat
  }
  stage=4;
  if(!ActorRefEqual(&a->combat.enemy,&t->enemy)||a->combat.receipt!=a->goalGraphReceipt||
-    !ActorMapOrdinaryStack(a)||(m->timer28!=200&&m->timer28!=214&&m->timer28!=215)||
+    !ActorMapOrdinaryStack(a)||(m->timer28!=200&&(m->timer28<202||m->timer28>204)&&
+       m->timer28!=211&&m->timer28!=214&&m->timer28!=215)||
     !ActorMapCombatTarget(&c,2000,&enemy,&visible))goto fail;
- /* 5B0D0 takes the visibility branch only for team 2. A team 1 actor
-  * following an existing route can keep moving after losing sight.
-  * Facing and weapon queries still use their own visibility checks. */
- if(visible<=0&&m->timer28!=215)goto fail;
+ /* The route deadline precedes dispatch even after a team-one target
+  * disappears. Action 200 still runs 59F50 and can select 202. */
+ if(g_debugMove.integer>1&&visible<=0&&m->timer28!=215)
+  G_Printf("[combat hidden] owner=%u tick=%d action=%d reached=%d next=%d stamp=%u path=%d\n",
+    l->entity.slot,now,m->timer28,a->rawGoalCell078f,a->combat.nextPath,
+    a->observations.row[enemy.sentientIndex].word[2],C1PFShort(path,0x380));
  /* 5A42F can request a new path when none remains and the goal is out
   * of range. That request must be serviced before dispatching 59F50. */
  stage=5;
@@ -334,6 +339,37 @@ static int ActorMapCombatStep(GscSession*s,uint64_t id,C1MapPathOperation*operat
    if(!ActorMapCombatGoalPath(&c,&enemy))goto fail;
    if(C1PFShort(path,0x380)>0)ActorMapCombatTimer(m,now,214);
   }
+ }
+ /* 5A670 -> 5A130. Only fresh sight and a clear shot can return a
+  * sidestep request to the ordinary exposed combat decision. */
+ if((m->timer28>=202&&m->timer28<=204)||m->timer28==211){
+  int fire=0;
+  stage=8;
+  if(!ActorMapSightFraction(a,&enemy,now,a->defaults.allocation.defaultsightlatency,&visible)||
+     (visible>0&&!ActorMapReacquireFire(&operation->frame,&enemy,&fire,error,cap)))goto fail;
+  if(g_debugMove.integer>1)G_Printf("[combat reacquire] owner=%u tick=%d sight=%.6f fire=%d path=%d\n",
+    l->entity.slot,now,visible,fire,C1PFShort(path,0x380));
+  if(!fire){
+   if(m->timer28==211){
+    /* 5AEFE chooses the movement source only on the following think. */
+    const Cod1ObservationTarget empty={0};
+    stage=10;
+    if(C1PFShort(path,0x380)<=0||memcmp(&a->avoidance778,&empty,sizeof(empty))||
+       !ActorMapChoosePath(l,a,now,operation->frame.request.generation))goto fail;
+    return 1;
+   }else{
+    int next=0;
+    stage=9;
+    if(!ActorMapReacquireMove(&c,&enemy,&next))goto fail;
+    ActorMapCombatTimer(m,now,next);
+    a->defaults.allocation.cell0120=next==211?3:4;
+    a->mapPath.goal=a->goal.assignment;
+    a->mapPath.frame=operation->frame.request.generation;
+    a->mapPath.source=GSC_MAP_REACQUIRE;a->mapPath.category=2;a->mapPath.kind=0;
+    return 1;
+   }
+  }
+  ActorMapCombatTimer(m,now,200);
  }
  if(m->timer28==214||m->timer28==215){
   const Cod1ObservationTarget empty={0};
@@ -369,7 +405,7 @@ static int ActorMapCombatStep(GscSession*s,uint64_t id,C1MapPathOperation*operat
  a->mapPath.goal=a->goal.assignment;
  a->mapPath.frame=operation->frame.request.generation;
  a->mapPath.source=GSC_MAP_COMBAT;a->mapPath.category=4;a->mapPath.kind=0;
- if(!ActorMapCoverAttempt(&c,&enemy,0))goto fail;
+ if(visible>0&&!ActorMapCoverAttempt(&c,&enemy,0))goto fail;
  if(g_debugMove.integer>1&&m->currentSource!=GSC_MAP_COMBAT)
   G_Printf("[combat] owner=%u tick=%d enemy=%u state=2 action=%d since=%d next=%d deadline=%d remaining=%u\n",
    l->entity.slot,now,enemy.entity.slot,m->timer28,m->base_entered_ms,m->timer2c,m->timer34,a->nativeThreatCount7c8);

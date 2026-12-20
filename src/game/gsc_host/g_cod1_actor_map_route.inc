@@ -61,16 +61,19 @@ static int ActorMapStopClear(const cod1ActorLease_t*l,int now){
 }
 /* 57460 -> 57400 and 573A0 -> 57340. A clear combat path always
  * selects run unless its deadline is less than 200 ms away. */
-static int ActorMapCombatGait(const unsigned char*path,const C1AG14Input*in,C1AG14Result*out){
+static int ActorMapCombatGait(const unsigned char*path,const C1AG14Input*in,C1AG14Result*out,int action){
+ /* Only goal travel (214/215) stops upon entering the GSC radius.
+  * 5AE40 follows an independent sidestep inside that same radius. */
+ const int arrived=action!=211&&in->inRange;
  const uint32_t until=C1PFWord(path,0x3d4);
  const uint32_t delta=until-(uint32_t)in->now;
  /* 53500 returned 1 after discarding a stationary path. 572C0 then
   * completed its separate neighbour scan with no contact. */
- if(!in->nonzero11d0&&!in->inRange&&in->stationaryComplete&&in->classified==1){
+ if(!in->nonzero11d0&&!arrived&&in->stationaryComplete&&in->classified==1){
   out->cell0120=4;out->cell0269=0;out->category=7;out->action=C1AG14_STOP;
   return 1;
  }
- if(in->nonzero11d0||in->inRange||in->stationaryComplete||
+ if(in->nonzero11d0||arrived||in->stationaryComplete||
     (in->classified!=0&&in->classified!=2))return 0;
  out->cell0120=4;out->cell0269=0;out->category=1;
  out->action=until&&(delta<200u||delta>INT32_MAX)?C1AG14_STOP:
@@ -92,7 +95,9 @@ static int ActorMapChoosePath(const cod1ActorLease_t*l,cod1ActorRecord_t*a,int n
  v.deadline=a->defaults.cell0774;v.timeout=a->mapPath.timeout;
  v.empty778=!memcmp(&a->avoidance778,&empty,sizeof(empty));
  v.nonzero11d0=a->mapPath.contact.serial!=0;
- v.interval=a->defaults.allocation.interval;
+ /* 5AEFE calls 53500 with argument zero. This uses the fixed
+  * 30-unit separation before the common speed comparison. */
+ v.interval=a->combat.active&&a->scriptedController.timer28==211?30.f:a->defaults.allocation.interval;
  memcpy(v.origin,g_entities[l->entity.slot].r.currentOrigin,sizeof(v.origin));
  memcpy(v.delta,a->defaults.lifeWords+(0x298-0x26c)/4,sizeof(v.delta));
  v.mask=a->defaults.lifeWords[(0x2d0-0x26c)/4];
@@ -122,7 +127,7 @@ static int ActorMapChoosePath(const cod1ActorLease_t*l,cod1ActorRecord_t*a,int n
  in.now=now;in.nonzero11d0=v.nonzero11d0;in.classified=step.classified;
  memcpy(in.velocity,a->defaults.lifeWords+(0x278-0x26c)/4,sizeof(in.velocity));
  if(a->combat.active){
-  if(!ActorMapCombatGait(path,&in,&gait))return 0;
+  if(!ActorMapCombatGait(path,&in,&gait,a->scriptedController.timer28))return 0;
  }else if(!C1AG14Decide(path,&in,&gait))return 0;
  if(discard){
   if(gait.action!=C1AG14_STOP||gait.category!=7||gait.cell0120!=(a->combat.active||in.inRange?4:2))return 0;

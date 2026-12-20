@@ -1,0 +1,154 @@
+/* GAME 5A670. The graph operation, visibility cache and movement
+ * traces must belong to this same ordinary visit and target lease. */
+#include "../bg_cod1_actor_reacquire.h"
+typedef struct {
+ C1MapEngagement*c;
+ cod1ActorLease_t target;
+ C1ActorEyeCache head;
+ cod1DirectFogVisibility_t fog;
+ C1RAView view;
+ unsigned queries,tries;
+} C1MapSide;
+static int ActorMapSideCurrent(const C1MapSide*v){
+ C1MapEngagement*c=v->c;
+ const cod1ActorLease_t*l=c->owner;
+ const C1RAView*f=&v->view;
+ float point[3];
+ return ActorMapPathPlanning(c->operation)&&ActorLeaseValid(l)&&
+   ActorRefEqual(&v->target.entity,&c->member->enemy)&&
+   ActorMapReacquireEye(&v->target,point)&&!memcmp(point,f->target,12)&&
+   !memcmp(cod1ActorEyes+l->actorIndex,&v->head,sizeof(v->head))&&
+   !memcmp(g_entities[l->entity.slot].r.currentOrigin,f->origin,12)&&
+   !memcmp(g_entities[v->target.entity.slot].r.currentOrigin,f->enemy,12)&&
+   !memcmp(c->member->rawGoal.position,f->goal,12)&&
+   c->member->defaults.goalradiusSquared==f->radiusSquared;
+}
+/* Unlike 6A420 this is an independent sight line from a hypothetical
+ * eye. It uses no previous hit and never updates the perception row. */
+static int ActorMapSideSight(void*ctx,const float*eye,const float*end,int*visible){
+ C1MapSide*v=ctx;
+ C1MapEngagement*c=v->c;
+ cod1SpatialTraceQuery_t q={0},sent;
+ int value=INT_MIN;
+ if(!ActorMapSideCurrent(v))return 0;
+ q.version=COD1_SPATIAL_VERSION;q.bytes=sizeof(q);
+ memcpy(q.start,eye,12);memcpy(q.end,end,12);
+ q.passEntity[0]=(int)c->owner->entity.slot;q.passEntity[1]=(int)v->target.entity.slot;
+ q.contentsMask=UINT32_C(0x0280d003);
+ sent=q;
+ c->operation->actor.nativeVisibilityQueriesF0=++c->actor->nativeVisibilityQueriesF0;
+ ++v->queries;
+ if(trap_Cod1SpatialPointSight(&sent,0,&value)!=COD1_SPATIAL_OK||value< -1||
+    memcmp(&sent,&q,sizeof(q))||!ActorMapSideCurrent(v))return 0;
+ *visible=value==0;return 1;
+}
+static int ActorMapSideTrace(void*ctx,int capsule,const float*a,const float*b,
+ const float*mins,const float*maxs,int pass,uint32_t mask,c1mmp14Trace_t*out){
+ C1MapSide*v=ctx;
+ cod1SpatialTraceQuery_t q={0},sent;
+ trace_t tr={0};
+ C1MayMoveHit before,after;
+ int hit;
+ if(capsule!=1||pass!=2047||!ActorMapSideCurrent(v))return 0;
+ /* 61B30 uses the native 11-bit sentinel. Translate it to both
+  * ENGINE pass slots only when submitting the capsule. */
+ ActorRouteQuery(&q,a,b,mins,maxs);q.contentsMask=mask;
+ sent=q;
+ if(trap_Cod1SpatialCapsuleTrace(&sent,&tr)!=COD1_SPATIAL_OK||memcmp(&sent,&q,sizeof(q)))return 0;
+ hit=(tr.allsolid||tr.fraction<1)&&tr.entityNum<ENTITYNUM_WORLD;
+ if(hit&&!ActorMayMoveHit(tr.entityNum,pass,&before))return 0;
+ if(!ActorMapSideCurrent(v)||
+    (hit&&(!ActorMayMoveHit(tr.entityNum,pass,&after)||memcmp(&before,&after,sizeof(before)))))return 0;
+ memset(out,0,sizeof(*out));
+ out->fraction=tr.fraction;out->startsolid=tr.startsolid;out->allsolid=tr.allsolid;
+ memcpy(out->end,tr.endpos,12);memcpy(out->normal,tr.plane.normal,12);
+ if(hit){out->sentient=before.sentient;out->sentientPass=before.pass;}
+ return 1;
+}
+static int ActorMapSideReach(void*ctx,const float*start,const float*end,C1PRResult*out){
+ C1MapSide*v=ctx;
+ const unsigned mask=v->c->actor->defaults.lifeWords[(0x2d0-0x26c)/4]|4u;
+ return C1PRApply(start,end,2047,2047,mask,ActorMapSideTrace,NULL,v,out)&&
+   ActorMapSideCurrent(v);
+}
+static int ActorMapSideRoute(void*ctx,const float*end,int*built){
+ C1MapSide*v=ctx;
+ C1MapEngagement*c=v->c;
+ C1MapPathOperation*operation=c->operation;
+ C1PNActorRouteResult result={0};
+ cod1ActorRouteRequest_t request={0};
+ const unsigned char*p=(const unsigned char*)c->actor->defaults.pathWords;
+ if(!ActorMapSideCurrent(v)||C1PFShort(p,0x380)||!ActorMapRouteGoal(c->owner,c->actor))return 0;
+ request.actor=c->owner->entity;request.time=c->now;
+ memcpy(request.goal,end,12);
+ operation->actor.pathPlanning=1;
+ ++v->tries;
+ if(!G_Cod1ActorRoutePublish(c->session,c->id,&request,ActorMapPathPlanning,operation,&result)||
+    !ActorMapPathOwner(operation)||!ActorMapRouteGoal(c->owner,c->actor))return 0;
+ /* The graph's closed publication can update both the route and the
+  * nearest-node cache even when a second candidate is still needed. */
+ memcpy(&operation->actor,c->actor,sizeof(operation->actor));
+ memcpy(&operation->sentient,c->member,sizeof(operation->sentient));
+ if(!ActorMapSideCurrent(v))return 0;
+ *built=C1PFShort(p,0x380)>0;
+ return !*built||c->actor->pathGraphReceipt==c->actor->goalGraphReceipt;
+}
+static int ActorMapSideHead(C1MapSide*v){
+ C1MapEngagement*c=v->c;
+ C1MapPoseCall*p=&c->operation->frame;
+ const cod1ActorLease_t*l=c->owner;
+ C1ActorEyeCache*cache=cod1ActorEyes+l->actorIndex;
+ if(!cache->valid||!cache->direction||cache->tick!=c->now||memcmp(&cache->lease,l,sizeof(*l))){
+  C1ALCall call;
+  C1ActorEyeCache next={0};
+  float matrix[16];
+  int ok;
+  GscEntityRef ref=l->entity;
+  if(!ActorLookBeginScope(&call,&ref,c->now,&l->entity,sizeof(ref),&ref,ActorMapLookFrameCurrent,p,NULL,5))return 0;
+  ok=call.eye.tick==c->now&&!call.eye.partial&&ActorLookTagMatrix(&call,"BIP01 HEAD",matrix)&&
+     ActorEyeMatrixOrigin(matrix,next.origin)&&ActorEyeHeading(matrix,next.forward)&&ActorLookFence(&call);
+  cod1ActorLookOperation.busy=0;
+  if(!ok||!ActorMapPathPlanning(c->operation))return 0;
+  next.lease=*l;next.tick=c->now;next.direction=next.valid=1;*cache=next;
+ }
+ v->head=*cache;memcpy(v->view.eye,cache->origin,12);
+ return 1;
+}
+static int ActorMapReacquireMove(C1MapEngagement*c,const cod1ActorLease_t*target,int*next){
+ C1MapSide v={0};
+ C1RAServices services={ActorMapSideSight,ActorMapSideReach,ActorMapSideRoute,&v};
+ const cod1ActorLease_t*l=c->owner;
+ const int action=c->actor->scriptedController.timer28;
+ C1RAView*f=&v.view;
+ cod1DirectFogVisibility_t fog={0};
+ float dir[2];
+ int valid,draw=0,ok=0,stage=1;
+ v.c=c;v.target=*target;
+ if(!ActorMapPathOwner(c->operation)||c->actor->pathPlanning||
+    C1PFShort((const unsigned char*)c->actor->defaults.pathWords,0x380)||
+    !ActorMapReacquireEye(target,f->target))goto done;
+ memcpy(&c->operation->actor,c->actor,sizeof(c->operation->actor));
+ memcpy(&c->operation->sentient,c->member,sizeof(c->operation->sentient));
+ memcpy(f->origin,g_entities[l->entity.slot].r.currentOrigin,12);
+ memcpy(f->enemy,g_entities[target->entity.slot].r.currentOrigin,12);
+ memcpy(f->goal,c->member->rawGoal.position,12);f->radiusSquared=c->member->defaults.goalradiusSquared;
+ f->maxSquared=c->actor->defaults.allocation.maxsightdistsqrd;
+ valid=C1RADirection(f->origin,f->enemy,dir);
+ if(valid<0)goto done;
+ if(!valid){*next=action+1;return ActorMapPathPlanning(c->operation);}
+ stage=2;
+ if(!ActorMapSideHead(&v)||(f->maxSquared&&!G_Cod1DirectFogVisibility(&v.fog))||
+    !ActorMapSideCurrent(&v))goto done;
+ f->fogSquared=v.fog.squared;
+ draw=rand();stage=3;
+ if(draw<0||draw>32767||!C1RAPlan(f,dir,action,(unsigned)draw,&services,next))goto done;
+ stage=4;
+ if((f->maxSquared&&(!G_Cod1DirectFogVisibility(&fog)||memcmp(&fog,&v.fog,sizeof(fog))))||
+    !ActorMapSideCurrent(&v))goto done;
+ ok=1;
+done:
+ if(!ok||g_debugMove.integer>1)
+  G_Printf("[combat side] owner=%u tick=%d action=%d draw=%d checks=%u routes=%u next=%d stage=%d ok=%d\n",
+    l->entity.slot,c->now,action,draw&1,v.queries,v.tries,ok?*next:-1,stage,ok);
+ return ok;
+}

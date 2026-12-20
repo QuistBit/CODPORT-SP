@@ -34,14 +34,13 @@ static int ActorCanShootRange(const float muzzle[3],const float offset[3],const 
 #endif
  return result;
 }
-static int ActorCanShoot(C1ALCall*c,const GscActorLookRequest*q,GscActorLookReply*out,char*error,size_t cap){
+static int ActorCanShootPoint(C1ALCall*c,const float target[3],const float offset[3],int*answer,char*error,size_t cap){
  C1AMuzzle muzzle;cod1SpatialTraceQuery_t query;trace_t tr;
  cod1DirectFogVisibility_t fog,afterFog;cod1ActorLease_t hitLease;GscEntityRef hit={0};
- float target[3],offset[3],start[3];int i,team,hitTeam=0,hitSentient=0,result=0;
+ float start[3];int i,team,hitTeam=0,hitSentient=0,result=0;
  cod1ActorNativeData_t before=cod1Actors[c->lease.actorIndex].nativeData;gentity_t body=g_entities[c->entity.slot];
  team=cod1Sentients[c->lease.sentientIndex].defaults.team;
  if(!ActorMuzzle(c,&muzzle,error,cap)||!G_Cod1DirectFogVisibility(&fog)||!ActorLookFence(c))return 0;
- memcpy(target,q->vector_bits,12);memcpy(offset,q->scalar_bits,12);
  if(ActorCanShootRange(muzzle.origin,offset,target,fog.squared,start)){
   for(i=0;i<3;i++)if(!isfinite(start[i]))return 0;
   memset(&query,0,sizeof(query));query.version=COD1_SPATIAL_VERSION;query.bytes=sizeof(query);
@@ -59,5 +58,12 @@ static int ActorCanShoot(C1ALCall*c,const GscActorLookRequest*q,GscActorLookRepl
     !G_Cod1DirectFogVisibility(&afterFog)||memcmp(&fog,&afterFog,sizeof(fog))||
     (hit.epoch&&!G_Cod1EntitySameAllocation(&hit))||
     (hitSentient&&(!ActorLeaseValid(&hitLease)||cod1Sentients[hitLease.sentientIndex].defaults.team!=(unsigned)hitTeam)))return 0;
+ *answer=result;return 1;
+}
+static int ActorCanShoot(C1ALCall*c,const GscActorLookRequest*q,GscActorLookReply*out,char*error,size_t cap){
+ float target[3],offset[3];
+ int result;
+ memcpy(target,q->vector_bits,12);memcpy(offset,q->scalar_bits,12);
+ if(!ActorCanShootPoint(c,target,offset,&result,error,cap))return 0;
  out->kind=GSC_ACTOR_LOOK_RESULT_BOOL;out->boolean=result;return 1;
 }

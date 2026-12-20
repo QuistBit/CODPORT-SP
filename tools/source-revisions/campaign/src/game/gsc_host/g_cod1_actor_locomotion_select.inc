@@ -14,7 +14,7 @@ static int ActorMapStopped(const cod1ActorRecord_t*a){
 /* 5B227 selects the ordinary stop source while action 215 and
  * orientation mode 4 still belong to combat. */
 static int ActorMapCombatStopped(const cod1ActorRecord_t*a){
- return a->combat.active&&a->scriptedController.timer28==215&&
+ return a->combat.active&&(a->scriptedController.timer28==215||a->scriptedController.timer28==211)&&
    a->defaults.allocation.cell0120==4&&ActorMapStopShape(a);
 }
 static int ActorMapCombatStationary(const cod1ActorRecord_t*a){
@@ -24,14 +24,28 @@ static int ActorMapCombatStationary(const cod1ActorRecord_t*a){
    !C1PFWord((const unsigned char*)a->defaults.pathWords,0x380);
 }
 static int ActorMapCombatMoving(const cod1ActorRecord_t*a){
- return a->combat.active&&a->scriptedController.timer28==215&&a->mapPath.frame&&
+ return a->combat.active&&(a->scriptedController.timer28==215||a->scriptedController.timer28==211)&&a->mapPath.frame&&
    a->mapPath.goal&&a->mapPath.goal==a->goal.assignment&&a->mapPath.source>=1&&a->mapPath.source<=3&&
    a->mapPath.category==1&&!a->mapPath.kind&&a->defaults.allocation.cell0120==4&&
    a->pathGraphReceipt&&a->pathGraphReceipt==a->goalGraphReceipt&&
    C1PFShort((const unsigned char*)a->defaults.pathWords,0x380)>0;
 }
+/* A successful sidestep retains the search animation for the tick
+ * that created the route. The next visit can move or resume firing. */
+static int ActorMapCombatSearching(const cod1ActorRecord_t*a){
+ const int action=a->scriptedController.timer28;
+ const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
+ if(!a->combat.active||!a->mapPath.frame||!a->mapPath.goal||
+    a->mapPath.goal!=a->goal.assignment||a->mapPath.source!=GSC_MAP_REACQUIRE||
+    a->mapPath.category!=2||a->mapPath.kind)return 0;
+ if(action==211)return a->defaults.allocation.cell0120==3&&
+   a->pathGraphReceipt&&a->pathGraphReceipt==a->goalGraphReceipt&&C1PFShort(p,0x380)>0;
+ return action>=203&&action<=205&&a->defaults.allocation.cell0120==4&&
+   !a->pathGraphReceipt&&!C1PFWord(p,0x380);
+}
 static int ActorMapCombatShape(const cod1ActorRecord_t*a){
- return ActorMapCombatStationary(a)||ActorMapCombatMoving(a)||ActorMapCombatStopped(a);
+ return ActorMapCombatStationary(a)||ActorMapCombatMoving(a)||ActorMapCombatStopped(a)||
+   ActorMapCombatSearching(a);
 }
 /* PlayTransitionAnimation may enter state 8 during MAIN, after SELECT
  * consumed this frame's queue. At the next closed visit SELECT consumes
@@ -73,7 +87,7 @@ static int ActorMapRouteDomain(const C1ControllerOperation*o,const cod1ActorReco
   GscMapOrdinarySource(q->locomotion_source)&&q->locomotion_source==a->mapPath.source&&
   q->frame_generation==a->mapPath.frame&&a->mapPath.goal==a->goal.assignment&&
   a->mapPath.kind==0&&(a->combat.active?ActorMapCombatShape(a):
-   (a->mapPath.source!=GSC_MAP_COMBAT&&(a->mapPath.category==1||a->mapPath.category==7)))&&
+   (a->mapPath.source!=GSC_MAP_COMBAT&&a->mapPath.source!=GSC_MAP_REACQUIRE&&(a->mapPath.category==1||a->mapPath.category==7)))&&
   !memcmp(&a->goal,&o->before->goal,sizeof(a->goal))&&ActorMapRouteGoal(l,a)&&
   ActorMapSelectedPath(a)&&
   !a->motion.busy&&!a->motion.model&&!a->motion.active&&!a->stationaryGoal&&

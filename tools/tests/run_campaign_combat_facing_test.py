@@ -169,21 +169,24 @@ static void combat_path(void){
    uint32_t until=times[i]+j;
    in.classified=k;
    C1PFSetWord(path,0x3d4,until);
-   assert(ActorMapCombatGait(path,&in,&out)==(k!=1));
+   assert(ActorMapCombatGait(path,&in,&out,215)==(k!=1));
    if(k==1)continue;
    assert(out.cell0120==4&&out.category==1&&!out.cell0269);
    assert(out.action==(until&&j<200?C1AG14_STOP:k?C1AG14_WALK:C1AG14_RUN));
    ++n;
   }
  }
- in.nonzero11d0=1;assert(!ActorMapCombatGait(path,&in,&out));in.nonzero11d0=0;
- in.inRange=1;assert(!ActorMapCombatGait(path,&in,&out));in.inRange=0;
- in.stationaryComplete=1;assert(!ActorMapCombatGait(path,&in,&out));
+ in.nonzero11d0=1;assert(!ActorMapCombatGait(path,&in,&out,215));in.nonzero11d0=0;
+ in.inRange=1;assert(!ActorMapCombatGait(path,&in,&out,215));
+ assert(ActorMapCombatGait(path,&in,&out,211)&&out.category==1&&out.action==C1AG14_WALK);
+ in.inRange=0;
+ in.stationaryComplete=1;assert(!ActorMapCombatGait(path,&in,&out,215));
  in.classified=1;
- assert(ActorMapCombatGait(path,&in,&out)&&out.category==7&&out.cell0120==4&&
+ assert(ActorMapCombatGait(path,&in,&out,215)&&out.category==7&&out.cell0120==4&&
         out.action==C1AG14_STOP&&!out.cell0269);
- in.nonzero11d0=1;assert(!ActorMapCombatGait(path,&in,&out));in.nonzero11d0=0;
- in.inRange=1;assert(!ActorMapCombatGait(path,&in,&out));
+ in.nonzero11d0=1;assert(!ActorMapCombatGait(path,&in,&out,215));in.nonzero11d0=0;
+ in.inRange=1;assert(!ActorMapCombatGait(path,&in,&out,215));
+ assert(ActorMapCombatGait(path,&in,&out,211)&&out.category==7&&out.action==C1AG14_STOP);
  printf("PASS combat deadline decisions %d\n",n);
 }
 int main(void){

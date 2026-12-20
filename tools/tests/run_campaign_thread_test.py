@@ -108,11 +108,12 @@ static void resumed(Task parent,Task child){
  assert(CALL);
  for(int i=-2;i<=8;i++){
   o->ordinary_source=i;
-  int wanted=(i==1||i==2||i==3||i==5);
+  int wanted=(i==1||i==2||i==3||i==5||i==6);
   assert(!!R243MapPathResume(&r,&q,lease_probe,&q,9,4,476,i,472,map)==wanted);
   assert(!!GscMapOrdinaryModule(i)==wanted);
  }
  assert(!strcmp(GscMapOrdinaryModule(5),"animscripts/combat"));
+ assert(!strcmp(GscMapOrdinaryModule(6),"animscripts/reacquire"));
  o->ordinary_source=2;
  REJECT(o->used,0);REJECT(o->initial_stop,1);REJECT(o->ordinary_source,1);
  REJECT(o->actor_serial,8);REJECT(o->runtime,6);REJECT(o->selection,5);

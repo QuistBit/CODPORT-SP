@@ -120,6 +120,8 @@ static int ActorLookTagMatrix(C1ALCall*c,const char*name,float matrix[16]){
 static int ActorMapLookFrameCurrent(void*ctx);
 static int ActorMapTagName(const C1ALCall*v,const char*name){
  const GscActorLookRequest*q;
+ if(v->mapEye==5)return v->current==ActorMapLookFrameCurrent&&!strcmp(name,"BIP01 HEAD");
+ if(v->mapEye==4)return v->current==ActorMapLookFrameCurrent&&!strcmp(name,"tag_flash");
  if(v->mapEye==3)return v->current==ActorMapLookFrameCurrent&&!strcmp(name,"TAG_EYE");
  if(v->mapEye==1)return !strcmp(name,"BIP01 HEAD");
  if(v->mapEye!=2||v->bytes!=sizeof(*q)||!(q=v->copy))return 0;
@@ -145,7 +147,7 @@ static int ActorLookBeginScope(C1ALCall*c,const GscEntityRef*entity,int now,cons
  if(!entity||!source||!bytes||!copy||!current||now!=level.time||cod1ActorLookOperation.serial==UINT64_MAX||!ActorGoalBuffers(source,bytes,NULL,0,NULL,0)||ActorLookPrivate(source,bytes))return 0;
  memset(c,0,sizeof(*c));c->mapCommand=mapCommand;c->entity=*entity;c->source=source;c->bytes=bytes;c->copy=copy;c->now=now;c->epoch=cod1EntityEpoch;c->current=current;c->ctx=ctx;if(!ActorGoalLease(&c->entity,&c->lease))return 0;
  if(eye&&cod1GenericMapOwner.program){
-  if(mapCommand||eye<1||eye>3||bytes!=(eye==1?sizeof(GscSpatialNativeRequest):
+  if(mapCommand||eye<1||eye>5||bytes!=(eye==1?sizeof(GscSpatialNativeRequest):
        eye==2?sizeof(GscActorLookRequest):sizeof(GscEntityRef))||
      !ActorMapEyeRead(&c->lease,now,&c->eye,0))return 0;
   c->mapEye=eye;
@@ -553,6 +555,41 @@ static int ActorMapLookFrameCurrent(void*ctx){
    !memcmp(p->borrowed,&p->clock.owner,sizeof(p->clock.owner))&&
    G_Cod1GscMapPoseCurrent(p->clock.q,p->borrowed);
 }
+/* 6AA10 uses the enemy eye sixteen units below the view origin, the
+ * current muzzle and the same 6A970 shot trace as script canShoot. */
+static int ActorSightPlayer(const float origin[3],float height,float yaw,float lean,float out[3]);
+static int ActorMapReacquireEye(const cod1ActorLease_t*target,float point[3]){
+ const gentity_t*e;
+ const playerState_t*ps;
+ if(target->kind!=COD1_ACTOR_LEASE_PLAYER||!ActorLeaseValid(target)||
+    (e=G_Cod1CompletedLocalPlayer())!=g_entities+target->entity.slot||!e->client)return 0;
+ ps=&e->client->ps;
+ if(!ActorSightPlayer(e->r.currentOrigin,BG_Cod1LeanEyeHeight(ps),ps->viewangles[YAW],ps->leanf,point))return 0;
+ return C1TeleportFinite(point);
+}
+static int ActorMapReacquirePoint(const cod1ActorLease_t*target,float point[3]){
+ if(!ActorMapReacquireEye(target,point))return 0;
+ point[2]-=16.0f;
+ return C1TeleportFinite(point);
+}
+static int ActorMapReacquireFire(C1MapPoseCall*p,const cod1ActorLease_t*target,int*answer,char*error,size_t cap){
+ const cod1ActorLease_t*l=&p->clock.owner.lease;
+ const int now=p->request.now;
+ GscEntityRef ref=l->entity;
+ const float offset[3]={0};
+ float point[3],after[3];
+ C1ALCall call;
+ int result,ok;
+ if(!ActorMapPublishCurrent(p)||!ActorMapReacquirePoint(target,point)||
+    !ActorLookBeginScope(&call,&ref,now,&l->entity,sizeof(ref),&ref,ActorMapLookFrameCurrent,p,NULL,4))return 0;
+ ok=call.eye.tick==now&&!call.eye.partial&&ActorCanShootPoint(&call,point,offset,&result,error,cap)&&
+    ActorLookFence(&call);
+ cod1ActorLookOperation.busy=0;
+ if(!ok||!ActorMapPublishCurrent(p)||!ActorMapReacquirePoint(target,after)||
+    memcmp(point,after,sizeof(point))||!ActorRefEqual(&cod1Sentients[l->sentientIndex].enemy,&target->entity))return 0;
+ *answer=result;return 1;
+}
+#include "g_cod1_actor_reacquire.inc"
 static int ActorMapLookFrame(C1MapPoseCall*p,int*changed){
  const cod1ActorLease_t*l=&p->clock.owner.lease;
  const unsigned i=l->actorIndex;
@@ -587,7 +624,7 @@ static int ActorMapLookFrame(C1MapPoseCall*p,int*changed){
  stage=4;
  for(unsigned j=0;j<3;j++){
   const unsigned n=state.nodes[j];
-  if(n>=C1GA_COUNT)return 0;
+  if(n>=C1GA_COUNT)goto done;
   weights[j]=r->nodes[n].currentWeight;
  }
  if(!C1AL14_Step(&state,now,eye,g_entities[ref.slot].r.currentAngles[YAW],weights,&change)||

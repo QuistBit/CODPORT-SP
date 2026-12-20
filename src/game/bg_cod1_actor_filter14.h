@@ -2,7 +2,7 @@
 #define BG_COD1_ACTOR_FILTER14_H
 #include "bg_cod1_path_follow.h"
 
-/* First pass of GAME 53500, argument 1, nonempty path, zero progress
+/* First pass of GAME 53500, supplied interval, nonempty path, zero progress
  * and no retained avoidance chain. All 36 physical Sentient positions are
  * explicit. A zero-initialized row has unknown occupancy, not vacancy.
  * The caller owns liveness, reciprocal links, epoch and the two position
@@ -31,7 +31,7 @@ static int C1AF14Validate(const unsigned char *p,const C1AF14Frame *v){
     unsigned i,actors=0;
     if(v->now<0 || v->timeout<0 || v->deadline<0 ||
        (unsigned)v->owner>=C1AF14_ROWS || v->members[v->owner].kind!=C1AF14_ACTOR ||
-       (v->category!=4 && v->category!=1 && v->category!=7) ||
+       (v->category!=4 && v->category!=1 && v->category!=2 && v->category!=7) ||
        (unsigned)v->nonzero11d0>1u || v->empty778!=1 ||
        (v->nonzero11d0 && v->timeout<=v->now && v->now>INT32_MAX-50) ||
        !C1MMP14_Vec(movement)||!C1MMP14_Vec(v->origin)||v->interval<0 ||

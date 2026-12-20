@@ -191,10 +191,13 @@ static int ActorMapTravelAngles(const C1MapMovement*c,const C1PathStep*plan,cons
   if(!isfinite(velocity[0])||!isfinite(velocity[1]))return 0;
   if((!velocity[0]&&!velocity[1])||C1PFShort(plan->path,0x380)<=0)face=1;
   else{
-   if(!row[2]||row[2]>(unsigned)now||(unsigned)now-row[2]>1000)return 0;
-   memcpy(&visible,row+1,4);
-   if(!isfinite(visible)||visible<0||visible>1)return 0;
-   if(visible>0){
+   /* 55789 skips the one-second sight test on a sidestep. */
+   if(a->scriptedController.timer28!=211){
+    if(!row[2]||row[2]>(unsigned)now||(unsigned)now-row[2]>1000)return 0;
+    memcpy(&visible,row+1,4);
+    if(!isfinite(visible)||visible<0||visible>1)return 0;
+   }
+   if(a->scriptedController.timer28==211||visible>0){
     for(j=0;j<3;j++)toward[j]=(float)((double)c->enemy[j]-origin[j]);
     length=(float)((double)toward[0]*toward[0]+(double)toward[1]*toward[1]+(double)toward[2]*toward[2]);
     length=(float)sqrt(length);
@@ -470,12 +473,13 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
  const int stopped=ActorMapStopped(a),combat=a->combat.active;
  const int orientation=a->defaults.allocation.cell0120;
  const int moving=combat&&ActorMapCombatMoving(a);
+ const int searching=combat&&ActorMapCombatSearching(a);
  const int aiming=combat&&!moving&&!stopped;
  if(!tree||memcmp(l,&r->lease,sizeof(*l))||!a->mapPath.frame||!ActorMapSelectedPath(a)||
     !a->mapPath.goal||!m->selectionSerial||
-    (aiming?m->currentSource!=GSC_MAP_COMBAT:(stopped?m->currentSource!=1:(m->currentSource<(moving?1:2)||m->currentSource>3)))||
-    a->defaults.allocation.cell025c!=(aiming?4:(stopped?7:1))||a->nativeMode264||m->nativeClass268||
-    (combat?orientation!=(aiming?3:4):
+    (aiming?m->currentSource!=(searching?GSC_MAP_REACQUIRE:GSC_MAP_COMBAT):(stopped?m->currentSource!=1:(m->currentSource<(moving?1:2)||m->currentSource>3)))||
+    a->defaults.allocation.cell025c!=(aiming?(searching?2:4):(stopped?7:1))||a->nativeMode264||m->nativeClass268||
+    (combat?orientation!=(aiming&&(!searching||m->timer28==211)?3:4):
      (a->defaults.allocation.cell0134||(orientation!=2&&orientation!=4&&(!stopped||orientation!=5))))||
     a->mapPath.contact.serial||a->mapPath.timeout>q->now)goto fail;
  stage=1;
@@ -533,7 +537,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
   f.useAlternate=c.overrideMode!=0;
   if(c.overrideMode==1)f.enemy=NULL;
   if(!c.overrideMode)memcpy(&f.offset130,&c.offset130,4);
-  if(!ActorPredictionCompute(&f,4,&t->root,t)||t->physics!=2)goto fail;
+  if(!ActorPredictionCompute(&f,searching?2:4,&t->root,t)||t->physics!=2)goto fail;
   memcpy(plan.path,c.path,sizeof(plan.path));
   plan.history=c.history;plan.heading=t->desired;
   plan.step=(float)sqrt((double)t->world[0]*t->world[0]+(double)t->world[1]*t->world[1]);

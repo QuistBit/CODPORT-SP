@@ -88,6 +88,7 @@ int main(void){
 STAGE = r"""
 #include "cod1_actor_path_stance14.h"
 #define GSC_MAP_COMBAT 5
+#define GSC_MAP_REACQUIRE 6
 #include "g_cod1_actor_state_consumer_core.h"
 typedef struct {
  uint64_t pathGraphReceipt,goalGraphReceipt;
@@ -340,6 +341,24 @@ static void validateStop(void){
  puts("PASS exposed combat stance=24 stale=16");
  src.mapPath.source=1;src.mapPath.category=7;src.defaults.allocation.cell0120=4;
  assert(!ActorMapSelectedPath(&src));
+ {
+  cod1ActorRecord_t side=src;
+  side.mapPath.category=2;side.mapPath.source=GSC_MAP_REACQUIRE;
+  for(int action=200;action<=215;action++){
+   side.scriptedController.timer28=action;
+   assert(ActorMapSelectedPath(&side)==(action>=203&&action<=205));
+  }
+  side.scriptedController.timer28=211;side.defaults.allocation.cell0120=3;
+  assert(!ActorMapSelectedPath(&side));
+  side.pathGraphReceipt=side.goalGraphReceipt;
+  C1PFSetShort((unsigned char*)side.defaults.pathWords,0x380,2);
+  assert(ActorMapCombatSearching(&side)&&ActorMapSelectedPath(&side));
+  side.defaults.allocation.cell0120=4;assert(!ActorMapSelectedPath(&side));
+  side.mapPath.source=3;side.mapPath.category=1;
+  assert(ActorMapCombatMoving(&side)&&ActorMapSelectedPath(&side));
+  side.pathGraphReceipt++;assert(!ActorMapSelectedPath(&side));
+  puts("PASS reacquire category and side path ownership");
+ }
  src.scriptedController.timer28=215;
  assert(ActorMapStopped(&src)&&ActorMapCombatStopped(&src)&&ActorMapSelectedPath(&src));
  src.mapPath.goal--;
@@ -372,7 +391,7 @@ static void validateStop(void){
  }
  src.pathGraphReceipt=0;src.defaults.allocation.cell0120=3;
  assert(!ActorMapCombatStopped(&src)&&!ActorMapSelectedPath(&src));
- puts("PASS combat stop requires action 215, mode 4 and retired path");
+ puts("PASS combat stop for goal travel, mode 4 and retired path");
 }
 """
 
