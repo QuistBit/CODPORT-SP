@@ -24,7 +24,7 @@ static int ActorScriptClassify(void *user,const GscEntityRef *ref,const char *na
         "grenadeweapon","grenadeammo","favoriteenemy","allowdeath","useable","goalradiusonly",
         "dropweapon","drawoncompass","scriptstate","lastscriptstate","statechangereason",
         "groundtype","anim_pose","team","threatbias","scariness","node","chainnode",
-        "goalradius","goalangletolerance","enemy","ignoreme","classname","model","spawnflags",
+        "goalradius","goalangletolerance","ignoreme","classname","model","spawnflags",
         "speed","closespeed","message","popup","book","teamname","wait","random","count",
         "health","light","dmg","duration","rotate","degrees","time","_color","color","key",
         "delay","radius","start_size","end_size","shard","spawnitem","track","groupname",
@@ -32,7 +32,7 @@ static int ActorScriptClassify(void *user,const GscEntityRef *ref,const char *na
     };
     size_t n;(void)user;
     if(!ref||!name||!EntityValidate(NULL,ref)){EntityError(error,size,"native field namespace requires current ready-map identity");return -1;}
-    if(!Q_stricmp(name,"grenade"))return GSC_ENTITY_FIELD_REFERENCE;
+    if(!Q_stricmp(name,"grenade")||!Q_stricmp(name,"enemy"))return GSC_ENTITY_FIELD_REFERENCE;
     /* origin/angles/target/targetname retain their existing checked providers. */
     for(n=0;n<sizeof(nativeNames)/sizeof(nativeNames[0]);++n)if(!Q_stricmp(name,nativeNames[n]))return 1;
     return 0;

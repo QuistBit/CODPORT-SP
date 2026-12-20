@@ -39,6 +39,7 @@ static int ActorGrenadeSentient(const GscEntityRef *ref, cod1ActorLease_t *lease
     return ActorLeaseValid(lease);
 }
 
+#include "g_cod1_actor_enemy_reference.inc"
 /* Original Actor field type 6 reads the entity pointer stored at +1164. */
 static int ActorScriptReadReference(void *user,const GscEntityRef *ref,const char *name,
     GscEntityRef *out,char *error,size_t size) {
@@ -47,6 +48,8 @@ static int ActorScriptReadReference(void *user,const GscEntityRef *ref,const cha
     GscEntityRef grenade;
     (void)user;
 
+    if(name && !Q_stricmp(name,"enemy"))
+        return ActorScriptEnemyReference(ref,out,error,size);
     if(!ref || !name || !out || Q_stricmp(name,"grenade") ||
        !ActorArguments(ref,sizeof(*ref),out,sizeof(*out),error,size) ||
        ActorOverlap(ref,sizeof(*ref),out,sizeof(*out)) ||
