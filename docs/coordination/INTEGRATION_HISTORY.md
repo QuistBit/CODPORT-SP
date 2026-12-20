@@ -1,5 +1,7 @@
 # История интеграции
 
+**[E0679](../optimization/native-game-runtime/evidence/iteration-0677/README.md)** Проверка поставщика анимации Actor в Session для карт без турельного профиля.
+
 **[E0678](../optimization/native-game-runtime/evidence/iteration-0676/README.md)** Добавлены 20 записей каталога поз. Проверены 283 записи и подбор сумки в Pathfinder.
 
 **[E0677](../optimization/native-game-runtime/evidence/iteration-0675/README.md)** 244e17c2 читает размещённую позицию узла за пределами Training. Проверена опора шахмат в Pathfinder.

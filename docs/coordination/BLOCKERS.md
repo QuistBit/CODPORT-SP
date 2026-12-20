@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0679](../optimization/native-game-runtime/evidence/iteration-0677/README.md)** В диагностическом профиле startscriptedanim отклонён в scripted::main. Стабильная граница E0678 — цель 2.
+
 **[E0678](../optimization/native-game-runtime/evidence/iteration-0676/README.md)** Актёр 178 принимает INIT. Вывод позы тела в CGAME не подтверждён.
 
 **[E0677](../optimization/native-game-runtime/evidence/iteration-0675/README.md)** Актёр 178 существует, но без активного клипа тела и пакета позы. Проверить также 536/537.

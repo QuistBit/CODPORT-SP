@@ -1,5 +1,7 @@
 # Состояние Native Campaign Restoration
 
+**0677/E0679.** [Session и контроллер карты](evidence/iteration-0677/README.md). Проверка поставщика анимации Actor в Session для карт без турельного профиля. Technical677/count613.
+
 **0676/E0678.** [Каталог поз](evidence/iteration-0676/README.md). Добавлены 20 клипов. Видимость актёра 178 не подтверждена. Technical676/count612.
 
 **0675/E0677.** [Проверка положения](evidence/iteration-0675/README.md). Опора шахмат опущена на 43,875 по графу. У актёра 178 после INIT отсутствует пакет позы. Граница прохождения — цель 2. Technical675/count611.
