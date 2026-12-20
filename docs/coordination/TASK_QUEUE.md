@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0689](../optimization/native-game-runtime/evidence/iteration-0687/README.md)** Передать в CanSee действительную долю видимости, восстановить расчёт выбора точки выстрела по движению игрока и проверить попадания.
+
 **[E0688](../optimization/native-game-runtime/evidence/iteration-0686/README.md)** Связать шесть узлов прицела с текущим Actor и применить AimAtPos на его XAnim. Проверить выстрел и маршрут к укрытию.
 
 **[E0687](../optimization/native-game-runtime/evidence/iteration-0685/README.md)** Подключить чтение тегов текущего DObj к GSC и проверить продолжение дочерней ветки боевого MAIN. Проверить поиск хода к физическому узлу и учёт других противников на пути.

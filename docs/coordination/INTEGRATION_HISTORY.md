@@ -1,5 +1,7 @@
 # История интеграции
 
+**[E0689](../optimization/native-game-runtime/evidence/iteration-0687/README.md)** Противник на Pathfinder применил шесть весов прицела к текущему XAnim, перешёл из боевой стойки на бег и получил от ShootRunningVolley команду shoot с целью-игроком. Выстрел пока не выполнен.
+
 **[E0688](../optimization/native-game-runtime/evidence/iteration-0686/README.md)** На Pathfinder противник прошёл проверку линии огня, сменил стойку и повернулся к игроку. После SetAnimKnob получена команда SetAimAnims с шестью узлами.
 
 **[E0687](../optimization/native-game-runtime/evidence/iteration-0685/README.md)** После обнаружения игрока состояние 4 передало управление состоянию 2. Сохранены потоки, запущенные до возврата combat::main. Проверка выстрела дошла до запроса tag_flash.

@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0689](../optimization/native-game-runtime/evidence/iteration-0687/README.md)** На разных маршрутах противник дошёл до shoot() в ShootRunningVolley и CanSee() в say_enemy_sighted. Оба метода требуют подключения живой цели. Остаётся занятие укрытия.
+
 **[E0688](../optimization/native-game-runtime/evidence/iteration-0686/README.md)** SetAimAnims в aim.gsc отклоняет каталог карты после смены стойки. Для пригодного укрытия требуется занятие физического узла.
 
 **[E0687](../optimization/native-game-runtime/evidence/iteration-0685/README.md)** Для открытой позиции не читается tag_flash в canShootEnemyFrom. При подходящем угле следующий этап требует построения маршрута к физическому узлу и занятия укрытия.
