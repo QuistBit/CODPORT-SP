@@ -12,6 +12,7 @@ FIXTURE = r"""
 #include <string.h>
 #include "bg_cod1_actor_stop14.h"
 
+/* application predicates */
 int main(void){
  static const float d[]={-80,-79.999f,-30,-29.999f,-24,-18,0,18,24,29.999f,30,79.999f,80};
  unsigned char path[C1PF_BYTES]={0},old[C1PF_BYTES];
@@ -19,6 +20,7 @@ int main(void){
  C1AF14Frame v={0},input;
  C1AF14Stage first;
  int i,j,k,n=sizeof(d)/sizeof(d[0]),scan=0,clear=0,bad=0;
+ validateStop();
  for(i=0;i<C1AS14_ROWS;i++)p.actors[i].state=C1AS14_FREE;
  p.owner=18;p.actors[18].state=C1AS14_LIVE;
  assert(C1AS14Scan(&p)==C1AS14_ROWS);
@@ -83,6 +85,148 @@ int main(void){
 """
 
 
+STAGE = r"""
+#include "cod1_actor_path_stance14.h"
+#include "g_cod1_actor_state_consumer_core.h"
+typedef struct {
+ uint64_t pathGraphReceipt,goalGraphReceipt;
+ int pathPlanning;
+ struct {int currentTop,currentStack[6];} turretMount;
+ cod1ActorCriticalState_t critical;
+ struct {unsigned char pathWords[C1PF_BYTES];} defaults;
+ struct {uint64_t frame,goal;int kind,category,source;} mapPath;
+ struct {int assigned;uint64_t assignment;} goal;
+ struct {int active,busy;} motion;
+} cod1ActorRecord_t;
+static cod1ActorRecord_t cod1Actors[1];
+static struct {struct {unsigned node0040;} rawGoal;} cod1Sentients[1];
+typedef struct {unsigned actorIndex,sentientIndex;} cod1ActorLease_t;
+typedef struct {int reading,physical;uint64_t receipt;cod1ActorLease_t lease;void*source;} R243StanceGameFrame;
+static int change,local;
+static int StanceCurrent(R243StanceGameFrame*f){
+ cod1ActorRecord_t*a=cod1Actors;
+ switch(change){
+ case 1:return 0;
+ case 2:a->goal.assignment++;break;
+ case 3:a->goalGraphReceipt++;break;
+ case 4:a->mapPath.frame=0;break;
+ case 5:a->motion.busy=1;break;
+ case 6:a->motion.active=1;break;
+ case 7:cod1Sentients[0].rawGoal.node0040=2;break;
+ case 8:a->pathGraphReceipt=2;break;
+ case 9:a->goal.assigned=0;break;
+ }
+ return f->lease.actorIndex==0;
+}
+static int ActorMapRouteGoal(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){return l->actorIndex==0&&a->goal.assigned;}
+static int StanceLocalMask(R243StanceGameFrame*f){++local;return -1;}
+static int StancePhysical(const unsigned char*p){return 21;}
+static int G_Cod1NodeGraphStance(void*s,uint64_t r,int i){assert(i==21&&r==11);return 3;}
+"""
+GUARDS = r"""
+static int recordPhase(void*ctx,int phase,int state,int related,int*out){
+ static const int expected[4][3]={{3,4,8},{1,8,0},{2,8,4},{4,4,8}};
+ const int i=(*(int*)ctx)++;
+ assert(i<4&&phase==expected[i][0]&&state==expected[i][1]&&related==expected[i][2]);
+ *out=0;
+ return 1;
+}
+static void validateStack(cod1ActorRecord_t a){
+ int n=0;
+ cod1ActorActualState_t actual={{4},0,50};
+ cod1ActorStateCallbacks_t host={&n,recordPhase};
+ cod1ActorRecord_t bad;
+ assert(!ActorMapOrdinaryStack(&a));
+ a.turretMount.currentStack[0]=a.critical.stack[0]=4;
+ assert(ActorMapOrdinaryStack(&a));
+ assert(Cod1ActorCriticalBegin(&a.critical,0)==COD1_CRITICAL_READ_LABEL);
+ assert(ActorMapOrdinaryStack(&a));
+ bad=a;bad.critical.commands[0].state=9;assert(!ActorMapOrdinaryStack(&bad));
+ bad=a;bad.critical.commands[0].operation=3;assert(!ActorMapOrdinaryStack(&bad));
+ bad=a;bad.critical.stack[1]=9;assert(!ActorMapOrdinaryStack(&bad));
+ bad=a;bad.critical.top=2;assert(!ActorMapOrdinaryStack(&bad));
+ bad=a;bad.mapPath.category=1;assert(!ActorMapOrdinaryStack(&bad));
+ bad=a;bad.critical.command_count=0;assert(!ActorMapOrdinaryStack(&bad));
+ assert(Cod1ActorStateConsume(&actual,&a.critical,100,&host)&&n==2);
+ a.turretMount.currentTop=actual.top;
+ a.turretMount.currentStack[1]=actual.stack[1];
+ assert(actual.top==1&&actual.stack[1]==8&&ActorMapOrdinaryStack(&a));
+ bad=a;bad.critical.command_count=1;assert(!ActorMapOrdinaryStack(&bad));
+ bad=a;bad.turretMount.currentStack[1]=9;assert(!ActorMapOrdinaryStack(&bad));
+ bad=a;bad.turretMount.currentTop=-1;assert(!ActorMapOrdinaryStack(&bad));
+ assert(Cod1ActorCriticalEnd(&a.critical,0)==COD1_CRITICAL_LEFT);
+ assert(ActorMapOrdinaryStack(&a));
+ bad=a;bad.critical.commands[0].state=8;assert(!ActorMapOrdinaryStack(&bad));
+ bad=a;bad.critical.command_count=2;assert(!ActorMapOrdinaryStack(&bad));
+ assert(Cod1ActorStateConsume(&actual,&a.critical,150,&host)&&n==4);
+ a.turretMount.currentTop=actual.top;
+ assert(!actual.top&&actual.stack[0]==4&&actual.base_entered_ms==50&&ActorMapOrdinaryStack(&a));
+ puts("PASS stopped MAIN push, suspend, enter, pop, exit, resume and stale queues");
+}
+static void validateStop(void){
+ cod1ActorRecord_t src={0};
+ R243StanceGameFrame f={0};
+ int allowed,i,mask,bit;
+ src.goalGraphReceipt=11;src.goal.assigned=1;src.goal.assignment=12;
+ src.mapPath.goal=12;src.mapPath.source=1;src.mapPath.category=7;src.mapPath.frame=99;
+ C1PFSetShort(src.defaults.pathWords,0x386,1);
+ cod1Actors[0]=src;
+ validateStack(src);
+ assert(ActorMapStopped(&src)&&ActorMapSelectedPath(&src));
+ for(mask=0;mask<=7;mask++)for(bit=1;bit<=4;bit*=2){
+  int path=StancePathMask(&f);
+  assert(path==7&&C1APS14_Allowed(mask,path,bit,&allowed));
+  assert(allowed==!!(mask&bit));
+ }
+ for(i=1;i<=9;i++){
+  change=i;
+  assert(StancePathMask(&f)<0&&!local);
+  cod1Sentients[0].rawGoal.node0040=0;cod1Actors[0]=src;
+ }
+ change=0;
+ for(i=1;i<=8;i++){
+  cod1ActorRecord_t*a=cod1Actors;
+  *a=src;
+  switch(i){
+  case 1:a->pathGraphReceipt=11;break;
+  case 2:a->mapPath.kind=1;break;
+  case 3:a->mapPath.source=2;break;
+  case 4:a->mapPath.goal--;break;
+  case 5:a->mapPath.category=1;break;
+  case 6:a->goalGraphReceipt=0;break;
+  case 7:a->mapPath.frame=0;break;
+  case 8:C1PFSetShort(a->defaults.pathWords,0x382,3);break;
+  }
+  assert(!ActorMapStopped(a)&&!ActorMapSelectedPath(a));
+  assert(StancePathMask(&f)<0&&local==i);
+ }
+ cod1Actors[0]=src;
+ cod1Actors[0].pathPlanning=1;
+ assert(!ActorMapSelectedPath(cod1Actors)&&StancePathMask(&f)<0);
+ cod1Actors[0]=src;
+ cod1Sentients[0].rawGoal.node0040=1;
+ assert(StancePathMask(&f)<0);
+ cod1Sentients[0].rawGoal.node0040=0;
+ cod1Actors[0].pathGraphReceipt=11;
+ C1PFSetWord(cod1Actors[0].defaults.pathWords,0x380,0x00020002);
+ assert(!ActorMapStopped(cod1Actors)&&ActorMapSelectedPath(cod1Actors));
+ assert(StancePathMask(&f)==3&&f.receipt==11&&!f.reading);
+ puts("PASS stopped stance=24 stale=17 planning, occupied and canonical path");
+}
+"""
+
+
+def stop_guard():
+    host = ROOT / "tools/source-revisions/campaign/src/game/gsc_host"
+    select = (host / "g_cod1_actor_locomotion_select.inc").read_text(encoding="utf-8")
+    stance = (host / "g_cod1_r243_stance.inc").read_text(encoding="utf-8")
+    a = select.index("static int ActorMapStopped(")
+    b = select.index("static int ActorMapRouteDomain(", a)
+    c = stance.index("static int StancePathMask(")
+    d = stance.index("static int r243_stance_game_query(", c)
+    return STAGE + select[a:b] + stance[c:d] + GUARDS
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--asan", action="store_true")
@@ -92,10 +236,11 @@ def main():
         path = Path(temp)
         for name in ("bg_cod1_actor_stop14.h", "bg_cod1_actor_filter14.h"):
             (path / name).write_bytes((ROOT / "src/game" / name).read_bytes())
-        (path / "stop.c").write_text(FIXTURE, encoding="utf-8")
+        program = FIXTURE.replace("/* application predicates */", stop_guard())
+        (path / "stop.c").write_text(program, encoding="utf-8")
         subprocess.run(["cl", "/nologo", "/std:c11", "/MT", "/W2", "/fp:precise",
                         "/I" + str(ROOT / "tools/source-revisions/campaign/src/game"),
-                        "/I" + str(ROOT / "src/game"), *flags, "stop.c",
+                        "/I" + str(ROOT / "src/game"), "/I" + str(ROOT / "src/qcommon"), *flags, "stop.c",
                         "/link", "/incremental:no"], cwd=path, check=True)
         subprocess.run([path / "stop.exe"], cwd=path, check=True)
 

@@ -10,8 +10,7 @@ static int ActorMapPathTouch(void*ctx,const GscEntityRef*brush,int(*world)(void*
  const cod1ActorRecord_t*a;
  if(!ActorMapPublishCurrent(c))return 0;
  a=cod1Actors+c->clock.owner.lease.actorIndex;
- return a->nativeData.entity.cell01b4==1&&!a->turretMount.currentTop&&
-   a->turretMount.currentStack[0]==4&&!a->critical.top&&!a->towerTouch.frame&&
+ return a->nativeData.entity.cell01b4==1&&ActorMapOrdinaryStack(a)&&!a->towerTouch.frame&&
    a->scriptedController.selectionSerial&&a->mapPath.frame==c->request.generation&&
    G_Cod1GscMapPathTouch(c->clock.q,c->borrowed,brush,world,contact)&&ActorMapPublishCurrent(c);
 }
@@ -23,7 +22,7 @@ static const c1ar14Root_t*ActorMapMotionRoot(unsigned n){
 typedef struct {
  C1MapPoseCall*owner;
  C1ActorReserveFields fields;
- uint64_t world,selection,graph,goal;
+ uint64_t world,selection,graph,goal,pathGraph;
  unsigned char path[C1PF_BYTES];
  C1PathHeading history;
  unsigned flags,turn[3];
@@ -43,7 +42,8 @@ static int ActorMapMovementCurrent(void*ctx){
     !a->alive||!g_entities[l->entity.slot].r.linked||a->motion.active||a->pathPlanning||
     m->selectionSerial!=c->selection||!a->goal.assigned||a->goal.assignment!=c->goal||
     a->mapPath.goal!=c->goal||m->lastSelectionFrame!=a->mapPath.frame||
-    m->currentSource!=a->mapPath.source||a->pathGraphReceipt!=c->graph||a->goalGraphReceipt!=c->graph||
+    m->currentSource!=a->mapPath.source||a->pathGraphReceipt!=c->pathGraph||a->goalGraphReceipt!=c->graph||
+    !ActorMapSelectedPath(a)||
     a->nativeData.entity.nativeEntityFlags!=c->flags||g_gravity.value!=c->gravity||
     a->nativeData.orientation.lookPitch!=c->look[0]||a->nativeData.orientation.lookYaw!=c->look[1]||
     memcmp(c->turn,a->nativeData.actor.zeroCells+3,sizeof(c->turn))||
@@ -79,14 +79,15 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
  const float*position=c.fields.origin;
  unsigned hit=2047;
  int ok,stage=0;
- if(!tree||memcmp(l,&r->lease,sizeof(*l))||!a->mapPath.frame||!a->pathGraphReceipt||
-    !a->mapPath.goal||!m->selectionSerial||m->currentSource<2||m->currentSource>3||
-    a->defaults.allocation.cell025c!=1||a->nativeMode264||m->nativeClass268||
+ const int stopped=ActorMapStopped(a);
+ if(!tree||memcmp(l,&r->lease,sizeof(*l))||!a->mapPath.frame||!ActorMapSelectedPath(a)||
+    !a->mapPath.goal||!m->selectionSerial||(stopped?m->currentSource!=1:(m->currentSource<2||m->currentSource>3))||
+    a->defaults.allocation.cell025c!=(stopped?7:1)||a->nativeMode264||m->nativeClass268||
     a->defaults.allocation.cell0120!=2||a->defaults.allocation.cell0134||
     a->mapPath.contact.serial||a->mapPath.timeout>q->now)goto fail;
  stage=1;
  c.owner=owner;c.gravity=g_gravity.value;c.selection=m->selectionSerial;
- c.graph=a->pathGraphReceipt;c.goal=a->goal.assignment;c.flags=a->nativeData.entity.nativeEntityFlags;
+ c.graph=a->goalGraphReceipt;c.pathGraph=a->pathGraphReceipt;c.goal=a->goal.assignment;c.flags=a->nativeData.entity.nativeEntityFlags;
  c.look[0]=a->nativeData.orientation.lookPitch;c.look[1]=a->nativeData.orientation.lookYaw;
  memcpy(c.turn,a->nativeData.actor.zeroCells+3,sizeof(c.turn));
  memcpy(c.path,a->defaults.pathWords,sizeof(c.path));c.count=a->motion.route.turnCount;
@@ -102,9 +103,20 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
     !C1ARI14_Interval(active.roots,active.leaves,active.nodes,active.count,0,&t->root)||
     !ActorMapMovementCurrent(&c))goto fail;
  stage=3;
- if(!C1PathStepPrepare(&plan,c.path,&c.history,position,t->root.translation))goto fail;
+ if(stopped){
+  /* With no path the pending walk blend contributes no travel. Keep
+   * the heading ring intact and still perform physics, link and touch. */
+  const cod1ActorOrientationDefaults_t*o=&a->nativeData.orientation;
+  memcpy(plan.path,c.path,sizeof(plan.path));
+  plan.history=c.history;
+  t->base[0]=o->pitch;t->base[1]=o->yaw;t->base[2]=plan.heading=o->yawCopy;
+  t->category=7;
+ }else{
+  if(!C1PathStepPrepare(&plan,c.path,&c.history,position,t->root.translation))goto fail;
+  t->base[1]=t->base[2]=plan.heading;t->category=1;
+ }
  stage=4;
- t->category=1;t->physics=1;t->base[1]=t->base[2]=t->desired=plan.heading;
+ t->physics=1;t->desired=plan.heading;
  memcpy(t->alternate,a->orientAngles138,12);memcpy(t->world,plan.delta,12);
  /* A retained path owns the heading even when the clip itself turns. */
  if(!isfinite(t->root.q2[0])||!isfinite(t->root.q2[1])||
@@ -127,7 +139,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
  memcpy(a->defaults.pathWords,plan.path,sizeof(plan.path));
  memcpy(a->motion.route.turnDirections,plan.history.direction,sizeof(plan.history.direction));
  a->motion.route.turnNext=plan.history.next;
- if(c.count<10)a->motion.route.turnCount=c.count+1;
+ if(!stopped&&c.count<10)a->motion.route.turnCount=c.count+1;
  G_SetOrigin(e,a->nativeData.entity.origin);e->s.pos.trType=TR_INTERPOLATE;
  G_SetAngle(e,a->nativeData.entity.angles);e->s.apos.trType=TR_INTERPOLATE;
  if(s.changed&&(!G_Cod1GscMapActorGround(q,owner->borrowed)||!ActorMapPublishCurrent(owner)||
@@ -142,7 +154,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
      !G_Cod1MapActorContacts(l,team,ActorMapPublishCurrent,owner,ActorMapPathTouch)||
      !ActorMapPublishCurrent(owner)||!ActorLeaseValid(l)||memcmp(e->r.currentOrigin,s.move.physics,12))goto fail;
  }
- if(g_debugMove.integer>1&&(q->now%250==0||q->generation-a->mapPath.frame<10))
+ if(g_debugMove.integer>1&&(q->now%250==0||s.changed))
   G_Printf("[map step] owner=%u tick=%d count=%d length=%.2f stride=%.3f goal=%.2f yaw=%.2f at=%.3f %.3f %.3f\n",
     l->entity.slot,q->now,C1PFShort(plan.path,0x380),C1PFFloat(plan.path,0x3ac),plan.step,plan.heading,
     e->r.currentAngles[1],e->r.currentOrigin[0],e->r.currentOrigin[1],e->r.currentOrigin[2]);

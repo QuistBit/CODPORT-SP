@@ -1,7 +1,7 @@
 /* Closed controller visit after a timed scripted MAIN returns through POP.
  * Setgoalnode stores the destination while state 9 still owns the clip.
  * Resolve the live graph only after EXIT9 and only at that same visit. */
-#include "../bg_cod1_actor_filter14.h"
+#include "../bg_cod1_actor_stop14.h"
 #include "../bg_cod1_actor_gait14.h"
 #include "../cod1_gsc/gsc_session.h"
 
@@ -18,6 +18,35 @@ static int ActorMapPathPlanning(void*ctx){
   !memcmp(cod1Actors+l->actorIndex,&c->actor,sizeof(c->actor))&&
   !memcmp(cod1Sentients+l->sentientIndex,&c->sentient,sizeof(c->sentient));
 }
+/* Physical Actor order is independent of the preceding Sentient scan.
+ * A close peer must retain its allocation for contact handling. */
+static int ActorMapStopClear(const cod1ActorLease_t*l,int now){
+ C1AS14Pool pool={0};
+ int peer;
+ unsigned i;
+ if((unsigned)COD1_ACTOR_CAPACITY!=C1AS14_ROWS||
+    cod1Sentients[l->sentientIndex].rawGoal.node0040||
+    cod1Actors[l->actorIndex].defaults.allocation.cell0134)return 0;
+ pool.owner=l->actorIndex;
+ for(i=0;i<C1AS14_ROWS;i++){
+  const cod1ActorRecord_t*a=cod1Actors+i;
+  C1AS14Member*p=pool.actors+i;
+  cod1ActorLease_t actor;
+  if(a->activation<0){p->state=C1AS14_FREE;continue;}
+  if(a->sentientIndex>=COD1_SENTIENT_CAPACITY||
+     !ActorPerceptionMemberLease(cod1Sentients+a->sentientIndex,&actor)||
+     actor.kind!=COD1_ACTOR_LEASE_ACTOR||actor.actorIndex!=i||actor.serial!=a->serial||
+     !ActorRefEqual(&a->owner,&actor.entity))return 0;
+  p->state=C1AS14_LIVE;
+  memcpy(p->position,g_entities[actor.entity.slot].r.currentOrigin,sizeof(p->position));
+ }
+ peer=C1AS14Scan(&pool);
+ if(peer!=C1AS14_ROWS){
+  G_Printf("[map route] stationary contact pending owner=%u tick=%d peer=%d\n",l->entity.slot,now,peer);
+  return 0;
+ }
+ return 1;
+}
 static int ActorMapChoosePath(const cod1ActorLease_t*l,cod1ActorRecord_t*a,int now,uint64_t frame){
  C1AF14Frame v={0};
  C1AF14Stage step={0};
@@ -25,6 +54,7 @@ static int ActorMapChoosePath(const cod1ActorLease_t*l,cod1ActorRecord_t*a,int n
  C1AG14Result gait={0};
  const Cod1ObservationTarget empty={0};
  unsigned char*path=(unsigned char*)a->defaults.pathWords;
+ int discard;
  unsigned i;
  if((unsigned)COD1_SENTIENT_CAPACITY!=(unsigned)C1AF14_ROWS||C1PFShort(path,0x380)<=0||
     a->pathGraphReceipt!=a->goalGraphReceipt||!a->pathGraphReceipt)return 0;
@@ -46,9 +76,12 @@ static int ActorMapChoosePath(const cod1ActorLease_t*l,cod1ActorRecord_t*a,int n
   p->kind=owner.kind==COD1_ACTOR_LEASE_ACTOR?C1AF14_ACTOR:C1AF14_OTHER;
   memcpy(p->trBase,g_entities[p->slot].s.pos.trBase,sizeof(p->trBase));
  }
- /* A pending peer needs the pair resolver. A stationary decision still
-  * requires the second neighbour pass. Never turn either into clear space. */
- if(!C1AF14Resolve(path,&v,&step)||step.classified==1){
+ discard=C1AS14Discard(path,&v);
+ if(discard){
+  if(!ActorMapStopClear(l,now))return 0;
+  step.classified=1;
+  in.stationaryComplete=1;
+ }else if(!C1AF14Resolve(path,&v,&step)||step.classified==1){
   int scanned=C1AF14Scan(path,&v,&step);
   G_Printf("[map route] neighbour pending owner=%u tick=%d scan=%d class=%d peer=%d tail=%d category=%d\n",
      l->entity.slot,now,scanned,step.classified,step.nearIndex,step.tail,v.category);
@@ -59,6 +92,12 @@ static int ActorMapChoosePath(const cod1ActorLease_t*l,cod1ActorRecord_t*a,int n
  in.now=now;in.nonzero11d0=v.nonzero11d0;in.classified=step.classified;
  memcpy(in.velocity,a->defaults.lifeWords+(0x278-0x26c)/4,sizeof(in.velocity));
  if(!C1AG14Decide(path,&in,&gait))return 0;
+ if(discard){
+  if(gait.action!=C1AG14_STOP||gait.category!=7||gait.cell0120!=2)return 0;
+  C1PFSetWord(path,0x380,0);
+  a->pathGraphReceipt=0;
+  a->defaults.cell0774=0;
+ }
  if(step.store6fe)C1PFSetShort(path,0x38a,step.tail);
  if(step.store774)a->defaults.cell0774=step.deadline;
  if(step.store770)a->mapPath.timeout=step.timeout;
@@ -127,8 +166,7 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
  if(!ActorMapPublishCurrent(&c->frame)||!ActorMapRouteGoal(l,a)||
     (run&&(!m->resumed4||m->currentSource!=4||m->selectionSerial!=run->selection_serial||!ActorControllerUnrouted(a)))||
     m->force250||!m->selectionSerial||
-    a->turretMount.currentTop||a->turretMount.currentStack[0]!=4||a->critical.top||
-    a->critical.stack[0]!=4||a->critical.command_count||a->motion.busy||a->motion.model||
+    !ActorMapOrdinaryStack(a)||a->motion.busy||a->motion.model||
     a->stationaryGoal||a->pathPlanning||cod1NormalRecords[i]||cod1MapTrees.projection[i].queued.selection||
     !ActorGoalPosition(l,&v))goto done;
  stage=10;
@@ -140,18 +178,26 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
  if(!t->enemyKnown||t->enemy.epoch||!ActorContactCurrent(hit,&a->contacts.hit)||
     (hit<ENTITYNUM_WORLD&&cod1SentientByEntity[hit])||a->mapPath.contact.serial||
     a->mapPath.timeout>q->now||!isfinite(v.radius)||v.radius<0||
-    !isfinite(a->nativeData.actor.cell074c)||a->nativeData.actor.cell074c<0||
-    (!C1PFShort((const unsigned char*)a->defaults.pathWords,0x380)&&
-     (C1TargetRange(v.position,v.goal,a->nativeData.actor.cell074c)||C1TargetRange(v.position,v.goal,v.radius))))goto done;
- stage=2;
- memcpy(&c->actor,a,sizeof(*a));memcpy(&c->sentient,t,sizeof(*t));
- request.actor=l->entity;request.time=q->now;request.moveAllowanceSquared=25.0f;request.allowTraverse=1;
- memcpy(request.goal,t->rawGoal.position,sizeof(request.goal));
- c->actor.pathPlanning=1;
- if(!G_Cod1ActorRoutePublish(s,id,&request,ActorMapPathPlanning,c,&result)||
-    !ActorMapPublishCurrent(&c->frame)||!ActorMapRouteGoal(l,a))goto done;
- stage=3;
- if(!ActorMapChoosePath(l,a,q->now,q->generation))goto done;
+    !isfinite(a->nativeData.actor.cell074c)||a->nativeData.actor.cell074c<0)goto done;
+ if(!C1PFShort((const unsigned char*)a->defaults.pathWords,0x380)&&
+    C1TargetRange(v.position,v.goal,a->nativeData.actor.cell074c)){
+  /* An unchanged assignment can remain at rest. This never satisfies
+   * a script objective or prevents the next setgoalnode from replanning. */
+  stage=11;
+  if(run||!ActorMapStopped(a)||a->rawGoalCell078f||v.node8||v.node40||v.node4c||
+     !ActorMapStopClear(l,q->now))goto done;
+  a->mapPath.frame=q->generation;
+ }else{
+  stage=2;
+  memcpy(&c->actor,a,sizeof(*a));memcpy(&c->sentient,t,sizeof(*t));
+  request.actor=l->entity;request.time=q->now;request.moveAllowanceSquared=25.0f;request.allowTraverse=1;
+  memcpy(request.goal,t->rawGoal.position,sizeof(request.goal));
+  c->actor.pathPlanning=1;
+  if(!G_Cod1ActorRoutePublish(s,id,&request,ActorMapPathPlanning,c,&result)||
+     !ActorMapPublishCurrent(&c->frame)||!ActorMapRouteGoal(l,a))goto done;
+  stage=3;
+  if(!ActorMapChoosePath(l,a,q->now,q->generation))goto done;
+ }
  stage=4;
  cert.owner=l->entity;cert.serial=l->serial;cert.current=ActorInheritedCertificate;
  main=gsc_session_owned_locomotion_main(s,id,cert,a->mapPath.source);

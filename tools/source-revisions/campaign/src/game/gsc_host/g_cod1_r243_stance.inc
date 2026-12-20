@@ -128,6 +128,18 @@ static int StancePathMask(R243StanceGameFrame*f){
  }
  /* +44 and +4c do not authorize a +40 occupied-node read. */
  if(cod1Sentients[f->lease.sentientIndex].rawGoal.node0040)return -1;
+ /* After a canonical path ends the script may still own its destination.
+  * With neither path nor claimed node only Actor+234 restricts stance.
+  * The standing-node cache (+44) must not supply a cover mask here. */
+ if(ActorMapStopped(a)&&!a->motion.active&&!a->motion.busy&&
+    a->goal.assigned&&ActorMapRouteGoal(&f->lease,a)){
+  const uint64_t assignment=a->goal.assignment,graph=a->goalGraphReceipt;
+  if(!StanceCurrent(f)||!ActorMapStopped(a)||a->motion.active||a->motion.busy||
+     a->goal.assignment!=assignment||a->goalGraphReceipt!=graph||
+     cod1Sentients[f->lease.sentientIndex].rawGoal.node0040||
+     !ActorMapRouteGoal(&f->lease,a))return -1;
+  return 7;
+ }
  return a->goal.assigned?StanceLocalMask(f):7;
 }
 static int r243_stance_game_query(void*u,const R243StanceRequest*q,R243StanceReply*out,char*error,size_t cap,int(*current)(void*),void*context){

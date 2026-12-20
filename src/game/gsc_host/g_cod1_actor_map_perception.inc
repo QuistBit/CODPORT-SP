@@ -24,7 +24,7 @@ static int ActorMapPathSightSame(const C1MapPathOperation*c){
    m->lastSelectionFrame==a->mapPath.frame&&m->currentSource==a->mapPath.source&&
    m->currentSource>=1&&m->currentSource<=3&&m->selectionSerial&&m->nativeClass268==a->mapPath.kind&&
    !m->resumed4&&ActorLocomotionControllerCurrent(a,l->serial)&&
-   !a->turretMount.currentTop&&!a->critical.top&&!a->critical.command_count&&
+   ActorMapOrdinaryStack(a)&&
    a->scriptedAux.record==FRESH_AUX_EMPTY&&a->scriptedAux.link==FRESH_LINK_UNATTACHED;
 }
 static const cod1ActorLease_t *ActorMapSenseLease(const C1MapPerception*p){

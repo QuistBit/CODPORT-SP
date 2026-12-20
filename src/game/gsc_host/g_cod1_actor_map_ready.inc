@@ -18,8 +18,8 @@ static int ActorMapRunningGoalOwner(const cod1ActorLease_t*l,C1MapGoalOwner*out,
     !ActorLocomotionControllerCurrent(a,l->serial)||!m->initTask||m->force250||m->resumed4||
     !m->selectionSerial||m->currentSource<1||m->currentSource>3||m->currentSource!=a->mapPath.source||
     !m->lastSelectionFrame||m->lastSelectionFrame!=a->mapPath.frame||m->nativeClass268!=a->mapPath.kind||
-    m->runtime!=r->runtime||m->catalog!=r->catalog||a->turretMount.currentTop||a->critical.top||
-    a->critical.stack[0]!=4||a->critical.command_count||a->motion.active||a->motion.model||
+    m->runtime!=r->runtime||m->catalog!=r->catalog||!ActorMapOrdinaryStack(a)||
+    a->motion.active||a->motion.model||
     a->stationaryGoal||a->pathPlanning||!a->mapPath.goal||a->mapPath.goal>a->goal.assignment||
     !!cod1ActorGoalBusy!=writing||(writing&&cod1ActorGoalCancelled)||!ActorMapStoredGoal(l,a)||
     f->tick>level.time||f->count||f->nextNote||
@@ -47,8 +47,7 @@ static int ActorMapRunningPath(const C1MCPrepared*row,uint64_t frame){
   c->lastSelectionFrame==a->mapPath.frame&&c->lastSelectionFrame<frame&&
   c->nativeClass268==a->mapPath.kind&&!c->resumed4&&a->mapPath.goal==a->goal.assignment&&
   ActorLocomotionControllerCurrent(a,row->lease.serial)&&ActorMapRouteGoal(&row->lease,a)&&
-  a->pathGraphReceipt==a->goalGraphReceipt&&!a->pathPlanning&&
-  C1PFShort((const unsigned char*)a->defaults.pathWords,0x380)>0?3:-1;
+  ActorMapSelectedPath(a)?3:-1;
 }
 int G_Cod1MapControllerReady(const C1MCPrepared*row,int now,uint64_t generation){
  cod1ActorLease_t actual;

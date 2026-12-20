@@ -1,6 +1,33 @@
 /* A locomotion request must originate in the graph decision made for
  * this actual closed frame. A stale input or an unassigned goal is invalid. */
 static int ActorMapRouteGoal(const cod1ActorLease_t*,const cod1ActorRecord_t*);
+static int ActorMapStopped(const cod1ActorRecord_t*a){
+ return !a->pathGraphReceipt&&a->goalGraphReceipt&&a->mapPath.frame&&
+   a->mapPath.source==1&&a->mapPath.category==7&&!a->mapPath.kind&&
+   a->mapPath.goal&&a->mapPath.goal==a->goal.assignment&&
+   !C1PFWord((const unsigned char*)a->defaults.pathWords,0x380);
+}
+/* PlayTransitionAnimation may enter state 8 during MAIN, after SELECT
+ * consumed this frame's queue. At the next closed visit SELECT consumes
+ * the real push or pop. No other queue or nested state belongs here. */
+static int ActorMapOrdinaryStack(const cod1ActorRecord_t*a){
+ const int current=a->turretMount.currentTop,planned=a->critical.top;
+ const cod1ActorStateCommand_t*command=a->critical.commands;
+ if(a->turretMount.currentStack[0]!=4||a->critical.stack[0]!=4)return 0;
+ if(!current&&!planned&&!a->critical.command_count)return 1;
+ if(!ActorMapStopped(a)||(unsigned)current>1u||(unsigned)planned>1u||
+    (current&&a->turretMount.currentStack[1]!=COD1_CRITICAL_STATE)||
+    (planned&&a->critical.stack[1]!=COD1_CRITICAL_STATE))return 0;
+ if(current==planned)return !a->critical.command_count;
+ return a->critical.command_count==1&&
+   (planned?(command->operation==2&&command->state==COD1_CRITICAL_STATE):
+            (command->operation==3&&!command->state));
+}
+static int ActorMapSelectedPath(const cod1ActorRecord_t*a){
+ return !a->pathPlanning&&(ActorMapStopped(a)||
+   (a->pathGraphReceipt&&a->pathGraphReceipt==a->goalGraphReceipt&&
+    C1PFShort((const unsigned char*)a->defaults.pathWords,0x380)>0));
+}
 static int ActorMapRouteDomain(const C1ControllerOperation*o,const cod1ActorRecord_t*a){
  const GscActorControllerRequest*q=&o->q.step;
  const cod1ActorLease_t*l=&o->lease;
@@ -11,15 +38,13 @@ static int ActorMapRouteDomain(const C1ControllerOperation*o,const cod1ActorReco
   q->frame_generation==a->mapPath.frame&&a->mapPath.goal==a->goal.assignment&&
   a->mapPath.kind==0&&(a->mapPath.category==1||a->mapPath.category==7)&&
   !memcmp(&a->goal,&o->before->goal,sizeof(a->goal))&&ActorMapRouteGoal(l,a)&&
-  a->pathGraphReceipt==a->goalGraphReceipt&&!a->pathPlanning&&
-  C1PFShort((const unsigned char*)a->defaults.pathWords,0x380)>0&&
+  ActorMapSelectedPath(a)&&
   !a->motion.busy&&!a->motion.model&&!a->motion.active&&!a->stationaryGoal&&
   m->entered&&!m->invalid&&m->actorSerial==l->serial&&!m->force250&&m->selectionSerial&&
   m->lastSelectionFrame&&m->lastSelectionFrame<=q->frame_generation&&
   ((m->currentSource==4&&m->resumed4)||
     (!m->resumed4&&m->currentSource>=1&&m->currentSource<=3))&&
-  !a->turretMount.currentTop&&a->turretMount.currentStack[0]==4&&!a->critical.top&&
-  a->critical.stack[0]==4&&!a->critical.command_count&&!cod1NormalRecords[l->actorIndex]&&
+  ActorMapOrdinaryStack(a)&&!cod1NormalRecords[l->actorIndex]&&
   a->scriptedAux.record==FRESH_AUX_EMPTY&&a->scriptedAux.link==FRESH_LINK_UNATTACHED;
 }
 /* Shared canonical native MAIN source and actual state queue. The selected
@@ -99,7 +124,7 @@ static int ActorLocomotionSelect(const GscActorControllerRequest*input,GscActorC
  if(source==-1){if(!critical||!m->currentSource)goto done;source=m->currentSource;}
  else if(critical&&m->currentSource&&source!=m->currentSource)goto done;
  category=critical?(int)a->defaults.allocation.cell025c:(source==1?7:1);if(!category)goto done;
- if(o->map.bank.program)ActorSelectCategory(a,a->mapPath.category,(unsigned char)a->mapPath.kind,0);
+ if(o->map.bank.program)ActorSelectCategory(a,a->mapPath.category,(unsigned char)a->mapPath.kind,critical);
  else ActorSelectCategory(a,(uint32_t)category,1,critical);
  changed=m->currentSource!=source;selection=m->selectionSerial;
  if(changed){

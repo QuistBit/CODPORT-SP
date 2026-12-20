@@ -37,8 +37,7 @@ static int ActorMapStepOwner(const C1ControllerAnimationOperation*o){
    !a->modelBusy&&!a->modelMethodBusy&&!a->spatial.busy&&a->dobj.present&&!a->dobj.busy&&
    !memcmp(&a->dobj,&o->dobj,sizeof(o->dobj))&&!(a->nativeData.entity.nativeEntityFlags&0x10000u)&&
    c->revision==o->controllerRevision&&c->selectionSerial==m->selection&&
-   !a->turretMount.currentTop&&a->turretMount.currentStack[0]==4&&!a->critical.top&&
-   a->critical.stack[0]==4&&!a->critical.command_count&&a->scriptedAux.actorSerial==l->serial&&
+   ActorMapOrdinaryStack(a)&&a->scriptedAux.actorSerial==l->serial&&
    a->scriptedAux.revision==m->aux&&a->scriptedAux.prefix==FRESH_PREFIX_UNUSED&&
    f->frame==live.generation&&f->gameFrame==live.gameFrame&&f->tick==o->now;
  if(!a->dobj.present||a->dobj.busy||memcmp(&a->dobj,&o->dobj,sizeof(o->dobj))||
