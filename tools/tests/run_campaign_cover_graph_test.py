@@ -90,6 +90,41 @@ static void row(unsigned char*p,unsigned kind,float x,float z){
  uint32_t none=UINT32_MAX;
  memcpy(p+0x24,&kind,4);memcpy(p+0x38,xyz,16);memcpy(p+0x4c,&none,4);
 }
+static void reacquire(void){
+ unsigned char data[18*116]={0};
+ C1DPGraphCandidate g={18,data,NULL};
+ C1AC14List list={0},before;
+ C1AC14Score weight={0};
+ C1AC14Node n;
+ float goal[3]={0},origin[3]={10,0,0};
+ unsigned i;
+ int t=210,available=-1;
+ for(i=0;i<14;i++)row(data+116*i,13,16.f*i,0);
+ row(data+116*14,13,1,80.1f);row(data+116*15,6,1,0);
+ row(data+116*16,13,0,0);data[116*16+0x2a]=1;
+ row(data+116*17,13,201,0);
+ memcpy(data+116+8,&t,4);
+ g.tree=C1NTreeBuild(data,sizeof(data),g.count);assert(g.tree);cod1GraphStaged=&g;
+ level.time=t;
+#define FIND(team) G_Cod1ReacquireSearch(42,team,level.time,goal,200,origin,&list)
+ assert(FIND(1)&&list.count==10&&list.nodes[9].index==0&&list.nodes[0].index==10);
+ assert(FIND(2)&&list.count==10&&list.nodes[9].index==1);
+ n=list.nodes[9];assert(C1AC14Arc(&n,origin)==-1&&!G_Cod1CoverInvalid(42,1,t,&n));
+ assert(G_Cod1ReacquireAvailable(42,1,t,&n,&available)&&!available);
+ assert(G_Cod1ReacquireAvailable(42,2,t,&n,&available)&&available);
+ level.time++;
+ assert(G_Cod1ReacquireAvailable(42,1,t+1,&n,&available)&&available);
+ assert(FIND(1)&&list.count==10&&list.nodes[9].index==1&&list.nodes[8].index==0);
+ n.position[0]++;assert(!G_Cod1ReacquireAvailable(42,1,t+1,&n,&available));n.position[0]--;
+ assert(!G_Cod1ReacquireAvailable(41,1,t+1,&n,&available));
+ assert(!G_Cod1ReacquireAvailable(42,1,t,&n,&available));
+ assert(!G_Cod1ReacquireAvailable(42,0,t+1,&n,&available));
+ before=list;calls=0;stale=2;assert(!FIND(1)&&!memcmp(&before,&list,sizeof(list)));stale=0;
+ assert(G_Cod1CoverSearch(42,1,t+1,goal,200,&weight,&list)&&list.count==1&&list.nodes[0].index==15);
+ assert(G_Cod1ReacquireSearch(42,1,t+1,origin,1,origin,&list)&&!list.count);
+ C1NTreeFree(g.tree);
+ puts("PASS reacquire mask, top ten, pop order, expiration, team, exclusion, stale row, empty");
+}
 int main(void){
  unsigned char data[6*116]={0};
  C1DPGraphCandidate g={6,data,NULL};
@@ -97,6 +132,7 @@ int main(void){
  C1AC14Score weight={0};
  C1AC14Node close;
  float goal[3]={0};
+ reacquire();
  row(data,6,175,0);row(data+116,6,92,0);
  row(data+232,1,1,0);row(data+348,3,200.01f,0);
  row(data+464,3,2,80.1f);row(data+580,6,10,0);data[580+0x2a]=1;

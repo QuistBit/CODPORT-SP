@@ -18,8 +18,8 @@ static int Cod1CoverFree(uint64_t receipt,unsigned index,const unsigned char*r,i
  return !C1NQU32(r)&&now>(int32_t)C1NQU32(r+4)&&now>(int32_t)C1NQU32(r+4+4*team)&&
     (cod1Cover.epoch!=cod1NodeEpoch||cod1Cover.receipt!=receipt||now>cod1Cover.until[index][team]);
 }
-int G_Cod1CoverSearch(uint64_t receipt,int team,int now,const float*goal,float radius,
- const C1AC14Score*input,C1AC14List*out){
+static int Cod1SearchNodes(uint64_t receipt,int team,int now,const float*goal,float radius,
+ const C1AC14Score*input,int reacquire,C1AC14List*out){
  C1AC14Hit hits[C1AC14_HITS];
  C1NQCandidate rows[C1AC14_HITS];
  C1AC14List result;
@@ -32,7 +32,7 @@ int G_Cod1CoverSearch(uint64_t receipt,int team,int now,const float*goal,float r
   if(s.lastSlot>g->count)return 0;
   memcpy(s.last,g->records+116*(s.lastSlot-1)+0x38,12);
  }
- if(!C1NQQuery(g->records,g->count*116u,g->tree,goal,radius,80.0f,0x1ffcu,rows,C1AC14_HITS,&count))return 0;
+ if(!C1NQQuery(g->records,g->count*116u,g->tree,goal,radius,80.0f,reacquire?0x2000u:0x1ffcu,rows,C1AC14_HITS,&count))return 0;
  for(i=0;i<count;i++){
   const unsigned index=rows[i].node;
   const unsigned char*p=g->records+116*index;
@@ -40,8 +40,30 @@ int G_Cod1CoverSearch(uint64_t receipt,int team,int now,const float*goal,float r
   hits[i].available=Cod1CoverFree(receipt,index,p,team,now);
   hits[i].penalty=(int32_t)C1NQU32(p+0x10+4*team)>now;
  }
- if(!C1AC14Rank(&s,hits,count,&result)||!Cod1CoverGraph(receipt,team,now)||g!=cod1GraphStaged)return 0;
+ if(!C1AC14RankNodes(&s,hits,count,reacquire,&result)||!Cod1CoverGraph(receipt,team,now)||g!=cod1GraphStaged)return 0;
  *out=result;
+ return 1;
+}
+int G_Cod1CoverSearch(uint64_t receipt,int team,int now,const float*goal,float radius,
+ const C1AC14Score*input,C1AC14List*out){
+ return Cod1SearchNodes(receipt,team,now,goal,radius,input,0,out);
+}
+int G_Cod1ReacquireSearch(uint64_t receipt,int team,int now,const float*goal,float radius,
+ const float*origin,C1AC14List*out){
+ C1AC14Score input={0};
+ if(!C1AC14Position(origin))return 0;
+ memcpy(input.origin,origin,sizeof(input.origin));
+ return Cod1SearchNodes(receipt,team,now,goal,radius,&input,1,out);
+}
+int G_Cod1ReacquireAvailable(uint64_t receipt,int team,int now,const C1AC14Node*n,int*available){
+ const unsigned char*r;
+ C1AC14Node current;
+ if(!available||!C1AC14ReacquireNode(n)||!Cod1CoverGraph(receipt,team,now)||
+    n->index>=cod1GraphStaged->count)return 0;
+ r=cod1GraphStaged->records+116*n->index;
+ Cod1CoverRow(r,n->index,&current);
+ if(memcmp(n,&current,sizeof(current)))return 0;
+ *available=Cod1CoverFree(receipt,n->index,r,team,now);
  return 1;
 }
 /* 71EB0 and 72110. Pending candidates can have become unavailable.

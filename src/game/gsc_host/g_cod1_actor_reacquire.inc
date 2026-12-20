@@ -152,3 +152,59 @@ done:
     l->entity.slot,c->now,action,draw&1,v.queries,v.tries,ok?*next:-1,stage,ok);
  return ok;
 }
+/* 5A520. Build a type-13 candidate list once on entry. Pop only one
+ * on each think, rechecking team availability after the previous frame. */
+static int ActorMapReacquireNodes(C1MapEngagement*c,const cod1ActorLease_t*target,int*next){
+ cod1ActorRecord_t*a=c->actor;
+ const cod1SentientRecord_t*t=c->member;
+ cod1ActorScriptedController_t*m=&a->scriptedController;
+ const cod1ActorLease_t*l=c->owner;
+ const float*origin=g_entities[l->entity.slot].r.currentOrigin;
+ const unsigned team=t->defaults.team;
+ C1AC14List list;
+ C1MapSide v={0};
+ C1RAView*f=&v.view;
+ const C1AC14Node*n;
+ int available=0,visible=0;
+ float eye[3];
+ if(!ActorMapPathOwner(c->operation)||a->pathPlanning||!a->goalGraphReceipt||
+    a->combat.receipt!=a->goalGraphReceipt||m->timer28!=205||t->rawGoal.node0040||
+    a->nativeThreatCount7c8>C1AC14_MAX||
+    C1PFShort((const unsigned char*)a->defaults.pathWords,0x380))return 0;
+ if(m->timer2c){
+  if(!G_Cod1ReacquireSearch(a->goalGraphReceipt,team,c->now,t->rawGoal.position,
+     t->defaults.goalradius,origin,&list))return 0;
+  m->timer2c=0;
+  memcpy(a->combat.candidates,list.nodes,sizeof(list.nodes));
+  a->nativeThreatCount7c8=list.count;
+  if(g_debugMove.integer>1)
+   G_Printf("[combat nodes] owner=%u tick=%d count=%u radius=%.2f\n",
+    l->entity.slot,c->now,list.count,t->defaults.goalradius);
+ }
+ if(!a->nativeThreatCount7c8){*next=206;return 1;}
+ n=a->combat.candidates+a->nativeThreatCount7c8-1;
+ if(!G_Cod1ReacquireAvailable(a->goalGraphReceipt,team,c->now,n,&available))return 0;
+ if(available){
+  v.c=c;v.target=*target;
+  if(!ActorMapReacquireEye(target,f->target))return 0;
+  v.head=cod1ActorEyes[l->actorIndex];
+  memcpy(f->origin,origin,12);
+  memcpy(f->enemy,g_entities[target->entity.slot].r.currentOrigin,12);
+  memcpy(f->goal,t->rawGoal.position,12);f->radiusSquared=t->defaults.goalradiusSquared;
+  memcpy(&c->operation->actor,a,sizeof(*a));
+  memcpy(&c->operation->sentient,t,sizeof(*t));
+  memcpy(eye,n->position,12);eye[2]+=64;
+  if(!ActorMapSideSight(&v,eye,f->target,&visible))return 0;
+ }
+ if(g_debugMove.integer>1)
+  G_Printf("[combat node] owner=%u tick=%d node=%u available=%d visible=%d\n",
+    l->entity.slot,c->now,n->index,available,visible);
+ if(visible){
+  /* A reachable physical node must also be claimed before action 211. */
+  int built;
+  if(!ActorMapNodeRoute(c,target,n,&built)||built)return 0;
+ }
+ --a->nativeThreatCount7c8;
+ *next=205;
+ return 1;
+}

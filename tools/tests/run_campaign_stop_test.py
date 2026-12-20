@@ -346,7 +346,7 @@ static void validateStop(void){
   side.mapPath.category=2;side.mapPath.source=GSC_MAP_REACQUIRE;
   for(int action=200;action<=215;action++){
    side.scriptedController.timer28=action;
-   assert(ActorMapSelectedPath(&side)==(action>=203&&action<=205));
+   assert(ActorMapSelectedPath(&side)==(action>=203&&action<=206));
   }
   side.scriptedController.timer28=211;side.defaults.allocation.cell0120=3;
   assert(!ActorMapSelectedPath(&side));

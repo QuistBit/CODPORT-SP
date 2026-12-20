@@ -139,7 +139,7 @@ static int ActorCoverRoute(C1MapEngagement*c,const cod1ActorRouteRequest_t*reque
  if(m&&!MapSessionInterruptGraphEnd(c->session,c->id,graph,&m->lease.entity))return 0;
  return ok;
 }
-static int ActorCoverTravel(C1MapEngagement*c,const cod1ActorLease_t*target,
+static int ActorMapNodeRoute(C1MapEngagement*c,const cod1ActorLease_t*target,
  const C1AC14Node*n,int*pass){
  cod1ActorRecord_t*a=c->actor;
  C1MapPathOperation*operation=c->operation;
@@ -149,7 +149,6 @@ static int ActorCoverTravel(C1MapEngagement*c,const cod1ActorLease_t*target,
  const double x=(double)from[0]-n->position[0],y=(double)from[1]-n->position[1];
  const double z=(double)from[2]-n->position[2];
  const float z2=(float)(z*z);
- unsigned i;
  C1PNActorRouteResult result={0};
  cod1ActorRouteRequest_t request={0};
  if(!C1AC14Position(from)||c->member->rawGoal.node0040)return 0;
@@ -173,6 +172,19 @@ static int ActorCoverTravel(C1MapEngagement*c,const cod1ActorLease_t*target,
  if((result.action!=C1PN_ACTOR_ROUTE_RETAINED&&result.action!=C1PN_ACTOR_ROUTE_BUILT)||
     a->pathGraphReceipt!=a->goalGraphReceipt||!C1PFData(p,from)||
     C1PFShort(p,0x388)>=C1PFShort(p,0x382))return 0;
+ return 1;
+}
+static int ActorCoverTravel(C1MapEngagement*c,const cod1ActorLease_t*target,
+ const C1AC14Node*n,int*pass){
+ cod1ActorRecord_t*a=c->actor;
+ const cod1ActorLease_t*l=c->owner;
+ const float*from=g_entities[l->entity.slot].r.currentOrigin;
+ unsigned char*p=(unsigned char*)a->defaults.pathWords;
+ const double z=(double)from[2]-n->position[2];
+ const float z2=(float)(z*z);
+ unsigned i;
+ if(!ActorMapNodeRoute(c,target,n,pass))return 0;
+ if(!*pass||!C1PFShort(p,0x380))return 1;
  if(c->member->rawGoal.node004c)return 0;
  for(i=0;i<COD1_SENTIENT_CAPACITY;i++){
   const cod1SentientRecord_t*s=cod1Sentients+i;
@@ -301,6 +313,7 @@ static void ActorMapCombatTimer(cod1ActorScriptedController_t*m,int now,int acti
 }
 static int ActorMapReacquireFire(C1MapPoseCall*,const cod1ActorLease_t*,int*,char*,size_t);
 static int ActorMapReacquireMove(C1MapEngagement*,const cod1ActorLease_t*,int*);
+static int ActorMapReacquireNodes(C1MapEngagement*,const cod1ActorLease_t*,int*);
 static int ActorMapCombatStep(GscSession*s,uint64_t id,C1MapPathOperation*operation,char*error,size_t cap){
  const cod1ActorLease_t*l=&operation->frame.clock.owner.lease;
  cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
@@ -335,7 +348,7 @@ static int ActorMapCombatStep(GscSession*s,uint64_t id,C1MapPathOperation*operat
  }
  stage=4;
  if(!ActorRefEqual(&a->combat.enemy,&t->enemy)||a->combat.receipt!=a->goalGraphReceipt||
-    !ActorMapOrdinaryStack(a)||(m->timer28!=200&&(m->timer28<202||m->timer28>204)&&
+    !ActorMapOrdinaryStack(a)||(m->timer28!=200&&(m->timer28<202||m->timer28>205)&&
        m->timer28!=211&&m->timer28!=214&&m->timer28!=215)||
     !ActorMapCombatTarget(&c,2000,&enemy,&visible))goto fail;
  /* The route deadline precedes dispatch even after a team-one target
@@ -357,7 +370,7 @@ static int ActorMapCombatStep(GscSession*s,uint64_t id,C1MapPathOperation*operat
  }
  /* 5A670 -> 5A130. Only fresh sight and a clear shot can return a
   * sidestep request to the ordinary exposed combat decision. */
- if((m->timer28>=202&&m->timer28<=204)||m->timer28==211){
+ if((m->timer28>=202&&m->timer28<=205)||m->timer28==211){
   int fire=0;
   stage=8;
   if(!ActorMapSightFraction(a,&enemy,now,a->defaults.allocation.defaultsightlatency,&visible)||
@@ -375,8 +388,11 @@ static int ActorMapCombatStep(GscSession*s,uint64_t id,C1MapPathOperation*operat
    }else{
     int next=0;
     stage=9;
-    if(!ActorMapReacquireMove(&c,&enemy,&next))goto fail;
-    ActorMapCombatTimer(m,now,next);
+    if(m->timer28==205){
+     stage=11;
+     if(!ActorMapReacquireNodes(&c,&enemy,&next))goto fail;
+    }else if(!ActorMapReacquireMove(&c,&enemy,&next))goto fail;
+    if(next!=m->timer28)ActorMapCombatTimer(m,now,next);
     a->defaults.allocation.cell0120=next==211?3:4;
     a->mapPath.goal=a->goal.assignment;
     a->mapPath.frame=operation->frame.request.generation;

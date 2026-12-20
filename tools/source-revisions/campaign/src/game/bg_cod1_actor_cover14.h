@@ -47,24 +47,36 @@ static float C1AC14Weight(const C1AC14Score*s,const C1AC14Hit*h){
  if(s->lastSlot)delta-=2*C1AC14Squared(p,s->last);
  return (float)((C1AC14Squared(p,s->origin)+delta)*w);
 }
-static int C1AC14Rank(const C1AC14Score*s,const C1AC14Hit*h,unsigned count,C1AC14List*out){
+/* 5A4D0. Reacquire nodes never enter the directional cover table.
+ * Each delta is stored in single precision before the squared sum. */
+static int C1AC14ReacquireNode(const C1AC14Node*n){
+ return n&&n->kind==13&&n->index<2048&&C1AC14Position(n->position)&&
+    isfinite(n->yaw)&&fabsf(n->yaw)<=1000000;
+}
+static float C1AC14ReacquireWeight(const float*a,const float*b){
+ float x=(float)((double)a[0]-b[0]),y=(float)((double)a[1]-b[1]),z=(float)((double)a[2]-b[2]);
+ return (float)(((double)z*z+(double)y*y)+(double)x*x);
+}
+static int C1AC14RankNodes(const C1AC14Score*s,const C1AC14Hit*h,unsigned count,
+ int reacquire,C1AC14List*out){
  C1AC14List result={0};
  C1NQCandidate order[C1AC14_HITS];
  unsigned i,n=count;
  unsigned char used[2048]={0};
- if(!s||!out||(!h&&n)||count>C1AC14_HITS||!C1AC14Position(s->origin)||
+ if((unsigned)reacquire>1||!s||!out||(!h&&n)||count>C1AC14_HITS||!C1AC14Position(s->origin)||
     s->lastSlot>2048||(s->lastSlot&&!C1AC14Position(s->last))||s->planes>4)return 0;
  for(i=0;i<s->planes;i++)if(!C1AC14Position(s->plane[i]))return 0;
  for(i=0;i<count;i++){
   const C1AC14Hit*x=h+i;
-  if(!C1AC14Valid(&x->node)||used[x->node.index]++||(unsigned)x->available>1||
+  if(!(reacquire?C1AC14ReacquireNode(&x->node):C1AC14Valid(&x->node))||
+     used[x->node.index]++||(unsigned)x->available>1||
      (unsigned)x->penalty>1)return 0;
   order[i].node=i;
  }
  for(i=0;i<n;){
   const C1AC14Hit*x=h+order[i].node;
   if(!x->available){order[i].node=order[--n].node;continue;}
-  order[i].distanceSquared=C1AC14Weight(s,x);
+  order[i].distanceSquared=reacquire?C1AC14ReacquireWeight(s->origin,x->node.position):C1AC14Weight(s,x);
   if(!isfinite(order[i].distanceSquared))return 0;
   ++i;
  }
@@ -73,6 +85,9 @@ static int C1AC14Rank(const C1AC14Score*s,const C1AC14Hit*h,unsigned count,C1AC1
  for(i=0;i<result.count;i++)result.nodes[result.count-1-i]=h[order[i].node].node;
  *out=result;
  return 1;
+}
+static int C1AC14Rank(const C1AC14Score*s,const C1AC14Hit*h,unsigned count,C1AC14List*out){
+ return C1AC14RankNodes(s,h,count,0,out);
 }
 /* 57F40. Type-specific minimum distance and inclusive, wrapping arc.
  * Return -1 on invalid input, 0 on rejection, or a one-based entry in
@@ -96,5 +111,7 @@ static int C1AC14Arc(const C1AC14Node*n,const float*enemy){
 /* Read-only search in the current graph and per-team rejection of an
  * unclaimed node. Both operations are synchronous on the GAME thread. */
 int G_Cod1CoverSearch(uint64_t,int,int,const float*,float,const C1AC14Score*,C1AC14List*);
+int G_Cod1ReacquireSearch(uint64_t,int,int,const float*,float,const float*,C1AC14List*);
+int G_Cod1ReacquireAvailable(uint64_t,int,int,const C1AC14Node*,int*);
 int G_Cod1CoverInvalid(uint64_t,int,int,const C1AC14Node*);
 #endif
