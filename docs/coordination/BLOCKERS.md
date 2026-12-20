@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0683](../optimization/native-game-runtime/evidence/iteration-0681/README.md)** В 34700 мс повторный setgoalnode не получает опубликованный граф при действующем MAIN. Перемещение по пути и бой остаются открыты.
+
 **[E0682](../optimization/native-game-runtime/evidence/iteration-0680/README.md)** В 24950 мс UpdateRunWeights возобновился через 0,2 с, проверка команды для узла 165 требует ещё открытого вызова MAIN. Бой и движение остаются открытыми.
 
 **[E0681](../optimization/native-game-runtime/evidence/iteration-0679/README.md)** Маршрут к назначенной цели и старт run::main подтверждены. На 24750 мс сценарий запросил глаза самого актёра, обработчик пространственных запросов отказал.
