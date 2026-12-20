@@ -15,6 +15,7 @@ FIXTURE = r"""
 enum {TASK_READY, TASK_SLEEP, TASK_EVENT, TASK_DEAD};
 enum {V_ENTITY=7};
 typedef struct { uint64_t epoch; unsigned slot,generation; } Ref;
+typedef Ref GscEntityRef;
 typedef struct {
  uint64_t serial,map_path_main;
  int status,depth,context_retired;
@@ -241,11 +242,12 @@ def main():
     resumed = read_function(ROOT / "src/game/cod1_gsc/gsc_vm_map_main.inc", "int R243MapPathResume(")
     source = (ROOT / "src/game/cod1_gsc/gsc_map_ordinary_source.h").read_text(encoding="utf-8")
     path = ROOT / "src/game/cod1_gsc/gsc_vm_map_main.inc"
+    resume_owner = read_function(path, "static int r243_map_path_resume_owner(")
     family = read_function(path, "static int r243_map_family_member(")
     returned = read_function(path, "static int r243_map_returned_main(")
     transfer = read_function(path.with_name("gsc_vm_map_step.inc"), "static int r243_map_transferred_main(")
     drain = read_function(path, "static int r243_map_drain_command(")
-    fixture = FIXTURE.replace("/* checks */", "\n".join((source, binding, running, family, returned, transfer, drain, resumed)))
+    fixture = FIXTURE.replace("/* checks */", "\n".join((source, binding, running, family, returned, transfer, drain, resume_owner, resumed)))
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)

@@ -281,6 +281,8 @@ void G_Cod1MapActorPlayerContact(gentity_t*player,gentity_t*other){
  * tree has never been imported and must not enter ActorXAnimAcquire. */
 extern int MapSessionPathCommand(const GscActorAnimationRequest*,int(*)(void*),void*,
  uint64_t,uint64_t,uint64_t,int,int,uint64_t);
+extern int MapSessionPathAim(const GscActorLookRequest*,int(*)(void*),void*,
+ uint64_t,uint64_t,uint64_t,int,int,uint64_t);
 static int ActorMapPathCommandCurrent(C1ActorMapCommand*m,int take){
  const unsigned i=m->lease.actorIndex;
  const cod1ActorRecord_t*a=cod1Actors+i;
@@ -295,7 +297,9 @@ static int ActorMapPathCommandCurrent(C1ActorMapCommand*m,int take){
   !c->resumed4&&c->actorSerial==m->lease.serial&&!cod1NormalRecords[i]&&
   ActorLocomotionControllerCurrent(a,m->lease.serial)&&a->mapPath.goal&&a->goal.assignment>=a->mapPath.goal&&
   ActorMapRouteGoal(&m->lease,a)&&cod1LocoResources.epoch==cod1EntityEpoch&&!cod1LocoResources.busy&&
-  MapSessionPathCommand(m->q,m->current,m->ctx,c->actorSerial,c->selectionSerial,f->frame,c->currentSource,take,a->mapPath.frame);
+  (m->lookNodes?
+    MapSessionPathAim(m->lookNodes,m->current,m->ctx,c->actorSerial,c->selectionSerial,f->frame,c->currentSource,take,a->mapPath.frame):
+    MapSessionPathCommand(m->q,m->current,m->ctx,c->actorSerial,c->selectionSerial,f->frame,c->currentSource,take,a->mapPath.frame));
 }
 static int ActorMapPathCommand(C1ActorMapCommand*m){
  unsigned i=m->lease.actorIndex;

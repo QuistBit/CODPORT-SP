@@ -44,11 +44,17 @@ static int ActorAimApply(C1GARecord*r,void*ctx){
  }
  return ActorLocomotionClosure(r);
 }
+#ifdef C1_ACTOR_MAP_AIM
+#include "g_cod1_actor_map_aim.inc"
+#endif
 /* Consume a typed Look call before selecting the common transaction core. */
 static int ActorAimTransaction(C1AimPosition*m,char*error,size_t cap){
  C1ALCall*c=m->call;GscActorLookRequest local=m->request;const GscActorLookRequest*q=&local;
  /* The public transaction rejects pointers into another private operation.
   * Retain the sealed request, but pass its local copy across this boundary. */
+#ifdef C1_ACTOR_MAP_AIM
+ if(c->aimCommand)return ActorMapAimTransaction(m,error,cap);
+#endif
  if(c->sourceOwned){
   if(!ActorControllerLookSourceMatch(c->source,c->bytes,c->current,c->ctx,q))return 0;
   return ActorGenericTransactionCore(&q->entity,q->runtime_identity,q->catalog_identity,q->now_ms,

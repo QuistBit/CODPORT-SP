@@ -59,7 +59,7 @@ static int ActorMapEyeRead(const cod1ActorLease_t*l,int now,C1MapEyeRead*out,int
    p.record==out->record&&p.bank==out->bank&&p.tick==out->tick&&p.gameFrame==out->gameFrame;
  *out=p;return 1;
 }
-typedef struct {GscEntityRef entity;cod1ActorLease_t lease;uint64_t epoch,serial;int now,sourceOwned,mapEye;C1MapEyeRead eye;const void*source;size_t bytes;const void*copy;int(*current)(void*);void*ctx;const C1ActorPoseRead*poseRead;C1ActorMapCommand*mapCommand;} C1ALCall;
+typedef struct {GscEntityRef entity;cod1ActorLease_t lease;uint64_t epoch,serial;int now,sourceOwned,mapEye;C1MapEyeRead eye;const void*source;size_t bytes;const void*copy;int(*current)(void*);void*ctx;const C1ActorPoseRead*poseRead;C1ActorMapCommand*mapCommand,*aimCommand;} C1ALCall;
 static int ActorLookScope(C1ALCall*c){cod1ActorLease_t lease;
  return c&&cod1ActorLookOperation.busy&&!cod1ActorLookOperation.cancelled&&c->serial==cod1ActorLookOperation.serial&&c->epoch==cod1EntityEpoch&&cod1EntityReady&&!level.spawning&&!level.restarted&&level.time==c->now&&ActorMapAvailable()&&
   (c->mapCommand?(!c->poseRead&&c->bytes==sizeof(GscActorAnimationRequest)&&
@@ -121,6 +121,7 @@ static int ActorMapTagName(const C1ALCall*v,const char*name){
  const GscActorLookRequest*q;
  if(v->mapEye==1)return !strcmp(name,"BIP01 HEAD");
  if(v->mapEye!=2||v->bytes!=sizeof(*q)||!(q=v->copy))return 0;
+ if(q->method==GSC_ACTOR_LOOK_AIM_AT_POS)return v->aimCommand&&!strcmp(name,"TAG_EYE");
  if(q->method==GSC_ACTOR_LOOK_CAN_SHOOT||q->method==GSC_ACTOR_LOOK_SHOOT)
   return !strcmp(name,"tag_flash");
  return (q->method==GSC_ACTOR_LOOK_TAG_ORIGIN||q->method==GSC_ACTOR_LOOK_TAG_ANGLES)&&
@@ -228,7 +229,7 @@ static int ActorLookValidate(void*user,const GscEntityRef*input,uint64_t runtime
    return input->slot<MAX_GENTITIES&&cod1ActorByEntity[input->slot]?
     ActorMapTagRead(input,runtime,now,NULL,NULL,error,cap,current,ctx):
     ScriptTagReadMap(input,runtime,now,NULL,NULL,error,cap,current,ctx);
-  return method==GSC_ACTOR_LOOK_NODES&&current&&now==level.time&&cod1GenericMapOwner.program&&!cod1GenericOperation.busy&&
+  return (method==GSC_ACTOR_LOOK_NODES||method==GSC_ACTOR_LOOK_AIM_AT_POS)&&current&&now==level.time&&cod1GenericMapOwner.program&&!cod1GenericOperation.busy&&
    !cod1ActorLookOperation.busy&&
    !ActorGenericPrivate(input,sizeof(*input))&&!ActorGenericPrivate(error,cap)&&
    ActorMapReceiverValidate(input,runtime,now,current,ctx,NULL,NULL)&&
@@ -300,7 +301,9 @@ static int ActorLookCommandPreservesNamed(const C1GARecord*before,const C1GAReco
 #include "g_cod1_actor_canshoot.inc"
 #include "g_cod1_actor_shoot.inc"
 #include "g_cod1_actor_action.inc"
+#define C1_ACTOR_MAP_AIM 1
 #include "g_cod1_actor_aim_at_pos.inc"
+#undef C1_ACTOR_MAP_AIM
 #include "g_cod1_actor_traverse_methods.inc"
 static int ActorLookInvokeCore(void*user,const GscActorLookRequest*input,GscActorLookReply*out,char*error,size_t cap,int(*current)(void*),void*ctx,int sourceOwned){
  C1ALCall c;C1ALMutation m;C1ActorPoseRead read;GscActorLookReply reply;cod1ActorNativeData_t native;gentity_t body;float origin[3],angles[3],matrix[16];int ok=0;(void)user;
@@ -364,11 +367,24 @@ static int ActorLookInvoke(void*user,const GscActorLookRequest*input,GscActorLoo
    return q.entity.slot<MAX_GENTITIES&&cod1ActorByEntity[q.entity.slot]?
     ActorMapTagRead(&input->entity,q.runtime_identity,q.now_ms,input,out,error,cap,current,ctx):
     ScriptTagReadMap(&input->entity,q.runtime_identity,q.now_ms,input,out,error,cap,current,ctx);
-  if(q.method!=GSC_ACTOR_LOOK_NODES||q.now_ms!=level.time||!cod1GenericMapOwner.program||
+  if((q.method!=GSC_ACTOR_LOOK_NODES&&q.method!=GSC_ACTOR_LOOK_AIM_AT_POS)||q.now_ms!=level.time||!cod1GenericMapOwner.program||
      !q.runtime_identity||!q.catalog_identity||q.precision_bits!=53||q.rounding||
      cod1GenericOperation.busy||cod1ActorLookOperation.busy||cod1ActorLookOperation.serial==UINT64_MAX||
      ActorGenericPrivate(input,sizeof(*input))||ActorGenericPrivate(out,sizeof(*out))||ActorGenericPrivate(error,cap)||
      !MapSessionBeginLook(input,current,ctx))return 0;
+  if(q.method==GSC_ACTOR_LOOK_AIM_AT_POS){
+   C1ALCall c;
+   GscActorLookReply result={0};
+   if(!ActorLookBeginScope(&c,&q.entity,q.now_ms,input,sizeof(*input),&q,current,ctx,NULL,2))return 0;
+   c.aimCommand=&scope;
+   ok=ActorMapReceiverSelected(&input->entity,q.runtime_identity,q.now_ms,current,ctx,NULL,input,&scope)&&
+      !memcmp(&scope.lease,&c.lease,sizeof(c.lease))&&ActorLookScope(&c)&&
+      ActorGoalBuffers(input,sizeof(*input),out,sizeof(*out),error,cap)&&
+      ActorAimAtPos(&c,&q,&result,error,cap);
+   cod1ActorLookOperation.busy=0;
+   if(ok)*out=result;
+   return ok;
+  }
   cod1ActorLookOperation.busy=1;cod1ActorLookOperation.cancelled=0;++cod1ActorLookOperation.serial;
   ok=ActorMapReceiverSelected(&input->entity,q.runtime_identity,q.now_ms,current,ctx,NULL,input,&scope)&&
      !memcmp(input,&q,sizeof(q))&&!cod1ActorLookOperation.cancelled&&

@@ -59,3 +59,28 @@ int MapSessionPathCommand(const GscActorAnimationRequest*q,int(*current)(void*),
  if(take)l->initialSetTaken=1;
  return 1;
 }
+extern int R243MapPathAim(GscRuntime*,const GscActorLookRequest*,
+ int(*)(void*),void*,uint64_t,uint64_t,uint64_t,int,uint64_t,GscMapExecutionCertificate);
+int MapSessionPathAim(const GscActorLookRequest*q,int(*current)(void*),void*ctx,
+ uint64_t serial,uint64_t selection,uint64_t frame,int source,int take,uint64_t selected){
+ SessionMapActorLookLease*l=sessionMapLookValidation;
+ const SessionMapControllerCall*c=sessionMapControllerCall;
+ GscSession*s;
+ if(!l||!q||q!=&l->q||q->method!=GSC_ACTOR_LOOK_AIM_AT_POS||!l->borrowed||
+    l->taken!=2||l->checking||l->committed||(take!=0&&take!=1)||
+    current!=session_map_look_nodes_current||l->nonce!=(uintptr_t)ctx||
+    !session_map_actor_look_scope(l)||q->now_ms!=l->hostNow)return 0;
+ s=l->s;
+ if(c){
+  if(selected!=frame||s!=c->s||l->r!=c->r||l->id!=c->id||l->hostNow!=c->hostNow||
+     l->origin!=c->origin||c->generation!=frame||c->serial!=serial||
+     memcmp(&q->entity,&c->owner,sizeof(c->owner))||
+     c->key.runtime!=q->runtime_identity||c->key.catalog!=q->catalog_identity)return 0;
+ }else if(selected>=frame||!s->r243_controller_enabled||!s->r237_frame_buckets_enabled||
+    !s->actor_construct_complete||!s->actor_cache_ready||!s->script_roots_ready||
+    s->actor_cache_program!=s->script_roots_program)return 0;
+ if(!R243MapPathAim(l->r,l->borrowed,l->current,l->context,serial,selection,frame,source,
+    selected,s->actor_bootstrap.map_certificate))return 0;
+ if(take)l->committed=1;
+ return 1;
+}

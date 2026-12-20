@@ -42,7 +42,7 @@ typedef struct {
 } C1FActorTagCall;
 static int ActorLookScope(C1ALCall*c){return ActorMapEyeRead(&c->lease,c->now,&c->eye,1);}
 static int ActorLookFence(void*p){return ActorLookScope(p);}
-enum { GSC_ACTOR_LOOK_TAG_ORIGIN=1,GSC_ACTOR_LOOK_TAG_ANGLES,GSC_ACTOR_LOOK_CAN_SHOOT,GSC_ACTOR_LOOK_SHOOT };
+enum { GSC_ACTOR_LOOK_TAG_ORIGIN=1,GSC_ACTOR_LOOK_TAG_ANGLES,GSC_ACTOR_LOOK_CAN_SHOOT,GSC_ACTOR_LOOK_SHOOT,GSC_ACTOR_LOOK_AIM_AT_POS };
 typedef struct {int method;char tag[24];} GscActorLookRequest;
 /* tag */
 static int count;
@@ -80,6 +80,15 @@ int main(void){
   assert(!ActorMapEyeTagOwned(&t,NULL));
   q.method=GSC_ACTOR_LOOK_TAG_ANGLES;assert(ActorMapEyeTagOwned(&t,NULL));
   memset(q.tag,'X',sizeof(q.tag));assert(!ActorMapEyeTagOwned(&t,NULL));
+  {
+   C1ActorMapCommand aim={0};
+   q.method=GSC_ACTOR_LOOK_AIM_AT_POS;
+   memcpy(t.copiedName,"TAG_EYE",sizeof("TAG_EYE"));
+   assert(!ActorMapEyeTagOwned(&t,NULL));c.aimCommand=&aim;
+   assert(ActorMapEyeTagOwned(&t,NULL));
+   CHANGE(t.copiedName[4],'T');CHANGE(q.method,GSC_ACTOR_LOOK_SHOOT);
+   c.aimCommand=NULL;
+  }
   c.copy=NULL;c.bytes=0;c.mapEye=1;memcpy(t.copiedName,"BIP01 HEAD",sizeof("BIP01 HEAD"));
   assert(ActorMapEyeTagOwned(&t,NULL));
  }

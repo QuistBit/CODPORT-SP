@@ -72,7 +72,7 @@ int R232MapLookMethod(const GscRuntime*r,const GscEntityRef*input,
  const GscActorLookRequest*request;
  if(!m||m->lease||!r||!input||input!=m->borrowed||current!=map_look_nodes_current||
     m->current!=current||!ctx||ctx!=m->context||q!=m->look||!(request=m->lookExpected)||
-    (request->method!=GSC_ACTOR_LOOK_NODES&&!actor_look_tag(request->method)))return 0;
+    (request->method!=GSC_ACTOR_LOOK_NODES&&request->method!=GSC_ACTOR_LOOK_AIM_AT_POS&&!actor_look_tag(request->method)))return 0;
  l=ctx;
  if(l->runtime!=r||!r->map_actor_look_enabled||!r->map_actor_animations_enabled||
     r->r243_source_step_active||l->checking||!actor_look_scope(l)||l->task->context_retired||
@@ -108,7 +108,8 @@ GscActorCatalogView R232MapLookData(const GscRuntime*r,const GscAnimationCatalog
  MapValidationInput*m=mapValidationInput;
  const R232ActorLookLease*l=ctx;
  GscActorCatalogView none={0};
- if(R232MapLookMethod(r,input,current,ctx,q)!=GSC_ACTOR_LOOK_NODES)return none;
+ int method=R232MapLookMethod(r,input,current,ctx,q);
+ if(method!=GSC_ACTOR_LOOK_NODES&&method!=GSC_ACTOR_LOOK_AIM_AT_POS)return none;
  return R232MapBindings(m,r,def,map,presence,serial,l->instance,l->catalog,q?q->animation:NULL,3);
 }
 #include "gsc_vm_r402_source_look.inc"
@@ -185,7 +186,7 @@ static int actor_look_invoke(GscRuntime *r,const Value *receiver,int descriptor,
     borrowed=q.entity;r->entity_method_busy=1;
     if(!actor_look_current(&l))goto retired;
     if(kind==GSC_ACTOR_LOOK_CAN_SEE&&(state_entity_live(r,&q.argument)!=1||!actor_look_current(&l)))goto retired;
-    mapNodes=r->map_actor_look_enabled&&kind==GSC_ACTOR_LOOK_NODES;
+    mapNodes=r->map_actor_look_enabled&&(kind==GSC_ACTOR_LOOK_NODES||kind==GSC_ACTOR_LOOK_AIM_AT_POS);
     mapTag=r->map_actor_look_enabled&&actor_look_tag(kind);
     error[0]=0;
     if(mapNodes||mapTag){

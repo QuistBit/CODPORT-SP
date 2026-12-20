@@ -91,7 +91,7 @@ static int session_map_look_offer(SessionMapActorLookLease*l){
 }
 int MapSessionBeginLook(const GscActorLookRequest*q,int(*current)(void*),void*ctx){
  SessionMapActorLookLease*l=sessionMapLookValidation;
- if(!l||!l->borrowed||l->taken!=-1||l->checking||q!=&l->q||q->method!=GSC_ACTOR_LOOK_NODES||
+ if(!l||!l->borrowed||l->taken!=-1||l->checking||q!=&l->q||(q->method!=GSC_ACTOR_LOOK_NODES&&q->method!=GSC_ACTOR_LOOK_AIM_AT_POS)||
     current!=session_map_look_nodes_current||l->nonce!=(uintptr_t)ctx||!session_map_actor_look_scope(l))return 0;
  l->taken=0;return 1;
 }
@@ -165,7 +165,7 @@ static int session_map_actor_look_invoke(void*u,const GscActorLookRequest*input,
  l.borrowed=input;l.original=*input;l.q=l.original;l.q.now_ms=l.hostNow;l.expected=l.q;
  if(!l.q.catalog_identity||!session_map_actor_look_current(&l))return 0;
  memset(&reply,0xff,sizeof(reply));
- if(l.q.method==GSC_ACTOR_LOOK_NODES||l.q.method==GSC_ACTOR_LOOK_TAG_ORIGIN||l.q.method==GSC_ACTOR_LOOK_TAG_ANGLES){
+ if(l.q.method==GSC_ACTOR_LOOK_NODES||l.q.method==GSC_ACTOR_LOOK_AIM_AT_POS||l.q.method==GSC_ACTOR_LOOK_TAG_ORIGIN||l.q.method==GSC_ACTOR_LOOK_TAG_ANGLES){
   if(!session_map_look_offer(&l))return 0;
   ok=l.host.invoke(l.host.user,&l.q,&reply,error,cap,session_map_look_nodes_current,(void*)l.nonce);
   sessionMapLookValidation=NULL;

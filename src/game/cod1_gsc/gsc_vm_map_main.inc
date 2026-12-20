@@ -84,26 +84,24 @@ static int r243_map_drain_command(const GscRuntime*r,const R243MainCapture*c){
 }
 /* Only the executing ordinary root or its own nested calls may borrow
  * this dispatch. Other script tasks can address the same entity. */
-int R243MapPathCommand(GscRuntime*r,const GscActorAnimationRequest*q,
- int(*current)(void*),void*ctx,uint64_t serial,uint64_t selection,uint64_t frame,int source){
+static int r243_map_path_entry_owner(GscRuntime*r,const GscEntityRef*entity,int now,
+ uint64_t runtime,uint64_t catalog,uint64_t serial,uint64_t selection,uint64_t frame,int source){
  const R243MainCapture*c;
  const R243ControllerLease*l;
- const MapValidationInput*m=mapValidationInput;
  const Task*t;
  int module;
- if(!r||!q||!serial||!selection||!frame||!GscMapOrdinarySource(source)||!m||m->request!=q||
-    m->current!=current||m->context!=ctx||!m->lease||m->lease->task!=r->executing_task||
+ if(!r||!entity||!serial||!selection||!frame||!GscMapOrdinarySource(source)||
     !r->r243_actor_script_scope||!r->map_actor_animations_enabled||!r->r243_select_with_cleanup||
     !r->entity_method_busy||r->r243_source_step_active||
     r->execution_budget!=&r->r237_frame_budget||
     !(c=r->r243_controller_capture)||r->r243_controller_capture_bytes!=sizeof(R243ControllerCall)||
     !(l=c->lease)||l->r!=r||!r243_controller_scope(l)||l->checking||!c->armed||
     !c->owner||c->pending||c->initial_stop||c->ordinary_source!=source||
-    !state_ref_equal(&q->entity,&l->q.entity)||l->q.actor_serial!=serial||
-    q->now_ms!=l->now||q->runtime_identity!=l->instance||q->catalog_identity!=l->catalog||
+    !state_ref_equal(entity,&l->q.entity)||l->q.actor_serial!=serial||
+    now!=l->now||runtime!=l->instance||catalog!=l->catalog||
     l->q.frame_generation!=frame||l->q.locomotion_source!=source||!c->selection.source_changed||
     c->selection.selection_serial!=selection||c->selection.certificate.serial!=serial||
-    !c->selection.certificate.current||!state_ref_equal(&c->selection.certificate.owner,&q->entity))return 0;
+    !c->selection.certificate.current||!state_ref_equal(&c->selection.certificate.owner,entity))return 0;
  if(c->claimed)return r243_map_drain_command(r,c);
  if(r->entity_entry_depth!=1||r237_bucket(r)!=r->r243_previous_host_ms||c->owner->used||c->claimed_task||
     !(t=c->running)||!task_member(r,t)||!c->runningSerial||c->runningSerial!=t->serial||
@@ -115,6 +113,14 @@ int R243MapPathCommand(GscRuntime*r,const GscActorAnimationRequest*q,
  return module>=0&&c->runningFunction==find_func(r->program,module,"main");
 }
 
+int R243MapPathCommand(GscRuntime*r,const GscActorAnimationRequest*q,
+ int(*current)(void*),void*ctx,uint64_t serial,uint64_t selection,uint64_t frame,int source){
+ const MapValidationInput*m=mapValidationInput;
+ if(!r||!q||!m||m->request!=q||m->current!=current||m->context!=ctx||
+    !m->lease||m->lease->task!=r->executing_task)return 0;
+ return r243_map_path_entry_owner(r,&q->entity,q->now_ms,q->runtime_identity,q->catalog_identity,
+    serial,selection,frame,source);
+}
 /* The movement controller can be asleep while a thread started by it
  * wakes in the current VM bucket. Find the retained root by its serial
  * and allocation, never by module name, owner slot or task address alone. */
@@ -140,16 +146,13 @@ static int r243_map_returned_main(const GscRuntime*r,const Task*root,int source)
  }
  return 0;
 }
-int R243MapPathResume(GscRuntime*r,const GscActorAnimationRequest*q,
- int(*current)(void*),void*ctx,uint64_t serial,uint64_t selection,uint64_t frame,
+static int r243_map_path_resume_owner(GscRuntime*r,const GscEntityRef*entity,int now,
+ uint64_t runtime,uint64_t catalog,uint64_t serial,uint64_t selection,uint64_t frame,
  int source,uint64_t selected,GscMapExecutionCertificate map){
- const MapValidationInput*m=mapValidationInput;
  const R243ControllerMainOwner*owner=NULL;
  const Task*t,*root;
  unsigned i;
- if(!r||!q||!serial||!selection||!selected||selected>=frame||!GscMapOrdinarySource(source)||
-    !m||!m->lease||m->request!=q||m->current!=current||m->context!=ctx||
-    m->lease->runtime!=r||!actor_animation_scope(m->lease)||m->lease->checking||
+ if(!r||!entity||!serial||!selection||!selected||selected>=frame||!GscMapOrdinarySource(source)||
     !r->map_actor_animations_enabled||!r->r243_select_with_cleanup||!r->entity_method_busy||
     !r->r243_controller_enabled||r->r243_controller_busy||r->r243_controller_capture||
     r->r243_actor_script_scope||r->r243_source_step_active||!r->advancing||!r->started||
@@ -158,24 +161,46 @@ int R243MapPathResume(GscRuntime*r,const GscActorAnimationRequest*q,
     r237_bucket(r)<r->r243_previous_host_ms||r237_bucket(r)>r->now_ms||
     !(t=r->executing_task)||!task_member(r,t)||!t->serial||!t->map_path_main||
     t->status!=TASK_READY||t->context_retired||t->initial_self.kind!=V_ENTITY||
-    !state_ref_equal(&q->entity,&t->initial_self.entity)||q->now_ms!=r->now_ms||
-    q->runtime_identity!=r->array_token||q->catalog_identity!=r->animation_namespace.identity)return 0;
+    !state_ref_equal(entity,&t->initial_self.entity)||now!=r->now_ms||
+    runtime!=r->array_token||catalog!=r->animation_namespace.identity)return 0;
  for(i=0;i<32;++i){
   const R243ControllerMainOwner*p=r->r243_controller_main+i;
-  if(!p->used||!state_ref_equal(&q->entity,&p->entity))continue;
+  if(!p->used||!state_ref_equal(entity,&p->entity))continue;
   if(owner)return 0;
   owner=p;
  }
  if(!owner||owner->initial_stop||owner->ordinary_source!=source||owner->actor_serial!=serial||
-    owner->selection!=selection||owner->runtime!=q->runtime_identity||!owner->receipt||
+    owner->selection!=selection||owner->runtime!=runtime||!owner->receipt||
     owner->last_frame!=selected||owner->task_serial!=t->map_path_main||
     !map.receipt||!map.current||memcmp(&map,&owner->map,sizeof(map))||
     !owner->certificate.current||owner->certificate.serial!=serial||
-    !state_ref_equal(&owner->certificate.owner,&q->entity)||!(root=owner->task)||
+    !state_ref_equal(&owner->certificate.owner,entity)||!(root=owner->task)||
     !task_member(r,root)||root->serial!=owner->task_serial||root->map_path_main!=root->serial||
     root->retained_owner_refs!=1||root->context_retired||
     (root->status==TASK_DEAD&&(root->depth||root->host_entry_pins||!r243_map_family_member(root,t)))||
     memcmp(&owner->map,&root->map_certificate,sizeof(map))||
     memcmp(&owner->certificate,&root->certificate,sizeof(root->certificate)))return 0;
  return t==root||(!t->retained_owner_refs&&r243_map_path_child(root,t)==root->serial);
+}
+int R243MapPathResume(GscRuntime*r,const GscActorAnimationRequest*q,
+ int(*current)(void*),void*ctx,uint64_t serial,uint64_t selection,uint64_t frame,
+ int source,uint64_t selected,GscMapExecutionCertificate map){
+ const MapValidationInput*m=mapValidationInput;
+ if(!r||!q||!m||!m->lease||m->request!=q||m->current!=current||m->context!=ctx||
+    m->lease->runtime!=r||!actor_animation_scope(m->lease)||m->lease->checking)return 0;
+ return r243_map_path_resume_owner(r,&q->entity,q->now_ms,q->runtime_identity,q->catalog_identity,
+    serial,selection,frame,source,selected,map);
+}
+/* Look has its own instruction lease and arguments. Only the ordinary
+ * task and controller receipts are common with animation commands. */
+int R243MapPathAim(GscRuntime*r,const GscActorLookRequest*q,
+ int(*current)(void*),void*ctx,uint64_t serial,uint64_t selection,uint64_t frame,
+ int source,uint64_t selected,GscMapExecutionCertificate map){
+ const R232ActorLookLease*l=ctx;
+ if(!q||!r||!l||R232MapLookMethod(r,&q->entity,current,ctx,q)!=GSC_ACTOR_LOOK_AIM_AT_POS||
+    l->task!=r->executing_task||mapValidationInput->serial!=serial)return 0;
+ if(selected==frame)return r243_map_path_entry_owner(r,&q->entity,q->now_ms,q->runtime_identity,
+    q->catalog_identity,serial,selection,frame,source);
+ return r243_map_path_resume_owner(r,&q->entity,q->now_ms,q->runtime_identity,q->catalog_identity,
+    serial,selection,frame,source,selected,map);
 }
