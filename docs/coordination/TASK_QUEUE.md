@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0695](../optimization/native-game-runtime/evidence/iteration-0693/README.md)** Проверить владение узлом, соседние блокировки и переход в состояние укрытия из interruptPoint. Проверить вызов из Reload до входа в боевой обработчик.
+
 **[E0694](../optimization/native-game-runtime/evidence/iteration-0692/README.md)** Проверить поиск узлов в действующем графе после боковых проб, продолжение преследования и условия отказа повторной лицевой команды.
 
 **[E0693](../optimization/native-game-runtime/evidence/iteration-0691/README.md)** Проверить владение и уведомления лицевого клипа в бою, обработку потери видимости и перемещение при повторном поиске цели.

@@ -4,6 +4,14 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0693 · [E0695](native-game-runtime/evidence/iteration-0693/README.md)
+
+На Pathfinder противник дошёл до запасного поиска, сменил позицию и снова получил линию огня. При выборе пригодного укрытия во время interruptPoint остаётся отказ. Прохождение дальше не подтверждено. Оценки сохранены.
+
+Затронуты в технической работе — [Actor · создание, привязка и INIT](ENGINE_SYSTEMS_READINESS.md#s-actor), [NPC AI · Think и порядок обработки](ENGINE_SYSTEMS_READINESS.md#s-think), [Сценарная анимация · animscripted и MAIN](ENGINE_SYSTEMS_READINESS.md#s-scripted), [GSC VM · задачи и кадры вызова](ENGINE_SYSTEMS_READINESS.md#s-vm), [GSC · R237, ожидания и продолжение кадра](ENGINE_SYSTEMS_READINESS.md#s-scheduler), [GAME · сущности и жизненный цикл уровня](ENGINE_SYSTEMS_READINESS.md#s-game), [CGAME · кадр и построение сцены](ENGINE_SYSTEMS_READINESS.md#s-cgame), [GAME, CGAME, UI · ABI и syscalls](ENGINE_SYSTEMS_READINESS.md#s-abi).
+
+Критерии и оценки не изменились.
+
 ## 0692 · [E0694](native-game-runtime/evidence/iteration-0692/README.md)
 
 Противник в Pathfinder выбрал боковое смещение при перекрытой линии огня. Через 650 мс линия огня открылась. Поиск пути к укрытию из GSC прошёл проверку на восьми запросах. Занятие укрытия ещё не подтверждено. Оценки сохранены.
