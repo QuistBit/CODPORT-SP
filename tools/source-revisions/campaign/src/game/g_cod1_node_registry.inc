@@ -426,6 +426,7 @@ int G_Cod1NodeScriptAdmission(GscSessionNodeScriptAdmission*out){GscSessionNodeS
 #include "g_cod1_node_graph_stage.inc"
 #include "g_cod1_training_goal_placement.inc"
 #include "g_cod1_actor_cover_graph.inc"
+#include "g_cod1_cover_neighbor.inc"
 /* Read only published DATA. The VM host is busy here: do not acquire a
  * route pin or call a Session selector. Publication and retirement share
  * this registry. No pointer into a row survives a borrowed callback. */

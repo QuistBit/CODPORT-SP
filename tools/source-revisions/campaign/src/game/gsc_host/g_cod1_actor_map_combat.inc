@@ -5,7 +5,57 @@ typedef struct {
  cod1ActorRecord_t *actor;
  const cod1SentientRecord_t *member;
  int now;
+ C1MapPathOperation*operation;
 } C1MapEngagement;
+C1EnemyNodeResult G_Cod1CoverNeighborhood(uint64_t,int,int,const C1SentientPosition*,
+ const C1AC14Node*,C1NRTrace,void*);
+typedef struct {
+ C1MapPathOperation *operation;
+ cod1ActorLease_t target;
+ C1SentientPosition point;
+} C1CoverSight;
+static int ActorCoverSightCurrent(const C1CoverSight*c){
+ C1SentientPosition p={0};
+ const C1SentientPosition*old=&c->point;
+ return ActorMapPathPlanning(c->operation)&&ActorEnemyEndpoint(&c->target,&p)&&
+    p.graph==old->graph&&p.slot==old->slot&&p.valid==old->valid&&
+    p.fallback==old->fallback&&!memcmp(p.origin,old->origin,12);
+}
+static int ActorCoverSightTrace(void*ctx,const float*a,const float*mins,const float*maxs,
+ const float*b,unsigned pass,unsigned pass2,unsigned mask,int*blocked){
+ return ActorCoverSightCurrent(ctx)&&ActorRouteSight(NULL,a,mins,maxs,b,pass,pass2,mask,blocked)&&
+    ActorCoverSightCurrent(ctx);
+}
+static int ActorCoverNeighborhood(C1MapEngagement*c,const cod1ActorLease_t*target,
+ const C1AC14Node*n,int*pass){
+ cod1ActorRecord_t*a=c->actor;
+ C1CoverSight query={0};
+ C1EnemyNodeResult outcome;
+ *pass=1;
+ /* A still-live row deadline bypasses only this test. */
+ if((int32_t)a->observations.row[target->sentientIndex].word[7]>c->now)return 1;
+ query.operation=c->operation;query.target=*target;
+ if(!ActorEnemyEndpoint(target,&query.point))return 0;
+ memcpy(&query.operation->actor,a,sizeof(*a));
+ memcpy(&query.operation->sentient,c->member,sizeof(*c->member));
+ if(!ActorCoverSightCurrent(&query))return 0;
+ outcome=G_Cod1CoverNeighborhood(a->goalGraphReceipt,c->member->defaults.team,c->now,
+    &query.point,n,ActorCoverSightTrace,&query);
+ if(outcome.receipt!=a->goalGraphReceipt||!ActorCoverSightCurrent(&query))return 0;
+ if(outcome.refresh[0]){
+  cod1SentientRecord_t*owner=cod1Sentients+target->sentientIndex;
+  owner->nearestGraphReceipt=outcome.receipt;
+  if(outcome.replace[0])owner->observation54=outcome.slot[0];
+  owner->observation59=outcome.fallback[0];owner->observation58=1;
+ }
+ *pass=outcome.visible;
+ if(g_debugMove.integer>1)
+  G_Printf("[combat neighbor] owner=%u tick=%d enemy=%u xyz=%.1f %.1f %.1f nearest=%d cover=%u visible=%d refreshed=%u fallback=%u\n",
+    c->owner->entity.slot,c->now,target->entity.slot,query.point.origin[0],query.point.origin[1],
+    query.point.origin[2],(int)outcome.slot[0]-1,n->index,*pass,outcome.refresh[0],outcome.fallback[0]);
+ return 1;
+}
+
 static int ActorMapCombatTarget(const C1MapEngagement*c,int latency,cod1ActorLease_t*target,float*visibility){
  const cod1ActorRecord_t*a=c->actor;
  const cod1SentientRecord_t*t=c->member;
@@ -59,9 +109,14 @@ static int ActorMapCoverAttempt(C1MapEngagement*c,const cod1ActorLease_t*target,
  if(g_debugMove.integer>1)
   G_Printf("[combat cover] owner=%u tick=%d physical=%u kind=%u arc=%d count=%u\n",
      c->owner->entity.slot,c->now,n->index,n->kind,arc,a->nativeThreatCount7c8);
- /* A viable arc needs the enemy-node sight, reachability and claim
-  * operations. Never consume a viable node as an angular rejection. */
- if(arc||n->kind==12||!G_Cod1CoverInvalid(a->goalGraphReceipt,team,c->now,n))return 0;
+ if(arc<0||n->kind==12)return 0;
+ if(arc){
+  int pass;
+  if(!ActorCoverNeighborhood(c,target,n,&pass))return 0;
+  /* A visible candidate still requires a genuine route and claim. */
+  if(pass)return 0;
+ }
+ if(!G_Cod1CoverInvalid(a->goalGraphReceipt,team,c->now,n))return 0;
  --a->nativeThreatCount7c8;
  return 1;
 }
@@ -86,7 +141,7 @@ static int ActorMapCombatStep(C1MapPathOperation*operation,char*error,size_t cap
  cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
  const cod1SentientRecord_t*t=cod1Sentients+l->sentientIndex;
  const int now=operation->frame.request.now;
- C1MapEngagement c={l,a,t,now};
+ C1MapEngagement c={l,a,t,now,operation};
  cod1ActorScriptedController_t*m=&a->scriptedController;
  cod1ActorLease_t enemy;
  unsigned char*path=(unsigned char*)a->defaults.pathWords;
