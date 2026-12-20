@@ -57,13 +57,24 @@ static int GscSoundIndependentVoice(const GscSoundCall *c){
  for(i=0;i<c->plan.count;i++)if((!c->plan.variants[i].streamed&&gscSoundStreamedSelected!=COD1_SS_CAMPAIGN_VOICE_PROFILE) || !Cod1SS_Equal(c->plan.variants[i].channel,"voice"))return 0;
  return 1;
 }
-/* A plain loaded body sound has no completion slot and uses a separate mixer channel. */
-static int GscSoundPlainBody(const GscSoundCall *c){
+/* Event AC carries no completion. CHAN_AUTO never replaces a stream,
+ * and weapon/item use different mixer channels from CHAN_VOICE.
+ * Keep the AD owner and its original deadline across those effects. */
+static int GscSoundSeparateEffect(const GscSoundCall *c){
+ const GscSoundOwner*side=gscSoundOwners+c->owner.slot;
  unsigned i;
- if(c->argc!=1 || !c->plan.count)return 0;
+ if(c->argc!=1||!c->plan.count)return 0;
  for(i=0;i<c->plan.count;i++){
-  const Cod1SSVariant *v=&c->plan.variants[i];
-  if(v->streamed || v->subtitle[0] || (!Cod1SS_Equal(v->channel,"body")&&!Cod1SS_Equal(v->channel,"local")))return 0;
+  const Cod1SSVariant*v=&c->plan.variants[i];
+  if(v->streamed||v->subtitle[0])return 0;
+  if(Cod1SS_Equal(v->channel,"body")||Cod1SS_Equal(v->channel,"local"))continue;
+  if(!Cod1SS_Equal(v->channel,"auto")&&!Cod1SS_Equal(v->channel,"weapon")&&
+     !Cod1SS_Equal(v->channel,"item"))return 0;
+  if(gscSoundStreamedSelected!=COD1_SS_CAMPAIGN_VOICE_PROFILE||!side->pending.pending||
+     !side->voiced||side->loadedCaption||side->voiceFailed||side->pendingSeparate||
+     side->pending.identity.epoch!=c->scene.epoch||side->pending.identity.session!=gscTestId||
+     side->pending.identity.entity!=c->owner.slot||side->pending.identity.generation!=c->owner.generation||
+     side->voicePacket.sound.channel!=3||side->voicePacket.sound.sequence!=side->pending.identity.sequence)return 0;
  }
  return 1;
 }
@@ -79,7 +90,7 @@ static int GscSoundResolve(void *user,const char *alias) {
     G_Cod1GscFeature47(C1CP47_F_CAPTIONS)==1)
   profile=COD1_SS_LOADED_CAPTION_PROFILE;
  status=Cod1ScriptSoundResolveModeCached56(&files,alias,c->map,&c->plan,&c->diag,profile,0,&gscSoundAbsence56);
- if(status==COD1_SS_RESOURCE_READY){unsigned i;if(c->argc==1&&gscSoundOwners[c->owner.slot].pending.pending&&(gscSoundOwners[c->owner.slot].voiced||gscSoundOwners[c->owner.slot].loadedCaption||c->plan.variants[0].streamed)&&!GscSoundIndependentVoice(c)&&!GscSoundPlainBody(c)){c->diag.reason=COD1_SS_REASON_UNSUPPORTED;return -1;}for(i=1;i<c->plan.count;i++)if(c->plan.variants[i].streamed!=c->plan.variants[0].streamed || !!c->plan.variants[i].subtitle[0]!=!!c->plan.variants[0].subtitle[0]){c->diag.reason=COD1_SS_REASON_UNSUPPORTED;return -1;}}
+ if(status==COD1_SS_RESOURCE_READY){unsigned i;if(c->argc==1&&gscSoundOwners[c->owner.slot].pending.pending&&(gscSoundOwners[c->owner.slot].voiced||gscSoundOwners[c->owner.slot].loadedCaption||c->plan.variants[0].streamed)&&!GscSoundIndependentVoice(c)&&!GscSoundSeparateEffect(c)){c->diag.reason=COD1_SS_REASON_UNSUPPORTED;return -1;}for(i=1;i<c->plan.count;i++)if(c->plan.variants[i].streamed!=c->plan.variants[0].streamed || !!c->plan.variants[i].subtitle[0]!=!!c->plan.variants[0].subtitle[0]){c->diag.reason=COD1_SS_REASON_UNSUPPORTED;return -1;}}
  return status==COD1_SS_RESOURCE_READY?1:status==COD1_SS_RESOURCE_NONE?0:-1;
 }
 static int GscSoundIndexGet(void *user,unsigned i,char *out,size_t cap) {
@@ -262,7 +273,8 @@ static int GscSoundInvokeSelected(void *user,const GscEntityRef *owner,const cha
   /* Event AC replaces the audible channel, retaining an older AD deadline.
    * Its completion still uses that original sample's positive duration. */
   if(GscSoundIndependentVoice(&c))side->pendingSeparate=1;
-  if(!GscSoundPlainBody(&c))GscSoundVoiceStop(side);if(request){C1NPacket p;memset(&p,0,sizeof(p));p.sound=packet;p.session=gscTestId;p.generation=owner->generation;
+  if(!GscSoundSeparateEffect(&c))GscSoundVoiceStop(side);
+  if(request){C1NPacket p;memset(&p,0,sizeof(p));p.sound=packet;p.session=gscTestId;p.generation=owner->generation;
   if(!C1N_EncodePacket(command,sizeof(command),&p))goto refuse;
  }else if(!C1S_Encode(command,sizeof(command),&packet))goto refuse;}
  if(!CQ_EncodeMetadata(marker,sizeof(marker),c.scene.epoch)||
@@ -271,7 +283,7 @@ static int GscSoundInvokeSelected(void *user,const GscEntityRef *owner,const cha
  if(!GscSoundCurrent(&c)||strcmp(actual,marker)||gscTestQuake.sequence!=next)goto refuse;
  gscTestQuake.sequence=packet.sequence;trap_SendServerCommand(0,command);
  if(!GscSoundCurrent(&c)||gscTestQuake.sequence!=packet.sequence)goto refuse;
- if(side->voiceActive && side->pending.pending && GscSoundPlainBody(&c))
+ if(side->voiceActive && side->pending.pending && GscSoundSeparateEffect(&c))
   G_Printf("[voice/body] owner=%u generation=%u tick=%d voice=%llu body=%s\n",owner->slot,owner->generation,level.time,(unsigned long long)side->pending.identity.sequence,alias);
  if(v->streamed && request)
   G_Printf("[voice start] owner=%u tick=%d seq=%llu alias=%s\n",owner->slot,level.time,(unsigned long long)packet.sequence,alias);
