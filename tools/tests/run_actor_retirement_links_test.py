@@ -63,7 +63,8 @@ emit('entities.inc','\n'.join([
     funcs(reg,'static int ActorRefEqual|static inline int ActorOverlap|static int ActorArguments|static int32_t ActorRetirementStamp|static int32_t ActorThreatSigned|static int ActorThreatTimer|static void ActorThreatRelease|static void ActorRetireSentient|static void ActorRetireActor|static void ActorRetireEntity|static int ActorMapAvailable|static int ActorOwnerAllowed|static float ActorFloatFromBits|static void ActorAllocationDefaults|static int ActorPickActor|static int ActorPickSentient|static int ActorReserve|static int ActorLeaseRecordsValid|static int ActorLeaseValid|int G_Cod1ActorLeaseCurrent|int G_Cod1ActorReadLease'),
     funcs(ai,'static int Cod1AiRefEqual|static int Cod1AiOverlap'),
     funcs(dobj,'static int ActorTopologyStageValid|static int ActorDObjStageValid|static int ActorDObjFree|static int ActorDObjFreeOwner'),
-    funcs(delete,'static int EntityDeleteEligible|static int EntityDeleteLease')]))
+    funcs(eh,'static int EntityControlInlineModel|static int EntityVisibilityEligible|static int EntityTriggerOriginEligible'),
+    funcs(delete,'static int EntityDeleteTopology|static int EntityDeleteEligible|static int EntityDeleteLease')]))
 start=boot.index('static const cod1ActorDeleteOwnerHooks_t deleteOwner=')
 emit('owner.inc','\n'.join([
     funcs(boot,'static int Cod1ActorDeleteAuthorized|static int Cod1ActorPrefixOwner|static int Cod1ActorPrefixHeaderCurrent|static int Cod1ActorPrefixCurrent|static int Cod1ActorPrefixAccounting|static int Cod1ActorPrefixCoverage'),
@@ -99,6 +100,7 @@ for name in json.loads((out/'dependencies.json').read_bytes())['Data']['Includes
 output=run('test',[str(out/'retire.exe')])
 assert output.count(b'failure=')==4 and output.count(b'success x86=1 real_free=1 real_commit=1')==1
 assert output.count(b'D04 dependent=512 rejected=4 masks=16 expired=1 preserved_geometry=1')==1
+assert output.count(b'R204 triggers=2 rejected=34 real_free=1 post_unlink_guards=2')==1
 details=dict(inputs=inputs,fragments=pins,headers=local,asan=options.asan,output=sha(output),executable=sha((out/'retire.exe').read_bytes()))
 (out/'verified.json').write_text(json.dumps(details,indent=2,sort_keys=True)+'\n',encoding='utf-8')
 print(output.decode().strip())

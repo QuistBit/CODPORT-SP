@@ -1,5 +1,6 @@
 /* Synthetic map, no active model, item, vehicle, motion, loop or linked children. */
 #include "g_local.h"
+#include "bg_cod1_script_entity.h"
 #include "g_cod1_entity_host.h"
 #include "g_cod1_actor_bootstrap.h"
 #include <stdio.h>
@@ -43,8 +44,13 @@ static void FreshAuxRetire(uint32_t i,const GscEntityRef*r){CHECK(i==target.acto
 static void ActorGenericRetire(uint32_t i,const GscEntityRef*r){CHECK(i==target.actorIndex&&r->slot==target.entity.slot);}
 static void TurretMountRetire(const GscEntityRef*r){CHECK(r->slot==target.entity.slot);}
 static int ActorDObjCancel(const cod1ActorLease_t*l){(void)l;abort();}
-static int EntityVisibilityEligible(const gentity_t*e){(void)e;abort();}
-static int EntityTriggerOriginEligible(const gentity_t*e){(void)e;abort();}
+static int triggerMode,triggerFault,triggerGuards;
+enum { TG_NORMAL,TG_NOT_LINKED,TG_BAD_INLINE,TG_PROTECTED,TG_FLAGS,TG_CHILD,
+       TG_WRONG_ACTION,TG_STALE,TG_NO_DEATH,TG_DEATH_MUTATION,TG_NO_UNLINK,
+       TG_UNLINK_MUTATION,TG_REUSE,TG_MUTATE_CURRENT,TG_REENTER,TG_CHANGE_OWNER,
+       TG_CHILD_LATE,TG_LAST_GUARD,TG_COUNT };
+void G_Cod1TriggerUse(gentity_t*a,gentity_t*b,gentity_t*c){(void)a;(void)b;(void)c;abort();}
+void G_Cod1TriggerMultipleTouch(gentity_t*a,gentity_t*b,trace_t*c){(void)a;(void)b;(void)c;abort();}
 #include "entities.inc"
 
 static int Cod1ActorPrefixPrivate(const void*p,size_t n){
@@ -74,6 +80,10 @@ static void NativeStaticDetachAndRetire(const GscEntityRef*r){CHECK(!cod1EntityN
 void G_Cod1PlayerLifetimeRetire(gentity_t*e){CHECK(!e->client);}
 int G_Cod1VehicleFreePhase(const GscEntityRef*r,int phase){
     CHECK(same(r)&&phase==freePhases++);
+    if(triggerMode){
+        if(phase==3)CHECK(!g_entities[r->slot].inuse&&G_Cod1EntityDeleteRetiredIdentity(r,NULL));
+        return 1;
+    }
     if(phase==3){
         CHECK(!g_entities[r->slot].inuse&&retires==1);
         CHECK(G_Cod1EntityDeleteRetiredIdentity(r,&target));
@@ -91,6 +101,11 @@ void G_Cod1LoopFxAfterFree(const GscEntityRef*r){CHECK(same(r));}
 void trap_UnlinkEntity(gentity_t*e){
     CHECK(e==g_entities+target.entity.slot&&e->inuse&&e->r.linked&&calls==1);
     e->r.linked=qfalse;++unlinks;
+    if(triggerMode){
+        if(triggerFault==TG_NO_UNLINK)e->r.linked=qtrue;
+        if(triggerFault==TG_UNLINK_MUTATION)++e->health;
+        if(triggerFault==TG_REUSE)++cod1EntityGeneration[target.entity.slot];
+    }
 }
 #include "release.inc"
 
@@ -307,10 +322,90 @@ static void dependentPeers(void) {
     CHECK(commits == 512 && rejected == 4);
     printf("D04 dependent=%u rejected=%u masks=16 expired=1 preserved_geometry=1\n", commits, rejected);
 }
+/* Run the ordinary path through both real free functions. The controlled
+ * unlink has the entity-side postcondition of SV_UnlinkEntity. An owner
+ * change at any callback must invalidate the transaction. */
+static int triggerCurrent(void*ctx){
+    gentity_t*e=g_entities+target.entity.slot;
+    CHECK(ctx==&target&&cod1EntityDeleteBusy);
+    if(!e->inuse){
+        CHECK(freePhases==4&&cod1DeleteAttempts[target.entity.slot].retired);
+        ++observedCommit;
+    }else if(unlinks){
+        ++triggerGuards;
+        CHECK(!EntityTriggerOriginEligible(e)&&!EntityDeleteEligible(&target.entity));
+        if(triggerFault==TG_MUTATE_CURRENT&&triggerGuards==1)e->s.time++;
+        if(triggerFault==TG_REENTER&&triggerGuards==1)CHECK(!invoke()&&cod1EntityDeleteCancelled);
+        if(triggerFault==TG_CHANGE_OWNER&&triggerGuards==2)++cod1EntityGeneration[target.entity.slot];
+        if(triggerFault==TG_CHILD_LATE&&triggerGuards==2)g_entities[peer.entity.slot].tagParent=e;
+        if(triggerFault==TG_LAST_GUARD&&triggerGuards==2)return 0;
+    }
+    return 1;
+}
+static int triggerDeath(void*ctx,char*err,size_t cap){
+    gentity_t*e=g_entities+target.entity.slot;
+    (void)err;(void)cap;
+    CHECK(ctx==&target&&++calls==1&&!unlinks&&cod1EntityDeleteBusy);
+    CHECK(EntityTriggerOriginEligible(e)&&EntityDeleteEligible(&target.entity));
+    CHECK(cod1DeleteAttempts[target.entity.slot].notified);
+    if(triggerFault==TG_DEATH_MUTATION)e->r.linked=qfalse;
+    return triggerFault!=TG_NO_DEATH;
+}
+static void triggerDelete(int use,int fault){
+    gentity_t*e;
+    GscEntityRef ref;
+    uint32_t slot=MAX_CLIENTS+4;
+    int success;
+    setup(SUCCESS);
+    triggerMode=1;triggerFault=fault;triggerGuards=0;
+    e=g_entities+slot;
+    e->inuse=qtrue;e->s.number=(int)slot;cod1EntityGeneration[slot]=18;
+    e->classname=use?"trigger_use":"trigger_multiple";
+    e->model="*9";e->s.modelindex=9;e->s.eType=ET_INVISIBLE;
+    e->r.linked=e->r.bmodel=qtrue;e->r.contents=CONTENTS_TRIGGER;e->r.svFlags=SVF_NOCLIENT;
+    if(use)e->use=G_Cod1TriggerUse;else e->touch=G_Cod1TriggerMultipleTouch;
+    CHECK(G_Cod1EntityCapture(e,&ref)&&EntityDeleteEligible(&ref));
+    target.entity=request.entity=ref;api.current=triggerCurrent;api.notify_death=triggerDeath;
+    switch(fault){
+    case TG_NOT_LINKED:e->r.linked=qfalse;break;
+    case TG_BAD_INLINE:e->s.modelindex=8;break;
+    case TG_PROTECTED:e->neverFree=qtrue;break;
+    case TG_FLAGS:e->spawnflags=24;break;
+    case TG_CHILD:g_entities[peer.entity.slot].tagParent=e;break;
+    case TG_WRONG_ACTION:if(use)e->use=NULL;else e->touch=NULL;break;
+    case TG_STALE:++request.entity.generation;break;
+    }
+    success=invoke();
+    CHECK(!cod1EntityDeleteBusy&&!cod1DeleteFreeFence.active&&!retires);
+    if(success!=(fault==TG_NORMAL))
+        fprintf(stderr,"trigger use=%d fault=%d success=%d death=%d unlinks=%d linked=%d inuse=%d guards=%d phases=%d\n",
+            use,fault,success,calls,unlinks,(int)e->r.linked,(int)e->inuse,triggerGuards,freePhases);
+    CHECK(success==(fault==TG_NORMAL));
+    if(success){
+        CHECK(calls==1&&unlinks==1&&freePhases==4&&triggerGuards==2&&observedCommit==1);
+        CHECK(G_Cod1EntityDeleteRetiredIdentity(&ref,NULL)&&!G_Cod1EntitySameAllocation(&ref));
+        CHECK(!invoke()&&!e->inuse);
+        e->s.number=(int)slot;e->inuse=qtrue;++cod1EntityGeneration[slot];
+        CHECK(!invoke()&&e->inuse&&calls==1&&unlinks==1);
+    }else{
+        CHECK(e->inuse&&!observedCommit&&!cod1DeleteAttempts[slot].retired);
+        CHECK(calls==(fault>=TG_NO_DEATH)&&unlinks==(fault>=TG_NO_UNLINK));
+        CHECK(!invoke()&&calls<=1&&unlinks<=1);
+    }
+    if(fault==TG_CHILD||fault==TG_CHILD_LATE)g_entities[peer.entity.slot].tagParent=NULL;
+    checkPeer();
+    triggerMode=0;
+}
+static void triggerDeletes(void){
+    int use,fault;
+    for(use=0;use<2;use++)for(fault=0;fault<TG_COUNT;fault++)triggerDelete(use,fault);
+    printf("R204 triggers=2 rejected=%d real_free=1 post_unlink_guards=2\n",2*(TG_COUNT-1));
+}
 int main(void){
     cod1ActorDeleteReceipt_t proof;
     GscEntityRef old;
     CHECK(sizeof(void*)==4);
+    triggerDeletes();
     dependentPeers();
     failure(REJECT_NOTIFY);failure(REENTER);failure(REFUSE_FREE);failure(STALE_TIME);
     setup(SUCCESS);
