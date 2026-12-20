@@ -1,0 +1,195 @@
+{
+  "trial": "e0675-face",
+  "parent": "49f1ff2a619b16a80bbfdae69e3c34c5a2f7b1fc",
+  "src": "f2590505d7d86f5f2361e5ae9f2df4cf32ce04da",
+  "modules": {
+    "WolfSP.exe": {
+      "bytes": 2088448,
+      "sha256": "f09bce9b435fe9fbe7a20aa27ea4ea4fff7a3542fef0663ed7c935827bf02a1d"
+    },
+    "cgamex86.dll": {
+      "bytes": 1231872,
+      "sha256": "805e1591047ca94f604ce56b5aca84a19604a59580bb10e107315ed88420f005"
+    },
+    "qagamex86.dll": {
+      "bytes": 4545536,
+      "sha256": "509b254bb0e576f92d98fcb80c4ef142404817a73ce40dc933a160133f451897"
+    },
+    "uix86.dll": {
+      "bytes": 319488,
+      "sha256": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+    }
+  },
+  "loaded_samples": 4,
+  "observed": [
+    120.555,
+    233.772
+  ],
+  "assets_unchanged": true,
+  "log": {
+    "bytes": 521077,
+    "sha256": "fca46cf2fa7d19ad362d07a5af28dfb22b66197385a460d04e076501e3b4802a"
+  },
+  "report": {
+    "bytes": 33480,
+    "sha256": "d216b368724dc3e8b2840cb74c4028e8e0b18cc28f8e8cafc2dbd30c1e56427c"
+  },
+  "events": {
+    "bytes": 5667,
+    "sha256": "a5cb215bbc29c17c90add5f3f7f39f301974d740dff9195333cf1004c5140708"
+  },
+  "process": {
+    "exit_code": 0,
+    "owned_child_reaped": true,
+    "terminated": false,
+    "wall_seconds": 253.03498689999105,
+    "user_cpu_seconds": 331.828125,
+    "kernel_cpu_seconds": 7.921875,
+    "cpu_seconds": 339.75,
+    "peak_working_set_bytes": 822013952,
+    "peak_pagefile_bytes": 1041072128
+  },
+  "commands": {
+    "bytes": 615,
+    "sha256": "dfc5630d0f7233cc27b73c4893655f707c46b95cdbcfa7e8d873e03678b47492"
+  },
+  "plans": {
+    "bytes": 574,
+    "sha256": "2376a9a484ca69b38aded51954e8cf9942cf8a7db8faa4575e06ce43994a5a7f"
+  },
+  "input_exits": [
+    0,
+    0,
+    0,
+    1
+  ],
+  "submitted": 123,
+  "answered": 122,
+  "released": 39,
+  "unanswered": [
+    123
+  ],
+  "missing_release": [],
+  "landing": 8450,
+  "poses": [
+    {
+      "seq": 1,
+      "snap": 9450,
+      "cmd": 9345,
+      "xyz": [
+        -973.76,
+        -155.2,
+        -167.87
+      ],
+      "yaw": 29.998
+    },
+    {
+      "seq": 5,
+      "snap": 11500,
+      "cmd": 11444,
+      "xyz": [
+        -973.76,
+        -155.2,
+        -167.87
+      ],
+      "yaw": 14.7
+    },
+    {
+      "seq": 7,
+      "snap": 12450,
+      "cmd": 12388,
+      "xyz": [
+        -850.71,
+        -122.92,
+        -167.87
+      ],
+      "yaw": 14.7
+    },
+    {
+      "seq": 122,
+      "snap": 80850,
+      "cmd": 80694,
+      "xyz": [
+        247.35,
+        3683.82,
+        22.45
+      ],
+      "yaw": 117.609
+    }
+  ],
+  "forward_delta": 127.2136,
+  "triggers": [
+    [
+      283,
+      1,
+      1
+    ],
+    [
+      282,
+      1,
+      1
+    ],
+    [
+      212,
+      1,
+      1
+    ],
+    [
+      176,
+      1,
+      1
+    ],
+    [
+      284,
+      1,
+      2
+    ]
+  ],
+  "errors": [
+    "[GSC R77] frame failed: line 335: actor animation host refused or changed command: slot=536 generation=50 method=6 ordinal=1616 notify=animscript faceanim precision=53 rounding=0  [animscripts/face::PlayFaceThread/6754]",
+    "ERROR: CoD script record lost its current owner"
+  ],
+  "saves_refused": 3,
+  "fx_refused": 0,
+  "display_release_failed": true,
+  "face_trace": [
+    "[sound completion] owner=536 tick=81050 seq=3 event=animscript facesound woken=1",
+    "[face owner] now=81050 slot=536/50 n=1616 tick=1150 used=1 face=1 resource=1 model=1 actual=0 future=1 count=1 prefix=1",
+    "[face tree] rows=2 names=0 pending=0 revision=2/2 graph=3/3 flags=0/0"
+  ],
+  "build": {
+    "parent": "49f1ff2a619b16a80bbfdae69e3c34c5a2f7b1fc",
+    "base_game": {
+      "bytes": 4544512,
+      "sha256": "ab98b88091fff3dfcf407e3266da3fff8251be1ffeb33b863d38ce87ba94aee0"
+    },
+    "inputs": {
+      "bytes": 57187,
+      "sha256": "472d3f2d517df597e8637c690efd7deb3626989781d947afb04ae971ed54ba30"
+    },
+    "changes": {
+      "src/game/gsc_host/g_cod1_actor_immediate_host.inc": {
+        "before": "aed8e19b23baa766c8a1b5bd8849ac2beb1556b26735cdfdf9fe053aa6ccf1e2",
+        "after": "bacda2c134d5e24146a99bc2956f0bbed96d5ced53f01598258718edee853e9b"
+      }
+    },
+    "extra": {
+      "scope": "Read after paired owner validation only"
+    },
+    "retained": 59,
+    "reused": {
+      "bytes": 6502,
+      "sha256": "7005620fe8f1e17f12651f0a49152a9efe5f83168fee499b2c128bb917159473"
+    },
+    "warnings": 2077,
+    "tests": {
+      "GAME": "PASS configured GAME ABI=85 paired location request=64 result=112 point=28 calls=0",
+      "PAIR": "GAME=85 CGAME=61 player=1568 usercmd=40 bad_sizes=8 syscalls=0",
+      "OBSERVER": "GAME=85 CGAME=61 player=1568 usercmd=40 bad_sizes=8 syscalls=0"
+    },
+    "abi": [
+      85,
+      61
+    ]
+  }
+}

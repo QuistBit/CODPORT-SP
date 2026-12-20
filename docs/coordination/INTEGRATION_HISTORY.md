@@ -1,5 +1,7 @@
 # История интеграции
 
+**[E0675](../optimization/native-game-runtime/evidence/iteration-0673/README.md)** 73e30426 — подготовка на проверенном дереве и тест регистрации. Полная обработка в кадре карты открыта.
+
 **[E0672–E0674](../optimization/native-game-runtime/evidence/iteration-0672/README.md)** 755a82ef — R204, d2c4d225 — X62 и X75, bb35040c — повтор push, 24ae3ceb — R239. Отдельная пара не перенесена целиком.
 
 ## [E0671](../optimization/native-game-runtime/evidence/iteration-0669/README.md) · 20 декабря, 09:03 МСК

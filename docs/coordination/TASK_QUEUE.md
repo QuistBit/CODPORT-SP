@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0675](../optimization/native-game-runtime/evidence/iteration-0673/README.md)** Сверить владельца и порядок кадров лицевой анимации до публикации имени и доставки end.
+
 **[E0672–E0674](../optimization/native-game-runtime/evidence/iteration-0672/README.md)** P0 — провести именованную лицевую команду через проверку владельца, дерево карты и следующий кадр. Подтвердить получение сумки обычным вводом.
 
 ## [E0671](../optimization/native-game-runtime/evidence/iteration-0669/README.md) · 20 декабря, 09:03 МСК

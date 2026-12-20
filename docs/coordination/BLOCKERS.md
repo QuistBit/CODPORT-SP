@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0675](../optimization/native-game-runtime/evidence/iteration-0673/README.md)** У Actor 536/50 в момент команды 6 граф отстаёт от игрового времени. Отказ PlayFaceThread:335 сохраняется.
+
 **[E0672–E0674](../optimization/native-game-runtime/evidence/iteration-0672/README.md)** После первой реплики отказала лицевая команда 6, владелец 536/50, лист 1616. Остаются отказы сохранений и освобождения DC.
 
 ## [E0671](../optimization/native-game-runtime/evidence/iteration-0669/README.md) · 20 декабря, 09:03 МСК

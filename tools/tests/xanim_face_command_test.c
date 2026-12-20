@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "cod1_xanim_commands.h"
+#include "cod1_xanim_clock.h"
 #include "cod1_actor_flagged_knob14.h"
 #include "cod1_actor_source_order14.h"
 #include "cod1_actor_face_unmounted14_defs.h"
@@ -250,6 +251,45 @@ static void BoundTree(void){
     Compare();
     puts("bound face tree: restart staged, stale resource discarded, 5 refusals");
 }
+/* Start from a fresh sparse instance, with no imported compatibility rows.
+ * Stop at the first event packet. VM callbacks belong to the caller. */
+static void BoundClock(unsigned face,unsigned expectedTick){
+    C1GARecord *r=cod1GenericActors;
+    C1ActorXAnim *owner=cod1ActorXAnim;
+    C1ActorXAnimCommand edit={0};
+    GscActorAnimationRequest q=Request(targets[face],1,1,.1f);
+    c1agc14Step_t packet;
+    unsigned n=q.animation[0].ordinal,tick;
+    const c1anm14Metadata_t *m=cod1FaceResources.byOrdinal[n];
+    float frequency[C1GA_COUNT]={0},rate=1;
+    assert(m&&m->count==1&&!strcmp(m->payload[0],"end"));
+    frequency[n]=m->frequency;
+    memcpy(q.scalar_bits+2,&rate,sizeof(rate));
+    ActorXAnimRetire(0);
+    free(r->nodes);free(r->notify);free(r->names);memset(r,0,sizeof(*r));Init(r);
+    cod1NativeAnimEnabled=0;
+    assert(C1XAnimInit(&owner->tree,cod1GenericDefinitions,&cod1GenericTopology));
+    owner->lease=r->lease;owner->identity=r->notify->ownerIdentity;
+    edit.owner=owner;edit.source=edit.stage=r;edit.faceProvider=edit.direct=1;
+    cod1GenericOperation.command=&edit;
+    assert(ActorFaceMutate(r,&q)&&ActorFaceCommandCurrent(&edit));
+    cod1GenericOperation.command=NULL;
+    assert(edit.named&&!strcmp(edit.name,q.notify));
+    assert(C1XAnimApply(&edit.tx));C1XAnimDiscard(&edit.tx);
+    for(tick=1;tick<=expectedTick;++tick){
+        c1XAnimTxn_t tx={0};
+        assert(C1XAnimStart(&tx,&owner->tree)&&C1XAnimBegin(&tx,.05f));
+        assert(C1XAnimApply(&tx));C1XAnimDiscard(&tx);
+        assert(C1XAnimStart(&tx,&owner->tree));
+        assert(C1XAnimStep(&tx,cod1FaceResources.byOrdinal,frequency,.05f,1,1,&packet));
+        assert(C1XAnimApply(&tx));C1XAnimDiscard(&tx);
+        if(packet.count)break;
+        assert(!packet.resume);
+    }
+    assert(tick==expectedTick&&packet.count==1&&packet.event[0].node==n&&packet.event[0].notify==n+1);
+    assert(packet.event[0].leaf==n&&packet.event[0].payload==m->notes[0].token);
+    printf("bound clock: first end tick=%u ordinal=%u token=%u\n",tick,n,packet.event[0].notify);
+}
 int main(int argc,char **argv){
     unsigned i;C1GARecord *r=cod1GenericActors;
     assert(argc==7||argc==8);if(argc==8){witness=fopen(argv[7],"w");assert(witness);}
@@ -277,6 +317,9 @@ int main(int argc,char **argv){
     printf("stock face leaves: 15 committed commands, 5 discarded resource revisions, 5 sync admission boundaries\n");
     TinyWeights(0);TinyWeights(1);
     puts("tiny positive: 8 accepted calls; 2 receipt-overflow refusals and 4 exact-zero refusals");
+    /* 149 and 125 intervals at 30 Hz, sampled on the 20 Hz server. */
+    BoundClock(2,100);
+    BoundClock(3,84);
     ActorXAnimRetire(0);
     if(witness)assert(!fclose(witness));
     free(r->nodes);free(r->notify);free(r->names);free(legacy.nodes);free(legacy.notify);free(legacy.names);
