@@ -1,0 +1,136 @@
+"""Exercise the campaign movement world's door and trigger classification in isolation."""
+import argparse
+from pathlib import Path
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[2]
+GAME = ROOT / "tools/source-revisions/campaign/src/game"
+FIXTURE = r"""
+#include <assert.h>
+#include <stdint.h>
+#include <string.h>
+#include <stdio.h>
+#define MAX_CLIENTS 2
+#define CON_CONNECTED 1
+#define CONTENTS_BODY 0x02000000
+#define CONTENTS_SOLID 1
+#define ET_MOVER 4
+#define ET_INVISIBLE 10
+#define SVF_NOCLIENT 1
+
+typedef struct {int linked,bmodel,contents,svFlags;float mins[3],maxs[3];} entityShared_t;
+typedef struct {int number,eType,modelindex;} entityState_t;
+typedef struct {struct {int clientNum;} ps;struct {int connected;}pers;} gclient_t;
+typedef struct {int inuse,spawnflags,health;entityShared_t r;entityState_t s;float wait,random;
+ gclient_t*client;const char *classname,*model;void(*touch)(void),(*use)(void);} gentity_t;
+typedef struct {unsigned slot;} GscEntityRef;
+typedef struct {int linked;unsigned contents,flags;} cod1ActorPathView_t;
+typedef int cod1PlayerLifetime_t;
+typedef struct {int kind,projected,model,spawnflags;unsigned nativeContents;float multipleWait,multipleRandom;
+ entityShared_t shape;const char*modelName;} C1PathEntityRecord;
+static gentity_t g_entities[2];
+static C1PathEntityRecord cod1PathEntities[2];
+static gclient_t g_clients[2];
+static struct {int maxclients;gclient_t*clients;}level;
+static int current,reciprocal;
+static void G_Cod1TriggerMultipleTouch(void){}
+#include "channels.inc"
+static int G_Cod1EntityCapture(gentity_t*e,GscEntityRef*out){
+ out->slot=(unsigned)(e-g_entities);return e->inuse;
+}
+static int G_Cod1EntitySameAllocation(const GscEntityRef*q){return current;}
+static int G_Cod1PathEntityRead(const GscEntityRef*q,unsigned*out){
+ const C1PathEntityRecord*r=cod1PathEntities+q->slot;
+ *out=r->kind==12?0x1000u:0;
+ if(r->kind==2)return Cod1MultipleBound(r,g_entities+q->slot);
+ return (r->kind==12||r->kind==13)&&reciprocal;
+}
+#define G_Cod1BodyReserveCurrent(q) 0
+#define G_Cod1ScriptHelperCurrent(q) 0
+#define G_Cod1TeleportEffectCurrent(q) 0
+#define G_Cod1ActorPathRead(q,v) 0
+#define G_Cod1PlayerLifetimeRead(q,p) 0
+#define G_Cod1PlayerLifetimeSameCompleted(p) 0
+#define Cod1PathEntityTurretCurrent(q) 0
+#define Cod1PathEntitySpawnerCurrent(q) 0
+#define G_Cod1TurretNavigationMask(q,out) 0
+#define Cod1NavigationTriggerMask(q,m,out) 0
+#define Cod1NavigationModelMask(q,m,out) 0
+#define G_Cod1ScriptBrushNonsolidOwned(q) 0
+#define G_Cod1RuntimeScriptMask(q,out) 0
+#define Cod1PathProjectionRecord(q) 0
+#include "row.inc"
+static int passed,rejected;
+static void check(unsigned mask,int expected){
+ C1NWRow row,before;
+ memset(&row,0xa5,sizeof(row));before=row;
+ assert(Cod1NavigationWorldRow(1,mask,&row)==expected);
+ if(!expected){assert(!memcmp(&row,&before,sizeof(row)));++rejected;return;}
+ assert(row.kind==10&&row.active&&row.ref.slot==1);
+ assert(row.nativeContents==cod1PathEntities[1].nativeContents);
+ assert(row.nativeContents==(unsigned)g_entities[1].r.contents);
+ assert(!memcmp(&row.shape,&g_entities[1].r,sizeof(row.shape)));
+ assert(!memcmp(&row.state,&g_entities[1].s,sizeof(row.state)));
+ ++passed;
+}
+int main(void){
+ int i,j;
+ gentity_t*e=g_entities+1;
+ C1PathEntityRecord*r=cod1PathEntities+1;
+ for(j=0;j<2;j++){
+  unsigned mask=j?0x2820011u:0x820011u;
+  for(i=0;i<32;i++){
+   memset(e,0,sizeof(*e));memset(r,0,sizeof(*r));current=1;
+   r->kind=2;e->inuse=e->r.linked=e->r.bmodel=1;e->r.svFlags=SVF_NOCLIENT;
+   r->model=e->s.modelindex=5;r->modelName=e->model="*5";
+   r->spawnflags=e->spawnflags=i;e->s.eType=ET_INVISIBLE;e->classname="trigger_multiple";
+   e->touch=(i&8)?NULL:G_Cod1TriggerMultipleTouch;
+   r->nativeContents=G_Cod1TriggerMultipleContents(i);e->r.contents=(int)r->nativeContents;
+   assert(!(mask&r->nativeContents));check(mask,1);
+   ++e->spawnflags;check(mask,0);--e->spawnflags;
+   e->r.contents^=1;check(mask,0);e->r.contents^=1;
+   r->nativeContents^=1;check(mask,0);r->nativeContents^=1;
+   e->r.mins[1]=1;check(mask,0);e->r.mins[1]=0;
+   e->touch=e->touch?NULL:G_Cod1TriggerMultipleTouch;check(mask,0);
+   e->touch=(i&8)?NULL:G_Cod1TriggerMultipleTouch;current=0;check(mask,0);
+  }
+  for(i=12;i<=13;i++){
+   current=reciprocal=1;r->kind=i;
+   r->nativeContents=i==12?0xffffffffu:0x1c0000u;e->r.contents=(int)r->nativeContents;
+   assert(!!(r->nativeContents&mask)==(i==12));check(mask,1);
+   reciprocal=0;check(mask,0);reciprocal=1;
+   e->r.contents=0;check(mask,0);
+   r->nativeContents=0;check(mask,0);
+  }
+ }
+ printf("PASS world rows=%d refused=%d\n",passed,rejected);
+ return 0;
+}
+"""
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--asan", action="store_true")
+    args = parser.parse_args()
+    flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
+    src = (GAME / "g_cod1_navigation_world.inc").read_text(encoding="utf-8")
+    registry = (GAME / "g_cod1_path_entity_registry.inc").read_text(encoding="utf-8")
+    trigger = (GAME / "g_trigger.c").read_text(encoding="utf-8")
+    body = (trigger[trigger.index("uint32_t G_Cod1TriggerMultipleContents(int f)"):].split("\n}", 1)[0] + "\n}\n" +
+            registry[registry.index("static int Cod1MultipleBound("):registry.index("int G_Cod1PathTriggerMultipleCurrent(")])
+    row = (src[src.index("typedef struct {int active,kind;"):src.index("static struct {uint64_t serial")] +
+           src[src.index("static int Cod1NavigationWorldRow("):src.index("void G_Cod1NavigationWorldEnd(")])
+    with tempfile.TemporaryDirectory() as temp:
+        path = Path(temp)
+        (path / "row.inc").write_text(row, encoding="utf-8")
+        (path / "channels.inc").write_text(body, encoding="utf-8")
+        (path / "world.c").write_text(FIXTURE, encoding="utf-8")
+        subprocess.run(["cl", "/nologo", "/std:c11", "/MT", "/W2", *flags,
+                        "world.c", "/link", "/incremental:no"], cwd=path, check=True)
+        subprocess.run([path / "world.exe"], cwd=path, check=True)
+
+
+if __name__ == "__main__":
+    main()

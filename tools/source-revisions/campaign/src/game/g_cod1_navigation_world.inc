@@ -62,12 +62,25 @@ static int Cod1NavigationWorldRow(unsigned slot,unsigned mask,C1NWRow*out){
  }else{
   if(!G_Cod1PathEntityRead(&v.ref,&v.flags))return 0;
   v.kind=10;
-  if(r->kind==8||r->kind==9){if((r->nativeContents|(unsigned)e->r.contents)&mask)return 0;v.nativeContents=r->nativeContents;}
+  /* EntityRead checked Cod1DoorCurrent, including the reciprocal child.
+   * Keep the rotating solid in the trace and the touch volume on its own
+   * native contents. A masked door may not enter the movement world. */
+  if(r->kind==12||r->kind==13){
+   if((unsigned)e->r.contents!=r->nativeContents||
+      r->nativeContents!=(r->kind==12?0xffffffffu:0x1c0000u))return 0;
+   v.nativeContents=r->nativeContents;
+  }
+  else if(r->kind==8||r->kind==9){if((r->nativeContents|(unsigned)e->r.contents)&mask)return 0;v.nativeContents=r->nativeContents;}
   else if(r->kind==6){if(e->r.linked||e->r.contents)return 0;}
   else if(r->projected){
    if(!Cod1PathProjectionRecord(&v.ref)||((unsigned)e->r.contents!=r->nativeContents&&(((unsigned)e->r.contents|r->nativeContents)&mask)))return 0;v.nativeContents=r->nativeContents;
   }else if(r->kind==1){if(e->r.contents)return 0;}
-  else if(r->kind==2){if(e->r.contents!=CONTENTS_TRIGGER||!e->r.bmodel||e->spawnflags)return 0;v.nativeContents=0x40000000;}
+  else if(r->kind==2){
+   /* EntityRead also verified the trigger's spawn flags, brush, channel
+    * mask, and touch handler. Preserve its actual collision channels. */
+   if((unsigned)e->r.contents!=r->nativeContents||r->nativeContents!=G_Cod1TriggerMultipleContents(e->spawnflags))return 0;
+   v.nativeContents=r->nativeContents;
+  }
   else {if(e->r.contents!=CONTENTS_SOLID||!e->r.bmodel||e->s.eType!=ET_MOVER)return 0;v.nativeContents=1;}
  }
  v.shape=e->r;v.state=e->s;if(!G_Cod1EntitySameAllocation(&v.ref))return 0;*out=v;return 1;
