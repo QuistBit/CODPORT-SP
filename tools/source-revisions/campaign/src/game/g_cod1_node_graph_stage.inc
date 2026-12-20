@@ -24,6 +24,8 @@ typedef struct {
  GscSession*session;
  uint64_t id,receipt,revision;
  int now,previousTime,frame;
+ int interrupt;
+ GscEntityRef actor;
 } Cod1RouteGraphPin;
 static const Cod1RouteGraphPin*cod1RouteGraphPin;
 static void Cod1RouteGraphClear(void){
@@ -841,11 +843,22 @@ int G_Cod1NodeGraphConnectPaths(GscSession *session,uint64_t id,const GscEntityR
 static int Cod1RouteGraphClockCurrent(const Cod1RouteGraphPin*p){
  return p->now==level.time&&p->previousTime==level.previousTime&&p->frame==level.framenum;
 }
+extern int MapSessionInterruptGraphRow(GscSession*,uint64_t,uint64_t,int,GscEntityRef*);
+static int Cod1RouteGraphSession(const Cod1RouteGraphPin*p){
+ GscEntityRef r;
+ if(!p->interrupt)return gsc_session_node_graph_check_current(p->session,p->id,p->receipt);
+ return MapSessionInterruptGraphRow(p->session,p->id,p->receipt,p->now,&r)&&
+    !memcmp(&p->actor,&r,sizeof(r));
+}
+static int Cod1RouteGraphOwner(const Cod1RouteGraphPin*p){
+ if(p->interrupt)return Cod1GraphActorOwnerCurrent(p->session,p->id,p->receipt,&p->actor);
+ return Cod1GraphPublishedOwnerCurrent(p->session,p->id,p->receipt);
+}
 static int Cod1RouteGraphPinCurrent(const Cod1RouteGraphPin*p){
  return p&&p==cod1RouteGraphPin&&cod1GraphBusy&&!cod1GraphCancelled&&cod1GraphPublished&&
   p->receipt==cod1GraphReceipt&&p->revision==cod1GraphTopologyRevision&&Cod1RouteGraphClockCurrent(p)&&
   cod1GraphStaged&&cod1GraphPrepared&&!cod1GraphWorld&&
-  gsc_session_node_graph_check_current(p->session,p->id,p->receipt)&&
+  Cod1RouteGraphSession(p)&&
   cod1GraphResource.incarnation>cod1NodeRetiredResource&&
   !memcmp(&cod1GraphResource,&cod1NodeResource,sizeof(cod1GraphResource))&&
   Cod1NodePreparedOwner(cod1GraphPrepared->registryEpoch);
@@ -856,20 +869,25 @@ static int Cod1RouteGraphEnd(const Cod1RouteGraphPin*p){
  clockCurrent=Cod1RouteGraphClockCurrent(p);
  /* A time or enclosing operation change refuses the route. Only losing the
   * graph itself retires the published graph and its cached projection. */
- graphCurrent=Cod1GraphPublishedOwnerCurrent(p->session,p->id,p->receipt);
- valid=gsc_session_node_graph_end(p->session,p->id,p->receipt,graphCurrent);
+ graphCurrent=Cod1RouteGraphOwner(p);
+ /* Interrupts release the outer read pin in the animation host. The
+  * route must not consume or retire that enclosing Session pin. */
+ valid=p->interrupt?(graphCurrent&&Cod1RouteGraphSession(p)):
+    gsc_session_node_graph_end(p->session,p->id,p->receipt,graphCurrent);
  cod1RouteGraphPin=NULL;
- if(!valid)Cod1GraphRelease();
+ if(!valid&&!p->interrupt)Cod1GraphRelease();
  cod1GraphBusy=0;
  return valid&&clockCurrent&&Cod1RouteGraphClockCurrent(p);
 }
 static int Cod1RouteGraphBegin(GscSession*s,uint64_t id,int now,Cod1RouteGraphPin*out){
  uint64_t receipt=cod1GraphReceipt;
  if(!s||!id||!out||now!=level.time||cod1NodeBusy||cod1GraphBusy||cod1GraphCancelled||
-    !cod1GraphPublished||!cod1GraphTopologyRevision||!gsc_session_node_graph_check_begin(s,id,receipt))return 0;
+    !cod1GraphPublished||!cod1GraphTopologyRevision)return 0;
  *out=(Cod1RouteGraphPin){s,id,receipt,cod1GraphTopologyRevision,now,level.previousTime,level.framenum};
+ if(MapSessionInterruptGraphRow(s,id,receipt,now,&out->actor))out->interrupt=1;
+ else if(!gsc_session_node_graph_check_begin(s,id,receipt))return 0;
  cod1GraphBusy=1;cod1RouteGraphPin=out;
- if(Cod1RouteGraphPinCurrent(out)&&Cod1GraphPublishedOwnerCurrent(s,id,receipt)&&
+ if(Cod1RouteGraphPinCurrent(out)&&Cod1RouteGraphOwner(out)&&
     Cod1RouteGraphPinCurrent(out))return 1;
  Cod1RouteGraphEnd(out);
  return 0;

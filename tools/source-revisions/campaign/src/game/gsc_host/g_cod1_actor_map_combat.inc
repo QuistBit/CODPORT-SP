@@ -124,6 +124,21 @@ static int C1AC14PathNear(const unsigned char*p,const float*origin,const float*e
 }
 /* 58443..586B6. Test a route to the selected node without altering
  * the script goal. On a miss 52270 preserves the previous path. */
+extern int MapSessionInterruptGraphBegin(GscSession*,uint64_t,uint64_t,
+ const GscActorAnimationRequest*,int(*)(void*),void*);
+extern int MapSessionInterruptGraphEnd(GscSession*,uint64_t,uint64_t,const GscEntityRef*);
+static int ActorCoverRoute(C1MapEngagement*c,const cod1ActorRouteRequest_t*request,
+ C1PNActorRouteResult*result){
+ C1MapPathOperation*operation=c->operation;
+ C1ActorMapCommand*m=operation->interrupt;
+ const uint64_t graph=c->actor->goalGraphReceipt;
+ int ok;
+ if(m&&(!ActorRefEqual(&request->actor,&m->lease.entity)||
+    !MapSessionInterruptGraphBegin(c->session,c->id,graph,m->q,m->current,m->ctx)))return 0;
+ ok=G_Cod1ActorRoutePublish(c->session,c->id,request,ActorMapPathPlanning,operation,result);
+ if(m&&!MapSessionInterruptGraphEnd(c->session,c->id,graph,&m->lease.entity))return 0;
+ return ok;
+}
 static int ActorCoverTravel(C1MapEngagement*c,const cod1ActorLease_t*target,
  const C1AC14Node*n,int*pass){
  cod1ActorRecord_t*a=c->actor;
@@ -148,7 +163,7 @@ static int ActorCoverTravel(C1MapEngagement*c,const cod1ActorLease_t*target,
  operation->actor.pathPlanning=1;
  request.actor=l->entity;request.time=c->now;request.allowTraverse=1;request.nodeSlot=n->index+1;
  memcpy(request.goal,n->position,12);
- if(!G_Cod1ActorRoutePublish(c->session,c->id,&request,ActorMapPathPlanning,operation,&result)||
+ if(!ActorCoverRoute(c,&request,&result)||
     !ActorMapPathOwner(operation)||!ActorMapRouteGoal(l,a)||!ActorLeaseValid(target)||
     !ActorRefEqual(&target->entity,&c->member->enemy))return 0;
  if(g_debugMove.integer>1)

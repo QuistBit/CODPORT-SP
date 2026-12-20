@@ -1,3 +1,48 @@
+/* A map interrupt can borrow the read-only graph while its GSC thread
+ * is inside the native call. The Session remains busy. Only this
+ * receiver, request nonce, host tick and graph can be used. */
+static int session_interrupt_route_owner(GscSession*s,uint64_t id,const GscEntityRef*row){
+ const SessionMapActorAnimationLease*l=sessionMapValidation;
+ return s&&id&&l&&l->nonce&&l->nonce==s->actor_graph_serial&&
+    s->actor_graph_query==3&&!s->actor_graph_cancelled&&!s->actor_bootstrap_running&&
+    !s->actor_construct_running&&s->actor_graph_host==l->hostNow&&
+    MapSessionInterruptOwner(&l->q,session_map_validation_current,(void*)l->nonce,id)==s&&
+    session_actor_ref_same(&l->q.entity,row)&&session_actor_ref_same(row,&s->actor_graph_row);
+}
+int MapSessionInterruptGraphRow(GscSession*s,uint64_t id,uint64_t receipt,int now,GscEntityRef*row){
+ if(!s||!row||!receipt||s->node_graph_pin!=receipt||s->node_graph_pin_id!=id||
+    s->node_graph_receipt!=receipt||s->node_graph_id!=id||!s->node_graph_retire||
+    s->actor_graph_host!=now||!s->node_scripts_enabled||s->node_script_phase!=3||
+    !session_interrupt_route_owner(s,id,&s->actor_graph_row)||
+    s->actor_graph_program!=gsc_runtime_program_identity(s->runtime))return 0;
+ *row=s->actor_graph_row;return 1;
+}
+int MapSessionInterruptGraphBegin(GscSession*s,uint64_t id,uint64_t receipt,
+ const GscActorAnimationRequest*q,int(*current)(void*),void*ctx){
+ const SessionMapActorAnimationLease*l=sessionMapValidation;
+ if(!s||!q||!receipt||!l||!l->nonce||MapSessionInterruptOwner(q,current,ctx,id)!=s||
+    s->actor_graph_query||s->actor_graph_check_busy||s->actor_graph_cancelled||
+    s->node_graph_pin||s->node_graph_pin_id||s->actor_bootstrap_running||s->actor_construct_running||
+    s->node_graph_id!=id||s->node_graph_receipt!=receipt||!s->node_graph_retire||
+    !s->node_scripts_enabled||s->node_script_phase!=3||!s->program||
+    !gsc_runtime_program_identity(s->runtime))return 0;
+ s->actor_graph_query=3;s->actor_graph_row=q->entity;s->actor_graph_host=q->now_ms;
+ s->actor_graph_serial=l->nonce;s->actor_graph_program=gsc_runtime_program_identity(s->runtime);
+ s->node_graph_pin=receipt;s->node_graph_pin_id=id;
+ return 1;
+}
+int MapSessionInterruptGraphEnd(GscSession*s,uint64_t id,uint64_t receipt,const GscEntityRef*row){
+ GscEntityRef owned;
+ int valid;
+ if(!s||s->actor_graph_query!=3||!receipt||s->node_graph_pin!=receipt||
+    s->node_graph_pin_id!=id||s->actor_graph_check_busy)return 0;
+ valid=row&&MapSessionInterruptGraphRow(s,id,receipt,s->actor_graph_host,&owned)&&
+    session_actor_ref_same(&owned,row);
+ s->actor_graph_query=s->actor_graph_host=s->actor_graph_cancelled=0;
+ s->actor_graph_serial=s->actor_graph_program=s->node_graph_pin=s->node_graph_pin_id=0;
+ memset(&s->actor_graph_row,0,sizeof(s->actor_graph_row));
+ return valid;
+}
 /* Exact stack-facade service, independent node map/cache/resource authority.
  * busy stays set for the entire operation; the old generic graph APIs refuse. */
 /* The two scopes share only a read-only graph pin. The placed scope
@@ -5,6 +50,7 @@
  * requires the certificate already issued by the actual aitype return. */
 static int session_actor_graph_scope(GscSession*s,uint64_t id,const GscEntityRef*row){
  GscEntityRef source;
+ if(s->actor_graph_query==3)return session_interrupt_route_owner(s,id,row);
  if(s->actor_graph_query==1)return s->actor_bootstrap_running&&!s->actor_construct_running&&!s->view.logical_ms;
  if(s->actor_graph_query!=2||s->actor_bootstrap_running||s->actor_construct_running||
     !s->actor_graph_serial||s->actor_graph_cancelled||!s->actor_graph_program)return 0;

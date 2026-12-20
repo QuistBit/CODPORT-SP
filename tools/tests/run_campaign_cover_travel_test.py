@@ -78,7 +78,7 @@ def main():
     args = parser.parse_args()
     host = (GAME / "gsc_host/g_cod1_actor_map_combat.inc").read_text(encoding="utf-8")
     a = host.index("static int C1AC14Segment(")
-    b = host.index("static int ActorCoverTravel(", a)
+    b = host.index("\n}", host.index("static int C1AC14PathNear(", a)) + 2
     code = CHECK.replace("/* cover distance */", host[a:b])
     archived = ROOT / "docs/optimization/native-game-runtime/evidence/iteration-0376/actor_route_probe.c"
     with tempfile.TemporaryDirectory() as work:
