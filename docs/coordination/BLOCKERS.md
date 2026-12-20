@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0681](../optimization/native-game-runtime/evidence/iteration-0679/README.md)** Маршрут к назначенной цели и старт run::main подтверждены. На 24750 мс сценарий запросил глаза самого актёра, обработчик пространственных запросов отказал.
+
 **[E0680](../optimization/native-game-runtime/evidence/iteration-0678/README.md)** В 86/61 на такте 473 после выхода из 9 есть цель, отсутствует движение. Получение позы клиентом подтверждено. В версии E0678 доступна цель 2.
 
 **[E0679](../optimization/native-game-runtime/evidence/iteration-0677/README.md)** В диагностическом профиле startscriptedanim отклонён в scripted::main. Стабильная граница E0678 — цель 2.

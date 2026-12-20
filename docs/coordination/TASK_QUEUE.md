@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0681](../optimization/native-game-runtime/evidence/iteration-0679/README.md)** Связать GetEye актёра с живой позой и проверить чтение направления, движение по пути и бой с обычным вводом.
+
 **[E0680](../optimization/native-game-runtime/evidence/iteration-0678/README.md)** Связать завершение сценарной задачи со штатным построением пути и выбором движения на положительном кадре, проверить передачу позы до рендера.
 
 **[E0679](../optimization/native-game-runtime/evidence/iteration-0677/README.md)** Связать команду тела с каталогом карты и проверить реальный вызов из MAIN.
