@@ -81,6 +81,39 @@ static void SingleLeaves(void) {
     }
 }
 
+/* A rifle can be cycled while the legs and facial script keep blending.
+ * SingleLeaves by itself cannot catch losing the entire upperbody group. */
+static void UpperBody(void) {
+    static const char *names[] = {
+        "upperbody_rechamber", "reload_stand_rifle_upperbody",
+        "pistol_stand_reload_upperbody", "pistol_crouch_reload_upperbody"
+    };
+    unsigned j;
+    for (j = 0; j < sizeof(names) / sizeof(*names); ++j) {
+        unsigned n = 9 + j;
+        int id = c1asp14Definition[n].leaf;
+        c1XAnimTxn_t tx;
+        c1asp14Packet_t packet, copy;
+        c1asp14Decoded_t decoded;
+        float payload[C1ASP14_WORDS];
+        assert(c1asp14Definition[n].parent == 8 && id >= 0 && id < C1ASP14_RESOURCES);
+        assert(!strcmp(c1asp14Name[id], names[j]));
+        Begin();
+        assert(C1XAnimStart(&tx, &tree));
+        SetPath(&tx, n, .125f);
+        SetPath(&tx, 187, .5f);
+        SetPath(&tx, 1612, 0);
+        SetPath(&tx, 1620, .75f);
+        assert(C1XAnimCommit(&tx) && Compare());
+        assert(C1XAnimCollectPose(&tree, &packet, &decoded));
+        assert(C1ASP14_EncodePayload(&packet, payload) && C1ASP14_DecodePayload(payload, &copy));
+        assert(C1ASP14_Decode(&copy, &decoded) && decoded.leaves == 4);
+        assert(c1asp14Source[decoded.resource[0]] == n && c1asp14Source[decoded.resource[1]] == 187);
+        assert(c1asp14Source[decoded.resource[2]] == 1612 && c1asp14Source[decoded.resource[3]] == 1620);
+        C1XAnimDestroy(&tree);
+    }
+}
+
 static void Runs(unsigned reverse) {
     unsigned i, s, frontier;
     c1XAnimTxn_t tx;
@@ -88,6 +121,7 @@ static void Runs(unsigned reverse) {
     else assert(C1AGO14_Build(defs, C1ASP14_CATALOG, first, next, order, &frontier));
     assert(C1AGF14_Build(defs, C1ASP14_CATALOG, order, &topology));
     SingleLeaves();
+    UpperBody();
     for (s = 0; s < C1ASP14_RESOURCES; ++s) {
         Begin();
         assert(C1XAnimStart(&tx, &tree));
