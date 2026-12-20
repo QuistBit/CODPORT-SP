@@ -851,6 +851,17 @@ static int Cod1CampaignFieldRead(void *user,const GscEntityRef *ref,const char *
     }
     if(name&&!Q_stricmp(name,"anim_pose"))
         return G_Cod1ActorReadMapPoseField(ref,out,error,size);
+    /* The stop script queries the Sentient's claimed node before using
+     * GetStandingNode. The destination of setgoalnode is a separate field. */
+    if(ref&&name&&out&&ref->slot>=MAX_CLIENTS&&
+       (!Q_stricmp(name,"node")||!Q_stricmp(name,"chainnode")||!Q_stricmp(name,"desiredangle"))){
+        GscMapExecutionCertificate map=cod1ActorPrefixHost.map_certificate;
+        GscStringCastValue value={0};
+        if(!Cod1CampaignFieldCurrent(&map)||!G_Cod1EntitySameAllocation(ref)||
+           !G_Cod1ActorReadRuntimeField(ref,name,&value,error,size)||
+           !Cod1CampaignFieldCurrent(&map)||!G_Cod1EntitySameAllocation(ref))return 0;
+        *out=value;return 1;
+    }
     return G_Cod1ActorTrainingFieldHost()->read(user,ref,name,out,error,size);
 }
 static int Cod1CampaignFieldWrite(void *user,const GscEntityRef *ref,const char *name,

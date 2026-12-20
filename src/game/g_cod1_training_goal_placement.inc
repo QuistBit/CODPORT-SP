@@ -72,9 +72,7 @@ static int TrainingGraphGoal(unsigned authored,cod1PlacedGoal_t *goal){
     return 1;
 }
 /* -1 retires this graph view, zero leaves the legacy map profile in charge. */
-static int TrainingGraphOrigin(const Cod1NodeRecord *node,float out[3]){
-    unsigned authored,physical;
-    const unsigned char *row;
+static int Cod1PlacedGraphCurrent(void){
     /* A published graph owns the placed origins independently of the
      * optional course goals. A retired course must not adopt a newer graph. */
     if(trainingGoals.graphReceipt && trainingGoals.epoch==cod1NodeEpoch){
@@ -84,6 +82,13 @@ static int TrainingGraphOrigin(const Cod1NodeRecord *node,float out[3]){
         if(!cod1GraphPublished || !cod1GraphResource.incarnation)return 0;
         if(cod1GraphBusy || !TrainingGraphCurrent(cod1GraphReceipt))return -1;
     }
+    return 1;
+}
+static int TrainingGraphOrigin(const Cod1NodeRecord *node,float out[3]){
+    unsigned authored,physical;
+    const unsigned char *row;
+    int ready=Cod1PlacedGraphCurrent();
+    if(ready!=1)return ready;
     authored=(unsigned)(node-cod1Nodes);
     if(authored>=cod1GraphStaged->count)return -1;
     physical=C1NAV14_SortU16(cod1GraphStaged->authoredToPhysical+authored*2);
@@ -267,12 +272,13 @@ int G_Cod1StandingNode(const float *origin,const GscNodeRef *cached,GscNodeRef *
  struct {unsigned physical;float squared;} near[64];
  unsigned i,j,count=0,authored;
  const unsigned char *row;
- uint64_t receipt=trainingGoals.graphReceipt;
- if(!origin||!cached||!out||!Cod1NodeAvailable()||!TrainingGraphCurrent(receipt))return 0;
+ uint64_t receipt=cod1GraphReceipt;
+ GscNodeRef result;
+ if(!origin||!cached||!out||!Cod1NodeAvailable()||Cod1PlacedGraphCurrent()!=1)return 0;
  if(cached->epoch){
     if(!Cod1NodeRefCurrent(cached))return 0;
     i=C1NAV14_SortU16(graph->authoredToPhysical+2*cached->index);
-    if(i>=graph->count)return 0;
+    if(i>=graph->count||C1NAV14_SortU16(graph->records+116*i+0x28)!=cached->index)return 0;
     if(C1NAV14_SortU16(graph->records+116*i+0x20)){*out=*cached;return 1;}
  }
  for(i=0;i<graph->count;i++){
@@ -287,7 +293,7 @@ int G_Cod1StandingNode(const float *origin,const GscNodeRef *cached,GscNodeRef *
     while(j&&near[j-1].squared>d){near[j]=near[j-1];--j;}
     near[j].physical=i;near[j].squared=d;
  }
- *out=*cached;
+ result=*cached;
  for(i=0;i<count;i++){
     const vec3_t mins={-15,-15,17},maxs={15,15,72};
     vec3_t p;cod1SpatialTraceQuery_t q={0};trace_t trace;
@@ -297,16 +303,18 @@ int G_Cod1StandingNode(const float *origin,const GscNodeRef *cached,GscNodeRef *
        q.version=COD1_SPATIAL_VERSION;q.bytes=sizeof(q);q.contentsMask=0x820011;
        q.passEntity[0]=q.passEntity[1]=ENTITYNUM_NONE;
        VectorCopy(origin,q.start);VectorCopy(p,q.end);VectorCopy(mins,q.mins);VectorCopy(maxs,q.maxs);
-       if(trap_Cod1SpatialCapsuleTrace(&q,&trace)!=COD1_SPATIAL_OK||!TrainingGraphCurrent(receipt))return 0;
+       if(trap_Cod1SpatialCapsuleTrace(&q,&trace)!=COD1_SPATIAL_OK||!Cod1NodeAvailable()||
+          receipt!=cod1GraphReceipt||graph!=cod1GraphStaged||Cod1PlacedGraphCurrent()!=1)return 0;
        if(trace.startsolid||trace.fraction<1)continue;
     }
     break;
  }
  if(count){
     row=graph->records+116*near[i<count?i:0].physical;authored=C1NAV14_SortU16(row+0x28);
-    if(authored>=graph->count)return 0;
-    out->epoch=cod1NodeEpoch;out->index=authored;out->generation=1;
+    if(authored>=graph->count||C1NAV14_SortU16(graph->authoredToPhysical+2*authored)!=near[i<count?i:0].physical)return 0;
+    result.epoch=cod1NodeEpoch;result.index=authored;result.generation=1;
  }
+ *out=result;
  return 1;
 }
 
