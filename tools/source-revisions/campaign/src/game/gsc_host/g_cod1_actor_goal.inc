@@ -182,7 +182,9 @@ static int ActorGoalInvoke(void *user,const GscActorGoalRequest *input,char *err
             if(node.status==1){
                 if(memcmp(node.position,goal.position,12))goto done;
                 applied=prior;
-                if(!C1PostinitTargetApply(&applied,goal.position))goto done;
+                if(mapped==2){
+                    if(!C1RunningNodeTargetApply(&applied,goal.position))goto done;
+                }else if(!C1PostinitTargetApply(&applied,goal.position))goto done;
                 /* 74471 follows the position call on changed and equal XYZ. */
                 yaw=node.yaw;applyPosition=1;
             }
@@ -200,6 +202,14 @@ static int ActorGoalInvoke(void *user,const GscActorGoalRequest *input,char *err
     cod1Actors[lease.actorIndex].goalGraphReceipt=node.receipt;
     cod1Actors[lease.actorIndex].stationaryGoal=0;
     cod1Actors[lease.actorIndex].goal=goal;
+    if(mapped==2&&applyPosition){
+        cod1ActorRecord_t*a=cod1Actors+lease.actorIndex;
+        if(!applied.path6f4)a->pathGraphReceipt=0;
+        if(g_debugMove.integer)
+            G_Printf("[map goal] owner=%u tick=%d node=%u goal=%llu changed=%d path=%d xyz=%.1f %.1f %.1f yaw=%.1f\n",
+               q.entity.slot,now,q.node.index,goal.assignment,goal.changed,(int)(int16_t)applied.path6f4,
+               goal.position[0],goal.position[1],goal.position[2],yaw);
+    }
     if(g_debugMove.integer && g_entities[q.entity.slot].targetname &&
        !strcmp(g_entities[q.entity.slot].targetname,"runner")){
         unsigned step=G_Cod1RunnerStep(&q.entity,&goal.node);

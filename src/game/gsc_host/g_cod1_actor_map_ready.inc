@@ -3,12 +3,46 @@
 extern int FoleyPrivateQueuedController(const GscEntityRef*,int,uint64_t,uint64_t*);
 /* A returned state-9 record no longer participates in prefix dispatch.
  * A running ordinary MAIN still owns its animation clock on later frames. */
+/* setgoalnode in a running MAIN has no state-9 record. Bind its actual
+ * actor, sparse tree and graph receipt on both sides of node callbacks. */
+static int ActorMapStoredGoal(const cod1ActorLease_t*,const cod1ActorRecord_t*);
+static int ActorMapRunningGoalOwner(const cod1ActorLease_t*l,C1MapGoalOwner*out,int writing){
+ const unsigned i=l->actorIndex;
+ const cod1ActorRecord_t*a=cod1Actors+i;
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ const C1GARecord*r=cod1GenericActors+i;
+ const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
+ const C1FaceFrame*f=cod1FaceFrames+i;
+ if(!ActorGenericMapMatches(&cod1GenericMapOwner)||cod1GenericMapOwner.epoch!=l->entity.epoch||
+    !ActorMapFaceBound(i)||memcmp(l,&r->lease,sizeof(*l))||cod1MapTrees.projection[i].queued.selection||
+    !ActorLocomotionControllerCurrent(a,l->serial)||!m->initTask||m->force250||m->resumed4||
+    !m->selectionSerial||m->currentSource<1||m->currentSource>3||m->currentSource!=a->mapPath.source||
+    !m->lastSelectionFrame||m->lastSelectionFrame!=a->mapPath.frame||m->nativeClass268!=a->mapPath.kind||
+    m->runtime!=r->runtime||m->catalog!=r->catalog||a->turretMount.currentTop||a->critical.top||
+    a->critical.stack[0]!=4||a->critical.command_count||a->motion.active||a->motion.model||
+    a->stationaryGoal||a->pathPlanning||!a->mapPath.goal||a->mapPath.goal>a->goal.assignment||
+    !!cod1ActorGoalBusy!=writing||(writing&&cod1ActorGoalCancelled)||!ActorMapStoredGoal(l,a)||
+    f->tick>level.time||f->count||f->nextNote||
+    !(f->done&&!f->open||(!f->done&&f->open&&G_Cod1GscMapPathPartial(l,f->identity,f->frame)))||
+    (C1PFShort(p,0x380)?(a->pathGraphReceipt!=a->goalGraphReceipt||
+      !C1PFData(p,g_entities[l->entity.slot].r.currentOrigin)):a->pathGraphReceipt!=0))return -1;
+ out->controller=*m;out->aux=a->scriptedAux.revision;
+ out->program=cod1GenericMapOwner.program;out->bank=cod1GenericMapOwner.id;
+ out->early=cod1GenericMapOwner.early;out->peer=cod1GenericMapPeer;
+ out->resources=cod1LocoResources.revision;out->revision=r->revision;out->tree=f->identity;
+ out->slot=cod1ActorXAnim[i].tree.revision;out->registration=r->notify->serial;
+ return 2;
+}
 static int ActorMapRunningPath(const C1MCPrepared*row,uint64_t frame){
  const unsigned i=row->lease.actorIndex;
  const cod1ActorRecord_t*a=cod1Actors+i;
  const cod1ActorScriptedController_t*c=&a->scriptedController;
  if(!a->mapPath.frame||!c->selectionSerial||c->currentSource<1||c->currentSource>3)return 0;
  if(a->scriptedAux.prefix==FRESH_PREFIX_QUEUE_COMMITTED)return 0;
+ if(a->mapPath.goal&&a->goal.assignment>a->mapPath.goal){
+  C1MapGoalOwner owner={0};
+  return c->lastSelectionFrame<frame&&ActorMapRunningGoalOwner(&row->lease,&owner,0)==2?3:-1;
+ }
  return ActorMapFaceBound(i)&&c->currentSource==a->mapPath.source&&
   c->lastSelectionFrame==a->mapPath.frame&&c->lastSelectionFrame<frame&&
   c->nativeClass268==a->mapPath.kind&&!c->resumed4&&a->mapPath.goal==a->goal.assignment&&
@@ -34,6 +68,14 @@ int G_Cod1MapControllerReady(const C1MCPrepared*row,int now,uint64_t generation)
     memcmp(&f->lease,&row->lease,sizeof(f->lease)))return -1;
  if(!f->done)return 0;
  ready=ActorMapRunningPath(row,generation);
+ if(ready<0&&g_debugMove.integer){
+  const cod1ActorRecord_t*a=cod1Actors+i;
+  const cod1ActorScriptedController_t*c=&a->scriptedController;
+  G_Printf("[map run] refused owner=%u tick=%d selected=%llu path=%llu goals=%llu/%llu assigned=%d source=%u/%u kind=%d/%d bound=%d current=%d valid=%d graph=%d route=%d\n",
+   row->lease.entity.slot,now,c->lastSelectionFrame,a->mapPath.frame,(uint64_t)a->mapPath.goal,(uint64_t)a->goal.assignment,a->goal.assigned,
+   c->currentSource,a->mapPath.source,c->nativeClass268,a->mapPath.kind,ActorMapFaceBound(i),ActorLocomotionControllerCurrent(a,row->lease.serial),
+   ActorMapRouteGoal(&row->lease,a),a->pathGraphReceipt==a->goalGraphReceipt,C1PFShort((const unsigned char*)a->defaults.pathWords,0x380));
+ }
  if(ready)return ready;
  ready=FoleyPrivateQueuedController(&row->lease.entity,now,generation,&serial);
  if(ready<0&&g_debugMove.integer){

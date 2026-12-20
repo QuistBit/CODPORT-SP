@@ -74,14 +74,20 @@ static int ActorMapChoosePath(const cod1ActorLease_t*l,cod1ActorRecord_t*a,int n
      a->mapPath.source,gait.category,gait.cell0120);
  return 1;
 }
-static int ActorMapRouteGoal(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
+/* Only the setgoalnode writer may recheck its old target with the edit
+ * active. Ordinary readers still require an idle goal host. */
+static int ActorMapStoredGoal(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
  const cod1ActorGoalSnapshot_t*g=&a->goal;
  cod1NodeGoalSource_t node;
- if(!g->assigned||!g->assignment||!a->goalGraphReceipt||cod1ActorGoalBusy||
+ if(!g->assigned||!g->assignment||!a->goalGraphReceipt||
     !ActorMapRawGoalCurrent(l,g->position))return 0;
  node=G_Cod1NodePathGoalSource(&g->node);
  return node.status==1&&node.receipt==a->goalGraphReceipt&&!memcmp(node.position,g->position,12)&&
     node.yaw==cod1Sentients[l->sentientIndex].defaults.cell0020;
+}
+
+static int ActorMapRouteGoal(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
+ return !cod1ActorGoalBusy&&ActorMapStoredGoal(l,a);
 }
 
 int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCPrepared*row,
@@ -97,24 +103,33 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
  C1PNActorRouteResult result={0};
  GscEntityExecutionCertificate cert={0};
  GscLocomotionMainResult main;
- int ok=0,stage=0;
- if(!s||!q||!id||id!=q->binding.bank.id||!row||!run||run->record_present||
-    run->frontier!=GSC_ACTOR_CONTROLLER_RESUMED4_THINK_HELD||!run->task_serial||!run->main_receipt||
+ int ok=0,stage=0,oldSource;
+ uint64_t selection;
+ if(!s||!q||!id||id!=q->binding.bank.id||!row||
+    (run&&(run->record_present||run->frontier!=GSC_ACTOR_CONTROLLER_RESUMED4_THINK_HELD||
+      !run->task_serial||!run->main_receipt))||
     !G_Cod1GscMapPoseCurrent(q,row))return 0;
  l=&row->lease;i=l->actorIndex;
  if(!ActorLeaseValid(l)||i>=COD1_ACTOR_CAPACITY||l->kind!=COD1_ACTOR_LEASE_ACTOR||
-    !ActorRefEqual(&l->entity,&run->entity)||run->actor_serial!=l->serial)return 0;
+    (run&&(!ActorRefEqual(&l->entity,&run->entity)||run->actor_serial!=l->serial)))return 0;
  a=cod1Actors+i;t=cod1Sentients+l->sentientIndex;m=&a->scriptedController;
- if(!a->goal.assigned)return 1;
+ if(!a->goal.assigned)return run!=NULL;
+ selection=m->selectionSerial;oldSource=m->currentSource;
+ if(!run){
+  C1MapGoalOwner owner={0};
+  if(a->mapPath.goal>=a->goal.assignment||m->lastSelectionFrame>=q->generation||
+     ActorMapRunningGoalOwner(l,&owner,0)!=2)return 0;
+ }
  c=calloc(1,sizeof(*c));if(!c)return 0;
  c->frame.clock.q=q;c->frame.clock.owner=*row;c->frame.borrowed=row;c->frame.request=*q;
  c->frame.record=cod1GenericActors[i].revision;c->frame.tree=cod1ActorXAnim[i].tree.revision;
- if(!ActorMapPublishCurrent(&c->frame)||!ActorMapRouteGoal(l,a)||!m->resumed4||
-    m->currentSource!=4||m->force250||!m->selectionSerial||m->selectionSerial!=run->selection_serial||
+ if(!ActorMapPublishCurrent(&c->frame)||!ActorMapRouteGoal(l,a)||
+    (run&&(!m->resumed4||m->currentSource!=4||m->selectionSerial!=run->selection_serial||!ActorControllerUnrouted(a)))||
+    m->force250||!m->selectionSerial||
     a->turretMount.currentTop||a->turretMount.currentStack[0]!=4||a->critical.top||
     a->critical.stack[0]!=4||a->critical.command_count||a->motion.busy||a->motion.model||
     a->stationaryGoal||a->pathPlanning||cod1NormalRecords[i]||cod1MapTrees.projection[i].queued.selection||
-    !ActorControllerUnrouted(a)||!ActorGoalPosition(l,&v))goto done;
+    !ActorGoalPosition(l,&v))goto done;
  stage=1;
  hit=a->defaults.lifeWords[(0x35c-0x26c)/4];
  if(!t->enemyKnown||t->enemy.epoch||!ActorContactCurrent(hit,&a->contacts.hit)||
@@ -141,7 +156,7 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
  }
  stage=5;
  if(!G_Cod1GscMapPoseCurrent(q,row)||!ActorLeaseValid(l)||m->resumed4||
-    m->currentSource!=a->mapPath.source||m->selectionSerial!=run->selection_serial+1||
+    m->currentSource!=a->mapPath.source||m->selectionSerial!=selection+(oldSource!=m->currentSource)||
     m->lastSelectionFrame!=q->generation||!ActorMapRouteGoal(l,a))goto done;
  ok=1;
 done:
@@ -181,7 +196,7 @@ static int ActorMapPathCommandCurrent(C1ActorMapCommand*m,int take){
   a->mapPath.frame==c->lastSelectionFrame&&c->selectionSerial&&c->entered&&!c->invalid&&
   c->currentSource>=1&&c->currentSource<=3&&c->currentSource==a->mapPath.source&&
   !c->resumed4&&c->actorSerial==m->lease.serial&&!cod1NormalRecords[i]&&
-  ActorLocomotionControllerCurrent(a,m->lease.serial)&&a->goal.assignment==a->mapPath.goal&&
+  ActorLocomotionControllerCurrent(a,m->lease.serial)&&a->mapPath.goal&&a->goal.assignment>=a->mapPath.goal&&
   ActorMapRouteGoal(&m->lease,a)&&cod1LocoResources.epoch==cod1EntityEpoch&&!cod1LocoResources.busy&&
   MapSessionPathCommand(m->q,m->current,m->ctx,c->actorSerial,c->selectionSerial,f->frame,c->currentSource,take,a->mapPath.frame);
 }

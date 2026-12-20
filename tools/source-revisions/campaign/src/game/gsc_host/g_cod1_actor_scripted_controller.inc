@@ -328,7 +328,8 @@ static int ActorControllerUnrouted(const cod1ActorRecord_t*a){
 }
 /* A waittill can issue consecutive node commands inside the current
  * animation notification. No new controller selection has happened yet.
- * 0 is an unrelated goal, -1 is an invalid owner, 1 is the live map row. */
+ * 0 is unrelated, -1 invalid, 1 owns a live record, 2 owns the ordinary MAIN. */
+static int ActorMapRunningGoalOwner(const cod1ActorLease_t*,C1MapGoalOwner*,int);
 static int ActorMapGoalCapture(const cod1ActorLease_t*l,C1MapGoalOwner*out){
  const unsigned i=l->actorIndex;
  const cod1ActorRecord_t*a=cod1Actors+i;
@@ -336,6 +337,8 @@ static int ActorMapGoalCapture(const cod1ActorLease_t*l,C1MapGoalOwner*out){
  const C1NormalRecord*p=cod1NormalRecords[i];
  const C1GARecord*r=cod1GenericActors+i;
  memset(out,0,sizeof(*out));
+ if(cod1GenericMapOwner.program&&a->mapPath.frame&&!p&&m->currentSource>=1&&m->currentSource<=3)
+  return ActorMapRunningGoalOwner(l,out,!!cod1ActorGoalBusy);
  if(!cod1GenericMapOwner.program||(!(p&&p->mapSlot)&&
     !(m->entered&&m->currentSource==4&&a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==9)))return 0;
  if(!ActorGenericMapMatches(&cod1GenericMapOwner)||cod1GenericMapOwner.epoch!=l->entity.epoch||

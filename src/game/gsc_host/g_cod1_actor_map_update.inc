@@ -44,6 +44,15 @@ static int ActorMapRecordRegistration(const C1ControllerOperation*o,const C1GARe
  if(o->map.queued.selection)return ActorMapQueuedSelection(o,r);
  if(freed){
   if(o->kind==C1CTRL_SELECT&&o->q.step.locomotion_source){
+   /* The active MAIN may own several live branches. ActorControllerMapSame
+    * compares its tree and projection, then capture validates every row.
+    * Only the first transition from 9 uses the just-released leaf. */
+   if(!m->resumed4&&m->currentSource>=1&&m->currentSource<=3)
+    return ActorMapRouteDomain(o,a)&&m->lastSelectionFrame<o->q.step.frame_generation&&
+      m->currentSource==o->before->scriptedController.currentSource&&
+      m->selectionSerial==o->before->scriptedController.selectionSerial&&
+      r->notify->ownerIdentity==o->treeOwnerIdentity&&o->treeOwnerIdentity==a->mapPath.releasedTree&&
+      r->notify->serial>=a->mapPath.releasedSerial&&a->mapPath.releasedSerial;
    /* Registration serials are monotonic. The just-consumed notification
     * must still have its exact cleared leaf on the same actor tree. */
    n=a->mapPath.releasedLeaf;
