@@ -114,11 +114,23 @@ static int ActorLookTagMatrix(C1ALCall*c,const char*name,float matrix[16]){
   G_Cod1TurretActorTagMatrix(&c->entity,name,c->now,matrix,ActorLookFence,c):
   G_Cod1ActorUnmountedTagMatrix(&c->entity,name,c->now,matrix,ActorLookFence,c);
 }
+/* A server pose is independent of the client packet's leaf vocabulary.
+ * Map validation and the actual getter must name the same owner, DObj
+ * topology and animation revision. No script_model uses this branch. */
+static int ActorMapTagName(const C1ALCall*v,const char*name){
+ const GscActorLookRequest*q;
+ if(v->mapEye==1)return !strcmp(name,"BIP01 HEAD");
+ if(v->mapEye!=2||v->bytes!=sizeof(*q)||!(q=v->copy))return 0;
+ if(q->method==GSC_ACTOR_LOOK_CAN_SHOOT||q->method==GSC_ACTOR_LOOK_SHOOT)
+  return !strcmp(name,"tag_flash");
+ return (q->method==GSC_ACTOR_LOOK_TAG_ORIGIN||q->method==GSC_ACTOR_LOOK_TAG_ANGLES)&&
+    memchr(q->tag,0,sizeof(q->tag))&&q->tag[0]&&!strcmp(name,q->tag);
+}
 static int ActorMapEyeTagOwned(const C1FActorTagCall*c,uint64_t*bind){
  C1ALCall*v;
  if(!c||c->current!=ActorLookFence||!(v=c->context)||!v->mapEye||
     !c->scripted||c->jumper||c->borrowed!=&v->entity||c->poseRead!=v->poseRead||
-    c->now!=v->now||strcmp(c->copiedName,"BIP01 HEAD")||
+    c->now!=v->now||!ActorMapTagName(v,c->copiedName)||
     memcmp(&c->lease,&v->lease,sizeof(v->lease))||c->treeOwnerIdentity!=v->eye.identity||
     c->genericBefore.revision!=v->eye.record||!ActorLookScope(v))return 0;
  if(bind){*bind=v->eye.bank;return 1;}
@@ -129,8 +141,10 @@ static int ActorLookBeginScope(C1ALCall*c,const GscEntityRef*entity,int now,cons
  if(!entity||!source||!bytes||!copy||!current||now!=level.time||cod1ActorLookOperation.serial==UINT64_MAX||!ActorGoalBuffers(source,bytes,NULL,0,NULL,0)||ActorLookPrivate(source,bytes))return 0;
  memset(c,0,sizeof(*c));c->mapCommand=mapCommand;c->entity=*entity;c->source=source;c->bytes=bytes;c->copy=copy;c->now=now;c->epoch=cod1EntityEpoch;c->current=current;c->ctx=ctx;if(!ActorGoalLease(&c->entity,&c->lease))return 0;
  if(eye&&cod1GenericMapOwner.program){
-  if(mapCommand||bytes!=sizeof(GscSpatialNativeRequest)||!ActorMapEyeRead(&c->lease,now,&c->eye,0))return 0;
-  c->mapEye=1;
+  if(mapCommand||eye<1||eye>3||bytes!=(eye==1?sizeof(GscSpatialNativeRequest):
+       eye==2?sizeof(GscActorLookRequest):sizeof(GscEntityRef))||
+     !ActorMapEyeRead(&c->lease,now,&c->eye,0))return 0;
+  c->mapEye=eye;
  }
  cod1ActorLookOperation.busy=1;cod1ActorLookOperation.cancelled=0;c->serial=++cod1ActorLookOperation.serial;if(!ActorLookFence(c)){cod1ActorLookOperation.busy=0;return 0;}return 1;
 }
@@ -144,6 +158,66 @@ extern int MapSessionLookCaller(int(*)(void*));
 extern int MapSessionLookReceiverMethod(const GscEntityRef*,uint64_t,int,int(*)(void*),void*);
 extern int MapSessionBeginLook(const GscActorLookRequest*,int(*)(void*),void*);
 #include "g_cod1_script_model_tags.inc"
+static int ActorMapTagRead(const GscEntityRef*input,uint64_t runtime,int now,
+ const GscActorLookRequest*q,GscActorLookReply*out,char*error,size_t cap,
+ int(*current)(void*),void*ctx){
+ C1ALCall c;
+ C1ActorPoseRead read;
+ GscEntityRef entity;
+ GscActorLookRequest request={0};
+ GscActorLookReply result={0};
+ const cod1ActorRecord_t*a;
+ const C1GARecord*g;
+ float matrix[16],angles[3];
+ uint64_t topology;
+ int ok=0,stage=0;
+ if(!input||!runtime||!current||!cod1GenericMapOwner.program||
+    !ActorGenericMapMatches(&cod1GenericMapOwner)||!G_Cod1EntitySameAllocation(input)||
+    !ActorGoalBuffers(input,sizeof(*input),out,out?sizeof(*out):0,error,cap)||
+    ActorGenericPrivate(input,sizeof(*input))||ActorGenericPrivate(error,cap)||
+    (q&&(!out||input!=&q->entity||q->runtime_identity!=runtime||!q->catalog_identity||q->now_ms!=now||
+         q->precision_bits!=53||q->rounding||!memchr(q->tag,0,sizeof(q->tag))||!q->tag[0]||
+         ActorGenericPrivate(q,sizeof(*q))||ActorGenericPrivate(out,sizeof(*out))||
+         (q->method!=GSC_ACTOR_LOOK_TAG_ORIGIN&&q->method!=GSC_ACTOR_LOOK_TAG_ANGLES))))return 0;
+ entity=*input;
+ if(q)request=*q;
+ if(!ActorLookBeginScope(&c,&entity,now,q?(const void*)q:input,q?sizeof(*q):sizeof(*input),
+       q?(const void*)&request:&entity,current,ctx,NULL,q?2:3))goto rejected;
+ stage=1;
+ a=cod1Actors+c.lease.actorIndex;g=cod1GenericActors+c.lease.actorIndex;
+ if(g->runtime!=runtime||(q&&g->catalog!=request.catalog_identity)||a->turretMount.mounted||
+    !a->dobj.present||a->dobj.busy||a->dobj.summary.skippedCount||
+    !(topology=a->dobj.summary.topologySerial)||!c.eye.record||
+    !G_Cod1MapTagView(&cod1GenericMapOwner,input,runtime,now,current,ctx,q,0,
+       c.lease.serial,topology,c.eye.record)||!ActorLookFence(&c))goto done;
+ if(q){
+  stage=2;
+  if(!ActorLookPrepareQuery(&c,&read))goto done;
+  stage=3;
+  if(!ActorLookTagMatrix(&c,request.tag,matrix)||!ActorLookFence(&c))goto done;
+  if(request.method==GSC_ACTOR_LOOK_TAG_ORIGIN)memcpy(result.vector_bits,matrix+12,12);
+  else{
+   if(!C1AT14_MatrixAngles(matrix,angles))goto done;
+   memcpy(result.vector_bits,angles,12);
+  }
+  result.kind=GSC_ACTOR_LOOK_RESULT_VECTOR;
+ }
+ stage=4;
+ if(!ActorLookFence(&c)||a->dobj.summary.topologySerial!=topology||
+    !G_Cod1MapTagView(&cod1GenericMapOwner,input,runtime,now,current,ctx,q,1,
+       c.lease.serial,topology,c.eye.record)||!ActorLookFence(&c)||
+    a->dobj.summary.topologySerial!=topology||
+    !ActorGoalBuffers(input,sizeof(*input),out,out?sizeof(*out):0,error,cap))goto done;
+ if(out)*out=result;
+ ok=1;
+done:
+ cod1ActorLookOperation.readStage=NULL;cod1ActorLookOperation.readBytes=0;
+ cod1ActorLookOperation.busy=0;
+rejected:
+ if(!ok&&error&&cap)snprintf(error,cap,"actor tag %s unavailable at stage %d",q?request.tag:"validation",stage);
+ return ok;
+}
+
 static int ActorLookValidate(void*user,const GscEntityRef*input,uint64_t runtime,int32_t now,char*error,size_t cap,int(*current)(void*),void*ctx){C1ALCall c;GscEntityRef copy;int ok;(void)user;
  if(!input||!runtime||!ActorGoalBuffers(input,sizeof(*input),NULL,0,error,cap)||ActorLookPrivate(error,cap))return 0;copy=*input;
  if(MapSessionLookCaller(current)){
@@ -151,7 +225,9 @@ static int ActorLookValidate(void*user,const GscEntityRef*input,uint64_t runtime
   if(ActorLookPrivate(input,sizeof(*input)))return 0;
   method=MapSessionLookReceiverMethod(input,runtime,now,current,ctx);
   if(method==GSC_ACTOR_LOOK_TAG_ORIGIN||method==GSC_ACTOR_LOOK_TAG_ANGLES)
-   return ScriptTagReadMap(input,runtime,now,NULL,NULL,error,cap,current,ctx);
+   return input->slot<MAX_GENTITIES&&cod1ActorByEntity[input->slot]?
+    ActorMapTagRead(input,runtime,now,NULL,NULL,error,cap,current,ctx):
+    ScriptTagReadMap(input,runtime,now,NULL,NULL,error,cap,current,ctx);
   return method==GSC_ACTOR_LOOK_NODES&&current&&now==level.time&&cod1GenericMapOwner.program&&!cod1GenericOperation.busy&&
    !cod1ActorLookOperation.busy&&
    !ActorGenericPrivate(input,sizeof(*input))&&!ActorGenericPrivate(error,cap)&&
@@ -230,7 +306,8 @@ static int ActorLookInvokeCore(void*user,const GscActorLookRequest*input,GscActo
  C1ALCall c;C1ALMutation m;C1ActorPoseRead read;GscActorLookReply reply;cod1ActorNativeData_t native;gentity_t body;float origin[3],angles[3],matrix[16];int ok=0;(void)user;
  if(!input||!out||!ActorGoalBuffers(input,sizeof(*input),out,sizeof(*out),error,cap)||ActorLookPrivate(out,sizeof(*out))||ActorLookPrivate(error,cap))return 0;
  memset(&m,0,sizeof(m));m.q=*input;memset(&reply,0,sizeof(reply));if(!m.q.runtime_identity||!m.q.catalog_identity||m.q.precision_bits!=53||m.q.rounding||m.q.method<1||m.q.method>GSC_ACTOR_LOOK_MELEE)return 0;
- if(!ActorLookBegin(&c,&m.q.entity,m.q.now_ms,input,sizeof(*input),&m.q,current,ctx))return 0;
+ if(!ActorLookBeginScope(&c,&m.q.entity,m.q.now_ms,input,sizeof(*input),&m.q,current,ctx,NULL,
+      (m.q.method==GSC_ACTOR_LOOK_CAN_SHOOT||m.q.method==GSC_ACTOR_LOOK_SHOOT)?2:0))return 0;
  c.sourceOwned=sourceOwned;
  if(m.q.method==GSC_ACTOR_TRAVERSE_MODE||m.q.method==GSC_ACTOR_NEGOTIATION_END){
   ok=ActorTraverseMethod(&c,&m.q,&reply,error,cap);
@@ -243,6 +320,7 @@ static int ActorLookInvokeCore(void*user,const GscActorLookRequest*input,GscActo
  }else if(m.q.method==GSC_ACTOR_LOOK_SHOOT||m.q.method==GSC_ACTOR_LOOK_MELEE){
   ok=ActorAction(&c,&m.q,&read,&reply,error,cap);
  }else if(m.q.method==GSC_ACTOR_LOOK_CAN_SHOOT){
+  if(c.mapEye&&!ActorLookPrepareQuery(&c,&read))goto done;
   ok=ActorCanShoot(&c,&m.q,&reply,error,cap);
  }else if(m.q.method==GSC_ACTOR_LOOK_TAG_ORIGIN){
   if(!memchr(m.q.tag,0,sizeof(m.q.tag))||!m.q.tag[0])goto done;
@@ -283,7 +361,9 @@ static int ActorLookInvoke(void*user,const GscActorLookRequest*input,GscActorLoo
  if(MapSessionLookCaller(current)){
   C1ActorMapCommand scope;
   if(q.method==GSC_ACTOR_LOOK_TAG_ORIGIN||q.method==GSC_ACTOR_LOOK_TAG_ANGLES)
-   return ScriptTagReadMap(&input->entity,q.runtime_identity,q.now_ms,input,out,error,cap,current,ctx);
+   return q.entity.slot<MAX_GENTITIES&&cod1ActorByEntity[q.entity.slot]?
+    ActorMapTagRead(&input->entity,q.runtime_identity,q.now_ms,input,out,error,cap,current,ctx):
+    ScriptTagReadMap(&input->entity,q.runtime_identity,q.now_ms,input,out,error,cap,current,ctx);
   if(q.method!=GSC_ACTOR_LOOK_NODES||q.now_ms!=level.time||!cod1GenericMapOwner.program||
      !q.runtime_identity||!q.catalog_identity||q.precision_bits!=53||q.rounding||
      cod1GenericOperation.busy||cod1ActorLookOperation.busy||cod1ActorLookOperation.serial==UINT64_MAX||

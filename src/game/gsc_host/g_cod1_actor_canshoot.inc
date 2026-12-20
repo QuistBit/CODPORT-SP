@@ -6,7 +6,7 @@ static int ActorMuzzle(C1ALCall*c,C1AMuzzle*out,char*error,size_t cap){
  C1AMuzzle next=cod1ActorMuzzles[c->lease.actorIndex];float matrix[16];
  if(!ActorLookFence(c))return 0;
  if(!next.valid||next.epoch!=c->entity.epoch||next.lease!=c->lease.serial||next.tick!=c->now){
-  if(!ActorLookPreparePose(c)||!ActorLookTagMatrix(c,"tag_flash",matrix)||!ActorLookFence(c)){
+  if((!c->poseRead&&!ActorLookPreparePose(c))||!ActorLookTagMatrix(c,"tag_flash",matrix)||!ActorLookFence(c)){
    if(error&&cap)snprintf(error,cap,"canShoot: current Actor tag_flash unavailable");return 0;
   }
   memset(&next,0,sizeof(next));next.valid=1;next.epoch=c->entity.epoch;next.lease=c->lease.serial;next.tick=c->now;

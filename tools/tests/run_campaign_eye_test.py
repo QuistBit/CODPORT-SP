@@ -42,6 +42,8 @@ typedef struct {
 } C1FActorTagCall;
 static int ActorLookScope(C1ALCall*c){return ActorMapEyeRead(&c->lease,c->now,&c->eye,1);}
 static int ActorLookFence(void*p){return ActorLookScope(p);}
+enum { GSC_ACTOR_LOOK_TAG_ORIGIN=1,GSC_ACTOR_LOOK_TAG_ANGLES,GSC_ACTOR_LOOK_CAN_SHOOT,GSC_ACTOR_LOOK_SHOOT };
+typedef struct {int method;char tag[24];} GscActorLookRequest;
 /* tag */
 static int count;
 #define CHANGE(x,val) do{ \
@@ -64,6 +66,23 @@ int main(void){
  memcpy(t.copiedName,"BIP01 HEAD",sizeof("BIP01 HEAD"));t.sourceRevision=UINT64_MAX;
  assert(ActorMapEyeTagOwned(&t,&t.sourceRevision)&&!t.sourceRevision);
  t.sourcePose=3;assert(ActorMapEyeTagOwned(&t,NULL));
+ {
+  GscActorLookRequest q={GSC_ACTOR_LOOK_TAG_ORIGIN,"tag_flash"};
+  memcpy(t.copiedName,q.tag,sizeof(q.tag));
+  assert(!ActorMapEyeTagOwned(&t,NULL));
+  c.copy=&q;c.bytes=sizeof(q);c.mapEye=2;
+  assert(ActorMapEyeTagOwned(&t,NULL));
+  CHANGE(c.bytes,1);CHANGE(c.copy,NULL);CHANGE(c.mapEye,3);CHANGE(c.mapEye,1);
+  CHANGE(q.method,0);CHANGE(q.tag[2],'x');CHANGE(q.tag[0],0);CHANGE(t.copiedName[4],'g');
+  q.method=GSC_ACTOR_LOOK_CAN_SHOOT;assert(ActorMapEyeTagOwned(&t,NULL));
+  q.method=GSC_ACTOR_LOOK_SHOOT;assert(ActorMapEyeTagOwned(&t,NULL));
+  memcpy(t.copiedName,"tag_weapon",sizeof("tag_weapon"));memcpy(q.tag,t.copiedName,sizeof(q.tag));
+  assert(!ActorMapEyeTagOwned(&t,NULL));
+  q.method=GSC_ACTOR_LOOK_TAG_ANGLES;assert(ActorMapEyeTagOwned(&t,NULL));
+  memset(q.tag,'X',sizeof(q.tag));assert(!ActorMapEyeTagOwned(&t,NULL));
+  c.copy=NULL;c.bytes=0;c.mapEye=1;memcpy(t.copiedName,"BIP01 HEAD",sizeof("BIP01 HEAD"));
+  assert(ActorMapEyeTagOwned(&t,NULL));
+ }
  CHANGE(insideClock,1);CHANGE(invalid,1);CHANGE(cod1MapReview,1);CHANGE(cod1DisplacedReview,1);
  CHANGE(cod1LocoStage,1);CHANGE(cod1GenericOperation.busy,1);CHANGE(cod1LocoResources.busy,1);
  CHANGE(cod1LocoResources.epoch,8);CHANGE(cod1LocoResources.revision,1);
@@ -199,7 +218,7 @@ def main():
     start = source.index("/* The map owns a separate sparse graph.")
     end = source.index("static int ActorLookScope(", start)
     fixture = FIXTURE.replace("/* reader */", source[start:end])
-    start = source.index("static int ActorMapEyeTagOwned(")
+    start = source.index("static int ActorMapTagName(")
     end = source.index("static int ActorLookBeginScope(", start)
     fixture = fixture.replace("/* tag */", source[start:end])
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
