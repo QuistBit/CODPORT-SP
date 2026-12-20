@@ -85,7 +85,7 @@ def main():
     vm = (GAME / "cod1_gsc/gsc_vm_r232_actor_look.inc").read_text(encoding="utf-8")
     start = combat.index("static int ActorMapSightFraction(")
     read = combat[start:combat.index("\n}", start) + 2]
-    decode = vm.split("    if(kind==GSC_ACTOR_LOOK_CAN_SEE){\n", 1)[1]
+    decode = vm.rsplit("if(kind==GSC_ACTOR_LOOK_CAN_SEE){\n", 1)[1]
     decode = decode.split("    }else if(kind==GSC_ACTOR_LOOK_CAN_SHOOT||", 1)[0]
     code = CHECK.replace("/* read observation */", read).replace("/* decode */", decode)
     with tempfile.TemporaryDirectory() as work:

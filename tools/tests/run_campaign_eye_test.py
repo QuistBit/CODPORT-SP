@@ -44,6 +44,8 @@ static int ActorLookScope(C1ALCall*c){return ActorMapEyeRead(&c->lease,c->now,&c
 static int ActorLookFence(void*p){return ActorLookScope(p);}
 enum { GSC_ACTOR_LOOK_TAG_ORIGIN=1,GSC_ACTOR_LOOK_TAG_ANGLES,GSC_ACTOR_LOOK_CAN_SHOOT,GSC_ACTOR_LOOK_SHOOT,GSC_ACTOR_LOOK_AIM_AT_POS };
 typedef struct {int method;char tag[24];} GscActorLookRequest;
+/* Unique callback identity for the per-frame tag reader. */
+static int ActorMapLookFrameCurrent(void*p){return p!=NULL;}
 /* tag */
 static int count;
 #define CHANGE(x,val) do{ \
@@ -66,6 +68,14 @@ int main(void){
  memcpy(t.copiedName,"BIP01 HEAD",sizeof("BIP01 HEAD"));t.sourceRevision=UINT64_MAX;
  assert(ActorMapEyeTagOwned(&t,&t.sourceRevision)&&!t.sourceRevision);
  t.sourcePose=3;assert(ActorMapEyeTagOwned(&t,NULL));
+ c.mapEye=3;c.current=ActorMapLookFrameCurrent;
+ assert(!ActorMapEyeTagOwned(&t,NULL));
+ memcpy(t.copiedName,"TAG_EYE",sizeof("TAG_EYE"));
+ assert(ActorMapEyeTagOwned(&t,NULL));
+ CHANGE(c.current,NULL);CHANGE(c.current,ActorLookFence);
+ CHANGE(c.mapEye,1);CHANGE(t.copiedName[4],'T');
+ c.current=NULL;c.mapEye=1;
+ memcpy(t.copiedName,"BIP01 HEAD",sizeof("BIP01 HEAD"));
  {
   GscActorLookRequest q={GSC_ACTOR_LOOK_TAG_ORIGIN,"tag_flash"};
   memcpy(t.copiedName,q.tag,sizeof(q.tag));
