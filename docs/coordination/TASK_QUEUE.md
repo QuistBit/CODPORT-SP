@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0693](../optimization/native-game-runtime/evidence/iteration-0691/README.md)** Проверить владение и уведомления лицевого клипа в бою, обработку потери видимости и перемещение при повторном поиске цели.
+
 **[E0692](../optimization/native-game-runtime/evidence/iteration-0690/README.md)** Проверить видимость и линию огня при действии 202. Восстановить выбор узла для поворота без цели и проверить новые команды GSC после остановки.
 
 **[E0691](../optimization/native-game-runtime/evidence/iteration-0689/README.md)** Восстановить проверку расстояния и поворота при прибытии к цели GSC, проверить удержание цели в бою и касания.

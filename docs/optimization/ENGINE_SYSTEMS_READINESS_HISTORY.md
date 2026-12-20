@@ -4,6 +4,14 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0691 · [E0693](native-game-runtime/evidence/iteration-0691/README.md)
+
+В Pathfinder противник выбирает направление после остановки, продолжает путь по GSC и перестраивает маршрут у стены. В одном прогоне зафиксированы 52 выстрела и четыре попадания. Смертельный урон ещё останавливает игру. Оценки сохранены.
+
+Затронуты в технической работе — [Actor · создание, привязка и INIT](ENGINE_SYSTEMS_READINESS.md#s-actor), [NPC AI · Think и порядок обработки](ENGINE_SYSTEMS_READINESS.md#s-think), [Сценарная анимация · animscripted и MAIN](ENGINE_SYSTEMS_READINESS.md#s-scripted), [GSC VM · задачи и кадры вызова](ENGINE_SYSTEMS_READINESS.md#s-vm), [GSC · R237, ожидания и продолжение кадра](ENGINE_SYSTEMS_READINESS.md#s-scheduler), [XAnim · банк, дерево и часы](ENGINE_SYSTEMS_READINESS.md#s-xanim), [GAME · сущности и жизненный цикл уровня](ENGINE_SYSTEMS_READINESS.md#s-game), [CGAME · кадр и построение сцены](ENGINE_SYSTEMS_READINESS.md#s-cgame), [GAME, CGAME, UI · ABI и syscalls](ENGINE_SYSTEMS_READINESS.md#s-abi), [Звук · S_RegisterSound, алиасы и декодирование](ENGINE_SYSTEMS_READINESS.md#s-sound).
+
+Критерии и оценки не изменились.
+
 ## 0690 · [E0692](native-game-runtime/evidence/iteration-0690/README.md)
 
 В ранней встрече Pathfinder противник ложится, поворачивает, встаёт на колено и повторяет выстрелы. Возврат из прерванного перехода дошёл до действия 202. Поиск цели и поворот после остановки ещё открыты. Оценки сохранены.
