@@ -133,7 +133,8 @@ int G_Cod1MapActorPublish(const C1MCRequest*q,const C1MCPrepared*row){
  if(!body)return 1;
  {
   int changed;
-  if(!ActorMapLookFrame(&call,&changed))return 0;
+  if(!ActorMapLookFrame(&call,&changed)||
+     (cod1Actors[i].mapPath.frame&&!ActorMapGoalFrame(&call)))return 0;
   if(changed&&!C1XAnimCollectPose(tree,&packet,&decoded))return 0;
  }
  if(!ActorPronePosePacket(cod1Actors+i,q->now,packet.controller)||

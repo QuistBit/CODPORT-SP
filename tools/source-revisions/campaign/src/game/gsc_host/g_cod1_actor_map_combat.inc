@@ -323,7 +323,7 @@ static int ActorMapCombatStep(GscSession*s,uint64_t id,C1MapPathOperation*operat
  /* 5B0D0 takes the visibility branch only for team 2. A team 1 actor
   * following an existing route can keep moving after losing sight.
   * Facing and weapon queries still use their own visibility checks. */
- if(visible<=0&&(m->timer28!=215||a->rawGoalCell078f||C1PFShort(path,0x380)<=0))goto fail;
+ if(visible<=0&&m->timer28!=215)goto fail;
  /* 5A42F can request a new path when none remains and the goal is out
   * of range. That request must be serviced before dispatching 59F50. */
  stage=5;
@@ -351,6 +351,18 @@ static int ActorMapCombatStep(GscSession*s,uint64_t id,C1MapPathOperation*operat
   ActorMapCombatTimer(m,now,200);
  }
  stage=6;
+ /* 59F50 tests 6A680 again after retiring the path. On the team-one
+  * branch, 59EA0 selects action 202 when the target has disappeared.
+  * A live +814 deadline additionally queues state 1. Do not lose that
+  * transfer by treating it as an ordinary hidden-target stop. */
+ if(visible<=0){
+  int order=(int32_t)a->observations.row[enemy.sentientIndex].word[7];
+  if(order>now){
+   G_Printf("[combat] pending state 1 owner=%u tick=%d order=%d\n",l->entity.slot,now,order);
+   goto fail;
+  }
+  ActorMapCombatTimer(m,now,202);
+ }
  if(!C1PFRetire(path,path,pos))goto fail;
  C1PFSetWord(path,0x380,0);
  a->pathGraphReceipt=0;a->defaults.cell0774=0;a->defaults.allocation.cell0120=3;

@@ -86,20 +86,50 @@ static int ActorMapDirectFacing(int now,const unsigned char*path,const uint32_t*
 }
 /* 619D0 sums the retained suffix in travel order. The first segment
  * can be shorter than its original length after partial traversal. */
-static int ActorMapLongApproach(const unsigned char*p){
+static int ActorMapPathBeyond(const unsigned char*p,float threshold){
  int i=C1PFShort(p,0x388)-1;
  double remaining=(double)C1PFFloat(p,0x3b4)+C1PFFloat(p,0x3ac);
- if(C1PFShort(p,0x386)||remaining>128.)return 1;
+ if(C1PFShort(p,0x386)||remaining>threshold)return 1;
  if(i>=0&&i==C1PFShort(p,0x380)-2){
   remaining+=C1PFFloat(p,0x3c4);
-  if(remaining>128.)return 1;
+  if(remaining>threshold)return 1;
   --i;
  }
  for(;i>=0;i--){
   remaining+=C1PFFloat(p,i*28+20);
-  if(remaining>128.)return 1;
+  if(remaining>threshold)return 1;
  }
  return 0;
+}
+
+static int ActorMapLongApproach(const unsigned char*p){
+ return ActorMapPathBeyond(p,128.0f);
+}
+
+/* 51EB0, stationary script destination without a node claim. The
+ * retained suffix restricts arrival only for a path to this very goal. */
+static int ActorMapGoalRange(const unsigned char*p,const float position[3],
+ const float goal[3],float radius){
+ const int count=C1PFShort(p,0x380);
+ if(!C1MMP14_Vec(position)||!C1MMP14_Vec(goal)||!(radius>=0&&radius<=1000000)||
+    count<0||(count&&(!C1PFData(p,position)||C1PFShort(p,0x388)<0||
+    C1PFShort(p,0x388)>=count)))return -1;
+ if(!C1TargetRange(position,goal,radius))return 0;
+ if(count&&C1PFFloat(p,0x38c)==goal[0]&&C1PFFloat(p,0x390)==goal[1]&&
+    C1PFFloat(p,0x394)==goal[2]&&ActorMapPathBeyond(p,radius*2.f))return 0;
+ return 1;
+}
+
+/* 73C80, angle tolerance is inclusive on both sides of the wrap. */
+static int ActorMapGoalYaw(float requested,float yaw,float tolerance){
+ float delta;
+ if(requested==-1.0f)return 1;
+ if(!isfinite(requested)||!isfinite(yaw)||!isfinite(tolerance)||
+    fabsf(requested)>1000000||fabsf(yaw)>1000000||tolerance<0)return -1;
+ delta=requested-yaw;
+ while(delta>180.f)delta-=360.f;
+ while(delta< -180.f)delta+=360.f;
+ return delta>=-tolerance&&delta<=tolerance;
 }
 /* 63490. The caller has already checked the complete path and origin.
  * A fresh or short route allows facing the enemy. Otherwise bound the
@@ -329,4 +359,36 @@ fail:
   !memcmp(e->r.currentOrigin,position,12),stage?ActorMapMovementCurrent(&c):0,
   C1APS(life,0x18),s.ground,hit,t->root.q2[0],t->root.q2[1],plan.step,C1PFFloat(c.path,0x3ac));
  return 0;
+}
+
+/* 4E2D0 on a completed movement frame. 078F tracks range even while
+ * the actor is still turning. The notification is level-triggered, so
+ * a waiter can join after arrival. There is no objective write here. */
+extern int G_Cod1GscMapActorGoal(const C1MCRequest*,const C1MCPrepared*);
+static int ActorMapGoalFrame(C1MapPoseCall*p){
+ const C1MCRequest*q=p->clock.q;
+ const cod1ActorLease_t*l=&p->clock.owner.lease;
+ cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
+ const cod1SentientRecord_t*s=cod1Sentients+l->sentientIndex;
+ const gentity_t*e=g_entities+l->entity.slot;
+ const unsigned char*path=(const unsigned char*)a->defaults.pathWords;
+ const uint64_t assignment=a->goal.assignment;
+ int before=a->rawGoalCell078f,inRange,notify;
+ if(!ActorMapPublishCurrent(p)||!ActorLeaseValid(l)||a->mapPath.frame!=q->generation||
+    !assignment||a->mapPath.goal!=assignment||a->mapPath.contact.serial||
+    !ActorMapRouteGoal(l,a)||s->rawGoal.node0040||s->rawGoal.node004c||
+    memcmp(e->r.currentOrigin,a->nativeData.entity.origin,12))return 0;
+ inRange=ActorMapGoalRange(path,e->r.currentOrigin,s->rawGoal.position,s->defaults.goalradius);
+ if(inRange<0)return 0;
+ notify=inRange;
+ if(inRange&&!a->defaults.allocation.cell0134&&a->defaults.allocation.cell0120==5)
+  notify=ActorMapGoalYaw(s->defaults.cell0020,e->r.currentAngles[YAW],s->defaults.goalangletolerance);
+ if(notify<0)return 0;
+ a->rawGoalCell078f=(unsigned char)inRange;
+ if(g_debugMove.integer>1&&before!=inRange)
+  G_Printf("[map arrival] owner=%u tick=%d count=%d range=%d radius=%.3f yaw=%.2f want=%.2f notify=%d\n",
+    l->entity.slot,q->now,C1PFShort(path,0x380),inRange,s->defaults.goalradius,
+    e->r.currentAngles[YAW],s->defaults.cell0020,notify);
+ return !notify||(G_Cod1GscMapActorGoal(q,p->borrowed)&&ActorMapPublishCurrent(p)&&
+   ActorLeaseValid(l)&&a->goal.assignment==assignment&&a->rawGoalCell078f==inRange);
 }

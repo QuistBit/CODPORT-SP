@@ -19,7 +19,32 @@ static float ActorFloatFromBits(uint32_t x){float y;memcpy(&y,&x,4);return y;}
 #include "cod1_actor_root_interval14.h"
 #include "bg_cod1_path_follow.h"
 #include "bg_cod1_actor_gait14.h"
+#include "g_cod1_actor_postinit_target.h"
+#include <stdlib.h>
 /* pure functions */
+static void arrival(void){
+ unsigned char p[C1PF_BYTES]={0};
+ float target[3]={0},pos[]={32,0,80};
+ assert(ActorMapGoalRange(p,pos,target,32)==1);
+ pos[2]=80.01f;assert(!ActorMapGoalRange(p,pos,target,32));
+ pos[2]=0;pos[0]=32.1f;assert(!ActorMapGoalRange(p,pos,target,32));
+ pos[0]=10;
+ C1PFSetShort(p,0x380,3);C1PFSetShort(p,0x382,3);C1PFSetShort(p,0x388,2);
+ C1PFSetFloat(p,0x3ac,24);C1PFSetFloat(p,0x3b4,4);
+ C1PFSetFloat(p,0x3c4,12);C1PFSetFloat(p,20,24);
+ assert(ActorMapGoalRange(p,pos,target,32)==1);
+ C1PFSetFloat(p,20,24.01f);assert(!ActorMapGoalRange(p,pos,target,32));
+ C1PFSetFloat(p,0x38c,1);assert(ActorMapGoalRange(p,pos,target,32)==1);
+ C1PFSetShort(p,0x388,3);assert(ActorMapGoalRange(p,pos,target,32)<0);
+ assert(ActorMapGoalYaw(-1,180,0)==1);
+ for(int i=-720;i<=720;i++){
+  assert(ActorMapGoalYaw(0,(float)i,45)==(abs(i%360)<=45||abs(i%360)>=315));
+  assert(ActorMapGoalYaw(180,(float)i,90)==(abs(i%360)>=90&&abs(i%360)<=270));
+ }
+ assert(ActorMapGoalYaw(10,55.01f,45)==0);
+ assert(ActorMapGoalYaw(10,NAN,45)<0);
+ printf("PASS stationary and retained goal ranges, 2882 yaw checks\n");
+}
 static void target_age(void){
  unsigned char path[C1PF_BYTES]={0};
  uint32_t row[16]={0};
@@ -130,7 +155,7 @@ int main(void){
  float a[]={-2,0,350},b[]={2,0,0},p[]={0,3,-90},q[]={0,-3,850};
  float keep[]={30,42,42},from[]={0,0,0},to[]={0,1,1};
  int count=0;
- turn_modes();target_age();
+ turn_modes();target_age();arrival();
  for(int y=-100;y<=100;y++)for(int x=-100;x<=100;x++){
   p[0]=q[0]=(float)x;p[1]=(float)y;q[1]=(float)-y;
   int cross=(x>-2&&x<2&&y!=0);

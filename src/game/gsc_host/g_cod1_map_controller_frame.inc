@@ -28,19 +28,25 @@ int G_Cod1GscMapPoseCurrent(const C1MCRequest*q,const C1MCPrepared*row){
 
 /* Called after the new physics and ground entity become visible, on the
  * completed actor frame. Entity notification queues existing waiters only. */
-int G_Cod1GscMapActorGround(const C1MCRequest*q,const C1MCPrepared*row){
+static int GscMapActorMotionEvent(const C1MCRequest*q,const C1MCPrepared*row,const char*name,int trace){
  GscEntityRef ref;
  int awakened=0;
  char reason[192]={0};
  if(!G_Cod1GscMapPoseCurrent(q,row))return 0;
  ref=row->lease.entity;
- if(!gsc_session_notify_entity(gscTestSession,q->binding.bank.id,&ref,"groundEntChanged",&awakened,reason,sizeof(reason))){
-  G_Printf("[map ground] refused owner=%u tick=%d error=%s\n",ref.slot,q->now,reason);
+ if(!gsc_session_notify_entity(gscTestSession,q->binding.bank.id,&ref,name,&awakened,reason,sizeof(reason))){
+  G_Printf("[map motion] refused %s owner=%u tick=%d error=%s\n",name,ref.slot,q->now,reason);
   return 0;
  }
- if(g_debugMove.integer>1)
-  G_Printf("[map ground] owner=%u tick=%d awakened=%d\n",ref.slot,q->now,awakened);
+ if(g_debugMove.integer>1&&(trace||awakened))
+  G_Printf("[map motion] %s owner=%u tick=%d awakened=%d\n",name,ref.slot,q->now,awakened);
  return G_Cod1GscMapPoseCurrent(q,row)&&!memcmp(&row->lease.entity,&ref,sizeof(ref));
+}
+int G_Cod1GscMapActorGround(const C1MCRequest*q,const C1MCPrepared*row){
+ return GscMapActorMotionEvent(q,row,"groundEntChanged",1);
+}
+int G_Cod1GscMapActorGoal(const C1MCRequest*q,const C1MCPrepared*row){
+ return GscMapActorMotionEvent(q,row,"goal",0);
 }
 extern int G_Cod1MapTouchOwned(const GscEntityRef*,uint64_t,int,const GscEntityRef*,int(*)(void*),void*);
 /* 11E10 queues the touch on the brush before the actor. This call runs
