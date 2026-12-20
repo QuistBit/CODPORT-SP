@@ -89,6 +89,22 @@ static int FreshTarget(const FreshPrefixCall*c){return c->dynamic?
  FreshBootstrapTarget(&c->lease);}
 static int FreshRequestCurrent(const FreshPrefixCall*c){return c->dynamic?
  c->jumperRevision==cod1JumperResources.revision&&FreshDynamicBindings(&c->request):FreshBindings(&c->request);}
+/* A pending push is distinct from an active scripted record. A second
+ * animscripted may arrive before the first ENTER. Keep the pending command
+ * intact for the shared pop/push reducer. No exit, clip edit or end event
+ * belongs to a record which has never been constructed. */
+static int FreshPrefixReady(const cod1ActorRecord_t *actor){
+ const cod1ActorScriptedAux_t *aux=&actor->scriptedAux;
+ const cod1ActorQueuedState_t *queue=&actor->critical;
+ if(aux->prefix==FRESH_PREFIX_UNUSED)return 1;
+ return aux->prefix==FRESH_PREFIX_QUEUE_COMMITTED&&aux->admitted==1&&
+  aux->record==FRESH_AUX_EMPTY&&aux->link==FRESH_LINK_UNATTACHED&&
+  actor->turretMount.initialized&&actor->turretMount.serial==actor->serial&&
+  !actor->turretMount.mounted&&actor->turretMount.currentTop==0&&
+  actor->turretMount.currentStack[0]==4&&queue->top==1&&
+  queue->stack[0]==4&&queue->stack[1]==9&&queue->command_count==1&&
+  queue->commands[0].operation==2&&queue->commands[0].state==9;
+}
 static int FreshOwnerCurrent(const FreshPrefixCall*c){
  cod1ActorLease_t after;const cod1ActorScriptedAux_t*a;
  if(!c||freshOperation.cancelled||c->epoch!=cod1EntityEpoch||!cod1EntityReady||
@@ -105,7 +121,7 @@ static int FreshOwnerCurrent(const FreshPrefixCall*c){
  a=&cod1Actors[after.actorIndex].scriptedAux;
  return a->actorSerial==after.serial&&a->revision&&a->revision!=UINT64_MAX&&
   a->record==(c->previousRecord?FRESH_AUX_OWNED:FRESH_AUX_EMPTY)&&
-  a->link==FRESH_LINK_UNATTACHED&&a->prefix==FRESH_PREFIX_UNUSED&&FreshRecordCurrent(c)&&
+  a->link==FRESH_LINK_UNATTACHED&&FreshPrefixReady(cod1Actors+after.actorIndex)&&FreshRecordCurrent(c)&&
   !memcmp(&c->actor,cod1Actors+after.actorIndex,sizeof(c->actor))&&
   !memcmp(&c->entity,g_entities+after.entity.slot,sizeof(c->entity))&&
   c->ownerHeader.used&&c->ownerHeader.runtime==c->request.runtime_identity&&
