@@ -292,7 +292,10 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
  if(!ok||!ActorContactCurrent(hit,&s.contacts.hit)||!ActorContactCurrent(s.ground,&s.contacts.ground)||
     !ActorMapMovementCurrent(&c))goto fail;
  stage=6;
- if((s.ground!=2046&&s.ground!=2047)||hit!=2047)goto fail;
+ /* A horizontal slide records the first plane in +35c, even on world
+  * geometry. Carry that contact to the next think with the solved origin,
+  * normal and velocity. Entity contacts still require their own handling. */
+ if((s.ground!=2046&&s.ground!=2047)||(hit!=2046&&hit!=2047))goto fail;
  stage=7;
  ActorMovementWrite(r,&s,s.ground==2046?ENTITYNUM_WORLD:ENTITYNUM_NONE,m->nativeClass268);
  memcpy(a->defaults.pathWords,plan.path,sizeof(plan.path));
