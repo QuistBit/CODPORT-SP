@@ -27,7 +27,7 @@ static int Cod1PlacedGraphCurrent(void){return ++calls!=stale;}
 #define COD1_ACTOR_LEASE_ACTOR 1
 #define G_Printf printf
 static struct {int integer;} g_debugMove;
-static struct {struct {float currentOrigin[3];} r;} g_entities[1];
+static struct {struct {float currentOrigin[3];} r;} g_entities[2];
 typedef struct {unsigned slot;} GscEntityRef;
 typedef struct {int timer28,timer2c,timer34,base_entered_ms;uint64_t revision;} cod1ActorScriptedController_t;
 typedef struct {
@@ -76,6 +76,13 @@ static void ActorControllerActualCommit(cod1ActorRecord_t*a,const cod1ActorActua
  a->scriptedController.base_entered_ms=src->base_entered_ms;
 }
 static void ActorStateQueueCommit(cod1ActorRecord_t*a,const cod1ActorCriticalState_t*q){a->critical=*q;}
+static int nearResult,routeResult,visited;
+static int ActorCoverNeighborhood(C1MapEngagement*c,const cod1ActorLease_t*t,const C1AC14Node*n,int*pass){
+ visited++;*pass=nearResult>0;return nearResult>=0;
+}
+static int ActorCoverTravel(C1MapEngagement*c,const cod1ActorLease_t*t,const C1AC14Node*n,int*pass){
+ visited+=2;*pass=routeResult>0;return routeResult>=0;
+}
 /* transition */
 int main(void){
  unsigned char data[2*116]={0};
@@ -124,7 +131,20 @@ int main(void){
    int src=GscMapCoverSource(j+2);
    assert(GscMapOrdinarySource(src)&&!strcmp(GscMapOrdinaryModule(src)+12,names[j]));
   }
-  assert(a->combat.coverRoot==6);
+  {
+   int root;
+   cod1ActorLease_t foe={{1},88,1,1,COD1_ACTOR_LEASE_ACTOR};
+   memcpy(g_entities[1].r.currentOrigin,enemy,12);
+   for(nearResult=-1;nearResult<=1;nearResult++)for(routeResult=-1;routeResult<=1;routeResult++){
+    visited=0;root=32;
+    assert(ActorMapCoverTest(&c,&foe,&read,&root)==(nearResult>=0&&(!nearResult||routeResult>=0)));
+    assert(visited==(nearResult>0?3:1)&&root==(nearResult==1&&routeResult==1?6:0));
+   }
+   memcpy(g_entities[1].r.currentOrigin,behind,12);visited=0;
+   assert(ActorMapCoverTest(&c,&foe,&read,&root)&&!root&&!visited);
+   assert(a->combat.coverRoot==6);
+   puts("PASS cover recheck ordering, unavailable and rejected route, expired sector");
+  }
   a->goal.assignment=7;s->defaults.goalradiusSquared=81;
   memcpy(s->rawGoal.position,target,12);
   c.now=550;
@@ -160,6 +180,7 @@ def main():
     select = (host / "g_cod1_actor_locomotion_select.inc").read_text(encoding="utf-8")
     binding = registry[registry.index("static int ActorCoverBinding("):]
     binding = binding[:binding.index("\n}", binding.index("static int ActorClaimChange(")) + 2]
+    check = combat[combat.index("static int ActorMapCoverTest("):combat.index("static int ActorMapCoverAttempt(")]
     transition = combat[combat.index("/* 58A40 uses"):combat.index("static int ActorMapEnterCombat(")]
     timer = combat[combat.index("static void ActorMapCombatTimer(cod1ActorScriptedController_t*m,"):]
     queued = select[select.index("static int ActorMapCoverQueued("):]
@@ -169,7 +190,7 @@ def main():
     code = CHECK.replace("/* transition */", "\n".join((
         extract("static float ActorFloatFromBits( uint32_t bits ) {"),
         extract("static int ActorQuantizeAngle( float input, float *out ) {"),
-        binding, queued[:queued.index("\n}") + 2], timer[:timer.index("\n}") + 2], transition
+        check, binding, queued[:queued.index("\n}") + 2], timer[:timer.index("\n}") + 2], transition
     )))
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)

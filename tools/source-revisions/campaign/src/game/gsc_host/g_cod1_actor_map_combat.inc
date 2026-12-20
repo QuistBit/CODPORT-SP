@@ -153,7 +153,11 @@ static int ActorMapNodeRoute(C1MapEngagement*c,const cod1ActorLease_t*target,
  const float z2=(float)(z*z);
  C1PNActorRouteResult result={0};
  cod1ActorRouteRequest_t request={0};
- if(!C1AC14Position(from)||c->member->rawGoal.node0040)return 0;
+ if(!C1AC14Position(from))return 0;
+ if(c->member->rawGoal.node0040){
+  C1AC14Node owned;
+  if(!ActorClaimRead(l,c->now,&owned)||memcmp(n,&owned,sizeof(owned)))return 0;
+ }
  *pass=1;
  if(x*x+y*y+z2<=1){
   if(!C1PFRetire(p,p,from))return 0;
@@ -222,6 +226,27 @@ static int ActorCoverTravel(C1MapEngagement*c,const cod1ActorLease_t*target,
 }
 /* 586D0 consumes one node per call. Reuse the remaining nodes even
  * after the exposed action has retired the travel path. */
+/* 58370 applies the same sight and route tests to a new candidate
+ * and to the current claim during a long approach. */
+static int ActorMapCoverTest(C1MapEngagement*c,const cod1ActorLease_t*target,
+                              const C1AC14Node*n,int*root){
+ cod1ActorRecord_t*a=c->actor;
+ const float*enemy=g_entities[target->entity.slot].r.currentOrigin;
+ int arc;
+ *root=0;
+ arc=C1AC14Arc(n,enemy);
+ if(g_debugMove.integer>1)
+  G_Printf("[combat cover] owner=%u tick=%d physical=%u kind=%u arc=%d count=%u\n",
+     c->owner->entity.slot,c->now,n->index,n->kind,arc,a->nativeThreatCount7c8);
+ if(arc<0||n->kind==12)return 0;
+ if(arc){
+  int pass;
+  if(!ActorCoverNeighborhood(c,target,n,&pass))return 0;
+  if(pass&&!ActorCoverTravel(c,target,n,&pass))return 0;
+  if(pass)*root=arc;
+ }
+ return 1;
+}
 static int ActorMapCoverAttempt(C1MapEngagement*c,const cod1ActorLease_t*target,int search){
  cod1ActorRecord_t*a=c->actor;
  const cod1SentientRecord_t*t=c->member;
@@ -257,17 +282,8 @@ static int ActorMapCoverAttempt(C1MapEngagement*c,const cod1ActorLease_t*target,
  /* 58370 rechecks the owner even when this node was previously free. */
  if(!G_Cod1CoverAvailable(a->goalGraphReceipt,team,c->now,c->owner->serial,n,&available))return 0;
  if(!available){--a->nativeThreatCount7c8;return 1;}
- arc=C1AC14Arc(n,enemy);
- if(g_debugMove.integer>1)
-  G_Printf("[combat cover] owner=%u tick=%d physical=%u kind=%u arc=%d count=%u\n",
-     c->owner->entity.slot,c->now,n->index,n->kind,arc,a->nativeThreatCount7c8);
- if(arc<0||n->kind==12)return 0;
- if(arc){
-  int pass;
-  if(!ActorCoverNeighborhood(c,target,n,&pass))return 0;
-  if(pass&&!ActorCoverTravel(c,target,n,&pass))return 0;
-  if(pass){c->choice=*n;c->coverRoot=arc;return 1;}
- }
+ if(!ActorMapCoverTest(c,target,n,&arc))return 0;
+ if(arc){c->choice=*n;c->coverRoot=arc;return 1;}
  if(!G_Cod1CoverInvalid(a->goalGraphReceipt,team,c->now,c->owner->serial,n))return 0;
  --a->nativeThreatCount7c8;
  return 1;
@@ -463,7 +479,19 @@ static int ActorMapCoverThink(C1MapEngagement*c){
  }
  if(!ActorMapCoverPath(a,origin,&n))goto fail;
  stage=3;
- if(c->now-m->base_entered_ms>=2500&&!ActorMapAtCover(origin,&n))goto fail;
+ if(c->now-m->base_entered_ms>=2500&&!ActorMapAtCover(origin,&n)){
+  int root;
+  /* 58FA6. Only a successful recheck renews +30 and goes on to
+   * classify the resulting path in the current tick. */
+  if(!ActorMapCoverTest(c,&target,&n,&root))goto fail;
+  if(g_debugMove.integer>1)
+   G_Printf("[cover recheck] owner=%u tick=%d node=%u root=%d count=%d\n",
+    l->entity.slot,c->now,n.index,root,C1PFShort(p,0x380));
+  stage=6;
+  if(!root)goto fail;
+  a->combat.coverRoot=root;
+  m->base_entered_ms=c->now;
+ }
  stage=4;
  a->defaults.allocation.cell0120=4;
  if(!ActorMapChoosePath(l,a,c->now,c->operation->frame.request.generation))goto fail;
