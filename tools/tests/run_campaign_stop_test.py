@@ -93,7 +93,7 @@ typedef struct {
  uint64_t pathGraphReceipt,goalGraphReceipt;
  int pathPlanning;
  unsigned sentientIndex;
- struct {int criticalEnteredMs;} scriptedController;
+ struct {int criticalEnteredMs,timer28;} scriptedController;
  struct {int active;uint64_t receipt;} combat;
  struct {int currentTop,currentStack[6];} turretMount;
  cod1ActorCriticalState_t critical;
@@ -282,6 +282,18 @@ static void validateStop(void){
  }
  change=0;
  puts("PASS exposed combat stance=24 stale=16");
+ src.mapPath.source=1;src.mapPath.category=7;src.defaults.allocation.cell0120=4;
+ assert(!ActorMapSelectedPath(&src));
+ src.scriptedController.timer28=215;
+ assert(ActorMapStopped(&src)&&ActorMapCombatStopped(&src)&&ActorMapSelectedPath(&src));
+ src.mapPath.goal--;
+ assert(ActorMapCombatStopped(&src)&&!ActorMapSelectedPath(&src));
+ src.mapPath.goal++;
+ src.pathGraphReceipt=src.goalGraphReceipt;
+ assert(!ActorMapCombatStopped(&src)&&!ActorMapSelectedPath(&src));
+ src.pathGraphReceipt=0;src.defaults.allocation.cell0120=3;
+ assert(!ActorMapCombatStopped(&src)&&!ActorMapSelectedPath(&src));
+ puts("PASS combat stop requires action 215, mode 4 and retired path");
 }
 """
 

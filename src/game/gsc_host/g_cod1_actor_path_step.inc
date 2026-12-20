@@ -204,12 +204,12 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
  int ok,stage=0;
  const int stopped=ActorMapStopped(a),combat=a->combat.active;
  const int moving=combat&&ActorMapCombatMoving(a);
- const int aiming=combat&&!moving;
+ const int aiming=combat&&!moving&&!stopped;
  if(!tree||memcmp(l,&r->lease,sizeof(*l))||!a->mapPath.frame||!ActorMapSelectedPath(a)||
     !a->mapPath.goal||!m->selectionSerial||
     (aiming?m->currentSource!=GSC_MAP_COMBAT:(stopped?m->currentSource!=1:(m->currentSource<(moving?1:2)||m->currentSource>3)))||
     a->defaults.allocation.cell025c!=(aiming?4:(stopped?7:1))||a->nativeMode264||m->nativeClass268||
-    a->defaults.allocation.cell0120!=(moving?4:aiming?3:2)||(!combat&&a->defaults.allocation.cell0134)||
+    a->defaults.allocation.cell0120!=(aiming?3:combat?4:2)||(!combat&&a->defaults.allocation.cell0134)||
     a->mapPath.contact.serial||a->mapPath.timeout>q->now)goto fail;
  stage=1;
  c.owner=owner;c.gravity=g_gravity.value;c.selection=m->selectionSerial;

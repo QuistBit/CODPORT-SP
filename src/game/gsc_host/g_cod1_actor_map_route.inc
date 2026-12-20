@@ -54,6 +54,12 @@ static int ActorMapStopClear(const cod1ActorLease_t*l,int now){
 static int ActorMapCombatGait(const unsigned char*path,const C1AG14Input*in,C1AG14Result*out){
  const uint32_t until=C1PFWord(path,0x3d4);
  const uint32_t delta=until-(uint32_t)in->now;
+ /* 53500 returned 1 after discarding a stationary path. 572C0 then
+  * completed its separate neighbour scan with no contact. */
+ if(!in->nonzero11d0&&!in->inRange&&in->stationaryComplete&&in->classified==1){
+  out->cell0120=4;out->cell0269=0;out->category=7;out->action=C1AG14_STOP;
+  return 1;
+ }
  if(in->nonzero11d0||in->inRange||in->stationaryComplete||
     (in->classified!=0&&in->classified!=2))return 0;
  out->cell0120=4;out->cell0269=0;out->category=1;
@@ -90,7 +96,7 @@ static int ActorMapChoosePath(const cod1ActorLease_t*l,cod1ActorRecord_t*a,int n
   p->kind=owner.kind==COD1_ACTOR_LEASE_ACTOR?C1AF14_ACTOR:C1AF14_OTHER;
   memcpy(p->trBase,g_entities[p->slot].s.pos.trBase,sizeof(p->trBase));
  }
- discard=!a->combat.active&&C1AS14Discard(path,&v);
+ discard=C1AS14Discard(path,&v);
  if(discard){
   if(!ActorMapStopClear(l,now))return 0;
   step.classified=1;
@@ -109,7 +115,7 @@ static int ActorMapChoosePath(const cod1ActorLease_t*l,cod1ActorRecord_t*a,int n
   if(!ActorMapCombatGait(path,&in,&gait))return 0;
  }else if(!C1AG14Decide(path,&in,&gait))return 0;
  if(discard){
-  if(gait.action!=C1AG14_STOP||gait.category!=7||gait.cell0120!=2)return 0;
+  if(gait.action!=C1AG14_STOP||gait.category!=7||gait.cell0120!=(a->combat.active?4:2))return 0;
   C1PFSetWord(path,0x380,0);
   a->pathGraphReceipt=0;
   a->defaults.cell0774=0;
@@ -213,7 +219,7 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
    * Planning against the new goal resumes with the underlying state. */
   stage=13;
   if(!ActorMapOrdinaryStack(a)||m->currentSource!=a->mapPath.source||
-     !(a->combat.active?ActorMapCombatStationary(a):ActorMapStopShape(a))||
+     !(a->combat.active?(ActorMapCombatStationary(a)||ActorMapCombatStopped(a)):ActorMapStopShape(a))||
      a->defaults.allocation.cell025c!=a->mapPath.category||m->nativeClass268!=a->mapPath.kind||
      m->criticalEnteredMs>q->now||q->now-m->criticalEnteredMs>10000)goto done;
   a->mapPath.goal=a->goal.assignment;a->mapPath.frame=q->generation;

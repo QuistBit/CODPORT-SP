@@ -118,6 +118,11 @@ static void combat_path(void){
  in.nonzero11d0=1;assert(!ActorMapCombatGait(path,&in,&out));in.nonzero11d0=0;
  in.inRange=1;assert(!ActorMapCombatGait(path,&in,&out));in.inRange=0;
  in.stationaryComplete=1;assert(!ActorMapCombatGait(path,&in,&out));
+ in.classified=1;
+ assert(ActorMapCombatGait(path,&in,&out)&&out.category==7&&out.cell0120==4&&
+        out.action==C1AG14_STOP&&!out.cell0269);
+ in.nonzero11d0=1;assert(!ActorMapCombatGait(path,&in,&out));in.nonzero11d0=0;
+ in.inRange=1;assert(!ActorMapCombatGait(path,&in,&out));
  printf("PASS combat deadline decisions %d\n",n);
 }
 int main(void){

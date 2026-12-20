@@ -11,6 +11,12 @@ static int ActorMapStopShape(const cod1ActorRecord_t*a){
 static int ActorMapStopped(const cod1ActorRecord_t*a){
  return ActorMapStopShape(a)&&a->mapPath.goal==a->goal.assignment;
 }
+/* 5B227 selects the ordinary stop source while action 215 and
+ * orientation mode 4 still belong to combat. */
+static int ActorMapCombatStopped(const cod1ActorRecord_t*a){
+ return a->combat.active&&a->scriptedController.timer28==215&&
+   a->defaults.allocation.cell0120==4&&ActorMapStopShape(a);
+}
 static int ActorMapCombatStationary(const cod1ActorRecord_t*a){
  return a->combat.active&&a->mapPath.frame&&a->mapPath.goal&&a->mapPath.goal<=a->goal.assignment&&
    a->mapPath.source==GSC_MAP_COMBAT&&a->mapPath.category==4&&!a->mapPath.kind&&
@@ -27,7 +33,7 @@ static int ActorMapOrdinaryStack(const cod1ActorRecord_t*a){
  if(a->turretMount.currentStack[0]!=base||a->critical.stack[0]!=base||
     (a->combat.active&&(!a->combat.receipt||a->combat.receipt!=a->goalGraphReceipt)))return 0;
  if(!current&&!planned&&!a->critical.command_count)return 1;
- if(!(a->combat.active?ActorMapCombatStationary(a):ActorMapStopShape(a))||(unsigned)current>1u||(unsigned)planned>1u||
+ if(!(a->combat.active?(ActorMapCombatStationary(a)||ActorMapCombatStopped(a)):ActorMapStopShape(a))||(unsigned)current>1u||(unsigned)planned>1u||
     (current&&a->turretMount.currentStack[1]!=COD1_CRITICAL_STATE)||
     (planned&&a->critical.stack[1]!=COD1_CRITICAL_STATE))return 0;
  if(current==planned)return !a->critical.command_count;
@@ -44,7 +50,7 @@ static int ActorMapCombatMoving(const cod1ActorRecord_t*a){
 }
 static int ActorMapSelectedPath(const cod1ActorRecord_t*a){
  if(a->combat.active)return ActorMapOrdinaryStack(a)&&!a->pathPlanning&&
-   a->mapPath.goal==a->goal.assignment&&(ActorMapCombatStationary(a)||ActorMapCombatMoving(a));
+   a->mapPath.goal==a->goal.assignment&&(ActorMapCombatStationary(a)||ActorMapCombatMoving(a)||ActorMapCombatStopped(a));
  return !a->pathPlanning&&(ActorMapStopped(a)||
    (a->pathGraphReceipt&&a->pathGraphReceipt==a->goalGraphReceipt&&
     C1PFShort((const unsigned char*)a->defaults.pathWords,0x380)>0));
@@ -57,7 +63,7 @@ static int ActorMapRouteDomain(const C1ControllerOperation*o,const cod1ActorReco
   !o->map.queued.selection&&!o->replacing9&&o->before&&a->serial==l->serial&&
   GscMapOrdinarySource(q->locomotion_source)&&q->locomotion_source==a->mapPath.source&&
   q->frame_generation==a->mapPath.frame&&a->mapPath.goal==a->goal.assignment&&
-  a->mapPath.kind==0&&(a->combat.active?(ActorMapCombatStationary(a)||ActorMapCombatMoving(a)):
+  a->mapPath.kind==0&&(a->combat.active?(ActorMapCombatStationary(a)||ActorMapCombatMoving(a)||ActorMapCombatStopped(a)):
    (a->mapPath.source!=GSC_MAP_COMBAT&&(a->mapPath.category==1||a->mapPath.category==7)))&&
   !memcmp(&a->goal,&o->before->goal,sizeof(a->goal))&&ActorMapRouteGoal(l,a)&&
   ActorMapSelectedPath(a)&&
