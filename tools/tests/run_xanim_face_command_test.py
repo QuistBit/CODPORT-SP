@@ -39,6 +39,7 @@ def part(source, first, after):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--game", required=True, type=Path, help="original Call of Duty directory")
+    parser.add_argument("--asan", action="store_true", help="run under AddressSanitizer")
     parser.add_argument("--retail", type=Path, help="original fixed-up ENGINE binary, requires Unicorn")
     parser.add_argument("--game-image", type=Path, help="original decoded GAME binary, requires Unicorn")
     args = parser.parse_args()
@@ -59,6 +60,14 @@ def main():
             exe = folder / "face"
             command = ["cc", "-O2", "-std=c11", "-ffp-contract=off", f"-I{folder}", f"-I{includes}",
                        str(source), "-lm", "-o", str(exe)]
+        if args.asan:
+            if command[0] == "cl":
+                command[1:1] = ["/fsanitize=address", "/Zi"]
+                dll = Path(shutil.which("cl")).parent / "clang_rt.asan_dynamic-i386.dll"
+                if dll.is_file():
+                    shutil.copy2(dll, folder)
+            else:
+                command[1:1] = ["-fsanitize=address", "-g"]
         subprocess.run(command, cwd=folder, check=True)
         receipt = folder / "face-witness.txt"
         subprocess.run([exe, *inputs, *([receipt] if args.retail else [])], cwd=folder, check=True)

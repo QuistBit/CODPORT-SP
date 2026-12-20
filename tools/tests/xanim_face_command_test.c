@@ -150,6 +150,7 @@ static void TinyCommand(unsigned target,int restart,float weight,int allowed,int
     C1ActorXAnim *owner=ActorXAnimAcquire(r);assert(owner);
     before=C1XAnimGet(&owner->tree,target);oldToken=before?before->flag.token:0;
     edit.source=edit.stage=r;edit.direct=edit.faceProvider=1;
+    edit.owner=owner;
     assert(ActorFaceCommandCanStage(r,&q));
     cod1GenericOperation.command=&edit;accepted=ActorFaceMutate(r,&q);cod1GenericOperation.command=NULL;
     assert(accepted==allowed&&r->notify->serial==serial&&r->revision==revision);
@@ -190,6 +191,7 @@ static void Apply(unsigned face,int restart,float weight,float blend,int cancel)
     GscActorAnimationRequest q=Request(targets[face],restart,weight,blend);
     C1ActorXAnimCommand edit={0};uint64_t revision=r->revision;
     edit.source=edit.stage=r;edit.direct=edit.faceProvider=1;
+    edit.owner=ActorXAnimAcquire(r);assert(edit.owner);
     assert(ActorFaceCommandCanStage(r,&q));cod1GenericOperation.command=&edit;
     assert(ActorFaceMutate(r,&q));cod1GenericOperation.command=NULL;
     /* An external current callback observes the old receipt and old rows.
@@ -206,6 +208,47 @@ static void Apply(unsigned face,int restart,float weight,float blend,int cancel)
         }
     }
     C1XAnimDiscard(&edit.tx);Compare();
+}
+/* An already bound tree can be staged without acquiring or importing it.
+ * The owner retains both revisions until the caller explicitly publishes. */
+static void BoundTree(void){
+    C1GARecord *r=cod1GenericActors;
+    C1ActorXAnim *owner=ActorXAnimAcquire(r),other;
+    C1ActorXAnimCommand edit={0};
+    GscActorAnimationRequest q=Request(targets[3],1,1,.1f);
+    float rate=1;
+    uint64_t treeRevision,recordRevision,serial;
+    const c1XAnimRow_t *row;
+    assert(owner&&targets[3]==1616);
+    other=*owner;
+    treeRevision=owner->tree.revision;recordRevision=r->revision;serial=r->notify->serial;
+    memcpy(q.scalar_bits+2,&rate,sizeof(rate));
+    edit.stage=r;edit.source=r;edit.faceProvider=edit.direct=1;
+    cod1NativeAnimEnabled=0;
+    assert(!ActorXAnimAcquire(r));
+    edit.owner=&other;assert(!ActorFaceStageOwned(&edit,&q));
+    edit.owner=owner;
+    ++owner->lease.generation;
+    assert(!ActorFaceStageOwned(&edit,&q));
+    --owner->lease.generation;
+    ++owner->identity;
+    assert(!ActorFaceStageOwned(&edit,&q));
+    --owner->identity;
+    q.notify[0]=0;
+    assert(!ActorFaceStageOwned(&edit,&q));
+    strcpy(q.notify,"animscript faceanim");
+    assert(!edit.tx.tree&&ActorFaceStageOwned(&edit,&q));
+    assert(!ActorFaceStageOwned(&edit,&q));
+    row=C1XAnimRead(&edit.tx,targets[3]);
+    assert(row&&row->flag.token==targets[3]+1&&row->registrationGeneration==serial+1);
+    assert(edit.named&&!strcmp(edit.name,q.notify)&&ActorFaceCommandCurrent(&edit));
+    ++cod1FaceResources.revision;
+    assert(!ActorFaceCommandCurrent(&edit));
+    C1XAnimDiscard(&edit.tx);
+    assert(owner->tree.revision==treeRevision&&r->revision==recordRevision&&r->notify->serial==serial);
+    cod1NativeAnimEnabled=1;
+    Compare();
+    puts("bound face tree: restart staged, stale resource discarded, 5 refusals");
 }
 int main(int argc,char **argv){
     unsigned i;C1GARecord *r=cod1GenericActors;
@@ -230,6 +273,7 @@ int main(int argc,char **argv){
         cod1GenericDefinitions[parent].flags&=~4u;
     }
     assert(r->notify->serial==15);
+    BoundTree();
     printf("stock face leaves: 15 committed commands, 5 discarded resource revisions, 5 sync admission boundaries\n");
     TinyWeights(0);TinyWeights(1);
     puts("tiny positive: 8 accepted calls; 2 receipt-overflow refusals and 4 exact-zero refusals");

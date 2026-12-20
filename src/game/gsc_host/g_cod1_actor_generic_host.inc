@@ -452,6 +452,7 @@ static int ActorGenericTransactionCore(const GscEntityRef *ref,uint64_t runtime,
   if((ordinary||specialized||face)&&!x)goto done;
   if(x && x->commandBaseValid && x->closureBaseValid && ActorXAnimCommandNamesCurrent(old)){
    command.specialized=specialized||face;command.faceProvider=face;
+   if(face)command.owner=x; /* Reuse the exact tree checked above. */
    if(revision==UINT64_MAX || !ActorFaceFrameCanMutate(old,faceRequested,0))goto done;
    command.source=old;command.stage=old;command.direct=1;cod1GenericOperation.command=cod1GenericOperation.commandGuard=&command;
    mutationOk=mutate(old,user);cod1GenericOperation.command=NULL;
