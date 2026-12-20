@@ -29,7 +29,8 @@ typedef struct {
  float gravity,look[2];
  cod1ActorLease_t target;
  float enemy[3];
- uint32_t offset130;
+ uint32_t offset130,overrideMode;
+ C1AIRecord immediate;
  int count;
 } C1MapMovement;
 
@@ -57,6 +58,10 @@ static int ActorMapMovementCurrent(void*ctx){
   cod1ActorLease_t current;
   const cod1SentientRecord_t*t=cod1Sentients+l->sentientIndex;
   if(!a->combat.active||!ActorRefEqual(&a->combat.enemy,&t->enemy)||
+     c->overrideMode!=a->defaults.allocation.cell0134||
+     (c->overrideMode&&(memcmp(&c->immediate,cod1ActorImmediate+l->actorIndex,sizeof(c->immediate))||
+      c->immediate.cell0138!=a->orientAngles138[0]||c->immediate.cell013c!=a->orientAngles138[1]||
+      c->immediate.cell0140!=a->orientAngles138[2]))||
      !SentientLeaseForEntity(&t->enemy,&current)||memcmp(&current,&c->target,sizeof(current))||
      memcmp(c->enemy,g_entities[current.entity.slot].r.currentOrigin,12)||c->offset130!=a->orientWord130)return 0;
  }else if(a->combat.active)return 0;
@@ -94,7 +99,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
     !a->mapPath.goal||!m->selectionSerial||
     (combat?m->currentSource!=GSC_MAP_COMBAT:(stopped?m->currentSource!=1:(m->currentSource<2||m->currentSource>3)))||
     a->defaults.allocation.cell025c!=(combat?4:(stopped?7:1))||a->nativeMode264||m->nativeClass268||
-    a->defaults.allocation.cell0120!=(combat?3:2)||a->defaults.allocation.cell0134||
+    a->defaults.allocation.cell0120!=(combat?3:2)||(!combat&&a->defaults.allocation.cell0134)||
     a->mapPath.contact.serial||a->mapPath.timeout>q->now)goto fail;
  stage=1;
  c.owner=owner;c.gravity=g_gravity.value;c.selection=m->selectionSerial;
@@ -109,6 +114,14 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
   if(!from->enemyKnown||!ActorRefEqual(&a->combat.enemy,&from->enemy)||
      !SentientLeaseForEntity(&from->enemy,&c.target)||!c.target.serial||
      !(a->observations.row[c.target.sentientIndex].word[0]&255u))goto fail;
+  c.overrideMode=a->defaults.allocation.cell0134;
+  if(c.overrideMode){
+   const C1AIRecord*p=cod1ActorImmediate+i;
+   if((c.overrideMode!=3&&c.overrideMode!=1)||!p->knownAngle||!p->known144||p->cell0144||
+      memcmp(l,&p->lease,sizeof(*l))||p->runtime!=r->runtime||p->catalog!=r->catalog||
+      p->tick>q->now)goto fail;
+   c.immediate=*p;
+  }
   c.offset130=a->orientWord130;
   memcpy(c.enemy,g_entities[c.target.entity.slot].r.currentOrigin,12);
  }
@@ -129,7 +142,9 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
   memcpy(f.alternate,a->orientAngles138,12);memcpy(f.look,c.look,8);
   f.body=e->r.currentAngles[YAW];f.disabled=c.turn[0];f.start=c.turn[1];
   f.duration=c.turn[2];f.now=q->now;f.from=position;f.enemy=c.enemy;
-  memcpy(&f.offset130,&c.offset130,4);
+  f.useAlternate=c.overrideMode!=0;
+  if(c.overrideMode==1)f.enemy=NULL;
+  if(!c.overrideMode)memcpy(&f.offset130,&c.offset130,4);
   if(!ActorPredictionCompute(&f,4,&t->root,t)||t->physics!=2)goto fail;
   memcpy(plan.path,c.path,sizeof(plan.path));
   plan.history=c.history;plan.heading=t->desired;

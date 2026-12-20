@@ -11,18 +11,23 @@ static int ActorMapStopShape(const cod1ActorRecord_t*a){
 static int ActorMapStopped(const cod1ActorRecord_t*a){
  return ActorMapStopShape(a)&&a->mapPath.goal==a->goal.assignment;
 }
+static int ActorMapCombatStationary(const cod1ActorRecord_t*a){
+ return a->combat.active&&a->mapPath.frame&&a->mapPath.goal&&a->mapPath.goal<=a->goal.assignment&&
+   a->mapPath.source==GSC_MAP_COMBAT&&a->mapPath.category==4&&!a->mapPath.kind&&
+   a->defaults.allocation.cell0120==3&&!a->pathGraphReceipt&&
+   !C1PFWord((const unsigned char*)a->defaults.pathWords,0x380);
+}
 /* PlayTransitionAnimation may enter state 8 during MAIN, after SELECT
  * consumed this frame's queue. At the next closed visit SELECT consumes
  * the real push or pop. No other queue or nested state belongs here. */
 static int ActorMapOrdinaryStack(const cod1ActorRecord_t*a){
  const int current=a->turretMount.currentTop,planned=a->critical.top;
  const cod1ActorStateCommand_t*command=a->critical.commands;
- if(a->combat.active)return !current&&!planned&&!a->critical.command_count&&
-   a->turretMount.currentStack[0]==2&&a->critical.stack[0]==2&&
-   a->combat.receipt&&a->combat.receipt==a->goalGraphReceipt;
- if(a->turretMount.currentStack[0]!=4||a->critical.stack[0]!=4)return 0;
+ const int base=a->combat.active?2:4;
+ if(a->turretMount.currentStack[0]!=base||a->critical.stack[0]!=base||
+    (a->combat.active&&(!a->combat.receipt||a->combat.receipt!=a->goalGraphReceipt)))return 0;
  if(!current&&!planned&&!a->critical.command_count)return 1;
- if(!ActorMapStopShape(a)||(unsigned)current>1u||(unsigned)planned>1u||
+ if(!(a->combat.active?ActorMapCombatStationary(a):ActorMapStopShape(a))||(unsigned)current>1u||(unsigned)planned>1u||
     (current&&a->turretMount.currentStack[1]!=COD1_CRITICAL_STATE)||
     (planned&&a->critical.stack[1]!=COD1_CRITICAL_STATE))return 0;
  if(current==planned)return !a->critical.command_count;
@@ -32,10 +37,7 @@ static int ActorMapOrdinaryStack(const cod1ActorRecord_t*a){
 }
 static int ActorMapSelectedPath(const cod1ActorRecord_t*a){
  if(a->combat.active)return ActorMapOrdinaryStack(a)&&!a->pathPlanning&&
-   a->mapPath.frame&&a->mapPath.goal&&a->mapPath.goal==a->goal.assignment&&
-   a->mapPath.source==GSC_MAP_COMBAT&&a->mapPath.category==4&&!a->mapPath.kind&&
-   a->defaults.allocation.cell0120==3&&!a->pathGraphReceipt&&
-   !C1PFWord((const unsigned char*)a->defaults.pathWords,0x380);
+   a->mapPath.goal==a->goal.assignment&&ActorMapCombatStationary(a);
  return !a->pathPlanning&&(ActorMapStopped(a)||
    (a->pathGraphReceipt&&a->pathGraphReceipt==a->goalGraphReceipt&&
     C1PFShort((const unsigned char*)a->defaults.pathWords,0x380)>0));
@@ -61,7 +63,7 @@ static int ActorMapRouteDomain(const C1ControllerOperation*o,const cod1ActorReco
   a->scriptedAux.record==FRESH_AUX_EMPTY&&a->scriptedAux.link==FRESH_LINK_UNATTACHED;
 }
 /* Shared canonical native MAIN source and actual state queue. The selected
- * ordinary domain has only base4 and critical8; no fabricated queue flags. */
+ * ordinary domain admits a single critical section over base 4 or 2. */
 static int ActorLocomotionSourceCurrent(const cod1ActorRecord_t*a,uint64_t serial){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  return a->alive&&a->dataInitialized&&a->nativeDataInitialized&&m->entered&&!m->invalid&&
@@ -103,7 +105,11 @@ static int ActorLocomotionAnimationScope(const cod1ActorRecord_t*a,const GscActo
 static int ActorLocomotionState(void*ctx,int phase,int state,int related,int*out){
  cod1ActorRecord_t*a=ctx;(void)related;
  if(!out)return 0;
- if(state==4&&(phase==COD1_ACTOR_STATE_SUSPEND||phase==COD1_ACTOR_STATE_RESUME)){*out=0;return 1;}
+ /* 5A2E0 with no claim has no exit work. 5A360 resumes from 8
+  * without running combat entry again or losing its current timers. */
+ if((state==4||(state==2&&a->combat.active&&related==COD1_CRITICAL_STATE&&
+     a->sentientIndex<COD1_SENTIENT_CAPACITY&&!cod1Sentients[a->sentientIndex].rawGoal.node0040))&&
+    (phase==COD1_ACTOR_STATE_SUSPEND||phase==COD1_ACTOR_STATE_RESUME)){*out=0;return 1;}
  if(state==8){
   if(phase==COD1_ACTOR_STATE_ENTER||phase==COD1_ACTOR_STATE_RESUME)a->scriptedController.criticalEnteredMs=level.time;
   else if(phase!=COD1_ACTOR_STATE_EXIT&&phase!=COD1_ACTOR_STATE_SUSPEND)return 0;

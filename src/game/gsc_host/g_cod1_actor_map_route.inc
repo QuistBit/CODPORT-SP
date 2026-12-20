@@ -131,6 +131,20 @@ static int ActorMapRouteGoal(const cod1ActorLease_t*l,const cod1ActorRecord_t*a)
 
 static int ActorMapPathObserve(C1MapPathOperation*,char*,size_t);
 #include "g_cod1_actor_map_combat.inc"
+/* The locomotion goal snapshot is also used for goal writes. Keep that
+ * caller's no-enemy contract. In state 2 the enemy is a separate live
+ * Sentient and does not replace the script destination. */
+static int ActorMapRoutePosition(const cod1ActorLease_t*l,C1PostinitPosition*v){
+ const cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
+ const cod1SentientRecord_t*t=cod1Sentients+l->sentientIndex;
+ const GscEntityRef empty={0};
+ cod1ActorLease_t enemy;
+ if(!a->combat.active)return ActorGoalPosition(l,v);
+ return t->enemyKnown&&t->enemy.epoch&&ActorRefEqual(&a->combat.enemy,&t->enemy)&&
+   SentientLeaseForEntity(&t->enemy,&enemy)&&enemy.serial&&
+   !memcmp(&t->rawGoal.entityGoal,&empty,sizeof(empty))&&!t->rawGoal.node0040&&!t->rawGoal.node004c&&
+   !memcmp(a->nativeData.entity.origin,g_entities[l->entity.slot].r.currentOrigin,12);
+}
 int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCPrepared*row,
  const GscActorControllerPrefixRun*run,char*error,size_t cap){
  C1MapPathOperation*c;
@@ -169,7 +183,7 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
     m->force250||!m->selectionSerial||
     !ActorMapOrdinaryStack(a)||a->motion.busy||a->motion.model||
     a->stationaryGoal||a->pathPlanning||cod1NormalRecords[i]||cod1MapTrees.projection[i].queued.selection||
-    !ActorGoalPosition(l,&v))goto done;
+    !ActorMapRoutePosition(l,&v))goto done;
  /* Consume the real transition before choosing the state to visit.
   * A GSC goal change can coincide with the exit from the stop blend. */
  stage=12;
@@ -178,7 +192,7 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
   cod1ActorCriticalState_t queue=ActorStateQueueKernel(a);
   cod1ActorStateCallbacks_t callbacks={a,ActorLocomotionState};
   ActorControllerActualRead(a,&actual);
-  if(!Cod1ActorStateConsume(&actual,&queue,q->now,&callbacks)||actual.stack[0]!=4||
+  if(!Cod1ActorStateConsume(&actual,&queue,q->now,&callbacks)||actual.stack[0]!=(a->combat.active?2:4)||
      (actual.top!=0&&(actual.top!=1||actual.stack[1]!=COD1_CRITICAL_STATE)))goto done;
   ActorControllerActualCommit(a,&actual);ActorStateQueueCommit(a,&queue);
  }
@@ -188,7 +202,8 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
   /* 593BE observes the world but keeps the active source and category.
    * Planning against the new goal resumes with the underlying state. */
   stage=13;
-  if(!ActorMapOrdinaryStack(a)||!ActorMapStopShape(a)||m->currentSource!=1||
+  if(!ActorMapOrdinaryStack(a)||m->currentSource!=a->mapPath.source||
+     !(a->combat.active?ActorMapCombatStationary(a):ActorMapStopShape(a))||
      a->defaults.allocation.cell025c!=a->mapPath.category||m->nativeClass268!=a->mapPath.kind||
      m->criticalEnteredMs>q->now||q->now-m->criticalEnteredMs>10000)goto done;
   a->mapPath.goal=a->goal.assignment;a->mapPath.frame=q->generation;

@@ -733,8 +733,10 @@ static int ActorPredictionTurn(const C1PredictionFacing *in,C1PredictionMotion *
         if(!C1AO14_Apply(current,NULL,0,&shifted))return 0;
         memcpy(current,shifted.look,8);
     }
-    if(in->enemy&&(in->useAlternate||
-       !ActorVisibleAngles(in->from,in->enemy,in->offset130,p->base)))return 0;
+    /* 55840 selects the destination block before 55560. A script
+     * override owns +138..140 and must not overwrite +124..12c. */
+    if(in->enemy&&!ActorVisibleAngles(in->from,in->enemy,in->offset130,
+           in->useAlternate?p->alternate:p->base))return 0;
     /* GAME 55840 mode 1 does not request another target producer. */
     target=in->useAlternate?p->alternate:p->base;
     p->desired=target[2];

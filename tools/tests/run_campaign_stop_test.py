@@ -92,6 +92,8 @@ STAGE = r"""
 typedef struct {
  uint64_t pathGraphReceipt,goalGraphReceipt;
  int pathPlanning;
+ unsigned sentientIndex;
+ struct {int criticalEnteredMs;} scriptedController;
  struct {int active;uint64_t receipt;} combat;
  struct {int currentTop,currentStack[6];} turretMount;
  cod1ActorCriticalState_t critical;
@@ -100,6 +102,8 @@ typedef struct {
  struct {int assigned;uint64_t assignment;} goal;
  struct {int active,busy;} motion;
 } cod1ActorRecord_t;
+#define COD1_SENTIENT_CAPACITY 1
+static struct { int time; } level;
 static cod1ActorRecord_t cod1Actors[1];
 static struct {struct {unsigned node0040;} rawGoal;} cod1Sentients[1];
 typedef struct {unsigned actorIndex,sentientIndex;} cod1ActorLease_t;
@@ -180,6 +184,34 @@ static void validateStack(cod1ActorRecord_t a){
  assert(ActorMapOrdinaryStack(&a)&&!ActorMapSelectedPath(&a));
  a.mapPath.source=5;a.mapPath.category=4;a.defaults.allocation.cell0120=3;
  assert(ActorMapSelectedPath(&a));
+ {
+  cod1ActorStateCallbacks_t combat={&a,ActorLocomotionState};
+  int result=-1;
+  actual.stack[0]=2;
+  assert(Cod1ActorCriticalBegin(&a.critical,0)==COD1_CRITICAL_READ_LABEL);
+  assert(ActorMapSelectedPath(&a));
+  bad=a;bad.critical.commands[0].state=9;assert(!ActorMapSelectedPath(&bad));
+  bad=a;bad.mapPath.category=7;assert(!ActorMapSelectedPath(&bad));
+  bad=a;bad.pathGraphReceipt=11;assert(!ActorMapSelectedPath(&bad));
+  cod1Sentients[0].rawGoal.node0040=12;
+  assert(!ActorLocomotionState(&a,COD1_ACTOR_STATE_SUSPEND,2,8,&result));
+  cod1Sentients[0].rawGoal.node0040=0;
+  assert(!ActorLocomotionState(&a,COD1_ACTOR_STATE_RESUME,2,9,&result));
+  level.time=200;
+  assert(Cod1ActorStateConsume(&actual,&a.critical,level.time,&combat));
+  a.turretMount.currentTop=actual.top;
+  a.turretMount.currentStack[1]=actual.stack[1];
+  assert(actual.top==1&&actual.stack[1]==8&&ActorMapSelectedPath(&a));
+  assert(a.scriptedController.criticalEnteredMs==level.time);
+  assert(Cod1ActorCriticalEnd(&a.critical,0)==COD1_CRITICAL_LEFT);
+  assert(ActorMapSelectedPath(&a));
+  level.time=250;
+  assert(Cod1ActorStateConsume(&actual,&a.critical,level.time,&combat));
+  a.turretMount.currentTop=actual.top;
+  assert(!actual.top&&actual.stack[0]==2&&actual.base_entered_ms==50&&ActorMapSelectedPath(&a));
+  assert(a.scriptedController.criticalEnteredMs==200);
+  puts("PASS combat MAIN critical push and pop preserve base and entry time");
+ }
  a.combat.receipt++;
  assert(!ActorMapSelectedPath(&a));
  puts("PASS stopped MAIN push, suspend, enter, pop, exit, resume and stale queues");
@@ -262,7 +294,9 @@ def stop_guard():
     b = select.index("static int ActorMapRouteDomain(", a)
     c = stance.index("static int StancePathMask(")
     d = stance.index("static int r243_stance_game_query(", c)
-    return STAGE + select[a:b] + stance[c:d] + GUARDS
+    a0 = select.index("static int ActorLocomotionState(")
+    b0 = select.index("static int ActorLocomotionSelect(", a0)
+    return STAGE + select[a:b] + select[a0:b0] + stance[c:d] + GUARDS
 
 
 def main():

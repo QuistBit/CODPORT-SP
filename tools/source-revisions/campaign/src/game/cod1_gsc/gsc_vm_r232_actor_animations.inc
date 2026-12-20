@@ -345,7 +345,7 @@ static int actor_animation_invoke(GscRuntime *r,const Value *receiver,int descri
                 else if(args[1].kind==V_UNDEFINED||args[1].kind==V_VECTOR||args[1].kind==V_LOCALIZED_STRING)orientError=2;
                 else orientHold=2;
                 if(orientError==2)q.method=GSC_ACTOR_ANIMATION_ORIENT_ERROR_PREFIX;
-            }else if(strcmp(q.notify,"face default")&&strcmp(q.notify,"face current"))orientHold=1;
+            }else if(strcmp(q.notify,"face default")&&strcmp(q.notify,"face current")&&strcmp(q.notify,"face enemy"))orientHold=1;
         }
     }else if(kind==GSC_ACTOR_ANIMATION_ANIM_MODE){
         if(args[0].kind!=V_STRING||!(end=memchr(args[0].str,0,sizeof(args[0].str)))||end==args[0].str||
