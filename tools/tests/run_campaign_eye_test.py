@@ -16,7 +16,7 @@ FIXTURE = r"""
 #define COD1_ACTOR_CAPACITY 2
 typedef struct { uint64_t epoch; unsigned slot,generation; } GscEntityRef;
 typedef struct { GscEntityRef entity; unsigned actorIndex,serial; } cod1ActorLease_t;
-typedef struct { uint64_t frame,identity; int done,open,count,nextNote,tick,gameFrame; } C1FaceFrame;
+typedef struct { uint64_t frame,identity; int done,open,count,nextNote,tick,gameFrame,poisoned; } C1FaceFrame;
 typedef struct { int sentinel; } C1ActorPoseRead;
 typedef struct { int sentinel; } C1ActorMapCommand;
 static int insideClock,invalid,cod1MapReview,cod1DisplacedReview,cod1LocoStage;
@@ -28,6 +28,10 @@ static struct { struct { uint64_t revision; } tree; } cod1ActorXAnim[2];
 static C1FaceFrame cod1FaceFrames[2];
 static int ActorMapOutsideClock(void){return !insideClock;}
 static int ActorMapFaceBound(unsigned i){return i==1&&!invalid;}
+static int inBucket;
+int G_Cod1GscMapPathPartial(const cod1ActorLease_t*l,uint64_t identity,uint64_t frame){
+ return inBucket&&l->actorIndex==1&&l->serial==19&&identity==8&&frame==9;
+}
 /* reader */
 typedef struct {
  int (*current)(void*);void*context;int scripted,jumper;
@@ -74,6 +78,18 @@ int main(void){
  t.borrowed=&copy;assert(!ActorMapEyeTagOwned(&t,NULL));t.borrowed=&c.entity;
  t.poseRead=&receipt;assert(!ActorMapEyeTagOwned(&t,NULL));t.poseRead=NULL;
  assert(!memcmp(&c.eye,&saved,sizeof(saved)));
+ CHANGE(f->poisoned,1);
+ f->open=1;f->done=0;
+ assert(!ActorMapEyeRead(&c.lease,250,&c.eye,0));
+ inBucket=1;
+ assert(!ActorMapEyeTagOwned(&t,NULL));
+ assert(ActorMapEyeRead(&c.lease,250,&c.eye,0)&&ActorMapEyeTagOwned(&t,NULL));
+ CHANGE(inBucket,0);CHANGE(f->open,0);CHANGE(f->done,1);CHANGE(f->poisoned,1);
+ CHANGE(f->tick,200);CHANGE(f->gameFrame,4);CHANGE(f->frame,10);CHANGE(f->identity,9);
+ CHANGE(f->nextNote,1);CHANGE(f->count,1);CHANGE(cod1ActorXAnim[1].tree.revision,44);
+ f->open=0;f->done=1;inBucket=0;
+ assert(!ActorMapEyeTagOwned(&t,NULL));
+ c.eye=saved;
  f->tick=200;f->gameFrame=4;
  assert(!ActorMapEyeTagOwned(&t,NULL));
  c.poseRead=t.poseRead=&receipt;

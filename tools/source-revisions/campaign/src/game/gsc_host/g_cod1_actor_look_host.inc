@@ -31,10 +31,11 @@ static C1ScriptTagCache scriptTagCache;
 static int ActorLookPrivate(const void*p,size_t n){return ActorOverlap(p,n,&scriptTagCache,sizeof(scriptTagCache))||ActorOverlap(p,n,cod1ActorLookOperation.readStage,cod1ActorLookOperation.readBytes)||ActorOverlap(p,n,cod1ActorEyes,sizeof(cod1ActorEyes))||ActorOverlap(p,n,cod1ActorMuzzles,sizeof(cod1ActorMuzzles))||ActorOverlap(p,n,&cod1ActorLookOperation,sizeof(cod1ActorLookOperation))||ActorOverlap(p,n,cod1ActorLookClocks,sizeof(cod1ActorLookClocks))||ActorOverlap(p,n,&cod1ActorLookFacade,sizeof(cod1ActorLookFacade))||ActorOverlap(p,n,&cod1ActorEyeFacade,sizeof(cod1ActorEyeFacade))||ActorOverlap(p,n,cod1ActorLookOperation.stage,cod1ActorLookOperation.bytes);}
 static void ActorLookReset(void){ActorSightCancel();memset(&scriptTagCache,0,sizeof(scriptTagCache));if(cod1ActorLookOperation.busy)cod1ActorLookOperation.cancelled=1;if(cod1ActorLookOperation.serial!=UINT64_MAX)cod1ActorLookOperation.serial++;memset(cod1ActorEyes,0,sizeof(cod1ActorEyes));memset(cod1ActorLookClocks,0,sizeof(cod1ActorLookClocks));memset(cod1ActorMuzzles,0,sizeof(cod1ActorMuzzles));}
 /* The map owns a separate sparse graph. An eye query may observe only
- * a closed pose and must never import the Training banks or drive time. */
+ * a committed pose, including one stopped at a scheduler boundary.
+ * It must never import the Training banks or drive time. */
 typedef struct {
  uint64_t frame,tree,record,identity,bank;
- int gameFrame,tick;
+ int gameFrame,tick,partial;
 } C1MapEyeRead;
 static int ActorMapEyeRead(const cod1ActorLease_t*l,int now,C1MapEyeRead*out,int verify){
  unsigned i;
@@ -46,13 +47,15 @@ static int ActorMapEyeRead(const cod1ActorLease_t*l,int now,C1MapEyeRead*out,int
     cod1LocoResources.busy||cod1LocoResources.epoch!=l->entity.epoch||
     cod1LocoResources.revision==UINT64_MAX||cod1LocoStage)return 0;
  f=cod1FaceFrames+i;
- if(!f->frame||!f->done||f->open||f->count||f->nextNote||f->tick>now||
+ p.partial=!f->done&&f->open;
+ if(!f->frame||f->poisoned||f->count||f->nextNote||f->tick>now||
+    (p.partial?(f->tick!=now||!G_Cod1GscMapPathPartial(l,f->identity,f->frame)):(!f->done||f->open))||
     (f->tick==now?f->gameFrame!=level.framenum:
      f->gameFrame==INT_MAX||f->gameFrame+1!=level.framenum))return 0;
  p.frame=f->frame;p.tree=cod1ActorXAnim[i].tree.revision;p.identity=f->identity;
  p.record=cod1GenericActors[i].revision;p.bank=cod1LocoResources.revision;
  p.tick=f->tick;p.gameFrame=f->gameFrame;
- if(verify)return p.frame==out->frame&&p.tree==out->tree&&p.identity==out->identity&&
+ if(verify)return p.partial==out->partial&&p.frame==out->frame&&p.tree==out->tree&&p.identity==out->identity&&
    p.record==out->record&&p.bank==out->bank&&p.tick==out->tick&&p.gameFrame==out->gameFrame;
  *out=p;return 1;
 }
