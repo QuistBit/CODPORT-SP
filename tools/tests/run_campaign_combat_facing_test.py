@@ -58,6 +58,44 @@ static void turn_modes(void){
 }
 
 static int degree(float ang){return (int)(ang*65536./360.+.5);}
+static void approach(void){
+ unsigned char p[C1PF_BYTES]={0};
+ float enemy[3]={1,0,0},origin[3]={0};
+ C1PFSetShort(p,0x380,3);
+ C1PFSetShort(p,0x388,2);
+ C1PFSetWord(p,0x3bc,1000);
+ C1PFSetFloat(p,0x398,1);
+ C1PFSetFloat(p,0x3ac,24);
+ C1PFSetFloat(p,0x3c4,64);
+ C1PFSetFloat(p,20,40);
+ assert(!ActorMapLongApproach(p));
+ assert(ActorMapApproachFacing(p,origin,enemy,9000));
+ C1PFSetFloat(p,20,40.5f);
+ assert(ActorMapLongApproach(p));
+ assert(ActorMapApproachFacing(p,origin,enemy,5999));
+ assert(!ActorMapApproachFacing(p,origin,enemy,6000));
+ C1PFSetFloat(p,0x3d0,6);
+ assert(ActorMapApproachFacing(p,origin,enemy,1300));
+ C1PFSetFloat(p,0x3d0,6.001f);
+ assert(!ActorMapApproachFacing(p,origin,enemy,1300));
+ assert(ActorMapApproachFacing(p,origin,enemy,1299));
+ C1PFSetFloat(p,0x3ac,72);
+ C1PFSetFloat(p,0x3d0,0);
+ enemy[0]=-1;
+ assert(ActorMapApproachFacing(p,origin,enemy,1499));
+ assert(!ActorMapApproachFacing(p,origin,enemy,1500));
+ C1PFSetFloat(p,0x3ac,71.999f);
+ assert(!ActorMapApproachFacing(p,origin,enemy,1300));
+ C1PFSetFloat(p,0x3ac,128);
+ C1PFSetShort(p,0x386,1);
+ C1PFSetShort(p,0x388,0);
+ C1PFSetFloat(p,28,144);
+ C1PFSetFloat(p,36,24);
+ assert(ActorMapApproachFacing(p,origin,enemy,1300));
+ C1PFSetFloat(p,36,24.125f);
+ assert(!ActorMapApproachFacing(p,origin,enemy,1300));
+ puts("PASS route age, partial distance, enemy projection and height bounds");
+}
 static void combat_path(void){
  C1AG14Input in={0};
  C1AG14Result out={0};
@@ -83,7 +121,7 @@ static void combat_path(void){
  printf("PASS combat deadline decisions %d\n",n);
 }
 int main(void){
- combat_path();
+ combat_path();approach();
  float a[]={-2,0,350},b[]={2,0,0},p[]={0,3,-90},q[]={0,-3,850};
  float keep[]={30,42,42},from[]={0,0,0},to[]={0,1,1};
  int count=0;
@@ -123,7 +161,7 @@ def main():
     b = movement.index("/* The prediction class", a)
     step = (ROOT / "src/game/gsc_host/g_cod1_actor_path_step.inc").read_text(encoding="utf-8")
     index = step.index("static int ActorMapDirectFacing(")
-    function_for_path = step[index:step.index("\n}", index) + 2]
+    function_for_path = step[index:step.index("static int ActorMapTravelAngles(", index)]
     route = (ROOT / "src/game/gsc_host/g_cod1_actor_map_route.inc").read_text(encoding="utf-8")
     start = route.index("static int ActorMapCombatGait(")
     gait = route[start:route.index("\n}", start) + 2]

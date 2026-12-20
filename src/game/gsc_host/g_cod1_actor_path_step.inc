@@ -84,6 +84,106 @@ static int ActorMapDirectFacing(int now,const unsigned char*path,const uint32_t*
  return (row[0]&255u)||(double)now<=(double)stamp+300.0||
     (int32_t)((uint32_t)now-row[2])<=500;
 }
+/* 619D0 sums the retained suffix in travel order. The first segment
+ * can be shorter than its original length after partial traversal. */
+static int ActorMapLongApproach(const unsigned char*p){
+ int i=C1PFShort(p,0x388)-1;
+ double remaining=(double)C1PFFloat(p,0x3b4)+C1PFFloat(p,0x3ac);
+ if(C1PFShort(p,0x386)||remaining>128.)return 1;
+ if(i>=0&&i==C1PFShort(p,0x380)-2){
+  remaining+=C1PFFloat(p,0x3c4);
+  if(remaining>128.)return 1;
+  --i;
+ }
+ for(;i>=0;i--){
+  remaining+=C1PFFloat(p,i*28+20);
+  if(remaining>128.)return 1;
+ }
+ return 0;
+}
+/* 63490. The caller has already checked the complete path and origin.
+ * A fresh or short route allows facing the enemy. Otherwise bound the
+ * turn by projected progress, duration and the vertical profile. */
+static int ActorMapApproachFacing(const unsigned char*p,const float*origin,const float*enemyDir,int now){
+ const int elapsed=(int32_t)((uint32_t)now-C1PFWord(p,0x3bc));
+ const int last=C1PFShort(p,0x380)-1,low=C1PFShort(p,0x388);
+ const float dx=C1PFFloat(p,0x398),dy=C1PFFloat(p,0x39c);
+ const float length=C1PFFloat(p,0x3ac);
+ double blend,height,d,z;
+ float fraction,reach,limit,prev;
+ int i;
+ if(elapsed<300||!ActorMapLongApproach(p))return 1;
+ blend=(((double)dy*enemyDir[1]+(double)dx*enemyDir[0])+1.)*.5;
+ fraction=(float)blend;reach=(float)(72.-blend*48.);
+ if(length<reach||500.+(double)fraction*4500.<=elapsed)return 0;
+ height=12.-(double)fraction*6.;limit=(float)(height*height);
+ z=(double)C1PFFloat(p,0x3d0)-origin[2];
+ if(low==last){
+  z=((z/length)*reach+origin[2])-origin[2];
+  return z*z<=limit;
+ }
+ if(z*z>limit)return 0;
+ for(i=last;i>=low;i--){
+  const unsigned offset=i*28;
+  d=(((double)C1PFFloat(p,offset+4)-origin[1])*dy+
+     ((double)C1PFFloat(p,offset)-origin[0])*dx)-reach;
+  if(d>0){
+   if(i==last)return 1;
+   z=(((double)C1PFFloat(p,offset+8)-C1PFFloat(p,offset+36))*prev/
+       ((double)prev-d)+C1PFFloat(p,offset+36))-origin[2];
+   return z*z<=limit;
+  }
+  if(i!=last){
+   z=(double)C1PFFloat(p,offset+8)-origin[2];
+   if(z*z>limit)return 0;
+  }
+  prev=(float)d;
+ }
+ return 1;
+}
+/* 55700, team one with a current enemy and a live path. The path
+ * delta and heading ring are already advanced by 550D0 when 55840
+ * selects the destination for this tick. */
+static int ActorMapTravelAngles(const C1MapMovement*c,const C1PathStep*plan,const cod1ActorRecord_t*a,
+ int now,const float*origin,const unsigned char*life,C1PredictionMotion*t){
+ const cod1ActorOrientationDefaults_t*o=&a->nativeData.orientation;
+ const uint32_t*row=a->observations.row[c->target.sentientIndex].word;
+ const int mode=c->overrideMode;
+ int face=mode==3;
+ float offset=0;
+ t->base[0]=o->pitch;t->base[1]=o->yaw;t->base[2]=o->yawCopy;
+ memcpy(t->alternate,a->orientAngles138,12);
+ if(!mode){
+  float velocity[2],toward[3],length,inverse,visible;
+  unsigned j;
+  memcpy(&offset,&c->offset130,4);
+  memcpy(velocity,life+0xc,8);
+  if(!isfinite(velocity[0])||!isfinite(velocity[1]))return 0;
+  if((!velocity[0]&&!velocity[1])||C1PFShort(plan->path,0x380)<=0)face=1;
+  else{
+   if(!row[2]||row[2]>(unsigned)now||(unsigned)now-row[2]>1000)return 0;
+   memcpy(&visible,row+1,4);
+   if(!isfinite(visible)||visible<0||visible>1)return 0;
+   if(visible>0){
+    for(j=0;j<3;j++)toward[j]=(float)((double)c->enemy[j]-origin[j]);
+    length=(float)((double)toward[0]*toward[0]+(double)toward[1]*toward[1]+(double)toward[2]*toward[2]);
+    length=(float)sqrt(length);
+    if(!isfinite(length))return 0;
+    inverse=length?(float)(1./length):0.f;
+    for(j=0;j<3;j++)toward[j]=(float)((double)toward[j]*inverse);
+    face=ActorMapApproachFacing(plan->path,origin,toward,now);
+   }
+  }
+ }
+ if(face){
+  if(!ActorMapDirectFacing(now,plan->path,row)||
+     !ActorVisibleAngles(origin,c->enemy,offset,mode?t->alternate:t->base))return 0;
+ }else if(!mode){
+  t->base[0]=0;t->base[1]=t->base[2]=plan->heading;
+ }else if(mode!=1)return 0;
+ t->desired=mode?t->alternate[2]:t->base[2];
+ return 1;
+}
 static int ActorMapMotionStep(C1MapPoseCall*owner){
  const C1MCRequest*q=owner->clock.q;
  const cod1ActorLease_t*l=&owner->clock.owner.lease;
@@ -103,11 +203,13 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
  unsigned hit=2047;
  int ok,stage=0;
  const int stopped=ActorMapStopped(a),combat=a->combat.active;
+ const int moving=combat&&ActorMapCombatMoving(a);
+ const int aiming=combat&&!moving;
  if(!tree||memcmp(l,&r->lease,sizeof(*l))||!a->mapPath.frame||!ActorMapSelectedPath(a)||
     !a->mapPath.goal||!m->selectionSerial||
-    (combat?m->currentSource!=GSC_MAP_COMBAT:(stopped?m->currentSource!=1:(m->currentSource<2||m->currentSource>3)))||
-    a->defaults.allocation.cell025c!=(combat?4:(stopped?7:1))||a->nativeMode264||m->nativeClass268||
-    a->defaults.allocation.cell0120!=(combat?3:2)||(!combat&&a->defaults.allocation.cell0134)||
+    (aiming?m->currentSource!=GSC_MAP_COMBAT:(stopped?m->currentSource!=1:(m->currentSource<(moving?1:2)||m->currentSource>3)))||
+    a->defaults.allocation.cell025c!=(aiming?4:(stopped?7:1))||a->nativeMode264||m->nativeClass268||
+    a->defaults.allocation.cell0120!=(moving?4:aiming?3:2)||(!combat&&a->defaults.allocation.cell0134)||
     a->mapPath.contact.serial||a->mapPath.timeout>q->now)goto fail;
  stage=1;
  c.owner=owner;c.gravity=g_gravity.value;c.selection=m->selectionSerial;
@@ -122,7 +224,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
   if(!from->enemyKnown||!ActorRefEqual(&a->combat.enemy,&from->enemy)||
      !SentientLeaseForEntity(&from->enemy,&c.target)||!c.target.serial)goto fail;
   c.overrideMode=a->defaults.allocation.cell0134;
-  if(c.overrideMode!=1&&!ActorMapDirectFacing(q->now,c.path,a->observations.row[c.target.sentientIndex].word))goto fail;
+  if(aiming&&c.overrideMode!=1&&!ActorMapDirectFacing(q->now,c.path,a->observations.row[c.target.sentientIndex].word))goto fail;
   if(c.overrideMode){
    const C1AIRecord*p=cod1ActorImmediate+i;
    if((c.overrideMode!=3&&c.overrideMode!=1)||!p->knownAngle||!p->known144||p->cell0144||
@@ -143,7 +245,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
     !C1ARI14_Interval(active.roots,active.leaves,active.nodes,active.count,0,&t->root)||
     !ActorMapMovementCurrent(&c))goto fail;
  stage=3;
- if(combat){
+ if(aiming){
   const cod1ActorOrientationDefaults_t*o=&a->nativeData.orientation;
   C1PredictionFacing f={0};
   f.base[0]=o->pitch;f.base[1]=o->yaw;f.base[2]=o->yawCopy;
@@ -170,13 +272,14 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
   t->base[1]=t->base[2]=plan.heading;t->category=1;
  }
  stage=4;
- if(!combat){
+ if(!aiming){
   t->physics=1;t->desired=plan.heading;
   memcpy(t->alternate,a->orientAngles138,12);memcpy(t->world,plan.delta,12);
+  if(moving&&!ActorMapTravelAngles(&c,&plan,a,q->now,position,life,t))goto fail;
   /* A retained path owns the heading even when the clip itself turns. */
   if(!isfinite(t->root.q2[0])||!isfinite(t->root.q2[1])||
-     !C1ABT14_Apply(e->r.currentAngles[YAW],plan.heading,c.turn[0],c.turn[1],c.turn[2],q->now,&t->body)||
-     !C1AO14_Apply(c.look,t->base,1,&t->look))goto fail;
+     !C1ABT14_Apply(e->r.currentAngles[YAW],t->desired,c.turn[0],c.turn[1],c.turn[2],q->now,&t->body)||
+     !C1AO14_Apply(c.look,c.overrideMode?t->alternate:t->base,1,&t->look))goto fail;
  }
  stage=5;
  ok=ActorPredictionSolve(&s,life,position,c.flags,c.gravity,0,ActorMapMovementTrace,&c,NULL,NULL);
@@ -195,7 +298,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
  memcpy(a->defaults.pathWords,plan.path,sizeof(plan.path));
  memcpy(a->motion.route.turnDirections,plan.history.direction,sizeof(plan.history.direction));
  a->motion.route.turnNext=plan.history.next;
- if(!combat&&!stopped&&c.count<10)a->motion.route.turnCount=c.count+1;
+ if(!aiming&&!stopped&&c.count<10)a->motion.route.turnCount=c.count+1;
  G_SetOrigin(e,a->nativeData.entity.origin);e->s.pos.trType=TR_INTERPOLATE;
  G_SetAngle(e,a->nativeData.entity.angles);e->s.apos.trType=TR_INTERPOLATE;
  if(s.changed&&(!G_Cod1GscMapActorGround(q,owner->borrowed)||!ActorMapPublishCurrent(owner)||
