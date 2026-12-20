@@ -7,6 +7,8 @@
 
 typedef struct {
  C1MapPoseCall frame;
+ const GscActorControllerPrefixRun*returned;
+ GscActorControllerPrefixRun completion;
  cod1ActorRecord_t actor;
  cod1SentientRecord_t sentient;
 } C1MapPathOperation;
@@ -145,19 +147,13 @@ static int ActorMapRouteGoal(const cod1ActorLease_t*l,const cod1ActorRecord_t*a)
 
 static int ActorMapPathObserve(C1MapPathOperation*,char*,size_t);
 #include "g_cod1_actor_map_combat.inc"
-/* The locomotion goal snapshot is also used for goal writes. Keep that
- * caller's no-enemy contract. In state 2 the enemy is a separate live
- * Sentient and does not replace the script destination. */
+/* A sentient can acquire an enemy before its scripted clip finishes.
+ * The selected enemy does not replace the script destination. */
 static int ActorMapRoutePosition(const cod1ActorLease_t*l,C1PostinitPosition*v){
  const cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
- const cod1SentientRecord_t*t=cod1Sentients+l->sentientIndex;
- const GscEntityRef empty={0};
- cod1ActorLease_t enemy;
- if(!a->combat.active)return ActorGoalPosition(l,v);
- return t->enemyKnown&&t->enemy.epoch&&ActorRefEqual(&a->combat.enemy,&t->enemy)&&
-   SentientLeaseForEntity(&t->enemy,&enemy)&&enemy.serial&&
-   !memcmp(&t->rawGoal.entityGoal,&empty,sizeof(empty))&&!t->rawGoal.node0040&&!t->rawGoal.node004c&&
-   !memcmp(a->nativeData.entity.origin,g_entities[l->entity.slot].r.currentOrigin,12);
+ cod1ActorLease_t target;
+ if(!ActorGoalPositionBound(l,v,&target))return 0;
+ return !a->combat.active||(target.serial&&ActorRefEqual(&a->combat.enemy,&target.entity));
 }
 int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCPrepared*row,
  const GscActorControllerPrefixRun*run,char*error,size_t cap){
@@ -227,8 +223,14 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
   G_Printf("[map observe] owner=%u tick=%d enemy=%d slot=%u threat=%d\n",l->entity.slot,q->now,!!t->enemy.epoch,t->enemy.slot,a->nativeThreatCount7c8);
  stage=1;
  hit=a->defaults.lifeWords[(0x35c-0x26c)/4];
- if(!run&&t->enemyKnown&&(t->enemy.epoch||a->combat.active)){
+ if(t->enemyKnown&&(t->enemy.epoch||a->combat.active)){
   stage=11;
+  if(run){
+   /* The returning scripted visit has already done its observation.
+    * Bind that state before the normal state-4 combat decision. */
+   c->returned=run;c->completion=*run;
+   memcpy(&c->actor,a,sizeof(*a));memcpy(&c->sentient,t,sizeof(*t));
+  }
   if(!ActorContactCurrent(hit,&a->contacts.hit)||(hit<ENTITYNUM_WORLD&&cod1SentientByEntity[hit])||
      !ActorMapCombatStep(s,id,c,error,cap))goto done;
   goto selected;

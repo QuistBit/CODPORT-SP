@@ -23,22 +23,31 @@ static int ActorGoalLease(const GscEntityRef *ref,cod1ActorLease_t *lease) {
         !a->spatial.busy&&!a->dobj.busy&&!a->modelBusy&&!a->modelMethodBusy;
 }
 #include "../g_cod1_actor_postinit_target.h"
-/* Read the supported empty-path, unclaimed, no-enemy branch of 739A0.
- * A goal command can replace a moving actor's previous scripted assignment. */
-static int ActorGoalPosition(const cod1ActorLease_t *l,C1PostinitPosition *v) {
+/* The map node and the current enemy are separate sentient fields.
+ * Pin an existing enemy across the borrowed node and VM callbacks. */
+static int ActorGoalPositionBound(const cod1ActorLease_t *l,C1PostinitPosition *v,cod1ActorLease_t *enemy) {
     const cod1ActorRecord_t *a=cod1Actors+l->actorIndex;
     const cod1SentientRecord_t *s=cod1Sentients+l->sentientIndex;
     GscEntityRef empty={0};
-    if (!s->enemyKnown || memcmp(&s->enemy,&empty,sizeof(empty)) ||
+    if(enemy)memset(enemy,0,sizeof(*enemy));
+    if (!s->enemyKnown ||
         memcmp(&s->rawGoal.entityGoal,&empty,sizeof(empty)) || s->rawGoal.node0040 || s->rawGoal.node004c ||
         memcmp(a->nativeData.entity.origin,g_entities[l->entity.slot].r.currentOrigin,12)) return 0;
+    if(memcmp(&s->enemy,&empty,sizeof(empty))&&
+       (!enemy||!s->enemy.epoch||!SentientLeaseForEntity(&s->enemy,enemy)||!enemy->serial||
+        enemy->sentientIndex==l->sentientIndex||
+        (a->turretMount.currentStack[0]!=4&&a->mapPath.contact.serial)))return 0;
     memset(v,0,sizeof(*v));
+    v->enemy=enemy&&enemy->serial;
     memcpy(v->position,a->nativeData.entity.origin,12);memcpy(v->goal,s->rawGoal.position,12);
     v->cell20=s->defaults.cell0020;v->radius=s->defaults.goalradius;
     v->path6f4=a->defaults.pathWords[(0x6f4-0x374)/4];
     v->cursor6fa=(int16_t)(a->defaults.pathWords[(0x6f8-0x374)/4]>>16);
     v->cell774=a->defaults.cell0774;v->cell7e4=a->rawGoalCell07e4;v->cell78f=a->rawGoalCell078f;
     return 1;
+}
+static int ActorGoalPosition(const cod1ActorLease_t *l,C1PostinitPosition *v) {
+    return ActorGoalPositionBound(l,v,NULL);
 }
 /* A completed waiter can select the next node and retire the actor in one
  * VM frame. The goal and its motion owner must agree before either is observable. */
@@ -131,6 +140,7 @@ static int ActorGoalInvoke(void *user,const GscActorGoalRequest *input,char *err
     C1MapGoalOwner owner,verified;int mapped=0,applyPosition;
     cod1NodeGoalSource_t node={0},currentNode;
     uint64_t previousGraph;float yaw;
+    cod1ActorLease_t enemy={0},checkedEnemy;
     GscNodeFieldValue value;const GscNodeQueryHost *nodes=G_Cod1NodeQueryHost();int now,alive,i,ok=0;
     cod1ActorNativeData_t native;cod1SentientDefaults_t sentient;(void)user;
     if(!input||!current||!ActorGoalBuffers(input,sizeof(*input),NULL,0,error,size))return 0;
@@ -146,7 +156,7 @@ static int ActorGoalInvoke(void *user,const GscActorGoalRequest *input,char *err
     if(placed.status<0)return 0;
     if(!placed.status){
         mapped=ActorMapGoalCapture(&lease,&owner);
-        if(mapped<0||(mapped&&(q.now_ms!=now||!ActorGoalPosition(&lease,&prior))))return 0;
+        if(mapped<0||(mapped&&(q.now_ms!=now||!ActorGoalPositionBound(&lease,&prior,&enemy))))return 0;
         if(mapped){
             node=G_Cod1NodePathGoalSource(&q.node);
             if(node.status<0||(previousGraph&&node.receipt!=previousGraph))return 0;
@@ -182,9 +192,7 @@ static int ActorGoalInvoke(void *user,const GscActorGoalRequest *input,char *err
             if(node.status==1){
                 if(memcmp(node.position,goal.position,12))goto done;
                 applied=prior;
-                if(mapped==2){
-                    if(!C1RunningNodeTargetApply(&applied,goal.position))goto done;
-                }else if(!C1PostinitTargetApply(&applied,goal.position))goto done;
+                if(!C1MappedNodeTargetApply(&applied,goal.position,mapped==2,!!enemy.serial))goto done;
                 /* 74471 follows the position call on changed and equal XYZ. */
                 yaw=node.yaw;applyPosition=1;
             }
@@ -193,7 +201,9 @@ static int ActorGoalInvoke(void *user,const GscActorGoalRequest *input,char *err
     if(applyPosition){
         cod1ActorRecord_t *a=cod1Actors+lease.actorIndex;
         cod1SentientRecord_t *s=cod1Sentients+lease.sentientIndex;
-        if(!ActorGoalPosition(&lease,&check)||memcmp(&prior,&check,sizeof(prior)))goto done;
+        if(!ActorGoalPositionBound(&lease,&check,mapped?&checkedEnemy:NULL)||
+           (mapped&&memcmp(&enemy,&checkedEnemy,sizeof(enemy)))||
+           memcmp(&prior,&check,sizeof(prior)))goto done;
         memcpy(s->rawGoal.position,applied.goal,12);
         a->defaults.pathWords[(0x6f4-0x374)/4]=applied.path6f4;
         a->defaults.cell0774=applied.cell774;a->rawGoalCell07e4=applied.cell7e4;a->rawGoalCell078f=applied.cell78f;

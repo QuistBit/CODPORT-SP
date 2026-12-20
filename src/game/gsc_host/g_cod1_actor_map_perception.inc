@@ -6,8 +6,23 @@ struct C1MapPerception {
  C1MapPathOperation *path;
  C1ControllerOperation seal;
 };
-/* Ordinary state 4 after a real, closed map visit. This observation owns
- * the previously selected path MAIN. It has no INIT or record authority. */
+/* State 2 can be entered directly after a timed scripted MAIN returns.
+ * That second sight pass has the real closed visit and its return receipt,
+ * but no earlier locomotion MAIN. Keep the two owners disjoint. */
+static int ActorMapCombatReturnSame(const C1MapPathOperation*c,const cod1ActorLease_t*l,
+                                    const cod1ActorRecord_t*a){
+ const GscActorControllerPrefixRun*run=c->returned;
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ return run&&!memcmp(run,&c->completion,sizeof(*run))&&
+   run->frontier==GSC_ACTOR_CONTROLLER_RESUMED4_THINK_HELD&&!run->record_present&&
+   run->task_serial&&run->main_receipt&&run->actor_serial==l->serial&&
+   ActorRefEqual(&l->entity,&run->entity)&&run->selection_serial==m->selectionSerial&&
+   m->selectionSerial&&m->lastSelectionFrame&&m->lastSelectionFrame<c->frame.request.generation&&
+   m->resumed4&&m->currentSource==4&&!m->force250&&
+   a->combat.active&&a->turretMount.currentStack[0]==2&&!a->turretMount.currentTop&&
+   !a->mapPath.frame&&!a->mapPath.goal&&a->goal.assigned&&
+   ActorControllerUnrouted(a)&&ActorMapRouteGoal(l,a);
+}
 static int ActorMapPathSightSame(const C1MapPathOperation*c){
  const cod1ActorLease_t*l;
  const cod1ActorRecord_t*a;
@@ -19,13 +34,15 @@ static int ActorMapPathSightSame(const C1MapPathOperation*c){
     !ActorMapPathPlanning((void*)c))return 0;
  l=&c->frame.clock.owner.lease;
  a=cod1Actors+l->actorIndex;m=&a->scriptedController;
- return ActorLeaseValid(l)&&a->alive&&a->mapPath.frame&&a->mapPath.frame<c->frame.request.generation&&
+ if(!ActorLeaseValid(l)||!a->alive||!ActorLocomotionControllerCurrent(a,l->serial)||
+    !ActorMapOrdinaryStack(a)||a->scriptedAux.record!=FRESH_AUX_EMPTY||
+    a->scriptedAux.link!=FRESH_LINK_UNATTACHED)return 0;
+ if(c->returned)return ActorMapCombatReturnSame(c,l,a);
+ return a->mapPath.frame&&a->mapPath.frame<c->frame.request.generation&&
    a->mapPath.goal&&a->mapPath.goal<=a->goal.assignment&&a->goal.assigned&&
    m->lastSelectionFrame==a->mapPath.frame&&m->currentSource==a->mapPath.source&&
    GscMapOrdinarySource(m->currentSource)&&m->selectionSerial&&m->nativeClass268==a->mapPath.kind&&
-   !m->resumed4&&ActorLocomotionControllerCurrent(a,l->serial)&&
-   ActorMapOrdinaryStack(a)&&
-   a->scriptedAux.record==FRESH_AUX_EMPTY&&a->scriptedAux.link==FRESH_LINK_UNATTACHED;
+   !m->resumed4;
 }
 static const cod1ActorLease_t *ActorMapSenseLease(const C1MapPerception*p){
  return p->path?&p->path->frame.clock.owner.lease:&p->seal.lease;

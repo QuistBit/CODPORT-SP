@@ -80,10 +80,13 @@ __declspec(naked) static int C1TargetRange(const float*current,const float*goal,
 }
 
 #endif
-static int C1NodePositionApply(C1PostinitPosition*s,const float target[3]){
+/* 739A0 leaves the current enemy intact. A live enemy affects the radius
+ * in 51DF0 only with contact and a base state other than 4. A caller
+ * accepting that branch must first bind the sentient and the contact. */
+static int C1NodePositionApply(C1PostinitPosition*s,const float target[3],int boundEnemy){
  C1PostinitPosition v;int changed=0;unsigned i;
  if(!s||!target)return 0;v=*s;
- if(v.node40||v.node4c||v.enemy||!isfinite(v.radius)||v.radius<0)return 0;
+ if(v.node40||v.node4c||v.enemy!=(unsigned)!!boundEnemy||!isfinite(v.radius)||v.radius<0)return 0;
  for(i=0;i<3;i++){
   if(!isfinite(v.position[i])||!isfinite(v.goal[i])||!isfinite(target[i]))return 0;
   if(v.goal[i]!=target[i])changed=1;
@@ -102,16 +105,20 @@ static int C1NodePositionApply(C1PostinitPosition*s,const float target[3]){
 /* A changed position clears both path counts. The lower cursor belongs
  * to the old points and is not reset here. Equal XYZ keeps every path
  * cell. The node caller supplies yaw only after this position operation. */
-static int C1RunningNodeTargetApply(C1PostinitPosition*s,const float target[3]){
+static int C1MappedNodeTargetApply(C1PostinitPosition*s,const float target[3],int running,int boundEnemy){
  int count,total;
  if(!s)return 0;
+ if(!running)return !(int16_t)s->path6f4&&!s->cursor6fa&&C1NodePositionApply(s,target,boundEnemy);
  count=(int16_t)s->path6f4;total=(int16_t)(s->path6f4>>16);
  if(count<0||total<count||total>32||s->cursor6fa<0||s->cursor6fa>=32||
     (count?s->cursor6fa>=count:total!=0))return 0;
- return C1NodePositionApply(s,target);
+ return C1NodePositionApply(s,target,boundEnemy);
+}
+static int C1RunningNodeTargetApply(C1PostinitPosition*s,const float target[3]){
+ return C1MappedNodeTargetApply(s,target,1,0);
 }
 static int C1PostinitTargetApply(C1PostinitPosition*s,const float target[3]){
- return s&&!(int16_t)s->path6f4&&!s->cursor6fa&&C1NodePositionApply(s,target);
+ return C1MappedNodeTargetApply(s,target,0,0);
 }
 /* 73810/73A80 non-Sentient target, after typed owner admission. Repeated
  * identity is the native immediate no-store path. cell20/78F are untouched. */
