@@ -71,6 +71,9 @@ typedef struct {
  unsigned planeCount;
  int tagLinked,team,allowTraverse,now;
  unsigned nodeSlot;
+ /* 52440 resolves both sentients. A point endpoint never consults this
+  * cache and a physical endpoint keeps the 52270 substitution rules. */
+ int pursue,targetNode,targetValid,targetFallback;
 } C1PNActorRouteRequest;
 typedef enum {
  C1PN_ACTOR_ROUTE_EMPTY,
@@ -83,6 +86,7 @@ typedef struct {
  unsigned startQueries,goalQueries;
  C1NRResult start,goal;
  C1PSResult search;
+ int targetNode,targetValid,targetFallback;
 } C1PNActorRouteResult;
 
 static int C1PNActorPathRetained(const C1PNActorPath*path,const C1PNActorRouteRequest*request){
@@ -130,6 +134,9 @@ static int C1PNActorRouteInner(C1PNActorPath*out,C1PNActorRouteResult*result,con
     (graph&&(!C1PNSeparate(out,sizeof(*out),graph,NULL,NULL,NULL)||
      !C1PNSeparate(result,sizeof(*result),graph,NULL,NULL,NULL))))return 0;
  request=*input;
+ if((unsigned)request.pursue>1||
+    (request.pursue&&(request.nodeSlot||request.tagLinked||request.targetNode< -1||
+     request.targetNode>=2048||(unsigned)request.targetValid>1||(unsigned)request.targetFallback>1)))return 0;
  if(request.nodeSlot&&(request.nodeSlot>2048||request.tagLinked||request.moveAllowanceSquared!=0))return 0;
  if((request.tagLinked!=0&&request.tagLinked!=1)||!C1MMP14_Vec(request.origin))return 0;
  if(!request.tagLinked&&(!C1MMP14_Vec(request.goal)||!isfinite(request.moveAllowanceSquared)))return 0;
@@ -172,7 +179,14 @@ static int C1PNActorRouteInner(C1PNActorPath*out,C1PNActorRouteResult*result,con
      sight,context,borrow!=NULL,&path.nearestNode,&path.nearestValid,&path.nearestFallback,
      &route.startQueries,&route.start))return 0;
  if(path.nearestNode<0)goto publish;
- if(request.nodeSlot){
+ if(request.pursue){
+  route.targetNode=request.targetNode;route.targetValid=request.targetValid;
+  route.targetFallback=request.targetFallback;
+  if(!C1PNSentientNearest(graph,request.goal,request.normals,request.limits,request.planeCount,
+     sight,context,borrow!=NULL,&route.targetNode,&route.targetValid,&route.targetFallback,
+     &route.goalQueries,&route.goal))return 0;
+  route.goal.node=route.targetNode;
+ }else if(request.nodeSlot){
   const unsigned index=request.nodeSlot-1;
   const unsigned char*record=graph->records+index*116;
   /* 5230F keeps the selected physical endpoint except when the node

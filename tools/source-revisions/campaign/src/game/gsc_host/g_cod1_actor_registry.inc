@@ -154,6 +154,7 @@ typedef struct {
     struct {
         uint64_t receipt;
         int active,attempt,nextPath;
+        int sightPoint,sightLimit; /* +758/+75c, live path visibility scan */
         C1AC14Node candidates[C1AC14_MAX];
         GscEntityRef enemy;
     } combat;

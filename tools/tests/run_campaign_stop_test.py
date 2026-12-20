@@ -346,7 +346,7 @@ static void validateStop(void){
   side.mapPath.category=2;side.mapPath.source=GSC_MAP_REACQUIRE;
   for(int action=200;action<=215;action++){
    side.scriptedController.timer28=action;
-   assert(ActorMapSelectedPath(&side)==(action>=203&&action<=206));
+   assert(ActorMapSelectedPath(&side)==((action>=203&&action<=206)||action==208));
   }
   side.scriptedController.timer28=211;side.defaults.allocation.cell0120=3;
   assert(!ActorMapSelectedPath(&side));
@@ -354,6 +354,9 @@ static void validateStop(void){
   C1PFSetShort((unsigned char*)side.defaults.pathWords,0x380,2);
   assert(ActorMapCombatSearching(&side)&&ActorMapSelectedPath(&side));
   side.defaults.allocation.cell0120=4;assert(!ActorMapSelectedPath(&side));
+  side.scriptedController.timer28=207;assert(ActorMapSelectedPath(&side));
+  side.scriptedController.timer28=208;assert(!ActorMapSelectedPath(&side));
+  side.scriptedController.timer28=211;
   side.mapPath.source=3;side.mapPath.category=1;
   assert(ActorMapCombatMoving(&side)&&ActorMapSelectedPath(&side));
   side.pathGraphReceipt++;assert(!ActorMapSelectedPath(&side));

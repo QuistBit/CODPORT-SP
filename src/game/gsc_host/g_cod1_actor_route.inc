@@ -1,7 +1,9 @@
 #include "../g_cod1_navigation_route.h"
 
 typedef struct {
-    cod1ActorLease_t lease;
+    cod1ActorLease_t lease,target;
+    C1SentientPosition endpoint;
+    uint64_t pursuitGraph;
     cod1ActorRouteGraphInput_t input;
     uint64_t pathReceipt,nearestReceipt;
     uint32_t nearestIndex;
@@ -31,6 +33,7 @@ static int ActorRouteParent(const GscEntityRef*ref,GscEntityRef*out) {
     return 1;
 }
 
+static int ActorEnemyEndpoint(const cod1ActorLease_t*,C1SentientPosition*);
 static int ActorRouteSourceCurrent(const Cod1ActorRoute*c) {
     const cod1ActorRecord_t*actor;
     const cod1SentientRecord_t*sentient;
@@ -42,6 +45,14 @@ static int ActorRouteSourceCurrent(const Cod1ActorRoute*c) {
         return 0;
     actor=cod1Actors+c->lease.actorIndex;
     sentient=cod1Sentients+c->lease.sentientIndex;
+    if(c->input.request.pursue){
+        C1SentientPosition now={0};
+        const C1SentientPosition*p=&c->endpoint;
+        if(!sentient->enemyKnown||!ActorRefEqual(&sentient->enemy,&c->target.entity)||
+           actor->goalGraphReceipt!=c->pursuitGraph||!ActorEnemyEndpoint(&c->target,&now)||
+           now.graph!=p->graph||now.slot!=p->slot||now.valid!=p->valid||now.fallback!=p->fallback||
+           memcmp(now.origin,p->origin,sizeof(now.origin)))return 0;
+    }
     return actor->nativeDataInitialized&&actor->pathPlanning&&
         actor->defaults.cell0774==c->input.path.actor0774&&actor->pathGraphReceipt==c->pathReceipt&&
         sentient->defaults.team==(unsigned)c->input.request.team&&
@@ -244,7 +255,8 @@ static int ActorRouteTrace(void*context,int capsule,const float*a,const float*b,
     return 1;
 }
 
-int G_Cod1ActorRoutePublish(GscSession*session,uint64_t id,const cod1ActorRouteRequest_t*request,
+static int ActorRoutePublish(GscSession*session,uint64_t id,const cod1ActorRouteRequest_t*request,
+    const cod1ActorLease_t*target,
     int(*current)(void*),void*context,C1PNActorRouteResult*out) {
     Cod1ActorRoute call={0};
     cod1ActorPathView_t body;
@@ -266,6 +278,21 @@ int G_Cod1ActorRoutePublish(GscSession*session,uint64_t id,const cod1ActorRouteR
     sentient=cod1Sentients+call.lease.sentientIndex;
     if(actor->pathPlanning||sentient->observation54>2048)
         return 0;
+    if(target){
+        C1PNActorRouteRequest*r=&call.input.request;
+        if(!actor->goalGraphReceipt||value.nodeSlot||call.parent.epoch||!sentient->enemyKnown||
+           target->sentientIndex==call.lease.sentientIndex||!ActorRefEqual(&sentient->enemy,&target->entity)||
+           !ActorEnemyEndpoint(target,&call.endpoint)||memcmp(value.goal,call.endpoint.origin,12))return 0;
+        call.target=*target;
+        call.pursuitGraph=actor->goalGraphReceipt;
+        r->pursue=1;
+        r->targetNode=-1;
+        if(call.endpoint.graph==call.pursuitGraph){
+            r->targetNode=(int)call.endpoint.slot-1;
+            r->targetValid=call.endpoint.valid;
+            r->targetFallback=call.endpoint.fallback;
+        }
+    }
     call.current=current;
     call.context=context;
     call.frame=level.framenum;
@@ -304,6 +331,7 @@ int G_Cod1ActorRoutePublish(GscSession*session,uint64_t id,const cod1ActorRouteR
     }
     actor->pathPlanning=1;
     if(!G_Cod1NodeGraphPlanActorPath(session,id,&call.input,&services,&plan)||
+       (target&&plan.graphReceipt!=call.pursuitGraph)||
        !ActorRouteSourceCurrent(&call)||memcmp(request,&value,sizeof(value))||
        memcmp(actor->defaults.pathWords,call.input.path.words,sizeof(call.input.path.words)))
         goto done;
@@ -321,10 +349,21 @@ int G_Cod1ActorRoutePublish(GscSession*session,uint64_t id,const cod1ActorRouteR
         sentient->observation58=(unsigned char)plan.path.nearestValid;
         sentient->observation59=(unsigned char)plan.path.nearestFallback;
     }
+    if(target&&plan.result.goalQueries){
+        cod1SentientRecord_t*other=cod1Sentients+call.target.sentientIndex;
+        other->nearestGraphReceipt=plan.graphReceipt;
+        other->observation54=(uint32_t)(plan.result.targetNode+1);
+        other->observation58=(unsigned char)plan.result.targetValid;
+        other->observation59=(unsigned char)plan.result.targetFallback;
+    }
     *out=plan.result;
     ok=1;
 done:
     if(ActorLeaseValid(&call.lease))
         actor->pathPlanning=0;
     return ok;
+}
+int G_Cod1ActorRoutePublish(GscSession*session,uint64_t id,const cod1ActorRouteRequest_t*request,
+    int(*current)(void*),void*context,C1PNActorRouteResult*out) {
+    return ActorRoutePublish(session,id,request,NULL,current,context,out);
 }

@@ -208,3 +208,49 @@ static int ActorMapReacquireNodes(C1MapEngagement*c,const cod1ActorLease_t*targe
  *next=205;
  return 1;
 }
+
+#include "../bg_cod1_path_goal.h"
+/* 5AA50. Keep the script goal. Pursue the live enemy through the two
+ * Sentient nearest-node caches, then constrain the route to that goal. */
+static int ActorMapPursue(C1MapEngagement*c,const cod1ActorLease_t*target,int*next){
+ cod1ActorRecord_t*a=c->actor;
+ const cod1SentientRecord_t*t=c->member;
+ const cod1ActorLease_t*l=c->owner;
+ C1MapPathOperation*operation=c->operation;
+ C1PNActorRouteResult result={0};
+ cod1ActorRouteRequest_t request={0};
+ unsigned char*p=(unsigned char*)a->defaults.pathWords;
+ const float*origin=g_entities[l->entity.slot].r.currentOrigin;
+ int outside,keep=1;
+ if(!ActorMapPathOwner(operation)||a->pathPlanning||!ActorLeaseValid(target)||
+    !ActorMapRouteGoal(l,a)||!ActorRefEqual(&target->entity,&t->enemy)||
+    !C1AC14Position(origin)||!C1AC14Position(t->rawGoal.position)||
+    !isfinite(t->defaults.goalradiusSquared)||t->defaults.goalradiusSquared<0)return 0;
+ request.actor=l->entity;request.time=c->now;request.allowTraverse=1;
+ memcpy(request.goal,g_entities[target->entity.slot].r.currentOrigin,12);
+ if(!C1AC14Position(request.goal))return 0;
+ memcpy(&operation->actor,a,sizeof(*a));memcpy(&operation->sentient,t,sizeof(*t));
+ operation->actor.pathPlanning=1;
+ if(!ActorRoutePublish(c->session,c->id,&request,target,ActorMapPathPlanning,operation,&result)||
+    !ActorMapPathOwner(operation)||!ActorMapRouteGoal(l,a)||!ActorLeaseValid(target)||
+    !ActorRefEqual(&target->entity,&t->enemy)||
+    memcmp(request.goal,g_entities[target->entity.slot].r.currentOrigin,12))return 0;
+ outside=!C1MMP14_RangeInner(t->rawGoal.position,t->defaults.goalradiusSquared,request.goal);
+ if(outside){
+  if(!C1PGClip(p,t->rawGoal.position,t->defaults.goalradius,&keep))return 0;
+  if(!keep){
+   if(!C1PFRetire(p,p,origin))return 0;
+   C1PFSetWord(p,0x380,0);a->pathGraphReceipt=0;a->defaults.cell0774=0;
+  }
+ }
+ if(C1PFShort(p,0x380)){
+  if(a->pathGraphReceipt!=a->goalGraphReceipt||!C1PFData(p,origin))return 0;
+  a->combat.sightPoint=C1PFShort(p,0x380)+1;a->combat.sightLimit=-2;
+  *next=207;
+ }else *next=208;
+ if(g_debugMove.integer>1)
+  G_Printf("[combat pursue] owner=%u tick=%d target=%u nodes=%d/%d queries=%u/%u outside=%d keep=%d count=%d next=%d\n",
+    l->entity.slot,c->now,target->entity.slot,t->observation54,result.targetNode+1,
+    result.startQueries,result.goalQueries,outside,keep,C1PFShort(p,0x380),*next);
+ return 1;
+}

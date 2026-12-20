@@ -314,6 +314,7 @@ static void ActorMapCombatTimer(cod1ActorScriptedController_t*m,int now,int acti
 static int ActorMapReacquireFire(C1MapPoseCall*,const cod1ActorLease_t*,int*,char*,size_t);
 static int ActorMapReacquireMove(C1MapEngagement*,const cod1ActorLease_t*,int*);
 static int ActorMapReacquireNodes(C1MapEngagement*,const cod1ActorLease_t*,int*);
+static int ActorMapPursue(C1MapEngagement*,const cod1ActorLease_t*,int*);
 static int ActorMapCombatStep(GscSession*s,uint64_t id,C1MapPathOperation*operation,char*error,size_t cap){
  const cod1ActorLease_t*l=&operation->frame.clock.owner.lease;
  cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
@@ -348,7 +349,7 @@ static int ActorMapCombatStep(GscSession*s,uint64_t id,C1MapPathOperation*operat
  }
  stage=4;
  if(!ActorRefEqual(&a->combat.enemy,&t->enemy)||a->combat.receipt!=a->goalGraphReceipt||
-    !ActorMapOrdinaryStack(a)||(m->timer28!=200&&(m->timer28<202||m->timer28>205)&&
+    !ActorMapOrdinaryStack(a)||(m->timer28!=200&&(m->timer28<202||m->timer28>206)&&
        m->timer28!=211&&m->timer28!=214&&m->timer28!=215)||
     !ActorMapCombatTarget(&c,2000,&enemy,&visible))goto fail;
  /* The route deadline precedes dispatch even after a team-one target
@@ -370,7 +371,7 @@ static int ActorMapCombatStep(GscSession*s,uint64_t id,C1MapPathOperation*operat
  }
  /* 5A670 -> 5A130. Only fresh sight and a clear shot can return a
   * sidestep request to the ordinary exposed combat decision. */
- if((m->timer28>=202&&m->timer28<=205)||m->timer28==211){
+ if((m->timer28>=202&&m->timer28<=206)||m->timer28==211){
   int fire=0;
   stage=8;
   if(!ActorMapSightFraction(a,&enemy,now,a->defaults.allocation.defaultsightlatency,&visible)||
@@ -388,7 +389,10 @@ static int ActorMapCombatStep(GscSession*s,uint64_t id,C1MapPathOperation*operat
    }else{
     int next=0;
     stage=9;
-    if(m->timer28==205){
+    if(m->timer28==206){
+     stage=12;
+     if(!ActorMapPursue(&c,&enemy,&next))goto fail;
+    }else if(m->timer28==205){
      stage=11;
      if(!ActorMapReacquireNodes(&c,&enemy,&next))goto fail;
     }else if(!ActorMapReacquireMove(&c,&enemy,&next))goto fail;
