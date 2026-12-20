@@ -347,6 +347,29 @@ static void validateStop(void){
  src.mapPath.goal++;
  src.pathGraphReceipt=src.goalGraphReceipt;
  assert(!ActorMapCombatStopped(&src)&&!ActorMapSelectedPath(&src));
+ {
+  cod1ActorRecord_t moving=src,mutated;
+  moving.mapPath.category=1;moving.mapPath.source=2;
+  C1PFSetShort((unsigned char*)moving.defaults.pathWords,0x380,4);
+  C1PFSetShort((unsigned char*)moving.defaults.pathWords,0x382,4);
+  assert(ActorMapCombatMoving(&moving)&&ActorMapSelectedPath(&moving));
+  assert(Cod1ActorCriticalBegin(&moving.critical,0)==COD1_CRITICAL_READ_LABEL);
+  assert(ActorMapSelectedPath(&moving));
+  mutated=moving;mutated.scriptedController.timer28=200;assert(!ActorMapSelectedPath(&mutated));
+  mutated=moving;mutated.pathGraphReceipt++;assert(!ActorMapSelectedPath(&mutated));
+  mutated=moving;mutated.mapPath.goal++;assert(!ActorMapSelectedPath(&mutated));
+  mutated=moving;mutated.mapPath.source=GSC_MAP_COMBAT;assert(!ActorMapSelectedPath(&mutated));
+  mutated=moving;mutated.critical.commands[0].state=9;assert(!ActorMapSelectedPath(&mutated));
+  level.time=600;
+  assert(ActorMapConsumeState(&moving,level.time,0)&&ActorMapSelectedPath(&moving));
+  assert(moving.scriptedController.criticalEnteredMs==600&&moving.turretMount.currentTop==1);
+  assert(Cod1ActorCriticalEnd(&moving.critical,0)==COD1_CRITICAL_LEFT);
+  level.time=1100;
+  assert(ActorMapSelectedPath(&moving)&&ActorMapConsumeState(&moving,level.time,0));
+  assert(ActorMapCombatMoving(&moving)&&moving.turretMount.currentTop==0&&
+         C1PFShort((const unsigned char*)moving.defaults.pathWords,0x380)==4);
+  puts("PASS moving combat transitions keep path and action, stale ownership rejected");
+ }
  src.pathGraphReceipt=0;src.defaults.allocation.cell0120=3;
  assert(!ActorMapCombatStopped(&src)&&!ActorMapSelectedPath(&src));
  puts("PASS combat stop requires action 215, mode 4 and retired path");

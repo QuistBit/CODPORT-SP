@@ -23,9 +23,20 @@ static int ActorMapCombatStationary(const cod1ActorRecord_t*a){
    a->defaults.allocation.cell0120==3&&!a->pathGraphReceipt&&
    !C1PFWord((const unsigned char*)a->defaults.pathWords,0x380);
 }
+static int ActorMapCombatMoving(const cod1ActorRecord_t*a){
+ return a->combat.active&&a->scriptedController.timer28==215&&a->mapPath.frame&&
+   a->mapPath.goal&&a->mapPath.goal==a->goal.assignment&&a->mapPath.source>=1&&a->mapPath.source<=3&&
+   a->mapPath.category==1&&!a->mapPath.kind&&a->defaults.allocation.cell0120==4&&
+   a->pathGraphReceipt&&a->pathGraphReceipt==a->goalGraphReceipt&&
+   C1PFShort((const unsigned char*)a->defaults.pathWords,0x380)>0;
+}
+static int ActorMapCombatShape(const cod1ActorRecord_t*a){
+ return ActorMapCombatStationary(a)||ActorMapCombatMoving(a)||ActorMapCombatStopped(a);
+}
 /* PlayTransitionAnimation may enter state 8 during MAIN, after SELECT
  * consumed this frame's queue. At the next closed visit SELECT consumes
- * the real push or pop. No other queue or nested state belongs here. */
+ * the actual queue. A path retained across a combat transition must
+ * still match the active goal, graph and travel action. */
 static int ActorMapOrdinaryStack(const cod1ActorRecord_t*a){
  const int current=a->turretMount.currentTop,planned=a->critical.top;
  const cod1ActorStateCommand_t*command=a->critical.commands;
@@ -33,7 +44,7 @@ static int ActorMapOrdinaryStack(const cod1ActorRecord_t*a){
  if(a->turretMount.currentStack[0]!=base||a->critical.stack[0]!=base||
     (a->combat.active&&(!a->combat.receipt||a->combat.receipt!=a->goalGraphReceipt)))return 0;
  if(!current&&!planned&&!a->critical.command_count)return 1;
- if(!(a->combat.active?(ActorMapCombatStationary(a)||ActorMapCombatStopped(a)):ActorMapStopShape(a))||(unsigned)current>1u||(unsigned)planned>1u||
+ if(!(a->combat.active?ActorMapCombatShape(a):ActorMapStopShape(a))||(unsigned)current>1u||(unsigned)planned>1u||
     (current&&a->turretMount.currentStack[1]!=COD1_CRITICAL_STATE)||
     (planned&&a->critical.stack[1]!=COD1_CRITICAL_STATE))return 0;
  /* Leave followed by Enter before the next visit reduces POP+PUSH
@@ -46,16 +57,9 @@ static int ActorMapOrdinaryStack(const cod1ActorRecord_t*a){
    (planned?(command->operation==2&&command->state==COD1_CRITICAL_STATE):
             (command->operation==3&&!command->state));
 }
-static int ActorMapCombatMoving(const cod1ActorRecord_t*a){
- return a->combat.active&&a->scriptedController.timer28==215&&a->mapPath.frame&&
-   a->mapPath.goal&&a->mapPath.goal==a->goal.assignment&&a->mapPath.source>=1&&a->mapPath.source<=3&&
-   a->mapPath.category==1&&!a->mapPath.kind&&a->defaults.allocation.cell0120==4&&
-   a->pathGraphReceipt&&a->pathGraphReceipt==a->goalGraphReceipt&&
-   C1PFShort((const unsigned char*)a->defaults.pathWords,0x380)>0;
-}
 static int ActorMapSelectedPath(const cod1ActorRecord_t*a){
  if(a->combat.active)return ActorMapOrdinaryStack(a)&&!a->pathPlanning&&
-   a->mapPath.goal==a->goal.assignment&&(ActorMapCombatStationary(a)||ActorMapCombatMoving(a)||ActorMapCombatStopped(a));
+   a->mapPath.goal==a->goal.assignment&&ActorMapCombatShape(a);
  return !a->pathPlanning&&(ActorMapStopped(a)||
    (a->pathGraphReceipt&&a->pathGraphReceipt==a->goalGraphReceipt&&
     C1PFShort((const unsigned char*)a->defaults.pathWords,0x380)>0));
@@ -68,7 +72,7 @@ static int ActorMapRouteDomain(const C1ControllerOperation*o,const cod1ActorReco
   !o->map.queued.selection&&!o->replacing9&&o->before&&a->serial==l->serial&&
   GscMapOrdinarySource(q->locomotion_source)&&q->locomotion_source==a->mapPath.source&&
   q->frame_generation==a->mapPath.frame&&a->mapPath.goal==a->goal.assignment&&
-  a->mapPath.kind==0&&(a->combat.active?(ActorMapCombatStationary(a)||ActorMapCombatMoving(a)||ActorMapCombatStopped(a)):
+  a->mapPath.kind==0&&(a->combat.active?ActorMapCombatShape(a):
    (a->mapPath.source!=GSC_MAP_COMBAT&&(a->mapPath.category==1||a->mapPath.category==7)))&&
   !memcmp(&a->goal,&o->before->goal,sizeof(a->goal))&&ActorMapRouteGoal(l,a)&&
   ActorMapSelectedPath(a)&&
