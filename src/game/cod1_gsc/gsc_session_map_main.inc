@@ -59,6 +59,18 @@ int MapSessionPathCommand(const GscActorAnimationRequest*q,int(*current)(void*),
  if(take)l->initialSetTaken=1;
  return 1;
 }
+/* A combat interrupt runs inside the current animation invocation, before
+ * the next controller visit. Only the consumed command can borrow the
+ * associated session to validate the navigation graph. */
+GscSession*MapSessionInterruptOwner(const GscActorAnimationRequest*q,
+ int(*current)(void*),void*ctx,uint64_t id){
+ SessionMapActorAnimationLease*l=sessionMapValidation;
+ if(!l||!q||q!=&l->q||q->method!=GSC_ACTOR_INTERRUPT_POINT||l->id!=id||
+    !l->borrowed||l->checking||l->taken!=2||!l->initialSetTaken||
+    current!=session_map_validation_current||l->nonce!=(uintptr_t)ctx||
+    q->now_ms!=l->hostNow||!session_map_actor_animation_scope(l))return NULL;
+ return l->s;
+}
 extern int R243MapPathAim(GscRuntime*,const GscActorLookRequest*,
  int(*)(void*),void*,uint64_t,uint64_t,uint64_t,int,uint64_t,GscMapExecutionCertificate);
 int MapSessionPathAim(const GscActorLookRequest*q,int(*current)(void*),void*ctx,

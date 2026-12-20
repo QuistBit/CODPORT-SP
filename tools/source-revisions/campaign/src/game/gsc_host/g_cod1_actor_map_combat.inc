@@ -149,7 +149,7 @@ static int ActorCoverTravel(C1MapEngagement*c,const cod1ActorLease_t*target,
  request.actor=l->entity;request.time=c->now;request.allowTraverse=1;request.nodeSlot=n->index+1;
  memcpy(request.goal,n->position,12);
  if(!G_Cod1ActorRoutePublish(c->session,c->id,&request,ActorMapPathPlanning,operation,&result)||
-    !ActorMapPublishCurrent(&operation->frame)||!ActorMapRouteGoal(l,a)||!ActorLeaseValid(target)||
+    !ActorMapPathOwner(operation)||!ActorMapRouteGoal(l,a)||!ActorLeaseValid(target)||
     !ActorRefEqual(&target->entity,&c->member->enemy))return 0;
  if(g_debugMove.integer>1)
   G_Printf("[combat travel] owner=%u tick=%d node=%u action=%d start=%d end=%d count=%d length=%.2f\n",

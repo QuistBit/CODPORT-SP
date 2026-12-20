@@ -11,12 +11,22 @@ typedef struct {
  GscActorControllerPrefixRun completion;
  cod1ActorRecord_t actor;
  cod1SentientRecord_t sentient;
+ C1ActorMapCommand*interrupt;
+ C1MapSetReview*review;
 } C1MapPathOperation;
+extern GscSession*MapSessionInterruptOwner(const GscActorAnimationRequest*,int(*)(void*),void*,uint64_t);
+static int ActorMapBlendClock(const C1ActorMapCommand*);
+static int ActorMapPathOwner(C1MapPathOperation*c){
+ C1ActorMapCommand*m=c->interrupt;
+ if(!m)return ActorMapPublishCurrent(&c->frame);
+ return c->review&&ActorLeaseValid(&m->lease)&&ActorMapBlendClock(m)&&
+   ActorMapReviewOwner(m,c->review,1)&&MapSessionInterruptOwner(m->q,m->current,m->ctx,m->bank.id)!=NULL;
+}
 
 static int ActorMapPathPlanning(void*ctx){
  C1MapPathOperation*c=ctx;
- const cod1ActorLease_t*l=&c->frame.clock.owner.lease;
- return ActorMapPublishCurrent(&c->frame)&&!cod1NormalRecords[l->actorIndex]&&
+ const cod1ActorLease_t*l=c->interrupt?&c->interrupt->lease:&c->frame.clock.owner.lease;
+ return ActorMapPathOwner(c)&&!cod1NormalRecords[l->actorIndex]&&
   !memcmp(cod1Actors+l->actorIndex,&c->actor,sizeof(c->actor))&&
   !memcmp(cod1Sentients+l->sentientIndex,&c->sentient,sizeof(c->sentient));
 }
@@ -354,6 +364,80 @@ static int ActorMapPathCommandCurrent(C1ActorMapCommand*m,int take){
   (m->lookNodes?
     MapSessionPathAim(m->lookNodes,m->current,m->ctx,c->actorSerial,c->selectionSerial,f->frame,c->currentSource,take,a->mapPath.frame):
     MapSessionPathCommand(m->q,m->current,m->ctx,c->actorSerial,c->selectionSerial,f->frame,c->currentSource,take,a->mapPath.frame));
+}
+/* 5B600 and its 586D0(0) call. A pending push is tested on the
+ * prospective stack. Contact and +770 suppress a new search only if
+ * there is no route. Existing candidates precede the retry clock. */
+enum { C1CI_SKIP, C1CI_CLEAR, C1CI_ATTEMPT };
+static int ActorInterruptAction(int enemy,int top,int count,int hit,int now,int timeout,
+ unsigned remaining,int attempt){
+ if(!enemy||top)return C1CI_SKIP;
+ if(count<=0&&(hit||now<timeout))return C1CI_CLEAR;
+ return remaining||(int32_t)((uint32_t)now-(uint32_t)attempt)>=0?C1CI_ATTEMPT:C1CI_SKIP;
+}
+/* 52940 restores all previously reserved records (+382) and the
+ * final 88 bytes. Do not copy unused records or Actor counters. */
+static int ActorInterruptRestore(unsigned char*path,const unsigned char*saved){
+ const int rows=C1PFShort(saved,0x382);
+ if(rows<0||rows>32||C1PFShort(saved,0x380)<0||C1PFShort(saved,0x380)>rows)return 0;
+ if(C1PFShort(path,0x380)>0)return 1;
+ memcpy(path,saved,28*rows);
+ memcpy(path+0x380,saved+0x380,C1PF_BYTES-0x380);
+ return 1;
+}
+/* Only a failed cover attempt may finish here. A successful claim
+ * needs the physical node transfer and the queued state-1 entry. */
+static int ActorMapCombatInterrupt(C1ActorMapCommand*m){
+ const cod1ActorLease_t*l=&m->lease;
+ cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
+ const cod1SentientRecord_t*t=cod1Sentients+l->sentientIndex;
+ C1MapSetReview review={0};
+ C1MapPathOperation*operation=NULL;
+ C1MapEngagement engagement={l,a,t,m->now,NULL,NULL,m->bank.id};
+ cod1ActorLease_t target;
+ unsigned char*p=(unsigned char*)a->defaults.pathWords,saved[C1PF_BYTES];
+ uint64_t graph=a->pathGraphReceipt;
+ unsigned hit=a->defaults.lifeWords[(0x35c-0x26c)/4];
+ int ok=0,stage=1,count=C1PFShort(p,0x380),action=-1;
+ if(!m->q||!m->current||m->q->method!=GSC_ACTOR_INTERRUPT_POINT||
+    !a->combat.active||!t->enemyKnown||!ActorMapOrdinaryStack(a)||a->pathPlanning||
+    a->turretMount.currentTop||a->turretMount.currentStack[0]!=2||
+    !ActorMapReviewOwner(m,&review,0)||!ActorMapPathCommandCurrent(m,0))goto done;
+ stage=2;
+ if(m->current(m->ctx)!=1||!ActorMapReviewOwner(m,&review,1)||
+    !ActorMapPathCommandCurrent(m,1)||
+    !(engagement.session=MapSessionInterruptOwner(m->q,m->current,m->ctx,m->bank.id)))goto done;
+ action=ActorInterruptAction(t->enemy.epoch!=0,a->critical.top,count,
+   hit<ENTITYNUM_WORLD&&cod1SentientByEntity[hit],m->now,a->mapPath.timeout,
+   a->nativeThreatCount7c8,a->combat.attempt);
+ stage=3;
+ if(action==C1CI_SKIP){ok=1;goto done;}
+ if(!ActorContactCurrent(hit,&a->contacts.hit)||!ActorRefEqual(&a->combat.enemy,&t->enemy)||
+    !SentientLeaseForEntity(&t->enemy,&target)||target.sentientIndex==l->sentientIndex||
+    (count>0?graph!=a->goalGraphReceipt:graph!=0))goto done;
+ if(action==C1CI_CLEAR){a->nativeThreatCount7c8=0;ok=1;goto done;}
+ stage=4;
+ memcpy(saved,p,sizeof(saved));
+ if(count<0||C1PFShort(saved,0x382)>32||count>C1PFShort(saved,0x382))goto done;
+ operation=calloc(1,sizeof(*operation));
+ if(!operation)goto done;
+ operation->interrupt=m;operation->review=&review;
+ engagement.operation=operation;
+ stage=5;
+ if(!ActorMapPathOwner(operation)||!ActorMapCoverAttempt(&engagement,&target,1))goto done;
+ stage=6;
+ if(!ActorMapPathOwner(operation)||!ActorLeaseValid(&target)||
+    !ActorRefEqual(&t->enemy,&target.entity)||!ActorMapRouteGoal(l,a))goto done;
+ if(C1PFShort(p,0x380)<=0){
+  if(!ActorInterruptRestore(p,saved))goto done;
+  a->pathGraphReceipt=graph;
+ }
+ ok=1;
+done:
+ if(!ok||g_debugMove.integer>1)
+  G_Printf("[combat interrupt] owner=%u tick=%d stage=%d action=%d path=%d/%d remaining=%u ok=%d\n",
+   l->entity.slot,m->now,stage,action,count,C1PFShort(p,0x380),a->nativeThreatCount7c8,ok);
+ free(operation);return ok;
 }
 /* Independent gaze threads blend the direct children of facial.
  * These are single-frame poses or the neutral expression parent. They own no movement MAIN. The VM, Session and receiver
