@@ -61,6 +61,37 @@ static int GscMapClockRefuse(const C1MCRequest*q,const char*phase,char*error,siz
                            phase,q->now,q->slot);
     return 0;
 }
+/* Phase 3 can yield after a note. While the scheduler runs its current
+ * bucket every still prepared row belongs to this same map generation.
+ * Command validation must finish before the loop resumes its partial. */
+static const C1MCCursor *gscMapClockBucket;
+int G_Cod1GscMapPathPartial(const cod1ActorLease_t*l,uint64_t identity,uint64_t frame){
+ const C1MCCursor*w=gscMapClockBucket;
+ const C1MCRequest*q;
+ const C1MCBinding*b=&gscMapClockBinding;
+ GscMapExecutionCertificate map={G_Cod1EntityMapEpoch(),GscCampaignProgramCurrent};
+ C1MCResources resources=G_Cod1ActorMapClockResources();
+ unsigned i;
+ if(!l||!identity||!frame||w!=&gscFrameCursor.mapClock||gscMapClockCall||
+    w->next>=w->count||w->count>COD1_ACTOR_CAPACITY||gscFrameCursor.stage!=GSC_FRAME_NATIVE||
+    gscFrameCursor.sessionId!=gscTestId||gscTestCompleted||level.restarted||level.spawning)return 0;
+ q=&w->q;
+ if(q->stage!=C1MC_STEP||q->generation!=frame||q->now!=level.time||
+    q->gameFrame!=level.framenum||q->previous!=level.previousTime||
+    memcmp(&q->expected,w->owners+w->next,sizeof(q->expected))||
+    memcmp(&resources,&b->resources,sizeof(resources))||memcmp(b,&q->binding,sizeof(*b))||
+    b->bank.epoch!=gscVehicleBankEpoch||!GscMapReceiverScope(&b->bank,map))return 0;
+ for(i=w->next;i<w->count;i++)
+  if(w->owners[i].identity==identity&&!memcmp(l,&w->owners[i].lease,sizeof(*l)))return 1;
+ return 0;
+}
+static int GscMapRunCurrentBucket(GscVehicleSessionFrame*c,const C1MCCursor*w,char*error,size_t cap){
+ int ok;
+ if(gscMapClockBucket)return 0;
+ gscMapClockBucket=w;
+ ok=GscProfilePhase53(c->session,c->id,c->generation,0,NULL,error,cap,GSC53_CURRENT);
+ gscMapClockBucket=NULL;return ok;
+}
 static int GscMapClockAdvance(GscVehicleSessionFrame*c,int (*expired)(void),char*error,size_t cap){
     C1MCCursor*work=&gscFrameCursor.mapClock;
     C1MCRequest*q=&work->q;
@@ -94,7 +125,7 @@ static int GscMapClockAdvance(GscVehicleSessionFrame*c,int (*expired)(void),char
         /* Only the current VM can supply a nested diagnostic here.
          * Never reuse an earlier caller message or overwrite the VM's. */
         if(error&&cap)error[0]=0;
-        if(GscProfilePhase53(c->session,c->id,c->generation,0,NULL,error,cap,GSC53_CURRENT)!=1){
+        if(GscMapRunCurrentBucket(c,work,error,cap)!=1){
             if(error&&cap&&error[0])return 0;
             return GscMapClockRefuse(q,"current VM",error,cap);
         }

@@ -1,6 +1,21 @@
 /* A clock that was suppressed in pass three was never completed. Do not
  * present it as a valid state transition, even if its flag has since changed. */
 extern int FoleyPrivateQueuedController(const GscEntityRef*,int,uint64_t,uint64_t*);
+/* A returned state-9 record no longer participates in prefix dispatch.
+ * A running ordinary MAIN still owns its animation clock on later frames. */
+static int ActorMapRunningPath(const C1MCPrepared*row,uint64_t frame){
+ const unsigned i=row->lease.actorIndex;
+ const cod1ActorRecord_t*a=cod1Actors+i;
+ const cod1ActorScriptedController_t*c=&a->scriptedController;
+ if(!a->mapPath.frame||!c->selectionSerial||c->currentSource<1||c->currentSource>3)return 0;
+ if(a->scriptedAux.prefix==FRESH_PREFIX_QUEUE_COMMITTED)return 0;
+ return ActorMapFaceBound(i)&&c->currentSource==a->mapPath.source&&
+  c->lastSelectionFrame==a->mapPath.frame&&c->lastSelectionFrame<frame&&
+  c->nativeClass268==a->mapPath.kind&&!c->resumed4&&a->mapPath.goal==a->goal.assignment&&
+  ActorLocomotionControllerCurrent(a,row->lease.serial)&&ActorMapRouteGoal(&row->lease,a)&&
+  a->pathGraphReceipt==a->goalGraphReceipt&&!a->pathPlanning&&
+  C1PFShort((const unsigned char*)a->defaults.pathWords,0x380)>0?2:-1;
+}
 int G_Cod1MapControllerReady(const C1MCPrepared*row,int now,uint64_t generation){
  cod1ActorLease_t actual;
  uint64_t serial=0;
@@ -18,6 +33,8 @@ int G_Cod1MapControllerReady(const C1MCPrepared*row,int now,uint64_t generation)
     f->tick!=now||f->frame!=generation||f->open||f->count||f->nextNote||f->poisoned||
     memcmp(&f->lease,&row->lease,sizeof(f->lease)))return -1;
  if(!f->done)return 0;
+ ready=ActorMapRunningPath(row,generation);
+ if(ready)return ready;
  ready=FoleyPrivateQueuedController(&row->lease.entity,now,generation,&serial);
  if(ready<0&&g_debugMove.integer){
   const cod1ActorRecord_t*a=cod1Actors+i;

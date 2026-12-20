@@ -34,7 +34,7 @@ static int GscMapControllerFrames(int now,int(*expired)(void),char*error,size_t 
   const C1MCPrepared row=c->owners[cursor];
   int ready=G_Cod1MapControllerReady(&row,now,c->q.generation);
   if(ready<0)return 0;
-  if(ready){
+  if(ready==1){
    GscActorControllerPrefixRun run={0};
    if(!gsc_session_r243_controller_prefix(gscTestSession,gscTestId,&row.lease.entity,row.lease.serial,
           c->q.generation,&run,error,cap)||!GscMapControllerFrameCurrent(c)||
@@ -46,6 +46,8 @@ static int GscMapControllerFrames(int now,int(*expired)(void),char*error,size_t 
    if(!run.record_present&&(!G_Cod1MapActorRoute(gscTestSession,gscTestId,&c->q,c->owners+cursor,&run,error,cap)||
        !GscMapControllerFrameCurrent(c)||c->controller!=cursor||cursor>=c->count||
        memcmp(&row,c->owners+cursor,sizeof(row))))return 0;
+  }
+  if(ready){
    if(!G_Cod1MapActorPublish(&c->q,c->owners+cursor)){
     G_Printf("[map pose] refused slot=%u tick=%d\n",row.lease.entity.slot,now);return 0;
    }
