@@ -1264,6 +1264,19 @@ qboolean G_CheckForExistingModelInfo( gclient_t *cl, char *modelName, animModelI
 	return qfalse;
 }
 
+/* GAME 14840. The campaign sets the player's maximum once on connect.
+ * Snapshot stats are signed shorts. Userinfo updates preserve this value. */
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+extern vmCvar_t g_player_maxhealth;
+static int Cod1ConnectHealth( gclient_t *client, float value ) {
+	double rounded = (double)value + 0.5;
+	if ( !( rounded >= 1.0 && rounded < 32768.0 ) ) return 0;
+	client->pers.maxHealth = (int)rounded;
+	client->ps.stats[STAT_MAX_HEALTH] = client->pers.maxHealth;
+	return 1;
+}
+#endif
+
 /* The CoD SP local body is independent of the archived RTCW model cvar. */
 static qboolean G_Cod1LocalPlayerBody( int clientNum ) {
 	return clientNum == 0 && g_gametype.integer == GT_SINGLE_PLAYER &&
@@ -1498,12 +1511,17 @@ void ClientUserinfoChanged( int clientNum ) {
 		}
 	}
 
-	// set max health
-	client->pers.maxHealth = atoi( Info_ValueForKey( userinfo, "handicap" ) );
-	if ( client->pers.maxHealth < 1 || client->pers.maxHealth > 100 ) {
-		client->pers.maxHealth = 100;
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+	if ( !G_Cod1LocalPlayerBody( clientNum ) )
+#endif
+	{
+		// set max health
+		client->pers.maxHealth = atoi( Info_ValueForKey( userinfo, "handicap" ) );
+		if ( client->pers.maxHealth < 1 || client->pers.maxHealth > 100 ) {
+			client->pers.maxHealth = 100;
+		}
+		client->ps.stats[STAT_MAX_HEALTH] = client->pers.maxHealth;
 	}
-	client->ps.stats[STAT_MAX_HEALTH] = client->pers.maxHealth;
 
 	// set model
 	if ( G_Cod1LocalPlayerBody( clientNum ) ) {
@@ -1653,6 +1671,10 @@ char *ClientConnect( int clientNum, qboolean firstTime, qboolean isBot ) {
 
 	client->pers.connected = CON_CONNECTING;
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+	if ( !isBot && G_Cod1LocalPlayerBody(clientNum) &&
+	     !Cod1ConnectHealth( client, g_player_maxhealth.value ) ) {
+		return "Invalid g_player_maxhealth for campaign snapshot";
+	}
 	if ( !isBot && G_Cod1LocalPlayerBody(clientNum) && !Cod1PlayerLifeConnect(ent) ) {
 		G_Error("CoD SP player allocation refused at connect");
 		return "Player allocation failed";
