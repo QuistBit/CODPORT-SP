@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0687](../optimization/native-game-runtime/evidence/iteration-0685/README.md)** Подключить чтение тегов текущего DObj к GSC и проверить продолжение дочерней ветки боевого MAIN. Проверить поиск хода к физическому узлу и учёт других противников на пути.
+
 **[E0686](../optimization/native-game-runtime/evidence/iteration-0684/README.md)** Проверить выбор состояния 4 при наличии действующего пути и видимого врага. Сохранить приоритеты GSC, выбор цели и реальные проверки видимости.
 
 **[E0685](../optimization/native-game-runtime/evidence/iteration-0683/README.md)** Определить границу выхода из пути и состояние покоя. Проверить доставку следующего setgoalnode без потери MAIN и статуса наблюдения.

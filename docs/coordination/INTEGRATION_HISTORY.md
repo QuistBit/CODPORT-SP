@@ -1,5 +1,7 @@
 # История интеграции
 
+**[E0687](../optimization/native-game-runtime/evidence/iteration-0685/README.md)** После обнаружения игрока состояние 4 передало управление состоянию 2. Сохранены потоки, запущенные до возврата combat::main. Проверка выстрела дошла до запроса tag_flash.
+
 **[E0686](../optimization/native-game-runtime/evidence/iteration-0684/README.md)** Противник завершил первую пробежку, принял следующий setgoalnode и выбрал видимого игрока. Реакция после обнаружения ещё открыта.
 
 **[E0685](../optimization/native-game-runtime/evidence/iteration-0683/README.md)** После поворота NPC прошёл путь из семи точек, сменил бег на шаг и физически достиг узла. Завершение пути ещё открыто.

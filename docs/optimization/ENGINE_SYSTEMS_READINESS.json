@@ -146,11 +146,11 @@
     "period": 10,
     "source": "../deferred-research/readiness.py"
   },
-  "iteration": 684,
-  "experiment": "E0686",
-  "development_count": 620,
+  "iteration": 685,
+  "experiment": "E0687",
+  "development_count": 621,
   "inventory_complete": false,
-  "src_tree": "0dfafed45cfdd8f7c3ef503ad3bc042d0f8080a9",
+  "src_tree": "484ba28a37b8f604c7b1aee38272be31fdd757d1",
   "evidence": {
     "exe": "native-game-runtime/EXECUTABLE_STATUS.md",
     "E0607": "native-game-runtime/evidence/iteration-0605/README.md",
@@ -369,7 +369,8 @@
     "E0683": "native-game-runtime/evidence/iteration-0681/README.md",
     "E0684": "native-game-runtime/evidence/iteration-0682/README.md",
     "E0685": "native-game-runtime/evidence/iteration-0683/README.md",
-    "E0686": "native-game-runtime/evidence/iteration-0684/README.md"
+    "E0686": "native-game-runtime/evidence/iteration-0684/README.md",
+    "E0687": "native-game-runtime/evidence/iteration-0685/README.md"
   },
   "groups": {
     "server": {
@@ -1676,7 +1677,8 @@
         "E0683",
         "E0684",
         "E0685",
-        "E0686"
+        "E0686",
+        "E0687"
       ],
       "gates": {
         "F": "++--",
@@ -1716,7 +1718,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 684,
+      "last_review": 685,
       "scores": {
         "F": 50,
         "A": 50,
@@ -1874,7 +1876,8 @@
         "E0683",
         "E0684",
         "E0685",
-        "E0686"
+        "E0686",
+        "E0687"
       ],
       "gates": {
         "F": "++--",
@@ -1921,7 +1924,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 684,
+      "last_review": 685,
       "scores": {
         "F": 50,
         "A": 25,
@@ -2640,7 +2643,8 @@
         "E0683",
         "E0684",
         "E0685",
-        "E0686"
+        "E0686",
+        "E0687"
       ],
       "gates": {
         "F": "++--",
@@ -2682,7 +2686,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 684,
+      "last_review": 685,
       "scores": {
         "F": 50,
         "A": 25,
@@ -3201,7 +3205,7 @@
         "game",
         "bootstrap"
       ],
-      "implemented": "Обработаны размещённые и динамические актёры. Проверены выдача записи и возврат из INIT. E0685. После поворота NPC прошёл путь из семи точек, сменил бег на шаг и физически достиг узла. Завершение пути ещё открыто. E0686. Противник завершил первую пробежку, принял следующий setgoalnode и выбрал видимого игрока. Реакция после обнаружения ещё открыта.",
+      "implemented": "Обработаны размещённые и динамические актёры. Проверены выдача записи и возврат из INIT. E0685. После поворота NPC прошёл путь из семи точек, сменил бег на шаг и физически достиг узла. Завершение пути ещё открыто. E0686. Противник завершил первую пробежку, принял следующий setgoalnode и выбрал видимого игрока. Реакция после обнаружения ещё открыта. E0687. После обнаружения игрока состояние 4 передало управление состоянию 2. Сохранены потоки, запущенные до возврата combat::main. Проверка выстрела дошла до запроса tag_flash.",
       "remaining": "Обобщить все профили спавнеров, наследование, повторную выдачу и удаление.",
       "blockers": "Начальная постановка 178 проходит. Следующий выбор с назначенной целью требует штатного завершения сценарной анимации и передачи в Think.",
       "sources": [
@@ -3256,7 +3260,8 @@
         "E0683",
         "E0684",
         "E0685",
-        "E0686"
+        "E0686",
+        "E0687"
       ],
       "gates": {
         "F": "++--",
@@ -3304,7 +3309,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 684,
+      "last_review": 685,
       "scores": {
         "F": 50,
         "A": 50,
@@ -3475,7 +3480,8 @@
         "E0683",
         "E0684",
         "E0685",
-        "E0686"
+        "E0686",
+        "E0687"
       ],
       "gates": {
         "F": "+---",
@@ -3521,7 +3527,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 684,
+      "last_review": 685,
       "scores": {
         "F": 20,
         "A": 25,
@@ -4676,7 +4682,8 @@
         "E0683",
         "E0684",
         "E0685",
-        "E0686"
+        "E0686",
+        "E0687"
       ],
       "gates": {
         "F": "++--",
@@ -4735,7 +4742,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 684,
+      "last_review": 685,
       "scores": {
         "F": 50,
         "A": 50,
@@ -4796,7 +4803,8 @@
         "E0683",
         "E0684",
         "E0685",
-        "E0686"
+        "E0686",
+        "E0687"
       ],
       "gates": {
         "F": "++--",
@@ -4842,7 +4850,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 684,
+      "last_review": 685,
       "scores": {
         "F": 50,
         "A": 50,
@@ -5206,7 +5214,8 @@
         "E0683",
         "E0684",
         "E0685",
-        "E0686"
+        "E0686",
+        "E0687"
       ],
       "gates": {
         "F": "++--",
@@ -5258,7 +5267,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 684,
+      "last_review": 685,
       "scores": {
         "F": 50,
         "A": 50,
@@ -5505,7 +5514,8 @@
         "E0683",
         "E0684",
         "E0685",
-        "E0686"
+        "E0686",
+        "E0687"
       ],
       "gates": {
         "F": "++--",
@@ -5558,7 +5568,7 @@
         ]
       },
       "last_assessment": 633,
-      "last_review": 684,
+      "last_review": 685,
       "scores": {
         "F": 50,
         "A": 50,
@@ -11084,6 +11094,23 @@
         "abi"
       ],
       "reason": "Противник завершил первую пробежку, принял следующий setgoalnode и выбрал видимого игрока. Реакция после обнаружения ещё открыта. Оценки сохранены.",
+      "changes": {}
+    },
+    {
+      "iteration": 685,
+      "experiment": "E0687",
+      "affected": [
+        "actor",
+        "think",
+        "scripted",
+        "vm",
+        "scheduler",
+        "xanim",
+        "game",
+        "cgame",
+        "abi"
+      ],
+      "reason": "После обнаружения игрока состояние 4 передало управление состоянию 2. Сохранены потоки, запущенные до возврата combat::main. Проверка выстрела дошла до запроса tag_flash. Оценки сохранены.",
       "changes": {}
     }
   ],
