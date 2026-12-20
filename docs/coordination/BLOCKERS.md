@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0688](../optimization/native-game-runtime/evidence/iteration-0686/README.md)** SetAimAnims в aim.gsc отклоняет каталог карты после смены стойки. Для пригодного укрытия требуется занятие физического узла.
+
 **[E0687](../optimization/native-game-runtime/evidence/iteration-0685/README.md)** Для открытой позиции не читается tag_flash в canShootEnemyFrom. При подходящем угле следующий этап требует построения маршрута к физическому узлу и занятия укрытия.
 
 **[E0686](../optimization/native-game-runtime/evidence/iteration-0684/README.md)** На втором маршруте после выбора игрока текущий обработчик пути отказывает. В route36 это произошло в 34900 мс. До выстрела проверка не дошла.
