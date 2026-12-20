@@ -96,3 +96,45 @@ int R243MapPathCommand(GscRuntime*r,const GscActorAnimationRequest*q,
  module=find_module(r->program,source==1?"animscripts/stop":source==2?"animscripts/run":"animscripts/walk");
  return module>=0&&c->runningFunction==find_func(r->program,module,"main");
 }
+
+/* The movement controller can be asleep while a thread started by it
+ * wakes in the current VM bucket. Find the retained root by its serial
+ * and allocation, never by module name, owner slot or task address alone. */
+int R243MapPathResume(GscRuntime*r,const GscActorAnimationRequest*q,
+ int(*current)(void*),void*ctx,uint64_t serial,uint64_t selection,uint64_t frame,
+ int source,uint64_t selected,GscMapExecutionCertificate map){
+ const MapValidationInput*m=mapValidationInput;
+ const R243ControllerMainOwner*owner=NULL;
+ const Task*t,*root;
+ unsigned i;
+ if(!r||!q||!serial||!selection||!selected||selected>=frame||source<1||source>3||
+    !m||!m->lease||m->request!=q||m->current!=current||m->context!=ctx||
+    m->lease->runtime!=r||!actor_animation_scope(m->lease)||m->lease->checking||
+    !r->map_actor_animations_enabled||!r->r243_select_with_cleanup||!r->entity_method_busy||
+    !r->r243_controller_enabled||r->r243_controller_busy||r->r243_controller_capture||
+    r->r243_actor_script_scope||r->r243_source_step_active||!r->advancing||!r->started||
+    !r->r237_frame_open||r->r237_frame_generation!=frame||r->r237_frame_target_ms!=r->now_ms||
+    r->execution_budget!=&r->r237_frame_budget||!r237_owner_current(r,r->r237_frame_time_root)||
+    r237_bucket(r)<r->r243_previous_host_ms||r237_bucket(r)>r->now_ms||
+    !(t=r->executing_task)||!task_member(r,t)||!t->serial||!t->map_path_main||
+    t->status!=TASK_READY||t->context_retired||t->initial_self.kind!=V_ENTITY||
+    !state_ref_equal(&q->entity,&t->initial_self.entity)||q->now_ms!=r->now_ms||
+    q->runtime_identity!=r->array_token||q->catalog_identity!=r->animation_namespace.identity)return 0;
+ for(i=0;i<32;++i){
+  const R243ControllerMainOwner*p=r->r243_controller_main+i;
+  if(!p->used||!state_ref_equal(&q->entity,&p->entity))continue;
+  if(owner)return 0;
+  owner=p;
+ }
+ if(!owner||owner->initial_stop||owner->ordinary_source!=source||owner->actor_serial!=serial||
+    owner->selection!=selection||owner->runtime!=q->runtime_identity||!owner->receipt||
+    owner->last_frame!=selected||owner->task_serial!=t->map_path_main||
+    !map.receipt||!map.current||memcmp(&map,&owner->map,sizeof(map))||
+    !owner->certificate.current||owner->certificate.serial!=serial||
+    !state_ref_equal(&owner->certificate.owner,&q->entity)||!(root=owner->task)||
+    !task_member(r,root)||root->serial!=owner->task_serial||root->map_path_main!=root->serial||
+    root->retained_owner_refs!=1||root->context_retired||root->status==TASK_DEAD||
+    memcmp(&owner->map,&root->map_certificate,sizeof(map))||
+    memcmp(&owner->certificate,&root->certificate,sizeof(root->certificate)))return 0;
+ return t==root||(!t->retained_owner_refs&&r243_map_path_child(root,t)==root->serial);
+}

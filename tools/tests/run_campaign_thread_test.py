@@ -23,7 +23,33 @@ typedef struct {
  struct {uint64_t serial;Ref owner;int(*current)(void);} certificate;
  struct {uint64_t receipt;int(*current)(void);} map_certificate;
 } Task;
-typedef struct { Task *executing_task; unsigned r243_thread_start_depth; Task *actors[3]; } GscRuntime;
+typedef struct { uint64_t receipt; int(*current)(void); } GscMapExecutionCertificate;
+typedef struct { uint64_t serial;Ref owner;int(*current)(void); } GscEntityExecutionCertificate;
+typedef struct {
+ int used,initial_stop,ordinary_source;
+ Ref entity;uint64_t actor_serial,runtime,selection,receipt,task_serial,last_frame;
+ Task*task;GscEntityExecutionCertificate certificate;GscMapExecutionCertificate map;
+} R243ControllerMainOwner;
+typedef struct {
+ Task *executing_task; unsigned r243_thread_start_depth; Task *actors[3];
+ int map_actor_animations_enabled,r243_select_with_cleanup,entity_method_busy,r243_controller_enabled;
+ int r243_controller_busy,r243_controller_capture,r243_actor_script_scope,r243_source_step_active;
+ int advancing,started,r237_frame_open,r237_frame_target_ms,now_ms,r243_previous_host_ms;
+ int *execution_budget,r237_frame_budget,bucket;
+ uint64_t r237_frame_generation,r237_frame_time_root,array_token;
+ struct {uint64_t identity;} animation_namespace;
+ R243ControllerMainOwner r243_controller_main[32];
+} GscRuntime;
+typedef struct { Ref entity;int now_ms;uint64_t runtime_identity,catalog_identity; } GscActorAnimationRequest;
+typedef struct { GscRuntime*runtime; int checking; } TestLease;
+typedef struct {
+ TestLease*lease;const GscActorAnimationRequest*request;int(*current)(void*);void*context;
+} MapValidationInput;
+static MapValidationInput*mapValidationInput;
+static int actor_animation_scope(const TestLease*l){return l&&l->runtime!=NULL;}
+static int r237_owner_current(GscRuntime*r,uint64_t stamp){return r&&stamp==5;}
+static int r237_bucket(GscRuntime*r){return r->bucket;}
+static int lease_probe(void*p){return p!=NULL;}
 static int valid(void){return 1;}
 /* Keep a distinct target even with MSVC identical COMDAT folding. */
 static int other(void){return 0;}
@@ -33,6 +59,53 @@ static int task_member(GscRuntime*r,const Task*t){
 }
 /* checks */
 static int mutations;
+static void resumed(Task parent,Task child){
+ GscRuntime r={0};
+ R243ControllerMainOwner*o=r.r243_controller_main+2;
+ GscActorAnimationRequest q={child.initial_self.entity,23800,7,9},alias=q;
+ TestLease l={&r,0};
+ MapValidationInput m={&l,&q,lease_probe,&q};
+ GscMapExecutionCertificate map;
+ int before=mutations;
+ r.actors[0]=&parent;r.actors[1]=r.executing_task=&child;
+ r.map_actor_animations_enabled=r.r243_select_with_cleanup=r.entity_method_busy=r.r243_controller_enabled=1;
+ r.advancing=r.started=r.r237_frame_open=1;r.r237_frame_generation=476;
+ r.r237_frame_target_ms=r.now_ms=23800;r.r243_previous_host_ms=r.bucket=23750;
+ r.r237_frame_time_root=5;r.execution_budget=&r.r237_frame_budget;r.array_token=7;
+ r.animation_namespace.identity=9;
+ parent.retained_owner_refs=1;parent.host_entry_pins=0;parent.status=TASK_SLEEP;
+ child.host_entry_pins=0;
+ o->used=1;o->ordinary_source=2;o->entity=q.entity;o->actor_serial=9;o->runtime=7;
+ o->selection=4;o->receipt=44;o->task=&parent;o->task_serial=parent.serial;o->last_frame=472;
+ memcpy(&o->certificate,&parent.certificate,sizeof(o->certificate));
+ memcpy(&o->map,&parent.map_certificate,sizeof(o->map));map=o->map;
+ mapValidationInput=&m;
+#define CALL (R243MapPathResume(&r,&q,lease_probe,&q,9,4,476,2,472,map))
+#define REJECT(x,val) do{ \
+ unsigned char saved[sizeof(x)];memcpy(saved,&(x),sizeof(x));(x)=(val);++mutations; \
+ assert(!CALL);memcpy(&(x),saved,sizeof(x));assert(CALL); \
+}while(0)
+ assert(CALL);
+ REJECT(o->used,0);REJECT(o->initial_stop,1);REJECT(o->ordinary_source,1);
+ REJECT(o->actor_serial,8);REJECT(o->runtime,6);REJECT(o->selection,5);
+ REJECT(o->receipt,0);REJECT(o->task_serial,4);REJECT(o->last_frame,471);
+ REJECT(parent.serial,12);REJECT(parent.retained_owner_refs,0);REJECT(parent.status,TASK_DEAD);
+ REJECT(parent.context_retired,1);REJECT(child.context_retired,1);REJECT(child.status,TASK_EVENT);
+ REJECT(child.retained_owner_refs,1);REJECT(child.map_path_main,0);REJECT(child.initial_self.entity.slot,14);
+ REJECT(child.certificate.serial,13);REJECT(child.map_certificate.current,other);REJECT(map.receipt,7);
+ REJECT(q.entity.generation,9);REJECT(q.now_ms,23750);REJECT(q.catalog_identity,10);REJECT(q.runtime_identity,0);
+ REJECT(m.request,&alias);REJECT(m.context,&alias);REJECT(m.lease,NULL);REJECT(l.checking,1);
+ REJECT(r.r237_frame_generation,477);REJECT(r.r237_frame_open,0);REJECT(r.bucket,23749);REJECT(r.bucket,23801);
+ REJECT(r.execution_budget,NULL);REJECT(r.r243_controller_capture,1);REJECT(r.r243_source_step_active,1);
+ REJECT(r.actors[1],NULL);REJECT(r.actors[0],NULL);REJECT(r.r237_frame_time_root,6);
+ r.r243_controller_main[4]=*o;assert(!CALL);
+ r.r243_controller_main[4].used=0;
+ parent.status=TASK_READY;r.executing_task=&parent;assert(CALL);
+ printf("PASS resumed child, root, duplicate owner and %d mutations\n",mutations-before);
+ mapValidationInput=NULL;
+#undef CALL
+#undef REJECT
+}
 #define CHANGE(x,val) do{ \
  unsigned char saved[sizeof(x)];memcpy(saved,&(x),sizeof(x));(x)=(val);++mutations; \
  assert(!r243_map_path_executing(&r,&root));memcpy(&(x),saved,sizeof(x)); \
@@ -56,6 +129,7 @@ int main(void){
  r.r243_thread_start_depth=1;root.host_entry_pins=2;
  r.actors[1]=r.executing_task=&child;
  assert(r243_map_path_executing(&r,&root));
+ resumed(root,child);
  CHANGE(root.host_entry_pins,1);CHANGE(root.status,TASK_SLEEP);CHANGE(root.status,TASK_DEAD);
  CHANGE(root.context_retired,1);CHANGE(root.initial_self.kind,1);CHANGE(root.map_path_main,4);
  CHANGE(root.map_certificate.receipt,0);CHANGE(root.map_certificate.current,other);
@@ -96,7 +170,8 @@ def main():
     args = parser.parse_args()
     binding = read_function(CAMPAIGN / "gsc_vm_r243_thread_start.inc", "static uint64_t r243_map_path_child(")
     running = read_function(ROOT / "src/game/cod1_gsc/gsc_vm_map_main.inc", "static int r243_map_path_executing(")
-    fixture = FIXTURE.replace("/* checks */", binding + "\n" + running)
+    resumed = read_function(ROOT / "src/game/cod1_gsc/gsc_vm_map_main.inc", "int R243MapPathResume(")
+    fixture = FIXTURE.replace("/* checks */", "\n".join((binding, running, resumed)))
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)

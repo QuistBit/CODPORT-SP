@@ -31,20 +31,31 @@ GscActorCatalogView MapSessionControllerStart(GscSession*s,uint64_t id,uint64_t 
 }
 extern int R243MapPathCommand(GscRuntime*,const GscActorAnimationRequest*,
  int(*)(void*),void*,uint64_t,uint64_t,uint64_t,int);
+extern int R243MapPathResume(GscRuntime*,const GscActorAnimationRequest*,
+ int(*)(void*),void*,uint64_t,uint64_t,uint64_t,int,uint64_t,GscMapExecutionCertificate);
 int MapSessionPathCommand(const GscActorAnimationRequest*q,int(*current)(void*),void*ctx,
- uint64_t serial,uint64_t selection,uint64_t frame,int source,int take){
+ uint64_t serial,uint64_t selection,uint64_t frame,int source,int take,uint64_t selected){
  SessionMapActorAnimationLease*l=sessionMapValidation;
  const SessionMapControllerCall*c=sessionMapControllerCall;
- if(!c||!l||!q||q!=&l->q||!l->borrowed||l->taken!=2||l->checking||l->initialSetTaken||
+ if(!l||!q||q!=&l->q||!l->borrowed||l->taken!=2||l->checking||l->initialSetTaken||
     (take!=0&&take!=1)||current!=session_map_validation_current||l->nonce!=(uintptr_t)ctx||
-    !session_map_actor_animation_scope(l)||l->s!=c->s||l->r!=c->r||l->id!=c->id||
-    l->hostNow!=c->hostNow||l->origin!=c->origin||q->now_ms!=c->hostNow||
-    c->generation!=frame||c->serial!=serial||memcmp(&q->entity,&c->owner,sizeof(c->owner))||
-    c->key.runtime!=q->runtime_identity||c->key.catalog!=q->catalog_identity||
+    !session_map_actor_animation_scope(l)||q->now_ms!=l->hostNow||
     (q->method==GSC_ACTOR_ANIMATION_FLAGGED_ALL&&
      (sessionMapCommandActive!=l||!l->s->map_flagged_all_enabled||!l->s->actor_animation_end_enabled||
-      !R243MapPathFlagged(l->borrowed,l->current,l->context)))||
-    !R243MapPathCommand(c->r,l->borrowed,l->current,l->context,serial,selection,frame,source))return 0;
+      !R243MapPathFlagged(l->borrowed,l->current,l->context))))return 0;
+ if(c){
+  if(selected!=frame||l->s!=c->s||l->r!=c->r||l->id!=c->id||l->hostNow!=c->hostNow||
+     l->origin!=c->origin||c->generation!=frame||c->serial!=serial||
+     memcmp(&q->entity,&c->owner,sizeof(c->owner))||
+     c->key.runtime!=q->runtime_identity||c->key.catalog!=q->catalog_identity||
+     !R243MapPathCommand(c->r,l->borrowed,l->current,l->context,serial,selection,frame,source))return 0;
+ }else{
+  GscSession*s=l->s;
+  if(!s->r243_controller_enabled||!s->r237_frame_buckets_enabled||!s->actor_construct_complete||
+     !s->actor_cache_ready||!s->script_roots_ready||s->actor_cache_program!=s->script_roots_program||
+     !R243MapPathResume(l->r,l->borrowed,l->current,l->context,serial,selection,frame,source,
+        selected,s->actor_bootstrap.map_certificate))return 0;
+ }
  if(take)l->initialSetTaken=1;
  return 1;
 }

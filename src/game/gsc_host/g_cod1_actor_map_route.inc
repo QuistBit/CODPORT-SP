@@ -168,20 +168,20 @@ void G_Cod1MapActorPlayerContact(gentity_t*player,gentity_t*other){
  * decoder and sparse transaction as the retained locomotion clock. A map
  * tree has never been imported and must not enter ActorXAnimAcquire. */
 extern int MapSessionPathCommand(const GscActorAnimationRequest*,int(*)(void*),void*,
- uint64_t,uint64_t,uint64_t,int,int);
+ uint64_t,uint64_t,uint64_t,int,int,uint64_t);
 static int ActorMapPathCommandCurrent(C1ActorMapCommand*m,int take){
  const unsigned i=m->lease.actorIndex;
  const cod1ActorRecord_t*a=cod1Actors+i;
  const C1FaceFrame*f=cod1FaceFrames+i;
  const cod1ActorScriptedController_t*c=&a->scriptedController;
  return ActorMapFaceBound(i)&&f->done&&!f->open&&!f->count&&!f->nextNote&&
-  f->tick==level.time&&f->gameFrame==level.framenum&&f->frame==a->mapPath.frame&&
+  f->tick==level.time&&f->gameFrame==level.framenum&&f->frame>=a->mapPath.frame&&
   a->mapPath.frame==c->lastSelectionFrame&&c->selectionSerial&&c->entered&&!c->invalid&&
   c->currentSource>=1&&c->currentSource<=3&&c->currentSource==a->mapPath.source&&
   !c->resumed4&&c->actorSerial==m->lease.serial&&!cod1NormalRecords[i]&&
   ActorLocomotionControllerCurrent(a,m->lease.serial)&&a->goal.assignment==a->mapPath.goal&&
   ActorMapRouteGoal(&m->lease,a)&&cod1LocoResources.epoch==cod1EntityEpoch&&!cod1LocoResources.busy&&
-  MapSessionPathCommand(m->q,m->current,m->ctx,c->actorSerial,c->selectionSerial,f->frame,c->currentSource,take);
+  MapSessionPathCommand(m->q,m->current,m->ctx,c->actorSerial,c->selectionSerial,f->frame,c->currentSource,take,a->mapPath.frame);
 }
 static int ActorMapPathCommand(C1ActorMapCommand*m){
  unsigned i=m->lease.actorIndex;
@@ -192,7 +192,11 @@ static int ActorMapPathCommand(C1ActorMapCommand*m){
  const GscActorAnimationRequest*q=m->q;
  if(!q||!m->current||q->precision_bits!=53||q->rounding||cod1MapReview||cod1GenericOperation.busy||
     !ActorMapReviewOwner(m,&a,0))goto done;
- stage=-1;if(!ActorMapPathCommandCurrent(m,0))goto done;
+ stage=-1;if(!ActorMapPathCommandCurrent(m,0)){
+  const C1FaceFrame*f=cod1FaceFrames+i;
+  G_Printf("[map path owner] actor=%u time=%d frame=%llu selected=%llu clock=%d/%d/%d/%d bound=%d\n",
+   m->lease.entity.slot,m->now,f->frame,cod1Actors[i].mapPath.frame,f->done,f->open,f->nextNote,f->count,ActorMapFaceBound(i));goto done;
+ }
  edit.owner=cod1ActorXAnim+i;edit.source=edit.stage=r;edit.direct=1;
  edit.identity=edit.owner->identity;edit.revision=r->revision;
  a.items=a.local;a.capacity=sizeof(a.local)/sizeof(a.local[0]);
