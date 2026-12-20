@@ -3,11 +3,23 @@
 #include <stddef.h>
 /* Stable VM/GAME dispatch keys, independent of ATR indices and state IDs.
  * Source 4 belongs exclusively to the scripted record controller. */
-enum { GSC_MAP_COMBAT = 5, GSC_MAP_REACQUIRE = 6 };
+enum { GSC_MAP_COMBAT = 5, GSC_MAP_REACQUIRE = 6, GSC_MAP_COVER_FIRST = 7, GSC_MAP_COVER_LAST = 16 };
+/* The ten cover roots are consecutive in the Actor script table at 2FE20.
+ * Their order differs from physical pathnode types. */
+static int GscMapCoverSource(int root){
+ return root>=2&&root<=11?GSC_MAP_COVER_FIRST+(root-2):0;
+}
 static int GscMapOrdinarySource(int source){
- return (source>=1&&source<=3)||source==GSC_MAP_COMBAT||source==GSC_MAP_REACQUIRE;
+ return (source>=1&&source<=3)||source==GSC_MAP_COMBAT||source==GSC_MAP_REACQUIRE||
+   (source>=GSC_MAP_COVER_FIRST&&source<=GSC_MAP_COVER_LAST);
 }
 static const char*GscMapOrdinaryModule(int source){
+ static const char*const cover[]={
+  "animscripts/concealment_crouch","animscripts/concealment_prone","animscripts/concealment_stand",
+  "animscripts/cover_crouch","animscripts/cover_left","animscripts/cover_prone","animscripts/cover_right",
+  "animscripts/cover_stand","animscripts/cover_wide_left","animscripts/cover_wide_right"
+ };
+ if(source>=GSC_MAP_COVER_FIRST&&source<=GSC_MAP_COVER_LAST)return cover[source-GSC_MAP_COVER_FIRST];
  switch(source){
  case 1:return "animscripts/stop";
  case 2:return "animscripts/run";

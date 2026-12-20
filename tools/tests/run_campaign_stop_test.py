@@ -87,15 +87,14 @@ int main(void){
 
 STAGE = r"""
 #include "cod1_actor_path_stance14.h"
-#define GSC_MAP_COMBAT 5
-#define GSC_MAP_REACQUIRE 6
+#include "cod1_gsc/gsc_map_ordinary_source.h"
 #include "g_cod1_actor_state_consumer_core.h"
 typedef struct {
  uint64_t pathGraphReceipt,goalGraphReceipt;
  int pathPlanning;
  unsigned sentientIndex;
  struct {int criticalEnteredMs,timer28;} scriptedController;
- struct {int active;uint64_t receipt;} combat;
+ struct {int active,coverRoot;uint64_t receipt;} combat;
  struct {int currentTop,currentStack[6],claimedNode40;} turretMount;
  cod1ActorCriticalState_t critical;
  struct {unsigned char pathWords[C1PF_BYTES];struct {int cell0120;} allocation;} defaults;
@@ -137,6 +136,11 @@ static int StanceCurrent(R243StanceGameFrame*f){
 }
 static int ActorMapRouteGoal(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){return l->actorIndex==0&&a->goal.assigned;}
 static int StanceLocalMask(R243StanceGameFrame*f){++local;return -1;}
+typedef struct {unsigned index;} C1AC14Node;
+static int ActorClaimRead(const cod1ActorLease_t*l,int now,C1AC14Node*out){
+ if(!ActorCoverBinding(cod1Actors)||cod1Sentients[0].rawGoal.node0040!=22)return 0;
+ out->index=21;return 1;
+}
 static int StancePhysical(const unsigned char*p){return 21;}
 static int G_Cod1NodeGraphStance(void*s,uint64_t r,int i){assert(i==21&&r==11);return 3;}
 """
@@ -433,6 +437,28 @@ static void validateStop(void){
    cover.mapPath.source=2;cover.mapPath.category=1;
    assert(ActorMapCoverTravel(&cover)&&ActorMapCombatMoving(&cover)&&ActorMapSelectedPath(&cover));
    assert(ActorMapInterruptRow(&cover)==1);
+   {
+    cod1ActorRecord_t saved=cod1Actors[0],arrived=cover;
+    arrived.scriptedController.timer28=101;arrived.defaults.allocation.cell0120=1;
+    arrived.pathGraphReceipt=0;memset(arrived.defaults.pathWords,0,C1PF_BYTES);
+    arrived.mapPath.kind=1;arrived.mapPath.category=3;
+    for(int root=2;root<=11;root++){
+     arrived.combat.coverRoot=root;arrived.mapPath.source=GscMapCoverSource(root);
+     assert(ActorMapCoverFiring(&arrived)&&ActorMapSelectedPath(&arrived));
+     arrived.mapPath.source++;assert(!ActorMapSelectedPath(&arrived));
+    }
+    arrived.mapPath.source--;arrived.mapPath.kind=0;assert(!ActorMapSelectedPath(&arrived));
+    arrived.mapPath.kind=1;
+    cod1Actors[0]=arrived;assert(StancePathMask(&f)<0);
+    cod1Sentients[0].rawGoal.node0040=22;
+    assert(StancePathMask(&f)==3&&f.receipt==11&&f.physical==21&&!f.reading);
+    cod1Actors[0].pathGraphReceipt=11;assert(StancePathMask(&f)<0);
+    cod1Actors[0]=saved;cod1Sentients[0].rawGoal.node0040=12;
+    assert(Cod1ActorCriticalBegin(&arrived.critical,0)==COD1_CRITICAL_READ_LABEL);
+    assert(ActorMapConsumeState(&arrived,600,0)&&ActorMapInterruptRow(&arrived)==8);
+    assert(Cod1ActorCriticalEnd(&arrived.critical,0)==COD1_CRITICAL_LEFT);
+    assert(ActorMapConsumeState(&arrived,650,0)&&ActorMapInterruptRow(&arrived)==1);
+   }
    cover.scriptedController.timer28=215;assert(!ActorMapSelectedPath(&cover));
    cover.scriptedController.timer28=100;cod1Sentients[0].rawGoal.node0040=0;
    assert(!ActorMapOrdinaryStack(&cover));

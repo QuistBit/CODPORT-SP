@@ -154,6 +154,7 @@ typedef struct {
     struct {
         uint64_t receipt;
         int active,attempt,nextPath;
+        int coverRoot; /* +7d0, selected at the last cover arc check */
         int sightPoint,sightLimit; /* +758/+75c, live path visibility scan */
         C1AC14Node candidates[C1AC14_MAX];
         GscEntityRef enemy;
@@ -661,6 +662,7 @@ static int ActorClaimChange(const cod1ActorLease_t*l,int now,const C1AC14Node*n)
     s->rawGoal.node0040=n?n->index+1:0;
     s->claimGraph=n?a->goalGraphReceipt:0;
     a->turretMount.claimedNode40=n!=NULL;
+    a->combat.coverRoot=0;
     return 1;
 }
 

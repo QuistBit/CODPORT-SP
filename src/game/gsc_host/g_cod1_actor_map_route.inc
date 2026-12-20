@@ -188,6 +188,7 @@ static int ActorMapCriticalLimit(int now,int entered){
  return age>10000?10000:age>7500?7500:age>5000?5000:age>2500?2500:0;
 }
 static int ActorMapConsumeState(cod1ActorRecord_t*a,int now,int expire){
+ const int base=!a->combat.active?4:a->turretMount.currentStack[0]==1&&ActorCoverBinding(a)?1:2;
  cod1ActorActualState_t actual;
  cod1ActorCriticalState_t queue=ActorStateQueueKernel(a);
  cod1ActorStateCallbacks_t callbacks={a,ActorLocomotionState};
@@ -196,7 +197,7 @@ static int ActorMapConsumeState(cod1ActorRecord_t*a,int now,int expire){
   * the script-method disable flag. Reuse its pop/reduction primitive. */
  if(expire&&(queue.command_count||queue.top!=1||actual.top!=1||
     actual.stack[1]!=COD1_CRITICAL_STATE||Cod1ActorCriticalEnd(&queue,0)!=COD1_CRITICAL_LEFT))return 0;
- if(!Cod1ActorStateConsume(&actual,&queue,now,&callbacks)||actual.stack[0]!=(a->combat.active?2:4)||
+ if(!Cod1ActorStateConsume(&actual,&queue,now,&callbacks)||actual.stack[0]!=base||
     (actual.top!=0&&(expire||actual.top!=1||actual.stack[1]!=COD1_CRITICAL_STATE)))return 0;
  ActorControllerActualCommit(a,&actual);ActorStateQueueCommit(a,&queue);
  return 1;

@@ -68,9 +68,20 @@ static int ActorMapCombatSearching(const cod1ActorRecord_t*a){
  return ((action>=203&&action<=206)||action==208||action==210)&&a->defaults.allocation.cell0120==4&&
    !a->pathGraphReceipt&&!C1PFWord(p,0x380);
 }
+static int ActorMapCoverFiring(const cod1ActorRecord_t*a){
+ const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
+ const int source=GscMapCoverSource(a->combat.coverRoot);
+ return source&&a->combat.active&&a->turretMount.currentStack[0]==1&&
+   a->scriptedController.timer28==101&&ActorCoverBinding(a)&&
+   a->mapPath.frame&&a->mapPath.goal&&a->mapPath.goal==a->goal.assignment&&
+   a->mapPath.source==source&&a->mapPath.kind==1&&
+   a->mapPath.category>=2&&a->mapPath.category<=7&&a->defaults.allocation.cell0120==1&&
+   (C1PFShort(p,0x380)>0?a->pathGraphReceipt==a->goalGraphReceipt:
+    (!C1PFShort(p,0x380)&&!a->pathGraphReceipt));
+}
 static int ActorMapCombatShape(const cod1ActorRecord_t*a){
  return ActorMapCombatStationary(a)||ActorMapCombatMoving(a)||ActorMapCombatStopped(a)||
-   ActorMapCombatSearching(a);
+   ActorMapCombatSearching(a)||ActorMapCoverFiring(a);
 }
 /* PlayTransitionAnimation may enter state 8 during MAIN, after SELECT
  * consumed this frame's queue. At the next closed visit SELECT consumes
@@ -119,8 +130,8 @@ static int ActorMapRouteDomain(const C1ControllerOperation*o,const cod1ActorReco
   !o->map.queued.selection&&!o->replacing9&&o->before&&a->serial==l->serial&&
   GscMapOrdinarySource(q->locomotion_source)&&q->locomotion_source==a->mapPath.source&&
   q->frame_generation==a->mapPath.frame&&a->mapPath.goal==a->goal.assignment&&
-  a->mapPath.kind==0&&(a->combat.active?ActorMapCombatShape(a):
-   (a->mapPath.source!=GSC_MAP_COMBAT&&a->mapPath.source!=GSC_MAP_REACQUIRE&&(a->mapPath.category==1||a->mapPath.category==7)))&&
+  (a->combat.active?ActorMapCombatShape(a):
+   (!a->mapPath.kind&&a->mapPath.source<=3&&(a->mapPath.category==1||a->mapPath.category==7)))&&
   !memcmp(&a->goal,&o->before->goal,sizeof(a->goal))&&ActorMapRouteGoal(l,a)&&
   ActorMapSelectedPath(a)&&
   !a->motion.busy&&!a->motion.model&&!a->motion.active&&!a->stationaryGoal&&
@@ -176,7 +187,8 @@ static int ActorLocomotionState(void*ctx,int phase,int state,int related,int*out
  if(!out)return 0;
  /* 5A2E0 with no claim has no exit work. 5A360 resumes from 8
   * without running combat entry again or losing its current timers. */
- if((state==4||(state==2&&a->combat.active&&related==COD1_CRITICAL_STATE&&
+ if((state==4||(state==1&&a->combat.active&&related==COD1_CRITICAL_STATE&&ActorCoverBinding(a))||
+    (state==2&&a->combat.active&&related==COD1_CRITICAL_STATE&&
      a->sentientIndex<COD1_SENTIENT_CAPACITY&&!cod1Sentients[a->sentientIndex].rawGoal.node0040))&&
     (phase==COD1_ACTOR_STATE_SUSPEND||phase==COD1_ACTOR_STATE_RESUME)){*out=0;return 1;}
  if(state==8){

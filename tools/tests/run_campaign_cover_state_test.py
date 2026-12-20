@@ -11,6 +11,8 @@ CHECK = r"""
 #include <stdio.h>
 #include <limits.h>
 #include "bg_cod1_actor_cover14.h"
+#include "cod1_actor_may_move14.h"
+#include "cod1_gsc/gsc_map_ordinary_source.h"
 static struct {int time,spawning,restarted;} level;
 #include "g_cod1_node_visibility.h"
 #include "bg_cod1_path_navigation.h"
@@ -31,18 +33,22 @@ typedef struct {int timer28,timer2c,timer34,base_entered_ms;uint64_t revision;} 
 typedef struct {
  GscEntityRef owner,enemy;
  uint64_t serial,claimGraph;
- struct {int team;} defaults;
- struct {unsigned node0040;} rawGoal;
+ struct {int team;float goalradiusSquared;} defaults;
+ struct {unsigned node0040;float position[3];} rawGoal;
 } cod1SentientRecord_t;
 typedef struct {
  uint64_t serial,goalGraphReceipt,pathGraphReceipt;
  GscEntityRef owner;
  unsigned sentientIndex,nativeThreatCount7c8;
  cod1ActorScriptedController_t scriptedController;
- struct {int active;uint64_t receipt;GscEntityRef enemy;} combat;
+ struct {int active,coverRoot;uint64_t receipt;GscEntityRef enemy;} combat;
+ struct {uint64_t frame,goal;int kind,category,source;} mapPath;
+ struct {uint64_t assignment;} goal;
+ struct {struct {float pitch,yaw,yawCopy;} orientation;} nativeData;
+ int nativeMode264;
  struct {int claimedNode40Known,claimedNode40,currentStack[6],currentTop;} turretMount;
  cod1ActorCriticalState_t critical;
- struct {unsigned char pathWords[C1PF_BYTES];} defaults;
+ struct {unsigned char pathWords[C1PF_BYTES];struct {int cell0120;} allocation;} defaults;
 } cod1ActorRecord_t;
 typedef struct {GscEntityRef entity;uint64_t serial;unsigned actorIndex,sentientIndex,kind;} cod1ActorLease_t;
 typedef struct {
@@ -51,6 +57,7 @@ typedef struct {
  const cod1SentientRecord_t*member;
  int now;
  C1AC14Node choice;
+ int coverRoot;
 } C1MapEngagement;
 static cod1SentientRecord_t cod1Sentients[1];
 static cod1ActorRecord_t cod1Actors[1];
@@ -83,7 +90,7 @@ int main(void){
  unsigned kind=6,noLink=UINT32_MAX;
  level.time=c.now;cod1GraphStaged=&g;
  memcpy(data+116+0x24,&kind,4);memcpy(data+116+0x38,target,12);memcpy(data+116+0x4c,&noLink,4);
- Cod1CoverRow(data+116,1,&c.choice);
+ Cod1CoverRow(data+116,1,&c.choice);c.coverRoot=6;
  a->nativeThreatCount7c8=3;
  a->serial=s->serial=l.serial;s->defaults.team=1;
  a->combat.active=1;a->combat.receipt=a->goalGraphReceipt=a->pathGraphReceipt=42;
@@ -106,6 +113,36 @@ int main(void){
  assert(a->scriptedController.timer28==100&&a->scriptedController.timer2c==550&&
         a->scriptedController.timer34==1050&&a->scriptedController.base_entered_ms==500);
  assert(ActorClaimRead(&l,500,&read)&&read.index==1);
+ {
+  const float enemy[3]={1001,20,10},behind[3]={-1001,20,10};
+  cod1ActorRecord_t saved;
+  const char*names[]={"concealment_crouch","concealment_prone","concealment_stand",
+     "cover_crouch","cover_left","cover_prone","cover_right","cover_stand","cover_wide_left","cover_wide_right"};
+  assert(!GscMapCoverSource(1)&&!GscMapCoverSource(12));
+  assert(!GscMapOrdinarySource(4)&&!GscMapOrdinaryModule(17));
+  for(int j=0;j<10;j++){
+   int src=GscMapCoverSource(j+2);
+   assert(GscMapOrdinarySource(src)&&!strcmp(GscMapOrdinaryModule(src)+12,names[j]));
+  }
+  assert(a->combat.coverRoot==6);
+  a->goal.assignment=7;s->defaults.goalradiusSquared=81;
+  memcpy(s->rawGoal.position,target,12);
+  c.now=550;
+  assert(ActorMapCoverHold(&c,&read,enemy,1,77));
+  assert(a->scriptedController.timer28==101&&a->scriptedController.timer2c==600&&
+    a->scriptedController.timer34==1100&&a->scriptedController.base_entered_ms==550);
+  assert(a->defaults.allocation.cell0120==1&&a->mapPath.kind==1&&a->mapPath.category==3&&
+    a->mapPath.goal==7&&a->mapPath.frame==77&&a->mapPath.source==GscMapCoverSource(6));
+  c.now=799;a->nativeMode264=4;
+  assert(ActorMapCoverHold(&c,&read,behind,0,78)&&a->scriptedController.base_entered_ms==550&&a->mapPath.category==4);
+  c.now=800;saved=*a;
+  assert(!ActorMapCoverHold(&c,&read,behind,0,79)&&!memcmp(&saved,a,sizeof(saved)));
+  s->rawGoal.position[2]+=81;
+  assert(!ActorMapCoverHold(&c,&read,enemy,0,79)&&!memcmp(&saved,a,sizeof(saved)));
+  s->rawGoal.position[2]-=81;
+  assert(ActorMapCoverHold(&c,&read,enemy,0,79)&&a->scriptedController.base_entered_ms==800);
+  puts("PASS 10 modules, arrival, arc refresh at 250 ms, expired goal and retained class");
+ }
  assert(ActorClaimChange(&l,500,NULL)&&!s->claimGraph&&!s->rawGoal.node0040&&!ActorCoverBinding(a));
  puts("PASS physical claim, delayed state entry, path identity, release and stale owners");
  return 0;
@@ -126,7 +163,12 @@ def main():
     transition = combat[combat.index("/* 58A40 uses"):combat.index("static int ActorMapEnterCombat(")]
     timer = combat[combat.index("static void ActorMapCombatTimer(cod1ActorScriptedController_t*m,"):]
     queued = select[select.index("static int ActorMapCoverQueued("):]
+    def extract(name):
+        start = registry.index(name)
+        return registry[start:registry.index("\n}", start) + 2]
     code = CHECK.replace("/* transition */", "\n".join((
+        extract("static float ActorFloatFromBits( uint32_t bits ) {"),
+        extract("static int ActorQuantizeAngle( float input, float *out ) {"),
         binding, queued[:queued.index("\n}") + 2], timer[:timer.index("\n}") + 2], transition
     )))
     with tempfile.TemporaryDirectory() as work:

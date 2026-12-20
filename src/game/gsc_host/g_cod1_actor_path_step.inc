@@ -503,13 +503,17 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
  const int orientation=a->defaults.allocation.cell0120;
  const int moving=combat&&ActorMapCombatMoving(a);
  const int searching=combat&&ActorMapCombatSearching(a);
+ const int cover=combat&&ActorMapCoverFiring(a);
  const int aiming=combat&&!moving&&!stopped;
+ const int category=aiming?a->mapPath.category:(stopped?7:1);
  const int searchEnd=searching&&a->mapPath.category==7;
  if(!tree||memcmp(l,&r->lease,sizeof(*l))||!a->mapPath.frame||!ActorMapSelectedPath(a)||
     !a->mapPath.goal||!m->selectionSerial||
-    (aiming?m->currentSource!=(searching?GSC_MAP_REACQUIRE:GSC_MAP_COMBAT):(stopped?m->currentSource!=1:(m->currentSource<(moving?1:2)||m->currentSource>3)))||
-    a->defaults.allocation.cell025c!=(aiming?(searching?a->mapPath.category:4):(stopped?7:1))||a->nativeMode264||m->nativeClass268||
-    (combat?(searchEnd?(orientation!=3&&orientation!=4):orientation!=(aiming&&(!searching||m->timer28==211)?3:4)):
+    (aiming?m->currentSource!=(cover?a->mapPath.source:searching?GSC_MAP_REACQUIRE:GSC_MAP_COMBAT):
+     (stopped?m->currentSource!=1:(m->currentSource<(moving?1:2)||m->currentSource>3)))||
+    a->defaults.allocation.cell025c!=category||(!cover&&a->nativeMode264)||m->nativeClass268!=cover||
+    (combat?(searchEnd?(orientation!=3&&orientation!=4):
+      orientation!=(cover?1:aiming&&(!searching||m->timer28==211)?3:4)):
      (a->defaults.allocation.cell0134||(orientation!=2&&orientation!=4&&(!stopped||orientation!=5))))||
     a->mapPath.contact.serial||a->mapPath.timeout>q->now)goto fail;
  stage=1;
@@ -525,7 +529,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
   if(!from->enemyKnown||!ActorRefEqual(&a->combat.enemy,&from->enemy)||
      !SentientLeaseForEntity(&from->enemy,&c.target)||!c.target.serial)goto fail;
   c.overrideMode=a->defaults.allocation.cell0134;
-  if(aiming&&c.overrideMode!=1&&!ActorMapDirectFacing(q->now,c.path,a->observations.row[c.target.sentientIndex].word))goto fail;
+  if(aiming&&(cover?c.overrideMode==3:c.overrideMode!=1)&&!ActorMapDirectFacing(q->now,c.path,a->observations.row[c.target.sentientIndex].word))goto fail;
   if(c.overrideMode){
    const C1AIRecord*p=cod1ActorImmediate+i;
    if(!ActorMapOverrideCurrent(l,r,p,c.overrideMode,q->now))goto fail;
@@ -563,9 +567,10 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
   f.body=e->r.currentAngles[YAW];f.disabled=c.turn[0];f.start=c.turn[1];
   f.duration=c.turn[2];f.now=q->now;f.from=position;f.enemy=c.enemy;
   f.useAlternate=c.overrideMode!=0;
-  if(c.overrideMode==1)f.enemy=NULL;
+  if(c.overrideMode==1||(cover&&!c.overrideMode))f.enemy=NULL;
   if(!c.overrideMode)memcpy(&f.offset130,&c.offset130,4);
-  if(!ActorPredictionCompute(&f,searching?a->mapPath.category:4,&t->root,t)||t->physics!=(searchEnd?1:2))goto fail;
+  if(!ActorPredictionCompute(&f,category,&t->root,t)||
+     t->physics!=(category==3||category==7?1:category==5?3:category==6?4:2))goto fail;
   memcpy(plan.path,c.path,sizeof(plan.path));
   plan.history=c.history;plan.heading=t->desired;
   plan.step=(float)sqrt((double)t->world[0]*t->world[0]+(double)t->world[1]*t->world[1]);

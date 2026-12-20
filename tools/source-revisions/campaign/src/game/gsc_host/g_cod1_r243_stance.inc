@@ -80,6 +80,11 @@ int G_Cod1StanceNodeCurrent(const R243StanceRequest*q,uint64_t receipt,int physi
  const cod1ActorRecord_t*a;
  if(!f||!f->reading||f->source!=q||f->receipt!=receipt||physical!=f->physical||!StanceOwner(f))return 0;
  a=cod1Actors+f->lease.actorIndex;
+ /* The graph is already borrowed here. Pin the claim checked by
+  * StancePathMask without starting another graph query. */
+ if(f->reading==2)return !a->pathPlanning&&!a->pathGraphReceipt&&physical>=0&&
+   !C1PFShort((const unsigned char*)a->defaults.pathWords,0x380)&&ActorCoverBinding(a)&&
+   a->goalGraphReceipt==receipt&&cod1Sentients[f->lease.sentientIndex].rawGoal.node0040==(unsigned)physical+1;
  return !a->pathPlanning&&a->pathGraphReceipt==receipt&&StancePhysical((const unsigned char*)a->defaults.pathWords)==physical;
 }
 int G_Cod1TrainingJumperPathFlags(const GscEntityRef*,const GscNodeRef*,const float[6][3],uint16_t[6],uint64_t*);
@@ -127,7 +132,15 @@ static int StancePathMask(R243StanceGameFrame*f){
   f->reading=0;return result;
  }
  /* +44 and +4c do not authorize a +40 occupied-node read. */
- if(cod1Sentients[f->lease.sentientIndex].rawGoal.node0040)return -1;
+ if(cod1Sentients[f->lease.sentientIndex].rawGoal.node0040){
+  C1AC14Node n;
+  if(C1PFShort(p,0x380)||a->pathGraphReceipt||!a->combat.active||
+     !ActorClaimRead(&f->lease,level.time,&n))return -1;
+  f->receipt=a->goalGraphReceipt;f->physical=(int)n.index;
+  f->reading=2;
+  result=G_Cod1NodeGraphStance(f->source,f->receipt,f->physical);
+  f->reading=0;return result;
+ }
  /* A stop or exposed combat can retire the path while GSC owns the goal.
   * With neither path nor claimed node only Actor+234 restricts stance.
   * The standing-node cache (+44) must not supply a cover mask here. */
