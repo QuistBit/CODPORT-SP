@@ -137,6 +137,20 @@ static int StancePhysical(const unsigned char*p){return 21;}
 static int G_Cod1NodeGraphStance(void*s,uint64_t r,int i){assert(i==21&&r==11);return 3;}
 """
 GUARDS = r"""
+static cod1ActorCriticalState_t ActorStateQueueKernel(cod1ActorRecord_t*a){return a->critical;}
+static void ActorControllerActualRead(cod1ActorRecord_t*a,cod1ActorActualState_t*dst){
+ memset(dst,0,sizeof(*dst));
+ dst->top=a->turretMount.currentTop;
+ for(int k=0;k<=dst->top;k++)dst->stack[k]=a->turretMount.currentStack[k];
+ dst->base_entered_ms=50;
+}
+static void ActorControllerActualCommit(cod1ActorRecord_t*a,const cod1ActorActualState_t*src){
+ assert(src->base_entered_ms==50);
+ a->turretMount.currentTop=src->top;
+ for(int k=0;k<=src->top;k++)a->turretMount.currentStack[k]=src->stack[k];
+}
+static void ActorStateQueueCommit(cod1ActorRecord_t*a,const cod1ActorCriticalState_t*q){a->critical=*q;}
+/* transition deadline */
 static int recordPhase(void*ctx,int phase,int state,int related,int*out){
  static const int expected[4][3]={{3,4,8},{1,8,0},{2,8,4},{4,4,8}};
  const int i=(*(int*)ctx)++;
@@ -203,6 +217,23 @@ static void validateStack(cod1ActorRecord_t a){
   a.turretMount.currentStack[1]=actual.stack[1];
   assert(actual.top==1&&actual.stack[1]==8&&ActorMapSelectedPath(&a));
   assert(a.scriptedController.criticalEnteredMs==level.time);
+  assert(ActorMapCriticalLimit(level.time-1,level.time)==-1);
+  assert(ActorMapCriticalLimit(level.time,-1)==-1);
+  for(int delta=0;delta<=10050;delta++){
+   int limit=ActorMapCriticalLimit(level.time+delta,level.time);
+   assert(limit==(delta?(delta-1)/2500*2500:0));
+  }
+  bad=a;bad.critical.command_count=1;
+  assert(!ActorMapConsumeState(&bad,level.time+10050,1));
+  bad=a;bad.turretMount.currentStack[1]=7;
+  assert(!ActorMapConsumeState(&bad,level.time+10050,1));
+  bad=a;bad.scriptedController.timer28=202;
+  assert(ActorMapConsumeState(&bad,level.time+10050,1));
+  assert(bad.turretMount.currentTop==0&&bad.turretMount.currentStack[0]==2);
+  assert(!bad.critical.top&&!bad.critical.command_count&&bad.critical.stack[0]==2);
+  assert(bad.scriptedController.timer28==202&&bad.scriptedController.criticalEnteredMs==200);
+  assert(ActorMapSelectedPath(&bad)&&!ActorMapConsumeState(&bad,level.time+10100,1));
+  puts("PASS 10051 critical ages, expired pop and retained combat action");
   assert(Cod1ActorCriticalEnd(&a.critical,0)==COD1_CRITICAL_LEFT);
   assert(ActorMapSelectedPath(&a));
   level.time=250;
@@ -308,7 +339,11 @@ def stop_guard():
     d = stance.index("static int r243_stance_game_query(", c)
     a0 = select.index("static int ActorLocomotionState(")
     b0 = select.index("static int ActorLocomotionSelect(", a0)
-    return STAGE + select[a:b] + select[a0:b0] + stance[c:d] + GUARDS
+    route = (ROOT / "src/game/gsc_host/g_cod1_actor_map_route.inc").read_text(encoding="utf-8")
+    start = route.index("static int ActorMapCriticalLimit(")
+    end = route.index("int G_Cod1MapActorRoute(", start)
+    guards = GUARDS.replace("/* transition deadline */", route[start:end])
+    return STAGE + select[a:b] + select[a0:b0] + stance[c:d] + guards
 
 
 def main():

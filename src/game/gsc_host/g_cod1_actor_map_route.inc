@@ -161,6 +161,28 @@ static int ActorMapRoutePosition(const cod1ActorLease_t*l,C1PostinitPosition*v){
  if(!ActorGoalPositionBound(l,v,&target))return 0;
  return !a->combat.active||(target.serial&&ActorRefEqual(&a->combat.enemy,&target.entity));
 }
+/* 592B0. The comparison is strict at every boundary. A state can still
+ * receive its animation completion at exactly ten seconds. */
+static int ActorMapCriticalLimit(int now,int entered){
+ int age;
+ if(entered<0||now<entered)return -1;
+ age=now-entered;
+ return age>10000?10000:age>7500?7500:age>5000?5000:age>2500?2500:0;
+}
+static int ActorMapConsumeState(cod1ActorRecord_t*a,int now,int expire){
+ cod1ActorActualState_t actual;
+ cod1ActorCriticalState_t queue=ActorStateQueueKernel(a);
+ cod1ActorStateCallbacks_t callbacks={a,ActorLocomotionState};
+ ActorControllerActualRead(a,&actual);
+ /* The think function queues operation 3 directly, independently of
+  * the script-method disable flag. Reuse its pop/reduction primitive. */
+ if(expire&&(queue.command_count||queue.top!=1||actual.top!=1||
+    actual.stack[1]!=COD1_CRITICAL_STATE||Cod1ActorCriticalEnd(&queue,0)!=COD1_CRITICAL_LEFT))return 0;
+ if(!Cod1ActorStateConsume(&actual,&queue,now,&callbacks)||actual.stack[0]!=(a->combat.active?2:4)||
+    (actual.top!=0&&(expire||actual.top!=1||actual.stack[1]!=COD1_CRITICAL_STATE)))return 0;
+ ActorControllerActualCommit(a,&actual);ActorStateQueueCommit(a,&queue);
+ return 1;
+}
 int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCPrepared*row,
  const GscActorControllerPrefixRun*run,char*error,size_t cap){
  C1MapPathOperation*c;
@@ -203,14 +225,13 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
  /* Consume the real transition before choosing the state to visit.
   * A GSC goal change can coincide with the exit from the stop blend. */
  stage=12;
- if(!run&&a->critical.command_count){
-  cod1ActorActualState_t actual;
-  cod1ActorCriticalState_t queue=ActorStateQueueKernel(a);
-  cod1ActorStateCallbacks_t callbacks={a,ActorLocomotionState};
-  ActorControllerActualRead(a,&actual);
-  if(!Cod1ActorStateConsume(&actual,&queue,q->now,&callbacks)||actual.stack[0]!=(a->combat.active?2:4)||
-     (actual.top!=0&&(actual.top!=1||actual.stack[1]!=COD1_CRITICAL_STATE)))goto done;
-  ActorControllerActualCommit(a,&actual);ActorStateQueueCommit(a,&queue);
+ if(!run&&a->critical.command_count&&!ActorMapConsumeState(a,q->now,0))goto done;
+ if(!run&&a->turretMount.currentTop){
+  int limit=ActorMapCriticalLimit(q->now,m->criticalEnteredMs);
+  if(limit<0)goto done;
+  if(limit>0)G_Printf("[map critical] owner=%u tick=%d entered=%d limit=%d abort=%d label=%s\n",
+   l->entity.slot,q->now,m->criticalEnteredMs,limit,limit==10000,a->criticalHasLabel?a->criticalLabel:"");
+  if(limit==10000&&!ActorMapConsumeState(a,q->now,1))goto done;
  }
  stage=10;
  if(!run&&!ActorMapPathObserve(c,error,cap))goto done;
@@ -220,8 +241,7 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
   stage=13;
   if(!ActorMapOrdinaryStack(a)||m->currentSource!=a->mapPath.source||
      !(a->combat.active?(ActorMapCombatStationary(a)||ActorMapCombatStopped(a)):ActorMapStopShape(a))||
-     a->defaults.allocation.cell025c!=a->mapPath.category||m->nativeClass268!=a->mapPath.kind||
-     m->criticalEnteredMs>q->now||q->now-m->criticalEnteredMs>10000)goto done;
+     a->defaults.allocation.cell025c!=a->mapPath.category||m->nativeClass268!=a->mapPath.kind)goto done;
   a->mapPath.goal=a->goal.assignment;a->mapPath.frame=q->generation;
   goto selected;
  }
