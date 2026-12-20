@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
- * Capsule narrow phases reconstructed and verified against CoD1 SP.
+ * Capsule and moving box narrow phases for CoD1 SP.
  * Facet clipping follows the RTCW-derived reference; see LICENSE_RTCW.txt. */
 #include "v59_internal.h"
 #include "v59_box_brush.h"
@@ -31,8 +31,20 @@ static int curve_inside(const curve*c,const trace_work*t){int i,j,k;float p[4];
   for(j=0;j<f->n;j++){for(k=0;k<4;k++)p[k]=f->inward[j]?-c->planes[f->planes[j]].p[k]:c->planes[f->planes[j]].p[k];if(!plane_inside(p,t))break;}if(j==f->n)return 1;}
  return 0;
 }
-static int facet_clip(const float*p,const trace_work*t,float*enter,float*leave,int*hit){float a[3],b[3],dist=fa(p[3],t->radius),d1,d2,f;int k,subtract=dp(p,t->offset,0,1,2)>0;*hit=0;
- for(k=0;k<3;k++){a[k]=subtract?fs(t->start[k],t->offset[k]):fa(t->start[k],t->offset[k]);b[k]=subtract?fs(t->end[k],t->offset[k]):fa(t->end[k],t->offset[k]);}
+static int facet_clip(const float*p,const trace_work*t,float*enter,float*leave,int*hit){
+ float a[3],b[3],dist,d1,d2,f;int k;
+ *hit=0;
+ if(!t->capsule&&!t->point){
+  /* Select support after orienting each border, including inward bevels. */
+  unsigned signs=0;
+  for(k=0;k<3;k++)if(p[k]<0)signs|=1u<<k;
+  dist=fs(p[3],dot(t->corners[signs],p));
+  cp(t->start,a);cp(t->end,b);
+ }else{
+  int subtract=dp(p,t->offset,0,1,2)>0;
+  dist=fa(p[3],t->radius);
+  for(k=0;k<3;k++){a[k]=subtract?fs(t->start[k],t->offset[k]):fa(t->start[k],t->offset[k]);b[k]=subtract?fs(t->end[k],t->offset[k]):fa(t->end[k],t->offset[k]);}
+ }
  d1=fs(dot(a,p),dist);d2=fs(dot(b,p),dist);if(d1>0&&(d2>=.125f||d2>=d1))return 0;if(d1<=0&&d2<=0)return 1;
  if(d1>d2){f=fmaxf(0,fd(fs(d1,.125f),fs(d1,d2)));if(f>*enter){*enter=f;*hit=1;}}
  else {*leave=fminf(*leave,fminf(1,fd(fa(d1,.125f),fs(d1,d2))));}return 1;
@@ -66,7 +78,11 @@ static int mesh_inside(const mesh*m,const trace_work*t){
 }
 static void solid(trace_work*t,const float*n){t->fraction=0;cp(n,t->normal);t->startsolid=1;}
 static void mesh_sweep(v59_context*c,const mesh*m){
- trace_work*t=&c->t;float start[3],end[3],delta[3],axis=fs(t->halfheight,t->radius),span,radius=fa(t->radius,.125f),eps=.00001f;int i,j,k;
+ trace_work*t=&c->t;
+ /* 41A2D0 passes the X half-size to 4196F0 for box terrain only.
+  * Keep the signed span of a low hull and leave the brush/curve shape intact. */
+ const float r=(!t->capsule&&!t->point)?t->size1[0]:t->radius;
+ float start[3],end[3],delta[3],axis=fs(t->halfheight,r),span,radius=fa(r,.125f),eps=.00001f;int i,j,k;
  cp(t->start,start);cp(t->end,end);minus(end,start,delta);
  if(m->down){start[2]=fa(start[2],axis);end[2]=fa(end[2],axis);span=fm(-2,axis);}else{start[2]=fs(start[2],axis);end[2]=fs(end[2],axis);span=fa(axis,axis);}
  memset(c->edgeseen,0,m->ne);memset(c->vertexseen,0,m->nv);
@@ -99,12 +115,7 @@ void v59_narrow(v59_context*c,int kind,int index,int stationary){trace_work*t=&c
  if(kind==1){const brush*b=&c->w->brushes[index];if(!stationary){if(!t->capsule&&!t->point)C1BB14_Sweep(c->w,b,t);else brush_sweep(c->w,b,t);return;}
   if(brush_inside(b,t)){t->fraction=0;t->allsolid=t->startsolid=1;t->contents=b->contents;}return;}
  s=&c->w->surfaces[index];
- if(!t->capsule&&!t->point){
-  /* Only a proved miss may skip an unimplemented surface primitive. Include
-   * native contact epsilon in the conservative broadphase comparison. */
-  for(k=0;k<3;k++)if(fs(t->bmins[k],.125f)>s->bounds[k+3]||fa(t->bmaxs[k],.125f)<s->bounds[k])return;
-  c->unsupported=1;return;
- }
+ if(stationary&&!t->capsule&&!t->point){c->unsupported=1;return;}
  if(stationary){hit=s->type?mesh_inside(&s->m,t):curve_inside(&s->c,t);if(hit){t->fraction=0;t->allsolid=t->startsolid=1;}return;}
  for(k=0;k<3;k++)if(t->bmins[k]>s->bounds[k+3]||t->bmaxs[k]<s->bounds[k])return;
  previous=t->fraction;if(s->type)mesh_sweep(c,&s->m);else curve_sweep(&s->c,t);
