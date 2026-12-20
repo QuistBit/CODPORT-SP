@@ -26,6 +26,54 @@ int G_Cod1GscMapPoseCurrent(const C1MCRequest*q,const C1MCPrepared*row){
    GscMapControllerFrameCurrent(c);
 }
 
+/* Called after the new physics and ground entity become visible, on the
+ * completed actor frame. Entity notification queues existing waiters only. */
+int G_Cod1GscMapActorGround(const C1MCRequest*q,const C1MCPrepared*row){
+ GscEntityRef ref;
+ int awakened=0;
+ char reason[192]={0};
+ if(!G_Cod1GscMapPoseCurrent(q,row))return 0;
+ ref=row->lease.entity;
+ if(!gsc_session_notify_entity(gscTestSession,q->binding.bank.id,&ref,"groundEntChanged",&awakened,reason,sizeof(reason))){
+  G_Printf("[map ground] refused owner=%u tick=%d error=%s\n",ref.slot,q->now,reason);
+  return 0;
+ }
+ if(g_debugMove.integer>1)
+  G_Printf("[map ground] owner=%u tick=%d awakened=%d\n",ref.slot,q->now,awakened);
+ return G_Cod1GscMapPoseCurrent(q,row)&&!memcmp(&row->lease.entity,&ref,sizeof(ref));
+}
+extern int G_Cod1MapTouchOwned(const GscEntityRef*,uint64_t,int,const GscEntityRef*,int(*)(void*),void*);
+/* 11E10 queues the touch on the brush before the actor. This call runs
+ * after the ordinary movement has been linked, outside a VM invocation. */
+int G_Cod1GscMapPathTouch(const C1MCRequest*q,const C1MCPrepared*row,
+ const GscEntityRef*brush,int(*world)(void*),void*contact){
+ GscEntityRef actor,target;
+ GscEventValue value={0};
+ int side,awakened;
+ char reason[192]={0};
+ if(!brush||!world||!contact||!G_Cod1GscMapPoseCurrent(q,row))return 0;
+ actor=row->lease.entity;target=*brush;
+ if(actor.slot==target.slot||!target.generation||actor.epoch!=target.epoch)return 0;
+ value.kind=GSC_EVENT_ENTITY;
+ for(side=0;side<2;side++){
+  const GscEntityRef*ref=side?&actor:&target;
+  value.entity=side?target:actor;
+  if(!G_Cod1MapTouchOwned(&actor,row->lease.serial,q->now,brush,world,contact)||
+     world(contact)!=1||!G_Cod1GscMapPoseCurrent(q,row))return 0;
+  if(!gsc_session_notify_entity_with_payload(gscTestSession,q->binding.bank.id,ref,
+       "touch",&value,1,&awakened,reason,sizeof(reason))){
+   G_Printf("[map contact] refused owner=%u tick=%d error=%s\n",ref->slot,q->now,reason);
+   return 0;
+  }
+  if(g_debugMove.integer>1)
+   G_Printf("[map contact] owner=%u tick=%d other=%u awakened=%d\n",ref->slot,q->now,value.entity.slot,awakened);
+  if(!G_Cod1GscMapPoseCurrent(q,row)||world(contact)!=1||
+     !G_Cod1MapTouchOwned(&actor,row->lease.serial,q->now,brush,world,contact)||
+     memcmp(&target,brush,sizeof(target))||memcmp(&actor,&row->lease.entity,sizeof(actor)))return 0;
+ }
+ return 1;
+}
+
 static int GscMapControllerFrames(int now,int(*expired)(void),char*error,size_t cap){
  C1MCCursor*c=&gscFrameCursor.mapClock;
  if(gscFrameCursor.stage!=GSC_FRAME_ACTORS||c->q.now!=now||!GscMapControllerFrameCurrent(c))return 0;

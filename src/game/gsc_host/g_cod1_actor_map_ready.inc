@@ -48,7 +48,7 @@ static int ActorMapRunningPath(const C1MCPrepared*row,uint64_t frame){
   c->nativeClass268==a->mapPath.kind&&!c->resumed4&&a->mapPath.goal==a->goal.assignment&&
   ActorLocomotionControllerCurrent(a,row->lease.serial)&&ActorMapRouteGoal(&row->lease,a)&&
   a->pathGraphReceipt==a->goalGraphReceipt&&!a->pathPlanning&&
-  C1PFShort((const unsigned char*)a->defaults.pathWords,0x380)>0?2:-1;
+  C1PFShort((const unsigned char*)a->defaults.pathWords,0x380)>0?3:-1;
 }
 int G_Cod1MapControllerReady(const C1MCPrepared*row,int now,uint64_t generation){
  cod1ActorLease_t actual;
@@ -108,6 +108,7 @@ static int ActorMapPublishCurrent(void*ctx){
     f->gameFrame==q->gameFrame&&c->record==cod1GenericActors[i].revision&&
     c->tree==cod1ActorXAnim[i].tree.revision;
 }
+#include "g_cod1_actor_path_step.inc"
 int G_Cod1MapActorPublish(const C1MCRequest*q,const C1MCPrepared*row){
  unsigned i,j,body=0;
  C1MapPoseCall call={0};
@@ -128,6 +129,7 @@ int G_Cod1MapActorPublish(const C1MCRequest*q,const C1MCPrepared*row){
      !ActorMapClipRead(n,ref.epoch,&read))return 0;
   if(C1AGT14_Descendant(cod1GenericDefinitions,n,5))body=n;
  }
+ if(cod1Actors[i].mapPath.frame&&(!body||!ActorMapMotionStep(&call)))return 0;
  if(!body)return 1;
  if(!ActorPronePosePacket(cod1Actors+i,q->now,packet.controller)||
     !ActorPublishUnmounted(&ref,q->now,ActorMapPublishCurrent,&call,&packet)||

@@ -606,7 +606,8 @@ static int ActorXAnimFrameAdvance(const C1GARecord*r,C1FaceFrame*f,float dt,c1XA
 /* ActorLocomotionLoad published the immutable child lists and source root
  * bank together. Only children with positive current weight contribute to
  * ENGINE112; a retired child can still retain an earlier phase interval. */
-static int MotionActiveRootNodes(const c1atl14Node_t *nodes,const c1XAnimTree_t *instance,
+static int MotionCollectRoots(const c1atl14Node_t *nodes,const c1XAnimTree_t *instance,
+                              const c1ar14Root_t *(*resource)(unsigned),
                                  unsigned ordinal,int parent,unsigned depth,int goal,
                                  c1agr14Projection_t *out){
     const c1XAnimRow_t *row=instance?C1XAnimGet(instance,ordinal):NULL;
@@ -625,7 +626,7 @@ static int MotionActiveRootNodes(const c1atl14Node_t *nodes,const c1XAnimTree_t 
     copy->oldPhase=live->oldPhase;
     copy->phase=live->phase;
     if(!cod1GenericDefinitions[ordinal].children){
-        const c1ar14Root_t *root=ActorLocomotionRoot(ordinal);
+        const c1ar14Root_t *root=resource(ordinal);
         if(!root || out->leaves>=sizeof(out->roots)/sizeof(out->roots[0]))return 0;
         copy->leaf=(int)out->leaves;
         out->leafSource[out->leaves]=ordinal;
@@ -635,16 +636,22 @@ static int MotionActiveRootNodes(const c1atl14Node_t *nodes,const c1XAnimTree_t 
             const c1XAnimRow_t *part=C1XAnimGet(instance,child);
             if(!part)return 0;
             if((goal?part->server.goalWeight:part->server.currentWeight)>0 &&
-               !MotionActiveRootNodes(nodes,instance,child,(int)here,depth+1,goal,out))return 0;
+               !MotionCollectRoots(nodes,instance,resource,child,(int)here,depth+1,goal,out))return 0;
             child=part->nextSibling;
         }
     }else{
         for(child=cod1GenericTopology.first[ordinal];child!=C1AGF14_NONE;child=cod1GenericTopology.next[child]){
             if((goal?nodes[child].goalWeight:nodes[child].currentWeight)>0 &&
-               !MotionActiveRootNodes(nodes,NULL,child,(int)here,depth+1,goal,out))return 0;
+               !MotionCollectRoots(nodes,NULL,resource,child,(int)here,depth+1,goal,out))return 0;
         }
     }
     return 1;
+}
+
+static int MotionActiveRootNodes(const c1atl14Node_t *nodes,const c1XAnimTree_t *instance,
+                                 unsigned ordinal,int parent,unsigned depth,int goal,
+                                 c1agr14Projection_t *out){
+    return MotionCollectRoots(nodes,instance,ActorLocomotionRoot,ordinal,parent,depth,goal,out);
 }
 
 /* Private preparation only. No spatial link, world call, clock advancement,
@@ -927,23 +934,23 @@ static unsigned ActorPredictionMask(const unsigned char*life){
     unsigned mask=C1APU(life,0x64);
     return mask==0x00820011u || mask==0x02820011u ? mask:0;
 }
-static int ActorPredictionTrace(void *ctx,const float *start,const float *end,const float *lo,
+static int ActorCapsuleMoveTrace(uint64_t *world,unsigned slot,unsigned ownerMask,
+                                 int (*current)(void *),void *ctx,
+                                 const float *start,const float *end,const float *lo,
                                  const float *hi,int pass,unsigned mask,C1APTrace *out) {
-    C1PredictionRead *c=ctx;
     cod1SpatialTraceQuery_t q={0},sent;
     trace_t tr={0};
-    unsigned ownerMask=ActorPredictionMask(c->fields.image+0x10);
-    if(pass!=(int)c->lease.entity.slot || !ownerMask ||
+    if(pass!=(int)slot || !ownerMask ||
        (mask!=ownerMask && mask!=0x00820011u))return 0;
     /* Acquire lazily. Stationary and direct movement need no world scan. */
-    if(!c->world && (!G_Cod1NavigationWorldBegin(ownerMask,&c->world) ||
-       !c->world || !ActorPredictionReadCurrent(c)))return 0;
+    if(!*world && (!G_Cod1NavigationWorldBegin(ownerMask,world) ||
+       !*world || !current(ctx)))return 0;
     q.version=COD1_SPATIAL_VERSION;q.bytes=sizeof(q);
     q.passEntity[0]=pass;q.passEntity[1]=ENTITYNUM_NONE;q.contentsMask=mask;
     memcpy(q.start,start,12);memcpy(q.end,end,12);memcpy(q.mins,lo,12);memcpy(q.maxs,hi,12);
     sent=q;
     if(trap_Cod1SpatialCapsuleTrace(&sent,&tr)!=COD1_SPATIAL_OK || memcmp(&sent,&q,sizeof(q)) ||
-       !G_Cod1NavigationWorldCurrent(c->world) || !ActorPredictionReadCurrent(c) ||
+       !G_Cod1NavigationWorldCurrent(*world) || !current(ctx) ||
        tr.entityNum<0 || tr.entityNum>ENTITYNUM_NONE ||
        (unsigned)tr.allsolid>1 || (unsigned)tr.startsolid>1)return 0;
     out->fraction=tr.fraction;memcpy(out->end,tr.endpos,12);memcpy(out->normal,tr.plane.normal,12);
@@ -951,6 +958,15 @@ static int ActorPredictionTrace(void *ctx,const float *start,const float *end,co
     out->surface=tr.surfaceFlags;out->contents=tr.contents;
     out->entity=tr.entityNum==ENTITYNUM_WORLD?2046:tr.entityNum==ENTITYNUM_NONE?2047:(uint16_t)tr.entityNum;
     return 1;
+}
+static int ActorPredictionTraceCurrent(void *ctx) {
+    return ActorPredictionReadCurrent(ctx);
+}
+static int ActorPredictionTrace(void *ctx,const float *start,const float *end,const float *lo,
+                                 const float *hi,int pass,unsigned mask,C1APTrace *out) {
+    C1PredictionRead *c=ctx;
+    return ActorCapsuleMoveTrace(&c->world,c->lease.entity.slot,ActorPredictionMask(c->fields.image+0x10),
+        ActorPredictionTraceCurrent,c,start,end,lo,hi,pass,mask,out);
 }
 /* Private stack output only. No script success before publication. */
 static int ActorPredictionPhysics(const C1GARecord *r,uint64_t frame,unsigned counter,
@@ -1003,14 +1019,14 @@ static int ActorPredictionPhysics(const C1GARecord *r,uint64_t frame,unsigned co
  * non-route path is admitted here. Prepare the sparse edits privately,
  * make movement visible before notifying and commit the new clock base
  * only after the current DObj and Actor pair have been revalidated. */
-static void ActorPredictionWrite(C1GARecord *r,const C1PredictionStep *s,int ground) {
+static void ActorMovementWrite(C1GARecord *r,const C1PredictionStep *s,int ground,unsigned char kind) {
     cod1ActorRecord_t *a=cod1Actors+r->lease.actorIndex;
     cod1ActorOrientationDefaults_t *o=&a->nativeData.orientation;
     C1AIRecord *p=cod1ActorImmediate+r->lease.actorIndex;
     gentity_t *ent=g_entities+r->lease.entity.slot;
     const C1PredictionMotion *m=&s->motion;
     a->defaults.allocation.cell025c=m->category;
-    a->scriptedController.nativeClass268=1;
+    a->scriptedController.nativeClass268=kind;
     o->pitch=m->base[0];o->yaw=m->base[1];o->yawCopy=m->base[2];
     memcpy(a->orientAngles138,m->alternate,12);
     if(p->knownAngle){
@@ -1067,7 +1083,7 @@ static int ActorPredictionPublish(C1GARecord *r,const GscActorMethodRequest *q,u
             e->row.registrationGeneration!=r->notify->generation[n])) ||
            !ActorReserveRemember(r,n,C1XAnimGet(tx.tree,n)))goto done;
     }
-    ActorPredictionWrite(r,&s,ground);
+    ActorMovementWrite(r,&s,ground,1);
     if(s.changed) {
         ActorReserveTransfer(&committed,r,0);
         if(!G_Cod1GamePredictionGround(q,frame,context,1) ||

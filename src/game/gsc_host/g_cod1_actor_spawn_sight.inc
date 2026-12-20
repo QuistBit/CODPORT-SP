@@ -110,8 +110,8 @@ static int ActorSightSame(const C1ActorSight*o){
     !cod1EntityActive||!cod1EntityReady||level.spawning||level.restarted||
     !o->bank.program||!o->bank.id||o->bank.epoch!=cod1EntityEpoch||
     (o->update?
-     (!ActorMapPerceptionSame(o->update)||memcmp(l,&o->update->seal.lease,sizeof(*l))||
-      memcmp(&o->bank,&o->update->seal.map.bank,sizeof(o->bank))):
+     (!ActorMapPerceptionSame(o->update)||memcmp(l,ActorMapSenseLease(o->update),sizeof(*l))||
+      memcmp(&o->bank,ActorMapSenseBank(o->update),sizeof(o->bank))):
      (cod1ControllerOperation.busy||memcmp(f,&o->scope,sizeof(*f))||!f->active||f->cancelled||!f->session||
       memcmp(l,&f->lease,sizeof(*l))||!f->borrowed||memcmp(f->borrowed,&f->seal,sizeof(f->seal))||
       f->now!=o->now||o->bank.program!=f->program||o->bank.id!=f->id))||
@@ -150,7 +150,7 @@ static int ActorSightCurrent(void*ctx){
  if(!o||o!=cod1Sight)return 0;
  if(o->checking){o->cancelled=1;return 0;}
  o->checking=1;
- ok=ActorSightSame(o)&&(o->update?ActorControllerCurrent(o->update->owner):
+ ok=ActorSightSame(o)&&(o->update?ActorMapPerceptionCurrent(o->update):
     ActorSpawnControllerCurrent(&cod1SpawnControllerScope))&&ActorSightSame(o);
  o->checking=0;
  return ok;
@@ -206,7 +206,7 @@ static int ActorSpawnSight(const C1VisibilityPlan*p,const cod1ActorLease_t*t,cha
  if(!ActorLeaseValid(l)||l->kind!=COD1_ACTOR_LEASE_ACTOR||!ActorLeaseValid(t)||
     t->kind!=COD1_ACTOR_LEASE_PLAYER||t->entity.slot||!level.clients||level.maxclients<1||
     g_entities[t->entity.slot].client!=level.clients||p->frame!=level.framenum||p->now!=level.time||
-    (update?(!ActorMapPerceptionSame(update)||memcmp(l,&update->seal.lease,sizeof(*l))):
+    (update?(!ActorMapPerceptionSame(update)||memcmp(l,ActorMapSenseLease(update),sizeof(*l))):
      (memcmp(l,&cod1SpawnControllerScope.lease,sizeof(*l))||!cod1SpawnControllerScope.active))){
   EntityError(error,cap,update?"map native6A2B0 requires held UPDATE and an actual player pair":
    "spawn native6A2B0 requires returned map INIT and an actual player pair");return 0;

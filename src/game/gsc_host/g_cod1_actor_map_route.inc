@@ -68,7 +68,7 @@ static int ActorMapChoosePath(const cod1ActorLease_t*l,cod1ActorRecord_t*a,int n
  a->mapPath.category=gait.category;
  a->mapPath.kind=gait.cell0269;
  a->defaults.allocation.cell0120=gait.cell0120;
- if(g_debugMove.integer)
+ if(g_debugMove.integer&&(a->mapPath.source!=a->scriptedController.currentSource||now%500==0))
   G_Printf("[map route] owner=%u tick=%d node=%u count=%d class=%d far=%d source=%d category=%d mode=%d\n",
      l->entity.slot,now,a->goal.node.index,C1PFShort(path,0x380),step.classified,gait.farBranch,
      a->mapPath.source,gait.category,gait.cell0120);
@@ -90,6 +90,7 @@ static int ActorMapRouteGoal(const cod1ActorLease_t*l,const cod1ActorRecord_t*a)
  return !cod1ActorGoalBusy&&ActorMapStoredGoal(l,a);
 }
 
+static int ActorMapPathObserve(C1MapPathOperation*,char*,size_t);
 int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCPrepared*row,
  const GscActorControllerPrefixRun*run,char*error,size_t cap){
  C1MapPathOperation*c;
@@ -117,7 +118,7 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
  selection=m->selectionSerial;oldSource=m->currentSource;
  if(!run){
   C1MapGoalOwner owner={0};
-  if(a->mapPath.goal>=a->goal.assignment||m->lastSelectionFrame>=q->generation||
+  if(a->mapPath.goal>a->goal.assignment||m->lastSelectionFrame>=q->generation||
      ActorMapRunningGoalOwner(l,&owner,0)!=2)return 0;
  }
  c=calloc(1,sizeof(*c));if(!c)return 0;
@@ -130,13 +131,18 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
     a->critical.stack[0]!=4||a->critical.command_count||a->motion.busy||a->motion.model||
     a->stationaryGoal||a->pathPlanning||cod1NormalRecords[i]||cod1MapTrees.projection[i].queued.selection||
     !ActorGoalPosition(l,&v))goto done;
+ stage=10;
+ if(!run&&!ActorMapPathObserve(c,error,cap))goto done;
+ if(!run&&g_debugMove.integer>1&&(q->now%500==0||t->enemy.epoch))
+  G_Printf("[map observe] owner=%u tick=%d enemy=%d slot=%u threat=%d\n",l->entity.slot,q->now,!!t->enemy.epoch,t->enemy.slot,a->nativeThreatCount7c8);
  stage=1;
  hit=a->defaults.lifeWords[(0x35c-0x26c)/4];
  if(!t->enemyKnown||t->enemy.epoch||!ActorContactCurrent(hit,&a->contacts.hit)||
     (hit<ENTITYNUM_WORLD&&cod1SentientByEntity[hit])||a->mapPath.contact.serial||
     a->mapPath.timeout>q->now||!isfinite(v.radius)||v.radius<0||
     !isfinite(a->nativeData.actor.cell074c)||a->nativeData.actor.cell074c<0||
-    C1TargetRange(v.position,v.goal,a->nativeData.actor.cell074c)||C1TargetRange(v.position,v.goal,v.radius))goto done;
+    (!C1PFShort((const unsigned char*)a->defaults.pathWords,0x380)&&
+     (C1TargetRange(v.position,v.goal,a->nativeData.actor.cell074c)||C1TargetRange(v.position,v.goal,v.radius))))goto done;
  stage=2;
  memcpy(&c->actor,a,sizeof(*a));memcpy(&c->sentient,t,sizeof(*t));
  request.actor=l->entity;request.time=q->now;request.moveAllowanceSquared=25.0f;request.allowTraverse=1;

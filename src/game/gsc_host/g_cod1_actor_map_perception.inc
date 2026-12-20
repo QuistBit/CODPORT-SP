@@ -3,10 +3,39 @@
  * later frame, a replacement task or a copied request. No global capability. */
 struct C1MapPerception {
  C1ControllerOperation *owner;
+ C1MapPathOperation *path;
  C1ControllerOperation seal;
 };
+/* Ordinary state 4 after a real, closed map visit. This observation owns
+ * the previously selected path MAIN. It has no INIT or record authority. */
+static int ActorMapPathSightSame(const C1MapPathOperation*c){
+ const cod1ActorLease_t*l;
+ const cod1ActorRecord_t*a;
+ const cod1ActorScriptedController_t*m;
+ if(!c||cod1ControllerOperation.busy||cod1SpawnControllerScope.active||
+    cod1PlacedControllerScope.active||cod1PlacedInitBusy||cod1FaceFrameOperation||
+    cod1GenericOperation.busy||cod1NormalUpdate.busy||
+    cod1ControllerProviderGate.parent||cod1ControllerProviderGate.pending||
+    !ActorMapPathPlanning((void*)c))return 0;
+ l=&c->frame.clock.owner.lease;
+ a=cod1Actors+l->actorIndex;m=&a->scriptedController;
+ return ActorLeaseValid(l)&&a->alive&&a->mapPath.frame&&a->mapPath.frame<c->frame.request.generation&&
+   a->mapPath.goal&&a->mapPath.goal<=a->goal.assignment&&a->goal.assigned&&
+   m->lastSelectionFrame==a->mapPath.frame&&m->currentSource==a->mapPath.source&&
+   m->currentSource>=1&&m->currentSource<=3&&m->selectionSerial&&m->nativeClass268==a->mapPath.kind&&
+   !m->resumed4&&ActorLocomotionControllerCurrent(a,l->serial)&&
+   !a->turretMount.currentTop&&!a->critical.top&&!a->critical.command_count&&
+   a->scriptedAux.record==FRESH_AUX_EMPTY&&a->scriptedAux.link==FRESH_LINK_UNATTACHED;
+}
+static const cod1ActorLease_t *ActorMapSenseLease(const C1MapPerception*p){
+ return p->path?&p->path->frame.clock.owner.lease:&p->seal.lease;
+}
+static const cod1ActorBankOwner_t *ActorMapSenseBank(const C1MapPerception*p){
+ return p->path?&p->path->frame.request.binding.bank:&p->seal.map.bank;
+}
 static int ActorMapPerceptionSame(const C1MapPerception*p){
  const C1ControllerOperation*o=&cod1ControllerOperation;
+ if(p&&p->path)return !p->owner&&ActorMapPathSightSame(p->path);
  return p&&p->owner==o&&o->busy&&!o->checking&&!o->cancelled&&
   o->kind==C1CTRL_UPDATE&&o->map.bank.program&&o->recordPointerBefore&&
   o->recordBefore.present&&o->recordBefore.updated==o->now&&!o->expected&&
@@ -17,12 +46,21 @@ static int ActorMapPerceptionSame(const C1MapPerception*p){
   R242ExactATRBytesEqual(o->before,o->stage,sizeof(*o->before));
 }
 static int ActorMapPerceptionCurrent(const C1MapPerception*p){
- return ActorMapPerceptionSame(p)&&ActorControllerCurrent(p->owner)&&ActorMapPerceptionSame(p);
+ return ActorMapPerceptionSame(p)&&(p->path||(ActorControllerCurrent(p->owner)&&ActorMapPerceptionSame(p)));
 }
 /* All callbacks have returned. Mirror only the fields just published by
  * ActorSightStore and its binding. A different actor byte is a failure. */
 static void ActorMapSightMirror(const C1MapPerception*p,const cod1ActorRecord_t*a,unsigned j,int goal){
  C1ControllerOperation*o=p->owner;
+ if(p->path){
+  cod1ActorRecord_t*d=&p->path->actor;
+  d->observations.row[j]=a->observations.row[j];d->observationTargets[j]=a->observationTargets[j];
+  if(goal){
+   d->rawGoalCell07e4=a->rawGoalCell07e4;
+   memcpy(d->goalObservationTail,a->goalObservationTail,3*sizeof(uint32_t));
+  }
+  return;
+ }
  cod1ActorRecord_t*b=o->before,*s=o->stage;
  b->observations.row[j]=s->observations.row[j]=a->observations.row[j];
  b->observationTargets[j]=s->observationTargets[j]=a->observationTargets[j];
@@ -37,6 +75,18 @@ static int ActorMapThreatSelect(const C1MapPerception*p,const cod1ActorLease_t*l
  C1ControllerOperation*o;
  const cod1ActorRecord_t*a;
  cod1ActorRecord_t*b,*s;
+ if(p&&p->path){
+  C1MapPathOperation*c=p->path;
+  const cod1SentientRecord_t*t;
+  if(p->owner||cod1Sight||l!=&c->frame.clock.owner.lease||!ActorMapPathSightSame(c)||
+     !ActorThreatUpdate(l,team,opponent))return 0;
+  a=cod1Actors+l->actorIndex;t=cod1Sentients+l->sentientIndex;
+  c->actor.nativeThreatCount7c8=a->nativeThreatCount7c8;
+  c->actor.scriptedController.timer34=a->scriptedController.timer34;
+  c->actor.scriptedController.revision=a->scriptedController.revision;
+  c->sentient.enemy=t->enemy;c->sentient.nativeEnemyDeadline38=t->nativeEnemyDeadline38;
+  return ActorMapPathSightSame(c);
+ }
  if(!p||cod1Sight||l!=&cod1ControllerOperation.lease||!ActorMapPerceptionSame(p))return 0;
  o=p->owner;a=cod1Actors+l->actorIndex;b=o->before;s=o->stage;
  /* Callback free. The observer and target Sentients are live and are
@@ -50,8 +100,18 @@ static int ActorMapThreatSelect(const C1MapPerception*p,const cod1ActorLease_t*l
 static int ActorMapPerceptionRun(C1ControllerOperation*o,char*error,size_t cap){
  C1MapPerception p;
  if(o!=&cod1ControllerOperation||cod1Sight||!o->map.bank.program||o->kind!=C1CTRL_UPDATE)return 0;
- p.owner=o;memcpy(&p.seal,o,sizeof(p.seal));
+ p.path=NULL;p.owner=o;memcpy(&p.seal,o,sizeof(p.seal));
  return ActorMapPerceptionSame(&p)&&
   ActorVisibilityProcess(&o->lease,error,cap,&p)&&ActorMapPerceptionCurrent(&p)&&
   ActorThreatProcess(&o->lease,error,cap,&p)&&ActorMapPerceptionCurrent(&p);
+}
+
+static int ActorMapPathObserve(C1MapPathOperation*c,char*error,size_t cap){
+ C1MapPerception p={0};
+ const cod1ActorLease_t*l=&c->frame.clock.owner.lease;
+ if(cod1Sight||!ActorLeaseValid(l))return 0;
+ p.path=c;
+ c->actor=cod1Actors[l->actorIndex];c->sentient=cod1Sentients[l->sentientIndex];
+ return ActorMapPathSightSame(c)&&ActorVisibilityProcess(l,error,cap,&p)&&
+  ActorMapPathSightSame(c)&&ActorThreatProcess(l,error,cap,&p)&&ActorMapPathSightSame(c);
 }
