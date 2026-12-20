@@ -75,9 +75,15 @@ static int TrainingGraphGoal(unsigned authored,cod1PlacedGoal_t *goal){
 static int TrainingGraphOrigin(const Cod1NodeRecord *node,float out[3]){
     unsigned authored,physical;
     const unsigned char *row;
-    if(!trainingGoals.graphReceipt || trainingGoals.epoch!=cod1NodeEpoch)return 0;
-    if(!TrainingGraphCurrent(trainingGoals.graphReceipt) || trainingGoals.busy ||
-       !trainingGoals.worldReady)return -1;
+    /* A published graph owns the placed origins independently of the
+     * optional course goals. A retired course must not adopt a newer graph. */
+    if(trainingGoals.graphReceipt && trainingGoals.epoch==cod1NodeEpoch){
+        if(!TrainingGraphCurrent(trainingGoals.graphReceipt) || trainingGoals.busy ||
+           !trainingGoals.worldReady)return -1;
+    }else{
+        if(!cod1GraphPublished || !cod1GraphResource.incarnation)return 0;
+        if(cod1GraphBusy || !TrainingGraphCurrent(cod1GraphReceipt))return -1;
+    }
     authored=(unsigned)(node-cod1Nodes);
     if(authored>=cod1GraphStaged->count)return -1;
     physical=C1NAV14_SortU16(cod1GraphStaged->authoredToPhysical+authored*2);
