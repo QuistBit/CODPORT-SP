@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0682](../optimization/native-game-runtime/evidence/iteration-0680/README.md)** В 24950 мс UpdateRunWeights возобновился через 0,2 с, проверка команды для узла 165 требует ещё открытого вызова MAIN. Бой и движение остаются открытыми.
+
 **[E0681](../optimization/native-game-runtime/evidence/iteration-0679/README.md)** Маршрут к назначенной цели и старт run::main подтверждены. На 24750 мс сценарий запросил глаза самого актёра, обработчик пространственных запросов отказал.
 
 **[E0680](../optimization/native-game-runtime/evidence/iteration-0678/README.md)** В 86/61 на такте 473 после выхода из 9 есть цель, отсутствует движение. Получение позы клиентом подтверждено. В версии E0678 доступна цель 2.

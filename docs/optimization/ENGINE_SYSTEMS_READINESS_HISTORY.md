@@ -4,6 +4,16 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0680 · [E0682](native-game-runtime/evidence/iteration-0680/README.md)
+
+Для GAME 86 исправлены время и источник GetEye. В Pathfinder обычный run::main получил позу головы, применил четыре направления и зарегистрировал переход. Следующий вызов после wait остановлен в 24950 мс. Оценки сохранены.
+
+Затронуты в технической работе — [GSC VM · задачи и кадры вызова](ENGINE_SYSTEMS_READINESS.md#s-vm), [Actor · создание, привязка и INIT](ENGINE_SYSTEMS_READINESS.md#s-actor), [NPC AI · Think и порядок обработки](ENGINE_SYSTEMS_READINESS.md#s-think), [Сценарная анимация · animscripted и MAIN](ENGINE_SYSTEMS_READINESS.md#s-scripted), [GSC · R237, ожидания и продолжение кадра](ENGINE_SYSTEMS_READINESS.md#s-scheduler), [XAnim · банк, дерево и часы](ENGINE_SYSTEMS_READINESS.md#s-xanim), [GAME · сущности и жизненный цикл уровня](ENGINE_SYSTEMS_READINESS.md#s-game), [CGAME · кадр и построение сцены](ENGINE_SYSTEMS_READINESS.md#s-cgame), [GAME, CGAME, UI · ABI и syscalls](ENGINE_SYSTEMS_READINESS.md#s-abi).
+
+**Сверка зависимостей.** Проверено 82 системы, 201 связь без циклов, 167 доступных исходных путей. Зависимости scripted от VM, XAnim, DObj, узлов, Sentient и уведомлений подтверждены переходом к бегу. Выбор ABI 86/61 требует набора campaign. Проверки этой пары не переносятся на Training 77/59.
+
+Критерии и оценки не изменились.
+
 ## 0679 · [E0681](native-game-runtime/evidence/iteration-0679/README.md)
 
 GAME 86 и CGAME 61 собираются с --campaign. В Pathfinder отрисовщик принял тело и оружие. После поворота актёр построил путь и вошёл в штатный run::main. Оценки сохранены.

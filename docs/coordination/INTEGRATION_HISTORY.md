@@ -1,5 +1,7 @@
 # История интеграции
 
+**[E0682](../optimization/native-game-runtime/evidence/iteration-0680/README.md)** Для GAME 86 исправлены время и источник GetEye. В Pathfinder обычный run::main получил позу головы, применил четыре направления и зарегистрировал переход. Следующий вызов после wait остановлен в 24950 мс.
+
 **[E0681](../optimization/native-game-runtime/evidence/iteration-0679/README.md)** GAME 86 и CGAME 61 собираются с --campaign. В Pathfinder отрисовщик принял тело и оружие. После поворота актёр построил путь и вошёл в штатный run::main.
 
 **[E0680](../optimization/native-game-runtime/evidence/iteration-0678/README.md)** В сборке 86/61 клиент принял позу 178, сервер сменил клипы 914, 913, 912. После возврата в 4 остановка в 24800 мс.
