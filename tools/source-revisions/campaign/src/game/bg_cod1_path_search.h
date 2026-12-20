@@ -36,10 +36,24 @@ static int C1PSOutsidePlanes(const float (*normals)[2],const float*limits,unsign
  * stops on the first visible node. Build the mask from the pinned graph
  * outside this numeric operation. A missing result is represented by -1. */
 typedef struct { unsigned char visible[2048]; int selected; } C1PSInterest;
-static int C1PSRun(const C1PSNode*nodes,unsigned count,const C1PSLink*links,
+/* 607F0 and 60920 build a five-float request. In both paths the
+ * squared radius is reused as the height reference and the XY bound.
+ * Only the link targets see these limits. Test the start directly. */
+typedef struct {float distanceSquared,x,y,radiusSquared,heightSquared;} C1PSRegion;
+static int C1PSRegionGoal(const C1PSRegion*r,const float*goal,const float*point){
+ float x=(float)((double)goal[0]-point[0]),y=(float)((double)goal[1]-point[1]);
+ float z=(float)((double)goal[2]-point[2]);
+ return ((double)z*z+(double)y*y)+(double)x*x<r->distanceSquared;
+}
+static int C1PSRegionOutside(const C1PSRegion*r,const float*point,unsigned planes){
+ double x=(double)point[0]-r->x,y=(double)point[1]-r->y,z=(double)point[2]-r->radiusSquared;
+ if(!planes){x=(float)x;y=(float)y;z=(float)z;}
+ return z*z>r->heightSquared||y*y+x*x>r->radiusSquared;
+}
+static int C1PSRunQuery(const C1PSNode*nodes,unsigned count,const C1PSLink*links,
  unsigned linkCount,unsigned start,unsigned goal,unsigned team,const float target[3],
  const float (*normals)[2],const float*limits,unsigned planeCount,
- C1PSScratch*out,C1PSResult*result,C1PSInterest*interest){
+ C1PSScratch*out,C1PSResult*result,C1PSInterest*interest,const C1PSRegion*region,int*selected){
  C1PSScratch*s;C1PSResult r={0};int head,current,at,before,after;unsigned i,j;
  size_t ns=(size_t)count*sizeof(*nodes),ls=(size_t)linkCount*sizeof(*links),os=(size_t)count*sizeof(*out);
  if(!nodes||!count||count>2048||(linkCount&&!links)||!out||!result||!target||
@@ -52,6 +66,16 @@ static int C1PSRun(const C1PSNode*nodes,unsigned count,const C1PSLink*links,
     (planeCount&&(C1PSOverlap(out,os,normals,planeCount*8)||C1PSOverlap(out,os,limits,planeCount*4)||
       C1PSOverlap(result,sizeof(*result),normals,planeCount*8)||C1PSOverlap(result,sizeof(*result),limits,planeCount*4))))
   return 0;
+ if(region&&(!selected||interest||!isfinite(region->distanceSquared)||region->distanceSquared<0||
+    !isfinite(region->x)||!isfinite(region->y)||!isfinite(region->radiusSquared)||region->radiusSquared<0||
+    !isfinite(region->heightSquared)||region->heightSquared<0||
+    C1PSOverlap(region,sizeof(*region),out,os)||C1PSOverlap(region,sizeof(*region),result,sizeof(*result))||
+    C1PSOverlap(selected,sizeof(*selected),out,os)||C1PSOverlap(selected,sizeof(*selected),result,sizeof(*result))||
+    C1PSOverlap(selected,sizeof(*selected),region,sizeof(*region))||
+    C1PSOverlap(selected,sizeof(*selected),nodes,ns)||C1PSOverlap(selected,sizeof(*selected),target,12)||
+    (linkCount&&C1PSOverlap(selected,sizeof(*selected),links,ls))||
+    (planeCount&&(C1PSOverlap(selected,sizeof(*selected),normals,planeCount*8)||
+     C1PSOverlap(selected,sizeof(*selected),limits,planeCount*4)))))return 0;
  if(interest&&(planeCount||C1PSOverlap(interest,sizeof(*interest),out,os)||
     C1PSOverlap(interest,sizeof(*interest),nodes,ns)||C1PSOverlap(interest,sizeof(*interest),target,12)||
     (linkCount&&C1PSOverlap(interest,sizeof(*interest),links,ls))||
@@ -71,12 +95,15 @@ static int C1PSRun(const C1PSNode*nodes,unsigned count,const C1PSLink*links,
  s[start].seen=1;s[start].previous=s[start].parent=-2;head=(int)start;
  while(head>=0){
   current=head;
-  if((unsigned)current==goal||(interest&&interest->visible[current])){r.found=1;break;}
+  if(region?C1PSRegionGoal(region,target,nodes[current].origin):
+     ((unsigned)current==goal||(interest&&interest->visible[current]))){r.found=1;break;}
   head=s[current].next;if(head>=0)s[head].previous=-2;r.expanded++;
   for(j=0;j<nodes[current].active;j++){
    const C1PSLink*l=links+nodes[current].first+j;double cost;float priority;
-   if(l->blocked[team]||C1PSOutsidePlanes(normals,limits,planeCount,nodes[l->target].origin))continue;
+   if(l->blocked[team]||(region&&C1PSRegionOutside(region,nodes[l->target].origin,planeCount))||
+      C1PSOutsidePlanes(normals,limits,planeCount,nodes[l->target].origin))continue;
    at=(int)l->target;cost=(double)l->distance+s[current].cost;
+   if(region)cost=(float)cost;
    if(s[at].seen){
     if(!(cost<s[at].cost))continue;
     before=s[at].previous;after=s[at].next;
@@ -85,6 +112,7 @@ static int C1PSRun(const C1PSNode*nodes,unsigned count,const C1PSLink*links,
    }else if(interest)s[at].seen=1;
    else{
     double dx=(double)nodes[at].origin[0]-target[0],dy=(double)nodes[at].origin[1]-target[1];
+    if(region){dx=(float)dx;dy=(float)dy;}
     s[at].seen=1;s[at].heuristic=(float)sqrt(dy*dy+dx*dx);
    }
    s[at].cost=(float)cost;s[at].parent=current;priority=(float)(cost+s[at].heuristic);
@@ -96,7 +124,15 @@ static int C1PSRun(const C1PSNode*nodes,unsigned count,const C1PSLink*links,
   s[current].previous=-1;
  }
  if(interest)interest->selected=r.found?head:-1;
+ if(region)*selected=r.found?head:-1;
  *result=r;return 1;
+}
+static int C1PSRun(const C1PSNode*nodes,unsigned count,const C1PSLink*links,
+ unsigned linkCount,unsigned start,unsigned goal,unsigned team,const float target[3],
+ const float (*normals)[2],const float*limits,unsigned planeCount,
+ C1PSScratch*out,C1PSResult*result,C1PSInterest*interest){
+ return C1PSRunQuery(nodes,count,links,linkCount,start,goal,team,target,normals,limits,planeCount,
+    out,result,interest,NULL,NULL);
 }
 /* 638D0 adds ordered Actor planes after the team link check, before relaxation. */
 static int C1PSSearchWithPlanes(const C1PSNode*nodes,unsigned count,const C1PSLink*links,

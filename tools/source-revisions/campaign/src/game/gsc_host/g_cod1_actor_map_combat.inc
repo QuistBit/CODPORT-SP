@@ -316,6 +316,16 @@ static int ActorMapReacquireMove(C1MapEngagement*,const cod1ActorLease_t*,int*);
 static int ActorMapReacquireNodes(C1MapEngagement*,const cod1ActorLease_t*,int*);
 static int ActorMapSearchEnd(C1MapEngagement*,const cod1ActorLease_t*,int*);
 static int ActorMapPursue(C1MapEngagement*,const cod1ActorLease_t*,int*);
+static int ActorMapFinishSearch(C1MapEngagement*c,const cod1ActorLease_t*enemy){
+ cod1ActorRecord_t*a=c->actor;
+ int next;
+ if(!ActorMapSearchEnd(c,enemy,&next))return 0;
+ ActorMapCombatTimer(&a->scriptedController,c->now,next);
+ a->mapPath.goal=a->goal.assignment;
+ a->mapPath.frame=c->operation->frame.request.generation;
+ a->mapPath.source=GSC_MAP_REACQUIRE;a->mapPath.category=7;a->mapPath.kind=0;
+ return 1;
+}
 static int ActorMapCombatStep(GscSession*s,uint64_t id,C1MapPathOperation*operation,char*error,size_t cap){
  const cod1ActorLease_t*l=&operation->frame.clock.owner.lease;
  cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
@@ -351,7 +361,7 @@ static int ActorMapCombatStep(GscSession*s,uint64_t id,C1MapPathOperation*operat
  stage=4;
  if(!ActorRefEqual(&a->combat.enemy,&t->enemy)||a->combat.receipt!=a->goalGraphReceipt||
     !ActorMapOrdinaryStack(a)||(m->timer28!=200&&(m->timer28<202||m->timer28>206)&&
-       m->timer28!=211&&m->timer28!=214&&m->timer28!=215)||
+       m->timer28!=208&&m->timer28!=210&&m->timer28!=211&&m->timer28!=214&&m->timer28!=215)||
     !ActorMapCombatTarget(&c,2000,&enemy,&visible))goto fail;
  /* The route deadline precedes dispatch even after a team-one target
   * disappears. Action 200 still runs 59F50 and can select 202. */
@@ -372,7 +382,12 @@ static int ActorMapCombatStep(GscSession*s,uint64_t id,C1MapPathOperation*operat
  }
  /* 5A670 -> 5A130. Only fresh sight and a clear shot can return a
   * sidestep request to the ordinary exposed combat decision. */
- if((m->timer28>=202&&m->timer28<=206)||m->timer28==211){
+ if(m->timer28==210){
+  stage=13;
+  if(C1PFShort(path,0x380)||!ActorMapFinishSearch(&c,&enemy))goto fail;
+  return 1;
+ }
+ if((m->timer28>=202&&m->timer28<=206)||m->timer28==208||m->timer28==211){
   int fire=0;
   stage=8;
   if(!ActorMapSightFraction(a,&enemy,now,a->defaults.allocation.defaultsightlatency,&visible)||
@@ -385,13 +400,8 @@ static int ActorMapCombatStep(GscSession*s,uint64_t id,C1MapPathOperation*operat
     const Cod1ObservationTarget empty={0};
     stage=10;
     if(!C1PFShort(path,0x380)){
-     int next;
      stage=13;
-     if(!ActorMapSearchEnd(&c,&enemy,&next))goto fail;
-     ActorMapCombatTimer(m,now,next);
-     a->mapPath.goal=a->goal.assignment;
-     a->mapPath.frame=operation->frame.request.generation;
-     a->mapPath.source=GSC_MAP_REACQUIRE;a->mapPath.category=7;a->mapPath.kind=0;
+     if(!ActorMapFinishSearch(&c,&enemy))goto fail;
      return 1;
     }
     if(C1PFShort(path,0x380)<0||memcmp(&a->avoidance778,&empty,sizeof(empty))||
@@ -400,7 +410,7 @@ static int ActorMapCombatStep(GscSession*s,uint64_t id,C1MapPathOperation*operat
    }else{
     int next=0;
     stage=9;
-    if(m->timer28==206){
+    if(m->timer28==206||m->timer28==208){
      stage=12;
      if(!ActorMapPursue(&c,&enemy,&next))goto fail;
     }else if(m->timer28==205){

@@ -215,7 +215,7 @@ static int ActorMapReacquireNodes(C1MapEngagement*c,const cod1ActorLease_t*targe
 }
 
 #include "../bg_cod1_path_goal.h"
-/* 5AA50. Keep the script goal. Pursue the live enemy through the two
+/* 5AA50 and 5AB20. Keep the script goal. Pursue the live enemy through the two
  * Sentient nearest-node caches, then constrain the route to that goal. */
 static int ActorMapPursue(C1MapEngagement*c,const cod1ActorLease_t*target,int*next){
  cod1ActorRecord_t*a=c->actor;
@@ -227,6 +227,8 @@ static int ActorMapPursue(C1MapEngagement*c,const cod1ActorLease_t*target,int*ne
  unsigned char*p=(unsigned char*)a->defaults.pathWords;
  const float*origin=g_entities[l->entity.slot].r.currentOrigin;
  int outside,keep=1;
+ C1PSRegion region={0};
+ const int bounded=a->scriptedController.timer28==208;
  if(!ActorMapPathOwner(operation)||a->pathPlanning||!ActorLeaseValid(target)||
     !ActorMapRouteGoal(l,a)||!ActorRefEqual(&target->entity,&t->enemy)||
     !C1AC14Position(origin)||!C1AC14Position(t->rawGoal.position)||
@@ -234,14 +236,24 @@ static int ActorMapPursue(C1MapEngagement*c,const cod1ActorLease_t*target,int*ne
  request.actor=l->entity;request.time=c->now;request.allowTraverse=1;
  memcpy(request.goal,g_entities[target->entity.slot].r.currentOrigin,12);
  if(!C1AC14Position(request.goal))return 0;
+ if(bounded){
+  const float maxSquared=a->defaults.allocation.maxsightdistsqrd;
+  float x=(float)((double)request.goal[0]-origin[0]),y=(float)((double)request.goal[1]-origin[1]);
+  float z=(float)((double)request.goal[2]-origin[2]);
+  float half=(float)((((double)z*z+(double)y*y)+(double)x*x)*.25);
+  if(!isfinite(maxSquared)||maxSquared<0)return 0;
+  region.distanceSquared=half<maxSquared*.0625f?half:maxSquared*.0625f;
+  region.x=t->rawGoal.position[0];region.y=t->rawGoal.position[1];
+  region.radiusSquared=t->defaults.goalradiusSquared;region.heightSquared=6400;
+ }
  memcpy(&operation->actor,a,sizeof(*a));memcpy(&operation->sentient,t,sizeof(*t));
  operation->actor.pathPlanning=1;
- if(!ActorRoutePublish(c->session,c->id,&request,target,ActorMapPathPlanning,operation,&result)||
+ if(!ActorRoutePublish(c->session,c->id,&request,target,bounded?&region:NULL,ActorMapPathPlanning,operation,&result)||
     !ActorMapPathOwner(operation)||!ActorMapRouteGoal(l,a)||!ActorLeaseValid(target)||
     !ActorRefEqual(&target->entity,&t->enemy)||
     memcmp(request.goal,g_entities[target->entity.slot].r.currentOrigin,12))return 0;
  outside=!C1MMP14_RangeInner(t->rawGoal.position,t->defaults.goalradiusSquared,request.goal);
- if(outside){
+ if(!bounded&&outside){
   if(!C1PGClip(p,t->rawGoal.position,t->defaults.goalradius,&keep))return 0;
   if(!keep){
    if(!C1PFRetire(p,p,origin))return 0;
@@ -251,12 +263,13 @@ static int ActorMapPursue(C1MapEngagement*c,const cod1ActorLease_t*target,int*ne
  if(C1PFShort(p,0x380)){
   if(a->pathGraphReceipt!=a->goalGraphReceipt||!C1PFData(p,origin))return 0;
   a->combat.sightPoint=C1PFShort(p,0x380)+1;a->combat.sightLimit=-2;
-  *next=207;
- }else *next=208;
+  *next=bounded?209:207;
+ }else *next=bounded?210:208;
  if(g_debugMove.integer>1)
-  G_Printf("[combat pursue] owner=%u tick=%d target=%u nodes=%d/%d queries=%u/%u outside=%d keep=%d count=%d next=%d\n",
-    l->entity.slot,c->now,target->entity.slot,t->observation54,result.targetNode+1,
-    result.startQueries,result.goalQueries,outside,keep,C1PFShort(p,0x380),*next);
+  G_Printf("[combat pursue] owner=%u tick=%d target=%u nodes=%d/%d queries=%u/%u outside=%d keep=%d count=%d next=%d region=%d limit=%.1f\n",
+    l->entity.slot,c->now,target->entity.slot,bounded?result.start.node+1:(int)t->observation54,
+    bounded?result.goal.node+1:result.targetNode+1,
+    result.startQueries,result.goalQueries,outside,keep,C1PFShort(p,0x380),*next,bounded,region.distanceSquared);
  return 1;
 }
 

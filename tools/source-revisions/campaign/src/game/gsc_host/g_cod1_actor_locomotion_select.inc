@@ -44,9 +44,9 @@ static int ActorMapCombatSearching(const cod1ActorRecord_t*a){
  if(a->mapPath.category!=2)return 0;
  if(action==211)return a->defaults.allocation.cell0120==3&&
    a->pathGraphReceipt&&a->pathGraphReceipt==a->goalGraphReceipt&&C1PFShort(p,0x380)>0;
- if(action==207)return a->defaults.allocation.cell0120==4&&a->pathGraphReceipt&&
+ if(action==207||action==209)return a->defaults.allocation.cell0120==4&&a->pathGraphReceipt&&
    a->pathGraphReceipt==a->goalGraphReceipt&&C1PFShort(p,0x380)>0;
- return ((action>=203&&action<=206)||action==208)&&a->defaults.allocation.cell0120==4&&
+ return ((action>=203&&action<=206)||action==208||action==210)&&a->defaults.allocation.cell0120==4&&
    !a->pathGraphReceipt&&!C1PFWord(p,0x380);
 }
 static int ActorMapCombatShape(const cod1ActorRecord_t*a){

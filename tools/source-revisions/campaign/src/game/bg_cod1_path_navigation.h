@@ -74,6 +74,8 @@ typedef struct {
  /* 52440 resolves both sentients. A point endpoint never consults this
   * cache and a physical endpoint keeps the 52270 substitution rules. */
  int pursue,targetNode,targetValid,targetFallback;
+ int regionSearch;
+ C1PSRegion region;
 } C1PNActorRouteRequest;
 typedef enum {
  C1PN_ACTOR_ROUTE_EMPTY,
@@ -124,7 +126,7 @@ static int C1PNActorRouteInner(C1PNActorPath*out,C1PNActorRouteResult*result,con
  C1PNActorRouteRequest request;
  C1PNActorRouteResult route={.start={.node=-1,.firstGeometric=-1},.goal={.node=-1,.firstGeometric=-1}};
  C1PSScratch*scratch=NULL;int*parents=NULL;int built,success=0;
- int count,retained;
+ int count,retained,startNode;
  if(!out||!result||!before||!input||
     (out!=before&&C1PSOverlap(out,sizeof(*out),before,sizeof(*before)))||
     C1PSOverlap(out,sizeof(*out),input,sizeof(*input))||
@@ -134,14 +136,16 @@ static int C1PNActorRouteInner(C1PNActorPath*out,C1PNActorRouteResult*result,con
     (graph&&(!C1PNSeparate(out,sizeof(*out),graph,NULL,NULL,NULL)||
      !C1PNSeparate(result,sizeof(*result),graph,NULL,NULL,NULL))))return 0;
  request=*input;
- if((unsigned)request.pursue>1||
+ if((unsigned)request.regionSearch>1||
+    (request.regionSearch&&(request.pursue||request.nodeSlot||request.tagLinked))||
+    (unsigned)request.pursue>1||
     (request.pursue&&(request.nodeSlot||request.tagLinked||request.targetNode< -1||
      request.targetNode>=2048||(unsigned)request.targetValid>1||(unsigned)request.targetFallback>1)))return 0;
  if(request.nodeSlot&&(request.nodeSlot>2048||request.tagLinked||request.moveAllowanceSquared!=0))return 0;
  if((request.tagLinked!=0&&request.tagLinked!=1)||!C1MMP14_Vec(request.origin))return 0;
  if(!request.tagLinked&&(!C1MMP14_Vec(request.goal)||!isfinite(request.moveAllowanceSquared)))return 0;
  count=C1PFShort(before->words,0x380);
- retained=!request.tagLinked&&count>0&&C1PNActorPathRetained(before,&request);
+ retained=!request.regionSearch&&!request.tagLinked&&count>0&&C1PNActorPathRetained(before,&request);
  if(borrow&&(request.nodeSlot||(!retained&&!request.tagLinked))){
   graph=borrow(context);
   if(!C1PNSeparate(out,sizeof(*out),graph,NULL,NULL,NULL)||
@@ -158,7 +162,7 @@ static int C1PNActorRouteInner(C1PNActorPath*out,C1PNActorRouteResult*result,con
  path=*before;
  /* 52270 builds into scratch when a path exists. A miss leaves the
   * current route and deadline intact. Ordinary point goals retire first. */
- if(!request.nodeSlot&&(request.tagLinked||count>0)){
+ if(!request.nodeSlot&&(request.regionSearch||request.tagLinked||count>0)){
   if(!C1PFRetire(path.words,path.words,request.origin))return 0;
   C1PFSetShort(path.words,0x380,0);
   C1PFSetShort(path.words,0x382,0);
@@ -175,10 +179,18 @@ static int C1PNActorRouteInner(C1PNActorPath*out,C1PNActorRouteResult*result,con
     (path.nearestValid!=0&&path.nearestValid!=1)||
     (path.nearestFallback!=0&&path.nearestFallback!=1)||
     (!borrow&&!C1PNGraphMatchesSearch(graph)))return 0;
- if(!C1PNSentientNearest(graph,request.origin,request.normals,request.limits,request.planeCount,
+ if(request.regionSearch){
+  ++route.startQueries;
+  if(!C1NRNearestInner(graph->records,graph->count*116,graph->tree,request.origin,192,0xfffffffeu,64,
+      request.normals,request.limits,request.planeCount,sight,context,&route.start,borrow!=NULL))return 0;
+  startNode=route.start.node;
+ }else{
+  if(!C1PNSentientNearest(graph,request.origin,request.normals,request.limits,request.planeCount,
      sight,context,borrow!=NULL,&path.nearestNode,&path.nearestValid,&path.nearestFallback,
      &route.startQueries,&route.start))return 0;
- if(path.nearestNode<0)goto publish;
+  startNode=path.nearestNode;
+ }
+ if(startNode<0)goto publish;
  if(request.pursue){
   route.targetNode=request.targetNode;route.targetValid=request.targetValid;
   route.targetFallback=request.targetFallback;
@@ -198,25 +210,29 @@ static int C1PNActorRouteInner(C1PNActorPath*out,C1PNActorRouteResult*result,con
    if(route.goal.node<0)goto publish;
    memcpy(request.goal,graph->nodes[route.goal.node].origin,12);
   }else route.goal.node=(int)index;
- }else{
+ }else if(!request.regionSearch){
   ++route.goalQueries;
   if(!C1NRNearestInner(graph->records,graph->count*116,graph->tree,request.goal,192,0xfffffffeu,64,
       request.normals,request.limits,request.planeCount,sight,context,&route.goal,borrow!=NULL))return 0;
  }
- if(route.goal.node<0||
-    C1PSOutsidePlanes(request.normals,request.limits,request.planeCount,graph->nodes[path.nearestNode].origin)||
-    C1PSOutsidePlanes(request.normals,request.limits,request.planeCount,graph->nodes[route.goal.node].origin))
+ if(!request.regionSearch&&(route.goal.node<0||
+    C1PSOutsidePlanes(request.normals,request.limits,request.planeCount,graph->nodes[startNode].origin)||
+    C1PSOutsidePlanes(request.normals,request.limits,request.planeCount,graph->nodes[route.goal.node].origin)))
   goto publish;
  scratch=malloc(graph->count*sizeof(*scratch));
  parents=malloc(graph->count*sizeof(*parents));
  if(!scratch||!parents)goto done;
- if(!C1PSSearchWithPlanes(graph->nodes,graph->count,graph->links,graph->linkCount,path.nearestNode,
+ if(request.regionSearch){
+  if(!C1PSRunQuery(graph->nodes,graph->count,graph->links,graph->linkCount,startNode,0,request.team,
+     request.goal,request.normals,request.limits,request.planeCount,scratch,&route.search,
+     NULL,&request.region,&route.goal.node))goto done;
+ }else if(!C1PSSearchWithPlanes(graph->nodes,graph->count,graph->links,graph->linkCount,startNode,
      route.goal.node,request.team,request.goal,request.normals,request.limits,request.planeCount,
      scratch,&route.search))goto done;
  if(route.search.found){
   for(unsigned i=0;i<graph->count;i++)parents[i]=scratch[i].parent;
   if(!C1PBBuild(path.words,&built,path.words,graph->records,graph->count,parents,
-      route.goal.node,path.nearestNode,request.team,request.origin,request.goal,1,
+      route.goal.node,startNode,request.team,request.origin,request.goal,!request.regionSearch,
       request.allowTraverse,request.now,trace,contact,context))goto done;
   if((!request.nodeSlot||built)&&C1PFShort(path.words,0x380)>0)route.action=C1PN_ACTOR_ROUTE_BUILT;
  }

@@ -82,9 +82,10 @@ def main():
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)
-        # Include the overlay's navigation header, as in --campaign.
-        for name in ("bg_cod1_actor_path_step14.h", "bg_cod1_path_delta.h"):
-            (path / name).write_bytes((ROOT / "src/game" / name).read_bytes())
+        # Resolve nested path headers in the same order as --campaign.
+        for folder in (ROOT / "src/game", ROOT / "tools/source-revisions/campaign/src/game"):
+            for header in folder.glob("bg_cod1_*.h"):
+                (path / header.name).write_bytes(header.read_bytes())
         (path / "step.c").write_text(FIXTURE, encoding="utf-8")
         subprocess.run(["cl", "/nologo", "/std:c11", "/MT", "/W2", "/fp:precise",
                         "/I" + str(ROOT / "tools/source-revisions/campaign/src/game"),

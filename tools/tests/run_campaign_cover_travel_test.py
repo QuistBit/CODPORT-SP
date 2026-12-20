@@ -23,6 +23,25 @@ int main(void){
  int i;
  CHECK(!test_ordinary());
  CHECK(compose(&f));
+#define AREA() C1PNActorRoute(&f.after,&f.result,&f.before,&f.graph,&f.request,openSight,trace,NULL,&f)
+ reset(&f);cache_start(&f);
+ f.request.regionSearch=1;
+ f.request.region=(C1PSRegion){400,80,0,16384,6400};
+ CHECK(AREA()&&f.result.action==C1PN_ACTOR_ROUTE_EMPTY&&f.result.startQueries==1&&!f.result.goalQueries);
+ CHECK(f.result.start.node==0&&!f.result.search.found);
+ f.request.region=(C1PSRegion){2500,40,20,64,6400};
+ CHECK(AREA()&&f.result.action==C1PN_ACTOR_ROUTE_BUILT&&f.result.goal.node==2);
+ CHECK(C1PFFloat(f.after.words,0)==40&&C1PFFloat(f.after.words,4)==20);
+ CHECK(C1PFWord(f.after.words,24)==2);
+ f.request.region.distanceSquared=2000;
+ CHECK(AREA()&&!f.result.search.found);
+ f.request.region.distanceSquared=2500;
+ f.request.normals[0][0]=1;f.request.limits[0]=25;f.request.planeCount=1;
+ CHECK(AREA()&&!f.result.search.found);
+ f.request.planeCount=0;f.request.pursue=1;CHECK(!AREA());
+ f.request.pursue=0;f.request.region.distanceSquared=NAN;CHECK(!AREA());
+ f.request.region.distanceSquared=4096;f.request.regionSearch=2;CHECK(!AREA());
+ puts("PASS regional search, strict distance, height field, suppressed links and physical endpoint");
  reset(&f);cache_start(&f);
  f.request.pursue=1;f.request.targetNode=3;f.request.targetValid=1;
  CHECK(ROUTE()&&!f.result.goalQueries&&f.result.targetNode==3&&f.result.goal.node==3);

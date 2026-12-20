@@ -45,7 +45,7 @@ static int ActorRouteSourceCurrent(const Cod1ActorRoute*c) {
         return 0;
     actor=cod1Actors+c->lease.actorIndex;
     sentient=cod1Sentients+c->lease.sentientIndex;
-    if(c->input.request.pursue){
+    if(c->input.request.pursue||c->input.request.regionSearch){
         C1SentientPosition now={0};
         const C1SentientPosition*p=&c->endpoint;
         if(!sentient->enemyKnown||!ActorRefEqual(&sentient->enemy,&c->target.entity)||
@@ -256,7 +256,7 @@ static int ActorRouteTrace(void*context,int capsule,const float*a,const float*b,
 }
 
 static int ActorRoutePublish(GscSession*session,uint64_t id,const cod1ActorRouteRequest_t*request,
-    const cod1ActorLease_t*target,
+    const cod1ActorLease_t*target,const C1PSRegion*region,
     int(*current)(void*),void*context,C1PNActorRouteResult*out) {
     Cod1ActorRoute call={0};
     cod1ActorPathView_t body;
@@ -285,9 +285,12 @@ static int ActorRoutePublish(GscSession*session,uint64_t id,const cod1ActorRoute
            !ActorEnemyEndpoint(target,&call.endpoint)||memcmp(value.goal,call.endpoint.origin,12))return 0;
         call.target=*target;
         call.pursuitGraph=actor->goalGraphReceipt;
-        r->pursue=1;
+        r->pursue=!region;
         r->targetNode=-1;
-        if(call.endpoint.graph==call.pursuitGraph){
+        if(region){
+            r->regionSearch=1;
+            r->region=*region;
+        }else if(call.endpoint.graph==call.pursuitGraph){
             r->targetNode=(int)call.endpoint.slot-1;
             r->targetValid=call.endpoint.valid;
             r->targetFallback=call.endpoint.fallback;
@@ -343,13 +346,13 @@ static int ActorRoutePublish(GscSession*session,uint64_t id,const cod1ActorRoute
         actor->defaults.cell0774=plan.path.actor0774;
         actor->pathGraphReceipt=C1PFShort(plan.path.words,0x380)>0?plan.graphReceipt:0;
     }
-    if(plan.result.startQueries){
+    if(!region&&plan.result.startQueries){
         sentient->nearestGraphReceipt=plan.graphReceipt;
         sentient->observation54=(uint32_t)(plan.path.nearestNode+1);
         sentient->observation58=(unsigned char)plan.path.nearestValid;
         sentient->observation59=(unsigned char)plan.path.nearestFallback;
     }
-    if(target&&plan.result.goalQueries){
+    if(target&&!region&&plan.result.goalQueries){
         cod1SentientRecord_t*other=cod1Sentients+call.target.sentientIndex;
         other->nearestGraphReceipt=plan.graphReceipt;
         other->observation54=(uint32_t)(plan.result.targetNode+1);
@@ -365,5 +368,5 @@ done:
 }
 int G_Cod1ActorRoutePublish(GscSession*session,uint64_t id,const cod1ActorRouteRequest_t*request,
     int(*current)(void*),void*context,C1PNActorRouteResult*out) {
-    return ActorRoutePublish(session,id,request,NULL,current,context,out);
+    return ActorRoutePublish(session,id,request,NULL,NULL,current,context,out);
 }
