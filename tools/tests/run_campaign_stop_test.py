@@ -217,6 +217,31 @@ static void validateStack(cod1ActorRecord_t a){
   a.turretMount.currentStack[1]=actual.stack[1];
   assert(actual.top==1&&actual.stack[1]==8&&ActorMapSelectedPath(&a));
   assert(a.scriptedController.criticalEnteredMs==level.time);
+  /* Two animations can hand off before the next selection. A reduced
+   * replacement restarts the critical clock without resuming combat. */
+  bad=a;bad.critical.native_cell02a4=1;bad.scriptedController.timer28=200;
+  assert(Cod1ActorCriticalEnd(&bad.critical,0)==COD1_CRITICAL_LEFT);
+  assert(Cod1ActorCriticalBegin(&bad.critical,0)==COD1_CRITICAL_READ_LABEL);
+  assert(bad.critical.command_count==1&&bad.critical.commands[0].operation==1&&
+         bad.critical.commands[0].state==8&&ActorMapSelectedPath(&bad));
+  {
+   int valid=0;
+   for(int op=0;op<4;op++)for(int state=0;state<12;state++){
+    bad.critical.commands[0].operation=op;bad.critical.commands[0].state=state;
+    valid+=ActorMapSelectedPath(&bad);
+    assert(ActorMapSelectedPath(&bad)==(op==1&&state==8));
+   }
+   assert(valid==1);
+  }
+  bad.critical.commands[0].operation=1;bad.critical.commands[0].state=8;
+  bad.critical.command_count=2;assert(!ActorMapSelectedPath(&bad));
+  bad.critical.command_count=1;level.time=450;
+  assert(ActorMapConsumeState(&bad,level.time,0)&&ActorMapSelectedPath(&bad));
+  assert(bad.scriptedController.criticalEnteredMs==450&&bad.scriptedController.timer28==200&&
+         bad.turretMount.currentTop==1&&bad.turretMount.currentStack[1]==8&&
+         !bad.critical.command_count&&bad.critical.top==1&&bad.critical.stack[0]==2);
+  level.time=200;
+  puts("PASS reduced critical replacement, renewed entry and 47 rejected pairs");
   assert(ActorMapCriticalLimit(level.time-1,level.time)==-1);
   assert(ActorMapCriticalLimit(level.time,-1)==-1);
   for(int delta=0;delta<=10050;delta++){

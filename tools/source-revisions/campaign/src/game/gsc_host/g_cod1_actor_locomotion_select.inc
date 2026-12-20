@@ -36,7 +36,12 @@ static int ActorMapOrdinaryStack(const cod1ActorRecord_t*a){
  if(!(a->combat.active?(ActorMapCombatStationary(a)||ActorMapCombatStopped(a)):ActorMapStopShape(a))||(unsigned)current>1u||(unsigned)planned>1u||
     (current&&a->turretMount.currentStack[1]!=COD1_CRITICAL_STATE)||
     (planned&&a->critical.stack[1]!=COD1_CRITICAL_STATE))return 0;
- if(current==planned)return !a->critical.command_count;
+ /* Leave followed by Enter before the next visit reduces POP+PUSH
+  * to REPLACE(8). The consumer must still run EXIT and ENTER so the
+  * second transition receives its own critical start time. */
+ if(current==planned)return !a->critical.command_count||
+   (current&&a->critical.command_count==1&&command->operation==1&&
+    command->state==COD1_CRITICAL_STATE);
  return a->critical.command_count==1&&
    (planned?(command->operation==2&&command->state==COD1_CRITICAL_STATE):
             (command->operation==3&&!command->state));
