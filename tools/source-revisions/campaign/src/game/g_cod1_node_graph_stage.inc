@@ -357,17 +357,25 @@ int G_Cod1NodePredictionStamp(GscSession *s,uint64_t id,const GscActorMethodRequ
                                const C1PredictionStamp *stamp) {
     return !cod1GraphBusy && !cod1NodeBusy && Cod1PredictionStampCurrent(s,id,q,stamp);
 }
+static int Cod1PredictionCollect(const C1DPGraphCandidate*g,const float*center,
+ const C1PredictionStamp*stamp,C1PredictionNodes*out){
+    C1NQCandidate hits[64];
+    unsigned n,i;
+    if(!g||!g->records||!g->tree||g->tree->count!=g->count||!g->count||g->count>2048||
+       !C1NQQuery(g->records,(size_t)g->count*116,g->tree,center,384,128,UINT32_MAX,hits,64,&n))return 0;
+    for(i=0;i<n;++i)memcpy(out->xyz[i],g->records+116*hits[i].node+0x38,12);
+    out->count=n;out->stamp=*stamp;
+    return 1;
+}
 C1PredictionNodes G_Cod1NodePredictionQuery(GscSession *s,uint64_t id,const GscActorMethodRequest *q,
                                             const float *origin) {
     C1PredictionNodes out={0};
-    C1NQCandidate hits[64];
     C1PredictionStamp stamp={cod1GraphReceipt,cod1GraphTopologyRevision,cod1NodeEpoch,cod1GraphResource.incarnation};
     GscMapExecutionCertificate map={cod1NodeEpoch,Cod1NodeScriptMapCurrent};
     cod1NavigationResource_t resource=cod1GraphResource;
     C1DPGraphCandidate *g=cod1GraphStaged;
     C1NPPrepared *p=cod1GraphPrepared;
     float center[3];
-    unsigned n,i;
     int ok=0;
     if(!origin || !G_Cod1NodePredictionStamp(s,id,q,&stamp))return out;
     memcpy(center,origin,12);
@@ -379,12 +387,7 @@ C1PredictionNodes G_Cod1NodePredictionQuery(GscSession *s,uint64_t id,const GscA
     ok=gsc_session_prediction_graph_refs(s,id,stamp.receipt,q,Cod1GraphSessionRetire,map,p->scripts,p->count);
     cod1NodeBusy=0;
     if(!ok || !Cod1PredictionStampCurrent(s,id,q,&stamp) || g!=cod1GraphStaged || p!=cod1GraphPrepared ||
-       !g->tree || g->tree->count!=g->count || memcmp(center,origin,12) ||
-       !C1NQQuery(g->records,(size_t)g->count*116,g->tree,center,384,128,UINT32_MAX,hits,64,&n))goto done;
-    /* Pure traversal, no edge projection and no VM or SERVER calls here. */
-    for(i=0;i<n;++i)memcpy(out.xyz[i],g->records+116*hits[i].node+0x38,12);
-    out.count=n;
-    out.stamp=stamp;
+       memcmp(center,origin,12)||!Cod1PredictionCollect(g,center,&stamp,&out))goto done;
 done:
     if(cod1GraphCancelled)Cod1GraphRelease();
     cod1GraphBusy=0;
@@ -960,5 +963,29 @@ done:
     !cod1GraphPublished||plan.graphReceipt!=cod1GraphReceipt||
     plan.topologyRevision!=cod1GraphTopologyRevision)return 0;
  *out=plan;
+ return 1;
+}
+
+/* Stationary movement can hit a wall after a travelling clip. In a
+ * closed Actor visit, borrow the same graph as a post-solve replan. */
+int G_Cod1NodeMapRecovery(GscSession*s,uint64_t id,int now,uint64_t graph,
+ const float*origin,C1PredictionNodes*out){
+ Cod1RouteGraphPin pin;
+ C1PredictionStamp stamp={cod1GraphReceipt,cod1GraphTopologyRevision,cod1NodeEpoch,cod1GraphResource.incarnation};
+ C1PredictionNodes nodes={0};
+ float center[3];
+ int ok;
+ if(!origin||!out||!graph||graph!=stamp.receipt||!C1MMP14_Vec(origin)||
+    Cod1GraphTargetPrivate(out,sizeof(*out))||G_Cod1EntityStorageProtected(out,sizeof(*out))||
+    Cod1NodeOverlap(out,sizeof(*out),origin,12)||
+    !gsc_session_spawn_entry_storage_separate(s,out,sizeof(*out)))return 0;
+ memcpy(center,origin,12);
+ if(!Cod1RouteGraphBegin(s,id,now,&pin))return 0;
+ ok=!pin.interrupt&&graph==pin.receipt&&pin.revision==stamp.revision&&
+    Cod1RouteGraphPinCurrent(&pin)&&Cod1PredictionCollect(cod1GraphStaged,center,&stamp,&nodes);
+ if(!Cod1RouteGraphEnd(&pin)||!ok||!Cod1RouteGraphClockCurrent(&pin)||
+    cod1GraphCancelled||!cod1GraphPublished||graph!=cod1GraphReceipt||
+    pin.revision!=cod1GraphTopologyRevision||memcmp(center,origin,12))return 0;
+ *out=nodes;
  return 1;
 }

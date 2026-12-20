@@ -37,6 +37,14 @@ int G_Cod1GscMapReplan(const C1MCRequest*q,const C1MCPrepared*row,
      G_Cod1GscMapPoseCurrent(q,row);
 }
 
+extern int G_Cod1NodeMapRecovery(GscSession*,uint64_t,int,uint64_t,const float*,C1PredictionNodes*);
+int G_Cod1GscMapRecovery(const C1MCRequest*q,const C1MCPrepared*row,uint64_t graph,
+ const float*center,C1PredictionNodes*out){
+ return G_Cod1GscMapPoseCurrent(q,row)&&
+     G_Cod1NodeMapRecovery(gscTestSession,gscTestId,q->now,graph,center,out)&&
+     G_Cod1GscMapPoseCurrent(q,row);
+}
+
 /* Called after the new physics and ground entity become visible, on the
  * completed actor frame. Entity notification queues existing waiters only. */
 static int GscMapActorMotionEvent(const C1MCRequest*q,const C1MCPrepared*row,const char*name,int trace){

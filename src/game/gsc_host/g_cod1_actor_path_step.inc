@@ -69,6 +69,19 @@ static int ActorMapMovementCurrent(void*ctx){
  return !memcmp(&f,&c->fields,sizeof(f));
 }
 
+extern int G_Cod1GscMapRecovery(const C1MCRequest*,const C1MCPrepared*,uint64_t,
+ const float*,C1PredictionNodes*);
+static int ActorMapRecoveryNodes(void*ctx,const float*center,C1PredictionNodes*out){
+ C1MapMovement*c=ctx;
+ C1MapPoseCall*frame=c->owner;
+ if(!c->world||!c->graph||memcmp(center,c->fields.origin,12)||!ActorMapMovementCurrent(c)||
+    !G_Cod1GscMapRecovery(frame->clock.q,frame->borrowed,c->graph,center,out)||
+    out->stamp.receipt!=c->graph||!ActorMapMovementCurrent(c))return 0;
+ if(g_debugMove.integer>1)
+  G_Printf("[map recovery] owner=%u tick=%d nodes=%u at=%.3f %.3f %.3f\n",
+   frame->clock.owner.lease.entity.slot,frame->request.now,out->count,center[0],center[1],center[2]);
+ return 1;
+}
 static int ActorMapMovementTrace(void*ctx,const float*start,const float*end,const float*lo,
  const float*hi,int pass,unsigned mask,C1APTrace*out){
  C1MapMovement*c=ctx;
@@ -576,7 +589,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
      !C1AO14_Apply(c.look,c.overrideMode?t->alternate:t->base,1,&t->look))goto fail;
  }
  stage=5;
- if(aiming||stopped)ok=ActorPredictionSolve(&s,life,position,c.flags,c.gravity,0,ActorMapMovementTrace,&c,NULL,NULL);
+ if(aiming||stopped)ok=ActorPredictionSolve(&s,life,position,c.flags,c.gravity,0,ActorMapMovementTrace,&c,ActorMapRecoveryNodes,&c);
  else{
   ok=ActorMapTravelSolve(&c,&s,life);
   if(ok){stage=10;ok=ActorMapWallTurn(&c,&s,plan.path,life,&replan);}
