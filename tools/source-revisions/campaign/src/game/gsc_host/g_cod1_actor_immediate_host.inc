@@ -120,7 +120,8 @@ static int ActorImmediateInvoke(void*unused,const GscActorAnimationRequest*input
      (input->method==GSC_ACTOR_ANIMATION_SET||input->method==GSC_ACTOR_ANIMATION_KNOB||
       input->method==GSC_ACTOR_ANIMATION_CLEAR||input->method==GSC_ACTOR_ANIMATION_KNOB_ALL||
       input->method==GSC_ACTOR_ANIMATION_KNOB_ALL_RESTART||input->method==GSC_ACTOR_ANIMATION_FLAGGED_RESTART||
-      input->method==GSC_ACTOR_ANIMATION_FLAGGED_KNOB||input->method==GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART))
+      input->method==GSC_ACTOR_ANIMATION_FLAGGED_KNOB||input->method==GSC_ACTOR_ANIMATION_FLAGGED_ALL||
+      input->method==GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART))
    return ActorMapPathCommand(mapCommand);
   if(input->method==GSC_ACTOR_ANIMATION_SET||input->method==GSC_ACTOR_ANIMATION_KNOB_RESTART||
      input->method==GSC_ACTOR_ANIMATION_KNOB)return ActorMapInitialSet(mapCommand);

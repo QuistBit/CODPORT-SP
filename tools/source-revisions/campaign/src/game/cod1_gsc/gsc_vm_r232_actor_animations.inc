@@ -163,6 +163,20 @@ static GscActorCatalogView R232MapBindings(MapValidationInput*m,const GscRuntime
  }
  return v;
 }
+static int r243_command_scope(R243CommandCall*);
+static int r243_command_current(void*);
+/* Method 12 keeps its own sealed VM call even when the map controller
+ * also needs to verify the borrowed ordinals and executing movement task. */
+int R243MapPathFlagged(const GscActorAnimationRequest*q,int(*current)(void*),void*ctx){
+ const MapValidationInput*m=mapValidationInput;
+ R243CommandCall*c=r243CommandActive;
+ return q&&q->method==GSC_ACTOR_ANIMATION_FLAGGED_ALL&&m&&m->request==q&&
+  m->expected&&!memcmp(m->expected,q,sizeof(*q))&&m->current==current&&m->context==ctx&&
+  c&&current==r243_command_current&&(uintptr_t)ctx==c->nonce&&c->request==q&&!c->checking&&
+  m->lease&&c->lease.runtime==m->lease->runtime&&c->lease.task==m->lease->task&&
+  c->lease.serial==m->lease->serial&&c->lease.task&&c->lease.task->map_path_main&&
+  r243_command_scope(c);
+}
 GscActorCatalogView R232MapValidationData(const GscRuntime*r,const GscAnimationCatalog*def,
  GscMapExecutionCertificate map,const GscEntityRef*input,int(*current)(void*),void*ctx,
  const GscActorPresenceHost*presence,uint64_t serial,const GscActorAnimationRequest*q){
@@ -174,7 +188,8 @@ GscActorCatalogView R232MapValidationData(const GscRuntime*r,const GscAnimationC
     memcmp(q,m->expected,sizeof(*q)))))return none;
  l=m->lease;
  if(q&&(q->runtime_identity!=l->instance||q->catalog_identity!=l->catalog||
-    q->now_ms!=l->now||m->current!=actor_animation_current||m->context!=l))return none;
+    q->now_ms!=l->now||(q->method==GSC_ACTOR_ANIMATION_FLAGGED_ALL?
+       !R243MapPathFlagged(q,current,ctx):m->current!=actor_animation_current||m->context!=l)))return none;
  if(l->runtime!=r||!r->map_actor_animations_enabled||r->r243_source_step_active||
     l->checking||!actor_animation_scope(l)||memcmp(input,&l->entity,sizeof(*input))||
     l->task->context_retired||l->task->depth!=m->depth||
@@ -422,7 +437,7 @@ static int actor_animation_invoke(GscRuntime *r,const Value *receiver,int descri
         ok=host.invoke(host.user,&q,error,sizeof(error),call_current,call_context);
         mapModeLease=NULL;mapModeInput=mapModeExpected=NULL;
         error[sizeof(error)-1]=0;
-    } else if(r->map_actor_animations_enabled&&!source&&!guarded) {
+    } else if(r->map_actor_animations_enabled&&!source&&(!guarded||(l.task&&l.task->map_path_main))) {
         if(mapValidationInput||!m.serial||m.lease!=&l)goto retired;
         m.borrowed=&q.entity;m.request=&q;m.expected=&original;
         mapValidationInput=&m;

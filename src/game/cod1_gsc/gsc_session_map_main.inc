@@ -41,6 +41,9 @@ int MapSessionPathCommand(const GscActorAnimationRequest*q,int(*current)(void*),
     l->hostNow!=c->hostNow||l->origin!=c->origin||q->now_ms!=c->hostNow||
     c->generation!=frame||c->serial!=serial||memcmp(&q->entity,&c->owner,sizeof(c->owner))||
     c->key.runtime!=q->runtime_identity||c->key.catalog!=q->catalog_identity||
+    (q->method==GSC_ACTOR_ANIMATION_FLAGGED_ALL&&
+     (sessionMapCommandActive!=l||!l->s->map_flagged_all_enabled||!l->s->actor_animation_end_enabled||
+      !R243MapPathFlagged(l->borrowed,l->current,l->context)))||
     !R243MapPathCommand(c->r,l->borrowed,l->current,l->context,serial,selection,frame,source))return 0;
  if(take)l->initialSetTaken=1;
  return 1;
