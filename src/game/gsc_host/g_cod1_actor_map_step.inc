@@ -1,3 +1,4 @@
+#include "../cod1_gsc/gsc_map_ordinary_source.h"
 /* Phase six reopens the just-prepared clock without executing Begin again.
  * Use the real closed frame for controller authority. Never publish it as
  * an open VM frame, or allow the phase-two/three API to grant this call. */
@@ -20,7 +21,7 @@ static int ActorMapStepOwner(const C1ControllerAnimationOperation*o){
  if(o!=&cod1ControllerAnimation||!o->busy||o->cancelled||!m->frame.generation||i>=COD1_ACTOR_CAPACITY||
     o->vm_running||o->epoch!=cod1EntityEpoch||!o->input||!o->borrowed||
     memcmp(o->input,q,sizeof(*q))||memcmp(o->borrowed,&o->api,sizeof(o->api))||
-    o->now!=level.time||m->frame.stage||(unsigned)q->locomotion_source>3u||!m->selection||
+    o->now!=level.time||m->frame.stage||(q->locomotion_source&&!GscMapOrdinarySource(q->locomotion_source))||!m->selection||
     o->resources!=cod1ScriptedResources.revision||q->actor_serial!=l->serial||
     q->now_ms!=m->frame.now||q->frame_generation!=m->frame.generation||
     q->runtime_identity!=m->frame.binding.key.runtime||q->catalog_identity!=m->frame.binding.key.catalog||

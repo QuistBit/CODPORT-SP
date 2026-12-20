@@ -1,3 +1,4 @@
+#include "gsc_map_ordinary_source.h"
 #include "gsc_locomotion_owned.h"
 /* Reuse the same successful linked-program closure proof already used by
  * push_frame. Runtime token, mask and function identity must still match;
@@ -18,7 +19,7 @@ static int locomotion_admission_current(GscRuntime*r,int fn,char*why,size_t size
  * they are not native AI categories or movement-ready flags. Existing frame,
  * map, entity, endon and retained-reference services remain authoritative. */
 static int locomotion_vm_available(const GscRuntime *r,int source){
- return r&&r->program&&source>=0&&(source<=2||(source==3&&r->map_actor_animations_enabled))&&r->r243_controller_enabled&&
+ return r&&r->program&&source>=0&&(source<=2||(r->map_actor_animations_enabled&&GscMapOrdinarySource(source)))&&r->r243_controller_enabled&&
   !r->r243_controller_busy&&!r->r243_controller_capture&&!r237_busy(r)&&r->started&&!r->error[0]&&
   !r->advancing&&!r->executing_task&&!r->entity_entry_depth&&!r->entity_sequence_busy&&
   r237_owner_current(r,r->r237_frame_time_root)&&!r->r237_frame_open&&r237_bucket(r)==r->now_ms;
@@ -35,7 +36,7 @@ static int locomotion_vm_execute(GscRuntime*r,const GscEntityExecutionCertificat
  cert=*input;if(!cert.serial||!cert.current||!cert.owner.epoch||!cert.owner.generation||
     !map->receipt||!map->current||!r->r237_frame_generation||r->r243_next_main_receipt==UINT64_MAX)return 0;
  if(source){
- entry.entity=cert.owner;strcpy(entry.module,source==1?"animscripts/stop":source==2?"animscripts/run":"animscripts/walk");strcpy(entry.function,"main");
+ entry.entity=cert.owner;strcpy(entry.module,GscMapOrdinaryModule(source));strcpy(entry.function,"main");
  module=find_module(r->program,entry.module);if(module<0||(fn=find_func(r->program,module,"main"))<0||
     !locomotion_admission_current(r,fn,why,sizeof(why)))return 0;
  }
@@ -54,7 +55,7 @@ static int locomotion_vm_execute(GscRuntime*r,const GscEntityExecutionCertificat
   const int resumed=owned&&r->map_actor_animations_enabled&&source>0&&!owner->ordinary_source&&
      owner->resumed_generation==l->q.frame_generation&&owner->last_frame==l->q.frame_generation;
   if((!resumed&&((owner->ordinary_source!=1&&owner->ordinary_source!=2&&
-     !(owner->ordinary_source==3&&r->map_actor_animations_enabled))||owner->last_frame>=l->q.frame_generation))||
+     !(r->map_actor_animations_enabled&&GscMapOrdinarySource(owner->ordinary_source)))||owner->last_frame>=l->q.frame_generation))||
      owner->initial_stop||owner->selection==UINT64_MAX||!r243_main_task_owned(r,owner->task,owner->task_serial)||
      !r243_main_owner_current(l,owner)||memcmp(&owner->certificate,&cert,sizeof(cert)))goto done;
   replacement.lease=l;replacement.owner=owner;replacement.seal=*owner;

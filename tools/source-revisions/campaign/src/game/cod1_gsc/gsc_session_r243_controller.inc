@@ -1,3 +1,4 @@
+#include "gsc_map_ordinary_source.h"
 #include "gsc_locomotion_owned.h"
 /* EMPTY-only binding; runtime pointer/task Values never enter GAME. */
 int gsc_session_select_r243_scripted_controller(GscSession*s,const GscActorScriptedControllerHost*h,char*error,size_t cap){
@@ -277,7 +278,7 @@ static int session_locomotion_execute(GscSession*s,uint64_t id,const GscEntityEx
     !session_script_roots_cache_current(s)||!session_r237_frame_resources_current(s)||
     !cert.current||!cert.serial||!cert.current(&cert.owner,cert.serial)||memcmp(input,&cert,sizeof(cert)))
   return session_leave_rejected(s,"locomotion MAIN lacks live actor, map or animation root",error,cap);
- if(s->map_actor_animations_enabled&&(!owned||source<1||source>3||
+ if(s->map_actor_animations_enabled&&(!owned||!GscMapOrdinarySource(source)||
     !gsc_runtime_r237_frame_view(s->runtime,&v)||v.frame_open||
     !session_map_controller_begin(s,&mapped,&cert.owner,cert.serial,v.frame_generation)))
   return session_leave_rejected(s,"map path MAIN requires current closed frame",error,cap);
@@ -307,7 +308,7 @@ int gsc_session_locomotion_main(GscSession*s,uint64_t id,const GscEntityExecutio
 
 GscLocomotionMainResult gsc_session_owned_locomotion_main(GscSession*s,uint64_t id,GscEntityExecutionCertificate cert,int source){
  GscLocomotionMainResult result={0};
- if(s&&source>=0&&(source<=2||(source==3&&s->map_actor_animations_enabled))&&(!s->runtime||s->program))
+ if(s&&source>=0&&(source<=2||(s->map_actor_animations_enabled&&GscMapOrdinarySource(source)))&&(!s->runtime||s->program))
   result.ok=session_locomotion_execute(s,id,&cert,source,result.error,sizeof(result.error),1);
  return result;
 }

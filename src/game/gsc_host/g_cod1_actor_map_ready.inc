@@ -16,7 +16,7 @@ static int ActorMapRunningGoalOwner(const cod1ActorLease_t*l,C1MapGoalOwner*out,
  if(!ActorGenericMapMatches(&cod1GenericMapOwner)||cod1GenericMapOwner.epoch!=l->entity.epoch||
     !ActorMapFaceBound(i)||memcmp(l,&r->lease,sizeof(*l))||cod1MapTrees.projection[i].queued.selection||
     !ActorLocomotionControllerCurrent(a,l->serial)||!m->initTask||m->force250||m->resumed4||
-    !m->selectionSerial||m->currentSource<1||m->currentSource>3||m->currentSource!=a->mapPath.source||
+    !m->selectionSerial||!GscMapOrdinarySource(m->currentSource)||m->currentSource!=a->mapPath.source||
     !m->lastSelectionFrame||m->lastSelectionFrame!=a->mapPath.frame||m->nativeClass268!=a->mapPath.kind||
     m->runtime!=r->runtime||m->catalog!=r->catalog||!ActorMapOrdinaryStack(a)||
     a->motion.active||a->motion.model||
@@ -37,7 +37,7 @@ static int ActorMapRunningPath(const C1MCPrepared*row,uint64_t frame){
  const unsigned i=row->lease.actorIndex;
  const cod1ActorRecord_t*a=cod1Actors+i;
  const cod1ActorScriptedController_t*c=&a->scriptedController;
- if(!a->mapPath.frame||!c->selectionSerial||c->currentSource<1||c->currentSource>3)return 0;
+ if(!a->mapPath.frame||!c->selectionSerial||!GscMapOrdinarySource(c->currentSource))return 0;
  if(a->scriptedAux.prefix==FRESH_PREFIX_QUEUE_COMMITTED)return 0;
  if(a->mapPath.goal&&a->goal.assignment>a->mapPath.goal){
   C1MapGoalOwner owner={0};

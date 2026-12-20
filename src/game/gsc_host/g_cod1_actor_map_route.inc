@@ -130,6 +130,7 @@ static int ActorMapRouteGoal(const cod1ActorLease_t*l,const cod1ActorRecord_t*a)
 }
 
 static int ActorMapPathObserve(C1MapPathOperation*,char*,size_t);
+#include "g_cod1_actor_map_combat.inc"
 int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCPrepared*row,
  const GscActorControllerPrefixRun*run,char*error,size_t cap){
  C1MapPathOperation*c;
@@ -169,12 +170,40 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
     !ActorMapOrdinaryStack(a)||a->motion.busy||a->motion.model||
     a->stationaryGoal||a->pathPlanning||cod1NormalRecords[i]||cod1MapTrees.projection[i].queued.selection||
     !ActorGoalPosition(l,&v))goto done;
+ /* Consume the real transition before choosing the state to visit.
+  * A GSC goal change can coincide with the exit from the stop blend. */
+ stage=12;
+ if(!run&&a->critical.command_count){
+  cod1ActorActualState_t actual;
+  cod1ActorCriticalState_t queue=ActorStateQueueKernel(a);
+  cod1ActorStateCallbacks_t callbacks={a,ActorLocomotionState};
+  ActorControllerActualRead(a,&actual);
+  if(!Cod1ActorStateConsume(&actual,&queue,q->now,&callbacks)||actual.stack[0]!=4||
+     (actual.top!=0&&(actual.top!=1||actual.stack[1]!=COD1_CRITICAL_STATE)))goto done;
+  ActorControllerActualCommit(a,&actual);ActorStateQueueCommit(a,&queue);
+ }
  stage=10;
  if(!run&&!ActorMapPathObserve(c,error,cap))goto done;
+ if(!run&&a->turretMount.currentTop){
+  /* 593BE observes the world but keeps the active source and category.
+   * Planning against the new goal resumes with the underlying state. */
+  stage=13;
+  if(!ActorMapOrdinaryStack(a)||!ActorMapStopShape(a)||m->currentSource!=1||
+     a->defaults.allocation.cell025c!=a->mapPath.category||m->nativeClass268!=a->mapPath.kind||
+     m->criticalEnteredMs>q->now||q->now-m->criticalEnteredMs>10000)goto done;
+  a->mapPath.goal=a->goal.assignment;a->mapPath.frame=q->generation;
+  goto selected;
+ }
  if(!run&&g_debugMove.integer>1&&(q->now%500==0||t->enemy.epoch))
   G_Printf("[map observe] owner=%u tick=%d enemy=%d slot=%u threat=%d\n",l->entity.slot,q->now,!!t->enemy.epoch,t->enemy.slot,a->nativeThreatCount7c8);
  stage=1;
  hit=a->defaults.lifeWords[(0x35c-0x26c)/4];
+ if(!run&&t->enemyKnown&&(t->enemy.epoch||a->combat.active)){
+  stage=11;
+  if(!ActorContactCurrent(hit,&a->contacts.hit)||(hit<ENTITYNUM_WORLD&&cod1SentientByEntity[hit])||
+     !ActorMapCombatStep(c,error,cap))goto done;
+  goto selected;
+ }
  if(!t->enemyKnown||t->enemy.epoch||!ActorContactCurrent(hit,&a->contacts.hit)||
     (hit<ENTITYNUM_WORLD&&cod1SentientByEntity[hit])||a->mapPath.contact.serial||
     a->mapPath.timeout>q->now||!isfinite(v.radius)||v.radius<0||
@@ -198,6 +227,7 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
   stage=3;
   if(!ActorMapChoosePath(l,a,q->now,q->generation))goto done;
  }
+selected:
  stage=4;
  cert.owner=l->entity;cert.serial=l->serial;cert.current=ActorInheritedCertificate;
  main=gsc_session_owned_locomotion_main(s,id,cert,a->mapPath.source);
@@ -246,7 +276,7 @@ static int ActorMapPathCommandCurrent(C1ActorMapCommand*m,int take){
    G_Cod1GscMapPathPartial(&m->lease,f->identity,f->frame)))&&
   f->tick==level.time&&f->gameFrame==level.framenum&&f->frame>=a->mapPath.frame&&
   a->mapPath.frame==c->lastSelectionFrame&&c->selectionSerial&&c->entered&&!c->invalid&&
-  c->currentSource>=1&&c->currentSource<=3&&c->currentSource==a->mapPath.source&&
+  GscMapOrdinarySource(c->currentSource)&&c->currentSource==a->mapPath.source&&
   !c->resumed4&&c->actorSerial==m->lease.serial&&!cod1NormalRecords[i]&&
   ActorLocomotionControllerCurrent(a,m->lease.serial)&&a->mapPath.goal&&a->goal.assignment>=a->mapPath.goal&&
   ActorMapRouteGoal(&m->lease,a)&&cod1LocoResources.epoch==cod1EntityEpoch&&!cod1LocoResources.busy&&

@@ -1,3 +1,4 @@
+#include "../bg_cod1_actor_cover14.h"
 /* Included by g_cod1_entity_host.c, inside its WIP guard. No engine pointers
  * or borrowed strings are retained. Pure pool operations have no callbacks;
  * public release performs the separate R103 checked spatial cleanup first. */
@@ -148,6 +149,14 @@ typedef struct {
     } grenadePreparation;
     GscEntityRef favoriteEnemy10f8;
     uint32_t nativeVisibilityQueriesF0,nativeThreatCount7c8;
+    /* State 2. +7c8 counts the remaining cover nodes, +7cc remembers the
+     * last attempt. Nodes expire with their physical graph publication. */
+    struct {
+        uint64_t receipt;
+        int active,attempt,nextPath;
+        C1AC14Node candidates[C1AC14_MAX];
+        GscEntityRef enemy;
+    } combat;
     cod1ActorNativeData_t nativeData;
     cod1ActorScriptStrings_t scriptStrings;
     c1ast14State_t scriptState;int scriptStateBusy;

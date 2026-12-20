@@ -87,13 +87,15 @@ int main(void){
 
 STAGE = r"""
 #include "cod1_actor_path_stance14.h"
+#define GSC_MAP_COMBAT 5
 #include "g_cod1_actor_state_consumer_core.h"
 typedef struct {
  uint64_t pathGraphReceipt,goalGraphReceipt;
  int pathPlanning;
+ struct {int active;uint64_t receipt;} combat;
  struct {int currentTop,currentStack[6];} turretMount;
  cod1ActorCriticalState_t critical;
- struct {unsigned char pathWords[C1PF_BYTES];} defaults;
+ struct {unsigned char pathWords[C1PF_BYTES];struct {int cell0120;} allocation;} defaults;
  struct {uint64_t frame,goal;int kind,category,source;} mapPath;
  struct {int assigned;uint64_t assignment;} goal;
  struct {int active,busy;} motion;
@@ -156,11 +158,23 @@ static void validateStack(cod1ActorRecord_t a){
  bad=a;bad.turretMount.currentTop=-1;assert(!ActorMapOrdinaryStack(&bad));
  assert(Cod1ActorCriticalEnd(&a.critical,0)==COD1_CRITICAL_LEFT);
  assert(ActorMapOrdinaryStack(&a));
+ bad=a;bad.goal.assignment++;
+ assert(!ActorMapStopped(&bad)&&ActorMapStopShape(&bad)&&ActorMapOrdinaryStack(&bad));
+ bad.goal.assignment-=2;
+ assert(!ActorMapStopShape(&bad)&&!ActorMapOrdinaryStack(&bad));
  bad=a;bad.critical.commands[0].state=8;assert(!ActorMapOrdinaryStack(&bad));
  bad=a;bad.critical.command_count=2;assert(!ActorMapOrdinaryStack(&bad));
  assert(Cod1ActorStateConsume(&actual,&a.critical,150,&host)&&n==4);
  a.turretMount.currentTop=actual.top;
  assert(!actual.top&&actual.stack[0]==4&&actual.base_entered_ms==50&&ActorMapOrdinaryStack(&a));
+ a.turretMount.currentStack[0]=a.critical.stack[0]=2;
+ assert(!ActorMapOrdinaryStack(&a));
+ a.combat.active=1;a.combat.receipt=a.goalGraphReceipt;
+ assert(ActorMapOrdinaryStack(&a)&&!ActorMapSelectedPath(&a));
+ a.mapPath.source=5;a.mapPath.category=4;a.defaults.allocation.cell0120=3;
+ assert(ActorMapSelectedPath(&a));
+ a.combat.receipt++;
+ assert(!ActorMapSelectedPath(&a));
  puts("PASS stopped MAIN push, suspend, enter, pop, exit, resume and stale queues");
 }
 static void validateStop(void){
@@ -220,7 +234,7 @@ def stop_guard():
     host = ROOT / "tools/source-revisions/campaign/src/game/gsc_host"
     select = (host / "g_cod1_actor_locomotion_select.inc").read_text(encoding="utf-8")
     stance = (host / "g_cod1_r243_stance.inc").read_text(encoding="utf-8")
-    a = select.index("static int ActorMapStopped(")
+    a = select.index("static int ActorMapStopShape(")
     b = select.index("static int ActorMapRouteDomain(", a)
     c = stance.index("static int StancePathMask(")
     d = stance.index("static int r243_stance_game_query(", c)

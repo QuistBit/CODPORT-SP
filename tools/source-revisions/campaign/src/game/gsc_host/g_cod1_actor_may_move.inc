@@ -23,9 +23,34 @@ static int ActorMayMoveHit(int slot,int pass,C1MayMoveHit*out){
  }
  *out=v;return 1;
 }
+/* 67A50 uses strict opposite-side tests in XY. An endpoint touching
+ * the other segment or collinear travel is not a crossing. */
+static double ActorMoveSide(const float*a,const float*b,const float*p){
+ return ((double)p[0]-a[0])*((double)a[1]-b[1])+
+        ((double)p[1]-a[1])*((double)b[0]-a[0]);
+}
+static int ActorMoveCross(const float*a,const float*b,const float*start,const float*end){
+ return ActorMoveSide(a,b,start)*ActorMoveSide(a,b,end)<0&&
+        ActorMoveSide(start,end,a)*ActorMoveSide(start,end,b)<0;
+}
+typedef struct {
+ cod1ActorLease_t observer,enemy;
+ float from[3],to[3];
+} C1MayMoveLine;
+static int ActorMayMoveLine(const cod1SentientRecord_t*s,unsigned i,C1MayMoveLine*out){
+ C1MayMoveLine v={0};
+ if(!SentientLeaseForEntity(&s->owner,&v.observer)||v.observer.sentientIndex!=i||
+    !s->enemyKnown||!s->enemy.epoch||!SentientLeaseForEntity(&s->enemy,&v.enemy))return 0;
+ memcpy(v.from,g_entities[v.observer.entity.slot].r.currentOrigin,12);
+ memcpy(v.to,g_entities[v.enemy.entity.slot].r.currentOrigin,12);
+ if(!C1MMP14_Vec(v.from)||!C1MMP14_Vec(v.to))return 0;
+ *out=v;
+ return 1;
+}
 typedef struct {
  C1ALCall*call;cod1ActorRecord_t actor;gentity_t entity;
  cod1SentientRecord_t sentients[COD1_SENTIENT_CAPACITY];C1GARecord graph;
+ unsigned lineCount;C1MayMoveLine lines[COD1_SENTIENT_CAPACITY];
  int queryCount;unsigned hitCount;C1MayMoveHit hits[COD1_ACTOR_CAPACITY+1];
 } C1MayMoveCall;
 static int ActorMayMoveCurrent(C1MayMoveCall*m){
@@ -34,6 +59,13 @@ static int ActorMayMoveCurrent(C1MayMoveCall*m){
   !memcmp(&m->entity,g_entities+c->entity.slot,sizeof(m->entity))&&
   !memcmp(m->sentients,cod1Sentients,sizeof(m->sentients))&&
   !memcmp(&m->graph,cod1GenericActors+c->lease.actorIndex,sizeof(m->graph))))return 0;
+ for(i=0;i<m->lineCount;i++){
+  const C1MayMoveLine*line=m->lines+i;
+  const unsigned j=line->observer.sentientIndex;
+  C1MayMoveLine copy;
+  if(j>=COD1_SENTIENT_CAPACITY||!ActorMayMoveLine(m->sentients+j,j,&copy)||
+     memcmp(line,&copy,sizeof(copy)))return 0;
+ }
  for(i=0;i<m->hitCount;i++)if(!ActorMayMoveHit((int)m->hits[i].entity.slot,(int)c->entity.slot,&view)||memcmp(&view,m->hits+i,sizeof(view)))return 0;
  return 1;
 }
@@ -77,19 +109,35 @@ static int ActorMayMoveToPoint(C1ALCall*c,const GscActorLookRequest*q,GscActorLo
     memcmp(&m->graph.lease,&c->lease,sizeof(c->lease))||memcmp(m->actor.nativeData.entity.origin,m->entity.r.currentOrigin,12)||
     !ActorMayMoveCurrent(m))goto done;
  phase=2;
- /* Native73D90/73DD0 scan all36 active same-team sentients, excluding self.
-  * Their enemy absence must be known from the real allocation/lifetime owner.
-  * Present-enemy crossing geometry is not silently omitted. */
- for(i=0;i<COD1_SENTIENT_CAPACITY;i++){
-  const cod1SentientRecord_t*s=m->sentients+i;
-  if(i==c->lease.sentientIndex||s->activation<0||((s->defaults.team^self->defaults.team)&31u))continue;
-  if(!s->enemyKnown||memcmp(&s->enemy,&empty,sizeof(empty))||!G_Cod1EntitySameAllocation(&s->owner)){
-   EntityError(error,cap,"mayMoveToPoint same-team enemy segment not yet qualified");goto done;
+ /* 67AE0 tests the assigned cylinder before visiting any teammates.
+  * Out-of-range inputs still pass through the regular bounded query. */
+ memcpy(target,q->vector_bits,12);
+ mask=m->actor.defaults.lifeWords[(0x2d0-0x26c)/4];
+ if(!C1MMP14_Vec(target)||!C1MMP14_Vec(m->entity.r.currentOrigin)||!C1MMP14_Vec(self->rawGoal.position)||
+    !isfinite(self->defaults.goalradiusSquared)||self->defaults.goalradiusSquared<0||
+    self->defaults.goalradiusSquared>1000000000000.f)goto done;
+ if(C1MMP14_RangeInner(self->rawGoal.position,self->defaults.goalradiusSquared,target)){
+  for(i=0;i<COD1_SENTIENT_CAPACITY;i++){
+   const cod1SentientRecord_t*s=m->sentients+i;
+   C1MayMoveLine*line;
+   if(i==c->lease.sentientIndex||s->activation<0||((s->defaults.team^self->defaults.team)&31u))continue;
+   if(!s->enemyKnown||!G_Cod1EntitySameAllocation(&s->owner))goto done;
+   if(!s->enemy.epoch){
+    if(memcmp(&s->enemy,&empty,sizeof(empty)))goto done;
+    continue;
+   }
+   line=m->lines+m->lineCount;
+   if(!ActorMayMoveLine(s,i,line))goto done;
+   ++m->lineCount;
+   if(ActorMoveCross(line->from,line->to,m->entity.r.currentOrigin,target)){
+    value=0;break;
+   }
   }
  }
- phase=3;memcpy(target,q->vector_bits,12);mask=m->actor.defaults.lifeWords[(0x2d0-0x26c)/4];
- if(!C1MMP14_Apply(m->entity.r.currentOrigin,self->rawGoal.position,self->defaults.goalradiusSquared,target,
-    (int)c->entity.slot,mask,ActorMayMoveQuery,m,&value)||!ActorMayMoveCurrent(m))goto done;
+ phase=3;
+ if(value<0&&!C1MMP14_Apply(m->entity.r.currentOrigin,self->rawGoal.position,self->defaults.goalradiusSquared,target,
+    (int)c->entity.slot,mask,ActorMayMoveQuery,m,&value))goto done;
+ if(!ActorMayMoveCurrent(m))goto done;
  out->kind=GSC_ACTOR_LOOK_RESULT_BOOL;out->boolean=value;ok=1;
  if(g_debugMove.integer>1)G_Printf("[412 mayMoveToPoint] owner=%u tick=%d result=%d traces=%d target=%.9g %.9g %.9g\n",c->entity.slot,c->now,value,m->queryCount,target[0],target[1],target[2]);
 done:if(!ok&&error&&cap&&!error[0])snprintf(error,cap,"mayMoveToPoint phase=%d queries=%d origin_same=%d owner=%u",phase,m->queryCount,!memcmp(m->actor.nativeData.entity.origin,m->entity.r.currentOrigin,12),c->entity.slot);cod1ActorLookOperation.stage=NULL;cod1ActorLookOperation.bytes=0;free(m);return ok;

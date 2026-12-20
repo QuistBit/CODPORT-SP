@@ -1,3 +1,4 @@
+#include "../cod1_gsc/gsc_map_ordinary_source.h"
 /* WORK ONLY: include after current normal-record, queue and generic/frame
  * owners. ROOT must wire member/lifecycle/private hooks described in README.
  * SAME canonical turretMount.currentStack/currentTop; no second live stack.
@@ -337,7 +338,7 @@ static int ActorMapGoalCapture(const cod1ActorLease_t*l,C1MapGoalOwner*out){
  const C1NormalRecord*p=cod1NormalRecords[i];
  const C1GARecord*r=cod1GenericActors+i;
  memset(out,0,sizeof(*out));
- if(cod1GenericMapOwner.program&&a->mapPath.frame&&!p&&m->currentSource>=1&&m->currentSource<=3)
+ if(cod1GenericMapOwner.program&&a->mapPath.frame&&!p&&GscMapOrdinarySource(m->currentSource))
   return ActorMapRunningGoalOwner(l,out,!!cod1ActorGoalBusy);
  if(!cod1GenericMapOwner.program||(!(p&&p->mapSlot)&&
     !(m->entered&&m->currentSource==4&&a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==9)))return 0;

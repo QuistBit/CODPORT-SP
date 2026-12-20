@@ -93,4 +93,8 @@ static int C1AC14Arc(const C1AC14Node*n,const float*enemy){
  i=n->kind-2;
  return rel>=arcs[i].low||rel<=arcs[i].high?arcs[i].root:0;
 }
+/* Read-only search in the current graph and per-team rejection of an
+ * unclaimed node. Both operations are synchronous on the GAME thread. */
+int G_Cod1CoverSearch(uint64_t,int,int,const float*,float,const C1AC14Score*,C1AC14List*);
+int G_Cod1CoverInvalid(uint64_t,int,int,const C1AC14Node*);
 #endif

@@ -1,0 +1,143 @@
+/* 653C9 -> 4E020. This is the state-4 visit after its actual
+ * observation and target selection, with no pending scripted record. */
+typedef struct {
+ const cod1ActorLease_t *owner;
+ cod1ActorRecord_t *actor;
+ const cod1SentientRecord_t *member;
+ int now;
+} C1MapEngagement;
+static int ActorMapCombatTarget(const C1MapEngagement*c,int latency,cod1ActorLease_t*target,float*visibility){
+ const cod1ActorRecord_t*a=c->actor;
+ const cod1SentientRecord_t*t=c->member;
+ const Cod1ObservationTarget*b;
+ const uint32_t*w;
+ if(!ActorLeaseValid(c->owner)||!t->enemyKnown||!t->enemy.epoch||
+    !SentientLeaseForEntity(&t->enemy,target)||target->sentientIndex==c->owner->sentientIndex||
+    target->sentientIndex>=COD1_SENTIENT_CAPACITY||latency<0)return 0;
+ b=a->observationTargets+target->sentientIndex;
+ w=a->observations.row[target->sentientIndex].word;
+ if(b->serial!=target->serial||!ActorRefEqual(&b->owner,&target->entity)||
+    !w[2]||w[2]>(unsigned)c->now||(unsigned)c->now-w[2]>(unsigned)latency)return 0;
+ memcpy(visibility,w+1,4);
+ return isfinite(*visibility)&&*visibility>=0&&*visibility<=1;
+}
+/* 586D0 consumes one node per call. Reuse the remaining nodes even
+ * after the exposed action has retired the travel path. */
+static int ActorMapCoverAttempt(C1MapEngagement*c,const cod1ActorLease_t*target,int search){
+ cod1ActorRecord_t*a=c->actor;
+ const cod1SentientRecord_t*t=c->member;
+ const unsigned team=t->defaults.team;
+ const float*enemy=g_entities[target->entity.slot].r.currentOrigin;
+ const C1AC14Node*n;
+ int arc;
+ if(t->rawGoal.node0040||a->nativeThreatCount7c8>C1AC14_MAX||
+    !a->goalGraphReceipt||!a->goal.assigned||!C1AC14Position(enemy))return 0;
+ if(!a->nativeThreatCount7c8){
+  C1AC14Score weight={0};
+  C1AC14List list;
+  unsigned i;
+  if(!search)return 1;
+  weight.lastSlot=t->rawGoal.node004c;
+  if(weight.lastSlot&&t->chainGraph!=a->goalGraphReceipt)return 0;
+  memcpy(weight.origin,g_entities[c->owner->entity.slot].r.currentOrigin,12);
+  for(i=0;i<4;i++){
+   const Cod1ActorSuppressionPlane*p=a->suppressionPlanes+i;
+   if((int32_t)p->since>0){
+    float*r=weight.plane[weight.planes++];
+    r[0]=p->normal[0];r[1]=p->normal[1];r[2]=p->limit;
+   }
+  }
+  if(!G_Cod1CoverSearch(a->goalGraphReceipt,team,c->now,t->rawGoal.position,t->defaults.goalradius,&weight,&list))return 0;
+  memcpy(a->combat.candidates,list.nodes,sizeof(list.nodes));
+  a->nativeThreatCount7c8=list.count;a->combat.receipt=a->goalGraphReceipt;
+ }
+ if(a->combat.receipt!=a->goalGraphReceipt)return 0;
+ a->combat.attempt=c->now;
+ if(!a->nativeThreatCount7c8)return 1;
+ n=a->combat.candidates+a->nativeThreatCount7c8-1;
+ arc=C1AC14Arc(n,enemy);
+ if(g_debugMove.integer>1)
+  G_Printf("[combat cover] owner=%u tick=%d physical=%u kind=%u arc=%d count=%u\n",
+     c->owner->entity.slot,c->now,n->index,n->kind,arc,a->nativeThreatCount7c8);
+ /* A viable arc needs the enemy-node sight, reachability and claim
+  * operations. Never consume a viable node as an angular rejection. */
+ if(arc||n->kind==12||!G_Cod1CoverInvalid(a->goalGraphReceipt,team,c->now,n))return 0;
+ --a->nativeThreatCount7c8;
+ return 1;
+}
+static int ActorMapEnterCombat(void*ctx,int phase,int state,int related,int*out){
+ C1MapEngagement*c=ctx;
+ cod1ActorRecord_t*a=c->actor;
+ cod1ActorScriptedController_t*m=&a->scriptedController;
+ cod1ActorLease_t enemy;
+ float value;
+ if(!out||c->member->rawGoal.node0040)return 0;
+ *out=0;
+ if(phase==COD1_ACTOR_STATE_EXIT&&state==4&&related==2)return 1;
+ if(phase!=COD1_ACTOR_STATE_ENTER||state!=2||related!=4||a->combat.active||
+    !ActorMapCombatTarget(c,a->defaults.allocation.defaultsightlatency,&enemy,&value)||
+    !ActorMapCoverAttempt(c,&enemy,1)||c->now>INT_MAX-550)return 0;
+ m->timer28=value>0?200:202;m->timer2c=c->now+50;m->timer34=c->now+550;
+ a->combat.active=1;a->combat.enemy=enemy.entity;
+ return 1;
+}
+static int ActorMapCombatStep(C1MapPathOperation*operation,char*error,size_t cap){
+ const cod1ActorLease_t*l=&operation->frame.clock.owner.lease;
+ cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
+ const cod1SentientRecord_t*t=cod1Sentients+l->sentientIndex;
+ const int now=operation->frame.request.now;
+ C1MapEngagement c={l,a,t,now};
+ cod1ActorScriptedController_t*m=&a->scriptedController;
+ cod1ActorLease_t enemy;
+ unsigned char*path=(unsigned char*)a->defaults.pathWords;
+ const float*pos=g_entities[l->entity.slot].r.currentOrigin;
+ float visible;
+ int stage=1;
+ if(!ActorMapPathPlanning(operation)||!t->enemyKnown||!t->enemy.epoch||
+    t->defaults.team!=1||a->turretMount.currentTop||a->critical.top||
+    a->critical.command_count||a->mapPath.contact.serial||a->mapPath.timeout>now||
+    m->revision==UINT64_MAX||!a->goal.assigned||!a->goalGraphReceipt)goto fail;
+ if(!a->combat.active){
+  cod1ActorActualState_t actual;
+  cod1ActorCriticalState_t queue=ActorStateQueueKernel(a);
+  cod1ActorStateCallbacks_t callbacks={&c,ActorMapEnterCombat};
+  ActorControllerActualRead(a,&actual);
+  stage=2;
+  if(actual.stack[0]!=4||queue.stack[0]!=4||!Cod1ActorCriticalAppend(&queue,1,2))goto fail;
+  queue.stack[0]=2;
+  if(!Cod1ActorStateConsume(&actual,&queue,now,&callbacks)||actual.top||actual.stack[0]!=2||
+     !a->combat.active||queue.top||queue.command_count||queue.stack[0]!=2)goto fail;
+  ActorControllerActualCommit(a,&actual);ActorStateQueueCommit(a,&queue);
+  ++m->revision;
+  stage=3;
+  /* The second dispatch performs perception again in the same tick. */
+  if(!ActorMapPathObserve(operation,error,cap))goto fail;
+ }
+ stage=4;
+ if(!ActorRefEqual(&a->combat.enemy,&t->enemy)||a->combat.receipt!=a->goalGraphReceipt||
+    !ActorMapOrdinaryStack(a)||m->timer28!=200||
+    !ActorMapCombatTarget(&c,2000,&enemy,&visible)||visible<=0)goto fail;
+ /* 5A42F can request a new path when none remains and the goal is out
+  * of range. That request must be serviced before dispatching 59F50. */
+ stage=5;
+ if(now>a->combat.nextPath&&!C1PFShort(path,0x380)){
+  if(!a->rawGoalCell078f||now>INT_MAX-2999)goto fail;
+  a->combat.nextPath=now+2999;
+ }
+ stage=6;
+ if(!C1PFRetire(path,path,pos))goto fail;
+ C1PFSetWord(path,0x380,0);
+ a->pathGraphReceipt=0;a->defaults.cell0774=0;a->defaults.allocation.cell0120=3;
+ a->mapPath.goal=a->goal.assignment;
+ a->mapPath.frame=operation->frame.request.generation;
+ a->mapPath.source=GSC_MAP_COMBAT;a->mapPath.category=4;a->mapPath.kind=0;
+ if(!ActorMapCoverAttempt(&c,&enemy,0))goto fail;
+ if(g_debugMove.integer>1&&m->currentSource!=GSC_MAP_COMBAT)
+  G_Printf("[combat] owner=%u tick=%d enemy=%u state=2 action=%d since=%d next=%d deadline=%d remaining=%u\n",
+   l->entity.slot,now,enemy.entity.slot,m->timer28,m->base_entered_ms,m->timer2c,m->timer34,a->nativeThreatCount7c8);
+ return 1;
+fail:
+ G_Printf("[combat] held owner=%u tick=%d stage=%d state=%d action=%d remaining=%u\n",
+   l->entity.slot,now,stage,a->turretMount.currentStack[0],m->timer28,a->nativeThreatCount7c8);
+ return 0;
+}

@@ -86,6 +86,14 @@ static void resumed(Task parent,Task child){
  assert(!CALL);memcpy(&(x),saved,sizeof(x));assert(CALL); \
 }while(0)
  assert(CALL);
+ for(int i=-2;i<=8;i++){
+  o->ordinary_source=i;
+  int wanted=(i==1||i==2||i==3||i==5);
+  assert(!!R243MapPathResume(&r,&q,lease_probe,&q,9,4,476,i,472,map)==wanted);
+  assert(!!GscMapOrdinaryModule(i)==wanted);
+ }
+ assert(!strcmp(GscMapOrdinaryModule(5),"animscripts/combat"));
+ o->ordinary_source=2;
  REJECT(o->used,0);REJECT(o->initial_stop,1);REJECT(o->ordinary_source,1);
  REJECT(o->actor_serial,8);REJECT(o->runtime,6);REJECT(o->selection,5);
  REJECT(o->receipt,0);REJECT(o->task_serial,4);REJECT(o->last_frame,471);
@@ -171,7 +179,8 @@ def main():
     binding = read_function(CAMPAIGN / "gsc_vm_r243_thread_start.inc", "static uint64_t r243_map_path_child(")
     running = read_function(ROOT / "src/game/cod1_gsc/gsc_vm_map_main.inc", "static int r243_map_path_executing(")
     resumed = read_function(ROOT / "src/game/cod1_gsc/gsc_vm_map_main.inc", "int R243MapPathResume(")
-    fixture = FIXTURE.replace("/* checks */", "\n".join((binding, running, resumed)))
+    source = (ROOT / "src/game/cod1_gsc/gsc_map_ordinary_source.h").read_text(encoding="utf-8")
+    fixture = FIXTURE.replace("/* checks */", "\n".join((source, binding, running, resumed)))
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)

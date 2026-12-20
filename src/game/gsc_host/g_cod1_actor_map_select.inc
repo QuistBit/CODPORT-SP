@@ -1,3 +1,4 @@
+#include "../cod1_gsc/gsc_map_ordinary_source.h"
 extern int G_Cod1MapControllerSelection(const cod1ActorBankOwner_t*,
  const GscActorScriptedControllerHost*,GscControllerSelectWithCleanup,
  const GscActorControllerRequest*,int(*)(void*),void*,int,const cod1ActorLease_t*,uint64_t);
@@ -7,7 +8,7 @@ static int ActorMapSelectGrant(const C1ControllerOperation*o,int claim){
  const cod1ActorLease_t*l=&o->lease;
  const cod1ActorRecord_t*a;
  const C1FaceFrame*f;
- if(o->kind!=C1CTRL_SELECT||o->inputBytes!=sizeof(*q)||(unsigned)q->locomotion_source>3u||
+ if(o->kind!=C1CTRL_SELECT||o->inputBytes!=sizeof(*q)||(q->locomotion_source&&!GscMapOrdinarySource(q->locomotion_source))||
     !q->frame_generation||q->now_ms!=level.time||q->actor_serial!=l->serial||
     o->now!=level.time||o->epoch!=m->bank.epoch||m->frame!=level.framenum||
     m->placed||m->session||m->service||!ActorRefEqual(&m->source,&l->entity)||

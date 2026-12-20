@@ -1,3 +1,4 @@
+#include "gsc_map_ordinary_source.h"
 /* Authenticate the exact root task between push_frame and the return of
  * run_selected_task. No task is acquired or retained by this witness. */
 static int r243_map_main_running(GscRuntime*r,Task*t,Task**where,int fn,int begin){
@@ -7,7 +8,7 @@ static int r243_map_main_running(GscRuntime*r,Task*t,Task**where,int fn,int begi
  if(begin){
   if(!c->armed||c->claimed||c->pending||c->running||!t->serial||!t->host_entry_pins||t->retained_owner_refs||
      r->executing_task!=t||t->depth!=1||t->frames[0].fn!=fn)return 0;
-  if(c->ordinary_source>=1&&c->ordinary_source<=3&&!c->initial_stop)
+  if(GscMapOrdinarySource(c->ordinary_source)&&!c->initial_stop)
    t->map_path_main=t->serial;
   c->running=t;c->runningSerial=t->serial;c->runningFunction=fn;return 1;
  }
@@ -75,7 +76,7 @@ int R243MapPathCommand(GscRuntime*r,const GscActorAnimationRequest*q,
  const MapValidationInput*m=mapValidationInput;
  const Task*t;
  int module;
- if(!r||!q||!serial||!selection||!frame||source<1||source>3||!m||m->request!=q||
+ if(!r||!q||!serial||!selection||!frame||!GscMapOrdinarySource(source)||!m||m->request!=q||
     m->current!=current||m->context!=ctx||!m->lease||m->lease->task!=r->executing_task||
     !r->r243_actor_script_scope||!r->map_actor_animations_enabled||!r->r243_select_with_cleanup||
     !r->entity_method_busy||r->entity_entry_depth!=1||r->r243_source_step_active||
@@ -93,7 +94,7 @@ int R243MapPathCommand(GscRuntime*r,const GscActorAnimationRequest*q,
     !c->selection.certificate.current||!state_ref_equal(&c->selection.certificate.owner,&q->entity)||
     memcmp(&t->certificate,&c->selection.certificate,sizeof(t->certificate))||
     memcmp(&t->map_certificate,&l->map,sizeof(t->map_certificate)))return 0;
- module=find_module(r->program,source==1?"animscripts/stop":source==2?"animscripts/run":"animscripts/walk");
+ module=find_module(r->program,GscMapOrdinaryModule(source));
  return module>=0&&c->runningFunction==find_func(r->program,module,"main");
 }
 
@@ -107,7 +108,7 @@ int R243MapPathResume(GscRuntime*r,const GscActorAnimationRequest*q,
  const R243ControllerMainOwner*owner=NULL;
  const Task*t,*root;
  unsigned i;
- if(!r||!q||!serial||!selection||!selected||selected>=frame||source<1||source>3||
+ if(!r||!q||!serial||!selection||!selected||selected>=frame||!GscMapOrdinarySource(source)||
     !m||!m->lease||m->request!=q||m->current!=current||m->context!=ctx||
     m->lease->runtime!=r||!actor_animation_scope(m->lease)||m->lease->checking||
     !r->map_actor_animations_enabled||!r->r243_select_with_cleanup||!r->entity_method_busy||

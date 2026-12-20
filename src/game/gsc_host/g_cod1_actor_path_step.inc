@@ -27,6 +27,9 @@ typedef struct {
  C1PathHeading history;
  unsigned flags,turn[3];
  float gravity,look[2];
+ cod1ActorLease_t target;
+ float enemy[3];
+ uint32_t offset130;
  int count;
 } C1MapMovement;
 
@@ -50,6 +53,13 @@ static int ActorMapMovementCurrent(void*ctx){
     memcmp(c->path,a->defaults.pathWords,sizeof(c->path))||
     c->count!=a->motion.route.turnCount||c->history.next!=(unsigned)a->motion.route.turnNext||
     memcmp(c->history.direction,a->motion.route.turnDirections,sizeof(c->history.direction)))return 0;
+ if(c->target.serial){
+  cod1ActorLease_t current;
+  const cod1SentientRecord_t*t=cod1Sentients+l->sentientIndex;
+  if(!a->combat.active||!ActorRefEqual(&a->combat.enemy,&t->enemy)||
+     !SentientLeaseForEntity(&t->enemy,&current)||memcmp(&current,&c->target,sizeof(current))||
+     memcmp(c->enemy,g_entities[current.entity.slot].r.currentOrigin,12)||c->offset130!=a->orientWord130)return 0;
+ }else if(a->combat.active)return 0;
  ActorReserveTransfer(&f,r,0);
  return !memcmp(&f,&c->fields,sizeof(f));
 }
@@ -79,11 +89,12 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
  const float*position=c.fields.origin;
  unsigned hit=2047;
  int ok,stage=0;
- const int stopped=ActorMapStopped(a);
+ const int stopped=ActorMapStopped(a),combat=a->combat.active;
  if(!tree||memcmp(l,&r->lease,sizeof(*l))||!a->mapPath.frame||!ActorMapSelectedPath(a)||
-    !a->mapPath.goal||!m->selectionSerial||(stopped?m->currentSource!=1:(m->currentSource<2||m->currentSource>3))||
-    a->defaults.allocation.cell025c!=(stopped?7:1)||a->nativeMode264||m->nativeClass268||
-    a->defaults.allocation.cell0120!=2||a->defaults.allocation.cell0134||
+    !a->mapPath.goal||!m->selectionSerial||
+    (combat?m->currentSource!=GSC_MAP_COMBAT:(stopped?m->currentSource!=1:(m->currentSource<2||m->currentSource>3)))||
+    a->defaults.allocation.cell025c!=(combat?4:(stopped?7:1))||a->nativeMode264||m->nativeClass268||
+    a->defaults.allocation.cell0120!=(combat?3:2)||a->defaults.allocation.cell0134||
     a->mapPath.contact.serial||a->mapPath.timeout>q->now)goto fail;
  stage=1;
  c.owner=owner;c.gravity=g_gravity.value;c.selection=m->selectionSerial;
@@ -93,6 +104,14 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
  memcpy(c.path,a->defaults.pathWords,sizeof(c.path));c.count=a->motion.route.turnCount;
  c.history.next=a->motion.route.turnNext;
  memcpy(c.history.direction,a->motion.route.turnDirections,sizeof(c.history.direction));
+ if(combat){
+  const cod1SentientRecord_t*from=cod1Sentients+l->sentientIndex;
+  if(!from->enemyKnown||!ActorRefEqual(&a->combat.enemy,&from->enemy)||
+     !SentientLeaseForEntity(&from->enemy,&c.target)||!c.target.serial||
+     !(a->observations.row[c.target.sentientIndex].word[0]&255u))goto fail;
+  c.offset130=a->orientWord130;
+  memcpy(c.enemy,g_entities[c.target.entity.slot].r.currentOrigin,12);
+ }
  ActorReserveTransfer(&c.fields,r,0);
  if(c.count<0||c.count>10||c.history.next>=10||C1APU(life,0x3c)!=l->entity.slot||
     C1APU(life,0x48)!=50||!ActorPredictionMask(life)||memcmp(e->r.currentOrigin,position,12)||
@@ -103,7 +122,19 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
     !C1ARI14_Interval(active.roots,active.leaves,active.nodes,active.count,0,&t->root)||
     !ActorMapMovementCurrent(&c))goto fail;
  stage=3;
- if(stopped){
+ if(combat){
+  const cod1ActorOrientationDefaults_t*o=&a->nativeData.orientation;
+  C1PredictionFacing f={0};
+  f.base[0]=o->pitch;f.base[1]=o->yaw;f.base[2]=o->yawCopy;
+  memcpy(f.alternate,a->orientAngles138,12);memcpy(f.look,c.look,8);
+  f.body=e->r.currentAngles[YAW];f.disabled=c.turn[0];f.start=c.turn[1];
+  f.duration=c.turn[2];f.now=q->now;f.from=position;f.enemy=c.enemy;
+  memcpy(&f.offset130,&c.offset130,4);
+  if(!ActorPredictionCompute(&f,4,&t->root,t)||t->physics!=2)goto fail;
+  memcpy(plan.path,c.path,sizeof(plan.path));
+  plan.history=c.history;plan.heading=t->desired;
+  plan.step=(float)sqrt((double)t->world[0]*t->world[0]+(double)t->world[1]*t->world[1]);
+ }else if(stopped){
   /* With no path the pending walk blend contributes no travel. Keep
    * the heading ring intact and still perform physics, link and touch. */
   const cod1ActorOrientationDefaults_t*o=&a->nativeData.orientation;
@@ -116,12 +147,14 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
   t->base[1]=t->base[2]=plan.heading;t->category=1;
  }
  stage=4;
- t->physics=1;t->desired=plan.heading;
- memcpy(t->alternate,a->orientAngles138,12);memcpy(t->world,plan.delta,12);
- /* A retained path owns the heading even when the clip itself turns. */
- if(!isfinite(t->root.q2[0])||!isfinite(t->root.q2[1])||
-    !C1ABT14_Apply(e->r.currentAngles[YAW],plan.heading,c.turn[0],c.turn[1],c.turn[2],q->now,&t->body)||
-    !C1AO14_Apply(c.look,t->base,1,&t->look))goto fail;
+ if(!combat){
+  t->physics=1;t->desired=plan.heading;
+  memcpy(t->alternate,a->orientAngles138,12);memcpy(t->world,plan.delta,12);
+  /* A retained path owns the heading even when the clip itself turns. */
+  if(!isfinite(t->root.q2[0])||!isfinite(t->root.q2[1])||
+     !C1ABT14_Apply(e->r.currentAngles[YAW],plan.heading,c.turn[0],c.turn[1],c.turn[2],q->now,&t->body)||
+     !C1AO14_Apply(c.look,t->base,1,&t->look))goto fail;
+ }
  stage=5;
  ok=ActorPredictionSolve(&s,life,position,c.flags,c.gravity,0,ActorMapMovementTrace,&c,NULL,NULL);
  if(ok){
@@ -139,7 +172,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
  memcpy(a->defaults.pathWords,plan.path,sizeof(plan.path));
  memcpy(a->motion.route.turnDirections,plan.history.direction,sizeof(plan.history.direction));
  a->motion.route.turnNext=plan.history.next;
- if(!stopped&&c.count<10)a->motion.route.turnCount=c.count+1;
+ if(!combat&&!stopped&&c.count<10)a->motion.route.turnCount=c.count+1;
  G_SetOrigin(e,a->nativeData.entity.origin);e->s.pos.trType=TR_INTERPOLATE;
  G_SetAngle(e,a->nativeData.entity.angles);e->s.apos.trType=TR_INTERPOLATE;
  if(s.changed&&(!G_Cod1GscMapActorGround(q,owner->borrowed)||!ActorMapPublishCurrent(owner)||

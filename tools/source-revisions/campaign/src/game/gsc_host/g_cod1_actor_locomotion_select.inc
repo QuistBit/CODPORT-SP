@@ -1,11 +1,15 @@
+#include "../cod1_gsc/gsc_map_ordinary_source.h"
 /* A locomotion request must originate in the graph decision made for
  * this actual closed frame. A stale input or an unassigned goal is invalid. */
 static int ActorMapRouteGoal(const cod1ActorLease_t*,const cod1ActorRecord_t*);
-static int ActorMapStopped(const cod1ActorRecord_t*a){
+static int ActorMapStopShape(const cod1ActorRecord_t*a){
  return !a->pathGraphReceipt&&a->goalGraphReceipt&&a->mapPath.frame&&
    a->mapPath.source==1&&a->mapPath.category==7&&!a->mapPath.kind&&
-   a->mapPath.goal&&a->mapPath.goal==a->goal.assignment&&
+   a->mapPath.goal&&a->mapPath.goal<=a->goal.assignment&&
    !C1PFWord((const unsigned char*)a->defaults.pathWords,0x380);
+}
+static int ActorMapStopped(const cod1ActorRecord_t*a){
+ return ActorMapStopShape(a)&&a->mapPath.goal==a->goal.assignment;
 }
 /* PlayTransitionAnimation may enter state 8 during MAIN, after SELECT
  * consumed this frame's queue. At the next closed visit SELECT consumes
@@ -13,9 +17,12 @@ static int ActorMapStopped(const cod1ActorRecord_t*a){
 static int ActorMapOrdinaryStack(const cod1ActorRecord_t*a){
  const int current=a->turretMount.currentTop,planned=a->critical.top;
  const cod1ActorStateCommand_t*command=a->critical.commands;
+ if(a->combat.active)return !current&&!planned&&!a->critical.command_count&&
+   a->turretMount.currentStack[0]==2&&a->critical.stack[0]==2&&
+   a->combat.receipt&&a->combat.receipt==a->goalGraphReceipt;
  if(a->turretMount.currentStack[0]!=4||a->critical.stack[0]!=4)return 0;
  if(!current&&!planned&&!a->critical.command_count)return 1;
- if(!ActorMapStopped(a)||(unsigned)current>1u||(unsigned)planned>1u||
+ if(!ActorMapStopShape(a)||(unsigned)current>1u||(unsigned)planned>1u||
     (current&&a->turretMount.currentStack[1]!=COD1_CRITICAL_STATE)||
     (planned&&a->critical.stack[1]!=COD1_CRITICAL_STATE))return 0;
  if(current==planned)return !a->critical.command_count;
@@ -24,6 +31,11 @@ static int ActorMapOrdinaryStack(const cod1ActorRecord_t*a){
             (command->operation==3&&!command->state));
 }
 static int ActorMapSelectedPath(const cod1ActorRecord_t*a){
+ if(a->combat.active)return ActorMapOrdinaryStack(a)&&!a->pathPlanning&&
+   a->mapPath.frame&&a->mapPath.goal&&a->mapPath.goal==a->goal.assignment&&
+   a->mapPath.source==GSC_MAP_COMBAT&&a->mapPath.category==4&&!a->mapPath.kind&&
+   a->defaults.allocation.cell0120==3&&!a->pathGraphReceipt&&
+   !C1PFWord((const unsigned char*)a->defaults.pathWords,0x380);
  return !a->pathPlanning&&(ActorMapStopped(a)||
    (a->pathGraphReceipt&&a->pathGraphReceipt==a->goalGraphReceipt&&
     C1PFShort((const unsigned char*)a->defaults.pathWords,0x380)>0));
@@ -34,16 +46,17 @@ static int ActorMapRouteDomain(const C1ControllerOperation*o,const cod1ActorReco
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  return o->kind==C1CTRL_SELECT&&o->map.bank.program&&o->map.bank.epoch==l->entity.epoch&&
   !o->map.queued.selection&&!o->replacing9&&o->before&&a->serial==l->serial&&
-  q->locomotion_source>=1&&q->locomotion_source<=3&&q->locomotion_source==a->mapPath.source&&
+  GscMapOrdinarySource(q->locomotion_source)&&q->locomotion_source==a->mapPath.source&&
   q->frame_generation==a->mapPath.frame&&a->mapPath.goal==a->goal.assignment&&
-  a->mapPath.kind==0&&(a->mapPath.category==1||a->mapPath.category==7)&&
+  a->mapPath.kind==0&&(a->combat.active?(a->mapPath.source==GSC_MAP_COMBAT&&a->mapPath.category==4):
+   (a->mapPath.source!=GSC_MAP_COMBAT&&(a->mapPath.category==1||a->mapPath.category==7)))&&
   !memcmp(&a->goal,&o->before->goal,sizeof(a->goal))&&ActorMapRouteGoal(l,a)&&
   ActorMapSelectedPath(a)&&
   !a->motion.busy&&!a->motion.model&&!a->motion.active&&!a->stationaryGoal&&
   m->entered&&!m->invalid&&m->actorSerial==l->serial&&!m->force250&&m->selectionSerial&&
   m->lastSelectionFrame&&m->lastSelectionFrame<=q->frame_generation&&
   ((m->currentSource==4&&m->resumed4)||
-    (!m->resumed4&&m->currentSource>=1&&m->currentSource<=3))&&
+    (!m->resumed4&&GscMapOrdinarySource(m->currentSource)))&&
   ActorMapOrdinaryStack(a)&&!cod1NormalRecords[l->actorIndex]&&
   a->scriptedAux.record==FRESH_AUX_EMPTY&&a->scriptedAux.link==FRESH_LINK_UNATTACHED;
 }
@@ -53,8 +66,9 @@ static int ActorLocomotionSourceCurrent(const cod1ActorRecord_t*a,uint64_t seria
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  return a->alive&&a->dataInitialized&&a->nativeDataInitialized&&m->entered&&!m->invalid&&
   m->actorSerial==serial&&!a->turretMount.mounted&&!a->motion.busy&&
-  a->turretMount.currentStack[0]==4&&(a->turretMount.currentTop==0||
-   (a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==8))&&
+  (a->combat.active?ActorMapOrdinaryStack(a):
+   (a->turretMount.currentStack[0]==4&&(a->turretMount.currentTop==0||
+    (a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==8))))&&
   a->scriptedAux.link==FRESH_LINK_UNATTACHED;
 }
 static int ActorLocomotionControllerCurrent(const cod1ActorRecord_t*a,uint64_t serial){
@@ -77,7 +91,7 @@ static int ActorOrdinaryClockOwner(const C1GARecord*r){
 static int ActorLocomotionAnimationScope(const cod1ActorRecord_t*a,const GscActorControllerRequest*q){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  if(cod1GenericMapOwner.program)
-  return q->locomotion_source>=1&&q->locomotion_source<=3&&
+  return GscMapOrdinarySource(q->locomotion_source)&&
    ActorLocomotionControllerCurrent(a,q->actor_serial)&&m->currentSource==q->locomotion_source&&
    m->selectionSerial&&m->lastSelectionFrame==q->frame_generation&&!m->resumed4&&
    m->nativeClass268==a->mapPath.kind&&a->mapPath.frame==q->frame_generation&&
@@ -87,11 +101,11 @@ static int ActorLocomotionAnimationScope(const cod1ActorRecord_t*a,const GscActo
   m->selectionSerial&&m->lastSelectionFrame==q->frame_generation&&m->nativeClass268==1;
 }
 static int ActorLocomotionState(void*ctx,int phase,int state,int related,int*out){
- C1ControllerOperation*o=ctx;cod1ActorRecord_t*a=o->stage;(void)related;
+ cod1ActorRecord_t*a=ctx;(void)related;
  if(!out)return 0;
  if(state==4&&(phase==COD1_ACTOR_STATE_SUSPEND||phase==COD1_ACTOR_STATE_RESUME)){*out=0;return 1;}
  if(state==8){
-  if(phase==COD1_ACTOR_STATE_ENTER||phase==COD1_ACTOR_STATE_RESUME)a->scriptedController.criticalEnteredMs=o->now;
+  if(phase==COD1_ACTOR_STATE_ENTER||phase==COD1_ACTOR_STATE_RESUME)a->scriptedController.criticalEnteredMs=level.time;
   else if(phase!=COD1_ACTOR_STATE_EXIT&&phase!=COD1_ACTOR_STATE_SUSPEND)return 0;
   *out=0;return 1;
  }
@@ -102,7 +116,7 @@ static int ActorLocomotionSelect(const GscActorControllerRequest*input,GscActorC
  C1ControllerOperation*o=&cod1ControllerOperation;cod1ActorRecord_t*a;cod1ActorScriptedController_t*m;
  cod1ActorActualState_t actual;cod1ActorCriticalState_t queue;cod1ActorStateCallbacks_t cb;
  GscActorControllerSelection result;int source,changed,critical,category,ok=0;uint64_t selection;
- if(!input||!out||!current||(input->locomotion_source!=-1&&input->locomotion_source!=1&&input->locomotion_source!=2&&input->locomotion_source!=3)||
+ if(!input||!out||!current||(input->locomotion_source!=-1&&!GscMapOrdinarySource(input->locomotion_source))||
     !ActorGoalBuffers(input,sizeof(*input),out,sizeof(*out),error,cap)||ActorOverlap(input,sizeof(*input),out,sizeof(*out)))return 0;
  if(!ActorControllerBegin(input,sizeof(*input),C1CTRL_SELECT,&input->entity,input->now_ms,current,ctx))return 0;
  a=o->stage;m=&a->scriptedController;
@@ -112,12 +126,12 @@ static int ActorLocomotionSelect(const GscActorControllerRequest*input,GscActorC
     input->actor_serial!=o->lease.serial||m->runtime!=input->runtime_identity||m->catalog!=input->catalog_identity||
     !ActorControllerClosedFrame(o)||a->scriptStateBusy||!C1AST14_State(&a->scriptState)||
     (o->map.bank.program?!ActorMapRouteDomain(o,a):
-      (input->locomotion_source==3||m->currentSource<0||m->currentSource>2))||m->force250||m->selectionSerial==UINT64_MAX||
+      (input->locomotion_source>2||m->currentSource<0||m->currentSource>2))||m->force250||m->selectionSerial==UINT64_MAX||
     (m->lastSelectionFrame>=input->frame_generation&&
       !(o->map.bank.program&&m->resumed4&&m->lastSelectionFrame==input->frame_generation))||m->revision>=UINT64_MAX-2)goto done;
  ActorControllerActualRead(a,&actual);queue=ActorStateQueueKernel(a);
- cb.context=o;cb.invoke=ActorLocomotionState;
- if(!Cod1ActorStateConsume(&actual,&queue,o->now,&cb)||actual.stack[0]!=4||
+ cb.context=a;cb.invoke=ActorLocomotionState;
+ if(!Cod1ActorStateConsume(&actual,&queue,o->now,&cb)||actual.stack[0]!=(a->combat.active?2:4)||
     (actual.top!=0&&(actual.top!=1||actual.stack[1]!=8)))goto done;
  ActorControllerActualCommit(a,&actual);ActorStateQueueCommit(a,&queue);critical=actual.top==1;
  source=input->locomotion_source;

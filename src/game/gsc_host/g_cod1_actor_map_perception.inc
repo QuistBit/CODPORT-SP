@@ -22,7 +22,7 @@ static int ActorMapPathSightSame(const C1MapPathOperation*c){
  return ActorLeaseValid(l)&&a->alive&&a->mapPath.frame&&a->mapPath.frame<c->frame.request.generation&&
    a->mapPath.goal&&a->mapPath.goal<=a->goal.assignment&&a->goal.assigned&&
    m->lastSelectionFrame==a->mapPath.frame&&m->currentSource==a->mapPath.source&&
-   m->currentSource>=1&&m->currentSource<=3&&m->selectionSerial&&m->nativeClass268==a->mapPath.kind&&
+   GscMapOrdinarySource(m->currentSource)&&m->selectionSerial&&m->nativeClass268==a->mapPath.kind&&
    !m->resumed4&&ActorLocomotionControllerCurrent(a,l->serial)&&
    ActorMapOrdinaryStack(a)&&
    a->scriptedAux.record==FRESH_AUX_EMPTY&&a->scriptedAux.link==FRESH_LINK_UNATTACHED;

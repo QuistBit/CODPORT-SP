@@ -663,6 +663,9 @@ static int MotionActiveRootNodes(const c1atl14Node_t *nodes,const c1XAnimTree_t 
 
 typedef struct {
     float base[3],alternate[3],look[2],body;
+    /* Optional mode-3 producer after the root's angular contribution. */
+    const float *from,*enemy;
+    float offset130;
     int useAlternate,disabled,start,duration,now;
 } C1PredictionFacing;
 typedef struct {
@@ -683,6 +686,29 @@ static int ActorPredictionOffset(float *angles,float offset) {
 
 /* GAME 10360 rounds z*z, norm and reciprocal independently, then
  * converts atan2 with the retail double constant. Do not normalize q2. */
+/* 55560, visible enemy. Use body origins, not a muzzle or eye offset.
+ * Distances below one horizontal unit preserve the current angles.
+ * 0E910 wraps before 54AA0 quantizes the result into 16-bit angles. */
+static int ActorVisibleAngles(const float*from,const float*enemy,float offset,float base[3]){
+ float x,y,z,pitch,yaw,length,turn[3];
+ double square;
+ const double pi=3.1415927410125732421875;
+ if(!from||!enemy||!base||!isfinite(offset))return 0;
+ x=(float)((double)enemy[0]-from[0]);y=(float)((double)enemy[1]-from[1]);
+ z=(float)((double)enemy[2]-from[2]);
+ if(!isfinite(x)||!isfinite(y)||!isfinite(z))return 0;
+ square=(double)x*x+(double)y*y;
+ if(square<1.)return 1;
+ length=(float)sqrt(square);
+ if(!isfinite(length))return 0;
+ yaw=(float)(atan2((double)y,x)*180./pi);
+ pitch=(float)(atan2((double)z,length)*-180./pi);
+ if(yaw<0)yaw+=360.f;
+ if(pitch<0)pitch+=360.f;
+ if(!ActorQuantizeAngle(pitch,turn)||!ActorQuantizeAngle(yaw+offset,turn+1))return 0;
+ turn[2]=turn[1];memcpy(base,turn,sizeof(turn));
+ return 1;
+}
 static int ActorPredictionTurn(const C1PredictionFacing *in,C1PredictionMotion *p) {
     unsigned i;
     float body=in->body,current[2]={in->look[0],in->look[1]},*target;
@@ -707,6 +733,8 @@ static int ActorPredictionTurn(const C1PredictionFacing *in,C1PredictionMotion *
         if(!C1AO14_Apply(current,NULL,0,&shifted))return 0;
         memcpy(current,shifted.look,8);
     }
+    if(in->enemy&&(in->useAlternate||
+       !ActorVisibleAngles(in->from,in->enemy,in->offset130,p->base)))return 0;
     /* GAME 55840 mode 1 does not request another target producer. */
     target=in->useAlternate?p->alternate:p->base;
     p->desired=target[2];
