@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0685](../optimization/native-game-runtime/evidence/iteration-0683/README.md)** Определить границу выхода из пути и состояние покоя. Проверить доставку следующего setgoalnode без потери MAIN и статуса наблюдения.
+
 **[E0684](../optimization/native-game-runtime/evidence/iteration-0682/README.md)** Обработать интервал движения по пути с физикой и проверкой контактов. Проверить выбор походки, прибытие к цели, поворот и последующее поведение по GSC. Установить причину отказа повторной сценарной анимации в диалоге.
 
 **[E0683](../optimization/native-game-runtime/evidence/iteration-0681/README.md)** При повторном setgoalnode проверить граф и старый путь. Подтвердить повторный выбор движения, связать смещение с физикой и найти нагрузку GSC.

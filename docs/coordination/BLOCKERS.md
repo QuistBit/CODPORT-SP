@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0685](../optimization/native-game-runtime/evidence/iteration-0683/README.md)** В 32400 мс после достижения первого узла путь нулевой длины остался у контроллера. Завершение пути, бой, последующий диалог и сохранения открыты.
+
 **[E0684](../optimization/native-game-runtime/evidence/iteration-0682/README.md)** Смена цели проходит. В 98000 мс при диалоге в бункере anim_loop получил отказ fresh scripted prefix. Не применяются пройденное расстояние и физика на обычном пути, бой не подтверждён. Стоимость кадра превышает 50 мс.
 
 **[E0683](../optimization/native-game-runtime/evidence/iteration-0681/README.md)** В 34700 мс повторный setgoalnode не получает опубликованный граф при действующем MAIN. Перемещение по пути и бой остаются открыты.
