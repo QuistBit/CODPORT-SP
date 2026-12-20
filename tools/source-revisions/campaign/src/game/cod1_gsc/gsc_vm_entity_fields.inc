@@ -1,3 +1,5 @@
+#include "gsc_sentient_node14.h"
+static int node_ref_live(GscRuntime *,const GscNodeRef *,int,int *);
 /* R168 selected native field namespace. Included before private state access.
  * Native refusal cannot create a shadow dynamic field or indexed root. */
 int gsc_runtime_select_entity_fields(GscRuntime *r,const GscEntityFieldHost *host) {
@@ -106,7 +108,19 @@ static int entity_field_read(GscRuntime *r,const GscEntityRef *owner,const char 
     if(!entity_task_current(r))return 0;
     if(ok!=1)return rfail(r,line,"native field read refused: %s (field=%s slot=%u)",error,copied,(unsigned)ref.slot);
     finished=entity_field_finish(r,owner,line);if(finished<0)return 0;
-    if(!entity_field_import(&value,&copy))return rfail(r,line,"native field read returned an invalid value");
+    if(value.type==GSC_FIELD_NODE14){
+        int alive;
+        GscStringCastValue checked={0};
+        memset(&copy,0,sizeof(copy));
+        copy.kind=V_NODE;
+        memcpy(&copy.node,value.string,sizeof(copy.node));
+        checked.type=GSC_FIELD_NODE14;
+        memcpy(checked.string,&copy.node,sizeof(copy.node));
+        if(!GscFieldNode14Name(name)||!state_ref_equal(owner,&ref)||memcmp(&checked,&value,sizeof(value)))
+            return rfail(r,line,"invalid sentient node field");
+        if(!node_ref_live(r,&copy.node,line,&alive))return 0;
+        if(!alive||entity_field_finish(r,owner,line)<1)return rfail(r,line,"sentient node retired");
+    }else if(!entity_field_import(&value,&copy))return rfail(r,line,"native field read returned an invalid value");
     *out=copy;return 1;
 }
 static int entity_field_read_reference(GscRuntime *r,const GscEntityRef *owner,

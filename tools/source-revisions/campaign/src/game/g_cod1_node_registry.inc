@@ -467,6 +467,21 @@ static cod1NodeGoalSource_t Cod1PublishedNode(unsigned authored){
     value.receipt=cod1NodePublication;value.physical=physical;value.status=1;
     return value;
 }
+/* Sentients store a physical slot plus one. VM identities belong to the
+ * authored catalog. Require the current publication and the inverse map. */
+GscNodeRef G_Cod1SentientNodeRef(uint64_t receipt,unsigned slot){
+    GscNodeRef ref={0};
+    const C1DPGraphCandidate *g=cod1GraphStaged;
+    cod1NodeGoalSource_t source;
+    unsigned authored;
+    if(!receipt||receipt!=cod1NodePublication||!slot||!Cod1NodeAvailable()||
+       !g||!g->records||slot>g->count||slot>2048)return ref;
+    authored=C1NAV14_SortU16(g->records+116*(slot-1)+0x28);
+    source=Cod1PublishedNode(authored);
+    if(source.status!=1||source.receipt!=receipt||source.physical+1!=slot)return ref;
+    ref.epoch=cod1NodeEpoch;ref.index=authored;ref.generation=1;
+    return ref;
+}
 #include "g_cod1_node_negotiation_pair.inc"
 #include "g_cod1_navigation_probe.inc"
 #endif

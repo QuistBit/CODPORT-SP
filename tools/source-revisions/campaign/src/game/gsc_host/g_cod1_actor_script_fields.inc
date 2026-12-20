@@ -1,3 +1,5 @@
+#include "../cod1_gsc/gsc_sentient_node14.h"
+GscNodeRef G_Cod1SentientNodeRef(uint64_t,unsigned);
 #include "../bg_cod1_surface14.h"
 /* R168 native field namespaces: actor table20089760 (43 rows), sentient
  * table20089200 (9), entity table2008a200 (38). VM transport is explicitly
@@ -247,14 +249,27 @@ static int ActorScriptFieldReadSelected(int runtime,void *user,const GscEntityRe
             EntityError(error,size,"native desiredAngle producer is not currently admitted");return 0;}
         *out=copy;return 1;
     }
-    if(runtime && (!Q_stricmp(name,"node") || !Q_stricmp(name,"chainnode"))) {
+    if(runtime && GscFieldNode14Name(name)) {
         const cod1SentientRecord_t *sentient=&cod1Sentients[lease.sentientIndex];
         /* Retail sentient rows 8923C and 89250 are type 10. A fresh
          * sentient owns both null pointers independently of its script goal. */
         uint32_t node=!Q_stricmp(name,"node")?sentient->rawGoal.node0040:sentient->rawGoal.node004c;
         if(node){
-            EntityError(error,size,"sentient node requires typed map-owned node transport");
-            return 0;
+            GscNodeRef ref;
+            uint64_t graph=sentient->chainGraph;
+            if(!Q_stricmp(name,"node")){
+                C1AC14Node held;
+                if(!ActorClaimRead(&lease,level.time,&held)||held.index+1!=node){
+                    EntityError(error,size,"sentient node claim expired");return 0;
+                }
+                graph=sentient->claimGraph;
+            }
+            ref=G_Cod1SentientNodeRef(graph,node);
+            if(!ref.generation||!ActorLeaseValid(&lease)){
+                EntityError(error,size,"sentient node publication expired");return 0;
+            }
+            copy.type=GSC_FIELD_NODE14;
+            memcpy(copy.string,&ref,sizeof(ref));
         }
         *out=copy;
         return 1;
