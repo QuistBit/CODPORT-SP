@@ -74,6 +74,27 @@ static void GscConfigString47(unsigned key,char*out,int cap){
  C1CP47_LaneString(C1CP47_MapOwnedKey(key)?GscCampaignLane47():-1,gscCampaignOwner47.profile,key,out,cap,config);
 }
 #include "handoff.inc"
+static void compare_image(void){
+ unsigned char a[sizeof(gscTestEarlyProgram)+17],b[sizeof(a)];
+ size_t offset,n,i,checks=0;
+ memset(a,0x83,sizeof(a));memset(b,0x83,sizeof(b));
+ for(offset=0;offset<16;offset++){
+  unsigned char*p=a+offset,*q=b+15-offset;
+  for(n=0;n<195;n++){
+   assert(GscProgramImageEqual(p,q,n));
+   q[n]^=1;assert(GscProgramImageEqual(p,q,n));q[n]^=1;
+   if(n){q[n-1]^=1;assert(!GscProgramImageEqual(p,q,n));q[n-1]^=1;}
+   ++checks;
+  }
+ }
+ n=sizeof(gscTestEarlyProgram);
+ for(i=0;i<n;++i){
+  a[i]^=(unsigned char)(1u<<(i&7u));
+  assert(!GscProgramImageEqual(a,b,n));
+  a[i]=b[i];
+ }
+ printf("PASS program bytes=%u offset/size pairs=%u\n",(unsigned)n,(unsigned)checks);
+}
 static void reset(int alt){
  unsigned i;
  GscSessionSnapshot s={GSC_SESSION_COMPILED,0,1,1,35};
@@ -96,7 +117,7 @@ static void reset(int alt){
 }
 int main(void){
  int n,m,cases=0;
- reset(0);
+ compare_image();reset(0);
  for(n=0;n<10;n++){
   level.time+=50;level.num_entities++;
   assert(GscCampaignProgramCurrent(epoch));assert(reads==5*(n+1));

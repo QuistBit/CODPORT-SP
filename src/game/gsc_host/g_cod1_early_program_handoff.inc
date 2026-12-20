@@ -111,12 +111,33 @@ static void GscNativeProgramBind(void){
  gscNativeProgram.profile=gscCampaignOwner47.profile;gscNativeProgram.session=gscTestSession;
  gscNativeProgram.id=gscTestId;gscNativeProgram.epoch=gscTestEarlyProgram.epoch;
 }
+/* Every byte of the sealed declaration, including padding and strings, is
+ * checked at both boundaries. This image is several KiB on Windows x86. */
+#if defined(_MSC_VER) && (defined(_M_X64) || (defined(_M_IX86_FP) && _M_IX86_FP>=2))
+#include <emmintrin.h>
+static int GscProgramImageEqual(const void*left,const void*right,size_t size){
+ const unsigned char*l=left,*r=right;
+ __m128i diff=_mm_setzero_si128();
+ size_t i;
+ for(i=0;size-i>=64;i+=64){
+  __m128i a=_mm_xor_si128(_mm_loadu_si128((const __m128i*)(l+i)),_mm_loadu_si128((const __m128i*)(r+i)));
+  __m128i b=_mm_xor_si128(_mm_loadu_si128((const __m128i*)(l+i+16)),_mm_loadu_si128((const __m128i*)(r+i+16)));
+  __m128i c=_mm_xor_si128(_mm_loadu_si128((const __m128i*)(l+i+32)),_mm_loadu_si128((const __m128i*)(r+i+32)));
+  __m128i d=_mm_xor_si128(_mm_loadu_si128((const __m128i*)(l+i+48)),_mm_loadu_si128((const __m128i*)(r+i+48)));
+  diff=_mm_or_si128(diff,_mm_or_si128(_mm_or_si128(a,b),_mm_or_si128(c,d)));
+ }
+ return _mm_movemask_epi8(_mm_cmpeq_epi8(diff,_mm_setzero_si128()))==0xffff&&!memcmp(l+i,r+i,size-i);
+}
+#else
+static int GscProgramImageEqual(const void*l,const void*r,size_t size){return !memcmp(l,r,size);}
+#endif
+
 static int GscNativeProgramSame(uint64_t epoch){
  return epoch==gscNativeProgram.epoch&&gscNativeProgram.profile==gscCampaignOwner47.profile&&
     gscTestSession==gscNativeProgram.session&&gscTestId==gscNativeProgram.id&&
     !gscTestPreparingEarly&&!level.spawning&&!level.restarted&&!gscTestStopRequested&&
     GscCampaignLane47()==1&&GscVehicleMapCurrent(epoch)&&
-    !memcmp(&gscTestEarlyProgram,gscNativeProgram.image,sizeof(gscTestEarlyProgram));
+    GscProgramImageEqual(&gscTestEarlyProgram,gscNativeProgram.image,sizeof(gscTestEarlyProgram));
 }
 static int GscNativeProgramCurrent(uint64_t epoch){
  char value[MAX_CVAR_VALUE_STRING],trees[C1DT45_READ_CAPACITY];
