@@ -277,6 +277,7 @@ int G_Cod1ActorRoutePublish(GscSession*session,uint64_t id,const cod1ActorRouteR
     call.nearestFallback=sentient->observation59;
     memcpy(call.planes,actor->suppressionPlanes,sizeof(call.planes));
     call.input.request.now=value.time;
+    call.input.request.nodeSlot=value.nodeSlot;
     call.input.request.allowTraverse=value.allowTraverse;
     call.input.request.moveAllowanceSquared=value.moveAllowanceSquared;
     call.input.request.team=(int)sentient->defaults.team;

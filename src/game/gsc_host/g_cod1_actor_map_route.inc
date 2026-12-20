@@ -201,7 +201,7 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
  if(!run&&t->enemyKnown&&(t->enemy.epoch||a->combat.active)){
   stage=11;
   if(!ActorContactCurrent(hit,&a->contacts.hit)||(hit<ENTITYNUM_WORLD&&cod1SentientByEntity[hit])||
-     !ActorMapCombatStep(c,error,cap))goto done;
+     !ActorMapCombatStep(s,id,c,error,cap))goto done;
   goto selected;
  }
  if(!t->enemyKnown||t->enemy.epoch||!ActorContactCurrent(hit,&a->contacts.hit)||

@@ -6,6 +6,8 @@ typedef struct {
  const cod1SentientRecord_t *member;
  int now;
  C1MapPathOperation*operation;
+ GscSession*session;
+ uint64_t id;
 } C1MapEngagement;
 C1EnemyNodeResult G_Cod1CoverNeighborhood(uint64_t,int,int,const C1SentientPosition*,
  const C1AC14Node*,C1NRTrace,void*);
@@ -71,6 +73,114 @@ static int ActorMapCombatTarget(const C1MapEngagement*c,int latency,cod1ActorLea
  memcpy(visibility,w+1,4);
  return isfinite(*visibility)&&*visibility>=0&&*visibility<=1;
 }
+/* 616E0 measures the lead, the partial segment at +388, then the
+ * remaining reversed path records. The projection bounds are inclusive,
+ * while an exact brush against the squared radius is allowed. */
+static int C1AC14Segment(float x,float y,float nx,float ny,float length,float limit,
+ const float*origin,const float*enemy){
+ const float cross=(float)((double)y*nx-(double)x*ny);
+ float dot;
+ if((double)cross*cross>=limit)return 0;
+ dot=(float)((double)x*nx+(double)y*ny);
+ if(dot>=0){
+  if(dot<=length)return 1;
+  if(origin){
+   x=(float)((double)origin[0]-enemy[0]);
+   y=(float)((double)origin[1]-enemy[1]);
+  }else{
+   x=(float)((double)length*nx+x);
+   y=(float)((double)length*ny+y);
+  }
+ }
+ return (double)x*x+(double)y*y<limit;
+}
+static int C1AC14PathNear(const unsigned char*p,const float*origin,const float*enemy,float limit){
+ int i=C1PFShort(p,0x388);
+ float d=C1PFFloat(p,0x3ac),nx=C1PFFloat(p,0x398),ny=C1PFFloat(p,0x39c);
+ float x=(float)((double)d*nx+origin[0]),y=(float)((double)d*ny+origin[1]);
+ if(i<0||i>=32||!isfinite(limit)||limit<0)return -1;
+ x=(float)((double)enemy[0]-x);y=(float)((double)enemy[1]-y);
+ if(C1AC14Segment(x,y,nx,ny,d,limit,origin,enemy))return 1;
+ d=C1PFFloat(p,0x3b4);
+ if(!d)--i;
+ for(;i>=0;--i){
+  const unsigned char*w=p+28*i;
+  if(i!=C1PFShort(p,0x388))d=C1PFFloat(w,20);
+  x=(float)((double)enemy[0]-C1PFFloat(w,0));
+  y=(float)((double)enemy[1]-C1PFFloat(w,4));
+  if(C1AC14Segment(x,y,C1PFFloat(w,12),C1PFFloat(w,16),d,limit,NULL,NULL))return 1;
+ }
+ return 0;
+}
+/* 58443..586B6. Test a route to the selected node without altering
+ * the script goal. On a miss 52270 preserves the previous path. */
+static int ActorCoverTravel(C1MapEngagement*c,const cod1ActorLease_t*target,
+ const C1AC14Node*n,int*pass){
+ cod1ActorRecord_t*a=c->actor;
+ C1MapPathOperation*operation=c->operation;
+ const cod1ActorLease_t*l=c->owner;
+ const float*from=g_entities[l->entity.slot].r.currentOrigin;
+ unsigned char*p=(unsigned char*)a->defaults.pathWords;
+ const double x=(double)from[0]-n->position[0],y=(double)from[1]-n->position[1];
+ const double z=(double)from[2]-n->position[2];
+ const float z2=(float)(z*z);
+ unsigned i;
+ C1PNActorRouteResult result={0};
+ cod1ActorRouteRequest_t request={0};
+ if(!C1AC14Position(from)||c->member->rawGoal.node0040)return 0;
+ *pass=1;
+ if(x*x+y*y+z2<=1){
+  if(!C1PFRetire(p,p,from))return 0;
+  C1PFSetWord(p,0x380,0);a->pathGraphReceipt=0;a->defaults.cell0774=0;
+  return 1;
+ }
+ memcpy(&operation->actor,a,sizeof(*a));memcpy(&operation->sentient,c->member,sizeof(*c->member));
+ operation->actor.pathPlanning=1;
+ request.actor=l->entity;request.time=c->now;request.allowTraverse=1;request.nodeSlot=n->index+1;
+ memcpy(request.goal,n->position,12);
+ if(!G_Cod1ActorRoutePublish(c->session,c->id,&request,ActorMapPathPlanning,operation,&result)||
+    !ActorMapPublishCurrent(&operation->frame)||!ActorMapRouteGoal(l,a)||!ActorLeaseValid(target)||
+    !ActorRefEqual(&target->entity,&c->member->enemy))return 0;
+ if(g_debugMove.integer>1)
+  G_Printf("[combat travel] owner=%u tick=%d node=%u action=%d start=%d end=%d count=%d length=%.2f\n",
+   l->entity.slot,c->now,n->index,result.action,result.start.node,result.goal.node,C1PFShort(p,0x380),C1PFFloat(p,0x3ac));
+ if(result.action==C1PN_ACTOR_ROUTE_EMPTY){*pass=0;return 1;}
+ if((result.action!=C1PN_ACTOR_ROUTE_RETAINED&&result.action!=C1PN_ACTOR_ROUTE_BUILT)||
+    a->pathGraphReceipt!=a->goalGraphReceipt||!C1PFData(p,from)||
+    C1PFShort(p,0x388)>=C1PFShort(p,0x382))return 0;
+ if(c->member->rawGoal.node004c)return 0;
+ for(i=0;i<COD1_SENTIENT_CAPACITY;i++){
+  const cod1SentientRecord_t*s=cod1Sentients+i;
+  const Cod1ObservationTarget*w;
+  const float*enemy;
+  cod1ActorLease_t lease;
+  double dx,dy,distance;
+  float limit;
+  int nearPath;
+  if(s->activation<0||(s->defaults.team&31u)!=(3u-c->member->defaults.team))continue;
+  if(i!=target->sentientIndex&&(int32_t)((uint32_t)c->now-a->observations.row[i].word[6])>5000)continue;
+  if(!SentientLeaseForEntity(&s->owner,&lease)||lease.sentientIndex!=i)return 0;
+  w=a->observationTargets+i;
+  if(i!=target->sentientIndex&&a->observations.row[i].word[6]&&
+     (w->serial!=lease.serial||!ActorRefEqual(&w->owner,&s->owner)))return 0;
+  enemy=g_entities[lease.entity.slot].r.currentOrigin;
+  if(!C1AC14Position(enemy))return 0;
+  dx=(double)from[0]-enemy[0];dy=(double)from[1]-enemy[1];
+  /* Retail reuses the saved vertical square from the node distance. */
+  distance=(dx*dx+dy*dy+z2)*0.5;
+  limit=distance>32400?(float)distance:32400.0f;
+  nearPath=C1AC14PathNear(p,from,enemy,limit);
+  if(g_debugMove.integer>1)G_Printf("[combat travel] owner=%u tick=%d enemy=%u limit=%.1f near=%d\n",
+   l->entity.slot,c->now,s->owner.slot,limit,nearPath);
+  if(nearPath<0)return 0;
+  if(nearPath){
+   if(!C1PFRetire(p,p,from))return 0;
+   C1PFSetWord(p,0x380,0);a->pathGraphReceipt=0;a->defaults.cell0774=0;
+   *pass=0;break;
+  }
+ }
+ return 1;
+}
 /* 586D0 consumes one node per call. Reuse the remaining nodes even
  * after the exposed action has retired the travel path. */
 static int ActorMapCoverAttempt(C1MapEngagement*c,const cod1ActorLease_t*target,int search){
@@ -113,7 +223,8 @@ static int ActorMapCoverAttempt(C1MapEngagement*c,const cod1ActorLease_t*target,
  if(arc){
   int pass;
   if(!ActorCoverNeighborhood(c,target,n,&pass))return 0;
-  /* A visible candidate still requires a genuine route and claim. */
+  if(pass&&!ActorCoverTravel(c,target,n,&pass))return 0;
+  /* A usable path must be followed by the physical claim operation. */
   if(pass)return 0;
  }
  if(!G_Cod1CoverInvalid(a->goalGraphReceipt,team,c->now,n))return 0;
@@ -136,12 +247,12 @@ static int ActorMapEnterCombat(void*ctx,int phase,int state,int related,int*out)
  a->combat.active=1;a->combat.enemy=enemy.entity;
  return 1;
 }
-static int ActorMapCombatStep(C1MapPathOperation*operation,char*error,size_t cap){
+static int ActorMapCombatStep(GscSession*s,uint64_t id,C1MapPathOperation*operation,char*error,size_t cap){
  const cod1ActorLease_t*l=&operation->frame.clock.owner.lease;
  cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
  const cod1SentientRecord_t*t=cod1Sentients+l->sentientIndex;
  const int now=operation->frame.request.now;
- C1MapEngagement c={l,a,t,now,operation};
+ C1MapEngagement c={l,a,t,now,operation,s,id};
  cod1ActorScriptedController_t*m=&a->scriptedController;
  cod1ActorLease_t enemy;
  unsigned char*path=(unsigned char*)a->defaults.pathWords;

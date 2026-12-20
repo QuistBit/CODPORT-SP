@@ -70,6 +70,7 @@ typedef struct {
  float normals[4][2],limits[4];
  unsigned planeCount;
  int tagLinked,team,allowTraverse,now;
+ unsigned nodeSlot;
 } C1PNActorRouteRequest;
 typedef enum {
  C1PN_ACTOR_ROUTE_EMPTY,
@@ -119,7 +120,7 @@ static int C1PNActorRouteInner(C1PNActorPath*out,C1PNActorRouteResult*result,con
  C1PNActorRouteRequest request;
  C1PNActorRouteResult route={.start={.node=-1,.firstGeometric=-1},.goal={.node=-1,.firstGeometric=-1}};
  C1PSScratch*scratch=NULL;int*parents=NULL;int built,success=0;
- int count;
+ int count,retained;
  if(!out||!result||!before||!input||
     (out!=before&&C1PSOverlap(out,sizeof(*out),before,sizeof(*before)))||
     C1PSOverlap(out,sizeof(*out),input,sizeof(*input))||
@@ -129,17 +130,28 @@ static int C1PNActorRouteInner(C1PNActorPath*out,C1PNActorRouteResult*result,con
     (graph&&(!C1PNSeparate(out,sizeof(*out),graph,NULL,NULL,NULL)||
      !C1PNSeparate(result,sizeof(*result),graph,NULL,NULL,NULL))))return 0;
  request=*input;
+ if(request.nodeSlot&&(request.nodeSlot>2048||request.tagLinked||request.moveAllowanceSquared!=0))return 0;
  if((request.tagLinked!=0&&request.tagLinked!=1)||!C1MMP14_Vec(request.origin))return 0;
  if(!request.tagLinked&&(!C1MMP14_Vec(request.goal)||!isfinite(request.moveAllowanceSquared)))return 0;
  count=C1PFShort(before->words,0x380);
- if(!request.tagLinked&&count>0&&C1PNActorPathRetained(before,&request)){
+ retained=!request.tagLinked&&count>0&&C1PNActorPathRetained(before,&request);
+ if(borrow&&(request.nodeSlot||(!retained&&!request.tagLinked))){
+  graph=borrow(context);
+  if(!C1PNSeparate(out,sizeof(*out),graph,NULL,NULL,NULL)||
+     !C1PNSeparate(result,sizeof(*result),graph,NULL,NULL,NULL))return 0;
+ }
+ if(request.nodeSlot&&(!graph||request.nodeSlot>graph->count||
+    memcmp(request.goal,graph->records+(request.nodeSlot-1)*116+0x38,12)))return 0;
+ if(retained){
   route.action=C1PN_ACTOR_ROUTE_RETAINED;
   if(out!=before)*out=*before;
   *result=route;
   return 1;
  }
  path=*before;
- if(request.tagLinked||count>0){
+ /* 52270 builds into scratch when a path exists. A miss leaves the
+  * current route and deadline intact. Ordinary point goals retire first. */
+ if(!request.nodeSlot&&(request.tagLinked||count>0)){
   if(!C1PFRetire(path.words,path.words,request.origin))return 0;
   C1PFSetShort(path.words,0x380,0);
   C1PFSetShort(path.words,0x382,0);
@@ -148,11 +160,6 @@ static int C1PNActorRouteInner(C1PNActorPath*out,C1PNActorRouteResult*result,con
    route.action=C1PN_ACTOR_ROUTE_LINKED_CLEAR;
    goto publish;
   }
- }
- if(borrow){
-  graph=borrow(context);
-  if(!C1PNSeparate(out,sizeof(*out),graph,NULL,NULL,NULL)||
-     !C1PNSeparate(result,sizeof(*result),graph,NULL,NULL,NULL))return 0;
  }
  if(!graph||!sight||!trace||request.team<0||request.team>3||
     (request.allowTraverse!=0&&request.allowTraverse!=1)||request.planeCount>4||
@@ -165,9 +172,23 @@ static int C1PNActorRouteInner(C1PNActorPath*out,C1PNActorRouteResult*result,con
      sight,context,borrow!=NULL,&path.nearestNode,&path.nearestValid,&path.nearestFallback,
      &route.startQueries,&route.start))return 0;
  if(path.nearestNode<0)goto publish;
- route.goalQueries++;
- if(!C1NRNearestInner(graph->records,graph->count*116,graph->tree,request.goal,192,0xfffffffeu,64,
-     request.normals,request.limits,request.planeCount,sight,context,&route.goal,borrow!=NULL))return 0;
+ if(request.nodeSlot){
+  const unsigned index=request.nodeSlot-1;
+  const unsigned char*record=graph->records+index*116;
+  /* 5230F keeps the selected physical endpoint except when the node
+   * explicitly requests a nearest-node lookup without exclusions. */
+  if(record[0x2a]&1){
+   ++route.goalQueries;
+   if(!C1NRNearestInner(graph->records,graph->count*116,graph->tree,request.goal,192,0xfffffffeu,64,
+       NULL,NULL,0,sight,context,&route.goal,borrow!=NULL))return 0;
+   if(route.goal.node<0)goto publish;
+   memcpy(request.goal,graph->nodes[route.goal.node].origin,12);
+  }else route.goal.node=(int)index;
+ }else{
+  ++route.goalQueries;
+  if(!C1NRNearestInner(graph->records,graph->count*116,graph->tree,request.goal,192,0xfffffffeu,64,
+      request.normals,request.limits,request.planeCount,sight,context,&route.goal,borrow!=NULL))return 0;
+ }
  if(route.goal.node<0||
     C1PSOutsidePlanes(request.normals,request.limits,request.planeCount,graph->nodes[path.nearestNode].origin)||
     C1PSOutsidePlanes(request.normals,request.limits,request.planeCount,graph->nodes[route.goal.node].origin))
@@ -183,9 +204,16 @@ static int C1PNActorRouteInner(C1PNActorPath*out,C1PNActorRouteResult*result,con
   if(!C1PBBuild(path.words,&built,path.words,graph->records,graph->count,parents,
       route.goal.node,path.nearestNode,request.team,request.origin,request.goal,1,
       request.allowTraverse,request.now,trace,contact,context))goto done;
-  if(C1PFShort(path.words,0x380)>0)route.action=C1PN_ACTOR_ROUTE_BUILT;
+  if((!request.nodeSlot||built)&&C1PFShort(path.words,0x380)>0)route.action=C1PN_ACTOR_ROUTE_BUILT;
  }
 publish:
+ if(request.nodeSlot&&count>0){
+  int size=route.action==C1PN_ACTOR_ROUTE_BUILT?C1PFShort(path.words,0x382):0;
+  if(size<0||size>32)return 0;
+  /* 52940 publishes only the new point prefix and 88-byte descriptor. */
+  if(!size)memcpy(path.words,before->words,C1PF_BYTES);
+  else if(size<32)memcpy(path.words+28*size,before->words+28*size,(32-size)*28);
+ }
  *out=path;
  *result=route;
  success=1;

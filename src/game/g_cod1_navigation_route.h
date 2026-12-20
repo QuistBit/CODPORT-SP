@@ -30,6 +30,7 @@ typedef struct {
  GscEntityRef actor;
  float goal[3],moveAllowanceSquared;
  int time,allowTraverse;
+ unsigned nodeSlot; /* 52270 physical goal + 1, or zero for a position */
 } cod1ActorRouteRequest_t;
 int G_Cod1ActorRoutePublish(GscSession*,uint64_t,const cod1ActorRouteRequest_t*,
  int(*current)(void*),void*,C1PNActorRouteResult*);
