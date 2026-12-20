@@ -93,7 +93,7 @@ def main():
     parser.add_argument("--asan", action="store_true")
     args = parser.parse_args()
     source = (ROOT / "src/game/gsc_host/g_cod1_actor_map_route.inc").read_text(encoding="utf-8")
-    index = source.index("static int ActorMapBlendClock(")
+    index = source.rindex("static int ActorMapBlendClock(")
     code = CHECK.replace("/* clock */", source[index:source.index("\n}", index) + 2])
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)

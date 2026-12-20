@@ -439,30 +439,45 @@ done:
    l->entity.slot,m->now,stage,action,count,C1PFShort(p,0x380),a->nativeThreatCount7c8,ok);
  free(operation);return ok;
 }
-/* Independent gaze threads blend the direct children of facial.
- * These are single-frame poses or the neutral expression parent. They own no movement MAIN. The VM, Session and receiver
- * already pinned this exact SetAnim instruction and the live Actor.
- * Use the face clock and check both the asset and notifications again
- * after the command callback, without taking a movement handle. */
+/* Gaze and dialog threads can run independently from movement MAIN.
+ * The reviewed receiver, VM and map clock still own this exact command.
+ * Keep SetAnim poses separate from a timed, named facial restart. */
 static int ActorMapFacialPose(const GscActorAnimationRequest*q){
  unsigned n,parent;
- if(!q||q->method!=GSC_ACTOR_ANIMATION_SET||q->notify[0]||
-    !(n=q->animation[0].ordinal)||n>=C1GA_COUNT)return 0;
+ const char*end;
+ if(!q||!(n=q->animation[0].ordinal)||n>=C1GA_COUNT)return 0;
  parent=cod1GenericDefinitions[n].parent;
- return parent&&parent<C1GA_COUNT&&!strcmp(cod1GenericNames[parent].name,"facial");
+ if(!parent||parent>=C1GA_COUNT||strcmp(cod1GenericNames[parent].name,"facial"))return 0;
+ if(q->method==GSC_ACTOR_ANIMATION_SET)return !q->notify[0];
+ if(q->method!=GSC_ACTOR_ANIMATION_FLAGGED_RESTART||cod1GenericDefinitions[n].children)return 0;
+ end=memchr(q->notify,0,sizeof(q->notify));
+ return end&&end!=q->notify&&(size_t)(end-q->notify)<sizeof(((C1ActorXAnimCommand*)0)->name);
 }
 static int ActorMapFacialCurrent(C1ActorMapCommand*m,C1MapClipRead*saved,int finish){
  const unsigned i=m->lease.actorIndex,n=m->q->animation[0].ordinal;
+ const int named=m->q->method==GSC_ACTOR_ANIMATION_FLAGGED_RESTART;
  const C1GARecord*r=cod1GenericActors+i;
  const c1XAnimRow_t*row;
+ const char*name;
  C1MapClipRead item={0};
  if(!ActorMapFacialPose(m->q)||!ActorMapBlendClock(m)||
     !ActorGenericBinding(m->q->animation,m->view.instance)||
-    (!cod1GenericDefinitions[n].children&&(!ActorMapClipRead(n,m->lease.entity.epoch,&item)||
-     item.frames!=1||item.notes||item.frequencyBits))||r->notify->pending[n]||ActorGenericName(r,n)[0])return 0;
+    r->notify->pending[n]||r->notify->pendingTick[n])return 0;
+ if(!cod1GenericDefinitions[n].children){
+  if(!ActorMapClipRead(n,m->lease.entity.epoch,&item))return 0;
+  if(named){
+   if(item.frames<2||!item.frequencyBits||(item.flags&1))return 0;
+  }else if(item.frames!=1||item.notes||item.frequencyBits)return 0;
+ }
  row=C1XAnimGet(&cod1ActorXAnim[i].tree,n);
- if(row&&(row->flag.token||row->flag.clientType||row->flag.descendant||
-          row->registrationGeneration||row->flag.cursor!=-1))return 0;
+ name=ActorGenericName(r,n);
+ if(row&&(row->flag.clientType||row->flag.descendant))return 0;
+ /* ActorMapReviewRows pins the prior cursor, name, revision, generation
+  * and complete clip on each side of the session callback. */
+ if(row&&row->flag.token){
+  if(!named||row->flag.token!=n+1||!row->registrationGeneration||
+     row->registrationGeneration!=r->notify->generation[n]||strcmp(name,m->q->notify))return 0;
+ }else if(*name||(row&&(row->registrationGeneration||row->flag.cursor!=-1)))return 0;
  if(finish)return !memcmp(saved,&item,sizeof(item));
  memcpy(saved,&item,sizeof(item));return 1;
 }
