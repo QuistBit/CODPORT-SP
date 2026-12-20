@@ -76,6 +76,14 @@ static int ActorMapMovementTrace(void*ctx,const float*start,const float*end,cons
      ActorMapMovementCurrent,c,start,end,lo,hi,pass,mask,out);
 }
 
+/* 55560 uses the target origin while visible, for 300 ms from the
+ * path stamp, or for 500 ms after the visibility sample. Beyond both
+ * windows the native node resolver is required. */
+static int ActorMapDirectFacing(int now,const unsigned char*path,const uint32_t*row){
+ const int stamp=(int32_t)C1PFWord(path,0x3bc);
+ return (row[0]&255u)||(double)now<=(double)stamp+300.0||
+    (int32_t)((uint32_t)now-row[2])<=500;
+}
 static int ActorMapMotionStep(C1MapPoseCall*owner){
  const C1MCRequest*q=owner->clock.q;
  const cod1ActorLease_t*l=&owner->clock.owner.lease;
@@ -112,9 +120,9 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
  if(combat){
   const cod1SentientRecord_t*from=cod1Sentients+l->sentientIndex;
   if(!from->enemyKnown||!ActorRefEqual(&a->combat.enemy,&from->enemy)||
-     !SentientLeaseForEntity(&from->enemy,&c.target)||!c.target.serial||
-     !(a->observations.row[c.target.sentientIndex].word[0]&255u))goto fail;
+     !SentientLeaseForEntity(&from->enemy,&c.target)||!c.target.serial)goto fail;
   c.overrideMode=a->defaults.allocation.cell0134;
+  if(c.overrideMode!=1&&!ActorMapDirectFacing(q->now,c.path,a->observations.row[c.target.sentientIndex].word))goto fail;
   if(c.overrideMode){
    const C1AIRecord*p=cod1ActorImmediate+i;
    if((c.overrideMode!=3&&c.overrideMode!=1)||!p->knownAngle||!p->known144||p->cell0144||

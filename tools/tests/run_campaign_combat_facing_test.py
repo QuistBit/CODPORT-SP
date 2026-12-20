@@ -17,7 +17,28 @@ static float ActorFloatFromBits(uint32_t x){float y;memcpy(&y,&x,4);return y;}
 #include "bg_cod1_actor_orientation14.h"
 #include "bg_cod1_actor_body_turn14.h"
 #include "cod1_actor_root_interval14.h"
+#include "bg_cod1_path_follow.h"
 /* pure functions */
+static void target_age(void){
+ unsigned char path[C1PF_BYTES]={0};
+ uint32_t row[16]={0};
+ int checks=0,direct=0;
+ int now[]={0,50,299,301,24500,INT32_MAX};
+ int dt[]={-800,-1,0,50,299,300,301,501,6000};
+ int ages[]={-100,-1,0,50,499,500,501,6000};
+ unsigned bits[]={0,1,255,256,0xff000000};
+ for(int i=0;i<6;i++)for(int j=0;j<9;j++)for(int k=0;k<8;k++)for(int m=0;m<5;m++){
+  int stamp=(int)((unsigned)now[i]-dt[j]);
+  C1PFSetWord(path,0x3bc,stamp);
+  row[0]=bits[m];row[2]=(unsigned)now[i]-ages[k];
+  int visible=ActorMapDirectFacing(now[i],path,row);
+  assert(!!visible==((bits[m]&255u)!=0||((int64_t)now[i]-stamp)<=300||ages[k]<=500));
+  checks++;
+  direct+=!!visible;
+ }
+ assert(checks==2160&&direct==2040);
+ printf("PASS timed target origins %d/%d\n",direct,checks);
+}
 static void turn_modes(void){
  C1PredictionFacing f={0};
  C1PredictionMotion motion;
@@ -40,7 +61,7 @@ int main(void){
  float a[]={-2,0,350},b[]={2,0,0},p[]={0,3,-90},q[]={0,-3,850};
  float keep[]={30,42,42},from[]={0,0,0},to[]={0,1,1};
  int count=0;
- turn_modes();
+ turn_modes();target_age();
  for(int y=-100;y<=100;y++)for(int x=-100;x<=100;x++){
   p[0]=q[0]=(float)x;p[1]=(float)y;q[1]=(float)-y;
   int cross=(x>-2&&x<2&&y!=0);
@@ -74,9 +95,13 @@ def main():
     movement = (host / "g_cod1_actor_locomotion_resources.inc").read_text(encoding="utf-8")
     a = movement.index("typedef struct {", movement.index('#include "../bg_cod1_actor_body_turn14.h"'))
     b = movement.index("/* The prediction class", a)
+    step = (ROOT / "src/game/gsc_host/g_cod1_actor_path_step.inc").read_text(encoding="utf-8")
+    index = step.index("static int ActorMapDirectFacing(")
+    function_for_path = step[index:step.index("\n}", index) + 2]
     code = CHECK.replace("/* pure functions */", "\n".join((
         function("g_cod1_actor_registry.inc", "int ActorQuantizeAngle"),
         movement[a:b],
+        function_for_path,
         function("g_cod1_actor_may_move.inc", "double ActorMoveSide"),
         function("g_cod1_actor_may_move.inc", "int ActorMoveCross"))))
     with tempfile.TemporaryDirectory() as work:
