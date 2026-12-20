@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0691](../optimization/native-game-runtime/evidence/iteration-0689/README.md)** Восстановить проверку расстояния и поворота при прибытии к цели GSC, проверить удержание цели в бою и касания.
+
 **[E0690](../optimization/native-game-runtime/evidence/iteration-0688/README.md)** Восстановить обработку попадания и реальную публикацию выстрела в GAME и CGAME, проверить решение Actor у достигнутого узла.
 
 **[E0689](../optimization/native-game-runtime/evidence/iteration-0687/README.md)** Передать в CanSee действительную долю видимости, восстановить расчёт выбора точки выстрела по движению игрока и проверить попадания.

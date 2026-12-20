@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0691](../optimization/native-game-runtime/evidence/iteration-0689/README.md)** Открыты обработка касаний, повторная оценка цели после потери видимости у узла, обновление CanSee, занятие укрытия, смертельный урон и более поздний anim_loop.
+
 **[E0690](../optimization/native-game-runtime/evidence/iteration-0688/README.md)** Выстрел Actor пересёк игрока. Открыты урон и события, остановка при прибытии в бою, обновление CanSee, занятие укрытия и более поздний anim_loop.
 
 **[E0689](../optimization/native-game-runtime/evidence/iteration-0687/README.md)** На разных маршрутах противник дошёл до shoot() в ShootRunningVolley и CanSee() в say_enemy_sighted. Оба метода требуют подключения живой цели. Остаётся занятие укрытия.

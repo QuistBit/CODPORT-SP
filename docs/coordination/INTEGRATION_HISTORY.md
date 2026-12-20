@@ -1,5 +1,7 @@
 # История интеграции
 
+**[E0691](../optimization/native-game-runtime/evidence/iteration-0689/README.md)** В Pathfinder подтверждены выстрел из kar98k, нелетальное попадание в игрока, продолжение трассы и работа отдельного потока lookAtTarget. Встреча ещё не завершена.
+
 **[E0690](../optimization/native-game-runtime/evidence/iteration-0688/README.md)** Противник сохраняет выбранного игрока во время смены цели GSC, следует к узлу при краткой потере видимости и рассчитывает выстрел из оружия на ходу. На Pathfinder луч достиг игрока. В этом проходе повреждение и событие выстрела ещё не переданы.
 
 **[E0689](../optimization/native-game-runtime/evidence/iteration-0687/README.md)** Противник на Pathfinder применил шесть весов прицела к текущему XAnim, перешёл из боевой стойки на бег и получил от ShootRunningVolley команду shoot с целью-игроком. Выстрел пока не выполнен.
