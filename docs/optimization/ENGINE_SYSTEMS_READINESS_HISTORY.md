@@ -4,6 +4,14 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0674 · [E0676](native-game-runtime/evidence/iteration-0674/README.md)
+
+В GAME выделена публикация строк XAnim. На отдельной сборке 85/61 получена сумка и открыта цель 2 Pathfinder. Оценки сохранены.
+
+Затронуты в технической работе — [XAnim · банк, дерево и часы](ENGINE_SYSTEMS_READINESS.md#s-xanim), [Actor · создание, привязка и INIT](ENGINE_SYSTEMS_READINESS.md#s-actor), [Сценарная анимация · animscripted и MAIN](ENGINE_SYSTEMS_READINESS.md#s-scripted), [GAME · сущности и жизненный цикл уровня](ENGINE_SYSTEMS_READINESS.md#s-game), [GAME, CGAME, UI · ABI и syscalls](ENGINE_SYSTEMS_READINESS.md#s-abi), [GSC · notify, waittill, endon и полезная нагрузка](ENGINE_SYSTEMS_READINESS.md#s-events), [Диалоги, голос и sounddone](ENGINE_SYSTEMS_READINESS.md#s-dialogue).
+
+Критерии и оценки не изменились.
+
 ## 0673 · [E0675](native-game-runtime/evidence/iteration-0673/README.md)
 
 GAME готовит лицевой перезапуск на проверенном дереве. Клипы 1615 и 1616 дали end в компоненте, часы на карте не продвинулись до времени запроса. Оценки сохранены.

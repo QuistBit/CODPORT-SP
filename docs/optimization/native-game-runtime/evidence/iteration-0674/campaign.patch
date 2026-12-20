@@ -1,0 +1,165 @@
+--- a/src/game/gsc_host/g_cod1_actor_immediate_host.inc
++++ b/src/game/gsc_host/g_cod1_actor_immediate_host.inc
+@@ -115,6 +115,7 @@
+      !MapSessionBeginCommand(input,current,ctx)||
+      !ActorMapReceiverValidate(&input->entity,input->runtime_identity,input->now_ms,current,ctx,input,&scope))return 0;
+   mapCommand=&scope;
++  if(ActorFaceCommandCanStage(cod1GenericActors+scope.lease.actorIndex,input))return ActorMapFaceCommand(mapCommand);
+   if(input->method==GSC_ACTOR_ANIMATION_SET||input->method==GSC_ACTOR_ANIMATION_KNOB_RESTART||
+      input->method==GSC_ACTOR_ANIMATION_KNOB)return ActorMapInitialSet(mapCommand);
+  }
+--- a/src/game/gsc_host/g_cod1_actor_placed_init.inc
++++ b/src/game/gsc_host/g_cod1_actor_placed_init.inc
+@@ -813,3 +813,90 @@
+   m->entered_ms==level.time&&m->timer28==500&&m->timer2c==level.time+50&&m->timer34==level.time+2000&&
+   a->nativeData.entity.cell01a4==(uint32_t)level.time&&a->nativeData.entity.cell01a8==2;
+ }
++
++static int ActorMapFaceBound(unsigned i){
++ C1GARecord*r=cod1GenericActors+i;
++ C1ActorXAnim*o=cod1ActorXAnim+i;
++ C1FaceFrame*f=cod1FaceFrames+i;
++ const cod1ActorRecord_t*a=cod1Actors+i;
++ return f->selected&&f->scripted&&!f->poisoned&&r->used&&r->nodes&&r->names&&r->notify&&
++  r->lease.actorIndex==i&&!memcmp(&r->lease,&f->lease,sizeof(r->lease))&&ActorLeaseValid(&r->lease)&&
++  a->alive&&!a->modelBusy&&!a->modelMethodBusy&&!a->spatial.busy&&!a->dobj.busy&&!a->turretMount.mounted&&
++  !r->detachedMG&&r->tick==f->tick&&r->runtime==f->runtime&&r->catalog==f->catalog&&
++  f->identity&&f->identity==o->identity&&o->identity==r->notify->ownerIdentity&&
++  ActorMapTreeForLease(&r->lease)==&o->tree&&r->revision&&r->revision!=UINT64_MAX&&
++  r->revision==cod1MapTrees.projection[i].record&&o->tree.revision==cod1MapTrees.projection[i].tree&&
++  ActorXAnimCommandNamesCurrent(r)&&ActorReserveProjection(r);
++}
++static void ActorMapFaceProject(unsigned i){
++ cod1MapTrees.projection[i].record=cod1GenericActors[i].revision;
++ cod1MapTrees.projection[i].tree=cod1ActorXAnim[i].tree.revision;
++}
++static int ActorMapFaceCommand(C1ActorMapCommand*m){
++ unsigned i=m->lease.actorIndex;
++ C1MapSetReview a={0};
++ C1ActorXAnimCommand edit={0};
++ C1GARecord*r=cod1GenericActors+i;
++ int live,ok=0;
++ if(cod1MapReview||cod1GenericOperation.busy||!ActorMapReviewOwner(m,&a,0)||!ActorMapFaceBound(i))return 0;
++ edit.owner=cod1ActorXAnim+i;edit.source=edit.stage=r;edit.faceProvider=edit.direct=1;
++ a.items=a.local;a.capacity=4;
++ if(!C1XAnimStart(&a.tx,&edit.owner->tree)||!ActorMapReviewRows(&a,r,0)||!ActorFaceStageOwned(&edit,m->q))goto done;
++ cod1MapReview=&a;cod1GenericOperation.commandGuard=&edit;cod1GenericOperation.busy=1;
++ live=m->current(m->ctx)==1;
++ cod1GenericOperation.busy=0;cod1GenericOperation.commandGuard=NULL;cod1MapReview=NULL;
++ if(!live||!ActorMapReviewOwner(m,&a,1)||!ActorMapFaceBound(i)||!ActorFaceCommandCurrent(&edit)||
++    !ActorMapReviewRows(&a,r,1)||!C1XAnimApply(&edit.tx))goto done;
++ ActorXAnimPublishRows(&edit);ActorMapFaceProject(i);ok=1;
++ G_Printf("[map face] tick=%d slot=%u ordinal=%u name=%s\n",level.time,r->lease.entity.slot,edit.target,edit.name);
++done:
++ C1XAnimDiscard(&edit.tx);C1XAnimDiscard(&a.tx);if(a.items!=a.local)free(a.items);
++ return ok;
++}
++static int ActorMapFaceStep(unsigned i,int now,uint64_t generation,int begin){
++ C1GARecord*r=cod1GenericActors+i;
++ C1FaceFrame*f=cod1FaceFrames+i,next=*f;
++ c1XAnimTxn_t tx={0};unsigned j;float dt;int ok=0;
++ if(!ActorMapFaceBound(i)||!ActorGenericDt(50,&dt)||f->count||f->nextNote)return 0;
++ if(begin){
++  if(f->open||!ActorFrameCadence(f,now,generation))return 0;
++  next.open=1;next.done=0;next.tick=now;next.gameFrame=level.framenum;next.frame=generation;
++ }else if(!f->open||f->done||f->tick!=now||f->frame!=generation)return 0;
++ if(!C1XAnimStart(&tx,&cod1ActorXAnim[i].tree)||
++    !(begin?C1XAnimBegin(&tx,dt):ActorXAnimFrameAdvance(r,&next,dt,&tx)))goto done;
++ for(j=0;j<tx.count;j++)if(r->notify->pending[tx.changes[j].ordinal])goto done;
++ if(!C1XAnimApply(&tx))goto done;
++ ActorXAnimFrameMirror(r,&tx,0);
++ for(j=0;j<tx.count;j++)if(!tx.changes[j].present){
++  unsigned n=tx.changes[j].ordinal;
++  ActorGenericNameSet(r,n,NULL,0);r->notify->generation[n]=0;r->notify->pendingTick[n]=0;
++ }
++ *f=next;r->tick=now;++r->revision;ActorMapFaceProject(i);ok=1;
++done:
++ C1XAnimDiscard(&tx);return ok;
++}
++int G_Cod1MapFaceFrames(uint64_t epoch,int now,uint64_t generation,int(*current)(void*),cod1ActorFaceNoteCallback deliver,int(*resume)(void*),void*ctx){
++ unsigned i;
++ if(!generation||now!=level.time||!epoch||epoch!=cod1EntityEpoch||!current(ctx))return 0;
++ for(i=0;i<COD1_ACTOR_CAPACITY;i++){
++  C1FaceFrame*f=cod1FaceFrames+i;
++  if(!f->selected||!f->scripted)continue;
++  if(f->tick==now&&!f->frame&&f->gameFrame==level.framenum)continue;
++  if(!G_Cod1ActorPlacedMapDataCurrent(&cod1GenericMapOwner,C1GA_COUNT-1)||!ActorMapFaceStep(i,now,generation,1)){
++   G_Printf("[map face begin refused] i=%u bound=%d now=%d prev=%d tick=%d frame=%d/%d gen=%llu/%llu\n",i,ActorMapFaceBound(i),now,level.previousTime,f->tick,level.framenum,f->gameFrame,generation,f->frame);return 0;
++  }
++  unsigned steps=0;
++  do{
++   if(++steps>512||!ActorMapFaceStep(i,now,generation,0)){G_Printf("[map face step refused] i=%u now=%d\n",i,now);return 0;}
++   while(f->nextNote<f->count){
++    cod1ActorFaceNote_t note=f->notes[f->nextNote];
++    if(!deliver(ctx,&note)||!current(ctx)||!ActorMapFaceBound(i)||f->frame!=generation||
++       f->nextNote>=f->count||memcmp(&note,f->notes+f->nextNote,sizeof(note)))return 0;
++    memset(f->notes+f->nextNote++,0,sizeof(note));
++   }
++   f->count=f->nextNote=0;if(f->done)f->open=0;
++  if(f->open&&(!resume(ctx)||!current(ctx)||!ActorMapFaceBound(i)||f->frame!=generation||!f->open))return 0;
++  }while(f->open);
++ }
++ return current(ctx);
++}
+--- a/src/game/gsc_host/g_cod1_actor_xanim.inc
++++ b/src/game/gsc_host/g_cod1_actor_xanim.inc
+@@ -303,10 +303,10 @@
+ /* Apply retains the ordinal journal until the caller's discard. A published
+  * slot may have moved. Fetch it from the owner using that ordinal. The
+  * validated name prefix has full catalog capacity. */
+-static int ActorXAnimPublishCommand(C1ActorXAnimCommand *edit){
++static int ActorXAnimPublishRows(C1ActorXAnimCommand *edit){
+     C1GARecord *live=edit->stage;
+     unsigned i;
+-    if(!ActorXAnimCommitCommand(edit))return 0;
++
+     for(i=0;i<edit->tx.count;i++){
+         unsigned n=edit->tx.changes[i].ordinal;
+         const c1XAnimRow_t *r=C1XAnimGet(&edit->owner->tree,n);
+@@ -400,3 +400,5 @@
+     if(p->savedNames)memcpy(r->names,p->names,p->savedNames*sizeof(*p->names));
+     r->notify->nameCount=p->nameCount;r->notify->serial=p->serial;
+ }
++
++static int ActorXAnimPublishCommand(C1ActorXAnimCommand *e){return ActorXAnimCommitCommand(e)&&ActorXAnimPublishRows(e);}
+--- a/src/game/gsc_host/g_cod1_native_thread_frame.inc
++++ b/src/game/gsc_host/g_cod1_native_thread_frame.inc
+@@ -76,6 +76,30 @@
+  G_Printf("[vehicle path] tick=%d owner=%u event=%s woken=%d result=%d\n",c->now,owner->slot,event,woken,ok);
+  return ok&&woken>=0&&GscVehicleSessionCurrent(c);
+ }
++#include "../g_cod1_actor_face_frame.h"
++extern int G_Cod1MapFaceFrames(uint64_t,int,uint64_t,int(*)(void*),cod1ActorFaceNoteCallback,int(*)(void*),void*);
++static int GscMapFaceResume(void*u){
++ GscVehicleSessionFrame*c=u;char error[GSC_SESSION_ERROR_CAP]={0};
++ if(!GscVehicleSessionCurrent(c))return 0;
++ if(!GscProfilePhase53(c->session,c->id,c->generation,0,NULL,error,sizeof(error),GSC53_CURRENT)){
++  G_Printf("[map face] current phase failed %s\n",error);return 0;
++ }
++ return GscVehicleSessionCurrent(c);
++}
++static int GscMapFaceEnd(void*u,const cod1ActorFaceNote_t*input){
++ GscVehicleSessionFrame*c=u;
++ GscActorAnimationEnd packet={0};int awakened=0,ok;char error[GSC_SESSION_ERROR_CAP]={0};
++ if(!input||!GscVehicleSessionCurrent(c)||input->frame_generation!=c->generation||
++    input->produced_ms!=c->now||memcmp(input->payload,"end",4))return 0;
++ packet.entity=input->entity;packet.runtime=input->runtime;packet.catalog=input->catalog;
++ packet.owner_identity=input->owner_identity;packet.generation=input->generation;
++ packet.ordinal=input->ordinal;packet.produced_ms=input->produced_ms;
++ memcpy(packet.event,input->event,sizeof(packet.event));memcpy(packet.payload,input->payload,sizeof(packet.payload));
++ ok=gsc_session_notify_actor_animation_end(c->session,c->id,&packet,&awakened,error,sizeof(error));
++ G_Printf("[map face end] tick=%d slot=%u ordinal=%u awakened=%d result=%d %s\n",c->now,packet.entity.slot,packet.ordinal,awakened,ok,error);
++ return ok&&GscVehicleSessionCurrent(c);
++}
++
+ static int GscVehicleSessionAdvance(int now,int*advanced,char*error,size_t cap){GscSessionSnapshot s;GscR237FrameView view;GscVehicleSessionFrame c;GscPlaybackCursor playback={0};int decision;
+  if(!gsc_session_r237_frame_buckets_selected(gscTestSession)||!gscVehicleBankEpoch||gscVehicleBankEpoch!=G_Cod1EntityMapEpoch()||
+   !gsc_session_snapshot(gscTestSession,&s)||s.session_id!=gscTestId||s.busy||s.error[0]||s.origin_host_ms<0||
+@@ -85,6 +109,7 @@
+  if(decision==C1_NATIVE_FRAME_SAME){*advanced=0;return 1;}
+  memset(&c,0,sizeof(c));c.session=gscTestSession;c.id=gscTestId;c.epoch=gscVehicleBankEpoch;c.now=now;
+  if(!gsc_session_r237_frame_begin(c.session,c.id,now,&c.generation,error,cap)||!GscVehicleSessionCurrent(&c)||!GscVehicleFrames(now,GscVehicleSessionCurrent,&c,GscVehicleSessionNote,&c)||!GscTurretFactoryFrames(now,GscVehicleSessionCurrent,&c))return GscTestNativeFrameError(error,cap,"vehicle firstthink/frame/world boundary refused");
++ if(gscTestActorPrefixEpoch&&(gscTestActorPrefixEpoch!=c.epoch||!G_Cod1MapFaceFrames(c.epoch,now,c.generation,GscVehicleSessionCurrent,GscMapFaceEnd,GscMapFaceResume,&c)))return GscTestNativeFrameError(error,cap,"map actor XAnim frame refused");
+  return GscProfilePhase53(c.session,c.id,c.generation,0,NULL,error,cap,GSC53_CURRENT)&&
+   GscPlaybackFrame(&playback,c.generation,NULL,error,cap)==1&&
+   GscProfilePhase53(c.session,c.id,c.generation,1,NULL,error,cap,GSC53_EXCLUSIVE);
