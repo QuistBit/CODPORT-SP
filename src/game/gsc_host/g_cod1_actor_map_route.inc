@@ -412,13 +412,19 @@ static int ActorMapCombatInterrupt(C1ActorMapCommand*m){
  unsigned hit=a->defaults.lifeWords[(0x35c-0x26c)/4];
  int ok=0,stage=1,count=C1PFShort(p,0x380),action=-1;
  if(!m->q||!m->current||m->q->method!=GSC_ACTOR_INTERRUPT_POINT||
-    !a->combat.active||!t->enemyKnown||!ActorMapOrdinaryStack(a)||a->pathPlanning||
-    a->turretMount.currentTop||a->turretMount.currentStack[0]!=2||
+    !t->enemyKnown||!ActorMapInterruptRow(a)||a->pathPlanning||
     !ActorMapReviewOwner(m,&review,0)||!ActorMapPathCommandCurrent(m,0))goto done;
  stage=2;
  if(m->current(m->ctx)!=1||!ActorMapReviewOwner(m,&review,1)||
     !ActorMapPathCommandCurrent(m,1)||
     !(engagement.session=MapSessionInterruptOwner(m->q,m->current,m->ctx,m->bank.id)))goto done;
+ switch(ActorMapInterruptRow(a)){
+ case 1:case COD1_CRITICAL_STATE:
+  G_DPrintf("^3WARNING: Actor_Generic_InterruptPoint was called... is this intended?\n");
+  action=C1CI_SKIP;ok=1;goto done;
+ case 2:break;
+ default:goto done;
+ }
  action=ActorInterruptAction(t->enemy.epoch!=0,a->critical.top,count,
    hit<ENTITYNUM_WORLD&&cod1SentientByEntity[hit],m->now,a->mapPath.timeout,
    a->nativeThreatCount7c8,a->combat.attempt);

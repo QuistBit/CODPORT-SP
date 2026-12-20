@@ -156,8 +156,7 @@ static int ActorImmediateInvoke(void*unused,const GscActorAnimationRequest*input
      !MapSessionBeginCommand(input,current,ctx)||
      !ActorMapReceiverValidate(&input->entity,input->runtime_identity,input->now_ms,current,ctx,input,&scope))return 0;
   mapCommand=&scope;
-  if(input->method==GSC_ACTOR_INTERRUPT_POINT&&cod1Actors[scope.lease.actorIndex].combat.active&&
-     !cod1Actors[scope.lease.actorIndex].turretMount.currentTop)
+  if(input->method==GSC_ACTOR_INTERRUPT_POINT&&cod1Actors[scope.lease.actorIndex].combat.active)
    return ActorMapCombatInterrupt(mapCommand);
   if(input->method==GSC_ACTOR_ANIMATION_AIM_NODES&&cod1Actors[scope.lease.actorIndex].mapPath.frame)
    return ActorMapAimNodes(mapCommand);

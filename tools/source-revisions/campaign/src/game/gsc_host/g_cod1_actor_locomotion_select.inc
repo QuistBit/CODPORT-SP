@@ -105,6 +105,12 @@ static int ActorMapSelectedPath(const cod1ActorRecord_t*a){
    (a->pathGraphReceipt&&a->pathGraphReceipt==a->goalGraphReceipt&&
     C1PFShort((const unsigned char*)a->defaults.pathWords,0x380)>0));
 }
+/* 66CB0 dispatches through the current stack, even with a POP pending.
+ * Only the state-2 callback consults the queued top at +BC. */
+static int ActorMapInterruptRow(const cod1ActorRecord_t*a){
+ if(!a->combat.active||!ActorMapOrdinaryStack(a))return 0;
+ return a->turretMount.currentStack[a->turretMount.currentTop];
+}
 static int ActorMapRouteDomain(const C1ControllerOperation*o,const cod1ActorRecord_t*a){
  const GscActorControllerRequest*q=&o->q.step;
  const cod1ActorLease_t*l=&o->lease;

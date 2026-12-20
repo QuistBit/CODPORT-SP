@@ -426,11 +426,13 @@ static void validateStop(void){
    assert(!ActorMapOrdinaryStack(&cover));
    cod1Sentients[0].rawGoal.node0040=12;cover.turretMount.claimedNode40=1;
    assert(ActorMapCoverQueued(&cover)&&ActorMapSelectedPath(&cover));
+   assert(ActorMapInterruptRow(&cover)==2);
    cover.critical.commands[0].state=2;assert(!ActorMapSelectedPath(&cover));
    cover.critical.command_count=0;cover.turretMount.currentStack[0]=1;
    cover.scriptedController.timer28=100;cover.defaults.allocation.cell0120=4;
    cover.mapPath.source=2;cover.mapPath.category=1;
    assert(ActorMapCoverTravel(&cover)&&ActorMapCombatMoving(&cover)&&ActorMapSelectedPath(&cover));
+   assert(ActorMapInterruptRow(&cover)==1);
    cover.scriptedController.timer28=215;assert(!ActorMapSelectedPath(&cover));
    cover.scriptedController.timer28=100;cod1Sentients[0].rawGoal.node0040=0;
    assert(!ActorMapOrdinaryStack(&cover));
@@ -446,12 +448,18 @@ static void validateStop(void){
   level.time=600;
   assert(ActorMapConsumeState(&moving,level.time,0)&&ActorMapSelectedPath(&moving));
   assert(moving.scriptedController.criticalEnteredMs==600&&moving.turretMount.currentTop==1);
+  assert(ActorMapInterruptRow(&moving)==COD1_CRITICAL_STATE);
   assert(Cod1ActorCriticalEnd(&moving.critical,0)==COD1_CRITICAL_LEFT);
+  mutated=moving;
+  assert(ActorMapInterruptRow(&moving)==COD1_CRITICAL_STATE&&!memcmp(&moving,&mutated,sizeof(moving)));
+  mutated.critical.commands[0].state=8;assert(!ActorMapInterruptRow(&mutated));
+  mutated=moving;mutated.turretMount.currentStack[1]=2;assert(!ActorMapInterruptRow(&mutated));
   level.time=1100;
   assert(ActorMapSelectedPath(&moving)&&ActorMapConsumeState(&moving,level.time,0));
   assert(ActorMapCombatMoving(&moving)&&moving.turretMount.currentTop==0&&
          C1PFShort((const unsigned char*)moving.defaults.pathWords,0x380)==4);
-  puts("PASS moving combat transitions keep path and action, stale ownership rejected");
+  assert(ActorMapInterruptRow(&moving)==2);
+  puts("PASS current interrupt row during pending pop, cover and combat transitions");
  }
  src.pathGraphReceipt=0;src.defaults.allocation.cell0120=3;
  assert(!ActorMapCombatStopped(&src)&&!ActorMapSelectedPath(&src));
