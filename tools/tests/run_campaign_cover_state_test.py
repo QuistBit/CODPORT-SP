@@ -41,14 +41,14 @@ typedef struct {
  GscEntityRef owner;
  unsigned sentientIndex,nativeThreatCount7c8;
  cod1ActorScriptedController_t scriptedController;
- struct {int active,coverRoot;uint64_t receipt;GscEntityRef enemy;} combat;
+ struct {int active,coverRoot,attempt;uint64_t receipt;GscEntityRef enemy;} combat;
  struct {uint64_t frame,goal;int kind,category,source;} mapPath;
  struct {uint64_t assignment;} goal;
  struct {struct {float pitch,yaw,yawCopy;} orientation;} nativeData;
  int nativeMode264;
  struct {int claimedNode40Known,claimedNode40,currentStack[6],currentTop;} turretMount;
  cod1ActorCriticalState_t critical;
- struct {unsigned char pathWords[C1PF_BYTES];struct {int cell0120;} allocation;} defaults;
+ struct {unsigned char pathWords[C1PF_BYTES];struct {int cell0120,defaultsightlatency;} allocation;} defaults;
 } cod1ActorRecord_t;
 typedef struct {GscEntityRef entity;uint64_t serial;unsigned actorIndex,sentientIndex,kind;} cod1ActorLease_t;
 typedef struct {
@@ -82,6 +82,24 @@ static int ActorCoverNeighborhood(C1MapEngagement*c,const cod1ActorLease_t*t,con
 }
 static int ActorCoverTravel(C1MapEngagement*c,const cod1ActorLease_t*t,const C1AC14Node*n,int*pass){
  visited+=2;*pass=routeResult>0;return routeResult>=0;
+}
+static int pick,tries;
+static float sight;
+static C1AC14Node physical;
+static int SentientLeaseForEntity(const GscEntityRef*ref,cod1ActorLease_t*l){
+ if(ref->slot!=1)return 0;
+ *l=(cod1ActorLease_t){{1},88,1,1,COD1_ACTOR_LEASE_ACTOR};return 1;
+}
+static int ActorMapCombatTarget(const C1MapEngagement*c,int latency,cod1ActorLease_t*t,float*out){
+ assert(latency==250);*out=sight;return SentientLeaseForEntity(&c->member->enemy,t);
+}
+static int ActorMapCoverAttempt(C1MapEngagement*c,const cod1ActorLease_t*t,int search){
+ assert(!c->member->rawGoal.node0040&&!c->member->claimGraph&&!c->actor->turretMount.claimedNode40);
+ assert(search&&t->serial==88);
+ ++tries;
+ c->actor->nativeThreatCount7c8=tries<2;
+ if(pick==tries){c->choice=physical;c->coverRoot=6;}
+ return 1;
 }
 /* transition */
 int main(void){
@@ -163,7 +181,28 @@ int main(void){
   assert(ActorMapCoverHold(&c,&read,enemy,0,79)&&a->scriptedController.base_entered_ms==800);
   puts("PASS 10 modules, arrival, arc refresh at 250 ms, expired goal and retained class");
  }
- assert(ActorClaimChange(&l,500,NULL)&&!s->claimGraph&&!s->rawGoal.node0040&&!ActorCoverBinding(a));
+ physical=read;a->defaults.allocation.defaultsightlatency=250;
+ for(int k=0;k<4;k++){
+  int now=5000+100*k;
+  level.time=c.now=now;
+  pick=(k&1)+1;tries=0;
+  assert(ActorMapChangeCover(&c,1)&&tries==pick&&ActorCoverBinding(a));
+  assert(a->critical.stack[0]==1&&a->turretMount.currentStack[0]==1);
+  assert(a->scriptedController.timer28==100&&a->scriptedController.base_entered_ms==now);
+  assert(!a->critical.command_count&&!a->nativeThreatCount7c8);
+  assert(ActorClaimRead(&l,now,&read)&&read.index==1);
+  level.time=c.now=now+50;tries=0;pick=0;sight=(float)(k&1);
+  assert(ActorMapChangeCover(&c,k<2?1:2)&&tries==(k<2?2:0));
+  assert(!ActorCoverBinding(a)&&!s->rawGoal.node0040&&!s->claimGraph);
+  assert(a->scriptedController.timer28==(sight?200:202)&&a->scriptedController.timer34==now+600);
+  assert(a->combat.attempt==now+50&&a->scriptedController.base_entered_ms==now+50);
+  assert(a->critical.stack[0]==2&&a->turretMount.currentStack[0]==2&&!a->critical.command_count);
+  if(k<3){
+   c.choice=physical;c.coverRoot=6;
+   assert(ActorMapTakeCover(&c,1)&&ActorMapConsumeCover(&l,c.now));
+  }
+ }
+ puts("PASS state 1 reentry with a new search and return to 200 or 202 with fresh timers");
  puts("PASS physical claim, delayed state entry, path identity, release and stale owners");
  return 0;
 }

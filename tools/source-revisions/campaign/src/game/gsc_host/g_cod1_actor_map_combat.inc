@@ -366,7 +366,7 @@ static int ActorMapCoverEnter(void*ctx,int phase,int state,int related,int*out){
     !ActorRefEqual(&c->member->enemy,&a->combat.enemy))return 0;
  *out=0;
  if(phase==COD1_ACTOR_STATE_EXIT&&state==2&&related==1)return 1;
- if(phase!=COD1_ACTOR_STATE_ENTER||state!=1||related!=2||c->now>INT_MAX-550)return 0;
+ if(phase!=COD1_ACTOR_STATE_ENTER||state!=1||(related!=1&&related!=2)||c->now>INT_MAX-550)return 0;
  if(ActorMapAtCover(origin,&n))return ActorMapCoverArrive(a,&n,c->now);
  if(!ActorMapCoverPath(a,origin,&n))return 0;
  ActorMapCombatTimer(&a->scriptedController,c->now,100);
@@ -384,6 +384,62 @@ static int ActorMapConsumeCover(const cod1ActorLease_t*l,int now){
     queue.top||queue.command_count||queue.stack[0]!=1)return 0;
  ActorControllerActualCommit(a,&actual);ActorStateQueueCommit(a,&queue);
  ++a->scriptedController.revision;
+ return 1;
+}
+/* 58C70, 58A90 and 5A210. Leaving state 1 releases the physical
+ * claim. Exhausting the new list returns 2 from ENTER1. ENTER2 from 1
+ * reads sight immediately without starting a second cover search. */
+static int ActorMapCoverReplace(void*ctx,int phase,int state,int related,int*out){
+ C1MapEngagement*c=ctx;
+ cod1ActorRecord_t*a=c->actor;
+ const cod1ActorLease_t*l=c->owner;
+ const cod1SentientRecord_t*s=c->member;
+ cod1ActorLease_t target;
+ C1AC14Node n;
+ float visible;
+ if(!out||!a->combat.active||c->now>INT_MAX-550||
+    !ActorRefEqual(&a->combat.enemy,&s->enemy))return 0;
+ *out=0;
+ if(phase==COD1_ACTOR_STATE_EXIT&&state==1&&(related==1||related==2))
+  return ActorClaimRead(l,c->now,&n)&&ActorClaimChange(l,c->now,NULL);
+ if(phase!=COD1_ACTOR_STATE_ENTER||related!=1||s->rawGoal.node0040||
+    s->defaults.team!=1)return 0;
+ if(state==2){
+  if(!ActorMapCombatTarget(c,a->defaults.allocation.defaultsightlatency,&target,&visible))return 0;
+  a->combat.attempt=c->now;
+  ActorMapCombatTimer(&a->scriptedController,c->now,visible>0?200:202);
+  return 1;
+ }
+ if(state!=1||!SentientLeaseForEntity(&s->enemy,&target)||target.sentientIndex==l->sentientIndex)return 0;
+ memset(&c->choice,0,sizeof(c->choice));c->coverRoot=0;
+ do{
+  if(!ActorMapCoverAttempt(c,&target,1))return 0;
+  if(c->choice.kind){
+   if(!ActorMapTakeCover(c,0))return 0;
+   return ActorMapCoverEnter(c,phase,state,1,out);
+  }
+ }while(a->nativeThreatCount7c8);
+ *out=2;
+ return 1;
+}
+static int ActorMapChangeCover(C1MapEngagement*c,int next){
+ cod1ActorRecord_t*a=c->actor;
+ cod1ActorActualState_t actual;
+ cod1ActorCriticalState_t queue=ActorStateQueueKernel(a);
+ cod1ActorStateCallbacks_t callbacks={c,ActorMapCoverReplace};
+ ActorControllerActualRead(a,&actual);
+ if((next!=1&&next!=2)||a->scriptedController.revision==UINT64_MAX||
+    actual.top||actual.stack[0]!=1||queue.top||queue.stack[0]!=1||
+    queue.command_count||!Cod1ActorCriticalAppend(&queue,1,next))return 0;
+ queue.stack[0]=next;
+ if(!Cod1ActorStateConsume(&actual,&queue,c->now,&callbacks)||actual.top||queue.top||
+    queue.command_count||queue.stack[0]!=actual.stack[0]||
+    (actual.stack[0]==1?!ActorCoverBinding(a):actual.stack[0]!=2||c->member->rawGoal.node0040))return 0;
+ ActorControllerActualCommit(a,&actual);ActorStateQueueCommit(a,&queue);
+ ++a->scriptedController.revision;
+ if(g_debugMove.integer>1)
+  G_Printf("[cover change] owner=%u tick=%d request=%d state=%d node=%u action=%d\n",
+   c->owner->entity.slot,c->now,next,actual.stack[0],c->member->rawGoal.node0040,a->scriptedController.timer28);
  return 1;
 }
 static int ActorMapEnterCombat(void*ctx,int phase,int state,int related,int*out){
@@ -450,6 +506,7 @@ static int ActorMapFinishSearch(C1MapEngagement*c,const cod1ActorLease_t*enemy){
 }
 /* 59080 -> 58F00. Cover travel uses 53500 with the same fixed
  * separation as pursuit, independent of the script destination. */
+enum { C1_COVER_REENTER=2 };
 static int ActorMapCoverThink(C1MapEngagement*c){
  cod1ActorRecord_t*a=c->actor;
  cod1ActorScriptedController_t*m=&a->scriptedController;
@@ -468,7 +525,7 @@ static int ActorMapCoverThink(C1MapEngagement*c){
  stage=2;
  if(m->timer28==101||!C1PFShort(p,0x380)){
   const int arrived=m->timer28==100;
-  if(arrived&&!ActorMapAtCover(origin,&n))goto fail;
+  if(arrived&&!ActorMapAtCover(origin,&n))return C1_COVER_REENTER;
   stage=5;
   if(!ActorMapCoverHold(c,&n,g_entities[target.entity.slot].r.currentOrigin,arrived,
                         c->operation->frame.request.generation))goto fail;
@@ -487,8 +544,7 @@ static int ActorMapCoverThink(C1MapEngagement*c){
   if(g_debugMove.integer>1)
    G_Printf("[cover recheck] owner=%u tick=%d node=%u root=%d count=%d\n",
     l->entity.slot,c->now,n.index,root,C1PFShort(p,0x380));
-  stage=6;
-  if(!root)goto fail;
+  if(!root)return C1_COVER_REENTER;
   a->combat.coverRoot=root;
   m->base_entered_ms=c->now;
  }
@@ -538,7 +594,16 @@ static int ActorMapCombatStep(GscSession*s,uint64_t id,C1MapPathOperation*operat
   /* The second dispatch performs perception again in the same tick. */
   if(!ActorMapPathObserve(operation,error,cap))goto fail;
  }
- if(a->turretMount.currentStack[0]==1)return ActorMapCoverThink(&c);
+coverVisit:
+ if(a->turretMount.currentStack[0]==1){
+  int result=ActorMapCoverThink(&c);
+  if(result!=C1_COVER_REENTER)return result;
+  stage=16;
+  if(!ActorMapChangeCover(&c,1)||!ActorMapPathObserve(operation,error,cap))goto fail;
+  /* A fresh node has either a route or an arrival. Losing all
+   * candidates selected state 2 and its own action during ENTER. */
+  if(a->turretMount.currentStack[0]==1)return ActorMapCoverThink(&c)==1;
+ }
  stage=4;
  if(!ActorRefEqual(&a->combat.enemy,&t->enemy)||a->combat.receipt!=a->goalGraphReceipt||
     !ActorMapOrdinaryStack(a)||(m->timer28!=200&&(m->timer28<202||m->timer28>211)&&
@@ -658,7 +723,7 @@ static int ActorMapCombatStep(GscSession*s,uint64_t id,C1MapPathOperation*operat
  if(c.choice.kind){
   stage=15;
   if(!ActorMapTakeCover(&c,1)||!ActorMapConsumeCover(l,now))goto fail;
-  return ActorMapCoverThink(&c);
+  goto coverVisit;
  }
  if(g_debugMove.integer>1&&m->currentSource!=GSC_MAP_COMBAT)
   G_Printf("[combat] owner=%u tick=%d enemy=%u state=2 action=%d since=%d next=%d deadline=%d remaining=%u\n",
