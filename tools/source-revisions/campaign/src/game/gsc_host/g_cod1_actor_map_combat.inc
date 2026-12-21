@@ -525,6 +525,7 @@ static void ActorMapCombatTimer(cod1ActorScriptedController_t*m,int now,int acti
 static int ActorMapReacquireFire(C1MapPoseCall*,const cod1ActorLease_t*,int*,char*,size_t);
 static int ActorMapReacquireMove(C1MapEngagement*,const cod1ActorLease_t*,int*);
 static int ActorMapReacquireNodes(C1MapEngagement*,const cod1ActorLease_t*,int*);
+static int ActorMapPursuitStep(C1MapEngagement*,const cod1ActorLease_t*,int*);
 static int ActorMapSearchEnd(C1MapEngagement*,const cod1ActorLease_t*,int*);
 static int ActorMapPursue(C1MapEngagement*,const cod1ActorLease_t*,int*);
 static int ActorMapFinishSearch(C1MapEngagement*c,const cod1ActorLease_t*enemy){

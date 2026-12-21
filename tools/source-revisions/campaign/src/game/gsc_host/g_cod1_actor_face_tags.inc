@@ -47,6 +47,7 @@ typedef struct {
 static uint64_t ActorSourceTagRevision(uint64_t);
 static int ActorSightTagOwned(const C1FActorTagCall*,uint64_t*);
 static int ActorMapEyeTagOwned(const C1FActorTagCall*,uint64_t*);
+static int ActorMapLocalPoseOwned(const C1FActorTagCall*);
 static const c1ab14Clip_t*ActorSightClip(const C1FActorTagCall*,unsigned);
 static int ActorSourceTagSample(C1FActorTagCall*,C1FActorTagResource*,c1ab14Accumulator_t*,unsigned*);
 static int ActorPronePosePacket(const cod1ActorRecord_t*,int,float[6]);
@@ -105,7 +106,7 @@ static int ActorFaceTagJumperCurrent(const C1FActorTagCall*c){
 static int ActorFaceTagCurrent(const C1FActorTagCall *c){
  const cod1ActorRecord_t *a;const C1GARecord *g;
  if(!c||cod1FaceTagOperation!=c||cod1FaceTagExhausted||c->serial!=cod1FaceTagSerial||
- (c->sourcePose==3?!ActorMapEyeTagOwned(c,NULL):c->sourcePose==2?!ActorSightTagOwned(c,NULL):c->sourcePose&&(!c->sourceRevision||c->sourceRevision!=ActorSourceTagRevision(c->actor.epoch)))||
+ (c->sourcePose==3?!ActorMapLocalPoseOwned(c):c->sourcePose==2?!ActorSightTagOwned(c,NULL):c->sourcePose&&(!c->sourceRevision||c->sourceRevision!=ActorSourceTagRevision(c->actor.epoch)))||
  (c->jumper&&!ActorFaceTagJumperCurrent(c))||
  c->faceRevision!=cod1FaceResources.revision||!ActorFaceReady(c->actor.epoch)||c->scriptedRevision!=cod1ScriptedResources.revision||c->scripted!=ActorScriptedClockSelected(c->lease.actorIndex)||(c->scripted&&!ActorScriptedReady(c->actor.epoch))||
  !ActorGoalBuffers(c->borrowed,sizeof(*c->borrowed),NULL,0,NULL,0)||
@@ -212,20 +213,37 @@ static int ActorFaceQueryBones(C1FActorTagCall *c,C1FActorTagResource *r,unsigne
  }
  return C1DObjWorldTag(cache,bone,c->origin,c->angles,matrix);
 }
-static int ActorFaceTagMatrixRead(const GscEntityRef *actor,const char *name,int now,float out[16],int(*current)(void*),void *context,const C1ActorPoseRead*read){
- C1FActorTagCall *c=NULL;C1FActorTagResource *r;const c1ast14Bank_t *bank;c1ast14Node_t nodes[C1ASB14_NODES];
- c1ab14Accumulator_t accum[128];c1aw14Pose_t pose;float matrix[16],weights[98],phases[2][21],facial[2][25];int bone,ok=0;unsigned i,bones=0;
- if(!actor||!name||!out||!current||cod1FaceTagBusy||cod1FaceTagOperation||cod1FaceTagExhausted||now!=level.time||
- !C1DT_String(name)||!name[0]||!ActorGoalBuffers(actor,sizeof(*actor),out,64,NULL,0)||
- !ActorGoalBuffers(name,strlen(name)+1,out,64,NULL,0)||ActorFaceTagPrivate(actor,sizeof(*actor))||
- ActorFaceTagPrivate(name,strlen(name)+1)||ActorFaceTagPrivate(out,64))return 0;
- c=calloc(1,sizeof(*c));if(!c)return 0;c->serial=cod1FaceTagSerial;c->faceRevision=cod1FaceResources.revision;c->scriptedRevision=cod1ScriptedResources.revision;
+static void ActorFaceTagRelease(C1FActorTagCall*c){
+ unsigned i;
+ if(c){for(i=0;i<8;i++){free(c->models[i]);free(c->parts[i]);}C1AD14_Free(c->stageFull);free(c->stageResource);
+ if(cod1FaceTagOperation==c){cod1FaceTagOperation=NULL;if(cod1FaceTagBusy==c->actor.epoch)cod1FaceTagBusy=0;}free(c);}
+}
+/* A physical read has no named tag. Both paths snapshot the same allocation,
+ * graph owner and resource revisions before crossing an import. */
+static C1FActorTagCall *ActorFaceTagAcquire(const GscEntityRef*actor,const char*name,int now,
+ int(*current)(void*),void*context,const C1ActorPoseRead*read){
+ C1FActorTagCall*c;
+ if(cod1FaceTagBusy||cod1FaceTagOperation||cod1FaceTagExhausted)return NULL;
+ c=calloc(1,sizeof(*c));if(!c)return NULL;c->serial=cod1FaceTagSerial;c->faceRevision=cod1FaceResources.revision;c->scriptedRevision=cod1ScriptedResources.revision;
  c->borrowed=actor;c->actor=*actor;c->name=name;strcpy(c->copiedName,name);c->now=now;c->current=current;c->context=context;c->poseRead=read;
  if(!ActorGoalLease(actor,&c->lease)||cod1Actors[c->lease.actorIndex].turretMount.mounted)goto done;
  c->scripted=ActorScriptedClockSelected(c->lease.actorIndex);
  c->actorBefore=cod1Actors[c->lease.actorIndex];c->entityBefore=g_entities[actor->slot];c->genericBefore=cod1GenericActors[c->lease.actorIndex];
  if(!c->genericBefore.used||!c->genericBefore.nodes||!c->genericBefore.notify)goto done;
  c->treeOwnerIdentity=c->genericBefore.notify->ownerIdentity;
+ return c;
+done:
+ ActorFaceTagRelease(c);
+ return NULL;
+}
+static int ActorFaceTagMatrixRead(const GscEntityRef *actor,const char *name,int now,float out[16],int(*current)(void*),void *context,const C1ActorPoseRead*read){
+ C1FActorTagCall *c=NULL;C1FActorTagResource *r;const c1ast14Bank_t *bank;c1ast14Node_t nodes[C1ASB14_NODES];
+ c1ab14Accumulator_t accum[128];c1aw14Pose_t pose;float matrix[16],weights[98],phases[2][21],facial[2][25];int bone,ok=0;unsigned bones=0;
+ if(!actor||!name||!out||!current||cod1FaceTagBusy||cod1FaceTagOperation||cod1FaceTagExhausted||now!=level.time||
+ !C1DT_String(name)||!name[0]||!ActorGoalBuffers(actor,sizeof(*actor),out,64,NULL,0)||
+ !ActorGoalBuffers(name,strlen(name)+1,out,64,NULL,0)||ActorFaceTagPrivate(actor,sizeof(*actor))||
+ ActorFaceTagPrivate(name,strlen(name)+1)||ActorFaceTagPrivate(out,64))return 0;
+ c=ActorFaceTagAcquire(actor,name,now,current,context,read);if(!c)return 0;
  c->jumper=c->scripted&&TrainingJumperAllocation(actor);
  if(c->jumper)c->jumperRevision=cod1JumperResources.revision;
  c->sourcePose=ActorMapEyeTagOwned(c,&c->sourceRevision)?3:ActorSightTagOwned(c,&c->sourceRevision)?2:c->scripted?(c->jumper?ActorJumperSourceTagSelected(&c->genericBefore):ActorSourcePoseSelection(&c->genericBefore)):0;
@@ -258,8 +276,7 @@ static int ActorFaceTagMatrixRead(const GscEntityRef *actor,const char *name,int
  if(c->sourcePose&&c->jumper&&g_debugMove.integer>1)G_Printf("[386 jumper eye] owner=%u/%u tick=%d tag=%s phase=%.6f jumpWeight=%.6f runWeight=%.6f xyz=%.6f %.6f %.6f\n",c->actor.slot,c->actor.generation,now,c->copiedName,c->genericBefore.nodes[892].phase,c->genericBefore.nodes[892].currentWeight,c->genericBefore.nodes[164].currentWeight,matrix[12],matrix[13],matrix[14]);
  if(c->sourcePose&&g_debugMove.integer>1)G_Printf("[379 source tag] owner=%u tick=%d tag=%s source_clock=1 xyz=%.6f %.6f %.6f\n",c->actor.slot,now,c->copiedName,matrix[12],matrix[13],matrix[14]);
 done:
- if(c){for(i=0;i<8;i++){free(c->models[i]);free(c->parts[i]);}C1AD14_Free(c->stageFull);free(c->stageResource);
- if(cod1FaceTagOperation==c){cod1FaceTagOperation=NULL;if(cod1FaceTagBusy==c->actor.epoch)cod1FaceTagBusy=0;}free(c);}
+ ActorFaceTagRelease(c);
  return ok;
 }
 int G_Cod1ActorFaceTagMatrix(const GscEntityRef*actor,const char*name,int now,float out[16],int(*current)(void*),void*context){

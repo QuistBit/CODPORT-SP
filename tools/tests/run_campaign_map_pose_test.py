@@ -1,0 +1,152 @@
+"""Verify the model-space pose visit with invalidations at every shared boundary."""
+import argparse
+from pathlib import Path
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[2]
+FIXTURE = r"""
+#include <assert.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+typedef struct {int epoch;} GscEntityRef;
+typedef struct {int index;} cod1ActorLease_t;
+typedef struct {int gameTime,topology,modelCount,boneCount;} cod1DObjPoseRequest_t;
+typedef struct {const cod1DObjPoseRequest_t*borrowed;cod1DObjPoseRequest_t request;} C1PhysicalDObjPose;
+typedef struct {int tick,partial,bank,record,identity;} C1MapEyeRead;
+typedef struct {int topologySerial,modelCount,boneCount;} Topology;
+typedef struct {Topology topology;} Assembly;
+typedef struct {Assembly*assembly;} Full;
+typedef struct {Full*full;} C1FActorTagResource;
+typedef struct {
+ int(*current)(void*);
+ void*context;
+ int sourcePose,scripted,jumper,poseRead,now,sourceRevision,treeOwnerIdentity;
+ cod1ActorLease_t lease;
+ struct {int revision;} genericBefore;
+ struct {struct {int present;Topology summary;} dobj;} actorBefore;
+} C1FActorTagCall;
+typedef struct {float weight;} c1ab14Accumulator_t;
+typedef struct {unsigned bones;float matrix[128][16];} c1aw14Pose_t;
+static int cod1NativeDObjEnabled,cod1FaceTagBusy;
+static C1FActorTagCall *cod1FaceTagOperation,storage;
+static C1MapEyeRead clockPose;
+static Assembly model;
+static Full full={&model};
+static C1FActorTagResource resource={&full};
+static int stage,refuse,expire,published,acquired,released;
+static int step(void){
+ ++stage;
+ if(stage==expire)clockPose.bank++;
+ return stage!=refuse;
+}
+static int ActorMapEyeRead(const cod1ActorLease_t*l,int now,C1MapEyeRead*out,int verify){
+ if(!step()||l->index!=11)return 0;
+ if(verify)return !memcmp(&clockPose,out,sizeof(*out));
+ *out=clockPose;
+ return 1;
+}
+static int ActorMapEyeTagOwned(const C1FActorTagCall*c,uint64_t*r){return 0;}
+static int ActorPhysicalPoseRequestCurrent(const C1PhysicalDObjPose*c){
+ return step()&&!memcmp(c->borrowed,&c->request,sizeof(c->request));
+}
+/* ownership */
+static C1FActorTagCall*ActorFaceTagAcquire(const GscEntityRef*a,const char*tag,int now,
+ int(*cur)(void*),void*ctx,void*read){
+ assert(!cod1FaceTagBusy&&!cod1FaceTagOperation&&!read&&!*tag);
+ if(!step())return NULL;
+ storage.context=ctx;storage.current=cur;storage.now=now;
+ acquired++;
+ return &storage;
+}
+static void ActorFaceTagRelease(C1FActorTagCall*c){
+ assert(c==cod1FaceTagOperation&&cod1FaceTagBusy==9);
+ cod1FaceTagOperation=NULL;cod1FaceTagBusy=0;released++;
+}
+static int ActorFaceTagFence(C1FActorTagCall*c){
+ return ActorMapLocalPoseOwned(c)&&c->current(c->context)&&ActorMapLocalPoseOwned(c);
+}
+static C1FActorTagResource*ActorFaceTagResource(C1FActorTagCall*c){return step()?&resource:NULL;}
+static int ActorMapSightPose(C1FActorTagCall*c,C1FActorTagResource*r,c1ab14Accumulator_t*a,unsigned*b){
+ if(!step())return 0;
+ *b=113;a[0].weight=3.25f;return 1;
+}
+static int C1AD14_Build(Full*f,c1ab14Accumulator_t*a,unsigned b,c1aw14Pose_t*p){
+ if(!step())return 0;
+ assert(f==&full);p->bones=b;p->matrix[b-1][12]=a[0].weight;
+ return 1;
+}
+static int trap_Cod1DObjPhysicalPose(const cod1DObjPoseRequest_t*r,const cod1DObjPoseRequest_t*q,const float(*rows)[16]){
+ assert(!memcmp(r,q,sizeof(*q))&&rows[q->boneCount-1][12]==3.25f);
+ published++;return step();
+}
+/* provider */
+static void attempt(int fault,int change,int op,int expected){
+ cod1DObjPoseRequest_t req={1500,104,4,113};
+ C1PhysicalDObjPose call={&req,req};
+ GscEntityRef actor={9};
+ cod1ActorLease_t lease={11};
+ cod1NativeDObjEnabled=stage=published=acquired=released=0;
+ refuse=fault;expire=change;
+ clockPose=(C1MapEyeRead){1500,0,13,91,92};
+ model.topology=(Topology){104,4,113};
+ memset(&storage,0,sizeof(storage));
+ storage.scripted=1;storage.lease=lease;storage.genericBefore.revision=91;
+ storage.treeOwnerIdentity=92;storage.actorBefore.dobj.present=1;
+ storage.actorBefore.dobj.summary=model.topology;
+ switch(op){
+ case 1:clockPose.partial=1;break;
+ case 2:clockPose.tick--;break;
+ case 3:storage.actorBefore.dobj.present=0;break;
+ case 4:storage.actorBefore.dobj.summary.topologySerial++;break;
+ case 5:storage.actorBefore.dobj.summary.modelCount++;break;
+ case 6:storage.actorBefore.dobj.summary.boneCount--;break;
+ case 7:model.topology.modelCount++;break;
+ case 8:model.topology.boneCount++;break;
+ case 9:storage.lease.index++;break;
+ case 10:storage.genericBefore.revision++;break;
+ case 11:storage.treeOwnerIdentity++;break;
+ case 12:storage.scripted=0;break;
+ case 13:storage.jumper=1;break;
+ case 14:storage.poseRead=1;break;
+ case 15:req.gameTime++;break;
+ case 16:cod1NativeDObjEnabled=1;break;
+ }
+ assert(ActorMapPhysicalPose(&call,&actor,&lease)==expected);
+ assert(!cod1FaceTagBusy&&!cod1FaceTagOperation&&acquired==released);
+ assert(published<=1&&(!expected||published==1)&&(!op||!published));
+}
+int main(void){
+ int count,i;
+ attempt(0,0,0,1);
+ count=stage;
+ for(i=1;i<=count;i++)attempt(i,0,0,0);
+ for(i=2;i<=count;i++)attempt(0,i,0,0);
+ for(i=1;i<=16;i++)attempt(0,0,i,0);
+ printf("PASS physical map pose, %d refusals, %d invalidations and 16 mismatched owners\n",count,count-1);
+ return 0;
+}
+"""
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--asan", action="store_true")
+    args = parser.parse_args()
+    flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
+    source = (ROOT / "src/game/gsc_host/g_cod1_actor_map_sight_pose.inc").read_text(encoding="utf-8")
+    a = source.index("static int ActorMapPhysicalPose(")
+    code = FIXTURE.replace("/* ownership */", source[:source.index("/* This is a local server pose")])
+    code = code.replace("/* provider */", source[a:source.index("\n}", a) + 2])
+    with tempfile.TemporaryDirectory() as temp:
+        path = Path(temp)
+        (path / "work.c").write_text(code, encoding="utf-8")
+        subprocess.run(["cl", "/nologo", "/std:c11", "/MT", "/W2", "/fp:precise",
+                        "/I" + str(ROOT / "src/server"), *flags, "work.c",
+                        "/link", "/incremental:no"], cwd=path, check=True)
+        subprocess.run([path / "work.exe"], cwd=path, check=True)
+
+
+if __name__ == "__main__":
+    main()

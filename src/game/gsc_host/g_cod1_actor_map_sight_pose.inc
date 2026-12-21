@@ -1,13 +1,32 @@
+typedef struct {
+ C1PhysicalDObjPose *call;
+ const cod1ActorLease_t *lease;
+ C1MapEyeRead pose;
+} C1MapCollisionRead;
+static int ActorMapCollisionCurrent(void*context){
+ const C1MapCollisionRead*read=context;
+ return read&&ActorPhysicalPoseRequestCurrent(read->call);
+}
+static int ActorMapLocalPoseOwned(const C1FActorTagCall*c){
+ C1MapCollisionRead*read;
+ if(!c||c->current!=ActorMapCollisionCurrent)return ActorMapEyeTagOwned(c,NULL);
+ read=c->context;
+ return read&&c->sourcePose==3&&c->scripted&&!c->jumper&&!c->poseRead&&
+    read->call->request.gameTime==c->now&&!read->pose.partial&&read->pose.tick==c->now&&
+    !memcmp(&c->lease,read->lease,sizeof(c->lease))&&c->sourceRevision==read->pose.bank&&
+    c->genericBefore.revision==read->pose.record&&c->treeOwnerIdentity==read->pose.identity&&
+    ActorMapEyeRead(&c->lease,c->now,&read->pose,1);
+}
 /* This is a local server pose. The source-pose packet has a finite
  * resource vocabulary for its consumer. A map UPDATE can have another
  * ordinary active leaf. Use the actual borrowed map clips, in source
  * order, with exactly the same sampling and controller application.
  * No packet ID is assigned and no model-local mapping is reused by ID. */
-static int ActorMapEyeProjection(C1FActorTagCall*c){
+static int ActorMapLocalProjection(C1FActorTagCall*c){
  C1MapSetReview check={0};
  int ok;
  check.items=check.local;check.capacity=sizeof(check.local)/sizeof(*check.local);
- ok=ActorMapEyeTagOwned(c,NULL)&&C1XAnimStart(&check.tx,&cod1ActorXAnim[c->lease.actorIndex].tree)&&
+ ok=ActorMapLocalPoseOwned(c)&&C1XAnimStart(&check.tx,&cod1ActorXAnim[c->lease.actorIndex].tree)&&
     ActorMapReviewRows(&check,&c->genericBefore,0);
  C1XAnimDiscard(&check.tx);if(check.items!=check.local)free(check.items);
  return ok;
@@ -22,7 +41,7 @@ static int ActorMapSightPose(C1FActorTagCall*c,C1FActorTagResource*r,
  unsigned i,count=0;
  float controller[6];
  if(!c||!r||!r->full||!r->full->assembly||!out||!bones||
-    (c->sourcePose==3?!ActorMapEyeProjection(c):
+    (c->sourcePose==3?!ActorMapLocalProjection(c):
      !ActorMapSightUpdate()||!ActorSightTagOwned(c,NULL)||!ActorSightProjection(cod1Sight))||
     !ActorFaceTagFence(c)||cod1NativeDObjEnabled||
     !(tree=ActorMapTreeForLease(&c->lease))||tree->count!=C1GA_COUNT)return 0;
@@ -50,7 +69,7 @@ static int ActorMapSightPose(C1FActorTagCall*c,C1FActorTagResource*r,
    const c1ab14Clip_t*clip;
    C1MapClipRead read;
    if(c->sourcePose==3){
-    if(!ActorMapEyeTagOwned(c,NULL)||!ActorMapClipRead(i,c->actor.epoch,&read))return 0;
+    if(!ActorMapLocalPoseOwned(c)||!ActorMapClipRead(i,c->actor.epoch,&read))return 0;
     clip=(const c1ab14Clip_t*)read.body;
    }else clip=ActorSightClip(c,i);
    if(bank.count>=C1AST14_LEAVES||!clip||
@@ -63,4 +82,39 @@ static int ActorMapSightPose(C1FActorTagCall*c,C1FActorTagResource*r,
     !ActorPronePosePacket(&c->actorBefore,c->now,controller)||
     !C1APP14_Apply(r->full,controller,out,bank.bones)||!ActorFaceTagFence(c))return 0;
  *bones=bank.bones;return 1;
+}
+
+/* Build all model-space rows for the single synchronous server visitor.
+ * The collision walker applies the world transform itself. */
+static int ActorMapPhysicalPose(C1PhysicalDObjPose*call,const GscEntityRef*actor,
+ const cod1ActorLease_t*lease){
+ const cod1DObjPoseRequest_t*q=&call->request;
+ C1MapCollisionRead read={call,lease};
+ C1FActorTagCall*c;
+ C1FActorTagResource*r;
+ c1ab14Accumulator_t accum[128];
+ c1aw14Pose_t pose;
+ unsigned bones=0;
+ int accepted=0;
+ if(cod1NativeDObjEnabled||!ActorMapEyeRead(lease,q->gameTime,&read.pose,0)||
+    read.pose.partial||read.pose.tick!=q->gameTime)return 0;
+ c=ActorFaceTagAcquire(actor,"",q->gameTime,ActorMapCollisionCurrent,&read,NULL);
+ if(!c)return 0;
+ c->sourcePose=3;c->sourceRevision=read.pose.bank;
+ cod1FaceTagOperation=c;cod1FaceTagBusy=actor->epoch;
+ if(!c->scripted||!c->actorBefore.dobj.present||
+    c->actorBefore.dobj.summary.topologySerial!=q->topology||
+    c->actorBefore.dobj.summary.modelCount!=q->modelCount||
+    c->actorBefore.dobj.summary.boneCount!=q->boneCount||
+    !ActorFaceTagFence(c))goto done;
+ r=ActorFaceTagResource(c);
+ if(!r||!ActorFaceTagFence(c)||!r->full||!r->full->assembly||
+    r->full->assembly->topology.modelCount!=q->modelCount||
+    r->full->assembly->topology.boneCount!=q->boneCount)goto done;
+ if(!ActorMapSightPose(c,r,accum,&bones)||bones!=q->boneCount||
+    !C1AD14_Build(r->full,accum,bones,&pose)||pose.bones!=bones||!ActorFaceTagFence(c))goto done;
+ accepted=trap_Cod1DObjPhysicalPose(call->borrowed,q,pose.matrix)==1&&ActorFaceTagFence(c);
+done:
+ ActorFaceTagRelease(c);
+ return accepted;
 }

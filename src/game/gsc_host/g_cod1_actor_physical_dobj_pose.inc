@@ -1,5 +1,5 @@
-/* The first native provider borrows the committed unmounted or dismount tree.
- * Its ordinary tag and physical pose use the same local skeletal builder. */
+/* Borrow the committed tree from its clock owner. A location query must use
+ * the same model-local transforms as a tag read without advancing time. */
 #include "../cod1_dobj_physical_pose.h"
 
 typedef struct {
@@ -11,6 +11,8 @@ static int ActorPhysicalPoseRequestCurrent(void *context) {
     const C1PhysicalDObjPose *call = context;
     return trap_Cod1DObjPhysicalPose(call->borrowed,&call->request,NULL)==1;
 }
+
+static int ActorMapPhysicalPose(C1PhysicalDObjPose*,const GscEntityRef*,const cod1ActorLease_t*);
 
 int G_Cod1ActorPhysicalDObjPose(const cod1DObjPoseRequest_t *borrowed) {
     static const char noTag[] = "";
@@ -26,9 +28,10 @@ int G_Cod1ActorPhysicalDObjPose(const cod1DObjPoseRequest_t *borrowed) {
     uint64_t identity, revision, cacheGeneration, cacheRevision;
     int detached, accepted = 0;
 
-    if (!borrowed || cod1UnmountedTagBusy || !cod1NativeDObjEnabled ||
+    if (!borrowed || cod1UnmountedTagBusy || cod1FaceTagBusy ||
         !ActorGoalBuffers(borrowed,sizeof(*borrowed),NULL,0,NULL,0) ||
-        ActorUnmountedTagPrivate(borrowed,sizeof(*borrowed)))
+        ActorUnmountedTagPrivate(borrowed,sizeof(*borrowed)) ||
+        ActorFaceTagPrivate(borrowed,sizeof(*borrowed)))
         return 0;
     call.borrowed = borrowed;
     call.request = *borrowed;
@@ -39,12 +42,14 @@ int G_Cod1ActorPhysicalDObjPose(const cod1DObjPoseRequest_t *borrowed) {
         call.request.gameTime != level.time || call.request.key.slot >= MAX_GENTITIES ||
         !ActorPhysicalPoseRequestCurrent(&call) ||
         !G_Cod1EntityCapture(g_entities+call.request.key.slot,&actor) ||
-        !ActorGoalLease(&actor,&lease) || ActorFaceClockSelected(lease.actorIndex))
+        !ActorGoalLease(&actor,&lease))
         return 0;
     key = ActorSpatialKey(&lease);
     if (memcmp(&key,&call.request.key,sizeof(key)))
         return 0;
-    if (!ActorUnmountedTagBegin(&tagCall,&actor,noTag,call.request.gameTime,
+    if (ActorFaceClockSelected(lease.actorIndex))
+        return ActorMapPhysicalPose(&call,&actor,&lease);
+    if (!cod1NativeDObjEnabled || !ActorUnmountedTagBegin(&tagCall,&actor,noTag,call.request.gameTime,
         ActorPhysicalPoseRequestCurrent,&call))
         return 0;
     if (!tagCall.actorBefore.dobj.present ||
