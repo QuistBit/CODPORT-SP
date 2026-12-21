@@ -1,6 +1,7 @@
 /* Common Actor factory for both original wrappers. Full hostile AI/deferred INIT/follow search
  * remain unsupported; no public caller can assert native-tail completion. */
 #include "../g_cod1_spawner.h"
+#include "g_cod1_actor_point_blocked.h"
 extern vmCvar_t g_cod1AIDisableSpawn,g_developer;
 typedef struct {
  int phase,busy,cancelled;GscSession*session;uint64_t id,program,intake,operation;
@@ -129,14 +130,12 @@ static int ActorSpawnArea(ActorSpawnQuery*q) {
 }
 static int ActorSpawnSample(void*context,const float eye[3],const float sample[3],int*blocked) {
     const ActorSpawnQuery*q=context;
-    cod1SpatialTraceQuery_t trace={0},sent;
+    cod1SpatialTraceQuery_t trace={0};
     trace.version=COD1_SPATIAL_VERSION;trace.bytes=sizeof(trace);trace.contentsMask=1;
     trace.passEntity[0]=(int)q->viewer.slot;
     trace.passEntity[1]=(int)q->source->entity.slot;
     VectorCopy(eye,trace.start);VectorCopy(sample,trace.end);
-    sent=trace;
-    return trap_Cod1SpatialBoxSight(&sent,blocked)==COD1_SPATIAL_OK&&
-           !memcmp(&trace,&sent,sizeof(sent))&&ActorSpawnQueryCurrent(q);
+    return ActorPointBlocked(&trace,blocked)&&ActorSpawnQueryCurrent(q);
 }
 /* 6AD50 first tests occupancy even while map main is executing. A genuine
  * synchronous map call skips only the second test. Missing input is distinct

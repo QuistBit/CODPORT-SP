@@ -53,6 +53,9 @@ static struct { int spawning,restarted; } level;
 static uint64_t cod1ActorEngineSceneBusyEpoch;
 @FIELDS@
 int main(void){
+ static const char *const teams[]={NULL,"axis","allies","neutral","dead"};
+ for(unsigned i=1;i<=4;i++)assert(!strcmp(ActorScriptTeamName(i),teams[i]));
+ assert(!ActorScriptTeamName(0)&&!ActorScriptTeamName(5)&&!ActorScriptTeamName(UINT32_MAX));
  cod1ActorRecord_t*a=cod1Actors,b;
  cod1ActorLease_t l,k;
  GscEntityRef ref={5,22,19};
@@ -70,7 +73,7 @@ int main(void){
   b=*a;
   assert(ActorClockLease(&ref,&k)&&G_Cod1BspLinkedOwner(&l)&&!ActorGoalLease(&ref,&k));
   assert(ActorRetainedFieldOwner(&ref,"weapon",&k)&&ActorRetainedFieldOwner(&ref,"Name",&k));
-  assert(ActorRetainedFieldOwner(&ref,"groundType",&k));
+  assert(ActorRetainedFieldOwner(&ref,"groundType",&k)&&ActorRetainedFieldOwner(&ref,"team",&k));
   assert(ActorFloatReceiver(&ref,1,&k)&&!memcmp(&k,&l,sizeof(k)));
   assert(!ActorFloatReceiver(&ref,0,&k));
   assert(ActorRetainedFieldOwner(&ref,"health",&k)&&ActorRetainedFieldOwner(&ref,"dropweapon",&k));
@@ -94,7 +97,7 @@ int main(void){
   k=l;++k.serial;assert(!G_Cod1BspLinkedOwner(&k));
   k=l;++k.entity.generation;assert(!G_Cod1BspLinkedOwner(&k)&&!ActorClockLease(&k.entity,&l));
  }
- printf("PASS state 6 clock and BSP lifetime, WORLD and player, %d invalid states, stale leases and goal refusal\n",cases);
+ printf("PASS four team names, state 6 clock and BSP lifetime, WORLD and player, %d invalid states, stale leases and goal refusal\n",cases);
  return 0;
 }
 """
@@ -111,11 +114,13 @@ def main():
     lease = goal[goal.index("static int ActorClockLease("):]
     lease = lease[:lease.index("\n}", lease.index("static int ActorGoalLease(")) + 2]
     fields = (HOST / "g_cod1_actor_script_fields.inc").read_text(encoding="utf-8")
+    team = fields[fields.index("static const char *ActorScriptTeamName("):]
+    team = team[:team.index("\n}") + 2]
     cells = fields[fields.index("static void *ActorScriptInt32Cell("):]
     cells = cells[:cells.index("\n}", cells.index("static uint8_t *ActorScriptByteCell(")) + 2]
     fields = fields[fields.index("static int ActorRetainedFieldOwner("):]
     fields = fields[:fields.index("\n}") + 2]
-    code = FIXTURE.replace("@FIELDS@", cells + "\n" + fields).replace("@REGISTRY@", lifetime).replace("@LEASES@", lease)
+    code = FIXTURE.replace("@FIELDS@", cells + "\n" + fields + "\n" + team).replace("@REGISTRY@", lifetime).replace("@LEASES@", lease)
     query = (HOST / "g_cod1_actor_float.inc").read_text(encoding="utf-8")
     code = code.replace("@FLOAT@", query[query.index("static int ActorFloatLease("):
                                           query.index("static int ActorFloatNearer(")])

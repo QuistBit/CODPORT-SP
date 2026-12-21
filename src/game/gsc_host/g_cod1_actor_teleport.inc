@@ -2,6 +2,7 @@
  * Position and trajectory are changed synchronously. The existing Actor
  * phase still owns the eventual ENGINE link and the snapshot. */
 #include "../g_cod1_actor_teleport.h"
+#include "g_cod1_actor_point_blocked.h"
 #include "../bg_cod1_direct_fog.h"
 #include "../bg_cod1_lean.h"
 #include "../bg_cod1_path_follow.h"
@@ -62,7 +63,7 @@ static int ActorTeleportSight(void *opaque, const float eye[3], const float samp
     VectorCopy(eye,query.start);
     VectorCopy(sample,query.end);
     return ActorTeleportLocal(call) &&
-        trap_Cod1SpatialBoxSight(&query,blocked) == COD1_SPATIAL_OK && ActorTeleportCurrent(call);
+        ActorPointBlocked(&query,blocked) && ActorTeleportCurrent(call);
 }
 
 static c1TeleportResult ActorTeleportVisibility(ActorTeleportCall *call, const float destination[3]) {

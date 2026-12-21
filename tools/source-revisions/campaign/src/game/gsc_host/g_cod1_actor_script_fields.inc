@@ -169,9 +169,20 @@ static int ScriptSentientProtected(const void *p,size_t n){
         ActorOverlap(p,n,g_clients,sizeof(gclient_t)*MAX_CLIENTS) ||
         ActorOverlap(p,n,&level,sizeof(level));
 }
+/* GAME 741D0 reads the current Sentient team. After death detach the
+ * Actor still owns its fields until retirement. This is read-only. */
+static const char *ActorScriptTeamName(uint32_t team){
+    switch(team){
+    case 1:return "axis";
+    case 2:return "allies";
+    case 3:return "neutral";
+    case 4:return "dead";
+    default:return NULL;
+    }
+}
 static int ActorScriptFieldReadSelected(int runtime,void *user,const GscEntityRef *input,const char *name,
     GscStringCastValue *out,char *error,size_t size) {
-    cod1ActorLease_t lease;GscStringCastValue copy;float *number;void *cell;uint16_t *shortCell;uint8_t *byteCell;uint32_t team;(void)user;
+    cod1ActorLease_t lease;GscStringCastValue copy;float *number;void *cell;uint16_t *shortCell;uint8_t *byteCell;(void)user;
     if(!ActorArguments(input,sizeof(*input),out,sizeof(*out),error,size)||
        ActorOverlap(input,sizeof(*input),out,sizeof(*out))||!out||!name)return 0;
     const int groundType=!Q_stricmp(name,"groundtype");
@@ -310,9 +321,9 @@ static int ActorScriptFieldReadSelected(int runtime,void *user,const GscEntityRe
     } else if((cell=ActorScriptInt32Cell(&lease,name))!=NULL) {
         copy.type=5;memcpy(&copy.integer,cell,sizeof(copy.integer));
     } else if(!Q_stricmp(name,"team")) {
-        team=cod1Sentients[lease.sentientIndex].defaults.team;copy.type=1;
-        if(team==1)strcpy(copy.string,"axis");else if(team==2)strcpy(copy.string,"allies");
-        else if(team==3)strcpy(copy.string,"neutral");else return 0;
+        const char *team=ActorScriptTeamName(cod1Sentients[lease.sentientIndex].defaults.team);
+        if(!team)return 0;
+        copy.type=1;strcpy(copy.string,team);
     } else {
         number=ActorScriptFloat(&lease,name);if(!number||!isfinite(*number)){
             EntityError(error,size,"native actor field has no admitted readable provider");return 0;}

@@ -1,6 +1,7 @@
 /* GAME 200685A0 and 2005D190. The receiver's existing nativeInteraction1170
  * is the shared readiness cell. Missile ownership remains grenade1164. */
 #include "../g_cod1_actor_grenade.h"
+#include "g_cod1_actor_point_blocked.h"
 #include "../g_cod1_native_grenade.h"
 #include "../g_cod1_navigation_route.h"
 #include "../g_cod1_actor_face_tags.h"
@@ -908,7 +909,7 @@ static cod1ActorGrenadeResult_t ActorGrenadePositionDanger(const cod1ActorLease_
     VectorCopy(position,query.end);
     query.start[2]+=36;
     query.end[2]+=36;
-    if (trap_Cod1SpatialBoxSight(&query,&blocked)!=COD1_SPATIAL_OK ||
+    if (!ActorPointBlocked(&query,&blocked) ||
         !ActorGrenadeObservationCurrent(actor,missile,launcher,sourceOrigin,time) ||
         !VectorCompare(receiver->r.currentOrigin,position) || shot->splashRadius!=radius)
         return COD1_ACTOR_GRENADE_UNAVAILABLE;
