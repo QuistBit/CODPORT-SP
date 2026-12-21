@@ -447,7 +447,35 @@ static int Cod1GraphPlace(void*ctx,const float*start,const float*mins,const floa
  tick=Cod1OptNavNow();cod1OptNav.placeCalls++;
  result=Cod1GraphPlaceImpl(ctx,start,mins,maxs,end,pass,mask,out);Cod1OptNavAdd(&cod1OptNav.placeMs,tick);return result;
 }
-typedef struct {C1GraphAcquire*acquire;const cod1PathNodeOwners_t*owners;unsigned traces,hits;} C1GraphInitial;
+typedef struct {C1GraphAcquire*acquire;const cod1PathNodeOwners_t*owners;
+ unsigned traces,hits,pruned,lastEntity;
+} C1GraphInitial;
+
+/* The late owner scan is synchronous. After a successful target trace
+ * and its complete world check, consecutive edges for the same brush
+ * have the same registered bounds until another external call. Keep
+ * the first trace, all possible contacts and every post-call check.
+ * Add one unit beyond the SERVER sweep (44EDB0) so even a Y/Z float
+ * spill at the largest accepted coordinate cannot change a rejection. */
+static int Cod1GraphDistantEdge(const C1GraphInitial*c,const GscEntityRef*ref,
+ const float*start,const float*end,const float*mins,const float*maxs,unsigned mask){
+ const gentity_t*e;
+ unsigned i;
+ int apart=0;
+ if(!cod1GraphLatePin.active||!c->traces||c->lastEntity!=ref->slot||
+    c->owners->rows[ref->slot].flags!=0x3000u||!G_Cod1LateDisconnectHeld(c->acquire->world)||
+    !start||!end||!mins||!maxs||mask!=0x02820011u||
+    mins[0]!=-15||mins[1]!=-15||mins[2]!=18||maxs[0]!=15||maxs[1]!=15||maxs[2]!=72||
+    !G_Cod1EntitySameAllocation(ref))return 0;
+ e=&g_entities[ref->slot];
+ if(!e->r.bmodel||!e->r.linked||e->r.contents!=CONTENTS_SOLID||e->s.eType!=ET_MOVER)return 0;
+ for(i=0;i<3;i++){
+  const double a=start[i],b=end[i],lo=e->r.absmin[i],hi=e->r.absmax[i];
+  if(!(fabs(a)<=1000000&&fabs(b)<=1000000&&lo>=-2000000&&lo<=hi&&hi<=2000000))return 0;
+  if((a>b?a:b)+maxs[i]+2<lo||(a<b?a:b)+mins[i]-2>hi)apart=1;
+ }
+ return apart;
+}
 static int Cod1GraphInitialTrace(void*ctx,unsigned from,unsigned to,const float*start,const float*end,
  const float*mins,const float*maxs,unsigned entity,unsigned mask){
  C1GraphInitial*c=(C1GraphInitial*)ctx;GscEntityRef ref;int result;
@@ -458,9 +486,14 @@ static int Cod1GraphInitialTrace(void*ctx,unsigned from,unsigned to,const float*
  if(entity>=c->owners->count||!c->owners->rows[entity].active||
     ((!c->traces||!cod1GraphLatePin.active)&&!Cod1GraphAcquireCurrent(c->acquire)))return -1;
  ref=c->owners->rows[entity].ref;
+ if(ref.slot!=entity)return -1;
+ if(Cod1GraphDistantEdge(c,&ref,start,end,mins,maxs,mask)){
+  c->pruned++;
+  return 0;
+ }
  result=G_Cod1PathCandidateTrace(&ref,from,to,start,end,mins,maxs,entity,mask);
  if(!Cod1GraphAcquireCurrent(c->acquire)||result<0)return -1;
- c->traces++;c->hits+=(unsigned)result;
+ c->lastEntity=entity;c->traces++;c->hits+=(unsigned)result;
  return result;
 }
 /* Native6FAD0 is a later phase: after graph pool/neighbors, using actual
@@ -484,8 +517,8 @@ static int Cod1GraphInitialOwners(C1GraphAcquire*a,C1DPGraphCandidate*g){
  context.acquire=a;context.owners=owners;
  if(!Cod1GraphAcquireCurrent(a)||C1NS_InitialDisconnect(&state,active,owners->count,owners->time,Cod1GraphInitialTrace,&context,&result)!=C1DP_OK||!Cod1GraphAcquireCurrent(a))goto done;
  if(cod1GraphLatePin.active&&result.completed){
-  G_Printf("[Campaign] late owners=%u dynamic=%u links=%u traces=%u blocked=%u tick=%d\n",
-   owners->count,result.completed,g->linkCount,context.traces,context.hits,owners->time);
+  G_Printf("[Campaign] late owners=%u dynamic=%u links=%u traces=%u blocked=%u tick=%d distant=%u\n",
+   owners->count,result.completed,g->linkCount,context.traces,context.hits,owners->time,context.pruned);
   if(!Cod1GraphAcquireCurrent(a))goto done;
  }
  for(i=0;i<owners->count;i++)if(active[i])cod1PathOwnerRefs[i]=owners->rows[i].ref;
