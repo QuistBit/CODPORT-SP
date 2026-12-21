@@ -78,6 +78,7 @@ static int ActorLookAllocation(C1ALCall*c,cod1ActorLease_t*l){
     !memcmp(&c->mapCommand->lease,l,sizeof(*l));
  /* A live frame needs no death tag or second XAnim projection check. */
  if(ActorGoalLease(&c->entity,l))return 1;
+ if(ActorDeathTagRead(c)&&ActorMapPendingTagLease(&c->entity,l))return 1;
  return ((c->current==ActorMapLookFrameCurrent&&!c->mapCommand&&c->bytes==sizeof(GscEntityRef))||
     ActorDeathTagRead(c))&&ActorMapDeathPoseLease(&c->entity,l);
 }

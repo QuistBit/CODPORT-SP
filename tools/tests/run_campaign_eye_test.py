@@ -53,7 +53,8 @@ static int MapSessionLookCaller(int(*current)(void*)){return current==SessionTag
 /* Unique callback identity for the per-frame tag reader. */
 static int ActorMapLookFrameCurrent(void*p){return p!=NULL;}
 /* tag */
-static int live=1,normalReads,deathReads,animationReads;
+static int live=1,normalReads,deathReads,animationReads,pending;
+static int ActorMapPendingTagLease(const GscEntityRef*e,cod1ActorLease_t*l){return pending;}
 static int ActorGoalLease(const GscEntityRef*e,cod1ActorLease_t*l){++normalReads;return live;}
 static int ActorMapDeathPoseLease(const GscEntityRef*e,cod1ActorLease_t*l){++deathReads;return !live;}
 static int ActorMapAnimationLease(const GscEntityRef*e,cod1ActorLease_t*l,const GscActorAnimationRequest*q,void*w){
@@ -90,10 +91,22 @@ int main(void){
   assert(normalReads==4096&&!deathReads&&!animationReads);
   live=0;assert(ActorLookAllocation(&call,&lease)&&deathReads==1);
   call.current=ActorLookFence;assert(!ActorLookAllocation(&call,&lease)&&deathReads==1);
+  pending=1;call.current=SessionTag;
+  assert(ActorLookAllocation(&call,&lease)&&deathReads==1);
+  {GscActorLookRequest tag={0};
+   call.copy=&tag;call.bytes=sizeof(tag);tag.entity=call.entity;
+   tag.method=GSC_ACTOR_LOOK_TAG_ORIGIN;assert(ActorLookAllocation(&call,&lease));
+   tag.method=GSC_ACTOR_LOOK_TAG_ANGLES;assert(ActorLookAllocation(&call,&lease));
+   ++tag.entity.generation;assert(!ActorLookAllocation(&call,&lease));--tag.entity.generation;
+   tag.method=GSC_ACTOR_LOOK_SHOOT;assert(!ActorLookAllocation(&call,&lease));
+   tag.method=GSC_ACTOR_LOOK_AIM_AT_POS;assert(!ActorLookAllocation(&call,&lease));
+   assert(deathReads==1);
+  }
+  pending=0;call.copy=NULL;call.current=ActorLookFence;
   live=1;call.mapCommand=&m;call.source=m.q=&q;call.bytes=sizeof(q);
   assert(!ActorLookAllocation(&call,&lease));q.method=1;assert(ActorLookAllocation(&call,&lease));
   ++m.lease.serial;assert(!ActorLookAllocation(&call,&lease));
-  assert(normalReads==4098&&deathReads==1&&animationReads==3);
+  assert(normalReads==4104&&deathReads==1&&animationReads==3);
  }
  c.mapEye=1;c.now=250;c.lease.actorIndex=1;c.lease.serial=19;
  c.lease.entity.epoch=5;c.lease.entity.slot=11;c.lease.entity.generation=3;

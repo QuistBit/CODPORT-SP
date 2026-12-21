@@ -52,6 +52,16 @@ static int ActorMapDeathReady(const C1MCPrepared*row,uint64_t frame){
     a->scriptedAux.record==FRESH_AUX_EMPTY&&a->scriptedAux.link==FRESH_LINK_UNATTACHED&&
     a->mapPath.goal==a->goal.assignment&&ActorMapRouteGoal(l,a)&&ActorMapFaceBound(i);
 }
+/* The outgoing MAIN still owns this pose between lethal damage and
+ * the next state selection. Limit access to the borrowed tag reader.
+ * Its clock, tree and tag receipts are checked again by ActorMapEyeRead. */
+static int ActorMapPendingTagLease(const GscEntityRef*ref,cod1ActorLease_t*l){
+ const cod1ActorRecord_t*a;
+ if(!cod1EntityReady||level.spawning||level.restarted||!ActorClockLease(ref,l)||
+    cod1ActorEngineSceneBusyEpoch==ref->epoch||!ActorMapFaceBound(l->actorIndex))return 0;
+ a=cod1Actors+l->actorIndex;
+ return !a->alive&&ActorMapPendingCommand(a,NULL);
+}
 /* initAnimTree -> UpdateAnimPose writes the same typed field after
  * ExitProne, on the selected death MAIN. No ordinary setter borrows it. */
 static int ActorMapDeathPoseLease(const GscEntityRef*ref,cod1ActorLease_t*l){
