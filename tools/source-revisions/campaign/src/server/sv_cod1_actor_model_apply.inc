@@ -78,10 +78,28 @@ static int CS_ModelLaneCurrent(int slot) {
         object->serial==state->topologySerial && CD_Associated(object) &&
         CD_QueryResourcesValid(object);
 }
+/* 4D684 rebuilds the body DObj before 4D6CF links the surviving
+ * entity. Its new key must own an unlinked, current object. The
+ * previously linked Actor key can never authorize the new hull. */
+static int CS_FreshBodyModel(int slot,cod1SpatialActorState_t*state){
+ const cod1DObjInstance_t*object=cod1DObjInstances[slot];
+ const sharedEntity_t*e=state->entity;
+ if(!e||!object||cod1SpatialActors[slot].active||!state->active||
+    state->contents!=CONTENTS_CORPSE||state->hasDObj!=1||state->topologySerial||
+    e->r.linked||e->r.contents||e->s.solid||e->r.bmodel||e->s.number!=slot||
+    !(e->r.svFlags&SVF_NOCLIENT)||(e->r.svFlags&(SVF_BOT|SVF_CASTAI))||
+    !object->serial||object->entity!=e||state->key.slot!=(unsigned)slot||
+    !CS_KeyEqual(&object->key,&state->key)||!CD_Associated(object)||
+    !CD_QueryResourcesValid(object))return 0;
+ state->topologySerial=object->serial;
+ return 1;
+}
 /* Pure current-model bounds for a keyed motion relink. No topology rebuild. */
 static int CS_LinkModelArea(int slot,cod1SpatialActorState_t *state){
  c1mBounds_t bounds;int i;const cod1DObjInstance_t*object=cod1DObjInstances[slot];
- if(!object||!CS_KeyEqual(&object->key,&state->key)||!CS_ModelLaneCurrent(slot)||!C1DT_FirstModelBounds(&object->topology,&bounds))return 0;
+ if(!object||!CS_KeyEqual(&object->key,&state->key)||
+    !(cod1SpatialActors[slot].active?CS_ModelLaneCurrent(slot):CS_FreshBodyModel(slot,state))||
+    !C1DT_FirstModelBounds(&object->topology,&bounds))return 0;
  for(i=0;i<3;i++){state->areaMins[i]=state->origin[i]+state->mins[i]-1;state->areaMaxs[i]=state->origin[i]+state->maxs[i]+1;}
  if(state->flags&UINT32_C(0x18))for(i=0;i<2;i++){
   if(state->flags&COD1_SPATIAL_NATIVE_DOBJ_FLAG){state->areaMins[i]=state->origin[i]-64;state->areaMaxs[i]=state->origin[i]+64;}

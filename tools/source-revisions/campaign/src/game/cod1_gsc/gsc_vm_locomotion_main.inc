@@ -35,6 +35,46 @@ static int locomotion_scripted_death(const R243ControllerMainOwner*owner,
     !owner->ordinary_source&&!owner->initial_stop&&!owner->resumed_generation&&
     owner->selection&&owner->receipt;
 }
+/* GAME 59614 / 4C550. A completed animation is different from a
+ * returned root whose children are still running. In particular a
+ * malformed live descendant must never be treated as an empty family. */
+static int locomotion_death_returned(const GscRuntime*r,const R243ControllerMainOwner*o,
+ int owned,int source,uint64_t frame){
+ const Task*t;
+ int i;
+ if(!r||!o||!owned||!r->map_actor_animations_enabled||source!=GSC_MAP_DEATH||
+    !o->used||o->initial_stop||o->ordinary_source!=source||!o->selection||!o->receipt||
+    frame<2||o->last_frame!=frame-1||!r243_main_task_owned(r,o->task,o->task_serial))return 0;
+ t=o->task;
+ if(t->status!=TASK_DEAD||t->context_retired||t->depth||t->host_entry_pins||
+    t->retained_owner_refs!=1||t->map_path_main!=t->serial)return 0;
+ for(i=0;i<r->task_count;i++){
+  const Task*child=task_at(r,i);
+  if(!child||(child!=t&&child->map_path_main==t->serial&&child->status!=TASK_DEAD))return 0;
+ }
+ return 1;
+}
+static int locomotion_end_death(R243ControllerLease*l,R243ControllerMainOwner*o){
+ GscRuntime*r=l->r;
+ R243ControllerMainOwner seal=*o;
+ Task*t=seal.task;
+ const int queued=t->r237_enqueued,wake=t->wake_ms;
+ const uint64_t stamp=t->r243_time_root_incarnation,insertion=t->r237_insertion;
+ int matched;
+ if(!r->event_payloads_enabled||!r->endon_enabled||!r->r237_frame_buckets_enabled||
+    r->executing_task||r->r237_frame_open||r237_bucket(r)!=l->now||
+    !locomotion_death_returned(r,o,1,l->q.locomotion_source,l->q.frame_generation))return 0;
+ matched=entity_notify_internal(r,&l->q.entity,"killanimscript");
+ if(matched<0||r->error[0]||!r243_controller_scope(l)||memcmp(o,&seal,sizeof(seal))||
+    !r243_main_task_owned(r,t,seal.task_serial)||!r243_main_owner_current(l,o)||
+    !gsc_session_locomotion_map_matches(r,l->map)||memcmp(o,&seal,sizeof(seal))||
+    !locomotion_death_returned(r,o,1,l->q.locomotion_source,l->q.frame_generation)||
+    t->r237_enqueued!=queued||t->wake_ms!=wake||t->r243_time_root_incarnation!=stamp||
+    t->r237_insertion!=insertion||r237_bucket(r)!=l->now)return 0;
+ --t->retained_owner_refs;
+ memset(o,0,sizeof(*o));
+ return 1;
+}
 /* Both adapters supply either checked borrowed ranges or their own C locals.
  * The final application still sees the current map and certificate. */
 static int locomotion_vm_execute(GscRuntime*r,const GscEntityExecutionCertificate*input,
@@ -43,7 +83,7 @@ static int locomotion_vm_execute(GscRuntime*r,const GscEntityExecutionCertificat
  R243ControllerMainOwner*owner=NULL;R243MainReplacement replacement={0};
  GscEntityExecutionCertificate cert;GscEntityScriptEntry entry={0};GscEntityScriptRun run={0};
  GscActorControllerSelection selected={0};GscMainReplacementService service={0};
- int i,module,fn,ok=0;char why[384];
+ int i,module,fn,ok=0,ended=0;char why[384];
  cert=*input;if(!cert.serial||!cert.current||!cert.owner.epoch||!cert.owner.generation||
     !map->receipt||!map->current||!r->r237_frame_generation||r->r243_next_main_receipt==UINT64_MAX)return 0;
  if(source){
@@ -87,9 +127,14 @@ static int locomotion_vm_execute(GscRuntime*r,const GscEntityExecutionCertificat
  if(!selected.source_changed){
   Task*t=owner->task;
   if(!owner->used||owner->selection!=selected.selection_serial||!r243_main_task_owned(r,t,owner->task_serial)||
-     (source&&owner->ordinary_source!=source)||t->context_retired||
-     (t->status!=TASK_EVENT&&t->status!=TASK_SLEEP&&
-      (!owned||!r243_map_returned_main(r,t,owner->ordinary_source))))goto done;
+     (source&&owner->ordinary_source!=source)||t->context_retired)goto done;
+  if(t->status!=TASK_EVENT&&t->status!=TASK_SLEEP){
+   if(!owned)goto done;
+   if(!r243_map_returned_main(r,t,owner->ordinary_source)){
+    if(!locomotion_death_returned(r,owner,owned,source,l->q.frame_generation))goto done;
+    ended=1;
+   }
+  }
   run.entity=owner->entity;run.task_serial=t->serial;
   run.status=t->status==TASK_DEAD?GSC_ENTITY_ENTRY_RETURNED:
              t->status==TASK_EVENT?GSC_ENTITY_ENTRY_WAITING:GSC_ENTITY_ENTRY_SLEEPING;
@@ -110,6 +155,10 @@ static int locomotion_vm_execute(GscRuntime*r,const GscEntityExecutionCertificat
  /* owner_current calls the actor and map services. The Session may have
   * replaced its map binding even when the old provider still answers true. */
  if(owned&&!gsc_session_locomotion_map_matches(r,l->map))goto done;
+ if(ended){
+  if(!locomotion_end_death(l,owner))goto done;
+  *out=run;ok=GSC_MAP_MAIN_BODY;goto done;
+ }
  owner->last_frame=l->q.frame_generation;
  if(selected.source_changed)
  G_Printf("[464 owned MAIN] tick=%d owner=%u source=%s task=%llu selection=%llu receipt=%llu status=%d\n",

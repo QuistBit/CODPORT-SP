@@ -1875,6 +1875,33 @@ static int BodyPoseCapture(const cod1ActorRecord_t*a,int now,C1BodyPose*p){
  return 1;
 }
 
+/* Removing a faded leaf keeps a free-list entry in the sparse tree.
+ * Its nextSibling is a slot index, not an animation ordinal. Validate
+ * the complete free chain and all reverse lookups before moving it. */
+static int BodyTreeLayout(const c1XAnimTree_t*t){
+ unsigned i,n,freeCount=0,live=0;
+ if(!t||!t->rows||!t->slots||!t->live||t->live>t->high||
+    t->high>t->capacity||t->capacity>t->count)return 0;
+ for(n=t->freeHead;n;n=t->rows[n].nextSibling){
+  if(n>t->high||t->rows[n].generation||++freeCount>t->high-t->live)return 0;
+ }
+ if(freeCount!=t->high-t->live)return 0;
+ for(i=1;i<=t->high;i++){
+  const c1XAnimRow_t*r=t->rows+i;
+  if(!r->generation)continue;
+  if(r->generation>t->serial||r->ordinal>=t->count||r->slot!=i||t->slots[r->ordinal]!=i)return 0;
+  ++live;
+ }
+ if(live!=t->live)return 0;
+ for(i=0;i<t->count;i++)if((n=t->slots[i])!=0&&
+    (n>t->high||!t->rows[n].generation||t->rows[n].ordinal!=i))return 0;
+ return 1;
+}
+static void BodyTreeReissue(c1XAnimTree_t*t,uint64_t serial){
+ unsigned i;
+ t->serial=serial;
+ for(i=1;i<=t->high;i++)if(t->rows[i].generation)t->rows[i].generation=++t->serial;
+}
 static int ActorMapBodyReady(const C1MapBodyMove*q){
  unsigned i=q->lease.actorIndex;
  const cod1ActorRecord_t*a;
@@ -1897,10 +1924,10 @@ static int ActorMapBodyReady(const C1MapBodyMove*q){
     o->importChecked||o->importedRevision||o->commandBaseValid||o->closureBaseValid||
     !r->used||!r->nodes||!r->notify||!r->names||r->detachedMG||r->tick!=q->now||
     memcmp(&r->lease,&q->lease,sizeof(r->lease))||r->runtime!=q->runtime||r->catalog!=q->catalog||
-    r->notify->nameCount||r->notify->serial||r->notify->ownerIdentity!=q->identity||o->identity!=q->identity||
+    r->notify->nameCount>t->live||r->notify->ownerIdentity!=q->identity||o->identity!=q->identity||
     !q->record||q->record!=r->revision||q->record!=cod1MapTrees.projection[i].record||
     !q->tree||q->tree!=t->revision||q->tree!=cod1MapTrees.projection[i].tree||
-    !ActorReserveProjection(r)||!t->live||t->live!=t->high||t->freeHead||!t->rows||
+    !ActorReserveProjection(r)||!BodyTreeLayout(t)||
     t->revision>=UINT64_MAX-1||t->serverPoseRevision>=UINT64_MAX-1)return 0;
  if(BodyAllocationHeld(&q->lease.entity)||!BodyMapSelect(q->capacity,&q->player,&choice)||
     choice.index!=q->slot||choice.previous.epoch||cod1MapTrees.deferred[i].used||
@@ -1919,12 +1946,12 @@ static int ActorMapBodyReady(const C1MapBodyMove*q){
    q->oldRecord&&old->revision==q->oldRecord&&old->used&&old->nodes&&old->names&&old->notify&&
    old->nodes!=r->nodes&&old->notify!=r->notify&&old->names!=r->names&&
    old->runtime==r->runtime&&old->catalog==r->catalog&&!old->detachedMG&&
-   !old->notify->nameCount&&!old->notify->serial&&old->notify->ownerIdentity==q->oldIdentity&&
+   old->notify->nameCount<=empty->live&&old->notify->ownerIdentity==q->oldIdentity&&
    ActorRefEqual(ref,&old->lease.entity)&&ref->epoch==cod1EntityEpoch&&ref->generation&&
    ref->slot>=MAX_CLIENTS&&ref->slot<ENTITYNUM_MAX_NORMAL&&ref->slot<(unsigned)level.num_entities&&
    ref->generation==cod1EntityGeneration[ref->slot]&&!g_entities[ref->slot].inuse&&
    !BodyAllocationHeld(ref)&&!cod1ActorByEntity[ref->slot]&&!cod1SentientByEntity[ref->slot]&&
-   empty->rows&&empty->rows!=t->rows&&empty->live&&empty->high==empty->live&&!empty->freeHead&&
+   empty->rows!=t->rows&&BodyTreeLayout(empty)&&
    t->serial<UINT64_MAX-empty->high;
  }
 }
@@ -1937,7 +1964,7 @@ static int ActorMapBodyTransfer(const C1MapBodyMove*input,int(*current)(void*),v
  C1GARecord*r;
  C1ActorXAnim*o;
  c1XAnimTree_t*dst;
- unsigned i,j;
+ unsigned i;
  int live,ok=0;
  if(cod1MapTrees.moving){cod1MapTrees.cancelled=1;return 0;}
  if(!input||!current||cod1MapReview||ActorGenericPrivate(input,sizeof(*input)))return 0;
@@ -1973,15 +2000,12 @@ static int ActorMapBodyTransfer(const C1MapBodyMove*input,int(*current)(void*),v
   * to the header address. Never recycle a body handle across map reload. */
  *dst=s->owner.tree;
  dst->revision=s->empty.revision+1;dst->serverPoseRevision=s->empty.serverPoseRevision+1;
- if(s->empty.serial){
-  dst->serial=s->empty.serial;
-  for(j=1;j<=dst->high;j++)dst->rows[j].generation=++dst->serial;
- }
+ if(s->empty.serial)BodyTreeReissue(dst,s->empty.serial);
  o->tree=s->empty;
  o->tree.revision=s->owner.tree.revision;o->tree.serial=s->owner.tree.serial;
  o->tree.serverPoseRevision=s->owner.tree.serverPoseRevision;
  if(q.oldIdentity){
-  for(j=1;j<=o->tree.high;j++)o->tree.rows[j].generation=++o->tree.serial;
+  BodyTreeReissue(&o->tree,s->owner.tree.serial);
   cod1MapTrees.deferred[i]=s->prior;
   cod1MapTrees.closed[q.slot]=cod1MapTrees.detached[q.slot]=0;
  }else ++cod1MapTrees.retained;
@@ -2033,6 +2057,13 @@ static int BodyModelRetire(unsigned i){
  if(!b->key.lease)return 1;
  b->busy=2;
  ok=BodyModelFree(&b->key);
+ if(ok){
+  /* The DObj and its sector link have separate lifetimes. Absent
+   * entries are harmless. A replacement key must never be unlinked. */
+  cod1SpatialActorUnlink_t unlink={0};
+  unlink.version=COD1_SPATIAL_VERSION;unlink.bytes=sizeof(unlink);unlink.key=b->key;
+  ok=trap_Cod1SpatialActorUnlink(&unlink)==COD1_SPATIAL_OK;
+ }
  b->busy=outer;
  if(ok){
   memset(b,0,sizeof(*b));
@@ -2378,6 +2409,7 @@ static int BodyReleaseDeferred(const C1BodyRelease*input,
  return 1;
 }
 
+#include "g_cod1_actor_map_body.inc"
 #include "g_cod1_entity_delete_runtime_actor.inc"
 #include "g_cod1_dropped_item.inc"
 #include "g_cod1_actor_spawn_factory.inc"

@@ -29,11 +29,14 @@ int G_Cod1GscMapClockCurrent(const C1MCRequest*q,const C1MCReply*out,int claim){
     return 1;
 }
 int FoleyFrameNoteCurrent(const cod1ActorFaceNote_t *);
+static int GscMapNoteCurrent(const C1MCRequest*q,const cod1ActorFaceNote_t*n){
+    return q->expected.body?G_Cod1BodyNoteCurrent(q,n):FoleyFrameNoteCurrent(n);
+}
 int G_Cod1GscMapClockDeliver(const C1MCRequest*q,const C1MCReply*out,const cod1ActorFaceNote_t*n){
     GscEventValue value={0};char error[GSC_SESSION_ERROR_CAP]={0};
     int awakened=-1,ok;
     if(!G_Cod1GscMapClockCurrent(q,out,0)||q->stage!=C1MC_STEP||!n||
-       !FoleyFrameNoteCurrent(n)||n->entity.slot!=q->slot||
+       !GscMapNoteCurrent(q,n)||n->entity.slot!=q->slot||
        n->owner_identity!=q->expected.identity||n->frame_generation!=q->generation||
        n->produced_ms!=q->now||n->runtime!=q->binding.key.runtime||n->catalog!=q->binding.key.catalog||
        !n->event[0]||!memchr(n->event,0,sizeof(n->event))||
@@ -42,7 +45,7 @@ int G_Cod1GscMapClockDeliver(const C1MCRequest*q,const C1MCReply*out,const cod1A
     memcpy(value.string,n->payload,sizeof(n->payload));
     ok=gsc_session_notify_entity_with_payload(gscTestSession,gscTestId,&n->entity,n->event,
                                               &value,1,&awakened,error,sizeof(error));
-    return ok==1&&awakened>=0&&!error[0]&&G_Cod1GscMapClockCurrent(q,out,0)&&FoleyFrameNoteCurrent(n);
+    return ok==1&&awakened>=0&&!error[0]&&G_Cod1GscMapClockCurrent(q,out,0)&&GscMapNoteCurrent(q,n);
 }
 static int GscMapClockCall(const C1MCRequest*q,C1MCReply*out){
     C1MCCall call;
@@ -73,7 +76,7 @@ int G_Cod1GscMapPathPartial(const cod1ActorLease_t*l,uint64_t identity,uint64_t 
  C1MCResources resources=G_Cod1ActorMapClockResources();
  unsigned i;
  if(!l||!identity||!frame||w!=&gscFrameCursor.mapClock||gscMapClockCall||
-    w->next>=w->count||w->count>COD1_ACTOR_CAPACITY||gscFrameCursor.stage!=GSC_FRAME_NATIVE||
+    w->next>=w->count||w->count>C1MC_CAPACITY||gscFrameCursor.stage!=GSC_FRAME_NATIVE||
     gscFrameCursor.sessionId!=gscTestId||gscTestCompleted||gscTestStopRequested||
     level.restarted||level.spawning)return 0;
  q=&w->q;
@@ -84,7 +87,7 @@ int G_Cod1GscMapPathPartial(const cod1ActorLease_t*l,uint64_t identity,uint64_t 
     b->bank.epoch!=gscVehicleBankEpoch||b->bank.program!=b->key.program||
     !GscMapReceiverScope(&b->bank,map))return 0;
  for(i=w->next;i<w->count;i++)
-  if(w->owners[i].identity==identity&&!memcmp(l,&w->owners[i].lease,sizeof(*l)))return 1;
+  if(!w->owners[i].body&&w->owners[i].identity==identity&&!memcmp(l,&w->owners[i].lease,sizeof(*l)))return 1;
  return 0;
 }
 static int GscMapRunCurrentBucket(GscVehicleSessionFrame*c,const C1MCCursor*w,char*error,size_t cap){
@@ -105,12 +108,12 @@ static int GscMapClockAdvance(GscVehicleSessionFrame*c,int (*expired)(void),char
         q->stage=C1MC_PREPARE;q->slot=4;
     }
     if(!GscVehicleSessionCurrent(c)||q->generation!=c->generation||!GscMapClockCurrent(q)||
-       work->next>work->count||work->count>COD1_ACTOR_CAPACITY)return GscMapClockRefuse(q,"admission",error,cap);
+       work->next>work->count||work->count>C1MC_CAPACITY)return GscMapClockRefuse(q,"admission",error,cap);
     while(q->stage==C1MC_PREPARE){
         C1MCReply result={0};
         if(!GscMapClockCall(q,&result))return GscMapClockRefuse(q,"prepare",error,cap);
         if(!result.found){q->stage=C1MC_STEP;break;}
-        if(work->count>=COD1_ACTOR_CAPACITY||result.prepared.lease.entity.slot<(unsigned)q->slot||
+        if(work->count>=C1MC_CAPACITY||result.prepared.lease.entity.slot<(unsigned)q->slot||
            result.prepared.lease.entity.slot>=MAX_GENTITIES||!result.prepared.identity)return GscMapClockRefuse(q,"prepared row",error,cap);
         work->owners[work->count++]=result.prepared;
         q->slot=(int)result.prepared.lease.entity.slot+1;

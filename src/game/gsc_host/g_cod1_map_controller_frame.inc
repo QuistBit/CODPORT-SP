@@ -7,7 +7,7 @@ static int GscMapControllerFrameCurrent(const C1MCCursor*c){
  GscMapExecutionCertificate map={G_Cod1EntityMapEpoch(),GscCampaignProgramCurrent};
  C1MCResources resources=G_Cod1ActorMapClockResources();
  GscR237FrameView v;
- return c==&gscFrameCursor.mapClock&&!q->stage&&q->generation&&c->count<=COD1_ACTOR_CAPACITY&&
+ return c==&gscFrameCursor.mapClock&&!q->stage&&q->generation&&c->count<=C1MC_CAPACITY&&
    c->next==c->count&&c->controller<=c->count&&gscFrameCursor.sessionId==b->id&&
    (gscFrameCursor.stage==GSC_FRAME_POST||gscFrameCursor.stage==GSC_FRAME_ACTORS)&&
    !level.spawning&&!level.restarted&&!gscTestCompleted&&q->gameFrame==level.framenum&&
@@ -21,7 +21,7 @@ extern int G_Cod1MapActorRoute(GscSession*,uint64_t,const C1MCRequest*,const C1M
 extern int G_Cod1MapActorPublish(const C1MCRequest*,const C1MCPrepared*);
 int G_Cod1GscMapPoseCurrent(const C1MCRequest*q,const C1MCPrepared*row){
  const C1MCCursor*c=&gscFrameCursor.mapClock;
- return q==&c->q&&c->controller<c->count&&c->count<=COD1_ACTOR_CAPACITY&&
+ return q==&c->q&&c->controller<c->count&&c->count<=C1MC_CAPACITY&&
    row==c->owners+c->controller&&gscFrameCursor.stage==GSC_FRAME_ACTORS&&
    GscMapControllerFrameCurrent(c);
 }
@@ -105,7 +105,15 @@ static int GscMapControllerFrames(int now,int(*expired)(void),char*error,size_t 
  while(c->controller<c->count){
   const unsigned cursor=c->controller;
   const C1MCPrepared row=c->owners[cursor];
-  int ready=G_Cod1MapControllerReady(&row,now,c->q.generation);
+  int ready;
+  if(row.body){
+   if(!G_Cod1MapBodyPublish(&c->q,c->owners+cursor)||!GscMapControllerFrameCurrent(c)||
+      c->controller!=cursor||cursor>=c->count||memcmp(&row,c->owners+cursor,sizeof(row)))return 0;
+   ++c->controller;
+   if(expired&&expired())return 2;
+   continue;
+  }
+  ready=G_Cod1MapControllerReady(&row,now,c->q.generation);
   if(ready<0){
    if(error&&cap)Com_sprintf(error,cap,"actor %u not ready at %d",row.lease.entity.slot,now);
    return 0;
@@ -124,9 +132,15 @@ static int GscMapControllerFrames(int now,int(*expired)(void),char*error,size_t 
        memcmp(&row,c->owners+cursor,sizeof(row))))return 0;
   }
   if(ready==3){
-   if(!G_Cod1MapActorRoute(gscTestSession,gscTestId,&c->q,c->owners+cursor,NULL,error,cap)||
-      !GscMapControllerFrameCurrent(c)||c->controller!=cursor||cursor>=c->count||
-      memcmp(&row,c->owners+cursor,sizeof(row)))return 0;
+   int result=G_Cod1MapActorRoute(gscTestSession,gscTestId,&c->q,c->owners+cursor,NULL,error,cap);
+   if((result!=1&&result!=2)||!GscMapControllerFrameCurrent(c)||c->controller!=cursor||
+      cursor>=c->count||memcmp(&row,c->owners+cursor,sizeof(row)))return 0;
+   if(result==2){
+    /* Native think result 2 already published the surviving body. */
+    ++c->controller;
+    if(expired&&expired())return 2;
+    continue;
+   }
   }
   if(ready){
    if(!G_Cod1MapActorPublish(&c->q,c->owners+cursor)){

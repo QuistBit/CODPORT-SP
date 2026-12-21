@@ -480,16 +480,21 @@ int SV_Cod1SpatialActorLink( const cod1SpatialActorLink_t *request ) {
     cod1SpatialActorLink_t input;
     cod1SpatialActorState_t state;
     sharedEntity_t *ent;
-    int i;
+    int i,freshBody;
     if (!request) return COD1_SPATIAL_INVALID;
     input=*request;
     if (input.version!=COD1_SPATIAL_VERSION || input.bytes!=sizeof(input)) return COD1_SPATIAL_INVALID;
     if (!CS_TableReady() || !CM_HasV59() || !sv_numworldSectors) return COD1_SPATIAL_UNAVAILABLE;
-    if (!CS_KeyValid(&input.key) || input.key.slot>=(uint32_t)sv.num_entities ||
-        !CS_ActorRelinkContents(&input,&cod1SpatialActors[input.key.slot]))
+    if (!CS_KeyValid(&input.key) || input.key.slot>=(uint32_t)sv.num_entities)
+        return COD1_SPATIAL_INVALID;
+    /* A completed body owns a fresh model, but has no prior spatial
+     * record. CS_LinkModelArea proves that exact key before publication. */
+    freshBody=input.nativeContents==CONTENTS_CORPSE && input.hasDObj==1 &&
+        !cod1SpatialActors[input.key.slot].active;
+    if (!freshBody && !CS_ActorRelinkContents(&input,&cod1SpatialActors[input.key.slot]))
         return COD1_SPATIAL_INVALID;
     if (CDT_Active(input.key.slot)) return COD1_SPATIAL_UNAVAILABLE;
-    if (input.hasDObj && (!cod1SpatialActors[input.key.slot].active ||
+    if (input.hasDObj && !freshBody && (!cod1SpatialActors[input.key.slot].active ||
         !cod1SpatialActors[input.key.slot].hasDObj || !CS_ModelLaneCurrent((int)input.key.slot))) return COD1_SPATIAL_UNAVAILABLE;
     if (!input.hasDObj && cod1SpatialActors[input.key.slot].active && cod1SpatialActors[input.key.slot].hasDObj) return COD1_SPATIAL_STALE;
     if (cod1SpatialEpoch && input.key.epoch!=cod1SpatialEpoch) return COD1_SPATIAL_STALE;

@@ -297,7 +297,13 @@ static int session_locomotion_execute(GscSession*s,uint64_t id,const GscEntityEx
  }
  if(ok&&(!session_r237_frame_resources_current(s)||memcmp(input,&cert,sizeof(cert))))
   return session_failed(s,"locomotion MAIN resources retired",error,cap);
- if(!session_after_vm(s,ok,error,cap))return 0;
+ if(!session_after_vm(s,ok!=0,error,cap))return 0;
+ if(ok==GSC_MAP_MAIN_BODY){
+  if(!owned||!mapped.s||source!=GSC_MAP_DEATH||!result.task_serial||
+     result.status!=GSC_ENTITY_ENTRY_RETURNED||memcmp(&result.entity,&cert.owner,sizeof(result.entity)))
+    return session_failed(s,"completed death MAIN lost its actor",error,cap);
+  return GSC_MAP_MAIN_BODY;
+ }
  return result.task_serial&&(result.status==GSC_ENTITY_ENTRY_WAITING||result.status==GSC_ENTITY_ENTRY_SLEEPING||
     (owned&&mapped.s&&GscMapOrdinarySource(source)&&result.status==GSC_ENTITY_ENTRY_RETURNED));
 }

@@ -299,6 +299,7 @@ static int ActorMapConsumeState(cod1ActorRecord_t*a,int now,int expire){
  return 1;
 }
 static int ActorMapDeathStep(C1MapPoseCall*);
+static int ActorMapCompleteDeath(C1MapPoseCall*);
 int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCPrepared*row,
  const GscActorControllerPrefixRun*run,char*error,size_t cap){
  C1MapPathOperation*c;
@@ -425,6 +426,14 @@ selected:
   G_Printf("[map route] MAIN refused owner=%u tick=%d error=%s\n",l->entity.slot,q->now,main.error);
   if(error&&cap&&*main.error)Q_strncpyz(error,main.error,cap);
   goto done;
+ }
+ if(main.ok==GSC_MAP_MAIN_BODY){
+  stage=14;
+  if(run||a->alive||oldSource!=GSC_MAP_DEATH||!ActorMapDeathSource(a)||
+     m->currentSource!=oldSource||selection!=m->selectionSerial||
+     m->lastSelectionFrame!=q->generation||!ActorMapPublishCurrent(&c->frame)||
+     !ActorMapCompleteDeath(&c->frame))goto done;
+  ok=2;goto done;
  }
  stage=5;
  if(!G_Cod1GscMapPoseCurrent(q,row)||!ActorLeaseValid(l)||m->resumed4||

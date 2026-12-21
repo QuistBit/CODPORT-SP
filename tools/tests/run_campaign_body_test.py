@@ -1,0 +1,268 @@
+"""Sparse XAnim ownership and ENGINE model handoff after GAME think result 2."""
+import argparse
+from pathlib import Path
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[2]
+CAMPAIGN = ROOT / "tools/source-revisions/campaign/src"
+
+FIXTURE = r"""
+#include <assert.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "cod1_xanim_instance.h"
+enum { C1GA_COUNT=16, CONTENTS_CORPSE=0x4000000, SVF_NOCLIENT=1, SVF_BOT=2, SVF_CASTAI=4 };
+typedef struct { uint64_t epoch,lease;unsigned slot,generation; } Key;
+typedef struct { struct {int number,solid;} s;struct {int linked,contents,bmodel,svFlags;} r; } sharedEntity_t;
+typedef struct { int active; unsigned contents,hasDObj;uint64_t topologySerial; Key key;sharedEntity_t*entity; } cod1SpatialActorState_t;
+typedef struct { uint64_t serial;Key key;sharedEntity_t*entity; } cod1DObjInstance_t;
+static cod1DObjInstance_t*cod1DObjInstances[4];
+static cod1SpatialActorState_t cod1SpatialActors[4];
+static int associated,resources,queries;
+static int CS_KeyEqual(const Key*a,const Key*b){return !memcmp(a,b,sizeof(*a));}
+static int CD_Associated(const cod1DObjInstance_t*m){assert(m==cod1DObjInstances[3]);return associated;}
+static int CD_QueryResourcesValid(const cod1DObjInstance_t*m){assert(m==cod1DObjInstances[3]);++queries;return resources;}
+typedef struct {
+ uint64_t generation[C1GA_COUNT],pending[C1GA_COUNT];
+ int pendingTick[C1GA_COUNT];
+ c1afl14State_t flags[C1GA_COUNT];
+} Notify;
+typedef struct {Notify*notify; c1atl14Node_t*nodes;uint64_t revision;int tick;} C1GARecord;
+static unsigned cleared;
+static int ActorGenericNameSet(C1GARecord*r,unsigned n,const char*s,int len){
+ assert(!s&&!len&&n<C1GA_COUNT&&!r->notify->flags[n].token);
+ ++cleared;return 1;
+}
+
+enum { C1MAP_BODY_COUNT=2, MAX_CLIENTS=1, ENTITYNUM_MAX_NORMAL=4, C1BODY_POSE_READY=2 };
+typedef struct { uint64_t epoch;unsigned slot,generation; } GscEntityRef;
+typedef struct { uint64_t bank,tree;Key key;struct {uint64_t topologySerial;} model;int busy,cancelled; } C1BodyModel;
+typedef struct { unsigned open,frame;int gameFrame; } C1BodyPose;
+typedef struct { uint64_t bank,generation,identity,tree,record,model,topology;GscEntityRef entity;unsigned slot;int now; } C1BodyPoseKey;
+typedef struct {
+ struct {int number,solid,cod1TurretActorGeneration,cod1TurretEpochLo,cod1TurretEpochHi,cod1TurretActorTick;
+ struct {float trBase[3];} pos,apos;} s;
+ struct {int linked,contents,bmodel,svFlags;float currentOrigin[3],currentAngles[3];} r;
+ int client,clipmask;
+} gentity_t;
+static struct {int time,previousTime,framenum;} level={200,150,4};
+static gentity_t g_entities[4];
+static uint64_t cod1GenericMapOwner=39;
+static struct {
+ unsigned bodyByEntity[4],poseBusy,generation;
+ C1BodyModel models[2];C1GARecord body[2];C1BodyPose pose[2];
+ struct {uint64_t revision;} other[3];
+} cod1MapTrees;
+static int BodyMemberAt(unsigned i,const GscEntityRef*r){
+ return i==1&&r->slot==2&&r->generation==117&&r->epoch==UINT64_C(0x700000001);
+}
+static int BodyPoseOwner(const C1BodyPoseKey*k,int phase){
+ return phase==2&&k->slot==1&&k->tree==61&&k->record==77&&k->bank==39&&
+        k->generation==100&&k->identity==99&&k->model==18&&k->topology==109&&
+        k->now==200&&BodyMemberAt(k->slot,&k->entity);
+}
+#define VectorCompare(a,b) (!memcmp(a,b,3*sizeof(float)))
+static int validWire;
+#define C1SourcePoseWireValid(s,t) (validWire&&(t)==200)
+/* production */
+
+static void physical(void){
+ int i;
+ for(i=0;i<32;i++){
+  GscEntityRef ref={UINT64_C(0x700000001),2,117};
+  gentity_t*e=g_entities+2;
+  C1BodyModel*m=cod1MapTrees.models+1;
+  C1BodyPose*p=cod1MapTrees.pose+1;
+  C1GARecord*r=cod1MapTrees.body+1;
+  memset(&cod1MapTrees,0,sizeof(cod1MapTrees));memset(e,0,sizeof(*e));
+  cod1MapTrees.bodyByEntity[2]=2;cod1MapTrees.generation=100;
+  cod1MapTrees.other[2].revision=61;r->revision=77;r->tick=200;
+  p->frame=9;p->gameFrame=4;m->tree=99;m->key.lease=18;m->model.topologySerial=109;
+  e->s.number=2;e->r.linked=1;e->r.svFlags=SVF_NOCLIENT;e->clipmask=0x820011;
+  e->s.cod1TurretActorGeneration=117;e->s.cod1TurretEpochHi=7;e->s.cod1TurretEpochLo=1;
+  e->s.cod1TurretActorTick=150;validWire=1;
+  switch(i){
+   case 0:break;
+   case 1:e->s.cod1TurretActorTick=200;break;
+   case 2:r->tick=150;p->gameFrame=3;break;
+   case 3:ref.slot=4;break;
+   case 4:ref.generation++;break;
+   case 5:ref.epoch++;break;
+   case 6:p->frame=0;break;
+   case 7:p->gameFrame--;break;
+   case 8:p->open=1;break;
+   case 9:r->tick=150;break;
+   case 10:e->r.contents=1;break;
+   case 11:e->r.linked=0;break;
+   case 12:e->r.bmodel=1;break;
+   case 13:e->r.svFlags=0;break;
+   case 14:e->s.solid=1;break;
+   case 15:e->s.number++;break;
+   case 16:e->clipmask++;break;
+   case 17:e->s.pos.trBase[0]=1;break;
+   case 18:e->s.apos.trBase[0]=1;break;
+   case 19:e->s.cod1TurretEpochHi++;break;
+   case 20:e->s.cod1TurretEpochLo++;break;
+   case 21:e->s.cod1TurretActorGeneration++;break;
+   case 22:e->s.cod1TurretActorTick=100;break;
+   case 23:validWire=0;break;
+   case 24:m->key.lease++;break;
+   case 25:cod1MapTrees.other[2].revision++;break;
+   case 26:cod1MapTrees.bodyByEntity[2]=0;break;
+   case 27:cod1MapTrees.poseBusy=1;break;
+   case 28:e->client=1;break;
+   case 29:cod1MapTrees.generation++;break;
+   case 30:r->revision++;break;
+   case 31:m->model.topologySerial++;break;
+  }
+  assert(G_Cod1MapBodyPhysical(&ref)==(i<3?18:0));
+ }
+}
+
+static void sparse(void){
+ unsigned bits,i,count=0;
+ for(bits=1;bits<4096;bits++){
+  uint16_t slots[16]={0};
+  c1XAnimRow_t rows[13]={0},old[13];
+  c1XAnimTree_t t={0};
+  t.count=16;t.live=0;t.capacity=t.high=12;t.slots=slots;t.rows=rows;t.serial=300;
+  for(i=12;i;i--){
+   unsigned n=(i*5)%16;
+   c1XAnimRow_t*r=rows+i;
+   if(!(bits&(1u<<(i-1)))){
+    r->nextSibling=(uint16_t)t.freeHead;t.freeHead=i;continue;
+   }
+   t.live++;slots[n]=r->slot=(uint16_t)i;r->ordinal=(uint16_t)n;
+   r->generation=200+i;r->registrationGeneration=500+i;
+   r->flag.token=n+1;r->server.phase=.25f;r->client.phase=.75f;
+  }
+  assert(BodyTreeLayout(&t));
+  memcpy(old,rows,sizeof(old));
+  BodyTreeReissue(&t,688);
+  assert(BodyTreeLayout(&t)&&t.serial==688+t.live);
+  for(i=1;i<=12;i++){
+   if(old[i].generation){
+    assert(rows[i].generation>688);
+    old[i].generation=rows[i].generation;
+   }
+   assert(!memcmp(rows+i,old+i,sizeof(rows[i])));
+  }
+  if(t.freeHead){
+   unsigned j=t.freeHead;
+   uint16_t saved=rows[j].nextSibling;
+   rows[j].nextSibling=(uint16_t)j;assert(!BodyTreeLayout(&t));
+   rows[j].nextSibling=13;assert(!BodyTreeLayout(&t));
+   rows[j].nextSibling=saved;slots[0]=(uint16_t)j;assert(!BodyTreeLayout(&t));slots[0]=0;
+   rows[j].generation=1;assert(!BodyTreeLayout(&t));rows[j].generation=0;
+   t.freeHead=0;assert(!BodyTreeLayout(&t));t.freeHead=j;
+  }
+  assert(BodyTreeLayout(&t));++count;
+  t.capacity=11;assert(!BodyTreeLayout(&t));t.capacity=12;
+  slots[0]=65535;assert(!BodyTreeLayout(&t));
+ }
+ assert(count==4095);
+}
+
+static void adoption(void){
+ unsigned i;
+ for(i=0;i<65536;i++){
+  sharedEntity_t e={{3,0},{0,0,0,SVF_NOCLIENT}},wrong=e;
+  cod1SpatialActorState_t s={1,CONTENTS_CORPSE,1,0,{4,22,3,7},&e};
+  cod1DObjInstance_t m={546,{4,22,3,7},&e};
+  cod1DObjInstances[3]=(i&1)?NULL:&m;
+  cod1SpatialActors[3].active=!!(i&2);
+  if(i&4)s.active=0;
+  if(i&8)s.contents=0;
+  if(i&16)s.hasDObj=0;
+  if(i&32)s.topologySerial=7;
+  e.r.linked=!!(i&64);e.r.contents=!!(i&128);e.s.solid=!!(i&256);
+  if(i&512)e.r.svFlags=0;
+  if(i&1024)m.serial=0;
+  if(i&2048)m.entity=&wrong;
+  if(i&4096)++m.key.generation;
+  if(i&8192)--m.key.lease;
+  associated=!(i&16384);resources=!(i&32768);queries=0;
+  assert(CS_FreshBodyModel(3,&s)==!i);
+  assert(s.topologySerial==(!i?546:(i&32)?7:0));
+  assert(queries==!(i&32767));
+ }
+}
+static void clocks(void){
+ unsigned i;
+ for(i=0;i<32;i++){
+  c1XAnimTree_t t={0};
+  c1XAnimRow_t rows[17]={0},*leaf;
+  uint16_t slots[16]={1,2};
+  c1XAnimTxn_t tx={0};
+  c1agt14Definition_t defs[16]={0};
+  c1atl14Node_t nodes[16]={0};
+  Notify n={0};
+  C1GARecord r={&n,nodes,3};
+  t.count=t.capacity=16;t.live=t.high=2;t.serial=19;t.rows=rows;t.slots=slots;t.defs=defs;
+  rows[1].generation=11;rows[1].firstChild=rows[1].lastChild=1;rows[1].slot=1;
+  rows[1].server.currentWeight=rows[1].server.goalWeight=1;
+  rows[2].ordinal=1;rows[2].generation=12;rows[2].slot=2;
+  rows[2].firstChild=rows[2].lastChild=rows[2].prevSibling=rows[2].nextSibling=C1XANIM_NONE;
+  rows[2].server.phase=.75f;rows[2].server.currentWeight=rows[2].server.goalWeight=1;
+  rows[2].server.rate=1;rows[2].flag.token=2;rows[2].flag.cursor=-1;
+  n.generation[1]=rows[2].registrationGeneration=67;n.flags[1]=rows[2].flag;
+  nodes[0]=rows[1].server;nodes[1]=rows[2].server;
+  if(i&1)n.generation[1]++;
+  if(i&2)n.pendingTick[1]=4;
+  if(i&4)n.pending[1]=65;
+  if(i&8)n.flags[1].cursor=2;
+  if(i&16)nodes[1].phase=.5f;
+  assert(C1XAnimStart(&tx,&t));
+  leaf=C1XAnimEdit(&tx,1);assert(leaf);leaf->server.phase=1;
+  assert(BodyClockApply(&r,&tx)==!i);C1XAnimDiscard(&tx);
+  assert(r.revision==(!i?4:3)&&rows[2].server.phase==(!i?1.0f:.75f));
+  if(!i){
+   assert(nodes[1].phase==1&&n.generation[1]==67);
+   assert(C1XAnimStart(&tx,&t)&&C1XAnimRemoveLeaf(&tx,1)&&BodyClockApply(&r,&tx));
+   C1XAnimDiscard(&tx);
+   assert(BodyTreeLayout(&t)&&!n.generation[1]&&!n.flags[1].token&&cleared==1);
+  }
+ }
+}
+int main(void){
+ sparse();adoption();clocks();physical();
+ puts("PASS 4095 sparse trees, 65536 fresh body DObj cases, 32 clock guards, retired leaf and 32 physical handoff cases");
+ return 0;
+}
+"""
+
+
+def function(text, name):
+    start = text.index("static " + name + "(")
+    return text[start:text.index("\n}", start) + 2]
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--asan", action="store_true")
+    args = parser.parse_args()
+    host = CAMPAIGN / "game/gsc_host"
+    game = (host / "g_cod1_entity_host.c").read_text(encoding="utf-8")
+    frame = (host / "g_cod1_actor_face_frame.inc").read_text(encoding="utf-8")
+    body = (ROOT / "src/game/gsc_host/g_cod1_actor_map_body.inc").read_text(encoding="utf-8")
+    server = (CAMPAIGN / "server/sv_cod1_actor_model_apply.inc").read_text(encoding="utf-8")
+    read = body.index("uint64_t G_Cod1MapBodyPhysical(")
+    code = FIXTURE.replace("/* production */", "\n".join((
+        function(game, "int BodyTreeLayout"), function(game, "void BodyTreeReissue"),
+        function(server, "int CS_FreshBodyModel"), function(frame, "void ActorXAnimFrameMirror"),
+        function(body, "int BodyClockApply"), body[read:body.index("\n}", read) + 2])))
+    flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
+    with tempfile.TemporaryDirectory() as temp:
+        path = Path(temp)
+        (path / "body.c").write_text(code, encoding="utf-8")
+        subprocess.run(["cl", "/nologo", "/std:c11", "/MT", "/W3", "/fp:precise",
+                        "/I" + str(ROOT / "src/qcommon"), *flags, "body.c",
+                        "/link", "/incremental:no"], cwd=path, check=True)
+        subprocess.run([path / "body.exe"], cwd=path, check=True)
+
+
+if __name__ == "__main__":
+    main()

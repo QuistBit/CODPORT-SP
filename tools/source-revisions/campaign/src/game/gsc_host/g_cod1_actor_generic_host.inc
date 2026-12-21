@@ -91,8 +91,9 @@ enum { C1BODY_POSE_CAPTURED=1, C1BODY_POSE_READY=2 };
 typedef struct {
  uint32_t cells[6];
  int tick;
- unsigned char phase,support;
- uint64_t model,topology;
+ unsigned char phase,support,open;
+ uint64_t model,topology,frame;
+ int gameFrame;
 } C1BodyPose;
 /* Private completed-tick bank. Preserve original ordinals even with holes.
  * Index bytes are hints. Source identity and the issued stamp are authority. */

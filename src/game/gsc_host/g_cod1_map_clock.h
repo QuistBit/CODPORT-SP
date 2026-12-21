@@ -16,7 +16,12 @@ typedef struct {
 typedef struct {
     cod1ActorLease_t lease;
     uint64_t identity;
+    /* Body positions are one-based. Only lease.entity identifies a
+     * surviving allocation. No former Actor serial is a body lease. */
+    unsigned body;
+    uint64_t model;
 } C1MCPrepared;
+enum { C1MC_BODY_CAPACITY=64, C1MC_CAPACITY=COD1_ACTOR_CAPACITY+C1MC_BODY_CAPACITY };
 enum { C1MC_PREPARE=1, C1MC_STEP };
 enum { C1MC_COMPLETE=3 };
 typedef struct {
@@ -32,8 +37,10 @@ typedef struct {
 typedef struct {
     C1MCRequest q;
     unsigned count,next,controller;
-    C1MCPrepared owners[COD1_ACTOR_CAPACITY];
+    C1MCPrepared owners[C1MC_CAPACITY];
 } C1MCCursor;
+int G_Cod1BodyNoteCurrent(const C1MCRequest*,const cod1ActorFaceNote_t*);
+int G_Cod1MapBodyPublish(const C1MCRequest*,const C1MCPrepared*);
 int G_Cod1MapControllerReady(const C1MCPrepared*,int,uint64_t);
 int G_Cod1GscMapPathPartial(const cod1ActorLease_t*,uint64_t,uint64_t);
 int G_Cod1ActorMapClock(const C1MCRequest*,C1MCReply*);

@@ -5,6 +5,9 @@
  * Source 4 belongs exclusively to the scripted record controller. */
 enum { GSC_MAP_COMBAT = 5, GSC_MAP_REACQUIRE = 6, GSC_MAP_COVER_FIRST = 7, GSC_MAP_COVER_LAST = 16,
        GSC_MAP_DEATH = 17 };
+/* Positive results of a closed campaign MAIN visit. Only the death
+ * source can hand its finished animation back to GAME for conversion. */
+enum { GSC_MAP_MAIN_RUNNING=1, GSC_MAP_MAIN_BODY=2 };
 /* The ten cover roots are consecutive in the Actor script table at 2FE20.
  * Their order differs from physical pathnode types. */
 static int GscMapCoverSource(int root){

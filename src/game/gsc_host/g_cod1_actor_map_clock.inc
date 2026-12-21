@@ -10,13 +10,18 @@ typedef struct {
     C1MCPrepared owner;
     c1XAnimTree_t before;
     int operation;
+    const cod1ActorFaceNote_t*bodyNote;
 } C1MCOperation;
 enum { C1MC_BEGIN_CALL=1,C1MC_STEP_CALL,C1MC_DRAIN_CALL };
 static C1MCOperation *cod1MapActorCall;
+/* Map clock calls never overlap. C1XAnimStep resets the output count
+ * and DecodeFrame initializes every delivered note before use. */
+static struct { c1agc14Step_t packet; C1FaceFrame notes; } cod1MapBodyStep;
 static int ActorMapOutsideClock(void){return cod1MapActorCall==NULL;}
 static int ActorMapClockPrivate(const void*p,size_t n){
     C1MCOperation*o=cod1MapActorCall;
     return ActorOverlap(p,n,&cod1MapActorCall,sizeof(cod1MapActorCall))||
+        ActorOverlap(p,n,&cod1MapBodyStep,sizeof(cod1MapBodyStep))||
         (o&&(ActorOverlap(p,n,o,sizeof(*o))||ActorOverlap(p,n,o->q,sizeof(*o->q))||
              ActorOverlap(p,n,o->out,sizeof(*o->out))));
 }
@@ -130,6 +135,8 @@ static int ActorMapClockDeliver(void*p,const cod1ActorFaceNote_t*note){
     foleyDelivering=NULL;
     return ok;
 }
+static int BodyClockBegin(C1MCOperation*,unsigned,C1MCReply*);
+static int BodyClockStep(C1MCOperation*,C1MCReply*);
 static int ActorMapClockPrepare(C1MCOperation*o,C1MCReply*result){
     const C1MCRequest*q=o->q;
     int slot;
@@ -138,6 +145,8 @@ static int ActorMapClockPrepare(C1MCOperation*o,C1MCReply*result){
         unsigned i;
         C1FaceFrame*f;
         GscEntityRef owner;
+        if(cod1MapTrees.bodyByEntity[slot])
+            return !cod1ActorByEntity[slot]&&BodyClockBegin(o,(unsigned)slot,result);
         if(!cod1ActorByEntity[slot])continue;
         i=cod1ActorByEntity[slot]-1;
         if(i>=COD1_ACTOR_CAPACITY||cod1Actors[i].owner.slot!=(unsigned)slot)return 0;
@@ -168,7 +177,8 @@ static int ActorMapClockStep(C1MCOperation*o,C1MCReply*result){
     const unsigned i=q->expected.lease.actorIndex;
     C1FaceFrame*f;
     int resume=-1;
-    if(i>=COD1_ACTOR_CAPACITY||!q->expected.identity||q->slot<4||q->slot>=MAX_GENTITIES||
+    if(q->expected.body)return BodyClockStep(o,result);
+    if(q->expected.model||i>=COD1_ACTOR_CAPACITY||!q->expected.identity||q->slot<4||q->slot>=MAX_GENTITIES||
        owner.slot!=(unsigned)q->slot||owner.epoch!=cod1EntityEpoch)return 0;
     /* The VM may have freed this entity and installed another allocation.
      * A same-allocation lease or topology mismatch must still fail. */

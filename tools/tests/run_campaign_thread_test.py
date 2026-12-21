@@ -41,6 +41,8 @@ typedef struct {
  int *execution_budget,r237_frame_budget,bucket;
  uint64_t r237_frame_generation,r237_frame_time_root,array_token;
  struct {uint64_t identity;} animation_namespace;
+ int event_payloads_enabled,endon_enabled,r237_frame_buckets_enabled;
+ char error[1];
  R243ControllerMainOwner r243_controller_main[32];
 } GscRuntime;
 typedef struct { Ref entity;int now_ms;uint64_t runtime_identity,catalog_identity; } GscActorAnimationRequest;
@@ -61,8 +63,8 @@ static Task*task_at(const GscRuntime*r,int i){assert(i>=0&&i<3);return r->actors
 static int task_member(const GscRuntime*r,const Task*t){
  return t==r->actors[0]||t==r->actors[1]||t==r->actors[2];
 }
-typedef struct {uint64_t runtime_identity,actor_serial;Ref entity;int locomotion_source;} GscActorControllerRequest;
-typedef struct { GscActorControllerRequest q; int now; GscMapExecutionCertificate map; } R243ControllerLease;
+typedef struct {uint64_t runtime_identity,actor_serial;Ref entity;int locomotion_source;uint64_t frame_generation;} GscActorControllerRequest;
+typedef struct { GscActorControllerRequest q; int now; GscMapExecutionCertificate map; GscRuntime*r; } R243ControllerLease;
 typedef struct {
  R243ControllerLease *lease;
  R243ControllerMainOwner *owner,owner_seal;
@@ -76,6 +78,33 @@ static int r243_main_task_owned(const GscRuntime*r,const Task*t,uint64_t serial)
 static int endon_matches_owner(const GscRuntime*r,const Task*t,const Ref*owner,const char*event,unsigned object){
  return r&&t->kill&&t->endon_count&&state_ref_equal(owner,&t->initial_self.entity)&&
   !strcmp(event,"killanimscript")&&!object;
+}
+static unsigned endingFault,notified;
+static int r243_controller_scope(R243ControllerLease*l){return l&&endingFault!=11;}
+static int r243_main_owner_current(R243ControllerLease*l,const R243ControllerMainOwner*o){
+ return l->r&&o->used&&endingFault!=12;
+}
+static int gsc_session_locomotion_map_matches(const GscRuntime*r,GscMapExecutionCertificate map){
+ return r&&map.receipt==24&&endingFault!=13;
+}
+static int entity_notify_internal(GscRuntime*r,const Ref*entity,const char*name){
+ R243ControllerMainOwner*o=r->r243_controller_main;
+ Task*t=o->task;
+ assert(!strcmp(name,"killanimscript")&&state_ref_equal(entity,&o->entity));
+ assert(t->status==TASK_DEAD&&t->retained_owner_refs==1&&o->used&&!notified++);
+ switch(endingFault){
+ case 1:return -1;
+ case 2:r->error[0]=1;break;
+ case 3:++o->receipt;break;
+ case 4:++t->serial;break;
+ case 5:++t->r237_insertion;break;
+ case 6:++t->r243_time_root_incarnation;break;
+ case 7:++t->r237_enqueued;break;
+ case 8:++t->wake_ms;break;
+ case 9:r->bucket++;break;
+ case 10:r->actors[1]->status=TASK_READY;break;
+ }
+ return 0;
 }
 /* checks */
 static int mutations;
@@ -236,8 +265,56 @@ static void scripted_death_test(void){
  }
  assert(allowed==2);puts("PASS scripted death selection, 4096 previous frame and ownership cases");
 }
+static void finished_death_test(void){
+ unsigned i;
+ for(i=0;i<65536;i++){
+  GscRuntime r={0};
+  Task root={0},child={0};
+  R243ControllerMainOwner*o=r.r243_controller_main;
+  r.actors[0]=&root;r.actors[1]=&child;r.task_count=2;
+  r.map_actor_animations_enabled=!(i&2);
+  o->task=&root;o->used=!(i&4);o->initial_stop=!!(i&8);
+  o->selection=!(i&16);o->receipt=!(i&32);
+  o->last_frame=(i&64)?8:9;o->ordinary_source=(i&128)?GSC_MAP_COMBAT:GSC_MAP_DEATH;
+  o->task_serial=7;root.serial=(i&256)?8:7;root.map_path_main=(i&512)?9:7;
+  root.status=(i&1024)?TASK_EVENT:TASK_DEAD;root.context_retired=!!(i&2048);
+  root.depth=!!(i&4096);root.host_entry_pins=!!(i&8192);
+  root.retained_owner_refs=(i&16384)?2:1;
+  child.serial=9;child.map_path_main=7;child.status=(i&32768)?TASK_SLEEP:TASK_DEAD;
+  assert(locomotion_death_returned(&r,o,!(i&1),GSC_MAP_DEATH,10)==!i);
+  assert(!locomotion_death_returned(&r,o,1,GSC_MAP_COMBAT,10));
+  assert(!locomotion_death_returned(&r,o,1,GSC_MAP_DEATH,1));
+ }
+ for(endingFault=0;endingFault<=18;endingFault++){
+  GscRuntime r={0};
+  Task root={0},child={0};
+  R243ControllerMainOwner*o=r.r243_controller_main,empty={0};
+  R243ControllerLease lease={0};
+  r.map_actor_animations_enabled=1;r.actors[0]=&root;r.actors[1]=&child;r.task_count=2;
+  o->used=1;o->ordinary_source=GSC_MAP_DEATH;o->receipt=75;o->selection=84;
+  o->last_frame=134;o->task=&root;o->entity=(Ref){3,216,2};
+  root.status=child.status=TASK_DEAD;root.retained_owner_refs=1;child.serial=91;
+  root.serial=o->task_serial=child.map_path_main=root.map_path_main=89;
+  root.r237_insertion=169;root.wake_ms=2400;
+  lease.now=r.bucket=6990;lease.r=&r;lease.q.entity=o->entity;
+  lease.map.receipt=24;lease.q.frame_generation=135;lease.q.locomotion_source=GSC_MAP_DEATH;
+  r.event_payloads_enabled=endingFault!=14;r.endon_enabled=endingFault!=15;
+  r.r237_frame_buckets_enabled=endingFault!=16;r.r237_frame_open=endingFault==17;
+  if(endingFault==18)r.executing_task=&child;
+  notified=0;
+  assert(locomotion_end_death(&lease,o)==!endingFault);
+  assert(notified==(endingFault<14));
+  assert(root.retained_owner_refs==!!endingFault);
+  if(!endingFault){
+   assert(!memcmp(o,&empty,sizeof(empty))&&root.r237_insertion==169&&root.wake_ms==2400);
+   assert(!locomotion_death_returned(&r,o,1,GSC_MAP_DEATH,135));
+  }else assert(o->used);
+ }
+ puts("PASS completed death MAIN, 65536 lifetime cases and 19 notification outcomes");
+}
 int main(void){
  scripted_death_test();
+ finished_death_test();
  Task root={0},child,descendant,sibling;
  GscRuntime r={0};
  root.serial=root.map_path_main=3;root.depth=root.host_entry_pins=1;
@@ -308,7 +385,9 @@ def main():
     start = controller.index("/* A returned MAIN has no continuation.")
     kill = controller[start:controller.index("static int r243_replace_main(", start)]
     death = read_function(CAMPAIGN / "gsc_vm_locomotion_main.inc", "static int locomotion_scripted_death(")
-    fixture = FIXTURE.replace("/* checks */", "\n".join((source, death, binding, running, family, returned, transfer, drain, resume_owner, resumed, kill)))
+    returned_death = read_function(CAMPAIGN / "gsc_vm_locomotion_main.inc", "static int locomotion_death_returned(")
+    end_death = read_function(CAMPAIGN / "gsc_vm_locomotion_main.inc", "static int locomotion_end_death(")
+    fixture = FIXTURE.replace("/* checks */", "\n".join((source, death, returned_death, end_death, binding, running, family, returned, transfer, drain, resume_owner, resumed, kill)))
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)

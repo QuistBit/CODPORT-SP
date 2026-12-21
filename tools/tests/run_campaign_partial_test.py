@@ -53,7 +53,8 @@ static int GscProfilePhase53(int s,int id,int gen,int exclusive,void*p,char*err,
  assert(!G_Cod1GscMapPathPartial(NULL,88,10));
  assert(!G_Cod1GscMapPathPartial(&owner.lease,0,10));
  assert(!G_Cod1GscMapPathPartial(&owner.lease,88,0));
- REJECT(gscMapClockCall,1);REJECT(w->next,3);REJECT(w->count,2);REJECT(w->count,5);
+ REJECT(gscMapClockCall,1);REJECT(w->next,3);REJECT(w->count,2);REJECT(w->count,C1MC_CAPACITY+1);
+ REJECT(w->owners[2].body,1);
  REJECT(gscFrameCursor.stage,2);REJECT(gscFrameCursor.sessionId,11);
  REJECT(gscTestCompleted,1);REJECT(gscTestStopRequested,1);
  REJECT(level.restarted,1);REJECT(level.spawning,1);REJECT(q->stage,C1MC_PREPARE);
@@ -90,7 +91,7 @@ def main():
     args = parser.parse_args()
     header = (HOST / "g_cod1_map_clock.h").read_text(encoding="utf-8")
     source = (HOST / "g_cod1_map_clock_driver.inc").read_text(encoding="utf-8")
-    declarations = header[header.index("typedef struct {"):header.index("int G_Cod1MapControllerReady(")]
+    declarations = header[header.index("typedef struct {"):header.index("int G_Cod1BodyNoteCurrent(")]
     bucket = source[source.index("static const C1MCCursor *gscMapClockBucket"):
                     source.index("static int GscMapClockAdvance(")]
     program = FIXTURE.replace("/* cursor */", declarations).replace("/* bucket */", bucket)

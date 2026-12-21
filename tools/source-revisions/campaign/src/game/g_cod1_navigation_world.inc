@@ -4,7 +4,7 @@
 #include "g_cod1_native_grenade.h"
 #include "bg_cod1_grenade_terminal.h"
 int G_Cod1TurretNavigationMask(const GscEntityRef*,unsigned*);
-typedef struct {int active,kind;GscEntityRef ref;unsigned flags,nativeContents;cod1PlayerLifetime_t player;cod1ActorPathView_t actor;entityShared_t shape;entityState_t state;} C1NWRow;
+typedef struct {int active,kind;GscEntityRef ref;unsigned flags,nativeContents;uint64_t bodyModel;cod1PlayerLifetime_t player;cod1ActorPathView_t actor;entityShared_t shape;entityState_t state;} C1NWRow;
 static struct {uint64_t serial,receipt,epoch;int now,count,busy,cancelled;unsigned mask;C1NWRow rows[MAX_GENTITIES];} cod1NavigationWorld;
 /* Completed original397F0/39640 BSP birth owns C4=2080. Movement/render
  * changes do not grant collision geometry: only masks excluding2080 enter.
@@ -37,7 +37,8 @@ static int Cod1NavigationTriggerMask(const GscEntityRef*ref,unsigned mask,unsign
 /* Navigation and contact sweeps share the same rows. Only the item
  * discriminator has an accompanying C1CWItem snapshot. */
 int G_Cod1MapDroppedWeapon(const GscEntityRef*);
-enum { C1NW_TRIGGER=13, C1CW_IMMEDIATE_ITEM, C1NW_EVENT, C1NW_GRENADE, C1NW_DROPPED };
+uint64_t G_Cod1MapBodyPhysical(const GscEntityRef*);
+enum { C1NW_TRIGGER=13, C1CW_IMMEDIATE_ITEM, C1NW_EVENT, C1NW_GRENADE, C1NW_DROPPED, C1NW_CORPSE };
 /* Free-standing event entities stay linked while snapshots deliver
  * them. Their lifetime is owned by G_RunEntity. They have no movement
  * channels. Keep the allocation, event state and shape in the same
@@ -85,6 +86,9 @@ static int Cod1NavigationWorldRow(unsigned slot,unsigned mask,C1NWRow*out){
  }
  else if(G_Cod1ActorPathRead(&v.ref,&v.actor)){
   if(!!v.actor.linked!=!!e->r.linked)return 0;v.kind=4;v.nativeContents=v.actor.contents;v.flags=v.actor.flags;
+ }else if((v.bodyModel=G_Cod1MapBodyPhysical(&v.ref))!=0){
+  if(mask&CONTENTS_CORPSE)return 0;
+  v.kind=C1NW_CORPSE;v.nativeContents=CONTENTS_CORPSE;
  }else if(e->client){
   /* Original149B3 live body C4=02000000, matching this physical body. */
   if(slot>=MAX_CLIENTS||slot>=(unsigned)level.maxclients||level.clients!=g_clients||e->client!=level.clients+slot||
