@@ -24,6 +24,11 @@ static int wave,cod1GenericActors[1];
 static int ActorMapTriggerPoseCurrent(const C1ActorMapCommand*m,const int*r){
  return m->triggerPose&&r==cod1GenericActors&&wave;
 }
+/* Named transition staging has its own live-body fixture in the facial
+ * test. This clock test uses a plain SetAnim with no notification. */
+static int ActorMapTriggerTransition(const C1ActorMapCommand*m,const int*r){
+ return 0;
+}
 typedef struct {struct {uint64_t frame;}mapPath;} cod1ActorRecord_t;
 typedef struct {int open,done,count,nextNote,tick,gameFrame;uint64_t identity,frame;} C1FaceFrame;
 static cod1ActorRecord_t cod1Actors[1];

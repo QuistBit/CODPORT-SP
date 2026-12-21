@@ -206,6 +206,23 @@ static int ActorMapReviewPrivate(const void*p,size_t n){
  * ActorPoseReadAllowed rechecks the full phase, owner and tree revision. */
 extern int G_Cod1GscMapTriggerPhase(const cod1ActorReadPhase_t*);
 static int ActorMapFacialPose(const GscActorAnimationRequest*);
+/* A wait in an ordinary locomotion thread can expire before its actor
+ * clock advances. Keep the notification on the selected tree. The
+ * regular blend transaction still verifies both animation bindings,
+ * the ancestor chain and the VM task before publishing the edit. */
+static int ActorMapTriggerTransition(const C1ActorMapCommand*m,const C1GARecord*r){
+ const GscActorAnimationRequest*q=m->q;
+ unsigned target,root;
+ const char*end;
+ if(!q||m->lookNodes||!r||!r->notify||!cod1Actors[m->lease.actorIndex].mapPath.frame||
+    (q->method!=GSC_ACTOR_ANIMATION_FLAGGED_ALL&&
+     q->method!=GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART))return 0;
+ target=q->animation[0].ordinal;root=q->animation[1].ordinal;
+ end=memchr(q->notify,0,sizeof(q->notify));
+ return target&&target<C1GA_COUNT&&root&&root<C1GA_COUNT&&target!=root&&
+    end&&end!=q->notify&&(size_t)(end-q->notify)<sizeof(((C1ActorXAnimCommand*)0)->name)&&
+    !r->notify->pending[target]&&!r->notify->pendingTick[target];
+}
 /* A sound waiter may run in the same pre-Actor VM wave as a brush
  * activation. Keep the notification on the real facial tree and let
  * the upcoming Actor clock, not the command, advance it. */
@@ -215,6 +232,7 @@ static int ActorMapTriggerPoseCurrent(const C1ActorMapCommand*m,const C1GARecord
  const GscActorAnimationRequest*q=m->q;
  return p&&q&&!m->lookNodes&&
     ((q->method==GSC_ACTOR_ANIMATION_SET&&!q->notify[0])||
+     ActorMapTriggerTransition(m,r)||
      (q->method==GSC_ACTOR_ANIMATION_FLAGGED_RESTART&&ActorMapFacialPose(q)&&
       ActorFaceCommandCanStage(r,q)&&r->notify&&!r->notify->pending[q->animation[0].ordinal]&&
       !r->notify->pendingTick[q->animation[0].ordinal]))&&

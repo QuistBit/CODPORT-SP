@@ -11,9 +11,10 @@ FIXTURE = r"""
 #include <math.h>
 #include <string.h>
 #include <stdint.h>
-enum { C1GA_COUNT=12, GSC_ACTOR_ANIMATION_SET=2, GSC_ACTOR_ANIMATION_FLAGGED_RESTART=6 };
+enum { C1GA_COUNT=12, GSC_ACTOR_ANIMATION_SET=2, GSC_ACTOR_ANIMATION_FLAGGED_RESTART=6,
+       GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART=11, GSC_ACTOR_ANIMATION_FLAGGED_ALL=12 };
 typedef struct { unsigned ordinal; } Bound;
-typedef struct { unsigned method; Bound animation[1]; char notify[80]; } GscActorAnimationRequest;
+typedef struct { unsigned method; Bound animation[2]; char notify[80]; } GscActorAnimationRequest;
 typedef struct { char name[64]; } C1ActorXAnimCommand;
 #include "g_cod1_actor_read_phase.h"
 typedef struct { unsigned actorIndex;struct {unsigned epoch;} entity; } Lease;
@@ -87,6 +88,24 @@ int main(void){
   BAD(prior.phase.gameFrame,8);BAD(prior.phase.previousTime,440);
   BAD(prior.header.lease.entity.epoch,8);BAD(prior.frame,0);BAD(prior.scripted,0);
   BAD(q.method,GSC_ACTOR_ANIMATION_FLAGGED_RESTART);BAD(q.notify[0],'x');
+  prior.phase.generation=f->frame+1;
+  q.method=GSC_ACTOR_ANIMATION_FLAGGED_ALL;
+  q.animation[0].ordinal=n;q.animation[1].ordinal=1;
+  strcpy(q.notify,"bodyTransition");
+  assert(!ActorMapBlendClock(&m));
+  cod1Actors[0].mapPath.frame=f->frame;
+  assert(ActorMapPathDispatch(&m)==prior.phase.generation);
+  BAD(q.notify[0],0);BAD(q.animation[1].ordinal,n);BAD(q.animation[1].ordinal,C1GA_COUNT);
+  BAD(q.animation[0].ordinal,0);BAD(q.animation[0].ordinal,C1GA_COUNT);
+  BAD(notes.pending[n],1);BAD(notes.pendingTick[n],450);BAD(wave,0);BAD(m.lookNodes,1);
+  BAD(prior.phase.previousTime,400);BAD(f->open,1);
+  --prior.phase.generation;assert(!ActorMapPathDispatch(&m));++prior.phase.generation;
+  --prior.frame;assert(!ActorMapPathDispatch(&m));++prior.frame;
+  q.method=GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART;
+  assert(ActorMapPathDispatch(&m)==prior.phase.generation);
+  memset(q.notify,'x',sizeof(q.notify));assert(!ActorMapPathDispatch(&m));
+  memset(&q,0,sizeof(q));cod1Actors[0].mapPath.frame=0;
+  puts("PASS named body transitions in the trigger wave and stale frame rejection");
   q.method=GSC_ACTOR_ANIMATION_FLAGGED_RESTART;q.animation[0].ordinal=n;
   strcpy(q.notify,"animscript faceanim");
   strcpy(cod1GenericNames[4].name,"facial");
@@ -193,10 +212,13 @@ def main():
     placed = (ROOT / "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_placed_init.inc").read_text(encoding="utf-8")
     first = placed.index("static int ActorMapPendingAnimation(")
     pending = placed[first:placed.index("\n}", first) + 2] + "\n"
-    first = placed.index("static int ActorMapTriggerPoseCurrent(")
-    clock = placed[first:placed.index("\n}", first) + 2] + "\n"
+    first = placed.index("static int ActorMapTriggerTransition(")
+    trigger = placed.index("static int ActorMapTriggerPoseCurrent(", first)
+    clock = placed[first:placed.index("\n}", trigger) + 2] + "\n"
     first = step.index("static int ActorMapBlendClock(const C1ActorMapCommand*m){")
     clock += step[first:step.index("\n}", first) + 2]
+    first = step.index("static uint64_t ActorMapPathDispatch(")
+    clock += "\n" + step[first:step.index("\n}", first) + 2]
     code = FIXTURE.replace("/* facial validation */", step[a:b] + pending).replace("/* blend clock */", clock)
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)
