@@ -15,7 +15,7 @@ FIXTURE = r"""
 #define VectorCompare(a,b) (!memcmp(a,b,12))
 enum {MAX_GENTITIES=4,COD1_ACTOR_CAPACITY=2};
 typedef struct {unsigned slot,generation;} GscEntityRef;
-typedef struct {unsigned actorIndex;GscEntityRef entity;} cod1ActorLease_t;
+typedef struct {unsigned actorIndex;GscEntityRef entity;unsigned sentientIndex;} cod1ActorLease_t;
 typedef struct {struct {int linked,linkcount;float currentOrigin[3],currentAngles[3];}r;} gentity_t;
 typedef struct {
     int teleportLinkCount;
@@ -27,7 +27,7 @@ static gentity_t g_entities[MAX_GENTITIES];
 static unsigned cod1ActorByEntity[MAX_GENTITIES];
 static cod1ActorRecord_t cod1Actors[COD1_ACTOR_CAPACITY];
 static unsigned generation=5;
-static int effect,calls;
+static int effect,calls,cod1Sight,cod1Sentients[1],sights,threats;
 static int G_Cod1EntitySameAllocation(const GscEntityRef *q){return q->slot==2 && q->generation==generation;}
 static int ActorLeaseValid(const cod1ActorLease_t*l){return l->actorIndex==1 && G_Cod1EntitySameAllocation(&l->entity);}
 static int ActorClockLease(const GscEntityRef*r,cod1ActorLease_t*l){
@@ -41,6 +41,9 @@ static int MotionLink(const cod1ActorLease_t*l){
         case 3:++level.framenum;break;
         case 4:return 1;
         case 5:g_entities[2].r.currentAngles[2]=30;break;
+        case 6:++cod1Sentients[0];break;
+        case 7:cod1Sight=1;break;
+        case 8:cod1Actors[1].spatial.linked=0;break;
     }
     ++g_entities[2].r.linkcount;return 1;
 }
@@ -51,6 +54,25 @@ static int ActorGrenadeCurrent(cod1ActorGrenadeCall_t*q){
     return ++checks!=deny&&ActorLeaseValid(&q->actor);
 }
 @TRACE@
+typedef struct {
+    struct {struct {struct {cod1ActorLease_t lease;} owner;} clock;} frame;
+    cod1ActorRecord_t actor;
+    int sentient,returned;
+} C1MapPathOperation;
+typedef struct {C1MapPathOperation*path;} C1MapPerception;
+static int ActorMapPathSightSame(C1MapPathOperation*c){
+    return ++checks!=deny&&c->sentient==cod1Sentients[0]&&
+           ActorLeaseValid(&c->frame.clock.owner.lease)&&!memcmp(&c->actor,cod1Actors+1,sizeof(c->actor));
+}
+static int ActorVisibilityProcess(const cod1ActorLease_t*l,char*msg,size_t cap,C1MapPerception*p){
+    assert(l==&p->path->frame.clock.owner.lease&&!p->path->actor.teleportLinkCount);
+    assert(g_entities[l->entity.slot].r.linkcount==23);
+    ++sights;return 1;
+}
+static int ActorThreatProcess(const cod1ActorLease_t*l,char*msg,size_t cap,C1MapPerception*p){
+    assert(sights==threats+1);++threats;return 1;
+}
+@OBSERVE@
 int main(void){
     GscEntityRef r={2,5};
     cod1ActorRecord_t*a=cod1Actors+1;
@@ -85,6 +107,23 @@ int main(void){
     ++generation;
     assert(!ActorGrenadeTracePose(&q)&&calls==2);
     puts("PASS teleport before same-tick grenade traces, single publication, stale owners and callback failures");
+    C1MapPathOperation c={0};
+    c.frame.clock.owner.lease=q.actor;
+    for(effect=0;effect<=8;effect++){
+        calls=sights=threats=cod1Sight=deny=checks=0;generation=5;
+        a->spatial.linked=1;
+        a->teleportLinkCount=e->r.linkcount=22;
+        e->r.currentAngles[2]=0;
+        assert(ActorMapPathObserve(&c,NULL,0)==!effect);
+        assert(calls==1&&sights==!effect&&threats==!effect);
+        if(!effect)assert(ActorMapPathObserve(&c,NULL,0)&&calls==1&&sights==2&&threats==2);
+    }
+    effect=calls=sights=threats=checks=0;deny=1;
+    a->spatial.linked=1;a->teleportLinkCount=e->r.linkcount=22;
+    assert(!ActorMapPathObserve(&c,NULL,0)&&!calls&&!sights);
+    checks=0;deny=2;
+    assert(!ActorMapPathObserve(&c,NULL,0)&&calls==1&&!sights);
+    puts("PASS ordinary perception after teleport, rejects unrelated actor and sentient edits");
     return 0;
 }
 """
@@ -95,7 +134,10 @@ def source():
     grenade = (ROOT / "src/game/gsc_host/g_cod1_actor_grenade.inc").read_text(encoding="utf-8")
     a = grenade.index("static int ActorGrenadeTracePose(")
     fixture = FIXTURE.replace("@PUBLISH@", text[start:text.index("\n}",start)+2])
-    return fixture.replace("@TRACE@", grenade[a:grenade.index("\n}",a)+2])
+    fixture = fixture.replace("@TRACE@", grenade[a:grenade.index("\n}",a)+2])
+    sight = (ROOT / "src/game/gsc_host/g_cod1_actor_map_perception.inc").read_text(encoding="utf-8")
+    a = sight.index("static int ActorMapPathObserve(")
+    return fixture.replace("@OBSERVE@", sight[a:sight.index("\n}",a)+2])
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)

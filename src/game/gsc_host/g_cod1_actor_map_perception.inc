@@ -153,12 +153,21 @@ static int ActorMapPerceptionRun(C1ControllerOperation*o,char*error,size_t cap){
   ActorThreatProcess(&o->lease,error,cap,&p)&&ActorMapPerceptionCurrent(&p);
 }
 
+static int ActorTeleportPublish(const GscEntityRef*);
 static int ActorMapPathObserve(C1MapPathOperation*c,char*error,size_t cap){
  C1MapPerception p={0};
  const cod1ActorLease_t*l=&c->frame.clock.owner.lease;
  if(cod1Sight||!ActorLeaseValid(l))return 0;
  p.path=c;
  c->actor=cod1Actors[l->actorIndex];c->sentient=cod1Sentients[l->sentientIndex];
+ /* A running MAIN can teleport between cover poses after the previous
+  * physics link. Publish that pose before the ENGINE point query.
+  * Only consume the pending count in the saved copy. Other changes
+  * must still fail the owner comparison below. */
+ if(!c->returned&&c->actor.teleportLinkCount){
+  if(!ActorMapPathSightSame(c)||!ActorTeleportPublish(&l->entity)||cod1Sight)return 0;
+  c->actor.teleportLinkCount=0;
+ }
  return ActorMapPathSightSame(c)&&ActorVisibilityProcess(l,error,cap,&p)&&
   ActorMapPathSightSame(c)&&ActorThreatProcess(l,error,cap,&p)&&ActorMapPathSightSame(c);
 }
