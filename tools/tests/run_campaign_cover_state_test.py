@@ -29,7 +29,14 @@ static int Cod1PlacedGraphCurrent(void){return ++calls!=stale;}
 #define G_Printf printf
 static struct {int integer;} g_debugMove;
 static struct {struct {float currentOrigin[3];} r;} g_entities[2];
-typedef struct {unsigned slot;} GscEntityRef;
+typedef struct {unsigned slot,epoch;} GscEntityRef;
+typedef struct {
+ int claimedNode40Known,claimedNode40,currentStack[6],currentTop;
+ uint64_t serial;
+ int initialized,mounted,pendingOwnerNotify,pendingStateNotify,pendingStand;
+ int blocker1164Known,blocker1164;
+ GscEntityRef requestedGun,occupiedGun;
+} cod1ActorTurretMount_t;
 typedef struct {int timer28,timer2c,timer34,base_entered_ms;uint64_t revision;} cod1ActorScriptedController_t;
 typedef struct {
  GscEntityRef owner,enemy;
@@ -49,7 +56,8 @@ typedef struct {
  struct {uint64_t assignment;} goal;
  struct {struct {float pitch,yaw,yawCopy;} orientation;} nativeData;
  int nativeMode264;
- struct {int claimedNode40Known,claimedNode40,currentStack[6],currentTop;} turretMount;
+ cod1ActorTurretMount_t turretMount;
+ struct {int active;} motion;
  cod1ActorCriticalState_t critical;
  struct {unsigned lifeWords[64];unsigned char pathWords[C1PF_BYTES];struct {int cell0120,defaultsightlatency;} allocation;} defaults;
 } cod1ActorRecord_t;
@@ -57,7 +65,7 @@ typedef struct {GscEntityRef entity;uint64_t serial;unsigned actorIndex,sentient
 typedef struct {int now_ms;} GscActorMethodRequest;
 typedef struct {int active;} GscSession;
 typedef struct {
- struct {struct {struct {cod1ActorLease_t lease;} owner;} clock;} frame;
+ struct {struct {struct {cod1ActorLease_t lease;} owner;} clock;struct {int now;} request;} frame;
  const GscActorMethodRequest*cover;
  GscSession*coverSession;
  uint64_t coverId;
@@ -203,6 +211,25 @@ int main(void){
         a->scriptedController.timer34==1050&&a->scriptedController.base_entered_ms==500);
  assert(ActorClaimRead(&l,500,&read)&&read.index==1);
  {
+  C1MapPathOperation op={0};
+  op.frame.request.now=c.now;
+  a->turretMount.serial=l.serial;
+  a->turretMount.initialized=a->turretMount.blocker1164Known=1;
+  assert(ActorMapReturnCover(&op,&l,a));
+  s->claimGraph++;assert(!ActorMapReturnCover(&op,&l,a));s->claimGraph--;
+  a->pathGraphReceipt++;assert(!ActorMapReturnCover(&op,&l,a));a->pathGraphReceipt--;
+  a->critical.command_count++;assert(!ActorMapReturnCover(&op,&l,a));a->critical.command_count--;
+  a->turretMount.pendingStand=1;assert(!ActorMapReturnCover(&op,&l,a));a->turretMount.pendingStand=0;
+  p[0x38c]^=1;assert(!ActorMapReturnCover(&op,&l,a));p[0x38c]^=1;
+  a->scriptedController.timer28=101;
+  assert(!ActorMapReturnCover(&op,&l,a));
+  memcpy(g_entities[0].r.currentOrigin,target,12);
+  assert(ActorMapReturnCover(&op,&l,a));
+  memset(g_entities[0].r.currentOrigin,0,12);
+  a->scriptedController.timer28=100;
+  puts("PASS second sight pass with owned cover, matching path or physical arrival");
+ }
+ {
   const float enemy[3]={1001,20,10},behind[3]={-1001,20,10};
   cod1ActorRecord_t saved;
   const char*names[]={"concealment_crouch","concealment_prone","concealment_stand",
@@ -328,6 +355,8 @@ def main():
     binding = binding[:binding.index("\n}", binding.index("static int ActorClaimChange(")) + 2]
     check = combat[combat.index("static int ActorMapCoverTest("):combat.index("static int ActorMapCoverAttempt(")]
     transition = combat[combat.index("/* 58A40 uses"):combat.index("static int ActorMapEnterCombat(")]
+    sight = (ROOT / "src/game/gsc_host/g_cod1_actor_map_perception.inc").read_text(encoding="utf-8")
+    returned = sight[sight.index("static int ActorMapReturnCover("):sight.index("static int ActorMapCombatReturnSame(")]
     timer = combat[combat.index("static void ActorMapCombatTimer(cod1ActorScriptedController_t*m,"):]
     queued = select[select.index("static int ActorMapCoverQueued("):]
     def extract(name):
@@ -336,7 +365,7 @@ def main():
     code = CHECK.replace("/* transition */", "\n".join((
         extract("static float ActorFloatFromBits( uint32_t bits ) {"),
         extract("static int ActorQuantizeAngle( float input, float *out ) {"),
-        check, binding, queued[:queued.index("static int ActorMapCoverTravel(")], timer[:timer.index("\n}") + 2], transition
+        check, binding, queued[:queued.index("static int ActorMapCoverTravel(")], timer[:timer.index("\n}") + 2], transition, returned
     )))
     code = code.replace("/* same or new cover */", combat[combat.index("/* GAME 58E10 is shared"):])
     with tempfile.TemporaryDirectory() as work:
