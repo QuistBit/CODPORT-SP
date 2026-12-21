@@ -156,7 +156,11 @@ static int ActorMapNodeRoute(C1MapEngagement*c,const cod1ActorLease_t*target,
  if(!C1AC14Position(from))return 0;
  if(c->member->rawGoal.node0040){
   C1AC14Node owned;
-  if(!ActorClaimRead(l,c->now,&owned)||memcmp(n,&owned,sizeof(owned)))return 0;
+  if(!ActorClaimRead(l,c->now,&owned))return 0;
+  /* During another interrupt, 586D0 may evaluate a replacement while
+   * the previous reservation still protects its path. */
+  if(memcmp(n,&owned,sizeof(owned))&&
+     !(operation&&operation->interrupt&&ActorMapCoverQueued(a)&&C1AC14Valid(&owned)))return 0;
  }
  *pass=1;
  if(x*x+y*y+z2<=1){
@@ -254,7 +258,14 @@ static int ActorMapCoverAttempt(C1MapEngagement*c,const cod1ActorLease_t*target,
  const float*enemy=g_entities[target->entity.slot].r.currentOrigin;
  const C1AC14Node*n;
  int arc,available;
- if(t->rawGoal.node0040||a->nativeThreatCount7c8>C1AC14_MAX||
+ /* 5B600 can run twice before the state dispatcher. Recheck the
+  * current graph and owner, then repeat the normal candidate search. */
+ if(t->rawGoal.node0040){
+  C1AC14Node held;
+  if(!c->operation||!c->operation->interrupt||!ActorMapCoverQueued(a)||
+     !ActorClaimRead(c->owner,c->now,&held)||!C1AC14Valid(&held))return 0;
+ }
+ if(a->nativeThreatCount7c8>C1AC14_MAX||
     !a->goalGraphReceipt||!a->goal.assigned||!C1AC14Position(enemy))return 0;
  if(!a->nativeThreatCount7c8){
   C1AC14Score weight={0};
@@ -284,6 +295,8 @@ static int ActorMapCoverAttempt(C1MapEngagement*c,const cod1ActorLease_t*target,
  if(!available){--a->nativeThreatCount7c8;return 1;}
  if(!ActorMapCoverTest(c,target,n,&arc))return 0;
  if(arc){c->choice=*n;c->coverRoot=arc;return 1;}
+ /* 587EE releases only a rejected candidate that we actually own. */
+ if(t->rawGoal.node0040==n->index+1&&!ActorClaimChange(c->owner,c->now,NULL))return 0;
  if(!G_Cod1CoverInvalid(a->goalGraphReceipt,team,c->now,c->owner->serial,n))return 0;
  --a->nativeThreatCount7c8;
  return 1;
@@ -309,7 +322,9 @@ static int ActorMapTakeCover(C1MapEngagement*c,int queueChange){
     (!ActorMapAtCover(origin,n)&&!ActorMapCoverPath(a,origin,n)))return 0;
  if(queueChange){
   if(!a->combat.active||a->turretMount.currentTop||a->turretMount.currentStack[0]!=2||
-     queue.command_count||queue.top||queue.stack[0]!=2||!Cod1ActorCriticalAppend(&queue,1,1))return 0;
+     queue.top||(queue.command_count?!ActorMapCoverQueued(a):queue.stack[0]!=2)||
+     !Cod1ActorCriticalAppend(&queue,1,1)||queue.command_count!=1||
+     queue.commands[0].operation!=1||queue.commands[0].state!=1)return 0;
   queue.stack[0]=1;
  }
  if(!GscMapCoverSource(c->coverRoot)||!ActorClaimChange(c->owner,c->now,n))return 0;

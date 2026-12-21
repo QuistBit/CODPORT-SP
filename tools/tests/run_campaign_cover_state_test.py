@@ -130,8 +130,32 @@ int main(void){
  assert(a->nativeThreatCount7c8==3);stale=0;
  assert(ActorMapTakeCover(&c,1)&&a->turretMount.currentStack[0]==2);
  assert(ActorMapCoverQueued(a)&&!a->nativeThreatCount7c8&&s->rawGoal.node0040==2&&s->claimGraph==42);
- assert(!ActorMapTakeCover(&c,1));
- l.serial++;assert(!ActorClaimRead(&l,500,&read));l.serial--;
+ /* A second 5B600 in the same frame repeats SET(1) while the actual
+  * dispatcher still runs state 2. Neither serial nor claim may drift. */
+ for(int mode=0;mode<2;mode++){
+  a->critical.native_cell02a4=mode;
+  assert(ActorMapTakeCover(&c,1)&&ActorMapCoverQueued(a));
+  assert(ActorClaimRead(&l,500,&read)&&read.index==1);
+  assert(a->critical.command_count==1&&a->turretMount.currentStack[0]==2);
+ }
+ {
+  C1AC14Node previous=c.choice;
+  float alternate[3]={114,16,10};
+  memcpy(data+0x24,&kind,4);memcpy(data+0x38,alternate,12);memcpy(data+0x4c,&noLink,4);
+  Cod1CoverRow(data,0,&c.choice);
+  assert(!ActorMapTakeCover(&c,1)&&s->rawGoal.node0040==2);
+  memcpy(p+0x38c,alternate,12);
+  assert(ActorMapTakeCover(&c,1)&&ActorMapCoverQueued(a)&&s->rawGoal.node0040==1);
+  assert(ActorClaimRead(&l,500,&read)&&read.index==0);
+  c.choice=previous;memcpy(p+0x38c,target,12);
+  assert(ActorMapTakeCover(&c,1)&&ActorMapCoverQueued(a)&&s->rawGoal.node0040==2);
+  puts("PASS repeated interrupt, path mismatch and replacement under one queued transition");
+ }
+ a->critical.commands[0].state=2;
+ assert(!ActorMapTakeCover(&c,1));a->critical.commands[0].state=1;
+ l.serial++;assert(!ActorClaimRead(&l,500,&read)&&!ActorMapTakeCover(&c,1));l.serial--;
+ s->claimGraph++;assert(!ActorMapTakeCover(&c,1));s->claimGraph--;
+ assert(ActorMapCoverQueued(a));
  s->enemy.slot=2;assert(!ActorMapConsumeCover(&l,500)&&ActorMapCoverQueued(a));s->enemy.slot=1;
  assert(ActorMapConsumeCover(&l,500)&&!ActorMapCoverQueued(a));
  assert(a->turretMount.currentStack[0]==1&&a->critical.stack[0]==1&&!a->critical.command_count);
