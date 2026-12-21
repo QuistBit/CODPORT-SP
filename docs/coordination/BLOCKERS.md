@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0709](../optimization/native-game-runtime/evidence/iteration-0707/README.md)** Подтверждена активация маяка. До публикации завершения второй задачи fast_truck не получает размещённый script_vehicle. Открыты также видимость и подбор аптечки после попадания.
+
 **[E0708](../optimization/native-game-runtime/evidence/iteration-0706/README.md)** При подходе к аптечке после боя отказал контакт актёра 541 с предметом 246. Цепочка 100 и маяк не подтверждены.
 
 **[E0707](../optimization/native-game-runtime/evidence/iteration-0705/README.md)** В бункере на окончании реплики второго охранника отклонён setflaggedanimknobrestart в PlayFaceThread. Проверка цепочки 100 и установка маяка ещё впереди.

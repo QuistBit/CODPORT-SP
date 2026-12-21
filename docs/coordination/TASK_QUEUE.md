@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0709](../optimization/native-game-runtime/evidence/iteration-0707/README.md)** Восстановить размещённые на карте script_vehicle через общий транспортный код и проверить начало движения грузовиков и продолжение сцены маяка.
+
 **[E0708](../optimization/native-game-runtime/evidence/iteration-0706/README.md)** Проверить время жизни подобранного предмета, выйти из бункера Pathfinder и проверить цепочку 100 и маяк.
 
 **[E0707](../optimization/native-game-runtime/evidence/iteration-0705/README.md)** Проверить фазу выдачи лицевой анимации между окончанием звука и шагом актёра. Повторить бой в Pathfinder и проверить выход к маяку.
