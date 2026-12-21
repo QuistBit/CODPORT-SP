@@ -215,16 +215,16 @@ int main(void){
   op.frame.request.now=c.now;
   a->turretMount.serial=l.serial;
   a->turretMount.initialized=a->turretMount.blocker1164Known=1;
-  assert(ActorMapReturnCover(&op,&l,a));
-  s->claimGraph++;assert(!ActorMapReturnCover(&op,&l,a));s->claimGraph--;
-  a->pathGraphReceipt++;assert(!ActorMapReturnCover(&op,&l,a));a->pathGraphReceipt--;
-  a->critical.command_count++;assert(!ActorMapReturnCover(&op,&l,a));a->critical.command_count--;
-  a->turretMount.pendingStand=1;assert(!ActorMapReturnCover(&op,&l,a));a->turretMount.pendingStand=0;
-  p[0x38c]^=1;assert(!ActorMapReturnCover(&op,&l,a));p[0x38c]^=1;
+  assert(ActorMapCoverReceipt(op.frame.request.now,&l,a));
+  s->claimGraph++;assert(!ActorMapCoverReceipt(op.frame.request.now,&l,a));s->claimGraph--;
+  a->pathGraphReceipt++;assert(!ActorMapCoverReceipt(op.frame.request.now,&l,a));a->pathGraphReceipt--;
+  a->critical.command_count++;assert(!ActorMapCoverReceipt(op.frame.request.now,&l,a));a->critical.command_count--;
+  a->turretMount.pendingStand=1;assert(!ActorMapCoverReceipt(op.frame.request.now,&l,a));a->turretMount.pendingStand=0;
+  p[0x38c]^=1;assert(!ActorMapCoverReceipt(op.frame.request.now,&l,a));p[0x38c]^=1;
   a->scriptedController.timer28=101;
-  assert(!ActorMapReturnCover(&op,&l,a));
+  assert(!ActorMapCoverReceipt(op.frame.request.now,&l,a));
   memcpy(g_entities[0].r.currentOrigin,target,12);
-  assert(ActorMapReturnCover(&op,&l,a));
+  assert(ActorMapCoverReceipt(op.frame.request.now,&l,a));
   memset(g_entities[0].r.currentOrigin,0,12);
   a->scriptedController.timer28=100;
   puts("PASS second sight pass with owned cover, matching path or physical arrival");
@@ -292,6 +292,26 @@ int main(void){
   memcpy(p+0x38c,physical.position,12);
   assert(FAILED_SHOT&&answer==1&&tries==2&&s->rawGoal.node0040==1);
   assert(a->scriptedController.timer28==100&&a->scriptedController.timer2c==1300&&a->scriptedController.timer34==1800);
+  {
+   cod1ActorRecord_t before=*a;
+   assert(ActorMapPendingCoverMove(&l,a)&&!memcmp(a,&before,sizeof(*a)));
+   for(int root=2;root<=11;root++){
+    a->mapPath.source=GscMapCoverSource(root);
+    assert(ActorMapPendingCoverMove(&l,a));
+   }
+   *a=before;
+#define STALE(field,bad) do{a->field=(bad);assert(!ActorMapPendingCoverMove(&l,a));*a=before;}while(0)
+   STALE(mapPath.source,GSC_MAP_COMBAT);STALE(scriptedController.timer28,101);
+   STALE(turretMount.currentTop,1);STALE(mapPath.kind,0);STALE(mapPath.category,1);
+   STALE(mapPath.frame,0);STALE(mapPath.goal,6);STALE(pathPlanning,1);
+   STALE(defaults.allocation.cell0120,4);STALE(combat.receipt,41);STALE(pathGraphReceipt,43);
+   STALE(critical.command_count,1);STALE(turretMount.pendingStand,1);
+#undef STALE
+   C1PFSetShort(p,0x380,0);assert(!ActorMapPendingCoverMove(&l,a));*a=before;
+   p[0x38c]^=1;assert(!ActorMapPendingCoverMove(&l,a));*a=before;
+   s->claimGraph++;assert(!ActorMapPendingCoverMove(&l,a));s->claimGraph--;
+   puts("PASS prior pose with new physical cover before the next Think");
+  }
   pick=3;physical=read;memcpy(p+0x38c,target,12);
   assert(FAILED_SHOT&&answer==1&&tries==3&&s->rawGoal.node0040==2);
   {
@@ -356,7 +376,7 @@ def main():
     check = combat[combat.index("static int ActorMapCoverTest("):combat.index("static int ActorMapCoverAttempt(")]
     transition = combat[combat.index("/* 58A40 uses"):combat.index("static int ActorMapEnterCombat(")]
     sight = (ROOT / "src/game/gsc_host/g_cod1_actor_map_perception.inc").read_text(encoding="utf-8")
-    returned = sight[sight.index("static int ActorMapReturnCover("):sight.index("static int ActorMapCombatReturnSame(")]
+    returned = sight[sight.index("static int ActorMapCoverReceipt("):sight.index("static int ActorMapCombatReturnSame(")]
     timer = combat[combat.index("static void ActorMapCombatTimer(cod1ActorScriptedController_t*m,"):]
     queued = select[select.index("static int ActorMapCoverQueued("):]
     def extract(name):

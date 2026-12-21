@@ -9,8 +9,7 @@ struct C1MapPerception {
 /* A timed scripted MAIN may return straight into combat. ENTER can
  * also choose a physical cover node before the second sight pass. At
  * that point there is still no previous locomotion MAIN to validate. */
-static int ActorMapReturnCover(const C1MapPathOperation*c,const cod1ActorLease_t*l,
-                               const cod1ActorRecord_t*a){
+static int ActorMapCoverReceipt(int now,const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
  const cod1ActorTurretMount_t*t=&a->turretMount;
  const float*origin=g_entities[l->entity.slot].r.currentOrigin;
  const int action=a->scriptedController.timer28;
@@ -20,9 +19,24 @@ static int ActorMapReturnCover(const C1MapPathOperation*c,const cod1ActorLease_t
     !t->blocker1164Known||t->blocker1164||a->motion.active||a->pathPlanning||
     t->currentStack[0]!=1||a->critical.top||a->critical.stack[0]!=1||
     a->critical.command_count||!GscMapCoverSource(a->combat.coverRoot)||
-    !ActorClaimRead(l,c->frame.request.now,&n)||!C1AC14Valid(&n))return 0;
+    !ActorClaimRead(l,now,&n)||!C1AC14Valid(&n))return 0;
  if(action==100)return ActorMapCoverPath(a,origin,&n);
  return action==101&&ActorMapAtCover(origin,&n);
+}
+/* cantAttackFromCover can replace the claim from the outgoing MAIN
+ * after SELECT. Only the next state-1 Think chooses travel. Validate the
+ * newly published path here without changing the prior clip or using it
+ * to move the actor. The new cover may require a different animation. */
+static int ActorMapPendingCoverMove(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
+ const int source=a->mapPath.source;
+ return a->combat.active&&a->combat.receipt==a->goalGraphReceipt&&a->goalGraphReceipt&&
+    !a->turretMount.currentTop&&a->scriptedController.timer28==100&&
+    source>=GSC_MAP_COVER_FIRST&&source<=GSC_MAP_COVER_LAST&&
+    a->mapPath.kind==1&&a->mapPath.category>=2&&a->mapPath.category<=7&&
+    a->defaults.allocation.cell0120==1&&a->mapPath.frame&&a->mapPath.goal&&
+    a->mapPath.goal==a->goal.assignment&&
+    C1PFShort((const unsigned char*)a->defaults.pathWords,0x380)>0&&
+    ActorMapCoverReceipt(level.time,l,a);
 }
 static int ActorMapCombatReturnSame(const C1MapPathOperation*c,const cod1ActorLease_t*l,
                                     const cod1ActorRecord_t*a){
@@ -36,7 +50,7 @@ static int ActorMapCombatReturnSame(const C1MapPathOperation*c,const cod1ActorLe
    m->resumed4&&m->currentSource==4&&!m->force250&&
    a->combat.active&&!a->turretMount.currentTop&&
    !a->mapPath.frame&&!a->mapPath.goal&&a->goal.assignment&&
-   (a->turretMount.currentStack[0]==2?ActorControllerUnrouted(a):ActorMapReturnCover(c,l,a))&&
+   (a->turretMount.currentStack[0]==2?ActorControllerUnrouted(a):ActorMapCoverReceipt(c->frame.request.now,l,a))&&
    ActorMapRouteGoal(l,a);
 }
 static int ActorMapPathSightSame(const C1MapPathOperation*c){

@@ -103,6 +103,7 @@ static int ActorMapDeathPoseLease(const GscEntityRef*ref,cod1ActorLease_t*l){
     ((!f->open&&f->done&&f->frame==a->mapPath.frame)||
      (f->open&&!f->done&&f->frame>a->mapPath.frame&&G_Cod1GscMapPathPartial(l,f->identity,f->frame)));
 }
+static int ActorMapPendingCoverMove(const cod1ActorLease_t*,const cod1ActorRecord_t*);
 static int ActorMapRunningPath(const C1MCPrepared*row,uint64_t frame){
  const unsigned i=row->lease.actorIndex;
  const cod1ActorRecord_t*a=cod1Actors+i;
@@ -118,7 +119,7 @@ static int ActorMapRunningPath(const C1MCPrepared*row,uint64_t frame){
   c->lastSelectionFrame==a->mapPath.frame&&c->lastSelectionFrame<frame&&
   c->nativeClass268==a->mapPath.kind&&!c->resumed4&&a->mapPath.goal==a->goal.assignment&&
   ActorLocomotionControllerCurrent(a,row->lease.serial)&&ActorMapRouteGoal(&row->lease,a)&&
-  ActorMapSelectedPath(a)?3:-1;
+  (ActorMapSelectedPath(a)||ActorMapPendingCoverMove(&row->lease,a))?3:-1;
 }
 int G_Cod1MapControllerReady(const C1MCPrepared*row,int now,uint64_t generation){
  cod1ActorLease_t actual;
