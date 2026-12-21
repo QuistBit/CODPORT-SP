@@ -17,6 +17,7 @@ typedef struct {
  GscSession*coverSession;
  uint64_t coverId;
  void*coverContext;
+ int coverRefresh;
 } C1MapPathOperation;
 extern GscSession*MapSessionInterruptOwner(const GscActorAnimationRequest*,int(*)(void*),void*,uint64_t);
 static int ActorMapBlendClock(const C1ActorMapCommand*);

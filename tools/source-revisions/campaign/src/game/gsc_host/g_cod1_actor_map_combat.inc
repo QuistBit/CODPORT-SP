@@ -146,7 +146,7 @@ static int ActorCoverRoute(C1MapEngagement*c,const cod1ActorRouteRequest_t*reque
 }
 static int ActorCoverReplacement(const C1MapPathOperation*operation,const cod1ActorRecord_t*a){
  return operation&&((operation->interrupt&&ActorMapCoverQueued(a))||
-   (operation->cover&&a->turretMount.currentStack[0]==1&&a->critical.stack[0]==1&&ActorCoverBinding(a)));
+   ((operation->cover||operation->coverRefresh)&&a->turretMount.currentStack[0]==1&&a->critical.stack[0]==1&&ActorCoverBinding(a)));
 }
 static int ActorMapNodeRoute(C1MapEngagement*c,const cod1ActorLease_t*target,
  const C1AC14Node*n,int*pass){
@@ -364,6 +364,7 @@ static int ActorMapCoverArrive(cod1ActorRecord_t*a,const C1AC14Node*n,int now){
  a->nativeData.orientation.yaw=a->nativeData.orientation.yawCopy=yaw;
  return 1;
 }
+enum { C1_COVER_SEARCH=3 };
 static int ActorMapCoverHold(C1MapEngagement*c,const C1AC14Node*n,const float*enemy,
                              int arrived,uint64_t frame){
  cod1ActorRecord_t*a=c->actor;
@@ -377,8 +378,14 @@ static int ActorMapCoverHold(C1MapEngagement*c,const C1AC14Node*n,const float*en
   if(!C1MMP14_RangeInner(s->rawGoal.position,s->defaults.goalradiusSquared,n->position))return 0;
   root=C1AC14Arc(n,enemy);
  }
+ if(root<0||(arrived&&!ActorMapCoverArrive(a,n,c->now)))return 0;
+ if(!root){
+  a->combat.coverRoot=0;
+  if(refresh)m->base_entered_ms=c->now;
+  return C1_COVER_SEARCH;
+ }
  source=GscMapCoverSource(root);
- if(!source||(arrived&&!ActorMapCoverArrive(a,n,c->now)))return 0;
+ if(!source)return 0;
  if(refresh){a->combat.coverRoot=root;m->base_entered_ms=c->now;}
  a->mapPath.frame=frame;a->mapPath.goal=a->goal.assignment;
  a->mapPath.category=a->nativeMode264?a->nativeMode264:3;
@@ -540,7 +547,8 @@ static int ActorMapFinishSearch(C1MapEngagement*c,const cod1ActorLease_t*enemy){
 }
 /* 59080 -> 58F00. Cover travel uses 53500 with the same fixed
  * separation as pursuit, independent of the script destination. */
-enum { C1_COVER_REENTER=2 };
+static int ActorMapCoverRetry(C1MapEngagement*,const cod1ActorLease_t*,int*);
+enum { C1_COVER_REENTER=2, C1_COVER_EXPOSED=4 };
 static int ActorMapCoverThink(C1MapEngagement*c){
  cod1ActorRecord_t*a=c->actor;
  cod1ActorScriptedController_t*m=&a->scriptedController;
@@ -561,13 +569,39 @@ static int ActorMapCoverThink(C1MapEngagement*c){
   const int arrived=m->timer28==100;
   if(arrived&&!ActorMapAtCover(origin,&n))return C1_COVER_REENTER;
   stage=5;
-  if(!ActorMapCoverHold(c,&n,g_entities[target.entity.slot].r.currentOrigin,arrived,
-                        c->operation->frame.request.generation))goto fail;
+  {
+   int answer=0,ok;
+   const float*enemy=g_entities[target.entity.slot].r.currentOrigin;
+   const uint64_t frame=c->operation->frame.request.generation;
+   int result=ActorMapCoverHold(c,&n,enemy,arrived,frame);
+   if(!result)goto fail;
+   if(result==C1_COVER_SEARCH){
+    /* 58D0D. The last cover angle has expired. Use the same candidate
+     * pass as cantAttackFromCover, without borrowing a script command. */
+    stage=6;
+    if(c->operation->coverRefresh||c->operation->cover||c->operation->interrupt)goto fail;
+    c->operation->coverRefresh=1;
+    ok=ActorMapCoverRetry(c,&target,&answer);
+    c->operation->coverRefresh=0;
+    if(!ok)goto fail;
+    if(!answer){
+     if(!ActorMapCoverExitQueued(a))goto fail;
+     return C1_COVER_EXPOSED;
+    }
+    if(!ActorClaimRead(l,c->now,&n)||!C1AC14Valid(&n))goto fail;
+    if(C1PFShort(p,0x380)>0){
+     if(m->timer28!=100)goto fail;
+     goto travel;
+    }
+    if(ActorMapCoverHold(c,&n,enemy,m->timer28==100,frame)!=1)goto fail;
+   }
+  }
   if(g_debugMove.integer>1)
    G_Printf("[cover hold] owner=%u tick=%d node=%u arrived=%d root=%d source=%d mode=%d\n",
     l->entity.slot,c->now,n.index,arrived,a->combat.coverRoot,a->mapPath.source,a->mapPath.category);
   return 1;
  }
+travel:
  if(!ActorMapCoverPath(a,origin,&n))goto fail;
  stage=3;
  if(c->now-m->base_entered_ms>=2500&&!ActorMapAtCover(origin,&n)){
@@ -631,9 +665,10 @@ static int ActorMapCombatStep(GscSession*s,uint64_t id,C1MapPathOperation*operat
 coverVisit:
  if(a->turretMount.currentStack[0]==1){
   int result=ActorMapCoverThink(&c);
-  if(result!=C1_COVER_REENTER)return result;
+  if(result!=C1_COVER_REENTER&&result!=C1_COVER_EXPOSED)return result;
   stage=16;
-  if(!ActorMapChangeCover(&c,1)||!ActorMapPathObserve(operation,error,cap))goto fail;
+  if(!ActorMapChangeCover(&c,result==C1_COVER_REENTER?1:2)||
+     !ActorMapPathObserve(operation,error,cap))goto fail;
   /* A fresh node has either a route or an arrival. Losing all
    * candidates selected state 2 and its own action during ENTER. */
   if(a->turretMount.currentStack[0]==1)return ActorMapCoverThink(&c)==1;
@@ -769,25 +804,24 @@ fail:
  return 0;
 }
 
-/* GAME 58E10 is called from a live animation thread. Unlike interruptPoint
- * it always refreshes the list and may try every candidate in one visit. */
-static int ActorMapCoverFailure(GscSession*s,uint64_t id,const GscActorMethodRequest*q,
- void*context,const cod1ActorLease_t*l,const cod1ActorLease_t*target,int*answer){
- cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
- const cod1SentientRecord_t*t=cod1Sentients+l->sentientIndex;
- C1MapEngagement c={l,a,t,q->now_ms,NULL,s,id};
+/* GAME 58E10 is shared by the animation command and the state 1
+ * controller. Both refresh the candidate list and may try every node
+ * in one visit. Only the command owns a GSC method borrow. */
+static int ActorMapCoverRetry(C1MapEngagement*input,const cod1ActorLease_t*target,int*answer){
+ C1MapEngagement c=*input;
+ const cod1ActorLease_t*l=c.owner;
+ cod1ActorRecord_t*a=c.actor;
+ const cod1SentientRecord_t*t=c.member;
  C1AC14Node held={0};
- C1MapPathOperation*op=NULL;
+ C1MapPathOperation*op=c.operation;
  const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
  const unsigned hit=a->defaults.lifeWords[(0x35c-0x26c)/4];
  int ok=0,stage=1,tried=0,arc;
- if(!a->combat.active||!ActorMapOrdinaryStack(a)||!ActorMapRouteGoal(l,a)||
+ if(!op||!a->combat.active||!ActorMapOrdinaryStack(a)||!ActorMapRouteGoal(l,a)||
     a->pathPlanning||cod1NormalRecords[l->actorIndex]||!ActorLeaseValid(target)||
     !ActorRefEqual(&t->enemy,&target->entity)||!ActorRefEqual(&a->combat.enemy,&t->enemy)||
     c.now<0||c.now>INT_MAX-550||!ActorClaimRead(l,c.now,&held)||!C1AC14Valid(&held))goto done;
- op=calloc(1,sizeof(*op));if(!op)return 0;
- c.operation=op;op->frame.clock.owner.lease=*l;
- op->cover=q;op->coverContext=context;op->coverSession=s;op->coverId=id;
+ memset(&c.choice,0,sizeof(c.choice));c.coverRoot=0;
  stage=2;
  if(!ActorMapPathOwner(op)||!ActorMapCoverSearch(&c))goto done;
  while(a->nativeThreatCount7c8){
@@ -837,5 +871,16 @@ done:
   G_Printf("[cover failure] owner=%u tick=%d stage=%d old=%u slot=%u tried=%d action=%d current=%d planned=%d root=%d ok=%d answer=%d\n",
    l->entity.slot,c.now,stage,held.index,t->rawGoal.node0040,tried,a->scriptedController.timer28,
    a->turretMount.currentTop,a->critical.top,a->combat.coverRoot,ok,*answer);
+ return ok;
+}
+static int ActorMapCoverFailure(GscSession*s,uint64_t id,const GscActorMethodRequest*q,
+ void*context,const cod1ActorLease_t*l,const cod1ActorLease_t*target,int*answer){
+ C1MapPathOperation*op=calloc(1,sizeof(*op));
+ C1MapEngagement c={l,cod1Actors+l->actorIndex,cod1Sentients+l->sentientIndex,q->now_ms,op,s,id};
+ int ok;
+ if(!op)return 0;
+ op->frame.clock.owner.lease=*l;
+ op->cover=q;op->coverContext=context;op->coverSession=s;op->coverId=id;
+ ok=ActorMapCoverRetry(&c,target,answer);
  free(op);return ok;
 }
