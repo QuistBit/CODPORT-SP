@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0706](../optimization/native-game-runtime/evidence/iteration-0704/README.md)** Восстановить общий конструктор trigger_friendlychain, поля и привязку к узлам. Пройти start_wave и установить маяк обычным действием.
+
 **[E0705](../optimization/native-game-runtime/evidence/iteration-0703/README.md)** Разобрать отказ phase6 при смерти второго стрелка и реализовать удар по клиенту из оригинального animscripts/melee. Продолжить к маяку.
 
 **[E0704](../optimization/native-game-runtime/evidence/iteration-0702/README.md)** Связать штатный выход из сценарной анимации с состоянием смерти и пройти бункер в Pathfinder с обычным вводом.

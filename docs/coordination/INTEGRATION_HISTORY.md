@@ -1,5 +1,7 @@
 # История интеграции
 
+**[E0706](../optimization/native-game-runtime/evidence/iteration-0704/README.md)** В прямом запуске Pathfinder игрок убил часового и обоих охранников, пережил взрыв, взял аптечку и активировал start_wave. Оригинальный enemy_waves не нашёл trigger_friendlychain по script_chain.
+
 **[E0705](../optimization/native-game-runtime/evidence/iteration-0703/README.md)** В бункере сценарный охранник погиб за шахматами. Второй остался в бою и в route192 тоже получил смертельное попадание. Разбор его анимации прерван в phase6.
 
 **[E0704](../optimization/native-game-runtime/evidence/iteration-0702/README.md)** Pathfinder. После подбора снаряжения игрок смертельно ранил 537 до выхода из сценки. Следующий кадр отклонил смену состояния. Интегрированы обход соседа и проверка союзника.

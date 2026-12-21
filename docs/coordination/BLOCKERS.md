@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0706](../optimization/native-game-runtime/evidence/iteration-0704/README.md)** На выходе из бункера enemy_waves не находит цепочку 100. Не подтверждены обработка GetEye после удара, смена оружия после гранаты, перерасчёт у стены и сохранения.
+
 **[E0705](../optimization/native-game-runtime/evidence/iteration-0703/README.md)** Смерть второго стрелка после броска, удар по игроку, смерть от гранаты, маяк, сохранения.
 
 **[E0704](../optimization/native-game-runtime/evidence/iteration-0702/README.md)** Смерть во время сценарной сцены, продолжение боя у маяка, смерть игрока от гранаты, перенос тела и сохранения.
