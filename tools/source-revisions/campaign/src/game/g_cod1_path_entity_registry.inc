@@ -71,6 +71,9 @@ static void Cod1PathEntityOriginBorn(gentity_t*ent,const GscEntityRef*ref){
  C1PathEntityRecord*r=Cod1PathEntityPending(ent,ref,1);
  if(!r||!ent->classname||strcmp(ent->classname,"script_origin")||ent->r.bmodel||
     ent->s.eType!=ET_GENERAL||ent->s.modelindex||ent->r.contents)return;
+ /* Script origins have no model or tree. The typed constructor owns
+  * the receiver for the entire allocation, including sound waits. */
+ r->modelThread=G_Cod1PlacedModelThreadRole(ref)==2?2:-1;
  /* Native39640 OR8000 does not set either dynamic-path bit. */
  r->flags=0;r->present=1;r->birth=3;
 }
@@ -198,7 +201,7 @@ static void Cod1PathEntityModelBorn(gentity_t*e,const GscEntityRef*ref){
  /* Thread lifetime is fixed at completed typed BSP construction. It does
   * not depend on the stricter path projection or on a later model index. */
  if(r && !r->modelThread)
-  r->modelThread=G_Cod1PlacedModelThreadRole(ref)?1:-1;
+  r->modelThread=G_Cod1PlacedModelThreadRole(ref)==1?1:-1;
  if(!r||!e->classname||strcmp(e->classname,"script_model")||!e->model||
     strlen(e->model)>=MAX_QPATH||e->s.modelindex<=0||e->s.modelindex>=MAX_MODELS||
     g_cod1ScriptModelCacheRetired||strcmp(g_cod1ScriptModelPaths[e->s.modelindex],e->model)||
@@ -219,10 +222,11 @@ int G_Cod1PlacedModelThreadCurrent(const GscEntityRef *ref,uint64_t serial){
  if(!ref||!serial||serial!=ref->generation||!g_cod1MapEntities||
     level.spawning||level.restarted||!G_Cod1EntitySameAllocation(ref))return 0;
  r=cod1PathEntities+ref->slot;
- if(r->modelThread!=1||r->kind!=7||(r->birth!=2&&r->birth!=3)||
+ if(!((r->modelThread==1&&r->kind==7&&(r->birth==2||r->birth==3))||
+      (r->modelThread==2&&r->kind==1&&r->birth==3))||
     r->entity.epoch!=ref->epoch||r->entity.slot!=ref->slot||
     r->entity.generation!=ref->generation)return 0;
- if(!G_Cod1PlacedModelThreadRole(ref)){r->modelThread=-1;return 0;}
+ if(G_Cod1PlacedModelThreadRole(ref)!=r->modelThread){r->modelThread=-1;return 0;}
  return 1;
 }
 static int Cod1PathEntityModelCurrent(const GscEntityRef*ref){

@@ -52,8 +52,9 @@ static int ScriptModelThreadBody(const GscEntityRef *ref){
     if(!ref||!ActorOwnerAllowed(ref,0))return 0;
     return ScriptModelThreadKind(g_entities+ref->slot);
 }
-/* BSP models share the receiver shape, not the dynamic tree registration.
- * Before MapReady only the real map constructor can record this role. */
+/* Use the same receiver roles for BSP and spawned objects (1 model,
+ * 2 origin). Only the BSP constructor records a placed role. This does
+ * not register a dynamic tree or make a model out of an origin. */
 int G_Cod1PlacedModelThreadRole(const GscEntityRef *ref){
     const ScriptModelThreadOwner *dynamic;
     if(!G_Cod1EntitySameAllocation(ref) || ref->slot<MAX_CLIENTS ||
@@ -61,8 +62,8 @@ int G_Cod1PlacedModelThreadRole(const GscEntityRef *ref){
     dynamic=scriptModelThreads+ref->slot;
     if((dynamic->born || dynamic->tree.key.lease) &&
        !memcmp(&dynamic->owner,ref,sizeof(*ref)))return 0;
-    if(level.spawning)return ScriptModelThreadKind(g_entities+ref->slot)==1;
-    return ScriptModelThreadBody(ref)==1;
+    if(level.spawning)return ScriptModelThreadKind(g_entities+ref->slot);
+    return ScriptModelThreadBody(ref);
 }
 static void ScriptModelThreadBorn(const GscEntityRef *ref){
     ScriptModelThreadOwner *row;int kind;
