@@ -118,8 +118,22 @@ static int ActorDamageFinish(GscEntityRef ref,uint64_t serial,uint64_t runtime,
         return 1;
     }
     while(m->currentTop>0){
-        if(m->currentStack[m->currentTop]==9&&cod1NormalRecords[a-cod1Actors])
+        if(m->currentStack[m->currentTop]==9&&cod1NormalRecords[a-cod1Actors]){
+            const C1NormalRecord *record=cod1NormalRecords[a-cod1Actors];
+            /* 4E0F0 exits this overlay before SET 6. Preserve only the
+             * live leaf identity, never an animation completion or POP. */
+            if(record->mapIdentity&&record->value.clip&&!record->endOrdinal&&
+               record->mapSelection==a->scriptedController.selectionSerial&&
+               !a->mapPath.frame&&!a->mapPath.releasedFrame){
+                a->mapPath.releasedFrame=a->scriptedController.lastSelectionFrame;
+                a->mapPath.releasedTree=record->mapIdentity;
+                a->mapPath.releasedSlot=record->mapSlot;
+                a->mapPath.releasedSerial=record->mapRegistration;
+                a->mapPath.releasedSelection=record->mapSelection;
+                a->mapPath.releasedLeaf=record->value.clip;
+            }
             ActorNormalReleaseOwned((unsigned)(a-cod1Actors),&a->scriptedAux);
+        }
         --m->currentTop;
     }
     ActorStateQueueCommit(a,&after);

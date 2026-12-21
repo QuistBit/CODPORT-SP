@@ -135,11 +135,21 @@ static int ActorMapInterruptRow(const cod1ActorRecord_t*a){
  if(!ActorMapOrdinaryStack(a))return 0;
  return a->turretMount.currentStack[a->turretMount.currentTop];
 }
+/* 4E9E0 unwinds overlays immediately. Base 4 can therefore receive
+ * SET 6 before an ordinary combat route ever existed. The death MAIN
+ * retains the existing Sentient position, never a fabricated combat row. */
+static int ActorMapUnroutedDeath(const cod1ActorRecord_t*a){
+ return !a->combat.active&&!a->combat.receipt&&!a->combat.enemy.epoch&&
+   !a->pathGraphReceipt&&!a->goal.assigned&&!a->goal.changed&&!a->pathPlanning&&
+   !a->turretMount.mounted&&!a->turretMount.claimedNode40&&
+   !C1PFShort((const unsigned char*)a->defaults.pathWords,0x380);
+}
 /* Death remains a controller selection. A live combat actor cannot
  * request the death MAIN and a dying actor cannot resume combat. */
 static int ActorMapDeathSource(const cod1ActorRecord_t*a){
  return ActorDeathLifetime(a)&&a->turretMount.currentStack[0]==6&&
-   a->combat.active&&a->combat.receipt==a->goalGraphReceipt&&a->goalGraphReceipt&&
+   a->goalGraphReceipt&&(a->combat.active?a->combat.receipt==a->goalGraphReceipt:
+    ActorMapUnroutedDeath(a)&&a->goal.assignment==1)&&
    a->mapPath.frame&&a->mapPath.goal&&a->mapPath.goal==a->goal.assignment&&
    a->mapPath.source==GSC_MAP_DEATH&&a->mapPath.category==4&&!a->mapPath.kind&&
    a->defaults.allocation.cell0120==1&&
@@ -161,7 +171,8 @@ static int ActorMapRouteDomain(const C1ControllerOperation*o,const cod1ActorReco
   !a->motion.busy&&!a->motion.model&&!a->motion.active&&!a->stationaryGoal&&
   m->entered&&!m->invalid&&m->actorSerial==l->serial&&!m->force250&&m->selectionSerial&&
   m->lastSelectionFrame&&m->lastSelectionFrame<=q->frame_generation&&
-  ((m->currentSource==4&&m->resumed4)||
+  ((m->currentSource==4&&(m->resumed4||
+      (q->locomotion_source==GSC_MAP_DEATH&&ActorMapUnroutedDeath(a))))||
     (!m->resumed4&&GscMapOrdinarySource(m->currentSource)))&&
   (q->locomotion_source==GSC_MAP_DEATH||ActorMapOrdinaryStack(a))&&!cod1NormalRecords[l->actorIndex]&&
   a->scriptedAux.record==FRESH_AUX_EMPTY&&a->scriptedAux.link==FRESH_LINK_UNATTACHED;

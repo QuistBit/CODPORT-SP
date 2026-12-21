@@ -15,9 +15,10 @@ typedef struct {uint64_t epoch;unsigned index,generation;} GscNodeRef;
 typedef struct {uint64_t epoch;unsigned slot,generation;} GscEntityRef;
 typedef struct {GscEntityRef entity;unsigned actorIndex,sentientIndex;uint64_t serial;} cod1ActorLease_t;
 typedef struct {int assigned;GscNodeRef node;float position[3];uint64_t assignment;int changed;} cod1ActorGoalSnapshot_t;
-typedef struct {int entered,resumed4,invalid,force250,currentSource;uint64_t selectionSerial,actorSerial,lastSelectionFrame;} cod1ActorScriptedController_t;
+typedef struct {int initialized,initTask,entered,resumed4,invalid,force250,currentSource;uint64_t selectionSerial,actorSerial,lastSelectionFrame;} cod1ActorScriptedController_t;
 typedef struct {
- struct {GscEntityRef entityGoal;unsigned node004c;float position[3];} rawGoal;
+ struct {GscEntityRef entityGoal;unsigned node0040,node004c;float position[3];} rawGoal;
+ uint64_t claimGraph;
  struct {float cell0020,goalradius;} defaults;
 } cod1SentientRecord_t;
 typedef struct {
@@ -25,9 +26,12 @@ typedef struct {
  uint64_t goalGraphReceipt,pathGraphReceipt;
  cod1ActorScriptedController_t scriptedController;
  cod1ActorGoalSnapshot_t goal;
- struct {int busy,model;} motion;
- struct {int active;} combat;
- struct {uint64_t releasedFrame,releasedSelection,releasedLeaf,releasedSerial,releasedSlot,releasedTree,frame,goal;} mapPath;
+ struct {int busy,model,active;} motion;
+ struct {int active;uint64_t receipt;GscEntityRef enemy;} combat;
+ struct {int mounted,claimedNode40,currentStack[4];} turretMount;
+ struct {uint32_t pathWords[246];} defaults;
+ struct {uint64_t actorSerial,revision;int record,link,prefix;} scriptedAux;
+ struct {uint64_t releasedFrame,releasedSelection,releasedLeaf,releasedSerial,releasedSlot,releasedTree,frame,goal,source;} mapPath;
 } cod1ActorRecord_t;
 typedef struct {uint64_t selection_serial;} GscActorControllerPrefixRun;
 typedef struct {uint64_t receipt;int status;float position[3],yaw;} cod1NodeGoalSource_t;
@@ -35,6 +39,9 @@ static int valid=1,bound=1,unrouted=1,ordinary=1,cod1ActorGoalBusy,cod1NormalRec
 static struct {struct {struct {uint64_t selection;} queued;} projection[1];} cod1MapTrees;
 static struct {uint64_t identity;} cod1FaceFrames[1];
 static cod1SentientRecord_t cod1Sentients[1];
+enum { FRESH_AUX_EMPTY=0,FRESH_LINK_UNATTACHED=0,FRESH_PREFIX_UNUSED=0 };
+static int C1PFShort(const unsigned char*p,int k){short s;memcpy(&s,p+k,2);return s;}
+static int ActorDeathLifetime(const cod1ActorRecord_t*a){return !a->alive;}
 static int ActorLeaseValid(const cod1ActorLease_t*l){return valid;}
 static int ActorMapFaceBound(unsigned i){return bound;}
 static int ActorControllerUnrouted(const cod1ActorRecord_t*a){return unrouted;}
@@ -96,6 +103,32 @@ int main(void){
   BAD(cod1GraphWorld,1);BAD(cod1ChainRetiring,1);BAD(cod1GraphTopologyRevision,0);
   BAD(cod1GraphStaged,NULL);BAD(graph.records,0);BAD(prepared.count,9);
   BAD(prepared.registryEpoch,7);BAD(available,0);BAD(placed,-1);
+  {
+   cod1ActorRecord_t d=a;uint64_t receipt=0;
+   d.alive=d.scriptedController.resumed4=0;
+   d.turretMount.currentStack[0]=4;d.mapPath.releasedFrame=frame-1-(i%47);
+   d.scriptedController.lastSelectionFrame=d.mapPath.releasedFrame;
+   d.scriptedController.initTask=d.scriptedController.initialized=1;
+   d.scriptedAux.actorSerial=lease.serial;d.scriptedAux.revision=2;
+   assert(ActorMapScriptedDeathReady(&lease,&d,frame));
+   assert(ActorMapDeathPosition(&lease,&d,&receipt)&&receipt==5);
+#define DEAD(field,value) do{unsigned char stash[sizeof(field)];memcpy(stash,&(field),sizeof(field));field=value;\
+ assert(!ActorMapScriptedDeathReady(&lease,&d,frame));memcpy(&(field),stash,sizeof(field));++checks;}while(0)
+   DEAD(d.alive,1);DEAD(d.turretMount.currentStack[0],2);DEAD(d.scriptedController.resumed4,1);
+   DEAD(d.scriptedController.lastSelectionFrame,frame);DEAD(d.scriptedController.force250,1);
+   DEAD(d.scriptedController.currentSource,3);DEAD(d.scriptedController.actorSerial,9);
+   DEAD(d.mapPath.releasedFrame,frame);DEAD(d.mapPath.releasedFrame,frame-48);DEAD(d.mapPath.releasedFrame,0);
+   DEAD(d.mapPath.releasedSerial,0);DEAD(d.mapPath.releasedTree,32);
+   DEAD(d.mapPath.releasedSlot,0);DEAD(d.mapPath.releasedSelection,3);
+   DEAD(d.mapPath.releasedLeaf,0);DEAD(d.scriptedAux.actorSerial,0);
+   DEAD(d.scriptedAux.record,1);DEAD(d.scriptedAux.link,1);DEAD(d.scriptedAux.prefix,1);
+   DEAD(cod1NormalRecords[0],1);DEAD(cod1MapTrees.projection[0].queued.selection,1);
+   DEAD(valid,0);DEAD(bound,0);DEAD(s->rawGoal.node0040,2);DEAD(s->claimGraph,6);
+   DEAD(cod1NodePublication,4);DEAD(cod1ActorGoalBusy,1);DEAD(d.motion.active,1);
+   DEAD(d.goal.assignment,1);DEAD(d.goalGraphReceipt,1);DEAD(d.mapPath.source,3);
+   DEAD(d.combat.active,1);DEAD(d.turretMount.mounted,1);DEAD(s->rawGoal.position[1],NAN);
+#undef DEAD
+  }
   nodeReads=0;assert(ActorMapBindPosition(&lease,&a,&run,frame));
   assert(!a.goal.assigned&&!a.goal.node.epoch&&a.goal.assignment==1&&a.goalGraphReceipt==5);
   assert(ActorMapStoredGoal(&lease,&a)&&!nodeReads);
@@ -110,7 +143,7 @@ int main(void){
   assert(ActorMapStoredGoal(&lease,&a)&&nodeReads==1);
   s->defaults.cell0020=0;assert(!ActorMapStoredGoal(&lease,&a));
  }
- printf("PASS 128 position to node transitions and %d refused stale inputs\n",checks);
+ printf("PASS 128 normal and 128 scripted death positions and %d refused stale inputs\n",checks);
  return 0;
 }
 """
@@ -127,9 +160,12 @@ def main():
 
     route = (ROOT / "src/game/gsc_host/g_cod1_actor_map_route.inc").read_text(encoding="utf-8")
     graph = (ROOT / "tools/source-revisions/campaign/src/game/g_cod1_node_registry.inc").read_text(encoding="utf-8")
-    actual = [function(graph, "G_Cod1PositionGoalGraph")]
+    selection = (ROOT / "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_locomotion_select.inc").read_text(encoding="utf-8")
+    ready = (ROOT / "src/game/gsc_host/g_cod1_actor_map_ready.inc").read_text(encoding="utf-8")
+    actual = [function(graph, "G_Cod1PositionGoalGraph"), function(selection, "ActorMapUnroutedDeath")]
     actual.extend(function(route, name) for name in (
-        "ActorMapPositionFields", "ActorMapPositionBound", "ActorMapBindPosition", "ActorMapStoredGoal"))
+        "ActorMapPositionFields", "ActorMapDeathPosition", "ActorMapPositionBound", "ActorMapBindPosition", "ActorMapStoredGoal"))
+    actual.append(function(ready, "ActorMapScriptedDeathReady"))
     code = FIXTURE.replace("@ACTUAL@", "\n".join(actual))
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)

@@ -17,7 +17,11 @@ typedef struct {
  unsigned nameCount,pendingTick[C1GA_COUNT];
  struct {unsigned token;} flags[C1GA_COUNT];
 } Notes;
-typedef struct {Notes*notify;char (*names)[64];int*nodes;} C1GARecord;
+typedef struct {float goalWeight,rate;} Node;
+typedef struct {Notes*notify;char (*names)[64];Node*nodes;} C1GARecord;
+typedef struct {uint64_t generation,registrationGeneration;Node server;struct {unsigned token;} flag;} c1XAnimRow_t;
+typedef struct {c1XAnimRow_t leaf;} c1XAnimTree_t;
+static const c1XAnimRow_t*C1XAnimGet(const c1XAnimTree_t*t,unsigned n){return t&&n==MAIN?&t->leaf:NULL;}
 static struct {unsigned children;} cod1GenericDefinitions[C1GA_COUNT];
 static struct {unsigned ordinal;int leaf;} c1afu14Definitions[]={{2,1},{4,-1},{5,44},{6,45}};
 static struct {const int*byOrdinal[C1GA_COUNT];} cod1FaceResources;
@@ -30,7 +34,8 @@ int main(void){
  for(earlier=0;earlier<2;earlier++)for(serial=2;serial<66;serial++){
   Notes v={0};char names[C1GA_COUNT][64]={{0}};
   unsigned slot=serial%2?FACE:OTHER;
-  C1GARecord r={&v,names,&node};
+  Node nodes[C1GA_COUNT]={{0}};
+  C1GARecord r={&v,names,nodes};
   v.serial=serial+1;v.nameCount=playing+withFace;
   if(playing){
    v.generation[MAIN]=serial;v.flags[MAIN].token=MAIN+1;strcpy(names[MAIN],"animdone");
@@ -42,6 +47,21 @@ int main(void){
 #define EXPECT(value) do{assert(ActorMapRecordTracks(&r,MAIN,serial,playing)==(value));checks++;}while(0)
 #define BAD(field,value) do{Notes saved=v;v.field=(value);EXPECT(0);v=saved;}while(0)
   EXPECT(1);
+  {
+   c1XAnimTree_t tree={0};c1XAnimRow_t*row=&tree.leaf;
+   row->generation=73;row->registrationGeneration=serial;row->flag.token=MAIN+1;
+   row->server.goalWeight=1;row->server.rate=1;nodes[MAIN]=row->server;
+#define TRACK ActorMapRegisteredLeaf(&r,&tree,MAIN,73,serial)
+   assert(TRACK==playing);
+   assert(!ActorMapRegisteredLeaf(&r,NULL,MAIN,73,serial));
+   assert(!ActorMapRegisteredLeaf(&r,&tree,MAIN,74,serial));
+   assert(!ActorMapRegisteredLeaf(&r,&tree,MAIN,73,serial+1));
+   row->registrationGeneration++;assert(!TRACK);row->registrationGeneration--;
+   row->flag.token=0;assert(!TRACK);row->flag.token=MAIN+1;
+   row->server.rate=0;assert(!TRACK);row->server.rate=1;
+   nodes[MAIN].goalWeight=row->server.goalWeight=0;assert(!TRACK);
+#undef TRACK
+  }
   assert(!ActorMapRecordTracks(&r,MAIN,serial,!playing));
   assert(!ActorMapRecordTracks(&r,MAIN,0,playing));
   assert(!ActorMapRecordTracks(&r,C1GA_COUNT,serial,playing));
@@ -62,7 +82,7 @@ int main(void){
    assert(!ActorMapRecordTracks(&r,MAIN,serial,1));
   }
  }
- printf("PASS %d script and face registration checks\n",checks);
+ printf("PASS %d script and face checks, 512 registered leaf cases\n",checks);
  return 0;
 }
 """
@@ -78,7 +98,7 @@ def main():
         return text[start:text.index("\n}", start) + 2]
 
     update = (HOST / "g_cod1_actor_map_update.inc").read_text(encoding="utf-8")
-    actual = [function(update, "ActorMapRecordTracks")]
+    actual = [function(update, "ActorMapRecordTracks"), function(update, "ActorMapRegisteredLeaf")]
     code = FIXTURE.replace("@ACTUAL@", "\n".join(actual))
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)

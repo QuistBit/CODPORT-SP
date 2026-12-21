@@ -214,6 +214,13 @@ static int ActorMapPositionFields(const cod1ActorRecord_t*a,const cod1SentientRe
   C1MMP14_Vec(s->rawGoal.position)&&isfinite(s->defaults.cell0020)&&
   isfinite(s->defaults.goalradius)&&s->defaults.goalradius>=0;
 }
+static int ActorMapDeathPosition(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,uint64_t*graph){
+ const cod1SentientRecord_t*t=cod1Sentients+l->sentientIndex;
+ if(!ActorLeaseValid(l)||a->goal.assignment||a->goalGraphReceipt||cod1ActorGoalBusy||
+    t->rawGoal.node0040||t->claimGraph||!ActorMapPositionFields(a,t))return 0;
+ *graph=G_Cod1PositionGoalGraph(l->entity.epoch);
+ return *graph!=0;
+}
 static int ActorMapPositionBound(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
  return a->goal.assignment==1&&a->goalGraphReceipt&&
    ActorMapPositionFields(a,cod1Sentients+l->sentientIndex)&&
@@ -315,7 +322,7 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
  if(!ActorLeaseValid(l)||i>=COD1_ACTOR_CAPACITY||l->kind!=COD1_ACTOR_LEASE_ACTOR||
     (run&&(!ActorRefEqual(&l->entity,&run->entity)||run->actor_serial!=l->serial)))return 0;
  a=cod1Actors+i;t=cod1Sentients+l->sentientIndex;m=&a->scriptedController;
- if(!a->goal.assigned&&!a->goal.assignment&&
+ if(a->alive&&!a->goal.assigned&&!a->goal.assignment&&
     !ActorMapBindPosition(l,a,run,q->generation))return 0;
  selection=m->selectionSerial;oldSource=m->currentSource;
  if(!run&&a->alive){

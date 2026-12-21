@@ -1,4 +1,4 @@
-"""Exercise combat and cover exits to death on the actual state consumer."""
+"""Exercise scripted, combat and cover exits to death on the actual state consumer."""
 import argparse
 from pathlib import Path
 import subprocess
@@ -18,7 +18,7 @@ FIXTURE = r"""
 #include "surfaceflags.h"
 #include "g_cod1_actor_state_consumer_core.h"
 #include "cod1_gsc/gsc_map_ordinary_source.h"
-typedef struct { unsigned slot; } GscEntityRef;
+typedef struct { unsigned slot; uint64_t epoch; } GscEntityRef;
 enum { GSC_ACTOR_ANIMATION_SET=2,GSC_ACTOR_ANIMATION_CLEAR=1,GSC_ACTOR_INTERRUPT_POINT=15,GSC_ACTOR_ANIMATION_ORIENT_MODE=8 };
 typedef struct { unsigned method,scalar_bits[3];char notify[64]; } GscActorAnimationRequest;
 typedef struct { unsigned actorIndex,sentientIndex; GscEntityRef entity; } cod1ActorLease_t;
@@ -33,25 +33,25 @@ typedef struct {
  uint64_t runtime,catalog,revision;
 } cod1ActorScriptedController_t;
 typedef struct {
- struct { int currentTop,currentStack[COD1_CRITICAL_STACK_CAPACITY]; } turretMount;
+ struct { int mounted,claimedNode40,currentTop,currentStack[COD1_CRITICAL_STACK_CAPACITY]; } turretMount;
  cod1ActorCriticalState_t critical;
- struct { struct { int cell025c,cell0120,cell0134; } allocation; } defaults;
- struct { int active;uint64_t receipt; } combat;
+ struct { struct { int cell025c,cell0120,cell0134; } allocation; uint32_t pathWords[246]; } defaults;
+ struct { int active;uint64_t receipt;GscEntityRef enemy; } combat;
  struct { uint64_t frame,goal;int source,category,kind; } mapPath;
- struct { uint64_t assignment; } goal;
+ struct { uint64_t assignment;int assigned,changed;float position[3]; } goal;
  struct { struct { unsigned nativeContents; int cell01b4; } entity; } nativeData;
  int alive,pathPlanning;
  struct { uint64_t frame; } towerTouch;
  struct { int present; } dobj;
  struct { int linked; } spatial;
- uint64_t goalGraphReceipt;
+ uint64_t goalGraphReceipt,pathGraphReceipt;
  cod1ActorScriptedController_t scriptedController;
  c1apr14State_t pose;
 } cod1ActorRecord_t;
 typedef struct { unsigned node; } C1AC14Node;
 static struct { int integer; } g_debugMove;
 #define G_Printf printf
-static struct { struct { unsigned node0040; } rawGoal; } cod1Sentients[1];
+static struct { struct { unsigned node0040; float position[3]; } rawGoal; } cod1Sentients[1];
 static cod1ActorRecord_t cod1Actors[1];
 typedef struct { int active,hasDObj;uint64_t topologySerial;unsigned contents; } cod1SpatialActorState_t;
 static struct { struct { int linked; } r; } g_entities[1];
@@ -73,6 +73,10 @@ static int ActorDeathGround(C1MapPoseCall*c,c1apr14State_t*s,int entry){
  assert(!s->bodyPitch&&!s->feetPitch);s->bodyPitch=13;return failure!=5;
 }
 static cod1ActorCriticalState_t ActorStateQueueKernel(const cod1ActorRecord_t*a){return a->critical;}
+static int C1PFShort(const unsigned char*p,int k){short s;memcpy(&s,p+k,2);return s;}
+static int ActorMapDeathPosition(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,uint64_t*g){
+ *g=13;return !a->goal.assignment&&!a->goalGraphReceipt&&failure!=11;
+}
 static int ActorMapDeathReady(const void*p,uint64_t f){return p&&f&&failure!=6;}
 static int ActorClaimChange(const cod1ActorLease_t*l,int n,const C1AC14Node*node){
  assert(node==NULL&&cod1Sentients->rawGoal.node0040==142);
@@ -190,6 +194,32 @@ int main(void){
   assert(!released&&cod1Sentients->rawGoal.node0040==142);
  }
  {
+  /* SET 6 after the scripted overlay has already been popped. No
+   * combat receipt, assigned node, generated path or normal release. */
+  int rejected=0;
+  memset(a,0,sizeof(*a));a->turretMount.currentStack[0]=4;
+  a->critical.stack[0]=6;a->critical.command_count=1;
+  a->critical.commands[0].operation=1;a->critical.commands[0].state=6;
+  cod1Sentients->rawGoal.node0040=0;cod1Sentients->rawGoal.position[1]=-34.5f;
+  a->scriptedController.currentSource=4;
+  failure=0;released=0;
+#define REFUSE(field) do{field=1;saved=*a;assert(!ActorMapDeathStep(&c)&&!memcmp(a,&saved,sizeof(saved)));field=0;++rejected;}while(0)
+  REFUSE(a->combat.receipt);REFUSE(a->combat.enemy.epoch);
+  REFUSE(a->turretMount.mounted);REFUSE(a->turretMount.claimedNode40);
+  REFUSE(a->pathGraphReceipt);REFUSE(a->goal.assigned);REFUSE(a->goal.changed);
+  REFUSE(a->defaults.pathWords[0x380/4]);REFUSE(a->pathPlanning);
+  REFUSE(a->goal.assignment);REFUSE(a->goalGraphReceipt);REFUSE(cod1Sentients->rawGoal.node0040);
+#undef REFUSE
+  failure=11;saved=*a;assert(!ActorMapDeathStep(&c)&&!memcmp(a,&saved,sizeof(saved)));
+  failure=0;assert(ActorMapDeathStep(&c)&&ActorMapDeathSource(a));
+  assert(!released&&!a->goal.assigned&&a->goal.assignment==1&&a->mapPath.goal==1);
+  assert(a->goalGraphReceipt==13&&a->goal.position[1]==-34.5f);
+  assert(a->turretMount.currentStack[0]==6&&a->scriptedController.timer28==400);
+  assert(!a->combat.active&&!a->combat.receipt&&!a->critical.command_count);
+  assert(ActorMapDeathStep(&c)&&a->goal.assignment==1);
+  printf("PASS scripted death, %d refusals\n",rejected+1);
+ }
+ {
   unsigned n,values[]={0,COD1_SPATIAL_ACTOR_CONTENTS,CONTENTS_CORPSE,0xdead};
   cod1SpatialActorState_t s={0};
   cod1SpatialActorLink_t q={0};
@@ -243,6 +273,7 @@ def main():
               function(controller, "ActorControllerActualRead"),
               function(controller, "ActorControllerActualCommit"),
               function(combat, "ActorMapCombatTimer"),
+              function(selection, "ActorMapUnroutedDeath"),
               function(selection, "ActorMapDeathSource"),
               function(step, "ActorMapMovementState"),
               function(step, "ActorMapPathTouch"),

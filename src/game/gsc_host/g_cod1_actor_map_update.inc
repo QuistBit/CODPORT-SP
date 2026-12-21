@@ -60,6 +60,14 @@ static int ActorMapRecordTracks(const C1GARecord*r,unsigned main,uint64_t regist
 /* Nonempty registrations require the actual active record on a later
  * selection or an update. A named leaf is never an INIT authority. */
 #include "g_cod1_actor_map_queued.inc"
+static int ActorMapRegisteredLeaf(const C1GARecord*r,const c1XAnimTree_t*tree,unsigned n,uint64_t slot,uint64_t registration){
+ const c1XAnimRow_t*row;
+ if(!slot||!ActorMapRecordTracks(r,n,registration,1))return 0;
+ row=C1XAnimGet(tree,n);
+ return row&&row->generation==slot&&row->registrationGeneration==registration&&row->server.goalWeight>0&&
+    !memcmp(&row->flag,r->notify->flags+n,sizeof(row->flag))&&
+    !memcmp(&row->server,r->nodes+n,sizeof(row->server));
+}
 static int ActorMapRecordRegistration(const C1ControllerOperation*o,const C1GARecord*r){
  const unsigned i=o->lease.actorIndex;
  const C1NormalRecord*p=cod1NormalRecords[i];
@@ -72,6 +80,18 @@ static int ActorMapRecordRegistration(const C1ControllerOperation*o,const C1GARe
  if(o->map.queued.selection)return ActorMapQueuedSelection(o,r);
  if(freed){
   if(o->kind==C1CTRL_SELECT&&o->q.step.locomotion_source){
+   /* SET 6 interrupts a weighted leaf. Its registration must still be
+    * live on this tree before the old MAIN can be released. */
+   if(!m->resumed4&&m->currentSource==4&&o->q.step.locomotion_source==GSC_MAP_DEATH){
+    n=a->mapPath.releasedLeaf;
+    if(!ActorMapRouteDomain(o,a)||!ActorMapUnroutedDeath(a)||
+       a->mapPath.releasedFrame!=m->lastSelectionFrame||
+       !m->lastSelectionFrame||m->lastSelectionFrame>=o->q.step.frame_generation||
+       a->mapPath.releasedSelection!=m->selectionSerial||!a->mapPath.releasedSlot||
+       a->mapPath.releasedTree!=o->treeOwnerIdentity||r->notify->ownerIdentity!=o->treeOwnerIdentity)return 0;
+    return ActorMapRegisteredLeaf(r,&cod1ActorXAnim[i].tree,n,
+       a->mapPath.releasedSlot,a->mapPath.releasedSerial);
+   }
    /* The active MAIN may own several live branches. ActorControllerMapSame
     * compares its tree and projection, then capture validates every row.
     * Only the first transition from 9 uses the just-released leaf. */
@@ -114,12 +134,8 @@ static int ActorMapRecordRegistration(const C1ControllerOperation*o,const C1GARe
  n=p->value.clip;
  if(!n)return ActorMapFinishedRegistration(o,r,p,freed);
  if(freed||p->endOrdinal||p->endFrame||p->endSlot||p->endSelection||p->endTree||p->endRegistration||
-    n>=C1GA_COUNT||p->clipNative!=cod1GenericSourceOrder.order[n]||
-    !ActorMapRecordTracks(r,n,p->mapRegistration,1))return 0;
- row=C1XAnimGet(&cod1ActorXAnim[i].tree,n);
- return row&&row->generation==p->mapSlot&&row->registrationGeneration==r->notify->generation[n]&&row->server.goalWeight>0&&
-    !memcmp(&row->flag,r->notify->flags+n,sizeof(row->flag))&&
-    !memcmp(&row->server,r->nodes+n,sizeof(row->server));
+    n>=C1GA_COUNT||p->clipNative!=cod1GenericSourceOrder.order[n])return 0;
+ return ActorMapRegisteredLeaf(r,&cod1ActorXAnim[i].tree,n,p->mapSlot,p->mapRegistration);
 }
 static int ActorMapUpdateBound(const C1FaceFrameCall*c){
  const C1ControllerOperation*o=&cod1ControllerOperation;

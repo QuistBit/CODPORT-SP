@@ -182,8 +182,10 @@ static int ActorDeathTransition(void*ctx,int phase,int state,int related,int*out
  C1AC14Node held;
  if(!out||!ActorMapPublishCurrent(c)||!ActorDeathLifetime(a))return 0;
  *out=0;
- if(phase==COD1_ACTOR_STATE_EXIT&&!d->phase&&related==6&&(state==1||state==2)){
+ if(phase==COD1_ACTOR_STATE_EXIT&&!d->phase&&related==6&&
+    (state==1||state==2||(state==4&&ActorMapUnroutedDeath(a)))){
   d->claimed=cod1Sentients[l->sentientIndex].rawGoal.node0040;
+  if(state==4&&d->claimed)return 0;
   if(d->claimed&&!ActorClaimRead(l,c->request.now,&held))return 0;
   d->prior=state;d->phase=1;return 1;
  }
@@ -200,7 +202,7 @@ static int ActorMapDeathStep(C1MapPoseCall*c){
  cod1ActorScriptedController_t*m=&a->scriptedController;
  const int now=c->request.now;
  if(!ActorMapPublishCurrent(c)||!ActorDeathLifetime(a)||m->revision>=UINT64_MAX-3||
-    now<0||now>INT_MAX-550||!a->combat.active)return 0;
+    now<0||now>INT_MAX-550||(!a->combat.active&&!ActorMapUnroutedDeath(a)))return 0;
  if(a->critical.command_count){
   C1MapDeathEntry d={0};
   cod1ActorActualState_t actual;
@@ -213,6 +215,12 @@ static int ActorMapDeathStep(C1MapPoseCall*c){
      !ActorMapPublishCurrent(c)||!ActorMapDeathReady(c->borrowed,c->request.generation)||
      d.claimed!=cod1Sentients[l->sentientIndex].rawGoal.node0040||
      (d.claimed&&!ActorClaimChange(l,now,NULL)))return 0;
+  if(d.prior==4){
+   uint64_t graph;
+   if(!ActorMapDeathPosition(l,a,&graph))return 0;
+   memcpy(a->goal.position,cod1Sentients[l->sentientIndex].rawGoal.position,12);
+   a->mapPath.goal=a->goal.assignment=1;a->goalGraphReceipt=graph;
+  }
   ActorControllerActualCommit(a,&actual);ActorStateQueueCommit(a,&queue);
   ActorProneWrite(a,&d.pose,m->runtime,m->catalog,now);
   ActorMapCombatTimer(m,now,400);

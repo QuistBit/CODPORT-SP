@@ -100,12 +100,12 @@ typedef struct {
  int pathPlanning,alive;
  unsigned sentientIndex;
  cod1ActorScriptedController_t scriptedController;
- struct {int active,coverRoot;uint64_t receipt;} combat;
- struct {int currentTop,currentStack[6],claimedNode40;} turretMount;
+ struct {int active,coverRoot;uint64_t receipt;struct {uint64_t epoch;} enemy;} combat;
+ struct {int currentTop,currentStack[6],claimedNode40,mounted;} turretMount;
  cod1ActorCriticalState_t critical;
  struct {unsigned char pathWords[C1PF_BYTES];struct {int cell0120;} allocation;} defaults;
  struct {uint64_t frame,goal;int kind,category,source;} mapPath;
- struct {int assigned;uint64_t assignment;} goal;
+ struct {int assigned;uint64_t assignment;int changed;} goal;
  struct {int active,busy;} motion;
 } cod1ActorRecord_t;
 #define COD1_SENTIENT_CAPACITY 1

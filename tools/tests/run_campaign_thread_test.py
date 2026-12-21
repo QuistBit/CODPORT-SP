@@ -29,7 +29,7 @@ typedef struct { uint64_t receipt; int(*current)(void); } GscMapExecutionCertifi
 typedef struct { uint64_t serial;Ref owner;int(*current)(void); } GscEntityExecutionCertificate;
 typedef struct {
  int used,initial_stop,ordinary_source;
- Ref entity;uint64_t actor_serial,runtime,selection,receipt,task_serial,last_frame;
+ Ref entity;uint64_t actor_serial,runtime,selection,receipt,task_serial,last_frame,resumed_generation;
  Task*task;GscEntityExecutionCertificate certificate;GscMapExecutionCertificate map;
 } R243ControllerMainOwner;
 typedef struct {
@@ -108,13 +108,14 @@ static void resumed(Task parent,Task child){
  assert(CALL);
  for(int i=-2;i<=18;i++){
   o->ordinary_source=i;
-  int wanted=(i==1||i==2||i==3||(i>=5&&i<=16));
+  int wanted=(i==1||i==2||i==3||(i>=5&&i<=17));
   assert(!!R243MapPathResume(&r,&q,lease_probe,&q,9,4,476,i,472,map)==wanted);
   assert(!!GscMapOrdinaryModule(i)==wanted);
  }
  assert(!strcmp(GscMapOrdinaryModule(5),"animscripts/combat"));
  assert(!strcmp(GscMapOrdinaryModule(6),"animscripts/reacquire"));
  assert(!strcmp(GscMapOrdinaryModule(7),"animscripts/concealment_crouch"));
+ assert(!strcmp(GscMapOrdinaryModule(17),"animscripts/death"));
  assert(!strcmp(GscMapOrdinaryModule(16),"animscripts/cover_wide_right"));
  o->ordinary_source=2;
  REJECT(o->used,0);REJECT(o->initial_stop,1);REJECT(o->ordinary_source,1);
@@ -216,7 +217,27 @@ static void resumed(Task parent,Task child){
  assert(!r243_map_path_executing(&r,&root));memcpy(&(x),saved,sizeof(x)); \
  assert(r243_map_path_executing(&r,&root)); \
 }while(0)
+static void scripted_death_test(void){
+ R243ControllerMainOwner owner={0};
+ int allowed=0;
+ for(unsigned i=0;i<4096;i++){
+  uint64_t frame=(i>>10)==0?0:(i>>10)==1?1:(i>>10)==2?123:UINT64_MAX;
+  int owned=!!(i&1),mapped=!!(i&2),source=(i&4)?GSC_MAP_DEATH:GSC_MAP_COMBAT;
+  owner.ordinary_source=(i&8)?GSC_MAP_COMBAT:0;
+  owner.initial_stop=!!(i&16);owner.resumed_generation=(i&32)?frame:0;
+  owner.selection=(i&64)?11:0;owner.receipt=(i&128)?7:0;
+  owner.last_frame=frame-((i>>8)&3);
+  /* Bits 0..2 require owned, map and death. The previous owner must
+   * carry neither a movement source, initial stop nor resume grant.
+   * Both handles must be present and the gap must be exactly one. */
+  int expected=frame>1&&(i&7)==7&&!(i&56)&&(i&192)==192&&((i>>8)&3)==1;
+  assert(locomotion_scripted_death(&owner,owned,mapped,source,frame)==expected);
+  allowed+=expected;
+ }
+ assert(allowed==2);puts("PASS scripted death selection, 4096 previous frame and ownership cases");
+}
 int main(void){
+ scripted_death_test();
  Task root={0},child,descendant,sibling;
  GscRuntime r={0};
  root.serial=root.map_path_main=3;root.depth=root.host_entry_pins=1;
@@ -286,7 +307,8 @@ def main():
     controller = (CAMPAIGN / "gsc_vm_r243_controller_driver.inc").read_text(encoding="utf-8")
     start = controller.index("/* A returned MAIN has no continuation.")
     kill = controller[start:controller.index("static int r243_replace_main(", start)]
-    fixture = FIXTURE.replace("/* checks */", "\n".join((source, binding, running, family, returned, transfer, drain, resume_owner, resumed, kill)))
+    death = read_function(CAMPAIGN / "gsc_vm_locomotion_main.inc", "static int locomotion_scripted_death(")
+    fixture = FIXTURE.replace("/* checks */", "\n".join((source, death, binding, running, family, returned, transfer, drain, resume_owner, resumed, kill)))
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)

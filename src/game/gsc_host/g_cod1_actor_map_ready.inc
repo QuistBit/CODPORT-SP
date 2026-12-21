@@ -33,6 +33,31 @@ static int ActorMapRunningGoalOwner(const cod1ActorLease_t*l,C1MapGoalOwner*out,
  out->slot=cod1ActorXAnim[i].tree.revision;out->registration=r->notify->serial;
  return 2;
 }
+/* ActorDamageFinish has already popped state 9 and freed its record.
+ * Do not treat this as a completed clip or grant a live actor a resume. */
+static int ActorMapDeathPosition(const cod1ActorLease_t*,const cod1ActorRecord_t*,uint64_t*);
+static int ActorMapScriptedDeathReady(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,uint64_t frame){
+ const unsigned i=l->actorIndex;
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ uint64_t graph;
+ return ActorDeathLifetime(a)&&a->turretMount.currentStack[0]==4&&
+    ActorMapUnroutedDeath(a)&&m->currentSource==4&&!m->resumed4&&!m->force250&&
+    m->entered&&m->initialized&&m->initTask&&!m->invalid&&m->actorSerial==l->serial&&
+    m->selectionSerial&&m->lastSelectionFrame&&m->lastSelectionFrame<frame&&
+    !a->mapPath.frame&&!a->mapPath.goal&&!a->mapPath.source&&
+    /* GAME stores the frame of the initial selection. The VM separately
+     * proves that the same task ran in the preceding update. */
+    a->mapPath.releasedFrame==m->lastSelectionFrame&&
+    a->mapPath.releasedSelection==m->selectionSerial&&a->mapPath.releasedLeaf&&
+    a->mapPath.releasedSlot&&a->mapPath.releasedSerial&&a->mapPath.releasedTree&&
+    a->mapPath.releasedTree==cod1FaceFrames[i].identity&&
+    !a->motion.busy&&!a->motion.active&&!a->motion.model&&!a->stationaryGoal&&
+    !cod1NormalRecords[i]&&!cod1MapTrees.projection[i].queued.selection&&
+    a->scriptedAux.actorSerial==l->serial&&a->scriptedAux.revision&&
+    a->scriptedAux.record==FRESH_AUX_EMPTY&&a->scriptedAux.link==FRESH_LINK_UNATTACHED&&
+    a->scriptedAux.prefix==FRESH_PREFIX_UNUSED&&ActorMapFaceBound(i)&&
+    ActorMapDeathPosition(l,a,&graph);
+}
 /* The command is queued after PLAYER think. Wait for a complete next
  * frame, including the previous MAIN's notes, before changing source. */
 static int ActorMapDeathReady(const C1MCPrepared*row,uint64_t frame){
@@ -41,8 +66,10 @@ static int ActorMapDeathReady(const C1MCPrepared*row,uint64_t frame){
  const cod1ActorRecord_t*a=cod1Actors+i;
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  const int base=a->turretMount.currentStack[0];
- return ActorDeathLifetime(a)&&a->combat.active&&a->goalGraphReceipt&&a->combat.receipt==a->goalGraphReceipt&&
-    (base==1||base==2||ActorMapDeathSource(a))&&
+ if(base==4)return ActorMapScriptedDeathReady(l,a,frame);
+ return ActorDeathLifetime(a)&&a->goalGraphReceipt&&
+    (base==6?ActorMapDeathSource(a):
+     (base==1||base==2)&&a->combat.active&&a->combat.receipt==a->goalGraphReceipt)&&
     a->mapPath.frame&&a->mapPath.frame==m->lastSelectionFrame&&m->lastSelectionFrame<frame&&
     m->selectionSerial&&m->actorSerial==l->serial&&m->entered&&m->initTask&&!m->invalid&&
     !m->force250&&!m->resumed4&&m->nativeClass268==a->mapPath.kind&&m->currentSource==a->mapPath.source&&

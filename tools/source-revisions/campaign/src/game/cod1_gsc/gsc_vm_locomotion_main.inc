@@ -24,6 +24,17 @@ static int locomotion_vm_available(const GscRuntime *r,int source){
   !r->advancing&&!r->executing_task&&!r->entity_entry_depth&&!r->entity_sequence_busy&&
   r237_owner_current(r,r->r237_frame_time_root)&&!r->r237_frame_open&&r237_bucket(r)==r->now_ms;
 }
+/* A lethal hit after the last scripted update unwinds state 9 before
+ * the next selection. It has no same-frame RESUME grant. Only an owned
+ * death MAIN can replace that preceding scripted waiter. The selector
+ * must still prove SET 6, and r243_replace_main must deliver killanimscript
+ * to the exact retained entity task before releasing the old owner. */
+static int locomotion_scripted_death(const R243ControllerMainOwner*owner,
+ int owned,int mapped,int source,uint64_t frame){
+ return owned&&mapped&&source==GSC_MAP_DEATH&&frame>1&&owner->last_frame==frame-1&&
+    !owner->ordinary_source&&!owner->initial_stop&&!owner->resumed_generation&&
+    owner->selection&&owner->receipt;
+}
 /* Both adapters supply either checked borrowed ranges or their own C locals.
  * The final application still sees the current map and certificate. */
 static int locomotion_vm_execute(GscRuntime*r,const GscEntityExecutionCertificate*input,
@@ -54,7 +65,9 @@ static int locomotion_vm_execute(GscRuntime*r,const GscEntityExecutionCertificat
  if(owner){
   const int resumed=owned&&r->map_actor_animations_enabled&&source>0&&!owner->ordinary_source&&
      owner->resumed_generation==l->q.frame_generation&&owner->last_frame==l->q.frame_generation;
-  if((!resumed&&((owner->ordinary_source!=1&&owner->ordinary_source!=2&&
+  const int interrupted=locomotion_scripted_death(owner,owned,r->map_actor_animations_enabled,
+     source,l->q.frame_generation);
+  if((!resumed&&!interrupted&&((owner->ordinary_source!=1&&owner->ordinary_source!=2&&
      !(r->map_actor_animations_enabled&&GscMapOrdinarySource(owner->ordinary_source)))||owner->last_frame>=l->q.frame_generation))||
      owner->initial_stop||owner->selection==UINT64_MAX||!r243_main_task_owned(r,owner->task,owner->task_serial)||
      !r243_main_owner_current(l,owner)||memcmp(&owner->certificate,&cert,sizeof(cert)))goto done;
