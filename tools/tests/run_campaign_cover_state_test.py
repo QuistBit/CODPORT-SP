@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 GAME = ROOT / "tools/source-revisions/campaign/src/game"
 CHECK = r"""
 #include <assert.h>
+#include <stdlib.h>
 #include <stdio.h>
 #include <limits.h>
 #include "bg_cod1_actor_cover14.h"
@@ -42,20 +43,32 @@ typedef struct {
  unsigned sentientIndex,nativeThreatCount7c8;
  cod1ActorScriptedController_t scriptedController;
  struct {int active,coverRoot,attempt;uint64_t receipt;GscEntityRef enemy;} combat;
- struct {uint64_t frame,goal;int kind,category,source;} mapPath;
+ struct {uint64_t frame,goal;int kind,category,source,timeout;} mapPath;
+ int pathPlanning;
+ struct {int hit;} contacts;
  struct {uint64_t assignment;} goal;
  struct {struct {float pitch,yaw,yawCopy;} orientation;} nativeData;
  int nativeMode264;
  struct {int claimedNode40Known,claimedNode40,currentStack[6],currentTop;} turretMount;
  cod1ActorCriticalState_t critical;
- struct {unsigned char pathWords[C1PF_BYTES];struct {int cell0120,defaultsightlatency;} allocation;} defaults;
+ struct {unsigned lifeWords[64];unsigned char pathWords[C1PF_BYTES];struct {int cell0120,defaultsightlatency;} allocation;} defaults;
 } cod1ActorRecord_t;
 typedef struct {GscEntityRef entity;uint64_t serial;unsigned actorIndex,sentientIndex,kind;} cod1ActorLease_t;
+typedef struct {int now_ms;} GscActorMethodRequest;
+typedef struct {int active;} GscSession;
+typedef struct {
+ struct {struct {struct {cod1ActorLease_t lease;} owner;} clock;} frame;
+ const GscActorMethodRequest*cover;
+ GscSession*coverSession;
+ uint64_t coverId;
+ void*coverContext;
+} C1MapPathOperation;
 typedef struct {
  const cod1ActorLease_t*owner;
  cod1ActorRecord_t*actor;
  const cod1SentientRecord_t*member;
  int now;
+ C1MapPathOperation*operation;GscSession*session;uint64_t id;
  C1AC14Node choice;
  int coverRoot;
 } C1MapEngagement;
@@ -63,6 +76,7 @@ static cod1SentientRecord_t cod1Sentients[1];
 static cod1ActorRecord_t cod1Actors[1];
 static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){return a->slot==b->slot;}
 static int ActorLeaseValid(const cod1ActorLease_t*l){
+ if(l->entity.slot==1)return l->serial==88;
  return !l->sentientIndex&&!l->actorIndex&&l->serial==cod1Actors->serial&&l->serial==cod1Sentients->serial;
 }
 static cod1ActorCriticalState_t ActorStateQueueKernel(cod1ActorRecord_t*a){return a->critical;}
@@ -94,6 +108,12 @@ static int ActorMapCombatTarget(const C1MapEngagement*c,int latency,cod1ActorLea
  assert(latency==250);*out=sight;return SentientLeaseForEntity(&c->member->enemy,t);
 }
 static int ActorMapCoverAttempt(C1MapEngagement*c,const cod1ActorLease_t*t,int search){
+ if(!search){
+  assert(c->operation->cover&&t->serial==88&&c->actor->nativeThreatCount7c8>0);
+  --c->actor->nativeThreatCount7c8;
+  if(++tries==pick){c->choice=physical;c->coverRoot=6;}
+  return 1;
+ }
  assert(!c->member->rawGoal.node0040&&!c->member->claimGraph&&!c->actor->turretMount.claimedNode40);
  assert(search&&t->serial==88);
  ++tries;
@@ -102,6 +122,20 @@ static int ActorMapCoverAttempt(C1MapEngagement*c,const cod1ActorLease_t*t,int s
  return 1;
 }
 /* transition */
+#ifndef ENTITYNUM_WORLD
+#define ENTITYNUM_WORLD 1022
+#endif
+static int cod1NormalRecords[1],cod1SentientByEntity[ENTITYNUM_WORLD];
+static int ActorMapRouteGoal(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){return ActorLeaseValid(l)&&a->goalGraphReceipt==42;}
+static int ActorMapOrdinaryStack(const cod1ActorRecord_t*a){return a->turretMount.currentStack[0]==1&&a->critical.stack[0]==1;}
+static int ActorMapPathOwner(C1MapPathOperation*op){return op->coverSession->active&&op->coverContext==op->cover&&op->coverId==7&&ActorLeaseValid(&op->frame.clock.owner.lease);}
+static int ActorMapCoverSearch(C1MapEngagement*c){c->actor->nativeThreatCount7c8=3;tries=0;return 1;}
+static int ActorContactCurrent(unsigned hit,int*record){return hit==0;}
+static int ActorMapNodeRoute(C1MapEngagement*c,const cod1ActorLease_t*t,const C1AC14Node*n,int*pass){
+ assert(n->index+1==c->member->rawGoal.node0040&&t->serial==88);
+ *pass=routeResult;return 1;
+}
+/* same or new cover */
 int main(void){
  unsigned char data[2*116]={0};
  float target[3]={100,20,10};
@@ -206,6 +240,30 @@ int main(void){
   puts("PASS 10 modules, arrival, arc refresh at 250 ms, expired goal and retained class");
  }
  physical=read;a->defaults.allocation.defaultsightlatency=250;
+ {
+  cod1ActorLease_t foe={{1},88,1,1,COD1_ACTOR_LEASE_ACTOR};
+  GscSession session={0};GscActorMethodRequest q={1250};
+  int answer=-1;
+  level.time=c.now=q.now_ms;
+  g_entities[1].r.currentOrigin[0]=1001;
+#define FAILED_SHOT ActorMapCoverFailure(&session,7,&q,&q,&l,&foe,&answer)
+  assert(!FAILED_SHOT);session.active=1;
+  pick=0;
+  assert(FAILED_SHOT&&answer==1&&tries==3&&s->rawGoal.node0040==2&&a->scriptedController.timer28==101);
+  pick=2;routeResult=1;
+  Cod1CoverRow(data,0,&physical);
+  memcpy(p+0x38c,physical.position,12);
+  assert(FAILED_SHOT&&answer==1&&tries==2&&s->rawGoal.node0040==1);
+  assert(a->scriptedController.timer28==100&&a->scriptedController.timer2c==1300&&a->scriptedController.timer34==1800);
+  pick=3;physical=read;memcpy(p+0x38c,target,12);
+  assert(FAILED_SHOT&&answer==1&&tries==3&&s->rawGoal.node0040==2);
+  pick=0;g_entities[1].r.currentOrigin[0]=-1001;
+  assert(FAILED_SHOT&&!answer&&tries==3&&ActorMapCoverExitQueued(a));
+  assert(ActorMapChangeCover(&c,2)&&!ActorCoverBinding(a)&&a->turretMount.currentStack[0]==2);
+  c.choice=physical;c.coverRoot=6;
+  assert(ActorMapTakeCover(&c,1)&&ActorMapConsumeCover(&l,c.now));
+  puts("PASS failed shots, fresh list, retained claim, replacement, timers and queued exit");
+ }
  for(int k=0;k<4;k++){
   int now=5000+100*k;
   level.time=c.now=now;
@@ -253,8 +311,9 @@ def main():
     code = CHECK.replace("/* transition */", "\n".join((
         extract("static float ActorFloatFromBits( uint32_t bits ) {"),
         extract("static int ActorQuantizeAngle( float input, float *out ) {"),
-        check, binding, queued[:queued.index("\n}") + 2], timer[:timer.index("\n}") + 2], transition
+        check, binding, queued[:queued.index("static int ActorMapCoverTravel(")], timer[:timer.index("\n}") + 2], transition
     )))
+    code = code.replace("/* same or new cover */", combat[combat.index("static int ActorMapCoverFailure("):])
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)
         (path / "cover_state.c").write_text(code, encoding="utf-8")

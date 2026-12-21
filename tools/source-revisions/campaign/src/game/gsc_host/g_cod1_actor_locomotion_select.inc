@@ -19,6 +19,12 @@ static int ActorMapCoverQueued(const cod1ActorRecord_t*a){
     !a->critical.top&&a->critical.stack[0]==1&&a->critical.command_count==1&&
     a->critical.commands[0].operation==1&&a->critical.commands[0].state==1;
 }
+static int ActorMapCoverExitQueued(const cod1ActorRecord_t*a){
+ return a->combat.active&&a->combat.receipt==a->goalGraphReceipt&&ActorCoverBinding(a)&&
+    !a->turretMount.currentTop&&a->turretMount.currentStack[0]==1&&
+    !a->critical.top&&a->critical.stack[0]==2&&a->critical.command_count==1&&
+    a->critical.commands[0].operation==1&&a->critical.commands[0].state==2;
+}
 static int ActorMapCoverTravel(const cod1ActorRecord_t*a){
  return a->combat.active&&a->turretMount.currentStack[0]==1&&
    a->scriptedController.timer28==100&&ActorCoverBinding(a);
@@ -91,7 +97,7 @@ static int ActorMapOrdinaryStack(const cod1ActorRecord_t*a){
  const int current=a->turretMount.currentTop,planned=a->critical.top;
  const cod1ActorStateCommand_t*command=a->critical.commands;
  const int base=a->combat.active?(a->turretMount.currentStack[0]==1?1:2):4;
- if(ActorMapCoverQueued(a))return 1;
+ if(ActorMapCoverQueued(a)||ActorMapCoverExitQueued(a))return 1;
  if(base==1&&!ActorCoverBinding(a))return 0;
  if(a->turretMount.currentStack[0]!=base||a->critical.stack[0]!=base||
     (a->combat.active&&(!a->combat.receipt||a->combat.receipt!=a->goalGraphReceipt)))return 0;

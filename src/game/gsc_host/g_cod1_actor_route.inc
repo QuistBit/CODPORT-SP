@@ -108,8 +108,11 @@ static int ActorEnemyRef(const cod1SentientRecord_t*s,cod1ActorLease_t*enemy){
     if(!s->enemy.epoch)return s->enemy.slot||s->enemy.generation?-1:0;
     return SentientLeaseForEntity(&s->enemy,enemy)?1:-1;
 }
+static int ActorMapCoverFailure(GscSession*,uint64_t,const GscActorMethodRequest*,void*,
+    const cod1ActorLease_t*,const cod1ActorLease_t*,int*);
 static const char*ActorCantAttackFromCover(const cod1ActorRecord_t*a,
-    const cod1SentientRecord_t*s,int*answer){
+    const cod1SentientRecord_t*s,int*answer,GscSession*session,uint64_t id,
+    const GscActorMethodRequest*q,void*context,const cod1ActorLease_t*lease){
     cod1ActorLease_t target;
     int active,planned,enemy;
     if(!a->turretMount.initialized || a->turretMount.serial!=a->serial)
@@ -131,9 +134,8 @@ static const char*ActorCantAttackFromCover(const cod1ActorRecord_t*a,
     enemy=ActorEnemyRef(s,&target);
     if(enemy<0)return "cover enemy ownership unavailable";
     if(!enemy)return NULL;
-    /* 51B70, 586D0 and the follow-up state controller require live claim
-     * and link owners. Neither goal004c nor a script node grants a claim. */
-    return "occupied cover needs the native claim and replacement controller";
+    return ActorMapCoverFailure(session,id,q,context,lease,&target,answer)?
+        NULL:"cover search lost its claim, route or current method";
 }
 typedef struct {
     C1EnemyNodeQuery query;
@@ -224,7 +226,7 @@ const char*G_Cod1ActorCover(GscSession*s,uint64_t id,const GscActorMethodRequest
         return "cover method requires a constructed Actor";
     if(q->method==GSC_ACTOR_IS_SUPPRESSED){*answer=ActorIsSuppressed(a);return NULL;}
     if(q->method==GSC_ACTOR_CANT_ATTACK_FROM_COVER)
-        return ActorCantAttackFromCover(a,cod1Sentients+lease->sentientIndex,answer);
+        return ActorCantAttackFromCover(a,cod1Sentients+lease->sentientIndex,answer,s,id,q,context,lease);
     c.query.session=s;c.query.id=id;c.query.request=q;c.query.context=context;
     return ActorCanAttackEnemyNode(&c,answer);
 }

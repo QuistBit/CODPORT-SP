@@ -128,6 +128,7 @@ static int C1AC14PathNear(const unsigned char*p,const float*origin,const float*e
  * the script goal. On a miss 52270 preserves the previous path. */
 extern int MapSessionInterruptGraphBegin(GscSession*,uint64_t,uint64_t,
  const GscActorAnimationRequest*,int(*)(void*),void*);
+extern int MapSessionCoverGraphBegin(GscSession*,uint64_t,uint64_t,const GscActorMethodRequest*);
 extern int MapSessionInterruptGraphEnd(GscSession*,uint64_t,uint64_t,const GscEntityRef*);
 static int ActorCoverRoute(C1MapEngagement*c,const cod1ActorRouteRequest_t*request,
  C1PNActorRouteResult*result){
@@ -135,11 +136,17 @@ static int ActorCoverRoute(C1MapEngagement*c,const cod1ActorRouteRequest_t*reque
  C1ActorMapCommand*m=operation->interrupt;
  const uint64_t graph=c->actor->goalGraphReceipt;
  int ok;
+ if(operation->cover&&(m||!ActorRefEqual(&request->actor,&operation->cover->entity)||
+    !MapSessionCoverGraphBegin(c->session,c->id,graph,operation->cover)))return 0;
  if(m&&(!ActorRefEqual(&request->actor,&m->lease.entity)||
     !MapSessionInterruptGraphBegin(c->session,c->id,graph,m->q,m->current,m->ctx)))return 0;
  ok=G_Cod1ActorRoutePublish(c->session,c->id,request,ActorMapPathPlanning,operation,result);
- if(m&&!MapSessionInterruptGraphEnd(c->session,c->id,graph,&m->lease.entity))return 0;
+ if((m||operation->cover)&&!MapSessionInterruptGraphEnd(c->session,c->id,graph,&c->owner->entity))return 0;
  return ok;
+}
+static int ActorCoverReplacement(const C1MapPathOperation*operation,const cod1ActorRecord_t*a){
+ return operation&&((operation->interrupt&&ActorMapCoverQueued(a))||
+   (operation->cover&&a->turretMount.currentStack[0]==1&&a->critical.stack[0]==1&&ActorCoverBinding(a)));
 }
 static int ActorMapNodeRoute(C1MapEngagement*c,const cod1ActorLease_t*target,
  const C1AC14Node*n,int*pass){
@@ -160,7 +167,7 @@ static int ActorMapNodeRoute(C1MapEngagement*c,const cod1ActorLease_t*target,
   /* During another interrupt, 586D0 may evaluate a replacement while
    * the previous reservation still protects its path. */
   if(memcmp(n,&owned,sizeof(owned))&&
-     !(operation&&operation->interrupt&&ActorMapCoverQueued(a)&&C1AC14Valid(&owned)))return 0;
+     !(ActorCoverReplacement(operation,a)&&C1AC14Valid(&owned)))return 0;
  }
  *pass=1;
  if(x*x+y*y+z2<=1){
@@ -232,6 +239,28 @@ static int ActorCoverTravel(C1MapEngagement*c,const cod1ActorLease_t*target,
  * after the exposed action has retired the travel path. */
 /* 58370 applies the same sight and route tests to a new candidate
  * and to the current claim during a long approach. */
+static int ActorMapCoverSearch(C1MapEngagement*c){
+ cod1ActorRecord_t*a=c->actor;
+ const cod1SentientRecord_t*t=c->member;
+ const unsigned team=t->defaults.team;
+ C1AC14Score weight={0};
+ C1AC14List list;
+ unsigned i;
+ weight.lastSlot=t->rawGoal.node004c;
+ if(weight.lastSlot&&t->chainGraph!=a->goalGraphReceipt)return 0;
+ memcpy(weight.origin,g_entities[c->owner->entity.slot].r.currentOrigin,12);
+ for(i=0;i<4;i++){
+  const Cod1ActorSuppressionPlane*p=a->suppressionPlanes+i;
+  if((int32_t)p->since>0){
+   float*r=weight.plane[weight.planes++];
+   r[0]=p->normal[0];r[1]=p->normal[1];r[2]=p->limit;
+  }
+ }
+ if(!G_Cod1CoverSearch(a->goalGraphReceipt,team,c->now,c->owner->serial,t->rawGoal.position,t->defaults.goalradius,&weight,&list))return 0;
+ memcpy(a->combat.candidates,list.nodes,sizeof(list.nodes));
+ a->nativeThreatCount7c8=list.count;a->combat.receipt=a->goalGraphReceipt;
+ return 1;
+}
 static int ActorMapCoverTest(C1MapEngagement*c,const cod1ActorLease_t*target,
                               const C1AC14Node*n,int*root){
  cod1ActorRecord_t*a=c->actor;
@@ -262,29 +291,14 @@ static int ActorMapCoverAttempt(C1MapEngagement*c,const cod1ActorLease_t*target,
   * current graph and owner, then repeat the normal candidate search. */
  if(t->rawGoal.node0040){
   C1AC14Node held;
-  if(!c->operation||!c->operation->interrupt||!ActorMapCoverQueued(a)||
+  if(!ActorCoverReplacement(c->operation,a)||
      !ActorClaimRead(c->owner,c->now,&held)||!C1AC14Valid(&held))return 0;
  }
  if(a->nativeThreatCount7c8>C1AC14_MAX||
     !a->goalGraphReceipt||!a->goal.assigned||!C1AC14Position(enemy))return 0;
  if(!a->nativeThreatCount7c8){
-  C1AC14Score weight={0};
-  C1AC14List list;
-  unsigned i;
   if(!search)return 1;
-  weight.lastSlot=t->rawGoal.node004c;
-  if(weight.lastSlot&&t->chainGraph!=a->goalGraphReceipt)return 0;
-  memcpy(weight.origin,g_entities[c->owner->entity.slot].r.currentOrigin,12);
-  for(i=0;i<4;i++){
-   const Cod1ActorSuppressionPlane*p=a->suppressionPlanes+i;
-   if((int32_t)p->since>0){
-    float*r=weight.plane[weight.planes++];
-    r[0]=p->normal[0];r[1]=p->normal[1];r[2]=p->limit;
-   }
-  }
-  if(!G_Cod1CoverSearch(a->goalGraphReceipt,team,c->now,c->owner->serial,t->rawGoal.position,t->defaults.goalradius,&weight,&list))return 0;
-  memcpy(a->combat.candidates,list.nodes,sizeof(list.nodes));
-  a->nativeThreatCount7c8=list.count;a->combat.receipt=a->goalGraphReceipt;
+  if(!ActorMapCoverSearch(c))return 0;
  }
  if(a->combat.receipt!=a->goalGraphReceipt)return 0;
  a->combat.attempt=c->now;
@@ -444,9 +458,13 @@ static int ActorMapChangeCover(C1MapEngagement*c,int next){
  cod1ActorStateCallbacks_t callbacks={c,ActorMapCoverReplace};
  ActorControllerActualRead(a,&actual);
  if((next!=1&&next!=2)||a->scriptedController.revision==UINT64_MAX||
-    actual.top||actual.stack[0]!=1||queue.top||queue.stack[0]!=1||
-    queue.command_count||!Cod1ActorCriticalAppend(&queue,1,next))return 0;
- queue.stack[0]=next;
+    actual.top||actual.stack[0]!=1||queue.top)return 0;
+ if(queue.command_count){
+  if(next!=2||!ActorMapCoverExitQueued(a))return 0;
+ }else{
+  if(queue.stack[0]!=1||!Cod1ActorCriticalAppend(&queue,1,next))return 0;
+  queue.stack[0]=next;
+ }
  if(!Cod1ActorStateConsume(&actual,&queue,c->now,&callbacks)||actual.top||queue.top||
     queue.command_count||queue.stack[0]!=actual.stack[0]||
     (actual.stack[0]==1?!ActorCoverBinding(a):actual.stack[0]!=2||c->member->rawGoal.node0040))return 0;
@@ -748,4 +766,75 @@ fail:
  G_Printf("[combat] held owner=%u tick=%d stage=%d state=%d action=%d remaining=%u\n",
    l->entity.slot,now,stage,a->turretMount.currentStack[0],m->timer28,a->nativeThreatCount7c8);
  return 0;
+}
+
+/* GAME 58E10 is called from a live animation thread. Unlike interruptPoint
+ * it always refreshes the list and may try every candidate in one visit. */
+static int ActorMapCoverFailure(GscSession*s,uint64_t id,const GscActorMethodRequest*q,
+ void*context,const cod1ActorLease_t*l,const cod1ActorLease_t*target,int*answer){
+ cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
+ const cod1SentientRecord_t*t=cod1Sentients+l->sentientIndex;
+ C1MapEngagement c={l,a,t,q->now_ms,NULL,s,id};
+ C1AC14Node held={0};
+ C1MapPathOperation*op=NULL;
+ const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
+ const unsigned hit=a->defaults.lifeWords[(0x35c-0x26c)/4];
+ int ok=0,stage=1,tried=0,arc;
+ if(!a->combat.active||!ActorMapOrdinaryStack(a)||!ActorMapRouteGoal(l,a)||
+    a->pathPlanning||cod1NormalRecords[l->actorIndex]||!ActorLeaseValid(target)||
+    !ActorRefEqual(&t->enemy,&target->entity)||!ActorRefEqual(&a->combat.enemy,&t->enemy)||
+    c.now<0||c.now>INT_MAX-550||!ActorClaimRead(l,c.now,&held)||!C1AC14Valid(&held))goto done;
+ op=calloc(1,sizeof(*op));if(!op)return 0;
+ c.operation=op;op->frame.clock.owner.lease=*l;
+ op->cover=q;op->coverContext=context;op->coverSession=s;op->coverId=id;
+ stage=2;
+ if(!ActorMapPathOwner(op)||!ActorMapCoverSearch(&c))goto done;
+ while(a->nativeThreatCount7c8){
+  unsigned previous=a->nativeThreatCount7c8;
+  stage=3;
+  if(C1PFShort(p,0x380)<=0){
+   if(!ActorContactCurrent(hit,&a->contacts.hit))goto done;
+   if((hit<ENTITYNUM_WORLD&&cod1SentientByEntity[hit])||c.now<a->mapPath.timeout){
+    a->nativeThreatCount7c8=0;break;
+   }
+  }
+  ++tried;
+  stage=4;
+  if(!ActorMapCoverAttempt(&c,target,0)||!ActorMapPathOwner(op)||!ActorLeaseValid(target)||
+     !ActorRefEqual(&target->entity,&t->enemy)||!ActorMapRouteGoal(l,a))goto done;
+  if(c.choice.kind){
+   stage=5;
+   if(!ActorMapTakeCover(&c,0))goto done;
+   break;
+  }
+  if(a->nativeThreatCount7c8>=previous)goto done;
+ }
+ stage=6;
+ if(!t->rawGoal.node0040)goto done;
+ if(t->rawGoal.node0040!=held.index+1){
+  int pass=0;
+  if(!c.choice.kind||t->rawGoal.node0040!=c.choice.index+1||
+     !ActorMapNodeRoute(&c,target,&c.choice,&pass))goto done;
+  if(pass)ActorMapCombatTimer(&a->scriptedController,c.now,100);
+  *answer=1;
+ }else{
+  stage=7;
+  arc=C1AC14Arc(&held,g_entities[target->entity.slot].r.currentOrigin);
+  if(arc<0)goto done;
+  if(!arc){
+   cod1ActorCriticalState_t queue=ActorStateQueueKernel(a);
+   if(a->turretMount.currentTop||queue.top||queue.command_count||queue.stack[0]!=1||
+      !Cod1ActorCriticalAppend(&queue,1,2))goto done;
+   queue.stack[0]=2;ActorStateQueueCommit(a,&queue);
+  }
+  a->combat.coverRoot=arc;
+  *answer=arc!=0;
+ }
+ stage=8;ok=ActorMapPathOwner(op)&&ActorLeaseValid(target);
+done:
+ if(!ok||g_debugMove.integer>1)
+  G_Printf("[cover failure] owner=%u tick=%d stage=%d old=%u slot=%u tried=%d action=%d current=%d planned=%d root=%d ok=%d answer=%d\n",
+   l->entity.slot,c.now,stage,held.index,t->rawGoal.node0040,tried,a->scriptedController.timer28,
+   a->turretMount.currentTop,a->critical.top,a->combat.coverRoot,ok,*answer);
+ free(op);return ok;
 }

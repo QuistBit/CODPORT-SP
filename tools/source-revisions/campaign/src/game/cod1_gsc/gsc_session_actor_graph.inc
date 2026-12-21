@@ -3,6 +3,17 @@
  * receiver, request nonce, host tick and graph can be used. */
 static int session_interrupt_route_owner(GscSession*s,uint64_t id,const GscEntityRef*row){
  const SessionMapActorAnimationLease*l=sessionMapValidation;
+ if(s&&s->actor_graph_query==4){
+  const SessionActorMethodLease*m=s->actor_method_active;
+  return id&&m&&m->session==s&&m->session_id==id&&!m->checking&&
+     s->actor_graph_serial==(uint64_t)(uintptr_t)&m->forwarded&&
+     !s->actor_graph_cancelled&&!s->actor_bootstrap_running&&!s->actor_construct_running&&
+     !s->node_script_map_busy&&!s->node_program_busy&&
+     (!s->node_program_enabled||s->node_program_admitted)&&m->host_now==s->actor_graph_host&&
+     m->forwarded.method==GSC_ACTOR_CANT_ATTACK_FROM_COVER&&!m->forwarded.initializing&&
+     !m->forwarded.invalid_operands&&session_actor_method_scope(m)&&
+     session_actor_ref_same(&m->forwarded.entity,row)&&session_actor_ref_same(row,&s->actor_graph_row);
+ }
  return s&&id&&l&&l->nonce&&l->nonce==s->actor_graph_serial&&
     s->actor_graph_query==3&&!s->actor_graph_cancelled&&!s->actor_bootstrap_running&&
     !s->actor_construct_running&&s->actor_graph_host==l->hostNow&&
@@ -31,10 +42,21 @@ int MapSessionInterruptGraphBegin(GscSession*s,uint64_t id,uint64_t receipt,
  s->node_graph_pin=receipt;s->node_graph_pin_id=id;
  return 1;
 }
+/* 58E10 can call 52270 from the same live Actor method. Pin only the
+ * forwarded request, and only for this synchronous route read. */
+int MapSessionCoverGraphBegin(GscSession*s,uint64_t id,uint64_t receipt,const GscActorMethodRequest*q){
+ if(!s||!q||!session_method_graph_bound(s,id,receipt,q,s->node_graph_retire,GSC_ACTOR_CANT_ATTACK_FROM_COVER)||
+    s->actor_graph_check_busy||s->actor_graph_cancelled||s->actor_bootstrap_running||s->actor_construct_running||
+    !gsc_runtime_program_identity(s->runtime))return 0;
+ s->actor_graph_query=4;s->actor_graph_row=q->entity;s->actor_graph_host=q->now_ms;
+ s->actor_graph_serial=(uint64_t)(uintptr_t)q;s->actor_graph_program=gsc_runtime_program_identity(s->runtime);
+ s->node_graph_pin=receipt;s->node_graph_pin_id=id;
+ return 1;
+}
 int MapSessionInterruptGraphEnd(GscSession*s,uint64_t id,uint64_t receipt,const GscEntityRef*row){
  GscEntityRef owned;
  int valid;
- if(!s||s->actor_graph_query!=3||!receipt||s->node_graph_pin!=receipt||
+ if(!s||(s->actor_graph_query!=3&&s->actor_graph_query!=4)||!receipt||s->node_graph_pin!=receipt||
     s->node_graph_pin_id!=id||s->actor_graph_check_busy)return 0;
  valid=row&&MapSessionInterruptGraphRow(s,id,receipt,s->actor_graph_host,&owned)&&
     session_actor_ref_same(&owned,row);
@@ -50,7 +72,7 @@ int MapSessionInterruptGraphEnd(GscSession*s,uint64_t id,uint64_t receipt,const 
  * requires the certificate already issued by the actual aitype return. */
 static int session_actor_graph_scope(GscSession*s,uint64_t id,const GscEntityRef*row){
  GscEntityRef source;
- if(s->actor_graph_query==3)return session_interrupt_route_owner(s,id,row);
+ if(s->actor_graph_query==3||s->actor_graph_query==4)return session_interrupt_route_owner(s,id,row);
  if(s->actor_graph_query==1)return s->actor_bootstrap_running&&!s->actor_construct_running&&!s->view.logical_ms;
  if(s->actor_graph_query!=2||s->actor_bootstrap_running||s->actor_construct_running||
     !s->actor_graph_serial||s->actor_graph_cancelled||!s->actor_graph_program)return 0;

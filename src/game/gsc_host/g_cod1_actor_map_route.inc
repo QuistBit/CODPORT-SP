@@ -13,11 +13,22 @@ typedef struct {
  cod1SentientRecord_t sentient;
  C1ActorMapCommand*interrupt;
  C1MapSetReview*review;
+ const GscActorMethodRequest*cover;
+ GscSession*coverSession;
+ uint64_t coverId;
+ void*coverContext;
 } C1MapPathOperation;
 extern GscSession*MapSessionInterruptOwner(const GscActorAnimationRequest*,int(*)(void*),void*,uint64_t);
 static int ActorMapBlendClock(const C1ActorMapCommand*);
 static int ActorMapPathOwner(C1MapPathOperation*c){
  C1ActorMapCommand*m=c->interrupt;
+ if(c->cover){
+  const cod1ActorLease_t*l=&c->frame.clock.owner.lease;
+  return !m&&c->cover->method==GSC_ACTOR_CANT_ATTACK_FROM_COVER&&
+    c->cover->now_ms==level.time&&ActorRefEqual(&c->cover->entity,&l->entity)&&
+    G_Cod1GameSentientCurrent(c->coverSession,c->coverId,c->cover,c->coverContext,1)&&
+    ActorLeaseValid(l);
+ }
  if(!m)return ActorMapPublishCurrent(&c->frame);
  return c->review&&ActorLeaseValid(&m->lease)&&ActorMapBlendClock(m)&&
    ActorMapReviewOwner(m,c->review,1)&&MapSessionInterruptOwner(m->q,m->current,m->ctx,m->bank.id)!=NULL;
@@ -247,6 +258,9 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
  if(!run&&a->critical.command_count){
   if(ActorMapCoverQueued(a)){
    if(!ActorMapConsumeCover(l,q->now))goto done;
+  }else if(ActorMapCoverExitQueued(a)){
+   C1MapEngagement leave={l,a,cod1Sentients+l->sentientIndex,q->now,c,s,id};
+   if(!ActorMapChangeCover(&leave,2))goto done;
   }else if(!ActorMapConsumeState(a,q->now,0))goto done;
  }
  if(!run&&a->turretMount.currentTop){
