@@ -14,6 +14,7 @@ CHECK = r"""
 #include <string.h>
 #include "gsc_fixture.h"
 #include "g_cod1_trigger_queue.h"
+#include "g_cod1_actor_read_phase.h"
 typedef struct {int busy;} GscSession;
 struct GscRuntime {int map_actor_look_enabled,event_payloads_enabled,endon_enabled,r237_frame_buckets_enabled;};
 enum { V_NUMBER=1,V_ENTITY,GSC_SESSION_ERROR_CAP=256 };
@@ -39,7 +40,7 @@ typedef struct entity_s {
 typedef int qboolean;
 typedef struct {int threshold,accumulate,threadModel,selected,retire,actor;} cod1NativeDamageTrigger_t;
 typedef struct {GscEntityRef shot,source;float published[3];int now,damage,markedOnly;} cod1DamageSegment_t;
-static struct {int time,restarted,spawning;}level;
+static struct {int time,restarted,spawning,previousTime,framenum;}level;
 static GscSession session={1},*gscTestSession=&session;
 static GscRuntime vm;
 static uint64_t gscTestId=17;
@@ -73,7 +74,18 @@ static int payload_deliver(GscRuntime*r,const GscEntityRef*e,const char*name,Val
 }
 static int GscCampaignProgramCurrent(uint64_t receipt){return receipt==7;}
 typedef struct {GscSession*session;uint64_t id,epoch,generation;int now;} GscVehicleSessionFrame;
-typedef struct {uint64_t session_id;int busy,has_runtime,state,active_threads;char error[2];} GscSessionSnapshot;
+typedef struct {uint64_t session_id;int busy,has_runtime,state,active_threads;char error[2];int origin_host_ms,last_host_ms,logical_ms;} GscSessionSnapshot;
+enum {NATIVE_BEGIN,NATIVE_TRIGGERS,NATIVE_EXCLUSIVE=12,GSC_FRAME_NATIVE=2};
+static struct {
+ int stage,nativeStage;
+ uint64_t sessionId,generation;
+ struct {struct {int stage;}q;} mapClock;
+} gscFrameCursor={GSC_FRAME_NATIVE,NATIVE_BEGIN,17,0};
+static int gsc_session_r237_frame_buckets_selected(GscSession*s){return s==&session;}
+static GscR237FrameView view={15100,15050,1,42};
+static int gsc_session_r237_frame_view(GscSession*s,uint64_t id,GscR237FrameView*out){
+ *out=view;return s==&session&&id==gscTestId;
+}
 enum {GSC_SESSION_RUNNING=1,GSC_SESSION_COMPLETED,GSC53_CURRENT};
 static int gscTestEntityMode=43,gscVehicleFramesSelected=1,gscOrdinaryBspSelected=1;
 static int gscTestStopRequested,gscTestCompleted,notified,ran;
@@ -85,7 +97,7 @@ static int GscMapReceiverScope(const int*bank,GscMapExecutionCertificate m){
  return bank==&gscMapClockBinding.bank&&m.receipt==7&&m.current==GscCampaignProgramCurrent&&fault!=13;
 }
 static int gsc_session_snapshot(GscSession*s,GscSessionSnapshot*snap){
- *snap=(GscSessionSnapshot){gscTestId,s->busy,1,GSC_SESSION_RUNNING,1,{0}};
+ *snap=(GscSessionSnapshot){gscTestId,s->busy,1,GSC_SESSION_RUNNING,1,{0},2000,17100,15100};
  return s==&session;
 }
 static int gsc_session_notify_entity_with_payload(GscSession*s,uint64_t id,const GscEntityRef*t,
@@ -97,6 +109,23 @@ static int gsc_session_notify_entity_with_payload(GscSession*s,uint64_t id,const
 static int GscProfilePhase53(GscSession*s,uint64_t id,uint64_t frame,int exclusive,int(*expired)(void),
  char*error,size_t n,int phase){
  assert(!s->busy&&id==gscTestId&&frame==42&&!exclusive&&!expired&&phase==GSC53_CURRENT);
+ {
+  cod1ActorReadPhase_t out={0},before;
+  assert(!G_Cod1GscActorReadPhase(&out));
+  s->busy=1;level.previousTime=level.time-50;level.framenum=156;
+  assert(G_Cod1GscActorReadPhase(&out)&&out.now==17100&&out.previousTime==17050&&
+    out.logical==15100&&out.generation==frame&&out.gameFrame==156&&out.nativeStage==NATIVE_TRIGGERS);
+  before=out;
+  view.frame_generation++;assert(!G_Cod1GscActorReadPhase(&out));view.frame_generation--;
+  view.frame_open=0;assert(!G_Cod1GscActorReadPhase(&out));view.frame_open=1;
+  ++gscFrameCursor.mapClock.q.stage;assert(!G_Cod1GscActorReadPhase(&out));--gscFrameCursor.mapClock.q.stage;
+  ++gscFrameCursor.generation;assert(!G_Cod1GscActorReadPhase(&out));--gscFrameCursor.generation;
+  gscTriggerQueue.phase=1;assert(!G_Cod1GscActorReadPhase(&out));gscTriggerQueue.phase=2;
+  gscTriggerQueue.draining=0;assert(!G_Cod1GscActorReadPhase(&out));gscTriggerQueue.draining=1;
+  ++gscVehicleBankEpoch;assert(!G_Cod1GscActorReadPhase(&out));--gscVehicleBankEpoch;
+  assert(!memcmp(&out,&before,sizeof(out)));
+  s->busy=0;
+ }
  ++ran;return 1;
 }
 static int Cod1DamageTriggerSame(const GscEntityRef*t){return fault!=15&&!memcmp(t,&brush,sizeof(brush));}
@@ -181,6 +210,13 @@ int main(void){
   assert(!notified&&!ran);
   level.time=f.now;session.busy=0;
   assert(GscMapTriggerFrame(&f,err,sizeof(err))&&notified==1&&ran==1&&!queued);
+  {
+   cod1ActorReadPhase_t p;
+   assert(!gscMapTriggerBucket);session.busy=1;assert(!G_Cod1GscActorReadPhase(&p));
+   gscFrameCursor.generation=f.generation;gscFrameCursor.nativeStage=NATIVE_EXCLUSIVE;
+   assert(G_Cod1GscActorReadPhase(&p)&&p.nativeStage==NATIVE_EXCLUSIVE);
+   session.busy=0;gscFrameCursor.generation=0;gscFrameCursor.nativeStage=NATIVE_BEGIN;
+  }
   assert(GscMapTriggerFrame(&f,err,sizeof(err))&&notified==1&&ran==1);
   reset(0);gscVehicleFramesSelected=0;assert(!swing()&&!posted);gscVehicleFramesSelected=1;
   reset(0);gscOrdinaryBspSelected=0;assert(!swing()&&!posted);gscOrdinaryBspSelected=1;
@@ -191,7 +227,7 @@ int main(void){
   reset(0);assert(swing());fault=6;level.time=f.now;session.busy=0;
   assert(GscMapTriggerFrame(&f,err,sizeof(err))&&!notified&&!queued);
  }
- puts("PASS 1024 melee/grenade filters, two clocks, 29 stale or failed dispatches, 4 timers and real map queue");
+ puts("PASS 1024 melee/grenade filters, two clocks, 29 stale or failed dispatches, 4 timers, actual trigger wave and prior-pose read phase");
  return 0;
 }
 """
@@ -207,6 +243,7 @@ def main():
         ("cod1_gsc/gsc_session_map_actor_look.inc", ["int MapSessionMeleeDamage"]),
         ("g_cod1_trigger_damage.inc", ["static int Cod1NativeDamageActivate", "int G_Cod1MeleeTriggerActivate"]),
         ("gsc_host/g_cod1_trigger_queue_host.inc", []),
+        ("gsc_host/g_cod1_native_thread_frame.inc", ["int G_Cod1GscActorReadPhase"]),
     ]:
         source = (GAME / path).read_text(encoding="utf-8")
         if not names:

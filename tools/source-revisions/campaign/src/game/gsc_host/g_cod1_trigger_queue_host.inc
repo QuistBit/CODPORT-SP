@@ -44,11 +44,18 @@ static int GscTestTriggerNotify(void *user,const C1TQRecord *record){
  return gsc_session_notify_entity_with_payload(c->session,c->id,&record->receiver,
         "trigger",&value,1,&woken,c->error,c->capacity)&&woken>=0&&GscTestTriggerCurrent(c);
 }
+/* Borrowed only inside the current VM bucket. No script may issue a
+ * reservation through this read-only phase, or retain it on return. */
+static GscTriggerContext *gscMapTriggerBucket;
 static int GscTestTriggerRunCurrent(void *user){
  GscTriggerContext *c=user;
- if(!GscTestTriggerCurrent(c)||!c->generation)return 0;
- return GscProfilePhase53(c->session,c->id,c->generation,0,c->expired,
+ int result;
+ if(!GscTestTriggerCurrent(c)||!c->generation||gscMapTriggerBucket)return 0;
+ if(c->map)gscMapTriggerBucket=c;
+ result=GscProfilePhase53(c->session,c->id,c->generation,0,c->expired,
                          c->error,c->capacity,GSC53_CURRENT);
+ gscMapTriggerBucket=NULL;
+ return result;
 }
 static int GscTestTriggerExpired(void *user){
  GscTriggerContext *c=user;return c->expired&&c->expired();

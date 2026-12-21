@@ -138,21 +138,34 @@ int G_Cod1GscReservePhase(uint64_t runtime,uint64_t generation,cod1ActorReadPhas
 }
 int G_Cod1GscActorReadPhase(cod1ActorReadPhase_t*out){
  GscSessionSnapshot s;GscR237FrameView v;cod1ActorReadPhase_t p;uint64_t epoch;
+ uint64_t generation=gscFrameCursor.generation;
+ int stage=gscFrameCursor.nativeStage;
+ /* The map runs stage 1 before the Actor cursor is initialized. Its
+  * current VM may sample the preceding completed pose without advancing
+  * it. Keep the reservation cursor and the active clock untouched. */
+ if(gscMapTriggerBucket){
+  GscTriggerContext*c=gscMapTriggerBucket;
+  if(!c->map||!GscTestTriggerCurrent(c)||!gscTriggerQueue.draining||
+     c->generation!=gscTriggerQueue.frame||gscTriggerQueue.phase!=2||
+     gscFrameCursor.mapClock.q.stage||generation||stage!=NATIVE_BEGIN)return 0;
+  generation=c->generation;
+  stage=NATIVE_TRIGGERS;
+ }
  if(!out||!gscTestSession||!gscTestId||gscTestStopRequested||gscTestCompleted||level.spawning||level.restarted||
-     gscFrameCursor.stage!=GSC_FRAME_NATIVE||gscFrameCursor.nativeStage<NATIVE_TRIGGERS||
-     gscFrameCursor.nativeStage>NATIVE_EXCLUSIVE||
-    gscFrameCursor.sessionId!=gscTestId||!gscFrameCursor.generation||
+     gscFrameCursor.stage!=GSC_FRAME_NATIVE||stage<NATIVE_TRIGGERS||
+     stage>NATIVE_EXCLUSIVE||
+    gscFrameCursor.sessionId!=gscTestId||!generation||
     !(epoch=G_Cod1EntityMapEpoch())||!gsc_session_r237_frame_buckets_selected(gscTestSession)||
     !gsc_session_snapshot(gscTestSession,&s)||s.session_id!=gscTestId||s.state!=GSC_SESSION_RUNNING||
     !s.busy||s.error[0]||s.origin_host_ms<0||s.last_host_ms!=level.time||
     (int64_t)level.time-s.origin_host_ms!=s.logical_ms||
     !gsc_session_r237_frame_view(gscTestSession,gscTestId,&v)||!v.frame_open||
-    v.frame_generation!=gscFrameCursor.generation||v.host_now_ms!=s.logical_ms)return 0;
+    v.frame_generation!=generation||v.host_now_ms!=s.logical_ms)return 0;
  memset(&p,0,sizeof(p));p.instance=gscTestSession;p.epoch=epoch;p.session=gscTestId;p.generation=v.frame_generation;p.origin=s.origin_host_ms;
   /* A VM bucket may run between partial actor steps or in the later phases.
    * This receipt seals that invocation context, not any actor's readiness.
    * Row consumers still authenticate their own clock/notify/resource owner. */
-  p.now=level.time;p.previousTime=level.previousTime;p.gameFrame=level.framenum;p.logical=s.logical_ms;p.nativeStage=gscFrameCursor.nativeStage;
+  p.now=level.time;p.previousTime=level.previousTime;p.gameFrame=level.framenum;p.logical=s.logical_ms;p.nativeStage=stage;
  *out=p;return 1;
 }
 static int GscTestNativeFrameAdvance(int now,int*advanced,int (*expired)(void),char*error,size_t cap){
