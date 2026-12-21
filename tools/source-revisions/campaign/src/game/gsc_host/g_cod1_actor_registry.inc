@@ -724,6 +724,7 @@ void G_Cod1SentientGraphReleased(uint64_t receipt){
             if(s->actorIndex<COD1_ACTOR_CAPACITY&&cod1Actors[s->actorIndex].serial==s->serial)
                 cod1Actors[s->actorIndex].turretMount.claimedNode40=0;
             s->claimGraph=0;s->rawGoal.node0040=0;
+            if(s->kind==COD1_ACTOR_LEASE_PLAYER)s->rawGoal.node004c=0;
         }
         if(s->chainGraph!=receipt)continue;
         s->chainGraph=0;s->node0044=0;

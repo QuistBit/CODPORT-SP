@@ -105,7 +105,7 @@ static void reacquire(void){
  row(data+116*17,13,201,0);
  memcpy(data+116+8,&t,4);
  g.tree=C1NTreeBuild(data,sizeof(data),g.count);assert(g.tree);cod1GraphStaged=&g;
- level.time=t;
+ ++cod1NodeEpoch;level.time=t;
 #define FIND(team) G_Cod1ReacquireSearch(42,team,level.time,77,goal,200,origin,&list)
  assert(FIND(1)&&list.count==10&&list.nodes[9].index==0&&list.nodes[0].index==10);
  assert(FIND(2)&&list.count==10&&list.nodes[9].index==1);
@@ -172,7 +172,28 @@ static void claims(void){
  level.time++;assert(OPEN(1,a,0)&&OPEN(2,b,4));
  ++cod1NodeEpoch;
  assert(OPEN(2,b,6)&&!G_Cod1CoverOwned(42,1,level.time,a,7).kind);
+ /* Actor and player share overlap 1. Slot 3 must immediately drop its
+  * reservation without unblocking node 1 or losing unrelated timers. */
+ assert(CHANGE(a,0,n)&&CHANGE(b,0,n+3)&&cod1Cover.rows[1].overlaps==2);
+ assert(G_Cod1CoverUnderFire(42,level.time,a,1));
+ memcpy(before,&cod1Cover,sizeof(before));
+#define GIVE(src,slot,dst,old,deny) G_Cod1CoverGive(42,1,level.time,src,slot,dst,old,deny)
+ assert(!GIVE(a,1,b,5,0)&&!GIVE(b,1,a,4,0)&&!GIVE(a,1,a,0,0)&&!GIVE(a,8,b,4,0));
+ assert(!G_Cod1CoverGive(42,2,level.time,a,1,b,4,0));
+ calls=0;stale=2;assert(!GIVE(a,1,b,4,0));stale=0;
+ assert(!memcmp(before,&cod1Cover,sizeof(before)));
+ assert(GIVE(a,1,b,4,0)&&OPEN(1,b,0)&&!OPEN(1,a,0)&&OPEN(1,a,3));
+ assert(cod1Cover.rows[1].overlaps==1&&cod1Cover.rows[2].overlaps==1);
+ assert(cod1Cover.rows[0].penaltyUntil[1]==level.time+5000&&!cod1Cover.rows[0].rejected[1]);
+ assert(G_Cod1CoverOwned(42,1,level.time,b,1).kind==6);
+ assert(CHANGE(a,0,n+3)&&GIVE(a,4,b,1,1)&&OPEN(1,b,3)&&OPEN(1,a,0));
+ assert(cod1Cover.rows[1].overlaps==1&&!cod1Cover.rows[2].overlaps&&OPEN(1,a,2));
+ assert(cod1Cover.rows[3].rejected[1]==level.time+5000);
+ ++cod1NodeEpoch;
+ assert(CHANGE(a,0,n)&&GIVE(a,1,b,0,0)&&OPEN(1,b,0)&&!OPEN(1,a,0));
  assert(!memcmp(saved,data,sizeof(data)));
+ puts("PASS player transfer, old claim, shared neighbor and rejection rollback");
+#undef GIVE
 #undef OPEN
 #undef CHANGE
  puts("PASS claims, two overlaps, release, owner priority, expiry, invalidation and atomic rejection");

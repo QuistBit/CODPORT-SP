@@ -83,6 +83,7 @@ vmCvar_t g_fraglimit;
 vmCvar_t g_timelimit;
 vmCvar_t g_capturelimit;
 vmCvar_t g_friendlyFire;
+vmCvar_t g_friendlyfireDist, g_friendlyfireUseDist, g_friendlyfireUseTime;
 vmCvar_t g_password;
 vmCvar_t g_maxclients;
 vmCvar_t g_maxGameClients;
@@ -176,6 +177,9 @@ cvarTable_t gameCvarTable[] = {
     { &g_playerTrailTime, "g_playerTrailTime", "500", CVAR_CHEAT, 0, qfalse },
     { &g_accuracyStanceProneMod, "g_accuracyStanceProneMod", "0.5", CVAR_CHEAT, 0, qfalse },
     { &g_accuracyStanceCrouchMod, "g_accuracyStanceCrouchMod", "0.75", CVAR_CHEAT, 0, qfalse },
+    { &g_friendlyfireDist, "g_friendlyfireDist", "256", 0, 0, qfalse },
+    { &g_friendlyfireUseDist, "g_friendlyfireUseDist", "256", 0, 0, qfalse },
+    { &g_friendlyfireUseTime, "g_friendlyfireUseTime", "500", 0, 0, qfalse },
     { &g_player_maxhealth, "g_player_maxhealth", "600", CVAR_LATCH | CVAR_ROM, 0, qfalse },
 #endif
 	// don't override the cheat state set by the system

@@ -47,6 +47,7 @@ If you have questions concerning this license or the applicable additional terms
 #include "bg_cod1_weapondef.h"
 #include "bg_cod1_reload.h"
 #include "bg_cod1_combat.h"
+#include "bg_cod1_friendly14.h"
 #include "bg_cod1_lean.h"
 #include "bg_cod1_brass.h"
 #include "bg_cod1_impact.h"
@@ -2240,7 +2241,7 @@ static void PM_Cod1ResetRaise(void) {
     pm->ps->stats[STAT_COD1_ADS]=pm->ps->stats[STAT_COD1_ADS_REMAINDER]=0;
     pm->ps->stats[STAT_COD1_RELOAD]=pm->ps->stats[STAT_COD1_SWITCH_TARGET]=0;
     pm->ps->stats[STAT_COD1_SHOT_CONE]=0;
-    pm->ps->stats[STAT_COD1_EDGES]&=(CW_EDGE_ATTACK|CW_EDGE_MODE|CW_EDGE_MELEE|COD1_LEAN_ACTIVE|COD1_LAND_SLOW);
+    pm->ps->stats[STAT_COD1_EDGES]&=(CW_EDGE_ATTACK|CW_EDGE_MODE|CW_EDGE_MELEE|COD1_LEAN_ACTIVE|COD1_LAND_SLOW|C1FF14_KEEP);
     CW_StoreSpread(pm->ps,25500);
 }
 static void PM_BeginWeaponChange( int oldweapon, int newweapon, qboolean reload ) {  //----(SA)	modified to play 1st person alt-mode transition animations.
@@ -2941,6 +2942,16 @@ PM_Weapon
 ==============
 */
 #include "bg_cod1_ladder_weapon.h"
+/* GAME D3D0 and D460. Only the server queues a use. Prediction still
+ * consumes the same button without spending ammo or starting a shot. */
+static int PM_Cod1FriendlyGate(void){
+#if defined(GAMEDLL) && defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+    const int server=1;
+#else
+    const int server=0;
+#endif
+    return C1FF14Gate(&pm->ps->stats[STAT_COD1_EDGES],&pm->ps->weaponDelay,server);
+}
 #include "bg_cod1_handheld.h"
 
 /* RTCW_WEAPON_CLEANUP_R6: keep CoD player fire presentation out of the
@@ -3075,7 +3086,7 @@ static void PM_Weapon( void ) {
         cod1ModeEdge=(pm->cmd.buttons&BUTTON_GESTURE) && !(bits&CW_EDGE_MODE);
         cod1MeleeEdge=(pm->cmd.buttons&BUTTON_SPRINT) && !(bits&CW_EDGE_MELEE);
         /* PATCH49: request arbitration already ran before movement. */
-        pm->ps->stats[STAT_COD1_EDGES]=(bits&(CW_ADS_RISING|CW_ADS_REQUESTED|CW_PRONE_LOCK|CW_MELEE_HIT|COD1_LEAN_ACTIVE|CW_LADDER_WEAPON|CW_LADDER_HIDDEN|COD1_LAND_SLOW))|
+        pm->ps->stats[STAT_COD1_EDGES]=(bits&(CW_ADS_RISING|CW_ADS_REQUESTED|CW_PRONE_LOCK|CW_MELEE_HIT|COD1_LEAN_ACTIVE|CW_LADDER_WEAPON|CW_LADDER_HIDDEN|COD1_LAND_SLOW|C1FF14_KEEP))|
             ((pm->cmd.buttons&BUTTON_ATTACK)?CW_EDGE_ATTACK:0)|
             ((pm->cmd.buttons&BUTTON_GESTURE)?CW_EDGE_MODE:0)|
             ((pm->cmd.buttons&BUTTON_SPRINT)?CW_EDGE_MELEE:0);
@@ -3108,7 +3119,7 @@ static void PM_Weapon( void ) {
         }
     } else {
         pm->ps->stats[STAT_COD1_ADS]=pm->ps->stats[STAT_COD1_ADS_REMAINDER]=0;
-        pm->ps->stats[STAT_COD1_EDGES]&=(COD1_LEAN_ACTIVE|COD1_LAND_SLOW);pm->ps->stats[STAT_COD1_SWITCH_TARGET]=0;
+        pm->ps->stats[STAT_COD1_EDGES]&=(COD1_LEAN_ACTIVE|COD1_LAND_SLOW|C1FF14_KEEP);pm->ps->stats[STAT_COD1_SWITCH_TARGET]=0;
     }
 
 	// RF, remoed this, was preventing lava from hurting player
@@ -3423,6 +3434,8 @@ if ( pm->waterlevel == 3 ) {
 		return;
 	}
 }
+
+if(cod1Weapon && cod1Def && PM_Cod1FriendlyGate())return;
 
 // start the animation even if out of ammo
 if ( cod1Weapon && cod1Def ) {

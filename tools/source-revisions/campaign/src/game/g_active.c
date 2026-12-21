@@ -816,6 +816,7 @@ void ClientThink_real( gentity_t *ent ) {
 	static int wolfkicktimer = 0;
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
     extern int G_Cod1PlayerFreeTrail(gentity_t *,int);
+    extern int G_Cod1FriendlyConsume(gentity_t *);
     int cod1PauseStance=0,cod1PreMoveTime;
 #endif
 	G_Cod1PlayerLifetimeActivity( ent );
@@ -1102,6 +1103,10 @@ void ClientThink_real( gentity_t *ent ) {
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
     if(monsterslick<0 && monsterslick>=-3){
         G_Error("Bound player movement refused (%d)",monsterslick);
+        return;
+    }
+    if(!G_Cod1FriendlyConsume(ent)){
+        G_Error("Friendly action lost its player, Actor or script owner");
         return;
     }
     if(!G_Cod1PlayerFreeTrail(ent,cod1PreMoveTime)){
@@ -1652,8 +1657,13 @@ void ClientEndFrame( gentity_t *ent ) {
 	}
 
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+    extern int G_Cod1FriendlyFrame(gentity_t *);
     if(!G_Cod1PlayerLinkEndFrame(ent)){
         G_Error("CoD player link lost frame or entity ownership");
+        return;
+    }
+    if(!G_Cod1FriendlyFrame(ent)){
+        G_Error("Friendly sight trace or Actor binding unavailable");
         return;
     }
 #endif

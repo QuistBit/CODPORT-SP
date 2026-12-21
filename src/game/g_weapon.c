@@ -1602,9 +1602,7 @@ void CalcMuzzlePointForActivate( gentity_t *ent, vec3_t forward, vec3_t right, v
 // done.
 
 // Ridah
-void CalcMuzzlePoints( gentity_t *ent, int weapon ) {
-	vec3_t viewang;
-
+static void G_Cod1WeaponAngles(gentity_t *ent,int weapon,vec3_t viewang){
 	VectorCopy( ent->client->ps.viewangles, viewang );
     /* PATCH56: native game 0x20049646 uses command weapon pitch/yaw,
      * while roll still comes from playerState. Never alter movement angles. */
@@ -1615,6 +1613,31 @@ void CalcMuzzlePoints( gentity_t *ent, int weapon ) {
         float y=ent->client->pers.cmd.cod1WeaponAngles[1];
         if(p>=-360 && p<=360 && y>=-360 && y<=360) {viewang[PITCH]=p;viewang[YAW]=y;}
     }
+}
+
+#ifdef COD1_PLAYER_LOCATION_SHOTS
+/* GAME 495B0, 49520. Use the command's weapon angles and the current
+ * eye including lean, before weapon spread and actor hit priorities. */
+int G_Cod1FriendlyRay(gentity_t *ent,cod1LocationTraceRequest_t *request){
+    const playerState_t *ps=&ent->client->ps;
+    const cwDef_t *d=ps->weapon?CW_PSDef(ps):NULL;
+    vec3_t angles,start,dir,end;
+    G_Cod1WeaponAngles(ent,ps->weapon,angles);
+    AngleVectors(angles,dir,NULL,NULL);
+    VectorCopy(ent->r.currentOrigin,start);
+    start[2]+=BG_Cod1LeanEyeHeight(ps);
+    AddLean(ent,start);
+    VectorMA(start,8192.0f,dir,end);
+    C1B14TraceRequest(request,ent->s.number,d&&CW_Number(d,"rifleBullet")!=0,start,end);
+    request->mask=UINT32_C(0x2280e001);
+    return 1;
+}
+#endif
+
+void CalcMuzzlePoints( gentity_t *ent, int weapon ) {
+	vec3_t viewang;
+
+	G_Cod1WeaponAngles(ent,weapon,viewang);
 
 	if ( !( ent->r.svFlags & SVF_CASTAI ) ) {   // non ai's take into account scoped weapon 'sway' (just another way aimspread is visualized/utilized)
 		float spreadfrac, phase;

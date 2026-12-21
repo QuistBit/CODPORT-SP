@@ -103,6 +103,31 @@ static int Cod1CoverAdjacent(Cod1CoverChange*c,unsigned index,int action,int tea
  }
  return 1;
 }
+/* 53270, 72060 and 71F60. Relinquish any previous player claim without
+ * the Actor's grace period. Stage the outgoing Actor's release and the
+ * player acquisition together, including neighbors shared by both nodes. */
+int G_Cod1CoverGive(uint64_t receipt,int team,int now,uint64_t serial,unsigned slot,
+ uint64_t player,unsigned previous,int reject){
+ Cod1CoverChange c={0};
+ Cod1CoverEntry*row;
+ if(!serial||!player||serial==player||!slot||slot==previous||now>INT_MAX-5000||
+    !Cod1CoverGraph(receipt,team,now))return 0;
+ c.g=cod1GraphStaged;c.receipt=receipt;
+ if(previous){
+  row=Cod1CoverEdit(&c,previous-1);
+  if(!row||row->overlaps||row->owner!=player||row->team!=team||row->globalUntil!=INT_MAX)return 0;
+  row->owner=0;row->team=0;row->globalUntil=0;
+  if(!Cod1CoverAdjacent(&c,previous-1,-1,team))return 0;
+ }
+ row=Cod1CoverEdit(&c,slot-1);
+ if(!row||row->overlaps||row->owner!=serial||row->team!=team||row->globalUntil!=INT_MAX)return 0;
+ row->globalUntil=now+5000;
+ if(!Cod1CoverAdjacent(&c,slot-1,-1,team))return 0;
+ if(reject)row->rejected[team]=now+5000;
+ row->owner=player;row->team=(unsigned char)team;row->globalUntil=INT_MAX;
+ if(!Cod1CoverAdjacent(&c,slot-1,1,team))return 0;
+ return Cod1CoverCommit(&c,team,now);
+}
 int G_Cod1CoverChange(uint64_t receipt,int team,int now,uint64_t serial,unsigned previous,
  const C1AC14Node*n){
  Cod1CoverChange c={0};

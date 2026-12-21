@@ -1,4 +1,5 @@
 #include "../game/bg_cod1_combat.h"
+#include "../game/bg_cod1_friendly14.h"
 #include "cg_cod1_compass.h"
 #include "cg_cod1_damage.h"
 #include "cg_cod1_scope.h"
@@ -18,7 +19,7 @@ typedef struct {
     qhandle_t compassBack, compassFace, compassHighlight, compassArrow;
     qhandle_t compassFriendly;
     qhandle_t compassObjective, compassObjectiveUp, compassObjectiveDown, compassObjectiveRing;
-    qhandle_t friendlyHint, noWeaponIcon, hitDirection;
+    qhandle_t friendlyHint, friendlyFire, noWeaponIcon, hitDirection;
     fontInfo_t font;
     codCompass_t compassMotion;
     codCompass_t compassPointerMotion;
@@ -123,6 +124,7 @@ static int CodHud_Init(void) {
     codHud.compassObjectiveDown=trap_R_RegisterShaderNoMip("hudObjectiveDown");
     codHud.compassObjectiveRing=trap_R_RegisterShaderNoMip("hudObjectiveRing");
     codHud.friendlyHint=trap_R_RegisterShaderNoMip("hintFriendly");
+    codHud.friendlyFire=trap_R_RegisterShaderNoMip("hudFriendlyFire");
     codHud.noWeaponIcon=trap_R_RegisterShaderNoMip("hudNoWeaponIcon");
     codHud.hitDirection=trap_R_RegisterShaderNoMip("hudHitDirection");
     if(bytes==20552 || bytes==(int)sizeof(fontInfo_t))
@@ -628,6 +630,19 @@ static void CodHud_WeaponSelect(void) {
         x-=2;
     }
 }
+/* CGAME 10670 draws the friendly material independently of the hip
+ * reticle and ADS fade. The reference size is in 640x480 HUD units. */
+static void CodHud_FriendlyFire(const playerState_t *ps){
+    float w,h,x,y;
+    if(!C1FF14Icon(C1FF14Flags(ps->stats[STAT_COD1_EDGES]))||!codHud.friendlyFire||
+       cg.renderingThirdPerson||ps->stats[STAT_HEALTH]<=0)return;
+    w=40.0f*(cgs.glconfig.vidWidth/640.0f);
+    h=40.0f*(cgs.glconfig.vidHeight/480.0f);
+    x=cg.refdef.x+(cg.refdef.width-w)*.5f;
+    y=cg.refdef.y+(cg.refdef.height-h)*.5f;
+    trap_R_SetColor(NULL);
+    trap_R_DrawStretchPic(x,y,w,h,0,0,1,1,codHud.friendlyFire);
+}
 static void CodHud_Crosshair(const playerState_t *ps) {
     const cwDef_t *d=CW_PSDef(ps);
     float x,y,ads,frac,phase=0,adsScale=1,spread,scaleX,scaleY;
@@ -640,6 +655,7 @@ static void CodHud_Crosshair(const playerState_t *ps) {
        ps->weapon==WP_NONE || ps->stats[STAT_COD1_EDGES]&CW_LADDER_HIDDEN ||
        ps->serverCursorHint==HINT_EXIT || !d ||
        cg.refdef.fov_x<=0 || cg.refdef.fov_y<=0)return;
+    if(C1FF14Flags(ps->stats[STAT_COD1_EDGES])&C1FF14_BLOCK)color[1]=color[2]=.25f;
     definition=CW_Find(d->name);
     if(definition<0 || definition>=CW_MAX_DEFS)return;
     /* Retail 0x3001001e: fade hip art during the scope-overlay transition.
@@ -1047,4 +1063,5 @@ static void CodHud_Draw(void) {
     }
     if(cg_drawStatus.integer)CodHud_WeaponSelect();
     CodHud_Crosshair(ps);
+    CodHud_FriendlyFire(ps);
 }

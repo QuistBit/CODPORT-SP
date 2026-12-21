@@ -64,6 +64,9 @@ static int PM_Cod1Melee(const cwDef_t *d,int meleeEdge) {
      * interrupt several states, but READY/FIRING are the verified safe states
      * in the current port. Reload/launch/ladder transitions remain atomic. */
     if(ps->weaponstate!=WEAPON_READY && ps->weaponstate!=WEAPON_FIRING)return 0;
+#ifdef BG_COD1_FRIENDLY14_H
+    if(PM_Cod1FriendlyGate())return 1;
+#endif
     total=(int)CW_Number(d,"meleeTime");delay=(int)CW_Number(d,"meleeDelay");
     if(total<1)total=1;if(total>30000)total=30000;
     if(delay<0)delay=0;if(delay>total)delay=total;
@@ -163,6 +166,9 @@ static int PM_Cod1ExtraWeapon(const cwDef_t *d,int attackEdge) {
         return 1;
     }
     if(!attack || ps->weaponstate!=WEAPON_READY || ps->ammoclip[BG_FindClipForWeapon(ps->weapon)]<=0)return 1;
+#ifdef BG_COD1_FRIENDLY14_H
+    if(PM_Cod1FriendlyGate())return 1;
+#endif
     if(CW_Grenade(d)) {
         ps->weaponstate=WEAPON_COD1_HOLD;ps->weaponTime=(int)CW_Number(d,"holdFireTime");ps->weaponDelay=0;
         BG_AddPredictableEventToPlayerstate(EV_FILL_CLIP,8,ps);
