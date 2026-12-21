@@ -220,7 +220,8 @@ static int actor_look_invoke(GscRuntime *r,const Value *receiver,int descriptor,
     error[sizeof(error)-1]=0;
     if(!actor_look_current(&l))goto retired;if(ok!=1||memcmp(&q,&original,sizeof(q)))goto refused;
     if(mapNodes&&m.presence.current(m.presence.user,&q.entity,m.serial)!=1)goto retired;
-    if(kind==GSC_ACTOR_LOOK_SHOOT&&reply.kind==GSC_ACTOR_LOOK_RESULT_DAMAGE){
+    if(kind==GSC_ACTOR_LOOK_SHOOT&&
+       (reply.kind==GSC_ACTOR_LOOK_RESULT_DAMAGE||reply.kind==GSC_ACTOR_LOOK_RESULT_LETHAL)){
         GscEntityRef victim={0};
         Value payload[2]={{0}};
         int damage;
@@ -232,6 +233,10 @@ static int actor_look_invoke(GscRuntime *r,const Value *receiver,int descriptor,
         payload[0].kind=V_NUMBER;payload[0].number=(float)damage;
         payload[1].kind=V_ENTITY;payload[1].entity=q.entity;
         if(payload_deliver(r,&victim,"damage",payload,2,line)<0)goto retired;
+        /* GAME 186B0 follows the damage notice with death(attacker).
+         * Both are queued on this same allocation before the next drain. */
+        if(reply.kind==GSC_ACTOR_LOOK_RESULT_LETHAL&&
+           payload_deliver(r,&victim,"death",payload+1,1,line)<0)goto retired;
     }else if(kind==GSC_ACTOR_LOOK_CAN_SEE){
         if(reply.kind!=GSC_ACTOR_LOOK_RESULT_FLOAT||reply.boolean||reply.vector_bits[1]||reply.vector_bits[2]||
            state_entity_live(r,&q.argument)!=1||!actor_look_current(&l))goto invalid;

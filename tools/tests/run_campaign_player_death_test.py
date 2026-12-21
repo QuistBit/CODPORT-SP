@@ -1,0 +1,126 @@
+"""Exercise player death on the current GAME types with isolated world callbacks."""
+import argparse
+from pathlib import Path
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[2]
+GAME = ROOT / "tools/source-revisions/campaign/src/game"
+CHECK = r"""
+#include <assert.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <stdint.h>
+#include <math.h>
+#include <string.h>
+#define COD1_GSC_TEST_WIP 1
+#include "g_local.h"
+#include "gsc_fixture.h"
+#include "g_cod1_dropped_item.h"
+#include "bg_cod1_actor_bullet14.h"
+#include "gsc_actor_hit14.h"
+
+level_locals_t level;
+gentity_t g_entities[MAX_GENTITIES];
+static gclient_t client;
+static int fence=1,selected=1,deny,events,links,created,owned=1;
+static cod1DroppedItemRequest_t request;
+static GscEntityRef drop={17,8,2};
+typedef struct { int now; GscEntityRef entity; } C1ALCall;
+typedef struct { unsigned serial; GscEntityRef entity; } cod1ActorLease_t;
+@CONTACT@
+#define ActorLookFence(c) (fence)
+#define ActorBulletContactCurrent(c) (fence)
+#define BG_PlayerAmmoIndex(p,w) (3)
+#define CW_WeaponRoot(w) ((w)==WP_COLT?12:-1)
+#define CW_Get(i) ((i)==12)
+#define COM_BitCheck(wp,n) (owned)
+#define trap_PointContents(p,pass) (deny)
+#define G_Printf(...) ((void)0)
+static vmCvar_t debug;
+#define g_debugMove debug
+void G_AddEvent(gentity_t *p,int ev,int n){
+ assert(p==g_entities&&ev==EV_DEATH1&&n==0&&p->client->ps.pm_type==PM_DEAD);
+ ++events;
+}
+void trap_LinkEntity(gentity_t *p){
+ assert(p==g_entities&&p->r.contents==CONTENTS_CORPSE&&p->die==NULL);
+ ++links;
+}
+int G_Cod1MapDropsReady(uint64_t epoch,int time){return selected&&epoch==17&&time==level.time;}
+int G_Cod1DroppedItemSpawn(const cod1DroppedItemRequest_t*q,GscEntityRef*out,char*e,size_t cap){
+ assert(q->cwIndex==12&&q->reserve==0&&q->clip==0);request=*q;*out=drop;++created;return 1;
+}
+#include "gsc_host/g_cod1_actor_player_death.inc"
+@COMMIT@
+int main(void){
+ C1ALCall c={27050,{17,178,4}};
+ C1ActorBulletContact v={0};
+ GscActorLookReply result={0};
+ GscEntityRef received={0};
+ gentity_t*t=g_entities;
+ int amount;
+ float dir[3]={1,0,0};
+ level.clients=&client;level.time=c.now;
+ t->r.linked=qtrue;t->r.maxs[2]=48;t->r.mins[2]=-24;t->r.currentOrigin[2]=11;
+ t->r.currentAngles[YAW]=90;t->r.contents=CONTENTS_BODY;t->s.weapon=WP_COLT;
+ t->client=&client;client.ps.ammo[3]=30;
+ client.ps.pm_type=PM_NORMAL;v.client=&client;v.player.serial=7;
+ v.player.entity.epoch=17;v.player.entity.generation=3;
+ v.damage=125;t->health=client.ps.stats[STAT_HEALTH]=100;
+ assert(C1AB14_Player(dir,client.ps.velocity,1000,0,0,0,0,125,100,&v.after));
+ assert(v.after.remaining==-25);
+ selected=0;assert(!ActorBulletPlayerDeath(&c,&v));selected=1;
+ fence=0;assert(!ActorBulletPlayerDeath(&c,&v));fence=1;
+ ++c.now;assert(!ActorBulletPlayerDeath(&c,&v));--c.now;
+ t->r.linked=qfalse;assert(!ActorBulletPlayerDeath(&c,&v));t->r.linked=qtrue;
+ client.ps.persistant[PERS_HWEAPON_USE]=1;assert(!ActorBulletPlayerDeath(&c,&v));client.ps.persistant[PERS_HWEAPON_USE]=0;
+ owned=0;assert(ActorBulletPlayerDeath(&c,&v));owned=1;
+ deny=CONTENTS_NODROP;assert(ActorBulletPlayerDeath(&c,&v));deny=0;
+ v.flags=FL_GODMODE;assert(ActorBulletPlayerDeath(&c,&v));v.flags=0;
+ client.ps.ammo[3]=0;assert(ActorBulletPlayerDeath(&c,&v));client.ps.ammo[3]=30;
+ client.ps.weaponstate=WEAPON_DROPPING;client.pers.cmd.weapon=WP_NONE;
+ assert(ActorBulletPlayerDeath(&c,&v));
+ assert(!created&&!links&&!events&&client.ps.pm_type==PM_NORMAL&&t->health==100);
+ g_entities[178].r.currentOrigin[0]=100;g_entities[178].r.currentOrigin[1]=-100;
+ client.pers.cmd.weapon=WP_COLT;
+ assert(ActorBulletPlayerDeath(&c,&v));
+ assert(created==1&&!memcmp(&drop,&v.dropped,sizeof(drop)));
+ assert(request.origin[2]==47&&fabsf(request.velocity[0])<.001f&&request.velocity[1]==150);
+ assert(request.velocity[2]>=150&&request.velocity[2]<250);
+ ActorBulletContactCommit(&v,&c.entity,&result);
+ assert(links==1&&events==1&&t->s.weapon==WP_NONE&&t->r.maxs[2]==16);
+ assert(t->enemy==g_entities+178&&t->flags&FL_NO_KNOCKBACK&&t->health==-25);
+ assert(client.ps.stats[STAT_HEALTH]==-25&&client.ps.stats[STAT_DEAD_YAW]==315);
+ assert(client.respawnTime==c.now+1700&&client.damage_blood==125);
+ assert(result.kind==GSC_ACTOR_LOOK_RESULT_LETHAL);
+ assert(GscActorHit14Read(&result,&c.entity,&received,&amount)&&amount==125&&!memcmp(&received,&v.player.entity,sizeof(received)));
+ assert(!ActorBulletPlayerDeath(&c,&v)&&events==1&&created==1);
+ puts("PASS death, view, drop, player event, receipt, stale and excluded causes");
+ return 0;
+}
+"""
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--asan", action="store_true")
+    args = parser.parse_args()
+    source = (GAME / "gsc_host/g_cod1_actor_shoot.inc").read_text(encoding="utf-8")
+    a = source.index("typedef struct {\n cod1ActorLease_t player;")
+    b = source.index("static void ActorBulletContactCommit(")
+    code = CHECK.replace("@CONTACT@", source[a:source.index("} C1ActorBulletContact;", a) + len("} C1ActorBulletContact;")])
+    code = code.replace("@COMMIT@", source[b:source.index("\n}", b) + 2])
+    with tempfile.TemporaryDirectory() as work:
+        path = Path(work)
+        (path / "target.c").write_text(code, encoding="utf-8")
+        flags = ["/Od", "/fsanitize=address", "/Zi"] if args.asan else ["/O2", "/fp:precise"]
+        subprocess.run(["cl", "/nologo", "/W3", "/MT", "/std:c11", *flags,
+                        "/I" + str(GAME / "cod1_gsc"), "/I" + str(GAME),
+                        "/I" + str(ROOT / "src/game/cod1_gsc"), "/I" + str(ROOT / "src/game"), "/I" + str(ROOT / "src/qcommon"),
+                        "target.c", "/link", "/incremental:no"], check=True, cwd=path)
+        subprocess.run([path / "target.exe"], check=True, cwd=path)
+
+
+if __name__ == "__main__":
+    main()

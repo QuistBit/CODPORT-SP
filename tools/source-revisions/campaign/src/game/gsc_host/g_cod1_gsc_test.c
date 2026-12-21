@@ -987,6 +987,19 @@ static int GscMapDropStop(void){
        gscTestTurret.dropSelected||!G_Cod1DroppedItemsStop(gscMapDrops.id))return 0;
     memset(&gscMapDrops,0,sizeof(gscMapDrops));return 1;
 }
+/* Actor script drops and player death must use the same live map queue. */
+int G_Cod1MapDropsReady(uint64_t epoch,int now){
+    if(!gscTestSession||!gscTestId||epoch!=gscTestMapEpoch||now!=level.time||
+       gscTestTurret.dropSelected||gscTestStopRequested||gscTestCompleted||
+       !GscVehicleMapCurrent(epoch))return 0;
+    if(!gscMapDrops.session){
+        gscMapDrops.session=gscTestSession;gscMapDrops.id=gscTestId;gscMapDrops.epoch=gscTestMapEpoch;
+        if(!G_Cod1DroppedItemsSelect(gscTestId,GscMapDropCurrent,&gscMapDrops)){
+            memset(&gscMapDrops,0,sizeof(gscMapDrops));return 0;
+        }
+    }
+    return GscMapDropCurrent(&gscMapDrops);
+}
 static int GscMapDropInvoke(void*user,const GscActorDropRequest*input,char*error,size_t cap,
                             int(*current)(void*),void*ctx){
     GscEntityRef result={0};
@@ -995,13 +1008,7 @@ static int GscMapDropInvoke(void*user,const GscActorDropRequest*input,char*error
        !gsc_session_map_drop_take(gscTestSession,gscTestId,input,current,ctx)||
        input->now_ms!=level.time||input->entity.epoch!=gscTestMapEpoch||
        gscTestTurret.dropSelected||!GscVehicleMapCurrent(gscTestMapEpoch)||current(ctx)!=1)return 0;
-    if(!gscMapDrops.session){
-        gscMapDrops.session=gscTestSession;gscMapDrops.id=gscTestId;gscMapDrops.epoch=gscTestMapEpoch;
-        if(!G_Cod1DroppedItemsSelect(gscTestId,GscMapDropCurrent,&gscMapDrops)){
-            memset(&gscMapDrops,0,sizeof(gscMapDrops));return 0;
-        }
-    }
-    if(!GscMapDropCurrent(&gscMapDrops)||current(ctx)!=1||input->now_ms!=level.time)return 0;
+    if(!G_Cod1MapDropsReady(input->entity.epoch,input->now_ms)||current(ctx)!=1||input->now_ms!=level.time)return 0;
     memcpy(&speed,&input->speed_bits,4);
     return G_Cod1ActorDropWeaponChecked(&input->entity,input->name,input->hand,speed,
                &result,error,cap,current,ctx)==1&&current(ctx)==1&&

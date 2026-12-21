@@ -45,16 +45,22 @@ int main(void){
  assert(!C1AB14_Player(line,v,1,0,1,0,INT_MAX,125,600,&result));
  assert(!C1AB14_Player(line,v,1,0,1,0,0,125,0,&result));
  assert(!memcmp(&before,&result,sizeof(result)));
- GscActorHit14Write(&reply,&player,125);
+ GscActorHit14Write(&reply,&player,125,0);
  assert(GscActorHit14Read(&reply,&actor,&received,&amount));
  assert(amount==125&&!memcmp(&received,&player,sizeof(player)));
+ assert(reply.kind==GSC_ACTOR_LOOK_RESULT_DAMAGE);
+ GscActorHit14Write(&reply,&player,125,1);
+ assert(reply.kind==GSC_ACTOR_LOOK_RESULT_LETHAL);
+ assert(GscActorHit14Read(&reply,&actor,&received,&amount));
+ assert(amount==125&&!memcmp(&received,&player,sizeof(player)));
+ reply.kind++;assert(!GscActorHit14Read(&reply,&actor,&received,&amount));reply.kind--;
  reply.vector_bits[2]=1;assert(!GscActorHit14Read(&reply,&actor,&received,&amount));
- player.generation=0;GscActorHit14Write(&reply,&player,125);
+ player.generation=0;GscActorHit14Write(&reply,&player,125,0);
  assert(!GscActorHit14Read(&reply,&actor,&received,&amount));
- player.generation=1;GscActorHit14Write(&reply,&player,0);
+ player.generation=1;GscActorHit14Write(&reply,&player,0,0);
  assert(!GscActorHit14Read(&reply,&actor,&received,&amount));
- GscActorHit14Write(&reply,&actor,125);assert(!GscActorHit14Read(&reply,&actor,&received,&amount));
- puts("PASS 2001 width, 12000 stance and timer cases, damage receipt and rejections");
+ GscActorHit14Write(&reply,&actor,125,0);assert(!GscActorHit14Read(&reply,&actor,&received,&amount));
+ puts("PASS 2001 width, 12000 stance and timer cases, damage and lethal receipts and rejections");
  return 0;
 }
 """

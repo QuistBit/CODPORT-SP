@@ -36,7 +36,8 @@ static int Cod1NavigationTriggerMask(const GscEntityRef*ref,unsigned mask,unsign
 }
 /* Navigation and contact sweeps share the same rows. Only the item
  * discriminator has an accompanying C1CWItem snapshot. */
-enum { C1NW_TRIGGER=13, C1CW_IMMEDIATE_ITEM, C1NW_EVENT, C1NW_GRENADE };
+int G_Cod1MapDroppedWeapon(const GscEntityRef*);
+enum { C1NW_TRIGGER=13, C1CW_IMMEDIATE_ITEM, C1NW_EVENT, C1NW_GRENADE, C1NW_DROPPED };
 /* Free-standing event entities stay linked while snapshots deliver
  * them. Their lifetime is owned by G_RunEntity. They have no movement
  * channels. Keep the allocation, event state and shape in the same
@@ -78,15 +79,28 @@ static int Cod1NavigationWorldRow(unsigned slot,unsigned mask,C1NWRow*out){
  else if(G_Cod1TeleportEffectCurrent(&v.ref)&&!e->r.contents&&!e->r.bmodel)v.kind=3;
  else if(Cod1NavigationEvent(e))v.kind=C1NW_EVENT;
  else if(Cod1NavigationGrenade(e,&v.ref))v.kind=C1NW_GRENADE;
+ else if(e->s.eType==ET_ITEM&&e->cod1DroppedAmmo&&G_Cod1MapDroppedWeapon(&v.ref)){
+  if((unsigned)e->r.contents&mask)return 0;
+  v.kind=C1NW_DROPPED;v.nativeContents=(unsigned)e->r.contents;
+ }
  else if(G_Cod1ActorPathRead(&v.ref,&v.actor)){
   if(!!v.actor.linked!=!!e->r.linked)return 0;v.kind=4;v.nativeContents=v.actor.contents;v.flags=v.actor.flags;
  }else if(e->client){
   /* Original149B3 live body C4=02000000, matching this physical body. */
   if(slot>=MAX_CLIENTS||slot>=(unsigned)level.maxclients||level.clients!=g_clients||e->client!=level.clients+slot||
    e->s.number!=(int)slot||e->client->ps.clientNum!=(int)slot||e->client->pers.connected!=CON_CONNECTED||
-   !e->r.linked||e->r.bmodel||e->r.contents!=CONTENTS_BODY||e->health<=0||
+   !e->r.linked||e->r.bmodel||
    !G_Cod1PlayerLifetimeRead(&v.ref,&v.player)||!G_Cod1PlayerLifetimeSameCompleted(&v.player))return 0;
-  v.kind=5;v.nativeContents=0x2000000;
+  /* 1873C changes body contents while the connection and completed
+   * spawn still own the player during the death fade. */
+  if(e->health>0){
+   if(e->r.contents!=CONTENTS_BODY||e->client->ps.pm_type==PM_DEAD)return 0;
+   v.nativeContents=0x2000000;
+  }else{
+   if(e->r.contents!=CONTENTS_CORPSE||!G_Cod1DeadPlayer(e))return 0;
+   v.nativeContents=0x4000000;
+  }
+  v.kind=5;
  }else if(Cod1PathEntityTurretCurrent(&v.ref)){
   if((r->nativeContents|(unsigned)e->r.contents)&mask)return 0;v.kind=6;v.nativeContents=r->nativeContents;
  }else if(Cod1PathEntitySpawnerCurrent(&v.ref))v.kind=7;

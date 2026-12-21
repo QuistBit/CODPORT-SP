@@ -144,7 +144,8 @@ typedef struct {
  gclient_t*client;
  playerState_t before;
  c1ab14Player_t after;
- int health,flags,team,damage,blood;
+ GscEntityRef dropped;
+ int health,flags,team,damage,blood,deadYaw;
  float knockback;
 } C1ActorBulletContact;
 
@@ -195,8 +196,7 @@ static int ActorBulletTrace(C1ALCall*c,C1ActorBulletContact*v,cod1SpatialTraceQu
    *stage=4;
    if(!C1AB14_Player(dir,v->before.velocity,v->knockback,v->before.pm_time,stance,
        v->flags&FL_NO_KNOCKBACK,v->blood,damage,v->health,&v->after))return 0;
-   /* Death needs the player lifecycle callback and its script notification. */
-   if(v->after.remaining<=0&&!(v->flags&FL_GODMODE)){*stage=5;return 0;}
+   if(v->after.remaining< -999)v->after.remaining=-999;
    v->damage=damage?damage:1;
    if(!rifle||(damage/=2)<=0)return 1;
   }
@@ -208,7 +208,9 @@ static int ActorBulletTrace(C1ALCall*c,C1ActorBulletContact*v,cod1SpatialTraceQu
  return 0;
 }
 
-static void ActorBulletContactCommit(const C1ActorBulletContact*v,GscActorLookReply*out){
+#include "g_cod1_actor_player_death.inc"
+
+static void ActorBulletContactCommit(const C1ActorBulletContact*v,const GscEntityRef*attacker,GscActorLookReply*out){
  gclient_t*client=v->client;
  const c1ab14Player_t*r=&v->after;
  if(!v->damage)return;
@@ -222,7 +224,8 @@ static void ActorBulletContactCommit(const C1ActorBulletContact*v,GscActorLookRe
  memcpy(client->damage_from,r->direction,sizeof(r->direction));
  client->damage_fromWorld=qfalse;
  g_entities[v->player.entity.slot].health=client->ps.stats[STAT_HEALTH]=r->remaining;
- GscActorHit14Write(out,&v->player.entity,v->damage);
+ if(r->remaining<=0)ActorBulletPlayerDie(v,attacker);
+ GscActorHit14Write(out,&v->player.entity,v->damage,r->remaining<=0);
 }
 
 /* GAME56CC0. The actor owns the once-per-tick gate. The GSC thread
@@ -260,9 +263,14 @@ static int ActorShoot(C1ALCall*c,const GscActorLookRequest*q,GscActorLookReply*o
  stage=8;
  if(previousQR!=cod1ActorMissRandom||!ActorFireTargetCurrent(&fire)||!ActorBulletContactCurrent(&contact))goto done;
  if(!G_Cod1EntitySameAllocation(&events[0])||(impactEvent&&!G_Cod1EntitySameAllocation(&events[1])))goto done;
+ if(fire.target.serial&&!ActorThreatAudience(&c->lease,&fire.target,sentient.defaults.team,&fire.relay))goto done;
+ if(contact.damage&&contact.after.remaining<=0&&!(contact.flags&FL_GODMODE)){
+  stage=5;
+  if(!ActorBulletPlayerDeath(c,&contact)||!ActorLookFence(c)||!ActorBulletContactCurrent(&contact)||
+     !G_Cod1EntitySameAllocation(&events[0])||(impactEvent&&!G_Cod1EntitySameAllocation(&events[1])))goto done;
+ }
  if(fire.target.serial){
   cod1ActorRecord_t*owner=cod1Actors+c->lease.actorIndex;
-  if(!ActorThreatAudience(&c->lease,&fire.target,sentient.defaults.team,&fire.relay))goto done;
   ActorThreatRelay(&c->lease,&fire.target,&fire.relay);
   owner->nativeData.actor.cell00e4=fire.chance;
   owner->nativeData.actor.cell00dc=fire.hit?0:owner->nativeData.actor.cell00dc+1u;
@@ -273,7 +281,7 @@ static int ActorShoot(C1ALCall*c,const GscActorLookRequest*q,GscActorLookReply*o
  /* Publish the real discharge after all fallible preparation. No ammo field
   * mutation: combat::ShootRunningVolley decrements its own script counter. */
  out->kind=GSC_ACTOR_LOOK_RESULT_VOID;
- ActorBulletContactCommit(&contact,out);
+ ActorBulletContactCommit(&contact,&c->entity,out);
  ok=1;
  if(G_Cod1EntitySameAllocation(&events[0])&&G_Cod1EntitySameAllocation(&c->entity)){
   shotEvent=g_entities+events[0].slot;shotEvent->s.eType=ET_EVENTS+EV_FIRE_WEAPON;shotEvent->s.weapon=weapon;shotEvent->s.eventParm=index+1;
@@ -286,7 +294,7 @@ static int ActorShoot(C1ALCall*c,const GscActorLookRequest*q,GscActorLookReply*o
  }
  if(g_debugMove.integer>1)
   G_Printf("[actor shoot] owner=%u tick=%d weapon=%s damage=%d end=%d\n",c->entity.slot,c->now,
-    actor.scriptStrings.weapon,out->kind==GSC_ACTOR_LOOK_RESULT_DAMAGE?contact.damage:0,trace.entityNum);
+    actor.scriptStrings.weapon,(out->kind==GSC_ACTOR_LOOK_RESULT_DAMAGE||out->kind==GSC_ACTOR_LOOK_RESULT_LETHAL)?contact.damage:0,trace.entityNum);
 done:
  if(!ok){TurretShotDrop(&events[0]);TurretShotDrop(&events[1]);if(error&&cap)snprintf(error,cap,"shoot: physical discharge stage %d refused",stage);}
  return ok;
