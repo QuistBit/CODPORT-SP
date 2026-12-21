@@ -221,11 +221,12 @@ static int ActorMapDeathPosition(const cod1ActorLease_t*l,const cod1ActorRecord_
  *graph=G_Cod1PositionGoalGraph(l->entity.epoch);
  return *graph!=0;
 }
+static int ActorMapPositionOnGraph(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,uint64_t graph){
+ return graph&&graph==a->goalGraphReceipt&&a->goal.assignment==1&&
+   ActorMapPositionFields(a,cod1Sentients+l->sentientIndex)&&ActorMapRawGoalCurrent(l,a->goal.position);
+}
 static int ActorMapPositionBound(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
- return a->goal.assignment==1&&a->goalGraphReceipt&&
-   ActorMapPositionFields(a,cod1Sentients+l->sentientIndex)&&
-   ActorMapRawGoalCurrent(l,a->goal.position)&&
-   G_Cod1PositionGoalGraph(l->entity.epoch)==a->goalGraphReceipt;
+ return ActorMapPositionOnGraph(l,a,G_Cod1PositionGoalGraph(l->entity.epoch));
 }
 static int ActorMapBindPosition(const cod1ActorLease_t*l,cod1ActorRecord_t*a,
  const GscActorControllerPrefixRun*run,uint64_t frame){
