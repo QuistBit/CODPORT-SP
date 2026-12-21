@@ -4,6 +4,14 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0701 · [E0703](native-game-runtime/evidence/iteration-0701/README.md)
+
+В бункере на Pathfinder оба часовых открыли огонь. Выстрел 537 прошёл проверку модели 536 во время обработки GSC. Остаётся обход соседа. Оценки сохранены.
+
+Затронуты в технической работе — [Actor · создание, привязка и INIT](ENGINE_SYSTEMS_READINESS.md#s-actor), [NPC AI · Think и порядок обработки](ENGINE_SYSTEMS_READINESS.md#s-think), [Сценарная анимация · animscripted и MAIN](ENGINE_SYSTEMS_READINESS.md#s-scripted), [GSC VM · задачи и кадры вызова](ENGINE_SYSTEMS_READINESS.md#s-vm), [GSC · R237, ожидания и продолжение кадра](ENGINE_SYSTEMS_READINESS.md#s-scheduler), [XAnim · банк, дерево и часы](ENGINE_SYSTEMS_READINESS.md#s-xanim), [GAME · сущности и жизненный цикл уровня](ENGINE_SYSTEMS_READINESS.md#s-game), [CGAME · кадр и построение сцены](ENGINE_SYSTEMS_READINESS.md#s-cgame), [GAME, CGAME, UI · ABI и syscalls](ENGINE_SYSTEMS_READINESS.md#s-abi).
+
+Критерии и оценки не изменились.
+
 ## 0700 · [E0702](native-game-runtime/evidence/iteration-0700/README.md)
 
 Оба часовых в бункере вышли из сцены с шахматами и выбрали игрока целью. GAME применяет сохранённые координаты без назначения фиктивного узла. Оценки сохранены.

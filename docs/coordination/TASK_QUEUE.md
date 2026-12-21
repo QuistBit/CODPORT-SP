@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0703](../optimization/native-game-runtime/evidence/iteration-0701/README.md)** Интегрировать запрос к союзнику в GAME и CGAME, проверить GSC на реальной сцене и продолжить обход соседа на маршруте 536.
+
 **[E0702](../optimization/native-game-runtime/evidence/iteration-0700/README.md)** Сверить canShootEnemyFrom с оригинальным запросом по модели и восстановить действие игрока при наведении на союзника с учётом исходных обработчиков GSC.
 
 **[E0701](../optimization/native-game-runtime/evidence/iteration-0699/README.md)** Проверить владение целью после последней отметки сценарной анимации. Сохранить реакцию обоих часовых на исходный сценарий и проверить дальнейший путь к маяку.
