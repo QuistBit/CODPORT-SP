@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0699](../optimization/native-game-runtime/evidence/iteration-0697/README.md)** Завершить выход из боя и вход в состояние 6 с исходным animscripts/death, проверить анимацию и продолжение маршрута.
+
 **[E0698](../optimization/native-game-runtime/evidence/iteration-0696/README.md)** Локализовать отказ на ходе гранаты. Уточнить удержание цели после смертельного выстрела, проверить экран и продолжить маршрут.
 
 **[E0697](../optimization/native-game-runtime/evidence/iteration-0695/README.md)** Связать смертельное попадание с жизненным циклом игрока и событиями GSC. Повторить подход к укрытию и проверить наблюдение за гранатой.

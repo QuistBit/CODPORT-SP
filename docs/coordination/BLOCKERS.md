@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0699](../optimization/native-game-runtime/evidence/iteration-0697/README.md)** Переход к смерти бойца, боль после несмертельного попадания, смерть игрока от гранаты, пересечение траекторий, поздний anim_loop и сохранения.
+
 **[E0698](../optimization/native-game-runtime/evidence/iteration-0696/README.md)** Физика и наблюдение гранаты, выстрел после смерти, пересечение траекторий, поздний anim_loop и сохранения.
 
 **[E0697](../optimization/native-game-runtime/evidence/iteration-0695/README.md)** Смертельное попадание, повторная игровая проверка stop с занятым узлом, отказ наблюдателя гранаты, фактическое расхождение персонажей, поздний anim_loop и сохранения.
