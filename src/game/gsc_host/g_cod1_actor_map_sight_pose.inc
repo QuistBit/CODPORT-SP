@@ -1,3 +1,4 @@
+#include "../../qcommon/cod1_actor_source_channels14.h"
 typedef struct {
  C1PhysicalDObjPose *call;
  const cod1ActorLease_t *lease;
@@ -40,6 +41,7 @@ static int ActorMapSightPose(C1FActorTagCall*c,C1FActorTagResource*r,
  unsigned char active[C1GA_COUNT];
  const c1XAnimTree_t*tree;
  unsigned i,count=0;
+ int partial=0;
  float controller[6];
  if(!c||!r||!r->full||!r->full->assembly||!out||!bones||
     (c->sourcePose==3?!ActorMapLocalProjection(c):
@@ -69,17 +71,19 @@ static int ActorMapSightPose(C1FActorTagCall*c,C1FActorTagResource*r,
   if(!d->children){
    const c1ab14Clip_t*clip;
    C1MapClipRead read;
+   int binding;
    if(c->sourcePose==3){
     if(!ActorMapLocalPoseOwned(c)||!ActorMapClipRead(i,c->actor.epoch,&read))return 0;
     clip=(const c1ab14Clip_t*)read.body;
    }else clip=ActorSightClip(c,i);
    if(bank.count>=C1AST14_LEAVES||!clip||
-      !C1AD14_Map(r->full,clip,bank.map[bank.count]))return 0;
+      !(binding=C1ASC14_Map(r->full,clip,bank.map[bank.count])))return 0;
+   partial|=binding==C1ASC14_PARTIAL;
    pose->leaf=(int)bank.count;bank.clip[bank.count++]=clip;
   }
  }
  if(!count||!active[0]||C1ASP14_Bits(nodes[0].currentWeight)!=0x3f800000u||
-    !bank.count||!C1AST14_Sample(&bank,nodes,count,out,128)||
+    !bank.count||!C1ASC14_Sample(&bank,nodes,count,out,128,partial)||
     !ActorPronePosePacket(&c->actorBefore,c->now,controller)||
     !C1APP14_Apply(r->full,controller,out,bank.bones)||!ActorFaceTagFence(c))return 0;
  *bones=bank.bones;return 1;

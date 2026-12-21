@@ -1,0 +1,67 @@
+#ifndef COD1_ACTOR_SOURCE_CHANNELS14_H
+#define COD1_ACTOR_SOURCE_CHANNELS14_H
+#include "cod1_actor_dobj_pose14.h"
+#include "cod1_actor_sparse_tree14.h"
+
+/* ENGINE 478FC0. Unlike tag lookup, map the last matching clip channel
+ * to the first physical occurrence across the ordered part list. A clip
+ * may animate bones absent from this particular DObj. The sentinel means
+ * no contribution to any lane, never a request to sample bone 127. */
+enum { C1ASC14_FULL=1,C1ASC14_PARTIAL=2 };
+static int C1ASC14_Map(const c1ad14Resource_t*r,const c1ab14Clip_t*c,unsigned char map[128]){
+ const c1dtTopology_t*top;
+ unsigned char staged[128],used[128]={0};
+ unsigned i,j,k,offset=0,mode=C1ASC14_FULL;
+ if(!r||!r->assembly||!r->assembly->count||r->assembly->count>8||!c||!map||
+    c->magic!=C1AB14_MAGIC||!c->bones||c->bones>=128||
+    C1AB14_Overlap(r,sizeof(*r),map,c->bones)||
+    C1AB14_Overlap(r->assembly,sizeof(*r->assembly),map,c->bones)||
+    C1AB14_Overlap(c,sizeof(*c),map,c->bones))return 0;
+ top=&r->assembly->topology;
+ if(top->modelCount!=r->assembly->count||!top->boneCount||top->boneCount>=128)return 0;
+ for(i=0;i<top->modelCount;i++){
+  const c1dtModel_t*m=top->models+i;
+  if(m->resource!=r->assembly->part+i||!C1DT_ResourceValid(m->resource)||
+     m->firstBone!=offset||m->boneCount!=m->resource->skeleton.boneCount||
+     m->boneCount>top->boneCount-offset||
+     (r->raw[i]&&C1AB14_Overlap(r->raw[i],sizeof(*r->raw[i]),map,c->bones)))return 0;
+  offset+=m->boneCount;
+ }
+ if(offset!=top->boneCount)return 0;
+ memset(staged,127,c->bones);
+ for(i=c->bones;i>0;i--){
+  const c1ab14Bone_t*t=c->bone+i-1;
+  char lower[C1MR_NAME_MAX];
+  if(C1AB14_Overlap(t->qi,t->nq*2,map,c->bones)||C1AB14_Overlap(t->q,t->nq*8,map,c->bones)||
+     C1AB14_Overlap(t->ti,t->nt*2,map,c->bones)||C1AB14_Overlap(t->t,t->nt*12,map,c->bones))return 0;
+  for(j=0;j<sizeof(t->name)&&j<sizeof(lower);j++){
+   unsigned ch=(unsigned char)t->name[j];
+   if(ch>=128)return 0;
+   lower[j]=(char)(ch>='A'&&ch<='Z'?ch+32:ch);
+   if(!ch)break;
+  }
+  if(!j||j==sizeof(t->name)||j==sizeof(lower))return 0;
+  for(k=0;k<top->modelCount;k++){
+   const c1dtModel_t*m=top->models+k;
+   for(j=0;j<m->boneCount;j++)if(!strcmp(m->resource->skeleton.boneName[j],lower)){
+    unsigned index=m->firstBone+j;
+    if(!used[index]){staged[i-1]=(unsigned char)index;used[index]=1;}
+    break;
+   }
+   if(j<m->boneCount)break;
+  }
+  if(staged[i-1]==127)mode=C1ASC14_PARTIAL;
+ }
+ memcpy(map,staged,c->bones);
+ return (int)mode;
+}
+static int C1ASC14_Sample(const c1ast14Bank_t*b,const c1ast14Node_t*n,unsigned count,
+ c1ab14Accumulator_t*out,unsigned capacity,int partial){
+ unsigned char lanes[128]={0};
+ unsigned i;
+ if(!partial)return C1AST14_Sample(b,n,count,out,capacity);
+ if(!b||!b->bones||b->bones>=128)return 0;
+ for(i=0;i<b->bones;i++)lanes[i]=(unsigned char)(i+1);
+ return C1AST14_SampleBonesMode(b,n,count,lanes,b->bones,out,capacity,1);
+}
+#endif

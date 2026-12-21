@@ -8,6 +8,7 @@ typedef struct {
     const c1ast14Node_t *node;
     const unsigned char *lane;
     unsigned count;
+    int allowAbsent;
     unsigned char child[C1AST14_NODES],sibling[C1AST14_NODES];
 } c1ast14Requested_t;
 
@@ -69,6 +70,7 @@ static int C1AST14_RequestedLeaf(const c1ast14Requested_t *s,unsigned leaf,float
     for(i=0;i<clip->bones;i++){
         unsigned physical=s->bank->map[leaf][i],lane;
         const c1ab14Bone_t *track;
+        if(physical==127 && s->allowAbsent)continue;
         if(physical>=s->bank->bones || seen[physical])return 0;
         seen[physical]=1;lane=s->lane[physical];if(!lane)continue;
         track=clip->bone+i;
@@ -106,7 +108,7 @@ static int C1AST14_RequestedNode(const c1ast14Requested_t *s,unsigned index,floa
 }
 
 static C1AB14_NOINLINE int C1AST14_SampleBonesInner(const c1ast14Bank_t *bank,const c1ast14Node_t *nodes,
-        unsigned n,const unsigned char lane[128],unsigned count,c1ab14Accumulator_t *compact,unsigned capacity){
+        unsigned n,const unsigned char lane[128],unsigned count,c1ab14Accumulator_t *compact,unsigned capacity,int allowAbsent){
     c1ab14Accumulator_t staged[128];
     c1ast14Requested_t s={0};unsigned char used[128]={0};
     size_t bytes;unsigned i,assigned=0;
@@ -120,13 +122,13 @@ static C1AB14_NOINLINE int C1AST14_SampleBonesInner(const c1ast14Bank_t *bank,co
         used[lane[i]]=1;assigned++;
     }
     if(assigned!=count || !C1AST14_RequestOutput(bank,compact,bytes))return 0;
-    s.bank=bank;s.node=nodes;s.lane=lane;s.count=count;
+    s.allowAbsent=allowAbsent;s.bank=bank;s.node=nodes;s.lane=lane;s.count=count;
     if(!C1AST14_RequestedTopology(&s,n) || !C1AST14_RequestedNode(&s,0,1,staged,1,1))return 0;
     memcpy(compact,staged,bytes);return 1;
 }
 
-static int C1AST14_SampleBones(const c1ast14Bank_t *bank,const c1ast14Node_t *nodes,unsigned n,
-        const unsigned char lane[128],unsigned count,c1ab14Accumulator_t *compact,unsigned capacity){
+static int C1AST14_SampleBonesMode(const c1ast14Bank_t *bank,const c1ast14Node_t *nodes,unsigned n,
+        const unsigned char lane[128],unsigned count,c1ab14Accumulator_t *compact,unsigned capacity,int allowAbsent){
     int ok;
 #if defined(_MSC_VER) && defined(_M_IX86)
     unsigned char saved[108];uint32_t mx,nearestMx=0x1f80u;const unsigned short cw=0x027f;
@@ -135,11 +137,15 @@ static int C1AST14_SampleBones(const c1ast14Bank_t *bank,const c1ast14Node_t *no
     __asm fldcw cw
     __asm ldmxcsr nearestMx
 #endif
-    ok=C1AST14_SampleBonesInner(bank,nodes,n,lane,count,compact,capacity);
+    ok=C1AST14_SampleBonesInner(bank,nodes,n,lane,count,compact,capacity,allowAbsent);
 #if defined(_MSC_VER) && defined(_M_IX86)
     __asm ldmxcsr mx
     __asm frstor saved
 #endif
     return ok;
+}
+static int C1AST14_SampleBones(const c1ast14Bank_t *bank,const c1ast14Node_t *nodes,unsigned n,
+        const unsigned char lane[128],unsigned count,c1ab14Accumulator_t *compact,unsigned capacity){
+    return C1AST14_SampleBonesMode(bank,nodes,n,lane,count,compact,capacity,0);
 }
 #endif

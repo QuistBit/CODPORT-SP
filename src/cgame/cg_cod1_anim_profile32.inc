@@ -52,14 +52,17 @@ static void CGAP32_Decoded(unsigned owner,const c1asp14Decoded_t *d){unsigned i,
 #define CGAP32_End(stage,start,ok,owner) ((void)0)
 #define CGAP32_Decoded(owner,d) ((void)0)
 #endif
-/* Preserve the original sampler and skeleton builder, including their failures. */
-static int CGAP32_Tree(const c1ast14Bank_t *b,const c1ast14Node_t *n,unsigned count,c1ab14Accumulator_t *out,unsigned capacity){
+#include "../qcommon/cod1_actor_source_channels14.h"
+static int CGAP32_TreeMode(const c1ast14Bank_t *b,const c1ast14Node_t *n,unsigned count,c1ab14Accumulator_t *out,unsigned capacity,int partial){
  uint64_t start=CGAP32_Start();
  frameTraceToken_t trace=CG_FrameTraceEnter(FRAME_PHASE_ANIM_TREE);
- int ok=C1AST14_Sample(b,n,count,out,capacity);
+ int ok=C1ASC14_Sample(b,n,count,out,capacity,partial);
  CG_FrameTraceLeave(trace,FRAME_PHASE_ANIM_TREE);
  if(start)CGAP32_End(C1AP32_TREE,start,ok,0);
  return ok;
+}
+static int CGAP32_Tree(const c1ast14Bank_t *b,const c1ast14Node_t *n,unsigned count,c1ab14Accumulator_t *out,unsigned capacity){
+ return CGAP32_TreeMode(b,n,count,out,capacity,0);
 }
 static int CGAP32_Skeleton(const c1ad14Resource_t *r,const c1ab14Accumulator_t *a,unsigned n,c1aw14Pose_t *out){
  uint64_t start=CGAP32_Start();

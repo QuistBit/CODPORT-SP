@@ -1,0 +1,159 @@
+"""Verify GAME and CGAME ordered DObj bindings against the ENGINE mapper."""
+import argparse
+from pathlib import Path
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[2]
+FIXTURE = r"""
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+#include "cod1_actor_source_channels14.h"
+
+@ENGINE@
+
+static c1at14Resource_t model;
+static c1ad14Resource_t resource;
+static c1ab14Clip_t clip,trimmed;
+static c1ast14Bank_t bank;
+static c1ast14Node_t nodes[2]={{0,-1,-1,1,0},{1,0,0,1,0}};
+static unsigned rnd=42;
+static unsigned pick(unsigned count){rnd=rnd*1664525u+1013904223u;return (rnd>>8)%count;}
+static void part(unsigned index,unsigned count){
+ c1dtTopology_t *top=&model.topology;
+ c1dtModel_t *m=top->models+index;
+ c1mrResource_t *asset=model.part+index;
+ c1mrSkeleton_t *s=&asset->skeleton;
+ strcpy(asset->modelName,"fixture");strcpy(asset->partsName,"bind");
+ s->boneCount=count;s->rootCount=1;s->parent[0]=-1;
+ m->firstBone=top->boneCount;m->resource=asset;m->boneCount=count;
+ top->boneCount+=count;top->modelCount=index+1;model.count=index+1;
+}
+static void reset(void){
+ memset(&model.topology,0,sizeof(model.topology));
+ resource.assembly=&model;
+ clip.magic=C1AB14_MAGIC;
+}
+static void compare(const c1ab14Clip_t *input,int expected){
+ unsigned i,n=input->bones;
+ unsigned char a[128],b[128];
+ memset(a,253,128);memset(b,253,128);
+ assert(CDS_Map(&model.topology,input,a));
+ assert(C1ASC14_Map(&resource,input,b)==expected);
+ assert(!memcmp(a,b,128));
+ for(i=n;i<128;i++)assert(b[i]==253);
+}
+static void animated(const c1ab14Clip_t *input){
+ unsigned i,p;
+ c1ab14Accumulator_t a[128],b[128];
+ reset();part(0,8);part(1,11);
+ assert(input->bones==20);
+ for(i=1;i<20;i++){
+  char *name=model.part[i>8].skeleton.boneName[i>8?i-9:i-1];unsigned j;
+  strcpy(name,input->bone[i].name);
+  for(j=0;name[j];j++)if(name[j]>='A'&&name[j]<='Z')name[j]+='a'-'A';
+ }
+ compare(input,C1ASC14_PARTIAL);
+ trimmed=*input;trimmed.bones=19;
+ memcpy(trimmed.bone,input->bone+1,19*sizeof(input->bone[0]));
+ compare(&trimmed,C1ASC14_FULL);
+ bank.bones=19;bank.count=1;
+ for(p=0;p<=128;p++){
+  nodes[1].phase=(float)p/128;
+  bank.clip[0]=input;
+  assert(C1ASC14_Map(&resource,input,bank.map[0])==C1ASC14_PARTIAL);
+  assert(bank.map[0][0]==127);
+  for(i=1;i<20;i++)assert(bank.map[0][i]==i-1);
+  assert(!C1ASC14_Sample(&bank,nodes,2,a,128,0));
+  assert(C1ASC14_Sample(&bank,nodes,2,a,128,1));
+  assert(!C1ASC14_Sample(&bank,nodes,2,a,18,1));
+  bank.map[0][0]=126;assert(!C1ASC14_Sample(&bank,nodes,2,b,128,1));
+  bank.map[0][0]=0;assert(!C1ASC14_Sample(&bank,nodes,2,b,128,1));
+  bank.clip[0]=&trimmed;
+  assert(C1ASC14_Map(&resource,&trimmed,bank.map[0])==C1ASC14_FULL);
+  assert(C1ASC14_Sample(&bank,nodes,2,b,128,0));
+  assert(!memcmp(a,b,19*sizeof(a[0])));
+  for(i=0;i<19;i++)assert(a[i].weight==1);
+ }
+}
+int main(int argc,char **argv){
+ unsigned i,j,k;
+ unsigned char map[128],saved[128];
+ static float translations[20][2][3];
+ static uint16_t key[2]={0,8};
+ reset();part(0,2);part(1,1);
+ strcpy(model.part[0].skeleton.boneName[0],"jaw");
+ strcpy(model.part[0].skeleton.boneName[1],"jaw");
+ strcpy(model.part[1].skeleton.boneName[0],"jaw");
+ clip.bones=3;
+ strcpy(clip.bone[0].name,"JAW");strcpy(clip.bone[1].name,"extra");strcpy(clip.bone[2].name,"Jaw");
+ compare(&clip,C1ASC14_PARTIAL);
+ assert(C1ASC14_Map(&resource,&clip,map)==C1ASC14_PARTIAL);
+ assert(map[0]==127&&map[1]==127&&map[2]==0);
+ memset(map,111,128);memcpy(saved,map,128);
+ assert(!C1ASC14_Map(&resource,&clip,(unsigned char*)&clip));
+ model.topology.models[1].firstBone=1;assert(!C1ASC14_Map(&resource,&clip,map));
+ model.topology.models[1].firstBone=2;
+ clip.bone[0].name[0]=0;assert(!C1ASC14_Map(&resource,&clip,map));
+ clip.bone[0].name[0]=(char)128;assert(!C1ASC14_Map(&resource,&clip,map));
+ memset(clip.bone[0].name,'x',sizeof(clip.bone[0].name));assert(!C1ASC14_Map(&resource,&clip,map));
+ assert(!memcmp(map,saved,128));
+ for(i=0;i<4096;i++){
+  unsigned models=1+pick(8);
+  reset();
+  for(j=0;j<models;j++){
+   unsigned count=1+pick(15);part(j,count);
+   for(k=0;k<count;k++)sprintf(model.part[j].skeleton.boneName[k],"bone%u",pick(60));
+  }
+  clip.bones=1+pick(127);
+  for(j=0;j<clip.bones;j++)sprintf(clip.bone[j].name,pick(2)?"Bone%u":"bone%u",pick(80));
+  assert(CDS_Map(&model.topology,&clip,map));
+  compare(&clip,memchr(map,127,clip.bones)?C1ASC14_PARTIAL:C1ASC14_FULL);
+ }
+ clip.bones=20;clip.intervals=8;
+ for(i=0;i<20;i++){
+  c1ab14Bone_t *t=clip.bone+i;
+  sprintf(t->name,"extra%u",i);
+  t->simple=1;t->nt=2;t->ti=key;t->t=translations[i];
+  for(j=0;j<3;j++){t->t[0][j]=(float)i;t->t[1][j]=(float)(i*2+j);}
+ }
+ animated(&clip);
+ if(argc==2){
+  unsigned char data[65536];size_t bytes;
+  c1ab14Clip_t *local=NULL;
+  FILE *f=fopen(argv[1],"rb");assert(f);
+  bytes=fread(data,1,sizeof(data),f);assert(feof(f));fclose(f);
+  assert(C1AB14_Decode(data,bytes,&local));animated(local);C1AB14_Free(local);
+ }
+ printf("PASS 4096 mappings, 129 phases x %d clips, duplicate, malformed and absent channels\n",argc);
+ return 0;
+}
+"""
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--asan", action="store_true")
+    parser.add_argument("--clip", type=Path, help="Local twenty-channel clip with one absent leading track")
+    args = parser.parse_args()
+    flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
+    source = (ROOT / "src/server/sv_cod1_play_api.inc").read_text(encoding="utf-8")
+    def function(name):
+        start = source.index("static int " + name + "(")
+        return source[start:source.index("\n}", start) + 2]
+    code = FIXTURE.replace("@ENGINE@", function("CDS_NamesValid") + "\n" + function("CDS_Map"))
+    with tempfile.TemporaryDirectory() as temp:
+        path = Path(temp)
+        (path / "work.c").write_text(code, encoding="utf-8")
+        subprocess.run(["cl", "/nologo", "/std:c11", "/MT", "/W2", "/fp:precise",
+                        "/I" + str(ROOT / "src/qcommon"), *flags, "work.c",
+                        "/link", "/incremental:no"], cwd=path, check=True)
+        cmd = [path / "work.exe"]
+        if args.clip:
+            cmd.append(args.clip.resolve())
+        subprocess.run(cmd, cwd=path, check=True)
+
+
+if __name__ == "__main__":
+    main()
