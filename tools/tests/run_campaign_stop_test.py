@@ -104,7 +104,7 @@ typedef struct {
  struct {int currentTop,currentStack[6],claimedNode40,mounted;} turretMount;
  cod1ActorCriticalState_t critical;
  struct {unsigned char pathWords[C1PF_BYTES];struct {int cell0120;} allocation;} defaults;
- struct {uint64_t frame,goal;int kind,category,source;} mapPath;
+ struct {uint64_t frame,goal;int kind,category,source,timeout;} mapPath;
  struct {int assigned;uint64_t assignment;int changed;} goal;
  struct {int active,busy;} motion;
 } cod1ActorRecord_t;
@@ -472,6 +472,33 @@ static void validateStop(void){
  }
  src.scriptedController.timer28=215;
  assert(ActorMapStopped(&src)&&ActorMapCombatStopped(&src)&&ActorMapSelectedPath(&src));
+ {
+  cod1ActorRecord_t wait=src,mutated;
+  unsigned char*p=(unsigned char*)wait.defaults.pathWords;
+  const int now=level.time;
+  wait.mapPath.timeout=now+500;
+  assert(ActorMapStopDelay(&wait,now)&&!ActorMapStopDelay(&wait,now-1));
+  assert(ActorMapStopDelay(&wait,now+499)&&!ActorMapStopDelay(&wait,now+500));
+  wait.pathGraphReceipt=wait.goalGraphReceipt;
+  C1PFSetShort(p,0x380,4);C1PFSetShort(p,0x382,4);
+  assert(!ActorMapStopped(&wait)&&ActorMapRetainedStop(&wait));
+  assert(ActorMapStopDelay(&wait,now)&&ActorMapSelectedPath(&wait));
+  level.time=now+500;
+  assert(ActorMapSelectedPath(&wait)&&!ActorMapStopDelay(&wait,level.time));
+  level.time++;assert(!ActorMapSelectedPath(&wait));level.time=now;
+  mutated=wait;mutated.pathGraphReceipt++;assert(!ActorMapSelectedPath(&mutated));
+  mutated=wait;mutated.mapPath.goal++;assert(!ActorMapSelectedPath(&mutated));
+  mutated=wait;mutated.combat.receipt++;assert(!ActorMapSelectedPath(&mutated));
+  mutated=wait;mutated.scriptedController.timer28=200;assert(!ActorMapSelectedPath(&mutated));
+  mutated=wait;mutated.mapPath.source=2;assert(!ActorMapSelectedPath(&mutated));
+  mutated=wait;mutated.defaults.allocation.cell0120=3;assert(!ActorMapSelectedPath(&mutated));
+  wait.mapPath.timeout=0;assert(!ActorMapSelectedPath(&wait));
+  C1PFSetShort(p,0x38a,2047);
+  assert(ActorMapRetainedStop(&wait)&&ActorMapSelectedPath(&wait));
+  C1PFSetShort(p,0x382,3);assert(!ActorMapSelectedPath(&wait));
+  C1PFSetShort(p,0x382,33);assert(!ActorMapSelectedPath(&wait));
+  puts("PASS stopped combat travel with a retained route and 500 ms player delay");
+ }
  src.mapPath.goal--;
  assert(ActorMapCombatStopped(&src)&&!ActorMapSelectedPath(&src));
  src.mapPath.goal++;

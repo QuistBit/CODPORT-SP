@@ -82,8 +82,8 @@ static int ActorMapCombatGait(const unsigned char*path,const C1AG14Input*in,C1AG
  const int arrived=action!=211&&action!=100&&in->inRange;
  const uint32_t until=C1PFWord(path,0x3d4);
  const uint32_t delta=until-(uint32_t)in->now;
- /* 53500 returned 1 after discarding a stationary path. 572C0 then
-  * completed its separate neighbour scan with no contact. */
+ /* 572C0 selects stop after 53500 returns 1 and its separate
+  * neighbour scan finds no contact, even with a retained path. */
  if(!in->nonzero11d0&&!arrived&&in->stationaryComplete&&in->classified==1){
   out->cell0120=4;out->cell0269=0;out->category=7;out->action=C1AG14_STOP;
   return 1;
@@ -159,7 +159,11 @@ static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_
  }else{
   int scanned=C1AF14Scan(path,&v,&step);
   if(scanned&&step.classified<0&&ActorMapDetour(operation,l,&v,&step,candidate))path=candidate;
-  if(!scanned||step.classified<0||(step.classified==1&&!step.retire)){
+  if(scanned&&a->combat.active&&C1AF14KeepsPath(&v,&step)){
+   if(!ActorMapStopClear(l,now))return 0;
+   in.stationaryComplete=1;
+  }
+  if(!scanned||step.classified<0||(step.classified==1&&!step.retire&&!in.stationaryComplete)){
    G_Printf("[map route] neighbour pending owner=%u tick=%d scan=%d class=%d peer=%d tail=%d category=%d\n",
      l->entity.slot,now,scanned,step.classified,step.nearIndex,step.tail,v.category);
    return 0;

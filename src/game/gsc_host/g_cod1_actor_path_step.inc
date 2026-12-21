@@ -532,7 +532,9 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
  const float*position=c.fields.origin;
  unsigned hit=2047;
  int ok,stage=0,interest=0;
- const int dying=!a->alive,stopped=!dying&&ActorMapStopped(a),combat=!dying&&a->combat.active;
+ const int dying=!a->alive,combat=!dying&&a->combat.active;
+ const int held=combat&&ActorMapRetainedStop(a);
+ const int stopped=!dying&&(ActorMapStopped(a)||held);
  const int orientation=a->defaults.allocation.cell0120;
  const int moving=combat&&ActorMapCombatMoving(a);
  const int searching=combat&&ActorMapCombatSearching(a);
@@ -549,7 +551,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
     (dying?orientation!=1:combat?(searchEnd?(orientation!=3&&orientation!=4):
       orientation!=(cover?1:aiming&&(!searching||m->timer28==211)?3:4)):
      (a->defaults.allocation.cell0134||(orientation!=2&&orientation!=4&&(!stopped||orientation!=5))))||
-    a->mapPath.contact.serial||a->mapPath.timeout>q->now)goto fail;
+    a->mapPath.contact.serial||(a->mapPath.timeout>q->now&&(dying||!ActorMapStopDelay(a,q->now))))goto fail;
  stage=1;
  c.owner=owner;c.gravity=g_gravity.value;c.selection=m->selectionSerial;
  c.graph=a->goalGraphReceipt;c.pathGraph=a->pathGraphReceipt;c.goal=a->goal.assignment;c.flags=a->nativeData.entity.nativeEntityFlags;
@@ -609,7 +611,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
   plan.history=c.history;plan.heading=t->desired;
   plan.step=(float)sqrt((double)t->world[0]*t->world[0]+(double)t->world[1]*t->world[1]);
  }else if(stopped){
-  /* With no path the pending walk blend contributes no travel. Keep
+  /* Category 7 has no stride, including a stop with a live route. Keep
    * the heading ring intact and still perform physics, link and touch. */
   const cod1ActorOrientationDefaults_t*o=&a->nativeData.orientation;
   memcpy(plan.path,c.path,sizeof(plan.path));
@@ -629,7 +631,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
  if(!rootMotion){
   t->physics=1;t->desired=plan.heading;
   memcpy(t->alternate,a->orientAngles138,12);memcpy(t->world,plan.delta,12);
-  if(moving&&!ActorMapTravelAngles(&c,&plan,a,q->now,position,life,t))goto fail;
+  if((moving||held)&&!ActorMapTravelAngles(&c,&plan,a,q->now,position,life,t))goto fail;
   if(interest){
    const cod1ActorOrientationDefaults_t*o=&a->nativeData.orientation;
    t->base[0]=o->pitch;t->base[1]=o->yaw;t->base[2]=o->yawCopy;

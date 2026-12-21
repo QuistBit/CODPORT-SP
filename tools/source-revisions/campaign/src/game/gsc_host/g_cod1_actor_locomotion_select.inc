@@ -47,11 +47,30 @@ static int ActorMapCombatTravel(const cod1ActorRecord_t*a){
    (a->scriptedController.timer28==215||a->scriptedController.timer28==211):
    ActorMapCoverTravel(a));
 }
+/* 572C0 changes the animation category without retiring a retained
+ * path. Only a selected combat stop can keep this route. At the next
+ * Think the scan checks the deadline again. */
+static int ActorMapRetainedStop(const cod1ActorRecord_t*a){
+ const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
+ const int count=C1PFShort(p,0x380);
+ return a->combat.active&&a->combat.receipt==a->goalGraphReceipt&&
+    a->pathGraphReceipt&&a->pathGraphReceipt==a->goalGraphReceipt&&
+    a->mapPath.frame&&a->mapPath.goal&&a->mapPath.goal==a->goal.assignment&&
+    a->mapPath.source==1&&a->mapPath.category==7&&!a->mapPath.kind&&
+    count>0&&count<=C1PFShort(p,0x382)&&C1PFShort(p,0x382)<=32&&
+    (C1PFShort(p,0x38a)==2047||(a->mapPath.timeout>0&&a->mapPath.timeout>=level.time));
+}
 /* 5B227 selects the ordinary stop source while action 215 and
  * orientation mode 4 still belong to combat. */
 static int ActorMapCombatStopped(const cod1ActorRecord_t*a){
  return ActorMapCombatTravel(a)&&
-   a->defaults.allocation.cell0120==4&&ActorMapStopShape(a);
+   a->defaults.allocation.cell0120==4&&(ActorMapStopShape(a)||ActorMapRetainedStop(a));
+}
+/* Enemy proximity at 53F4A starts the half-second +770 delay.
+ * This is a path decision, not an instruction to skip physics. */
+static int ActorMapStopDelay(const cod1ActorRecord_t*a,int now){
+ return now>=0&&a->mapPath.timeout>now&&a->mapPath.timeout-now<=500&&
+    a->mapPath.goal==a->goal.assignment&&ActorMapCombatStopped(a);
 }
 static int ActorMapCombatStationary(const cod1ActorRecord_t*a){
  return a->combat.active&&a->mapPath.frame&&a->mapPath.goal&&a->mapPath.goal<=a->goal.assignment&&

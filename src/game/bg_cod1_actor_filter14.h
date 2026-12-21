@@ -35,7 +35,9 @@ static int C1AF14Validate(const unsigned char *p,const C1AF14Frame *v){
     unsigned i,actors=0;
     if(v->now<0 || v->timeout<0 || v->deadline<0 ||
        (unsigned)v->owner>=C1AF14_ROWS || v->members[v->owner].kind!=C1AF14_ACTOR ||
-       (v->category!=4 && v->category!=1 && v->category!=2 && v->category!=7) ||
+       /* Cover holds default to 3. The next 53500 still sees that
+        * category before the newly selected travel pose is published. */
+       ((v->category<1 || v->category>4) && v->category!=7) ||
        (unsigned)v->nonzero11d0>1u || v->empty778!=1 ||
        (v->nonzero11d0 && v->timeout<=v->now && v->now>INT32_MAX-50) ||
        !C1MMP14_Vec(movement)||!C1MMP14_Vec(v->origin)||v->interval<0 ||
@@ -237,6 +239,18 @@ static int C1AF14Scan(const unsigned char *p,const C1AF14Frame *v,C1AF14Stage *o
     ok=C1AF14ScanInner(p,v,out);
 #endif
     return ok;
+}
+
+/* 53500 can return 1 without calling 52A30. The current +770 delay
+ * short-circuits the scan, or 54877 drops the last peer outside
+ * category 1 once +774 expires. Neither operation consumes the path.
+ * Both still require the independent 53330 check in the caller. */
+static int C1AF14KeepsPath(const C1AF14Frame*v,const C1AF14Stage*s){
+    if(s->classified!=1 || s->retire || v->nonzero11d0 || s->store770 ||
+       s->nearKind || s->nearIndex!=C1AF14_ROWS || s->store774)return 0;
+    if(v->now<v->timeout)return s->clearPairs==1 && !s->store6fe && s->timeout==v->timeout;
+    return s->clearPairs==2 && s->store6fe && s->tail==2047 &&
+           v->category!=1 && v->now>=v->deadline;
 }
 
 /* Caller requesting a classification receives nothing on an invalid input

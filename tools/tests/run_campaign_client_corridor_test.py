@@ -31,6 +31,8 @@ static int check(int count,int flags,float x,float y,float nx,float ny,float loo
  assert(C1AF14Scan(path,&v,&step));
  assert(!memcmp(&before,&v,sizeof(v))&&!memcmp(old,path,sizeof(old)));
  if(step.classified<0)assert(step.nearKind==C1AF14_OTHER&&step.nearIndex==1);
+ else if(tail==0)assert(step.classified==1&&step.store6fe&&step.tail==2047&&
+                       !step.nearKind&&step.nearIndex==C1AF14_ROWS&&C1AF14KeepsPath(&v,&step));
  else assert(!step.classified&&!step.nearKind&&step.nearIndex==C1AF14_ROWS);
  return C1AF14Resolve(path,&v,&step);
 }
@@ -142,6 +144,24 @@ static void retainedPlayer(void){
  r->trBase[0]=-112;
  C1PFSetFloat(p,0x3b0,.002f);
  assert(C1AF14Resolve(p,&v,&step)&&step.tail==2047&&step.store6fe);
+ assert(!C1AF14KeepsPath(&v,&step));
+ v.deadline=v.now;v.category=3;
+ assert(C1AF14Resolve(p,&v,&step)&&C1AF14KeepsPath(&v,&step));
+ v.category=0;assert(!C1AF14Scan(p,&v,&step));
+ v.category=8;assert(!C1AF14Scan(p,&v,&step));
+ v.category=4;
+ assert(C1AF14Resolve(p,&v,&step)&&C1AF14KeepsPath(&v,&step));
+ assert(step.classified==1&&step.store6fe&&step.tail==2047&&!step.retire);
+ v.deadline++;assert(!C1AF14KeepsPath(&v,&step));
+ v.timeout=v.now+500;
+ assert(C1AF14Scan(p,&v,&step)&&C1AF14KeepsPath(&v,&step)&&!step.store6fe);
+ for(int i=1;i<500;i++){
+  v.now++;assert(C1AF14Scan(p,&v,&step)&&C1AF14KeepsPath(&v,&step));
+ }
+ v.now++;assert(!C1AF14KeepsPath(&v,&step));
+ v.nonzero11d0=1;
+ assert(C1AF14Scan(p,&v,&step)&&step.store770&&!C1AF14KeepsPath(&v,&step));
+ puts("PASS delay and cleared-peer pauses keep the route, pending actor contact excluded");
 }
 int main(void){
  detached();movingActor();retainedPlayer();
@@ -158,7 +178,9 @@ int main(void){
  assert(!check(3,0,89.999f,31,0,1,70,2,2047));
  assert(check(3,0,90,31,0,1,70,2,2047));
  assert(!check(3,0,120,45,1,0,.001f,2,2047));
- assert(!check(3,0,120,45,1,0,70,2,0));
+ /* 54877 clears the prior peer at the expired deadline and returns
+  * class 1. This is a resolved stop, with a retained route. */
+ assert(check(3,0,120,45,1,0,70,2,0));
  assert(!check(3,0,120,45,1,0,70,1,2047));
  printf("PASS %d client corridor cases, bend, look, team, moving and detached actors, retained player and nearest peer\n",n);
  return 0;
