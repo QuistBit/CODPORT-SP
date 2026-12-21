@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0700](../optimization/native-game-runtime/evidence/iteration-0698/README.md)** Разделить поколения движений и мимики на одном дереве. Повторить подход к вещмешку, сверить штатную передачу дерева тела после возврата death MAIN.
+
 **[E0699](../optimization/native-game-runtime/evidence/iteration-0697/README.md)** Завершить выход из боя и вход в состояние 6 с исходным animscripts/death, проверить анимацию и продолжение маршрута.
 
 **[E0698](../optimization/native-game-runtime/evidence/iteration-0696/README.md)** Локализовать отказ на ходе гранаты. Уточнить удержание цели после смертельного выстрела, проверить экран и продолжить маршрут.

@@ -1,5 +1,7 @@
 # История интеграции
 
+**[E0700](../optimization/native-game-runtime/evidence/iteration-0698/README.md)** В Pathfinder боец начал animscripts/death, изменил коллизию и вышел из команды. Игрок дошёл до диалога часовых. Проверена остановка из-за независимой мимики.
+
 **[E0699](../optimization/native-game-runtime/evidence/iteration-0697/README.md)** В Pathfinder подтверждены попадания по скелету, урон по зонам и продолжение GSC после смертельного попадания. Переход контроллера к состоянию 6 остаётся открытым.
 
 **[E0698](../optimization/native-game-runtime/evidence/iteration-0696/README.md)** Боец 178 дошёл до укрытия 153, возобновил стрельбу и смертельно ранил игрока. Проверен переход к команде открытия экрана смерти.
