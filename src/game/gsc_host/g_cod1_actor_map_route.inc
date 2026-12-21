@@ -128,6 +128,8 @@ static int ActorMapChoosePath(const cod1ActorLease_t*l,cod1ActorRecord_t*a,int n
   if(owner.kind==COD1_ACTOR_LEASE_PLAYER){
    if(p->slot||!level.clients||!g_entities[0].inuse||g_entities[0].client!=level.clients)return 0;
    p->player=1;
+   p->enemy=cod1Sentients[v.owner].enemyKnown&&
+     ActorRefEqual(&cod1Sentients[v.owner].enemy,&owner.entity);
   }
   if(p->kind==C1AF14_ACTOR&&i!=v.owner){
    const cod1ActorRecord_t*peer;
@@ -151,11 +153,16 @@ static int ActorMapChoosePath(const cod1ActorLease_t*l,cod1ActorRecord_t*a,int n
   if(!ActorMapStopClear(l,now))return 0;
   step.classified=1;
   in.stationaryComplete=1;
- }else if(!C1AF14Resolve(path,&v,&step)||step.classified==1){
+ }else if(!C1AF14Resolve(path,&v,&step)||(step.classified==1&&!step.retire)){
   int scanned=C1AF14Scan(path,&v,&step);
   G_Printf("[map route] neighbour pending owner=%u tick=%d scan=%d class=%d peer=%d tail=%d category=%d\n",
      l->entity.slot,now,scanned,step.classified,step.nearIndex,step.tail,v.category);
   return 0;
+ }
+ if(step.retire){
+  if(discard||!ActorMapStopClear(l,now))return 0;
+  in.stationaryComplete=1;
+  discard=1;
  }
  memcpy(in.origin,v.origin,sizeof(in.origin));
  in.walkdist=a->defaults.allocation.walkdist;in.inRange=a->rawGoalCell078f;
@@ -166,6 +173,7 @@ static int ActorMapChoosePath(const cod1ActorLease_t*l,cod1ActorRecord_t*a,int n
  }else if(!C1AG14Decide(path,&in,&gait))return 0;
  if(discard){
   if(gait.action!=C1AG14_STOP||gait.category!=7||gait.cell0120!=(a->combat.active||in.inRange?4:2))return 0;
+  if(step.retire&&!C1PFRetire(path,path,v.origin))return 0;
   C1PFSetWord(path,0x380,0);
   a->pathGraphReceipt=0;
   a->defaults.cell0774=0;

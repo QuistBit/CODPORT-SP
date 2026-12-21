@@ -11,7 +11,7 @@ enum { C1AF14_FREE=-1, C1AF14_ACTOR=1, C1AF14_OTHER=2, C1AF14_ROWS=36 };
 typedef struct {
     int kind,slot,team;
     float trBase[3];
-    int motionKnown,hit,player;
+    int motionKnown,hit,player,enemy;
     float delta[3];
 } C1AF14Member;
 typedef struct {
@@ -26,7 +26,7 @@ typedef struct {
     int classified,nearKind,nearIndex;
     float limitSquared;
     int timeout,deadline,tail;
-    int clearPairs,store770,store6fe,store774;
+    int clearPairs,store770,store6fe,store774,retire;
 } C1AF14Stage;
 
 static int C1AF14Validate(const unsigned char *p,const C1AF14Frame *v){
@@ -46,7 +46,7 @@ static int C1AF14Validate(const unsigned char *p,const C1AF14Frame *v){
         unsigned bit,word;
         if(r->kind==C1AF14_FREE)continue;
         if((r->kind!=C1AF14_ACTOR && r->kind!=C1AF14_OTHER) ||
-           (unsigned)r->slot>=2046u ||
+           (unsigned)r->slot>=2046u || (r->enemy&&(r->enemy!=1||!r->player)) ||
            (r->player&&(r->player!=1||r->kind!=C1AF14_OTHER||r->slot||(unsigned)v->inRange>1u)) ||
            /* 53890 still visits a detached actor. Only the living
             * owner indexes the team exclusion table at 536A0. */
@@ -179,7 +179,8 @@ static int C1AF14ScanInner(const unsigned char *p,const C1AF14Frame *v,C1AF14Sta
         /* 53DB0 retains the closest blocking candidate. An opposing
          * player outside 37.5 units can complete 53F35 without a stop.
          * A nearer peer still owns the remainder of this decision. */
-        if(r->player&&r->team==excluded[v->members[v->owner].team]&&squared>=1406.25f){
+        if(r->player&&r->team==excluded[v->members[v->owner].team]&&
+           (squared>=1406.25f||r->enemy)){
             nearest=squared;player=1;continue;
         }
         s.classified=-1;s.nearKind=r->kind;s.nearIndex=(int)i;
@@ -188,7 +189,15 @@ static int C1AF14ScanInner(const unsigned char *p,const C1AF14Frame *v,C1AF14Sta
     s.clearPairs=2;
     if(player){
         if(s.tail!=0){s.tail=0;s.store6fe=1;s.deadline=0;s.store774=1;}
-        s.classified=0;*out=s;return 1;
+        s.classified=0;
+        if(nearest<1406.25f){
+            /* 53F4A → 52A30 for the selected enemy. The caller must retire
+             * the prefix and finish 53330 before publishing any changes. */
+            if(v->now>INT32_MAX-500)return 0;
+            s.classified=1;s.retire=1;s.timeout=v->now+500;s.store770=1;
+            s.deadline=0;s.store774=1;
+        }
+        *out=s;return 1;
     }
     if(s.tail!=2047){
         s.tail=2047;s.store6fe=1;
