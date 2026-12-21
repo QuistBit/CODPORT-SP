@@ -102,8 +102,44 @@ static void movingActor(void){
  r->delta[1]=NAN;
  assert(!C1AF14Resolve(path,&v,&step));
 }
+static void retainedPlayer(void){
+ C1AF14Frame v={0},before;
+ C1AF14Stage step={0};
+ C1AF14Member *r=v.members+1,*peer=v.members+2;
+ unsigned char p[C1PF_BYTES]={0};
+ for(int i=0;i<C1AF14_ROWS;i++)v.members[i].kind=C1AF14_FREE;
+ v.members[0].kind=C1AF14_ACTOR;v.members[0].slot=5;v.members[0].team=1;
+ r->kind=C1AF14_OTHER;r->team=2;r->player=1;
+ v.now=37500;v.empty778=1;v.mask=0x2000000;v.interval=30;v.category=1;v.delta[0]=10;
+ C1PFSetShort(p,0x380,4);C1PFSetShort(p,0x382,7);
+ C1PFSetShort(p,0x38a,2047);C1PFSetFloat(p,0x398,1);
+ C1PFSetFloat(p,0x3a4,1);C1PFSetFloat(p,0x3ac,98);C1PFSetFloat(p,0x3b0,.001f);
+ v.deadline=38000;
+ for(int k=-60;k<=60;k++){
+  if(!k)continue;
+  r->trBase[0]=(float)k;
+  before=v;int ok=C1AF14Resolve(p,&v,&step);
+  assert(ok==(abs(k)>=38)&&!memcmp(&v,&before,sizeof(v)));
+  if(ok)assert(!step.classified&&!step.tail&&step.store6fe&&step.store774&&!step.deadline);
+ }
+ r->trBase[0]=37.5f;
+ assert(C1AF14Resolve(p,&v,&step)&&step.store6fe&&!step.tail);
+ C1PFSetShort(p,0x38a,0);
+ assert(C1AF14Resolve(p,&v,&step)&&!step.store6fe&&!step.store774&&step.deadline==38000);
+ peer->kind=C1AF14_ACTOR;peer->slot=9;peer->team=1;peer->trBase[0]=38;
+ assert(C1AF14Resolve(p,&v,&step)&&!step.tail);
+ peer->trBase[0]=37;
+ assert(!C1AF14Resolve(p,&v,&step));
+ assert(C1AF14Scan(p,&v,&step)&&step.nearIndex==2);
+ peer->kind=C1AF14_FREE;
+ r->slot=9;assert(!C1AF14Scan(p,&v,&step));r->slot=0;
+ r->kind=C1AF14_ACTOR;assert(!C1AF14Scan(p,&v,&step));r->kind=C1AF14_OTHER;
+ r->trBase[0]=-112;
+ C1PFSetFloat(p,0x3b0,.002f);
+ assert(C1AF14Resolve(p,&v,&step)&&step.tail==2047&&step.store6fe);
+}
 int main(void){
- detached();movingActor();
+ detached();movingActor();retainedPlayer();
  int n=0;
  for(int i=-5000;i<=5000;i++){
   float y=(float)i/100;
@@ -119,7 +155,7 @@ int main(void){
  assert(!check(3,0,120,45,1,0,.001f,2,2047));
  assert(!check(3,0,120,45,1,0,70,2,0));
  assert(!check(3,0,120,45,1,0,70,1,2047));
- printf("PASS %d client corridor cases, bend, look, team, moving and detached actors and retained tail\n",n);
+ printf("PASS %d client corridor cases, bend, look, team, moving and detached actors, retained player and nearest peer\n",n);
  return 0;
 }
 """

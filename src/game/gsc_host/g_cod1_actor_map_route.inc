@@ -125,6 +125,10 @@ static int ActorMapChoosePath(const cod1ActorLease_t*l,cod1ActorRecord_t*a,int n
   if(!ActorPerceptionMemberLease(t,&owner))return 0;
   p->slot=owner.entity.slot;p->team=t->defaults.team;
   p->kind=owner.kind==COD1_ACTOR_LEASE_ACTOR?C1AF14_ACTOR:C1AF14_OTHER;
+  if(owner.kind==COD1_ACTOR_LEASE_PLAYER){
+   if(p->slot||!level.clients||!g_entities[0].inuse||g_entities[0].client!=level.clients)return 0;
+   p->player=1;
+  }
   if(p->kind==C1AF14_ACTOR&&i!=v.owner){
    const cod1ActorRecord_t*peer;
    if(owner.actorIndex>=COD1_ACTOR_CAPACITY)return 0;

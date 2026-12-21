@@ -11,7 +11,7 @@ enum { C1AF14_FREE=-1, C1AF14_ACTOR=1, C1AF14_OTHER=2, C1AF14_ROWS=36 };
 typedef struct {
     int kind,slot,team;
     float trBase[3];
-    int motionKnown,hit;
+    int motionKnown,hit,player;
     float delta[3];
 } C1AF14Member;
 typedef struct {
@@ -47,6 +47,7 @@ static int C1AF14Validate(const unsigned char *p,const C1AF14Frame *v){
         if(r->kind==C1AF14_FREE)continue;
         if((r->kind!=C1AF14_ACTOR && r->kind!=C1AF14_OTHER) ||
            (unsigned)r->slot>=2046u ||
+           (r->player&&(r->player!=1||r->kind!=C1AF14_OTHER||r->slot||(unsigned)v->inRange>1u)) ||
            /* 53890 still visits a detached actor. Only the living
             * owner indexes the team exclusion table at 536A0. */
            ((unsigned)r->team>=4u&&(r->team!=4||r->kind!=C1AF14_ACTOR||i==(unsigned)v->owner)) ||
@@ -67,10 +68,19 @@ static int C1AF14CorridorClear(const unsigned char*p,const C1AF14Frame*v,const C
     float a,float b,float x,float y,float speed,float projection,float squared){
     float t,lateralX,lateralY,d,dx,dy;
     int first;
-    if(C1PFFloat(p,0x3b0)<=.001f || C1PFShort(p,0x38a)==r->slot)return 0;
+    if(C1PFFloat(p,0x3b0)<=.001f)return 0;
     t=(float)((double)projection*(float)(1.0/speed));
     lateralX=(float)((double)a-(double)t*x);
     lateralY=(float)((double)b-(double)t*y);
+    if(C1PFShort(p,0x38a)==r->slot){
+        if(!r->player)return 0;
+        /* 53B61 or 53C8D. A retained client has separate bend and
+         * following-distance checks before the common projection. */
+        if(v->inRange){
+            if((p[0x3b8]&3)==2 && sqrt((double)squared)+37.5>C1PFFloat(p,0x3ac))return 0;
+        }else if(v->category==1&&v->now<v->deadline&&
+            (t<=0||(double)lateralX*lateralX+(double)lateralY*lateralY>=900.0))return 1;
+    }
     first=(double)lateralX*lateralX+(double)lateralY*lateralY<1406.25;
     if((!first||t<=0)&&squared>=3600.0f)return 1;
     /* 62700 advances to the bend or at most 60 units. No second
@@ -120,7 +130,8 @@ static int C1AF14ActorClear(const unsigned char*p,const C1AF14Frame*v,const C1AF
 static int C1AF14ScanInner(const unsigned char *p,const C1AF14Frame *v,C1AF14Stage *out){
     static const int excluded[4]={0,2,1,0};
     C1AF14Stage s={0};
-    float x,y,speed,radius,margin,look,dirx,diry;
+    float x,y,speed,radius,margin,look,dirx,diry,nearest;
+    int player=0;
     unsigned i;
     if(!C1AF14Validate(p,v))return 0;
     s.clearPairs=1;s.tail=C1PFShort(p,0x38a);
@@ -144,6 +155,7 @@ static int C1AF14ScanInner(const unsigned char *p,const C1AF14Frame *v,C1AF14Sta
     s.limitSquared=(float)((double)radius*radius);
     if(s.limitSquared<speed)s.limitSquared=speed;
     margin=v->category==1?(float)((double)speed*0.010000000707805157f):0.0f;
+    nearest=s.limitSquared;
     look=C1PFFloat(p,0x3b0);
     dirx=C1PFFloat(p,0x3a4);diry=C1PFFloat(p,0x3a8);
     for(i=0;i<C1AF14_ROWS;i++){
@@ -156,7 +168,7 @@ static int C1AF14ScanInner(const unsigned char *p,const C1AF14Frame *v,C1AF14Sta
         a=(float)((double)r->trBase[0]-v->origin[0]);
         b=(float)((double)r->trBase[1]-v->origin[1]);
         squared=(float)((double)b*b+(double)a*a);
-        if(squared>=s.limitSquared)continue;
+        if(squared>=nearest)continue;
         projection=(float)(((double)b*y+(double)a*x)-margin);
         if(projection<=0 && (double)b*diry+(double)a*dirx<=0 && look>0.001f)continue;
         if(r->kind==C1AF14_OTHER && !(v->mask&UINT32_C(0x02000000)))continue;
@@ -164,10 +176,20 @@ static int C1AF14ScanInner(const unsigned char *p,const C1AF14Frame *v,C1AF14Sta
            C1AF14CorridorClear(p,v,r,a,b,x,y,speed,projection,squared))continue;
         if(r->kind==C1AF14_ACTOR &&
            C1AF14ActorClear(p,v,r,a,b,x,y,speed,projection,squared,margin,radius))continue;
+        /* 53DB0 retains the closest blocking candidate. An opposing
+         * player outside 37.5 units can complete 53F35 without a stop.
+         * A nearer peer still owns the remainder of this decision. */
+        if(r->player&&r->team==excluded[v->members[v->owner].team]&&squared>=1406.25f){
+            nearest=squared;player=1;continue;
+        }
         s.classified=-1;s.nearKind=r->kind;s.nearIndex=(int)i;
         *out=s;return 1;
     }
     s.clearPairs=2;
+    if(player){
+        if(s.tail!=0){s.tail=0;s.store6fe=1;s.deadline=0;s.store774=1;}
+        s.classified=0;*out=s;return 1;
+    }
     if(s.tail!=2047){
         s.tail=2047;s.store6fe=1;
         if(v->category!=1 && v->now>=v->deadline){*out=s;return 1;}
