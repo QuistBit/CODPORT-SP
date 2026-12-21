@@ -368,7 +368,7 @@ static int ActorFaceFrameFence(C1FaceFrameCall *c){
     c->faceRevision!=cod1FaceResources.revision || c->scriptedRevision!=cod1ScriptedResources.revision ||
     (c->frame.scripted&&!ActorScriptedReady(c->epoch)))return 0;
  if(memcmp(c->borrowed,&c->owner,sizeof(c->owner)) ||
-    !ActorGoalLease(&c->owner,&after) || memcmp(&c->lease,&after,sizeof(after)))return 0;
+    !ActorClockLease(&c->owner,&after) || memcmp(&c->lease,&after,sizeof(after)))return 0;
  /* The header holds the revision, allocation, runtime, catalog and pointers.
   * Only inspect the pointed-to identity after checking cancellation and header. */
  return !memcmp(r,&c->saved,sizeof(c->saved)) && r->notify->ownerIdentity==c->treeIdentity &&
@@ -398,7 +398,7 @@ static C1FaceFrameCall *ActorFaceFrameRead(const GscEntityRef *input,int now,int
  if(!c)return NULL;
  c->owner=*input;c->borrowed=input;c->now=now;c->current=current;c->ctx=ctx;
  c->epoch=cod1EntityEpoch;c->faceRevision=cod1FaceResources.revision;c->scriptedRevision=cod1ScriptedResources.revision;
- if(!ActorGoalLease(&c->owner,&c->lease)||cod1Actors[c->lease.actorIndex].turretMount.mounted)goto refused;
+ if(!ActorClockLease(&c->owner,&c->lease)||cod1Actors[c->lease.actorIndex].turretMount.mounted)goto refused;
  r=cod1GenericActors+c->lease.actorIndex;
  if(!r->used||!r->runtime||!r->catalog||!r->nodes||!r->notify||!r->names||
     r->notify->nameCount>C1GA_COUNT||memcmp(&r->lease,&c->lease,sizeof(c->lease))||

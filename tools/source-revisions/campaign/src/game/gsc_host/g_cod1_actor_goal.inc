@@ -13,14 +13,17 @@ static int ActorGoalBuffers(const void *p,size_t n,void *out,size_t bytes,char *
     return !ActorGoalPrivate(p,n)&&!ActorGoalPrivate(out,bytes)&&!ActorGoalPrivate(error,size)&&
         !ActorOverlap(p,n,out,bytes)&&ActorArguments(p,n,out,bytes,error,size);
 }
-static int ActorGoalLease(const GscEntityRef *ref,cod1ActorLease_t *lease) {
+static int ActorClockLease(const GscEntityRef *ref,cod1ActorLease_t *lease) {
     unsigned i;cod1ActorRecord_t *a;
     if(!ref||!G_Cod1EntitySameAllocation(ref)||ref->slot>=MAX_GENTITIES||!cod1ActorByEntity[ref->slot])return 0;
     i=cod1ActorByEntity[ref->slot]-1;if(i>=COD1_ACTOR_CAPACITY)return 0;a=&cod1Actors[i];
     memset(lease,0,sizeof(*lease));lease->entity=*ref;lease->actorIndex=i;lease->sentientIndex=a->sentientIndex;
     lease->serial=a->serial;lease->kind=COD1_ACTOR_LEASE_ACTOR;
-    return ActorLeaseValid(lease)&&a->alive&&a->nativeDataInitialized&&!a->initialized&&
+    return ActorLeaseValid(lease)&&(a->alive||ActorDeathLifetime(a))&&a->nativeDataInitialized&&!a->initialized&&
         !a->spatial.busy&&!a->dobj.busy&&!a->modelBusy&&!a->modelMethodBusy;
+}
+static int ActorGoalLease(const GscEntityRef *ref,cod1ActorLease_t *lease) {
+    return ActorClockLease(ref,lease)&&cod1Actors[lease->actorIndex].alive;
 }
 #include "../g_cod1_actor_postinit_target.h"
 /* The map node and the current enemy are separate sentient fields.

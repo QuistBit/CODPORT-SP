@@ -134,6 +134,20 @@ static int ActorDamageFieldOwner(const GscEntityRef *ref,const char *name,cod1Ac
         !a->spatial.busy&&!a->dobj.busy&&!a->modelBusy&&!a->modelMethodBusy&&!a->motion.busy&&
         cod1ActorEngineSceneBusyEpoch!=ref->epoch;
 }
+/* A waittill or note track can resume on the lethal frame before the
+ * controller switches to death. Copied scalar and string fields remain
+ * allocated. No setter, reference, inventory or pose lease uses this path. */
+static int ActorRetainedFieldOwner(const GscEntityRef*ref,const char*name,cod1ActorLease_t*lease){
+    const cod1ActorRecord_t*a;
+    if(!ref||!name||
+       !cod1EntityReady||level.spawning||level.restarted||cod1ActorEngineSceneBusyEpoch==ref->epoch||
+       !ActorClockLease(ref,lease))return 0;
+    a=cod1Actors+lease->actorIndex;
+    if(!ActorDeathLifetime(a)||!a->spatial.linked||a->motion.busy)return 0;
+    return !Q_stricmp(name,"weapon")||!Q_stricmp(name,"name")||
+        !Q_stricmp(name,"health")||!Q_stricmp(name,"maxhealth")||!Q_stricmp(name,"team")||
+        ActorScriptInt32Cell(lease,name)||ActorScriptShort16Cell(lease,name)||ActorScriptByteCell(lease,name);
+}
 /* GAME 417A9 / 41AA9 dereference entity +10C. No actor state,
  * health or enemy test here. The checked lease names the physical row.
  * Neither a detached player nor a recycled connection may supply it. */
@@ -201,7 +215,7 @@ static int ActorScriptFieldReadSelected(int runtime,void *user,const GscEntityRe
         *out=copy;return 1;
     }
     if(!(runtime?ActorPoseLease(input,&lease):ActorScriptLease(input,&lease))&&
-       !ActorDamageFieldOwner(input,name,&lease)){EntityError(error,size,"native field read requires a current owned actor in a ready map");return 0;}
+       !ActorDamageFieldOwner(input,name,&lease)&&!ActorRetainedFieldOwner(input,name,&lease)){EntityError(error,size,"native field read requires a current owned actor in a ready map");return 0;}
     memset(&copy,0,sizeof(copy));
     if(!Q_stricmp(name,"damagelocation")){
         const cod1ActorRecord_t *a=cod1Actors+lease.actorIndex;
@@ -472,7 +486,8 @@ static int ActorPoseLease(const GscEntityRef*ref,cod1ActorLease_t*out){
  * This reads the string assigned by original aitype/script, never weapon slots. */
 int G_Cod1ActorReadRuntimeStringField(const GscEntityRef*ref,const char*name,GscStringCastValue*out,char*error,size_t size){
  cod1ActorLease_t lease;const cod1ActorScriptStrings_t*strings;const char*text;int present;GscStringCastValue value;
- if(!ref||!name||!out||(Q_stricmp(name,"weapon")&&Q_stricmp(name,"name"))||!ActorArguments(ref,sizeof(*ref),out,sizeof(*out),error,size)||ActorOverlap(ref,sizeof(*ref),out,sizeof(*out))||!ActorPoseLease(ref,&lease))return 0;
+ if(!ref||!name||!out||(Q_stricmp(name,"weapon")&&Q_stricmp(name,"name"))||!ActorArguments(ref,sizeof(*ref),out,sizeof(*out),error,size)||ActorOverlap(ref,sizeof(*ref),out,sizeof(*out))||
+    (!ActorPoseLease(ref,&lease)&&!ActorRetainedFieldOwner(ref,name,&lease)))return 0;
  strings=&cod1Actors[lease.actorIndex].scriptStrings;text=!Q_stricmp(name,"weapon")?strings->weapon:strings->name;present=!Q_stricmp(name,"weapon")?strings->weaponPresent:strings->namePresent;
  memset(&value,0,sizeof(value));if(present){if(!memchr(text,0,sizeof(value.string)))return 0;value.type=1;strcpy(value.string,text);}*out=value;return 1;
 }

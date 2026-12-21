@@ -1,0 +1,123 @@
+"""Exercise linked BSP lifetime and separate clock and goal rights during state 6."""
+import argparse
+from pathlib import Path
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[2]
+HOST = ROOT / "tools/source-revisions/campaign/src/game/gsc_host"
+FIXTURE = r"""
+#include <assert.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+#include "gsc_host/g_cod1_script_damage_plan.h"
+enum { MAX_GENTITIES=32, COD1_ACTOR_CAPACITY=1, COD1_ACTOR_LEASE_ACTOR=2 };
+typedef struct { uint64_t epoch; unsigned slot,generation; } GscEntityRef;
+typedef struct { GscEntityRef entity; unsigned actorIndex,sentientIndex,kind; uint64_t serial; } cod1ActorLease_t;
+typedef struct {
+ int alive,nativeDataInitialized,dataInitialized,initialized,modelBusy,modelMethodBusy;
+ GscEntityRef owner;
+ unsigned sentientIndex;
+ uint64_t serial,damageWorldEpoch;
+ int damageStateUnavailable,damageLocation230,damageTaken21c;
+ struct { GscEntityRef owner; uint64_t serial; } damageAttacker;
+ struct { int currentTop,currentStack[4]; } turretMount;
+ cod1ActorCriticalState_t critical;
+ int allowDeathCC;
+ struct { struct { int health; } entity;
+  struct { int dontavoidplayer,dropweapon,drawoncompass,pacifist; uint16_t chainfallback; uint8_t useable; } actor;
+ } nativeData;
+ struct { int linked,busy; } spatial;
+ struct { int busy; } dobj,motion;
+ struct { unsigned lifeWords[32]; struct { int followmin,followmax; } allocation; } defaults;
+} cod1ActorRecord_t;
+static unsigned cod1ActorByEntity[MAX_GENTITIES];
+static cod1ActorRecord_t cod1Actors[1];
+static int G_Cod1EntitySameAllocation(const GscEntityRef*r){
+ return r->epoch==5&&r->slot==22&&r->generation==19;
+}
+static int ActorLeaseValid(const cod1ActorLease_t*l){
+ return l&&G_Cod1EntitySameAllocation(&l->entity)&&l->serial==123&&l->sentientIndex==7&&
+     l->kind==COD1_ACTOR_LEASE_ACTOR&&!l->actorIndex;
+}
+@REGISTRY@
+@LEASES@
+#define Q_stricmp _stricmp
+static int cod1EntityReady=1;
+static struct { int spawning,restarted; } level;
+static uint64_t cod1ActorEngineSceneBusyEpoch;
+@FIELDS@
+int main(void){
+ cod1ActorRecord_t*a=cod1Actors,b;
+ cod1ActorLease_t l,k;
+ GscEntityRef ref={5,22,19};
+ int i,j,cases=0;
+ a->nativeDataInitialized=a->dataInitialized=a->spatial.linked=1;
+ a->owner=ref;a->serial=123;a->sentientIndex=7;cod1ActorByEntity[ref.slot]=1;
+ a->alive=1;
+ assert(ActorGoalLease(&ref,&l)&&ActorClockLease(&ref,&k)&&G_Cod1BspLinkedOwner(&l));
+ a->alive=0;assert(!ActorClockLease(&ref,&k)&&!G_Cod1BspLinkedOwner(&l));
+ a->damageLocation230=3;a->damageTaken21c=96;a->nativeData.entity.health=-95;
+ for(i=0;i<2;++i)for(j=0;j<2;++j){
+  a->damageWorldEpoch=i?0:5;a->damageAttacker.serial=i?73:0;a->damageAttacker.owner.epoch=i?5:0;
+  a->turretMount.currentStack[0]=j?6:2;a->critical.stack[0]=6;
+  a->critical.command_count=!j;a->critical.commands[0].operation=1;a->critical.commands[0].state=6;
+  b=*a;
+  assert(ActorClockLease(&ref,&k)&&G_Cod1BspLinkedOwner(&l)&&!ActorGoalLease(&ref,&k));
+  assert(ActorRetainedFieldOwner(&ref,"weapon",&k)&&ActorRetainedFieldOwner(&ref,"Name",&k));
+  assert(ActorRetainedFieldOwner(&ref,"health",&k)&&ActorRetainedFieldOwner(&ref,"dropweapon",&k));
+  assert(ActorRetainedFieldOwner(&ref,"chainfallback",&k)&&ActorRetainedFieldOwner(&ref,"useable",&k));
+  assert(!ActorRetainedFieldOwner(&ref,"grenade",&k)&&!ActorRetainedFieldOwner(&ref,"node",&k));
+  assert(!ActorRetainedFieldOwner(&ref,"anim_pose",&k));
+  cod1ActorEngineSceneBusyEpoch=ref.epoch;assert(!ActorRetainedFieldOwner(&ref,"weapon",&k));
+  cod1ActorEngineSceneBusyEpoch=0;a->motion.busy=1;assert(!ActorRetainedFieldOwner(&ref,"weapon",&k));
+  a->motion.busy=0;assert(!memcmp(&b,a,sizeof(b)));
+#define BAD(expr) do{expr;assert(!G_Cod1BspLinkedOwner(&l)&&!ActorClockLease(&ref,&k));*a=b;++cases;}while(0)
+  BAD(a->damageLocation230=0);BAD(a->damageTaken21c=0);BAD(a->damageStateUnavailable=1);
+  BAD(a->dataInitialized=0);BAD(a->nativeDataInitialized=0);BAD(a->nativeData.entity.health=1);
+  BAD(a->defaults.lifeWords[(0x2a4-0x26c)/4]=1);BAD(a->turretMount.currentTop=1);BAD(a->owner.epoch=0);
+  BAD(a->critical.top=1);BAD(a->critical.stack[0]=4);BAD(a->critical.command_count=2);
+  if(i){BAD(a->damageAttacker.owner.epoch=4);BAD(a->damageWorldEpoch=5);}
+  else BAD(a->damageWorldEpoch=4);
+  if(!j){BAD(a->critical.commands[0].state=7);BAD(a->critical.commands[0].operation=2);BAD(a->critical.command_count=0);}
+  else BAD(a->critical.command_count=1);
+  a->spatial.linked=0;assert(!G_Cod1BspLinkedOwner(&l));*a=b;
+  a->dobj.busy=1;assert(!ActorClockLease(&ref,&k));*a=b;
+  k=l;++k.serial;assert(!G_Cod1BspLinkedOwner(&k));
+  k=l;++k.entity.generation;assert(!G_Cod1BspLinkedOwner(&k)&&!ActorClockLease(&k.entity,&l));
+ }
+ printf("PASS state 6 clock and BSP lifetime, WORLD and player, %d invalid states, stale leases and goal refusal\n",cases);
+ return 0;
+}
+"""
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--asan", action="store_true")
+    args = parser.parse_args()
+    flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
+    registry = (HOST / "g_cod1_actor_registry.inc").read_text(encoding="utf-8")
+    goal = (HOST / "g_cod1_actor_goal.inc").read_text(encoding="utf-8")
+    lifetime = registry[registry.index("static int ActorDeathLifetime("):registry.index("int G_Cod1ActorLinkedAndAlive(")]
+    lease = goal[goal.index("static int ActorClockLease("):]
+    lease = lease[:lease.index("\n}", lease.index("static int ActorGoalLease(")) + 2]
+    fields = (HOST / "g_cod1_actor_script_fields.inc").read_text(encoding="utf-8")
+    cells = fields[fields.index("static void *ActorScriptInt32Cell("):]
+    cells = cells[:cells.index("\n}", cells.index("static uint8_t *ActorScriptByteCell(")) + 2]
+    fields = fields[fields.index("static int ActorRetainedFieldOwner("):]
+    fields = fields[:fields.index("\n}") + 2]
+    code = FIXTURE.replace("@FIELDS@", cells + "\n" + fields).replace("@REGISTRY@", lifetime).replace("@LEASES@", lease)
+    with tempfile.TemporaryDirectory() as temp:
+        path = Path(temp)
+        (path / "work.c").write_text(code, encoding="utf-8")
+        subprocess.run(["cl", "/nologo", "/std:c11", "/MT", "/W2", "/fp:precise",
+                        "/I" + str(ROOT / "tools/source-revisions/campaign/src/game"),
+                        "/I" + str(ROOT / "src/game"), *flags, "work.c",
+                        "/link", "/incremental:no"], cwd=path, check=True)
+        subprocess.run([path / "work.exe"], cwd=path, check=True)
+
+
+if __name__ == "__main__":
+    main()

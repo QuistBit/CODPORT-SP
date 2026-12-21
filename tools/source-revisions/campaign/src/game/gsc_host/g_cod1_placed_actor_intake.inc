@@ -372,7 +372,7 @@ int G_Cod1BspLiveRows(const cod1BspLiveRow_t *rows,unsigned count,uint64_t recei
         if(!G_Cod1EntitySameAllocation(ref) || !ActorLeaseRecordsValid(lease) ||
            lease->actorIndex>=COD1_ACTOR_CAPACITY)return 0;
         actor=cod1Actors+lease->actorIndex;
-        if(!actor->alive || !actor->nativeDataInitialized || !actor->spatial.linked)return 0;
+        if(!ActorBspLinkedOwner(actor))return 0;
         placed=&cod1PlacedActors[ref->slot].snapshot;
         proof=cod1PlacedFieldProof+ref->slot;
         if(!ActorRefEqual(&placed->entity,ref) || !placed->startupConsumed ||

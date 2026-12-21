@@ -868,7 +868,7 @@ static int ActorMapFaceBound(unsigned i){
  const cod1ActorRecord_t*a=cod1Actors+i;
  return f->selected&&f->scripted&&!f->poisoned&&r->used&&r->nodes&&r->names&&r->notify&&
   r->lease.actorIndex==i&&!memcmp(&r->lease,&f->lease,sizeof(r->lease))&&ActorLeaseValid(&r->lease)&&
-  a->alive&&!a->modelBusy&&!a->modelMethodBusy&&!a->spatial.busy&&!a->dobj.busy&&!a->turretMount.mounted&&
+  (a->alive||ActorDeathLifetime(a))&&!a->modelBusy&&!a->modelMethodBusy&&!a->spatial.busy&&!a->dobj.busy&&!a->turretMount.mounted&&
   !r->detachedMG&&r->tick==f->tick&&r->runtime==f->runtime&&r->catalog==f->catalog&&
   f->identity&&f->identity==o->identity&&o->identity==r->notify->ownerIdentity&&
   ActorMapTreeForLease(&r->lease)==&o->tree&&r->revision&&r->revision!=UINT64_MAX&&

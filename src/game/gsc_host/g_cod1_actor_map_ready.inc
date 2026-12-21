@@ -61,7 +61,7 @@ int G_Cod1MapControllerReady(const C1MCPrepared*row,int now,uint64_t generation)
  f=cod1FaceFrames+i;
  if(!G_Cod1EntitySameAllocation(&row->lease.entity))
   return !ActorLeaseRecordsValid(&row->lease)&&f->identity!=row->identity?0:-1;
- if(!ActorGoalLease(&row->lease.entity,&actual)||memcmp(&actual,&row->lease,sizeof(actual))||
+ if(!ActorClockLease(&row->lease.entity,&actual)||memcmp(&actual,&row->lease,sizeof(actual))||
     f->identity!=row->identity||!ActorScriptedClockSelected(i)||f->gameFrame!=level.framenum||
     f->tick!=now||f->frame!=generation||f->open||f->count||f->nextNote||f->poisoned||
     memcmp(&f->lease,&row->lease,sizeof(f->lease)))return -1;

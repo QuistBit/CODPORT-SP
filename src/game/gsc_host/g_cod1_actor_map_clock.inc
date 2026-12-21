@@ -47,7 +47,7 @@ static int ActorMapClockOwner(const C1MCOperation*o){
        cod1MapReview||cod1DisplacedReview||cod1ActorLookOperation.busy||!G_Cod1ActorReserveSettled()||
        cod1ControllerOperation.busy||cod1ActorCriticalBusy||cod1NormalOperation.busy||cod1NormalUpdate.busy||
        cod1TurretAnimationOperation.busy||freshOperation.busy||
-       !ActorGoalLease(&l->entity,&current)||memcmp(l,&current,sizeof(current))||
+       !ActorClockLease(&l->entity,&current)||memcmp(l,&current,sizeof(current))||
        !ActorCriticalReady(l)||!ActorInheritedCertificate(&l->entity,l->serial))return 0;
     a=cod1Actors+i;m=&a->scriptedController;
     r=cod1GenericActors+i;f=cod1FaceFrames+i;x=cod1ActorXAnim+i;
@@ -147,7 +147,7 @@ static int ActorMapClockPrepare(C1MCOperation*o,C1MCReply*result){
             continue;
         }
         owner=cod1Actors[i].owner;
-        if(!ActorGoalLease(&owner,&o->owner.lease)||o->owner.lease.actorIndex!=i)return 0;
+        if(!ActorClockLease(&owner,&o->owner.lease)||o->owner.lease.actorIndex!=i)return 0;
         o->borrowed=&owner;o->owner.identity=f->identity;
         if(!ActorMapClockOwner(o)||f->count||f->nextNote||f->open)return 0;
         /* An INIT in this physical frame has no preceding adjacent frame.

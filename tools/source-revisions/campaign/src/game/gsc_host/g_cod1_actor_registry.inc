@@ -790,6 +790,28 @@ const char*G_Cod1SentientSetFriendlyChain(GscSession*session,uint64_t id,
 int G_Cod1ActorLeaseCurrent( const cod1ActorLease_t *lease ) {
     return ActorLeaseValid( lease );
 }
+/* GAME 4E9E0 clears the life word before the next controller visit.
+ * Its SET 6 and the installed base still own the allocation and clock.
+ * A release, failed damage or plain alive=0 has no such authority. */
+static int ActorDeathLifetime(const cod1ActorRecord_t*a){
+    int base=a->turretMount.currentStack[0];
+    if(a->alive||!a->nativeDataInitialized||!a->dataInitialized||
+       a->defaults.lifeWords[(0x2a4-0x26c)/4]||a->nativeData.entity.health>0||
+       a->damageStateUnavailable||!a->damageLocation230||a->damageTaken21c<=0||
+       !a->owner.epoch||(!a->damageAttacker.serial?a->damageWorldEpoch!=a->owner.epoch:
+        a->damageWorldEpoch||a->damageAttacker.owner.epoch!=a->owner.epoch)||
+       a->turretMount.currentTop||a->critical.top||a->critical.stack[0]!=6)return 0;
+    if(base==6)return !a->critical.command_count;
+    return base>=1&&base<=11&&a->critical.command_count==1&&
+        a->critical.commands[0].operation==1&&a->critical.commands[0].state==6;
+}
+static int ActorBspLinkedOwner(const cod1ActorRecord_t*a){
+    return a->nativeDataInitialized&&a->spatial.linked&&(a->alive||ActorDeathLifetime(a));
+}
+int G_Cod1BspLinkedOwner(const cod1ActorLease_t*lease){
+    return ActorLeaseValid(lease)&&lease->kind==COD1_ACTOR_LEASE_ACTOR&&
+        ActorBspLinkedOwner(cod1Actors+lease->actorIndex);
+}
 int G_Cod1ActorLinkedAndAlive(const cod1ActorLease_t *lease){
     const cod1ActorRecord_t *actor;
     if(!ActorLeaseValid(lease) || lease->actorIndex>=COD1_ACTOR_CAPACITY)return 0;
