@@ -1,4 +1,5 @@
 #include "../bg_cod1_actor_bullet14.h"
+#include "../bg_cod1_bullet_priority14.h"
 #include "../cod1_gsc/gsc_actor_hit14.h"
 extern vmCvar_t g_accuracyStanceProneMod,g_accuracyStanceCrouchMod;
 extern int G_Cod1PlayerTrailPrevious(const GscEntityRef*,uint64_t,float[3],int*);
@@ -147,11 +148,35 @@ typedef struct {
  GscEntityRef dropped;
  int health,flags,team,damage,blood,deadYaw;
  float knockback;
+ int attackerTeam,allies;
+ cod1ActorLease_t ally[13];
+ cod1LocationPart_t part[13];
 } C1ActorBulletContact;
+
+/* 48BD0 retraces from the actual contact point when the struck
+ * damageable Sentient is a teammate. Retain the pose owner and team
+ * during every following trace and the eventual event allocation. */
+static int ActorBulletAlly(const cod1ActorLease_t*l,const cod1LocationPart_t*hit,int team){
+ const cod1ActorRecord_t*a;
+ cod1SpatialActorKey_t key;
+ if(l->kind!=COD1_ACTOR_LEASE_ACTOR||!ActorLeaseValid(l)||
+    (hit->kind!=COD1_LOCATION_BOX&&hit->kind!=COD1_LOCATION_SURFACE)||
+    !C1TS_FriendlyPass(1,team,1,cod1Sentients[l->sentientIndex].defaults.team))return 0;
+ a=cod1Actors+l->actorIndex;
+ key=ActorSpatialKey(l);
+ return !memcmp(&key,&hit->actor,sizeof(key))&&a->alive&&a->nativeDataInitialized&&
+  a->nativeData.entity.takedamage&&a->spatial.linked&&!a->spatial.busy&&
+  a->dobj.present&&!a->dobj.busy&&!a->modelBusy&&!a->modelMethodBusy&&
+  a->dobj.summary.topologySerial==hit->topology&&hit->model<a->dobj.summary.modelCount&&
+  hit->bone<a->dobj.summary.boneCount;
+}
 
 static int ActorBulletContactCurrent(const C1ActorBulletContact*v){
  const gentity_t*t;
  cod1ActorLease_t l;int team;
+ if((unsigned)v->allies>13u)return 0;
+ for(int i=0;i<v->allies;++i)
+  if(!ActorBulletAlly(v->ally+i,v->part+i,v->attackerTeam))return 0;
  if(!v->player.serial)return 1;
  t=g_entities+v->player.entity.slot;
  return TurretShotSentient(&v->player.entity,&l,&team)&&team==v->team&&
@@ -164,20 +189,37 @@ static int ActorBulletContactCurrent(const C1ActorBulletContact*v){
 /* GAME 48BD0. Use the actual trace, even if the accuracy draw was a
  * miss. Friendly and lateral passes preserve damage. A rifle continues
  * beyond a sentient with half damage and the struck entity excluded. */
-static int ActorBulletTrace(C1ALCall*c,C1ActorBulletContact*v,cod1SpatialTraceQuery_t*query,
+static int ActorBulletTrace(C1ALCall*c,C1ActorBulletContact*v,cod1LocationTraceRequest_t*query,
  trace_t*trace,const float dir[3],int team,int rifle,int damage,int*stage){
  for(int depth=0;depth<=12;depth++){
-  cod1SpatialTraceQuery_t copy=*query;
+  cod1LocationTraceRequest_t copy=*query;
+  cod1LocationTraceResult_t hit={0};
   gentity_t*t;
   GscEntityRef ref;
   float offset[3],width;
   int stance,inside;
   *stage=2;
-  if(trap_Cod1SpatialPointTrace(&copy,trace)!=COD1_SPATIAL_OK||
+  if(trap_Cod1LocationTrace(&copy,&hit)!=COD1_SPATIAL_OK||
      memcmp(&copy,query,sizeof(copy))||!ActorLookFence(c)||!ActorBulletContactCurrent(v)||
+     hit.version!=COD1_LOCATION_TRACE_VERSION||hit.bytes!=sizeof(hit))return 0;
+  *trace=hit.trace;
+  if(trace->entityNum<0||trace->entityNum>=MAX_GENTITIES||!isfinite(trace->plane.dist)||
      !isfinite(trace->fraction)||trace->fraction<0||trace->fraction>1||
      trace->startsolid||trace->allsolid||(trace->contents&0x10))return 0;
   for(unsigned i=0;i<3;i++)if(!isfinite(trace->endpos[i])||!isfinite(trace->plane.normal[i]))return 0;
+  if(hit.part.kind){
+   cod1ActorLease_t other;
+   *stage=9;
+   if(trace->fraction==1||trace->entityNum>=level.num_entities||
+      trace->entityNum==query->owner||trace->entityNum==c->entity.slot||
+      hit.part.actor.slot!=(unsigned)trace->entityNum||v->allies>=13||
+      !G_Cod1EntityCapture(g_entities+trace->entityNum,&ref)||
+      !SentientLeaseForEntity(&ref,&other)||!ActorBulletAlly(&other,&hit.part,team))return 0;
+   v->attackerTeam=team;v->ally[v->allies]=other;v->part[v->allies++]=hit.part;
+   query->owner=trace->entityNum;
+   memcpy(query->start,trace->endpos,sizeof(query->start));
+   continue;
+  }
   if(trace->fraction==1||trace->entityNum==ENTITYNUM_WORLD)return 1;
   *stage=3;
   if(trace->entityNum!=0||!c->mapEye||v->player.serial)return 0;
@@ -200,8 +242,7 @@ static int ActorBulletTrace(C1ALCall*c,C1ActorBulletContact*v,cod1SpatialTraceQu
    v->damage=damage?damage:1;
    if(!rifle||(damage/=2)<=0)return 1;
   }
-  query->passEntity[0]=trace->entityNum;
-  query->passEntity[1]=ENTITYNUM_NONE;
+  query->owner=trace->entityNum;
   memcpy(query->start,trace->endpos,sizeof(query->start));
  }
  *stage=6;
@@ -235,7 +276,7 @@ static int ActorShoot(C1ALCall*c,const GscActorLookRequest*q,GscActorLookReply*o
  cod1ActorRecord_t actor=cod1Actors[c->lease.actorIndex];cod1SentientRecord_t sentient=cod1Sentients[c->lease.sentientIndex];
  gentity_t ownerBody=g_entities[c->entity.slot];uint32_t oldSeed=cod1TurretShotRandom.crt;
  C1AMuzzle muzzle;const cwDef_t*def;uint32_t revision=CW_RegistryRevision(),seed=cod1TurretShotRandom.crt;
- cod1SpatialTraceQuery_t query;trace_t trace;float basis[3][3],end[3];int index,weapon=WP_NONE,i;
+ cod1LocationTraceRequest_t query;trace_t trace;float basis[3][3],end[3];int index,weapon=WP_NONE,i;
  GscEntityRef events[2]={{0}};gentity_t*shotEvent=NULL,*impactEvent=NULL;int ok=0;
  C1ActorFire fire={0};C1ActorBulletContact contact={0};
  int stage=1,damage,rifle;double value;uint8_t asset;
@@ -252,8 +293,7 @@ static int ActorShoot(C1ALCall*c,const GscActorLookRequest*q,GscActorLookReply*o
  if(!ActorFireDirection(c,&fire,&actor,&sentient,q,def,&muzzle,&seed,basis[0],error,cap))return 0;
  memcpy(basis[1],actor.nativeData.orientation.lookright,12);memcpy(basis[2],actor.nativeData.orientation.lookup,12);
  if(!C1TB_EndPoint(basis[0],basis[1],basis[2],muzzle.origin,0,&seed,end))return 0;
- memset(&query,0,sizeof(query));query.version=COD1_SPATIAL_VERSION;query.bytes=sizeof(query);query.contentsMask=C1TS_TRACE_MASK;
- query.passEntity[0]=c->entity.slot;query.passEntity[1]=ENTITYNUM_NONE;memcpy(query.start,muzzle.origin,12);memcpy(query.end,end,12);
+ C1B14TraceRequest(&query,c->entity.slot,rifle,muzzle.origin,end);
  if(!ActorBulletTrace(c,&contact,&query,&trace,basis[0],sentient.defaults.team,rifle,damage,&stage))goto done;
  stage=7;
  shotEvent=TurretShotAllocate(muzzle.origin,&events[0]);if(!shotEvent)goto done;

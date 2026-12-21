@@ -44,6 +44,7 @@ If you have questions concerning this license or the applicable additional terms
 #include "g_cod1_entity_host.h"
 #ifdef COD1_LOCATION_TRACE_H
 #include "gsc_host/g_cod1_actor_bullet.h"
+#include "bg_cod1_bullet_priority14.h"
 #define COD1_PLAYER_LOCATION_SHOTS 1
 #endif
 #endif
@@ -867,19 +868,14 @@ void Bullet_Fire( gentity_t *ent, float spread, int damage ) {
  * endpoint for the ray. A penetrating rifle keeps both for the next trace. */
 static int G_Cod1PlayerLocationShot(gentity_t*attacker,const vec3_t start,const vec3_t end,
                                    int rifle,int*damage,vec3_t segment,trace_t*terminal){
-    static const unsigned char priority[2][COD1_LOCATION_PRIORITIES]={
-        {1,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,0,0},
-        {1,9,9,9,8,7,6,6,6,6,5,5,4,4,4,4,3,3,0,0}};
-    cod1LocationTraceRequest_t q={0};
+    cod1LocationTraceRequest_t q;
     cod1LocationTraceResult_t hit;
     GscEntityRef player;
     vec3_t direction;
     int depth,now=level.time,weapon=attacker->client->ps.weapon;
     if(!G_Cod1EntityCapture(attacker,&player))return -1;
-    q.version=COD1_LOCATION_TRACE_VERSION;q.bytes=sizeof(q);
-    q.mask=UINT32_C(0x0280e031);q.owner=attacker->s.number;q.suppressedEntity=ENTITYNUM_NONE;
-    memcpy(q.priorities,priority[rifle],sizeof(q.priorities));
-    VectorCopy(start,q.start);VectorCopy(end,q.end);VectorCopy(forward,direction);
+    C1B14TraceRequest(&q,attacker->s.number,rifle,start,end);
+    VectorCopy(forward,direction);
     for(depth=0;depth<=12;depth++){
         int rc=trap_Cod1LocationTrace(&q,&hit);
         if(rc!=COD1_SPATIAL_OK||hit.version!=COD1_LOCATION_TRACE_VERSION||hit.bytes!=sizeof(hit)||
