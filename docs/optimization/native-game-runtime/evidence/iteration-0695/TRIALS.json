@@ -1,0 +1,3799 @@
+{
+  "route114b": {
+    "build": {
+      "parent": "4efa9bf3d7629b5aabe583a5e9cf74981b900008",
+      "src_tree": "6c653d0b94c01540e790828119f0525b1ed8a2f9",
+      "lane": "game",
+      "abi": [
+        86,
+        61
+      ],
+      "modules": {
+        "game": {
+          "result": {
+            "bytes": 4817920,
+            "sha256": "10d2ba4032fb362c24c2fcfa5613e96203962b6c1560cf01f25e8f8fdaecd211"
+          },
+          "profile": {
+            "bytes": 55562,
+            "sha256": "35c8de7d75ce4e9d948fd41186d2de175f62ac585390ba12ea781821a045c232"
+          },
+          "retained": 52,
+          "objects": {
+            "bytes": 6621,
+            "sha256": "d3f6fffdbd3aa7271255aa56727e022b7396e15c334e153dd93a5f1d9563bad6"
+          }
+        },
+        "server": {
+          "result": {
+            "bytes": 2093568,
+            "sha256": "4dbf9044f33c6dbdc5d5417a5a850e2f1dd4abb30ae9079b0f8860f1b6049667"
+          },
+          "profile": {
+            "bytes": 55562,
+            "sha256": "35c8de7d75ce4e9d948fd41186d2de175f62ac585390ba12ea781821a045c232"
+          },
+          "retained": 61,
+          "objects": {
+            "bytes": 6941,
+            "sha256": "f99831a3440f0fbdc90fb02f8d3a1b35d938f3873bb108e64aa43f45dc9abdc9"
+          }
+        },
+        "client": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "component": {
+            "cg_event": {
+              "compiler": {
+                "bytes": 1228,
+                "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+              },
+              "command": {
+                "bytes": 1462,
+                "sha256": "260db2d0bba3bd40ec53d608dc6814c0a56deee8112a31372d6cbd0d669f6117"
+              },
+              "dependencies": {
+                "bytes": 5480,
+                "sha256": "e1507c8d426c5dfa5d832312508d29b871a4a37ec38870fe2d1adfb45584c3a2"
+              },
+              "external": {
+                "bytes": 8773,
+                "sha256": "692d2f66dae446e114a0b94903cf2fb604955f5add07b1f111a786eeff1807d7"
+              },
+              "warnings": 0,
+              "object": {
+                "bytes": 167940,
+                "sha256": "3eecee5d4131102610801b0f7365cf37772c3b331b36ccc3ee5980a2628e5c98"
+              }
+            },
+            "cg_servercmds": {
+              "compiler": {
+                "bytes": 1228,
+                "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+              },
+              "command": {
+                "bytes": 1492,
+                "sha256": "bcdc58f31c0664567e2aa2c2d8d6a2b71522e471b3282fd6c3af3ba7655ec5c9"
+              },
+              "dependencies": {
+                "bytes": 8659,
+                "sha256": "c5c92638018ce2f865b02f7545b79803a820aa676795b773b0f5cabc16e94f6b"
+              },
+              "external": {
+                "bytes": 8773,
+                "sha256": "692d2f66dae446e114a0b94903cf2fb604955f5add07b1f111a786eeff1807d7"
+              },
+              "warnings": 1,
+              "object": {
+                "bytes": 249081,
+                "sha256": "600a7d911546d7b895f27ecb2513efea4e66cddd7cc90addde1b708e426eab28"
+              }
+            },
+            "cg_ents": {
+              "compiler": {
+                "bytes": 1228,
+                "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+              },
+              "command": {
+                "bytes": 1456,
+                "sha256": "0c43d1d90c1d6ea8360551289d63b40622adcf86b33ba283b12fe9b70b2eb508"
+              },
+              "dependencies": {
+                "bytes": 12816,
+                "sha256": "7183bab4982e9402b8a1e9cedb2e5e43eb31fdae5889d06e8a8064ff0b644394"
+              },
+              "external": {
+                "bytes": 19949,
+                "sha256": "bcf5059aa0ac86e9c466a7c3272eae80d7c93130bc9d772a646e5a6a84bc1064"
+              },
+              "warnings": 0,
+              "object": {
+                "bytes": 465363,
+                "sha256": "e48f9ce370ca0b6f053501dd10d440ad002924dc5e033404a8fba056a4695075"
+              }
+            }
+          },
+          "profile": {
+            "bytes": 55562,
+            "sha256": "35c8de7d75ce4e9d948fd41186d2de175f62ac585390ba12ea781821a045c232"
+          },
+          "objects": {
+            "bytes": 3604,
+            "sha256": "748f936e5ff90a8cdb8be340aaa0b7ecd402eccc84fa51894bcce7d0814e6788"
+          },
+          "retained": 30,
+          "reused": {
+            "bytes": 3276,
+            "sha256": "1b443e1a024d03444cb2f34343bd6028ea1b27b5f723dbe968dba51c4d5afe7c"
+          },
+          "result": {
+            "bytes": 1250304,
+            "sha256": "860010e2fb72ace993336535dd724763aa3a6b9182635db591f848b05ba279bf"
+          },
+          "parent": "f821e59c940c5106f4e3e853f0d4b0bdfb7b41b8"
+        }
+      },
+      "component": {
+        "g_cod1_entity_host": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1802,
+            "sha256": "c6a4d1e72e9a2c36f4bcdebb0b8b2c75b043d204d659d882d2ace11579d202ed"
+          },
+          "dependencies": {
+            "bytes": 62883,
+            "sha256": "f307894c64e39ca10e6bdfe92e325365fe8a52cc8020f559792162fa7be0ef3f"
+          },
+          "external": {
+            "bytes": 23171,
+            "sha256": "c4949d76e8a00ebb9bba933c553c1e0a83d6ab6f6cca674a8f1e59de80915cb7"
+          },
+          "warnings": 2078,
+          "object": {
+            "bytes": 6565487,
+            "sha256": "42debf0429d6395fe760b2624e25606440e82de9b4b625e71283d23347503eae"
+          }
+        },
+        "g_cod1_gsc_test": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1790,
+            "sha256": "3fabfaa783649576d052166bdecb1eb395bec016e56c0eff25a8ce8d1c64c637"
+          },
+          "dependencies": {
+            "bytes": 37014,
+            "sha256": "4787945c72e7f7fffbd9e53cc86216d560427718b118a1580b2960e9691b04b0"
+          },
+          "external": {
+            "bytes": 23171,
+            "sha256": "c4949d76e8a00ebb9bba933c553c1e0a83d6ab6f6cca674a8f1e59de80915cb7"
+          },
+          "warnings": 1,
+          "object": {
+            "bytes": 2863823,
+            "sha256": "08f97487f9e6c454d1591ba2404883d7ccd10e4a0eab5a573004fc1e3bbbf47f"
+          }
+        },
+        "gsc_fixture": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1782,
+            "sha256": "691f2a1944e6b21deefdc0a70877053785b0641928e92f360f9f079806ab490c"
+          },
+          "dependencies": {
+            "bytes": 34720,
+            "sha256": "ea2ca56dc3a0a549885d8ce1fb110d70e43f030e7f030092e147d5c2b4c9cd7e"
+          },
+          "external": {
+            "bytes": 8245,
+            "sha256": "f0867ae4884eb1b03358948e2ed5bea3f9b7bc18d2436d1e2e90be4e013e5f88"
+          },
+          "warnings": 1,
+          "object": {
+            "bytes": 4206084,
+            "sha256": "a666a7708407c9904142a072897f92455fc6dbc2edfa0709e7064a863977cac5"
+          }
+        },
+        "gsc_session": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1782,
+            "sha256": "f7887e00c4cf08fe01f57ad01e7c0ac9f5717eb4b484a6ecc6f2dfb17e4865ea"
+          },
+          "dependencies": {
+            "bytes": 18041,
+            "sha256": "a035873eda53b7febaf4f700dac23ab17263b25393409aa0991005736d361e99"
+          },
+          "external": {
+            "bytes": 4467,
+            "sha256": "6d6afaf9d72e2dd67cf31b53651f2fe8a4e50e3722e4304a8660d54ba90feeb0"
+          },
+          "warnings": 3,
+          "object": {
+            "bytes": 1777358,
+            "sha256": "1cce36dea91ad259c38d5324ba3f72cb78eaba0a64391720ad2f6f26f9a6e080"
+          }
+        },
+        "g_active": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1752,
+            "sha256": "711195e54840afdef4d475a013a6e2d9dbdd1148eecce77291112a2e1d0ed70d"
+          },
+          "dependencies": {
+            "bytes": 3667,
+            "sha256": "089edd2cfeccf6284deac93cb5a4fe2e3c6d9a243358016e9fa30d06fce9a9d1"
+          },
+          "external": {
+            "bytes": 5551,
+            "sha256": "38e43fa725089622b7e4ff161a24501635f07a661ea62aad265aa1a9c1c44193"
+          },
+          "warnings": 0,
+          "object": {
+            "bytes": 259504,
+            "sha256": "f8eb81976ffc4c94d754ca00021a8ac9410793d4b48081f7f5a563445f072b95"
+          }
+        },
+        "g_spawn": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1782,
+            "sha256": "3c48f80107b2992a0e2a51812f0ba2b486505e1759a016404050741fde734610"
+          },
+          "dependencies": {
+            "bytes": 17633,
+            "sha256": "98da636a9e4937f93a16a77c6437b287e3d978767f57bb61bc46d046b1304592"
+          },
+          "external": {
+            "bytes": 8945,
+            "sha256": "3064388520f1d1aabf8a63702ed0e315232a597b58d6e30e8be579ebb64d0c9b"
+          },
+          "warnings": 1,
+          "object": {
+            "bytes": 1692821,
+            "sha256": "76e60b54842631fe70c4fdd254d3d286d0f870268c243abcdcfbf1a13a24d69c"
+          }
+        },
+        "g_client": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1758,
+            "sha256": "4fbca671fcb3e2232ce5cd81cabfe4394cc81082fe0844bb7a7b3c8ceba24ba4"
+          },
+          "dependencies": {
+            "bytes": 5315,
+            "sha256": "5587f35c72b036bf440d72d9b5bcdad34785a1de7bccb6bb2795f92c96ea6766"
+          },
+          "external": {
+            "bytes": 5551,
+            "sha256": "38e43fa725089622b7e4ff161a24501635f07a661ea62aad265aa1a9c1c44193"
+          },
+          "warnings": 0,
+          "object": {
+            "bytes": 386695,
+            "sha256": "a68c4128faa034c28337822b6e029241318507503b2f0633853aa62f59a5d311"
+          }
+        },
+        "g_main": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1754,
+            "sha256": "d6aba819fb63741b11a8f94ab6e91b9a608ac759d736b3e482ceb8475caa7704"
+          },
+          "dependencies": {
+            "bytes": 6534,
+            "sha256": "9fc4426ff5faa92e53adffe9240bec6016f1dad1fcde0d1378f9685e088f04f6"
+          },
+          "external": {
+            "bytes": 19949,
+            "sha256": "bcf5059aa0ac86e9c466a7c3272eae80d7c93130bc9d772a646e5a6a84bc1064"
+          },
+          "warnings": 1,
+          "object": {
+            "bytes": 476574,
+            "sha256": "89410a66773faf0bd37dec85d4308b35a7106d5a732a3950d3151e6e643fc13e"
+          }
+        }
+      },
+      "tests": {
+        "GAME": "PASS configured GAME ABI=86 paired location request=64 result=112 point=28 calls=0",
+        "PAIR": "GAME=86 CGAME=61 player=1568 usercmd=40 bad_sizes=8 syscalls=0",
+        "OBSERVER": "GAME=86 CGAME=61 player=1568 usercmd=40 bad_sizes=8 syscalls=0"
+      },
+      "compiler": {
+        "bytes": 1228,
+        "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+      }
+    },
+    "log": {
+      "bytes": 1650838,
+      "sha256": "3d0c79d1489d96aa734003a8e1396b2bb6f25b443dcabec3caa9d6efde4e0855"
+    },
+    "launch": {
+      "supervisor": 0,
+      "timeline": 0,
+      "child": 0,
+      "reaped": true,
+      "status": "executed"
+    },
+    "boundary": [
+      "ERROR: CoD script record lost its current owner"
+    ],
+    "landed": true,
+    "input_exits": [
+      0,
+      0,
+      1
+    ],
+    "observations": [
+      "[Campaign] late owners=536 dynamic=3 links=5655 traces=16965 blocked=20 tick=1150",
+      "[OPT_LOAD] scope=gsc_actor_start map=pathfinder stage=entity_hooks ms=7688",
+      "[OPT_LOAD] scope=gsc_actor_start map=pathfinder stage=placed_aitype_init ms=85",
+      "[OPT_LOAD] scope=gsc_actor_start map=pathfinder stage=postcohort ms=29981",
+      "[OPT_LOAD] scope=gsc_actor_start map=pathfinder stage=actor_finalize ms=0",
+      "[OPT_LOAD] scope=gsc_actor_start map=pathfinder total_ms=37754",
+      "[OPT_LOAD] scope=gsc_client_start map=pathfinder stage=scene_setup ms=38",
+      "[OPT_LOAD] scope=gsc_client_start map=pathfinder stage=prepared_items ms=7",
+      "[OPT_LOAD] scope=gsc_client_start map=pathfinder stage=session_start ms=51897",
+      "[OPT_LOAD] scope=gsc_client_start map=pathfinder stage=startup_finalize ms=0",
+      "[map path command] owner=178 tick=68650 method=2 node=174 stage=3 applied=1",
+      "[map path command] owner=178 tick=68650 method=2 node=175 stage=3 applied=1",
+      "[map path command] owner=178 tick=68650 method=2 node=176 stage=3 applied=1",
+      "[map path command] owner=178 tick=68850 method=1 node=164 stage=3 applied=1",
+      "[map path command] owner=178 tick=68850 method=7 node=164 stage=3 applied=1",
+      "[map path command] owner=178 tick=68850 method=16 node=167 stage=3 applied=1",
+      "[map path command] owner=178 tick=68850 method=2 node=165 stage=3 applied=1",
+      "[map path command] owner=178 tick=68850 method=2 node=174 stage=3 applied=1",
+      "[map path command] owner=178 tick=68850 method=2 node=175 stage=3 applied=1",
+      "[map path command] owner=178 tick=68850 method=2 node=176 stage=3 applied=1",
+      "[map route] owner=178 tick=69000 node=1006 count=5 class=0 far=0 source=2 category=1 mode=4",
+      "[map path command] owner=178 tick=69050 method=1 node=164 stage=3 applied=1",
+      "[map path command] owner=178 tick=69050 method=7 node=164 stage=3 applied=1",
+      "[map path command] owner=178 tick=69050 method=16 node=167 stage=3 applied=1",
+      "[map path command] owner=178 tick=69050 method=2 node=165 stage=3 applied=1",
+      "[map path command] owner=178 tick=69050 method=2 node=174 stage=3 applied=1",
+      "[map path command] owner=178 tick=69050 method=2 node=175 stage=3 applied=1",
+      "[map path command] owner=178 tick=69050 method=2 node=176 stage=3 applied=1",
+      "[map route] rejected owner=178 tick=69150 stage=11 enemyKnown=1 enemy=1/0 hit=2047 contact=0 path=5",
+      "ERROR: CoD script record lost its current owner"
+    ]
+  },
+  "route115": {
+    "build": {
+      "parent": "702ea0a98466d3d6e59d53d675a9730ab79e2b4b",
+      "src_tree": "6c653d0b94c01540e790828119f0525b1ed8a2f9",
+      "lane": "game",
+      "abi": [
+        86,
+        61
+      ],
+      "modules": {
+        "game": {
+          "result": {
+            "bytes": 4820480,
+            "sha256": "6ce4c550d6861258f5a44bd0e7067593f1526b878202987395303777f3511ad6"
+          },
+          "profile": {
+            "bytes": 55562,
+            "sha256": "35c8de7d75ce4e9d948fd41186d2de175f62ac585390ba12ea781821a045c232"
+          },
+          "retained": 52,
+          "objects": {
+            "bytes": 6621,
+            "sha256": "3a8ea77ea7f56f92f8751eaae033265e68bf4d97c8cb6b9f47adeec753ea0a9c"
+          }
+        },
+        "server": {
+          "result": {
+            "bytes": 2093568,
+            "sha256": "4dbf9044f33c6dbdc5d5417a5a850e2f1dd4abb30ae9079b0f8860f1b6049667"
+          },
+          "profile": {
+            "bytes": 55562,
+            "sha256": "35c8de7d75ce4e9d948fd41186d2de175f62ac585390ba12ea781821a045c232"
+          },
+          "retained": 61,
+          "objects": {
+            "bytes": 6941,
+            "sha256": "f99831a3440f0fbdc90fb02f8d3a1b35d938f3873bb108e64aa43f45dc9abdc9"
+          }
+        },
+        "client": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "component": {
+            "cg_event": {
+              "compiler": {
+                "bytes": 1228,
+                "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+              },
+              "command": {
+                "bytes": 1462,
+                "sha256": "260db2d0bba3bd40ec53d608dc6814c0a56deee8112a31372d6cbd0d669f6117"
+              },
+              "dependencies": {
+                "bytes": 5480,
+                "sha256": "e1507c8d426c5dfa5d832312508d29b871a4a37ec38870fe2d1adfb45584c3a2"
+              },
+              "external": {
+                "bytes": 8773,
+                "sha256": "692d2f66dae446e114a0b94903cf2fb604955f5add07b1f111a786eeff1807d7"
+              },
+              "warnings": 0,
+              "object": {
+                "bytes": 167940,
+                "sha256": "3eecee5d4131102610801b0f7365cf37772c3b331b36ccc3ee5980a2628e5c98"
+              }
+            },
+            "cg_servercmds": {
+              "compiler": {
+                "bytes": 1228,
+                "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+              },
+              "command": {
+                "bytes": 1492,
+                "sha256": "bcdc58f31c0664567e2aa2c2d8d6a2b71522e471b3282fd6c3af3ba7655ec5c9"
+              },
+              "dependencies": {
+                "bytes": 8659,
+                "sha256": "c5c92638018ce2f865b02f7545b79803a820aa676795b773b0f5cabc16e94f6b"
+              },
+              "external": {
+                "bytes": 8773,
+                "sha256": "692d2f66dae446e114a0b94903cf2fb604955f5add07b1f111a786eeff1807d7"
+              },
+              "warnings": 1,
+              "object": {
+                "bytes": 249081,
+                "sha256": "600a7d911546d7b895f27ecb2513efea4e66cddd7cc90addde1b708e426eab28"
+              }
+            },
+            "cg_ents": {
+              "compiler": {
+                "bytes": 1228,
+                "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+              },
+              "command": {
+                "bytes": 1456,
+                "sha256": "0c43d1d90c1d6ea8360551289d63b40622adcf86b33ba283b12fe9b70b2eb508"
+              },
+              "dependencies": {
+                "bytes": 12816,
+                "sha256": "7183bab4982e9402b8a1e9cedb2e5e43eb31fdae5889d06e8a8064ff0b644394"
+              },
+              "external": {
+                "bytes": 19949,
+                "sha256": "bcf5059aa0ac86e9c466a7c3272eae80d7c93130bc9d772a646e5a6a84bc1064"
+              },
+              "warnings": 0,
+              "object": {
+                "bytes": 465363,
+                "sha256": "e48f9ce370ca0b6f053501dd10d440ad002924dc5e033404a8fba056a4695075"
+              }
+            }
+          },
+          "profile": {
+            "bytes": 55562,
+            "sha256": "35c8de7d75ce4e9d948fd41186d2de175f62ac585390ba12ea781821a045c232"
+          },
+          "objects": {
+            "bytes": 3604,
+            "sha256": "748f936e5ff90a8cdb8be340aaa0b7ecd402eccc84fa51894bcce7d0814e6788"
+          },
+          "retained": 30,
+          "reused": {
+            "bytes": 3276,
+            "sha256": "1b443e1a024d03444cb2f34343bd6028ea1b27b5f723dbe968dba51c4d5afe7c"
+          },
+          "result": {
+            "bytes": 1250304,
+            "sha256": "860010e2fb72ace993336535dd724763aa3a6b9182635db591f848b05ba279bf"
+          },
+          "parent": "f821e59c940c5106f4e3e853f0d4b0bdfb7b41b8"
+        }
+      },
+      "component": {
+        "g_cod1_entity_host": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1796,
+            "sha256": "d0889541efd173491040c98db86bc6e7d8f800af69c8fea24b9fb45ec3015db4"
+          },
+          "dependencies": {
+            "bytes": 62883,
+            "sha256": "020559c7ab8353d355039edaecc5e2ac70e3dc8f6e1fcc929308bf90a349b782"
+          },
+          "external": {
+            "bytes": 23171,
+            "sha256": "c4949d76e8a00ebb9bba933c553c1e0a83d6ab6f6cca674a8f1e59de80915cb7"
+          },
+          "warnings": 2078,
+          "object": {
+            "bytes": 6574377,
+            "sha256": "807580ba0a93f6716871d0e29eb20a1e0f3deacfa70720f255d2417cce68c4ab"
+          }
+        },
+        "g_cod1_gsc_test": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1790,
+            "sha256": "3fabfaa783649576d052166bdecb1eb395bec016e56c0eff25a8ce8d1c64c637"
+          },
+          "dependencies": {
+            "bytes": 37014,
+            "sha256": "4787945c72e7f7fffbd9e53cc86216d560427718b118a1580b2960e9691b04b0"
+          },
+          "external": {
+            "bytes": 23171,
+            "sha256": "c4949d76e8a00ebb9bba933c553c1e0a83d6ab6f6cca674a8f1e59de80915cb7"
+          },
+          "warnings": 1,
+          "object": {
+            "bytes": 2863823,
+            "sha256": "08f97487f9e6c454d1591ba2404883d7ccd10e4a0eab5a573004fc1e3bbbf47f"
+          }
+        },
+        "gsc_fixture": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1782,
+            "sha256": "691f2a1944e6b21deefdc0a70877053785b0641928e92f360f9f079806ab490c"
+          },
+          "dependencies": {
+            "bytes": 34720,
+            "sha256": "ea2ca56dc3a0a549885d8ce1fb110d70e43f030e7f030092e147d5c2b4c9cd7e"
+          },
+          "external": {
+            "bytes": 8245,
+            "sha256": "f0867ae4884eb1b03358948e2ed5bea3f9b7bc18d2436d1e2e90be4e013e5f88"
+          },
+          "warnings": 1,
+          "object": {
+            "bytes": 4206084,
+            "sha256": "a666a7708407c9904142a072897f92455fc6dbc2edfa0709e7064a863977cac5"
+          }
+        },
+        "gsc_session": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1782,
+            "sha256": "f7887e00c4cf08fe01f57ad01e7c0ac9f5717eb4b484a6ecc6f2dfb17e4865ea"
+          },
+          "dependencies": {
+            "bytes": 18041,
+            "sha256": "a035873eda53b7febaf4f700dac23ab17263b25393409aa0991005736d361e99"
+          },
+          "external": {
+            "bytes": 4467,
+            "sha256": "6d6afaf9d72e2dd67cf31b53651f2fe8a4e50e3722e4304a8660d54ba90feeb0"
+          },
+          "warnings": 3,
+          "object": {
+            "bytes": 1777358,
+            "sha256": "1cce36dea91ad259c38d5324ba3f72cb78eaba0a64391720ad2f6f26f9a6e080"
+          }
+        },
+        "g_active": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1752,
+            "sha256": "711195e54840afdef4d475a013a6e2d9dbdd1148eecce77291112a2e1d0ed70d"
+          },
+          "dependencies": {
+            "bytes": 3667,
+            "sha256": "089edd2cfeccf6284deac93cb5a4fe2e3c6d9a243358016e9fa30d06fce9a9d1"
+          },
+          "external": {
+            "bytes": 5551,
+            "sha256": "38e43fa725089622b7e4ff161a24501635f07a661ea62aad265aa1a9c1c44193"
+          },
+          "warnings": 0,
+          "object": {
+            "bytes": 259504,
+            "sha256": "f8eb81976ffc4c94d754ca00021a8ac9410793d4b48081f7f5a563445f072b95"
+          }
+        },
+        "g_spawn": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1782,
+            "sha256": "3c48f80107b2992a0e2a51812f0ba2b486505e1759a016404050741fde734610"
+          },
+          "dependencies": {
+            "bytes": 17633,
+            "sha256": "98da636a9e4937f93a16a77c6437b287e3d978767f57bb61bc46d046b1304592"
+          },
+          "external": {
+            "bytes": 8945,
+            "sha256": "3064388520f1d1aabf8a63702ed0e315232a597b58d6e30e8be579ebb64d0c9b"
+          },
+          "warnings": 1,
+          "object": {
+            "bytes": 1692821,
+            "sha256": "76e60b54842631fe70c4fdd254d3d286d0f870268c243abcdcfbf1a13a24d69c"
+          }
+        },
+        "g_client": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1758,
+            "sha256": "4fbca671fcb3e2232ce5cd81cabfe4394cc81082fe0844bb7a7b3c8ceba24ba4"
+          },
+          "dependencies": {
+            "bytes": 5315,
+            "sha256": "5587f35c72b036bf440d72d9b5bcdad34785a1de7bccb6bb2795f92c96ea6766"
+          },
+          "external": {
+            "bytes": 5551,
+            "sha256": "38e43fa725089622b7e4ff161a24501635f07a661ea62aad265aa1a9c1c44193"
+          },
+          "warnings": 0,
+          "object": {
+            "bytes": 386695,
+            "sha256": "a68c4128faa034c28337822b6e029241318507503b2f0633853aa62f59a5d311"
+          }
+        },
+        "g_main": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1754,
+            "sha256": "d6aba819fb63741b11a8f94ab6e91b9a608ac759d736b3e482ceb8475caa7704"
+          },
+          "dependencies": {
+            "bytes": 6534,
+            "sha256": "9fc4426ff5faa92e53adffe9240bec6016f1dad1fcde0d1378f9685e088f04f6"
+          },
+          "external": {
+            "bytes": 19949,
+            "sha256": "bcf5059aa0ac86e9c466a7c3272eae80d7c93130bc9d772a646e5a6a84bc1064"
+          },
+          "warnings": 1,
+          "object": {
+            "bytes": 476574,
+            "sha256": "89410a66773faf0bd37dec85d4308b35a7106d5a732a3950d3151e6e643fc13e"
+          }
+        }
+      },
+      "tests": {
+        "GAME": "PASS configured GAME ABI=86 paired location request=64 result=112 point=28 calls=0",
+        "PAIR": "GAME=86 CGAME=61 player=1568 usercmd=40 bad_sizes=8 syscalls=0",
+        "OBSERVER": "GAME=86 CGAME=61 player=1568 usercmd=40 bad_sizes=8 syscalls=0"
+      },
+      "compiler": {
+        "bytes": 1228,
+        "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+      }
+    },
+    "log": {
+      "bytes": 2033878,
+      "sha256": "85464a1f24ca91a2e1c9506c8529a17e1dd7f0a82d87c30849a9b8206a1b9b0b"
+    },
+    "launch": {
+      "supervisor": 0,
+      "timeline": 0,
+      "child": 0,
+      "reaped": true,
+      "status": "executed"
+    },
+    "boundary": [
+      "[GSC R77] frame failed: line 230: actor look host refused or changed request: shoot: physical discharge stage 5 refused [animscripts/combat::ShootVolley/135] [animscripts/exposedcombat::GeneralExposedCombat/6304]"
+    ],
+    "landed": true,
+    "input_exits": [
+      0,
+      0,
+      0
+    ],
+    "observations": [
+      "[Campaign] late owners=536 dynamic=3 links=5655 traces=16965 blocked=20 tick=1150",
+      "[OPT_LOAD] scope=gsc_actor_start map=pathfinder stage=entity_hooks ms=7757",
+      "[OPT_LOAD] scope=gsc_actor_start map=pathfinder stage=placed_aitype_init ms=62",
+      "[OPT_LOAD] scope=gsc_actor_start map=pathfinder stage=postcohort ms=32425",
+      "[OPT_LOAD] scope=gsc_actor_start map=pathfinder stage=actor_finalize ms=0",
+      "[OPT_LOAD] scope=gsc_actor_start map=pathfinder total_ms=40244",
+      "[OPT_LOAD] scope=gsc_client_start map=pathfinder stage=scene_setup ms=36",
+      "[OPT_LOAD] scope=gsc_client_start map=pathfinder stage=prepared_items ms=8",
+      "[OPT_LOAD] scope=gsc_client_start map=pathfinder stage=session_start ms=54871",
+      "[OPT_LOAD] scope=gsc_client_start map=pathfinder stage=startup_finalize ms=0",
+      "[map path command] owner=178 tick=87600 method=2 node=1612 stage=3 applied=1",
+      "[map path command] owner=178 tick=87600 method=2 node=1613 stage=3 applied=1",
+      "[map path command] owner=178 tick=87600 method=2 node=1610 stage=3 applied=1",
+      "[map path command] owner=178 tick=87600 method=2 node=1611 stage=3 applied=1",
+      "[map path command] owner=178 tick=87600 method=2 node=1614 stage=3 applied=1",
+      "[map eye] owner=178 tick=87650 stage=4 cache=0 ok=1 xyz=582.54 929.71 44.76",
+      "[map path command] owner=178 tick=87650 method=2 node=1612 stage=3 applied=1",
+      "[map path command] owner=178 tick=87650 method=2 node=1613 stage=3 applied=1",
+      "[map path command] owner=178 tick=87650 method=2 node=1610 stage=3 applied=1",
+      "[map path command] owner=178 tick=87650 method=2 node=1611 stage=3 applied=1",
+      "[map path command] owner=178 tick=87650 method=2 node=1614 stage=3 applied=1",
+      "[map eye] owner=178 tick=87700 stage=4 cache=0 ok=1 xyz=582.54 929.71 44.76",
+      "[map path command] owner=178 tick=87700 method=2 node=1612 stage=3 applied=1",
+      "[map path command] owner=178 tick=87700 method=2 node=1613 stage=3 applied=1",
+      "[map path command] owner=178 tick=87700 method=2 node=1610 stage=3 applied=1",
+      "[map path command] owner=178 tick=87700 method=2 node=1611 stage=3 applied=1",
+      "[map path command] owner=178 tick=87700 method=2 node=1614 stage=3 applied=1",
+      "[map path command] owner=178 tick=87700 method=6 node=25 stage=3 applied=1",
+      "[GSC R77] frame failed: line 230: actor look host refused or changed request: shoot: physical discharge stage 5 refused [animscripts/combat::ShootVolley/135] [animscripts/exposedcombat::GeneralExposedCombat/6304]",
+      "ERROR: CoD script record lost its current owner"
+    ]
+  },
+  "route116": {
+    "build": {
+      "parent": "53588b892f40cc2d5cced9726812edff0e85b9fb",
+      "src_tree": "6c653d0b94c01540e790828119f0525b1ed8a2f9",
+      "lane": "game",
+      "abi": [
+        86,
+        61
+      ],
+      "modules": {
+        "game": {
+          "result": {
+            "bytes": 4822016,
+            "sha256": "dbfd37dd4b9a7b755ae3982f58e139abc02541a5ffaf4b4fd6d4db8942e59eba"
+          },
+          "profile": {
+            "bytes": 55562,
+            "sha256": "35c8de7d75ce4e9d948fd41186d2de175f62ac585390ba12ea781821a045c232"
+          },
+          "retained": 52,
+          "objects": {
+            "bytes": 6621,
+            "sha256": "059d038ec30ada8ddb474a0bc0089a9f9b1b5d0a314e2030001dd835489a0ff8"
+          }
+        },
+        "server": {
+          "result": {
+            "bytes": 2093568,
+            "sha256": "4dbf9044f33c6dbdc5d5417a5a850e2f1dd4abb30ae9079b0f8860f1b6049667"
+          },
+          "profile": {
+            "bytes": 55562,
+            "sha256": "35c8de7d75ce4e9d948fd41186d2de175f62ac585390ba12ea781821a045c232"
+          },
+          "retained": 61,
+          "objects": {
+            "bytes": 6941,
+            "sha256": "f99831a3440f0fbdc90fb02f8d3a1b35d938f3873bb108e64aa43f45dc9abdc9"
+          }
+        },
+        "client": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "component": {
+            "cg_event": {
+              "compiler": {
+                "bytes": 1228,
+                "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+              },
+              "command": {
+                "bytes": 1462,
+                "sha256": "260db2d0bba3bd40ec53d608dc6814c0a56deee8112a31372d6cbd0d669f6117"
+              },
+              "dependencies": {
+                "bytes": 5480,
+                "sha256": "e1507c8d426c5dfa5d832312508d29b871a4a37ec38870fe2d1adfb45584c3a2"
+              },
+              "external": {
+                "bytes": 8773,
+                "sha256": "692d2f66dae446e114a0b94903cf2fb604955f5add07b1f111a786eeff1807d7"
+              },
+              "warnings": 0,
+              "object": {
+                "bytes": 167940,
+                "sha256": "3eecee5d4131102610801b0f7365cf37772c3b331b36ccc3ee5980a2628e5c98"
+              }
+            },
+            "cg_servercmds": {
+              "compiler": {
+                "bytes": 1228,
+                "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+              },
+              "command": {
+                "bytes": 1492,
+                "sha256": "bcdc58f31c0664567e2aa2c2d8d6a2b71522e471b3282fd6c3af3ba7655ec5c9"
+              },
+              "dependencies": {
+                "bytes": 8659,
+                "sha256": "c5c92638018ce2f865b02f7545b79803a820aa676795b773b0f5cabc16e94f6b"
+              },
+              "external": {
+                "bytes": 8773,
+                "sha256": "692d2f66dae446e114a0b94903cf2fb604955f5add07b1f111a786eeff1807d7"
+              },
+              "warnings": 1,
+              "object": {
+                "bytes": 249081,
+                "sha256": "600a7d911546d7b895f27ecb2513efea4e66cddd7cc90addde1b708e426eab28"
+              }
+            },
+            "cg_ents": {
+              "compiler": {
+                "bytes": 1228,
+                "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+              },
+              "command": {
+                "bytes": 1456,
+                "sha256": "0c43d1d90c1d6ea8360551289d63b40622adcf86b33ba283b12fe9b70b2eb508"
+              },
+              "dependencies": {
+                "bytes": 12816,
+                "sha256": "7183bab4982e9402b8a1e9cedb2e5e43eb31fdae5889d06e8a8064ff0b644394"
+              },
+              "external": {
+                "bytes": 19949,
+                "sha256": "bcf5059aa0ac86e9c466a7c3272eae80d7c93130bc9d772a646e5a6a84bc1064"
+              },
+              "warnings": 0,
+              "object": {
+                "bytes": 465363,
+                "sha256": "e48f9ce370ca0b6f053501dd10d440ad002924dc5e033404a8fba056a4695075"
+              }
+            }
+          },
+          "profile": {
+            "bytes": 55562,
+            "sha256": "35c8de7d75ce4e9d948fd41186d2de175f62ac585390ba12ea781821a045c232"
+          },
+          "objects": {
+            "bytes": 3604,
+            "sha256": "748f936e5ff90a8cdb8be340aaa0b7ecd402eccc84fa51894bcce7d0814e6788"
+          },
+          "retained": 30,
+          "reused": {
+            "bytes": 3276,
+            "sha256": "1b443e1a024d03444cb2f34343bd6028ea1b27b5f723dbe968dba51c4d5afe7c"
+          },
+          "result": {
+            "bytes": 1250304,
+            "sha256": "860010e2fb72ace993336535dd724763aa3a6b9182635db591f848b05ba279bf"
+          },
+          "parent": "f821e59c940c5106f4e3e853f0d4b0bdfb7b41b8"
+        }
+      },
+      "component": {
+        "g_cod1_entity_host": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1796,
+            "sha256": "291888da2742451d01585814951508eec8a9e3dbcb6aa6b66489e138b2e5d68e"
+          },
+          "dependencies": {
+            "bytes": 62883,
+            "sha256": "431addddebfdd0f14d134fd6de755e966ac38d996c5ebed87918ee4a2de06bba"
+          },
+          "external": {
+            "bytes": 23171,
+            "sha256": "c4949d76e8a00ebb9bba933c553c1e0a83d6ab6f6cca674a8f1e59de80915cb7"
+          },
+          "warnings": 2078,
+          "object": {
+            "bytes": 6579876,
+            "sha256": "f68c13ab41fab7691f83435d0792125b9d1500516584a428c6f25fcb6292adef"
+          }
+        },
+        "g_cod1_gsc_test": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1790,
+            "sha256": "3fabfaa783649576d052166bdecb1eb395bec016e56c0eff25a8ce8d1c64c637"
+          },
+          "dependencies": {
+            "bytes": 37014,
+            "sha256": "4787945c72e7f7fffbd9e53cc86216d560427718b118a1580b2960e9691b04b0"
+          },
+          "external": {
+            "bytes": 23171,
+            "sha256": "c4949d76e8a00ebb9bba933c553c1e0a83d6ab6f6cca674a8f1e59de80915cb7"
+          },
+          "warnings": 1,
+          "object": {
+            "bytes": 2863823,
+            "sha256": "08f97487f9e6c454d1591ba2404883d7ccd10e4a0eab5a573004fc1e3bbbf47f"
+          }
+        },
+        "gsc_fixture": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1782,
+            "sha256": "691f2a1944e6b21deefdc0a70877053785b0641928e92f360f9f079806ab490c"
+          },
+          "dependencies": {
+            "bytes": 34720,
+            "sha256": "ea2ca56dc3a0a549885d8ce1fb110d70e43f030e7f030092e147d5c2b4c9cd7e"
+          },
+          "external": {
+            "bytes": 8245,
+            "sha256": "f0867ae4884eb1b03358948e2ed5bea3f9b7bc18d2436d1e2e90be4e013e5f88"
+          },
+          "warnings": 1,
+          "object": {
+            "bytes": 4206084,
+            "sha256": "a666a7708407c9904142a072897f92455fc6dbc2edfa0709e7064a863977cac5"
+          }
+        },
+        "gsc_session": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1782,
+            "sha256": "f7887e00c4cf08fe01f57ad01e7c0ac9f5717eb4b484a6ecc6f2dfb17e4865ea"
+          },
+          "dependencies": {
+            "bytes": 18041,
+            "sha256": "a035873eda53b7febaf4f700dac23ab17263b25393409aa0991005736d361e99"
+          },
+          "external": {
+            "bytes": 4467,
+            "sha256": "6d6afaf9d72e2dd67cf31b53651f2fe8a4e50e3722e4304a8660d54ba90feeb0"
+          },
+          "warnings": 3,
+          "object": {
+            "bytes": 1777358,
+            "sha256": "1cce36dea91ad259c38d5324ba3f72cb78eaba0a64391720ad2f6f26f9a6e080"
+          }
+        },
+        "g_active": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1752,
+            "sha256": "711195e54840afdef4d475a013a6e2d9dbdd1148eecce77291112a2e1d0ed70d"
+          },
+          "dependencies": {
+            "bytes": 3667,
+            "sha256": "089edd2cfeccf6284deac93cb5a4fe2e3c6d9a243358016e9fa30d06fce9a9d1"
+          },
+          "external": {
+            "bytes": 5551,
+            "sha256": "38e43fa725089622b7e4ff161a24501635f07a661ea62aad265aa1a9c1c44193"
+          },
+          "warnings": 0,
+          "object": {
+            "bytes": 259504,
+            "sha256": "f8eb81976ffc4c94d754ca00021a8ac9410793d4b48081f7f5a563445f072b95"
+          }
+        },
+        "g_spawn": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1782,
+            "sha256": "3c48f80107b2992a0e2a51812f0ba2b486505e1759a016404050741fde734610"
+          },
+          "dependencies": {
+            "bytes": 17633,
+            "sha256": "98da636a9e4937f93a16a77c6437b287e3d978767f57bb61bc46d046b1304592"
+          },
+          "external": {
+            "bytes": 8945,
+            "sha256": "3064388520f1d1aabf8a63702ed0e315232a597b58d6e30e8be579ebb64d0c9b"
+          },
+          "warnings": 1,
+          "object": {
+            "bytes": 1692821,
+            "sha256": "76e60b54842631fe70c4fdd254d3d286d0f870268c243abcdcfbf1a13a24d69c"
+          }
+        },
+        "g_client": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1758,
+            "sha256": "4fbca671fcb3e2232ce5cd81cabfe4394cc81082fe0844bb7a7b3c8ceba24ba4"
+          },
+          "dependencies": {
+            "bytes": 5315,
+            "sha256": "5587f35c72b036bf440d72d9b5bcdad34785a1de7bccb6bb2795f92c96ea6766"
+          },
+          "external": {
+            "bytes": 5551,
+            "sha256": "38e43fa725089622b7e4ff161a24501635f07a661ea62aad265aa1a9c1c44193"
+          },
+          "warnings": 0,
+          "object": {
+            "bytes": 386695,
+            "sha256": "a68c4128faa034c28337822b6e029241318507503b2f0633853aa62f59a5d311"
+          }
+        },
+        "g_main": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1754,
+            "sha256": "d6aba819fb63741b11a8f94ab6e91b9a608ac759d736b3e482ceb8475caa7704"
+          },
+          "dependencies": {
+            "bytes": 6534,
+            "sha256": "9fc4426ff5faa92e53adffe9240bec6016f1dad1fcde0d1378f9685e088f04f6"
+          },
+          "external": {
+            "bytes": 19949,
+            "sha256": "bcf5059aa0ac86e9c466a7c3272eae80d7c93130bc9d772a646e5a6a84bc1064"
+          },
+          "warnings": 1,
+          "object": {
+            "bytes": 476574,
+            "sha256": "89410a66773faf0bd37dec85d4308b35a7106d5a732a3950d3151e6e643fc13e"
+          }
+        }
+      },
+      "tests": {
+        "GAME": "PASS configured GAME ABI=86 paired location request=64 result=112 point=28 calls=0",
+        "PAIR": "GAME=86 CGAME=61 player=1568 usercmd=40 bad_sizes=8 syscalls=0",
+        "OBSERVER": "GAME=86 CGAME=61 player=1568 usercmd=40 bad_sizes=8 syscalls=0"
+      },
+      "compiler": {
+        "bytes": 1228,
+        "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+      }
+    },
+    "log": {
+      "bytes": 1591624,
+      "sha256": "f3013282fd57cf3b126a6fa5b556d35fe26f54bd41ff47525c92e62a7fbbefb6"
+    },
+    "launch": {
+      "supervisor": 0,
+      "timeline": 0,
+      "child": 0,
+      "reaped": true,
+      "status": "executed"
+    },
+    "boundary": [
+      "ERROR: CoD script record lost its current owner"
+    ],
+    "landed": true,
+    "input_exits": [
+      0,
+      0,
+      0
+    ],
+    "observations": [
+      "[Campaign] late owners=536 dynamic=3 links=5655 traces=16965 blocked=20 tick=1150",
+      "[OPT_LOAD] scope=gsc_actor_start map=pathfinder stage=entity_hooks ms=7627",
+      "[OPT_LOAD] scope=gsc_actor_start map=pathfinder stage=placed_aitype_init ms=73",
+      "[OPT_LOAD] scope=gsc_actor_start map=pathfinder stage=postcohort ms=33493",
+      "[OPT_LOAD] scope=gsc_actor_start map=pathfinder stage=actor_finalize ms=1",
+      "[OPT_LOAD] scope=gsc_actor_start map=pathfinder total_ms=41194",
+      "[OPT_LOAD] scope=gsc_client_start map=pathfinder stage=scene_setup ms=52",
+      "[OPT_LOAD] scope=gsc_client_start map=pathfinder stage=prepared_items ms=8",
+      "[OPT_LOAD] scope=gsc_client_start map=pathfinder stage=session_start ms=55491",
+      "[OPT_LOAD] scope=gsc_client_start map=pathfinder stage=startup_finalize ms=0",
+      "[map path command] owner=178 tick=68550 method=2 node=1614 stage=3 applied=1",
+      "[map eye] owner=178 tick=68600 stage=4 cache=0 ok=1 xyz=335.32 424.55 59.35",
+      "[map path command] owner=178 tick=68600 method=2 node=1612 stage=3 applied=1",
+      "[map path command] owner=178 tick=68600 method=2 node=1613 stage=3 applied=1",
+      "[map path command] owner=178 tick=68600 method=2 node=1610 stage=3 applied=1",
+      "[map path command] owner=178 tick=68600 method=2 node=1611 stage=3 applied=1",
+      "[map path command] owner=178 tick=68600 method=2 node=1614 stage=3 applied=1",
+      "[map eye] owner=178 tick=68650 stage=4 cache=0 ok=1 xyz=334.48 422.89 59.18",
+      "[map path command] owner=178 tick=68650 method=2 node=1612 stage=3 applied=1",
+      "[map path command] owner=178 tick=68650 method=2 node=1613 stage=3 applied=1",
+      "[map path command] owner=178 tick=68650 method=2 node=1610 stage=3 applied=1",
+      "[map path command] owner=178 tick=68650 method=2 node=1611 stage=3 applied=1",
+      "[map path command] owner=178 tick=68650 method=2 node=1614 stage=3 applied=1",
+      "[map route] owner=178 tick=68650 node=1006 count=0 class=1 far=0 source=1 category=7 mode=4",
+      "[map path command] owner=178 tick=68650 method=1 node=5 stage=3 applied=1",
+      "[map path command] owner=178 tick=68650 method=2 node=5 stage=3 applied=1",
+      "[map path command] owner=178 tick=68650 method=2 node=13 stage=3 applied=1",
+      "[map route] MAIN refused owner=178 tick=68650 error=line 577: native field read refused: sentient node requires typed map-owned node transport (field=node slot=178) [animscripts/utility::GetNode/5385] [animscripts/stop::main/2599]",
+      "[map route] rejected owner=178 tick=68650 stage=4 enemyKnown=1 enemy=1/0 hit=2047 contact=0 path=0",
+      "ERROR: CoD script record lost its current owner"
+    ]
+  },
+  "route117": {
+    "build": {
+      "parent": "cb9de3f224f5041021de7c702770301028443fab",
+      "src_tree": "6c653d0b94c01540e790828119f0525b1ed8a2f9",
+      "lane": "game",
+      "abi": [
+        86,
+        61
+      ],
+      "modules": {
+        "game": {
+          "result": {
+            "bytes": 4823552,
+            "sha256": "77e326f087f22fc998ffdd28db155d83ed340879b7ad7b14b41aa7bd7add1bac"
+          },
+          "profile": {
+            "bytes": 55562,
+            "sha256": "35c8de7d75ce4e9d948fd41186d2de175f62ac585390ba12ea781821a045c232"
+          },
+          "retained": 52,
+          "objects": {
+            "bytes": 6621,
+            "sha256": "96b30d0340b06ddf548d8160a3756a40ffee3aa818337232e2bcd063b0207a71"
+          }
+        },
+        "server": {
+          "result": {
+            "bytes": 2093568,
+            "sha256": "4dbf9044f33c6dbdc5d5417a5a850e2f1dd4abb30ae9079b0f8860f1b6049667"
+          },
+          "profile": {
+            "bytes": 55562,
+            "sha256": "35c8de7d75ce4e9d948fd41186d2de175f62ac585390ba12ea781821a045c232"
+          },
+          "retained": 61,
+          "objects": {
+            "bytes": 6941,
+            "sha256": "f99831a3440f0fbdc90fb02f8d3a1b35d938f3873bb108e64aa43f45dc9abdc9"
+          }
+        },
+        "client": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "component": {
+            "cg_event": {
+              "compiler": {
+                "bytes": 1228,
+                "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+              },
+              "command": {
+                "bytes": 1462,
+                "sha256": "260db2d0bba3bd40ec53d608dc6814c0a56deee8112a31372d6cbd0d669f6117"
+              },
+              "dependencies": {
+                "bytes": 5480,
+                "sha256": "e1507c8d426c5dfa5d832312508d29b871a4a37ec38870fe2d1adfb45584c3a2"
+              },
+              "external": {
+                "bytes": 8773,
+                "sha256": "692d2f66dae446e114a0b94903cf2fb604955f5add07b1f111a786eeff1807d7"
+              },
+              "warnings": 0,
+              "object": {
+                "bytes": 167940,
+                "sha256": "3eecee5d4131102610801b0f7365cf37772c3b331b36ccc3ee5980a2628e5c98"
+              }
+            },
+            "cg_servercmds": {
+              "compiler": {
+                "bytes": 1228,
+                "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+              },
+              "command": {
+                "bytes": 1492,
+                "sha256": "bcdc58f31c0664567e2aa2c2d8d6a2b71522e471b3282fd6c3af3ba7655ec5c9"
+              },
+              "dependencies": {
+                "bytes": 8659,
+                "sha256": "c5c92638018ce2f865b02f7545b79803a820aa676795b773b0f5cabc16e94f6b"
+              },
+              "external": {
+                "bytes": 8773,
+                "sha256": "692d2f66dae446e114a0b94903cf2fb604955f5add07b1f111a786eeff1807d7"
+              },
+              "warnings": 1,
+              "object": {
+                "bytes": 249081,
+                "sha256": "600a7d911546d7b895f27ecb2513efea4e66cddd7cc90addde1b708e426eab28"
+              }
+            },
+            "cg_ents": {
+              "compiler": {
+                "bytes": 1228,
+                "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+              },
+              "command": {
+                "bytes": 1456,
+                "sha256": "0c43d1d90c1d6ea8360551289d63b40622adcf86b33ba283b12fe9b70b2eb508"
+              },
+              "dependencies": {
+                "bytes": 12816,
+                "sha256": "7183bab4982e9402b8a1e9cedb2e5e43eb31fdae5889d06e8a8064ff0b644394"
+              },
+              "external": {
+                "bytes": 19949,
+                "sha256": "bcf5059aa0ac86e9c466a7c3272eae80d7c93130bc9d772a646e5a6a84bc1064"
+              },
+              "warnings": 0,
+              "object": {
+                "bytes": 465363,
+                "sha256": "e48f9ce370ca0b6f053501dd10d440ad002924dc5e033404a8fba056a4695075"
+              }
+            }
+          },
+          "profile": {
+            "bytes": 55562,
+            "sha256": "35c8de7d75ce4e9d948fd41186d2de175f62ac585390ba12ea781821a045c232"
+          },
+          "objects": {
+            "bytes": 3604,
+            "sha256": "748f936e5ff90a8cdb8be340aaa0b7ecd402eccc84fa51894bcce7d0814e6788"
+          },
+          "retained": 30,
+          "reused": {
+            "bytes": 3276,
+            "sha256": "1b443e1a024d03444cb2f34343bd6028ea1b27b5f723dbe968dba51c4d5afe7c"
+          },
+          "result": {
+            "bytes": 1250304,
+            "sha256": "860010e2fb72ace993336535dd724763aa3a6b9182635db591f848b05ba279bf"
+          },
+          "parent": "f821e59c940c5106f4e3e853f0d4b0bdfb7b41b8"
+        }
+      },
+      "component": {
+        "g_cod1_entity_host": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1796,
+            "sha256": "e0c9a8208fff5ad8ebd3a5fad2a0733719a80517f3123415e6452fbb01f95ccf"
+          },
+          "dependencies": {
+            "bytes": 63015,
+            "sha256": "7e680895da1866c4271aaebe516ad10c58155935d0ad05440fa17a6295bd4f8c"
+          },
+          "external": {
+            "bytes": 23171,
+            "sha256": "c4949d76e8a00ebb9bba933c553c1e0a83d6ab6f6cca674a8f1e59de80915cb7"
+          },
+          "warnings": 2078,
+          "object": {
+            "bytes": 6582059,
+            "sha256": "dd802f3a269a6b9a42d16e29a62ce49005496876f2006a0b50aa8f1c6fe3af82"
+          }
+        },
+        "g_cod1_gsc_test": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1790,
+            "sha256": "3fabfaa783649576d052166bdecb1eb395bec016e56c0eff25a8ce8d1c64c637"
+          },
+          "dependencies": {
+            "bytes": 37014,
+            "sha256": "4787945c72e7f7fffbd9e53cc86216d560427718b118a1580b2960e9691b04b0"
+          },
+          "external": {
+            "bytes": 23171,
+            "sha256": "c4949d76e8a00ebb9bba933c553c1e0a83d6ab6f6cca674a8f1e59de80915cb7"
+          },
+          "warnings": 1,
+          "object": {
+            "bytes": 2863823,
+            "sha256": "08f97487f9e6c454d1591ba2404883d7ccd10e4a0eab5a573004fc1e3bbbf47f"
+          }
+        },
+        "gsc_fixture": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1782,
+            "sha256": "71429b7e7affa9f9e75bf0bd0ba1369db0843fb3244448675aa7fb95c602c33d"
+          },
+          "dependencies": {
+            "bytes": 34852,
+            "sha256": "67515c3cddef826ecdb6465d2b995c11b29e47f0df4aec248065c1682a71a8f4"
+          },
+          "external": {
+            "bytes": 8245,
+            "sha256": "f0867ae4884eb1b03358948e2ed5bea3f9b7bc18d2436d1e2e90be4e013e5f88"
+          },
+          "warnings": 1,
+          "object": {
+            "bytes": 4208753,
+            "sha256": "433cd6234f0447497dd88f0de02089911306b953638ff320c274d5354c32f57f"
+          }
+        },
+        "gsc_session": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1782,
+            "sha256": "f7887e00c4cf08fe01f57ad01e7c0ac9f5717eb4b484a6ecc6f2dfb17e4865ea"
+          },
+          "dependencies": {
+            "bytes": 18041,
+            "sha256": "a035873eda53b7febaf4f700dac23ab17263b25393409aa0991005736d361e99"
+          },
+          "external": {
+            "bytes": 4467,
+            "sha256": "6d6afaf9d72e2dd67cf31b53651f2fe8a4e50e3722e4304a8660d54ba90feeb0"
+          },
+          "warnings": 3,
+          "object": {
+            "bytes": 1777358,
+            "sha256": "1cce36dea91ad259c38d5324ba3f72cb78eaba0a64391720ad2f6f26f9a6e080"
+          }
+        },
+        "g_active": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1752,
+            "sha256": "711195e54840afdef4d475a013a6e2d9dbdd1148eecce77291112a2e1d0ed70d"
+          },
+          "dependencies": {
+            "bytes": 3667,
+            "sha256": "089edd2cfeccf6284deac93cb5a4fe2e3c6d9a243358016e9fa30d06fce9a9d1"
+          },
+          "external": {
+            "bytes": 5551,
+            "sha256": "38e43fa725089622b7e4ff161a24501635f07a661ea62aad265aa1a9c1c44193"
+          },
+          "warnings": 0,
+          "object": {
+            "bytes": 259504,
+            "sha256": "f8eb81976ffc4c94d754ca00021a8ac9410793d4b48081f7f5a563445f072b95"
+          }
+        },
+        "g_spawn": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1776,
+            "sha256": "0925fc337b8568bf81f51db1225d0fb674b13bff636e5dbf1e0aca596cb3fb40"
+          },
+          "dependencies": {
+            "bytes": 17633,
+            "sha256": "087083aa489264c70ffe37cd6251ae7defece53e621ded2618b8180af0c6dd7d"
+          },
+          "external": {
+            "bytes": 8945,
+            "sha256": "3064388520f1d1aabf8a63702ed0e315232a597b58d6e30e8be579ebb64d0c9b"
+          },
+          "warnings": 1,
+          "object": {
+            "bytes": 1693852,
+            "sha256": "1aec7b95f187fe390cd32ae179e6bd265abe22e5d445eb12bcd9cb00598f19a5"
+          }
+        },
+        "g_client": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1758,
+            "sha256": "4fbca671fcb3e2232ce5cd81cabfe4394cc81082fe0844bb7a7b3c8ceba24ba4"
+          },
+          "dependencies": {
+            "bytes": 5315,
+            "sha256": "5587f35c72b036bf440d72d9b5bcdad34785a1de7bccb6bb2795f92c96ea6766"
+          },
+          "external": {
+            "bytes": 5551,
+            "sha256": "38e43fa725089622b7e4ff161a24501635f07a661ea62aad265aa1a9c1c44193"
+          },
+          "warnings": 0,
+          "object": {
+            "bytes": 386695,
+            "sha256": "a68c4128faa034c28337822b6e029241318507503b2f0633853aa62f59a5d311"
+          }
+        },
+        "g_main": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1754,
+            "sha256": "d6aba819fb63741b11a8f94ab6e91b9a608ac759d736b3e482ceb8475caa7704"
+          },
+          "dependencies": {
+            "bytes": 6534,
+            "sha256": "9fc4426ff5faa92e53adffe9240bec6016f1dad1fcde0d1378f9685e088f04f6"
+          },
+          "external": {
+            "bytes": 19949,
+            "sha256": "bcf5059aa0ac86e9c466a7c3272eae80d7c93130bc9d772a646e5a6a84bc1064"
+          },
+          "warnings": 1,
+          "object": {
+            "bytes": 476574,
+            "sha256": "89410a66773faf0bd37dec85d4308b35a7106d5a732a3950d3151e6e643fc13e"
+          }
+        }
+      },
+      "tests": {
+        "GAME": "PASS configured GAME ABI=86 paired location request=64 result=112 point=28 calls=0",
+        "PAIR": "GAME=86 CGAME=61 player=1568 usercmd=40 bad_sizes=8 syscalls=0",
+        "OBSERVER": "GAME=86 CGAME=61 player=1568 usercmd=40 bad_sizes=8 syscalls=0"
+      },
+      "compiler": {
+        "bytes": 1228,
+        "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+      }
+    },
+    "log": {
+      "bytes": 1978473,
+      "sha256": "dabfaaf265cd65814b2c82bd50f8b50507fb4884f56d0c37fadd1def72956482"
+    },
+    "launch": {
+      "supervisor": 0,
+      "timeline": 0,
+      "child": 0,
+      "reaped": true,
+      "status": "executed"
+    },
+    "boundary": [
+      "ERROR: CoD script record lost its current owner"
+    ],
+    "landed": true,
+    "input_exits": [
+      0,
+      0,
+      0,
+      1
+    ],
+    "observations": [
+      "[Campaign] late owners=536 dynamic=3 links=5655 traces=16965 blocked=20 tick=1150",
+      "[OPT_LOAD] scope=gsc_actor_start map=pathfinder stage=entity_hooks ms=7533",
+      "[OPT_LOAD] scope=gsc_actor_start map=pathfinder stage=placed_aitype_init ms=55",
+      "[OPT_LOAD] scope=gsc_actor_start map=pathfinder stage=postcohort ms=30139",
+      "[OPT_LOAD] scope=gsc_actor_start map=pathfinder stage=actor_finalize ms=1",
+      "[OPT_LOAD] scope=gsc_actor_start map=pathfinder total_ms=37728",
+      "[OPT_LOAD] scope=gsc_client_start map=pathfinder stage=scene_setup ms=31",
+      "[OPT_LOAD] scope=gsc_client_start map=pathfinder stage=prepared_items ms=7",
+      "[OPT_LOAD] scope=gsc_client_start map=pathfinder stage=session_start ms=51466",
+      "[OPT_LOAD] scope=gsc_client_start map=pathfinder stage=startup_finalize ms=0",
+      "[map path command] owner=178 tick=85050 method=12 node=186 stage=3 applied=1",
+      "[464 owned MAIN] tick=83900 owner=178 source=animscripts/run task=1960 selection=20 receipt=144 status=2",
+      "[map path command] owner=178 tick=85250 method=2 node=187 stage=3 applied=1",
+      "[map path command] owner=178 tick=85250 method=2 node=188 stage=3 applied=1",
+      "[map path command] owner=178 tick=85250 method=2 node=189 stage=3 applied=1",
+      "[map path command] owner=178 tick=85250 method=2 node=190 stage=3 applied=1",
+      "[map path command] owner=178 tick=85300 method=2 node=8 stage=3 applied=1",
+      "[map path command] owner=178 tick=85300 method=16 node=9 stage=3 applied=1",
+      "[map path command] owner=178 tick=85450 method=2 node=187 stage=3 applied=1",
+      "[map path command] owner=178 tick=85450 method=2 node=188 stage=3 applied=1",
+      "[map path command] owner=178 tick=85450 method=2 node=189 stage=3 applied=1",
+      "[map path command] owner=178 tick=85450 method=2 node=190 stage=3 applied=1",
+      "[map route] owner=178 tick=85500 node=1006 count=4 class=0 far=0 source=2 category=1 mode=4",
+      "[map path command] owner=178 tick=85650 method=2 node=187 stage=3 applied=1",
+      "[map path command] owner=178 tick=85650 method=2 node=188 stage=3 applied=1",
+      "[map path command] owner=178 tick=85650 method=2 node=189 stage=3 applied=1",
+      "[map path command] owner=178 tick=85650 method=2 node=190 stage=3 applied=1",
+      "[map route] neighbour pending owner=178 tick=85800 scan=1 class=-1 peer=1 tail=2047 category=1",
+      "[map route] rejected owner=178 tick=85800 stage=11 enemyKnown=1 enemy=1/0 hit=2047 contact=0 path=4",
+      "ERROR: CoD script record lost its current owner"
+    ]
+  },
+  "route117b": {
+    "build": {
+      "parent": "cb9de3f224f5041021de7c702770301028443fab",
+      "src_tree": "6c653d0b94c01540e790828119f0525b1ed8a2f9",
+      "lane": "game",
+      "abi": [
+        86,
+        61
+      ],
+      "modules": {
+        "game": {
+          "result": {
+            "bytes": 4823552,
+            "sha256": "77e326f087f22fc998ffdd28db155d83ed340879b7ad7b14b41aa7bd7add1bac"
+          },
+          "profile": {
+            "bytes": 55562,
+            "sha256": "35c8de7d75ce4e9d948fd41186d2de175f62ac585390ba12ea781821a045c232"
+          },
+          "retained": 52,
+          "objects": {
+            "bytes": 6621,
+            "sha256": "96b30d0340b06ddf548d8160a3756a40ffee3aa818337232e2bcd063b0207a71"
+          }
+        },
+        "server": {
+          "result": {
+            "bytes": 2093568,
+            "sha256": "4dbf9044f33c6dbdc5d5417a5a850e2f1dd4abb30ae9079b0f8860f1b6049667"
+          },
+          "profile": {
+            "bytes": 55562,
+            "sha256": "35c8de7d75ce4e9d948fd41186d2de175f62ac585390ba12ea781821a045c232"
+          },
+          "retained": 61,
+          "objects": {
+            "bytes": 6941,
+            "sha256": "f99831a3440f0fbdc90fb02f8d3a1b35d938f3873bb108e64aa43f45dc9abdc9"
+          }
+        },
+        "client": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "component": {
+            "cg_event": {
+              "compiler": {
+                "bytes": 1228,
+                "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+              },
+              "command": {
+                "bytes": 1462,
+                "sha256": "260db2d0bba3bd40ec53d608dc6814c0a56deee8112a31372d6cbd0d669f6117"
+              },
+              "dependencies": {
+                "bytes": 5480,
+                "sha256": "e1507c8d426c5dfa5d832312508d29b871a4a37ec38870fe2d1adfb45584c3a2"
+              },
+              "external": {
+                "bytes": 8773,
+                "sha256": "692d2f66dae446e114a0b94903cf2fb604955f5add07b1f111a786eeff1807d7"
+              },
+              "warnings": 0,
+              "object": {
+                "bytes": 167940,
+                "sha256": "3eecee5d4131102610801b0f7365cf37772c3b331b36ccc3ee5980a2628e5c98"
+              }
+            },
+            "cg_servercmds": {
+              "compiler": {
+                "bytes": 1228,
+                "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+              },
+              "command": {
+                "bytes": 1492,
+                "sha256": "bcdc58f31c0664567e2aa2c2d8d6a2b71522e471b3282fd6c3af3ba7655ec5c9"
+              },
+              "dependencies": {
+                "bytes": 8659,
+                "sha256": "c5c92638018ce2f865b02f7545b79803a820aa676795b773b0f5cabc16e94f6b"
+              },
+              "external": {
+                "bytes": 8773,
+                "sha256": "692d2f66dae446e114a0b94903cf2fb604955f5add07b1f111a786eeff1807d7"
+              },
+              "warnings": 1,
+              "object": {
+                "bytes": 249081,
+                "sha256": "600a7d911546d7b895f27ecb2513efea4e66cddd7cc90addde1b708e426eab28"
+              }
+            },
+            "cg_ents": {
+              "compiler": {
+                "bytes": 1228,
+                "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+              },
+              "command": {
+                "bytes": 1456,
+                "sha256": "0c43d1d90c1d6ea8360551289d63b40622adcf86b33ba283b12fe9b70b2eb508"
+              },
+              "dependencies": {
+                "bytes": 12816,
+                "sha256": "7183bab4982e9402b8a1e9cedb2e5e43eb31fdae5889d06e8a8064ff0b644394"
+              },
+              "external": {
+                "bytes": 19949,
+                "sha256": "bcf5059aa0ac86e9c466a7c3272eae80d7c93130bc9d772a646e5a6a84bc1064"
+              },
+              "warnings": 0,
+              "object": {
+                "bytes": 465363,
+                "sha256": "e48f9ce370ca0b6f053501dd10d440ad002924dc5e033404a8fba056a4695075"
+              }
+            }
+          },
+          "profile": {
+            "bytes": 55562,
+            "sha256": "35c8de7d75ce4e9d948fd41186d2de175f62ac585390ba12ea781821a045c232"
+          },
+          "objects": {
+            "bytes": 3604,
+            "sha256": "748f936e5ff90a8cdb8be340aaa0b7ecd402eccc84fa51894bcce7d0814e6788"
+          },
+          "retained": 30,
+          "reused": {
+            "bytes": 3276,
+            "sha256": "1b443e1a024d03444cb2f34343bd6028ea1b27b5f723dbe968dba51c4d5afe7c"
+          },
+          "result": {
+            "bytes": 1250304,
+            "sha256": "860010e2fb72ace993336535dd724763aa3a6b9182635db591f848b05ba279bf"
+          },
+          "parent": "f821e59c940c5106f4e3e853f0d4b0bdfb7b41b8"
+        }
+      },
+      "component": {
+        "g_cod1_entity_host": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1796,
+            "sha256": "e0c9a8208fff5ad8ebd3a5fad2a0733719a80517f3123415e6452fbb01f95ccf"
+          },
+          "dependencies": {
+            "bytes": 63015,
+            "sha256": "7e680895da1866c4271aaebe516ad10c58155935d0ad05440fa17a6295bd4f8c"
+          },
+          "external": {
+            "bytes": 23171,
+            "sha256": "c4949d76e8a00ebb9bba933c553c1e0a83d6ab6f6cca674a8f1e59de80915cb7"
+          },
+          "warnings": 2078,
+          "object": {
+            "bytes": 6582059,
+            "sha256": "dd802f3a269a6b9a42d16e29a62ce49005496876f2006a0b50aa8f1c6fe3af82"
+          }
+        },
+        "g_cod1_gsc_test": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1790,
+            "sha256": "3fabfaa783649576d052166bdecb1eb395bec016e56c0eff25a8ce8d1c64c637"
+          },
+          "dependencies": {
+            "bytes": 37014,
+            "sha256": "4787945c72e7f7fffbd9e53cc86216d560427718b118a1580b2960e9691b04b0"
+          },
+          "external": {
+            "bytes": 23171,
+            "sha256": "c4949d76e8a00ebb9bba933c553c1e0a83d6ab6f6cca674a8f1e59de80915cb7"
+          },
+          "warnings": 1,
+          "object": {
+            "bytes": 2863823,
+            "sha256": "08f97487f9e6c454d1591ba2404883d7ccd10e4a0eab5a573004fc1e3bbbf47f"
+          }
+        },
+        "gsc_fixture": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1782,
+            "sha256": "71429b7e7affa9f9e75bf0bd0ba1369db0843fb3244448675aa7fb95c602c33d"
+          },
+          "dependencies": {
+            "bytes": 34852,
+            "sha256": "67515c3cddef826ecdb6465d2b995c11b29e47f0df4aec248065c1682a71a8f4"
+          },
+          "external": {
+            "bytes": 8245,
+            "sha256": "f0867ae4884eb1b03358948e2ed5bea3f9b7bc18d2436d1e2e90be4e013e5f88"
+          },
+          "warnings": 1,
+          "object": {
+            "bytes": 4208753,
+            "sha256": "433cd6234f0447497dd88f0de02089911306b953638ff320c274d5354c32f57f"
+          }
+        },
+        "gsc_session": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1782,
+            "sha256": "f7887e00c4cf08fe01f57ad01e7c0ac9f5717eb4b484a6ecc6f2dfb17e4865ea"
+          },
+          "dependencies": {
+            "bytes": 18041,
+            "sha256": "a035873eda53b7febaf4f700dac23ab17263b25393409aa0991005736d361e99"
+          },
+          "external": {
+            "bytes": 4467,
+            "sha256": "6d6afaf9d72e2dd67cf31b53651f2fe8a4e50e3722e4304a8660d54ba90feeb0"
+          },
+          "warnings": 3,
+          "object": {
+            "bytes": 1777358,
+            "sha256": "1cce36dea91ad259c38d5324ba3f72cb78eaba0a64391720ad2f6f26f9a6e080"
+          }
+        },
+        "g_active": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1752,
+            "sha256": "711195e54840afdef4d475a013a6e2d9dbdd1148eecce77291112a2e1d0ed70d"
+          },
+          "dependencies": {
+            "bytes": 3667,
+            "sha256": "089edd2cfeccf6284deac93cb5a4fe2e3c6d9a243358016e9fa30d06fce9a9d1"
+          },
+          "external": {
+            "bytes": 5551,
+            "sha256": "38e43fa725089622b7e4ff161a24501635f07a661ea62aad265aa1a9c1c44193"
+          },
+          "warnings": 0,
+          "object": {
+            "bytes": 259504,
+            "sha256": "f8eb81976ffc4c94d754ca00021a8ac9410793d4b48081f7f5a563445f072b95"
+          }
+        },
+        "g_spawn": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1776,
+            "sha256": "0925fc337b8568bf81f51db1225d0fb674b13bff636e5dbf1e0aca596cb3fb40"
+          },
+          "dependencies": {
+            "bytes": 17633,
+            "sha256": "087083aa489264c70ffe37cd6251ae7defece53e621ded2618b8180af0c6dd7d"
+          },
+          "external": {
+            "bytes": 8945,
+            "sha256": "3064388520f1d1aabf8a63702ed0e315232a597b58d6e30e8be579ebb64d0c9b"
+          },
+          "warnings": 1,
+          "object": {
+            "bytes": 1693852,
+            "sha256": "1aec7b95f187fe390cd32ae179e6bd265abe22e5d445eb12bcd9cb00598f19a5"
+          }
+        },
+        "g_client": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1758,
+            "sha256": "4fbca671fcb3e2232ce5cd81cabfe4394cc81082fe0844bb7a7b3c8ceba24ba4"
+          },
+          "dependencies": {
+            "bytes": 5315,
+            "sha256": "5587f35c72b036bf440d72d9b5bcdad34785a1de7bccb6bb2795f92c96ea6766"
+          },
+          "external": {
+            "bytes": 5551,
+            "sha256": "38e43fa725089622b7e4ff161a24501635f07a661ea62aad265aa1a9c1c44193"
+          },
+          "warnings": 0,
+          "object": {
+            "bytes": 386695,
+            "sha256": "a68c4128faa034c28337822b6e029241318507503b2f0633853aa62f59a5d311"
+          }
+        },
+        "g_main": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1754,
+            "sha256": "d6aba819fb63741b11a8f94ab6e91b9a608ac759d736b3e482ceb8475caa7704"
+          },
+          "dependencies": {
+            "bytes": 6534,
+            "sha256": "9fc4426ff5faa92e53adffe9240bec6016f1dad1fcde0d1378f9685e088f04f6"
+          },
+          "external": {
+            "bytes": 19949,
+            "sha256": "bcf5059aa0ac86e9c466a7c3272eae80d7c93130bc9d772a646e5a6a84bc1064"
+          },
+          "warnings": 1,
+          "object": {
+            "bytes": 476574,
+            "sha256": "89410a66773faf0bd37dec85d4308b35a7106d5a732a3950d3151e6e643fc13e"
+          }
+        }
+      },
+      "tests": {
+        "GAME": "PASS configured GAME ABI=86 paired location request=64 result=112 point=28 calls=0",
+        "PAIR": "GAME=86 CGAME=61 player=1568 usercmd=40 bad_sizes=8 syscalls=0",
+        "OBSERVER": "GAME=86 CGAME=61 player=1568 usercmd=40 bad_sizes=8 syscalls=0"
+      },
+      "compiler": {
+        "bytes": 1228,
+        "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+      }
+    },
+    "log": {
+      "bytes": 2117739,
+      "sha256": "31c796441983ee07f264905c43075444b6f011a4a86e399a253c34b641a07a88"
+    },
+    "launch": {
+      "supervisor": 0,
+      "timeline": 0,
+      "child": 0,
+      "reaped": true,
+      "status": "executed"
+    },
+    "boundary": [
+      "[GSC R77] frame failed: line 230: actor look host refused or changed request: shoot: physical discharge stage 5 refused [animscripts/combat::ShootVolley/135] [animscripts/exposedcombat::GeneralExposedCombat/6304]"
+    ],
+    "landed": true,
+    "input_exits": [
+      0,
+      0,
+      0,
+      1
+    ],
+    "observations": [
+      "[Campaign] late owners=536 dynamic=3 links=5655 traces=16965 blocked=20 tick=1150",
+      "[OPT_LOAD] scope=gsc_actor_start map=pathfinder stage=entity_hooks ms=8059",
+      "[OPT_LOAD] scope=gsc_actor_start map=pathfinder stage=placed_aitype_init ms=70",
+      "[OPT_LOAD] scope=gsc_actor_start map=pathfinder stage=postcohort ms=32694",
+      "[OPT_LOAD] scope=gsc_actor_start map=pathfinder stage=actor_finalize ms=1",
+      "[OPT_LOAD] scope=gsc_actor_start map=pathfinder total_ms=40824",
+      "[OPT_LOAD] scope=gsc_client_start map=pathfinder stage=scene_setup ms=45",
+      "[OPT_LOAD] scope=gsc_client_start map=pathfinder stage=prepared_items ms=8",
+      "[OPT_LOAD] scope=gsc_client_start map=pathfinder stage=session_start ms=55237",
+      "[OPT_LOAD] scope=gsc_client_start map=pathfinder stage=startup_finalize ms=0",
+      "[map path command] owner=178 tick=88550 method=2 node=1612 stage=3 applied=1",
+      "[map path command] owner=178 tick=88550 method=2 node=1613 stage=3 applied=1",
+      "[map path command] owner=178 tick=88550 method=2 node=1610 stage=3 applied=1",
+      "[map path command] owner=178 tick=88550 method=2 node=1611 stage=3 applied=1",
+      "[map path command] owner=178 tick=88550 method=2 node=1614 stage=3 applied=1",
+      "[map eye] owner=178 tick=88600 stage=4 cache=0 ok=1 xyz=662.20 960.10 41.46",
+      "[map path command] owner=178 tick=88600 method=2 node=1612 stage=3 applied=1",
+      "[map path command] owner=178 tick=88600 method=2 node=1613 stage=3 applied=1",
+      "[map path command] owner=178 tick=88600 method=2 node=1610 stage=3 applied=1",
+      "[map path command] owner=178 tick=88600 method=2 node=1611 stage=3 applied=1",
+      "[map path command] owner=178 tick=88600 method=2 node=1614 stage=3 applied=1",
+      "[map eye] owner=178 tick=88650 stage=4 cache=0 ok=1 xyz=662.20 960.10 41.46",
+      "[map path command] owner=178 tick=88650 method=2 node=1612 stage=3 applied=1",
+      "[map path command] owner=178 tick=88650 method=2 node=1613 stage=3 applied=1",
+      "[map path command] owner=178 tick=88650 method=2 node=1610 stage=3 applied=1",
+      "[map path command] owner=178 tick=88650 method=2 node=1611 stage=3 applied=1",
+      "[map path command] owner=178 tick=88650 method=2 node=1614 stage=3 applied=1",
+      "[map path command] owner=178 tick=88650 method=6 node=25 stage=3 applied=1",
+      "[GSC R77] frame failed: line 230: actor look host refused or changed request: shoot: physical discharge stage 5 refused [animscripts/combat::ShootVolley/135] [animscripts/exposedcombat::GeneralExposedCombat/6304]",
+      "ERROR: CoD script record lost its current owner"
+    ]
+  },
+  "route117c": {
+    "build": {
+      "parent": "cb9de3f224f5041021de7c702770301028443fab",
+      "src_tree": "6c653d0b94c01540e790828119f0525b1ed8a2f9",
+      "lane": "game",
+      "abi": [
+        86,
+        61
+      ],
+      "modules": {
+        "game": {
+          "result": {
+            "bytes": 4823552,
+            "sha256": "77e326f087f22fc998ffdd28db155d83ed340879b7ad7b14b41aa7bd7add1bac"
+          },
+          "profile": {
+            "bytes": 55562,
+            "sha256": "35c8de7d75ce4e9d948fd41186d2de175f62ac585390ba12ea781821a045c232"
+          },
+          "retained": 52,
+          "objects": {
+            "bytes": 6621,
+            "sha256": "96b30d0340b06ddf548d8160a3756a40ffee3aa818337232e2bcd063b0207a71"
+          }
+        },
+        "server": {
+          "result": {
+            "bytes": 2093568,
+            "sha256": "4dbf9044f33c6dbdc5d5417a5a850e2f1dd4abb30ae9079b0f8860f1b6049667"
+          },
+          "profile": {
+            "bytes": 55562,
+            "sha256": "35c8de7d75ce4e9d948fd41186d2de175f62ac585390ba12ea781821a045c232"
+          },
+          "retained": 61,
+          "objects": {
+            "bytes": 6941,
+            "sha256": "f99831a3440f0fbdc90fb02f8d3a1b35d938f3873bb108e64aa43f45dc9abdc9"
+          }
+        },
+        "client": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "component": {
+            "cg_event": {
+              "compiler": {
+                "bytes": 1228,
+                "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+              },
+              "command": {
+                "bytes": 1462,
+                "sha256": "260db2d0bba3bd40ec53d608dc6814c0a56deee8112a31372d6cbd0d669f6117"
+              },
+              "dependencies": {
+                "bytes": 5480,
+                "sha256": "e1507c8d426c5dfa5d832312508d29b871a4a37ec38870fe2d1adfb45584c3a2"
+              },
+              "external": {
+                "bytes": 8773,
+                "sha256": "692d2f66dae446e114a0b94903cf2fb604955f5add07b1f111a786eeff1807d7"
+              },
+              "warnings": 0,
+              "object": {
+                "bytes": 167940,
+                "sha256": "3eecee5d4131102610801b0f7365cf37772c3b331b36ccc3ee5980a2628e5c98"
+              }
+            },
+            "cg_servercmds": {
+              "compiler": {
+                "bytes": 1228,
+                "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+              },
+              "command": {
+                "bytes": 1492,
+                "sha256": "bcdc58f31c0664567e2aa2c2d8d6a2b71522e471b3282fd6c3af3ba7655ec5c9"
+              },
+              "dependencies": {
+                "bytes": 8659,
+                "sha256": "c5c92638018ce2f865b02f7545b79803a820aa676795b773b0f5cabc16e94f6b"
+              },
+              "external": {
+                "bytes": 8773,
+                "sha256": "692d2f66dae446e114a0b94903cf2fb604955f5add07b1f111a786eeff1807d7"
+              },
+              "warnings": 1,
+              "object": {
+                "bytes": 249081,
+                "sha256": "600a7d911546d7b895f27ecb2513efea4e66cddd7cc90addde1b708e426eab28"
+              }
+            },
+            "cg_ents": {
+              "compiler": {
+                "bytes": 1228,
+                "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+              },
+              "command": {
+                "bytes": 1456,
+                "sha256": "0c43d1d90c1d6ea8360551289d63b40622adcf86b33ba283b12fe9b70b2eb508"
+              },
+              "dependencies": {
+                "bytes": 12816,
+                "sha256": "7183bab4982e9402b8a1e9cedb2e5e43eb31fdae5889d06e8a8064ff0b644394"
+              },
+              "external": {
+                "bytes": 19949,
+                "sha256": "bcf5059aa0ac86e9c466a7c3272eae80d7c93130bc9d772a646e5a6a84bc1064"
+              },
+              "warnings": 0,
+              "object": {
+                "bytes": 465363,
+                "sha256": "e48f9ce370ca0b6f053501dd10d440ad002924dc5e033404a8fba056a4695075"
+              }
+            }
+          },
+          "profile": {
+            "bytes": 55562,
+            "sha256": "35c8de7d75ce4e9d948fd41186d2de175f62ac585390ba12ea781821a045c232"
+          },
+          "objects": {
+            "bytes": 3604,
+            "sha256": "748f936e5ff90a8cdb8be340aaa0b7ecd402eccc84fa51894bcce7d0814e6788"
+          },
+          "retained": 30,
+          "reused": {
+            "bytes": 3276,
+            "sha256": "1b443e1a024d03444cb2f34343bd6028ea1b27b5f723dbe968dba51c4d5afe7c"
+          },
+          "result": {
+            "bytes": 1250304,
+            "sha256": "860010e2fb72ace993336535dd724763aa3a6b9182635db591f848b05ba279bf"
+          },
+          "parent": "f821e59c940c5106f4e3e853f0d4b0bdfb7b41b8"
+        }
+      },
+      "component": {
+        "g_cod1_entity_host": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1796,
+            "sha256": "e0c9a8208fff5ad8ebd3a5fad2a0733719a80517f3123415e6452fbb01f95ccf"
+          },
+          "dependencies": {
+            "bytes": 63015,
+            "sha256": "7e680895da1866c4271aaebe516ad10c58155935d0ad05440fa17a6295bd4f8c"
+          },
+          "external": {
+            "bytes": 23171,
+            "sha256": "c4949d76e8a00ebb9bba933c553c1e0a83d6ab6f6cca674a8f1e59de80915cb7"
+          },
+          "warnings": 2078,
+          "object": {
+            "bytes": 6582059,
+            "sha256": "dd802f3a269a6b9a42d16e29a62ce49005496876f2006a0b50aa8f1c6fe3af82"
+          }
+        },
+        "g_cod1_gsc_test": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1790,
+            "sha256": "3fabfaa783649576d052166bdecb1eb395bec016e56c0eff25a8ce8d1c64c637"
+          },
+          "dependencies": {
+            "bytes": 37014,
+            "sha256": "4787945c72e7f7fffbd9e53cc86216d560427718b118a1580b2960e9691b04b0"
+          },
+          "external": {
+            "bytes": 23171,
+            "sha256": "c4949d76e8a00ebb9bba933c553c1e0a83d6ab6f6cca674a8f1e59de80915cb7"
+          },
+          "warnings": 1,
+          "object": {
+            "bytes": 2863823,
+            "sha256": "08f97487f9e6c454d1591ba2404883d7ccd10e4a0eab5a573004fc1e3bbbf47f"
+          }
+        },
+        "gsc_fixture": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1782,
+            "sha256": "71429b7e7affa9f9e75bf0bd0ba1369db0843fb3244448675aa7fb95c602c33d"
+          },
+          "dependencies": {
+            "bytes": 34852,
+            "sha256": "67515c3cddef826ecdb6465d2b995c11b29e47f0df4aec248065c1682a71a8f4"
+          },
+          "external": {
+            "bytes": 8245,
+            "sha256": "f0867ae4884eb1b03358948e2ed5bea3f9b7bc18d2436d1e2e90be4e013e5f88"
+          },
+          "warnings": 1,
+          "object": {
+            "bytes": 4208753,
+            "sha256": "433cd6234f0447497dd88f0de02089911306b953638ff320c274d5354c32f57f"
+          }
+        },
+        "gsc_session": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1782,
+            "sha256": "f7887e00c4cf08fe01f57ad01e7c0ac9f5717eb4b484a6ecc6f2dfb17e4865ea"
+          },
+          "dependencies": {
+            "bytes": 18041,
+            "sha256": "a035873eda53b7febaf4f700dac23ab17263b25393409aa0991005736d361e99"
+          },
+          "external": {
+            "bytes": 4467,
+            "sha256": "6d6afaf9d72e2dd67cf31b53651f2fe8a4e50e3722e4304a8660d54ba90feeb0"
+          },
+          "warnings": 3,
+          "object": {
+            "bytes": 1777358,
+            "sha256": "1cce36dea91ad259c38d5324ba3f72cb78eaba0a64391720ad2f6f26f9a6e080"
+          }
+        },
+        "g_active": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1752,
+            "sha256": "711195e54840afdef4d475a013a6e2d9dbdd1148eecce77291112a2e1d0ed70d"
+          },
+          "dependencies": {
+            "bytes": 3667,
+            "sha256": "089edd2cfeccf6284deac93cb5a4fe2e3c6d9a243358016e9fa30d06fce9a9d1"
+          },
+          "external": {
+            "bytes": 5551,
+            "sha256": "38e43fa725089622b7e4ff161a24501635f07a661ea62aad265aa1a9c1c44193"
+          },
+          "warnings": 0,
+          "object": {
+            "bytes": 259504,
+            "sha256": "f8eb81976ffc4c94d754ca00021a8ac9410793d4b48081f7f5a563445f072b95"
+          }
+        },
+        "g_spawn": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1776,
+            "sha256": "0925fc337b8568bf81f51db1225d0fb674b13bff636e5dbf1e0aca596cb3fb40"
+          },
+          "dependencies": {
+            "bytes": 17633,
+            "sha256": "087083aa489264c70ffe37cd6251ae7defece53e621ded2618b8180af0c6dd7d"
+          },
+          "external": {
+            "bytes": 8945,
+            "sha256": "3064388520f1d1aabf8a63702ed0e315232a597b58d6e30e8be579ebb64d0c9b"
+          },
+          "warnings": 1,
+          "object": {
+            "bytes": 1693852,
+            "sha256": "1aec7b95f187fe390cd32ae179e6bd265abe22e5d445eb12bcd9cb00598f19a5"
+          }
+        },
+        "g_client": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1758,
+            "sha256": "4fbca671fcb3e2232ce5cd81cabfe4394cc81082fe0844bb7a7b3c8ceba24ba4"
+          },
+          "dependencies": {
+            "bytes": 5315,
+            "sha256": "5587f35c72b036bf440d72d9b5bcdad34785a1de7bccb6bb2795f92c96ea6766"
+          },
+          "external": {
+            "bytes": 5551,
+            "sha256": "38e43fa725089622b7e4ff161a24501635f07a661ea62aad265aa1a9c1c44193"
+          },
+          "warnings": 0,
+          "object": {
+            "bytes": 386695,
+            "sha256": "a68c4128faa034c28337822b6e029241318507503b2f0633853aa62f59a5d311"
+          }
+        },
+        "g_main": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1754,
+            "sha256": "d6aba819fb63741b11a8f94ab6e91b9a608ac759d736b3e482ceb8475caa7704"
+          },
+          "dependencies": {
+            "bytes": 6534,
+            "sha256": "9fc4426ff5faa92e53adffe9240bec6016f1dad1fcde0d1378f9685e088f04f6"
+          },
+          "external": {
+            "bytes": 19949,
+            "sha256": "bcf5059aa0ac86e9c466a7c3272eae80d7c93130bc9d772a646e5a6a84bc1064"
+          },
+          "warnings": 1,
+          "object": {
+            "bytes": 476574,
+            "sha256": "89410a66773faf0bd37dec85d4308b35a7106d5a732a3950d3151e6e643fc13e"
+          }
+        }
+      },
+      "tests": {
+        "GAME": "PASS configured GAME ABI=86 paired location request=64 result=112 point=28 calls=0",
+        "PAIR": "GAME=86 CGAME=61 player=1568 usercmd=40 bad_sizes=8 syscalls=0",
+        "OBSERVER": "GAME=86 CGAME=61 player=1568 usercmd=40 bad_sizes=8 syscalls=0"
+      },
+      "compiler": {
+        "bytes": 1228,
+        "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+      }
+    },
+    "log": {
+      "bytes": 1888358,
+      "sha256": "24156b428bc18e81aede54844db5fd5f15b46aaa23a4467a3d93692f08adb6b8"
+    },
+    "launch": {
+      "supervisor": 0,
+      "timeline": 0,
+      "child": 0,
+      "reaped": true,
+      "status": "executed"
+    },
+    "boundary": [
+      "[GSC R77] frame failed: line 230: actor look host refused or changed request: shoot: physical discharge stage 5 refused [animscripts/combat::ShootVolley/135] [animscripts/exposedcombat::GeneralExposedCombat/6297]"
+    ],
+    "landed": true,
+    "input_exits": [
+      0,
+      0,
+      1
+    ],
+    "observations": [
+      "[Campaign] late owners=536 dynamic=3 links=5655 traces=16965 blocked=20 tick=1150",
+      "[OPT_LOAD] scope=gsc_actor_start map=pathfinder stage=entity_hooks ms=7839",
+      "[OPT_LOAD] scope=gsc_actor_start map=pathfinder stage=placed_aitype_init ms=70",
+      "[OPT_LOAD] scope=gsc_actor_start map=pathfinder stage=postcohort ms=31060",
+      "[OPT_LOAD] scope=gsc_actor_start map=pathfinder stage=actor_finalize ms=2",
+      "[OPT_LOAD] scope=gsc_actor_start map=pathfinder total_ms=38971",
+      "[OPT_LOAD] scope=gsc_client_start map=pathfinder stage=scene_setup ms=45",
+      "[OPT_LOAD] scope=gsc_client_start map=pathfinder stage=prepared_items ms=6",
+      "[OPT_LOAD] scope=gsc_client_start map=pathfinder stage=session_start ms=52872",
+      "[OPT_LOAD] scope=gsc_client_start map=pathfinder stage=startup_finalize ms=0",
+      "[map path command] owner=178 tick=79500 method=2 node=1611 stage=3 applied=1",
+      "[map path command] owner=178 tick=79500 method=2 node=1610 stage=3 applied=1",
+      "[map path command] owner=178 tick=79500 method=2 node=1614 stage=3 applied=1",
+      "[map path command] owner=178 tick=79500 method=2 node=13 stage=3 applied=1",
+      "[map path command] owner=178 tick=79500 method=6 node=1618 stage=3 applied=1",
+      "[map path command] owner=178 tick=79500 method=6 node=1622 stage=3 applied=1",
+      "[map path command] owner=178 tick=79500 method=14 node=13 stage=3 applied=1",
+      "[map path command] owner=178 tick=79500 method=14 node=39 stage=3 applied=1",
+      "[map path command] owner=178 tick=79500 method=2 node=1612 stage=3 applied=1",
+      "[map path command] owner=178 tick=79500 method=2 node=1613 stage=3 applied=1",
+      "[map path command] owner=178 tick=79500 method=2 node=1611 stage=3 applied=1",
+      "[map path command] owner=178 tick=79500 method=2 node=1610 stage=3 applied=1",
+      "[map path command] owner=178 tick=79600 method=2 node=13 stage=3 applied=1",
+      "[map path command] owner=178 tick=79600 method=14 node=13 stage=3 applied=1",
+      "[map path command] owner=178 tick=79600 method=12 node=73 stage=3 applied=1",
+      "[map path command] owner=178 tick=80750 method=6 node=1622 stage=3 applied=1",
+      "[map path command] owner=178 tick=80750 method=14 node=14 stage=3 applied=1",
+      "[map path command] owner=178 tick=80950 method=6 node=14 stage=3 applied=1",
+      "[GSC R77] frame failed: line 230: actor look host refused or changed request: shoot: physical discharge stage 5 refused [animscripts/combat::ShootVolley/135] [animscripts/exposedcombat::GeneralExposedCombat/6297]",
+      "ERROR: CoD script record lost its current owner"
+    ]
+  },
+  "route118": {
+    "build": {
+      "parent": "e32c2d017825f1b2ea5f08efdf0b3ee8f3e1ab2c",
+      "src_tree": "a6fa01e39a7ca9a5a2ca949eff83f3603cd034f3",
+      "lane": "game",
+      "abi": [
+        86,
+        61
+      ],
+      "modules": {
+        "game": {
+          "result": {
+            "bytes": 4825088,
+            "sha256": "6b3ad81bfe64208b21021ecd4a4df0e8c6fb1220f6b8177c90ac625c9ada7db1"
+          },
+          "profile": {
+            "bytes": 55562,
+            "sha256": "35c8de7d75ce4e9d948fd41186d2de175f62ac585390ba12ea781821a045c232"
+          },
+          "retained": 52,
+          "objects": {
+            "bytes": 6621,
+            "sha256": "fb62cfb0b4b01c066fe828678fb6c613227884f29acbe1b650d2bb4079e18a92"
+          }
+        },
+        "server": {
+          "result": {
+            "bytes": 2093568,
+            "sha256": "4dbf9044f33c6dbdc5d5417a5a850e2f1dd4abb30ae9079b0f8860f1b6049667"
+          },
+          "profile": {
+            "bytes": 55562,
+            "sha256": "35c8de7d75ce4e9d948fd41186d2de175f62ac585390ba12ea781821a045c232"
+          },
+          "retained": 61,
+          "objects": {
+            "bytes": 6941,
+            "sha256": "f99831a3440f0fbdc90fb02f8d3a1b35d938f3873bb108e64aa43f45dc9abdc9"
+          }
+        },
+        "client": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "component": {
+            "cg_event": {
+              "compiler": {
+                "bytes": 1228,
+                "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+              },
+              "command": {
+                "bytes": 1462,
+                "sha256": "260db2d0bba3bd40ec53d608dc6814c0a56deee8112a31372d6cbd0d669f6117"
+              },
+              "dependencies": {
+                "bytes": 5480,
+                "sha256": "e1507c8d426c5dfa5d832312508d29b871a4a37ec38870fe2d1adfb45584c3a2"
+              },
+              "external": {
+                "bytes": 8773,
+                "sha256": "692d2f66dae446e114a0b94903cf2fb604955f5add07b1f111a786eeff1807d7"
+              },
+              "warnings": 0,
+              "object": {
+                "bytes": 167940,
+                "sha256": "3eecee5d4131102610801b0f7365cf37772c3b331b36ccc3ee5980a2628e5c98"
+              }
+            },
+            "cg_servercmds": {
+              "compiler": {
+                "bytes": 1228,
+                "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+              },
+              "command": {
+                "bytes": 1492,
+                "sha256": "bcdc58f31c0664567e2aa2c2d8d6a2b71522e471b3282fd6c3af3ba7655ec5c9"
+              },
+              "dependencies": {
+                "bytes": 8659,
+                "sha256": "c5c92638018ce2f865b02f7545b79803a820aa676795b773b0f5cabc16e94f6b"
+              },
+              "external": {
+                "bytes": 8773,
+                "sha256": "692d2f66dae446e114a0b94903cf2fb604955f5add07b1f111a786eeff1807d7"
+              },
+              "warnings": 1,
+              "object": {
+                "bytes": 249081,
+                "sha256": "600a7d911546d7b895f27ecb2513efea4e66cddd7cc90addde1b708e426eab28"
+              }
+            },
+            "cg_ents": {
+              "compiler": {
+                "bytes": 1228,
+                "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+              },
+              "command": {
+                "bytes": 1456,
+                "sha256": "0c43d1d90c1d6ea8360551289d63b40622adcf86b33ba283b12fe9b70b2eb508"
+              },
+              "dependencies": {
+                "bytes": 12816,
+                "sha256": "7183bab4982e9402b8a1e9cedb2e5e43eb31fdae5889d06e8a8064ff0b644394"
+              },
+              "external": {
+                "bytes": 19949,
+                "sha256": "bcf5059aa0ac86e9c466a7c3272eae80d7c93130bc9d772a646e5a6a84bc1064"
+              },
+              "warnings": 0,
+              "object": {
+                "bytes": 465363,
+                "sha256": "e48f9ce370ca0b6f053501dd10d440ad002924dc5e033404a8fba056a4695075"
+              }
+            }
+          },
+          "profile": {
+            "bytes": 55562,
+            "sha256": "35c8de7d75ce4e9d948fd41186d2de175f62ac585390ba12ea781821a045c232"
+          },
+          "objects": {
+            "bytes": 3604,
+            "sha256": "748f936e5ff90a8cdb8be340aaa0b7ecd402eccc84fa51894bcce7d0814e6788"
+          },
+          "retained": 30,
+          "reused": {
+            "bytes": 3276,
+            "sha256": "1b443e1a024d03444cb2f34343bd6028ea1b27b5f723dbe968dba51c4d5afe7c"
+          },
+          "result": {
+            "bytes": 1250304,
+            "sha256": "860010e2fb72ace993336535dd724763aa3a6b9182635db591f848b05ba279bf"
+          },
+          "parent": "f821e59c940c5106f4e3e853f0d4b0bdfb7b41b8"
+        }
+      },
+      "component": {
+        "g_cod1_entity_host": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1796,
+            "sha256": "1ae623b178c8bbc1608f193f274a2433e0f72a89afaa531dd257ec3c61a01abb"
+          },
+          "dependencies": {
+            "bytes": 63015,
+            "sha256": "e21a57d93c20a08558c4073b6ebfc4136cbfb7cd16d210289f420b0811fd2c3a"
+          },
+          "external": {
+            "bytes": 23171,
+            "sha256": "c4949d76e8a00ebb9bba933c553c1e0a83d6ab6f6cca674a8f1e59de80915cb7"
+          },
+          "warnings": 2078,
+          "object": {
+            "bytes": 6586491,
+            "sha256": "112032625c466e76a8f6889bd1a3831abee9d2fcf7a2437be400d6f5c7da0017"
+          }
+        },
+        "g_cod1_gsc_test": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1790,
+            "sha256": "3fabfaa783649576d052166bdecb1eb395bec016e56c0eff25a8ce8d1c64c637"
+          },
+          "dependencies": {
+            "bytes": 37014,
+            "sha256": "4787945c72e7f7fffbd9e53cc86216d560427718b118a1580b2960e9691b04b0"
+          },
+          "external": {
+            "bytes": 23171,
+            "sha256": "c4949d76e8a00ebb9bba933c553c1e0a83d6ab6f6cca674a8f1e59de80915cb7"
+          },
+          "warnings": 1,
+          "object": {
+            "bytes": 2863823,
+            "sha256": "08f97487f9e6c454d1591ba2404883d7ccd10e4a0eab5a573004fc1e3bbbf47f"
+          }
+        },
+        "gsc_fixture": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1782,
+            "sha256": "71429b7e7affa9f9e75bf0bd0ba1369db0843fb3244448675aa7fb95c602c33d"
+          },
+          "dependencies": {
+            "bytes": 34852,
+            "sha256": "67515c3cddef826ecdb6465d2b995c11b29e47f0df4aec248065c1682a71a8f4"
+          },
+          "external": {
+            "bytes": 8245,
+            "sha256": "f0867ae4884eb1b03358948e2ed5bea3f9b7bc18d2436d1e2e90be4e013e5f88"
+          },
+          "warnings": 1,
+          "object": {
+            "bytes": 4208753,
+            "sha256": "433cd6234f0447497dd88f0de02089911306b953638ff320c274d5354c32f57f"
+          }
+        },
+        "gsc_session": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1782,
+            "sha256": "f7887e00c4cf08fe01f57ad01e7c0ac9f5717eb4b484a6ecc6f2dfb17e4865ea"
+          },
+          "dependencies": {
+            "bytes": 18041,
+            "sha256": "a035873eda53b7febaf4f700dac23ab17263b25393409aa0991005736d361e99"
+          },
+          "external": {
+            "bytes": 4467,
+            "sha256": "6d6afaf9d72e2dd67cf31b53651f2fe8a4e50e3722e4304a8660d54ba90feeb0"
+          },
+          "warnings": 3,
+          "object": {
+            "bytes": 1777358,
+            "sha256": "1cce36dea91ad259c38d5324ba3f72cb78eaba0a64391720ad2f6f26f9a6e080"
+          }
+        },
+        "g_active": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1752,
+            "sha256": "711195e54840afdef4d475a013a6e2d9dbdd1148eecce77291112a2e1d0ed70d"
+          },
+          "dependencies": {
+            "bytes": 3667,
+            "sha256": "089edd2cfeccf6284deac93cb5a4fe2e3c6d9a243358016e9fa30d06fce9a9d1"
+          },
+          "external": {
+            "bytes": 5551,
+            "sha256": "38e43fa725089622b7e4ff161a24501635f07a661ea62aad265aa1a9c1c44193"
+          },
+          "warnings": 0,
+          "object": {
+            "bytes": 259504,
+            "sha256": "f8eb81976ffc4c94d754ca00021a8ac9410793d4b48081f7f5a563445f072b95"
+          }
+        },
+        "g_spawn": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1776,
+            "sha256": "0925fc337b8568bf81f51db1225d0fb674b13bff636e5dbf1e0aca596cb3fb40"
+          },
+          "dependencies": {
+            "bytes": 17633,
+            "sha256": "087083aa489264c70ffe37cd6251ae7defece53e621ded2618b8180af0c6dd7d"
+          },
+          "external": {
+            "bytes": 8945,
+            "sha256": "3064388520f1d1aabf8a63702ed0e315232a597b58d6e30e8be579ebb64d0c9b"
+          },
+          "warnings": 1,
+          "object": {
+            "bytes": 1693852,
+            "sha256": "1aec7b95f187fe390cd32ae179e6bd265abe22e5d445eb12bcd9cb00598f19a5"
+          }
+        },
+        "g_client": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1758,
+            "sha256": "4fbca671fcb3e2232ce5cd81cabfe4394cc81082fe0844bb7a7b3c8ceba24ba4"
+          },
+          "dependencies": {
+            "bytes": 5315,
+            "sha256": "5587f35c72b036bf440d72d9b5bcdad34785a1de7bccb6bb2795f92c96ea6766"
+          },
+          "external": {
+            "bytes": 5551,
+            "sha256": "38e43fa725089622b7e4ff161a24501635f07a661ea62aad265aa1a9c1c44193"
+          },
+          "warnings": 0,
+          "object": {
+            "bytes": 386695,
+            "sha256": "a68c4128faa034c28337822b6e029241318507503b2f0633853aa62f59a5d311"
+          }
+        },
+        "g_main": {
+          "compiler": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          },
+          "command": {
+            "bytes": 1754,
+            "sha256": "d6aba819fb63741b11a8f94ab6e91b9a608ac759d736b3e482ceb8475caa7704"
+          },
+          "dependencies": {
+            "bytes": 6534,
+            "sha256": "9fc4426ff5faa92e53adffe9240bec6016f1dad1fcde0d1378f9685e088f04f6"
+          },
+          "external": {
+            "bytes": 19949,
+            "sha256": "bcf5059aa0ac86e9c466a7c3272eae80d7c93130bc9d772a646e5a6a84bc1064"
+          },
+          "warnings": 1,
+          "object": {
+            "bytes": 476574,
+            "sha256": "89410a66773faf0bd37dec85d4308b35a7106d5a732a3950d3151e6e643fc13e"
+          }
+        }
+      },
+      "tests": {
+        "GAME": "PASS configured GAME ABI=86 paired location request=64 result=112 point=28 calls=0",
+        "PAIR": "GAME=86 CGAME=61 player=1568 usercmd=40 bad_sizes=8 syscalls=0",
+        "OBSERVER": "GAME=86 CGAME=61 player=1568 usercmd=40 bad_sizes=8 syscalls=0"
+      },
+      "compiler": {
+        "bytes": 1228,
+        "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+      }
+    },
+    "log": {
+      "bytes": 1958910,
+      "sha256": "5f14cd509e0d9485474231ee234a3793a6eae0d850e572cc6e76b927f2d6a7ba"
+    },
+    "launch": {
+      "supervisor": 0,
+      "timeline": 0,
+      "child": 0,
+      "reaped": true,
+      "status": "executed"
+    },
+    "boundary": [
+      "[GSC R77] frame failed: line 230: actor look host refused or changed request: shoot: physical discharge stage 5 refused [animscripts/combat::ShootVolley/135] [animscripts/exposedcombat::GeneralExposedCombat/6297]"
+    ],
+    "landed": true,
+    "input_exits": [
+      0,
+      0,
+      0
+    ],
+    "observations": [
+      "[Campaign] late owners=536 dynamic=3 links=5655 traces=16965 blocked=20 tick=1150",
+      "[OPT_LOAD] scope=gsc_actor_start map=pathfinder stage=entity_hooks ms=8319",
+      "[OPT_LOAD] scope=gsc_actor_start map=pathfinder stage=placed_aitype_init ms=83",
+      "[OPT_LOAD] scope=gsc_actor_start map=pathfinder stage=postcohort ms=35313",
+      "[OPT_LOAD] scope=gsc_actor_start map=pathfinder stage=actor_finalize ms=1",
+      "[OPT_LOAD] scope=gsc_actor_start map=pathfinder total_ms=43716",
+      "[OPT_LOAD] scope=gsc_client_start map=pathfinder stage=scene_setup ms=37",
+      "[OPT_LOAD] scope=gsc_client_start map=pathfinder stage=prepared_items ms=7",
+      "[OPT_LOAD] scope=gsc_client_start map=pathfinder stage=session_start ms=59724",
+      "[OPT_LOAD] scope=gsc_client_start map=pathfinder stage=startup_finalize ms=0",
+      "[map path command] owner=178 tick=82100 method=2 node=1611 stage=3 applied=1",
+      "[map path command] owner=178 tick=82100 method=2 node=1610 stage=3 applied=1",
+      "[map path command] owner=178 tick=82100 method=2 node=1614 stage=3 applied=1",
+      "[map path command] owner=178 tick=82100 method=2 node=13 stage=3 applied=1",
+      "[map path command] owner=178 tick=82100 method=6 node=1622 stage=3 applied=1",
+      "[map path command] owner=178 tick=82100 method=6 node=1618 stage=3 applied=1",
+      "[map path command] owner=178 tick=82100 method=14 node=13 stage=3 applied=1",
+      "[map path command] owner=178 tick=82100 method=14 node=39 stage=3 applied=1",
+      "[map path command] owner=178 tick=82100 method=2 node=1612 stage=3 applied=1",
+      "[map path command] owner=178 tick=82100 method=2 node=1613 stage=3 applied=1",
+      "[map path command] owner=178 tick=82100 method=2 node=1611 stage=3 applied=1",
+      "[map path command] owner=178 tick=82100 method=2 node=1610 stage=3 applied=1",
+      "[map path command] owner=178 tick=82200 method=2 node=13 stage=3 applied=1",
+      "[map path command] owner=178 tick=82200 method=14 node=13 stage=3 applied=1",
+      "[map path command] owner=178 tick=82200 method=12 node=73 stage=3 applied=1",
+      "[map path command] owner=178 tick=83250 method=6 node=1621 stage=3 applied=1",
+      "[map path command] owner=178 tick=83250 method=14 node=14 stage=3 applied=1",
+      "[map path command] owner=178 tick=83450 method=6 node=14 stage=3 applied=1",
+      "[GSC R77] frame failed: line 230: actor look host refused or changed request: shoot: physical discharge stage 5 refused [animscripts/combat::ShootVolley/135] [animscripts/exposedcombat::GeneralExposedCombat/6297]",
+      "ERROR: CoD script record lost its current owner"
+    ]
+  },
+  "detail": {
+    "timing": {
+      "route114b": {
+        "before": {
+          "game": {
+            "first": 9050,
+            "last": 23750,
+            "ticks": 295,
+            "mean_ms": 15.9292,
+            "max_ms": 45.2154
+          },
+          "gsc": {
+            "first": 9050,
+            "last": 23750,
+            "ticks": 295,
+            "mean_ms": 15.4057,
+            "max_ms": 44.4638
+          },
+          "actors": {
+            "first": 9200,
+            "last": 23900,
+            "ticks": 295,
+            "mean_ms": 11.7455,
+            "max_ms": 34.7669
+          },
+          "ready_after_launch_s": 96.264,
+          "click_after_launch_s": 86.926
+        },
+        "moving": {
+          "game": {
+            "first": 24800,
+            "last": 32000,
+            "ticks": 145,
+            "mean_ms": 28.5194,
+            "max_ms": 127.2267
+          },
+          "gsc": {
+            "first": 24800,
+            "last": 32000,
+            "ticks": 145,
+            "mean_ms": 28.2855,
+            "max_ms": 126.9458
+          },
+          "actors": {
+            "first": 24950,
+            "last": 32150,
+            "ticks": 145,
+            "mean_ms": 20.9055,
+            "max_ms": 77.1631
+          },
+          "ready_after_launch_s": 96.264,
+          "click_after_launch_s": 86.926
+        }
+      },
+      "route115": {
+        "before": {
+          "game": {
+            "first": 9050,
+            "last": 23750,
+            "ticks": 295,
+            "mean_ms": 16.5195,
+            "max_ms": 47.9604
+          },
+          "gsc": {
+            "first": 9050,
+            "last": 23750,
+            "ticks": 295,
+            "mean_ms": 15.9499,
+            "max_ms": 47.7085
+          },
+          "actors": {
+            "first": 9200,
+            "last": 23900,
+            "ticks": 295,
+            "mean_ms": 12.1147,
+            "max_ms": 29.6009
+          },
+          "ready_after_launch_s": 98.982,
+          "click_after_launch_s": 88.978
+        },
+        "moving": {
+          "game": {
+            "first": 24800,
+            "last": 32000,
+            "ticks": 145,
+            "mean_ms": 26.2508,
+            "max_ms": 54.3077
+          },
+          "gsc": {
+            "first": 24800,
+            "last": 32000,
+            "ticks": 145,
+            "mean_ms": 26.0124,
+            "max_ms": 54.0621
+          },
+          "actors": {
+            "first": 24950,
+            "last": 32150,
+            "ticks": 145,
+            "mean_ms": 19.1195,
+            "max_ms": 43.5031
+          },
+          "ready_after_launch_s": 98.982,
+          "click_after_launch_s": 88.978
+        }
+      },
+      "route116": {
+        "before": {
+          "game": {
+            "first": 9050,
+            "last": 23750,
+            "ticks": 295,
+            "mean_ms": 15.5541,
+            "max_ms": 57.281
+          },
+          "gsc": {
+            "first": 9050,
+            "last": 23750,
+            "ticks": 295,
+            "mean_ms": 15.0211,
+            "max_ms": 56.5754
+          },
+          "actors": {
+            "first": 9200,
+            "last": 23900,
+            "ticks": 295,
+            "mean_ms": 11.4367,
+            "max_ms": 27.8073
+          },
+          "ready_after_launch_s": 100.312,
+          "click_after_launch_s": 90.952
+        },
+        "moving": {
+          "game": {
+            "first": 24800,
+            "last": 32000,
+            "ticks": 145,
+            "mean_ms": 24.8407,
+            "max_ms": 70.0096
+          },
+          "gsc": {
+            "first": 24800,
+            "last": 32000,
+            "ticks": 145,
+            "mean_ms": 24.617,
+            "max_ms": 69.7513
+          },
+          "actors": {
+            "first": 24950,
+            "last": 32150,
+            "ticks": 145,
+            "mean_ms": 17.9735,
+            "max_ms": 35.8629
+          },
+          "ready_after_launch_s": 100.312,
+          "click_after_launch_s": 90.952
+        }
+      },
+      "route117": {
+        "before": {
+          "game": {
+            "first": 9050,
+            "last": 23750,
+            "ticks": 295,
+            "mean_ms": 15.5299,
+            "max_ms": 37.7533
+          },
+          "gsc": {
+            "first": 9050,
+            "last": 23750,
+            "ticks": 295,
+            "mean_ms": 14.9966,
+            "max_ms": 37.2281
+          },
+          "actors": {
+            "first": 9200,
+            "last": 23900,
+            "ticks": 295,
+            "mean_ms": 11.3983,
+            "max_ms": 22.5655
+          },
+          "ready_after_launch_s": 94.227,
+          "click_after_launch_s": 85.371
+        },
+        "moving": {
+          "game": {
+            "first": 24800,
+            "last": 32000,
+            "ticks": 145,
+            "mean_ms": 25.5655,
+            "max_ms": 53.6265
+          },
+          "gsc": {
+            "first": 24800,
+            "last": 32000,
+            "ticks": 145,
+            "mean_ms": 25.3282,
+            "max_ms": 53.3901
+          },
+          "actors": {
+            "first": 24950,
+            "last": 32150,
+            "ticks": 145,
+            "mean_ms": 18.5132,
+            "max_ms": 50.6628
+          },
+          "ready_after_launch_s": 94.227,
+          "click_after_launch_s": 85.371
+        }
+      },
+      "route117b": {
+        "before": {
+          "game": {
+            "first": 9050,
+            "last": 23750,
+            "ticks": 295,
+            "mean_ms": 16.0803,
+            "max_ms": 76.805
+          },
+          "gsc": {
+            "first": 9050,
+            "last": 23750,
+            "ticks": 295,
+            "mean_ms": 15.5766,
+            "max_ms": 76.2
+          },
+          "actors": {
+            "first": 9200,
+            "last": 23900,
+            "ticks": 295,
+            "mean_ms": 11.7211,
+            "max_ms": 33.8873
+          },
+          "ready_after_launch_s": 101.41,
+          "click_after_launch_s": 92.102
+        },
+        "moving": {
+          "game": {
+            "first": 24800,
+            "last": 32000,
+            "ticks": 145,
+            "mean_ms": 26.0031,
+            "max_ms": 53.0974
+          },
+          "gsc": {
+            "first": 24800,
+            "last": 32000,
+            "ticks": 145,
+            "mean_ms": 25.7692,
+            "max_ms": 52.898
+          },
+          "actors": {
+            "first": 24950,
+            "last": 32150,
+            "ticks": 145,
+            "mean_ms": 18.8897,
+            "max_ms": 37.8492
+          },
+          "ready_after_launch_s": 101.41,
+          "click_after_launch_s": 92.102
+        }
+      },
+      "route117c": {
+        "before": {
+          "game": {
+            "first": 9050,
+            "last": 23750,
+            "ticks": 295,
+            "mean_ms": 15.9238,
+            "max_ms": 40.6651
+          },
+          "gsc": {
+            "first": 9050,
+            "last": 23750,
+            "ticks": 295,
+            "mean_ms": 15.3888,
+            "max_ms": 39.7896
+          },
+          "actors": {
+            "first": 9200,
+            "last": 23900,
+            "ticks": 295,
+            "mean_ms": 11.7168,
+            "max_ms": 37.2382
+          },
+          "ready_after_launch_s": 96.197,
+          "click_after_launch_s": 87.407
+        },
+        "moving": {
+          "game": {
+            "first": 24800,
+            "last": 32000,
+            "ticks": 145,
+            "mean_ms": 24.7702,
+            "max_ms": 57.2635
+          },
+          "gsc": {
+            "first": 24800,
+            "last": 32000,
+            "ticks": 145,
+            "mean_ms": 24.5442,
+            "max_ms": 57.02
+          },
+          "actors": {
+            "first": 24950,
+            "last": 32150,
+            "ticks": 145,
+            "mean_ms": 17.881,
+            "max_ms": 39.5628
+          },
+          "ready_after_launch_s": 96.197,
+          "click_after_launch_s": 87.407
+        }
+      },
+      "route118": {
+        "before": {
+          "game": {
+            "first": 9050,
+            "last": 23750,
+            "ticks": 295,
+            "mean_ms": 16.8046,
+            "max_ms": 41.2101
+          },
+          "gsc": {
+            "first": 9050,
+            "last": 23750,
+            "ticks": 295,
+            "mean_ms": 16.249,
+            "max_ms": 40.6376
+          },
+          "actors": {
+            "first": 9200,
+            "last": 23900,
+            "ticks": 295,
+            "mean_ms": 12.3687,
+            "max_ms": 28.2191
+          },
+          "ready_after_launch_s": 105.602,
+          "click_after_launch_s": 95.724
+        },
+        "moving": {
+          "game": {
+            "first": 24800,
+            "last": 32000,
+            "ticks": 145,
+            "mean_ms": 26.8768,
+            "max_ms": 67.9726
+          },
+          "gsc": {
+            "first": 24800,
+            "last": 32000,
+            "ticks": 145,
+            "mean_ms": 26.6428,
+            "max_ms": 67.7272
+          },
+          "actors": {
+            "first": 24950,
+            "last": 32150,
+            "ticks": 145,
+            "mean_ms": 19.4457,
+            "max_ms": 40.1744
+          },
+          "ready_after_launch_s": 105.602,
+          "click_after_launch_s": 95.724
+        }
+      }
+    },
+    "tests": {
+      "live697change-asan.log": {
+        "bytes": 340,
+        "sha256": "3885d9a8bfdaa78c3dc2f4cfc14df9f1be9fca16f5491853092e8b461a1c3332"
+      },
+      "live697change-plain.log": {
+        "bytes": 340,
+        "sha256": "3885d9a8bfdaa78c3dc2f4cfc14df9f1be9fca16f5491853092e8b461a1c3332"
+      },
+      "live697changeStop-asan.log": {
+        "bytes": 704,
+        "sha256": "8a1929957c0aab99dd2e254edf97a13a9c64643454d0e3e5136e04dc79f47b3c"
+      },
+      "live697changeStop-plain.log": {
+        "bytes": 704,
+        "sha256": "8a1929957c0aab99dd2e254edf97a13a9c64643454d0e3e5136e04dc79f47b3c"
+      },
+      "live697check-asan.log": {
+        "bytes": 257,
+        "sha256": "587e4940169a64d8b708aac77506329b7c784e91b140a16d046a21583d6cd367"
+      },
+      "live697check-plain.log": {
+        "bytes": 257,
+        "sha256": "587e4940169a64d8b708aac77506329b7c784e91b140a16d046a21583d6cd367"
+      },
+      "live697face118-asan.log": {
+        "bytes": 162717,
+        "sha256": "d02925e33bb63333c8d15b2b8a048a5703e461de2aa5d09a836de30b4d7df649"
+      },
+      "live697face118-plain.log": {
+        "bytes": 162717,
+        "sha256": "d02925e33bb63333c8d15b2b8a048a5703e461de2aa5d09a836de30b4d7df649"
+      },
+      "live697nav-asan.log": {
+        "bytes": 143,
+        "sha256": "870afeb3742efff54613d79ed588cb5adb06419024ca12a54b762e0985ab9ce9"
+      },
+      "live697nav-plain.log": {
+        "bytes": 143,
+        "sha256": "870afeb3742efff54613d79ed588cb5adb06419024ca12a54b762e0985ab9ce9"
+      },
+      "live697node117-asan.log": {
+        "bytes": 100,
+        "sha256": "ec42e2f455f9e50226c3e557892b1d365f9414c753c0de8659014065a3cacb7a"
+      },
+      "live697node117-plain.log": {
+        "bytes": 100,
+        "sha256": "ec42e2f455f9e50226c3e557892b1d365f9414c753c0de8659014065a3cacb7a"
+      },
+      "live697pathcheck-asan.log": {
+        "bytes": 4232,
+        "sha256": "bceba57d1bf27781051c9e9d740c00b7f3b29efe55e7245a0c39539bcac39edd"
+      },
+      "live697pathcheck-plain.log": {
+        "bytes": 4232,
+        "sha256": "bceba57d1bf27781051c9e9d740c00b7f3b29efe55e7245a0c39539bcac39edd"
+      },
+      "live697peer118-asan.log": {
+        "bytes": 80,
+        "sha256": "14679f2d758f4a434e554fbd85d7e4d8b791fb60eb9c2f492135468fdd574f08"
+      },
+      "live697peer118-plain.log": {
+        "bytes": 80,
+        "sha256": "14679f2d758f4a434e554fbd85d7e4d8b791fb60eb9c2f492135468fdd574f08"
+      },
+      "live697stop118-asan.log": {
+        "bytes": 704,
+        "sha256": "8a1929957c0aab99dd2e254edf97a13a9c64643454d0e3e5136e04dc79f47b3c"
+      },
+      "live697stop118-plain.log": {
+        "bytes": 704,
+        "sha256": "8a1929957c0aab99dd2e254edf97a13a9c64643454d0e3e5136e04dc79f47b3c"
+      },
+      "live697travel118-asan.log": {
+        "bytes": 4232,
+        "sha256": "bceba57d1bf27781051c9e9d740c00b7f3b29efe55e7245a0c39539bcac39edd"
+      },
+      "live697travel118-plain.log": {
+        "bytes": 4232,
+        "sha256": "bceba57d1bf27781051c9e9d740c00b7f3b29efe55e7245a0c39539bcac39edd"
+      },
+      "trial697cover115-asan.log": {
+        "bytes": 257,
+        "sha256": "587e4940169a64d8b708aac77506329b7c784e91b140a16d046a21583d6cd367"
+      },
+      "trial697cover115-plain.log": {
+        "bytes": 257,
+        "sha256": "587e4940169a64d8b708aac77506329b7c784e91b140a16d046a21583d6cd367"
+      },
+      "trial697cover116-asan.log": {
+        "bytes": 340,
+        "sha256": "3885d9a8bfdaa78c3dc2f4cfc14df9f1be9fca16f5491853092e8b461a1c3332"
+      },
+      "trial697cover116-plain.log": {
+        "bytes": 340,
+        "sha256": "3885d9a8bfdaa78c3dc2f4cfc14df9f1be9fca16f5491853092e8b461a1c3332"
+      },
+      "trial697nav114-asan.log": {
+        "bytes": 143,
+        "sha256": "870afeb3742efff54613d79ed588cb5adb06419024ca12a54b762e0985ab9ce9"
+      },
+      "trial697nav114-plain.log": {
+        "bytes": 143,
+        "sha256": "870afeb3742efff54613d79ed588cb5adb06419024ca12a54b762e0985ab9ce9"
+      },
+      "trial697node117-plain.log": {
+        "bytes": 1188,
+        "sha256": "e049ce32988d4ecdf0ea33454de0fab1694ec01db0804a0a5e64a337a943aba0"
+      },
+      "trial697node117a-asan.log": {
+        "bytes": 297,
+        "sha256": "9d282291fb75f705585e3a03fcaa2469804f4069288b2bc8ac2f48eb365a0e2e"
+      },
+      "trial697node117a-plain.log": {
+        "bytes": 297,
+        "sha256": "9d282291fb75f705585e3a03fcaa2469804f4069288b2bc8ac2f48eb365a0e2e"
+      },
+      "trial697peer118-asan.log": {
+        "bytes": 80,
+        "sha256": "14679f2d758f4a434e554fbd85d7e4d8b791fb60eb9c2f492135468fdd574f08"
+      },
+      "trial697peer118-plain.log": {
+        "bytes": 80,
+        "sha256": "14679f2d758f4a434e554fbd85d7e4d8b791fb60eb9c2f492135468fdd574f08"
+      },
+      "trial697peerRef118.log": {
+        "bytes": 38,
+        "sha256": "1be3b9b344d53ce46d22029e1588172e1e15a55a0bc99a70e07345fe529e955c"
+      },
+      "trial697peerRef118a.log": {
+        "bytes": 398,
+        "sha256": "fb3e4e3b14f816352fb9eebfea571d51092c0fab3259e1b0605b8f1956bf9ed9"
+      },
+      "trial697timeRef115.log": {
+        "bytes": 78,
+        "sha256": "32f2f40f15647a76c09e4dd525181af169a4cb9177fcc518c0e663319279e5dc"
+      },
+      "peer118rel.log": {
+        "bytes": 54,
+        "sha256": "9a849946e9531964776c8bf5070601fba70ee4d28cc03f97126de6e919515794"
+      },
+      "peer118asan.log": {
+        "bytes": 54,
+        "sha256": "9a849946e9531964776c8bf5070601fba70ee4d28cc03f97126de6e919515794"
+      }
+    },
+    "observations": {
+      "route114b": [
+        "[voice/body] owner=178 generation=1 tick=61150 voice=32 body=step_run_dirt",
+        "[combat claim] owner=178 tick=66650 node=153 queued=1 path=6",
+        "[cover held] owner=178 tick=69150 stage=3 node=153 action=100 path=5 at=270.21 811.69 2.93 goal=332.00 424.00 0.12",
+        "[campaign health] owner=0 hp=600 max=600 stat=600 can=1 skill=1",
+        "[417 prone] owner=178 tick=24750 method=5 start=0 duration=0 fit=0 terrain=0,0,0 traces=0",
+        "[map motion] groundEntChanged owner=178 tick=25400 awakened=0",
+        "[map motion] groundEntChanged owner=178 tick=25450 awakened=0",
+        "[sound completion] owner=546 tick=9650 seq=2 event=sounddone woken=1",
+        "[map path command] owner=178 tick=34350 method=6 node=1621 stage=3 applied=1",
+        "[map path command] owner=178 tick=34350 method=6 node=1622 stage=3 applied=1",
+        "[combat interrupt] owner=178 tick=34450 stage=6 action=2 path=0/0 remaining=0 ok=1",
+        "[combat hidden] owner=178 tick=34550 action=200 reached=1 next=37349 stamp=34550 path=0",
+        "[map arrival] owner=178 tick=29100 count=4 range=1 radius=512.000 yaw=5.47 want=90.00 notify=1",
+        "[map interest] owner=178 tick=33700 target=0 nodes=96/-1 selected=-1 yaw=12.508",
+        "[map interest] owner=178 tick=33750 target=0 nodes=96/-1 selected=-1 yaw=12.508",
+        "[map interest] owner=178 tick=33800 target=0 nodes=96/-1 selected=-1 yaw=12.508",
+        "[map interest] owner=178 tick=33850 target=0 nodes=96/-1 selected=-1 yaw=12.508",
+        "[map interest] owner=178 tick=33900 target=0 nodes=96/-1 selected=-1 yaw=12.508",
+        "[map interest] owner=178 tick=33950 target=0 nodes=96/-1 selected=-1 yaw=12.508",
+        "[map interest] owner=178 tick=34000 target=0 nodes=96/-1 selected=-1 yaw=12.508",
+        "[map interest] owner=178 tick=34050 target=0 nodes=96/-1 selected=-1 yaw=12.508",
+        "[map interest] owner=178 tick=34100 target=0 nodes=96/-1 selected=-1 yaw=12.508",
+        "[map goal] owner=178 tick=34700 node=1006 goal=3 changed=1 path=0 xyz=403.0 562.0 3.8 yaw=195.0",
+        "[actor shoot] owner=178 tick=35700 weapon=kar98k damage=125 end=1022",
+        "[actor shoot] owner=178 tick=37600 weapon=kar98k damage=0 end=1022",
+        "[map arrival] owner=178 tick=40250 count=1 range=1 radius=512.000 yaw=175.80 want=195.00 notify=1",
+        "[map arrival] owner=178 tick=40750 count=0 range=0 radius=512.000 yaw=175.72 want=195.00 notify=0",
+        "[map arrival] owner=178 tick=41650 count=2 range=1 radius=512.000 yaw=176.01 want=195.00 notify=1",
+        "[actor shoot] owner=178 tick=42850 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=44550 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=46200 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=48850 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=50500 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=52150 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=53900 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=55650 weapon=kar98k damage=0 end=1022",
+        "[combat hidden] owner=178 tick=34600 action=202 reached=1 next=37349 stamp=34600 path=0",
+        "[combat reacquire] owner=178 tick=34600 sight=0.000000 fire=0 path=0",
+        "[combat side] owner=178 tick=34600 action=202 draw=0 checks=2 routes=0 next=203 stage=4 ok=1",
+        "[combat hidden] owner=178 tick=34650 action=203 reached=1 next=37349 stamp=34650 path=0",
+        "[combat reacquire] owner=178 tick=34650 sight=0.000000 fire=0 path=0",
+        "[combat side] owner=178 tick=34650 action=203 draw=0 checks=1 routes=1 next=211 stage=4 ok=1",
+        "[combat hidden] owner=178 tick=34700 action=211 reached=0 next=37349 stamp=34700 path=0",
+        "[combat reacquire] owner=178 tick=34700 sight=0.000000 fire=0 path=0",
+        "[cover travel] owner=178 tick=68950 node=153 action=100 path=5 source=2",
+        "[cover travel] owner=178 tick=69000 node=153 action=100 path=5 source=2",
+        "[cover travel] owner=178 tick=69050 node=153 action=100 path=5 source=2",
+        "[cover travel] owner=178 tick=69100 node=153 action=100 path=5 source=2",
+        "[map path command] owner=178 tick=34600 method=6 node=1622 stage=3 applied=1",
+        "[map path command] owner=178 tick=66200 method=6 node=1622 stage=3 applied=1",
+        "[map path command] owner=178 tick=66650 method=6 node=1619 stage=3 applied=1",
+        "[417 prone] owner=178 tick=66650 method=5 start=0 duration=0 fit=0 terrain=0,0,0 traces=0",
+        "[379 source tag] owner=178 tick=66650 tag=tag_flash source_clock=1 xyz=180.843597 1044.380005 62.357777",
+        "[map arrival] owner=178 tick=66900 count=6 range=0 radius=512.000 yaw=127.21 want=195.00 notify=0",
+        "[map arrival] owner=178 tick=67650 count=6 range=1 radius=512.000 yaw=298.82 want=195.00 notify=1",
+        "[map route] rejected owner=178 tick=69150 stage=11 enemyKnown=1 enemy=1/0 hit=2047 contact=0 path=5",
+        "[Campaign] map Actor controller refused: ",
+        "ERROR: CoD script record lost its current owner"
+      ],
+      "route115": [
+        "[campaign health] owner=0 hp=600 max=600 stat=600 can=1 skill=1",
+        "[417 prone] owner=178 tick=24750 method=5 start=0 duration=0 fit=0 terrain=0,0,0 traces=0",
+        "[map motion] groundEntChanged owner=178 tick=25400 awakened=0",
+        "[map motion] groundEntChanged owner=178 tick=25450 awakened=0",
+        "[sound completion] owner=546 tick=9650 seq=2 event=sounddone woken=1",
+        "[map path command] owner=178 tick=35150 method=6 node=1622 stage=3 applied=1",
+        "[map path command] owner=178 tick=35550 method=6 node=1622 stage=3 applied=1",
+        "[map path command] owner=178 tick=35550 method=6 node=1620 stage=3 applied=1",
+        "[wall route] owner=178 tick=38000 count=4/4 nearest=96 fallback=0 same=1 at=741.777 1005.398 3.182",
+        "[map arrival] owner=178 tick=28500 count=4 range=1 radius=512.000 yaw=5.92 want=90.00 notify=1",
+        "[map interest] owner=178 tick=32650 target=0 nodes=96/-1 selected=-1 yaw=12.508",
+        "[map interest] owner=178 tick=32700 target=0 nodes=96/-1 selected=-1 yaw=12.508",
+        "[map interest] owner=178 tick=32750 target=0 nodes=96/-1 selected=-1 yaw=12.508",
+        "[map interest] owner=178 tick=32800 target=0 nodes=96/-1 selected=-1 yaw=12.508",
+        "[map interest] owner=178 tick=32850 target=0 nodes=96/-1 selected=-1 yaw=12.508",
+        "[map interest] owner=178 tick=32900 target=0 nodes=96/-1 selected=-1 yaw=12.508",
+        "[map interest] owner=178 tick=32950 target=0 nodes=96/-1 selected=-1 yaw=12.508",
+        "[map interest] owner=178 tick=33000 target=0 nodes=96/-1 selected=-1 yaw=12.508",
+        "[map interest] owner=178 tick=33050 target=0 nodes=96/-1 selected=-1 yaw=12.508",
+        "[map goal] owner=178 tick=34700 node=1006 goal=3 changed=1 path=0 xyz=403.0 562.0 3.8 yaw=195.0",
+        "[actor shoot] owner=178 tick=35800 weapon=kar98k damage=125 end=1022",
+        "[map arrival] owner=178 tick=38250 count=1 range=1 radius=512.000 yaw=175.65 want=195.00 notify=1",
+        "[map arrival] owner=178 tick=38850 count=0 range=0 radius=512.000 yaw=175.64 want=195.00 notify=0",
+        "[map arrival] owner=178 tick=38950 count=0 range=1 radius=512.000 yaw=175.74 want=195.00 notify=1",
+        "[actor shoot] owner=178 tick=40950 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=42600 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=44450 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=46250 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=48900 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=50650 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=52250 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=54000 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=59400 weapon=kar98k damage=0 end=1022",
+        "[interrupt scope] owner=178 tick=39550 combat=1 current=0/2 planned=0/2 queue=0 action=200 path=0 cat=4 source=5",
+        "[interrupt scope] owner=178 tick=41200 combat=1 current=0/2 planned=0/2 queue=0 action=200 path=0 cat=4 source=5",
+        "[interrupt scope] owner=178 tick=41300 combat=1 current=0/2 planned=0/2 queue=0 action=200 path=0 cat=4 source=5",
+        "[interrupt scope] owner=178 tick=42850 combat=1 current=0/2 planned=0/2 queue=0 action=200 path=0 cat=4 source=5",
+        "[interrupt scope] owner=178 tick=42950 combat=1 current=0/2 planned=0/2 queue=0 action=200 path=0 cat=4 source=5",
+        "[interrupt scope] owner=178 tick=44700 combat=1 current=0/2 planned=0/2 queue=0 action=200 path=0 cat=4 source=5",
+        "[interrupt scope] owner=178 tick=44800 combat=1 current=0/2 planned=0/2 queue=0 action=200 path=0 cat=4 source=5",
+        "[interrupt scope] owner=178 tick=46500 combat=1 current=0/2 planned=0/2 queue=0 action=200 path=0 cat=4 source=5",
+        "[interrupt scope] owner=178 tick=84600 combat=1 current=0/2 planned=0/2 queue=0 action=200 path=0 cat=4 source=5",
+        "[interrupt scope] owner=178 tick=84700 combat=1 current=0/2 planned=0/2 queue=0 action=200 path=0 cat=4 source=5",
+        "[interrupt scope] owner=178 tick=86350 combat=1 current=0/2 planned=0/2 queue=0 action=200 path=0 cat=4 source=5",
+        "[interrupt scope] owner=178 tick=86450 combat=1 current=0/2 planned=0/2 queue=0 action=200 path=0 cat=4 source=5",
+        "[map path command] owner=178 tick=86350 method=6 node=1622 stage=3 applied=1",
+        "[map path command] owner=178 tick=87500 method=6 node=1621 stage=3 applied=1",
+        "[combat interrupt] owner=178 tick=86450 stage=6 action=2 path=0/0 remaining=0 ok=1",
+        "[map look step] owner=178 tick=87450 yaw=0.000 cmd=0 weights=1.0000 0.0000 0.0000",
+        "[map look step] owner=178 tick=87500 yaw=0.000 cmd=0 weights=1.0000 0.0000 0.0000",
+        "[map look step] owner=178 tick=87550 yaw=0.000 cmd=0 weights=1.0000 0.0000 0.0000",
+        "[map look step] owner=178 tick=87600 yaw=0.000 cmd=0 weights=1.0000 0.0000 0.0000",
+        "[map look step] owner=178 tick=87650 yaw=0.000 cmd=0 weights=1.0000 0.0000 0.0000",
+        "[379 source tag] owner=178 tick=87700 tag=tag_flash source_clock=1 xyz=549.783386 954.061340 45.939774",
+        "[GSC R77] frame failed: line 230: actor look host refused or changed request: shoot: physical discharge stage 5 refused [animscripts/combat::ShootVolley/135] [animscripts/exposedcombat::GeneralExposedCombat/6304]",
+        "ERROR: CoD script record lost its current owner"
+      ],
+      "route116": [
+        "[combat claim] owner=178 tick=62050 node=153 queued=1 path=6",
+        "[cover recheck] owner=178 tick=64550 node=153 root=6 count=6",
+        "[cover recheck] owner=178 tick=67050 node=153 root=6 count=3",
+        "[campaign health] owner=0 hp=600 max=600 stat=600 can=1 skill=1",
+        "[417 prone] owner=178 tick=24750 method=5 start=0 duration=0 fit=0 terrain=0,0,0 traces=0",
+        "[map motion] groundEntChanged owner=178 tick=25400 awakened=0",
+        "[map motion] groundEntChanged owner=178 tick=25450 awakened=0",
+        "[sound completion] owner=546 tick=9650 seq=2 event=sounddone woken=1",
+        "[map path command] owner=178 tick=34200 method=6 node=1618 stage=3 applied=1",
+        "[map path command] owner=178 tick=34200 method=6 node=1622 stage=3 applied=1",
+        "[interrupt scope] owner=178 tick=34300 combat=1 current=0/2 planned=0/2 queue=0 action=200 path=0 cat=4 source=5",
+        "[combat interrupt] owner=178 tick=34300 stage=6 action=2 path=0/0 remaining=0 ok=1",
+        "[map arrival] owner=178 tick=29000 count=4 range=1 radius=512.000 yaw=5.30 want=90.00 notify=1",
+        "[map interest] owner=178 tick=33550 target=0 nodes=96/-1 selected=-1 yaw=11.591",
+        "[map interest] owner=178 tick=33600 target=0 nodes=96/-1 selected=-1 yaw=11.591",
+        "[map interest] owner=178 tick=33650 target=0 nodes=96/-1 selected=-1 yaw=11.591",
+        "[map interest] owner=178 tick=33700 target=0 nodes=96/-1 selected=-1 yaw=11.591",
+        "[map interest] owner=178 tick=33750 target=0 nodes=96/-1 selected=-1 yaw=11.591",
+        "[map interest] owner=178 tick=33800 target=0 nodes=96/-1 selected=-1 yaw=11.591",
+        "[map interest] owner=178 tick=33850 target=0 nodes=96/-1 selected=-1 yaw=11.591",
+        "[map interest] owner=178 tick=33900 target=0 nodes=96/-1 selected=-1 yaw=11.591",
+        "[map interest] owner=178 tick=33950 target=0 nodes=96/-1 selected=-1 yaw=11.591",
+        "[map goal] owner=178 tick=34700 node=1006 goal=3 changed=1 path=0 xyz=403.0 562.0 3.8 yaw=195.0",
+        "[actor shoot] owner=178 tick=35400 weapon=kar98k damage=125 end=1022",
+        "[actor shoot] owner=178 tick=36950 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=38800 weapon=kar98k damage=0 end=1022",
+        "[map arrival] owner=178 tick=40000 count=1 range=1 radius=512.000 yaw=175.96 want=195.00 notify=1",
+        "[actor shoot] owner=178 tick=41750 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=43450 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=61800 weapon=kar98k damage=0 end=1022",
+        "[map arrival] owner=178 tick=62950 count=6 range=0 radius=512.000 yaw=156.63 want=195.00 notify=0",
+        "[map arrival] owner=178 tick=63600 count=6 range=1 radius=512.000 yaw=265.63 want=195.00 notify=1",
+        "[actor shoot] owner=178 tick=67900 weapon=kar98k damage=0 end=1022",
+        "[combat hidden] owner=178 tick=34400 action=200 reached=1 next=37199 stamp=34400 path=0",
+        "[combat hidden] owner=178 tick=34450 action=202 reached=1 next=37199 stamp=34450 path=0",
+        "[combat reacquire] owner=178 tick=34450 sight=0.000000 fire=0 path=0",
+        "[combat side] owner=178 tick=34450 action=202 draw=1 checks=2 routes=0 next=203 stage=4 ok=1",
+        "[combat hidden] owner=178 tick=34500 action=203 reached=1 next=37199 stamp=34500 path=0",
+        "[combat reacquire] owner=178 tick=34500 sight=0.000000 fire=0 path=0",
+        "[combat side] owner=178 tick=34500 action=203 draw=1 checks=2 routes=1 next=211 stage=4 ok=1",
+        "[combat reacquire] owner=178 tick=34550 sight=1.000000 fire=0 path=8",
+        "[cover travel] owner=178 tick=68450 node=153 action=100 path=2 source=2",
+        "[cover travel] owner=178 tick=68500 node=153 action=100 path=2 source=2",
+        "[cover travel] owner=178 tick=68550 node=153 action=100 path=2 source=2",
+        "[cover travel] owner=178 tick=68600 node=153 action=100 path=2 source=2",
+        "[cover travel] owner=178 tick=68650 node=153 action=100 path=0 source=1",
+        "[map path command] owner=178 tick=34450 method=6 node=1622 stage=3 applied=1",
+        "[map path command] owner=178 tick=64350 method=6 node=1619 stage=3 applied=1",
+        "[map path command] owner=178 tick=67900 method=6 node=1618 stage=3 applied=1",
+        "[map look step] owner=178 tick=68500 yaw=0.000 cmd=0 weights=1.0000 0.0000 0.0000",
+        "[map look step] owner=178 tick=68550 yaw=0.000 cmd=0 weights=1.0000 0.0000 0.0000",
+        "[map look step] owner=178 tick=68600 yaw=0.000 cmd=0 weights=1.0000 0.0000 0.0000",
+        "[417 prone] owner=178 tick=68650 method=5 start=0 duration=-1000 fit=1 terrain=-0.001256466,1.060181,1.09314 traces=0",
+        "[map route] MAIN refused owner=178 tick=68650 error=line 577: native field read refused: sentient node requires typed map-owned node transport (field=node slot=178) [animscripts/utility::GetNode/5385] [animscripts/stop::main/2599]",
+        "[map route] rejected owner=178 tick=68650 stage=4 enemyKnown=1 enemy=1/0 hit=2047 contact=0 path=0",
+        "[Campaign] map Actor controller refused: line 577: native field read refused: sentient node requires typed map-owned node transport (field=node slot=178) [animscripts/utility::GetNode/5385] [animscripts/stop::main/2599]",
+        "ERROR: CoD script record lost its current owner"
+      ],
+      "route117": [
+        "[grenade observe] owner=178 tick=81900 slot=282 launcher=178 status=0 pos=554.05 936.82 71.41",
+        "[voice/body] owner=178 generation=1 tick=82300 voice=44 body=step_run_dirt",
+        "[grenade observe] owner=178 tick=82400 slot=282 launcher=178 status=0 pos=387.74 1025.70 164.58",
+        "[grenade observe] owner=178 tick=82900 slot=282 launcher=178 status=0 pos=202.94 1124.46 78.09",
+        "[grenade observe] owner=178 tick=83400 slot=282 launcher=178 status=0 pos=83.66 1193.11 39.39",
+        "[grenade observe] owner=178 tick=83900 slot=282 launcher=178 status=0 pos=57.46 1216.97 5.62",
+        "[grenade observe] owner=178 tick=84400 slot=282 launcher=178 status=0 pos=60.06 1218.72 2.18",
+        "[grenade observe] owner=178 tick=84900 slot=282 launcher=178 status=0 pos=60.06 1218.72 2.18",
+        "[grenade observe] owner=178 tick=85400 slot=282 launcher=178 status=0 pos=60.06 1218.72 2.18",
+        "[CoD grenade] native physical turn refused for slot 282 at 85800",
+        "[campaign health] owner=0 hp=600 max=600 stat=600 can=1 skill=1",
+        "[417 prone] owner=178 tick=24750 method=5 start=0 duration=0 fit=0 terrain=0,0,0 traces=0",
+        "[map motion] groundEntChanged owner=178 tick=25400 awakened=0",
+        "[map motion] groundEntChanged owner=178 tick=25450 awakened=0",
+        "[sound completion] owner=546 tick=9650 seq=2 event=sounddone woken=1",
+        "[map path command] owner=178 tick=35750 method=6 node=1622 stage=3 applied=1",
+        "[map path command] owner=178 tick=35750 method=6 node=1621 stage=3 applied=1",
+        "[map path command] owner=178 tick=35750 method=6 node=1620 stage=3 applied=1",
+        "[map path command] owner=178 tick=38150 method=6 node=1619 stage=3 applied=1",
+        "[map arrival] owner=178 tick=29400 count=4 range=1 radius=512.000 yaw=5.30 want=90.00 notify=1",
+        "[map interest] owner=178 tick=34250 target=0 nodes=96/-1 selected=-1 yaw=11.959",
+        "[map interest] owner=178 tick=34300 target=0 nodes=96/-1 selected=-1 yaw=11.959",
+        "[map interest] owner=178 tick=34350 target=0 nodes=96/-1 selected=-1 yaw=11.959",
+        "[map interest] owner=178 tick=34400 target=0 nodes=96/-1 selected=-1 yaw=11.959",
+        "[map interest] owner=178 tick=34450 target=0 nodes=96/-1 selected=-1 yaw=11.959",
+        "[map interest] owner=178 tick=34500 target=0 nodes=96/-1 selected=-1 yaw=11.959",
+        "[map interest] owner=178 tick=34550 target=0 nodes=96/-1 selected=-1 yaw=11.959",
+        "[map interest] owner=178 tick=34600 target=0 nodes=96/-1 selected=-1 yaw=11.959",
+        "[map interest] owner=178 tick=34650 target=0 nodes=96/-1 selected=-1 yaw=11.959",
+        "[map goal] owner=178 tick=34700 node=1006 goal=3 changed=1 path=0 xyz=403.0 562.0 3.8 yaw=195.0",
+        "[actor shoot] owner=178 tick=36000 weapon=kar98k damage=125 end=1022",
+        "[map arrival] owner=178 tick=38450 count=1 range=1 radius=512.000 yaw=175.96 want=195.00 notify=1",
+        "[actor shoot] owner=178 tick=40050 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=41600 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=43150 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=44700 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=47350 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=48950 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=50550 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=52150 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=53800 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=56450 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=58250 weapon=kar98k damage=0 end=1022",
+        "[interrupt scope] owner=178 tick=38800 combat=1 current=0/2 planned=0/2 queue=0 action=200 path=0 cat=4 source=5",
+        "[interrupt scope] owner=178 tick=40300 combat=1 current=0/2 planned=0/2 queue=0 action=200 path=0 cat=4 source=5",
+        "[interrupt scope] owner=178 tick=40400 combat=1 current=0/2 planned=0/2 queue=0 action=200 path=0 cat=4 source=5",
+        "[interrupt scope] owner=178 tick=41850 combat=1 current=0/2 planned=0/2 queue=0 action=200 path=0 cat=4 source=5",
+        "[interrupt scope] owner=178 tick=41950 combat=1 current=0/2 planned=0/2 queue=0 action=200 path=0 cat=4 source=5",
+        "[interrupt scope] owner=178 tick=43400 combat=1 current=0/2 planned=0/2 queue=0 action=200 path=0 cat=4 source=5",
+        "[interrupt scope] owner=178 tick=43500 combat=1 current=0/2 planned=0/2 queue=0 action=200 path=0 cat=4 source=5",
+        "[interrupt scope] owner=178 tick=44950 combat=1 current=0/2 planned=0/2 queue=0 action=200 path=0 cat=4 source=5",
+        "[combat reacquire] owner=178 tick=84550 sight=0.000000 fire=0 path=4",
+        "[combat reacquire] owner=178 tick=84600 sight=1.000000 fire=1 path=4",
+        "[map path command] owner=178 tick=85050 method=6 node=1621 stage=3 applied=1",
+        "[map path command] owner=178 tick=85050 method=6 node=1620 stage=3 applied=1",
+        "[398 aim position] owner=178 tick=85050 eye=239.52196,1058.8424,68.047508 weights=0.033568341,0.96643168,0 six_effects=1",
+        "[map MAIN cleanup] tick=83900 owner=178 root=1953 ended=1 woken=0",
+        "[417 prone] owner=178 tick=85050 method=5 start=0 duration=0 fit=0 terrain=0,0,0 traces=0",
+        "[379 source tag] owner=178 tick=85050 tag=tag_flash source_clock=1 xyz=226.806244 1091.178101 61.851807",
+        "[combat] held owner=178 tick=85800 stage=7 state=2 action=215 remaining=0",
+        "[map route] rejected owner=178 tick=85800 stage=11 enemyKnown=1 enemy=1/0 hit=2047 contact=0 path=4",
+        "[Campaign] map Actor controller refused: ",
+        "ERROR: CoD script record lost its current owner"
+      ],
+      "route117b": [
+        "[voice/body] owner=178 generation=1 tick=58600 voice=31 body=weap_kar98k_rechamber",
+        "[campaign health] owner=0 hp=600 max=600 stat=600 can=1 skill=1",
+        "[417 prone] owner=178 tick=24750 method=5 start=0 duration=0 fit=0 terrain=0,0,0 traces=0",
+        "[map motion] groundEntChanged owner=178 tick=25400 awakened=0",
+        "[map motion] groundEntChanged owner=178 tick=25450 awakened=0",
+        "[sound completion] owner=546 tick=9650 seq=2 event=sounddone woken=1",
+        "[map path command] owner=178 tick=34450 method=6 node=1621 stage=3 applied=1",
+        "[map path command] owner=178 tick=34550 method=6 node=1622 stage=3 applied=1",
+        "[map arrival] owner=178 tick=29000 count=4 range=1 radius=512.000 yaw=5.38 want=90.00 notify=1",
+        "[map interest] owner=178 tick=33450 target=0 nodes=96/-1 selected=-1 yaw=11.959",
+        "[map interest] owner=178 tick=33500 target=0 nodes=96/-1 selected=-1 yaw=11.959",
+        "[map interest] owner=178 tick=33550 target=0 nodes=96/-1 selected=-1 yaw=11.959",
+        "[map interest] owner=178 tick=33600 target=0 nodes=96/-1 selected=-1 yaw=11.959",
+        "[map interest] owner=178 tick=33650 target=0 nodes=96/-1 selected=-1 yaw=11.959",
+        "[map interest] owner=178 tick=33700 target=0 nodes=96/-1 selected=-1 yaw=11.959",
+        "[map interest] owner=178 tick=33750 target=0 nodes=96/-1 selected=-1 yaw=11.959",
+        "[map interest] owner=178 tick=33800 target=0 nodes=96/-1 selected=-1 yaw=11.959",
+        "[map interest] owner=178 tick=33850 target=0 nodes=96/-1 selected=-1 yaw=11.959",
+        "[map goal] owner=178 tick=34700 node=1006 goal=3 changed=1 path=0 xyz=403.0 562.0 3.8 yaw=195.0",
+        "[actor shoot] owner=178 tick=38900 weapon=kar98k damage=125 end=1022",
+        "[map arrival] owner=178 tick=40550 count=1 range=1 radius=512.000 yaw=175.41 want=195.00 notify=1",
+        "[actor shoot] owner=178 tick=42150 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=43700 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=45400 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=47050 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=49700 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=51450 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=53200 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=54950 weapon=kar98k damage=0 end=1022",
+        "[map arrival] owner=178 tick=55600 count=0 range=0 radius=512.000 yaw=171.25 want=195.00 notify=0",
+        "[map arrival] owner=178 tick=55650 count=0 range=1 radius=512.000 yaw=171.01 want=195.00 notify=1",
+        "[actor shoot] owner=178 tick=60100 weapon=kar98k damage=0 end=1022",
+        "[combat hidden] owner=178 tick=34750 action=200 reached=0 next=37449 stamp=34750 path=0",
+        "[combat hidden] owner=178 tick=34800 action=202 reached=0 next=37449 stamp=34800 path=0",
+        "[combat reacquire] owner=178 tick=34800 sight=0.000000 fire=0 path=0",
+        "[combat side] owner=178 tick=34800 action=202 draw=0 checks=2 routes=0 next=203 stage=4 ok=1",
+        "[combat hidden] owner=178 tick=34850 action=203 reached=0 next=37449 stamp=34850 path=0",
+        "[combat reacquire] owner=178 tick=34850 sight=0.000000 fire=0 path=0",
+        "[combat side] owner=178 tick=34850 action=203 draw=0 checks=2 routes=0 next=204 stage=4 ok=1",
+        "[combat reacquire] owner=178 tick=34900 sight=1.000000 fire=0 path=0",
+        "[combat side] owner=178 tick=34900 action=204 draw=1 checks=2 routes=0 next=205 stage=4 ok=1",
+        "[interrupt scope] owner=178 tick=87300 combat=1 current=0/2 planned=0/2 queue=0 action=200 path=0 cat=4 source=5",
+        "[combat travel] owner=178 tick=87300 node=151 action=2 start=-1 end=151 count=6 length=492.92",
+        "[combat travel] owner=178 tick=87300 enemy=0 limit=249111.3 near=1",
+        "[combat travel] owner=178 tick=87300 node=153 action=2 start=-1 end=153 count=6 length=492.92",
+        "[map path command] owner=178 tick=87200 method=6 node=1621 stage=3 applied=1",
+        "[map path command] owner=178 tick=88450 method=6 node=1622 stage=3 applied=1",
+        "[map look step] owner=178 tick=88400 yaw=0.000 cmd=0 weights=1.0000 0.0000 0.0000",
+        "[map look step] owner=178 tick=88450 yaw=0.000 cmd=0 weights=1.0000 0.0000 0.0000",
+        "[map look step] owner=178 tick=88500 yaw=0.000 cmd=0 weights=1.0000 0.0000 0.0000",
+        "[map look step] owner=178 tick=88550 yaw=0.000 cmd=0 weights=1.0000 0.0000 0.0000",
+        "[map look step] owner=178 tick=88600 yaw=0.000 cmd=0 weights=1.0000 0.0000 0.0000",
+        "[379 source tag] owner=178 tick=88650 tag=tag_flash source_clock=1 xyz=629.052124 983.905823 42.858139",
+        "[GSC R77] frame failed: line 230: actor look host refused or changed request: shoot: physical discharge stage 5 refused [animscripts/combat::ShootVolley/135] [animscripts/exposedcombat::GeneralExposedCombat/6304]",
+        "ERROR: CoD script record lost its current owner"
+      ],
+      "route117c": [
+        "[grenade observe] owner=178 tick=74600 slot=543 launcher=178 status=0 pos=647.45 938.02 69.46",
+        "[grenade observe] owner=178 tick=75100 slot=543 launcher=178 status=0 pos=488.49 1052.51 171.10",
+        "[voice/body] owner=178 generation=1 tick=75450 voice=38 body=weap_kar98k_rechamber",
+        "[grenade observe] owner=178 tick=75600 slot=543 launcher=178 status=0 pos=311.87 1179.72 94.04",
+        "[campaign health] owner=0 hp=600 max=600 stat=600 can=1 skill=1",
+        "[417 prone] owner=178 tick=24750 method=5 start=0 duration=0 fit=0 terrain=0,0,0 traces=0",
+        "[map motion] groundEntChanged owner=178 tick=25400 awakened=0",
+        "[map motion] groundEntChanged owner=178 tick=25450 awakened=0",
+        "[sound completion] owner=546 tick=9650 seq=2 event=sounddone woken=1",
+        "[map path command] owner=178 tick=35700 method=6 node=1621 stage=3 applied=1",
+        "[map path command] owner=178 tick=35700 method=6 node=1622 stage=3 applied=1",
+        "[map path command] owner=178 tick=35700 method=6 node=1620 stage=3 applied=1",
+        "[wall route] owner=178 tick=38150 count=4/4 nearest=96 fallback=0 same=1 at=737.114 1007.182 3.201",
+        "[map arrival] owner=178 tick=28700 count=4 range=1 radius=512.000 yaw=5.80 want=90.00 notify=1",
+        "[map interest] owner=178 tick=32800 target=0 nodes=96/-1 selected=-1 yaw=9.706",
+        "[map interest] owner=178 tick=32850 target=0 nodes=96/-1 selected=-1 yaw=9.706",
+        "[map interest] owner=178 tick=32900 target=0 nodes=96/-1 selected=-1 yaw=9.706",
+        "[map goal] owner=178 tick=34700 node=1006 goal=3 changed=1 path=0 xyz=403.0 562.0 3.8 yaw=195.0",
+        "[actor shoot] owner=178 tick=35950 weapon=kar98k damage=125 end=1022",
+        "[map arrival] owner=178 tick=38400 count=1 range=1 radius=512.000 yaw=175.86 want=195.00 notify=1",
+        "[actor shoot] owner=178 tick=40100 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=41700 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=43350 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=45000 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=47650 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=49350 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=50900 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=52550 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=54250 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=56900 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=58600 weapon=kar98k damage=125 end=1022",
+        "[actor shoot] owner=178 tick=59950 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=68550 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=70150 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=72800 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=76850 weapon=kar98k damage=125 end=1022",
+        "[actor shoot] owner=178 tick=79250 weapon=kar98k damage=0 end=1022",
+        "[interrupt scope] owner=178 tick=38750 combat=1 current=0/2 planned=0/2 queue=0 action=200 path=0 cat=4 source=5",
+        "[interrupt scope] owner=178 tick=40350 combat=1 current=0/2 planned=0/2 queue=0 action=200 path=0 cat=4 source=5",
+        "[interrupt scope] owner=178 tick=40450 combat=1 current=0/2 planned=0/2 queue=0 action=200 path=0 cat=4 source=5",
+        "[interrupt scope] owner=178 tick=41950 combat=1 current=0/2 planned=0/2 queue=0 action=200 path=0 cat=4 source=5",
+        "[interrupt scope] owner=178 tick=42050 combat=1 current=0/2 planned=0/2 queue=0 action=200 path=0 cat=4 source=5",
+        "[interrupt scope] owner=178 tick=43600 combat=1 current=0/2 planned=0/2 queue=0 action=200 path=0 cat=4 source=5",
+        "[interrupt scope] owner=178 tick=43700 combat=1 current=0/2 planned=0/2 queue=0 action=200 path=0 cat=4 source=5",
+        "[interrupt scope] owner=178 tick=45250 combat=1 current=0/2 planned=0/2 queue=0 action=200 path=0 cat=4 source=5",
+        "[interrupt scope] owner=178 tick=77100 combat=1 current=0/2 planned=0/2 queue=0 action=200 path=0 cat=4 source=5",
+        "[interrupt scope] owner=178 tick=78000 combat=1 current=0/2 planned=0/2 queue=0 action=200 path=0 cat=4 source=5",
+        "[interrupt scope] owner=178 tick=79500 combat=1 current=0/2 planned=0/2 queue=0 action=200 path=0 cat=4 source=5",
+        "[interrupt scope] owner=178 tick=79600 combat=1 current=0/2 planned=0/2 queue=0 action=200 path=0 cat=4 source=5",
+        "[map path command] owner=178 tick=79500 method=6 node=1622 stage=3 applied=1",
+        "[map path command] owner=178 tick=80750 method=6 node=1622 stage=3 applied=1",
+        "[combat interrupt] owner=178 tick=79600 stage=6 action=2 path=0/0 remaining=0 ok=1",
+        "[397 aim nodes] owner=178/1 tick=79500 nodes=42,40,41,17,15,16",
+        "[398 aim position] owner=178 tick=79500 eye=657.56958,932.85699,66.007347 weights=0.0081198066,0.99188018,0 six_effects=1",
+        "[379 source tag] owner=178 tick=79600 tag=tag_flash source_clock=1 xyz=632.173401 958.019165 60.970184",
+        "[379 source tag] owner=178 tick=80950 tag=tag_flash source_clock=1 xyz=634.000000 960.392822 62.759575",
+        "[GSC R77] frame failed: line 230: actor look host refused or changed request: shoot: physical discharge stage 5 refused [animscripts/combat::ShootVolley/135] [animscripts/exposedcombat::GeneralExposedCombat/6297]",
+        "ERROR: CoD script record lost its current owner"
+      ],
+      "route118": [
+        "[grenade observe] owner=178 tick=69700 slot=282 launcher=178 status=-1 pos=629.68 906.46 71.57",
+        "[CoD grenade] native physical turn refused for slot 282 at 69700",
+        "[grenade observe] owner=178 tick=70200 slot=282 launcher=178 status=0 pos=526.40 1036.36 141.10",
+        "[grenade observe] owner=178 tick=70700 slot=282 launcher=178 status=0 pos=411.64 1180.70 28.36",
+        "[grenade observe] owner=178 tick=71200 slot=282 launcher=178 status=0 pos=355.81 1258.83 32.33",
+        "[grenade observe] owner=178 tick=71700 slot=282 launcher=178 status=0 pos=322.62 1308.91 3.85",
+        "[campaign health] owner=0 hp=600 max=600 stat=600 can=1 skill=1",
+        "[417 prone] owner=178 tick=24750 method=5 start=0 duration=0 fit=0 terrain=0,0,0 traces=0",
+        "[map motion] groundEntChanged owner=178 tick=25400 awakened=0",
+        "[map motion] groundEntChanged owner=178 tick=25450 awakened=0",
+        "[sound completion] owner=546 tick=9650 seq=2 event=sounddone woken=1",
+        "[map path command] owner=178 tick=36300 method=6 node=1618 stage=3 applied=1",
+        "[map path command] owner=178 tick=36300 method=6 node=1622 stage=3 applied=1",
+        "[map path command] owner=178 tick=36300 method=6 node=1619 stage=3 applied=1",
+        "[wall route] owner=178 tick=38200 count=4/4 nearest=96 fallback=0 same=1 at=737.961 1008.653 3.245",
+        "[map arrival] owner=178 tick=28950 count=4 range=1 radius=512.000 yaw=5.38 want=90.00 notify=1",
+        "[map interest] owner=178 tick=33450 target=0 nodes=96/-1 selected=-1 yaw=12.508",
+        "[map interest] owner=178 tick=33500 target=0 nodes=96/-1 selected=-1 yaw=12.508",
+        "[map interest] owner=178 tick=33550 target=0 nodes=96/-1 selected=-1 yaw=12.508",
+        "[map interest] owner=178 tick=33600 target=0 nodes=96/-1 selected=-1 yaw=12.508",
+        "[map interest] owner=178 tick=33650 target=0 nodes=96/-1 selected=-1 yaw=12.508",
+        "[map interest] owner=178 tick=33700 target=0 nodes=96/-1 selected=-1 yaw=12.508",
+        "[map interest] owner=178 tick=33750 target=0 nodes=96/-1 selected=-1 yaw=12.508",
+        "[map interest] owner=178 tick=33800 target=0 nodes=96/-1 selected=-1 yaw=12.508",
+        "[map interest] owner=178 tick=33850 target=0 nodes=96/-1 selected=-1 yaw=12.508",
+        "[map goal] owner=178 tick=34700 node=1006 goal=3 changed=1 path=0 xyz=403.0 562.0 3.8 yaw=195.0",
+        "[actor shoot] owner=178 tick=36550 weapon=kar98k damage=125 end=1022",
+        "[map arrival] owner=178 tick=38500 count=1 range=1 radius=512.000 yaw=175.86 want=195.00 notify=1",
+        "[actor shoot] owner=178 tick=40200 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=41850 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=43550 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=45300 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=47950 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=49550 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=51250 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=52900 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=54550 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=66100 weapon=kar98k damage=0 end=1022",
+        "[actor shoot] owner=178 tick=67900 weapon=kar98k damage=125 end=1022",
+        "[interrupt scope] owner=178 tick=38850 combat=1 current=0/2 planned=0/2 queue=0 action=200 path=0 cat=4 source=5",
+        "[interrupt scope] owner=178 tick=40450 combat=1 current=0/2 planned=0/2 queue=0 action=200 path=0 cat=4 source=5",
+        "[interrupt scope] owner=178 tick=40550 combat=1 current=0/2 planned=0/2 queue=0 action=200 path=0 cat=4 source=5",
+        "[interrupt scope] owner=178 tick=42100 combat=1 current=0/2 planned=0/2 queue=0 action=200 path=0 cat=4 source=5",
+        "[interrupt scope] owner=178 tick=42200 combat=1 current=0/2 planned=0/2 queue=0 action=200 path=0 cat=4 source=5",
+        "[interrupt scope] owner=178 tick=43800 combat=1 current=0/2 planned=0/2 queue=0 action=200 path=0 cat=4 source=5",
+        "[interrupt scope] owner=178 tick=43900 combat=1 current=0/2 planned=0/2 queue=0 action=200 path=0 cat=4 source=5",
+        "[interrupt scope] owner=178 tick=45550 combat=1 current=0/2 planned=0/2 queue=0 action=200 path=0 cat=4 source=5",
+        "[interrupt scope] owner=178 tick=80500 combat=1 current=0/2 planned=0/2 queue=0 action=200 path=0 cat=4 source=5",
+        "[interrupt scope] owner=178 tick=80600 combat=1 current=0/2 planned=0/2 queue=0 action=200 path=0 cat=4 source=5",
+        "[interrupt scope] owner=178 tick=82100 combat=1 current=0/2 planned=0/2 queue=0 action=200 path=0 cat=4 source=5",
+        "[interrupt scope] owner=178 tick=82200 combat=1 current=0/2 planned=0/2 queue=0 action=200 path=0 cat=4 source=5",
+        "[map path command] owner=178 tick=82100 method=6 node=1618 stage=3 applied=1",
+        "[map path command] owner=178 tick=83250 method=6 node=1621 stage=3 applied=1",
+        "[combat interrupt] owner=178 tick=82200 stage=6 action=2 path=0/0 remaining=0 ok=1",
+        "[397 aim nodes] owner=178/1 tick=82100 nodes=42,40,41,17,15,16",
+        "[398 aim position] owner=178 tick=82100 eye=627.08002,908.24414,67.98558 weights=0.011370641,0.98862934,0 six_effects=1",
+        "[379 source tag] owner=178 tick=82200 tag=tag_flash source_clock=1 xyz=597.834717 928.804077 62.620426",
+        "[379 source tag] owner=178 tick=83450 tag=tag_flash source_clock=1 xyz=597.208862 929.051147 64.600555",
+        "[GSC R77] frame failed: line 230: actor look host refused or changed request: shoot: physical discharge stage 5 refused [animscripts/combat::ShootVolley/135] [animscripts/exposedcombat::GeneralExposedCombat/6297]",
+        "ERROR: CoD script record lost its current owner"
+      ]
+    },
+    "matched": {
+      "114b": {
+        "game": {
+          "first": 24800,
+          "last": 28000,
+          "ticks": 65,
+          "mean_ms": 29.2146,
+          "max_ms": 127.2267
+        },
+        "actors": {
+          "first": 24950,
+          "last": 27900,
+          "ticks": 60,
+          "mean_ms": 21.4761,
+          "max_ms": 77.1631
+        },
+        "count": {
+          "379 source tag": 195,
+          "map path command": 104,
+          "map route": 7,
+          "map step": 15
+        },
+        "commands": "38b8cf49e3213845716f133e65cdac1119eae4ee0b48eb3358dad9cd2aa1058c"
+      },
+      "115": {
+        "game": {
+          "first": 24800,
+          "last": 28000,
+          "ticks": 65,
+          "mean_ms": 29.9252,
+          "max_ms": 54.3077
+        },
+        "actors": {
+          "first": 24950,
+          "last": 27900,
+          "ticks": 60,
+          "mean_ms": 21.7176,
+          "max_ms": 43.5031
+        },
+        "count": {
+          "379 source tag": 195,
+          "map path command": 104,
+          "map route": 7,
+          "map step": 15
+        },
+        "commands": "38b8cf49e3213845716f133e65cdac1119eae4ee0b48eb3358dad9cd2aa1058c"
+      },
+      "116": {
+        "game": {
+          "first": 24800,
+          "last": 28000,
+          "ticks": 65,
+          "mean_ms": 25.0614,
+          "max_ms": 58.2197
+        },
+        "actors": {
+          "first": 24950,
+          "last": 27900,
+          "ticks": 60,
+          "mean_ms": 18.2491,
+          "max_ms": 35.8629
+        },
+        "count": {
+          "379 source tag": 195,
+          "map path command": 104,
+          "map route": 7,
+          "map step": 15
+        },
+        "commands": "38b8cf49e3213845716f133e65cdac1119eae4ee0b48eb3358dad9cd2aa1058c"
+      },
+      "117": {
+        "game": {
+          "first": 24800,
+          "last": 28000,
+          "ticks": 65,
+          "mean_ms": 24.0917,
+          "max_ms": 53.6265
+        },
+        "actors": {
+          "first": 24950,
+          "last": 27900,
+          "ticks": 60,
+          "mean_ms": 17.9706,
+          "max_ms": 50.6628
+        },
+        "count": {
+          "379 source tag": 195,
+          "map path command": 104,
+          "map route": 7,
+          "map step": 15
+        },
+        "commands": "38b8cf49e3213845716f133e65cdac1119eae4ee0b48eb3358dad9cd2aa1058c"
+      },
+      "117b": {
+        "game": {
+          "first": 24800,
+          "last": 28000,
+          "ticks": 65,
+          "mean_ms": 25.7328,
+          "max_ms": 53.0974
+        },
+        "actors": {
+          "first": 24950,
+          "last": 27900,
+          "ticks": 60,
+          "mean_ms": 18.7037,
+          "max_ms": 28.2752
+        },
+        "count": {
+          "379 source tag": 195,
+          "map path command": 104,
+          "map route": 7,
+          "map step": 15
+        },
+        "commands": "38b8cf49e3213845716f133e65cdac1119eae4ee0b48eb3358dad9cd2aa1058c"
+      },
+      "117c": {
+        "game": {
+          "first": 24800,
+          "last": 28000,
+          "ticks": 65,
+          "mean_ms": 26.2529,
+          "max_ms": 57.2635
+        },
+        "actors": {
+          "first": 24950,
+          "last": 27900,
+          "ticks": 60,
+          "mean_ms": 18.9819,
+          "max_ms": 39.5628
+        },
+        "count": {
+          "379 source tag": 195,
+          "map path command": 104,
+          "map route": 7,
+          "map step": 15
+        },
+        "commands": "38b8cf49e3213845716f133e65cdac1119eae4ee0b48eb3358dad9cd2aa1058c"
+      },
+      "118": {
+        "game": {
+          "first": 24800,
+          "last": 28000,
+          "ticks": 65,
+          "mean_ms": 28.6613,
+          "max_ms": 61.7317
+        },
+        "actors": {
+          "first": 24950,
+          "last": 27900,
+          "ticks": 60,
+          "mean_ms": 20.4713,
+          "max_ms": 39.8605
+        },
+        "count": {
+          "379 source tag": 195,
+          "map path command": 104,
+          "map route": 7,
+          "map step": 15
+        },
+        "commands": "38b8cf49e3213845716f133e65cdac1119eae4ee0b48eb3358dad9cd2aa1058c"
+      }
+    }
+  }
+}

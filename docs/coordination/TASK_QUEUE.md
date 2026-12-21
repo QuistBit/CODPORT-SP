@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0697](../optimization/native-game-runtime/evidence/iteration-0695/README.md)** Связать смертельное попадание с жизненным циклом игрока и событиями GSC. Повторить подход к укрытию и проверить наблюдение за гранатой.
+
 **[E0696](../optimization/native-game-runtime/evidence/iteration-0694/README.md)** Проверить принадлежность и форму гранаты в текущей выборке мира и причину отказа её физики. Повторить бой с теми же GSC.
 
 **[E0695](../optimization/native-game-runtime/evidence/iteration-0693/README.md)** Проверить владение узлом, соседние блокировки и переход в состояние укрытия из interruptPoint. Проверить вызов из Reload до входа в боевой обработчик.

@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0697](../optimization/native-game-runtime/evidence/iteration-0695/README.md)** Смертельное попадание, повторная игровая проверка stop с занятым узлом, отказ наблюдателя гранаты, фактическое расхождение персонажей, поздний anim_loop и сохранения.
+
 **[E0696](../optimization/native-game-runtime/evidence/iteration-0694/README.md)** Граната 543 в навигации и физике, занятие укрытия на карте, переоценка сектора, смерть игрока, поздний anim_loop и сохранения.
 
 **[E0695](../optimization/native-game-runtime/evidence/iteration-0693/README.md)** Не завершены занятие физического укрытия и переход состояния. Открыты прерывание из Reload, отказ остановки при смене цели, клип 1619, смерть игрока, поздний anim_loop и сохранения.

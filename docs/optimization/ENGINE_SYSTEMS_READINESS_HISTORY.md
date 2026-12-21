@@ -4,6 +4,14 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0695 · [E0697](native-game-runtime/evidence/iteration-0695/README.md)
+
+В Pathfinder боец 178 выбрал укрытие 153, дважды подтвердил выбор и дошёл до остановки. Добавлена передача узла в GSC. В последующих прогонах повторный вход в эту ветвь на карте ещё не получен. Оценки сохранены.
+
+Затронуты в технической работе — [Actor · создание, привязка и INIT](ENGINE_SYSTEMS_READINESS.md#s-actor), [NPC AI · Think и порядок обработки](ENGINE_SYSTEMS_READINESS.md#s-think), [Сценарная анимация · animscripted и MAIN](ENGINE_SYSTEMS_READINESS.md#s-scripted), [GSC VM · задачи и кадры вызова](ENGINE_SYSTEMS_READINESS.md#s-vm), [GSC · R237, ожидания и продолжение кадра](ENGINE_SYSTEMS_READINESS.md#s-scheduler), [XAnim · банк, дерево и часы](ENGINE_SYSTEMS_READINESS.md#s-xanim), [GAME · сущности и жизненный цикл уровня](ENGINE_SYSTEMS_READINESS.md#s-game), [CGAME · кадр и построение сцены](ENGINE_SYSTEMS_READINESS.md#s-cgame), [GAME, CGAME, UI · ABI и syscalls](ENGINE_SYSTEMS_READINESS.md#s-abi).
+
+Критерии и оценки не изменились.
+
 ## 0694 · [E0696](native-game-runtime/evidence/iteration-0694/README.md)
 
 На Pathfinder противник прошёл прерывание перезарядки, продолжил бой и выбрал бросок гранаты. На 63 350 мс проверка игрового мира отклонила гранату. Переход в укрытие проверен отдельно. Оценки сохранены.
