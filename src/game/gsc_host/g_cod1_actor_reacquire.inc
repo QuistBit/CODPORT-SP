@@ -47,28 +47,40 @@ static int ActorMapSideSight(void*ctx,const float*eye,const float*end,int*visibl
  if(!ActorMapSearchTrace(ctx,eye,end,0,&value))return 0;
  *visible=value==0;return 1;
 }
-static int ActorMapSideTrace(void*ctx,int capsule,const float*a,const float*b,
+static int ActorMapReachTrace(void*ctx,int(*current)(void*),int capsule,const float*a,const float*b,
  const float*mins,const float*maxs,int pass,uint32_t mask,c1mmp14Trace_t*out){
- C1MapSide*v=ctx;
  cod1SpatialTraceQuery_t q={0},sent;
  trace_t tr={0};
  C1MayMoveHit before,after;
  int hit;
- if(capsule!=1||pass!=2047||!ActorMapSideCurrent(v))return 0;
+ if(capsule!=1||!current(ctx))return 0;
  /* 61B30 uses the native 11-bit sentinel. Translate it to both
   * ENGINE pass slots only when submitting the capsule. */
  ActorRouteQuery(&q,a,b,mins,maxs);q.contentsMask=mask;
+ if(pass!=2047)q.passEntity[0]=pass;
  sent=q;
  if(trap_Cod1SpatialCapsuleTrace(&sent,&tr)!=COD1_SPATIAL_OK||memcmp(&sent,&q,sizeof(q)))return 0;
  hit=(tr.allsolid||tr.fraction<1)&&tr.entityNum<ENTITYNUM_WORLD;
  if(hit&&!ActorMayMoveHit(tr.entityNum,pass,&before))return 0;
- if(!ActorMapSideCurrent(v)||
+ if(!current(ctx)||
     (hit&&(!ActorMayMoveHit(tr.entityNum,pass,&after)||memcmp(&before,&after,sizeof(before)))))return 0;
  memset(out,0,sizeof(*out));
  out->fraction=tr.fraction;out->startsolid=tr.startsolid;out->allsolid=tr.allsolid;
  memcpy(out->end,tr.endpos,12);memcpy(out->normal,tr.plane.normal,12);
  if(hit){out->sentient=before.sentient;out->sentientPass=before.pass;}
  return 1;
+}
+static int ActorMapSideValid(void*ctx){return ActorMapSideCurrent(ctx);}
+static int ActorMapSideTrace(void*ctx,int capsule,const float*a,const float*b,
+ const float*mins,const float*maxs,int pass,uint32_t mask,c1mmp14Trace_t*out){
+ return pass==2047&&ActorMapReachTrace(ctx,ActorMapSideValid,capsule,a,b,mins,maxs,pass,mask,out);
+}
+static int ActorMapDetourValid(void*ctx){return ActorMapDetourCurrent(ctx);}
+static int ActorMapDetourTrace(void*ctx,int capsule,const float*a,const float*b,
+ const float*mins,const float*maxs,int pass,uint32_t mask,c1mmp14Trace_t*out){
+ C1MapDetour*v=ctx;
+ if(pass!=2047&&pass!=(int)v->operation->frame.clock.owner.lease.entity.slot)return 0;
+ return ActorMapReachTrace(ctx,ActorMapDetourValid,capsule,a,b,mins,maxs,pass,mask,out);
 }
 static int ActorMapSideReach(void*ctx,const float*start,const float*end,C1PRResult*out){
  C1MapSide*v=ctx;

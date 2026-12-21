@@ -2,8 +2,8 @@
 #define BG_COD1_ACTOR_FILTER14_H
 #include "bg_cod1_path_follow.h"
 
-/* First pass of GAME 53500, supplied interval, nonempty path, zero progress
- * and no retained avoidance chain. All 36 physical Sentient positions are
+/* First pass of GAME 53500, supplied interval, nonempty path, no retained
+ * avoidance chain. All 36 physical Sentient positions are
  * explicit. A zero-initialized row has unknown occupancy, not vacancy.
  * The caller owns liveness, reciprocal links, epoch and the two position
  * sources through the entire transaction. This header touches no live data. */
@@ -24,7 +24,7 @@ typedef struct {
 } C1AF14Frame;
 typedef struct {
     int classified,nearKind,nearIndex;
-    float limitSquared;
+    float limitSquared,nearSquared,direction[2];
     int timeout,deadline,tail;
     int clearPairs,store770,store6fe,store774,retire;
 } C1AF14Stage;
@@ -39,7 +39,7 @@ static int C1AF14Validate(const unsigned char *p,const C1AF14Frame *v){
        (unsigned)v->nonzero11d0>1u || v->empty778!=1 ||
        (v->nonzero11d0 && v->timeout<=v->now && v->now>INT32_MAX-50) ||
        !C1MMP14_Vec(movement)||!C1MMP14_Vec(v->origin)||v->interval<0 ||
-       !C1PFData(p,v->origin)||C1PFShort(p,0x384)!=0 ||
+       !C1PFData(p,v->origin)||C1PFShort(p,0x384)<0||C1PFShort(p,0x384)>2 ||
        (unsigned)C1PFShort(p,0x38a)>2047u)return 0;
     for(i=0;i<C1AF14_ROWS;i++){
         const C1AF14Member *r=v->members+i;
@@ -73,11 +73,11 @@ static int C1AF14CorridorClear(const unsigned char*p,const C1AF14Frame*v,const C
     lateralX=(float)((double)a-(double)t*x);
     lateralY=(float)((double)b-(double)t*y);
     if(C1PFShort(p,0x38a)==r->slot){
-        if(!r->player)return 0;
-        /* 53B61 or 53C8D. A retained client has separate bend and
-         * following-distance checks before the common projection. */
+        /* GAME 53B61 or 53C8D. Retained Actors and clients use the
+         * same progress, bend and following-distance checks. */
         if(v->inRange){
-            if((p[0x3b8]&3)==2 && sqrt((double)squared)+37.5>C1PFFloat(p,0x3ac))return 0;
+            if((C1PFShort(p,0x384)||(p[0x3b8]&2))&&!(p[0x3b8]&1)&&
+               sqrt((double)squared)+37.5>C1PFFloat(p,0x3ac))return 0;
         }else if(v->category==1&&v->now<v->deadline&&
             (t<=0||(double)lateralX*lateralX+(double)lateralY*lateralY>=900.0))return 1;
     }
@@ -124,9 +124,8 @@ static int C1AF14ActorClear(const unsigned char*p,const C1AF14Frame*v,const C1AF
     return C1AF14CorridorClear(p,v,r,a,b,x,y,speed,projection,squared);
 }
 
-/* Return a provisional stage. classified remains -1 at the first peer
- * requiring actor negotiation or a second pass. The stage must not be used to publish any
- * pre-conflict stores until the interaction has also been resolved. */
+/* Keep the nearest blocker in physical order. A provisional actor
+ * requires a second pass before any path or timing update can commit. */
 static int C1AF14ScanInner(const unsigned char *p,const C1AF14Frame *v,C1AF14Stage *out){
     static const int excluded[4]={0,2,1,0};
     C1AF14Stage s={0};
@@ -181,9 +180,13 @@ static int C1AF14ScanInner(const unsigned char *p,const C1AF14Frame *v,C1AF14Sta
          * A nearer peer still owns the remainder of this decision. */
         if(r->player&&r->team==excluded[v->members[v->owner].team]&&
            (squared>=1406.25f||r->enemy)){
-            nearest=squared;player=1;continue;
+            nearest=squared;player=1;s.nearKind=0;s.nearIndex=C1AF14_ROWS;continue;
         }
-        s.classified=-1;s.nearKind=r->kind;s.nearIndex=(int)i;
+        nearest=squared;player=0;s.nearKind=r->kind;s.nearIndex=(int)i;
+    }
+    if(s.nearKind){
+        s.classified=-1;s.nearSquared=nearest;
+        s.direction[0]=x;s.direction[1]=y;
         *out=s;return 1;
     }
     s.clearPairs=2;
@@ -200,6 +203,11 @@ static int C1AF14ScanInner(const unsigned char *p,const C1AF14Frame *v,C1AF14Sta
         *out=s;return 1;
     }
     if(s.tail!=2047){
+        if(C1PFShort(p,0x384)!=0){
+            /* The retention distance is measured from the current origin,
+             * not trBase. Defer that decision to the owner of the lease. */
+            s.classified=-1;*out=s;return 1;
+        }
         s.tail=2047;s.store6fe=1;
         if(v->category!=1 && v->now>=v->deadline){*out=s;return 1;}
     }

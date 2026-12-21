@@ -584,7 +584,7 @@ static int ActorMapCoverThink(C1MapEngagement*c){
  }
  stage=4;
  a->defaults.allocation.cell0120=4;
- if(!ActorMapChoosePath(l,a,c->now,c->operation->frame.request.generation))goto fail;
+ if(!ActorMapChoosePath(c->operation,l,a,c->now,c->operation->frame.request.generation))goto fail;
  if(g_debugMove.integer>1)
   G_Printf("[cover travel] owner=%u tick=%d node=%u action=%d path=%d source=%d\n",
    l->entity.slot,c->now,n.index,m->timer28,C1PFShort(p,0x380),a->mapPath.source);
@@ -685,7 +685,7 @@ coverVisit:
      return 1;
     }
     if(C1PFShort(path,0x380)<0||memcmp(&a->avoidance778,&empty,sizeof(empty))||
-       !ActorMapChoosePath(l,a,now,operation->frame.request.generation))goto fail;
+       !ActorMapChoosePath(operation,l,a,now,operation->frame.request.generation))goto fail;
     return 1;
    }else{
     int next=0;
@@ -699,7 +699,7 @@ coverVisit:
       /* 5AC50 uses the same fixed interval as ordinary 211 travel. */
       ActorMapCombatTimer(m,now,211);
       a->defaults.allocation.cell0120=4;
-      if(!ActorMapChoosePath(l,a,now,operation->frame.request.generation))goto fail;
+      if(!ActorMapChoosePath(operation,l,a,now,operation->frame.request.generation))goto fail;
       return 1;
      }
     }else if(m->timer28==206||m->timer28==208){
@@ -727,7 +727,7 @@ coverVisit:
      !ActorMapCombatGoalPath(&c,&enemy))goto fail;
   if(!a->rawGoalCell078f&&C1PFShort(path,0x380)>0){
    if(m->timer28==214)a->mapPath.timeout=0;
-   if(!ActorMapChoosePath(l,a,now,operation->frame.request.generation))goto fail;
+   if(!ActorMapChoosePath(operation,l,a,now,operation->frame.request.generation))goto fail;
    if(m->timer28==214)ActorMapCombatTimer(m,now,215);
    return 1;
   }

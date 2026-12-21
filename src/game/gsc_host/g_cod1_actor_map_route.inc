@@ -94,13 +94,15 @@ static int ActorMapCombatGait(const unsigned char*path,const C1AG14Input*in,C1AG
    in->classified==0?C1AG14_RUN:C1AG14_WALK;
  return 1;
 }
-static int ActorMapChoosePath(const cod1ActorLease_t*l,cod1ActorRecord_t*a,int now,uint64_t frame){
+#include "g_cod1_actor_detour.inc"
+static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_t*l,cod1ActorRecord_t*a,int now,uint64_t frame){
  C1AF14Frame v={0};
  C1AF14Stage step={0};
  C1AG14Input in={0};
  C1AG14Result gait={0};
  const Cod1ObservationTarget empty={0};
  unsigned char*path=(unsigned char*)a->defaults.pathWords;
+ unsigned char candidate[C1PF_BYTES];
  int discard;
  unsigned i;
  if((unsigned)COD1_SENTIENT_CAPACITY!=(unsigned)C1AF14_ROWS||C1PFShort(path,0x380)<=0||
@@ -153,11 +155,14 @@ static int ActorMapChoosePath(const cod1ActorLease_t*l,cod1ActorRecord_t*a,int n
   if(!ActorMapStopClear(l,now))return 0;
   step.classified=1;
   in.stationaryComplete=1;
- }else if(!C1AF14Resolve(path,&v,&step)||(step.classified==1&&!step.retire)){
+ }else{
   int scanned=C1AF14Scan(path,&v,&step);
-  G_Printf("[map route] neighbour pending owner=%u tick=%d scan=%d class=%d peer=%d tail=%d category=%d\n",
+  if(scanned&&step.classified<0&&ActorMapDetour(operation,l,&v,&step,candidate))path=candidate;
+  if(!scanned||step.classified<0||(step.classified==1&&!step.retire)){
+   G_Printf("[map route] neighbour pending owner=%u tick=%d scan=%d class=%d peer=%d tail=%d category=%d\n",
      l->entity.slot,now,scanned,step.classified,step.nearIndex,step.tail,v.category);
-  return 0;
+   return 0;
+  }
  }
  if(step.retire){
   if(discard||!ActorMapStopClear(l,now))return 0;
@@ -179,6 +184,7 @@ static int ActorMapChoosePath(const cod1ActorLease_t*l,cod1ActorRecord_t*a,int n
   a->defaults.cell0774=0;
  }
  if(step.store6fe)C1PFSetShort(path,0x38a,step.tail);
+ if(path==candidate)memcpy(a->defaults.pathWords,candidate,sizeof(candidate));
  if(step.store774)a->defaults.cell0774=step.deadline;
  if(step.store770)a->mapPath.timeout=step.timeout;
  a->mapPath.goal=a->goal.assignment;
@@ -401,7 +407,7 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
   if(!G_Cod1ActorRoutePublish(s,id,&request,ActorMapPathPlanning,c,&result)||
      !ActorMapPublishCurrent(&c->frame)||!ActorMapRouteGoal(l,a))goto done;
   stage=3;
-  if(!ActorMapChoosePath(l,a,q->now,q->generation))goto done;
+  if(!ActorMapChoosePath(c,l,a,q->now,q->generation))goto done;
  }
 selected:
  stage=4;
