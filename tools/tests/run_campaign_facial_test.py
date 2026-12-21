@@ -11,8 +11,11 @@ FIXTURE = r"""
 #include <math.h>
 #include <string.h>
 #include <stdint.h>
-enum { C1GA_COUNT=12, GSC_ACTOR_ANIMATION_SET=2, GSC_ACTOR_ANIMATION_FLAGGED_RESTART=6,
-       GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART=11, GSC_ACTOR_ANIMATION_FLAGGED_ALL=12 };
+enum { C1GA_COUNT=12, GSC_ACTOR_ANIMATION_CLEAR=1, GSC_ACTOR_ANIMATION_SET=2,
+       GSC_ACTOR_ANIMATION_FLAGGED_RESTART=6, GSC_ACTOR_ANIMATION_KNOB_ALL=7,
+       GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART=11, GSC_ACTOR_ANIMATION_FLAGGED_ALL=12,
+       GSC_ACTOR_ANIMATION_KNOB=14, GSC_ACTOR_ANIMATION_FLAGGED_KNOB=16,
+       GSC_ACTOR_ANIMATION_KNOB_ALL_RESTART=17, GSC_ACTOR_ANIMATION_KNOB_RESTART=19 };
 typedef struct { unsigned ordinal; } Bound;
 typedef struct { unsigned method; Bound animation[2]; char notify[80]; } GscActorAnimationRequest;
 typedef struct { char name[64]; } C1ActorXAnimCommand;
@@ -104,6 +107,23 @@ int main(void){
   q.method=GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART;
   assert(ActorMapPathDispatch(&m)==prior.phase.generation);
   memset(q.notify,'x',sizeof(q.notify));assert(!ActorMapPathDispatch(&m));
+  /* All nine body methods share one prior pose. A true command still
+   * needs the matching root and notification shape for its method. */
+  for(unsigned method=1;method<=19;method++)for(unsigned flags=0;flags<4;flags++){
+   int all=method==7||method==11||method==12||method==17;
+   int named=method==6||method==11||method==12||method==16;
+   int plain=method==1||method==14||method==19;
+   int expect=(plain||all||named)&&flags==(unsigned)(all+2*named);
+   memset(&q,0,sizeof(q));q.method=method;q.animation[0].ordinal=n;
+   if(flags&1)q.animation[1].ordinal=1;
+   if(flags&2)strcpy(q.notify,"done");
+   assert(!!ActorMapTriggerPathEdit(&m,cod1GenericActors)==expect);
+   if(expect){
+    assert(ActorMapPathDispatch(&m)==prior.phase.generation);
+    BAD(wave,0);BAD(cod1Actors[0].mapPath.frame,0);BAD(notes.pending[n],1);BAD(notes.pendingTick[n],450);
+   }
+  }
+  puts("PASS 76 method, root and notification combinations in a trigger wave");
   memset(&q,0,sizeof(q));cod1Actors[0].mapPath.frame=0;
   puts("PASS named body transitions in the trigger wave and stale frame rejection");
   q.method=GSC_ACTOR_ANIMATION_FLAGGED_RESTART;q.animation[0].ordinal=n;
@@ -113,6 +133,10 @@ int main(void){
   strcpy(cod1GenericNames[5].name,"eyes_straight");
   cod1GenericDefinitions[n].parent=5;
   assert(ActorMapBlendClock(&m));
+  cod1Actors[0].mapPath.frame=f->frame;
+  assert(!ActorMapTriggerPathEdit(&m,cod1GenericActors)&&!ActorMapPathDispatch(&m));
+  BAD(provider,0);
+  cod1Actors[0].mapPath.frame=0;
   BAD(wave,0);BAD(provider,0);BAD(valid,0);BAD(f->open,1);BAD(f->count,1);
   BAD(f->nextNote,1);BAD(f->done,0);BAD(prior.phase.gameFrame,8);
   BAD(prior.header.lease.entity.epoch,8);BAD(m.lookNodes,1);
@@ -212,7 +236,7 @@ def main():
     placed = (ROOT / "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_placed_init.inc").read_text(encoding="utf-8")
     first = placed.index("static int ActorMapPendingAnimation(")
     pending = placed[first:placed.index("\n}", first) + 2] + "\n"
-    first = placed.index("static int ActorMapTriggerTransition(")
+    first = placed.index("static int ActorMapTriggerPathEdit(")
     trigger = placed.index("static int ActorMapTriggerPoseCurrent(", first)
     clock = placed[first:placed.index("\n}", trigger) + 2] + "\n"
     first = step.index("static int ActorMapBlendClock(const C1ActorMapCommand*m){")

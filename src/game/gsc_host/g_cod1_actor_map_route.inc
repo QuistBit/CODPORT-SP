@@ -492,7 +492,7 @@ static uint64_t ActorMapPathDispatch(const C1ActorMapCommand*m){
  if(!ActorMapBlendClock(m))return 0;
  if(!p)return f->frame;
  if(m->lookNodes||!m->q||((m->q->method!=GSC_ACTOR_ANIMATION_SET||m->q->notify[0])&&
-    !ActorMapTriggerTransition(m,cod1GenericActors+m->lease.actorIndex))||
+    !ActorMapTriggerPathEdit(m,cod1GenericActors+m->lease.actorIndex))||
     !f->frame||p->frame!=f->frame||f->frame==UINT64_MAX||p->phase.generation!=f->frame+1)return 0;
  return p->phase.generation;
 }
@@ -665,7 +665,7 @@ static int ActorMapBlendCommand(C1ActorMapCommand*m,int facial){
  if(r->tick!=m->now&&
     ((q->method==GSC_ACTOR_ANIMATION_SET&&!q->notify[0]&&
       (facial?ActorMapFacialPose(q):cod1Actors[i].mapPath.frame!=0))||
-     (!facial&&ActorMapTriggerTransition(m,r)))){
+     (!facial&&ActorMapTriggerPathEdit(m,r)))){
   if(!ActorPoseReadBegin(&m->lease.entity,m->now,&prior))goto done;
   m->triggerPose=&prior;
  }

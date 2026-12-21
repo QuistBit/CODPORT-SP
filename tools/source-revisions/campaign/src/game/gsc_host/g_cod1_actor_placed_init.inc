@@ -207,21 +207,34 @@ static int ActorMapReviewPrivate(const void*p,size_t n){
 extern int G_Cod1GscMapTriggerPhase(const cod1ActorReadPhase_t*);
 static int ActorMapFacialPose(const GscActorAnimationRequest*);
 /* A wait in an ordinary locomotion thread can expire before its actor
- * clock advances. Keep the notification on the selected tree. The
- * regular blend transaction still verifies both animation bindings,
- * the ancestor chain and the VM task before publishing the edit. */
-static int ActorMapTriggerTransition(const C1ActorMapCommand*m,const C1GARecord*r){
+ * clock advances. Admit the same body edits as ActorLocomotionStage,
+ * keeping timed facial restarts on their own path. The blend transaction
+ * still checks the bindings, ancestor chain and owning VM task. */
+static int ActorMapTriggerPathEdit(const C1ActorMapCommand*m,const C1GARecord*r){
  const GscActorAnimationRequest*q=m->q;
  unsigned target,root;
+ int named=0,all=0;
  const char*end;
- if(!q||m->lookNodes||!r||!r->notify||!cod1Actors[m->lease.actorIndex].mapPath.frame||
-    (q->method!=GSC_ACTOR_ANIMATION_FLAGGED_ALL&&
-     q->method!=GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART))return 0;
+ if(!q||m->lookNodes||!r||!r->notify||!cod1Actors[m->lease.actorIndex].mapPath.frame)return 0;
  target=q->animation[0].ordinal;root=q->animation[1].ordinal;
+ if(!target||target>=C1GA_COUNT||
+    r->notify->pending[target]||r->notify->pendingTick[target])return 0;
+ switch(q->method){
+  case GSC_ACTOR_ANIMATION_KNOB:case GSC_ACTOR_ANIMATION_KNOB_RESTART:
+  case GSC_ACTOR_ANIMATION_CLEAR:break;
+  case GSC_ACTOR_ANIMATION_KNOB_ALL:case GSC_ACTOR_ANIMATION_KNOB_ALL_RESTART:all=1;break;
+  case GSC_ACTOR_ANIMATION_FLAGGED_RESTART:
+   if(ActorMapFacialPose(q))return 0;
+   named=1;break;
+  case GSC_ACTOR_ANIMATION_FLAGGED_KNOB:named=1;break;
+  case GSC_ACTOR_ANIMATION_FLAGGED_ALL:case GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART:
+   named=all=1;break;
+  default:return 0;
+ }
+ if(all?(!root||root>=C1GA_COUNT||target==root):root!=0)return 0;
+ if(!named)return !q->notify[0];
  end=memchr(q->notify,0,sizeof(q->notify));
- return target&&target<C1GA_COUNT&&root&&root<C1GA_COUNT&&target!=root&&
-    end&&end!=q->notify&&(size_t)(end-q->notify)<sizeof(((C1ActorXAnimCommand*)0)->name)&&
-    !r->notify->pending[target]&&!r->notify->pendingTick[target];
+ return end&&end!=q->notify&&(size_t)(end-q->notify)<sizeof(((C1ActorXAnimCommand*)0)->name);
 }
 /* A sound waiter may run in the same pre-Actor VM wave as a brush
  * activation. Keep the notification on the real facial tree and let
@@ -232,7 +245,7 @@ static int ActorMapTriggerPoseCurrent(const C1ActorMapCommand*m,const C1GARecord
  const GscActorAnimationRequest*q=m->q;
  return p&&q&&!m->lookNodes&&
     ((q->method==GSC_ACTOR_ANIMATION_SET&&!q->notify[0])||
-     ActorMapTriggerTransition(m,r)||
+     ActorMapTriggerPathEdit(m,r)||
      (q->method==GSC_ACTOR_ANIMATION_FLAGGED_RESTART&&ActorMapFacialPose(q)&&
       ActorFaceCommandCanStage(r,q)&&r->notify&&!r->notify->pending[q->animation[0].ordinal]&&
       !r->notify->pendingTick[q->animation[0].ordinal]))&&
