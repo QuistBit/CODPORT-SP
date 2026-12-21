@@ -135,9 +135,9 @@ static void resumed(Task parent,Task child){
  assert(!CALL);memcpy(&(x),saved,sizeof(x));assert(CALL); \
 }while(0)
  assert(CALL);
- for(int i=-2;i<=18;i++){
+ for(int i=-2;i<=19;i++){
   o->ordinary_source=i;
-  int wanted=(i==1||i==2||i==3||(i>=5&&i<=17));
+  int wanted=(i==1||i==2||i==3||(i>=5&&i<=18));
   assert(!!R243MapPathResume(&r,&q,lease_probe,&q,9,4,476,i,472,map)==wanted);
   assert(!!GscMapOrdinaryModule(i)==wanted);
  }
@@ -145,6 +145,7 @@ static void resumed(Task parent,Task child){
  assert(!strcmp(GscMapOrdinaryModule(6),"animscripts/reacquire"));
  assert(!strcmp(GscMapOrdinaryModule(7),"animscripts/concealment_crouch"));
  assert(!strcmp(GscMapOrdinaryModule(17),"animscripts/death"));
+ assert(!strcmp(GscMapOrdinaryModule(18),"animscripts/pain"));
  assert(!strcmp(GscMapOrdinaryModule(16),"animscripts/cover_wide_right"));
  o->ordinary_source=2;
  REJECT(o->used,0);REJECT(o->initial_stop,1);REJECT(o->ordinary_source,1);
@@ -265,6 +266,35 @@ static void scripted_death_test(void){
  }
  assert(allowed==2);puts("PASS scripted death selection, 4096 previous frame and ownership cases");
 }
+static void pain_status_test(void){
+ unsigned i;
+ for(i=0;i<65536;i++){
+  GscRuntime r={0};
+  Task root={0},child={0};
+  R243ControllerMainOwner*o=r.r243_controller_main,copy;
+  r.actors[0]=&root;r.actors[1]=&child;r.task_count=2;
+  r.map_actor_animations_enabled=!(i&2);
+  o->task=&root;o->used=!(i&4);o->initial_stop=!!(i&8);
+  o->selection=(i&16)?3:4;o->receipt=!(i&32);
+  o->last_frame=(i&64)?8:9;o->ordinary_source=(i&128)?GSC_MAP_COMBAT:GSC_MAP_PAIN;
+  o->task_serial=7;root.serial=(i&256)?8:7;root.map_path_main=(i&512)?9:7;
+  root.status=TASK_DEAD;root.context_retired=!!(i&2048);
+  root.depth=!!(i&4096);root.host_entry_pins=!!(i&8192);
+  root.retained_owner_refs=(i&16384)?2:1;
+  child.serial=9;child.map_path_main=7;child.status=(i&32768)?TASK_SLEEP:TASK_DEAD;
+  copy=*o;
+  assert(locomotion_pain_status(&r,o,(i&1)?0:4,(i&1024)?1:10)==(!i?GSC_MAP_PAIN_ENDED:0));
+  assert(!memcmp(&copy,o,sizeof(copy)));
+  if(!i){
+   root.status=TASK_EVENT;assert(!locomotion_pain_status(&r,o,4,10));
+   root.depth=1;assert(locomotion_pain_status(&r,o,4,10)==GSC_MAP_MAIN_RUNNING);
+   root.status=TASK_SLEEP;assert(locomotion_pain_status(&r,o,4,10)==GSC_MAP_MAIN_RUNNING);
+   root.status=TASK_READY;assert(!locomotion_pain_status(&r,o,4,10));
+   assert(!r243_map_pain_finished(&r,&root,GSC_MAP_DEATH));
+  }
+ }
+ puts("PASS 65536 pain thread states, exact retained owner and read-only liveness");
+}
 static void finished_death_test(void){
  unsigned i;
  for(i=0;i<65536;i++){
@@ -314,7 +344,7 @@ static void finished_death_test(void){
 }
 int main(void){
  scripted_death_test();
- finished_death_test();
+ pain_status_test();finished_death_test();
  Task root={0},child,descendant,sibling;
  GscRuntime r={0};
  root.serial=root.map_path_main=3;root.depth=root.host_entry_pins=1;
@@ -379,6 +409,8 @@ def main():
     resume_owner = read_function(path, "static int r243_map_path_resume_owner(")
     family = read_function(path, "static int r243_map_family_member(")
     returned = read_function(path, "static int r243_map_returned_main(")
+    finished_pain = read_function(path, "static int r243_map_pain_finished(")
+    pain_status = read_function(CAMPAIGN / "gsc_vm_locomotion_main.inc", "static int locomotion_pain_status(")
     transfer = read_function(path.with_name("gsc_vm_map_step.inc"), "static int r243_map_transferred_main(")
     drain = read_function(path, "static int r243_map_drain_command(")
     controller = (CAMPAIGN / "gsc_vm_r243_controller_driver.inc").read_text(encoding="utf-8")
@@ -387,7 +419,7 @@ def main():
     death = read_function(CAMPAIGN / "gsc_vm_locomotion_main.inc", "static int locomotion_scripted_death(")
     returned_death = read_function(CAMPAIGN / "gsc_vm_locomotion_main.inc", "static int locomotion_death_returned(")
     end_death = read_function(CAMPAIGN / "gsc_vm_locomotion_main.inc", "static int locomotion_end_death(")
-    fixture = FIXTURE.replace("/* checks */", "\n".join((source, death, returned_death, end_death, binding, running, family, returned, transfer, drain, resume_owner, resumed, kill)))
+    fixture = FIXTURE.replace("/* checks */", "\n".join((source, death, returned_death, end_death, binding, running, family, returned, finished_pain, pain_status, transfer, drain, resume_owner, resumed, kill)))
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)

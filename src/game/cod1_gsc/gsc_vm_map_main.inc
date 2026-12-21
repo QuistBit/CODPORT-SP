@@ -146,6 +146,21 @@ static int r243_map_returned_main(const GscRuntime*r,const Task*root,int source)
  }
  return 0;
 }
+/* A short pain MAIN can return in the start command. Keep its exact
+ * handle for the subsequent Think 65760 even if no descendant waits.
+ * Running children continue to use the ordinary family checks above. */
+static int r243_map_pain_finished(const GscRuntime*r,const Task*root,int source){
+ int i;
+ if(!r||!r->map_actor_animations_enabled||source!=GSC_MAP_PAIN||
+    !root||!task_member(r,root)||!root->serial||root->map_path_main!=root->serial||
+    root->status!=TASK_DEAD||root->depth||root->context_retired||
+    root->host_entry_pins||root->retained_owner_refs!=1)return 0;
+ for(i=0;i<r->task_count;i++){
+  const Task*t=task_at(r,i);
+  if(!t||(t!=root&&t->map_path_main==root->serial&&t->status!=TASK_DEAD))return 0;
+ }
+ return 1;
+}
 static int r243_map_path_resume_owner(GscRuntime*r,const GscEntityRef*entity,int now,
  uint64_t runtime,uint64_t catalog,uint64_t serial,uint64_t selection,uint64_t frame,
  int source,uint64_t selected,GscMapExecutionCertificate map){

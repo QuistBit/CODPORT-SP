@@ -77,8 +77,22 @@ static int locomotion_end_death(R243ControllerLease*l,R243ControllerMainOwner*o)
 }
 /* Both adapters supply either checked borrowed ranges or their own C locals.
  * The final application still sees the current map and certificate. */
+/* 65760 reads the retained thread before notify, perception or a new
+ * selection. A probe cannot advance last_frame or consume an endon. */
+static int locomotion_pain_status(const GscRuntime*r,const R243ControllerMainOwner*o,
+ uint64_t selection,uint64_t frame){
+ const Task*t;
+ if(!r||!r->map_actor_animations_enabled||!o||!o->used||o->initial_stop||
+    !selection||o->selection!=selection||!o->receipt||o->ordinary_source!=GSC_MAP_PAIN||
+    frame<2||o->last_frame!=frame-1||!r243_main_task_owned(r,o->task,o->task_serial))return 0;
+ t=o->task;
+ if(t->context_retired||t->host_entry_pins||t->retained_owner_refs!=1||t->map_path_main!=t->serial)return 0;
+ if(t->status==TASK_SLEEP||t->status==TASK_EVENT)return t->depth?GSC_MAP_MAIN_RUNNING:0;
+ if(r243_map_returned_main(r,t,GSC_MAP_PAIN)||r243_map_pain_finished(r,t,GSC_MAP_PAIN))return GSC_MAP_PAIN_ENDED;
+ return 0;
+}
 static int locomotion_vm_execute(GscRuntime*r,const GscEntityExecutionCertificate*input,
- const GscMapExecutionCertificate*map,int source,GscEntityScriptRun*out,int owned){
+ const GscMapExecutionCertificate*map,int source,GscEntityScriptRun*out,int owned,uint64_t painSelection){
  R243ControllerCall call;R243ControllerLease*l=&call.lease;R243MainCapture*c=&call.capture;
  R243ControllerMainOwner*owner=NULL;R243MainReplacement replacement={0};
  GscEntityExecutionCertificate cert;GscEntityScriptEntry entry={0};GscEntityScriptRun run={0};
@@ -86,7 +100,8 @@ static int locomotion_vm_execute(GscRuntime*r,const GscEntityExecutionCertificat
  int i,module,fn,ok=0,ended=0;char why[384];
  cert=*input;if(!cert.serial||!cert.current||!cert.owner.epoch||!cert.owner.generation||
     !map->receipt||!map->current||!r->r237_frame_generation||r->r243_next_main_receipt==UINT64_MAX)return 0;
- if(source){
+ if(painSelection&&(!owned||source!=GSC_MAP_PAIN))return 0;
+ if(source&&!painSelection){
  entry.entity=cert.owner;strcpy(entry.module,GscMapOrdinaryModule(source));strcpy(entry.function,"main");
  module=find_module(r->program,entry.module);if(module<0||(fn=find_func(r->program,module,"main"))<0||
     !locomotion_admission_current(r,fn,why,sizeof(why)))return 0;
@@ -118,6 +133,17 @@ static int locomotion_vm_execute(GscRuntime*r,const GscEntityExecutionCertificat
   for(i=0;i<32;i++)if(!r->r243_controller_main[i].used){owner=r->r243_controller_main+i;break;}
   if(!owner)goto done;
  }
+ if(painSelection){
+  int state=locomotion_pain_status(r,owner,painSelection,l->q.frame_generation);
+  if(!state||!r243_main_owner_current(l,owner)||!gsc_session_locomotion_map_matches(r,l->map)||
+     state!=locomotion_pain_status(r,owner,painSelection,l->q.frame_generation)||
+     memcmp(&replacement.seal,owner,sizeof(*owner))||memcmp(input,&cert,sizeof(cert))||
+     memcmp(map,&l->map,sizeof(l->map)))goto done;
+  run.entity=owner->entity;run.task_serial=owner->task_serial;
+  run.status=state==GSC_MAP_PAIN_ENDED?GSC_ENTITY_ENTRY_RETURNED:
+             owner->task->status==TASK_EVENT?GSC_ENTITY_ENTRY_WAITING:GSC_ENTITY_ENTRY_SLEEPING;
+  *out=run;ok=state;goto done;
+ }
  why[0]=0;
  if(!l->select||l->select(l->host.user,&l->q,&selected,why,sizeof(why),r243_controller_current,l,service.run?&service:NULL)!=1){
   rfail(r,0,"ordinary MAIN native selection refused: %s",why);goto done;
@@ -147,7 +173,8 @@ static int locomotion_vm_execute(GscRuntime*r,const GscEntityExecutionCertificat
   r->advancing=1;
   if(!i||!c->claimed||c->pending||!r243_controller_current(l)||
      (run.status!=GSC_ENTITY_ENTRY_WAITING&&run.status!=GSC_ENTITY_ENTRY_SLEEPING&&
-      (run.status!=GSC_ENTITY_ENTRY_RETURNED||!owned||!r243_map_returned_main(r,owner->task,source))))goto done;
+      (run.status!=GSC_ENTITY_ENTRY_RETURNED||!owned||
+       (!r243_map_returned_main(r,owner->task,source)&&!r243_map_pain_finished(r,owner->task,source)))))goto done;
  }
  if(memcmp(input,&cert,sizeof(cert))||memcmp(map,&l->map,sizeof(*map))||
     (owned&&!gsc_session_locomotion_map_matches(r,l->map))||
@@ -179,13 +206,13 @@ int gsc_runtime_locomotion_main(GscRuntime*r,const GscEntityExecutionCertificate
     !gsc_runtime_r243_controller_storage_separate(r,out,sizeof(*out))||
     Cod1ModelStringOverlap(input,sizeof(*input),out,sizeof(*out))||
     Cod1ModelStringOverlap(map,sizeof(*map),out,sizeof(*out)))return 0;
- return locomotion_vm_execute(r,input,map,source,out,0);
+ return locomotion_vm_execute(r,input,map,source,out,0,0);
 }
 
 GscLocomotionRun gsc_runtime_owned_locomotion_main(GscRuntime*r){
  GscLocomotionRun result={0};
  GscLocomotionRequest request=gsc_session_take_locomotion(r);
  if(request.actor.serial&&locomotion_vm_available(r,request.source))
-  result.ok=locomotion_vm_execute(r,&request.actor,&request.map,request.source,&result.run,1);
+  result.ok=locomotion_vm_execute(r,&request.actor,&request.map,request.source,&result.run,1,request.painSelection);
  return result;
 }

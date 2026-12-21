@@ -6,6 +6,7 @@ typedef struct {
  GscEntityExecutionCertificate actor;
  GscMapExecutionCertificate map;
  int source;
+ uint64_t painSelection; /* Nonzero asks about the retained handle before Think. */
 } GscLocomotionRequest;
 typedef struct { int ok; GscEntityScriptRun run; } GscLocomotionRun;
 /* Single-use handoff between the real Session and its own VM. None of these

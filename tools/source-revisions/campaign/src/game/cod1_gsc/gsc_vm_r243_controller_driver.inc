@@ -308,7 +308,7 @@ static int r243_replace_main(void *context,int phase,uint64_t selection,int (*fe
  GscRuntime *r;
  Task *t;
  int matched,ok=0,kill_endon=0,j,queued,wake;uint64_t insertion,stamp;
- int children=0;
+ int children=0,finishedPain=0;
  R243MapEndon*saved=NULL;
  if(!x)return 0;
  if(x->busy||x->failed||phase!=x->next||phase<0||phase>1||!fence){x->failed=1;return 0;}
@@ -323,9 +323,11 @@ static int r243_replace_main(void *context,int phase,uint64_t selection,int (*fe
   * waiter. Both are real native57080 recipients; the runtime gate is not a
   * task-status test. Keep unsupported receiver domains closed. */
  if(o->ordinary_source&&!o->initial_stop&&t->status==TASK_DEAD){
-  if(!r243_map_returned_main(r,t,o->ordinary_source)||
-     !(children=r243_map_collect_endons(r,t,&l->q.entity,NULL,0)))goto done;
-  if(phase==1){
+  if(!r243_map_returned_main(r,t,o->ordinary_source)){
+   if(!r243_map_pain_finished(r,t,o->ordinary_source))goto done;
+   finishedPain=1;
+  }else if(!(children=r243_map_collect_endons(r,t,&l->q.entity,NULL,0)))goto done;
+  if(phase==1&&children){
    saved=calloc((size_t)children,sizeof(*saved));
    if(!saved||r243_map_collect_endons(r,t,&l->q.entity,saved,children)!=children)goto done;
   }
@@ -344,7 +346,11 @@ static int r243_replace_main(void *context,int phase,uint64_t selection,int (*fe
   if(matched<0||r->error[0]||x->failed||!r243_controller_scope(l)||!fence(game)||
      x->failed||memcmp(o,&x->seal,sizeof(*o))||!r243_main_task_owned(r,t,x->seal.task_serial)||
      t->retained_owner_refs!=1||r237_bucket(r)!=l->now)goto done;
-  if(children){
+  if(finishedPain){
+   if(!r243_map_pain_finished(r,t,o->ordinary_source)||
+      t->r237_enqueued!=queued||t->wake_ms!=wake||t->r237_insertion!=insertion||
+      t->r243_time_root_incarnation!=stamp)goto done;
+  }else if(children){
    if(t->status!=TASK_DEAD||t->context_retired||t->depth||t->host_entry_pins||
       t->r237_enqueued!=queued||t->wake_ms!=wake||t->r237_insertion!=insertion||
       t->r243_time_root_incarnation!=stamp||!r243_map_endons_retired(r,saved,children))goto done;

@@ -267,7 +267,7 @@ int gsc_session_locomotion_map_matches(const GscRuntime *runtime,GscMapExecution
 }
 
 static int session_locomotion_execute(GscSession*s,uint64_t id,const GscEntityExecutionCertificate*input,
- int source,char*error,size_t cap,int owned){
+ int source,char*error,size_t cap,int owned,uint64_t painSelection){
  GscEntityExecutionCertificate cert;GscEntityScriptRun result={0};int ok;
  SessionMapControllerCall mapped={0};
  GscR237FrameView v;
@@ -283,7 +283,7 @@ static int session_locomotion_execute(GscSession*s,uint64_t id,const GscEntityEx
     !session_map_controller_begin(s,&mapped,&cert.owner,cert.serial,v.frame_generation)))
   return session_leave_rejected(s,"map path MAIN requires current closed frame",error,cap);
  if(owned){
-  SessionLocomotionCall call={s,id,0,{cert,s->actor_bootstrap.map_certificate,source}};
+  SessionLocomotionCall call={s,id,0,{cert,s->actor_bootstrap.map_certificate,source,painSelection}};
   SessionLocomotionCall *outer=session_locomotion_active;
   GscLocomotionRun vm;
   session_locomotion_active=&call;
@@ -298,6 +298,14 @@ static int session_locomotion_execute(GscSession*s,uint64_t id,const GscEntityEx
  if(ok&&(!session_r237_frame_resources_current(s)||memcmp(input,&cert,sizeof(cert))))
   return session_failed(s,"locomotion MAIN resources retired",error,cap);
  if(!session_after_vm(s,ok!=0,error,cap))return 0;
+ if(painSelection){
+  if(!owned||!mapped.s||source!=GSC_MAP_PAIN||!result.task_serial||
+     memcmp(&result.entity,&cert.owner,sizeof(result.entity))||
+     !((ok==GSC_MAP_PAIN_ENDED&&result.status==GSC_ENTITY_ENTRY_RETURNED)||
+       (ok==GSC_MAP_MAIN_RUNNING&&(result.status==GSC_ENTITY_ENTRY_WAITING||result.status==GSC_ENTITY_ENTRY_SLEEPING))))
+    return session_failed(s,"pain MAIN liveness lost its actor",error,cap);
+  return ok;
+ }
  if(ok==GSC_MAP_MAIN_BODY){
   if(!owned||!mapped.s||source!=GSC_MAP_DEATH||!result.task_serial||
      result.status!=GSC_ENTITY_ENTRY_RETURNED||memcmp(&result.entity,&cert.owner,sizeof(result.entity)))
@@ -310,12 +318,19 @@ static int session_locomotion_execute(GscSession*s,uint64_t id,const GscEntityEx
 
 int gsc_session_locomotion_main(GscSession*s,uint64_t id,const GscEntityExecutionCertificate*input,int source,char*error,size_t cap){
  if(source<0||source>2||!session_controller_buffers(s,input,sizeof(*input),NULL,0,error,cap))return 0;
- return session_locomotion_execute(s,id,input,source,error,cap,0);
+ return session_locomotion_execute(s,id,input,source,error,cap,0,0);
 }
 
 GscLocomotionMainResult gsc_session_owned_locomotion_main(GscSession*s,uint64_t id,GscEntityExecutionCertificate cert,int source){
  GscLocomotionMainResult result={0};
  if(s&&source>=0&&(source<=2||(s->map_actor_animations_enabled&&GscMapOrdinarySource(source)))&&(!s->runtime||s->program))
-  result.ok=session_locomotion_execute(s,id,&cert,source,result.error,sizeof(result.error),1);
+  result.ok=session_locomotion_execute(s,id,&cert,source,result.error,sizeof(result.error),1,0);
+ return result;
+}
+
+GscLocomotionMainResult gsc_session_owned_pain_status(GscSession*s,uint64_t id,GscEntityExecutionCertificate cert,uint64_t selection){
+ GscLocomotionMainResult result={0};
+ if(s&&selection&&s->map_actor_animations_enabled&&s->runtime&&s->program)
+  result.ok=session_locomotion_execute(s,id,&cert,GSC_MAP_PAIN,result.error,sizeof(result.error),1,selection);
  return result;
 }

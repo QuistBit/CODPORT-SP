@@ -4,17 +4,17 @@
 /* Stable VM/GAME dispatch keys, independent of ATR indices and state IDs.
  * Source 4 belongs exclusively to the scripted record controller. */
 enum { GSC_MAP_COMBAT = 5, GSC_MAP_REACQUIRE = 6, GSC_MAP_COVER_FIRST = 7, GSC_MAP_COVER_LAST = 16,
-       GSC_MAP_DEATH = 17 };
+       GSC_MAP_DEATH = 17, GSC_MAP_PAIN = 18 };
 /* Positive results of a closed campaign MAIN visit. Only the death
  * source can hand its finished animation back to GAME for conversion. */
-enum { GSC_MAP_MAIN_RUNNING=1, GSC_MAP_MAIN_BODY=2 };
+enum { GSC_MAP_MAIN_RUNNING=1, GSC_MAP_MAIN_BODY=2, GSC_MAP_PAIN_ENDED=3 };
 /* The ten cover roots are consecutive in the Actor script table at 2FE20.
  * Their order differs from physical pathnode types. */
 static int GscMapCoverSource(int root){
  return root>=2&&root<=11?GSC_MAP_COVER_FIRST+(root-2):0;
 }
 static int GscMapOrdinarySource(int source){
- return (source>=1&&source<=3)||source==GSC_MAP_COMBAT||source==GSC_MAP_REACQUIRE||source==GSC_MAP_DEATH||
+ return (source>=1&&source<=3)||source==GSC_MAP_COMBAT||source==GSC_MAP_REACQUIRE||source==GSC_MAP_DEATH||source==GSC_MAP_PAIN||
    (source>=GSC_MAP_COVER_FIRST&&source<=GSC_MAP_COVER_LAST);
 }
 static const char*GscMapOrdinaryModule(int source){
@@ -30,6 +30,7 @@ static const char*GscMapOrdinaryModule(int source){
  case 3:return "animscripts/walk";
  case GSC_MAP_COMBAT:return "animscripts/combat";
  case GSC_MAP_DEATH:return "animscripts/death";
+ case GSC_MAP_PAIN:return "animscripts/pain";
  case GSC_MAP_REACQUIRE:return "animscripts/reacquire";
  default:return NULL;
  }
