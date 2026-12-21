@@ -44,26 +44,72 @@ static int GscVehicleWheelTags(GscVehicleMethodLease*l){
     l->expected=*l->row;
     return 1;
 }
-static int GscVehicleWheelOffset(GscVehicleMethodLease*l,unsigned wheel,float out[3]){
+/* Every read comes from the current allocation, including after an
+ * ordinary vehicle deletion followed by reuse of the previous slot. */
+int G_Cod1VehicleScriptTree(const GscEntityRef *ref,GscTreeModel *out){
+    GscTreeModel value={0};
+    GscVehicleRow *r;
+    if (!ref || !out || !gscVehicleBankEpoch || gscVehicleBusy ||
+        ref->epoch!=gscVehicleBankEpoch || GscVehiclePrivate(out,sizeof(*out)) ||
+        C1V14_Overlap(ref,sizeof(*ref),out,sizeof(*out))) return 0;
+    r=GscVehicleFind(ref);
+    if (!r || r->deleteAttempted || !GscVehicleCommitted(r,ref,r->serial) ||
+        !GscVehiclePrepared(r)) return 0;
+    value.key=GscVehicleKey(r);
+    value.topology=r->topology.topologySerial;
+    value.revision=r->treeRevision;
+    *out=value;
+    return 1;
+}
+static int GscVehicleDObjTag(const GscVehicleRow *r,const char *name,int index,
+                            cod1ScriptTagResult_t *out){
     cod1ScriptTagRequest_t q={0},expected;
     cod1ScriptTagResult_t result={0};
-    const GscVehicleRow *r=&l->expected;
     int status;
-    if (!GscVehicleMethodCurrent(l) || r->wheelIndex[wheel]<0 ||
-        strlen(r->model)>=sizeof(q.model.path)) return 0;
+    if (index< -1 || index>=(int)r->topology.boneCount || !name || !*name ||
+        strlen(name)>=sizeof(q.name) || strlen(r->model)>=sizeof(q.model.path)) return 0;
     q.version=COD1_SCRIPT_TAG_API;q.bytes=sizeof(q);
     q.model.version=COD1_TREE_API;q.model.bytes=sizeof(q.model);
-    q.model.gameTime=l->time;q.model.key=GscVehicleKey(r);
+    q.model.gameTime=level.time;q.model.key=GscVehicleKey(r);
     q.model.topology=r->topology.topologySerial;q.model.expected=r->treeRevision;
     q.model.modelIndex=r->modelIndex;
     strcpy(q.model.path,r->model);
-    q.space=r->treeSpace;q.expectedIndex=r->wheelIndex[wheel];
-    strcpy(q.name,gscWheelName[wheel]);expected=q;
+    q.space=r->treeSpace;q.expectedIndex=index;
+    strcpy(q.name,name);expected=q;
     status=trap_Cod1DObjScriptTag(&q,&result);
-    if (!GscVehicleMethodCurrent(l) || memcmp(&q,&expected,sizeof(q)) || status!=COD1_DOBJ_OK ||
+    if (level.time!=q.model.gameTime || memcmp(&q,&expected,sizeof(q)) ||
         result.version!=q.version || result.bytes!=sizeof(result) || !result.frame ||
-        result.topology!=q.model.topology || result.revision!=q.model.expected ||
-        result.index!=q.expectedIndex || !result.hasMatrix) return 0;
+        result.topology!=q.model.topology || result.revision!=q.model.expected) return 0;
+    if (index==-1 && status==COD1_DOBJ_TAG_ABSENT && result.index==-1 && !result.hasMatrix)
+        return -1;
+    if (status!=COD1_DOBJ_OK || result.index<0 || result.index>=(int)r->topology.boneCount ||
+        (index>=0 && result.index!=index) || result.hasMatrix!=(unsigned)(index>=0)) return 0;
+    *out=result;
+    return 1;
+}
+int G_Cod1VehicleScriptTag(const GscEntityRef *ref,const GscTreeModel *model,
+                          const char *name,int index,cod1ScriptTagResult_t *out){
+    GscTreeModel live;
+    GscVehicleRow copy,*r;
+    cod1ScriptTagResult_t result={0};
+    int status;
+    if (!model || !out || GscVehiclePrivate(out,sizeof(*out)) ||
+        !G_Cod1VehicleScriptTree(ref,&live) || memcmp(model,&live,sizeof(live))) return 0;
+    r=GscVehicleFind(ref);
+    if (!r) return 0;
+    copy=*r;
+    status=GscVehicleDObjTag(&copy,name,index,&result);
+    if (!status || !G_Cod1VehicleScriptTree(ref,&live) || memcmp(model,&live,sizeof(live)) ||
+        memcmp(r,&copy,sizeof(copy))) return 0;
+    if (status==1) *out=result;
+    return status;
+}
+static int GscVehicleWheelOffset(GscVehicleMethodLease*l,unsigned wheel,float out[3]){
+    cod1ScriptTagResult_t result={0};
+    const GscVehicleRow *r=&l->expected;
+    if (!GscVehicleMethodCurrent(l) || r->wheelIndex[wheel]<0 ||
+        GscVehicleDObjTag(r,gscWheelName[wheel],r->wheelIndex[wheel],&result)!=1 ||
+        !GscVehicleMethodCurrent(l)) return 0;
     VectorCopy(result.matrix[3],out);
     return isfinite(out[0]) && isfinite(out[1]) && isfinite(out[2]);
 }

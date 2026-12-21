@@ -1,6 +1,8 @@
 #ifndef G_COD1_VEHICLE_H
 #define G_COD1_VEHICLE_H
-#include "cod1_gsc/gsc_fixture.h"
+#include "g_cod1_entity_host.h"
+int G_Cod1VehicleScriptTree(const GscEntityRef *,GscTreeModel *);
+int G_Cod1VehicleScriptTag(const GscEntityRef *,const GscTreeModel *,const char *,int,cod1ScriptTagResult_t *);
 int G_Cod1VehicleMapCleanup(void);
 int G_Cod1VehicleBeforeFree(const GscEntityRef*);
 /* Ordinary G_FreeEntity phases: entry, unlinked, resources retired, memset. */

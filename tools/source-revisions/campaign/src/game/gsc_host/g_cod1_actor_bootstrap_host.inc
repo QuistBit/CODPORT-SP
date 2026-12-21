@@ -826,6 +826,40 @@ static int Cod1MapModelRead(const GscEntityRef *input,GscStringCastValue *out,ch
     if(ok)*out=value;
     return ok;
 }
+#include "../g_cod1_vehicle.h"
+/* The model field uses GAME's current CS_MODELS entry. The health field
+ * belongs to the physical vehicle, independently of an Actor lease. */
+static int Cod1CampaignVehicleField(const GscEntityRef *input,int model,
+        GscStringCastValue *out,const GscStringCastValue *write){
+    GscMapExecutionCertificate map=cod1ActorPrefixHost.map_certificate;
+    GscTreeModel first,last;
+    GscStringCastValue value={0};
+    GscEntityRef ref;
+    gentity_t before,*e;
+    char text[MAX_STRING_CHARS];
+    int now=level.time;
+    if (!input || (write && (model || write->type!=5)) || (!out==!write) ||
+        Cod1MapModelPrivate(input,sizeof(*input)) ||
+        Cod1MapModelPrivate(write?write:out,sizeof(value)) ||
+        Cod1AiOverlap(input,sizeof(*input),write?write:out,sizeof(value)) ||
+        !Cod1CampaignFieldCurrent(&map) || !G_Cod1VehicleScriptTree(input,&first)) return 0;
+    ref=*input;e=g_entities+ref.slot;before=*e;
+    if (model) {
+        if (e->s.modelindex<=0 || e->s.modelindex>=MAX_MODELS) return 0;
+        memset(text,0xa5,sizeof(text));
+        trap_GetConfigstring(CS_MODELS+e->s.modelindex,text,sizeof(text));
+        if (!memchr(text,0,sizeof(text)) || strlen(text)>=sizeof(value.string)) return 0;
+        value.type=1;strcpy(value.string,text);
+    } else {
+        value.type=5;value.integer=write?write->integer:e->health;
+    }
+    if (!Cod1CampaignFieldCurrent(&map) || level.time!=now || !Cod1AiRefEqual(&ref,input) ||
+        !G_Cod1VehicleScriptTree(&ref,&last) || memcmp(&first,&last,sizeof(first)) ||
+        memcmp(e,&before,sizeof(before)) || (model && strcmp(e->model,text))) return 0;
+    if (write) e->health=value.integer;
+    else *out=value;
+    return 1;
+}
 static int Cod1CampaignFieldRead(void *user,const GscEntityRef *ref,const char *name,
     GscStringCastValue *out,char *error,size_t size){
     const char *field=Cod1CampaignPlayerHealthName(ref,name);
@@ -843,6 +877,9 @@ static int Cod1CampaignFieldRead(void *user,const GscEntityRef *ref,const char *
     if(name&&G_Cod1EntitySameAllocation(ref)){
         const char *classname=g_entities[ref->slot].classname;
         int brush=classname&&!strcmp(classname,"script_brushmodel");
+        if(classname&&!strcmp(classname,"script_vehicle")&&
+           (!Q_stricmp(name,"model")||!Q_stricmp(name,"health")))
+            return Cod1CampaignVehicleField(ref,!Q_stricmp(name,"model"),out,NULL);
         if(classname&&!Q_stricmp(name,"model")&&(brush||!strcmp(classname,"script_model")))
             return Cod1MapModelRead(ref,out,error,size,brush,0);
         if(brush&&!Q_stricmp(name,"spawnflags"))
@@ -874,6 +911,9 @@ static int Cod1CampaignFieldWrite(void *user,const GscEntityRef *ref,const char 
         GscMapExecutionCertificate map=cod1ActorPrefixHost.map_certificate;
         return G_Cod1PlayerHealthFieldWrite(ref,field,value,error,size,Cod1CampaignFieldCurrent,&map);
     }
+    if(name&&!Q_stricmp(name,"health")&&G_Cod1EntitySameAllocation(ref)&&
+       g_entities[ref->slot].classname&&!strcmp(g_entities[ref->slot].classname,"script_vehicle"))
+        return value&&Cod1CampaignVehicleField(ref,0,NULL,value);
     if(name&&!Q_stricmp(name,"count")&&G_Cod1SpawnerIntakeIdentity(ref))
         return G_Cod1SpawnerCountWrite(ref,value,error,size);
     if(name&&!Q_stricmp(name,"anim_pose"))

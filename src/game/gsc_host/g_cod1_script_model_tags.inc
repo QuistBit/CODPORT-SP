@@ -101,7 +101,7 @@ typedef struct {
     cod1ActorBankOwner_t bank;
     char path[sizeof(((cod1ScriptModelRequest_t*)0)->path)];
     uint64_t serial,generation;
-    int frame,now;
+    int frame,now,vehicle;
     int (*current)(void*);
     void*ctx;
 } C1ScriptTagCall;
@@ -109,6 +109,7 @@ typedef struct {
 static int ScriptTagCheck(const C1ScriptTagCall*c){
     const GscEntityRef*r=&c->ref;
     const ScriptModelThreadOwner*slot=scriptModelThreads+r->slot;
+    GscTreeModel live;
     const gentity_t*e=g_entities+r->slot;
     return cod1ActorLookOperation.busy&&!cod1ActorLookOperation.cancelled&&
         cod1ActorLookOperation.serial==c->serial&&!cod1GenericOperation.busy&&
@@ -116,7 +117,8 @@ static int ScriptTagCheck(const C1ScriptTagCall*c){
         ActorGenericMapMatches(&c->bank)&&level.time==c->now&&level.framenum==c->frame&&
         G_Cod1ScriptFrameEntered()&&cod1EntityReady&&!memcmp(r,c->input,sizeof(*r))&&
         (!c->request||!memcmp(&c->original,c->request,sizeof(c->original)))&&
-        !memcmp(&c->receipt,slot,sizeof(*slot))&&G_Cod1ScriptTreeCurrent(r,&slot->tree)&&
+        (c->vehicle ? G_Cod1VehicleScriptTree(r,&live)&&!memcmp(&live,&c->receipt.tree,sizeof(live)) :
+         !memcmp(&c->receipt,slot,sizeof(*slot))&&G_Cod1ScriptTreeCurrent(r,&slot->tree))&&
         !memcmp(&c->body,e,sizeof(*e))&&e->model&&!strcmp(e->model,c->path);
 }
 static int ScriptTagFence(const C1ScriptTagCall*c){
@@ -128,7 +130,7 @@ static int ScriptTagFence(const C1ScriptTagCall*c){
 static int ScriptTagSample(const C1ScriptTagCall*c,float world[16]){
     const char*name=c->original.tag;
     const GscEntityRef*r=&c->ref;
-    const GscTreeModel*model=&scriptModelThreads[r->slot].tree;
+    const GscTreeModel*model=c->vehicle?&c->receipt.tree:&scriptModelThreads[r->slot].tree;
     const C1ScriptTagCache*hit=&scriptTagCache;
     cod1ScriptTagResult_t lookup={0},row={0};
     int missing=0;
@@ -139,10 +141,16 @@ static int ScriptTagSample(const C1ScriptTagCall*c,float world[16]){
         memcpy(world,hit->world,sizeof(hit->world));
         return 1;
     }
-    if(!ScriptTagQuery(r,model,name,-1,&lookup,NULL,0,&missing))
-        return missing&&ScriptTagFence(c)?-1:0;
-    if(!ScriptTagFence(c)||!G_Cod1ScriptTag(r,model,name,lookup.index,&row)||
-       row.frame!=lookup.frame||!ScriptTagFence(c))return 0;
+    if(c->vehicle){
+        int status=G_Cod1VehicleScriptTag(r,model,name,-1,&lookup);
+        if(status!=1)return status<0&&ScriptTagFence(c)?-1:0;
+        if(!ScriptTagFence(c)||G_Cod1VehicleScriptTag(r,model,name,lookup.index,&row)!=1)return 0;
+    }else{
+        if(!ScriptTagQuery(r,model,name,-1,&lookup,NULL,0,&missing))
+            return missing&&ScriptTagFence(c)?-1:0;
+        if(!ScriptTagFence(c)||!G_Cod1ScriptTag(r,model,name,lookup.index,&row))return 0;
+    }
+    if(row.frame!=lookup.frame||!ScriptTagFence(c))return 0;
     return ScriptTagWorld(c->body.r.currentOrigin,c->body.r.currentAngles,row.matrix,world);
 }
 
@@ -164,11 +172,20 @@ static int ScriptTagReadMap(const GscEntityRef*input,uint64_t runtime,int now,
        (q&&(!out||input!=&q->entity||q->runtime_identity!=runtime||!q->catalog_identity||q->now_ms!=now||
             q->precision_bits!=53||q->rounding||ActorGenericPrivate(q,sizeof(*q))||ActorGenericPrivate(out,sizeof(*out))||
             (q->method!=GSC_ACTOR_LOOK_TAG_ORIGIN&&q->method!=GSC_ACTOR_LOOK_TAG_ANGLES))))return 0;
-    slot=scriptModelThreads+input->slot;m=&slot->tree;e=g_entities+input->slot;
-    if(!G_Cod1ScriptTreeCurrent(input,m)||!m->topology||!e->s.modelindex||!e->model||
+    slot=scriptModelThreads+input->slot;e=g_entities+input->slot;
+    c.vehicle=e->s.density==COD1_VEHICLE_NET_MARKER;
+    if(c.vehicle){
+        memset(&c.receipt,0,sizeof(c.receipt));
+        if(!G_Cod1VehicleScriptTree(input,&c.receipt.tree))return 0;
+    }else{
+        if(!G_Cod1ScriptTreeCurrent(input,&slot->tree))return 0;
+        c.receipt=*slot;
+    }
+    m=c.vehicle?&c.receipt.tree:&slot->tree;
+    if(!m->topology||!e->s.modelindex||!e->model||
        !*e->model||strlen(e->model)>=sizeof(c.path)||m->key.slot!=input->slot||
        m->key.epoch!=input->epoch||m->key.generation!=input->generation)return 0;
-    c.input=input;c.ref=*input;c.request=q;c.receipt=*slot;c.body=*e;c.bank=cod1GenericMapOwner;
+    c.input=input;c.ref=*input;c.request=q;c.body=*e;c.bank=cod1GenericMapOwner;
     c.frame=level.framenum;c.now=now;c.current=current;c.ctx=ctx;c.generation=cod1MapTrees.generation;
     strcpy(c.path,e->model);
     if(q)c.original=*q;
