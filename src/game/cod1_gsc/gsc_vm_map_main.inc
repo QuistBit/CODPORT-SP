@@ -146,9 +146,10 @@ static int r243_map_returned_main(const GscRuntime*r,const Task*root,int source)
  }
  return 0;
 }
-/* A short pain MAIN can return in the start command. Keep its exact
- * handle for the subsequent Think 65760 even if no descendant waits.
- * Running children continue to use the ordinary family checks above. */
+/* A returned pain MAIN keeps its exact handle until Think 65760
+ * replaces it. Other threads can outlive the body animation (e.g.
+ * dialogue). Only a matching killanimscript endon owes retirement.
+ * Never confuse an invalid child with an independent one. */
 static int r243_map_pain_finished(const GscRuntime*r,const Task*root,int source){
  int i;
  if(!r||!r->map_actor_animations_enabled||source!=GSC_MAP_PAIN||
@@ -157,7 +158,10 @@ static int r243_map_pain_finished(const GscRuntime*r,const Task*root,int source)
     root->host_entry_pins||root->retained_owner_refs!=1)return 0;
  for(i=0;i<r->task_count;i++){
   const Task*t=task_at(r,i);
-  if(!t||(t!=root&&t->map_path_main==root->serial&&t->status!=TASK_DEAD))return 0;
+  if(!t)return 0;
+  if(t==root||t->map_path_main!=root->serial||t->status==TASK_DEAD)continue;
+  if(t->host_entry_pins||!r243_map_family_member(root,t)||
+     endon_matches_owner(r,t,&root->initial_self.entity,"killanimscript",0))return 0;
  }
  return 1;
 }

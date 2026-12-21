@@ -12,6 +12,9 @@ FIXTURE = r"""
 #include <stdio.h>
 #include <stdint.h>
 #include <string.h>
+#include <stdlib.h>
+#define G_Printf(...) ((void)0)
+enum { EVENT_ENTITY=1 };
 enum {TASK_READY, TASK_SLEEP, TASK_EVENT, TASK_DEAD};
 enum {V_ENTITY=7};
 typedef struct { uint64_t epoch; unsigned slot,generation; } Ref;
@@ -22,6 +25,8 @@ typedef struct {
  uint64_t r237_insertion,r243_time_root_incarnation;
  unsigned retained_owner_refs,host_entry_pins;
  struct {int kind; Ref entity;} initial_self;
+ struct {int scope;Ref owner;char event[32];} endon[3];
+ int event_scope;Ref event_owner;char event[32];
  struct {uint64_t serial;Ref owner;int(*current)(void);} certificate;
  struct {uint64_t receipt;int(*current)(void);} map_certificate;
 } Task;
@@ -64,7 +69,7 @@ static int task_member(const GscRuntime*r,const Task*t){
  return t==r->actors[0]||t==r->actors[1]||t==r->actors[2];
 }
 typedef struct {uint64_t runtime_identity,actor_serial;Ref entity;int locomotion_source;uint64_t frame_generation;} GscActorControllerRequest;
-typedef struct { GscActorControllerRequest q; int now; GscMapExecutionCertificate map; GscRuntime*r; } R243ControllerLease;
+typedef struct { GscActorControllerRequest q; int now; GscMapExecutionCertificate map; GscRuntime*r; uint64_t time_root; } R243ControllerLease;
 typedef struct {
  R243ControllerLease *lease;
  R243ControllerMainOwner *owner,owner_seal;
@@ -342,6 +347,58 @@ static void finished_death_test(void){
  }
  puts("PASS completed death MAIN, 65536 lifetime cases and 19 notification outcomes");
 }
+static int replacement_current(void*p){ return p!=NULL; }
+static void pain_replacement_test(Task root,Task child){
+ unsigned i;
+ for(i=0;i<16;++i){
+  GscRuntime r={0};
+  Task t=root,later=child,copy;
+  R243ControllerLease lease={0};
+  R243ControllerMainOwner*o=r.r243_controller_main;
+  R243MainReplacement x={0};
+  endingFault=notified=0;
+  t.status=TASK_DEAD;t.depth=t.host_entry_pins=0;t.retained_owner_refs=1;
+  later.status=TASK_EVENT;later.host_entry_pins=0;later.endon_count=2;
+  later.wake_ms=177;later.r237_insertion=3;later.r243_time_root_incarnation=5;
+  r.actors[0]=&t;r.actors[1]=&later;r.task_count=2;
+  r.map_actor_animations_enabled=r.endon_enabled=r.event_payloads_enabled=r.r237_frame_buckets_enabled=1;
+  r.bucket=23750;
+  o->task=&t;o->task_serial=t.serial;o->used=1;o->ordinary_source=GSC_MAP_PAIN;
+  o->entity=t.initial_self.entity;o->selection=3;o->receipt=71;
+  lease.r=&r;lease.now=r.bucket;lease.time_root=5;lease.q.entity=o->entity;
+  switch(i){
+  case 0:later.status=TASK_DEAD;break;
+  case 1:break;
+  case 2:later.status=TASK_SLEEP;break;
+  case 3:later.status=TASK_READY;break;
+  case 4:later.host_entry_pins=1;break;
+  case 5:later.certificate.current=other;break;
+  case 6:later.initial_self.entity.generation++;break;
+  case 7:later.retained_owner_refs=1;break;
+  case 8:later.serial=t.serial;break;
+  case 9:later.depth=0;break;
+  case 10:later.context_retired=1;break;
+  case 11:t.retained_owner_refs=2;break;
+  case 12:o->ordinary_source=GSC_MAP_COMBAT;break;
+  case 13:later.kill=1;break;
+  case 14:endingFault=1;break;
+  case 15:endingFault=5;break;
+  }
+  copy=later;
+  x.owner=o;x.lease=&lease;x.seal=*o;
+  assert(r243_replace_main(&x,0,3,replacement_current,&r)==(i<4||i>=13));
+  if(!x.failed){
+   assert(x.next==1&&!notified&&t.retained_owner_refs==1);
+   assert(r243_replace_main(&x,1,3,replacement_current,&r)==(i<4));
+   assert(notified==1);
+   if(i<4)assert(x.next==2&&!o->used&&!t.retained_owner_refs);
+   else assert(o->used&&t.retained_owner_refs);
+  }else assert(o->used&&!notified&&t.retained_owner_refs);
+  assert(!memcmp(&copy,&later,sizeof(copy)));
+ }
+ endingFault=notified=0;
+ puts("PASS completed pain MAIN, independent waiters, endon retirement and stale task owners");
+}
 int main(void){
  scripted_death_test();
  pain_status_test();finished_death_test();
@@ -363,6 +420,7 @@ int main(void){
  r.actors[1]=r.executing_task=&child;
  assert(r243_map_path_executing(&r,&root));
  resumed(root,child);
+ pain_replacement_test(root,child);
  CHANGE(root.host_entry_pins,1);CHANGE(root.status,TASK_SLEEP);CHANGE(root.status,TASK_DEAD);
  CHANGE(root.context_retired,1);CHANGE(root.initial_self.kind,1);CHANGE(root.map_path_main,4);
  CHANGE(root.map_certificate.receipt,0);CHANGE(root.map_certificate.current,other);
@@ -414,8 +472,8 @@ def main():
     transfer = read_function(path.with_name("gsc_vm_map_step.inc"), "static int r243_map_transferred_main(")
     drain = read_function(path, "static int r243_map_drain_command(")
     controller = (CAMPAIGN / "gsc_vm_r243_controller_driver.inc").read_text(encoding="utf-8")
-    start = controller.index("/* A returned MAIN has no continuation.")
-    kill = controller[start:controller.index("static int r243_replace_main(", start)]
+    start = controller.index("/* One select call owns the old reference")
+    kill = controller[start:controller.index("int gsc_runtime_r243_controller_prefix(", start)]
     death = read_function(CAMPAIGN / "gsc_vm_locomotion_main.inc", "static int locomotion_scripted_death(")
     returned_death = read_function(CAMPAIGN / "gsc_vm_locomotion_main.inc", "static int locomotion_death_returned(")
     end_death = read_function(CAMPAIGN / "gsc_vm_locomotion_main.inc", "static int locomotion_end_death(")
