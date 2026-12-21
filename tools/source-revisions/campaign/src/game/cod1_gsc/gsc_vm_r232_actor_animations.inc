@@ -245,7 +245,9 @@ static int actor_animation_binding(GscRuntime *r,const Value *v,int line,GscAnim
 static int actor_animation_float(GscRuntime *r,const Value *v,int line,int signed_value,uint32_t *bits) {
     uint32_t magnitude;
     if(!float_arithmetic_number_bits(r,v,line,bits))return 0;magnitude=*bits&UINT32_C(0x7fffffff);
-    if((!signed_value&&(*bits>>31))||((magnitude>>23)==255)||(magnitude&&!(magnitude>>23)))
+    /* A zero blend can come from -1 * sin(0). Keep the scalar bits for
+     * the tree and let the method enforce any strictly positive weight. */
+    if((!signed_value&&magnitude&&(*bits>>31))||((magnitude>>23)==255)||(magnitude&&!(magnitude>>23)))
         return rfail(r,line,"actor animation GetFloat requires finite normal values or zero in selected sign domain");
     return 1;
 }
