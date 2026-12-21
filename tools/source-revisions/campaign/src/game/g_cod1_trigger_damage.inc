@@ -9,7 +9,7 @@ static GscEntityRef cod1DamageTriggerRefs[MAX_GENTITIES];
 static int cod1DamageTriggerDeadline[MAX_GENTITIES];
 typedef struct {
     int threshold, accumulate, threadModel;
-    qboolean selected, retire;
+    qboolean selected, retire, actor;
 } cod1NativeDamageTrigger_t;
 static cod1NativeDamageTrigger_t nativeDamageTriggers[MAX_GENTITIES];
 static int Cod1DamageTriggerSame(const GscEntityRef *ref) {
@@ -19,7 +19,7 @@ static int Cod1DamageTriggerSame(const GscEntityRef *ref) {
     e=&g_entities[ref->slot];return e->classname&&!strcmp(e->classname,"trigger_damage")&&
         e->r.linked&&e->r.bmodel&&e->r.contents==CONTENTS_TRIGGER&&e->s.eType==ET_INVISIBLE&&
         (e->r.svFlags&SVF_NOCLIENT)&&!e->touch&&!e->use&&
-        (nativeDamageTriggers[ref->slot].selected ||
+        (nativeDamageTriggers[ref->slot].selected || nativeDamageTriggers[ref->slot].actor ||
          (e->takedamage==(e->spawnflags==3?qtrue:qfalse)&&(e->spawnflags==0||e->spawnflags==3)));
 }
 /* GAME 38380 only sets this bit on trigger_damage. Keep it on the
@@ -55,14 +55,18 @@ void SP_trigger_damage(gentity_t *e) {
     cod1DamageTriggerOwned[ref.slot]=0;
     nativeDamageTriggers[ref.slot]=(cod1NativeDamageTrigger_t){0};
     native.selected=G_Cod1NativeDamageTriggerSelected();
+    /* The Actor map clock is distinct from the native course threads.
+     * Keep grenade segment selection with the original producer. */
+    native.actor=!native.selected&&G_Cod1GscFeature47(C1CP47_F_ACTOR_PREFIX)==1&&
+                 G_Cod1GscFeature47(C1CP47_F_PLACED_STATE)==1;
     if(!G_Cod1EntitySameAllocation(&ref))return;
     if(!G_Cod1GscTestEntityEventsEnabled()||
-       (!native.selected&&e->spawnflags!=0&&(e->spawnflags!=3||G_Cod1GscFeature47(C1CP47_F_GRENADES)!=1))){
+       (!native.selected&&!native.actor&&e->spawnflags!=0&&(e->spawnflags!=3||G_Cod1GscFeature47(C1CP47_F_GRENADES)!=1))){
         G_Printf("R222 trigger_damage unsupported profile/flags; entity retired\n");G_FreeEntity(e);return;
     }
     G_SpawnFloat("wait","0.5",&e->wait);
-    if(!isfinite(e->wait)||e->wait>3600.f||(!native.selected&&e->wait<0.f)){G_FreeEntity(e);return;}
-    if(native.selected) {
+    if(!isfinite(e->wait)||e->wait>3600.f||(!native.selected&&!native.actor&&e->wait<0.f)){G_FreeEntity(e);return;}
+    if(native.selected||native.actor) {
         G_SpawnInt("threshold","0",&native.threshold);
         G_SpawnInt("accumulate","0",&native.accumulate);
         G_SpawnFloat("random","0",&e->random);
@@ -73,7 +77,7 @@ void SP_trigger_damage(gentity_t *e) {
     InitTrigger(e);if(!G_Cod1EntitySameAllocation(&ref))return;
     e->s.eType=ET_INVISIBLE;e->r.svFlags|=SVF_NOCLIENT;e->r.contents=CONTENTS_TRIGGER;
     e->touch=NULL;e->use=NULL;e->takedamage=e->spawnflags==3?qtrue:qfalse;
-    if(e->spawnflags==3||native.selected)e->health=32000;
+    if(e->spawnflags==3||native.selected||native.actor)e->health=32000;
     if(e->r.bmodel)native.threadModel=e->s.modelindex;
     trap_LinkEntity(e);
     if(!G_Cod1EntitySameAllocation(&ref)||!e->r.bmodel||!e->r.linked)return;
@@ -197,7 +201,7 @@ void G_Cod1NativeDamageTriggerThink(gentity_t *trigger) {
     GscEntityRef ref;
 
     if (!G_Cod1EntityCapture(trigger,&ref) || !Cod1DamageTriggerSame(&ref) ||
-        !nativeDamageTriggers[ref.slot].selected)
+        (!nativeDamageTriggers[ref.slot].selected && !nativeDamageTriggers[ref.slot].actor))
         return;
     if (nativeDamageTriggers[ref.slot].retire)
         G_FreeEntity(trigger);
@@ -230,15 +234,16 @@ static int Cod1NativeSegmentTrigger(const cod1DamageSegment_t *segment,const Gsc
         (!segment->markedOnly || ScriptGrenadeTouch(trigger));
 }
 
-static int Cod1NativeGrenadeActivate(const cod1DamageSegment_t *segment,const GscEntityRef *trigger) {
+static int Cod1NativeDamageActivate(const cod1DamageSegment_t *segment,const GscEntityRef *trigger,
+    int (*offer)(const GscEntityRef *,const GscEntityRef *)) {
     gentity_t *entity=g_entities+trigger->slot;
     cod1NativeDamageTrigger_t *native=nativeDamageTriggers+trigger->slot;
     qboolean retire;
     int64_t due=(int64_t)segment->now+100;
 
-    /* Native filter 43DD0 rejects class 3 with flag 4. A pending
-     * damage-trigger rearm or release holds the activation, not damage. */
-    if (entity->nextthink || (entity->spawnflags&4) ||
+    /* GAME 43DD0 excludes class 3 with flag 4 and class 7 with flag 32.
+     * Threshold, accumulation and cooldown only gate activation. */
+    if (entity->nextthink || (entity->spawnflags&(offer ? 32 : 4)) ||
         (native->threshold>0 && segment->damage<native->threshold) ||
         (native->accumulate && (int64_t)32000-entity->health<native->accumulate)) {
         if (!native->accumulate)
@@ -246,9 +251,12 @@ static int Cod1NativeGrenadeActivate(const cod1DamageSegment_t *segment,const Gs
         return 1;
     }
     if ((entity->wait>0 && !G_Cod1RngOwnerReady()) ||
-        !G_Cod1NativeTriggerQueueOffer(trigger,&segment->source) || !Cod1NativeSegmentCurrent(segment))
+        !(offer ? offer(trigger,&segment->source) : G_Cod1NativeTriggerQueueOffer(trigger,&segment->source)) ||
+        (offer ? (segment->now!=level.time || !G_Cod1EntitySameAllocation(&segment->source)) :
+                 !Cod1NativeSegmentCurrent(segment)))
         return 0;
-    if (!Cod1NativeSegmentTrigger(segment,trigger))
+    if (offer ? (!Cod1DamageTriggerSame(trigger) || !native->actor) :
+                !Cod1NativeSegmentTrigger(segment,trigger))
         return 1;
     retire=entity->wait<=0;
     if (!retire) {
@@ -269,6 +277,18 @@ static int Cod1NativeGrenadeActivate(const cod1DamageSegment_t *segment,const Gs
     entity->nextthink=(int)due;
     entity->think=G_Cod1NativeDamageTriggerThink;
     return 1;
+}
+
+int G_Cod1MeleeTriggerActivate(const GscEntityRef *trigger,const GscEntityRef *source,int damage,
+    int (*offer)(const GscEntityRef *,const GscEntityRef *)) {
+    cod1DamageSegment_t segment={0};
+    if (!trigger || !source || !offer || damage<0 || !G_Cod1EntitySameAllocation(source) ||
+        !Cod1DamageTriggerSame(trigger) || !nativeDamageTriggers[trigger->slot].actor)
+        return 0;
+    segment.source=*source;
+    segment.now=level.time;
+    segment.damage=damage;
+    return Cod1NativeDamageActivate(&segment,trigger,offer);
 }
 
 static int Cod1NativeDamageSegment(const GscEntityRef *shot,const GscEntityRef *launcher,
@@ -346,7 +366,7 @@ static int Cod1NativeDamageSegment(const GscEntityRef *shot,const GscEntityRef *
             return 0;
         if (Cod1NativeSegmentTrigger(&segment,trigger) &&
             entity->s.modelindex==model && VectorCompare(entity->r.currentOrigin,origin) &&
-            VectorCompare(entity->r.currentAngles,angles) && !Cod1NativeGrenadeActivate(&segment,trigger))
+            VectorCompare(entity->r.currentAngles,angles) && !Cod1NativeDamageActivate(&segment,trigger,NULL))
             return 0;
     }
     return 1;

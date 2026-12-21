@@ -24,6 +24,8 @@ typedef struct {
 } cgCod1AliasSet;
 static cgCod1AliasSet cg_cod1MeleeSwingAlias;
 static int cg_cod1MeleeSwingLoaded;
+static cgCod1AliasSet cg_cod1MeleeHitAlias;
+static int cg_cod1MeleeHitLoaded;
 typedef struct {
     qhandle_t model,overlay;
     qhandle_t nativeFallback;
@@ -51,6 +53,7 @@ void CG_Cod1ResetViewWeapons(void) {
     CG_Cod1NativeReset();
     memset(cg_cod1Views,0,sizeof(cg_cod1Views));cg_cod1ActiveRoot=-1;
     memset(&cg_cod1MeleeSwingAlias,0,sizeof(cg_cod1MeleeSwingAlias));cg_cod1MeleeSwingLoaded=0;
+    memset(&cg_cod1MeleeHitAlias,0,sizeof(cg_cod1MeleeHitAlias));cg_cod1MeleeHitLoaded=0;
     cg_cod1ViewModel=0;cg_cod1ShotTime=-10000;cg_cod1LastShot=0;
 }
 
@@ -408,6 +411,21 @@ qboolean CG_Cod1MeleeStartEvent(centity_t *cent) {
     if(!cent)return qfalse;
     if(!CG_Cod1MeleeSwingLoad())return qfalse;
     return CG_Cod1AliasSetPlay(&cg_cod1MeleeSwingAlias,NULL,cent->currentState.number,CHAN_WEAPON);
+}
+
+/* CGAME 17089. The recipient owns the sound, even though the
+ * temporary event is a separate entity on the wire. */
+qboolean CG_Cod1MeleeHitEvent(const entityState_t *event) {
+    if(!event||event->eType!=ET_EVENTS+EV_COD1_MELEE_HIT||
+       event->otherEntityNum<0||event->otherEntityNum>=ENTITYNUM_WORLD||
+       event->otherEntityNum2<MAX_CLIENTS||event->otherEntityNum2>=ENTITYNUM_WORLD||
+       event->otherEntityNum==event->otherEntityNum2||event->eventParm<=0||
+       !CW_Get(event->eventParm-1))return qfalse;
+    if(!cg_cod1MeleeHitLoaded){
+        cg_cod1MeleeHitLoaded=1;
+        CG_Cod1AliasSetLoad("melee_hit",&cg_cod1MeleeHitAlias);
+    }
+    return CG_Cod1AliasSetPlay(&cg_cod1MeleeHitAlias,NULL,event->otherEntityNum,CHAN_AUTO);
 }
 
 static qboolean CG_Cod1SelectViewWeapon(const playerState_t *ps) {

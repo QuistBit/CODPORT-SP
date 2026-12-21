@@ -77,6 +77,7 @@ static int GscVehicleSessionNote(void*u,const GscEntityRef*owner,const char*even
  return ok&&woken>=0&&GscVehicleSessionCurrent(c);
 }
 #include "g_cod1_map_clock_driver.inc"
+#include "g_cod1_trigger_queue_host.inc"
 static int GscVehicleSessionAdvance(int now,int*advanced,int (*expired)(void),char*error,size_t cap){
  GscSessionSnapshot s;GscR237FrameView view;GscVehicleSessionFrame c;GscPlaybackCursor playback={0};
  int decision,result;
@@ -96,6 +97,10 @@ static int GscVehicleSessionAdvance(int now,int*advanced,int (*expired)(void),ch
    return GscTestNativeFrameError(error,cap,"Session refused native frame begin");
   }
   if(!GscVehicleSessionCurrent(&c))return GscTestNativeFrameError(error,cap,"Session changed after native frame begin");
+  if(gscTriggerQueue.count&&(!GscMapTriggerFrame(&c,error,cap)||!GscVehicleSessionCurrent(&c))){
+   if(error&&cap&&*error)return 0;
+   return GscTestNativeFrameError(error,cap,"map trigger wave lost its frame");
+  }
   if(!GscVehicleFrames(now,GscVehicleSessionCurrent,&c,GscVehicleSessionNote,&c))
    return GscTestNativeFrameError(error,cap,"vehicle frame or firstthink refused");
   if(!GscTurretFactoryFrames(now,GscVehicleSessionCurrent,&c))
@@ -110,7 +115,6 @@ static int GscVehicleSessionAdvance(int now,int*advanced,int (*expired)(void),ch
   GscPlaybackFrame(&playback,c.generation,NULL,error,cap)==1&&
   GscProfilePhase53(c.session,c.id,c.generation,1,NULL,error,cap,GSC53_EXCLUSIVE);
 }
-#include "g_cod1_trigger_queue_host.inc"
 enum { NATIVE_BEGIN,NATIVE_TRIGGERS,NATIVE_GOALS,NATIVE_RIG,NATIVE_JUMPER_BEGIN,NATIVE_MOODY_BEGIN,
        NATIVE_COURSE,NATIVE_MOODY_END,NATIVE_JUMPER_END,NATIVE_CURRENT,NATIVE_EXCLUSIVE };
 #include "../g_cod1_actor_read_phase.h"

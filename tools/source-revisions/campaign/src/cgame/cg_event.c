@@ -1489,6 +1489,7 @@ static void CG_Cod1StanceEvent(centity_t *cent,int event) {
     trap_Cvar_Set("cl_stance",event==EV_COD1_STANCE_PRONE?"2":event==EV_COD1_STANCE_CROUCH?"1":"0");
 }
 
+qboolean CG_Cod1MeleeHitEvent(const entityState_t *event);
 void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 	entityState_t   *es;
 	int event;
@@ -2106,8 +2107,10 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
         break;
     case EV_COD1_MELEE_HIT:
         DEBUGNAME("EV_COD1_MELEE_HIT");
-        /* Hit sound is intentionally deferred until a real CoD actor/impact
-         * path exists; do not substitute RTCW knife/fist feedback here. */
+        /* A local animation timing event does not imply a hit. */
+        if(es->eType==ET_EVENTS+EV_COD1_MELEE_HIT&&es->otherEntityNum!=ENTITYNUM_WORLD&&
+           !CG_Cod1MeleeHitEvent(es))
+            CG_Printf("CoD1 melee impact unavailable for victim %d\n",es->otherEntityNum);
         break;
 
 	case EV_GRENADE_SUICIDE:

@@ -173,3 +173,18 @@ static int session_map_actor_look_invoke(void*u,const GscActorLookRequest*input,
  }else ok=l.host.invoke(l.host.user,&l.q,&reply,error,cap,session_map_actor_look_current,&l);
  if(ok!=1||!session_map_actor_look_current(&l))return 0;*out=reply;return 1;
 }
+
+/* Forward the borrowed logical-time request while GAME owns the matching
+ * host-time copy. A damage event never re-enters the Session dispatcher. */
+extern int R232MapMeleeDamage(int(*)(void*),void*,const GscActorLookRequest*,
+                              const GscEntityRef*,int);
+int MapSessionMeleeDamage(GscSession*s,uint64_t id,int(*current)(void*),void*ctx,
+                          const GscActorLookRequest*q,const GscEntityRef*trigger,int damage){
+ SessionMapActorLookLease*l=ctx;
+ if(!s||!id||current!=session_map_actor_look_current||!l||l->s!=s||l->id!=id||
+    l->checking||q!=&l->q||!l->borrowed||q->method!=GSC_ACTOR_LOOK_MELEE||
+    q->now_ms!=l->hostNow||l->borrowed->now_ms!=l->now||
+    memcmp(&q->entity,&l->owner,sizeof(l->owner))||!session_map_actor_look_current(l))return 0;
+ return R232MapMeleeDamage(l->current,l->context,l->borrowed,trigger,damage)&&
+        session_map_actor_look_current(l);
+}

@@ -148,8 +148,8 @@ static int ActorMapTagName(const C1ALCall*v,const char*name){
  if(v->mapEye==1)return !strcmp(name,"BIP01 HEAD");
  if(v->mapEye!=2||v->bytes!=sizeof(*q)||!(q=v->copy))return 0;
  if(q->method==GSC_ACTOR_LOOK_AIM_AT_POS)return v->aimCommand&&!strcmp(name,"TAG_EYE");
- if(q->method==GSC_ACTOR_LOOK_SHOOT&&!strcmp(name,"BIP01 HEAD"))return 1;
- if(q->method==GSC_ACTOR_LOOK_CAN_SHOOT||q->method==GSC_ACTOR_LOOK_SHOOT)
+ if((q->method==GSC_ACTOR_LOOK_SHOOT||q->method==GSC_ACTOR_LOOK_MELEE)&&!strcmp(name,"BIP01 HEAD"))return 1;
+ if(q->method==GSC_ACTOR_LOOK_CAN_SHOOT||q->method==GSC_ACTOR_LOOK_SHOOT||q->method==GSC_ACTOR_LOOK_MELEE)
   return !strcmp(name,"tag_flash");
  return (q->method==GSC_ACTOR_LOOK_TAG_ORIGIN||q->method==GSC_ACTOR_LOOK_TAG_ANGLES)&&
     memchr(q->tag,0,sizeof(q->tag))&&q->tag[0]&&!strcmp(name,q->tag);
@@ -369,7 +369,7 @@ static int ActorLookInvokeCore(void*user,const GscActorLookRequest*input,GscActo
  if(!input||!out||!ActorGoalBuffers(input,sizeof(*input),out,sizeof(*out),error,cap)||ActorLookPrivate(out,sizeof(*out))||ActorLookPrivate(error,cap))return 0;
  memset(&m,0,sizeof(m));m.q=*input;memset(&reply,0,sizeof(reply));if(!m.q.runtime_identity||!m.q.catalog_identity||m.q.precision_bits!=53||m.q.rounding||m.q.method<1||m.q.method>GSC_ACTOR_LOOK_MELEE)return 0;
  if(!ActorLookBeginScope(&c,&m.q.entity,m.q.now_ms,input,sizeof(*input),&m.q,current,ctx,NULL,
-      (m.q.method==GSC_ACTOR_LOOK_CAN_SHOOT||m.q.method==GSC_ACTOR_LOOK_SHOOT||
+      (m.q.method==GSC_ACTOR_LOOK_CAN_SHOOT||m.q.method==GSC_ACTOR_LOOK_SHOOT||m.q.method==GSC_ACTOR_LOOK_MELEE||
        ActorLookStateOnlyProposal(ActorLookApply,&m))?2:0))return 0;
  c.sourceOwned=sourceOwned;
  if(m.q.method==GSC_ACTOR_TRAVERSE_MODE||m.q.method==GSC_ACTOR_NEGOTIATION_END){

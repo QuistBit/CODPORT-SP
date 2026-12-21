@@ -32,6 +32,8 @@ int gsc_runtime_select_map_actor_look(GscRuntime*r,const GscActorLookHost*input)
 typedef struct {
     GscRuntime *runtime;Task *task;uint64_t serial,instance,catalog;int now,checking;
     GscActorLookHost host;GscEntityRef entity,argument;int has_argument;uint64_t tagTopology,tagRevision;
+    const GscActorLookRequest *melee,*expected;
+    int line,delivering;
 } R232ActorLookLease;
 static int actor_look_scope(const R232ActorLookLease *l) {
     GscRuntime *r=l->runtime;
@@ -53,6 +55,34 @@ static int actor_look_current(void *context) {
         state_entity_live(r,&l->entity)==1&&actor_look_scope(l)&&
         (!l->has_argument||state_entity_live(r,&l->argument)==1)&&actor_look_scope(l)&&entity_task_current(r)&&actor_look_scope(l);
     l->checking=0;return ok&&r243_source_runtime_current(r);
+}
+/* GAME 44170 posts damage to each intersected trigger before applying
+ * damage to the struck sentient. Only the current melee invocation can
+ * publish this event. Do not enter Session or run a waiting task here. */
+int R232MapMeleeDamage(int(*current)(void*),void*ctx,const GscActorLookRequest*q,
+                       const GscEntityRef*trigger,int damage){
+    R232ActorLookLease*l=ctx;
+    GscRuntime*r;
+    GscEntityRef hit;
+    Value values[2]={{0}};
+    int ok;
+    if(current!=actor_look_current||!l||l->checking||!q||!trigger||damage<0||
+       l->melee!=q||!l->expected||l->delivering||q->method!=GSC_ACTOR_LOOK_MELEE||
+       memcmp(q,l->expected,sizeof(*q))||memcmp(&l->entity,&q->entity,sizeof(l->entity))||
+       !trigger->generation||trigger->epoch!=l->entity.epoch||trigger->slot==l->entity.slot||
+       !(r=l->runtime)||!r->map_actor_look_enabled||!r->event_payloads_enabled||
+       !r->endon_enabled||!r->r237_frame_buckets_enabled)return 0;
+    hit=*trigger;
+    l->delivering=1;
+    values[0].kind=V_NUMBER;values[0].number=(float)damage;
+    values[1].kind=V_ENTITY;values[1].entity=l->entity;
+    ok=actor_look_current(l)&&state_entity_live(r,&hit)==1&&actor_look_current(l)&&
+       !memcmp(&hit,trigger,sizeof(hit))&&!memcmp(q,l->expected,sizeof(*q))&&
+       payload_deliver(r,&hit,"damage",values,2,l->line)>=0&&
+       actor_look_current(l)&&state_entity_live(r,&hit)==1&&actor_look_current(l)&&
+       !memcmp(&hit,trigger,sizeof(hit))&&!memcmp(q,l->expected,sizeof(*q));
+    l->delivering=0;
+    return ok;
 }
 /* The actor command and model query use distinct views. Neither
  * receiver proof can substitute for the other. */
@@ -216,11 +246,17 @@ static int actor_look_invoke(GscRuntime *r,const Value *receiver,int descriptor,
         mapValidationInput=&m;
         ok=host.invoke(host.user,&q,&reply,error,sizeof(error),m.current,&l);
         mapValidationInput=NULL;
-    }else ok=host.invoke(host.user,&q,&reply,error,sizeof(error),actor_look_current,&l);
+    }else{
+        if(kind==GSC_ACTOR_LOOK_MELEE&&r->map_actor_look_enabled){
+            l.melee=&q;l.expected=&original;l.line=line;
+        }
+        ok=host.invoke(host.user,&q,&reply,error,sizeof(error),actor_look_current,&l);
+        l.melee=l.expected=NULL;
+    }
     error[sizeof(error)-1]=0;
     if(!actor_look_current(&l))goto retired;if(ok!=1||memcmp(&q,&original,sizeof(q)))goto refused;
     if(mapNodes&&m.presence.current(m.presence.user,&q.entity,m.serial)!=1)goto retired;
-    if(kind==GSC_ACTOR_LOOK_SHOOT&&
+    if((kind==GSC_ACTOR_LOOK_SHOOT||kind==GSC_ACTOR_LOOK_MELEE)&&
        (reply.kind==GSC_ACTOR_LOOK_RESULT_DAMAGE||reply.kind==GSC_ACTOR_LOOK_RESULT_LETHAL)){
         GscEntityRef victim={0};
         Value payload[2]={{0}};

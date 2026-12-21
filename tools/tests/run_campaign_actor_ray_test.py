@@ -27,7 +27,8 @@ gentity_t g_entities[MAX_GENTITIES];
 #include "bg_cod1_turret_shot.h"
 vmCvar_t g_knockback;
 static gclient_t client;
-typedef struct { int mapEye; GscEntityRef entity; } C1ALCall;
+typedef struct { int mapEye,now; GscEntityRef entity; int(*current)(void*); void*ctx;
+ const void*source;size_t bytes; } C1ALCall;
 typedef struct { int kind,serial,actorIndex,sentientIndex; GscEntityRef entity; } cod1ActorLease_t;
 typedef struct {
  int alive,nativeDataInitialized,modelBusy,modelMethodBusy;
@@ -45,6 +46,7 @@ static int ActorLeaseValid(const cod1ActorLease_t*l){return valid&&!memcmp(l,&le
 static cod1SpatialActorKey_t ActorSpatialKey(const cod1ActorLease_t*l){assert(ActorLeaseValid(l));return key;}
 static int ActorLookFence(C1ALCall*c){return fence;}
 int G_Cod1EntityCapture(const gentity_t*t,GscEntityRef*out){
+ if(t==g_entities+70){out->slot=70;out->generation=3;out->epoch=5;return 1;}
  if(t!=g_entities&&t!=g_entities+71)return 0;
  *out=t==g_entities?player.entity:lease.entity;return 1;
 }
@@ -95,6 +97,186 @@ int trap_Cod1LocationTrace(const cod1LocationTraceRequest_t*q,cod1LocationTraceR
  return COD1_SPATIAL_OK;
 }
 @RAY@
+/* Run the real contact, impact and commit path. Model resources,
+ * spatial callbacks, notification and death cleanup are separate tests. */
+typedef struct {
+ int asset,definition;
+ GscEntityRef enemy;
+ float forward[3];
+ struct {float origin[3];} focus,eye;
+} C1ActorAction;
+static struct {uint32_t crt;}cod1TurretShotRandom;
+static int links,drops,prepared,died,areas,events;
+static double baseDamage;
+static const int fixtureWeapon=1;
+static int ActorActionCurrent(C1ALCall*c,const C1ActorAction*s,unsigned id){
+ return fence&&c->mapEye&&s->asset==(int)id;
+}
+static int areaFault,probed,notified;
+static GscActorLookRequest swing;
+static int G_Cod1MeleeBrushHit(int(*current)(void*),void*ctx,const GscActorLookRequest*q,
+                              const GscEntityRef*trigger,int damage){
+ assert(q==&swing&&trigger->slot==70&&damage==baseDamage&&events==0);
+ ++notified;
+ if(areaFault==23)fence=0;
+ return areaFault!=22;
+}
+int trap_Cod1SpatialArea(const cod1SpatialAreaQuery_t*q,int*slots,int cap,int*count){
+ gentity_t*t=g_entities+70;
+ ++areas;
+ assert(q->version==COD1_SPATIAL_VERSION&&q->bytes==sizeof(*q));
+ assert(q->contentsMask==(0x400000u|CONTENTS_TRIGGER)&&cap==MAX_GENTITIES);
+ assert(q->mins[0]==5&&q->maxs[0]==(mode==1?69:21));
+ memset(t,0,sizeof(*t));t->s.number=70;t->inuse=qtrue;t->r.linked=qtrue;
+ t->classname="trigger_damage";t->s.modelindex=17;
+ slots[0]=70;*count=1;
+ if(areaFault==1)t->inuse=qfalse;
+ if(areaFault==2)t->r.linked=qfalse;
+ if(areaFault==3)t->s.number=1;
+ if(areaFault==4)t->classname=NULL;
+ if(areaFault==5)*count=MAX_GENTITIES+1;
+ if(areaFault==6)slots[0]=ENTITYNUM_WORLD;
+ return mode==9?COD1_SPATIAL_STALE:COD1_SPATIAL_OK;
+}
+int G_Cod1DamageTriggerThreadCurrent(const GscEntityRef*ref,uint64_t gen){
+ return gen==3&&ref->generation==gen&&ref->slot==70&&areaFault!=7&&!(areaFault==8&&probed);
+}
+void trap_TraceUseEntity(trace_t*t,const vec3_t from,const vec3_t to,int n){
+ assert(n==70&&from[0]==5&&to[0]==(mode==1?69:21));
+ ++probed;
+ t->fraction=1;t->entityNum=ENTITYNUM_NONE;VectorCopy(to,t->endpos);
+ if(areaFault==9)g_entities[n].s.modelindex++;
+ if(areaFault==10)g_entities[n].r.currentAngles[0]++;
+ if(areaFault==11)g_entities[n].r.currentOrigin[1]++;
+ if(areaFault==12)fence=0;
+ if(areaFault==13)t->fraction=NAN;
+ if(areaFault==14)t->fraction=.5f;
+ if(areaFault==15)t->startsolid=qtrue;
+ if(areaFault==16)t->allsolid=qtrue;
+ if(areaFault==17)t->entityNum=n;
+ if(areaFault==18)t->endpos[1]++;
+ if(areaFault>=19){
+  t->entityNum=n;
+  if(areaFault==20)t->startsolid=qtrue;
+  else if(areaFault==21)t->allsolid=qtrue;
+  else t->fraction=.375f;
+ }
+}
+#define Q_stricmp _stricmp
+#define VectorCompare(x,y) (memcmp((x),(y),12)==0)
+static gentity_t*TurretShotAllocate(const float*end,GscEntityRef*out){
+ assert(end[0]==21);++events;
+ if(mode==10)return NULL;
+ out->epoch=5;out->generation=3;out->slot=73;
+ if(mode==11)fence=0;
+ if(mode==12)player.serial++;
+ if(mode==13)g_entities[0].flags++;
+ if(mode==14)client.ps.velocity[0]++;
+ return &g_entities[73];
+}
+static void TurretShotDrop(const GscEntityRef*ref){++drops;}
+static int ActorBulletPlayerDeath(C1ALCall*c,C1ActorBulletContact*v){
+ assert(v->after.remaining<=0);++prepared;return mode!=15;
+}
+static void ActorBulletPlayerDie(const C1ActorBulletContact*v,const GscEntityRef*attacker){
+ assert(attacker->slot==72&&v->after.remaining<=0);++died;
+}
+static int StrikeTrace(const cod1LocationTraceRequest_t*q,cod1LocationTraceResult_t*out){
+ assert(q->version==COD1_LOCATION_TRACE_VERSION&&q->bytes==sizeof(*q));
+ assert(q->owner==72&&q->mask==0x0280e031&&q->suppressedEntity==ENTITYNUM_NONE);
+ assert(q->start[0]==5&&q->end[0]==69&&q->priorities[0]==1&&!q->priorities[18]);
+ ++calls;
+ out->version=COD1_LOCATION_TRACE_VERSION;out->bytes=sizeof(*out);
+ out->trace.fraction=mode==1?1.0f:.25f;out->trace.endpos[0]=mode==1?69:21;
+ out->trace.entityNum=mode==1?ENTITYNUM_NONE:mode==2?ENTITYNUM_WORLD:mode==8?71:0;
+ if(mode==3)out->trace.surfaceFlags=0x10;
+ if(mode==4)out->trace.fraction=NAN;
+ if(mode==5)out->trace.startsolid=1;
+ if(mode==6)out->part.kind=COD1_LOCATION_BOX;
+ if(mode==7)return COD1_SPATIAL_STALE;
+ return COD1_SPATIAL_OK;
+}
+#define G_Cod1EntitySameAllocation(r) ((r)->slot==73&&mode!=16)
+#define trap_Cod1LocationTrace StrikeTrace
+#define CW_Get(i) ((i)==19?&fixtureWeapon:NULL)
+#define CW_String(d,k) ("meleeDamage")
+#define CW_Number(d,k) (baseDamage)
+#define cwDef_t int
+#define DirToByte(n) 9
+#define trap_LinkEntity(e) (++links)
+#define G_Printf(...) ((void)0)
+vmCvar_t g_debugMove;
+@MELEE@
+static void strikes(void){
+ unsigned i;
+ for(mode=0;mode<=20;mode++)for(i=0;i<256;i++){
+  C1ALCall c={0};
+  C1ActorAction s={0};
+  gentity_t*e=g_entities+73,*t=g_entities;
+  GscActorLookReply out={0};
+  uint32_t seed=1234567+i;
+  const int base=i%2?40:150;
+  const int damage=base+(int)(C1TB_Draw(&seed)%5);
+  const int health=mode==15?1:i%4<2?100:38;
+  int ok;
+  memset(t,0,sizeof(*t));memset(e,0,sizeof(*e));memset(&client,0,sizeof(client));
+  level.num_entities=74;t->client=&client;t->takedamage=qtrue;
+  t->health=health;player.serial=1;player.entity.generation=3;
+  c.entity.slot=72;c.entity.generation=2;c.entity.epoch=5;c.mapEye=2;
+  s.asset=12;s.definition=19;s.eye.origin[0]=5;s.forward[0]=1;
+  if(i%3){s.focus.origin[0]=25;s.enemy=player.entity;}
+  calls=links=drops=prepared=died=areas=events=0;fence=1;
+  cod1TurretShotRandom.crt=1234567+i;baseDamage=base;
+  if(mode==17)baseDamage=34.5;
+  if(mode==18)baseDamage=NAN;
+  if(mode==19)t->takedamage=qfalse;
+  if(mode==20)client.ps.pm_type=PM_DEAD;
+  out.kind=GSC_ACTOR_LOOK_RESULT_VOID;
+  ok=ActorActionWorld(&c,&s,&out);
+  assert(ok==(mode<4)&&calls==1);
+  assert(links==(mode==0||mode==2)&&(!links||!drops));
+  if(links){
+   assert(e->s.eType==ET_EVENTS+EV_COD1_MELEE_HIT&&e->s.eventParm==20);
+   assert(e->s.otherEntityNum2==72&&e->s.otherEntityNum==(mode?ENTITYNUM_WORLD:0));
+   assert(areas==1&&events==1);
+  }
+  if(mode==0){
+   int amount;
+   GscEntityRef victim;
+   assert(cod1TurretShotRandom.crt==seed&&t->health==health-damage);
+   assert(died==(health<=damage)&&prepared==died);
+   assert(GscActorHit14Read(&out,&c.entity,&victim,&amount));
+   assert(victim.generation==3&&!victim.slot&&amount==damage);
+   assert(out.kind==(died?GSC_ACTOR_LOOK_RESULT_LETHAL:GSC_ACTOR_LOOK_RESULT_DAMAGE));
+  }else{
+   assert(!died&&t->health==health&&cod1TurretShotRandom.crt==1234567+i);
+   assert(out.kind==GSC_ACTOR_LOOK_RESULT_VOID);
+  }
+ }
+ for(areaFault=1;areaFault<=18;areaFault++){
+  C1ALCall c={0};
+  C1ActorAction s={0};
+  GscActorLookReply out={0};
+  mode=0;fence=1;probed=events=links=0;c.entity.slot=72;c.mapEye=2;
+  s.asset=12;s.definition=19;s.eye.origin[0]=5;s.forward[0]=1;
+  assert(!ActorActionWorld(&c,&s,&out)&&!events&&!links);
+  assert(probed==(areaFault>=8));
+ }
+ for(areaFault=19;areaFault<=23;areaFault++){
+  C1ALCall c={0};
+  C1ActorAction s={0};
+  GscActorLookReply out={0};
+  mode=1;fence=1;notified=probed=events=links=0;c.entity.slot=72;c.mapEye=2;
+  c.source=&swing;c.bytes=sizeof(swing);
+  s.asset=12;s.definition=19;s.eye.origin[0]=5;s.forward[0]=1;
+  baseDamage=40;
+  assert(ActorActionWorld(&c,&s,&out)==(areaFault<22));
+  assert(probed==1&&notified==1&&!events&&!links);
+ }
+ puts("PASS 18 brush and area refusals, clipped misses, 5 damage-trigger contacts including stale owners");
+ puts("PASS 5376 melee traces, player and world contacts, misses, stale owners, event and RNG");
+}
+
 int main(void){
  level.num_entities=73;g_knockback.value=1000;
  lease.entity.slot=71;lease.entity.epoch=5;lease.entity.generation=3;
@@ -124,6 +306,7 @@ int main(void){
    a->modelBusy=1;assert(!ActorBulletContactCurrent(&v));
   }
  }
+ strikes();
  puts("PASS 2 player hits through an ally, 40 refused owners, poses, teams and trace replies");
  return 0;
 }
@@ -138,6 +321,14 @@ def main():
     a = source.index("typedef struct {\n cod1ActorLease_t player;")
     b = source.index("static int ActorBulletTrace(")
     code = CHECK.replace("@RAY@", source[a:source.index("\n}", b) + 2])
+    melee = (ROOT / "src/game/gsc_host/g_cod1_actor_action.inc").read_text(encoding="utf-8")
+    a = source.index("static void ActorBulletContactCommit(")
+    b = source.index("\n}", a) + 2
+    pieces = [source[a:b]]
+    for fn in ("ActorActionRay", "ActorMeleeBase", "ActorActionArea", "ActorMeleeImpact", "ActorActionWorld"):
+        c = melee.index("static int " + fn + "(")
+        pieces.append(melee[c:melee.index("\n}", c) + 2])
+    code = code.replace("@MELEE@", "\n".join(pieces))
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)
         (path / "target.c").write_text(code, encoding="utf-8")

@@ -3,18 +3,28 @@
 static int GscTestTriggerQueueSelected(void){
  return gscTestEntityMode==43&&gscTestTurret.nativeThreads&&!gscVehicleFramesSelected;
 }
+/* A map has its own frame clock. Its melee producer may enqueue only
+ * while the ordinary BSP, VM, Actor bank and entity epoch still agree. */
+static int GscMapTriggerSelected(void){
+ GscMapExecutionCertificate map={G_Cod1EntityMapEpoch(),GscCampaignProgramCurrent};
+ return gscTestEntityMode==43&&gscVehicleFramesSelected&&gscOrdinaryBspSelected&&
+        !level.spawning&&!level.restarted&&!gscTestCompleted&&
+        gscVehicleBankEpoch==map.receipt&&GscMapReceiverScope(&gscMapClockBinding.bank,map);
+}
 typedef struct {
  GscSession *session;
  uint64_t id,epoch,generation;
  int now;
  int (*expired)(void);
  char *error;size_t capacity;
+ int map;
 } GscTriggerContext;
 static int GscTestTriggerCurrent(void *user){
  GscTriggerContext *c=user;
  return c->session&&c->session==gscTestSession&&c->id&&c->id==gscTestId&&
   c->epoch&&c->epoch==G_Cod1EntityMapEpoch()&&c->now==level.time&&
-  !level.restarted&&!gscTestStopRequested&&!gscTestCompleted&&GscTestTriggerQueueSelected();
+  !level.restarted&&!gscTestStopRequested&&!gscTestCompleted&&
+  (c->map?GscMapTriggerSelected():GscTestTriggerQueueSelected());
 }
 static int GscTestTriggerLive(void *user,const GscEntityRef *ref){
  (void)user;return G_Cod1EntitySameAllocation(ref);
@@ -48,7 +58,7 @@ static C1TQHost GscTestTriggerHost(GscTriggerContext *c){
              GscTestTriggerRunCurrent,GscTestTriggerExpired};return h;
 }
 static int GscTestTriggerQueueOffer(const GscEntityRef *receiver,const GscEntityRef *source,char *error,size_t cap){
- GscTriggerContext c={gscTestSession,gscTestId,G_Cod1EntityMapEpoch(),0,level.time,NULL,error,cap};
+ GscTriggerContext c={gscTestSession,gscTestId,G_Cod1EntityMapEpoch(),0,level.time,NULL,error,cap,0};
  C1TQHost h=GscTestTriggerHost(&c);
  /* This entry remains under the existing idle collision adapter guard.
   * In-flight VM host callbacks do not acquire a new notification authority. */
@@ -66,8 +76,44 @@ int G_Cod1NativeTriggerQueueOffer(const GscEntityRef *receiver,const GscEntityRe
 }
 
 static int GscTestTriggerQueueFrame(int now,uint64_t generation,int (*expired)(void),char *error,size_t cap){
- GscTriggerContext c={gscTestSession,gscTestId,G_Cod1EntityMapEpoch(),generation,now,expired,error,cap};
+ GscTriggerContext c={gscTestSession,gscTestId,G_Cod1EntityMapEpoch(),generation,now,expired,error,cap,0};
  C1TQHost h=GscTestTriggerHost(&c);
  if(!GscTestTriggerCurrent(&c)||!C1TQ_Bind(&gscTriggerQueue,c.epoch,c.id))return 0;
  return C1TQ_Drain(&gscTriggerQueue,generation,&h);
+}
+
+/* Stage 1 precedes Actor preparation. Complete a nonempty trigger wave
+ * on the new frame without suspending before the map cursor exists. */
+static int GscMapTriggerFrame(const GscVehicleSessionFrame*f,char*error,size_t cap){
+ GscTriggerContext c={f->session,f->id,f->epoch,f->generation,f->now,NULL,error,cap,1};
+ C1TQHost h=GscTestTriggerHost(&c);
+ return GscTestTriggerCurrent(&c)&&C1TQ_Bind(&gscTriggerQueue,c.epoch,c.id)&&
+        C1TQ_Drain(&gscTriggerQueue,c.generation,&h)==1;
+}
+
+/* A melee command already runs inside the VM. Deliver its fixed damage
+ * payload there, then enqueue activation for the normal trigger drain. */
+extern int MapSessionMeleeDamage(GscSession*,uint64_t,int(*)(void*),void*,const GscActorLookRequest*,
+                              const GscEntityRef*,int);
+extern int G_Cod1MeleeTriggerActivate(const GscEntityRef*,const GscEntityRef*,int,
+                                      int(*)(const GscEntityRef*,const GscEntityRef*));
+static int GscTestMeleeOffer(const GscEntityRef*receiver,const GscEntityRef*source){
+ GscTriggerContext c={gscTestSession,gscTestId,G_Cod1EntityMapEpoch(),0,level.time,NULL,NULL,0,1};
+ C1TQHost h=GscTestTriggerHost(&c);
+ /* A full queue normally notifies synchronously. A running VM may
+  * never recursively enter the public Session notification adapter. */
+ return GscTestTriggerCurrent(&c)&&C1TQ_Bind(&gscTriggerQueue,c.epoch,c.id)&&
+        gscTriggerQueue.count<C1TQ_CAPACITY&&C1TQ_Offer(&gscTriggerQueue,receiver,source,&h);
+}
+int G_Cod1MeleeBrushHit(int(*current)(void*),void*ctx,const GscActorLookRequest*q,
+                        const GscEntityRef*trigger,int damage){
+ GscEntityRef source,ref;
+ if(!q||!trigger||damage<0||!GscMapTriggerSelected()||
+    q->now_ms!=level.time||q->method!=GSC_ACTOR_LOOK_MELEE||
+    !G_Cod1EntitySameAllocation(&q->entity)||!G_Cod1EntitySameAllocation(trigger))return 0;
+ source=q->entity;ref=*trigger;
+ return MapSessionMeleeDamage(gscTestSession,gscTestId,current,ctx,q,&ref,damage)&&
+        q->now_ms==level.time&&!memcmp(&q->entity,&source,sizeof(source))&&
+        G_Cod1EntitySameAllocation(&ref)&&G_Cod1EntitySameAllocation(&source)&&
+        G_Cod1MeleeTriggerActivate(&ref,&source,damage,GscTestMeleeOffer);
 }

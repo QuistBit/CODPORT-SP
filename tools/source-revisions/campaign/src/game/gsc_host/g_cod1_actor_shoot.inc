@@ -186,6 +186,32 @@ static int ActorBulletContactCurrent(const C1ActorBulletContact*v){
    !memcmp(&t->client->ps,&v->before,sizeof(v->before));
 }
 
+/* Client contact and GAME 18800 are shared by bullets and melee.
+ * Width filtering, friendly pass-through and penetration belong only
+ * to the bullet path. The melee segment ends on the first contact. */
+static int ActorPlayerContactBegin(C1ALCall*c,C1ActorBulletContact*v,int slot){
+  gentity_t*t;
+  GscEntityRef ref;
+  if(slot!=0||!c->mapEye||v->player.serial)return 0;
+  t=g_entities+slot;
+  if(!t->client||!t->takedamage||!G_Cod1EntityCapture(t,&ref)||
+     !TurretShotSentient(&ref,&v->player,&v->team)||v->player.kind!=COD1_ACTOR_LEASE_PLAYER||
+     !v->player.serial||ref.epoch!=c->entity.epoch||t->client->noclip||
+     t->client->ps.pm_type!=PM_NORMAL||t->client->ps.persistant[PERS_HWEAPON_USE])return 0;
+  v->client=t->client;v->before=t->client->ps;v->blood=t->client->damage_blood;
+  v->health=t->health;v->flags=t->flags;v->knockback=g_knockback.value;
+  return 1;
+}
+static int ActorPlayerContactDamage(C1ActorBulletContact*v,const float dir[3],int damage){
+   int stance;
+   stance=(v->before.pm_flags&PMF_COD1_PRONE)?1:(v->before.pm_flags&PMF_DUCKED)?2:0;
+   if(!C1AB14_Player(dir,v->before.velocity,v->knockback,v->before.pm_time,stance,
+       v->flags&FL_NO_KNOCKBACK,v->blood,damage,v->health,&v->after))return 0;
+   if(v->after.remaining< -999)v->after.remaining=-999;
+   v->damage=damage?damage:1;
+   return 1;
+}
+
 /* GAME 48BD0. Use the actual trace, even if the accuracy draw was a
  * miss. Friendly and lateral passes preserve damage. A rifle continues
  * beyond a sentient with half damage and the struck entity excluded. */
@@ -194,10 +220,9 @@ static int ActorBulletTrace(C1ALCall*c,C1ActorBulletContact*v,cod1LocationTraceR
  for(int depth=0;depth<=12;depth++){
   cod1LocationTraceRequest_t copy=*query;
   cod1LocationTraceResult_t hit={0};
-  gentity_t*t;
   GscEntityRef ref;
   float offset[3],width;
-  int stance,inside;
+  int inside;
   *stage=2;
   if(trap_Cod1LocationTrace(&copy,&hit)!=COD1_SPATIAL_OK||
      memcmp(&copy,query,sizeof(copy))||!ActorLookFence(c)||!ActorBulletContactCurrent(v)||
@@ -222,24 +247,13 @@ static int ActorBulletTrace(C1ALCall*c,C1ActorBulletContact*v,cod1LocationTraceR
   }
   if(trace->fraction==1||trace->entityNum==ENTITYNUM_WORLD)return 1;
   *stage=3;
-  if(trace->entityNum!=0||!c->mapEye||v->player.serial)return 0;
-  t=g_entities+trace->entityNum;
-  if(!t->client||!t->takedamage||!G_Cod1EntityCapture(t,&ref)||
-     !TurretShotSentient(&ref,&v->player,&v->team)||v->player.kind!=COD1_ACTOR_LEASE_PLAYER||
-     !v->player.serial||ref.epoch!=c->entity.epoch||t->client->noclip||
-     t->client->ps.pm_type!=PM_NORMAL||t->client->ps.persistant[PERS_HWEAPON_USE])return 0;
-  v->client=t->client;v->before=t->client->ps;v->blood=t->client->damage_blood;
-  v->health=t->health;v->flags=t->flags;v->knockback=g_knockback.value;
+  if(!ActorPlayerContactBegin(c,v,trace->entityNum))return 0;
   for(unsigned i=0;i<3;i++)offset[i]=(float)((double)trace->endpos[i]-v->before.origin[i]);
   inside=C1AB14_PlayerWidth(dir,offset,&width);
   if(inside<0)return 0;
   if(inside&&!C1TS_FriendlyPass(1,team,1,v->team)){
-   stance=(v->before.pm_flags&PMF_COD1_PRONE)?1:(v->before.pm_flags&PMF_DUCKED)?2:0;
    *stage=4;
-   if(!C1AB14_Player(dir,v->before.velocity,v->knockback,v->before.pm_time,stance,
-       v->flags&FL_NO_KNOCKBACK,v->blood,damage,v->health,&v->after))return 0;
-   if(v->after.remaining< -999)v->after.remaining=-999;
-   v->damage=damage?damage:1;
+   if(!ActorPlayerContactDamage(v,dir,damage))return 0;
    if(!rifle||(damage/=2)<=0)return 1;
   }
   query->owner=trace->entityNum;
