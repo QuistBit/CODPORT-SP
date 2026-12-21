@@ -1,4 +1,4 @@
-/* Selected fresh normal/unattached Actor record. Actual heap ownership is
+/* Normal scripted record. Actual heap ownership is
  * indexed by the SAME Actor allocation and canonical scriptedAux state.
  * Source ordinals in numeric data are PORT semantic indices, not fabricated
  * packed native handles. Runtime/catalog/resource epochs accompany them. */
@@ -13,7 +13,20 @@ typedef struct {
  unsigned endOrdinal;
  uint64_t endFrame,endSlot,endSelection,endTree,endRegistration;
  uint64_t mapSelection,mapIdentity,mapRegistration,mapSlot;
+ GscEntityRef parent;
+ float bindInverse[12];
 } C1NormalRecord;
+/* 13590, 45250 and 45280. Keep the start frame fixed for the
+ * lifetime of this record. The current edge is updated only on commit. */
+static int ActorRecordParentPose(const C1NormalRecord *record,c1asr14Pose_t *pose,float local[12]){
+    const cod1ActorLease_t *l=&record->lease;
+    const GscEntityRef *owner=&l->entity;
+    float parent[12];
+    if(!record->parent.epoch)return !cod1EntityLinks[owner->slot].actorSerial;
+    return EntityLinkSame(&cod1EntityLinks[owner->slot].parent,&record->parent)&&
+           EntityLinkScriptedFrame(l,parent)&&
+           C1EL_Record(record->bindInverse,parent,pose->origin,pose->angles,local);
+}
 static C1NormalRecord*cod1NormalRecords[COD1_ACTOR_CAPACITY];
 typedef struct {
  GscActorScriptedPrefixRequest q;C1NormalRecord*record;C1FaceFrameCall*frame;
@@ -444,7 +457,7 @@ static int ActorNormalUpdateScope(const C1NormalUpdate*u){
     !ActorScriptedClockSelected(lease.actorIndex))return 0;
  a=&cod1Actors[lease.actorIndex].scriptedAux;stored=NativeStaticFind(&u->owner);
  return a->actorSerial==lease.serial&&a->revision&&a->revision!=UINT64_MAX&&
-  a->record==FRESH_AUX_OWNED&&a->link==FRESH_LINK_UNATTACHED&&stored&&stored->extrasPresent&&
+  a->record==FRESH_AUX_OWNED&&EntityLinkScripted(cod1Actors+lease.actorIndex)&&stored&&stored->extrasPresent&&
   stored->stored.anglelerprateBits==u->rateBits;
 }
 static int ActorNormalUpdateCurrent(void*context){
@@ -456,6 +469,7 @@ int G_Cod1ActorScriptedRecordUpdate(const GscEntityRef*input,int now,int*outPres
  char*error,size_t cap,int(*current)(void*),void*context){
  C1NormalUpdate*u=&cod1NormalUpdate;cod1ActorLease_t lease;GscEntityRef owner;
  C1FaceFrameCall*c=NULL;C1NormalRecord next;c1arc14Result_t sample;c1asr14Pose_t pose;
+ float local[12];
  cod1EntityNativeStaticRecord_t*stored;float rate;unsigned clip;int finished=0,ok=0;
  if(actorStop.busy){actorStop.cancelled=1;return 0;}
  if(!ActorControllerProviderEnter(C1CP_RECORD_UPDATE,input,now,current,context))return 0;
@@ -483,7 +497,8 @@ int G_Cod1ActorScriptedRecordUpdate(const GscEntityRef*input,int now,int*outPres
     !(c->tree->nodes[clip].goalWeight>0)||
     !ActorRecordUpdateSample(clip,next.clipNative,c->tree->nodes+clip,&sample))goto done;
  memcpy(&rate,&u->rateBits,4);
- if(!C1ASR14_UpdatePose(&next.value,sample.q2,sample.translation,rate,&pose))goto done;
+ if(!C1ASR14_UpdatePose(&next.value,sample.q2,sample.translation,rate,&pose)||
+    !ActorRecordParentPose(&next,&pose,local))goto done;
  if(!next.value.firstUpdate)next.value.firstUpdate=1;
  else{
   const c1atl14Node_t*n=c->tree->nodes+clip;
@@ -509,6 +524,7 @@ int G_Cod1ActorScriptedRecordUpdate(const GscEntityRef*input,int now,int*outPres
  }else if(c->stage.nodes){if(!ActorFaceFrameCommit(c,&c->frame))goto done;}
  else if(!ActorFaceFrameCommitMetadata(c,&c->frame))goto done;
  ++next.revision;next.updated=now;*u->live=next;
+ if(next.parent.epoch)memcpy(cod1EntityLinks[owner.slot].local,local,sizeof(local));
  /* Native13590 writes entity E0/EC only. Trajectories, velocity, spatial
   * links and publication belong to their later real pipeline, not this step. */
  memcpy(g_entities[owner.slot].r.currentOrigin,pose.origin,12);

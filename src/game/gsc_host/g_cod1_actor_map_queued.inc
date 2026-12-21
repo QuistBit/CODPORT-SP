@@ -33,7 +33,7 @@ static int ActorMapQueuedSelection(const C1ControllerOperation*o,const C1GARecor
     !m->entered||m->invalid||m->resumed4||m->currentSource!=4||!m->lastSelectionFrame||
     m->lastSelectionFrame>=q->frame||m->selectionSerial!=q->selection||
     !a->dobj.present||aux->actorSerial!=l->serial||aux->prefix!=FRESH_PREFIX_QUEUE_COMMITTED||
-    aux->admitted!=1||aux->link!=FRESH_LINK_UNATTACHED||
+    aux->admitted!=1||!EntityLinkScripted(a)||
     a->turretMount.currentTop!=1||a->turretMount.currentStack[0]!=4||a->turretMount.currentStack[1]!=9||
     a->critical.top!=1||a->critical.stack[0]!=4||a->critical.stack[1]!=9)return 0;
  if(o->map.exited9)return !p&&!o->recordPointerBefore&&aux->record==FRESH_AUX_EMPTY&&

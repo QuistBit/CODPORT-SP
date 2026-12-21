@@ -709,7 +709,7 @@ static int ActorControllerExitNine(C1ControllerOperation*o){
     n->runtime!=o->q.step.runtime_identity||n->catalog!=o->q.step.catalog_identity||
     n->resources!=o->resourceRevision||aux->actorSerial!=o->lease.serial||
     !aux->revision||aux->revision==UINT64_MAX||aux->record!=FRESH_AUX_OWNED||
-    aux->link!=FRESH_LINK_UNATTACHED||memcmp(aux,&a->scriptedAux,sizeof(*aux)))return 0;
+    !EntityLinkScripted(a)||memcmp(aux,&a->scriptedAux,sizeof(*aux)))return 0;
  ActorNormalReleaseOwned(i,aux);
  if(o->map.bank.program&&o->replacing9)o->map.exited9=1;
  a->scriptedAux=o->before->scriptedAux=*aux;
@@ -767,7 +767,7 @@ int G_Cod1ActorSelectWithCleanup(void*u,const GscActorControllerRequest*input,
  ActorControllerActualRead(a,&actual);queue=ActorStateQueueKernel(a);
  if(m->resumed4 && (!m->selectionSerial||m->selectionSerial==UINT64_MAX||m->actorSerial!=o->lease.serial||
     m->currentSource!=4||m->force250||a->defaults.allocation.cell025c!=4||m->lastSelectionFrame>=input->frame_generation||
-    actual.top!=0||actual.stack[0]!=4||o->recordPointerBefore||a->scriptedAux.link!=FRESH_LINK_UNATTACHED))goto done;
+    actual.top!=0||actual.stack[0]!=4||o->recordPointerBefore||!EntityLinkScripted(a)))goto done;
  if(actual.top==0&&actual.stack[0]==4){
   if(queue.command_count!=1||queue.commands[0].operation!=2||queue.commands[0].state!=9||
      queue.top!=1||queue.stack[0]!=4||queue.stack[1]!=9||
@@ -838,11 +838,12 @@ static int ActorControllerSelectMain(void*u,const GscActorControllerRequest*q,Gs
 static int ActorControllerPrepareRecordUpdate(C1ControllerOperation*o){
  C1ControllerExpected*e;C1NormalRecord*n;const c1atl14Node_t*node;
  c1arc14Result_t sample;c1asr14Pose_t pose;float rate;unsigned clip;int finished;
+ float local[12];
  if(!ActorControllerExpectedBase(o))return 0;e=o->expected;n=&e->record;
  if(!e->recordPointer||n->resources!=o->resourceRevision||n->runtime!=e->generic.runtime||
     n->catalog!=e->generic.catalog||memcmp(&n->lease,&o->lease,sizeof(o->lease))||
     o->now<n->created||o->now<n->updated||!e->nativeStaticPresent||!e->nativeStatic.extrasPresent||
-    e->actor.scriptedAux.record!=FRESH_AUX_OWNED||e->actor.scriptedAux.link!=FRESH_LINK_UNATTACHED)return 0;
+    e->actor.scriptedAux.record!=FRESH_AUX_OWNED||!EntityLinkScripted(&e->actor))return 0;
  clip=n->value.clip;
  if(!clip){
   if(e->actor.scriptedAux.revision==UINT64_MAX)return 0;
@@ -854,7 +855,8 @@ static int ActorControllerPrepareRecordUpdate(C1ControllerOperation*o){
     e->generic.tick!=o->now||!(e->generic.nodes[clip].goalWeight>0)||
     !ActorRecordUpdateSample(clip,n->clipNative,e->generic.nodes+clip,&sample))return 0;
  memcpy(&rate,&e->nativeStatic.stored.anglelerprateBits,4);
- if(!C1ASR14_UpdatePose(&n->value,sample.q2,sample.translation,rate,&pose))return 0;
+ if(!C1ASR14_UpdatePose(&n->value,sample.q2,sample.translation,rate,&pose)||
+    !ActorRecordParentPose(n,&pose,local))return 0;
  if(!n->value.firstUpdate)n->value.firstUpdate=1;
  else{
   node=e->generic.nodes+clip;

@@ -68,7 +68,7 @@ static int ActorMapRecordOwner(C1NormalOperation*o,C1MapStartSeal*s,int finish){
     (a->nativeData.entity.nativeEntityFlags&0x30000u)!=0x20000u||a->nativeData.entity.nativeKind!=0x0bu||
     ent->health<=0||a->modelBusy||a->modelMethodBusy||a->dobj.busy||a->spatial.busy||!ActorMapLookModel(l,a)||
     aux->actorSerial!=l->serial||!aux->revision||aux->revision==UINT64_MAX||aux->revision!=o->auxRevision||
-    aux->record!=FRESH_AUX_EMPTY||aux->link!=FRESH_LINK_UNATTACHED||aux->prefix!=FRESH_PREFIX_QUEUE_COMMITTED||
+    aux->record!=FRESH_AUX_EMPTY||!EntityLinkScripted(a)||aux->prefix!=FRESH_PREFIX_QUEUE_COMMITTED||
     !s->identity||!f->selected||!f->scripted||f->open||!f->done||f->poisoned||f->count||f->nextNote||
     f->tick!=q->now_ms||f->gameFrame!=level.framenum||!f->frame||f->identity!=s->identity||
     f->runtime!=m->runtime||f->catalog!=m->catalog||memcmp(&f->lease,l,sizeof(*l))||
@@ -160,6 +160,12 @@ static int ActorMapRecordStage(C1NormalOperation*o,C1MapSetReview*check,C1GAReco
      (!tx->tree->slots[k]&&(r->nodes[k].currentWeight||r->nodes[k].goalWeight))||
      (!cod1GenericDefinitions[k].children&&(row->server.currentWeight||row->server.goalWeight)&&
       !ActorMapClipRead(k,cod1EntityEpoch,&read)))return 0;
+ }
+ if(cod1EntityLinks[q->entity.slot].actorSerial){
+    float parent[12];
+    if(!EntityLinkScriptedFrame(&record->lease,parent)||
+       !C1EL_Inverse(parent,record->bindInverse))return 0;
+    record->parent=cod1EntityLinks[q->entity.slot].parent;
  }
  record->present=1;record->created=q->now_ms;record->updated=-1;record->revision=1;
  return 1;

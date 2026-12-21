@@ -672,7 +672,7 @@ static int ActorMapPrefixCurrent(FreshPrefixCall*c,const GscActorScriptedPrefixR
     c->entity.health<=0||a->turretMount.mounted||a->modelBusy||a->modelMethodBusy||a->dobj.busy||
     a->spatial.busy||!ActorMapLookModel(l,a)||aux->actorSerial!=l->serial||
     !aux->revision||aux->revision==UINT64_MAX||
-    aux->link!=FRESH_LINK_UNATTACHED||!FreshPrefixReady(a)||
+    !EntityLinkScripted(a)||!FreshPrefixReady(a)||
     !r->used||r->detachedMG||r->runtime!=q->runtime_identity||r->catalog!=q->catalog_identity||
     memcmp(&r->lease,l,sizeof(*l))||!ActorGenericReadOwnerCurrent(r,&c->ownerHeader,c->treeIdentity)||
     c->treeIdentity!=cod1ActorXAnim[i].identity||!ActorReserveProjection(r)||

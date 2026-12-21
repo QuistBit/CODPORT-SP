@@ -85,7 +85,7 @@ static int FreshPrefixReady(const cod1ActorRecord_t *actor){
  const cod1ActorQueuedState_t *queue=&actor->critical;
  if(aux->prefix==FRESH_PREFIX_UNUSED)return 1;
  return aux->prefix==FRESH_PREFIX_QUEUE_COMMITTED&&aux->admitted==1&&
-  aux->record==FRESH_AUX_EMPTY&&aux->link==FRESH_LINK_UNATTACHED&&
+  aux->record==FRESH_AUX_EMPTY&&EntityLinkScripted(actor)&&
   actor->turretMount.initialized&&actor->turretMount.serial==actor->serial&&
   !actor->turretMount.mounted&&actor->turretMount.currentTop==0&&
   actor->turretMount.currentStack[0]==4&&queue->top==1&&
@@ -243,7 +243,7 @@ committed:
  done:
  if(c){ActorGenericFreeOwned(&c->edit);free(c);}
  freshOperation.stage=NULL;freshOperation.busy=0;freshOperation.cancelled=0;
- if(!ok)EntityError(error,cap,"fresh scripted prefix requires current exclusive normal/unattached Actor owner and selected resources (HELD)");
+ if(!ok)EntityError(error,cap,"scripted action requires a current Actor, root link and animation resources");
  return ok;
 }
 

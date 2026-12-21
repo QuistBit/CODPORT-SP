@@ -49,7 +49,7 @@ static int ActorMapStepOwner(const C1ControllerAnimationOperation*o){
     a->turretMount.currentTop!=1||a->turretMount.currentStack[1]!=9||
     a->critical.top!=1||a->critical.stack[1]!=9||a->critical.command_count||
     a->scriptedAux.actorSerial!=l->serial||a->scriptedAux.revision!=m->aux||
-    a->scriptedAux.link!=FRESH_LINK_UNATTACHED||a->scriptedAux.record!=FRESH_AUX_OWNED||
+    !EntityLinkScripted(a)||a->scriptedAux.record!=FRESH_AUX_OWNED||
     a->scriptedAux.prefix!=FRESH_PREFIX_UNUSED||
     f->frame!=live.generation||f->gameFrame!=live.gameFrame||f->tick!=o->now||
     !r||r!=m->address||memcmp(r,&m->record,sizeof(*r))||!r->present||!r->revision||

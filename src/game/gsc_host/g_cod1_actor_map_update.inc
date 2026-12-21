@@ -128,7 +128,7 @@ static int ActorMapRecordRegistration(const C1ControllerOperation*o,const C1GARe
     p->resources!=o->resourceRevision||p->runtime!=r->runtime||p->catalog!=r->catalog||
     memcmp(&p->lease,&o->lease,sizeof(o->lease))||a->scriptedAux.actorSerial!=o->lease.serial||
     a->scriptedAux.prefix!=FRESH_PREFIX_UNUSED||a->scriptedAux.record!=(freed?FRESH_AUX_EMPTY:FRESH_AUX_OWNED)||
-    a->scriptedAux.link!=FRESH_LINK_UNATTACHED)return 0;
+    !EntityLinkScripted(a))return 0;
  if(!p->mapSelection||p->mapSelection!=m->selectionSerial||p->mapIdentity!=o->treeOwnerIdentity||
     !p->mapRegistration||!p->mapSlot)return 0;
  n=p->value.clip;
