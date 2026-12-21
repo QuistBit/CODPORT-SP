@@ -1,0 +1,148 @@
+"""GAME 3E830 and 3E940. Live vehicle deletion and its two sound owners."""
+import argparse
+from pathlib import Path
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[2]
+HOST = ROOT / "tools/source-revisions/campaign/src/game/gsc_host"
+CHECK = r"""
+#include <assert.h>
+#include <limits.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+enum {qtrue=1,qfalse=0};
+typedef struct {uint64_t epoch;unsigned slot,generation;} GscEntityRef;
+typedef struct ent {
+ int inuse,health,neverFree,freetime;
+ const char *team,*classname,*tagName;
+ struct ent *teamchain,*teammaster,*tagParent;
+ struct {int bmodel,contents,linkcount,linked;float absmin[3],absmax[3],mins[3],maxs[3],currentOrigin[3];}r;
+ struct {int solid,loopSound;}s;
+} gentity_t;
+typedef struct {
+ int present,committed,freeing,deleteAttempted,childLinked[2];
+ GscEntityRef owner,children[2],target;
+ struct {int targetEntity,soundEntities[2];}record;
+} GscVehicleRow;
+typedef struct {
+ GscVehicleRow *row,expected;
+ GscEntityRef refs[3];gentity_t bodies[3];
+ int phase[3],helper,resources,checking,active,time;
+ struct {uint64_t vehicle_program;}request;
+} GscVehicleDeleteLease;
+static gentity_t g_entities[32];
+static GscVehicleRow gscVehicles[32];
+static GscVehicleDeleteLease gscVehicleDelete;
+static struct {int num_entities;} level={32};
+static int gscVehicleCancelled,failed,links,frees,children;
+static int GscVehicleRef(const GscEntityRef*a,const GscEntityRef*b){
+ return a->epoch==b->epoch&&a->slot==b->slot&&a->generation==b->generation;
+}
+static int G_Cod1EntitySameAllocation(const GscEntityRef*r){return r->epoch==1&&r->generation==2&&g_entities[r->slot].inuse;}
+static int G_Cod1EntityDeleteRetiredIdentity(const GscEntityRef*r,const void*l){return !l&&!g_entities[r->slot].inuse;}
+static int GscVehiclePrepared(GscVehicleRow*r){return r->present&&G_Cod1EntitySameAllocation(&r->owner);}
+static int GscVehicleDeleteCurrent(void){
+ GscVehicleDeleteLease*l=&gscVehicleDelete;
+ if(failed||memcmp(&l->expected,l->row,sizeof(l->expected)))return 0;
+ for(unsigned i=0;i<3;i++)if(l->refs[i].epoch&&memcmp(l->bodies+i,g_entities+l->refs[i].slot,sizeof(gentity_t)))return 0;
+ return 1;
+}
+static void trap_LinkEntity(gentity_t*e){
+ assert(g_entities[4].health==0&&frees==0);
+ ++links;e->r.linked=qtrue;++e->r.linkcount;
+ for(int k=0;k<3;k++){
+  e->r.absmin[k]=e->r.currentOrigin[k]+e->r.mins[k]-1;
+  e->r.absmax[k]=e->r.currentOrigin[k]+e->r.maxs[k]+1;
+ }
+}
+static void G_FreeEntity(gentity_t*);
+@ROUTINES@
+static void G_FreeEntity(gentity_t*e){
+ GscVehicleDeleteLease*l=&gscVehicleDelete;
+ const GscEntityRef*ref=l->refs+l->helper;
+ assert((l->helper?links==children:!links)&&e==g_entities+ref->slot&&G_Cod1VehicleFreePhase(ref,0));
+ e->r.linked=qfalse;assert(G_Cod1VehicleFreePhase(ref,1));
+ if(!l->helper){assert(GscVehicleDeleteHelpers(l));l->resources=1;}
+ ++frees;
+ assert(G_Cod1VehicleFreePhase(ref,2));
+ memset(e,0,sizeof(*e));e->classname="freed";e->freetime=l->time;
+ assert(G_Cod1VehicleFreePhase(ref,3));
+}
+int main(void){
+ int count=0;
+ int healths[]={-1,0,1,100,700};
+ GscVehicleDeleteLease*l=&gscVehicleDelete;
+ for(int h=0;h<5;h++)for(int mask=0;mask<4;mask++)for(int convert=0;convert<=1;convert++){
+  GscVehicleRow*r=gscVehicles;
+  memset(gscVehicles,0,sizeof(gscVehicles));memset(g_entities,0,sizeof(g_entities));memset(l,0,sizeof(*l));
+  l->active=1;l->row=r;l->time=12345;l->request.vehicle_program=convert;
+  r->owner=(GscEntityRef){1,4,2};r->present=r->committed=1;
+  l->refs[0]=r->owner;
+  r->record.targetEntity=2047;
+  links=frees=children=0;
+  g_entities[4].health=healths[h];g_entities[4].inuse=g_entities[4].r.linked=qtrue;
+  l->bodies[0]=g_entities[4];
+  for(int i=0;i<2;i++){
+   r->record.soundEntities[i]=2047;
+   if(!(mask&(1<<i)))continue;
+   ++children;unsigned n=i+5;
+   r->record.soundEntities[i]=n;r->children[i]=l->refs[i+1]=(GscEntityRef){1,n,2};
+   g_entities[n].inuse=qtrue;g_entities[n].r.currentOrigin[i]=8.0f;
+   l->bodies[i+1]=g_entities[n];
+   gscVehicles[n].present=1;gscVehicles[n].target=r->children[i];gscVehicles[n].record.targetEntity=n;
+  }
+  gscVehicles[1].present=1;gscVehicles[1].target=r->owner;gscVehicles[1].record.targetEntity=4;
+  gscVehicles[2]=gscVehicles[1];++gscVehicles[2].target.generation;
+  g_entities[28].inuse=1;g_entities[28].tagParent=g_entities+4;
+  assert(!GscVehicleDeleteTopology(r));g_entities[28].tagParent=NULL;
+  assert(GscVehicleDeleteTopology(r));l->expected=*r;
+  failed=1;assert(!GscVehicleDeleteHelpers(l)&&!links&&!frees&&g_entities[4].health==healths[h]);failed=0;
+  if(convert){
+   assert(GscVehicleDeleteHelpers(l)&&g_entities[4].health==0&&g_entities[4].inuse);
+   assert(gscVehicles[1].record.targetEntity==4&&r->present);
+  }else{
+   G_FreeEntity(g_entities+4);
+   assert(!r->present&&l->phase[0]==4&&!g_entities[4].inuse&&gscVehicles[1].record.targetEntity==2047);
+  }
+  assert(gscVehicles[2].record.targetEntity==4&&gscVehicles[2].target.generation==3);
+  assert(links==children&&frees==children+!convert&&!gscVehicleCancelled);
+  for(unsigned i=0;i<2;i++)if(mask&(1<<i))
+   assert(l->phase[i+1]==4&&gscVehicles[i+5].record.targetEntity==2047&&!g_entities[i+5].inuse);
+  ++count;
+ }
+ printf("PASS %d vehicle frees and handoffs, live health, sound owners and target generations\n",count);
+ return 0;
+}
+"""
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--asan", action="store_true")
+    args = parser.parse_args()
+    delete = (HOST / "g_cod1_vehicle_delete.inc").read_text(encoding="utf-8")
+    host = (HOST / "g_cod1_vehicle_host.inc").read_text(encoding="utf-8")
+
+    def routine(text, name):
+        start = text.index(name)
+        return text[start:text.index("\n}", start) + 2]
+
+    code = CHECK.replace("@ROUTINES@", "\n".join([
+        routine(host, "static GscVehicleRow *GscVehicleRetireReferences("),
+        next(line for line in delete.splitlines() if line.startswith("static int GscVehicleDeleteSlot(")),
+        routine(delete, "int G_Cod1VehicleFreePhase("),
+        routine(delete, "static int GscVehicleDeleteHelpers("),
+        routine(delete, "static int GscVehicleDeleteTopology(")]))
+    with tempfile.TemporaryDirectory() as work:
+        path = Path(work)
+        (path / "cases.c").write_text(code, encoding="utf-8")
+        flags = ["/Od", "/fsanitize=address", "/Zi"] if args.asan else ["/O2"]
+        subprocess.run(["cl", "/nologo", "/W3", "/MT", "/std:c11", *flags,
+                        "cases.c", "/link", "/incremental:no"], check=True, cwd=path)
+        subprocess.run([path / "cases.exe"], check=True, cwd=path)
+
+
+if __name__ == "__main__":
+    main()

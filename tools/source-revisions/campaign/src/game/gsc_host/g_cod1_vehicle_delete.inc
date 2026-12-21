@@ -50,13 +50,17 @@ int G_Cod1VehicleFreePhase(const GscEntityRef*ref,int phase){GscVehicleDeleteLea
  if(!GscVehicleDeleteCurrent())return 0;
  if(!n){
   for(i=1;i<3;i++)if(l->refs[i].epoch&&l->phase[i]!=4)return 0;
+  if(GscVehicleRetireReferences(ref)!=l->row)return 0;
   memset(l->row,0,sizeof(*l->row));l->expected=*l->row;
  }
  return GscVehicleDeleteCurrent();
 }
 static int GscVehicleDeleteHelpers(GscVehicleDeleteLease *l){int i,k;
- /* Original3D4F0 health0 silently publishes both helpers before freeing.
-  * Expected ordinary point-hull link side effects are derived before trap. */
+ /* Both 4029D (handoff) and 4648B (free) call 3E830. It writes zero
+  * to the owner's health before 3D4F0 links the silent sound entities.
+  * For a free, the death notification has already observed live health. */
+ if(!GscVehicleDeleteCurrent())return 0;
+ g_entities[l->refs[0].slot].health=0;l->bodies[0].health=0;
  for(i=1;i<3;i++)if(l->refs[i].epoch){gentity_t*e=g_entities+l->refs[i].slot;gentity_t expected=l->bodies[i];
   if(expected.r.bmodel||expected.r.contents||expected.r.linkcount==INT_MAX||expected.s.loopSound)return 0;
   expected.s.solid=0;expected.r.linked=qtrue;expected.r.linkcount++;
@@ -67,8 +71,9 @@ static int GscVehicleDeleteHelpers(GscVehicleDeleteLease *l){int i,k;
  for(i=1;i<3;i++)if(l->refs[i].epoch){
   l->helper=i;G_FreeEntity(g_entities+l->refs[i].slot);l->helper=0;
   if(l->phase[i]!=4||!GscVehicleDeleteCurrent())return 0;
-  if(l->request.vehicle_program)GscVehicleRetireReferences(l->refs+i);
-  l->row->record.soundEntities[i-1]=2047;l->expected=*l->row;
+  GscVehicleRetireReferences(l->refs+i);
+  if(l->row->children[i-1].epoch||l->row->record.soundEntities[i-1]!=2047)return 0;
+  l->expected=*l->row;
  }
  return GscVehicleDeleteCurrent();
 }
@@ -110,7 +115,6 @@ static int GscVehicleTransfer(GscVehicleDeleteLease *l,char *error,size_t cap){
        gscVehicleBankEpoch!=ref->epoch)return 0;
     /* 3E830 publishes every existing helper silently before freeing any.
      * The owner never passes through G_FreeEntity or an unlink here. */
-    e->health=0;l->bodies[0].health=0;
     if(!GscVehicleDeleteHelpers(l)||!GscVehicleDeleteCurrent()||b->serial)return 0;
     e->nextthink=0;e->think=NULL;e->takedamage=qfalse;
     e->s.pos.trType=TR_STATIONARY;e->s.apos.trType=TR_STATIONARY;
@@ -133,16 +137,13 @@ static int GscVehicleTransfer(GscVehicleDeleteLease *l,char *error,size_t cap){
     return GscVehicleDeleteCurrent()&&l->api.handoff(l->api.context,&proof)==1&&
         GscVehicleDeleteCurrent()&&GscVehicleReturnedBody(ref,b->serial);
 }
-static int GscVehicleDeleteTopology(const GscVehicleRow*r,int conversion){int i,k;const gentity_t*e;
- if(!r||!r->committed||r->freeing||r->deleteAttempted||!G_Cod1EntitySameAllocation(&r->owner)||
-  !GscVehiclePreparedAtHealth((GscVehicleRow*)r,conversion?g_entities[r->owner.slot].health:0))return 0;
+static int GscVehicleDeleteTopology(GscVehicleRow*r){int i,k;const gentity_t*e;
+ if(!r||!r->committed||r->freeing||r->deleteAttempted||
+    !G_Cod1EntitySameAllocation(&r->owner)||!GscVehiclePrepared(r))return 0;
  for(k=0;k<3;k++){const GscEntityRef*ref=k?r->children+k-1:&r->owner;if(!ref->epoch)continue;e=g_entities+ref->slot;
   if(e->teamchain||e->teammaster||e->tagParent||e->tagName||(e->team&&e->team[0])||e->neverFree)return 0;
   for(i=0;i<level.num_entities;i++)if(g_entities[i].inuse&&g_entities[i].tagParent==e)return 0;
  }
- /* Qualified path-only vehicles carry no driver/target or external helper
-  * ownership. Future targeted vehicles need native3E940 reference cleanup. */
- if(!conversion)for(i=0;i<32;i++)if(gscVehicles[i].present&&gscVehicles[i].record.targetEntity!=2047)return 0;
  return 1;
 }
 static int GscVehicleDelete(void*u,const GscDeleteTransactionRequest*input,const GscDeleteTransactionServices*api,char*error,size_t cap){
@@ -152,7 +153,7 @@ static int GscVehicleDelete(void*u,const GscDeleteTransactionRequest*input,const
  if(gscVehicleBusy||l->active){gscVehicleCancelled=1;return 0;}
  if((cap&&!error)||GscVehiclePrivate(input,sizeof(*input))||GscVehiclePrivate(api,sizeof(*api))||GscVehiclePrivate(error,cap)||
   C1V14_Overlap(input,sizeof(*input),api,sizeof(*api))||C1V14_Overlap(input,sizeof(*input),error,cap)||C1V14_Overlap(api,sizeof(*api),error,cap)||
-  !api->current||!api->notify_death||input->now_ms<0||!GscVehicleDeleteTopology(r,input->vehicle_program!=0))return 0;
+  !api->current||!api->notify_death||input->now_ms<0||!GscVehicleDeleteTopology(r))return 0;
  if(input->vehicle_program&&(!gsc_session_vehicle_transfer_begin(input,api)||
    r->program!=input->vehicle_program||r->owner.generation==UINT32_MAX||gscVehicleBodies[r->owner.slot].serial))return 0;
  q=*input;services=*api;memset(l,0,sizeof(*l));l->active=1;l->row=r;l->expected=*r;l->request=q;l->input=input;l->api=services;l->borrowed=api;l->time=level.time;
