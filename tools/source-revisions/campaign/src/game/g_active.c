@@ -1657,13 +1657,8 @@ void ClientEndFrame( gentity_t *ent ) {
 	}
 
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
-    extern int G_Cod1FriendlyFrame(gentity_t *);
     if(!G_Cod1PlayerLinkEndFrame(ent)){
         G_Error("CoD player link lost frame or entity ownership");
-        return;
-    }
-    if(!G_Cod1FriendlyFrame(ent)){
-        G_Error("Friendly sight trace or Actor binding unavailable");
         return;
     }
 #endif

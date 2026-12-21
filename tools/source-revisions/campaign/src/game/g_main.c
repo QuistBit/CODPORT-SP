@@ -3014,6 +3014,16 @@ static int G_RunFrameSliceImpl(int levelTime,int budgetMs) {
 #endif
 			ClientEndFrame( ent );
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+            /* ClientSpawn also calls ClientEndFrame before ClientBegin
+             * owns a completed player. Only the server tail has a
+             * published player and the Actor poses for this tick. */
+            if(i==0){
+                extern int G_Cod1FriendlyFrame(gentity_t *);
+                if(!G_Cod1FriendlyFrame(ent)){
+                    G_Error("Friendly sight trace or Actor binding unavailable at %d",level.time);
+                    return;
+                }
+            }
             g_linkTailClient=-1;
 #endif
 		}
