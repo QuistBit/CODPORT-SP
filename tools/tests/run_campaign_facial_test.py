@@ -39,6 +39,10 @@ static int ActorGenericBinding(const Bound*b,unsigned id){return id==3;}
 static int ActorMapClipRead(unsigned n,unsigned epoch,C1MapClipRead*v){*v=clip;return epoch==4;}
 static const c1XAnimRow_t*C1XAnimGet(const unsigned*t,unsigned n){return selected?&row:NULL;}
 static const char*ActorGenericName(const C1GARecord*r,unsigned n){return name;}
+typedef struct { int current; } cod1ActorRecord_t;
+static int ActorMapPendingCommand(const cod1ActorRecord_t*a,const GscActorAnimationRequest*q){
+ return !q&&a->current;
+}
 /* facial validation */
 
 int main(void){
@@ -53,6 +57,16 @@ int main(void){
  strcpy(cod1GenericNames[4].name,"facial");
  cod1GenericDefinitions[n].parent=4;
  row.flag.cursor=-1;
+ {
+  cod1ActorRecord_t owner={1};
+  strcpy(q.notify,"animscript faceanim");
+  assert(ActorMapPendingAnimation(&owner,&q));
+  owner.current=0;assert(!ActorMapPendingAnimation(&owner,&q));owner.current=1;
+  cod1GenericDefinitions[n].parent=2;
+  assert(!ActorMapPendingAnimation(&owner,&q));cod1GenericDefinitions[n].parent=4;
+  q.notify[0]=0;assert(!ActorMapPendingAnimation(&owner,&q));
+  strcpy(q.notify,"finished");
+ }
  for(unsigned k=0;k<256;k++){
   clip.frames=(k&1)?59:1;clip.frequencyBits=(k&2)?50:0;clip.flags=(k&4)?1:0;
   clip.notes=2;notes.pending[n]=k&8;notes.pendingTick[n]=k&16;live=!(k&32);
@@ -117,7 +131,10 @@ def main():
     step = (ROOT / "src/game/gsc_host/g_cod1_actor_map_route.inc").read_text(encoding="utf-8")
     a = step.index("static int ActorMapFacialPose(")
     b = step.index("static int ActorMapBlendCommand(", a)
-    code = FIXTURE.replace("/* facial validation */", step[a:b])
+    placed = (ROOT / "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_placed_init.inc").read_text(encoding="utf-8")
+    first = placed.index("static int ActorMapPendingAnimation(")
+    pending = placed[first:placed.index("\n}", first) + 2] + "\n"
+    code = FIXTURE.replace("/* facial validation */", step[a:b] + pending)
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)
         (path / "face.c").write_text(code, encoding="utf-8")

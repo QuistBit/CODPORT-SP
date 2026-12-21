@@ -744,6 +744,13 @@ static int ActorMapPendingCommand(const cod1ActorRecord_t*a,const GscActorAnimat
     (!q->notify[0]&&(q->method==GSC_ACTOR_INTERRUPT_POINT||q->method==GSC_ACTOR_ANIMATION_CLEAR||
    (q->method==GSC_ACTOR_ANIMATION_SET&&!(q->scalar_bits[0]&0x7fffffffu)))));
 }
+static int ActorMapFacialPose(const GscActorAnimationRequest*);
+/* The independent face thread can wake in the same interval as a final
+ * stance read. The live facial clock still validates the full command,
+ * including its animation, registration, pending note and generation. */
+static int ActorMapPendingAnimation(const cod1ActorRecord_t*a,const GscActorAnimationRequest*q){
+ return ActorMapPendingCommand(a,q)||(q&&ActorMapPendingCommand(a,NULL)&&ActorMapFacialPose(q));
+}
 static int ActorMapAnimationLease(const GscEntityRef*ref,cod1ActorLease_t*l,
  const GscActorAnimationRequest*q,const GscActorLookRequest*lookNodes){
  const cod1ActorRecord_t*a;
@@ -751,7 +758,7 @@ static int ActorMapAnimationLease(const GscEntityRef*ref,cod1ActorLease_t*l,
  a=cod1Actors+l->actorIndex;
  if(a->alive)return 1;
  if(lookNodes)return 0;
- if(a->turretMount.currentStack[0]!=6)return ActorMapPendingCommand(a,q);
+ if(a->turretMount.currentStack[0]!=6)return ActorMapPendingAnimation(a,q);
  if(!ActorMapDeathSource(a)||a->scriptedController.currentSource!=GSC_MAP_DEATH)return 0;
  if(!q)return 1; /* identity validation only */
  switch(q->method){
