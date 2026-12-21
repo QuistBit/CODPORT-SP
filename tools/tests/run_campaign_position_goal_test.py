@@ -19,10 +19,11 @@ typedef struct {int initialized,initTask,entered,resumed4,invalid,force250,curre
 typedef struct {
  struct {GscEntityRef entityGoal;unsigned node0040,node004c;float position[3];} rawGoal;
  uint64_t claimGraph;
- struct {float cell0020,goalradius;} defaults;
+ struct {int team;float cell0020,goalradius;} defaults;
 } cod1SentientRecord_t;
 typedef struct {
  int positionPostinit,targetAttempted,placedTargetApplied,dynamicTargetApplied,stationaryGoal,alive,pathPlanning;
+ unsigned suppressionPlanes[4];
  uint64_t goalGraphReceipt,pathGraphReceipt;
  cod1ActorScriptedController_t scriptedController;
  cod1ActorGoalSnapshot_t goal;
@@ -62,6 +63,26 @@ static int cod1ChainRetiring,cod1GraphTopologyRevision=1,available=1,placed=1;
 static int Cod1NodeAvailable(void){return available;}
 static int Cod1PlacedGraphCurrent(void){return placed;}
 @ACTUAL@
+/* A real publication read is forbidden inside the planner. Supply
+ * the same position, endpoint, team and plane checks as the wall retry. */
+typedef struct {struct {struct {cod1ActorLease_t lease;}owner;} clock;} TestFrame;
+typedef struct {TestFrame*owner;uint64_t graph,pathGraph;} C1MapMovement;
+typedef struct {unsigned slot;} C1SentientPosition;
+typedef struct {C1MapMovement*move;unsigned planes[4],team;C1SentientPosition nearest;} C1MapReplan;
+static cod1ActorRecord_t cod1Actors[1];
+static int parented;
+static int ActorRouteParent(const GscEntityRef*e,GscEntityRef*p){
+ memset(p,0,sizeof(*p));p->epoch=parented;return e->epoch!=0;
+}
+static int ActorEnemyEndpoint(const cod1ActorLease_t*l,C1SentientPosition*p){
+ p->slot=l->entity.slot;return 1;
+}
+static int ActorMapMovementCheck(const C1MapMovement*m,uint64_t graph){
+ const cod1ActorLease_t*l=&m->owner->clock.owner.lease;
+ const cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
+ return graph?ActorMapPositionOnGraph(l,a,graph):ActorMapStoredGoal(l,a);
+}
+@RETRY@
 int main(void){
  int i,checks=0;
  for(i=0;i<128;i++){
@@ -139,6 +160,22 @@ int main(void){
   assert(!ActorMapPositionOnGraph(&lease,&a,0)&&!ActorMapPositionOnGraph(&lease,&a,6));
   a.goal.assignment++;assert(!ActorMapPositionOnGraph(&lease,&a,5));a.goal.assignment--;
   s->rawGoal.position[0]+=1;assert(!ActorMapPositionOnGraph(&lease,&a,5));s->rawGoal.position[0]-=1;
+  {
+   TestFrame f={0};C1MapMovement move={&f,5,5};C1MapReplan c={0};
+   f.clock.owner.lease=lease;cod1Actors[0]=a;
+   c.move=&move;c.nearest.slot=lease.entity.slot;
+   assert(!ActorMapReplanCurrent(&c)&&ActorMapReplanPinned(&c));
+   move.pathGraph=7;assert(!ActorMapReplanPinned(&c));move.pathGraph=5;
+   move.graph=move.pathGraph=0;assert(!ActorMapReplanPinned(&c));
+   move.graph=move.pathGraph=6;assert(!ActorMapReplanPinned(&c));
+   move.graph=move.pathGraph=5;c.team=1;assert(!ActorMapReplanPinned(&c));c.team=0;
+   c.planes[1]=7;assert(!ActorMapReplanPinned(&c));c.planes[1]=0;
+   ++c.nearest.slot;assert(!ActorMapReplanPinned(&c));--c.nearest.slot;
+   parented=1;assert(!ActorMapReplanPinned(&c));parented=0;
+   s->rawGoal.position[1]+=1;assert(!ActorMapReplanPinned(&c));s->rawGoal.position[1]-=1;
+   cod1GraphBusy=0;assert(ActorMapReplanCurrent(&c));
+   cod1NodePublication=6;assert(!ActorMapReplanCurrent(&c));cod1NodePublication=5;
+  }
   cod1GraphBusy=0;
   assert(ActorMapStoredGoal(&lease,&a));
   assert(!ActorMapBindPosition(&lease,&a,&run,frame));
@@ -152,7 +189,7 @@ int main(void){
   assert(ActorMapStoredGoal(&lease,&a)&&nodeReads==1);
   s->defaults.cell0020=0;assert(!ActorMapStoredGoal(&lease,&a));
  }
- printf("PASS 128 normal and 128 scripted death positions and %d refused stale inputs\n",checks);
+ printf("PASS 128 wall retries, 128 normal and 128 scripted death positions and %d refused stale inputs\n",checks);
  return 0;
 }
 """
@@ -176,6 +213,10 @@ def main():
         "ActorMapPositionFields", "ActorMapDeathPosition", "ActorMapPositionOnGraph", "ActorMapPositionBound", "ActorMapBindPosition", "ActorMapStoredGoal"))
     actual.append(function(ready, "ActorMapScriptedDeathReady"))
     code = FIXTURE.replace("@ACTUAL@", "\n".join(actual))
+    step = (ROOT / "src/game/gsc_host/g_cod1_actor_path_step.inc").read_text(encoding="utf-8")
+    assert "ActorRouteTrace,ActorMapReplanPinned,c" in function(step, "ActorMapWallPlan")
+    code = code.replace("@RETRY@", "\n".join(function(step, name) for name in (
+        "ActorMapReplanCheck", "ActorMapReplanCurrent", "ActorMapReplanPinned")))
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)
         (path / "work.c").write_text(code, encoding="utf-8")

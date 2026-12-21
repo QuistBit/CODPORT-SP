@@ -357,16 +357,27 @@ typedef struct {
  int built;
  cod1ActorRouteGraphPlan_t plan;
 } C1MapReplan;
-static int ActorMapReplanCurrent(void*ctx){
- const C1MapReplan*c=ctx;
+static int ActorMapReplanCheck(const C1MapReplan*c,uint64_t graph){
  const cod1ActorLease_t*l=&c->move->owner->clock.owner.lease;
  const cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
  C1SentientPosition p={0};
  GscEntityRef parent;
- return ActorMapMovementCurrent(c->move)&&ActorRouteParent(&l->entity,&parent)&&!parent.epoch&&
+ return ActorMapMovementCheck(c->move,graph)&&ActorRouteParent(&l->entity,&parent)&&!parent.epoch&&
    cod1Sentients[l->sentientIndex].defaults.team==c->team&&
    !memcmp(c->planes,a->suppressionPlanes,sizeof(c->planes))&&
    ActorEnemyEndpoint(l,&p)&&!memcmp(&c->nearest,&p,sizeof(p));
+}
+static int ActorMapReplanCurrent(void*ctx){
+ return ActorMapReplanCheck(ctx,0);
+}
+/* G_Cod1NodeGraphPlanActorPath pins the graph before calling current.
+ * A position goal cannot open a second graph read here. Match the path
+ * to the input receipt inside this callback. The caller checks the
+ * publication before entering the planner and once more after it returns. */
+static int ActorMapReplanPinned(void*ctx){
+ const C1MapReplan*c=ctx;
+ const uint64_t graph=c->move->graph;
+ return graph&&graph==c->move->pathGraph&&ActorMapReplanCheck(c,graph);
 }
 /* 5039A retires the old route and replans to the physical endpoint
  * with no allowance. Keep the requested goal vector at +38C even if
@@ -376,7 +387,7 @@ static int ActorMapWallPlan(C1MapReplan*c,C1MapMovement*move,unsigned char*p){
  const cod1ActorLease_t*l=&frame->clock.owner.lease;
  const cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
  cod1ActorRouteGraphInput_t input={0};
- cod1ActorRouteGraphServices_t services={ActorRouteSight,ActorRouteTrace,ActorMapReplanCurrent,c};
+ cod1ActorRouteGraphServices_t services={ActorRouteSight,ActorRouteTrace,ActorMapReplanPinned,c};
  cod1ActorRouteGraphPlan_t*plan=&c->plan;
  const int old=C1PFShort(p,0x380);
  c->move=move;c->team=cod1Sentients[l->sentientIndex].defaults.team;
