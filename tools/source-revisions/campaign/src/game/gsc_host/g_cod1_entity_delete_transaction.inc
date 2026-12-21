@@ -1,6 +1,5 @@
-/* R204 opt-in death notification then actual production G_FreeEntity. This
- * lane admits exact completed provisional prefix owners without weakening any
- * generic allocator, actor, player, visibility or legacy delete predicate. */
+/* Death notification precedes the production G_FreeEntity. Placed actors
+ * and dynamic actors retain distinct lifetime receipts. */
 typedef struct { GscEntityRef entity;int attempted,notified,retired; } Cod1DeleteAttempt;
 static Cod1DeleteAttempt cod1DeleteAttempts[MAX_GENTITIES];
 static cod1ActorDeleteOwnerHooks_t cod1DeleteOwnerHooks;
@@ -11,8 +10,13 @@ static void DeleteTransactionOwnerReset(void) {
     memset(&cod1DeleteOwnerHooks,0,sizeof(cod1DeleteOwnerHooks));cod1DeleteOwnerEpoch=0;
 }
 static const cod1ActorDeleteOwnerHooks_t jumperRetireHooks;
+static const cod1ActorDeleteOwnerHooks_t factoryRetireHooks;
+static int FactoryRetireEntry(const GscEntityRef *,const cod1ActorLease_t *);
+static int FactoryRetireQuiesce(const GscEntityRef *,const cod1ActorLease_t *,int(*)(void*),void *);
+enum { DELETE_FACTORY_LINKED=5 };
 static int DeleteTransactionOwnerCurrent(uint64_t epoch,const cod1ActorDeleteOwnerHooks_t *owner) {
-    if(!memcmp(owner,&jumperRetireHooks,sizeof(*owner)))return epoch&&epoch==G_Cod1EntityMapEpoch();
+    if(!memcmp(owner,&jumperRetireHooks,sizeof(*owner))||!memcmp(owner,&factoryRetireHooks,sizeof(*owner)))
+        return epoch&&epoch==G_Cod1EntityMapEpoch();
     return epoch&&epoch==G_Cod1EntityMapEpoch()&&epoch==cod1DeleteOwnerEpoch&&
         !memcmp(owner,&cod1DeleteOwnerHooks,sizeof(*owner));
 }
@@ -131,6 +135,21 @@ static int DeleteTransactionShape(const GscEntityRef *ref,const cod1ActorLease_t
 static int DeleteTransactionTopology(const GscEntityRef *ref,const cod1ActorLease_t *lease) {
     return DeleteTransactionShape(ref,lease)&&ActorDObjStageValid(lease,0);
 }
+static int DeleteActorEntry(const cod1ActorDeleteOwnerHooks_t *owner,const GscEntityRef *ref,
+                            const cod1ActorLease_t *lease,int *lane){
+    if(owner->candidate==factoryRetireHooks.candidate){
+        if(!FactoryRetireEntry(ref,lease))return 0;
+        *lane=DELETE_FACTORY_LINKED;
+        return 1;
+    }
+    if(owner->candidate!=jumperRetireHooks.candidate&&DeleteTransactionTopology(ref,lease))return 1;
+    *lane=RuntimeActorDeleteEntry(ref,lease);
+    return *lane!=0;
+}
+static int DeleteActorCurrent(const GscEntityRef *ref,const cod1ActorLease_t *lease,int lane){
+    if(lane==DELETE_FACTORY_LINKED)return FactoryRetireEntry(ref,lease);
+    return lane?RuntimeActorDeleteEntry(ref,lease)==lane:DeleteTransactionTopology(ref,lease);
+}
 /* Pure identity/component postcondition, deliberately independent of the VM
  * caller (which death may already have canceled). At commit no replacement
  * generation is permitted. A committed tombstone later survives slot reuse. */
@@ -185,10 +204,10 @@ static int DeleteTransactionInvoke(void *user,const GscDeleteTransactionRequest 
     attempt=&cod1DeleteAttempts[request.entity.slot];
     if(ActorRefEqual(&attempt->entity,&request.entity)&&attempt->attempted)goto refuse;
     if(jumperRetireHooks.candidate(&request.entity,&actor))owner=jumperRetireHooks;
+    else if(factoryRetireHooks.candidate(&request.entity,&actor))owner=factoryRetireHooks;
     if(!EntityDeleteEligible(&request.entity)) {
         if(!owner.candidate||!owner.candidate(&request.entity,&actor)||
-           !(owner.candidate==jumperRetireHooks.candidate?(runtimeActor=RuntimeActorDeleteEntry(&request.entity,&actor)):
-             (DeleteTransactionTopology(&request.entity,&actor)||(runtimeActor=RuntimeActorDeleteEntry(&request.entity,&actor)))))goto refuse;
+           !DeleteActorEntry(&owner,&request.entity,&actor,&runtimeActor))goto refuse;
         isActor=1;beforeActor=cod1Actors[actor.actorIndex];
     }
     if(!isActor&&G_Cod1ItemLifecycleOwns(&request.entity)){
@@ -201,7 +220,7 @@ static int DeleteTransactionInvoke(void *user,const GscDeleteTransactionRequest 
        memcmp(input,&request,sizeof(request))||memcmp(services,&api,sizeof(api))||
        memcmp(&before,&g_entities[request.entity.slot],sizeof(before)))goto done;
     if(isActor) {
-        if(!DeleteTransactionOwnerCurrent(request.entity.epoch,&owner)||!(runtimeActor?RuntimeActorDeleteEntry(&request.entity,&actor):DeleteTransactionTopology(&request.entity,&actor))||
+        if(!DeleteTransactionOwnerCurrent(request.entity.epoch,&owner)||!DeleteActorCurrent(&request.entity,&actor,runtimeActor)||
            memcmp(&beforeActor,&cod1Actors[actor.actorIndex],sizeof(beforeActor))||
            !owner.admit(&request.entity,&actor,&receipt))goto done;
         admitted=1;
@@ -215,14 +234,16 @@ static int DeleteTransactionInvoke(void *user,const GscDeleteTransactionRequest 
        !EntityDeleteLease(request.entity.epoch,hostTime,api.current,api.context)||
        memcmp(&before,&g_entities[request.entity.slot],sizeof(before)))goto done;
     if(isActor) {
-        if(!DeleteTransactionOwnerCurrent(request.entity.epoch,&owner)||!owner.current(&receipt)||!(runtimeActor?RuntimeActorDeleteEntry(&request.entity,&actor):DeleteTransactionTopology(&request.entity,&actor))||
+        if(!DeleteTransactionOwnerCurrent(request.entity.epoch,&owner)||!owner.current(&receipt)||!DeleteActorCurrent(&request.entity,&actor,runtimeActor)||
            memcmp(&beforeActor,&cod1Actors[actor.actorIndex],sizeof(beforeActor)))goto done;
     } else if(!EntityDeleteEligible(&request.entity))goto done;
     if(scriptItem&&!DeleteItemBefore(&request.entity,&item))goto done;
     if(runtimeActor){
         memset(&runtimeCall,0,sizeof(runtimeCall));runtimeCall.input=input;runtimeCall.services=services;
         runtimeCall.request=request;runtimeCall.api=api;runtimeCall.owner=owner;runtimeCall.receipt=receipt;runtimeCall.time=hostTime;
-        if(!RuntimeActorDeleteQuiesce(&request.entity,&actor,DeleteRuntimeCurrent,&runtimeCall)||
+        if(!(runtimeActor==DELETE_FACTORY_LINKED?
+                FactoryRetireQuiesce(&request.entity,&actor,DeleteRuntimeCurrent,&runtimeCall):
+                RuntimeActorDeleteQuiesce(&request.entity,&actor,DeleteRuntimeCurrent,&runtimeCall))||
            !DeleteTransactionTopology(&request.entity,&actor))goto done;
     }
     /* Final pure admission to actual production free. No host callback here. */
@@ -249,7 +270,7 @@ static int DeleteTransactionInvoke(void *user,const GscDeleteTransactionRequest 
         expected->r.linked=qfalse;
     }
     G_FreeEntity(&g_entities[request.entity.slot]);
-    if(scriptItem&&cod1DeleteFreeFence.stage!=2)goto done;
+    if((scriptItem||runtimeActor==DELETE_FACTORY_LINKED)&&cod1DeleteFreeFence.stage!=2)goto done;
     memset(&cod1DeleteFreeFence,0,sizeof(cod1DeleteFreeFence));
     if(cod1EntityDeleteCancelled||G_Cod1EntityMapEpoch()!=request.entity.epoch||
        level.time!=hostTime||!G_Cod1EntityDeleteRetiredIdentity(&request.entity,isActor?&actor:NULL))goto done;
@@ -277,7 +298,7 @@ done:
 refuse:
     if(g_debugMove.integer)G_Printf("[delete refused] owner=%u/%u tick=%d actor=%d admitted=%d lane=%d\n",
         request.entity.slot,request.entity.generation,level.time,isActor,admitted,runtimeActor);
-    EntityError(error,size,"R204 delete requires a fresh admitted ordinary entity or exact completed hidden actor prefix owner; death/free failure is terminal");return 0;
+    EntityError(error,size,"R204 delete requires a current entity or a confirmed actor owner. A failed death/free transaction is terminal");return 0;
 }
 const GscDeleteTransactionHost *G_Cod1EntityDeleteTransactionHost(void) {
     static const GscDeleteTransactionHost host={NULL,DeleteTransactionInvoke};return &host;

@@ -2419,6 +2419,7 @@ static int BodyReleaseDeferred(const C1BodyRelease*input,
 #include "g_cod1_entity_delete_runtime_actor.inc"
 #include "g_cod1_dropped_item.inc"
 #include "g_cod1_actor_spawn_factory.inc"
+#include "g_cod1_entity_delete_factory_actor.inc"
 #include "g_cod1_move_delta.inc"
 #include "g_cod1_navigation_actor_input.inc"
 #else
