@@ -88,11 +88,12 @@ int main(void){
 STAGE = r"""
 #include "cod1_actor_path_stance14.h"
 #include "cod1_gsc/gsc_map_ordinary_source.h"
+#include "g_cod1_actor_critical_core.h"
 #include "g_cod1_actor_state_consumer_core.h"
 enum { GSC_ACTOR_ANIMATION_SET=2,GSC_ACTOR_ANIMATION_CLEAR=1,GSC_ACTOR_INTERRUPT_POINT=15,GSC_ACTOR_ANIMATION_ORIENT_MODE=8 };
 typedef struct { unsigned method,scalar_bits[3];char notify[64]; } GscActorAnimationRequest;
 typedef struct {
- int criticalEnteredMs,timer28,entered,invalid,currentSource,nativeClass268;
+ int criticalEnteredMs,painEnteredMs,force250,timer28,entered,invalid,currentSource,nativeClass268;
  uint64_t lastSelectionFrame,selectionSerial;
 } cod1ActorScriptedController_t;
 typedef struct {
@@ -337,6 +338,39 @@ static void validateOverride(void){
  }
 }
 
+static void validatePainStack(cod1ActorRecord_t a){
+ cod1ActorRecord_t bad;
+ a.critical.native_cell02a4=1;
+ a.combat.active=1;a.combat.receipt=a.goalGraphReceipt;
+ a.turretMount.currentStack[0]=a.critical.stack[0]=2;
+ a.mapPath.source=GSC_MAP_COMBAT;a.mapPath.category=4;a.defaults.allocation.cell0120=3;
+ assert(ActorMapSelectedPath(&a));
+ assert(Cod1ActorPlanPush(&a.critical,7)==1&&ActorMapSelectedPath(&a));
+ bad=a;bad.critical.commands[0].operation=1;assert(!ActorMapOrdinaryStack(&bad));
+ bad=a;bad.alive=0;assert(!ActorMapOrdinaryStack(&bad));
+ bad=a;bad.combat.receipt++;assert(!ActorMapOrdinaryStack(&bad));
+ bad=a;bad.turretMount.currentTop=1;bad.turretMount.currentStack[1]=8;
+ bad.critical.commands[0].operation=1;assert(ActorMapOrdinaryStack(&bad));
+ bad.turretMount.currentStack[1]=9;assert(!ActorMapOrdinaryStack(&bad));
+ a.critical.command_count=0;a.turretMount.currentTop=1;a.turretMount.currentStack[1]=7;
+ assert(!ActorMapOrdinaryStack(&a));
+ a.scriptedController.force250=1;a.scriptedController.currentSource=GSC_MAP_COMBAT;
+ assert(ActorMapOrdinaryStack(&a)&&!ActorMapSelectedPath(&a));
+ a.mapPath.source=GSC_MAP_PAIN;a.defaults.allocation.cell0120=1;
+ a.scriptedController.currentSource=GSC_MAP_PAIN;a.scriptedController.force250=0;
+ assert(ActorMapSelectedPath(&a));
+ bad=a;bad.pathGraphReceipt=11;assert(!ActorMapSelectedPath(&bad));
+ bad=a;bad.mapPath.category=7;assert(!ActorMapSelectedPath(&bad));
+ bad=a;bad.defaults.allocation.cell0120=3;assert(!ActorMapSelectedPath(&bad));
+ bad=a;bad.critical.stack[0]=bad.turretMount.currentStack[0]=1;
+ assert(ActorMapSelectedPath(&bad));bad.turretMount.claimedNode40=1;
+ assert(!ActorMapSelectedPath(&bad));
+ bad=a;bad.critical.stack[0]=bad.turretMount.currentStack[0]=4;
+ bad.combat.active=0;assert(ActorMapSelectedPath(&bad));
+ assert(Cod1ActorPlanPush(&a.critical,7)==1&&a.critical.commands[0].operation==1);
+ assert(ActorMapSelectedPath(&a));a.critical.commands[0].operation=2;
+ assert(!ActorMapSelectedPath(&a));
+}
 static void validateStop(void){
  validateOverride();
  assert(ActorMapInterestMode(0,44,-120)==1&&ActorMapInterestMode(1,-0.0f,0)==1);
@@ -350,6 +384,7 @@ static void validateStop(void){
  C1PFSetShort(src.defaults.pathWords,0x386,1);
  cod1Actors[0]=src;
  validateStack(src);
+ validatePainStack(src);
  for(int source=2;source<=3;++source){
   cod1ActorRecord_t moving=src,bad;
   moving.turretMount.currentStack[0]=moving.critical.stack[0]=4;

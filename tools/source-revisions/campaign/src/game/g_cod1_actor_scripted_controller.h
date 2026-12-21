@@ -10,7 +10,7 @@ typedef struct {
  int timer28,timer2c,timer34,base_entered_ms;
  int force250,currentSource,resumed4;
  uint32_t lastCategory258,requestedCategory260;
- int criticalEnteredMs;unsigned char nativeClass268,requestedClass269;
+ int painEnteredMs,criticalEnteredMs;unsigned char nativeClass268,requestedClass269;
 } cod1ActorScriptedController_t;
 enum {C1CP_NONE=0,C1CP_CLOCK_SELECT=1,C1CP_RECORD_UPDATE=2,C1CP_FRAME_ENTER=3};
 /* Internal prototypes must precede provider implementations. */

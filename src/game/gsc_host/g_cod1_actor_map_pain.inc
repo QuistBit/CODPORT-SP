@@ -1,0 +1,150 @@
+/* GAME 656C0 through 6588E. State 7 temporarily owns the animation
+ * without changing the Actor's script destination or the base timer. */
+extern GscLocomotionMainResult gsc_session_owned_pain_status(GscSession*,uint64_t,
+ GscEntityExecutionCertificate,uint64_t);
+extern int G_Cod1GscMapActorPain(const C1MCRequest*,const C1MCPrepared*);
+static int ActorPainRelay(const cod1ActorLease_t*,int);
+static int ActorPainClearPath(cod1ActorRecord_t*a,const float*origin){
+ unsigned char next[C1PF_BYTES],*path=(unsigned char*)a->defaults.pathWords;
+ if(C1PFShort(path,0x380)-1>C1PFShort(path,0x386)){
+  if(!C1PFRetire(next,path,origin))return 0;
+  memcpy(path,next,sizeof(next));
+ }
+ C1PFSetWord(path,0x380,0);
+ a->pathGraphReceipt=0;a->defaults.cell0774=0;
+ return 1;
+}
+typedef struct {
+ C1MapEngagement combat;
+ char*error;
+ size_t cap;
+} C1MapPain;
+static int ActorPainRelease(C1MapEngagement*c){
+ C1AC14Node held;
+ if(!c->member->rawGoal.node0040)
+  return !c->member->claimGraph&&!c->actor->turretMount.claimedNode40;
+ return ActorClaimRead(c->owner,c->now,&held)&&ActorClaimChange(c->owner,c->now,NULL);
+}
+/* 5C700 forwards SUSPEND to EXIT. The 5C720 and 5A360
+ * resumes from 7 run the underlying entry, including cover selection. */
+static int ActorPainTransition(void*ctx,int phase,int state,int related,int*out){
+ C1MapPain*p=ctx;
+ C1MapEngagement*c=&p->combat;
+ cod1ActorRecord_t*a=c->actor;
+ cod1ActorScriptedController_t*m=&a->scriptedController;
+ const cod1ActorLease_t*l=c->owner;
+ const cod1SentientRecord_t*t=c->member;
+ const float*origin=g_entities[l->entity.slot].r.currentOrigin;
+ if(!out||!ActorMapPathOwner(c->operation)||!ActorLeaseValid(l))return 0;
+ *out=0;
+ if(state==7){
+  if(phase==COD1_ACTOR_STATE_EXIT)return ActorPainRelay(l,c->now);
+  if(phase!=COD1_ACTOR_STATE_ENTER||!ActorPainClearPath(a,origin))return 0;
+  m->painEnteredMs=c->now;m->requestedCategory260=4;m->requestedClass269=0;m->force250=1;
+  return 1;
+ }
+ if(state==8)return phase==COD1_ACTOR_STATE_EXIT&&related==7;
+ if(state==4){
+  if(phase==COD1_ACTOR_STATE_SUSPEND||phase==COD1_ACTOR_STATE_RESUME)return related==7;
+  if(phase!=COD1_ACTOR_STATE_ENTER||(related!=1&&related!=2)||
+     !ActorPainClearPath(a,origin)||t->enemy.epoch)return 0;
+  /* 65270 resets the action deadline, including the final +34 write. */
+  a->combat.active=0;memset(&a->combat.enemy,0,sizeof(a->combat.enemy));
+  ActorMapCombatTimer(m,c->now,500);m->timer34=c->now+2000;
+  return 1;
+ }
+ if((state!=1&&state!=2)||!a->combat.active)return 0;
+ if(phase==COD1_ACTOR_STATE_SUSPEND)return related==7&&ActorPainRelease(c);
+ if(phase==COD1_ACTOR_STATE_EXIT){
+  if(state==2&&related==1)return ActorMapCoverEnter(c,phase,state,related,out);
+  return (related==4||(state==1&&related==2))&&ActorPainRelease(c);
+ }
+ if(phase==COD1_ACTOR_STATE_ENTER){
+  if(state==1)return ActorMapCoverEnter(c,phase,state,related,out);
+  return ActorMapCoverReplace(c,phase,state,related,out);
+ }
+ if(phase!=COD1_ACTOR_STATE_RESUME||related!=7||t->rawGoal.node0040)return 0;
+ if(!t->enemy.epoch&&!ActorMapPathObserve(c->operation,p->error,p->cap))return 0;
+ if(!t->enemyKnown)return 0;
+ if(!t->enemy.epoch){*out=4;return 1;}
+ a->combat.enemy=t->enemy;
+ if(state==1)return ActorMapCoverReplace(c,COD1_ACTOR_STATE_ENTER,1,1,out);
+ {
+  cod1ActorLease_t enemy;
+  float visible;
+  if(!SentientLeaseForEntity(&t->enemy,&enemy)||enemy.sentientIndex==l->sentientIndex||
+     !ActorMapCoverAttempt(c,&enemy,1))return 0;
+  if(c->choice.kind){
+   if(!ActorMapTakeCover(c,0))return 0;
+   *out=1;
+  }else{
+   if(!ActorMapCombatTarget(c,a->defaults.allocation.defaultsightlatency,&enemy,&visible))return 0;
+   ActorMapCombatTimer(m,c->now,visible>0?200:202);
+  }
+  return 1;
+ }
+}
+static int ActorPainConsume(C1MapPain*p,int pop){
+ C1MapEngagement*c=&p->combat;
+ cod1ActorRecord_t*a=c->actor;
+ cod1ActorActualState_t actual;
+ cod1ActorCriticalState_t queue=ActorStateQueueKernel(a);
+ cod1ActorStateCallbacks_t callbacks={p,ActorPainTransition};
+ ActorControllerActualRead(a,&actual);
+ if(pop){
+  if(actual.top!=1||actual.stack[1]!=7||queue.top!=1||queue.stack[1]!=7||
+     queue.command_count||!Cod1ActorCriticalAppend(&queue,3,0))return 0;
+  --queue.top;
+ }
+ if(!queue.command_count||!Cod1ActorStateConsume(&actual,&queue,c->now,&callbacks)||
+    (unsigned)actual.top>1u||queue.command_count||queue.top!=actual.top||
+    (actual.top&&(pop||actual.stack[1]!=7))||
+    (actual.stack[0]!=1&&actual.stack[0]!=2&&actual.stack[0]!=4)||
+    !ActorMapPathOwner(c->operation)||!ActorLeaseValid(c->owner))return 0;
+ ActorControllerActualCommit(a,&actual);ActorStateQueueCommit(a,&queue);
+ ++a->scriptedController.revision;
+ if(g_debugMove.integer>1)
+  G_Printf("[pain state] owner=%u tick=%d base=%d top=%d action=%d entered=%d\n",
+   c->owner->entity.slot,c->now,actual.stack[0],actual.top,a->scriptedController.timer28,
+   a->scriptedController.painEnteredMs);
+ return 1;
+}
+/* A returned MAIN requests POP. The caller runs the resumed Think
+ * in this dispatch, without a second selection or a second animation step. */
+static int ActorMapPainStep(GscSession*s,uint64_t id,C1MapPathOperation*operation,
+ int*selected,char*error,size_t cap){
+ C1MapPoseCall*f=&operation->frame;
+ const cod1ActorLease_t*l=&f->clock.owner.lease;
+ cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
+ cod1ActorScriptedController_t*m=&a->scriptedController;
+ const int now=f->request.now;
+ C1MapPain p={{l,a,cod1Sentients+l->sentientIndex,now,operation,s,id},error,cap};
+ *selected=0;
+ if(now<0||now>INT_MAX-2000||m->revision>=UINT64_MAX-4||
+    !ActorMapPathOwner(operation)||!ActorLeaseValid(l)||!ActorMapOrdinaryStack(a))return 0;
+ if(a->critical.command_count&&!ActorPainConsume(&p,0))return 0;
+ if(!ActorMapPainCurrent(a))return ActorMapOrdinaryStack(a);
+ if(m->painEnteredMs<0||now<m->painEnteredMs)return 0;
+ if(now>m->painEnteredMs){
+  GscEntityExecutionCertificate cert={0};
+  GscLocomotionMainResult result;
+  if(m->force250||!ActorMapPainSource(a)||m->currentSource!=GSC_MAP_PAIN)return 0;
+  cert.owner=l->entity;cert.serial=l->serial;cert.current=ActorInheritedCertificate;
+  result=gsc_session_owned_pain_status(s,id,cert,m->selectionSerial);
+  if(!ActorMapPathOwner(operation)||!ActorLeaseValid(l))return 0;
+  if(result.ok==GSC_MAP_PAIN_ENDED)return ActorPainConsume(&p,1)&&ActorMapOrdinaryStack(a);
+  if(result.ok!=GSC_MAP_MAIN_RUNNING){
+   if(error&&cap&&*result.error)Q_strncpyz(error,result.error,cap);
+   return 0;
+  }
+ }
+ if(!G_Cod1GscMapActorPain(f->clock.q,f->borrowed)||!ActorMapPathOwner(operation)||
+    !ActorLeaseValid(l)||!ActorMapPainCurrent(a)||
+    (now-m->painEnteredMs>=500&&!ActorPainRelay(l,now))||
+    !ActorMapPathObserve(operation,error,cap))return 0;
+ a->defaults.allocation.cell0120=1;
+ a->mapPath.frame=f->request.generation;a->mapPath.goal=a->goal.assignment;
+ a->mapPath.source=GSC_MAP_PAIN;a->mapPath.category=4;a->mapPath.kind=0;
+ *selected=1;
+ return ActorMapPainSource(a)&&ActorMapOrdinaryStack(a);
+}

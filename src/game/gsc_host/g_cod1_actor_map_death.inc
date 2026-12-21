@@ -55,29 +55,32 @@ static __declspec(noinline) int ActorDeathGround(C1MapPoseCall*c,c1apr14State_t*
  __asm frstor fp
  return ok;
 }
-/* GAME 59790 event 6 -> 59D43. Team members receive the killer's
- * position when 6B5D0 permits refreshing that specific observation. */
-static int ActorDeathRefresh(const uint32_t*row,int now){
+/* GAME 59790 dispatches team events 5 and 6. Both run 6B5D0 before
+ * refreshing a row. Event 5 has a shorter radius and also stamps
+ * +80C in 59B70 before publishing the attacker's position. */
+static int ActorImpactRefresh(const uint32_t*row,int now){
  const int stamp=ActorThreatSigned(row[6]);
  return ActorThreatSigned(row[7])>now||stamp<=0||ActorThreatSigned((uint32_t)now-row[6])>=2000;
 }
-static int ActorDeathInRange(const float*source,const float*peer){
+static int ActorImpactInRange(const float*source,const float*peer,int pain){
  double x=(double)source[0]-peer[0],y=(double)source[1]-peer[1],z=(double)source[2]-peer[2];
  double d=(z*z+y*y)+x*x;
- return isfinite(d)?d<=1048576.0:-1;
+ return isfinite(d)?d<=(pain?262144.0:1048576.0):-1;
 }
 typedef struct {
  cod1ActorLease_t target;
+ int pain;
  unsigned count,peer[COD1_ACTOR_CAPACITY];
  c1per14Observation_t stamp[COD1_ACTOR_CAPACITY];
-} C1DeathNotice;
-static int ActorDeathAudience(const cod1ActorLease_t*l,int now,C1DeathNotice*plan){
+} C1ImpactNotice;
+static int ActorImpactAudience(const cod1ActorLease_t*l,int now,int pain,C1ImpactNotice*plan){
  const cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
  const cod1SentientRecord_t*s=cod1Sentients+l->sentientIndex;
  const float*source=g_entities[l->entity.slot].r.currentOrigin;
  unsigned i,j=0;
  uint32_t target[3];
- if(!s->enemyKnown||s->rawGoal.node0040||s->claimGraph||a->turretMount.claimedNode40||
+ plan->pain=pain;
+ if(!s->enemyKnown||(!pain&&(s->rawGoal.node0040||s->claimGraph||a->turretMount.claimedNode40))||
     s->defaults.team<1||s->defaults.team>3||a->grenadePreparation.busy)return 0;
  if(a->damageAttacker.serial){
   if(!SentientLeaseForEntity(&a->damageAttacker.owner,&plan->target)||
@@ -85,7 +88,7 @@ static int ActorDeathAudience(const cod1ActorLease_t*l,int now,C1DeathNotice*pla
      !ActorObservationCurrentPose(&plan->target.entity,target))return 0;
   j=plan->target.sentientIndex;
  }else if(a->damageWorldEpoch!=l->entity.epoch)return 0;
- if(s->enemy.epoch){
+ if(!pain&&s->enemy.epoch){
   cod1ActorLease_t prior;
   if(!SentientLeaseForEntity(&s->enemy,&prior)||prior.sentientIndex==l->sentientIndex||
      !cod1Sentients[prior.sentientIndex].nativeAttackers3c)return 0;
@@ -100,14 +103,14 @@ static int ActorDeathAudience(const cod1ActorLease_t*l,int now,C1DeathNotice*pla
   if(!ActorPerceptionMemberLease(t,&peer)||peer.sentientIndex!=i)return 0;
   if(peer.kind!=COD1_ACTOR_LEASE_ACTOR)continue;
   b=cod1Actors+peer.actorIndex;
-  if(i!=l->sentientIndex&&t->defaults.team==2&&ActorRefEqual(&t->enemy,&s->owner)&&
+  if(!pain&&i!=l->sentientIndex&&t->defaults.team==2&&ActorRefEqual(&t->enemy,&s->owner)&&
      !ActorThreatTimerReady(&b->scriptedController))return 0;
   if(!plan->target.serial||t->defaults.team!=s->defaults.team)continue;
-  within=ActorDeathInRange(source,g_entities[peer.entity.slot].r.currentOrigin);
+  within=ActorImpactInRange(source,g_entities[peer.entity.slot].r.currentOrigin,pain);
   if(within<0)return 0;
   if(!within)continue;
   if(!ActorVisibilityBinding(b,&plan->target))return 0;
-  if(!ActorDeathRefresh(b->observations.row[j].word,now))continue;
+  if(!ActorImpactRefresh(b->observations.row[j].word,now))continue;
   if(peer.actorIndex>=COD1_ACTOR_CAPACITY||plan->peer[peer.actorIndex])return 0;
   plan->peer[peer.actorIndex]=1;++plan->count;
   w=plan->stamp+peer.actorIndex;
@@ -118,14 +121,32 @@ static int ActorDeathAudience(const cod1ActorLease_t*l,int now,C1DeathNotice*pla
  }
  return 1;
 }
-static void ActorDeathRelay(const C1DeathNotice*plan){
+static void ActorImpactRelay(const C1ImpactNotice*plan){
  unsigned i,j=plan->target.sentientIndex;
  for(i=0;i<COD1_ACTOR_CAPACITY;i++)if(plan->peer[i]){
   cod1ActorRecord_t*b=cod1Actors+i;
+  if(plan->pain)b->observations.row[j].word[0x14/4]=plan->stamp[i].time;
   C1PER14_Observe(b->observations.row+j,plan->stamp+i);
   b->observationTargets[j].owner=plan->target.entity;
   b->observationTargets[j].serial=plan->target.serial;
  }
+}
+/* 65720 / 65824. EXIT or the first 500 ms visit, whichever
+ * comes first, owns this one report. A world hit has no Sentient. */
+static int ActorPainRelay(const cod1ActorLease_t*l,int now){
+ cod1ActorRecord_t*a;
+ C1ImpactNotice plan={0};
+ if(!l||!ActorLeaseValid(l)||l->actorIndex>=COD1_ACTOR_CAPACITY||now!=level.time)return 0;
+ a=cod1Actors+l->actorIndex;
+ if(!a->damageAttacker.serial&&!a->damageWorldEpoch)return 1;
+ if(!ActorImpactAudience(l,now,1,&plan))return 0;
+ ActorImpactRelay(&plan);
+ memset(&a->damageAttacker,0,sizeof(a->damageAttacker));
+ a->damageWorldEpoch=0;
+ a->damageReportedEpoch=l->entity.epoch;
+ if(g_debugMove.integer>1)
+  G_Printf("[pain notice] owner=%u tick=%d audience=%u\n",l->entity.slot,now,plan.count);
+ return 1;
 }
 /* GAME 59510. Finish observation, missile, relation and path work
  * once. The owner remains allocated for the rest of the death script. */
@@ -133,12 +154,12 @@ static int ActorDeathDetach(C1MapPoseCall*c){
  const cod1ActorLease_t*l=&c->clock.owner.lease;
  cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
  cod1SentientRecord_t*s=cod1Sentients+l->sentientIndex;
- C1DeathNotice notice={0};
+ C1ImpactNotice notice={0};
  unsigned char path[C1PF_BYTES];
  const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
  const float*origin=g_entities[l->entity.slot].r.currentOrigin;
  if(!ActorLeaseValid(l)||!ActorMapDeathSource(a)||a->scriptedController.timer28!=400||
-    !ActorDeathAudience(l,c->request.now,&notice))return 0;
+    !ActorImpactAudience(l,c->request.now,0,&notice))return 0;
  if(a->grenade1164.epoch){
   GscEntityRef live;
   if(!G_Cod1EntitySameAllocation(&a->grenade1164)||
@@ -149,7 +170,7 @@ static int ActorDeathDetach(C1MapPoseCall*c){
  else if(!C1PFRetire(path,p,origin))return 0;
  C1PFSetWord(path,0x380,0);
  if(!ActorMapPublishCurrent(c)||!ActorLeaseValid(l))return 0;
- ActorDeathRelay(&notice);
+ ActorImpactRelay(&notice);
  if(a->grenade1164.epoch)G_Cod1NativeGrenadeForgetSecondary(&a->grenade1164,&l->entity);
  ActorDetachSentientRelations(l->sentientIndex,0);
  if(s->enemy.epoch){

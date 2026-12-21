@@ -36,6 +36,7 @@ static int ActorDamageRecordFields(const GscEntityRef*input,const float*directio
  if(state<0||state>11||(killed!=0&&killed!=1)){a->damageStateUnavailable=1;return 0;}
  if(killed&&state==6)return 1;
  /* Other producers cannot inherit an old script location or source. */
+ a->damageReportedEpoch=0;
  if(!script)a->damageWorldEpoch=0;
  memset(&a->damageAttacker,0,sizeof(a->damageAttacker));
  a->damageLocation230=0;

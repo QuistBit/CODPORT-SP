@@ -272,6 +272,7 @@ static int ActorMapRouteGoal(const cod1ActorLease_t*l,const cod1ActorRecord_t*a)
 
 static int ActorMapPathObserve(C1MapPathOperation*,char*,size_t);
 #include "g_cod1_actor_map_combat.inc"
+#include "g_cod1_actor_map_pain.inc"
 /* A sentient can acquire an enemy before its scripted clip finishes.
  * The selected enemy does not replace the script destination. */
 static int ActorMapRoutePosition(const cod1ActorLease_t*l,C1PostinitPosition*v){
@@ -318,7 +319,7 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
  C1PNActorRouteResult result={0};
  GscEntityExecutionCertificate cert={0};
  GscLocomotionMainResult main;
- int ok=0,stage=0,oldSource;
+ int ok=0,stage=0,oldSource,forced;
  uint64_t selection;
  if(!s||!q||!id||id!=q->binding.bank.id||!row||
     (run&&(run->record_present||run->frontier!=GSC_ACTOR_CONTROLLER_RESUMED4_THINK_HELD||
@@ -354,6 +355,12 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
  /* Consume the real transition before choosing the state to visit.
   * A GSC goal change can coincide with the exit from the stop blend. */
  stage=12;
+ if(!run&&(ActorMapPainCurrent(a)||(a->critical.top==1&&a->critical.stack[1]==7))){
+  int pain;
+  stage=15;
+  if(!ActorMapPainStep(s,id,c,&pain,error,cap))goto done;
+  if(pain)goto selected;
+ }
  if(!run&&a->critical.command_count){
   if(ActorMapCoverQueued(a)){
    if(!ActorMapConsumeCover(l,q->now))goto done;
@@ -426,6 +433,7 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
  }
 selected:
  stage=4;
+ forced=m->force250!=0;
  cert.owner=l->entity;cert.serial=l->serial;cert.current=ActorInheritedCertificate;
  main=gsc_session_owned_locomotion_main(s,id,cert,a->mapPath.source);
  if(!main.ok){
@@ -443,7 +451,7 @@ selected:
  }
  stage=5;
  if(!G_Cod1GscMapPoseCurrent(q,row)||!ActorLeaseValid(l)||m->resumed4||
-    m->currentSource!=a->mapPath.source||m->selectionSerial!=selection+(oldSource!=m->currentSource)||
+    m->currentSource!=a->mapPath.source||m->selectionSerial!=selection+(forced||oldSource!=m->currentSource)||m->force250||
     m->lastSelectionFrame!=q->generation||!ActorMapRouteGoal(l,a))goto done;
  ok=1;
 done:

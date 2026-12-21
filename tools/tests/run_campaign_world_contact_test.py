@@ -24,7 +24,8 @@ static int ActorMapPlayerPlane(unsigned hit,const Owner*contact){
  return hit==0&&contact->ref.slot==hit&&contact->ref.generation==3;
 }
 #define G_Printf(...) ((void)0)
-static int move_publish(unsigned hit,unsigned ground,int aiming,int player,unsigned generation,int active,int dying){
+static int move_publish(unsigned hit,unsigned ground,int aiming,int player,unsigned generation,int active,int motion){
+ const int dying=motion==1,pain=motion==2;
  struct { unsigned ground;struct { Owner hit; } contacts; } s={ground};
  struct { struct { int kind;Ref entity; } target; } c={0};
  struct { int integer; } g_debugMove={0};
@@ -73,13 +74,16 @@ static void check(int entity,int axis,int sign,int blocked){
  assert(result==(entity!=2047));
  assert(may_write(hit,2046)==(entity>=2046));
  assert(may_write(hit,2047)==(entity>=2046));
-  /* Death root motion retains the slide against the player without
+  /* Pain and death root motion retains the slide against the player without
    * an active target. Never admit a stale or unrelated contact. */
   for(int ground=2046;ground<=2047;ground++){
    assert(move_publish(hit,ground,0,0,3,0,1)==(entity==0||entity>=2046));
    assert(move_publish(hit,ground,0,0,2,0,1)==(entity>=2046));
+   assert(move_publish(hit,ground,0,0,3,1,2)==(entity==0||entity>=2046));
+   assert(move_publish(hit,ground,0,0,2,1,2)==(entity>=2046));
   }
   assert(!move_publish(hit,0,0,0,3,0,1));
+  assert(!move_publish(hit,0,0,0,3,1,2));
  assert(!may_write(hit,2045));
  assert(!may_write(2048,2046));
  if(entity==2047){

@@ -64,6 +64,9 @@ static int GscMapActorMotionEvent(const C1MCRequest*q,const C1MCPrepared*row,con
 int G_Cod1GscMapActorGround(const C1MCRequest*q,const C1MCPrepared*row){
  return GscMapActorMotionEvent(q,row,"groundEntChanged",1);
 }
+int G_Cod1GscMapActorPain(const C1MCRequest*q,const C1MCPrepared*row){
+ return GscMapActorMotionEvent(q,row,"pain",0);
+}
 int G_Cod1GscMapActorGoal(const C1MCRequest*q,const C1MCPrepared*row){
  return GscMapActorMotionEvent(q,row,"goal",0);
 }

@@ -122,6 +122,9 @@ typedef struct {
     /* Actor-owned projection of the corresponding entity cells, valid
      * only during this allocation. Zero location means unobserved. */
     uint64_t damageWorldEpoch;
+    /* 65720 / 65829 clear +200 after the pain report. The Actor's
+     * independent impact fields remain readable until the next hit. */
+    uint64_t damageReportedEpoch;
     Cod1ObservationTarget damageAttacker; /* entity +200, allocation bound */
     float damagePoint168[3],damageDirection228[3];
     unsigned damageLocation230;

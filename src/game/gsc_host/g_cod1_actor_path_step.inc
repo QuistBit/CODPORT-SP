@@ -39,9 +39,9 @@ typedef struct {
 } C1MapMovement;
 
 /* The first horizontal plane (+35c) belongs to the physics result.
- * The player can also block the translation of a death animation.
- * SET 6 has already cleared the enemy. Keep the resolved plane and
- * the live player allocation without making a new combat assignment.
+ * Pain and death apply root motion without aiming at an enemy. Either
+ * can touch the player before the Sentient relationship is detached.
+ * Validate the physical owner independently of the combat target.
  * This is independent of the reciprocal client PM touch (+11d0). */
 static int ActorMapPlayerPlane(unsigned hit,const C1ContactOwner*owner){
  cod1ActorLease_t target;
@@ -93,7 +93,7 @@ static int ActorMapMovementCheck(const C1MapMovement*c,uint64_t interestGraph){
       c->immediate.cell0140!=a->orientAngles138[2]))||
      !SentientLeaseForEntity(&t->enemy,&current)||memcmp(&current,&c->target,sizeof(current))||
      memcmp(c->enemy,g_entities[current.entity.slot].r.currentOrigin,12)||c->offset130!=a->orientWord130)return 0;
- }else if(a->combat.active&&a->alive)return 0;
+ }else if(a->combat.active&&a->alive&&a->mapPath.source!=GSC_MAP_PAIN)return 0;
  ActorReserveTransfer(&f,r,0);
  return !memcmp(&f,&c->fields,sizeof(f));
 }
@@ -547,7 +547,8 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
  const float*position=c.fields.origin;
  unsigned hit=2047;
  int ok,stage=0,interest=0;
- const int dying=!a->alive,combat=!dying&&a->combat.active;
+ const int dying=!a->alive,pain=a->alive&&a->mapPath.source==GSC_MAP_PAIN;
+ const int combat=!dying&&!pain&&a->combat.active;
  const int held=combat&&ActorMapRetainedStop(a);
  const int stopped=!dying&&(ActorMapStopped(a)||held);
  const int orientation=a->defaults.allocation.cell0120;
@@ -555,15 +556,15 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
  const int searching=combat&&ActorMapCombatSearching(a);
  const int cover=combat&&ActorMapCoverFiring(a);
  const int aiming=combat&&!moving&&!stopped;
- const int rootMotion=aiming||dying;
+ const int rootMotion=aiming||dying||pain;
  const int category=rootMotion?a->mapPath.category:(stopped?7:1);
  const int searchEnd=searching&&a->mapPath.category==7;
  if(!tree||memcmp(l,&r->lease,sizeof(*l))||!a->mapPath.frame||!ActorMapMovementState(a)||
     !a->mapPath.goal||!m->selectionSerial||
-    (dying?m->currentSource!=GSC_MAP_DEATH:aiming?m->currentSource!=(cover?a->mapPath.source:searching?GSC_MAP_REACQUIRE:GSC_MAP_COMBAT):
+    (dying?m->currentSource!=GSC_MAP_DEATH:pain?m->currentSource!=GSC_MAP_PAIN:aiming?m->currentSource!=(cover?a->mapPath.source:searching?GSC_MAP_REACQUIRE:GSC_MAP_COMBAT):
      (stopped?m->currentSource!=1:(m->currentSource<(moving?1:2)||m->currentSource>3)))||
     a->defaults.allocation.cell025c!=category||(!cover&&a->nativeMode264)||m->nativeClass268!=cover||
-    (dying?orientation!=1:combat?(searchEnd?(orientation!=3&&orientation!=4):
+    (dying||pain?orientation!=1:combat?(searchEnd?(orientation!=3&&orientation!=4):
       orientation!=(cover?1:aiming&&(!searching||m->timer28==211)?3:4)):
      (a->defaults.allocation.cell0134||(orientation!=2&&orientation!=4&&(!stopped||orientation!=5))))||
     a->mapPath.contact.serial||(a->mapPath.timeout>q->now&&(dying||!ActorMapStopDelay(a,q->now))))goto fail;
@@ -618,7 +619,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
   f.body=e->r.currentAngles[YAW];f.disabled=c.turn[0];f.start=c.turn[1];
   f.duration=c.turn[2];f.now=q->now;f.from=position;f.enemy=c.enemy;
   f.useAlternate=c.overrideMode!=0;
-  if(dying||c.overrideMode==1||(cover&&!c.overrideMode))f.enemy=NULL;
+  if(dying||pain||c.overrideMode==1||(cover&&!c.overrideMode))f.enemy=NULL;
   if(!c.overrideMode)memcpy(&f.offset130,&c.offset130,4);
   if(!ActorPredictionCompute(&f,category,&t->root,t)||
      t->physics!=(category==3||category==7?1:category==5?3:category==6?4:2))goto fail;
@@ -675,15 +676,15 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
  stage=6;
  if(s.ground!=2046&&s.ground!=2047)goto fail;
  if(hit!=2046&&hit!=2047){
-  if(dying){
-   /* ActorMapMovementCurrent just validated the active death source. */
+  if(dying||pain){
+   /* ActorMapMovementCurrent just validated the active motion source. */
    if(!ActorMapPlayerPlane(hit,&s.contacts.hit))goto fail;
   }else if(!aiming||c.target.kind!=COD1_ACTOR_LEASE_PLAYER||
      !ActorRefEqual(&s.contacts.hit.ref,&c.target.entity)||
      !ActorMapEnemyPlane(a,hit,&s.contacts.hit))goto fail;
   if(g_debugMove.integer>1)
    G_Printf("[map %s contact] owner=%u tick=%d target=%u ground=%u source=%d\n",
-    dying?"death":"enemy",l->entity.slot,q->now,hit,s.ground,m->currentSource);
+    dying?"death":pain?"pain":"enemy",l->entity.slot,q->now,hit,s.ground,m->currentSource);
  }
  stage=9;
  if(!rootMotion&&!stopped&&(!ActorMapWallFinish(&wall,&c,&s,plan.path,replan)||

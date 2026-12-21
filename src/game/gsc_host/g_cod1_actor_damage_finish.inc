@@ -17,6 +17,7 @@ static int ActorDamageExitNineReady(const cod1ActorLease_t *lease,uint64_t runti
 }
 /* 4E0F0 exits above base before rebuilding the prospective queue. Check
  * all exits before any release. The other callbacks need their own owners. */
+static int ActorPainRelay(const cod1ActorLease_t*,int);
 static int ActorDamageProjection(cod1ActorRecord_t *a,uint64_t runtime,int killed,
     const cod1ActorLease_t *source,cod1ActorCriticalState_t *after){
     cod1ActorLease_t lease;
@@ -37,6 +38,10 @@ static int ActorDamageProjection(cod1ActorRecord_t *a,uint64_t runtime,int kille
         for(i=m->currentTop;i>0;--i){
             switch(m->currentStack[i]){
             case 6:case 8:case 10:case 11:break; /* 5C6F0 */
+            case 7:
+                if(i!=1||!a->alive||a->scriptedController.currentSource!=GSC_MAP_PAIN||
+                   !a->scriptedController.selectionSerial||a->grenadePreparation.busy)return SD_INVALID;
+                break;
             case 9:
                 if(seenNine++||!ActorDamageExitNineReady(&lease,runtime))return SD_INVALID;
                 break;
@@ -68,6 +73,7 @@ static int ActorDamageAdmitted(cod1ActorRecord_t *a,uint64_t runtime,const C1Scr
     return (p->hasDirection==0||p->hasDirection==1)&&ActorDamageProjection(a,runtime,p->after<=0,NULL,&projected)!=SD_INVALID;
 }
 static void ActorDamageAttacker(cod1ActorRecord_t*a,const cod1ActorLease_t*source){
+    a->damageReportedEpoch=0;
     a->damageWorldEpoch=source?0:a->owner.epoch;
     memset(&a->damageAttacker,0,sizeof(a->damageAttacker));
     if(source){a->damageAttacker.serial=source->serial;a->damageAttacker.owner=source->entity;}
@@ -118,6 +124,14 @@ static int ActorDamageFinish(GscEntityRef ref,uint64_t serial,uint64_t runtime,
         return 1;
     }
     while(m->currentTop>0){
+        if(m->currentStack[m->currentTop]==7){
+            cod1ActorLease_t victim;
+            /* The shared field writer invalidated the previous source.
+             * EXIT7 sees this hit at +200 before 4E9EA restores it. */
+            ActorDamageAttacker(a,source);
+            if(!ActorCriticalCapture(&a->owner,&victim)||cod1Actors+victim.actorIndex!=a||
+               !ActorPainRelay(&victim,level.time))return 0;
+        }
         if(m->currentStack[m->currentTop]==9&&cod1NormalRecords[a-cod1Actors]){
             const C1NormalRecord *record=cod1NormalRecords[a-cod1Actors];
             /* 4E0F0 exits this overlay before SET 6. Preserve only the

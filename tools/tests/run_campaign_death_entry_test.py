@@ -295,11 +295,14 @@ int main(void){
  }
  {
   float source[3]={10,-1,2},peer[3]={1034,-1,2};uint32_t w[16]={0};
-  assert(ActorDeathInRange(source,peer)==1);
-  peer[1]=0;assert(!ActorDeathInRange(source,peer));
-  assert(ActorDeathRefresh(w,3200));w[6]=1201;assert(!ActorDeathRefresh(w,3200));
-  w[7]=3200;assert(!ActorDeathRefresh(w,3200));w[7]=3201;assert(ActorDeathRefresh(w,3200));
-  w[7]=0;w[6]=1200;assert(ActorDeathRefresh(w,3200));
+  assert(ActorImpactInRange(source,peer,0)==1&&!ActorImpactInRange(source,peer,1));
+  peer[1]=0;assert(!ActorImpactInRange(source,peer,0));
+  peer[0]=522;peer[1]=-1;
+  assert(ActorImpactInRange(source,peer,1)==1);
+  peer[1]=0;assert(!ActorImpactInRange(source,peer,1)&&ActorImpactInRange(source,peer,0));
+  assert(ActorImpactRefresh(w,3200));w[6]=1201;assert(!ActorImpactRefresh(w,3200));
+  w[7]=3200;assert(!ActorImpactRefresh(w,3200));w[7]=3201;assert(ActorImpactRefresh(w,3200));
+  w[7]=0;w[6]=1200;assert(ActorImpactRefresh(w,3200));
  }
  printf("PASS %d death transitions, final blends, interrupt, release, 500/800 ms deadlines, 256 masks, notice boundaries\n",cases);
  return 0;
@@ -337,8 +340,8 @@ def main():
               function(step, "ActorMapMovementState"),
               function(step, "ActorMapPathTouch"),
               function(death, "ActorDeathTerrain"),
-              function(death, "ActorDeathRefresh"),
-              function(death, "ActorDeathInRange"),
+              function(death, "ActorImpactRefresh"),
+              function(death, "ActorImpactInRange"),
               death[death.index("typedef struct {", death.index("/* Stage EXIT")) :
                     death.index("/* 5967D after 530C0")]]
     code = FIXTURE.replace("@ACTUAL@", "\n".join(actual))
