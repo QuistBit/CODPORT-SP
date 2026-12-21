@@ -81,14 +81,19 @@ static int CS_KeyValid( const cod1SpatialActorKey_t *key ) {
         key->slot<ENTITYNUM_WORLD;
 }
 
-static int CS_StateValid( int slot, const sharedEntity_t *ent ) {
+static int CS_StateShape( int slot, const sharedEntity_t *ent ) {
     const cod1SpatialActorState_t *state=&cod1SpatialActors[slot];
     return state->active && state->entity==ent && state->key.epoch==cod1SpatialEpoch &&
         ent->s.number==slot && ent->r.linked && !ent->r.bmodel &&
         (ent->r.svFlags & SVF_NOCLIENT) && !(ent->r.svFlags & (SVF_BOT|SVF_CASTAI)) &&
-        VectorCompare(state->origin,ent->r.currentOrigin) &&
-        VectorCompare(state->angles,ent->r.currentAngles) &&
         VectorCompare(state->mins,ent->r.mins) && VectorCompare(state->maxs,ent->r.maxs);
+}
+
+static int CS_StateValid( int slot, const sharedEntity_t *ent ) {
+    const cod1SpatialActorState_t *state=&cod1SpatialActors[slot];
+    return CS_StateShape(slot,ent) &&
+        VectorCompare(state->origin,ent->r.currentOrigin) &&
+        VectorCompare(state->angles,ent->r.currentAngles);
 }
 
 /* Cleanup needs the exact registered association, not query eligibility.
@@ -115,6 +120,23 @@ typedef struct {
     int slots[MAX_GENTITIES], count;
 } cod1SpatialArea_t;
 
+/* GAME 67D20 can change origin and angles before the next Actor
+ * spatial publication. A mask which excludes the registered contents
+ * consumes no pose or DObj. The slot, lease and hull must still match. */
+static int CS_AreaContents(int slot,const sharedEntity_t *ent,uint32_t mask,uint32_t *contents){
+    const cod1SpatialActorState_t *state;
+    if(slot<0||slot>=sv.num_entities||slot>=ENTITYNUM_WORLD||ent->s.number!=slot)
+        return COD1_SPATIAL_INVALID;
+    state=&cod1SpatialActors[slot];
+    if(state->active&&!(state->contents&mask)){
+        if(!CS_KeyValid(&state->key)||state->key.slot!=(unsigned)slot||!CS_StateShape(slot,ent))
+            return COD1_SPATIAL_STALE;
+        *contents=state->contents;
+        return COD1_SPATIAL_OK;
+    }
+    return CS_Contents(slot,ent,contents);
+}
+
 static int CS_Area_r( worldSector_t *node, cod1SpatialArea_t *area, int suppressedEntity ) {
     svEntity_t *entry;
     for (entry=node->entities;entry;entry=entry->nextEntityInWorldSector) {
@@ -124,7 +146,7 @@ static int CS_Area_r( worldSector_t *node, cod1SpatialArea_t *area, int suppress
         if (slot<0 || slot>=MAX_GENTITIES) return COD1_SPATIAL_INVALID;
         if (slot==suppressedEntity) continue;
         ent=SV_GEntityForSvEntity(entry);
-        status=CS_Contents(slot,ent,&contents);
+        status=CS_AreaContents(slot,ent,area->mask,&contents);
         if (status!=COD1_SPATIAL_OK) return status;
         if (!(contents & area->mask)) continue;
         if (!CS_Bounds(ent->r.absmin,ent->r.absmax)) return COD1_SPATIAL_INVALID;
