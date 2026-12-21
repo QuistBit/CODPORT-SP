@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0710](../optimization/native-game-runtime/evidence/iteration-0708/README.md)** Объединить изменения и восстановить штатное удаление динамического актёра. Проверять Pathfinder прямым запуском.
+
 **[E0709](../optimization/native-game-runtime/evidence/iteration-0707/README.md)** Восстановить размещённые на карте script_vehicle через общий транспортный код и проверить начало движения грузовиков и продолжение сцены маяка.
 
 **[E0708](../optimization/native-game-runtime/evidence/iteration-0706/README.md)** Проверить время жизни подобранного предмета, выйти из бункера Pathfinder и проверить цепочку 100 и маяк.
