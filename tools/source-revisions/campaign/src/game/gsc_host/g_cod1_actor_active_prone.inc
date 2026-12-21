@@ -80,9 +80,32 @@ static int ActorMapProneStage(C1MapSetReview*a,C1ActorXAnim*owner,const C1ProneM
  }
  return 1;
 }
-/* Active gait transitions use the selected locomotion MAIN. The frame
- * owner may recalculate the three terrain weights before Look, but only
- * a command from the current MAIN can set the two script nodes. */
+extern int MapSessionScriptedProne(const GscActorAnimationRequest*,int(*)(void*),void*,uint64_t,int);
+/* A scripted note uses the same normal-record ownership as a scripted
+ * goal. Pin its sparse leaf as well as the selection across callbacks.
+ * The current receiver still has to own the validated instruction. */
+static int ActorMapScriptedProne(C1ActorMapCommand*m,C1MapGoalOwner*saved,int finish){
+ const unsigned i=m->lease.actorIndex;
+ const C1FaceFrame*f=cod1FaceFrames+i;
+ const C1NormalRecord*p=cod1NormalRecords[i];
+ const C1GARecord*r=cod1GenericActors+i;
+ const c1XAnimRow_t*row;
+ C1MapGoalOwner value;
+ unsigned n;
+ if(!p||cod1Actors[i].mapPath.frame||!ActorMapBlendClock(m)||
+    ActorMapGoalCapture(&m->lease,&value)!=1||value.record!=p||
+    !value.controller.lastSelectionFrame||value.controller.lastSelectionFrame>f->frame||
+    value.tree!=f->identity||!(n=p->value.clip)||n>=C1GA_COUNT||
+    p->clipNative!=cod1GenericSourceOrder.order[n]||
+    !(row=C1XAnimGet(&cod1ActorXAnim[i].tree,n))||
+    row->generation!=value.slot||row->registrationGeneration!=value.registration||
+    memcmp(&row->flag,r->notify->flags+n,sizeof(row->flag))||
+    memcmp(&row->server,r->nodes+n,sizeof(row->server))||
+    (finish&&memcmp(saved,&value,sizeof(value))))return 0;
+ if(!MapSessionScriptedProne(m->q,m->current,m->ctx,f->frame,finish))return 0;
+ if(!finish)memcpy(saved,&value,sizeof(value));
+ return 1;
+}
 static int ActorMapProneChange(C1ActorMapCommand*map,C1MapPoseCall*p,
  C1CheckProneCall*m,const C1ProneMutation*v){
  const cod1ActorLease_t*l=&m->owner.call->lease;
@@ -91,6 +114,8 @@ static int ActorMapProneChange(C1ActorMapCommand*map,C1MapPoseCall*p,
  C1ActorXAnim*owner=cod1ActorXAnim+index;
  C1MapSetReview a={0};
  int ok=0,live,stage=0;
+ C1MapGoalOwner selection;
+ const int scripted=map&&!m->owner.actor.mapPath.frame;
  uint64_t identity=owner->identity;
  if(((map==NULL)==(p==NULL))||cod1MapReview||cod1GenericOperation.busy||!r->used||
     !ActorMapFaceBound(index)||!r->revision||r->revision==UINT64_MAX||
@@ -98,7 +123,8 @@ static int ActorMapProneChange(C1ActorMapCommand*map,C1MapPoseCall*p,
     !identity||identity!=r->notify->ownerIdentity||!ActorLeaseValid(l))goto done;
  if(map){
   if(map!=m->owner.call->mapCommand||map->q!=m->owner.call->source||
-     !ActorMapReviewOwner(map,&a,0)||!ActorMapPathCommandCurrent(map,0))goto done;
+     !ActorMapReviewOwner(map,&a,0)||
+     !(scripted?ActorMapScriptedProne(map,&selection,0):ActorMapPathCommandCurrent(map,0)))goto done;
  }else if(v->update||!ActorMapLookFrameCurrent(p)||memcmp(l,&p->clock.owner.lease,sizeof(*l)))goto done;
  stage=1;
  if(v->update||v->weightsChanged){
@@ -116,7 +142,7 @@ static int ActorMapProneChange(C1ActorMapCommand*map,C1MapPoseCall*p,
     (map?!ActorMapReviewOwner(map,&a,1):!ActorMapLookFrameCurrent(p))||
     (a.tx.tree&&!ActorMapReviewRows(&a,r,1)))goto done;
  stage=3;
- if(map&&!ActorMapPathCommandCurrent(map,1))goto done;
+ if(map&&!(scripted?ActorMapScriptedProne(map,&selection,1):ActorMapPathCommandCurrent(map,1)))goto done;
  if(a.tx.tree){
   C1ActorXAnimCommand edit={0};
   if(!C1XAnimApply(&a.tx))goto done;
@@ -195,7 +221,7 @@ static int ActorProneRun(const GscActorAnimationRequest*input,const GscEntityRef
     (m->owner.actor.nativeData.actor.proneRuntime!=v.q.runtime_identity||m->owner.actor.nativeData.actor.proneCatalog!=v.q.catalog_identity||!v.state.nodes[0]||!v.state.nodes[1]||!v.state.nodes[2]))goto done;
  }
  if(!ActorProneMath(&v,frame,&query,mapCommand!=NULL)||(query&&!ActorProneGround(m,&v,query==2))||!ActorProneFence(m))goto done;
- if(pose||(mapCommand&&m->owner.actor.mapPath.frame)){
+ if(pose||(mapCommand&&(m->owner.actor.mapPath.frame||cod1NormalRecords[lease.actorIndex]))){
   if(!ActorMapProneChange(mapCommand,pose,m,&v))goto done;
  }else if(v.update||v.weightsChanged){
   if(mapCommand){
@@ -240,7 +266,7 @@ static int ActorMapProneFrame(C1MapPoseCall*p){
  const cod1ActorLease_t*l=&p->clock.owner.lease;
  const cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
  GscEntityRef ref=l->entity;
- if(!a->mapPath.frame||!a->nativeData.actor.zeroCells[4])return 1;
+ if(!a->nativeData.actor.zeroCells[4]||(!a->mapPath.frame&&!cod1NormalRecords[l->actorIndex]))return 1;
  return ActorMapPublishCurrent(p)&&ActorMapFaceBound(l->actorIndex)&&
     ActorProneRun(NULL,&ref,p->request.now,NULL,0,ActorMapLookFrameCurrent,p,NULL,p)&&
     ActorMapPublishCurrent(p);

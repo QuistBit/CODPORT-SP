@@ -59,6 +59,28 @@ int MapSessionPathCommand(const GscActorAnimationRequest*q,int(*current)(void*),
  if(take)l->initialSetTaken=1;
  return 1;
 }
+/* An active scripted clip can wake the actor's note handler before the
+ * next controller selection. Its ordinary receiver and operand checks
+ * are already pinned by R232MapValidationData. Consume one command in
+ * that same open VM frame. No locomotion MAIN or startup claim here. */
+int MapSessionScriptedProne(const GscActorAnimationRequest*q,int(*current)(void*),void*ctx,
+ uint64_t frame,int take){
+ SessionMapActorAnimationLease*l=sessionMapValidation;
+ GscR237FrameView v;
+ if(!l||!q||!frame||q!=&l->q||!l->borrowed||l->taken!=2||l->checking||l->initialSetTaken||
+    current!=session_map_validation_current||l->nonce!=(uintptr_t)ctx||(take!=0&&take!=1)||
+    !session_map_actor_animation_scope(l)||q->now_ms!=l->hostNow||
+    !l->s->actor_construct_complete||!l->s->r237_frame_buckets_enabled||!l->s->r243_controller_enabled||
+    !gsc_runtime_r237_frame_view(l->r,&v)||!v.frame_open||v.frame_generation!=frame||
+    v.host_now_ms!=l->now||v.vm_bucket_ms<0||v.vm_bucket_ms>l->now)return 0;
+ switch(q->method){
+  case GSC_ACTOR_ANIMATION_PRONE_NODES:case GSC_ACTOR_ANIMATION_ENTER_PRONE:
+  case GSC_ACTOR_ANIMATION_EXIT_PRONE:case GSC_ACTOR_ANIMATION_UPDATE_PRONE:break;
+  default:return 0;
+ }
+ if(take)l->initialSetTaken=1;
+ return 1;
+}
 /* A combat interrupt runs inside the current animation invocation, before
  * the next controller visit. Only the consumed command can borrow the
  * associated session to validate the navigation graph. */
