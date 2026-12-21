@@ -119,7 +119,7 @@ static void attempt(int fault,int change,int op,int expected){
  }
  assert(ActorMapPhysicalPose(&call,&actor,&lease)==expected);
  assert(!cod1FaceTagBusy&&!cod1FaceTagOperation&&acquired==released);
- assert(published<=1&&(!expected||published==1)&&(!op||!published));
+ assert(published<=1&&(!expected||published==1)&&(op<=1||!published));
 }
 int main(void){
  storage.current=ActorMapDropCurrent;storage.context=&storage;
@@ -127,12 +127,14 @@ int main(void){
  storage.sourcePose=3;assert(ActorMapLocalPoseOwned(&storage));
  storage.context=NULL;assert(!ActorMapLocalPoseOwned(&storage));
  int count,i;
- attempt(0,0,0,1);
- count=stage;
- for(i=1;i<=count;i++)attempt(i,0,0,0);
- for(i=2;i<=count;i++)attempt(0,i,0,0);
- for(i=1;i<=16;i++)attempt(0,0,i,0);
- printf("PASS physical map pose, %d refusals, %d invalidations and 16 mismatched owners\n",count,count-1);
+ for(int open=0;open<=1;open++){
+  attempt(0,0,open,1);
+  count=stage;
+  for(i=1;i<=count;i++)attempt(i,0,open,0);
+  for(i=2;i<=count;i++)attempt(0,i,open,0);
+ }
+ for(i=2;i<=16;i++)attempt(0,0,i,0);
+ printf("PASS physical map pose open/closed, %d refusals, %d invalidations and 15 mismatched owners\n",2*count,2*(count-1));
  return 0;
 }
 """
@@ -145,7 +147,7 @@ def main():
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
     source = (ROOT / "src/game/gsc_host/g_cod1_actor_map_sight_pose.inc").read_text(encoding="utf-8")
     a = source.index("static int ActorMapPhysicalPose(")
-    code = FIXTURE.replace("/* ownership */", source[:source.index("/* This is a local server pose")])
+    code = FIXTURE.replace("/* ownership */", source[source.index("typedef struct {"):source.index("/* This is a local server pose")])
     code = code.replace("/* provider */", source[a:source.index("\n}", a) + 2])
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)

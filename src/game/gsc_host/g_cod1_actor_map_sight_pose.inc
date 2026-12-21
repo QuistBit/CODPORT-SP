@@ -14,7 +14,7 @@ static int ActorMapLocalPoseOwned(const C1FActorTagCall*c){
  if(!c||c->current!=ActorMapCollisionCurrent)return ActorMapEyeTagOwned(c,NULL);
  read=c->context;
  return read&&c->sourcePose==3&&c->scripted&&!c->jumper&&!c->poseRead&&
-    read->call->request.gameTime==c->now&&!read->pose.partial&&read->pose.tick==c->now&&
+    read->call->request.gameTime==c->now&&read->pose.tick==c->now&&
     !memcmp(&c->lease,read->lease,sizeof(c->lease))&&c->sourceRevision==read->pose.bank&&
     c->genericBefore.revision==read->pose.record&&c->treeOwnerIdentity==read->pose.identity&&
     ActorMapEyeRead(&c->lease,c->now,&read->pose,1);
@@ -101,8 +101,12 @@ static int ActorMapPhysicalPose(C1PhysicalDObjPose*call,const GscEntityRef*actor
  c1aw14Pose_t pose;
  unsigned bones=0;
  int accepted=0;
+ /* A shot can run in a Session bucket after this target's pose update.
+  * ActorMapEyeRead checks the open frame against that exact bucket and
+  * rechecks it via ActorMapLocalPoseOwned on every use. A preceding
+  * closed pose cannot serve the current physical frame. */
  if(cod1NativeDObjEnabled||!ActorMapEyeRead(lease,q->gameTime,&read.pose,0)||
-    read.pose.partial||read.pose.tick!=q->gameTime)return 0;
+    read.pose.tick!=q->gameTime)return 0;
  c=ActorFaceTagAcquire(actor,"",q->gameTime,ActorMapCollisionCurrent,&read,NULL);
  if(!c)return 0;
  c->sourcePose=3;c->sourceRevision=read.pose.bank;
