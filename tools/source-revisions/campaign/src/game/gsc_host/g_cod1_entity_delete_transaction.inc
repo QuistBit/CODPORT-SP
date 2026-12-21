@@ -37,7 +37,7 @@ static int DeleteTransactionOrdinaryCurrent(const GscEntityRef *entity) {
     memcpy(&expected,&cod1DeleteFreeFence.runtimeBody,sizeof(expected));
     expected.r.linked=qfalse;
     return !memcmp(&expected,&g_entities[entity->slot],sizeof(expected))&&
-        EntityTriggerOriginEligible(&cod1DeleteFreeFence.runtimeBody);
+        EntityDeleteTriggerEligible(entity,&cod1DeleteFreeFence.runtimeBody);
 }
 static int DeleteTransactionTopology(const GscEntityRef *,const cod1ActorLease_t *);
 static int DeleteTransactionFreeGuard(const GscEntityRef *entity) {
@@ -231,7 +231,7 @@ static int DeleteTransactionInvoke(void *user,const GscDeleteTransactionRequest 
     cod1DeleteFreeFence.input=input;cod1DeleteFreeFence.services=services;
     cod1DeleteFreeFence.request=request;cod1DeleteFreeFence.api=api;
     cod1DeleteFreeFence.owner=owner;
-    if(!isActor&&!scriptItem&&EntityTriggerOriginEligible(&before)){
+    if(!isActor&&!scriptItem&&EntityDeleteTriggerEligible(&request.entity,&before)){
         cod1DeleteFreeFence.trigger=1;
         memcpy(&cod1DeleteFreeFence.runtimeBody,&before,sizeof(before));
     }

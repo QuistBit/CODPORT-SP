@@ -12,15 +12,17 @@ typedef struct {
     qboolean selected, retire, actor;
 } cod1NativeDamageTrigger_t;
 static cod1NativeDamageTrigger_t nativeDamageTriggers[MAX_GENTITIES];
-static int Cod1DamageTriggerSame(const GscEntityRef *ref) {
-    gentity_t *e;
+static int Cod1DamageTriggerBody(const GscEntityRef *ref,const gentity_t *e) {
     if(!ref||ref->slot>=MAX_GENTITIES||!cod1DamageTriggerOwned[ref->slot]||
        memcmp(ref,&cod1DamageTriggerRefs[ref->slot],sizeof(*ref))||!G_Cod1EntitySameAllocation(ref))return 0;
-    e=&g_entities[ref->slot];return e->classname&&!strcmp(e->classname,"trigger_damage")&&
+    return e->classname&&!strcmp(e->classname,"trigger_damage")&&
         e->r.linked&&e->r.bmodel&&e->r.contents==CONTENTS_TRIGGER&&e->s.eType==ET_INVISIBLE&&
         (e->r.svFlags&SVF_NOCLIENT)&&!e->touch&&!e->use&&
         (nativeDamageTriggers[ref->slot].selected || nativeDamageTriggers[ref->slot].actor ||
          (e->takedamage==(e->spawnflags==3?qtrue:qfalse)&&(e->spawnflags==0||e->spawnflags==3)));
+}
+static int Cod1DamageTriggerSame(const GscEntityRef *ref) {
+    return ref&&ref->slot<MAX_GENTITIES&&Cod1DamageTriggerBody(ref,g_entities+ref->slot);
 }
 /* GAME 38380 only sets this bit on trigger_damage. Keep it on the
  * recorded allocation, independent of RTCW flags and authored spawnflags. */
@@ -205,6 +207,19 @@ void G_Cod1NativeDamageTriggerThink(gentity_t *trigger) {
         return;
     if (nativeDamageTriggers[ref.slot].retire)
         G_FreeEntity(trigger);
+}
+
+/* Only a constructor-owned damage brush on the Actor map. The delete
+ * transaction also checks the exact entity snapshot on both sides of
+ * unlink. Its source reference stays live until component release. */
+int G_Cod1DamageTriggerDeleteBody(const GscEntityRef*ref,const gentity_t*e){
+    const cod1NativeDamageTrigger_t*state;
+    if(!e||!ref||ref->slot<MAX_CLIENTS||ref->slot>=ENTITYNUM_MAX_NORMAL||
+       e->s.number!=(int)ref->slot||e->client||e->item||
+       (e->think&&e->think!=G_Cod1NativeDamageTriggerThink)||
+       !Cod1DamageTriggerBody(ref,e))return 0;
+    state=nativeDamageTriggers+ref->slot;
+    return state->actor&&!state->selected&&state->threadModel>0&&e->s.modelindex==state->threadModel;
 }
 
 extern int G_Cod1MapPlayerTriggerMode(void);

@@ -24,12 +24,17 @@ static int EntityDeleteOwnerAllowed(const GscEntityRef *ref) {
         if(g_entities[i].inuse&&g_entities[i].tagParent==ent)return 0;
     return 1;
 }
+extern int G_Cod1DamageTriggerDeleteBody(const GscEntityRef*,const gentity_t*);
+static int EntityDeleteTriggerEligible(const GscEntityRef*ref,const gentity_t*ent){
+    return EntityTriggerOriginEligible(ent)||
+        (EntityControlInlineModel(ent)&&G_Cod1DamageTriggerDeleteBody(ref,ent));
+}
 static int EntityDeleteEligible(const GscEntityRef *ref) {
     const gentity_t *ent;int i;
     if(!EntityDeleteOwnerAllowed(ref))return 0;
     ent=&g_entities[ref->slot];
     if(G_Cod1ItemLifecycleOwns(ref))return ScriptItemBody(ref);
-    if(EntityVisibilityEligible(ent)||EntityTriggerOriginEligible(ent))return 1;
+    if(EntityVisibilityEligible(ent)||EntityDeleteTriggerEligible(ref,ent))return 1;
     /* Item data is a static bg_itemlist descriptor, not an owned heap object.
      * Ordinary G_FreeEntity retires these same bodies on engine item cleanup.
      * Ammo/weapon/actor candidates have a separate ownership pipeline and are
