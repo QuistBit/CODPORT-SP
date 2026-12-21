@@ -16,7 +16,14 @@ CHECK = r"""
 /* Isolate the admission predicate with a fixed identity and an
  * independently variable response from the STEP bucket owner. */
 typedef struct {unsigned actorIndex;} Lease;
-typedef struct {Lease lease;int now;} C1ActorMapCommand;
+typedef struct {uint64_t frame;struct {uint64_t generation;}phase;} C1ActorPoseRead;
+enum {GSC_ACTOR_ANIMATION_SET=2};
+typedef struct {unsigned method;char notify[8];} Command;
+typedef struct {Lease lease;int now;C1ActorPoseRead*triggerPose;Command*q;int lookNodes;} C1ActorMapCommand;
+static int wave,cod1GenericActors[1];
+static int ActorMapTriggerPoseCurrent(const C1ActorMapCommand*m,const int*r){
+ return m->triggerPose&&r==cod1GenericActors&&wave;
+}
 typedef struct {struct {uint64_t frame;}mapPath;} cod1ActorRecord_t;
 typedef struct {int open,done,count,nextNote,tick,gameFrame;uint64_t identity,frame;} C1FaceFrame;
 static cod1ActorRecord_t cod1Actors[1];
@@ -43,8 +50,30 @@ static void blend_clocks(void){
  }
  printf("PASS %d blend clock combinations, %d admitted\n",total,passed);
 }
+static void movement_wave(void){
+ C1ActorPoseRead p={10,{11}};
+ Command q={GSC_ACTOR_ANIMATION_SET};
+ C1ActorMapCommand c={{0},500,&p,&q};
+ C1FaceFrame f={0,1,0,0,450,9,11,10};
+ cod1FaceFrames[0]=f;cod1Actors[0].mapPath.frame=10;
+ partial=0;wave=bound=1;
+ assert(ActorMapPathDispatch(&c)==11);
+#define REFUSE(x,y) do{ unsigned char saved[sizeof(x)]; memcpy(saved,&(x),sizeof(x)); \
+ (x)=(y);assert(!ActorMapPathDispatch(&c));memcpy(&(x),saved,sizeof(x)); }while(0)
+ REFUSE(bound,0);REFUSE(wave,0);REFUSE(c.now,450);REFUSE(c.lookNodes,1);
+ REFUSE(q.method,6);REFUSE(q.notify[0],1);REFUSE(p.phase.generation,10);
+ REFUSE(p.phase.generation,12);REFUSE(p.frame,9);REFUSE(cod1Actors[0].mapPath.frame,11);
+ REFUSE(cod1FaceFrames[0].count,1);REFUSE(cod1FaceFrames[0].nextNote,1);
+ REFUSE(cod1FaceFrames[0].open,1);
+#undef REFUSE
+ assert(ActorMapPathDispatch(&c)==11&&cod1FaceFrames[0].frame==10&&cod1FaceFrames[0].tick==450);
+ c.triggerPose=NULL;assert(!ActorMapPathDispatch(&c));
+ cod1FaceFrames[0].tick=level.time;cod1FaceFrames[0].gameFrame=level.framenum;
+ assert(ActorMapPathDispatch(&c)==10);
+ puts("PASS movement resume on trigger wave, 13 invalid states, current and prior clocks");
+}
 int main(void){
- blend_clocks();
+ blend_clocks();movement_wave();
  c1al14State_t state={0};
  c1al14Result_t change;
  uint32_t nodes[]={4,2040,2059};
@@ -94,7 +123,8 @@ def main():
     args = parser.parse_args()
     source = (ROOT / "src/game/gsc_host/g_cod1_actor_map_route.inc").read_text(encoding="utf-8")
     index = source.rindex("static int ActorMapBlendClock(")
-    code = CHECK.replace("/* clock */", source[index:source.index("\n}", index) + 2])
+    stop = source.index("static int ActorMapPathCommandCurrent(", index)
+    code = CHECK.replace("/* clock */", source[index:stop])
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)
         (path / "target.c").write_text(code, encoding="utf-8")

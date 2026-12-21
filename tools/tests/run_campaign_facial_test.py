@@ -21,7 +21,7 @@ typedef struct { cod1ActorReadPhase_t phase;struct {Lease lease;}header;int scri
 typedef struct {
  Lease lease;
  int now,lookNodes;
- const C1ActorPoseRead*triggerFace;
+ const C1ActorPoseRead*triggerPose;
  struct { unsigned instance; } view;
  GscActorAnimationRequest*q;
 } C1ActorMapCommand;
@@ -79,7 +79,7 @@ int main(void){
   prior.phase.now=m.now;prior.phase.previousTime=f->tick=cod1GenericActors[0].tick=450;
   prior.phase.gameFrame=level.framenum;--f->gameFrame;
   q.method=GSC_ACTOR_ANIMATION_SET;
-  assert(!ActorMapBlendClock(&m));m.triggerFace=&prior;
+  assert(!ActorMapBlendClock(&m));m.triggerPose=&prior;
   assert(!ActorMapBlendClock(&m));valid=wave=1;assert(ActorMapBlendClock(&m));
 #define BAD(x,bad) do{int saved=(x);(x)=(bad);assert(!ActorMapBlendClock(&m));(x)=saved;}while(0)
   BAD(wave,0);BAD(valid,0);BAD(m.now,499);BAD(m.lookNodes,1);
@@ -107,7 +107,7 @@ int main(void){
   q.method=GSC_ACTOR_ANIMATION_SET;q.notify[0]=0;
 #undef BAD
   assert(ActorMapBlendClock(&m)&&f->tick==450&&f->gameFrame==9);
-  m.triggerFace=NULL;assert(!ActorMapBlendClock(&m));
+  m.triggerPose=NULL;assert(!ActorMapBlendClock(&m));
   f->tick=cod1GenericActors[0].tick=level.time;f->gameFrame=level.framenum;
   assert(ActorMapBlendClock(&m));
  }
@@ -193,7 +193,7 @@ def main():
     placed = (ROOT / "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_placed_init.inc").read_text(encoding="utf-8")
     first = placed.index("static int ActorMapPendingAnimation(")
     pending = placed[first:placed.index("\n}", first) + 2] + "\n"
-    first = placed.index("static int ActorMapTriggerFaceCurrent(")
+    first = placed.index("static int ActorMapTriggerPoseCurrent(")
     clock = placed[first:placed.index("\n}", first) + 2] + "\n"
     first = step.index("static int ActorMapBlendClock(const C1ActorMapCommand*m){")
     clock += step[first:step.index("\n}", first) + 2]

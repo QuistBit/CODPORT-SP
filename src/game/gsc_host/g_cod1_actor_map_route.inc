@@ -479,15 +479,27 @@ static int ActorMapBlendClock(const C1ActorMapCommand*m){
   ((f->done&&!f->open)||(!f->done&&f->open&&f->frame>a->mapPath.frame&&
    G_Cod1GscMapPathPartial(&m->lease,f->identity,f->frame)))&&
   f->frame>=a->mapPath.frame&&
-  (m->triggerFace?ActorMapTriggerFaceCurrent(m,cod1GenericActors+i):
+  (m->triggerPose?ActorMapTriggerPoseCurrent(m,cod1GenericActors+i):
                   (f->tick==level.time&&f->gameFrame==level.framenum));
+}
+/* A wait in an ordinary MAIN child can expire inside a trigger wave.
+ * Validate the task in the open VM frame. Its last selection and the
+ * closed animation tree still describe the preceding Actor step. */
+static uint64_t ActorMapPathDispatch(const C1ActorMapCommand*m){
+ const C1FaceFrame*f=cod1FaceFrames+m->lease.actorIndex;
+ const C1ActorPoseRead*p=m->triggerPose;
+ if(!ActorMapBlendClock(m))return 0;
+ if(!p)return f->frame;
+ if(m->lookNodes||!m->q||m->q->method!=GSC_ACTOR_ANIMATION_SET||m->q->notify[0]||
+    !f->frame||p->frame!=f->frame||f->frame==UINT64_MAX||p->phase.generation!=f->frame+1)return 0;
+ return p->phase.generation;
 }
 static int ActorMapPathCommandCurrent(C1ActorMapCommand*m,int take){
  const unsigned i=m->lease.actorIndex;
  const cod1ActorRecord_t*a=cod1Actors+i;
- const C1FaceFrame*f=cod1FaceFrames+i;
  const cod1ActorScriptedController_t*c=&a->scriptedController;
- return ActorMapBlendClock(m)&&
+ const uint64_t dispatch=ActorMapPathDispatch(m);
+ return dispatch&&
   a->mapPath.frame==c->lastSelectionFrame&&c->selectionSerial&&c->entered&&!c->invalid&&
   GscMapOrdinarySource(c->currentSource)&&c->currentSource==a->mapPath.source&&
   !c->resumed4&&c->actorSerial==m->lease.serial&&!cod1NormalRecords[i]&&
@@ -497,8 +509,8 @@ static int ActorMapPathCommandCurrent(C1ActorMapCommand*m,int take){
   a->mapPath.goal&&a->goal.assignment>=a->mapPath.goal&&
   ActorMapRouteGoal(&m->lease,a)&&cod1LocoResources.epoch==cod1EntityEpoch&&!cod1LocoResources.busy&&
   (m->lookNodes?
-    MapSessionPathAim(m->lookNodes,m->current,m->ctx,c->actorSerial,c->selectionSerial,f->frame,c->currentSource,take,a->mapPath.frame):
-    MapSessionPathCommand(m->q,m->current,m->ctx,c->actorSerial,c->selectionSerial,f->frame,c->currentSource,take,a->mapPath.frame));
+    MapSessionPathAim(m->lookNodes,m->current,m->ctx,c->actorSerial,c->selectionSerial,dispatch,c->currentSource,take,a->mapPath.frame):
+    MapSessionPathCommand(m->q,m->current,m->ctx,c->actorSerial,c->selectionSerial,dispatch,c->currentSource,take,a->mapPath.frame));
 }
 /* 5B600 and its 586D0(0) call. A pending push is tested on the
  * prospective stack. Contact and +770 suppress a new search only if
@@ -647,10 +659,11 @@ static int ActorMapBlendCommand(C1ActorMapCommand*m,int facial){
  C1ActorPoseRead prior;
  const GscActorAnimationRequest*q=m->q;
  if(!q||!m->current||q->precision_bits!=53||q->rounding||cod1MapReview||cod1GenericOperation.busy||
-    m->triggerFace)return 0;
- if(r->tick!=m->now&&facial&&q->method==GSC_ACTOR_ANIMATION_SET&&ActorMapFacialPose(q)){
+    m->triggerPose)return 0;
+ if(r->tick!=m->now&&q->method==GSC_ACTOR_ANIMATION_SET&&!q->notify[0]&&
+    (facial?ActorMapFacialPose(q):cod1Actors[i].mapPath.frame!=0)){
   if(!ActorPoseReadBegin(&m->lease.entity,m->now,&prior))goto done;
-  m->triggerFace=&prior;
+  m->triggerPose=&prior;
  }
  if(!ActorMapReviewOwner(m,&a,0))goto done;
  stage=-1;if(!(facial?ActorMapFacialCurrent(m,&clip,0):ActorMapPathCommandCurrent(m,0))){
@@ -675,7 +688,7 @@ static int ActorMapBlendCommand(C1ActorMapCommand*m,int facial){
     !(facial?ActorMapFacialCurrent(m,&clip,1):ActorMapPathCommandCurrent(m,1))||!C1XAnimApply(&edit.tx))goto done;
  ActorXAnimPublishRows(&edit);ActorMapFaceProject(i);ok=1;
 done:
- m->triggerFace=NULL;
+ m->triggerPose=NULL;
  if(!ok||g_debugMove.integer>1)
   G_Printf("[map path command] owner=%u tick=%d method=%d node=%u stage=%d applied=%d\n",
     m->lease.entity.slot,m->now,q?q->method:0,q?q->animation[0].ordinal:0,stage,ok);
