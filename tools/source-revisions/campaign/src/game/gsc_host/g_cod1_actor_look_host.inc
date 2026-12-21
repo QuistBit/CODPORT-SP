@@ -61,7 +61,18 @@ static int ActorMapEyeRead(const cod1ActorLease_t*l,int now,C1MapEyeRead*out,int
 }
 typedef struct {GscEntityRef entity;cod1ActorLease_t lease;uint64_t epoch,serial;int now,sourceOwned,mapEye;C1MapEyeRead eye;const void*source;size_t bytes;const void*copy;int(*current)(void*);void*ctx;const C1ActorPoseRead*poseRead;C1ActorMapCommand*mapCommand,*aimCommand;} C1ALCall;
 static int ActorMapLookFrameCurrent(void*);
+extern int MapSessionLookCaller(int(*)(void*));
+static int ActorDeathTagRead(const C1ALCall*c){
+ const GscActorLookRequest*q;
+ if(c->mapCommand||!MapSessionLookCaller(c->current))return 0;
+ /* The validation half has only an entity. ActorMapTagRead checks
+  * the exact method and the Session's borrowed tag view on both sides. */
+ if(c->bytes==sizeof(GscEntityRef))return 1;
+ if(c->bytes!=sizeof(*q)||!(q=c->copy)||!ActorRefEqual(&q->entity,&c->entity))return 0;
+ return q->method==GSC_ACTOR_LOOK_TAG_ORIGIN||q->method==GSC_ACTOR_LOOK_TAG_ANGLES;
+}
 static int ActorLookAllocation(C1ALCall*c,cod1ActorLease_t*l){
+ if(ActorDeathTagRead(c)&&ActorMapDeathPoseLease(&c->entity,l))return 1;
  if(c->current==ActorMapLookFrameCurrent&&!c->mapCommand&&c->bytes==sizeof(GscEntityRef)&&
     ActorMapDeathPoseLease(&c->entity,l))return 1;
  if(c->mapCommand&&c->mapCommand->q&&c->mapCommand->q==c->source&&
@@ -170,7 +181,6 @@ static int ActorLookBeginSelected(C1ALCall*c,const GscEntityRef*entity,int now,c
 static int ActorLookBegin(C1ALCall*c,const GscEntityRef*entity,int now,const void*source,size_t bytes,const void*copy,int(*current)(void*),void*ctx){
  return ActorLookBeginSelected(c,entity,now,source,bytes,copy,current,ctx,NULL);
 }
-extern int MapSessionLookCaller(int(*)(void*));
 extern int MapSessionLookReceiverMethod(const GscEntityRef*,uint64_t,int,int(*)(void*),void*);
 extern int MapSessionBeginLook(const GscActorLookRequest*,int(*)(void*),void*);
 #include "g_cod1_script_model_tags.inc"

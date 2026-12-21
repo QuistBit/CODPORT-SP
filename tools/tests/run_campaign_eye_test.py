@@ -43,7 +43,12 @@ typedef struct {
 static int ActorLookScope(C1ALCall*c){return ActorMapEyeRead(&c->lease,c->now,&c->eye,1);}
 static int ActorLookFence(void*p){return ActorLookScope(p);}
 enum { GSC_ACTOR_LOOK_TAG_ORIGIN=1,GSC_ACTOR_LOOK_TAG_ANGLES,GSC_ACTOR_LOOK_CAN_SHOOT,GSC_ACTOR_LOOK_SHOOT,GSC_ACTOR_LOOK_AIM_AT_POS };
-typedef struct {int method;char tag[24];} GscActorLookRequest;
+typedef struct {int method;char tag[24];GscEntityRef entity;} GscActorLookRequest;
+static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){return !memcmp(a,b,sizeof(*a));}
+/* Keep the Session and frame callback bodies distinct under /OPT:ICF. */
+static int SessionTag(void*p){return p==cod1FaceFrames;}
+static int MapSessionLookCaller(int(*current)(void*)){return current==SessionTag;}
+/* death tag */
 /* Unique callback identity for the per-frame tag reader. */
 static int ActorMapLookFrameCurrent(void*p){return p!=NULL;}
 /* tag */
@@ -57,6 +62,18 @@ int main(void){
  C1ALCall c={0}; C1FActorTagCall t={0};C1ActorPoseRead receipt={0};
  C1FaceFrame*f=cod1FaceFrames+1;C1MapEyeRead saved;
  GscEntityRef copy;
+ {
+  C1ALCall call={0};GscActorLookRequest q={0};
+  call.current=SessionTag;call.bytes=sizeof(GscEntityRef);call.entity.generation=3;
+  assert(ActorDeathTagRead(&call));
+  call.bytes=sizeof(q);call.copy=&q;q.entity=call.entity;
+  q.method=GSC_ACTOR_LOOK_TAG_ORIGIN;assert(ActorDeathTagRead(&call));
+  q.method=GSC_ACTOR_LOOK_TAG_ANGLES;assert(ActorDeathTagRead(&call));
+  ++q.entity.generation;assert(!ActorDeathTagRead(&call));--q.entity.generation;
+  q.method=GSC_ACTOR_LOOK_AIM_AT_POS;assert(!ActorDeathTagRead(&call));
+  call.current=ActorMapLookFrameCurrent;q.method=GSC_ACTOR_LOOK_TAG_ORIGIN;
+  assert(!ActorDeathTagRead(&call));
+ }
  c.mapEye=1;c.now=250;c.lease.actorIndex=1;c.lease.serial=19;
  c.lease.entity.epoch=5;c.lease.entity.slot=11;c.lease.entity.generation=3;
  c.entity=copy=c.lease.entity;cod1GenericActors[1].lease=c.lease;
@@ -240,6 +257,8 @@ def main():
     start = source.index("static int ActorMapTagName(")
     end = source.index("static int ActorLookBeginScope(", start)
     fixture = fixture.replace("/* tag */", source[start:end])
+    a = source.index("static int ActorDeathTagRead(")
+    fixture = fixture.replace("/* death tag */", source[a:source.index("\n}", a) + 2])
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)

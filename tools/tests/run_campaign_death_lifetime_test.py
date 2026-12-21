@@ -43,6 +43,10 @@ static int ActorLeaseValid(const cod1ActorLease_t*l){
 }
 @REGISTRY@
 @LEASES@
+enum { COD1_ACTOR_LEASE_PLAYER=1 };
+static int SentientLeaseForEntity(const GscEntityRef*r,cod1ActorLease_t*l){return 0;}
+static int G_Cod1PlayerLifetimeOwnsSentient(const GscEntityRef*r,uint64_t serial){return 0;}
+@FLOAT@
 #define Q_stricmp _stricmp
 static int cod1EntityReady=1;
 static struct { int spawning,restarted; } level;
@@ -67,6 +71,8 @@ int main(void){
   assert(ActorClockLease(&ref,&k)&&G_Cod1BspLinkedOwner(&l)&&!ActorGoalLease(&ref,&k));
   assert(ActorRetainedFieldOwner(&ref,"weapon",&k)&&ActorRetainedFieldOwner(&ref,"Name",&k));
   assert(ActorRetainedFieldOwner(&ref,"groundType",&k));
+  assert(ActorFloatReceiver(&ref,1,&k)&&!memcmp(&k,&l,sizeof(k)));
+  assert(!ActorFloatReceiver(&ref,0,&k));
   assert(ActorRetainedFieldOwner(&ref,"health",&k)&&ActorRetainedFieldOwner(&ref,"dropweapon",&k));
   assert(ActorRetainedFieldOwner(&ref,"chainfallback",&k)&&ActorRetainedFieldOwner(&ref,"useable",&k));
   assert(!ActorRetainedFieldOwner(&ref,"grenade",&k)&&!ActorRetainedFieldOwner(&ref,"node",&k));
@@ -84,7 +90,7 @@ int main(void){
   if(!j){BAD(a->critical.commands[0].state=7);BAD(a->critical.commands[0].operation=2);BAD(a->critical.command_count=0);}
   else BAD(a->critical.command_count=1);
   a->spatial.linked=0;assert(!G_Cod1BspLinkedOwner(&l));*a=b;
-  a->dobj.busy=1;assert(!ActorClockLease(&ref,&k));*a=b;
+  a->dobj.busy=1;assert(!ActorClockLease(&ref,&k)&&!ActorFloatReceiver(&ref,1,&k));*a=b;
   k=l;++k.serial;assert(!G_Cod1BspLinkedOwner(&k));
   k=l;++k.entity.generation;assert(!G_Cod1BspLinkedOwner(&k)&&!ActorClockLease(&k.entity,&l));
  }
@@ -110,6 +116,9 @@ def main():
     fields = fields[fields.index("static int ActorRetainedFieldOwner("):]
     fields = fields[:fields.index("\n}") + 2]
     code = FIXTURE.replace("@FIELDS@", cells + "\n" + fields).replace("@REGISTRY@", lifetime).replace("@LEASES@", lease)
+    query = (HOST / "g_cod1_actor_float.inc").read_text(encoding="utf-8")
+    code = code.replace("@FLOAT@", query[query.index("static int ActorFloatLease("):
+                                          query.index("static int ActorFloatNearer(")])
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)
         (path / "work.c").write_text(code, encoding="utf-8")

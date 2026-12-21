@@ -43,6 +43,9 @@ static int ActorFloatLease(const GscEntityRef*ref,cod1ActorLease_t*out){
  * and exclusion flags belong to the current owners, not that history. */
 static int ActorFloatReceiver(const GscEntityRef*ref,int enemy,cod1ActorLease_t*out){
  if(ActorFloatLease(ref,out))return 1;
+ /* A waiter may ask for the closest enemy after damage, before SET 6
+  * is consumed. 745F0 uses the Sentient's team until 72F60 detaches it. */
+ if(enemy&&ActorClockLease(ref,out)&&ActorDeathLifetime(cod1Actors+out->actorIndex))return 1;
  return enemy && SentientLeaseForEntity(ref,out) && out->kind==COD1_ACTOR_LEASE_PLAYER &&
         G_Cod1PlayerLifetimeOwnsSentient(ref,out->serial);
 }
@@ -64,7 +67,7 @@ static int ActorFloatDistance(const R243ActorFloatGameFrame*f,R243ActorFloatRepl
  unsigned own=f->sentients[f->lease.sentientIndex].defaults.team;
  unsigned j;
  float best=100000000.0f;
- if(own==3){
+ if(own==3||own==4){ /* 74622: both team entries map to zero. */
   out->bits=0;out->kind=COD1_FLOAT_UNDEFINED;
   return 1;
  }
@@ -163,7 +166,7 @@ static int ActorFloatRosterCurrent(R243ActorFloatGameFrame*f){
  f->enemyCount=0;
  for(i=0;i<COD1_SENTIENT_CAPACITY;i++){
   const cod1SentientRecord_t*s=f->sentients+i;if(s->activation<0)continue;
-  if(s->defaults.team<1||s->defaults.team>3)return 0;
+  if(s->defaults.team<1||s->defaults.team>4)return 0;
   memset(&lease,0,sizeof(lease));lease.entity=s->owner;lease.serial=s->serial;
   lease.actorIndex=s->actorIndex;lease.sentientIndex=i;lease.kind=s->kind;
   if(!ActorLeaseValid(&lease))return 0;

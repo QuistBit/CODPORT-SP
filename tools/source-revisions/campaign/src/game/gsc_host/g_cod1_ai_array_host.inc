@@ -142,8 +142,11 @@ static int Cod1AiCollect(uint32_t mask,cod1ActorReservationView_t views[COD1_ACT
     if(!G_Cod1ActorCollectReservations(views,COD1_ACTOR_CAPACITY,used,NULL,0))return 0;
     for(i=0;i<*used;++i) {
         cod1ActorReservationView_t *row=&views[i];GscAiArrayMember *member;
+        /* 72F60 leaves a team-4 Sentient in the physical pool.
+         * 30B90/4DAC0 validate each row and apply the requested mask
+         * in pool order, including before the 400 -> 401 transition. */
         if(row->lease.kind!=COD1_ACTOR_LEASE_ACTOR||row->lease.actorIndex>=COD1_ACTOR_CAPACITY||
-           (i&&views[i-1].lease.actorIndex>=row->lease.actorIndex)||row->team>3||
+           (i&&views[i-1].lease.actorIndex>=row->lease.actorIndex)||row->team>4||
            !G_Cod1EntitySameAllocation(&row->lease.entity))return 0;
         if(!(mask&(UINT32_C(1)<<row->team)))continue;
         member=&copy.members[copy.count++];member->actor_index=row->lease.actorIndex;
