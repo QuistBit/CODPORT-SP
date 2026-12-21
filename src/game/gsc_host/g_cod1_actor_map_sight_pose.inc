@@ -89,6 +89,66 @@ static int ActorMapSightPose(C1FActorTagCall*c,C1FActorTagResource*r,
  *bones=bank.bones;return 1;
 }
 
+/* A clock in the ordinary bank is independent from a placed map's
+ * sparse graph. Use its own read fences, tag selector and bone cache.
+ * A failed map lookup is never a reason to switch pose providers. */
+static int ActorFaceCollisionCurrent(void*ctx){
+ const C1MapCollisionRead*v=ctx;
+ const unsigned i=v->lease->actorIndex;
+ const C1FaceFrame*f=cod1FaceFrames+i;
+ const C1GARecord*r=cod1GenericActors+i;
+ const cod1ActorRecord_t*a=cod1Actors+i;
+ return cod1GenericEpoch==v->lease->entity.epoch&&cod1GenericReceipt&&
+    !cod1GenericMapOwner.program&&!cod1MapTrees.ready&&!cod1GenericOperation.busy&&
+    f->selected&&f->frame&&f->done&&!f->open&&!f->poisoned&&!f->count&&!f->nextNote&&
+    f->gameFrame==level.framenum&&f->tick==level.time&&f->tick==v->call->request.gameTime&&
+    f->tick==r->tick&&f->runtime==r->runtime&&f->catalog==r->catalog&&
+    r->notify&&f->identity&&f->identity==r->notify->ownerIdentity&&
+    !memcmp(&f->lease,v->lease,sizeof(*v->lease))&&!memcmp(&r->lease,v->lease,sizeof(*v->lease))&&
+    !a->modelBusy&&!a->modelMethodBusy&&!a->spatial.busy&&!a->dobj.busy&&
+    ActorPhysicalPoseRequestCurrent(v->call);
+}
+static int ActorFacePhysicalPose(C1MapCollisionRead*v,const GscEntityRef*actor){
+ const cod1DObjPoseRequest_t*q=&v->call->request;
+ C1FActorTagCall*c;
+ C1FActorTagResource*r;
+ c1DObjBones_t*cache;
+ C1ActorXAnim*tree;
+ float facial[2][25]={{0}};
+ uint64_t revision,generation,pose;
+ int accepted=0;
+ if(!ActorFaceCollisionCurrent(v))return 0;
+ c=ActorFaceTagAcquire(actor,"",q->gameTime,ActorFaceCollisionCurrent,v,NULL);
+ if(!c)return 0;
+ if(memcmp(&c->lease,v->lease,sizeof(c->lease))||!c->actorBefore.dobj.present||
+    c->actorBefore.dobj.summary.topologySerial!=q->topology||
+    c->actorBefore.dobj.summary.modelCount!=q->modelCount||
+    c->actorBefore.dobj.summary.boneCount!=q->boneCount||
+    !ActorFaceTagStart(c,facial)||c->sourcePose>1)goto done;
+ r=ActorFaceTagResource(c);
+ if(!r||!ActorFaceTagFence(c)||!r->full||!r->full->assembly||
+    r->full->assembly->topology.modelCount!=q->modelCount||
+    r->full->assembly->topology.boneCount!=q->boneCount)goto done;
+ if(!cod1NativeDObjEnabled){
+  c1aw14Pose_t full;
+  if(ActorFaceModelPose(c,r,facial,&full)&&full.bones==q->boneCount&&ActorFaceTagFence(c))
+   accepted=trap_Cod1DObjPhysicalPose(v->call->borrowed,q,full.matrix)==1&&ActorFaceTagFence(c);
+  goto done;
+ }
+ if(!(tree=ActorXAnimAcquire(&c->genericBefore))||!(pose=tree->tree.serverPoseRevision))goto done;
+ cache=ActorFacePrepareBones(c,r,C1DOBJ_PLAN_ALL,facial);
+ if(!cache||!C1DObjAllReady(cache))goto done;
+ generation=cache->generation;revision=cache->revision;
+ if(!ActorFaceTagFence(c)||tree->tree.serverPoseRevision!=pose||
+    cache->generation!=generation||cache->revision!=revision)goto done;
+ accepted=trap_Cod1DObjPhysicalPose(v->call->borrowed,q,cache->pose.matrix)==1&&
+    ActorFaceTagFence(c)&&tree->tree.serverPoseRevision==pose&&
+    cache->generation==generation&&cache->revision==revision;
+done:
+ ActorFaceTagRelease(c);
+ return accepted;
+}
+
 /* Build all model-space rows for the single synchronous server visitor.
  * The collision walker applies the world transform itself. */
 static int ActorMapPhysicalPose(C1PhysicalDObjPose*call,const GscEntityRef*actor,
@@ -105,7 +165,9 @@ static int ActorMapPhysicalPose(C1PhysicalDObjPose*call,const GscEntityRef*actor
   * ActorMapEyeRead checks the open frame against that exact bucket and
   * rechecks it via ActorMapLocalPoseOwned on every use. A preceding
   * closed pose cannot serve the current physical frame. */
- if(cod1NativeDObjEnabled||!ActorMapEyeRead(lease,q->gameTime,&read.pose,0)||
+ if(cod1GenericEpoch||!cod1GenericMapOwner.program)return ActorFacePhysicalPose(&read,actor);
+ if(cod1NativeDObjEnabled)return 0;
+ if(!ActorMapEyeRead(lease,q->gameTime,&read.pose,0)||
     read.pose.tick!=q->gameTime)return 0;
  c=ActorFaceTagAcquire(actor,"",q->gameTime,ActorMapCollisionCurrent,&read,NULL);
  if(!c)return 0;

@@ -186,37 +186,42 @@ static const c1ast14Bank_t *ActorFaceTagBank(C1FActorTagResource *model,int scri
 }
 /* No script runs while the model hierarchy or the final matrix is built.
  * The caller checks the actor again before releasing its output. */
-static int ActorFaceQueryBones(C1FActorTagCall *c,C1FActorTagResource *r,unsigned bone,
- const float facial[2][25],float matrix[16]){
+static c1DObjBones_t *ActorFacePrepareBones(C1FActorTagCall *c,C1FActorTagResource *r,unsigned bone,
+ const float facial[2][25]){
  c1DObjBones_t *cache;
  C1ActorXAnim *tree=ActorXAnimAcquire(&c->genericBefore);
  C1ActorBoneKey key={0};
  c1DObjBonePlan_t plan;
  c1ab14Accumulator_t compact[128];
- if(!tree || !tree->tree.serverPoseRevision)return 0;
+ if(!tree || !tree->tree.serverPoseRevision)return NULL;
  key.epoch=c->actor.epoch;key.entityGeneration=c->actor.generation;
  key.treeOwner=c->treeOwnerIdentity;key.topology=c->actorBefore.dobj.summary.topologySerial;
  key.pose=tree->tree.serverPoseRevision;key.face=c->faceRevision;
  key.scripted=c->scriptedRevision;key.source=c->sourceRevision;key.jumper=c->jumperRevision;
  key.look=cod1GenericLookRevision;key.provider=c->sourcePose?2:c->scripted?1:0;
- if(c->sourcePose&&!ActorPronePosePacket(&c->actorBefore,c->now,key.controller))return 0;
+ if(c->sourcePose&&!ActorPronePosePacket(&c->actorBefore,c->now,key.controller))return NULL;
  cache=ActorServerBonesFor(c->lease.actorIndex,r->full,&key);
- if(!cache || !C1DObjPlanBone(cache,bone,&plan))return 0;
+ if(!cache || !(bone==C1DOBJ_PLAN_ALL?C1DObjPlanAll(cache,&plan):C1DObjPlanBone(cache,bone,&plan)))return NULL;
  if(plan.count){
   if(c->sourcePose){
    unsigned bones;
-   if(!ActorSourceTagChannels(c,r,&plan,key.controller,compact,&bones))return 0;
+   if(!ActorSourceTagChannels(c,r,&plan,key.controller,compact,&bones))return NULL;
   }else{
    const c1ast14Bank_t *bank=ActorFaceTagBank(r,c->scripted);
    c1ast14Node_t nodes[C1ASB14_NODES];
    if(!bank || !(c->scripted?C1ASB14_NodesFull(c->weights,c->phases,facial,nodes):
                              C1AFU14_Nodes(c->weights,c->phases,nodes)) ||
       !C1AST14_SampleBones(bank,nodes,c->scripted?C1ASB14_NODES:C1AFU14_NODES,
-                           plan.lane,plan.count,compact,128))return 0;
+                           plan.lane,plan.count,compact,128))return NULL;
   }
-  if(!C1DObjBuildBones(cache,&plan,compact))return 0;
+  if(!C1DObjBuildBones(cache,&plan,compact))return NULL;
  }
- return C1DObjWorldTag(cache,bone,c->origin,c->angles,matrix);
+ return cache;
+}
+static int ActorFaceQueryBones(C1FActorTagCall *c,C1FActorTagResource *r,unsigned bone,
+ const float facial[2][25],float matrix[16]){
+ c1DObjBones_t*cache=ActorFacePrepareBones(c,r,bone,facial);
+ return cache&&C1DObjWorldTag(cache,bone,c->origin,c->angles,matrix);
 }
 static void ActorFaceTagRelease(C1FActorTagCall*c){
  unsigned i;
@@ -244,41 +249,62 @@ done:
  ActorFaceTagRelease(c);
  return NULL;
 }
+/* Tag and full physical queries consume the very same pose selection.
+ * This only borrows a committed graph. It cannot run animation or script. */
+static int ActorFaceTagStart(C1FActorTagCall*c,float facial[2][25]){
+ const GscEntityRef*actor=c->borrowed;
+ int now=c->now;
+ int(*current)(void*)=c->current;
+ const C1ActorPoseRead*read=c->poseRead;
+ float weights[98],phases[2][21];
+ c->jumper=c->scripted&&TrainingJumperAllocation(actor);
+ if(c->jumper)c->jumperRevision=cod1JumperResources.revision;
+ if(current==ActorMapDropCurrent){
+  if(!ActorMapDropTagOwned(c,&c->sourceRevision))return 0;
+  c->sourcePose=3;
+ }else c->sourcePose=ActorMapEyeTagOwned(c,&c->sourceRevision)?3:ActorSightTagOwned(c,&c->sourceRevision)?2:c->scripted?(c->jumper?ActorJumperSourceTagSelected(&c->genericBefore):ActorSourcePoseSelection(&c->genericBefore)):0;
+ if(c->sourcePose<0)return 0;
+ if(c->sourcePose){if(c->sourcePose==1)c->sourceRevision=ActorSourceTagRevision(actor->epoch);if((c->sourcePose==1&&!c->sourceRevision)||!ActorPoseReadAllowed(cod1GenericActors+c->lease.actorIndex,now,read))return 0;}
+ memcpy(c->origin,c->entityBefore.r.currentOrigin,12);memcpy(c->angles,c->entityBefore.r.currentAngles,12);
+ cod1FaceTagOperation=c;cod1FaceTagBusy=c->actor.epoch;
+ if(!c->sourcePose){
+ if(!(c->scripted?ActorScriptedSampleFullRead(actor,now,weights,phases,facial,ActorFaceTagUninterrupted,NULL,read):ActorFaceUnmountedSampleRead(actor,now,weights,phases,ActorFaceTagUninterrupted,NULL,read)))return 0;
+ memcpy(c->weights,weights,sizeof(weights));memcpy(c->phases,phases,sizeof(phases));
+ }
+ if(!ActorFaceTagFence(c))return 0;
+ return 1;
+}
+static int ActorFaceModelPose(C1FActorTagCall*c,C1FActorTagResource*r,
+ const float facial[2][25],c1aw14Pose_t*pose){
+ const c1ast14Bank_t *bank;
+ c1ast14Node_t nodes[C1ASB14_NODES];
+ c1ab14Accumulator_t accum[128];
+ unsigned bones=0;
+ if(c->sourcePose){if(!ActorSourceTagSample(c,r,accum,&bones))return 0;}
+ else{
+  if(!(bank=ActorFaceTagBank(r,c->scripted))||
+     !(c->scripted?C1ASB14_NodesFull(c->weights,c->phases,facial,nodes):
+                  C1AFU14_Nodes(c->weights,c->phases,nodes))||
+     !C1AST14_Sample(bank,nodes,c->scripted?C1ASB14_NODES:C1AFU14_NODES,accum,128))return 0;
+  bones=bank->bones;
+ }
+ return C1AD14_Build(r->full,accum,bones,pose);
+}
 static int ActorFaceTagMatrixRead(const GscEntityRef *actor,const char *name,int now,float out[16],int(*current)(void*),void *context,const C1ActorPoseRead*read){
- C1FActorTagCall *c=NULL;C1FActorTagResource *r;const c1ast14Bank_t *bank;c1ast14Node_t nodes[C1ASB14_NODES];
- c1ab14Accumulator_t accum[128];c1aw14Pose_t pose;float matrix[16],weights[98],phases[2][21],facial[2][25];int bone,ok=0;unsigned bones=0;
+ C1FActorTagCall *c=NULL;C1FActorTagResource *r;
+ c1aw14Pose_t pose;float matrix[16],facial[2][25];int bone,ok=0;
  if(!actor||!name||!out||!current||cod1FaceTagBusy||cod1FaceTagOperation||cod1FaceTagExhausted||now!=level.time||
  !C1DT_String(name)||!name[0]||!ActorGoalBuffers(actor,sizeof(*actor),out,64,NULL,0)||
  !ActorGoalBuffers(name,strlen(name)+1,out,64,NULL,0)||ActorFaceTagPrivate(actor,sizeof(*actor))||
  ActorFaceTagPrivate(name,strlen(name)+1)||ActorFaceTagPrivate(out,64))return 0;
  c=ActorFaceTagAcquire(actor,name,now,current,context,read);if(!c)return 0;
- c->jumper=c->scripted&&TrainingJumperAllocation(actor);
- if(c->jumper)c->jumperRevision=cod1JumperResources.revision;
- if(current==ActorMapDropCurrent){
-  if(!ActorMapDropTagOwned(c,&c->sourceRevision))goto done;
-  c->sourcePose=3;
- }else c->sourcePose=ActorMapEyeTagOwned(c,&c->sourceRevision)?3:ActorSightTagOwned(c,&c->sourceRevision)?2:c->scripted?(c->jumper?ActorJumperSourceTagSelected(&c->genericBefore):ActorSourcePoseSelection(&c->genericBefore)):0;
- if(c->sourcePose<0)goto done;
- if(c->sourcePose){if(c->sourcePose==1)c->sourceRevision=ActorSourceTagRevision(actor->epoch);if((c->sourcePose==1&&!c->sourceRevision)||!ActorPoseReadAllowed(cod1GenericActors+c->lease.actorIndex,now,read))goto done;}
- memcpy(c->origin,c->entityBefore.r.currentOrigin,12);memcpy(c->angles,c->entityBefore.r.currentAngles,12);
- cod1FaceTagOperation=c;cod1FaceTagBusy=c->actor.epoch;
- if(!c->sourcePose){
- if(!(c->scripted?ActorScriptedSampleFullRead(actor,now,weights,phases,facial,ActorFaceTagUninterrupted,NULL,read):ActorFaceUnmountedSampleRead(actor,now,weights,phases,ActorFaceTagUninterrupted,NULL,read)))goto done;
- memcpy(c->weights,weights,sizeof(weights));memcpy(c->phases,phases,sizeof(phases));
- }
- if(!ActorFaceTagFence(c))goto done;
+ if(!ActorFaceTagStart(c,facial))goto done;
  r=ActorFaceTagResource(c);
  if(!r||!ActorFaceTagFence(c)||(bone=C1AT14_Find(r->full->assembly,c->copiedName))<0)goto done;
  if(cod1NativeDObjEnabled){
   if(c->sourcePose==3||!ActorFaceQueryBones(c,r,(unsigned)bone,facial,matrix))goto done;
  }else{
- if(c->sourcePose){if(!ActorSourceTagSample(c,r,accum,&bones))goto done;}
- else{
-  if(!(bank=ActorFaceTagBank(r,c->scripted))||!(c->scripted?C1ASB14_NodesFull(c->weights,c->phases,facial,nodes):C1AFU14_Nodes(c->weights,c->phases,nodes))||
-     !C1AST14_Sample(bank,nodes,c->scripted?C1ASB14_NODES:C1AFU14_NODES,accum,128))goto done;
-  bones=bank->bones;
- }
- if(!C1AD14_Build(r->full,accum,bones,&pose)||!C1AW584_TagMatrix(&pose,c->origin,c->angles,(unsigned)bone,matrix))goto done;
+ if(!ActorFaceModelPose(c,r,facial,&pose)||!C1AW584_TagMatrix(&pose,c->origin,c->angles,(unsigned)bone,matrix))goto done;
  }
 
  if(!ActorFaceTagFence(c)||!ActorGoalBuffers(actor,sizeof(*actor),out,64,NULL,0)||

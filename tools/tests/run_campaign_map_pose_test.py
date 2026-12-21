@@ -85,6 +85,14 @@ static int trap_Cod1DObjPhysicalPose(const cod1DObjPoseRequest_t*r,const cod1DOb
  assert(!memcmp(r,q,sizeof(*q))&&rows[q->boneCount-1][12]==3.25f);
  published++;return step();
 }
+static int cod1GenericEpoch,otherCalls;
+static struct {int program;} cod1GenericMapOwner;
+static int ActorFacePhysicalPose(C1MapCollisionRead*v,const GscEntityRef*actor){
+ assert(!stage&&!published&&!acquired&&v->call->request.gameTime==1500);
+ assert(v->lease->index==11&&actor->epoch==9);otherCalls++;
+ if(cod1GenericMapOwner.program||cod1GenericEpoch!=actor->epoch)return 0;
+ published++;return 1;
+}
 /* provider */
 static void attempt(int fault,int change,int op,int expected){
  cod1DObjPoseRequest_t req={1500,104,4,113};
@@ -92,6 +100,7 @@ static void attempt(int fault,int change,int op,int expected){
  GscEntityRef actor={9};
  cod1ActorLease_t lease={11};
  cod1NativeDObjEnabled=stage=published=acquired=released=0;
+ cod1GenericMapOwner.program=1;cod1GenericEpoch=otherCalls=0;
  refuse=fault;expire=change;
  clockPose=(C1MapEyeRead){1500,0,13,91,92};
  model.topology=(Topology){104,4,113};
@@ -116,10 +125,14 @@ static void attempt(int fault,int change,int op,int expected){
  case 14:storage.poseRead=1;break;
  case 15:req.gameTime++;break;
  case 16:cod1NativeDObjEnabled=1;break;
+ case 17:cod1GenericEpoch=9;break;
+ case 18:cod1GenericMapOwner.program=0;break;
+ case 19:case 20:cod1GenericEpoch=9;cod1GenericMapOwner.program=0;cod1NativeDObjEnabled=op==20;break;
  }
  assert(ActorMapPhysicalPose(&call,&actor,&lease)==expected);
  assert(!cod1FaceTagBusy&&!cod1FaceTagOperation&&acquired==released);
- assert(published<=1&&(!expected||published==1)&&(op<=1||!published));
+ assert(otherCalls==(op>=17));
+ assert(published<=1&&(!expected||published==1)&&(op<=1||op>=19||!published));
 }
 int main(void){
  storage.current=ActorMapDropCurrent;storage.context=&storage;
@@ -133,8 +146,9 @@ int main(void){
   for(i=1;i<=count;i++)attempt(i,0,open,0);
   for(i=2;i<=count;i++)attempt(0,i,open,0);
  }
- for(i=2;i<=16;i++)attempt(0,0,i,0);
- printf("PASS physical map pose open/closed, %d refusals, %d invalidations and 15 mismatched owners\n",2*count,2*(count-1));
+ for(i=2;i<=18;i++)attempt(0,0,i,0);
+ for(i=19;i<=20;i++)attempt(0,0,i,1);
+ printf("PASS physical map pose open/closed, %d refusals, %d invalidations and 17 mismatched owners, separate ordinary provider\n",2*count,2*(count-1));
  return 0;
 }
 """

@@ -14,6 +14,57 @@ static int ActorPhysicalPoseRequestCurrent(void *context) {
 
 static int ActorMapPhysicalPose(C1PhysicalDObjPose*,const GscEntityRef*,const cod1ActorLease_t*);
 
+/* A mounted Actor leaves the ordinary body clock. Never trace its old
+ * unmounted pose or the gun's static model in place of its live body. */
+static int ActorMountedPhysicalPose(C1PhysicalDObjPose*call,const GscEntityRef*actor,
+                                   const cod1ActorLease_t*lease){
+    const cod1DObjPoseRequest_t*q=&call->request;
+    C1TActorTagCall c;
+    C1TActorTagResource*r;
+    c1aw14Pose_t body;
+    c1at14Frame_t frame;
+    float weights[2][25],phases[2][21];
+    int accepted=0;
+    if(!TurretActorTagBegin(&c,actor,"",q->gameTime,ActorPhysicalPoseRequestCurrent,call))return 0;
+    if(memcmp(&c.lease,lease,sizeof(*lease))||c.actorBefore.dobj.summary.topologySerial!=q->topology||
+       c.actorBefore.dobj.summary.modelCount!=q->modelCount||
+       c.actorBefore.dobj.summary.boneCount!=q->boneCount)goto done;
+    r=TurretActorTagResource(&c);
+    if(!r||!TurretActorTagFence(&c)||!r->full||!r->full->assembly||
+       r->full->assembly->topology.modelCount!=q->modelCount||
+       r->full->assembly->topology.boneCount!=q->boneCount)goto done;
+    TurretActorTagWeights(&c,weights,phases);
+    if(c.generic&&cod1NativeDObjEnabled){
+        const c1al14Bank_t*look=ActorGenericLookBankView(&c.actor,c.now);
+        c1DObjBones_t*cache=ActorGroupPrepareBones(&c.lease,q->topology,r->full,
+            &r->genericBinding,C1BONE_MOUNTED_GENERIC,look,c.genericCurrent,phases,&c.gun.owner,
+            c.animation.treeSerial,C1DOBJ_PLAN_ALL,q->frame);
+        uint64_t generation,revision;
+        if(!cache||!C1DObjAllReady(cache))goto done;
+        generation=cache->generation;revision=cache->revision;
+        if(!TurretActorTagFence(&c)||cache->generation!=generation||cache->revision!=revision)goto done;
+        accepted=trap_Cod1DObjPhysicalPose(call->borrowed,q,cache->pose.matrix)==1&&
+            TurretActorTagFence(&c)&&cache->generation==generation&&cache->revision==revision;
+    }else{
+        if(!TurretActorTagPose(&c,r,weights,phases,&body,&frame))goto done;
+        if(!c.generic){
+            unsigned i;
+            if(frame.bones!=q->boneCount)goto done;
+            body.bones=frame.bones;
+            for(i=0;i<frame.bones;i++){
+                if(!C1AT14_Valid(frame.model+i))goto done;
+                C1AW14_Axis(frame.model[i].q,body.matrix[i]);
+                memcpy(body.matrix[i]+12,frame.model[i].p,12);
+            }
+        }
+        if(body.bones!=q->boneCount||!TurretActorTagFence(&c))goto done;
+        accepted=trap_Cod1DObjPhysicalPose(call->borrowed,q,body.matrix)==1&&TurretActorTagFence(&c);
+    }
+done:
+    TurretActorTagEnd(&c);
+    return accepted;
+}
+
 int G_Cod1ActorPhysicalDObjPose(const cod1DObjPoseRequest_t *borrowed) {
     static const char noTag[] = "";
     C1PhysicalDObjPose call;
@@ -28,7 +79,8 @@ int G_Cod1ActorPhysicalDObjPose(const cod1DObjPoseRequest_t *borrowed) {
     uint64_t identity, revision, cacheGeneration, cacheRevision;
     int detached, accepted = 0;
 
-    if (!borrowed || cod1UnmountedTagBusy || cod1FaceTagBusy ||
+    if (!borrowed || cod1UnmountedTagBusy || cod1FaceTagBusy || cod1TurretActorTagBusy ||
+        TurretActorTagPrivate(borrowed,sizeof(*borrowed)) ||
         !ActorGoalBuffers(borrowed,sizeof(*borrowed),NULL,0,NULL,0) ||
         ActorUnmountedTagPrivate(borrowed,sizeof(*borrowed)) ||
         ActorFaceTagPrivate(borrowed,sizeof(*borrowed)))
@@ -47,6 +99,8 @@ int G_Cod1ActorPhysicalDObjPose(const cod1DObjPoseRequest_t *borrowed) {
     key = ActorSpatialKey(&lease);
     if (memcmp(&key,&call.request.key,sizeof(key)))
         return 0;
+    if (cod1Actors[lease.actorIndex].turretMount.mounted)
+        return ActorMountedPhysicalPose(&call,&actor,&lease);
     if (ActorFaceClockSelected(lease.actorIndex))
         return ActorMapPhysicalPose(&call,&actor,&lease);
     if (!cod1NativeDObjEnabled || !ActorUnmountedTagBegin(&tagCall,&actor,noTag,call.request.gameTime,
