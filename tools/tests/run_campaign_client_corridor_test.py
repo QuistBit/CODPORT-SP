@@ -34,7 +34,31 @@ static int check(int count,int flags,float x,float y,float nx,float ny,float loo
  else assert(!step.classified&&!step.nearKind&&step.nearIndex==C1AF14_ROWS);
  return C1AF14Resolve(path,&v,&step);
 }
+static void detached(void){
+ C1AF14Frame v={0};
+ C1AF14Stage step={0};
+ unsigned char path[C1PF_BYTES]={0};
+ for(int i=0;i<C1AF14_ROWS;i++)v.members[i].kind=C1AF14_FREE;
+ v.members[0].kind=C1AF14_ACTOR;v.members[0].slot=5;
+ v.members[1].kind=C1AF14_ACTOR;v.members[1].slot=14;v.members[1].team=4;
+ v.now=37500;v.empty778=1;v.mask=0x2000000;v.interval=30;v.category=2;v.delta[0]=10;
+ C1PFSetShort(path,0x380,4);C1PFSetShort(path,0x382,7);
+ C1PFSetShort(path,0x38a,2047);C1PFSetFloat(path,0x398,1);
+ C1PFSetFloat(path,0x3a4,1);C1PFSetFloat(path,0x3ac,98);C1PFSetFloat(path,0x3b0,30);
+ for(int i=0;i<4;i++){
+  v.members[0].team=i;
+  v.members[1].trBase[0]=90;
+  assert(C1AF14Scan(path,&v,&step)&&step.classified==-1&&step.nearIndex==1);
+  assert(!C1AF14Resolve(path,&v,&step));
+  v.members[1].trBase[0]=512;
+  assert(C1AF14Resolve(path,&v,&step)&&step.classified==0);
+ }
+ v.members[0].team=4;assert(!C1AF14Scan(path,&v,&step));
+ v.members[0].team=1;v.members[1].team=5;assert(!C1AF14Scan(path,&v,&step));
+ v.members[1].team=4;v.members[1].kind=C1AF14_OTHER;assert(!C1AF14Scan(path,&v,&step));
+}
 int main(void){
+ detached();
  int n=0;
  for(int i=-5000;i<=5000;i++){
   float y=(float)i/100;
@@ -50,7 +74,7 @@ int main(void){
  assert(!check(3,0,120,45,1,0,.001f,2,2047));
  assert(!check(3,0,120,45,1,0,70,2,0));
  assert(!check(3,0,120,45,1,0,70,1,2047));
- printf("PASS %d client corridor cases, bend, look, team and retained tail\n",n);
+ printf("PASS %d client corridor cases, bend, look, team, detached actor and retained tail\n",n);
  return 0;
 }
 """

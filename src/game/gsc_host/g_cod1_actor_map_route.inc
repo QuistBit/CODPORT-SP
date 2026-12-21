@@ -123,6 +123,13 @@ static int ActorMapChoosePath(const cod1ActorLease_t*l,cod1ActorRecord_t*a,int n
   if(!ActorPerceptionMemberLease(t,&owner))return 0;
   p->slot=owner.entity.slot;p->team=t->defaults.team;
   p->kind=owner.kind==COD1_ACTOR_LEASE_ACTOR?C1AF14_ACTOR:C1AF14_OTHER;
+  if(p->team==4){
+   const cod1ActorRecord_t*peer;
+   if(p->kind!=C1AF14_ACTOR||i==v.owner||owner.actorIndex>=COD1_ACTOR_CAPACITY)return 0;
+   peer=cod1Actors+owner.actorIndex;
+   if(peer->alive||peer->serial!=owner.serial||peer->sentientIndex!=i||
+      peer->scriptedController.timer28!=401||!ActorMapDeathSource(peer))return 0;
+  }
   memcpy(p->trBase,g_entities[p->slot].s.pos.trBase,sizeof(p->trBase));
  }
  discard=C1AS14Discard(path,&v);

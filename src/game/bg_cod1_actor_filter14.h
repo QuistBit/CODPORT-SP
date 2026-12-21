@@ -42,7 +42,10 @@ static int C1AF14Validate(const unsigned char *p,const C1AF14Frame *v){
         unsigned bit,word;
         if(r->kind==C1AF14_FREE)continue;
         if((r->kind!=C1AF14_ACTOR && r->kind!=C1AF14_OTHER) ||
-           (unsigned)r->slot>=2046u || (unsigned)r->team>=4u ||
+           (unsigned)r->slot>=2046u ||
+           /* 53890 still visits a detached actor. Only the living
+            * owner indexes the team exclusion table at 536A0. */
+           ((unsigned)r->team>=4u&&(r->team!=4||r->kind!=C1AF14_ACTOR||i==(unsigned)v->owner)) ||
            !C1MMP14_Vec(r->trBase))return 0;
         if(r->kind==C1AF14_ACTOR && ++actors>32u)return 0;
         bit=1u<<((unsigned)r->slot&31u);word=(unsigned)r->slot>>5;
