@@ -43,8 +43,8 @@ typedef struct {
 } C1FActorTagCall;
 static int ActorLookScope(C1ALCall*c){return ActorMapEyeRead(&c->lease,c->now,&c->eye,1);}
 static int ActorLookFence(void*p){return ActorLookScope(p);}
-enum { GSC_ACTOR_LOOK_TAG_ORIGIN=1,GSC_ACTOR_LOOK_TAG_ANGLES,GSC_ACTOR_LOOK_CAN_SHOOT,GSC_ACTOR_LOOK_SHOOT,GSC_ACTOR_LOOK_AIM_AT_POS };
-typedef struct {int method;char tag[24];GscEntityRef entity;} GscActorLookRequest;
+enum { GSC_ACTOR_LOOK_TAG_ORIGIN=1,GSC_ACTOR_LOOK_TAG_ANGLES,GSC_ACTOR_LOOK_CAN_SHOOT,GSC_ACTOR_LOOK_SHOOT,GSC_ACTOR_LOOK_AIM_AT_POS,GSC_ACTOR_LOOK_MELEE };
+typedef struct {int method;char tag[24];GscEntityRef entity;int now_ms;} GscActorLookRequest;
 static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){return !memcmp(a,b,sizeof(*a));}
 /* Keep the Session and frame callback bodies distinct under /OPT:ICF. */
 static int SessionTag(void*p){return p==cod1FaceFrames;}
@@ -107,6 +107,23 @@ int main(void){
   assert(!ActorLookAllocation(&call,&lease));q.method=1;assert(ActorLookAllocation(&call,&lease));
   ++m.lease.serial;assert(!ActorLookAllocation(&call,&lease));
   assert(normalReads==4104&&deathReads==1&&animationReads==3);
+  {
+   GscActorLookRequest shot={0};
+   live=0;pending=1;call.mapCommand=NULL;call.source=call.copy=&shot;
+   call.bytes=sizeof(shot);shot.now_ms=call.now=level.time;shot.entity=call.entity;
+   shot.method=GSC_ACTOR_LOOK_SHOOT;assert(!ActorLookAllocation(&call,&lease));
+   call.mapEye=2;assert(ActorLookAllocation(&call,&lease));
+   ++shot.entity.generation;assert(!ActorLookAllocation(&call,&lease));--shot.entity.generation;
+   ++shot.now_ms;assert(!ActorLookAllocation(&call,&lease));--shot.now_ms;
+   call.mapCommand=&m;assert(!ActorLookAllocation(&call,&lease));call.mapCommand=NULL;
+   shot.method=GSC_ACTOR_LOOK_MELEE;assert(!ActorLookAllocation(&call,&lease));
+   shot.method=GSC_ACTOR_LOOK_AIM_AT_POS;assert(!ActorLookAllocation(&call,&lease));
+   shot.method=GSC_ACTOR_LOOK_CAN_SHOOT;assert(ActorLookAllocation(&call,&lease));
+   pending=0;assert(!ActorLookAllocation(&call,&lease));
+   shot.method=GSC_ACTOR_LOOK_SHOOT;assert(!ActorLookAllocation(&call,&lease));
+   assert(deathReads==1&&animationReads==3);
+   live=1;
+  }
  }
  c.mapEye=1;c.now=250;c.lease.actorIndex=1;c.lease.serial=19;
  c.lease.entity.epoch=5;c.lease.entity.slot=11;c.lease.entity.generation=3;
@@ -294,6 +311,8 @@ def main():
     a = source.index("static int ActorDeathTagRead(")
     fixture = fixture.replace("/* death tag */", source[a:source.index("\n}", a) + 2])
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
+    a = source.index("static int ActorMapPendingMuzzle(")
+    fixture = fixture.replace("/* look lease */", source[a:source.index("\n}", a) + 2] + "\n/* look lease */")
     a = source.index("static int ActorLookAllocation(")
     fixture = fixture.replace("/* look lease */", source[a:source.index("\n}", a) + 2])
     with tempfile.TemporaryDirectory() as temp:

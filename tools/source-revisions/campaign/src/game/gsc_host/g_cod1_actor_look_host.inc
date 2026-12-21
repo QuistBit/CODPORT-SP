@@ -71,13 +71,24 @@ static int ActorDeathTagRead(const C1ALCall*c){
  if(c->bytes!=sizeof(*q)||!(q=c->copy)||!ActorRefEqual(&q->entity,&c->entity))return 0;
  return q->method==GSC_ACTOR_LOOK_TAG_ORIGIN||q->method==GSC_ACTOR_LOOK_TAG_ANGLES;
 }
+/* An outgoing combat MAIN can resume CanShoot or Shoot between SET 6
+ * and killanimscript. Only that pending transition can borrow the last
+ * committed muzzle. The normal pose, shot and world checks still apply. */
+static int ActorMapPendingMuzzle(const C1ALCall*c,cod1ActorLease_t*l){
+ const GscActorLookRequest*q;
+ if(c->mapEye!=2||c->mapCommand||c->bytes!=sizeof(*q)||!(q=c->copy)||
+    (q->method!=GSC_ACTOR_LOOK_CAN_SHOOT&&q->method!=GSC_ACTOR_LOOK_SHOOT)||
+    q->now_ms!=c->now||
+    !ActorRefEqual(&q->entity,&c->entity))return 0;
+ return ActorMapPendingTagLease(&c->entity,l);
+}
 static int ActorLookAllocation(C1ALCall*c,cod1ActorLease_t*l){
  if(c->mapCommand&&c->mapCommand->q&&c->mapCommand->q==c->source&&
     c->bytes==sizeof(GscActorAnimationRequest))
   return ActorMapAnimationLease(&c->entity,l,c->mapCommand->q,NULL)&&
     !memcmp(&c->mapCommand->lease,l,sizeof(*l));
  /* A live frame needs no death tag or second XAnim projection check. */
- if(ActorGoalLease(&c->entity,l))return 1;
+ if(ActorGoalLease(&c->entity,l)||ActorMapPendingMuzzle(c,l))return 1;
  if(ActorDeathTagRead(c)&&ActorMapPendingTagLease(&c->entity,l))return 1;
  return ((c->current==ActorMapLookFrameCurrent&&!c->mapCommand&&c->bytes==sizeof(GscEntityRef))||
     ActorDeathTagRead(c))&&ActorMapDeathPoseLease(&c->entity,l);
@@ -167,7 +178,9 @@ static int ActorMapEyeTagOwned(const C1FActorTagCall*c,uint64_t*bind){
 static int ActorLookBeginScope(C1ALCall*c,const GscEntityRef*entity,int now,const void*source,size_t bytes,const void*copy,int(*current)(void*),void*ctx,C1ActorMapCommand*mapCommand,int eye){
  if(cod1ActorLookOperation.busy){cod1ActorLookOperation.cancelled=1;return 0;}
  if(!entity||!source||!bytes||!copy||!current||now!=level.time||cod1ActorLookOperation.serial==UINT64_MAX||!ActorGoalBuffers(source,bytes,NULL,0,NULL,0)||ActorLookPrivate(source,bytes))return 0;
- memset(c,0,sizeof(*c));c->mapCommand=mapCommand;c->entity=*entity;c->source=source;c->bytes=bytes;c->copy=copy;c->now=now;c->epoch=cod1EntityEpoch;c->current=current;c->ctx=ctx;if(!ActorLookAllocation(c,&c->lease))return 0;
+ memset(c,0,sizeof(*c));c->mapCommand=mapCommand;c->entity=*entity;c->source=source;c->bytes=bytes;c->copy=copy;c->now=now;c->epoch=cod1EntityEpoch;c->current=current;c->ctx=ctx;
+ if(eye==2&&cod1GenericMapOwner.program)c->mapEye=2;
+ if(!ActorLookAllocation(c,&c->lease))return 0;
  if(eye&&cod1GenericMapOwner.program){
   if(mapCommand||eye<1||eye>5||bytes!=(eye==1?sizeof(GscSpatialNativeRequest):
        eye==2?sizeof(GscActorLookRequest):sizeof(GscEntityRef))||
