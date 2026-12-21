@@ -20,8 +20,11 @@ static int ActorRefEqual(const Ref*x,const Ref*y){return x->slot==y->slot&&x->ge
 static int ActorMapEnemyPlane(const int*active,unsigned hit,const Owner*contact){
  return *active&&hit==0&&contact->ref.slot==hit;
 }
+static int ActorMapPlayerPlane(unsigned hit,const Owner*contact){
+ return hit==0&&contact->ref.slot==hit&&contact->ref.generation==3;
+}
 #define G_Printf(...) ((void)0)
-static int publish(unsigned hit,unsigned ground,int aiming,int player,unsigned generation,int active){
+static int move_publish(unsigned hit,unsigned ground,int aiming,int player,unsigned generation,int active,int dying){
  struct { unsigned ground;struct { Owner hit; } contacts; } s={ground};
  struct { struct { int kind;Ref entity; } target; } c={0};
  struct { int integer; } g_debugMove={0};
@@ -32,6 +35,9 @@ static int publish(unsigned hit,unsigned ground,int aiming,int player,unsigned g
  return 1;
 fail:
  return 0;
+}
+static int publish(unsigned hit,unsigned ground,int aiming,int player,unsigned generation,int active){
+ return move_publish(hit,ground,aiming,player,generation,active,0);
 }
 static int may_write(unsigned hit,unsigned ground){return publish(hit,ground,0,0,0,0);}
 typedef struct {int entity, axis, sign, attempts, blocked;} Plane;
@@ -67,6 +73,13 @@ static void check(int entity,int axis,int sign,int blocked){
  assert(result==(entity!=2047));
  assert(may_write(hit,2046)==(entity>=2046));
  assert(may_write(hit,2047)==(entity>=2046));
+  /* Death root motion retains the slide against the player without
+   * an active target. Never admit a stale or unrelated contact. */
+  for(int ground=2046;ground<=2047;ground++){
+   assert(move_publish(hit,ground,0,0,3,0,1)==(entity==0||entity>=2046));
+   assert(move_publish(hit,ground,0,0,2,0,1)==(entity>=2046));
+  }
+  assert(!move_publish(hit,0,0,0,3,0,1));
  assert(!may_write(hit,2045));
  assert(!may_write(2048,2046));
  if(entity==2047){
@@ -92,7 +105,7 @@ int main(void){
  assert(!publish(1,2046,1,1,3,1)&&!publish(0,1,1,1,3,1));
  for(int i=0;i<=2047;i++)for(int a=0;a<2;a++)for(int s=-1;s<=1;s+=2)
  for(int b=0;b<=1;b++){check(i,a,s,b);count++;}
- printf("PASS %d slide results, distinct world and entity contacts\n",count);
+ printf("PASS %d slide results, combat and death player planes, stale generations\n",count);
  return 0;
 }
 """

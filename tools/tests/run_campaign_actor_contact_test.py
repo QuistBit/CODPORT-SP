@@ -1,4 +1,4 @@
-"""Verify falling hit ownership and the player plane carried between combat ticks."""
+"""Verify hit ownership and player contacts in combat and death movement."""
 import argparse
 from pathlib import Path
 import subprocess
@@ -57,6 +57,7 @@ static cod1ActorRecord_t*ActorDamageRecord(GscEntityRef r,uint64_t serial){
  return fault!=12&&ActorRefEqual(&r,&actor.entity)&&serial==actor.serial?cod1Actors:NULL;
 }
 static cod1SpatialActorKey_t ActorSpatialKey(const cod1ActorLease_t*l){return key;}
+@PLAYER@
 @PLANE@
 @SHOT@
 int main(void){
@@ -77,6 +78,13 @@ int main(void){
  a->combat.enemy.generation++;assert(!ActorMapEnemyPlane(a,0,&first));a->combat.enemy=first.ref;
  for(n=1;n<2048;n++)assert(!ActorMapEnemyPlane(a,n,&first));
  a->alive=0;assert(!ActorMapEnemyPlane(a,0,&first));
+ memset(&a->combat,0,sizeof(a->combat));
+ assert(!ActorMapEnemyPlane(a,0,&first)&&ActorMapPlayerPlane(0,&first));
+ for(fault=1;fault<=7;fault++)assert(!ActorMapPlayerPlane(0,&first));
+ fault=0;assert(!ActorMapPlayerPlane(0,NULL));
+ first.actorSerial=3;assert(!ActorMapPlayerPlane(0,&first));first.actorSerial=0;
+ first.ref.generation++;assert(!ActorMapPlayerPlane(0,&first));first.ref=player.entity;
+ for(n=1;n<2048;n++)assert(!ActorMapPlayerPlane(n,&first));
  g->used=1;g->runtime=4;g->lease=actor;
  key.slot=81;key.epoch=5;key.generation=1;key.lease=13;
  hit.actor=key;hit.topology=a->dobj.summary.topologySerial=7;
@@ -115,6 +123,7 @@ def main():
     args = parser.parse_args()
     code = CHECK
     for tag, unit, start in [
+        ("@PLAYER@", "path_step", "static int ActorMapPlayerPlane("),
         ("@PLANE@", "path_step", "static int ActorMapEnemyPlane("),
         ("@SHOT@", "bullet", "static cod1ActorRecord_t *ActorShotOwner("),
     ]:

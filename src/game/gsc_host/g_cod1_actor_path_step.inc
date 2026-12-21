@@ -39,17 +39,21 @@ typedef struct {
 } C1MapMovement;
 
 /* The first horizontal plane (+35c) belongs to the physics result.
- * An Actor moving with its animation can hit its current enemy. Retain
- * the bound player entity, plane, solved velocity and origin together.
+ * The player can also block the translation of a death animation.
+ * SET 6 has already cleared the enemy. Keep the resolved plane and
+ * the live player allocation without making a new combat assignment.
  * This is independent of the reciprocal client PM touch (+11d0). */
-static int ActorMapEnemyPlane(const cod1ActorRecord_t*a,unsigned hit,const C1ContactOwner*owner){
+static int ActorMapPlayerPlane(unsigned hit,const C1ContactOwner*owner){
  cod1ActorLease_t target;
- if(hit||!a->alive||!a->combat.active||!owner||owner->actorSerial||
-    !ActorRefEqual(&owner->ref,&a->combat.enemy)||owner->ref.slot!=hit||
+ if(hit||!owner||owner->actorSerial||owner->ref.slot!=hit||
     !ActorContactCurrent(hit,owner)||!SentientLeaseForEntity(&owner->ref,&target)||
     target.kind!=COD1_ACTOR_LEASE_PLAYER||!target.serial||!ActorLeaseValid(&target)||
     !ActorRefEqual(&target.entity,&owner->ref))return 0;
  return G_Cod1PlayerLifetimeOwnsSentient(&target.entity,target.serial);
+}
+static int ActorMapEnemyPlane(const cod1ActorRecord_t*a,unsigned hit,const C1ContactOwner*owner){
+ return a->alive&&a->combat.active&&owner&&
+    ActorRefEqual(&owner->ref,&a->combat.enemy)&&ActorMapPlayerPlane(hit,owner);
 }
 static int ActorMapMovementState(const cod1ActorRecord_t*a){
  return a->alive?ActorMapSelectedPath(a):
@@ -671,12 +675,15 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
  stage=6;
  if(s.ground!=2046&&s.ground!=2047)goto fail;
  if(hit!=2046&&hit!=2047){
-  if(!aiming||c.target.kind!=COD1_ACTOR_LEASE_PLAYER||
+  if(dying){
+   /* ActorMapMovementCurrent just validated the active death source. */
+   if(!ActorMapPlayerPlane(hit,&s.contacts.hit))goto fail;
+  }else if(!aiming||c.target.kind!=COD1_ACTOR_LEASE_PLAYER||
      !ActorRefEqual(&s.contacts.hit.ref,&c.target.entity)||
      !ActorMapEnemyPlane(a,hit,&s.contacts.hit))goto fail;
   if(g_debugMove.integer>1)
-   G_Printf("[map enemy contact] owner=%u tick=%d target=%u ground=%u source=%d\n",
-    l->entity.slot,q->now,hit,s.ground,m->currentSource);
+   G_Printf("[map %s contact] owner=%u tick=%d target=%u ground=%u source=%d\n",
+    dying?"death":"enemy",l->entity.slot,q->now,hit,s.ground,m->currentSource);
  }
  stage=9;
  if(!rootMotion&&!stopped&&(!ActorMapWallFinish(&wall,&c,&s,plan.path,replan)||
