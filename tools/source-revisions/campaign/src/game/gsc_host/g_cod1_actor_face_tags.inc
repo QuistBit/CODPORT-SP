@@ -47,6 +47,7 @@ typedef struct {
 static uint64_t ActorSourceTagRevision(uint64_t);
 static int ActorSightTagOwned(const C1FActorTagCall*,uint64_t*);
 static int ActorMapDropCurrent(void*);
+static int ActorMapCollisionCurrent(void*);
 static int ActorLookFence(void*);
 static int ActorMapDeathPoseLease(const GscEntityRef*,cod1ActorLease_t*);
 static int ActorMapPendingTagLease(const GscEntityRef*,cod1ActorLease_t*);
@@ -237,7 +238,8 @@ static C1FActorTagCall *ActorFaceTagAcquire(const GscEntityRef*actor,const char*
  c=calloc(1,sizeof(*c));if(!c)return NULL;c->serial=cod1FaceTagSerial;c->faceRevision=cod1FaceResources.revision;c->scriptedRevision=cod1ScriptedResources.revision;
  c->borrowed=actor;c->actor=*actor;c->name=name;strcpy(c->copiedName,name);c->now=now;c->current=current;c->context=context;c->poseRead=read;
  if(!(current==ActorMapDropCurrent?ActorClockLease(actor,&c->lease):
-      ActorGoalLease(actor,&c->lease)||(current==ActorLookFence&&
+      ActorGoalLease(actor,&c->lease)||((current==ActorLookFence||
+         (current==ActorMapCollisionCurrent&&!name[0]&&!read))&&
        (ActorMapDeathPoseLease(actor,&c->lease)||ActorMapPendingTagLease(actor,&c->lease))))||
     cod1Actors[c->lease.actorIndex].turretMount.mounted)goto done;
  c->scripted=ActorScriptedClockSelected(c->lease.actorIndex);

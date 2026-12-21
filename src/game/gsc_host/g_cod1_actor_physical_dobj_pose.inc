@@ -65,6 +65,15 @@ done:
     return accepted;
 }
 
+/* A query can still hit a linked Actor between damage and transfer.
+ * Only its current unmounted map pose is available in this interval.
+ * A retired allocation, another clock or a bare health value cannot
+ * supply the physical transforms. */
+static int ActorPhysicalLease(const GscEntityRef*actor,cod1ActorLease_t*lease){
+ if(ActorGoalLease(actor,lease))return 1;
+ return (ActorMapDeathPoseLease(actor,lease)||ActorMapPendingTagLease(actor,lease))&&
+        !cod1Actors[lease->actorIndex].turretMount.mounted&&ActorFaceClockSelected(lease->actorIndex);
+}
 int G_Cod1ActorPhysicalDObjPose(const cod1DObjPoseRequest_t *borrowed) {
     static const char noTag[] = "";
     C1PhysicalDObjPose call;
@@ -94,7 +103,7 @@ int G_Cod1ActorPhysicalDObjPose(const cod1DObjPoseRequest_t *borrowed) {
         call.request.gameTime != level.time || call.request.key.slot >= MAX_GENTITIES ||
         !ActorPhysicalPoseRequestCurrent(&call) ||
         !G_Cod1EntityCapture(g_entities+call.request.key.slot,&actor) ||
-        !ActorGoalLease(&actor,&lease))
+        !ActorPhysicalLease(&actor,&lease))
         return 0;
     key = ActorSpatialKey(&lease);
     if (memcmp(&key,&call.request.key,sizeof(key)))

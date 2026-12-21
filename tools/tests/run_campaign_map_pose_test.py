@@ -11,7 +11,7 @@ FIXTURE = r"""
 #include <stdio.h>
 #include <string.h>
 typedef struct {int epoch;} GscEntityRef;
-typedef struct {int index;} cod1ActorLease_t;
+typedef struct {union {int index,actorIndex;};} cod1ActorLease_t;
 typedef struct {int gameTime,topology,modelCount,boneCount;} cod1DObjPoseRequest_t;
 typedef struct {const cod1DObjPoseRequest_t*borrowed;cod1DObjPoseRequest_t request;} C1PhysicalDObjPose;
 typedef struct {int tick,partial,bank,record,identity;} C1MapEyeRead;
@@ -93,6 +93,22 @@ static int ActorFacePhysicalPose(C1MapCollisionRead*v,const GscEntityRef*actor){
  if(cod1GenericMapOwner.program||cod1GenericEpoch!=actor->epoch)return 0;
  published++;return 1;
 }
+static struct {struct {int mounted;}turretMount;} cod1Actors[12];
+static int mode,selected;
+static int ActorGoalLease(const GscEntityRef*a,cod1ActorLease_t*l){l->index=11;return mode==0;}
+static int ActorMapDeathPoseLease(const GscEntityRef*a,cod1ActorLease_t*l){l->index=11;return mode==1;}
+static int ActorMapPendingTagLease(const GscEntityRef*a,cod1ActorLease_t*l){l->index=11;return mode==2;}
+static int ActorFaceClockSelected(int i){assert(i==11);return selected;}
+/* live or dying */
+static void checkLifetime(void){
+ GscEntityRef actor={9};cod1ActorLease_t lease={0};
+ int mount;
+ for(mode=0;mode<4;mode++)for(selected=0;selected<=1;selected++)for(mount=0;mount<=1;mount++){
+  cod1Actors[11].turretMount.mounted=mount;
+  assert(ActorPhysicalLease(&actor,&lease)==(mode==0||(mode!=3&&selected&&!mount)));
+ }
+ puts("PASS physical lease live, pending death, selected death, stale or mounted");
+}
 /* provider */
 static void attempt(int fault,int change,int op,int expected){
  cod1DObjPoseRequest_t req={1500,104,4,113};
@@ -135,6 +151,7 @@ static void attempt(int fault,int change,int op,int expected){
  assert(published<=1&&(!expected||published==1)&&(op<=1||op>=19||!published));
 }
 int main(void){
+ checkLifetime();
  storage.current=ActorMapDropCurrent;storage.context=&storage;
  assert(!ActorMapLocalPoseOwned(&storage));
  storage.sourcePose=3;assert(ActorMapLocalPoseOwned(&storage));
@@ -163,6 +180,9 @@ def main():
     a = source.index("static int ActorMapPhysicalPose(")
     code = FIXTURE.replace("/* ownership */", source[source.index("typedef struct {"):source.index("/* This is a local server pose")])
     code = code.replace("/* provider */", source[a:source.index("\n}", a) + 2])
+    physical = (ROOT / "src/game/gsc_host/g_cod1_actor_physical_dobj_pose.inc").read_text(encoding="utf-8")
+    gate = physical.index("static int ActorPhysicalLease(")
+    code = code.replace("/* live or dying */", physical[gate:physical.index("\n}", gate) + 2])
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)
         (path / "work.c").write_text(code, encoding="utf-8")
