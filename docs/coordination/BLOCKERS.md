@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0708](../optimization/native-game-runtime/evidence/iteration-0706/README.md)** При подходе к аптечке после боя отказал контакт актёра 541 с предметом 246. Цепочка 100 и маяк не подтверждены.
+
 **[E0707](../optimization/native-game-runtime/evidence/iteration-0705/README.md)** В бункере на окончании реплики второго охранника отклонён setflaggedanimknobrestart в PlayFaceThread. Проверка цепочки 100 и установка маяка ещё впереди.
 
 **[E0706](../optimization/native-game-runtime/evidence/iteration-0704/README.md)** На выходе из бункера enemy_waves не находит цепочку 100. Не подтверждены обработка GetEye после удара, смена оружия после гранаты, перерасчёт у стены и сохранения.

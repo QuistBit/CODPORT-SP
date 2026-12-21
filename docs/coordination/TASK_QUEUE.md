@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0708](../optimization/native-game-runtime/evidence/iteration-0706/README.md)** Проверить время жизни подобранного предмета, выйти из бункера Pathfinder и проверить цепочку 100 и маяк.
+
 **[E0707](../optimization/native-game-runtime/evidence/iteration-0705/README.md)** Проверить фазу выдачи лицевой анимации между окончанием звука и шагом актёра. Повторить бой в Pathfinder и проверить выход к маяку.
 
 **[E0706](../optimization/native-game-runtime/evidence/iteration-0704/README.md)** Восстановить общий конструктор trigger_friendlychain, поля и привязку к узлам. Пройти start_wave и установить маяк обычным действием.
