@@ -467,6 +467,19 @@ static cod1NodeGoalSource_t Cod1PublishedNode(unsigned authored){
     value.receipt=cod1NodePublication;value.physical=physical;value.status=1;
     return value;
 }
+/* A post-init position has no authored node. Bind the graph itself, using
+ * the placement lifetime and the actor's current entity epoch. */
+uint64_t G_Cod1PositionGoalGraph(uint64_t epoch){
+ if(!epoch||epoch!=cod1NodeOwnerEpoch||!Cod1NodeAvailable()||
+    !cod1NodePublication||cod1NodePublication!=cod1GraphReceipt||
+    !cod1GraphPublished||cod1GraphBusy||cod1GraphCancelled||cod1GraphWorld||
+    cod1ChainRetiring||!cod1GraphTopologyRevision||!cod1GraphStaged||
+    !cod1GraphStaged->records||cod1GraphStaged->count!=(unsigned)cod1NodeCount||
+    !cod1GraphPrepared||!cod1GraphPrepared->records||
+    cod1GraphPrepared->count!=(unsigned)cod1NodeCount||
+    cod1GraphPrepared->registryEpoch!=cod1NodeEpoch||Cod1PlacedGraphCurrent()!=1)return 0;
+ return cod1NodePublication;
+}
 /* Sentients store a physical slot plus one. VM identities belong to the
  * authored catalog. Require the current publication and the inverse map. */
 GscNodeRef G_Cod1SentientNodeRef(uint64_t receipt,unsigned slot){

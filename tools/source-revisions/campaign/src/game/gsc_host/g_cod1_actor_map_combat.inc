@@ -295,7 +295,7 @@ static int ActorMapCoverAttempt(C1MapEngagement*c,const cod1ActorLease_t*target,
      !ActorClaimRead(c->owner,c->now,&held)||!C1AC14Valid(&held))return 0;
  }
  if(a->nativeThreatCount7c8>C1AC14_MAX||
-    !a->goalGraphReceipt||!a->goal.assigned||!C1AC14Position(enemy))return 0;
+    !a->goalGraphReceipt||(!a->goal.assigned&&!ActorMapRouteGoal(c->owner,a))||!C1AC14Position(enemy))return 0;
  if(!a->nativeThreatCount7c8){
   if(!search)return 1;
   if(!ActorMapCoverSearch(c))return 0;
@@ -610,7 +610,7 @@ static int ActorMapCombatStep(GscSession*s,uint64_t id,C1MapPathOperation*operat
  if(!ActorMapPathPlanning(operation)||!t->enemyKnown||!t->enemy.epoch||
     t->defaults.team!=1||a->turretMount.currentTop||a->critical.top||
     a->critical.command_count||a->mapPath.contact.serial||a->mapPath.timeout>now||
-    m->revision==UINT64_MAX||!a->goal.assigned||!a->goalGraphReceipt)goto fail;
+    m->revision==UINT64_MAX||!a->goalGraphReceipt||(!a->goal.assigned&&!ActorMapRouteGoal(l,a)))goto fail;
  if(!a->combat.active){
   cod1ActorActualState_t actual;
   cod1ActorCriticalState_t queue=ActorStateQueueKernel(a);

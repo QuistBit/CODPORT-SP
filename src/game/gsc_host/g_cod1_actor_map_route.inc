@@ -164,12 +164,54 @@ static int ActorMapChoosePath(const cod1ActorLease_t*l,cod1ActorRecord_t*a,int n
      a->mapPath.source,gait.category,gait.cell0120);
  return 1;
 }
+extern uint64_t G_Cod1PositionGoalGraph(uint64_t);
+/* 4D84C stores a position and facing even when setgoalnode never ran.
+ * Keep node.assigned clear. The revision distinguishes a live position
+ * from empty storage and lets a later script node supersede it. */
+static int ActorMapPositionFields(const cod1ActorRecord_t*a,const cod1SentientRecord_t*s){
+ const GscNodeRef*node=&a->goal.node;
+ const GscEntityRef*entity=&s->rawGoal.entityGoal;
+ return a->positionPostinit&&a->targetAttempted&&(a->placedTargetApplied!=a->dynamicTargetApplied)&&
+  !a->stationaryGoal&&!a->goal.assigned&&!a->goal.changed&&
+  !node->epoch&&!node->index&&!node->generation&&
+  !entity->epoch&&!entity->slot&&!entity->generation&&!s->rawGoal.node004c&&
+  C1MMP14_Vec(s->rawGoal.position)&&isfinite(s->defaults.cell0020)&&
+  isfinite(s->defaults.goalradius)&&s->defaults.goalradius>=0;
+}
+static int ActorMapPositionBound(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
+ return a->goal.assignment==1&&a->goalGraphReceipt&&
+   ActorMapPositionFields(a,cod1Sentients+l->sentientIndex)&&
+   ActorMapRawGoalCurrent(l,a->goal.position)&&
+   G_Cod1PositionGoalGraph(l->entity.epoch)==a->goalGraphReceipt;
+}
+static int ActorMapBindPosition(const cod1ActorLease_t*l,cod1ActorRecord_t*a,
+ const GscActorControllerPrefixRun*run,uint64_t frame){
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ const cod1SentientRecord_t*t=cod1Sentients+l->sentientIndex;
+ uint64_t receipt;
+ if(!run||!ActorLeaseValid(l)||!ActorMapFaceBound(l->actorIndex)||!a->alive||
+    !m->entered||!m->resumed4||m->invalid||m->force250||m->currentSource!=4||
+    !m->selectionSerial||m->selectionSerial!=run->selection_serial||m->actorSerial!=l->serial||
+    !m->lastSelectionFrame||m->lastSelectionFrame>=frame||!ActorControllerUnrouted(a)||
+    !ActorMapOrdinaryStack(a)||a->motion.busy||a->motion.model||a->combat.active||
+    cod1NormalRecords[l->actorIndex]||cod1MapTrees.projection[l->actorIndex].queued.selection||
+    a->mapPath.releasedFrame!=frame||a->mapPath.releasedSelection!=m->selectionSerial||
+    !a->mapPath.releasedLeaf||!a->mapPath.releasedSerial||!a->mapPath.releasedSlot||
+    a->mapPath.releasedTree!=cod1FaceFrames[l->actorIndex].identity||
+    a->mapPath.frame||a->mapPath.goal||a->goal.assignment||a->goalGraphReceipt||a->pathGraphReceipt||
+    a->pathPlanning||cod1ActorGoalBusy||!ActorMapPositionFields(a,t)||
+    !(receipt=G_Cod1PositionGoalGraph(l->entity.epoch)))return 0;
+ memcpy(a->goal.position,t->rawGoal.position,12);
+ a->goal.assignment=1;a->goalGraphReceipt=receipt;
+ return 1;
+}
 /* Only the setgoalnode writer may recheck its old target with the edit
  * active. Ordinary readers still require an idle goal host. */
 static int ActorMapStoredGoal(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
  const cod1ActorGoalSnapshot_t*g=&a->goal;
  cod1NodeGoalSource_t node;
- if(!g->assigned||!g->assignment||!a->goalGraphReceipt||
+ if(!g->assigned)return ActorMapPositionBound(l,a);
+ if(!g->assignment||!a->goalGraphReceipt||
     !ActorMapRawGoalCurrent(l,g->position))return 0;
  node=G_Cod1NodePathGoalSource(&g->node);
  return node.status==1&&node.receipt==a->goalGraphReceipt&&!memcmp(node.position,g->position,12)&&
@@ -237,7 +279,8 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
  if(!ActorLeaseValid(l)||i>=COD1_ACTOR_CAPACITY||l->kind!=COD1_ACTOR_LEASE_ACTOR||
     (run&&(!ActorRefEqual(&l->entity,&run->entity)||run->actor_serial!=l->serial)))return 0;
  a=cod1Actors+i;t=cod1Sentients+l->sentientIndex;m=&a->scriptedController;
- if(!a->goal.assigned)return run!=NULL;
+ if(!a->goal.assigned&&!a->goal.assignment&&
+    !ActorMapBindPosition(l,a,run,q->generation))return 0;
  selection=m->selectionSerial;oldSource=m->currentSource;
  if(!run&&a->alive){
   C1MapGoalOwner owner={0};

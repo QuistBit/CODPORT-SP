@@ -145,7 +145,7 @@ static int StancePathMask(R243StanceGameFrame*f){
   * With neither path nor claimed node only Actor+234 restricts stance.
   * The standing-node cache (+44) must not supply a cover mask here. */
  if((a->combat.active?ActorMapSelectedPath(a):ActorMapStopped(a))&&!a->motion.active&&!a->motion.busy&&
-    a->goal.assigned&&ActorMapRouteGoal(&f->lease,a)){
+    a->goal.assignment&&ActorMapRouteGoal(&f->lease,a)){
   const int engaged=a->combat.active;
   const uint64_t assignment=a->goal.assignment,graph=a->goalGraphReceipt;
   if(!StanceCurrent(f)||!(a->combat.active?ActorMapSelectedPath(a):ActorMapStopped(a))||a->motion.active||a->motion.busy||

@@ -921,7 +921,9 @@ static int ActorControllerNormalUpdate(void*u,const GscActorControllerRequest*in
  cb.context=o;cb.invoke=ActorControllerStateCallback;
  if(!Cod1ActorStateConsume(&actual,&queue,o->now,&cb)||actual.top||actual.stack[0]!=4)goto done;
  ActorControllerActualCommit(a,&actual);ActorStateQueueCommit(a,&queue);
- if(o->map.bank.program&&a->goal.assigned){
+ /* Release belongs to the completed scripted record, independent of
+  * whether a script replaced the sentient position with a node. */
+ if(o->map.bank.program){
   const C1NormalRecord*p=&o->recordBefore;
   if(o->recordPointerBefore||!p->endOrdinal||!p->endRegistration||p->endFrame==UINT64_MAX||
      p->endFrame+1!=input->frame_generation||p->endSelection!=m->selectionSerial||

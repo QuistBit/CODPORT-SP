@@ -20,7 +20,7 @@ static int ActorMapCombatReturnSame(const C1MapPathOperation*c,const cod1ActorLe
    m->selectionSerial&&m->lastSelectionFrame&&m->lastSelectionFrame<c->frame.request.generation&&
    m->resumed4&&m->currentSource==4&&!m->force250&&
    a->combat.active&&a->turretMount.currentStack[0]==2&&!a->turretMount.currentTop&&
-   !a->mapPath.frame&&!a->mapPath.goal&&a->goal.assigned&&
+   !a->mapPath.frame&&!a->mapPath.goal&&a->goal.assignment&&
    ActorControllerUnrouted(a)&&ActorMapRouteGoal(l,a);
 }
 static int ActorMapPathSightSame(const C1MapPathOperation*c){
@@ -39,7 +39,7 @@ static int ActorMapPathSightSame(const C1MapPathOperation*c){
     a->scriptedAux.link!=FRESH_LINK_UNATTACHED)return 0;
  if(c->returned)return ActorMapCombatReturnSame(c,l,a);
  return a->mapPath.frame&&a->mapPath.frame<c->frame.request.generation&&
-   a->mapPath.goal&&a->mapPath.goal<=a->goal.assignment&&a->goal.assigned&&
+   a->mapPath.goal&&a->mapPath.goal<=a->goal.assignment&&(a->goal.assigned||ActorMapRouteGoal(l,a))&&
    m->lastSelectionFrame==a->mapPath.frame&&m->currentSource==a->mapPath.source&&
    GscMapOrdinarySource(m->currentSource)&&m->selectionSerial&&m->nativeClass268==a->mapPath.kind&&
    !m->resumed4;

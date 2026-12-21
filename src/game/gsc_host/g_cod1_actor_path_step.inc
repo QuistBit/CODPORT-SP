@@ -53,7 +53,8 @@ static int ActorMapMovementCurrent(void*ctx){
  C1ActorReserveFields f={0};
  if(!ActorMapPublishCurrent(c->owner)||!ActorLeaseValid(l)||memcmp(l,&r->lease,sizeof(*l))||
     !g_entities[l->entity.slot].r.linked||a->motion.active||a->pathPlanning||
-    m->selectionSerial!=c->selection||!a->goal.assigned||a->goal.assignment!=c->goal||
+    m->selectionSerial!=c->selection||!c->goal||a->goal.assignment!=c->goal||
+    (!a->goal.assigned&&!ActorMapRouteGoal(l,a))||
     a->mapPath.goal!=c->goal||m->lastSelectionFrame!=a->mapPath.frame||
     m->currentSource!=a->mapPath.source||a->pathGraphReceipt!=c->pathGraph||a->goalGraphReceipt!=c->graph||
     !ActorMapMovementState(a)||
