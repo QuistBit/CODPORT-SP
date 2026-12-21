@@ -13,13 +13,27 @@ CHECK = r"""
 #include <math.h>
 #include <string.h>
 #include "bg_cod1_actor_slide.h"
-static int may_write(unsigned hit,unsigned ground){
- struct { unsigned ground; } s={ground};
+enum { COD1_ACTOR_LEASE_PLAYER=1 };
+typedef struct { unsigned slot,generation; } Ref;
+typedef struct { Ref ref; } Owner;
+static int ActorRefEqual(const Ref*x,const Ref*y){return x->slot==y->slot&&x->generation==y->generation;}
+static int ActorMapEnemyPlane(const int*active,unsigned hit,const Owner*contact){
+ return *active&&hit==0&&contact->ref.slot==hit;
+}
+#define G_Printf(...) ((void)0)
+static int publish(unsigned hit,unsigned ground,int aiming,int player,unsigned generation,int active){
+ struct { unsigned ground;struct { Owner hit; } contacts; } s={ground};
+ struct { struct { int kind;Ref entity; } target; } c={0};
+ struct { int integer; } g_debugMove={0};
+ const int *a=&active;
+ s.contacts.hit.ref.slot=hit;s.contacts.hit.ref.generation=generation;
+ c.target.entity.generation=3;c.target.kind=player?COD1_ACTOR_LEASE_PLAYER:0;
  /* map contact gate */
  return 1;
 fail:
  return 0;
 }
+static int may_write(unsigned hit,unsigned ground){return publish(hit,ground,0,0,0,0);}
 typedef struct {int entity, axis, sign, attempts, blocked;} Plane;
 static int plane(void *ctx,const float*a,const float*b,const float*lo,const float*hi,
                  int pass,uint32_t mask,C1APTrace*t){
@@ -72,6 +86,10 @@ static void check(int entity,int axis,int sign,int blocked){
 }
 int main(void){
  int count=0;
+ assert(publish(0,2046,1,1,3,1)&&publish(0,2047,1,1,3,1));
+ assert(!publish(0,2046,0,1,3,1)&&!publish(0,2046,1,0,3,1));
+ assert(!publish(0,2046,1,1,2,1)&&!publish(0,2046,1,1,3,0));
+ assert(!publish(1,2046,1,1,3,1)&&!publish(0,1,1,1,3,1));
  for(int i=0;i<=2047;i++)for(int a=0;a<2;a++)for(int s=-1;s<=1;s+=2)
  for(int b=0;b<=1;b++){check(i,a,s,b);count++;}
  printf("PASS %d slide results, distinct world and entity contacts\n",count);

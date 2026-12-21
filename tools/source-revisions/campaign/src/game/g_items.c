@@ -1313,12 +1313,16 @@ void Touch_Item( gentity_t *ent, gentity_t *other, trace_t *trace ) {
 	}
 
 #if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
-    GscEntityRef placedWeapon;
-    int retirePlaced = respawn == RESPAWN_SP && ent->s.eType == ET_ITEM &&
-        ent->item && ent->item->giType == IT_WEAPON && CW_WeaponDef(ent->item->giTag) &&
+    /* GAME 1B845 retires a completed one-shot pickup. An invisible,
+     * relinked kit would still overlap actor queries with stale contents. */
+    GscEntityRef placedItem;
+    int retirePlaced = respawn == RESPAWN_SP && ent->s.eType == ET_ITEM && ent->item &&
         !(ent->flags & FL_DROPPED_ITEM) && !ent->wait && !ent->targetname && !ent->target &&
         G_Cod1MapEntities() && G_Cod1GscTestCarbineActive() &&
-        G_Cod1EntityCapture(ent, &placedWeapon);
+        ((ent->item->giType == IT_WEAPON && CW_WeaponDef(ent->item->giTag)) ||
+         (g_gametype.integer == GT_SINGLE_PLAYER && G_Cod1NativeHealthItem(ent->item) &&
+          !ent->random && other->client->ps.stats[STAT_HEALTH] > healthBefore)) &&
+        G_Cod1EntityCapture(ent, &placedItem);
 #endif
 	// fire item targets
 	G_UseTargets( ent, other );
@@ -1329,10 +1333,9 @@ void Touch_Item( gentity_t *ent, gentity_t *other, trace_t *trace ) {
 #endif
 
 #if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
-    /* The retail SP pickup result -1 retires the picked allocation. Script
-     * precacheItem authorizes a future spawn, independent of this pickup. */
+    /* Targets can remove the allocation or reuse its slot. */
     if (retirePlaced) {
-        if (G_Cod1EntitySameAllocation(&placedWeapon)) G_FreeEntity(ent);
+        if (G_Cod1EntitySameAllocation(&placedItem)) G_FreeEntity(ent);
         return;
     }
     if (G_Cod1GscTestCarbineActive() && ent->item && ent->item->giType==IT_WEAPON &&
