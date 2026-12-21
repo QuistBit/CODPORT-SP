@@ -1,5 +1,7 @@
 # История интеграции
 
+**[E0707](../optimization/native-game-runtime/evidence/iteration-0705/README.md)** Пули игрока активируют объём у стола. Подтверждены смена шахматной анимации на fight, выход охранника в бой и поражение игрока гранатой.
+
 **[E0706](../optimization/native-game-runtime/evidence/iteration-0704/README.md)** В прямом запуске Pathfinder игрок убил часового и обоих охранников, пережил взрыв, взял аптечку и активировал start_wave. Оригинальный enemy_waves не нашёл trigger_friendlychain по script_chain.
 
 **[E0705](../optimization/native-game-runtime/evidence/iteration-0703/README.md)** В бункере сценарный охранник погиб за шахматами. Второй остался в бою и в route192 тоже получил смертельное попадание. Разбор его анимации прерван в phase6.

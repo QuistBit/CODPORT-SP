@@ -4,6 +4,14 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0705 · [E0707](native-game-runtime/evidence/iteration-0705/README.md)
+
+Пули игрока активируют объём у стола. Подтверждены смена шахматной анимации на fight, выход охранника в бой и поражение игрока гранатой. Оценки сохранены.
+
+Затронуты в технической работе — [Actor · создание, привязка и INIT](ENGINE_SYSTEMS_READINESS.md#s-actor), [Триггеры, области и активация](ENGINE_SYSTEMS_READINESS.md#s-trigger), [NPC AI · Think и порядок обработки](ENGINE_SYSTEMS_READINESS.md#s-think), [Сценарная анимация · animscripted и MAIN](ENGINE_SYSTEMS_READINESS.md#s-scripted), [GSC VM · задачи и кадры вызова](ENGINE_SYSTEMS_READINESS.md#s-vm), [GSC · R237, ожидания и продолжение кадра](ENGINE_SYSTEMS_READINESS.md#s-scheduler), [XAnim · банк, дерево и часы](ENGINE_SYSTEMS_READINESS.md#s-xanim), [GAME · сущности и жизненный цикл уровня](ENGINE_SYSTEMS_READINESS.md#s-game), [CGAME · кадр и построение сцены](ENGINE_SYSTEMS_READINESS.md#s-cgame), [GAME, CGAME, UI · ABI и syscalls](ENGINE_SYSTEMS_READINESS.md#s-abi).
+
+Критерии и оценки не изменились.
+
 ## 0704 · [E0706](native-game-runtime/evidence/iteration-0704/README.md)
 
 В прямом запуске Pathfinder игрок убил часового и обоих охранников, пережил взрыв, взял аптечку и активировал start_wave. Оригинальный enemy_waves не нашёл trigger_friendlychain по script_chain. Оценки сохранены.
