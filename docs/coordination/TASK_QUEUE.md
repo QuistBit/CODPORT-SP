@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0705](../optimization/native-game-runtime/evidence/iteration-0703/README.md)** Разобрать отказ phase6 при смерти второго стрелка и реализовать удар по клиенту из оригинального animscripts/melee. Продолжить к маяку.
+
 **[E0704](../optimization/native-game-runtime/evidence/iteration-0702/README.md)** Связать штатный выход из сценарной анимации с состоянием смерти и пройти бункер в Pathfinder с обычным вводом.
 
 **[E0703](../optimization/native-game-runtime/evidence/iteration-0701/README.md)** Интегрировать запрос к союзнику в GAME и CGAME, проверить GSC на реальной сцене и продолжить обход соседа на маршруте 536.

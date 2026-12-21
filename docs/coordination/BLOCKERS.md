@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0705](../optimization/native-game-runtime/evidence/iteration-0703/README.md)** Смерть второго стрелка после броска, удар по игроку, смерть от гранаты, маяк, сохранения.
+
 **[E0704](../optimization/native-game-runtime/evidence/iteration-0702/README.md)** Смерть во время сценарной сцены, продолжение боя у маяка, смерть игрока от гранаты, перенос тела и сохранения.
 
 **[E0703](../optimization/native-game-runtime/evidence/iteration-0701/README.md)** Обход соседа у бункера, чтение последней позы при смерти, запрос уступить позицию, перенос тела, боль и сохранения.
