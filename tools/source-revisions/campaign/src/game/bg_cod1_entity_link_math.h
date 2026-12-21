@@ -62,6 +62,20 @@ static int C1EL_Bind(const float *parent,int explicitOffsets,
     return 1;
 }
 
+/* GAME 13590. The script pose is authored in the world at the time
+ * the animation begins. Carry it by the parent's change since then.
+ * The bind inverse stays fixed. Only the local pose follows 45280. */
+static int C1EL_Record(const float reference[12],const float parent[12],
+                       float origin[3],float angles[3],float local[12]){
+    float source[12],carry[12],world[12],current[3],edge[12];
+    if(!C1EL_Frame(origin,angles,source)||
+       !C1EL_Multiply(reference,parent,carry)||
+       !C1EL_Multiply(source,carry,world)||!C1EL_Angles(world,current)||
+       !C1EL_Bind(parent,0,world+9,current,edge,NULL))return 0;
+    memcpy(origin,world+9,12);memcpy(angles,current,12);memcpy(local,edge,sizeof(edge));
+    return 1;
+}
+
 /* Consume a single sampled world transform. Neither the child angles nor
  * the cursor of the parent animation are owned by the player view update. */
 typedef struct {
