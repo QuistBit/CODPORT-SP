@@ -46,20 +46,29 @@ static int GscVehicleWheelTags(GscVehicleMethodLease*l){
 }
 /* Every read comes from the current allocation, including after an
  * ordinary vehicle deletion followed by reuse of the previous slot. */
-int G_Cod1VehicleScriptTree(const GscEntityRef *ref,GscTreeModel *out){
+int G_Cod1VehicleScriptSnapshot(const GscEntityRef *ref,GscTreeModel *out,float *speed){
     GscTreeModel value={0};
     GscVehicleRow *r;
     if (!ref || !out || !gscVehicleBankEpoch || gscVehicleBusy ||
         ref->epoch!=gscVehicleBankEpoch || GscVehiclePrivate(out,sizeof(*out)) ||
         C1V14_Overlap(ref,sizeof(*ref),out,sizeof(*out))) return 0;
+    if (speed && (GscVehiclePrivate(speed,sizeof(*speed)) ||
+                  C1V14_Overlap(ref,sizeof(*ref),speed,sizeof(*speed)) ||
+                  C1V14_Overlap(out,sizeof(*out),speed,sizeof(*speed)))) return 0;
     r=GscVehicleFind(ref);
     if (!r || r->deleteAttempted || !GscVehicleCommitted(r,ref,r->serial) ||
         !GscVehiclePrepared(r)) return 0;
+    if (speed && !isfinite(r->currentSpeed)) return 0;
     value.key=GscVehicleKey(r);
     value.topology=r->topology.topologySerial;
     value.revision=r->treeRevision;
+    /* The field uses game units per second. Only getSpeedMPH converts it. */
+    if (speed) *speed=r->currentSpeed;
     *out=value;
     return 1;
+}
+int G_Cod1VehicleScriptTree(const GscEntityRef *ref,GscTreeModel *out){
+    return G_Cod1VehicleScriptSnapshot(ref,out,NULL);
 }
 static int GscVehicleDObjTag(const GscVehicleRow *r,const char *name,int index,
                             cod1ScriptTagResult_t *out){

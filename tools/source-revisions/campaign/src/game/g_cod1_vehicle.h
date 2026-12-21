@@ -1,6 +1,7 @@
 #ifndef G_COD1_VEHICLE_H
 #define G_COD1_VEHICLE_H
 #include "g_cod1_entity_host.h"
+int G_Cod1VehicleScriptSnapshot(const GscEntityRef *,GscTreeModel *,float *);
 int G_Cod1VehicleScriptTree(const GscEntityRef *,GscTreeModel *);
 int G_Cod1VehicleScriptTag(const GscEntityRef *,const GscTreeModel *,const char *,int,cod1ScriptTagResult_t *);
 int G_Cod1VehicleMapCleanup(void);
