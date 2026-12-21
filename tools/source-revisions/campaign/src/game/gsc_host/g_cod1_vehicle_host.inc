@@ -1,6 +1,4 @@
-/* Original constructor, selected C47/no turret/no clip-model branch.
- * Pending owner records are independent of actor/sentient/script_model pools.
- * VM selection remains off until the complete GAME path is qualified. */
+/* Native GAME vehicle constructor shared by map and runtime owners. */
 #include "../g_cod1_vehicle.h"
 #include <limits.h>
 #include "../bg_cod1_vehicle_resources14.h"
@@ -10,11 +8,23 @@
 extern int G_Cod1ScriptModelResolve(const char*,const char**);
 typedef struct {
  int present,committed,broken,freeing,dobj,modelIndex,deleteAttempted;uint64_t serial,program,treeRevision;
+ cod1PlaySpace_t treeSpace;
+ int wheelIndex[6];
  unsigned mode;cod1VehiclePathLease_t pathLease;int firstThink,nextThink;float currentSpeed;
  float childOrigin[2][3],childAngles[2][3];int childLinked[2];
  GscEntityRef owner,children[2],target;C1V14Record record;cod1DObjSummary_t topology;
  char model[128],targetname[128];
 } GscVehicleRow;
+/* BSP owners are allocated in the map's original entity order. Model
+ * registration, sound children and DObjs require the prepared program
+ * and the vehicle bank, which are bound before dispatching map main. */
+typedef struct {
+    GscEntityRef owner;
+    GscVehicleSpawnRequest request;
+    uint64_t session;
+} GscPlacedVehicle;
+static GscPlacedVehicle gscPlacedVehicles[C1V14_CAPACITY];
+static unsigned gscPlacedVehicleCount;
 static GscVehicleRow gscVehicles[32];
 static C1V14PathNode gscVehicleGraph[GSC_VEHICLE_NODE_CAPACITY];
 static C1VR14Bank gscVehicleBank,gscVehicleScratch;
@@ -109,9 +119,9 @@ static int GscVehicleBody(GscVehicleRow*r){const gentity_t*e;
   e->s.eType==ET_GENERAL&&e->s.density==COD1_VEHICLE_NET_MARKER&&e->s.modelindex==r->modelIndex&&e->model&&!strcmp(e->model,r->model)&&
   e->targetname&&!strcmp(e->targetname,r->targetname)&&!e->touch&&!e->use;
 }
-static int GscVehiclePreparedAtHealth(GscVehicleRow*r,int health){gentity_t*e;int i;
+static int GscVehiclePreparedHull(GscVehicleRow*r,int health,int contents){gentity_t*e;int i;
  if(!GscVehicleBody(r)||!r->dobj||!r->topology.topologySerial)return 0;e=g_entities+r->owner.slot;
- if(!e->r.linked||(e->r.svFlags&SVF_NOCLIENT)||e->s.pos.trType!=TR_INTERPOLATE||e->s.apos.trType!=TR_INTERPOLATE||e->r.contents!=0x2080||e->clipmask!=0x810211||!e->takedamage||e->health!=health||
+ if(!e->r.linked||(e->r.svFlags&SVF_NOCLIENT)||e->s.pos.trType!=TR_INTERPOLATE||e->s.apos.trType!=TR_INTERPOLATE||e->r.contents!=contents||e->clipmask!=0x810211||!e->takedamage||e->health!=health||
   memcmp(e->r.currentOrigin,r->record.origin,12)||memcmp(e->r.currentAngles,r->record.angles,12)||
   memcmp(e->r.mins,r->topology.firstModelBounds.mins,12)||memcmp(e->r.maxs,r->topology.firstModelBounds.maxs,12))return 0;
  if(r->target.epoch){
@@ -124,9 +134,47 @@ static int GscVehiclePreparedAtHealth(GscVehicleRow*r,int health){gentity_t*e;in
  }
  return 1;
 }
-static int GscVehiclePrepared(GscVehicleRow*r){return GscVehiclePreparedAtHealth(r,0);}
+static int GscVehiclePreparedAtHealth(GscVehicleRow*r,int health){
+ return GscVehiclePreparedHull(r,health,0x2080);
+}
+static int GscVehicleHealth(const GscVehicleRow*r){
+ return r && r->present && G_Cod1EntitySameAllocation(&r->owner) ? g_entities[r->owner.slot].health : 0;
+}
+static int GscVehiclePrepared(GscVehicleRow*r){return GscVehiclePreparedAtHealth(r,GscVehicleHealth(r));}
 static int GscVehicleCommitted(const GscVehicleRow*r,const GscEntityRef*ref,uint64_t serial){
  return r&&r->present&&r->committed&&!r->freeing&&r->serial==serial&&GscVehicleRef(&r->owner,ref);
+}
+/* Native GAME 3AB4A sets flag 0x1000. This permits the node-placement
+ * bracket to mask the hull. It does not by itself disconnect a link.
+ * A sound child is a distinct, nonsolid allocation of that same owner. */
+int G_Cod1VehiclePathState(const GscEntityRef *ref,int masked) {
+    GscVehicleRow *r;
+    if (!ref || !G_Cod1EntitySameAllocation(ref)) return 0;
+    r=GscVehicleFind(ref);
+    if (r) {
+        if (!GscVehicleCommitted(r,ref,r->serial) ||
+            !GscVehiclePreparedHull(r,GscVehicleHealth(r),masked?0:0x2080)) return 0;
+        return 1;
+    }
+    if (masked) return 0;
+    for (unsigned i=0;i<C1V14_CAPACITY;i++) {
+        r=gscVehicles+i;
+        if (!r->present || !r->committed || r->freeing || r->broken) continue;
+        for (unsigned j=0;j<2;j++) {
+            const gentity_t *child;
+            if (!GscVehicleRef(ref,r->children+j)) continue;
+            child=g_entities+ref->slot;
+            return GscVehicleBody(r) && r->record.soundEntities[j]==(int)ref->slot &&
+                child->classname && !strcmp(child->classname,"sound_blend") &&
+                !child->client && !child->aiCharacter && !child->r.contents && !child->r.bmodel &&
+                !child->touch && !child->use && !child->takedamage && !child->s.modelindex &&
+                child->s.eType==ET_GENERAL && (child->r.svFlags&SVF_NOCLIENT) &&
+                child->r.linked==r->childLinked[j] &&
+                !memcmp(child->r.currentOrigin,r->childOrigin[j],12) &&
+                !memcmp(child->r.currentAngles,r->childAngles[j],12) ? 2 : 0;
+        }
+    }
+    return 0;
 }
 int G_Cod1VehicleThreadCurrent(const GscEntityRef*ref,uint64_t serial){GscVehicleRow*r=GscVehicleFind(ref);
  if(!GscVehicleCommitted(r,ref,serial))return ref&&GscVehicleNotifyOwner(ref,serial);
@@ -182,6 +230,7 @@ int G_Cod1VehicleBeforeFree(const GscEntityRef*ref){GscVehicleRow*r;
  return GscVehicleReleaseBody(ref);}
 int G_Cod1VehicleMapCleanup(void){int i,ok=1;
  if(gscVehicleBusy){gscVehicleCancelled=1;return 0;}
+ gscPlacedVehicleCount=0;
  for(i=0;i<32;i++)if(gscVehicles[i].present&&!GscVehicleDestroy(gscVehicles+i,1))ok=0;
  if(!GscVehicleReleaseMapBodies())ok=0;
  if(ok){memset(&gscVehicleBank,0,sizeof(gscVehicleBank));memset(&gscVehicleScratch,0,sizeof(gscVehicleScratch));gscVehicleBankEpoch=0;}return ok;
@@ -194,22 +243,29 @@ static int GscVehicleCreateEntity(GscEntityRef*out){gentity_t*e;
  if(level.num_entities<MAX_CLIENTS||level.num_entities>ENTITYNUM_MAX_NORMAL||(level.num_entities==ENTITYNUM_MAX_NORMAL&&!G_EntitiesFree()))return 0;
  e=G_Spawn();return G_Cod1EntityCapture(e,out);
 }
-static int GscVehiclePrepare(void*u,const GscVehicleSpawnRequest*input,GscVehicleSpawnTicket*out,char*error,size_t cap,int(*current)(void*),void*context){
+static int GscVehicleConstruct(const GscEntityRef*placed,const GscVehicleSpawnRequest*input,GscVehicleSpawnTicket*out,char*error,size_t cap,int(*current)(void*),void*context){
  GscVehicleLease lease;GscVehicleRow*r=NULL;GscEntityRef mainRef;gentity_t*e;const C1V14Definition*d;const char*modelPath=NULL;
- cod1DObjBuild_t build;cod1DObjSummary_t topology;int i,index=-1,modelIndex,children[2]={2047,2047},ok=0;(void)u;
+ cod1DObjBuild_t build;cod1DObjSummary_t topology;int i,index=-1,modelIndex,children[2]={2047,2047},ok=0;
  if(gscVehicleBusy){gscVehicleCancelled=1;return 0;}
  if(!input||!out||!current||(cap&&!error)||GscVehiclePrivate(input,sizeof(*input))||GscVehiclePrivate(out,sizeof(*out))||GscVehiclePrivate(error,cap)||C1V14_Overlap(input,sizeof(*input),out,sizeof(*out))||C1V14_Overlap(input,sizeof(*input),error,cap)||C1V14_Overlap(out,sizeof(*out),error,cap)||!input->program||!memchr(input->model,0,128)||!memchr(input->targetname,0,128)||!memchr(input->definition,0,128))return 0;
  if(!gscVehicleBankEpoch||gscVehicleBankEpoch!=G_Cod1EntityMapEpoch()||gscVehicleSerial==UINT64_MAX)return 0;
- /* Only the independently qualified definition branch. Other vehicles keep
-  * an explicit boundary until their wheel/turret/clip contracts are ready. */
  for(i=0;i<(int)gscVehicleBank.count;i++)if(C1V14_Equal(input->definition,gscVehicleBank.definitions[i].name)){index=i;break;}
  if(index<0)return 0;d=gscVehicleBank.definitions+index;
- if(d->type!=2||!C1V14_Equal(d->name,"C47")||d->turretWeapon[0]||strcmp(input->model,"xmodel/c47"))return 0;
+ if(d->turretWeapon[0] || !(d->type==0 ||
+     (d->type==2 && C1V14_Equal(d->name,"C47") && !strcmp(input->model,"xmodel/c47"))))return 0;
  for(i=0;i<3;i++)if(!isfinite(input->origin[i])||!isfinite(input->angles[i]))return 0;
  for(i=0;i<32;i++)if(!gscVehicles[i].present){r=gscVehicles+i;break;}if(!r)return 0;
  memset(&lease,0,sizeof(lease));lease.request=*input;lease.borrowed=input;lease.epoch=G_Cod1EntityMapEpoch();lease.time=level.time;lease.current=current;lease.context=context;
  gscVehicleBusy=1;gscVehicleCancelled=0;
- if(!GscVehicleCurrent(&lease)||!GscVehicleCreateEntity(&mainRef))goto done;
+ if(!GscVehicleCurrent(&lease))goto done;
+ if(placed){
+  mainRef=*placed;
+  if(!G_Cod1EntitySameAllocation(&mainRef)||GscVehicleFind(&mainRef))goto done;
+  e=g_entities+mainRef.slot;
+  if(!e->classname||strcmp(e->classname,"script_vehicle")||!e->model||strcmp(e->model,input->model)||
+     strcmp(e->targetname?e->targetname:"",input->targetname)||e->r.linked||e->r.bmodel||
+     memcmp(e->s.origin,input->origin,12)||memcmp(e->s.angles,input->angles,12))goto done;
+ }else if(!GscVehicleCreateEntity(&mainRef))goto done;
  /* Keep a cancellation receipt even if the caller expired in G_Spawn. The
   * receipt is for the captured allocation only, never a new map's slot. */
  if(mainRef.epoch!=lease.epoch||!G_Cod1EntitySameAllocation(&mainRef))goto done;
@@ -217,7 +273,8 @@ static int GscVehiclePrepare(void*u,const GscVehicleSpawnRequest*input,GscVehicl
  memset(out,0,sizeof(*out));out->operation=r->serial;out->program=r->program;out->entity=mainRef;
  if(!GscVehicleCurrent(&lease))goto done;e=g_entities+mainRef.slot;
  strcpy(r->model,lease.request.model);strcpy(r->targetname,lease.request.targetname);
- e->classname=G_NewString("script_vehicle");e->targetname=G_NewString(r->targetname);
+ if(!placed)e->classname=G_NewString("script_vehicle");
+ if(!e->targetname)e->targetname=G_NewString(r->targetname);
  if(!GscVehicleCurrent(&lease))goto done;
  modelIndex=G_Cod1ScriptModelResolve(r->model,&modelPath);
  if(!GscVehicleCurrent(&lease)||modelIndex<=0||!modelPath)goto done;
@@ -257,6 +314,65 @@ static int GscVehicleFinish(void*u,const GscVehicleSpawnTicket*input,int commit,
  if(!r)return !commit;if(r->serial!=input->operation||r->program!=input->program)return 0;
  if(!commit)return GscVehicleDestroy(r,1);
  if(!current||!current(context)||!GscVehiclePrepared(r)||r->committed||level.time>INT_MAX-50)return 0;r->committed=1;r->firstThink=1;r->nextThink=level.time+50;return 1;
+}
+static int GscVehiclePrepare(void*u,const GscVehicleSpawnRequest*input,GscVehicleSpawnTicket*out,
+ char*error,size_t cap,int(*current)(void*),void*context){
+ (void)u;return GscVehicleConstruct(NULL,input,out,error,cap,current,context);
+}
+int G_Cod1VehicleStageMap(gentity_t *e) {
+    GscPlacedVehicle v={0};
+    GscVehicleSpawnRequest *r=&v.request;
+    char *type=NULL;
+    if (!gscVehicleFramesSelected || !gscOrdinaryBspSelected) return -1;
+    if (!level.spawning || level.restarted || !gscTestSession || !gscTestId ||
+        gscVehicleBusy || gscPlacedVehicleCount>=C1V14_CAPACITY ||
+        !G_Cod1EntityCapture(e,&v.owner) || e->r.linked || e->r.bmodel ||
+        !e->classname || strcmp(e->classname,"script_vehicle") ||
+        !e->model || !e->model[0] || strlen(e->model)>=sizeof(r->model) ||
+        (e->targetname && strlen(e->targetname)>=sizeof(r->targetname)) ||
+        !G_SpawnString("vehicletype","",&type) || !type || !*type ||
+        strlen(type)>=sizeof(r->definition)) return 0;
+    v.session=gscTestId;
+    r->program=gsc_session_prepared_program_identity(gscTestSession,v.session);
+    if (!r->program) return 0;
+    strcpy(r->definition,type);
+    strcpy(r->model,e->model);
+    if (e->targetname) strcpy(r->targetname,e->targetname);
+    VectorCopy(e->s.origin,r->origin);
+    VectorCopy(e->s.angles,r->angles);
+    gscPlacedVehicles[gscPlacedVehicleCount++]=v;
+    return 1;
+}
+static int GscPlacedVehicleCurrent(void *context) {
+    const GscPlacedVehicle *v=context;
+    return gscVehicleFramesSelected && gscOrdinaryBspSelected &&
+        !gscTestStopRequested && !level.spawning && !level.restarted &&
+        gscTestSession && v->session==gscTestId && gscTestId &&
+        v->request.program==gsc_session_prepared_program_identity(gscTestSession,gscTestId) &&
+        v->owner.epoch==gscVehicleBankEpoch && G_Cod1EntitySameAllocation(&v->owner);
+}
+static int GscPlacedVehiclesStart(void) {
+    unsigned i;
+    for (i=0;i<gscPlacedVehicleCount;i++) {
+        GscPlacedVehicle v=gscPlacedVehicles[i];
+        GscVehicleSpawnTicket ticket={0};
+        char error[192]={0};
+        v.request.now_ms=level.time;
+        if (!GscPlacedVehicleCurrent(&v) ||
+            !GscVehicleConstruct(&v.owner,&v.request,&ticket,error,sizeof(error),GscPlacedVehicleCurrent,&v) ||
+            !GscVehicleFinish(NULL,&ticket,1,error,sizeof(error),GscPlacedVehicleCurrent,&v)) {
+            G_Printf("[vehicle] BSP owner=%u type=%s model=%s construction refused %s\n",
+                     v.owner.slot,v.request.definition,v.request.model,error);
+            if (ticket.operation && !GscVehicleFinish(NULL,&ticket,0,error,sizeof(error),NULL,NULL))
+                G_Printf("[vehicle] BSP rollback refused owner=%u\n",v.owner.slot);
+            return 0;
+        }
+        if (g_debugMove.integer>1)
+            G_Printf("[vehicle] BSP owner=%u type=%s name=%s model=%s\n",
+                     v.owner.slot,v.request.definition,v.request.targetname,v.request.model);
+    }
+    gscPlacedVehicleCount=0;
+    return 1;
 }
 static const GscVehicleSpawnHost gscVehicleHost={NULL,GscVehiclePrepare,GscVehicleFinish};
 #include "g_cod1_vehicle_methods.inc"

@@ -314,9 +314,9 @@ static int GscTestCombatSourceCurrent(const GscCombatEventTicket*);
 #include "../g_cod1_r200_collision.h"
 #include "g_cod1_r200_collision_host.inc"
 #include "g_cod1_script_sound_notify_host.inc"
-#include "g_cod1_vehicle_host.inc"
 static int gscVehicleFramesSelected;
 static int gscOrdinaryBspSelected;
+#include "g_cod1_vehicle_host.inc"
 static int GscCampaignProgramCurrent(uint64_t epoch);
 #include "../g_cod1_actor_read_phase.h"
 /* The sealed request carries the compiled node count. A script lease can exist
@@ -391,7 +391,7 @@ static int GscTreeModelSelect(GscTreeModel *m,GscVehicleRow *row,const GscSessio
        result.version!=COD1_TREE_API||result.bytes!=sizeof(result)||!result.frame||
        (q->compiled_count&&!result.revision)||result.revision<seal.revision)return 0;
     if(work)*work=result.frame;
-    if(row)row->treeRevision=result.revision;
+    if(row){row->treeRevision=result.revision;row->treeSpace=GscTreeSpace(q);}
     else return GscTreeCommit(m,q,result.revision);
     return 1;
 }
@@ -2444,6 +2444,7 @@ admit_program:
         GscTestDrop(); GscTestLeave(); return;
     }
     if (gscTestStopRequested) { GscTestLeave(); return; }
+    if(gscVehicleFramesSelected&&(!GscVehicleResourcesBegin()||!GscPlacedVehiclesStart())){G_Printf("[vehicle] resource bank or BSP construction refused\n");GscTestDrop();GscTestLeave();return;}
     if(G_Cod1GscFeature47(C1CP47_F_CLIENT_STARTUP)==1){
         if(!GscTestClientStartupArm(path,error,sizeof(error))){G_Printf("[GSC R104] pending startup refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
         if(gscTestGraph.selected&&!GscTestGraphPrepareItems(error,sizeof(error))){G_Printf("[GSC R110] prepared item construction refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
@@ -2478,7 +2479,7 @@ static void GscTestStartPrepared(int levelTime){
         G_Printf("[GSC R114] scene marker refused before start: %s\n",error);
         GscTestDrop();GscTestLeave();return;
     }
-    if(gscVehicleFramesSelected&&!GscVehicleResourcesBegin()){G_Printf("[vehicle] resource bank refused\n");GscTestDrop();GscTestLeave();return;}
+    /* The vehicle bank was published before pre-player graph acquisition. */
     if((gscTestEntityMode==22 || gscTestEntityMode==23 || gscTestEntityMode==24 || gscTestEntityMode==25 || (gscTestEntityMode==26 || (gscTestEntityMode==27 || (gscTestEntityMode==28 || (gscTestEntityMode==29 || (gscTestEntityMode==30 || (gscTestEntityMode==31 || (gscTestEntityMode==32 || (gscTestEntityMode==33 || (gscTestEntityMode==34 || gscTestEntityMode==35 || gscTestEntityMode==36 || gscTestEntityMode==37 || gscTestEntityMode==38 || gscTestEntityMode==39 || (gscTestEntityMode==40||(gscTestEntityMode==41||(gscTestEntityMode==42||gscTestEntityMode==43))))))))))))) && !GscTestFxBegin(error,sizeof(error))) {
         G_Printf("[GSC R115] FX scene refused before start: %s\n",error);
         GscTestDrop();GscTestLeave();return;

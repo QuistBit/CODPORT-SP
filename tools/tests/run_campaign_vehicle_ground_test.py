@@ -1,0 +1,106 @@
+"""Exercise the campaign four-wheel controller with measured contact inputs."""
+import argparse
+from pathlib import Path
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[2]
+GAME = ROOT / "tools/source-revisions/campaign/src/game"
+
+FIXTURE = r"""
+#include <assert.h>
+#include <stdio.h>
+#include "bg_cod1_vehicle14.h"
+#include "bg_cod1_vehicle_ground14.h"
+#include "bg_cod1_vehicle_frame14.h"
+
+static void contacts(void){
+    C1V14Record r={0};
+    float hit[3]={24,48,100},p[3];
+    for(unsigned i=0;i<4;i++){
+        hit[2]=100;
+        assert(C1VW14_Contact(&r,i,0,hit,0.5f,6u<<20,p));
+        assert(p[2]==100 && r.wheelB[i]==100 && !r.wheelA[i] && r.wheelSurface[i]==6);
+        hit[2]=30;
+        assert(C1VW14_Contact(&r,i,1,hit,0.75f,10u<<20,p));
+        assert(p[2]==98 && r.wheelA[i]==-40 && r.wheelSurface[i]==10);
+        assert(C1VW14_Contact(&r,i,1,hit,1.0f,10u<<20,p));
+        assert(p[2]==94 && r.wheelA[i]==-80 && !r.wheelSurface[i]);
+        hit[2]=130;
+        assert(C1VW14_Contact(&r,i,1,hit,0.1f,13u<<20,p));
+        assert(p[2]==130 && !r.wheelA[i] && r.wheelSurface[i]==13 && p[0]==24 && p[1]==48);
+    }
+    assert(!C1VW14_Contact(&r,4,0,hit,0,0,p));
+    assert(!C1VW14_Contact(&r,1,0,hit,-1,0,p));
+    assert(!C1VW14_Contact(&r,1,0,hit,NAN,0,p));
+    hit[1]=INFINITY;
+    assert(!C1VW14_Contact(&r,0,0,hit,0.5f,0,p));
+}
+
+static void planes(void){
+    float p[4][3]={{60,32,8},{60,-32,8},{-60,32,8},{-60,-32,8}};
+    float axis[3][3]={{1,0,0},{0,1,0},{0,0,1}};
+    float h,origin[3]={12,-6,-5};
+    for(int a=-16;a<=16;a++)for(int b=-16;b<=16;b++){
+        float x=a/64.0f,y=b/64.0f;
+        for(int i=0;i<4;i++) p[i][2]=8+x*p[i][0]+y*p[i][1];
+        axis[0][0]=1;axis[0][1]=axis[0][2]=0;
+        assert(C1VW14_Plane(p,10,origin,axis,&h));
+        assert(fabs(h-(8+x*12-y*6))<0.00005);
+        assert(fabs(axis[0][2]-axis[0][0]*x-axis[0][1]*y)<0.00001);
+        assert(fabs(axis[1][2]-axis[1][0]*x-axis[1][1]*y)<0.00001);
+    }
+    p[0][2]=p[3][2]=0;p[1][2]=p[2][2]=16;
+    assert(C1VW14_Plane(p,10,origin,axis,&h) && h==6);
+    assert(C1VW14_Plane(p,20,origin,axis,&h) && h==0);
+    memset(p,0,sizeof(p));
+    assert(!C1VW14_Plane(p,10,origin,axis,&h));
+}
+
+static void frames(void){
+    float zero[3]={0},a[3]={10,0,-10};
+    int children[2]={2047,2047};
+    C1V14Definition d={0};
+    C1V14Record r,f;
+    C1VC14Result ev;
+    assert(C1V14_RecordInit(89,0,zero,zero,children,&r));
+    d.textureScroll=d.steerWheels=1;d.engineSoundSpeed=176;
+    assert(C1VF14_Frame(NULL,0,&d,&r,0,1,0,&f,&ev));
+    assert(!ev.count && !ev.speed && f.nodeIndex==-1);
+    f.angles[1]=15;
+    assert(C1VW14_Settle(&f,a,48,1));
+    assert(f.origin[2]==48 && f.oldOrigin[2]==48 && f.angles[1]==15);
+    assert(f.angles[0]>2.99f && f.angles[0]<=3.0f && f.angles[2]==-f.angles[0]);
+    assert(!memcmp(f.oldAngles,f.angles,sizeof(f.angles)));
+    assert(C1VF14_Frame(NULL,0,&d,&f,0,0,0,&r,&ev));
+    assert(C1VW14_Settle(&r,a,40,0) && r.oldOrigin[2]==48);
+    d.type=1;
+    assert(!C1VF14_Frame(NULL,0,&d,&r,0,1,0,&f,&ev));
+    d.type=2;
+    assert(!C1VF14_Frame(NULL,0,&d,&r,0,1,0,&f,&ev));
+    d.steerWheels=d.textureScroll=0;
+    assert(C1VF14_Frame(NULL,0,&d,&r,0,1,0,&f,&ev));
+    assert(f.origin[2]==40 && f.oldOrigin[2]==40);
+}
+int main(void){
+    contacts();planes();frames();
+    puts("PASS four wheels, contact materials, fall and rise, 1089 planes, travel, first think, C47");
+    return 0;
+}
+"""
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--asan", action="store_true")
+    args = parser.parse_args()
+    flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
+    with tempfile.TemporaryDirectory() as temp:
+        path = Path(temp)
+        (path / "wheels.c").write_text(FIXTURE, encoding="utf-8")
+        subprocess.run(["cl", "/nologo", "/std:c11", "/MT", "/W3", "/fp:precise",
+                        "/I" + str(GAME), "/I" + str(ROOT / "src/game"),
+                        *flags, "wheels.c", "/link", "/incremental:no"], cwd=path, check=True)
+        subprocess.run([path / "wheels.exe"], cwd=path, check=True)
+
+if __name__ == "__main__":
+    main()

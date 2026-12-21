@@ -1,5 +1,4 @@
-/* GAME state methods. C47 has no wheel tags; query that real topology rather
- * than assuming that an arbitrary plane shares the resource's skeleton. */
+/* GAME vehicle methods and current wheel contacts. */
 typedef struct {
  GscVehicleMethodRequest q;const GscVehicleMethodRequest*input;
  GscVehicleRow*row,expected;cod1VehiclePathLease_t graph;
@@ -14,16 +13,89 @@ static int GscVehicleMethodBase(const GscVehicleMethodLease*l){
   l->row->record.entity==(int)l->q.owner.slot&&!l->row->deleteAttempted))&&(!l->graph.epoch||G_Cod1VehiclePathCurrent(&l->graph,(l->q.kind==1||l->q.kind==3)?&l->q.node:NULL));
 }
 static int GscVehicleMethodCurrent(GscVehicleMethodLease*l){return GscVehicleMethodBase(l)&&l->current(l->context)==1&&GscVehicleMethodBase(l);}
-static int GscVehicleNoWheels(GscVehicleMethodLease*l){
- static const char*names[]={"tag_wheel_front_left","tag_wheel_front_right","tag_wheel_back_left","tag_wheel_back_right","tag_wheel_middle_left","tag_wheel_middle_right"};
- cod1DObjQuery_t q,expected;cod1DObjQueryResult_t result;unsigned i;int status;
- for(i=0;i<6;i++){
-  if(!GscVehicleMethodCurrent(l))return 0;memset(&q,0,sizeof(q));memset(&result,0,sizeof(result));
-  q.version=COD1_DOBJ_QUERY_VERSION;q.bytes=sizeof(q);q.key=GscVehicleKey(l->row);q.topologySerial=l->expected.topology.topologySerial;q.phase=COD1_DOBJ_QUERY_BONE;strcpy(q.tag,names[i]);expected=q;
-  status=trap_Cod1DObjQuery(&q,&result);
-  if(!GscVehicleMethodCurrent(l)||memcmp(&q,&expected,sizeof(q))||status!=COD1_DOBJ_OK||result.version!=COD1_DOBJ_QUERY_VERSION||result.bytes!=sizeof(result)||
-   result.topologySerial!=q.topologySerial||result.modelCount!=1||result.boneCount!=l->expected.topology.boneCount||!memchr(result.model,0,sizeof(result.model))||strcmp(result.model,l->expected.model)||result.boneIndex!=-1)return 0;
- }return 1;
+#include "../bg_cod1_vehicle_ground14.h"
+static const char *const gscWheelName[]={
+ "tag_wheel_front_left","tag_wheel_front_right","tag_wheel_back_left",
+ "tag_wheel_back_right","tag_wheel_middle_left","tag_wheel_middle_right"
+};
+/* The definition determines how many wheels carry the chassis. Extra
+ * model tags on a tracked chassis do not add contacts to a four-wheel car. */
+static int GscVehicleWheelTags(GscVehicleMethodLease*l){
+    int indices[6],wheels=C1V14_Wheels(gscVehicleBank.definitions[l->expected.record.definition].type);
+    for (int i=0;i<6;i++) {
+        cod1DObjQuery_t q={0},expected;
+        cod1DObjQueryResult_t result={0};
+        int status;
+        if (!GscVehicleMethodCurrent(l)) return 0;
+        q.version=COD1_DOBJ_QUERY_VERSION;q.bytes=sizeof(q);
+        q.key=GscVehicleKey(l->row);q.topologySerial=l->expected.topology.topologySerial;
+        q.phase=COD1_DOBJ_QUERY_BONE;strcpy(q.tag,gscWheelName[i]);expected=q;
+        status=trap_Cod1DObjQuery(&q,&result);
+        if (!GscVehicleMethodCurrent(l) || memcmp(&q,&expected,sizeof(q)) ||
+            status!=COD1_DOBJ_OK || result.version!=q.version || result.bytes!=sizeof(result) ||
+            result.topologySerial!=q.topologySerial || result.modelCount!=1 ||
+            result.boneCount!=l->expected.topology.boneCount || !memchr(result.model,0,sizeof(result.model)) ||
+            strcmp(result.model,l->expected.model) || result.boneIndex< -1 ||
+            result.boneIndex>=(int)result.boneCount || (i<wheels && result.boneIndex<0) ||
+            (!wheels && result.boneIndex!=-1)) return 0;
+        indices[i]=result.boneIndex;
+    }
+    memcpy(l->row->wheelIndex,indices,sizeof(indices));
+    l->expected=*l->row;
+    return 1;
+}
+static int GscVehicleWheelOffset(GscVehicleMethodLease*l,unsigned wheel,float out[3]){
+    cod1ScriptTagRequest_t q={0},expected;
+    cod1ScriptTagResult_t result={0};
+    const GscVehicleRow *r=&l->expected;
+    int status;
+    if (!GscVehicleMethodCurrent(l) || r->wheelIndex[wheel]<0 ||
+        strlen(r->model)>=sizeof(q.model.path)) return 0;
+    q.version=COD1_SCRIPT_TAG_API;q.bytes=sizeof(q);
+    q.model.version=COD1_TREE_API;q.model.bytes=sizeof(q.model);
+    q.model.gameTime=l->time;q.model.key=GscVehicleKey(r);
+    q.model.topology=r->topology.topologySerial;q.model.expected=r->treeRevision;
+    q.model.modelIndex=r->modelIndex;
+    strcpy(q.model.path,r->model);
+    q.space=r->treeSpace;q.expectedIndex=r->wheelIndex[wheel];
+    strcpy(q.name,gscWheelName[wheel]);expected=q;
+    status=trap_Cod1DObjScriptTag(&q,&result);
+    if (!GscVehicleMethodCurrent(l) || memcmp(&q,&expected,sizeof(q)) || status!=COD1_DOBJ_OK ||
+        result.version!=q.version || result.bytes!=sizeof(result) || !result.frame ||
+        result.topology!=q.model.topology || result.revision!=q.model.expected ||
+        result.index!=q.expectedIndex || !result.hasMatrix) return 0;
+    VectorCopy(result.matrix[3],out);
+    return isfinite(out[0]) && isfinite(out[1]) && isfinite(out[2]);
+}
+static int GscVehicleGround(GscVehicleMethodLease*l,C1V14Record *v,int initial){
+    const C1V14Definition *d=gscVehicleBank.definitions+v->definition;
+    vec3_t axis[3],points[4],angles;
+    float height;
+    if (d->type==2) return 1;
+    if (d->type!=0) return 0;
+    AnglesToAxis(v->angles,axis);
+    for (unsigned i=0;i<4;i++) {
+        cod1SpatialTraceQuery_t q={0},expected;
+        trace_t trace={0};
+        vec3_t local;
+        int status;
+        if (!GscVehicleWheelOffset(l,i,local)) return 0;
+        q.version=COD1_SPATIAL_VERSION;q.bytes=sizeof(q);
+        q.passEntity[0]=v->entity;q.passEntity[1]=ENTITYNUM_NONE;q.contentsMask=0x211;
+        for (unsigned j=0;j<3;j++) {
+            float base=j==2?v->oldOrigin[j]:v->origin[j];
+            q.start[j]=q.end[j]=(float)((double)axis[0][j]*local[0]+(double)axis[2][j]*local[2]+
+                                       (double)axis[1][j]*local[1]+base);
+        }
+        q.start[2]+=64;q.end[2]-=256;expected=q;
+        status=trap_Cod1SpatialPointTrace(&q,&trace);
+        if (!GscVehicleMethodCurrent(l) || memcmp(&q,&expected,sizeof(q)) || status!=COD1_SPATIAL_OK ||
+            !C1VW14_Contact(v,i,!initial,trace.fraction<1?trace.endpos:q.end,
+                            trace.fraction,(uint32_t)trace.surfaceFlags,points[i])) return 0;
+    }
+    if (!C1VW14_Plane(points,d->suspensionTravel,v->origin,axis,&height)) return 0;
+    AxisToAngles(axis,angles);
+    return C1VW14_Settle(v,angles,height,initial);
 }
 static int GscVehicleMethodPublish(GscVehicleMethodLease*l,const C1V14Record*record){
  gentity_t*e;unsigned i;int changed=0;GscVehicleRow*r=l->row;
@@ -84,8 +156,8 @@ static int GscVehicleMethod(void*u,const GscVehicleMethodRequest*input,char*erro
  r=GscVehicleFind(&l.q.owner);if(!r||!r->committed||r->freeing||r->broken||r->program!=l.q.program||l.q.kind<1||l.q.kind>GSC_VEHICLE_TARGET_CLEAR)return 0;
  if(l.q.kind>=GSC_VEHICLE_ENGINE_ON){
   if(!G_Cod1EntitySameAllocation(&l.q.owner)||!gsc_session_vehicle_claim(input,current,context))return 0;
-  l.health=g_entities[l.q.owner.slot].health;
  }
+ l.health=GscVehicleHealth(r);
  if(!GscVehiclePreparedAtHealth(r,l.health))return 0;
  l.row=r;l.expected=*r;gscVehicleBusy=1;gscVehicleCancelled=0;
  if(!GscVehicleMethodCurrent(&l))goto done;
@@ -98,7 +170,7 @@ static int GscVehicleMethod(void*u,const GscVehicleMethodRequest*input,char*erro
  }else if(l.q.kind==2){l.graph=r->pathLease;if(!G_Cod1VehiclePathCurrent(&l.graph,NULL)||!GscVehicleMethodCurrent(&l))goto done;count=l.graph.count;}
  if(!C1VM14_Apply(&r->record,r->mode,l.q.kind,gscVehicleGraph,count,(int)l.q.node.index,l.q.values[0],l.q.values[1],&staged,&mode))goto done;
  if(l.q.kind==1){
-  if(!GscVehicleMethodPublish(&l,&staged)||!GscVehicleNoWheels(&l))goto done;
+  if(!GscVehicleWheelTags(&l)||!GscVehicleGround(&l,&staged,1)||!GscVehicleMethodPublish(&l,&staged))goto done;
   r->pathLease=l.graph;l.expected=*r;
  }else{r->record=staged;r->mode=mode;l.expected=*r;}
  ok=GscVehicleMethodCurrent(&l);

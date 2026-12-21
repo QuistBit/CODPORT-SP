@@ -240,11 +240,24 @@ static int Cod1PathEntityOverlap(const void*p,size_t n){
  return p&&n&&(a<=b?b-a<n:a-b<z);
 }
 static int Cod1DoorCurrent(const GscEntityRef*);
+static int Cod1PlacementMasked(const GscEntityRef*);
+extern int G_Cod1VehiclePathState(const GscEntityRef*,int);
+static int Cod1PathVehicle(const GscEntityRef *ref){
+ const gentity_t *e=g_entities+ref->slot;
+ if (!e->classname || (strcmp(e->classname,"script_vehicle") &&
+                       strcmp(e->classname,"sound_blend"))) return 0;
+ return G_Cod1VehiclePathState(ref,Cod1PlacementMasked(ref));
+}
 static int Cod1EntityFlagRead(const GscEntityRef*input,uint32_t*out,int contact){
  GscEntityRef ref;const C1PathEntityRecord*r;cod1ActorPathView_t actor;
  if(!input||!out||Cod1PathEntityOverlap(out,sizeof(*out)))return 0;ref=*input;
  if(!G_Cod1EntitySameAllocation(&ref))return 0;r=&cod1PathEntities[ref.slot];
  if(!r->present||r->entity.epoch!=ref.epoch||r->entity.generation!=ref.generation||r->entity.slot!=ref.slot){
+  int vehicle=Cod1PathVehicle(&ref);
+  if(vehicle){
+   if(G_Cod1ActorPathRead(&ref,&actor))return 0;
+   *out=vehicle==1&&!contact?0x1000u:0;return 1;
+  }
   if(!G_Cod1ActorPathRead(&ref,&actor))return 0;
   *out=actor.flags&(contact?0x4000u:0x3000u);return 1;
  }
@@ -305,9 +318,10 @@ static int Cod1PathEntityBrushBorn(gentity_t*ent,const GscEntityRef*ref,int32_t 
 /* 0 regular, 1 static-only, 2 scoped placement, 3 unmodified V7 world.
  * Use a distinct world phase so unrelated queries cannot see temporary data. */
 enum { C1_NODE_MASKED=2,C1_NODE_NORMAL=3,C1_NODE_PLACING=4 };
-static int Cod1PlacementMasked(const GscEntityRef*);
 static int Cod1PlacementDynamic(const GscEntityRef*id,const C1PathEntityRecord*r,
  const gentity_t*e,uint32_t flags,int masked){
+ if(flags==0x1000u&&e->classname&&!strcmp(e->classname,"script_vehicle"))
+  return Cod1PlacementMasked(id)==masked&&G_Cod1VehiclePathState(id,masked)==1;
  if(e->client||!e->r.bmodel||!e->r.linked||e->s.eType!=ET_MOVER||!e->classname||
     !r->present||r->entity.epoch!=id->epoch||r->entity.generation!=id->generation||
     r->entity.slot!=id->slot||r->flags!=flags||r->projected||
@@ -515,6 +529,10 @@ static int Cod1PathQueryWorldReady(uint32_t mask,int noDynamic){
   if(noDynamic==1&&(flags&0x1000u))return 0;
   if(G_Cod1ActorPathRead(&ref,&a)){
    if((noDynamic>=C1_NODE_MASKED&&(flags&0x1000u))||!!a.linked!=!!e->r.linked)return 0;
+   continue;
+  }
+  if(!(noDynamic>=C1_NODE_MASKED&&(flags&0x1000u)) && Cod1PathVehicle(&ref)){
+   if((unsigned)e->r.contents&mask)return 0;
    continue;
   }
   if(noDynamic>=C1_NODE_MASKED&&(flags&0x1000u)){

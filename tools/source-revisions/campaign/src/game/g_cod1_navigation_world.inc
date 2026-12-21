@@ -38,7 +38,7 @@ static int Cod1NavigationTriggerMask(const GscEntityRef*ref,unsigned mask,unsign
  * discriminator has an accompanying C1CWItem snapshot. */
 int G_Cod1MapDroppedWeapon(const GscEntityRef*);
 uint64_t G_Cod1MapBodyPhysical(const GscEntityRef*);
-enum { C1NW_TRIGGER=13, C1CW_IMMEDIATE_ITEM, C1NW_EVENT, C1NW_GRENADE, C1NW_DROPPED, C1NW_CORPSE };
+enum { C1NW_TRIGGER=13, C1CW_IMMEDIATE_ITEM, C1NW_EVENT, C1NW_GRENADE, C1NW_DROPPED, C1NW_CORPSE, C1NW_VEHICLE, C1NW_VEHICLE_SOUND };
 /* Free-standing event entities stay linked while snapshots deliver
  * them. Their lifetime is owned by G_RunEntity. They have no movement
  * channels. Keep the allocation, event state and shape in the same
@@ -78,6 +78,12 @@ static int Cod1NavigationWorldRow(unsigned slot,unsigned mask,C1NWRow*out){
  if(G_Cod1BodyReserveCurrent(&v.ref))v.kind=1;
  else if(G_Cod1ScriptHelperCurrent(&v.ref))v.kind=2;
  else if(G_Cod1TeleportEffectCurrent(&v.ref)&&!e->r.contents&&!e->r.bmodel)v.kind=3;
+ else if(e->classname && (!strcmp(e->classname,"script_vehicle") || !strcmp(e->classname,"sound_blend"))){
+  int kind=Cod1PathVehicle(&v.ref);
+  if (!kind || ((unsigned)e->r.contents&mask)) return 0;
+  v.kind=kind==1?C1NW_VEHICLE:C1NW_VEHICLE_SOUND;
+  v.nativeContents=(unsigned)e->r.contents;v.flags=kind==1?0x1000u:0;
+ }
  else if(Cod1NavigationEvent(e))v.kind=C1NW_EVENT;
  else if(Cod1NavigationGrenade(e,&v.ref))v.kind=C1NW_GRENADE;
  else if(e->s.eType==ET_ITEM&&e->cod1DroppedAmmo&&G_Cod1MapDroppedWeapon(&v.ref)){

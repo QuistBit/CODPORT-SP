@@ -775,6 +775,15 @@ qboolean G_CallSpawn( gentity_t *ent ) {
 			SP_cod1_script_origin( ent );
 			return qtrue;
 		}
+        if ( !strcmp( ent->classname, "script_vehicle" ) ) {
+            extern int G_Cod1VehicleStageMap(gentity_t *);
+            int result=G_Cod1VehicleStageMap(ent);
+            if (result>0) return qtrue;
+            if (!result) {
+                G_Error("CoD1 placed vehicle intake refused for entity %d",ent->s.number);
+                return qfalse;
+            }
+        }
 		if ( !strcmp( ent->classname, "script_model" ) ) {
 			SP_cod1_script_model( ent );
 			return qtrue;
