@@ -42,9 +42,13 @@ If you have questions concerning this license or the applicable additional terms
  * Preserve each call's copied actor identity until its callback returns. */
 typedef struct GscCombatContext_s {
 	const GscCombatEventTicket *ticket;
+	int radius;
 	struct GscCombatContext_s *previous;
 } GscCombatContext;
 static GscCombatContext *gscCombatContext;
+#if defined(COD1_LOCATION_TRACE_VERSION)
+int G_Cod1PlayerRadiusDeath( const GscCombatEventTicket *ticket );
+#endif
 #endif
 
 /*
@@ -382,6 +386,16 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
 	/* The original client death producer follows its admission guards. */
 	if ( !G_Cod1GscTestCombatDeathEvent( ticket ) ) return;
+#if defined(COD1_LOCATION_TRACE_VERSION)
+	/* The notification is already committed. Keep the local player's
+	 * map entity, death event and weapon drop on the campaign path. */
+	if ( gscCombatContext && ticket == gscCombatContext->ticket &&
+		 gscCombatContext->radius && self == g_entities ) {
+		int handled = G_Cod1PlayerRadiusDeath( ticket );
+		if ( handled < 0 ) G_Error( "Campaign player death lost its damage owner at %d", level.time );
+		if ( handled ) return;
+	}
+#endif
 #endif
 
 //----(SA) commented out as we have no hook
@@ -931,6 +945,7 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker,
 	GscCombatEventTicket ticket;
 	GscCombatContext context;
 	qboolean cod1HeadShot;
+	context.radius = ( dflags & DAMAGE_RADIUS ) != 0;
 	G_Cod1GscTestCombatCapture( targ,
 		attacker ? attacker : &g_entities[ENTITYNUM_WORLD], &ticket );
 #endif

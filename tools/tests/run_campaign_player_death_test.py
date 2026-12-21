@@ -16,6 +16,7 @@ CHECK = r"""
 #define COD1_GSC_TEST_WIP 1
 #include "g_local.h"
 #include "gsc_fixture.h"
+#include "g_cod1_gsc_combat.h"
 #include "g_cod1_dropped_item.h"
 #include "bg_cod1_actor_bullet14.h"
 #include "gsc_actor_hit14.h"
@@ -27,7 +28,19 @@ static int fence=1,selected=1,deny,events,links,created,owned=1;
 static cod1DroppedItemRequest_t request;
 static GscEntityRef drop={17,8,2};
 typedef struct { int now; GscEntityRef entity; } C1ALCall;
-typedef struct { unsigned serial; GscEntityRef entity; } cod1ActorLease_t;
+typedef struct { unsigned serial; GscEntityRef entity; int kind; } cod1ActorLease_t;
+#define COD1_ACTOR_LEASE_PLAYER 1
+static int current=1,same=1,lifetime=1,campaign=1,leaseOK=1;
+static vmCvar_t knock;
+#define g_knockback knock
+#define G_Cod1GscTestCombatCurrent(q) (current)
+#define G_Cod1EntitySameAllocation(q) (same)
+#define G_Cod1PlayerLifetimeOwnsSentient(e,s) (lifetime&&(s)==7)
+#define ActorRefEqual(a,b) (!memcmp(a,b,sizeof(*(a))))
+int G_Cod1GscNativeCampaignActive(void){return campaign;}
+static int TurretShotSentient(const GscEntityRef*q,cod1ActorLease_t*l,int*team){
+ l->entity=*q;l->kind=COD1_ACTOR_LEASE_PLAYER;l->serial=7;*team=2;return leaseOK;
+}
 @CONTACT@
 #define ActorLookFence(c) (fence)
 #define ActorBulletContactCurrent(c) (fence)
@@ -96,7 +109,29 @@ int main(void){
  assert(result.kind==GSC_ACTOR_LOOK_RESULT_LETHAL);
  assert(GscActorHit14Read(&result,&c.entity,&received,&amount)&&amount==125&&!memcmp(&received,&v.player.entity,sizeof(received)));
  assert(!ActorBulletPlayerDeath(&c,&v)&&events==1&&created==1);
- puts("PASS death, view, drop, player event, receipt, stale and excluded causes");
+ {
+  GscCombatEventTicket q={0};
+  q.owner=v.player.entity;q.ownerAddress=t;q.tracked=1;
+  q.attackerAddress=g_entities+178;q.attacker.kind=GSC_EVENT_ENTITY;q.attacker.entity=c.entity;
+  t->health=-180;t->r.maxs[2]=48;t->r.contents=CONTENTS_BODY;t->s.eType=ET_PLAYER;
+  t->s.weapon=WP_COLT;client.ps.pm_type=PM_NORMAL;client.ps.stats[STAT_HEALTH]=100;
+  campaign=0;assert(!G_Cod1PlayerRadiusDeath(&q));campaign=1;
+  q.tracked=0;assert(!G_Cod1PlayerRadiusDeath(&q));q.tracked=1;
+  q.attacker.kind=GSC_EVENT_UNDEFINED;assert(!G_Cod1PlayerRadiusDeath(&q));q.attacker.kind=GSC_EVENT_ENTITY;
+#define BAD(x,bad,good) do{x=bad;assert(G_Cod1PlayerRadiusDeath(&q)==-1);x=good;}while(0)
+  BAD(lifetime,0,1);BAD(leaseOK,0,1);BAD(current,0,1);BAD(same,0,1);
+  BAD(q.attacker.entity.slot,177,178);BAD(q.attacker.entity.epoch,18,17);
+  BAD(t->health,1,-180);BAD(t->s.eType,ET_INVISIBLE,ET_PLAYER);BAD(t->r.linked,0,1);
+  BAD(t->enemy,NULL,g_entities+178);BAD(fence,0,1);
+#undef BAD
+  assert(created==1&&links==1&&events==1&&client.ps.stats[STAT_HEALTH]==100);
+  assert(G_Cod1PlayerRadiusDeath(&q)==1&&client.ps.pm_type==PM_DEAD);
+  assert(client.ps.stats[STAT_HEALTH]==-180&&client.ps.stats[STAT_DEAD_YAW]==315);
+  assert(client.respawnTime==c.now+1700&&t->r.maxs[2]==16);
+  assert(t->s.eType==ET_PLAYER&&t->r.contents==CONTENTS_CORPSE&&t->r.linked);
+  assert(!G_Cod1PlayerRadiusDeath(&q)&&created==2&&links==2&&events==2);
+ }
+ puts("PASS bullet and radius death, view, drop, player event, receipt, stale and excluded causes");
  return 0;
 }
 """

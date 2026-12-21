@@ -1,17 +1,30 @@
+#include "../g_cod1_gsc_combat.h"
 /* GAME 184F0, 18600, 186B0. The admitted victim is the current unattached
  * (PM_NORMAL) local player. The weapon and ammo are read from that life,
  * and the registered drop uses the same map queue as Actor DropWeapon. */
 int G_Cod1MapDropsReady(uint64_t,int);
-static int ActorBulletPlayerDeath(C1ALCall*c,C1ActorBulletContact*v){
+int G_Cod1GscNativeCampaignActive(void);
+static int ActorRadialCurrent(const GscCombatEventTicket*q,const C1ActorBulletContact*v,int now){
+ const GscEntityRef*attacker=&q->attacker.entity;
+ return level.time==now&&q->tracked&&!q->owner.slot&&q->ownerAddress==g_entities&&
+  q->attacker.kind==GSC_EVENT_ENTITY&&attacker->slot&&attacker->slot<ENTITYNUM_WORLD&&
+  attacker->epoch==q->owner.epoch&&q->attackerAddress==g_entities+attacker->slot&&
+  G_Cod1GscTestCombatCurrent(q)&&G_Cod1EntitySameAllocation(attacker)&&
+  ActorRefEqual(&q->owner,&v->player.entity)&&v->player.kind==COD1_ACTOR_LEASE_PLAYER&&
+  G_Cod1PlayerLifetimeOwnsSentient(&q->owner,v->player.serial)&&
+  g_entities[0].s.eType==ET_PLAYER&&g_entities[0].enemy==q->attackerAddress&&
+  v->health<=0&&!(v->flags&FL_GODMODE)&&ActorBulletContactCurrent(v);
+}
+static int ActorPlayerDeathPrepare(C1ActorBulletContact*v,const GscEntityRef*attacker,int now,
+ C1ALCall*c,const GscCombatEventTicket*ticket){
  const gentity_t*t,*shooter;
  const playerState_t*ps;
  float x,y,angle;
  int wp,ammo;
- if(!v->damage||v->after.remaining>0||(v->flags&FL_GODMODE))return 1;
  if(!v->player.serial||v->player.entity.slot||!v->client||v->client!=level.clients)return 0;
- t=g_entities+v->player.entity.slot;shooter=g_entities+c->entity.slot;ps=&v->client->ps;
+ t=g_entities+v->player.entity.slot;shooter=g_entities+attacker->slot;ps=&v->client->ps;
  if(!t->r.linked||t->r.bmodel||t->r.contents!=CONTENTS_BODY||
-    c->now!=level.time||c->now<0||c->now>INT_MAX-1700||ps->pm_type!=PM_NORMAL||
+    now!=level.time||now<0||now>INT_MAX-1700||ps->pm_type!=PM_NORMAL||
     ps->persistant[PERS_HWEAPON_USE]||(ps->eFlags&EF_MG42_ACTIVE))return 0;
  x=(float)((double)shooter->r.currentOrigin[0]-t->r.currentOrigin[0]);
  y=(float)((double)shooter->r.currentOrigin[1]-t->r.currentOrigin[1]);
@@ -33,8 +46,8 @@ static int ActorBulletPlayerDeath(C1ALCall*c,C1ActorBulletContact*v){
   char error[128]={0};
   float yaw;
   q.cwIndex=CW_WeaponRoot(wp);
-  if(q.cwIndex<0||!CW_Get(q.cwIndex)||!G_Cod1MapDropsReady(v->player.entity.epoch,c->now)||
-     !ActorLookFence(c)||!ActorBulletContactCurrent(v))return 0;
+  if(q.cwIndex<0||!CW_Get(q.cwIndex)||!G_Cod1MapDropsReady(v->player.entity.epoch,now)||
+     !(c?(ActorLookFence(c)&&ActorBulletContactCurrent(v)):ActorRadialCurrent(ticket,v,now)))return 0;
   memcpy(q.origin,t->r.currentOrigin,12);
   q.origin[2]=(float)(((double)t->r.maxs[2]-t->r.mins[2])*.5+q.origin[2]);
   yaw=(float)((double)t->r.currentAngles[YAW]*0.01745329238474369f);
@@ -48,6 +61,10 @@ static int ActorBulletPlayerDeath(C1ALCall*c,C1ActorBulletContact*v){
   v->dropped=item;
  }
  return 1;
+}
+static int ActorBulletPlayerDeath(C1ALCall*c,C1ActorBulletContact*v){
+ if(!v->damage||v->after.remaining>0||(v->flags&FL_GODMODE))return 1;
+ return ActorPlayerDeathPrepare(v,&c->entity,c->now,c,NULL);
 }
 static void ActorBulletPlayerDie(const C1ActorBulletContact*v,const GscEntityRef*attacker){
  gentity_t*t=g_entities+v->player.entity.slot;
@@ -68,4 +85,25 @@ static void ActorBulletPlayerDie(const C1ActorBulletContact*v,const GscEntityRef
  trap_LinkEntity(t);
  if(g_debugMove.integer)G_Printf("[player death] tick=%d attacker=%u hp=%d yaw=%d drop=%u respawn=%d\n",
    level.time,attacker->slot,t->health,v->deadYaw,v->dropped.slot,client->respawnTime);
+}
+
+/* G_Damage has committed health and sent damage/death once. Only a
+ * tracked, ordinary local player killed by another current entity takes
+ * this path. The original owner remains linked for the session frame. */
+int G_Cod1PlayerRadiusDeath(const GscCombatEventTicket*q){
+ C1ActorBulletContact v={0};
+ gentity_t*t=g_entities;
+ int now=level.time;
+ if(!q||!q->tracked||q->owner.slot||q->attacker.kind!=GSC_EVENT_ENTITY||
+    !q->attacker.entity.slot||!G_Cod1GscNativeCampaignActive())return 0;
+ if(t->client!=level.clients||!t->client||t->client->ps.pm_type!=PM_NORMAL||
+    t->client->ps.persistant[PERS_HWEAPON_USE]||(t->client->ps.eFlags&EF_MG42_ACTIVE))return 0;
+ if(!TurretShotSentient(&q->owner,&v.player,&v.team))return -1;
+ v.client=t->client;v.before=t->client->ps;v.blood=t->client->damage_blood;
+ v.health=t->health;v.flags=t->flags;v.knockback=g_knockback.value;
+ if(!ActorRadialCurrent(q,&v,now)||!ActorPlayerDeathPrepare(&v,&q->attacker.entity,now,NULL,q)||
+    !ActorRadialCurrent(q,&v,now))return -1;
+ v.client->ps.stats[STAT_HEALTH]=v.health;
+ ActorBulletPlayerDie(&v,&q->attacker.entity);
+ return 1;
 }
