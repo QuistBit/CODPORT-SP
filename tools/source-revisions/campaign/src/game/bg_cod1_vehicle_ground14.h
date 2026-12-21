@@ -31,9 +31,11 @@ static void C1VW14_Cross(const float *a,const float *b,float *c){
     }
 }
 static int C1VW14_Unit(float *v){
-    float len=(float)sqrt((double)v[0]*v[0]+(double)v[1]*v[1]+(double)v[2]*v[2]);
+    float square=(float)((double)v[0]*v[0]+(double)v[1]*v[1]+(double)v[2]*v[2]);
+    float len=(float)sqrt((double)square),inverse;
     if (!(len>0) || !isfinite(len)) return 0;
-    for (unsigned i=0;i<3;i++) v[i]=(float)((double)v[i]/len);
+    inverse=1.0f/len;
+    for (unsigned i=0;i<3;i++) v[i]*=inverse;
     return 1;
 }
 /* FL, FR, BL, BR. Preserve the heading and constrain the supporting plane
@@ -52,7 +54,12 @@ static int C1VW14_Plane(const float p[4][3],float travel,const float origin[3],
     if (!isfinite(normal[2]) || normal[2]==0) return 0;
     for (i=0;i<4;i++) {
         float d=(float)((double)normal[0]*p[i][0]+(double)normal[2]*p[i][2]+(double)normal[1]*p[i][1]);
-        if (!i) distance=d;
+        /* The first contact stores the two lateral products before
+         * summation. The remaining contacts use the full dot product. */
+        if (!i) {
+            float x=normal[0]*p[i][0],y=normal[1]*p[i][1];
+            distance=(float)((double)normal[2]*p[i][2]+x+y);
+        }
         else if (d-distance>travel) distance=d-travel;
     }
     C1VW14_Cross(normal,axis[0],axis[1]);

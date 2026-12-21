@@ -57,6 +57,21 @@ static void planes(void){
     assert(!C1VW14_Plane(p,10,origin,axis,&h));
 }
 
+/* Synthetic, oblique axle with asymmetric heights. The reference stores
+ * the squared length and the first wheel's two lateral products as floats. */
+static void oblique(void){
+    float p[4][3]={{-1052.09839f,694.538269f,9.74789715f},
+                   {-1112.73413f,629.491699f,-8.98200607f},
+                   {-1180.76001f,814.47522f,-46.5186272f},
+                   {-1241.39575f,749.42865f,-4.1973877f}};
+    float origin[3]={-1146.74707f,721.983459f,-17.6062603f},h;
+    float axis[3][3]={{0.731472611f,-0.681870818f,0}};
+    float expected[2][3]={{0.73676753f,-0.66099745f,0.142323375f},
+                         {0.67595005f,0.725121081f,-0.131494969f}};
+    assert(C1VW14_Plane(p,13.0325947f,origin,axis,&h));
+    assert(h==2.77525663f && !memcmp(axis,expected,sizeof(expected)));
+}
+
 static void frames(void){
     float zero[3]={0},a[3]={10,0,-10};
     int children[2]={2047,2047};
@@ -83,8 +98,8 @@ static void frames(void){
     assert(f.origin[2]==40 && f.oldOrigin[2]==40);
 }
 int main(void){
-    contacts();planes();frames();
-    puts("PASS four wheels, contact materials, fall and rise, 1089 planes, travel, first think, C47");
+    contacts();planes();oblique();frames();
+    puts("PASS four wheels, contact materials, fall and rise, 1089 planes, oblique reference, travel, first think, C47");
     return 0;
 }
 """
