@@ -22,7 +22,7 @@ typedef struct { unsigned slot; } GscEntityRef;
 enum { GSC_ACTOR_ANIMATION_SET=2,GSC_ACTOR_ANIMATION_CLEAR=1,GSC_ACTOR_INTERRUPT_POINT=15 };
 typedef struct { unsigned method,scalar_bits[3];char notify[64]; } GscActorAnimationRequest;
 typedef struct { unsigned actorIndex,sentientIndex; GscEntityRef entity; } cod1ActorLease_t;
-typedef struct { struct { cod1ActorLease_t lease; } owner; } Clock;
+typedef struct { struct { cod1ActorLease_t lease; } owner; const void*q; } Clock;
 typedef struct {
  Clock clock;struct { int now;uint64_t generation; } request;void*borrowed;
 } C1MapPoseCall;
@@ -35,11 +35,13 @@ typedef struct {
 typedef struct {
  struct { int currentTop,currentStack[COD1_CRITICAL_STACK_CAPACITY]; } turretMount;
  cod1ActorCriticalState_t critical;
- struct { struct { int cell025c,cell0120; } allocation; } defaults;
+ struct { struct { int cell025c,cell0120,cell0134; } allocation; } defaults;
  struct { int active;uint64_t receipt; } combat;
  struct { uint64_t frame,goal;int source,category,kind; } mapPath;
  struct { uint64_t assignment; } goal;
- struct { struct { unsigned nativeContents; } entity; } nativeData;
+ struct { struct { unsigned nativeContents; int cell01b4; } entity; } nativeData;
+ int alive,pathPlanning;
+ struct { uint64_t frame; } towerTouch;
  struct { int present; } dobj;
  struct { int linked; } spatial;
  uint64_t goalGraphReceipt;
@@ -79,6 +81,15 @@ static int ActorClaimChange(const cod1ActorLease_t*l,int n,const C1AC14Node*node
 }
 static void ActorStateQueueCommit(cod1ActorRecord_t*a,const cod1ActorCriticalState_t*q){a->critical=*q;}
 static void ActorProneWrite(cod1ActorRecord_t*a,const c1apr14State_t*s,uint64_t r,uint64_t cat,int now){a->pose=*s;}
+static int touches;
+static int ActorMapOrdinaryStack(const cod1ActorRecord_t*a){return a->turretMount.currentStack[0]==2;}
+static int ActorMapSelectedPath(const cod1ActorRecord_t*a){assert(0);return 0;}
+static int touchWorld(void*v){return v==&touches;}
+static int G_Cod1GscMapPathTouch(const void*q,const void*o,const GscEntityRef*t,int(*check)(void*),void*w){
+ if(q!=o||!t||!check(w))return 0;
+ ++touches;if(failure==10)failure=1;
+ return 1;
+}
 @ACTUAL@
 int main(void){
  C1MapPoseCall c={0};
@@ -125,6 +136,26 @@ int main(void){
   assert(a->pose.bodyPitch==(sample?13:5)&&a->pose.feetPitch==(sample?0:-5));
   if(!sample)assert(a->pose.duration==((category!=8&&dur>0&&start+dur<now)?0:dur));
   assert(ActorMapDeathStep(&c)&&released==claim&&traces==sample);
+  {
+   cod1ActorRecord_t keep=*a;
+   GscEntityRef trigger={37};
+   c.clock.q=c.borrowed;touches=0;
+   a->nativeData.entity.cell01b4=1;
+   a->scriptedController.currentSource=GSC_MAP_DEATH;
+   assert(ActorMapPathTouch(&c,&trigger,touchWorld,&touches)&&touches==1);
+   ++a->mapPath.frame;assert(!ActorMapPathTouch(&c,&trigger,touchWorld,&touches));--a->mapPath.frame;
+   ++a->goal.assignment;assert(!ActorMapPathTouch(&c,&trigger,touchWorld,&touches));--a->goal.assignment;
+   a->scriptedController.currentSource=5;assert(!ActorMapPathTouch(&c,&trigger,touchWorld,&touches));
+   a->scriptedController.currentSource=GSC_MAP_DEATH;
+   a->towerTouch.frame=1;assert(!ActorMapPathTouch(&c,&trigger,touchWorld,&touches));a->towerTouch.frame=0;
+   a->pathPlanning=1;assert(!ActorMapPathTouch(&c,&trigger,touchWorld,&touches));a->pathPlanning=0;
+   a->alive=1;assert(!ActorMapPathTouch(&c,&trigger,touchWorld,&touches));
+   a->turretMount.currentStack[0]=2;assert(ActorMapPathTouch(&c,&trigger,touchWorld,&touches)&&touches==2);
+   a->alive=0;assert(!ActorMapPathTouch(&c,&trigger,touchWorld,&touches));
+   a->turretMount.currentStack[0]=6;
+   failure=10;assert(!ActorMapPathTouch(&c,&trigger,touchWorld,&touches)&&touches==3);
+   failure=0;*a=keep;
+  }
   a->dobj.present=a->spatial.linked=g_entities->r.linked=1;
   a->nativeData.entity.nativeContents=COD1_SPATIAL_ACTOR_CONTENTS;
   links=0;c.request.now=now+499;assert(ActorDeathRelink(&c)&&!links);
@@ -188,6 +219,7 @@ def main():
         return text[start:text.index("\n}", start) + 2]
 
     overlay = ROOT / "tools/source-revisions/campaign/src/game/gsc_host"
+    step = (HOST / "g_cod1_actor_path_step.inc").read_text(encoding="utf-8")
     death = (HOST / "g_cod1_actor_map_death.inc").read_text(encoding="utf-8")
     combat = (overlay / "g_cod1_actor_map_combat.inc").read_text(encoding="utf-8")
     controller = (overlay / "g_cod1_actor_scripted_controller.inc").read_text(encoding="utf-8")
@@ -200,6 +232,8 @@ def main():
               function(controller, "ActorControllerActualCommit"),
               function(combat, "ActorMapCombatTimer"),
               function(selection, "ActorMapDeathSource"),
+              function(step, "ActorMapMovementState"),
+              function(step, "ActorMapPathTouch"),
               function(death, "ActorDeathTerrain"),
               function(death, "ActorDeathRefresh"),
               function(death, "ActorDeathInRange"),

@@ -5,12 +5,16 @@
 extern int G_Cod1GscMapActorGround(const C1MCRequest*,const C1MCPrepared*);
 extern int G_Cod1GscMapPathTouch(const C1MCRequest*,const C1MCPrepared*,
  const GscEntityRef*,int(*)(void*),void*);
+static int ActorMapMovementState(const cod1ActorRecord_t*);
 static int ActorMapPathTouch(void*ctx,const GscEntityRef*brush,int(*world)(void*),void*contact){
  C1MapPoseCall*c=ctx;
  const cod1ActorRecord_t*a;
  if(!ActorMapPublishCurrent(c))return 0;
  a=cod1Actors+c->clock.owner.lease.actorIndex;
- return a->nativeData.entity.cell01b4==1&&ActorMapOrdinaryStack(a)&&!a->towerTouch.frame&&
+ /* 530C0 still handles contacts after SET 6, until the team mask
+   * changes. Require the current selected death movement in that case. */
+ return a->nativeData.entity.cell01b4==1&&!a->towerTouch.frame&&
+   (a->alive?ActorMapOrdinaryStack(a):ActorMapMovementState(a))&&
    a->scriptedController.selectionSerial&&a->mapPath.frame==c->request.generation&&
    G_Cod1GscMapPathTouch(c->clock.q,c->borrowed,brush,world,contact)&&ActorMapPublishCurrent(c);
 }
