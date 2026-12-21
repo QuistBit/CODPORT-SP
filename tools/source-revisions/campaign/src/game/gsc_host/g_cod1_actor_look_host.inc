@@ -72,14 +72,14 @@ static int ActorDeathTagRead(const C1ALCall*c){
  return q->method==GSC_ACTOR_LOOK_TAG_ORIGIN||q->method==GSC_ACTOR_LOOK_TAG_ANGLES;
 }
 static int ActorLookAllocation(C1ALCall*c,cod1ActorLease_t*l){
- if(ActorDeathTagRead(c)&&ActorMapDeathPoseLease(&c->entity,l))return 1;
- if(c->current==ActorMapLookFrameCurrent&&!c->mapCommand&&c->bytes==sizeof(GscEntityRef)&&
-    ActorMapDeathPoseLease(&c->entity,l))return 1;
  if(c->mapCommand&&c->mapCommand->q&&c->mapCommand->q==c->source&&
     c->bytes==sizeof(GscActorAnimationRequest))
   return ActorMapAnimationLease(&c->entity,l,c->mapCommand->q,NULL)&&
     !memcmp(&c->mapCommand->lease,l,sizeof(*l));
- return ActorGoalLease(&c->entity,l);
+ /* A live frame needs no death tag or second XAnim projection check. */
+ if(ActorGoalLease(&c->entity,l))return 1;
+ return ((c->current==ActorMapLookFrameCurrent&&!c->mapCommand&&c->bytes==sizeof(GscEntityRef))||
+    ActorDeathTagRead(c))&&ActorMapDeathPoseLease(&c->entity,l);
 }
 static int ActorLookScope(C1ALCall*c){cod1ActorLease_t lease;
  return c&&cod1ActorLookOperation.busy&&!cod1ActorLookOperation.cancelled&&c->serial==cod1ActorLookOperation.serial&&c->epoch==cod1EntityEpoch&&cod1EntityReady&&!level.spawning&&!level.restarted&&level.time==c->now&&ActorMapAvailable()&&

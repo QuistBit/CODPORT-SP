@@ -18,7 +18,8 @@ typedef struct { uint64_t epoch; unsigned slot,generation; } GscEntityRef;
 typedef struct { GscEntityRef entity; unsigned actorIndex,serial; } cod1ActorLease_t;
 typedef struct { uint64_t frame,identity; int done,open,count,nextNote,tick,gameFrame,poisoned; } C1FaceFrame;
 typedef struct { int sentinel; } C1ActorPoseRead;
-typedef struct { int sentinel; } C1ActorMapCommand;
+typedef struct { unsigned method,tag; } GscActorAnimationRequest;
+typedef struct { const GscActorAnimationRequest*q;cod1ActorLease_t lease; } C1ActorMapCommand;
 static int insideClock,invalid,cod1MapReview,cod1DisplacedReview,cod1LocoStage;
 static struct { int time,framenum; } level={250,5};
 static struct { int busy; } cod1GenericOperation;
@@ -52,6 +53,13 @@ static int MapSessionLookCaller(int(*current)(void*)){return current==SessionTag
 /* Unique callback identity for the per-frame tag reader. */
 static int ActorMapLookFrameCurrent(void*p){return p!=NULL;}
 /* tag */
+static int live=1,normalReads,deathReads,animationReads;
+static int ActorGoalLease(const GscEntityRef*e,cod1ActorLease_t*l){++normalReads;return live;}
+static int ActorMapDeathPoseLease(const GscEntityRef*e,cod1ActorLease_t*l){++deathReads;return !live;}
+static int ActorMapAnimationLease(const GscEntityRef*e,cod1ActorLease_t*l,const GscActorAnimationRequest*q,void*w){
+ ++animationReads;return q->method==1;
+}
+/* look lease */
 static int count;
 #define CHANGE(x,val) do{ \
  unsigned char tmp[sizeof(x)];memcpy(tmp,&(x),sizeof(x));(x)=(val);++count; \
@@ -73,6 +81,19 @@ int main(void){
   q.method=GSC_ACTOR_LOOK_AIM_AT_POS;assert(!ActorDeathTagRead(&call));
   call.current=ActorMapLookFrameCurrent;q.method=GSC_ACTOR_LOOK_TAG_ORIGIN;
   assert(!ActorDeathTagRead(&call));
+ }
+ {
+  unsigned i;C1ALCall call={0};cod1ActorLease_t lease={0};
+  GscActorAnimationRequest q={0};C1ActorMapCommand m={0};
+  call.current=ActorMapLookFrameCurrent;call.bytes=sizeof(GscEntityRef);
+  for(i=0;i<4096;i++)assert(ActorLookAllocation(&call,&lease));
+  assert(normalReads==4096&&!deathReads&&!animationReads);
+  live=0;assert(ActorLookAllocation(&call,&lease)&&deathReads==1);
+  call.current=ActorLookFence;assert(!ActorLookAllocation(&call,&lease)&&deathReads==1);
+  live=1;call.mapCommand=&m;call.source=m.q=&q;call.bytes=sizeof(q);
+  assert(!ActorLookAllocation(&call,&lease));q.method=1;assert(ActorLookAllocation(&call,&lease));
+  ++m.lease.serial;assert(!ActorLookAllocation(&call,&lease));
+  assert(normalReads==4098&&deathReads==1&&animationReads==3);
  }
  c.mapEye=1;c.now=250;c.lease.actorIndex=1;c.lease.serial=19;
  c.lease.entity.epoch=5;c.lease.entity.slot=11;c.lease.entity.generation=3;
@@ -260,6 +281,8 @@ def main():
     a = source.index("static int ActorDeathTagRead(")
     fixture = fixture.replace("/* death tag */", source[a:source.index("\n}", a) + 2])
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
+    a = source.index("static int ActorLookAllocation(")
+    fixture = fixture.replace("/* look lease */", source[a:source.index("\n}", a) + 2])
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)
         for name, code in (("eye", fixture), ("clock", time_fixture())):
