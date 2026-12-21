@@ -140,7 +140,10 @@ static int Cod1MultipleBound(const C1PathEntityRecord*r,const gentity_t*e){
   r->nativeContents==G_Cod1TriggerMultipleContents(e->spawnflags)&&
   (uint32_t)e->r.contents==r->nativeContents&&
   !memcmp(e->r.mins,r->shape.mins,sizeof(e->r.mins))&&!memcmp(e->r.maxs,r->shape.maxs,sizeof(e->r.maxs))&&
-  !e->use&&((e->spawnflags&8)?!e->touch:e->touch==G_Cod1TriggerMultipleTouch);
+  !e->use&&((e->spawnflags&8)?!e->touch:
+    (e->touch==G_Cod1TriggerMultipleTouch ||
+     (r->kind==2&&(e->spawnflags&16)&&!e->touch&&e->wait<=0&&
+      e->think==G_FreeEntity&&e->nextthink>0)));
 }
 int G_Cod1PathTriggerMultipleCurrent(const GscEntityRef*ref){
  C1PathEntityRecord*r;

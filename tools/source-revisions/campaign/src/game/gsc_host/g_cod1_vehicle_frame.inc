@@ -1,14 +1,79 @@
 #include "../bg_cod1_vehicle_frame14.h"
-/* Vehicle-only native branch. A real overlapping trigger is an explicit
- * boundary until its original touch/action callbacks are admitted. The
- * broadphase and contact test always use actual world/brush geometry. */
-static int GscVehicleNoTouch(GscVehicleMethodLease*l){
+/* 11E10 selects the vehicle channel (8), contacts the actual inline brush,
+ * then notifies the brush and toucher, in that order. The multiple's
+ * 43A40 handler queues "trigger" even while 43980 has a wait pending. */
+extern int G_Cod1PathTriggerMultipleCurrent(const GscEntityRef *);
+extern void multi_wait(gentity_t *);
+static int GscMapTriggerSelected(void);
+static int GscMapTriggerOffer(const GscEntityRef *,const GscEntityRef *,int);
+
+static int GscVehicleBrushCurrent(GscVehicleMethodLease *l,const GscEntityRef *brush,
+                                  const gentity_t *before) {
+    return GscVehicleMethodCurrent(l) && G_Cod1PathTriggerMultipleCurrent(brush) &&
+           !memcmp(g_entities+brush->slot,before,sizeof(*before));
+}
+
+static int GscVehicleTouchMultiple(GscVehicleMethodLease *l,const GscEntityRef *brush,
+                                    const gentity_t *before) {
+    GscEntityRef trigger=*brush,vehicle=l->q.owner;
+    gentity_t *e=g_entities+trigger.slot;
+    GscEventValue payload={0};
+    char error[GSC_SESSION_ERROR_CAP]={0};
+    int side,wake[2]={-1,-1};
+    int64_t due=(int64_t)level.time+100;
+
+    if(!GscVehicleBrushCurrent(l,brush,before) || trigger.slot==vehicle.slot ||
+       !GscMapTriggerSelected() || !gscTestSession || !gscTestId ||
+       (e->think && e->think!=multi_wait) || (e->nextthink && e->think!=multi_wait) ||
+       (e->wait>0 && !e->nextthink && !G_Cod1RngOwnerReady()))return 0;
+    payload.kind=GSC_EVENT_ENTITY;
+    for(side=0;side<2;side++) {
+        const GscEntityRef *receiver=side?&vehicle:&trigger;
+        payload.entity=side?trigger:vehicle;
+        if(!gsc_session_notify_entity_with_payload(gscTestSession,gscTestId,receiver,
+             "touch",&payload,1,wake+side,error,sizeof(error)) || wake[side]<0 ||
+           !GscVehicleBrushCurrent(l,brush,before) ||
+           !GscVehicleRef(&vehicle,&l->q.owner) || !GscVehicleRef(&trigger,brush) ||
+           payload.kind!=GSC_EVENT_ENTITY || !GscVehicleRef(&payload.entity,side?brush:&l->q.owner)){
+            G_Printf("[vehicle] touch refused owner=%u trigger=%u side=%d %s\n",
+                     l->q.owner.slot,brush->slot,side,error);
+            return 0;
+        }
+    }
+    if(!GscMapTriggerOffer(&trigger,&vehicle,0) || !GscVehicleBrushCurrent(l,brush,before) ||
+       !GscVehicleRef(&vehicle,&l->q.owner) || !GscVehicleRef(&trigger,brush))return 0;
+
+    if(!e->nextthink) {
+        if(e->wait>0) {
+            uint32_t draw;
+            double delay;
+            if(!G_Cod1RngDraw15(&draw) || !GscVehicleBrushCurrent(l,brush,before))return 0;
+            delay=(e->wait+(((double)draw/16384.0)-1.0)*e->random)*1000.0;
+            if(!(delay>=INT_MIN && delay<=INT_MAX))return 0;
+            due=(int64_t)level.time+(int)delay;
+        }
+        if(due<INT_MIN || due>INT_MAX)return 0;
+        e->nextthink=(int)due;
+        e->think=e->wait>0 ? multi_wait : G_FreeEntity;
+        if(e->wait<=0)e->touch=NULL;
+    }
+    e->activator=g_entities+vehicle.slot;
+    if(g_debugMove.integer>1)
+        G_Printf("[vehicle touch] owner=%u trigger=%u tick=%d touch=%d/%d due=%d\n",
+                 vehicle.slot,trigger.slot,level.time,wake[0],wake[1],e->nextthink);
+    return GscVehicleMethodCurrent(l) && G_Cod1PathTriggerMultipleCurrent(brush);
+}
+
+static int GscVehicleTouches(GscVehicleMethodLease*l){
  vec3_t queryMin,queryMax,mins,maxs;float expectedBounds[12];static const float half[3]={40,40,52};
+ uint32_t seen[(MAX_GENTITIES+31)/32]={0};
  int entities[MAX_GENTITIES],count,i,j;GscEntityRef ref;gentity_t before;const gentity_t*e;
  if(!GscVehicleMethodCurrent(l))return 0;
  for(i=MAX_CLIENTS;i<level.num_entities;i++){
-  e=g_entities+i;if(!e->inuse||!e->classname||strncmp(e->classname,"trigger_",8)||!(e->spawnflags&16))continue;
-  if(strcmp(e->classname,"trigger_multiple")||e->spawnflags!=24||!e->r.linked||!e->r.bmodel||e->r.contents!=8||e->touch||e->use||e->s.modelindex<=0)return 0;
+  e=g_entities+i;
+  if(!e->inuse||!(e->spawnflags&16)||!e->classname||strncmp(e->classname,"trigger_",8))continue;
+  if(strcmp(e->classname,"trigger_multiple")||!G_Cod1EntityCapture(e,&ref)||
+     !(e->r.contents&8)||!G_Cod1PathTriggerMultipleCurrent(&ref))return 0;
  }
  for(i=0;i<3;i++){
   queryMin[i]=l->row->record.origin[i]-half[i];queryMax[i]=l->row->record.origin[i]+half[i];
@@ -18,12 +83,20 @@ static int GscVehicleNoTouch(GscVehicleMethodLease*l){
  count=trap_EntitiesInBox(queryMin,queryMax,entities,MAX_GENTITIES);
  if(!GscVehicleMethodCurrent(l)||memcmp(expectedBounds,queryMin,12)||memcmp(expectedBounds+3,queryMax,12)||count<0||count>=MAX_GENTITIES)return 0;
  for(i=0;i<count;i++){
-  if(entities[i]<0||entities[i]>=level.num_entities)return 0;for(j=0;j<i;j++)if(entities[j]==entities[i])return 0;
+  unsigned slot=(unsigned)entities[i];
+  if(slot>=MAX_GENTITIES||slot>=(unsigned)level.num_entities||
+     (seen[slot/32]&(1u<<(slot%32))))return 0;
+  seen[slot/32]|=1u<<(slot%32);
+ }
+ for(i=0;i<count;i++){
   e=g_entities+entities[i];if(!e->inuse||!(e->r.contents&8))continue;
-  if(!G_Cod1EntityCapture(e,&ref)||!e->classname||strcmp(e->classname,"trigger_multiple")||e->spawnflags!=24||!e->r.linked||!e->r.bmodel||e->touch||e->use)return 0;
+  if(!G_Cod1EntityCapture(e,&ref)||!e->classname||strcmp(e->classname,"trigger_multiple")||
+     !(e->spawnflags&16)||!G_Cod1PathTriggerMultipleCurrent(&ref))return 0;
+  if(!e->touch&&e->wait<=0&&e->think==G_FreeEntity&&e->nextthink>0)continue;
   before=*e;j=trap_EntityContact(mins,maxs,e);
-  if(!GscVehicleMethodCurrent(l)||memcmp(expectedBounds+6,mins,12)||memcmp(expectedBounds+9,maxs,12)||!G_Cod1EntitySameAllocation(&ref)||memcmp(e,&before,sizeof(before)))return 0;
-  if(j){G_Printf("[vehicle] native trigger touch boundary owner=%u trigger=%u\n",l->q.owner.slot,ref.slot);return 0;}
+  if((j!=0&&j!=1)||memcmp(expectedBounds+6,mins,12)||memcmp(expectedBounds+9,maxs,12)||
+     !GscVehicleBrushCurrent(l,&ref,&before))return 0;
+  if(j&&!GscVehicleTouchMultiple(l,&ref,&before))return 0;
  }
  return 1;
 }
@@ -45,7 +118,7 @@ static int GscVehicleFrameOne(GscVehicleRow*r,int now,int(*current)(void*),void*
  gscVehicleBusy=1;gscVehicleCancelled=0;
  if(!GscVehicleMethodCurrent(&l)||(r->firstThink&&!GscVehicleRootZero(&l)))goto done;
  if(!C1VF14_Frame(gscVehicleGraph,l.graph.count,gscVehicleBank.definitions+r->record.definition,&r->record,r->mode,r->firstThink,r->currentSpeed,&next,&result))goto done;
- if(!GscVehicleGround(&l,&next,r->firstThink)||!GscVehicleMethodPublish(&l,&next)||!GscVehicleNoTouch(&l))goto done;
+ if(!GscVehicleGround(&l,&next,r->firstThink)||!GscVehicleMethodPublish(&l,&next)||!GscVehicleTouches(&l))goto done;
  if(!r->firstThink)for(i=0;i<2;i++)if(r->children[i].epoch){
   gentity_t*child=g_entities+r->children[i].slot;r->childLinked[i]=1;l.expected=*r;
   trap_LinkEntity(child);if(!GscVehicleMethodCurrent(&l))goto done;

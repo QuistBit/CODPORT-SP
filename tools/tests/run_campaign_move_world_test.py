@@ -26,7 +26,7 @@ typedef struct {int linked,bmodel,contents,svFlags;float mins[3],maxs[3];} entit
 typedef struct {int number,eType,modelindex;} entityState_t;
 typedef struct {struct {int clientNum,pm_type;} ps;struct {int connected;}pers;} gclient_t;
 typedef struct {int inuse,spawnflags,health,cod1DroppedAmmo;entityShared_t r;entityState_t s;float wait,random;
- gclient_t*client;const char *classname,*model,*target;void(*touch)(void),(*use)(void);} gentity_t;
+ gclient_t*client;const char *classname,*model,*target;int nextthink;void(*touch)(void),(*use)(void),(*think)(void);} gentity_t;
 typedef struct {unsigned slot;} GscEntityRef;
 typedef struct {int linked;unsigned contents,flags;} cod1ActorPathView_t;
 typedef int cod1PlayerLifetime_t;
@@ -46,6 +46,7 @@ static int G_Cod1ContactItemRead(const GscEntityRef*q,C1CWItem*out){
 }
 static int Cod1PathVehicle(const GscEntityRef*q){return q->slot==1?vehicle:0;}
 static void G_Cod1TriggerMultipleTouch(void){}
+static void G_FreeEntity(void){}
 #include "channels.inc"
 static int G_Cod1EntityCapture(gentity_t*e,GscEntityRef*out){
  out->slot=(unsigned)(e-g_entities);return e->inuse;
@@ -116,6 +117,12 @@ int main(void){
    r->nativeContents^=1;check(mask,0);r->nativeContents^=1;
    e->r.mins[1]=1;check(mask,0);e->r.mins[1]=0;
    e->touch=e->touch?NULL:G_Cod1TriggerMultipleTouch;check(mask,0);
+   if(!(i&8)){
+    e->think=G_FreeEntity;check(mask,0);
+    e->nextthink=123;check(mask,!!(i&16));
+    e->wait=r->multipleWait=.5f;check(mask,0);
+    e->wait=r->multipleWait=0;e->nextthink=0;e->think=NULL;
+   }
    e->touch=(i&8)?NULL:G_Cod1TriggerMultipleTouch;current=0;check(mask,0);
   }
   for(i=12;i<=13;i++){

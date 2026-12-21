@@ -417,6 +417,9 @@ static int GscPlacedVehiclesStart(void) {
             G_Printf("[vehicle] BSP owner=%u type=%s name=%s model=%s\n",
                      v.owner.slot,v.request.definition,v.request.targetname,v.request.model);
     }
+    if(gscOrdinaryBspSelected)
+        G_Printf("[Campaign] BSP vehicles ready=%u, trigger_multiple contacts enabled\n",
+                 (unsigned)gscPlacedVehicleCount);
     gscPlacedVehicleCount=0;
     return 1;
 }
