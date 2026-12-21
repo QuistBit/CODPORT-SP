@@ -53,7 +53,7 @@ static int ActorMapStopClear(const cod1ActorLease_t*l,int now){
     (cod1Sentients[l->sentientIndex].rawGoal.node0040&&!ActorMapCoverTravel(cod1Actors+l->actorIndex))||
     (owner->defaults.allocation.cell0134&&(!owner->combat.active||
      !ActorMapOverrideCurrent(l,cod1GenericActors+l->actorIndex,cod1ActorImmediate+l->actorIndex,
-                              owner->defaults.allocation.cell0134,now))))return 0;
+                              owner->defaults.allocation.cell0134,now,0))))return 0;
  pool.owner=l->actorIndex;
  for(i=0;i<C1AS14_ROWS;i++){
   const cod1ActorRecord_t*a=cod1Actors+i;
