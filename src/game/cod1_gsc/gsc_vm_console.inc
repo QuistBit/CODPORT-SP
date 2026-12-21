@@ -9,8 +9,8 @@ int gsc_runtime_select_console_int32_display(GscRuntime *r) {
        r->entity_sequence_busy||r->entity_inheritance_busy||r->entity_field_busy||r->entity_method_busy)return 0;
     r->console_int32_enabled=1;return 1;
 }
-/* R110 print/println wrapper bridge. The original engine display getter is an
- * external boundary: this bounded stage only displays ordinary VM strings.
+/* R110 print/println wrapper bridge. Selected numeric and vector arguments
+ * use the same copied Value text as string conversions.
  * Output remains per argument and a println newline is a separate sink action.
  * Already accepted output is never rolled back after a later refusal. */
 static GscConsoleCallback console_callback(const GscConsoleHost *host,int kind) {
@@ -100,16 +100,24 @@ static int console_statement(GscRuntime *r,int kind,const Value *args,int argc,i
             int32_t integer;
             if(!scalar_get_integer(r,&args[n],line,&integer))return 0;
             Cod1ModelIntText(integer,event.text);event.length=strlen(event.text);
-        } else if(r->program->carbine_items_selected&&args[n].kind==V_NUMBER&&!args[n].integer) {
-            GscStringCastValue value;GscStringCastResult text;
-            memset(&value,0,sizeof(value));value.type=4;value.number=args[n].number;
-            if(GscStringCast(&value,&text,error,sizeof(error))!=1)return rfail(r,line,"unsupported console float display");
-            strcpy(event.text,text.string);event.length=strlen(event.text);
+        } else if((r->program->carbine_items_selected&&args[n].kind==V_NUMBER&&!args[n].integer)||
+                  (r->vector_arithmetic_enabled&&r->program->r232_source_float_selected&&args[n].kind==V_VECTOR)) {
+            GscStringCastValue value={0};GscStringCastResult text;
+            if(args[n].kind==V_VECTOR) {
+                value.type=3;memcpy(value.vector,args[n].vector,sizeof(value.vector));
+            } else {
+                value.type=4;value.number=args[n].number;
+            }
+            if(GscStringCast(&value,&text,error,sizeof(error))!=1)
+                return rfail(r,line,"unsupported console %s display",value.type==3?"vector":"float");
+            event.length=strlen(text.string);
+            if(event.length>=sizeof(event.text))return rfail(r,line,"console value exceeds text capacity");
+            memcpy(event.text,text.string,event.length+1);
         } else {
             /* Native DebugString 469f80 raw2 fallback at46a056 jumps to
              * SL_ConvertToString45ccc0: copy the token, without localization. */
             if(args[n].kind!=V_STRING&&!(r->program->carbine_items_selected&&r->objectives_enabled&&args[n].kind==V_LOCALIZED_STRING))
-                return rfail(r,line,"console display getter admits ordinary strings only in this stage");
+                return rfail(r,line,"console display getter does not support this argument type");
             end=memchr(args[n].str,0,sizeof(args[n].str));
             if(!end)return rfail(r,line,"unterminated console display string");
             event.length=(size_t)(end-args[n].str);memcpy(event.text,args[n].str,event.length+1);
