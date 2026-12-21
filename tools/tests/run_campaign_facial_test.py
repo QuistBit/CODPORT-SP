@@ -51,6 +51,11 @@ int G_Cod1GscMapTriggerPhase(const cod1ActorReadPhase_t*p){return wave;}
 static int ActorPoseReadAllowed(const C1GARecord*r,int now,const C1ActorPoseRead*p){
  return valid&&p->phase.now==now&&p->phase.previousTime==r->tick;
 }
+static int ActorMapFacialPose(const GscActorAnimationRequest*);
+static int provider=1;
+static int ActorFaceCommandCanStage(const C1GARecord*r,const GscActorAnimationRequest*q){
+ return provider&&r==cod1GenericActors&&q->animation[0].ordinal==9;
+}
 /* blend clock */
 static int ActorGenericBinding(const Bound*b,unsigned id){return id==3;}
 static int ActorMapClipRead(unsigned n,unsigned epoch,C1MapClipRead*v){*v=clip;return epoch==4;}
@@ -82,6 +87,24 @@ int main(void){
   BAD(prior.phase.gameFrame,8);BAD(prior.phase.previousTime,440);
   BAD(prior.header.lease.entity.epoch,8);BAD(prior.frame,0);BAD(prior.scripted,0);
   BAD(q.method,GSC_ACTOR_ANIMATION_FLAGGED_RESTART);BAD(q.notify[0],'x');
+  q.method=GSC_ACTOR_ANIMATION_FLAGGED_RESTART;q.animation[0].ordinal=n;
+  strcpy(q.notify,"animscript faceanim");
+  strcpy(cod1GenericNames[4].name,"facial");
+  cod1GenericDefinitions[5].parent=4;cod1GenericDefinitions[5].children=1;
+  strcpy(cod1GenericNames[5].name,"eyes_straight");
+  cod1GenericDefinitions[n].parent=5;
+  assert(ActorMapBlendClock(&m));
+  BAD(wave,0);BAD(provider,0);BAD(valid,0);BAD(f->open,1);BAD(f->count,1);
+  BAD(f->nextNote,1);BAD(f->done,0);BAD(prior.phase.gameFrame,8);
+  BAD(prior.header.lease.entity.epoch,8);BAD(m.lookNodes,1);
+  BAD(q.notify[0],0);BAD(q.method,GSC_ACTOR_ANIMATION_SET);
+  BAD(notes.pending[n],1);BAD(notes.pendingTick[n],450);
+  BAD(q.animation[0].ordinal,C1GA_COUNT);BAD(cod1GenericDefinitions[n].parent,3);
+  BAD(cod1GenericDefinitions[n].children,1);BAD(cod1GenericDefinitions[5].children,0);
+  assert(ActorMapBlendClock(&m));
+  cod1GenericDefinitions[5].parent=cod1GenericDefinitions[5].children=0;
+  cod1GenericNames[5].name[0]=0;
+  q.method=GSC_ACTOR_ANIMATION_SET;q.notify[0]=0;
 #undef BAD
   assert(ActorMapBlendClock(&m)&&f->tick==450&&f->gameFrame==9);
   m.triggerFace=NULL;assert(!ActorMapBlendClock(&m));
@@ -153,7 +176,7 @@ int main(void){
  cod1GenericDefinitions[n].children=1;assert(ActorMapFacialCurrent(&m,&save,0));
  assert(!ActorMapFacialPose(NULL));
  q.animation[0].ordinal=C1GA_COUNT;assert(!ActorMapFacialPose(&q));
- printf("PASS timed clips %u/%u, nested expressions, loop and owner checks, static poses\n",pass,pass+deny);
+ printf("PASS timed clips %u/%u, nested expressions, prior-frame restarts, loop and owner checks, static poses\n",pass,pass+deny);
  return 0;
 }
 """

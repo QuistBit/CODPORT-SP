@@ -205,11 +205,20 @@ static int ActorMapReviewPrivate(const void*p,size_t n){
  * next blend targets. It must keep its old tick until the Actor step.
  * ActorPoseReadAllowed rechecks the full phase, owner and tree revision. */
 extern int G_Cod1GscMapTriggerPhase(const cod1ActorReadPhase_t*);
+static int ActorMapFacialPose(const GscActorAnimationRequest*);
+/* A sound waiter may run in the same pre-Actor VM wave as a brush
+ * activation. Keep the notification on the real facial tree and let
+ * the upcoming Actor clock, not the command, advance it. */
 static int ActorMapTriggerFaceCurrent(const C1ActorMapCommand*m,const C1GARecord*r){
  const C1ActorPoseRead*p=m->triggerFace;
  const C1FaceFrame*f=cod1FaceFrames+m->lease.actorIndex;
- return p&&m->q&&!m->lookNodes&&m->q->method==GSC_ACTOR_ANIMATION_SET&&
-    !m->q->notify[0]&&p->scripted&&p->frame&&f->done&&!f->open&&
+ const GscActorAnimationRequest*q=m->q;
+ return p&&q&&!m->lookNodes&&
+    ((q->method==GSC_ACTOR_ANIMATION_SET&&!q->notify[0])||
+     (q->method==GSC_ACTOR_ANIMATION_FLAGGED_RESTART&&ActorMapFacialPose(q)&&
+      ActorFaceCommandCanStage(r,q)&&r->notify&&!r->notify->pending[q->animation[0].ordinal]&&
+      !r->notify->pendingTick[q->animation[0].ordinal]))&&
+    p->scripted&&p->frame&&f->done==1&&!f->open&&!f->count&&!f->nextNote&&
     p->phase.previousTime==r->tick&&p->phase.gameFrame==level.framenum&&
     !memcmp(&p->header.lease,&m->lease,sizeof(m->lease))&&
     G_Cod1GscMapTriggerPhase(&p->phase)&&ActorPoseReadAllowed(r,m->now,p);
@@ -776,7 +785,6 @@ static int ActorMapPendingCommand(const cod1ActorRecord_t*a,const GscActorAnimat
     (!q->notify[0]&&(q->method==GSC_ACTOR_INTERRUPT_POINT||q->method==GSC_ACTOR_ANIMATION_CLEAR||
    (q->method==GSC_ACTOR_ANIMATION_SET&&!(q->scalar_bits[0]&0x7fffffffu)))));
 }
-static int ActorMapFacialPose(const GscActorAnimationRequest*);
 /* The independent face thread can wake in the same interval as a final
  * stance read. The live facial clock still validates the full command,
  * including its animation, registration, pending note and generation. */
@@ -963,7 +971,14 @@ static int ActorMapFaceCommand(C1ActorMapCommand*m){
  C1ActorXAnimCommand edit={0};
  C1GARecord*r=cod1GenericActors+i;
  int live,ok=0;
- if(cod1MapReview||cod1GenericOperation.busy||!ActorMapReviewOwner(m,&a,0)||!ActorMapFaceBound(i))return 0;
+ C1ActorPoseRead prior;
+ if(cod1MapReview||cod1GenericOperation.busy||m->triggerFace)return 0;
+ if(r->tick!=m->now){
+  if(!m->q||m->q->method!=GSC_ACTOR_ANIMATION_FLAGGED_RESTART||
+     !ActorPoseReadBegin(&m->lease.entity,m->now,&prior))return 0;
+  m->triggerFace=&prior;
+ }
+ if(!ActorMapReviewOwner(m,&a,0)||!ActorMapFaceBound(i))goto done;
  edit.owner=cod1ActorXAnim+i;edit.source=edit.stage=r;edit.faceProvider=edit.direct=1;
  a.items=a.local;a.capacity=4;
  if(!C1XAnimStart(&a.tx,&edit.owner->tree)||!ActorMapReviewRows(&a,r,0)||!ActorFaceStageOwned(&edit,m->q))goto done;
@@ -974,7 +989,10 @@ static int ActorMapFaceCommand(C1ActorMapCommand*m){
     !ActorMapReviewRows(&a,r,1)||!C1XAnimApply(&edit.tx))goto done;
  ActorXAnimPublishRows(&edit);ActorMapFaceProject(i);ok=1;
  G_Printf("[map face] tick=%d slot=%u ordinal=%u name=%s\n",level.time,r->lease.entity.slot,edit.target,edit.name);
+ if(m->triggerFace&&g_debugMove.integer>1)
+  G_Printf("[face wave] owner=%u tick=%d pose=%d node=%u\n",m->lease.entity.slot,m->now,r->tick,edit.target);
 done:
+ m->triggerFace=NULL;
  C1XAnimDiscard(&edit.tx);C1XAnimDiscard(&a.tx);if(a.items!=a.local)free(a.items);
  return ok;
 }
