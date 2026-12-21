@@ -388,7 +388,8 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
    c->returned=run;c->completion=*run;
    memcpy(&c->actor,a,sizeof(*a));memcpy(&c->sentient,t,sizeof(*t));
   }
-  if(!ActorContactCurrent(hit,&a->contacts.hit)||(hit<ENTITYNUM_WORLD&&cod1SentientByEntity[hit])||
+  if(!ActorContactCurrent(hit,&a->contacts.hit)||
+     (hit<ENTITYNUM_WORLD&&cod1SentientByEntity[hit]&&!ActorMapEnemyPlane(a,hit,&a->contacts.hit))||
      !ActorMapCombatStep(s,id,c,error,cap))goto done;
   goto selected;
  }

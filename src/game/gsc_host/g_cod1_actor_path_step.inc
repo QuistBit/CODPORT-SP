@@ -38,6 +38,19 @@ typedef struct {
  int count;
 } C1MapMovement;
 
+/* The first horizontal plane (+35c) belongs to the physics result.
+ * An Actor moving with its animation can hit its current enemy. Retain
+ * the bound player entity, plane, solved velocity and origin together.
+ * This is independent of the reciprocal client PM touch (+11d0). */
+static int ActorMapEnemyPlane(const cod1ActorRecord_t*a,unsigned hit,const C1ContactOwner*owner){
+ cod1ActorLease_t target;
+ if(hit||!a->alive||!a->combat.active||!owner||owner->actorSerial||
+    !ActorRefEqual(&owner->ref,&a->combat.enemy)||owner->ref.slot!=hit||
+    !ActorContactCurrent(hit,owner)||!SentientLeaseForEntity(&owner->ref,&target)||
+    target.kind!=COD1_ACTOR_LEASE_PLAYER||!target.serial||!ActorLeaseValid(&target)||
+    !ActorRefEqual(&target.entity,&owner->ref))return 0;
+ return G_Cod1PlayerLifetimeOwnsSentient(&target.entity,target.serial);
+}
 static int ActorMapMovementState(const cod1ActorRecord_t*a){
  return a->alive?ActorMapSelectedPath(a):
     ActorMapDeathSource(a)&&a->scriptedController.currentSource==GSC_MAP_DEATH&&
@@ -633,10 +646,15 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
  if(!ok||!ActorContactCurrent(hit,&s.contacts.hit)||!ActorContactCurrent(s.ground,&s.contacts.ground)||
     !ActorMapMovementCurrent(&c))goto fail;
  stage=6;
- /* A horizontal slide records the first plane in +35c, even on world
-  * geometry. Carry that contact to the next think with the solved origin,
-  * normal and velocity. Entity contacts still require their own handling. */
- if((s.ground!=2046&&s.ground!=2047)||(hit!=2046&&hit!=2047))goto fail;
+ if(s.ground!=2046&&s.ground!=2047)goto fail;
+ if(hit!=2046&&hit!=2047){
+  if(!aiming||c.target.kind!=COD1_ACTOR_LEASE_PLAYER||
+     !ActorRefEqual(&s.contacts.hit.ref,&c.target.entity)||
+     !ActorMapEnemyPlane(a,hit,&s.contacts.hit))goto fail;
+  if(g_debugMove.integer>1)
+   G_Printf("[map enemy contact] owner=%u tick=%d target=%u ground=%u source=%d\n",
+    l->entity.slot,q->now,hit,s.ground,m->currentSource);
+ }
  stage=9;
  if(!rootMotion&&!stopped&&(!ActorMapWallFinish(&wall,&c,&s,plan.path,replan)||
     !ActorMapMovementCurrent(&c)))goto fail;
