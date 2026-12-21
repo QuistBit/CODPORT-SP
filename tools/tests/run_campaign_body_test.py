@@ -25,12 +25,18 @@ static int associated,resources,queries;
 static int CS_KeyEqual(const Key*a,const Key*b){return !memcmp(a,b,sizeof(*a));}
 static int CD_Associated(const cod1DObjInstance_t*m){assert(m==cod1DObjInstances[3]);return associated;}
 static int CD_QueryResourcesValid(const cod1DObjInstance_t*m){assert(m==cod1DObjInstances[3]);++queries;return resources;}
+enum { MAX_GENTITIES=4, COD1_ACTOR_LEASE_ACTOR=2, COD1_ACTOR_CAPACITY=3 };
+typedef struct { uint64_t epoch;unsigned slot,generation; } GscEntityRef;
+typedef struct { GscEntityRef entity;uint64_t serial;unsigned kind,actorIndex; } cod1ActorLease_t;
+typedef struct { uint64_t id,epoch; } Bank;
 typedef struct {
  uint64_t generation[C1GA_COUNT],pending[C1GA_COUNT];
  int pendingTick[C1GA_COUNT];
  c1afl14State_t flags[C1GA_COUNT];
+ uint64_t ownerIdentity;
 } Notify;
-typedef struct {Notify*notify; c1atl14Node_t*nodes;uint64_t revision;int tick;} C1GARecord;
+typedef struct {Notify*notify; c1atl14Node_t*nodes;uint64_t revision;int tick;
+ int used;cod1ActorLease_t lease;const char*names;} C1GARecord;
 static unsigned cleared;
 static int ActorGenericNameSet(C1GARecord*r,unsigned n,const char*s,int len){
  assert(!s&&!len&&n<C1GA_COUNT&&!r->notify->flags[n].token);
@@ -38,10 +44,9 @@ static int ActorGenericNameSet(C1GARecord*r,unsigned n,const char*s,int len){
 }
 
 enum { C1MAP_BODY_COUNT=2, MAX_CLIENTS=1, ENTITYNUM_MAX_NORMAL=4, C1BODY_POSE_READY=2 };
-typedef struct { uint64_t epoch;unsigned slot,generation; } GscEntityRef;
 typedef struct { uint64_t bank,tree;Key key;struct {uint64_t topologySerial;} model;int busy,cancelled; } C1BodyModel;
-typedef struct { unsigned open,frame;int gameFrame; } C1BodyPose;
-typedef struct { uint64_t bank,generation,identity,tree,record,model,topology;GscEntityRef entity;unsigned slot;int now; } C1BodyPoseKey;
+typedef struct { unsigned open,frame;int gameFrame;uint64_t model,topology;unsigned phase; } C1BodyPose;
+typedef struct { Bank bank;uint64_t generation,identity,tree,record,model,topology;GscEntityRef entity;unsigned slot;int now; } C1BodyPoseKey;
 typedef struct {
  struct {int number,solid,cod1TurretActorGeneration,cod1TurretEpochLo,cod1TurretEpochHi,cod1TurretActorTick;
  struct {float trBase[3];} pos,apos;} s;
@@ -50,17 +55,32 @@ typedef struct {
 } gentity_t;
 static struct {int time,previousTime,framenum;} level={200,150,4};
 static gentity_t g_entities[4];
-static uint64_t cod1GenericMapOwner=39;
+static Bank cod1GenericMapOwner={39,0};
+static int cod1ActorByEntity[4],cod1SentientByEntity[4],allocated;
+static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){
+ return a->slot==b->slot&&a->epoch==b->epoch&&a->generation==b->generation;
+}
+static int G_Cod1EntitySameAllocation(const GscEntityRef*r){
+ return allocated&&r->slot==2&&r->generation==117&&r->epoch==UINT64_C(0x700000001);
+}
 static struct {
  unsigned bodyByEntity[4],poseBusy,generation;
  C1BodyModel models[2];C1GARecord body[2];C1BodyPose pose[2];
- struct {uint64_t revision;} other[3];
+ struct {uint64_t revision;int live;} other[3];
+ int ready,retained,closing,closed[2],detached[2];
 } cod1MapTrees;
-static int BodyMemberAt(unsigned i,const GscEntityRef*r){
- return i==1&&r->slot==2&&r->generation==117&&r->epoch==UINT64_C(0x700000001);
-}
+typedef struct {cod1ActorLease_t lease;unsigned size,pairs;uint64_t keys,values,bytes;} cod1BspLiveRow_t;
+typedef struct {GscEntityRef entity;int startupConsumed,privateFieldsAvailable,nativeStaticAvailable;unsigned rawBytes,rawFieldCount;} cod1PlacedActorSnapshot_t;
+typedef struct {int sealed;uint64_t receipt,bytes,keys,values;unsigned size,pairs;} C1Bsp592Match;
+static struct {cod1PlacedActorSnapshot_t snapshot;} cod1PlacedActors[4];
+static C1Bsp592Match cod1PlacedFieldProof[4];
+static int cod1Actors[3],liveRecord;
+static int ActorMapAvailable(void){return 1;}
+static int ActorLeaseRecordsValid(const cod1ActorLease_t*l){return liveRecord;}
+static int ActorBspLinkedOwner(const int*p){return *p;}
+/* membership */
 static int BodyPoseOwner(const C1BodyPoseKey*k,int phase){
- return phase==2&&k->slot==1&&k->tree==61&&k->record==77&&k->bank==39&&
+ return phase==2&&k->slot==1&&k->tree==61&&k->record==77&&k->bank.id==39&&
         k->generation==100&&k->identity==99&&k->model==18&&k->topology==109&&
         k->now==200&&BodyMemberAt(k->slot,&k->entity);
 }
@@ -68,6 +88,92 @@ static int BodyPoseOwner(const C1BodyPoseKey*k,int phase){
 static int validWire;
 #define C1SourcePoseWireValid(s,t) (validWire&&(t)==200)
 /* production */
+
+static void provenance(void){
+ unsigned i;
+ for(i=0;i<44;i++){
+  cod1ActorLease_t l={{UINT64_C(0x700000001),2,117},81,COD1_ACTOR_LEASE_ACTOR,1};
+  C1BodyModel*m=cod1MapTrees.models+1;
+  C1BodyPose*p=cod1MapTrees.pose+1;
+  C1GARecord*r=cod1MapTrees.body+1;
+  Notify n={0};c1atl14Node_t node={0};
+  memset(&cod1MapTrees,0,sizeof(cod1MapTrees));
+  cod1ActorByEntity[2]=cod1SentientByEntity[2]=0;allocated=1;
+  cod1GenericMapOwner.epoch=l.entity.epoch;
+  cod1MapTrees.ready=cod1MapTrees.retained=cod1MapTrees.other[2].live=1;
+  cod1MapTrees.bodyByEntity[2]=2;cod1MapTrees.generation=100;m->bank=100;
+  r->used=1;r->lease=l;r->notify=&n;r->nodes=&node;r->names="node";
+  n.ownerIdentity=m->tree=99;m->key.slot=2;m->key.epoch=l.entity.epoch;m->key.generation=117;
+  m->key.lease=p->model=18;m->model.topologySerial=p->topology=109;
+  p->phase=C1BODY_POSE_READY;p->frame=9;
+  switch(i){
+   case 0:break;
+   case 1:p->open=1;break;
+   case 2:cod1MapTrees.poseBusy=1;break;
+   case 3:l.serial++;break;
+   case 4:l.actorIndex++;break;
+   case 5:l.kind++;break;
+   case 6:l.entity.slot=0;break;
+   case 7:l.entity.generation++;break;
+   case 8:l.entity.epoch++;break;
+   case 9:cod1MapTrees.ready=0;break;
+   case 10:cod1MapTrees.closing=1;break;
+   case 11:cod1MapTrees.retained=0;break;
+   case 12:cod1MapTrees.generation++;break;
+   case 13:cod1MapTrees.bodyByEntity[2]=0;break;
+   case 14:cod1MapTrees.closed[1]=1;break;
+   case 15:cod1MapTrees.detached[1]=1;break;
+   case 16:r->used=0;break;
+   case 17:r->notify=NULL;break;
+   case 18:r->nodes=NULL;break;
+   case 19:r->names=NULL;break;
+   case 20:r->lease.serial++;break;
+   case 21:r->lease.entity.generation++;break;
+   case 22:n.ownerIdentity++;break;
+   case 23:cod1MapTrees.other[2].live=0;break;
+   case 24:m->busy=1;break;
+   case 25:m->cancelled=1;break;
+   case 26:m->bank++;break;
+   case 27:m->key.slot++;break;
+   case 28:m->key.generation++;break;
+   case 29:m->key.epoch++;break;
+   case 30:m->key.lease++;break;
+   case 31:m->model.topologySerial++;break;
+   case 32:p->phase=0;break;
+   case 33:p->frame=0;break;
+   case 34:cod1ActorByEntity[2]=1;break;
+   case 35:cod1SentientByEntity[2]=1;break;
+   case 36:allocated=0;break;
+   case 37:cod1GenericMapOwner.epoch++;break;
+   case 38:m->tree++;break;
+   case 39:p->topology++;break;
+   case 40:p->model++;break;
+   case 41:l.entity.slot=4;break;
+   case 42:l.actorIndex=COD1_ACTOR_CAPACITY;break;
+   case 43:r->lease.serial=l.serial=0;break;
+  }
+  assert(!G_Cod1BspBodyOwner(NULL));
+  assert(G_Cod1BspBodyOwner(&l)==(i<3));
+  {
+   cod1BspLiveRow_t row={l,87,9,151,248,631};
+   cod1PlacedActorSnapshot_t *s=&cod1PlacedActors[2].snapshot;
+   C1Bsp592Match *proof=cod1PlacedFieldProof+2;
+   s->entity=l.entity;s->privateFieldsAvailable=s->startupConsumed=s->nativeStaticAvailable=1;
+   s->rawBytes=proof->size=row.size;s->rawFieldCount=proof->pairs=row.pairs;
+   proof->sealed=1;proof->receipt=71;proof->bytes=row.bytes;
+   proof->keys=row.keys;proof->values=row.values;
+   assert(G_Cod1BspLiveRows(&row,1,71)==(i<3));
+   if(!i){
+    assert(!G_Cod1BspLiveRows(&row,1,72));
+    proof->sealed=0;assert(!G_Cod1BspLiveRows(&row,1,71));proof->sealed=1;
+    row.keys++;assert(!G_Cod1BspLiveRows(&row,1,71));row.keys--;
+    s->startupConsumed=0;assert(!G_Cod1BspLiveRows(&row,1,71));s->startupConsumed=1;
+    liveRecord=1;assert(!G_Cod1BspLiveRows(&row,1,71));
+    cod1Actors[1]=1;assert(G_Cod1BspLiveRows(&row,1,71));liveRecord=0;
+   }
+  }
+ }
+}
 
 static void physical(void){
  int i;
@@ -79,6 +185,7 @@ static void physical(void){
   C1GARecord*r=cod1MapTrees.body+1;
   memset(&cod1MapTrees,0,sizeof(cod1MapTrees));memset(e,0,sizeof(*e));
   cod1MapTrees.bodyByEntity[2]=2;cod1MapTrees.generation=100;
+  r->used=1;r->lease.entity=ref;
   cod1MapTrees.other[2].revision=61;r->revision=77;r->tick=200;
   p->frame=9;p->gameFrame=4;m->tree=99;m->key.lease=18;m->model.topologySerial=109;
   e->s.number=2;e->r.linked=1;e->r.svFlags=SVF_NOCLIENT;e->clipmask=0x820011;
@@ -228,8 +335,8 @@ static void clocks(void){
  }
 }
 int main(void){
- sparse();adoption();clocks();physical();
- puts("PASS 4095 sparse trees, 65536 fresh body DObj cases, 32 clock guards, retired leaf and 32 physical handoff cases");
+ sparse();adoption();clocks();physical();provenance();
+ puts("PASS 4095 sparse trees, 65536 fresh body DObj cases, 32 clock guards, retired leaf and 32 physical handoff and 44 BSP body ownership cases");
  return 0;
 }
 """
@@ -250,7 +357,12 @@ def main():
     body = (ROOT / "src/game/gsc_host/g_cod1_actor_map_body.inc").read_text(encoding="utf-8")
     server = (CAMPAIGN / "server/sv_cod1_actor_model_apply.inc").read_text(encoding="utf-8")
     read = body.index("uint64_t G_Cod1MapBodyPhysical(")
-    code = FIXTURE.replace("/* production */", "\n".join((
+    placed = (host / "g_cod1_placed_actor_intake.inc").read_text(encoding="utf-8")
+    rows = placed.index("int G_Cod1BspLiveRows(")
+    owner = body.index("int G_Cod1BspBodyOwner(")
+    code = FIXTURE.replace("/* membership */", function(game, "int BodyMemberAt"))
+    code = code.replace("/* production */", "\n".join((
+        body[owner:body.index("\n}", owner) + 2], placed[rows:placed.index("\n}", rows) + 2],
         function(game, "int BodyTreeLayout"), function(game, "void BodyTreeReissue"),
         function(server, "int CS_FreshBodyModel"), function(frame, "void ActorXAnimFrameMirror"),
         function(body, "int BodyClockApply"), body[read:body.index("\n}", read) + 2])))

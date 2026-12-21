@@ -357,8 +357,9 @@ int G_Cod1PlacedActorMatchesFields(const GscEntityRef *ref,const char *bytes,siz
  if(equal&&receipt){proof->receipt=receipt;proof->bytes=bytes;proof->keys=keys;proof->values=values;proof->size=size;proof->pairs=pairs;}
  return equal;
 }
-/* One pure batch. Allocation validity covers both the placed row and
- * its actor lease; entity and sentient generations are still read live. */
+extern int G_Cod1BspBodyOwner(const cod1ActorLease_t*);
+/* Keep the same sealed BSP fields across the transfer to a body.
+ * Neither case can authorize a replacement entity in the same slot. */
 int G_Cod1BspLiveRows(const cod1BspLiveRow_t *rows,unsigned count,uint64_t receipt){
     unsigned i;
     if(!rows || !count || count>COD1_ACTOR_CAPACITY || !receipt || !ActorMapAvailable())return 0;
@@ -366,13 +367,12 @@ int G_Cod1BspLiveRows(const cod1BspLiveRow_t *rows,unsigned count,uint64_t recei
         const cod1BspLiveRow_t *row=rows+i;
         const cod1ActorLease_t *lease=&row->lease;
         const GscEntityRef *ref=&lease->entity;
-        const cod1ActorRecord_t *actor;
         const cod1PlacedActorSnapshot_t *placed;
         const C1Bsp592Match *proof;
-        if(!G_Cod1EntitySameAllocation(ref) || !ActorLeaseRecordsValid(lease) ||
-           lease->actorIndex>=COD1_ACTOR_CAPACITY)return 0;
-        actor=cod1Actors+lease->actorIndex;
-        if(!ActorBspLinkedOwner(actor))return 0;
+        if(!G_Cod1EntitySameAllocation(ref)||lease->actorIndex>=COD1_ACTOR_CAPACITY)return 0;
+        if(ActorLeaseRecordsValid(lease)){
+            if(!ActorBspLinkedOwner(cod1Actors+lease->actorIndex))return 0;
+        }else if(!G_Cod1BspBodyOwner(lease))return 0;
         placed=&cod1PlacedActors[ref->slot].snapshot;
         proof=cod1PlacedFieldProof+ref->slot;
         if(!ActorRefEqual(&placed->entity,ref) || !placed->startupConsumed ||

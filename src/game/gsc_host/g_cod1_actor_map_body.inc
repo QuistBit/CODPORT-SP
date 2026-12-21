@@ -296,6 +296,33 @@ fail:
  return 0;
 }
 
+/* An original BSP Actor can finish its death MAIN without freeing the
+ * entity. Its body record keeps the exact former lease. This proves
+ * continuity of the declaration only, never a live controller or Sentient.
+ * A body may be between pose steps while the Session checks the map. */
+int G_Cod1BspBodyOwner(const cod1ActorLease_t*lease){
+ const GscEntityRef*ref;
+ const C1BodyModel*m;
+ const C1GARecord*r;
+ const C1BodyPose*p;
+ unsigned j;
+ if(!lease||!lease->serial||lease->kind!=COD1_ACTOR_LEASE_ACTOR||
+    lease->actorIndex>=COD1_ACTOR_CAPACITY||!cod1MapTrees.ready||
+    cod1MapTrees.closing||!cod1MapTrees.generation||!cod1MapTrees.retained)return 0;
+ ref=&lease->entity;
+ if(ref->slot<MAX_CLIENTS||ref->slot>=ENTITYNUM_MAX_NORMAL||ref->epoch!=cod1GenericMapOwner.epoch||
+    !G_Cod1EntitySameAllocation(ref)||cod1ActorByEntity[ref->slot]||cod1SentientByEntity[ref->slot]||
+    (j=cod1MapTrees.bodyByEntity[ref->slot]-1)>=C1MAP_BODY_COUNT||
+    cod1MapTrees.closed[j]||!BodyMemberAt(j,ref))return 0;
+ r=cod1MapTrees.body+j;m=cod1MapTrees.models+j;p=cod1MapTrees.pose+j;
+ return !memcmp(&r->lease,lease,sizeof(*lease))&&r->nodes&&r->names&&r->notify&&
+  r->notify->ownerIdentity&&r->notify->ownerIdentity==m->tree&&cod1MapTrees.other[j+1].live&&
+  !m->busy&&!m->cancelled&&m->bank==cod1MapTrees.generation&&
+  m->key.slot==ref->slot&&m->key.epoch==ref->epoch&&m->key.generation==ref->generation&&
+  m->key.lease&&m->key.lease==p->model&&m->model.topologySerial&&
+  m->model.topologySerial==p->topology&&p->phase==C1BODY_POSE_READY&&p->frame;
+}
+
 /* A completed corpse still owns its physical slot. Navigation can
  * exclude that channel only after checking the new model and the
  * publication on either side of the current entity cursor. */

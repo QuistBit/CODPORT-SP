@@ -648,6 +648,7 @@ static int Cod1CohortHeader(uint64_t receipt){
  return 1;
 }
 extern int G_Cod1BspLinkedOwner(const cod1ActorLease_t *);
+extern int G_Cod1BspBodyOwner(const cod1ActorLease_t *);
 static int Cod1CohortRowsFull(uint64_t receipt){uint32_t i;uint64_t program=0;
  for(i=0;i<cod1ActorPrefix.placedRows;i++){
   const cod1ActorBootstrapRow_t*row=&cod1ActorPrefix.rows[i];const Cod1ActorRecordOwner*r;
@@ -666,7 +667,8 @@ static int Cod1CohortRowsFull(uint64_t receipt){uint32_t i;uint64_t program=0;
      * A dying row retains its linked lease through the state-6 transition.
      * These pure reads subsume the prefix's separate live-row scan. */
   if(cod1ActorDeletes[i].state==COD1_ACTOR_DELETE_FAILED||row->retired||!Cod1ActorBspRecordRetained(r,row)||
-     !Cod1AiRefEqual(&row->lease.entity,&row->entity)||!G_Cod1BspLinkedOwner(&row->lease))return 0;
+     !Cod1AiRefEqual(&row->lease.entity,&row->entity)||
+     (!G_Cod1BspLinkedOwner(&row->lease)&&!G_Cod1BspBodyOwner(&row->lease)))return 0;
  }return 1;
 }
 static void Cod1RememberCohort(uint64_t receipt){
