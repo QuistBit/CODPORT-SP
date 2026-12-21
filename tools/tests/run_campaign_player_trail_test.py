@@ -19,7 +19,7 @@ CHECK = r"""
 typedef struct {uint32_t epoch,slot,generation;} GscEntityRef;
 typedef struct {GscEntityRef born;struct {GscEntityRef entity;uint64_t completion;} receipt;uint64_t connection;} C1PlayerLife;
 typedef struct {playerState_t ps;} Client;
-typedef struct {Client*client;struct {vec3_t currentOrigin;} r;} gentity_t;
+typedef struct {Client*client;int health;struct {vec3_t currentOrigin;} r;} gentity_t;
 static C1PlayerLife cod1PlayerLife[1];
 static gentity_t g_entities[2];
 static struct {int time;} level;
@@ -31,6 +31,8 @@ static int Cod1PlayerLifeCompleted(const GscEntityRef*r){return Cod1PlayerLifeRe
 static int G_Cod1PlayerLifetimeOwnsSentient(const GscEntityRef*r,uint64_t serial){
  return Cod1PlayerLifeCompleted(r)&&serial==cod1PlayerLife->connection;
 }
+static int registeredDead;
+static int G_Cod1DeadPlayer(const gentity_t*e){return registeredDead&&e==g_entities;}
 /* player trail */
 int main(void){
  C1PlayerLife*p=cod1PlayerLife;
@@ -65,6 +67,49 @@ int main(void){
   assert(G_Cod1PlayerTrailPrevious(&ref,8,pos,&stamp));
   assert(pos[0]==i-1&&pos[1]==0&&pos[2]==60&&stamp==level.time-501);
  }
+ {
+  c1TrailOwner_t before=cod1TrailOwner;
+  ps->cod1EyeTarget=0;
+  ps->pm_type=PM_DEAD;
+  ps->stats[STAT_COD1_EDGES]=0;
+  ps->deadViewHeight=-16;
+  ps->viewheight=36;
+  ps->stats[STAT_HEALTH]=g_entities->health=-25;
+  level.time+=550;
+  assert(!G_Cod1PlayerFreeTrail(g_entities,0));
+  registeredDead=1;
+  g_entities->health=1;
+  assert(!G_Cod1PlayerFreeTrail(g_entities,0));
+  g_entities->health=-25;ps->stats[STAT_HEALTH]=1;
+  assert(!G_Cod1PlayerFreeTrail(g_entities,0));
+  ps->stats[STAT_HEALTH]=-25;
+  assert(!G_Cod1PlayerFreeTrail(g_entities,0));
+  ps->viewheight=-16;
+  int start=level.time+50;
+  for(int j=0;j<90;j++){
+   int oldTime=ps->commandTime;
+   level.time+=50;ps->commandTime=level.time;
+   g_entities->r.currentOrigin[0]=3000.0f+j;
+   assert(G_Cod1PlayerFreeTrail(g_entities,oldTime));
+   if(j%11)assert(!memcmp(&before,&cod1TrailOwner,sizeof(before)));
+   else{
+    assert(cod1TrailOwner.record.last==level.time);
+    assert(G_Cod1PlayerTrailPrevious(&ref,8,pos,&stamp));
+    if(j)assert(pos[0]==3000.0f+j-11&&pos[1]==0&&pos[2]==8&&stamp==level.time-550);
+    else assert(pos[0]==2000.0f&&pos[2]==60&&stamp==start-600);
+    before=cod1TrailOwner;
+   }
+  }
+  p->born.generation++;
+  assert(!G_Cod1PlayerFreeTrail(g_entities,0));
+  p->born=ref;
+  ps->pm_type=PM_NORMAL;registeredDead=0;
+  level.time+=550;
+  ps->stats[STAT_COD1_EDGES]=COD1_LEAN_ACTIVE;
+  assert(!G_Cod1PlayerFreeTrail(g_entities,0));
+  ps->stats[STAT_HEALTH]=g_entities->health=600;
+  ps->cod1EyeTarget=60;
+ }
  p->receipt.completion++;
  assert(!G_Cod1PlayerTrailPrevious(&ref,8,pos,&stamp));
  level.time+=550;
@@ -73,7 +118,7 @@ int main(void){
  p->connection++;
  assert(!G_Cod1PlayerTrailPrevious(&ref,8,pos,&stamp));
  assert(!G_Cod1PlayerTrailPrevious(&ref,9,pos,&stamp));
- puts("PASS 2000 command pairs, bound release, repeated input, respawn and allocation change");
+ puts("PASS 2000 command pairs, bound release, repeated input, 90 dead commands with timed eyes, respawn and allocation change");
  return 0;
 }
 """

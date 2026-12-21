@@ -472,6 +472,8 @@ static int Cod1PlayerTrailRecord(const C1PlayerLife*r,const GscEntityRef*ref,con
         cod1TrailConnection=r->connection;
         cod1TrailCompletion=r->receipt.completion;
     }
+    if(ps->pm_type==PM_DEAD&&(!G_Cod1DeadPlayer(g_entities+ref->slot)||
+       ps->stats[STAT_HEALTH]>0||g_entities[ref->slot].health>0))return 0;
     return C1TrailAdvance(&cod1TrailOwner,ref->epoch,level.time,g_playerTrailTime.integer,
                           g_entities[ref->slot].r.currentOrigin,ps)>=0;
 }

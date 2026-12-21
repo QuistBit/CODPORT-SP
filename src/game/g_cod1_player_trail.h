@@ -32,7 +32,11 @@ static int C1TrailAdvance(c1TrailOwner_t *owner,uint64_t epoch,int now,int inter
     }
     if((unsigned)r->head>1)return -1;
     if((int32_t)((uint32_t)now-(uint32_t)r->last)<=interval)return 0;
-    if(!ps->cod1EyeTarget || !BG_Cod1LeanActive(ps))return -1;
+    /* GAME 0863D / 73F80 samples the eye after the final movement step.
+     * PM_DEAD uses its settled viewheight once the stance has been cleared. */
+    if(ps->pm_type==PM_DEAD){
+        if(ps->cod1EyeTarget||ps->viewheight!=ps->deadViewHeight)return -1;
+    }else if(!ps->cod1EyeTarget || !BG_Cod1LeanActive(ps))return -1;
     VectorCopy(origin,eye);
     eye[2]+=BG_Cod1LeanEyeHeight(ps);
     COD1_LeanOffset(eye,ps->viewangles[YAW],ps->leanf,16.0f,20.0f);
