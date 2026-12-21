@@ -115,6 +115,20 @@ int R232MapLookMethod(const GscRuntime*r,const GscEntityRef*input,
     request->now_ms!=l->now||(q&&(!m->serial||input!=&q->entity||memcmp(q,request,sizeof(*q)))))return 0;
  return request->method;
 }
+/* A late spawn runs animscripts/init synchronously. Its look thread has
+ * its own task, but must still address the allocation issued to that INIT.
+ * The animation lease serial was observed during the first presence read. */
+int R232MapSpawnLook(const GscRuntime*r,const GscEntityRef*input,
+ int(*current)(void*),void*ctx,const GscActorLookRequest*q){
+ const MapValidationInput*m=mapValidationInput;
+ if(!q||R232MapLookMethod(r,input,current,ctx,q)!=GSC_ACTOR_LOOK_NODES)return 0;
+ return r->factory_init_entry&&r->factory_init_serial&&r->entity_sequence_busy&&
+    r->actor_spawn_preparing&&r->actor_spawn_preparing->serial==r->actor_spawn_preparing_serial&&
+    r->actor_spawn_init_used&&r->actor_spawn_issued.current&&
+    r->actor_spawn_issued.serial==m->serial&&
+    state_ref_equal(input,&r->actor_spawn_issued.owner)&&
+    state_ref_equal(input,&r->factory_init_entry->entity);
+}
 /* A model tag is an entity read, never an Actor presence or an ordinal.
  * The two borrowed scopes share one model lease at this instruction. */
 int R232MapTagOwner(const GscRuntime*r,GscMapExecutionCertificate map,

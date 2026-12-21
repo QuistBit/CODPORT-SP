@@ -95,16 +95,23 @@ int MapSessionBeginLook(const GscActorLookRequest*q,int(*current)(void*),void*ct
     current!=session_map_look_nodes_current||l->nonce!=(uintptr_t)ctx||!session_map_actor_look_scope(l))return 0;
  l->taken=0;return 1;
 }
-/* Initial map bucket only. Checking a completed pair never consumes it. */
+extern int R232MapSpawnLook(const GscRuntime*,const GscEntityRef*,int(*)(void*),void*,
+                            const GscActorLookRequest*);
+/* Startup owns bucket zero. During a live frame only an issued spawn
+ * inside its own INIT may install look nodes. Checking never consumes it. */
 int MapSessionInitialLook(const GscActorLookRequest*q,int(*current)(void*),void*ctx,int take){
  SessionMapActorLookLease*l=sessionMapLookValidation;
  GscR237FrameView v;
  if(!l||l->committed||!l->borrowed||l->taken!=2||l->checking||
     q!=&l->q||q->method!=GSC_ACTOR_LOOK_NODES||current!=session_map_look_nodes_current||
     l->nonce!=(uintptr_t)ctx||(take!=0&&take!=1)||!session_map_actor_look_scope(l)||
-    l->now||!l->s->actor_construct_complete||!l->s->r237_frame_buckets_enabled||
-    !gsc_runtime_r237_frame_view(l->r,&v)||v.frame_open||v.frame_generation||
-    v.host_now_ms||v.vm_bucket_ms)return 0;
+    !l->s->actor_construct_complete||!l->s->r237_frame_buckets_enabled||
+    !gsc_runtime_r237_frame_view(l->r,&v)||v.host_now_ms!=l->now)return 0;
+ if(l->now){
+  if(!v.frame_open||!v.frame_generation||v.vm_bucket_ms<0||v.vm_bucket_ms>l->now||
+     !l->s->actor_spawn_preparing||!l->s->actor_spawn_prepare_request||
+     !R232MapSpawnLook(l->r,l->input,l->current,l->context,l->borrowed))return 0;
+ }else if(v.frame_open||v.frame_generation||v.vm_bucket_ms)return 0;
  if(take)l->committed=1;
  return 1;
 }
