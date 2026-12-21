@@ -47,6 +47,8 @@ static float *ActorScriptFloat(const cod1ActorLease_t *lease,const char *name) {
     if(!Q_stricmp(name,"accuracy"))return &cod1Actors[lease->actorIndex].nativeData.actor.accuracy;
     if(!Q_stricmp(name,"accuracystationarymod"))return &cod1Actors[lease->actorIndex].nativeData.actor.accuracystationarymod;
     if(!Q_stricmp(name,"scariness"))return &cod1Sentients[lease->sentientIndex].defaults.scariness;
+    /* delay is the shared entity float, also populated by the BSP field reader. */
+    if(!Q_stricmp(name,"delay"))return &g_entities[lease->entity.slot].delay;
     return NULL;
 }
 /* Plain native type0 cells. Caller validates the existing Actor lease first;
