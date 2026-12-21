@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0704](../optimization/native-game-runtime/evidence/iteration-0702/README.md)** Связать штатный выход из сценарной анимации с состоянием смерти и пройти бункер в Pathfinder с обычным вводом.
+
 **[E0703](../optimization/native-game-runtime/evidence/iteration-0701/README.md)** Интегрировать запрос к союзнику в GAME и CGAME, проверить GSC на реальной сцене и продолжить обход соседа на маршруте 536.
 
 **[E0702](../optimization/native-game-runtime/evidence/iteration-0700/README.md)** Сверить canShootEnemyFrom с оригинальным запросом по модели и восстановить действие игрока при наведении на союзника с учётом исходных обработчиков GSC.

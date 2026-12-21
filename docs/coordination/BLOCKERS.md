@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0704](../optimization/native-game-runtime/evidence/iteration-0702/README.md)** Смерть во время сценарной сцены, продолжение боя у маяка, смерть игрока от гранаты, перенос тела и сохранения.
+
 **[E0703](../optimization/native-game-runtime/evidence/iteration-0701/README.md)** Обход соседа у бункера, чтение последней позы при смерти, запрос уступить позицию, перенос тела, боль и сохранения.
 
 **[E0702](../optimization/native-game-runtime/evidence/iteration-0700/README.md)** Проверка линии огня у соседнего DObj при выборе позиции, последняя проверка точки модели перед смертью, уступка позиции игроку, передача тела, боль, сохранения.
