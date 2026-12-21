@@ -35,9 +35,10 @@ static int G_Cod1MapTouchOwned(const GscEntityRef*a,uint64_t serial,int now,
  return serial==401&&now==12650&&same(a,&row.lease.entity)&&b==&trigger&&
   current==world&&c==&contact&&b->slot==21&&b->generation==5&&delivery;
 }
+static const char*expected;
 static int send(int*s,uint64_t id,const GscEntityRef*r,const char*name,int*n,const GscEventValue*v){
  assert(s==&session&&id==17);
- if(!v){assert(!strcmp(name,"groundEntChanged")&&same(r,&row.lease.entity));}
+ if(!v){assert(!strcmp(name,expected)&&same(r,&row.lease.entity));}
  else{
   assert(!strcmp(name,"touch")&&count<2&&v->kind==GSC_EVENT_ENTITY);
   assert(same(r,count?&row.lease.entity:&trigger));
@@ -58,7 +59,7 @@ static int gsc_session_notify_entity_with_payload(int*s,uint64_t id,const GscEnt
 #include "events.inc"
 static void reset(void){
  count=checks=queries=world_fail=fail=alter=after=0;ok=delivery=1;
- q.now=12650;q.binding.bank.id=17;
+ expected="groundEntChanged";q.now=12650;q.binding.bank.id=17;
  row.lease.serial=401;row.lease.entity=(GscEntityRef){24,9,14};
  trigger=(GscEntityRef){24,21,5};
 }
@@ -68,6 +69,8 @@ int main(void){
  int i;
  C1MCPrepared copy;C1MCRequest frame;GscEntityRef brush;
  reset();assert(ground()&&count==1&&checks==2);
+ reset();expected="goal";assert(G_Cod1GscMapActorGoal(&q,&row)&&count==1&&checks==2);
+ reset();expected="goal";alter=1;assert(!G_Cod1GscMapActorGoal(&q,&row)&&count==1);
  reset();assert(touch()&&count==2&&queries==4);
  reset();copy=row;assert(!G_Cod1GscMapActorGround(&q,&copy)&&!count);
  reset();frame=q;assert(!G_Cod1GscMapActorGround(&frame,&row)&&!count);
@@ -106,7 +109,7 @@ def main():
     args = parser.parse_args()
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
     src = (HOST / "g_cod1_map_controller_frame.inc").read_text(encoding="utf-8")
-    keep = src[src.index("int G_Cod1GscMapActorGround("):src.index("static int GscMapControllerFrames(")]
+    keep = src[src.index("static int GscMapActorMotionEvent("):src.index("static int GscMapControllerFrames(")]
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)
         (path / "events.inc").write_text(keep, encoding="utf-8")

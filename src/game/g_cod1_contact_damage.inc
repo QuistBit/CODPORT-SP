@@ -1,7 +1,7 @@
 /* GAME 11E10. A projected damage brush keeps its port contents for
  * bullets. Its constructor supplies the team bits absent in CS_Contents.
- * Only one such owner is admitted here, so no ordering between distinct
- * brushes is inferred from the port's sector layout. */
+ * Test every matching brush before offering a touch. A broadphase
+ * overlap does not imply a second contact. */
 extern int G_Cod1DamageTriggerThreadCurrent(const GscEntityRef*,uint64_t);
 static int Cod1ContactDamage(const C1NWRow*v){
  const gentity_t*e;
@@ -46,13 +46,12 @@ int G_Cod1MapTouchOwned(const GscEntityRef*actor,uint64_t serial,int now,
     serial==w->lease.serial&&!memcmp(actor,&w->lease.entity,sizeof(*actor))&&
     Cod1ContactWorldSame(w)&&!memcmp(brush,&c->row->ref,sizeof(*brush))&&Cod1ContactDamage(c->row);
 }
-static int Cod1ContactCapsule(C1CWWorld*w,const C1NWRow*v,int(*current)(void*),void*ctx,
-                              C1CWNotify notify){
+static int Cod1ContactCapsule(C1CWWorld*w,const C1NWRow*v,int(*current)(void*),void*ctx){
  const gentity_t*e=g_entities+w->lease.entity.slot;
  C1CWContact c={w,v,v->ref,current,ctx,0,0};
  vec3_t lo,hi,expectedLo,expectedHi;
  int i,solid,ok=0;
- if(!notify||!Cod1ContactDamage(v)||w->pending||
+ if(!Cod1ContactDamage(v)||w->pending||
     !e->r.linked||e->r.bmodel||e->client||v->ref.slot==w->lease.entity.slot)return 0;
  for(i=0;i<3;i++){
   lo[i]=expectedLo[i]=e->r.currentOrigin[i]+e->r.mins[i];
@@ -67,12 +66,46 @@ static int Cod1ContactCapsule(C1CWWorld*w,const C1NWRow*v,int(*current)(void*),v
  solid=trap_EntityContactCapsule(lo,hi,g_entities+v->ref.slot);
  if((solid!=qfalse&&solid!=qtrue)||memcmp(lo,expectedLo,sizeof(lo))||
     memcmp(hi,expectedHi,sizeof(hi))||!Cod1ContactCurrent(&c))goto done;
- if(solid){
-  c.delivering=1;
-  ok=notify(ctx,&c.brush,Cod1ContactCurrent,&c);
-  c.delivering=0;
-  if(ok!=1||!Cod1ContactCurrent(&c)){ok=0;goto done;}
- }
  ok=solid?2:1;
 done:w->pending=NULL;return ok;
+}
+static int Cod1ContactBrushesCurrent(const C1CWWorld*w){
+ int i;
+ for(i=0;i<w->used;i++){
+  const C1NWRow*v=w->rows+i;
+  if(v->kind==25&&(v->nativeContents&w->teamMask)&&!Cod1ContactDamage(v))return 0;
+ }
+ return 1;
+}
+/* The current MAIN transaction owns one brush/actor event pair.
+ * Reject two true overlaps before either delivery. Never select one
+ * according to enumeration order or substitute an area hit for a touch. */
+static int Cod1ContactBrushes(C1CWWorld*w,int(*current)(void*),void*ctx,C1CWNotify notify){
+ const C1NWRow*hit=NULL;
+ int i,solid,count=0;
+ if(!notify||w->pending)return 0;
+ for(i=0;i<w->used;i++){
+  const C1NWRow*v=w->rows+i;
+  if(v->kind!=25||!(v->nativeContents&w->teamMask))continue;
+  ++count;solid=Cod1ContactCapsule(w,v,current,ctx);
+  if(!solid)return 0;
+  if(solid==2){
+   if(hit)return 0;
+   hit=v;
+  }
+ }
+ if(!hit)return 1;
+ /* The last capsule already validated the actor and the full sweep.
+  * Recheck the earlier brush bindings before making any offer. */
+ if(count>1&&!Cod1ContactBrushesCurrent(w))return 0;
+ {
+  C1CWContact c={w,hit,hit->ref,current,ctx,0,0};
+  int ok;
+  w->pending=&c;c.delivering=1;
+  ok=notify(ctx,&c.brush,Cod1ContactCurrent,&c);
+  c.delivering=0;
+  if(ok!=1||!Cod1ContactCurrent(&c))ok=0;
+  w->pending=NULL;
+  return ok?2:0;
+ }
 }

@@ -202,7 +202,7 @@ static int Cod1ContactListed(const C1CWWorld*w,int n,const int*slots,unsigned ma
 }
 #include "g_cod1_contact_damage.inc"
 static int Cod1ContactAreas(const cod1ActorLease_t*lease,unsigned team,int(*current)(void*),void*ctx,C1CWNotify notify){
- const C1NWRow*damage=NULL;
+ int brushes=0;
  int narrow=1;
  C1CWWorld*w=&cod1ContactWorld;
  int slots[MAX_GENTITIES],i,pass,n,status,ok=0;
@@ -246,11 +246,11 @@ static int Cod1ContactAreas(const cod1ActorLease_t*lease,unsigned team,int(*curr
      * skips its narrow phase for this non-player actor. The whole
      * linked item remains in every unfiltered and ownership check. */
     if(Cod1ContactPickup(v->kind)&&notify)continue;
-    if(!notify||damage||v->kind!=25)goto done;
-    damage=v;
+    if(!notify||v->kind!=25)goto done;
+    ++brushes;
    }
-   if(damage&&!(narrow=Cod1ContactCapsule(w,damage,current,ctx,notify)))goto done;
-  }else if(damage&&!Cod1ContactDamage(damage))goto done;
+   if(brushes&&!(narrow=Cod1ContactBrushes(w,current,ctx,notify)))goto done;
+  }else if(brushes&&!Cod1ContactBrushesCurrent(w))goto done;
  }
  ok=narrow;
 done:
