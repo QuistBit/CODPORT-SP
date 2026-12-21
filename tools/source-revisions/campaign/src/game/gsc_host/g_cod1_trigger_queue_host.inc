@@ -112,6 +112,15 @@ static int GscMapTriggerOffer(const GscEntityRef*receiver,const GscEntityRef*sou
  return GscTestTriggerCurrent(&c)&&C1TQ_Bind(&gscTriggerQueue,c.epoch,c.id)&&
         (!fromVm||gscTriggerQueue.count<C1TQ_CAPACITY)&&C1TQ_Offer(&gscTriggerQueue,receiver,source,&h);
 }
+/* Player shots run outside the VM. Leave non-Actor sessions on their own
+ * delivery path and report a stale selected map before notifying anyone. */
+int G_Cod1MapPlayerTriggerMode(void){
+ if(!gscVehicleFramesSelected||!gscOrdinaryBspSelected)return 0;
+ return !gscTestBusy&&GscMapTriggerSelected()?1:-1;
+}
+int G_Cod1MapPlayerTriggerOffer(const GscEntityRef*trigger,const GscEntityRef*player){
+ return G_Cod1MapPlayerTriggerMode()==1&&GscMapTriggerOffer(trigger,player,0);
+}
 static int GscTestMeleeOffer(const GscEntityRef*receiver,const GscEntityRef*source){
  return GscMapTriggerOffer(receiver,source,1);
 }

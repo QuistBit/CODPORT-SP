@@ -864,6 +864,7 @@ void Bullet_Fire( gentity_t *ent, float spread, int damage ) {
 
 
 #ifdef COD1_PLAYER_LOCATION_SHOTS
+extern int G_Cod1PlayerDamageTriggers(const GscEntityRef*,const vec3_t,const vec3_t,int,int);
 /* 48BD0 takes its direction from the fire parameters and uses the spread
  * endpoint for the ray. A penetrating rifle keeps both for the next trace. */
 static int G_Cod1PlayerLocationShot(gentity_t*attacker,const vec3_t start,const vec3_t end,
@@ -884,7 +885,7 @@ static int G_Cod1PlayerLocationShot(gentity_t*attacker,const vec3_t start,const 
             G_Printf("[player ray] refused tick=%d depth=%d status=%d\n",now,depth,rc);
             return -1;
         }
-        G_Cod1BulletDamageTriggers(q.start,hit.trace.endpos,attacker,*damage);
+        if(!G_Cod1PlayerDamageTriggers(&player,q.start,hit.trace.endpos,*damage,rifle))return -1;
         if(!G_Cod1EntitySameAllocation(&player)||level.time!=now||!G_Cod1ActorShotActive())return -1;
         if(g_debugMove.integer>1)
             G_Printf("[player ray] tick=%d depth=%d rifle=%d hit=%d model=%u bone=%u loc=%u damage=%d\n",
