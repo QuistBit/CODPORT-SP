@@ -1,4 +1,4 @@
-"""Exercise the campaign movement world's door and trigger classification in isolation."""
+"""Exercise physical rows for navigation, including live script weapons."""
 import argparse
 from pathlib import Path
 import subprocess
@@ -30,13 +30,20 @@ typedef struct {int inuse,spawnflags,health,cod1DroppedAmmo;entityShared_t r;ent
 typedef struct {unsigned slot;} GscEntityRef;
 typedef struct {int linked;unsigned contents,flags;} cod1ActorPathView_t;
 typedef int cod1PlayerLifetime_t;
-typedef struct {int kind,projected,model,spawnflags;unsigned nativeContents;float multipleWait,multipleRandom;
+typedef struct {GscEntityRef entity;int present,kind,projected,model,spawnflags;unsigned nativeContents;float multipleWait,multipleRandom;
  entityShared_t shape;const char*modelName;} C1PathEntityRecord;
 static gentity_t g_entities[2];
 static C1PathEntityRecord cod1PathEntities[2];
 static gclient_t g_clients[2];
 static struct {int maxclients;gclient_t*clients;}level;
-static int current,reciprocal;
+static int current,reciprocal,itemLive;
+#define CONTENTS_ITEM 256
+#define CONTENTS_TRIGGER 0x40000000
+typedef struct {uint64_t selection,serial;} C1CWItem;
+static int G_Cod1ContactItemRead(const GscEntityRef*q,C1CWItem*out){
+ if(!itemLive||q->slot!=1)return 0;
+ out->selection=3;out->serial=itemLive;return 1;
+}
 static void G_Cod1TriggerMultipleTouch(void){}
 #include "channels.inc"
 static int G_Cod1EntityCapture(gentity_t*e,GscEntityRef*out){
@@ -117,6 +124,20 @@ int main(void){
    reciprocal=0;check(mask,0);reciprocal=1;
    e->r.contents=0;check(mask,0);
    r->nativeContents=0;check(mask,0);
+  }
+  {
+   C1NWRow a,b;
+   memset(e,0,sizeof(*e));memset(r,0,sizeof(*r));current=1;
+   e->inuse=e->r.linked=1;e->s.eType=ET_ITEM;e->r.contents=CONTENTS_TRIGGER|CONTENTS_ITEM;
+   itemLive=0;check(mask,0);itemLive=7;
+   assert(Cod1NavigationWorldRow(1,mask,&a)&&a.kind==C1NW_SCRIPT_ITEM&&a.itemSelection==3&&a.itemSerial==7);
+   assert(a.nativeContents==0x407c0108u && a.shape.contents==e->r.contents);
+   ++itemLive;assert(Cod1NavigationWorldRow(1,mask,&b)&&memcmp(&a,&b,sizeof(b)));
+   check(mask|0x8u,0);check(mask|CONTENTS_ITEM,0);
+   r->present=1;r->entity.slot=1;check(mask,0);r->present=0;
+   e->cod1DroppedAmmo=1;check(mask,0);e->cod1DroppedAmmo=0;
+   e->r.linked=0;check(mask,0);e->r.linked=1;
+   e->r.contents^=1;check(mask,0);
   }
  }
  printf("PASS world rows=%d refused=%d\n",passed,rejected);

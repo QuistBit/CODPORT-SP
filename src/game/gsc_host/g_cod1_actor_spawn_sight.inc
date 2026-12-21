@@ -234,7 +234,7 @@ static int ActorSpawnSight(const C1VisibilityPlan*p,const cod1ActorLease_t*t,cha
     !ActorSightPlayer(o->player.r.currentOrigin,BG_Cod1LeanEyeHeight(ps),ps->viewangles[YAW],ps->leanf,end))goto done;
  why="head";
  eye=o->cache;
- if(!eye.valid||eye.tick!=o->now||memcmp(&eye.lease,l,sizeof(*l))){
+ if(!eye.valid||!eye.direction||eye.tick!=o->now||memcmp(&eye.lease,l,sizeof(*l))){
   if(!o->now||!ActorFaceTagMatrixRead(&ref,"BIP01 HEAD",o->now,matrix,ActorSightCurrent,o,NULL)||
      !ActorEyeMatrixOrigin(matrix,eye.origin)||!ActorEyeHeading(matrix,eye.forward))goto done;
   eye.tick=o->now;eye.valid=eye.direction=1;eye.lease=*l;

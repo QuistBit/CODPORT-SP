@@ -772,6 +772,16 @@ static gentity_t *G_Cod1DropInventoryWeapon(gentity_t *other,gentity_t *pickup,i
     drop->cod1DroppedAmmo=qtrue;
     drop->cod1DropClip=ps->ammoclip[clip];drop->cod1DropReserve=ps->ammo[ammo];
     drop->cod1DropOwner=other->s.number;drop->cod1DropOwnerUntil=level.time+500;
+#if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
+    if(G_Cod1MapEntities()){
+        extern int G_Cod1InventoryExchangeBind(gentity_t*,gentity_t*);
+        if(!G_Cod1InventoryExchangeBind(other,drop)){
+            G_Printf("[inventory] could not bind exchanged weapon %d at %d\n",weapon,level.time);
+            G_FreeEntity(drop);
+            return NULL;
+        }
+    }
+#endif
     ps->ammoclip[clip]=0;ps->ammo[ammo]=0;
     COM_BitClear(ps->weapons,weapon);
     for(i=1;i<CW_SLOT_COUNT;i++)if(ps->cod1Slots[i]==weapon)ps->cod1Slots[i]=0;

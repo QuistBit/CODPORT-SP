@@ -132,6 +132,15 @@ int main(void){
   nodeReads=0;assert(ActorMapBindPosition(&lease,&a,&run,frame));
   assert(!a.goal.assigned&&!a.goal.node.epoch&&a.goal.assignment==1&&a.goalGraphReceipt==5);
   assert(ActorMapStoredGoal(&lease,&a)&&!nodeReads);
+  /* An interest trace already owns the graph. The public reader stays
+   * closed while the callback validates the exact same actor position. */
+  cod1GraphBusy=1;
+  assert(!ActorMapStoredGoal(&lease,&a)&&ActorMapPositionOnGraph(&lease,&a,5));
+  assert(!ActorMapPositionOnGraph(&lease,&a,0)&&!ActorMapPositionOnGraph(&lease,&a,6));
+  a.goal.assignment++;assert(!ActorMapPositionOnGraph(&lease,&a,5));a.goal.assignment--;
+  s->rawGoal.position[0]+=1;assert(!ActorMapPositionOnGraph(&lease,&a,5));s->rawGoal.position[0]-=1;
+  cod1GraphBusy=0;
+  assert(ActorMapStoredGoal(&lease,&a));
   assert(!ActorMapBindPosition(&lease,&a,&run,frame));
   s->rawGoal.position[0]+=1;assert(!ActorMapStoredGoal(&lease,&a));
   s->rawGoal.position[0]-=1;cod1NodePublication=7;assert(!ActorMapStoredGoal(&lease,&a));
@@ -164,7 +173,7 @@ def main():
     ready = (ROOT / "src/game/gsc_host/g_cod1_actor_map_ready.inc").read_text(encoding="utf-8")
     actual = [function(graph, "G_Cod1PositionGoalGraph"), function(selection, "ActorMapUnroutedDeath")]
     actual.extend(function(route, name) for name in (
-        "ActorMapPositionFields", "ActorMapDeathPosition", "ActorMapPositionBound", "ActorMapBindPosition", "ActorMapStoredGoal"))
+        "ActorMapPositionFields", "ActorMapDeathPosition", "ActorMapPositionOnGraph", "ActorMapPositionBound", "ActorMapBindPosition", "ActorMapStoredGoal"))
     actual.append(function(ready, "ActorMapScriptedDeathReady"))
     code = FIXTURE.replace("@ACTUAL@", "\n".join(actual))
     with tempfile.TemporaryDirectory() as temp:

@@ -56,8 +56,8 @@ static int ActorMapMovementState(const cod1ActorRecord_t*a){
     ActorMapDeathSource(a)&&a->scriptedController.currentSource==GSC_MAP_DEATH&&
     !a->defaults.allocation.cell0134&&!a->pathPlanning;
 }
-static int ActorMapMovementCurrent(void*ctx){
- const C1MapMovement*c=ctx;
+static int ActorMapPositionOnGraph(const cod1ActorLease_t*,const cod1ActorRecord_t*,uint64_t);
+static int ActorMapMovementCheck(const C1MapMovement*c,uint64_t interestGraph){
  const cod1ActorLease_t*l=&c->owner->clock.owner.lease;
  const unsigned i=l->actorIndex;
  const cod1ActorRecord_t*a=cod1Actors+i;
@@ -67,7 +67,9 @@ static int ActorMapMovementCurrent(void*ctx){
  if(!ActorMapPublishCurrent(c->owner)||!ActorLeaseValid(l)||memcmp(l,&r->lease,sizeof(*l))||
     !g_entities[l->entity.slot].r.linked||a->motion.active||a->pathPlanning||
     m->selectionSerial!=c->selection||!c->goal||a->goal.assignment!=c->goal||
-    (!a->goal.assigned&&!ActorMapRouteGoal(l,a))||
+    (interestGraph&&interestGraph!=c->graph)||
+    (!a->goal.assigned&&(interestGraph?
+      (cod1ActorGoalBusy||!ActorMapPositionOnGraph(l,a,interestGraph)):!ActorMapRouteGoal(l,a)))||
     a->mapPath.goal!=c->goal||m->lastSelectionFrame!=a->mapPath.frame||
     m->currentSource!=a->mapPath.source||a->pathGraphReceipt!=c->pathGraph||a->goalGraphReceipt!=c->graph||
     !ActorMapMovementState(a)||
@@ -92,6 +94,9 @@ static int ActorMapMovementCurrent(void*ctx){
  return !memcmp(&f,&c->fields,sizeof(f));
 }
 
+static int ActorMapMovementCurrent(void*ctx){
+ return ActorMapMovementCheck(ctx,0);
+}
 extern int G_Cod1GscMapRecovery(const C1MCRequest*,const C1MCPrepared*,uint64_t,
  const float*,C1PredictionNodes*);
 static int ActorMapRecoveryNodes(void*ctx,const float*center,C1PredictionNodes*out){
@@ -293,18 +298,23 @@ typedef struct {
 } C1MapInterestRead;
 C1EnemyNodeResult G_Cod1NodeInterest(uint64_t,int,int,const C1SentientPosition[2],
  C1NRTrace,void*,int*,float[3]);
-static int ActorInterestCurrent(C1MapInterestRead*q){
+static int ActorInterestCurrent(C1MapInterestRead*q,uint64_t graph){
  const cod1ActorLease_t*l=&q->motion->owner->clock.owner.lease;
  C1SentientPosition p[2]={{0}};
- return ActorMapMovementCurrent(q->motion)&&ActorLeaseValid(&q->target)&&
+ return ActorMapMovementCheck(q->motion,graph)&&ActorLeaseValid(&q->target)&&
    cod1Sentients[q->target.sentientIndex].defaults.team==q->team&&
    ActorEnemyEndpoint(l,p)&&ActorEnemyEndpoint(&q->target,p+1)&&
    !memcmp(q->point,p,sizeof(p));
 }
 static int ActorInterestTrace(void*ctx,const float*a,const float*mins,const float*maxs,
  const float*b,unsigned pass,unsigned pass2,unsigned mask,int*blocked){
- return ActorInterestCurrent(ctx)&&ActorRouteSight(NULL,a,mins,maxs,b,pass,pass2,mask,blocked)&&
-   ActorInterestCurrent(ctx);
+ /* G_Cod1NodeInterest owns this graph throughout its synchronous trace.
+  * Reopening the graph would reject its own busy flag. Check the same
+  * position and both endpoints here, then revalidate publication on return. */
+ C1MapInterestRead*q=ctx;
+ const uint64_t graph=q->motion->graph;
+ return graph&&ActorInterestCurrent(q,graph)&&ActorRouteSight(NULL,a,mins,maxs,b,pass,pass2,mask,blocked)&&
+   ActorInterestCurrent(q,graph);
 }
 static int ActorInterestFacing(C1MapMovement*c,const float*from,float angles[3]){
  const cod1ActorLease_t*l=&c->owner->clock.owner.lease;
@@ -319,9 +329,9 @@ static int ActorInterestFacing(C1MapMovement*c,const float*from,float angles[3])
  if(!q.target.serial)return 1;
  q.team=cod1Sentients[q.target.sentientIndex].defaults.team;
  if(!ActorEnemyEndpoint(l,q.point)||!ActorEnemyEndpoint(&q.target,q.point+1)||
-    !ActorInterestCurrent(&q))return 0;
+    !ActorInterestCurrent(&q,0))return 0;
  result=G_Cod1NodeInterest(c->graph,q.team,now,q.point,ActorInterestTrace,&q,&selected,origin);
- if(!result.receipt||result.receipt!=c->graph||!ActorInterestCurrent(&q)||
+ if(!result.receipt||result.receipt!=c->graph||!ActorInterestCurrent(&q,0)||
     !ActorInterestTarget(l,&after)||memcmp(&after,&q.target,sizeof(after)))return 0;
  /* Cache stores occur in Sentient order. Empty lookup preserves the
   * previous slot. Its fallback/valid bytes still belong to this graph. */

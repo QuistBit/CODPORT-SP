@@ -8,6 +8,19 @@ static int ActorMapStopShape(const cod1ActorRecord_t*a){
    a->mapPath.goal&&a->mapPath.goal<=a->goal.assignment&&
    !C1PFWord((const unsigned char*)a->defaults.pathWords,0x380);
 }
+/* An animation transition may push state 8 while walking or running.
+ * During the overlay 593BE keeps the selected source and the actual
+ * route. Do not treat a moving actor as having reached its goal. */
+static int ActorMapCriticalRoute(const cod1ActorRecord_t*a){
+ if(ActorMapStopShape(a))return 1;
+ return a->alive&&!a->combat.active&&!a->pathPlanning&&a->mapPath.frame&&
+   (a->mapPath.source==2||a->mapPath.source==3)&&
+   a->mapPath.category==1&&!a->mapPath.kind&&
+   (a->defaults.allocation.cell0120==2||a->defaults.allocation.cell0120==4)&&
+   a->mapPath.goal&&a->mapPath.goal==a->goal.assignment&&
+   a->pathGraphReceipt&&a->pathGraphReceipt==a->goalGraphReceipt&&
+   C1PFShort((const unsigned char*)a->defaults.pathWords,0x380)>0;
+}
 static int ActorMapStopped(const cod1ActorRecord_t*a){
  return ActorMapStopShape(a)&&a->mapPath.goal==a->goal.assignment;
 }
@@ -102,7 +115,7 @@ static int ActorMapOrdinaryStack(const cod1ActorRecord_t*a){
  if(a->turretMount.currentStack[0]!=base||a->critical.stack[0]!=base||
     (a->combat.active&&(!a->combat.receipt||a->combat.receipt!=a->goalGraphReceipt)))return 0;
  if(!current&&!planned&&!a->critical.command_count)return 1;
- if(!(a->combat.active?ActorMapCombatShape(a):ActorMapStopShape(a))||(unsigned)current>1u||(unsigned)planned>1u||
+ if(!(a->combat.active?ActorMapCombatShape(a):ActorMapCriticalRoute(a))||(unsigned)current>1u||(unsigned)planned>1u||
     (current&&a->turretMount.currentStack[1]!=COD1_CRITICAL_STATE)||
     (planned&&a->critical.stack[1]!=COD1_CRITICAL_STATE))return 0;
  /* Leave followed by Enter before the next visit reduces POP+PUSH

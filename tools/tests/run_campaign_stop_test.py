@@ -111,6 +111,11 @@ typedef struct {
 #define COD1_SENTIENT_CAPACITY 1
 static struct { int time; } level;
 static cod1ActorRecord_t cod1Actors[1];
+/* Stance passes no animation request. A node query here is a regression. */
+static int ActorMapPendingNode(const cod1ActorRecord_t*a,const GscActorAnimationRequest*q){
+ assert(0 && "unexpected animation node read from stance");
+ return 0;
+}
 /* State dispatch fixture. The full lifetime and allocation tests run
  * separately in run_campaign_death_lifetime_test.py. */
 static int ActorDeathLifetime(const cod1ActorRecord_t*a){
@@ -333,6 +338,36 @@ static void validateStop(void){
  C1PFSetShort(src.defaults.pathWords,0x386,1);
  cod1Actors[0]=src;
  validateStack(src);
+ for(int source=2;source<=3;++source){
+  cod1ActorRecord_t moving=src,bad;
+  moving.turretMount.currentStack[0]=moving.critical.stack[0]=4;
+  moving.pathGraphReceipt=moving.goalGraphReceipt;
+  moving.mapPath.category=1;moving.mapPath.source=source;
+  moving.defaults.allocation.cell0120=4;
+  C1PFSetShort(moving.defaults.pathWords,0x380,4);
+  C1PFSetShort(moving.defaults.pathWords,0x382,4);
+  assert(Cod1ActorCriticalBegin(&moving.critical,0)==COD1_CRITICAL_READ_LABEL);
+  assert(ActorMapOrdinaryStack(&moving)&&!ActorMapStopped(&moving));
+  bad=moving;bad.mapPath.goal++;assert(!ActorMapOrdinaryStack(&bad));
+  bad=moving;bad.goal.assignment++;assert(!ActorMapOrdinaryStack(&bad));
+  bad=moving;bad.pathGraphReceipt++;assert(!ActorMapOrdinaryStack(&bad));
+  bad=moving;bad.mapPath.kind=1;assert(!ActorMapOrdinaryStack(&bad));
+  bad=moving;bad.mapPath.category=7;assert(!ActorMapOrdinaryStack(&bad));
+  bad=moving;bad.mapPath.source=1;assert(!ActorMapOrdinaryStack(&bad));
+  bad=moving;bad.defaults.allocation.cell0120=3;assert(!ActorMapOrdinaryStack(&bad));
+  bad=moving;bad.pathPlanning=1;assert(!ActorMapOrdinaryStack(&bad));
+  bad=moving;bad.alive=0;assert(!ActorMapOrdinaryStack(&bad));
+  bad=moving;C1PFSetShort(bad.defaults.pathWords,0x380,0);assert(!ActorMapOrdinaryStack(&bad));
+  level.time=600;assert(ActorMapConsumeState(&moving,level.time,0));
+  assert(ActorMapOrdinaryStack(&moving)&&moving.turretMount.currentTop==1);
+  assert(Cod1ActorCriticalEnd(&moving.critical,0)==COD1_CRITICAL_LEFT);
+  assert(ActorMapOrdinaryStack(&moving));
+  level.time=850;assert(ActorMapConsumeState(&moving,level.time,0));
+  assert(!moving.turretMount.currentTop&&moving.turretMount.currentStack[0]==4);
+  assert(ActorMapSelectedPath(&moving)&&moving.mapPath.source==source&&
+         C1PFShort(moving.defaults.pathWords,0x380)==4);
+ }
+ puts("PASS state 8 across walking and running with a retained route");
  assert(ActorMapStopped(&src)&&ActorMapSelectedPath(&src));
  for(mask=0;mask<=7;mask++)for(bit=1;bit<=4;bit*=2){
   int path=StancePathMask(&f);

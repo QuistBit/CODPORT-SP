@@ -5,6 +5,14 @@
 typedef struct {GscEntityRef ref;c1dfState state;cod1ModelResourceReference_t model;int modelSlot,itemIndex,wp,cwIndex,broken,reserve,clip,touching;unsigned definitionHash;char classname[64];} C1DroppedRow;
 static struct {uint64_t epoch,key,serial;int(*current)(void*);void*user;GscEntityRef queue[32];C1DroppedRow rows[MAX_GENTITIES];} cod1Drops;
 static struct {int busy,cancelled,checking,hasItem,time,count,registered,queuePinned;GscEntityRef player,queueRefs[32];float playerOrigin[3],queueOrigins[32][3];int queueAlive[32];uint64_t epoch,key,serial;int(*current)(void*);void*user;GscEntityRef ref;gentity_t before;const cod1DroppedItemRequest_t*source;cod1DroppedItemRequest_t request;c1dfState state;cod1AmmoRegistryReceipt_t registry;cod1WeaponRegistrationReceipt_t registration;} cod1DropCall;
+/* An inventory swap uses LaunchItem at the position of the pickup. It
+ * owns clip and reserve, but never enters the 32 moving-drop slots. */
+typedef struct {
+ GscEntityRef ref;
+ int index,weapon,owner,clip,reserve,born;
+ unsigned definition;
+} C1ExchangeWeapon;
+static C1ExchangeWeapon cod1Exchanges[MAX_GENTITIES];
 /* A pickup owns one player/input snapshot across model/log callbacks.
  * After acquisition only allocation identity is checked; no inventory rollback. */
 static struct {int active,cancelled;GscEntityRef item,player;gentity_t body;gclient_t client;} cod1DropPickup;
@@ -15,7 +23,7 @@ static int DropActorScope(void);
 static int DropActorStorage(const void*,size_t);
 static void DropActorReset(void);
 static int DropActorBusy(void);
-int G_Cod1DroppedItemStorageProtected(const void*p,size_t n){return CAR_Overlap(p,n,&cod1DropsStopping,sizeof(cod1DropsStopping))||DropActorStorage(p,n)||CAR_Overlap(p,n,&cod1DropPickup,sizeof(cod1DropPickup))||CAR_Overlap(p,n,&cod1Drops,sizeof(cod1Drops))||CAR_Overlap(p,n,&cod1DropCall,sizeof(cod1DropCall));}
+int G_Cod1DroppedItemStorageProtected(const void*p,size_t n){return CAR_Overlap(p,n,cod1Exchanges,sizeof(cod1Exchanges))||CAR_Overlap(p,n,&cod1DropsStopping,sizeof(cod1DropsStopping))||DropActorStorage(p,n)||CAR_Overlap(p,n,&cod1DropPickup,sizeof(cod1DropPickup))||CAR_Overlap(p,n,&cod1Drops,sizeof(cod1Drops))||CAR_Overlap(p,n,&cod1DropCall,sizeof(cod1DropCall));}
 static int DropBuffers(const void*a,size_t n,void*out,size_t m,char*error,size_t cap){return LiveItemBuffers(a,n,out,m,error,cap)&&!G_Cod1DroppedItemStorageProtected(a,n)&&!G_Cod1DroppedItemStorageProtected(out,m)&&!G_Cod1DroppedItemStorageProtected(error,cap);}
 static int DropMap(void){return !cod1DropsStopping&&LiveItemMap()&&cod1Drops.epoch==cod1EntityEpoch&&cod1Drops.key&&cod1Drops.current;}
 static int DropQueuePinned(void){int i;if(!cod1DropCall.queuePinned)return 1;if(!G_Cod1EntitySameAllocation(&cod1DropCall.player)||memcmp(cod1DropCall.playerOrigin,g_entities[0].r.currentOrigin,12)||memcmp(cod1DropCall.queueRefs,cod1Drops.queue,sizeof(cod1Drops.queue)))return 0;for(i=0;i<32;i++)if(cod1DropCall.queueRefs[i].epoch){int live=G_Cod1EntitySameAllocation(cod1DropCall.queueRefs+i)?1:0;if(live!=cod1DropCall.queueAlive[i]||(live&&memcmp(cod1DropCall.queueOrigins[i],g_entities[cod1DropCall.queueRefs[i].slot].r.currentOrigin,12)))return 0;}return 1;}
@@ -23,13 +31,59 @@ static int DropScope(void){return DropActorScope()&&cod1DropCall.busy&&!cod1Drop
 static int DropFence(void*u){int ok;(void)u;if(!DropScope())return 0;if(cod1DropCall.checking){cod1DropCall.cancelled=1;return 0;}cod1DropCall.checking=1;ok=DropActorProfileCurrent()==1;cod1DropCall.checking=0;return ok&&DropScope();}
 static int DropBegin(const GscEntityRef*ref){if(cod1DropCall.busy){cod1DropCall.cancelled=1;return 0;}if(!DropMap()||cod1Drops.serial==UINT64_MAX)return 0;memset(&cod1DropCall,0,sizeof(cod1DropCall));cod1DropCall.busy=1;cod1DropCall.epoch=cod1Drops.epoch;cod1DropCall.key=cod1Drops.key;cod1DropCall.serial=++cod1Drops.serial;cod1DropCall.current=cod1Drops.current;cod1DropCall.user=cod1Drops.user;cod1DropCall.time=level.time;cod1DropCall.count=level.num_entities;if(ref){if(!G_Cod1EntitySameAllocation(ref)){cod1DropCall.busy=0;return 0;}cod1DropCall.ref=*ref;cod1DropCall.hasItem=1;cod1DropCall.before=g_entities[ref->slot];}if(!DropFence(NULL)){cod1DropCall.busy=0;return 0;}return 1;}
 static void DropEnd(void){memset(&cod1DropCall,0,sizeof(cod1DropCall));}
-void G_Cod1DroppedItemsReset(void){DropActorReset();memset(&cod1DropPickup,0,sizeof(cod1DropPickup));if(cod1DropCall.busy)cod1DropCall.cancelled=1;memset(&cod1Drops,0,sizeof(cod1Drops));}
+void G_Cod1DroppedItemsReset(void){DropActorReset();memset(cod1Exchanges,0,sizeof(cod1Exchanges));memset(&cod1DropPickup,0,sizeof(cod1DropPickup));if(cod1DropCall.busy)cod1DropCall.cancelled=1;memset(&cod1Drops,0,sizeof(cod1Drops));}
 int G_Cod1DroppedItemsSelect(uint64_t key,int(*current)(void*),void*user){if(cod1DropsStopping)return 0;int i,time=level.time,ok=0;uint64_t epoch=cod1EntityEpoch;if(cod1DropCall.busy){cod1DropCall.cancelled=1;return 0;}if(!key||!current||!LiveItemMap()||cod1Drops.key)return 0;memset(&cod1DropCall,0,sizeof(cod1DropCall));cod1DropCall.busy=cod1DropCall.checking=1;if(current(user)!=1||cod1DropCall.cancelled||level.time!=time||cod1EntityEpoch!=epoch||!LiveItemMap())goto done;for(i=0;i<MAX_GENTITIES;i++)if(cod1Drops.rows[i].ref.epoch&&G_Cod1EntitySameAllocation(&cod1Drops.rows[i].ref))goto done;if(current(user)!=1||cod1DropCall.cancelled||level.time!=time||cod1EntityEpoch!=epoch||!LiveItemMap())goto done;ok=1;done:DropEnd();if(ok){memset(&cod1Drops,0,sizeof(cod1Drops));cod1Drops.epoch=epoch;cod1Drops.key=key;cod1Drops.current=current;cod1Drops.user=user;}return ok;}
 
 static int DropNativeId(int port){if(port==ENTITYNUM_NONE)return 2047;if(port==ENTITYNUM_WORLD)return 2046;return port>=0&&port<ENTITYNUM_WORLD?port:-1;}
 static int DropPortId(int native){if(native==2047)return ENTITYNUM_NONE;if(native==2046)return ENTITYNUM_WORLD;return native>=0&&native<ENTITYNUM_WORLD?native:-1;}
 static int DropKind(int native){return native==0?TR_STATIONARY:native==2?TR_LINEAR:native==5?TR_GRAVITY:native==8?TR_GRAVITY_PAUSED:-1;}
 static int DropBody(const C1DroppedRow*r){const gentity_t*e;if(!r||r->broken||!r->ref.epoch||!G_Cod1EntitySameAllocation(&r->ref))return 0;e=g_entities+r->ref.slot;if(!CW_Get(r->cwIndex)||CW_Get(r->cwIndex)->hash!=r->definitionHash||CW_WeaponRoot(r->wp)!=CW_FamilyRoot(r->cwIndex))return 0;return !e->client&&!e->aiCharacter&&!cod1ActorByEntity[r->ref.slot]&&!e->r.bmodel&&!e->neverFree&&!e->physicsObject&&e->s.eType==ET_ITEM&&e->s.modelindex==r->itemIndex&&e->s.modelindex2==r->modelSlot&&e->item==bg_itemlist+r->itemIndex&&e->item->giType==IT_WEAPON&&e->item->giTag==r->wp&&e->classname==r->classname&&!strcmp(e->classname,r->classname)&&e->touch==Touch_Item_Auto&&!e->use&&e->cod1DroppedAmmo&&e->count==r->reserve&&e->cod1DropClip==(r->clip<0?0:r->clip)&&e->cod1DropReserve==(r->reserve<0?0:r->reserve)&&!e->wait&&!e->random&&!e->spawnflags&&!e->target&&!e->targetname&&e->r.contents==(CONTENTS_TRIGGER|CONTENTS_ITEM)&&e->r.svFlags==SVF_USE_CURRENT_ORIGIN&&(e->flags&FL_DROPPED_ITEM)&&!(e->flags&FL_NODRAW)&&!(e->s.eFlags&(EF_NODRAW|EF_SPINNING))&&e->r.ownerNum==ENTITYNUM_NONE&&e->s.pos.trType==DropKind(r->state.kind)&&e->s.pos.trTime==r->state.time&&!e->s.pos.trDuration&&!memcmp(e->s.pos.trBase,r->state.base,12)&&!memcmp(e->s.pos.trDelta,r->state.delta,12)&&!memcmp(e->r.currentOrigin,r->state.origin,12)&&!memcmp(e->s.origin,r->state.origin,12)&&e->s.apos.trType==DropKind(r->state.angularKind)&&e->s.apos.trTime==r->state.angularTime&&!e->s.apos.trDuration&&!memcmp(e->s.apos.trBase,r->state.angularBase,12)&&!memcmp(e->s.apos.trDelta,r->state.angularDelta,12)&&!memcmp(e->r.currentAngles,r->state.angles,12)&&!memcmp(e->s.angles,r->state.angles,12)&&!memcmp(e->r.mins,r->state.mins,12)&&!memcmp(e->r.maxs,r->state.maxs,12)&&e->s.groundEntityNum==DropPortId(r->state.ground)&&e->physicsBounce==0&&(!e->think||e->think==G_FreeEntity);}
+static int ExchangeBody(const C1ExchangeWeapon*x){
+ const gentity_t*e;
+ const gitem_t*item;
+ const cwDef_t*weapon;
+ if(!x->ref.epoch||x->ref.slot<MAX_CLIENTS||x->ref.slot>=ENTITYNUM_MAX_NORMAL||
+    !G_Cod1EntitySameAllocation(&x->ref)||x->owner<0||x->owner>=MAX_CLIENTS||
+    x->index<=0||x->index>=bg_numItems||bg_numItems>MAX_ITEMS||
+    x->born<0||x->born>INT_MAX-30000||x->born>level.time||x->clip<0||x->reserve<0)return 0;
+ e=g_entities+x->ref.slot;item=bg_itemlist+x->index;
+ weapon=CW_WeaponDef(x->weapon);
+ return weapon&&weapon->hash==x->definition&&e->item==item&&item->giType==IT_WEAPON&&
+  item->giTag==x->weapon&&item->classname&&e->classname==item->classname&&
+  e->s.eType==ET_ITEM&&e->s.modelindex==x->index&&!e->client&&!e->r.bmodel&&
+  e->r.linked&&e->r.contents==(CONTENTS_TRIGGER|CONTENTS_ITEM)&&
+  (e->flags&FL_DROPPED_ITEM)&&!(e->flags&FL_NODRAW)&&!(e->s.eFlags&EF_NODRAW)&&
+  e->touch==Touch_Item_Auto&&!e->use&&e->think==G_FreeEntity&&e->nextthink==x->born+30000&&
+  e->cod1DroppedAmmo&&e->cod1DropOwner==x->owner&&e->cod1DropOwnerUntil==x->born+500&&
+  e->cod1DropClip==x->clip&&e->cod1DropReserve==x->reserve;
+}
+int G_Cod1InventoryExchangeBind(gentity_t*player,gentity_t*drop){
+ C1ExchangeWeapon x={0};
+ GscEntityRef owner;
+ const cwDef_t*weapon;
+ if(!player||!drop||!player->client||!G_Cod1EntityCapture(player,&owner)||
+    owner.slot>=MAX_CLIENTS||!G_Cod1EntityCapture(drop,&x.ref)||owner.epoch!=x.ref.epoch||
+    x.ref.slot<MAX_CLIENTS||x.ref.slot>=ENTITYNUM_MAX_NORMAL||
+    drop->s.pos.trType!=TR_STATIONARY||!drop->item||
+    !(weapon=CW_WeaponDef(drop->item->giTag)))return 0;
+ x.owner=owner.slot;x.index=drop->s.modelindex;x.weapon=drop->item->giTag;
+ x.clip=drop->cod1DropClip;x.reserve=drop->cod1DropReserve;
+ x.definition=weapon->hash;x.born=level.time;
+ if(!ExchangeBody(&x)||LiveItemRefEqual(&x.ref,&cod1Drops.rows[x.ref.slot].ref)||
+    LiveItemRefEqual(&x.ref,&cod1Exchanges[x.ref.slot].ref))return 0;
+ cod1Exchanges[x.ref.slot]=x;
+ return 1;
+}
+static int ExchangeRead(const C1ExchangeWeapon*x,C1CWItem*out){
+ C1CWItem v;
+ if(!ExchangeBody(x))return 0;
+ memset(&v,0,sizeof(v));
+ v.selection=x->ref.epoch;v.serial=x->ref.generation;v.index=x->index;v.weapon=x->weapon;
+ v.drop.definition=x->definition;v.drop.clip=x->clip;v.drop.reserve=x->reserve;
+ v.drop.owner=x->owner;v.drop.until=x->born+500;
+ *out=v;
+ return 1;
+}
 /* Area queries do not advance dropped trajectories. Match the exact
  * allocation to one queue cell and its committed model/body. The next
  * sweep checks this projection along with the entire shared shape. */
@@ -38,10 +92,12 @@ int G_Cod1ContactDropRead(const GscEntityRef*input,C1CWItem*out){
  const C1DroppedRow*r;
  const gentity_t*e;
  unsigned i,slot=0;
- if(!input||!out||cod1DropCall.busy||cod1DropPickup.active||!DropMap()||
+ if(!input||!out||cod1DropCall.busy||cod1DropPickup.active||
     !DropBuffers(input,sizeof(*input),out,sizeof(*out),NULL,0)||
-    input->slot<MAX_CLIENTS||input->slot>=ENTITYNUM_MAX_NORMAL||
-    input->epoch!=cod1Drops.epoch||!cod1Drops.serial)return 0;
+    input->slot<MAX_CLIENTS||input->slot>=ENTITYNUM_MAX_NORMAL||!input->epoch)return 0;
+ if(LiveItemRefEqual(input,&cod1Exchanges[input->slot].ref))
+  return ExchangeRead(cod1Exchanges+input->slot,out);
+ if(!DropMap()||input->epoch!=cod1Drops.epoch||!cod1Drops.serial)return 0;
  r=cod1Drops.rows+input->slot;e=g_entities+input->slot;
  if(!LiveItemRefEqual(input,&r->ref)||r->touching||!e->r.linked||
     r->itemIndex<=0||r->itemIndex>=bg_numItems||bg_numItems>MAX_ITEMS||
@@ -75,7 +131,10 @@ int G_Cod1DroppedItemFrame(gentity_t*e){GscEntityRef ref;C1DroppedRow*r;c1dfServ
  * registration or drop queue mutation while the world is borrowed. */
 int G_Cod1MapDroppedWeapon(const GscEntityRef*ref){
     const C1DroppedRow*r;
-    if(!ref||ref->slot>=MAX_GENTITIES||!DropMap()||ref->epoch!=cod1Drops.epoch)return 0;
+    if(!ref||!ref->epoch||ref->slot>=MAX_GENTITIES)return 0;
+    if(LiveItemRefEqual(ref,&cod1Exchanges[ref->slot].ref))
+        return ExchangeBody(cod1Exchanges+ref->slot);
+    if(!DropMap()||ref->epoch!=cod1Drops.epoch)return 0;
     r=cod1Drops.rows+ref->slot;
     return LiveItemRefEqual(ref,&r->ref)&&DropBody(r);
 }

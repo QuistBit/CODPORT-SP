@@ -90,6 +90,9 @@ static int ActorActionPose(C1ALCall *c,C1ActorAction *s,C1ActorPoseRead *read,un
            !ActorEyeMatrixOrigin(matrix,check))return 0;
         memset(&s->eye,0,sizeof(s->eye));s->eye.valid=1;s->eye.tick=c->now;s->eye.lease=c->lease;
         memcpy(s->eye.origin,check,12);
+        /* Melee can be the first consumer this tick. Keep the heading
+         * from the same head matrix for the following sight query. */
+        s->eye.direction=ActorEyeHeading(matrix,s->eye.forward);
     }
     return 1;
 }

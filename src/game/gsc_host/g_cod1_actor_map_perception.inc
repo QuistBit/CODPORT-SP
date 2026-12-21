@@ -6,9 +6,24 @@ struct C1MapPerception {
  C1MapPathOperation *path;
  C1ControllerOperation seal;
 };
-/* State 2 can be entered directly after a timed scripted MAIN returns.
- * That second sight pass has the real closed visit and its return receipt,
- * but no earlier locomotion MAIN. Keep the two owners disjoint. */
+/* A timed scripted MAIN may return straight into combat. ENTER can
+ * also choose a physical cover node before the second sight pass. At
+ * that point there is still no previous locomotion MAIN to validate. */
+static int ActorMapReturnCover(const C1MapPathOperation*c,const cod1ActorLease_t*l,
+                               const cod1ActorRecord_t*a){
+ const cod1ActorTurretMount_t*t=&a->turretMount;
+ const float*origin=g_entities[l->entity.slot].r.currentOrigin;
+ const int action=a->scriptedController.timer28;
+ C1AC14Node n;
+ if(!t->initialized||t->serial!=l->serial||t->mounted||t->requestedGun.epoch||
+    t->occupiedGun.epoch||t->pendingOwnerNotify||t->pendingStateNotify||t->pendingStand||
+    !t->blocker1164Known||t->blocker1164||a->motion.active||a->pathPlanning||
+    t->currentStack[0]!=1||a->critical.top||a->critical.stack[0]!=1||
+    a->critical.command_count||!GscMapCoverSource(a->combat.coverRoot)||
+    !ActorClaimRead(l,c->frame.request.now,&n)||!C1AC14Valid(&n))return 0;
+ if(action==100)return ActorMapCoverPath(a,origin,&n);
+ return action==101&&ActorMapAtCover(origin,&n);
+}
 static int ActorMapCombatReturnSame(const C1MapPathOperation*c,const cod1ActorLease_t*l,
                                     const cod1ActorRecord_t*a){
  const GscActorControllerPrefixRun*run=c->returned;
@@ -19,9 +34,10 @@ static int ActorMapCombatReturnSame(const C1MapPathOperation*c,const cod1ActorLe
    ActorRefEqual(&l->entity,&run->entity)&&run->selection_serial==m->selectionSerial&&
    m->selectionSerial&&m->lastSelectionFrame&&m->lastSelectionFrame<c->frame.request.generation&&
    m->resumed4&&m->currentSource==4&&!m->force250&&
-   a->combat.active&&a->turretMount.currentStack[0]==2&&!a->turretMount.currentTop&&
+   a->combat.active&&!a->turretMount.currentTop&&
    !a->mapPath.frame&&!a->mapPath.goal&&a->goal.assignment&&
-   ActorControllerUnrouted(a)&&ActorMapRouteGoal(l,a);
+   (a->turretMount.currentStack[0]==2?ActorControllerUnrouted(a):ActorMapReturnCover(c,l,a))&&
+   ActorMapRouteGoal(l,a);
 }
 static int ActorMapPathSightSame(const C1MapPathOperation*c){
  const cod1ActorLease_t*l;

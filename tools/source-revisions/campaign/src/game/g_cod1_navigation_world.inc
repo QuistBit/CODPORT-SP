@@ -1,10 +1,11 @@
 #include "g_cod1_navigation_world.h"
+#include "g_cod1_contact_world.h"
 #include "g_cod1_player_lifetime.h"
 #include "g_cod1_r200_collision.h"
 #include "g_cod1_native_grenade.h"
 #include "bg_cod1_grenade_terminal.h"
 int G_Cod1TurretNavigationMask(const GscEntityRef*,unsigned*);
-typedef struct {int active,kind;GscEntityRef ref;unsigned flags,nativeContents;uint64_t bodyModel;cod1PlayerLifetime_t player;cod1ActorPathView_t actor;entityShared_t shape;entityState_t state;} C1NWRow;
+typedef struct {int active,kind;GscEntityRef ref;unsigned flags,nativeContents;uint64_t bodyModel,itemSelection,itemSerial;cod1PlayerLifetime_t player;cod1ActorPathView_t actor;entityShared_t shape;entityState_t state;} C1NWRow;
 static struct {uint64_t serial,receipt,epoch;int now,count,busy,cancelled;unsigned mask;C1NWRow rows[MAX_GENTITIES];} cod1NavigationWorld;
 /* Completed original397F0/39640 BSP birth owns C4=2080. Movement/render
  * changes do not grant collision geometry: only masks excluding2080 enter.
@@ -38,7 +39,7 @@ static int Cod1NavigationTriggerMask(const GscEntityRef*ref,unsigned mask,unsign
  * discriminator has an accompanying C1CWItem snapshot. */
 int G_Cod1MapDroppedWeapon(const GscEntityRef*);
 uint64_t G_Cod1MapBodyPhysical(const GscEntityRef*);
-enum { C1NW_TRIGGER=13, C1CW_IMMEDIATE_ITEM, C1NW_EVENT, C1NW_GRENADE, C1NW_DROPPED, C1NW_CORPSE };
+enum { C1NW_TRIGGER=13, C1CW_IMMEDIATE_ITEM, C1NW_EVENT, C1NW_GRENADE, C1NW_DROPPED, C1NW_CORPSE, C1NW_SCRIPT_ITEM };
 /* Free-standing event entities stay linked while snapshots deliver
  * them. Their lifetime is owned by G_RunEntity. They have no movement
  * channels. Keep the allocation, event state and shape in the same
@@ -83,6 +84,18 @@ static int Cod1NavigationWorldRow(unsigned slot,unsigned mask,C1NWRow*out){
  else if(e->s.eType==ET_ITEM&&e->cod1DroppedAmmo&&G_Cod1MapDroppedWeapon(&v.ref)){
   if((unsigned)e->r.contents&mask)return 0;
   v.kind=C1NW_DROPPED;v.nativeContents=(unsigned)e->r.contents;
+ }
+ else if(e->s.eType==ET_ITEM && !e->cod1DroppedAmmo &&
+         !(r->present && !memcmp(&r->entity,&v.ref,sizeof(v.ref)))){
+  /* An immediate script weapon can be present without a BSP record.
+   * Neither collision mask may include it. Revalidate the live item
+   * and its parent chain on both sides of each movement query. */
+  C1CWItem item;
+  if(!e->r.linked || e->r.contents!=(CONTENTS_TRIGGER|CONTENTS_ITEM) ||
+     ((0x407c0108u|(unsigned)e->r.contents)&mask) ||
+     !G_Cod1ContactItemRead(&v.ref,&item))return 0;
+  v.kind=C1NW_SCRIPT_ITEM;v.nativeContents=0x407c0108u;
+  v.itemSelection=item.selection;v.itemSerial=item.serial;
  }
  else if(G_Cod1ActorPathRead(&v.ref,&v.actor)){
   if(!!v.actor.linked!=!!e->r.linked)return 0;v.kind=4;v.nativeContents=v.actor.contents;v.flags=v.actor.flags;
