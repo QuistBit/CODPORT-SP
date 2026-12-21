@@ -49,6 +49,15 @@ static int GscTestClientStartupIdentity(const GscTestClientStartup*p){
   gsc_session_snapshot(p->session,&s)&&s.session_id==p->id&&!s.error[0]&&
   (s.state==GSC_SESSION_PREPARED||s.state==GSC_SESSION_RUNNING||s.state==GSC_SESSION_COMPLETED);
 }
+/* Both BG player snapshot paths project health <= GIB_HEALTH as
+ * ET_INVISIBLE. Death changes the snapshot, not the completed spawn.
+ * Only the linked local corpse can retain the running map's ownership. */
+static int GscTestStartupPlayerType(const gentity_t*e,int phase){
+ if(e->s.eType==ET_PLAYER)return 1;
+ return phase==3&&e->s.eType==ET_INVISIBLE&&G_Cod1DeadPlayer(e)&&
+  e->r.contents==CONTENTS_CORPSE&&e->health<=GIB_HEALTH&&
+  e->client->ps.stats[STAT_HEALTH]==e->health&&!(e->client->ps.pm_flags&PMF_LIMBO);
+}
 /* Historical completion equality and current startup-player selection are
  * separate. This fence is pure and safe AFTER the last engine callback. */
 static int GscTestClientStartupPlayerCurrentPure(const GscTestClientStartup*p){
@@ -58,7 +67,7 @@ static int GscTestClientStartupPlayerCurrentPure(const GscTestClientStartup*p){
   p->completed_spawn.entity.generation==p->player.generation&&
   p->completed_spawn.entity.slot==p->player.slot&&p->player.slot==0&&
   G_Cod1EntitySameAllocation(&p->player)&&g_entities[0].client==p->client&&
-  GscTestQuakePlayerCurrent(&p->player)&&g_entities[0].r.linked&&g_entities[0].s.eType==ET_PLAYER;
+  GscTestQuakePlayerCurrent(&p->player)&&g_entities[0].r.linked&&GscTestStartupPlayerType(g_entities,p->phase);
 }
 static int GscTestClientStartupCurrent(const GscTestClientStartup*p,int prepared){
  GscSessionSnapshot s;char path[MAX_QPATH];

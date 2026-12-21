@@ -66,6 +66,14 @@ int G_Cod1DroppedItemSpawn(const cod1DroppedItemRequest_t*q,GscEntityRef*out,cha
 }
 #include "gsc_host/g_cod1_actor_player_death.inc"
 @COMMIT@
+#define G_Cod1MapEntities() campaign
+#define g_gametype testGametype
+static vmCvar_t testGametype={.integer=GT_SINGLE_PLAYER};
+@DEAD_PLAYER@
+@OWNER_TYPE@
+static void project(playerState_t*ps,entityState_t*s){
+@PROJECT_TYPE@
+}
 int main(void){
  C1ALCall c={27050,{17,178,4}};
  C1ActorBulletContact v={0};
@@ -130,6 +138,19 @@ int main(void){
   assert(client.respawnTime==c.now+1700&&t->r.maxs[2]==16);
   assert(t->s.eType==ET_PLAYER&&t->r.contents==CONTENTS_CORPSE&&t->r.linked);
   assert(!G_Cod1PlayerRadiusDeath(&q)&&created==2&&links==2&&events==2);
+  t->inuse=qtrue;client.pers.connected=CON_CONNECTED;
+  project(&client.ps,&t->s);
+  assert(t->s.eType==ET_INVISIBLE&&GscTestStartupPlayerType(t,3));
+  assert(!GscTestStartupPlayerType(t,2));
+  client.ps.stats[STAT_HEALTH]=-71;assert(!GscTestStartupPlayerType(t,3));
+  t->health=-71;assert(GscTestStartupPlayerType(t,3));
+  client.ps.pm_flags|=PMF_LIMBO;assert(!GscTestStartupPlayerType(t,3));client.ps.pm_flags&=~PMF_LIMBO;
+  client.ps.pm_type=PM_NORMAL;assert(!GscTestStartupPlayerType(t,3));client.ps.pm_type=PM_DEAD;
+  t->r.contents=CONTENTS_BODY;assert(!GscTestStartupPlayerType(t,3));t->r.contents=CONTENTS_CORPSE;
+  client.pers.connected=CON_DISCONNECTED;assert(!GscTestStartupPlayerType(t,3));client.pers.connected=CON_CONNECTED;
+  t->health=client.ps.stats[STAT_HEALTH]=GIB_HEALTH;assert(GscTestStartupPlayerType(t,3));
+  t->health=client.ps.stats[STAT_HEALTH]=GIB_HEALTH+1;assert(!GscTestStartupPlayerType(t,3));
+  project(&client.ps,&t->s);assert(t->s.eType==ET_PLAYER&&GscTestStartupPlayerType(t,3));
  }
  puts("PASS bullet and radius death, view, drop, player event, receipt, stale and excluded causes");
  return 0;
@@ -146,6 +167,20 @@ def main():
     b = source.index("static void ActorBulletContactCommit(")
     code = CHECK.replace("@CONTACT@", source[a:source.index("} C1ActorBulletContact;", a) + len("} C1ActorBulletContact;")])
     code = code.replace("@COMMIT@", source[b:source.index("\n}", b) + 2])
+    for file, method, label in [
+        ("g_client.c", "qboolean G_Cod1DeadPlayer(", "@DEAD_PLAYER@"),
+        ("gsc_host/g_cod1_client_startup.inc", "static int GscTestStartupPlayerType(", "@OWNER_TYPE@"),
+    ]:
+        text = (GAME / file).read_text(encoding="utf-8")
+        start = text.index(method)
+        code = code.replace(label, text[start:text.index("\n}", start) + 2])
+    bg = (GAME / "bg_misc.c").read_text(encoding="utf-8")
+    projection = []
+    for name in ("BG_PlayerStateToEntityState", "BG_PlayerStateToEntityStateExtraPolate"):
+        start = bg.index("if ( ps->pm_type", bg.index("void " + name + "("))
+        projection.append(bg[start:bg.index("s->number =", start)].strip())
+    assert projection[0] == projection[1]
+    code = code.replace("@PROJECT_TYPE@", projection[0])
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)
         (path / "target.c").write_text(code, encoding="utf-8")
