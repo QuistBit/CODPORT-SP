@@ -159,6 +159,27 @@ static int gsc_session_notify_entity_with_payload(GscSession*s,uint64_t id,const
  ++notified;*woken=1;return 1;
 }
 int G_Cod1GscMapTriggerPhase(const cod1ActorReadPhase_t*);
+typedef struct {
+ int selected,scripted,poisoned,count,nextNote,open,done,tick,gameFrame;
+ uint64_t frame;
+ struct {GscEntityRef entity;} lease;
+} C1FaceFrame;
+static struct {uint64_t id;} cod1GenericMapOwner={17};
+static uint64_t ActorMapPrefixFrame(const C1FaceFrame*);
+static void prefixFrames(int active){
+ C1FaceFrame f={1,1,0,0,0,0,1,17050,155,41,{{7,71,24}}},bad;
+ assert(ActorMapPrefixFrame(&f)==(active?42:0));
+ if(!active)return;
+#define REJECT(field,x) do{bad=f;bad.field=(x);assert(!ActorMapPrefixFrame(&bad));}while(0)
+ REJECT(selected,0);REJECT(scripted,0);REJECT(poisoned,1);REJECT(count,1);
+ REJECT(nextNote,1);REJECT(open,1);REJECT(done,0);REJECT(tick,17000);
+ REJECT(gameFrame,154);REJECT(frame,40);REJECT(frame,42);REJECT(frame,UINT64_MAX);
+ REJECT(lease.entity.epoch,8);
+#undef REJECT
+ ++cod1GenericMapOwner.id;assert(!ActorMapPrefixFrame(&f));--cod1GenericMapOwner.id;
+ f.tick=17100;f.gameFrame=156;f.frame=42;assert(ActorMapPrefixFrame(&f)==42);
+ f.open=1;assert(!ActorMapPrefixFrame(&f));f.done=0;assert(ActorMapPrefixFrame(&f)==42);
+}
 static int GscProfilePhase53(GscSession*s,uint64_t id,uint64_t frame,int exclusive,int(*expired)(void),
  char*error,size_t n,int phase){
  assert(!s->busy&&id==gscTestId&&frame==42&&!exclusive&&!expired&&phase==GSC53_CURRENT);
@@ -169,6 +190,7 @@ static int GscProfilePhase53(GscSession*s,uint64_t id,uint64_t frame,int exclusi
   assert(G_Cod1GscActorReadPhase(&out)&&out.now==17100&&out.previousTime==17050&&
     out.logical==15100&&out.generation==frame&&out.gameFrame==156&&out.nativeStage==NATIVE_TRIGGERS);
   assert(G_Cod1GscMapTriggerPhase(&out));
+  prefixFrames(1);
   ++out.now;assert(!G_Cod1GscMapTriggerPhase(&out));--out.now;
   ++out.generation;assert(!G_Cod1GscMapTriggerPhase(&out));--out.generation;
   ++out.session;assert(!G_Cod1GscMapTriggerPhase(&out));--out.session;
@@ -304,6 +326,7 @@ int main(void){
    assert(!gscMapTriggerBucket);session.busy=1;assert(!G_Cod1GscActorReadPhase(&p));
    gscFrameCursor.generation=f.generation;gscFrameCursor.nativeStage=NATIVE_EXCLUSIVE;
    assert(G_Cod1GscActorReadPhase(&p)&&p.nativeStage==NATIVE_EXCLUSIVE&&!G_Cod1GscMapTriggerPhase(&p));
+   prefixFrames(0);
    session.busy=0;gscFrameCursor.generation=0;gscFrameCursor.nativeStage=NATIVE_BEGIN;
   }
   assert(GscMapTriggerFrame(&f,err,sizeof(err))&&notified==1&&ran==1);
@@ -332,7 +355,7 @@ int main(void){
   reset(0);assert(swing());fault=6;level.time=f.now;session.busy=0;
   assert(GscMapTriggerFrame(&f,err,sizeof(err))&&!notified&&!queued);
  }
- puts("PASS 1024 player bullet filters, 10 contact failures or edge cases, 1024 melee/grenade filters, two clocks, 29 stale or failed dispatches, 4 timers, trigger wave, prior pose and chain contact before/during/after VM");
+ puts("PASS 1024 player bullet filters, 10 contact failures or edge cases, 1024 melee/grenade filters, two clocks, 29 stale or failed dispatches, 4 timers, trigger wave, prior pose, scripted replacement and chain contact before/during/after VM");
  return 0;
 }
 """
@@ -353,8 +376,10 @@ def main():
         ("gsc_host/g_cod1_trigger_queue_host.inc", []),
         ("gsc_host/g_cod1_gsc_test.c", ["static int GscTestChainContact"]),
         ("gsc_host/g_cod1_native_thread_frame.inc", ["int G_Cod1GscActorReadPhase", "int G_Cod1GscMapTriggerPhase"]),
+        ("gsc_host/g_cod1_actor_map_previous.inc", ["static uint64_t ActorMapPrefixFrame"]),
     ]:
-        source = (GAME / path).read_text(encoding="utf-8")
+        root = ROOT / "src/game" if path == "gsc_host/g_cod1_actor_map_previous.inc" else GAME
+        source = (root / path).read_text(encoding="utf-8")
         if not names:
             pieces.append(source[:source.index("static int GscTestTriggerQueueOffer(")] +
                           source[source.index("static int GscMapTriggerFrame("):])

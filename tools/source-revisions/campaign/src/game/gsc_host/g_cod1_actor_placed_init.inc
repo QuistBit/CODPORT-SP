@@ -678,7 +678,7 @@ static int ActorMapPrefixCurrent(FreshPrefixCall*c,const GscActorScriptedPrefixR
  }else if(c->dynamic||!FreshBootstrapTarget(&after))return 0;
  if(!ActorMapPreviousOwner(c,old,finish))return 0;
  view=G_Cod1MapPrefixView(&m->bank,&freshPrefixHost,input,current,ctx,!finish,l->serial,
-      old?a->scriptedController.selectionSerial:0,old?old->frame.frame:0);
+      old?a->scriptedController.selectionSerial:0,old?old->dispatch:0);
  if(!view.source||view.declared!=C1GA_COUNT-1||!view.definition||!view.nodes||
     view.instance!=r->runtime||view.space!=r->catalog||
     (finish&&!ActorMapSameView(&m->view,&view)))return 0;

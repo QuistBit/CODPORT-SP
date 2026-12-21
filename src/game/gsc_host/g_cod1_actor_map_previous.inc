@@ -6,7 +6,24 @@ typedef struct {
  C1NormalRecord record;
  C1FaceFrame frame;
  c1XAnimRow_t row;
+ uint64_t dispatch;
 } C1MapPrevious;
+/* Trigger dispatch precedes this frame's Actor clocks. Bind a replacement
+ * to the current VM frame while keeping the receiver's actual closed pose
+ * and record untouched until the normal state-9 transaction commits. */
+static uint64_t ActorMapPrefixFrame(const C1FaceFrame*f){
+ cod1ActorReadPhase_t p={0};
+ if(!f->frame||!f->selected||!f->scripted||f->poisoned||f->count||f->nextNote)return 0;
+ if(f->tick==level.time&&f->gameFrame==level.framenum)
+  return ((f->open==1&&!f->done)||(!f->open&&f->done==1))?f->frame:0;
+ if(f->open||f->done!=1||f->tick!=level.previousTime||level.previousTime>=level.time||
+    level.framenum<=0||f->gameFrame!=level.framenum-1||f->frame==UINT64_MAX||
+    !G_Cod1GscActorReadPhase(&p)||!G_Cod1GscMapTriggerPhase(&p)||
+    p.now!=level.time||p.previousTime!=f->tick||p.gameFrame!=level.framenum||
+    p.epoch!=f->lease.entity.epoch||p.session!=cod1GenericMapOwner.id||
+    p.generation!=f->frame+1)return 0;
+ return p.generation;
+}
 static int ActorMapPreviousOwner(FreshPrefixCall*c,C1MapPrevious*old,int finish){
  const cod1ActorLease_t*l=&c->lease;
  unsigned i=l->actorIndex,n;
@@ -17,16 +34,17 @@ static int ActorMapPreviousOwner(FreshPrefixCall*c,C1MapPrevious*old,int finish)
  const C1FaceFrame*f=cod1FaceFrames+i;
  const C1ActorXAnim*x=cod1ActorXAnim+i;
  const c1XAnimRow_t*row;
+ uint64_t dispatch;
  if(cod1MapTrees.projection[i].queued.selection)return 0;
  if(!p)return !old&&!c->previousRecord&&a->scriptedAux.record==FRESH_AUX_EMPTY;
- if(!old||cod1ControllerOperation.busy||!ActorMapOutsideClock()||actorStop.busy||
+ if(!old||!(dispatch=ActorMapPrefixFrame(f))||cod1ControllerOperation.busy||!ActorMapOutsideClock()||actorStop.busy||
     !ActorControllerAnimationMutationAllowed()||!ActorControllerForeignMutationAllowed()||
     !ActorControllerFreshDomain(a)||a->scriptStateBusy||!a->dobj.present||
     a->scriptedAux.record!=FRESH_AUX_OWNED||a->scriptedAux.revision>=UINT64_MAX-2||
     !m->initialized||!m->entered||!m->initTask||m->invalid||m->resumed4||m->force250||
     m->actorSerial!=l->serial||m->runtime!=r->runtime||m->catalog!=r->catalog||
     m->currentSource!=4||!m->selectionSerial||m->selectionSerial==UINT64_MAX||
-    !m->lastSelectionFrame||m->lastSelectionFrame>=f->frame||
+    !m->lastSelectionFrame||m->lastSelectionFrame>=dispatch||
     a->turretMount.currentTop!=1||a->turretMount.currentStack[0]!=4||a->turretMount.currentStack[1]!=9||
     a->critical.top!=1||a->critical.stack[0]!=4||a->critical.stack[1]!=9||a->critical.command_count||
     (a->nativeData.entity.nativeEntityFlags&0x30000u)!=0x20000u||
@@ -35,9 +53,7 @@ static int ActorMapPreviousOwner(FreshPrefixCall*c,C1MapPrevious*old,int finish)
     !C1ASR14_Record(&p->value)||p->resources!=c->scriptedRevision||
     p->runtime!=r->runtime||p->catalog!=r->catalog||memcmp(&p->lease,l,sizeof(*l))||
     p->endOrdinal||p->endFrame||p->endSlot||p->endTree||p->endSelection||p->endRegistration||
-    !f->selected||!f->scripted||f->poisoned||f->count||f->nextNote||!f->frame||
-    !((f->open==1&&!f->done)||(!f->open&&f->done==1))||
-    f->tick!=level.time||f->gameFrame!=level.framenum||f->identity!=c->treeIdentity||
+    f->identity!=c->treeIdentity||
     f->runtime!=m->runtime||f->catalog!=m->catalog||memcmp(&f->lease,l,sizeof(*l))||
     x->importChecked||x->importedRevision||x->commandBaseValid||x->closureBaseValid||
     r->tick!=f->tick||r->revision==UINT64_MAX||x->tree.revision==UINT64_MAX)return 0;
@@ -51,8 +67,9 @@ static int ActorMapPreviousOwner(FreshPrefixCall*c,C1MapPrevious*old,int finish)
     memcmp(&row->server,r->nodes+n,sizeof(row->server)))return 0;
  if(p->mapSelection!=m->selectionSerial||p->mapIdentity!=c->treeIdentity||
     p->mapSlot!=row->generation)return 0;
- if(finish)return p==c->previousRecord&&p->revision==c->previousRevision&&n==c->previousClip&&
+ if(finish)return dispatch==old->dispatch&&p==c->previousRecord&&p->revision==c->previousRevision&&n==c->previousClip&&
    !memcmp(p,&old->record,sizeof(*p))&&!memcmp(f,&old->frame,sizeof(*f))&&!memcmp(row,&old->row,sizeof(*row));
+ old->dispatch=dispatch;
  c->previousRecord=p;c->previousRevision=p->revision;c->previousClip=n;
  memcpy(&old->record,p,sizeof(*p));memcpy(&old->frame,f,sizeof(*f));memcpy(&old->row,row,sizeof(*row));
  return 1;
@@ -104,7 +121,7 @@ static int ActorMapPreviousCommit(const FreshPrefixCall*c,C1MapPrevious*old,int*
   C1MapQueued*q=&cod1MapTrees.projection[i].queued;
   memset(q,0,sizeof(*q));
   q->selection=a->scriptedController.selectionSerial;
-  q->lease=c->lease.serial;q->identity=c->treeIdentity;q->frame=old->frame.frame;
+  q->lease=c->lease.serial;q->identity=c->treeIdentity;q->frame=old->dispatch;
   q->registration=old->row.registrationGeneration;q->slot=old->row.generation;
   q->record=c->previousRevision;q->aux=a->scriptedAux.revision+1;q->ordinal=n;
  }
