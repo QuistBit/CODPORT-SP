@@ -45,6 +45,12 @@ static int MotionLink(const cod1ActorLease_t*l){
     ++g_entities[2].r.linkcount;return 1;
 }
 @PUBLISH@
+typedef struct {cod1ActorLease_t actor;} cod1ActorGrenadeCall_t;
+static int checks,deny;
+static int ActorGrenadeCurrent(cod1ActorGrenadeCall_t*q){
+    return ++checks!=deny&&ActorLeaseValid(&q->actor);
+}
+@TRACE@
 int main(void){
     GscEntityRef r={2,5};
     cod1ActorRecord_t*a=cod1Actors+1;
@@ -63,7 +69,22 @@ int main(void){
         generation=5;e->r.linkcount=a->teleportLinkCount=14;
         assert(!ActorTeleportPublish(&r)&&calls==effect+1&&a->teleportLinkCount==14);
     }
-    puts("PASS teleport publication, no second link, stale allocation, failed callback, clock and pose drift");
+    cod1ActorGrenadeCall_t q={{1,{2,5}}};
+    effect=calls=0;
+    memset(e,0,sizeof(*e));e->r.linked=1;
+    e->r.currentOrigin[2]=a->nativeData.entity.origin[2]=4.2619f;
+    e->r.linkcount=a->teleportLinkCount=16;
+    deny=1;
+    assert(!ActorGrenadeTracePose(&q)&&!calls&&a->teleportLinkCount==16);
+    deny=checks=0;
+    assert(ActorGrenadeTracePose(&q)&&calls==1&&checks==2&&!a->teleportLinkCount);
+    assert(ActorGrenadeTracePose(&q)&&ActorTeleportPublish(&r)&&calls==1&&checks==2);
+    a->teleportLinkCount=e->r.linkcount;
+    checks=0;deny=2;
+    assert(!ActorGrenadeTracePose(&q)&&calls==2&&checks==2&&!a->teleportLinkCount);
+    ++generation;
+    assert(!ActorGrenadeTracePose(&q)&&calls==2);
+    puts("PASS teleport before same-tick grenade traces, single publication, stale owners and callback failures");
     return 0;
 }
 """
@@ -71,7 +92,10 @@ int main(void){
 def source():
     text = (ROOT / "src/game/gsc_host/g_cod1_actor_teleport.inc").read_text(encoding="utf-8")
     start = text.index("static int ActorTeleportPublish(")
-    return FIXTURE.replace("@PUBLISH@", text[start:text.index("\n}",start)+2])
+    grenade = (ROOT / "src/game/gsc_host/g_cod1_actor_grenade.inc").read_text(encoding="utf-8")
+    a = grenade.index("static int ActorGrenadeTracePose(")
+    fixture = FIXTURE.replace("@PUBLISH@", text[start:text.index("\n}",start)+2])
+    return fixture.replace("@TRACE@", grenade[a:grenade.index("\n}",a)+2])
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)

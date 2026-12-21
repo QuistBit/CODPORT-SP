@@ -361,6 +361,17 @@ static int ActorGrenadeWorldTeam(void *context, int *team) {
     return 1;
 }
 
+/* A wait may resume before the entity pass which normally publishes
+ * a teleport. An arc trace borrows the current spatial body immediately. */
+static int ActorTeleportPublish(const GscEntityRef *);
+static int ActorGrenadeTracePose(cod1ActorGrenadeCall_t *call) {
+    const cod1ActorLease_t *lease=&call->actor;
+    if (!ActorLeaseValid(lease)) return 0;
+    if (!cod1Actors[lease->actorIndex].teleportLinkCount) return 1;
+    return ActorGrenadeCurrent(call) && ActorTeleportPublish(&lease->entity) &&
+           ActorGrenadeCurrent(call);
+}
+
 static cod1ActorGrenadeResult_t ActorGrenadeCalculate(cod1ActorGrenadeCall_t *call, const vec3_t base,
     const vec3_t offset, cod1ActorArcMode_t mode, cod1ActorGrenadeSolution_t *solution) {
     static const unsigned enemyTeams[5] = {0, 2, 1, 0, 0};
@@ -405,6 +416,8 @@ static cod1ActorGrenadeResult_t ActorGrenadeCalculate(cod1ActorGrenadeCall_t *ca
         return COD1_ACTOR_GRENADE_UNAVAILABLE;
     if (mode == COD1_ARC_BAD_MODE)
         return ActorGrenadeCurrent(call) ? COD1_ACTOR_GRENADE_BAD_MODE : COD1_ACTOR_GRENADE_UNAVAILABLE;
+    if (!ActorGrenadeTracePose(call))
+        return COD1_ACTOR_GRENADE_UNAVAILABLE;
     solution->hasLaunch = 1;
     arc = C1AG_Prepare(&owner, mode, solution->launch, aim, call->gravity, &prepared);
     if (arc == COD1_ARC_UNAVAILABLE)
