@@ -13,6 +13,13 @@ static int ActorMapMethodSame(const C1MapMethodWake*w,const cod1ActorRecord_t*a)
     !memcmp(&w->models,&a->modelComposition,sizeof(w->models))&&
     !memcmp(&w->parts,&a->registeredAttachments,sizeof(w->parts));
 }
+/* Called only after the actual typed command and its independent model
+ * delta both succeeded, including for a detach/attach pair on one note. */
+static void ActorMapMethodAccept(C1ControllerAnimationOperation*o,C1MapMethodWake*w,
+                                 const cod1ActorRecord_t*a){
+ ActorMapMethodCapture(w,a);
+ if(o->q.locomotion_source)o->dobj=w->dobj;
+}
 static int ActorMapMethodFrame(const C1ControllerAnimationOperation*o,const C1MapMethodWake*w){
  const C1MapControllerStep*m=&o->map;
  const cod1ActorLease_t*l=&o->lease;
@@ -28,9 +35,12 @@ static int ActorMapMethodFrame(const C1ControllerAnimationOperation*o,const C1Ma
     memcmp(o->input,&o->q,sizeof(o->q))||memcmp(o->borrowed,&o->api,sizeof(o->api))||
     cod1MapActorCall||cod1FaceFrameOperation||cod1GenericOperation.busy||actorStop.busy)return 0;
  read.q=&m->frame;read.owner=m->owner;
- if(!ActorMapClockOwner(&read)||!m->address||m->address!=cod1NormalRecords[i]||
-    memcmp(m->address,&m->record,sizeof(m->record)))return 0;
+ if(!ActorMapClockOwner(&read))return 0;
  f=cod1FaceFrames+i;a=cod1Actors+i;
+ if(o->q.locomotion_source)
+    return f->open&&!f->done&&!f->count&&!f->nextNote&&ActorMapOrdinaryFrame(o);
+ if(!m->address||m->address!=cod1NormalRecords[i]||
+    memcmp(m->address,&m->record,sizeof(m->record)))return 0;
  return f->frame==m->frame.generation&&f->gameFrame==m->frame.gameFrame&&f->tick==o->now&&
     f->open&&!f->done&&!f->count&&!f->nextNote&&a->dobj.present&&!a->dobj.busy&&
     !a->modelBusy&&!a->modelMethodBusy&&!a->spatial.busy&&
@@ -52,9 +62,9 @@ static int ActorMapMethodRun(C1ControllerAnimationOperation*o){
  if(memcmp(&w.dobj,&o->dobj,sizeof(w.dobj)))return 0;
  o->map.wake=&w;o->vm_running=1;
  ran=o->api.run_current(o->api.context);
- /* A locomotion MAIN can also yield on a note. It has no scripted
-  * attachment record. Revalidate it outside the VM callback against
-  * the same selection, open clock and unchanged model. */
+ /* A locomotion MAIN has no scripted record. Revalidate it outside
+  * the callback against the last confirmed model, including any edits
+  * made by the resumed task. */
  if(source){
   const C1FaceFrame*f=cod1FaceFrames+i;
   o->vm_running=0;o->map.wake=NULL;
@@ -138,7 +148,7 @@ static int ActorMapAttachmentInvoke(const cod1ActorLease_t*l,const GscEntityRef*
     G_Cod1MapAttachment(&m->frame.binding.bank,&cod1ControllerHost,o->input,o->borrowed,
         o->current,o->context,1,l,m->owner.identity,m->selection,ref,method,args,argc)&&
     ActorMapMethodDelta(p,a,method,result,l);
- if(ok)ActorMapMethodCapture(w,a);
+ if(ok)ActorMapMethodAccept(o,w,a);
  w->before=NULL;free(p);
  if(!ok){ActorControllerAnimationDeny();if(disposition==COD1_ACTOR_METHOD_VOID)return 0;}
  return disposition;

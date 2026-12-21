@@ -5,6 +5,29 @@
 extern C1MCRequest G_Cod1MapStepView(const cod1ActorBankOwner_t*,const GscActorScriptedControllerHost*,
  const GscActorControllerRequest*,const GscActorControllerAnimationServices*,int(*)(void*),
  void*,int,const cod1ActorLease_t*,uint64_t,uint64_t);
+/* A normal animation note can rebuild the DObj. The currently selected
+ * motion and the open clock have to survive both sides of that method.
+ * The caller checks the model against the proper before/after image. */
+static int ActorMapOrdinaryFrame(const C1ControllerAnimationOperation*o){
+ const C1MapControllerStep*m=&o->map;
+ const cod1ActorLease_t*l=&o->lease;
+ const GscActorControllerRequest*q=&o->q;
+ const unsigned i=l->actorIndex;
+ const cod1ActorRecord_t*a;
+ const C1FaceFrame*f;
+ if(i>=COD1_ACTOR_CAPACITY||!GscMapOrdinarySource(q->locomotion_source)||
+    cod1NormalRecords[i]||m->address||cod1ControllerOperation.busy||
+    cod1NormalOperation.busy||cod1NormalUpdate.busy)return 0;
+ a=cod1Actors+i;f=cod1FaceFrames+i;
+ return ActorLocomotionAnimationScope(a,q)&&ActorMapRouteGoal(l,a)&&
+    !a->modelBusy&&!a->modelMethodBusy&&!a->spatial.busy&&a->dobj.present&&!a->dobj.busy&&
+    !(a->nativeData.entity.nativeEntityFlags&0x10000u)&&
+    a->scriptedController.revision==o->controllerRevision&&a->scriptedController.selectionSerial==m->selection&&
+    (q->locomotion_source==GSC_MAP_DEATH?ActorMapDeathSource(a):ActorMapOrdinaryStack(a))&&
+    a->scriptedAux.actorSerial==l->serial&&a->scriptedAux.revision==m->aux&&
+    a->scriptedAux.prefix==FRESH_PREFIX_UNUSED&&f->frame==m->frame.generation&&
+    f->gameFrame==m->frame.gameFrame&&f->tick==o->now;
+}
 static int ActorMapStepOwner(const C1ControllerAnimationOperation*o){
  const C1MapControllerStep*m=&o->map;
  const cod1ActorLease_t*l=&o->lease;
@@ -34,14 +57,7 @@ static int ActorMapStepOwner(const C1ControllerAnimationOperation*o){
  if(!ActorMapClockOwner(&read))return 0;
  a=cod1Actors+i;c=&a->scriptedController;f=cod1FaceFrames+i;r=cod1NormalRecords[i];g=cod1GenericActors+i;
  if(q->locomotion_source)
-  return ActorLocomotionAnimationScope(a,q)&&!r&&!m->address&&ActorMapRouteGoal(l,a)&&
-   !a->modelBusy&&!a->modelMethodBusy&&!a->spatial.busy&&a->dobj.present&&!a->dobj.busy&&
-   !memcmp(&a->dobj,&o->dobj,sizeof(o->dobj))&&!(a->nativeData.entity.nativeEntityFlags&0x10000u)&&
-   c->revision==o->controllerRevision&&c->selectionSerial==m->selection&&
-   (q->locomotion_source==GSC_MAP_DEATH?ActorMapDeathSource(a):ActorMapOrdinaryStack(a))&&
-   a->scriptedAux.actorSerial==l->serial&&
-   a->scriptedAux.revision==m->aux&&a->scriptedAux.prefix==FRESH_PREFIX_UNUSED&&
-   f->frame==live.generation&&f->gameFrame==live.gameFrame&&f->tick==o->now;
+  return !memcmp(&a->dobj,&o->dobj,sizeof(o->dobj))&&ActorMapOrdinaryFrame(o);
  if(!a->dobj.present||a->dobj.busy||memcmp(&a->dobj,&o->dobj,sizeof(o->dobj))||
     a->modelBusy||a->modelMethodBusy||a->spatial.busy||a->nativeData.entity.nativeEntityFlags&0x10000u||
     !ActorControllerFreshDomain(a)||c->currentSource!=4||c->revision!=o->controllerRevision||

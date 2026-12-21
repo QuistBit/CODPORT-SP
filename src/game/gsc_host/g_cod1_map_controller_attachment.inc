@@ -10,7 +10,7 @@ int G_Cod1MapAttachment(const cod1ActorBankOwner_t*b,const GscActorScriptedContr
  const C1MCRequest*frame=&gscFrameCursor.mapClock.q;
  return q&&api&&selection&&ref&&args&&
     GscMapControllerRow(b,&q->entity,q->now_ms,q->frame_generation,lease,identity)&&
-    q->actor_serial==lease->serial&&!q->locomotion_source&&
+    q->actor_serial==lease->serial&&(!q->locomotion_source||GscMapOrdinarySource(q->locomotion_source))&&
     !memcmp(&q->entity,ref,sizeof(*ref))&&
     MapSessionMethod(gscTestSession,b->id,b->early,map,frame->binding.key,
         G_Cod1ActorPresenceHost(),host,q,api,current,token,phase,selection,ref,method,args,argc);

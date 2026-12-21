@@ -60,13 +60,25 @@ static int wake(void*user){
  case 17:o->q.locomotion_source=0;break;
  case 18:o->lease.actorIndex=1000;break;
  case 19:o->map.mapped=0;break;
+ case 20:case 21:case 22:
+  /* A verified hand change rebuilds the model twice during one wake. */
+  for(int j=0;j<2;j++){
+   cod1ActorRecord_t*a=cod1Actors+1;
+   assert(ActorMapMethodSame(o->map.wake,a)&&a->dobj==o->dobj);
+   a->dobj++;a->assignedModel++;a->modelComposition++;
+   a->registeredAttachments+=j?1:-1;
+   ActorMapMethodAccept(o,o->map.wake,a);
+  }
+  if(change==21)cod1Actors[1].modelComposition++;
+  if(change==22)cod1Actors[1].dobj--;
+  break;
  }
  return 1;
 }
 int main(void){
  int count=0;
  for(unsigned source=1;source<=17;source++){
-  for(change=0;change<=19;change++){
+  for(change=0;change<=22;change++){
    C1ControllerAnimationOperation o={0};
    cod1Actors[1]=(cod1ActorRecord_t){123,2,3,4};
    cod1NormalRecords[1]=NULL;
@@ -74,7 +86,8 @@ int main(void){
    visits=oldChecks=currentChecks=0;
    o.api.context=&o;o.api.run_current=wake;o.dobj=123;o.map.mapped=1;
    o.lease.actorIndex=1;o.q.locomotion_source=source;
-   assert(ActorMapMethodRun(&o)==!change);
+   assert(ActorMapMethodRun(&o)==(!change||change==20));
+   if(change==20)assert(currentChecks==1&&o.dobj==125&&cod1Actors[1].registeredAttachments==4);
    assert(!o.vm_running&&!o.map.wake&&!oldChecks&&visits==1);
    if(!change)assert(currentChecks==1);
    ++count;
@@ -89,7 +102,7 @@ int main(void){
   o.map.address=NULL;
   assert(!ActorMapMethodRun(&o)&&oldChecks==2&&!currentChecks);
  }
- printf("PASS %d note wake cases, stale callbacks and scripted record ownership\n",count);
+ printf("PASS %d note wake cases, hand changes, stale callbacks and scripted record ownership\n",count);
  return 0;
 }
 """
