@@ -10,7 +10,17 @@ static struct {int busy,cancelled;uint64_t serial;void*stage;size_t bytes;} cod1
 static GscActorAnimationHost cod1ActorImmediateFacade;
 static int ActorImmediatePrivate(const void*p,size_t n){return ActorOrientationPrivate(p,n)||MoveDeltaGamePrivate(p,n)||ActorFloatPrivate(p,n)||ActorStancePrivate(p,n)||ActorAnimationMotionPrivate(p,n)||ActorOverlap(p,n,&cod1ActorImmediateOperation,sizeof(cod1ActorImmediateOperation))||ActorOverlap(p,n,cod1ActorImmediate,sizeof(cod1ActorImmediate))||ActorOverlap(p,n,&cod1ActorImmediateFacade,sizeof(cod1ActorImmediateFacade))||(cod1ActorImmediateOperation.stage&&ActorOverlap(p,n,cod1ActorImmediateOperation.stage,cod1ActorImmediateOperation.bytes));}
 static void ActorImmediateReset(void){ActorOrientationReset();ActorAnimationMotionReset();if(cod1ActorImmediateOperation.busy)cod1ActorImmediateOperation.cancelled=1;if(cod1ActorImmediateOperation.serial!=UINT64_MAX)cod1ActorImmediateOperation.serial++;memset(cod1ActorImmediate,0,sizeof(cod1ActorImmediate));}
-typedef struct {GscActorAnimationRequest q;cod1ActorLease_t lease;uint64_t serial,epoch;cod1ActorRecord_t actor;gentity_t body;C1AIRecord previous;C1GARecord aimTree;const GscActorAnimationRequest*source;int(*current)(void*);void*ctx;} C1AICall;
+typedef struct {GscActorAnimationRequest q;cod1ActorLease_t lease;uint64_t serial,epoch;cod1ActorRecord_t actor;gentity_t body;C1AIRecord previous;C1GARecord aimTree;C1ActorMapCommand*map;const GscActorAnimationRequest*source;int(*current)(void*);void*ctx;} C1AICall;
+/* A late script thread can restore default facing while SET 6 is
+ * queued. Its original map request and the still selected Actor clock
+ * must both survive each fence. No other immediate action inherits it. */
+static int ActorImmediateLease(const GscActorAnimationRequest*q,C1ActorMapCommand*map,
+ int(*current)(void*),void*ctx,cod1ActorLease_t*l){
+ if(ActorGoalLease(&q->entity,l))return 1;
+ return map&&map->q==q&&q->method==GSC_ACTOR_ANIMATION_ORIENT_MODE&&
+  ActorClockLease(&q->entity,l)&&ActorMapPendingCommand(cod1Actors+l->actorIndex,q)&&
+  ActorMapCommandCurrent(map,q,l,current,ctx);
+}
 static int ActorImmediateScope(C1AICall*c){cod1ActorLease_t after;
  return c&&cod1ActorImmediateOperation.busy&&!cod1ActorImmediateOperation.cancelled&&c->serial==cod1ActorImmediateOperation.serial&&c->epoch==cod1EntityEpoch&&
   (c->q.method!=GSC_ACTOR_ANIMATION_AIM_NODES||
@@ -18,7 +28,7 @@ static int ActorImmediateScope(C1AICall*c){cod1ActorLease_t after;
     !memcmp(&c->aimTree,cod1GenericActors+c->lease.actorIndex,sizeof(c->aimTree))))&&
   c->q.now_ms==level.time&&cod1EntityReady&&!level.spawning&&!level.restarted&&ActorMapAvailable()&&TurretAnimationMapCurrent(cod1TurretAnimationReceipt)&&
   ActorGoalBuffers(c->source,sizeof(*c->source),NULL,0,NULL,0)&&!ActorImmediatePrivate(c->source,sizeof(*c->source))&&!memcmp(c->source,&c->q,sizeof(c->q))&&
-  ActorGoalLease(&c->q.entity,&after)&&!memcmp(&after,&c->lease,sizeof(after))&&
+  ActorImmediateLease(c->source,c->map,c->current,c->ctx,&after)&&!memcmp(&after,&c->lease,sizeof(after))&&
   !memcmp(&c->actor,&cod1Actors[c->lease.actorIndex],sizeof(c->actor))&&!memcmp(&c->body,g_entities+c->q.entity.slot,sizeof(c->body))&&!memcmp(&c->previous,cod1ActorImmediate+c->lease.actorIndex,sizeof(c->previous));
 }
 static int ActorImmediateFence(C1AICall*c){return ActorImmediateScope(c)&&c->current(c->ctx)==1&&ActorImmediateScope(c);}
@@ -63,7 +73,7 @@ static int ActorMapAimNodes(C1ActorMapCommand*m){
  }
  free(before);return ok;
 }
-static int ActorImmediateInvokeCore(void*unused,const GscActorAnimationRequest*input,char*error,size_t cap,int(*current)(void*),void*ctx,int sourceOwned){
+static int ActorImmediateInvokeCore(void*unused,const GscActorAnimationRequest*input,char*error,size_t cap,int(*current)(void*),void*ctx,int sourceOwned,C1ActorMapCommand*map){
  C1AICall*c=NULL;GscActorAnimationRequest q;cod1ActorLease_t lease;C1AIRecord record;uint32_t cells[5]={0},staged[5];int ok=0;(void)unused;
  if(!input||!current||!ActorGoalBuffers(input,sizeof(*input),NULL,0,error,cap)||ActorImmediatePrivate(input,sizeof(*input))||ActorImmediatePrivate(error,cap))return 0;
  q=*input;
@@ -75,7 +85,7 @@ static int ActorImmediateInvokeCore(void*unused,const GscActorAnimationRequest*i
  if(!sourceOwned&&!ActorControllerForeignMutationAllowed())return 0;
  if(cod1ActorImmediateOperation.busy){cod1ActorImmediateOperation.cancelled=1;return 0;}
  if(q.precision_bits!=53||q.rounding||!q.runtime_identity||!q.catalog_identity||q.now_ms!=level.time||
-    cod1ActorImmediateOperation.serial==UINT64_MAX||!ActorGoalLease(&q.entity,&lease))return 0;
+    cod1ActorImmediateOperation.serial==UINT64_MAX||!ActorImmediateLease(input,map,current,ctx,&lease))return 0;
  if(q.method==GSC_ACTOR_ANIMATION_AIM_NODES){
   const C1GARecord*t=cod1GenericActors+lease.actorIndex;unsigned i;
   /* Resolve against this actor's owned generic_human tree, as native66CF0
@@ -96,7 +106,7 @@ static int ActorImmediateInvokeCore(void*unused,const GscActorAnimationRequest*i
  }
  else if(q.method==GSC_ACTOR_ANIMATION_UPDATE_PRONE){unsigned i;for(i=0;i<2;i++)if(!ActorGenericBinding(q.animation+i,q.runtime_identity))return 0;for(i=0;i<3;i++){uint32_t bits=q.scalar_bits[i];if(bits>>31||(bits&0x7fffffff)>0x44160000u||((bits&0x7fffffff)&&!(bits&0x7f800000u)))return 0;}if(!C1AI14_ExitFresh(cod1Actors[lease.actorIndex].nativeData.actor.zeroCells))return 0;}
  else {uint32_t bits=q.scalar_bits[0];if(bits>>31||(bits&0x7fffffff)>0x44160000u||((bits&0x7fffffff)&&!(bits&0x7f800000u)))return 0;if(!C1AI14_ExitFresh(cod1Actors[lease.actorIndex].nativeData.actor.zeroCells))return 0;}
- c=malloc(sizeof(*c));if(!c)return 0;memset(c,0,sizeof(*c));c->q=q;c->lease=lease;c->source=input;c->current=current;c->ctx=ctx;c->epoch=cod1EntityEpoch;c->previous=cod1ActorImmediate[lease.actorIndex];
+ c=malloc(sizeof(*c));if(!c)return 0;memset(c,0,sizeof(*c));c->q=q;c->lease=lease;c->map=map;c->source=input;c->current=current;c->ctx=ctx;c->epoch=cod1EntityEpoch;c->previous=cod1ActorImmediate[lease.actorIndex];
  if(q.method==GSC_ACTOR_ANIMATION_AIM_NODES)c->aimTree=cod1GenericActors[lease.actorIndex];
  memcpy(&c->actor,cod1Actors+lease.actorIndex,sizeof(c->actor));memcpy(&c->body,g_entities+q.entity.slot,sizeof(c->body));
  cod1ActorImmediateOperation.stage=c;cod1ActorImmediateOperation.bytes=sizeof(*c);cod1ActorImmediateOperation.busy=1;cod1ActorImmediateOperation.cancelled=0;c->serial=++cod1ActorImmediateOperation.serial;
@@ -181,10 +191,10 @@ static int ActorImmediateInvoke(void*unused,const GscActorAnimationRequest*input
   static const GscAnimationLengthRequest empty[6]={{0}};static const char emptyNotify[64]={0};
   if(q.scalar_bits[1]||q.scalar_bits[2]||memcmp(q.animation,empty,sizeof(empty))||memcmp(q.notify,emptyNotify,sizeof(emptyNotify)))return 0;
   kind=6;
- }else if(q.method!=GSC_ACTOR_ANIMATION_AIM_NODES)return ActorImmediateInvokeCore(unused,input,error,cap,current,ctx,0);
+ }else if(q.method!=GSC_ACTOR_ANIMATION_AIM_NODES)return ActorImmediateInvokeCore(unused,input,error,cap,current,ctx,0,mapCommand);
  owned=ActorControllerGenericSourceEnter(&input->entity,q.runtime_identity,q.catalog_identity,q.now_ms,input,sizeof(*input),current,ctx,&q,kind);
  if(owned<0)return 0;
- ok=ActorImmediateInvokeCore(unused,input,error,cap,owned?ActorControllerGenericSourceCurrent:current,owned?ActorControllerGenericSourceContext():ctx,owned);
+ ok=ActorImmediateInvokeCore(unused,input,error,cap,owned?ActorControllerGenericSourceCurrent:current,owned?ActorControllerGenericSourceContext():ctx,owned,mapCommand);
  return ActorControllerGenericSourceFinish(owned,ok);
 }
 /* Native-time source provider: the Session owns time conversion and the

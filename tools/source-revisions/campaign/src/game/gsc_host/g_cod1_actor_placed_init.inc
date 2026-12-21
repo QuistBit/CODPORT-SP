@@ -738,7 +738,10 @@ static int ActorMapPendingCommand(const cod1ActorRecord_t*a,const GscActorAnimat
   a->mapPath.goal&&a->mapPath.goal==a->goal.assignment&&m->entered&&!m->invalid&&
   GscMapOrdinarySource(m->currentSource)&&m->currentSource!=GSC_MAP_DEATH&&
   m->currentSource==a->mapPath.source&&m->nativeClass268==a->mapPath.kind&&
-  (!q||(!q->notify[0]&&(q->method==GSC_ACTOR_INTERRUPT_POINT||q->method==GSC_ACTOR_ANIMATION_CLEAR||
+  (!q||(q->method==GSC_ACTOR_ANIMATION_ORIENT_MODE&&
+    !memcmp(q->notify,"face default",sizeof("face default"))&&
+    !q->scalar_bits[0]&&!q->scalar_bits[1]&&!q->scalar_bits[2])||
+    (!q->notify[0]&&(q->method==GSC_ACTOR_INTERRUPT_POINT||q->method==GSC_ACTOR_ANIMATION_CLEAR||
    (q->method==GSC_ACTOR_ANIMATION_SET&&!(q->scalar_bits[0]&0x7fffffffu)))));
 }
 static int ActorMapAnimationLease(const GscEntityRef*ref,cod1ActorLease_t*l,

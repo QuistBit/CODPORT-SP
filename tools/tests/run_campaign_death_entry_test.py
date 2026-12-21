@@ -19,7 +19,7 @@ FIXTURE = r"""
 #include "g_cod1_actor_state_consumer_core.h"
 #include "cod1_gsc/gsc_map_ordinary_source.h"
 typedef struct { unsigned slot; } GscEntityRef;
-enum { GSC_ACTOR_ANIMATION_SET=2,GSC_ACTOR_ANIMATION_CLEAR=1,GSC_ACTOR_INTERRUPT_POINT=15 };
+enum { GSC_ACTOR_ANIMATION_SET=2,GSC_ACTOR_ANIMATION_CLEAR=1,GSC_ACTOR_INTERRUPT_POINT=15,GSC_ACTOR_ANIMATION_ORIENT_MODE=8 };
 typedef struct { unsigned method,scalar_bits[3];char notify[64]; } GscActorAnimationRequest;
 typedef struct { unsigned actorIndex,sentientIndex; GscEntityRef entity; } cod1ActorLease_t;
 typedef struct { struct { cod1ActorLease_t lease; } owner; const void*q; } Clock;
@@ -127,6 +127,12 @@ int main(void){
    ++m->currentSource;assert(!ActorMapPendingCommand(a,&q));--m->currentSource;
    q.method=GSC_ACTOR_INTERRUPT_POINT;assert(ActorMapPendingCommand(a,&q));
    q.method=16;assert(!ActorMapPendingCommand(a,&q));
+   q.method=GSC_ACTOR_ANIMATION_ORIENT_MODE;q.scalar_bits[0]=0;
+   strcpy(q.notify,"face default");assert(ActorMapPendingCommand(a,&q));
+   q.scalar_bits[1]=1;assert(!ActorMapPendingCommand(a,&q));q.scalar_bits[1]=0;
+   strcpy(q.notify,"face current");assert(!ActorMapPendingCommand(a,&q));
+   strcpy(q.notify,"face defaultx");assert(!ActorMapPendingCommand(a,&q));
+   memset(q.notify,0,sizeof(q.notify));q.method=16;
   }
   assert(ActorMapDeathStep(&c)&&a->turretMount.currentStack[0]==6&&!a->critical.command_count);
   assert(!ActorMapPendingCommand(a,0));
