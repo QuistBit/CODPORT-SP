@@ -206,7 +206,7 @@ static int CS_LocationTarget(int slot,const float *start,const float *end,uint32
     query.priorities=priorities;
     query.priorityCount=priorityCount;
     query.bone=-1;
-    frame=SV_Cod1DObjFrameWorkCurrent();
+    frame=SV_Cod1DObjPoseWorkCurrent();
     if (!frame.generation || svCod1LocationVisitFrame==frame.generation)
         return COD1_SPATIAL_UNAVAILABLE;
     entities=sv.gentities;

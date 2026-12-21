@@ -18,7 +18,17 @@ static struct {
     vm_t *vm;
 } svDObjFrameWork;
 
+/* ClientThink runs between GAME frames. Only a completed frame with
+ * published trees can back a collision read at its exact server time. */
+static struct {
+    svCod1DObjFrameWork_t committed;
+    vm_t *vm;
+    uint64_t generation;
+    int inCommand;
+} svDObjInput;
+
 static void SV_ClearDObjFrameWork(void) {
+    memset(&svDObjInput,0,sizeof(svDObjInput));
     svDObjFrameWork.receipt.generation = 0;
     svDObjFrameWork.vm = NULL;
 }
@@ -33,8 +43,42 @@ svCod1DObjFrameWork_t SV_Cod1DObjFrameWorkCurrent(void) {
     return svDObjFrameWork.receipt;
 }
 
+static int SV_CommandPoseCurrent(void) {
+    return svDObjInput.committed.generation && svDObjInput.vm == gvm && gvm &&
+        gvm->dllHandle && gvm->entryPoint && !svFrameSlice.step && !svFrameSlice.running &&
+        svDObjInput.committed.serverId == sv.serverId && svDObjInput.committed.gameTime == svs.time &&
+        sv.state == SS_GAME && !sv.restarting && sv_gametype &&
+        sv_gametype->integer == GT_SINGLE_PLAYER && CM_HasV59();
+}
+
+svCod1DObjFrameWork_t SV_Cod1DObjPoseWorkCurrent(void) {
+    svCod1DObjFrameWork_t work = {0};
+    if (!svDObjInput.inCommand)
+        return SV_Cod1DObjFrameWorkCurrent();
+    if (svDObjInput.generation && currentVM == gvm && SV_CommandPoseCurrent()) {
+        work = svDObjInput.committed;
+        work.command = GAME_CLIENT_THINK;
+        work.generation = svDObjInput.generation;
+    }
+    return work;
+}
+
+void SV_Cod1GameClientThink(int clientNum) {
+    /* Nested commands retire the outer read. No work remains on return. */
+    int nested = svDObjInput.inCommand;
+    svDObjInput.inCommand = 1;
+    svDObjInput.generation = 0;
+    if (!nested && clientNum == 0 && SV_CommandPoseCurrent() && svDObjWorkGeneration != UINT64_MAX) {
+        svDObjInput.generation = ++svDObjWorkGeneration;
+    }
+    VM_Call(gvm,GAME_CLIENT_THINK,clientNum);
+    svDObjInput.inCommand = nested;
+    svDObjInput.generation = 0;
+}
+
 static int SV_CallDObjFrameWork(int command, int time, int budget) {
     int result;
+    svDObjInput.committed.generation = svDObjInput.generation = 0;
     /* A nested execution cannot borrow or reinstate the outer receipt. */
     if (svDObjFrameWork.receipt.generation) {
         SV_ClearDObjFrameWork();
@@ -60,9 +104,16 @@ static int SV_CallDObjFrameWork(int command, int time, int budget) {
         svDObjFrameWork.receipt.serverId == sv.serverId && sv.state == SS_GAME &&
         !sv.restarting && svDObjFrameWork.receipt.gameTime == time &&
         svDObjFrameWork.receipt.command == command) {
+        svCod1DObjFrameWork_t published = svDObjFrameWork.receipt;
+        vm_t *owner = gvm;
         SV_ClearDObjFrameWork();
         if (!SV_Cod1TransferEntityTrees())
             Com_Error(ERR_DROP, "Entity tree transfer refused at completed frame %d", time);
+        else if (owner == gvm && published.serverId == sv.serverId && !sv.restarting &&
+                 sv.state == SS_GAME && svDObjWorkGeneration == published.generation) {
+            svDObjInput.committed = published;
+            svDObjInput.vm = owner;
+        }
     } else SV_ClearDObjFrameWork();
     return result;
 }

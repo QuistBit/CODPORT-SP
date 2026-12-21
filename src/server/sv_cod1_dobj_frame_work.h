@@ -13,4 +13,8 @@ typedef struct {
 /* A zero generation is inactive. The context grants no entity ownership. */
 svCod1DObjFrameWork_t SV_Cod1DObjFrameWorkCurrent(void);
 
+/* Physical collision alone also accepts the lifetime of an input command
+ * reading the completed server pose. It may never transfer entity trees. */
+svCod1DObjFrameWork_t SV_Cod1DObjPoseWorkCurrent(void);
+
 #endif

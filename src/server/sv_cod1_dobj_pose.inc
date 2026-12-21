@@ -48,7 +48,7 @@ static int CD_PoseLive(const cod1DObjPoseRequest_t *borrowed) {
     const cod1DObjInstance_t *object;
     const cod1DObjPoseRequest_t *request = &svDObjPhysicalPose.request;
     if (!svDObjPoseSupport || !borrowed || borrowed != svDObjPhysicalPose.borrowed ||
-        !CD_PoseFrameMatches(SV_Cod1DObjFrameWorkCurrent(),request) ||
+        !CD_PoseFrameMatches(SV_Cod1DObjPoseWorkCurrent(),request) ||
         memcmp(borrowed,request,sizeof(*request)))
         return 0;
     object = CD_PoseObject(&request->key);
@@ -88,7 +88,7 @@ int SV_Cod1DObjPoseBridge(const cod1DObjPoseRequest_t *borrowed,
  * captured here is dereferenced after GAME until its current slot is checked. */
 static int CD_VisitCollisionPose(const cod1SpatialActorKey_t *key,uint64_t topology,
     svCod1DObjPoseVisitor_t visit,void *context) {
-    svCod1DObjFrameWork_t frame = SV_Cod1DObjFrameWorkCurrent();
+    svCod1DObjFrameWork_t frame = SV_Cod1DObjPoseWorkCurrent();
     const cod1DObjInstance_t *object;
     cod1DObjPoseRequest_t request = {0};
     uint64_t address;
