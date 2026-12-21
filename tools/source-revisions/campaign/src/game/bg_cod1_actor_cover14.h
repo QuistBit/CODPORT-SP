@@ -14,6 +14,7 @@ typedef struct {
 typedef struct {
  float origin[3],last[3],plane[4][3];
  unsigned lastSlot,planes; /* lastSlot is physical+1, zero means none */
+ unsigned retrySlot; /* current physical + 1, only for the 58E10 retry */
 } C1AC14Score;
 typedef struct { C1AC14Node node; int available,penalty; } C1AC14Hit;
 typedef struct { C1AC14Node nodes[C1AC14_MAX]; unsigned count; } C1AC14List;
@@ -64,6 +65,7 @@ static int C1AC14RankNodes(const C1AC14Score*s,const C1AC14Hit*h,unsigned count,
  unsigned i,n=count;
  unsigned char used[2048]={0};
  if((unsigned)reacquire>1||!s||!out||(!h&&n)||count>C1AC14_HITS||!C1AC14Position(s->origin)||
+    s->retrySlot>2048||(reacquire&&s->retrySlot)||
     s->lastSlot>2048||(s->lastSlot&&!C1AC14Position(s->last))||s->planes>4)return 0;
  for(i=0;i<s->planes;i++)if(!C1AC14Position(s->plane[i]))return 0;
  for(i=0;i<count;i++){
@@ -75,7 +77,14 @@ static int C1AC14RankNodes(const C1AC14Score*s,const C1AC14Hit*h,unsigned count,
  }
  for(i=0;i<n;){
   const C1AC14Hit*x=h+order[i].node;
-  if(!x->available){order[i].node=order[--n].node;continue;}
+  /* 58E10 supplies the 51D90 filter to 51B70. Exclude the current
+   * claim and the open sphere of radius 16 before selecting the ten
+   * best candidates. Ordinary entry can still choose its own cover. */
+  if(!x->available||(s->retrySlot&&(s->retrySlot==x->node.index+1||
+     C1AC14Squared(s->origin,x->node.position)<256.0))){
+   order[i].node=order[--n].node;
+   continue;
+  }
   order[i].distanceSquared=reacquire?C1AC14ReacquireWeight(s->origin,x->node.position):C1AC14Weight(s,x);
   if(!isfinite(order[i].distanceSquared))return 0;
   ++i;

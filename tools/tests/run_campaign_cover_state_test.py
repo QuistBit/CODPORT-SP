@@ -132,7 +132,10 @@ static int ActorMapOrdinaryStack(const cod1ActorRecord_t*a){return a->turretMoun
 static int ActorMapPathOwner(C1MapPathOperation*op){
  if(op->coverRefresh)return !op->cover&&!op->coverSession&&ActorLeaseValid(&op->frame.clock.owner.lease);
  return op->coverSession->active&&op->coverContext==op->cover&&op->coverId==7&&ActorLeaseValid(&op->frame.clock.owner.lease);}
-static int ActorMapCoverSearch(C1MapEngagement*c){c->actor->nativeThreatCount7c8=3;tries=0;return 1;}
+static int ActorMapCoverSearch(C1MapEngagement*c,unsigned retrySlot){
+ assert(retrySlot&&retrySlot==c->member->rawGoal.node0040);
+ c->actor->nativeThreatCount7c8=3;tries=0;return 1;
+}
 static int ActorContactCurrent(unsigned hit,int*record){return hit==0;}
 static int ActorMapNodeRoute(C1MapEngagement*c,const cod1ActorLease_t*t,const C1AC14Node*n,int*pass){
  assert(n->index+1==c->member->rawGoal.node0040&&t->serial==88);

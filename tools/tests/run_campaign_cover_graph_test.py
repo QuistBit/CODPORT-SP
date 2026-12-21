@@ -214,6 +214,19 @@ int main(void){
 #define QUERY(team) G_Cod1CoverSearch(42,team,level.time,77,goal,200,&weight,&list)
  assert(QUERY(1)&&list.count==2&&list.nodes[1].index==1);
  close=list.nodes[1];neighborhood(&g,&close);
+ weight.retrySlot=2;
+ assert(!QUERY(1)); /* no reservation */
+ assert(G_Cod1CoverChange(42,1,level.time,77,0,&close));
+ assert(QUERY(1)&&list.count==1&&list.nodes[0].index==0);
+ weight.origin[0]=160;
+ assert(QUERY(1)&&!list.count);
+ assert(G_Cod1CoverOwned(42,1,level.time,77,2).index==1);
+ weight.origin[0]=159;
+ assert(QUERY(1)&&list.count==1&&list.nodes[0].index==0);
+ weight.retrySlot=0;weight.origin[0]=0;
+ assert(QUERY(1)&&list.count==2);
+ assert(G_Cod1CoverChange(42,1,level.time,77,2,NULL));
+ cod1NodeEpoch++;
  assert(G_Cod1CoverInvalid(42,1,301,77,&close));
  assert(QUERY(1)&&list.count==1&&list.nodes[0].index==0);
  assert(QUERY(2)&&list.count==2);

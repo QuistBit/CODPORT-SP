@@ -182,6 +182,10 @@ static int Cod1SearchNodes(uint64_t receipt,int team,int now,uint64_t serial,con
  unsigned i,count=0;
  if(!serial||!input||!out||!goal||!Cod1CoverGraph(receipt,team,now))return 0;
  g=cod1GraphStaged;s=*input;
+ if(s.retrySlot){
+  C1AC14Node held=G_Cod1CoverOwned(receipt,team,now,serial,s.retrySlot);
+  if(reacquire||!C1AC14Valid(&held)||held.index+1!=s.retrySlot)return 0;
+ }
  if(s.lastSlot){
   if(s.lastSlot>g->count)return 0;
   memcpy(s.last,g->records+116*(s.lastSlot-1)+0x38,12);

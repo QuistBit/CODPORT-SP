@@ -40,6 +40,26 @@ int main(void){
   assert(C1AC14Rank(&s,hits,i+1,&list)&&list.count==(i<10?i+1:10));
   for(j=0;j<list.count;j++)assert(list.nodes[list.count-1-j].index==i-j);
  }
+ /* A retry must refill the shortlist even when the nearest ten are
+  * all inside the exclusion sphere. Slot 241 is exactly 16 units out. */
+ s.retrySlot=240;
+ assert(C1AC14Rank(&s,hits,256,&list)&&list.count==10);
+ assert(list.nodes[9].index==240&&list.nodes[8].index==238&&list.nodes[0].index==230);
+ s.retrySlot=241;
+ assert(C1AC14Rank(&s,hits,256,&list)&&list.count==10&&list.nodes[9].index==239);
+ {
+  C1AC14Hit z={0};
+  z.available=1;z.node.kind=10;z.node.index=139;
+  z.node.position[2]=16;
+  assert(C1AC14Rank(&s,&z,1,&list)&&list.count==1);
+  z.node.position[2]=15.999f;
+  assert(C1AC14Rank(&s,&z,1,&list)&&!list.count);
+  z.node.position[2]=500;s.retrySlot=140;
+  assert(C1AC14Rank(&s,&z,1,&list)&&!list.count);
+  s.retrySlot=2049;
+  assert(!C1AC14Rank(&s,&z,1,&list));
+ }
+ s.retrySlot=0;
  hits[255].penalty=1;hits[254].available=0;
  assert(C1AC14Rank(&s,hits,256,&list)&&list.nodes[9].index==253);
  s.planes=1;s.plane[0][0]=1;s.plane[0][2]=2;

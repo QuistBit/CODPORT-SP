@@ -239,13 +239,14 @@ static int ActorCoverTravel(C1MapEngagement*c,const cod1ActorLease_t*target,
  * after the exposed action has retired the travel path. */
 /* 58370 applies the same sight and route tests to a new candidate
  * and to the current claim during a long approach. */
-static int ActorMapCoverSearch(C1MapEngagement*c){
+static int ActorMapCoverSearch(C1MapEngagement*c,unsigned retrySlot){
  cod1ActorRecord_t*a=c->actor;
  const cod1SentientRecord_t*t=c->member;
  const unsigned team=t->defaults.team;
  C1AC14Score weight={0};
  C1AC14List list;
  unsigned i;
+ weight.retrySlot=retrySlot;
  weight.lastSlot=t->rawGoal.node004c;
  if(weight.lastSlot&&t->chainGraph!=a->goalGraphReceipt)return 0;
  memcpy(weight.origin,g_entities[c->owner->entity.slot].r.currentOrigin,12);
@@ -298,7 +299,7 @@ static int ActorMapCoverAttempt(C1MapEngagement*c,const cod1ActorLease_t*target,
     !a->goalGraphReceipt||(!a->goal.assigned&&!ActorMapRouteGoal(c->owner,a))||!C1AC14Position(enemy))return 0;
  if(!a->nativeThreatCount7c8){
   if(!search)return 1;
-  if(!ActorMapCoverSearch(c))return 0;
+  if(!ActorMapCoverSearch(c,0))return 0;
  }
  if(a->combat.receipt!=a->goalGraphReceipt)return 0;
  a->combat.attempt=c->now;
@@ -823,7 +824,7 @@ static int ActorMapCoverRetry(C1MapEngagement*input,const cod1ActorLease_t*targe
     c.now<0||c.now>INT_MAX-550||!ActorClaimRead(l,c.now,&held)||!C1AC14Valid(&held))goto done;
  memset(&c.choice,0,sizeof(c.choice));c.coverRoot=0;
  stage=2;
- if(!ActorMapPathOwner(op)||!ActorMapCoverSearch(&c))goto done;
+ if(!ActorMapPathOwner(op)||!ActorMapCoverSearch(&c,held.index+1))goto done;
  while(a->nativeThreatCount7c8){
   unsigned previous=a->nativeThreatCount7c8;
   stage=3;
