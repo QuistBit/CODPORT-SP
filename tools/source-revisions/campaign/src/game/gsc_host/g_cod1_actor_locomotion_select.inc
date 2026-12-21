@@ -66,11 +66,21 @@ static int ActorMapCombatStopped(const cod1ActorRecord_t*a){
  return ActorMapCombatTravel(a)&&
    a->defaults.allocation.cell0120==4&&(ActorMapStopShape(a)||ActorMapRetainedStop(a));
 }
+/* Running setgoalnode retires the path on a changed position. The
+ * selected MAIN still owns the old goal until the next path decision.
+ * This is not a selected route for the replacement goal. */
+static int ActorMapGoalReplaced(const cod1ActorRecord_t*a){
+ return a->alive&&!a->pathPlanning&&a->goal.assigned&&a->goal.changed&&
+   a->goalGraphReceipt&&a->mapPath.frame&&a->mapPath.goal&&
+   a->mapPath.goal<a->goal.assignment&&!a->pathGraphReceipt&&
+   !C1PFWord((const unsigned char*)a->defaults.pathWords,0x380);
+}
 /* Enemy proximity at 53F4A starts the half-second +770 delay.
  * This is a path decision, not an instruction to skip physics. */
 static int ActorMapStopDelay(const cod1ActorRecord_t*a,int now){
  return now>=0&&a->mapPath.timeout>now&&a->mapPath.timeout-now<=500&&
-    a->mapPath.goal==a->goal.assignment&&ActorMapCombatStopped(a);
+    (a->mapPath.goal==a->goal.assignment||ActorMapGoalReplaced(a))&&
+    ActorMapCombatStopped(a);
 }
 static int ActorMapCombatStationary(const cod1ActorRecord_t*a){
  return a->combat.active&&a->mapPath.frame&&a->mapPath.goal&&a->mapPath.goal<=a->goal.assignment&&

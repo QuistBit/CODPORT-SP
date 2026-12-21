@@ -128,7 +128,8 @@ static int ActorCoverBinding(const cod1ActorRecord_t*a){
 }
 typedef struct {unsigned actorIndex,sentientIndex;} cod1ActorLease_t;
 typedef struct {int reading,physical;uint64_t receipt;cod1ActorLease_t lease;void*source;} R243StanceGameFrame;
-static int change,local;
+typedef struct {uint64_t selection;} C1MapGoalOwner;
+static int change,local,selection=37;
 static int StanceCurrent(R243StanceGameFrame*f){
  cod1ActorRecord_t*a=cod1Actors;
  switch(change){
@@ -148,10 +149,21 @@ static int StanceCurrent(R243StanceGameFrame*f){
  case 14:a->critical.stack[0]=4;break;
  case 15:a->critical.command_count=1;break;
  case 16:a->combat.active=0;a->mapPath.source=1;a->mapPath.category=7;break;
+ case 17:a->mapPath.goal--;break;
+ case 18:++selection;break;
+ case 19:a->goal.changed=0;break;
+ case 20:a->pathPlanning=1;break;
+ case 21:C1PFSetShort(a->defaults.pathWords,0x382,4);break;
+ case 22:a->alive=0;break;
  }
  return f->lease.actorIndex==0;
 }
 static int ActorMapRouteGoal(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){return l->actorIndex==0&&a->goal.assigned;}
+static int ActorMapRunningGoalOwner(const cod1ActorLease_t*l,C1MapGoalOwner*out,int writing){
+ const cod1ActorRecord_t*a=cod1Actors;
+ if(writing||!selection||a->motion.active||!ActorMapRouteGoal(l,a))return -1;
+ out->selection=selection;return 2;
+}
 static int StanceLocalMask(R243StanceGameFrame*f){++local;return -1;}
 typedef struct {unsigned index;} C1AC14Node;
 static int ActorClaimRead(const cod1ActorLease_t*l,int now,C1AC14Node*out){
@@ -479,6 +491,28 @@ static void validateStop(void){
   wait.mapPath.timeout=now+500;
   assert(ActorMapStopDelay(&wait,now)&&!ActorMapStopDelay(&wait,now-1));
   assert(ActorMapStopDelay(&wait,now+499)&&!ActorMapStopDelay(&wait,now+500));
+  {
+   cod1ActorRecord_t replacement=wait;
+   replacement.goal.assignment++;replacement.goal.changed=1;
+   assert(ActorMapStopDelay(&replacement,now)&&!ActorMapSelectedPath(&replacement));
+   mutated=replacement;mutated.goal.changed=0;assert(!ActorMapStopDelay(&mutated,now));
+   mutated=replacement;mutated.goal.assigned=0;assert(!ActorMapStopDelay(&mutated,now));
+   for(int source=1;source<=3;++source){
+    replacement.mapPath.source=source;
+    replacement.mapPath.category=source==1?7:1;
+    cod1Actors[0]=replacement;change=0;local=0;
+    assert(StancePathMask(&f)==7&&!local&&!ActorMapSelectedPath(cod1Actors));
+    selection=0;assert(StancePathMask(&f)<0);selection=37;
+    for(i=1;i<=22;i++){
+     if(i>9&&i<17)continue;
+     change=i;
+     assert(StancePathMask(&f)<0&&!local);
+     cod1Actors[0]=replacement;cod1Sentients[0].rawGoal.node0040=0;
+    }
+   }
+   change=0;cod1Actors[0]=src;
+   puts("PASS goal replacement during stop, run and walk, stale MAIN and route refused");
+  }
   wait.pathGraphReceipt=wait.goalGraphReceipt;
   C1PFSetShort(p,0x380,4);C1PFSetShort(p,0x382,4);
   assert(!ActorMapStopped(&wait)&&ActorMapRetainedStop(&wait));

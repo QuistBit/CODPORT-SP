@@ -150,6 +150,19 @@ static int StancePathMask(R243StanceGameFrame*f){
   result=G_Cod1NodeGraphStance(f->source,f->receipt,f->physical);
   f->reading=0;return result;
  }
+ /* A wait can resume between setgoalnode and the next Think. The new
+  * node is a goal, not an occupied node. Check both the running MAIN
+  * and the committed target across the borrowed Session callback. */
+ if(ActorMapGoalReplaced(a)){
+  C1MapGoalOwner before={0},after={0};
+  const uint64_t assignment=a->goal.assignment,prior=a->mapPath.goal,graph=a->goalGraphReceipt;
+  if(a->motion.busy||ActorMapRunningGoalOwner(&f->lease,&before,0)!=2||
+     !StanceCurrent(f)||!ActorMapGoalReplaced(a)||a->motion.busy||
+     a->goal.assignment!=assignment||a->mapPath.goal!=prior||a->goalGraphReceipt!=graph||
+     cod1Sentients[f->lease.sentientIndex].rawGoal.node0040||
+     ActorMapRunningGoalOwner(&f->lease,&after,0)!=2||memcmp(&before,&after,sizeof(before)))return -1;
+  return 7;
+ }
  /* A stop or exposed combat can retire the path while GSC owns the goal.
   * With neither path nor claimed node only Actor+234 restricts stance.
   * The standing-node cache (+44) must not supply a cover mask here. */
