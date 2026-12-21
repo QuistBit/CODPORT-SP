@@ -896,6 +896,50 @@ static int Cod1RouteGraphBegin(GscSession*s,uint64_t id,int now,Cod1RouteGraphPi
  return 0;
 }
 
+/* GAME 71C30 searches the physical chain prefix, not every authored
+ * node with this name. A matching current destination takes precedence. */
+static C1SentientNode Cod1TouchChainNode(const C1DPGraphCandidate*g,uint64_t receipt,
+    unsigned token,uint64_t previousGraph,unsigned previousSlot){
+    C1SentientNode empty={0},node;
+    unsigned i;
+    const unsigned char*r;
+    if(!receipt||!token||!g||!g->records||!g->count||g->count>2048||
+       previousSlot>g->count|| (!!previousSlot!=!!previousGraph)||
+       (previousGraph&&previousGraph!=receipt))return empty;
+    if(previousSlot){
+        r=g->records+116*(previousSlot-1);
+        if(C1NAV14_SortU16(r+0x2c)==token){
+            node=Cod1ChainNodeAt(g,receipt,C1NAV14_SortU16(r+0x28));
+            return node.slot==previousSlot?node:empty;
+        }
+    }
+    for(i=0;i<g->count;i++){
+        unsigned group;
+        r=g->records+116*i;
+        group=C1NAV14_SortU16(r+0x50);
+        if(!group||group>32767)break;
+        if(C1NAV14_SortU16(r+0x2c)!=token)continue;
+        node=Cod1ChainNodeAt(g,receipt,C1NAV14_SortU16(r+0x28));
+        return node.slot==i+1?node:empty;
+    }
+    return empty;
+}
+C1SentientNode G_Cod1NodeTouchChain(GscSession*s,uint64_t id,const char*target,
+    uint64_t previousGraph,unsigned previousSlot){
+    Cod1RouteGraphPin pin={0};
+    C1SentientNode empty={0},node={0};
+    char name[128];size_t length;unsigned i;
+    if(!target||!Cod1NodeText(target,sizeof(name),&length)||!length)return empty;
+    memcpy(name,target,length+1);
+    if(!Cod1RouteGraphBegin(s,id,level.time,&pin))return empty;
+    for(i=0;i<cod1GraphPrepared->tokenCount;i++){
+        if(strcmp(name,cod1GraphPrepared->tokens[i]))continue;
+        node=Cod1TouchChainNode(cod1GraphStaged,pin.receipt,i+1,previousGraph,previousSlot);
+        break;
+    }
+    return Cod1RouteGraphEnd(&pin)?node:empty;
+}
+
 typedef struct {
  Cod1RouteGraphPin pin;
  const cod1ActorRouteGraphServices_t*services;

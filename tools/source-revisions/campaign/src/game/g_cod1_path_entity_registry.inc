@@ -41,6 +41,7 @@ static void Cod1PathEntityDispatch(gentity_t*ent){
  r->present=0;
  if(!g_cod1MapEntities||!level.spawning||r->birth!=1||!ent->classname){r->birth=4;return;}
  r->kind=!strcmp(ent->classname,"func_door_rotating")?12:
+  !strcmp(ent->classname,"trigger_friendlychain")?14:
   !strcmp(ent->classname,"script_origin")?1:!strcmp(ent->classname,"trigger_multiple")?2:
   !strcmp(ent->classname,"trigger_use")?3:!strcmp(ent->classname,"trigger_lookat")?4:
   !strcmp(ent->classname,"trigger_damage")?5:!strcmp(ent->classname,"info_player_start")?6:!strcmp(ent->classname,"script_model")?7:
@@ -51,7 +52,7 @@ static void Cod1PathEntityDispatch(gentity_t*ent){
  /* InitTrigger/G_SetMovedir can erase the parsed angle. A later zero is
   * not proof of the admitted native zero-angle brush contract. */
  r->zeroAngles=ent->s.angles[0]==0&&ent->s.angles[1]==0&&ent->s.angles[2]==0;
- if(r->kind==2||r->kind==12){
+ if(r->kind==2||r->kind==14||r->kind==12){
   r->spawnflags=ent->spawnflags;
   if(ent->model&&strlen(ent->model)<sizeof(r->modelName))memcpy(r->modelName,ent->model,strlen(ent->model)+1);
  }
@@ -129,7 +130,9 @@ int G_Cod1TowerDamageBrushCurrent(const GscEntityRef *ref){
 /* Freeze only construction data. A real triggerOff/On may relink the same
  * brush at another origin, but may not exchange its model or channel mask. */
 static int Cod1MultipleBound(const C1PathEntityRecord*r,const gentity_t*e){
- return !e->client&&e->classname&&!strcmp(e->classname,"trigger_multiple")&&
+ return !e->client&&e->classname&&
+  (r->kind==14?(!strcmp(e->classname,"trigger_friendlychain")&&e->target&&*e->target):
+                (r->kind==2&&!strcmp(e->classname,"trigger_multiple")))&&
   e->s.eType==ET_INVISIBLE&&(e->r.svFlags&SVF_NOCLIENT)&&e->r.bmodel&&e->r.linked&&
   e->model&&!strcmp(e->model,r->modelName)&&e->s.modelindex==r->model&&r->model>0&&
   e->spawnflags==r->spawnflags&&(unsigned)e->spawnflags<=31u&&
@@ -142,12 +145,13 @@ static int Cod1MultipleBound(const C1PathEntityRecord*r,const gentity_t*e){
 int G_Cod1PathTriggerMultipleCurrent(const GscEntityRef*ref){
  C1PathEntityRecord*r;
  if(!G_Cod1EntitySameAllocation(ref))return 0;r=cod1PathEntities+ref->slot;
- return r->present&&r->birth==3&&r->kind==2&&!r->flags&&
+ return r->present&&r->birth==3&&(r->kind==2||r->kind==14)&&!r->flags&&
   r->entity.epoch==ref->epoch&&r->entity.generation==ref->generation&&r->entity.slot==ref->slot&&
   Cod1MultipleBound(r,g_entities+ref->slot);
 }
 void G_Cod1PathTriggerMultipleBorn(gentity_t*ent,const GscEntityRef*ref){
- C1PathEntityRecord*r=Cod1PathEntityPending(ent,ref,2);
+ int kind=ent&&ent->classname&&!strcmp(ent->classname,"trigger_friendlychain")?14:2;
+ C1PathEntityRecord*r=Cod1PathEntityPending(ent,ref,kind);
  if(!r||!r->zeroAngles||!r->modelName[0])return;
  r->nativeContents=G_Cod1TriggerMultipleContents(r->spawnflags);
  r->shape=ent->r;r->model=ent->s.modelindex;
@@ -248,7 +252,7 @@ static int Cod1EntityFlagRead(const GscEntityRef*input,uint32_t*out,int contact)
  /* Two simultaneous native owners cannot be resolved by lookup priority. */
  if(G_Cod1ActorPathRead(&ref,&actor))return 0;
  if((r->kind==12||r->kind==13)&&!Cod1DoorCurrent(&ref))return 0;
- if(r->kind==2&&!G_Cod1PathTriggerMultipleCurrent(&ref))return 0;
+ if((r->kind==2||r->kind==14)&&!G_Cod1PathTriggerMultipleCurrent(&ref))return 0;
  if(r->kind==6&&!G_Cod1SpawnPointCurrent(&ref))return 0;
  if(r->kind==7&&!Cod1PathEntityModelCurrent(&ref))return 0;
  if((r->kind==8||r->kind==9)&&!Cod1HealthCurrent(&ref))return 0;
@@ -532,7 +536,7 @@ static int Cod1PathQueryWorldReady(uint32_t mask,int noDynamic){
       (((uint32_t)e->r.contents|r->nativeContents)&mask))return 0;
   }
   else if(r->kind==1){if(e->r.contents)return 0;}
-  else if(r->kind==2||r->kind==12||r->kind==13){if((uint32_t)e->r.contents!=r->nativeContents)return 0;}
+  else if(r->kind==2||r->kind==14||r->kind==12||r->kind==13){if((uint32_t)e->r.contents!=r->nativeContents)return 0;}
   else if(e->r.contents!=CONTENTS_SOLID||!e->r.bmodel||e->s.eType!=ET_MOVER)return 0;
  }
  return 1;

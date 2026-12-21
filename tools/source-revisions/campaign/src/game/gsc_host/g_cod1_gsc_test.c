@@ -2913,6 +2913,30 @@ static int GscTestEventPlayerReady( const gentity_t *player, int use ) {
         !player->client->ps.persistant[PERS_HWEAPON_USE]);
 }
 
+/* ClientSpawn can touch a brush before ClientBegin starts the program.
+ * GAME 43810 does not enqueue a notification when the VM is inactive.
+ * The preceding Sentient lookup and assignment are still required. */
+extern int G_Cod1SentientTouchChain(GscSession*,uint64_t,const GscEntityRef*,const GscEntityRef*);
+static int GscTestChainContact(const GscEntityRef*trigger,const GscEntityRef*player){
+    GscMapExecutionCertificate map={G_Cod1EntityMapEpoch(),GscCampaignProgramCurrent};
+    GscSessionSnapshot view;
+    int running;
+    if(!gscOrdinaryBspSelected||gscTestEntityMode!=43||level.spawning||level.restarted||
+       !gscTestGraph.published||gscTestGraph.cancelled||gscTestGraph.probe||
+       gscTestGraph.epoch!=map.receipt||gscTestGraph.id!=gscTestId||
+       !GscMapReceiverScope(&gscMapClockBinding.bank,map)||
+       !gsc_session_snapshot(gscTestSession,&view)||view.session_id!=gscTestId||
+       view.busy||view.error[0]||!view.has_runtime)return 0;
+    running=view.state==GSC_SESSION_RUNNING;
+    if(running){
+        if(!gscTestGraph.started||!GscMapTriggerSelected())return 0;
+    }else if(view.active_threads||
+             !(view.state==GSC_SESSION_PREPARED&&!gscTestGraph.started)&&
+             !(view.state==GSC_SESSION_COMPLETED&&gscTestGraph.started))return 0;
+    if(!G_Cod1SentientTouchChain(gscTestSession,gscTestId,trigger,player))return 0;
+    return !running||GscMapTriggerOffer(trigger,player,0);
+}
+
 static int GscTestEntityEvent( gentity_t *owner, gentity_t *player,
                               const char *event, int use ) {
     GscEntityRef ref, playerRef;
@@ -2950,6 +2974,13 @@ static int GscTestEntityEvent( gentity_t *owner, gentity_t *player,
         (player && (!G_Cod1EntitySameAllocation(&playerRef) ||
             !GscTestEventPlayerReady(player, use)))) {
         GscTestLeave(); return 0;
+    }
+    if(!use&&player&&owner->classname&&!strcmp(owner->classname,"trigger_friendlychain")){
+        accepted=!strcmp(event,"trigger")&&GscTestChainContact(&ref,&playerRef)&&!gscTestStopRequested;
+        GscTestLeave();
+        if(!accepted)G_Error("trigger_friendlychain %u could not resolve its target or queue activation",
+                             (unsigned)ref.slot);
+        return accepted;
     }
     if ((gscTestEntityMode >= 11 && gscTestEntityMode<=43) && player && use >= 0) {
         GscEventValue activator;

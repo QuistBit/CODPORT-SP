@@ -14,6 +14,9 @@ FIXTURE = r"""
 #define MAX_CLIENTS 2
 #define CON_CONNECTED 1
 #define CONTENTS_BODY 0x02000000
+#define CONTENTS_CORPSE 0x04000000
+#define ET_ITEM 2
+#define PM_DEAD 3
 #define CONTENTS_SOLID 1
 #define ET_MOVER 4
 #define ET_INVISIBLE 10
@@ -21,9 +24,9 @@ FIXTURE = r"""
 
 typedef struct {int linked,bmodel,contents,svFlags;float mins[3],maxs[3];} entityShared_t;
 typedef struct {int number,eType,modelindex;} entityState_t;
-typedef struct {struct {int clientNum;} ps;struct {int connected;}pers;} gclient_t;
-typedef struct {int inuse,spawnflags,health;entityShared_t r;entityState_t s;float wait,random;
- gclient_t*client;const char *classname,*model;void(*touch)(void),(*use)(void);} gentity_t;
+typedef struct {struct {int clientNum,pm_type;} ps;struct {int connected;}pers;} gclient_t;
+typedef struct {int inuse,spawnflags,health,cod1DroppedAmmo;entityShared_t r;entityState_t s;float wait,random;
+ gclient_t*client;const char *classname,*model,*target;void(*touch)(void),(*use)(void);} gentity_t;
 typedef struct {unsigned slot;} GscEntityRef;
 typedef struct {int linked;unsigned contents,flags;} cod1ActorPathView_t;
 typedef int cod1PlayerLifetime_t;
@@ -43,10 +46,15 @@ static int G_Cod1EntitySameAllocation(const GscEntityRef*q){return current;}
 static int G_Cod1PathEntityRead(const GscEntityRef*q,unsigned*out){
  const C1PathEntityRecord*r=cod1PathEntities+q->slot;
  *out=r->kind==12?0x1000u:0;
- if(r->kind==2)return Cod1MultipleBound(r,g_entities+q->slot);
+ if(r->kind==2||r->kind==14)return Cod1MultipleBound(r,g_entities+q->slot);
  return (r->kind==12||r->kind==13)&&reciprocal;
 }
 #define G_Cod1BodyReserveCurrent(q) 0
+#define Cod1NavigationEvent(e) 0
+#define Cod1NavigationGrenade(e,q) 0
+#define G_Cod1MapDroppedWeapon(q) 0
+#define G_Cod1MapBodyPhysical(q) 0
+#define G_Cod1DeadPlayer(e) 0
 #define G_Cod1ScriptHelperCurrent(q) 0
 #define G_Cod1TeleportEffectCurrent(q) 0
 #define G_Cod1ActorPathRead(q,v) 0
@@ -88,6 +96,13 @@ int main(void){
    e->touch=(i&8)?NULL:G_Cod1TriggerMultipleTouch;
    r->nativeContents=G_Cod1TriggerMultipleContents(i);e->r.contents=(int)r->nativeContents;
    assert(!(mask&r->nativeContents));check(mask,1);
+   r->kind=14;check(mask,0);
+   e->classname="trigger_friendlychain";check(mask,0);
+   e->target="";check(mask,0);e->target="chain_target";check(mask,1);
+   ++e->s.modelindex;check(mask,0);--e->s.modelindex;
+   e->touch=e->touch?NULL:G_Cod1TriggerMultipleTouch;check(mask,0);
+   e->touch=(i&8)?NULL:G_Cod1TriggerMultipleTouch;
+   r->kind=2;check(mask,0);e->classname="trigger_multiple";e->target=NULL;
    ++e->spawnflags;check(mask,0);--e->spawnflags;
    e->r.contents^=1;check(mask,0);e->r.contents^=1;
    r->nativeContents^=1;check(mask,0);r->nativeContents^=1;
@@ -121,6 +136,7 @@ def main():
     body = (trigger[trigger.index("uint32_t G_Cod1TriggerMultipleContents(int f)"):].split("\n}", 1)[0] + "\n}\n" +
             registry[registry.index("static int Cod1MultipleBound("):registry.index("int G_Cod1PathTriggerMultipleCurrent(")])
     row = (src[src.index("typedef struct {int active,kind;"):src.index("static struct {uint64_t serial")] +
+           src[src.index("enum { C1NW_TRIGGER="):].split(";", 1)[0] + ";\n" +
            src[src.index("static int Cod1NavigationWorldRow("):src.index("void G_Cod1NavigationWorldEnd(")])
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)

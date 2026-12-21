@@ -217,9 +217,13 @@ uint32_t G_Cod1TriggerMultipleContents(int f){
  return ((f&8)?0u:0x40000000u)|((uint32_t)(f&7)<<18)|((f&16)?8u:0u);
 }
 typedef struct {gentity_t body;char model[MAX_QPATH];} C1MultipleInput;
+static int Cod1MultipleClass(const gentity_t*e){
+ return e->classname&&(!strcmp(e->classname,"trigger_multiple")||
+        (!strcmp(e->classname,"trigger_friendlychain")&&e->target&&*e->target));
+}
 static int Cod1MultipleCapture(C1MultipleInput*b,const gentity_t*e){
  size_t n;
- if(!e->model||!e->classname||strcmp(e->classname,"trigger_multiple")||
+ if(!e->model||!Cod1MultipleClass(e)||
     e->client||e->r.linked||!VectorCompare(e->s.angles,vec3_origin))return 0;
  n=strlen(e->model);if(!n||n>=sizeof(b->model))return 0;
  b->body=*e;memcpy(b->model,e->model,n+1);return 1;
@@ -228,7 +232,7 @@ static int Cod1MultipleSame(const C1MultipleInput*b,const GscEntityRef*ref,
                             const gentity_t*e,int stage,int index){
  gentity_t now;int i;
  if(!G_Cod1EntitySameAllocation(ref)||e!=g_entities+ref->slot||
-    !e->classname||strcmp(e->classname,"trigger_multiple")||
+    !Cod1MultipleClass(e)||
     !e->model||strcmp(e->model,b->model))return 0;
  now=*e;
  if(stage){
@@ -251,6 +255,7 @@ static void G_Cod1SpawnEventTrigger( gentity_t *ent, const GscEntityRef *ref, qb
 	int index, count;
 	int *admissions;
     C1MultipleInput input;int profile=0;
+    const int chain=!useBridge&&ent->classname&&!strcmp(ent->classname,"trigger_friendlychain");
     G_Cod1TriggerInert(ent);
     if(!useBridge){
         if(!Cod1MultipleCapture(&input,ent)){G_Cod1TriggerRejected(ent,ref,"invalid multiple input",0);return;}
@@ -281,13 +286,15 @@ static void G_Cod1SpawnEventTrigger( gentity_t *ent, const GscEntityRef *ref, qb
         ent->use=G_Cod1TriggerUse;
     }else{
         if(!Cod1MultipleSame(&input,ref,ent,0,index))return;
-        G_SpawnFloat("wait","0.5",&ent->wait);
-        G_SpawnFloat("random","0",&ent->random);
-        if(!isfinite(ent->wait)||!isfinite(ent->random))return;
-        if(ent->random>=ent->wait&&ent->wait>=0){
-            ent->random=ent->wait-100.0f;
-            input.body=*ent;G_Printf("trigger_multiple has random >= wait\n");
-            if(!Cod1MultipleSame(&input,ref,ent,0,index))return;
+        if(!chain){
+            G_SpawnFloat("wait","0.5",&ent->wait);
+            G_SpawnFloat("random","0",&ent->random);
+            if(!isfinite(ent->wait)||!isfinite(ent->random))return;
+            if(ent->random>=ent->wait&&ent->wait>=0){
+                ent->random=ent->wait-100.0f;
+                input.body=*ent;G_Printf("trigger_multiple has random >= wait\n");
+                if(!Cod1MultipleSame(&input,ref,ent,0,index))return;
+            }
         }
         ent->touch=G_Cod1TriggerMultipleTouch;
         input.body=*ent;
@@ -324,6 +331,23 @@ static void G_Cod1SpawnEventTrigger( gentity_t *ent, const GscEntityRef *ref, qb
 			useBridge ? "R87" : "R86", useBridge ? "USE" : "TOUCH" );
 	}
 }
+
+/* GAME 43B50 binds a target and the ordinary brush channels. It does
+ * not parse trigger_multiple delays. The touch has its own chain action. */
+void SP_trigger_friendlychain(gentity_t *ent){
+    GscEntityRef ref;
+    gentity_t dispatch;
+    if(!G_Cod1MapEntities()||g_gametype.integer!=GT_SINGLE_PLAYER||
+       !level.spawning||!G_Cod1EntityCapture(ent,&ref))return;
+    dispatch=*ent;
+    if(!G_Cod1GscTestEntityEventsEnabled()||!G_Cod1EntitySameAllocation(&ref)||
+       memcmp(ent,&dispatch,sizeof(dispatch)))return;
+    if(!ent->target||!*ent->target){
+        G_Error("trigger_friendlychain %d has no target",ent->s.number);
+        return;
+    }
+    G_Cod1SpawnEventTrigger(ent,&ref,qfalse);
+}
 #endif
 
 /* A save-scannable public callback. Contact comes from the actual
@@ -348,8 +372,8 @@ void G_Cod1TriggerMultipleTouch( gentity_t *self, gentity_t *other, trace_t *tra
 		 other->aiCharacter || other->client->noclip || other->client->sess.sessionTeam == TEAM_SPECTATOR ) {
 		return;
 	}
-	/* This only marks matching waits ready. The normal next frame advances
-	 * the VM; no target chain, use action or RTCW wait/cooldown runs here. */
+	/* The host distinguishes the chain action from an ordinary trigger.
+	 * The next normal frame advances any awakened VM threads. */
 	G_Cod1GscTestEntityTouchEvent( self, other );
 #else
 	(void)self;

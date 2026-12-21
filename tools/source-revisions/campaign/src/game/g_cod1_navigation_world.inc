@@ -132,7 +132,7 @@ static int Cod1NavigationWorldRow(unsigned slot,unsigned mask,C1NWRow*out){
   else if(r->projected){
    if(!Cod1PathProjectionRecord(&v.ref)||((unsigned)e->r.contents!=r->nativeContents&&(((unsigned)e->r.contents|r->nativeContents)&mask)))return 0;v.nativeContents=r->nativeContents;
   }else if(r->kind==1){if(e->r.contents)return 0;}
-  else if(r->kind==2){
+  else if(r->kind==2||r->kind==14){
    /* EntityRead also verified the trigger's spawn flags, brush, channel
     * mask, and touch handler. Preserve its actual collision channels. */
    if((unsigned)e->r.contents!=r->nativeContents||r->nativeContents!=G_Cod1TriggerMultipleContents(e->spawnflags))return 0;

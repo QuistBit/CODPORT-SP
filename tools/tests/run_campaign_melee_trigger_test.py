@@ -1,4 +1,4 @@
-"""Pass actual melee trigger contacts through both clocks and the native cooldown."""
+"""Exercise the map trigger wave, melee cooldown and pre-start chain contact."""
 import argparse
 from pathlib import Path
 import subprocess
@@ -86,7 +86,13 @@ static GscR237FrameView view={15100,15050,1,42};
 static int gsc_session_r237_frame_view(GscSession*s,uint64_t id,GscR237FrameView*out){
  *out=view;return s==&session&&id==gscTestId;
 }
-enum {GSC_SESSION_RUNNING=1,GSC_SESSION_COMPLETED,GSC53_CURRENT};
+enum {GSC_SESSION_RUNNING=1,GSC_SESSION_COMPLETED,GSC53_CURRENT,GSC_SESSION_PREPARED};
+static int sessionState=GSC_SESSION_RUNNING,chainCalls;
+static struct {int published,cancelled,probe,started;uint64_t epoch,id;}gscTestGraph={1,0,0,1,7,17};
+static int G_Cod1SentientTouchChain(GscSession*s,uint64_t id,const GscEntityRef*t,const GscEntityRef*p){
+ assert(s==&session&&id==gscTestId&&t==&brush&&p==&actor);
+ ++chainCalls;return !fault;
+}
 static int gscTestEntityMode=43,gscVehicleFramesSelected=1,gscOrdinaryBspSelected=1;
 static int gscTestStopRequested,gscTestCompleted,notified,ran;
 static struct {int bank;} gscMapClockBinding;
@@ -97,7 +103,7 @@ static int GscMapReceiverScope(const int*bank,GscMapExecutionCertificate m){
  return bank==&gscMapClockBinding.bank&&m.receipt==7&&m.current==GscCampaignProgramCurrent&&fault!=13;
 }
 static int gsc_session_snapshot(GscSession*s,GscSessionSnapshot*snap){
- *snap=(GscSessionSnapshot){gscTestId,s->busy,1,GSC_SESSION_RUNNING,1,{0},2000,17100,15100};
+ *snap=(GscSessionSnapshot){gscTestId,s->busy,1,sessionState,sessionState==GSC_SESSION_RUNNING,{0},2000,17100,15100};
  return s==&session;
 }
 static int gsc_session_notify_entity_with_payload(GscSession*s,uint64_t id,const GscEntityRef*t,
@@ -224,10 +230,26 @@ int main(void){
   reset(0);a->actor=0;a->selected=1;assert(!swing()&&!queued&&!draws);
   reset(0);assert(C1TQ_Bind(&gscTriggerQueue,7,17));gscTriggerQueue.count=C1TQ_CAPACITY;
   assert(!GscTestMeleeOffer(&brush,&actor)&&!notified&&!ran);
+  session.busy=0;
+  assert(GscTestChainContact(&brush,&actor)&&notified==1&&!ran&&queued==C1TQ_CAPACITY);
+  reset(0);session.busy=0;gscVehicleBankEpoch=0;gscTestGraph.started=0;
+  sessionState=GSC_SESSION_PREPARED;chainCalls=0;
+  assert(GscTestChainContact(&brush,&actor)&&chainCalls==1&&!queued&&!notified);
+  gscTestGraph.started=1;assert(!GscTestChainContact(&brush,&actor)&&chainCalls==1);
+  sessionState=GSC_SESSION_COMPLETED;
+  assert(GscTestChainContact(&brush,&actor)&&chainCalls==2&&!queued&&!notified);
+  sessionState=GSC_SESSION_RUNNING;
+  assert(!GscTestChainContact(&brush,&actor)&&chainCalls==2);
+  gscVehicleBankEpoch=7;
+  gscTestGraph.cancelled=1;assert(!GscTestChainContact(&brush,&actor));gscTestGraph.cancelled=0;
+  fault=2;assert(!GscTestChainContact(&brush,&actor)&&!queued&&chainCalls==3);fault=0;
+  assert(GscTestChainContact(&brush,&actor)&&queued==1&&!notified&&chainCalls==4);
+  level.time=f.now;
+  assert(GscMapTriggerFrame(&f,err,sizeof(err))&&notified==1&&ran==1&&!queued);
   reset(0);assert(swing());fault=6;level.time=f.now;session.busy=0;
   assert(GscMapTriggerFrame(&f,err,sizeof(err))&&!notified&&!queued);
  }
- puts("PASS 1024 melee/grenade filters, two clocks, 29 stale or failed dispatches, 4 timers, actual trigger wave and prior-pose read phase");
+ puts("PASS 1024 melee/grenade filters, two clocks, 29 stale or failed dispatches, 4 timers, trigger wave, prior pose and chain contact before/during/after VM");
  return 0;
 }
 """
@@ -243,6 +265,7 @@ def main():
         ("cod1_gsc/gsc_session_map_actor_look.inc", ["int MapSessionMeleeDamage"]),
         ("g_cod1_trigger_damage.inc", ["static int Cod1NativeDamageActivate", "int G_Cod1MeleeTriggerActivate"]),
         ("gsc_host/g_cod1_trigger_queue_host.inc", []),
+        ("gsc_host/g_cod1_gsc_test.c", ["static int GscTestChainContact"]),
         ("gsc_host/g_cod1_native_thread_frame.inc", ["int G_Cod1GscActorReadPhase"]),
     ]:
         source = (GAME / path).read_text(encoding="utf-8")

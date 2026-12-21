@@ -3,7 +3,7 @@
 static int GscTestTriggerQueueSelected(void){
  return gscTestEntityMode==43&&gscTestTurret.nativeThreads&&!gscVehicleFramesSelected;
 }
-/* A map has its own frame clock. Its melee producer may enqueue only
+/* A map has its own frame clock. Its producers may enqueue only
  * while the ordinary BSP, VM, Actor bank and entity epoch still agree. */
 static int GscMapTriggerSelected(void){
  GscMapExecutionCertificate map={G_Cod1EntityMapEpoch(),GscCampaignProgramCurrent};
@@ -104,13 +104,16 @@ extern int MapSessionMeleeDamage(GscSession*,uint64_t,int(*)(void*),void*,const 
                               const GscEntityRef*,int);
 extern int G_Cod1MeleeTriggerActivate(const GscEntityRef*,const GscEntityRef*,int,
                                       int(*)(const GscEntityRef*,const GscEntityRef*));
-static int GscTestMeleeOffer(const GscEntityRef*receiver,const GscEntityRef*source){
+static int GscMapTriggerOffer(const GscEntityRef*receiver,const GscEntityRef*source,int fromVm){
  GscTriggerContext c={gscTestSession,gscTestId,G_Cod1EntityMapEpoch(),0,level.time,NULL,NULL,0,1};
  C1TQHost h=GscTestTriggerHost(&c);
  /* A full queue normally notifies synchronously. A running VM may
   * never recursively enter the public Session notification adapter. */
  return GscTestTriggerCurrent(&c)&&C1TQ_Bind(&gscTriggerQueue,c.epoch,c.id)&&
-        gscTriggerQueue.count<C1TQ_CAPACITY&&C1TQ_Offer(&gscTriggerQueue,receiver,source,&h);
+        (!fromVm||gscTriggerQueue.count<C1TQ_CAPACITY)&&C1TQ_Offer(&gscTriggerQueue,receiver,source,&h);
+}
+static int GscTestMeleeOffer(const GscEntityRef*receiver,const GscEntityRef*source){
+ return GscMapTriggerOffer(receiver,source,1);
 }
 int G_Cod1MeleeBrushHit(int(*current)(void*),void*ctx,const GscActorLookRequest*q,
                         const GscEntityRef*trigger,int damage){

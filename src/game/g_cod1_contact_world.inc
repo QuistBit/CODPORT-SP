@@ -20,7 +20,7 @@ static void Cod1ContactBeginMap(void){
 static void Cod1ContactRecord(unsigned ordinal){
  C1CWDeclarations *m=&cod1ContactMap;
  const char *name=NULL,*model=NULL;
- int i,flags=0;
+ int i;
  if(!m->live||m->failed)return;
  if(!level.spawning||m->epoch!=G_Cod1EntityMapEpoch()||m->pending||
     !ordinal||ordinal!=m->records+1||level.numSpawnVars<1||level.numSpawnVars>MAX_SPAWN_VARS)goto fail;
@@ -30,7 +30,6 @@ static void Cod1ContactRecord(unsigned ordinal){
   if(!k||!v)goto fail;
   if(!Q_stricmp(k,"classname")){if(name)goto fail;name=v;}
   if(!Q_stricmp(k,"model")){if(model)goto fail;model=v;}
-  if(!Q_stricmp(k,"spawnflags"))flags=1;
  }
  if(!name||!*name)goto fail;
  if(Q_stricmpn(name,"trigger_",8)&&(!model||*model!='*'))return;
@@ -41,11 +40,8 @@ static void Cod1ContactRecord(unsigned ordinal){
  else if(!strcmp(name,"trigger_damage"))m->pending=5;
  else if(!strcmp(name,"script_brushmodel"))m->pending=6;
  else if(!strcmp(name,"func_door_rotating"))m->pending=12;
- /* 43B50 selects handler 5, requires target and invokes 43890 then
-  * 43910. Without a flags field that yields only the player bit. This
-  * exclusion proves neither player touches nor the target-chain action.
-  * 3FC10 always assigns C4=0 to the separate collision-map descriptor. */
- else if(!strcmp(name,"trigger_friendlychain")&&!flags)m->pending=7;
+ else if(!strcmp(name,"trigger_friendlychain"))m->pending=14;
+ /* 3FC10 always assigns C4=0 to the separate collision-map descriptor. */
  else if(!strcmp(name,"script_vehicle_collmap"))m->pending=8;
  else goto fail;
  return;
@@ -60,10 +56,8 @@ static void Cod1ContactOutcome(const GscEntityRef*ref,int spawned){
  if(!level.spawning||m->epoch!=G_Cod1EntityMapEpoch()||!ref||!G_Cod1EntitySameAllocation(ref))goto fail;
  e=&g_entities[ref->slot];r=cod1PathEntities+ref->slot;
  if(!e->classname||!e->model||*e->model!='*'||e->client)goto fail;
- if(k==7||k==8){
-  if(spawned||e->r.linked||e->r.contents||
-     (k==7?(strcmp(e->classname,"trigger_friendlychain")||!e->target||!*e->target||e->spawnflags||
-             (G_Cod1TriggerMultipleContents(0)&0x9c0000u)):strcmp(e->classname,"script_vehicle_collmap")))goto fail;
+ if(k==8){
+  if(spawned||e->r.linked||e->r.contents||strcmp(e->classname,"script_vehicle_collmap"))goto fail;
  }else{
   if(!spawned||memcmp(&r->entity,ref,sizeof(*ref)))goto fail;
   if(k==12){
@@ -72,7 +66,7 @@ static void Cod1ContactOutcome(const GscEntityRef*ref,int spawned){
   else if(k==6){
    if(r->kind||strcmp(e->classname,"script_brushmodel")||e->r.contents!=CONTENTS_SOLID||e->s.eType!=ET_MOVER)goto fail;
   }else if(r->kind!=k||r->birth!=3||
-     (k==2?!G_Cod1PathTriggerMultipleCurrent(ref):!Cod1PathProjectionRecord(ref)))goto fail;
+     ((k==2||k==14)?!G_Cod1PathTriggerMultipleCurrent(ref):!Cod1PathProjectionRecord(ref)))goto fail;
  }
  ++m->matched;m->pending=0;return;
 fail:m->failed=1;
@@ -120,7 +114,7 @@ static int Cod1ContactRow(unsigned slot,unsigned mask,C1NWRow*out,C1CWItem*item)
   return 1;
  }
  if(r->present&&r->birth==3&&!memcmp(&r->entity,&ref,sizeof(ref))&&
-    (r->kind==2||r->kind==5||r->kind==8||r->kind==9||r->kind==13)){
+    (r->kind==2||r->kind==14||r->kind==5||r->kind==8||r->kind==9||r->kind==13)){
   unsigned flags;
   if(!G_Cod1PathEntityRead(&ref,&flags))return 0;
   if(r->kind==8||r->kind==9){

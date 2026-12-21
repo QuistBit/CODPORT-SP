@@ -768,6 +768,40 @@ static const char*SentientChainWrite(const cod1ActorLease_t*lease,C1SentientNode
     }
     return NULL;
 }
+/* The touch handler only changes Sentient +44. The GSC method below
+ * also owns Actor destination/radius updates. Successful no-ops must
+ * still reach the trigger queue. */
+extern C1SentientNode G_Cod1NodeTouchChain(GscSession*,uint64_t,const char*,uint64_t,unsigned);
+extern int G_Cod1PathTriggerMultipleCurrent(const GscEntityRef*);
+extern vmCvar_t g_cod1SpawnAI;
+int G_Cod1SentientTouchChain(GscSession*session,uint64_t id,
+    const GscEntityRef*trigger,const GscEntityRef*player){
+    cod1ActorLease_t lease;
+    const cod1SentientRecord_t*s;
+    const gentity_t*e;
+    uint64_t graph;
+    unsigned slot;
+    C1SentientNode node;
+    char target[128];size_t length;
+    if(!session||!id||!trigger||!player||g_cod1SpawnAI.handle<0||
+       !G_Cod1PathTriggerMultipleCurrent(trigger)||
+       !SentientLeaseForEntity(player,&lease)||lease.kind!=COD1_ACTOR_LEASE_PLAYER)return 0;
+    e=g_entities+trigger->slot;
+    if(!e->classname||strcmp(e->classname,"trigger_friendlychain")||
+       !e->target||!*e->target||!e->touch||(e->spawnflags&8))return 0;
+    if(!g_cod1SpawnAI.integer)return 1;
+    length=strlen(e->target);
+    if(length>=sizeof(target))return 0;
+    memcpy(target,e->target,length+1);
+    s=cod1Sentients+lease.sentientIndex;
+    graph=s->chainGraph;slot=s->node0044;
+    node=G_Cod1NodeTouchChain(session,id,target,graph,slot);
+    if(!node.receipt||!node.slot||!ActorLeaseValid(&lease)||
+       !G_Cod1PathTriggerMultipleCurrent(trigger)||!e->target||strcmp(target,e->target)||
+       !g_cod1SpawnAI.integer||s->chainGraph!=graph||s->node0044!=slot)return 0;
+    return node.slot==slot||SentientChainWrite(&lease,node,0)==NULL;
+}
+
 const char*G_Cod1SentientSetFriendlyChain(GscSession*session,uint64_t id,
     const GscActorMethodRequest*q,void*context){
     cod1ActorLease_t lease;

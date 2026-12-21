@@ -252,6 +252,7 @@ void SP_trigger_multiple( gentity_t *ent );
 void SP_trigger_use( gentity_t *ent );
 void SP_trigger_lookat(gentity_t *ent);
 void SP_trigger_damage(gentity_t *ent);
+void SP_trigger_friendlychain(gentity_t *ent);
 void SP_trigger_push( gentity_t *ent );
 void SP_trigger_teleport( gentity_t *ent );
 void SP_trigger_hurt( gentity_t *ent );
@@ -502,6 +503,7 @@ spawn_t spawns[] = {
 	{"trigger_use", SP_trigger_use},
 #if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
     {"trigger_damage", SP_trigger_damage},
+    {"trigger_friendlychain", SP_trigger_friendlychain},
     {"trigger_lookat", SP_trigger_lookat},
 #endif
 #endif
@@ -1445,7 +1447,7 @@ qboolean G_Cod1DirectFogVisibility( cod1DirectFogVisibility_t *out ) {
 }
 #endif
 
-/* Identity of a completed real trigger_multiple constructor. Origin is
+/* Identity of a completed player touch brush constructor. Origin is
  * mutable in triggerOff/On; the original allocation and callback survive. */
 extern void G_Cod1TriggerMultipleTouch(gentity_t*,gentity_t*,trace_t*);
 int G_Cod1TouchThreadCurrent(const GscEntityRef *ref,uint64_t birth){
@@ -1454,10 +1456,10 @@ int G_Cod1TouchThreadCurrent(const GscEntityRef *ref,uint64_t birth){
     if(!ref || birth!=ref->generation || !G_Cod1EntityHost()->validate(NULL,ref) ||
        !g_cod1MapEntities || level.spawning || level.restarted)return 0;
     record=cod1PathEntities+ref->slot;e=g_entities+ref->slot;
-    return record->birth==3 && record->kind==2 && record->present &&
+    return record->birth==3 && (record->kind==2 || record->kind==14) && record->present &&
         record->entity.epoch==ref->epoch && record->entity.slot==ref->slot &&
         record->entity.generation==ref->generation && !e->client &&
-        e->classname && !strcmp(e->classname,"trigger_multiple") &&
+        e->classname && !strcmp(e->classname,record->kind==14?"trigger_friendlychain":"trigger_multiple") &&
         e->r.bmodel && e->s.modelindex>0 && e->s.eType==ET_INVISIBLE &&
         e->touch==G_Cod1TriggerMultipleTouch && !e->use && !(e->spawnflags&8) &&
         G_Cod1PathTriggerMultipleCurrent(ref);
