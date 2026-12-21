@@ -2,6 +2,7 @@
 #include "g_cod1_player_lifetime.h"
 #include "g_cod1_r200_collision.h"
 #include "g_cod1_native_grenade.h"
+#include "bg_cod1_grenade_terminal.h"
 int G_Cod1TurretNavigationMask(const GscEntityRef*,unsigned*);
 typedef struct {int active,kind;GscEntityRef ref;unsigned flags,nativeContents;cod1PlayerLifetime_t player;cod1ActorPathView_t actor;entityShared_t shape;entityState_t state;} C1NWRow;
 static struct {uint64_t serial,receipt,epoch;int now,count,busy,cancelled;unsigned mask;C1NWRow rows[MAX_GENTITIES];} cod1NavigationWorld;
@@ -41,10 +42,22 @@ enum { C1NW_TRIGGER=13, C1CW_IMMEDIATE_ITEM, C1NW_EVENT, C1NW_GRENADE };
  * channels. Keep the allocation, event state and shape in the same
  * world receipt so a replacement or a contents change invalidates it. */
 static int Cod1NavigationEvent(const gentity_t*e){
- return e->s.eType>ET_EVENTS&&e->s.eType<ET_EVENTS+EV_MAX_EVENTS&&
-   e->freeAfterEvent&&!e->unlinkAfterEvent&&e->eventTime>0&&e->eventTime<=level.time&&
-   e->eventTime==e->r.eventTime&&e->r.linked&&!e->r.contents&&!e->r.bmodel&&
-   !e->client&&!e->takedamage&&!e->touch&&!e->use&&e->classname&&!strcmp(e->classname,"tempEntity");
+ if(!e->freeAfterEvent||e->unlinkAfterEvent||e->eventTime<=0||e->eventTime>level.time||
+    e->eventTime!=e->r.eventTime||!e->r.linked||e->r.contents||e->r.bmodel||
+    e->client||e->takedamage||e->touch||e->use||!e->classname)return 0;
+ if(e->s.eType==ET_GENERAL){
+  /* NativeGrenadeTerminalState keeps the original entity for the last
+   * snapshot. G_AddEvent uses a ring. Read the parameter as CGAME does. */
+  unsigned last;
+  entityState_t state;
+  cod1GrenadeTerminalEvent_t event;
+  if(e->nextthink||strcmp(e->classname,"grenade")||!e->s.eventSequence)return 0;
+  last=((unsigned)e->s.eventSequence-1)&(MAX_EVENTS-1);
+  if(e->s.events[last]!=EV_COD1_GRENADE_TERMINAL)return 0;
+  state=e->s;state.eventParm=e->s.eventParms[last];
+  return CGT_ReadTerminal(&state,&event)&&event.effect==e->cod1ExplosionType;
+ }
+ return e->s.eType>ET_EVENTS&&e->s.eType<ET_EVENTS+EV_MAX_EVENTS&&!strcmp(e->classname,"tempEntity");
 }
 /* 25210 creates a missile with a flight trace mask and no solid
  * contents. It exists before its first link. The flight owner still

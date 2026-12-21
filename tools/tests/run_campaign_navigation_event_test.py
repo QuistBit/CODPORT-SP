@@ -13,6 +13,7 @@ CHECK = r"""
 #include <math.h>
 #include <string.h>
 #include "g_local.h"
+#include "bg_cod1_grenade_terminal.h"
 level_locals_t level;
 typedef struct {uint64_t epoch;uint32_t slot,generation;} GscEntityRef;
 static GscEntityRef registered;
@@ -74,6 +75,28 @@ int main(void){
 #undef BAD
   assert(invalid==14);
   puts("PASS registered flight before/after link and 18 shape or ownership refusals");
+ }
+ {
+  cod1GrenadeTerminalEvent_t event={0};
+  memset(&v,0,sizeof(v));v.s.eType=ET_GENERAL;v.s.number=543;
+  v.classname="grenade";v.freeAfterEvent=v.r.linked=qtrue;v.eventTime=v.r.eventTime=1000;
+  event.normal=4;event.direction=7;event.material=21;
+  for(int seq=1;seq<=3*MAX_EVENTS;seq++)for(int k=0;k<4;k++){
+   int last=(seq-1)&(MAX_EVENTS-1);
+   event.effect=v.cod1ExplosionType=k;assert(CGT_PackTerminal(&v.s,&event));
+   v.s.eventSequence=seq;v.s.events[last]=EV_COD1_GRENADE_TERMINAL;
+   v.s.eventParms[last]=event.normal;v.s.eventParm=-1;
+   assert(classify(&v)==C1NW_EVENT&&v.s.eventParm==-1);
+#define EXCLUDE(field,value) do{e=v;e.field=value;assert(!classify(&e));}while(0)
+   EXCLUDE(s.eventSequence,0);EXCLUDE(s.events[last],EV_FIRE_WEAPON);
+   EXCLUDE(s.eventParms[last],NUMVERTEXNORMALS);EXCLUDE(s.frame,-1);
+   EXCLUDE(cod1ExplosionType,k^1);EXCLUDE(s.time2,0);EXCLUDE(nextthink,1);
+   EXCLUDE(freeAfterEvent,qfalse);EXCLUDE(unlinkAfterEvent,qtrue);
+   EXCLUDE(classname,"tempEntity");EXCLUDE(r.contents,CONTENTS_BODY);
+   EXCLUDE(takedamage,qtrue);EXCLUDE(r.eventTime,1001);EXCLUDE(r.linked,qfalse);
+#undef EXCLUDE
+  }
+  printf("PASS %d terminal events and %d rejections\n",12*MAX_EVENTS,168*MAX_EVENTS);
  }
  printf("PASS %d event types, %d invalid shapes or lifetimes\n",EV_MAX_EVENTS-1,count);
  return 0;
