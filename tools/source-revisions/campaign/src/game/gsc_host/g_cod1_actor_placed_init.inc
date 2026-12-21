@@ -726,13 +726,15 @@ static int ActorMapPrefixCheck(FreshPrefixCall*c,const GscActorScriptedPrefixReq
 }
 /* A wait may resume after the damage event and before killanimscript.
  * The outgoing MAIN can prepare a paused pose or restart an already
- * weighted leaf. No new subtree or competing registration is admitted.
- * The normal path transaction checks the clip, bank, token and clock. */
-static int ActorMapPendingLeaf(const cod1ActorRecord_t*a,const GscActorAnimationRequest*q){
+ * weighted node. A nonloopsync group owns the single shot phase shared
+ * by the directional clips. The normal transaction validates all child
+ * rows and the tree revision before publishing a change. */
+static int ActorMapPendingNode(const cod1ActorRecord_t*a,const GscActorAnimationRequest*q){
  const c1XAnimRow_t*row;
  const unsigned n=q->animation[0].ordinal;
  const unsigned index=(unsigned)(a-cod1Actors);
- if(index>=COD1_ACTOR_CAPACITY||!n||n>=C1GA_COUNT||cod1GenericDefinitions[n].children||
+ if(index>=COD1_ACTOR_CAPACITY||!n||n>=C1GA_COUNT||
+    (cod1GenericDefinitions[n].children&&(cod1GenericDefinitions[n].flags&3u)!=2u)||
     (q->method!=GSC_ACTOR_ANIMATION_FLAGGED_RESTART&&q->method!=GSC_ACTOR_ANIMATION_KNOB))return 0;
  row=C1XAnimGet(&cod1ActorXAnim[index].tree,n);
  if(q->method==GSC_ACTOR_ANIMATION_KNOB)
@@ -743,7 +745,7 @@ static int ActorMapPendingLeaf(const cod1ActorRecord_t*a,const GscActorAnimation
 }
 /* Damage can queue SET 6 between the last controller frame and MAIN.
  * Waiters still own their blend-out and interrupt until killanimscript.
- * A waiting restart can only target the existing weighted leaf. */
+ * A waiting restart can only target the existing weighted node. */
 static int ActorMapPendingCommand(const cod1ActorRecord_t*a,const GscActorAnimationRequest*q){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  const int base=a->turretMount.currentStack[0];
@@ -753,7 +755,7 @@ static int ActorMapPendingCommand(const cod1ActorRecord_t*a,const GscActorAnimat
   a->mapPath.goal&&a->mapPath.goal==a->goal.assignment&&m->entered&&!m->invalid&&
   GscMapOrdinarySource(m->currentSource)&&m->currentSource!=GSC_MAP_DEATH&&
   m->currentSource==a->mapPath.source&&m->nativeClass268==a->mapPath.kind&&
-  (!q||ActorMapPendingLeaf(a,q)||(q->method==GSC_ACTOR_ANIMATION_ORIENT_MODE&&
+  (!q||ActorMapPendingNode(a,q)||(q->method==GSC_ACTOR_ANIMATION_ORIENT_MODE&&
     !memcmp(q->notify,"face default",sizeof("face default"))&&
     !q->scalar_bits[0]&&!q->scalar_bits[1]&&!q->scalar_bits[2])||
     (!q->notify[0]&&(q->method==GSC_ACTOR_INTERRUPT_POINT||q->method==GSC_ACTOR_ANIMATION_CLEAR||

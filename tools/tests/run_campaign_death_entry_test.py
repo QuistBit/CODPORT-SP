@@ -22,7 +22,7 @@ typedef struct { unsigned slot; uint64_t epoch; } GscEntityRef;
 enum { GSC_ACTOR_ANIMATION_SET=2,GSC_ACTOR_ANIMATION_CLEAR=1,GSC_ACTOR_INTERRUPT_POINT=15,GSC_ACTOR_ANIMATION_ORIENT_MODE=8 };
 typedef struct { unsigned method,scalar_bits[3];char notify[64];struct {unsigned ordinal;} animation[1]; } GscActorAnimationRequest;
 enum { COD1_ACTOR_CAPACITY=1,C1GA_COUNT=16,GSC_ACTOR_ANIMATION_FLAGGED_RESTART=6,GSC_ACTOR_ANIMATION_KNOB=14 };
-static struct { int children; } cod1GenericDefinitions[C1GA_COUNT];
+static struct { int children;unsigned flags; } cod1GenericDefinitions[C1GA_COUNT];
 typedef struct { struct { float goalWeight,currentWeight; } server;struct {unsigned token;} flag; } c1XAnimRow_t;
 static struct { int tree; } cod1ActorXAnim[1];
 static c1XAnimRow_t weighted;
@@ -127,13 +127,13 @@ int main(void){
    m->lastSelectionFrame=a->mapPath.frame=54;m->entered=1;m->selectionSerial=90;
    m->currentSource=a->mapPath.source=base==1?GSC_MAP_COVER_FIRST:GSC_MAP_COMBAT;
    m->nativeClass268=a->mapPath.kind=1;
-   for(int change=0;change<=11;change++){
+   for(int change=0;change<=16;change++){
     GscActorAnimationRequest shot={0};
     shot.method=GSC_ACTOR_ANIMATION_FLAGGED_RESTART;
     strcpy(shot.notify,"shot");shot.animation[0].ordinal=14;
     shot.scalar_bits[0]=shot.scalar_bits[2]=0x3f800000;
     weighted=(c1XAnimRow_t){{1,.75f},{0}};
-    cod1GenericDefinitions[14].children=0;
+    cod1GenericDefinitions[14].children=0;cod1GenericDefinitions[14].flags=0;
     switch(change){
     case 1:shot.animation[0].ordinal=0;break;
     case 2:shot.animation[0].ordinal=C1GA_COUNT;break;
@@ -146,16 +146,22 @@ int main(void){
     case 9:weighted.server.goalWeight=0;break;
     case 10:weighted.flag.token=15;break;
     case 11:weighted.server.goalWeight=-1;break;
+    case 12:case 13:case 14:case 15:case 16:
+     cod1GenericDefinitions[14].children=6;
+     cod1GenericDefinitions[14].flags=change==13?1u:change==14?3u:2u;
+     if(change==15)weighted.flag.token=33;
+     if(change==16)weighted.server.currentWeight=0;
+     break;
     }
-    assert(ActorMapPendingCommand(a,&shot)==!change);
+    assert(ActorMapPendingCommand(a,&shot)==(!change||change==12));
    }
-   for(int change=0;change<=9;change++){
+   for(int change=0;change<=12;change++){
     GscActorAnimationRequest pose={0};
     pose.method=GSC_ACTOR_ANIMATION_KNOB;
     pose.animation[0].ordinal=14;
     pose.scalar_bits[0]=0x3f800000u;pose.scalar_bits[1]=0x3e19999au;
     weighted=(c1XAnimRow_t){{1,.75f},{0}};
-    cod1GenericDefinitions[14].children=0;
+    cod1GenericDefinitions[14].children=0;cod1GenericDefinitions[14].flags=0;
     switch(change){
     case 1:pose.animation[0].ordinal=4;break;
     case 2:pose.animation[0].ordinal=0;break;
@@ -166,8 +172,13 @@ int main(void){
     case 7:cod1GenericDefinitions[14].children=1;break;
     case 8:weighted.flag.token=18;break;
     case 9:strcpy(pose.notify,"shot");break;
+    case 10:case 11:case 12:
+     cod1GenericDefinitions[14].children=6;
+     cod1GenericDefinitions[14].flags=change==11?1u:2u;
+     if(change==12)weighted.flag.token=51;
+     break;
     }
-    assert(ActorMapPendingCommand(a,&pose)==(change<=1));
+    assert(ActorMapPendingCommand(a,&pose)==(change<=1||change==10));
    }
    q.method=GSC_ACTOR_ANIMATION_SET;
    assert(ActorMapPendingCommand(a,0)&&ActorMapPendingCommand(a,&q));
@@ -316,7 +327,7 @@ def main():
     stance = (overlay / "g_cod1_r243_stance.inc").read_text(encoding="utf-8")
     spatial = (overlay.parents[1] / "server/sv_cod1_spatial.inc").read_text(encoding="utf-8")
     actual = [function(spatial, "CS_ActorRelinkContents"),
-              function(placed, "ActorMapPendingLeaf"), function(placed, "ActorMapPendingCommand"),
+              function(placed, "ActorMapPendingNode"), function(placed, "ActorMapPendingCommand"),
               function(stance, "ActorStanceAccess"),
               function(controller, "ActorControllerActualRead"),
               function(controller, "ActorControllerActualCommit"),
