@@ -20,6 +20,7 @@ CHECK = r"""
 #include "g_cod1_dropped_item.h"
 #include "bg_cod1_actor_bullet14.h"
 #include "gsc_actor_hit14.h"
+#include "gsc_host/g_cod1_vehicle_bullet.h"
 
 level_locals_t level;
 gentity_t g_entities[MAX_GENTITIES];

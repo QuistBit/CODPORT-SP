@@ -14,6 +14,7 @@ CHECK = r"""
 #include <stdio.h>
 #include <string.h>
 #include "gsc_fixture.h"
+#include "gsc_actor_hit14.h"
 #include "g_cod1_trigger_queue.h"
 #include "g_cod1_actor_read_phase.h"
 typedef struct {int busy;} GscSession;
@@ -23,7 +24,9 @@ typedef struct {int kind;float number;GscEntityRef entity;} Value;
 typedef struct {
  GscRuntime *runtime;
  int checking,delivering,line;
- const GscActorLookRequest *melee,*expected;
+ const GscActorLookRequest *melee,*shot,*expected;
+ GscEntityRef hull;
+ int hullDamage,hullLethal;
  GscEntityRef entity;
 } R232ActorLookLease;
 typedef struct {
@@ -106,10 +109,24 @@ static int G_Cod1EntitySameAllocation(const GscEntityRef*r){
  if(!memcmp(r,&player,sizeof(player)))return 1;
  return !memcmp(r,&brush,sizeof(brush))?fault!=6:!memcmp(r,&actor,sizeof(actor))&&(!posted||fault!=7);
 }
+static GscEntityRef hull={7,89,13};
+static int penetration,order[4];
 static int state_entity_live(GscRuntime*r,const GscEntityRef*e){
+ if(penetration)return r==&vm&&(!memcmp(e,&player,sizeof(player))||
+    (!memcmp(e,&hull,sizeof(hull))&&fault!=8&&(!posted||fault!=9)));
  return r==&vm&&!memcmp(e,&brush,sizeof(brush))&&fault!=8&&(!posted||fault!=9);
 }
 static int payload_deliver(GscRuntime*r,const GscEntityRef*e,const char*name,Value*v,int n,int line){
+ if(penetration){
+  int vehicle=e->slot==hull.slot;
+  assert(posted<4&&line==88&&r==&vm&&!call.delivering);
+  assert(n==1||n==2);
+  assert(!strcmp(name,n==1?"death":"damage")&&v[n-1].kind==V_ENTITY);
+  assert(!memcmp(&v[n-1].entity,&actor,sizeof(actor)));
+  if(n==2)assert(v->kind==V_NUMBER&&v->number==(vehicle?62:125));
+  order[posted++]=vehicle?(n==2?3:4):(n==2?1:2);
+  return fault==12?-1:0;
+ }
  assert(!posted&&!queued&&!draws&&call.delivering&&session.busy&&line==88&&r==&vm);
  assert(n==2&&!strcmp(name,"damage")&&!memcmp(e,&brush,sizeof(brush)));
  assert(v[0].kind==V_NUMBER&&v[0].number==40&&v[1].kind==V_ENTITY&&!memcmp(&v[1].entity,&actor,sizeof(actor)));
@@ -269,7 +286,47 @@ static void testShots(void){
  level.restarted=1;assert(!shot(1)&&!queued);level.restarted=0;
  gscOrdinaryBspSelected=0;assert(shot(1)&&oldLane==1&&!queued);gscOrdinaryBspSelected=1;
 }
+static int stageHull(void){
+ return MapSessionVehicleBullet(&session,17,session_map_actor_look_current,&window,&window.q,&hull,62,1);
+}
+static void vehicleChain(void){
+ penetration=1;
+ for(int i=0;i<15;i++){
+  GscActorLookReply reply={0};
+  reset(0);
+  call.melee=NULL;call.shot=&input;
+  window.q.method=window.expected.method=input.method=original.method=GSC_ACTOR_LOOK_SHOOT;
+  switch(i){
+  case 1:++window.q.now_ms;break;
+  case 2:++original.now_ms;break;
+  case 3:call.checking=1;break;
+  case 4:call.shot=NULL;break;
+  case 5:call.delivering=1;break;
+  case 6:window.id++;break;
+  case 7:fault=8;break;
+  case 8:vm.endon_enabled=0;break;
+  }
+  if(i>=1&&i<=8){assert(!stageHull()&&!posted&&!call.hullDamage);continue;}
+  assert(stageHull()&&!posted&&call.hullDamage==62&&call.hullLethal);
+  assert(!stageHull()&&!posted);
+  call.shot=call.expected=NULL;
+  if(i==9)reply.kind=GSC_ACTOR_LOOK_RESULT_VOID;
+  else GscActorHit14Write(&reply,&player,125,1);
+  if(i==10)call.hull.generation++;
+  if(i==11)reply.vector_bits[0]=hull.slot;
+  if(i==12)fault=9;
+  if(i==13)fault=12;
+  int ok=actor_look_hits(&call,&reply,i==14?GSC_ACTOR_LOOK_MELEE:GSC_ACTOR_LOOK_SHOOT,88);
+  if(i==10||i==11||i==14){assert(!ok&&!posted);continue;}
+  if(i==12||i==13){assert(ok<0&&posted==(i==12?2:1));continue;}
+  assert(ok==1&&posted==(i==9?2:4));
+  for(int n=0;n<posted;n++)assert(order[n]==n+(i==9?3:1));
+ }
+ penetration=0;
+ puts("PASS ordered player and vehicle damage/death, single terminal contact and stale callbacks");
+}
 int main(void){
+ vehicleChain();
  int flag,i,blocked;
  gentity_t*t=g_entities+brush.slot;
  cod1NativeDamageTrigger_t*a=nativeDamageTriggers+brush.slot;
@@ -367,8 +424,9 @@ def main():
     args = parser.parse_args()
     pieces = []
     for path, names in [
-        ("cod1_gsc/gsc_vm_r232_actor_look.inc", ["int R232MapMeleeDamage"]),
-        ("cod1_gsc/gsc_session_map_actor_look.inc", ["int MapSessionMeleeDamage"]),
+        ("cod1_gsc/gsc_vm_r232_actor_look.inc", ["int R232MapMeleeDamage", "int R232MapVehicleBullet",
+                                                  "static int actor_look_hit", "static int actor_look_hits"]),
+        ("cod1_gsc/gsc_session_map_actor_look.inc", ["int MapSessionMeleeDamage", "int MapSessionVehicleBullet"]),
         ("g_cod1_trigger_damage.inc", [
             "static int Cod1NativeSegmentCurrent", "static int Cod1NativeSegmentTrigger",
             "static int Cod1NativeDamageActivate", "int G_Cod1MeleeTriggerActivate",

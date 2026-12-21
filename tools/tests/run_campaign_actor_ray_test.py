@@ -19,6 +19,7 @@ CHECK = r"""
 #include "g_cod1_dropped_item.h"
 #include "bg_cod1_actor_bullet14.h"
 #include "gsc_actor_hit14.h"
+#include "gsc_host/g_cod1_vehicle_bullet.h"
 
 level_locals_t level;
 gentity_t g_entities[MAX_GENTITIES];
@@ -67,6 +68,7 @@ int trap_Cod1LocationTrace(const cod1LocationTraceRequest_t*q,cod1LocationTraceR
  out->trace.fraction=0.1f;
  out->trace.entityNum=n==0?71:n==1?0:ENTITYNUM_WORLD;
  out->trace.endpos[0]=(float)((n+1)*10);
+ if((mode==21&&!n)||(mode==22&&n==2)){out->trace.entityNum=70;return COD1_SPATIAL_OK;}
  if(!n){
   out->part.kind=COD1_LOCATION_BOX;out->part.model=2;out->part.bone=9;
   out->part.actor=key;out->part.topology=13;
@@ -96,6 +98,22 @@ int trap_Cod1LocationTrace(const cod1LocationTraceRequest_t*q,cod1LocationTraceR
  }
  return COD1_SPATIAL_OK;
 }
+/* The vehicle owner and its bank are separate from the client lease. */
+static struct {unsigned count;struct {int bulletDamage;} definitions[2];}gscVehicleBank={2,{{0},{1}}};
+enum {C1V14_DEFINITIONS=2};
+static int gscVehicleBusy,gscVehicleCancelled,gscTestSession=1,gscTestId=17,gscVehicleBankEpoch=5;
+vmCvar_t g_gametype;
+typedef struct {unsigned serial,program;int deleteAttempted;
+ struct {int entity,definition;} record;struct {uint64_t topologySerial;} topology;} GscVehicleRow;
+static GscVehicleRow truck={9,27,0,{70,1},{37}};
+#define G_Cod1EntityMapEpoch() 5
+#define G_Cod1MapEntities() 1
+#define G_Cod1EntitySameAllocation(r) ((r)->slot==70&&(r)->generation==3&&(r)->epoch==5)
+static GscVehicleRow*GscVehicleFind(const GscEntityRef*r){return r->slot==70?&truck:NULL;}
+static int GscVehicleCommitted(GscVehicleRow*r,const GscEntityRef*q,uint64_t serial){return r==&truck&&serial==9;}
+static int GscVehiclePrepared(GscVehicleRow*r){return g_entities[70].r.linked&&g_entities[70].takedamage;}
+@VEHICLE@
+#undef G_Cod1EntitySameAllocation
 @RAY@
 /* Run the real contact, impact and commit path. Model resources,
  * spatial callbacks, notification and death cleanup are separate tests. */
@@ -306,6 +324,37 @@ int main(void){
    a->modelBusy=1;assert(!ActorBulletContactCurrent(&v));
   }
  }
+ g_gametype.integer=GT_SINGLE_PLAYER;
+ for(mode=21;mode<=22;mode++)for(rifle=0;rifle<=1;rifle++)
+ for(int immune=0;immune<3;immune++)for(int hp=-999;hp<=603;hp+=71){
+  C1ALCall c={0};C1ActorBulletContact v={0};
+  cod1LocationTraceRequest_t q;
+  trace_t trace={0};int stage=0;
+  float start[3]={0},end[3]={100,0,0},dir[3]={1,0,0};
+  int amount=mode==21?125:62;
+  gentity_t*t=g_entities+70;
+  t->health=hp;t->r.linked=t->takedamage=qtrue;
+  t->flags=immune==2?FL_GODMODE:0;truck.record.definition=immune==1?0:1;
+  calls=0;valid=fence=1;
+  c.entity.slot=72;c.entity.epoch=5;c.mapEye=1;
+  C1B14TraceRequest(&q,72,rifle,start,end);
+  assert(ActorBulletTrace(&c,&v,&q,&trace,dir,1,rifle,125,&stage));
+  assert(ActorBulletContactCurrent(&v)&&g_entities[0].health==600&&t->health==hp);
+  assert(v.damage==(mode==21?0:125));
+  if(mode==22&&!rifle){assert(calls==2&&!v.hull.serial);continue;}
+  assert(trace.entityNum==70&&v.hull.serial==9&&calls==(mode==21?1:3));
+  assert(v.hull.damage==(immune?0:amount)&&v.hull.before==hp);
+  assert(v.hull.after==(immune?hp:hp-amount< -999?-999:hp-amount));
+  t->health++;assert(!ActorBulletContactCurrent(&v));t->health--;
+  t->r.linkcount++;assert(!ActorBulletContactCurrent(&v));t->r.linkcount--;
+  truck.topology.topologySerial++;assert(!ActorBulletContactCurrent(&v));truck.topology.topologySerial--;
+  truck.deleteAttempted=1;assert(!ActorBulletContactCurrent(&v));truck.deleteAttempted=0;
+  truck.serial++;assert(!ActorBulletContactCurrent(&v));truck.serial--;
+  level.time++;assert(!ActorBulletContactCurrent(&v));level.time--;
+  gscVehicleBusy=1;assert(!ActorBulletContactCurrent(&v));gscVehicleBusy=0;
+  assert(ActorBulletContactCurrent(&v));
+ }
+ puts("PASS terminal vehicle, 125/62 damage, shot immunity, clamp and changed hull owners");
  strikes();
  puts("PASS 2 player hits through an ally, 40 refused owners, poses, teams and trace replies");
  return 0;
@@ -321,6 +370,10 @@ def main():
     a = source.index("typedef struct {\n cod1ActorLease_t player;")
     b = source.index("static int ActorBulletTrace(")
     code = CHECK.replace("@RAY@", source[a:source.index("\n}", b) + 2])
+    host = (GAME / "gsc_host/g_cod1_vehicle_host.inc").read_text(encoding="utf-8")
+    a = host.index("int G_Cod1VehicleBulletRead(")
+    b = host.index("extern int MapSessionVehicleBullet(", a)
+    code = code.replace("@VEHICLE@", host[a:b])
     melee = (ROOT / "src/game/gsc_host/g_cod1_actor_action.inc").read_text(encoding="utf-8")
     a = source.index("static void ActorBulletContactCommit(")
     b = source.index("\n}", a) + 2

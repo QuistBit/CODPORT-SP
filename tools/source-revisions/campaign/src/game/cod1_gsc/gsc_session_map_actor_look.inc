@@ -195,3 +195,18 @@ int MapSessionMeleeDamage(GscSession*s,uint64_t id,int(*current)(void*),void*ctx
  return R232MapMeleeDamage(l->current,l->context,l->borrowed,trigger,damage)&&
         session_map_actor_look_current(l);
 }
+
+/* Only the current shot can associate a vehicle with its private VM
+ * invocation. Keep the host-time and logical-time copies separate. */
+extern int R232MapVehicleBullet(int(*)(void*),void*,const GscActorLookRequest*,
+                                const GscEntityRef*,int,int);
+int MapSessionVehicleBullet(GscSession*s,uint64_t id,int(*current)(void*),void*ctx,
+                            const GscActorLookRequest*q,const GscEntityRef*vehicle,int amount,int lethal){
+ SessionMapActorLookLease*l=ctx;
+ if(!s||!id||current!=session_map_actor_look_current||!l||l->s!=s||l->id!=id||
+    l->checking||q!=&l->q||!l->borrowed||q->method!=GSC_ACTOR_LOOK_SHOOT||
+    q->now_ms!=l->hostNow||l->borrowed->now_ms!=l->now||
+    memcmp(&q->entity,&l->owner,sizeof(l->owner))||!session_map_actor_look_current(l))return 0;
+ return R232MapVehicleBullet(l->current,l->context,l->borrowed,vehicle,amount,lethal)&&
+        session_map_actor_look_current(l);
+}

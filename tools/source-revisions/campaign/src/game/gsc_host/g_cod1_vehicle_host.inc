@@ -1,5 +1,6 @@
 /* Native GAME vehicle constructor shared by map and runtime owners. */
 #include "../g_cod1_vehicle.h"
+#include "g_cod1_vehicle_bullet.h"
 #include <limits.h>
 #include "../bg_cod1_vehicle_resources14.h"
 #include "../bg_cod1_script_entity.h"
@@ -143,6 +144,51 @@ static int GscVehicleHealth(const GscVehicleRow*r){
 static int GscVehiclePrepared(GscVehicleRow*r){return GscVehiclePreparedAtHealth(r,GscVehicleHealth(r));}
 static int GscVehicleCommitted(const GscVehicleRow*r,const GscEntityRef*ref,uint64_t serial){
  return r&&r->present&&r->committed&&!r->freeing&&r->serial==serial&&GscVehicleRef(&r->owner,ref);
+}
+/* GAME 3EEB0 tests the vehicle definition's bulletDamage flag before
+ * 18800 applies take. A vehicle has neither a client nor an Actor damage
+ * modifier. The path ends here even when the hull is immune. */
+int G_Cod1VehicleBulletRead(const GscEntityRef*ref,int incident,cod1VehicleBullet_t*out){
+ GscVehicleRow*r;const gentity_t*e;cod1VehicleBullet_t v;
+ int index;
+ if(!ref||!out||!ref->slot||ref->slot>=ENTITYNUM_WORLD||incident<0||
+    gscVehicleBusy||gscVehicleCancelled||!gscTestSession||!gscTestId||
+    level.spawning||level.restarted||g_gametype.integer!=GT_SINGLE_PLAYER||
+    ref->epoch!=gscVehicleBankEpoch||gscVehicleBankEpoch!=G_Cod1EntityMapEpoch()||
+    !G_Cod1MapEntities()||!G_Cod1EntitySameAllocation(ref))return 0;
+ r=GscVehicleFind(ref);
+ if(!r||!r->serial||!r->program||r->deleteAttempted||
+    !GscVehicleCommitted(r,ref,r->serial)||r->record.entity!=(int)ref->slot||
+    !GscVehiclePrepared(r))return 0;
+ index=r->record.definition;
+ if(index<0||(unsigned)index>=gscVehicleBank.count||gscVehicleBank.count>C1V14_DEFINITIONS)return 0;
+ e=g_entities+ref->slot;
+ memset(&v,0,sizeof(v));
+ v.owner=*ref;v.serial=r->serial;v.topology=r->topology.topologySerial;
+ v.now=level.time;v.definition=index;v.links=e->r.linkcount;v.flags=e->flags;
+ v.before=v.after=e->health;v.incident=incident;
+ if(gscVehicleBank.definitions[index].bulletDamage&&!(v.flags&FL_GODMODE)){
+  int64_t health;
+  v.damage=incident?incident:1;health=(int64_t)v.before-v.damage;
+  v.after=health< -999?-999:(int)health;
+ }
+ memcpy(out,&v,sizeof(v));
+ return 1;
+}
+int G_Cod1VehicleBulletCurrent(const cod1VehicleBullet_t*v){
+ cod1VehicleBullet_t after;
+ return v&&G_Cod1VehicleBulletRead(&v->owner,v->incident,&after)&&
+   !memcmp(v,&after,sizeof(after));
+}
+extern int MapSessionVehicleBullet(GscSession*,uint64_t,int(*)(void*),void*,const GscActorLookRequest*,
+                                   const GscEntityRef*,int,int);
+int G_Cod1VehicleBulletStage(int(*current)(void*),void*ctx,const GscActorLookRequest*q,
+                             const cod1VehicleBullet_t*v){
+ if(!q||q->method!=GSC_ACTOR_LOOK_SHOOT||q->now_ms!=level.time||
+    !G_Cod1EntitySameAllocation(&q->entity)||!G_Cod1VehicleBulletCurrent(v))return 0;
+ return !v->damage||
+   (MapSessionVehicleBullet(gscTestSession,gscTestId,current,ctx,q,&v->owner,v->damage,v->after<=0)&&
+    G_Cod1VehicleBulletCurrent(v)&&G_Cod1EntitySameAllocation(&q->entity));
 }
 /* Native GAME 3AB4A sets flag 0x1000. This permits the node-placement
  * bracket to mask the hull. It does not by itself disconnect a link.

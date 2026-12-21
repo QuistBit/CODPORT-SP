@@ -1,6 +1,7 @@
 #include "../bg_cod1_actor_bullet14.h"
 #include "../bg_cod1_bullet_priority14.h"
 #include "../cod1_gsc/gsc_actor_hit14.h"
+#include "g_cod1_vehicle_bullet.h"
 extern vmCvar_t g_accuracyStanceProneMod,g_accuracyStanceCrouchMod;
 extern int G_Cod1PlayerTrailPrevious(const GscEntityRef*,uint64_t,float[3],int*);
 static int ActorEyeMatrixOrigin(const float matrix[16],float origin[3]);
@@ -142,6 +143,7 @@ static int ActorFireAsset(C1ALCall*,uint32_t,uint8_t*);
 
 typedef struct {
  cod1ActorLease_t player;
+ cod1VehicleBullet_t hull;
  gclient_t*client;
  playerState_t before;
  c1ab14Player_t after;
@@ -174,7 +176,7 @@ static int ActorBulletAlly(const cod1ActorLease_t*l,const cod1LocationPart_t*hit
 static int ActorBulletContactCurrent(const C1ActorBulletContact*v){
  const gentity_t*t;
  cod1ActorLease_t l;int team;
- if((unsigned)v->allies>13u)return 0;
+ if((unsigned)v->allies>13u||(v->hull.serial&&!G_Cod1VehicleBulletCurrent(&v->hull)))return 0;
  for(int i=0;i<v->allies;++i)
   if(!ActorBulletAlly(v->ally+i,v->part+i,v->attackerTeam))return 0;
  if(!v->player.serial)return 1;
@@ -246,6 +248,15 @@ static int ActorBulletTrace(C1ALCall*c,C1ActorBulletContact*v,cod1LocationTraceR
    continue;
   }
   if(trace->fraction==1||trace->entityNum==ENTITYNUM_WORLD)return 1;
+  /* 492B2 applies the damage left after any player penetration.
+   * 492BD recurses only through a Sentient. A vehicle terminates it. */
+  if(trace->entityNum!=0){
+   *stage=10;
+   return c->mapEye&&trace->entityNum<level.num_entities&&trace->entityNum!=query->owner&&
+     trace->entityNum!=c->entity.slot&&!v->hull.serial&&
+     G_Cod1EntityCapture(g_entities+trace->entityNum,&ref)&&
+     G_Cod1VehicleBulletRead(&ref,damage,&v->hull);
+  }
   *stage=3;
   if(!ActorPlayerContactBegin(c,v,trace->entityNum))return 0;
   for(unsigned i=0;i<3;i++)offset[i]=(float)((double)trace->endpos[i]-v->before.origin[i]);
@@ -311,13 +322,19 @@ static int ActorShoot(C1ALCall*c,const GscActorLookRequest*q,GscActorLookReply*o
  if(!ActorBulletTrace(c,&contact,&query,&trace,basis[0],sentient.defaults.team,rifle,damage,&stage))goto done;
  stage=7;
  shotEvent=TurretShotAllocate(muzzle.origin,&events[0]);if(!shotEvent)goto done;
- if(trace.fraction<1&&trace.entityNum==ENTITYNUM_WORLD){impactEvent=TurretShotAllocate(trace.endpos,&events[1]);if(!impactEvent)goto done;}
+ if(trace.fraction<1&&(trace.entityNum==ENTITYNUM_WORLD||contact.hull.serial)){impactEvent=TurretShotAllocate(trace.endpos,&events[1]);if(!impactEvent)goto done;}
  if(!ActorLookFence(c)||oldSeed!=cod1TurretShotRandom.crt||memcmp(&ownerBody,g_entities+c->entity.slot,sizeof(ownerBody))||revision!=CW_RegistryRevision()||memcmp(&actor,cod1Actors+c->lease.actorIndex,sizeof(actor))||
     memcmp(&sentient,cod1Sentients+c->lease.sentientIndex,sizeof(sentient)))goto done;
  stage=8;
  if(previousQR!=cod1ActorMissRandom||!ActorFireTargetCurrent(&fire)||!ActorBulletContactCurrent(&contact))goto done;
  if(!G_Cod1EntitySameAllocation(&events[0])||(impactEvent&&!G_Cod1EntitySameAllocation(&events[1])))goto done;
  if(fire.target.serial&&!ActorThreatAudience(&c->lease,&fire.target,sentient.defaults.team,&fire.relay))goto done;
+ if(contact.hull.serial){
+  stage=11;
+  if(!G_Cod1VehicleBulletStage(c->current,c->ctx,c->source,&contact.hull)||
+     !ActorLookFence(c)||!ActorFireTargetCurrent(&fire)||!ActorBulletContactCurrent(&contact)||
+     !G_Cod1EntitySameAllocation(&events[0])||!impactEvent||!G_Cod1EntitySameAllocation(&events[1]))goto done;
+ }
  if(contact.damage&&contact.after.remaining<=0&&!(contact.flags&FL_GODMODE)){
   stage=5;
   if(!ActorBulletPlayerDeath(c,&contact)||!ActorLookFence(c)||!ActorBulletContactCurrent(&contact)||
@@ -336,6 +353,7 @@ static int ActorShoot(C1ALCall*c,const GscActorLookRequest*q,GscActorLookReply*o
   * mutation: combat::ShootRunningVolley decrements its own script counter. */
  out->kind=GSC_ACTOR_LOOK_RESULT_VOID;
  ActorBulletContactCommit(&contact,&c->entity,out);
+ if(contact.hull.damage)g_entities[contact.hull.owner.slot].health=contact.hull.after;
  ok=1;
  if(G_Cod1EntitySameAllocation(&events[0])&&G_Cod1EntitySameAllocation(&c->entity)){
   shotEvent=g_entities+events[0].slot;shotEvent->s.eType=ET_EVENTS+EV_FIRE_WEAPON;shotEvent->s.weapon=weapon;shotEvent->s.eventParm=index+1;

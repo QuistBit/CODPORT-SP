@@ -32,7 +32,9 @@ int gsc_runtime_select_map_actor_look(GscRuntime*r,const GscActorLookHost*input)
 typedef struct {
     GscRuntime *runtime;Task *task;uint64_t serial,instance,catalog;int now,checking;
     GscActorLookHost host;GscEntityRef entity,argument;int has_argument;uint64_t tagTopology,tagRevision;
-    const GscActorLookRequest *melee,*expected;
+    const GscActorLookRequest *melee,*shot,*expected;
+    GscEntityRef hull;
+    int hullDamage,hullLethal;
     int line,delivering;
 } R232ActorLookLease;
 static int actor_look_scope(const R232ActorLookLease *l) {
@@ -83,6 +85,57 @@ int R232MapMeleeDamage(int(*current)(void*),void*ctx,const GscActorLookRequest*q
        !memcmp(&hit,trigger,sizeof(hit))&&!memcmp(q,l->expected,sizeof(*q));
     l->delivering=0;
     return ok;
+}
+/* 492B2 can reach a vehicle after the player. Keep one terminal hull
+ * on the invocation, outside the fixed-size player reply. No task wakes
+ * until GAME has committed both contacts and Session accepts the reply. */
+int R232MapVehicleBullet(int(*current)(void*),void*ctx,const GscActorLookRequest*q,
+                         const GscEntityRef*vehicle,int damage,int lethal){
+    R232ActorLookLease*l=ctx;
+    GscRuntime*r;
+    GscEntityRef hit;
+    int ok;
+    if(current!=actor_look_current||!l||l->checking||!q||!vehicle||damage<=0||
+       (lethal!=0&&lethal!=1)||l->shot!=q||!l->expected||l->delivering||l->hullDamage||
+       q->method!=GSC_ACTOR_LOOK_SHOOT||memcmp(q,l->expected,sizeof(*q))||
+       memcmp(&l->entity,&q->entity,sizeof(l->entity))||
+       !vehicle->slot||!vehicle->generation||vehicle->epoch!=l->entity.epoch||
+       vehicle->slot==l->entity.slot||!(r=l->runtime)||!r->map_actor_look_enabled||
+       !r->event_payloads_enabled||!r->endon_enabled||!r->r237_frame_buckets_enabled)return 0;
+    hit=*vehicle;
+    l->delivering=1;
+    ok=actor_look_current(l)&&state_entity_live(r,&hit)==1&&actor_look_current(l)&&
+       !memcmp(&hit,vehicle,sizeof(hit))&&!memcmp(q,l->expected,sizeof(*q));
+    l->delivering=0;
+    if(ok){l->hull=hit;l->hullDamage=damage;l->hullLethal=lethal;}
+    return ok;
+}
+static int actor_look_hit(GscRuntime*r,const GscEntityRef*victim,const GscEntityRef*attacker,
+                          int damage,int lethal,int line){
+    Value payload[2]={{0}};
+    payload[0].kind=V_NUMBER;payload[0].number=(float)damage;
+    payload[1].kind=V_ENTITY;payload[1].entity=*attacker;
+    if(payload_deliver(r,victim,"damage",payload,2,line)<0)return 0;
+    return !lethal||payload_deliver(r,victim,"death",payload+1,1,line)>=0;
+}
+/* Validate both victims before waking either one. A player's damage
+ * and death precede the terminal vehicle in penetration order. */
+static int actor_look_hits(R232ActorLookLease*l,const GscActorLookReply*reply,int kind,int line){
+    GscRuntime*r=l->runtime;
+    GscEntityRef player={0};
+    int amount=0;
+    if(reply->kind==GSC_ACTOR_LOOK_RESULT_VOID){
+        if(reply->boolean||reply->vector_bits[0]||reply->vector_bits[1]||reply->vector_bits[2])return 0;
+        if(!l->hullDamage)return 1;
+    }else if(!GscActorHit14Read(reply,&l->entity,&player,&amount))return 0;
+    if(!r->map_actor_look_enabled||!r->event_payloads_enabled||!r->endon_enabled||
+       !r->r237_frame_buckets_enabled||(amount&&state_entity_live(r,&player)!=1)||
+       (l->hullDamage&&(kind!=GSC_ACTOR_LOOK_SHOOT||state_entity_live(r,&l->hull)!=1))||
+       !actor_look_current(l))return 0;
+    if(amount&&!actor_look_hit(r,&player,&l->entity,amount,reply->kind==GSC_ACTOR_LOOK_RESULT_LETHAL,line))return -1;
+    if(l->hullDamage&&((amount&&(!actor_look_current(l)||state_entity_live(r,&l->hull)!=1))||
+       !actor_look_hit(r,&l->hull,&l->entity,l->hullDamage,l->hullLethal,line)))return -1;
+    return 1;
 }
 /* The actor command and model query use distinct views. Neither
  * receiver proof can substitute for the other. */
@@ -263,30 +316,19 @@ static int actor_look_invoke(GscRuntime *r,const Value *receiver,int descriptor,
     }else{
         if(kind==GSC_ACTOR_LOOK_MELEE&&r->map_actor_look_enabled){
             l.melee=&q;l.expected=&original;l.line=line;
+        }else if(kind==GSC_ACTOR_LOOK_SHOOT&&r->map_actor_look_enabled){
+            l.shot=&q;l.expected=&original;
         }
         ok=host.invoke(host.user,&q,&reply,error,sizeof(error),actor_look_current,&l);
-        l.melee=l.expected=NULL;
+        l.melee=l.shot=l.expected=NULL;
     }
     error[sizeof(error)-1]=0;
     if(!actor_look_current(&l))goto retired;if(ok!=1||memcmp(&q,&original,sizeof(q)))goto refused;
     if(mapNodes&&m.presence.current(m.presence.user,&q.entity,m.serial)!=1)goto retired;
-    if((kind==GSC_ACTOR_LOOK_SHOOT||kind==GSC_ACTOR_LOOK_MELEE)&&
-       (reply.kind==GSC_ACTOR_LOOK_RESULT_DAMAGE||reply.kind==GSC_ACTOR_LOOK_RESULT_LETHAL)){
-        GscEntityRef victim={0};
-        Value payload[2]={{0}};
-        int damage;
-        if(!r->map_actor_look_enabled||!r->event_payloads_enabled||!r->endon_enabled||
-           !r->r237_frame_buckets_enabled||!GscActorHit14Read(&reply,&q.entity,&victim,&damage)||
-           state_entity_live(r,&victim)!=1||!actor_look_current(&l))goto invalid;
-        /* Same damage(amount,attacker) binding and waiter ordering as a
-         * native combat event. Delivery queues tasks, never enters Session. */
-        payload[0].kind=V_NUMBER;payload[0].number=(float)damage;
-        payload[1].kind=V_ENTITY;payload[1].entity=q.entity;
-        if(payload_deliver(r,&victim,"damage",payload,2,line)<0)goto retired;
-        /* GAME 186B0 follows the damage notice with death(attacker).
-         * Both are queued on this same allocation before the next drain. */
-        if(reply.kind==GSC_ACTOR_LOOK_RESULT_LETHAL&&
-           payload_deliver(r,&victim,"death",payload+1,1,line)<0)goto retired;
+    if(kind==GSC_ACTOR_LOOK_SHOOT||kind==GSC_ACTOR_LOOK_MELEE){
+        int hits=actor_look_hits(&l,&reply,kind,line);
+        if(hits<0)goto retired;
+        if(!hits)goto invalid;
     }else if(kind==GSC_ACTOR_LOOK_CAN_SEE){
         if(reply.kind!=GSC_ACTOR_LOOK_RESULT_FLOAT||reply.boolean||reply.vector_bits[1]||reply.vector_bits[2]||
            state_entity_live(r,&q.argument)!=1||!actor_look_current(&l))goto invalid;
