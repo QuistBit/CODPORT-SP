@@ -345,7 +345,9 @@ const GscEntityLinkHost*G_Cod1EntityLinkHost(void){static const GscEntityLinkHos
 int G_Cod1EntityLinkRunEntity(gentity_t*e){
  uint64_t turn=0;
  GscEntityRef child,parent;C1EntityLink before;float frame[12],world[12],angles[3],parentOrigin[3],parentAngles[3];trajectory_t pos,apos;uint64_t epoch;int now,ok=0;
- if(!e||!G_Cod1EntityCapture(e,&child)||!EntityLinkOwner(&child)||!cod1EntityLinks[child.slot].parent.epoch)return 1;
+ if(!e||!G_Cod1EntityCapture(e,&child))return 1;
+ if(!ActorTeleportPublish(&child))return 0;
+ if(!EntityLinkOwner(&child)||!cod1EntityLinks[child.slot].parent.epoch)return 1;
  if(cod1EntityLinkBusy){cod1EntityLinkCancelled=1;return 0;}cod1EntityLinkBusy=1;cod1EntityLinkCancelled=0;before=cod1EntityLinks[child.slot];parent=before.parent;epoch=child.epoch;now=level.time;
  if(before.named && !(turn=G_Cod1LinkReadStamp(&child)))goto done;
  if(!EntityLinkCapable(&child)||

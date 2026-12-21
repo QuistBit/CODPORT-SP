@@ -1,6 +1,6 @@
 /* GAME 67D20. The published entity stays on its current spatial lease.
  * Position and trajectory are changed synchronously. The existing Actor
- * phase still owns the eventual ENGINE link and the snapshot. */
+ * or entity pass owns the eventual ENGINE link before the client tail. */
 #include "../g_cod1_actor_teleport.h"
 #include "g_cod1_actor_point_blocked.h"
 #include "../bg_cod1_direct_fog.h"
@@ -172,10 +172,15 @@ c1TeleportResult G_Cod1ActorTeleport(const GscEntityRef *ref,const float *destin
     C1PFSetShort(pathAfter,0x380,0);
     C1PFSetShort(pathAfter,0x382,0);
 
+    if (actor->spatial.linked && (!entity->r.linked || entity->r.linkcount<=0))
+        return C1_TELEPORT_UNAVAILABLE;
     if (toggle) {
         entity->s.eFlags ^= EF_TELEPORT_BIT;
         actor->nativeData.entity.cell0010 ^= 8u;
     }
+    if (actor->spatial.linked && (distanceSquared>0 ||
+        (angles && !VectorCompare(entity->r.currentAngles,bodyAngles))))
+        actor->teleportLinkCount=entity->r.linkcount;
     G_SetOrigin(entity,origin);
     VectorCopy(origin,actor->nativeData.entity.origin);
     VectorCopy(origin,actor->nativeData.entity.originTrajectory);
@@ -203,4 +208,37 @@ c1TeleportResult G_Cod1ActorTeleport(const GscEntityRef *ref,const float *destin
         actor->defaults.allocation.cell025c = 7;
     sentient->observation58 = 0;
     return C1_TELEPORT_ACCEPTED;
+}
+
+/* GAME has finished dispatching this frame's scripts. A later real
+ * Actor movement/record link supersedes the pending teleport publication.
+ * A free or a new allocation cannot inherit the pending link count. */
+static int ActorTeleportPublish(const GscEntityRef *owner){
+    const unsigned slot=owner->slot;
+    unsigned index;
+    cod1ActorRecord_t *actor;
+    cod1ActorLease_t lease;
+    gentity_t *entity;
+    int count,now=level.time,frame=level.framenum;
+    if(slot>=MAX_GENTITIES)return 0;
+    index=cod1ActorByEntity[slot];
+    if(!index)return 1;
+    if(index>COD1_ACTOR_CAPACITY)return 0;
+    actor=cod1Actors+index-1;
+    count=actor->teleportLinkCount;
+    if(!count)return 1;
+    entity=g_entities+slot;
+    if(!ActorClockLease(owner,&lease)||lease.actorIndex!=index-1||!actor->spatial.linked||
+       !entity->r.linked||entity->r.linkcount<count||
+       !VectorCompare(entity->r.currentOrigin,actor->nativeData.entity.origin)||
+       !VectorCompare(entity->r.currentAngles,actor->nativeData.entity.angles))return 0;
+    if(entity->r.linkcount==count){
+        if(count==INT_MAX||!MotionLink(&lease)||level.time!=now||level.framenum!=frame||
+           !ActorLeaseValid(&lease)||!G_Cod1EntitySameAllocation(owner)||
+           actor->teleportLinkCount!=count||!entity->r.linked||entity->r.linkcount!=count+1||
+           !VectorCompare(entity->r.currentOrigin,actor->nativeData.entity.origin)||
+           !VectorCompare(entity->r.currentAngles,actor->nativeData.entity.angles))return 0;
+    }
+    actor->teleportLinkCount=0;
+    return 1;
 }

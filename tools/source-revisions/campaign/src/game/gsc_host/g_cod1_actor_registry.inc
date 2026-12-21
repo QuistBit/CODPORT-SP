@@ -165,6 +165,7 @@ typedef struct {
     c1ast14State_t scriptState;int scriptStateBusy;
     cod1ActorTrainingFields_t trainingFields;
     cod1ActorSpatialState_t spatial;
+    int teleportLinkCount;
     cod1ActorDObjState_t dobj;
     cod1ActorModelComposition_t modelComposition;
     cod1ActorAssignedModel_t assignedModel;

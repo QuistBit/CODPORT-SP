@@ -19,6 +19,7 @@ static int ActorMapRecordLink(C1ControllerOperation*o,int changed){
     !VectorCompare(e->r.currentAngles,a->nativeData.entity.angles)||
     !VectorCompare(e->r.mins,a->nativeData.entity.mins)||
     !VectorCompare(e->r.maxs,a->nativeData.entity.maxs))return 0;
+ if(a->teleportLinkCount&&e->r.linkcount==a->teleportLinkCount)changed=1;
  if(changed){
   if(e->r.linkcount==INT_MAX||!MotionLink(&o->lease)||
      !ActorControllerIdentity(o)||!ActorControllerSnapshotStable(o)||
