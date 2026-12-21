@@ -420,9 +420,12 @@ static int ActorLocomotionStage(C1GARecord*r,const GscActorAnimationRequest*q,C1
   cmd.kind=C1XANIM_KNOB_ALL;
   cmd.restart=q->method==GSC_ACTOR_ANIMATION_KNOB_ALL_RESTART||q->method==GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART;
  }else if(q->method==GSC_ACTOR_ANIMATION_SET||q->method==GSC_ACTOR_ANIMATION_KNOB||
+          (mapped&&q->method==GSC_ACTOR_ANIMATION_KNOB_RESTART)||
           q->method==GSC_ACTOR_ANIMATION_FLAGGED_KNOB||q->method==GSC_ACTOR_ANIMATION_FLAGGED_RESTART){
+  /* A normal restart has no notification owner. Carry rate zero to
+   * XAnim so a scripted aiming pose can stay on its first frame. */
   cmd.kind=q->method==GSC_ACTOR_ANIMATION_SET?C1XANIM_SET:C1XANIM_KNOB;
-  cmd.restart=q->method==GSC_ACTOR_ANIMATION_FLAGGED_RESTART;
+  cmd.restart=q->method==GSC_ACTOR_ANIMATION_FLAGGED_RESTART||q->method==GSC_ACTOR_ANIMATION_KNOB_RESTART;
  }else if(q->method==GSC_ACTOR_ANIMATION_CLEAR){
   cmd.kind=C1XANIM_CLEAR;
  }else return 0;

@@ -164,7 +164,8 @@ static int ActorImmediateInvoke(void*unused,const GscActorAnimationRequest*input
   if(ActorMapFacialPose(input))return ActorMapBlendCommand(mapCommand,1);
   if(cod1Actors[scope.lease.actorIndex].mapPath.frame&&
      (input->method==GSC_ACTOR_ANIMATION_SET||input->method==GSC_ACTOR_ANIMATION_KNOB||
-      input->method==GSC_ACTOR_ANIMATION_CLEAR||input->method==GSC_ACTOR_ANIMATION_KNOB_ALL||
+      input->method==GSC_ACTOR_ANIMATION_KNOB_RESTART||input->method==GSC_ACTOR_ANIMATION_CLEAR||
+      input->method==GSC_ACTOR_ANIMATION_KNOB_ALL||
       input->method==GSC_ACTOR_ANIMATION_KNOB_ALL_RESTART||input->method==GSC_ACTOR_ANIMATION_FLAGGED_RESTART||
       input->method==GSC_ACTOR_ANIMATION_FLAGGED_KNOB||input->method==GSC_ACTOR_ANIMATION_FLAGGED_ALL||
       input->method==GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART))
