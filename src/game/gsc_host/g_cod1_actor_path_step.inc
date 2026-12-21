@@ -83,14 +83,16 @@ static int ActorMapMovementCheck(const C1MapMovement*c,uint64_t interestGraph){
     memcmp(c->path,a->defaults.pathWords,sizeof(c->path))||
     c->count!=a->motion.route.turnCount||c->history.next!=(unsigned)a->motion.route.turnNext||
     memcmp(c->history.direction,a->motion.route.turnDirections,sizeof(c->history.direction)))return 0;
+ if(c->target.serial||a->mapPath.source==GSC_MAP_PAIN){
+  if(c->overrideMode!=a->defaults.allocation.cell0134||
+     (c->overrideMode&&(memcmp(&c->immediate,cod1ActorImmediate+i,sizeof(c->immediate))||
+      c->immediate.cell0138!=a->orientAngles138[0]||c->immediate.cell013c!=a->orientAngles138[1]||
+      c->immediate.cell0140!=a->orientAngles138[2])))return 0;
+ }
  if(c->target.serial){
   cod1ActorLease_t current;
   const cod1SentientRecord_t*t=cod1Sentients+l->sentientIndex;
   if(!a->combat.active||!ActorRefEqual(&a->combat.enemy,&t->enemy)||
-     c->overrideMode!=a->defaults.allocation.cell0134||
-     (c->overrideMode&&(memcmp(&c->immediate,cod1ActorImmediate+l->actorIndex,sizeof(c->immediate))||
-      c->immediate.cell0138!=a->orientAngles138[0]||c->immediate.cell013c!=a->orientAngles138[1]||
-      c->immediate.cell0140!=a->orientAngles138[2]))||
      !SentientLeaseForEntity(&t->enemy,&current)||memcmp(&current,&c->target,sizeof(current))||
      memcmp(c->enemy,g_entities[current.entity.slot].r.currentOrigin,12)||c->offset130!=a->orientWord130)return 0;
  }else if(a->combat.active&&a->alive&&a->mapPath.source!=GSC_MAP_PAIN)return 0;
@@ -514,8 +516,11 @@ static int ActorMapWallFinish(C1MapReplan*c,C1MapMovement*move,C1PredictionStep*
 /* 572C0 leaves the GSC orientation at +134 intact. Its angle belongs to
  * the same Actor and animation runtime as a moving override. */
 static int ActorMapOverrideCurrent(const cod1ActorLease_t*l,const C1GARecord*r,
-                                   const C1AIRecord*p,unsigned mode,int now){
- return (mode==1||mode==3)&&p->knownAngle&&p->known144&&!p->cell0144&&
+                                   const C1AIRecord*p,unsigned mode,int now,int pain){
+ /* 55840 dispatches mode 2 to 552C0. SET 7 has already retired
+  * the path, so +6F4 is zero and +138..140 retain the script heading.
+  * A live route would require a separate direction history lookup. */
+ return (mode==1||mode==(pain?2u:3u))&&p->knownAngle&&p->known144&&!p->cell0144&&
     !memcmp(l,&p->lease,sizeof(*l))&&!memcmp(l,&r->lease,sizeof(*l))&&
     p->runtime==r->runtime&&p->catalog==r->catalog&&p->tick<=now;
 }
@@ -576,17 +581,19 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
  memcpy(c.path,a->defaults.pathWords,sizeof(c.path));c.count=a->motion.route.turnCount;
  c.history.next=a->motion.route.turnNext;
  memcpy(c.history.direction,a->motion.route.turnDirections,sizeof(c.history.direction));
+ if(combat||pain){
+  c.overrideMode=a->defaults.allocation.cell0134;
+  if(c.overrideMode){
+   const C1AIRecord*p=cod1ActorImmediate+i;
+   if(!ActorMapOverrideCurrent(l,r,p,c.overrideMode,q->now,pain))goto fail;
+   c.immediate=*p;
+  }
+ }
  if(combat){
   const cod1SentientRecord_t*from=cod1Sentients+l->sentientIndex;
   if(!from->enemyKnown||!ActorRefEqual(&a->combat.enemy,&from->enemy)||
      !SentientLeaseForEntity(&from->enemy,&c.target)||!c.target.serial)goto fail;
-  c.overrideMode=a->defaults.allocation.cell0134;
   if(aiming&&(cover?c.overrideMode==3:c.overrideMode!=1)&&!ActorMapDirectFacing(q->now,c.path,a->observations.row[c.target.sentientIndex].word))goto fail;
-  if(c.overrideMode){
-   const C1AIRecord*p=cod1ActorImmediate+i;
-   if(!ActorMapOverrideCurrent(l,r,p,c.overrideMode,q->now))goto fail;
-   c.immediate=*p;
-  }
   c.offset130=a->orientWord130;
   memcpy(c.enemy,g_entities[c.target.entity.slot].r.currentOrigin,12);
  }

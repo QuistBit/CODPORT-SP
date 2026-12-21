@@ -318,7 +318,10 @@ static void validateOverride(void){
  C1GARecord r={l,610,56};
  C1AIRecord p={l,610,56,1,1,0,981};
  int i;
- for(i=0;i<8;i++)assert(ActorMapOverrideCurrent(&l,&r,&p,i,981)==(i==1||i==3));
+ for(i=0;i<8;i++){
+  assert(ActorMapOverrideCurrent(&l,&r,&p,i,981,0)==(i==1||i==3));
+  assert(ActorMapOverrideCurrent(&l,&r,&p,i,981,1)==(i==1||i==2));
+ }
  for(i=0;i<9;i++){
   C1GARecord h=r;
   C1AIRecord v=p;
@@ -333,8 +336,10 @@ static void validateOverride(void){
   case 7:v.catalog++;break;
   case 8:v.tick++;break;
   }
-  assert(!ActorMapOverrideCurrent(&l,&h,&v,1,981));
-  assert(!ActorMapOverrideCurrent(&l,&h,&v,3,981));
+  assert(!ActorMapOverrideCurrent(&l,&h,&v,1,981,0));
+  assert(!ActorMapOverrideCurrent(&l,&h,&v,3,981,0));
+  assert(!ActorMapOverrideCurrent(&l,&h,&v,1,981,1));
+  assert(!ActorMapOverrideCurrent(&l,&h,&v,2,981,1));
  }
 }
 

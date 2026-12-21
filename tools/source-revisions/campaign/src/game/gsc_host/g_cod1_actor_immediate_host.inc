@@ -101,7 +101,7 @@ static int ActorImmediateInvokeCore(void*unused,const GscActorAnimationRequest*i
      memcmp(q.animation,emptyAnimation,sizeof(emptyAnimation)))return 0;
  }
  else if(q.method==GSC_ACTOR_ANIMATION_ORIENT_MODE){
-  if(!memchr(q.notify,0,sizeof(q.notify))||(strcmp(q.notify,"face default")&&strcmp(q.notify,"face angle")&&strcmp(q.notify,"face current")&&strcmp(q.notify,"face enemy")))return 0;
+  if(!memchr(q.notify,0,sizeof(q.notify))||(strcmp(q.notify,"face default")&&strcmp(q.notify,"face angle")&&strcmp(q.notify,"face current")&&strcmp(q.notify,"face enemy")&&strcmp(q.notify,"face motion")))return 0;
   if(!strcmp(q.notify,"face angle")&&!C1AI14_OrientAngle(q.scalar_bits[0],staged))return 0;
  }
  else if(q.method==GSC_ACTOR_ANIMATION_UPDATE_PRONE){unsigned i;for(i=0;i<2;i++)if(!ActorGenericBinding(q.animation+i,q.runtime_identity))return 0;for(i=0;i<3;i++){uint32_t bits=q.scalar_bits[i];if(bits>>31||(bits&0x7fffffff)>0x44160000u||((bits&0x7fffffff)&&!(bits&0x7f800000u)))return 0;}if(!C1AI14_ExitFresh(cod1Actors[lease.actorIndex].nativeData.actor.zeroCells))return 0;}
@@ -136,6 +136,7 @@ static int ActorImmediateInvokeCore(void*unused,const GscActorAnimationRequest*i
    /* 68E1E. The generic entry clears +144 and preserves the three
     * angle words. 55840 resolves the live target at movement time. */
    if(!strcmp(q.notify,"face enemy"))staged[0]=3;
+   else if(!strcmp(q.notify,"face motion"))staged[0]=2; /* 68E97 */
   }
   memset(&record,0,sizeof(record));
   if(c->previous.runtime==q.runtime_identity&&c->previous.catalog==q.catalog_identity&&!memcmp(&c->previous.lease,&lease,sizeof(lease))){record.knownAngle=c->previous.knownAngle;record.cell0138=c->previous.cell0138;record.cell013c=c->previous.cell013c;record.cell0140=c->previous.cell0140;}
