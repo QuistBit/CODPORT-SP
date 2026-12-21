@@ -98,6 +98,11 @@ typedef struct {
  C1CWItem items[MAX_GENTITIES];
 } C1CWWorld;
 static C1CWWorld cod1ContactWorld;
+/* 11E10 considers item handlers in the team area but does not let a
+ * non-player take them. The world still needs their exact linked rows. */
+static int Cod1ContactPickup(int kind){
+ return kind==C1CW_IMMEDIATE_ITEM||kind==28||kind==29;
+}
 static int Cod1ContactRow(unsigned slot,unsigned mask,C1NWRow*out,C1CWItem*item){
  C1PathEntityRecord*r=cod1PathEntities+slot;
  gentity_t*e=g_entities+slot;
@@ -115,10 +120,16 @@ static int Cod1ContactRow(unsigned slot,unsigned mask,C1NWRow*out,C1CWItem*item)
   return 1;
  }
  if(r->present&&r->birth==3&&!memcmp(&r->entity,&ref,sizeof(ref))&&
-    (r->kind==2||r->kind==5||r->kind==13)){
+    (r->kind==2||r->kind==5||r->kind==8||r->kind==9||r->kind==13)){
   unsigned flags;
   if(!G_Cod1PathEntityRead(&ref,&flags))return 0;
-  if(r->kind==5){
+  if(r->kind==8||r->kind==9){
+   /* EntityRead checks the original health/weapon binding or the
+    * selected weapon lifecycle. Preserve the engine's physical mask
+    * separately from the native mask used by the GAME pass. */
+   if(e->s.eType!=ET_ITEM||!e->item||r->nativeContents!=0x407c0108u||
+      e->r.contents!=(CONTENTS_TRIGGER|CONTENTS_ITEM)||((unsigned)e->r.contents&mask))return 0;
+  }else if(r->kind==5){
    if(!Cod1PathProjectionRecord(&ref)||r->nativeContents!=0x405c0008u||
       e->r.contents!=CONTENTS_TRIGGER||!e->classname||strcmp(e->classname,"trigger_damage"))return 0;
   }else if((unsigned)e->r.contents!=r->nativeContents)return 0;
@@ -188,7 +199,7 @@ static int Cod1ContactListed(const C1CWWorld*w,int n,const int*slots,unsigned ma
   const C1NWRow*v=w->rows+i;
   /* CS_Contents consults registered actor contents but sees the physical
    * mask for both the damage brush and the port item. The native mask is handled separately. */
-  unsigned contents=(v->kind==25||v->kind==C1CW_IMMEDIATE_ITEM)?(unsigned)v->shape.contents:v->nativeContents;
+  unsigned contents=(v->kind==25||Cod1ContactPickup(v->kind))?(unsigned)v->shape.contents:v->nativeContents;
   if(mask&&!(contents&mask))continue;
   if(!seen[v->ref.slot])return 0;
   --left;
@@ -240,7 +251,7 @@ static int Cod1ContactAreas(const cod1ActorLease_t*lease,unsigned team,int(*curr
     /* Original 11E10 considers the item's handler and type, then
      * skips its narrow phase for this non-player actor. The whole
      * linked item remains in every unfiltered and ownership check. */
-    if(v->kind==C1CW_IMMEDIATE_ITEM&&notify)continue;
+    if(Cod1ContactPickup(v->kind)&&notify)continue;
     if(!notify||damage||v->kind!=25)goto done;
     damage=v;
    }
