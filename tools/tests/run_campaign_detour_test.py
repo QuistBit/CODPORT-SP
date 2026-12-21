@@ -96,7 +96,22 @@ int main(void){
  assert(run(out,old,&v,&step,&scene)&&step.tail==81&&step.deadline==7500&&!scene.probe);
  v.members[1].trBase[0]=-60;
  assert(run(out,old,&v,&step,&scene)&&step.tail==2047&&!step.deadline&&!scene.probe);
- printf("PASS detour sides=2 blocked=1 nearest=2 retention=2 atomic-failures=%d\n",legs+queries);
+ /* A short lookahead can still leave enough room for both side legs.
+  * With both sides blocked the caller retains the original path. */
+ setup(p,&v);
+ C1PFSetFloat(p,0x3ac,12.7f);C1PFSetFloat(p,0x3b0,0.001f);
+ C1PFSetWord(p,0x3b8,16);
+ for(i=0;i<2;++i){
+  v.members[1].trBase[0]=i?37.5f:63;
+  scene=(Scene){0};
+  assert(run(out,p,&v,&step,&scene)&&step.tail==81&&step.deadline==7500);
+  assert(C1PFShort(out,0x384)==2&&scene.probe==4&&scene.world==8);
+  scene=(Scene){3};
+  assert(run(out,p,&v,&step,&scene)&&step.tail==81&&!step.deadline&&scene.probe==2);
+  memcpy(old,p,sizeof(old));C1PFSetShort(old,0x38a,81);
+  assert(!memcmp(old,out,sizeof(out)));
+ }
+ printf("PASS detour short=4 sides=2 blocked=1 nearest=2 retention=2 atomic-failures=%d\n",legs+queries);
  return 0;
 }
 """

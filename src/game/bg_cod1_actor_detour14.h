@@ -124,7 +124,11 @@ static int C1AD14Inner(unsigned char *p,const C1AF14Frame *v,C1AF14Stage *s,
     r=v->members+s->nearIndex;
     if(r->kind!=C1AF14_ACTOR||r->motionKnown!=1||r->team!=v->members[v->owner].team||
        !C1MMP14_Vec(r->delta)||!C1MMP14_Vec(v->velocity)||(unsigned)v->inRange>1u||
-       (s->nearSquared<900.f&&r->hit!=2047)||(!(p[0x3b8]&3)&&look<60))return 0;
+       (s->nearSquared<900.f&&r->hit!=2047))return 0;
+    /* At short lookahead GAME 54544 checks the peer's goal before
+     * yielding. With no existing pair, a running Actor at least 37.5
+     * units away takes 53FEB for either state of the peer's goal. */
+    if(!(p[0x3b8]&3)&&look<60&&s->nearSquared<1406.25f)return 0;
     if(s->tail!=r->slot){
         s->tail=r->slot;s->store6fe=1;s->store774=1;s->deadline=0;
     }
