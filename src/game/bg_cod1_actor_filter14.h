@@ -11,12 +11,16 @@ enum { C1AF14_FREE=-1, C1AF14_ACTOR=1, C1AF14_OTHER=2, C1AF14_ROWS=36 };
 typedef struct {
     int kind,slot,team;
     float trBase[3];
+    int motionKnown,hit;
+    float delta[3];
 } C1AF14Member;
 typedef struct {
     int now,owner,category,nonzero11d0,empty778,timeout,deadline;
     uint32_t mask;
     float origin[3],delta[2],interval;
     C1AF14Member members[C1AF14_ROWS];
+    int inRange;
+    float velocity[3];
 } C1AF14Frame;
 typedef struct {
     int classified,nearKind,nearIndex;
@@ -59,7 +63,7 @@ static int C1AF14Validate(const unsigned char *p,const C1AF14Frame *v){
  * the Actor motion before the route tangent. A candidate in either
  * corridor can still require the second pass. Only admit a proven skip.
  * Caller has no avoidance chain and no preceding unresolved member. */
-static int C1AF14ClientClear(const unsigned char*p,const C1AF14Frame*v,const C1AF14Member*r,
+static int C1AF14CorridorClear(const unsigned char*p,const C1AF14Frame*v,const C1AF14Member*r,
     float a,float b,float x,float y,float speed,float projection,float squared){
     float t,lateralX,lateralY,d,dx,dy;
     int first;
@@ -83,6 +87,31 @@ static int C1AF14ClientClear(const unsigned char*p,const C1AF14Frame*v,const C1A
     lateralX=(float)((double)dx-(double)t*x);
     lateralY=(float)((double)dy-(double)t*y);
     return (double)lateralX*lateralX+(double)lateralY*lateralY>=900.0;
+}
+
+/* 539CE normalizes any earlier avoidance link. This pass only consumes
+ * peers with no such link. A close hit may create a new +11D0 link
+ * (53A21), so defer it together with any real yielding decision. */
+static int C1AF14ActorClear(const unsigned char*p,const C1AF14Frame*v,const C1AF14Member*r,
+    float a,float b,float x,float y,float speed,float projection,float squared,float margin,float radius){
+    float u,w;
+    const float *velocity=v->velocity;
+    if(r->motionKnown!=1 || !C1MMP14_Vec(r->delta) || !C1MMP14_Vec(velocity) ||
+       (unsigned)v->inRange>1u || (squared<900.f&&r->hit!=2047))return 0;
+    u=(float)((double)r->delta[0]*20.0);
+    w=(float)((double)r->delta[1]*20.0);
+    if((double)u*u+(double)w*w>=1.0){
+        /* 53AA0 uses the *initial* interval, before the speed maximum. */
+        if(squared>=(float)((double)radius*radius))return 1;
+        if((double)u*x+(double)w*y>=0){
+            if((double)projection+margin<=0)return 1;
+            return v->members[v->owner].slot>r->slot && (double)u*a+(double)w*b<margin;
+        }
+        if(v->inRange || (squared<900.f &&
+           (double)velocity[0]*velocity[0]+(double)velocity[1]*velocity[1]<1.0))return 0;
+        if(v->members[v->owner].slot<r->slot)return 1;
+    }
+    return C1AF14CorridorClear(p,v,r,a,b,x,y,speed,projection,squared);
 }
 
 /* Return a provisional stage. classified remains -1 at the first peer
@@ -132,7 +161,9 @@ static int C1AF14ScanInner(const unsigned char *p,const C1AF14Frame *v,C1AF14Sta
         if(projection<=0 && (double)b*diry+(double)a*dirx<=0 && look>0.001f)continue;
         if(r->kind==C1AF14_OTHER && !(v->mask&UINT32_C(0x02000000)))continue;
         if(r->kind==C1AF14_OTHER && r->team==excluded[v->members[v->owner].team] &&
-           C1AF14ClientClear(p,v,r,a,b,x,y,speed,projection,squared))continue;
+           C1AF14CorridorClear(p,v,r,a,b,x,y,speed,projection,squared))continue;
+        if(r->kind==C1AF14_ACTOR &&
+           C1AF14ActorClear(p,v,r,a,b,x,y,speed,projection,squared,margin,radius))continue;
         s.classified=-1;s.nearKind=r->kind;s.nearIndex=(int)i;
         *out=s;return 1;
     }

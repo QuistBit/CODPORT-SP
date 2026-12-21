@@ -57,8 +57,53 @@ static void detached(void){
  v.members[0].team=1;v.members[1].team=5;assert(!C1AF14Scan(path,&v,&step));
  v.members[1].team=4;v.members[1].kind=C1AF14_OTHER;assert(!C1AF14Scan(path,&v,&step));
 }
+static void movingActor(void){
+ C1AF14Frame v={0},before;
+ C1AF14Member *r=v.members+1;
+ C1AF14Stage step={0};
+ unsigned char path[C1PF_BYTES]={0};
+ for(int i=0;i<C1AF14_ROWS;i++)v.members[i].kind=C1AF14_FREE;
+ v.members[0].kind=C1AF14_ACTOR;v.members[0].slot=5;v.members[0].team=1;
+ r->kind=C1AF14_ACTOR;r->slot=14;r->team=1;r->hit=2047;r->trBase[0]=90;
+ v.now=37500;v.empty778=1;v.mask=0x2000000;v.interval=30;v.category=2;v.delta[0]=10;
+ C1PFSetShort(path,0x380,4);C1PFSetShort(path,0x382,7);
+ C1PFSetShort(path,0x38a,2047);C1PFSetFloat(path,0x398,1);
+ C1PFSetFloat(path,0x3a4,1);C1PFSetFloat(path,0x3ac,98);C1PFSetFloat(path,0x3b0,30);
+ r->trBase[1]=40;
+ assert(!C1AF14Resolve(path,&v,&step));
+ r->motionKnown=1;
+ before=v;assert(C1AF14Resolve(path,&v,&step)&&!memcmp(&v,&before,sizeof(v)));
+ r->trBase[1]=0;
+ assert(!C1AF14Resolve(path,&v,&step));
+ r->delta[0]=.049f;
+ assert(!C1AF14Resolve(path,&v,&step));
+ r->delta[0]=.05f;
+ assert(C1AF14Resolve(path,&v,&step));
+ v.interval=240;
+ assert(!C1AF14Resolve(path,&v,&step));
+ r->delta[0]=-.05f;
+ assert(C1AF14Resolve(path,&v,&step));
+ v.inRange=1;
+ assert(!C1AF14Resolve(path,&v,&step));
+ v.inRange=0;r->trBase[0]=29.999f;
+ assert(!C1AF14Resolve(path,&v,&step));
+ v.velocity[0]=1;
+ assert(C1AF14Resolve(path,&v,&step));
+ r->hit=15;
+ assert(!C1AF14Resolve(path,&v,&step));
+ r->trBase[0]=30;
+ assert(C1AF14Resolve(path,&v,&step));
+ r->slot=3;
+ assert(!C1AF14Resolve(path,&v,&step));
+ r->trBase[1]=40;r->delta[0]=0;r->delta[1]=-1;
+ assert(C1AF14Resolve(path,&v,&step));
+ r->delta[1]=1;
+ assert(!C1AF14Resolve(path,&v,&step));
+ r->delta[1]=NAN;
+ assert(!C1AF14Resolve(path,&v,&step));
+}
 int main(void){
- detached();
+ detached();movingActor();
  int n=0;
  for(int i=-5000;i<=5000;i++){
   float y=(float)i/100;
@@ -74,7 +119,7 @@ int main(void){
  assert(!check(3,0,120,45,1,0,.001f,2,2047));
  assert(!check(3,0,120,45,1,0,70,2,0));
  assert(!check(3,0,120,45,1,0,70,1,2047));
- printf("PASS %d client corridor cases, bend, look, team, detached actor and retained tail\n",n);
+ printf("PASS %d client corridor cases, bend, look, team, moving and detached actors and retained tail\n",n);
  return 0;
 }
 """
