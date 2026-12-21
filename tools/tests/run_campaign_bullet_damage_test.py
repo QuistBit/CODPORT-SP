@@ -35,7 +35,22 @@ int main(void){
   assert(old.prevented==p.prevented&&old.take==p.take&&old.after==p.after);
   ++tests;
  }
+ q.top=0;q.stack[0]=6;
+ for(i=0;i<19;++i)for(h=0;h>=-999;h-=3){
+  int hp,take=(int)(96.0*table[i]);
+  if(take<1)take=1;
+  assert(SDBulletPlan(96,dir,0,i,table,19,h,0,&q,&p,&loc));
+  assert(p.take==take&&p.after==h-take&&!p.prevented&&loc==(unsigned)i);
+  assert(SDDeath(p.after,&hp)&&hp==(h-take< -999?-999:h-take));
+  ++tests;
+ }
  loc=40;old=p;
+ assert(!SDBulletPlan(96,dir,0,1,table,19,INT32_MIN,1,&q,&p,&loc));
+ for(i=1;i<=11;++i)if(i!=6){
+  q.stack[0]=i;
+  assert(!SDBulletPlan(96,dir,0,1,table,19,-1,1,&q,&p,&loc));
+  assert(!SDBulletPlan(96,dir,0,1,table,19,0,1,&q,&p,&loc));
+ }
  assert(!SDBulletPlan(96,zero,0,1,table,19,100,1,&q,&p,&loc));
  assert(!SDBulletPlan(96,bad,0,1,table,19,100,1,&q,&p,&loc));
  assert(!SDBulletPlan(96,dir,0,19,table,19,100,1,&q,&p,&loc));
@@ -44,7 +59,7 @@ int main(void){
  q.top=COD1_CRITICAL_STACK_CAPACITY;
  assert(!SDBulletPlan(96,dir,0,1,table,19,100,1,&q,&p,&loc));
  assert(loc==40&&!memcmp(&p,&old,sizeof(p)));
- printf("PASS %d script and player damage cases, hit groups, direction and critical protection\n",tests);
+ printf("PASS %d script and player damage cases, hit groups, direction, falling actors and critical protection\n",tests);
  return 0;
 }
 """

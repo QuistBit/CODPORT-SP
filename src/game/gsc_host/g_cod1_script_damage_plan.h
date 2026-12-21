@@ -61,7 +61,9 @@ static int SDBulletPlan(int32_t amount,const float vector[3],unsigned flags,unsi
                         const cod1ActorCriticalState_t*q,C1ScriptDamage*out,unsigned*resolved){
     C1ScriptDamage p={0};
     int i;
-    if(!vector||!table||!out||!resolved||amount<=0||health<=0||!SDQueueValid(q))return 0;
+    if(!vector||!table||!out||!resolved||amount<=0||!SDQueueValid(q))return 0;
+    /* A live physical hit can reach the active death handler again. */
+    if(health<=0&&q->stack[q->top]!=6)return 0;
     if(location==1&&(flags&0x2000u))location=2;
     if(location>=count||!isfinite(table[location])||table[location]<0)return 0;
     p.amount=amount;

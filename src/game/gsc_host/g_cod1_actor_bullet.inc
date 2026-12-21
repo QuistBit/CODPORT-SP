@@ -17,10 +17,19 @@ static cod1ActorRecord_t *ActorShotOwner(const cod1ActorLease_t*source,
        !G_Cod1PlayerLifetimeOwnsSentient(&source->entity,source->serial)||
        !ActorLeaseValid(victim)||victim->kind!=COD1_ACTOR_LEASE_ACTOR||
        !(a=ActorDamageRecord(victim->entity,victim->serial))||a!=cod1Actors+victim->actorIndex||
-       !a->alive||!a->spatial.linked||a->spatial.busy||!a->dobj.present||a->dobj.busy||
+       !a->spatial.linked||a->spatial.busy||!a->dobj.present||a->dobj.busy||
        a->dobj.summary.topologySerial!=hit->topology||hit->model>=a->dobj.summary.modelCount||
        hit->bone>=a->dobj.summary.boneCount||a->modelBusy||a->modelMethodBusy||
        !G_Cod1DamageTableCurrent(victim->entity.epoch))return NULL;
+    /* A second round can still intersect a falling Actor before 596A7
+     * switches its contents to corpse. 18800 still notifies damage and
+     * death, but the active state 6 does not queue another transition. */
+    if(!a->alive){
+        cod1ActorLease_t falling;
+        if(a->turretMount.currentStack[a->turretMount.currentTop]!=6||
+           a->nativeData.entity.health>0||a->nativeData.entity.health!=g_entities[victim->entity.slot].health||
+           !ActorMapDeathPoseLease(&victim->entity,&falling)||memcmp(&falling,victim,sizeof(falling)))return NULL;
+    }
     key=ActorSpatialKey(victim);
     g=cod1GenericActors+victim->actorIndex;
     if(memcmp(&key,&hit->actor,sizeof(key))||!g->used||g->runtime!=runtime||
