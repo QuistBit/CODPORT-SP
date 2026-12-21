@@ -47,6 +47,10 @@ static int ActorMapEyeRead(const cod1ActorLease_t*l,int now,C1MapEyeRead*out,int
  *out=clockPose;
  return 1;
 }
+static int ActorMapDropCurrent(void*p){return p==&storage;}
+static int ActorMapDropTagOwned(const C1FActorTagCall*c,uint64_t*r){
+ return c==&storage&&c->context==&storage&&c->sourcePose==3;
+}
 static int ActorMapEyeTagOwned(const C1FActorTagCall*c,uint64_t*r){return 0;}
 static int ActorPhysicalPoseRequestCurrent(const C1PhysicalDObjPose*c){
  return step()&&!memcmp(c->borrowed,&c->request,sizeof(c->request));
@@ -118,6 +122,10 @@ static void attempt(int fault,int change,int op,int expected){
  assert(published<=1&&(!expected||published==1)&&(!op||!published));
 }
 int main(void){
+ storage.current=ActorMapDropCurrent;storage.context=&storage;
+ assert(!ActorMapLocalPoseOwned(&storage));
+ storage.sourcePose=3;assert(ActorMapLocalPoseOwned(&storage));
+ storage.context=NULL;assert(!ActorMapLocalPoseOwned(&storage));
  int count,i;
  attempt(0,0,0,1);
  count=stage;

@@ -30,6 +30,37 @@ static int DropNativeId(int port){if(port==ENTITYNUM_NONE)return 2047;if(port==E
 static int DropPortId(int native){if(native==2047)return ENTITYNUM_NONE;if(native==2046)return ENTITYNUM_WORLD;return native>=0&&native<ENTITYNUM_WORLD?native:-1;}
 static int DropKind(int native){return native==0?TR_STATIONARY:native==2?TR_LINEAR:native==5?TR_GRAVITY:native==8?TR_GRAVITY_PAUSED:-1;}
 static int DropBody(const C1DroppedRow*r){const gentity_t*e;if(!r||r->broken||!r->ref.epoch||!G_Cod1EntitySameAllocation(&r->ref))return 0;e=g_entities+r->ref.slot;if(!CW_Get(r->cwIndex)||CW_Get(r->cwIndex)->hash!=r->definitionHash||CW_WeaponRoot(r->wp)!=CW_FamilyRoot(r->cwIndex))return 0;return !e->client&&!e->aiCharacter&&!cod1ActorByEntity[r->ref.slot]&&!e->r.bmodel&&!e->neverFree&&!e->physicsObject&&e->s.eType==ET_ITEM&&e->s.modelindex==r->itemIndex&&e->s.modelindex2==r->modelSlot&&e->item==bg_itemlist+r->itemIndex&&e->item->giType==IT_WEAPON&&e->item->giTag==r->wp&&e->classname==r->classname&&!strcmp(e->classname,r->classname)&&e->touch==Touch_Item_Auto&&!e->use&&e->cod1DroppedAmmo&&e->count==r->reserve&&e->cod1DropClip==(r->clip<0?0:r->clip)&&e->cod1DropReserve==(r->reserve<0?0:r->reserve)&&!e->wait&&!e->random&&!e->spawnflags&&!e->target&&!e->targetname&&e->r.contents==(CONTENTS_TRIGGER|CONTENTS_ITEM)&&e->r.svFlags==SVF_USE_CURRENT_ORIGIN&&(e->flags&FL_DROPPED_ITEM)&&!(e->flags&FL_NODRAW)&&!(e->s.eFlags&(EF_NODRAW|EF_SPINNING))&&e->r.ownerNum==ENTITYNUM_NONE&&e->s.pos.trType==DropKind(r->state.kind)&&e->s.pos.trTime==r->state.time&&!e->s.pos.trDuration&&!memcmp(e->s.pos.trBase,r->state.base,12)&&!memcmp(e->s.pos.trDelta,r->state.delta,12)&&!memcmp(e->r.currentOrigin,r->state.origin,12)&&!memcmp(e->s.origin,r->state.origin,12)&&e->s.apos.trType==DropKind(r->state.angularKind)&&e->s.apos.trTime==r->state.angularTime&&!e->s.apos.trDuration&&!memcmp(e->s.apos.trBase,r->state.angularBase,12)&&!memcmp(e->s.apos.trDelta,r->state.angularDelta,12)&&!memcmp(e->r.currentAngles,r->state.angles,12)&&!memcmp(e->s.angles,r->state.angles,12)&&!memcmp(e->r.mins,r->state.mins,12)&&!memcmp(e->r.maxs,r->state.maxs,12)&&e->s.groundEntityNum==DropPortId(r->state.ground)&&e->physicsBounce==0&&(!e->think||e->think==G_FreeEntity);}
+/* Area queries do not advance dropped trajectories. Match the exact
+ * allocation to one queue cell and its committed model/body. The next
+ * sweep checks this projection along with the entire shared shape. */
+int G_Cod1ContactDropRead(const GscEntityRef*input,C1CWItem*out){
+ C1CWItem v;
+ const C1DroppedRow*r;
+ const gentity_t*e;
+ unsigned i,slot=0;
+ if(!input||!out||cod1DropCall.busy||cod1DropPickup.active||!DropMap()||
+    !DropBuffers(input,sizeof(*input),out,sizeof(*out),NULL,0)||
+    input->slot<MAX_CLIENTS||input->slot>=ENTITYNUM_MAX_NORMAL||
+    input->epoch!=cod1Drops.epoch||!cod1Drops.serial)return 0;
+ r=cod1Drops.rows+input->slot;e=g_entities+input->slot;
+ if(!LiveItemRefEqual(input,&r->ref)||r->touching||!e->r.linked||
+    r->itemIndex<=0||r->itemIndex>=bg_numItems||bg_numItems>MAX_ITEMS||
+    r->modelSlot<=0||r->modelSlot>=MAX_MODELS||!r->model.scene||
+    !memchr(r->model.name,0,sizeof(r->model.name))||!DropBody(r))return 0;
+ for(i=0;i<32;i++)if(cod1Drops.queue[i].slot==input->slot){
+  if(slot||!LiveItemRefEqual(input,cod1Drops.queue+i))return 0;
+  slot=i+1;
+ }
+ if(!slot)return 0;
+ memset(&v,0,sizeof(v));
+ v.selection=cod1Drops.key;v.serial=cod1Drops.serial;v.registry=r->cwIndex;
+ v.index=r->itemIndex;v.weapon=r->wp;v.model=r->model.scene;v.revision=r->modelSlot;
+ v.drop.queue=slot;v.drop.definition=r->definitionHash;v.drop.serverId=r->model.serverId;
+ v.drop.clip=r->clip;v.drop.reserve=r->reserve;
+ v.drop.owner=e->cod1DropOwner;v.drop.until=e->cod1DropOwnerUntil;
+ memcpy(v.name,r->model.name,sizeof(r->model.name));*out=v;
+ return 1;
+}
 static int DropModelCurrent(const C1DroppedRow*r){cod1ModelResourceReference_t q=r->model,expected,result;char name[MAX_STRING_CHARS];q.operation=COD1_MODEL_RESOURCE_VALIDATE;expected=q;if(!DropFence(NULL)||trap_Cod1ModelResourceReference(&q,&result)!=1||!DropFence(NULL)||memcmp(&q,&expected,sizeof(q))||memcmp(&result,&expected,sizeof(result)))return 0;trap_GetConfigstring(CS_MODELS+r->modelSlot,name,sizeof(name));return DropFence(NULL)&&!strcmp(name,r->model.name);}
 static void DropApply(C1DroppedRow*r,const c1dfState*s){gentity_t*e=g_entities+r->ref.slot;r->state=*s;e->s.pos.trType=DropKind(s->kind);e->s.pos.trTime=s->time;e->s.pos.trDuration=0;memcpy(e->s.pos.trBase,s->base,12);memcpy(e->s.pos.trDelta,s->delta,12);memcpy(e->r.currentOrigin,s->origin,12);memcpy(e->s.origin,s->origin,12);e->s.apos.trType=DropKind(s->angularKind);e->s.apos.trTime=s->angularTime;e->s.apos.trDuration=0;memcpy(e->s.apos.trBase,s->angularBase,12);memcpy(e->s.apos.trDelta,s->angularDelta,12);memcpy(e->r.currentAngles,s->angles,12);memcpy(e->s.angles,s->angles,12);e->s.groundEntityNum=DropPortId(s->ground);cod1DropCall.before=*e;}
 static int DropLink(void*u,const c1dfState*s){C1DroppedRow*r=u;gentity_t after;if(!DropFence(NULL)||!DropBody(r))return 0;DropApply(r,s);trap_LinkEntity(g_entities+r->ref.slot);if(!G_Cod1EntitySameAllocation(&r->ref))return 0;after=g_entities[r->ref.slot];after.r.linked=cod1DropCall.before.r.linked;after.r.linkcount=cod1DropCall.before.r.linkcount;memcpy(after.r.absmin,cod1DropCall.before.r.absmin,12);memcpy(after.r.absmax,cod1DropCall.before.r.absmax,12);if(memcmp(&after,&cod1DropCall.before,sizeof(after)))return 0;cod1DropCall.before=g_entities[r->ref.slot];return DropFence(NULL)&&DropBody(r)&&g_entities[r->ref.slot].r.linked;}

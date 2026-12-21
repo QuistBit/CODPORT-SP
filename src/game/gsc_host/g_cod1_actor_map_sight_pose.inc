@@ -9,6 +9,7 @@ static int ActorMapCollisionCurrent(void*context){
 }
 static int ActorMapLocalPoseOwned(const C1FActorTagCall*c){
  C1MapCollisionRead*read;
+ if(c&&c->current==ActorMapDropCurrent)return ActorMapDropTagOwned(c,NULL);
  if(!c||c->current!=ActorMapCollisionCurrent)return ActorMapEyeTagOwned(c,NULL);
  read=c->context;
  return read&&c->sourcePose==3&&c->scripted&&!c->jumper&&!c->poseRead&&

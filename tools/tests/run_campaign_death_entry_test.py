@@ -1,0 +1,220 @@
+"""Exercise combat and cover exits to death on the actual state consumer."""
+import argparse
+from pathlib import Path
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[2]
+HOST = ROOT / "src/game/gsc_host"
+FIXTURE = r"""
+#include <assert.h>
+#include <limits.h>
+#include <math.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+#include "bg_cod1_active_prone14.h"
+#include "cod1_spatial.h"
+#include "surfaceflags.h"
+#include "g_cod1_actor_state_consumer_core.h"
+#include "cod1_gsc/gsc_map_ordinary_source.h"
+typedef struct { unsigned slot; } GscEntityRef;
+enum { GSC_ACTOR_ANIMATION_SET=2,GSC_ACTOR_ANIMATION_CLEAR=1,GSC_ACTOR_INTERRUPT_POINT=15 };
+typedef struct { unsigned method,scalar_bits[3];char notify[64]; } GscActorAnimationRequest;
+typedef struct { unsigned actorIndex,sentientIndex; GscEntityRef entity; } cod1ActorLease_t;
+typedef struct { struct { cod1ActorLease_t lease; } owner; } Clock;
+typedef struct {
+ Clock clock;struct { int now;uint64_t generation; } request;void*borrowed;
+} C1MapPoseCall;
+typedef struct {
+ int timer28,timer2c,timer34,base_entered_ms;
+ int currentSource,nativeClass268,entered,invalid;
+ uint64_t lastSelectionFrame,selectionSerial;
+ uint64_t runtime,catalog,revision;
+} cod1ActorScriptedController_t;
+typedef struct {
+ struct { int currentTop,currentStack[COD1_CRITICAL_STACK_CAPACITY]; } turretMount;
+ cod1ActorCriticalState_t critical;
+ struct { struct { int cell025c,cell0120; } allocation; } defaults;
+ struct { int active;uint64_t receipt; } combat;
+ struct { uint64_t frame,goal;int source,category,kind; } mapPath;
+ struct { uint64_t assignment; } goal;
+ struct { struct { unsigned nativeContents; } entity; } nativeData;
+ struct { int present; } dobj;
+ struct { int linked; } spatial;
+ uint64_t goalGraphReceipt;
+ cod1ActorScriptedController_t scriptedController;
+ c1apr14State_t pose;
+} cod1ActorRecord_t;
+typedef struct { unsigned node; } C1AC14Node;
+static struct { int integer; } g_debugMove;
+#define G_Printf printf
+static struct { struct { unsigned node0040; } rawGoal; } cod1Sentients[1];
+static cod1ActorRecord_t cod1Actors[1];
+typedef struct { int active,hasDObj;uint64_t topologySerial;unsigned contents; } cod1SpatialActorState_t;
+static struct { struct { int linked; } r; } g_entities[1];
+static int failure,traces,released,links,detached;
+static int ActorDeathDetach(C1MapPoseCall*c){++detached;return failure!=9;}
+static int ActorThreatSigned(uint32_t n){int32_t s;memcpy(&s,&n,4);return s;}
+static int ActorLeaseValid(const cod1ActorLease_t*l){return l&&!l->actorIndex;}
+static int MotionLink(const cod1ActorLease_t*l){
+ assert(ActorLeaseValid(l)&&cod1Actors->nativeData.entity.nativeContents==CONTENTS_CORPSE);
+ ++links;return failure!=8;
+}
+static int ActorMapPublishCurrent(C1MapPoseCall*c){return c&&failure!=1;}
+static int ActorDeathLifetime(const cod1ActorRecord_t*a){return a==cod1Actors&&failure!=2;}
+static int ActorClaimRead(const cod1ActorLease_t*l,int n,C1AC14Node*v){return !l->sentientIndex&&failure!=3;}
+static int BodyPoseUnattached(const GscEntityRef*r){return r&&failure!=4;}
+static void ActorProneRead(const cod1ActorRecord_t*a,c1apr14State_t*s){*s=a->pose;}
+static int ActorDeathGround(C1MapPoseCall*c,c1apr14State_t*s,int entry){
+ ++traces;assert(entry&&s->disabled&&s->start==c->request.now&&s->duration==500);
+ assert(!s->bodyPitch&&!s->feetPitch);s->bodyPitch=13;return failure!=5;
+}
+static cod1ActorCriticalState_t ActorStateQueueKernel(const cod1ActorRecord_t*a){return a->critical;}
+static int ActorMapDeathReady(const void*p,uint64_t f){return p&&f&&failure!=6;}
+static int ActorClaimChange(const cod1ActorLease_t*l,int n,const C1AC14Node*node){
+ assert(node==NULL&&cod1Sentients->rawGoal.node0040==142);
+ if(failure==7)return 0;
+ ++released;cod1Sentients->rawGoal.node0040=0;return 1;
+}
+static void ActorStateQueueCommit(cod1ActorRecord_t*a,const cod1ActorCriticalState_t*q){a->critical=*q;}
+static void ActorProneWrite(cod1ActorRecord_t*a,const c1apr14State_t*s,uint64_t r,uint64_t cat,int now){a->pose=*s;}
+@ACTUAL@
+int main(void){
+ C1MapPoseCall c={0};
+ cod1ActorRecord_t*a=cod1Actors,saved;
+ int cases=0,base,claim,i,j,k,category,now=3200;
+ int durations[]={-500,-50,0,50,500};
+ int starts[]={0,2100,2699,2700,2701,3149,3150,3151,3200};
+ c.request.now=now;c.request.generation=55;c.borrowed=&c;
+ assert(GscMapOrdinarySource(GSC_MAP_DEATH)&&!strcmp(GscMapOrdinaryModule(GSC_MAP_DEATH),"animscripts/death"));
+ assert(!GscMapOrdinarySource(4)&&!GscMapOrdinarySource(0));
+ for(base=1;base<=2;++base)for(claim=0;claim<2;++claim)
+ for(i=0;i<9;++i)for(j=0;j<5;++j)for(k=0;k<2;++k)for(category=1;category<=8;++category){
+  int start=starts[i],dur=durations[j];
+  int sample=category!=8&&(!start||k||(dur<0&&start-dur<now));
+  memset(a,0,sizeof(*a));released=traces=0;
+  a->turretMount.currentStack[0]=base;a->combat.active=1;a->critical.stack[0]=6;
+  a->combat.receipt=a->goalGraphReceipt=9;a->goal.assignment=a->mapPath.goal=13;
+  a->critical.command_count=1;a->critical.commands[0].operation=1;a->critical.commands[0].state=6;
+  cod1Sentients->rawGoal.node0040=claim?142:0;a->defaults.allocation.cell025c=category;
+  a->pose.disabled=k;a->pose.start=start;a->pose.duration=dur;
+  a->pose.bodyPitch=5;a->pose.feetPitch=-5;
+  {
+   GscActorAnimationRequest q={0};
+   cod1ActorScriptedController_t*m=&a->scriptedController;
+   m->lastSelectionFrame=a->mapPath.frame=54;m->entered=1;m->selectionSerial=90;
+   m->currentSource=a->mapPath.source=base==1?GSC_MAP_COVER_FIRST:GSC_MAP_COMBAT;
+   m->nativeClass268=a->mapPath.kind=1;
+   q.method=GSC_ACTOR_ANIMATION_SET;
+   assert(ActorMapPendingCommand(a,0)&&ActorMapPendingCommand(a,&q));
+   q.scalar_bits[0]=0x80000000u;assert(ActorMapPendingCommand(a,&q));
+   q.scalar_bits[0]=1;assert(!ActorMapPendingCommand(a,&q));
+   q.method=GSC_ACTOR_ANIMATION_CLEAR;assert(ActorMapPendingCommand(a,&q));
+   q.notify[0]='x';assert(!ActorMapPendingCommand(a,&q));q.notify[0]=0;
+   --m->lastSelectionFrame;assert(!ActorMapPendingCommand(a,&q));++m->lastSelectionFrame;
+   ++m->currentSource;assert(!ActorMapPendingCommand(a,&q));--m->currentSource;
+   q.method=GSC_ACTOR_INTERRUPT_POINT;assert(ActorMapPendingCommand(a,&q));
+   q.method=16;assert(!ActorMapPendingCommand(a,&q));
+  }
+  assert(ActorMapDeathStep(&c)&&a->turretMount.currentStack[0]==6&&!a->critical.command_count);
+  assert(!ActorMapPendingCommand(a,0));
+  assert(!a->critical.top&&a->critical.stack[0]==6&&a->scriptedController.base_entered_ms==now);
+  assert(a->scriptedController.timer28==400&&a->scriptedController.timer2c==now+50&&a->scriptedController.timer34==now+550);
+  assert(!cod1Sentients->rawGoal.node0040&&released==claim&&traces==sample);
+  assert(a->pose.bodyPitch==(sample?13:5)&&a->pose.feetPitch==(sample?0:-5));
+  if(!sample)assert(a->pose.duration==((category!=8&&dur>0&&start+dur<now)?0:dur));
+  assert(ActorMapDeathStep(&c)&&released==claim&&traces==sample);
+  a->dobj.present=a->spatial.linked=g_entities->r.linked=1;
+  a->nativeData.entity.nativeContents=COD1_SPATIAL_ACTOR_CONTENTS;
+  links=0;c.request.now=now+499;assert(ActorDeathRelink(&c)&&!links);
+  c.request.now=now+500;failure=8;
+  assert(!ActorDeathRelink(&c)&&links==1&&a->nativeData.entity.nativeContents==COD1_SPATIAL_ACTOR_CONTENTS);
+  failure=0;assert(ActorDeathRelink(&c)&&links==2&&a->nativeData.entity.nativeContents==CONTENTS_CORPSE);
+  c.request.now+=50;assert(ActorDeathRelink(&c)&&links==3);
+  detached=0;c.request.now=now+799;assert(ActorMapDeathStep(&c)&&!detached);
+  failure=9;c.request.now++;
+  assert(!ActorMapDeathStep(&c)&&detached==1&&a->scriptedController.timer28==400);
+  failure=0;assert(ActorMapDeathStep(&c)&&detached==2);
+  assert(a->scriptedController.timer28==401&&a->scriptedController.timer2c==now+850&&a->scriptedController.timer34==now+1350);
+  c.request.now+=50;assert(ActorMapDeathStep(&c)&&detached==2);
+  c.request.now=now;
+  ++cases;
+ }
+ a->turretMount.currentStack[0]=1;a->critical.command_count=1;
+ a->defaults.allocation.cell025c=1;a->pose.start=0;
+ cod1Sentients->rawGoal.node0040=142;released=0;saved=*a;
+ for(failure=1;failure<=7;++failure){
+  assert(!ActorMapDeathStep(&c)&&!memcmp(&saved,a,sizeof(saved)));
+  assert(!released&&cod1Sentients->rawGoal.node0040==142);
+ }
+ {
+  unsigned n,values[]={0,COD1_SPATIAL_ACTOR_CONTENTS,CONTENTS_CORPSE,0xdead};
+  cod1SpatialActorState_t s={0};
+  cod1SpatialActorLink_t q={0};
+  for(n=0;n<256;n++){
+   int valid;
+   q.hasDObj=n&1;s.active=(n>>1)&1;s.hasDObj=(n>>2)&1;s.topologySerial=(n>>3)&1;
+   s.contents=values[(n>>4)&3];q.nativeContents=values[n>>6];
+   valid=q.nativeContents==COD1_SPATIAL_ACTOR_CONTENTS?
+    (!s.active||s.contents!=CONTENTS_CORPSE):
+    q.nativeContents==CONTENTS_CORPSE&&(n&15)==15&&
+    (s.contents==COD1_SPATIAL_ACTOR_CONTENTS||s.contents==CONTENTS_CORPSE);
+   assert(CS_ActorRelinkContents(&q,&s)==valid);
+  }
+ }
+ {
+  float source[3]={10,-1,2},peer[3]={1034,-1,2};uint32_t w[16]={0};
+  assert(ActorDeathInRange(source,peer)==1);
+  peer[1]=0;assert(!ActorDeathInRange(source,peer));
+  assert(ActorDeathRefresh(w,3200));w[6]=1201;assert(!ActorDeathRefresh(w,3200));
+  w[7]=3200;assert(!ActorDeathRefresh(w,3200));w[7]=3201;assert(ActorDeathRefresh(w,3200));
+  w[7]=0;w[6]=1200;assert(ActorDeathRefresh(w,3200));
+ }
+ printf("PASS %d death transitions, final blends, interrupt, release, 500/800 ms deadlines, 256 masks, notice boundaries\n",cases);
+ return 0;
+}
+"""
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--asan", action="store_true")
+    args = parser.parse_args()
+    flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
+    def function(text, name):
+        import re
+        start = re.search(r"^static (?:void|int) " + name + r"\([^;\n]*\)\s*\{", text, re.M).start()
+        return text[start:text.index("\n}", start) + 2]
+
+    overlay = ROOT / "tools/source-revisions/campaign/src/game/gsc_host"
+    death = (HOST / "g_cod1_actor_map_death.inc").read_text(encoding="utf-8")
+    combat = (overlay / "g_cod1_actor_map_combat.inc").read_text(encoding="utf-8")
+    controller = (overlay / "g_cod1_actor_scripted_controller.inc").read_text(encoding="utf-8")
+    selection = (overlay / "g_cod1_actor_locomotion_select.inc").read_text(encoding="utf-8")
+    placed = (overlay / "g_cod1_actor_placed_init.inc").read_text(encoding="utf-8")
+    spatial = (overlay.parents[1] / "server/sv_cod1_spatial.inc").read_text(encoding="utf-8")
+    actual = [function(spatial, "CS_ActorRelinkContents"),
+              function(placed, "ActorMapPendingCommand"),
+              function(controller, "ActorControllerActualRead"),
+              function(controller, "ActorControllerActualCommit"),
+              function(combat, "ActorMapCombatTimer"),
+              function(selection, "ActorMapDeathSource"),
+              function(death, "ActorDeathTerrain"),
+              function(death, "ActorDeathRefresh"),
+              function(death, "ActorDeathInRange"),
+              death[death.index("typedef struct {", death.index("/* Stage EXIT")) :
+                    death.index("/* 5967D after 530C0")]]
+    code = FIXTURE.replace("@ACTUAL@", "\n".join(actual))
+    with tempfile.TemporaryDirectory() as temp:
+        path = Path(temp)
+        (path / "work.c").write_text(code, encoding="utf-8")
+        subprocess.run(["cl", "/nologo", "/std:c11", "/MT", "/W2", "/fp:precise",
+                        "/I" + str(ROOT / "tools/source-revisions/campaign/src/game"),
+                        "/I" + str(ROOT / "src/game"), *flags, "work.c",
+                        "/link", "/incremental:no"], cwd=path, check=True)
+        subprocess.run([path / "work.exe"], cwd=path, check=True)
+
+
+if __name__ == "__main__":
+    main()

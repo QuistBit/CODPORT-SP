@@ -104,7 +104,10 @@ static int Cod1ContactRow(unsigned slot,unsigned mask,C1NWRow*out,C1CWItem*item)
  GscEntityRef ref;
  if(!e->r.linked||!e->inuse||e->s.number!=(int)slot||!G_Cod1EntityCapture(e,&ref))return 0;
  if(e->s.eType==ET_ITEM&&!(r->present&&!memcmp(&r->entity,&ref,sizeof(ref)))){
-  if(!G_Cod1ContactItemRead(&ref,item)||e->r.contents!=(CONTENTS_TRIGGER|CONTENTS_ITEM)||
+  /* GAME 1BA72 sets the same native mask for queued weapon drops.
+   * Keep their independent ownership proof separate from script items. */
+  if(!(e->cod1DroppedAmmo?G_Cod1ContactDropRead(&ref,item):G_Cod1ContactItemRead(&ref,item))||
+     e->r.contents!=(CONTENTS_TRIGGER|CONTENTS_ITEM)||
      ((unsigned)e->r.contents&mask))return 0;
   memset(out,0,sizeof(*out));
   out->active=1;out->ref=ref;out->kind=C1CW_IMMEDIATE_ITEM;
@@ -153,7 +156,11 @@ static int Cod1ContactSweep(C1CWWorld*w,int prepare){
    if(lo>w->box.maxs[j]||hi<w->box.mins[j])touches=0;
   }
   if(!touches)continue;
-  if(!Cod1ContactRow(i,w->teamMask|0x800000u,&v,&item))return 0;
+  if(!Cod1ContactRow(i,w->teamMask|0x800000u,&v,&item)){
+   if(g_debugMove.integer>1)G_Printf("[contact row] refused owner=%u tick=%d slot=%d type=%d drop=%d\n",
+    w->lease.entity.slot,level.time,i,e->s.eType,e->cod1DroppedAmmo);
+   return 0;
+  }
   if(v.kind==C1CW_IMMEDIATE_ITEM){
    if(prepare)w->items[n]=item;
    else if(n>=w->used||w->rows[n].kind!=v.kind||memcmp(w->items+n,&item,sizeof(item)))return 0;
@@ -198,12 +205,14 @@ static int Cod1ContactAreas(const cod1ActorLease_t*lease,unsigned team,int(*curr
  const gentity_t*e;
  if(w->busy){w->cancelled=1;return 0;}
  if(!lease||!current||!ctx||!lease->serial||lease->kind!=COD1_ACTOR_LEASE_ACTOR||
-    team<1||team>3||!cod1ContactMap.sealed||!G_Cod1EntitySameAllocation(&lease->entity)||
+    team<1||team>4||!cod1ContactMap.sealed||!G_Cod1EntitySameAllocation(&lease->entity)||
     level.num_entities<=0||level.num_entities>MAX_GENTITIES||lease->entity.slot>=(unsigned)level.num_entities)return 0;
  w->busy=1;w->cancelled=w->used=0;
  w->lease=*lease;w->count=level.num_entities;w->now=level.time;w->frame=level.framenum;
  w->revision=cod1ContactMap.revision;w->epoch=lease->entity.epoch;
- w->teamMask=0x40000u<<(team-1);
+ /* 11E6E has no team-trigger query for team 4. The independent
+  * 11C10 pass over 00800000 still runs on the same actor bounds. */
+ w->teamMask=team==4?0:0x40000u<<(team-1);
  w->box.version=COD1_SPATIAL_VERSION;w->box.bytes=sizeof(w->box);w->box.contentsMask=0;
  e=g_entities+lease->entity.slot;
  for(i=0;i<3;i++){
@@ -216,7 +225,7 @@ static int Cod1ContactAreas(const cod1ActorLease_t*lease,unsigned team,int(*curr
  n=trap_EntitiesInBox(q.mins,q.maxs,slots,MAX_GENTITIES);
  if(memcmp(&q,&w->box,sizeof(q))||current(ctx)!=1||!Cod1ContactSweep(w,0)||
     !Cod1ContactListed(w,n,slots,0))goto done;
- for(pass=0;pass<2;pass++){
+ for(pass=w->teamMask?0:1;pass<2;pass++){
   cod1SpatialAreaQuery_t expected=w->box;
   expected.contentsMask=pass?0x800000u:w->teamMask;
   q=expected;n=-1;

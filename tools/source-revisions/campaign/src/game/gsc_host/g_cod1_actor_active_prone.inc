@@ -159,14 +159,16 @@ static int ActorProneRun(const GscActorAnimationRequest*input,const GscEntityRef
  C1ALCall call;C1CheckProneCall*m=NULL;C1ProneMutation v;cod1ActorLease_t lease;GscEntityRef ref;const void*borrowed;size_t bytes;unsigned i;int ok=0,query=0,frame=frameRef!=NULL;
  memset(&v,0,sizeof(v));
  if(frame){
-  if(!ActorGoalBuffers(frameRef,sizeof(*frameRef),NULL,0,error,cap)||!ActorGoalLease(frameRef,&lease))return 0;ref=*frameRef;
+  if(!ActorGoalBuffers(frameRef,sizeof(*frameRef),NULL,0,error,cap)||
+     (!ActorGoalLease(frameRef,&lease)&&(!pose||current!=ActorMapLookFrameCurrent||!ActorMapDeathPoseLease(frameRef,&lease))))return 0;
+  ref=*frameRef;
   if(!cod1Actors[lease.actorIndex].nativeData.actor.zeroCells[4]||(!pose&&cod1Actors[lease.actorIndex].nativeData.actor.proneTick==now))return 1;
   v.q.entity=ref;v.q.now_ms=now;v.q.runtime_identity=cod1Actors[lease.actorIndex].nativeData.actor.proneRuntime;v.q.catalog_identity=cod1Actors[lease.actorIndex].nativeData.actor.proneCatalog;
   borrowed=frameRef;bytes=sizeof(*frameRef);
  }else{
   if(!input||!ActorGoalBuffers(input,sizeof(*input),NULL,0,error,cap)||ActorLookPrivate(input,sizeof(*input)))return 0;
   v.q=*input;ref=v.q.entity;now=v.q.now_ms;borrowed=input;bytes=sizeof(*input);
-  if(v.q.precision_bits!=53||v.q.rounding||v.q.notify[0]||!ActorGoalLease(&ref,&lease))return 0;
+  if(v.q.precision_bits!=53||v.q.rounding||v.q.notify[0]||!(mapCommand?ActorMapAnimationLease(&ref,&lease,input,NULL):ActorGoalLease(&ref,&lease)))return 0;
   if(v.q.method==GSC_ACTOR_ANIMATION_PRONE_NODES){for(i=0;i<3;i++)if(!ActorGenericBinding(v.q.animation+i,v.q.runtime_identity))return 0;}
   else if(v.q.method==GSC_ACTOR_ANIMATION_UPDATE_PRONE){for(i=0;i<2;i++)if(!ActorGenericBinding(v.q.animation+i,v.q.runtime_identity))return 0;}
   for(i=0;i<(v.q.method==GSC_ACTOR_ANIMATION_PRONE_NODES?2u:v.q.method==GSC_ACTOR_ANIMATION_UPDATE_PRONE?3u:1u);i++){
@@ -188,7 +190,9 @@ static int ActorProneRun(const GscActorAnimationRequest*input,const GscEntityRef
  }
  if(v.q.method!=GSC_ACTOR_ANIMATION_PRONE_NODES&&
     (mapCommand&&v.q.method==GSC_ACTOR_ANIMATION_UPDATE_PRONE?v.update:(frame||v.q.method==GSC_ACTOR_ANIMATION_ENTER_PRONE||v.state.start))){
-  if(m->owner.actor.nativeData.actor.proneRuntime!=v.q.runtime_identity||m->owner.actor.nativeData.actor.proneCatalog!=v.q.catalog_identity||!v.state.nodes[0]||!v.state.nodes[1]||!v.state.nodes[2])goto done;
+  /* Exit does not consume any node or weight for a disabled transition. */
+  if(!(v.q.method==GSC_ACTOR_ANIMATION_EXIT_PRONE&&v.state.disabled)&&
+    (m->owner.actor.nativeData.actor.proneRuntime!=v.q.runtime_identity||m->owner.actor.nativeData.actor.proneCatalog!=v.q.catalog_identity||!v.state.nodes[0]||!v.state.nodes[1]||!v.state.nodes[2]))goto done;
  }
  if(!ActorProneMath(&v,frame,&query,mapCommand!=NULL)||(query&&!ActorProneGround(m,&v,query==2))||!ActorProneFence(m))goto done;
  if(pose||(mapCommand&&m->owner.actor.mapPath.frame)){

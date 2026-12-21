@@ -66,6 +66,7 @@ int main(void){
   b=*a;
   assert(ActorClockLease(&ref,&k)&&G_Cod1BspLinkedOwner(&l)&&!ActorGoalLease(&ref,&k));
   assert(ActorRetainedFieldOwner(&ref,"weapon",&k)&&ActorRetainedFieldOwner(&ref,"Name",&k));
+  assert(ActorRetainedFieldOwner(&ref,"groundType",&k));
   assert(ActorRetainedFieldOwner(&ref,"health",&k)&&ActorRetainedFieldOwner(&ref,"dropweapon",&k));
   assert(ActorRetainedFieldOwner(&ref,"chainfallback",&k)&&ActorRetainedFieldOwner(&ref,"useable",&k));
   assert(!ActorRetainedFieldOwner(&ref,"grenade",&k)&&!ActorRetainedFieldOwner(&ref,"node",&k));

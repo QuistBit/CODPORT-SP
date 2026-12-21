@@ -726,6 +726,42 @@ static int ActorMapPrefixCheck(FreshPrefixCall*c,const GscActorScriptedPrefixReq
 }
 /* Read-only receiver validation. No tree acquisition, advancing or publication.
  * Reacquire the allocation and catalog after the last callback in this scope. */
+/* Damage can queue SET 6 between the last controller frame and MAIN.
+ * Waiters still own their blend-out and interrupt until killanimscript.
+ * Never grant a new blend, notification or look target on that clock. */
+static int ActorMapPendingCommand(const cod1ActorRecord_t*a,const GscActorAnimationRequest*q){
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ const int base=a->turretMount.currentStack[0];
+ return (base==1||base==2)&&ActorDeathLifetime(a)&&a->combat.active&&
+  a->goalGraphReceipt&&a->combat.receipt==a->goalGraphReceipt&&
+  a->mapPath.frame&&a->mapPath.frame==m->lastSelectionFrame&&m->selectionSerial&&
+  a->mapPath.goal&&a->mapPath.goal==a->goal.assignment&&m->entered&&!m->invalid&&
+  GscMapOrdinarySource(m->currentSource)&&m->currentSource!=GSC_MAP_DEATH&&
+  m->currentSource==a->mapPath.source&&m->nativeClass268==a->mapPath.kind&&
+  (!q||(!q->notify[0]&&(q->method==GSC_ACTOR_INTERRUPT_POINT||q->method==GSC_ACTOR_ANIMATION_CLEAR||
+   (q->method==GSC_ACTOR_ANIMATION_SET&&!(q->scalar_bits[0]&0x7fffffffu)))));
+}
+static int ActorMapAnimationLease(const GscEntityRef*ref,cod1ActorLease_t*l,
+ const GscActorAnimationRequest*q,const GscActorLookRequest*lookNodes){
+ const cod1ActorRecord_t*a;
+ if(!ActorClockLease(ref,l))return 0;
+ a=cod1Actors+l->actorIndex;
+ if(a->alive)return 1;
+ if(lookNodes)return 0;
+ if(a->turretMount.currentStack[0]!=6)return ActorMapPendingCommand(a,q);
+ if(!ActorMapDeathSource(a)||a->scriptedController.currentSource!=GSC_MAP_DEATH)return 0;
+ if(!q)return 1; /* identity validation only */
+ switch(q->method){
+  case GSC_ACTOR_ANIMATION_SET:case GSC_ACTOR_ANIMATION_KNOB:
+  case GSC_ACTOR_ANIMATION_KNOB_RESTART:case GSC_ACTOR_ANIMATION_CLEAR:
+  case GSC_ACTOR_ANIMATION_KNOB_ALL:case GSC_ACTOR_ANIMATION_KNOB_ALL_RESTART:
+  case GSC_ACTOR_ANIMATION_FLAGGED_RESTART:case GSC_ACTOR_ANIMATION_FLAGGED_KNOB:
+  case GSC_ACTOR_ANIMATION_FLAGGED_ALL:case GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART:
+  case GSC_ACTOR_ANIMATION_PRONE_NODES:case GSC_ACTOR_ANIMATION_ENTER_PRONE:
+  case GSC_ACTOR_ANIMATION_EXIT_PRONE:case GSC_ACTOR_ANIMATION_UPDATE_PRONE:return 1;
+  default:return 0;
+ }
+}
 static int ActorMapReceiverSelected(const GscEntityRef*input,uint64_t runtime,int now,
  int(*current)(void*),void*ctx,const GscActorAnimationRequest*q,const GscActorLookRequest*lookNodes,C1ActorMapCommand*out){
  const cod1ActorBankOwner_t bank=cod1GenericMapOwner;
@@ -742,7 +778,7 @@ static int ActorMapReceiverSelected(const GscEntityRef*input,uint64_t runtime,in
     (lookNodes&&input!=&lookNodes->entity))return 0;
  if(out)memset(out,0,sizeof(*out));
  if(!cod1EntityReady||level.spawning||owner.epoch!=bank.epoch||cod1GenericOperation.cancelled||
-    !ActorGoalLease(&owner,&lease)||!G_Cod1ActorPlacedMapDataCurrent(&bank,C1GA_COUNT-1)||
+    !ActorMapAnimationLease(&owner,&lease,q,lookNodes)||!G_Cod1ActorPlacedMapDataCurrent(&bank,C1GA_COUNT-1)||
     !C1AGO14_Matches(&cod1GenericSourceOrder,C1GA_COUNT,bank.epoch,bank.program))return 0;
  tree=ActorMapTreeForLease(&lease);if(!tree)return 0;
  revision=tree->revision;pose=tree->serverPoseRevision;slots=tree->slots;
@@ -759,7 +795,7 @@ static int ActorMapReceiverSelected(const GscEntityRef*input,uint64_t runtime,in
     face!=cod1FaceResources.revision||scripted!=cod1ScriptedResources.revision||
     !G_Cod1ActorPlacedMapDataCurrent(&bank,a.declared)||
     !C1AGO14_Matches(&cod1GenericSourceOrder,C1GA_COUNT,bank.epoch,bank.program)||
-    !ActorGoalLease(&owner,&after)||memcmp(&lease,&after,sizeof(lease))||
+    !ActorMapAnimationLease(&owner,&after,q,lookNodes)||memcmp(&lease,&after,sizeof(lease))||
     generation!=cod1MapTrees.generation||ActorMapTreeForLease(&after)!=tree||
     tree->revision!=revision||tree->serverPoseRevision!=pose||tree->slots!=slots)return 0;
  b=G_Cod1MapReceiverView(&bank,input,runtime,now,current,ctx,1,after.serial);

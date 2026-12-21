@@ -46,6 +46,10 @@ typedef struct {
 } C1FActorTagCall;
 static uint64_t ActorSourceTagRevision(uint64_t);
 static int ActorSightTagOwned(const C1FActorTagCall*,uint64_t*);
+static int ActorMapDropCurrent(void*);
+static int ActorLookFence(void*);
+static int ActorMapDeathPoseLease(const GscEntityRef*,cod1ActorLease_t*);
+static int ActorMapDropTagOwned(const C1FActorTagCall*,uint64_t*);
 static int ActorMapEyeTagOwned(const C1FActorTagCall*,uint64_t*);
 static int ActorMapLocalPoseOwned(const C1FActorTagCall*);
 static const c1ab14Clip_t*ActorSightClip(const C1FActorTagCall*,unsigned);
@@ -226,7 +230,9 @@ static C1FActorTagCall *ActorFaceTagAcquire(const GscEntityRef*actor,const char*
  if(cod1FaceTagBusy||cod1FaceTagOperation||cod1FaceTagExhausted)return NULL;
  c=calloc(1,sizeof(*c));if(!c)return NULL;c->serial=cod1FaceTagSerial;c->faceRevision=cod1FaceResources.revision;c->scriptedRevision=cod1ScriptedResources.revision;
  c->borrowed=actor;c->actor=*actor;c->name=name;strcpy(c->copiedName,name);c->now=now;c->current=current;c->context=context;c->poseRead=read;
- if(!ActorGoalLease(actor,&c->lease)||cod1Actors[c->lease.actorIndex].turretMount.mounted)goto done;
+ if(!(current==ActorMapDropCurrent?ActorClockLease(actor,&c->lease):
+      ActorGoalLease(actor,&c->lease)||(current==ActorLookFence&&ActorMapDeathPoseLease(actor,&c->lease)))||
+    cod1Actors[c->lease.actorIndex].turretMount.mounted)goto done;
  c->scripted=ActorScriptedClockSelected(c->lease.actorIndex);
  c->actorBefore=cod1Actors[c->lease.actorIndex];c->entityBefore=g_entities[actor->slot];c->genericBefore=cod1GenericActors[c->lease.actorIndex];
  if(!c->genericBefore.used||!c->genericBefore.nodes||!c->genericBefore.notify)goto done;
@@ -246,7 +252,10 @@ static int ActorFaceTagMatrixRead(const GscEntityRef *actor,const char *name,int
  c=ActorFaceTagAcquire(actor,name,now,current,context,read);if(!c)return 0;
  c->jumper=c->scripted&&TrainingJumperAllocation(actor);
  if(c->jumper)c->jumperRevision=cod1JumperResources.revision;
- c->sourcePose=ActorMapEyeTagOwned(c,&c->sourceRevision)?3:ActorSightTagOwned(c,&c->sourceRevision)?2:c->scripted?(c->jumper?ActorJumperSourceTagSelected(&c->genericBefore):ActorSourcePoseSelection(&c->genericBefore)):0;
+ if(current==ActorMapDropCurrent){
+  if(!ActorMapDropTagOwned(c,&c->sourceRevision))goto done;
+  c->sourcePose=3;
+ }else c->sourcePose=ActorMapEyeTagOwned(c,&c->sourceRevision)?3:ActorSightTagOwned(c,&c->sourceRevision)?2:c->scripted?(c->jumper?ActorJumperSourceTagSelected(&c->genericBefore):ActorSourcePoseSelection(&c->genericBefore)):0;
  if(c->sourcePose<0)goto done;
  if(c->sourcePose){if(c->sourcePose==1)c->sourceRevision=ActorSourceTagRevision(actor->epoch);if((c->sourcePose==1&&!c->sourceRevision)||!ActorPoseReadAllowed(cod1GenericActors+c->lease.actorIndex,now,read))goto done;}
  memcpy(c->origin,c->entityBefore.r.currentOrigin,12);memcpy(c->angles,c->entityBefore.r.currentAngles,12);

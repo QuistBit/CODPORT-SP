@@ -43,11 +43,16 @@ static void ActorControllerAnimationCancelOwner(const GscEntityRef*owner){
  if(cod1ControllerAnimation.busy&&owner&&ActorRefEqual(owner,&cod1ControllerAnimation.q.entity))ActorControllerAnimationDeny();
 }
 static void ActorControllerAnimationReset(void){if(cod1ControllerAnimation.busy)ActorControllerAnimationDeny();else memset(&cod1ControllerAnimation,0,sizeof(cod1ControllerAnimation));}
+static int ActorControllerFrameLease(const GscActorControllerRequest*q,cod1ActorLease_t*l){
+ if(q->locomotion_source!=GSC_MAP_DEATH)return ActorGoalLease(&q->entity,l);
+ return cod1GenericMapOwner.program&&ActorClockLease(&q->entity,l)&&q->actor_serial==l->serial&&
+    ActorMapDeathSource(cod1Actors+l->actorIndex)&&ActorLocomotionAnimationScope(cod1Actors+l->actorIndex,q);
+}
 static int ActorControllerAnimationScope(const C1ControllerAnimationOperation*o){
  cod1ActorLease_t lease;const cod1ActorRecord_t*a;const C1GARecord*r;const C1FaceFrame*f;
  if(!o||o!=&cod1ControllerAnimation||!o->busy||o->cancelled||o->now!=level.time||o->epoch!=cod1EntityEpoch||
     !o->input||memcmp(o->input,&o->q,sizeof(o->q))||!o->borrowed||memcmp(o->borrowed,&o->api,sizeof(o->api))||
-    !ActorGoalLease(&o->q.entity,&lease)||memcmp(&lease,&o->lease,sizeof(lease))||
+    !ActorControllerFrameLease(&o->q,&lease)||memcmp(&lease,&o->lease,sizeof(lease))||
     o->resources!=cod1ScriptedResources.revision||!ActorScriptedReady(o->epoch)||!ActorMapStepOwner(o))return 0;
  a=cod1Actors+lease.actorIndex;r=cod1GenericActors+lease.actorIndex;f=cod1FaceFrames+lease.actorIndex;
  return a->scriptedController.entered&&!a->scriptedController.invalid&&a->scriptedController.revision==o->controllerRevision&&
@@ -93,7 +98,7 @@ static int ActorControllerAnimationStep(void*u,const GscActorControllerRequest*i
  profileEpoch=cod1EntityEpoch;profileOwner=input->entity.slot;profileNow=input->now_ms;profileStart=ActorProfileStart31();
  memset(o,0,sizeof(*o));o->q=*input;o->input=input;o->api=*services;o->borrowed=services;
  if(!o->api.current||!o->api.run_current||!o->api.notify||input->now_ms!=level.time||
-    !ActorGoalLease(&input->entity,&o->lease))goto done;
+    !ActorControllerFrameLease(input,&o->lease))goto done;
  o->now=input->now_ms;o->epoch=cod1EntityEpoch;o->resources=cod1ScriptedResources.revision;
  o->controllerRevision=cod1Actors[o->lease.actorIndex].scriptedController.revision;o->dobj=cod1Actors[o->lease.actorIndex].dobj;
  o->current=current;o->context=context;o->busy=1;owner=o->q.entity;

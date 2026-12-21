@@ -202,7 +202,8 @@ int main(void){
   const char*names[]={"concealment_crouch","concealment_prone","concealment_stand",
      "cover_crouch","cover_left","cover_prone","cover_right","cover_stand","cover_wide_left","cover_wide_right"};
   assert(!GscMapCoverSource(1)&&!GscMapCoverSource(12));
-  assert(!GscMapOrdinarySource(4)&&!GscMapOrdinaryModule(17));
+  assert(!GscMapOrdinarySource(4)&&!GscMapOrdinaryModule(GSC_MAP_DEATH+1));
+  assert(GSC_MAP_DEATH==17&&!strcmp(GscMapOrdinaryModule(GSC_MAP_DEATH),"animscripts/death"));
   for(int j=0;j<10;j++){
    int src=GscMapCoverSource(j+2);
    assert(GscMapOrdinarySource(src)&&!strcmp(GscMapOrdinaryModule(src)+12,names[j]));

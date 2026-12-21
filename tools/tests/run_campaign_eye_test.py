@@ -235,7 +235,7 @@ def main():
     args = parser.parse_args()
     source = HOST.read_text(encoding="utf-8")
     start = source.index("/* The map owns a separate sparse graph.")
-    end = source.index("static int ActorLookScope(", start)
+    end = source.index("static int ActorMapLookFrameCurrent(void*);", start)
     fixture = FIXTURE.replace("/* reader */", source[start:end])
     start = source.index("static int ActorMapTagName(")
     end = source.index("static int ActorLookBeginScope(", start)

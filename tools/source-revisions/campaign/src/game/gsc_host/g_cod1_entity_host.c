@@ -2115,6 +2115,7 @@ static int BodyModelBind(const C1BodyBind*in,int(*current)(void*),void*ctx){
 }
 
 #include "g_cod1_pose_ground.inc"
+#include "g_cod1_actor_map_death.inc"
 /* One key for the body record and the bound model. No Actor lease or
  * simulation permission follows from this key. It is local to GAME. */
 typedef struct {

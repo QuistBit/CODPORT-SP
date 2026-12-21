@@ -19,9 +19,13 @@ static void DropActorReset(void){if(cod1ActorDrop.active)cod1ActorDrop.cancelled
  * owned by this producer. Legacy player drops outside that domain refuse;
  * they are not silently omitted from a supposedly complete native queue. */
 static int DropActorQueueCovered(void){int i;for(i=MAX_CLIENTS;i<level.num_entities;i++){gentity_t*e=g_entities+i;GscEntityRef ref;if(!e->inuse||e->s.eType!=ET_ITEM||!e->item||e->item->giType!=IT_WEAPON||(!e->cod1DroppedAmmo&&!(e->flags&FL_DROPPED_ITEM)))continue;if(!G_Cod1EntityCapture(e,&ref)||!LiveItemRefEqual(&ref,&cod1Drops.rows[i].ref)||!DropBody(cod1Drops.rows+i))return 0;}return 1;}
+static int DropActorLease(const GscEntityRef*ref,cod1ActorLease_t*l){
+ if(!ActorClockLease(ref,l))return 0;
+ return cod1Actors[l->actorIndex].alive||ActorMapDeathSource(cod1Actors+l->actorIndex);
+}
 static int DropActorScope(void){cod1ActorLease_t lease;const cwDef_t*d;
  if(!cod1ActorDrop.active)return 1;
- if(cod1ActorDrop.cancelled||cod1ActorDrop.epoch!=cod1EntityEpoch||level.time!=cod1ActorDrop.now||!DropMap()||cod1ActorDrop.key!=cod1Drops.key||cod1ActorDrop.current!=cod1Drops.current||cod1ActorDrop.user!=cod1Drops.user||!ActorGoalLease(&cod1ActorDrop.actor,&lease)||memcmp(&lease,&cod1ActorDrop.lease,sizeof(lease))||memcmp(&cod1ActorDrop.record,cod1Actors+lease.actorIndex,sizeof(cod1ActorDrop.record))||memcmp(&cod1ActorDrop.body,g_entities+lease.entity.slot,sizeof(gentity_t)))return 0;
+ if(cod1ActorDrop.cancelled||cod1ActorDrop.epoch!=cod1EntityEpoch||level.time!=cod1ActorDrop.now||!DropMap()||cod1ActorDrop.key!=cod1Drops.key||cod1ActorDrop.current!=cod1Drops.current||cod1ActorDrop.user!=cod1Drops.user||!DropActorLease(&cod1ActorDrop.actor,&lease)||memcmp(&lease,&cod1ActorDrop.lease,sizeof(lease))||memcmp(&cod1ActorDrop.record,cod1Actors+lease.actorIndex,sizeof(cod1ActorDrop.record))||memcmp(&cod1ActorDrop.body,g_entities+lease.entity.slot,sizeof(gentity_t)))return 0;
  if(!ActorGoalBuffers(cod1ActorDrop.borrowed,sizeof(GscEntityRef),NULL,0,NULL,0)||memcmp(cod1ActorDrop.borrowed,&cod1ActorDrop.actor,sizeof(GscEntityRef))||!ActorGoalBuffers(cod1ActorDrop.nameSource,cod1ActorDrop.nameBytes,NULL,0,NULL,0)||memcmp(cod1ActorDrop.nameSource,cod1ActorDrop.name,cod1ActorDrop.nameBytes))return 0;
  if(cod1ActorDrop.handBytes&&(!ActorGoalBuffers(cod1ActorDrop.handSource,cod1ActorDrop.handBytes,NULL,0,NULL,0)||memcmp(cod1ActorDrop.handSource,cod1ActorDrop.hand,cod1ActorDrop.handBytes)))return 0;
  d=cod1ActorDrop.cwIndex<0?NULL:CW_Get(cod1ActorDrop.cwIndex);return cod1ActorDrop.cwIndex<0||(d&&d->hash==cod1ActorDrop.definitionHash&&DropActorQueueCovered());
@@ -47,11 +51,43 @@ static int DropActorFinalize(const cod1DroppedItemRequest_t*q){C1DroppedRow*r;ge
  r->state.time=level.time;r->state.angularKind=q->angular?2:0;r->state.angularTime=q->angular?level.time:0;DropApply(r,&r->state);ok=DropBody(r)&&DropFence(NULL);
  done:DropEnd();return ok;
 }
+/* DropWeapon reads the position of the named hand before PutGunInHand
+ * disconnects the model. Borrow the current sparse map tree without an
+ * extra animation advance. Keep the existing request and item fences. */
+typedef struct {
+ C1MapEyeRead pose;
+ GscEntityRef actor;
+ const char*tag;
+} C1MapDropRead;
+static int ActorMapDropCurrent(void*p){
+ C1MapDropRead*v=p;
+ return v&&DropActorFence(NULL)&&v->pose.tick==level.time&&!v->pose.partial&&
+    ActorMapEyeRead(&cod1ActorDrop.lease,level.time,&v->pose,1);
+}
+static int ActorMapDropTagOwned(const C1FActorTagCall*c,uint64_t*bind){
+ C1MapDropRead*v=c->context;
+ if(!v||c->current!=ActorMapDropCurrent||!c->scripted||c->jumper||c->poseRead||
+    c->borrowed!=&v->actor||!cod1ActorDrop.active||!DropActorScope()||
+    memcmp(&c->lease,&cod1ActorDrop.lease,sizeof(c->lease))||
+    strcmp(c->copiedName,v->tag)||c->now!=v->pose.tick||v->pose.partial||
+    c->treeOwnerIdentity!=v->pose.identity||c->genericBefore.revision!=v->pose.record||
+    !ActorMapEyeRead(&c->lease,c->now,&v->pose,1))return 0;
+ if(bind){*bind=v->pose.bank;return 1;}
+ return c->sourcePose==3&&c->sourceRevision==v->pose.bank;
+}
+static int ActorMapDropMatrix(const char*tag,float out[16]){
+ C1MapDropRead v={0};
+ v.actor=cod1ActorDrop.actor;v.tag=tag;
+ if((strcmp(tag,"tag_weapon_left")&&strcmp(tag,"tag_weapon_right"))||
+    !ActorMapEyeRead(&cod1ActorDrop.lease,level.time,&v.pose,0)||!ActorMapDropCurrent(&v))return 0;
+ return ActorFaceTagMatrixRead(&v.actor,tag,level.time,out,ActorMapDropCurrent,&v,NULL)&&
+    ActorMapDropCurrent(&v);
+}
 static int DropActorInvoke(const GscEntityRef*input,const char*name,const char*hand,float speed,GscEntityRef*out,char*error,size_t cap,int(*callerCurrent)(void*),void*callerUser){
  GscEntityRef actor,ref={0};cod1ActorLease_t lease;cod1DroppedItemRequest_t q;c1daPlan ammo;c1dtPlan thrown;cod1DObjQueryResult_t bone;cod1SpatialTraceQuery_t traceQuery,traceBefore;trace_t trace;const cwDef_t*def;const char*tag=NULL;char tagName[COD1_DOBJ_NAME_MAX];float yaw,center[3],matrix[16];int draw,i,ok=0;const char*stage="arguments";C1GARecord*graph;double lo,hi,clip;
  if(cod1ActorDrop.active){cod1ActorDrop.cancelled=1;return 0;}
  if(!input||!out||!DropMap()||cod1DropCall.busy||!DropBuffers(input,sizeof(*input),out,sizeof(*out),error,cap)||!ActorGoalBuffers(input,sizeof(*input),out,sizeof(*out),error,cap))return 0;
- actor=*input;if(!ActorGoalLease(&actor,&lease))return 0;memset(&cod1ActorDrop,0,sizeof(cod1ActorDrop));cod1ActorDrop.cwIndex=-1;
+ actor=*input;if(!DropActorLease(&actor,&lease))return 0;memset(&cod1ActorDrop,0,sizeof(cod1ActorDrop));cod1ActorDrop.cwIndex=-1;
  if(!DropActorString(name,0,cod1ActorDrop.name,&cod1ActorDrop.nameBytes,out,error,cap))goto done;
  cod1ActorDrop.callerCurrent=callerCurrent;cod1ActorDrop.callerUser=callerUser;cod1ActorDrop.active=1;cod1ActorDrop.actor=actor;cod1ActorDrop.borrowed=input;cod1ActorDrop.lease=lease;cod1ActorDrop.record=cod1Actors[lease.actorIndex];cod1ActorDrop.body=g_entities[actor.slot];cod1ActorDrop.epoch=cod1EntityEpoch;cod1ActorDrop.key=cod1Drops.key;cod1ActorDrop.current=cod1Drops.current;cod1ActorDrop.user=cod1Drops.user;cod1ActorDrop.now=level.time;cod1ActorDrop.nameSource=name;
  if(!DropActorFence(NULL))goto done;
@@ -68,6 +104,9 @@ static int DropActorInvoke(const GscEntityRef*input,const char*name,const char*h
   stage="current Actor DObj tag query";memset(tagName,0,sizeof(tagName));strcpy(tagName,tag);if(!DropActorBone(tagName,&bone)||!DropActorFence(NULL))goto done;
   if(bone.boneIndex>=0){stage="current Actor animation pose";
    if(cod1ActorDrop.record.turretMount.mounted){if(!G_Cod1TurretActorTagMatrix(&actor,tag,level.time,matrix,DropActorFence,NULL))goto done;}
+   else if(cod1GenericMapOwner.program&&cod1ActorDrop.record.mapPath.frame){
+    if(!ActorMapDropMatrix(tagName,matrix))goto done;
+   }
    else{graph=cod1GenericActors+lease.actorIndex;if(!graph->used||graph->tick>level.time)goto done;if(graph->tick<level.time&&!G_Cod1ActorGenericFrame(&actor,level.time,DropActorFence,NULL))goto done;if(!G_Cod1ActorUnmountedTagMatrix(&actor,tag,level.time,matrix,DropActorFence,NULL))goto done;}
    if(!DropActorFence(NULL)||!C1DP_Center(cod1ActorDrop.body.r.currentOrigin,cod1ActorDrop.body.r.mins,cod1ActorDrop.body.r.maxs,center))goto done;
    memset(&traceQuery,0,sizeof(traceQuery));traceQuery.version=COD1_SPATIAL_VERSION;traceQuery.bytes=sizeof(traceQuery);memcpy(traceQuery.start,center,12);memcpy(traceQuery.end,matrix+12,12);for(i=0;i<3;i++){traceQuery.mins[i]=-1;traceQuery.maxs[i]=1;}traceQuery.passEntity[0]=actor.slot;traceQuery.passEntity[1]=ENTITYNUM_NONE;traceQuery.contentsMask=0x411;

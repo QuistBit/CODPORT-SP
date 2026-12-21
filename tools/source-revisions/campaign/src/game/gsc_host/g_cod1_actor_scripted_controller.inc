@@ -238,6 +238,11 @@ static void ActorControllerReset(void){
  * seam BEFORE legitimate output bytes have been rebased. No foreign callback. */
 static int ActorControllerMapCapture(C1ControllerOperation*);
 static int ActorControllerMapSame(const C1ControllerOperation*);
+static int ActorControllerLease(const C1ControllerOperation*o,const GscEntityRef*ref,cod1ActorLease_t*l){
+ if(o->kind==C1CTRL_SELECT&&o->inputBytes==sizeof(o->q.step)&&o->q.step.locomotion_source==GSC_MAP_DEATH)
+  return ActorClockLease(ref,l)&&ActorDeathLifetime(cod1Actors+l->actorIndex);
+ return ActorGoalLease(ref,l);
+}
 static int ActorControllerIdentity(const C1ControllerOperation*o){
  cod1ActorLease_t l;const C1GARecord*r;const cod1ActorScriptedController_t*m;
  const GscEntityRef*ref;uint64_t runtime,catalog;
@@ -245,7 +250,7 @@ static int ActorControllerIdentity(const C1ControllerOperation*o){
     o->now!=level.time||o->epoch!=cod1EntityEpoch||
     (o->map.bank.program?!ActorControllerMapSame(o):o->epoch!=cod1GenericEpoch)||
     !cod1EntityReady||level.spawning||level.restarted||!o->input||
-    memcmp(o->input,&o->q,o->inputBytes)||!ActorGoalLease(&o->lease.entity,&l)||
+    memcmp(o->input,&o->q,o->inputBytes)||!ActorControllerLease(o,&o->lease.entity,&l)||
     memcmp(&l,&o->lease,sizeof(l)))return 0;
  ref=o->kind==C1CTRL_INIT?&o->q.init.entity:&o->q.step.entity;
  runtime=o->kind==C1CTRL_INIT?o->q.init.runtime_identity:o->q.step.runtime_identity;
@@ -298,7 +303,7 @@ static int ActorControllerBegin(const void*input,size_t bytes,int kind,const Gsc
     ActorControllerPrivate(input,bytes)||now!=level.time)return 0;
  memset(o,0,sizeof(*o));o->input=input;o->inputBytes=bytes;memcpy(&o->q,input,bytes);
  o->kind=kind;o->now=now;o->current=current;o->context=ctx;o->epoch=cod1EntityEpoch;
- if(!C1ObserveInit("ActorGoalLease(ref,&o->lease)",ActorGoalLease(ref,&o->lease)))goto fail;
+ if(!C1ObserveInit("ActorControllerLease",ActorControllerLease(o,ref,&o->lease)))goto fail;
  o->before=malloc(sizeof(*o->before));o->stage=malloc(sizeof(*o->stage));o->entity=malloc(sizeof(*o->entity));
  if(!o->before||!o->stage||!o->entity)goto fail;
  *o->before=*o->stage=cod1Actors[o->lease.actorIndex];*o->entity=g_entities[o->lease.entity.slot];

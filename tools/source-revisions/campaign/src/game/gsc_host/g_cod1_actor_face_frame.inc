@@ -104,7 +104,7 @@ static int ActorFaceFrameClosure(const C1GARecord*);
  * -1 means this profile is unselected, 0 an expired selected owner. */
 static int ActorFacePoseRead(const GscEntityRef*ref,GscStringCastValue*out,char*error,size_t size){
  cod1ActorLease_t lease;const C1FaceFrame*f;const C1GARecord*r;const cod1ActorScriptStrings_t*s;GscStringCastValue value;
- if(!ref||!out||!ActorGoalLease(ref,&lease))return -1;
+ if(!ref||!out||!ActorClockLease(ref,&lease))return -1;
  f=cod1FaceFrames+lease.actorIndex;if(!f->selected)return -1;
  if(!ActorGoalBuffers(ref,sizeof(*ref),out,sizeof(*out),error,size)||ActorGenericPrivate(ref,sizeof(*ref))||ActorGenericPrivate(out,sizeof(*out))||ActorGenericPrivate(error,size))return 0;
  if(!cod1EntityReady||!ActorMapAvailable()||level.spawning||level.restarted||cod1ActorEngineSceneBusyEpoch==ref->epoch||!EntityValidate(NULL,ref)||memcmp(&f->lease,&lease,sizeof(lease)))return 0;

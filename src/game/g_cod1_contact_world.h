@@ -5,7 +5,7 @@
 typedef int(*C1CWNotify)(void*,const GscEntityRef*,int(*)(void*),void*);
 int G_Cod1MapActorContacts(const cod1ActorLease_t*,unsigned,int(*)(void*),void*,C1CWNotify);
 int G_Cod1MapEmptyContacts(const cod1ActorLease_t*,unsigned,int(*)(void*),void*);
-/* GAME-only snapshot for an immediate type-1 item in an actor area.
+/* GAME-only snapshot for an immediate item or a queued weapon drop.
  * The effect of this row is restricted to that contact query. */
 typedef struct {
  uint64_t selection,serial,registry,model,revision;
@@ -14,6 +14,8 @@ typedef struct {
  int index,weapon,named,tag;
  float local[12];
  char name[128];
+ struct { unsigned queue,definition;int clip,reserve,owner,until,serverId; } drop;
 } C1CWItem;
+int G_Cod1ContactDropRead(const GscEntityRef*,C1CWItem*);
 int G_Cod1ContactItemRead(const GscEntityRef*,C1CWItem*);
 #endif

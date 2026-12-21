@@ -465,6 +465,17 @@ int SV_Cod1SpatialSight( const cod1SpatialSightQuery_t *query, int *blocked ) {
     return status;
 }
 
+/* GAME 596A5 relinks the same animated Actor after 500 ms. A corpse
+ * link cannot construct a slot, change the skeleton, end an outstanding
+ * contents override or convert a corpse back to the live hull. */
+static int CS_ActorRelinkContents(const cod1SpatialActorLink_t *q,const cod1SpatialActorState_t *prior) {
+    if (q->nativeContents==COD1_SPATIAL_ACTOR_CONTENTS)
+        return !prior->active || prior->contents!=CONTENTS_CORPSE;
+    return q->nativeContents==CONTENTS_CORPSE && q->hasDObj==1 &&
+        prior->active && prior->hasDObj && prior->topologySerial &&
+        (prior->contents==COD1_SPATIAL_ACTOR_CONTENTS || prior->contents==CONTENTS_CORPSE);
+}
+
 int SV_Cod1SpatialActorLink( const cod1SpatialActorLink_t *request ) {
     cod1SpatialActorLink_t input;
     cod1SpatialActorState_t state;
@@ -475,7 +486,7 @@ int SV_Cod1SpatialActorLink( const cod1SpatialActorLink_t *request ) {
     if (input.version!=COD1_SPATIAL_VERSION || input.bytes!=sizeof(input)) return COD1_SPATIAL_INVALID;
     if (!CS_TableReady() || !CM_HasV59() || !sv_numworldSectors) return COD1_SPATIAL_UNAVAILABLE;
     if (!CS_KeyValid(&input.key) || input.key.slot>=(uint32_t)sv.num_entities ||
-        input.nativeContents!=COD1_SPATIAL_ACTOR_CONTENTS)
+        !CS_ActorRelinkContents(&input,&cod1SpatialActors[input.key.slot]))
         return COD1_SPATIAL_INVALID;
     if (CDT_Active(input.key.slot)) return COD1_SPATIAL_UNAVAILABLE;
     if (input.hasDObj && (!cod1SpatialActors[input.key.slot].active ||
@@ -506,6 +517,7 @@ int SV_Cod1SpatialActorLink( const cod1SpatialActorLink_t *request ) {
     if (!ent->r.linked) return COD1_SPATIAL_UNAVAILABLE;
     if(!state.hasDObj){VectorCopy(ent->r.absmin,state.areaMins); VectorCopy(ent->r.absmax,state.areaMaxs);}
     if (!cod1SpatialActors[input.key.slot].active) ++cod1SpatialActive;
+    else if (cod1SpatialActors[input.key.slot].contents!=state.contents) SV_Cod1LocationInvalidate();
     cod1SpatialActors[input.key.slot]=state;
     cod1SpatialEpoch=input.key.epoch;
     return COD1_SPATIAL_OK;

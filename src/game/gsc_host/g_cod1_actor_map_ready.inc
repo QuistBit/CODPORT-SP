@@ -13,7 +13,7 @@ static int ActorMapRunningGoalOwner(const cod1ActorLease_t*l,C1MapGoalOwner*out,
  const C1GARecord*r=cod1GenericActors+i;
  const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
  const C1FaceFrame*f=cod1FaceFrames+i;
- if(!ActorGenericMapMatches(&cod1GenericMapOwner)||cod1GenericMapOwner.epoch!=l->entity.epoch||
+ if(!a->alive||!ActorGenericMapMatches(&cod1GenericMapOwner)||cod1GenericMapOwner.epoch!=l->entity.epoch||
     !ActorMapFaceBound(i)||memcmp(l,&r->lease,sizeof(*l))||cod1MapTrees.projection[i].queued.selection||
     !ActorLocomotionControllerCurrent(a,l->serial)||!m->initTask||m->force250||m->resumed4||
     !m->selectionSerial||!GscMapOrdinarySource(m->currentSource)||m->currentSource!=a->mapPath.source||
@@ -33,10 +33,44 @@ static int ActorMapRunningGoalOwner(const cod1ActorLease_t*l,C1MapGoalOwner*out,
  out->slot=cod1ActorXAnim[i].tree.revision;out->registration=r->notify->serial;
  return 2;
 }
+/* The command is queued after PLAYER think. Wait for a complete next
+ * frame, including the previous MAIN's notes, before changing source. */
+static int ActorMapDeathReady(const C1MCPrepared*row,uint64_t frame){
+ const cod1ActorLease_t*l=&row->lease;
+ const unsigned i=l->actorIndex;
+ const cod1ActorRecord_t*a=cod1Actors+i;
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ const int base=a->turretMount.currentStack[0];
+ return ActorDeathLifetime(a)&&a->combat.active&&a->goalGraphReceipt&&a->combat.receipt==a->goalGraphReceipt&&
+    (base==1||base==2||ActorMapDeathSource(a))&&
+    a->mapPath.frame&&a->mapPath.frame==m->lastSelectionFrame&&m->lastSelectionFrame<frame&&
+    m->selectionSerial&&m->actorSerial==l->serial&&m->entered&&m->initTask&&!m->invalid&&
+    !m->force250&&!m->resumed4&&m->nativeClass268==a->mapPath.kind&&m->currentSource==a->mapPath.source&&
+    GscMapOrdinarySource(m->currentSource)&&((base==6)==(m->currentSource==GSC_MAP_DEATH))&&
+    !a->motion.busy&&!a->motion.active&&!a->motion.model&&!a->pathPlanning&&!a->stationaryGoal&&
+    !cod1NormalRecords[i]&&!cod1MapTrees.projection[i].queued.selection&&
+    a->scriptedAux.record==FRESH_AUX_EMPTY&&a->scriptedAux.link==FRESH_LINK_UNATTACHED&&
+    a->mapPath.goal==a->goal.assignment&&ActorMapRouteGoal(l,a)&&ActorMapFaceBound(i);
+}
+/* initAnimTree -> UpdateAnimPose writes the same typed field after
+ * ExitProne, on the selected death MAIN. No ordinary setter borrows it. */
+static int ActorMapDeathPoseLease(const GscEntityRef*ref,cod1ActorLease_t*l){
+ const cod1ActorRecord_t*a;
+ const C1FaceFrame*f;
+ if(!cod1EntityReady||level.spawning||level.restarted||!ActorClockLease(ref,l)||
+    cod1ActorEngineSceneBusyEpoch==ref->epoch||!ActorMapFaceBound(l->actorIndex))return 0;
+ a=cod1Actors+l->actorIndex;f=cod1FaceFrames+l->actorIndex;
+ return ActorMapDeathSource(a)&&a->scriptedController.currentSource==GSC_MAP_DEATH&&
+    a->scriptedController.lastSelectionFrame==a->mapPath.frame&&
+    f->tick==level.time&&!f->count&&!f->nextNote&&f->gameFrame==level.framenum&&
+    ((!f->open&&f->done&&f->frame==a->mapPath.frame)||
+     (f->open&&!f->done&&f->frame>a->mapPath.frame&&G_Cod1GscMapPathPartial(l,f->identity,f->frame)));
+}
 static int ActorMapRunningPath(const C1MCPrepared*row,uint64_t frame){
  const unsigned i=row->lease.actorIndex;
  const cod1ActorRecord_t*a=cod1Actors+i;
  const cod1ActorScriptedController_t*c=&a->scriptedController;
+ if(!a->alive)return ActorMapDeathReady(row,frame)?3:-1;
  if(!a->mapPath.frame||!c->selectionSerial||!GscMapOrdinarySource(c->currentSource))return 0;
  if(a->scriptedAux.prefix==FRESH_PREFIX_QUEUE_COMMITTED)return 0;
  if(a->mapPath.goal&&a->goal.assignment>a->mapPath.goal){
@@ -110,6 +144,7 @@ static int ActorMapPublishCurrent(void*ctx){
 #include "g_cod1_actor_path_step.inc"
 static int ActorMapProneFrame(C1MapPoseCall*);
 static int ActorMapLookFrame(C1MapPoseCall*,int*);
+static int ActorMapDeathGroundFrame(C1MapPoseCall*);
 int G_Cod1MapActorPublish(const C1MCRequest*q,const C1MCPrepared*row){
  unsigned i,j,body=0;
  C1MapPoseCall call={0};
@@ -135,7 +170,8 @@ int G_Cod1MapActorPublish(const C1MCRequest*q,const C1MCPrepared*row){
  {
   const uint64_t before=tree->revision;
   int changed;
-  if(!ActorMapProneFrame(&call)||!ActorMapLookFrame(&call,&changed)||
+  if(!(cod1Actors[i].alive?ActorMapProneFrame(&call):ActorMapDeathGroundFrame(&call))||
+     !ActorMapLookFrame(&call,&changed)||
      (cod1Actors[i].mapPath.frame&&!ActorMapGoalFrame(&call)))return 0;
   if((changed||before!=tree->revision)&&!C1XAnimCollectPose(tree,&packet,&decoded))return 0;
  }

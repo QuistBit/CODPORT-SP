@@ -144,7 +144,7 @@ static int ActorRetainedFieldOwner(const GscEntityRef*ref,const char*name,cod1Ac
        !ActorClockLease(ref,lease))return 0;
     a=cod1Actors+lease->actorIndex;
     if(!ActorDeathLifetime(a)||!a->spatial.linked||a->motion.busy)return 0;
-    return !Q_stricmp(name,"weapon")||!Q_stricmp(name,"name")||
+    return !Q_stricmp(name,"weapon")||!Q_stricmp(name,"name")||!Q_stricmp(name,"groundtype")||
         !Q_stricmp(name,"health")||!Q_stricmp(name,"maxhealth")||!Q_stricmp(name,"team")||
         ActorScriptInt32Cell(lease,name)||ActorScriptShort16Cell(lease,name)||ActorScriptByteCell(lease,name);
 }
@@ -520,13 +520,15 @@ int G_Cod1ActorWriteMapPoseField(const GscEntityRef *ref,const GscStringCastValu
        ActorOverlap(ref,sizeof(*ref),value,sizeof(*value)))return 0;
     return G_Cod1ActorPoseFieldHost()->write(NULL,ref,"anim_pose",value,error,size);
 }
+static int ActorMapDeathPoseLease(const GscEntityRef*,cod1ActorLease_t*);
 static int ActorPoseWrite(void *user,const GscEntityRef *input,const char *name,
     const GscStringCastValue *source,char *error,size_t size) {
     cod1ActorLease_t lease;GscStringCastValue value;cod1ActorScriptStrings_t *strings;
     const uint32_t *cells;int32_t phase;int active;(void)user;
     if(!name||Q_stricmp(name,"anim_pose")||!input||!source||
        !ActorArguments(input,sizeof(*input),NULL,0,error,size)||
-       !ActorArguments(source,sizeof(*source),NULL,0,error,size)||!ActorPoseLease(input,&lease))return 0;
+       !ActorArguments(source,sizeof(*source),NULL,0,error,size)||
+       (!ActorPoseLease(input,&lease)&&!ActorMapDeathPoseLease(input,&lease)))return 0;
     value=*source;
     if(value.type!=1||!memchr(value.string,0,sizeof(value.string))){EntityError(error,size,"native anim_pose requires an admitted plain string");return 0;}
     cells=cod1Actors[lease.actorIndex].nativeData.actor.zeroCells;
@@ -589,6 +591,7 @@ static int ActorScriptMethodSelected(int runtime,void *user,const GscEntityRef *
     const GscStringCastValue *args,int argc,char *error,size_t size) {
     cod1ActorLease_t lease;cod1ActorModelMethodResult_t result;
     cod1ActorModelValue_t copied[GSC_NATIVE_MAX_ARGS];uint32_t nativeMethod;int disposition,consumed;
+    C1DeathAttachment scope={0};
     (void)user;
     if(argc<0||argc>GSC_NATIVE_MAX_ARGS||!input||(argc&&!args)||
        !ActorArguments(input,sizeof(*input),NULL,0,error,size)||
@@ -597,11 +600,19 @@ static int ActorScriptMethodSelected(int runtime,void *user,const GscEntityRef *
     else if(method==GSC_ENTITY_METHOD_DETACH)nativeMethod=COD1_ACTOR_METHOD_DETACH;
     else if(method==GSC_ENTITY_METHOD_DETACH_ALL)nativeMethod=COD1_ACTOR_METHOD_DETACH_ALL;
     else return 0;
-    if(!ActorScriptLease(input,&lease)&&(!runtime||!ActorPoseLease(input,&lease))){EntityError(error,size,"actor script method requires a hidden native-data actor in a ready map");return 0;}
+    if(cod1DeathAttachment)return 0;
+    if(!ActorScriptLease(input,&lease)&&(!runtime||!ActorPoseLease(input,&lease))){
+        if(!ActorClockLease(input,&lease)||!ActorHiddenTopology(&lease,0,1)){
+            EntityError(error,size,"actor model method requires a current Actor or its pending death");return 0;
+        }
+        scope.owner=lease;scope.tick=level.time;
+        cod1DeathAttachment=&scope;
+    }
     memset(copied,0,sizeof(copied));memset(&result,0,sizeof(result));
     consumed=nativeMethod==COD1_ACTOR_METHOD_DETACH_ALL?0:(argc>2?2:argc);
     if(consumed)memcpy(copied,args,(size_t)consumed*sizeof(*args));
     disposition=ActorMapAttachmentInvoke(&lease,input,method,args,argc,nativeMethod,copied,&result,error,size);
+    if(cod1DeathAttachment==&scope)cod1DeathAttachment=NULL;
     /* Retirement through a model callback cancels the old script owner.
      * A replacement actor on the same allocation is never adopted. */
     if(!G_Cod1EntitySameAllocation(&lease.entity))return 1;

@@ -23,7 +23,7 @@ typedef struct {const GscEntityRef*borrowed;GscEntityRef actor;cod1ActorLease_t 
 static int ActorUnmountedPublishCurrent(C1UAPCall*c){cod1ActorLease_t lease;
  if(!c||c->now!=level.time||c->epoch!=cod1EntityEpoch||c->serial!=cod1UnmountedPublishSerial||cod1UnmountedPublishBusy!=c->epoch||
     !cod1EntityReady||level.spawning||level.restarted||cod1TurretActorConfigEpoch!=c->epoch||memcmp(c->borrowed,&c->actor,sizeof(c->actor))||
-    !ActorGoalLease(&c->actor,&lease)||memcmp(&lease,&c->lease,sizeof(lease))||!R242ExactATRBytesEqual(cod1Actors+c->lease.actorIndex,&c->record,sizeof(c->record))||
+    !ActorClockLease(&c->actor,&lease)||memcmp(&lease,&c->lease,sizeof(lease))||!R242ExactATRBytesEqual(cod1Actors+c->lease.actorIndex,&c->record,sizeof(c->record))||
     !R242ExactATRBytesEqual(g_entities+c->actor.slot,&c->body,sizeof(c->body))||memcmp(cod1GenericActors+c->lease.actorIndex,&c->generic,sizeof(c->generic)))return 0;
  return !c->record.turretMount.mounted&&(c->body.r.svFlags&SVF_NOCLIENT)&&c->body.r.linked&&c->record.spatial.linked&&c->record.dobj.present&&!c->record.dobj.busy&&!c->record.dobj.summary.skippedCount&&
   c->record.dobj.summary.modelCount==c->record.modelComposition.descriptorCount;
@@ -117,7 +117,9 @@ static int ActorPublishUnmounted(const GscEntityRef*input,int now,int(*current)(
     !ActorGoalBuffers(input,sizeof(*input),NULL,0,NULL,0)||ActorUnmountedPublisherPrivate(input,sizeof(*input)))return 0;
  profileEpoch=cod1EntityEpoch;profileOwner=input->slot;profileStart=ActorProfileStart31();
  c=calloc(1,sizeof(*c));if(!c){if(profileStart)ActorProfileFinish31(C1AP33_PUBLISH,profileStart,profileEpoch,now,profileOwner,0,0,0,0,0);return 0;}c->borrowed=input;c->actor=*input;c->epoch=cod1EntityEpoch;c->serial=++cod1UnmountedPublishSerial;c->now=now;c->current=current;c->ctx=ctx;cod1UnmountedPublishBusy=c->epoch;
- if(!ActorGoalLease(&c->actor,&c->lease))goto done;
+ if(!ActorClockLease(&c->actor,&c->lease))goto done;
+ if(!cod1Actors[c->lease.actorIndex].alive&&(!mapPacket||
+    cod1Actors[c->lease.actorIndex].turretMount.currentStack[0]!=6))goto done;
  if(mapPacket){
   if(current(ctx)!=1||!ActorScriptedClockSelected(c->lease.actorIndex))goto done;
  }else if(G_Cod1ActorGenericPresent(&c->actor)!=1)goto done;

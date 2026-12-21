@@ -38,7 +38,8 @@ static int ActorMapStepOwner(const C1ControllerAnimationOperation*o){
    !a->modelBusy&&!a->modelMethodBusy&&!a->spatial.busy&&a->dobj.present&&!a->dobj.busy&&
    !memcmp(&a->dobj,&o->dobj,sizeof(o->dobj))&&!(a->nativeData.entity.nativeEntityFlags&0x10000u)&&
    c->revision==o->controllerRevision&&c->selectionSerial==m->selection&&
-   ActorMapOrdinaryStack(a)&&a->scriptedAux.actorSerial==l->serial&&
+   (q->locomotion_source==GSC_MAP_DEATH?ActorMapDeathSource(a):ActorMapOrdinaryStack(a))&&
+   a->scriptedAux.actorSerial==l->serial&&
    a->scriptedAux.revision==m->aux&&a->scriptedAux.prefix==FRESH_PREFIX_UNUSED&&
    f->frame==live.generation&&f->gameFrame==live.gameFrame&&f->tick==o->now;
  if(!a->dobj.present||a->dobj.busy||memcmp(&a->dobj,&o->dobj,sizeof(o->dobj))||

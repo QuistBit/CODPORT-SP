@@ -213,6 +213,7 @@ static int ActorMapConsumeState(cod1ActorRecord_t*a,int now,int expire){
  ActorControllerActualCommit(a,&actual);ActorStateQueueCommit(a,&queue);
  return 1;
 }
+static int ActorMapDeathStep(C1MapPoseCall*);
 int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCPrepared*row,
  const GscActorControllerPrefixRun*run,char*error,size_t cap){
  C1MapPathOperation*c;
@@ -238,7 +239,7 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
  a=cod1Actors+i;t=cod1Sentients+l->sentientIndex;m=&a->scriptedController;
  if(!a->goal.assigned)return run!=NULL;
  selection=m->selectionSerial;oldSource=m->currentSource;
- if(!run){
+ if(!run&&a->alive){
   C1MapGoalOwner owner={0};
   if(a->mapPath.goal>a->goal.assignment||m->lastSelectionFrame>=q->generation||
      ActorMapRunningGoalOwner(l,&owner,0)!=2)return 0;
@@ -246,6 +247,12 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
  c=calloc(1,sizeof(*c));if(!c)return 0;
  c->frame.clock.q=q;c->frame.clock.owner=*row;c->frame.borrowed=row;c->frame.request=*q;
  c->frame.record=cod1GenericActors[i].revision;c->frame.tree=cod1ActorXAnim[i].tree.revision;
+ if(!a->alive){
+  stage=13;
+  if(run||!ActorMapDeathReady(row,q->generation)||!ActorMapPublishCurrent(&c->frame)||
+     !ActorMapDeathStep(&c->frame))goto done;
+  goto selected;
+ }
  if(!ActorMapPublishCurrent(&c->frame)||!ActorMapRouteGoal(l,a)||
     (run&&(!m->resumed4||m->currentSource!=4||m->selectionSerial!=run->selection_serial||!ActorControllerUnrouted(a)))||
     m->force250||!m->selectionSerial||
@@ -386,7 +393,10 @@ static int ActorMapPathCommandCurrent(C1ActorMapCommand*m,int take){
   a->mapPath.frame==c->lastSelectionFrame&&c->selectionSerial&&c->entered&&!c->invalid&&
   GscMapOrdinarySource(c->currentSource)&&c->currentSource==a->mapPath.source&&
   !c->resumed4&&c->actorSerial==m->lease.serial&&!cod1NormalRecords[i]&&
-  ActorLocomotionControllerCurrent(a,m->lease.serial)&&a->mapPath.goal&&a->goal.assignment>=a->mapPath.goal&&
+  (ActorLocomotionControllerCurrent(a,m->lease.serial)||
+    (m->q&&!a->alive&&ActorMapPendingCommand(a,m->q)&&!a->motion.busy&&!a->turretMount.mounted&&
+     a->scriptedAux.record==FRESH_AUX_EMPTY&&a->scriptedAux.link==FRESH_LINK_UNATTACHED))&&
+  a->mapPath.goal&&a->goal.assignment>=a->mapPath.goal&&
   ActorMapRouteGoal(&m->lease,a)&&cod1LocoResources.epoch==cod1EntityEpoch&&!cod1LocoResources.busy&&
   (m->lookNodes?
     MapSessionPathAim(m->lookNodes,m->current,m->ctx,c->actorSerial,c->selectionSerial,f->frame,c->currentSource,take,a->mapPath.frame):
@@ -509,7 +519,10 @@ static int ActorMapFacialCurrent(C1ActorMapCommand*m,C1MapClipRead*saved,int fin
     r->notify->pending[n]||r->notify->pendingTick[n])return 0;
  if(!cod1GenericDefinitions[n].children){
   if(!ActorMapClipRead(n,m->lease.entity.epoch,&item))return 0;
-  if(named){
+  /* A facial expression can be a single static pose even when GSC
+   * registers a named restart. Preserve its zero frequency and the
+   * normal token lifecycle. Only the animation clock can emit a note. */
+  if(named&&item.frames!=1){
    if(item.frames<2||!item.frequencyBits||
       ((item.flags&1)&&strcmp(cod1GenericNames[cod1GenericDefinitions[n].parent].name,"eyes_straight")))return 0;
   }else if(item.frames!=1||item.notes||item.frequencyBits)return 0;

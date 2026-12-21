@@ -382,7 +382,7 @@ static int ActorThreatTimer(cod1ActorScriptedController_t*m){
  * including an expired row. The geometric plane and observation tail survive. */
 static void ActorThreatRelease(cod1SentientRecord_t *retiring,
                                cod1SentientRecord_t *other, uint32_t otherIndex,
-                               uint32_t retiringIndex) {
+                               uint32_t retiringIndex, int freeAllocation) {
     cod1ActorRecord_t *observer;
     unsigned i;
 
@@ -403,8 +403,9 @@ static void ActorThreatRelease(cod1SentientRecord_t *retiring,
     if(observer->mapPath.contact.serial==retiring->serial&&retiring->serial)
         memset(&observer->mapPath.contact,0,sizeof(observer->mapPath.contact));
     observer->observations.row[retiringIndex].word[0] = 0;
-    memset(observer->observationTargets + retiringIndex, 0,
-           sizeof(observer->observationTargets[retiringIndex]));
+    if (freeAllocation)
+        memset(observer->observationTargets + retiringIndex, 0,
+               sizeof(observer->observationTargets[retiringIndex]));
     for (i = 0; i < sizeof(observer->suppressionPlanes) / sizeof(observer->suppressionPlanes[0]); ++i) {
         Cod1ActorSuppressionPlane *plane = observer->suppressionPlanes + i;
         if (!ActorRefEqual(&plane->source, &retiring->owner)) continue;
@@ -422,12 +423,11 @@ static void ActorThreatRelease(cod1SentientRecord_t *retiring,
             observer->scriptedController.invalid = 1;
     }
 }
-static void ActorRetireSentient( uint32_t index ) {
-    cod1SentientRecord_t *s = &cod1Sentients[index];
+/* GAME 72F60 detaches relations while the Sentient allocation still
+ * belongs to a body. Freeing the allocation also drops row identities. */
+static void ActorDetachSentientRelations(uint32_t index,int retiring) {
+    cod1SentientRecord_t *s=cod1Sentients+index;
     unsigned i;
-    if(s->claimGraph&&s->rawGoal.node0040&&
-       !G_Cod1CoverChange(s->claimGraph,s->defaults.team,level.time,s->serial,s->rawGoal.node0040,NULL))
-        G_Printf("[combat claim] retired node release unavailable slot=%u physical=%u\n",index,s->rawGoal.node0040-1);
     /* 73031..73068. Teammates inherit the retiring Sentient's target.
      * Row retirement in 4D9D0 clears its first word, preserving the tail. */
     for(i=0;i<COD1_SENTIENT_CAPACITY;i++){
@@ -438,8 +438,15 @@ static void ActorRetireSentient( uint32_t index ) {
                 other->rawGoal.entityGoal=s->rawGoal.entityGoal;
             else memset(&other->rawGoal.entityGoal,0,sizeof(other->rawGoal.entityGoal));
         }
-        ActorThreatRelease(s, other, i, index);
+        ActorThreatRelease(s, other, i, index, retiring);
     }
+}
+static void ActorRetireSentient( uint32_t index ) {
+    cod1SentientRecord_t *s = &cod1Sentients[index];
+    if(s->claimGraph&&s->rawGoal.node0040&&
+       !G_Cod1CoverChange(s->claimGraph,s->defaults.team,level.time,s->serial,s->rawGoal.node0040,NULL))
+        G_Printf("[combat claim] retired node release unavailable slot=%u physical=%u\n",index,s->rawGoal.node0040-1);
+    ActorDetachSentientRelations(index,1);
     if ( s->owner.slot < MAX_GENTITIES &&
          cod1SentientByEntity[s->owner.slot] == index + 1 )
         cod1SentientByEntity[s->owner.slot] = 0;

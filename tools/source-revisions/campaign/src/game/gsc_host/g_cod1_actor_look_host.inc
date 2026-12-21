@@ -60,13 +60,23 @@ static int ActorMapEyeRead(const cod1ActorLease_t*l,int now,C1MapEyeRead*out,int
  *out=p;return 1;
 }
 typedef struct {GscEntityRef entity;cod1ActorLease_t lease;uint64_t epoch,serial;int now,sourceOwned,mapEye;C1MapEyeRead eye;const void*source;size_t bytes;const void*copy;int(*current)(void*);void*ctx;const C1ActorPoseRead*poseRead;C1ActorMapCommand*mapCommand,*aimCommand;} C1ALCall;
+static int ActorMapLookFrameCurrent(void*);
+static int ActorLookAllocation(C1ALCall*c,cod1ActorLease_t*l){
+ if(c->current==ActorMapLookFrameCurrent&&!c->mapCommand&&c->bytes==sizeof(GscEntityRef)&&
+    ActorMapDeathPoseLease(&c->entity,l))return 1;
+ if(c->mapCommand&&c->mapCommand->q&&c->mapCommand->q==c->source&&
+    c->bytes==sizeof(GscActorAnimationRequest))
+  return ActorMapAnimationLease(&c->entity,l,c->mapCommand->q,NULL)&&
+    !memcmp(&c->mapCommand->lease,l,sizeof(*l));
+ return ActorGoalLease(&c->entity,l);
+}
 static int ActorLookScope(C1ALCall*c){cod1ActorLease_t lease;
  return c&&cod1ActorLookOperation.busy&&!cod1ActorLookOperation.cancelled&&c->serial==cod1ActorLookOperation.serial&&c->epoch==cod1EntityEpoch&&cod1EntityReady&&!level.spawning&&!level.restarted&&level.time==c->now&&ActorMapAvailable()&&
   (c->mapCommand?(!c->poseRead&&c->bytes==sizeof(GscActorAnimationRequest)&&
    ActorMapCommandCurrent(c->mapCommand,c->source,&c->lease,c->current,c->ctx)):
    c->mapEye?ActorMapEyeRead(&c->lease,c->now,&c->eye,1):
    TurretAnimationMapCurrent(cod1TurretAnimationReceipt))&&
-  ActorGoalBuffers(c->source,c->bytes,NULL,0,NULL,0)&&!ActorLookPrivate(c->source,c->bytes)&&!memcmp(c->source,c->copy,c->bytes)&&ActorGoalLease(&c->entity,&lease)&&!memcmp(&lease,&c->lease,sizeof(lease))&&(!c->poseRead||ActorPoseReadAllowed(cod1GenericActors+lease.actorIndex,c->now,c->poseRead));
+  ActorGoalBuffers(c->source,c->bytes,NULL,0,NULL,0)&&!ActorLookPrivate(c->source,c->bytes)&&!memcmp(c->source,c->copy,c->bytes)&&ActorLookAllocation(c,&lease)&&!memcmp(&lease,&c->lease,sizeof(lease))&&(!c->poseRead||ActorPoseReadAllowed(cod1GenericActors+lease.actorIndex,c->now,c->poseRead));
 }
 static int ActorLookFence(void*context){C1ALCall*c=context;return ActorLookScope(c)&&c->current(c->ctx)==1&&ActorLookScope(c);}
 /* The readonly unmounted sampler requires the real graph clock at this
@@ -145,7 +155,7 @@ static int ActorMapEyeTagOwned(const C1FActorTagCall*c,uint64_t*bind){
 static int ActorLookBeginScope(C1ALCall*c,const GscEntityRef*entity,int now,const void*source,size_t bytes,const void*copy,int(*current)(void*),void*ctx,C1ActorMapCommand*mapCommand,int eye){
  if(cod1ActorLookOperation.busy){cod1ActorLookOperation.cancelled=1;return 0;}
  if(!entity||!source||!bytes||!copy||!current||now!=level.time||cod1ActorLookOperation.serial==UINT64_MAX||!ActorGoalBuffers(source,bytes,NULL,0,NULL,0)||ActorLookPrivate(source,bytes))return 0;
- memset(c,0,sizeof(*c));c->mapCommand=mapCommand;c->entity=*entity;c->source=source;c->bytes=bytes;c->copy=copy;c->now=now;c->epoch=cod1EntityEpoch;c->current=current;c->ctx=ctx;if(!ActorGoalLease(&c->entity,&c->lease))return 0;
+ memset(c,0,sizeof(*c));c->mapCommand=mapCommand;c->entity=*entity;c->source=source;c->bytes=bytes;c->copy=copy;c->now=now;c->epoch=cod1EntityEpoch;c->current=current;c->ctx=ctx;if(!ActorLookAllocation(c,&c->lease))return 0;
  if(eye&&cod1GenericMapOwner.program){
   if(mapCommand||eye<1||eye>5||bytes!=(eye==1?sizeof(GscSpatialNativeRequest):
        eye==2?sizeof(GscActorLookRequest):sizeof(GscEntityRef))||

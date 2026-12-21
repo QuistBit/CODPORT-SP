@@ -89,12 +89,12 @@ static int ActorDObjSceneCleanup( void ) {
     if ( cod1ActorDObjSceneBusyEpoch == epoch ) cod1ActorDObjSceneBusyEpoch = 0;
     return status == COD1_DOBJ_OK;
 }
-static int ActorTopologyStageValid( const cod1ActorLease_t *lease, int busy ) {
+static int ActorHiddenTopology( const cod1ActorLease_t *lease, int busy, int death ) {
     const cod1ActorRecord_t *a;
     const gentity_t *e;
     if ( !ActorLeaseValid( lease ) || lease->kind != COD1_ACTOR_LEASE_ACTOR ) return 0;
     a = &cod1Actors[lease->actorIndex]; e = &g_entities[lease->entity.slot];
-    return a->alive && a->nativeDataInitialized && !a->initialized &&
+    return (death ? ActorDeathLifetime(a) : a->alive) && a->nativeDataInitialized && !a->initialized &&
         cod1ActorEngineSceneBusyEpoch != lease->entity.epoch &&
         !a->spatial.busy && a->dobj.busy == busy &&
         !e->client && !e->r.bmodel && !e->r.contents && !e->s.solid &&
@@ -102,12 +102,29 @@ static int ActorTopologyStageValid( const cod1ActorLease_t *lease, int busy ) {
         !( e->r.svFlags & ( SVF_CASTAI | SVF_BOT ) ) &&
         ( !e->r.linked || a->spatial.linked );
 }
+static int ActorTopologyStageValid( const cod1ActorLease_t *lease, int busy ) {
+    return ActorHiddenTopology(lease,busy,0);
+}
+/* Notes can move the registered gun between hands after a lethal hit.
+ * Bind the exemption to the synchronous attachment operation. General
+ * script fields and independent DObj operations still require a live owner. */
+typedef struct {cod1ActorLease_t owner;int tick;} C1DeathAttachment;
+static const C1DeathAttachment *cod1DeathAttachment;
+static int ActorDeathAttachmentValid(const cod1ActorLease_t*l,int busy){
+    const cod1ActorRecord_t*a;
+    if(!cod1DeathAttachment||!l||level.time!=cod1DeathAttachment->tick||
+       !cod1EntityReady||level.spawning||level.restarted||
+       memcmp(&cod1DeathAttachment->owner,l,sizeof(*l))||!ActorHiddenTopology(l,busy,1))return 0;
+    a=cod1Actors+l->actorIndex;
+    return a->spatial.linked&&g_entities[l->entity.slot].r.linked&&!a->motion.active&&!a->motion.busy&&
+        !a->turretMount.mounted&&a->scriptedController.entered&&a->scriptedController.actorSerial==l->serial;
+}
 /* R234 retail attachment wrappers have no nonsolid constructor restriction.
  * Runtime scope is only our current unpublished, lease-owned motion body;
  * ordinary model/DObj construction retains the old stricter gate. */
 static int ActorModelTopologyStageValid(const cod1ActorLease_t *lease,int busy) {
     const cod1ActorRecord_t *a;const gentity_t *e;int x,zmin,zmax,solid;
-    if(ActorTopologyStageValid(lease,busy))return 1;
+    if(ActorTopologyStageValid(lease,busy)||ActorDeathAttachmentValid(lease,busy))return 1;
     if(!ActorLeaseValid(lease)||lease->kind!=COD1_ACTOR_LEASE_ACTOR)return 0;
     a=cod1Actors+lease->actorIndex;e=g_entities+lease->entity.slot;
     if(!a->alive||!a->nativeDataInitialized||a->initialized||

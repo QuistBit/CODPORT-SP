@@ -91,7 +91,7 @@ STAGE = r"""
 #include "g_cod1_actor_state_consumer_core.h"
 typedef struct {
  uint64_t pathGraphReceipt,goalGraphReceipt;
- int pathPlanning;
+ int pathPlanning,alive;
  unsigned sentientIndex;
  struct {int criticalEnteredMs,timer28;} scriptedController;
  struct {int active,coverRoot;uint64_t receipt;} combat;
@@ -105,6 +105,12 @@ typedef struct {
 #define COD1_SENTIENT_CAPACITY 1
 static struct { int time; } level;
 static cod1ActorRecord_t cod1Actors[1];
+/* State dispatch fixture. The full lifetime and allocation tests run
+ * separately in run_campaign_death_lifetime_test.py. */
+static int ActorDeathLifetime(const cod1ActorRecord_t*a){
+ return !a->alive&&!a->turretMount.currentTop&&a->critical.stack[0]==6&&
+    a->critical.command_count==1&&a->critical.commands[0].operation==1&&a->critical.commands[0].state==6;
+}
 static struct {struct {unsigned node0040;} rawGoal;} cod1Sentients[1];
 static int ActorCoverBinding(const cod1ActorRecord_t*a){
  return !a->sentientIndex&&a->turretMount.claimedNode40&&cod1Sentients[0].rawGoal.node0040!=0;
@@ -316,7 +322,7 @@ static void validateStop(void){
  cod1ActorRecord_t src={0};
  R243StanceGameFrame f={0};
  int allowed,i,mask,bit;
- src.goalGraphReceipt=11;src.goal.assigned=1;src.goal.assignment=12;
+ src.alive=1;src.goalGraphReceipt=11;src.goal.assigned=1;src.goal.assignment=12;
  src.mapPath.goal=12;src.mapPath.source=1;src.mapPath.category=7;src.mapPath.frame=99;
  C1PFSetShort(src.defaults.pathWords,0x386,1);
  cod1Actors[0]=src;
@@ -431,6 +437,11 @@ static void validateStop(void){
    cod1Sentients[0].rawGoal.node0040=12;cover.turretMount.claimedNode40=1;
    assert(ActorMapCoverQueued(&cover)&&ActorMapSelectedPath(&cover));
    assert(ActorMapInterruptRow(&cover)==2);
+   mutated=cover;mutated.alive=0;assert(!ActorMapInterruptRow(&mutated));
+   mutated.critical.stack[0]=6;mutated.critical.commands[0].state=6;
+   assert(ActorMapInterruptRow(&mutated)==2);
+   mutated.turretMount.currentStack[0]=1;assert(ActorMapInterruptRow(&mutated)==1);
+   mutated.turretMount.currentStack[0]=6;assert(!ActorMapInterruptRow(&mutated));
    cover.critical.commands[0].state=2;assert(!ActorMapSelectedPath(&cover));
    cover.critical.command_count=0;cover.turretMount.currentStack[0]=1;
    cover.scriptedController.timer28=100;cover.defaults.allocation.cell0120=4;
@@ -506,7 +517,7 @@ def stop_guard():
     b0 = select.index("static int ActorLocomotionSelect(", a0)
     route = (ROOT / "src/game/gsc_host/g_cod1_actor_map_route.inc").read_text(encoding="utf-8")
     start = route.index("static int ActorMapCriticalLimit(")
-    end = route.index("int G_Cod1MapActorRoute(", start)
+    end = route.index("static int ActorMapDeathStep(", start)
     guards = GUARDS.replace("/* transition deadline */", route[start:end])
     step = (ROOT / "src/game/gsc_host/g_cod1_actor_path_step.inc").read_text(encoding="utf-8")
     override = step[step.index("static int ActorMapOverrideCurrent("):step.index("static int ActorMapMotionStep(")]

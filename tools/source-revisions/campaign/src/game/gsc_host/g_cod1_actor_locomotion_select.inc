@@ -125,8 +125,25 @@ static int ActorMapSelectedPath(const cod1ActorRecord_t*a){
 /* 66CB0 dispatches through the current stack, even with a POP pending.
  * Only the state-2 callback consults the queued top at +BC. */
 static int ActorMapInterruptRow(const cod1ActorRecord_t*a){
- if(!a->combat.active||!ActorMapOrdinaryStack(a))return 0;
+ /* 66CDF selects the ACTUAL top, including the last wait wake
+  * before the state dispatcher consumes a pending SET 6. */
+ if(!a->combat.active)return 0;
+ if(!a->alive){
+  int state=a->turretMount.currentStack[0];
+  return ActorDeathLifetime(a)&&(state==1||state==2)?state:0;
+ }
+ if(!ActorMapOrdinaryStack(a))return 0;
  return a->turretMount.currentStack[a->turretMount.currentTop];
+}
+/* Death remains a controller selection. A live combat actor cannot
+ * request the death MAIN and a dying actor cannot resume combat. */
+static int ActorMapDeathSource(const cod1ActorRecord_t*a){
+ return ActorDeathLifetime(a)&&a->turretMount.currentStack[0]==6&&
+   a->combat.active&&a->combat.receipt==a->goalGraphReceipt&&a->goalGraphReceipt&&
+   a->mapPath.frame&&a->mapPath.goal&&a->mapPath.goal==a->goal.assignment&&
+   a->mapPath.source==GSC_MAP_DEATH&&a->mapPath.category==4&&!a->mapPath.kind&&
+   a->defaults.allocation.cell0120==1&&
+   (a->scriptedController.timer28==400||a->scriptedController.timer28==401);
 }
 static int ActorMapRouteDomain(const C1ControllerOperation*o,const cod1ActorRecord_t*a){
  const GscActorControllerRequest*q=&o->q.step;
@@ -136,25 +153,26 @@ static int ActorMapRouteDomain(const C1ControllerOperation*o,const cod1ActorReco
   !o->map.queued.selection&&!o->replacing9&&o->before&&a->serial==l->serial&&
   GscMapOrdinarySource(q->locomotion_source)&&q->locomotion_source==a->mapPath.source&&
   q->frame_generation==a->mapPath.frame&&a->mapPath.goal==a->goal.assignment&&
-  (a->combat.active?ActorMapCombatShape(a):
+  (q->locomotion_source==GSC_MAP_DEATH?ActorMapDeathSource(a):
+   a->combat.active?ActorMapCombatShape(a):
    (!a->mapPath.kind&&a->mapPath.source<=3&&(a->mapPath.category==1||a->mapPath.category==7)))&&
   !memcmp(&a->goal,&o->before->goal,sizeof(a->goal))&&ActorMapRouteGoal(l,a)&&
-  ActorMapSelectedPath(a)&&
+  (q->locomotion_source==GSC_MAP_DEATH?!a->pathPlanning:ActorMapSelectedPath(a))&&
   !a->motion.busy&&!a->motion.model&&!a->motion.active&&!a->stationaryGoal&&
   m->entered&&!m->invalid&&m->actorSerial==l->serial&&!m->force250&&m->selectionSerial&&
   m->lastSelectionFrame&&m->lastSelectionFrame<=q->frame_generation&&
   ((m->currentSource==4&&m->resumed4)||
     (!m->resumed4&&GscMapOrdinarySource(m->currentSource)))&&
-  ActorMapOrdinaryStack(a)&&!cod1NormalRecords[l->actorIndex]&&
+  (q->locomotion_source==GSC_MAP_DEATH||ActorMapOrdinaryStack(a))&&!cod1NormalRecords[l->actorIndex]&&
   a->scriptedAux.record==FRESH_AUX_EMPTY&&a->scriptedAux.link==FRESH_LINK_UNATTACHED;
 }
 /* Shared canonical native MAIN source and actual state queue. The selected
  * ordinary domain admits a single critical section over base 4 or 2. */
 static int ActorLocomotionSourceCurrent(const cod1ActorRecord_t*a,uint64_t serial){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
- return a->alive&&a->dataInitialized&&a->nativeDataInitialized&&m->entered&&!m->invalid&&
+ return a->dataInitialized&&a->nativeDataInitialized&&m->entered&&!m->invalid&&
   m->actorSerial==serial&&!a->turretMount.mounted&&!a->motion.busy&&
-  (a->combat.active?ActorMapOrdinaryStack(a):
+  (!a->alive?ActorMapDeathSource(a):a->combat.active?ActorMapOrdinaryStack(a):
    (a->turretMount.currentStack[0]==4&&(a->turretMount.currentTop==0||
     (a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==8))))&&
   a->scriptedAux.link==FRESH_LINK_UNATTACHED;
@@ -224,7 +242,7 @@ static int ActorLocomotionSelect(const GscActorControllerRequest*input,GscActorC
       !(o->map.bank.program&&m->resumed4&&m->lastSelectionFrame==input->frame_generation))||m->revision>=UINT64_MAX-2)goto done;
  ActorControllerActualRead(a,&actual);queue=ActorStateQueueKernel(a);
  cb.context=a;cb.invoke=ActorLocomotionState;
- if(!Cod1ActorStateConsume(&actual,&queue,o->now,&cb)||actual.stack[0]!=(a->combat.active?(a->turretMount.currentStack[0]==1?1:2):4)||
+ if(!Cod1ActorStateConsume(&actual,&queue,o->now,&cb)||actual.stack[0]!=(input->locomotion_source==GSC_MAP_DEATH?6:a->combat.active?(a->turretMount.currentStack[0]==1?1:2):4)||
     (actual.top!=0&&(actual.top!=1||actual.stack[1]!=8)))goto done;
  ActorControllerActualCommit(a,&actual);ActorStateQueueCommit(a,&queue);critical=actual.top==1;
  source=input->locomotion_source;
