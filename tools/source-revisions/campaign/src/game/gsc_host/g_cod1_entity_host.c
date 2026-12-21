@@ -234,6 +234,9 @@ static int ActorEngineSceneCleanup( void ) {
 void G_Cod1EntityMapBegin( void ) {
     if(!BodyMapClose()){G_Error("body model still owned at map boundary");return;}
     G_Cod1GscCampaignRetire47();
+    /* Retire the map graph before freeing its vehicle owners. At a map
+     * boundary there is no next actor frame to rebase a seat animation. */
+    EntityLinksReset();
     if(!G_Cod1TurretFactoryMapCleanup()||!G_Cod1VehicleMapCleanup()){G_Error("vehicle cleanup refused at map boundary");return;}
     MoveDeltaBankReset();
     G_Cod1PlayerLifetimeMapReset();
@@ -243,7 +246,7 @@ void G_Cod1EntityMapBegin( void ) {
     int cleaned = ActorEngineSceneCleanup();
     if ( cod1EntityEpoch != previousEpoch || cod1EntityActive != previousActive ) return;
     if ( !cleaned ) { G_Error( "R146: native entity scene cleanup failed before map begin" ); return; }
-    EntityLinksReset();ModelPartReset();
+    ModelPartReset();
     memset(scriptModelThreads,0,sizeof(scriptModelThreads));
     memset(scriptPlaying,0,sizeof(scriptPlaying));
     ActorPoolReset();
@@ -277,6 +280,9 @@ void G_Cod1EntityMapReady( void ) {
 void G_Cod1EntityMapEnd( void ) {
     if(!BodyMapClose()){G_Error("body model still owned at map boundary");return;}
     G_Cod1GscCampaignRetire47();
+    /* Retire the map graph before freeing its vehicle owners. At a map
+     * boundary there is no next actor frame to rebase a seat animation. */
+    EntityLinksReset();
     if(!G_Cod1TurretFactoryMapCleanup()||!G_Cod1VehicleMapCleanup()){G_Error("vehicle cleanup refused at map boundary");return;}
     MoveDeltaBankReset();
     G_Cod1PlayerLifetimeMapReset();
@@ -287,7 +293,7 @@ void G_Cod1EntityMapEnd( void ) {
     if ( cod1EntityEpoch != previousEpoch || cod1EntityActive != previousActive ) return;
     if ( !cleaned ) { G_Error( "R146: native entity scene cleanup failed before map end" ); return; }
     G_Cod1NodeRegistryClear();
-    EntityLinksReset();ModelPartReset();
+    ModelPartReset();
     memset(scriptModelThreads,0,sizeof(scriptModelThreads));
     memset(scriptPlaying,0,sizeof(scriptPlaying));
     ActorPoolReset();
