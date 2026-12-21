@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0702](../optimization/native-game-runtime/evidence/iteration-0700/README.md)** Сверить canShootEnemyFrom с оригинальным запросом по модели и восстановить действие игрока при наведении на союзника с учётом исходных обработчиков GSC.
+
 **[E0701](../optimization/native-game-runtime/evidence/iteration-0699/README.md)** Проверить владение целью после последней отметки сценарной анимации. Сохранить реакцию обоих часовых на исходный сценарий и проверить дальнейший путь к маяку.
 
 **[E0700](../optimization/native-game-runtime/evidence/iteration-0698/README.md)** Разделить поколения движений и мимики на одном дереве. Повторить подход к вещмешку, сверить штатную передачу дерева тела после возврата death MAIN.
