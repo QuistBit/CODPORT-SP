@@ -89,11 +89,17 @@ STAGE = r"""
 #include "cod1_actor_path_stance14.h"
 #include "cod1_gsc/gsc_map_ordinary_source.h"
 #include "g_cod1_actor_state_consumer_core.h"
+enum { GSC_ACTOR_ANIMATION_SET=2,GSC_ACTOR_ANIMATION_CLEAR=1,GSC_ACTOR_INTERRUPT_POINT=15,GSC_ACTOR_ANIMATION_ORIENT_MODE=8 };
+typedef struct { unsigned method,scalar_bits[3];char notify[64]; } GscActorAnimationRequest;
+typedef struct {
+ int criticalEnteredMs,timer28,entered,invalid,currentSource,nativeClass268;
+ uint64_t lastSelectionFrame,selectionSerial;
+} cod1ActorScriptedController_t;
 typedef struct {
  uint64_t pathGraphReceipt,goalGraphReceipt;
  int pathPlanning,alive;
  unsigned sentientIndex;
- struct {int criticalEnteredMs,timer28;} scriptedController;
+ cod1ActorScriptedController_t scriptedController;
  struct {int active,coverRoot;uint64_t receipt;} combat;
  struct {int currentTop,currentStack[6],claimedNode40;} turretMount;
  cod1ActorCriticalState_t critical;
@@ -384,6 +390,20 @@ static void validateStop(void){
  }
  change=0;
  puts("PASS exposed combat stance=24 stale=16");
+ {
+  cod1ActorRecord_t*owner=cod1Actors;
+  *owner=src;owner->alive=0;owner->critical.stack[0]=6;
+  owner->critical.command_count=1;owner->critical.commands[0].operation=1;
+  owner->critical.commands[0].state=6;
+  owner->scriptedController.entered=1;owner->scriptedController.selectionSerial=13;
+  owner->scriptedController.lastSelectionFrame=owner->mapPath.frame;
+  owner->scriptedController.currentSource=owner->mapPath.source;
+  owner->scriptedController.nativeClass268=owner->mapPath.kind;
+  assert(StancePathMask(&f)==7&&!local);
+  ++owner->scriptedController.lastSelectionFrame;
+  assert(!StanceRouteCurrent(owner)&&StancePathMask(&f)<0);
+  *owner=src;
+ }
  src.mapPath.source=1;src.mapPath.category=7;src.defaults.allocation.cell0120=4;
  assert(!ActorMapSelectedPath(&src));
  {
@@ -511,7 +531,10 @@ def stop_guard():
     stance = (host / "g_cod1_r243_stance.inc").read_text(encoding="utf-8")
     a = select.index("static int ActorMapStopShape(")
     b = select.index("static int ActorMapRouteDomain(", a)
-    c = stance.index("static int StancePathMask(")
+    placed = (host / "g_cod1_actor_placed_init.inc").read_text(encoding="utf-8")
+    first = placed.index("static int ActorMapPendingCommand(")
+    pending = placed[first:placed.index("\n}", first) + 2] + "\n"
+    c = stance.index("static int StanceRouteCurrent(")
     d = stance.index("static int r243_stance_game_query(", c)
     a0 = select.index("static int ActorLocomotionState(")
     b0 = select.index("static int ActorLocomotionSelect(", a0)
@@ -521,7 +544,7 @@ def stop_guard():
     guards = GUARDS.replace("/* transition deadline */", route[start:end])
     step = (ROOT / "src/game/gsc_host/g_cod1_actor_path_step.inc").read_text(encoding="utf-8")
     override = step[step.index("static int ActorMapOverrideCurrent("):step.index("static int ActorMapMotionStep(")]
-    return STAGE + select[a:b] + select[a0:b0] + stance[c:d] + guards.replace("/* stop override */", override)
+    return STAGE + select[a:b] + select[a0:b0] + pending + stance[c:d] + guards.replace("/* stop override */", override)
 
 
 def main():
