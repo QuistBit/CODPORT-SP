@@ -100,7 +100,8 @@ static int console_statement(GscRuntime *r,int kind,const Value *args,int argc,i
             int32_t integer;
             if(!scalar_get_integer(r,&args[n],line,&integer))return 0;
             Cod1ModelIntText(integer,event.text);event.length=strlen(event.text);
-        } else if((r->program->carbine_items_selected&&args[n].kind==V_NUMBER&&!args[n].integer)||
+        } else if(((r->program->r232_source_float_selected||r->program->carbine_items_selected)&&
+                   args[n].kind==V_NUMBER&&!args[n].integer)||
                   (r->vector_arithmetic_enabled&&r->program->r232_source_float_selected&&args[n].kind==V_VECTOR)) {
             GscStringCastValue value={0};GscStringCastResult text;
             if(args[n].kind==V_VECTOR) {
@@ -116,7 +117,8 @@ static int console_statement(GscRuntime *r,int kind,const Value *args,int argc,i
         } else {
             /* Native DebugString 469f80 raw2 fallback at46a056 jumps to
              * SL_ConvertToString45ccc0: copy the token, without localization. */
-            if(args[n].kind!=V_STRING&&!(r->program->carbine_items_selected&&r->objectives_enabled&&args[n].kind==V_LOCALIZED_STRING))
+            if(args[n].kind!=V_STRING&&!(r->objectives_enabled&&args[n].kind==V_LOCALIZED_STRING&&
+               (r->program->r232_source_float_selected||r->program->carbine_items_selected)))
                 return rfail(r,line,"console display getter does not support this argument type");
             end=memchr(args[n].str,0,sizeof(args[n].str));
             if(!end)return rfail(r,line,"unterminated console display string");

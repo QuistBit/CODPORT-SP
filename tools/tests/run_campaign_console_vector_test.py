@@ -90,7 +90,26 @@ int main(void){
  for(i=0;i<3;i++)a[1].vector[i]=FLT_MAX;
  assert(!issue(GSC_CONSOLE_PRINTLN,a,2)&&sinks==1);
  a[1].kind=V_ENTITY;assert(!issue(GSC_CONSOLE_PRINTLN,a,2)&&sinks==1);
- puts("PASS console vector text, ordering, gates, rounding, rejections and newline");
+ /* A campaign without the training weapon set prints health fractions
+  * and raw localized save descriptions using the same display types. */
+ p.carbine_items_selected=0;
+ a[0].kind=V_STRING;strcpy(a[0].str,"fraction ");
+ a[1].kind=V_NUMBER;a[1].integer=0;a[1].number=.625f;
+ a[2].kind=V_LOCALIZED_STRING;strcpy(a[2].str,"SAVE_DESCRIPTION");
+ assert(!issue(GSC_CONSOLE_PRINTLN,a,3)&&sinks==2);
+ r.objectives_enabled=1;
+ assert(issue(GSC_CONSOLE_PRINTLN,a,3)&&entry==1&&sinks==4&&
+        !strcmp(events[1].text,"0.625")&&!strcmp(events[2].text,"SAVE_DESCRIPTION")&&
+        events[3].phase==GSC_CONSOLE_NEWLINE);
+ p.r232_source_float_selected=0;
+ assert(!issue(GSC_CONSOLE_PRINTLN,a,3)&&sinks==1);
+ assert(!issue(GSC_CONSOLE_PRINT,a+2,1)&&!sinks);
+ p.carbine_items_selected=1;
+ assert(issue(GSC_CONSOLE_PRINT,a,3)&&sinks==3);
+ p.carbine_items_selected=0;p.r232_source_float_selected=1;
+ { unsigned bits=0x7f800000u;memcpy(&a[1].number,&bits,4); }
+ assert(!issue(GSC_CONSOLE_PRINTLN,a,3)&&sinks==1);
+ puts("PASS console vector, float, localized display, ordering, gates, rounding, rejections and newline");
  return 0;
 }
 """
