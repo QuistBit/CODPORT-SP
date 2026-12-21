@@ -3,7 +3,7 @@
 #include "bg_cod1_actor_cover14.h"
 typedef struct {
  uint64_t owner;
- int globalUntil,rejected[3];
+ int globalUntil,rejected[3],penaltyUntil[3];
  unsigned short overlaps;
  unsigned char team,valid;
 } Cod1CoverEntry;
@@ -28,6 +28,7 @@ static Cod1CoverEntry Cod1CoverRead(uint64_t receipt,unsigned index,const unsign
  if(!C1NQU32(r)){
   row.globalUntil=(int32_t)C1NQU32(r+4);
   row.rejected[1]=(int32_t)C1NQU32(r+8);row.rejected[2]=(int32_t)C1NQU32(r+12);
+  row.penaltyUntil[1]=(int32_t)C1NQU32(r+0x14);row.penaltyUntil[2]=(int32_t)C1NQU32(r+0x18);
   row.overlaps=C1NQU16(r+0x22);row.valid=1;
  }
  return row;
@@ -133,6 +134,19 @@ C1AC14Node G_Cod1CoverOwned(uint64_t receipt,int team,int now,uint64_t serial,un
  }
  return n;
 }
+/* GAME 591F0 marks an occupied Axis position after an opposing shot.
+ * The score loses the bonus only until the deadline. The claim and both
+ * availability clocks have separate lifetimes. */
+int G_Cod1CoverUnderFire(uint64_t receipt,int now,uint64_t serial,unsigned slot){
+ Cod1CoverChange c={0};
+ Cod1CoverEntry*row;
+ if(!serial||!slot||now>INT_MAX-5000||!Cod1CoverGraph(receipt,1,now))return 0;
+ c.g=cod1GraphStaged;c.receipt=receipt;
+ row=Cod1CoverEdit(&c,slot-1);
+ if(!row||row->team!=1||row->owner!=serial||row->overlaps||row->globalUntil!=INT_MAX)return 0;
+ row->penaltyUntil[1]=now+5000;
+ return Cod1CoverCommit(&c,1,now);
+}
 static int Cod1SearchNodes(uint64_t receipt,int team,int now,uint64_t serial,const float*goal,float radius,
  const C1AC14Score*input,int reacquire,C1AC14List*out){
  C1AC14Hit hits[C1AC14_HITS];
@@ -152,8 +166,11 @@ static int Cod1SearchNodes(uint64_t receipt,int team,int now,uint64_t serial,con
   const unsigned index=rows[i].node;
   const unsigned char*p=g->records+116*index;
   Cod1CoverRow(p,index,&hits[i].node);
-  hits[i].available=Cod1CoverFree(receipt,index,p,team,now,serial);
-  hits[i].penalty=(int32_t)C1NQU32(p+0x10+4*team)>now;
+  {
+   Cod1CoverEntry entry=Cod1CoverRead(receipt,index,p);
+   hits[i].available=Cod1CoverOpen(&entry,team,now,serial);
+   hits[i].penalty=entry.penaltyUntil[team]>now;
+  }
  }
  if(!C1AC14RankNodes(&s,hits,count,reacquire,&result)||!Cod1CoverGraph(receipt,team,now)||g!=cod1GraphStaged)return 0;
  *out=result;

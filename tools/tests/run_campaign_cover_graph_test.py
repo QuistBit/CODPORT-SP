@@ -148,6 +148,11 @@ static void claims(void){
  assert(CHANGE(a,0,n));
  assert(G_Cod1CoverOwned(42,1,550,a,1).kind==6&&!G_Cod1CoverOwned(42,1,550,b,1).kind);
  assert(OPEN(1,a,0)&&!OPEN(1,b,0)&&!OPEN(2,b,0)&&!OPEN(1,a,1));
+ assert(!G_Cod1CoverUnderFire(42,550,b,1)&&!G_Cod1CoverUnderFire(42,551,a,1));
+ assert(!G_Cod1CoverUnderFire(42,550,a,0)&&!G_Cod1CoverUnderFire(42,550,a,2));
+ assert(G_Cod1CoverUnderFire(42,550,a,1));
+ assert(cod1Cover.rows[0].penaltyUntil[1]==5550&&!cod1Cover.rows[0].penaltyUntil[2]);
+ assert(OPEN(1,a,0)&&!OPEN(1,b,0)&&cod1Cover.rows[0].globalUntil==INT_MAX);
  assert(CHANGE(a,1,n)&&cod1Cover.rows[1].overlaps==1);
  assert(CHANGE(b,0,n+3)&&cod1Cover.rows[1].overlaps==2);
  memcpy(before,&cod1Cover,sizeof(before));
@@ -155,6 +160,7 @@ static void claims(void){
  calls=0;stale=2;assert(!CHANGE(a,1,n+4));stale=0;
  assert(!memcmp(before,&cod1Cover,sizeof(before)));
  assert(CHANGE(a,1,n+4)&&cod1Cover.rows[1].overlaps==1);
+ assert(!G_Cod1CoverUnderFire(42,550,a,1)&&cod1Cover.rows[0].penaltyUntil[1]==5550);
  assert(OPEN(1,a,2)&&!OPEN(1,b,2)&&!OPEN(1,a,1)&&!OPEN(1,b,1));
  assert(CHANGE(b,4,NULL)&&!cod1Cover.rows[1].overlaps&&OPEN(1,b,1));
  assert(!OPEN(1,a,1)&&!OPEN(2,b,0)&&OPEN(1,a,0));

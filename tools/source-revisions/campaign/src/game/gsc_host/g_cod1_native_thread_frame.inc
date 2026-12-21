@@ -91,9 +91,15 @@ static int GscVehicleSessionAdvance(int now,int*advanced,int (*expired)(void),ch
   decision=C1NativeThreadFrameDecision(s.origin_host_ms,s.last_host_ms,s.logical_ms,view.host_now_ms,view.frame_open,now);
   if(decision==C1_NATIVE_FRAME_REFUSE)return GscTestNativeFrameError(error,cap,"vehicle physical/logical frame clocks differ");
   if(decision==C1_NATIVE_FRAME_SAME){*advanced=0;return 1;}
-  if(!gsc_session_r237_frame_begin(c.session,c.id,now,&c.generation,error,cap)||!GscVehicleSessionCurrent(&c)||
-     !GscVehicleFrames(now,GscVehicleSessionCurrent,&c,GscVehicleSessionNote,&c)||
-     !GscTurretFactoryFrames(now,GscVehicleSessionCurrent,&c))return GscTestNativeFrameError(error,cap,"vehicle firstthink/frame/world boundary refused");
+  if(!gsc_session_r237_frame_begin(c.session,c.id,now,&c.generation,error,cap)){
+   if(error&&cap&&*error)return 0;
+   return GscTestNativeFrameError(error,cap,"Session refused native frame begin");
+  }
+  if(!GscVehicleSessionCurrent(&c))return GscTestNativeFrameError(error,cap,"Session changed after native frame begin");
+  if(!GscVehicleFrames(now,GscVehicleSessionCurrent,&c,GscVehicleSessionNote,&c))
+   return GscTestNativeFrameError(error,cap,"vehicle frame or firstthink refused");
+  if(!GscTurretFactoryFrames(now,GscVehicleSessionCurrent,&c))
+   return GscTestNativeFrameError(error,cap,"turret factory frame refused");
  }
  result=GscMapClockAdvance(&c,expired,error,cap);
  if(!result)return 0; /* Preserve the clock or VM diagnostic. */

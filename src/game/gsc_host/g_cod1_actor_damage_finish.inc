@@ -1,5 +1,4 @@
-/* Script call with WORLD as the sole source. The outer command
- * fence already proves the current VM and the synchronous GAME call.
+/* Damage handlers join a script WORLD source or an actual player lease.
  * No scheduler entry, notification, resource acquisition or clock advance. */
 static int ActorDamageExitNineReady(const cod1ActorLease_t *lease,uint64_t runtime){
     unsigned i=lease->actorIndex;
@@ -19,13 +18,16 @@ static int ActorDamageExitNineReady(const cod1ActorLease_t *lease,uint64_t runti
 /* 4E0F0 exits above base before rebuilding the prospective queue. Check
  * all exits before any release. The other callbacks need their own owners. */
 static int ActorDamageProjection(cod1ActorRecord_t *a,uint64_t runtime,int killed,
-    cod1ActorCriticalState_t *after){
+    const cod1ActorLease_t *source,cod1ActorCriticalState_t *after){
     cod1ActorLease_t lease;
     const cod1ActorTurretMount_t *m=&a->turretMount;
     const cod1SentientRecord_t *s=cod1Sentients+a->sentientIndex;
     int i,seenNine=0,active=m->currentStack[m->currentTop];
     cod1ActorCriticalState_t before;
-    if(!runtime||!DamageSourceWorldCurrent(a->owner.epoch)||
+    if(!runtime||(!source&&!DamageSourceWorldCurrent(a->owner.epoch))||
+       (source&&(source->kind!=COD1_ACTOR_LEASE_PLAYER||source->entity.slot||
+        source->entity.epoch!=a->owner.epoch||source->sentientIndex>=C1PER14_SLOTS||
+        !ActorLeaseValid(source)))||
        cod1ControllerOperation.busy||cod1GenericOperation.busy||cod1NormalOperation.busy||
        cod1NormalUpdate.busy||actorStop.busy||cod1FaceFrameOperation||
        !ActorCriticalCapture(&a->owner,&lease)||cod1Actors+lease.actorIndex!=a)return SD_INVALID;
@@ -42,11 +44,19 @@ static int ActorDamageProjection(cod1ActorRecord_t *a,uint64_t runtime,int kille
             }
         }
     }else{
-        /* 591F0 needs the real node deadline when the actor has a claim.
-         * 6D1C0 returns immediately for a source without a Sentient.
-         * The other nine callbacks are 5C750 (return with no writes). */
-        if(active==1&&s->defaults.team==COD1_ACTOR_TEAM_AXIS&&s->rawGoal.node0040)return SD_INVALID;
-        if(cod1SentientByEntity[ENTITYNUM_WORLD])return SD_INVALID;
+        /* GAME 591F0 penalizes an occupied Axis position only when
+         * the source is on another team. 6D1C0 needs the linked gun. */
+        if(active==1&&s->defaults.team==COD1_ACTOR_TEAM_AXIS&&s->rawGoal.node0040){
+            C1AC14Node n;
+            if(!source||level.time>INT_MAX-5000||!ActorClaimRead(&lease,level.time,&n))return SD_INVALID;
+        }
+        if(!source&&cod1SentientByEntity[ENTITYNUM_WORLD])return SD_INVALID;
+        if(source){
+            const Cod1ObservationTarget*target=&a->observationTargets[source->sentientIndex];
+            if(active==3&&m->mounted)return SD_INVALID;
+            if(target->serial&&(target->serial!=source->serial||
+               !ActorRefEqual(&target->owner,&source->entity)))return SD_INVALID;
+        }
     }
     before=ActorStateQueueKernel(a);
     /* Project the base queue only after every intervening exit was
@@ -55,24 +65,30 @@ static int ActorDamageProjection(cod1ActorRecord_t *a,uint64_t runtime,int kille
 }
 static int ActorDamageAdmitted(cod1ActorRecord_t *a,uint64_t runtime,const C1ScriptDamage *p){
     cod1ActorCriticalState_t projected;
-    return (p->hasDirection==0||p->hasDirection==1)&&ActorDamageProjection(a,runtime,p->after<=0,&projected)!=SD_INVALID;
+    return (p->hasDirection==0||p->hasDirection==1)&&ActorDamageProjection(a,runtime,p->after<=0,NULL,&projected)!=SD_INVALID;
 }
-int G_Cod1ActorDamageComplete(GscEntityRef ref,uint64_t serial,uint64_t runtime,
-    const float *point,const C1ScriptDamage *p,int killed){
+static void ActorDamageAttacker(cod1ActorRecord_t*a,const cod1ActorLease_t*source){
+    a->damageWorldEpoch=source?0:a->owner.epoch;
+    memset(&a->damageAttacker,0,sizeof(a->damageAttacker));
+    if(source){a->damageAttacker.serial=source->serial;a->damageAttacker.owner=source->entity;}
+}
+static int ActorDamageFinish(GscEntityRef ref,uint64_t serial,uint64_t runtime,
+    const float *point,const C1ScriptDamage *p,int killed,
+    const cod1ActorLease_t *source,unsigned location){
     cod1ActorRecord_t *a;
     cod1ActorCriticalState_t after;
     cod1ActorTurretMount_t *m;
     int result;
-    if(!serial||!point||!p||(p->hasDirection!=0&&p->hasDirection!=1)||p->take<=0||(killed!=0&&killed!=1)||
+    if(location>=C1_DAMAGE_LOCATION_COUNT||!serial||!point||!p||(p->hasDirection!=0&&p->hasDirection!=1)||p->take<=0||(killed!=0&&killed!=1)||
        !G_Cod1DamageTableCurrent(ref.epoch)||!(a=ActorDamageRecord(ref,serial))||
        (g_entities[ref.slot].health<=0)!=killed)return 0;
     /* A notification can change both stacks. Never use the pre-hit plan
      * for the commit. The following phase has no external callbacks. */
-    result=ActorDamageProjection(a,runtime,killed,&after);
+    result=ActorDamageProjection(a,runtime,killed,source,&after);
     if(result==SD_INVALID)return 0;
     m=&a->turretMount;
     if(killed){
-        a->damageWorldEpoch=ref.epoch; /* 18BEF precedes the state 6 test. */
+        ActorDamageAttacker(a,source); /* 18BEF precedes the state 6 test. */
         if(m->currentStack[m->currentTop]==6)return 1;
     }else if(p->hasDirection){
         memcpy(a->damagePoint168,point,sizeof(a->damagePoint168));
@@ -83,11 +99,21 @@ int G_Cod1ActorDamageComplete(GscEntityRef ref,uint64_t serial,uint64_t runtime,
         memset(a->damagePoint168,0,sizeof(a->damagePoint168));
         memset(a->damageDirection228,0,sizeof(a->damageDirection228));
     }
-    if(!ActorDamageRecordFields(&ref,p->hasDirection?p->direction:NULL,p->take,killed,1))return 0;
-    a->damageLocation230=C1_DAMAGE_SCRIPT_LOCATION+1;
+    if(!ActorDamageRecordFields(&ref,p->hasDirection?p->direction:NULL,p->take,killed,!source))return 0;
+    a->damageLocation230=location+1;
     if(!killed){
-        /* All admitted callbacks above have no effect for this source. */
-        a->damageWorldEpoch=ref.epoch;
+        if(source){
+            unsigned j=source->sentientIndex;
+            cod1SentientRecord_t*s=cod1Sentients+a->sentientIndex;
+            if(m->currentStack[m->currentTop]==1&&s->defaults.team==COD1_ACTOR_TEAM_AXIS&&
+               cod1Sentients[j].defaults.team!=COD1_ACTOR_TEAM_AXIS&&s->rawGoal.node0040&&
+               !G_Cod1CoverUnderFire(s->claimGraph,level.time,a->serial,s->rawGoal.node0040))return 0;
+            /* 4E90C..4E932 stamps only the attacker's +14 row clock. */
+            a->observationTargets[j].owner=source->entity;
+            a->observationTargets[j].serial=source->serial;
+            a->observations.row[j].word[0x14/4]=(uint32_t)level.time;
+        }
+        ActorDamageAttacker(a,source);
         if(result==SD_PENDING)ActorStateQueueCommit(a,&after);
         return 1;
     }
@@ -101,8 +127,12 @@ int G_Cod1ActorDamageComplete(GscEntityRef ref,uint64_t serial,uint64_t runtime,
      * enter 6 immediately. Keep the actual base until the normal drain. */
     a->defaults.lifeWords[(0x2a4-0x26c)/4]=0;
     a->alive=0;
-    a->damageWorldEpoch=ref.epoch;
+    ActorDamageAttacker(a,source);
     g_entities[ref.slot].targetname=NULL;
     ActorNativeStaticInvalidateSource(&ref);
     return 1;
+}
+int G_Cod1ActorDamageComplete(GscEntityRef ref,uint64_t serial,uint64_t runtime,
+    const float *point,const C1ScriptDamage *p,int killed){
+    return ActorDamageFinish(ref,serial,runtime,point,p,killed,NULL,C1_DAMAGE_SCRIPT_LOCATION);
 }

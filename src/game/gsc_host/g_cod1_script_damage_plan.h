@@ -33,13 +33,52 @@ static int SDNormalize(float v[3]){
     for(i=0;i<3;i++)v[i]=(float)((double)v[i]*factor);
     return 1;
 }
+/* Common 18800 and 4E7F0 integer commit plan. Caller has validated the
+ * receiver, stack, coefficient and direction independently. */
+static int SDTake(int kind,int32_t health,int allowDeath,float coefficient,
+                  const cod1ActorCriticalState_t *q,C1ScriptDamage p,C1ScriptDamage *out){
+    int i;double scaled;
+    scaled=kind==SD_ACTOR?(double)p.amount*coefficient:(double)p.amount;
+    if(scaled< -2147483648.0||scaled>=2147483648.0)return 0;
+    p.take=scaled<1?1:(int32_t)scaled;
+    if(kind==SD_ACTOR&&p.take>=health&&!allowDeath){
+        for(i=0;i<=q->top;i++)if(q->stack[i]==9||q->stack[i]==11){
+            /* A nonpositive protected receiver needs signed delivery,
+             * outside the admitted positive event transport. */
+            if(health<=0)return 0;
+            p.prevented=1;p.take=health-1;break;
+        }
+    }
+    if(health<INT32_MIN+p.take)return 0;
+    p.after=health-p.take;
+    *out=p;
+    return 1;
+}
+/* 48BD0 passes a shot vector directly. Normalize once in 18800. The
+ * helmet substitution is driven by the entity state at +10. */
+static int SDBulletPlan(int32_t amount,const float vector[3],unsigned flags,unsigned location,
+                        const float *table,unsigned count,int32_t health,int allowDeath,
+                        const cod1ActorCriticalState_t*q,C1ScriptDamage*out,unsigned*resolved){
+    C1ScriptDamage p={0};
+    int i;
+    if(!vector||!table||!out||!resolved||amount<=0||health<=0||!SDQueueValid(q))return 0;
+    if(location==1&&(flags&0x2000u))location=2;
+    if(location>=count||!isfinite(table[location])||table[location]<0)return 0;
+    p.amount=amount;
+    for(i=0;i<3;i++)p.request[i]=p.direction[i]=vector[i];
+    if(SDNormalize(p.direction)!=1)return 0;
+    p.hasDirection=1;
+    if(!SDTake(SD_ACTOR,health,allowDeath,table[location],q,p,out))return 0;
+    *resolved=location;
+    return 1;
+}
 /* Prequalified, damageable receivers without protection. Client origin is
  * the player state origin. Pass the original source point, never a direction. */
 static int SDPlan(int kind,float amount,const float origin[3],const float point[3],
                   int32_t health,int allowDeath,float coefficient,
                   const cod1ActorCriticalState_t *q,C1ScriptDamage *out){
     C1ScriptDamage p={0};
-    int i;double scaled;
+    int i;
     if(!origin||!point||!out||kind<SD_ACTOR||kind>SD_ENTITY||(health<=0&&kind!=SD_ACTOR)||
        !isfinite(amount)||amount< -2147483648.0||amount>=2147483648.0)return 0;
     if(kind==SD_ACTOR){
@@ -57,21 +96,7 @@ static int SDPlan(int kind,float amount,const float origin[3],const float point[
         for(i=0;i<3;i++)p.direction[i]=p.request[i];
         if(SDNormalize(p.direction)!=1)return 0;
     }
-    scaled=kind==SD_ACTOR?(double)p.amount*coefficient:(double)p.amount;
-    if(scaled< -2147483648.0||scaled>=2147483648.0)return 0;
-    p.take=scaled<1?1:(int32_t)scaled;
-    if(kind==SD_ACTOR&&p.take>=health&&!allowDeath){
-        for(i=0;i<=q->top;i++)if(q->stack[i]==9||q->stack[i]==11){
-            /* A nonpositive protected receiver needs signed delivery,
-             * outside the admitted positive event transport. */
-            if(health<=0)return 0;
-            p.prevented=1;p.take=health-1;break;
-        }
-    }
-    if(health<INT32_MIN+p.take)return 0;
-    p.after=health-p.take;
-    *out=p;
-    return 1;
+    return SDTake(kind,health,allowDeath,coefficient,q,p,out);
 }
 /* After the damage notification the receiver and health MUST be read
  * again. The lethal floor is applied only then, before death notification. */

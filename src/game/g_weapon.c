@@ -42,6 +42,10 @@ If you have questions concerning this license or the applicable additional terms
 #include "bg_cod1_impact.h"
 #if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
 #include "g_cod1_entity_host.h"
+#ifdef COD1_LOCATION_TRACE_H
+#include "gsc_host/g_cod1_actor_bullet.h"
+#define COD1_PLAYER_LOCATION_SHOTS 1
+#endif
 #endif
 
 static float s_quadFactor;
@@ -852,12 +856,68 @@ void Bullet_Fire( gentity_t *ent, float spread, int damage ) {
 	vec3_t end;
 
 	Bullet_Endpos( ent, spread, &end );
-	/* PATCH62: base damage is metadata; armor, hit locations and falloff still
-     * use the existing RTCW damage backend. */
+	/* The typed player trace applies the Actor location coefficient after contact. */
     if(ent->client && CW_Active(&ent->client->ps))damage=(int)CW_Number(CW_PSDef(&ent->client->ps),"damage");
     Bullet_Fire_Extended( ent, ent, muzzleTrace, end, spread, damage, 0 );
 }
 
+
+#ifdef COD1_PLAYER_LOCATION_SHOTS
+/* 48BD0 takes its direction from the fire parameters and uses the spread
+ * endpoint for the ray. A penetrating rifle keeps both for the next trace. */
+static int G_Cod1PlayerLocationShot(gentity_t*attacker,const vec3_t start,const vec3_t end,
+                                   int rifle,int*damage,vec3_t segment,trace_t*terminal){
+    static const unsigned char priority[2][COD1_LOCATION_PRIORITIES]={
+        {1,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,0,0},
+        {1,9,9,9,8,7,6,6,6,6,5,5,4,4,4,4,3,3,0,0}};
+    cod1LocationTraceRequest_t q={0};
+    cod1LocationTraceResult_t hit;
+    GscEntityRef player;
+    vec3_t direction;
+    int depth,now=level.time,weapon=attacker->client->ps.weapon;
+    if(!G_Cod1EntityCapture(attacker,&player))return -1;
+    q.version=COD1_LOCATION_TRACE_VERSION;q.bytes=sizeof(q);
+    q.mask=UINT32_C(0x0280e031);q.owner=attacker->s.number;q.suppressedEntity=ENTITYNUM_NONE;
+    memcpy(q.priorities,priority[rifle],sizeof(q.priorities));
+    VectorCopy(start,q.start);VectorCopy(end,q.end);VectorCopy(forward,direction);
+    for(depth=0;depth<=12;depth++){
+        int rc=trap_Cod1LocationTrace(&q,&hit);
+        if(rc!=COD1_SPATIAL_OK||hit.version!=COD1_LOCATION_TRACE_VERSION||hit.bytes!=sizeof(hit)||
+           hit.trace.entityNum<0||hit.trace.entityNum>=MAX_GENTITIES||
+           !G_Cod1EntitySameAllocation(&player)||level.time!=now){
+            G_Printf("[player ray] refused tick=%d depth=%d status=%d\n",now,depth,rc);
+            return -1;
+        }
+        G_Cod1BulletDamageTriggers(q.start,hit.trace.endpos,attacker,*damage);
+        if(!G_Cod1EntitySameAllocation(&player)||level.time!=now||!G_Cod1ActorShotActive())return -1;
+        if(g_debugMove.integer>1)
+            G_Printf("[player ray] tick=%d depth=%d rifle=%d hit=%d model=%u bone=%u loc=%u damage=%d\n",
+                now,depth,rifle,hit.trace.entityNum,hit.part.model,hit.part.bone,hit.part.hitGroup,*damage);
+        if(!hit.part.kind){
+            VectorCopy(q.start,segment);*terminal=hit.trace;return 1;
+        }
+        /* 48ECE selects flesh for the Sentient box with no material.
+         * Dynamic contacts use the ordinary material event without a decal. */
+        if(!(hit.trace.surfaceFlags&SURF_NOIMPACT)){
+            trace_t material=hit.trace;
+            gentity_t*impact;
+            if(!material.surfaceFlags)material.surfaceFlags=0x700000;
+            CI_TraceSurface(&material,(unsigned)material.surfaceFlags);
+            impact=G_TempEntity(material.endpos,EV_BULLET_HIT_WALL);
+            if(!impact||level.time!=now||!G_Cod1EntitySameAllocation(&player))return -1;
+            CI_WriteEvent(&impact->s,&material,material.endpos,q.start,q.end,weapon,rifle);
+            impact->s.otherEntityNum=attacker->s.number;
+            impact->s.otherEntityNum2=hit.trace.entityNum;
+            impact->s.time2|=CI_NOMARKS;
+        }
+        if(!G_Cod1ActorShotDamage(&player,&hit,direction,*damage))return -1;
+        if(!rifle||(*damage/=2)<=0)return 2;
+        q.owner=hit.trace.entityNum;VectorCopy(hit.trace.endpos,q.start);
+    }
+    G_Printf("[player ray] recursion limit tick=%d\n",now);
+    return 2;
+}
+#endif
 
 /*
 ==============
@@ -870,6 +930,10 @@ Bullet_Fire_Extended
 */
 void Bullet_Fire_Extended( gentity_t *source, gentity_t *attacker, vec3_t start, vec3_t end, float spread, int damage, int recursion ) {
 	trace_t tr;
+    int location=0;
+#ifdef COD1_PLAYER_LOCATION_SHOTS
+    vec3_t segment;
+#endif
     vec3_t cod1Contact;
 	gentity_t   *tent;
 	gentity_t   *traceEnt;
@@ -890,10 +954,23 @@ void Bullet_Fire_Extended( gentity_t *source, gentity_t *attacker, vec3_t start,
 
 	// (SA) changed so player could shoot his own dynamite.
 	// (SA) whoops, but that broke bullets going through explosives...
-	trap_Trace( &tr, start, NULL, NULL, end, source->s.number, MASK_SHOT );
+#ifdef COD1_PLAYER_LOCATION_SHOTS
+    if(!recursion&&source==attacker&&attacker==g_entities&&attacker->client&&
+       CW_Active(&attacker->client->ps)&&G_Cod1ActorShotActive()){
+        const cwDef_t*d=CW_PSDef(&attacker->client->ps);
+        if(d&&!strcmp(CW_String(d,"weaponType"),"bullet")){
+            location=G_Cod1PlayerLocationShot(attacker,start,end,CW_Number(d,"rifleBullet")!=0,
+                                              &damage,segment,&tr);
+            if(location<0){G_Error("Player shot could not resolve the current physical contact");return;}
+            if(location==2)return;
+            start=segment;
+        }
+    }
+#endif
+    if(!location)trap_Trace( &tr, start, NULL, NULL, end, source->s.number, MASK_SHOT );
     VectorCopy(tr.endpos,cod1Contact); /* before legacy SnapVectorTowards */
 #if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
-    if(!recursion&&attacker&&attacker->client&&CW_Active(&attacker->client->ps)&&G_Cod1GscTestCarbineActive()) {
+    if(!location&&!recursion&&attacker&&attacker->client&&CW_Active(&attacker->client->ps)&&G_Cod1GscTestCarbineActive()) {
         GscEntityRef owner,sourceOwner;int serverTime=level.time;
         if(!G_Cod1EntityCapture(attacker,&owner)||!G_Cod1EntityCapture(source,&sourceOwner))return;
         G_Cod1BulletDamageTriggers(start,tr.endpos,attacker,damage);

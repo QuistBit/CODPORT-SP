@@ -1,8 +1,9 @@
 /* Combat publication retains the existing busy/Session and native-tail
  * separation. Selected native source validation never authorizes reentry. */
 #include "g_cod1_world_event.inc"
+#include "g_cod1_actor_bullet.h"
 static int GscTestCombatEvent( const GscCombatEventTicket *ticket,
-    const char *event, int take, int damage ) {
+    const char *event, int take, int damage, int *delivered ) {
     GscCombatEventTicket snapshot;
     GscEventValue values[2];
     char error[GSC_SESSION_ERROR_CAP];
@@ -52,6 +53,7 @@ static int GscTestCombatEvent( const GscCombatEventTicket *ticket,
         G_Printf("[GSC R97] combat event entity=%u generation=%u name=%s awakened=%d\n",
             (unsigned)snapshot.owner.slot, (unsigned)snapshot.owner.generation,
             event, awakened);
+    if(delivered)*delivered=accepted&&!gscTestStopRequested;
     GscTestLeave();
     /* Even a refused/cancelled event must not allow the old combat tail to
      * write into another object allocated in this target's former slot. */
@@ -59,9 +61,21 @@ static int GscTestCombatEvent( const GscCombatEventTicket *ticket,
 }
 
 int G_Cod1GscTestCombatDamageEvent( const GscCombatEventTicket *ticket, int take ) {
-    return GscTestCombatEvent(ticket, "damage", take, 1);
+    return GscTestCombatEvent(ticket, "damage", take, 1,NULL);
 }
 
 int G_Cod1GscTestCombatDeathEvent( const GscCombatEventTicket *ticket ) {
-    return GscTestCombatEvent(ticket, "death", 0, 0);
+    return GscTestCombatEvent(ticket, "death", 0, 0,NULL);
+}
+
+/* A native player impact needs both VM delivery and the same victim after
+ * notification. Older callers only ask whether their target still exists. */
+int G_Cod1GscPlayerImpactEvent(const GscCombatEventTicket*ticket,int take,int damage){
+    int delivered=0;
+    if(!ticket||!ticket->tracked||ticket->attacker.kind!=GSC_EVENT_ENTITY||
+       ticket->attacker.entity.slot||ticket->attackerAddress!=g_entities||
+       !G_Cod1EntitySameAllocation(&ticket->attacker.entity)||
+       (damage!=0&&damage!=1)||(damage?take<=0:take!=0)||
+       gscTestBusy||gscTestStopRequested||gscTestCompleted)return 0;
+    return GscTestCombatEvent(ticket,damage?"damage":"death",take,damage,&delivered)&&delivered;
 }

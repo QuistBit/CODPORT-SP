@@ -37,6 +37,7 @@ static int ActorDamageRecordFields(const GscEntityRef*input,const float*directio
  if(killed&&state==6)return 1;
  /* Other producers cannot inherit an old script location or source. */
  if(!script)a->damageWorldEpoch=0;
+ memset(&a->damageAttacker,0,sizeof(a->damageAttacker));
  a->damageLocation230=0;
  if(!direction){
   /* The legacy producer still requires a direction. The script path
