@@ -21,12 +21,17 @@ static int ActorStancePrivate(const void*p,size_t n){
  * a Goal mutator's separate !initialized restriction is not this contract.
  * NativeData ownership and busy-state bounds stay explicit. No global lease
  * validator or Goal API is changed. */
+/* A wait may wake after the hit but before the dispatcher consumes SET 6.
+ * The current selection still owns the stance read during that wake. */
+static int ActorStanceAccess(const cod1ActorRecord_t*a,int write){
+ return a->alive||(!write&&ActorMapPendingCommand(a,NULL));
+}
 static int ActorStanceLease(const GscEntityRef*ref,cod1ActorLease_t*out){
  unsigned i;cod1ActorRecord_t*a;
  if(!ref||!G_Cod1EntitySameAllocation(ref)||ref->slot>=MAX_GENTITIES||!cod1ActorByEntity[ref->slot])return 0;
  i=cod1ActorByEntity[ref->slot]-1;if(i>=COD1_ACTOR_CAPACITY)return 0;a=cod1Actors+i;
  memset(out,0,sizeof(*out));out->entity=*ref;out->actorIndex=i;out->sentientIndex=a->sentientIndex;out->serial=a->serial;out->kind=COD1_ACTOR_LEASE_ACTOR;
- return ActorLeaseValid(out)&&a->alive&&a->nativeDataInitialized&&!a->spatial.busy&&!a->dobj.busy&&!a->modelBusy&&!a->modelMethodBusy;
+ return ActorLeaseValid(out)&&ActorStanceAccess(a,0)&&a->nativeDataInitialized&&!a->spatial.busy&&!a->dobj.busy&&!a->modelBusy&&!a->modelMethodBusy;
 }
 static int r243_stance_game_validate(void*u,const GscEntityRef*input){
  cod1ActorLease_t lease;GscEntityRef entity;(void)u;
@@ -118,6 +123,10 @@ static int StanceLocalMask(R243StanceGameFrame*f){
     !StanceLocalRead(f,&w)||memcmp(&v,&w,sizeof(v)))return -1;
  return selected<0?7:(int)C1APS14_NodeMask(flags[selected]);
 }
+static int StanceRouteCurrent(const cod1ActorRecord_t*a){
+ if(!a->alive)return !a->pathPlanning&&ActorMapPendingCommand(a,NULL)&&ActorMapCombatShape(a);
+ return a->combat.active?ActorMapSelectedPath(a):ActorMapStopped(a);
+}
 static int StancePathMask(R243StanceGameFrame*f){
  const cod1ActorRecord_t*a=cod1Actors+f->lease.actorIndex;
  const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
@@ -144,11 +153,11 @@ static int StancePathMask(R243StanceGameFrame*f){
  /* A stop or exposed combat can retire the path while GSC owns the goal.
   * With neither path nor claimed node only Actor+234 restricts stance.
   * The standing-node cache (+44) must not supply a cover mask here. */
- if((a->combat.active?ActorMapSelectedPath(a):ActorMapStopped(a))&&!a->motion.active&&!a->motion.busy&&
+ if(StanceRouteCurrent(a)&&!a->motion.active&&!a->motion.busy&&
     a->goal.assignment&&ActorMapRouteGoal(&f->lease,a)){
   const int engaged=a->combat.active;
   const uint64_t assignment=a->goal.assignment,graph=a->goalGraphReceipt;
-  if(!StanceCurrent(f)||!(a->combat.active?ActorMapSelectedPath(a):ActorMapStopped(a))||a->motion.active||a->motion.busy||
+  if(!StanceCurrent(f)||!StanceRouteCurrent(a)||a->motion.active||a->motion.busy||
      a->combat.active!=engaged||a->goal.assignment!=assignment||a->goalGraphReceipt!=graph||
      cod1Sentients[f->lease.sentientIndex].rawGoal.node0040||
      !ActorMapRouteGoal(&f->lease,a))return -1;
@@ -166,7 +175,7 @@ static int r243_stance_game_query(void*u,const R243StanceRequest*q,R243StanceRep
  a=cod1Actors+f.lease.actorIndex;
  f.source=q;f.hostNow=level.time;f.previous=level.previousTime;f.frame=level.framenum;f.epoch=cod1EntityEpoch;
  f.mask=a->nativeData.actor.cell0234;f.nonce=++r243StanceGameNonce;r243StanceGameActive=&f;
- if(!StanceCurrent(&f))goto done;
+ if(!StanceCurrent(&f)||!ActorStanceAccess(a,q->writeCount!=0))goto done;
  if(q->writeCount){
   if(!StanceWrite(&a->nativeData.actor.cell0234,q->codes,q->writeCount)){
    if(error&&cap)snprintf(error,cap,"allowedStances requires stand, crouch or prone");goto done;

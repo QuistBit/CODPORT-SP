@@ -119,6 +119,10 @@ int main(void){
    m->nativeClass268=a->mapPath.kind=1;
    q.method=GSC_ACTOR_ANIMATION_SET;
    assert(ActorMapPendingCommand(a,0)&&ActorMapPendingCommand(a,&q));
+   assert(ActorStanceAccess(a,0)&&!ActorStanceAccess(a,1));
+   --m->lastSelectionFrame;assert(!ActorStanceAccess(a,0));++m->lastSelectionFrame;
+   ++m->currentSource;assert(!ActorStanceAccess(a,0));--m->currentSource;
+   a->alive=1;assert(ActorStanceAccess(a,0)&&ActorStanceAccess(a,1));a->alive=0;
    q.scalar_bits[0]=0x80000000u;assert(ActorMapPendingCommand(a,&q));
    q.scalar_bits[0]=1;assert(!ActorMapPendingCommand(a,&q));
    q.method=GSC_ACTOR_ANIMATION_CLEAR;assert(ActorMapPendingCommand(a,&q));
@@ -231,9 +235,11 @@ def main():
     controller = (overlay / "g_cod1_actor_scripted_controller.inc").read_text(encoding="utf-8")
     selection = (overlay / "g_cod1_actor_locomotion_select.inc").read_text(encoding="utf-8")
     placed = (overlay / "g_cod1_actor_placed_init.inc").read_text(encoding="utf-8")
+    stance = (overlay / "g_cod1_r243_stance.inc").read_text(encoding="utf-8")
     spatial = (overlay.parents[1] / "server/sv_cod1_spatial.inc").read_text(encoding="utf-8")
     actual = [function(spatial, "CS_ActorRelinkContents"),
               function(placed, "ActorMapPendingCommand"),
+              function(stance, "ActorStanceAccess"),
               function(controller, "ActorControllerActualRead"),
               function(controller, "ActorControllerActualCommit"),
               function(combat, "ActorMapCombatTimer"),
