@@ -35,7 +35,7 @@ static int ActorCanShootRange(const float muzzle[3],const float offset[3],const 
  return result;
 }
 static int ActorCanShootPoint(C1ALCall*c,const float target[3],const float offset[3],int*answer,char*error,size_t cap){
- C1AMuzzle muzzle;cod1SpatialTraceQuery_t query;trace_t tr;
+ C1AMuzzle muzzle;cod1SpatialTraceQuery_t query,sent;trace_t tr;
  cod1DirectFogVisibility_t fog,afterFog;cod1ActorLease_t hitLease;GscEntityRef hit={0};
  float start[3];int i,team,hitTeam=0,hitSentient=0,result=0;
  cod1ActorNativeData_t before=cod1Actors[c->lease.actorIndex].nativeData;gentity_t body=g_entities[c->entity.slot];
@@ -46,7 +46,14 @@ static int ActorCanShootPoint(C1ALCall*c,const float target[3],const float offse
   memset(&query,0,sizeof(query));query.version=COD1_SPATIAL_VERSION;query.bytes=sizeof(query);
   query.contentsMask=0x0200c061;query.passEntity[0]=c->entity.slot;query.passEntity[1]=ENTITYNUM_NONE;
   memcpy(query.start,start,12);memcpy(query.end,target,12);memset(&tr,0,sizeof(tr));
-  if(trap_Cod1SpatialPointTrace(&query,&tr)!=COD1_SPATIAL_OK||!ActorLookFence(c)||!isfinite(tr.fraction)||tr.fraction<0||tr.fraction>1)return 0;
+  /* 6A9BD uses syscall 50 with both extents null. Reuse the ordinary
+   * hull trace with zero bounds. Weapon discharge has separate DObj
+   * priorities and may report a different first contact. */
+  sent=query;
+  if(trap_Cod1SpatialBoxTrace(&sent,&tr)!=COD1_SPATIAL_OK||
+     memcmp(&sent,&query,sizeof(query))||!ActorLookFence(c)||
+     !isfinite(tr.fraction)||tr.fraction<0||tr.fraction>1||
+     (unsigned)tr.entityNum>=MAX_GENTITIES)return 0;
   if(tr.fraction==1)result=1;
   else if(!tr.startsolid&&tr.entityNum>=0&&tr.entityNum<ENTITYNUM_WORLD){
    if(!G_Cod1EntityCapture(g_entities+tr.entityNum,&hit))return 0;
