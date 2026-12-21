@@ -3020,8 +3020,9 @@ static int G_RunFrameSliceImpl(int levelTime,int budgetMs) {
             if(i==0){
                 extern int G_Cod1FriendlyFrame(gentity_t *);
                 if(!G_Cod1FriendlyFrame(ent)){
+                    g_linkTailClient=-1;
                     G_Error("Friendly sight trace or Actor binding unavailable at %d",level.time);
-                    return;
+                    return COD1_FRAME_MORE;
                 }
             }
             g_linkTailClient=-1;

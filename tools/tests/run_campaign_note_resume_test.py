@@ -1,0 +1,118 @@
+"""Resume a locomotion MAIN without borrowing a scripted attachment record."""
+import argparse
+from pathlib import Path
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[2]
+FIXTURE = r"""
+#include <stdlib.h>
+#include <stdio.h>
+#include <assert.h>
+#include <string.h>
+enum { COD1_ACTOR_CAPACITY=2 };
+typedef struct {int dobj,assignedModel,modelComposition,registeredAttachments;} cod1ActorRecord_t;
+typedef struct {int dobj,assigned,models,parts;void*before;} C1MapMethodWake;
+typedef struct {int open,done,count,nextNote;} C1FaceFrame;
+typedef struct {
+ struct {int mapped;C1MapMethodWake*wake;void*address;} map;
+ struct {int(*run_current)(void*);void*context;} api;
+ struct {unsigned actorIndex;} lease;
+ struct {int locomotion_source;} q;
+ int dobj,vm_running,framePermit,checking;
+} C1ControllerAnimationOperation;
+static C1FaceFrame cod1FaceFrames[2];
+static cod1ActorRecord_t cod1Actors[2];
+static int *cod1NormalRecords[2];
+static unsigned oldChecks,currentChecks,visits,change;
+static int ActorMapMethodFrame(const C1ControllerAnimationOperation*o,const C1MapMethodWake*w){
+ assert(o->vm_running&&o->map.wake==w&&!o->q.locomotion_source);++oldChecks;
+ return o->map.address&&o->map.address==cod1NormalRecords[1];
+}
+static int ActorMapStepOwner(const C1ControllerAnimationOperation*o){
+ assert(!o->vm_running&&!o->map.wake&&o->q.locomotion_source);
+ ++currentChecks;
+ return change!=1&&o->map.mapped;
+}
+@FUNCTIONS@
+static int wake(void*user){
+ C1ControllerAnimationOperation*o=user;
+ assert(o->vm_running&&o->map.wake);
+ ++visits;
+ switch(change){
+ case 0:break;
+ case 1:break;
+ case 2:return 0;
+ case 3:o->map.wake->before=o;break;
+ case 4:o->framePermit=1;break;
+ case 5:o->checking=1;break;
+ case 6:o->map.address=o;break;
+ case 7:cod1NormalRecords[1]=&o->dobj;break;
+ case 8:cod1FaceFrames[1].open=0;break;
+ case 9:cod1FaceFrames[1].done=1;break;
+ case 10:cod1FaceFrames[1].count=1;break;
+ case 11:cod1FaceFrames[1].nextNote=1;break;
+ case 12:o->dobj++;break;
+ case 13:cod1Actors[1].dobj++;break;
+ case 14:cod1Actors[1].assignedModel++;break;
+ case 15:cod1Actors[1].modelComposition++;break;
+ case 16:cod1Actors[1].registeredAttachments++;break;
+ case 17:o->q.locomotion_source=0;break;
+ case 18:o->lease.actorIndex=1000;break;
+ case 19:o->map.mapped=0;break;
+ }
+ return 1;
+}
+int main(void){
+ int count=0;
+ for(unsigned source=1;source<=17;source++){
+  for(change=0;change<=19;change++){
+   C1ControllerAnimationOperation o={0};
+   cod1Actors[1]=(cod1ActorRecord_t){123,2,3,4};
+   cod1NormalRecords[1]=NULL;
+   cod1FaceFrames[1]=(C1FaceFrame){1,0,0,0};
+   visits=oldChecks=currentChecks=0;
+   o.api.context=&o;o.api.run_current=wake;o.dobj=123;o.map.mapped=1;
+   o.lease.actorIndex=1;o.q.locomotion_source=source;
+   assert(ActorMapMethodRun(&o)==!change);
+   assert(!o.vm_running&&!o.map.wake&&!oldChecks&&visits==1);
+   if(!change)assert(currentChecks==1);
+   ++count;
+  }
+ }
+ {
+  C1ControllerAnimationOperation o={0};
+  cod1Actors[1].dobj=123;cod1NormalRecords[1]=&o.dobj;
+  o.api.context=&o;o.api.run_current=wake;o.dobj=123;o.map.mapped=1;
+  o.lease.actorIndex=1;o.map.address=&o.dobj;change=0;oldChecks=currentChecks=0;
+  assert(ActorMapMethodRun(&o)&&!o.vm_running&&!o.map.wake&&oldChecks==1&&!currentChecks);
+  o.map.address=NULL;
+  assert(!ActorMapMethodRun(&o)&&oldChecks==2&&!currentChecks);
+ }
+ printf("PASS %d note wake cases, stale callbacks and scripted record ownership\n",count);
+ return 0;
+}
+"""
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--asan", action="store_true")
+    args = parser.parse_args()
+    source = (ROOT / "src/game/gsc_host/g_cod1_actor_map_attachment.inc").read_text(encoding="utf-8")
+    a = source.index("static void ActorMapMethodCapture(")
+    b = source.index("static int ActorMapMethodFrame(", a)
+    c = source.index("static int ActorMapMethodRun(", b)
+    code = FIXTURE.replace("@FUNCTIONS@", source[a:b] + source[c:source.index("\n}", c) + 2])
+    flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
+    with tempfile.TemporaryDirectory() as temp:
+        path = Path(temp)
+        (path / "resume.c").write_text(code, encoding="utf-8")
+        subprocess.run(["cl", "/nologo", "/std:c11", "/MT", "/W3", "/fp:precise",
+                        "/I" + str(ROOT / "src/qcommon"), *flags, "resume.c",
+                        "/link", "/incremental:no"], cwd=path, check=True)
+        subprocess.run([path / "resume.exe"], cwd=path, check=True)
+
+
+if __name__ == "__main__":
+    main()

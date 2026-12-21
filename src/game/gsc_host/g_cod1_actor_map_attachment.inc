@@ -39,6 +39,8 @@ static int ActorMapMethodFrame(const C1ControllerAnimationOperation*o,const C1Ma
 }
 static int ActorMapMethodRun(C1ControllerAnimationOperation*o){
  C1MapMethodWake w;
+ const unsigned i=o->lease.actorIndex;
+ const int source=o->q.locomotion_source;
  int ran;
  if(!o->map.mapped){
     o->vm_running=1;ran=o->api.run_current(o->api.context);o->vm_running=0;
@@ -50,6 +52,18 @@ static int ActorMapMethodRun(C1ControllerAnimationOperation*o){
  if(memcmp(&w.dobj,&o->dobj,sizeof(w.dobj)))return 0;
  o->map.wake=&w;o->vm_running=1;
  ran=o->api.run_current(o->api.context);
+ /* A locomotion MAIN can also yield on a note. It has no scripted
+  * attachment record. Revalidate it outside the VM callback against
+  * the same selection, open clock and unchanged model. */
+ if(source){
+  const C1FaceFrame*f=cod1FaceFrames+i;
+  o->vm_running=0;o->map.wake=NULL;
+  return ran==1&&o->lease.actorIndex==i&&o->q.locomotion_source==source&&
+     !w.before&&!o->framePermit&&!o->checking&&
+     !o->map.address&&!cod1NormalRecords[i]&&f->open&&!f->done&&!f->count&&!f->nextNote&&
+     !memcmp(&w.dobj,&o->dobj,sizeof(w.dobj))&&ActorMapMethodSame(&w,cod1Actors+i)&&
+     ActorMapStepOwner(o);
+ }
  if(ran!=1||w.before||!ActorMapMethodFrame(o,&w)||!ActorMapMethodSame(&w,cod1Actors+o->lease.actorIndex))ran=0;
  else o->dobj=w.dobj;
  o->vm_running=0;o->map.wake=NULL;
