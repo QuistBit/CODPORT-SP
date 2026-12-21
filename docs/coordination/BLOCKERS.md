@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0701](../optimization/native-game-runtime/evidence/iteration-0699/README.md)** Выход часового 537 из боевой анимации без назначенной цели, передача дерева тела, боль, смерть игрока от гранаты и сохранения.
+
 **[E0700](../optimization/native-game-runtime/evidence/iteration-0698/README.md)** Раздельные регистрации мимики и сценарного движения у часового 536, незавершённый перенос тела, отказ позы и OrientMode, боль, смерть игрока от гранаты и сохранения.
 
 **[E0699](../optimization/native-game-runtime/evidence/iteration-0697/README.md)** Переход к смерти бойца, боль после несмертельного попадания, смерть игрока от гранаты, пересечение траекторий, поздний anim_loop и сохранения.

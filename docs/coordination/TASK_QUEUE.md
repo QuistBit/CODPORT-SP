@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0701](../optimization/native-game-runtime/evidence/iteration-0699/README.md)** Проверить владение целью после последней отметки сценарной анимации. Сохранить реакцию обоих часовых на исходный сценарий и проверить дальнейший путь к маяку.
+
 **[E0700](../optimization/native-game-runtime/evidence/iteration-0698/README.md)** Разделить поколения движений и мимики на одном дереве. Повторить подход к вещмешку, сверить штатную передачу дерева тела после возврата death MAIN.
 
 **[E0699](../optimization/native-game-runtime/evidence/iteration-0697/README.md)** Завершить выход из боя и вход в состояние 6 с исходным animscripts/death, проверить анимацию и продолжение маршрута.
