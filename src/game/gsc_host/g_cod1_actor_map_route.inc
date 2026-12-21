@@ -478,7 +478,9 @@ static int ActorMapBlendClock(const C1ActorMapCommand*m){
  return m->now==level.time&&ActorMapFaceBound(i)&&!f->count&&!f->nextNote&&
   ((f->done&&!f->open)||(!f->done&&f->open&&f->frame>a->mapPath.frame&&
    G_Cod1GscMapPathPartial(&m->lease,f->identity,f->frame)))&&
-  f->tick==level.time&&f->gameFrame==level.framenum&&f->frame>=a->mapPath.frame;
+  f->frame>=a->mapPath.frame&&
+  (m->triggerFace?ActorMapTriggerFaceCurrent(m,cod1GenericActors+i):
+                  (f->tick==level.time&&f->gameFrame==level.framenum));
 }
 static int ActorMapPathCommandCurrent(C1ActorMapCommand*m,int take){
  const unsigned i=m->lease.actorIndex;
@@ -642,9 +644,15 @@ static int ActorMapBlendCommand(C1ActorMapCommand*m,int facial){
  C1ActorXAnimCommand edit={0};
  C1GARecord*r=cod1GenericActors+i;
  int live,ok=0,stage=0;
+ C1ActorPoseRead prior;
  const GscActorAnimationRequest*q=m->q;
  if(!q||!m->current||q->precision_bits!=53||q->rounding||cod1MapReview||cod1GenericOperation.busy||
-    !ActorMapReviewOwner(m,&a,0))goto done;
+    m->triggerFace)return 0;
+ if(r->tick!=m->now&&facial&&q->method==GSC_ACTOR_ANIMATION_SET&&ActorMapFacialPose(q)){
+  if(!ActorPoseReadBegin(&m->lease.entity,m->now,&prior))goto done;
+  m->triggerFace=&prior;
+ }
+ if(!ActorMapReviewOwner(m,&a,0))goto done;
  stage=-1;if(!(facial?ActorMapFacialCurrent(m,&clip,0):ActorMapPathCommandCurrent(m,0))){
   const C1FaceFrame*f=cod1FaceFrames+i;
   G_Printf("[map path owner] actor=%u time=%d frame=%llu selected=%llu clock=%d/%d/%d/%d bound=%d\n",
@@ -667,6 +675,7 @@ static int ActorMapBlendCommand(C1ActorMapCommand*m,int facial){
     !(facial?ActorMapFacialCurrent(m,&clip,1):ActorMapPathCommandCurrent(m,1))||!C1XAnimApply(&edit.tx))goto done;
  ActorXAnimPublishRows(&edit);ActorMapFaceProject(i);ok=1;
 done:
+ m->triggerFace=NULL;
  if(!ok||g_debugMove.integer>1)
   G_Printf("[map path command] owner=%u tick=%d method=%d node=%u stage=%d applied=%d\n",
     m->lease.entity.slot,m->now,q?q->method:0,q?q->animation[0].ordinal:0,stage,ok);

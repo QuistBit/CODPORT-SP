@@ -138,6 +138,7 @@ struct C1ActorMapCommand {
  uint64_t generation,revision,pose,peer,look,loco,face,scripted;
  uintptr_t slots;
  int now;
+ const C1ActorPoseRead*triggerFace;
 };
 static int ActorMapSameView(const GscActorCatalogView*a,const GscActorCatalogView*b){
  return a->program==b->program&&a->source==b->source&&a->instance==b->instance&&a->space==b->space&&
@@ -200,6 +201,19 @@ static int ActorMapReviewPrivate(const void*p,size_t n){
   ActorOverlap(p,n,&cod1DisplacedReview,sizeof(cod1DisplacedReview))||
   ActorMapOneReviewPrivate(cod1MapReview,p,n)||ActorMapOneReviewPrivate(cod1DisplacedReview,p,n);
 }
+/* While the trigger VM runs, a completed facial tree can receive the
+ * next blend targets. It must keep its old tick until the Actor step.
+ * ActorPoseReadAllowed rechecks the full phase, owner and tree revision. */
+extern int G_Cod1GscMapTriggerPhase(const cod1ActorReadPhase_t*);
+static int ActorMapTriggerFaceCurrent(const C1ActorMapCommand*m,const C1GARecord*r){
+ const C1ActorPoseRead*p=m->triggerFace;
+ const C1FaceFrame*f=cod1FaceFrames+m->lease.actorIndex;
+ return p&&m->q&&!m->lookNodes&&m->q->method==GSC_ACTOR_ANIMATION_SET&&
+    !m->q->notify[0]&&p->scripted&&p->frame&&f->done&&!f->open&&
+    p->phase.previousTime==r->tick&&p->phase.gameFrame==level.framenum&&
+    !memcmp(&p->header.lease,&m->lease,sizeof(m->lease))&&
+    G_Cod1GscMapTriggerPhase(&p->phase)&&ActorPoseReadAllowed(r,m->now,p);
+}
 static int ActorMapReviewOwner(C1ActorMapCommand*m,C1MapSetReview*a,int finish){
  const C1GARecord*r;
  const C1ActorXAnim*owner;
@@ -207,7 +221,8 @@ static int ActorMapReviewOwner(C1ActorMapCommand*m,C1MapSetReview*a,int finish){
     !ActorMapCommandOwned(m,m->q,m->lookNodes,&m->lease,m->current,m->ctx))return 0;
  r=cod1GenericActors+m->lease.actorIndex;owner=cod1ActorXAnim+m->lease.actorIndex;
  if(!r->used)return !a->identity&&!owner->identity&&!owner->tree.live&&!r->nodes&&!r->notify&&!r->names;
- if(!r->nodes||!r->notify||!r->names||!r->revision||r->revision==UINT64_MAX||r->tick!=m->now||
+ if(!r->nodes||!r->notify||!r->names||!r->revision||r->revision==UINT64_MAX||
+    (m->triggerFace?!ActorMapTriggerFaceCurrent(m,r):r->tick!=m->now)||
     memcmp(&r->lease,&m->lease,sizeof(r->lease))||r->runtime!=m->view.instance||r->catalog!=m->view.space||
     !r->notify->ownerIdentity||r->notify->ownerIdentity!=owner->identity||
     r->notify->nameCount>owner->tree.live||r->detachedMG)return 0;

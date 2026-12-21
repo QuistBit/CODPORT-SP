@@ -112,6 +112,7 @@ static int gsc_session_notify_entity_with_payload(GscSession*s,uint64_t id,const
  assert(!memcmp(t,&brush,sizeof(brush))&&!memcmp(&v->entity,&actor,sizeof(actor)));
  ++notified;*woken=1;return 1;
 }
+int G_Cod1GscMapTriggerPhase(const cod1ActorReadPhase_t*);
 static int GscProfilePhase53(GscSession*s,uint64_t id,uint64_t frame,int exclusive,int(*expired)(void),
  char*error,size_t n,int phase){
  assert(!s->busy&&id==gscTestId&&frame==42&&!exclusive&&!expired&&phase==GSC53_CURRENT);
@@ -121,6 +122,12 @@ static int GscProfilePhase53(GscSession*s,uint64_t id,uint64_t frame,int exclusi
   s->busy=1;level.previousTime=level.time-50;level.framenum=156;
   assert(G_Cod1GscActorReadPhase(&out)&&out.now==17100&&out.previousTime==17050&&
     out.logical==15100&&out.generation==frame&&out.gameFrame==156&&out.nativeStage==NATIVE_TRIGGERS);
+  assert(G_Cod1GscMapTriggerPhase(&out));
+  ++out.now;assert(!G_Cod1GscMapTriggerPhase(&out));--out.now;
+  ++out.generation;assert(!G_Cod1GscMapTriggerPhase(&out));--out.generation;
+  ++out.session;assert(!G_Cod1GscMapTriggerPhase(&out));--out.session;
+  ++out.epoch;assert(!G_Cod1GscMapTriggerPhase(&out));--out.epoch;
+  ++out.nativeStage;assert(!G_Cod1GscMapTriggerPhase(&out));--out.nativeStage;
   before=out;
   view.frame_generation++;assert(!G_Cod1GscActorReadPhase(&out));view.frame_generation--;
   view.frame_open=0;assert(!G_Cod1GscActorReadPhase(&out));view.frame_open=1;
@@ -220,7 +227,7 @@ int main(void){
    cod1ActorReadPhase_t p;
    assert(!gscMapTriggerBucket);session.busy=1;assert(!G_Cod1GscActorReadPhase(&p));
    gscFrameCursor.generation=f.generation;gscFrameCursor.nativeStage=NATIVE_EXCLUSIVE;
-   assert(G_Cod1GscActorReadPhase(&p)&&p.nativeStage==NATIVE_EXCLUSIVE);
+   assert(G_Cod1GscActorReadPhase(&p)&&p.nativeStage==NATIVE_EXCLUSIVE&&!G_Cod1GscMapTriggerPhase(&p));
    session.busy=0;gscFrameCursor.generation=0;gscFrameCursor.nativeStage=NATIVE_BEGIN;
   }
   assert(GscMapTriggerFrame(&f,err,sizeof(err))&&notified==1&&ran==1);
@@ -266,7 +273,7 @@ def main():
         ("g_cod1_trigger_damage.inc", ["static int Cod1NativeDamageActivate", "int G_Cod1MeleeTriggerActivate"]),
         ("gsc_host/g_cod1_trigger_queue_host.inc", []),
         ("gsc_host/g_cod1_gsc_test.c", ["static int GscTestChainContact"]),
-        ("gsc_host/g_cod1_native_thread_frame.inc", ["int G_Cod1GscActorReadPhase"]),
+        ("gsc_host/g_cod1_native_thread_frame.inc", ["int G_Cod1GscActorReadPhase", "int G_Cod1GscMapTriggerPhase"]),
     ]:
         source = (GAME / path).read_text(encoding="utf-8")
         if not names:

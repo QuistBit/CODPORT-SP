@@ -15,8 +15,13 @@ enum { C1GA_COUNT=12, GSC_ACTOR_ANIMATION_SET=2, GSC_ACTOR_ANIMATION_FLAGGED_RES
 typedef struct { unsigned ordinal; } Bound;
 typedef struct { unsigned method; Bound animation[1]; char notify[80]; } GscActorAnimationRequest;
 typedef struct { char name[64]; } C1ActorXAnimCommand;
+#include "g_cod1_actor_read_phase.h"
+typedef struct { unsigned actorIndex;struct {unsigned epoch;} entity; } Lease;
+typedef struct { cod1ActorReadPhase_t phase;struct {Lease lease;}header;int scripted,frame; } C1ActorPoseRead;
 typedef struct {
- struct { unsigned actorIndex;struct {unsigned epoch;} entity; } lease;
+ Lease lease;
+ int now,lookNodes;
+ const C1ActorPoseRead*triggerFace;
  struct { unsigned instance; } view;
  GscActorAnimationRequest*q;
 } C1ActorMapCommand;
@@ -24,7 +29,7 @@ typedef struct { unsigned frames,frequencyBits,flags,notes,identity; } C1MapClip
 typedef struct { struct { unsigned clientType,descendant,token; int cursor; } flag;
  unsigned registrationGeneration; } c1XAnimRow_t;
 typedef struct { unsigned pending[C1GA_COUNT],pendingTick[C1GA_COUNT],generation[C1GA_COUNT]; } Notes;
-typedef struct { Notes*notify; } C1GARecord;
+typedef struct { Notes*notify;int tick; } C1GARecord;
 static struct { unsigned parent,children; } cod1GenericDefinitions[C1GA_COUNT];
 static struct { char name[24]; } cod1GenericNames[C1GA_COUNT];
 static struct { unsigned tree; } cod1ActorXAnim[1];
@@ -34,12 +39,23 @@ static C1MapClipRead clip;
 static c1XAnimRow_t row;
 static const char*name="";
 static int live=1,selected=1;
-static int ActorMapBlendClock(const C1ActorMapCommand*m){return live;}
+typedef struct { int current;struct {int frame;} mapPath; } cod1ActorRecord_t;
+typedef struct {int count,nextNote,done,open,frame,tick,gameFrame,identity;} C1FaceFrame;
+static cod1ActorRecord_t cod1Actors[1];
+static C1FaceFrame cod1FaceFrames[1]={{0,0,1,0,5,500,10,7}};
+static struct {int time,framenum;} level={500,10};
+static int wave,valid;
+static int ActorMapFaceBound(unsigned i){return !i&&live;}
+static int G_Cod1GscMapPathPartial(const Lease*l,int id,int f){return 0;}
+int G_Cod1GscMapTriggerPhase(const cod1ActorReadPhase_t*p){return wave;}
+static int ActorPoseReadAllowed(const C1GARecord*r,int now,const C1ActorPoseRead*p){
+ return valid&&p->phase.now==now&&p->phase.previousTime==r->tick;
+}
+/* blend clock */
 static int ActorGenericBinding(const Bound*b,unsigned id){return id==3;}
 static int ActorMapClipRead(unsigned n,unsigned epoch,C1MapClipRead*v){*v=clip;return epoch==4;}
 static const c1XAnimRow_t*C1XAnimGet(const unsigned*t,unsigned n){return selected?&row:NULL;}
 static const char*ActorGenericName(const C1GARecord*r,unsigned n){return name;}
-typedef struct { int current; } cod1ActorRecord_t;
 static int ActorMapPendingCommand(const cod1ActorRecord_t*a,const GscActorAnimationRequest*q){
  return !q&&a->current;
 }
@@ -51,7 +67,27 @@ int main(void){
  C1MapClipRead save;
  const unsigned n=9;
  unsigned pass=0,deny=0;
- m.q=&q;m.lease.entity.epoch=4;m.view.instance=3;
+ m.q=&q;m.lease.entity.epoch=4;m.view.instance=3;m.now=500;
+ {
+  C1ActorPoseRead prior={0};C1FaceFrame*f=cod1FaceFrames;
+  prior.header.lease=m.lease;prior.scripted=1;prior.frame=f->frame;
+  prior.phase.now=m.now;prior.phase.previousTime=f->tick=cod1GenericActors[0].tick=450;
+  prior.phase.gameFrame=level.framenum;--f->gameFrame;
+  q.method=GSC_ACTOR_ANIMATION_SET;
+  assert(!ActorMapBlendClock(&m));m.triggerFace=&prior;
+  assert(!ActorMapBlendClock(&m));valid=wave=1;assert(ActorMapBlendClock(&m));
+#define BAD(x,bad) do{int saved=(x);(x)=(bad);assert(!ActorMapBlendClock(&m));(x)=saved;}while(0)
+  BAD(wave,0);BAD(valid,0);BAD(m.now,499);BAD(m.lookNodes,1);
+  BAD(f->open,1);BAD(f->done,0);BAD(f->count,1);BAD(f->nextNote,1);
+  BAD(prior.phase.gameFrame,8);BAD(prior.phase.previousTime,440);
+  BAD(prior.header.lease.entity.epoch,8);BAD(prior.frame,0);BAD(prior.scripted,0);
+  BAD(q.method,GSC_ACTOR_ANIMATION_FLAGGED_RESTART);BAD(q.notify[0],'x');
+#undef BAD
+  assert(ActorMapBlendClock(&m)&&f->tick==450&&f->gameFrame==9);
+  m.triggerFace=NULL;assert(!ActorMapBlendClock(&m));
+  f->tick=cod1GenericActors[0].tick=level.time;f->gameFrame=level.framenum;
+  assert(ActorMapBlendClock(&m));
+ }
  q.animation[0].ordinal=n;q.method=GSC_ACTOR_ANIMATION_FLAGGED_RESTART;
  strcpy(q.notify,"finished");
  strcpy(cod1GenericNames[4].name,"facial");
@@ -134,7 +170,11 @@ def main():
     placed = (ROOT / "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_placed_init.inc").read_text(encoding="utf-8")
     first = placed.index("static int ActorMapPendingAnimation(")
     pending = placed[first:placed.index("\n}", first) + 2] + "\n"
-    code = FIXTURE.replace("/* facial validation */", step[a:b] + pending)
+    first = placed.index("static int ActorMapTriggerFaceCurrent(")
+    clock = placed[first:placed.index("\n}", first) + 2] + "\n"
+    first = step.index("static int ActorMapBlendClock(const C1ActorMapCommand*m){")
+    clock += step[first:step.index("\n}", first) + 2]
+    code = FIXTURE.replace("/* facial validation */", step[a:b] + pending).replace("/* blend clock */", clock)
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)
         (path / "face.c").write_text(code, encoding="utf-8")

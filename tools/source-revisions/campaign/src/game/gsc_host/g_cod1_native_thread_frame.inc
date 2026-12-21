@@ -168,6 +168,14 @@ int G_Cod1GscActorReadPhase(cod1ActorReadPhase_t*out){
   p.now=level.time;p.previousTime=level.previousTime;p.gameFrame=level.framenum;p.logical=s.logical_ms;p.nativeStage=stage;
  *out=p;return 1;
 }
+/* Only a live stage-1 VM wave can write a face blend on the preceding
+ * pose. A read receipt from a later bucket cannot be promoted. */
+int G_Cod1GscMapTriggerPhase(const cod1ActorReadPhase_t*phase){
+ return phase&&gscMapTriggerBucket&&phase->nativeStage==NATIVE_TRIGGERS&&
+    phase->generation==gscMapTriggerBucket->generation&&
+    phase->instance==gscMapTriggerBucket->session&&phase->session==gscMapTriggerBucket->id&&
+    phase->epoch==gscMapTriggerBucket->epoch&&phase->now==gscMapTriggerBucket->now;
+}
 static int GscTestNativeFrameAdvance(int now,int*advanced,int (*expired)(void),char*error,size_t cap){
  GscSessionSnapshot s;GscR237FrameView view;int decision,result;
  if(!advanced)return 0;*advanced=1;
