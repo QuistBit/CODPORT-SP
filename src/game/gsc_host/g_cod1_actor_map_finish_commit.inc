@@ -16,8 +16,9 @@ static int ActorMapFinishPublish(C1FaceFrameCall*c,unsigned n,C1NormalRecord*nex
     !ActorMapUpdateFrame(c)||!ActorMapFinishMark(next,n))return 0;
  i=c->lease.actorIndex;r=cod1GenericActors+i;t=&cod1ActorXAnim[i].tree;e=o->expected;
  if(!e||!e->committed||!e->present||e->readTreeRevision||e->recordPointer!=cod1NormalRecords[i]||
-    e->generic.revision!=r->revision+1||e->generic.notify->nameCount||
-    e->generic.notify->serial!=next->endRegistration||e->generic.notify->generation[n]||
+    e->generic.revision!=r->revision+1||!e->generic.notify||
+    e->generic.notify->nameCount+1!=r->notify->nameCount||
+    e->generic.notify->serial!=r->notify->serial||e->generic.notify->generation[n]||
     e->generic.notify->flags[n].token||e->generic.notify->flags[n].cursor!=-1||
     r->notify->pending[n]||r->notify->pendingTick[n])return 0;
  next->value.clip=0;
@@ -27,7 +28,7 @@ static int ActorMapFinishPublish(C1FaceFrameCall*c,unsigned n,C1NormalRecord*nex
   if(memcmp(&after,&e->record,sizeof(after)))return 0;
  }
  check.items=check.local;check.capacity=sizeof(check.local)/sizeof(*check.local);
- if(!C1XAnimStart(tx,t)||!ActorMapReviewRows(&check,r,0)||check.names!=1||
+ if(!C1XAnimStart(tx,t)||!ActorMapReviewRows(&check,r,0)||check.names!=r->notify->nameCount||
     !C1XAnimCommandStage(tx,&cmd,cod1LocoResources.metadata)||!(leaf=C1XAnimEdit(tx,n))||
     leaf->generation!=next->endSlot||leaf->registrationGeneration!=next->endRegistration||
     leaf->flag.token||leaf->flag.cursor!=-1||leaf->flag.descendant||

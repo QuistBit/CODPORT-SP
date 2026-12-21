@@ -16,7 +16,7 @@ static int ActorMapStartPredecessor(const C1MapStartSeal*s,const cod1ActorLease_
  const cod1ActorRecord_t*a,const C1GARecord*r,const C1FaceFrame*f){
  const C1MapQueued*q=&s->queued;
  const cod1ActorScriptedController_t*m=&a->scriptedController;
- if(!q->selection)return !r->notify->serial&&m->selectionSerial==1&&
+ if(!q->selection)return !r->notify->serial&&!r->notify->nameCount&&m->selectionSerial==1&&
      !memcmp(q,&cod1MapTrees.projection[l->actorIndex].queued,sizeof(*q));
  return ActorMapQueuedTree(q,l,r,s->identity,f->frame)&&
      m->selectionSerial==q->selection+1&&!m->force250&&!m->resumed4&&
@@ -74,7 +74,8 @@ static int ActorMapRecordOwner(C1NormalOperation*o,C1MapStartSeal*s,int finish){
     f->runtime!=m->runtime||f->catalog!=m->catalog||memcmp(&f->lease,l,sizeof(*l))||
     !r->used||r->detachedMG||r->tick!=f->tick||r->runtime!=m->runtime||r->catalog!=m->catalog||
     memcmp(&r->lease,l,sizeof(*l))||!r->nodes||!r->names||!r->notify||r->notify->ownerIdentity!=s->identity||
-    !ActorMapStartPredecessor(s,l,a,r,f)||r->notify->nameCount||ActorOrdinaryClockOwner(r)||!ActorReserveProjection(r)||
+    !ActorMapStartPredecessor(s,l,a,r,f)||r->notify->serial==UINT64_MAX||
+    ActorOrdinaryClockOwner(r)||!ActorReserveProjection(r)||
     x->identity!=s->identity||x->importChecked||x->importedRevision||x->commandBaseValid||x->closureBaseValid||
     ActorMapTreeForLease(l)!=&x->tree||!x->tree.revision||x->tree.revision==UINT64_MAX||
     x->tree.revision!=cod1MapTrees.projection[i].tree||!r->revision||r->revision==UINT64_MAX||
@@ -195,8 +196,8 @@ static int ActorMapRecordStart(const GscActorScriptedPrefixRequest*input,char*er
  o->checking=0;cod1MapReview=NULL;
  if(!live||!ActorMapRecordOwner(o,s,1)||!ActorMapReviewRows(&check,r,1)||
     !ActorMapRecordStage(o,&check,r)||!C1XAnimApply(&check.tx))goto done;
- /* Names are preallocated. The reviewed prefix is empty and the input is a
-  * nonempty terminated string shorter than one cell. */
+ /* The reviewed leaf is clear. Independent face notes retain their
+  * own generation. The new name fits one preallocated cell. */
  ActorXAnimFrameMirror(r,&check.tx,0);
  r->notify->generation[n]=++r->notify->serial;
  (void)ActorGenericNameSet(r,n,o->q.notify,strlen(o->q.notify));

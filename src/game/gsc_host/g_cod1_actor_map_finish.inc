@@ -14,8 +14,8 @@ static int ActorMapFinishMark(C1NormalRecord*p,unsigned n){
  r=cod1GenericActors+i;row=C1XAnimGet(&cod1ActorXAnim[i].tree,n);
  m=&cod1Actors[i].scriptedController;
  if(!m->selectionSerial||!row||!row->generation||row->flag.token!=n+1||
-    !row->registrationGeneration||r->notify->nameCount!=1||
-    r->notify->generation[n]!=row->registrationGeneration||r->notify->serial!=r->notify->generation[n]||
+    row->registrationGeneration!=p->mapRegistration||p->mapSlot!=row->generation||
+    !ActorMapRecordTracks(r,n,p->mapRegistration,1)||
     C1ASR14_Finished(1,row->server.phase,row->server.oldPhase,
        (uint16_t)row->server.cycle,(uint16_t)row->server.oldCycle)!=1)return 0;
  p->endFrame=o->q.step.frame_generation;p->endSlot=row->generation;p->endOrdinal=n;
@@ -36,7 +36,7 @@ static int ActorMapFinishedRegistration(const C1ControllerOperation*o,const C1GA
     !n||n>=C1GA_COUNT||p->value.clip||!p->value.firstUpdate||
     p->clipNative!=cod1GenericSourceOrder.order[n]||cod1GenericDefinitions[n].children||
     p->endTree!=o->treeOwnerIdentity||p->endSelection!=m->selectionSerial||
-    p->endRegistration!=r->notify->serial||r->notify->nameCount||
+    p->endRegistration!=p->mapRegistration||!ActorMapRecordTracks(r,n,p->endRegistration,0)||
     r->notify->generation[n]||r->notify->flags[n].token||r->notify->flags[n].cursor!=-1||
     r->notify->pending[n]||r->notify->pendingTick[n]||ActorGenericName(r,n)[0]||
     p->revision<3||p->updated<p->created||p->updated<0)return 0;

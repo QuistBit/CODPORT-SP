@@ -336,6 +336,7 @@ static int ActorControllerUnrouted(const cod1ActorRecord_t*a){
  * animation notification. No new controller selection has happened yet.
  * 0 is unrelated, -1 invalid, 1 owns a live record, 2 owns the ordinary MAIN. */
 static int ActorMapRunningGoalOwner(const cod1ActorLease_t*,C1MapGoalOwner*,int);
+static int ActorMapRecordTracks(const C1GARecord*,unsigned,uint64_t,int);
 static int ActorMapGoalCapture(const cod1ActorLease_t*l,C1MapGoalOwner*out){
  const unsigned i=l->actorIndex;
  const cod1ActorRecord_t*a=cod1Actors+i;
@@ -358,7 +359,8 @@ static int ActorMapGoalCapture(const cod1ActorLease_t*l,C1MapGoalOwner*out){
     a->scriptedAux.prefix!=FRESH_PREFIX_UNUSED||a->scriptedAux.link!=FRESH_LINK_UNATTACHED||
     !r->used||!r->notify||!p||!p->present||!p->revision||!p->mapSlot||!p->mapRegistration||
     p->mapSelection!=m->selectionSerial||!p->mapIdentity||p->mapIdentity!=r->notify->ownerIdentity||
-    p->mapRegistration!=r->notify->serial||memcmp(&p->lease,l,sizeof(*l))||
+    !ActorMapRecordTracks(r,p->value.clip?p->value.clip:p->endOrdinal,p->mapRegistration,p->value.clip!=0)||
+    memcmp(&p->lease,l,sizeof(*l))||
     p->resources!=cod1ScriptedResources.revision||p->runtime!=m->runtime||p->catalog!=m->catalog)return -1;
  out->record=p;out->controller=*m;out->aux=a->scriptedAux.revision;
  out->program=cod1GenericMapOwner.program;out->bank=cod1GenericMapOwner.id;

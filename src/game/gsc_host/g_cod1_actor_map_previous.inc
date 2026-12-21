@@ -44,15 +44,13 @@ static int ActorMapPreviousOwner(FreshPrefixCall*c,C1MapPrevious*old,int finish)
  n=p->value.clip;
  if(!n||n>=C1GA_COUNT||cod1GenericDefinitions[n].children||
     p->clipNative!=cod1GenericSourceOrder.order[n]||
-    r->notify->nameCount!=1||!r->notify->serial||r->notify->serial==UINT64_MAX||
-    r->notify->generation[n]!=r->notify->serial||r->notify->flags[n].token!=n+1||
-    r->notify->pending[n]||r->notify->pendingTick[n]||!ActorGenericName(r,n)[0]||
-    !memchr(ActorGenericName(r,n),0,64)||!(row=C1XAnimGet(&x->tree,n))||
-    !row->generation||row->registrationGeneration!=r->notify->serial||
+    r->notify->serial==UINT64_MAX||!ActorMapRecordTracks(r,n,p->mapRegistration,1)||
+    !(row=C1XAnimGet(&x->tree,n))||
+    !row->generation||row->registrationGeneration!=p->mapRegistration||
     row->server.goalWeight<=0||memcmp(&row->flag,r->notify->flags+n,sizeof(row->flag))||
     memcmp(&row->server,r->nodes+n,sizeof(row->server)))return 0;
  if(p->mapSelection!=m->selectionSerial||p->mapIdentity!=c->treeIdentity||
-    p->mapRegistration!=r->notify->serial||p->mapSlot!=row->generation)return 0;
+    p->mapSlot!=row->generation)return 0;
  if(finish)return p==c->previousRecord&&p->revision==c->previousRevision&&n==c->previousClip&&
    !memcmp(p,&old->record,sizeof(*p))&&!memcmp(f,&old->frame,sizeof(*f))&&!memcmp(row,&old->row,sizeof(*row));
  c->previousRecord=p;c->previousRevision=p->revision;c->previousClip=n;

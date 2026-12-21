@@ -9,7 +9,7 @@ static int ActorMapQueuedTree(const C1MapQueued*q,const cod1ActorLease_t*l,
     !q->registration||q->registration==UINT64_MAX||!q->aux||q->aux>=UINT64_MAX-1||
     !q->slot||!n||n>=C1GA_COUNT||cod1GenericDefinitions[n].children||
     !r->notify||!r->names||!r->nodes||r->notify->ownerIdentity!=identity||
-    r->notify->serial!=q->registration||r->notify->nameCount||
+    !ActorMapRecordTracks(r,n,q->registration,0)||
     r->notify->generation[n]||r->notify->pending[n]||r->notify->pendingTick[n]||
     r->notify->flags[n].token||r->notify->flags[n].cursor!=-1||
     r->notify->flags[n].descendant||ActorGenericName(r,n)[0]||

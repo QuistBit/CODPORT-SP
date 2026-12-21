@@ -688,7 +688,7 @@ static int ActorMapPrefixReview(FreshPrefixCall*c,const GscActorScriptedPrefixRe
  if(!ActorMapPrefixCurrent(c,input,current,ctx,m,old,0))goto done;
  if(check){
   if(!C1XAnimStart(&check->tx,&cod1ActorXAnim[i].tree)||
-     !ActorMapReviewRows(check,r,0)||check->names!=1)goto done;
+     !ActorMapReviewRows(check,r,0)||check->names!=r->notify->nameCount)goto done;
   cod1MapReview=check;
  }
  cod1GenericOperation.busy=1;

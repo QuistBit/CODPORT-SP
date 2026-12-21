@@ -28,6 +28,34 @@ static int ActorMapUpdateGrant(const C1ControllerOperation*o,int claim){
  return G_Cod1MapControllerUpdate(&m->bank,&cod1ControllerHost,o->input,o->current,o->context,
           claim,l,o->treeOwnerIdentity,c->selectionSerial);
 }
+/* Scripted MAIN and the concurrent face thread have independent leaf
+ * generations. The tree serial is a high-water mark, never a leaf ID.
+ * Keep the selected row pinned even while a face note starts or retires.
+ * The caller also checks the tree projection and the exact slot lifetime. */
+static int ActorMapRecordTracks(const C1GARecord*r,unsigned main,uint64_t registration,int playing){
+ unsigned i,count;
+ if(!r||!r->notify||!r->nodes||!r->names||!registration||registration>r->notify->serial||
+    !main||main>=C1GA_COUNT||cod1GenericDefinitions[main].children||
+    r->notify->generation[main]!=(playing?registration:0)||
+    r->notify->flags[main].token!=(playing?main+1:0)||
+    r->notify->pending[main]||r->notify->pendingTick[main]||
+    (!!ActorGenericName(r,main)[0])!=!!playing||
+    (playing&&!memchr(ActorGenericName(r,main),0,64)))return 0;
+ count=(unsigned)!!playing;
+ if(r->notify->nameCount==count)return 1;
+ if(r->notify->nameCount!=count+1)return 0;
+ for(i=0;i<C1AFU14_NODES;i++){
+  const unsigned n=c1afu14Definitions[i].ordinal;
+  const char*name;
+  if(c1afu14Definitions[i].leaf<42||n==main||n>=C1GA_COUNT||!r->notify->generation[n])continue;
+  name=ActorGenericName(r,n);
+  return cod1FaceResources.byOrdinal[n]&&!cod1GenericDefinitions[n].children&&
+    r->notify->generation[n]!=registration&&r->notify->generation[n]<=r->notify->serial&&
+    r->notify->flags[n].token==n+1&&!r->notify->pending[n]&&!r->notify->pendingTick[n]&&
+    memchr(name,0,64)&&!strcmp(name,"animscript faceanim");
+ }
+ return 0;
+}
 #include "g_cod1_actor_map_finish.inc"
 /* Nonempty registrations require the actual active record on a later
  * selection or an update. A named leaf is never an INIT authority. */
@@ -60,7 +88,7 @@ static int ActorMapRecordRegistration(const C1ControllerOperation*o,const C1GARe
       a->mapPath.releasedFrame!=o->q.step.frame_generation||
       a->mapPath.releasedTree!=o->treeOwnerIdentity||
       a->mapPath.releasedSelection!=m->selectionSerial||!a->mapPath.releasedSerial||
-      a->mapPath.releasedSerial!=r->notify->serial||r->notify->nameCount||
+      !ActorMapRecordTracks(r,n,a->mapPath.releasedSerial,0)||
       !n||n>=C1GA_COUNT||r->notify->generation[n]||r->notify->flags[n].token||
       r->notify->flags[n].cursor!=-1||r->notify->pending[n]||r->notify->pendingTick[n]||
       ActorGenericName(r,n)[0])return 0;
@@ -82,14 +110,12 @@ static int ActorMapRecordRegistration(const C1ControllerOperation*o,const C1GARe
     a->scriptedAux.prefix!=FRESH_PREFIX_UNUSED||a->scriptedAux.record!=(freed?FRESH_AUX_EMPTY:FRESH_AUX_OWNED)||
     a->scriptedAux.link!=FRESH_LINK_UNATTACHED)return 0;
  if(!p->mapSelection||p->mapSelection!=m->selectionSerial||p->mapIdentity!=o->treeOwnerIdentity||
-    !p->mapRegistration||p->mapRegistration!=r->notify->serial||!p->mapSlot)return 0;
+    !p->mapRegistration||!p->mapSlot)return 0;
  n=p->value.clip;
  if(!n)return ActorMapFinishedRegistration(o,r,p,freed);
  if(freed||p->endOrdinal||p->endFrame||p->endSlot||p->endSelection||p->endTree||p->endRegistration||
     n>=C1GA_COUNT||p->clipNative!=cod1GenericSourceOrder.order[n]||
-    r->notify->nameCount!=1||r->notify->generation[n]!=p->mapRegistration||
-    r->notify->flags[n].token!=n+1||r->notify->pending[n]||r->notify->pendingTick[n]||
-    !ActorGenericName(r,n)[0]||!memchr(ActorGenericName(r,n),0,64))return 0;
+    !ActorMapRecordTracks(r,n,p->mapRegistration,1))return 0;
  row=C1XAnimGet(&cod1ActorXAnim[i].tree,n);
  return row&&row->generation==p->mapSlot&&row->registrationGeneration==r->notify->generation[n]&&row->server.goalWeight>0&&
     !memcmp(&row->flag,r->notify->flags+n,sizeof(row->flag))&&
