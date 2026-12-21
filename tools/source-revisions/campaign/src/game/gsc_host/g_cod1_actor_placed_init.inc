@@ -724,11 +724,26 @@ static int ActorMapPrefixCheck(FreshPrefixCall*c,const GscActorScriptedPrefixReq
  m.tree=cod1ActorXAnim[c->lease.actorIndex].tree;
  return ActorMapPrefixReview(c,input,current,ctx,&m,admitted);
 }
-/* Read-only receiver validation. No tree acquisition, advancing or publication.
- * Reacquire the allocation and catalog after the last callback in this scope. */
+/* A wait may resume after the damage event and before killanimscript.
+ * The outgoing MAIN can prepare a paused pose or restart an already
+ * weighted leaf. No new subtree or competing registration is admitted.
+ * The normal path transaction checks the clip, bank, token and clock. */
+static int ActorMapPendingLeaf(const cod1ActorRecord_t*a,const GscActorAnimationRequest*q){
+ const c1XAnimRow_t*row;
+ const unsigned n=q->animation[0].ordinal;
+ const unsigned index=(unsigned)(a-cod1Actors);
+ if(index>=COD1_ACTOR_CAPACITY||!n||n>=C1GA_COUNT||cod1GenericDefinitions[n].children||
+    (q->method!=GSC_ACTOR_ANIMATION_FLAGGED_RESTART&&q->method!=GSC_ACTOR_ANIMATION_KNOB))return 0;
+ row=C1XAnimGet(&cod1ActorXAnim[index].tree,n);
+ if(q->method==GSC_ACTOR_ANIMATION_KNOB)
+  return !q->notify[0]&&q->scalar_bits[0]==0x3f800000u&&
+     q->scalar_bits[1]<0x7f800000u&&!q->scalar_bits[2]&&(!row||!row->flag.token);
+ if(!q->notify[0]||!memchr(q->notify,0,sizeof(q->notify))||q->scalar_bits[1])return 0;
+ return row&&row->server.goalWeight>0&&row->server.currentWeight>0&&!row->flag.token;
+}
 /* Damage can queue SET 6 between the last controller frame and MAIN.
  * Waiters still own their blend-out and interrupt until killanimscript.
- * Never grant a new blend, notification or look target on that clock. */
+ * A waiting restart can only target the existing weighted leaf. */
 static int ActorMapPendingCommand(const cod1ActorRecord_t*a,const GscActorAnimationRequest*q){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  const int base=a->turretMount.currentStack[0];
@@ -738,7 +753,7 @@ static int ActorMapPendingCommand(const cod1ActorRecord_t*a,const GscActorAnimat
   a->mapPath.goal&&a->mapPath.goal==a->goal.assignment&&m->entered&&!m->invalid&&
   GscMapOrdinarySource(m->currentSource)&&m->currentSource!=GSC_MAP_DEATH&&
   m->currentSource==a->mapPath.source&&m->nativeClass268==a->mapPath.kind&&
-  (!q||(q->method==GSC_ACTOR_ANIMATION_ORIENT_MODE&&
+  (!q||ActorMapPendingLeaf(a,q)||(q->method==GSC_ACTOR_ANIMATION_ORIENT_MODE&&
     !memcmp(q->notify,"face default",sizeof("face default"))&&
     !q->scalar_bits[0]&&!q->scalar_bits[1]&&!q->scalar_bits[2])||
     (!q->notify[0]&&(q->method==GSC_ACTOR_INTERRUPT_POINT||q->method==GSC_ACTOR_ANIMATION_CLEAR||
