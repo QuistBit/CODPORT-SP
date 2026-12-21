@@ -200,6 +200,11 @@ static int CDT_Transfer(void) {
 static void CDT_ReplaceModel(unsigned slot, cod1DObjInstance_t *model) {
     cdTreeSlot_t *s = &cdTrees[slot];
     if (s->owner || s->server.model) CDT_Set(slot, model ? s->owner : NULL, model);
+    else if (s->pose) {
+        /* A vehicle without an XAnim tree still samples DObj tags. */
+        Z_Free(s->pose);
+        s->pose=NULL;
+    }
     if (!model || !s->server.tree) s->revision = 0;
 }
 
@@ -399,13 +404,15 @@ static int CD_AcquireResource(const char *path, const cod1SpatialActorKey_t *key
     size_t collisionStart;
     char partsPath[sizeof("xmodelparts/") + C1MR_NAME_MAX];
     cod1DObjResourceEntry_t *entry;
+    int decodePose;
     freeSlot = -1;
     if (!CD_TransactionValid(key, entity, mutation)) return COD1_DOBJ_STALE;
+    decodePose=cdScriptBuild || entity->s.density==COD1_VEHICLE_NET_MARKER;
     for (i = 0; i < CD_RESOURCE_MAX; ++i) {
         entry = &cod1DObjResources[i];
         if (!entry->references) { if (freeSlot < 0) freeSlot = i; continue; }
         /* The VFS is case-insensitive. No model-specific alias is involved. */
-        if (!entry->registeredBase.scene && (!cdScriptBuild || entry->scriptDecoded) &&
+        if (!entry->registeredBase.scene && (!decodePose || entry->scriptDecoded) &&
             !Q_stricmp(entry->path, path)) {
             if (entry->references == UINT_MAX) return COD1_DOBJ_OVERFLOW;
             ++entry->references;
@@ -434,7 +441,7 @@ static int CD_AcquireResource(const char *path, const cod1SpatialActorKey_t *key
     status = COD1_DOBJ_INVALID;
     if (!C1MR_CompleteResource(path, resource->model.lodName[0], partsData,
         (size_t)partsSize, resource)) goto finished;
-    if (cdScriptBuild) {
+    if (decodePose) {
         c1aw14Skeleton_t *raw=NULL;
         if (C1AW14_Decode(partsData,(size_t)partsSize,&raw)) {
             size_t bytes=raw->source.boneCount*sizeof(*bindQ);
@@ -444,6 +451,7 @@ static int CD_AcquireResource(const char *path, const cod1SpatialActorKey_t *key
             }
             C1AW14_Free(raw);
         }
+        if (!bindQ) goto finished;
     }
     if (resource->skeleton.boneCount >= C1MR_BONES_MAX) {
         status = COD1_DOBJ_OVERFLOW; goto finished;
@@ -478,7 +486,7 @@ finished:
     entry = &cod1DObjResources[i];
     memset(entry, 0, sizeof(*entry));
     entry->identity = ++cod1DObjResourceIdentity;
-    entry->scriptBind=bindQ; entry->scriptDecoded=cdScriptBuild!=NULL;
+    entry->scriptBind=bindQ; entry->scriptDecoded=decodePose;
     entry->references = 1; entry->resource = resource; entry->collision = collision;
     strcpy(entry->path, path);
     out->slot = i; out->identity = entry->identity;

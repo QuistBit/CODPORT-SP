@@ -487,6 +487,36 @@ static int CDS_ActiveNodes(cdScriptPose_t *pose,const cdTree_t *tree,
     return 1;
 }
 
+/* A vehicle owns an ordinary GAME DObj. Read its tags without granting
+ * script_model mutation rights. The same pose evaluation runs before and
+ * after tree selection. A selection or rebuild invalidates the old view. */
+static const cod1DObjInstance_t *CDS_VehiclePose(const cod1ScriptModelRequest_t *m) {
+    unsigned slot=m->key.slot;
+    sharedEntity_t *e;
+    const cod1DObjInstance_t *obj;
+    const cdTreeSlot_t *s;
+    const char *path;
+    if (!CS_TableReady() || !CS_KeyValid(&m->key) || slot<MAX_CLIENTS ||
+        slot>=ENTITYNUM_WORLD || slot>=(unsigned)sv.num_entities ||
+        m->modelIndex>=MAX_MODELS || !CD_String(m->path,sizeof(m->path)) ||
+        m->gameTime!=SV_Cod1DObjFrameWorkCurrent().gameTime ||
+        m->key.epoch!=cod1DObjEpoch || cod1SpatialActors[slot].active) return NULL;
+    s=cdTrees+slot;
+    obj=cod1DObjInstances[slot];
+    if (s->script || s->revision!=m->expected || s->owner!=s->server.tree ||
+        s->server.model!=(s->owner ? obj : NULL) ||
+        !obj || !CD_Associated(obj) || obj->serial!=m->topology ||
+        !CS_KeyEqual(&obj->key,&m->key) || obj->topology.modelCount!=1 ||
+        !CD_QueryResourcesValid(obj)) return NULL;
+    e=obj->entity;
+    path=sv.configstrings[CS_MODELS+m->modelIndex];
+    if (e->s.eType!=ET_GENERAL || e->s.density!=COD1_VEHICLE_NET_MARKER ||
+        e->s.modelindex!=(int)m->modelIndex || !path || strcmp(m->path,path) ||
+        e->r.bmodel || !e->r.linked || e->r.contents!=0x2080 ||
+        (e->r.svFlags & (SVF_BOT|SVF_CASTAI|SVF_NOCLIENT))) return NULL;
+    return obj;
+}
+
 /* Borrow only for immediate internal use. Validate the VM owner in GAME.
  * Before LOAD the caller must identify the exact selection, including an
  * explicitly absent tree. An existing asset binding always requires the
@@ -507,11 +537,19 @@ static int CDS_ResolveTag(const cod1ScriptModelRequest_t *model,
     if (!model || cod1DObjBuildBusy || cdPlayBusy || !frame ||
         frame!=SV_Cod1DObjFrameWorkCurrent().generation ||
         model->version!=COD1_TREE_API || model->bytes!=sizeof(*model) ||
-        !model->topology || !model->expected || !model->modelIndex || model->gameTime<0 ||
-        CD_ScriptEligible(model,&ent)!=COD1_DOBJ_OK) return -1;
-    slot=cdTrees+model->key.slot;
-    object=slot->server.model;
-    tree=slot->owner;
+        !model->topology || !model->modelIndex || model->gameTime<0) return -1;
+    if (model->key.slot>=MAX_GENTITIES) return -1;
+    if (!cdTrees[model->key.slot].script) {
+        if (q || !(object=CDS_VehiclePose(model))) return -1;
+        slot=cdTrees+model->key.slot;
+        ent=object->entity;
+        tree=slot->owner;
+    } else {
+        if (!model->expected || CD_ScriptEligible(model,&ent)!=COD1_DOBJ_OK) return -1;
+        slot=cdTrees+model->key.slot;
+        object=slot->server.model;
+        tree=slot->owner;
+    }
     if (q) {
         if (definition || count || !tree ||
             q->version!=COD1_PLAYBACK_VERSION || q->bytes!=sizeof(*q) ||
@@ -521,9 +559,9 @@ static int CDS_ResolveTag(const cod1ScriptModelRequest_t *model,
             tree->assets->epoch!=q->key.epoch ||
             memcmp(&tree->assets->space,&q->space,sizeof(q->space))) return -1;
     } else {
-        if (slot->script!=ent || slot->scriptIndex!=(int)model->modelIndex ||
+        if (slot->script && (slot->script!=ent || slot->scriptIndex!=(int)model->modelIndex ||
             !object || object!=cod1DObjInstances[model->key.slot] ||
-            slot->server.tree!=tree || !CD_QueryResourcesValid(object)) return -1;
+            slot->server.tree!=tree || !CD_QueryResourcesValid(object))) return -1;
         if (tree) {
             if (!definition || !count || count>32 || tree->definition!=definition ||
                 tree->nodes!=count || !CS_KeyEqual(&tree->key,&model->key) ||
