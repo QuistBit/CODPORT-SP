@@ -52,8 +52,38 @@ static int C1AF14Validate(const unsigned char *p,const C1AF14Frame *v){
     return 1;
 }
 
+/* GAME 53A56 through 53DBC. An opposing client is projected against
+ * the Actor motion before the route tangent. A candidate in either
+ * corridor can still require the second pass. Only admit a proven skip.
+ * Caller has no avoidance chain and no preceding unresolved member. */
+static int C1AF14ClientClear(const unsigned char*p,const C1AF14Frame*v,const C1AF14Member*r,
+    float a,float b,float x,float y,float speed,float projection,float squared){
+    float t,lateralX,lateralY,d,dx,dy;
+    int first;
+    if(C1PFFloat(p,0x3b0)<=.001f || C1PFShort(p,0x38a)==r->slot)return 0;
+    t=(float)((double)projection*(float)(1.0/speed));
+    lateralX=(float)((double)a-(double)t*x);
+    lateralY=(float)((double)b-(double)t*y);
+    first=(double)lateralX*lateralX+(double)lateralY*lateralY<1406.25;
+    if((!first||t<=0)&&squared>=3600.0f)return 1;
+    /* 62700 advances to the bend or at most 60 units. No second
+     * segment is a skip only outside the first corridor (53BF5). */
+    if(C1PFShort(p,0x380)<=1||(p[0x3b8]&1))return !first;
+    d=C1PFFloat(p,0x3ac);
+    if(d>60)d=60;
+    dx=(float)((double)r->trBase[0]-(float)((double)C1PFFloat(p,0x398)*d+v->origin[0]));
+    dy=(float)((double)r->trBase[1]-(float)((double)C1PFFloat(p,0x39c)*d+v->origin[1]));
+    if(first&&t>0&&((double)dx*x+(double)dy*y)<=0)return 0;
+    x=C1PFFloat(p,0x3a4);y=C1PFFloat(p,0x3a8);
+    t=(float)((double)dx*x+(double)dy*y);
+    if(t<=0)return 1;
+    lateralX=(float)((double)dx-(double)t*x);
+    lateralY=(float)((double)dy-(double)t*y);
+    return (double)lateralX*lateralX+(double)lateralY*lateralY>=900.0;
+}
+
 /* Return a provisional stage. classified remains -1 at the first peer
- * requiring 539ce or 53a56. The stage must not be used to publish any
+ * requiring actor negotiation or a second pass. The stage must not be used to publish any
  * pre-conflict stores until the interaction has also been resolved. */
 static int C1AF14ScanInner(const unsigned char *p,const C1AF14Frame *v,C1AF14Stage *out){
     static const int excluded[4]={0,2,1,0};
@@ -98,6 +128,8 @@ static int C1AF14ScanInner(const unsigned char *p,const C1AF14Frame *v,C1AF14Sta
         projection=(float)(((double)b*y+(double)a*x)-margin);
         if(projection<=0 && (double)b*diry+(double)a*dirx<=0 && look>0.001f)continue;
         if(r->kind==C1AF14_OTHER && !(v->mask&UINT32_C(0x02000000)))continue;
+        if(r->kind==C1AF14_OTHER && r->team==excluded[v->members[v->owner].team] &&
+           C1AF14ClientClear(p,v,r,a,b,x,y,speed,projection,squared))continue;
         s.classified=-1;s.nearKind=r->kind;s.nearIndex=(int)i;
         *out=s;return 1;
     }

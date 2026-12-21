@@ -1,0 +1,76 @@
+"""GAME 53500 opposing client, projection across one segment and a bend."""
+import argparse
+from pathlib import Path
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[2]
+GAME = ROOT / "tools/source-revisions/campaign/src/game"
+CHECK = r"""
+#include <assert.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <stdint.h>
+#include <math.h>
+#include <string.h>
+#include "bg_cod1_actor_filter14.h"
+static int check(int count,int flags,float x,float y,float nx,float ny,float look,int team,int tail){
+ C1AF14Frame v={0},before;
+ C1AF14Stage step={0};
+ unsigned char path[C1PF_BYTES]={0},old[C1PF_BYTES];
+ for(unsigned i=0;i<C1AF14_ROWS;i++)v.members[i].kind=C1AF14_FREE;
+ v.members[0].kind=C1AF14_ACTOR;v.members[0].slot=178;v.members[0].team=1;
+ v.members[1].kind=C1AF14_OTHER;v.members[1].team=team;v.members[1].trBase[0]=x;v.members[1].trBase[1]=y;
+ v.now=37500;v.empty778=1;v.mask=0x2000000;v.interval=240;v.category=4;v.delta[0]=10;
+ C1PFSetShort(path,0x380,count);C1PFSetShort(path,0x382,7);
+ C1PFSetShort(path,0x38a,tail);C1PFSetFloat(path,0x398,1);
+ C1PFSetFloat(path,0x3a4,nx);C1PFSetFloat(path,0x3a8,ny);
+ C1PFSetFloat(path,0x3ac,98);C1PFSetFloat(path,0x3b0,look);
+ path[0x3b8]=(unsigned char)flags;
+ before=v;memcpy(old,path,sizeof(old));
+ assert(C1AF14Scan(path,&v,&step));
+ assert(!memcmp(&before,&v,sizeof(v))&&!memcmp(old,path,sizeof(old)));
+ if(step.classified<0)assert(step.nearKind==C1AF14_OTHER&&step.nearIndex==1);
+ else assert(!step.classified&&!step.nearKind&&step.nearIndex==C1AF14_ROWS);
+ return C1AF14Resolve(path,&v,&step);
+}
+int main(void){
+ int n=0;
+ for(int i=-5000;i<=5000;i++){
+  float y=(float)i/100;
+  assert(check(1,0,100,y,1,0,70,2,2047)==(abs(i)>=3750));
+  assert(check(3,1,100,y,1,0,70,2,2047)==(abs(i)>=3750));
+  assert(check(3,0,100,y,1,0,70,2,2047)==(abs(i)>=3000));
+  n+=3;
+ }
+ assert(!check(3,0,60,31,1,0,70,2,2047));
+ assert(check(3,0,60.125f,31,1,0,70,2,2047));
+ assert(!check(3,0,89.999f,31,0,1,70,2,2047));
+ assert(check(3,0,90,31,0,1,70,2,2047));
+ assert(!check(3,0,120,45,1,0,.001f,2,2047));
+ assert(!check(3,0,120,45,1,0,70,2,0));
+ assert(!check(3,0,120,45,1,0,70,1,2047));
+ printf("PASS %d client corridor cases, bend, look, team and retained tail\n",n);
+ return 0;
+}
+"""
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--asan", action="store_true")
+    args = parser.parse_args()
+    code = CHECK
+    with tempfile.TemporaryDirectory() as work:
+        path = Path(work)
+        (path / "target.c").write_text(code, encoding="utf-8")
+        flags = ["/Od", "/fsanitize=address", "/Zi"] if args.asan else ["/O2", "/fp:precise"]
+        subprocess.run(["cl", "/nologo", "/W3", "/MT", "/std:c11", *flags,
+                        "/I" + str(GAME / "cod1_gsc"), "/I" + str(GAME),
+                        "/I" + str(ROOT / "src/game/cod1_gsc"), "/I" + str(ROOT / "src/game"), "/I" + str(ROOT / "src/qcommon"),
+                        "target.c", "/link", "/incremental:no"], check=True, cwd=path)
+        subprocess.run([path / "target.exe"], check=True, cwd=path)
+
+
+if __name__ == "__main__":
+    main()
