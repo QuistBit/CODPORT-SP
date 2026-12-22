@@ -70,7 +70,13 @@ static int ActorMapDetour(C1MapPathOperation*operation,const cod1ActorLease_t*l,
  C1MapDetour w={0};
  int row=step->nearIndex;
  if(!operation||!ActorLeaseValid(l)||memcmp(l,&operation->frame.clock.owner.lease,sizeof(*l))||
-    !a->combat.active||step->classified!=-1||!ActorMapPathOwner(operation))return 0;
+    step->classified!=-1||!ActorMapPathOwner(operation))return 0;
+ /* The same running-neighbour scan owns ordinary formation travel.
+  * Require both the live follow target and its current route. Keep the
+  * non-combat gait decision with the caller after the two leg probes. */
+ if(!a->combat.active&&(!a->positionPostinit||!a->goalGraphReceipt||
+    a->pathGraphReceipt!=a->goalGraphReceipt||
+    !ActorFollowTarget(cod1Sentients+l->sentientIndex)))return 0;
  if(!step->nearKind){
   if(step->tail==2047)return 0;
   for(row=0;row<C1AF14_ROWS;row++)

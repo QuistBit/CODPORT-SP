@@ -11,6 +11,7 @@ FIXTURE = r"""
 #include <string.h>
 #include <math.h>
 #include "bg_cod1_actor_detour14.h"
+#include "bg_cod1_actor_gait14.h"
 
 typedef struct {int block,probe,world,fail,invalid;} Scene;
 
@@ -64,6 +65,23 @@ int main(void){
  C1AF14Stage step,saved;
  Scene scene={0};
  int i,legs,queries;
+ /* A follower uses the ordinary gait with the detour result. The route
+  * still ends at the original formation point, at either gait. */
+ {
+  C1AG14Input in={0};
+  C1AG14Result gait;
+  Scene along={0};
+  setup(p,&v);memcpy(old,p,sizeof(p));
+  assert(C1AF14Scan(p,&v,&step)&&step.classified==-1);
+  assert(C1AD14Try(out,p,&v,&step,v.members[1].trBase,1,trace,probe,&along));
+  assert(step.classified==0&&step.tail==81&&step.deadline==7500&&along.probe);
+  assert(!memcmp(p,old,sizeof(p))&&!memcmp(out+0x38c,p+0x38c,12));
+  assert(C1PFShort(out,0x380)==4&&C1PFShort(out,0x384)==2);
+  in.now=v.now;in.classified=step.classified;in.inRange=1;in.walkdist=30;
+  assert(C1AG14Decide(out,&in,&gait)&&gait.action==C1AG14_RUN&&gait.cell0120==4);
+  in.walkdist=400;
+  assert(C1AG14Decide(out,&in,&gait)&&gait.action==C1AG14_WALK&&gait.cell0120==4);
+ }
  setup(p,&v);memcpy(old,p,sizeof(p));
  assert(run(out,p,&v,&step,&scene));
  assert(!memcmp(old,p,sizeof(p))&&step.classified==0&&step.tail==81&&step.deadline==7500);
