@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0715](../optimization/native-game-runtime/evidence/iteration-0713/README.md)** Pathfinder. При спуске десантника найден trigger_multiple 167 с маской союзников. В 346 и 365 проверка области отклоняет непустой список до проверки касания. Сохранение VM и Session отсутствует.
+
 **[E0714](../optimization/native-game-runtime/evidence/iteration-0712/README.md)** Pathfinder. После сигнала animdone у C-47 и начала высадки запуск потока для узла маршрута прерывается в realplane_guy_drops на строке 942. Сохранение VM и Session отсутствует. Точный момент двух отказов из журнала E0712 требует дальнейшей проверки.
 
 **[E0713](../optimization/native-game-runtime/evidence/iteration-0711/README.md)** Pathfinder, realplane_guy_drops, строка 942. В отдельном запуске 324 отказ выстрела в ShootVolley. В журнале E0712 Lite три других остановки при стрельбе, мимике и getaiarray.

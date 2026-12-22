@@ -4,6 +4,16 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0713 · [E0715](native-game-runtime/evidence/iteration-0713/README.md)
+
+В Pathfinder два прохода Lite до маяка начались с разных атак на часового. Исправлены бросок гранаты, урон от взрыва и переход от бега к гибели. В 365 после установки маяка первый десантник снизился до высоты 107,4. Оценки сохранены.
+
+Затронуты в технической работе — [Гранаты, полёт, прогноз и подбор](ENGINE_SYSTEMS_READINESS.md#s-grenades), [Здоровье, урон и события попадания](ENGINE_SYSTEMS_READINESS.md#s-damage), [Actor · создание, привязка и INIT](ENGINE_SYSTEMS_READINESS.md#s-actor), [Передвижение и физика NPC](ENGINE_SYSTEMS_READINESS.md#s-motion), [Оружие · определения, режимы и выбор](ENGINE_SYSTEMS_READINESS.md#s-weapon), [Баллистика, bullet trace и попадания](ENGINE_SYSTEMS_READINESS.md#s-ballistics), [Транспорт · VehicleNode, движение и события](ENGINE_SYSTEMS_READINESS.md#s-vehicles), [Сценарная анимация · animscripted и MAIN](ENGINE_SYSTEMS_READINESS.md#s-scripted), [GSC VM · задачи и кадры вызова](ENGINE_SYSTEMS_READINESS.md#s-vm), [GSC · R237, ожидания и продолжение кадра](ENGINE_SYSTEMS_READINESS.md#s-scheduler), [GSC · notify, waittill, endon и полезная нагрузка](ENGINE_SYSTEMS_READINESS.md#s-events), [XAnim · банк, дерево и часы](ENGINE_SYSTEMS_READINESS.md#s-xanim), [CM и SV · формы, маски и трассировка](ENGINE_SYSTEMS_READINESS.md#s-collision), [GAME · сущности и жизненный цикл уровня](ENGINE_SYSTEMS_READINESS.md#s-game), [GAME, CGAME, UI · ABI и syscalls](ENGINE_SYSTEMS_READINESS.md#s-abi), [Жизненный цикл gentity_t · delete, G_FreeEntity и освобождение данных VM](ENGINE_SYSTEMS_READINESS.md#s-entity-lifetime).
+
+**Сверка зависимостей.** Сверены 82 системы, 201 зависимость без циклов и 167 путей исходников. В 26 запусках Pathfinder проверены GAME 86 и CGAME 61. Модули в 366m и 367m совпали с архивом Lite. В 365 подтверждена остановка до точной проверки касания командной зоны. Завершение высадки, передача тела после взрыва и восстановление VM остаются открытыми.
+
+Критерии и оценки не изменились.
+
 ## 0712 · [E0714](native-game-runtime/evidence/iteration-0712/README.md)
 
 Проверены мимика после ранения, учёт переданных тел и чтение положения оружия при смене боевого потока. В 339 игрок прошёл бункер и установил маяк. Опубликован E0714 Lite для Windows x86. Оценки сохранены.
