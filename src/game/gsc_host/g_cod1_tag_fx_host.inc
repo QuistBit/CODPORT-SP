@@ -8,11 +8,17 @@
 #include "../g_cod1_actor.h"
 #include "../cod1_gsc/gsc_tag_fx_payload.inc"
 
+#if defined(COD1_VEHICLE_TAG_FX)
+#include "g_cod1_vehicle_tag_fx.inc"
+#endif
 static struct {
     GscSession *session;
     uint64_t id,epoch,incarnation,map_epoch,operation,sequence,revision;
     int phase,logical_ms,server_time;
     GscTagFxQuery reply;
+#if defined(COD1_VEHICLE_TAG_FX)
+    GscVehicleFxPin vehicle;
+#endif
     char tokens[COD1_TAG_FX_SLOTS][COD1_TAG_FX_TOKEN_CAPACITY];
 } gscTestTagFx;
 static int gscTestTagFxBusy;
@@ -47,6 +53,9 @@ static int GscTestTagFxArguments(const void *input,size_t bytes,char *error,size
 }
 static int GscTestTagFxTopology(const GscTagFxQuery *reply) {
     cod1ActorDObjLease_t captured;
+#if defined(COD1_VEHICLE_TAG_FX)
+    if(gscTestTagFx.vehicle.active)return GscVehicleFxCurrent(&gscTestTagFx.vehicle,reply);
+#endif
     return G_Cod1ActorCaptureDObj(&reply->entity,&captured,NULL,0) &&
         captured.topologySerial==reply->model_identity;
 }
@@ -88,7 +97,11 @@ static int GscTestTagFxQuery(void *user,uint64_t id,int now,
     phase=copy.phase==GSC_TAG_FX_MODEL?1:2;gscTestTagFxBusy=1;
     if(!GscTestFxAdmission(&lease) || !GscTestFxMarker(&lease,now) ||
        !GscTestTagFxState(&lease,now,server_time,copy.operation_id,phase,revision,sequence) ||
+#if defined(COD1_VEHICLE_TAG_FX)
+       !GscVehicleFxQuery(&gscTestTagFx.vehicle,&copy,now) ||
+#else
        !G_Cod1EntityTagFxQuery(NULL,now,&copy,NULL,0) ||
+#endif
        memcmp(query,&before,sizeof(before)) || !tag_fx_reply_valid(&before,&copy) ||
        !GscTestFxAdmission(&lease) || !GscTestFxMarker(&lease,now) ||
        !GscTestTagFxState(&lease,now,server_time,copy.operation_id,phase,revision,sequence) ||
@@ -115,7 +128,13 @@ static int GscTestTagFxResource(const GscTestFxScene *lease,int now,int index) {
 static int GscTestTagFxPublish(void *user,uint64_t id,int now,
     const GscTagFxEvent *event,char *error,size_t capacity) {
     GscTestFxScene lease;GscTagFxEvent before,copy;GscEntityRef player;
-    cod1TagFx_t wire;char command[COD1_TAG_FX_COMMAND_CAPACITY];
+    cod1TagFx_t wire;
+#if defined(COD1_VEHICLE_TAG_FX)
+    char command[COD1_TAG_POSE_CAPACITY];
+    cod1TagPose_t pose;
+#else
+    char command[COD1_TAG_FX_COMMAND_CAPACITY];
+#endif
     uint64_t revision,sequence;int accepted=0,server_time,slot,insert,n;
     (void)user;
     if(!GscTestTagFxArguments(event,sizeof(*event),error,capacity))return 0;
@@ -136,7 +155,6 @@ static int GscTestTagFxPublish(void *user,uint64_t id,int now,
     wire.map_epoch=copy.entity.epoch;wire.entity_slot=copy.entity.slot;
     wire.generation=copy.entity.generation;wire.model_identity=copy.model_identity;
     wire.dictionary_slot=(unsigned)slot;strcpy(wire.token,copy.token);
-    if(!CT_EncodeCommand(command,sizeof(command),&wire))goto refuse;
     gscTestTagFxBusy=1;
     /* Read resource/gates and bone, then repeat resource/gates. The final pure
      * topology capture detects a rebuild in those last callbacks. No external
@@ -146,7 +164,16 @@ static int GscTestTagFxPublish(void *user,uint64_t id,int now,
         if(!GscTestFxAdmission(&lease) || !GscTestTagFxResource(&lease,now,copy.index) ||
            !GscTestTagFxState(&lease,now,server_time,copy.operation_id,2,revision,sequence) ||
            !GscTestQuakePlayerCurrent(&player) || memcmp(event,&before,sizeof(before)))goto leave;
-        if(!n && !G_Cod1EntityTagFxValidate(&copy,NULL,0))goto leave;
+        if(!n) {
+#if defined(COD1_VEHICLE_TAG_FX)
+            if(gscTestTagFx.vehicle.active) {
+                if(!GscVehicleFxSample(&gscTestTagFx.vehicle,&gscTestTagFx.reply,&pose) ||
+                   !CT_EncodePose(command,sizeof(command),&wire,&pose))goto leave;
+            } else
+#endif
+            if(!G_Cod1EntityTagFxValidate(&copy,NULL,0) ||
+               !CT_EncodeCommand(command,sizeof(command),&wire))goto leave;
+        }
     }
     if(!GscTestTagFxTopology(&gscTestTagFx.reply) ||
        slot!=CT_FindSlot(gscTestTagFx.tokens,copy.token,&n) || n!=insert)goto leave;

@@ -445,7 +445,9 @@ static int GscVehicleMapCurrent(uint64_t epoch){return epoch&&epoch==G_Cod1Entit
 #include "g_cod1_weapon_registration.inc"
 #include "g_cod1_registered_clip_ammo.inc"
 #include "g_cod1_save_game_host.inc"
+#define COD1_VEHICLE_TAG_FX 1
 #include "g_cod1_tag_fx_host.inc"
+#undef COD1_VEHICLE_TAG_FX
 #include "g_cod1_native_queries_host.inc"
 #include "g_cod1_precache_string_host.inc"
 #include "g_cod1_spawner_array_host.inc"
