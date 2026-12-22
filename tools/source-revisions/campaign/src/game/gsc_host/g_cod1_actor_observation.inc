@@ -502,12 +502,13 @@ static int ActorThreatFresh(const cod1ActorLease_t*l,unsigned team,unsigned oppo
  s->enemy=best.target.entity;
  return 1;
 }
+enum {C1THREAT_NODE=1,C1THREAT_INIT=2};
 #include "g_cod1_actor_threat_update.inc"
 static int ActorThreatMapOwner(const cod1ActorLease_t*);
 static int ActorMapThreatSelect(const C1MapPerception*,const cod1ActorLease_t*,unsigned,unsigned);
 static int ActorThreatProcess(const cod1ActorLease_t*l,char*error,size_t cap,const C1MapPerception*update){
  static const unsigned opponent[5]={0,2,1,0,0};unsigned team;cod1ActorLease_t target;
- const cod1SentientRecord_t*s;int index;
+ const cod1SentientRecord_t*s;int index,scope;
  if(!ActorPerceptionTailTeam(l,&team))return 0;
  if(!opponent[team])return 1; /* Original direct exit precedes debug/enemy/timer. */
  /* Native WORD entity number is represented by the actual allocation slot.
@@ -520,7 +521,21 @@ static int ActorThreatProcess(const cod1ActorLease_t*l,char*error,size_t cap,con
   if(ActorMapThreatSelect(update,l,team,opponent[team]))return 1;
   EntityError(error,cap,"map native6BA60 requires held UPDATE, complete ranking inputs and current enemy transition");return 0;
  }
- if(ActorThreatMapOwner(l)){
+ scope=ActorThreatMapOwner(l);
+ if(scope==C1THREAT_INIT){
+  const cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
+  s=cod1Sentients+l->sentientIndex;
+  if(s->enemy.epoch){
+   /* 73941 may have selected an enemy before INIT. Rank again after
+    * peer inheritance, retaining or transferring the original attack
+    * count. Only the same issued node can own this prior selection. */
+   if(a->targetAttempted&&a->dynamicTargetApplied&&!a->placedTargetApplied&&
+      s->nativeEnemyDeadline38==ActorThreatSigned((uint32_t)level.time+1000u)&&
+      ActorThreatUpdate(l,team,opponent[team]))return 1;
+   EntityError(error,cap,"spawn native6BA60 could not reselect the issued node enemy after INIT");return 0;
+  }
+ }
+ if(scope==C1THREAT_NODE||scope==C1THREAT_INIT){
   if(ActorThreatFresh(l,team,opponent[team]))return 1;
   EntityError(error,cap,"spawn native6BA60 fresh selection requires current observations, registry curves and links");return 0;
  }

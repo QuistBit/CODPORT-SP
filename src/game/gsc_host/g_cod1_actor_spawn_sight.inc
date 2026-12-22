@@ -425,7 +425,7 @@ done:
  return ok;
 }
 
-/* Fresh selection has distinct issued-node and returned-INIT owners.
+/* Threat selection has distinct issued-node and returned-INIT owners.
  * Neither can act for a held UPDATE or a placed map constructor. */
 static int ActorThreatMapOwner(const cod1ActorLease_t*l){
  C1SpawnControllerScope*f=&cod1SpawnControllerScope;
@@ -436,7 +436,7 @@ static int ActorThreatMapOwner(const cod1ActorLease_t*l){
   !cod1ActorLookOperation.busy&&cod1TargetScan->scope.id==cod1GenericMapOwner.id&&
   cod1TargetScan->scope.program==cod1GenericMapOwner.program&&
   G_Cod1ActorPlacedMapDataCurrent(&cod1GenericMapOwner,C1GA_COUNT-1)&&
-  ActorTargetScanCurrent(cod1TargetScan,l);
+  ActorTargetScanCurrent(cod1TargetScan,l)?C1THREAT_NODE:0;
  return f->active&&!f->cancelled&&!memcmp(&f->lease,l,sizeof(*l))&&
   !cod1Sight&&!cod1ControllerOperation.busy&&!cod1ActorLookOperation.busy&&
   f->session&&f->id&&f->id==cod1GenericMapOwner.id&&f->program&&f->program==cod1GenericMapOwner.program&&
@@ -445,5 +445,5 @@ static int ActorThreatMapOwner(const cod1ActorLease_t*l){
   m->initTask==f->run.task_serial&&m->entered_ms==level.time&&m->runtime==r->runtime&&m->catalog==r->catalog&&
   r->used&&r->tick==level.time&&!memcmp(&r->lease,l,sizeof(*l))&&
   clock->selected&&clock->scripted&&!clock->open&&clock->tick==level.time&&clock->gameFrame==level.framenum&&
-  !memcmp(&clock->lease,l,sizeof(*l));
+  !memcmp(&clock->lease,l,sizeof(*l))?C1THREAT_INIT:0;
 }

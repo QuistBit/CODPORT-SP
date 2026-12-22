@@ -50,7 +50,8 @@ static void ActorThreatRelay(const cod1ActorLease_t*l,const cod1ActorLease_t*pri
  }
 }
 
-/* Called only by the held normal UPDATE, never by the fresh INIT path. */
+/* A held normal UPDATE or a returned INIT with an enemy chosen by
+ * its issued node. Each caller validates its own execution scope first. */
 static int ActorThreatUpdate(const cod1ActorLease_t*l,unsigned team,unsigned opponent){
  cod1ActorRecord_t*a;
  cod1SentientRecord_t*s,*old,*next=NULL;
