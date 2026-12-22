@@ -107,7 +107,7 @@ static int ActorDamageFinish(GscEntityRef r,uint64_t serial,uint64_t runtime,con
  a->damageTaken21c=plan->take;a->damageLocation230=1+group;lastGroup=group;finishes++;
  return 1;
 }
-/* API */
+/* blast API */
 /* player damage */
 static void reset(void){
  cod1ActorRecord_t*a=cod1Actors;memset(a,0,sizeof(*a));fault=events=finishes=0;
@@ -135,8 +135,22 @@ int main(void){
  assert(!a->critical.command_count&&events==6);
  fault=3;assert(!G_Cod1ActorShotDamage(&source.entity,&h,dir,105));
  reset();fault=4;assert(!G_Cod1ActorShotDamage(&source.entity,&h,dir,105)&&!finishes&&events==1);
- /* blast checks */
- puts("PASS same-tick player impacts, single SET 6, selected death, health floor and stale receivers");
+ cod1ActorBlastTarget_t area={0};
+ reset();assert(G_Cod1ActorBlastTarget(4,&area)==1&&area.serial==10);
+ assert(G_Cod1ActorBlastTarget(0,&area)==0&&G_Cod1ActorBlastTarget(6,&area)<0);
+ a->nativeData.entity.health=g_entities[4].health=100;
+ assert(G_Cod1ActorBlastDamage(&source.entity,&area,h.trace.endpos,dir,236));
+ assert(events==2&&finishes==1&&lastGroup==0&&a->damageTaken21c==236&&
+        g_entities[4].health==-136&&ActorDeathLifetime(a));
+ reset();area.serial++;assert(!G_Cod1ActorBlastDamage(&source.entity,&area,h.trace.endpos,dir,236));
+ area.serial--;area.entity.generation++;
+ assert(!G_Cod1ActorBlastDamage(&source.entity,&area,h.trace.endpos,dir,236)&&!events&&!finishes);
+ area.entity.generation--;a->nativeData.entity.takedamage=0;
+ assert(G_Cod1ActorBlastDamage(&source.entity,&area,h.trace.endpos,dir,236)&&!events&&!finishes);
+ reset();a->nativeData.entity.health=g_entities[4].health=100;
+ assert(G_Cod1ActorBlastDamage(&source.entity,&area,h.trace.endpos,dir,20));
+ assert(g_entities[4].health==80&&events==1&&finishes==1&&lastGroup==0&&a->alive);
+ puts("PASS same-tick player impacts, single SET 6, selected death, health floor, blast without a bone and stale receivers");
  return 0;
 }
 """
@@ -156,6 +170,8 @@ def main():
     a = writer.index("static int ActorDamageImpactLease(")
     lease = writer[a:writer.index("\n}", a) + 2]
     code = code.replace("/* impact scope */", lease)
+    api = (host / "g_cod1_actor_bullet.h").read_text(encoding="utf-8")
+    code = code.replace("/* blast API */", api[api.index("typedef struct {"):api.index("int G_Cod1ActorBlastTarget")])
     damage = (host / "g_cod1_actor_bullet.inc").read_text(encoding="utf-8")
     code = code.replace("/* player damage */", damage[damage.index("int G_Cod1ActorShotActive("):])
     with tempfile.TemporaryDirectory() as temp:

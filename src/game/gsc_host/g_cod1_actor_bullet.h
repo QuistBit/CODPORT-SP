@@ -6,4 +6,13 @@ int G_Cod1GscPlayerImpactEvent(const struct GscCombatEventTicket*,int,int);
 int G_Cod1ActorShotActive(void);
 int G_Cod1ActorShotDamage(const GscEntityRef*,const cod1LocationTraceResult_t*,
                           const float*,int);
+/* Area enumeration captures this pair before any damage callback can
+ * retire an actor and reuse the same entity slot. */
+typedef struct {
+    GscEntityRef entity;
+    uint64_t serial;
+} cod1ActorBlastTarget_t;
+int G_Cod1ActorBlastTarget(int slot,cod1ActorBlastTarget_t *out);
+int G_Cod1ActorBlastDamage(const GscEntityRef *player,const cod1ActorBlastTarget_t *target,
+                          const float *point,const float *direction,int damage);
 #endif
