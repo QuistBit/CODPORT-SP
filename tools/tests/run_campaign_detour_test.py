@@ -69,7 +69,7 @@ typedef struct {
  struct { int active; } combat;
  int alive,positionPostinit;
  struct { uint64_t assignment; } goal;
- struct { uint64_t goal,frame;int source,category,kind,timeout; } mapPath;
+ struct { uint64_t goal,frame;int source,category,kind,timeout,opposing; } mapPath;
  struct { unsigned char pathWords[C1PF_BYTES]; } defaults;
 } cod1ActorRecord_t;
 enum { COD1_ACTOR_LEASE_ACTOR=2 };
@@ -93,9 +93,15 @@ static void owners(void){
  a.mapPath.frame=13;a.mapPath.source=1;a.mapPath.category=7;a.mapPath.timeout=7000;
  setup(p,&v);C1PFSetShort(p,0x38a,81);
  assert(!ActorMapYieldState(&a)&&!ActorMapTravelStop(&a,6500));
+ a.mapPath.opposing=1;
+ for(i=6500;i<7000;i++)assert(ActorMapTravelStop(&a,i));
+ assert(!ActorMapTravelStop(&a,6499)&&!ActorMapTravelStop(&a,7000));
+ a.mapPath.opposing=2;assert(!ActorMapTravelStop(&a,6500));
+ a.mapPath.opposing=0;
  a.avoidance778=(Cod1ObservationTarget){11,a.owner};
  a.avoidance77c=(Cod1ObservationTarget){12,live.entity};
  assert(ActorMapYieldState(&a)==1);
+ a.mapPath.opposing=1;assert(!ActorMapTravelStop(&a,6500));a.mapPath.opposing=0;
  assert(!ActorMapTravelStop(&a,6499)&&!ActorMapTravelStop(&a,7000));
  for(i=6500;i<7000;i++)assert(ActorMapTravelStop(&a,i));
  for(i=0;i<19;i++){

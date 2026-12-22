@@ -83,7 +83,9 @@ static int ActorMapTravelStop(const cod1ActorRecord_t*a,int now){
  pair=ActorMapYieldState(a);
  if(pair<0)return 0;
  if(a->mapPath.timeout<=now)return !pair&&tail==2047;
- return a->mapPath.timeout-now<=500&&pair&&tail==(int)a->avoidance77c.owner.slot;
+ if(a->mapPath.timeout-now>500||(unsigned)tail>2047u)return 0;
+ if(a->mapPath.opposing)return !pair&&a->mapPath.opposing==1;
+ return pair&&tail==(int)a->avoidance77c.owner.slot;
 }
 static int ActorMapMovementState(const cod1ActorRecord_t*a){
  return a->alive?ActorMapSelectedPath(a):

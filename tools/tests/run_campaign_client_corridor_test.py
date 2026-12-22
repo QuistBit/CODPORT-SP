@@ -59,6 +59,56 @@ static void detached(void){
  v.members[0].team=1;v.members[1].team=5;assert(!C1AF14Scan(path,&v,&step));
  v.members[1].team=4;v.members[1].kind=C1AF14_OTHER;assert(!C1AF14Scan(path,&v,&step));
 }
+/* The opposed-motion decision is made during the first pass, before
+ * assigning a detour peer. Reproduce the 4096-case reference grid. */
+static void oncoming(void){
+ static const float speed[][2]={{-.05f,0},{-.0499f,0},{-3.1f,-4.117f},{-.001f,8},
+                                 {.01f,-.05f},{0,4},{-.04f,.03f},{-.04f,.031f}};
+ static const float distance[]={33.45f,45,85,96};
+ static const int categories[]={1,2,4,7},tails[]={536,532,2047,0};
+ unsigned char path[C1PF_BYTES]={0},old[C1PF_BYTES];
+ C1AF14Frame v={0},before;
+ C1AF14Member *r=v.members+1;
+ C1AF14Stage step,saved;
+ int i,kept=0,passed=0;
+ for(i=0;i<C1AF14_ROWS;i++)v.members[i].kind=C1AF14_FREE;
+ v.members[0].kind=C1AF14_ACTOR;v.members[0].team=1;
+ r->kind=C1AF14_ACTOR;r->slot=536;r->team=1;r->hit=2047;r->motionKnown=r->goalKnown=1;
+ v.now=37500;v.empty778=1;v.mask=0x2820011;v.interval=96;v.delta[0]=4;v.velocity[0]=80;
+ C1PFSetShort(path,0x380,5);C1PFSetShort(path,0x382,5);
+ C1PFSetFloat(path,0x398,1);C1PFSetFloat(path,0x3a4,1);C1PFSetFloat(path,0x3b0,.001f);
+ C1PFSetWord(path,0x3b8,16);
+ for(i=0;i<4096;i++){
+  const int j=(i/2)%4,k=(i/256)%8;
+  const int expect=((i/64)&1)&&j!=3&&(k==0||k==2||k==3||k==7);
+  int actual;
+  v.members[0].slot=i&1?537:535;v.category=categories[(i/8)%4];
+  v.deadline=(i/32)&1?38300:0;v.inRange=(i/64)&1;
+  r->inRange=(i/128)&1;r->trBase[0]=distance[j];
+  r->delta[0]=speed[k][0];r->delta[1]=speed[k][1];
+  C1PFSetShort(path,0x38a,tails[j]);C1PFSetFloat(path,0x3ac,i<2048?4.897f:92.4f);
+  memcpy(old,path,sizeof(old));before=v;
+  assert(C1AF14Scan(path,&v,&step));
+  actual=step.classified==1&&step.store770&&step.timeout==38000&&!step.retire&&!step.pairedStop;
+  assert(!memcmp(old,path,sizeof(old))&&!memcmp(&before,&v,sizeof(v)));
+  assert(actual==expect&&step.opposing==expect);
+  if(!expect){passed++;continue;}
+  assert(step.tail==tails[j]&&step.deadline==v.deadline&&!step.store6fe&&!step.store774);
+  assert(!step.nearKind&&step.nearIndex==C1AF14_ROWS&&C1AF14KeepsPath(&v,&step));
+  saved=step;step.timeout--;assert(!C1AF14KeepsPath(&v,&step));
+  step=saved;step.store774=1;assert(!C1AF14KeepsPath(&v,&step));
+  step=saved;step.opposing=0;assert(!C1AF14KeepsPath(&v,&step));
+  kept++;
+ }
+ assert(kept==768&&passed==3328);
+ r->trBase[0]=33;v.now=INT32_MAX-499;
+ memset(&step,0x5a,sizeof(step));saved=step;
+ assert(!C1AF14Scan(path,&v,&step)&&!memcmp(&step,&saved,sizeof(step)));
+ v.now--;assert(C1AF14Scan(path,&v,&step)&&step.opposing&&step.timeout==INT32_MAX);
+ v.now=37500;r->yieldsToOwner=1;
+ assert(C1AF14Scan(path,&v,&step)&&!step.opposing&&step.classified==-1);
+ printf("PASS oncoming waits=%d other=%d retained deadline, tail, timeout and overflow\n",kept,passed);
+}
 static void movingActor(void){
  C1AF14Frame v={0},before;
  C1AF14Member *r=v.members+1;
@@ -86,7 +136,7 @@ static void movingActor(void){
  r->delta[0]=-.05f;
  assert(C1AF14Resolve(path,&v,&step));
  v.inRange=1;
- assert(!C1AF14Resolve(path,&v,&step));
+ assert(C1AF14Resolve(path,&v,&step)&&step.opposing&&C1AF14KeepsPath(&v,&step));
  v.inRange=0;r->trBase[0]=29.999f;
  assert(!C1AF14Resolve(path,&v,&step));
  v.velocity[0]=1;
@@ -164,7 +214,7 @@ static void retainedPlayer(void){
  puts("PASS delay and cleared-peer pauses keep the route, pending actor contact excluded");
 }
 int main(void){
- detached();movingActor();retainedPlayer();
+ detached();movingActor();retainedPlayer();oncoming();
  int n=0;
  for(int i=-5000;i<=5000;i++){
   float y=(float)i/100;

@@ -28,7 +28,7 @@ typedef struct {
     int classified,nearKind,nearIndex;
     float limitSquared,nearSquared,direction[2];
     int timeout,deadline,tail;
-    int clearPairs,store770,store6fe,store774,retire,pairedStop;
+    int clearPairs,store770,store6fe,store774,retire,pairedStop,opposing;
 } C1AF14Stage;
 
 static int C1AF14Validate(const unsigned char *p,const C1AF14Frame *v){
@@ -106,6 +106,8 @@ static int C1AF14CorridorClear(const unsigned char*p,const C1AF14Frame*v,const C
 /* The owner supplies normalized movement after 539CE, including a peer
  * yielding to this actor. A close hit may create a new +11D0 link
  * (53A21), so defer it together with any real yielding decision. */
+/* -1 stops the owner immediately, 0 retains a candidate for the
+ * second pass and 1 continues the scan. */
 static int C1AF14ActorClear(const unsigned char*p,const C1AF14Frame*v,const C1AF14Member*r,
     float a,float b,float x,float y,float speed,float projection,float squared,float margin,float radius){
     float u,w;
@@ -121,6 +123,10 @@ static int C1AF14ActorClear(const unsigned char*p,const C1AF14Frame*v,const C1AF
             if((double)projection+margin<=0)return 1;
             return v->members[v->owner].slot>r->slot && (double)u*a+(double)w*b<margin;
         }
+        /* Opposed movement inside the original interval can pause an
+         * actor already in range. No retry, tail or paired stop is
+         * assigned, even if an earlier detour has a live deadline. */
+        if(v->inRange&&!r->yieldsToOwner&&r->team==v->members[v->owner].team)return -1;
         if(v->inRange || (squared<900.f &&
            (double)velocity[0]*velocity[0]+(double)velocity[1]*velocity[1]<1.0))return 0;
         if(v->members[v->owner].slot<r->slot)return 1;
@@ -177,8 +183,16 @@ static int C1AF14ScanInner(const unsigned char *p,const C1AF14Frame *v,C1AF14Sta
         if(r->kind==C1AF14_OTHER && !(v->mask&UINT32_C(0x02000000)))continue;
         if(r->kind==C1AF14_OTHER && r->team==excluded[v->members[v->owner].team] &&
            C1AF14CorridorClear(p,v,r,a,b,x,y,speed,projection,squared))continue;
-        if(r->kind==C1AF14_ACTOR &&
-           C1AF14ActorClear(p,v,r,a,b,x,y,speed,projection,squared,margin,radius))continue;
+        if(r->kind==C1AF14_ACTOR){
+            int clear=C1AF14ActorClear(p,v,r,a,b,x,y,speed,projection,squared,margin,radius);
+            if(clear>0)continue;
+            if(clear<0){
+                if(v->now>INT32_MAX-500)return 0;
+                s.nearKind=0;s.nearIndex=C1AF14_ROWS;
+                s.timeout=v->now+500;s.store770=1;s.opposing=1;
+                *out=s;return 1;
+            }
+        }
         /* 53DB0 retains the closest blocking candidate. An opposing
          * player outside 37.5 units can complete 53F35 without a stop.
          * A nearer peer still owns the remainder of this decision. */
@@ -244,12 +258,17 @@ static int C1AF14Scan(const unsigned char *p,const C1AF14Frame *v,C1AF14Stage *o
 }
 
 /* 53500 can return 1 without calling 52A30. The current +770 delay
- * short-circuits the scan, or 54877 drops the last peer outside
+ * short-circuits the scan, opposing travel sets a fresh pause, or
+ * 54877 drops the last peer outside
  * category 1 once +774 expires. Neither operation consumes the path.
- * Both still require the independent 53330 check in the caller. */
+ * All still require the independent 53330 check in the caller. */
 static int C1AF14KeepsPath(const C1AF14Frame*v,const C1AF14Stage*s){
-    if(s->classified!=1 || s->retire || s->pairedStop || v->nonzero11d0 || s->store770 ||
+    if(s->classified!=1 || s->retire || s->pairedStop || v->nonzero11d0 ||
        s->nearKind || s->nearIndex!=C1AF14_ROWS || s->store774)return 0;
+    if(s->opposing||s->store770)
+        return s->opposing==1&&s->store770==1&&s->clearPairs==1&&!s->store6fe&&
+               v->inRange==1&&v->now>=v->timeout&&v->now<=INT32_MAX-500&&
+               s->timeout==v->now+500&&s->deadline==v->deadline;
     if(v->now<v->timeout)return s->clearPairs==1 && !s->store6fe && s->timeout==v->timeout;
     return s->clearPairs==2 && s->store6fe && s->tail==2047 &&
            v->category!=1 && v->now>=v->deadline;

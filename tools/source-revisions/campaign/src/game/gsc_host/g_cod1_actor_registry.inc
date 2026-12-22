@@ -142,7 +142,7 @@ typedef struct {
         uint64_t frame, goal;
         uint64_t releasedFrame, releasedTree, releasedSlot, releasedSelection, releasedSerial;
         unsigned releasedLeaf;
-        int timeout, source, category, kind;
+        int timeout, source, category, kind, opposing;
     } mapPath;
     C1ContactPair contacts;
     GscEntityRef grenade1164;

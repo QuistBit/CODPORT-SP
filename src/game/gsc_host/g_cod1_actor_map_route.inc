@@ -181,7 +181,7 @@ static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_
    blocker.serial=other.serial;blocker.owner=other.entity;
    in.stationaryComplete=1;
   }
-  if(scanned&&(a->combat.active||prior)&&C1AF14KeepsPath(&v,&step)){
+  if(scanned&&(a->combat.active||a->positionPostinit)&&C1AF14KeepsPath(&v,&step)){
    if(!ActorMapStopClear(l,now))return 0;
    in.stationaryComplete=1;
   }
@@ -219,6 +219,10 @@ static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_
  if(step.store6fe)C1PFSetShort(path,0x38a,step.tail);
  if(path==candidate)memcpy(a->defaults.pathWords,candidate,sizeof(candidate));
  if(step.store774)a->defaults.cell0774=step.deadline;
+ if(step.store770||v.now>=v.timeout)a->mapPath.opposing=step.opposing;
+ if(g_debugMove.integer&&step.opposing)
+  G_Printf("[map oncoming] owner=%u tick=%d until=%d count=%d tail=%d retry=%d\n",
+   l->entity.slot,now,step.timeout,C1PFShort(path,0x380),step.tail,step.deadline);
  if(step.store770)a->mapPath.timeout=step.timeout;
  a->mapPath.goal=a->goal.assignment;
  a->mapPath.frame=frame;
