@@ -107,6 +107,8 @@ GscLocomotionMainResult gsc_session_owned_pain_status(GscSession*s,uint64_t id,G
  assert(s==&scene&&id==3&&sel==42&&cert.owner.epoch==5&&cert.serial==43&&cert.current==ActorInheritedCertificate);
  ++query;v.ok=live;return v;
 }
+/* Pain tests do not provide a retained travel wait. */
+static int ActorMapTravelStop(const cod1ActorRecord_t*a,int now){(void)a;(void)now;return 0;}
 @CODE@
 static void start(int base){
  cod1ActorRecord_t*a=cod1Actors;

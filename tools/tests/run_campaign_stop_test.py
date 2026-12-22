@@ -98,7 +98,8 @@ typedef struct {
 } cod1ActorScriptedController_t;
 typedef struct {
  uint64_t pathGraphReceipt,goalGraphReceipt;
- int pathPlanning,alive;
+ int pathPlanning,alive,positionPostinit,pair;
+ struct {struct {unsigned slot;} owner;} avoidance77c;
  uint32_t nativeMode264;
  unsigned sentientIndex;
  cod1ActorScriptedController_t scriptedController;
@@ -106,13 +107,16 @@ typedef struct {
  struct {int currentTop,currentStack[6],claimedNode40,mounted;} turretMount;
  cod1ActorCriticalState_t critical;
  struct {unsigned char pathWords[C1PF_BYTES];struct {int cell0120;} allocation;} defaults;
- struct {uint64_t frame,goal;int kind,category,source,timeout;} mapPath;
+ struct {uint64_t frame,goal;int kind,category,source,timeout,opposing;} mapPath;
  struct {int assigned;uint64_t assignment;int changed;} goal;
  struct {int active,busy;} motion;
 } cod1ActorRecord_t;
 #define COD1_SENTIENT_CAPACITY 1
 static struct { int time; } level;
 static cod1ActorRecord_t cod1Actors[1];
+/* The detour fixture tests both entity leases. Vary their read result
+ * here to exercise selection and the actual critical command queue. */
+static int ActorMapYieldState(const cod1ActorRecord_t*a){return a->pair;}
 /* Stance passes no animation request. A node query here is a regression. */
 static int ActorMapPendingNode(const cod1ActorRecord_t*a,const GscActorAnimationRequest*q){
  assert(0 && "unexpected animation node read from stance");
@@ -377,6 +381,48 @@ static void validatePainStack(cod1ActorRecord_t a){
  assert(ActorMapSelectedPath(&a));a.critical.commands[0].operation=2;
  assert(!ActorMapSelectedPath(&a));
 }
+static void validateTravel(cod1ActorRecord_t src){
+ int n=0;
+ for(int paired=0;paired<=1;paired++)for(int orient=2;orient<=4;orient+=2)
+ for(int remain=1;remain<=500;remain++){
+  cod1ActorRecord_t a=src,bad;
+  unsigned char saved[C1PF_BYTES];
+  a.positionPostinit=1;a.pathGraphReceipt=a.goalGraphReceipt;
+  a.defaults.allocation.cell0120=orient;
+  a.turretMount.currentStack[0]=a.critical.stack[0]=4;
+  C1PFSetShort(a.defaults.pathWords,0x380,3);
+  C1PFSetShort(a.defaults.pathWords,0x382,3);
+  C1PFSetShort(a.defaults.pathWords,0x38a,paired?21:2047);
+  memcpy(saved,a.defaults.pathWords,sizeof(saved));
+  a.avoidance77c.owner.slot=21;a.pair=paired;a.mapPath.opposing=!paired;
+  level.time=11000;a.mapPath.timeout=level.time+remain;
+  assert(ActorMapTravelStop(&a,level.time)&&!ActorMapStopped(&a));
+  assert(Cod1ActorCriticalBegin(&a.critical,0)==COD1_CRITICAL_READ_LABEL);
+  assert(ActorMapOrdinaryStack(&a)&&ActorMapSelectedPath(&a));
+  bad=a;bad.pathPlanning=1;assert(!ActorMapOrdinaryStack(&bad));
+  bad=a;bad.positionPostinit=0;assert(!ActorMapOrdinaryStack(&bad));
+  bad=a;bad.defaults.allocation.cell0120=3;assert(!ActorMapOrdinaryStack(&bad));
+  bad=a;bad.mapPath.timeout=level.time+501;assert(!ActorMapOrdinaryStack(&bad));
+  bad=a;bad.pair=-1;assert(!ActorMapOrdinaryStack(&bad));
+  bad=a;bad.pair=!a.pair;assert(!ActorMapOrdinaryStack(&bad));
+  bad=a;bad.pathGraphReceipt++;assert(!ActorMapOrdinaryStack(&bad));
+  bad=a;bad.goal.assignment++;assert(!ActorMapOrdinaryStack(&bad));
+  bad=a;bad.mapPath.category=1;assert(!ActorMapOrdinaryStack(&bad));
+  bad=a;bad.mapPath.kind=1;assert(!ActorMapOrdinaryStack(&bad));
+  bad=a;bad.critical.commands[0].state=9;assert(!ActorMapOrdinaryStack(&bad));
+  bad=a;bad.alive=0;assert(!ActorMapOrdinaryStack(&bad));
+  bad=a;C1PFSetShort(bad.defaults.pathWords,0x380,4);assert(!ActorMapOrdinaryStack(&bad));
+  assert(ActorMapConsumeState(&a,level.time,0)&&a.turretMount.currentTop==1);
+  assert(ActorMapOrdinaryStack(&a)&&ActorMapTravelStop(&a,level.time));
+  assert(Cod1ActorCriticalEnd(&a.critical,0)==COD1_CRITICAL_LEFT);
+  assert(ActorMapOrdinaryStack(&a)&&ActorMapConsumeState(&a,level.time,0));
+  assert(!a.turretMount.currentTop&&ActorMapOrdinaryStack(&a)&&!ActorMapStopped(&a));
+  assert(!memcmp(a.defaults.pathWords,saved,sizeof(saved)));
+  assert(C1PFShort(a.defaults.pathWords,0x380)==3&&a.mapPath.timeout==level.time+remain);
+  ++n;
+ }
+ printf("PASS retained stop transitions=%d invalid=%d\n",n,n*13);
+}
 static void validateStop(void){
  validateOverride();
  assert(ActorMapInterestMode(0,44,-120)==1&&ActorMapInterestMode(1,-0.0f,0)==1);
@@ -389,6 +435,7 @@ static void validateStop(void){
  src.mapPath.goal=12;src.mapPath.source=1;src.mapPath.category=7;src.mapPath.frame=99;
  C1PFSetShort(src.defaults.pathWords,0x386,1);
  cod1Actors[0]=src;
+ validateTravel(src);
  validateStack(src);
  validatePainStack(src);
  for(int source=2;source<=3;++source){
@@ -681,7 +728,8 @@ def stop_guard():
     guards = GUARDS.replace("/* transition deadline */", route[start:end])
     step = (ROOT / "src/game/gsc_host/g_cod1_actor_path_step.inc").read_text(encoding="utf-8")
     override = step[step.index("static int ActorMapOverrideCurrent("):step.index("static int ActorMapMotionStep(")]
-    return STAGE + select[a:b] + select[a0:b0] + pending + stance[c:d] + guards.replace("/* stop override */", override)
+    travel = step[step.index("static int ActorMapTravelStop("):step.index("static int ActorMapMovementState(", step.index("static int ActorMapTravelStop("))]
+    return STAGE + travel + select[a:b] + select[a0:b0] + pending + stance[c:d] + guards.replace("/* stop override */", override)
 
 
 def main():

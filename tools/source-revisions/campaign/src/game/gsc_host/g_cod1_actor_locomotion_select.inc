@@ -3,6 +3,7 @@ static int ActorMapNewController(const cod1ActorRecord_t*,const cod1ActorLease_t
 /* A locomotion request must originate in the graph decision made for
  * this actual closed frame. A stale input or an unassigned goal is invalid. */
 static int ActorMapRouteGoal(const cod1ActorLease_t*,const cod1ActorRecord_t*);
+static int ActorMapTravelStop(const cod1ActorRecord_t*,int);
 static int ActorMapStopShape(const cod1ActorRecord_t*a){
  return !a->pathGraphReceipt&&a->goalGraphReceipt&&a->mapPath.frame&&
    a->mapPath.source==1&&a->mapPath.category==7&&!a->mapPath.kind&&
@@ -14,6 +15,11 @@ static int ActorMapStopShape(const cod1ActorRecord_t*a){
  * route. Do not treat a moving actor as having reached its goal. */
 static int ActorMapCriticalRoute(const cod1ActorRecord_t*a){
  if(ActorMapStopShape(a))return 1;
+ /* The stop MAIN can push state 8 while yielding. The route and its
+  * current wait still own the next frame, including EXIT from 8. */
+ if(a->mapPath.source==1)return !a->pathPlanning&&
+    (a->defaults.allocation.cell0120==2||a->defaults.allocation.cell0120==4)&&
+    ActorMapTravelStop(a,level.time);
  return a->alive&&!a->combat.active&&!a->pathPlanning&&a->mapPath.frame&&
    (a->mapPath.source==2||a->mapPath.source==3)&&
    a->mapPath.category==1&&!a->mapPath.kind&&
