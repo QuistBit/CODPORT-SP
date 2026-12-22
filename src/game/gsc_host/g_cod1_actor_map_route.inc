@@ -7,6 +7,7 @@
 
 typedef struct {
  C1MapPoseCall frame;
+ uint64_t firstInit;
  const GscActorControllerPrefixRun*returned;
  GscActorControllerPrefixRun completion;
  cod1ActorRecord_t actor;
@@ -284,6 +285,20 @@ static int ActorMapBindPosition(const cod1ActorLease_t*l,cod1ActorRecord_t*a,
  a->goal.assignment=1;a->goalGraphReceipt=receipt;
  return 1;
 }
+/* An actor with no scripted record has no POP receipt. Resolve its own
+ * post-init goal against this graph. Never synthesize a setgoalnode. */
+static int ActorMapFirstGoal(const cod1ActorLease_t*l,cod1ActorRecord_t*a){
+ const cod1SentientRecord_t*t=cod1Sentients+l->sentientIndex;
+ uint64_t graph;
+ if(!ActorMapFirstVisit(l,a)||cod1ActorGoalBusy||t->rawGoal.node0040||t->claimGraph)return 0;
+ if(a->goal.assigned||a->goal.assignment)return ActorMapRouteGoal(l,a);
+ if(a->goalGraphReceipt||!ActorMapPositionFields(a,t)||
+    !(graph=G_Cod1PositionGoalGraph(l->entity.epoch))||
+    (t->rawGoal.entityGoal.epoch&&t->chainGraph!=graph))return 0;
+ memcpy(a->goal.position,t->rawGoal.position,12);
+ a->goal.assignment=1;a->goalGraphReceipt=graph;
+ return 1;
+}
 /* Only the setgoalnode writer may recheck its old target with the edit
  * active. Ordinary readers still require an idle goal host. */
 static int ActorMapStoredGoal(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
@@ -353,7 +368,7 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
  GscEntityExecutionCertificate cert={0};
  GscLocomotionMainResult main;
  int ok=0,stage=0,oldSource,forced;
- uint64_t selection;
+ uint64_t selection,first=0;
  if(!s||!q||!id||id!=q->binding.bank.id||!row||
     (run&&(run->record_present||run->frontier!=GSC_ACTOR_CONTROLLER_RESUMED4_THINK_HELD||
       !run->task_serial||!run->main_receipt))||
@@ -362,10 +377,13 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
  if(!ActorLeaseValid(l)||i>=COD1_ACTOR_CAPACITY||l->kind!=COD1_ACTOR_LEASE_ACTOR||
     (run&&(!ActorRefEqual(&l->entity,&run->entity)||run->actor_serial!=l->serial)))return 0;
  a=cod1Actors+i;t=cod1Sentients+l->sentientIndex;m=&a->scriptedController;
- if(a->alive&&!a->goal.assigned&&!a->goal.assignment&&
+ if(!run&&a->alive&&!m->selectionSerial){
+  if(!ActorMapFirstGoal(l,a))return 0;
+  first=m->initTask;
+ }else if(a->alive&&!a->goal.assigned&&!a->goal.assignment&&
     !ActorMapBindPosition(l,a,run,q->generation))return 0;
  selection=m->selectionSerial;oldSource=m->currentSource;
- if(!run&&a->alive){
+ if(!run&&!first&&a->alive){
   C1MapGoalOwner owner={0};
   if(a->mapPath.goal>a->goal.assignment||m->lastSelectionFrame>=q->generation||
      ActorMapRunningGoalOwner(l,&owner,0)!=2)return 0;
@@ -373,6 +391,7 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
  if(a->alive&&t->rawGoal.entityGoal.epoch&&
     (!ActorMapRouteGoal(l,a)||!ActorRefreshFollowGoal(a,cod1Sentients+l->sentientIndex,error,cap)))return 0;
  c=calloc(1,sizeof(*c));if(!c)return 0;
+ c->firstInit=first;
  c->frame.clock.q=q;c->frame.clock.owner=*row;c->frame.borrowed=row;c->frame.request=*q;
  c->frame.record=cod1GenericActors[i].revision;c->frame.tree=cod1ActorXAnim[i].tree.revision;
  if(!a->alive){
@@ -383,7 +402,7 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
  }
  if(!ActorMapPublishCurrent(&c->frame)||!ActorMapRouteGoal(l,a)||
     (run&&(!m->resumed4||m->currentSource!=4||m->selectionSerial!=run->selection_serial||!ActorControllerUnrouted(a)))||
-    m->force250||!m->selectionSerial||
+    m->force250||(first?(first!=m->initTask||!ActorMapFirstVisit(l,a)):!m->selectionSerial)||
     !ActorMapOrdinaryStack(a)||a->motion.busy||a->motion.model||
     a->stationaryGoal||a->pathPlanning||cod1NormalRecords[i]||cod1MapTrees.projection[i].queued.selection||
     !ActorMapRoutePosition(l,&v))goto done;
@@ -447,11 +466,18 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
  if(!C1PFShort((const unsigned char*)a->defaults.pathWords,0x380)&&
     C1TargetRange(v.position,v.goal,a->nativeData.actor.cell074c)){
   /* An unchanged assignment can remain at rest. This never satisfies
-   * a script objective or prevents the next setgoalnode from replanning. */
+   * a script objective or prevents the next setgoalnode from replanning.
+   * For a first visit select STOP from the actual in-range, pathless
+   * position, after applying the ordinary proximity and contact checks. */
   stage=11;
-  if(run||!ActorMapStopped(a)||v.node40||
+  if(run||(!first&&!ActorMapStopped(a))||v.node40||
      ((v.node8||v.node4c)&&!ActorFollowTarget(t))||
      !ActorMapStopClear(l,q->now))goto done;
+  if(first){
+   if(!ActorMapFirstVisit(l,a)||!ActorMapRouteGoal(l,a))goto done;
+   a->mapPath.goal=a->goal.assignment;a->mapPath.source=1;
+   a->mapPath.category=7;a->mapPath.kind=0;
+  }
   /* 655D3/65517. Once the route has gone, an explicit goal yaw
    * selects face-angle. Otherwise a reached goal selects interest. */
   a->defaults.allocation.cell0120=!a->rawGoalCell078f?2:t->defaults.cell0020==-1.0f?4:5;

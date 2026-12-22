@@ -81,6 +81,14 @@ static int locomotion_end_death(R243ControllerLease*l,R243ControllerMainOwner*o)
  memset(o,0,sizeof(*o));
  return 1;
 }
+/* Reserving an unused slot does not authorize an entry. Map selection
+ * subsequently has to prove first dispatch using the same closed GAME
+ * clock, with no replacement service or previous MAIN selection. */
+static int locomotion_first_source(int source,int mapped,int owned,uint64_t painSelection){
+ if(!mapped)return source==1||source==2;
+ return owned&&!painSelection&&GscMapOrdinarySource(source)&&
+        source!=GSC_MAP_DEATH&&source!=GSC_MAP_PAIN;
+}
 /* Both adapters supply either checked borrowed ranges or their own C locals.
  * The final application still sees the current map and certificate. */
 /* 65760 reads the retained thread before notify, perception or a new
@@ -135,7 +143,7 @@ static int locomotion_vm_execute(GscRuntime*r,const GscEntityExecutionCertificat
   replacement.lease=l;replacement.owner=owner;replacement.seal=*owner;
   service.context=&replacement;service.run=r243_replace_main;
  }else{
-  if(!source||r->map_actor_animations_enabled)goto done;
+  if(!locomotion_first_source(source,r->map_actor_animations_enabled,owned,painSelection))goto done;
   for(i=0;i<32;i++)if(!r->r243_controller_main[i].used){owner=r->r243_controller_main+i;break;}
   if(!owner)goto done;
  }
@@ -156,6 +164,8 @@ static int locomotion_vm_execute(GscRuntime*r,const GscEntityExecutionCertificat
  }
  if(!r243_controller_current(l)||!selected.selection_serial||memcmp(&selected.certificate,&cert,sizeof(cert))||
     replacement.failed||replacement.busy||(service.run&&(selected.source_changed?replacement.next!=2:replacement.next!=0)))goto done;
+ if(!service.run&&r->map_actor_animations_enabled&&
+    (!selected.source_changed||selected.selection_serial!=1))goto done;
  if(!selected.source_changed){
   Task*t=owner->task;
   if(!owner->used||owner->selection!=selected.selection_serial||!r243_main_task_owned(r,t,owner->task_serial)||

@@ -1,4 +1,5 @@
 #include "../cod1_gsc/gsc_map_ordinary_source.h"
+static int ActorMapNewController(const cod1ActorRecord_t*,const cod1ActorLease_t*,uint64_t);
 /* A locomotion request must originate in the graph decision made for
  * this actual closed frame. A stale input or an unassigned goal is invalid. */
 static int ActorMapRouteGoal(const cod1ActorLease_t*,const cod1ActorRecord_t*);
@@ -239,6 +240,14 @@ static int ActorMapRouteDomain(const C1ControllerOperation*o,const cod1ActorReco
  const GscActorControllerRequest*q=&o->q.step;
  const cod1ActorLease_t*l=&o->lease;
  const cod1ActorScriptedController_t*m=&a->scriptedController;
+ if(!m->selectionSerial){
+  if(!o->before||q->locomotion_source==GSC_MAP_DEATH||q->locomotion_source==GSC_MAP_PAIN||
+     !ActorMapNewController(a,l,o->map.bank.program)||
+     o->before->scriptedController.initTask!=m->initTask)return 0;
+ }else if(!m->lastSelectionFrame||m->lastSelectionFrame>q->frame_generation||
+    (m->currentSource==4?
+       (!m->resumed4&&(q->locomotion_source!=GSC_MAP_DEATH||!ActorMapUnroutedDeath(a))):
+       (m->resumed4||!GscMapOrdinarySource(m->currentSource))))return 0;
  return o->kind==C1CTRL_SELECT&&o->map.bank.program&&o->map.bank.epoch==l->entity.epoch&&
   !o->map.queued.selection&&!o->replacing9&&o->before&&a->serial==l->serial&&
   GscMapOrdinarySource(q->locomotion_source)&&q->locomotion_source==a->mapPath.source&&
@@ -250,13 +259,29 @@ static int ActorMapRouteDomain(const C1ControllerOperation*o,const cod1ActorReco
   !memcmp(&a->goal,&o->before->goal,sizeof(a->goal))&&ActorMapRouteGoal(l,a)&&
   (q->locomotion_source==GSC_MAP_DEATH?!a->pathPlanning:ActorMapSelectedPath(a))&&
   !a->motion.busy&&!a->motion.model&&!a->motion.active&&!a->stationaryGoal&&
-  m->entered&&!m->invalid&&m->actorSerial==l->serial&&(!m->force250||q->locomotion_source==GSC_MAP_PAIN)&&m->selectionSerial&&
-  m->lastSelectionFrame&&m->lastSelectionFrame<=q->frame_generation&&
-  ((m->currentSource==4&&(m->resumed4||
-      (q->locomotion_source==GSC_MAP_DEATH&&ActorMapUnroutedDeath(a))))||
-    (!m->resumed4&&GscMapOrdinarySource(m->currentSource)))&&
+  m->entered&&!m->invalid&&m->actorSerial==l->serial&&(!m->force250||q->locomotion_source==GSC_MAP_PAIN)&&
   (q->locomotion_source==GSC_MAP_DEATH||ActorMapOrdinaryStack(a))&&!cod1NormalRecords[l->actorIndex]&&
   a->scriptedAux.record==FRESH_AUX_EMPTY&&a->scriptedAux.link==FRESH_LINK_UNATTACHED;
+}
+/* 4D84C can finish a dynamic Actor without queuing a scripted animation.
+ * Keep its first ordinary selection distinct from both a POP and a lost
+ * retained MAIN. Selection and subsequent perception repeat these checks
+ * even if entering combat has changed the actual base state. */
+static int ActorMapNewController(const cod1ActorRecord_t*a,const cod1ActorLease_t*l,uint64_t program){
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ return program&&a->alive&&a->serial==l->serial&&l->serial&&a->spawnCompletion.operation&&
+   a->spawnCompletion.program==program&&a->spawnCompletion.serial==l->serial&&
+   a->spawnCompletion.runtime==m->runtime&&a->spawnCompletion.catalog==m->catalog&&
+   a->positionPostinit&&a->targetAttempted&&a->dynamicTargetApplied&&!a->placedTargetApplied&&
+   !a->stationaryGoal&&m->initialized&&m->entered&&!m->invalid&&m->initTask&&
+   m->actorSerial==l->serial&&m->runtime&&m->catalog&&!m->currentSource&&!m->selectionSerial&&
+   !m->lastSelectionFrame&&!m->resumed4&&!m->force250&&
+   !a->mapPath.releasedFrame&&!a->mapPath.releasedSelection&&!a->mapPath.releasedLeaf&&
+   !a->mapPath.releasedSerial&&!a->mapPath.releasedSlot&&!a->mapPath.releasedTree&&
+   !a->turretMount.mounted&&!a->turretMount.currentTop&&!a->critical.top&&!a->critical.command_count&&
+   !a->motion.busy&&!a->motion.active&&!a->motion.model&&!a->pathPlanning&&
+   a->scriptedAux.prefix==FRESH_PREFIX_UNUSED&&a->scriptedAux.record==FRESH_AUX_EMPTY&&
+   a->scriptedAux.link==FRESH_LINK_UNATTACHED&&ActorMapOrdinaryStack(a);
 }
 /* Shared canonical native MAIN source and actual state queue. The selected
  * ordinary domain admits a single critical section over base 4 or 2. */

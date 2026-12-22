@@ -104,6 +104,17 @@ static int ActorMapDeathPoseLease(const GscEntityRef*ref,cod1ActorLease_t*l){
      (f->open&&!f->done&&f->frame>a->mapPath.frame&&G_Cod1GscMapPathPartial(l,f->identity,f->frame)));
 }
 static int ActorMapPendingCoverMove(const cod1ActorLease_t*,const cod1ActorRecord_t*);
+/* The scheduler already holds a completed, same-frame clock. A pending
+ * scripted record owns its own dispatch and always takes priority. */
+static int ActorMapFirstVisit(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
+ const unsigned i=l->actorIndex;
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ return !a->combat.active&&!a->combat.receipt&&!a->mapPath.frame&&!a->mapPath.source&&
+    !a->mapPath.goal&&!a->pathGraphReceipt&&!a->mapPath.contact.serial&&
+    !cod1NormalRecords[i]&&!cod1MapTrees.projection[i].queued.selection&&
+    ActorMapNewController(a,l,cod1GenericMapOwner.program)&&ActorControllerUnrouted(a)&&
+    ActorFactoryCompletedTarget(l,m->runtime,m->catalog)&&ActorMapFaceBound(i);
+}
 static int ActorMapRunningPath(const C1MCPrepared*row,uint64_t frame){
  const unsigned i=row->lease.actorIndex;
  const cod1ActorRecord_t*a=cod1Actors+i;
@@ -149,6 +160,10 @@ int G_Cod1MapControllerReady(const C1MCPrepared*row,int now,uint64_t generation)
  }
  if(ready)return ready;
  ready=FoleyPrivateQueuedController(&row->lease.entity,now,generation,&serial);
+ if(!ready&&cod1Actors[i].spawnCompletion.operation){
+  if(!ActorMapFirstVisit(&row->lease,cod1Actors+i))return -1;
+  return 3;
+ }
  if(ready<0&&g_debugMove.integer){
   const cod1ActorRecord_t*a=cod1Actors+i;
   G_Printf("[map ready] refused owner=%u tick=%d source=%u top=%d resume=%d selection=%llu record=%d goal=%d motion=%d queued=%d\n",row->lease.entity.slot,now,a->scriptedController.currentSource,a->turretMount.currentTop,a->scriptedController.resumed4,a->scriptedController.selectionSerial,a->scriptedAux.record,a->goal.assigned,a->motion.active,a->critical.command_count);

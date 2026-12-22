@@ -67,6 +67,9 @@ static int ActorMapPathSightSame(const C1MapPathOperation*c){
  if(!ActorLeaseValid(l)||!a->alive||!ActorLocomotionControllerCurrent(a,l->serial)||
     !ActorMapOrdinaryStack(a)||a->scriptedAux.record!=FRESH_AUX_EMPTY||
     a->scriptedAux.link!=FRESH_LINK_UNATTACHED)return 0;
+ if(c->firstInit)return !c->returned&&c->firstInit==m->initTask&&
+   !a->mapPath.frame&&!a->mapPath.source&&!a->mapPath.goal&&
+   ActorMapNewController(a,l,c->frame.request.binding.bank.program)&&ActorMapRouteGoal(l,a);
  if(c->returned)return ActorMapCombatReturnSame(c,l,a);
  return a->mapPath.frame&&a->mapPath.frame<c->frame.request.generation&&
    a->mapPath.goal&&a->mapPath.goal<=a->goal.assignment&&(a->goal.assigned||ActorMapRouteGoal(l,a))&&
