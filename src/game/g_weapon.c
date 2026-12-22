@@ -46,6 +46,9 @@ If you have questions concerning this license or the applicable additional terms
 #include "gsc_host/g_cod1_actor_bullet.h"
 #include "bg_cod1_bullet_priority14.h"
 #define COD1_PLAYER_LOCATION_SHOTS 1
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+#include "g_cod1_native_grenade.h"
+#endif
 #endif
 #endif
 
@@ -1667,6 +1670,63 @@ void CalcMuzzlePoints( gentity_t *ent, int weapon ) {
 	CalcMuzzlePoint( ent, weapon, forward, right, up, muzzleEffect );
 }
 
+#ifdef G_COD1_NATIVE_GRENADE_H
+/* A fire event survives a weapon switch. Keep the emitted definition and
+ * the firing allocation stable while the factory publishes the missile.
+ * The factory also pins client spawn, registry, fuse and model ownership. */
+typedef struct {
+    GscEntityRef owner;
+    gclient_t *client;
+    int now, weapon, definition;
+    unsigned hash;
+} cod1PlayerThrow_t;
+
+static int Cod1PlayerThrowCurrent(void *context) {
+    const cod1PlayerThrow_t *shot = context;
+    const gentity_t *ent;
+    const cwDef_t *weapon;
+    if (level.time != shot->now || level.restarted ||
+        !G_Cod1EntitySameAllocation(&shot->owner)) return 0;
+    ent = &g_entities[shot->owner.slot];
+    weapon = CW_Get(shot->definition);
+    return ent->s.number == (int)shot->owner.slot && ent->client == shot->client &&
+        !shot->client->ps.aiChar && !(ent->r.svFlags & SVF_CASTAI) &&
+        weapon && weapon->hash == shot->hash &&
+        CW_FamilyRoot(shot->definition) == CW_WeaponRoot(shot->weapon);
+}
+
+static int Cod1PlayerThrow(gentity_t *ent, int weapon, int definition,
+                           const cwDef_t *d, const vec3_t start, const vec3_t velocity) {
+    cod1NativeGrenadeRequest_t request = {0};
+    cod1PlayerThrow_t shot = {0};
+    GscEntityRef missile;
+    double fuse = CW_Number(d, "fuseTime");
+    if (!(fuse > 0 && fuse <= 2147483647.0) || fuse != (int)fuse ||
+        !G_Cod1EntityCapture(ent, &shot.owner) || !ent->client ||
+        CW_Get(definition) != d) return 0;
+    shot.client = ent->client;
+    shot.now = level.time;
+    shot.weapon = weapon;
+    shot.definition = definition;
+    shot.hash = d->hash;
+    request.owner = shot.owner;
+    request.definition = definition;
+    request.revision = CW_RegistryRevision();
+    request.resourceHash = shot.hash;
+    request.fuseMsec = (int)fuse;
+    VectorCopy(start, request.origin);
+    VectorCopy(velocity, request.velocity);
+    if (!Cod1PlayerThrowCurrent(&shot) ||
+        !G_Cod1NativeGrenadeCreate(&request, &missile, Cod1PlayerThrowCurrent, &shot))
+        return 0;
+    if (g_debugMove.integer > 1)
+        G_Printf("[player grenade] owner=%u tick=%d weapon=%d slot=%u generation=%u deadline=%d\n",
+                 shot.owner.slot, shot.now, weapon, missile.slot, missile.generation,
+                 g_entities[missile.slot].nextthink);
+    return 1;
+}
+#endif
+
 /*
 ====================
 G_Cod1FireWeapon
@@ -1678,7 +1738,7 @@ Bullet_Fire() consumes WeaponDef damage, making the old per-weapon RTCW
 spread/damage cases redundant for the player path.
 ====================
 */
-static qboolean G_Cod1FireWeapon( gentity_t *ent, int shotWeapon ) {
+static qboolean G_Cod1FireWeapon( gentity_t *ent, int shotWeapon, int emitted ) {
     const cwDef_t *d;
     const char *type;
 
@@ -1687,6 +1747,13 @@ static qboolean G_Cod1FireWeapon( gentity_t *ent, int shotWeapon ) {
     }
 
     d = shotWeapon==ent->client->ps.weapon ? CW_PSDef( &ent->client->ps ) : CW_WeaponDef(shotWeapon);
+#ifdef G_COD1_NATIVE_GRENADE_H
+    if (emitted >= 0 && G_Cod1MapEntities()) {
+        const cwDef_t *eventDef = CW_Get(emitted);
+        if (eventDef && !strcmp(CW_String(eventDef, "weaponType"), "grenade"))
+            d = eventDef;
+    }
+#endif
     if ( !d ) {
         return qfalse;
     }
@@ -1713,6 +1780,15 @@ static qboolean G_Cod1FireWeapon( gentity_t *ent, int shotWeapon ) {
             VectorNormalize( throwDirection );
             inherited = DotProduct( ent->client->ps.velocity, throwDirection );
             VectorMA( velocity, inherited, throwDirection, velocity );
+#ifdef G_COD1_NATIVE_GRENADE_H
+            if (G_Cod1MapEntities()) {
+                int definition = emitted >= 0 ? emitted : CW_Find(d->name);
+                if (!Cod1PlayerThrow(ent, shotWeapon, definition, d, start, velocity))
+                    G_Error("CoD player grenade launch lost its firing allocation or resources");
+                /* Never replay a consumed event through the legacy launcher. */
+                return qtrue;
+            }
+#endif
             ent->client->ps.grenadeTimeLeft = (int)CW_Number( d, "fuseTime" );
             m = fire_grenade( ent, start, velocity, WP_GRENADE_PINEAPPLE );
         } else {
@@ -1764,7 +1840,7 @@ qboolean G_Cod1FireWeaponEvent(gentity_t *ent,int event,int parameter) {
     if(ent->client->ps.persistant[PERS_HWEAPON_USE] && ent->active)return qtrue;
     s_quadFactor=ent->client->ps.powerups[PW_QUAD]?g_quadfactor.value:1;
     CalcMuzzlePoints(ent,shotWeapon);
-    return G_Cod1FireWeapon(ent,shotWeapon);
+    return G_Cod1FireWeapon(ent,shotWeapon,parameter-1);
 }
 
 /*
@@ -1799,7 +1875,7 @@ void FireWeapon( gentity_t *ent ) {
 	CalcMuzzlePoints( ent, ent->s.weapon );
 
 	/* CoD player weapons no longer enter the RTCW weapon switch below. */
-	if ( G_Cod1FireWeapon( ent, ent->client->ps.weapon ) ) {
+	if ( G_Cod1FireWeapon( ent, ent->client->ps.weapon, -1 ) ) {
 		return;
 	}
 
