@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0712](../optimization/native-game-runtime/evidence/iteration-0710/README.md)** Проверить setflaggedAnimKnobAll на активном дереве машины, ход часов и доставку animdone. Повторить бой у бункера и установку маяка.
+
 **[E0711](../optimization/native-game-runtime/evidence/iteration-0709/README.md)** Продолжить на Pathfinder от реального контакта автомобиля с trigger_multiple. Сверить действия сценария, положение машины и доступ к маяку.
 
 **[E0710](../optimization/native-game-runtime/evidence/iteration-0708/README.md)** Объединить изменения и восстановить штатное удаление динамического актёра. Проверять Pathfinder прямым запуском.

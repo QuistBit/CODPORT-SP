@@ -4,6 +4,16 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0710 · [E0712](native-game-runtime/evidence/iteration-0710/README.md)
+
+Проверены смерть и ранение часового с возвратом к бою, проезд грузовиков и установка маяка. После вызова автосохранения остановка на анимации самолёта. Оценки сохранены.
+
+Затронуты в технической работе — [Actor · создание, привязка и INIT](ENGINE_SYSTEMS_READINESS.md#s-actor), [Триггеры, области и активация](ENGINE_SYSTEMS_READINESS.md#s-trigger), [NPC AI · Think и порядок обработки](ENGINE_SYSTEMS_READINESS.md#s-think), [Сценарная анимация · animscripted и MAIN](ENGINE_SYSTEMS_READINESS.md#s-scripted), [GSC VM · задачи и кадры вызова](ENGINE_SYSTEMS_READINESS.md#s-vm), [GSC · R237, ожидания и продолжение кадра](ENGINE_SYSTEMS_READINESS.md#s-scheduler), [XAnim · банк, дерево и часы](ENGINE_SYSTEMS_READINESS.md#s-xanim), [GAME · сущности и жизненный цикл уровня](ENGINE_SYSTEMS_READINESS.md#s-game), [CGAME · кадр и построение сцены](ENGINE_SYSTEMS_READINESS.md#s-cgame), [GAME, CGAME, UI · ABI и syscalls](ENGINE_SYSTEMS_READINESS.md#s-abi), [Транспорт · VehicleNode, движение и события](ENGINE_SYSTEMS_READINESS.md#s-vehicles), [Жизненный цикл gentity_t · delete, G_FreeEntity и освобождение данных VM](ENGINE_SYSTEMS_READINESS.md#s-entity-lifetime).
+
+**Сверка зависимостей.** Сверены 82 системы, 201 зависимость без циклов и 167 путей исходников. На 20 прямых запусках Pathfinder проверены GAME 86 и CGAME 61, две версии ENGINE и CGAME, одна UI. Все четыре файла 322m совпадают с ZIP. Проверены контакт транспорта с зоной, время жизни script_origin и возврат из реакции на ранение. Анимация машины, сериализация VM и прохождение всей миссии остаются открытыми.
+
+Критерии и оценки не изменились.
+
 ## 0709 · [E0711](native-game-runtime/evidence/iteration-0709/README.md)
 
 Убраны остановки при удалении водителя и грузовика, смене хвата и замене цели в движении. Проверены раннее попадание в голову, переход к бункеру и стрельба из укрытий. Оценки сохранены.
