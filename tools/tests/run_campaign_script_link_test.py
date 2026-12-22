@@ -45,7 +45,8 @@ typedef struct {
 } ScriptModelThreadOwner;
 static ScriptModelThreadOwner scriptModelThreads[MAX_GENTITIES];
 static C1EntityLink cod1EntityLinks[MAX_GENTITIES];
-static struct {GscEntityRef owner;} scriptMotion[MAX_GENTITIES][2];
+typedef struct {GscEntityRef owner; int phase;} ScriptMotionAxis;
+static ScriptMotionAxis scriptMotion[MAX_GENTITIES][2];
 static int G_Cod1EntitySameAllocation(const GscEntityRef*r){
     return r&&(EntityLinkSame(r,&child)||EntityLinkSame(r,&parent));
 }
@@ -99,6 +100,34 @@ static int trap_Cod1DObjPlayback(const cod1PlayRequest_t*q,void*l,cod1PlayResult
 }
 """
 
+BIRTH = r"""
+static uint64_t cod1EntityEpoch=1;
+static int cod1EntityActive=1,failedBirth,refuseBirth;
+static uint32_t cod1EntityGeneration[MAX_GENTITIES],cod1EntityRetired[MAX_GENTITIES],cod1ScriptReservation[MAX_GENTITIES];
+static struct {GscEntityRef owner;int broken;} scriptLaunch[MAX_GENTITIES];
+static void G_Error(const char *msg){(void)msg;failedBirth++;}
+static int clear_owner(const GscEntityRef *q){
+    return q&&q->epoch==cod1EntityEpoch&&q->slot<MAX_GENTITIES&&q->generation==cod1EntityGeneration[q->slot];
+}
+#define G_Cod1TurretFactoryBeforeFree clear_owner
+#define G_Cod1VehicleBeforeFree clear_owner
+#define ScriptTreeRelease clear_owner
+#define G_Cod1PlayerLifetimeBeforeBirth(e,r) ((void)0)
+#define G_Cod1PlayerLifetimeAfterBirth(e) ((void)0)
+#define ActorDObjFreeOwner clear_owner
+#define ActorSpatialUnlinkOwner clear_owner
+#define AmmoDObjFreeOwner(r,b,a,n) clear_owner(r)
+#define EntityLinksRetire(r,b) clear_owner(r)
+#define BodyAllocationRetire clear_owner
+#define BodyAllocationDetach(r) (!refuseBirth&&clear_owner(r))
+#define ActorRetireEntity(r) ((void)0)
+#define AmmoCandidateRetire(r) ((void)0)
+#define NativeStaticDetachAndRetire(r) ((void)0)
+#define EntityVisitBorn(r) ((void)0)
+#define ActorRefEqual EntityLinkSame
+
+"""
+
 TEST = r"""
 #include "g_cod1_script_record_visit.inc"
 
@@ -111,6 +140,26 @@ int main(void){
     cod1ScriptRecordEdge_t ref;
     c1asr14Record_t record={0};
     self->s.number=child.slot;
+    /* A launched rotating model is dispatched as an item. Its script
+     * motion frame never consumes the angular trajectory before deletion. */
+    GscEntityRef former=child;--former.generation;
+    cod1EntityGeneration[child.slot]=former.generation;
+    scriptMotion[child.slot][1].owner=scriptLaunch[child.slot].owner=former;
+    scriptMotion[parent.slot][0].owner=parent;
+    refuseBirth=1;G_Cod1EntityBorn(self);
+    assert(failedBirth==1&&cod1EntityGeneration[child.slot]==former.generation);
+    assert(EntityLinkSame(&former,&scriptMotion[child.slot][1].owner));
+    refuseBirth=0;G_Cod1EntityBorn(self);
+    assert(failedBirth==1&&cod1EntityGeneration[child.slot]==child.generation);
+    assert(EntityLinkSame(&parent,&scriptMotion[parent.slot][0].owner));
+    assert(!scriptMotion[child.slot][1].owner.epoch&&!scriptLaunch[child.slot].owner.epoch);
+    scriptMotion[child.slot][0].owner=former;
+    --former.generation;
+    ScriptMotionRetireAllocation(&former);
+    assert(scriptMotion[child.slot][0].owner.epoch);
+    ++former.generation;
+    ScriptMotionRetireAllocation(&former);
+    assert(!scriptMotion[child.slot][0].owner.epoch);
     model->owner=child;model->kind=1;model->tree.topology=9;
     play->cursor=2;play->space.definition=4;play->clip=4;play->recordLive=1;
     assert(C1ASR14_NormalBasis(&record,4,0,start,zero));
@@ -178,7 +227,7 @@ int main(void){
     memcpy(play->record,&record,sizeof(record));finish=1;replaceStop=1;
     assert(G_Cod1ScriptRecordVisit(self)==-1&&stops==2&&links==7&&play->cursor==2);
     assert(!memcmp(play->record,&replacement,sizeof(replacement)));
-    puts("PASS linked corrections, callback replacements, terminal double publication and live detach");
+    puts("PASS reused launch slots, linked corrections, callback replacements, terminal double publication and live detach");
     return 0;
 }
 """
@@ -195,6 +244,10 @@ def main():
     links = (GAME / "gsc_host/g_cod1_entity_links.inc").read_text(encoding="utf-8")
     dobj = (GAME / "cod1_dobj.h").read_text(encoding="utf-8")
     host = (GAME / "g_cod1_entity_host.h").read_text(encoding="utf-8")
+    entity = (GAME / "gsc_host/g_cod1_entity_host.c").read_text(encoding="utf-8")
+    birth = span(entity, "void G_Cod1EntityBorn(", "int G_Cod1ScriptTreeBeforeClear(")
+    start = entity.index("static void ScriptMotionRetireAllocation(const GscEntityRef*previous){")
+    retire = entity[start:entity.index("\n}", start) + 2]
     data = "\n".join([
         PRE,
         span(dobj, "#define COD1_PLAYBACK_VERSION", "typedef struct {uint32_t node;"),
@@ -206,6 +259,9 @@ def main():
         span(links, "static int EntityLinkDynamicModel(", "static int EntityLinkCapable("),
         span(links, "static void EntityLinkPose(", "static int EntityLinkDetach("),
         span(links, "int G_Cod1EntityLinkRunEntity(", "/* Only a bound immediate item"),
+        BIRTH,
+        retire,
+        birth,
         TEST,
     ])
     with tempfile.TemporaryDirectory() as work:

@@ -46,6 +46,7 @@ static int EntityLinkPrivate(const void*,size_t);
 static void EntityLinksReset(void);
 static void ModelPartReset(void);
 static void EntityVisitBorn(const GscEntityRef*);
+static void ScriptMotionRetireAllocation(const GscEntityRef*);
 static int EntityLinksRetire(const GscEntityRef*,int);
 static int ActorFactoryPrivate(const void*,size_t);
 static void ActorFactoryReset(void);
@@ -344,6 +345,7 @@ void G_Cod1EntityBorn( gentity_t *ent ) {
     ActorRetireEntity( &previous );
     AmmoCandidateRetire( &previous );
     NativeStaticDetachAndRetire(&previous);
+    ScriptMotionRetireAllocation(&previous);
     if(cod1ScriptReservation[slot]){
         cod1EntityGeneration[slot]=cod1ScriptReservation[slot];
         cod1ScriptReservation[slot]=0;
@@ -1707,6 +1709,22 @@ const GscEntityPredicateHost *G_Cod1EntityPredicateHost( void ) {
 #include "g_cod1_grenade_player_natives.inc"
 #include "g_cod1_item_lifecycle.inc"
 #include "g_cod1_yaw_motion.inc"
+/* A launched model visits item physics instead of its script axes. The
+ * angular command can still be present when that allocation is deleted.
+ * Retire only rows belonging to the departing generation on a proven birth,
+ * before a new linked record can claim this slot. No completion is due. */
+static void ScriptMotionRetireAllocation(const GscEntityRef*previous){
+    unsigned slot=previous->slot;
+    int i;
+    if(!previous->epoch||!previous->generation)return;
+    for(i=0;i<2;++i){
+        ScriptMotionAxis *axis=&scriptMotion[slot][i];
+        if(ActorRefEqual(previous,&axis->owner))memset(axis,0,sizeof(*axis));
+    }
+    if(ActorRefEqual(previous,&scriptLaunch[slot].owner))
+        memset(scriptLaunch+slot,0,sizeof(scriptLaunch[slot]));
+}
+
 #include "g_cod1_entity_delete.inc"
 #include "g_cod1_entity_links.inc"
 #include "g_cod1_script_record_visit.inc"
