@@ -4,6 +4,16 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0714 · [E0716](native-game-runtime/evidence/iteration-0714/README.md)
+
+После взрыва завершена передача тела часового. В Pathfinder две командные зоны сработали по касанию. Боец отсоединился с активной анимацией. Следующая остановка на setgoalentity игрока в строке 1009. Оценки сохранены.
+
+Затронуты в технической работе — [Триггеры, области и активация](ENGINE_SYSTEMS_READINESS.md#s-trigger), [Actor · создание, привязка и INIT](ENGINE_SYSTEMS_READINESS.md#s-actor), [GSC · notify, waittill, endon и полезная нагрузка](ENGINE_SYSTEMS_READINESS.md#s-events), [GSC · R237, ожидания и продолжение кадра](ENGINE_SYSTEMS_READINESS.md#s-scheduler), [CM и SV · формы, маски и трассировка](ENGINE_SYSTEMS_READINESS.md#s-collision), [GAME · сущности и жизненный цикл уровня](ENGINE_SYSTEMS_READINESS.md#s-game), [Жизненный цикл gentity_t · delete, G_FreeEntity и освобождение данных VM](ENGINE_SYSTEMS_READINESS.md#s-entity-lifetime), [Связи сущностей · linkto, unlink и обход дочерних объектов](ENGINE_SYSTEMS_READINESS.md#s-entity-link), [GSC VM · задачи и кадры вызова](ENGINE_SYSTEMS_READINESS.md#s-vm), [Сценарная анимация · animscripted и MAIN](ENGINE_SYSTEMS_READINESS.md#s-scripted), [XAnim · банк, дерево и часы](ENGINE_SYSTEMS_READINESS.md#s-xanim), [Крепления, модели оружия и связи по тегам](ENGINE_SYSTEMS_READINESS.md#s-attachments), [Смерть, удаление и повторная выдача Actor](ENGINE_SYSTEMS_READINESS.md#s-retire), [NPC · атака, стрельба и укрытия](ENGINE_SYSTEMS_READINESS.md#s-npc-combat), [Взгляд, поворот корпуса и ориентация](ENGINE_SYSTEMS_READINESS.md#s-look), [Здоровье, урон и события попадания](ENGINE_SYSTEMS_READINESS.md#s-damage), [Гранаты, полёт, прогноз и подбор](ENGINE_SYSTEMS_READINESS.md#s-grenades).
+
+**Сверка зависимостей.** Сверены 82 системы, 201 зависимость без циклов и 167 путей исходников. В семи запусках Pathfinder проверены модули 86/61, передача тела и командные зоны. В 375 пройден вызов unlink на строке 972, выбор позиции союзника на строке 1009 пока блокирует кадр.
+
+Критерии и оценки не изменились.
+
 ## 0713 · [E0715](native-game-runtime/evidence/iteration-0713/README.md)
 
 В Pathfinder два прохода Lite до маяка начались с разных атак на часового. Исправлены бросок гранаты, урон от взрыва и переход от бега к гибели. В 365 после установки маяка первый десантник снизился до высоты 107,4. Оценки сохранены.

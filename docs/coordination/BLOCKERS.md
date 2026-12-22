@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0716](../optimization/native-game-runtime/evidence/iteration-0714/README.md)** Проход 375 дошёл через маяк и посадку первого союзника до Pathfinder 1009. Выбор точки следования в опубликованной цепочке узлов пока отсутствует. Проверка бокового шага в переходном кадре требует повторения в игре.
+
 **[E0715](../optimization/native-game-runtime/evidence/iteration-0713/README.md)** Pathfinder. При спуске десантника найден trigger_multiple 167 с маской союзников. В 346 и 365 проверка области отклоняет непустой список до проверки касания. Сохранение VM и Session отсутствует.
 
 **[E0714](../optimization/native-game-runtime/evidence/iteration-0712/README.md)** Pathfinder. После сигнала animdone у C-47 и начала высадки запуск потока для узла маршрута прерывается в realplane_guy_drops на строке 942. Сохранение VM и Session отсутствует. Точный момент двух отказов из журнала E0712 требует дальнейшей проверки.

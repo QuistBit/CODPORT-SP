@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0716](../optimization/native-game-runtime/evidence/iteration-0714/README.md)** Добавить поиск свободной позиции в цепочке игрока, проверить setgoalentity при высадке, повторить бой в бункере. Сохранить исходные GSC и обычную последовательность целей.
+
 **[E0715](../optimization/native-game-runtime/evidence/iteration-0713/README.md)** Проверить для trigger_multiple командные маски, точное касание, уведомления, очередь и таймер. Повторить высадку и проверить передачу тела после взрыва.
 
 **[E0714](../optimization/native-game-runtime/evidence/iteration-0712/README.md)** Проверить владение узлом маршрута при запуске и ожидании дочернего потока. Повторить высадку в Pathfinder. Сохранить проверки смены боевого потока, тела и повторной мимики.
