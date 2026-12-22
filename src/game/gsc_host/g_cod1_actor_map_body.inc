@@ -216,6 +216,7 @@ static int BodyLinkFrame(C1MapPoseCall*c,const C1BodyBind*b,const C1BodyModel*m,
     VectorCompare(e->r.currentAngles,e->s.apos.trBase);
 }
 
+extern int G_Cod1GscMapBodyDeath(const C1MCRequest*,const C1MCPrepared*);
 /* 59614 returns 2 when the death MAIN has finished. The VM has
  * delivered killanimscript at H and relinquished its one retained root.
  * The actor's identity is still current up to the tree transfer. */
@@ -279,7 +280,13 @@ static int ActorMapCompleteDeath(C1MapPoseCall*c){
  bind.tree=cod1MapTrees.other[1+move.slot].revision;
  ActorRetireEntity(ref);
  stage=6;
+ /* 4D66D is the conversion event on the same allocation. Actor and
+  * Sentient are gone and the body owns the tree. No further damage or
+  * controller transition is involved. Recheck before creating its DObj. */
  if(!BodyConversionCurrent(c)||ActorLeaseRecordsValid(l)||!BodyMemberAt(move.slot,ref)||
+    !G_Cod1GscMapBodyDeath(c->clock.q,c->borrowed)||
+    !BodyConversionCurrent(c)||ActorLeaseRecordsValid(l)||!BodyMemberAt(move.slot,ref)||
+    cod1MapTrees.other[1+move.slot].revision!=bind.tree||
     !BodyModelBind(&bind,BodyConversionCurrent,c))goto fail;
  stage=7;
  {

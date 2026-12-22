@@ -35,9 +35,11 @@ static int locomotion_scripted_death(const R243ControllerMainOwner*owner,
     !owner->ordinary_source&&!owner->initial_stop&&!owner->resumed_generation&&
     owner->selection&&owner->receipt;
 }
-/* GAME 59614 / 4C550. A completed animation is different from a
- * returned root whose children are still running. In particular a
- * malformed live descendant must never be treated as an empty family. */
+/* GAME 59614 tests the retained death MAIN. 4C550 sends killanimscript,
+ * then 4D66D posts death on the surviving entity after the tree exchange.
+ * Self threads subscribed to that death (e.g. facial animation) cannot
+ * finish first. Prove the whole family and the exact endon here. Leave
+ * cancellation to the VM at delivery, including other entity subscribers. */
 static int locomotion_death_returned(const GscRuntime*r,const R243ControllerMainOwner*o,
  int owned,int source,uint64_t frame){
  const Task*t;
@@ -50,7 +52,11 @@ static int locomotion_death_returned(const GscRuntime*r,const R243ControllerMain
     t->retained_owner_refs!=1||t->map_path_main!=t->serial)return 0;
  for(i=0;i<r->task_count;i++){
   const Task*child=task_at(r,i);
-  if(!child||(child!=t&&child->map_path_main==t->serial&&child->status!=TASK_DEAD))return 0;
+  if(!child)return 0;
+  if(child==t||child->map_path_main!=t->serial||child->status==TASK_DEAD)continue;
+  if(child->host_entry_pins||!r243_map_family_member(t,child)||
+     !state_ref_equal(&o->entity,&t->initial_self.entity)||
+     !endon_matches_owner(r,child,&o->entity,"death",0))return 0;
  }
  return 1;
 }
@@ -156,10 +162,8 @@ static int locomotion_vm_execute(GscRuntime*r,const GscEntityExecutionCertificat
      (source&&owner->ordinary_source!=source)||t->context_retired)goto done;
   if(t->status!=TASK_EVENT&&t->status!=TASK_SLEEP){
    if(!owned)goto done;
-   if(!r243_map_returned_main(r,t,owner->ordinary_source)){
-    if(!locomotion_death_returned(r,owner,owned,source,l->q.frame_generation))goto done;
-    ended=1;
-   }
+   if(locomotion_death_returned(r,owner,owned,source,l->q.frame_generation))ended=1;
+   else if(!r243_map_returned_main(r,t,owner->ordinary_source))goto done;
   }
   run.entity=owner->entity;run.task_serial=t->serial;
   run.status=t->status==TASK_DEAD?GSC_ENTITY_ENTRY_RETURNED:

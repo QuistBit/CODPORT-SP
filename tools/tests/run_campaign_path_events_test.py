@@ -69,6 +69,12 @@ int main(void){
  int i;
  C1MCPrepared copy;C1MCRequest frame;GscEntityRef brush;
  reset();assert(ground()&&count==1&&checks==2);
+ reset();expected="death";assert(G_Cod1GscMapBodyDeath(&q,&row)&&count==1&&checks==2);
+ reset();expected="death";alter=1;assert(!G_Cod1GscMapBodyDeath(&q,&row)&&count==1);
+ reset();expected="death";after=1;assert(!G_Cod1GscMapBodyDeath(&q,&row)&&count==1);
+ reset();expected="death";fail=1;assert(!G_Cod1GscMapBodyDeath(&q,&row)&&count==1);
+ reset();copy=row;assert(!G_Cod1GscMapBodyDeath(&q,&copy)&&!count);
+ reset();row.lease.entity.generation--;assert(!G_Cod1GscMapBodyDeath(&q,&row)&&!count);
  reset();expected="goal";assert(G_Cod1GscMapActorGoal(&q,&row)&&count==1&&checks==2);
  reset();expected="goal";alter=1;assert(!G_Cod1GscMapActorGoal(&q,&row)&&count==1);
  reset();assert(touch()&&count==2&&queries==4);

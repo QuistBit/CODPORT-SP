@@ -81,8 +81,13 @@ static int r243_main_task_owned(const GscRuntime*r,const Task*t,uint64_t serial)
  return t&&task_member(r,t)&&serial&&serial==t->serial&&t->retained_owner_refs;
 }
 static int endon_matches_owner(const GscRuntime*r,const Task*t,const Ref*owner,const char*event,unsigned object){
- return r&&t->kill&&t->endon_count&&state_ref_equal(owner,&t->initial_self.entity)&&
-  !strcmp(event,"killanimscript")&&!object;
+ int i;
+ if(!r||!t->endon_count||object||!state_ref_equal(owner,&t->initial_self.entity))return 0;
+ if(!strcmp(event,"killanimscript"))return t->kill;
+ if(!r->endon_enabled||t->status==TASK_DEAD)return 0;
+ for(i=0;i<t->endon_count;i++)if(t->endon[i].scope==EVENT_ENTITY&&
+   state_ref_equal(owner,&t->endon[i].owner)&&!strcmp(event,t->endon[i].event))return 1;
+ return 0;
 }
 static unsigned endingFault,notified;
 static int r243_controller_scope(R243ControllerLease*l){return l&&endingFault!=11;}
@@ -108,6 +113,7 @@ static int entity_notify_internal(GscRuntime*r,const Ref*entity,const char*name)
  case 8:++t->wake_ms;break;
  case 9:r->bucket++;break;
  case 10:r->actors[1]->status=TASK_READY;break;
+ case 19:r->actors[2]->endon_count=0;break;
  }
  return 0;
 }
@@ -347,6 +353,61 @@ static void finished_death_test(void){
  }
  puts("PASS completed death MAIN, 65536 lifetime cases and 19 notification outcomes");
 }
+static void death_endon_test(Task root,Task child){
+ unsigned i;
+ for(i=0;i<23;i++){
+  GscRuntime r={0};
+  Task t=root,a=child,b=child,first,last;
+  R243ControllerLease lease={0};
+  R243ControllerMainOwner*o=r.r243_controller_main;
+  t.host_entry_pins=t.depth=0;t.status=TASK_DEAD;t.retained_owner_refs=1;
+  a.host_entry_pins=0;a.status=TASK_EVENT;a.event_scope=EVENT_ENTITY;
+  a.endon_count=2;a.endon[1].scope=EVENT_ENTITY;
+  a.endon[1].owner=a.event_owner=a.initial_self.entity;
+  memcpy(a.event,"one",sizeof("one"));memcpy(a.endon[1].event,"death",sizeof("death"));
+  b=a;b.serial++;memcpy(b.event,"two",sizeof("two"));
+  r.task_count=3;r.actors[0]=&t;r.actors[1]=&a;r.actors[2]=&b;
+  r.map_actor_animations_enabled=r.endon_enabled=r.event_payloads_enabled=r.r237_frame_buckets_enabled=1;
+  r.bucket=23750;
+  o->task=&t;o->task_serial=t.serial;o->used=1;o->ordinary_source=GSC_MAP_DEATH;
+  o->entity=t.initial_self.entity;o->selection=3;o->receipt=71;o->last_frame=134;
+  lease.r=&r;lease.now=r.bucket;lease.time_root=5;lease.q.entity=o->entity;
+  lease.map.receipt=24;lease.q.frame_generation=135;lease.q.locomotion_source=GSC_MAP_DEATH;
+  endingFault=notified=0;
+  switch(i){
+  case 0:break;
+  case 1:b.status=TASK_SLEEP;break;
+  case 2:b.status=TASK_READY;b.r237_enqueued=1;break;
+  case 3:b.map_path_main++;b.endon_count=0;break;
+  case 4:b.status=TASK_DEAD;b.endon_count=0;break;
+  case 5:endingFault=19;break;
+  case 6:b.endon_count=0;break;
+  case 7:b.endon[1].owner.epoch++;break;
+  case 8:b.endon[1].owner.generation++;break;
+  case 9:b.endon[1].owner.slot++;break;
+  case 10:b.endon[1].scope=0;break;
+  case 11:memcpy(b.endon[1].event,"other",sizeof("other"));break;
+  case 12:b.certificate.current=other;break;
+  case 13:b.map_certificate.receipt++;break;
+  case 14:b.initial_self.entity.generation++;break;
+  case 15:b.host_entry_pins=1;break;
+  case 16:b.retained_owner_refs=1;break;
+  case 17:b.depth=0;break;
+  case 18:b.serial=t.serial;break;
+  case 19:b.context_retired=1;break;
+  case 20:o->entity.slot++;break;
+  case 21:r.endon_enabled=0;break;
+  case 22:r.actors[2]=NULL;break;
+  }
+  first=a;last=b;
+  assert(locomotion_death_returned(&r,o,1,GSC_MAP_DEATH,135)==(i<=5));
+  assert(locomotion_end_death(&lease,o)==(i<5));
+  assert(notified==(i<=5)&&t.retained_owner_refs==(i>=5)&&o->used==(i>=5));
+  assert(!memcmp(&a,&first,sizeof(a))&&(i==5||!memcmp(&b,&last,sizeof(b))));
+ }
+ endingFault=notified=0;
+ puts("PASS death subscribers before body transfer, unrelated tasks, stale endons and failed revalidation");
+}
 static int replacement_current(void*p){ return p!=NULL; }
 static void pain_replacement_test(Task root,Task child){
  unsigned i;
@@ -420,6 +481,7 @@ int main(void){
  r.actors[1]=r.executing_task=&child;
  assert(r243_map_path_executing(&r,&root));
  resumed(root,child);
+ death_endon_test(root,child);
  pain_replacement_test(root,child);
  CHANGE(root.host_entry_pins,1);CHANGE(root.status,TASK_SLEEP);CHANGE(root.status,TASK_DEAD);
  CHANGE(root.context_retired,1);CHANGE(root.initial_self.kind,1);CHANGE(root.map_path_main,4);
@@ -477,7 +539,7 @@ def main():
     death = read_function(CAMPAIGN / "gsc_vm_locomotion_main.inc", "static int locomotion_scripted_death(")
     returned_death = read_function(CAMPAIGN / "gsc_vm_locomotion_main.inc", "static int locomotion_death_returned(")
     end_death = read_function(CAMPAIGN / "gsc_vm_locomotion_main.inc", "static int locomotion_end_death(")
-    fixture = FIXTURE.replace("/* checks */", "\n".join((source, death, returned_death, end_death, binding, running, family, returned, finished_pain, pain_status, transfer, drain, resume_owner, resumed, kill)))
+    fixture = FIXTURE.replace("/* checks */", "\n".join((source, death, binding, running, family, returned_death, end_death, returned, finished_pain, pain_status, transfer, drain, resume_owner, resumed, kill)))
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)
