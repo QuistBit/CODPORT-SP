@@ -800,12 +800,17 @@ static int ActorMapPendingNode(const cod1ActorRecord_t*a,const GscActorAnimation
  const unsigned n=q->animation[0].ordinal;
  const unsigned index=(unsigned)(a-cod1Actors);
  if(index>=COD1_ACTOR_CAPACITY||!n||n>=C1GA_COUNT||
-    (cod1GenericDefinitions[n].children&&(cod1GenericDefinitions[n].flags&3u)!=2u)||
     (q->method!=GSC_ACTOR_ANIMATION_FLAGGED_RESTART&&q->method!=GSC_ACTOR_ANIMATION_KNOB))return 0;
  row=C1XAnimGet(&cod1ActorXAnim[index].tree,n);
+ /* The regular blend parent is selected at unit rate before the
+  * paused shot pose. It owns neither a sync phase nor a restart. */
+ if(cod1GenericDefinitions[n].children&&(cod1GenericDefinitions[n].flags&3u)!=2u){
+  if((cod1GenericDefinitions[n].flags&3u)||q->method!=GSC_ACTOR_ANIMATION_KNOB||
+     q->scalar_bits[2]!=0x3f800000u)return 0;
+ }else if(q->method==GSC_ACTOR_ANIMATION_KNOB&&q->scalar_bits[2])return 0;
  if(q->method==GSC_ACTOR_ANIMATION_KNOB)
   return !q->notify[0]&&q->scalar_bits[0]==0x3f800000u&&
-     q->scalar_bits[1]<0x7f800000u&&!q->scalar_bits[2]&&(!row||!row->flag.token);
+     q->scalar_bits[1]<0x7f800000u&&(!row||!row->flag.token);
  if(!q->notify[0]||!memchr(q->notify,0,sizeof(q->notify))||q->scalar_bits[1])return 0;
  return row&&row->server.goalWeight>0&&row->server.currentWeight>0&&!row->flag.token;
 }

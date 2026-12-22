@@ -70,7 +70,7 @@ static int MotionLink(const cod1ActorLease_t*l){
  ++links;return failure!=8;
 }
 static int ActorMapPublishCurrent(C1MapPoseCall*c){return c&&failure!=1;}
-static int ActorDeathLifetime(const cod1ActorRecord_t*a){return a==cod1Actors&&failure!=2;}
+static int ActorDeathLifetime(const cod1ActorRecord_t*a){return a==cod1Actors&&!a->alive&&failure!=2;}
 static int ActorClaimRead(const cod1ActorLease_t*l,int n,C1AC14Node*v){return !l->sentientIndex&&failure!=3;}
 static int BodyPoseUnattached(const GscEntityRef*r){return r&&failure!=4;}
 static void ActorProneRead(const cod1ActorRecord_t*a,c1apr14State_t*s){*s=a->pose;}
@@ -179,6 +179,37 @@ int main(void){
      break;
     }
     assert(ActorMapPendingCommand(a,&pose)==(change<=1||change==10));
+   }
+   /* An outgoing volley first selects the regular parent group at
+    * unit rate. The second call poses its sync child at rate zero. */
+   for(int change=0;change<=14;change++){
+    GscActorAnimationRequest parent={0};
+    parent.method=GSC_ACTOR_ANIMATION_KNOB;
+    parent.animation[0].ordinal=14;
+    parent.scalar_bits[0]=parent.scalar_bits[2]=0x3f800000u;
+    parent.scalar_bits[1]=0x3e19999au;
+    weighted=(c1XAnimRow_t){{1,.75f},{0}};
+    cod1GenericDefinitions[14].children=6;cod1GenericDefinitions[14].flags=0;
+    cod1GenericDefinitions[13].children=3;cod1GenericDefinitions[13].flags=0;
+    switch(change){
+    case 1:parent.animation[0].ordinal=13;break;
+    case 2:parent.scalar_bits[2]=0;break;
+    case 3:parent.scalar_bits[2]=0xbf800000u;break;
+    case 4:cod1GenericDefinitions[14].children=0;break;
+    case 5:cod1GenericDefinitions[14].flags=1;break;
+    case 6:cod1GenericDefinitions[14].flags=2;break;
+    case 7:cod1GenericDefinitions[14].flags=3;break;
+    case 8:weighted.flag.token=18;break;
+    case 9:strcpy(parent.notify,"shot");break;
+    case 10:parent.method=GSC_ACTOR_ANIMATION_FLAGGED_RESTART;break;
+    case 11:parent.scalar_bits[0]=0;break;
+    case 12:parent.scalar_bits[1]=0x7f800000u;break;
+    case 13:--m->lastSelectionFrame;break;
+    case 14:a->alive=1;break;
+    }
+    assert(ActorMapPendingCommand(a,&parent)==(change<=1));
+    if(change==13)++m->lastSelectionFrame;
+    if(change==14)a->alive=0;
    }
    q.method=GSC_ACTOR_ANIMATION_SET;
    assert(ActorMapPendingCommand(a,0)&&ActorMapPendingCommand(a,&q));
