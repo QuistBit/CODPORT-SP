@@ -1566,13 +1566,15 @@ int gsc_execute_entity_entry(GscRuntime *,const GscEntityScriptEntry *,GscEntity
  * No spawner hook, native code handle or complete postinit is supplied. */
 #define GSC_RESOURCE_BOOTSTRAP_MAX 32
 typedef struct { uint64_t receipt;int (*current)(uint64_t); } GscMapExecutionCertificate;
-/* Selection by the synchronous GAME host. Each certificate is still checked
- * on entry and exit of one read-only receiver scan. */
+/* A native read validates the execution owner before any allocation
+ * lookup. Generic providers and failed reads retain the exit check. */
 typedef struct {
     GscMapExecutionCertificate map, animation, developer;
     /* Optional native Training frame and read-only Actor lease callbacks. */
     int (*frame_active)(void);
     int (*actor_current)(const GscEntityRef *,uint64_t);
+    /* Only the synchronous native campaign binding supplies this owner. */
+    int (*vehicle_current)(const GscEntityRef *,uint64_t);
 } GscReadOnlyContext;
 void gsc_runtime_bind_readonly_context(GscRuntime *, const GscReadOnlyContext *,
     void *, int (*validate)(void *, const GscEntityRef *));

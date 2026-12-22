@@ -284,9 +284,19 @@ static int readonly_developer_selected(const GscRuntime*r,const GscReadOnlyConte
 }
 static int readonly_context_selected(const GscRuntime *r, const Task *task) {
     const GscReadOnlyContext *c = &r->readonly_context;
-    int actor=task->certificate.serial!=0;
+    int owner=task->certificate.serial!=0;
+    int actor=owner&&c->actor_current&&task->certificate.current==c->actor_current;
     if(c->frame_active&&!c->frame_active())return 0;
-    if(actor&&(!c->frame_active||!c->actor_current||task->certificate.current!=c->actor_current))return 0;
+    if(owner&&!c->frame_active)return 0;
+    /* Vehicle script threads carry their own execution certificate.
+     * Admit only the bound GAME callback with the original bootstrap
+     * map. The ordered entry check still validates the live vehicle or
+     * retires the task before any synchronous allocation reads. */
+    if(owner&&!actor&&(!c->actor_current||!c->vehicle_current||
+       task->certificate.current!=c->vehicle_current||task->returned_body.serial||
+       r->native_readonly_scan!=1||r->program->developer_value_only||
+       !r->map_actor_animations_enabled||!c->map.receipt||
+       !readonly_certificate_matches(&task->map_certificate,&c->map)))return 0;
     return c->map.current && r->executing_task == task &&
         r->entities.user == r->readonly_entity_user && r->entities.validate == r->readonly_entity_validate &&
         !r->error[0] && r->entities_enabled && r->anim_data_enabled &&

@@ -2411,6 +2411,7 @@ admit_program:
         readonlyContext.developer.receipt=gscMapDeveloper.token;
         readonlyContext.developer.current=GscMapDeveloperCurrent;
         readonlyContext.frame_active=GscCampaignScanActive;
+        readonlyContext.vehicle_current=G_Cod1VehicleThreadCurrent;
         G_Cod1BindReadOnlyActor(&readonlyContext);
         gsc_session_bind_scan(gscTestSession,gscTestId,G_Cod1EntityHost(),&readonlyContext,1);
     }else if (readonlyContext.map.current && readonlyContext.animation.current) {
