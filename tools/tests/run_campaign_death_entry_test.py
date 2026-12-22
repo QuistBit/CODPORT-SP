@@ -47,6 +47,7 @@ typedef struct {
  struct { uint64_t assignment;int assigned,changed;float position[3]; } goal;
  struct { struct { unsigned nativeContents; int cell01b4; } entity; } nativeData;
  int alive,pathPlanning;
+ uint32_t nativeMode264;
  struct { uint64_t frame; } towerTouch;
  struct { int present; } dobj;
  struct { int linked; } spatial;
@@ -240,6 +241,31 @@ int main(void){
   assert(a->pose.bodyPitch==(sample?13:5)&&a->pose.feetPitch==(sample?0:-5));
   if(!sample)assert(a->pose.duration==((category!=8&&dur>0&&start+dur<now)?0:dur));
   assert(ActorMapDeathStep(&c)&&released==claim&&traces==sample);
+  /* The current category belongs to this selection. A subsequent
+   * animMode store is consumed by the following selection. */
+  {
+   cod1ActorRecord_t keep=*a;
+   a->scriptedController.currentSource=GSC_MAP_DEATH;
+   assert(a->mapPath.category==4&&ActorMapMovementState(a));
+   a->nativeMode264=6;
+   assert(a->mapPath.category==4&&ActorMapMovementState(a));
+   assert(ActorMapDeathStep(&c)&&a->mapPath.category==6&&ActorMapMovementState(a));
+   assert(a->mapPath.kind==0&&a->defaults.allocation.cell0120==1);
+   a->nativeMode264=4;
+   assert(ActorMapDeathStep(&c)&&a->mapPath.category==4&&ActorMapMovementState(a));
+   a->nativeMode264=0;
+   assert(ActorMapDeathStep(&c)&&a->mapPath.category==4&&ActorMapMovementState(a));
+   for(unsigned mode=0;mode<=9;mode++){
+    a->mapPath.category=mode;
+    assert(ActorMapDeathSource(a)==(mode==4||mode==6));
+   }
+   a->mapPath.category=6;
+   for(unsigned mode=0;mode<=9;mode++){
+    a->nativeMode264=mode;
+    assert(ActorMapDeathSource(a)==(!mode||mode==4||mode==6));
+   }
+   *a=keep;
+  }
   {
    cod1ActorRecord_t keep=*a;
    GscEntityRef trigger={37};

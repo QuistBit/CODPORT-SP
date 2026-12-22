@@ -229,7 +229,9 @@ static int ActorMapDeathSource(const cod1ActorRecord_t*a){
    a->goalGraphReceipt&&(a->combat.active?a->combat.receipt==a->goalGraphReceipt:
     ActorMapUnroutedDeath(a)&&a->goal.assignment==1)&&
    a->mapPath.frame&&a->mapPath.goal&&a->mapPath.goal==a->goal.assignment&&
-   a->mapPath.source==GSC_MAP_DEATH&&a->mapPath.category==4&&!a->mapPath.kind&&
+   a->mapPath.source==GSC_MAP_DEATH&&!a->mapPath.kind&&
+   (a->mapPath.category==4||a->mapPath.category==6)&&
+   (!a->nativeMode264||a->nativeMode264==4||a->nativeMode264==6)&&
    a->defaults.allocation.cell0120==1&&
    (a->scriptedController.timer28==400||a->scriptedController.timer28==401);
 }

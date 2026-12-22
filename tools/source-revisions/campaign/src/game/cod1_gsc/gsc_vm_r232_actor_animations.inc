@@ -165,6 +165,19 @@ static GscActorCatalogView R232MapBindings(MapValidationInput*m,const GscRuntime
 }
 static int r243_command_scope(R243CommandCall*);
 static int r243_command_current(void*);
+/* A map MAIN is entered after the exclusive VM bucket closes.
+ * Only that exact invocation can request the controller transaction.
+ * R243MapPathCommand still proves the selection, actor and running task. */
+int R232MapPathMode(const GscRuntime*r,const GscActorAnimationRequest*q,
+ int(*current)(void*),void*ctx){
+ const MapValidationInput*m=mapValidationInput;
+ return r&&r->map_actor_animations_enabled&&!r->r237_frame_open&&r->r237_frame_generation&&
+  r->r243_controller_capture&&r->r243_controller_busy&&!r->r243_source_step_active&&
+  q&&q->method==GSC_ACTOR_ANIMATION_ANIM_MODE&&m&&m->request==q&&m->expected&&
+  !memcmp(q,m->expected,sizeof(*q))&&m->current==current&&current==actor_animation_current&&
+  m->context==ctx&&m->lease&&m->lease==ctx&&m->lease->runtime==r&&
+  !m->lease->checking&&actor_animation_scope(m->lease);
+}
 /* Method 12 keeps its own sealed VM call even when the map controller
  * also needs to verify the borrowed ordinals and executing movement task. */
 int R243MapPathFlagged(const GscActorAnimationRequest*q,int(*current)(void*),void*ctx){
@@ -469,7 +482,7 @@ static int actor_animation_invoke(GscRuntime *r,const Value *receiver,int descri
     source=r->r243_source_step_active;
     if(source&&r243CommandActive){r->entity_method_busy=0;return rfail(r,line,"source animation conflicts with an outstanding ordinary command");}
     if(source&&!r243_source_begin(r,&l,&q,&dispatch))goto retired;
-    if(kind==GSC_ACTOR_ANIMATION_ANIM_MODE && r->map_actor_animations_enabled && !source) {
+    if(kind==GSC_ACTOR_ANIMATION_ANIM_MODE && r->map_actor_animations_enabled && !source && r->r237_frame_open) {
         if(mapModeLease)goto retired;
         mapModeLease=&l;mapModeInput=&q;mapModeExpected=&original;
         error[0]=0;

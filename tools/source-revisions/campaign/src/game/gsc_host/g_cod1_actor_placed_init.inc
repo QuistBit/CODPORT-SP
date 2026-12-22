@@ -849,6 +849,7 @@ static int ActorMapAnimationLease(const GscEntityRef*ref,cod1ActorLease_t*l,
  if(!ActorMapDeathSource(a)||a->scriptedController.currentSource!=GSC_MAP_DEATH)return 0;
  if(!q)return 1; /* identity validation only */
  switch(q->method){
+  case GSC_ACTOR_ANIMATION_ANIM_MODE:
   case GSC_ACTOR_ANIMATION_SET:case GSC_ACTOR_ANIMATION_KNOB:
   case GSC_ACTOR_ANIMATION_KNOB_RESTART:case GSC_ACTOR_ANIMATION_CLEAR:
   case GSC_ACTOR_ANIMATION_KNOB_ALL:case GSC_ACTOR_ANIMATION_KNOB_ALL_RESTART:

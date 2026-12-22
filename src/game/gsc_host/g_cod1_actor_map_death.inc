@@ -259,7 +259,8 @@ static int ActorMapDeathStep(C1MapPoseCall*c){
  }
  a->defaults.allocation.cell0120=1;
  a->mapPath.frame=c->request.generation;
- a->mapPath.source=GSC_MAP_DEATH;a->mapPath.category=4;a->mapPath.kind=0;
+ a->mapPath.source=GSC_MAP_DEATH;a->mapPath.kind=0;
+ a->mapPath.category=a->nativeMode264?a->nativeMode264:4;
  return ActorMapDeathSource(a);
 }
 /* GAME 59693. The corpse contents mask is selected 500 ms after

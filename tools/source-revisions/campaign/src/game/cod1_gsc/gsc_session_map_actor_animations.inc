@@ -189,9 +189,10 @@ int MapModeSessionTake(const GscActorAnimationRequest *q,int (*current)(void *),
     l->taken=1;
     return 1;
 }
+extern int R232MapPathMode(const GscRuntime*,const GscActorAnimationRequest*,int(*)(void*),void*);
 extern int R243MapPathFlagged(const GscActorAnimationRequest*,int(*)(void*),void*);
 static int session_map_actor_animation_invoke(void*u,const GscActorAnimationRequest*input,char*error,size_t cap,int(*current)(void*),void*ctx){
- SessionMapActorAnimationLease l;int ok,command,pathFlag=0;int(*fence)(void*)=session_map_actor_animation_current;void*fenceContext=&l;GscSession*s=u;
+ SessionMapActorAnimationLease l;int ok,command,pathFlag=0,pathMode=0;int(*fence)(void*)=session_map_actor_animation_current;void*fenceContext=&l;GscSession*s=u;
  if(!s||!input||(cap&&!error)||session_animation_namespace_private(s,input,sizeof(*input))||
     session_animation_namespace_overlap(input,sizeof(*input),error,cap)||
     !session_map_actor_animation_begin(s,&input->entity,input->runtime_identity,input->now_ms,&l,error,cap,current,ctx))return 0;
@@ -211,7 +212,8 @@ static int session_map_actor_animation_invoke(void*u,const GscActorAnimationRequ
   }
   l.nonce=++sessionMapCommandNonce;sessionMapCommandActive=&l;fence=session_map_command_current;fenceContext=(void*)l.nonce;
  }
- if(l.q.method==GSC_ACTOR_ANIMATION_ANIM_MODE){
+ if(l.q.method==GSC_ACTOR_ANIMATION_ANIM_MODE)pathMode=R232MapPathMode(l.r,input,current,ctx);
+ if(l.q.method==GSC_ACTOR_ANIMATION_ANIM_MODE&&!pathMode){
   if(sessionMapModeActive||!R232MapModeFrame(l.r,input,current,ctx)||!fence(fenceContext))return 0;
   sessionMapModeActive=&l;
   ok=l.host.invoke(l.host.user,&l.q,error,cap,fence,fenceContext)==1&&l.taken;
@@ -229,7 +231,8 @@ static int session_map_actor_animation_invoke(void*u,const GscActorAnimationRequ
  }else if(!command){
   if(!fence(fenceContext)||MapSessionLookCaller(NULL)||sessionMapValidation||sessionMapValidationSerial==UINTPTR_MAX)return 0;
   l.nonce=++sessionMapValidationSerial;l.taken=-1;sessionMapValidation=&l;
-  ok=l.host.invoke(l.host.user,&l.q,error,cap,session_map_validation_current,(void*)l.nonce)==1&&l.taken==2;
+  ok=l.host.invoke(l.host.user,&l.q,error,cap,session_map_validation_current,(void*)l.nonce)==1&&
+     l.taken==2&&(!pathMode||l.initialSetTaken);
   sessionMapValidation=NULL;
   ok=ok&&fence(fenceContext);
  }else ok=fence(fenceContext)&&l.host.invoke(l.host.user,&l.q,error,cap,fence,fenceContext)==1&&fence(fenceContext)&&l.taken;

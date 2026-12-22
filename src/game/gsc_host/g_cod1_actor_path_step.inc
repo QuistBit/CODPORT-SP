@@ -568,7 +568,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
     !a->mapPath.goal||!m->selectionSerial||
     (dying?m->currentSource!=GSC_MAP_DEATH:pain?m->currentSource!=GSC_MAP_PAIN:aiming?m->currentSource!=(cover?a->mapPath.source:searching?GSC_MAP_REACQUIRE:GSC_MAP_COMBAT):
      (stopped?m->currentSource!=1:(m->currentSource<(moving?1:2)||m->currentSource>3)))||
-    a->defaults.allocation.cell025c!=category||(!cover&&a->nativeMode264)||m->nativeClass268!=cover||
+    a->defaults.allocation.cell025c!=category||(!cover&&!dying&&a->nativeMode264)||m->nativeClass268!=cover||
     (dying||pain?orientation!=1:combat?(searchEnd?(orientation!=3&&orientation!=4):
       orientation!=(cover?1:aiming&&(!searching||m->timer28==211)?3:4)):
      (a->defaults.allocation.cell0134||(orientation!=2&&orientation!=4&&(!stopped||orientation!=5))))||

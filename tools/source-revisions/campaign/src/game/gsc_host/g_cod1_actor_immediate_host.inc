@@ -6,6 +6,9 @@ static void ActorOrientationReset(void);
 static int ActorAnimationMotionPrivate(const void*,size_t);
 static void ActorAnimationMotionReset(void);
 static int ActorAnimationMotionInvoke(const GscActorAnimationRequest*,char*,size_t,int(*)(void*),void*);
+static int ActorModeNumber(const char*);
+static int ActorModeStore(cod1ActorRecord_t*,int);
+static int ActorMapModeReady(unsigned);
 static struct {int busy,cancelled;uint64_t serial;void*stage;size_t bytes;} cod1ActorImmediateOperation;
 static GscActorAnimationHost cod1ActorImmediateFacade;
 static int ActorImmediatePrivate(const void*p,size_t n){return ActorOrientationPrivate(p,n)||MoveDeltaGamePrivate(p,n)||ActorFloatPrivate(p,n)||ActorStancePrivate(p,n)||ActorAnimationMotionPrivate(p,n)||ActorOverlap(p,n,&cod1ActorImmediateOperation,sizeof(cod1ActorImmediateOperation))||ActorOverlap(p,n,cod1ActorImmediate,sizeof(cod1ActorImmediate))||ActorOverlap(p,n,&cod1ActorImmediateFacade,sizeof(cod1ActorImmediateFacade))||(cod1ActorImmediateOperation.stage&&ActorOverlap(p,n,cod1ActorImmediateOperation.stage,cod1ActorImmediateOperation.bytes));}
@@ -40,10 +43,11 @@ static void ActorStoreAimNodes(cod1ActorRecord_t*a,const GscActorAnimationReques
    q->entity.slot,q->entity.generation,q->now_ms,a->aimNodes154[0],a->aimNodes154[1],a->aimNodes154[2],
    a->aimNodes154[3],a->aimNodes154[4],a->aimNodes154[5]);
 }
-/* 66CF0 stores six declarations on the receiver without changing any clock.
- * The map owns a separate catalog. Recheck all six bindings on its live
- * tree, then consume the same MAIN/child lease as the preceding knobs. */
-static int ActorMapAimNodes(C1ActorMapCommand*m){
+/* 66CF0 stores six declarations and 68C60 sets the next movement
+ * override. Neither advances the tree. Recheck the live receiver and
+ * consume exactly one command from its current MAIN. The open-frame
+ * prediction path remains separate. */
+static int ActorMapPathFields(C1ActorMapCommand*m){
  C1MapSetReview review={0};
  C1MapInitialSnapshot*before;
  const GscActorAnimationRequest*q=m->q;
@@ -53,13 +57,21 @@ static int ActorMapAimNodes(C1ActorMapCommand*m){
  cod1ActorRecord_t*a=cod1Actors+i;
  const gentity_t*body=g_entities+m->lease.entity.slot;
  unsigned j;
- int live,ok=0;
- if(!q||!m->current||q->method!=GSC_ACTOR_ANIMATION_AIM_NODES||
-    q->precision_bits!=53||q->rounding||q->scalar_bits[0]||q->scalar_bits[1]||q->scalar_bits[2]||q->notify[0]||
+ int live,ok=0,mode=0;
+ if(!q||!m->current||
+    (q->method!=GSC_ACTOR_ANIMATION_AIM_NODES&&q->method!=GSC_ACTOR_ANIMATION_ANIM_MODE)||
+    q->precision_bits!=53||q->rounding||q->scalar_bits[0]||q->scalar_bits[1]||q->scalar_bits[2]||
     cod1MapReview||cod1GenericOperation.busy||cod1ActorImmediateOperation.busy||
     !r->used||r->runtime!=q->runtime_identity||r->catalog!=q->catalog_identity||
     !ActorMapReviewOwner(m,&review,0)||!ActorMapPathCommandCurrent(m,0))return 0;
- for(j=0;j<6;j++)if(!q->animation[j].ordinal||!ActorGenericBinding(q->animation+j,q->runtime_identity))return 0;
+ if(q->method==GSC_ACTOR_ANIMATION_ANIM_MODE){
+  if(!memchr(q->notify,0,sizeof(q->notify))||!ActorMapModeReady(i))return 0;
+  for(j=0;j<6;j++)if(q->animation[j].ordinal)return 0;
+  mode=ActorModeNumber(q->notify);
+ }else{
+  if(q->notify[0])return 0;
+  for(j=0;j<6;j++)if(!q->animation[j].ordinal||!ActorGenericBinding(q->animation+j,q->runtime_identity))return 0;
+ }
  before=malloc(sizeof(*before));if(!before)return 0;
  saved=*q;
  memcpy(&before->actor,a,sizeof(*a));memcpy(&before->entity,body,sizeof(*body));memcpy(&before->graph,r,sizeof(*r));
@@ -68,8 +80,13 @@ static int ActorMapAimNodes(C1ActorMapCommand*m){
  cod1GenericOperation.busy=0;cod1MapReview=NULL;
  if(live&&!memcmp(q,&saved,sizeof(saved))&&!memcmp(&before->actor,a,sizeof(*a))&&
     !memcmp(&before->entity,body,sizeof(*body))&&!memcmp(&before->graph,r,sizeof(*r))&&
+    (saved.method!=GSC_ACTOR_ANIMATION_ANIM_MODE||ActorMapModeReady(i))&&
     ActorMapReviewOwner(m,&review,1)&&ActorMapPathCommandCurrent(m,1)){
-  ActorStoreAimNodes(a,&saved);ok=1;
+  if(saved.method==GSC_ACTOR_ANIMATION_ANIM_MODE){
+   ok=ActorModeStore(a,mode);
+   if(ok&&g_debugMove.integer>1)
+    G_Printf("[map animMode] owner=%u tick=%d mode=%d\n",q->entity.slot,q->now_ms,mode);
+  }else{ActorStoreAimNodes(a,&saved);ok=1;}
  }
  free(before);return ok;
 }
@@ -169,8 +186,9 @@ static int ActorImmediateInvoke(void*unused,const GscActorAnimationRequest*input
   mapCommand=&scope;
   if(input->method==GSC_ACTOR_INTERRUPT_POINT&&cod1Actors[scope.lease.actorIndex].combat.active)
    return ActorMapCombatInterrupt(mapCommand);
-  if(input->method==GSC_ACTOR_ANIMATION_AIM_NODES&&cod1Actors[scope.lease.actorIndex].mapPath.frame)
-   return ActorMapAimNodes(mapCommand);
+  if(input->method==GSC_ACTOR_ANIMATION_ANIM_MODE||
+     (input->method==GSC_ACTOR_ANIMATION_AIM_NODES&&cod1Actors[scope.lease.actorIndex].mapPath.frame))
+   return cod1Actors[scope.lease.actorIndex].mapPath.frame&&ActorMapPathFields(mapCommand);
   if(ActorFaceCommandCanStage(cod1GenericActors+scope.lease.actorIndex,input))return ActorMapFaceCommand(mapCommand);
   if(ActorMapFacialPose(input))return ActorMapBlendCommand(mapCommand,1);
   if(cod1Actors[scope.lease.actorIndex].mapPath.frame&&

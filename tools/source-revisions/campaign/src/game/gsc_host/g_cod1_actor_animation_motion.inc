@@ -118,6 +118,11 @@ static int ActorModeStore(cod1ActorRecord_t *a,int mode) {
     return 1;
 }
 
+static int ActorMapModeReady(unsigned index){
+    return index<COD1_ACTOR_CAPACITY&&cod1NativeAnimEnabled&&cod1GenericReceipt&&
+        !cod1ActorAnimationMotionOperation.busy&&!cod1ActorAnimationMotions[index].used&&
+        ActorControllerForeignMutationAllowed();
+}
 extern int MapModeSessionTake(const GscActorAnimationRequest *,int (*)(void *),void *,const void **,uint64_t *);
 static int ActorMapMode(const GscActorAnimationRequest *q,int (*current)(void *),void *ctx,
                         const void *session,uint64_t frame,int mode) {
