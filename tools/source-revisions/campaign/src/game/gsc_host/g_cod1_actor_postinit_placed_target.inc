@@ -18,7 +18,7 @@ typedef struct {
     int32_t debug;
     float angles[3];
 } ActorTargetInputs;
-static int ActorTargetScopeCurrent(const ActorTargetScope *c,const cod1ActorLease_t *l){
+static int ActorTargetPhaseCurrent(const ActorTargetScope *c,const cod1ActorLease_t *l,int attempted){
     const cod1ActorRecord_t *a;
     if(cod1PlacedTargetCancelled||!ActorMapAvailable()||!cod1EntityReady||level.spawning||level.restarted||
        level.time!=c->now||level.previousTime!=c->previous||level.framenum!=c->frame||
@@ -30,12 +30,47 @@ static int ActorTargetScopeCurrent(const ActorTargetScope *c,const cod1ActorLeas
            !ActorFactoryTargetCurrent(c->session,c->id,&c->source,l))return 0;
     }else if(!c->api||!G_Cod1ActorBootstrapPostinitCurrent(l))return 0;
     a=cod1Actors+l->actorIndex;
-    return a->positionPostinit&&!a->targetAttempted&&!a->placedTargetApplied&&!a->dynamicTargetApplied&&a->alive&&
+    return a->positionPostinit&&a->targetAttempted==attempted&&!a->placedTargetApplied&&!a->dynamicTargetApplied&&a->alive&&
         !a->initialized&&a->nativeDataInitialized&&a->dataInitialized&&
         !memcmp(a->nativeData.entity.origin,g_entities[l->entity.slot].r.currentOrigin,12)&&
         !memcmp(a->nativeData.entity.angles,g_entities[l->entity.slot].r.currentAngles,12)&&
         a->spatial.linked&&!a->spatial.busy&&!a->dobj.busy&&!a->modelBusy&&!a->modelMethodBusy&&
         !a->motion.active&&!a->motion.busy&&!a->goal.assigned&&!a->criticalBusy&&!a->scriptStateBusy;
+}
+static int ActorTargetScopeCurrent(const ActorTargetScope*c,const cod1ActorLease_t*l){
+    return ActorTargetPhaseCurrent(c,l,0);
+}
+
+/* 73941 runs inside the issued target operation, before script INIT.
+ * Keep this authority local to the node's two scans. It cannot authorize
+ * an ordinary UPDATE, replay the goal write or complete the factory. */
+typedef struct {
+    ActorTargetScope scope;
+    cod1ActorLease_t observer;
+    GscActorBootstrapNodeTarget node;
+} C1TargetScan;
+static const C1TargetScan *cod1TargetScan;
+static int ActorTargetScanCurrent(const C1TargetScan *p,const cod1ActorLease_t *l){
+    return p&&p==cod1TargetScan&&cod1PlacedTargetBusy==1&&!cod1PlacedTargetCancelled&&
+        p->scope.session&&!p->scope.api&&p->scope.id&&p->node.status==2&&
+        p->node.type>=2&&p->node.type<=12&&l&&!memcmp(l,&p->observer,sizeof(*l))&&
+        ActorTargetPhaseCurrent(&p->scope,l,1)&&p==cod1TargetScan&&!cod1PlacedTargetCancelled&&
+        !memcmp(cod1Sentients[l->sentientIndex].rawGoal.position,p->node.origin,12);
+}
+static int ActorTargetScanNode(const ActorTargetScope*c,const cod1ActorLease_t*l,
+    const GscActorBootstrapNodeTarget*node,char*error,size_t cap){
+    C1TargetScan scan;
+    int ok;
+    if(cod1TargetScan){cod1PlacedTargetCancelled=1;return 0;}
+    /* Placed initialization has its own bootstrap owner. */
+    if(!c->session)return ActorSpawnNative6AA70(l,error,cap)&&ActorSpawnNative6BA60(l,error,cap);
+    scan.scope=*c;scan.observer=*l;scan.node=*node;
+    cod1TargetScan=&scan;
+    ok=ActorTargetScanCurrent(&scan,l)&&ActorSpawnNative6AA70(l,error,cap)&&
+       ActorTargetScanCurrent(&scan,l)&&ActorSpawnNative6BA60(l,error,cap)&&
+       ActorTargetScanCurrent(&scan,l);
+    cod1TargetScan=NULL;
+    return ok;
 }
 /* Only fields that determine the decision travel across the query. A live
  * callback cannot silently retarget an actor or change its path preconditions. */
@@ -186,7 +221,7 @@ static int ActorTargetResolve(const ActorTargetScope*c,const cod1ActorLease_t*l,
         }
     }
     a->targetAttempted=1;
-    if(mask&&(!ActorSpawnNative6AA70(l,error,cap)||!ActorSpawnNative6BA60(l,error,cap)))return 0;
+    if(mask&&!ActorTargetScanNode(c,l,&node,error,cap))return 0;
     if(c->session)a->dynamicTargetApplied=1;
     else a->placedTargetApplied=1;
     return 1;

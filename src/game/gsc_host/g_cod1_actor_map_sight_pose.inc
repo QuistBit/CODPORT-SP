@@ -41,7 +41,7 @@ static int ActorMapLocalProjection(C1FActorTagCall*c){
  return ok;
 }
 static int ActorMapSightUpdate(void){
- return cod1Sight&&(cod1Sight->update||(cod1Sight->pair&&cod1Sight->pair->reading));
+ return cod1Sight&&(cod1Sight->initial||cod1Sight->update||(cod1Sight->pair&&cod1Sight->pair->reading));
 }
 static int ActorMapSightPose(C1FActorTagCall*c,C1FActorTagResource*r,
  c1ab14Accumulator_t*out,unsigned*bones){
@@ -60,6 +60,16 @@ static int ActorMapSightPose(C1FActorTagCall*c,C1FActorTagResource*r,
  memset(&bank,0,sizeof(bank));memset(active,0,sizeof(active));
  bank.bones=r->full->assembly->topology.boneCount;
  if(!bank.bones||bank.bones>=128||bank.bones!=c->actorBefore.dobj.summary.boneCount)return 0;
+ /* For a newly reserved, empty tree all animation weights are zero.
+  * C1AD14_Build evaluates each actual model's bind rotations, offsets,
+  * duplicate bones and attachments. Still apply the live root controller. */
+ if(!c->genericBefore.used){
+  if(!ActorFaceInitialSight(c)||tree->high||tree->rows||tree->live||tree->capacity)return 0;
+  memset(out,0,sizeof(*out)*bank.bones);
+  if(!ActorPronePosePacket(&c->actorBefore,c->now,controller)||
+     !C1APP14_Apply(r->full,controller,out,bank.bones)||!ActorFaceTagFence(c))return 0;
+  *bones=bank.bones;return 1;
+ }
  /* The immutable definitions are parent-before-child. Index plus one
   * encodes a reachable positive node, including the root. Unreachable
   * branches do not contribute, even with a nonzero local weight. */

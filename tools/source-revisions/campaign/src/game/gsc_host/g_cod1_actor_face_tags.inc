@@ -109,6 +109,12 @@ static int ActorFaceTagJumperCurrent(const C1FActorTagCall*c){
   !memcmp(&c->lease,&trainingJumperOwner,sizeof(c->lease))&&
   ActorJumperReady(c->actor.epoch)&&c->jumperRevision==cod1JumperResources.revision;
 }
+/* The issued node scan may read a new DObj before its first animation.
+ * A missing graph anywhere else is still an error. */
+static int ActorFaceInitialSight(const C1FActorTagCall*c){
+ return !c->genericBefore.used&&!c->scripted&&!c->poseRead&&!c->treeOwnerIdentity&&
+    c->sourcePose==2&&ActorSightTagOwned(c,NULL);
+}
 static int ActorFaceTagCurrent(const C1FActorTagCall *c){
  const cod1ActorRecord_t *a;const C1GARecord *g;
  if(!c||cod1FaceTagOperation!=c||cod1FaceTagExhausted||c->serial!=cod1FaceTagSerial||
@@ -123,7 +129,8 @@ static int ActorFaceTagCurrent(const C1FActorTagCall *c){
  return !a->turretMount.mounted&&a->dobj.present&&!a->dobj.busy&&!a->dobj.summary.skippedCount&&
  a->dobj.summary.modelCount==c->actorBefore.modelComposition.descriptorCount&&
  R242ExactATRBytesEqual(a,&c->actorBefore,sizeof(*a))&&R242ExactATRBytesEqual(g_entities+c->actor.slot,&c->entityBefore,sizeof(c->entityBefore))&&
- ActorGenericReadOwnerCurrent(g,&c->genericBefore,c->treeOwnerIdentity)&&ActorPoseReadAllowed(g,c->now,c->poseRead);
+ ActorGenericReadOwnerCurrent(g,&c->genericBefore,c->treeOwnerIdentity)&&
+ (g->used?ActorPoseReadAllowed(g,c->now,c->poseRead):ActorFaceInitialSight(c));
 }
 static int ActorFaceTagFence(C1FActorTagCall *c){
  return ActorFaceTagCurrent(c)&&c->current(c->context)==1&&ActorFaceTagCurrent(c);
@@ -244,7 +251,11 @@ static C1FActorTagCall *ActorFaceTagAcquire(const GscEntityRef*actor,const char*
     cod1Actors[c->lease.actorIndex].turretMount.mounted)goto done;
  c->scripted=ActorScriptedClockSelected(c->lease.actorIndex);
  c->actorBefore=cod1Actors[c->lease.actorIndex];c->entityBefore=g_entities[actor->slot];c->genericBefore=cod1GenericActors[c->lease.actorIndex];
- if(!c->genericBefore.used||!c->genericBefore.nodes||!c->genericBefore.notify)goto done;
+ if(!c->genericBefore.used){
+  if(!ActorSightTagOwned(c,&c->sourceRevision))goto done;
+  return c;
+ }
+ if(!c->genericBefore.nodes||!c->genericBefore.notify)goto done;
  c->treeOwnerIdentity=c->genericBefore.notify->ownerIdentity;
  return c;
 done:
@@ -266,7 +277,12 @@ static int ActorFaceTagStart(C1FActorTagCall*c,float facial[2][25]){
   c->sourcePose=3;
  }else c->sourcePose=ActorMapEyeTagOwned(c,&c->sourceRevision)?3:ActorSightTagOwned(c,&c->sourceRevision)?2:c->scripted?(c->jumper?ActorJumperSourceTagSelected(&c->genericBefore):ActorSourcePoseSelection(&c->genericBefore)):0;
  if(c->sourcePose<0)return 0;
- if(c->sourcePose){if(c->sourcePose==1)c->sourceRevision=ActorSourceTagRevision(actor->epoch);if((c->sourcePose==1&&!c->sourceRevision)||!ActorPoseReadAllowed(cod1GenericActors+c->lease.actorIndex,now,read))return 0;}
+ if(c->sourcePose){
+  if(c->sourcePose==1)c->sourceRevision=ActorSourceTagRevision(actor->epoch);
+  if((c->sourcePose==1&&!c->sourceRevision)||
+     (c->genericBefore.used?!ActorPoseReadAllowed(cod1GenericActors+c->lease.actorIndex,now,read):
+                           !ActorFaceInitialSight(c)))return 0;
+ }
  memcpy(c->origin,c->entityBefore.r.currentOrigin,12);memcpy(c->angles,c->entityBefore.r.currentAngles,12);
  cod1FaceTagOperation=c;cod1FaceTagBusy=c->actor.epoch;
  if(!c->sourcePose){

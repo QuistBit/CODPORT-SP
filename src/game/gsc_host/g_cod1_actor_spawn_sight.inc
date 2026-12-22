@@ -102,6 +102,7 @@ typedef struct {
 } C1SightPeer;
 typedef struct {
  C1SpawnControllerScope scope;
+ const C1TargetScan*initial;
  cod1ActorLease_t observer,target;
  const C1MapPerception*update;
  cod1ActorBankOwner_t bank;
@@ -121,7 +122,9 @@ typedef struct {
 static C1ActorSight*cod1Sight;
 #include "g_cod1_actor_map_perception.inc"
 static int ActorSightPrivate(const void*p,size_t n){
- return ActorOverlap(p,n,&cod1Sight,sizeof(cod1Sight))||
+ return ActorOverlap(p,n,&cod1TargetScan,sizeof(cod1TargetScan))||
+  (cod1TargetScan&&ActorOverlap(p,n,cod1TargetScan,sizeof(*cod1TargetScan)))||
+  ActorOverlap(p,n,&cod1Sight,sizeof(cod1Sight))||
   (cod1Sight&&(ActorOverlap(p,n,cod1Sight,sizeof(*cod1Sight)+(cod1Sight->pair?sizeof(C1SightPeer):0))||
     (cod1Sight->update&&ActorOverlap(p,n,cod1Sight->update,sizeof(*cod1Sight->update)))));
 }
@@ -147,6 +150,26 @@ static int ActorSightPeerCurrent(const C1ActorSight*o){
     memcmp(a,&p->actor,sizeof(*a)))return 0;
  return ActorVisibilityBinding(a,&o->observer);
 }
+/* Registered DObj and reserved tree before INIT. No server row, face
+ * clock, generic animation or projection may already own this sample. */
+static int ActorTargetPoseCurrent(const C1ActorSight*o){
+ const cod1ActorLease_t*l=&o->observer;
+ unsigned i=l->actorIndex;
+ const C1GARecord*r=cod1GenericActors+i;
+ const C1ActorXAnim*x=cod1ActorXAnim+i;
+ const C1FaceFrame*f=cod1FaceFrames+i;
+ const cod1ActorScriptedController_t*m=&cod1Actors[i].scriptedController;
+ return o->initial&&o->initial==cod1TargetScan&&m->initialized&&!m->entered&&
+    !m->invalid&&!m->initTask&&m->actorSerial==l->serial&&
+    !f->selected&&!f->open&&!f->poisoned&&!f->count&&!f->nextNote&&
+    !memcmp(f,&o->clock,sizeof(*f))&&!r->used&&!r->revision&&!r->notify&&
+    !o->identity&&!x->identity&&ActorGenericReadOwnerCurrent(r,&o->graph,0)&&
+    !cod1MapTrees.projection[i].record&&!cod1MapTrees.projection[i].tree&&
+    !x->importChecked&&!x->importedRevision&&!x->commandBaseValid&&!x->closureBaseValid&&
+    ActorMapTreeForLease(l)==&x->tree&&x->tree.revision&&
+    !x->tree.rows&&!x->tree.high&&!x->tree.live&&!x->tree.capacity&&
+    !memcmp(&x->tree,&o->tree,sizeof(o->tree));
+}
 static int ActorSightSame(const C1ActorSight*o){
  const C1SpawnControllerScope*f=&cod1SpawnControllerScope;
  const cod1ActorLease_t*l=&o->observer,*t=&o->target;
@@ -159,7 +182,12 @@ static int ActorSightSame(const C1ActorSight*o){
  if(cod1Sight!=o||o->cancelled||o->now!=level.time||o->frame!=level.framenum||
     !cod1EntityActive||!cod1EntityReady||level.spawning||level.restarted||
     !o->bank.program||!o->bank.id||o->bank.epoch!=cod1EntityEpoch||
-    (o->update?
+    (o->initial?
+     (o->update||cod1ControllerOperation.busy||f->active||o->initial!=cod1TargetScan||
+      !cod1PlacedTargetBusy||cod1PlacedTargetCancelled||
+      memcmp(l,&o->initial->observer,sizeof(*l))||o->bank.program!=o->initial->scope.program||
+      o->bank.id!=o->initial->scope.id):
+     o->update?
      (!ActorMapPerceptionSame(o->update)||memcmp(l,ActorMapSenseLease(o->update),sizeof(*l))||
       memcmp(&o->bank,ActorMapSenseBank(o->update),sizeof(o->bank))):
      (cod1ControllerOperation.busy||memcmp(f,&o->scope,sizeof(*f))||!f->active||f->cancelled||!f->session||
@@ -175,8 +203,10 @@ static int ActorSightSame(const C1ActorSight*o){
     o->loco==UINT64_MAX||cod1LocoResources.revision!=o->loco||cod1GenericLookRevision!=o->look||
     cod1FaceResources.revision!=o->face||cod1ScriptedResources.revision!=o->scripted||
     !G_Cod1ActorReserveSettled()||a->turretMount.mounted||!a->dobj.present||
-    a->modelBusy||a->modelMethodBusy||a->dobj.busy||a->spatial.busy||!ActorMapLookModel(l,a)||
-    !m->initialized||!m->entered||!m->revision||m->actorSerial!=l->serial||
+    a->modelBusy||a->modelMethodBusy||a->dobj.busy||a->spatial.busy||!ActorMapLookModel(l,a))return 0;
+ if(o->initial){
+  if(!ActorTargetPoseCurrent(o))return 0;
+ }else if(!m->initialized||!m->entered||!m->revision||m->actorSerial!=l->serial||
     !m->initTask||(!o->update&&(m->initTask!=f->run.task_serial||m->entered_ms!=o->now))||
     m->runtime!=r->runtime||m->catalog!=r->catalog||
     !c->selected||!c->scripted||c->open||c->tick!=o->now||c->gameFrame!=o->frame||
@@ -202,7 +232,8 @@ static int ActorSightCurrent(void*ctx){
  if(!o||o!=cod1Sight)return 0;
  if(o->checking){o->cancelled=1;return 0;}
  o->checking=1;
- ok=ActorSightSame(o)&&(o->update?ActorMapPerceptionCurrent(o->update):
+ ok=ActorSightSame(o)&&(o->initial?ActorTargetScanCurrent(o->initial,&o->observer):
+    o->update?ActorMapPerceptionCurrent(o->update):
     ActorSpawnControllerCurrent(&cod1SpawnControllerScope))&&ActorSightSame(o);
  o->checking=0;
  return ok;
@@ -220,7 +251,8 @@ static int ActorSightTagOwned(const C1FActorTagCall*c,uint64_t*bind){
   return c->sourcePose==2&&c->sourceRevision==o->loco;
  }
  if(!(o&&c->current==ActorSightCurrent&&c->context==o&&o->ref&&c->borrowed==o->ref&&
-  c->scripted&&!c->jumper&&!c->poseRead&&c->now==o->now&&!strcmp(c->copiedName,"BIP01 HEAD")&&
+  (o->initial?(!c->scripted&&!c->genericBefore.used&&ActorTargetPoseCurrent(o)):c->scripted)&&
+  !c->jumper&&!c->poseRead&&c->now==o->now&&!strcmp(c->copiedName,"BIP01 HEAD")&&
   !memcmp(&c->lease,&o->observer,sizeof(c->lease))&&c->treeOwnerIdentity==o->identity&&
   !o->cancelled&&o->loco==cod1LocoResources.revision))return 0;
  if(bind){*bind=o->loco;return 1;}
@@ -299,14 +331,17 @@ static int ActorSpawnSight(const C1VisibilityPlan*p,const cod1ActorLease_t*t,cha
      (t->kind!=COD1_ACTOR_LEASE_PLAYER||t->entity.slot||!level.clients||level.maxclients<1||
       g_entities[t->entity.slot].client!=level.clients))||p->frame!=level.framenum||p->now!=level.time||
     (update?(!ActorMapPerceptionSame(update)||memcmp(l,ActorMapSenseLease(update),sizeof(*l))):
+     cod1TargetScan?!ActorTargetScanCurrent(cod1TargetScan,l):
      (memcmp(l,&cod1SpawnControllerScope.lease,sizeof(*l))||!cod1SpawnControllerScope.active))){
   EntityError(error,cap,update?"map native6A2B0 requires held UPDATE and a current observer/target pair":
+   cod1TargetScan?"spawn native6A2B0 requires a current node scan and observer/target pair":
    "spawn native6A2B0 requires returned map INIT and a current observer/target pair");return 0;
  }
  a=cod1Actors+i;
  if(!ActorVisibilityBinding(a,t)||a->nativeVisibilityQueriesF0!=p->queries)return 0;
  o=calloc(1,sizeof(*o)+(isPeer?sizeof(C1SightPeer):0));if(!o)return 0;
- if(!update)o->scope=cod1SpawnControllerScope;
+ if(!update&&cod1TargetScan)o->initial=cod1TargetScan;
+ else if(!update)o->scope=cod1SpawnControllerScope;
  o->update=update;o->observer=*l;o->target=*t;o->bank=cod1GenericMapOwner;
  o->now=p->now;o->frame=p->frame;o->generation=cod1MapTrees.generation;o->peer=cod1GenericMapPeer;
  o->loco=cod1LocoResources.revision;o->look=cod1GenericLookRevision;
@@ -390,13 +425,18 @@ done:
  return ok;
 }
 
-/* Native threat selection here is part of the one dynamic post-INIT
- * sequence. Earlier node scans and frame callers have no such grant. */
+/* Fresh selection has distinct issued-node and returned-INIT owners.
+ * Neither can act for a held UPDATE or a placed map constructor. */
 static int ActorThreatMapOwner(const cod1ActorLease_t*l){
  C1SpawnControllerScope*f=&cod1SpawnControllerScope;
  const cod1ActorScriptedController_t*m=&cod1Actors[l->actorIndex].scriptedController;
  const C1FaceFrame*clock=cod1FaceFrames+l->actorIndex;
  const C1GARecord*r=cod1GenericActors+l->actorIndex;
+ if(cod1TargetScan)return !f->active&&!cod1Sight&&!cod1ControllerOperation.busy&&
+  !cod1ActorLookOperation.busy&&cod1TargetScan->scope.id==cod1GenericMapOwner.id&&
+  cod1TargetScan->scope.program==cod1GenericMapOwner.program&&
+  G_Cod1ActorPlacedMapDataCurrent(&cod1GenericMapOwner,C1GA_COUNT-1)&&
+  ActorTargetScanCurrent(cod1TargetScan,l);
  return f->active&&!f->cancelled&&!memcmp(&f->lease,l,sizeof(*l))&&
   !cod1Sight&&!cod1ControllerOperation.busy&&!cod1ActorLookOperation.busy&&
   f->session&&f->id&&f->id==cod1GenericMapOwner.id&&f->program&&f->program==cod1GenericMapOwner.program&&
