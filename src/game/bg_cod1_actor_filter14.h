@@ -13,7 +13,7 @@ typedef struct {
     float trBase[3];
     int motionKnown,hit,player,enemy;
     float delta[3];
-    int goalKnown,inRange;
+    int goalKnown,inRange,yieldsToOwner;
 } C1AF14Member;
 typedef struct {
     int now,owner,category,nonzero11d0,empty778,timeout,deadline;
@@ -28,7 +28,7 @@ typedef struct {
     int classified,nearKind,nearIndex;
     float limitSquared,nearSquared,direction[2];
     int timeout,deadline,tail;
-    int clearPairs,store770,store6fe,store774,retire;
+    int clearPairs,store770,store6fe,store774,retire,pairedStop;
 } C1AF14Stage;
 
 static int C1AF14Validate(const unsigned char *p,const C1AF14Frame *v){
@@ -103,8 +103,8 @@ static int C1AF14CorridorClear(const unsigned char*p,const C1AF14Frame*v,const C
     return (double)lateralX*lateralX+(double)lateralY*lateralY>=900.0;
 }
 
-/* 539CE normalizes any earlier avoidance link. This pass only consumes
- * peers with no such link. A close hit may create a new +11D0 link
+/* The owner supplies normalized movement after 539CE, including a peer
+ * yielding to this actor. A close hit may create a new +11D0 link
  * (53A21), so defer it together with any real yielding decision. */
 static int C1AF14ActorClear(const unsigned char*p,const C1AF14Frame*v,const C1AF14Member*r,
     float a,float b,float x,float y,float speed,float projection,float squared,float margin,float radius){
@@ -248,7 +248,7 @@ static int C1AF14Scan(const unsigned char *p,const C1AF14Frame *v,C1AF14Stage *o
  * category 1 once +774 expires. Neither operation consumes the path.
  * Both still require the independent 53330 check in the caller. */
 static int C1AF14KeepsPath(const C1AF14Frame*v,const C1AF14Stage*s){
-    if(s->classified!=1 || s->retire || v->nonzero11d0 || s->store770 ||
+    if(s->classified!=1 || s->retire || s->pairedStop || v->nonzero11d0 || s->store770 ||
        s->nearKind || s->nearIndex!=C1AF14_ROWS || s->store774)return 0;
     if(v->now<v->timeout)return s->clearPairs==1 && !s->store6fe && s->timeout==v->timeout;
     return s->clearPairs==2 && s->store6fe && s->tail==2047 &&

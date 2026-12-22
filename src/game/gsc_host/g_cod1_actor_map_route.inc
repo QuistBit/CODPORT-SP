@@ -101,7 +101,8 @@ static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_
  C1AF14Stage step={0};
  C1AG14Input in={0};
  C1AG14Result gait={0};
- const Cod1ObservationTarget empty={0};
+ Cod1ObservationTarget self={0},blocker={0};
+ const int prior=ActorMapYieldState(a);
  unsigned char*path=(unsigned char*)a->defaults.pathWords;
  unsigned char candidate[C1PF_BYTES];
  int discard;
@@ -110,7 +111,10 @@ static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_
     a->pathGraphReceipt!=a->goalGraphReceipt||!a->pathGraphReceipt)return 0;
  v.now=now;v.owner=l->sentientIndex;v.category=a->defaults.allocation.cell025c;
  v.deadline=a->defaults.cell0774;v.timeout=a->mapPath.timeout;
- v.empty778=!memcmp(&a->avoidance778,&empty,sizeof(empty));
+ /* Normalize a verified self link for this private scan. Keep the
+  * live pair until the stationary scan and gait have both succeeded. */
+ if(prior<0||(prior&&(!a->mapPath.timeout||a->combat.active)))return 0;
+ v.empty778=1;
  v.nonzero11d0=a->mapPath.contact.serial!=0;
  /* 5AEFE calls 53500 with argument zero. This uses the fixed
   * 30-unit separation before the common speed comparison. */
@@ -144,7 +148,9 @@ static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_
    if(peer->serial!=owner.serial||peer->sentientIndex!=i)return 0;
    if(p->team==4&&(peer->alive||peer->scriptedController.timer28!=401||
       !ActorMapDeathSource(peer)))return 0;
-   if(!memcmp(&peer->avoidance778,&empty,sizeof(empty))){
+   if(ActorMapYieldState(peer)>=0&&(!peer->avoidance778.serial||
+      (peer->avoidance77c.serial==l->serial&&ActorRefEqual(&peer->avoidance77c.owner,&l->entity)))){
+    p->yieldsToOwner=peer->avoidance778.serial!=0;
     p->motionKnown=1;
     p->goalKnown=1;p->inRange=peer->rawGoalCell078f;
     p->hit=(int)peer->defaults.lifeWords[(0x35c-0x26c)/4];
@@ -163,7 +169,18 @@ static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_
  }else{
   int scanned=C1AF14Scan(path,&v,&step);
   if(scanned&&step.classified<0&&ActorMapDetour(operation,l,&v,&step,candidate))path=candidate;
-  if(scanned&&a->combat.active&&C1AF14KeepsPath(&v,&step)){
+  if(scanned&&step.pairedStop){
+   cod1ActorLease_t other;
+   if(a->combat.active||step.classified!=1||step.retire||v.nonzero11d0||
+      (unsigned)step.nearIndex>=C1AF14_ROWS||step.nearIndex==v.owner||
+      !ActorPerceptionMemberLease(cod1Sentients+step.nearIndex,&other)||
+      other.kind!=COD1_ACTOR_LEASE_ACTOR||other.entity.slot!=(unsigned)step.tail||
+      !ActorMapStopClear(l,now))return 0;
+   self.serial=l->serial;self.owner=l->entity;
+   blocker.serial=other.serial;blocker.owner=other.entity;
+   in.stationaryComplete=1;
+  }
+  if(scanned&&(a->combat.active||prior)&&C1AF14KeepsPath(&v,&step)){
    if(!ActorMapStopClear(l,now))return 0;
    in.stationaryComplete=1;
   }
@@ -191,6 +208,12 @@ static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_
   C1PFSetWord(path,0x380,0);
   a->pathGraphReceipt=0;
   a->defaults.cell0774=0;
+ }
+ if(step.pairedStop||(prior&&v.now>=v.timeout)){
+  a->avoidance778=self;a->avoidance77c=blocker;
+  if(g_debugMove.integer)
+   G_Printf("[map yield] owner=%u tick=%d peer=%u wait=%d count=%d\n",
+    l->entity.slot,now,blocker.owner.slot,step.pairedStop?step.timeout-now:0,C1PFShort(path,0x380));
  }
  if(step.store6fe)C1PFSetShort(path,0x38a,step.tail);
  if(path==candidate)memcpy(a->defaults.pathWords,candidate,sizeof(candidate));
@@ -419,7 +442,7 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
  }
  if(!t->enemyKnown||t->enemy.epoch||!ActorContactCurrent(hit,&a->contacts.hit)||
     (hit<ENTITYNUM_WORLD&&cod1SentientByEntity[hit])||a->mapPath.contact.serial||
-    a->mapPath.timeout>q->now||!isfinite(v.radius)||v.radius<0||
+    (a->mapPath.timeout>q->now&&!ActorMapTravelStop(a,q->now))||!isfinite(v.radius)||v.radius<0||
     !isfinite(a->nativeData.actor.cell074c)||a->nativeData.actor.cell074c<0)goto done;
  if(!C1PFShort((const unsigned char*)a->defaults.pathWords,0x380)&&
     C1TargetRange(v.position,v.goal,a->nativeData.actor.cell074c)){

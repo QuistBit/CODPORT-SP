@@ -132,10 +132,9 @@ typedef struct {
     /* +21C and +230 can be valid even when +220/+224 have no portable
      * source. A valid zero vector at allocation is a separate state. */
     int damageDirectionUnavailable;
-    /* Native allocator C4FC clears actor+778. Own an Actor reference, not a
-     * reusable slot/pointer. General avoidance-chain writers53420/53E.. are
-     * not implemented; this profile retains the actual allocation-null cell. */
-    Cod1ObservationTarget avoidance778;
+    /* The short goal yield binds +778 to this allocation and +77C to the
+     * blocking entity. Store both identities across the half-second wait. */
+    Cod1ObservationTarget avoidance778,avoidance77c;
     /* Allocation-cleared dispatch timeout (+770) and contact (+11D0).
      * Keep the selected frame with the node assignment until MAIN accepts. */
     struct {
@@ -406,6 +405,11 @@ static void ActorThreatRelease(cod1SentientRecord_t *retiring,
         observer->serial != other->serial ||
         !ActorRefEqual(&observer->owner, &other->owner)) return;
 
+    if(freeAllocation&&retiring->serial&&observer->avoidance77c.serial==retiring->serial&&
+       ActorRefEqual(&observer->avoidance77c.owner,&retiring->owner)){
+        memset(&observer->avoidance778,0,sizeof(observer->avoidance778));
+        memset(&observer->avoidance77c,0,sizeof(observer->avoidance77c));
+    }
     if(observer->mapPath.contact.serial==retiring->serial&&retiring->serial)
         memset(&observer->mapPath.contact,0,sizeof(observer->mapPath.contact));
     observer->observations.row[retiringIndex].word[0] = 0;

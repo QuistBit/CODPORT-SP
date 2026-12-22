@@ -127,12 +127,17 @@ static int C1AD14Inner(unsigned char *p,const C1AF14Frame *v,C1AF14Stage *s,
     int upper=C1PFShort(p,0x388),lower=C1PFShort(p,0x386);
     int i,partial,side,changed;
     float look=C1PFFloat(p,0x3ac),origin[3],dir[2],first[3],second[3],shift[2];
-    if(s->classified!=-1||v->category!=1||!C1MMP14_Vec(other))return 0;
+    if(s->classified!=-1||(v->category!=1&&v->category!=7)||!C1MMP14_Vec(other))return 0;
     if(!s->nearKind){
         if(!cursor||s->tail==2047)return 0;
         if(C1AD14Dist(v->origin,other)>=3600){
-            s->tail=2047;s->store6fe=1;s->deadline=0;s->store774=1;
-        }
+            s->tail=2047;s->store6fe=1;
+            if(v->category==7&&v->now>=v->deadline){
+                s->clearPairs=2;s->classified=1;
+                return 1;
+            }
+            s->deadline=0;s->store774=1;
+        }else if(v->category!=1)return 0;
         s->classified=0;
         return 1;
     }
@@ -141,10 +146,24 @@ static int C1AD14Inner(unsigned char *p,const C1AF14Frame *v,C1AF14Stage *s,
     if(r->kind!=C1AF14_ACTOR||r->motionKnown!=1||r->team!=v->members[v->owner].team||
        !C1MMP14_Vec(r->delta)||!C1MMP14_Vec(v->velocity)||(unsigned)v->inRange>1u||
        (s->nearSquared<900.f&&r->hit!=2047))return 0;
-    /* Check occupancy before reusing a running detour. A genuine yield
-     * needs the separate +778/+77C pair and 53330 stationary visit. */
-    if(!(p[0x3b8]&3)&&look<60&&s->nearSquared<1406.25f&&
-       C1AD14YieldGoal(v,r,other)!=0)return 0;
+    /* 54645 keeps the path, clears the retry and delays travel for
+     * half a second. A peer yielding to us cannot take this branch
+     * in reverse. The owner still has to complete the stationary scan
+     * and bind both live allocations before publishing the decision. */
+    if((unsigned)r->yieldsToOwner>1u)return 0;
+    if(!r->yieldsToOwner&&!(p[0x3b8]&3)&&look<60&&s->nearSquared<1406.25f){
+        int occupied=C1AD14YieldGoal(v,r,other);
+        if(occupied<0)return 0;
+        if(occupied){
+            if(v->now>INT32_MAX-500)return 0;
+            s->classified=1;s->pairedStop=1;
+            s->store6fe=s->tail!=r->slot;s->tail=r->slot;
+            s->deadline=0;s->store774=1;
+            s->timeout=v->now+500;s->store770=1;
+            return 1;
+        }
+    }
+    if(v->category!=1)return 0;
     if(s->tail!=r->slot){
         s->tail=r->slot;s->store6fe=1;s->store774=1;s->deadline=0;
     }

@@ -55,6 +55,36 @@ static int ActorMapEnemyPlane(const cod1ActorRecord_t*a,unsigned hit,const C1Con
  return a->alive&&a->combat.active&&owner&&
     ActorRefEqual(&owner->ref,&a->combat.enemy)&&ActorMapPlayerPlane(hit,owner);
 }
+/* 53460 can retain a self-owned wait while the peer is still live.
+ * A slot alone is never sufficient. Longer avoidance chains need their
+ * own resolution and cannot stand in for this one-hop relationship. */
+static int ActorMapYieldState(const cod1ActorRecord_t*a){
+ const Cod1ObservationTarget empty={0};
+ const Cod1ObservationTarget*self=&a->avoidance778,*peer=&a->avoidance77c;
+ cod1ActorLease_t target;
+ if(!memcmp(self,&empty,sizeof(empty))&&!memcmp(peer,&empty,sizeof(empty)))return 0;
+ if(!self->serial||self->serial!=a->serial||!ActorRefEqual(&self->owner,&a->owner)||
+    !peer->serial||peer->owner.slot==a->owner.slot||peer->owner.epoch!=a->owner.epoch||
+    !ActorGoalLease(&peer->owner,&target)||target.kind!=COD1_ACTOR_LEASE_ACTOR||
+    target.serial!=peer->serial||!ActorRefEqual(&target.entity,&peer->owner))return -1;
+ return 1;
+}
+/* 548C7 can keep an ordinary route while 53500 returns 1. Its stop MAIN
+ * still owns physics and touches. Do not mark the destination reached. */
+static int ActorMapTravelStop(const cod1ActorRecord_t*a,int now){
+ const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
+ const int count=C1PFShort(p,0x380),tail=C1PFShort(p,0x38a);
+ int pair;
+ if(a->combat.active||!a->alive||!a->positionPostinit||!a->pathGraphReceipt||
+    a->pathGraphReceipt!=a->goalGraphReceipt||!a->mapPath.frame||!a->mapPath.goal||
+    a->mapPath.goal!=a->goal.assignment||a->mapPath.source!=1||
+    a->mapPath.category!=7||a->mapPath.kind||count<=0||count>C1PFShort(p,0x382)||
+    C1PFShort(p,0x382)>32||now<0||a->mapPath.timeout<0)return 0;
+ pair=ActorMapYieldState(a);
+ if(pair<0)return 0;
+ if(a->mapPath.timeout<=now)return !pair&&tail==2047;
+ return a->mapPath.timeout-now<=500&&pair&&tail==(int)a->avoidance77c.owner.slot;
+}
 static int ActorMapMovementState(const cod1ActorRecord_t*a){
  return a->alive?ActorMapSelectedPath(a):
     ActorMapDeathSource(a)&&a->scriptedController.currentSource==GSC_MAP_DEATH&&
@@ -555,7 +585,8 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
  const int dying=!a->alive,pain=a->alive&&a->mapPath.source==GSC_MAP_PAIN;
  const int combat=!dying&&!pain&&a->combat.active;
  const int held=combat&&ActorMapRetainedStop(a);
- const int stopped=!dying&&(ActorMapStopped(a)||held);
+ const int waiting=!dying&&!pain&&!combat&&ActorMapTravelStop(a,q->now);
+ const int stopped=!dying&&(ActorMapStopped(a)||held||waiting);
  const int orientation=a->defaults.allocation.cell0120;
  const int moving=combat&&ActorMapCombatMoving(a);
  const int searching=combat&&ActorMapCombatSearching(a);
@@ -572,7 +603,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
     (dying||pain?orientation!=1:combat?(searchEnd?(orientation!=3&&orientation!=4):
       orientation!=(cover?1:aiming&&(!searching||m->timer28==211)?3:4)):
      (a->defaults.allocation.cell0134||(orientation!=2&&orientation!=4&&(!stopped||orientation!=5))))||
-    a->mapPath.contact.serial||(a->mapPath.timeout>q->now&&(dying||!ActorMapStopDelay(a,q->now))))goto fail;
+    a->mapPath.contact.serial||(a->mapPath.timeout>q->now&&!waiting&&(dying||!ActorMapStopDelay(a,q->now))))goto fail;
  stage=1;
  c.owner=owner;c.gravity=g_gravity.value;c.selection=m->selectionSerial;
  c.graph=a->goalGraphReceipt;c.pathGraph=a->pathGraphReceipt;c.goal=a->goal.assignment;c.flags=a->nativeData.entity.nativeEntityFlags;

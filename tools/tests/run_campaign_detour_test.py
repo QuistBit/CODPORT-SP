@@ -59,12 +59,80 @@ static int run(unsigned char*out,const unsigned char*p,C1AF14Frame*v,C1AF14Stage
  assert(C1AF14Scan(p,v,stage)&&stage->classified==-1);
  return C1AD14Try(out,p,v,stage,v->members[1].trBase,211,trace,probe,s);
 }
+typedef struct { uint64_t epoch;unsigned slot,generation; } GscEntityRef;
+typedef struct { uint64_t serial;GscEntityRef owner; } Cod1ObservationTarget;
+typedef struct { unsigned kind;uint64_t serial;GscEntityRef entity; } cod1ActorLease_t;
+typedef struct {
+ uint64_t serial,goalGraphReceipt,pathGraphReceipt;
+ GscEntityRef owner;
+ Cod1ObservationTarget avoidance778,avoidance77c;
+ struct { int active; } combat;
+ int alive,positionPostinit;
+ struct { uint64_t assignment; } goal;
+ struct { uint64_t goal,frame;int source,category,kind,timeout; } mapPath;
+ struct { unsigned char pathWords[C1PF_BYTES]; } defaults;
+} cod1ActorRecord_t;
+enum { COD1_ACTOR_LEASE_ACTOR=2 };
+static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){
+ return a->slot==b->slot&&a->epoch==b->epoch&&a->generation==b->generation;
+}
+static cod1ActorLease_t live={2,12,{7,81,3}};
+static int ActorGoalLease(const GscEntityRef*peer,cod1ActorLease_t*lease){
+ if(!ActorRefEqual(peer,&live.entity))return 0;
+ *lease=live;
+ return 1;
+}
+/* YIELD_DECISION */
+static void owners(void){
+ cod1ActorRecord_t a={0},b;
+ C1AF14Frame v;
+ unsigned char*p=a.defaults.pathWords;
+ int i;
+ a.serial=11;a.owner=(GscEntityRef){7,80,2};a.pathGraphReceipt=a.goalGraphReceipt=9;
+ a.positionPostinit=a.alive=1;a.goal.assignment=a.mapPath.goal=2;
+ a.mapPath.frame=13;a.mapPath.source=1;a.mapPath.category=7;a.mapPath.timeout=7000;
+ setup(p,&v);C1PFSetShort(p,0x38a,81);
+ assert(!ActorMapYieldState(&a)&&!ActorMapTravelStop(&a,6500));
+ a.avoidance778=(Cod1ObservationTarget){11,a.owner};
+ a.avoidance77c=(Cod1ObservationTarget){12,live.entity};
+ assert(ActorMapYieldState(&a)==1);
+ assert(!ActorMapTravelStop(&a,6499)&&!ActorMapTravelStop(&a,7000));
+ for(i=6500;i<7000;i++)assert(ActorMapTravelStop(&a,i));
+ for(i=0;i<19;i++){
+  b=a;
+  switch(i){
+   case 0:b.avoidance778.serial++;break;
+   case 1:b.avoidance778.owner.generation++;break;
+   case 2:b.avoidance77c.owner.slot=b.owner.slot;break;
+   case 3:b.avoidance77c.owner.generation++;break;
+   case 4:b.avoidance77c.serial++;break;
+   case 5:b.avoidance77c.owner.epoch++;break;
+   case 6:b.avoidance77c.serial=0;break;
+   case 7:b.goal.assignment++;break;
+   case 8:b.alive=0;break;
+   case 9:b.mapPath.source=2;break;
+   case 10:b.mapPath.category=1;break;
+   case 11:b.pathGraphReceipt++;break;
+   case 12:b.mapPath.frame=0;break;
+   case 13:b.mapPath.kind=1;break;
+   case 14:b.combat.active=1;break;
+   case 15:b.positionPostinit=0;break;
+   case 16:C1PFSetShort(b.defaults.pathWords,0x38a,83);break;
+   case 17:C1PFSetShort(b.defaults.pathWords,0x380,4);break;
+   case 18:live.kind=1;break;
+  }
+  assert(!ActorMapTravelStop(&b,6500));
+ }
+ live.kind=2;
+ printf("PASS owner and peer generation, 500 retained ticks, 19 invalid stops\n");
+}
 int main(void){
  unsigned char p[C1PF_BYTES],out[C1PF_BYTES],old[C1PF_BYTES],before[C1PF_BYTES];
  C1AF14Frame v;
  C1AF14Stage step,saved;
  Scene scene={0};
  int i,legs,queries;
+ owners();
  /* A follower uses the ordinary gait with the detour result. The route
   * still ends at the original formation point, at either gait. */
  {
@@ -131,7 +199,7 @@ int main(void){
  }
  /* The selected peer can cross the 37.5 boundary during a live
   * retry. A stationary peer at the owner's goal needs a paired stop.
-  * None of these cases can renew the deadline or imply a fresh trace. */
+  * A stop has a separate timeout and does not issue a fresh trace. */
  {
   int retry=0,yield=0;
   /* For each offset, the eight nibbles give the four occupied
@@ -165,7 +233,10 @@ int main(void){
    assert(mustYield==(saved.nearSquared<1406.25f&&C1AD14YieldGoal(&v,r,r->trBase)==1));
    memcpy(out,before,sizeof(out));
    if(mustYield){
-    assert(!run(out,p,&v,&step,&scene)&&!memcmp(out,before,sizeof(out))&&!memcmp(&saved,&step,sizeof(step)));
+    assert(run(out,p,&v,&step,&scene)&&!memcmp(out,old,sizeof(out)));
+    assert(step.classified==1&&step.pairedStop&&!step.retire&&step.nearIndex==1);
+    assert(step.tail==81&&!step.store6fe&&step.store774&&!step.deadline);
+    assert(step.store770&&step.timeout==7000&&!C1AF14KeepsPath(&v,&step));
     yield++;
    }else{
     assert(run(out,p,&v,&step,&scene)&&!memcmp(out,old,sizeof(out)));
@@ -177,13 +248,43 @@ int main(void){
   assert(retry==3466&&yield==630);
   r->inRange=1;v.goalRadius=50;v.personalSpace=40;
   v.goal[0]=35;v.goal[1]=v.goal[2]=0;r->trBase[0]=35;
-  assert(!run(out,p,&v,&step,&scene));
+  assert(run(out,p,&v,&step,&scene)&&step.pairedStop);
+  assert(C1AF14Scan(p,&v,&step));
   {float actual[3]={35,0,80};
    assert(C1AD14Try(out,p,&v,&step,actual,500,trace,probe,&scene));
    assert(!scene.probe&&!scene.world&&step.deadline==7300&&!memcmp(out,old,sizeof(out)));
   }
   v.goal[0]=NAN;
   assert(!run(out,p,&v,&step,&scene));
+  v.goal[0]=35;r->yieldsToOwner=1;
+  assert(run(out,p,&v,&step,&scene)&&!step.pairedStop&&!step.classified&&step.deadline==7300);
+  r->yieldsToOwner=2;assert(!run(out,p,&v,&step,&scene));
+  r->yieldsToOwner=0;
+  v.now=INT32_MAX-499;memcpy(out,before,sizeof(out));
+  assert(!run(out,p,&v,&step,&scene)&&!memcmp(out,before,sizeof(out)));
+  v.now--;assert(run(out,p,&v,&step,&scene)&&step.timeout==INT32_MAX);
+  v.now=6500;
+  C1PFSetShort(p,0x38a,2047);
+  assert(run(out,p,&v,&step,&scene)&&step.pairedStop&&step.store6fe&&step.tail==81);
+  assert(!memcmp(out,old,sizeof(out)));
+  {
+   C1AG14Input in={0};C1AG14Result gait;
+   in.now=v.now;in.classified=step.classified;in.inRange=1;in.walkdist=30;
+   assert(!C1AG14Decide(out,&in,&gait));
+   in.stationaryComplete=1;
+   assert(C1AG14Decide(out,&in,&gait)&&gait.action==C1AG14_STOP&&gait.category==7&&gait.cell0120==4);
+   v.timeout=step.timeout;v.deadline=step.deadline;v.category=7;
+   for(i=1;i<500;i++){
+    v.now=6500+i;
+    assert(C1AF14Scan(out,&v,&step)&&C1AF14KeepsPath(&v,&step)&&!step.pairedStop&&step.timeout==7000);
+   }
+   v.now=7000;
+   assert(run(out,old,&v,&step,&scene)&&step.pairedStop&&step.timeout==7500);
+   /* At speed 80, 60 units still falls inside the short-look scan. */
+   r->trBase[0]=-80;
+   assert(run(out,old,&v,&step,&scene)&&C1AF14KeepsPath(&v,&step)&&step.tail==2047);
+   assert(!scene.probe&&!scene.world);
+  }
   printf("PASS short detour retained=%d paired-stop=%d independent live height and trajectory\n",retry,yield);
  }
  printf("PASS detour short=4 sides=2 blocked=1 nearest=2 retention=2 atomic-failures=%d\n",legs+queries);
@@ -199,7 +300,11 @@ def main():
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)
-        (path / "detour.c").write_text(FIXTURE, encoding="utf-8")
+        motion = (ROOT / "src/game/gsc_host/g_cod1_actor_path_step.inc").read_text(encoding="utf-8")
+        start = motion.index("static int ActorMapYieldState(")
+        end = motion.index("static int ActorMapMovementState(", start)
+        case = FIXTURE.replace("/* YIELD_DECISION */", motion[start:end])
+        (path / "detour.c").write_text(case, encoding="utf-8")
         subprocess.run(["cl", "/nologo", "/std:c11", "/MT", "/W3", "/fp:precise",
                         "/I" + str(ROOT / "src/game"), "/I" + str(ROOT / "src/qcommon"),
                         *flags, "detour.c", "/link", "/incremental:no"], cwd=path, check=True)
