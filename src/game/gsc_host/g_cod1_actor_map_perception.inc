@@ -117,6 +117,74 @@ static void ActorMapSightMirror(const C1MapPerception*p,const cod1ActorRecord_t*
   memcpy(s->goalObservationTail,a->goalObservationTail,3*sizeof(uint32_t));
  }
 }
+typedef struct {
+ const C1MapPerception*update;
+ cod1ActorLease_t lease[2];
+ C1SentientPosition point[2];
+ cod1SentientRecord_t before[2];
+ int now,frame;
+} C1ThreatNodeRead;
+C1EnemyNodeResult G_Cod1NodeThreatPair(int,const C1SentientPosition[2],C1NRTrace,void*);
+static int ActorThreatPairSame(const C1ThreatNodeRead*q){
+ const cod1ActorLease_t*l=q->lease;
+ C1SentientPosition point[2]={{0}};
+ unsigned i;
+ if(cod1Sight||actorEnemyPair||q->now!=level.time||q->frame!=level.framenum||
+    !cod1EntityReady||level.spawning||level.restarted||
+    !q->before[0].enemyKnown||q->before[0].defaults.team!=2||q->before[1].defaults.team!=1||
+    !ActorRefEqual(&q->before[0].enemy,&l[1].entity))return 0;
+ for(i=0;i<2;i++){
+  if(!ActorEnemyEndpoint(l+i,point+i)||
+     memcmp(cod1Sentients+l[i].sentientIndex,q->before+i,sizeof(q->before[i])))return 0;
+ }
+ return !memcmp(point,q->point,sizeof(point))&&
+   ActorVisibilityBinding(cod1Actors+l->actorIndex,l+1)&&
+   (q->update?(ActorMapPerceptionSame(q->update)&&
+      !memcmp(l,ActorMapSenseLease(q->update),sizeof(*l))):
+     cod1SpawnControllerScope.active&&
+     !memcmp(l,&cod1SpawnControllerScope.lease,sizeof(*l))&&!cod1SpawnControllerScope.cancelled);
+}
+static int ActorThreatPairCurrent(const C1ThreatNodeRead*q){
+ return ActorThreatPairSame(q)&&(q->update?ActorMapPerceptionCurrent(q->update):
+    ActorThreatMapOwner(q->lease)==C1THREAT_INIT)&&ActorThreatPairSame(q);
+}
+static int ActorThreatPairTrace(void*ctx,const float*a,const float*mins,const float*maxs,
+ const float*b,unsigned pass,unsigned pass2,unsigned mask,int*blocked){
+ /* The graph is already borrowed. Do not enter a second graph read. */
+ return ActorThreatPairSame(ctx)&&ActorRouteSight(NULL,a,mins,maxs,b,pass,pass2,mask,blocked)&&
+    ActorThreatPairSame(ctx);
+}
+static int ActorMapThreatNodeSight(const C1MapPerception*update,const cod1ActorLease_t*l,
+ const cod1ActorLease_t*t,int*visible){
+ C1ThreatNodeRead q={0};
+ C1EnemyNodeResult result;
+ unsigned i;
+ if(!visible||!ActorLeaseValid(l)||!ActorLeaseValid(t)||l->kind!=COD1_ACTOR_LEASE_ACTOR||
+    l->sentientIndex==t->sentientIndex)return 0;
+ q.update=update;q.lease[0]=*l;q.lease[1]=*t;q.now=level.time;q.frame=level.framenum;
+ for(i=0;i<2;i++){
+  if(!ActorEnemyEndpoint(q.lease+i,q.point+i))return 0;
+  q.before[i]=cod1Sentients[q.lease[i].sentientIndex];
+ }
+ if(!ActorThreatPairCurrent(&q))return 0;
+ result=G_Cod1NodeThreatPair(q.now,q.point,ActorThreatPairTrace,&q);
+ if(!result.receipt||!ActorThreatPairCurrent(&q))return 0;
+ /* Publish only after both lookups. A miss can preserve the previous
+  * slot. Keep the saved path snapshot in step with these four fields. */
+ for(i=0;i<2;i++)if(result.refresh[i]){
+  cod1SentientRecord_t*s=cod1Sentients+q.lease[i].sentientIndex;
+  s->nearestGraphReceipt=result.receipt;
+  if(result.replace[i])s->observation54=result.slot[i];
+  s->observation59=result.fallback[i];s->observation58=1;
+  if(!i&&update&&update->path){
+   cod1SentientRecord_t*d=&update->path->sentient;
+   d->nearestGraphReceipt=s->nearestGraphReceipt;
+   d->observation54=s->observation54;d->observation59=s->observation59;d->observation58=1;
+  }
+ }
+ *visible=result.visible;
+ return 1;
+}
 static int ActorMapThreatSelect(const C1MapPerception*p,const cod1ActorLease_t*l,
  unsigned team,unsigned opponent){
  C1ControllerOperation*o;
@@ -126,7 +194,7 @@ static int ActorMapThreatSelect(const C1MapPerception*p,const cod1ActorLease_t*l
   C1MapPathOperation*c=p->path;
   const cod1SentientRecord_t*t;
   if(p->owner||cod1Sight||l!=&c->frame.clock.owner.lease||!ActorMapPathSightSame(c)||
-     !ActorThreatUpdate(l,team,opponent))return 0;
+     !ActorThreatUpdate(l,team,opponent,p))return 0;
   a=cod1Actors+l->actorIndex;t=cod1Sentients+l->sentientIndex;
   c->actor.nativeThreatCount7c8=a->nativeThreatCount7c8;
   c->actor.scriptedController.timer34=a->scriptedController.timer34;
@@ -136,9 +204,9 @@ static int ActorMapThreatSelect(const C1MapPerception*p,const cod1ActorLease_t*l
  }
  if(!p||cod1Sight||l!=&cod1ControllerOperation.lease||!ActorMapPerceptionSame(p))return 0;
  o=p->owner;a=cod1Actors+l->actorIndex;b=o->before;s=o->stage;
- /* Callback free. The observer and target Sentients are live and are
+ /* The observer and target Sentients are live and are
   * never restored from actor staging. The timer belongs to the actor. */
- if(!ActorThreatUpdate(l,team,opponent))return 0;
+ if(!ActorThreatUpdate(l,team,opponent,p))return 0;
  b->nativeThreatCount7c8=s->nativeThreatCount7c8=a->nativeThreatCount7c8;
  b->scriptedController.timer34=s->scriptedController.timer34=a->scriptedController.timer34;
  b->scriptedController.revision=s->scriptedController.revision=a->scriptedController.revision;

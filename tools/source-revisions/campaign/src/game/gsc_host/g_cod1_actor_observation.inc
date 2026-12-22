@@ -347,7 +347,8 @@ static int ActorThreatCurve(const cod1ActorLease_t*l,float distance,double*out){
  }
  return isfinite(*out);
 }
-typedef struct {int32_t value;float difference;int compared;} C1ThreatScore;
+typedef struct {int32_t value;float difference;int compared,needNodes;} C1ThreatScore;
+typedef struct {int known,visible;} C1ThreatNodes;
 /* 6B6B0. The current target has two different distance tests. The
  * remembered target position is compared with its live position here.
  * Each delta crosses a float store before use. The earlier team-2 delay
@@ -363,12 +364,12 @@ static int ActorThreatDisplacement(const uint32_t*prior,const float*live,int pac
  return isfinite(*out);
 }
 static int ActorThreatScore(const cod1ActorLease_t*l,const cod1ActorLease_t*t,
- const c1per14Row_t*row,C1ThreatScore*out){
+ const c1per14Row_t*row,const C1ThreatNodes*nodes,C1ThreatScore*out){
  const cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
  const cod1SentientRecord_t*s=cod1Sentients+t->sentientIndex;
  const float*base=g_entities[l->entity.slot].r.currentOrigin;
  const uint32_t*w=row->word;
- C1ThreatScore score={INT32_MIN,0,0};
+ C1ThreatScore score={INT32_MIN,0,0,0};
  uint32_t now=(uint32_t)level.time,value=s->defaults.threatbias;
  const cod1SentientRecord_t*fromOwner=cod1Sentients+l->sentientIndex;
  unsigned team=fromOwner->defaults.team;
@@ -388,10 +389,13 @@ static int ActorThreatScore(const cod1ActorLease_t*l,const cod1ActorLease_t*t,
   if(current&&team==2){
    double displacement;
    if(!ActorThreatDisplacement(w+8,g_entities[t->entity.slot].r.currentOrigin,1,&displacement))return 0;
-   /* Below 64 the original needs both real 735D0 queries and their
-    * visibility matrix. Do not rank the pair by elapsed time alone. */
-   if(displacement<4096.0)return 0;
-   extended=age<10000;
+   /* Node visibility gives the direct memory bonus even for old
+    * information. It never sets the separate physical sight byte. */
+   if(displacement<4096.0){
+    if(!nodes->known){score.needNodes=1;*out=score;return 1;}
+    direct=nodes->visible;
+   }
+   extended=!direct&&age<10000;
   }else direct=age<5000;
  }
  if(direct||extended){
@@ -420,7 +424,8 @@ static int ActorThreatScore(const cod1ActorLease_t*l,const cod1ActorLease_t*t,
 typedef struct {
  cod1ActorLease_t target;
  int32_t score;
- int delayed;
+ int delayed,needNodes;
+ C1ThreatNodes nodes;
 } C1ThreatBest;
 static int ActorThreatDelay(const cod1ActorLease_t*l,const cod1ActorLease_t*t,
  const c1per14Row_t*row,int*out){
@@ -452,7 +457,8 @@ static int ActorThreatAdvance(const cod1ActorLease_t*l,const cod1ActorLease_t*t,
  if(s->ignoreMe30)return 1;
  if(!ActorThreatDelay(l,t,row,&delay))return 0;
  if(delay&&!best->delayed)return 1;
- if(!ActorThreatScore(l,t,row,&score))return 0;
+ if(!ActorThreatScore(l,t,row,&best->nodes,&score))return 0;
+ if(score.needNodes){best->needNodes=1;return 1;}
  if(score.value==INT32_MIN)return 1;
  favorite=ActorRefEqual(&a->favoriteEnemy10f8,&t->entity);
  if(score.value>best->score||(best->delayed&&!delay)||favorite){
@@ -479,6 +485,7 @@ static int ActorThreatScan(const cod1ActorLease_t*l,unsigned opponent,C1ThreatBe
  best->score=INT32_MIN+1;best->delayed=1;
  while((i=C1PER14_Scan(cells,from,mask))>=0){
   if(!ActorPerceptionMemberLease(cod1Sentients+i,&member)||!ActorThreatAdvance(l,&member,best))return 0;
+  if(best->needNodes)return 1;
   from=(unsigned)i+1;
  }
  return i==C1PER14_NONE;
@@ -491,7 +498,7 @@ static int ActorThreatFresh(const cod1ActorLease_t*l,unsigned team,unsigned oppo
  cod1SentientRecord_t*s=cod1Sentients+l->sentientIndex,*target;
  C1ThreatBest best={0};
  if(!a->nativeDataInitialized||!s->enemyKnown||s->enemy.epoch||s->enemy.slot||s->enemy.generation||
-    (s->nativeEnemyDeadline38&&level.time>=s->nativeEnemyDeadline38)||!ActorThreatScan(l,opponent,&best))return 0;
+    (s->nativeEnemyDeadline38&&level.time>=s->nativeEnemyDeadline38)||!ActorThreatScan(l,opponent,&best)||best.needNodes)return 0;
  if(!best.target.serial)return 1;
  target=cod1Sentients+best.target.sentientIndex;
  if(target->nativeAttackers3c>=COD1_SENTIENT_CAPACITY||
@@ -531,7 +538,7 @@ static int ActorThreatProcess(const cod1ActorLease_t*l,char*error,size_t cap,con
     * count. Only the same issued node can own this prior selection. */
    if(a->targetAttempted&&a->dynamicTargetApplied&&!a->placedTargetApplied&&
       s->nativeEnemyDeadline38==ActorThreatSigned((uint32_t)level.time+1000u)&&
-      ActorThreatUpdate(l,team,opponent[team]))return 1;
+      ActorThreatUpdate(l,team,opponent[team],NULL))return 1;
    EntityError(error,cap,"spawn native6BA60 could not reselect the issued node enemy after INIT");return 0;
   }
  }

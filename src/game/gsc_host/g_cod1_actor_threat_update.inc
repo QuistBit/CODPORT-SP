@@ -52,7 +52,10 @@ static void ActorThreatRelay(const cod1ActorLease_t*l,const cod1ActorLease_t*pri
 
 /* A held normal UPDATE or a returned INIT with an enemy chosen by
  * its issued node. Each caller validates its own execution scope first. */
-static int ActorThreatUpdate(const cod1ActorLease_t*l,unsigned team,unsigned opponent){
+static int ActorMapThreatNodeSight(const C1MapPerception*,const cod1ActorLease_t*,
+ const cod1ActorLease_t*,int*);
+static int ActorThreatUpdate(const cod1ActorLease_t*l,unsigned team,unsigned opponent,
+ const C1MapPerception*update){
  cod1ActorRecord_t*a;
  cod1SentientRecord_t*s,*old,*next=NULL;
  cod1ActorLease_t prior;
@@ -68,6 +71,15 @@ static int ActorThreatUpdate(const cod1ActorLease_t*l,unsigned team,unsigned opp
  old=cod1Sentients+prior.sentientIndex;
  if(!old->nativeAttackers3c||old->nativeAttackers3c>COD1_SENTIENT_CAPACITY||
     !ActorThreatScan(l,opponent,&best))return 0;
+ /* Only the current enemy of a team-two observer can require a node
+  * query. Discard the partial scan before a possible world trace and
+  * rank the whole live pool again after validating the pair. */
+ if(best.needNodes){
+  memset(&best,0,sizeof(best));
+  if(team!=2||!ActorMapThreatNodeSight(update,l,&prior,&best.nodes.visible))return 0;
+  best.nodes.known=1;
+  if(!ActorThreatScan(l,opponent,&best)||best.needNodes)return 0;
+ }
  change=!best.target.serial||!ActorRefEqual(&prior.entity,&best.target.entity);
  notify=s->nativeEnemyDeadline38&&(level.time>=s->nativeEnemyDeadline38||change);
  if(notify&&!ActorThreatAudience(l,&prior,team,&relay))return 0;

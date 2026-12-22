@@ -75,6 +75,14 @@ static int SentientLeaseForEntity(const GscEntityRef*q,cod1ActorLease_t*l){
 @TIMER@
 @SCORE@
 #include "src/game/gsc_host/g_cod1_actor_threat_update.inc"
+static int queries,answer;
+static int ActorMapThreatNodeSight(const C1MapPerception*update,const cod1ActorLease_t*l,
+ const cod1ActorLease_t*t,int*visible){
+ assert(l->sentientIndex==7&&t->sentientIndex==2&&ActorLeaseValid(l)&&ActorLeaseValid(t));
+ ++queries;
+ if(answer<0||!update||!*update)return 0;
+ *visible=answer;return 1;
+}
 static int ActorThreatMapOwner(const cod1ActorLease_t*l){return scope;}
 static int ActorMapThreatSelect(const C1MapPerception*p,const cod1ActorLease_t*l,unsigned t,unsigned o){
  ++regular;return 0;
@@ -112,8 +120,60 @@ static void same(void){
  assert(!memcmp(savedActors,cod1Actors,sizeof(savedActors)));
  assert(!memcmp(savedPeople,cod1Sentients,sizeof(savedPeople)));
 }
+static void memory(void){
+ static const int age[8]={0,50,4999,5000,9999,10000,10001,30000};
+ static const float d[8]={0,.01f,-63,63.99999f,64,64.00001f,-64,-75};
+ static const int pair[8][2]={{0,0},{0,1},{3,0},{2,2},{1,3},{3,2},{4,6},{8,9}};
+ cod1ActorLease_t l,t;
+ cod1SentientRecord_t*s=cod1Sentients+7;
+ C1MapPerception update=1;
+ c1per14Row_t*row;
+ int i;
+ memset(cod1Actors,0,sizeof(cod1Actors));memset(cod1Sentients,0,sizeof(cod1Sentients));
+ for(i=0;i<36;i++)cod1Sentients[i].activation=-1;
+ for(i=0;i<32;i++)cod1Actors[i].activation=-1;
+ level.time=50000;
+ l=spawn(7,11,2);t=spawn(2,20,1);
+ s->enemy=t.entity;cod1Sentients[2].nativeAttackers3c=1;
+ g_entities[11].r.currentOrigin[0]=-3050;
+ see(&l,&t,0);
+ row=&cod1Actors[7].observations.row[2];
+ for(i=0;i<4096;i++){
+  const int*ends=pair[i%8];
+  int team=i<2048?2:1,seen=(i>>10)&1,elapsed=age[(i>>7)%8];
+  float moved=d[(i>>4)%8];
+  int ask=team==2&&!seen&&fabsf(moved)<64;
+  int link=ends[0]&&ends[1]&&(ends[0]==ends[1]||((i>>3)&1));
+  int direct=seen||(ask&&link)||(team==1&&elapsed<5000);
+  int extended=team==2&&!direct&&elapsed<10000;
+  int want=(seen?1000:direct?700:extended?400:0)+(team==2&&direct?1000:extended?500:100);
+  C1ThreatScore score;
+  C1ThreatNodes nodes={0};
+  s->defaults.team=team;cod1Sentients[2].defaults.team=3-team;
+  row->word[0]=seen;row->word[6]=level.time-elapsed;
+  g_entities[20].r.currentOrigin[0]=moved;
+  assert(ActorThreatScore(&l,&t,row,&nodes,&score)&&score.needNodes==ask);
+  if(ask){
+   nodes.known=1;nodes.visible=link;
+   assert(ActorThreatScore(&l,&t,row,&nodes,&score)&&!score.needNodes);
+  }
+  assert(score.value==want&&!score.difference&&score.compared==!!(direct||extended));
+  answer=link;queries=0;remember();
+  assert(ActorThreatUpdate(&l,team,3-team,&update)&&queries==ask);same();
+  if(ask){
+   answer=-1;queries=0;
+   assert(!ActorThreatUpdate(&l,team,3-team,&update)&&queries==1);same();
+   cod1Actors[7].nativeData.actor.pacifist=1;queries=0;
+   assert(ActorThreatScore(&l,&t,row,&nodes,&score)&&score.value==INT32_MIN);
+   assert(!queries&&!score.needNodes);
+   cod1Actors[7].nativeData.actor.pacifist=0;
+  }
+ }
+ puts("PASS 4096 threat scores, direct and remembered sight, both time limits, node acquisition and refusal");
+}
 int main(void){
  int n,i;
+ memory();
  for(n=0;n<2048;n++){
   unsigned team=1+(n&1);
   cod1ActorLease_t l,t,v,f;

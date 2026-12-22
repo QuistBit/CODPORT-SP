@@ -103,7 +103,22 @@ static int Cod1InterestFind(const C1PNGraph*g,const C1SentientPosition*p,
  if(ok)*index=interest.selected;
  return ok;
 }
-C1EnemyNodeResult G_Cod1NodeInterest(uint64_t receipt,int team,int now,
+/* 6B80A. Query both endpoints even when the first is empty. This
+ * checks direct node visibility. No interest point or path is needed. */
+static int Cod1ThreatNodes(const C1PNGraph*g,const C1SentientPosition*p,
+ C1NRTrace sight,void*context,C1EnemyNodeResult*out){
+ const C1NVisibility*v;
+ if(!Cod1NeighborPoint(g,p,sight,context,out,0)||
+    !Cod1NeighborPoint(g,p+1,sight,context,out,1))return 0;
+ if(!out->slot[0]||!out->slot[1])return 1;
+ if(out->slot[0]==out->slot[1]){out->visible=1;return 1;}
+ v=cod1GraphStaged->visibility;
+ if(!v)return 1;
+ if(v->count!=g->count||v->bytes!=C1NV_Size(g->count)||!v->bits)return 0;
+ out->visible=C1NV_Get(v,out->slot[0]-1,out->slot[1]-1,0);
+ return out->visible>=0;
+}
+static C1EnemyNodeResult Cod1NeighborPair(uint64_t receipt,int team,int now,
  const C1SentientPosition input[2],C1NRTrace sight,void*context,int*index,float position[3]){
  const C1DPGraphCandidate*graph=cod1GraphStaged;
  const uint64_t revision=cod1GraphTopologyRevision;
@@ -113,7 +128,7 @@ C1EnemyNodeResult G_Cod1NodeInterest(uint64_t receipt,int team,int now,
  const C1PNGraph*g;
  float origin[3]={0};
  int ok=0,selected=-1;
- if(!input||!sight||!index||!position||!Cod1CoverGraph(receipt,team,now)||
+ if(!input||!sight||!!index!=!!position||!Cod1CoverGraph(receipt,team,now)||
     graph!=cod1GraphStaged||cod1GraphBusy||cod1NodeBusy||cod1GraphCancelled||!revision)return result;
  memcpy(p,input,sizeof(p));
  for(int i=0;i<2;i++)
@@ -129,12 +144,14 @@ C1EnemyNodeResult G_Cod1NodeInterest(uint64_t receipt,int team,int now,
   __asm stmxcsr mx
   __asm fldcw cw
   __asm ldmxcsr nearest
-  ok=Cod1InterestFind(g,p,(unsigned)team,sight,context,&result,&selected);
+  ok=index?Cod1InterestFind(g,p,(unsigned)team,sight,context,&result,&selected):
+     Cod1ThreatNodes(g,p,sight,context,&result);
   __asm ldmxcsr mx
   __asm frstor saved
  }
 #else
- ok=Cod1InterestFind(g,p,(unsigned)team,sight,context,&result,&selected);
+ ok=index?Cod1InterestFind(g,p,(unsigned)team,sight,context,&result,&selected):
+     Cod1ThreatNodes(g,p,sight,context,&result);
 #endif
  if(ok&&selected>=0){
   if((unsigned)selected>=g->count)ok=0;
@@ -146,9 +163,24 @@ done:
  cod1GraphBusy=0;
  if(ok&&Cod1CoverGraph(receipt,team,now)&&graph==cod1GraphStaged&&
     revision==cod1GraphTopologyRevision){
-  *index=selected;
-  memcpy(position,origin,sizeof(origin));
+  if(index){
+   *index=selected;
+   memcpy(position,origin,sizeof(origin));
+  }
   result.receipt=receipt;
  }
  return result;
+}
+
+C1EnemyNodeResult G_Cod1NodeInterest(uint64_t receipt,int team,int now,
+ const C1SentientPosition input[2],C1NRTrace sight,void*context,int*index,float position[3]){
+ C1EnemyNodeResult empty={0};
+ if(!index||!position)return empty;
+ return Cod1NeighborPair(receipt,team,now,input,sight,context,index,position);
+}
+/* An airborne observation can predate the first route. Use the actual
+ * published graph and revalidate its resource and topology as above. */
+C1EnemyNodeResult G_Cod1NodeThreatPair(int now,const C1SentientPosition input[2],
+ C1NRTrace sight,void*context){
+ return Cod1NeighborPair(cod1GraphReceipt,2,now,input,sight,context,NULL,NULL);
 }

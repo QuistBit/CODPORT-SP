@@ -83,6 +83,34 @@ static void neighborhood(C1DPGraphCandidate*g,const C1AC14Node*n){
  out=NEAR();assert(out.receipt==42&&out.refresh[0]&&out.replace[0]&&out.fallback[0]);
  mode=0;out=NEAR();assert(out.receipt==42&&out.refresh[0]&&!out.fallback[0]);
  g->visibility=NULL;
+ {
+  C1SentientPosition pair[2]={{42,1,1,0,{0}},{42,2,1,0,{0}}};
+  int saved=retired;
+  g->visibility=&v;traces=0;
+#define MEMORY() G_Cod1NodeThreatPair(level.time,pair,sight,&mode)
+  bits[0]=1;out=MEMORY();assert(out.receipt==42&&!out.visible&&!traces);
+  bits[0]=2;out=MEMORY();assert(out.receipt==42&&out.visible&&!traces);
+  pair[1].graph=44;assert(!MEMORY().receipt);pair[1].graph=42;
+  v.bytes--;assert(!MEMORY().receipt);v.bytes++;
+  g->visibility=NULL;out=MEMORY();assert(out.receipt==42&&!out.visible);
+  pair[1].slot=1;assert(MEMORY().visible);
+  pair[0]=(C1SentientPosition){0};pair[0].origin[0]=9999;
+  pair[1]=(C1SentientPosition){0};pair[1].origin[0]=56;
+  out=MEMORY();
+  assert(out.receipt==42&&!out.visible&&!out.slot[0]&&out.refresh[0]&&!out.replace[0]);
+  assert(out.slot[1]&&out.refresh[1]&&out.replace[1]&&traces==1);
+  pair[0].graph=42;pair[0].slot=out.slot[1];out=MEMORY();
+  assert(out.receipt==42&&out.visible&&out.refresh[0]&&!out.replace[0]&&out.fallback[0]);
+  for(mode=1;mode<=5;mode++){
+   assert(!MEMORY().receipt&&!cod1GraphBusy);
+   cod1GraphReceipt=42;
+  }
+  assert(retired==saved+1);
+  mode=0;
+  assert(!G_Cod1NodeInterest(42,1,level.time,pair,sight,&mode,NULL,NULL).receipt);
+  puts("PASS threat pair, direct split, two lookups on first miss, retained slot and stale graph rejection");
+#undef MEMORY
+ }
  puts("PASS neighborhood, split visibility, nearest cache, empty, blocked, trace and stale owners");
 }
 static void row(unsigned char*p,unsigned kind,float x,float z){
