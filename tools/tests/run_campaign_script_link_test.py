@@ -257,7 +257,7 @@ def main():
         HOST,
         span(links, "static int EntityLinkOwner(", "static int EntityLinkMap("),
         span(links, "static int EntityLinkDynamicModel(", "static int EntityLinkCapable("),
-        span(links, "static void EntityLinkPose(", "static int EntityLinkDetach("),
+        span(links, "static void EntityLinkPose(", "static int EntityLinkDetachChecked("),
         span(links, "int G_Cod1EntityLinkRunEntity(", "/* Only a bound immediate item"),
         BIRTH,
         retire,

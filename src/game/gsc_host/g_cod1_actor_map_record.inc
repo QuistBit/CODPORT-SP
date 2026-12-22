@@ -222,3 +222,82 @@ done:
  if(check.items!=check.local)free(check.items);
  free(s);free(record);memset(o,0,sizeof(*o));return ok;
 }
+
+/* A link and its scripted record have independent lifetimes. GAME
+ * 44D70 preserves the current world pose and rebases only the record
+ * and its remaining corrections. The controller still owns the same
+ * clip, registration and eventual completion. */
+static int ActorMapUnlinkOwner(const cod1ActorLease_t*l,const C1EntityLink*edge,
+ const C1NormalRecord*n){
+ const unsigned i=l->actorIndex;
+ const cod1ActorRecord_t*a;
+ const cod1ActorScriptedController_t*m;
+ const C1GARecord*r;
+ const c1XAnimTree_t*tree;
+ if(i>=COD1_ACTOR_CAPACITY||!n||!cod1EntityLinkBusy||cod1EntityLinkCancelled||
+    !G_Cod1ScriptFrameEntered()||!EntityLinkCapable(&l->entity)||
+    !ActorLeaseValid(l)||!l->serial||edge->actorSerial!=l->serial||
+    !EntityLinkSame(&edge->owner,&l->entity)||!edge->parent.epoch||
+    !G_Cod1EntitySameAllocation(&edge->parent)||edge->parent.slot==l->entity.slot||
+    memcmp(edge,cod1EntityLinks+l->entity.slot,sizeof(*edge))||
+    cod1ControllerOperation.busy||cod1NormalOperation.busy||cod1NormalUpdate.busy||
+    cod1GenericOperation.busy||cod1FaceFrameOperation||actorStop.busy||cod1MapActorCall||
+    cod1MapTrees.poseBusy||cod1MapTrees.moving||cod1MapTrees.closing||cod1MapTrees.deferred[i].used||
+    cod1NormalRecords[i]!=n||!(tree=ActorMapTreeForLease(l)))return 0;
+ a=cod1Actors+i;m=&a->scriptedController;r=cod1GenericActors+i;
+ if(!a->alive||!a->spatial.linked||a->spatial.busy||!a->dobj.present||a->dobj.busy||
+    a->scriptedAux.actorSerial!=l->serial||a->scriptedAux.prefix!=FRESH_PREFIX_UNUSED||
+    a->scriptedAux.record!=FRESH_AUX_OWNED||a->scriptedAux.link!=FRESH_LINK_ATTACHED||
+    !a->scriptedAux.revision||a->scriptedAux.revision>=UINT64_MAX-1||
+    !m->initialized||!m->entered||m->invalid||m->actorSerial!=l->serial||m->currentSource!=4||
+    !m->selectionSerial||m->selectionSerial!=n->mapSelection||
+    !r->used||!r->notify||!r->runtime||!r->catalog||memcmp(&r->lease,l,sizeof(*l))||
+    !tree->revision||tree->revision!=cod1MapTrees.projection[i].tree||
+    !r->revision||r->revision!=cod1MapTrees.projection[i].record||
+    m->runtime!=r->runtime||m->catalog!=r->catalog||n->runtime!=r->runtime||n->catalog!=r->catalog||
+    !n->present||!n->revision||n->revision>=UINT64_MAX-1||n->clockSelection||
+    n->created>level.time||n->updated>level.time||n->resources!=cod1ScriptedResources.revision||
+    memcmp(&n->lease,l,sizeof(*l))||!EntityLinkSame(&n->parent,&edge->parent)||
+    !n->mapIdentity||n->mapIdentity!=cod1ActorXAnim[i].identity||r->notify->ownerIdentity!=n->mapIdentity||
+    !n->mapRegistration||!n->mapSlot||!C1ASR14_Record(&n->value))return 0;
+ return ActorMapLiveRecord(r,tree,n);
+}
+static int ActorMapUnlinkRecord(const GscEntityLinkRequest*input,const GscEntityLinkRequest*q,
+ int(*current)(void*),void*ctx){
+ const GscEntityRef*child=&q->child;
+ cod1ActorLease_t l;
+ C1EntityLink edge;
+ C1NormalRecord*n,before,after;
+ cod1ActorScriptedAux_t*aux;
+ uint64_t revision;
+ float parent[12];
+ gentity_t childBefore,parentBefore;
+ C1LinkTag tag;
+ int frame=level.framenum,now=level.time;
+ if(q->operation!=GSC_ENTITY_UNLINK||!ActorGoalLease(child,&l)||
+    l.actorIndex>=COD1_ACTOR_CAPACITY||!EntityLinkSame(&l.entity,child))return 0;
+ edge=cod1EntityLinks[child->slot];n=cod1NormalRecords[l.actorIndex];
+ if(!ActorMapUnlinkOwner(&l,&edge,n))return 0;
+ aux=&cod1Actors[l.actorIndex].scriptedAux;revision=aux->revision;
+ memcpy(&before,n,sizeof(before));memcpy(&after,n,sizeof(after));
+ childBefore=g_entities[child->slot];parentBefore=g_entities[edge.parent.slot];
+ if(edge.named)memcpy(&tag,cod1LinkTags+child->slot,sizeof(tag));
+ if(!EntityLinkParentFrame(child,&edge.parent,edge.named?&tag:NULL,0,parent)||
+    !C1EL_DetachRecord(&after.value,before.bindInverse,parent)||
+    !EntityLinkContext(q,current,ctx)||memcmp(input,q,sizeof(*q))||level.framenum!=frame||
+    !ActorMapUnlinkOwner(&l,&edge,n)||aux->revision!=revision||memcmp(n,&before,sizeof(before))||
+    level.time!=now||memcmp(&childBefore,g_entities+child->slot,sizeof(childBefore))||
+    memcmp(&parentBefore,g_entities+edge.parent.slot,sizeof(parentBefore))||
+    (edge.named&&(memcmp(&tag,cod1LinkTags+child->slot,sizeof(tag))||
+        !EntityLinkModelCurrent(&edge.parent,&tag))))return 0;
+ memset(&after.parent,0,sizeof(after.parent));
+ memset(after.bindInverse,0,sizeof(after.bindInverse));++after.revision;
+ /* All fallible parent reads are over. The link removal checks the
+  * incoming list before making its first store and calls no provider. */
+ if(!EntityLinkDetachChecked(child,1,aux))return 0;
+ memcpy(n,&after,sizeof(*n));
+ if(g_debugMove.integer>1)
+    G_Printf("[actor unlink] owner=%u parent=%u tick=%d clip=%u updated=%d\n",
+        child->slot,edge.parent.slot,level.time,n->value.clip,n->updated);
+ return 1;
+}

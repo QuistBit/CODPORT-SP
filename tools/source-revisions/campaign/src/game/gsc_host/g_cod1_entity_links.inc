@@ -309,17 +309,41 @@ static int EntityLinkDetachRecord(const GscEntityRef *r,const C1EntityLink *link
     memcpy(play->record,&after,sizeof(after));
     return 1;
 }
-static int EntityLinkDetach(const GscEntityRef*r,int preserve){
+/* Only an explicit unlink with a staged world-space record can keep
+ * an owned Actor animation. The implicit retirement paths still require
+ * the completed release of that record. */
+static int EntityLinkDetachChecked(const GscEntityRef*r,int preserve,const cod1ActorScriptedAux_t*owned){
  C1EntityLink*l;uint32_t*cursor,n;int limit=0;gentity_t*e;
  cod1ActorScriptedAux_t *aux=NULL;
- if(!EntityLinkOwner(r))return 1;l=cod1EntityLinks+r->slot;if(!l->parent.epoch)return 1;
+ if(!EntityLinkOwner(r))return !owned;
+ l=cod1EntityLinks+r->slot;if(!l->parent.epoch)return !owned;
  if(l->actorSerial&&preserve&&G_Cod1EntitySameAllocation(r)){
     aux=EntityLinkActorAux(r,l->actorSerial);
-    if(!aux||aux->link!=FRESH_LINK_ATTACHED||aux->record!=FRESH_AUX_EMPTY)return 0;
+    if(!aux||aux->link!=FRESH_LINK_ATTACHED||
+       aux->record!=(owned?FRESH_AUX_OWNED:FRESH_AUX_EMPTY))return 0;
  }
+ if(owned&&owned!=aux)return 0;
  if(l->parent.slot>=MAX_GENTITIES||!EntityLinkSame(&l->parent,cod1EntityLinkParents+l->parent.slot))return 0;
  cursor=cod1EntityLinkHeads+l->parent.slot;
- while((n=*cursor)!=r->slot+1){if(!n||n>MAX_GENTITIES||++limit>MAX_GENTITIES)return 0;cursor=&cod1EntityLinks[n-1].next;}
+ if(owned){
+    /* Even a cycle after this child would leave an incoming reference. */
+    uint32_t*found=NULL;
+    while((n=*cursor)!=0){
+       const C1EntityLink*entry;
+       if(n>MAX_GENTITIES||++limit>MAX_GENTITIES)return 0;
+       entry=cod1EntityLinks+n-1;
+       if(entry->owner.slot!=n-1||!entry->owner.epoch||!EntityLinkSame(&entry->parent,&l->parent))return 0;
+       if(entry==l){if(found)return 0;found=cursor;}
+       cursor=&cod1EntityLinks[n-1].next;
+    }
+    if(!found)return 0;
+    cursor=found;
+ }else{
+    while((n=*cursor)!=r->slot+1){
+       if(!n||n>MAX_GENTITIES||++limit>MAX_GENTITIES)return 0;
+       cursor=&cod1EntityLinks[n-1].next;
+    }
+ }
  if(preserve&&!l->actorSerial&&G_Cod1EntitySameAllocation(r)&&!EntityLinkDetachRecord(r,l))return 0;
  *cursor=l->next;
  if(preserve&&G_Cod1EntitySameAllocation(r)){e=g_entities+r->slot;EntityLinkPose(e,e->r.currentOrigin,e->r.currentAngles,0);}
@@ -328,6 +352,9 @@ static int EntityLinkDetach(const GscEntityRef*r,int preserve){
  if(l->actorSerial)memset(l,0,sizeof(*l));
  else{memset(&l->parent,0,sizeof(l->parent));l->next=0;memset(l->local,0,sizeof(l->local));}
  return 1;
+}
+static int EntityLinkDetach(const GscEntityRef*r,int preserve){
+ return EntityLinkDetachChecked(r,preserve,NULL);
 }
 static int EntityLinksRetire(const GscEntityRef*r,int born){
  uint32_t n;int limit=0;GscEntityRef child;
@@ -455,6 +482,8 @@ done:
     return ok;
 }
 static int EntityLinkContext(const GscEntityLinkRequest*q,int(*current)(void*),void*ctx){return !cod1EntityLinkCancelled&&EntityLinkMap()&&q->now_ms==level.time&&current(ctx)==1&&!cod1EntityLinkCancelled&&EntityLinkMap()&&q->now_ms==level.time;}
+static int ActorMapUnlinkRecord(const GscEntityLinkRequest*,const GscEntityLinkRequest*,
+ int(*)(void*),void*);
 static int EntityLinkInvoke(void*u,const GscEntityLinkRequest*input,char*error,size_t cap,int(*current)(void*),void*ctx){
  C1LinkTag tag={0};
  uint64_t actorSerial;
@@ -466,7 +495,13 @@ static int EntityLinkInvoke(void*u,const GscEntityLinkRequest*input,char*error,s
  if(!EntityLinkContext(&q,current,ctx)||memcmp(input,&q,sizeof(q))||!EntityLinkCapable(&q.child))goto done;
  actorSerial=EntityLinkActor(&q.child);
  if(q.operation==GSC_ENTITY_LINK_CHECK){ok=1;goto done;}
- if(q.operation==GSC_ENTITY_UNLINK){ok=EntityLinkDetach(&q.child,1);goto done;}
+ if(q.operation==GSC_ENTITY_UNLINK){
+    const cod1ActorScriptedAux_t*aux=actorSerial?EntityLinkActorAux(&q.child,actorSerial):NULL;
+    if(aux&&aux->record==FRESH_AUX_OWNED&&cod1EntityLinks[q.child.slot].parent.epoch)
+        ok=ActorMapUnlinkRecord(input,&q,current,ctx);
+    else ok=EntityLinkDetach(&q.child,1);
+    goto done;
+ }
  if(q.operation!=GSC_ENTITY_LINK_ATTACH||!G_Cod1EntitySameAllocation(&q.parent)||q.parent.epoch!=q.child.epoch||!memchr(q.tag,0,sizeof(q.tag))||(q.explicit_offsets!=0&&q.explicit_offsets!=1))goto done;
  /* The unlink prefix precedes tag errors. Lookup never loads a model. */
  if(!EntityLinkDetach(&q.child,1))goto done;

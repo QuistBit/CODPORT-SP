@@ -68,6 +68,14 @@ static int ActorMapRegisteredLeaf(const C1GARecord*r,const c1XAnimTree_t*tree,un
     !memcmp(&row->flag,r->notify->flags+n,sizeof(row->flag))&&
     !memcmp(&row->server,r->nodes+n,sizeof(row->server));
 }
+/* A link edit and the controller must identify the very same active
+ * leaf. A zero clip is reserved for the completion/retirement path. */
+static int ActorMapLiveRecord(const C1GARecord*r,const c1XAnimTree_t*tree,const C1NormalRecord*p){
+ const unsigned n=p->value.clip;
+ if(!n||p->endOrdinal||p->endFrame||p->endSlot||p->endSelection||p->endTree||p->endRegistration||
+    n>=C1GA_COUNT||p->clipNative!=cod1GenericSourceOrder.order[n])return 0;
+ return ActorMapRegisteredLeaf(r,tree,n,p->mapSlot,p->mapRegistration);
+}
 static int ActorMapRecordRegistration(const C1ControllerOperation*o,const C1GARecord*r){
  const unsigned i=o->lease.actorIndex;
  const C1NormalRecord*p=cod1NormalRecords[i];
@@ -133,9 +141,7 @@ static int ActorMapRecordRegistration(const C1ControllerOperation*o,const C1GARe
     !p->mapRegistration||!p->mapSlot)return 0;
  n=p->value.clip;
  if(!n)return ActorMapFinishedRegistration(o,r,p,freed);
- if(freed||p->endOrdinal||p->endFrame||p->endSlot||p->endSelection||p->endTree||p->endRegistration||
-    n>=C1GA_COUNT||p->clipNative!=cod1GenericSourceOrder.order[n])return 0;
- return ActorMapRegisteredLeaf(r,&cod1ActorXAnim[i].tree,n,p->mapSlot,p->mapRegistration);
+ return !freed&&ActorMapLiveRecord(r,&cod1ActorXAnim[i].tree,p);
 }
 static int ActorMapUpdateBound(const C1FaceFrameCall*c){
  const C1ControllerOperation*o=&cod1ControllerOperation;

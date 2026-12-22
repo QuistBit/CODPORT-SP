@@ -12,10 +12,17 @@ CHECK = r"""
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "bg_cod1_entity_link_math.h"
+#include "bg_cod1_scripted_link.h"
+enum {COD1_ACTOR_CAPACITY=2,GSC_ENTITY_UNLINK=3,C1GA_COUNT=12};
+static struct {int framenum,time,previousTime;} level={15,750,700};
+static struct {int integer;} g_debugMove;
+#define G_Printf(...) ((void)0)
 enum {MAX_GENTITIES=32,FRESH_LINK_ATTACHED=2,FRESH_LINK_UNATTACHED=1,FRESH_PREFIX_UNUSED=0,
       FRESH_AUX_OWNED=2,FRESH_AUX_EMPTY=1};
 typedef struct {uint64_t epoch;unsigned slot,generation;} GscEntityRef;
 typedef struct {GscEntityRef entity;unsigned actorIndex;uint64_t serial;} cod1ActorLease_t;
+typedef struct {GscEntityRef child;int operation,now_ms;} GscEntityLinkRequest;
 typedef struct {
  uint64_t epoch,receipt,transaction;unsigned row;GscEntityRef entity;cod1ActorLease_t lease;
 } cod1ActorDeleteReceipt_t;
@@ -30,19 +37,22 @@ typedef struct {
 typedef struct {GscEntityRef owner,parent;uint32_t next;int named;uint64_t actorSerial;float local[12];} C1EntityLink;
 typedef struct {int model;} C1LinkTag;
 typedef struct {uint64_t actorSerial,revision;int prefix,record,link;} cod1ActorScriptedAux_t;
-typedef struct {uint64_t runtime,catalog;int used,nodes,notify;} C1GARecord;
-typedef struct {
- int present;cod1ActorLease_t lease;GscEntityRef parent;
- uint64_t revision,runtime,catalog,resources,mapSelection,mapIdentity;
-} C1NormalRecord;
+typedef struct {uint64_t ownerIdentity;} Notes;
+typedef struct {uint64_t runtime,catalog;int used,nodes;Notes*notify;cod1ActorLease_t lease;uint64_t revision;} C1GARecord;
+typedef struct {uint64_t revision;} c1XAnimTree_t;
+static Notes notes={28};
+static c1XAnimTree_t tree={6};
+static struct {unsigned order[C1GA_COUNT];} cod1GenericSourceOrder;
+@RECORD@
+typedef struct {int invalid,currentSource,entered,initialized;uint64_t actorSerial,selectionSerial,runtime,catalog,lastSelectionFrame;} cod1ActorScriptedController_t;
 typedef struct {
  int alive,pathPlanning;
- struct {int linked;} spatial;
- struct {int present;} dobj;
+ struct {int linked,busy;} spatial;
+ struct {int present,busy;} dobj;
  struct {int active,busy;} motion;
  struct {uint64_t operation,program;} spawnCompletion;
  struct {int mounted;GscEntityRef requestedGun,occupiedGun;} turretMount;
- struct {int invalid,currentSource;uint64_t actorSerial,selectionSerial,runtime,catalog;} scriptedController;
+ cod1ActorScriptedController_t scriptedController;
  cod1ActorScriptedAux_t scriptedAux;
 } cod1ActorRecord_t;
 typedef struct {struct {int linked;float currentOrigin[3],currentAngles[3];}r;} gentity_t;
@@ -50,8 +60,9 @@ static cod1ActorLease_t live;
 static GscEntityRef parent={1,4,43},child={1,8,90};
 static int cod1EntityDeleteBusy=1,cod1EntityLinkBusy,cod1FaceFrameOperation,retired,poses;
 static uint64_t cod1EntityEpoch=1;
-static struct {int busy;} cod1NormalOperation,cod1NormalUpdate,actorStop,cod1ControllerOperation,cod1ControllerAnimation;
-static struct {int poseBusy,moving,closing;struct {int used;}deferred[2];} cod1MapTrees;
+static struct {int busy;} cod1NormalOperation,cod1NormalUpdate,actorStop,cod1ControllerOperation,cod1ControllerAnimation,cod1GenericOperation;
+static int cod1EntityLinkCancelled,cod1MapActorCall,fault,explicitUnlink;
+static struct {int poseBusy,moving,closing;struct {int used;}deferred[2];struct {uint64_t tree,record;}projection[2];} cod1MapTrees;
 static struct {uint64_t program;}cod1GenericMapOwner={33};
 static struct {uint64_t revision;}cod1ScriptedResources={11};
 static struct {uint64_t identity;}cod1ActorXAnim[2];
@@ -64,7 +75,7 @@ static C1GARecord cod1GenericActors[2];
 static C1NormalRecord*cod1NormalRecords[2];
 static cod1ActorRecord_t cod1Actors[2];
 @EQUAL@
-static int G_Cod1EntitySameAllocation(const GscEntityRef *r){return !retired&&EntityLinkSame(r,&child);}
+static int G_Cod1EntitySameAllocation(const GscEntityRef *r){return !retired&&(EntityLinkSame(r,&child)||(explicitUnlink&&EntityLinkSame(r,&parent)));}
 static int ActorGoalLease(const GscEntityRef*r,cod1ActorLease_t*l){*l=live;return G_Cod1EntitySameAllocation(r);}
 static int DeleteTransactionTopology(const GscEntityRef*r,const cod1ActorLease_t*l){
  return G_Cod1EntitySameAllocation(r)&&!memcmp(&live,l,sizeof(live));
@@ -73,7 +84,22 @@ static int RuntimeActorDeleteIdle(void){return 1;}
 static int ActorFactoryCompletedTarget(const cod1ActorLease_t*l,uint64_t r,uint64_t c){
  return l->serial==42&&r==81&&c==72&&cod1Actors[1].spawnCompletion.operation==99;
 }
-static int ActorMapTreeForLease(const cod1ActorLease_t*l){return l->actorIndex==1;}
+static const c1XAnimTree_t*ActorMapTreeForLease(const cod1ActorLease_t*l){return l->actorIndex==1?&tree:NULL;}
+static int G_Cod1ScriptFrameEntered(void){return explicitUnlink;}
+static int EntityLinkCapable(const GscEntityRef*c){return EntityLinkSame(c,&child)&&!retired;}
+static int ActorLeaseValid(const cod1ActorLease_t*l){return !memcmp(l,&live,sizeof(live));}
+static int EntityLinkParentFrame(const GscEntityRef*c,const GscEntityRef*p,const C1LinkTag*t,uint64_t turn,float f[12]){
+ assert(EntityLinkSame(c,&child)&&EntityLinkSame(p,&parent)&&!turn);
+ assert(!!t==!!cod1EntityLinks[c->slot].named);
+ return C1EL_Frame(g_entities[p->slot].r.currentOrigin,g_entities[p->slot].r.currentAngles,f);
+}
+static int EntityLinkModelCurrent(const GscEntityRef*p,const C1LinkTag*t){return t->model==1&&fault!=9;}
+static int EntityLinkContext(const GscEntityLinkRequest*q,int(*cb)(void*),void*ctx){
+ return q->now_ms==level.time&&cb(ctx)==1&&!cod1EntityLinkCancelled;
+}
+static int ActorMapRegisteredLeaf(const C1GARecord*r,const c1XAnimTree_t*t,unsigned n,uint64_t s,uint64_t reg){
+ return r==cod1GenericActors+1&&t==&tree&&n==4&&s==71&&reg==92;
+}
 static cod1ActorScriptedAux_t*EntityLinkActorAux(const GscEntityRef*r,uint64_t serial){
  return G_Cod1EntitySameAllocation(r)&&live.serial==serial?&cod1Actors[1].scriptedAux:NULL;
 }
@@ -85,7 +111,9 @@ static int EntityLinkDetachRecord(const GscEntityRef*r,const C1EntityLink*link){
 }
 static void EntityLinkPose(gentity_t*e,const float*o,const float*a,int i){
  assert(e==g_entities+child.slot&&o==e->r.currentOrigin&&a==e->r.currentAngles&&!i);
- assert(!cod1NormalRecords[1]&&cod1Actors[1].scriptedAux.record==FRESH_AUX_EMPTY);++poses;
+ if(explicitUnlink)assert(cod1NormalRecords[1]&&cod1Actors[1].scriptedAux.record==FRESH_AUX_OWNED);
+ else assert(!cod1NormalRecords[1]&&cod1Actors[1].scriptedAux.record==FRESH_AUX_EMPTY);
+ ++poses;
 }
 static int G_Cod1EntityDeleteRetiredIdentity(const GscEntityRef*r,const cod1ActorLease_t*l){
  return retired&&EntityLinkSame(r,&child)&&!memcmp(l,&live,sizeof(live));
@@ -106,7 +134,7 @@ static void start(unsigned index,int named){
  a->scriptedAux=(cod1ActorScriptedAux_t){42,13,0,2,2};
  n->lease=live;n->revision=17;n->parent=parent;n->present=1;n->resources=11;
  n->mapIdentity=cod1ActorXAnim[1].identity=28;
- cod1GenericActors[1]=(C1GARecord){81,72,1,1,1};
+ cod1GenericActors[1]=(C1GARecord){81,72,1,1,&notes,live,8};
  cod1EntityLinkParents[parent.slot]=parent;
  cod1EntityLinkHeads[parent.slot]=7;
  for(unsigned i=6;i<=10;i++){
@@ -114,6 +142,89 @@ static void start(unsigned index,int named){
   e->owner=(GscEntityRef){1,i,12};e->parent=parent;e->next=i==10?0:i+2;
   if(i==index){e->owner=child;e->actorSerial=42;e->named=named;cod1LinkTags[i].model=named;}
  }
+}
+static int review(void*context){
+ GscEntityLinkRequest*input=context;
+ switch(fault){
+ case 1:return 0;
+ case 2:++cod1NormalRecords[1]->revision;break;
+ case 3:++cod1Actors[1].scriptedAux.revision;break;
+ case 4:++g_entities[parent.slot].r.currentOrigin[0];break;
+ case 5:++g_entities[child.slot].r.currentAngles[0];break;
+ case 6:++cod1EntityLinks[child.slot].actorSerial;break;
+ case 7:++input->now_ms;break;
+ case 8:++cod1LinkTags[child.slot].model;break;
+ case 10:++level.framenum;break;
+ case 11:++cod1Actors[1].scriptedController.selectionSerial;break;
+ case 12:cod1EntityLinkCancelled=1;break;
+ case 13:retired=1;break;
+ }
+ return 1;
+}
+static void unlinkCase(unsigned index,int cause){
+ const float origin[]={10,30,4},zero[3]={0};
+ float bind[12];
+ GscEntityLinkRequest input,q;
+ cod1ActorRecord_t*a=cod1Actors+1;
+ C1NormalRecord*n;
+ c1asr14Record_t before;
+ explicitUnlink=cod1EntityLinkBusy=1;cod1EntityDeleteBusy=cod1EntityLinkCancelled=0;
+ fault=cause;child.slot=index;start(index,cause==8||cause==9||index%2);
+ memset(g_entities[child.slot].r.currentAngles,0,12);
+ g_entities[child.slot].r.currentOrigin[0]=75;
+ g_entities[parent.slot].r.currentOrigin[0]=60;
+ level.framenum=15;input=q=(GscEntityLinkRequest){child,GSC_ENTITY_UNLINK,750};
+ n=cod1NormalRecords[1];
+ n->mapRegistration=92;n->mapSlot=71;n->created=100;n->updated=level.time;
+ n->clipNative=cod1GenericSourceOrder.order[4]=23;
+ cod1MapTrees.projection[1].tree=6;cod1MapTrees.projection[1].record=8;
+ a->scriptedController.initialized=a->scriptedController.entered=1;
+ assert(C1ASR14_NormalBasis(&n->value,4,0,origin,zero));
+ n->value.firstUpdate=1;n->value.positionCorrection[0]=5;
+ assert(C1EL_Frame(origin,zero,bind)&&C1EL_Inverse(bind,n->bindInverse));
+ switch(cause){
+ case 14:++n->mapRegistration;break;
+ case 15:++n->mapSlot;break;
+ case 16:++n->mapSelection;break;
+ case 17:++n->parent.generation;break;
+ case 18:++n->lease.serial;break;
+ case 19:++n->resources;break;
+ case 20:++n->clipNative;break;
+ case 21:++cod1MapTrees.projection[1].tree;break;
+ case 22:g_entities[parent.slot].r.currentOrigin[0]=NAN;break;
+ case 23:cod1EntityLinks[10].next=7;break;
+ case 24:cod1EntityLinks[10].next=MAX_GENTITIES+1;break;
+ case 25:cod1NormalRecords[1]=NULL;break;
+ case 26:cod1Actors[1].scriptedAux.revision=UINT64_MAX;break;
+ case 27:++cod1EntityLinkParents[parent.slot].generation;break;
+ case 28:++n->mapIdentity;break;
+ case 29:cod1EntityLinkHeads[parent.slot]=0;break;
+ case 30:n->value.clip=0;break;
+ case 31:n->endFrame=11;break;
+ case 32:n->value.clip=C1GA_COUNT;break;
+ }
+ before=n->value;
+ assert(!EntityLinkDetach(&child,1));
+ assert(ActorMapUnlinkRecord(&input,&q,review,&input)==!cause);
+ assert(a->scriptedAux.record==FRESH_AUX_OWNED);
+ if(cause){
+  assert(!poses&&EntityLinkOwner(&child)&&a->scriptedAux.link==FRESH_LINK_ATTACHED);
+  assert(!memcmp(&before,&n->value,sizeof(before))&&EntityLinkSame(&cod1EntityLinks[index].parent,&parent));
+ }else{
+  unsigned cursor=cod1EntityLinkHeads[parent.slot];
+  assert(poses==1&&!EntityLinkOwner(&child)&&!cod1LinkTags[index].model);
+  assert(cod1NormalRecords[1]==n&&n->revision==18&&!n->parent.epoch&&n->mapRegistration==92);
+  assert(!memcmp(n->bindInverse,(float[12]){0},48));
+  assert(n->value.clip==4&&n->value.firstUpdate==1&&n->value.positionCorrection[0]==5);
+  assert(n->value.origin[0]==60&&n->value.origin[1]==0&&n->value.origin[2]==0);
+  assert(a->scriptedAux.link==FRESH_LINK_UNATTACHED&&a->scriptedAux.revision==14);
+  assert(g_entities[index].r.currentOrigin[0]==75);
+  for(unsigned i=6;i<=10;i++)if(i!=index){
+   assert(cursor==i+1);cursor=cod1EntityLinks[i].next;
+  }
+  assert(!cursor&&!ActorMapUnlinkRecord(&input,&q,review,&input));
+ }
+ cod1NormalRecords[1]=NULL;free(n);
 }
 int main(void){
  const cod1ActorDeleteOwnerHooks_t*h=&factoryRetireHooks;
@@ -151,6 +262,8 @@ int main(void){
   retired=1;assert(!h->commit(&r));cod1GenericActors[1].used=0;
   assert(!h->commit(&r));cod1ActorXAnim[1].identity=0;assert(h->commit(&r));
  }
+ for(unsigned i=6;i<=10;i++)for(int cause=0;cause<=32;cause++)unlinkCase(i,cause);
+ puts("PASS explicit unlink retains world pose and animation across 5 list positions and 160 failures");
  puts("PASS 10 linked Actor retirements, stale records, parent lists and real release before detach");
  return 0;
 }
@@ -170,13 +283,20 @@ def main():
         return source[start:source.index("\n}", start) + 2]
 
     eq = links[links.index("static int EntityLinkSame("):links.index("static int ScriptMotionParent(")]
-    code = CHECK.replace("@EQUAL@", eq).replace("@OWNERS@", "\n".join([
-        routine(links, "int EntityLinkDetach"), routine(records, "void ActorNormalReleaseOwned"), owner]))
+    record_type = records[records.index("typedef struct {"):records.index("} C1NormalRecord;") + len("} C1NormalRecord;")]
+    host = ROOT / "src/game/gsc_host"
+    mapping = (host / "g_cod1_actor_map_record.inc").read_text(encoding="utf-8")
+    update = (host / "g_cod1_actor_map_update.inc").read_text(encoding="utf-8")
+    code = CHECK.replace("@RECORD@", record_type).replace("@EQUAL@", eq).replace("@OWNERS@", "\n".join([
+        routine(links, "int EntityLinkDetachChecked"), routine(links, "int EntityLinkDetach"),
+        routine(update, "int ActorMapLiveRecord"), routine(mapping, "int ActorMapUnlinkOwner"),
+        routine(mapping, "int ActorMapUnlinkRecord"), routine(records, "void ActorNormalReleaseOwned"), owner]))
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)
         (path / "cases.c").write_text(code, encoding="utf-8")
         flags = ["/Od", "/fsanitize=address", "/Zi"] if args.asan else ["/O2"]
-        subprocess.run(["cl", "/nologo", "/W3", "/MT", "/std:c11", *flags,
+        subprocess.run(["cl", "/nologo", "/W3", "/MT", "/std:c11", "/I", HOST.parent,
+                        "/I", ROOT / "src/game", *flags,
                         "cases.c", "/link", "/incremental:no"], check=True, cwd=path)
         subprocess.run([path / "cases.exe"], check=True, cwd=path)
 
