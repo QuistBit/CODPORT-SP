@@ -69,8 +69,8 @@ typedef struct {
  struct { int active; } combat;
  int alive,positionPostinit;
  struct { uint64_t assignment; } goal;
- struct { uint64_t goal,frame;int source,category,kind,timeout,opposing; } mapPath;
- struct { unsigned char pathWords[C1PF_BYTES]; } defaults;
+ struct { uint64_t goal,frame;int source,category,kind,timeout,singleWait; } mapPath;
+ struct { unsigned char pathWords[C1PF_BYTES];int cell0774; } defaults;
 } cod1ActorRecord_t;
 enum { COD1_ACTOR_LEASE_ACTOR=2 };
 static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){
@@ -93,15 +93,21 @@ static void owners(void){
  a.mapPath.frame=13;a.mapPath.source=1;a.mapPath.category=7;a.mapPath.timeout=7000;
  setup(p,&v);C1PFSetShort(p,0x38a,81);
  assert(!ActorMapYieldState(&a)&&!ActorMapTravelStop(&a,6500));
- a.mapPath.opposing=1;
+ a.mapPath.singleWait=1;
  for(i=6500;i<7000;i++)assert(ActorMapTravelStop(&a,i));
  assert(!ActorMapTravelStop(&a,6499)&&!ActorMapTravelStop(&a,7000));
- a.mapPath.opposing=2;assert(!ActorMapTravelStop(&a,6500));
- a.mapPath.opposing=0;
+ a.mapPath.singleWait=2;assert(!ActorMapTravelStop(&a,6500));
+ a.mapPath.singleWait=0;
+ a.mapPath.timeout=6500;a.defaults.cell0774=7500;
+ for(i=6500;i<7500;i++)assert(ActorMapTravelStop(&a,i));
+ assert(!ActorMapTravelStop(&a,6499)&&!ActorMapTravelStop(&a,7500));
+ a.mapPath.singleWait=1;assert(!ActorMapTravelStop(&a,6500));a.mapPath.singleWait=0;
+ a.mapPath.timeout=0;assert(!ActorMapTravelStop(&a,6499));
+ a.mapPath.timeout=7000;a.defaults.cell0774=0;
  a.avoidance778=(Cod1ObservationTarget){11,a.owner};
  a.avoidance77c=(Cod1ObservationTarget){12,live.entity};
  assert(ActorMapYieldState(&a)==1);
- a.mapPath.opposing=1;assert(!ActorMapTravelStop(&a,6500));a.mapPath.opposing=0;
+ a.mapPath.singleWait=1;assert(!ActorMapTravelStop(&a,6500));a.mapPath.singleWait=0;
  assert(!ActorMapTravelStop(&a,6499)&&!ActorMapTravelStop(&a,7000));
  for(i=6500;i<7000;i++)assert(ActorMapTravelStop(&a,i));
  for(i=0;i<19;i++){
@@ -139,6 +145,66 @@ int main(void){
  Scene scene={0};
  int i,legs,queries;
  owners();
+ /* A stopped actor checks both sides again after +770. Only the
+  * retained blocker may consume the previous +774 deadline. */
+ {
+  static const float d[]={37.5f,45,64.25f,85};
+  int n,resumed=0,rejoined=0,waiting=0,delayed=0,paired=0;
+  for(n=0;n<4096;n++){
+   C1AF14Member *r=v.members+1;
+   int same=n&1,live=(n>>1)&1,policy=(n>>2)&3;
+   int back=(n>>4)&1,range=(n>>5)&1,deadline;
+   Scene test={(int[]){0,1,3,3}[policy]};
+   setup(p,&v);
+   v.category=7;v.interval=96;v.inRange=(n>>6)&1;
+   v.delta[0]=0;v.velocity[0]=0;v.timeout=v.now-50*((n>>7)&3);v.deadline=v.now+(live?500:-50);
+   r->goalKnown=1;r->yieldsToOwner=back;r->inRange=range;
+   r->trBase[0]=d[(n>>9)&3];r->delta[0]=3.89f;r->delta[1]=-4.322f;
+   C1PFSetFloat(p,0x3ac,n<2048?7.33f:46.25f);C1PFSetFloat(p,0x3b0,0.001f);
+   C1PFSetWord(p,0x3b8,16);
+   C1PFSetShort(p,0x38a,same?81:2047);
+   memcpy(old,p,sizeof(p));memset(out,0xa5,sizeof(out));memcpy(before,out,sizeof(out));
+   assert(C1AF14Scan(p,&v,&step)&&step.classified==-1&&step.nearIndex==1);
+   saved=step;
+   if(!same||!live){
+    Scene failed={0,0,0,1};
+    assert(!C1AD14Try(out,p,&v,&step,r->trBase,500,trace,probe,&failed));
+    assert(!memcmp(out,before,sizeof(out))&&!memcmp(&step,&saved,sizeof(step)));
+   }
+   assert(C1AD14Try(out,p,&v,&step,r->trBase,500,trace,probe,&test));
+   assert(!memcmp(old,p,sizeof(p))&&step.tail==81&&C1PFShort(out,0x38a)==81);
+   assert(step.clearPairs==2&&!step.opposing&&step.store6fe==!same);
+   deadline=same?v.deadline:0;
+   if(same&&live){
+    assert(!step.classified&&!test.world&&!test.probe&&!memcmp(out,p,sizeof(p)));
+    assert(!step.store774&&!step.store770&&step.deadline==deadline&&step.timeout==v.timeout);
+    assert(!step.pairedStop&&!step.peerDelay&&!C1AF14KeepsPath(&v,&step));
+    resumed++;
+    continue;
+   }
+   assert(step.classified==1&&test.probe>0);
+   if(policy<2||(range&&back)){
+    assert(!step.store770&&step.timeout==v.timeout&&step.store774&&step.deadline==7500);
+    assert(!step.pairedStop&&!step.peerDelay&&C1AF14KeepsPath(&v,&step));
+    if(policy<2){
+     assert(C1PFShort(out,0x380)==4&&C1PFShort(out,0x384)==2&&test.world);
+     assert(C1PFFloat(out,0x3cc)==(policy?37.5f:-37.5f));
+     rejoined++;
+    }else{
+     assert(C1PFShort(out,0x380)==3&&!test.world);waiting++;
+    }
+   }else{
+    assert(step.store770&&step.timeout==7000&&step.deadline==deadline&&step.store774==!same);
+    assert(C1PFShort(out,0x380)==3&&!test.world&&step.pairedStop==!back&&step.peerDelay==back);
+    assert(C1AF14KeepsPath(&v,&step)==back);
+    if(back)delayed++;
+    else paired++;
+   }
+  }
+  assert(resumed==1024&&rejoined==1536&&waiting==384&&delayed==384&&paired==768);
+  printf("PASS travel pause resume=%d side=%d peer=%d delay=%d paired=%d\n",
+   resumed,rejoined,waiting,delayed,paired);
+ }
  /* A follower uses the ordinary gait with the detour result. The route
   * still ends at the original formation point, at either gait. */
  {

@@ -82,9 +82,11 @@ static int ActorMapTravelStop(const cod1ActorRecord_t*a,int now){
     C1PFShort(p,0x382)>32||now<0||a->mapPath.timeout<0)return 0;
  pair=ActorMapYieldState(a);
  if(pair<0)return 0;
- if(a->mapPath.timeout<=now)return !pair&&tail==2047;
+ if(a->mapPath.timeout<=now)return !pair&&(tail==2047||
+   (!a->mapPath.singleWait&&(unsigned)tail<2047u&&a->defaults.cell0774>now&&
+    a->defaults.cell0774-now<=1000));
  if(a->mapPath.timeout-now>500||(unsigned)tail>2047u)return 0;
- if(a->mapPath.opposing)return !pair&&a->mapPath.opposing==1;
+ if(a->mapPath.singleWait)return !pair&&a->mapPath.singleWait==1;
  return pair&&tail==(int)a->avoidance77c.owner.slot;
 }
 static int ActorMapMovementState(const cod1ActorRecord_t*a){

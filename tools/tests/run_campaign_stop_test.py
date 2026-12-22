@@ -106,8 +106,8 @@ typedef struct {
  struct {int active,coverRoot;uint64_t receipt;struct {uint64_t epoch;} enemy;} combat;
  struct {int currentTop,currentStack[6],claimedNode40,mounted;} turretMount;
  cod1ActorCriticalState_t critical;
- struct {unsigned char pathWords[C1PF_BYTES];struct {int cell0120;} allocation;} defaults;
- struct {uint64_t frame,goal;int kind,category,source,timeout,opposing;} mapPath;
+ struct {unsigned char pathWords[C1PF_BYTES];int cell0774;struct {int cell0120;} allocation;} defaults;
+ struct {uint64_t frame,goal;int kind,category,source,timeout,singleWait;} mapPath;
  struct {int assigned;uint64_t assignment;int changed;} goal;
  struct {int active,busy;} motion;
 } cod1ActorRecord_t;
@@ -394,7 +394,7 @@ static void validateTravel(cod1ActorRecord_t src){
   C1PFSetShort(a.defaults.pathWords,0x382,3);
   C1PFSetShort(a.defaults.pathWords,0x38a,paired?21:2047);
   memcpy(saved,a.defaults.pathWords,sizeof(saved));
-  a.avoidance77c.owner.slot=21;a.pair=paired;a.mapPath.opposing=!paired;
+  a.avoidance77c.owner.slot=21;a.pair=paired;a.mapPath.singleWait=!paired;
   level.time=11000;a.mapPath.timeout=level.time+remain;
   assert(ActorMapTravelStop(&a,level.time)&&!ActorMapStopped(&a));
   assert(Cod1ActorCriticalBegin(&a.critical,0)==COD1_CRITICAL_READ_LABEL);

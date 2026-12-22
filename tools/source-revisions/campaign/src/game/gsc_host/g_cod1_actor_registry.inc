@@ -144,7 +144,7 @@ typedef struct {
         uint64_t directInit, directTree;
         uint64_t releasedFrame, releasedTree, releasedSlot, releasedSelection, releasedSerial;
         unsigned releasedLeaf;
-        int timeout, source, category, kind, opposing;
+        int timeout, source, category, kind, singleWait;
     } mapPath;
     C1ContactPair contacts;
     GscEntityRef grenade1164;

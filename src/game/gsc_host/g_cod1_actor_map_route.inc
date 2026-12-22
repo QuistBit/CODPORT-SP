@@ -225,7 +225,7 @@ static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_
  if(step.store6fe)C1PFSetShort(path,0x38a,step.tail);
  if(path==candidate)memcpy(a->defaults.pathWords,candidate,sizeof(candidate));
  if(step.store774)a->defaults.cell0774=step.deadline;
- if(step.store770||v.now>=v.timeout)a->mapPath.opposing=step.opposing;
+ if(step.store770||v.now>=v.timeout)a->mapPath.singleWait=step.opposing||step.peerDelay;
  if(g_debugMove.integer&&step.opposing)
   G_Printf("[map oncoming] owner=%u tick=%d until=%d count=%d tail=%d retry=%d\n",
    l->entity.slot,now,step.timeout,C1PFShort(path,0x380),step.tail,step.deadline);

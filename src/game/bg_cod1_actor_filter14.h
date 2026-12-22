@@ -29,7 +29,7 @@ typedef struct {
     int classified,nearKind,nearIndex;
     float limitSquared,nearSquared,direction[2];
     int timeout,deadline,tail;
-    int clearPairs,store770,store6fe,store774,retire,pairedStop,opposing;
+    int clearPairs,store770,store6fe,store774,retire,pairedStop,opposing,peerDelay;
 } C1AF14Stage;
 
 static int C1AF14Validate(const unsigned char *p,const C1AF14Frame *v){
@@ -268,8 +268,19 @@ static int C1AF14Scan(const unsigned char *p,const C1AF14Frame *v,C1AF14Stage *o
  * category 1 once +774 expires. Neither operation consumes the path.
  * All still require the independent 53330 check in the caller. */
 static int C1AF14KeepsPath(const C1AF14Frame*v,const C1AF14Stage*s){
-    if(s->classified!=1 || s->retire || s->pairedStop || v->nonzero11d0 ||
-       s->nearKind || s->nearIndex!=C1AF14_ROWS || s->store774)return 0;
+    if(s->classified!=1 || s->retire || s->pairedStop || v->nonzero11d0)return 0;
+    if(s->nearKind==C1AF14_ACTOR){
+        const C1AF14Member *r;
+        if(v->category!=7||s->clearPairs!=2||s->opposing||v->now<v->timeout||
+           (unsigned)s->nearIndex>=C1AF14_ROWS||s->nearIndex==v->owner)return 0;
+        r=v->members+s->nearIndex;
+        if(r->kind!=C1AF14_ACTOR||r->slot!=s->tail)return 0;
+        if(s->peerDelay)return s->peerDelay==1&&r->yieldsToOwner==1&&r->goalKnown==1&&
+            !r->inRange&&s->store770==1&&v->now<=INT32_MAX-500&&s->timeout==v->now+500;
+        return s->store774==1&&!s->store770&&s->timeout==v->timeout&&
+               v->now<=INT32_MAX-1000&&s->deadline==v->now+1000;
+    }
+    if(s->nearKind || s->nearIndex!=C1AF14_ROWS || s->store774 || s->peerDelay)return 0;
     if(s->opposing||s->store770)
         return s->opposing==1&&s->store770==1&&s->clearPairs==1&&!s->store6fe&&
                v->inRange==1&&v->now>=v->timeout&&v->now<=INT32_MAX-500&&

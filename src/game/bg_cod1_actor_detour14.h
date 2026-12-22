@@ -163,7 +163,11 @@ static int C1AD14Inner(unsigned char *p,const C1AF14Frame *v,C1AF14Stage *s,
             return 1;
         }
     }
-    if(v->category!=1)return 0;
+    /* At the end of a travel pause the feet can still be stopped.
+     * Retry the same obstruction in category 7. A live deadline for
+     * that same peer releases the gait before either leg is queried. */
+    if(v->category==7&&(action!=500||s->nearSquared<1406.25f||
+       r->goalKnown!=1||(unsigned)r->inRange>1u))return 0;
     if(s->tail!=r->slot){
         s->tail=r->slot;s->store6fe=1;s->store774=1;s->deadline=0;
     }
@@ -217,10 +221,22 @@ static int C1AD14Inner(unsigned char *p,const C1AF14Frame *v,C1AF14Stage *s,
         if(!C1AD14Side(p,origin,first,second,i,partial,&w,&changed))return 0;
         if(changed){
             s->deadline=v->now+1000;s->store774=1;
+            if(v->category==7)s->classified=1;
             return 1;
         }
     }
 blocked:
+    if(v->category==7){
+        s->classified=1;
+        if(!r->yieldsToOwner||!r->inRange){
+            s->timeout=v->now+500;s->store770=1;
+            if(!r->yieldsToOwner)s->pairedStop=1;
+            else s->peerDelay=1;
+        }else{
+            s->deadline=v->now+1000;s->store774=1;
+        }
+        return 1;
+    }
     /* Close yielding and paired goal travel take different controller
      * branches and must not publish the blocked, running result. */
     return action!=214&&action!=215&&s->nearSquared>=1406.25f;
