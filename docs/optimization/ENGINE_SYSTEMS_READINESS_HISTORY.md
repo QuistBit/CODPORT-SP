@@ -4,6 +4,16 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0715 · [E0717](native-game-runtime/evidence/iteration-0715/README.md)
+
+После включения маяка четверо десантников получили разные цели рядом с игроком. Двое обошли друг друга. Первый противник проверил четырёх союзников. Вторая точка появления вызвала проверку видимости до INIT. Вышел архив E0717 Lite. Оценки сохранены.
+
+Затронуты в технической работе — [Группы и координация NPC](ENGINE_SYSTEMS_READINESS.md#s-squad), [Actor · создание, привязка и INIT](ENGINE_SYSTEMS_READINESS.md#s-actor), [Sentient · состояние, команды и память](ENGINE_SYSTEMS_READINESS.md#s-sentient), [Навигация · поиск пути и цель](ENGINE_SYSTEMS_READINESS.md#s-route), [Передвижение и физика NPC](ENGINE_SYSTEMS_READINESS.md#s-motion), [PathNodes · граф, видимость и связи](ENGINE_SYSTEMS_READINESS.md#s-nodes), [Восприятие · глаза, сектор и видимость](ENGINE_SYSTEMS_READINESS.md#s-vision), [ENGINE · point sight и кеш видимости](ENGINE_SYSTEMS_READINESS.md#s-sight-query), [GSC VM · задачи и кадры вызова](ENGINE_SYSTEMS_READINESS.md#s-vm), [GSC · встроенные методы и поля объектов](ENGINE_SYSTEMS_READINESS.md#s-natives), [GSC · R237, ожидания и продолжение кадра](ENGINE_SYSTEMS_READINESS.md#s-scheduler), [Триггеры, области и активация](ENGINE_SYSTEMS_READINESS.md#s-trigger), [Жизненный цикл gentity_t · delete, G_FreeEntity и освобождение данных VM](ENGINE_SYSTEMS_READINESS.md#s-entity-lifetime), [Транспорт · VehicleNode, движение и события](ENGINE_SYSTEMS_READINESS.md#s-vehicles), [FX, частицы и привязанные эффекты](ENGINE_SYSTEMS_READINESS.md#s-fx), [Крепления, модели оружия и связи по тегам](ENGINE_SYSTEMS_READINESS.md#s-attachments), [DObj · скелет, кости и теги](ENGINE_SYSTEMS_READINESS.md#s-dobj), [XAnim · банк, дерево и часы](ENGINE_SYSTEMS_READINESS.md#s-xanim), [GAME · сущности и жизненный цикл уровня](ENGINE_SYSTEMS_READINESS.md#s-game), [CGAME · кадр и построение сцены](ENGINE_SYSTEMS_READINESS.md#s-cgame), [Смерть, удаление и повторная выдача Actor](ENGINE_SYSTEMS_READINESS.md#s-retire).
+
+**Сверка зависимостей.** Сверены 82 системы, 201 зависимость без циклов и 167 путей исходников. Пройдены две проверки с одной версией комплекта Lite. Сверены четыре бинарных файла. Достигнута проверка выбора цели второго противника после маяка. Переход на следующую карту не проверен.
+
+Критерии и оценки не изменились.
+
 ## 0714 · [E0716](native-game-runtime/evidence/iteration-0714/README.md)
 
 После взрыва завершена передача тела часового. В Pathfinder две командные зоны сработали по касанию. Боец отсоединился с активной анимацией. Следующая остановка на setgoalentity игрока в строке 1009. Оценки сохранены.
