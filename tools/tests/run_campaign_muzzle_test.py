@@ -1,0 +1,189 @@
+"""Exercise the pending muzzle across validation, host time and prior pose reads."""
+import argparse
+from pathlib import Path
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[2]
+GAME = ROOT / "tools/source-revisions/campaign/src/game"
+
+FIXTURE = r"""
+#include <assert.h>
+#include <limits.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+#include "g_cod1_actor_read_phase.h"
+
+typedef struct { uint64_t epoch; unsigned slot,generation; } GscEntityRef;
+typedef struct { GscEntityRef entity; unsigned actorIndex,serial; } cod1ActorLease_t;
+typedef struct { int method,now_ms; GscEntityRef entity; uint64_t runtime_identity,catalog_identity; } GscActorLookRequest;
+typedef struct { int map_actor_look_enabled; } GscRuntime;
+typedef struct { int context_retired; } Task;
+typedef struct {
+ const GscRuntime *runtime;
+ int checking,melee,shot,delivering,now;
+ const GscActorLookRequest *expected;
+ const Task *task;
+ uint64_t instance,catalog;
+ GscEntityRef entity;
+} R232ActorLookLease;
+typedef struct {
+ int checking,borrowed,hostNow;
+ GscEntityRef forwardedOwner;
+ const GscRuntime *r;
+ const GscEntityRef *input;
+ int (*current)(void*);
+ void *context;
+} SessionMapActorLookLease;
+enum {GSC_ACTOR_LOOK_CAN_SHOOT=1,GSC_ACTOR_LOOK_SHOOT=2,GSC_ACTOR_LOOK_MELEE=3};
+static int vmScope=1,sessionScope=1;
+static int actor_look_scope(const R232ActorLookLease*l){return l->task&&vmScope;}
+static int session_map_actor_look_scope(const SessionMapActorLookLease*l){return sessionScope;}
+static int actor_look_current(void*p){return p==&vmScope;}
+static int session_map_actor_look_current(void*p){return p==&sessionScope;}
+/* validation */
+
+typedef struct {uint64_t ownerIdentity;} Notes;
+typedef struct {
+ cod1ActorLease_t lease;
+ int used,tick,nodes,names;
+ uint64_t runtime,catalog,revision;
+ const Notes*notify;
+} C1GARecord;
+typedef struct {
+ cod1ActorLease_t lease;
+ int selected,open,poisoned,count,tick,gameFrame,scripted;
+ uint64_t runtime,catalog,identity,frame;
+} C1FaceFrame;
+/* selected pose type */
+static struct {int time;} level={650};
+static uint64_t cod1EntityEpoch=19;
+static struct {int alive;struct {int mounted;}turretMount;} cod1Actors[1];
+static C1GARecord cod1GenericActors[1];
+static C1FaceFrame cod1FaceFrames[1];
+static cod1ActorReadPhase_t phase;
+static int pending=1,validPhase=1;
+static int GscOwner(const GscEntityRef*e,cod1ActorLease_t*l){
+ *l=cod1GenericActors[0].lease;
+ return !memcmp(e,&l->entity,sizeof(*e));
+}
+static int ActorGoalLease(const GscEntityRef*e,cod1ActorLease_t*l){
+ return cod1Actors->alive&&GscOwner(e,l);
+}
+static int ActorMapPendingTagLease(const GscEntityRef*e,cod1ActorLease_t*l){
+ return pending&&!cod1Actors->alive&&GscOwner(e,l);
+}
+int G_Cod1GscActorReadPhase(cod1ActorReadPhase_t*out){*out=phase;return validPhase;}
+static int ActorGenericReadOwnerCurrent(const C1GARecord*g,const C1GARecord*h,uint64_t id){
+ return !memcmp(g,h,sizeof(*g))&&g->notify->ownerIdentity==id;
+}
+#define C1_ACTOR_MAP_MUZZLE
+#include "gsc_host/g_cod1_actor_pose_read.inc"
+#undef C1_ACTOR_MAP_MUZZLE
+typedef struct {
+ int mapEye,mapCommand,now;
+ const void*source,*copy;
+ size_t bytes;
+ GscEntityRef entity;
+ cod1ActorLease_t lease;
+ int(*current)(void*);
+ void*ctx;
+ const C1ActorPoseRead*poseRead;
+} C1ALCall;
+static struct {const void*readStage;size_t readBytes;}cod1ActorLookOperation;
+static int ActorFaceClockSelected(unsigned i){return i==0;}
+static int ActorLookScope(C1ALCall*c){return c->now==level.time;}
+static int ActorLookPreparePose(C1ALCall*c){return 0;}
+static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){return !memcmp(a,b,sizeof(*a));}
+/* query */
+
+int main(void){
+ const GscEntityRef ref={19,165,4};
+ GscActorLookRequest q={GSC_ACTOR_LOOK_CAN_SHOOT,500,{19,165,4},125,22};
+ GscRuntime r={1};Task t={0};
+ R232ActorLookLease vm={&r,0,0,0,0,500,&q,&t,125,22,{19,165,4}};
+ SessionMapActorLookLease session={0,0,650,{19,165,4},&r,&ref,actor_look_current,&vm};
+ const GscEntityRef*input=&session.forwardedOwner;
+ unsigned count=0;
+#define VALID() MapSessionMuzzleReceiver(input,650,session_map_actor_look_current,&session)
+#define FAIL(x,value,test) do{unsigned char b[sizeof(x)];memcpy(b,&(x),sizeof(x));(x)=(value);assert(!(test));memcpy(&(x),b,sizeof(x));assert(test);++count;}while(0)
+ assert(VALID());
+ assert(!MapSessionMuzzleReceiver(&ref,650,session_map_actor_look_current,&session));
+ assert(!MapSessionMuzzleReceiver(input,650,actor_look_current,&session));
+ assert(!MapSessionMuzzleReceiver(input,500,session_map_actor_look_current,&session));
+ FAIL(session.checking,1,VALID());FAIL(session.borrowed,1,VALID());FAIL(sessionScope,0,VALID());
+ FAIL(session.current,session_map_actor_look_current,VALID());FAIL(session.r,NULL,VALID());
+ FAIL(vmScope,0,VALID());FAIL(vm.checking,1,VALID());FAIL(vm.expected,NULL,VALID());
+ FAIL(vm.melee,1,VALID());FAIL(vm.shot,1,VALID());FAIL(vm.delivering,1,VALID());
+ FAIL(vm.entity.generation,3,VALID());FAIL(vm.catalog,13,VALID());FAIL(vm.instance,122,VALID());
+ FAIL(vm.now,650,VALID());FAIL(vm.runtime,NULL,VALID());FAIL(vm.task,NULL,VALID());
+ FAIL(t.context_retired,1,VALID());FAIL(r.map_actor_look_enabled,0,VALID());
+ FAIL(q.method,GSC_ACTOR_LOOK_MELEE,VALID());FAIL(q.entity.generation,5,VALID());
+ q.method=GSC_ACTOR_LOOK_SHOOT;assert(VALID());q.now_ms=650;
+ {
+  Notes notes={6};
+  C1ActorPoseRead read={0};
+  C1ALCall call={0};
+  C1GARecord*g=cod1GenericActors;C1FaceFrame*f=cod1FaceFrames;
+  g->lease.entity=ref;g->lease.serial=33;
+  g->used=g->nodes=g->names=1;g->notify=&notes;g->tick=600;
+  g->catalog=22;g->runtime=125;g->revision=68;
+  f->lease=g->lease;f->selected=f->scripted=1;f->tick=600;f->gameFrame=12;
+  f->runtime=125;f->catalog=22;f->identity=6;f->frame=9;
+  phase.epoch=19;phase.generation=10;phase.now=650;phase.previousTime=600;phase.gameFrame=13;
+  call.lease=g->lease;call.mapEye=2;call.bytes=sizeof(q);call.now=650;call.entity=ref;call.copy=&q;
+  assert(!ActorPoseReadBegin(&ref,650,&read));
+  assert(ActorLookPrepareQuery(&call,&read)&&call.poseRead==&read);
+  assert(g->tick==600&&g->revision==68&&f->gameFrame==12&&f->frame==9);
+#define CURRENT() ActorPoseReadAllowed(g,650,&read)
+  assert(CURRENT());
+  FAIL(pending,0,CURRENT());FAIL(cod1Actors->alive,1,CURRENT());FAIL(validPhase,0,CURRENT());
+  FAIL(phase.previousTime,550,CURRENT());FAIL(phase.generation,11,CURRENT());
+  FAIL(f->gameFrame,11,CURRENT());FAIL(f->frame,10,CURRENT());FAIL(f->poisoned,1,CURRENT());
+  FAIL(f->open,1,CURRENT());FAIL(f->count,1,CURRENT());FAIL(f->identity,7,CURRENT());
+  FAIL(g->lease.serial,34,CURRENT());FAIL(g->revision,69,CURRENT());FAIL(notes.ownerIdentity,8,CURRENT());
+  call.poseRead=NULL;call.mapEye=0;assert(!ActorLookPrepareQuery(&call,&read));call.mapEye=2;
+  q.method=GSC_ACTOR_LOOK_MELEE;assert(!ActorLookPrepareQuery(&call,&read));
+  q.method=GSC_ACTOR_LOOK_CAN_SHOOT;assert(ActorLookPrepareQuery(&call,&read)&&CURRENT());
+  ++q.entity.generation;assert(!ActorLookPrepareQuery(&call,&read));--q.entity.generation;
+  pending=0;assert(!ActorLookPrepareQuery(&call,&read));
+  cod1Actors->alive=1;assert(ActorPoseReadBegin(&ref,650,&read)&&CURRENT());
+  pending=1;cod1Actors->alive=0;assert(!CURRENT());
+ }
+ printf("PASS typed CanShoot and Shoot, validation and previous pose, %u changed inputs\n",count);
+ return 0;
+}
+"""
+
+
+def function(text, signature):
+    start = text.index(signature)
+    return text[start:text.index("\n}", start) + 2]
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--asan", action="store_true")
+    args = parser.parse_args()
+    vm = (GAME / "cod1_gsc/gsc_vm_r232_actor_look.inc").read_text(encoding="utf-8")
+    session = (GAME / "cod1_gsc/gsc_session_map_actor_look.inc").read_text(encoding="utf-8")
+    look = (GAME / "gsc_host/g_cod1_actor_look_host.inc").read_text(encoding="utf-8")
+    header = (ROOT / "src/game/gsc_host/g_cod1_actor_pose_read.h").read_text(encoding="utf-8")
+    pose = header[header.index("typedef struct {"):header.index("} C1ActorPoseRead;") + len("} C1ActorPoseRead;")]
+    code = FIXTURE.replace("/* validation */", function(vm, "int R232MapMuzzleReceiver(") + "\n" +
+                           function(session, "int MapSessionMuzzleReceiver("))
+    code = code.replace("/* selected pose type */", pose)
+    code = code.replace("/* query */", function(look, "static int ActorMapPendingMuzzle(") + "\n" +
+                        function(look, "static int ActorLookPrepareQuery("))
+    flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
+    with tempfile.TemporaryDirectory() as temp:
+        path = Path(temp)
+        (path / "muzzle.c").write_text(code, encoding="utf-8")
+        subprocess.run(["cl", "/nologo", "/std:c11", "/MT", "/W3", "/I" + str(ROOT / "src/game"),
+                        *flags, "muzzle.c", "/link", "/incremental:no"], cwd=path, check=True)
+        subprocess.run([path / "muzzle.exe"], cwd=path, check=True)
+
+
+if __name__ == "__main__":
+    main()

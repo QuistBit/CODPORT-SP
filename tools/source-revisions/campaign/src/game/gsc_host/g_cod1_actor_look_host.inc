@@ -71,11 +71,15 @@ static int ActorDeathTagRead(const C1ALCall*c){
  if(c->bytes!=sizeof(*q)||!(q=c->copy)||!ActorRefEqual(&q->entity,&c->entity))return 0;
  return q->method==GSC_ACTOR_LOOK_TAG_ORIGIN||q->method==GSC_ACTOR_LOOK_TAG_ANGLES;
 }
+extern int MapSessionMuzzleReceiver(const GscEntityRef*,int,int(*)(void*),void*);
 /* An outgoing combat MAIN can resume CanShoot or Shoot between SET 6
  * and killanimscript. Only that pending transition can borrow the last
  * committed muzzle. The normal pose, shot and world checks still apply. */
 static int ActorMapPendingMuzzle(const C1ALCall*c,cod1ActorLease_t*l){
  const GscActorLookRequest*q;
+ if(!c->mapEye&&!c->mapCommand&&c->bytes==sizeof(GscEntityRef)&&
+    MapSessionMuzzleReceiver(c->source,c->now,c->current,c->ctx))
+  return ActorMapPendingTagLease(&c->entity,l);
  if(c->mapEye!=2||c->mapCommand||c->bytes!=sizeof(*q)||!(q=c->copy)||
     (q->method!=GSC_ACTOR_LOOK_CAN_SHOOT&&q->method!=GSC_ACTOR_LOOK_SHOOT)||
     q->now_ms!=c->now||
@@ -120,7 +124,12 @@ static int ActorLookPrepareQuery(C1ALCall*c,C1ActorPoseRead*read){
  if(!c||!read||!ActorLookScope(c))return 0;
  if(!cod1Actors[c->lease.actorIndex].turretMount.mounted&&ActorFaceClockSelected(c->lease.actorIndex)&&cod1GenericActors[c->lease.actorIndex].tick<c->now){
   cod1ActorLookOperation.readStage=read;cod1ActorLookOperation.readBytes=sizeof(*read);
-  if(!ActorPoseReadBegin(&c->entity,c->now,read))return 0;c->poseRead=read;return 1;
+  if(!cod1Actors[c->lease.actorIndex].alive){
+   cod1ActorLease_t owner;
+   if(!ActorMapPendingMuzzle(c,&owner)||memcmp(&owner,&c->lease,sizeof(owner))||
+      !ActorPoseReadBeginMode(&c->entity,c->now,read,1))return 0;
+  }else if(!ActorPoseReadBegin(&c->entity,c->now,read))return 0;
+  c->poseRead=read;return 1;
  }
  return ActorLookPreparePose(c);
 }

@@ -7,7 +7,7 @@ typedef struct {
  cod1ActorReadPhase_t phase;
  C1GARecord header;
  uint64_t identity,frame;
- int gameFrame,scripted;
+ int gameFrame,scripted,pendingMuzzle;
 } C1ActorPoseRead;
 static int ActorGenericReadOwnerCurrent(const C1GARecord*,const C1GARecord*,uint64_t);
 static int ActorPoseReadBegin(const GscEntityRef*,int,C1ActorPoseRead*);

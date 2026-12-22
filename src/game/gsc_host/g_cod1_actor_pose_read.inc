@@ -1,11 +1,22 @@
 /* The preceding committed tree is current for the original pre-Actor query
  * phase. Keep its tick distinct from physical GAME now; do not step it here. */
+/* A pending fire query is a read of the outgoing MAIN only. Recheck
+ * that same transition even if the Actor becomes live again in a callback. */
+static int ActorPoseReadLease(const GscEntityRef*ref,cod1ActorLease_t*lease,int pendingMuzzle){
+ if(!pendingMuzzle)return ActorGoalLease(ref,lease);
+#ifdef C1_ACTOR_MAP_MUZZLE
+ return pendingMuzzle==1&&ActorMapPendingTagLease(ref,lease);
+#else
+ return 0;
+#endif
+}
 static int ActorPoseReadAllowed(const C1GARecord*r,int now,const C1ActorPoseRead*read){
  cod1ActorReadPhase_t phase;const C1FaceFrame*f;cod1ActorLease_t lease;
  if(!r||now!=level.time)return 0;
  if(!read)return r->tick==now;
  if(!G_Cod1GscActorReadPhase(&phase)||memcmp(&phase,&read->phase,sizeof(phase))||
-    phase.now!=now||phase.epoch!=cod1EntityEpoch||!ActorGoalLease(&r->lease.entity,&lease)||
+    phase.now!=now||phase.epoch!=cod1EntityEpoch||
+    !ActorPoseReadLease(&r->lease.entity,&lease,read->pendingMuzzle)||
     memcmp(&lease,&read->header.lease,sizeof(lease))||
     !ActorGenericReadOwnerCurrent(r,&read->header,read->identity)||
     r->tick!=phase.previousTime||r->tick>=now)return 0;
@@ -18,14 +29,17 @@ static int ActorPoseReadAllowed(const C1GARecord*r,int now,const C1ActorPoseRead
     ((int64_t)now-r->tick==50||(int64_t)now-r->tick==100||(int64_t)now-r->tick==150);
  return (int64_t)now-r->tick==50;
 }
-static int ActorPoseReadBegin(const GscEntityRef*entity,int now,C1ActorPoseRead*out){
+static int ActorPoseReadBeginMode(const GscEntityRef*entity,int now,C1ActorPoseRead*out,int pendingMuzzle){
  C1ActorPoseRead read;cod1ActorLease_t lease;const C1GARecord*r;const C1FaceFrame*f;
- if(!entity||!out||!ActorGoalLease(entity,&lease)||cod1Actors[lease.actorIndex].turretMount.mounted)return 0;
+ if(!entity||!out||!ActorPoseReadLease(entity,&lease,pendingMuzzle)||cod1Actors[lease.actorIndex].turretMount.mounted)return 0;
  r=cod1GenericActors+lease.actorIndex;f=cod1FaceFrames+lease.actorIndex;
  if(!r->used||!r->nodes||!r->notify||!r->names)return 0;
- memset(&read,0,sizeof(read));
+ memset(&read,0,sizeof(read));read.pendingMuzzle=pendingMuzzle;
  if(!G_Cod1GscActorReadPhase(&read.phase))return 0;
  read.header=*r;read.identity=r->notify->ownerIdentity;read.frame=f->frame;read.gameFrame=f->gameFrame;read.scripted=f->scripted;
  if(!ActorPoseReadAllowed(r,now,&read))return 0;
  *out=read;return 1;
+}
+static int ActorPoseReadBegin(const GscEntityRef*entity,int now,C1ActorPoseRead*out){
+ return ActorPoseReadBeginMode(entity,now,out,0);
 }

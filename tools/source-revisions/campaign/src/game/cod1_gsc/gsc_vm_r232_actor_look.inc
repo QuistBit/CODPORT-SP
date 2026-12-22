@@ -137,6 +137,20 @@ static int actor_look_hits(R232ActorLookLease*l,const GscActorLookReply*reply,in
        !actor_look_hit(r,&l->hull,&l->entity,l->hullDamage,l->hullLethal,line)))return -1;
     return 1;
 }
+/* The validation call carries an entity only. Identify a combat request
+ * from the same executing VM frame before the host borrows its muzzle.
+ * Invocation, melee and unrelated look methods have no such receipt. */
+int R232MapMuzzleReceiver(const GscRuntime*r,const GscEntityRef*ref,
+ int(*current)(void*),void*ctx){
+ const R232ActorLookLease*l=ctx;
+ const GscActorLookRequest*q;
+ if(!r||!ref||!l||current!=actor_look_current||l->runtime!=r||!r->map_actor_look_enabled||
+    l->checking||l->melee||l->shot||l->delivering||!(q=l->expected)||
+    (q->method!=GSC_ACTOR_LOOK_CAN_SHOOT&&q->method!=GSC_ACTOR_LOOK_SHOOT)||
+    !actor_look_scope(l)||l->task->context_retired)return 0;
+ return q->runtime_identity==l->instance&&q->catalog_identity==l->catalog&&q->now_ms==l->now&&
+    !memcmp(&l->entity,ref,sizeof(*ref))&&!memcmp(&q->entity,ref,sizeof(*ref));
+}
 /* The actor command and model query use distinct views. Neither
  * receiver proof can substitute for the other. */
 static int map_look_nodes_current(void*ctx){
@@ -214,7 +228,7 @@ GscActorCatalogView R232MapLookData(const GscRuntime*r,const GscAnimationCatalog
 static int actor_look_invoke(GscRuntime *r,const Value *receiver,int descriptor,const Value *args,int argc,int line,Value *out){
     GscActorLookRequest q,original;GscActorLookReply reply;R232ActorLookLease l;GscActorLookHost host;GscEntityRef borrowed;
     R402SourceLookDispatch dispatch;int source=0;
-    MapValidationInput m={0};int mapNodes,mapTag;
+    MapValidationInput m={0};int mapNodes,mapTag,invoking=0;
     Value value;char error[384];int kind=actor_look_kind(descriptor),i,ok;const char *end;
     if(!r->actor_look_enabled||!kind||!receiver||receiver->kind!=V_ENTITY||!entity_method_argc_valid(descriptor,argc)||(argc&&!args))
         return rfail(r,line,"actor look receiver/capability/arity unavailable");
@@ -299,11 +313,17 @@ static int actor_look_invoke(GscRuntime *r,const Value *receiver,int descriptor,
         mapValidationInput=&m;
         ok=host.validate(host.user,&borrowed,l.instance,l.now,error,sizeof(error),m.current,&l);
         mapValidationInput=NULL;
-    }else ok=host.validate(host.user,&borrowed,l.instance,l.now,error,sizeof(error),actor_look_current,&l);
+    }else{
+        if(r->map_actor_look_enabled&&(kind==GSC_ACTOR_LOOK_CAN_SHOOT||kind==GSC_ACTOR_LOOK_SHOOT))
+            l.expected=&original;
+        ok=host.validate(host.user,&borrowed,l.instance,l.now,error,sizeof(error),actor_look_current,&l);
+        l.expected=NULL;
+    }
     error[sizeof(error)-1]=0;
     if(!actor_look_current(&l))goto retired;if(ok!=1||memcmp(&borrowed,&q.entity,sizeof(borrowed)))goto refused;
     if(mapNodes&&(!m.serial||!m.presence.current||
        m.presence.current(m.presence.user,&borrowed,m.serial)!=1))goto retired;
+    invoking=1;
     source=r->r243_source_step_active&&kind==GSC_ACTOR_LOOK_AIM_AT_POS;
     if(source&&!r402_source_begin(r,&l,&q,&dispatch))goto retired;
     error[0]=0;
@@ -350,5 +370,5 @@ static int actor_look_invoke(GscRuntime *r,const Value *receiver,int descriptor,
     r->entity_method_busy=0;if(out)*out=value;return 1;
 invalid:if(source&&r->r402_source_dispatch==&dispatch)r402_source_end(r,&dispatch,0);r->entity_method_busy=0;return rfail(r,line,"actor look returned invalid typed reply or stale target");
 retired:if(source&&r->r402_source_dispatch==&dispatch)r402_source_end(r,&dispatch,0);r->entity_method_busy=0;return r->error[0]?0:rfail(r,line,"actor look task/entity/resources retired");
-refused:if(source&&r->r402_source_dispatch==&dispatch)r402_source_end(r,&dispatch,0);r->entity_method_busy=0;return rfail(r,line,"actor look host refused or changed request: %s",error);
+refused:if(source&&r->r402_source_dispatch==&dispatch)r402_source_end(r,&dispatch,0);r->entity_method_busy=0;return rfail(r,line,"actor look host refused or changed request: slot=%u generation=%u method=%d phase=%s %s",original.entity.slot,original.entity.generation,(int)original.method,invoking?"invoke":"validate",error);
 }

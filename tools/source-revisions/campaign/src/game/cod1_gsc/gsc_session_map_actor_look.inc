@@ -55,6 +55,13 @@ static int session_map_actor_look_begin(GscSession*s,const GscEntityRef*input,ui
  l->input=input;l->owner=l->forwardedOwner=*input;
  return identity==l->instance&&now==l->now&&session_map_actor_look_scope(l);
 }
+extern int R232MapMuzzleReceiver(const GscRuntime*,const GscEntityRef*,int(*)(void*),void*);
+int MapSessionMuzzleReceiver(const GscEntityRef*input,int now,int(*current)(void*),void*ctx){
+ const SessionMapActorLookLease*l=ctx;
+ return current==session_map_actor_look_current&&l&&!l->checking&&!l->borrowed&&
+    input==&l->forwardedOwner&&now==l->hostNow&&session_map_actor_look_scope(l)&&
+    R232MapMuzzleReceiver(l->r,l->input,l->current,l->context);
+}
 extern int R232MapLookCaller(int(*current)(void*));
 extern GscActorCatalogView R232MapLookData(const GscRuntime*,const GscAnimationCatalog*,
  GscMapExecutionCertificate,const GscEntityRef*,int(*)(void*),void*,const GscActorPresenceHost*,uint64_t,const GscActorLookRequest*);

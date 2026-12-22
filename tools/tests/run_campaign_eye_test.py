@@ -54,6 +54,11 @@ static int MapSessionLookCaller(int(*current)(void*)){return current==SessionTag
 static int ActorMapLookFrameCurrent(void*p){return p!=NULL;}
 /* tag */
 static int live=1,normalReads,deathReads,animationReads,pending;
+static int SessionShot(void*ctx){return ctx==&pending;}
+static GscEntityRef muzzleOwner;
+static int MapSessionMuzzleReceiver(const GscEntityRef*input,int now,int(*current)(void*),void*ctx){
+ return input==&muzzleOwner&&current==SessionShot&&ctx==&pending&&now==250;
+}
 static int ActorMapPendingTagLease(const GscEntityRef*e,cod1ActorLease_t*l){return pending;}
 static int ActorGoalLease(const GscEntityRef*e,cod1ActorLease_t*l){++normalReads;return live;}
 static int ActorMapDeathPoseLease(const GscEntityRef*e,cod1ActorLease_t*l){++deathReads;return !live;}
@@ -122,6 +127,19 @@ int main(void){
    pending=0;assert(!ActorLookAllocation(&call,&lease));
    shot.method=GSC_ACTOR_LOOK_SHOOT;assert(!ActorLookAllocation(&call,&lease));
    assert(deathReads==1&&animationReads==3);
+   /* First the Session validates only a receiver, then it invokes the
+    * typed operation. Losing the pending transition invalidates both. */
+   call=(C1ALCall){0};call.current=SessionShot;call.ctx=&pending;
+   call.now=250;call.bytes=sizeof(muzzleOwner);call.source=&muzzleOwner;
+   call.entity=muzzleOwner;pending=1;
+   assert(ActorLookAllocation(&call,&lease));
+   call.current=ActorLookFence;assert(!ActorLookAllocation(&call,&lease));call.current=SessionShot;
+   call.ctx=NULL;assert(!ActorLookAllocation(&call,&lease));call.ctx=&pending;
+   call.source=&call.entity;assert(!ActorLookAllocation(&call,&lease));call.source=&muzzleOwner;
+   --call.now;assert(!ActorLookAllocation(&call,&lease));++call.now;
+   call.mapCommand=&m;assert(!ActorLookAllocation(&call,&lease));call.mapCommand=NULL;
+   pending=0;assert(!ActorLookAllocation(&call,&lease));
+   puts("PASS pending fire receiver validation isolated from general Look operations");
    live=1;
   }
  }
