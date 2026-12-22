@@ -810,18 +810,26 @@ static int Cod1MapModelPrivate(const void *p,size_t n){
         Cod1AiOverlap(p,n,&cod1MapModelReading,sizeof(cod1MapModelReading))||
         Cod1PathEntityOverlap(p,n)||Cod1ActorPrefixPrivate(p,n)||Cod1AiPrivate(p,n)||G_Cod1EntityStorageProtected(p,n));
 }
+/* A trigger is an inline volume, not a script_brushmodel. Only its
+ * spawnflags may be read here, against the same registered allocation
+ * and channel mask used by trigger dispatch. */
+enum { C1_FIELD_MODEL_NAME, C1_FIELD_BRUSH_NAME, C1_FIELD_BRUSH_FLAGS, C1_FIELD_TRIGGER_FLAGS };
 static int Cod1MapModelCurrent(GscMapExecutionCertificate *map,const GscEntityRef *input,
-    const GscEntityRef *ref,const gentity_t *snapshot,int now,int brush){
+    const GscEntityRef *ref,const gentity_t *snapshot,int now,int kind){
     const gentity_t *e=&g_entities[ref->slot];
     /* The existing pure non-Actor predicate checks both reservation tables. */
     return cod1MapModelReading==1&&Cod1CampaignFieldCurrent(map)&&cod1MapModelReading==1&&
         level.time==now&&!level.restarted&&!memcmp(input,ref,sizeof(*ref))&&
         G_Cod1EntitySameAllocation(ref)&&G_Cod1EntityHost()->validate(NULL,ref)==1&&
-        !memcmp(e,snapshot,sizeof(*e))&&e->classname&&!strcmp(e->classname,brush?"script_brushmodel":"script_model")&&
-        (!brush||Cod1CampaignInlineOwner(ref,e))&&
+        !memcmp(e,snapshot,sizeof(*e))&&e->classname&&
+        (kind==C1_FIELD_TRIGGER_FLAGS?G_Cod1PathTriggerMultipleCurrent(ref):
+         kind==C1_FIELD_MODEL_NAME?!strcmp(e->classname,"script_model"):
+         (kind==C1_FIELD_BRUSH_NAME||kind==C1_FIELD_BRUSH_FLAGS)&&
+           !strcmp(e->classname,"script_brushmodel")&&Cod1CampaignInlineOwner(ref,e))&&
         G_Cod1ScriptBlastNonActor(e);
 }
-static int Cod1MapModelRead(const GscEntityRef *input,GscStringCastValue *out,char *error,size_t size,int brush,int flags){
+static int Cod1MapModelRead(const GscEntityRef *input,GscStringCastValue *out,char *error,size_t size,int kind){
+    int flags=kind==C1_FIELD_BRUSH_FLAGS||kind==C1_FIELD_TRIGGER_FLAGS;
     GscMapExecutionCertificate map=cod1ActorPrefixHost.map_certificate;
     GscEntityRef ref;
     GscStringCastValue value={0};
@@ -833,10 +841,10 @@ static int Cod1MapModelRead(const GscEntityRef *input,GscStringCastValue *out,ch
        Cod1AiOverlap(error,size,input,sizeof(*input))||Cod1AiOverlap(error,size,out,sizeof(*out))||
        !G_Cod1EntitySameAllocation(input))return 0;
     ref=*input;snapshot=g_entities[ref.slot];cod1MapModelReading=1;
-    ok=Cod1MapModelCurrent(&map,input,&ref,&snapshot,now,brush)&&
-        (brush?Cod1CampaignInlineValue(g_entities+ref.slot,flags,&value):
+    ok=Cod1MapModelCurrent(&map,input,&ref,&snapshot,now,kind)&&
+        (kind!=C1_FIELD_MODEL_NAME?Cod1CampaignInlineValue(g_entities+ref.slot,flags,&value):
          G_Cod1EntityReadModelField(input,&value,error,size))&&
-        Cod1MapModelCurrent(&map,input,&ref,&snapshot,now,brush)&&value.type==(flags?5u:1u);
+        Cod1MapModelCurrent(&map,input,&ref,&snapshot,now,kind)&&value.type==(flags?5u:1u);
     cod1MapModelReading=0;
     if(ok)*out=value;
     return ok;
@@ -906,9 +914,12 @@ static int Cod1CampaignFieldRead(void *user,const GscEntityRef *ref,const char *
             if(!Q_stricmp(name,"speed"))return Cod1CampaignVehicleField(ref,C1_VEH_SPEED,out,NULL);
         }
         if(classname&&!Q_stricmp(name,"model")&&(brush||!strcmp(classname,"script_model")))
-            return Cod1MapModelRead(ref,out,error,size,brush,0);
-        if(brush&&!Q_stricmp(name,"spawnflags"))
-            return Cod1MapModelRead(ref,out,error,size,1,1);
+            return Cod1MapModelRead(ref,out,error,size,brush?C1_FIELD_BRUSH_NAME:C1_FIELD_MODEL_NAME);
+        if(classname&&!Q_stricmp(name,"spawnflags")){
+            if(brush)return Cod1MapModelRead(ref,out,error,size,C1_FIELD_BRUSH_FLAGS);
+            if(!strcmp(classname,"trigger_multiple")||!strcmp(classname,"trigger_friendlychain"))
+                return Cod1MapModelRead(ref,out,error,size,C1_FIELD_TRIGGER_FLAGS);
+        }
     }
     if(name&&!Q_stricmp(name,"model")){
         GscMapExecutionCertificate map=cod1ActorPrefixHost.map_certificate;
