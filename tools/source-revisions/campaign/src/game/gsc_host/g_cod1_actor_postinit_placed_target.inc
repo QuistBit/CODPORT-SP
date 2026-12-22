@@ -117,6 +117,7 @@ static int ActorTargetResolve(const ActorTargetScope*c,const cod1ActorLease_t*l,
     cod1ActorRecord_t*a;cod1SentientRecord_t*s;
     const uint32_t*observation=NULL;
     const float*position=NULL;
+    C1NewFollowGoal plan={0};
     const char*text;GscEntityRef picked={0},again={0};
     int found=0,vector=0,warning=0,entity=0,mask=0,changed=0;
     float goal[3];unsigned i;
@@ -165,14 +166,17 @@ static int ActorTargetResolve(const ActorTargetScope*c,const cod1ActorLease_t*l,
         for(i=0;i<3;i++)if(saved.v.goal[i]!=goal[i])changed=1;
         if(!C1PostinitTargetApply(&saved.v,goal))goto lost;
     }else if(entity){
-        if(!ActorEntityGoalData(a,s,&picked,&observation,&position,error,cap))return 0;
+        if(!ActorEntityGoalData(a,s,&picked,&observation,&position,&plan,error,cap))return 0;
         if(!C1PostinitEntityTargetApply(&saved.v,position,0))goto lost;
     }
     /* No further provider calls. Commit the 739A0 or 73810 prefix before
      * 73941. Failure of a required hostile pass cannot replay the prefix. */
     if(vector||entity){
         memcpy(s->rawGoal.position,saved.v.goal,12);s->defaults.cell0020=saved.v.cell20;
-        if(entity)s->rawGoal.entityGoal=picked;
+        if(entity){
+            ActorCommitFirstFollow(s,&plan);
+            s->rawGoal.entityGoal=picked;
+        }
         else if(changed)memset(&s->rawGoal.entityGoal,0,sizeof(s->rawGoal.entityGoal));
         a->defaults.pathWords[(0x6f4-0x374)/4]=saved.v.path6f4;
         a->defaults.cell0774=saved.v.cell774;a->rawGoalCell07e4=saved.v.cell7e4;a->rawGoalCell078f=saved.v.cell78f;

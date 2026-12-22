@@ -495,6 +495,7 @@ GscNodeRef G_Cod1SentientNodeRef(uint64_t receipt,unsigned slot){
     ref.epoch=cod1NodeEpoch;ref.index=authored;ref.generation=1;
     return ref;
 }
+#include "g_cod1_node_follow.inc"
 #include "g_cod1_node_negotiation_pair.inc"
 #include "g_cod1_navigation_probe.inc"
 #endif

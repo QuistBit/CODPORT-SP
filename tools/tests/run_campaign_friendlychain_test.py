@@ -31,6 +31,7 @@ typedef struct {
 #define CON_CONNECTED 2
 #define MAX_CLIENTS 1
 #define COD1_ACTOR_LEASE_PLAYER 1
+#define COD1_ACTOR_LEASE_ACTOR 2
 #define COD1_ACTOR_CAPACITY 1
 vmCvar_t g_cod1SpawnAI={42,1};
 static struct {int nativeDataInitialized;}cod1Actors[1];
