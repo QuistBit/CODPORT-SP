@@ -119,7 +119,10 @@ static int ActorModeStore(cod1ActorRecord_t *a,int mode) {
 }
 
 static int ActorMapModeReady(unsigned index){
-    return index<COD1_ACTOR_CAPACITY&&cod1NativeAnimEnabled&&cod1GenericReceipt&&
+    /* The placed Actor bank has its own program and map epoch. Its
+     * command must never borrow a legacy prediction receipt. */
+    return index<COD1_ACTOR_CAPACITY&&!cod1NativeAnimEnabled&&!cod1NativeDObjEnabled&&
+        G_Cod1ActorPlacedMapDataCurrent(&cod1GenericMapOwner,C1GA_COUNT-1)&&
         !cod1ActorAnimationMotionOperation.busy&&!cod1ActorAnimationMotions[index].used&&
         ActorControllerForeignMutationAllowed();
 }

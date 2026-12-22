@@ -45,7 +45,15 @@ static struct { int busy; } cod1GenericOperation,cod1ActorImmediateOperation;
 static struct { int integer; } g_debugMove;
 static GscActorAnimationRequest q;
 static int scenario,consumed,calls;
-static int ActorMapModeReady(unsigned index){return index==1&&scenario!=19&&!(scenario==20&&calls);}
+enum { COD1_ACTOR_CAPACITY=2, C1GA_COUNT=17 };
+static unsigned cod1GenericMapOwner=3;
+static unsigned cod1GenericReceipt,cod1NativeAnimEnabled,cod1NativeDObjEnabled;
+static struct { int busy; } cod1ActorAnimationMotionOperation;
+static struct { int used; } cod1ActorAnimationMotions[2];
+static int G_Cod1ActorPlacedMapDataCurrent(unsigned*b,unsigned n){
+ return b==&cod1GenericMapOwner&&n==16&&!cod1GenericReceipt&&scenario!=19&&!(scenario==20&&calls);
+}
+static int ActorControllerForeignMutationAllowed(void){return scenario!=27&&!(scenario==28&&calls);}
 static int ActorMapReviewOwner(C1ActorMapCommand*m,C1MapSetReview*r,int finish){
  if(!finish)r->revision=cod1GenericActors[1].revision;
  return m->q==&q&&r->revision==7&&scenario!=1+finish;
@@ -98,7 +106,7 @@ int main(void){
  }
  puts("PASS six ordered aim declarations, single use and 30 refused variants");
  cod1ActorImmediateOperation.busy=0;
- for(unsigned k=0;k<5;k++)for(scenario=0;scenario<=22;scenario++){
+ for(unsigned k=0;k<5;k++)for(scenario=0;scenario<=29;scenario++){
   const char*names[]={"none","gravity","nogravity","angle deltas","nophysics"};
   const unsigned modes[]={0,4,6,3,8};
   cod1ActorRecord_t*a=cod1Actors+1;
@@ -116,6 +124,11 @@ int main(void){
   if(scenario==16)cod1GenericActors[1].used=0;
   if(scenario==21)q.scalar_bits[0]=1;
   if(scenario==22)q.animation[2].ordinal=4;
+  cod1NativeAnimEnabled=scenario==23;
+  cod1NativeDObjEnabled=scenario==24;
+  cod1ActorAnimationMotionOperation.busy=scenario==25;
+  cod1ActorAnimationMotions[1].used=scenario==26;
+  cod1GenericReceipt=scenario==29;
   calls=consumed=0;
   assert(ActorMapPathFields(&m)==(scenario==0));
   assert(!cod1MapReview&&!cod1GenericOperation.busy&&!cod1Actors[0].nativeMode264&&!a->aimNodesSet);
@@ -124,7 +137,7 @@ int main(void){
   assert(a->nativeData.entity.nativeEntityFlags==(!scenario&&modes[k]!=8?5:scenario==18?0x1000d:0x10005));
   if(!scenario)assert(calls==1&&!ActorMapPathFields(&m)&&calls==1);
  }
- puts("PASS five map modes, entity flags, single use and 110 refused variants");
+ puts("PASS five map modes, entity flags, single use and 145 refused variants");
  return 0;
 }
 """
@@ -138,7 +151,7 @@ def main():
     start = source.index("static void ActorStoreAimNodes(")
     end = source.index("static int ActorImmediateInvokeCore(", start)
     motion = HOST.with_name("g_cod1_actor_animation_motion.inc").read_text(encoding="utf-8")
-    modes = motion[motion.index("static int ActorModeNumber("):motion.index("static int ActorMapModeReady(")]
+    modes = motion[motion.index("static int ActorModeNumber("):motion.index("extern int MapModeSessionTake(")]
     fixture = FIXTURE.replace("/* registration */", modes + source[start:end])
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
     with tempfile.TemporaryDirectory() as temp:
