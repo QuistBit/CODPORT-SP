@@ -251,6 +251,42 @@ static int actor_animation_float(GscRuntime *r,const Value *v,int line,int signe
         return rfail(r,line,"actor animation GetFloat requires finite normal values or zero in selected sign domain");
     return 1;
 }
+/* Both receiver classes read rate, blend and weight in descending order. */
+static int flagged_knob_scalars(GscRuntime *r,const Value *a,int argc,int line,uint32_t *bits){
+    int i;
+    bits[0]=0x3f800000;bits[1]=0x3e4ccccd;bits[2]=0x3f800000;
+    for(i=argc-1;i>=3;i--)if(!actor_animation_float(r,a+i,line,0,bits+i-3))return 0;
+    return (bits[0]&0x7fffffff)?1:rfail(r,line,"flagged all restart requires positive weight");
+}
+
+/* Map trees have their own compiled row numbers. Keep the Actor catalog
+ * bound to the human tree and resolve both operands against one definition. */
+static int entity_knob_operands(GscRuntime *r,const Value *a,int argc,int line,GscEntityTreeRequest *q){
+    const AnimationNamespaceEntry *clip,*root;
+    const AnimationNamespaceCatalog *c;
+    const char *end;
+    if(!a||argc<3||argc>6||!r->actor_animations_enabled||!r->map_actor_animations_enabled||
+       !r->flagged_all_enabled||r->r243_source_step_active)
+        return rfail(r,line,"entity flagged knob is unavailable");
+    if(!flagged_knob_scalars(r,a,argc,line,q->origin_bits))return 0;
+    if(!entity_scripted_operand(r,a+2,1,&q->root,&root)||
+       !entity_scripted_operand(r,a+1,0,&q->clip,&clip)||
+       !clip->catalog||root->catalog!=clip->catalog)
+        return rfail(r,line,"entity flagged knob requires a retained leaf and branch of the same tree");
+    c=r->animation_namespace.catalogs+clip->catalog;
+    if(a[0].kind!=V_STRING||!(end=memchr(a[0].str,0,sizeof(a[0].str)))||end==a[0].str||
+       (size_t)(end-a[0].str)>=sizeof(q->notify)||!c->declared_count||!c->tree[0]||
+       !memchr(c->tree,0,sizeof(c->tree))||!clip->declaration.name[0]||
+       !memchr(clip->declaration.name,0,sizeof(clip->declaration.name)))
+        return rfail(r,line,"entity flagged knob requires a bounded notify and a live definition");
+    q->tree_index=clip->catalog+1;q->definition_identity=c->definition.identity;
+    q->declared_count=c->declared_count;q->compiled_count=c->definition.count;
+    q->argc=(uint32_t)argc;
+    strcpy(q->tree,c->tree);strcpy(q->animation,clip->declaration.name);
+    memcpy(q->notify,a[0].str,(size_t)(end-a[0].str));
+    return 1;
+}
+
 /* 200370F0 checks the receiver before the optional descending GetFloat calls
  * and GetAnim(0). A validation callback can release the operand arena. Keep
  * only the numeric representation and typed animation identity across it. */
@@ -303,16 +339,17 @@ static int actor_animation_invoke(GscRuntime *r,const Value *receiver,int descri
        !entity_method_argc_valid(descriptor,argc)||(argc&&!args))return rfail(r,line,"actor animation command receiver/capability/arity unavailable");
     if(r->entity_method_busy||r->entity_field_busy||r->entity_inheritance_busy||r->entity_prepare_busy||r->entity_certificate_busy)
         return rfail(r,line,"actor animation command reentered");
+    if(kind==GSC_ACTOR_ANIMATION_FLAGGED_ALL&&r->map_actor_animations_enabled&&
+       !r->r243_source_step_active&&args[1].kind==V_NAMESPACED_ANIMATION&&
+       animation_namespace_value_valid(r,args+1)&&r->animation_namespace.entries[args[1].object-1].catalog)
+        return entity_tree_invoke(r,receiver,descriptor,args,argc,line);
     memset(&q,0,sizeof(q));q.entity=receiver->entity;q.method=kind;q.now_ms=r->now_ms;
     q.runtime_identity=r->array_token;q.catalog_identity=r->animation_namespace.identity;q.precision_bits=53;q.rounding=0;
     if(kind==GSC_ACTOR_ANIMATION_KNOB_RESTART&&!mapKnob)
         return rfail(r,line,"map knob receiver has no command owner");
     if(mapKnob)map_knob_save(&saved.knob,args,argc);
     else if(kind==GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART||kind==GSC_ACTOR_ANIMATION_FLAGGED_ALL){
-        q.scalar_bits[0]=0x3f800000;q.scalar_bits[1]=0x3e4ccccd;q.scalar_bits[2]=0x3f800000;
-        /* Original getters: optional rate/blend/weight, root, target, notify. */
-        for(i=argc-1;i>=3;i--)if(!actor_animation_float(r,args+i,line,0,q.scalar_bits+i-3))return 0;
-        if(!(q.scalar_bits[0]&0x7fffffff))return rfail(r,line,"flagged all restart requires positive weight");
+        if(!flagged_knob_scalars(r,args,argc,line,q.scalar_bits))return 0;
         if(!actor_animation_binding(r,args+2,line,q.animation+1)||!actor_animation_binding(r,args+1,line,q.animation))return 0;
         if(strcmp(q.animation[0].tree,q.animation[1].tree)||!(q.animation[1].flags&GSC_ANIMATION_NODE_BRANCH)||q.animation[0].ordinal==q.animation[1].ordinal)return rfail(r,line,"flagged all restart requires distinct target and real same-catalog branch root");
         if(args[0].kind!=V_STRING||!(end=memchr(args[0].str,0,sizeof(args[0].str)))||end==args[0].str||(size_t)(end-args[0].str)>=sizeof(q.notify))return rfail(r,line,"flagged all restart requires bounded nonempty notify string");

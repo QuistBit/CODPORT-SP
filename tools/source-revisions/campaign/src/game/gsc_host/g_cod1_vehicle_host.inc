@@ -10,6 +10,7 @@ extern int G_Cod1ScriptModelResolve(const char*,const char**);
 typedef struct {
  int present,committed,broken,freeing,dobj,modelIndex,deleteAttempted;uint64_t serial,program,treeRevision;
  cod1PlaySpace_t treeSpace;
+ uint64_t treeCursor;uint32_t treePending;
  int wheelIndex[6];
  unsigned mode;cod1VehiclePathLease_t pathLease;int firstThink,nextThink;float currentSpeed;
  float childOrigin[2][3],childAngles[2][3];int childLinked[2];

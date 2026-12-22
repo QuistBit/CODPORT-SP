@@ -1,5 +1,5 @@
-/* GAME side of the normal, unparented script_model path. Selection and
- * the animation phase driver are separate from transport. */
+/* Entity animation playback. Commands own no frame or VM state. */
+#include "../cod1_entity_knob.h"
 static void GscPlaybackRequest(cod1PlayRequest_t *in,const GscTreeModel *m,
         const GscScriptPlayback *p,unsigned op,int time) {
     memset(in,0,sizeof(*in));
@@ -26,12 +26,59 @@ static int GscPlaybackLayout(const GscSession *s,const GscEntityTreeRequest *q,
             if (row.flags!=(unsigned)(GSC_ANIMATION_NODE_BRANCH|(i?0:GSC_ANIMATION_NODE_IMPLICIT_ROOT))) return 0;
         } else {
             if (!row.declaration || row.flags || !memchr(row.name,0,sizeof(row.name)) ||
-                !row.name[0] || (i==leaf && q->method==GSC_ENTITY_NORMAL_START && strcmp(row.name,q->animation))) return 0;
+                !row.name[0] || (i==leaf && (q->method==GSC_ENTITY_NORMAL_START ||
+                 q->method==GSC_ENTITY_FLAGGED_KNOB_ALL) && strcmp(row.name,q->animation))) return 0;
             strcpy(target->name,row.name);
         }
     }
     return !layout->row[leaf].children;
 }
+/* A vehicle already owns a resident DObj and the selection from useAnimTree.
+ * Never construct a scripted root-motion record or take over its path. */
+static int GscVehicleKnobInvoke(GscSession *s,const GscEntityTreeRequest *q,
+        GscEntityTreeCurrent current,void *ctx) {
+    cod1PlayRequest_t in={0};
+    cod1PlayResult_t out={0};
+    GscTreeModel model,seal;
+    GscVehicleRow *row;
+    int now=level.time,frame=level.framenum;
+    if (!gsc_session_entity_tree_physical(s,q,current,ctx,now,0) ||
+        q->method!=GSC_ENTITY_FLAGGED_KNOB_ALL || !q->definition_identity ||
+        !G_Cod1VehicleScriptTree(&q->entity,&model) || !model.topology ||
+        !(row=GscVehicleFind(&q->entity))) return 0;
+    seal=model;
+    in.version=COD1_PLAYBACK_VERSION;in.bytes=sizeof(in);
+    in.key=model.key;in.topology=model.topology;in.revision=model.revision;
+    in.space=GscTreeSpace(q);in.cursor=row->treeCursor;in.gameTime=now;
+    if (!GscTreeModelCurrent(&model,&seal,row,s,q,current,ctx,now,frame,0) ||
+        memcmp(&row->treeSpace,&in.space,sizeof(in.space)) || current(ctx,q)!=1 ||
+        !GscTreeModelCurrent(&model,&seal,row,s,q,current,ctx,now,frame,0)) return 0;
+    if (!in.cursor) {
+        cod1PlayLayout_t layout={0};
+        in.operation=COD1_PLAY_LOAD;
+        if (!GscPlaybackLayout(s,q,current,ctx,now,q->clip&65535,&layout) ||
+            trap_Cod1DObjPlayback(&in,&layout,&out,NULL)!=COD1_DOBJ_OK ||
+            out.version!=in.version || out.bytes!=sizeof(out) || !out.frame || out.cursor) return 0;
+    }
+    /* A resource load may have retired the receiver. Recheck both the
+     * session call and its exact tree before committing the command. */
+    if (!GscTreeModelCurrent(&model,&seal,row,s,q,current,ctx,now,frame,0) ||
+        current(ctx,q)!=1 || !GscTreeModelCurrent(&model,&seal,row,s,q,current,ctx,now,frame,1) ||
+        row->treeCursor!=in.cursor || memcmp(&row->treeSpace,&in.space,sizeof(in.space))) return 0;
+    in.operation=COD1_PLAY_FLAGGED_KNOB_ALL;in.clip=q->clip;in.root=q->root;
+    memcpy(in.origin,q->origin_bits,sizeof(in.origin));
+    memcpy(in.notify,q->notify,sizeof(in.notify));
+    if (trap_Cod1DObjPlayback(&in,NULL,&out,NULL)!=COD1_DOBJ_OK ||
+        !GscPlaybackResult(&out,in.cursor) ||
+        !GscTreeModelCurrent(&model,&seal,row,s,q,current,ctx,now,frame,0) ||
+        row->treeCursor!=in.cursor || memcmp(&row->treeSpace,&in.space,sizeof(in.space))) return 0;
+    row->treeCursor=out.cursor;
+    if (g_debugMove.integer>1)
+        G_Printf("[vehicle animation] owner=%u tick=%d tree=%s clip=%s node=%u event=%s\n",
+                 q->entity.slot,now,q->tree,q->animation,in.clip&65535,in.notify);
+    return 1;
+}
+
 static int GscPlaybackInvoke(void *user,const GscEntityTreeRequest *q,char *error,size_t cap,
         GscEntityTreeCurrent current,void *ctx) {
     GscSession *s=user;
@@ -118,28 +165,63 @@ static int GscPlaybackCurrent(const GscPlaybackCursor *p) {
         p->now==level.time && p->frame==level.framenum && !level.restarted &&
         G_Cod1ScriptFrameEntered();
 }
+/* Both classes share one server-entity order. Look up membership again
+ * after each VM visit, including when a partial step revisits its own slot. */
+static int GscPlaybackNext(unsigned first,GscEntityRef *out,GscVehicleRow **vehicle) {
+    int found=G_Cod1ScriptPlayingNext(first,out);
+    unsigned i;
+    *vehicle=NULL;
+    if (found<0) return -1;
+    for (i=0;i<sizeof(gscVehicles)/sizeof(*gscVehicles);++i) {
+        GscVehicleRow *row=gscVehicles+i;
+        if (!row->treeCursor || row->owner.slot<first) continue;
+        if (!row->present || row->owner.slot>=(unsigned)level.num_entities ||
+            (found && row->owner.slot==out->slot)) return -1;
+        if (!found || row->owner.slot<out->slot) {
+            *out=row->owner;*vehicle=row;found=1;
+        }
+    }
+    return found;
+}
+
 static int GscPlaybackAdvance(const GscPlaybackCursor *p,const GscEntityRef *ref,
-        cod1PlayResult_t *out) {
-    GscTreeModel *m,seal;
-    GscScriptPlayback *state;
-    cod1PlayRequest_t in;
+        GscVehicleRow *vehicle,cod1PlayResult_t *out) {
+    GscTreeModel *m,seal,model;
+    cod1PlayRequest_t in={0};
     GscEntityClock key;
+    uint64_t *cursor;
+    uint32_t *pending;
     int prepare=p->stage==1;
-    if(!GscPlaybackCurrent(p) || ref->epoch!=p->epoch ||
-        !(m=G_Cod1ScriptTreePlaying(ref)) || !(state=G_Cod1ScriptPlayback(ref,m)))return 0;
-    key.runtime=state->space.runtime;key.program=state->space.program;
-    key.catalog=state->space.catalog;key.definition=state->space.definition;
-    key.index=state->space.index;key.nodes=state->space.nodes;
-    if(!gsc_session_entity_clock(gscTestSession,p->id,p->now,p->generation,p->epoch,key))return 0;
+    if (!GscPlaybackCurrent(p) || ref->epoch!=p->epoch) return 0;
+    if (vehicle) {
+        if (vehicle!=GscVehicleFind(ref) || !vehicle->treeCursor ||
+            vehicle->program!=vehicle->treeSpace.program || GscVehicleDeleteInProgress() ||
+            !G_Cod1VehicleScriptTree(ref,&model)) return 0;
+        m=&model;cursor=&vehicle->treeCursor;pending=&vehicle->treePending;
+        in.version=COD1_PLAYBACK_VERSION;in.bytes=sizeof(in);
+        in.key=m->key;in.topology=m->topology;in.revision=m->revision;
+        in.space=vehicle->treeSpace;in.cursor=*cursor;in.gameTime=p->now;
+    } else {
+        GscScriptPlayback *state;
+        if (!(m=G_Cod1ScriptTreePlaying(ref)) || !(state=G_Cod1ScriptPlayback(ref,m))) return 0;
+        cursor=&state->cursor;pending=&state->pending;
+        GscPlaybackRequest(&in,m,state,0,p->now);
+    }
+    key.runtime=in.space.runtime;key.program=in.space.program;
+    key.catalog=in.space.catalog;key.definition=in.space.definition;
+    key.index=in.space.index;key.nodes=in.space.nodes;
+    if (!gsc_session_entity_clock(gscTestSession,p->id,p->now,p->generation,p->epoch,key))return 0;
     seal=*m;
-    GscPlaybackRequest(&in,m,state,prepare?COD1_PLAY_PREPARE:
-        state->pending?COD1_PLAY_RESUME:COD1_PLAY_STEP,p->now);
-    if(trap_Cod1DObjPlayback(&in,NULL,out,prepare?NULL:&gscPlaybackEvents)!=COD1_DOBJ_OK ||
-       !GscPlaybackResult(out,in.cursor) || out->resume>1 || out->count>COD1_PLAYBACK_EVENTS ||
-       (prepare && (out->resume || out->count)) || !GscPlaybackCurrent(p) ||
-       !G_Cod1ScriptTreeCurrent(ref,m) || memcmp(&seal,m,sizeof(seal)) ||
-       state->cursor!=in.cursor)return 0;
-    state->cursor=out->cursor;state->pending=out->resume;
+    in.operation=prepare?COD1_PLAY_PREPARE:*pending?COD1_PLAY_RESUME:COD1_PLAY_STEP;
+    if (trap_Cod1DObjPlayback(&in,NULL,out,prepare?NULL:&gscPlaybackEvents)!=COD1_DOBJ_OK ||
+        !GscPlaybackResult(out,in.cursor) || out->resume>1 || out->count>COD1_PLAYBACK_EVENTS ||
+        (prepare && (out->resume || out->count)) || !GscPlaybackCurrent(p)) return 0;
+    if (vehicle) {
+        if (vehicle!=GscVehicleFind(ref) || !G_Cod1VehicleScriptTree(ref,&model) ||
+            memcmp(&vehicle->treeSpace,&in.space,sizeof(in.space))) return 0;
+    } else if (!G_Cod1ScriptTreeCurrent(ref,m)) return 0;
+    if (memcmp(&seal,m,sizeof(seal)) || *cursor!=in.cursor) return 0;
+    *cursor=out->cursor;*pending=out->resume;
     return 1;
 }
 
@@ -155,7 +237,8 @@ static int GscPlaybackPass(GscPlaybackCursor *p,uint64_t generation,int (*expire
         GscEntityRef receiver;
         cod1PlayResult_t out;
         unsigned i;
-        int found=G_Cod1ScriptPlayingNext(p->next,&receiver);
+        GscVehicleRow *vehicle;
+        int found=GscPlaybackNext(p->next,&receiver,&vehicle);
         if(found<0)return 0;
         if(!found){
             if(++p->stage==3)return 1;
@@ -163,7 +246,7 @@ static int GscPlaybackPass(GscPlaybackCursor *p,uint64_t generation,int (*expire
             if(expired && expired())return 2;
             continue;
         }
-        if(!GscPlaybackAdvance(p,&receiver,&out))return 0;
+        if(!GscPlaybackAdvance(p,&receiver,vehicle,&out))return 0;
         p->next=receiver.slot+1;
         if(p->stage==1){
             if(expired && expired())return 2;
@@ -181,6 +264,9 @@ static int GscPlaybackPass(GscPlaybackCursor *p,uint64_t generation,int (*expire
             if(!gsc_session_notify_entity_with_payload(gscTestSession,p->id,&receiver,
                    event->name,&ev,1,&woken,error,cap) || woken<0 || !GscPlaybackCurrent(p) ||
                    !G_Cod1EntitySameAllocation(&receiver))return 0;
+            if(vehicle && g_debugMove.integer>1)
+                G_Printf("[vehicle note] owner=%u tick=%d node=%u event=%s payload=%s awakened=%d\n",
+                         receiver.slot,p->now,event->node,event->name,event->payload,woken);
         }
         /* The original dispatches current on a partial return even if
          * nothing woke. A complete step never requests this extra pass. */

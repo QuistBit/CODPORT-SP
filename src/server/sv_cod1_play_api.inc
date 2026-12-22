@@ -1,4 +1,5 @@
 #include "../qcommon/cod1_actor_generic_clock14.h"
+#include "../game/cod1_entity_knob.h"
 #include "../qcommon/cod1_actor_sparse_tree14.h"
 #include "../qcommon/cod1_dobj_bone_query.h"
 #include "../qcommon/cod1_actor_current_root14.h"
@@ -137,6 +138,9 @@ static void CDPA_Release(cdAssets_t *a) {
         return;
     }
 }
+static const cod1DObjInstance_t *CDS_VehicleInstance(const cod1SpatialActorKey_t *,
+    uint64_t,uint64_t,int);
+
 static cdTree_t *CDPA_Find(const cod1PlayRequest_t *q,cdScriptSpace_t *space) {
     cdTree_t *tree;
     const cdTreeSlot_t *s;
@@ -148,7 +152,16 @@ static cdTree_t *CDPA_Find(const cod1PlayRequest_t *q,cdScriptSpace_t *space) {
     if (!tree || (tree->playback ? tree->playback->cursor : 0)!=q->cursor) return NULL;
     s=cdTrees+q->key.slot;
     ent=s->script;
-    if (ent->r.bmodel || ent->r.contents || ent->s.solid ||
+    if (!ent) {
+        /* A tag lookup has no command. Root-motion commands and record
+         * sampling still require the script_model receiver. */
+        if (q->operation==COD1_PLAY_START || q->operation==COD1_PLAY_STOP ||
+            q->operation==COD1_PLAY_SAMPLE ||
+            CDS_VehicleInstance(&q->key,q->topology,q->revision,q->gameTime)!=s->server.model)
+            return NULL;
+        return tree;
+    }
+    if (q->operation==COD1_PLAY_FLAGGED_KNOB_ALL || ent->r.bmodel || ent->r.contents || ent->s.solid ||
         ent->s.eType!=ET_GENERAL || ent->s.density!=COD1_SCRIPT_MODEL_NET_MARKER ||
         (ent->r.svFlags&(SVF_BOT|SVF_CASTAI)) || cod1SpatialActors[q->key.slot].active ||
         !CD_QueryResourcesValid(s->server.model)) return NULL;
@@ -267,6 +280,29 @@ static int CDPA_Command(cdTree_t *tree,const cod1PlayRequest_t *q,cdScriptSpace_
     return 1;
 }
 
+/* This operation changes node goals and flags only. The vehicle path
+ * controller remains the sole owner of its world transform. */
+static int CDPA_FlaggedKnob(cdTree_t *tree,const cod1PlayRequest_t *q,const cdScriptSpace_t *space) {
+    cdAssets_t *a=tree->assets;
+    cdScriptNodes_t state;
+    unsigned leaf=q->clip&65535,root=q->root&65535;
+    unsigned token=CDP_Token(tree,q->notify);
+    if (!token || (q->clip>>16)!=space->index || (q->root>>16)!=space->index ||
+        !leaf || leaf>=tree->nodes || root>=tree->nodes || a->def[leaf].children ||
+        !a->def[root].children || !a->meta[leaf] ||
+        !(q->origin[COD1_KNOB_WEIGHT]>0) || q->origin[COD1_KNOB_BLEND]<0 ||
+        q->origin[COD1_KNOB_RATE]<0) return 0;
+    CDP_Read(tree,&state);
+    /* A fresh dynamic tree has no live nodes. KnobAll stops before its
+     * ancestor, so create the implicit root through the root goal rule.
+     * Do not change any retained branch on subsequent selections. */
+    if (!tree->playback && !C1ATL14_SetGoal(state.nodes,0,0,1,1)) return 0;
+    if (!C1AGFL14_Select(a->def,state.nodes,state.flags,&a->topology,a->meta,
+            leaf,root,token,q->origin[COD1_KNOB_WEIGHT],q->origin[COD1_KNOB_BLEND],
+            q->origin[COD1_KNOB_RATE],0)) return 0;
+    return CDP_Commit(tree,space,&state,token,q->notify);
+}
+
 static int CDPA_Clock(cdTree_t *tree,const cod1PlayRequest_t *q,cdScriptSpace_t *space,
                       cod1PlayResult_t *result,cod1PlayBatch_t *batch) {
     cdPlayback_t *p=tree->playback;
@@ -334,7 +370,7 @@ int SV_Cod1DObjPlayback(const cod1PlayRequest_t *input,const cod1PlayLayout_t *l
         CD_ExportOverlap(batch,sizeof(*batch),out,sizeof(*out))) return COD1_DOBJ_INVALID;
     q=*input;
     if (q.version!=COD1_PLAYBACK_VERSION || q.bytes!=sizeof(q) || q.gameTime<0 ||
-        q.operation<COD1_PLAY_LOAD || q.operation>COD1_PLAY_SAMPLE ||
+        q.operation<COD1_PLAY_LOAD || q.operation>COD1_PLAY_FLAGGED_KNOB_ALL ||
         !!layout!=(q.operation==COD1_PLAY_LOAD) || !!batch!=(q.operation==COD1_PLAY_STEP || q.operation==COD1_PLAY_RESUME))
         return COD1_DOBJ_INVALID;
     tree=CDPA_Find(&q,&space);
@@ -351,7 +387,9 @@ int SV_Cod1DObjPlayback(const cod1PlayRequest_t *input,const cod1PlayLayout_t *l
     } else {
         if (!tree->assets || memcmp(&tree->assets->space,&q.space,sizeof(q.space))) return COD1_DOBJ_STALE;
         if (cdPlaySerial==UINT64_MAX) return COD1_DOBJ_OVERFLOW;
-        ok=q.operation>=COD1_PLAY_PREPARE ? CDPA_Clock(tree,&q,&space,&result,batch) : CDPA_Command(tree,&q,&space,&result);
+        if (q.operation==COD1_PLAY_FLAGGED_KNOB_ALL) ok=CDPA_FlaggedKnob(tree,&q,&space);
+        else if (q.operation>=COD1_PLAY_PREPARE) ok=CDPA_Clock(tree,&q,&space,&result,batch);
+        else ok=CDPA_Command(tree,&q,&space,&result);
         if (!ok) return COD1_DOBJ_INVALID;
         result.cursor=tree->playback->cursor=++cdPlaySerial;
     }
@@ -490,30 +528,40 @@ static int CDS_ActiveNodes(cdScriptPose_t *pose,const cdTree_t *tree,
 /* A vehicle owns an ordinary GAME DObj. Read its tags without granting
  * script_model mutation rights. The same pose evaluation runs before and
  * after tree selection. A selection or rebuild invalidates the old view. */
-static const cod1DObjInstance_t *CDS_VehiclePose(const cod1ScriptModelRequest_t *m) {
-    unsigned slot=m->key.slot;
+static const cod1DObjInstance_t *CDS_VehicleInstance(const cod1SpatialActorKey_t *key,
+        uint64_t topology,uint64_t revision,int time) {
+    unsigned slot=key->slot;
     sharedEntity_t *e;
     const cod1DObjInstance_t *obj;
     const cdTreeSlot_t *s;
     const char *path;
-    if (!CS_TableReady() || !CS_KeyValid(&m->key) || slot<MAX_CLIENTS ||
+    if (!CS_TableReady() || !CS_KeyValid(key) || slot<MAX_CLIENTS ||
         slot>=ENTITYNUM_WORLD || slot>=(unsigned)sv.num_entities ||
-        m->modelIndex>=MAX_MODELS || !CD_String(m->path,sizeof(m->path)) ||
-        m->gameTime!=SV_Cod1DObjFrameWorkCurrent().gameTime ||
-        m->key.epoch!=cod1DObjEpoch || cod1SpatialActors[slot].active) return NULL;
+        time!=SV_Cod1DObjFrameWorkCurrent().gameTime ||
+        key->epoch!=cod1DObjEpoch || cod1SpatialActors[slot].active) return NULL;
     s=cdTrees+slot;
     obj=cod1DObjInstances[slot];
-    if (s->script || s->revision!=m->expected || s->owner!=s->server.tree ||
+    if (s->script || s->revision!=revision || s->owner!=s->server.tree ||
         s->server.model!=(s->owner ? obj : NULL) ||
-        !obj || !CD_Associated(obj) || obj->serial!=m->topology ||
-        !CS_KeyEqual(&obj->key,&m->key) || obj->topology.modelCount!=1 ||
+        !obj || !CD_Associated(obj) || obj->serial!=topology ||
+        !CS_KeyEqual(&obj->key,key) || obj->topology.modelCount!=1 ||
         !CD_QueryResourcesValid(obj)) return NULL;
     e=obj->entity;
-    path=sv.configstrings[CS_MODELS+m->modelIndex];
     if (e->s.eType!=ET_GENERAL || e->s.density!=COD1_VEHICLE_NET_MARKER ||
-        e->s.modelindex!=(int)m->modelIndex || !path || strcmp(m->path,path) ||
+        e->s.modelindex<=0 || e->s.modelindex>=MAX_MODELS ||
         e->r.bmodel || !e->r.linked || e->r.contents!=0x2080 ||
         (e->r.svFlags & (SVF_BOT|SVF_CASTAI|SVF_NOCLIENT))) return NULL;
+    path=sv.configstrings[CS_MODELS+e->s.modelindex];
+    if (!path || Q_stricmp(cod1DObjResources[obj->resources[0].slot].path,path)) return NULL;
+    return obj;
+}
+
+static const cod1DObjInstance_t *CDS_VehiclePose(const cod1ScriptModelRequest_t *m) {
+    const cod1DObjInstance_t *obj;
+    if (m->modelIndex>=MAX_MODELS || !CD_String(m->path,sizeof(m->path))) return NULL;
+    obj=CDS_VehicleInstance(&m->key,m->topology,m->expected,m->gameTime);
+    if (!obj || obj->entity->s.modelindex!=(int)m->modelIndex ||
+        strcmp(m->path,sv.configstrings[CS_MODELS+m->modelIndex])) return NULL;
     return obj;
 }
 
@@ -540,7 +588,7 @@ static int CDS_ResolveTag(const cod1ScriptModelRequest_t *model,
         !model->topology || !model->modelIndex || model->gameTime<0) return -1;
     if (model->key.slot>=MAX_GENTITIES) return -1;
     if (!cdTrees[model->key.slot].script) {
-        if (q || !(object=CDS_VehiclePose(model))) return -1;
+        if (!(object=CDS_VehiclePose(model))) return -1;
         slot=cdTrees+model->key.slot;
         ent=object->entity;
         tree=slot->owner;

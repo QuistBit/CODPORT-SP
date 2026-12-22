@@ -53,10 +53,13 @@ static cdTree_t *CDP_Current(const cod1SpatialActorKey_t *key,uint64_t serial,
         return NULL;
     s=cdTrees+key->slot;
     m=s->server.model;
-    if (!s->script || !s->owner || s->server.tree!=s->owner || !m ||
+    /* The caller checks the model role and its resources before use. A
+     * vehicle owns its DObj directly and has no script_model registration. */
+    if (!s->owner || s->server.tree!=s->owner || !m ||
         cod1DObjInstances[key->slot]!=m || !CD_Associated(m) ||
-        s->script!=m->entity || s->scriptIndex!=s->script->s.modelindex ||
-        !CS_KeyEqual(key,&s->scriptKey) || !CS_KeyEqual(key,&s->owner->key) ||
+        (s->script && (s->script!=m->entity || s->scriptIndex!=s->script->s.modelindex ||
+                       !CS_KeyEqual(key,&s->scriptKey))) ||
+        !CS_KeyEqual(key,&s->owner->key) ||
         !CS_KeyEqual(key,&m->key) || m->serial!=serial || s->revision!=revision ||
         s->owner->definition!=definition || s->owner->nodes!=nodes ||
         (s->owner->playback && !CDP_SameSpace(space,&s->owner->playback->space)))

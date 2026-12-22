@@ -10,7 +10,9 @@ static int GscMapTreeInvoke(void *user,const GscEntityTreeRequest *q,char *error
     uint64_t id=gscTestId;
     if(!session||session!=gscTestSession||!id||!q||gscTestStopRequested||
        q->entity.epoch!=gscTestMapEpoch||!gsc_session_running_at(session,id,q->now_ms,level.time)||
-       !GscEntityTreeApply(session,q,current,context)||
+       !(q->method==GSC_ENTITY_FLAGGED_KNOB_ALL ?
+          GscVehicleKnobInvoke(session,q,current,context) :
+          GscEntityTreeApply(session,q,current,context))||
        gscTestStopRequested||session!=gscTestSession||id!=gscTestId||q->entity.epoch!=gscTestMapEpoch){
         GscTestError(error,cap,"entity tree map owner or model refused");
         return 0;

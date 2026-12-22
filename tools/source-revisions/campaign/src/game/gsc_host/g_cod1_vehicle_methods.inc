@@ -83,7 +83,7 @@ static int GscVehicleDObjTag(const GscVehicleRow *r,const char *name,int index,
     q.model.topology=r->topology.topologySerial;q.model.expected=r->treeRevision;
     q.model.modelIndex=r->modelIndex;
     strcpy(q.model.path,r->model);
-    q.space=r->treeSpace;q.expectedIndex=index;
+    q.space=r->treeSpace;q.cursor=r->treeCursor;q.expectedIndex=index;
     strcpy(q.name,name);expected=q;
     status=trap_Cod1DObjScriptTag(&q,&result);
     if (level.time!=q.model.gameTime || memcmp(&q,&expected,sizeof(q)) ||

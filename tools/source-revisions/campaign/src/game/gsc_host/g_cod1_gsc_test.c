@@ -391,7 +391,12 @@ static int GscTreeModelSelect(GscTreeModel *m,GscVehicleRow *row,const GscSessio
        result.version!=COD1_TREE_API||result.bytes!=sizeof(result)||!result.frame||
        (q->compiled_count&&!result.revision)||result.revision<seal.revision)return 0;
     if(work)*work=result.frame;
-    if(row){row->treeRevision=result.revision;row->treeSpace=GscTreeSpace(q);}
+    if(row){
+        cod1PlaySpace_t space=GscTreeSpace(q);
+        if(result.revision==seal.revision)return !memcmp(&row->treeSpace,&space,sizeof(space));
+        row->treeCursor=0;row->treePending=0;
+        row->treeRevision=result.revision;row->treeSpace=space;
+    }
     else return GscTreeCommit(m,q,result.revision);
     return 1;
 }

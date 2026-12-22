@@ -5134,6 +5134,8 @@ int gsc_runtime_entity_clock(const GscRuntime *r,GscEntityClock key,const GscAni
     return def->token==c->source_token && key.definition && key.definition==c->definition.identity &&
         key.nodes && key.nodes==c->definition.count;
 }
+#include "../cod1_entity_knob.h"
+
 int gsc_runtime_entity_tree_matches(const GscRuntime *r,const GscEntityTreeRequest *q,
     GscEntityTreeCurrent current,void *context,const GscAnimationCatalog *def){
     if(!r||!q||!context||r->entity_tree_active!=context||current!=entity_tree_current||
@@ -5141,7 +5143,8 @@ int gsc_runtime_entity_tree_matches(const GscRuntime *r,const GscEntityTreeReque
     if(q->method==GSC_ANIMATION_STOP_USE_TREE||q->method==GSC_ENTITY_NORMAL_STOP)return !def&&!q->tree_index;
     if(!q->tree_index||q->tree_index>r->program->map_animation_names.count)return 0;
     const AnimationNamespaceCatalog *c=&r->animation_namespace.catalogs[q->tree_index-1];
-    return (q->method==GSC_ANIMATION_USE_TREE||q->method==GSC_ENTITY_NORMAL_START)&&def&&def->token==c->source_token&&
+    return (q->method==GSC_ANIMATION_USE_TREE||q->method==GSC_ENTITY_NORMAL_START||
+            q->method==GSC_ENTITY_FLAGGED_KNOB_ALL)&&def&&def->token==c->source_token&&
         c->definition.identity==q->definition_identity&&c->definition.count==q->compiled_count&&
         def->count==q->declared_count&&!strcmp(def->tree,q->tree);
 }
@@ -5226,6 +5229,7 @@ static int entity_scripted_operands(const GscRuntime *r,const Value *a,int argc,
     return 1;
 }
 
+static int entity_knob_operands(GscRuntime *,const Value *,int,int,GscEntityTreeRequest *);
 static int r243_actor_stop_invoke(GscRuntime*,const Value*,uint64_t,int);
 static int entity_tree_invoke(GscRuntime *r,const Value *receiver,int descriptor,
     const Value *args,int argc,int line){
@@ -5237,7 +5241,8 @@ static int entity_tree_invoke(GscRuntime *r,const Value *receiver,int descriptor
     int scripted=entity_normal_method(descriptor);
     if(scripted&&(!r->program->entity_scripted_selected||!r->entity_tree.scripted))
         return rfail(r,line,"scripted Entity provider unavailable");
-    q.method=scripted?descriptor:turret_animation_kind(descriptor);
+    q.method=scripted?descriptor:actor_animation_kind(descriptor)==GSC_ACTOR_ANIMATION_FLAGGED_ALL?
+        GSC_ENTITY_FLAGGED_KNOB_ALL:turret_animation_kind(descriptor);
     if(!r->entity_tree.invoke||!receiver||receiver->kind!=V_ENTITY||!entity_method_argc_valid(descriptor,argc)||
        !task||task->status!=TASK_READY||task->host_entry_pins==UINT_MAX||!r->advancing||
        r->entity_method_busy||r->entity_field_busy||r->entity_inheritance_busy||r->entity_prepare_busy||
@@ -5269,6 +5274,8 @@ static int entity_tree_invoke(GscRuntime *r,const Value *receiver,int descriptor
         if(!q.definition_identity||!q.declared_count||!memchr(c->tree,0,sizeof(c->tree)))
             return rfail(r,line,"entity tree has no live definition");
         strcpy(q.tree,c->tree);
+    }else if(q.method==GSC_ENTITY_FLAGGED_KNOB_ALL){
+        if(!entity_knob_operands(r,args,argc,line,&q))return 0;
     }else if(q.method==GSC_ENTITY_NORMAL_START){
         if(!entity_scripted_operands(r,args,argc,&q))
             return rfail(r,line,"scripted Entity requires normal mode, vectors and retained clip/root");
