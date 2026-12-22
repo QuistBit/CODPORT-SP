@@ -18,7 +18,7 @@ typedef struct {int assigned;GscNodeRef node;float position[3];uint64_t assignme
 typedef struct {int initialized,initTask,entered,resumed4,invalid,force250,currentSource;uint64_t selectionSerial,actorSerial,lastSelectionFrame;} cod1ActorScriptedController_t;
 typedef struct {
  struct {GscEntityRef entityGoal;unsigned node0040,node004c;float position[3];} rawGoal;
- uint64_t claimGraph;
+ uint64_t claimGraph,chainGraph;
  struct {int team;float cell0020,goalradius;} defaults;
 } cod1SentientRecord_t;
 typedef struct {
@@ -50,6 +50,9 @@ static int ActorMapOrdinaryStack(const cod1ActorRecord_t*a){return ordinary;}
 static int C1MMP14_Vec(const float*a){return isfinite(a[0])&&isfinite(a[1])&&isfinite(a[2]);}
 static int ActorMapRawGoalCurrent(const cod1ActorLease_t*l,const float*goal){
  return valid&&!memcmp(goal,cod1Sentients[l->sentientIndex].rawGoal.position,12);
+}
+static cod1SentientRecord_t* ActorFollowTarget(const cod1SentientRecord_t*s){
+ return s->rawGoal.node004c==3&&s->rawGoal.entityGoal.epoch==64&&s->rawGoal.entityGoal.generation==4?cod1Sentients:NULL;
 }
 static unsigned nodeReads;
 static cod1NodeGoalSource_t G_Cod1NodePathGoalSource(const GscNodeRef*n){
@@ -124,6 +127,15 @@ int main(void){
   BAD(cod1GraphWorld,1);BAD(cod1ChainRetiring,1);BAD(cod1GraphTopologyRevision,0);
   BAD(cod1GraphStaged,NULL);BAD(graph.records,0);BAD(prepared.count,9);
   BAD(prepared.registryEpoch,7);BAD(available,0);BAD(placed,-1);
+  {
+   cod1ActorRecord_t f=a;
+   s->rawGoal.entityGoal=(GscEntityRef){64,0,4};s->rawGoal.node004c=3;s->chainGraph=5;
+   BAD(s->rawGoal.entityGoal.generation,3);BAD(s->chainGraph,6);BAD(s->rawGoal.node004c,2);
+   assert(ActorMapBindPosition(&lease,&f,&run,frame)&&ActorMapStoredGoal(&lease,&f));
+   s->chainGraph=6;assert(!ActorMapStoredGoal(&lease,&f));
+   s->chainGraph=5;s->rawGoal.entityGoal.generation=7;assert(!ActorMapStoredGoal(&lease,&f));
+   s->rawGoal.entityGoal=(GscEntityRef){0};s->rawGoal.node004c=0;s->chainGraph=0;
+  }
   {
    cod1ActorRecord_t d=a;uint64_t receipt=0;
    d.alive=d.scriptedController.resumed4=0;

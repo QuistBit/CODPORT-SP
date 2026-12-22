@@ -261,6 +261,7 @@ typedef struct {
     uint64_t chainGraph,claimGraph;
     uint32_t node0044;
     int anchorTime,followTime;
+    uint64_t followSerial;
     /* Lifetime-owned nearest node shared with the perception snapshot.
      * Zero is null; nonzero stores one plus the placed physical index. */
     uint64_t nearestGraphReceipt;
@@ -732,7 +733,7 @@ void G_Cod1SentientGraphReleased(uint64_t receipt){
             if(s->kind==COD1_ACTOR_LEASE_PLAYER)s->rawGoal.node004c=0;
         }
         if(s->chainGraph!=receipt)continue;
-        s->chainGraph=0;s->node0044=0;s->anchorTime=s->followTime=0;
+        s->chainGraph=0;s->node0044=0;s->anchorTime=s->followTime=0;s->followSerial=0;
         if(s->kind==COD1_ACTOR_LEASE_ACTOR)s->rawGoal.node004c=0;
     }
 }

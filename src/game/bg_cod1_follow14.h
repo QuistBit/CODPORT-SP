@@ -1,4 +1,4 @@
-/* Friendly-chain selection for a new Sentient goal. Physical slots start
+/* Friendly-chain selection for a Sentient goal. Physical slots start
  * at one. Zero is the absence of a link, anchor or destination. */
 #ifndef BG_COD1_FOLLOW14_H
 #define BG_COD1_FOLLOW14_H
@@ -95,13 +95,35 @@ static unsigned C1FollowFallback(const C1FollowPoint *p,unsigned start,unsigned 
     return choice;
 }
 
-/* 71A60, first assignment only. Traverse the actual parents when
- * following behind, then the branches from the root, then the nearest
- * permitted rank. An exhausted group can legitimately yield slot zero. */
-static int C1FollowFirst(const C1FollowPoint *p,unsigned start,unsigned end,unsigned anchor,
-                         int minimum,int maximum,C1FollowDraw draw,void *user,unsigned *out){
+/* 716F0. A terminal branch may continue along another branch. Stop
+ * immediately at a real child even if it is occupied. Draw order matters
+ * for earlier same-depth candidates examined before that child. */
+static int C1FollowAlternate(const C1FollowPoint *p,unsigned end,unsigned root,
+                             int low,int high,C1FollowDraw draw,void *user,unsigned *out){
+    C1FollowBranch b={0};
+    unsigned i;
+    for(i=root+1;i<=end&&p[i].depth<=high;i++){
+        if(p[i].parent==root){*out=0;return 1;}
+        if(p[i].depth>=low&&p[i].available&&!C1FollowOffer(p,&b,i,draw,user))return 0;
+    }
+    *out=b.best;
+    return 1;
+}
+
+static unsigned C1FollowBehind(const C1FollowPoint *p,unsigned slot,int low,int high){
+    for(;slot&&p[slot].depth>=low;slot=p[slot].parent)
+        if(p[slot].depth<=high&&p[slot].available)return slot;
+    return 0;
+}
+
+/* 71A60. A previous order in the same group has priority. The argument
+ * from Actor+78c controls whether a follower can back up to a parent.
+ * On a group change only unused points may replace the old destination. */
+static int C1FollowSelect(const C1FollowPoint *p,unsigned start,unsigned end,unsigned anchor,
+                           int minimum,int maximum,unsigned previous,int back,
+                           C1FollowDraw draw,void *user,unsigned *out){
     unsigned i,chosen=0;
-    int low,high;
+    int low,high,prior=previous>=start&&previous<=end;
     if(!p||!out||!start||end>C1FOLLOW_LIMIT||anchor<start||anchor>end||minimum>maximum||
        p[start].parent||p[start].depth!=1||maximum>INT_MAX-p[anchor].depth)return 0;
     for(i=start;i<=end;i++){
@@ -112,15 +134,23 @@ static int C1FollowFirst(const C1FollowPoint *p,unsigned start,unsigned end,unsi
     }
     low=p[anchor].depth+minimum;
     high=p[anchor].depth+maximum;
-    if(maximum>0&&!C1FollowForward(p,end,anchor,low,high,draw,user,&chosen))return 0;
-    if(!chosen&&minimum<=0){
-        for(i=anchor;i&&p[i].depth>=low;i=p[i].parent){
-            if(p[i].depth<=high&&p[i].available){chosen=i;break;}
+    if(prior){
+        int depth=p[previous].depth,available=p[previous].available;
+        if(available&&depth==high)chosen=previous;
+        if(depth<high){
+            if(!C1FollowForward(p,end,previous,low,high,draw,user,&chosen))return 0;
+            if(!chosen&&!C1FollowAlternate(p,end,previous,low,high,draw,user,&chosen))return 0;
+            if(!chosen&&available&&depth>=low)chosen=previous;
         }
+        if(!chosen&&!back)chosen=previous;
+        if(!chosen&&depth>=low)chosen=C1FollowBehind(p,previous,low,high);
     }
+    if(!chosen&&maximum>0&&!C1FollowForward(p,end,anchor,low,high,draw,user,&chosen))return 0;
+    if(!chosen&&minimum<=0)chosen=C1FollowBehind(p,anchor,low,high);
     if(!chosen&&p[start].depth<high&&!C1FollowForward(p,end,start,low,high,draw,user,&chosen))return 0;
+    if(!chosen&&prior&&p[previous].available)chosen=previous;
     if(!chosen)chosen=C1FollowFallback(p,start,end,low,high,0);
-    if(!chosen)chosen=C1FollowFallback(p,start,end,low,high,1);
+    if(!chosen&&!previous)chosen=C1FollowFallback(p,start,end,low,high,1);
     *out=chosen;
     return 1;
 }

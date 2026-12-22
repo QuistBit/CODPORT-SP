@@ -28,13 +28,15 @@ static int ActorGoalLease(const GscEntityRef *ref,cod1ActorLease_t *lease) {
 #include "../g_cod1_actor_postinit_target.h"
 /* The map node and the current enemy are separate sentient fields.
  * Pin an existing enemy across the borrowed node and VM callbacks. */
-static int ActorGoalPositionBound(const cod1ActorLease_t *l,C1PostinitPosition *v,cod1ActorLease_t *enemy) {
+static int ActorGoalReadPosition(const cod1ActorLease_t *l,C1PostinitPosition *v,
+                                 cod1ActorLease_t *enemy,int follow) {
     const cod1ActorRecord_t *a=cod1Actors+l->actorIndex;
     const cod1SentientRecord_t *s=cod1Sentients+l->sentientIndex;
     GscEntityRef empty={0};
     if(enemy)memset(enemy,0,sizeof(*enemy));
     if (!s->enemyKnown ||
-        memcmp(&s->rawGoal.entityGoal,&empty,sizeof(empty)) || s->rawGoal.node004c ||
+        (follow?(!s->rawGoal.entityGoal.epoch||!s->rawGoal.node004c):
+         (memcmp(&s->rawGoal.entityGoal,&empty,sizeof(empty))||s->rawGoal.node004c)) ||
         (s->rawGoal.node0040&&(!enemy||!a->combat.active||!ActorCoverBinding(a))) ||
         memcmp(a->nativeData.entity.origin,g_entities[l->entity.slot].r.currentOrigin,12)) return 0;
     if(memcmp(&s->enemy,&empty,sizeof(empty))&&
@@ -43,12 +45,16 @@ static int ActorGoalPositionBound(const cod1ActorLease_t *l,C1PostinitPosition *
         (a->turretMount.currentStack[0]!=4&&a->mapPath.contact.serial)))return 0;
     memset(v,0,sizeof(*v));
     v->enemy=enemy&&enemy->serial;v->node40=s->rawGoal.node0040;
+    v->node8=follow;v->node4c=s->rawGoal.node004c;
     memcpy(v->position,a->nativeData.entity.origin,12);memcpy(v->goal,s->rawGoal.position,12);
     v->cell20=s->defaults.cell0020;v->radius=s->defaults.goalradius;
     v->path6f4=a->defaults.pathWords[(0x6f4-0x374)/4];
     v->cursor6fa=(int16_t)(a->defaults.pathWords[(0x6f8-0x374)/4]>>16);
     v->cell774=a->defaults.cell0774;v->cell7e4=a->rawGoalCell07e4;v->cell78f=a->rawGoalCell078f;
     return 1;
+}
+static int ActorGoalPositionBound(const cod1ActorLease_t *l,C1PostinitPosition *v,cod1ActorLease_t *enemy) {
+    return ActorGoalReadPosition(l,v,enemy,0);
 }
 static int ActorGoalPosition(const cod1ActorLease_t *l,C1PostinitPosition *v) {
     return ActorGoalPositionBound(l,v,NULL);

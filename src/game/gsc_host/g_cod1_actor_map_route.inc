@@ -214,20 +214,23 @@ static int ActorMapPositionFields(const cod1ActorRecord_t*a,const cod1SentientRe
  return a->positionPostinit&&a->targetAttempted&&(a->placedTargetApplied!=a->dynamicTargetApplied)&&
   !a->stationaryGoal&&!a->goal.assigned&&!a->goal.changed&&
   !node->epoch&&!node->index&&!node->generation&&
-  !entity->epoch&&!entity->slot&&!entity->generation&&!s->rawGoal.node004c&&
+  (entity->epoch?ActorFollowTarget(s)!=NULL:
+    (!entity->slot&&!entity->generation&&!s->rawGoal.node004c))&&
   C1MMP14_Vec(s->rawGoal.position)&&isfinite(s->defaults.cell0020)&&
   isfinite(s->defaults.goalradius)&&s->defaults.goalradius>=0;
 }
 static int ActorMapDeathPosition(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,uint64_t*graph){
  const cod1SentientRecord_t*t=cod1Sentients+l->sentientIndex;
  if(!ActorLeaseValid(l)||a->goal.assignment||a->goalGraphReceipt||cod1ActorGoalBusy||
-    t->rawGoal.node0040||t->claimGraph||!ActorMapPositionFields(a,t))return 0;
+    t->rawGoal.node0040||t->claimGraph||t->rawGoal.entityGoal.epoch||!ActorMapPositionFields(a,t))return 0;
  *graph=G_Cod1PositionGoalGraph(l->entity.epoch);
  return *graph!=0;
 }
 static int ActorMapPositionOnGraph(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,uint64_t graph){
+ const cod1SentientRecord_t*t=cod1Sentients+l->sentientIndex;
  return graph&&graph==a->goalGraphReceipt&&a->goal.assignment==1&&
-   ActorMapPositionFields(a,cod1Sentients+l->sentientIndex)&&ActorMapRawGoalCurrent(l,a->goal.position);
+   (!t->rawGoal.entityGoal.epoch||t->chainGraph==graph)&&
+   ActorMapPositionFields(a,t)&&ActorMapRawGoalCurrent(l,a->goal.position);
 }
 static int ActorMapPositionBound(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
  return ActorMapPositionOnGraph(l,a,G_Cod1PositionGoalGraph(l->entity.epoch));
@@ -248,7 +251,8 @@ static int ActorMapBindPosition(const cod1ActorLease_t*l,cod1ActorRecord_t*a,
     a->mapPath.releasedTree!=cod1FaceFrames[l->actorIndex].identity||
     a->mapPath.frame||a->mapPath.goal||a->goal.assignment||a->goalGraphReceipt||a->pathGraphReceipt||
     a->pathPlanning||cod1ActorGoalBusy||!ActorMapPositionFields(a,t)||
-    !(receipt=G_Cod1PositionGoalGraph(l->entity.epoch)))return 0;
+    !(receipt=G_Cod1PositionGoalGraph(l->entity.epoch))||
+    (t->rawGoal.entityGoal.epoch&&t->chainGraph!=receipt))return 0;
  memcpy(a->goal.position,t->rawGoal.position,12);
  a->goal.assignment=1;a->goalGraphReceipt=receipt;
  return 1;
@@ -278,7 +282,9 @@ static int ActorMapPathObserve(C1MapPathOperation*,char*,size_t);
 static int ActorMapRoutePosition(const cod1ActorLease_t*l,C1PostinitPosition*v){
  const cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
  cod1ActorLease_t target;
- if(!ActorGoalPositionBound(l,v,&target))return 0;
+ const cod1SentientRecord_t*s=cod1Sentients+l->sentientIndex;
+ int follow=s->rawGoal.entityGoal.epoch!=0;
+ if((follow&&!ActorFollowTarget(s))||!ActorGoalReadPosition(l,v,&target,follow))return 0;
  return !a->combat.active||(target.serial&&ActorRefEqual(&a->combat.enemy,&target.entity));
 }
 /* 592B0. The comparison is strict at every boundary. A state can still
@@ -337,6 +343,8 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
   if(a->mapPath.goal>a->goal.assignment||m->lastSelectionFrame>=q->generation||
      ActorMapRunningGoalOwner(l,&owner,0)!=2)return 0;
  }
+ if(a->alive&&t->rawGoal.entityGoal.epoch&&
+    (!ActorMapRouteGoal(l,a)||!ActorRefreshFollowGoal(a,cod1Sentients+l->sentientIndex,error,cap)))return 0;
  c=calloc(1,sizeof(*c));if(!c)return 0;
  c->frame.clock.q=q;c->frame.clock.owner=*row;c->frame.borrowed=row;c->frame.request=*q;
  c->frame.record=cod1GenericActors[i].revision;c->frame.tree=cod1ActorXAnim[i].tree.revision;
@@ -414,7 +422,8 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
   /* An unchanged assignment can remain at rest. This never satisfies
    * a script objective or prevents the next setgoalnode from replanning. */
   stage=11;
-  if(run||!ActorMapStopped(a)||v.node8||v.node40||v.node4c||
+  if(run||!ActorMapStopped(a)||v.node40||
+     ((v.node8||v.node4c)&&!ActorFollowTarget(t))||
      !ActorMapStopClear(l,q->now))goto done;
   /* 655D3/65517. Once the route has gone, an explicit goal yaw
    * selects face-angle. Otherwise a reached goal selects interest. */

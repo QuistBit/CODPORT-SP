@@ -117,7 +117,7 @@ static int ActorTargetResolve(const ActorTargetScope*c,const cod1ActorLease_t*l,
     cod1ActorRecord_t*a;cod1SentientRecord_t*s;
     const uint32_t*observation=NULL;
     const float*position=NULL;
-    C1NewFollowGoal plan={0};
+    C1FollowGoalPlan plan={0};
     const char*text;GscEntityRef picked={0},again={0};
     int found=0,vector=0,warning=0,entity=0,mask=0,changed=0;
     float goal[3];unsigned i;
@@ -174,7 +174,7 @@ static int ActorTargetResolve(const ActorTargetScope*c,const cod1ActorLease_t*l,
     if(vector||entity){
         memcpy(s->rawGoal.position,saved.v.goal,12);s->defaults.cell0020=saved.v.cell20;
         if(entity){
-            ActorCommitFirstFollow(s,&plan);
+            ActorCommitFollowGoal(s,&plan);
             s->rawGoal.entityGoal=picked;
         }
         else if(changed)memset(&s->rawGoal.entityGoal,0,sizeof(s->rawGoal.entityGoal));

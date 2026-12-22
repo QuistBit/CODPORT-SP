@@ -5,24 +5,28 @@ typedef struct {
     cod1SentientRecord_t *target;
     uint64_t graph;
     int now;
-} C1NewFollowGoal;
+} C1FollowGoalPlan;
 
 /* The friendly chain anchor belongs to the target, the chosen destination
  * to this observer. Consecutive followers reuse the target refresh at +48,
  * yet must each exclude the destinations published by earlier followers. */
-static int ActorFirstFollowGoal(const cod1ActorRecord_t *actor,const cod1SentientRecord_t *self,
-        cod1SentientRecord_t *target,C1NewFollowGoal *plan,char *error,size_t capacity){
+static int ActorChooseFollowGoal(const cod1ActorRecord_t *actor,const cod1SentientRecord_t *self,
+        cod1SentientRecord_t *target,C1FollowGoalPlan *plan,char *error,size_t capacity){
     cod1FollowRequest_t q={0};
     unsigned i;
     if(!target->chainGraph||!target->node0044||
        (self->chainGraph&&self->chainGraph!=target->chainGraph)||
-       self->rawGoal.node0040||self->rawGoal.node004c||
+       self->rawGoal.node0040||(self->rawGoal.node004c&&
+       (!ActorRefEqual(&self->rawGoal.entityGoal,&target->owner)||self->chainGraph!=target->chainGraph))||
        target->anchorTime>level.time||self->followTime>level.time){
         EntityError(error,capacity,"setgoalentity requires a current friendly chain");return 0;
     }
     q.epoch=self->owner.epoch;q.serial=self->serial;q.graph=target->chainGraph;
     q.anchor=target->node0044;q.refresh=target->anchorTime!=level.time;
-    q.now=level.time;
+    q.now=level.time;q.previous=self->rawGoal.node004c;q.sameTick=self->followTime==q.now;
+    /* The fresh allocation owns a zero +78c. No active script writer
+     * sets that word in this profile. */
+    memcpy(q.origin,g_entities[self->owner.slot].r.currentOrigin,sizeof(q.origin));
     q.minimum=actor->defaults.allocation.followmin;
     q.maximum=actor->defaults.allocation.followmax;
     memcpy(q.target,g_entities[target->owner.slot].r.currentOrigin,sizeof(q.target));
@@ -35,7 +39,7 @@ static int ActorFirstFollowGoal(const cod1ActorRecord_t *actor,const cod1Sentien
         }
         q.occupied[q.count++]=t->rawGoal.node004c;
     }
-    if(!G_Cod1FollowFirst(&q,&plan->result)){
+    if(!G_Cod1FollowSelect(&q,&plan->result)){
         EntityError(error,capacity,"setgoalentity could not resolve the published friendly chain");return 0;
     }
     /* 52050 accepts a fresh observer without a cached nearest node.
@@ -48,12 +52,15 @@ static int ActorFirstFollowGoal(const cod1ActorRecord_t *actor,const cod1Sentien
     plan->target=target;plan->graph=q.graph;plan->now=q.now;
     return 1;
 }
-static void ActorCommitFirstFollow(cod1SentientRecord_t *self,const C1NewFollowGoal *plan){
+static void ActorCommitFollowGoal(cod1SentientRecord_t *self,const C1FollowGoalPlan *plan){
     const cod1FollowResult_t *r=&plan->result;
+    int changed;
     if(!plan->target)return;
+    changed=self->rawGoal.node004c!=r->destination||!self->followTime;
     plan->target->node0044=r->anchor;
     plan->target->anchorTime=plan->now;
     self->followTime=plan->now;
+    self->followSerial=plan->target->serial;
     if(r->destination){
         self->chainGraph=plan->graph;
         self->rawGoal.node004c=r->destination;
@@ -61,10 +68,56 @@ static void ActorCommitFirstFollow(cod1SentientRecord_t *self,const C1NewFollowG
             self->defaults.goalradius=r->radius;
             self->defaults.goalradiusSquared=r->square;
         }
+    }else{
+        self->rawGoal.node004c=0;
+        if(!self->node0044)self->chainGraph=0;
     }
-    if(g_debugMove.integer>1)
+    if(g_debugMove.integer>1&&changed)
         G_Printf("[follow goal] owner=%u target=%u tick=%d anchor=%u destination=%u\n",
                  self->owner.slot,plan->target->owner.slot,plan->now,r->anchor,r->destination);
+}
+
+/* Reacquire the actual Sentient, independently of any current enemy.
+ * Reading an entity goal must never fabricate a scripted pathnode.
+ * The caller pins the graph when it binds or validates the path owner. */
+static cod1SentientRecord_t *ActorFollowTarget(const cod1SentientRecord_t *self){
+    const GscEntityRef *ref=&self->rawGoal.entityGoal;
+    cod1ActorLease_t lease;
+    cod1SentientRecord_t *target;
+    unsigned index;
+    if(!self->followSerial||!self->followTime||self->followTime>level.time||
+       !self->rawGoal.node004c||!self->chainGraph||!G_Cod1EntitySameAllocation(ref))return NULL;
+    index=cod1SentientByEntity[ref->slot];
+    if(!index||index>COD1_SENTIENT_CAPACITY)return NULL;
+    target=cod1Sentients+index-1;
+    return target->serial==self->followSerial&&target->chainGraph==self->chainGraph&&target->node0044&&
+        ActorPerceptionMemberLease(target,&lease)&&lease.serial==self->followSerial&&
+        ActorRefEqual(&lease.entity,ref)?target:NULL;
+}
+
+/* 4E540 updates the Sentient position before the next state visit. Keep
+ * the same assignment identity while walking to another point on this
+ * target's chain. The route owner decides whether the path needs repair. */
+static int ActorRefreshFollowGoal(cod1ActorRecord_t *a,cod1SentientRecord_t *s,
+                                   char *error,size_t capacity){
+    static const unsigned oppositeTeam[5]={0,2,1,0,0};
+    cod1SentientRecord_t *target=ActorFollowTarget(s);
+    C1FollowGoalPlan plan={0};
+    if(!target||a->goal.assigned||!a->goal.assignment||a->goalGraphReceipt!=s->chainGraph||
+       s->defaults.team>=4||oppositeTeam[s->defaults.team]==target->defaults.team||
+       a->defaults.allocation.followmin>a->defaults.allocation.followmax||
+       !ActorRefEqual(&a->owner,&s->owner)||!G_Cod1EntitySameAllocation(&s->owner)||
+       memcmp(a->goal.position,s->rawGoal.position,12)){
+        EntityError(error,capacity,"follow route lost its entity, range or graph");return 0;
+    }
+    if(!ActorChooseFollowGoal(a,s,target,&plan,error,capacity))return 0;
+    if(!plan.result.destination){
+        EntityError(error,capacity,"follow route requires release of its previous point");return 0;
+    }
+    ActorCommitFollowGoal(s,&plan);
+    memcpy(s->rawGoal.position,plan.result.position,12);
+    memcpy(a->goal.position,plan.result.position,12);
+    return 1;
 }
 
 /* 73810 copies five words from this observer's row for the target slot.
@@ -73,7 +126,7 @@ static void ActorCommitFirstFollow(cod1SentientRecord_t *self,const C1NewFollowG
  * the GAME random stream. Publish only after the caller validates its goal.
  * Both callers already excluded claims, active paths and repeated owners. */
 static int ActorEntityGoalData(const cod1ActorRecord_t *actor,const cod1SentientRecord_t *sentient,
- const GscEntityRef *ref,const uint32_t **observation,const float **position,C1NewFollowGoal *plan,
+ const GscEntityRef *ref,const uint32_t **observation,const float **position,C1FollowGoalPlan *plan,
  char *error,size_t capacity){
     static const unsigned oppositeTeam[5]={0,2,1,0,0};
     const gentity_t *target;
@@ -95,7 +148,7 @@ static int ActorEntityGoalData(const cod1ActorRecord_t *actor,const cod1Sentient
         if(oppositeTeam[team]!=cod1Sentients[index-1].defaults.team&&
            actor->defaults.allocation.followmin<=actor->defaults.allocation.followmax){
             if(team!=4){
-                if(!ActorFirstFollowGoal(actor,sentient,cod1Sentients+index-1,plan,error,capacity))return 0;
+                if(!ActorChooseFollowGoal(actor,sentient,cod1Sentients+index-1,plan,error,capacity))return 0;
             }
             /* 73AE1 skips team 4. Without a selected node, including
              * an exhausted chain, preserve the observer's prior goal. */
@@ -116,7 +169,7 @@ static int ActorSetEntityGoal(const GscActorGoalRequest *input,
     cod1SentientRecord_t *sentient;
     const uint32_t *observation=NULL;
     const float *position;
-    C1NewFollowGoal plan={0};
+    C1FollowGoalPlan plan={0};
     unsigned index;
     int accepted=0;
 
@@ -163,7 +216,7 @@ static int ActorSetEntityGoal(const GscActorGoalRequest *input,
         }
         actor->stationaryGoal=0;
     }
-    ActorCommitFirstFollow(sentient,&plan);
+    ActorCommitFollowGoal(sentient,&plan);
     sentient->rawGoal.entityGoal=request->target;
     if(position!=sentient->rawGoal.position)memcpy(sentient->rawGoal.position,position,12);
     sentient->defaults.cell0020=-1.0f;

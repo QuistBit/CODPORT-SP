@@ -757,7 +757,8 @@ static int ActorMapGoalFrame(C1MapPoseCall*p){
  int before=a->rawGoalCell078f,inRange,notify;
  if(!ActorMapPublishCurrent(p)||!ActorLeaseValid(l)||a->mapPath.frame!=q->generation||
     !assignment||a->mapPath.goal!=assignment||a->mapPath.contact.serial||
-    !ActorMapRouteGoal(l,a)||(s->rawGoal.node0040&&!ActorCoverBinding(a))||s->rawGoal.node004c||
+    !ActorMapRouteGoal(l,a)||(s->rawGoal.node0040&&!ActorCoverBinding(a))||
+    (s->rawGoal.node004c&&!ActorFollowTarget(s))||
     memcmp(e->r.currentOrigin,a->nativeData.entity.origin,12))return 0;
  inRange=ActorMapGoalRange(path,e->r.currentOrigin,s->rawGoal.position,s->defaults.goalradius);
  if(inRange<0)return 0;

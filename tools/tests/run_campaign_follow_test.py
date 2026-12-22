@@ -1,4 +1,4 @@
-"""Compare friendly-chain lookup with 6,144 controlled GAME observations."""
+"""Compare friendly-chain lookup with 12,288 controlled GAME observations."""
 import argparse
 import hashlib
 from pathlib import Path
@@ -39,6 +39,21 @@ def feed():
                                 sum(1<<i for i in taken),sum(1<<i for i in delay),seed))
         data.extend(bytes(v+1 for row in rows for v in row))
     return data
+
+def revisit():
+    rng=Random(8820717)
+    for first,near,lo,hi,taken,delay,rows,seed in cases():
+        previous=rng.randrange(len(rows))
+        center=100*previous
+        xyz=(center+rng.choice([0,5,50,64,65,66,-120,71,-20,640]),rng.choice([0,0,0,7,37]),rng.choice([0,0,0,64,65]))
+        yield previous,xyz,rng.randrange(5)==1,rng.randrange(2)
+
+def replay_data():
+    data=bytearray()
+    for previous,xyz,same,back in revisit():
+        data.extend(struct.pack('<6i',previous,*xyz,same,back))
+    return data
+
 
 ROOT=Path(__file__).resolve().parents[2]
 SRC=ROOT/'src/game'
@@ -82,9 +97,11 @@ static void row(unsigned j,int group,int depth,int parent,float x,float radius){
     memcpy(r+0x38,&x,4);memcpy(r+0x48,&radius,4);
     cover[j]=(Cod1CoverEntry){0,0,1};
 }
-static void matrix(void){
+static void matrix(int again){
     int k;
-    FILE *f=fopen("input.bin","rb"),*o=fopen("actual.bin","wb");
+    FILE *f=fopen("input.bin","rb"),*o=fopen(again?"repeat.bin":"actual.bin","wb");
+    FILE *orders=fopen("orders.bin","rb");
+    assert(orders);
     assert(f&&o);
     for(k=0;k<6144;k++){
         int block[8],result[3];
@@ -103,13 +120,25 @@ static void matrix(void){
             if(block[5]&(1<<j))q.occupied[q.count++]=j+1;
             cover[j].globalUntil=block[6]&(1<<j)?5000:0;
         }
+        if(again){
+            int event[6];
+            assert(fread(event,4,6,orders)==6);
+            q.previous=event[0]+1;
+            for(j=0;j<3;j++)q.origin[j]=(float)event[1+j];
+            q.sameTick=event[4];q.back=event[5];
+            values[0]=(float)event[0]*100;values[2]=0;
+        }
         assert(Cod1FollowGroup(&graph,&q,draw,&seed,&choice));
         if(choice.destination)memcpy(values,choice.position,12);
         if(choice.radius){values[3]=choice.radius;values[4]=choice.square;}
         result[0]=choice.anchor;result[1]=choice.destination;result[2]=draws;
-        assert(fwrite(result,4,3,o)==3&&fwrite(values,4,5,o)==5);
+        if(again){
+            int stamp=choice.kept&&q.sameTick?4900:5000;
+            assert(fwrite(result,4,1,o)==1&&fwrite(&stamp,4,1,o)==1&&fwrite(result+1,4,2,o)==2);
+        }else assert(fwrite(result,4,3,o)==3);
+        assert(fwrite(values,4,5,o)==5);
     }
-    assert(fgetc(f)==EOF);
+    assert(fgetc(f)==EOF);assert(!again||fgetc(orders)==EOF);fclose(orders);
     assert(!fclose(f)&&!fclose(o));
 }
 static void boundaries(void){
@@ -119,21 +148,21 @@ static void boundaries(void){
     graph.count=2048;
     for(i=0;i<2048;i++)row(i,2,i+1,i-1,(float)i,2);
     q.anchor=1;q.minimum=10;q.maximum=2300;q.now=5000;
-    assert(G_Cod1FollowFirst(&q,&v)&&v.anchor==1&&v.destination==2048&&v.radius==4);
+    assert(G_Cod1FollowSelect(&q,&v)&&v.anchor==1&&v.destination==2048&&v.radius==4);
     graph.count=5;
     row(0,3,1,-1,50,0);
     row(1,2,1,-1,20,0);row(2,2,2,1,30,0);row(3,2,3,2,40,0);
     row(4,1,1,-1,49,0);
     q.anchor=2;q.target[0]=50;q.refresh=1;q.minimum=-2;q.maximum=-1;
-    assert(G_Cod1FollowFirst(&q,&v)&&v.anchor==4&&v.destination==3);
-    q.refresh=0;assert(G_Cod1FollowFirst(&q,&v)&&v.anchor==2&&v.destination==2);
+    assert(G_Cod1FollowSelect(&q,&v)&&v.anchor==4&&v.destination==3);
+    q.refresh=0;assert(G_Cod1FollowSelect(&q,&v)&&v.anchor==2&&v.destination==2);
     q.refresh=1;cover[2].globalUntil=5000;
-    assert(G_Cod1FollowFirst(&q,&v)&&v.destination==2);
-    cover[2].owner=119;assert(G_Cod1FollowFirst(&q,&v)&&v.destination==3);
-    q.occupied[0]=3;q.count=1;assert(G_Cod1FollowFirst(&q,&v)&&v.destination==2);
+    assert(G_Cod1FollowSelect(&q,&v)&&v.destination==2);
+    cover[2].owner=119;assert(G_Cod1FollowSelect(&q,&v)&&v.destination==3);
+    q.occupied[0]=3;q.count=1;assert(G_Cod1FollowSelect(&q,&v)&&v.destination==2);
     copy=v;
 #define REFUSE(field,val) do{unsigned char prev[sizeof(field)];memcpy(prev,&field,sizeof(field));\
-    field=(val);assert(!G_Cod1FollowFirst(&q,&v)&&!memcmp(&copy,&v,sizeof(v)));\
+    field=(val);assert(!G_Cod1FollowSelect(&q,&v)&&!memcmp(&copy,&v,sizeof(v)));\
     memcpy(&field,prev,sizeof(field));}while(0)
     REFUSE(q.epoch,58);REFUSE(q.graph,10);REFUSE(q.now,4999);REFUSE(q.serial,0);
     REFUSE(q.anchor,0);REFUSE(q.anchor,6);REFUSE(q.count,37);REFUSE(q.occupied[0],6);
@@ -159,12 +188,14 @@ typedef struct {
     struct {struct {uint32_t word[5];} row[6];} observations;
     Cod1ObservationTarget observationTargets[6];
     struct {int busy;} motion;
-    struct {int assigned;} goal;
+    struct {int assigned;uint64_t assignment;float position[3];} goal;
+    GscEntityRef owner;
+    uint64_t goalGraphReceipt;
     uint32_t rawGoalCell07e4,goalObservationTail[4];int stationaryGoal;
 } cod1ActorRecord_t;
 typedef struct {
     GscEntityRef owner;
-    uint64_t serial,claimGraph,chainGraph;
+    uint64_t serial,claimGraph,chainGraph,followSerial;
     unsigned kind,node0044,observation54;
     int activation,anchorTime,followTime;
     struct {unsigned team;float goalradius,goalradiusSquared,cell0020;} defaults;
@@ -208,6 +239,7 @@ static void followers(void){
     for(i=0;i<6;i++){
         s[i].owner=(GscEntityRef){57,i,1};s[i].serial=22+i;
         s[i].kind=i?COD1_ACTOR_LEASE_ACTOR:COD1_ACTOR_LEASE_PLAYER;
+        a[i].owner=s[i].owner;
         s[i].defaults.team=2;s[i].defaults.goalradius=12;s[i].defaults.goalradiusSquared=144;
         s[i].rawGoal.position[0]=555;
         cod1SentientByEntity[i]=i+1;
@@ -237,10 +269,32 @@ static void followers(void){
     assert(assign(4,1)&&s[4].rawGoal.node004c==4);
     assert(assign(5,1)&&!s[5].rawGoal.node004c&&s[5].rawGoal.position[0]==555&&s[5].followTime==5001);
     assert(ActorRefEqual(&s[5].rawGoal.entityGoal,&s[0].owner));
+    {
+        char error[120]={0};
+        unsigned old;
+        s[2].rawGoal.node004c=s[3].rawGoal.node004c=s[4].rawGoal.node004c=0;
+        a[1].goal.assignment=1;a[1].goalGraphReceipt=9;
+        memcpy(a[1].goal.position,s[1].rawGoal.position,12);
+        g_entities[0].r.currentOrigin[0]=33;g_entities[1].r.currentOrigin[0]=-200;
+        a[1].defaults.allocation.followmin=0;a[1].defaults.allocation.followmax=4;
+        level.time++;
+        assert(ActorFollowTarget(s+1)==s);
+        assert(ActorRefreshFollowGoal(a+1,s+1,error,sizeof(error)));
+        assert(s[1].rawGoal.node004c==4&&a[1].goal.position[0]==30&&s[1].rawGoal.position[0]==30);
+        assert(a[1].goal.assignment==1&&s[0].node0044==4&&s[1].followTime==level.time);
+        old=s[0].anchorTime;
+        ++s[0].serial;level.time++;
+        assert(!ActorFollowTarget(s+1)&&!ActorRefreshFollowGoal(a+1,s+1,error,sizeof(error)));
+        assert(s[0].anchorTime==old&&s[1].rawGoal.node004c==4&&a[1].goal.position[0]==30);
+        --s[0].serial;a[1].goalGraphReceipt=6;
+        assert(!ActorRefreshFollowGoal(a+1,s+1,error,sizeof(error)));
+        a[1].goalGraphReceipt=9;s[1].rawGoal.entityGoal.generation++;
+        assert(!ActorRefreshFollowGoal(a+1,s+1,error,sizeof(error)));
+    }
 }
 
 int main(void){
-    matrix();boundaries();followers();
+    matrix(0);matrix(1);boundaries();followers();
     return 0;
 }
 """
@@ -255,6 +309,9 @@ def main():
     with tempfile.TemporaryDirectory() as work:
         out=Path(work)
         (out/'input.bin').write_bytes(data)
+        orders=replay_data()
+        assert hashlib.sha256(orders).hexdigest()=='773bbbcfffab7b389c6c077f276217644a6a66a1cfc6b2f1d0f7cc80b99f9fe6'
+        (out/'orders.bin').write_bytes(orders)
         (out/'follow.c').write_text(FIXTURE,encoding='utf-8')
         subprocess.run(['cl','/nologo','/std:c11','/MT','/W3','/fp:precise','/I',ROOT/'tools/source-revisions/campaign/src/game','/I',SRC/'gsc_host','/I',SRC,
                         *flags,'follow.c','/link','/incremental:no'],cwd=out,check=True)
@@ -262,7 +319,10 @@ def main():
         actual=(out/'actual.bin').read_bytes()
         assert len(actual)==6144*32
         assert hashlib.sha256(actual).hexdigest()=='6226ab8f8e4ab6692086a63c4097ce3bf8783ff6e1f78bf210666eb6a455a6d0'
-        print('PASS 6144 friendly-chain goals, 345 tie draws, 2048-point branch, live goal ownership, stale and invalid inputs')
+        repeated=(out/'repeat.bin').read_bytes()
+        assert len(repeated)==6144*36
+        assert hashlib.sha256(repeated).hexdigest()=='1614d171a0c41df0539d7fe4b5c4c0c46da7b63622a68c0e7af954bec5ed3215'
+        print('PASS 6144 first and 6144 repeat goals, 1587 tie draws, 2048-point branch, live goal ownership, stale and invalid inputs')
 
 if __name__=='__main__':
     main()
