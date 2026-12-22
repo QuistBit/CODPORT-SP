@@ -23,6 +23,7 @@ typedef struct {
     int inRange;
     float velocity[3];
     float goal[3],goalRadius,personalSpace;
+    int firstSelection;
 } C1AF14Frame;
 typedef struct {
     int classified,nearKind,nearIndex;
@@ -39,7 +40,11 @@ static int C1AF14Validate(const unsigned char *p,const C1AF14Frame *v){
        (unsigned)v->owner>=C1AF14_ROWS || v->members[v->owner].kind!=C1AF14_ACTOR ||
        /* Cover holds default to 3. The next 53500 still sees that
         * category before the newly selected travel pose is published. */
-       ((v->category<1 || v->category>4) && v->category!=7) ||
+       /* A new controller reaches path choice before its first MAIN
+        * sets an animation category. Only that visit may carry zero. */
+       (v->firstSelection?
+           (v->firstSelection!=1||v->category||v->timeout||v->deadline||v->nonzero11d0):
+           ((v->category<1 || v->category>4) && v->category!=7)) ||
        (unsigned)v->nonzero11d0>1u || v->empty778!=1 ||
        (v->nonzero11d0 && v->timeout<=v->now && v->now>INT32_MAX-50) ||
        !C1MMP14_Vec(movement)||!C1MMP14_Vec(v->origin)||v->interval<0 ||

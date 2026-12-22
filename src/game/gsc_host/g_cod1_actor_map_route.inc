@@ -111,6 +111,12 @@ static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_
  if((unsigned)COD1_SENTIENT_CAPACITY!=(unsigned)C1AF14_ROWS||C1PFShort(path,0x380)<=0||
     a->pathGraphReceipt!=a->goalGraphReceipt||!a->pathGraphReceipt)return 0;
  v.now=now;v.owner=l->sentientIndex;v.category=a->defaults.allocation.cell025c;
+ if(!v.category){
+  if(!operation||!operation->firstInit||operation->firstInit!=a->scriptedController.initTask||
+     operation->returned||operation->interrupt||operation->cover||a->mapPath.frame||prior||
+     !ActorMapNewController(a,l,operation->frame.request.binding.bank.program))return 0;
+  v.firstSelection=1;
+ }
  v.deadline=a->defaults.cell0774;v.timeout=a->mapPath.timeout;
  /* Normalize a verified self link for this private scan. Keep the
   * live pair until the stationary scan and gait have both succeeded. */

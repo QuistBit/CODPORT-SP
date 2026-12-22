@@ -109,6 +109,39 @@ static void oncoming(void){
  assert(C1AF14Scan(path,&v,&step)&&!step.opposing&&step.classified==-1);
  printf("PASS oncoming waits=%d other=%d retained deadline, tail, timeout and overflow\n",kept,passed);
 }
+static void firstPath(void){
+ C1AF14Frame v={0},before;
+ C1AF14Stage step,saved;
+ C1AF14Member *r=v.members+1;
+ unsigned char p[C1PF_BYTES]={0};
+ int i;
+ for(i=0;i<C1AF14_ROWS;i++)v.members[i].kind=C1AF14_FREE;
+ v.members[0].kind=C1AF14_ACTOR;v.members[0].team=1;
+ r->kind=C1AF14_ACTOR;r->slot=536;r->team=1;r->hit=2047;r->motionKnown=r->goalKnown=1;r->trBase[0]=315;
+ v.now=37500;v.empty778=1;v.mask=0x2820011;v.interval=96;
+ C1PFSetShort(p,0x380,5);C1PFSetShort(p,0x382,5);C1PFSetShort(p,0x38a,2047);
+ C1PFSetFloat(p,0x398,1);C1PFSetFloat(p,0x3a4,1);C1PFSetFloat(p,0x3b0,.001f);
+ C1PFSetWord(p,0x3b8,16);
+ for(i=0;i<512;i++){
+  v.members[0].slot=i&1?537:535;v.inRange=(i>>3)&1;r->inRange=(i>>4)&1;
+  v.delta[0]=i&32?0.f:4.f;r->delta[0]=i&64?-3.1f:0.f;r->delta[1]=i&128?1.f:0.f;
+  C1PFSetFloat(p,0x3ac,i&256?4.8f:72.f);
+  v.category=4;assert(C1AF14Resolve(p,&v,&saved)&&!saved.classified);
+  v.category=0;step=saved;before=v;
+  assert(!C1AF14Scan(p,&v,&step)&&!memcmp(&step,&saved,sizeof(saved))&&!memcmp(&before,&v,sizeof(v)));
+  v.firstSelection=1;before=v;
+  assert(C1AF14Resolve(p,&v,&step)&&!memcmp(&step,&saved,sizeof(step))&&!memcmp(&before,&v,sizeof(v)));
+  v.firstSelection=0;
+ }
+ v.firstSelection=2;assert(!C1AF14Scan(p,&v,&step));
+ v.firstSelection=1;
+ v.category=1;assert(!C1AF14Scan(p,&v,&step));v.category=0;
+ v.deadline=1;assert(!C1AF14Scan(p,&v,&step));v.deadline=0;
+ v.timeout=1;assert(!C1AF14Scan(p,&v,&step));v.timeout=0;
+ v.nonzero11d0=1;assert(!C1AF14Scan(p,&v,&step));v.nonzero11d0=0;
+ v.empty778=0;assert(!C1AF14Scan(p,&v,&step));
+ puts("PASS 512 first paths before MAIN, category, timer, contact and pair boundaries");
+}
 static void movingActor(void){
  C1AF14Frame v={0},before;
  C1AF14Member *r=v.members+1;
@@ -214,7 +247,7 @@ static void retainedPlayer(void){
  puts("PASS delay and cleared-peer pauses keep the route, pending actor contact excluded");
 }
 int main(void){
- detached();movingActor();retainedPlayer();oncoming();
+ detached();movingActor();retainedPlayer();oncoming();firstPath();
  int n=0;
  for(int i=-5000;i<=5000;i++){
   float y=(float)i/100;
