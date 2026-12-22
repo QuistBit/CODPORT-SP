@@ -263,8 +263,21 @@ int G_Cod1ScriptTag(const GscEntityRef *ref,const GscTreeModel *model,
 
 /* Actual supported spawn(model/origin) constructors397F0/39640 preserve
  * C4=2080/0 under the admitted transform/render-only body. No geometry grant. */
+int G_Cod1RuntimeScriptContents(const GscEntityRef*ref){
+ const ScriptModelThreadOwner*r;
+ if(!ref||!ScriptModelThreadCurrent(ref,ref->generation))return -1;
+ r=scriptModelThreads+ref->slot;
+ if((r->kind!=1&&r->kind!=2)||r->nativeContents!=(r->kind==1?0x2080u:0))return -1;
+ return (int)r->nativeContents;
+}
+/* Callers providing writable storage must prove it before the live body
+ * check. Movement reads the same result by value, including valid zero. */
 int G_Cod1RuntimeScriptMask(const GscEntityRef*ref,unsigned*out){
- ScriptModelThreadOwner*r;
- if(!ref||!out||(G_Cod1EntityStorageProtected(out,sizeof(*out))||ActorOverlap(out,sizeof(*out),scriptModelThreads,sizeof(scriptModelThreads)))||!ScriptModelThreadCurrent(ref,ref->generation))return 0;
- r=scriptModelThreads+ref->slot;if(r->nativeContents!=(r->kind==1?0x2080u:0))return 0;*out=r->nativeContents;return 1;
+ int contents;
+ if(!ref||!out||G_Cod1EntityStorageProtected(out,sizeof(*out))||
+    ActorOverlap(out,sizeof(*out),scriptModelThreads,sizeof(scriptModelThreads)))return 0;
+ contents=G_Cod1RuntimeScriptContents(ref);
+ if(contents<0)return 0;
+ *out=(unsigned)contents;
+ return 1;
 }

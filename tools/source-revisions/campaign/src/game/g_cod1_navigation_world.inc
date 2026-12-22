@@ -6,6 +6,7 @@
 #include "bg_cod1_grenade_terminal.h"
 int G_Cod1TurretNavigationMask(const GscEntityRef*,unsigned*);
 uint64_t G_Cod1LoopFxNavigation(const GscEntityRef*);
+int G_Cod1RuntimeScriptContents(const GscEntityRef*);
 typedef struct {int active,kind;GscEntityRef ref;unsigned flags,nativeContents;union {uint64_t bodyModel,loopOperation;};uint64_t itemSelection,itemSerial;cod1PlayerLifetime_t player;cod1ActorPathView_t actor;entityShared_t shape;entityState_t state;} C1NWRow;
 static struct {uint64_t serial,receipt,epoch;int now,count,busy,cancelled;unsigned mask;C1NWRow rows[MAX_GENTITIES];} cod1NavigationWorld;
 /* Completed original397F0/39640 BSP birth owns C4=2080. Movement/render
@@ -75,6 +76,7 @@ static int Cod1NavigationGrenade(const gentity_t*e,const GscEntityRef*ref){
 }
 static int Cod1NavigationWorldRow(unsigned slot,unsigned mask,C1NWRow*out){
  C1NWRow v;gentity_t*e=g_entities+slot;C1PathEntityRecord*r=cod1PathEntities+slot;unsigned contents;
+ int scriptContents;
  memset(&v,0,sizeof(v));v.active=!!e->inuse;if(!v.active){*out=v;return 1;}
  if(!G_Cod1EntityCapture(e,&v.ref))return 0;
  if(G_Cod1BodyReserveCurrent(&v.ref))v.kind=1;
@@ -139,7 +141,8 @@ static int Cod1NavigationWorldRow(unsigned slot,unsigned mask,C1NWRow*out){
  else if(Cod1NavigationTriggerMask(&v.ref,mask,&contents)){v.kind=C1NW_TRIGGER;v.nativeContents=contents;}
  else if(Cod1NavigationModelMask(&v.ref,mask,&contents)){v.kind=8;v.nativeContents=contents;}
  else if(G_Cod1ScriptBrushNonsolidOwned(&v.ref)){v.kind=11;v.nativeContents=0;}
- else if(G_Cod1RuntimeScriptMask(&v.ref,&contents)){
+ else if((scriptContents=G_Cod1RuntimeScriptContents(&v.ref))>=0){
+  contents=(unsigned)scriptContents;
   if((contents|(unsigned)e->r.contents)&mask)return 0;v.kind=9;v.nativeContents=contents;
  }else{
   if(!G_Cod1PathEntityRead(&v.ref,&v.flags))return 0;

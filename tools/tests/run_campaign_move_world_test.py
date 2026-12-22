@@ -23,11 +23,12 @@ FIXTURE = r"""
 #define SVF_NOCLIENT 1
 
 typedef struct {int linked,bmodel,contents,svFlags;float mins[3],maxs[3];} entityShared_t;
-typedef struct {int number,eType,modelindex;} entityState_t;
+typedef struct {int number,eType,modelindex,cod1TurretTick;} entityState_t;
 typedef struct {struct {int clientNum,pm_type;} ps;struct {int connected;}pers;} gclient_t;
 typedef struct {int inuse,spawnflags,health,cod1DroppedAmmo;entityShared_t r;entityState_t s;float wait,random;
  gclient_t*client;const char *classname,*model,*target;int nextthink;void(*touch)(void),(*use)(void),(*think)(void),(*die)(void);
  int neverFree,aiCharacter,takedamage;void *item,*tagParent;
+ struct {int scriptEventIndex;} scriptStatus;
  int numScriptEvents;void *scriptEvents;} gentity_t;
 typedef struct {unsigned slot,generation,epoch;} GscEntityRef;
 typedef struct {int linked;unsigned contents,flags;} cod1ActorPathView_t;
@@ -154,11 +155,9 @@ static int G_Cod1PathEntityRead(const GscEntityRef*q,unsigned*out){
 #define G_Cod1PlayerLifetimeRead(q,p) 0
 #define G_Cod1PlayerLifetimeSameCompleted(p) 0
 #define Cod1PathEntityTurretCurrent(q) 0
-#define G_Cod1TurretNavigationMask(q,out) 0
 #define Cod1NavigationTriggerMask(q,m,out) 0
 #define Cod1NavigationModelMask(q,m,out) 0
 #define G_Cod1ScriptBrushNonsolidOwned(q) 0
-#define G_Cod1RuntimeScriptMask(q,out) 0
 #define Cod1PathProjectionRecord(q) 0
 #define MAX_GENTITIES 2
 #define ET_GENERAL 0
@@ -173,6 +172,21 @@ static GscTestLoopFxRow gscTestLoops[MAX_GENTITIES];
 static int gscTestLoopBusy,gscTestLoopFreeBusy;
 static int GscTestLoopScene(const GscTestFxScene*r){return r->incarnation==4;}
 #include "loop.inc"
+typedef struct { int kind,born,broken;unsigned nativeContents;GscEntityRef owner; } ScriptModelThreadOwner;
+static ScriptModelThreadOwner scriptModelThreads[2];
+static int runtimeKind;
+static int ScriptModelThreadBody(const GscEntityRef*ref){return runtimeKind;}
+static int ActorOverlap(const void*out,size_t bytes,const void*rows,size_t count){
+ return (uintptr_t)out-(uintptr_t)rows<count;
+}
+typedef struct { int poseTick,modelIndex;unsigned nativeContents; } C1TRecord;
+static C1TRecord turret;
+static int cod1EntityReady=1,cod1TurretBusy,cod1TurretFrameBusyEpoch,cod1TurretAnimatedSkeleton=1;
+static int turretLive,turretChecks;
+static unsigned cod1TurretResourceEpoch=3;
+static C1TRecord*TurretFind(const GscEntityRef*ref){return turretLive&&ref->slot==1&&ref->generation==2?&turret:NULL;}
+static int TurretStoragePrivate(const void*out,size_t n){turretChecks++;return out==&turret.nativeContents;}
+#include "masks.inc"
 #include "row.inc"
 static int passed,rejected;
 static void check(unsigned mask,int expected){
@@ -296,6 +310,48 @@ int main(void){
    }
   }
  }
+ /* Absent turrets do not publish output. A live one still rejects
+  * a private destination and a mismatched pose or actor. */
+ {
+  GscEntityRef ref={1,2,3};
+  C1NWRow a;
+  unsigned contents=0xdeadbeef;
+  ScriptModelThreadOwner*m=scriptModelThreads+1;
+  memset(r,0,sizeof(*r));memset(e,0,sizeof(*e));
+  current=loop=1;level.time=14750;testActorId=0;
+  e->inuse=e->r.linked=1;e->s.modelindex=17;e->s.cod1TurretTick=level.time;
+  e->classname="misc_mg42";e->scriptStatus.scriptEventIndex=-1;
+  turret=(C1TRecord){level.time,17,0x200004};
+  for(i=0;i<4096;i++)assert(!G_Cod1TurretNavigationMask(&ref,&contents));
+  assert(!turretChecks&&contents==0xdeadbeef);
+  turretLive=1;
+  assert(!G_Cod1TurretNavigationMask(&ref,&turret.nativeContents));
+  assert(!G_Cod1TurretNavigationMask(&ref,(unsigned*)e));
+  assert(G_Cod1TurretNavigationMask(&ref,&contents)&&contents==0x200004&&turretChecks==3);
+  assert(Cod1NavigationWorldRow(1,0x2820011u,&a)&&a.kind==12&&a.nativeContents==contents);
+  ++e->s.cod1TurretTick;check(0x2820011u,0);--e->s.cod1TurretTick;
+  testActorId=1;check(0x2820011u,0);testActorId=0;
+  check(4,0);turretLive=0;
+  memset(e,0,sizeof(*e));e->inuse=1;
+  for(i=1;i<=2;i++){
+   *m=(ScriptModelThreadOwner){i,1,0,i==1?0x2080u:0,ref};
+   runtimeKind=i;contents=0xffffffff;
+   assert(G_Cod1RuntimeScriptMask(&ref,&contents)&&contents==m->nativeContents);
+   assert(G_Cod1RuntimeScriptContents(&ref)==(int)contents);
+   assert(Cod1NavigationWorldRow(1,0x2820011u,&a)&&a.kind==9&&a.nativeContents==contents);
+   if(i==1)check(0x2080,0);
+   e->r.contents=1;check(1,0);e->r.contents=0;
+   ++m->owner.generation;check(0x2820011u,0);--m->owner.generation;
+   m->nativeContents^=1;check(0x2820011u,0);m->nativeContents^=1;
+   runtimeKind=0;
+   assert(!G_Cod1RuntimeScriptMask(&ref,&m->nativeContents)&&!m->broken);
+   assert(!G_Cod1RuntimeScriptMask(&ref,(unsigned*)e)&&!m->broken);
+   assert(G_Cod1RuntimeScriptContents(&ref)<0&&m->broken);
+   runtimeKind=i;check(0x2820011u,0);
+  }
+  loop=0;memset(m,0,sizeof(*m));
+  printf("PASS 4096 turret misses, live and stale masks, script origin and model storage\n");
+ }
  assert(fields==128);
  spawnerFields();assert(fields==128+257);
  printf("PASS world rows=%d refused=%d flags=%d\n",passed,rejected,fields);
@@ -326,6 +382,12 @@ def main():
         loop = fx[fx.index("static const char gscTestLoopClass"):fx.index("static int GscTestLoopScene(")]
         loop += fx[fx.index("uint64_t G_Cod1LoopFxNavigation("):fx.index("static int GscTestLoopResource(")]
         (path / "loop.inc").write_text(loop, encoding="utf-8")
+        runtime = (GAME / "gsc_host/g_cod1_script_model_thread.inc").read_text(encoding="utf-8")
+        i = runtime.index("static int ScriptModelThreadCurrent(")
+        masks = runtime[i:runtime.index("\n}", i) + 2] + "\n"
+        masks += runtime[runtime.index("int G_Cod1RuntimeScriptContents("):]
+        masks += (ROOT / "src/game/gsc_host/g_cod1_turret_navigation_mask.inc").read_text(encoding="utf-8")
+        (path / "masks.inc").write_text(masks, encoding="utf-8")
         (path / "row.inc").write_text(row, encoding="utf-8")
         (path / "fields.inc").write_text(fields, encoding="utf-8")
         (path / "channels.inc").write_text(body, encoding="utf-8")
