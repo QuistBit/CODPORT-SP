@@ -13,6 +13,52 @@ static int GscVehicleBrushCurrent(GscVehicleMethodLease *l,const GscEntityRef *b
            !memcmp(g_entities+brush->slot,before,sizeof(*before));
 }
 
+/* 43A40 issues an activation on every actual contact. 43980 only
+ * schedules a wait when there is no timer already pending. Recheck
+ * both allocations after the queue callback and the optional RNG draw. */
+static int GscMultipleCurrent(const GscEntityRef*trigger,const GscEntityRef*source,
+                              const gentity_t*before,int(*current)(void*),void*ctx){
+    GscEntityRef live;
+    return source->slot<(unsigned)level.num_entities&&source->slot<MAX_GENTITIES&&
+        current(ctx)==1&&G_Cod1PathTriggerMultipleCurrent(trigger)&&
+        !memcmp(before,g_entities+trigger->slot,sizeof(*before))&&
+        G_Cod1EntityCapture(g_entities+source->slot,&live)&&!memcmp(source,&live,sizeof(live));
+}
+static int GscMultipleActivate(const GscEntityRef*brush,const GscEntityRef*actor,
+                               const gentity_t*before,int(*current)(void*),void*ctx,int fromVm){
+    GscEntityRef trigger=*brush,source=*actor;
+    gentity_t*e;
+    int64_t due=(int64_t)level.time+100;
+    if(trigger.slot>=MAX_GENTITIES||trigger.slot>=(unsigned)level.num_entities)return 0;
+    e=g_entities+trigger.slot;
+    if(trigger.slot==source.slot||!GscMapTriggerSelected()||!gscTestSession||!gscTestId||
+       (e->think&&e->think!=multi_wait)||(e->nextthink&&e->think!=multi_wait)||
+       (e->wait>0&&!e->nextthink&&!G_Cod1RngOwnerReady())||
+       !GscMultipleCurrent(brush,actor,before,current,ctx)||
+       !GscMapTriggerOffer(&trigger,&source,fromVm)||
+       memcmp(&trigger,brush,sizeof(trigger))||memcmp(&source,actor,sizeof(source))||
+       !GscMultipleCurrent(brush,actor,before,current,ctx))return 0;
+    if(!e->nextthink){
+        if(e->wait>0){
+            uint32_t draw;
+            double delay;
+            if(!G_Cod1RngDraw15(&draw)||!GscMultipleCurrent(brush,actor,before,current,ctx))return 0;
+            delay=(e->wait+(((double)draw/16384.0)-1.0)*e->random)*1000.0;
+            if(!(delay>=INT_MIN&&delay<=INT_MAX))return 0;
+            due=(int64_t)level.time+(int)delay;
+        }
+        if(due<INT_MIN||due>INT_MAX)return 0;
+        e->nextthink=(int)due;
+        e->think=e->wait>0?multi_wait:G_FreeEntity;
+        if(e->wait<=0)e->touch=NULL;
+    }
+    e->activator=g_entities+source.slot;
+    return 1;
+}
+static int GscVehicleTouchOwner(void*ctx){
+    return GscVehicleMethodCurrent((GscVehicleMethodLease*)ctx);
+}
+
 static int GscVehicleTouchMultiple(GscVehicleMethodLease *l,const GscEntityRef *brush,
                                     const gentity_t *before) {
     GscEntityRef trigger=*brush,vehicle=l->q.owner;
@@ -20,8 +66,6 @@ static int GscVehicleTouchMultiple(GscVehicleMethodLease *l,const GscEntityRef *
     GscEventValue payload={0};
     char error[GSC_SESSION_ERROR_CAP]={0};
     int side,wake[2]={-1,-1};
-    int64_t due=(int64_t)level.time+100;
-
     if(!GscVehicleBrushCurrent(l,brush,before) || trigger.slot==vehicle.slot ||
        !GscMapTriggerSelected() || !gscTestSession || !gscTestId ||
        (e->think && e->think!=multi_wait) || (e->nextthink && e->think!=multi_wait) ||
@@ -40,24 +84,8 @@ static int GscVehicleTouchMultiple(GscVehicleMethodLease *l,const GscEntityRef *
             return 0;
         }
     }
-    if(!GscMapTriggerOffer(&trigger,&vehicle,0) || !GscVehicleBrushCurrent(l,brush,before) ||
-       !GscVehicleRef(&vehicle,&l->q.owner) || !GscVehicleRef(&trigger,brush))return 0;
-
-    if(!e->nextthink) {
-        if(e->wait>0) {
-            uint32_t draw;
-            double delay;
-            if(!G_Cod1RngDraw15(&draw) || !GscVehicleBrushCurrent(l,brush,before))return 0;
-            delay=(e->wait+(((double)draw/16384.0)-1.0)*e->random)*1000.0;
-            if(!(delay>=INT_MIN && delay<=INT_MAX))return 0;
-            due=(int64_t)level.time+(int)delay;
-        }
-        if(due<INT_MIN || due>INT_MAX)return 0;
-        e->nextthink=(int)due;
-        e->think=e->wait>0 ? multi_wait : G_FreeEntity;
-        if(e->wait<=0)e->touch=NULL;
-    }
-    e->activator=g_entities+vehicle.slot;
+    if(!GscMultipleActivate(brush,&l->q.owner,before,GscVehicleTouchOwner,l,0)||
+       !GscVehicleRef(&vehicle,&l->q.owner)||!GscVehicleRef(&trigger,brush))return 0;
     if(g_debugMove.integer>1)
         G_Printf("[vehicle touch] owner=%u trigger=%u tick=%d touch=%d/%d due=%d\n",
                  vehicle.slot,trigger.slot,level.time,wake[0],wake[1],e->nextthink);

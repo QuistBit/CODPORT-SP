@@ -14,6 +14,27 @@ static int Cod1ContactDamage(const C1NWRow*v){
     !memcmp(&v->state,&e->s,sizeof(e->s))&&!memcmp(&v->shape,&e->r,sizeof(e->r))&&
     !e->r.currentAngles[0]&&!e->r.currentAngles[2]&&isfinite(e->r.currentAngles[1]);
 }
+/* The team mask is independent of the player callback. Flag 8 removes
+ * that callback but does not remove a team from the native contents. */
+extern void multi_wait(gentity_t*);
+extern int G_Cod1MapActorTriggerOffer(const GscEntityRef*,uint64_t,int,
+ const GscEntityRef*,int(*)(void*),void*);
+static int Cod1ContactBrush(const C1NWRow*v){
+ const gentity_t*e;
+ if(!v||v->kind!=22)return Cod1ContactDamage(v);
+ if(v->state.modelindex<=0||!v->shape.linked||!v->shape.bmodel||
+    !(v->nativeContents&0x1c0000u)||v->nativeContents!=(unsigned)v->shape.contents||
+    !G_Cod1PathTriggerMultipleCurrent(&v->ref))return 0;
+ e=g_entities+v->ref.slot;
+ return !e->client&&!e->use&&e->classname&&!strcmp(e->classname,"trigger_multiple")&&
+   v->nativeContents==G_Cod1TriggerMultipleContents(e->spawnflags)&&
+   isfinite(e->wait)&&isfinite(e->random)&&
+   ((!e->think&&!e->nextthink)||(e->think==multi_wait&&e->wait>0)||
+    (e->think==G_FreeEntity&&!e->touch&&e->wait<=0&&e->nextthink>0))&&
+   !memcmp(&v->state,&e->s,sizeof(e->s))&&!memcmp(&v->shape,&e->r,sizeof(e->r))&&
+   !e->r.currentAngles[0]&&!e->r.currentAngles[2]&&isfinite(e->r.currentAngles[1]);
+}
+enum { C1CW_TOUCH=1, C1CW_ACTIVATE, C1CW_CLAIMED };
 typedef struct {
  C1CWWorld*w;
  const C1NWRow*row;
@@ -30,28 +51,44 @@ static int Cod1ContactCurrent(void*ctx){
  if(c->checking){w->cancelled=1;return 0;}
  c->checking=1;
  ok=c->current(c->ctx)==1&&Cod1ContactSweep(w,0)&&
-    !memcmp(&c->brush,&c->row->ref,sizeof(c->brush))&&Cod1ContactDamage(c->row);
+    !memcmp(&c->brush,&c->row->ref,sizeof(c->brush))&&Cod1ContactBrush(c->row);
  c->checking=0;
  return ok;
 }
 /* Confirm the offer against the only active, positively tested pair.
  * Session obtained this predicate with the UPDATE claim, independently
  * of the brush, callback and context supplied at delivery. */
-int G_Cod1MapTouchOwned(const GscEntityRef*actor,uint64_t serial,int now,
+static int Cod1ContactOwned(const GscEntityRef*actor,uint64_t serial,int now,
                          const GscEntityRef*brush,int(*world)(void*),void*contact){
  const C1CWWorld*w=&cod1ContactWorld;
  const C1CWContact*c=w->pending;
  return c&&contact==c&&world==Cod1ContactCurrent&&brush==&c->brush&&
     c->delivering&&!c->checking&&c->w==w&&actor&&now==w->now&&
     serial==w->lease.serial&&!memcmp(actor,&w->lease.entity,sizeof(*actor))&&
-    Cod1ContactWorldSame(w)&&!memcmp(brush,&c->row->ref,sizeof(*brush))&&Cod1ContactDamage(c->row);
+    Cod1ContactWorldSame(w)&&!memcmp(brush,&c->row->ref,sizeof(*brush))&&Cod1ContactBrush(c->row);
+}
+int G_Cod1MapTouchOwned(const GscEntityRef*actor,uint64_t serial,int now,
+                         const GscEntityRef*brush,int(*world)(void*),void*contact){
+ const C1CWContact*c=cod1ContactWorld.pending;
+ return c&&c->delivering==C1CW_TOUCH&&Cod1ContactOwned(actor,serial,now,brush,world,contact);
+}
+/* A positive capsule test authorizes one trigger only after the two
+ * touch notifications completed. Neither a brush reference alone nor
+ * the callback during the first delivery can enqueue the trigger. */
+int G_Cod1MapActorTriggerClaim(const GscEntityRef*actor,uint64_t serial,int now,
+ const GscEntityRef*brush,int(*world)(void*),void*contact){
+ C1CWContact*c=cod1ContactWorld.pending;
+ if(!c||contact!=c||c->delivering!=C1CW_ACTIVATE||c->row->kind!=22||
+    !Cod1ContactOwned(actor,serial,now,brush,world,contact))return 0;
+ c->delivering=C1CW_CLAIMED;
+ return 1;
 }
 static int Cod1ContactCapsule(C1CWWorld*w,const C1NWRow*v,int(*current)(void*),void*ctx){
  const gentity_t*e=g_entities+w->lease.entity.slot;
  C1CWContact c={w,v,v->ref,current,ctx,0,0};
  vec3_t lo,hi,expectedLo,expectedHi;
  int i,solid,ok=0;
- if(!Cod1ContactDamage(v)||w->pending||
+ if(!Cod1ContactBrush(v)||w->pending||
     !e->r.linked||e->r.bmodel||e->client||v->ref.slot==w->lease.entity.slot)return 0;
  for(i=0;i<3;i++){
   lo[i]=expectedLo[i]=e->r.currentOrigin[i]+e->r.mins[i];
@@ -73,7 +110,7 @@ static int Cod1ContactBrushesCurrent(const C1CWWorld*w){
  int i;
  for(i=0;i<w->used;i++){
   const C1NWRow*v=w->rows+i;
-  if(v->kind==25&&(v->nativeContents&w->teamMask)&&!Cod1ContactDamage(v))return 0;
+  if((v->kind==25||v->kind==22)&&(v->nativeContents&w->teamMask)&&!Cod1ContactBrush(v))return 0;
  }
  return 1;
 }
@@ -86,7 +123,11 @@ static int Cod1ContactBrushes(C1CWWorld*w,int(*current)(void*),void*ctx,C1CWNoti
  if(!notify||w->pending)return 0;
  for(i=0;i<w->used;i++){
   const C1NWRow*v=w->rows+i;
-  if(v->kind!=25||!(v->nativeContents&w->teamMask))continue;
+  if((v->kind!=25&&v->kind!=22)||!(v->nativeContents&w->teamMask))continue;
+  if(v->kind==22){
+   if(!Cod1ContactBrush(v))return 0;
+   if(g_entities[v->ref.slot].think==G_FreeEntity)continue;
+  }
   ++count;solid=Cod1ContactCapsule(w,v,current,ctx);
   if(!solid)return 0;
   if(solid==2){
@@ -101,10 +142,19 @@ static int Cod1ContactBrushes(C1CWWorld*w,int(*current)(void*),void*ctx,C1CWNoti
  {
   C1CWContact c={w,hit,hit->ref,current,ctx,0,0};
   int ok;
-  w->pending=&c;c.delivering=1;
+  gentity_t before;
+  if(hit->kind==22)before=g_entities[hit->ref.slot];
+  w->pending=&c;c.delivering=C1CW_TOUCH;
   ok=notify(ctx,&c.brush,Cod1ContactCurrent,&c);
   c.delivering=0;
   if(ok!=1||!Cod1ContactCurrent(&c))ok=0;
+  if(ok&&hit->kind==22){
+   c.delivering=C1CW_ACTIVATE;
+   ok=!memcmp(&before,g_entities+hit->ref.slot,sizeof(before))&&
+      G_Cod1MapActorTriggerOffer(&w->lease.entity,w->lease.serial,w->now,
+        &c.brush,Cod1ContactCurrent,&c)==1&&c.delivering==C1CW_CLAIMED&&Cod1ContactCurrent(&c);
+   c.delivering=0;
+  }
   w->pending=NULL;
   return ok?2:0;
  }

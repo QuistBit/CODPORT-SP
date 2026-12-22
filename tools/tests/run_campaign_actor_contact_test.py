@@ -33,7 +33,7 @@ static cod1ActorRecord_t cod1Actors[1];
 static C1GARecord cod1GenericActors[1];
 static cod1ActorLease_t actor,player;
 static cod1SpatialActorKey_t key;
-static int fault;
+static int fault,pending,pendingReads,deathReads;
 static int ActorRefEqual(const GscEntityRef*x,const GscEntityRef*y){return !memcmp(x,y,sizeof(*x));}
 static int ActorContactCurrent(unsigned hit,const C1ContactOwner*c){
  return !hit&&fault!=1&&ActorRefEqual(&c->ref,&player.entity);
@@ -49,7 +49,15 @@ static int G_Cod1PlayerLifetimeOwnsSentient(const GscEntityRef*r,uint64_t serial
  return fault!=7&&ActorRefEqual(r,&player.entity)&&serial==player.serial;
 }
 static int ActorMapDeathPoseLease(const GscEntityRef*r,cod1ActorLease_t*l){
- *l=actor;if(fault==8)++l->serial;return fault!=9;
+ ++deathReads;
+ *l=actor;if(fault==8)++l->serial;return fault!=9&&ActorRefEqual(r,&actor.entity);
+}
+static int ActorMapPendingTagLease(const GscEntityRef*r,cod1ActorLease_t*l){
+ ++pendingReads;
+ *l=actor;
+ if(fault==13)++l->serial;
+ if(fault==14)++l->entity.generation;
+ return pending&&fault!=15&&ActorRefEqual(r,&actor.entity);
 }
 static int G_Cod1ActorShotActive(void){return fault!=10;}
 static int G_Cod1DamageTableCurrent(uint64_t e){return e==actor.entity.epoch&&fault!=11;}
@@ -111,6 +119,19 @@ int main(void){
  g->lease.entity.generation++;assert(!SHOT());g->lease=actor;
  a->modelBusy=1;assert(!SHOT());a->modelBusy=0;
  assert(SHOT()==a);
+ /* Multiple hits before the next update must use the outgoing pose.
+  * Once SET 6 takes effect the pending pose cannot replace a stale death pose. */
+ pendingReads=deathReads=0;pending=1;
+ a->turretMount.currentStack[0]=2;
+ assert(SHOT()==a&&pendingReads==1&&!deathReads);
+ assert(ActorShotOwner(&player,&actor,NULL,4,600)==a&&pendingReads==2&&!deathReads);
+ for(fault=13;fault<=15;fault++)assert(!SHOT()&&!deathReads);
+ pending=0;fault=0;assert(!SHOT()&&!deathReads);
+ pending=1;pendingReads=0;
+ a->turretMount.currentStack[0]=6;
+ fault=9;assert(!SHOT()&&!pendingReads&&deathReads==1);
+ fault=0;assert(SHOT()==a&&!pendingReads&&deathReads==2);
+ puts("PASS pending combat and selected death poses, reported hit and blast, stale serial and generation");
  puts("PASS 2048 plane slots and 2211 actor health/state pairs, stale poses and owner changes");
  return 0;
 }

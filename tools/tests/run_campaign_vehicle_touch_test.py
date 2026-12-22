@@ -40,7 +40,7 @@ static struct {int integer;} g_debugMove;
 static unsigned gen[MAX_GENTITIES];
 static int session,*gscTestSession=&session;
 static uint64_t gscTestId=81;
-static int linked,active,map,match,count,fail,changes,steps,randomReady,draws;
+static int linked,active,map,match,count,fail,changes,steps,randomReady,draws,actorMode,claim;
 static int emitted[20],receiver[20],source[20],contacts,dead;
 static uint32_t randomValue;
 static void G_Printf(const char*fmt,...){(void)fmt;}
@@ -88,7 +88,14 @@ static int gsc_session_notify_entity_with_payload(int*s,uint64_t id,const GscEnt
  return issue(r,&v->entity,1);
 }
 static int GscMapTriggerOffer(const GscEntityRef*r,const GscEntityRef*a,int fromVm){
- assert(!fromVm);return issue(r,a,2);
+ assert(fromVm==actorMode);return issue(r,a,2);
+}
+static int world(void*ctx){return ctx==&active&&active&&gen[2]==1;}
+int G_Cod1MapActorTriggerClaim(const GscEntityRef*a,uint64_t serial,int now,
+ const GscEntityRef*b,int(*current)(void*),void*ctx){
+ if(!actorMode||claim||a->slot!=2||b->slot!=4||serial!=71||now!=level.time||
+    current!=world||!current(ctx))return 0;
+ claim=1;return 1;
 }
 @BRIDGE@
 static GscVehicleMethodLease l={.q.owner={2,1,91}};
@@ -98,6 +105,7 @@ static gentity_t*reset(void){
  memset(g_entities,0,sizeof(g_entities));memset(gen,0,sizeof(gen));gen[2]=gen[4]=1;
  level.time=10100;level.num_entities=5;
  l.row=&row;map=active=linked=count=match=randomReady=1;
+ g_entities[2].inuse=1;claim=0;
  randomValue=16384;dead=steps=contacts=changes=draws=fail=0;
  e->wait=.5f;e->random=.125f;e->inuse=1;e->spawnflags=24;e->r.contents=8;e->classname="trigger_multiple";
  return e;
@@ -152,6 +160,49 @@ int main(void){
   e=reset();fail=i;assert(!GscVehicleTouches(&l)&&!e->nextthink&&!e->activator);
   assert(steps==(i==5?1:i==6?3:i));
  }
+ actorMode=1;
+ for(i=1;i<=4;i*=2)for(int mask=0;mask<=24;mask+=8){
+  GscEntityRef sourceRef={2,1,91},brushRef={4,1,91};
+  e=reset();e->spawnflags=mask|i;
+  assert(G_Cod1MapActorTriggerOffer(&sourceRef,71,level.time,&brushRef,world,&active));
+  assert(claim&&steps==1&&emitted[0]==2&&receiver[0]==4&&source[0]==2&&draws==1);
+  assert(e->activator==g_entities+2&&e->think==multi_wait&&e->nextthink==10600);
+  assert(!G_Cod1MapActorTriggerOffer(&sourceRef,71,level.time,&brushRef,world,&active));
+  claim=0;level.time+=50;
+  assert(G_Cod1MapActorTriggerOffer(&sourceRef,71,level.time,&brushRef,world,&active));
+  assert(steps==2&&draws==1&&e->nextthink==10600);
+  level.time=10600;run_due(e);assert(!e->nextthink);
+  e=reset();e->spawnflags=mask|i;e->wait=-1;
+  if(!(mask&8))e->touch=player;
+  assert(G_Cod1MapActorTriggerOffer(&sourceRef,71,level.time,&brushRef,world,&active));
+  assert(steps==1&&draws==0&&!e->touch&&e->think==G_FreeEntity&&e->nextthink==10200);
+  level.time+=100;run_due(e);assert(dead==1&&!e->inuse);
+ }
+ {
+  GscEntityRef a={2,1,91},b={4,1,91};
+  for(i=0;i<11;i++){
+   e=reset();e->spawnflags=10;
+   if(i==0)map=0;
+   if(i==1)active=0;
+   if(i==2)linked=0;
+   if(i==3)gen[2]++;
+   if(i==4)gen[4]++;
+   if(i==5)randomReady=0;
+   if(i==6)e->spawnflags=8;
+   if(i==7)e->classname="trigger_damage";
+   if(i==8)fail=1;
+   if(i==9)changes=7;
+   if(i==10)level.time=INT_MAX-40;
+   assert(!G_Cod1MapActorTriggerOffer(&a,71,level.time,&b,world,&active));
+   assert(steps==(i>=8)&&draws==(i>=9)&&!e->activator&&!e->nextthink);
+  }
+  e=reset();e->spawnflags=10;
+  assert(!G_Cod1MapActorTriggerOffer(&a,71,level.time+1,&b,world,&active)&&!claim);
+  assert(!G_Cod1MapActorTriggerOffer(&a,72,level.time,&b,world,&active)&&!claim);
+  assert(!G_Cod1MapActorTriggerOffer(&a,71,level.time,&b,NULL,&active)&&!claim);
+  assert(!steps&&!draws&&!e->activator);
+ }
+ puts("PASS actor queue, repeated activation with pending wait, consumed claim and one-shot timer");
  puts("PASS paired touches, activator, repeated queue, 16 vehicle channels, integer delay, one-shot, stale contact and timer rejection");
  return 0;
 }
@@ -164,8 +215,12 @@ def main():
     args = parser.parse_args()
     frame = (GAME / "gsc_host/g_cod1_vehicle_frame.inc").read_text(encoding="utf-8")
     main = (GAME / "g_main.c").read_text(encoding="utf-8")
-    tick = main[main.index("    /* A vehicle enters the multiple"):main.index("    if (ent->think==G_Cod1NativeDamageTriggerThink)")]
+    tick = main[main.index("    /* An actor or vehicle enters the multiple"):main.index("    if (ent->think==G_Cod1NativeDamageTriggerThink)")]
+    host = (GAME / "gsc_host/g_cod1_gsc_test.c").read_text(encoding="utf-8")
+    a = host.index("extern int G_Cod1MapActorTriggerClaim(")
+    b = host.index("\n}", a) + 2
     code = CHECK.replace("@BRIDGE@", frame[frame.index("/* 11E10"):frame.index("static int GscVehicleRootZero")] +
+                         host[a:b] +
                          "\n#define G_Cod1MapEntities() 1\nstatic void run_due(gentity_t *ent){\n" + tick + "}\n")
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)

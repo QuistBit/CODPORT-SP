@@ -2736,6 +2736,25 @@ int G_Cod1GscTestPreparePlacedResources(void){
   GscLoadPlacedBanks()&&GscTestEarlyCurrent()&&level.spawning&&!level.restarted;
 }
 #include "g_cod1_native_thread_frame.inc"
+/* This is the contact host's single-use offer after the two touch
+ * events. A running VM can append to the ordinary queue but cannot
+ * recurse into Session notification if the queue is full. */
+extern int G_Cod1MapActorTriggerClaim(const GscEntityRef*,uint64_t,int,
+ const GscEntityRef*,int(*)(void*),void*);
+int G_Cod1MapActorTriggerOffer(const GscEntityRef*actor,uint64_t serial,int now,
+ const GscEntityRef*brush,int(*world)(void*),void*contact){
+    gentity_t before;
+    if(!world||!serial||now!=level.time||!GscMapTriggerSelected()||
+       !G_Cod1MapActorTriggerClaim(actor,serial,now,brush,world,contact)||
+       !G_Cod1PathTriggerMultipleCurrent(brush))return 0;
+    before=g_entities[brush->slot];
+    if(!before.classname||strcmp(before.classname,"trigger_multiple")||!(before.spawnflags&7)||
+       !GscMultipleActivate(brush,actor,&before,world,contact,1))return 0;
+    if(g_debugMove.integer>1)
+        G_Printf("[actor trigger] owner=%u trigger=%u tick=%d due=%d\n",
+                 actor->slot,brush->slot,now,g_entities[brush->slot].nextthink);
+    return world(contact)==1&&G_Cod1PathTriggerMultipleCurrent(brush);
+}
 static int GscTestFrameSelectionRetired(void){
     if(!GscCampaignNativeLive47())return 1;
     return (gscSoundStreamedSelected&&G_Cod1GscFeature47(C1CP47_F_VOICE)!=1)||(gscTestFinaleSelected&&G_Cod1GscFeature47(C1CP47_F_FINALE)!=1)||(gscTestCarbine.opening&&G_Cod1GscFeature47(C1CP47_F_OPENING)!=1)||(gscSoundNotifySelected&&G_Cod1GscFeature47(C1CP47_F_SOUND_NOTIFY)!=1)||(gscTestCarbine.selected && G_Cod1GscFeature47(C1CP47_F_CARBINE)!=1) || (gscTestDeleteTransactionsSelected && G_Cod1GscFeature47(C1CP47_F_DELETE)!=1) ||
