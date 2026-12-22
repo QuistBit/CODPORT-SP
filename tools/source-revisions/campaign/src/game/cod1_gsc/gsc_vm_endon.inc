@@ -15,48 +15,71 @@ int gsc_runtime_select_endon(GscRuntime *r) {
        !r->results_enabled||r->entity_prepare_busy||r->entity_certificate_busy)return 0;
     r->endon_enabled=1;return 1;
 }
-/* Object numbers are unique and never reused within a runtime. Validation of
- * the runtime token precedes registration or delivery in run_payload_event. */
-static int event_scope_for(const GscEntityRef *owner,uint32_t object) {
-    return owner ? EVENT_ENTITY : (object ? EVENT_STRUCT : EVENT_LEVEL);
+/* Class 3 event sources are values, never synthetic entity slots or
+ * structure numbers. The receiver is copied before invoking any host. */
+typedef struct {
+    int scope;
+    uint32_t object;
+    union {GscEntityRef entity;GscVehicleNodeRef vehicle;};
+} VmEventSource;
+static VmEventSource event_source(const GscEntityRef *owner,uint32_t object) {
+    VmEventSource source={0};
+    source.scope=owner ? EVENT_ENTITY : (object ? EVENT_STRUCT : EVENT_LEVEL);
+    source.object=object;
+    if(owner)source.entity=*owner;
+    return source;
 }
-static int endon_register(GscRuntime *r,Task *task,const GscEntityRef *owner,
-                          const char *event,int line,uint32_t object) {
+static void event_store_waiter(Task *task,const VmEventSource *source) {
+    task->event_scope=source->scope;
+    task->event_struct_id=source->object;
+    if(source->scope==EVENT_VEHICLE_NODE)task->event_vehicle=source->vehicle;
+    else if(source->scope==EVENT_ENTITY)task->event_owner=source->entity;
+    else memset(&task->event_owner,0,sizeof(task->event_owner));
+}
+static int event_subscription_matches(const EndonSubscription *s,const VmEventSource *source,const char *event) {
+    return s->scope==source->scope&&s->struct_id==source->object&&!strcmp(s->event,event)&&
+        (source->scope!=EVENT_ENTITY||entity_ref_equal(&s->owner,&source->entity))&&
+        (source->scope!=EVENT_VEHICLE_NODE||vehicle_node_ref_equal(&s->vehicle,&source->vehicle));
+}
+static int endon_register_source(GscRuntime *r,Task *task,const VmEventSource *source,
+                                 const char *event,int line) {
     int n;EndonSubscription *s;
     if(!r->endon_enabled||!task||task!=r->executing_task||task->status!=TASK_READY||
        !event||!event[0]||strlen(event)>=128)return rfail(r,line,"endon capability unavailable or invalid subscription");
-    for(n=0;n<task->endon_count;n++) {
-        s=&task->endon[n];
-        if(s->scope==event_scope_for(owner,object)&&s->struct_id==object&&!strcmp(s->event,event)&&
-           (!owner||entity_ref_equal(&s->owner,owner)))return 1;
-    }
+    for(n=0;n<task->endon_count;n++)
+        if(event_subscription_matches(task->endon+n,source,event))return 1;
     if(task->endon_count>=GSC_ENDON_CAPACITY)return rfail(r,line,"endon subscription capacity exceeded");
     s=&task->endon[task->endon_count++];memset(s,0,sizeof(*s));
-    s->scope=event_scope_for(owner,object);s->struct_id=object;if(owner)s->owner=*owner;
+    s->scope=source->scope;s->struct_id=source->object;
+    if(source->scope==EVENT_VEHICLE_NODE)s->vehicle=source->vehicle;
+    else if(source->scope==EVENT_ENTITY)s->owner=source->entity;
     str_copy(s->event,sizeof(s->event),event);return 1;
 }
+static int endon_register(GscRuntime *r,Task *task,const GscEntityRef *owner,
+                          const char *event,int line,uint32_t object) {
+    VmEventSource source=event_source(owner,object);
+    return endon_register_source(r,task,&source,event,line);
+}
 static int endon_position(const GscRuntime *r,const Task *task,
-                         const GscEntityRef *owner,const char *event,uint32_t object) {
+                          const VmEventSource *source,const char *event) {
     int k;if(!r->endon_enabled||task->status==TASK_DEAD)return -1;
-    for(k=0;k<task->endon_count;k++) {
-        const EndonSubscription *s=&task->endon[k];
-        if(s->scope==event_scope_for(owner,object)&&s->struct_id==object&&!strcmp(s->event,event)&&
-           (!owner||entity_ref_equal(&s->owner,owner)))return k;
-    }
+    for(k=0;k<task->endon_count;k++)
+        if(event_subscription_matches(task->endon+k,source,event))return k;
     return -1;
 }
 static int endon_matches_owner(const GscRuntime *r,const Task *task,
                          const GscEntityRef *owner,const char *event,uint32_t object) {
-    return endon_position(r,task,owner,event,object)>=0;
+    VmEventSource source=event_source(owner,object);
+    return endon_position(r,task,&source,event)>=0;
 }
 static int endon_matches(const GscRuntime *r,const Task *task,const GscEntityRef *owner,const char *event) {
     return endon_matches_owner(r,task,owner,event,0);
 }
-static void endon_cancel_owner(GscRuntime *r,const GscEntityRef *owner,const char *event,uint32_t object) {
+static void endon_cancel_source(GscRuntime *r,const VmEventSource *source,const char *event) {
     int n;if(!r->endon_enabled)return;
     for(n=0;n<r->task_count;n++) {
         Task *task=task_at(r,n);
-        int pos=endon_position(r,task,owner,event,object);
+        int pos=endon_position(r,task,source,event);
         if(pos>=0) {
             /* The live interpreter has no archived continuation to kill.
              * Keep the frame and unrelated subscriptions. Queued READY
@@ -69,7 +92,8 @@ static void endon_cancel_owner(GscRuntime *r,const GscEntityRef *owner,const cha
                 memset(task->endon+task->endon_count,0,sizeof(task->endon[0]));
                 continue;
             }
-            native_turret_endon_cancelled(r,task,owner,event,object);
+            if(source->scope==EVENT_ENTITY)
+                native_turret_endon_cancelled(r,task,&source->entity,event,0);
             r54_dirty_mark_task(r,task);
             task->status=TASK_DEAD;task_retire_frames(task);task->context_retired=1;
             clear_wait_owner(task);task->blast_wait_serial=0;
@@ -81,7 +105,8 @@ static void endon_cancel_owner(GscRuntime *r,const GscEntityRef *owner,const cha
     }
 }
 static void endon_cancel(GscRuntime *r,const GscEntityRef *owner,const char *event) {
-    endon_cancel_owner(r,owner,event,0);
+    VmEventSource source=event_source(owner,0);
+    endon_cancel_source(r,&source,event);
 }
 static void endon_collect_retired(GscRuntime *r) {
     int n;

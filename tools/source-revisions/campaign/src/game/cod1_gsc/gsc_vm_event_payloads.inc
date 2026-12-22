@@ -18,7 +18,7 @@ static int payload_value_valid(const GscRuntime *r,const Value *v) {
 }
 #include "gsc_vm_waittillmatch.inc"
 static int payload_register(GscRuntime *r,Task *task,Frame *frame,
-    const GscEntityRef *owner,const char *event,const int *args,int argc,int line,uint32_t object) {
+    const VmEventSource *source,const char *event,const int *args,int argc,int line) {
     int slots[GSC_EVENT_PAYLOAD_CAPACITY],n,k,unique=0,base=frame->local_count;
     char names[GSC_EVENT_PAYLOAD_CAPACITY][64];
     if(argc<1||argc>MAX_PARAMS)return rfail(r,line,"invalid payload wait arity");
@@ -50,21 +50,21 @@ static int payload_register(GscRuntime *r,Task *task,Frame *frame,
     task->event_match_active=task->event_filter_count=0;
     memset(task->event_filters,0,sizeof(task->event_filters));
     for(k=0;k<argc-1;k++)task->event_slots[k]=slots[k];
-    task->event_scope=event_scope_for(owner,object);
-    task->event_struct_id=object;
-    if(owner)task->event_owner=*owner;
-    else memset(&task->event_owner,0,sizeof(task->event_owner));
+    event_store_waiter(task,source);
     if(r->blast_enabled||r->r237_frame_buckets_enabled)task->blast_wait_serial=r->next_blast_wait_serial++;
     str_copy(task->event,sizeof(task->event),event);task->status=TASK_EVENT;if(r->precache_string_enabled)precache_string_wait_boundary(r,task);
     return 1;
 }
-static int payload_matches_owner(const Task *task,const GscEntityRef *owner,const char *event,uint32_t object) {
-    return task->status==TASK_EVENT && task->event_scope==event_scope_for(owner,object) &&
-        (!object || task->event_struct_id==object) && (!owner || entity_ref_equal(&task->event_owner,owner)) &&
+static int payload_matches_source(const Task *task,const VmEventSource *source,const char *event) {
+    return task->status==TASK_EVENT && task->event_scope==source->scope &&
+        (source->scope!=EVENT_STRUCT || task->event_struct_id==source->object) &&
+        (source->scope!=EVENT_ENTITY || entity_ref_equal(&task->event_owner,&source->entity)) &&
+        (source->scope!=EVENT_VEHICLE_NODE || vehicle_node_ref_equal(&task->event_vehicle,&source->vehicle)) &&
         !strcmp(task->event,event);
 }
 static int payload_matches(const Task *task,const GscEntityRef *owner,const char *event) {
-    return payload_matches_owner(task,owner,event,0);
+    VmEventSource source=event_source(owner,0);
+    return payload_matches_source(task,&source,event);
 }
 static int blast_waiter_selected(const Task *task,const GscBlastWaiterSet *selected) {
     size_t n;if(!selected)return 1;
@@ -73,8 +73,8 @@ static int blast_waiter_selected(const Task *task,const GscBlastWaiterSet *selec
     return 0;
 }
 #include "gsc_vm_event_order.inc"
-static int payload_deliver_guarded(GscRuntime *r,const GscEntityRef *owner,const char *event,
-    const Value *values,int count,int line,const GscBlastWaiterSet *selected,uint32_t object,
+static int payload_deliver_source(GscRuntime *r,const VmEventSource *source,const char *event,
+    const Value *values,int count,int line,const GscBlastWaiterSet *selected,
     GscDamageFence final,void *context) {
     int n,k,awakened=0,queued=0,compact_count=0;
     Task *batch=NULL;int unordered=0;
@@ -90,8 +90,8 @@ static int payload_deliver_guarded(GscRuntime *r,const GscEntityRef *owner,const
      * already reserved storage, so this is an allocation-free atomic commit. */
     for(n=0;n<r->task_count;n++) {
         Task *task=task_at(r,n);
-        if(!payload_matches_owner(task,owner,event,object)||!blast_waiter_selected(task,selected))continue;
-        if(endon_matches_owner(r,task,owner,event,object))continue;
+        if(!payload_matches_source(task,source,event)||!blast_waiter_selected(task,selected))continue;
+        if(endon_position(r,task,source,event)>=0)continue;
         if(!waittillmatch_matches(task,values,count))continue;
         if(r->owned_wait_delivery_enabled&&(!task->map_certificate.receipt||!task->map_certificate.current)) {
             rfail(r,line,"native delivered waiter lacks its own map certificate");return -1;
@@ -130,11 +130,11 @@ static int payload_deliver_guarded(GscRuntime *r,const GscEntityRef *owner,const
             goto release_payload;
         }
     }
-    endon_cancel_owner(r,owner,event,object);
+    endon_cancel_source(r,source,event);
     if(queued>1){
         for(n=0;n<r->task_count;n++){
             Task *t=task_at(r,n);
-            if(!payload_matches_owner(t,owner,event,object)||!blast_waiter_selected(t,selected)||
+            if(!payload_matches_source(t,source,event)||!blast_waiter_selected(t,selected)||
                !waittillmatch_matches(t,values,count))continue;
             if(batch&&batch->blast_wait_serial>t->blast_wait_serial)unordered=1;
             t->delivery_next=batch;batch=t;
@@ -147,7 +147,7 @@ static int payload_deliver_guarded(GscRuntime *r,const GscEntityRef *owner,const
         if(queued>1)task=payload_pop(&batch);
         else {
             task=task_at(r,n++);
-            if(!payload_matches_owner(task,owner,event,object)||!blast_waiter_selected(task,selected))continue;
+            if(!payload_matches_source(task,source,event)||!blast_waiter_selected(task,selected))continue;
             if(!waittillmatch_matches(task,values,count))continue;
         }
         if(r->r237_frame_buckets_enabled&&!r237_queue_offer(r,task,r237_bucket(r),line)) {
@@ -177,45 +177,76 @@ release_payload:
     for(k=0;k<compact_count;k++)stack_value_clear(&r->stack_strings,&cells[k]);
     return awakened;
 }
-static int payload_deliver_owner(GscRuntime *r,const GscEntityRef *owner,const char *event,
-    const Value *values,int count,int line,const GscBlastWaiterSet *selected,uint32_t object){
-    return payload_deliver_guarded(r,owner,event,values,count,line,selected,object,NULL,NULL);
+static int payload_deliver_guarded(GscRuntime *r,const GscEntityRef *owner,const char *event,
+    const Value *values,int count,int line,const GscBlastWaiterSet *selected,uint32_t object,
+    GscDamageFence final,void *context) {
+    VmEventSource source=event_source(owner,object);
+    return payload_deliver_source(r,&source,event,values,count,line,selected,final,context);
 }
 static int payload_deliver_selected(GscRuntime *r,const GscEntityRef *owner,const char *event,
     const Value *values,int count,int line,const GscBlastWaiterSet *selected) {
-    return payload_deliver_owner(r,owner,event,values,count,line,selected,0);
+    return payload_deliver_guarded(r,owner,event,values,count,line,selected,0,NULL,NULL);
 }
 static int payload_deliver(GscRuntime *r,const GscEntityRef *owner,const char *event,
     const Value *values,int count,int line) {
     return payload_deliver_selected(r,owner,event,values,count,line,NULL);
 }
+/* Validation of waiter certificates may call back into the map. A node
+ * notify still needs the same live receiver at the commit boundary. */
+typedef struct {
+    GscRuntime *r;Task *task;uint64_t serial;
+    const GscVehicleNodeRef *receiver;int now,line;
+} VehicleEventGuard;
+static int vehicle_event_current(void *opaque) {
+    VehicleEventGuard *guard=opaque;
+    GscRuntime *r=guard->r;
+    Task *t=guard->task;
+    int live=0;
+    if(!t||r->executing_task!=t||t->status!=TASK_READY||t->context_retired||
+       t->serial!=guard->serial||r->now_ms!=guard->now)
+        return rfail(r,guard->line,"vehicle-node event task changed");
+    if(!vehicle_node_ref_live(r,guard->receiver,guard->line,&live))return 0;
+    if(!live||r->executing_task!=t||t->serial!=guard->serial||t->status!=TASK_READY||
+       t->context_retired||r->now_ms!=guard->now)
+        return rfail(r,guard->line,"vehicle-node event receiver is stale");
+    return 1;
+}
 static int run_payload_event(GscRuntime *r,Task *task,Frame *frame,int descriptor,
     const Value *receiver,const Value *values,const int *args,int argc,int line) {
-    char event[128];const GscEntityRef *owner=NULL;uint32_t object=0;int alive;
+    char event[128];VmEventSource source={0};int alive;
+    VehicleEventGuard guard={0};
     if(!r->event_payloads_enabled||argc<1||argc>MAX_PARAMS||
        !event_string(r,values[0],event,sizeof(event),line))return 0;
     if(receiver) {
         if(receiver->kind==V_ENTITY) {
-            owner=&receiver->entity;alive=event_owner_live(r,owner);
+            source=event_source(&receiver->entity,0);alive=event_owner_live(r,&source.entity);
             if(!entity_task_current(r))return 0;
             if(alive<0)return 0;
             if(!alive)return rfail(r,line,"entity event owner is stale or missing");
         } else if(receiver->kind==V_STRUCT) {
             if(world_handle(r,receiver->object))return rfail(r,line,"world event owner requires class authority");
             if(!struct_value_valid(r,receiver))return rfail(r,line,"invalid structure event owner");
-            object=receiver->object;
-        } else if(receiver->kind!=V_LEVEL)return rfail(r,line,"event requires entity or level receiver");
+            source=event_source(NULL,receiver->object);
+        } else if(receiver->kind==V_VEHICLE_NODE) {
+            if(!task||task!=r->executing_task||!task->serial)
+                return rfail(r,line,"vehicle-node event task unavailable");
+            source.scope=EVENT_VEHICLE_NODE;source.vehicle=receiver->vehicle_node;
+            guard.r=r;guard.task=task;guard.serial=task->serial;guard.now=r->now_ms;
+            guard.receiver=&source.vehicle;guard.line=line;
+            if(!vehicle_event_current(&guard))return 0;
+        } else if(receiver->kind!=V_LEVEL)return rfail(r,line,"unsupported script event receiver");
     }
     if(descriptor==ENTITY_EVENT_ENDON) {
         if(argc!=1)return rfail(r,line,"endon requires exactly one event name");
-        return endon_register(r,task,owner,event,line,object);
+        return endon_register_source(r,task,&source,event,line);
     }
     if(descriptor==ENTITY_EVENT_WAITTILLMATCH)
-        return waittillmatch_register(r,task,frame,owner,event,values+1,argc-1,line,object);
+        return waittillmatch_register(r,task,frame,&source,event,values+1,argc-1,line);
     if(descriptor==ENTITY_EVENT_WAITTILL)
-        return payload_register(r,task,frame,owner,event,args,argc,line,object);
+        return payload_register(r,task,frame,&source,event,args,argc,line);
     if(descriptor!=ENTITY_EVENT_NOTIFY)return rfail(r,line,"invalid payload event descriptor");
-    return payload_deliver_owner(r,owner,event,values+1,argc-1,line,NULL,object)>=0;
+    return payload_deliver_source(r,&source,event,values+1,argc-1,line,NULL,
+        source.scope==EVENT_VEHICLE_NODE?vehicle_event_current:NULL,&guard)>=0;
 }
 /* Copy every public byte range before entering a validation callback. No
  * external handles or runtime pointers are accepted, and stale entity values

@@ -254,11 +254,17 @@ typedef struct {
 #include "gsc_vm_local_lookup55.inc"
 #include "gsc_stack_locals.inc"
 enum { TASK_READY, TASK_SLEEP, TASK_EVENT, TASK_DEAD };
-enum { EVENT_LEVEL=0, EVENT_ENTITY, EVENT_STRUCT };
+enum { EVENT_LEVEL=0, EVENT_ENTITY, EVENT_STRUCT, EVENT_VEHICLE_NODE };
 typedef struct ResultsTask ResultsTask;
-typedef struct { int scope;uint32_t struct_id;GscEntityRef owner;char event[128]; } EndonSubscription;
+typedef struct {
+    int scope;uint32_t struct_id;
+    union {GscEntityRef owner;GscVehicleNodeRef vehicle;};
+    char event[128];
+} EndonSubscription;
 typedef struct GscEventTask { int status, depth, retired_depth, wake_ms,cadence_event_resume; struct GscEventTask *delivery_next; uint64_t serial,frame_sequence; int r237_enqueued; uint64_t r237_insertion,r243_time_root_incarnation; char event[128];
-                 int event_scope; uint32_t event_struct_id; GscEntityRef event_owner; Value initial_self;
+                 int event_scope; uint32_t event_struct_id;
+                 union {GscEntityRef event_owner;GscVehicleNodeRef event_vehicle;};
+                 Value initial_self;
                  unsigned host_entry_pins,retained_owner_refs,retained_archive_refs; int context_retired;
                  GscEntityExecutionCertificate certificate,returned_body;
                  uint64_t returned_serial,map_path_main;

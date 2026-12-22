@@ -49,7 +49,7 @@ static int waittillmatch_matches(const Task *task,const Value *values,int count)
     return 1;
 }
 static int waittillmatch_register(GscRuntime *r,Task *task,Frame *frame,
-    const GscEntityRef *owner,const char *event,const Value *filters,int count,int line,uint32_t object) {
+    const VmEventSource *source,const char *event,const Value *filters,int count,int line) {
     int k;
     if(!r->waittillmatch_enabled||!task||task!=r->executing_task||task->status!=TASK_READY||
        count<1||count>GSC_EVENT_PAYLOAD_CAPACITY)return rfail(r,line,"waittillmatch capability unavailable or invalid filter count");
@@ -59,9 +59,7 @@ static int waittillmatch_register(GscRuntime *r,Task *task,Frame *frame,
     memset(task->event_filters,0,sizeof(task->event_filters));
     memcpy(task->event_filters,filters,(size_t)count*sizeof(filters[0]));
     task->event_filter_count=count;task->event_match_active=1;
-    task->event_scope=event_scope_for(owner,object);
-    task->event_struct_id=object;
-    if(owner)task->event_owner=*owner;else memset(&task->event_owner,0,sizeof(task->event_owner));
+    event_store_waiter(task,source);
     if(r->blast_enabled||r->r237_frame_buckets_enabled)task->blast_wait_serial=r->next_blast_wait_serial++;
     str_copy(task->event,sizeof(task->event),event);task->status=TASK_EVENT;
     if(r->precache_string_enabled)r->precache_string_initial_window=0;
