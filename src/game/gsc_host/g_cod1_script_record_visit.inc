@@ -41,7 +41,7 @@ static int RecordVisitOwned(gentity_t *entity) {
     C1EntityLink snapshot;
     const C1EntityLink *edge=NULL;
     c1elFollow_t followed;
-    c1asr14Record_t record;
+    c1asr14Record_t record,prior;
     c1asr14Pose_t pose;
     cod1PlayRequest_t in={0};
     cod1PlayResult_t out={0};
@@ -73,6 +73,9 @@ static int RecordVisitOwned(gentity_t *entity) {
             memcmp(&in.space,&p->space,sizeof(in.space)) ||
             !p->recordLive || memcmp(&record,p->record,sizeof(record)))return -1;
         memcpy(&sample,out.record,sizeof(sample));
+        /* UpdatePose consumes part of the position and angle correction.
+         * Callbacks must still see the original, unpublished record. */
+        prior=record;
         /* GAME 45F87 writes 540 for a fresh normal entity. Actor has
          * a separate writer and cannot enter through this owner. */
         if (sample.clip!=record.clip || sample.present!=!!p->cursor ||
@@ -80,7 +83,8 @@ static int RecordVisitOwned(gentity_t *entity) {
         if (edge) {
             if (!RecordFollow(&ref,edge,turn,&pose,&followed) ||
                 !RecordCurrent(&ref,&r->tree,turn,p,in.cursor,in.clip,&seal,now,frame,edge) ||
-                !p->recordLive || memcmp(&record,p->record,sizeof(record)))return -1;
+                !p->recordLive || memcmp(&prior,p->record,sizeof(prior)) ||
+                memcmp(&in.space,&p->space,sizeof(in.space)))return -1;
             pose=followed.pose;
         }
         if (record.firstUpdate)
@@ -93,7 +97,8 @@ static int RecordVisitOwned(gentity_t *entity) {
             if (trap_Cod1DObjPlayback(&in,NULL,&out,NULL)!=COD1_DOBJ_OK ||
                 out.version!=in.version || out.bytes!=sizeof(out) || out.frame!=work ||
                 out.cursor<=in.cursor || !RecordCurrent(&ref,&r->tree,turn,p,in.cursor,in.clip,&seal,now,frame,edge) ||
-                !p->recordLive || memcmp(&in.space,&p->space,sizeof(in.space)))return -1;
+                !p->recordLive || memcmp(&prior,p->record,sizeof(prior)) ||
+                memcmp(&in.space,&p->space,sizeof(in.space)))return -1;
             p->cursor=out.cursor;
             record.clip=p->clip=0;
             if (!in.cursor && !G_Cod1ScriptPlayingSet(&ref,&r->tree))return -1;

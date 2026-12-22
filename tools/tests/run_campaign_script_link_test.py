@@ -31,6 +31,8 @@ static struct {int time,framenum;} level={100,2};
 static GscEntityRef child={1,2,31},parent={1,3,44};
 static int cod1EntityLinkBusy,cod1EntityLinkCancelled,reads,links,stops,change,finish;
 static uint64_t stamp=9;
+static int replaceRead,replaceStop;
+static c1asr14Record_t replacement;
 static C1LinkTag cod1LinkTags[MAX_GENTITIES];
 """
 
@@ -63,6 +65,8 @@ static int EntityLinkParentFrame(const GscEntityRef*r,const GscEntityRef*p,const
     const gentity_t *source=g_entities+parent.slot;
     assert(EntityLinkSame(r,&child)&&(!turn||turn==stamp)&&!t);
     ++reads;
+    if(replaceRead==reads)
+        memcpy(scriptModelThreads[child.slot].playback.record,&replacement,sizeof(replacement));
     if(change==reads)++cod1EntityLinks[child.slot].parent.generation;
     return EntityLinkSame(p,&parent)&&C1EL_Frame(source->r.currentOrigin,source->r.currentAngles,m);
 }
@@ -84,7 +88,11 @@ static int trap_Cod1DObjPlayback(const cod1PlayRequest_t*q,void*l,cod1PlayResult
     cod1PlaySample_t sample={0};
     assert(!l&&!b&&q->gameTime==level.time&&q->clip==4&&q->cursor==2);
     out->version=q->version;out->bytes=sizeof(*out);out->frame=9;out->cursor=q->cursor;
-    if(q->operation==COD1_PLAY_STOP){++stops;++out->cursor;return COD1_DOBJ_OK;}
+    if(q->operation==COD1_PLAY_STOP){
+        ++stops;++out->cursor;
+        if(replaceStop)memcpy(scriptModelThreads[child.slot].playback.record,&replacement,sizeof(replacement));
+        return COD1_DOBJ_OK;
+    }
     assert(q->operation==COD1_PLAY_SAMPLE);
     sample.present=1;sample.clip=q->clip;sample.q[1]=1;sample.phase=finish?1:.5f;
     memcpy(out->record,&sample,sizeof(sample));return COD1_DOBJ_OK;
@@ -141,7 +149,36 @@ int main(void){
     memset(&edge->parent,0,sizeof(edge->parent));
     assert(self->r.currentOrigin[0]==36&&play->clip==4&&play->recordLive);
     assert(G_Cod1ScriptRecordVisit(self)==1&&links==5&&self->r.currentOrigin[0]==61);
-    puts("PASS dynamic script model, parent reference, stale generations, terminal double publication and live detach");
+    /* Start another clip after motion. The first corrected sample changes
+     * only the staged record until both parent samples have been checked. */
+    edge->parent=parent;
+    assert(G_Cod1ScriptRecordPrepare(&child,&ref)&&G_Cod1ScriptRecordCommit(&child,&ref));
+    assert(C1ASR14_NormalBasis(&record,4,0,start,zero));
+    record.positionCorrection[0]=45;record.angleCorrection[1]=54;
+    memcpy(play->record,&record,sizeof(record));
+    assert(G_Cod1ScriptRecordVisit(self)==1&&links==6);
+    memcpy(&replacement,play->record,sizeof(replacement));
+    assert(replacement.firstUpdate==1&&replacement.positionCorrection[0]==30);
+    assert(replacement.angleCorrection[1]==27&&self->r.currentOrigin[0]==40);
+    assert(fabs(self->r.currentAngles[1]-27)<0.001&&edge->reference[9]==-151);
+    p->r.currentOrigin[0]+=3;
+    assert(G_Cod1ScriptRecordVisit(self)==1&&links==7);
+    memcpy(&replacement,play->record,sizeof(replacement));
+    assert(replacement.positionCorrection[0]==15&&!replacement.angleCorrection[1]);
+    assert(self->r.currentOrigin[0]==28&&edge->local[9]==-126);
+    /* Even a callback replacing the old record with the exact next
+     * corrected sample is foreign to this visit. Do not publish it. */
+    memcpy(play->record,&record,sizeof(record));
+    replacement=record;
+    replacement.positionCorrection[0]=30;replacement.angleCorrection[1]=27;
+    replaceRead=reads+2;
+    assert(G_Cod1ScriptRecordVisit(self)==-1&&links==7&&self->r.currentOrigin[0]==28);
+    assert(!memcmp(play->record,&replacement,sizeof(replacement))&&!cod1EntityLinkBusy);
+    record.firstUpdate=1;
+    memcpy(play->record,&record,sizeof(record));finish=1;replaceStop=1;
+    assert(G_Cod1ScriptRecordVisit(self)==-1&&stops==2&&links==7&&play->cursor==2);
+    assert(!memcmp(play->record,&replacement,sizeof(replacement)));
+    puts("PASS linked corrections, callback replacements, terminal double publication and live detach");
     return 0;
 }
 """
