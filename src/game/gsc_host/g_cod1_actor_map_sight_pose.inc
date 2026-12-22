@@ -43,6 +43,26 @@ static int ActorMapLocalProjection(C1FActorTagCall*c){
 static int ActorMapSightUpdate(void){
  return cod1Sight&&(cod1Sight->initial||cod1Sight->update||(cod1Sight->pair&&cod1Sight->pair->reading));
 }
+/* INIT can select branch weights before the first MAIN has selected
+ * a clip. The projection and the parent walk below have already checked
+ * each positive row against its server clock. Require the complete live
+ * tree here. Never turn a failed leaf, cut subtree or missing clip into
+ * a bind pose. The ordinary empty-child rule supplies no bone channels. */
+static int ActorMapInitialBranches(const C1FActorTagCall*c,const c1XAnimTree_t*tree,
+ const c1ast14Bank_t*bank,const c1ast14Node_t*nodes,unsigned count,c1ab14Accumulator_t*out){
+ const cod1ActorScriptedController_t*m=&c->actorBefore.scriptedController;
+ const C1GARecord*r=&c->genericBefore;
+ unsigned i;
+ if(!c->scripted||c->jumper||!c->treeOwnerIdentity||!c->actorBefore.alive||
+    !c->actorBefore.initialized||!m->initialized||!m->entered||m->invalid||
+    !m->initTask||m->actorSerial!=c->lease.serial||!m->revision||
+    m->currentSource||m->selectionSerial||m->entered_ms<0||m->entered_ms>r->tick||
+    r->tick>c->now||!r->used||m->runtime!=r->runtime||m->catalog!=r->catalog||
+    !r->notify||r->notify->serial||r->notify->nameCount||
+    !count||count>C1AST14_NODES||tree->live!=count||bank->count)return 0;
+ for(i=0;i<count;i++)if(nodes[i].leaf!=-1)return 0;
+ return C1AST14_Node(bank,nodes,count,0,1,out,1,1,0);
+}
 static int ActorMapSightPose(C1FActorTagCall*c,C1FActorTagResource*r,
  c1ab14Accumulator_t*out,unsigned*bones){
  c1ast14Node_t nodes[C1AST14_NODES];
@@ -101,9 +121,11 @@ static int ActorMapSightPose(C1FActorTagCall*c,C1FActorTagResource*r,
    pose->leaf=(int)bank.count;bank.clip[bank.count++]=clip;
   }
  }
- if(!count||!active[0]||C1ASP14_Bits(nodes[0].currentWeight)!=0x3f800000u||
-    !bank.count||!C1ASC14_Sample(&bank,nodes,count,out,128,partial)||
-    !ActorPronePosePacket(&c->actorBefore,c->now,controller)||
+ if(!count||!active[0]||C1ASP14_Bits(nodes[0].currentWeight)!=0x3f800000u)return 0;
+ if(!bank.count){
+  if(!ActorMapInitialBranches(c,tree,&bank,nodes,count,out))return 0;
+ }else if(!C1ASC14_Sample(&bank,nodes,count,out,128,partial))return 0;
+ if(!ActorPronePosePacket(&c->actorBefore,c->now,controller)||
     !C1APP14_Apply(r->full,controller,out,bank.bones)||!ActorFaceTagFence(c))return 0;
  *bones=bank.bones;return 1;
 }

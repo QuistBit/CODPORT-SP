@@ -1,4 +1,4 @@
-"""Check the first sight sample with an empty animation tree and real bone code."""
+"""Check samples before INIT and before the first MAIN clip with real bone code."""
 from pathlib import Path
 import argparse
 import subprocess
@@ -13,12 +13,18 @@ FIXTURE = r"""
 #include <stdint.h>
 #include <string.h>
 #include "src/qcommon/cod1_actor_prone_pose_apply14.h"
+#include "src/qcommon/cod1_actor_sparse_tree14.h"
 #include "src/game/gsc_host/g_cod1_actor_tag_matrix584.h"
 
 typedef struct {unsigned actorIndex;uint64_t serial;} cod1ActorLease_t;
-typedef struct {int used,revision;void*notify,*nodes;} C1GARecord;
+typedef struct {uint64_t serial;unsigned nameCount;} Notify;
+typedef struct {int used,revision,tick,runtime,catalog;Notify*notify;void*nodes;} C1GARecord;
 typedef struct {int selected,open,poisoned,count,nextNote;} C1FaceFrame;
-typedef struct {int initialized,entered,invalid,initTask;uint64_t actorSerial;} cod1ActorScriptedController_t;
+typedef struct {
+    int initialized,entered,invalid,initTask,revision,currentSource,selectionSerial,entered_ms,runtime,catalog;
+    uint64_t actorSerial;
+} cod1ActorScriptedController_t;
+typedef struct {int alive,initialized;cod1ActorScriptedController_t scriptedController;} Actor;
 typedef struct {int revision,high,live,capacity;void*rows;} Tree;
 typedef struct {
     int importChecked,importedRevision,commandBaseValid,closureBaseValid;
@@ -49,14 +55,18 @@ static int ActorGenericReadOwnerCurrent(const C1GARecord*r,const C1GARecord*h,ui
 typedef struct {
     C1GARecord genericBefore;
     int scripted,poseRead,treeOwnerIdentity,sourcePose;
-    int actorBefore,now;
+    Actor actorBefore;
+    cod1ActorLease_t lease;
+    int now,jumper;
 } C1FActorTagCall;
 static int owner=1,fence=1;
 static int ActorSightTagOwned(const C1FActorTagCall*c,uint64_t*rev){return owner;}
 static int ActorFaceTagFence(C1FActorTagCall*c){return fence;}
 static float control[6];
-static int ActorPronePosePacket(const int*a,int time,float*v){memcpy(v,control,sizeof(control));return time==50;}
+static int ActorPronePosePacket(const Actor*a,int time,float*v){memcpy(v,control,sizeof(control));return time==50;}
 @TAG@
+typedef Tree c1XAnimTree_t;
+@BRANCHES@
 static c1aw14Skeleton_t body,head;
 static c1at14Resource_t model;
 static c1ad14Resource_t assembly;
@@ -122,6 +132,41 @@ static void leases(void){
     CHANGE(o.identity);CHANGE(o.observer.serial);
     o.initial=NULL;assert(!ActorTargetPoseCurrent(&o));
 }
+static void firstBranches(void){
+    C1FActorTagCall c={0};
+    cod1ActorScriptedController_t*m=&c.actorBefore.scriptedController;
+    Tree tree={1,2,2,8,&c};
+    Notify notify={0};
+    c1ast14Node_t nodes[3]={{0,-1,-1,1,0},{9,0,-1,1,0},{2,0,-1,.3f,0}};
+    c1ast14Bank_t bank={5};
+    c1ab14Accumulator_t out[5],empty[5]={0};
+    c1aw14Pose_t pose;
+    c.scripted=c.treeOwnerIdentity=c.actorBefore.alive=c.actorBefore.initialized=1;
+    c.now=c.genericBefore.tick=50;
+    c.genericBefore.notify=&notify;c.genericBefore.used=1;
+    c.lease.serial=m->actorSerial=16;
+    m->initialized=m->entered=m->revision=1;m->initTask=2717;
+    m->runtime=c.genericBefore.runtime=2;m->catalog=c.genericBefore.catalog=3;
+#define SAMPLE ActorMapInitialBranches(&c,&tree,&bank,nodes,2,out)
+    memset(out,0x55,sizeof(out));assert(SAMPLE&&!memcmp(out,empty,sizeof(out)));
+    assert(C1APP14_Apply(&assembly,control,out,5)&&C1AD14_Build(&assembly,out,5,&pose));
+    assert(pose.matrix[2][12]==4&&pose.matrix[2][14]==58&&!memcmp(pose.matrix[2],pose.matrix[3],64));
+    tree.live=3;memset(out,0x55,sizeof(out));
+    assert(ActorMapInitialBranches(&c,&tree,&bank,nodes,3,out)&&!memcmp(out,empty,sizeof(out)));
+    tree.live=2;
+#define BAD(x) do{(x)++;assert(!SAMPLE);(x)--;}while(0)
+    BAD(c.jumper);BAD(c.lease.serial);BAD(m->invalid);BAD(m->selectionSerial);BAD(m->currentSource);
+    BAD(m->runtime);BAD(m->catalog);BAD(c.genericBefore.tick);BAD(notify.serial);BAD(notify.nameCount);
+    BAD(tree.live);BAD(bank.count);BAD(nodes[1].leaf);BAD(nodes[0].leaf);
+    m->entered_ms=51;assert(!SAMPLE);m->entered_ms=0;
+    c.genericBefore.notify=NULL;assert(!SAMPLE);c.genericBefore.notify=&notify;
+#define LOST(x) do{(x)=0;assert(!SAMPLE);(x)=1;}while(0)
+    LOST(c.scripted);LOST(c.treeOwnerIdentity);LOST(c.actorBefore.alive);LOST(c.actorBefore.initialized);
+    LOST(m->initialized);LOST(m->entered);LOST(m->revision);LOST(m->initTask);LOST(c.genericBefore.used);
+#undef SAMPLE
+#undef BAD
+#undef LOST
+}
 int main(void){
     C1FActorTagCall c={0};
     Tree tree={1};
@@ -130,7 +175,7 @@ int main(void){
     float xyz[3],angles[3],matrix[16];
     int i,j;
     unsigned bones=0;
-    prepare();leases();
+    prepare();leases();firstBranches();
     c.now=50;c.sourcePose=2;
     assert(C1AT14_Find(&model,"BIP01 HEAD")==2);
     for(j=0;j<2;++j){
@@ -156,7 +201,7 @@ int main(void){
     tree.rows=&tree;assert(!readNew(&c,&tree,channels,&bones));tree.rows=NULL;
     owner=0;assert(!readNew(&c,&tree,channels,&bones));owner=1;
     fence=0;assert(!readNew(&c,&tree,channels,&bones));
-    puts("PASS 4096 world head matrices, root control, duplicate attachment, empty-tree and retired-owner checks");
+    puts("PASS 4096 world head matrices, root control, duplicate attachment, first branches and retired-owner checks");
 }
 """
 
@@ -173,6 +218,8 @@ def main():
                                             sight.index("static int ActorSightSame(")])
     code = code.replace("@TAG@", tag[tag.index("static int ActorFaceInitialSight("):
                                      tag.index("static int ActorFaceTagCurrent(")])
+    code = code.replace("@BRANCHES@", pose[pose.index("static int ActorMapInitialBranches("):
+                                           pose.index("static int ActorMapSightPose(")])
     code = code.replace("@BRANCH@", pose[pose.index(" if(!c->genericBefore.used){"):
                                          pose.index(" /* The immutable definitions")])
     with tempfile.TemporaryDirectory() as output:
