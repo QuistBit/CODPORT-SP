@@ -236,6 +236,20 @@ static int ActorMapTriggerPathEdit(const C1ActorMapCommand*m,const C1GARecord*r)
  end=memchr(q->notify,0,sizeof(q->notify));
  return end&&end!=q->notify&&(size_t)(end-q->notify)<sizeof(((C1ActorXAnimCommand*)0)->name);
 }
+/* A reaction can also select a clip from the map's full tree. It uses
+ * the ordinary blend transaction, including both ActorMapFacialCurrent
+ * reads. Only borrow the closed pose when one of the two banks owns
+ * the requested expression and no note is awaiting delivery. */
+static int ActorMapTriggerFaceEdit(const C1ActorMapCommand*m,const C1GARecord*r){
+ const GscActorAnimationRequest*q=m->q;
+ C1MapClipRead clip={0};
+ unsigned n;
+ if(!q||m->lookNodes||q->method!=GSC_ACTOR_ANIMATION_FLAGGED_RESTART||
+    !ActorMapFacialPose(q)||!r||!r->notify)return 0;
+ n=q->animation[0].ordinal;
+ return !r->notify->pending[n]&&!r->notify->pendingTick[n]&&
+    (ActorFaceCommandCanStage(r,q)||ActorMapClipRead(n,m->lease.entity.epoch,&clip));
+}
 /* A sound waiter may run in the same pre-Actor VM wave as a brush
  * activation. Keep the notification on the real facial tree and let
  * the upcoming Actor clock, not the command, advance it. */
@@ -245,10 +259,7 @@ static int ActorMapTriggerPoseCurrent(const C1ActorMapCommand*m,const C1GARecord
  const GscActorAnimationRequest*q=m->q;
  return p&&q&&!m->lookNodes&&
     ((q->method==GSC_ACTOR_ANIMATION_SET&&!q->notify[0])||
-     ActorMapTriggerPathEdit(m,r)||
-     (q->method==GSC_ACTOR_ANIMATION_FLAGGED_RESTART&&ActorMapFacialPose(q)&&
-      ActorFaceCommandCanStage(r,q)&&r->notify&&!r->notify->pending[q->animation[0].ordinal]&&
-      !r->notify->pendingTick[q->animation[0].ordinal]))&&
+     ActorMapTriggerPathEdit(m,r)||ActorMapTriggerFaceEdit(m,r))&&
     p->scripted&&p->frame&&f->done==1&&!f->open&&!f->count&&!f->nextNote&&
     p->phase.previousTime==r->tick&&p->phase.gameFrame==level.framenum&&
     !memcmp(&p->header.lease,&m->lease,sizeof(m->lease))&&

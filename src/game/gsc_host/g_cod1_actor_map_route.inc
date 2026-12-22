@@ -677,7 +677,7 @@ static int ActorMapBlendCommand(C1ActorMapCommand*m,int facial){
  if(r->tick!=m->now&&
     ((q->method==GSC_ACTOR_ANIMATION_SET&&!q->notify[0]&&
       (facial?ActorMapFacialPose(q):cod1Actors[i].mapPath.frame!=0))||
-     (!facial&&ActorMapTriggerPathEdit(m,r)))){
+     (facial?ActorMapTriggerFaceEdit(m,r):ActorMapTriggerPathEdit(m,r)))){
   if(!ActorPoseReadBegin(&m->lease.entity,m->now,&prior))goto done;
   m->triggerPose=&prior;
  }

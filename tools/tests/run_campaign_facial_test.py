@@ -56,13 +56,14 @@ static int ActorPoseReadAllowed(const C1GARecord*r,int now,const C1ActorPoseRead
  return valid&&p->phase.now==now&&p->phase.previousTime==r->tick;
 }
 static int ActorMapFacialPose(const GscActorAnimationRequest*);
-static int provider=1;
+static int provider=1,clipAvailable=1;
+static int ActorMapClipRead(unsigned,unsigned,C1MapClipRead*);
 static int ActorFaceCommandCanStage(const C1GARecord*r,const GscActorAnimationRequest*q){
  return provider&&r==cod1GenericActors&&q->animation[0].ordinal==9;
 }
 /* blend clock */
 static int ActorGenericBinding(const Bound*b,unsigned id){return id==3;}
-static int ActorMapClipRead(unsigned n,unsigned epoch,C1MapClipRead*v){*v=clip;return epoch==4;}
+static int ActorMapClipRead(unsigned n,unsigned epoch,C1MapClipRead*v){*v=clip;return clipAvailable&&n==9&&epoch==4;}
 static const c1XAnimRow_t*C1XAnimGet(const unsigned*t,unsigned n){return selected?&row:NULL;}
 static const char*ActorGenericName(const C1GARecord*r,unsigned n){return name;}
 static int ActorMapPendingCommand(const cod1ActorRecord_t*a,const GscActorAnimationRequest*q){
@@ -135,8 +136,24 @@ int main(void){
   assert(ActorMapBlendClock(&m));
   cod1Actors[0].mapPath.frame=f->frame;
   assert(!ActorMapTriggerPathEdit(&m,cod1GenericActors)&&!ActorMapPathDispatch(&m));
+  /* A hit wakes the expression thread before the Actor tick. Like
+   * facial_angst, the target exists only in the general clip bank. */
+  clipAvailable=0;
   BAD(provider,0);
+  provider=0;clipAvailable=1;
+  clip=(C1MapClipRead){59,30,0,0,4};row.flag.cursor=-1;
+  assert(ActorMapBlendClock(&m));
+  assert(ActorMapFacialCurrent(&m,&save,0)&&ActorMapFacialCurrent(&m,&save,1));
+  assert(!ActorMapTriggerPathEdit(&m,cod1GenericActors)&&!ActorMapPathDispatch(&m));
   cod1Actors[0].mapPath.frame=0;
+  BAD(clipAvailable,0);BAD(wave,0);BAD(prior.phase.previousTime,440);
+  BAD(notes.pending[n],1);BAD(notes.pendingTick[n],450);BAD(q.notify[0],0);
+  BAD(f->open,1);BAD(f->done,0);BAD(cod1GenericDefinitions[5].children,0);
+  ++clip.identity;assert(!ActorMapFacialCurrent(&m,&save,1));
+  clip.frequencyBits=0;assert(!ActorMapFacialCurrent(&m,&save,0));
+  assert(f->tick==450&&cod1GenericActors[0].tick==450&&f->gameFrame==9);
+  puts("PASS map-only expression before Actor step, prior clock and clip identity");
+  clipAvailable=0;provider=1;
   BAD(wave,0);BAD(provider,0);BAD(valid,0);BAD(f->open,1);BAD(f->count,1);
   BAD(f->nextNote,1);BAD(f->done,0);BAD(prior.phase.gameFrame,8);
   BAD(prior.header.lease.entity.epoch,8);BAD(m.lookNodes,1);
@@ -150,7 +167,7 @@ int main(void){
   q.method=GSC_ACTOR_ANIMATION_SET;q.notify[0]=0;
 #undef BAD
   assert(ActorMapBlendClock(&m)&&f->tick==450&&f->gameFrame==9);
-  m.triggerPose=NULL;assert(!ActorMapBlendClock(&m));
+  m.triggerPose=NULL;assert(!ActorMapBlendClock(&m));clipAvailable=1;
   f->tick=cod1GenericActors[0].tick=level.time;f->gameFrame=level.framenum;
   assert(ActorMapBlendClock(&m));
  }
