@@ -801,8 +801,20 @@ static int ActorMapPendingNode(const cod1ActorRecord_t*a,const GscActorAnimation
  const unsigned index=(unsigned)(a-cod1Actors);
  if(index>=COD1_ACTOR_CAPACITY||!n||n>=C1GA_COUNT||
     (q->method!=GSC_ACTOR_ANIMATION_FLAGGED_RESTART&&q->method!=GSC_ACTOR_ANIMATION_KNOB&&
-     q->method!=GSC_ACTOR_ANIMATION_SET))return 0;
+     q->method!=GSC_ACTOR_ANIMATION_SET&&q->method!=GSC_ACTOR_ANIMATION_FLAGGED_ALL))return 0;
  row=C1XAnimGet(&cod1ActorXAnim[index].tree,n);
+ /* A combat child can finish evaluating a side step before SET 6 is
+  * consumed. It selects a named leaf below its blend root at unit rate.
+  * The path transaction still owns the VM task, notify and tree commit. */
+ if(q->method==GSC_ACTOR_ANIMATION_FLAGGED_ALL){
+  const unsigned root=q->animation[1].ordinal;
+  return a->mapPath.source==GSC_MAP_COMBAT&&root&&root<C1GA_COUNT&&root!=n&&
+    cod1GenericDefinitions[root].children&&!cod1GenericDefinitions[n].children&&
+    C1AGT14_Descendant(cod1GenericDefinitions,n,root)&&
+    q->notify[0]&&memchr(q->notify,0,sizeof(q->notify))&&
+    q->scalar_bits[0]==0x3f800000u&&q->scalar_bits[1]<0x7f800000u&&
+    q->scalar_bits[2]==0x3f800000u&&(!row||!row->flag.token);
+ }
  /* Directional locomotion updates the individual blend weights until
   * the outgoing thread receives killanimscript. A zero-weight leaf
   * may already have retired. Never replace a named animation here. */

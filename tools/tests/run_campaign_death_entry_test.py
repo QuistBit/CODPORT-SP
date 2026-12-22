@@ -21,8 +21,9 @@ FIXTURE = r"""
 typedef struct { unsigned slot; uint64_t epoch; } GscEntityRef;
 enum { GSC_ACTOR_ANIMATION_SET=2,GSC_ACTOR_ANIMATION_CLEAR=1,GSC_ACTOR_INTERRUPT_POINT=15,GSC_ACTOR_ANIMATION_ORIENT_MODE=8 };
 typedef struct { unsigned method,scalar_bits[3];char notify[64];struct {unsigned ordinal;} animation[2]; } GscActorAnimationRequest;
-enum { COD1_ACTOR_CAPACITY=1,C1GA_COUNT=16,GSC_ACTOR_ANIMATION_FLAGGED_RESTART=6,GSC_ACTOR_ANIMATION_KNOB=14 };
-static struct { int children;unsigned flags; } cod1GenericDefinitions[C1GA_COUNT];
+enum { COD1_ACTOR_CAPACITY=1,C1GA_COUNT=16,GSC_ACTOR_ANIMATION_FLAGGED_RESTART=6,GSC_ACTOR_ANIMATION_KNOB=14,GSC_ACTOR_ANIMATION_FLAGGED_ALL=12 };
+typedef struct { int children;unsigned flags,parent; } c1agt14Definition_t;
+static c1agt14Definition_t cod1GenericDefinitions[C1GA_COUNT];
 typedef struct { struct { float goalWeight,currentWeight; } server;struct {unsigned token;} flag; } c1XAnimRow_t;
 static struct { int tree; } cod1ActorXAnim[1];
 static c1XAnimRow_t weighted;
@@ -242,6 +243,40 @@ int main(void){
     if(change==16)++m->lastSelectionFrame;
     if(change==17)a->alive=0;
    }
+   for(int change=0;change<=18;change++){
+    GscActorAnimationRequest step={0};
+    step.method=GSC_ACTOR_ANIMATION_FLAGGED_ALL;
+    step.animation[0].ordinal=14;step.animation[1].ordinal=2;
+    step.scalar_bits[0]=step.scalar_bits[2]=0x3f800000u;step.scalar_bits[1]=0x3e19999au;
+    memcpy(step.notify,"sideStepAnim",sizeof("sideStepAnim"));
+    weighted=(c1XAnimRow_t){{1,.75f},{0}};
+    cod1GenericDefinitions[14].children=0;
+    cod1GenericDefinitions[13].parent=cod1GenericDefinitions[14].parent=5;
+    cod1GenericDefinitions[2].children=cod1GenericDefinitions[5].children=1;
+    cod1GenericDefinitions[5].parent=2;
+    switch(change){
+    case 1:step.animation[0].ordinal=13;break;
+    case 2:step.animation[1].ordinal=5;step.scalar_bits[1]=0;break;
+    case 3:step.method=11;break;
+    case 4:step.animation[0].ordinal=C1GA_COUNT;break;
+    case 5:step.animation[1].ordinal=C1GA_COUNT;break;
+    case 6:step.animation[1].ordinal=14;break;
+    case 7:step.animation[1].ordinal=0;break;
+    case 8:cod1GenericDefinitions[14].parent=0;break;
+    case 9:cod1GenericDefinitions[14].children=1;break;
+    case 10:cod1GenericDefinitions[2].children=0;break;
+    case 11:step.notify[0]=0;break;
+    case 12:memset(step.notify,'x',sizeof(step.notify));break;
+    case 13:weighted.flag.token=15;break;
+    case 14:step.scalar_bits[0]=0;break;
+    case 15:step.scalar_bits[1]=0x7f800000u;break;
+    case 16:step.scalar_bits[1]=0xbf800000u;break;
+    case 17:step.scalar_bits[2]=0;break;
+    case 18:--m->lastSelectionFrame;break;
+    }
+    assert(ActorMapPendingCommand(a,&step)==(base==2&&change<=2));
+    if(change==18)++m->lastSelectionFrame;
+   }
    q.method=GSC_ACTOR_ANIMATION_SET;
    assert(ActorMapPendingCommand(a,0)&&ActorMapPendingCommand(a,&q));
    assert(ActorStanceAccess(a,0)&&!ActorStanceAccess(a,1));
@@ -391,7 +426,7 @@ int main(void){
   w[7]=3200;assert(!ActorImpactRefresh(w,3200));w[7]=3201;assert(ActorImpactRefresh(w,3200));
   w[7]=0;w[6]=1200;assert(ActorImpactRefresh(w,3200));
  }
- printf("PASS %d death transitions, final blends, interrupt, release, 500/800 ms deadlines, 256 masks, notice boundaries\n",cases);
+ printf("PASS %d death transitions, named side steps, final blends, interrupt, release, 500/800 ms deadlines, 256 masks, notice boundaries\n",cases);
  return 0;
 }
 """
@@ -416,7 +451,8 @@ def main():
     placed = (overlay / "g_cod1_actor_placed_init.inc").read_text(encoding="utf-8")
     stance = (overlay / "g_cod1_r243_stance.inc").read_text(encoding="utf-8")
     spatial = (overlay.parents[1] / "server/sv_cod1_spatial.inc").read_text(encoding="utf-8")
-    actual = [function(spatial, "CS_ActorRelinkContents"),
+    tree = (ROOT / "src/qcommon/cod1_actor_generic_tree14.h").read_text(encoding="utf-8")
+    actual = [function(spatial, "CS_ActorRelinkContents"), function(tree, "C1AGT14_Descendant"),
               function(placed, "ActorMapPendingNode"), function(placed, "ActorMapPendingCommand"),
               function(stance, "ActorStanceAccess"),
               function(controller, "ActorControllerActualRead"),
