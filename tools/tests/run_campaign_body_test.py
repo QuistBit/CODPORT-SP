@@ -61,7 +61,8 @@ static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){
  return a->slot==b->slot&&a->epoch==b->epoch&&a->generation==b->generation;
 }
 static int G_Cod1EntitySameAllocation(const GscEntityRef*r){
- return allocated&&r->slot==2&&r->generation==117&&r->epoch==UINT64_C(0x700000001);
+ return allocated&&r->epoch==UINT64_C(0x700000001)&&
+  ((r->slot==2&&r->generation==117)||(r->slot==3&&r->generation==52));
 }
 static struct {
  unsigned bodyByEntity[4],poseBusy,generation;
@@ -87,6 +88,43 @@ static int BodyPoseOwner(const C1BodyPoseKey*k,int phase){
 #define VectorCompare(a,b) (!memcmp(a,b,3*sizeof(float)))
 static int validWire;
 #define C1SourcePoseWireValid(s,t) (validWire&&(t)==200)
+enum { COD1_ACTOR_DELETE_FAILED=8, COD1_ACTOR_ENTRY_ENTERED=4, GSC_ENTITY_ENTRY_RETURNED=7 };
+typedef struct {
+ GscEntityRef entity;
+ cod1ActorLease_t lease;
+ int retired,accounted,startupConsumed,stage,entryStatus;
+} cod1ActorBootstrapRow_t;
+typedef struct {cod1ActorLease_t lease;} cod1ActorLeaseSnapshot_t;
+static struct {
+ uint64_t epoch,receipt;
+ int runComplete;
+ unsigned accountedRows,placedRows,returnedRows;
+ cod1ActorBootstrapRow_t rows[COD1_ACTOR_CAPACITY];
+} cod1ActorPrefix;
+static struct { int state; } cod1ActorDeletes[COD1_ACTOR_CAPACITY];
+static int deleted,headerOk=1;
+static int Cod1ActorDeleteAuthorized(unsigned i){return i==0&&deleted;}
+static int Cod1ActorPrefixHeaderCurrent(uint64_t value){return headerOk&&value==71;}
+static int Cod1AiRefEqual(const GscEntityRef*a,const GscEntityRef*b){return ActorRefEqual(a,b);}
+static int G_Cod1ActorLeaseCurrent(const cod1ActorLease_t*l){
+ return liveRecord&&l->serial==81&&l->kind==COD1_ACTOR_LEASE_ACTOR&&l->actorIndex==1&&
+        G_Cod1EntitySameAllocation(&l->entity);
+}
+static int G_Cod1ActorReadLease(const cod1ActorLease_t*l,cod1ActorLeaseSnapshot_t*out,char*e,size_t size){
+ if(!G_Cod1ActorLeaseCurrent(l))return 0;
+ out->lease=*l;return 1;
+}
+typedef struct {cod1ActorLease_t lease;unsigned team;} cod1ActorReservationView_t;
+typedef struct {unsigned actor_index;GscEntityRef entity;} GscAiArrayMember;
+typedef struct {unsigned count;GscAiArrayMember members[COD1_ACTOR_CAPACITY];} GscAiArraySnapshot;
+static int G_Cod1ActorCollectReservations(cod1ActorReservationView_t*out,unsigned capacity,
+ size_t*count,char*e,size_t size){
+ assert(capacity==COD1_ACTOR_CAPACITY);
+ *count=0;
+ if(liveRecord)out[(*count)++]=(cod1ActorReservationView_t){cod1ActorPrefix.rows[0].lease,2};
+ out[(*count)++]=(cod1ActorReservationView_t){{{UINT64_C(0x700000001),3,52},96,COD1_ACTOR_LEASE_ACTOR,2},1};
+ return 1;
+}
 /* production */
 
 static void provenance(void){
@@ -154,6 +192,37 @@ static void provenance(void){
   }
   assert(!G_Cod1BspBodyOwner(NULL));
   assert(G_Cod1BspBodyOwner(&l)==(i<3));
+  /* Transfer keeps the original declaration, never an Actor array member. */
+  {
+   cod1ActorBootstrapRow_t *a=cod1ActorPrefix.rows;
+   cod1ActorReservationView_t views[COD1_ACTOR_CAPACITY];
+   GscAiArraySnapshot q={0};size_t count=0;
+   cod1ActorPrefix.epoch=UINT64_C(0x700000001);cod1ActorPrefix.receipt=71;
+   cod1ActorPrefix.accountedRows=cod1ActorPrefix.placedRows=cod1ActorPrefix.returnedRows=1;
+   cod1ActorPrefix.runComplete=1;
+   *a=(cod1ActorBootstrapRow_t){l.entity,l,0,1,1,COD1_ACTOR_ENTRY_ENTERED,GSC_ENTITY_ENTRY_RETURNED};
+   assert(Cod1ActorPrefixCoverage(cod1ActorPrefix.epoch)==(i<3));
+   if(!i){
+    const uint64_t epoch=cod1ActorPrefix.epoch;
+    assert(Cod1AiCollect(14,views,&count,&q)&&count==1&&q.count==1&&q.members[0].entity.slot==3);
+    assert(Cod1AiCollect(4,views,&count,&q)&&!q.count);
+    assert(!Cod1ActorPrefixCoverage(epoch+1));
+#define REJECT(x,bad) do{int old=(x);(x)=(bad);assert(!Cod1ActorPrefixCoverage(epoch));(x)=old;}while(0)
+    REJECT(a->accounted,0);REJECT(a->retired,1);REJECT(a->startupConsumed,0);
+    REJECT(a->stage,0);REJECT(a->entryStatus,0);REJECT(a->entity.generation,118);
+    REJECT(cod1ActorDeletes[0].state,COD1_ACTOR_DELETE_FAILED);
+    REJECT(headerOk,0);REJECT(cod1ActorPrefix.accountedRows,0);
+    REJECT(cod1ActorPrefix.returnedRows,0);REJECT(cod1ActorPrefix.runComplete,0);
+#undef REJECT
+    cod1ActorPrefix.runComplete=0;assert(!Cod1ActorPrefixAccounting(epoch));
+    liveRecord=1;assert(Cod1ActorPrefixAccounting(epoch));cod1ActorPrefix.runComplete=1;
+    assert(Cod1ActorPrefixCoverage(epoch));
+    assert(Cod1AiCollect(14,views,&count,&q)&&q.count==2&&q.members[0].entity.slot==2&&q.members[1].entity.slot==3);
+    liveRecord=0;a->retired=1;deleted=1;assert(Cod1ActorPrefixCoverage(epoch));
+    deleted=0;a->retired=0;
+    puts("PASS getaiarray after a BSP body transfer, masks, verified delete and stale identity");
+   }
+  }
   {
    cod1BspLiveRow_t row={l,87,9,151,248,631};
    cod1PlacedActorSnapshot_t *s=&cod1PlacedActors[2].snapshot;
@@ -359,10 +428,14 @@ def main():
     read = body.index("uint64_t G_Cod1MapBodyPhysical(")
     placed = (host / "g_cod1_placed_actor_intake.inc").read_text(encoding="utf-8")
     rows = placed.index("int G_Cod1BspLiveRows(")
+    bootstrap = (host / "g_cod1_actor_bootstrap_host.inc").read_text(encoding="utf-8")
+    ai = (host / "g_cod1_ai_array_host.inc").read_text(encoding="utf-8")
     owner = body.index("int G_Cod1BspBodyOwner(")
     code = FIXTURE.replace("/* membership */", function(game, "int BodyMemberAt"))
     code = code.replace("/* production */", "\n".join((
         body[owner:body.index("\n}", owner) + 2], placed[rows:placed.index("\n}", rows) + 2],
+        function(bootstrap, "int Cod1ActorPrefixCurrent"), function(bootstrap, "int Cod1ActorPrefixAccounting"),
+        function(bootstrap, "int Cod1ActorPrefixCoverage"), function(ai, "int Cod1AiCollect"),
         function(game, "int BodyTreeLayout"), function(game, "void BodyTreeReissue"),
         function(server, "int CS_FreshBodyModel"), function(frame, "void ActorXAnimFrameMirror"),
         function(body, "int BodyClockApply"), body[read:body.index("\n}", read) + 2])))

@@ -161,14 +161,30 @@ static void Cod1ActorPrefixFinish(void){
     G_Printf("[GSC R203] prefix intake: placed=%u declarations=%d; hidden pending originals, controller/publication held\n",
         cod1ActorPrefix.placedRows,cod1ActorPrefix.declarationsReady);
 }
+extern int G_Cod1BspBodyOwner(const cod1ActorLease_t *);
+/* After death, the body retains the original declaration and generation,
+ * but no physical Actor slot. Count it for constructor coverage only.
+ * Cod1AiCollect still enumerates the live pool in slot order. Keep the
+ * construction path strict until all original entry points returned. */
 static int Cod1ActorPrefixAccounting(uint64_t epoch){
     uint32_t i;cod1ActorLeaseSnapshot_t actor;
-    if(!Cod1ActorPrefixCurrent(cod1ActorPrefix.receipt)||epoch!=cod1ActorPrefix.epoch||
+    if(!Cod1ActorPrefixHeaderCurrent(cod1ActorPrefix.receipt)||epoch!=cod1ActorPrefix.epoch||
        cod1ActorPrefix.accountedRows!=cod1ActorPrefix.placedRows)return 0;
-    for(i=0;i<cod1ActorPrefix.placedRows;++i){const cod1ActorBootstrapRow_t *row=&cod1ActorPrefix.rows[i];
+    for(i=0;i<cod1ActorPrefix.placedRows;++i){
+        const cod1ActorBootstrapRow_t *row=&cod1ActorPrefix.rows[i];
         if(Cod1ActorDeleteAuthorized(i))continue;
-        if(!row->accounted||!G_Cod1ActorReadLease(&row->lease,&actor,NULL,0)||
-           !Cod1AiRefEqual(&row->entity,&actor.lease.entity))return 0;}
+        if(cod1ActorDeletes[i].state==COD1_ACTOR_DELETE_FAILED||row->retired||
+           !row->accounted||!row->lease.serial||!Cod1AiRefEqual(&row->entity,&row->lease.entity)||
+           !G_Cod1EntitySameAllocation(&row->entity))return 0;
+        if(!G_Cod1ActorLeaseCurrent(&row->lease)){
+            if(!cod1ActorPrefix.runComplete||!row->startupConsumed||
+               row->stage!=COD1_ACTOR_ENTRY_ENTERED||row->entryStatus!=GSC_ENTITY_ENTRY_RETURNED||
+               !G_Cod1BspBodyOwner(&row->lease))return 0;
+            continue;
+        }
+        if(!G_Cod1ActorReadLease(&row->lease,&actor,NULL,0)||
+           !Cod1AiRefEqual(&row->entity,&actor.lease.entity))return 0;
+    }
     return 1;
 }
 static int Cod1ActorPrefixCoverage(uint64_t epoch){
@@ -648,7 +664,6 @@ static int Cod1CohortHeader(uint64_t receipt){
  return 1;
 }
 extern int G_Cod1BspLinkedOwner(const cod1ActorLease_t *);
-extern int G_Cod1BspBodyOwner(const cod1ActorLease_t *);
 static int Cod1CohortRowsFull(uint64_t receipt){uint32_t i;uint64_t program=0;
  for(i=0;i<cod1ActorPrefix.placedRows;i++){
   const cod1ActorBootstrapRow_t*row=&cod1ActorPrefix.rows[i];const Cod1ActorRecordOwner*r;
