@@ -996,6 +996,21 @@ static int GscMapDropStop(void){
        gscTestTurret.dropSelected||!G_Cod1DroppedItemsStop(gscMapDrops.id))return 0;
     memset(&gscMapDrops,0,sizeof(gscMapDrops));return 1;
 }
+/* Both selectors borrow the live item registry. EntityMapEnd resets that
+ * registry and invalidates the epoch, so retire the selection first.
+ * Keep the session and the selection on refusal. */
+static int GscTestReleaseDrops(void){
+    if(!GscMapDropStop()){
+        G_Printf("[Campaign] map item cleanup refused\n");return 0;
+    }
+    if(gscTestTurret.dropSelected){
+        if(!G_Cod1DroppedItemsStop(gscTestId)){
+            G_Printf("R233 dropped-item cleanup refused\n");return 0;
+        }
+        gscTestTurret.dropSelected=0;
+    }
+    return 1;
+}
 /* Actor script drops and player death must use the same live map queue. */
 int G_Cod1MapDropsReady(uint64_t epoch,int now){
     if(!gscTestSession||!gscTestId||epoch!=gscTestMapEpoch||now!=level.time||
@@ -1204,8 +1219,7 @@ static void GscTestDrop( void ) {
     GscTestFinaleCancel();GscChangeCancel();
     GscSoundNotifyReset();
 #if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
-    if(!GscMapDropStop()){G_Printf("[Campaign] map item cleanup refused\n");gscTestStopRequested=1;return;}
-    if(gscTestTurret.dropSelected){if(!G_Cod1DroppedItemsStop(gscTestId)){G_Printf("R233 dropped-item cleanup refused\n");gscTestStopRequested=1;return;}gscTestTurret.dropSelected=0;}
+    if(!GscTestReleaseDrops()){gscTestStopRequested=1;return;}
     G_Cod1HintOwnersReset();
     GscMapItemReset();GscTestGrenadeReset();
     GscTestTurretReset();
@@ -3166,9 +3180,15 @@ int G_Cod1GscTestEntityUseEvent( struct gentity_s *owner, struct gentity_s *play
 #include "g_cod1_combat_events.inc"
 #include "g_cod1_damage_command.inc"
 
-void G_Cod1GscTestShutdown( void ) {
+static void GscTestMapEnd(int beforeLoad){
+    char error[GSC_SESSION_ERROR_CAP];
+    if(!GscTestEnter())return;
+#if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
+    if(!GscTestReleaseDrops()){GscTestLeave();return;}
+#endif
     G_Cod1GscCampaignRetire47();
-    {char error[GSC_SESSION_ERROR_CAP];if(!GscTestHudReset(error,sizeof(error)))G_Printf("[GSC R200] shutdown HUD cleanup: %s\n",error);}
+    if(!GscTestHudReset(error,sizeof(error)))
+        G_Printf("[GSC R200] %s HUD cleanup: %s\n",beforeLoad?"load":"shutdown",error);
     G_Cod1PlayerNativeReset();
     GscTestPrecacheStringReset();
     GscTestTagFxReset();
@@ -3186,34 +3206,12 @@ void G_Cod1GscTestShutdown( void ) {
     GscTestMissionReset();
     GscTestObjectiveReset();
     G_Cod1EntityMapEnd();
-    if (!GscTestEnter()) return;
-    GscTestDrop(); GscTestLeave();
-}
-void G_Cod1GscTestBeforeLoad( void ) {
-    G_Cod1GscCampaignRetire47();
-    {char error[GSC_SESSION_ERROR_CAP];if(!GscTestHudReset(error,sizeof(error)))G_Printf("[GSC R200] load HUD cleanup: %s\n",error);}
-    G_Cod1PlayerNativeReset();
-    GscTestPrecacheStringReset();
-    GscTestTagFxReset();
-    GscTestSaveReset();
-    GscTurretPrecacheReset();GscTestItemReset();
-    GscTestAmbientReset();
-    GscTestDebugLineReset();
-    GscTestDebugTextReset();
-    GscTestShellshockReset();
-    GscTestCvarReset();
-    GscTestFxReset();
-    GscLoopDeliveryReset();
-    GscTestQuakeReset();
-    GscTestBlastEventsReset();
-    GscTestMissionReset();
-    GscTestObjectiveReset();
-    G_Cod1EntityMapEnd();
-    if (!GscTestEnter()) return;
-    if (gscTestSession)
+    if(beforeLoad&&gscTestSession)
         G_Printf("[GSC R77] stopped before save load: VM is not serialized/restored\n");
-    GscTestDrop(); GscTestLeave();
+    GscTestDrop();GscTestLeave();
 }
+void G_Cod1GscTestShutdown( void ) { GscTestMapEnd(0); }
+void G_Cod1GscTestBeforeLoad( void ) { GscTestMapEnd(1); }
 #else
 /* Avoid an empty translation unit in base builds. */
 typedef int cod1_gsc_test_disabled_translation_unit;
