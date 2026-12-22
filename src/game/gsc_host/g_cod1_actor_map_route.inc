@@ -119,6 +119,9 @@ static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_
  memcpy(v.delta,a->defaults.lifeWords+(0x298-0x26c)/4,sizeof(v.delta));
  v.mask=a->defaults.lifeWords[(0x2d0-0x26c)/4];
  v.inRange=a->rawGoalCell078f;
+ memcpy(v.goal,cod1Sentients[l->sentientIndex].rawGoal.position,sizeof(v.goal));
+ v.goalRadius=cod1Sentients[l->sentientIndex].defaults.goalradius;
+ v.personalSpace=a->defaults.allocation.personalspace;
  memcpy(v.velocity,a->defaults.lifeWords+(0x278-0x26c)/4,sizeof(v.velocity));
  for(i=0;i<C1AF14_ROWS;i++){
   const cod1SentientRecord_t*t=cod1Sentients+i;
@@ -143,6 +146,7 @@ static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_
       !ActorMapDeathSource(peer)))return 0;
    if(!memcmp(&peer->avoidance778,&empty,sizeof(empty))){
     p->motionKnown=1;
+    p->goalKnown=1;p->inRange=peer->rawGoalCell078f;
     p->hit=(int)peer->defaults.lifeWords[(0x35c-0x26c)/4];
     /* 53A09 treats a peer with a current contact as stationary. */
     if(!peer->mapPath.contact.serial)

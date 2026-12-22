@@ -21,6 +21,22 @@ static double C1AD14Dist(const float *origin,const float *other){
     float x=(float)((double)origin[0]-other[0]),y=(float)((double)origin[1]-other[1]);
     return (double)x*x+(double)y*y;
 }
+/* GAME 54544..54645. For a short turn the selected peer can already
+ * occupy the owner's destination. Use the peer's current position here
+ * even though the preceding corridor test used its trajectory base.
+ * Return -1 for missing input, 0 to resume 53FEB, 1 for the paired stop. */
+static int C1AD14YieldGoal(const C1AF14Frame*v,const C1AF14Member*r,const float*other){
+    float z,radius,distance,settings[3]={v->goalRadius,v->personalSpace,0};
+    if(r->goalKnown!=1||(unsigned)r->inRange>1u)return -1;
+    if(!r->inRange)return 0;
+    if(!C1MMP14_Vec(v->goal)||!C1MMP14_Vec(settings)||v->goalRadius<0||v->personalSpace<0)return -1;
+    z=(float)((double)other[2]-v->goal[2]);
+    if((double)z*z>=6400.0)return 0;
+    radius=v->goalRadius<v->personalSpace?v->goalRadius:v->personalSpace;
+    if(radius<30)radius=30;
+    distance=(float)C1AD14Dist(v->goal,other);
+    return distance<(float)((double)radius*radius)&&C1AD14Dist(v->goal,v->origin)>distance;
+}
 typedef struct {
     int pass,probe;
     uint32_t mask;
@@ -125,10 +141,10 @@ static int C1AD14Inner(unsigned char *p,const C1AF14Frame *v,C1AF14Stage *s,
     if(r->kind!=C1AF14_ACTOR||r->motionKnown!=1||r->team!=v->members[v->owner].team||
        !C1MMP14_Vec(r->delta)||!C1MMP14_Vec(v->velocity)||(unsigned)v->inRange>1u||
        (s->nearSquared<900.f&&r->hit!=2047))return 0;
-    /* At short lookahead GAME 54544 checks the peer's goal before
-     * yielding. With no existing pair, a running Actor at least 37.5
-     * units away takes 53FEB for either state of the peer's goal. */
-    if(!(p[0x3b8]&3)&&look<60&&s->nearSquared<1406.25f)return 0;
+    /* Check occupancy before reusing a running detour. A genuine yield
+     * needs the separate +778/+77C pair and 53330 stationary visit. */
+    if(!(p[0x3b8]&3)&&look<60&&s->nearSquared<1406.25f&&
+       C1AD14YieldGoal(v,r,other)!=0)return 0;
     if(s->tail!=r->slot){
         s->tail=r->slot;s->store6fe=1;s->store774=1;s->deadline=0;
     }

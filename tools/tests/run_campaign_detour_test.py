@@ -129,6 +129,63 @@ int main(void){
   memcpy(old,p,sizeof(old));C1PFSetShort(old,0x38a,81);
   assert(!memcmp(old,out,sizeof(out)));
  }
+ /* The selected peer can cross the 37.5 boundary during a live
+  * retry. A stationary peer at the owner's goal needs a paired stop.
+  * None of these cases can renew the deadline or imply a fresh trace. */
+ {
+  int retry=0,yield=0;
+  /* For each offset, the eight nibbles give the four occupied
+   * distances for each radius pair, before height and arrival. */
+  static const unsigned occupied[8]={0x44444444u,0x77777777u,0x77777007u,0x77007000u,
+                                     0u,0x77777777u,0x70007000u,0x55555555u};
+  static const float limits[8][2]={{50,40},{20,40},{10,9},{56,82},{40,120},{110,40},{48,41},{80,80}};
+  static const float off[8][2]={{-18,0},{0,0},{30,0},{40,0},{-35,0},{7,3},{41,0},{-16,0}};
+  static const float dz[8]={0,80,-80,79.8f,-79.75f,0,32,1};
+  static const float d[4]={35.731f,32,37.4998f,37.5f};
+  C1AF14Member*r=v.members+1;
+  C1PFSetShort(p,0x38a,81);C1PFSetShort(p,0x384,2);
+  v.deadline=7300;
+  scene=(Scene){0};memcpy(old,p,sizeof(p));
+  memset(out,0xa5,sizeof(out));memcpy(before,out,sizeof(out));
+  r->trBase[0]=35.73f;
+  assert(!run(out,p,&v,&step,&scene)&&!memcmp(out,before,sizeof(out)));
+  r->goalKnown=1;
+  for(i=0;i<4096;i++){
+   const int a=(i/8)%8,b=(i/64)%8;
+   float x=(float)(-1069.25867f+d[(i/2)%4]);
+   float y=4818.92383f;
+   int mustYield;
+   r->trBase[0]=x-(-1069.25867f);r->inRange=i&1;
+   v.goal[0]=(float)(x+off[b][0])-(-1069.25867f);
+   v.goal[1]=(float)(y+off[b][1])-y;
+   v.goal[2]=(float)(-23.875f+dz[i/512])+23.875f;
+   v.goalRadius=limits[a][0];v.personalSpace=limits[a][1];
+   assert(C1AF14Scan(p,&v,&saved)&&saved.classified==-1);
+   mustYield=(i&1)&&i/512!=1&&i/512!=2&&((occupied[b]>>((i/2)%32))&1u);
+   assert(mustYield==(saved.nearSquared<1406.25f&&C1AD14YieldGoal(&v,r,r->trBase)==1));
+   memcpy(out,before,sizeof(out));
+   if(mustYield){
+    assert(!run(out,p,&v,&step,&scene)&&!memcmp(out,before,sizeof(out))&&!memcmp(&saved,&step,sizeof(step)));
+    yield++;
+   }else{
+    assert(run(out,p,&v,&step,&scene)&&!memcmp(out,old,sizeof(out)));
+    assert(step.tail==81&&!step.classified&&step.deadline==7300&&!step.store774&&!step.store770);
+    retry++;
+   }
+   assert(!scene.probe&&!scene.world&&!memcmp(p,old,sizeof(p)));
+  }
+  assert(retry==3466&&yield==630);
+  r->inRange=1;v.goalRadius=50;v.personalSpace=40;
+  v.goal[0]=35;v.goal[1]=v.goal[2]=0;r->trBase[0]=35;
+  assert(!run(out,p,&v,&step,&scene));
+  {float actual[3]={35,0,80};
+   assert(C1AD14Try(out,p,&v,&step,actual,500,trace,probe,&scene));
+   assert(!scene.probe&&!scene.world&&step.deadline==7300&&!memcmp(out,old,sizeof(out)));
+  }
+  v.goal[0]=NAN;
+  assert(!run(out,p,&v,&step,&scene));
+  printf("PASS short detour retained=%d paired-stop=%d independent live height and trajectory\n",retry,yield);
+ }
  printf("PASS detour short=4 sides=2 blocked=1 nearest=2 retention=2 atomic-failures=%d\n",legs+queries);
  return 0;
 }

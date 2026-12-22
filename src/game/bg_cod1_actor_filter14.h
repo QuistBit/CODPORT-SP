@@ -13,6 +13,7 @@ typedef struct {
     float trBase[3];
     int motionKnown,hit,player,enemy;
     float delta[3];
+    int goalKnown,inRange;
 } C1AF14Member;
 typedef struct {
     int now,owner,category,nonzero11d0,empty778,timeout,deadline;
@@ -21,6 +22,7 @@ typedef struct {
     C1AF14Member members[C1AF14_ROWS];
     int inRange;
     float velocity[3];
+    float goal[3],goalRadius,personalSpace;
 } C1AF14Frame;
 typedef struct {
     int classified,nearKind,nearIndex;
