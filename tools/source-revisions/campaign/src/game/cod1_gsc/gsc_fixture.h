@@ -1573,8 +1573,9 @@ typedef struct {
     /* Optional native Training frame and read-only Actor lease callbacks. */
     int (*frame_active)(void);
     int (*actor_current)(const GscEntityRef *,uint64_t);
-    /* Only the synchronous native campaign binding supplies this owner. */
+    /* Only the synchronous native campaign binding supplies these owners. */
     int (*vehicle_current)(const GscEntityRef *,uint64_t);
+    int (*damage_trigger_current)(const GscEntityRef *,uint64_t);
 } GscReadOnlyContext;
 void gsc_runtime_bind_readonly_context(GscRuntime *, const GscReadOnlyContext *,
     void *, int (*validate)(void *, const GscEntityRef *));

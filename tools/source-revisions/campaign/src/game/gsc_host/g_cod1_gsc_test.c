@@ -280,6 +280,7 @@ static void GscTestError( char *error, size_t capacity, const char *message ) {
 static int GscTestEarlyCurrent(void);
 static int gscTestPreparingEarly;
 #include "../cod1_gsc/gsc_training_readonly.h"
+extern int G_Cod1DamageTriggerThreadCurrent(const GscEntityRef *,uint64_t);
 static int GscTestModuleReadCurrent( void ) {
     if ( gscTestPreparingEarly && !GscTestEarlyCurrent() ) {
         return 0;
@@ -2412,6 +2413,7 @@ admit_program:
         readonlyContext.developer.current=GscMapDeveloperCurrent;
         readonlyContext.frame_active=GscCampaignScanActive;
         readonlyContext.vehicle_current=G_Cod1VehicleThreadCurrent;
+        readonlyContext.damage_trigger_current=G_Cod1DamageTriggerThreadCurrent;
         G_Cod1BindReadOnlyActor(&readonlyContext);
         gsc_session_bind_scan(gscTestSession,gscTestId,G_Cod1EntityHost(),&readonlyContext,1);
     }else if (readonlyContext.map.current && readonlyContext.animation.current) {
