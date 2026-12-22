@@ -146,11 +146,11 @@
     "period": 10,
     "source": "../deferred-research/readiness.py"
   },
-  "iteration": 710,
-  "experiment": "E0712",
-  "development_count": 646,
+  "iteration": 711,
+  "experiment": "E0713",
+  "development_count": 647,
   "inventory_complete": false,
-  "src_tree": "f74e7fadd3ffd673cc53540f35ccc9c67dce673e",
+  "src_tree": "336c0196d803b3f45418f01a9bcd569dbf7a25cf",
   "evidence": {
     "exe": "native-game-runtime/EXECUTABLE_STATUS.md",
     "E0607": "native-game-runtime/evidence/iteration-0605/README.md",
@@ -395,7 +395,8 @@
     "E0709": "native-game-runtime/evidence/iteration-0707/README.md",
     "E0710": "native-game-runtime/evidence/iteration-0708/README.md",
     "E0711": "native-game-runtime/evidence/iteration-0709/README.md",
-    "E0712": "native-game-runtime/evidence/iteration-0710/README.md"
+    "E0712": "native-game-runtime/evidence/iteration-0710/README.md",
+    "E0713": "native-game-runtime/evidence/iteration-0711/README.md"
   },
   "groups": {
     "server": {
@@ -1728,7 +1729,8 @@
         "E0709",
         "E0710",
         "E0711",
-        "E0712"
+        "E0712",
+        "E0713"
       ],
       "gates": {
         "F": "++--",
@@ -1768,7 +1770,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 710,
+      "last_review": 711,
       "scores": {
         "F": 50,
         "A": 50,
@@ -1952,7 +1954,8 @@
         "E0709",
         "E0710",
         "E0711",
-        "E0712"
+        "E0712",
+        "E0713"
       ],
       "gates": {
         "F": "++--",
@@ -1999,7 +2002,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 710,
+      "last_review": 711,
       "scores": {
         "F": 50,
         "A": 25,
@@ -2744,7 +2747,8 @@
         "E0709",
         "E0710",
         "E0711",
-        "E0712"
+        "E0712",
+        "E0713"
       ],
       "gates": {
         "F": "++--",
@@ -2786,7 +2790,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 710,
+      "last_review": 711,
       "scores": {
         "F": 50,
         "A": 25,
@@ -3386,7 +3390,8 @@
         "E0709",
         "E0710",
         "E0711",
-        "E0712"
+        "E0712",
+        "E0713"
       ],
       "gates": {
         "F": "++--",
@@ -3434,7 +3439,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 710,
+      "last_review": 711,
       "scores": {
         "F": 50,
         "A": 50,
@@ -4858,7 +4863,8 @@
         "E0709",
         "E0710",
         "E0711",
-        "E0712"
+        "E0712",
+        "E0713"
       ],
       "gates": {
         "F": "++--",
@@ -4917,7 +4923,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 710,
+      "last_review": 711,
       "scores": {
         "F": 50,
         "A": 50,
@@ -5004,7 +5010,8 @@
         "E0709",
         "E0710",
         "E0711",
-        "E0712"
+        "E0712",
+        "E0713"
       ],
       "gates": {
         "F": "++--",
@@ -5050,7 +5057,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 710,
+      "last_review": 711,
       "scores": {
         "F": 50,
         "A": 50,
@@ -5439,7 +5446,8 @@
         "E0709",
         "E0710",
         "E0711",
-        "E0712"
+        "E0712",
+        "E0713"
       ],
       "gates": {
         "F": "++--",
@@ -5491,7 +5499,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 710,
+      "last_review": 711,
       "scores": {
         "F": 50,
         "A": 50,
@@ -5764,7 +5772,8 @@
         "E0709",
         "E0710",
         "E0711",
-        "E0712"
+        "E0712",
+        "E0713"
       ],
       "gates": {
         "F": "++--",
@@ -5817,7 +5826,7 @@
         ]
       },
       "last_assessment": 633,
-      "last_review": 710,
+      "last_review": 711,
       "scores": {
         "F": 50,
         "A": 50,
@@ -7833,7 +7842,7 @@
         "attachments",
         "surface"
       ],
-      "implemented": "Есть граф и обновление транспорта. В игре событие reached_end_node разбудило ожидающую задачу.",
+      "implemented": "Есть граф и обновление транспорта. В игре событие reached_end_node разбудило ожидающую задачу. E0713. Самолёт получил animdone. После установки маяка и начала десантирования сценарий создал бойца с углами точки появления. Следующая остановка на запуске потока у нового получателя.",
       "remaining": "Проверить разные классы, аварийное удаление, столкновения и управление.",
       "blockers": "Не показано визуальное совпадение всего пути и всех моделей.",
       "sources": [
@@ -7846,7 +7855,8 @@
         "E0524",
         "E0606",
         "E0638",
-        "E0712"
+        "E0712",
+        "E0713"
       ],
       "gates": {
         "F": "++--",
@@ -7884,7 +7894,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 710,
+      "last_review": 711,
       "scores": {
         "F": 50,
         "A": 25,
@@ -8593,7 +8603,8 @@
         "DR.E0640",
         "E0671",
         "E0672",
-        "E0712"
+        "E0712",
+        "E0713"
       ],
       "gates": {
         "F": "++--",
@@ -8640,7 +8651,7 @@
       "readiness": null,
       "delta_pp": null,
       "last_assessment": 639,
-      "last_review": 710,
+      "last_review": 711,
       "deferred_cases": [
         "M69",
         "E0640"
@@ -11812,6 +11823,24 @@
       "reason": "Проверены смерть и ранение часового с возвратом к бою, проезд грузовиков и установка маяка. После вызова автосохранения остановка на анимации самолёта. Оценки сохранены.",
       "changes": {},
       "review": "Сверены 82 системы, 201 зависимость без циклов и 167 путей исходников. На 20 прямых запусках Pathfinder проверены GAME 86 и CGAME 61, две версии ENGINE и CGAME, одна UI. Все четыре файла 322m совпадают с ZIP. Проверены контакт транспорта с зоной, время жизни script_origin и возврат из реакции на ранение. Анимация машины, сериализация VM и прохождение всей миссии остаются открытыми."
+    },
+    {
+      "iteration": 711,
+      "experiment": "E0713",
+      "affected": [
+        "vehicles",
+        "actor",
+        "scripted",
+        "xanim",
+        "vm",
+        "scheduler",
+        "game",
+        "cgame",
+        "abi",
+        "entity-lifetime"
+      ],
+      "reason": "Самолёт получил animdone. После установки маяка и начала десантирования сценарий создал бойца с углами точки появления. Следующая остановка на запуске потока у нового получателя. Оценки сохранены.",
+      "changes": {}
     }
   ],
   "last_dependency_review": 710,

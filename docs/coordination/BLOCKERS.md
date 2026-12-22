@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0713](../optimization/native-game-runtime/evidence/iteration-0711/README.md)** Pathfinder, realplane_guy_drops, строка 942. В отдельном запуске 324 отказ выстрела в ShootVolley. В журнале E0712 Lite три других остановки при стрельбе, мимике и getaiarray.
+
 **[E0712](../optimization/native-game-runtime/evidence/iteration-0710/README.md)** Pathfinder дошёл до plane_idle, строка 694. Выбор анимации машины направлен в каталог Actor. Отдельно остался единичный отказ выстрела на бегу у бункера в 309. Запись и загрузка GSC не подтверждены.
 
 **[E0711](../optimization/native-game-runtime/evidence/iteration-0709/README.md)** Требуется передать машине и триггеру события контакта, затем активировать очередь trigger. Не подтверждены все варианты ранения и пересчёта у стены. Полного прохождения Pathfinder нет.

@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0713](../optimization/native-game-runtime/evidence/iteration-0711/README.md)** Проверить три отказа из журнала игрока и владение получателем потока после создания десантника. Сохранить проверки поколений, исходные GSC и обычный ввод.
+
 **[E0712](../optimization/native-game-runtime/evidence/iteration-0710/README.md)** Проверить setflaggedAnimKnobAll на активном дереве машины, ход часов и доставку animdone. Повторить бой у бункера и установку маяка.
 
 **[E0711](../optimization/native-game-runtime/evidence/iteration-0709/README.md)** Продолжить на Pathfinder от реального контакта автомобиля с trigger_multiple. Сверить действия сценария, положение машины и доступ к маяку.
