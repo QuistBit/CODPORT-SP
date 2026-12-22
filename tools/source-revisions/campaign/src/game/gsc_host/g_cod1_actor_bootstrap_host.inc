@@ -812,8 +812,11 @@ static int Cod1MapModelPrivate(const void *p,size_t n){
 }
 /* A trigger is an inline volume, not a script_brushmodel. Only its
  * spawnflags may be read here, against the same registered allocation
- * and channel mask used by trigger dispatch. */
-enum { C1_FIELD_MODEL_NAME, C1_FIELD_BRUSH_NAME, C1_FIELD_BRUSH_FLAGS, C1_FIELD_TRIGGER_FLAGS };
+ * and channel mask used by trigger dispatch. A typed BSP spawner has
+ * its own non-Actor allocation. Read the live integer, including bits
+ * other than the factory selector, while its intake is still current. */
+enum { C1_FIELD_MODEL_NAME, C1_FIELD_BRUSH_NAME, C1_FIELD_BRUSH_FLAGS, C1_FIELD_TRIGGER_FLAGS,
+       C1_FIELD_SPAWNER_FLAGS };
 static int Cod1MapModelCurrent(GscMapExecutionCertificate *map,const GscEntityRef *input,
     const GscEntityRef *ref,const gentity_t *snapshot,int now,int kind){
     const gentity_t *e=&g_entities[ref->slot];
@@ -822,14 +825,15 @@ static int Cod1MapModelCurrent(GscMapExecutionCertificate *map,const GscEntityRe
         level.time==now&&!level.restarted&&!memcmp(input,ref,sizeof(*ref))&&
         G_Cod1EntitySameAllocation(ref)&&G_Cod1EntityHost()->validate(NULL,ref)==1&&
         !memcmp(e,snapshot,sizeof(*e))&&e->classname&&
-        (kind==C1_FIELD_TRIGGER_FLAGS?G_Cod1PathTriggerMultipleCurrent(ref):
+        (kind==C1_FIELD_SPAWNER_FLAGS?Cod1PathEntitySpawnerCurrent(ref):
+         kind==C1_FIELD_TRIGGER_FLAGS?G_Cod1PathTriggerMultipleCurrent(ref):
          kind==C1_FIELD_MODEL_NAME?!strcmp(e->classname,"script_model"):
          (kind==C1_FIELD_BRUSH_NAME||kind==C1_FIELD_BRUSH_FLAGS)&&
            !strcmp(e->classname,"script_brushmodel")&&Cod1CampaignInlineOwner(ref,e))&&
         G_Cod1ScriptBlastNonActor(e);
 }
 static int Cod1MapModelRead(const GscEntityRef *input,GscStringCastValue *out,char *error,size_t size,int kind){
-    int flags=kind==C1_FIELD_BRUSH_FLAGS||kind==C1_FIELD_TRIGGER_FLAGS;
+    int flags=kind==C1_FIELD_BRUSH_FLAGS||kind==C1_FIELD_TRIGGER_FLAGS||kind==C1_FIELD_SPAWNER_FLAGS;
     GscMapExecutionCertificate map=cod1ActorPrefixHost.map_certificate;
     GscEntityRef ref;
     GscStringCastValue value={0};
@@ -916,6 +920,8 @@ static int Cod1CampaignFieldRead(void *user,const GscEntityRef *ref,const char *
         if(classname&&!Q_stricmp(name,"model")&&(brush||!strcmp(classname,"script_model")))
             return Cod1MapModelRead(ref,out,error,size,brush?C1_FIELD_BRUSH_NAME:C1_FIELD_MODEL_NAME);
         if(classname&&!Q_stricmp(name,"spawnflags")){
+            if(G_Cod1SpawnerIntakeIdentity(ref))
+                return Cod1MapModelRead(ref,out,error,size,C1_FIELD_SPAWNER_FLAGS);
             if(brush)return Cod1MapModelRead(ref,out,error,size,C1_FIELD_BRUSH_FLAGS);
             if(!strcmp(classname,"trigger_multiple")||!strcmp(classname,"trigger_friendlychain"))
                 return Cod1MapModelRead(ref,out,error,size,C1_FIELD_TRIGGER_FLAGS);

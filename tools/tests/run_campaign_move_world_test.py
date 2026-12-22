@@ -26,16 +26,17 @@ typedef struct {int linked,bmodel,contents,svFlags;float mins[3],maxs[3];} entit
 typedef struct {int number,eType,modelindex;} entityState_t;
 typedef struct {struct {int clientNum,pm_type;} ps;struct {int connected;}pers;} gclient_t;
 typedef struct {int inuse,spawnflags,health,cod1DroppedAmmo;entityShared_t r;entityState_t s;float wait,random;
- gclient_t*client;const char *classname,*model,*target;int nextthink;void(*touch)(void),(*use)(void),(*think)(void);} gentity_t;
+ gclient_t*client;const char *classname,*model,*target;int nextthink;void(*touch)(void),(*use)(void),(*think)(void),(*die)(void);
+ int numScriptEvents;void *scriptEvents;} gentity_t;
 typedef struct {unsigned slot,generation,epoch;} GscEntityRef;
 typedef struct {int linked;unsigned contents,flags;} cod1ActorPathView_t;
 typedef int cod1PlayerLifetime_t;
 typedef struct {GscEntityRef entity;int present,kind,projected,model,spawnflags,birth,flags;unsigned nativeContents;float multipleWait,multipleRandom;
- entityShared_t shape;const char*modelName;} C1PathEntityRecord;
+ entityShared_t shape;const char*modelName;uint64_t spawnerIntake;} C1PathEntityRecord;
 static gentity_t g_entities[2];
 static C1PathEntityRecord cod1PathEntities[2];
 static gclient_t g_clients[2];
-static struct {int maxclients,time,restarted;gclient_t*clients;}level;
+static struct {int maxclients,time,restarted,spawning;gclient_t*clients;}level;
 static int current,reciprocal,itemLive,vehicle;
 #define CONTENTS_ITEM 256
 #define CONTENTS_TRIGGER 0x40000000
@@ -77,16 +78,43 @@ static struct {int(*validate)(void*,const GscEntityRef*);} host={validate};
 #define Cod1AiPrivate(p,n) 0
 #define G_Cod1EntityStorageProtected(p,n) ((p)==(const void*)(g_entities+1))
 #define trap_GetConfigstring(i,t,n) assert(0)
+static uint64_t intake,testActorId;
+#define G_Cod1SpawnerIntakeIdentity(q) (intake)
+#define G_Cod1ActorPresenceRead(q,p,e,n) ((*(p)=testActorId),1)
 #include "fields.inc"
-static void flags(int expected){
+static void fieldValue(int kind,int expected){
  GscStringCastValue result,before;
  GscEntityRef ref={1,2,3};
  checks=0;
  memset(&result,0x55,sizeof(result));before=result;
- assert(Cod1MapModelRead(&ref,&result,NULL,0,C1_FIELD_TRIGGER_FLAGS)==expected);
+ assert(Cod1MapModelRead(&ref,&result,NULL,0,kind)==expected);
  assert(!cod1MapModelReading);
  if(expected){assert(checks==2&&result.type==5&&result.integer==g_entities[1].spawnflags);++fields;}
  else assert(!memcmp(&before,&result,sizeof(result)));
+}
+static void flags(int expected){fieldValue(C1_FIELD_TRIGGER_FLAGS,expected);}
+static void spawnerFields(void){
+ C1PathEntityRecord*r=cod1PathEntities+1;
+ gentity_t*e=g_entities+1;
+ int i;
+ memset(e,0,sizeof(*e));memset(r,0,sizeof(*r));current=1;
+ r->kind=11;r->birth=3;r->present=1;r->entity=(GscEntityRef){1,2,3};
+ e->inuse=1;e->classname="actor_spawner";
+ r->spawnerIntake=intake=UINT64_C(0x100000005);
+ for(i=0;i<256;i++){
+  e->spawnflags=1|(i<<1);fieldValue(C1_FIELD_SPAWNER_FLAGS,1);
+ }
+ e->spawnflags=-1;fieldValue(C1_FIELD_SPAWNER_FLAGS,1);
+ intake=5;fieldValue(C1_FIELD_SPAWNER_FLAGS,0);intake=r->spawnerIntake;
+ testActorId=4;fieldValue(C1_FIELD_SPAWNER_FLAGS,0);testActorId=0;
+ level.spawning=1;fieldValue(C1_FIELD_SPAWNER_FLAGS,0);level.spawning=0;
+ e->touch=G_Cod1TriggerMultipleTouch;fieldValue(C1_FIELD_SPAWNER_FLAGS,0);e->touch=NULL;
+ ++r->entity.epoch;fieldValue(C1_FIELD_SPAWNER_FLAGS,0);--r->entity.epoch;
+ for(i=1;i<=5;i++){
+  fault=i;fieldValue(C1_FIELD_SPAWNER_FLAGS,0);fault=0;r->entity.generation=2;
+ }
+ r->kind=2;fieldValue(C1_FIELD_SPAWNER_FLAGS,0);
+ assert(!Cod1MapModelRead(&r->entity,(GscStringCastValue*)(g_entities+1),NULL,0,C1_FIELD_SPAWNER_FLAGS));
 }
 static void triggerFields(void){
  C1PathEntityRecord*r=cod1PathEntities+1;
@@ -125,7 +153,6 @@ static int G_Cod1PathEntityRead(const GscEntityRef*q,unsigned*out){
 #define G_Cod1PlayerLifetimeRead(q,p) 0
 #define G_Cod1PlayerLifetimeSameCompleted(p) 0
 #define Cod1PathEntityTurretCurrent(q) 0
-#define Cod1PathEntitySpawnerCurrent(q) 0
 #define G_Cod1TurretNavigationMask(q,out) 0
 #define Cod1NavigationTriggerMask(q,m,out) 0
 #define Cod1NavigationModelMask(q,m,out) 0
@@ -211,6 +238,7 @@ int main(void){
   }
  }
  assert(fields==128);
+ spawnerFields();assert(fields==128+257);
  printf("PASS world rows=%d refused=%d flags=%d\n",passed,rejected,fields);
  return 0;
 }
@@ -228,7 +256,8 @@ def main():
     body = (trigger[trigger.index("uint32_t G_Cod1TriggerMultipleContents(int f)"):].split("\n}", 1)[0] + "\n}\n" +
             registry[registry.index("static int Cod1MultipleBound("):registry.index("void G_Cod1PathTriggerMultipleBorn(")])
     host = (GAME / "gsc_host/g_cod1_actor_bootstrap_host.inc").read_text(encoding="utf-8")
-    fields = host[host.index("static int Cod1CampaignInlineValue("):host.index('#include "../g_cod1_vehicle.h"', host.index("static int Cod1MapModelRead("))]
+    fields = (registry[registry.index("static int Cod1PathEntitySpawnerCurrent("):registry.index("static int Cod1PathEntityBrushBorn(")] +
+              host[host.index("static int Cod1CampaignInlineValue("):host.index('#include "../g_cod1_vehicle.h"', host.index("static int Cod1MapModelRead("))])
     row = (src[src.index("typedef struct {int active,kind;"):src.index("static struct {uint64_t serial")] +
            src[src.index("enum { C1NW_TRIGGER="):].split(";", 1)[0] + ";\n" +
            src[src.index("static int Cod1NavigationWorldRow("):src.index("void G_Cod1NavigationWorldEnd(")])
