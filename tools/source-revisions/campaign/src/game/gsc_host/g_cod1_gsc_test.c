@@ -941,7 +941,8 @@ static GscSession *GscTestCreateMode40(const GscSessionHost *host,int mapActors,
     spawner_arrays.collect_all=GscTestSpawnerArrayCollect;randomint.draw=GscTestRandomIntDraw;randomfloat.draw=GscTestRandomFloatDraw;keybinding.query=GscTestKeyBindingQuery;
     entity_queries.by_number=GscTestEntityByNumber;entity_queries.collect_team=GscTestSpawnerTeamArrayCollect;
     session=gsc_session_create_with_dynamic_randomfloat(host,
-        (spawn||gscTestEntityMode==45)?G_Cod1SpawnerPoseEntityHost():G_Cod1EntityHost(),G_Cod1EntityAccessHost(),
+        (spawn||gscTestEntityMode==45)?G_Cod1SpawnerPoseEntityHost():G_Cod1EntityHost(),
+        spawn?G_Cod1SpawnerPoseAccessHost():G_Cod1EntityAccessHost(),
         gscTestEntityMode==45?GscTestSpawnerPoseControlHost():spawn?G_Cod1SpawnerPoseControlHost():G_Cod1EntityControlHost(),
         G_Cod1EntityCollectionHost(),G_Cod1EntityPredicateHost(),spawn?&factory:NULL,
         &music,&resources,&objectives,&console,&hud,&mission,&blast,&quake,&fx,&cvars,

@@ -1,0 +1,185 @@
+"""Exercise live script_model record/parent ownership and the terminal visit on x86."""
+import argparse
+from pathlib import Path
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[2]
+GAME = ROOT / "tools/source-revisions/campaign/src/game"
+SRC = ROOT / "src/game"
+
+PRE = r"""
+#include <assert.h>
+#include <stdio.h>
+#include <stdint.h>
+#include "bg_cod1_entity_link_math.h"
+#include "bg_cod1_scripted_link.h"
+#include "cod1_spatial.h"
+typedef struct {uint64_t epoch;unsigned slot,generation;} GscEntityRef;
+#include "g_cod1_script_record_edge.h"
+enum {MAX_CLIENTS=1,MAX_GENTITIES=8,TR_INTERPOLATE=1,COD1_DOBJ_OK=1};
+typedef float vec3_t[3];
+typedef struct {int trType;} trajectory_t;
+typedef struct {
+    struct {int number;float origin[3],angles[3];trajectory_t pos,apos;} s;
+    struct {float currentOrigin[3],currentAngles[3];} r;
+    int tagName,tagParent,teamchain,teammaster;
+} gentity_t;
+typedef struct { int tag; } C1LinkTag;
+static gentity_t g_entities[MAX_GENTITIES];
+static struct {int time,framenum;} level={100,2};
+static GscEntityRef child={1,2,31},parent={1,3,44};
+static int cod1EntityLinkBusy,cod1EntityLinkCancelled,reads,links,stops,change,finish;
+static uint64_t stamp=9;
+static C1LinkTag cod1LinkTags[MAX_GENTITIES];
+"""
+
+HOST = r"""
+typedef struct {
+    GscEntityRef owner;
+    int kind,loading,releasing,editing;
+    GscTreeModel tree;
+    GscScriptPlayback playback;
+} ScriptModelThreadOwner;
+static ScriptModelThreadOwner scriptModelThreads[MAX_GENTITIES];
+static C1EntityLink cod1EntityLinks[MAX_GENTITIES];
+static struct {GscEntityRef owner;} scriptMotion[MAX_GENTITIES][2];
+static int G_Cod1EntitySameAllocation(const GscEntityRef*r){
+    return r&&(EntityLinkSame(r,&child)||EntityLinkSame(r,&parent));
+}
+static int ScriptModelThreadCurrent(const GscEntityRef*r,unsigned gen){
+    return gen==child.generation&&EntityLinkSame(r,&scriptModelThreads[child.slot].owner);
+}
+static int G_Cod1EntityCapture(const gentity_t*e,GscEntityRef*r){
+    if(e!=g_entities+child.slot)return 0;*r=child;return 1;
+}
+static uint64_t G_Cod1LinkReadStamp(const GscEntityRef*r){return EntityLinkSame(r,&child)?stamp:0;}
+static int G_Cod1ScriptFrameEntered(void){return 1;}
+static int EntityLinkMap(void){return 1;}
+static uint64_t G_Cod1EntityMapEpoch(void){return 1;}
+static int ActorTeleportPublish(const GscEntityRef*r){return EntityLinkSame(r,&child);}
+static int EntityLinkCapable(const GscEntityRef*r){return G_Cod1EntitySameAllocation(r);}
+static int EntityLinkParentFrame(const GscEntityRef*r,const GscEntityRef*p,const C1LinkTag*t,uint64_t turn,float m[12]){
+    const gentity_t *source=g_entities+parent.slot;
+    assert(EntityLinkSame(r,&child)&&(!turn||turn==stamp)&&!t);
+    ++reads;
+    if(change==reads)++cod1EntityLinks[child.slot].parent.generation;
+    return EntityLinkSame(p,&parent)&&C1EL_Frame(source->r.currentOrigin,source->r.currentAngles,m);
+}
+static int EntityLinkModelCurrent(const GscEntityRef*p,const C1LinkTag*t){return 0;}
+static GscScriptPlayback* G_Cod1ScriptPlayback(const GscEntityRef*r,const GscTreeModel*t){
+    ScriptModelThreadOwner *m=scriptModelThreads+child.slot;
+    return EntityLinkSame(r,&child)&&t==&m->tree?&m->playback:NULL;
+}
+static int G_Cod1ScriptPlayingSet(const GscEntityRef*r,const GscTreeModel*t){assert(0);return 0;}
+static void G_SetOrigin(gentity_t*e,const float*p){
+    memcpy(e->r.currentOrigin,p,12);e->s.pos.trType=0;
+}
+static void G_SetAngle(gentity_t*e,const float*p){
+    memcpy(e->r.currentAngles,p,12);e->s.apos.trType=0;
+}
+static int published[20];
+static void trap_LinkEntity(gentity_t*e){published[links++]=e->s.pos.trType;}
+static int trap_Cod1DObjPlayback(const cod1PlayRequest_t*q,void*l,cod1PlayResult_t*out,void*b){
+    cod1PlaySample_t sample={0};
+    assert(!l&&!b&&q->gameTime==level.time&&q->clip==4&&q->cursor==2);
+    out->version=q->version;out->bytes=sizeof(*out);out->frame=9;out->cursor=q->cursor;
+    if(q->operation==COD1_PLAY_STOP){++stops;++out->cursor;return COD1_DOBJ_OK;}
+    assert(q->operation==COD1_PLAY_SAMPLE);
+    sample.present=1;sample.clip=q->clip;sample.q[1]=1;sample.phase=finish?1:.5f;
+    memcpy(out->record,&sample,sizeof(sample));return COD1_DOBJ_OK;
+}
+"""
+
+TEST = r"""
+#include "g_cod1_script_record_visit.inc"
+
+int main(void){
+    const float start[3]={10,20,7},zero[3]={0};
+    gentity_t *self=g_entities+child.slot,*p=g_entities+parent.slot;
+    C1EntityLink *edge=cod1EntityLinks+child.slot;
+    ScriptModelThreadOwner *model=scriptModelThreads+child.slot;
+    GscScriptPlayback *play=&model->playback;
+    cod1ScriptRecordEdge_t ref;
+    c1asr14Record_t record={0};
+    self->s.number=child.slot;
+    model->owner=child;model->kind=1;model->tree.topology=9;
+    play->cursor=2;play->space.definition=4;play->clip=4;play->recordLive=1;
+    assert(C1ASR14_NormalBasis(&record,4,0,start,zero));
+    memcpy(play->record,&record,sizeof(record));
+    assert(EntityLinkDynamicModel(&child));
+    ++model->owner.generation;assert(!EntityLinkDynamicModel(&child));--model->owner.generation;
+    assert(G_Cod1ScriptRecordPrepare(&child,&ref)&&!ref.parent.epoch);
+    edge->owner=child;edge->parent=parent;
+    assert(!G_Cod1ScriptRecordCommit(&child,&ref));
+    p->r.currentOrigin[0]=100;
+    assert(G_Cod1ScriptRecordPrepare(&child,&ref)&&reads==1);
+    ++edge->parent.generation;assert(!G_Cod1ScriptRecordCommit(&child,&ref));--edge->parent.generation;
+    assert(G_Cod1ScriptRecordCommit(&child,&ref));
+    p->r.currentOrigin[0]=105;
+    assert(G_Cod1ScriptRecordVisit(self)==1&&reads==3&&links==1);
+    assert(self->r.currentOrigin[0]==15&&edge->local[9]==-90);
+    assert(edge->reference[9]==-100&&play->clip==4&&play->recordLive);
+    p->r.currentOrigin[0]=120;
+    finish=1;
+    assert(G_Cod1ScriptRecordVisit(self)==1&&reads==5&&links==2&&stops==1);
+    assert(self->r.currentOrigin[0]==30&&play->cursor==3&&!play->clip&&play->recordLive);
+    p->r.currentOrigin[0]=126;
+    assert(G_Cod1ScriptRecordVisit(self)==1&&!play->recordLive&&reads==6);
+    assert(links==4&&published[2]==0&&published[3]==TR_INTERPOLATE);
+    assert(self->r.currentOrigin[0]==36&&G_Cod1ScriptRecordVisit(self)==0);
+
+    play->clip=4;play->cursor=2;play->recordLive=1;
+    memcpy(play->record,&record,sizeof(record));finish=0;
+    change=reads+2;
+    assert(G_Cod1ScriptRecordVisit(self)==-1&&links==4&&!memcmp(play->record,&record,sizeof(record)));
+    assert(!cod1EntityLinkBusy&&self->r.currentOrigin[0]==36);
+    assert(!EntityLinkDetachRecord(&child,edge)&&!memcmp(play->record,&record,sizeof(record)));
+    edge->parent=parent;
+    p->r.currentOrigin[0]=151;
+    assert(EntityLinkDetachRecord(&child,edge));
+    memset(&edge->parent,0,sizeof(edge->parent));
+    assert(self->r.currentOrigin[0]==36&&play->clip==4&&play->recordLive);
+    assert(G_Cod1ScriptRecordVisit(self)==1&&links==5&&self->r.currentOrigin[0]==61);
+    puts("PASS dynamic script model, parent reference, stale generations, terminal double publication and live detach");
+    return 0;
+}
+"""
+
+
+def span(src, start, end):
+    return src[src.index(start):src.index(end, src.index(start))]
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--asan", action="store_true")
+    args = parser.parse_args()
+    links = (GAME / "gsc_host/g_cod1_entity_links.inc").read_text(encoding="utf-8")
+    dobj = (GAME / "cod1_dobj.h").read_text(encoding="utf-8")
+    host = (GAME / "g_cod1_entity_host.h").read_text(encoding="utf-8")
+    data = "\n".join([
+        PRE,
+        span(dobj, "#define COD1_PLAYBACK_VERSION", "typedef struct {uint32_t node;"),
+        span(host, "typedef struct {\n    cod1SpatialActorKey_t", "int G_Cod1ScriptTag("),
+        span(links, "typedef struct {GscEntityRef owner,parent;", "/* Owned by"),
+        span(links, "static int EntityLinkSame(", "static int EntityLinkOwner("),
+        HOST,
+        span(links, "static int EntityLinkOwner(", "static int EntityLinkMap("),
+        span(links, "static int EntityLinkDynamicModel(", "static int EntityLinkCapable("),
+        span(links, "static void EntityLinkPose(", "static int EntityLinkDetach("),
+        span(links, "int G_Cod1EntityLinkRunEntity(", "/* Only a bound immediate item"),
+        TEST,
+    ])
+    with tempfile.TemporaryDirectory() as work:
+        temp = Path(work)
+        (temp / "model.c").write_text(data, encoding="utf-8")
+        flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
+        subprocess.run(["cl", "/nologo", "/std:c11", "/MT", "/W3", "/I", GAME, "/I", SRC,
+                        "/I", SRC / "gsc_host", *flags, "model.c", "/link", "/incremental:no"],
+                       cwd=temp, check=True)
+        subprocess.run([temp / "model.exe"], cwd=temp, check=True)
+
+
+if __name__ == "__main__":
+    main()

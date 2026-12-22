@@ -1,5 +1,5 @@
 /* Included by g_spawn.c after its registry/domain/prefix owners. The native
- * origin setter 20038980 copies words and links only an already linked body.
+ * pose setters copy words. Only a linked body would need relinking.
  * This selected lane admits only an unlinked prototype, so every check and
  * the complete commit are pure. No caller/engine callback is hidden here. */
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
@@ -7,6 +7,8 @@
 static GscEntityHost cod1SpawnerPoseHost, cod1SpawnerPoseBase;
 static GscEntityControlHost cod1SpawnerPoseControl, cod1SpawnerPoseControlBase;
 static int cod1SpawnerPoseHostReady;
+static GscEntityAccessHost cod1SpawnerPoseAccess, cod1SpawnerPoseAccessBase;
+enum { SPAWNER_ORIGIN, SPAWNER_CONTROL_ORIGIN, SPAWNER_ANGLES };
 
 static int SpawnerPosePrivate(const void *p,size_t n) {
     return G_Cod1EntityStorageProtected(p,n) || Cod1ActorPrefixPrivate(p,n) ||
@@ -20,6 +22,8 @@ static int SpawnerPosePrivate(const void *p,size_t n) {
         Cod1SpawnerOverlap(p,n,&cod1SpawnerPoseBase,sizeof(cod1SpawnerPoseBase)) ||
         Cod1SpawnerOverlap(p,n,&cod1SpawnerPoseControl,sizeof(cod1SpawnerPoseControl)) ||
         Cod1SpawnerOverlap(p,n,&cod1SpawnerPoseControlBase,sizeof(cod1SpawnerPoseControlBase)) ||
+        Cod1SpawnerOverlap(p,n,&cod1SpawnerPoseAccess,sizeof(cod1SpawnerPoseAccess)) ||
+        Cod1SpawnerOverlap(p,n,&cod1SpawnerPoseAccessBase,sizeof(cod1SpawnerPoseAccessBase)) ||
         Cod1SpawnerOverlap(p,n,&cod1SpawnerPoseHostReady,sizeof(cod1SpawnerPoseHostReady));
 }
 /* Route by the exact retained record before considering mutable eligibility.
@@ -49,7 +53,9 @@ static int SpawnerPoseClass(const cod1SpawnerRecord_t *record,const char *name) 
     return original && !strcmp(original,name);
 }
 static int SpawnerPoseWrite(const GscEntityRef *input,
-    const float origin[3],char *error,size_t size,int control) {
+    const float value[3],char *error,size_t size,int field) {
+    const int angular=field==SPAWNER_ANGLES;
+    trajectory_t *trajectory;
     GscEntityRef ref;uint32_t bits[3];cod1SpawnerRecord_t *record;
     cod1EntityNativeStaticSnapshot_t source;gentity_t *ent;int i;
     /* An invalid active-client bound cannot safely classify diagnostics as
@@ -58,18 +64,21 @@ static int SpawnerPoseWrite(const GscEntityRef *input,
        ((level.maxclients>0)!=(level.clients!=NULL)))return 0;
     if((size&&!error) || SpawnerPosePrivate(error,size) ||
        Cod1SpawnerOverlap(input,sizeof(*input),error,size) ||
-       Cod1SpawnerOverlap(origin,sizeof(bits),error,size) ||
-       SpawnerPosePrivate(input,sizeof(*input)) || SpawnerPosePrivate(origin,sizeof(bits)))return 0;
-    if(!input || !origin)return Cod1SpawnerError(error,size,"spawner pose requires copied identity and vector");
-    ref=*input;memcpy(bits,origin,sizeof(bits));
+       Cod1SpawnerOverlap(value,sizeof(bits),error,size) ||
+       SpawnerPosePrivate(input,sizeof(*input)) || SpawnerPosePrivate(value,sizeof(bits)))return 0;
+    if(!input || !value)return Cod1SpawnerError(error,size,"spawner pose requires copied identity and vector");
+    ref=*input;memcpy(bits,value,sizeof(bits));
     record=SpawnerPoseRecord(&ref);
     if(!record) {
         if(!cod1SpawnerPoseHostReady)return 0;
-        if(control)return cod1SpawnerPoseControlBase.setorigin(cod1SpawnerPoseControlBase.user,input,origin,error,size);
-        return cod1SpawnerPoseBase.setorigin(cod1SpawnerPoseBase.user,input,origin,error,size);
+        if(angular)return cod1SpawnerPoseAccessBase.setangles(cod1SpawnerPoseAccessBase.user,input,value,error,size);
+        if(field==SPAWNER_CONTROL_ORIGIN)
+            return cod1SpawnerPoseControlBase.setorigin(cod1SpawnerPoseControlBase.user,input,value,error,size);
+        return cod1SpawnerPoseBase.setorigin(cod1SpawnerPoseBase.user,input,value,error,size);
     }
     for(i=0;i<3;++i)if((bits[i]&UINT32_C(0x7f800000))==UINT32_C(0x7f800000))
-        return Cod1SpawnerError(error,size,"spawner origin requires three finite binary32 values");
+        return Cod1SpawnerError(error,size,angular?"spawner angles require three finite binary32 values":
+                                    "spawner origin requires three finite binary32 values");
     if(!record->intakeIdentity || !ref.epoch || ref.epoch==UINT64_MAX ||
        !G_Cod1EntityCollectionReady(ref.epoch,level.num_entities) || level.restarted || level.time<0 ||
        level.maxclients<0 || level.maxclients>MAX_CLIENTS || (level.maxclients&&!level.clients) ||
@@ -90,27 +99,36 @@ static int SpawnerPoseWrite(const GscEntityRef *input,
        source.modelByte || source.modelByteAuthoritative!=1 ||
        memcmp(ent->s.origin,record->snapshot.origin,sizeof(bits)) ||
        memcmp(ent->r.currentOrigin,record->snapshot.origin,sizeof(bits)) ||
-       memcmp(ent->s.pos.trBase,record->snapshot.origin,sizeof(bits)))goto refuse;
+       memcmp(ent->s.pos.trBase,record->snapshot.origin,sizeof(bits)) ||
+       memcmp(ent->s.angles,record->snapshot.angles,sizeof(bits)) ||
+       memcmp(ent->r.currentAngles,record->snapshot.angles,sizeof(bits)) ||
+       memcmp(ent->s.apos.trBase,record->snapshot.angles,sizeof(bits)))goto refuse;
     /* Word copies preserve signed zero/subnormals and caller x87/MXCSR state.
      * s.origin and registry pose are explicit portable coherence caches; raw
      * ordered BSP fields and initial extras are deliberately not rewritten. */
-    ent->s.pos.trType=TR_STATIONARY;ent->s.pos.trTime=0;ent->s.pos.trDuration=0;
-    memset(ent->s.pos.trDelta,0,sizeof(ent->s.pos.trDelta));
-    memcpy(ent->s.pos.trBase,bits,sizeof(bits));
-    memcpy(ent->r.currentOrigin,bits,sizeof(bits));
-    memcpy(ent->s.origin,bits,sizeof(bits));
-    memcpy(record->snapshot.origin,bits,sizeof(bits));
+    trajectory=angular?&ent->s.apos:&ent->s.pos;
+    trajectory->trType=TR_STATIONARY;trajectory->trTime=0;trajectory->trDuration=0;
+    memset(trajectory->trDelta,0,sizeof(trajectory->trDelta));
+    memcpy(trajectory->trBase,bits,sizeof(bits));
+    memcpy(angular?ent->r.currentAngles:ent->r.currentOrigin,bits,sizeof(bits));
+    memcpy(angular?ent->s.angles:ent->s.origin,bits,sizeof(bits));
+    memcpy(angular?record->snapshot.angles:record->snapshot.origin,bits,sizeof(bits));
     return 1;
 refuse:
-    return Cod1SpawnerError(error,size,"spawner origin requires its current hidden unreserved typed prototype");
+    return Cod1SpawnerError(error,size,angular?"spawner angles require a current hidden unreserved typed prototype":
+                                "spawner origin requires its current hidden unreserved typed prototype");
 }
 static int SpawnerPoseSetOrigin(void *user,const GscEntityRef *ref,
     const float vector[3],char *error,size_t size) {
-    (void)user;return SpawnerPoseWrite(ref,vector,error,size,0);
+    (void)user;return SpawnerPoseWrite(ref,vector,error,size,SPAWNER_ORIGIN);
 }
 static int SpawnerPoseControlOrigin(void *user,const GscEntityRef *ref,
     const float vector[3],char *error,size_t size) {
-    (void)user;return SpawnerPoseWrite(ref,vector,error,size,1);
+    (void)user;return SpawnerPoseWrite(ref,vector,error,size,SPAWNER_CONTROL_ORIGIN);
+}
+static int SpawnerPoseSetAngles(void *user,const GscEntityRef *ref,
+    const float vector[3],char *error,size_t size) {
+    (void)user;return SpawnerPoseWrite(ref,vector,error,size,SPAWNER_ANGLES);
 }
 static int SpawnerPoseInitialize(void) {
     if(!cod1SpawnerPoseHostReady) {
@@ -129,5 +147,15 @@ const GscEntityHost *G_Cod1SpawnerPoseEntityHost(void) {
 }
 const GscEntityControlHost *G_Cod1SpawnerPoseControlHost(void) {
     return SpawnerPoseInitialize()?&cod1SpawnerPoseControl:NULL;
+}
+const GscEntityAccessHost *G_Cod1SpawnerPoseAccessHost(void) {
+    const GscEntityAccessHost *base=G_Cod1EntityAccessHost();
+    if(!base || !base->setangles || !SpawnerPoseInitialize())return NULL;
+    if(!cod1SpawnerPoseAccess.setangles){
+        cod1SpawnerPoseAccessBase=*base;
+        cod1SpawnerPoseAccess=*base;
+        cod1SpawnerPoseAccess.setangles=SpawnerPoseSetAngles;
+    }
+    return &cod1SpawnerPoseAccess;
 }
 #endif
