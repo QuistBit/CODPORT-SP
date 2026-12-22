@@ -282,16 +282,12 @@ static int CS_TargetTrace( trace_t *trace, int slot, const sharedEntity_t *ent,
             targetCapsule=(cod1SpatialActors[slot].flags & COD1_SPATIAL_NATIVE_CAPSULE_FLAG)!=0;
         else targetCapsule=(ent->r.svFlags & SVF_CAPSULE)!=0;
         if (targetCapsule && !capsule) {
-            int i;
-            /* Original 41C8D0 -> 41B8F0 is a six-plane capsule/point
-             * exchange, including its native endcap behavior. Admit only
-             * the moving zero-size branch compared to original x86 code.
-             * A swept box or position test retains the explicit refusal. */
-            for(i=0;i<3;i++)if(mins[i]!=0 || maxs[i]!=0)
-                return COD1_SPATIAL_UNAVAILABLE;
+            /* The same moving brush exchange handles zero-size shots and
+             * the asymmetric sight and flight hulls used by grenade arcs. */
             if(VectorCompare(start,end))return COD1_SPATIAL_UNAVAILABLE;
-            C1PC_MovingTrace(trace,start,end,ent->r.mins,ent->r.maxs,
-                ent->r.currentOrigin,(int)contents);
+            if(!C1PC_MovingBoxTrace(trace,start,end,mins,maxs,ent->r.mins,
+                ent->r.maxs,ent->r.currentOrigin,(int)contents))
+                return COD1_SPATIAL_INVALID;
             return CS_TraceValid(trace)?COD1_SPATIAL_OK:COD1_SPATIAL_UNAVAILABLE;
         }
         model=CM_TempBoxModelContents(ent->r.mins,ent->r.maxs,targetCapsule,(int)contents);
