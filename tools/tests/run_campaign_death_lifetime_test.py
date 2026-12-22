@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 HOST = ROOT / "tools/source-revisions/campaign/src/game/gsc_host"
 FIXTURE = r"""
 #include <assert.h>
+#include <math.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -22,7 +23,7 @@ typedef struct {
  uint64_t serial,damageWorldEpoch;
  int damageStateUnavailable,damageLocation230,damageTaken21c;
  struct { GscEntityRef owner; uint64_t serial; } damageAttacker;
- struct { int currentTop,currentStack[4]; } turretMount;
+ struct { int currentTop,currentStack[4],mounted,claimedNode40; } turretMount;
  cod1ActorCriticalState_t critical;
  int allowDeathCC;
  struct { struct { int health; } entity;
@@ -30,7 +31,13 @@ typedef struct {
  } nativeData;
  struct { int linked,busy; } spatial;
  struct { int busy; } dobj,motion;
- struct { unsigned lifeWords[32]; struct { int followmin,followmax; } allocation; } defaults;
+ struct { unsigned lifeWords[32],pathWords[256]; struct { int followmin,followmax,cell0120; } allocation; } defaults;
+ struct { int active; uint64_t receipt; GscEntityRef enemy; } combat;
+ struct { int assigned,changed,assignment; } goal;
+ struct { int frame,goal,source,category,kind; } mapPath;
+ struct { int timer28; } scriptedController;
+ uint64_t goalGraphReceipt,pathGraphReceipt;
+ int pathPlanning;
 } cod1ActorRecord_t;
 static unsigned cod1ActorByEntity[MAX_GENTITIES];
 static cod1ActorRecord_t cod1Actors[1];
@@ -46,7 +53,20 @@ static int ActorLeaseValid(const cod1ActorLease_t*l){
 enum { COD1_ACTOR_LEASE_PLAYER=1 };
 static int SentientLeaseForEntity(const GscEntityRef*r,cod1ActorLease_t*l){return 0;}
 static int G_Cod1PlayerLifetimeOwnsSentient(const GscEntityRef*r,uint64_t serial){return 0;}
+enum { GSC_MAP_DEATH=17 };
+static int C1PFShort(const unsigned char*p,int offset){
+ int16_t n;memcpy(&n,p+offset,sizeof(n));return n;
+}
 @FLOAT@
+static void check_heading(void){
+ float x,aim[2]={-1,0},v[3]={0,-125,0};
+ assert(ActorFloatRouteAngle(0,aim,v,0,&x)&&x==-90);
+ assert(ActorFloatRouteAngle(0,aim,v,300,&x)&&x==-30);
+ assert(ActorFloatRouteAngle(2,aim,v,0,&x)&&x==180);
+ v[1]=1;assert(ActorFloatRouteAngle(0,aim,v,45,&x)&&x==0);
+ v[2]=1;assert(ActorFloatRouteAngle(0,aim,v,45,&x)&&x==45);
+ v[0]=NAN;assert(!ActorFloatRouteAngle(0,aim,v,0,&x));
+}
 #define Q_stricmp _stricmp
 static int cod1EntityReady=1;
 static struct { int spawning,restarted; } level;
@@ -62,7 +82,11 @@ int main(void){
  int i,j,cases=0;
  a->nativeDataInitialized=a->dataInitialized=a->spatial.linked=1;
  a->owner=ref;a->serial=123;a->sentientIndex=7;cod1ActorByEntity[ref.slot]=1;
+ check_heading();
  a->alive=1;
+ assert(ActorFloatReceiver(&ref,COD1_ACTOR_MOTION_ANGLE,&l));
+ assert(ActorFloatReceiver(&ref,R243_ACTOR_FLOAT_PATH,&l));
+ assert(!ActorFloatReceiver(&ref,0,&k));
  assert(ActorGoalLease(&ref,&l)&&ActorClockLease(&ref,&k)&&G_Cod1BspLinkedOwner(&l));
  a->alive=0;assert(!ActorClockLease(&ref,&k)&&!G_Cod1BspLinkedOwner(&l));
  a->damageLocation230=3;a->damageTaken21c=96;a->nativeData.entity.health=-95;
@@ -70,12 +94,21 @@ int main(void){
   a->damageWorldEpoch=i?0:5;a->damageAttacker.serial=i?73:0;a->damageAttacker.owner.epoch=i?5:0;
   a->turretMount.currentStack[0]=j?6:2;a->critical.stack[0]=6;
   a->critical.command_count=!j;a->critical.commands[0].operation=1;a->critical.commands[0].state=6;
+  a->mapPath.frame=9;a->mapPath.goal=a->goal.assignment=1;
+  a->mapPath.source=GSC_MAP_DEATH;a->mapPath.category=4;
+  a->defaults.allocation.cell0120=1;a->scriptedController.timer28=400+i;
+  a->goalGraphReceipt=71;a->combat.active=i;a->combat.receipt=i?71:0;
   b=*a;
   assert(ActorClockLease(&ref,&k)&&G_Cod1BspLinkedOwner(&l)&&!ActorGoalLease(&ref,&k));
   assert(ActorRetainedFieldOwner(&ref,"weapon",&k)&&ActorRetainedFieldOwner(&ref,"Name",&k));
   assert(ActorRetainedFieldOwner(&ref,"groundType",&k)&&ActorRetainedFieldOwner(&ref,"team",&k));
-  assert(ActorFloatReceiver(&ref,1,&k)&&!memcmp(&k,&l,sizeof(k)));
-  assert(!ActorFloatReceiver(&ref,0,&k));
+  assert(ActorFloatReceiver(&ref,R243_ACTOR_FLOAT_ENEMY,&k)&&!memcmp(&k,&l,sizeof(k)));
+  assert(!ActorFloatReceiver(&ref,R243_ACTOR_FLOAT_PATH,&k));
+  assert(ActorFloatReceiver(&ref,COD1_ACTOR_MOTION_ANGLE,&k)==j);
+  if(j)assert(!memcmp(&k,&l,sizeof(k)));
+  a->mapPath.source=0;assert(!ActorFloatReceiver(&ref,COD1_ACTOR_MOTION_ANGLE,&k));*a=b;
+  a->goalGraphReceipt=0;assert(!ActorFloatReceiver(&ref,COD1_ACTOR_MOTION_ANGLE,&k));*a=b;
+  a->serial++;assert(!ActorFloatReceiver(&ref,COD1_ACTOR_MOTION_ANGLE,&k));*a=b;
   assert(ActorRetainedFieldOwner(&ref,"health",&k)&&ActorRetainedFieldOwner(&ref,"dropweapon",&k));
   assert(ActorRetainedFieldOwner(&ref,"chainfallback",&k)&&ActorRetainedFieldOwner(&ref,"useable",&k));
   assert(!ActorRetainedFieldOwner(&ref,"grenade",&k)&&!ActorRetainedFieldOwner(&ref,"node",&k));
@@ -83,7 +116,7 @@ int main(void){
   cod1ActorEngineSceneBusyEpoch=ref.epoch;assert(!ActorRetainedFieldOwner(&ref,"weapon",&k));
   cod1ActorEngineSceneBusyEpoch=0;a->motion.busy=1;assert(!ActorRetainedFieldOwner(&ref,"weapon",&k));
   a->motion.busy=0;assert(!memcmp(&b,a,sizeof(b)));
-#define BAD(expr) do{expr;assert(!G_Cod1BspLinkedOwner(&l)&&!ActorClockLease(&ref,&k));*a=b;++cases;}while(0)
+#define BAD(expr) do{expr;assert(!G_Cod1BspLinkedOwner(&l)&&!ActorClockLease(&ref,&k)&&!ActorFloatReceiver(&ref,COD1_ACTOR_MOTION_ANGLE,&k));*a=b;++cases;}while(0)
   BAD(a->damageLocation230=0);BAD(a->damageTaken21c=0);BAD(a->damageStateUnavailable=1);
   BAD(a->dataInitialized=0);BAD(a->nativeDataInitialized=0);BAD(a->nativeData.entity.health=1);
   BAD(a->defaults.lifeWords[(0x2a4-0x26c)/4]=1);BAD(a->turretMount.currentTop=1);BAD(a->owner.epoch=0);
@@ -93,11 +126,13 @@ int main(void){
   if(!j){BAD(a->critical.commands[0].state=7);BAD(a->critical.commands[0].operation=2);BAD(a->critical.command_count=0);}
   else BAD(a->critical.command_count=1);
   a->spatial.linked=0;assert(!G_Cod1BspLinkedOwner(&l));*a=b;
-  a->dobj.busy=1;assert(!ActorClockLease(&ref,&k)&&!ActorFloatReceiver(&ref,1,&k));*a=b;
+  a->dobj.busy=1;assert(!ActorClockLease(&ref,&k)&&!ActorFloatReceiver(&ref,R243_ACTOR_FLOAT_ENEMY,&k)&&
+                   !ActorFloatReceiver(&ref,COD1_ACTOR_MOTION_ANGLE,&k));*a=b;
   k=l;++k.serial;assert(!G_Cod1BspLinkedOwner(&k));
   k=l;++k.entity.generation;assert(!G_Cod1BspLinkedOwner(&k)&&!ActorClockLease(&k.entity,&l));
+  assert(!ActorFloatReceiver(&k.entity,COD1_ACTOR_MOTION_ANGLE,&l));
  }
- printf("PASS four team names, state 6 clock and BSP lifetime, WORLD and player, %d invalid states, stale leases and goal refusal\n",cases);
+ printf("PASS four team names, state 6 clock and BSP lifetime, selected death heading, WORLD and player, %d invalid states, stale leases and goal refusal\n",cases);
  return 0;
 }
 """
@@ -122,8 +157,15 @@ def main():
     fields = fields[:fields.index("\n}") + 2]
     code = FIXTURE.replace("@FIELDS@", cells + "\n" + fields + "\n" + team).replace("@REGISTRY@", lifetime).replace("@LEASES@", lease)
     query = (HOST / "g_cod1_actor_float.inc").read_text(encoding="utf-8")
-    code = code.replace("@FLOAT@", query[query.index("static int ActorFloatLease("):
-                                          query.index("static int ActorFloatNearer(")])
+    selection = (HOST / "g_cod1_actor_locomotion_select.inc").read_text(encoding="utf-8")
+    profile = (HOST.parent / "cod1_gsc/actor-float-profile.h").read_text(encoding="utf-8")
+    methods = profile[profile.index("#define R243_ACTOR_FLOAT_PATH"):profile.index("/* Distances")]
+    sources = selection[selection.index("static int ActorMapUnroutedDeath("):
+                        selection.index("static int ActorMapRouteDomain(")]
+    lease = query[query.index("static int ActorFloatLease("):query.index("static int ActorFloatNearer(")]
+    angle = query[query.index("static int ActorFloatRouteAngle("):]
+    angle = angle[:angle.index("\n}") + 2]
+    code = code.replace("@FLOAT@", "\n".join([methods, sources, lease, angle]))
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)
         (path / "work.c").write_text(code, encoding="utf-8")

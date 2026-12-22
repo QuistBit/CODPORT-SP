@@ -38,17 +38,24 @@ static int ActorFloatLease(const GscEntityRef*ref,cod1ActorLease_t*out){
  memset(out,0,sizeof(*out));out->entity=*ref;out->actorIndex=i;out->sentientIndex=a->sentientIndex;out->serial=a->serial;out->kind=COD1_ACTOR_LEASE_ACTOR;
  return ActorLeaseValid(out)&&a->alive&&a->nativeDataInitialized&&!a->spatial.busy&&!a->dobj.busy&&!a->modelBusy&&!a->modelMethodBusy;
 }
+static int ActorFloatReceiver(const GscEntityRef*ref,unsigned method,cod1ActorLease_t*out){
+ if(!R243ActorFloatMask(method))return 0;
+ if(ActorFloatLease(ref,out))return 1;
+ /* A running death MAIN reads the current heading after SET 6 has
+  * committed. Keep the route/velocity read and its normal owner fences.
+  * A pending transition does not select a death controller yet. */
+ if(method==COD1_ACTOR_MOTION_ANGLE)
+  return ActorClockLease(ref,out)&&ActorMapDeathSource(cod1Actors+out->actorIndex);
+ if(method!=R243_ACTOR_FLOAT_ENEMY)return 0;
+ /* A waiter may ask for the closest enemy after damage, before SET 6
+  * is consumed. 745F0 uses the Sentient's team until 72F60 detaches it. */
+ if(ActorClockLease(ref,out)&&ActorDeathLifetime(cod1Actors+out->actorIndex))return 1;
+ return SentientLeaseForEntity(ref,out) && out->kind==COD1_ACTOR_LEASE_PLAYER &&
+        G_Cod1PlayerLifetimeOwnsSentient(ref,out->serial);
+}
 /* 200745F0. One final, synchronous read after the last callback.
  * Historical data belongs to the observer's physical row. The positions
  * and exclusion flags belong to the current owners, not that history. */
-static int ActorFloatReceiver(const GscEntityRef*ref,int enemy,cod1ActorLease_t*out){
- if(ActorFloatLease(ref,out))return 1;
- /* A waiter may ask for the closest enemy after damage, before SET 6
-  * is consumed. 745F0 uses the Sentient's team until 72F60 detaches it. */
- if(enemy&&ActorClockLease(ref,out)&&ActorDeathLifetime(cod1Actors+out->actorIndex))return 1;
- return enemy && SentientLeaseForEntity(ref,out) && out->kind==COD1_ACTOR_LEASE_PLAYER &&
-        G_Cod1PlayerLifetimeOwnsSentient(ref,out->serial);
-}
 static int ActorFloatNearer(const float from[3],const float to[3],float*best){
  double y,z,sum;
  float x;
@@ -106,7 +113,8 @@ static int ActorFloatDistance(const R243ActorFloatGameFrame*f,R243ActorFloatRepl
  return 1;
 }
 static int r243_actor_float_game_validate(void*u,const GscEntityRef*ref){cod1ActorLease_t lease;(void)u;
- return ref&&R243ActorFloatValidationRefCurrent(ref)&&!ActorFloatPrivate(ref,sizeof(*ref))&&ActorFloatReceiver(ref,Cod1ActorFloatValidationEnemy(ref),&lease);
+ unsigned method=Cod1ActorFloatValidationMethod(ref);
+ return method&&!ActorFloatPrivate(ref,sizeof(*ref))&&ActorFloatReceiver(ref,method,&lease);
 }
 static int ActorFloatPlayers(R243ActorFloatGameFrame*f,int capture){
  unsigned i;GscEntityRef ref;cod1PlayerLifetime_t life;
@@ -192,7 +200,7 @@ static int r243_actor_float_game_scope(R243ActorFloatGameFrame*f){
   !memcmp(&f->q,&f->seal,sizeof(f->q))&&f->epoch==cod1EntityEpoch&&
   ActorMapAvailable()&&cod1EntityReady&&!level.spawning&&!level.restarted&&f->hostNow==level.time&&
   !ActorFloatPrivate(f->source,sizeof(*f->source))&&!memcmp(f->source,&f->seal,sizeof(f->seal))&&
-  ActorFloatReceiver(&f->seal.entity,f->seal.method==R243_ACTOR_FLOAT_ENEMY,&after)&&!memcmp(&after,&f->lease,sizeof(after))&&
+  ActorFloatReceiver(&f->seal.entity,f->seal.method,&after)&&!memcmp(&after,&f->lease,sizeof(after))&&
   (after.kind==COD1_ACTOR_LEASE_PLAYER||R242ExactATRBytesEqual(cod1Actors+f->lease.actorIndex,&f->actor,sizeof(f->actor)))&&
   R242ExactATRBytesEqual(g_entities+f->seal.entity.slot,&f->body,sizeof(f->body))&&
   (f->seal.method!=R243_ACTOR_FLOAT_ENEMY?
@@ -336,7 +344,7 @@ static int r243_actor_float_game_query(void*u,const R243ActorFloatRequest*input,
     !Cod1ActorFloatConsume(input,out,error,cap,current,context,level.time))return 0;
  q=*input;distance=q.method==R243_ACTOR_FLOAT_ENEMY;
  if(!R243ActorFloatMask(q.method)||!q.program||!q.runtime||!q.catalog||!q.call||
-    !ActorFloatReceiver(&q.entity,distance,&lease))return 0;
+    !ActorFloatReceiver(&q.entity,q.method,&lease))return 0;
  f=&cod1ActorFloatRead;
  memset(f,0,sizeof(*f));f->q=f->seal=q;f->source=input;f->lease=lease;
  if(lease.kind==COD1_ACTOR_LEASE_ACTOR)f->actor=cod1Actors[lease.actorIndex];
@@ -357,6 +365,8 @@ static int r243_actor_float_game_query(void*u,const R243ActorFloatRequest*input,
   }
   memcpy(&f->reply.bits,&value,sizeof(value));
   if(!ActorFloatReplyValid(q.method,f->reply))goto done;
+  if(g_debugMove.integer>1&&q.method==COD1_ACTOR_MOTION_ANGLE&&!f->actor.alive)
+   G_Printf("[death motion] owner=%u generation=%u tick=%d angle=%.6g\n",q.entity.slot,q.entity.generation,q.now,value);
   *out=f->reply;ok=1;goto done;
  }
  /* The VM and Session callbacks run under the constructor read guard.

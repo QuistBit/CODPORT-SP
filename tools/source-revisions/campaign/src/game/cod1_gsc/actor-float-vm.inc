@@ -74,8 +74,8 @@ int R243ActorFloatValidationRefCurrent(const GscEntityRef*entity){
  R243ActorFloatCall*c=r243ActorFloatActive;
  return c&&c->checking&&entity==&c->q.entity&&r243_actor_float_scope(c);
 }
-int Cod1ActorFloatValidationEnemy(const GscEntityRef*ref){
- return R243ActorFloatValidationRefCurrent(ref)&&r243ActorFloatActive->expected.method==R243_ACTOR_FLOAT_ENEMY;
+unsigned Cod1ActorFloatValidationMethod(const GscEntityRef*ref){
+ return R243ActorFloatValidationRefCurrent(ref)?r243ActorFloatActive->expected.method:0;
 }
 int R243ActorFloatNativeBuffersCurrent(const R243ActorFloatRequest*q,const R243ActorFloatReply*out,const char*error,size_t cap,int(*current)(void*),void*context){
  R243ActorFloatCall*c=r243ActorFloatActive;
@@ -110,6 +110,7 @@ static int r243_actor_float_call(GscRuntime*r,const Value*receiver,int method,in
  ok=1;
 done:
  r243ActorFloatActive=NULL;r->actor_float_busy=0;r->entity_method_busy=0;
- if(!ok&&!r->error[0]&&c.seal.t->status!=TASK_DEAD)rfail(r,line,"actor float query caller/Actor scope changed");
+ if(!ok&&!r->error[0]&&c.seal.t->status!=TASK_DEAD)rfail(r,line,
+  "actor float query caller/Actor scope changed method=%d owner=%u generation=%u",method,c.expected.entity.slot,c.expected.entity.generation);
  if(!ok||r->error[0])return 0;if(out)*out=value;return 1;
 }

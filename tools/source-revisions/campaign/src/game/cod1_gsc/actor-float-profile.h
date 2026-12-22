@@ -23,7 +23,7 @@ int R243ProgramSelectActorFloat(GscProgram*,unsigned);
 int R243RuntimeSelectActorFloat(GscRuntime*,const R243ActorFloatHost*);
 int R243ActorFloatExactCallCurrent(const R243ActorFloatRequest*,int(*)(void*),void*);
 int R243ActorFloatValidationRefCurrent(const GscEntityRef*);
-int Cod1ActorFloatValidationEnemy(const GscEntityRef*);
+unsigned Cod1ActorFloatValidationMethod(const GscEntityRef*);
 int Cod1ActorFloatVMReadIdentity(const R243ActorFloatRequest*,int(*)(void*),void*);
 int Cod1ActorFloatConsume(const R243ActorFloatRequest*,const R243ActorFloatReply*,const char*,size_t,int(*)(void*),void*,int);
 int Cod1ActorFloatReadClose(const R243ActorFloatRequest*,int(*)(void*),void*);
