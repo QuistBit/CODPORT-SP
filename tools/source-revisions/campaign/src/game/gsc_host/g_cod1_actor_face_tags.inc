@@ -239,7 +239,7 @@ static C1FActorTagCall *ActorFaceTagAcquire(const GscEntityRef*actor,const char*
  c->borrowed=actor;c->actor=*actor;c->name=name;strcpy(c->copiedName,name);c->now=now;c->current=current;c->context=context;c->poseRead=read;
  if(!(current==ActorMapDropCurrent?ActorClockLease(actor,&c->lease):
       ActorGoalLease(actor,&c->lease)||((current==ActorLookFence||
-         (current==ActorMapCollisionCurrent&&!name[0]&&!read))&&
+         (current==ActorMapCollisionCurrent&&!name[0]&&(!read||read->pendingMuzzle==1)))&&
        (ActorMapDeathPoseLease(actor,&c->lease)||ActorMapPendingTagLease(actor,&c->lease))))||
     cod1Actors[c->lease.actorIndex].turretMount.mounted)goto done;
  c->scripted=ActorScriptedClockSelected(c->lease.actorIndex);

@@ -3,6 +3,7 @@ typedef struct {
  C1PhysicalDObjPose *call;
  const cod1ActorLease_t *lease;
  C1MapEyeRead pose;
+ const C1ActorPoseRead *prior;
 } C1MapCollisionRead;
 static int ActorMapCollisionCurrent(void*context){
  const C1MapCollisionRead*read=context;
@@ -13,8 +14,14 @@ static int ActorMapLocalPoseOwned(const C1FActorTagCall*c){
  if(c&&c->current==ActorMapDropCurrent)return ActorMapDropTagOwned(c,NULL);
  if(!c||c->current!=ActorMapCollisionCurrent)return ActorMapEyeTagOwned(c,NULL);
  read=c->context;
- return read&&c->sourcePose==3&&c->scripted&&!c->jumper&&!c->poseRead&&
-    read->call->request.gameTime==c->now&&read->pose.tick==c->now&&
+ if(!read||c->poseRead!=read->prior||read->call->request.gameTime!=c->now)return 0;
+ if(read->prior){
+  const C1ActorPoseRead*p=read->prior;
+  if(read->pose.partial||!p->scripted||read->pose.tick>=c->now||
+     read->pose.tick!=p->header.tick||read->pose.identity!=p->identity||
+     read->pose.frame!=p->frame||read->pose.gameFrame!=p->gameFrame)return 0;
+ }else if(read->pose.tick!=c->now)return 0;
+ return c->sourcePose==3&&c->scripted&&!c->jumper&&
     !memcmp(&c->lease,read->lease,sizeof(c->lease))&&c->sourceRevision==read->pose.bank&&
     c->genericBefore.revision==read->pose.record&&c->treeOwnerIdentity==read->pose.identity&&
     ActorMapEyeRead(&c->lease,c->now,&read->pose,1);
@@ -155,21 +162,26 @@ static int ActorMapPhysicalPose(C1PhysicalDObjPose*call,const GscEntityRef*actor
  const cod1ActorLease_t*lease){
  const cod1DObjPoseRequest_t*q=&call->request;
  C1MapCollisionRead read={call,lease};
+ C1ActorPoseRead prior;
  C1FActorTagCall*c;
  C1FActorTagResource*r;
  c1ab14Accumulator_t accum[128];
  c1aw14Pose_t pose;
  unsigned bones=0;
  int accepted=0;
- /* A shot can run in a Session bucket after this target's pose update.
-  * ActorMapEyeRead checks the open frame against that exact bucket and
-  * rechecks it via ActorMapLocalPoseOwned on every use. A preceding
-  * closed pose cannot serve the current physical frame. */
+ /* A shot can run before or after this target's update. A continuation
+  * through a body can also visit the original shooter. Keep the physical
+  * request at the current time. Only an authenticated native VM phase
+  * can borrow the preceding closed tree, just as for the muzzle. */
  if(cod1GenericEpoch||!cod1GenericMapOwner.program)return ActorFacePhysicalPose(&read,actor);
  if(cod1NativeDObjEnabled)return 0;
- if(!ActorMapEyeRead(lease,q->gameTime,&read.pose,0)||
-    read.pose.tick!=q->gameTime)return 0;
- c=ActorFaceTagAcquire(actor,"",q->gameTime,ActorMapCollisionCurrent,&read,NULL);
+ if(!ActorMapEyeRead(lease,q->gameTime,&read.pose,0))return 0;
+ if(read.pose.tick!=q->gameTime){
+  if(read.pose.partial||read.pose.tick>q->gameTime||
+     !ActorPoseReadBeginMode(actor,q->gameTime,&prior,!cod1Actors[lease->actorIndex].alive))return 0;
+  read.prior=&prior;
+ }
+ c=ActorFaceTagAcquire(actor,"",q->gameTime,ActorMapCollisionCurrent,&read,read.prior);
  if(!c)return 0;
  c->sourcePose=3;c->sourceRevision=read.pose.bank;
  cod1FaceTagOperation=c;cod1FaceTagBusy=actor->epoch;

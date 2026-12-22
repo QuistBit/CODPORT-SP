@@ -14,7 +14,11 @@ typedef struct {int epoch;} GscEntityRef;
 typedef struct {union {int index,actorIndex;};} cod1ActorLease_t;
 typedef struct {int gameTime,topology,modelCount,boneCount;} cod1DObjPoseRequest_t;
 typedef struct {const cod1DObjPoseRequest_t*borrowed;cod1DObjPoseRequest_t request;} C1PhysicalDObjPose;
-typedef struct {int tick,partial,bank,record,identity;} C1MapEyeRead;
+typedef struct {int tick,partial,bank,record,identity,frame,gameFrame;} C1MapEyeRead;
+typedef struct {
+ struct {int tick;} header;
+ int frame,gameFrame,identity,scripted,pendingMuzzle;
+} C1ActorPoseRead;
 typedef struct {int topologySerial,modelCount,boneCount;} Topology;
 typedef struct {Topology topology;} Assembly;
 typedef struct {Assembly*assembly;} Full;
@@ -22,7 +26,8 @@ typedef struct {Full*full;} C1FActorTagResource;
 typedef struct {
  int(*current)(void*);
  void*context;
- int sourcePose,scripted,jumper,poseRead,now,sourceRevision,treeOwnerIdentity;
+ const C1ActorPoseRead *poseRead;
+ int sourcePose,scripted,jumper,now,sourceRevision,treeOwnerIdentity;
  cod1ActorLease_t lease;
  struct {int revision;} genericBefore;
  struct {struct {int present;Topology summary;} dobj;} actorBefore;
@@ -35,7 +40,7 @@ static C1MapEyeRead clockPose;
 static Assembly model;
 static Full full={&model};
 static C1FActorTagResource resource={&full};
-static int stage,refuse,expire,published,acquired,released;
+static int stage,refuse,expire,published,acquired,released,previousStage,readFault;
 static int step(void){
  ++stage;
  if(stage==expire)clockPose.bank++;
@@ -57,8 +62,9 @@ static int ActorPhysicalPoseRequestCurrent(const C1PhysicalDObjPose*c){
 }
 /* ownership */
 static C1FActorTagCall*ActorFaceTagAcquire(const GscEntityRef*a,const char*tag,int now,
- int(*cur)(void*),void*ctx,void*read){
- assert(!cod1FaceTagBusy&&!cod1FaceTagOperation&&!read&&!*tag);
+ int(*cur)(void*),void*ctx,const C1ActorPoseRead*read){
+ assert(!cod1FaceTagBusy&&!cod1FaceTagOperation&&!*tag);
+ if(read)storage.poseRead=read;
  if(!step())return NULL;
  storage.context=ctx;storage.current=cur;storage.now=now;
  acquired++;
@@ -93,7 +99,7 @@ static int ActorFacePhysicalPose(C1MapCollisionRead*v,const GscEntityRef*actor){
  if(cod1GenericMapOwner.program||cod1GenericEpoch!=actor->epoch)return 0;
  published++;return 1;
 }
-static struct {struct {int mounted;}turretMount;} cod1Actors[12];
+static struct {struct {int mounted;}turretMount;int alive;} cod1Actors[12];
 static int mode,selected;
 static int ActorGoalLease(const GscEntityRef*a,cod1ActorLease_t*l){l->index=11;return mode==0;}
 static int ActorMapDeathPoseLease(const GscEntityRef*a,cod1ActorLease_t*l){l->index=11;return mode==1;}
@@ -109,6 +115,17 @@ static void checkLifetime(void){
  }
  puts("PASS physical lease live, pending death, selected death, stale or mounted");
 }
+static int ActorPoseReadBeginMode(const GscEntityRef*e,int now,C1ActorPoseRead*out,int pending){
+ ++previousStage;
+ if(!step()||e->epoch!=9||now!=1500||pending!=!cod1Actors[11].alive||readFault==1)return 0;
+ out->header.tick=1450;out->frame=47;out->gameFrame=304;out->identity=92;
+ out->scripted=1;out->pendingMuzzle=pending;
+ if(readFault==2)out->frame++;
+ if(readFault==3)out->gameFrame++;
+ if(readFault==4)out->identity++;
+ if(readFault==5)out->scripted=0;
+ return 1;
+}
 /* provider */
 static void attempt(int fault,int change,int op,int expected){
  cod1DObjPoseRequest_t req={1500,104,4,113};
@@ -118,7 +135,8 @@ static void attempt(int fault,int change,int op,int expected){
  cod1NativeDObjEnabled=stage=published=acquired=released=0;
  cod1GenericMapOwner.program=1;cod1GenericEpoch=otherCalls=0;
  refuse=fault;expire=change;
- clockPose=(C1MapEyeRead){1500,0,13,91,92};
+ clockPose=(C1MapEyeRead){1500,0,13,91,92,47,304};
+ previousStage=readFault=0;cod1Actors[11].alive=(op!=22);
  model.topology=(Topology){104,4,113};
  memset(&storage,0,sizeof(storage));
  storage.scripted=1;storage.lease=lease;storage.genericBefore.revision=91;
@@ -138,16 +156,21 @@ static void attempt(int fault,int change,int op,int expected){
  case 11:storage.treeOwnerIdentity++;break;
  case 12:storage.scripted=0;break;
  case 13:storage.jumper=1;break;
- case 14:storage.poseRead=1;break;
+ case 14:storage.poseRead=(const C1ActorPoseRead*)&storage;break;
  case 15:req.gameTime++;break;
  case 16:cod1NativeDObjEnabled=1;break;
  case 17:cod1GenericEpoch=9;break;
  case 18:cod1GenericMapOwner.program=0;break;
  case 19:case 20:cod1GenericEpoch=9;cod1GenericMapOwner.program=0;cod1NativeDObjEnabled=op==20;break;
+ case 21:case 22:clockPose.tick=1450;break;
+ case 23:clockPose.tick=1450;clockPose.partial=1;break;
+ case 24:clockPose.tick=1550;break;
+ case 25:case 26:case 27:case 28:case 29:clockPose.tick=1450;readFault=op-24;break;
  }
  assert(ActorMapPhysicalPose(&call,&actor,&lease)==expected);
  assert(!cod1FaceTagBusy&&!cod1FaceTagOperation&&acquired==released);
- assert(otherCalls==(op>=17));
+ assert(otherCalls==(op>=17&&op<=20));
+ if(expected)assert(previousStage==(op==21||op==22));
  assert(published<=1&&(!expected||published==1)&&(op<=1||op>=19||!published));
 }
 int main(void){
@@ -165,7 +188,14 @@ int main(void){
  }
  for(i=2;i<=18;i++)attempt(0,0,i,0);
  for(i=19;i<=20;i++)attempt(0,0,i,1);
- printf("PASS physical map pose open/closed, %d refusals, %d invalidations and 17 mismatched owners, separate ordinary provider\n",2*count,2*(count-1));
+ for(int prior=21;prior<=22;prior++){
+  attempt(0,0,prior,1);
+  int total=stage;
+  for(i=1;i<=total;i++)attempt(i,0,prior,0);
+  for(i=2;i<=total;i++)attempt(0,i,prior,0);
+ }
+ for(i=23;i<=29;i++)attempt(0,0,i,0);
+ printf("PASS physical map pose open/closed, previous live and pending, %d refusals, %d invalidations and 17 mismatched owners, separate ordinary provider\n",2*count,2*(count-1));
  return 0;
 }
 """
