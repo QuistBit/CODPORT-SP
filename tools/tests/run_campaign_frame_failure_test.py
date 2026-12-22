@@ -1,0 +1,153 @@
+"""Campaign errors must cross the GAME slice before the next entity visit."""
+import argparse
+from pathlib import Path
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[2]
+GAME = ROOT / "tools/source-revisions/campaign/src/game"
+FIXTURE = r"""
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+#include <stdarg.h>
+#define COD1_GSC_TEST_WIP 1
+#define C1MC_CAPACITY 4
+#define GSC_SESSION_ERROR_CAP 1024
+#define Com_sprintf snprintf
+typedef struct {
+ struct { unsigned generation; } q;
+ unsigned count,controller;
+ struct { struct {struct { unsigned slot; } entity; } lease; } owners[C1MC_CAPACITY];
+} C1MCCursor;
+typedef unsigned c1fp35Token;
+enum {G_FRAME_SCRIPT=1,GSC_FRAME_BEGIN=0,GSC_FRAME_NATIVE,GSC_FRAME_POST,GSC_FRAME_ACTORS};
+static struct {
+ C1MCCursor mapClock;
+ int stage,sessionId,profile,nextRunner;
+ unsigned profileElapsed;
+} gscFrameCursor;
+static struct { int moody; } gscTestCarbine;
+static struct { int selected; } gscTestTurret;
+static int gscOrdinaryBspSelected,gscTestEntityMode,g_scriptSliceEntered;
+static int g_frameSliceStage=G_FRAME_SCRIPT,g_frameSliceTime=243800;
+static int gscTestCompleted,gscTestStopRequested,gscTestId=23;
+static int fault,drop,leave,entered,reported,boundary,done,suspended;
+static char message[800];
+static int (*gscFrameDeadline)(void);
+#define C1FP35_Begin(now) 0
+#define C1FP35_End(a,b,c) ((void)0)
+#define trap_Milliseconds() 100
+#define trap_Cvar_VariableIntegerValue(x) 0
+#define G_Printf(...) ((void)0)
+static int G_Cod1ScriptFrameEntered(void){return g_scriptSliceEntered;}
+static int G_ReserveBoundary(void){assert(!g_scriptSliceEntered);++boundary;return 1;}
+static void G_Error(const char*fmt,...){
+ va_list args;
+ assert(!g_scriptSliceEntered&&!entered&&leave&&drop==1&&!boundary);
+ assert(!strcmp(fmt,"%s"));
+ va_start(args,fmt);vsnprintf(message,sizeof(message),fmt,args);va_end(args);
+ ++reported;
+}
+static void GscTestDrop(void){
+ assert(entered&&g_scriptSliceEntered);
+ ++drop;gscOrdinaryBspSelected=0;gscTestEntityMode=0;
+ memset(&gscFrameCursor,0,sizeof(gscFrameCursor));
+}
+static void GscTestLeave(void){assert(entered);entered=0;leave++;}
+static int GscTestEnter(void){assert(!entered);entered=1;return 1;}
+static int GscTestBeginFrame(int now,char*e){
+ C1MCCursor*c=&gscFrameCursor.mapClock;
+ assert(!e[0]&&now==g_frameSliceTime);
+ c->count=3;c->controller=fault==9?3:2;c->q.generation=11;
+ c->owners[2].lease.entity.slot=107;
+ return GscTestEnter();
+}
+static int GscTestResumeFrame(int now){return entered&&now==g_frameSliceTime;}
+static int GscTestFrameExpired(void){return gscFrameDeadline();}
+static int GscTestPauseFrame(void){GscTestLeave();return 0;}
+static int GscTestNativeFrameAdvance(int now,int*advanced,int(*expiry)(void),char*error,size_t n){
+ if(expiry&&expiry())return 2;
+ if(fault==1){snprintf(error,n,"line 127, 80%% remaining");return 0;}
+ if(fault==8){memset(error,'X',n-1);error[n-1]=0;return 0;}
+ if(fault==7)*advanced=0;
+ return 1;
+}
+static int GscTestBlastEventsFlush(char*e,size_t n){return fault!=2;}
+static int GscTestSaveFlush(char*e,size_t n){return fault!=3;}
+static int GscChangeFrame(void){return fault!=4;}
+static void GscTestCheckCompleted(void){if(fault==10)gscTestCompleted=1;}
+static int GscTestMoodyFrame(int now,char*e,size_t n){return 1;}
+static int GscMapControllerFrames(int now,int(*expiry)(void),char*e,size_t n){
+ if(fault==5||fault==9)return 0;
+ ++done;return 1;
+}
+static int GscTestTurretFrame(int now,int*cursor,int(*expiry)(void),char*e,size_t n){return 1;}
+static int GscTestLoopFxFrame(void){return fault!=6;}
+@FINISH@
+@SLICE@
+@DISPATCH@
+static int budget(void){if(suspended){suspended=0;return 1;}return 0;}
+static void start(int kind){
+ fault=kind;drop=leave=reported=boundary=done=suspended=0;message[0]=0;
+ assert(!g_scriptSliceEntered&&!entered);
+ gscOrdinaryBspSelected=1;gscTestEntityMode=43;gscTestCompleted=0;
+ memset(&gscFrameCursor,0,sizeof(gscFrameCursor));
+}
+int main(void){
+ static const char*stages[]={"","GSC","combat delivery","save request","changelevel",
+   "Actor controller","loop FX","","GSC","Actor controller"};
+ int i,resume;
+ for(resume=0;resume<=1;resume++)for(i=0;i<11;i++){
+  int fatal=(i>=1&&i<=6)||i==8||i==9;
+  start(i);
+  if(resume){
+   suspended=1;
+   assert(!G_RunScriptSlice(g_frameSliceTime,budget)&&!drop&&!boundary&&!reported&&leave==1);
+  }
+  assert(G_RunScriptSlice(g_frameSliceTime,budget)==!fatal);
+  assert(leave==1+resume&&drop==fatal&&reported==fatal&&boundary==!fatal&&!g_scriptSliceEntered);
+  if(fatal)assert(strstr(message,stages[i])&&strstr(message,"243800"));
+  if(i==1)assert(strstr(message,"80% remaining"));
+  if(i==5)assert(strstr(message,"entity 107"));
+  if(i==8)assert(strlen(message)>600&&strlen(message)<768);
+  if(i==9)assert(!strstr(message,"entity"));
+  if(i==0||i==6)assert(done==1);
+  if(i==7||i==10)assert(!done);
+ }
+ start(1);gscOrdinaryBspSelected=0;
+ assert(G_RunScriptSlice(g_frameSliceTime,NULL)&&drop==1&&leave==1&&boundary==1&&!reported);
+ start(1);gscTestEntityMode=20;
+ assert(G_RunScriptSlice(g_frameSliceTime,NULL)&&drop==1&&leave==1&&boundary==1&&!reported);
+ start(1);g_scriptSliceEntered=1;
+ assert(G_Cod1GscTestRunFrameSlice(g_frameSliceTime,NULL)==1&&drop==1&&leave==1&&!reported);
+ g_scriptSliceEntered=0;
+ puts("PASS 22 campaign slice outcomes, 3 fixture calls, primary error, owner, truncation and cleanup order");
+ return 0;
+}
+"""
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--asan", action="store_true")
+    args = parser.parse_args()
+    flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
+    script = (GAME / "gsc_host/g_cod1_gsc_test.c").read_text(encoding="utf-8")
+    main_c = (GAME / "g_main.c").read_text(encoding="utf-8")
+    code = FIXTURE.replace("@FINISH@", script[script.index("static int GscTestFinishFrame(void){"):
+                                              script.index("static int (*gscFrameDeadline)")])
+    code = code.replace("@SLICE@", script[script.index("static int GscTestAbortMapFrame("):
+                                          script.index("void G_Cod1GscTestRunFrame(int levelTime){")])
+    code = code.replace("@DISPATCH@", main_c[main_c.index("static int G_RunScriptSlice("):
+                                               main_c.index("static int G_FrameSliceExpired(void){")])
+    with tempfile.TemporaryDirectory() as output:
+        path = Path(output)
+        (path / "slice.c").write_text(code, encoding="utf-8")
+        subprocess.run(["cl", "/nologo", "/std:c11", "/MT", "/W3", *flags,
+                        "slice.c", "/link", "/incremental:no"], check=True, cwd=path)
+        subprocess.run([path / "slice.exe"], check=True, cwd=path)
+
+
+if __name__ == "__main__":
+    main()

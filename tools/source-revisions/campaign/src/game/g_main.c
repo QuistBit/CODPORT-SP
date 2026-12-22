@@ -350,15 +350,33 @@ static int G_ReserveBoundary(void) {
 #endif
     return 1;
 }
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+extern int G_Cod1GameScriptSlice(int,int (*)(void),char*,size_t);
+#endif
 static int G_RunScriptSlice(int now,int (*expired)(void)) {
     int done;
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+    char report[768];
+#endif
     if(g_scriptSliceEntered || g_frameSliceStage!=G_FRAME_SCRIPT || now!=g_frameSliceTime) {
         G_Error("Invalid GAME script slice entry");
         return 0;
     }
     g_scriptSliceEntered=1;
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+    done=G_Cod1GameScriptSlice(now,expired,report,sizeof(report));
+#else
     done=G_Cod1GscTestRunFrameSlice(now,expired);
+#endif
     g_scriptSliceEntered=0;
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+    /* Retire the script entry before reporting to ENGINE. A paused or
+     * normally completed Session still uses the original frame path. */
+    if(done<0){
+        G_Error("%s",report);
+        return 0;
+    }
+#endif
     /* An unfinished slice is not the end of the logical tick. */
     return done && G_ReserveBoundary();
 }

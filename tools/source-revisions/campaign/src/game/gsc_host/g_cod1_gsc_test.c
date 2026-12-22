@@ -2859,7 +2859,27 @@ static int GscTestResumeFrame(int now){
                 gscFrameCursor.generation,gscFrameCursor.stage==GSC_FRAME_NATIVE);
 }
 
-int G_Cod1GscTestRunFrameSlice(int levelTime,int (*deadline)(void)){
+/* An ordinary campaign failure retires Session-owned records. The
+ * entity loop cannot consume them again in this tick. Preserve the
+ * first failure in the caller's stack before destroying the cursor.
+ * The legacy fixture entry has no GAME error receiver. */
+static int GscTestAbortMapFrame(char*report,size_t cap,int now,const char*stage,const char*error,int actor){
+    int failed=report&&cap&&gscOrdinaryBspSelected&&gscTestEntityMode==43&&G_Cod1ScriptFrameEntered();
+    if(failed){
+        const C1MCCursor*c=&gscFrameCursor.mapClock;
+        const char*detail=error&&*error?error:"operation rejected";
+        if(actor&&c->controller<c->count&&c->count<=C1MC_CAPACITY)
+            Com_sprintf(report,cap,"Campaign %s failed at %d (entity %u) - %.600s",
+                stage,now,c->owners[c->controller].lease.entity.slot,detail);
+        else
+            Com_sprintf(report,cap,"Campaign %s failed at %d - %.600s",stage,now,detail);
+    }
+    GscTestDrop();
+    GscTestFinishFrame();
+    return failed?-1:1;
+}
+
+int G_Cod1GameScriptSlice(int levelTime,int (*deadline)(void),char*report,size_t cap){
     int (*expired)(void)=deadline?GscTestFrameExpired:NULL;
     char error[GSC_SESSION_ERROR_CAP]={0};
     int advanced=1,result;
@@ -2886,8 +2906,7 @@ int G_Cod1GscTestRunFrameSlice(int levelTime,int (*deadline)(void)){
         if(result==2)return GscTestPauseFrame();
         if(!result){
             G_Printf("[GSC R77] frame failed: %s\n",error);
-            GscTestDrop();
-            return GscTestFinishFrame();
+            return GscTestAbortMapFrame(report,cap,levelTime,"GSC",error,0);
         }
         if(gscFrameCursor.profile)G_Printf("[R235 profile] time=%d session ms=%d\n",levelTime,(int)gscFrameCursor.profileElapsed);
         if(!advanced)return GscTestFinishFrame();
@@ -2897,13 +2916,16 @@ int G_Cod1GscTestRunFrameSlice(int levelTime,int (*deadline)(void)){
     if(gscFrameCursor.stage==GSC_FRAME_POST){
         if ((gscTestEntityMode==20 || gscTestEntityMode==21 || (gscTestEntityMode==22 || gscTestEntityMode==23 || gscTestEntityMode==24 || gscTestEntityMode==25 || (gscTestEntityMode==26 || (gscTestEntityMode==27 || (gscTestEntityMode==28 || (gscTestEntityMode==29 || (gscTestEntityMode==30 || (gscTestEntityMode==31 || (gscTestEntityMode==32 || (gscTestEntityMode==33 || (gscTestEntityMode==34 || gscTestEntityMode==35 || gscTestEntityMode==36 || gscTestEntityMode==37 || gscTestEntityMode==38 || gscTestEntityMode==39 || (gscTestEntityMode==40||(gscTestEntityMode==41||(gscTestEntityMode==42||gscTestEntityMode==43)))))))))))))) && !GscTestBlastEventsFlush(error,sizeof(error))) {
             G_Printf("[GSC R113] combat delivery failed after committed damage: %s\n",error);
-            GscTestDrop();return GscTestFinishFrame();
+            return GscTestAbortMapFrame(report,cap,levelTime,"combat delivery",error,0);
         }
         if((gscTestEntityMode==29 || (gscTestEntityMode==30 || (gscTestEntityMode==31 || (gscTestEntityMode==32 || (gscTestEntityMode==33 || (gscTestEntityMode==34 || gscTestEntityMode==35 || gscTestEntityMode==36 || gscTestEntityMode==37 || gscTestEntityMode==38 || gscTestEntityMode==39 || (gscTestEntityMode==40||(gscTestEntityMode==41||(gscTestEntityMode==42||gscTestEntityMode==43))))))))) && !GscTestSaveFlush(error,sizeof(error))) {
             G_Printf("[GSC R123] queued saveGame request dispatch refused: %s\n",error);
-            GscTestDrop();return GscTestFinishFrame();
+            return GscTestAbortMapFrame(report,cap,levelTime,"save request",error,0);
         }
-        if(!GscChangeFrame()){G_Printf("[Campaign] changelevel commit refused\n");GscTestDrop();return GscTestFinishFrame();}
+        if(!GscChangeFrame()){
+            G_Printf("[Campaign] changelevel commit refused\n");
+            return GscTestAbortMapFrame(report,cap,levelTime,"changelevel","commit refused",0);
+        }
         /* Drain already committed damage/save work above even if advance ended the
          * last task. Then retire before services requiring a running Session. */
         GscTestCheckCompleted();
@@ -2921,7 +2943,7 @@ int G_Cod1GscTestRunFrameSlice(int levelTime,int (*deadline)(void)){
         if(result==2)return GscTestPauseFrame();
         if(!result){
             G_Printf("[Campaign] map Actor controller refused: %s\n",error);
-            GscTestDrop();return GscTestFinishFrame();
+            return GscTestAbortMapFrame(report,cap,levelTime,"Actor controller",error,1);
         }
     }else if(gscTestTurret.selected){
         c1fp35Token profilePart=C1FP35_Begin(levelTime);
@@ -2936,11 +2958,15 @@ int G_Cod1GscTestRunFrameSlice(int levelTime,int (*deadline)(void)){
     }
     GscTestCheckCompleted();
     if(!gscTestCompleted&&!gscTestStopRequested&&!GscTestLoopFxFrame()){
-        G_Printf("[GSC R243] pending loop FX delivery failed\n");GscTestDrop();
+        G_Printf("[GSC R243] pending loop FX delivery failed\n");
+        return GscTestAbortMapFrame(report,cap,levelTime,"loop FX","pending delivery refused",0);
     }
     return GscTestFinishFrame();
 }
 
+int G_Cod1GscTestRunFrameSlice(int levelTime,int (*deadline)(void)){
+    return G_Cod1GameScriptSlice(levelTime,deadline,NULL,0);
+}
 void G_Cod1GscTestRunFrame(int levelTime){
     (void)G_Cod1GscTestRunFrameSlice(levelTime,NULL);
 }
