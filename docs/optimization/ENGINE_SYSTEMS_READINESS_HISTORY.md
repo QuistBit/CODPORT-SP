@@ -4,6 +4,16 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0712 · [E0714](native-game-runtime/evidence/iteration-0712/README.md)
+
+Проверены мимика после ранения, учёт переданных тел и чтение положения оружия при смене боевого потока. В 339 игрок прошёл бункер и установил маяк. Опубликован E0714 Lite для Windows x86. Оценки сохранены.
+
+Затронуты в технической работе — [Actor · создание, привязка и INIT](ENGINE_SYSTEMS_READINESS.md#s-actor), [Здоровье, урон и события попадания](ENGINE_SYSTEMS_READINESS.md#s-damage), [Сценарная анимация · animscripted и MAIN](ENGINE_SYSTEMS_READINESS.md#s-scripted), [XAnim · банк, дерево и часы](ENGINE_SYSTEMS_READINESS.md#s-xanim), [GSC VM · задачи и кадры вызова](ENGINE_SYSTEMS_READINESS.md#s-vm), [GSC · R237, ожидания и продолжение кадра](ENGINE_SYSTEMS_READINESS.md#s-scheduler), [GAME · сущности и жизненный цикл уровня](ENGINE_SYSTEMS_READINESS.md#s-game), [CGAME · кадр и построение сцены](ENGINE_SYSTEMS_READINESS.md#s-cgame), [GAME, CGAME, UI · ABI и syscalls](ENGINE_SYSTEMS_READINESS.md#s-abi), [Жизненный цикл gentity_t · delete, G_FreeEntity и освобождение данных VM](ENGINE_SYSTEMS_READINESS.md#s-entity-lifetime).
+
+**Сверка зависимостей.** Сверены 82 системы, 201 зависимость без циклов и 167 путей исходников. На шести прямых запусках Pathfinder проверены GAME 86 и CGAME 61. Четыре бинарных файла Lite совпали с запуском 340m. Подтверждены реакция на ранение и бой у бункера. Точное совпадение тактов исходных отказов не доказано. В 339 осталась остановка на получателе потока после маяка. Сохранение VM и прохождение всей миссии остаются открытыми.
+
+Критерии и оценки не изменились.
+
 ## 0711 · [E0713](native-game-runtime/evidence/iteration-0711/README.md)
 
 Самолёт получил animdone. После установки маяка и начала десантирования сценарий создал бойца с углами точки появления. Следующая остановка на запуске потока у нового получателя. Оценки сохранены.
