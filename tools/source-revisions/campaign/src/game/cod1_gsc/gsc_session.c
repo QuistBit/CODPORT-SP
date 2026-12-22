@@ -1835,6 +1835,40 @@ static int session_player_native(void *user,const GscPlayerNativeRequest *reques
  if(memcmp(&copy,&expected,sizeof(copy)))return session_reject(error,cap,"player host mutated its borrowed request");
  *out=result;return 1;
 }
+/* Keep the logical request and the physical host copy separate. Only
+ * this invocation may read a pending Actor's eye during the transition. */
+extern uint64_t GscVMMapEyeTask(const GscRuntime*,const void*,int,int(*)(void*),void*);
+typedef struct {
+ SessionPlayerLease *player;
+ const GscRuntime *runtime;
+ const GscSpatialNativeRequest *original,*forwarded,*expected;
+ uint64_t task;
+ int logical;
+} SessionMapEyeLease;
+static int session_map_eye_scope(const SessionMapEyeLease*eye){
+ const SessionPlayerLease*l=eye->player;
+ GscSession*s=l->session;
+ const GscSpatialNativeRequest*q=eye->original;
+ int physical;
+ return s&&s->busy&&!s->abort_requested&&s->view.state==GSC_SESSION_RUNNING&&
+    s->view.session_id==l->id&&s->runtime==eye->runtime&&s->spatial_natives_enabled&&
+    s->map_actor_program_enabled&&s->map_actor_look_enabled&&
+    q->kind==GSC_SPATIAL_GET_EYE&&q->now_ms==eye->logical&&
+    !memcmp(&q->receiver,&eye->expected->receiver,sizeof(q->receiver))&&
+    !memcmp(&q->other,&eye->expected->other,sizeof(q->other))&&
+    !memcmp(eye->forwarded,eye->expected,sizeof(*q))&&
+    r243_command_host_time(s,eye->logical,&physical)&&physical==eye->expected->now_ms&&
+    eye->task&&GscVMMapEyeTask(eye->runtime,s,eye->logical,l->current,l->context)==eye->task;
+}
+static int session_map_eye_current(void*ctx){
+ SessionMapEyeLease*eye=ctx;
+ return session_map_eye_scope(eye)&&session_player_current(eye->player)&&session_map_eye_scope(eye);
+}
+int MapSessionEyeReceiver(const GscSpatialNativeRequest*q,int now,int(*current)(void*),void*ctx){
+ const SessionMapEyeLease*eye=ctx;
+ return q&&eye&&current==session_map_eye_current&&eye->forwarded==q&&
+    q->now_ms==now&&session_map_eye_scope(eye);
+}
 static int session_spatial_native(void *user,const GscSpatialNativeRequest *request,
  GscSpatialNativeResult *out,char *error,size_t cap,int (*current)(void *),void *context) {
  GscSession *s=user;GscSpatialNativeRequest copy,expected;GscSpatialNativeResult result;SessionPlayerLease lease;int ok;
@@ -1842,7 +1876,6 @@ static int session_spatial_native(void *user,const GscSpatialNativeRequest *requ
  if(!s||!request||!out||!s->spatial_natives_enabled||!s->spatial_natives.invoke)
   return session_reject(error,cap,"spatial native outside selected session");
  lease.session=s;lease.id=s->view.session_id;lease.current=current;lease.context=context;
- if(!session_player_current(&lease))return session_reject(error,cap,"spatial native session lease expired");
  /* The VM counts from Session origin. Model queries consume the current
   * GAME clock, exactly like animation commands. Keep the VM borrow intact. */
  copy=*request;logical=copy.now_ms;
@@ -1854,8 +1887,17 @@ static int session_spatial_native(void *user,const GscSpatialNativeRequest *requ
   copy.now_ms=physical;
  }
  memcpy(&expected,&copy,sizeof(copy));memset(&result,0,sizeof(result));
- ok=s->spatial_natives.invoke(s->spatial_natives.user,&copy,&result,error,cap,session_player_current,&lease);
- if(ok!=1||!session_player_current(&lease))return 0;
+ if(mapTime&&copy.kind==GSC_SPATIAL_GET_EYE){
+  SessionMapEyeLease eye={&lease,s->runtime,request,&copy,&expected,
+     GscVMMapEyeTask(s->runtime,s,logical,current,context),logical};
+  if(!session_map_eye_current(&eye))return session_reject(error,cap,"actor eye task expired");
+  ok=s->spatial_natives.invoke(s->spatial_natives.user,&copy,&result,error,cap,session_map_eye_current,&eye);
+  if(ok!=1||!session_map_eye_current(&eye))return 0;
+ }else{
+  if(!session_player_current(&lease))return session_reject(error,cap,"spatial native session lease expired");
+  ok=s->spatial_natives.invoke(s->spatial_natives.user,&copy,&result,error,cap,session_player_current,&lease);
+  if(ok!=1||!session_player_current(&lease))return 0;
+ }
  if(mapTime&&(!s->map_actor_program_enabled||!s->map_actor_look_enabled||
     request->now_ms!=logical||!r243_command_host_time(s,logical,&physical)||physical!=expected.now_ms))
   return session_reject(error,cap,"actor spatial clock changed during query");

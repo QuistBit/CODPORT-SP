@@ -83,6 +83,31 @@ static int ActorMapPendingMuzzle(const C1ALCall*c,cod1ActorLease_t*l){
     !ActorRefEqual(&q->entity,&c->entity))return 0;
  return ActorMapPendingTagLease(&c->entity,l);
 }
+extern int MapSessionEyeReceiver(const GscSpatialNativeRequest*,int,int(*)(void*),void*);
+/* The outgoing combat task can still ask for its eye-to-muzzle offset.
+ * Match the exact GetEye request owned by the Session. */
+static int ActorMapPendingEye(const GscSpatialNativeRequest*q,int now,int(*current)(void*),
+ void*ctx,cod1ActorLease_t*l){
+ return q&&q->kind==GSC_SPATIAL_GET_EYE&&q->now_ms==now&&
+    !q->other.epoch&&!q->other.slot&&!q->other.generation&&
+    MapSessionEyeReceiver(q,now,current,ctx)&&ActorMapPendingTagLease(&q->receiver,l);
+}
+static int ActorMapPendingEyeRead(const C1ALCall*c,cod1ActorLease_t*l){
+ const GscSpatialNativeRequest*q;
+ return c->mapEye==1&&!c->mapCommand&&c->bytes==sizeof(*q)&&(q=c->source)!=NULL&&
+    c->copy&&!memcmp(q,c->copy,sizeof(*q))&&ActorRefEqual(&q->receiver,&c->entity)&&
+    ActorMapPendingEye(q,c->now,c->current,c->ctx,l);
+}
+/* ActorMapTagRead takes the paired VM and Session view before preparing
+ * the pose. Use the same committed muzzle as the subsequent CanShoot. */
+static int ActorMapPendingQuery(const C1ALCall*c,cod1ActorLease_t*l){
+ const GscActorLookRequest*q;
+ if(ActorMapPendingMuzzle(c,l)||ActorMapPendingEyeRead(c,l))return 1;
+ return c->mapEye==2&&c->bytes==sizeof(*q)&&(q=c->copy)!=NULL&&c->source&&
+    q->method==GSC_ACTOR_LOOK_TAG_ORIGIN&&q->now_ms==c->now&&
+    !memcmp(q->tag,"tag_flash",sizeof("tag_flash"))&&!memcmp(c->source,q,sizeof(*q))&&
+    ActorDeathTagRead(c)&&ActorMapPendingTagLease(&c->entity,l);
+}
 /* A side-step test can resume before killanimscript at the next
  * selection. Borrow only the same pending allocation for the synchronous
  * trace. No muzzle, tag, animation or movement write is authorized. */
@@ -105,7 +130,8 @@ static int ActorLookAllocation(C1ALCall*c,cod1ActorLease_t*l){
   return ActorMapAnimationLease(&c->entity,l,c->mapCommand->q,NULL)&&
     !memcmp(&c->mapCommand->lease,l,sizeof(*l));
  /* A live frame needs no death tag or second XAnim projection check. */
- if(ActorGoalLease(&c->entity,l)||ActorMapPendingMuzzle(c,l)||ActorMapPendingLook(c,l))return 1;
+ if(ActorGoalLease(&c->entity,l)||ActorMapPendingMuzzle(c,l)||
+    ActorMapPendingEyeRead(c,l)||ActorMapPendingLook(c,l))return 1;
  if(ActorDeathTagRead(c)&&ActorMapPendingTagLease(&c->entity,l))return 1;
  return ((c->current==ActorMapLookFrameCurrent&&!c->mapCommand&&c->bytes==sizeof(GscEntityRef))||
     ActorDeathTagRead(c))&&ActorMapDeathPoseLease(&c->entity,l);
@@ -139,7 +165,7 @@ static int ActorLookPrepareQuery(C1ALCall*c,C1ActorPoseRead*read){
   cod1ActorLookOperation.readStage=read;cod1ActorLookOperation.readBytes=sizeof(*read);
   if(!cod1Actors[c->lease.actorIndex].alive){
    cod1ActorLease_t owner;
-   if(!ActorMapPendingMuzzle(c,&owner)||memcmp(&owner,&c->lease,sizeof(owner))||
+   if(!ActorMapPendingQuery(c,&owner)||memcmp(&owner,&c->lease,sizeof(owner))||
       !ActorPoseReadBeginMode(&c->entity,c->now,read,1))return 0;
   }else if(!ActorPoseReadBegin(&c->entity,c->now,read))return 0;
   c->poseRead=read;return 1;
@@ -201,7 +227,7 @@ static int ActorLookBeginScope(C1ALCall*c,const GscEntityRef*entity,int now,cons
  if(cod1ActorLookOperation.busy){cod1ActorLookOperation.cancelled=1;return 0;}
  if(!entity||!source||!bytes||!copy||!current||now!=level.time||cod1ActorLookOperation.serial==UINT64_MAX||!ActorGoalBuffers(source,bytes,NULL,0,NULL,0)||ActorLookPrivate(source,bytes))return 0;
  memset(c,0,sizeof(*c));c->mapCommand=mapCommand;c->entity=*entity;c->source=source;c->bytes=bytes;c->copy=copy;c->now=now;c->epoch=cod1EntityEpoch;c->current=current;c->ctx=ctx;
- if(eye==2&&cod1GenericMapOwner.program)c->mapEye=2;
+ if((eye==1||eye==2)&&cod1GenericMapOwner.program)c->mapEye=eye;
  if(!ActorLookAllocation(c,&c->lease))return 0;
  if(eye&&cod1GenericMapOwner.program){
   if(mapCommand||eye<1||eye>5||bytes!=(eye==1?sizeof(GscSpatialNativeRequest):
@@ -549,7 +575,8 @@ static int ActorEyeInvoke(void*unused,const GscSpatialNativeRequest*input,GscSpa
      g_entities[q.receiver.slot].r.currentOrigin[0],g_entities[q.receiver.slot].r.currentOrigin[1],g_entities[q.receiver.slot].r.currentOrigin[2]);
   cod1Actors[lease.actorIndex].standingNode=node;*out=reply;return 1;
  }
- if(q.kind!=GSC_SPATIAL_GET_EYE||!ActorGoalLease(&q.receiver,&lease)){
+ if(q.kind!=GSC_SPATIAL_GET_EYE||(!ActorGoalLease(&q.receiver,&lease)&&
+    !(cod1GenericMapOwner.program&&ActorMapPendingEye(input,level.time,current,ctx,&lease)))){
   const GscSpatialNativeHost*host=G_Cod1SpatialNativeHost();
   return host&&host->invoke&&host->invoke(host->user,input,out,error,cap,current,ctx)==1;
  }

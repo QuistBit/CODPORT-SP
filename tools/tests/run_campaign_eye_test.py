@@ -62,6 +62,12 @@ static int MapSessionPendingLookReceiver(const GscEntityRef*input,const GscActor
     current==SessionShot&&ctx==&pending&&now==250;
 }
 static int ActorMapPendingTagLease(const GscEntityRef*e,cod1ActorLease_t*l){return pending;}
+enum {GSC_SPATIAL_GET_EYE=2};
+typedef struct {GscEntityRef receiver,other;int kind,now_ms;} GscSpatialNativeRequest;
+static GscSpatialNativeRequest mapped;
+static int MapSessionEyeReceiver(const GscSpatialNativeRequest*q,int now,int(*current)(void*),void*ctx){
+ return q==&mapped&&now==250&&current==SessionShot&&ctx==&mapped;
+}
 static int ActorGoalLease(const GscEntityRef*e,cod1ActorLease_t*l){++normalReads;return live;}
 static int ActorMapDeathPoseLease(const GscEntityRef*e,cod1ActorLease_t*l){++deathReads;return !live;}
 static int ActorMapAnimationLease(const GscEntityRef*e,cod1ActorLease_t*l,const GscActorAnimationRequest*q,void*w){
@@ -151,6 +157,26 @@ int main(void){
    shot.method=stepRequest.method=GSC_ACTOR_LOOK_MAY_MOVE;assert(ActorLookAllocation(&call,&lease));
    pending=0;assert(!ActorLookAllocation(&call,&lease));
    puts("PASS pending fire and side-step validation with independent read scopes");
+   {
+    GscSpatialNativeRequest copy;
+    mapped.receiver=call.entity;mapped.kind=GSC_SPATIAL_GET_EYE;mapped.now_ms=250;
+    copy=mapped;call.copy=&copy;call.source=call.ctx=&mapped;
+    call.bytes=sizeof(mapped);call.mapEye=1;
+    assert(!ActorLookAllocation(&call,&lease));
+    pending=1;assert(ActorLookAllocation(&call,&lease));
+    call.source=&copy;assert(!ActorLookAllocation(&call,&lease));call.source=&mapped;
+    call.ctx=&copy;assert(!ActorLookAllocation(&call,&lease));call.ctx=&mapped;
+    ++copy.receiver.generation;assert(!ActorLookAllocation(&call,&lease));copy=mapped;
+    ++call.entity.generation;assert(!ActorLookAllocation(&call,&lease));--call.entity.generation;
+    call.mapEye=2;assert(!ActorLookAllocation(&call,&lease));call.mapEye=1;
+    call.mapCommand=&m;assert(!ActorLookAllocation(&call,&lease));call.mapCommand=NULL;
+    mapped.kind=copy.kind=3;assert(!ActorLookAllocation(&call,&lease));
+    mapped.kind=copy.kind=GSC_SPATIAL_GET_EYE;
+    mapped.other.slot=copy.other.slot=2;assert(!ActorLookAllocation(&call,&lease));
+    mapped.other.slot=copy.other.slot=0;
+    assert(ActorLookAllocation(&call,&lease));
+    pending=0;
+   }
    live=1;
   }
  }
@@ -243,9 +269,19 @@ TIME = r"""
 #include <string.h>
 enum {GSC_SPATIAL_IS_TOUCHING=1,GSC_SPATIAL_GET_EYE,GSC_SPATIAL_STANDING_NODE};
 enum {GSC_SESSION_RUNNING=1};
-typedef struct {int kind,now_ms;} GscSpatialNativeRequest;
+typedef struct {uint64_t epoch;unsigned slot,generation;} GscEntityRef;
+typedef struct {GscEntityRef receiver,other;int kind,now_ms;} GscSpatialNativeRequest;
 typedef struct {int kind,value;} GscSpatialNativeResult;
+enum {TASK_DEAD=2,MAX_FRAMES=64};
+typedef struct {uint64_t serial;int status,context_retired,depth;} Task;
 typedef struct {
+ int entity_method_busy,spatial_natives_enabled,map_actor_look_enabled,now_ms;
+ char error[1];Task*executing_task;struct {void*user;}spatial_natives;
+} GscRuntime;
+static GscRuntime runtime;
+static Task running,other;
+typedef struct {
+ GscRuntime*runtime;
  struct {int64_t origin_host_ms,last_host_ms,logical_ms;int state;uint64_t session_id;} view;
  int busy,abort_requested,spatial_natives_enabled,map_actor_program_enabled,map_actor_look_enabled;
  struct {void*user;int(*invoke)(void*,const GscSpatialNativeRequest*,GscSpatialNativeResult*,
@@ -254,13 +290,23 @@ typedef struct {
 static int session_reject(char*error,size_t n,const char*reason){
  snprintf(error,n,"%s",reason);return 0;
 }
-/* production clock */
 static GscSession s;
-static int fault,active,delivered,calls,checks;
-static int valid(void*v){return v==&s&&active;}
+static int fault,active,delivered,calls,checks,callbacks;
+static int player_native_current(void*v){
+ if(fault==18&&!callbacks++)runtime.executing_task=&other;
+ return v==&runtime&&active;
+}
+/* production clock */
 static int host(void*v,const GscSpatialNativeRequest*q,GscSpatialNativeResult*out,
                 char*error,size_t cap,int(*current)(void*),void*context){
  assert(v==&s&&current(context));calls++;delivered=q->now_ms;
+ if(q->kind==GSC_SPATIAL_GET_EYE&&s.map_actor_look_enabled&&s.map_actor_program_enabled){
+  GscSpatialNativeRequest copy=*q;
+  assert(MapSessionEyeReceiver(q,delivered,current,context));
+  assert(!MapSessionEyeReceiver(&copy,delivered,current,context));
+  assert(!MapSessionEyeReceiver(q,delivered-1,current,context));
+  assert(!MapSessionEyeReceiver(q,delivered,session_player_current,context));
+ }else assert(!MapSessionEyeReceiver(q,delivered,current,context));
  out->kind=q->kind;out->value=1;
  switch(fault){
  case 1:return 0;
@@ -273,21 +319,34 @@ static int host(void*v,const GscSpatialNativeRequest*q,GscSpatialNativeResult*ou
  case 8:s.abort_requested=1;break;
  case 9:active=0;break;
  case 10:((GscSpatialNativeRequest*)q)->now_ms++;break;
+ case 11:runtime.executing_task=&other;break;
+ case 12:running.context_retired=1;break;
+ case 13:running.status=TASK_DEAD;break;
+ case 14:running.depth=0;break;
+ case 15:runtime.entity_method_busy=0;break;
+ case 16:((GscSpatialNativeRequest*)q)->receiver.generation++;break;
+ case 17:runtime.spatial_natives.user=NULL;break;
  }
+ if(fault>=11&&fault<=17)assert(!MapSessionEyeReceiver(q,delivered,current,context));
  return 1;
 }
 static void check(int kind,int mode,int logical,int64_t origin,int64_t game,int64_t vm,
                   int failure,int expected,int time){
- GscSpatialNativeRequest q={kind,logical},saved=q;
+ GscSpatialNativeRequest q={{19,165,4},{0},kind,logical},saved=q;
  GscSpatialNativeResult result={7,19};
  char error[128]={0};
  memset(&s,0,sizeof(s));
+ memset(&runtime,0,sizeof(runtime));
+ running=(Task){17,1,0,3};other=running;++other.serial;
+ s.runtime=&runtime;runtime.executing_task=&running;runtime.now_ms=logical;
+ runtime.entity_method_busy=runtime.spatial_natives_enabled=runtime.map_actor_look_enabled=1;
+ runtime.spatial_natives.user=&s;callbacks=0;
  s.view.state=GSC_SESSION_RUNNING;s.view.session_id=12;
  s.view.origin_host_ms=origin;s.view.logical_ms=vm;s.view.last_host_ms=game;
  s.map_actor_program_enabled=!!(mode&1);s.map_actor_look_enabled=!!(mode&2);
  s.spatial_natives_enabled=s.busy=active=1;s.spatial_natives.user=&s;s.spatial_natives.invoke=host;
  calls=0;delivered=-1;fault=failure;
- assert(session_spatial_native(&s,&q,&result,error,sizeof(error),valid,&s)==expected);
+ assert(session_spatial_native(&s,&q,&result,error,sizeof(error),player_native_current,&runtime)==expected);
  assert(!memcmp(&q,&saved,sizeof(saved))&&delivered==time&&calls==(time!=-1));
  assert(result.kind==(expected?kind:7)&&result.value==(expected?1:19));checks++;
 }
@@ -306,6 +365,7 @@ int main(void){
   check(k,3,40,1150,1190,41,0,0,-1);
  }
  check(1,3,23600,1150,24750,23600,0,1,23600);
+ for(i=11;i<=18;i++)check(2,3,23600,1150,24750,23600,i,0,i==18?-1:24750);
  printf("PASS spatial clock cases=%d\n",checks);
  return 0;
 }
@@ -313,6 +373,7 @@ int main(void){
 
 def time_fixture():
     session = (HOST.parent.parent / "cod1_gsc/gsc_session.c").read_text(encoding="utf-8")
+    player = (HOST.parent.parent / "cod1_gsc/gsc_vm_player_natives.inc").read_text(encoding="utf-8")
     clock = (ROOT / "src/game/cod1_gsc/gsc_session_r232_actor_animations.inc").read_text(encoding="utf-8")
 
     def function(text, signature):
@@ -322,6 +383,8 @@ def time_fixture():
     return TIME.replace("/* production clock */", "".join((
         function(clock, "static int r243_command_host_time("),
         function(session, "typedef struct {GscSession *session;uint64_t id;int (*current)(void *);void *context;} SessionPlayerLease;"),
+        function(player, "uint64_t GscVMMapEyeTask("),
+        session[session.index("extern uint64_t GscVMMapEyeTask("):session.index("static int session_spatial_native(")],
         function(session, "static int session_spatial_native("),
     )))
 
@@ -343,6 +406,8 @@ def main():
     a = source.index("static int ActorMapPendingMuzzle(")
     fixture = fixture.replace("/* look lease */", source[a:source.index("\n}", a) + 2] + "\n/* look lease */")
     a = source.index("static int ActorMapPendingLook(")
+    eye = source[source.index("static int ActorMapPendingEye("):source.index("static int ActorMapPendingQuery(")]
+    fixture = fixture.replace("/* look lease */", eye + "/* look lease */")
     fixture = fixture.replace("/* look lease */", source[a:source.index("\n}", a) + 2] + "\n/* look lease */")
     a = source.index("static int ActorLookAllocation(")
     fixture = fixture.replace("/* look lease */", source[a:source.index("\n}", a) + 2])

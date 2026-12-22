@@ -17,7 +17,9 @@ FIXTURE = r"""
 
 typedef struct { uint64_t epoch; unsigned slot,generation; } GscEntityRef;
 typedef struct { GscEntityRef entity; unsigned actorIndex,serial; } cod1ActorLease_t;
-typedef struct { int method,now_ms; GscEntityRef entity; uint64_t runtime_identity,catalog_identity; } GscActorLookRequest;
+typedef struct { int method,now_ms; GscEntityRef entity; uint64_t runtime_identity,catalog_identity;char tag[24]; } GscActorLookRequest;
+typedef struct { GscEntityRef receiver,other;int kind,now_ms; } GscSpatialNativeRequest;
+enum {GSC_SPATIAL_GET_EYE=2,GSC_ACTOR_LOOK_TAG_ORIGIN=7,GSC_ACTOR_LOOK_TAG_ANGLES=8};
 typedef struct { int map_actor_look_enabled; } GscRuntime;
 typedef struct { int context_retired; } Task;
 typedef struct {
@@ -100,6 +102,10 @@ static int ActorFaceClockSelected(unsigned i){return i==0;}
 static int ActorLookScope(C1ALCall*c){return c->now==level.time;}
 static int ActorLookPreparePose(C1ALCall*c){return 0;}
 static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){return !memcmp(a,b,sizeof(*a));}
+static int MapSessionLookCaller(int(*current)(void*)){return current==session_map_actor_look_current;}
+static int MapSessionEyeReceiver(const GscSpatialNativeRequest*q,int now,int(*current)(void*),void*ctx){
+ return q==ctx&&current==actor_look_current&&now==650;
+}
 /* query */
 
 int main(void){
@@ -168,6 +174,35 @@ int main(void){
   q.method=GSC_ACTOR_LOOK_MAY_MOVE;assert(!ActorLookPrepareQuery(&call,&read));
   q.method=GSC_ACTOR_LOOK_CAN_SHOOT;assert(ActorLookPrepareQuery(&call,&read)&&CURRENT());
   ++q.entity.generation;assert(!ActorLookPrepareQuery(&call,&read));--q.entity.generation;
+  {
+   C1ActorPoseRead muzzle=read;
+   C1ALCall getter=call;
+   GscActorLookRequest input;
+   GscSpatialNativeRequest eye={ref,{0},GSC_SPATIAL_GET_EYE,650},copy=eye;
+   q.method=GSC_ACTOR_LOOK_TAG_ORIGIN;memcpy(q.tag,"tag_flash",sizeof("tag_flash"));input=q;
+   getter.current=session_map_actor_look_current;getter.source=&input;
+#define PREPARE() ActorLookPrepareQuery(&getter,&read)
+   assert(PREPARE()&&CURRENT()&&!memcmp(&muzzle,&read,sizeof(read)));
+   FAIL(getter.current,actor_look_current,PREPARE());
+   FAIL(getter.mapCommand,1,PREPARE());FAIL(getter.source,NULL,PREPARE());
+   FAIL(getter.lease.serial,34,PREPARE());FAIL(input.entity.generation,5,PREPARE());
+   FAIL(getter.entity.generation,5,PREPARE());FAIL(getter.mapEye,1,PREPARE());
+   q.method=input.method=GSC_ACTOR_LOOK_TAG_ANGLES;assert(!PREPARE());
+   q.method=input.method=GSC_ACTOR_LOOK_TAG_ORIGIN;
+   q.tag[8]=input.tag[8]='x';assert(!PREPARE());
+   q.tag[8]=input.tag[8]='h';assert(PREPARE());
+   getter.source=getter.ctx=&eye;getter.copy=&copy;getter.current=actor_look_current;
+   getter.bytes=sizeof(eye);getter.mapEye=1;
+   assert(PREPARE()&&CURRENT()&&!memcmp(&muzzle,&read,sizeof(read)));
+   FAIL(getter.source,&copy,PREPARE());FAIL(getter.ctx,&copy,PREPARE());
+   FAIL(getter.mapCommand,1,PREPARE());FAIL(getter.current,session_map_actor_look_current,PREPARE());
+   FAIL(copy.receiver.generation,5,PREPARE());FAIL(getter.lease.serial,34,PREPARE());
+   FAIL(phase.previousTime,550,PREPARE());FAIL(pending,0,PREPARE());
+   assert(g->revision==68&&g->tick==600&&f->gameFrame==12&&f->frame==9);
+   q.method=GSC_ACTOR_LOOK_CAN_SHOOT;
+   puts("PASS same committed pose for GetTagOrigin, GetEye and CanShoot before death selection");
+#undef PREPARE
+  }
   pending=0;assert(!ActorLookPrepareQuery(&call,&read));
   cod1Actors->alive=1;assert(ActorPoseReadBegin(&ref,650,&read)&&CURRENT());
   pending=1;cod1Actors->alive=0;assert(!CURRENT());
@@ -195,8 +230,9 @@ def main():
     code = FIXTURE.replace("/* validation */", function(vm, "int R232MapPendingLookReceiver(") + "\n" +
                            function(session, "int MapSessionPendingLookReceiver("))
     code = code.replace("/* selected pose type */", pose)
-    code = code.replace("/* query */", function(look, "static int ActorMapPendingMuzzle(") + "\n" +
-                        function(look, "static int ActorLookPrepareQuery("))
+    code = code.replace("/* query */", "\n".join(function(look, "static int " + name + "(") for name in (
+        "ActorDeathTagRead", "ActorMapPendingMuzzle", "ActorMapPendingEye", "ActorMapPendingEyeRead",
+        "ActorMapPendingQuery", "ActorLookPrepareQuery")))
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)

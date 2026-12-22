@@ -31,6 +31,17 @@ static int player_native_current(void *context) {
     GscRuntime *r=context;
     return r&&!r->error[0]&&entity_task_current(r);
 }
+/* GetEye uses the shared spatial host. Bind its synchronous read to
+ * the executing VM task, even if a callback replaces it with a live one. */
+uint64_t GscVMMapEyeTask(const GscRuntime*r,const void*session,int logical,
+ int(*current)(void*),void*ctx){
+ const Task*t;
+ if(!r||current!=player_native_current||ctx!=r||!r->entity_method_busy||r->error[0]||
+    !r->spatial_natives_enabled||r->spatial_natives.user!=session||!r->map_actor_look_enabled||
+    r->now_ms!=logical||!(t=r->executing_task)||t->context_retired||t->status==TASK_DEAD||
+    t->depth<=0||t->depth>MAX_FRAMES)return 0;
+ return t->serial;
+}
 int gsc_program_select_map_player_methods(GscProgram*g){
  if(!g||!g->player_normal_health_selected||!g->player_natives_selected||
     g->invalid||g->linked||g->map_player_methods_selected)return 0;
