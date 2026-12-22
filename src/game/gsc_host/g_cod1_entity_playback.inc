@@ -1,5 +1,6 @@
 /* Entity animation playback. Commands own no frame or VM state. */
 #include "../cod1_entity_knob.h"
+#include "g_cod1_script_record_edge.h"
 static void GscPlaybackRequest(cod1PlayRequest_t *in,const GscTreeModel *m,
         const GscScriptPlayback *p,unsigned op,int time) {
     memset(in,0,sizeof(*in));
@@ -87,6 +88,7 @@ static int GscPlaybackInvoke(void *user,const GscEntityTreeRequest *q,char *erro
     cod1PlayLayout_t layout={0};
     cod1PlayRequest_t in;
     cod1PlayResult_t out={0};
+    cod1ScriptRecordEdge_t edge;
     int now=level.time,frame=level.framenum,start;
     uint64_t id=gscTestId;
     (void)error;(void)cap;
@@ -121,6 +123,10 @@ static int GscPlaybackInvoke(void *user,const GscEntityTreeRequest *q,char *erro
         memcmp(&state->space,&in.space,sizeof(in.space))) return 0;
     if (start) {
         const gentity_t *entity=g_entities+q->entity.slot;
+        if (!G_Cod1ScriptRecordPrepare(&q->entity,&edge) ||
+            !GscTreeModelCurrent(model,&seal,NULL,s,q,current,ctx,now,frame,0) ||
+            state!=G_Cod1ScriptPlayback(&q->entity,model) || state->cursor!=in.cursor ||
+            memcmp(&state->space,&in.space,sizeof(in.space))) return 0;
         in.clip=q->clip;in.root=q->root;
         memcpy(in.origin,q->origin_bits,12);memcpy(in.angles,q->angles_bits,12);
         memcpy(in.current,entity->r.currentOrigin,12);memcpy(in.facing,entity->r.currentAngles,12);
@@ -139,6 +145,7 @@ static int GscPlaybackInvoke(void *user,const GscEntityTreeRequest *q,char *erro
         !GscPlaybackResult(&out,in.cursor) ||
         !GscTreeModelCurrent(model,&seal,NULL,s,q,current,ctx,now,frame,0) ||
         state->cursor!=in.cursor || memcmp(&state->space,&in.space,sizeof(in.space))) return 0;
+    if (start && !G_Cod1ScriptRecordCommit(&q->entity,&edge)) return 0;
     state->cursor=out.cursor;
     state->clip=start?in.clip:0;
     state->recordLive=start;

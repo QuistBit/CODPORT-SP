@@ -80,6 +80,9 @@ static cod1ActorScriptedAux_t*EntityLinkActorAux(const GscEntityRef*r,uint64_t s
 static int EntityLinkScripted(const cod1ActorRecord_t*a){
  return EntityLinkActorAux(&child,cod1EntityLinks[child.slot].actorSerial)==&a->scriptedAux;
 }
+static int EntityLinkDetachRecord(const GscEntityRef*r,const C1EntityLink*link){
+    (void)r;(void)link;assert(!"actor passed to model detach");return 0;
+}
 static void EntityLinkPose(gentity_t*e,const float*o,const float*a,int i){
  assert(e==g_entities+child.slot&&o==e->r.currentOrigin&&a==e->r.currentAngles&&!i);
  assert(!cod1NormalRecords[1]&&cod1Actors[1].scriptedAux.record==FRESH_AUX_EMPTY);++poses;

@@ -72,7 +72,8 @@ static int SpatialNativeOriginPoint(const GscEntityRef *ref) {
     if(!ref || ref->slot<MAX_CLIENTS || !EntityValidate(NULL,ref) ||
        !ActorOwnerAllowed(ref,0) || !EntityLinkCapable(ref) || ScriptMotionParent(ref))return 0;
     o=g_entities+ref->slot;
-    if(!o->r.linked || o->s.modelindex || (o->r.svFlags&SVF_CAPSULE) ||
+    if(!o->classname || strcmp(o->classname,"script_origin") ||
+       !o->r.linked || o->s.modelindex || (o->r.svFlags&SVF_CAPSULE) ||
        !SpatialNativeFinite3(o->r.currentOrigin))return 0;
     for(i=0;i<3;i++)if(o->r.mins[i]!=0.0f || o->r.maxs[i]!=0.0f)return 0;
     return 1;
