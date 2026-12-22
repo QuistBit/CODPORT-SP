@@ -149,7 +149,7 @@ static int ActorGoalInvoke(void *user,const GscActorGoalRequest *input,char *err
     cod1PlacedGoal_t placed,last;
     C1MapGoalOwner owner,verified;int mapped=0,applyPosition;
     cod1NodeGoalSource_t node={0},currentNode;
-    uint64_t previousGraph;float yaw;
+    uint64_t previousGraph,initial;float yaw;
     cod1ActorLease_t enemy={0},checkedEnemy;
     GscNodeFieldValue value;const GscNodeQueryHost *nodes=G_Cod1NodeQueryHost();int now,alive,i,ok=0;
     cod1ActorNativeData_t native;cod1SentientDefaults_t sentient;(void)user;
@@ -162,13 +162,14 @@ static int ActorGoalInvoke(void *user,const GscActorGoalRequest *input,char *err
     old=cod1Actors[lease.actorIndex].goal;native=cod1Actors[lease.actorIndex].nativeData;sentient=cod1Sentients[lease.sentientIndex].defaults;
     if(old.assignment==UINT64_MAX)return 0;
     previousGraph=cod1Actors[lease.actorIndex].goalGraphReceipt;
+    initial=cod1Actors[lease.actorIndex].initialGoalAssignment;
     placed=G_Cod1TrainingPlacedGoal(&q.entity,old.assignment+1,&q.node);
     if(placed.status<0)return 0;
     if(!placed.status){
         mapped=ActorMapGoalCapture(&lease,&owner);
         if(mapped<0||(mapped&&(q.now_ms!=now||!ActorGoalPositionBound(&lease,&prior,&enemy))))return 0;
         if(mapped){
-            node=G_Cod1NodePathGoalSource(&q.node);
+            node=mapped==3?G_Cod1NodeSpawnGoalSource(&q.node):G_Cod1NodePathGoalSource(&q.node);
             if(node.status<0||(previousGraph&&node.receipt!=previousGraph))return 0;
         }
     }
@@ -186,6 +187,7 @@ static int ActorGoalInvoke(void *user,const GscActorGoalRequest *input,char *err
     if(current(context)!=1||cod1ActorGoalCancelled||level.time!=now||level.spawning||level.restarted||!ActorGoalBuffers(input,sizeof(*input),NULL,0,error,size)||memcmp(input,&q,sizeof(q))||
        !ActorGoalLease(&q.entity,&after)||memcmp(&after,&lease,sizeof(lease))||
        previousGraph!=cod1Actors[lease.actorIndex].goalGraphReceipt||
+       initial!=cod1Actors[lease.actorIndex].initialGoalAssignment||
        memcmp(&old,&cod1Actors[lease.actorIndex].goal,sizeof(old))||memcmp(&native,&cod1Actors[lease.actorIndex].nativeData,sizeof(native))||
        memcmp(&sentient,&cod1Sentients[lease.sentientIndex].defaults,sizeof(sentient)))goto done;
     /* Pure command commit. No movement completion, pose or initialized flag
@@ -197,7 +199,7 @@ static int ActorGoalInvoke(void *user,const GscActorGoalRequest *input,char *err
     if(!placed.status){
         if(ActorMapGoalCapture(&lease,&verified)!=mapped||memcmp(&owner,&verified,sizeof(owner)))goto done;
         if(mapped){
-            currentNode=G_Cod1NodePathGoalSource(&goal.node);
+            currentNode=mapped==3?G_Cod1NodeSpawnGoalSource(&goal.node):G_Cod1NodePathGoalSource(&goal.node);
             if(memcmp(&node,&currentNode,sizeof(node)))goto done;
             if(node.status==1){
                 if(memcmp(node.position,goal.position,12))goto done;
@@ -220,6 +222,7 @@ static int ActorGoalInvoke(void *user,const GscActorGoalRequest *input,char *err
     }
     cod1Sentients[lease.sentientIndex].defaults.cell0020=yaw;
     cod1Actors[lease.actorIndex].goalGraphReceipt=node.receipt;
+    cod1Actors[lease.actorIndex].initialGoalAssignment=mapped==3&&applyPosition?goal.assignment:0;
     cod1Actors[lease.actorIndex].stationaryGoal=0;
     cod1Actors[lease.actorIndex].goal=goal;
     if(mapped==2&&applyPosition){

@@ -191,6 +191,17 @@ cod1NodeGoalSource_t G_Cod1NodePathGoalSource(const GscNodeRef *node){
     }
     return v;
 }
+/* An explicit spawn goal can name a cover node. The same published
+ * placement supplies origin and yaw. A script reference neither claims
+ * that cover nor makes a placement with a cleared type searchable. */
+cod1NodeGoalSource_t G_Cod1NodeSpawnGoalSource(const GscNodeRef *node){
+    cod1NodeGoalSource_t v=G_Cod1NodePathGoalSource(node);
+    if(!v.status&&v.receipt){
+        int kind=cod1Nodes[node->index].type;
+        if(kind>=2&&kind<=8)v.status=1;
+    }
+    return v;
+}
 int G_Cod1NodePathGoalCurrent(const GscNodeRef *node,const float position[3]){
     cod1NodeGoalSource_t v=G_Cod1NodePathGoalSource(node);
     return position&&v.status==1&&!memcmp(v.position,position,12);

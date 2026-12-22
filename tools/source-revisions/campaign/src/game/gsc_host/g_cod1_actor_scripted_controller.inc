@@ -334,7 +334,9 @@ static int ActorControllerUnrouted(const cod1ActorRecord_t*a){
 }
 /* A waittill can issue consecutive node commands inside the current
  * animation notification. No new controller selection has happened yet.
- * 0 is unrelated, -1 invalid, 1 owns a live record, 2 owns the ordinary MAIN. */
+ * 0 is unrelated, -1 invalid, 1 owns a live record, 2 owns the ordinary
+ * MAIN and 3 belongs to a completed dynamic INIT awaiting SELECT. */
+static int ActorMapInitialGoalOwner(const cod1ActorLease_t*,C1MapGoalOwner*);
 static int ActorMapRunningGoalOwner(const cod1ActorLease_t*,C1MapGoalOwner*,int);
 static int ActorMapRecordTracks(const C1GARecord*,unsigned,uint64_t,int);
 static int ActorMapGoalCapture(const cod1ActorLease_t*l,C1MapGoalOwner*out){
@@ -344,6 +346,9 @@ static int ActorMapGoalCapture(const cod1ActorLease_t*l,C1MapGoalOwner*out){
  const C1NormalRecord*p=cod1NormalRecords[i];
  const C1GARecord*r=cod1GenericActors+i;
  memset(out,0,sizeof(*out));
+ if(cod1GenericMapOwner.program&&!p&&a->spawnCompletion.operation&&m->entered&&
+    !m->currentSource&&!m->selectionSerial&&!a->mapPath.frame&&a->dynamicTargetApplied)
+  return ActorMapInitialGoalOwner(l,out);
  if(cod1GenericMapOwner.program&&a->mapPath.frame&&!p&&GscMapOrdinarySource(m->currentSource))
   return ActorMapRunningGoalOwner(l,out,!!cod1ActorGoalBusy);
  if(!cod1GenericMapOwner.program||(!(p&&p->mapSlot)&&

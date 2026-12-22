@@ -10,5 +10,6 @@ typedef struct {
     float position[3],yaw;
 } cod1NodeGoalSource_t;
 cod1NodeGoalSource_t G_Cod1NodePathGoalSource(const GscNodeRef *);
+cod1NodeGoalSource_t G_Cod1NodeSpawnGoalSource(const GscNodeRef *);
 int G_Cod1NodePathGoalCurrent(const GscNodeRef *,const float [3]);
 #endif

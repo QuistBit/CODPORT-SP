@@ -317,7 +317,10 @@ static int ActorMapStoredGoal(const cod1ActorLease_t*l,const cod1ActorRecord_t*a
  if(!g->assigned)return ActorMapPositionBound(l,a);
  if(!g->assignment||!a->goalGraphReceipt||
     !ActorMapRawGoalCurrent(l,g->position))return 0;
- node=G_Cod1NodePathGoalSource(&g->node);
+ if(a->initialGoalAssignment==g->assignment){
+  if(!a->dynamicTargetApplied||!a->spawnCompletion.operation||a->spawnCompletion.serial!=l->serial)return 0;
+  node=G_Cod1NodeSpawnGoalSource(&g->node);
+ }else node=G_Cod1NodePathGoalSource(&g->node);
  return node.status==1&&node.receipt==a->goalGraphReceipt&&!memcmp(node.position,g->position,12)&&
     node.yaw==cod1Sentients[l->sentientIndex].defaults.cell0020;
 }

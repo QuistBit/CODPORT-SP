@@ -115,6 +115,27 @@ static int ActorMapFirstVisit(const cod1ActorLease_t*l,const cod1ActorRecord_t*a
     ActorMapNewController(a,l,cod1GenericMapOwner.program)&&ActorControllerUnrouted(a)&&
     ActorFactoryCompletedTarget(l,m->runtime,m->catalog)&&ActorMapFaceBound(i);
 }
+/* The "spawned" wake can set a node after INIT but before the first
+ * ordinary SELECT. Bind that completed factory, its empty route and its
+ * animation tree across the same VM/field callbacks as a running actor. */
+static int ActorMapInitialGoalOwner(const cod1ActorLease_t*l,C1MapGoalOwner*out){
+ const unsigned i=l->actorIndex;
+ const cod1ActorRecord_t*a=cod1Actors+i;
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ const C1GARecord*r=cod1GenericActors+i;
+ const C1FaceFrame*f=cod1FaceFrames+i;
+ if(!ActorGenericMapMatches(&cod1GenericMapOwner)||cod1GenericMapOwner.epoch!=l->entity.epoch||
+    !ActorMapFirstVisit(l,a)||memcmp(&r->lease,l,sizeof(*l))||m->runtime!=r->runtime||
+    m->catalog!=r->catalog||f->count||f->nextNote||f->tick>level.time||
+    r->notify->nameCount||r->notify->serial||cod1ActorGoalCancelled||
+    (a->goal.assignment?!ActorMapStoredGoal(l,a):(a->goal.assigned||a->goalGraphReceipt)))return -1;
+ out->controller=*m;out->aux=a->scriptedAux.revision;
+ out->program=cod1GenericMapOwner.program;out->bank=cod1GenericMapOwner.id;
+ out->early=cod1GenericMapOwner.early;out->peer=cod1GenericMapPeer;
+ out->resources=cod1LocoResources.revision;out->revision=r->revision;out->tree=f->identity;
+ out->slot=cod1ActorXAnim[i].tree.revision;out->registration=r->notify->serial;
+ return 3;
+}
 static int ActorMapRunningPath(const C1MCPrepared*row,uint64_t frame){
  const unsigned i=row->lease.actorIndex;
  const cod1ActorRecord_t*a=cod1Actors+i;

@@ -25,7 +25,7 @@ typedef struct {
 typedef struct {
  int positionPostinit,targetAttempted,placedTargetApplied,dynamicTargetApplied,stationaryGoal,alive,pathPlanning;
  unsigned suppressionPlanes[4];
- uint64_t goalGraphReceipt,pathGraphReceipt,serial;
+ uint64_t goalGraphReceipt,pathGraphReceipt,serial,initialGoalAssignment;
  struct {uint64_t operation,program,runtime,catalog,serial;} spawnCompletion;
  struct {int top,command_count;} critical;
  cod1ActorScriptedController_t scriptedController;
@@ -41,7 +41,8 @@ typedef struct {uint64_t selection_serial;} GscActorControllerPrefixRun;
 typedef struct {uint64_t receipt;int status;float position[3],yaw;} cod1NodeGoalSource_t;
 static int valid=1,bound=1,unrouted=1,ordinary=1,cod1ActorGoalBusy,cod1NormalRecords[1];
 static struct {struct {struct {uint64_t selection;} queued;} projection[1];} cod1MapTrees;
-static struct {uint64_t identity;} cod1FaceFrames[1];
+typedef struct {uint64_t identity;int count,nextNote,tick;} C1FaceFrame;
+static C1FaceFrame cod1FaceFrames[1];
 static cod1SentientRecord_t cod1Sentients[1];
 enum { FRESH_AUX_EMPTY=0,FRESH_LINK_UNATTACHED=0,FRESH_PREFIX_UNUSED=0 };
 static int C1PFShort(const unsigned char*p,int k){short s;memcpy(&s,p+k,2);return s;}
@@ -58,9 +59,13 @@ static cod1SentientRecord_t* ActorFollowTarget(const cod1SentientRecord_t*s){
  return s->rawGoal.node004c==3&&s->rawGoal.entityGoal.epoch==64&&s->rawGoal.entityGoal.generation==4?cod1Sentients:NULL;
 }
 static unsigned nodeReads;
-static cod1NodeGoalSource_t G_Cod1NodePathGoalSource(const GscNodeRef*n){
- cod1NodeGoalSource_t v={5,1,{1,2,3},90};nodeReads++;return v;
+typedef struct {int type;float origin[3];} Cod1NodeRecord;
+static Cod1NodeRecord cod1Nodes[3];
+static int Cod1NodeRefCurrent(const GscNodeRef*n){
+ return n&&n->epoch==91&&n->index==2&&n->generation==1;
 }
+static cod1NodeGoalSource_t publication={5,1,{1,2,3},90};
+static cod1NodeGoalSource_t Cod1PublishedNode(unsigned i){nodeReads++;return publication;}
 typedef struct {int records;unsigned count;uint64_t registryEpoch;} Graph;
 static Graph graph={1,71,91},prepared={1,71,91},*cod1GraphStaged=&graph,*cod1GraphPrepared=&prepared;
 static uint64_t cod1NodeEpoch=91,cod1NodeOwnerEpoch=64,cod1GraphReceipt=5,cod1NodePublication=5;
@@ -100,8 +105,22 @@ typedef struct {
 } C1ControllerOperation;
 enum {C1CTRL_SELECT=1};
 typedef struct {uint64_t ownerIdentity,serial;unsigned nameCount;} Notify;
-typedef struct {Notify*notify;} C1GARecord;
-static struct {uint64_t program;} cod1GenericMapOwner={701};
+typedef struct {
+ Notify*notify;cod1ActorLease_t lease;uint64_t runtime,catalog,revision;
+} C1GARecord;
+typedef struct {
+ uint64_t program,bank,early,peer,resources,revision,tree,slot,registration,aux;
+ cod1ActorScriptedController_t controller;
+} C1MapGoalOwner;
+static cod1ActorRecord_t cod1Actors[1];
+static C1GARecord cod1GenericActors[1];
+static struct {struct {uint64_t revision;}tree;} cod1ActorXAnim[1];
+static struct {uint64_t revision;} cod1LocoResources={39};
+static int cod1ActorGoalCancelled;
+static uint64_t cod1GenericMapPeer=4;
+static struct {int time;}level={1200};
+static int ActorGenericMapMatches(const void*p){return p&&bound;}
+static struct {uint64_t program,epoch,id,early;} cod1GenericMapOwner={701,64,87,27};
 static int factory=1;
 static int ActorFactoryCompletedTarget(const cod1ActorLease_t*l,uint64_t runtime,uint64_t catalog){
  return factory&&valid&&runtime&&catalog;
@@ -152,6 +171,31 @@ static void first_visit(void){
   REJECT(ordinary=0);ordinary=1;
   REJECT(cod1NodePublication++);cod1NodePublication--;
 #undef REJECT
+  {
+   C1MapGoalOwner first={0},current={0};
+   Notify notify={183,0,0};
+   C1GARecord *record=cod1GenericActors;
+   *record=(C1GARecord){&notify,l,m->runtime,m->catalog,123};
+   *cod1Actors=original;
+   cod1FaceFrames[0]=(C1FaceFrame){183,0,0,1200};
+   cod1ActorXAnim[0].tree.revision=25;
+   assert(ActorMapInitialGoalOwner(&l,&first)==3);
+   assert(first.controller.initTask==m->initTask&&first.slot==25&&first.revision==123&&first.tree==183);
+   cod1ActorGoalBusy=1;
+   assert(ActorMapInitialGoalOwner(&l,&current)==3&&!memcmp(&current,&first,sizeof(first)));
+   record->revision++;assert(ActorMapInitialGoalOwner(&l,&current)==3&&memcmp(&current,&first,sizeof(first)));record->revision--;
+#define FAIL(field) do{ ++field;assert(ActorMapInitialGoalOwner(&l,&current)==-1);--field; }while(0)
+   FAIL(record->lease.serial);FAIL(record->catalog);FAIL(record->runtime);
+   FAIL(cod1GenericMapOwner.epoch);FAIL(notify.serial);FAIL(notify.nameCount);
+   FAIL(cod1ActorGoalCancelled);FAIL(cod1FaceFrames[0].count);
+   FAIL(cod1FaceFrames[0].nextNote);FAIL(cod1FaceFrames[0].tick);
+   FAIL(cod1Actors->goalGraphReceipt);FAIL(cod1Actors->goal.assigned);
+   FAIL(cod1Actors->scriptedController.selectionSerial);FAIL(cod1Actors->mapPath.frame);
+   FAIL(cod1Actors->spawnCompletion.serial);
+#undef FAIL
+   cod1ActorGoalBusy=0;
+   assert(!memcmp(cod1Actors,&original,sizeof(original)));
+  }
   for(source=-1;source<=GSC_MAP_PAIN+1;source++){
    int admit=(source>=1&&source<=3)||(source>=GSC_MAP_COMBAT&&source<=GSC_MAP_COVER_LAST);
    assert(locomotion_first_source(source,1,1,0)==admit);
@@ -218,10 +262,32 @@ static void first_visit(void){
   /* An already assigned node belongs to the script. Neither entry nor
    * a failed lookup may replace it with a synthetic position or revision. */
   a=original;a.goal.assigned=1;a.goal.changed=n&1;a.goal.assignment=1+(n&1);
-  a.goal.node=(GscNodeRef){91,2,1};a.goalGraphReceipt=5;
+  a.goal.node=(GscNodeRef){91,2,1};a.goalGraphReceipt=5;cod1Nodes[2].type=1;
   a.goal.position[0]=1;a.goal.position[1]=2;a.goal.position[2]=3;
   memcpy(s->rawGoal.position,a.goal.position,12);before=a;nodeReads=0;
   assert(ActorMapFirstGoal(&l,&a)&&nodeReads==1&&!memcmp(&before,&a,sizeof(a)));
+  {
+   int type;
+   for(type=2;type<=17;type++){
+    cod1Nodes[2].type=type;
+    assert(!ActorMapFirstGoal(&l,&a));
+    a.initialGoalAssignment=a.goal.assignment;
+    assert(ActorMapFirstGoal(&l,&a)==(type<=8));
+    a.initialGoalAssignment++;
+    assert(!ActorMapFirstGoal(&l,&a));
+    a.initialGoalAssignment=0;
+   }
+   cod1Nodes[2].type=5;a.initialGoalAssignment=a.goal.assignment;
+   a.spawnCompletion.serial++;assert(!ActorMapStoredGoal(&l,&a));a.spawnCompletion.serial--;
+   a.dynamicTargetApplied=0;assert(!ActorMapStoredGoal(&l,&a));a.dynamicTargetApplied=1;
+   publication.status=-1;assert(!ActorMapStoredGoal(&l,&a));publication.status=1;
+   publication.receipt=0;assert(!ActorMapStoredGoal(&l,&a));publication.receipt=5;
+   a.goal.node.generation++;assert(!ActorMapStoredGoal(&l,&a));a.goal.node.generation--;
+   publication.yaw=270;assert(!ActorMapStoredGoal(&l,&a));s->defaults.cell0020=270;
+   assert(ActorMapFirstGoal(&l,&a));
+   publication.yaw=s->defaults.cell0020=90;cod1Nodes[2].type=1;a.initialGoalAssignment=0;
+   assert(!memcmp(&before,&a,sizeof(a)));
+  }
   s->defaults.cell0020=89;
   assert(!ActorMapFirstGoal(&l,&a)&&!memcmp(&before,&a,sizeof(a)));
   s->defaults.cell0020=90;a.goalGraphReceipt++;before=a;
@@ -231,6 +297,7 @@ static void first_visit(void){
  }
  assert(tracked==accepted);
  printf("PASS direct tree binds, revisits and scripted comparisons across %d selections\n",tracked);
+ printf("PASS 128 fresh goal owners, 896 explicit spawn cover goals, 1152 unrelated node types\n");
  printf("PASS 128 script node goals, %d first route selections across sources, %d discarded stale or busy owners\n",accepted,refused);
 }
 int main(void){
@@ -346,6 +413,7 @@ int main(void){
   a.goal.node.generation=1;s->defaults.cell0020=90;
   a.goal.position[0]=1;a.goal.position[1]=2;a.goal.position[2]=3;
   memcpy(s->rawGoal.position,a.goal.position,12);
+  a.goal.node=(GscNodeRef){91,2,1};cod1Nodes[2].type=1;
   assert(ActorMapStoredGoal(&lease,&a)&&nodeReads==1);
   s->defaults.cell0020=0;assert(!ActorMapStoredGoal(&lease,&a));
  }
@@ -361,14 +429,15 @@ def main():
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
     def function(text, name):
         import re
-        start = re.search(r"^(?:static )?(?:int|uint64_t) " + name + r"\([^;]*\)\s*\{", text, re.M).start()
+        start = re.search(r"^(?:static )?(?:int|uint64_t|cod1NodeGoalSource_t) " + name + r"\([^;]*\)\s*\{", text, re.M).start()
         return text[start:text.index("\n}", start) + 2]
 
     route = (ROOT / "src/game/gsc_host/g_cod1_actor_map_route.inc").read_text(encoding="utf-8")
     graph = (ROOT / "tools/source-revisions/campaign/src/game/g_cod1_node_registry.inc").read_text(encoding="utf-8")
     selection = (ROOT / "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_locomotion_select.inc").read_text(encoding="utf-8")
     ready = (ROOT / "src/game/gsc_host/g_cod1_actor_map_ready.inc").read_text(encoding="utf-8")
-    actual = [function(graph, "G_Cod1PositionGoalGraph"), function(selection, "ActorMapUnroutedDeath")]
+    actual = [function(graph, "G_Cod1PositionGoalGraph"), function(selection, "ActorMapUnroutedDeath"),
+              function(graph, "G_Cod1NodePathGoalSource"), function(graph, "G_Cod1NodeSpawnGoalSource")]
     actual.extend(function(route, name) for name in (
         "ActorMapPositionFields", "ActorMapDeathPosition", "ActorMapPositionOnGraph", "ActorMapPositionBound", "ActorMapBindPosition", "ActorMapStoredGoal"))
     actual.append(function(ready, "ActorMapScriptedDeathReady"))
@@ -384,6 +453,7 @@ def main():
         "ActorMapStopShape", "ActorMapStopped", "ActorMapSelectedPath", "ActorMapRouteDomain"))
     update = (ROOT / "src/game/gsc_host/g_cod1_actor_map_update.inc").read_text(encoding="utf-8")
     initial.append(function(update, "ActorMapOrdinaryRegistration"))
+    initial.append(function(ready, "ActorMapInitialGoalOwner"))
     initial.append(function(vm, "locomotion_first_source"))
     code = code.replace("@FIRST@", "\n".join(initial))
     with tempfile.TemporaryDirectory() as temp:
