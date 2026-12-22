@@ -27,16 +27,20 @@ typedef struct {
  const Task *task;
  uint64_t instance,catalog;
  GscEntityRef entity;
+ const GscActorLookRequest *move;
 } R232ActorLookLease;
 typedef struct {
- int checking,borrowed,hostNow;
+ int checking;
+ const GscActorLookRequest*borrowed;
+ int hostNow;
  GscEntityRef forwardedOwner;
  const GscRuntime *r;
  const GscEntityRef *input;
  int (*current)(void*);
  void *context;
+ GscActorLookRequest q;
 } SessionMapActorLookLease;
-enum {GSC_ACTOR_LOOK_CAN_SHOOT=1,GSC_ACTOR_LOOK_SHOOT=2,GSC_ACTOR_LOOK_MELEE=3};
+enum {GSC_ACTOR_LOOK_CAN_SHOOT=1,GSC_ACTOR_LOOK_SHOOT=2,GSC_ACTOR_LOOK_MELEE=3,GSC_ACTOR_LOOK_MAY_MOVE=4};
 static int vmScope=1,sessionScope=1;
 static int actor_look_scope(const R232ActorLookLease*l){return l->task&&vmScope;}
 static int session_map_actor_look_scope(const SessionMapActorLookLease*l){return sessionScope;}
@@ -106,13 +110,13 @@ int main(void){
  SessionMapActorLookLease session={0,0,650,{19,165,4},&r,&ref,actor_look_current,&vm};
  const GscEntityRef*input=&session.forwardedOwner;
  unsigned count=0;
-#define VALID() MapSessionMuzzleReceiver(input,650,session_map_actor_look_current,&session)
+#define VALID() MapSessionPendingLookReceiver(input,NULL,650,session_map_actor_look_current,&session)
 #define FAIL(x,value,test) do{unsigned char b[sizeof(x)];memcpy(b,&(x),sizeof(x));(x)=(value);assert(!(test));memcpy(&(x),b,sizeof(x));assert(test);++count;}while(0)
  assert(VALID());
- assert(!MapSessionMuzzleReceiver(&ref,650,session_map_actor_look_current,&session));
- assert(!MapSessionMuzzleReceiver(input,650,actor_look_current,&session));
- assert(!MapSessionMuzzleReceiver(input,500,session_map_actor_look_current,&session));
- FAIL(session.checking,1,VALID());FAIL(session.borrowed,1,VALID());FAIL(sessionScope,0,VALID());
+ assert(!MapSessionPendingLookReceiver(&ref,NULL,650,session_map_actor_look_current,&session));
+ assert(!MapSessionPendingLookReceiver(input,NULL,650,actor_look_current,&session));
+ assert(!MapSessionPendingLookReceiver(input,NULL,500,session_map_actor_look_current,&session));
+ FAIL(session.checking,1,VALID());FAIL(session.borrowed,&q,VALID());FAIL(sessionScope,0,VALID());
  FAIL(session.current,session_map_actor_look_current,VALID());FAIL(session.r,NULL,VALID());
  FAIL(vmScope,0,VALID());FAIL(vm.checking,1,VALID());FAIL(vm.expected,NULL,VALID());
  FAIL(vm.melee,1,VALID());FAIL(vm.shot,1,VALID());FAIL(vm.delivering,1,VALID());
@@ -120,6 +124,22 @@ int main(void){
  FAIL(vm.now,650,VALID());FAIL(vm.runtime,NULL,VALID());FAIL(vm.task,NULL,VALID());
  FAIL(t.context_retired,1,VALID());FAIL(r.map_actor_look_enabled,0,VALID());
  FAIL(q.method,GSC_ACTOR_LOOK_MELEE,VALID());FAIL(q.entity.generation,5,VALID());
+ q.method=GSC_ACTOR_LOOK_MAY_MOVE;assert(VALID());
+ {
+  GscActorLookRequest step=q;
+  session.borrowed=vm.move=&step;session.input=&step.entity;
+  session.q=step;session.q.now_ms=650;
+#define MOVE() MapSessionPendingLookReceiver(&session.q.entity,&session.q,650,session_map_actor_look_current,&session)
+  assert(!VALID()&&MOVE());
+  assert(!MapSessionPendingLookReceiver(&step.entity,&step,650,session_map_actor_look_current,&session));
+  FAIL(session.borrowed,&q,MOVE());FAIL(session.input,&ref,MOVE());
+  FAIL(session.q.now_ms,500,MOVE());FAIL(session.q.entity.generation,5,MOVE());
+  FAIL(session.q.method,GSC_ACTOR_LOOK_SHOOT,MOVE());FAIL(vm.move,NULL,MOVE());
+  FAIL(vm.move,&q,MOVE());FAIL(vm.shot,1,MOVE());FAIL(step.now_ms,650,MOVE());
+  FAIL(t.context_retired,1,MOVE());FAIL(sessionScope,0,MOVE());FAIL(vmScope,0,MOVE());
+  session.borrowed=vm.move=NULL;session.input=&ref;
+#undef MOVE
+ }
  q.method=GSC_ACTOR_LOOK_SHOOT;assert(VALID());q.now_ms=650;
  {
   Notes notes={6};
@@ -145,13 +165,14 @@ int main(void){
   FAIL(g->lease.serial,34,CURRENT());FAIL(g->revision,69,CURRENT());FAIL(notes.ownerIdentity,8,CURRENT());
   call.poseRead=NULL;call.mapEye=0;assert(!ActorLookPrepareQuery(&call,&read));call.mapEye=2;
   q.method=GSC_ACTOR_LOOK_MELEE;assert(!ActorLookPrepareQuery(&call,&read));
+  q.method=GSC_ACTOR_LOOK_MAY_MOVE;assert(!ActorLookPrepareQuery(&call,&read));
   q.method=GSC_ACTOR_LOOK_CAN_SHOOT;assert(ActorLookPrepareQuery(&call,&read)&&CURRENT());
   ++q.entity.generation;assert(!ActorLookPrepareQuery(&call,&read));--q.entity.generation;
   pending=0;assert(!ActorLookPrepareQuery(&call,&read));
   cod1Actors->alive=1;assert(ActorPoseReadBegin(&ref,650,&read)&&CURRENT());
   pending=1;cod1Actors->alive=0;assert(!CURRENT());
  }
- printf("PASS typed CanShoot and Shoot, validation and previous pose, %u changed inputs\n",count);
+ printf("PASS pending move and fire, validation and previous pose, %u changed inputs\n",count);
  return 0;
 }
 """
@@ -171,8 +192,8 @@ def main():
     look = (GAME / "gsc_host/g_cod1_actor_look_host.inc").read_text(encoding="utf-8")
     header = (ROOT / "src/game/gsc_host/g_cod1_actor_pose_read.h").read_text(encoding="utf-8")
     pose = header[header.index("typedef struct {"):header.index("} C1ActorPoseRead;") + len("} C1ActorPoseRead;")]
-    code = FIXTURE.replace("/* validation */", function(vm, "int R232MapMuzzleReceiver(") + "\n" +
-                           function(session, "int MapSessionMuzzleReceiver("))
+    code = FIXTURE.replace("/* validation */", function(vm, "int R232MapPendingLookReceiver(") + "\n" +
+                           function(session, "int MapSessionPendingLookReceiver("))
     code = code.replace("/* selected pose type */", pose)
     code = code.replace("/* query */", function(look, "static int ActorMapPendingMuzzle(") + "\n" +
                         function(look, "static int ActorLookPrepareQuery("))

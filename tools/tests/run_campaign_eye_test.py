@@ -43,7 +43,7 @@ typedef struct {
 } C1FActorTagCall;
 static int ActorLookScope(C1ALCall*c){return ActorMapEyeRead(&c->lease,c->now,&c->eye,1);}
 static int ActorLookFence(void*p){return ActorLookScope(p);}
-enum { GSC_ACTOR_LOOK_TAG_ORIGIN=1,GSC_ACTOR_LOOK_TAG_ANGLES,GSC_ACTOR_LOOK_CAN_SHOOT,GSC_ACTOR_LOOK_SHOOT,GSC_ACTOR_LOOK_AIM_AT_POS,GSC_ACTOR_LOOK_MELEE };
+enum { GSC_ACTOR_LOOK_TAG_ORIGIN=1,GSC_ACTOR_LOOK_TAG_ANGLES,GSC_ACTOR_LOOK_CAN_SHOOT,GSC_ACTOR_LOOK_SHOOT,GSC_ACTOR_LOOK_AIM_AT_POS,GSC_ACTOR_LOOK_MELEE,GSC_ACTOR_LOOK_MAY_MOVE };
 typedef struct {int method;char tag[24];GscEntityRef entity;int now_ms;} GscActorLookRequest;
 static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){return !memcmp(a,b,sizeof(*a));}
 /* Keep the Session and frame callback bodies distinct under /OPT:ICF. */
@@ -56,8 +56,10 @@ static int ActorMapLookFrameCurrent(void*p){return p!=NULL;}
 static int live=1,normalReads,deathReads,animationReads,pending;
 static int SessionShot(void*ctx){return ctx==&pending;}
 static GscEntityRef muzzleOwner;
-static int MapSessionMuzzleReceiver(const GscEntityRef*input,int now,int(*current)(void*),void*ctx){
- return input==&muzzleOwner&&current==SessionShot&&ctx==&pending&&now==250;
+static GscActorLookRequest stepRequest;
+static int MapSessionPendingLookReceiver(const GscEntityRef*input,const GscActorLookRequest*move,int now,int(*current)(void*),void*ctx){
+ return (move?move==&stepRequest&&input==&move->entity:input==&muzzleOwner)&&
+    current==SessionShot&&ctx==&pending&&now==250;
 }
 static int ActorMapPendingTagLease(const GscEntityRef*e,cod1ActorLease_t*l){return pending;}
 static int ActorGoalLease(const GscEntityRef*e,cod1ActorLease_t*l){++normalReads;return live;}
@@ -139,7 +141,16 @@ int main(void){
    --call.now;assert(!ActorLookAllocation(&call,&lease));++call.now;
    call.mapCommand=&m;assert(!ActorLookAllocation(&call,&lease));call.mapCommand=NULL;
    pending=0;assert(!ActorLookAllocation(&call,&lease));
-   puts("PASS pending fire receiver validation isolated from general Look operations");
+   stepRequest.method=GSC_ACTOR_LOOK_MAY_MOVE;stepRequest.now_ms=250;stepRequest.entity=muzzleOwner;
+   call.bytes=sizeof(stepRequest);call.source=&stepRequest;shot=stepRequest;call.copy=&shot;pending=1;
+   assert(ActorLookAllocation(&call,&lease)&&!ActorMapPendingMuzzle(&call,&lease));
+   call.mapEye=2;assert(!ActorLookAllocation(&call,&lease));call.mapEye=0;
+   ++shot.entity.generation;assert(!ActorLookAllocation(&call,&lease));shot=stepRequest;
+   call.source=&shot;assert(!ActorLookAllocation(&call,&lease));call.source=&stepRequest;
+   shot.method=stepRequest.method=GSC_ACTOR_LOOK_MELEE;assert(!ActorLookAllocation(&call,&lease));
+   shot.method=stepRequest.method=GSC_ACTOR_LOOK_MAY_MOVE;assert(ActorLookAllocation(&call,&lease));
+   pending=0;assert(!ActorLookAllocation(&call,&lease));
+   puts("PASS pending fire and side-step validation with independent read scopes");
    live=1;
   }
  }
@@ -330,6 +341,8 @@ def main():
     fixture = fixture.replace("/* death tag */", source[a:source.index("\n}", a) + 2])
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
     a = source.index("static int ActorMapPendingMuzzle(")
+    fixture = fixture.replace("/* look lease */", source[a:source.index("\n}", a) + 2] + "\n/* look lease */")
+    a = source.index("static int ActorMapPendingLook(")
     fixture = fixture.replace("/* look lease */", source[a:source.index("\n}", a) + 2] + "\n/* look lease */")
     a = source.index("static int ActorLookAllocation(")
     fixture = fixture.replace("/* look lease */", source[a:source.index("\n}", a) + 2])

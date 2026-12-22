@@ -71,20 +71,33 @@ static int ActorDeathTagRead(const C1ALCall*c){
  if(c->bytes!=sizeof(*q)||!(q=c->copy)||!ActorRefEqual(&q->entity,&c->entity))return 0;
  return q->method==GSC_ACTOR_LOOK_TAG_ORIGIN||q->method==GSC_ACTOR_LOOK_TAG_ANGLES;
 }
-extern int MapSessionMuzzleReceiver(const GscEntityRef*,int,int(*)(void*),void*);
+extern int MapSessionPendingLookReceiver(const GscEntityRef*,const GscActorLookRequest*,int,int(*)(void*),void*);
 /* An outgoing combat MAIN can resume CanShoot or Shoot between SET 6
  * and killanimscript. Only that pending transition can borrow the last
  * committed muzzle. The normal pose, shot and world checks still apply. */
 static int ActorMapPendingMuzzle(const C1ALCall*c,cod1ActorLease_t*l){
  const GscActorLookRequest*q;
- if(!c->mapEye&&!c->mapCommand&&c->bytes==sizeof(GscEntityRef)&&
-    MapSessionMuzzleReceiver(c->source,c->now,c->current,c->ctx))
-  return ActorMapPendingTagLease(&c->entity,l);
  if(c->mapEye!=2||c->mapCommand||c->bytes!=sizeof(*q)||!(q=c->copy)||
     (q->method!=GSC_ACTOR_LOOK_CAN_SHOOT&&q->method!=GSC_ACTOR_LOOK_SHOOT)||
     q->now_ms!=c->now||
     !ActorRefEqual(&q->entity,&c->entity))return 0;
  return ActorMapPendingTagLease(&c->entity,l);
+}
+/* A side-step test can resume before killanimscript at the next
+ * selection. Borrow only the same pending allocation for the synchronous
+ * trace. No muzzle, tag, animation or movement write is authorized. */
+static int ActorMapPendingLook(const C1ALCall*c,cod1ActorLease_t*l){
+ const GscActorLookRequest*move=NULL;
+ const GscEntityRef*ref;
+ if(c->mapEye||c->mapCommand||!c->source)return 0;
+ if(c->bytes==sizeof(GscEntityRef))ref=c->source;
+ else{
+  if(c->bytes!=sizeof(*move)||!(move=c->source)||move->method!=GSC_ACTOR_LOOK_MAY_MOVE||move->now_ms!=c->now||
+     !c->copy||memcmp(move,c->copy,sizeof(*move)))return 0;
+  ref=&move->entity;
+ }
+ return ActorRefEqual(ref,&c->entity)&&MapSessionPendingLookReceiver(ref,move,c->now,c->current,c->ctx)&&
+    ActorMapPendingTagLease(&c->entity,l);
 }
 static int ActorLookAllocation(C1ALCall*c,cod1ActorLease_t*l){
  if(c->mapCommand&&c->mapCommand->q&&c->mapCommand->q==c->source&&
@@ -92,7 +105,7 @@ static int ActorLookAllocation(C1ALCall*c,cod1ActorLease_t*l){
   return ActorMapAnimationLease(&c->entity,l,c->mapCommand->q,NULL)&&
     !memcmp(&c->mapCommand->lease,l,sizeof(*l));
  /* A live frame needs no death tag or second XAnim projection check. */
- if(ActorGoalLease(&c->entity,l)||ActorMapPendingMuzzle(c,l))return 1;
+ if(ActorGoalLease(&c->entity,l)||ActorMapPendingMuzzle(c,l)||ActorMapPendingLook(c,l))return 1;
  if(ActorDeathTagRead(c)&&ActorMapPendingTagLease(&c->entity,l))return 1;
  return ((c->current==ActorMapLookFrameCurrent&&!c->mapCommand&&c->bytes==sizeof(GscEntityRef))||
     ActorDeathTagRead(c))&&ActorMapDeathPoseLease(&c->entity,l);

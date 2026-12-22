@@ -32,7 +32,7 @@ int gsc_runtime_select_map_actor_look(GscRuntime*r,const GscActorLookHost*input)
 typedef struct {
     GscRuntime *runtime;Task *task;uint64_t serial,instance,catalog;int now,checking;
     GscActorLookHost host;GscEntityRef entity,argument;int has_argument;uint64_t tagTopology,tagRevision;
-    const GscActorLookRequest *melee,*shot,*expected;
+    const GscActorLookRequest *melee,*shot,*expected,*move;
     GscEntityRef hull;
     int hullDamage,hullLethal;
     int line,delivering;
@@ -137,16 +137,17 @@ static int actor_look_hits(R232ActorLookLease*l,const GscActorLookReply*reply,in
        !actor_look_hit(r,&l->hull,&l->entity,l->hullDamage,l->hullLethal,line)))return -1;
     return 1;
 }
-/* The validation call carries an entity only. Identify a combat request
- * from the same executing VM frame before the host borrows its muzzle.
- * Invocation, melee and unrelated look methods have no such receipt. */
-int R232MapMuzzleReceiver(const GscRuntime*r,const GscEntityRef*ref,
- int(*current)(void*),void*ctx){
+/* Entity-only validation is shared by the outgoing combat queries.
+ * Only MayMoveToPoint borrows its full VM request here on invocation.
+ * Fire commands retain their independent muzzle and pose checks. */
+int R232MapPendingLookReceiver(const GscRuntime*r,const GscEntityRef*ref,
+ const GscActorLookRequest*move,int(*current)(void*),void*ctx){
  const R232ActorLookLease*l=ctx;
  const GscActorLookRequest*q;
  if(!r||!ref||!l||current!=actor_look_current||l->runtime!=r||!r->map_actor_look_enabled||
     l->checking||l->melee||l->shot||l->delivering||!(q=l->expected)||
-    (q->method!=GSC_ACTOR_LOOK_CAN_SHOOT&&q->method!=GSC_ACTOR_LOOK_SHOOT)||
+    l->move!=move||(move&&(q->method!=GSC_ACTOR_LOOK_MAY_MOVE||memcmp(q,move,sizeof(*q))))||
+    (q->method!=GSC_ACTOR_LOOK_CAN_SHOOT&&q->method!=GSC_ACTOR_LOOK_SHOOT&&q->method!=GSC_ACTOR_LOOK_MAY_MOVE)||
     !actor_look_scope(l)||l->task->context_retired)return 0;
  return q->runtime_identity==l->instance&&q->catalog_identity==l->catalog&&q->now_ms==l->now&&
     !memcmp(&l->entity,ref,sizeof(*ref))&&!memcmp(&q->entity,ref,sizeof(*ref));
@@ -314,8 +315,8 @@ static int actor_look_invoke(GscRuntime *r,const Value *receiver,int descriptor,
         ok=host.validate(host.user,&borrowed,l.instance,l.now,error,sizeof(error),m.current,&l);
         mapValidationInput=NULL;
     }else{
-        if(r->map_actor_look_enabled&&(kind==GSC_ACTOR_LOOK_CAN_SHOOT||kind==GSC_ACTOR_LOOK_SHOOT))
-            l.expected=&original;
+        if(r->map_actor_look_enabled&&(kind==GSC_ACTOR_LOOK_CAN_SHOOT||kind==GSC_ACTOR_LOOK_SHOOT||
+           kind==GSC_ACTOR_LOOK_MAY_MOVE))l.expected=&original;
         ok=host.validate(host.user,&borrowed,l.instance,l.now,error,sizeof(error),actor_look_current,&l);
         l.expected=NULL;
     }
@@ -338,9 +339,11 @@ static int actor_look_invoke(GscRuntime *r,const Value *receiver,int descriptor,
             l.melee=&q;l.expected=&original;l.line=line;
         }else if(kind==GSC_ACTOR_LOOK_SHOOT&&r->map_actor_look_enabled){
             l.shot=&q;l.expected=&original;
+        }else if(kind==GSC_ACTOR_LOOK_MAY_MOVE&&r->map_actor_look_enabled){
+            l.move=&q;l.expected=&original;
         }
         ok=host.invoke(host.user,&q,&reply,error,sizeof(error),actor_look_current,&l);
-        l.melee=l.shot=l.expected=NULL;
+        l.melee=l.shot=l.move=l.expected=NULL;
     }
     error[sizeof(error)-1]=0;
     if(!actor_look_current(&l))goto retired;if(ok!=1||memcmp(&q,&original,sizeof(q)))goto refused;
