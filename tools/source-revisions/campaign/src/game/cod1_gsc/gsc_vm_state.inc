@@ -289,15 +289,17 @@ static int readonly_context_selected(const GscRuntime *r, const Task *task) {
     if(c->frame_active&&!c->frame_active())return 0;
     if(owner&&!c->frame_active)return 0;
     /* These native object threads require the exact bootstrap map.
-     * The entry check still validates the vehicle or trigger before any
-     * allocation reads. A failed trigger/model binding retires the task. */
+     * Validate the vehicle, damage trigger or spawned model on entry.
+     * An invalid model marks its old lifetime broken on this same check.
+     * Do not carry that result over a script instruction or a host call. */
     if(owner&&!actor){
         if(!c->actor_current||!task->certificate.current||task->returned_body.serial||
            r->native_readonly_scan!=1||r->program->developer_value_only||
            !r->map_actor_animations_enabled||!c->map.receipt||
            !readonly_certificate_matches(&task->map_certificate,&c->map))return 0;
         if(task->certificate.current!=c->vehicle_current&&
-           task->certificate.current!=c->damage_trigger_current)return 0;
+           task->certificate.current!=c->damage_trigger_current&&
+           task->certificate.current!=c->script_model_current)return 0;
     }
     return c->map.current && r->executing_task == task &&
         r->entities.user == r->readonly_entity_user && r->entities.validate == r->readonly_entity_validate &&

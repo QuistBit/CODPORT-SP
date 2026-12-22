@@ -82,6 +82,12 @@ static int ScriptModelThreadCurrent(const GscEntityRef *ref,uint64_t serial){
     return 1;
 }
 
+/* Only the native map binding receives this lifetime check. A spawned
+ * script_origin and a script_model share the same allocation owner. */
+void G_Cod1BindReadOnlyScriptModel(GscReadOnlyContext *context){
+    if(context)context->script_model_current=ScriptModelThreadCurrent;
+}
+
 /* Each registration has one stable owner until explicit free or map reset.
  * A valid lease can outlive a removed model and may precede the first model. */
 static uint64_t scriptModelSerial,scriptModelScene;
