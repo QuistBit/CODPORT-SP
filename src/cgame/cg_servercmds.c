@@ -1010,6 +1010,8 @@ Cmd_Argc() / Cmd_Argv()
 */
 void CG_ObjectivePrint( const char *str, int charWidth, int team );     // NERVE - SMF
 
+#include "cg_cod1_fx_dispatch.inc"
+
 static void CG_ServerCommand( void ) {
 	const char  *cmd;
 	char text[MAX_SAY_TEXT];
@@ -1027,14 +1029,7 @@ static void CG_ServerCommand( void ) {
     if(!strcmp(cmd,"cod1scriptweapon")) {CG_Cod1ScriptWeaponCommand();return;}
     if(!strcmp(cmd,COD1_SCRIPT_HUD_COMMAND)) {CG_Cod1HudElementsCommand();return;}
 
-    if ( !strcmp( cmd, COD1_DEBUG_TEXT_COMMAND ) ) {
-        if(CCT_Current(&debugTextLease))CG_Cod1DebugTextCommand();
-        return;
-    }
-    if ( !strcmp( cmd, COD1_DEBUG_LINE_COMMAND ) ) {
-        if(CCDL_Current(&debugLineLease))CG_Cod1DebugLineCommand();
-        return;
-    }
+    if(CG_Cod1FxDispatch(cmd,&debugTextLease,&debugLineLease))return;
     if ( !strcmp( cmd, COD1_AMBIENT_COMMAND ) ) {
         if(CCA_Current(&ambientLease))CG_Cod1AmbientCommand();
         return;
@@ -1045,14 +1040,6 @@ static void CG_ServerCommand( void ) {
     }
     if ( !strcmp( cmd, COD1_SCRIPT_FX_COMMAND ) ) {
         CG_Cod1ScriptFxCommand();
-        return;
-    }
-    if ( !strcmp( cmd, COD1_LOOP_FX_COMMAND ) ) {
-        CG_Cod1LoopFxCommand();
-        return;
-    }
-    if ( !strcmp( cmd, COD1_TAG_FX_COMMAND ) ) {
-        CG_Cod1TagFxCommand();
         return;
     }
 

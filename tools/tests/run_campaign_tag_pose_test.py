@@ -230,6 +230,32 @@ static void codec(cod1TagFx_t event){
     assert(!CT_DecodePose(argc-1,args,&copy,&out));args[1]="1";
     assert(!CT_DecodePose(argc,args,&copy,&out));
 }
+
+#include "src/game/bg_cod1_debug_line.h"
+typedef int cod1DebugTextClientLease_t;
+typedef int cod1DebugLineClientLease_t;
+static int debugText,debugLine,loopCommands;
+static int CCT_Current(int *l){return *l;}
+static int CCDL_Current(int *l){return *l;}
+static void CG_Cod1DebugTextCommand(void){debugText++;}
+static void CG_Cod1DebugLineCommand(void){debugLine++;}
+void CG_Cod1LoopFxCommand(void){loopCommands++;}
+#include "src/cgame/cg_cod1_fx_dispatch.inc"
+static void dispatch_check(void){
+    int valid=1,stale=0,i;
+    assert(!strcmp(COD1_DEBUG_TEXT_COMMAND,COD1_TAG_FX_COMMAND));
+    assert(!strcmp(COD1_DEBUG_LINE_COMMAND,COD1_LOOP_FX_COMMAND));
+    assert(!CG_Cod1FxDispatch("c1f",&valid,&valid));
+    for(i=0;i<32;i++){
+        argc=i;
+        if(i!=COD1_TAG_FX_ARGC&&i!=COD1_TAG_POSE_ARGC)
+            assert(CG_Cod1FxDispatch("c1t",&valid,&valid));
+        assert(CG_Cod1FxDispatch("c1l",&valid,&valid));
+    }
+    argc=COD1_DEBUG_TEXT_ARGC;assert(CG_Cod1FxDispatch("c1t",&stale,&valid));
+    argc=COD1_DEBUG_LINE_ARGC;assert(CG_Cod1FxDispatch("c1l",&valid,&stale));
+    assert(debugText==1&&debugLine==1&&loopCommands==1);
+}
 int main(void){
     int i;
     cod1TagFx_t event;
@@ -238,13 +264,14 @@ int main(void){
         reset(i);
         assert(!emit()&&!sends&&!actors&&!gscTestTagFx.sequence&&!gscTestTagFx.tokens[1][0]);
     }
+    dispatch_check();
     cg.time=400;cgCod1ScriptFx.epoch=3;cgCod1ScriptFx.sequence=99;
     reset(0);assert(emit()&&sends==1&&!actors&&!emit()&&sends==1);
     split(message);assert(CT_DecodePose(argc,args,&event,&pose));
     assert(event.generation==9&&event.entity_slot==4&&event.model_identity==978&&event.sequence==1);
     assert(fabs(pose.origin[0]-102)<0.001&&fabs(pose.origin[1]-11)<0.001&&pose.origin[2]==-4);
     assert(fabs(pose.basis[0][1]-1)<0.001&&fabs(pose.basis[1][0]+1)<0.001);
-    CG_Cod1TagFxCommand();CG_Cod1TagFxCommand();
+    assert(CG_Cod1FxDispatch(args[0],NULL,NULL));CG_Cod1TagFxCommand();
     assert(plays==1&&registrations==1&&!memcmp(&received,&pose,sizeof(pose)));
     assert(cgCod1ScriptFx.sequence==99&&cgCod1TagFx.sequence==1);
     event.sequence=2;event.map_epoch++;encode(&event,&pose);CG_Cod1TagFxCommand();event.map_epoch--;
@@ -263,10 +290,10 @@ int main(void){
     assert(plays==2&&cgCod1TagFx.sequence==event.sequence);
     reset(0);g_entities[4].s.density=0;assert(emit()&&actors==3&&sends==1);
     CG_Cod1ScriptFxReset(1);cgCod1ScriptFx.epoch=3;split(message);
-    assert(argc==10&&!strcmp(args[1],"1"));CG_Cod1TagFxCommand();
+    assert(argc==10&&!strcmp(args[1],"1"));assert(CG_Cod1FxDispatch(args[0],NULL,NULL));
     assert(plays==2&&cgCod1TagFx.sequence==1);
     codec(event);
-    puts("PASS 4096 exact poses, 25 GAME refusals, v1, dictionary, replay, independent sequences, EFX cancellation");
+    puts("PASS c1t/c1l dispatch, 4096 exact poses, 25 GAME refusals, v1, dictionary, replay, independent sequences, EFX cancellation");
     return 0;
 }
 """
