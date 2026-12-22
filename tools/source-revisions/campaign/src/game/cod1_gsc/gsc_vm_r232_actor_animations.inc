@@ -165,14 +165,17 @@ static GscActorCatalogView R232MapBindings(MapValidationInput*m,const GscRuntime
 }
 static int r243_command_scope(R243CommandCall*);
 static int r243_command_current(void*);
-/* A map MAIN is entered after the exclusive VM bucket closes.
- * Only that exact invocation can request the controller transaction.
- * R243MapPathCommand still proves the selection, actor and running task. */
+/* MAIN enters after the exclusive bucket closes. A later animation
+ * note wakes its retained task in an open frame. R243MapPathCommand
+ * or R243MapPathResume must still prove the exact controller owner. */
 int R232MapPathMode(const GscRuntime*r,const GscActorAnimationRequest*q,
  int(*current)(void*),void*ctx){
  const MapValidationInput*m=mapValidationInput;
- return r&&r->map_actor_animations_enabled&&!r->r237_frame_open&&r->r237_frame_generation&&
-  r->r243_controller_capture&&r->r243_controller_busy&&!r->r243_source_step_active&&
+ return r&&r->map_actor_animations_enabled&&r->r237_frame_generation&&!r->r243_source_step_active&&
+  (r->r237_frame_open?
+    r->advancing&&!r->r243_controller_capture&&!r->r243_controller_busy&&
+    r->executing_task&&r->executing_task->map_path_main:
+    r->r243_controller_capture&&r->r243_controller_busy)&&
   q&&q->method==GSC_ACTOR_ANIMATION_ANIM_MODE&&m&&m->request==q&&m->expected&&
   !memcmp(q,m->expected,sizeof(*q))&&m->current==current&&current==actor_animation_current&&
   m->context==ctx&&m->lease&&m->lease==ctx&&m->lease->runtime==r&&
@@ -482,7 +485,8 @@ static int actor_animation_invoke(GscRuntime *r,const Value *receiver,int descri
     source=r->r243_source_step_active;
     if(source&&r243CommandActive){r->entity_method_busy=0;return rfail(r,line,"source animation conflicts with an outstanding ordinary command");}
     if(source&&!r243_source_begin(r,&l,&q,&dispatch))goto retired;
-    if(kind==GSC_ACTOR_ANIMATION_ANIM_MODE && r->map_actor_animations_enabled && !source && r->r237_frame_open) {
+    if(kind==GSC_ACTOR_ANIMATION_ANIM_MODE && r->map_actor_animations_enabled && !source &&
+       r->r237_frame_open && !(l.task&&l.task->map_path_main)) {
         if(mapModeLease)goto retired;
         mapModeLease=&l;mapModeInput=&q;mapModeExpected=&original;
         error[0]=0;
