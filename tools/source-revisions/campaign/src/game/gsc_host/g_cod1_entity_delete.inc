@@ -24,10 +24,12 @@ static int EntityDeleteOwnerAllowed(const GscEntityRef *ref) {
         if(g_entities[i].inuse&&g_entities[i].tagParent==ent)return 0;
     return 1;
 }
+extern int G_Cod1MultipleTriggerDeleteBody(const GscEntityRef*,const gentity_t*);
 extern int G_Cod1DamageTriggerDeleteBody(const GscEntityRef*,const gentity_t*);
 static int EntityDeleteTriggerEligible(const GscEntityRef*ref,const gentity_t*ent){
     return EntityTriggerOriginEligible(ent)||
-        (EntityControlInlineModel(ent)&&G_Cod1DamageTriggerDeleteBody(ref,ent));
+        (EntityControlInlineModel(ent)&&(G_Cod1DamageTriggerDeleteBody(ref,ent)||
+                                         G_Cod1MultipleTriggerDeleteBody(ref,ent)));
 }
 static int EntityDeleteEligible(const GscEntityRef *ref) {
     const gentity_t *ent;int i;

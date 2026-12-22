@@ -148,12 +148,17 @@ static int Cod1MultipleBound(const C1PathEntityRecord*r,const gentity_t*e){
      (r->kind==2&&(e->spawnflags&(7|16))&&!e->touch&&e->wait<=0&&
       e->think==G_FreeEntity&&e->nextthink>0)));
 }
+static const C1PathEntityRecord*Cod1MultipleRecord(const GscEntityRef*ref){
+ const C1PathEntityRecord*r;
+ if(!G_Cod1EntitySameAllocation(ref))return NULL;
+ r=cod1PathEntities+ref->slot;
+ if(!r->present||r->birth!=3||(r->kind!=2&&r->kind!=14)||r->flags||
+    r->entity.epoch!=ref->epoch||r->entity.generation!=ref->generation||r->entity.slot!=ref->slot)return NULL;
+ return r;
+}
 int G_Cod1PathTriggerMultipleCurrent(const GscEntityRef*ref){
- C1PathEntityRecord*r;
- if(!G_Cod1EntitySameAllocation(ref))return 0;r=cod1PathEntities+ref->slot;
- return r->present&&r->birth==3&&(r->kind==2||r->kind==14)&&!r->flags&&
-  r->entity.epoch==ref->epoch&&r->entity.generation==ref->generation&&r->entity.slot==ref->slot&&
-  Cod1MultipleBound(r,g_entities+ref->slot);
+ const C1PathEntityRecord*r=Cod1MultipleRecord(ref);
+ return r&&Cod1MultipleBound(r,g_entities+ref->slot);
 }
 void G_Cod1PathTriggerMultipleBorn(gentity_t*ent,const GscEntityRef*ref){
  int kind=ent&&ent->classname&&!strcmp(ent->classname,"trigger_friendlychain")?14:2;
@@ -165,6 +170,18 @@ void G_Cod1PathTriggerMultipleBorn(gentity_t*ent,const GscEntityRef*ref){
  if(!Cod1MultipleBound(r,ent))return;
  /* 43A60 never alters the path bits of the original BSP allocation. */
  r->flags=0;r->present=1;r->birth=3;
+}
+/* The R204 fence passes the linked snapshot after server unlink.
+ * Compare it to the constructor record, never to a replacement slot.
+ * multi_wait leaves its callback installed when it clears nextthink. */
+extern void multi_wait(gentity_t*);
+int G_Cod1MultipleTriggerDeleteBody(const GscEntityRef*ref,const gentity_t*e){
+ const C1PathEntityRecord*r=Cod1MultipleRecord(ref);
+ if(!r||r->kind!=2||r->projected||!e||ref->slot<MAX_CLIENTS||ref->slot>=ENTITYNUM_MAX_NORMAL||
+    e->s.number!=(int)ref->slot||e->item||e->takedamage||!Cod1MultipleBound(r,e))return 0;
+ if(!e->think)return !e->nextthink;
+ if(e->think==multi_wait)return e->wait>0&&e->nextthink>=0;
+ return e->think==G_FreeEntity&&e->nextthink>0&&e->wait<=0&&!e->touch&&(e->spawnflags&(7|16));
 }
 /* Original23A20/233D0 initial BSP turret: native C4=00200004,
  * flags134|8000 preserves zero birth path bits. Only normal point filtering;

@@ -1,4 +1,4 @@
-"""Generation-owned trigger_damage through script delete and the unlink fence."""
+"""Generation-owned damage and multiple triggers through script delete and the unlink fence."""
 import argparse
 from pathlib import Path
 import subprocess
@@ -20,12 +20,13 @@ typedef struct {int giType;const char*classname;} gitem_t;
 static const gitem_t bg_itemlist[2]={{0},{IT_HEALTH,"item_health"}};
 static int bg_numItems=2;
 typedef struct entity_s {
- const char *classname,*model;
+ const char *classname,*model,*target;
  const gitem_t*item;
  int client,touch,use,spawnflags,takedamage,nextthink;
+ float wait,random;
  void (*think)(struct entity_s*);
  struct {int number,eType,modelindex;} s;
- struct {int linked,bmodel,contents,svFlags;} r;
+ struct {int linked,bmodel,contents,svFlags;float mins[3],maxs[3];} r;
 } gentity_t;
 typedef struct {int selected,actor,threadModel;} cod1NativeDamageTrigger_t;
 static gentity_t g_entities[MAX_GENTITIES];
@@ -45,7 +46,85 @@ static int EntityTriggerOriginEligible(const gentity_t*e){return 0;}
 static int EntityVisibilityEligible(const gentity_t*e){return 0;}
 static int G_Cod1ItemLifecycleOwns(const GscEntityRef*r){return 0;}
 static int ScriptItemBody(const GscEntityRef*r){assert(0);return 0;}
+#define G_Cod1TriggerMultipleTouch 41
+typedef struct {
+ GscEntityRef entity;
+ unsigned flags,nativeContents;int present,birth,kind,projected,model,spawnflags;
+ float multipleWait,multipleRandom;
+ struct {float mins[3],maxs[3];} shape;
+ const char*modelName;
+} C1PathEntityRecord;
+static C1PathEntityRecord cod1PathEntities[MAX_GENTITIES];
+static void multi_wait(gentity_t*e){assert(0);}
+static void G_FreeEntity(gentity_t*e){assert(0);}
 @BRIDGE@
+static void multiple(void){
+ int i,f,passed=0;
+ for(f=1;f<=31;f++)for(i=0;i<34;i++){
+  GscEntityRef ref={17,9,3};
+  gentity_t*e=g_entities+9;
+  C1PathEntityRecord*r=cod1PathEntities+9;
+  int ok=i<3||(i==3&&(f&(7|16)));
+  live=allowed=1;
+  memset(e,0,sizeof(*e));memset(r,0,sizeof(*r));
+  e->s.number=9;e->s.eType=ET_INVISIBLE;e->r.linked=e->r.bmodel=1;e->r.svFlags=SVF_NOCLIENT;
+  e->classname="trigger_multiple";e->model=r->modelName="*45";e->s.modelindex=r->model=45;
+  r->birth=3;r->present=1;r->entity=ref;r->kind=2;
+  r->spawnflags=e->spawnflags=f;r->nativeContents=G_Cod1TriggerMultipleContents(f);
+  e->r.contents=(int)r->nativeContents;e->touch=(f&8)?0:G_Cod1TriggerMultipleTouch;
+  e->wait=r->multipleWait=.5f;
+  e->think=multi_wait;e->nextthink=12300;
+  switch(i){
+   case 0:break;
+   case 1:e->nextthink=0;break;
+   case 2:e->think=NULL;e->nextthink=0;break;
+   case 3:e->think=G_FreeEntity;e->wait=r->multipleWait=0;e->touch=0;break;
+   case 4:e->think=foreign;break;
+   case 5:e->think=NULL;break;
+   case 6:e->nextthink=-3;break;
+   case 7:e->think=G_FreeEntity;break;
+   case 8:e->wait=r->multipleWait=0;break;
+   case 9:r->entity.epoch++;break;
+   case 10:r->entity.slot++;break;
+   case 11:r->entity.generation++;break;
+   case 12:r->flags=1;break;
+   case 13:r->birth--;break;
+   case 14:r->kind=14;break;
+   case 15:r->projected=1;break;
+   case 16:r->present=0;break;
+   case 17:r->model++;break;
+   case 18:r->nativeContents^=1;break;
+   case 19:r->multipleWait+=1;break;
+   case 20:r->spawnflags^=4;break;
+   case 21:e->r.linked=0;break;
+   case 22:e->touch=73;break;
+   case 23:e->s.number++;break;
+   case 24:e->model=r->modelName="*46";break;
+   case 25:e->client=1;break;
+   case 26:e->item=bg_itemlist+1;break;
+   case 27:e->takedamage=1;break;
+   case 28:e->r.contents=0x2000000;break;
+   case 29:live=0;break;
+   case 30:allowed=0;break;
+   case 31:r->shape.mins[0]++;break;
+   case 32:e->think=G_FreeEntity;e->touch=0;e->wait=r->multipleWait=0;e->nextthink=0;break;
+   case 33:e->use=1;break;
+  }
+  assert(EntityDeleteEligible(&ref)==ok);
+  if(!ok)continue;
+  passed++;
+  cod1DeleteFreeFence.trigger=1;cod1DeleteFreeFence.runtimeBody=*e;
+  assert(!DeleteTransactionOrdinaryCurrent(&ref));
+  e->r.linked=0;assert(!EntityDeleteEligible(&ref)&&DeleteTransactionOrdinaryCurrent(&ref));
+  e->nextthink++;assert(!DeleteTransactionOrdinaryCurrent(&ref));e->nextthink--;
+  e->touch++;assert(!DeleteTransactionOrdinaryCurrent(&ref));e->touch--;
+  r->entity.generation++;assert(!DeleteTransactionOrdinaryCurrent(&ref));r->entity.generation--;
+  r->nativeContents^=4;assert(!DeleteTransactionOrdinaryCurrent(&ref));r->nativeContents^=4;
+  assert(DeleteTransactionOrdinaryCurrent(&ref));
+ }
+ assert(passed==123);
+ puts("PASS 1054 multiple trigger cases, 123 verified unlink transitions and retained timer callbacks");
+}
 int main(void){
  int i;
  for(i=0;i<27;i++){
@@ -96,6 +175,7 @@ int main(void){
   s->threadModel++;assert(!DeleteTransactionOrdinaryCurrent(&ref));s->threadModel--;
   cod1DamageTriggerRefs[9].generation++;assert(!DeleteTransactionOrdinaryCurrent(&ref));
  }
+ multiple();
  puts("PASS 27 damage-trigger ownership cases and exact unlink for three timer states");
  return 0;
 }
@@ -108,6 +188,10 @@ def main():
     args = parser.parse_args()
     pieces = []
     for path, names in [
+        ("g_trigger.c", ["uint32_t G_Cod1TriggerMultipleContents"]),
+        ("g_cod1_path_entity_registry.inc", ["static int Cod1MultipleBound",
+                                             "static const C1PathEntityRecord*Cod1MultipleRecord",
+                                             "int G_Cod1MultipleTriggerDeleteBody"]),
         ("g_cod1_trigger_damage.inc", ["static int Cod1DamageTriggerBody", "int G_Cod1DamageTriggerDeleteBody"]),
         ("gsc_host/g_cod1_entity_host.c", ["static int EntityControlInlineModel"]),
         ("gsc_host/g_cod1_entity_delete.inc", ["static int EntityDeleteTriggerEligible", "static int EntityDeleteEligible"]),
