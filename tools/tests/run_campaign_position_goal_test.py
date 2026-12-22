@@ -35,7 +35,7 @@ typedef struct {
  struct {int mounted,claimedNode40,currentStack[4],currentTop;} turretMount;
  struct {uint32_t pathWords[246];} defaults;
  struct {uint64_t actorSerial,revision;int record,link,prefix;} scriptedAux;
- struct {uint64_t releasedFrame,releasedSelection,releasedLeaf,releasedSerial,releasedSlot,releasedTree,frame,goal,source;int category,kind;struct {uint64_t serial;} contact;} mapPath;
+ struct {uint64_t directInit,directTree,releasedFrame,releasedSelection,releasedLeaf,releasedSerial,releasedSlot,releasedTree,frame,goal,source;int category,kind;struct {uint64_t serial;} contact;} mapPath;
 } cod1ActorRecord_t;
 typedef struct {uint64_t selection_serial;} GscActorControllerPrefixRun;
 typedef struct {uint64_t receipt;int status;float position[3],yaw;} cod1NodeGoalSource_t;
@@ -94,10 +94,13 @@ typedef struct {
  struct {GscActorControllerRequest step;} q;
  struct {struct {uint64_t program,epoch;} bank;struct {uint64_t selection;} queued;} map;
  int kind,replacing9;
+ uint64_t treeOwnerIdentity;
  cod1ActorLease_t lease;
  cod1ActorRecord_t*before;
 } C1ControllerOperation;
 enum {C1CTRL_SELECT=1};
+typedef struct {uint64_t ownerIdentity,serial;unsigned nameCount;} Notify;
+typedef struct {Notify*notify;} C1GARecord;
 static struct {uint64_t program;} cod1GenericMapOwner={701};
 static int factory=1;
 static int ActorFactoryCompletedTarget(const cod1ActorLease_t*l,uint64_t runtime,uint64_t catalog){
@@ -110,7 +113,7 @@ static int ActorMapDeathSource(const cod1ActorRecord_t*a){return 0;}
 static int ActorMapCombatShape(const cod1ActorRecord_t*a){return a->combat.active&&a->combat.receipt==a->goalGraphReceipt;}
 @FIRST@
 static void first_visit(void){
- int n,source,refused=0,accepted=0;
+ int n,source,refused=0,accepted=0,tracked=0;
  for(n=0;n<128;n++){
   cod1ActorLease_t l={{64,18,4},0,0,20+n};
   cod1ActorRecord_t original={0},a={0},before;
@@ -168,6 +171,44 @@ static void first_visit(void){
    }
    before=a;
    assert(ActorMapRouteDomain(&o,&a));accepted++;
+   {
+    Notify notify={81+n,0,0};
+    C1GARecord r={&notify};
+    o.treeOwnerIdentity=notify.ownerIdentity;
+    cod1ActorRecord_t saved=a;
+    assert(ActorMapOrdinaryRegistration(&o,&a,&r));
+    notify.serial++;assert(!ActorMapOrdinaryRegistration(&o,&a,&r));notify.serial--;
+    notify.nameCount++;assert(!ActorMapOrdinaryRegistration(&o,&a,&r));notify.nameCount--;
+    notify.ownerIdentity++;assert(!ActorMapOrdinaryRegistration(&o,&a,&r));notify.ownerIdentity--;
+    a.mapPath.directTree=81+n;assert(!ActorMapOrdinaryRegistration(&o,&a,&r));
+    a.mapPath.directInit=a.scriptedController.initTask;
+    a.scriptedController.selectionSerial=1;a.scriptedController.lastSelectionFrame=a.mapPath.frame;
+    a.scriptedController.currentSource=source;
+    before=a;assert(!ActorMapOrdinaryRegistration(&o,&a,&r));
+    a.mapPath.frame=++o.q.step.frame_generation;
+    before=a;
+    assert(ActorMapOrdinaryRegistration(&o,&a,&r));
+    notify.serial=5;notify.nameCount=2;
+    assert(ActorMapOrdinaryRegistration(&o,&a,&r));tracked++;
+#define STALE(field) do{ ++field;assert(!ActorMapOrdinaryRegistration(&o,&a,&r));--field; }while(0)
+    STALE(a.mapPath.directTree);STALE(a.mapPath.directInit);
+    STALE(before.mapPath.directTree);STALE(before.mapPath.directInit);
+    STALE(a.scriptedController.initTask);STALE(a.scriptedController.selectionSerial);
+    STALE(a.spawnCompletion.serial);STALE(a.spawnCompletion.program);
+    STALE(a.spawnCompletion.runtime);STALE(a.spawnCompletion.catalog);
+    STALE(a.mapPath.releasedSerial);STALE(a.mapPath.releasedSlot);
+    STALE(a.mapPath.releasedTree);STALE(a.mapPath.releasedLeaf);
+    STALE(a.mapPath.releasedFrame);STALE(a.mapPath.releasedSelection);
+    STALE(o.treeOwnerIdentity);STALE(notify.ownerIdentity);
+#undef STALE
+    /* An existing scripted route keeps its actual registration floor. */
+    a.mapPath.directTree=a.mapPath.directInit=0;
+    assert(!ActorMapOrdinaryRegistration(&o,&a,&r));
+    a.mapPath.releasedTree=notify.ownerIdentity;a.mapPath.releasedSerial=notify.serial;
+    before=a;assert(ActorMapOrdinaryRegistration(&o,&a,&r));
+    notify.serial--;assert(!ActorMapOrdinaryRegistration(&o,&a,&r));
+    o.q.step.frame_generation--;a=before=saved;
+   }
    before.scriptedController.initTask++;assert(!ActorMapRouteDomain(&o,&a));before=a;
    a.scriptedController.currentSource=source;assert(!ActorMapRouteDomain(&o,&a));
    a.scriptedController.selectionSerial=1;assert(!ActorMapRouteDomain(&o,&a));
@@ -188,6 +229,8 @@ static void first_visit(void){
   a.goalGraphReceipt--;before=a;s->rawGoal.position[1]+=1;
   assert(!ActorMapFirstGoal(&l,&a)&&!memcmp(&before,&a,sizeof(a)));
  }
+ assert(tracked==accepted);
+ printf("PASS direct tree binds, revisits and scripted comparisons across %d selections\n",tracked);
  printf("PASS 128 script node goals, %d first route selections across sources, %d discarded stale or busy owners\n",accepted,refused);
 }
 int main(void){
@@ -339,6 +382,8 @@ def main():
                function(ready, "ActorMapFirstVisit"), function(route, "ActorMapFirstGoal")]
     initial.extend(function(selection, name) for name in (
         "ActorMapStopShape", "ActorMapStopped", "ActorMapSelectedPath", "ActorMapRouteDomain"))
+    update = (ROOT / "src/game/gsc_host/g_cod1_actor_map_update.inc").read_text(encoding="utf-8")
+    initial.append(function(update, "ActorMapOrdinaryRegistration"))
     initial.append(function(vm, "locomotion_first_source"))
     code = code.replace("@FIRST@", "\n".join(initial))
     with tempfile.TemporaryDirectory() as temp:

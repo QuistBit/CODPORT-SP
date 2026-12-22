@@ -140,6 +140,8 @@ typedef struct {
     struct {
         cod1ActorLease_t contact;
         uint64_t frame, goal;
+        /* Direct INIT and a completed scripted leaf are separate owners. */
+        uint64_t directInit, directTree;
         uint64_t releasedFrame, releasedTree, releasedSlot, releasedSelection, releasedSerial;
         unsigned releasedLeaf;
         int timeout, source, category, kind, opposing;

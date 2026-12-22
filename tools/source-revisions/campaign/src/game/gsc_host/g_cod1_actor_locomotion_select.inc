@@ -282,6 +282,7 @@ static int ActorMapNewController(const cod1ActorRecord_t*a,const cod1ActorLease_
    !a->stationaryGoal&&m->initialized&&m->entered&&!m->invalid&&m->initTask&&
    m->actorSerial==l->serial&&m->runtime&&m->catalog&&!m->currentSource&&!m->selectionSerial&&
    !m->lastSelectionFrame&&!m->resumed4&&!m->force250&&
+   !a->mapPath.directInit&&!a->mapPath.directTree&&
    !a->mapPath.releasedFrame&&!a->mapPath.releasedSelection&&!a->mapPath.releasedLeaf&&
    !a->mapPath.releasedSerial&&!a->mapPath.releasedSlot&&!a->mapPath.releasedTree&&
    !a->turretMount.mounted&&!a->turretMount.currentTop&&!a->critical.top&&!a->critical.command_count&&
@@ -386,6 +387,9 @@ static int ActorLocomotionSelect(const GscActorControllerRequest*input,GscActorC
   ++m->revision;cod1Actors[o->lease.actorIndex]=*a;*o->before=*a;
   if(service&&(!service->run(service->context,1,selection,ActorControllerCurrent,o)||!ActorControllerCurrent(o)))goto done;
   if(!C1AST14_MainSelected(&a->scriptState))goto done;
+  if(!selection&&o->map.bank.program){
+   a->mapPath.directInit=m->initTask;a->mapPath.directTree=o->treeOwnerIdentity;
+  }
   m->currentSource=source;m->selectionSerial=selection+1;m->resumed4=0;
  }else if(!selection||!service||!service->run)goto done;
  ActorFinishCategory(a);m->lastSelectionFrame=input->frame_generation;++m->revision;

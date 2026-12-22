@@ -76,6 +76,34 @@ static int ActorMapLiveRecord(const C1GARecord*r,const c1XAnimTree_t*tree,const 
     n>=C1GA_COUNT||p->clipNative!=cod1GenericSourceOrder.order[n])return 0;
  return ActorMapRegisteredLeaf(r,tree,n,p->mapSlot,p->mapRegistration);
 }
+/* A dynamic Actor can start its first ordinary MAIN straight from INIT.
+ * In this case no scripted leaf was ever registered or released. Bind the
+ * actual INIT task and tree on the first successful selection. Subsequent
+ * requests keep that pair even after MAIN has armed its own notifies. */
+static int ActorMapOrdinaryRegistration(const C1ControllerOperation*o,
+ const cod1ActorRecord_t*a,const C1GARecord*r){
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ const cod1ActorRecord_t*prior=o->before;
+ if(!o->treeOwnerIdentity||r->notify->ownerIdentity!=o->treeOwnerIdentity||
+    !ActorMapRouteDomain(o,a)||m->resumed4)return 0;
+ if(!m->selectionSerial)
+  return !r->notify->serial&&!r->notify->nameCount&&
+    !prior->mapPath.directInit&&!prior->mapPath.directTree;
+ if(!GscMapOrdinarySource(m->currentSource)||m->lastSelectionFrame>=o->q.step.frame_generation||
+    m->currentSource!=prior->scriptedController.currentSource||
+    m->selectionSerial!=prior->scriptedController.selectionSerial)return 0;
+ if(a->mapPath.directInit||a->mapPath.directTree)
+  return a->mapPath.directInit&&a->mapPath.directInit==m->initTask&&
+    m->initTask==prior->scriptedController.initTask&&a->mapPath.directTree==o->treeOwnerIdentity&&
+    a->mapPath.directTree==prior->mapPath.directTree&&a->mapPath.directInit==prior->mapPath.directInit&&
+    !a->mapPath.releasedFrame&&!a->mapPath.releasedSelection&&!a->mapPath.releasedLeaf&&
+    !a->mapPath.releasedSerial&&!a->mapPath.releasedSlot&&!a->mapPath.releasedTree&&
+    a->spawnCompletion.operation&&a->spawnCompletion.program==o->map.bank.program&&
+    a->spawnCompletion.serial==o->lease.serial&&a->spawnCompletion.runtime==m->runtime&&
+    a->spawnCompletion.catalog==m->catalog;
+ return o->treeOwnerIdentity==a->mapPath.releasedTree&&a->mapPath.releasedSerial&&
+    r->notify->serial>=a->mapPath.releasedSerial;
+}
 static int ActorMapRecordRegistration(const C1ControllerOperation*o,const C1GARecord*r){
  const unsigned i=o->lease.actorIndex;
  const C1NormalRecord*p=cod1NormalRecords[i];
@@ -100,15 +128,8 @@ static int ActorMapRecordRegistration(const C1ControllerOperation*o,const C1GARe
     return ActorMapRegisteredLeaf(r,&cod1ActorXAnim[i].tree,n,
        a->mapPath.releasedSlot,a->mapPath.releasedSerial);
    }
-   /* The active MAIN may own several live branches. ActorControllerMapSame
-    * compares its tree and projection, then capture validates every row.
-    * Only the first transition from 9 uses the just-released leaf. */
-   if(!m->resumed4&&GscMapOrdinarySource(m->currentSource))
-    return ActorMapRouteDomain(o,a)&&m->lastSelectionFrame<o->q.step.frame_generation&&
-      m->currentSource==o->before->scriptedController.currentSource&&
-      m->selectionSerial==o->before->scriptedController.selectionSerial&&
-      r->notify->ownerIdentity==o->treeOwnerIdentity&&o->treeOwnerIdentity==a->mapPath.releasedTree&&
-      r->notify->serial>=a->mapPath.releasedSerial&&a->mapPath.releasedSerial;
+   if(!m->selectionSerial||(!m->resumed4&&GscMapOrdinarySource(m->currentSource)))
+    return ActorMapOrdinaryRegistration(o,a,r);
    /* Registration serials are monotonic. The just-consumed notification
     * must still have its exact cleared leaf on the same actor tree. */
    n=a->mapPath.releasedLeaf;
