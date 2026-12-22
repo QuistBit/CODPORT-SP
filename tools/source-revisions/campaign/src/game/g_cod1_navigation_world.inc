@@ -5,7 +5,8 @@
 #include "g_cod1_native_grenade.h"
 #include "bg_cod1_grenade_terminal.h"
 int G_Cod1TurretNavigationMask(const GscEntityRef*,unsigned*);
-typedef struct {int active,kind;GscEntityRef ref;unsigned flags,nativeContents;uint64_t bodyModel,itemSelection,itemSerial;cod1PlayerLifetime_t player;cod1ActorPathView_t actor;entityShared_t shape;entityState_t state;} C1NWRow;
+uint64_t G_Cod1LoopFxNavigation(const GscEntityRef*);
+typedef struct {int active,kind;GscEntityRef ref;unsigned flags,nativeContents;union {uint64_t bodyModel,loopOperation;};uint64_t itemSelection,itemSerial;cod1PlayerLifetime_t player;cod1ActorPathView_t actor;entityShared_t shape;entityState_t state;} C1NWRow;
 static struct {uint64_t serial,receipt,epoch;int now,count,busy,cancelled;unsigned mask;C1NWRow rows[MAX_GENTITIES];} cod1NavigationWorld;
 /* Completed original397F0/39640 BSP birth owns C4=2080. Movement/render
  * changes do not grant collision geometry: only masks excluding2080 enter.
@@ -39,7 +40,7 @@ static int Cod1NavigationTriggerMask(const GscEntityRef*ref,unsigned mask,unsign
  * discriminator has an accompanying C1CWItem snapshot. */
 int G_Cod1MapDroppedWeapon(const GscEntityRef*);
 uint64_t G_Cod1MapBodyPhysical(const GscEntityRef*);
-enum { C1NW_TRIGGER=13, C1CW_IMMEDIATE_ITEM, C1NW_EVENT, C1NW_GRENADE, C1NW_DROPPED, C1NW_CORPSE, C1NW_VEHICLE, C1NW_VEHICLE_SOUND, C1NW_SCRIPT_ITEM };
+enum { C1NW_TRIGGER=13, C1CW_IMMEDIATE_ITEM, C1NW_EVENT, C1NW_GRENADE, C1NW_DROPPED, C1NW_CORPSE, C1NW_VEHICLE, C1NW_VEHICLE_SOUND, C1NW_SCRIPT_ITEM, C1NW_LOOP_FX };
 /* Free-standing event entities stay linked while snapshots deliver
  * them. Their lifetime is owned by G_RunEntity. They have no movement
  * channels. Keep the allocation, event state and shape in the same
@@ -84,6 +85,11 @@ static int Cod1NavigationWorldRow(unsigned slot,unsigned mask,C1NWRow*out){
   if (!kind || ((unsigned)e->r.contents&mask)) return 0;
   v.kind=kind==1?C1NW_VEHICLE:C1NW_VEHICLE_SOUND;
   v.nativeContents=(unsigned)e->r.contents;v.flags=kind==1?0x1000u:0;
+ }
+ else if(e->classname&&!strcmp(e->classname,"cod1_loop_fx")){
+  v.loopOperation=G_Cod1LoopFxNavigation(&v.ref);
+  if(!v.loopOperation)return 0;
+  v.kind=C1NW_LOOP_FX;
  }
  else if(Cod1NavigationEvent(e))v.kind=C1NW_EVENT;
  else if(Cod1NavigationGrenade(e,&v.ref))v.kind=C1NW_GRENADE;

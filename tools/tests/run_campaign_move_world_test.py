@@ -27,6 +27,7 @@ typedef struct {int number,eType,modelindex;} entityState_t;
 typedef struct {struct {int clientNum,pm_type;} ps;struct {int connected;}pers;} gclient_t;
 typedef struct {int inuse,spawnflags,health,cod1DroppedAmmo;entityShared_t r;entityState_t s;float wait,random;
  gclient_t*client;const char *classname,*model,*target;int nextthink;void(*touch)(void),(*use)(void),(*think)(void),(*die)(void);
+ int neverFree,aiCharacter,takedamage;void *item,*tagParent;
  int numScriptEvents;void *scriptEvents;} gentity_t;
 typedef struct {unsigned slot,generation,epoch;} GscEntityRef;
 typedef struct {int linked;unsigned contents,flags;} cod1ActorPathView_t;
@@ -36,8 +37,8 @@ typedef struct {GscEntityRef entity;int present,kind,projected,model,spawnflags,
 static gentity_t g_entities[2];
 static C1PathEntityRecord cod1PathEntities[2];
 static gclient_t g_clients[2];
-static struct {int maxclients,time,restarted,spawning;gclient_t*clients;}level;
-static int current,reciprocal,itemLive,vehicle;
+static struct {int maxclients,time,restarted,spawning,num_entities;gclient_t*clients;}level;
+static int current,reciprocal,itemLive,vehicle,loop;
 #define CONTENTS_ITEM 256
 #define CONTENTS_TRIGGER 0x40000000
 typedef struct {uint64_t selection,serial;} C1CWItem;
@@ -49,7 +50,7 @@ static int Cod1PathVehicle(const GscEntityRef*q){return q->slot==1?vehicle:0;}
 static void G_Cod1TriggerMultipleTouch(void){}
 static void G_FreeEntity(void){}
 static int G_Cod1EntityCapture(gentity_t*e,GscEntityRef*out){
- out->slot=(unsigned)(e-g_entities);return e->inuse;
+ out->slot=(unsigned)(e-g_entities);if(loop){out->generation=2;out->epoch=3;}return e->inuse;
 }
 static int G_Cod1EntitySameAllocation(const GscEntityRef*q){return current&&q&&q->slot<2;}
 #include "channels.inc"
@@ -159,6 +160,19 @@ static int G_Cod1PathEntityRead(const GscEntityRef*q,unsigned*out){
 #define G_Cod1ScriptBrushNonsolidOwned(q) 0
 #define G_Cod1RuntimeScriptMask(q,out) 0
 #define Cod1PathProjectionRecord(q) 0
+#define MAX_GENTITIES 2
+#define ET_GENERAL 0
+#define qtrue 1
+#define qfalse 0
+typedef struct { unsigned map_epoch,incarnation; } GscTestFxScene;
+typedef struct {
+ GscEntityRef entity;GscTestFxScene scene;struct { uint64_t runtime,operation; } request;
+ gentity_t body;int present,committed,published,retiring,death;
+} GscTestLoopFxRow;
+static GscTestLoopFxRow gscTestLoops[MAX_GENTITIES];
+static int gscTestLoopBusy,gscTestLoopFreeBusy;
+static int GscTestLoopScene(const GscTestFxScene*r){return r->incarnation==4;}
+#include "loop.inc"
 #include "row.inc"
 static int passed,rejected;
 static void check(unsigned mask,int expected){
@@ -235,6 +249,51 @@ int main(void){
    check(mask|0x2080u,0);
    e->classname="sound_blend";e->r.contents=0;vehicle=2;
    assert(Cod1NavigationWorldRow(1,mask,&b)&&b.kind==C1NW_VEHICLE_SOUND&&!b.flags);
+   memset(e,0,sizeof(*e));memset(r,0,sizeof(*r));
+   e->inuse=e->r.linked=1;e->r.svFlags=SVF_NOCLIENT;
+   e->classname="cod1_loop_fx";
+   {
+    GscTestLoopFxRow*z=gscTestLoops+1,valid={0};
+    loop=1;level.num_entities=2;e->classname=gscTestLoopClass;
+    valid.entity=(GscEntityRef){1,2,3};valid.scene=(GscTestFxScene){3,4};
+    valid.request.runtime=19;valid.request.operation=23;
+    valid.present=valid.committed=1;valid.body=*e;*z=valid;
+    assert(Cod1NavigationWorldRow(1,mask,&a)&&a.kind==C1NW_LOOP_FX&&a.loopOperation==23);
+    assert(!a.nativeContents&&!memcmp(&a.shape,&e->r,sizeof(e->r))&&!memcmp(&a.state,&e->s,sizeof(e->s)));
+    z->published=1;
+    assert(Cod1NavigationWorldRow(1,mask,&b)&&!memcmp(&a,&b,sizeof(a)));
+    z->request.operation++;
+    assert(Cod1NavigationWorldRow(1,mask,&b)&&memcmp(&a,&b,sizeof(a)));
+    for(i=0;i<20;i++){
+     *z=valid;*e=valid.body;
+     switch(i){
+      case 0:z->present=0;break;
+      case 1:z->committed=0;break;
+      case 2:z->retiring=1;break;
+      case 3:z->death=1;break;
+      case 4:z->entity.generation++;break;
+      case 5:z->scene.incarnation++;break;
+      case 6:z->scene.map_epoch++;break;
+      case 7:z->request.runtime=0;break;
+      case 8:z->request.operation=0;break;
+      case 9:gscTestLoopBusy=1;break;
+      case 10:gscTestLoopFreeBusy=1;break;
+      case 11:e->r.linked=0;break;
+      case 12:e->r.contents=z->body.r.contents=CONTENTS_SOLID;break;
+      case 13:e->r.bmodel=z->body.r.bmodel=1;break;
+      case 14:e->takedamage=z->body.takedamage=1;break;
+      case 15:e->touch=z->body.touch=G_Cod1TriggerMultipleTouch;break;
+      case 16:e->r.svFlags=z->body.r.svFlags=0;break;
+      case 17:e->s.modelindex++;break;
+      case 18:g_entities[0].inuse=1;g_entities[0].tagParent=e;break;
+      case 19:e->s.eType=z->body.s.eType=ET_MOVER;break;
+     }
+     check(mask,0);
+     gscTestLoopBusy=gscTestLoopFreeBusy=0;memset(g_entities,0,sizeof(g_entities[0]));
+    }
+    loop=0;level.num_entities=0;memset(z,0,sizeof(*z));
+    printf("PASS committed loop, operation and 20 invalid owners or bodies mask=%x\n",mask);
+   }
   }
  }
  assert(fields==128);
@@ -263,6 +322,10 @@ def main():
            src[src.index("static int Cod1NavigationWorldRow("):src.index("void G_Cod1NavigationWorldEnd(")])
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)
+        fx = (GAME / "gsc_host/g_cod1_loop_fx_host.inc").read_text(encoding="utf-8")
+        loop = fx[fx.index("static const char gscTestLoopClass"):fx.index("static int GscTestLoopScene(")]
+        loop += fx[fx.index("uint64_t G_Cod1LoopFxNavigation("):fx.index("static int GscTestLoopResource(")]
+        (path / "loop.inc").write_text(loop, encoding="utf-8")
         (path / "row.inc").write_text(row, encoding="utf-8")
         (path / "fields.inc").write_text(fields, encoding="utf-8")
         (path / "channels.inc").write_text(body, encoding="utf-8")

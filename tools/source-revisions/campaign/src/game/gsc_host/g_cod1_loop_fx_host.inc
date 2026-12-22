@@ -36,6 +36,20 @@ static int GscTestLoopScene(const GscTestFxScene*s){
  return GscTestFxSceneSame(s)&&s->session==gscTestFx.session&&s->id==gscTestFx.id&&
   s->session==gscTestSession&&s->id==gscTestId;
 }
+/* An active loop has no trace contents. Its VM operation and map
+ * allocation must still be the same at each movement world check.
+ * Client publication is independent of the committed server entity. */
+uint64_t G_Cod1LoopFxNavigation(const GscEntityRef*ref){
+ const GscTestLoopFxRow*r=GscTestLoopRow(ref);
+ const gentity_t*e;
+ if(!r||gscTestLoopBusy||gscTestLoopFreeBusy||!r->committed||r->retiring||r->death||
+    !r->request.runtime||!r->request.operation||r->scene.map_epoch!=ref->epoch||
+    !GscTestLoopScene(&r->scene)||!GscTestLoopBody(r))return 0;
+ e=g_entities+ref->slot;
+ if(!e->r.linked||e->r.contents||e->r.bmodel||e->s.eType!=ET_GENERAL||
+    e->r.svFlags!=SVF_NOCLIENT||e->touch||e->use||e->takedamage)return 0;
+ return r->request.operation;
+}
 static int GscTestLoopResource(const GscTestFxScene*s,int index,int now){
  char actual[MAX_STRING_CHARS],expected[MAX_STRING_CHARS];uint64_t revision=gscTestFx.revision;
  return GscTestLoopScene(s)&&index>0&&index<MAX_COD1_SCRIPT_FX&&
