@@ -936,6 +936,20 @@ static int Cod1CampaignMethod(void *user,const GscEntityRef *ref,uint32_t method
     (void)user;
     return G_Cod1CampaignEntityMethod(ref,method,args,argc,error,size,Cod1CampaignFieldCurrent,&map);
 }
+#include "../g_cod1_spawner_pose.h"
+/* The Session replaces its entire access table when it admits the Actor
+ * program. Keep the constructor's model dispatch and the prototype angle
+ * writer together. They must agree on user storage and on the fallback. */
+static int Cod1CampaignAccess(GscEntityAccessHost *out){
+    const GscEntityAccessHost *actor=G_Cod1ActorConstructorAccessHost();
+    const GscEntityAccessHost *base=G_Cod1EntityAccessHost();
+    const GscEntityAccessHost *pose=G_Cod1SpawnerPoseAccessHost();
+    if(!out || !actor || !base || !pose || !pose->setangles ||
+       actor->user!=pose->user || actor->setangles!=base->setangles)return 0;
+    *out=*actor;
+    out->setangles=pose->setangles;
+    return 1;
+}
 static GscEntityFieldHost Cod1CampaignFields(void){
     GscEntityFieldHost fields=*G_Cod1ActorTrainingFieldHost();
     fields.read=Cod1CampaignFieldRead;
@@ -956,7 +970,8 @@ const GscSessionActorBootstrapHost *G_Cod1ActorBspBootstrapHost(void){
  }
  if(host.module_count!=cod1ActorPrefix.prepassModuleCount||memcmp(host.module_roots,cod1ActorPrefixHost.module_roots,sizeof(host.module_roots)))return NULL;
  host.map_certificate.receipt=cod1ActorPrefix.receipt;host.map_certificate.current=Cod1ActorBspCohortCurrent;
- host.access=*G_Cod1ActorConstructorAccessHost();host.fields=Cod1CampaignFields();host.methods.invoke=Cod1CampaignMethod;
+ if(!Cod1CampaignAccess(&host.access))return NULL;
+ host.fields=Cod1CampaignFields();host.methods.invoke=Cod1CampaignMethod;
  host.spawner_team=*G_Cod1SpawnerTeamMethodHost();host.attachments=*G_Cod1ActorAttachmentQueryHost();host.run=Cod1ActorPrefixRun;host.construct=Cod1ActorPrefixAdoptBsp;
  if(G_Cod1GscFeature47(C1CP47_F_GRAPH_STARTUP)==1||G_Cod1GscFeature47(C1CP47_F_GRAPH_STARTUP)==2){host.node_target=Cod1ActorPrefixNodeTarget;host.node_target_end=Cod1ActorPrefixNodeTargetEnd;
         host.spawn_target=G_Cod1NodeGraphActorTarget;host.spawn_target_end=G_Cod1NodeGraphActorTargetEnd;}
@@ -985,7 +1000,8 @@ const GscSessionActorBootstrapHost *G_Cod1ActorBootstrapHost(void){
        memcmp(host.module_roots,cod1ActorPrefixHost.module_roots,sizeof(host.module_roots))||
        cod1ActorPrefix.prepassRows!=cod1AiDomain.constructorRows)return NULL;
     host.map_certificate.receipt=cod1ActorPrefix.receipt;host.map_certificate.current=Cod1ActorPrefixCurrent;
-    host.access=*G_Cod1ActorConstructorAccessHost();host.fields=Cod1CampaignFields();
+    if(!Cod1CampaignAccess(&host.access))return NULL;
+    host.fields=Cod1CampaignFields();
     host.methods=*G_Cod1ActorConstructorMethodHost();host.spawner_team=*G_Cod1SpawnerTeamMethodHost();
     host.attachments=*G_Cod1ActorAttachmentQueryHost();host.run=Cod1ActorPrefixRun;host.construct=Cod1ActorPrefixConstruct;
     if(G_Cod1GscFeature47(C1CP47_F_GRAPH_STARTUP)==1||G_Cod1GscFeature47(C1CP47_F_GRAPH_STARTUP)==2){host.node_target=Cod1ActorPrefixNodeTarget;host.node_target_end=Cod1ActorPrefixNodeTargetEnd;

@@ -50,6 +50,9 @@ static int origin(void *u,const GscEntityRef*r,const float*value,char*e,size_t n
 static const GscEntityAccessHost *G_Cod1EntityAccessHost(void){
     static const GscEntityAccessHost h={&fallback,127,angle};return &h;
 }
+static const GscEntityAccessHost *G_Cod1ActorConstructorAccessHost(void){
+    static const GscEntityAccessHost h={&fallback,351,angle};return &h;
+}
 static const GscEntityHost *G_Cod1EntityHost(void){static const GscEntityHost h={NULL,origin};return &h;}
 static const GscEntityControlHost *G_Cod1EntityControlHost(void){return G_Cod1EntityHost();}
 """
@@ -57,6 +60,7 @@ static const GscEntityControlHost *G_Cod1EntityControlHost(void){return G_Cod1En
 CHECK = r"""
 int main(void){
     const GscEntityAccessHost *h=G_Cod1SpawnerPoseAccessHost();
+    GscEntityAccessHost admitted;
     const GscEntityControlHost *c=G_Cod1SpawnerPoseControlHost();
     gentity_t *e=g_entities+actor.slot;
     cod1SpawnerRecord_t *sp=cod1Spawners+actor.slot,previous;
@@ -64,6 +68,9 @@ int main(void){
     uint32_t bits[3]={0x80000000,0x42b40000,0x00000001};
     float a[3];char error[160]={0};
     assert(h&&h->keep==127&&h->user==&fallback&&G_Cod1EntityAccessHost()->setangles==angle);
+    assert(Cod1CampaignAccess(&admitted)&&admitted.keep==351&&admitted.user==h->user);
+    assert(admitted.setangles==h->setangles&&G_Cod1ActorConstructorAccessHost()->setangles==angle);
+    h=&admitted;
     sp->snapshot.entity=actor;sp->intakeIdentity=4;
     memcpy(sp->raw,"classname\0actor_rifleman",sizeof("classname\0actor_rifleman"));
     sp->snapshot.rawFieldCount=1;sp->snapshot.rawBytes=25;sp->valueOffset[0]=10;
@@ -98,11 +105,15 @@ def main():
     args = parser.parse_args()
     reg = (GAME / "g_cod1_spawner_registry.inc").read_text(encoding="utf-8")
     pose = (GAME / "gsc_host/g_cod1_spawner_pose.inc").read_text(encoding="utf-8")
+    boot = (GAME.parents[1] / "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_bootstrap_host.inc").read_text(
+        encoding="utf-8")
+    assert boot.count("Cod1CampaignAccess(&host.access)") == 2
     text = "\n".join([
         PRE,
         reg[reg.index("typedef struct {"):reg.index("void G_Cod1SpawnerMapBegin(")],
         reg[reg.index("static const cod1SpawnerRecord_t *Cod1SpawnerFind("):reg.index("/* The normal engine parser")],
         pose.replace('#include "../g_cod1_spawner_pose.h"', ""),
+        boot[boot.index("static int Cod1CampaignAccess("):boot.index("static GscEntityFieldHost Cod1CampaignFields(")],
         CHECK,
     ])
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
