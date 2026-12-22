@@ -46,7 +46,9 @@ static int ActorMapSightUpdate(void){
 /* INIT can select branch weights before the first MAIN has selected
  * a clip. The projection and the parent walk below have already checked
  * each positive row against its server clock. Require the complete live
- * tree here. Never turn a failed leaf, cut subtree or missing clip into
+ * tree here. The controller owns INIT while the Actor stays in the
+ * same native-data phase as ActorClockLease.
+ * Never turn a failed leaf, cut subtree or missing clip into
  * a bind pose. The ordinary empty-child rule supplies no bone channels. */
 static int ActorMapInitialBranches(const C1FActorTagCall*c,const c1XAnimTree_t*tree,
  const c1ast14Bank_t*bank,const c1ast14Node_t*nodes,unsigned count,c1ab14Accumulator_t*out){
@@ -54,7 +56,8 @@ static int ActorMapInitialBranches(const C1FActorTagCall*c,const c1XAnimTree_t*t
  const C1GARecord*r=&c->genericBefore;
  unsigned i;
  if(!c->scripted||c->jumper||!c->treeOwnerIdentity||!c->actorBefore.alive||
-    !c->actorBefore.initialized||!m->initialized||!m->entered||m->invalid||
+    c->actorBefore.initialized||!c->actorBefore.nativeDataInitialized||
+    !c->actorBefore.dataInitialized||!m->initialized||!m->entered||m->invalid||
     !m->initTask||m->actorSerial!=c->lease.serial||!m->revision||
     m->currentSource||m->selectionSerial||m->entered_ms<0||m->entered_ms>r->tick||
     r->tick>c->now||!r->used||m->runtime!=r->runtime||m->catalog!=r->catalog||

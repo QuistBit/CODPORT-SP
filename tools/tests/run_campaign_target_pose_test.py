@@ -16,7 +16,9 @@ FIXTURE = r"""
 #include "src/qcommon/cod1_actor_sparse_tree14.h"
 #include "src/game/gsc_host/g_cod1_actor_tag_matrix584.h"
 
-typedef struct {unsigned actorIndex;uint64_t serial;} cod1ActorLease_t;
+enum {MAX_GENTITIES=2,COD1_ACTOR_CAPACITY=1,COD1_ACTOR_LEASE_ACTOR=1};
+typedef struct {unsigned slot;} GscEntityRef;
+typedef struct {unsigned actorIndex,sentientIndex,kind;uint64_t serial;GscEntityRef entity;} cod1ActorLease_t;
 typedef struct {uint64_t serial;unsigned nameCount;} Notify;
 typedef struct {int used,revision,tick,runtime,catalog;Notify*notify;void*nodes;} C1GARecord;
 typedef struct {int selected,open,poisoned,count,nextNote;} C1FaceFrame;
@@ -24,7 +26,13 @@ typedef struct {
     int initialized,entered,invalid,initTask,revision,currentSource,selectionSerial,entered_ms,runtime,catalog;
     uint64_t actorSerial;
 } cod1ActorScriptedController_t;
-typedef struct {int alive,initialized;cod1ActorScriptedController_t scriptedController;} Actor;
+typedef struct {
+    int alive,initialized,dataInitialized,nativeDataInitialized,modelBusy,modelMethodBusy;
+    struct {int busy;} spatial,dobj;
+    uint64_t serial;
+    unsigned sentientIndex;
+    cod1ActorScriptedController_t scriptedController;
+} cod1ActorRecord_t;
 typedef struct {int revision,high,live,capacity;void*rows;} Tree;
 typedef struct {
     int importChecked,importedRevision,commandBaseValid,closureBaseValid;
@@ -39,7 +47,12 @@ typedef struct {
     uint64_t identity;
     Tree tree;
 } C1ActorSight;
-static struct {cod1ActorScriptedController_t scriptedController;}cod1Actors[1];
+static cod1ActorRecord_t cod1Actors[1];
+static int cod1ActorByEntity[2]={0,1};
+static int ActorLeaseValid(const cod1ActorLease_t*l){return l->serial==16&&l->entity.slot==1;}
+static int G_Cod1EntitySameAllocation(const GscEntityRef*ref){return ref->slot==1;}
+static int ActorDeathLifetime(const cod1ActorRecord_t*a){return 0;}
+@CLOCK@
 static C1GARecord cod1GenericActors[1];
 static C1FaceFrame cod1FaceFrames[1];
 static C1ActorXAnim cod1ActorXAnim[1];
@@ -55,7 +68,7 @@ static int ActorGenericReadOwnerCurrent(const C1GARecord*r,const C1GARecord*h,ui
 typedef struct {
     C1GARecord genericBefore;
     int scripted,poseRead,treeOwnerIdentity,sourcePose;
-    Actor actorBefore;
+    cod1ActorRecord_t actorBefore;
     cod1ActorLease_t lease;
     int now,jumper;
 } C1FActorTagCall;
@@ -63,7 +76,7 @@ static int owner=1,fence=1;
 static int ActorSightTagOwned(const C1FActorTagCall*c,uint64_t*rev){return owner;}
 static int ActorFaceTagFence(C1FActorTagCall*c){return fence;}
 static float control[6];
-static int ActorPronePosePacket(const Actor*a,int time,float*v){memcpy(v,control,sizeof(control));return time==50;}
+static int ActorPronePosePacket(const cod1ActorRecord_t*a,int time,float*v){memcpy(v,control,sizeof(control));return time==50;}
 @TAG@
 typedef Tree c1XAnimTree_t;
 @BRANCHES@
@@ -141,10 +154,16 @@ static void firstBranches(void){
     c1ast14Bank_t bank={5};
     c1ab14Accumulator_t out[5],empty[5]={0};
     c1aw14Pose_t pose;
-    c.scripted=c.treeOwnerIdentity=c.actorBefore.alive=c.actorBefore.initialized=1;
+    GscEntityRef ref={1};
+    cod1ActorRecord_t*owner=cod1Actors;
+    memset(owner,0,sizeof(*owner));owner->serial=16;
+    owner->alive=owner->nativeDataInitialized=owner->dataInitialized=1;
+    owner->initialized=1;assert(!ActorClockLease(&ref,&c.lease));
+    owner->initialized=0;assert(ActorClockLease(&ref,&c.lease));
+    c.scripted=c.treeOwnerIdentity=1;c.actorBefore=*owner;
     c.now=c.genericBefore.tick=50;
     c.genericBefore.notify=&notify;c.genericBefore.used=1;
-    c.lease.serial=m->actorSerial=16;
+    m->actorSerial=c.lease.serial;
     m->initialized=m->entered=m->revision=1;m->initTask=2717;
     m->runtime=c.genericBefore.runtime=2;m->catalog=c.genericBefore.catalog=3;
 #define SAMPLE ActorMapInitialBranches(&c,&tree,&bank,nodes,2,out)
@@ -161,7 +180,8 @@ static void firstBranches(void){
     m->entered_ms=51;assert(!SAMPLE);m->entered_ms=0;
     c.genericBefore.notify=NULL;assert(!SAMPLE);c.genericBefore.notify=&notify;
 #define LOST(x) do{(x)=0;assert(!SAMPLE);(x)=1;}while(0)
-    LOST(c.scripted);LOST(c.treeOwnerIdentity);LOST(c.actorBefore.alive);LOST(c.actorBefore.initialized);
+    LOST(c.scripted);LOST(c.treeOwnerIdentity);LOST(c.actorBefore.alive);BAD(c.actorBefore.initialized);
+    LOST(c.actorBefore.nativeDataInitialized);LOST(c.actorBefore.dataInitialized);
     LOST(m->initialized);LOST(m->entered);LOST(m->revision);LOST(m->initTask);LOST(c.genericBefore.used);
 #undef SAMPLE
 #undef BAD
@@ -201,7 +221,7 @@ int main(void){
     tree.rows=&tree;assert(!readNew(&c,&tree,channels,&bones));tree.rows=NULL;
     owner=0;assert(!readNew(&c,&tree,channels,&bones));owner=1;
     fence=0;assert(!readNew(&c,&tree,channels,&bones));
-    puts("PASS 4096 world head matrices, root control, duplicate attachment, first branches and retired-owner checks");
+    puts("PASS 4096 world head matrices, root control, duplicate attachment, native clock, first branches and retired-owner checks");
 }
 """
 
@@ -218,6 +238,9 @@ def main():
                                             sight.index("static int ActorSightSame(")])
     code = code.replace("@TAG@", tag[tag.index("static int ActorFaceInitialSight("):
                                      tag.index("static int ActorFaceTagCurrent(")])
+    goal = (LIVE / "g_cod1_actor_goal.inc").read_text(encoding="utf-8")
+    code = code.replace("@CLOCK@", goal[goal.index("static int ActorClockLease("):
+                                       goal.index("static int ActorGoalLease(")])
     code = code.replace("@BRANCHES@", pose[pose.index("static int ActorMapInitialBranches("):
                                            pose.index("static int ActorMapSightPose(")])
     code = code.replace("@BRANCH@", pose[pose.index(" if(!c->genericBefore.used){"):
