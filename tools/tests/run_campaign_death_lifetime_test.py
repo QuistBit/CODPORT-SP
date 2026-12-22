@@ -17,6 +17,10 @@ enum { MAX_GENTITIES=32, COD1_ACTOR_CAPACITY=1, COD1_ACTOR_LEASE_ACTOR=2 };
 typedef struct { uint64_t epoch; unsigned slot,generation; } GscEntityRef;
 typedef struct { GscEntityRef entity; unsigned actorIndex,sentientIndex,kind; uint64_t serial; } cod1ActorLease_t;
 typedef struct {
+ int timer28,entered,invalid,currentSource,nativeClass268;
+ uint64_t lastSelectionFrame,selectionSerial;
+} cod1ActorScriptedController_t;
+typedef struct {
  int alive,nativeDataInitialized,dataInitialized,initialized,modelBusy,modelMethodBusy;
  GscEntityRef owner;
  unsigned sentientIndex;
@@ -35,9 +39,10 @@ typedef struct {
  struct { int active; uint64_t receipt; GscEntityRef enemy; } combat;
  struct { int assigned,changed,assignment; } goal;
  struct { int frame,goal,source,category,kind; } mapPath;
- struct { int timer28; } scriptedController;
+ cod1ActorScriptedController_t scriptedController;
  uint64_t goalGraphReceipt,pathGraphReceipt;
  int pathPlanning;
+ uint32_t nativeMode264;
 } cod1ActorRecord_t;
 static unsigned cod1ActorByEntity[MAX_GENTITIES];
 static cod1ActorRecord_t cod1Actors[1];
@@ -53,10 +58,20 @@ static int ActorLeaseValid(const cod1ActorLease_t*l){
 enum { COD1_ACTOR_LEASE_PLAYER=1 };
 static int SentientLeaseForEntity(const GscEntityRef*r,cod1ActorLease_t*l){return 0;}
 static int G_Cod1PlayerLifetimeOwnsSentient(const GscEntityRef*r,uint64_t serial){return 0;}
-enum { GSC_MAP_DEATH=17 };
+#include "cod1_gsc/gsc_map_ordinary_source.h"
+enum { GSC_ACTOR_ANIMATION_SET=2,GSC_ACTOR_ANIMATION_CLEAR=1,GSC_ACTOR_INTERRUPT_POINT=15,GSC_ACTOR_ANIMATION_ORIENT_MODE=8 };
+typedef struct { unsigned method,scalar_bits[3];char notify[64]; } GscActorAnimationRequest;
+static int ActorMapPendingNode(const cod1ActorRecord_t*a,const GscActorAnimationRequest*q){
+ assert(0);return 0;
+}
+static int unbound;
+static int ActorMapFaceBound(unsigned i){return !i&&!unbound;}
 static int C1PFShort(const unsigned char*p,int offset){
  int16_t n;memcpy(&n,p+offset,sizeof(n));return n;
 }
+static int cod1EntityReady=1;
+static struct { int spawning,restarted; } level;
+static uint64_t cod1ActorEngineSceneBusyEpoch;
 @FLOAT@
 static void check_heading(void){
  float x,aim[2]={-1,0},v[3]={0,-125,0};
@@ -68,9 +83,6 @@ static void check_heading(void){
  v[0]=NAN;assert(!ActorFloatRouteAngle(0,aim,v,0,&x));
 }
 #define Q_stricmp _stricmp
-static int cod1EntityReady=1;
-static struct { int spawning,restarted; } level;
-static uint64_t cod1ActorEngineSceneBusyEpoch;
 @FIELDS@
 int main(void){
  static const char *const teams[]={NULL,"axis","allies","neutral","dead"};
@@ -106,6 +118,30 @@ int main(void){
   assert(!ActorFloatReceiver(&ref,R243_ACTOR_FLOAT_PATH,&k));
   assert(ActorFloatReceiver(&ref,COD1_ACTOR_MOTION_ANGLE,&k)==j);
   if(j)assert(!memcmp(&k,&l,sizeof(k)));
+  if(!j&&i){
+   cod1ActorScriptedController_t *m=&a->scriptedController;
+   m->lastSelectionFrame=a->mapPath.frame;m->selectionSerial=93;m->entered=1;
+   m->currentSource=a->mapPath.source=2;m->nativeClass268=a->mapPath.kind=1;
+   cod1ActorRecord_t pending=*a;
+#define ANGLE ActorFloatReceiver(&ref,COD1_ACTOR_MOTION_ANGLE,&k)
+#define NO_READ(x) do{x;assert(!ANGLE);*a=pending;++cases;}while(0)
+   assert(ANGLE&&!memcmp(&k,&l,sizeof(k))&&!memcmp(&pending,a,sizeof(pending)));
+   assert(!ActorFloatReceiver(&ref,R243_ACTOR_FLOAT_PATH,&k)&&!ActorGoalLease(&ref,&k));
+   NO_READ(--m->lastSelectionFrame);NO_READ(m->invalid=1);NO_READ(m->selectionSerial=0);
+   NO_READ(++m->nativeClass268);NO_READ(++m->currentSource);NO_READ(m->entered=0);
+   NO_READ(a->combat.active=0);NO_READ(++a->combat.receipt);NO_READ(++a->goal.assignment);
+   NO_READ(a->critical.command_count=0);NO_READ(a->critical.commands[0].state=5);
+   NO_READ(a->critical.commands[0].operation=2);NO_READ(a->turretMount.currentStack[0]=6);
+   NO_READ(a->dobj.busy=1);NO_READ(a->spatial.busy=1);NO_READ(a->modelBusy=1);
+   NO_READ(a->serial++);NO_READ(a->damageAttacker.owner.epoch++);
+   unbound=1;assert(!ANGLE);unbound=0;
+   level.spawning=1;assert(!ANGLE);level.spawning=0;
+   level.restarted=1;assert(!ANGLE);level.restarted=0;
+   cod1ActorEngineSceneBusyEpoch=ref.epoch;assert(!ANGLE);cod1ActorEngineSceneBusyEpoch=0;
+   assert(ANGLE);*a=b;
+#undef NO_READ
+#undef ANGLE
+  }
   a->mapPath.source=0;assert(!ActorFloatReceiver(&ref,COD1_ACTOR_MOTION_ANGLE,&k));*a=b;
   a->goalGraphReceipt=0;assert(!ActorFloatReceiver(&ref,COD1_ACTOR_MOTION_ANGLE,&k));*a=b;
   a->serial++;assert(!ActorFloatReceiver(&ref,COD1_ACTOR_MOTION_ANGLE,&k));*a=b;
@@ -132,7 +168,7 @@ int main(void){
   k=l;++k.entity.generation;assert(!G_Cod1BspLinkedOwner(&k)&&!ActorClockLease(&k.entity,&l));
   assert(!ActorFloatReceiver(&k.entity,COD1_ACTOR_MOTION_ANGLE,&l));
  }
- printf("PASS four team names, state 6 clock and BSP lifetime, selected death heading, WORLD and player, %d invalid states, stale leases and goal refusal\n",cases);
+ printf("PASS four team names, state 6 clock and BSP lifetime, outgoing run and selected death headings, WORLD and player, %d invalid states, stale leases and goal refusal\n",cases);
  return 0;
 }
 """
@@ -165,7 +201,13 @@ def main():
     lease = query[query.index("static int ActorFloatLease("):query.index("static int ActorFloatNearer(")]
     angle = query[query.index("static int ActorFloatRouteAngle("):]
     angle = angle[:angle.index("\n}") + 2]
-    code = code.replace("@FLOAT@", "\n".join([methods, sources, lease, angle]))
+    placed = (HOST / "g_cod1_actor_placed_init.inc").read_text(encoding="utf-8")
+    pending = placed[placed.index("static int ActorMapPendingCommand("):]
+    pending = pending[:pending.index("\n}") + 2]
+    ready = (ROOT / "src/game/gsc_host/g_cod1_actor_map_ready.inc").read_text(encoding="utf-8")
+    tags = ready[ready.index("static int ActorMapPendingTagLease("):]
+    tags = tags[:tags.index("\n}") + 2]
+    code = code.replace("@FLOAT@", "\n".join([methods, sources, pending, tags, lease, angle]))
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)
         (path / "work.c").write_text(code, encoding="utf-8")

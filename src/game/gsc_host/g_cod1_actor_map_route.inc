@@ -678,7 +678,9 @@ static int ActorMapBlendCommand(C1ActorMapCommand*m,int facial){
     ((q->method==GSC_ACTOR_ANIMATION_SET&&!q->notify[0]&&
       (facial?ActorMapFacialPose(q):cod1Actors[i].mapPath.frame!=0))||
      (facial?ActorMapTriggerFaceEdit(m,r):ActorMapTriggerPathEdit(m,r)))){
-  if(!ActorPoseReadBegin(&m->lease.entity,m->now,&prior))goto done;
+  /* A final blend before SET 6 reads the outgoing tree. Retain the
+   * same pending lease across the VM callback and the XAnim commit. */
+  if(!ActorPoseReadBeginMode(&m->lease.entity,m->now,&prior,!cod1Actors[i].alive))goto done;
   m->triggerPose=&prior;
  }
  if(!ActorMapReviewOwner(m,&a,0))goto done;

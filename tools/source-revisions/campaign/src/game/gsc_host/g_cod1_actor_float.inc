@@ -41,11 +41,12 @@ static int ActorFloatLease(const GscEntityRef*ref,cod1ActorLease_t*out){
 static int ActorFloatReceiver(const GscEntityRef*ref,unsigned method,cod1ActorLease_t*out){
  if(!R243ActorFloatMask(method))return 0;
  if(ActorFloatLease(ref,out))return 1;
- /* A running death MAIN reads the current heading after SET 6 has
-  * committed. Keep the route/velocity read and its normal owner fences.
-  * A pending transition does not select a death controller yet. */
+ /* The outgoing run thread may sample the heading on its last wake
+  * before SET 6. The same read belongs to the selected death MAIN
+  * after that transition. Neither case grants a path-length query. */
  if(method==COD1_ACTOR_MOTION_ANGLE)
-  return ActorClockLease(ref,out)&&ActorMapDeathSource(cod1Actors+out->actorIndex);
+  return ActorMapPendingTagLease(ref,out)||
+     (ActorClockLease(ref,out)&&ActorMapDeathSource(cod1Actors+out->actorIndex));
  if(method!=R243_ACTOR_FLOAT_ENEMY)return 0;
  /* A waiter may ask for the closest enemy after damage, before SET 6
   * is consumed. 745F0 uses the Sentient's team until 72F60 detaches it. */

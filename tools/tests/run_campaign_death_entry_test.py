@@ -20,7 +20,7 @@ FIXTURE = r"""
 #include "cod1_gsc/gsc_map_ordinary_source.h"
 typedef struct { unsigned slot; uint64_t epoch; } GscEntityRef;
 enum { GSC_ACTOR_ANIMATION_SET=2,GSC_ACTOR_ANIMATION_CLEAR=1,GSC_ACTOR_INTERRUPT_POINT=15,GSC_ACTOR_ANIMATION_ORIENT_MODE=8 };
-typedef struct { unsigned method,scalar_bits[3];char notify[64];struct {unsigned ordinal;} animation[1]; } GscActorAnimationRequest;
+typedef struct { unsigned method,scalar_bits[3];char notify[64];struct {unsigned ordinal;} animation[2]; } GscActorAnimationRequest;
 enum { COD1_ACTOR_CAPACITY=1,C1GA_COUNT=16,GSC_ACTOR_ANIMATION_FLAGGED_RESTART=6,GSC_ACTOR_ANIMATION_KNOB=14 };
 static struct { int children;unsigned flags; } cod1GenericDefinitions[C1GA_COUNT];
 typedef struct { struct { float goalWeight,currentWeight; } server;struct {unsigned token;} flag; } c1XAnimRow_t;
@@ -211,6 +211,36 @@ int main(void){
     assert(ActorMapPendingCommand(a,&parent)==(change<=1));
     if(change==13)++m->lastSelectionFrame;
     if(change==14)a->alive=0;
+   }
+   for(int change=0;change<=17;change++){
+    GscActorAnimationRequest blend={0};
+    blend.method=GSC_ACTOR_ANIMATION_SET;blend.animation[0].ordinal=14;
+    blend.scalar_bits[0]=0x3e800000u;blend.scalar_bits[1]=0x3e4ccccdu;
+    blend.scalar_bits[2]=0x3f800000u;
+    cod1GenericDefinitions[13].children=cod1GenericDefinitions[14].children=0;
+    weighted=(c1XAnimRow_t){{1,.75f},{0}};
+    switch(change){
+    case 1:blend.animation[0].ordinal=13;break;
+    case 2:blend.scalar_bits[0]=0x3f800000u;break;
+    case 3:blend.scalar_bits[0]=0;break;
+    case 4:blend.scalar_bits[0]=0x3f800001u;break;
+    case 5:blend.scalar_bits[0]=0xbf800000u;break;
+    case 6:blend.scalar_bits[0]=0x7fc00000u;break;
+    case 7:blend.scalar_bits[1]=0x7f800000u;break;
+    case 8:blend.scalar_bits[1]=0xbf000000u;break;
+    case 9:blend.scalar_bits[2]=0;break;
+    case 10:blend.animation[0].ordinal=C1GA_COUNT;break;
+    case 11:blend.animation[0].ordinal=0;break;
+    case 12:blend.animation[1].ordinal=9;break;
+    case 13:blend.notify[0]='x';break;
+    case 14:weighted.flag.token=1;break;
+    case 15:cod1GenericDefinitions[14].children=1;break;
+    case 16:--m->lastSelectionFrame;break;
+    case 17:a->alive=1;break;
+    }
+    assert(ActorMapPendingCommand(a,&blend)==(change<=3));
+    if(change==16)++m->lastSelectionFrame;
+    if(change==17)a->alive=0;
    }
    q.method=GSC_ACTOR_ANIMATION_SET;
    assert(ActorMapPendingCommand(a,0)&&ActorMapPendingCommand(a,&q));

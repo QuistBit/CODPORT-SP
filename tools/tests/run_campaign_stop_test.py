@@ -99,6 +99,7 @@ typedef struct {
 typedef struct {
  uint64_t pathGraphReceipt,goalGraphReceipt;
  int pathPlanning,alive;
+ uint32_t nativeMode264;
  unsigned sentientIndex;
  cod1ActorScriptedController_t scriptedController;
  struct {int active,coverRoot;uint64_t receipt;struct {uint64_t epoch;} enemy;} combat;
