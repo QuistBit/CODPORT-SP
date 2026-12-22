@@ -26,9 +26,14 @@ static cod1ActorRecord_t *ActorShotOwner(const cod1ActorLease_t*source,
      * death, but the active state 6 does not queue another transition. */
     if(!a->alive){
         cod1ActorLease_t falling;
-        if(a->turretMount.currentStack[a->turretMount.currentTop]!=6||
-           a->nativeData.entity.health>0||a->nativeData.entity.health!=g_entities[victim->entity.slot].health||
-           !ActorMapDeathPoseLease(&victim->entity,&falling)||memcmp(&falling,victim,sizeof(falling)))return NULL;
+        /* Two fire events may be drained before the next Actor update.
+         * The outgoing combat pose is valid only for the exact pending
+         * SET 6. Once consumed, require the selected death pose. */
+        if(a->nativeData.entity.health>0||a->nativeData.entity.health!=g_entities[victim->entity.slot].health||
+           !(a->turretMount.currentStack[a->turretMount.currentTop]==6?
+             ActorMapDeathPoseLease(&victim->entity,&falling):
+             ActorMapPendingTagLease(&victim->entity,&falling))||
+           memcmp(&falling,victim,sizeof(falling)))return NULL;
     }
     key=ActorSpatialKey(victim);
     g=cod1GenericActors+victim->actorIndex;

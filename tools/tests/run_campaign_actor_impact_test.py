@@ -1,0 +1,171 @@
+"""Exercise player impact ownership between a lethal hit and the next actor update."""
+import argparse
+from pathlib import Path
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[2]
+FIXTURE = r"""
+#include <assert.h>
+#include <math.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+#include "gsc_host/g_cod1_script_damage_plan.h"
+enum {MAX_CLIENTS=1,ENTITYNUM_WORLD=22,COD1_ACTOR_LEASE_PLAYER=1,COD1_ACTOR_LEASE_ACTOR=2,
+ COD1_LOCATION_TRACE_VERSION=4,COD1_LOCATION_BOX=1,COD1_LOCATION_SURFACE=2,
+ GSC_EVENT_ENTITY=8,C1_DAMAGE_LOCATION_COUNT=19,GSC_MAP_DEATH=9};
+typedef struct {uint64_t epoch;unsigned slot,generation;} GscEntityRef;
+typedef struct {GscEntityRef entity;unsigned actorIndex,sentientIndex,kind;uint64_t serial;} cod1ActorLease_t;
+typedef struct {unsigned slot;uint64_t serial;} cod1SpatialActorKey_t;
+typedef struct {unsigned kind,model,bone,topology,hitGroup;cod1SpatialActorKey_t actor;} cod1LocationPart_t;
+typedef struct {
+ unsigned version,bytes;struct {int entityNum;float endpos[3];}trace;cod1LocationPart_t part;
+} cod1LocationTraceResult_t;
+typedef struct {int health;}gentity_t;
+typedef struct {int used;uint64_t runtime;cod1ActorLease_t lease;} C1GARecord;
+typedef struct {
+ GscEntityRef owner;int alive,modelBusy,modelMethodBusy,nativeDataInitialized,dataInitialized;
+ int damageTaken21c,damageStateUnavailable,damageLocation230,allowDeathCC,deathPendingD0;
+ uint64_t damageWorldEpoch;
+ struct {GscEntityRef owner;uint64_t serial;} damageAttacker;
+ struct {int busy,linked;}spatial;
+ struct {int busy,present;struct {unsigned topologySerial,modelCount,boneCount;}summary;}dobj;
+ struct {struct {int health,takedamage,cell01bc,cell01c0;unsigned cell0010,nativeEntityFlags;}entity;}nativeData;
+ struct {int currentTop,currentStack[4];}turretMount;
+ struct {int lifeWords[32];}defaults;
+ cod1ActorCriticalState_t critical;
+} cod1ActorRecord_t;
+typedef struct {GscEntityRef owner;int tracked;struct {int kind;GscEntityRef entity;}attacker;}GscCombatEventTicket;
+static cod1ActorRecord_t cod1Actors[1];
+static C1GARecord cod1GenericActors[1];
+static const cod1ActorLease_t source={{9,0,1},0,0,1,7},victim={{9,4,2},0,1,2,10};
+static gentity_t g_entities[22];
+static struct {int time,num_entities,spawning,restarted;}level={149800,6};
+static int cod1EntityReady=1,cod1ActorByEntity[22]={[4]=1};
+static uint64_t cod1EntityEpoch=9;
+static struct {uint64_t epoch;}cod1LocoResources={9};
+static struct {int integer;}g_reloading,g_debugMove;
+static struct {float values[19];}cod1DamageTable={{1,.25f,4}};
+static int fault,events,finishes;
+static unsigned lastGroup;
+#define G_Printf(...) ((void)0)
+static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){return !memcmp(a,b,sizeof(*a));}
+static int G_Cod1EntitySameAllocation(const GscEntityRef*r){return ActorRefEqual(r,&victim.entity)||ActorRefEqual(r,&source.entity);}
+static int G_Cod1EntityCapture(const gentity_t*e,GscEntityRef*q){*q=victim.entity;return e==g_entities+4;}
+static int ActorMapAvailable(void){return 1;}
+static int ActorLeaseValid(const cod1ActorLease_t*l){return l->kind==1?l->serial==7:l->serial==10;}
+static int G_Cod1PlayerLifetimeOwnsSentient(const GscEntityRef*r,uint64_t serial){return ActorRefEqual(r,&source.entity)&&serial==7;}
+static int SentientLeaseForEntity(const GscEntityRef*r,cod1ActorLease_t*p){*p=source;return ActorRefEqual(r,&source.entity);}
+static cod1ActorRecord_t* ActorDamageRecord(GscEntityRef q,uint64_t s){
+ return ActorRefEqual(&q,&victim.entity)&&(!s||s==10)?cod1Actors:NULL;
+}
+static cod1ActorRecord_t*ActorDamageCapture(GscEntityRef q,uint64_t s,cod1ActorLease_t*l){
+ *l=victim;return ActorDamageRecord(q,s);
+}
+static uint64_t G_Cod1ActorDamageIdentity(GscEntityRef q){return ActorDamageRecord(q,0)?10:0;}
+static int G_Cod1DamageTableCurrent(uint64_t e){return e==9;}
+static cod1SpatialActorKey_t ActorSpatialKey(const cod1ActorLease_t*l){
+ cod1SpatialActorKey_t k={0};k.slot=l->entity.slot;k.serial=l->serial;return k;
+}
+/* lifetime */
+static int ActorPoseLease(const GscEntityRef*r,cod1ActorLease_t*l){
+ *l=victim;return cod1Actors->alive&&ActorRefEqual(&l->entity,r);
+}
+static int ActorMapPendingTagLease(const GscEntityRef*r,cod1ActorLease_t*l){
+ *l=victim;if(fault==1)l->serial++;
+ return ActorDeathLifetime(cod1Actors)&&cod1Actors->turretMount.currentStack[0]==1&&
+        ActorRefEqual(&l->entity,r)&&fault!=2;
+}
+static int ActorMapDeathPoseLease(const GscEntityRef*r,cod1ActorLease_t*l){
+ *l=victim;return ActorDeathLifetime(cod1Actors)&&cod1Actors->turretMount.currentStack[0]==6&&
+        ActorRefEqual(&l->entity,r)&&fault!=3;
+}
+/* impact scope */
+static cod1ActorCriticalState_t ActorStateQueueKernel(cod1ActorRecord_t*a){return a->critical;}
+static int ActorDamageProjection(cod1ActorRecord_t*a,uint64_t runtime,int killed,
+ const cod1ActorLease_t*p,cod1ActorCriticalState_t*out){
+ int active=a->turretMount.currentStack[0];cod1ActorLease_t l;
+ if(active!=6&&!ActorDamageImpactLease(&a->owner,&l,killed&&p))return SD_INVALID;
+ return SDQueuePlan(&a->critical,killed,active,0,out);
+}
+static void G_Cod1GscTestCombatCapture(gentity_t*e,gentity_t*p,GscCombatEventTicket*t){
+ t->tracked=1;t->owner=victim.entity;t->attacker.kind=8;t->attacker.entity=source.entity;
+}
+static int G_Cod1GscPlayerImpactEvent(GscCombatEventTicket*t,int take,int damage){
+ assert(damage==(take>0));assert(damage==!(events&1));++events;
+ if(fault==4&&damage)cod1GenericActors->runtime++;
+ return 1;
+}
+static int ActorDamageFinish(GscEntityRef r,uint64_t serial,uint64_t runtime,const float*point,
+ const C1ScriptDamage*plan,int killed,const cod1ActorLease_t*p,unsigned group){
+ cod1ActorRecord_t*a=cod1Actors;cod1ActorCriticalState_t after;
+ assert(point&&p&&runtime==66&&serial==10&&ActorRefEqual(&r,&victim.entity));
+ int result=ActorDamageProjection(a,runtime,killed,p,&after);
+ assert(result!=SD_INVALID);if(result==SD_PENDING)a->critical=after;
+ if(killed){a->alive=0;a->damageAttacker.owner=p->entity;a->damageAttacker.serial=p->serial;}
+ a->damageTaken21c=plan->take;a->damageLocation230=1+group;lastGroup=group;finishes++;
+ return 1;
+}
+/* API */
+/* player damage */
+static void reset(void){
+ cod1ActorRecord_t*a=cod1Actors;memset(a,0,sizeof(*a));fault=events=finishes=0;
+ *cod1GenericActors=(C1GARecord){1,66,victim};a->owner=victim.entity;
+ a->nativeData.entity.health=g_entities[4].health=1;a->allowDeathCC=1;
+ a->nativeData.entity.takedamage=a->nativeData.entity.cell01bc=a->nativeData.entity.cell01c0=1;
+ a->spatial.linked=a->alive=a->nativeDataInitialized=a->dataInitialized=1;
+ a->critical.stack[0]=a->turretMount.currentStack[0]=1;
+ a->dobj.present=1;a->dobj.summary.topologySerial=37;a->dobj.summary.modelCount=3;a->dobj.summary.boneCount=9;
+}
+int main(void){
+ const float dir[3]={3,4,0};cod1ActorRecord_t*a=cod1Actors;cod1ActorLease_t l;
+ cod1LocationTraceResult_t h={4,sizeof(h),{4,{1,2,3}},{1,2,0,37,2}};
+ reset();h.part.actor=ActorSpatialKey(&victim);
+ assert(G_Cod1ActorShotDamage(&source.entity,&h,dir,105)&&g_entities[4].health==-419);
+ assert(!a->alive&&events==2&&ActorDeathLifetime(a));
+ assert(G_Cod1ActorShotDamage(&source.entity,&h,dir,105)&&g_entities[4].health==-839);
+ assert(events==4&&finishes==2&&a->critical.command_count==1&&ActorDeathLifetime(a));
+ assert(!ActorDamageImpactLease(&a->owner,&l,0));
+ for(fault=1;fault<=2;fault++)assert(!G_Cod1ActorShotDamage(&source.entity,&h,dir,105));
+ fault=0;h.part.topology++;assert(!G_Cod1ActorShotDamage(&source.entity,&h,dir,105));h.part.topology--;
+ a->critical.commands[0].state=7;assert(!G_Cod1ActorShotDamage(&source.entity,&h,dir,105));
+ a->critical.commands[0].state=6;a->turretMount.currentStack[0]=6;a->critical.command_count=0;
+ assert(G_Cod1ActorShotDamage(&source.entity,&h,dir,105)&&g_entities[4].health==-999);
+ assert(!a->critical.command_count&&events==6);
+ fault=3;assert(!G_Cod1ActorShotDamage(&source.entity,&h,dir,105));
+ reset();fault=4;assert(!G_Cod1ActorShotDamage(&source.entity,&h,dir,105)&&!finishes&&events==1);
+ /* blast checks */
+ puts("PASS same-tick player impacts, single SET 6, selected death, health floor and stale receivers");
+ return 0;
+}
+"""
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--asan", action="store_true")
+    args = parser.parse_args()
+    flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
+    live = ROOT / "tools/source-revisions/campaign/src/game/gsc_host"
+    host = ROOT / "src/game/gsc_host"
+    reg = (live / "g_cod1_actor_registry.inc").read_text(encoding="utf-8")
+    a = reg.index("static int ActorDeathLifetime(")
+    code = FIXTURE.replace("/* lifetime */", reg[a:reg.index("\n}", a) + 2])
+    writer = (live / "g_cod1_actor_damage_direction.inc").read_text(encoding="utf-8")
+    a = writer.index("static int ActorDamageImpactLease(")
+    lease = writer[a:writer.index("\n}", a) + 2]
+    code = code.replace("/* impact scope */", lease)
+    damage = (host / "g_cod1_actor_bullet.inc").read_text(encoding="utf-8")
+    code = code.replace("/* player damage */", damage[damage.index("int G_Cod1ActorShotActive("):])
+    with tempfile.TemporaryDirectory() as temp:
+        path = Path(temp)
+        (path / "work.c").write_text(code, encoding="utf-8")
+        subprocess.run(["cl", "/nologo", "/std:c11", "/MT", "/W2", "/fp:precise",
+                        "/I" + str(live.parent), "/I" + str(ROOT / "src/game"), *flags, "work.c",
+                        "/link", "/incremental:no"], cwd=path, check=True)
+        subprocess.run([path / "work.exe"], cwd=path, check=True)
+
+
+if __name__ == "__main__":
+    main()

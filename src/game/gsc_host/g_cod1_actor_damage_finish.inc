@@ -33,7 +33,8 @@ static int ActorDamageProjection(cod1ActorRecord_t *a,uint64_t runtime,int kille
        cod1NormalUpdate.busy||actorStop.busy||cod1FaceFrameOperation||
        !ActorCriticalCapture(&a->owner,&lease)||cod1Actors+lease.actorIndex!=a)return SD_INVALID;
     if(killed&&active==6)return SD_NO_CHANGE;
-    if(!ActorPoseLease(&a->owner,&lease)||cod1Actors+lease.actorIndex!=a)return SD_INVALID;
+    if(!ActorDamageImpactLease(&a->owner,&lease,killed&&source!=NULL)||
+       cod1Actors+lease.actorIndex!=a)return SD_INVALID;
     if(killed){
         for(i=m->currentTop;i>0;--i){
             switch(m->currentStack[i]){
@@ -105,7 +106,7 @@ static int ActorDamageFinish(GscEntityRef ref,uint64_t serial,uint64_t runtime,
         memset(a->damagePoint168,0,sizeof(a->damagePoint168));
         memset(a->damageDirection228,0,sizeof(a->damageDirection228));
     }
-    if(!ActorDamageRecordFields(&ref,p->hasDirection?p->direction:NULL,p->take,killed,!source))return 0;
+    if(!ActorDamageRecordFields(&ref,p->hasDirection?p->direction:NULL,p->take,killed,!source,source!=NULL))return 0;
     a->damageLocation230=location+1;
     if(!killed){
         if(source){
