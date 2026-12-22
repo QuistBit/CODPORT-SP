@@ -20,6 +20,7 @@ typedef struct {
  int(*vehicle_current)(const GscEntityRef*,uint64_t);
  int(*damage_trigger_current)(const GscEntityRef*,uint64_t);
  int(*script_model_current)(const GscEntityRef*,uint64_t);
+ int(*spawner_current)(const GscEntityRef*,uint64_t);
 } GscReadOnlyContext;
 typedef struct {GscMapExecutionCertificate certificate;} Setting;
 typedef struct {int developer_selected,map_developer_selected,developer_value_only;Setting developer;} GscProgram;
@@ -64,6 +65,8 @@ static int actor(const GscEntityRef*q,uint64_t serial){return q->generation==ser
 static int vehicle(const GscEntityRef*q,uint64_t serial){return q->slot==1&&serial==74;}
 static int damage(const GscEntityRef*q,uint64_t serial){return q->slot==1&&q->generation==serial;}
 static int spawned(const GscEntityRef*q,uint64_t serial){return q->slot==1&&serial==q->generation&&q->epoch==3;}
+static uint64_t intake=79;
+static int spawner(const GscEntityRef*q,uint64_t serial){return q->slot==1&&serial==intake;}
 static int unrelated(const GscEntityRef*q,uint64_t serial){return serial==74;}
 static int allocation(void*u,const GscEntityRef*q){
  assert(u);
@@ -73,7 +76,12 @@ static int allocation(void*u,const GscEntityRef*q){
 }
 static int state_ref_equal(const GscEntityRef*a,const GscEntityRef*b){return !memcmp(a,b,sizeof(*a));}
 static int rfail(GscRuntime*r,int i,const char*s){r->error[0]=1;return 0;}
-static int entity_certificate_current(GscRuntime*r,Task*t){++checks;return 1;}
+static int entity_certificate_current(GscRuntime*r,Task*t){
+ ++checks;
+ if(t->certificate.current(&t->initial_self.entity,t->certificate.serial))return 1;
+ t->status=TASK_DEAD;
+ return 0;
+}
 static void r54_dirty_mark_task(GscRuntime*r,Task*t){++retired;}
 static void entity_task_retire(Task*t){t->status=TASK_DEAD;}
 static int returning_self(GscRuntime*r,Task*t,const GscEntityRef*q){return 0;}
@@ -83,7 +91,7 @@ CHECK = r"""
 int main(void){
  GscProgram g={1,1,0,{{42,other}}};
  GscSession s={1,1,0,1,1,1,1,{2},{31,valid},{31,valid},{{42,other}},1,{{30,other}}};
- GscReadOnlyContext c={{30,other},{31,valid},{42,other},frame,actor,vehicle,damage,spawned};
+ GscReadOnlyContext c={{30,other},{31,valid},{42,other},frame,actor,vehicle,damage,spawned,spawner};
  GscRuntime r={0};
  Task t={0};
  int i,kind,refused=0;
@@ -152,9 +160,10 @@ int main(void){
   NO(readonly_context_selected(&a,&b));active=1;
  }
  assert(refresh_state_context(&r,&t)&&calls==6&&checks==1&&!retired);
- for(kind=0;kind<3;kind++){
+ for(kind=0;kind<4;kind++){
   checks=calls=missing=0;t.status=1;
-  t.certificate.serial=kind?22:74;t.certificate.current=kind==2?spawned:kind?damage:vehicle;
+  t.certificate.serial=kind==3?79:kind?22:74;
+  t.certificate.current=kind==3?spawner:kind==2?spawned:kind?damage:vehicle;
   assert(readonly_context_selected(&r,&t));
   assert(refresh_state_context(&r,&t)&&calls==6&&checks==1&&retired==kind);
   for(i=0;i<17;++i){
@@ -163,7 +172,8 @@ int main(void){
    switch(i){
    case 0:b.certificate.current=unrelated;break;
    case 1:
-    if(kind==2)a.readonly_context.script_model_current=NULL;
+    if(kind==3)a.readonly_context.spawner_current=NULL;
+    else if(kind==2)a.readonly_context.script_model_current=NULL;
     else if(kind)a.readonly_context.damage_trigger_current=NULL;
     else a.readonly_context.vehicle_current=NULL;
     break;
@@ -185,11 +195,16 @@ int main(void){
    }
    NO(readonly_context_selected(&a,&b));active=1;
   }
+  if(kind==3){
+   checks=calls=0;intake++;
+   assert(refresh_state_context(&r,&t)&&calls==0&&checks==1&&t.status==TASK_DEAD);
+   intake--;t.status=1;
+  }
   checks=calls=0;missing=4;
   assert(refresh_state_context(&r,&t)&&calls==4&&checks==2&&retired==kind+1&&t.status==TASK_DEAD);
  }
  checks=calls=0;t.status=1;t.certificate.serial=22;t.certificate.current=actor;
- assert(refresh_state_context(&r,&t)&&calls==4&&checks==2&&retired==4&&t.status==TASK_DEAD);
+ assert(refresh_state_context(&r,&t)&&calls==4&&checks==2&&retired==5&&t.status==TASK_DEAD);
  checks=calls=missing=0;t.status=1;mutate=1;
  assert(!refresh_state_context(&r,&t)&&r.error[0]&&calls==1&&t.initial_self.entity.slot==1);
  r.error[0]=0;mutate=0;g.developer_value_only=1;r.developer_admitted=1;
@@ -197,7 +212,7 @@ int main(void){
  assert(readonly_context_selected(&r,&t));
  r.developer_admission.certificate.receipt++;
  NO(readonly_context_selected(&r,&t));
- printf("PASS map scan guards=%d actor+vehicle+damage+spawned live=6 stale, mutation, previous admission\n",refused);
+ printf("PASS map scan guards=%d actor+vehicle+damage+spawned+spawner live=6 stale, mutation, previous admission\n",refused);
  return 0;
 }
 """

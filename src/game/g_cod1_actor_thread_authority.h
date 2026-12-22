@@ -6,6 +6,8 @@
  * initializes an actor and makes no alive/controller/readiness promise. */
 const GscThreadEntityAuthorityHost *G_Cod1ActorThreadAuthorityHost(void);
 void G_Cod1BindReadOnlyActor(GscReadOnlyContext *context);
+void G_Cod1BindReadOnlySpawner(GscReadOnlyContext *context);
+void G_Cod1BindReadOnlyScriptModel(GscReadOnlyContext *context);
 /* Selected SP script receivers: completed current human-player identity, or
  * the unchanged Actor/spawner authority. No path/pose/effect grant. */
 const GscThreadEntityAuthorityHost *G_Cod1ScriptThreadAuthorityHost(void);
