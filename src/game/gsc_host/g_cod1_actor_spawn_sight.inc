@@ -51,15 +51,14 @@ static int ActorSightRequired(const C1ActorEyeCache*eye,const float end[3],
  return dot>=0&&(double)sq*fov*fov<=dot*dot;
 }
 
-/* The +10 cell is retained unless ENGINE actually wrote it. The threshold
- * check is independent of the boolean line result, including threshold 0.
- * For a player there is no reciprocal actor observation at 6A5BD. */
-static void ActorSightStore(c1per14Row_t*row,const c1per14Observation_t*sample,
- float threshold,const uint32_t*hit,uint32_t*goal,uint32_t*tail){
+/* 6A2B0 writes the observer's threshold and goal even on angular or
+ * distance rejection. Only an actual clear trace refreshes the target's
+ * view of the observer. That row uses its own threshold, keeps its old
+ * ENGINE code and never writes the target's navigation goal. */
+static void ActorSightValue(c1per14Row_t*row,const c1per14Observation_t*sample,
+ float threshold,float value,uint32_t*goal,uint32_t*tail){
  uint32_t*w=row->word;
- float value=(hit&&!*hit)?1.0f:0.0f;
  uint32_t passed=value>=threshold;
- if(hit)w[4]=*hit;
  if(goal){
   *goal=(*goal&UINT32_C(0xffffff00))|passed;
   memcpy(tail,&value,4);tail[1]=sample->time;
@@ -69,9 +68,38 @@ static void ActorSightStore(c1per14Row_t*row,const c1per14Observation_t*sample,
  memcpy(w+1,&value,4);w[2]=sample->time;
  if(passed){w[3]=sample->time;w[7]=0;C1PER14_Observe(row,sample);}
 }
+static void ActorSightStore(c1per14Row_t*row,const c1per14Observation_t*sample,
+ float threshold,const uint32_t*hit,uint32_t*goal,uint32_t*tail){
+ if(hit)row->word[4]=*hit;
+ ActorSightValue(row,sample,threshold,(hit&&!*hit)?1.0f:0.0f,goal,tail);
+}
+static int ActorSightReciprocal(c1per14Row_t*row,const c1per14Observation_t*sample,
+ uint32_t observer54,unsigned char observer58,float threshold,const uint32_t*hit){
+ c1per14Observation_t reverse;
+ if(!hit||*hit)return 0;
+ reverse.time=sample->time;reverse.sentient54=observer54;reverse.sentient58=observer58;
+ memcpy(reverse.targetOrigin,sample->observerOrigin,12);
+ memcpy(reverse.observerOrigin,sample->targetOrigin,12);
+ ActorSightValue(row,&reverse,threshold,1.0f,NULL,NULL);
+ return 1;
+}
 
 /* INIT and held normal UPDATE have separate, nontransferable owners.
- * Both require the current map bank, tree and real player. */
+ * Both require the current map bank, tree and a live target. */
+/* The target can still be on the previous committed animation when its
+ * own update follows the observer. Carry that read receipt separately.
+ * Sampling its current pose never runs another Actor update. */
+typedef struct {
+ C1GARecord graph;
+ c1XAnimTree_t tree;
+ C1FaceFrame clock;
+ cod1ActorRecord_t actor;
+ C1ActorEyeCache cache;
+ uint64_t identity;
+ const C1ActorPoseRead*prior;
+ const GscEntityRef*ref;
+ int reading;
+} C1SightPeer;
 typedef struct {
  C1SpawnControllerScope scope;
  cod1ActorLease_t observer,target;
@@ -84,7 +112,8 @@ typedef struct {
  C1FaceFrame clock;
  cod1ActorRecord_t actor;
  cod1SentientRecord_t from,to;
- gentity_t body,player;
+ gentity_t body,targetBody;
+ C1SightPeer*pair;
  playerState_t ps;
  C1ActorEyeCache cache;
  const GscEntityRef*ref;
@@ -93,10 +122,31 @@ static C1ActorSight*cod1Sight;
 #include "g_cod1_actor_map_perception.inc"
 static int ActorSightPrivate(const void*p,size_t n){
  return ActorOverlap(p,n,&cod1Sight,sizeof(cod1Sight))||
-  (cod1Sight&&(ActorOverlap(p,n,cod1Sight,sizeof(*cod1Sight))||
+  (cod1Sight&&(ActorOverlap(p,n,cod1Sight,sizeof(*cod1Sight)+(cod1Sight->pair?sizeof(C1SightPeer):0))||
     (cod1Sight->update&&ActorOverlap(p,n,cod1Sight->update,sizeof(*cod1Sight->update)))));
 }
 static void ActorSightCancel(void){if(cod1Sight)cod1Sight->cancelled=1;}
+static int ActorSightPeerCurrent(const C1ActorSight*o){
+ const C1SightPeer*p=o->pair;
+ const cod1ActorLease_t*t=&o->target;
+ unsigned j=t->actorIndex;
+ const cod1ActorRecord_t*a=cod1Actors+j;
+ const C1GARecord*r=cod1GenericActors+j;
+ const C1FaceFrame*f=cod1FaceFrames+j;
+ if(!p||t->kind!=COD1_ACTOR_LEASE_ACTOR||j==o->observer.actorIndex||
+    !a->alive||!a->dobj.present||!ActorMapFaceBound(j)||!ActorMapLookModel(t,a)||
+    cod1MapTrees.deferred[j].used||!p->identity||cod1ActorXAnim[j].identity!=p->identity||
+    memcmp(&r->lease,t,sizeof(*t))||memcmp(f,&p->clock,sizeof(*f))||
+    f->tick>o->now||f->count||f->nextNote||
+    (f->open&&(!G_Cod1GscMapPathPartial(t,f->identity,f->frame)||f->done))||
+    (f->tick==o->now?f->gameFrame!=o->frame:
+       (!p->prior||f->open||!f->done||!ActorPoseReadAllowed(r,o->now,p->prior)))||
+    !ActorGenericReadOwnerCurrent(r,&p->graph,p->identity)||
+    memcmp(&cod1ActorXAnim[j].tree,&p->tree,sizeof(p->tree))||
+    memcmp(cod1ActorEyes+j,&p->cache,sizeof(p->cache))||
+    memcmp(a,&p->actor,sizeof(*a)))return 0;
+ return ActorVisibilityBinding(a,&o->observer);
+}
 static int ActorSightSame(const C1ActorSight*o){
  const C1SpawnControllerScope*f=&cod1SpawnControllerScope;
  const cod1ActorLease_t*l=&o->observer,*t=&o->target;
@@ -140,9 +190,11 @@ static int ActorSightSame(const C1ActorSight*o){
    !memcmp(cod1Sentients+l->sentientIndex,&o->from,sizeof(o->from))&&
    !memcmp(cod1Sentients+t->sentientIndex,&o->to,sizeof(o->to))&&
    !memcmp(g_entities+l->entity.slot,&o->body,sizeof(o->body))&&
-   !memcmp(g_entities+t->entity.slot,&o->player,sizeof(o->player))&&
-   o->player.client==level.clients&&level.clients&&o->player.client->pers.connected==CON_CONNECTED&&
-   !memcmp(&o->player.client->ps,&o->ps,sizeof(o->ps))&&!memcmp(a,&o->actor,sizeof(*a));
+   !memcmp(g_entities+t->entity.slot,&o->targetBody,sizeof(o->targetBody))&&
+   !memcmp(a,&o->actor,sizeof(*a))&&
+   (o->pair?ActorSightPeerCurrent(o):
+    (o->targetBody.client==level.clients&&level.clients&&o->targetBody.client->pers.connected==CON_CONNECTED&&
+     !memcmp(&o->targetBody.client->ps,&o->ps,sizeof(o->ps))));
 }
 static int ActorSightCurrent(void*ctx){
  C1ActorSight*o=ctx;
@@ -158,6 +210,15 @@ static int ActorSightCurrent(void*ctx){
 /* Reset increments this revision. The initial loaded bank can be revision 0. */
 static int ActorSightTagOwned(const C1FActorTagCall*c,uint64_t*bind){
  C1ActorSight*o=cod1Sight;
+ if(o&&o->pair&&o->pair->reading){
+  const C1SightPeer*p=o->pair;
+  if(c->current!=ActorSightCurrent||c->context!=o||!p->ref||c->borrowed!=p->ref||
+     !c->scripted||c->jumper||c->poseRead!=p->prior||c->now!=o->now||
+     strcmp(c->copiedName,"BIP01 HEAD")||memcmp(&c->lease,&o->target,sizeof(c->lease))||
+     c->treeOwnerIdentity!=p->identity||o->cancelled||o->loco!=cod1LocoResources.revision)return 0;
+  if(bind){*bind=o->loco;return 1;}
+  return c->sourcePose==2&&c->sourceRevision==o->loco;
+ }
  if(!(o&&c->current==ActorSightCurrent&&c->context==o&&o->ref&&c->borrowed==o->ref&&
   c->scripted&&!c->jumper&&!c->poseRead&&c->now==o->now&&!strcmp(c->copiedName,"BIP01 HEAD")&&
   !memcmp(&c->lease,&o->observer,sizeof(c->lease))&&c->treeOwnerIdentity==o->identity&&
@@ -174,8 +235,12 @@ static int ActorSightProjection(const C1ActorSight*o){
  C1MapSetReview check={0};
  int ok;
  check.items=check.local;check.capacity=sizeof(check.local)/sizeof(*check.local);
- ok=C1XAnimStart(&check.tx,&cod1ActorXAnim[o->observer.actorIndex].tree)&&
-    ActorMapReviewRows(&check,&o->graph,0);
+ if(o->pair&&o->pair->reading)
+  ok=C1XAnimStart(&check.tx,&cod1ActorXAnim[o->target.actorIndex].tree)&&
+     ActorMapReviewRows(&check,&o->pair->graph,0);
+ else
+  ok=C1XAnimStart(&check.tx,&cod1ActorXAnim[o->observer.actorIndex].tree)&&
+     ActorMapReviewRows(&check,&o->graph,0);
  C1XAnimDiscard(&check.tx);if(check.items!=check.local)free(check.items);
  return ok;
 }
@@ -186,6 +251,29 @@ static int ActorSightOwner(const GscEntityRef*ref,const cod1ActorLease_t*t){
  if(!ref->epoch&&!ref->slot&&!ref->generation)return 0;
  return ActorRefEqual(ref,&t->entity)?1:-1;
 }
+static int ActorSightPeerEye(C1ActorSight*o,C1ActorEyeCache*out){
+ C1SightPeer*p=o->pair;
+ C1ActorEyeCache eye=p->cache;
+ float matrix[16];
+ const cod1ActorLease_t*t=&o->target;
+ if(!eye.valid||!eye.direction||eye.tick!=o->now||memcmp(&eye.lease,t,sizeof(*t))){
+  int read;
+  if(!o->now||!ActorSightCurrent(o))return 0;
+  p->reading=1;
+  read=ActorFaceTagMatrixRead(p->ref,"BIP01 HEAD",o->now,matrix,ActorSightCurrent,o,p->prior);
+  p->reading=0;
+  if(!read||!ActorEyeMatrixOrigin(matrix,eye.origin)||!ActorEyeHeading(matrix,eye.forward))return 0;
+  eye.tick=o->now;eye.valid=eye.direction=1;eye.lease=*t;
+ }
+ if(!ActorSightCurrent(o))return 0;
+ *out=eye;return 1;
+}
+/* Other live assignments do not turn an unrelated opponent into the
+ * selected enemy, favorite or current movement goal. */
+static int ActorSightRelation(const GscEntityRef*ref,const cod1ActorLease_t*t){
+ int same=ActorSightOwner(ref,t);
+ return same<0&&G_Cod1EntitySameAllocation(ref)?0:same;
+}
 static int ActorSpawnSight(const C1VisibilityPlan*p,const cod1ActorLease_t*t,char*error,size_t cap,
  const C1MapPerception*update){
  const cod1ActorLease_t*l=&p->observer;
@@ -194,7 +282,10 @@ static int ActorSpawnSight(const C1VisibilityPlan*p,const cod1ActorLease_t*t,cha
  cod1ActorRecord_t*a;
  const cod1ActorAllocatorDefaults_t*d;
  const playerState_t*ps;
- C1ActorEyeCache eye;
+ C1ActorEyeCache eye,other={0};
+ C1ActorPoseRead prior;
+ GscEntityRef targetRef=t->entity;
+ const int isPeer=t->kind==COD1_ACTOR_LEASE_ACTOR;
  c1per14Observation_t sample={0};
  cod1DirectFogVisibility_t fog={0},after;
  float end[3],matrix[16];
@@ -204,16 +295,17 @@ static int ActorSpawnSight(const C1VisibilityPlan*p,const cod1ActorLease_t*t,cha
  const char*why="ownership";
  if(cod1Sight){ActorSightCancel();return 0;}
  if(!ActorLeaseValid(l)||l->kind!=COD1_ACTOR_LEASE_ACTOR||!ActorLeaseValid(t)||
-    t->kind!=COD1_ACTOR_LEASE_PLAYER||t->entity.slot||!level.clients||level.maxclients<1||
-    g_entities[t->entity.slot].client!=level.clients||p->frame!=level.framenum||p->now!=level.time||
+    (isPeer?(t->actorIndex==i||t->sentientIndex==l->sentientIndex||g_entities[t->entity.slot].client):
+     (t->kind!=COD1_ACTOR_LEASE_PLAYER||t->entity.slot||!level.clients||level.maxclients<1||
+      g_entities[t->entity.slot].client!=level.clients))||p->frame!=level.framenum||p->now!=level.time||
     (update?(!ActorMapPerceptionSame(update)||memcmp(l,ActorMapSenseLease(update),sizeof(*l))):
      (memcmp(l,&cod1SpawnControllerScope.lease,sizeof(*l))||!cod1SpawnControllerScope.active))){
-  EntityError(error,cap,update?"map native6A2B0 requires held UPDATE and an actual player pair":
-   "spawn native6A2B0 requires returned map INIT and an actual player pair");return 0;
+  EntityError(error,cap,update?"map native6A2B0 requires held UPDATE and a current observer/target pair":
+   "spawn native6A2B0 requires returned map INIT and a current observer/target pair");return 0;
  }
  a=cod1Actors+i;
  if(!ActorVisibilityBinding(a,t)||a->nativeVisibilityQueriesF0!=p->queries)return 0;
- o=calloc(1,sizeof(*o));if(!o)return 0;
+ o=calloc(1,sizeof(*o)+(isPeer?sizeof(C1SightPeer):0));if(!o)return 0;
  if(!update)o->scope=cod1SpawnControllerScope;
  o->update=update;o->observer=*l;o->target=*t;o->bank=cod1GenericMapOwner;
  o->now=p->now;o->frame=p->frame;o->generation=cod1MapTrees.generation;o->peer=cod1GenericMapPeer;
@@ -222,16 +314,33 @@ static int ActorSpawnSight(const C1VisibilityPlan*p,const cod1ActorLease_t*t,cha
  o->identity=cod1ActorXAnim[i].identity;o->tree=cod1ActorXAnim[i].tree;
  o->clock=cod1FaceFrames[i];o->graph=cod1GenericActors[i];o->actor=*a;
  o->from=cod1Sentients[l->sentientIndex];o->to=cod1Sentients[j];
- o->body=g_entities[ref.slot];o->player=g_entities[t->entity.slot];o->ps=level.clients->ps;
+ o->body=g_entities[ref.slot];o->targetBody=g_entities[t->entity.slot];
  o->cache=cod1ActorEyes[i];o->ref=&ref;cod1Sight=o;
+ if(isPeer){
+  unsigned k=t->actorIndex;
+  C1SightPeer*peer=o->pair=(C1SightPeer*)(o+1);
+  why="target clock";
+  peer->ref=&targetRef;peer->identity=cod1ActorXAnim[k].identity;
+  peer->graph=cod1GenericActors[k];peer->tree=cod1ActorXAnim[k].tree;
+  peer->clock=cod1FaceFrames[k];peer->actor=cod1Actors[k];peer->cache=cod1ActorEyes[k];
+  if(peer->clock.tick<o->now){
+   if(!ActorPoseReadBegin(&targetRef,o->now,&prior))goto done;
+   peer->prior=&prior;
+  }
+ }else o->ps=level.clients->ps;
  if(!ActorSightCurrent(o)||!ActorSightProjection(o))goto done;
  why="target";
  d=&o->actor.defaults.allocation;ps=&o->ps;
- enemy=ActorSightOwner(&o->from.enemy,t);favorite=ActorSightOwner(&o->actor.favoriteEnemy10f8,t);
- goal=ActorSightOwner(&o->from.rawGoal.entityGoal,t);
- if(!o->from.enemyKnown||enemy<0||favorite<0||goal<0||!isfinite(d->visibilitythreshold)||
-    (ps->leanf&&!BG_Cod1LeanActive(ps))||
-    !ActorSightPlayer(o->player.r.currentOrigin,BG_Cod1LeanEyeHeight(ps),ps->viewangles[YAW],ps->leanf,end))goto done;
+ enemy=ActorSightRelation(&o->from.enemy,t);favorite=ActorSightRelation(&o->actor.favoriteEnemy10f8,t);
+ goal=ActorSightRelation(&o->from.rawGoal.entityGoal,t);
+ if(!o->from.enemyKnown||enemy<0||favorite<0||goal<0||!isfinite(d->visibilitythreshold))goto done;
+ if(isPeer){
+  why="target head";
+  if(!isfinite(o->pair->actor.defaults.allocation.visibilitythreshold)||
+     !ActorSightPeerEye(o,&other))goto done;
+  memcpy(end,other.origin,12);
+ }else if((ps->leanf&&!BG_Cod1LeanActive(ps))||
+    !ActorSightPlayer(o->targetBody.r.currentOrigin,BG_Cod1LeanEyeHeight(ps),ps->viewangles[YAW],ps->leanf,end))goto done;
  why="head";
  eye=o->cache;
  if(!eye.valid||!eye.direction||eye.tick!=o->now||memcmp(&eye.lease,l,sizeof(*l))){
@@ -252,12 +361,22 @@ static int ActorSpawnSight(const C1VisibilityPlan*p,const cod1ActorLease_t*t,cha
  if(d->maxsightdistsqrd&&(!G_Cod1DirectFogVisibility(&after)||memcmp(&fog,&after,sizeof(fog))))goto done;
  if(!ActorSightCurrent(o)||!ActorSightProjection(o))goto done;
  sample.time=(uint32_t)p->now;sample.sentient54=o->to.observation54;sample.sentient58=o->to.observation58;
- memcpy(sample.observerOrigin,o->body.r.currentOrigin,12);memcpy(sample.targetOrigin,o->player.r.currentOrigin,12);
+ memcpy(sample.observerOrigin,o->body.r.currentOrigin,12);memcpy(sample.targetOrigin,o->targetBody.r.currentOrigin,12);
  /* Commit the cache and the entire row together, after the last callback. */
  cod1ActorEyes[i]=eye;
  ActorSightStore(a->observations.row+j,&sample,d->visibilitythreshold,required?&hit:NULL,
    goal?&a->rawGoalCell07e4:NULL,a->goalObservationTail);
  a->observationTargets[j].owner=t->entity;a->observationTargets[j].serial=t->serial;
+ if(isPeer){
+  cod1ActorRecord_t*target=cod1Actors+t->actorIndex;
+  const unsigned index=l->sentientIndex;
+  cod1ActorEyes[t->actorIndex]=other;
+  if(ActorSightReciprocal(target->observations.row+index,&sample,o->from.observation54,
+     o->from.observation58,o->pair->actor.defaults.allocation.visibilitythreshold,required?&hit:NULL)){
+   target->observationTargets[index].owner=l->entity;
+   target->observationTargets[index].serial=l->serial;
+  }
+ }
  if(update)ActorMapSightMirror(update,a,j,goal);
  ok=1;
 done:

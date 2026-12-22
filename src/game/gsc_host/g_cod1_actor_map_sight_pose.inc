@@ -40,7 +40,9 @@ static int ActorMapLocalProjection(C1FActorTagCall*c){
  C1XAnimDiscard(&check.tx);if(check.items!=check.local)free(check.items);
  return ok;
 }
-static int ActorMapSightUpdate(void){return cod1Sight&&cod1Sight->update!=NULL;}
+static int ActorMapSightUpdate(void){
+ return cod1Sight&&(cod1Sight->update||(cod1Sight->pair&&cod1Sight->pair->reading));
+}
 static int ActorMapSightPose(C1FActorTagCall*c,C1FActorTagResource*r,
  c1ab14Accumulator_t*out,unsigned*bones){
  c1ast14Node_t nodes[C1AST14_NODES];
