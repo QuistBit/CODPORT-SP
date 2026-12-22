@@ -11,7 +11,8 @@ CHECK = r"""
 #include <stdio.h>
 #include <limits.h>
 #include "bg_cod1_actor_cover14.h"
-static struct {int time,spawning,restarted;} level;
+typedef struct {struct {int connected;}pers;} gclient_t;
+static struct {int time,spawning,restarted,framenum;gclient_t *clients;} level;
 #include "g_cod1_node_visibility.h"
 #include "bg_cod1_path_navigation.h"
 typedef struct {unsigned count;unsigned char*records;C1NTree*tree;C1NVisibility*visibility;} C1DPGraphCandidate;
@@ -46,6 +47,87 @@ static int sight(void*ctx,const float*a,const float*mins,const float*maxs,const 
  }
  *blocked=*(int*)ctx==6;
  return 1;
+}
+enum {COD1_ACTOR_LEASE_ACTOR=1,COD1_ACTOR_LEASE_PLAYER=2,
+      C1THREAT_INIT=2,COD1_ACTOR_CAPACITY=2,MAX_CLIENTS=1,CON_CONNECTED=2};
+typedef struct {unsigned slot,generation;} Ref;
+typedef struct {Ref entity;unsigned sentientIndex,actorIndex,kind;} cod1ActorLease_t;
+typedef struct {
+ struct {int team;}defaults;
+ int enemyKnown;
+ Ref owner,enemy;
+ uint64_t nearestGraphReceipt;
+ unsigned observation54,observation58,observation59;
+} cod1SentientRecord_t;
+typedef struct {int nativeDataInitialized,pathPlanning;} Person;
+typedef struct {gclient_t*client;struct {float currentOrigin[3];}r;} gentity_t;
+typedef struct {cod1SentientRecord_t sentient;} Path;
+typedef struct {Path *path;cod1ActorLease_t owner;} C1MapPerception;
+static cod1SentientRecord_t cod1Sentients[2];
+static Person cod1Actors[2];
+static gentity_t g_entities[2];
+static int cod1EntityReady=1,cod1Sight,actorEnemyPair,traceMutation,sampleCount;
+static struct {cod1ActorLease_t lease;int active,cancelled;} cod1SpawnControllerScope;
+static int ActorRefEqual(const Ref*a,const Ref*b){return a->slot==b->slot&&a->generation==b->generation;}
+static int ActorLeaseValid(const cod1ActorLease_t*l){
+ return l->sentientIndex<2&&ActorRefEqual(&cod1Sentients[l->sentientIndex].owner,&l->entity);
+}
+static int ActorVisibilityBinding(const Person*a,const cod1ActorLease_t*l){
+ return a==cod1Actors&&l->sentientIndex==1;
+}
+static int ActorMapPerceptionSame(const C1MapPerception*p){
+ return !p->path||!memcmp(&p->path->sentient,cod1Sentients,sizeof(p->path->sentient));
+}
+static int ActorMapPerceptionCurrent(const C1MapPerception*p){return ActorMapPerceptionSame(p);}
+static const cod1ActorLease_t*ActorMapSenseLease(const C1MapPerception*p){return &p->owner;}
+static int ActorThreatMapOwner(const cod1ActorLease_t*l){return C1THREAT_INIT;}
+static int ActorRouteSight(void*ignored,const float*a,const float*mins,const float*maxs,const float*b,
+ unsigned pass,unsigned pass2,unsigned mask,int*blocked){
+ int mode=0;
+ ++sampleCount;
+ switch(traceMutation){
+ case 1:++cod1Sentients[0].owner.generation;break;
+ case 2:++cod1Sentients[1].owner.generation;break;
+ case 3:++g_entities[1].r.currentOrigin[1];break;
+ case 4:++level.framenum;break;
+ case 5:++cod1Sentients[0].enemy.generation;break;
+ case 6:cod1Actors[1].pathPlanning=1;break;
+ case 7:cod1SpawnControllerScope.cancelled=1;break;
+ case 8:++cod1Sentients[1].observation54;break;
+ case 9:return 0;
+ }
+ return sight(&mode,a,mins,maxs,b,pass,pass2,mask,blocked);
+}
+@ENDPOINT@
+@THREAT@
+static void publication(void){
+ cod1ActorLease_t l={{0,3},0,0,COD1_ACTOR_LEASE_ACTOR},target={{1,4},1,1,COD1_ACTOR_LEASE_ACTOR};
+ Path path;
+ C1MapPerception read={&path,l};
+ int visible;
+ for(traceMutation=0;traceMutation<10;traceMutation++){
+  cod1SentientRecord_t*s=cod1Sentients;
+  memset(s,0,sizeof(cod1Sentients));memset(g_entities,0,sizeof(g_entities));
+  s[0].owner=l.entity;s[1].owner=s[0].enemy=target.entity;
+  s[0].enemyKnown=1;s[0].defaults.team=2;s[1].defaults.team=1;
+  cod1Actors[0].nativeDataInitialized=cod1Actors[1].nativeDataInitialized=1;
+  cod1Actors[1].pathPlanning=0;
+  cod1SpawnControllerScope.lease=l;cod1SpawnControllerScope.active=1;cod1SpawnControllerScope.cancelled=0;
+  g_entities[0].r.currentOrigin[0]=9999;g_entities[1].r.currentOrigin[0]=56;
+  sampleCount=0;visible=33;path.sentient=*s;
+  if(traceMutation){
+   assert(!ActorMapThreatNodeSight(traceMutation==7?NULL:&read,&l,&target,&visible));
+   assert(visible==33&&!s[0].observation58&&!s[1].observation58&&!path.sentient.observation58);
+  }else{
+   assert(ActorMapThreatNodeSight(&read,&l,&target,&visible)&&!visible);
+   assert(ActorMapPerceptionSame(&read)&&s[0].nearestGraphReceipt==42&&s[1].nearestGraphReceipt==42);
+   assert(!s[0].observation54&&s[0].observation59&&s[0].observation58);
+   assert(s[1].observation54&&s[1].observation58&&!s[1].observation59);
+   assert(ActorMapThreatNodeSight(&read,&l,&target,&visible)&&!visible);
+  }
+  assert(sampleCount==1&&!cod1GraphBusy);
+ }
+ puts("PASS pair cache publication, path mirror, reuse, and nine interrupted trace cases");
 }
 static void neighborhood(C1DPGraphCandidate*g,const C1AC14Node*n){
  C1PSNode nodes[6]={0};
@@ -108,6 +190,7 @@ static void neighborhood(C1DPGraphCandidate*g,const C1AC14Node*n){
   assert(retired==saved+1);
   mode=0;
   assert(!G_Cod1NodeInterest(42,1,level.time,pair,sight,&mode,NULL,NULL).receipt);
+  publication();
   puts("PASS threat pair, direct split, two lookups on first miss, retained slot and stale graph rejection");
 #undef MEMORY
  }
@@ -281,7 +364,13 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--asan", action="store_true")
     args = parser.parse_args()
-    code = CHECK
+    host = ROOT / "src/game/gsc_host"
+    route = (host / "g_cod1_actor_route.inc").read_text(encoding="utf-8")
+    pose = (host / "g_cod1_actor_map_perception.inc").read_text(encoding="utf-8")
+    a = route.index("static int ActorEnemyEndpoint(const cod1ActorLease_t*l,C1SentientPosition*point){")
+    b = pose.index("typedef struct {\n const C1MapPerception*update;")
+    code = CHECK.replace("@ENDPOINT@", route[a:route.index("\n}", a) + 2])
+    code = code.replace("@THREAT@", pose[b:pose.index("static int ActorMapThreatSelect(", b)])
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)
         (path / "cover_graph.c").write_text(code, encoding="utf-8")
