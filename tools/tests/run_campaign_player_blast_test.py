@@ -163,7 +163,7 @@ def main():
     args = parser.parse_args()
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
     src = (ROOT / "src/game/g_combat.c").read_text(encoding="utf-8")
-    blast = (ROOT / "src/game/g_cod1_script_blast.inc").read_text(encoding="utf-8")
+    blast = (ROOT / "tools/source-revisions/campaign/src/game/g_cod1_script_blast.inc").read_text(encoding="utf-8")
     pieces = [blast[blast.index("#define COD1_SCRIPT_RADIUS_LOS_MASK"):blast.index("/* A real local player")],
               blast[blast.index("static int Cod1ScriptBlastCurrent("):blast.index("int G_Cod1ScriptRadiusDamage(")]]
     marker = '#include "g_cod1_script_blast.inc"'

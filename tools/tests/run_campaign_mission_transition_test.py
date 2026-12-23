@@ -190,7 +190,7 @@ int main(void){
 
 
 def source():
-    host = ROOT / "src/game/gsc_host"
+    host = CAMPAIGN / "src/game/gsc_host"
     mission = (host / "g_cod1_mission_host.inc").read_text(encoding="utf-8")
     mission = mission[:mission.index("static int GscTestMissionFailed(")]
     mission = mission.replace('"../bg_cod1_mission_transition.h"', '"bg_cod1_mission_transition.h"')

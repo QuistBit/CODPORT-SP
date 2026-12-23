@@ -1,6 +1,6 @@
 /* R113 separately selected script blast. The copied context is a lease on the
  * current diagnostic session and entity map, not an original context global.
- * The map Runtime supplies a per-call copy of the script player filter. */
+ * This subset has no ignore-player immunity and refuses actor/model LOS. */
 typedef struct {
     uint64_t id, epoch;
 } GscTestBlastContext;
@@ -30,13 +30,13 @@ static int GscTestBlastRadius(void *user,uint64_t id,int logicalMs,
     }
     copy=*event; /* All parameters are private before any cvar/trace service. */
     context.id=id;context.epoch=G_Cod1EntityMapEpoch();
-    if (logicalMs<0 || copy.kind!=GSC_BLAST_RADIUS || (copy.ignore_player!=0&&copy.ignore_player!=1) ||
+    if (logicalMs<0 || copy.kind!=GSC_BLAST_RADIUS ||
         !GscTestBlastCurrent(&context)) {
         GscTestError(error,capacity,"script blast invalid or map/session changed");return 0;
     }
     if (!GscTestBlastEventsBegin(id,context.epoch,logicalMs,error,capacity)) return 0;
     accepted=G_Cod1ScriptRadiusDamage(copy.origin,copy.radius,copy.inner_damage,
-        copy.outer_damage,copy.ignore_player,GscTestBlastCurrent,&context,error,capacity);
+        copy.outer_damage,GscTestBlastCurrent,&context,error,capacity);
     ended=GscTestBlastEventsEnd(endError,sizeof(endError));
     if (!ended && (accepted || gscTestBlastEvents.failed)) GscTestError(error,capacity,endError);
     return accepted && ended;

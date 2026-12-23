@@ -22,6 +22,11 @@ static int ActorGoalLease(const GscEntityRef *ref,cod1ActorLease_t *lease) {
     return ActorLeaseValid(lease)&&a->alive&&a->nativeDataInitialized&&!a->initialized&&
         !a->spatial.busy&&!a->dobj.busy&&!a->modelBusy&&!a->modelMethodBusy;
 }
+/* The base host only publishes living actors. The campaign host also
+ * owns the lifetime of an actor's death animation. */
+static int ActorClockLease(const GscEntityRef *ref,cod1ActorLease_t *lease) {
+    return ActorGoalLease(ref,lease);
+}
 #include "../g_cod1_actor_postinit_target.h"
 /* Read the supported empty-path, unclaimed, no-enemy branch of 739A0.
  * A goal command can replace a moving actor's previous scripted assignment. */

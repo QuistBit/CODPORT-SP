@@ -37,7 +37,7 @@ static int GscTestRandomIntDraw(void *user,uint64_t id,int now,
     if(!GscTestRandomIntSame(session,id,epoch,now,hostTime) ||
        !GscTestModuleReadCurrent() ||
        !GscTestRandomIntSame(session,id,epoch,now,hostTime) ||
-       !randomint_same_intent(&before,query) ||
+       query->operation_id!=before.operation_id || query->bound!=before.bound ||
        query->draw15!=before.draw15)goto refuse;
     /* No external callback follows the final owner check. Actual GAME state
      * commits once here; any later wrapper failure must retain that commit. */

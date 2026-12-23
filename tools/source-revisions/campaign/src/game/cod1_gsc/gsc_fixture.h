@@ -1,5 +1,6 @@
 #ifndef GSC_FIXTURE_H
 #define GSC_FIXTURE_H
+#define GSC_READ_ONLY_SPAWNER 1
 
 #include <stddef.h>
 #include <stdint.h>

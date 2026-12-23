@@ -4,7 +4,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-from run_campaign_vehicle_event_test import ROOT, stage
+from run_campaign_vehicle_event_test import ROOT, CAMPAIGN, stage
 
 CHECK = r"""
 #include <assert.h>
@@ -177,7 +177,7 @@ def main():
         flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
         subprocess.run(["cl", "/nologo", "/W3", "/std:c11", "/MT", "/Gy", "/Gw", *flags,
                         "/D_CRT_SECURE_NO_WARNINGS", "/Isrc/game", "/Isrc/game/cod1_gsc",
-                        "/I", ROOT / "src/game", "numbers.c", "src/game/cod1_gsc/gsc_native_imports.c",
+                        "/I", CAMPAIGN / "src/game", "/I", ROOT / "src/game", "numbers.c", "src/game/cod1_gsc/gsc_native_imports.c",
                         "src/game/cod1_gsc/gsc_session.c", "/link", "/opt:ref", "/incremental:no"],
                        cwd=path, check=True)
         subprocess.run([path / "numbers.exe"], cwd=path, check=True)

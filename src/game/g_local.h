@@ -894,7 +894,7 @@ qboolean G_Cod1RadiusDamage( vec3_t origin, gentity_t *attacker, float innerDama
 /* R113 selected script blast only; current is a copied caller/session lease.
  * Unsupported actor/model LOS refuses before damage; generic paths unchanged. */
 int G_Cod1ScriptRadiusDamage(const float origin[3], float radius, float innerDamage,
-    float outerDamage, int ignorePlayer, int (*current)(void *), void *user, char *error, size_t capacity);
+    float outerDamage, int (*current)(void *), void *user, char *error, size_t capacity);
 int G_Cod1ScriptBlastNonActor(const gentity_t *entity);
 #endif
 void body_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int damage, int meansOfDeath );

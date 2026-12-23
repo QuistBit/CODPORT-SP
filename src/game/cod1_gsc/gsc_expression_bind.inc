@@ -42,7 +42,7 @@ static ExpressionBinding resolve_expression_binding(const GscProgram *g,const Ex
     if(r.kind==GSC_EXPR_TARGET_NONE&&move_delta_descriptor(g,name)){r.kind=R243_EXPR_TARGET_MOVE_DELTA;r.target=1;r.arity=-1;r.issues=move_delta_static_issues(g,e->args,argc);}
     if(r.kind==GSC_EXPR_TARGET_NONE&&start_origin_descriptor(g,name)) {
         r.kind=GSC_EXPR_TARGET_START_ORIGIN_NATIVE;r.target=start_origin_descriptor(g,name);r.arity=g->map_start_pose_selected?-1:3;
-        r.issues=start_origin_static_issues(g,r.target,e->args,argc);
+        r.issues=start_origin_static_issues(g,e->args,argc);
     }
     if(r.kind==GSC_EXPR_TARGET_NONE&&ai_array_descriptor(g,name)) {
         r.kind=GSC_EXPR_TARGET_AI_ARRAY_NATIVE;r.target=1;r.arity=-1;r.issues=ai_array_static_issues(g,e->args,argc);
@@ -125,12 +125,9 @@ static ExpressionBinding resolve_expression_binding(const GscProgram *g,const Ex
         r.kind=GSC_EXPR_TARGET_RANDOMFLOAT_NATIVE;r.target=GSC_RANDOMFLOAT_DRAW;
         r.arity=-1;r.issues=0;
     }
-    if(r.kind==GSC_EXPR_TARGET_NONE) {
-        int selected=randomint_descriptor(g,name,e->args,argc);
-        if(selected>=0){
-            r.kind=GSC_EXPR_TARGET_RANDOMINT_NATIVE;r.target=selected;
-            r.arity=-1;r.issues=0;
-        }
+    if(r.kind==GSC_EXPR_TARGET_NONE&&randomint_descriptor(g,name,e->args,argc)>=0) {
+        r.kind=GSC_EXPR_TARGET_RANDOMINT_NATIVE;r.target=GSC_RANDOMINT_DRAW;
+        r.arity=-1;r.issues=0;
     }
     if(r.kind==GSC_EXPR_TARGET_NONE&&spawner_array_descriptor(g,name)>=0) {
         r.kind=GSC_EXPR_TARGET_SPAWNER_ARRAY_NATIVE;r.target=spawner_array_descriptor(g,name);
@@ -143,10 +140,6 @@ static ExpressionBinding resolve_expression_binding(const GscProgram *g,const Ex
     if(r.kind==GSC_EXPR_TARGET_NONE&&bullet_trace_descriptor(g,name)){r.kind=GSC_EXPR_TARGET_BULLET_TRACE_NATIVE;r.target=1;r.arity=-1;r.issues=bullet_trace_issues(g,e->args,argc);}
     if(r.kind==GSC_EXPR_TARGET_NONE&&vehicle_spawn_descriptor(g,name)){r.kind=GSC_EXPR_TARGET_VEHICLE_SPAWN_NATIVE;r.target=1;r.arity=-1;r.issues=vehicle_spawn_issues(g,e->args,argc);}
     if(r.kind==GSC_EXPR_TARGET_NONE&&turret_precache_descriptor(g,name)){r.kind=GSC_EXPR_TARGET_TURRET_PRECACHE_NATIVE;r.target=1;r.arity=-1;r.issues=turret_precache_issues(g,e->args,argc);}
-    if(r.kind==GSC_EXPR_TARGET_NONE&&vehicle_precache_descriptor(g,name)){
-        r.kind=GSC_EXPR_TARGET_VEHICLE_PRECACHE_NATIVE;r.target=1;r.arity=-1;
-        r.issues=vehicle_precache_issues(g,e->args,argc);
-    }
     if(r.kind==GSC_EXPR_TARGET_NONE&&turret_spawn_descriptor(g,name)){r.kind=GSC_EXPR_TARGET_TURRET_SPAWN_NATIVE;r.target=1;r.arity=-1;r.issues=turret_spawn_issues(g,e->args,argc);}
     if(r.kind==GSC_EXPR_TARGET_NONE&&model_part_descriptor(g,name)){r.kind=GSC_EXPR_TARGET_MODEL_PART_NATIVE;r.target=1;r.arity=-1;r.issues=argc>=0&&argc<=MAX_PARAMS?0u:GSC_LINK_ISSUE_BUILTIN_ARITY;}
     if(r.kind==GSC_EXPR_TARGET_NONE&&weapon_classname_descriptor(g,name)){r.kind=GSC_EXPR_TARGET_WEAPON_CLASSNAME_NATIVE;r.target=1;r.arity=-1;r.issues=argc>=0&&argc<=MAX_PARAMS?0u:GSC_LINK_ISSUE_BUILTIN_ARITY;}

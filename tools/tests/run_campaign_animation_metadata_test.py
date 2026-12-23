@@ -59,8 +59,8 @@ static void trap_FS_FCloseFile(int f){assert(f==inuse);closed++;inuse=0;}
 #define Com_sprintf snprintf
 #define COD1_GSC_VFS_CALLOC(n,size) (allocs++,calloc(n,size))
 #define COD1_GSC_VFS_FREE(p) (allocs--,free(p))
-#include "src/game/gsc_host/g_cod1_map_animation_length.inc"
-#include "src/game/gsc_host/g_cod1_map_start_pose.inc"
+#include "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_map_animation_length.inc"
+#include "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_map_start_pose.inc"
 static GscStartOriginRequest q;
 static int current(void*x){
     if(++calls!=when)return 1;

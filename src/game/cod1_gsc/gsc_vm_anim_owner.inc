@@ -13,11 +13,6 @@ static int anim_data_function_selected(const GscProgram*g,int f,const unsigned c
 }
 static int anim_data_tree_literal_needed(const GscProgram*g,int index,const unsigned char*mask){
  const StringLiteral*s=g->strings+index;int f,n,k,latest;
- if(g->linked_map_declarations&&string_literal_decoded(g,s)){
-  unsigned i;
-  for(i=0;i<g->missing_map_trees.count;i++)
-   if(callable_name_equal(g,g->missing_map_trees.names[i],s->decoded))return 0;
- }
  if(!g->function_admission_selected)return 1;
  for(f=0;f<g->func_count;f++)if(anim_data_function_selected(g,f,mask))
   for(n=g->funcs[f].expr_start;n<g->funcs[f].expr_end;n++){

@@ -31,12 +31,14 @@ static int ActorThreadResolve(void*user,const GscEntityRef*input,
  /* No host callback, mutation, aitype replay or search through VM tasks. */
  *out=certificate;return 1;
 }
+#ifdef GSC_READ_ONLY_SPAWNER
 /* Only for the native campaign scan. Revalidate this intake on each
  * VM entry. It can survive a spawn that consumes the remaining count.
  * A promoted Actor, a recycled slot or another intake cannot inherit it. */
 void G_Cod1BindReadOnlySpawner(GscReadOnlyContext *context){
  if(context)context->spawner_current=SpawnerThreadCurrent;
 }
+#endif
 void G_Cod1BindReadOnlyActor(GscReadOnlyContext *context){
  if(context)context->actor_current=ActorInheritedCertificate;
 }

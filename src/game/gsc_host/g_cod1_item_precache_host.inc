@@ -147,21 +147,13 @@ refuse:
 }
 typedef struct {
     GscTestItemScene lease;
-    int logical_ms,server_time,count,preparing;
+    int logical_ms,server_time,count;
     uint64_t operation_id;
     cod1ItemDescriptor_t descriptors[COD1_ITEM_COUNT];
 } GscTestItemTransaction;
-static int GscTestItemPrepared(const GscTestItemScene *lease){
-    GscSessionTiming t;
-    return lease->mode==43&&gscTestItemInitialization&&GscTestItemIdentity(lease)&&
-        gsc_session_timing(lease->session,&t)&&!t.busy&&!t.has_error&&
-        t.session_id==lease->id&&t.state==GSC_SESSION_PREPARED;
-}
 static int GscTestItemTransactionCurrent(const GscTestItemTransaction *transaction) {
     cod1ItemDescriptor_t current;int i;
-    if(!transaction || (transaction->preparing&&!GscTestItemPrepared(&transaction->lease)) ||
-       !GscTestItemMarker(&transaction->lease,transaction->logical_ms,!transaction->preparing) ||
-       (transaction->preparing&&!GscTestItemPrepared(&transaction->lease)) ||
+    if(!transaction || !GscTestItemMarker(&transaction->lease,transaction->logical_ms,1) ||
        level.time!=transaction->server_time || gscTestItem.operation_id!=transaction->operation_id)return 0;
     for(i=0;i<transaction->count;++i) {
         if(!CI_Descriptor(transaction->descriptors[i].index,&current) ||
@@ -193,18 +185,18 @@ static int GscTestItemModel(const GscTestItemTransaction *transaction,const char
     memset(registered,0,sizeof(registered));trap_GetConfigstring(CS_MODELS+slot,registered,sizeof(registered));
     return GscTestItemTransactionCurrent(transaction) && memchr(registered,0,sizeof(registered)) && !strcmp(registered,name);
 }
-static int GscTestItemPublishPhase(int preparing,uint64_t id,int logical_ms,
+static int GscTestItemPublish(void *user,uint64_t id,int logical_ms,
     const GscPrecacheItemEvent *event,char *error,size_t capacity) {
     GscPrecacheItemEvent copy;GscTestItemTransaction transaction;cod1ItemDescriptor_t descriptor;
     cod1ItemState_t state;unsigned char seen[COD1_ITEM_COUNT];char publication[COD1_ITEM_STATE_CAPACITY];int original,i,j,accepted=0;
+    (void)user;
     if(gscTestItemBusy) {gscTestStopRequested=1;gscTestItem.failed=1;goto refuse;}
     if(!event || !gscTestItemInitialization)goto refuse;
     copy=*event;memset(&transaction,0,sizeof(transaction));transaction.lease=gscTestItem;
-    transaction.logical_ms=logical_ms;transaction.server_time=level.time;transaction.preparing=preparing;
+    transaction.logical_ms=logical_ms;transaction.server_time=level.time;
     if(!memchr(copy.name,0,sizeof(copy.name)) || !copy.operation_id || copy.operation_id==UINT64_MAX ||
        copy.operation_id<=transaction.lease.operation_id || id!=transaction.lease.id ||
-       !(preparing?GscTestItemPrepared(&transaction.lease):GscTestItemTime(&transaction.lease,logical_ms)) ||
-       !CI_Resolve(copy.name,&descriptor))goto refuse;
+       !GscTestItemTime(&transaction.lease,logical_ms) || !CI_Resolve(copy.name,&descriptor))goto refuse;
     original=descriptor.index;memset(seen,0,sizeof(seen));
     for(;;) {
         if(descriptor.index<1 || descriptor.index>=COD1_ITEM_COUNT || seen[descriptor.index])goto refuse;
@@ -241,24 +233,6 @@ end:
     gscTestItemBusy=0;if(accepted)return 1;
 refuse:
     GscTestError(error,capacity,"item unknown/unavailable, phase closed or map/session/provider changed; committed prefixes may remain");return 0;
-}
-static int GscTestItemPublish(void *user,uint64_t id,int logical_ms,
-    const GscPrecacheItemEvent *event,char *error,size_t capacity) {
-    (void)user;
-    return GscTestItemPublishPhase(0,id,logical_ms,event,error,capacity);
-}
-static int GscTestItemCarry(int definition,char *error,size_t cap){
-    const cwDef_t *d=CW_Get(definition);
-    GscPrecacheItemEvent event={0};
-    cod1ItemDescriptor_t descriptor;
-    if(!d||!d->name[0]||!memchr(d->name,0,sizeof(d->name))||strlen(d->name)>=sizeof(event.name)||
-       !GscTestItemPrepared(&gscTestItem)||!CI_Resolve(d->name,&descriptor)||
-       descriptor.index!=definition+1||!descriptor.dynamic||descriptor.type!=1)return 0;
-    if(gscTestItem.complete[descriptor.index])return GscTestItemMarker(&gscTestItem,0,0);
-    event.operation_id=gsc_session_game_item(gscTestSession,gscTestId);
-    if(!event.operation_id)return 0;
-    strcpy(event.name,d->name);
-    return GscTestItemPublishPhase(1,gscTestId,0,&event,error,cap);
 }
 
 /* Map items register during level construction even if no script calls

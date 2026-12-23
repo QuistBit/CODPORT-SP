@@ -154,22 +154,8 @@ static int VehicleQuery(void*u,const GscVehicleNodeQuery*input,GscVehicleNodeRef
  C1VNCall c;GscVehicleNodeQuery q;GscVehicleNodeRef staged[GSC_VEHICLE_NODE_CAPACITY];size_t used=0;unsigned i;int def=1,ok=0;const char*name;(void)u;
  if(!capacity||capacity>GSC_VEHICLE_NODE_CAPACITY)return 0;
  {C1VNBuffer b[]={{input,sizeof(*input)},{out,capacity*sizeof(*out)},{count,sizeof(*count)},{defined,sizeof(*defined)},{error,cap}};if(!VehicleBuffers(b,5))return 0;}
- q=*input;
- if(q.kind==GSC_VEHICLE_QUERY_ALL){
-  if(q.field[0]||q.value[0])return 0;
- }else if((q.kind!=GSC_VEHICLE_QUERY_ONE&&q.kind!=GSC_VEHICLE_QUERY_ARRAY)||
-          !Cod1NodeText(q.value,sizeof(q.value),NULL)||!Cod1NodeText(q.field,sizeof(q.field),NULL))return 0;
+ q=*input;if((q.kind!=GSC_VEHICLE_QUERY_ONE&&q.kind!=GSC_VEHICLE_QUERY_ARRAY)||!Cod1NodeText(q.value,sizeof(q.value),NULL)||!Cod1NodeText(q.field,sizeof(q.field),NULL))return 0;
  if(!VehicleCallBegin(&c,q.now_ms,current,ctx))return 0;
- if(vehicleCount>GSC_VEHICLE_NODE_CAPACITY)goto done;
- if(q.kind==GSC_VEHICLE_QUERY_ALL){
-  /* Class 3 contains both ordinary and rotating records. Return the
-   * original identities, including disconnected nodes and duplicate keys. */
-  if(vehicleCount>capacity){
-   Cod1NodeError(error,cap,"vehicle node catalog exceeds result capacity");goto done;
-  }
-  for(i=0;i<vehicleCount;i++)staged[used++]=(GscVehicleNodeRef){vehicleEpoch,i,1};
-  goto publish;
- }
  if(!Q_stricmp(q.field,"targetname"))name="targetname";else if(!Q_stricmp(q.field,"target"))name="target";
  else if(!Q_stricmp(q.field,"origin")||!Q_stricmp(q.field,"angles")||!Q_stricmp(q.field,"speed")||!Q_stricmp(q.field,"lookahead")){Cod1NodeError(error,cap,"vehicle node query key is not a string field");goto done;}
  else {def=0;goto publish;}

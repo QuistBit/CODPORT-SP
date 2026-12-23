@@ -248,7 +248,7 @@ int main(void){
 
 
 def driver():
-    item = (GAME / "gsc_host/g_cod1_item_precache_host.inc").read_text(encoding="utf-8")
+    item = (LANE / "gsc_host/g_cod1_item_precache_host.inc").read_text(encoding="utf-8")
     a = item.index("typedef struct {")
     b = item.index("static int GscTestItemCurrentClockChecked", a)
     scene = item[a:item.index("\n}", item.index("static int GscTestItemIdentity(", a))+2]
