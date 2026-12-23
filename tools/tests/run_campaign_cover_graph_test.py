@@ -239,6 +239,8 @@ static void reacquire(void){
 static void adjacent(unsigned char*r,short first,short second){
  memcpy(r+0x4c,&first,2);memcpy(r+0x4e,&second,2);
 }
+enum { COD1_ACTOR_TEAM_AXIS=1 };
+@HIT_COVER@
 static void claims(void){
  unsigned char data[7*116]={0},saved[sizeof(data)];
  C1DPGraphCandidate g={7,data,NULL};
@@ -261,7 +263,20 @@ static void claims(void){
  assert(OPEN(1,a,0)&&!OPEN(1,b,0)&&!OPEN(2,b,0)&&!OPEN(1,a,1));
  assert(!G_Cod1CoverUnderFire(42,550,b,1)&&!G_Cod1CoverUnderFire(42,551,a,1));
  assert(!G_Cod1CoverUnderFire(42,550,a,0)&&!G_Cod1CoverUnderFire(42,550,a,2));
- assert(G_Cod1CoverUnderFire(42,550,a,1));
+ {
+  cod1ActorLease_t other={0};
+  cod1Sentients[0].defaults.team=1;
+  for(int state=0;state<=11;state++)for(int team=0;team<=2;team++)for(int slot=0;slot<=1;slot++){
+   int expect=state==1&&team==1&&slot;
+   assert(ActorDamagePenalizesCover(state,team,slot,NULL)==expect);
+   cod1Sentients[0].defaults.team=1;
+   assert(!ActorDamagePenalizesCover(state,team,slot,&other));
+   cod1Sentients[0].defaults.team=2;
+   assert(ActorDamagePenalizesCover(state,team,slot,&other)==expect);
+  }
+  assert(ActorDamagePenalizesCover(1,1,1,NULL)&&G_Cod1CoverUnderFire(42,550,a,1));
+  puts("PASS 216 cover filters including WORLD without a Sentient");
+ }
  assert(cod1Cover.rows[0].penaltyUntil[1]==5550&&!cod1Cover.rows[0].penaltyUntil[2]);
  assert(OPEN(1,a,0)&&!OPEN(1,b,0)&&cod1Cover.rows[0].globalUntil==INT_MAX);
  assert(CHANGE(a,1,n)&&cod1Cover.rows[1].overlaps==1);
@@ -371,6 +386,9 @@ def main():
     b = pose.index("typedef struct {\n const C1MapPerception*update;")
     code = CHECK.replace("@ENDPOINT@", route[a:route.index("\n}", a) + 2])
     code = code.replace("@THREAT@", pose[b:pose.index("static int ActorMapThreatSelect(", b)])
+    finish = (host / "g_cod1_actor_damage_finish.inc").read_text(encoding="utf-8")
+    a = finish.index("static int ActorDamagePenalizesCover(")
+    code = code.replace("@HIT_COVER@", finish[a:finish.index("\n}", a) + 2])
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)
         (path / "cover_graph.c").write_text(code, encoding="utf-8")

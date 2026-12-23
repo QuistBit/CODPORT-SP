@@ -159,7 +159,7 @@ C1AC14Node G_Cod1CoverOwned(uint64_t receipt,int team,int now,uint64_t serial,un
  }
  return n;
 }
-/* GAME 591F0 marks an occupied Axis position after an opposing shot.
+/* GAME 591F0 marks an occupied Axis position after an opposing or WORLD hit.
  * The score loses the bonus only until the deadline. The claim and both
  * availability clocks have separate lifetimes. */
 int G_Cod1CoverUnderFire(uint64_t receipt,int now,uint64_t serial,unsigned slot){

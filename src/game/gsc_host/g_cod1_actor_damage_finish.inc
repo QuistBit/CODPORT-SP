@@ -31,6 +31,13 @@ static int ActorDamageFoe(const cod1ActorLease_t*source,const cod1ActorRecord_t*
     to=cod1Sentients[victim->sentientIndex].defaults.team;
     return (from==1&&to==2)||(from==2&&to==1);
 }
+/* 591F0 treats WORLD as an outside hit too. E0469 measured the same
+ * five-second deadline for a held Axis node without a source Sentient.
+ * Only real Sentients have an observation row to stamp after this. */
+static int ActorDamagePenalizesCover(int active,int team,unsigned claimed,const cod1ActorLease_t *source){
+    return active==1&&team==COD1_ACTOR_TEAM_AXIS&&claimed&&
+        (!source||cod1Sentients[source->sentientIndex].defaults.team!=COD1_ACTOR_TEAM_AXIS);
+}
 static int ActorDamageProjection(cod1ActorRecord_t *a,uint64_t runtime,int killed,
     const cod1ActorLease_t *source,cod1ActorCriticalState_t *after){
     cod1ActorLease_t lease;
@@ -64,11 +71,9 @@ static int ActorDamageProjection(cod1ActorRecord_t *a,uint64_t runtime,int kille
             }
         }
     }else{
-        /* GAME 591F0 penalizes an occupied Axis position only when
-         * the source is on another team. 6D1C0 needs the linked gun. */
-        if(active==1&&s->defaults.team==COD1_ACTOR_TEAM_AXIS&&s->rawGoal.node0040){
+        if(ActorDamagePenalizesCover(active,s->defaults.team,s->rawGoal.node0040,source)){
             C1AC14Node n;
-            if(!source||level.time>INT_MAX-5000||!ActorClaimRead(&lease,level.time,&n))return SD_INVALID;
+            if(level.time>INT_MAX-5000||!ActorClaimRead(&lease,level.time,&n))return SD_INVALID;
         }
         if(!source&&cod1SentientByEntity[ENTITYNUM_WORLD])return SD_INVALID;
         if(source){
@@ -123,12 +128,11 @@ static int ActorDamageFinish(GscEntityRef ref,uint64_t serial,uint64_t runtime,
     if(!ActorDamageRecordFields(&ref,p->hasDirection?p->direction:NULL,p->take,killed,!source,source!=NULL))return 0;
     a->damageLocation230=location+1;
     if(!killed){
+        const cod1SentientRecord_t*s=cod1Sentients+a->sentientIndex;
+        if(ActorDamagePenalizesCover(m->currentStack[m->currentTop],s->defaults.team,s->rawGoal.node0040,source)&&
+           !G_Cod1CoverUnderFire(s->claimGraph,level.time,a->serial,s->rawGoal.node0040))return 0;
         if(source){
             unsigned j=source->sentientIndex;
-            cod1SentientRecord_t*s=cod1Sentients+a->sentientIndex;
-            if(m->currentStack[m->currentTop]==1&&s->defaults.team==COD1_ACTOR_TEAM_AXIS&&
-               cod1Sentients[j].defaults.team!=COD1_ACTOR_TEAM_AXIS&&s->rawGoal.node0040&&
-               !G_Cod1CoverUnderFire(s->claimGraph,level.time,a->serial,s->rawGoal.node0040))return 0;
             /* 4E90C..4E932 stamps only the attacker's +14 row clock. */
             a->observationTargets[j].owner=source->entity;
             a->observationTargets[j].serial=source->serial;
