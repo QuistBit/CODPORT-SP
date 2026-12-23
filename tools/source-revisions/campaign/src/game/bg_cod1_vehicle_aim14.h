@@ -8,7 +8,8 @@
 typedef struct {
     float hull[3],barrel[3],target[3];
     float pitch,yaw;
-    int turning;
+    int turning,occupied,follow;
+    float viewYaw;
 } C1VA14Input;
 typedef struct {
     float wanted[2],pitch,yaw;
@@ -34,7 +35,7 @@ static float C1VA14_Limit(float x,float low,float high){
     return x<low?low:x>high?high:x;
 }
 static int C1VA14_Solve(const C1V14Definition *d,const C1VA14Input *q,C1VA14Result *v){
-    float dir[3],world[3],local[3],hull[3][3],aim[3][3];
+    float dir[3],world[3],local[3],hull[3][3],aim[3][3],body[3];
     float delta[2],pitch,yaw,cut[2];
     unsigned i;
     const float limits[5]={d->turretVertSpanUp,d->turretVertSpanDown,
@@ -52,8 +53,17 @@ static int C1VA14_Solve(const C1V14Definition *d,const C1VA14Input *q,C1VA14Resu
      * before multiplying by transpose(hull). Only row zero feeds pitch
      * and yaw of 10B80. The roll output is never read. */
     C1VG14_VectorAngles(dir,world);
+    /* 3CD70..3CDF9. With a driver the ray supplies pitch only. On
+     * positive upmove even the reference frame follows the view yaw. */
+    if((unsigned)q->occupied>1||(unsigned)q->follow>(unsigned)q->occupied)return 0;
+    memcpy(body,q->hull,sizeof(body));
+    if(q->occupied){
+        if(!isfinite(q->viewYaw)||fabs(q->viewYaw)>360000)return 0;
+        world[1]=q->viewYaw;world[2]=0;
+        if(q->follow)body[1]=q->viewYaw;
+    }
     C1VF14_Basis(world,aim[0],aim[1],aim[2]);
-    C1VF14_Basis(q->hull,hull[0],hull[1],hull[2]);
+    C1VF14_Basis(body,hull[0],hull[1],hull[2]);
     local[0]=(float)((double)aim[0][0]*hull[0][0]+(double)aim[0][1]*hull[0][1]+(double)aim[0][2]*hull[0][2]);
     for(i=1;i<3;i++)
         local[i]=(float)((double)aim[0][1]*hull[i][1]+(double)aim[0][2]*hull[i][2]+(double)aim[0][0]*hull[i][0]);

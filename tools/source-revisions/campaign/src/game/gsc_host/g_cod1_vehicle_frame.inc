@@ -204,16 +204,19 @@ static int GscVehicleFrameNote(GscVehicleMethodLease*l,GscVehicleNotify notify,v
  return GscVehicleMethodCurrent(l)&&notify(context,&owner,name)&&
         GscVehicleRef(&owner,&l->expected.owner)&&GscVehicleMethodCurrent(l);
 }
-static int GscVehicleAimCurrent(GscVehicleMethodLease*l,const float origin[3]){
+#include "g_cod1_vehicle_driver_weapon.inc"
+static int GscVehicleAimCurrent(GscVehicleDriveLease*drive,const float origin[3]){
+ GscVehicleMethodLease*l=drive->frame;
  const GscEntityRef *target=&l->expected.target;
- return GscVehicleMethodCurrent(l)&&(!target->epoch||
+ return GscVehicleDriveCurrent(drive)&&(!target->epoch||
         (target->slot<MAX_GENTITIES&&G_Cod1EntitySameAllocation(target)&&
          !memcmp(g_entities[target->slot].r.currentOrigin,origin,12)));
 }
 /* 3CC70 is after hull publication and trigger contacts, before 3D140.
  * The current barrel matrix is also the start of the later sight query.
  * Do not sample it again after changing the local turret angles. */
-static int GscVehicleAimFrame(GscVehicleMethodLease*l,GscVehicleNotify notify,void*context){
+static int GscVehicleAimFrame(GscVehicleDriveLease*drive,GscVehicleNotify notify,void*context){
+ GscVehicleMethodLease*l=drive->frame;
  GscVehicleRow*r=l->row;
  C1V14Record*v=&r->record;
  C1VA14Input q={0};C1VA14Result result;
@@ -228,13 +231,17 @@ static int GscVehicleAimFrame(GscVehicleMethodLease*l,GscVehicleNotify notify,vo
   return 1;
  }
  if(v->tags[C1VT14_BARREL]<0)return 1;
- if(r->driver.epoch||!GscVehicleMethodCurrent(l))return 0;
+ if(!GscVehicleDriveCurrent(drive))return 0;
+ if(r->driver.epoch){
+  if(r->target.epoch||r->mode!=2)return 0;
+  q.occupied=1;q.follow=r->driverFollow;q.viewYaw=drive->sample.angles[1];
+ }
  if(r->target.epoch){
   if(r->target.slot>=MAX_GENTITIES||!G_Cod1EntitySameAllocation(&r->target))return 0;
   memcpy(origin,g_entities[r->target.slot].r.currentOrigin,12);
   for(i=0;i<3;i++)q.target[i]=(float)((double)origin[i]+v->values190[3+i]);
  }else memcpy(q.target,v->values190,12);
- if(!GscVehicleTagPoint(l,C1VT14_BARREL,q.barrel)||!GscVehicleAimCurrent(l,origin))return 0;
+ if(!GscVehicleTagPoint(l,C1VT14_BARREL,q.barrel)||!GscVehicleAimCurrent(drive,origin))return 0;
  memcpy(q.hull,v->angles,12);
  q.pitch=r->gunAngles[0];q.yaw=r->gunAngles[1];q.turning=v->turretTurning;
  if(!C1VA14_Aim(gscVehicleBank.definitions+v->definition,&q,&result))return 0;
@@ -243,7 +250,7 @@ static int GscVehicleAimFrame(GscVehicleMethodLease*l,GscVehicleNotify notify,vo
  memcpy(g_entities[r->owner.slot].s.cod1TurretAngles,r->gunAngles,12);
  l->expected=*r;
  if(!result.onTarget)return 1;
- if(!GscVehicleFrameNote(l,notify,context,"turret_on_target")||!GscVehicleAimCurrent(l,origin))return 0;
+ if(!GscVehicleFrameNote(l,notify,context,"turret_on_target")||!GscVehicleAimCurrent(drive,origin))return 0;
  if(r->target.epoch){
   cod1SpatialTraceQuery_t trace={0},sent;
   int hit=-2,status;
@@ -254,15 +261,16 @@ static int GscVehicleAimFrame(GscVehicleMethodLease*l,GscVehicleNotify notify,vo
   sent=trace;
   status=trap_Cod1SpatialPointSight(&sent,v->turretSight,&hit);
   if(status!=COD1_SPATIAL_OK||hit< -1||memcmp(&trace,&sent,sizeof(sent))||
-     !GscVehicleAimCurrent(l,origin))return 0;
+     !GscVehicleAimCurrent(drive,origin))return 0;
   v->turretSight=hit;l->expected=*r;
   if(!hit&&(!GscVehicleFrameNote(l,notify,context,"turret_on_vistarget")||
-            !GscVehicleAimCurrent(l,origin)))return 0;
+            !GscVehicleAimCurrent(drive,origin)))return 0;
  }
  return 1;
 }
 static int GscVehicleFrameOne(GscVehicleRow*r,int now,int(*current)(void*),void*context,
  int(*notify)(void*,const GscEntityRef*,const char*),void*notifyContext){
+ GscVehicleDriveLease drive={0};
  GscVehicleMethodRequest request;GscVehicleMethodLease l;C1V14Record next;C1VC14Result result;unsigned i;int ok=0;
  static const char*events[]={"","reached_wait_node","reached_end_node","reached_wait_speed"};
  if(!r->present)return 1;if(!r->committed||r->freeing||r->broken||r->nextThink<=0||now<0||level.time!=now||now>INT_MAX-50||gscVehicleBusy)return 0;
@@ -279,7 +287,9 @@ static int GscVehicleFrameOne(GscVehicleRow*r,int now,int(*current)(void*),void*
  for(i=0;i<result.count;i++)
   if(result.events[i]<1||result.events[i]>3||
      !GscVehicleFrameNote(&l,notify,notifyContext,events[result.events[i]]))goto done;
- if(!GscVehicleAimFrame(&l,notify,notifyContext)||!GscVehicleJoltFrame(&l))goto done;
+ drive.frame=&l;
+ if(!r->firstThink&&r->mode==2&&!GscVehicleDriverWeapon(&drive,notify,notifyContext))goto done;
+ if(!GscVehicleAimFrame(&drive,notify,notifyContext)||!GscVehicleJoltFrame(&l))goto done;
  if(!r->firstThink)for(i=0;i<2;i++)if(r->children[i].epoch){
   gentity_t*child=g_entities+r->children[i].slot;r->childLinked[i]=1;l.expected=*r;
   trap_LinkEntity(child);if(!GscVehicleMethodCurrent(&l))goto done;

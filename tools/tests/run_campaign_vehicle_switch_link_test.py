@@ -22,6 +22,7 @@ typedef struct {
  GscEntityRef children[2];int childLinked[2];
  uint64_t program;
  GscEntityRef owner,target,driver;
+ int driverFollow;
  uint64_t serial;
  int spawnFlags,modelIndex;
  struct {uint64_t topologySerial;}topology;
@@ -398,6 +399,13 @@ def source():
     reads = span(methods, "/* An observation is not", "static const GscVehicleMethodHost gscVehicleMethods=")
     tick = span(frames, "static int GscVehicleJoltFrame(", "static int GscVehicleFrames(")
     tick = tick.replace('../bg_cod1_vehicle_aim14.h', 'bg_cod1_vehicle_aim14.h')
+    tick = tick.replace('#include "g_cod1_vehicle_driver_weapon.inc"', r"""
+typedef struct {GscVehicleMethodLease *frame;struct {float angles[3];} sample;} GscVehicleDriveLease;
+static int GscVehicleDriveCurrent(GscVehicleDriveLease*d){
+ return !d->frame->expected.driver.epoch&&GscVehicleMethodCurrent(d->frame);
+}
+static int GscVehicleDriverWeapon(GscVehicleDriveLease*d,GscVehicleNotify notify,void*c){abort();return 0;}
+""")
     lease = span(methods, "typedef struct {", '#include "../bg_cod1_vehicle_ground14.h"')
     commands = span(methods, "static int GscVehicleSwitch(", "/* An observation is not")
     return "\n".join([common[:common.index("static int fences,expire")],

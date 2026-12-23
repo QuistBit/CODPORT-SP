@@ -1,11 +1,12 @@
 /* Driver command and the trace-33 adapter. Both operate on the staged
  * frame. No player state is published from a collision callback. */
 #include "../bg_cod1_vehicle_move14.h"
+#include "../bg_cod1_lean.h"
 
 typedef struct {
     cod1PlayerLifetime_t life;
     usercmd_t command;
-    float angles[3];
+    float angles[3],origin[3],height,lean;
     int health;
 } GscVehicleDriverSample;
 typedef struct {
@@ -31,7 +32,11 @@ static int GscVehicleDriverSampleRead(const GscVehicleRow *r,GscVehicleDriverSam
     sample->health=p->health;
     sample->command=p->client->pers.cmd;
     memcpy(sample->angles,p->client->ps.viewangles,12);
-    return C1APVec(sample->angles);
+    memcpy(sample->origin,p->r.currentOrigin,12);
+    sample->height=BG_Cod1LeanEyeHeight(&p->client->ps);
+    sample->lean=p->client->ps.leanf;
+    return C1APVec(sample->angles)&&C1APVec(sample->origin)&&isfinite(sample->height)&&
+        isfinite(sample->lean)&&(BG_Cod1LeanActive(&p->client->ps)?fabs(sample->lean)<=1:sample->lean==0);
 }
 static int GscVehicleDriveCurrent(GscVehicleDriveLease *l){
     GscVehicleDriverSample sample={0};
