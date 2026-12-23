@@ -1,4 +1,5 @@
 #include <math.h>
+#include "g_cod1_world_shot.h"
 #include <limits.h>
 /* R222 selected bullet-trigger lane. Original SP trigger_damage 20044050
  * binds an invisible inline brush; native segment producer 20044170 tests
@@ -230,11 +231,16 @@ typedef struct {
     int now,damage;
     qboolean markedOnly;
     int bulletMask;
+    const cod1WorldShot_t *world;
 } cod1DamageSegment_t;
 
 static int Cod1NativeSegmentCurrent(const cod1DamageSegment_t *segment) {
     const gentity_t *missile;
 
+    if (segment->world)
+        return segment->bulletMask && level.time==segment->now &&
+            C1WSPost(segment->world,SH_CHECK,NULL,0) &&
+            segment->world->request->now_ms==segment->now;
     if (segment->bulletMask) {
         const GscEntityRef *player=&segment->source;
         return level.time==segment->now && player->slot==0 && G_Cod1EntitySameAllocation(player) &&
@@ -275,8 +281,9 @@ static int Cod1NativeDamageActivate(const cod1DamageSegment_t *segment,const Gsc
             entity->health=32000;
         return 1;
     }
-    if ((entity->wait>0 && !G_Cod1RngOwnerReady()) ||
-        !(offer ? offer(trigger,&segment->source) : G_Cod1NativeTriggerQueueOffer(trigger,&segment->source)) ||
+    if ((entity->wait>0 && (segment->world ? !segment->world->draw : !G_Cod1RngOwnerReady())) ||
+        !(segment->world ? G_Cod1MapWorldTriggerOffer(segment->world,trigger) :
+          offer ? offer(trigger,&segment->source) : G_Cod1NativeTriggerQueueOffer(trigger,&segment->source)) ||
         (offer&&!segment->bulletMask ? (segment->now!=level.time || !G_Cod1EntitySameAllocation(&segment->source)) :
                  !Cod1NativeSegmentCurrent(segment)))
         return 0;
@@ -288,7 +295,13 @@ static int Cod1NativeDamageActivate(const cod1DamageSegment_t *segment,const Gsc
         uint32_t draw;
         double delay;
 
-        if (!G_Cod1RngDraw15(&draw))
+        /* 43EB0 uses a CRT draw. A scripted shot shares that stream
+         * with its endpoint, including when random is zero. */
+        if (segment->world) {
+            if (segment->world->draw(segment->world->user,&draw)!=1 || draw>32767 ||
+                !Cod1NativeSegmentCurrent(segment) || !Cod1NativeSegmentTrigger(segment,trigger))
+                return 0;
+        } else if (!G_Cod1RngDraw15(&draw))
             return 0;
         delay=(entity->wait+(((double)draw/16384.0)-1.0)*entity->random)*1000.0;
         if (!(delay>=INT_MIN && delay<=INT_MAX))
@@ -317,7 +330,7 @@ int G_Cod1MeleeTriggerActivate(const GscEntityRef *trigger,const GscEntityRef *s
 }
 
 static int Cod1NativeDamageSegment(const GscEntityRef *shot,const GscEntityRef *launcher,
-    const vec3_t start,const vec3_t end,int bulletMask,int damage) {
+    const vec3_t start,const vec3_t end,int bulletMask,int damage,const cod1WorldShot_t *world) {
     int slots[MAX_GENTITIES],count=0,live=0,i,j;
     GscEntityRef receivers[MAX_GENTITIES];
     cod1DamageSegment_t segment={0};
@@ -325,11 +338,19 @@ static int Cod1NativeDamageSegment(const GscEntityRef *shot,const GscEntityRef *
     GscEventValue values[2]={0};
     vec3_t from,to;
 
-    if (!start || !end || !G_Cod1EntitySameAllocation(shot) ||
-        (launcher && (launcher->slot>=ENTITYNUM_WORLD || !G_Cod1EntitySameAllocation(launcher))))
+    if (!start || !end)
         return 0;
-    segment.shot=*shot;
-    segment.source=launcher ? *launcher : *shot;
+    if (world) {
+        if (shot || launcher || (bulletMask!=1 && bulletMask!=2) || damage<=0)
+            return 0;
+        segment.world=world;
+    } else {
+        if (!G_Cod1EntitySameAllocation(shot) ||
+            (launcher && (launcher->slot>=ENTITYNUM_WORLD || !G_Cod1EntitySameAllocation(launcher))))
+            return 0;
+        segment.shot=*shot;
+        segment.source=launcher ? *launcher : *shot;
+    }
     segment.now=level.time;
     segment.bulletMask=bulletMask;
     segment.damage=bulletMask ? damage : g_entities[shot->slot].damage;
@@ -360,10 +381,12 @@ static int Cod1NativeDamageSegment(const GscEntityRef *shot,const GscEntityRef *
         if (Cod1NativeSegmentTrigger(&segment,cod1DamageTriggerRefs+slot))
             receivers[live++]=cod1DamageTriggerRefs[slot];
     }
-    values[0].kind=GSC_EVENT_NUMBER;
-    values[0].number=(float)segment.damage;
-    values[1].kind=GSC_EVENT_ENTITY;
-    values[1].entity=segment.source;
+    if (!world) {
+        values[0].kind=GSC_EVENT_NUMBER;
+        values[0].number=(float)segment.damage;
+        values[1].kind=GSC_EVENT_ENTITY;
+        values[1].entity=segment.source;
+    }
     for (i=0;i<live;++i) {
         const GscEntityRef *trigger=receivers+i;
         gentity_t *entity=g_entities+trigger->slot;
@@ -387,16 +410,23 @@ static int Cod1NativeDamageSegment(const GscEntityRef *shot,const GscEntityRef *
             continue;
         if (contact.fraction==1 && !contact.startsolid && !contact.allsolid)
             continue;
-        if (!G_Cod1GscTestEntityEventWithPayload(entity,"damage",values,2,&awakened) ||
+        if (!(world ? C1WSPost(world,SH_DAMAGE,trigger,segment.damage) :
+              G_Cod1GscTestEntityEventWithPayload(entity,"damage",values,2,&awakened)) ||
             !Cod1NativeSegmentCurrent(&segment))
             return 0;
         if (Cod1NativeSegmentTrigger(&segment,trigger) &&
             entity->s.modelindex==model && VectorCompare(entity->r.currentOrigin,origin) &&
             VectorCompare(entity->r.currentAngles,angles) &&
-            !Cod1NativeDamageActivate(&segment,trigger,bulletMask ? G_Cod1MapPlayerTriggerOffer : NULL))
+            !Cod1NativeDamageActivate(&segment,trigger,bulletMask && !world ? G_Cod1MapPlayerTriggerOffer : NULL))
             return 0;
     }
     return 1;
+}
+
+int G_Cod1WorldShotTriggers(const cod1WorldShot_t *shot,const float *start,const float *end,
+                              int damage,int rifle) {
+    return shot && (rifle==0 || rifle==1) &&
+        Cod1NativeDamageSegment(NULL,NULL,start,end,rifle ? 2 : 1,damage,shot);
 }
 
 /* 48BD0 -> 44170, once per physical segment, before resolving its hit.
@@ -410,16 +440,16 @@ int G_Cod1PlayerDamageTriggers(const GscEntityRef *player,const vec3_t start,con
         G_Cod1BulletDamageTriggers(start,end,g_entities,damage);
         return 1;
     }
-    return damage>0 && Cod1NativeDamageSegment(player,NULL,start,end,rifle ? 2 : 1,damage);
+    return damage>0 && Cod1NativeDamageSegment(player,NULL,start,end,rifle ? 2 : 1,damage,NULL);
 }
 
 int G_Cod1NativeGrenadeSegment(const GscEntityRef *shot,const vec3_t start,const vec3_t end) {
-    return Cod1NativeDamageSegment(shot,NULL,start,end,0,0);
+    return Cod1NativeDamageSegment(shot,NULL,start,end,0,0,NULL);
 }
 
 int G_Cod1NativeGrenadeImpactBrush(const GscEntityRef *shot,const GscEntityRef *launcher,
     const vec3_t published,const vec3_t contact) {
     /* 44170 names the launcher, and its segment can start at the adjusted
      * post-link position and go back to the unadjusted contact of the trace. */
-    return launcher && Cod1NativeDamageSegment(shot,launcher,published,contact,0,0);
+    return launcher && Cod1NativeDamageSegment(shot,launcher,published,contact,0,0,NULL);
 }

@@ -18,6 +18,7 @@ CHECK = r"""
 #include "g_cod1_trigger_queue.h"
 #include "gsc_world_event.h"
 #include "g_cod1_damage_source.h"
+#include "g_cod1_world_shot.h"
 #include "g_cod1_actor_read_phase.h"
 typedef struct GscSession {int busy;} GscSession;
 struct GscRuntime {int map_actor_look_enabled,event_payloads_enabled,endon_enabled,r237_frame_buckets_enabled;};
@@ -53,7 +54,7 @@ typedef struct entity_s {
 } gentity_t;
 typedef int qboolean;
 typedef struct {int threshold,accumulate,threadModel,selected,retire,actor;} cod1NativeDamageTrigger_t;
-typedef struct {GscEntityRef shot,source;float published[3];int now,damage,markedOnly,bulletMask;} cod1DamageSegment_t;
+typedef struct {GscEntityRef shot,source;float published[3];int now,damage,markedOnly,bulletMask;const cod1WorldShot_t *world;} cod1DamageSegment_t;
 static struct {int time,restarted,spawning,previousTime,framenum;}level;
 static GscSession session={1},*gscTestSession=&session;
 static GscRuntime vm;
@@ -423,13 +424,80 @@ static void vehicleChain(void){
  penetration=0;
  puts("PASS ordered player and vehicle damage/death, single terminal contact and stale callbacks");
 }
+static int worldCalls,worldInline,worldDraws,worldFault;
+static const vec3_t wsStart={5,2,-14},wsEnd={-9,3,7};
+static GscShotRequest wsRequest;
+static int worldShotLive(void*user){
+ return user==&session&&session.busy&&gscTestBusy&&gscVehicleBankEpoch==7&&
+        level.time==17050&&worldFault!=1;
+}
+static int worldShotDraw(void*user,uint32_t*draw){
+ assert(worldShotLive(user)&&worldCalls>0&&!draws&&(queued==1||worldInline==1));
+ *draw=8192;worldDraws++;
+ return worldFault!=5;
+}
+static int worldShotGate(uintptr_t token,const GscShotRequest*q,int action,GscEntityRef ref,
+                         int32_t take,GscDamageFence current,void*user){
+ assert(token==8&&q==&wsRequest&&current==worldShotLive&&user==&session);
+ if(!current(user))return 0;
+ if(action==SH_CHECK){assert(!ref.slot&&!ref.epoch&&!ref.generation&&!take);return 1;}
+ assert(!memcmp(&ref,&brush,sizeof(brush)));
+ if(action==SH_DAMAGE){
+  ++worldCalls;assert(take==96);
+  if(worldFault==3)level.time++;
+  return worldFault!=2;
+ }
+ assert(action==SH_TRIGGER&&!take&&queued==C1TQ_CAPACITY&&worldCalls==1&&!worldDraws);
+ ++worldInline;return worldFault!=4;
+}
+static void resetWorld(int bad){
+ reset(0);gscTestBusy=1;worldFault=bad;
+ worldCalls=worldInline=worldDraws=bulletFault=0;
+ memset(&wsRequest,0,sizeof(wsRequest));
+ wsRequest.epoch=7;wsRequest.session=17;wsRequest.now_ms=17050;
+}
+static void testWorldShots(void){
+ cod1WorldShot_t w={&wsRequest,worldShotGate,8,worldShotLive,&session,worldShotDraw};
+ gentity_t*t=g_entities+brush.slot;
+ cod1NativeDamageTrigger_t*a=nativeDamageTriggers+brush.slot;
+ for(int flag=0;flag<512;flag++)for(int rifle=0;rifle<=1;rifle++){
+  resetWorld(0);t->spawnflags=flag;
+  int blocked=(flag&(1<<rifle))!=0;
+  assert(G_Cod1WorldShotTriggers(&w,wsStart,wsEnd,96,rifle)&&worldCalls==1&&queued==!blocked);
+  assert(!worldInline&&worldDraws==!blocked&&t->nextthink==(blocked?0:17425));
+  if(!blocked)assert(gscTriggerQueue.records[0].worldEpoch==7&&!gscTriggerQueue.records[0].source.epoch);
+  assert(G_Cod1WorldShotTriggers(&w,wsStart,wsEnd,96,rifle)&&worldCalls==2&&queued==!blocked&&worldDraws==!blocked);
+ }
+ resetWorld(0);a->threshold=97;
+ assert(G_Cod1WorldShotTriggers(&w,wsStart,wsEnd,96,1)&&worldCalls==1&&!queued&&!worldDraws);
+ resetWorld(0);a->accumulate=41;t->health=31960;
+ assert(G_Cod1WorldShotTriggers(&w,wsStart,wsEnd,96,0)&&worldCalls==1&&!queued&&!worldDraws);
+ resetWorld(0);t->wait=0;
+ assert(G_Cod1WorldShotTriggers(&w,wsStart,wsEnd,96,0)&&queued==1&&!worldDraws&&a->retire&&t->nextthink==17150);
+ resetWorld(0);bulletFault=4;
+ assert(G_Cod1WorldShotTriggers(&w,wsStart,wsEnd,96,0)&&!worldCalls&&!queued&&!worldDraws);
+ resetWorld(0);bulletFault=5;
+ assert(G_Cod1WorldShotTriggers(&w,wsStart,wsEnd,96,0)&&worldCalls&&queued==1&&worldDraws==1);
+ for(int bad=0;bad<=5;bad++){
+  resetWorld(bad);
+  if(!bad||bad==4){assert(C1TQ_Bind(&gscTriggerQueue,7,17));gscTriggerQueue.count=C1TQ_CAPACITY;}
+  assert(G_Cod1WorldShotTriggers(&w,wsStart,wsEnd,96,0)==!bad);
+  if(!bad||bad==4)assert(queued==C1TQ_CAPACITY&&worldInline==1&&worldDraws==!bad);
+  else assert(queued==(bad==5)&&!worldInline&&worldDraws==(bad==5));
+  if(bad)assert(!t->nextthink);
+ }
+ resetWorld(0);gscTestBusy=0;
+ assert(!G_Cod1WorldShotTriggers(&w,wsStart,wsEnd,96,0)&&!worldCalls&&!queued);
+ reset(0);
+ puts("PASS 1024 WORLD bullet filters, damage before activation, repeat, cooldown and inline overflow");
+}
 int main(void){
  vehicleChain();
  actorChain();
  int flag,i,blocked;
  gentity_t*t=g_entities+brush.slot;
  cod1NativeDamageTrigger_t*a=nativeDamageTriggers+brush.slot;
- testShots();
+ testShots();testWorldShots();
  for(flag=0;flag<512;++flag){
   cod1DamageSegment_t segment={0};
   reset(0);t->spawnflags=flag;
@@ -557,7 +625,7 @@ def main():
         ("g_cod1_trigger_damage.inc", [
             "static int Cod1NativeSegmentCurrent", "static int Cod1NativeSegmentTrigger",
             "static int Cod1NativeDamageActivate", "int G_Cod1MeleeTriggerActivate",
-            "static int Cod1NativeDamageSegment", "int G_Cod1PlayerDamageTriggers"]),
+            "static int Cod1NativeDamageSegment", "int G_Cod1WorldShotTriggers", "int G_Cod1PlayerDamageTriggers"]),
         ("gsc_host/g_cod1_trigger_queue_host.inc", []),
         ("gsc_host/g_cod1_gsc_test.c", ["static int GscTestChainContact"]),
         ("gsc_host/g_cod1_native_thread_frame.inc", ["int G_Cod1GscActorReadPhase", "int G_Cod1GscMapTriggerPhase"]),
@@ -567,6 +635,7 @@ def main():
         source = (root / path).read_text(encoding="utf-8")
         if not names:
             source = source.replace('#include "../cod1_gsc/gsc_world_event.h"', '')
+            source = source.replace('#include "../g_cod1_world_shot.h"', '')
             pieces.append(source[:source.index("static int GscTestTriggerQueueOffer(")] +
                           source[source.index("static int GscMapTriggerFrame("):])
         for name in names:

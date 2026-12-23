@@ -1,4 +1,5 @@
 #include "../cod1_gsc/gsc_world_event.h"
+#include "../g_cod1_world_shot.h"
 /* The ordinary campaign queue also accepts script shots from worldspawn.
  * Legacy native-thread producers keep their entity-only protocol. */
 static int GscTestTriggerQueueSelected(void){
@@ -135,6 +136,25 @@ static int GscMapTriggerOffer(const GscEntityRef*receiver,const GscEntityRef*sou
   * never recursively enter the public Session notification adapter. */
  return GscTestTriggerCurrent(&c)&&C1TQ_Bind(&gscTriggerQueue,c.epoch,c.id)&&
         (!fromVm||gscTriggerQueue.count<C1TQ_CAPACITY)&&C1TQ_Offer(&gscTriggerQueue,receiver,source,&h);
+}
+/* WORLD reaches the same waves as a player. At capacity GAME 43810
+ * sends trigger immediately. Use the existing statement, not an idle
+ * Session entry. No nested bucket execution or source allocation. */
+int G_Cod1MapWorldTriggerOffer(const cod1WorldShot_t*shot,const GscEntityRef*receiver){
+ GscTriggerContext c={gscTestSession,gscTestId,G_Cod1EntityMapEpoch(),0,level.time,NULL,NULL,0,1};
+ C1TQHost h=GscTestTriggerHost(&c);
+ GscWorldEvent e={0};
+ if(!gscTestBusy||!receiver||!C1WSPost(shot,SH_CHECK,NULL,0)||
+    shot->request->session!=c.id||shot->request->epoch!=c.epoch||
+    shot->request->now_ms!=c.now||!GscTestTriggerCurrent(&c))return 0;
+ e.epoch=c.epoch;e.owner=*receiver;
+ {
+  GscTriggerWorld b={&c,e.owner};
+  if(!GscTriggerWorldCurrent(&b,e)||!C1TQ_Bind(&gscTriggerQueue,c.epoch,c.id))return 0;
+  if(gscTriggerQueue.count==C1TQ_CAPACITY)
+   return C1WSPost(shot,SH_TRIGGER,&e.owner,0)&&GscTriggerWorldCurrent(&b,e);
+ }
+ return C1TQ_OfferWorld(&gscTriggerQueue,&e.owner,c.epoch,&h);
 }
 /* Player shots run outside the VM. Leave non-Actor sessions on their own
  * delivery path and report a stale selected map before notifying anyone. */
