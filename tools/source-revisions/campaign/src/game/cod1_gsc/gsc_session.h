@@ -865,7 +865,7 @@ int gsc_session_select_map_source_float(GscSession*,char*,size_t);
 int gsc_session_select_root_map(GscSession*,const GscMapExecutionCertificate*,char*,size_t);
 int gsc_session_vehicle_transfer_begin(const GscDeleteTransactionRequest*,const GscDeleteTransactionServices*);
 int gsc_session_vehicle_read_begin(const GscVehicleRead*,uint64_t,int);
-int gsc_session_vehicle_read_check(const GscVehicleRead*,uint64_t,int);
+int gsc_session_vehicle_read_check(const GscVehicleRead*,uint64_t,int,const GscEntityRef*);
 int gsc_session_vehicle_read_publish(const GscVehicleRead*,uint64_t,int,const GscVehicleReading*);
 int gsc_session_vehicle_claim(const GscVehicleMethodRequest*,int(*)(void*),void*);
 int gsc_session_select_vehicle_methods(GscSession*,const GscVehicleMethodHost*,char*,size_t);

@@ -20,7 +20,10 @@ typedef struct {
  float currentSpeed,bodyAngles[3];
  GscEntityRef children[2];int childLinked[2];
  uint64_t program;
- GscEntityRef owner,target;
+ GscEntityRef owner,target,driver;
+ uint64_t serial;
+ int spawnFlags,modelIndex;
+ struct {uint64_t topologySerial;}topology;
  C1V14Record record;
  unsigned mode;
  cod1VehiclePathLease_t pathLease;
@@ -28,16 +31,49 @@ typedef struct {
 static C1V14PathNode gscVehicleGraph[GSC_VEHICLE_NODE_CAPACITY];
 static GscVehicleRow row;
 static struct {unsigned count;C1V14Definition definitions[32];}gscVehicleBank;
-typedef struct {struct {float origin2[3];}s;}gentity_t;
+enum {MAX_GENTITIES=128,ENTITYNUM_NONE=127};
+typedef struct {struct {float origin2[3];}s;
+ struct {int ownerNum,contents;}r;int spawnflags,health,client;
+}gentity_t;
 static gentity_t g_entities[128];
 static void trap_LinkEntity(gentity_t*e){abort();}
 static int GscVehiclePrepared(GscVehicleRow*r){return r==&row&&r->committed;}
 static int GscVehicleRef(const GscEntityRef*a,const GscEntityRef*b){return !memcmp(a,b,sizeof(*b));}
 static int gscVehicleBusy,gscVehicleCancelled;
 static uint64_t gscVehicleBankEpoch=44;
-static int G_Cod1EntitySameAllocation(const GscEntityRef*q){return !memcmp(q,&recorder,sizeof(recorder));}
+static GscEntityRef driver;
+static int G_Cod1EntitySameAllocation(const GscEntityRef*q){
+ return GscVehicleRef(q,&recorder)||(q->epoch&&GscVehicleRef(q,&driver));
+}
+@ACCESS@
+static int vehicle_valid(void*u,const GscEntityRef*e){
+ if(!G_Cod1EntitySameAllocation(e))return 0;
+ if(scenario==35&&e->slot==driver.slot&&gscVehicleBusy){
+  driver.generation++;row.driver=driver;
+ }
+ return 1;
+}
+static int vehicle_lookup(void*u,const char*a,const char*b,GscEntityRef*e,int*f,char*m,size_t n){
+ if(!strcmp(a,"driver")){*e=driver;*f=1;return 1;}
+ return lookup(u,a,b,e,f,m,n);
+}
+static int map_current(uint64_t value){
+ if(gscVehicleBusy&&scenario==34&&row.driver.epoch){
+  g_entities[driver.slot].r.ownerNum=ENTITYNUM_NONE;
+  g_entities[recorder.slot].r.ownerNum=ENTITYNUM_NONE;
+  memset(&row.driver,0,sizeof(row.driver));
+ }
+ return value==44;
+}
+static int GscVehicleCommitted(const GscVehicleRow*r,const GscEntityRef*ref,uint64_t serial){
+ return r==&row&&GscVehicleRef(ref,&row.owner)&&r->committed&&r->serial==serial;
+}
 static GscVehicleRow*GscVehicleFind(const GscEntityRef*q){return G_Cod1EntitySameAllocation(q)?&row:NULL;}
-static int GscVehiclePreparedAtHealth(const GscVehicleRow*r,int h){return r==&row&&h==10&&!r->broken;}
+static int GscVehiclePreparedAtHealth(const GscVehicleRow*r,int h){
+ const gentity_t*e=g_entities+r->owner.slot;
+ return r==&row&&h==10&&!r->broken&&r->spawnFlags==e->spawnflags&&
+        e->r.contents==GscVehicleContents(r->spawnFlags)&&GscVehicleDriverCurrent(r,e);
+}
 static int GscVehiclePrivate(const void*p,size_t n){return C1V14_Overlap(&row,sizeof(row),p,n);}
 static int GscVehicleHealth(const GscVehicleRow*r){return 10;}
 static int GscVehicleSameRow(const GscVehicleRow*r,const GscVehicleRow*s){return !memcmp(r,s,sizeof(*s));}
@@ -50,6 +86,7 @@ static int GscVehicleMethodPublish(GscVehicleMethodLease*l,const C1V14Record*v){
  l->row->record=*v;l->expected=*l->row;return 1;
 }
 @COMMAND@
+@READ@
 static int touchClock;
 static int GscVehicleRootZero(GscVehicleMethodLease*l){return GscVehicleMethodCurrent(l);}
 static int GscVehicleTouches(GscVehicleMethodLease*l){
@@ -61,6 +98,17 @@ static int notify(void*p,const GscEntityRef*r,const char*e){return GscVehicleRef
 static int intercept(void*u,const GscVehicleMethodRequest*q,char*err,size_t n,int(*current)(void*),void*c){
  int ok;
  assert(q->program==row.program&&current(c));
+ if(q->kind==GSC_VEHICLE_USABLE||q->kind==GSC_VEHICLE_UNUSABLE){
+  GscVehicleMethodRequest copy=*q;GscVehicleRow before=row;
+  assert(!gsc_session_vehicle_claim(&copy,current,c));calls++;
+  ok=GscVehicleMethod(NULL,q,err,n,current,c);
+  if(!ok)assert(!memcmp(&row,&before,sizeof(row)));
+  else{
+   assert((row.spawnFlags&1)==(q->kind==GSC_VEHICLE_USABLE));
+   assert(GscVehiclePreparedAtHealth(&row,10)&&!gsc_session_vehicle_claim(q,current,c));
+  }
+  return ok;
+ }
  if(q->kind==GSC_VEHICLE_SWITCH_NODE||q->kind==GSC_VEHICLE_JOLT_BODY){
   if(q->kind==GSC_VEHICLE_JOLT_BODY){
    if(scenario==23)gscVehicleBank.count=0;
@@ -89,6 +137,8 @@ static int script(void*u,const char*path,GscSessionSource*src,char*err,size_t n)
  if(!strcmp(path,"maps/nodes.gsc"))text=
   "main(){v=getent(\"log\",\"targetname\");n=getAllVehicleNodes();v attachPath(n[0]);v startPath();"
   "maps\\change::fork(v,n);}";
+ if(scenario>=28&&!strcmp(path,"maps/nodes.gsc"))text=
+  "main(){v=getent(\"log\",\"targetname\");maps\\change::fork(v,0);}";
  if(!strcmp(path,"maps/change.gsc")){
   text="fork(v,n){v setSwitchNode(n[0],n[3],99);v setWaitNode(n[3]);}";
   if(scenario==1)text="fork(v,n){v setswitchnode(v,n[3]);}";
@@ -110,6 +160,14 @@ static int script(void*u,const char*path,GscSessionSource*src,char*err,size_t n)
   if(scenario==22)text="fork(v,n){v joltBody((1,2,3),v);}";
   if(scenario==26)text="fork(v,n){v joltBody((1,15,57),1);}";
   if(scenario==27)text="fork(v,n){v joltBody((1,0,-7),1,0,0);v clearTurretTarget();}";
+  if(scenario>=28)text="fork(v,n){who=v getVehicleOwner();"
+   "if(isdefined(who)&&who==getent(\"driver\",\"targetname\"))v makeVehicleUsable();}";
+  if(scenario==28)text="fork(v,n){if(!isdefined(v getVehicleOwner(0)))v makeVehicleUsable();"
+   "v makeVehicleUsable(1);v makeVehicleUnusable();v makeVehicleUnusable(0);}";
+  if(scenario==29)text="fork(v,n){if(!isdefined(v getVehicleOwner()))v makeVehicleUsable();}";
+  if(scenario==31)text="fork(v,n){v makeVehicleUnusable();}";
+  if(scenario==38)text="fork(v,n){if(v getSpeedMPH()>0)v makeVehicleUnusable();}";
+  if(scenario==39)text="fork(v,n){if(isdefined(v getWheelSurface(\"front_left\")))v makeVehicleUsable();}";
  }
  if(!text)return 0;
  src->data=text;src->size=strlen(text);src->token=NULL;return 1;
@@ -118,13 +176,14 @@ static void release(void*u,const GscSessionSource*s){}
 static void verify(int stack,int bad){
  char error[512]={0};
  GscSessionHost source={1,NULL,script,release,fog};
- GscEntityHost entities={NULL,lookup,origin,valid};
+ GscEntityHost entities={NULL,vehicle_lookup,origin,vehicle_valid};
  GscEntityAccessHost access={0};
  GscEntityControlHost controls={0};
  GscSessionConsoleHost console={NULL,gate,output,output};
  GscPlayerNativeHost p={NULL,player};
  GscVehicleNodeHost h=*G_Cod1VehicleNodeHost();
- GscVehicleMethodHost methods={NULL,intercept,NULL};
+ GscVehicleMethodHost methods={NULL,intercept,GscVehicleReadState};
+ GscMapExecutionCertificate map={44,map_current};
  GscSession*s;uint64_t id;
  float zero[3]={0};int sound[2]={2047,2047},ok;
  C1V14PathNode graph[4];
@@ -133,6 +192,20 @@ static void verify(int stack,int bad){
  row.owner=recorder;row.committed=row.present=row.firstThink=1;row.nextThink=level.time;
  row.currentSpeed=100;gscVehicleBank.count=1;
  memset(g_entities,0,sizeof(g_entities));
+ row.serial=10;row.modelIndex=3;row.topology.topologySerial=23;
+ driver=(GscEntityRef){44,0,17};
+ gentity_t*e=g_entities+recorder.slot;
+ e->r.ownerNum=ENTITYNUM_NONE;e->health=10;
+ e->spawnflags=row.spawnFlags=(bad==29||bad==39?0x24:0x25);
+ e->r.contents=GscVehicleContents(e->spawnflags);
+ if(bad>=30&&bad<=37){
+  row.driver=driver;e->r.ownerNum=0;
+  g_entities[0].client=1;g_entities[0].r.ownerNum=(int)recorder.slot;
+  if(bad==32)driver.generation++;
+  if(bad==33)g_entities[0].r.ownerNum=ENTITYNUM_NONE;
+  if(bad==36)e->r.contents=0x2080;
+  if(bad==37)e->r.ownerNum=ENTITYNUM_NONE;
+ }
  gscVehicleBank.definitions[0].engineSoundSpeed=200;
  gscVehicleBank.definitions[0].maxBodyPitch=12;
  gscVehicleBank.definitions[0].maxBodyRoll=8;
@@ -145,12 +218,19 @@ static void verify(int stack,int bad){
  MUST(s&&gsc_session_select_r198_execution(s,&p,error,sizeof(error)));
  MUST(gsc_session_select_game_vehicle_nodes(s,&h,error,sizeof(error)));
  MUST(gsc_session_select_vehicle_methods(s,&methods,error,sizeof(error)));
+ if(bad>=28)MUST(gsc_session_select_root_map(s,&map,error,sizeof(error)));
  MUST(gsc_session_load(s,"maps/nodes.gsc",1,&id,error,sizeof(error)));
  row.program=gsc_session_prepared_program_identity(s,id);MUST(row.program);
  if(stack)MUST(gsc_session_select_stack_vm(s,id,error,sizeof(error)));
  ok=gsc_session_start(s,id,level.time,error,sizeof(error));
  MUST(!memcmp(graph,vehiclePath,sizeof(graph))&&!gscVehicleBusy);
- if(!bad||bad==10){
+ if(bad>=28){
+  if(bad==28||bad==38)MUST(ok&&calls==(bad==28?4:1)&&e->spawnflags==0x24&&e->r.contents==0x2080);
+  else if(bad==29||bad==30||bad==39)MUST(ok&&calls==1&&e->spawnflags==0x25&&e->r.contents==0x202080);
+  else MUST(!ok&&error[0]&&calls==(bad==31)&&e->spawnflags==0x25&&e->r.contents==(bad==36?0x2080:0x202080));
+  if(bad==34)MUST(!row.driver.epoch);
+  if(bad==35)MUST(driver.generation==18);
+ }else if(!bad||bad==10){
   C1V14Definition def={0};C1V14Record next;C1VC14Result events;
   def.engineSoundSpeed=200;
   MUST(ok&&calls==(bad?2:1)&&row.record.waitNode==3&&row.mode==1);
@@ -190,8 +270,8 @@ static void verify(int stack,int bad){
 }
 int main(void){
  for(int s=0;s<2;s++){
-  for(int bad=0;bad<=27;bad++)verify(s,bad);
-  printf("PASS mode=%d linked switch, jolt, 23 ticks, reattach, arguments and stale node/owner rejection\n",s);
+  for(int bad=0;bad<=39;bad++)verify(s,bad);
+  printf("PASS mode=%d linked switch, jolt, 23 ticks, usability, typed driver, speed, wheel, stale identities\n",s);
  }
  return 0;
 }
@@ -205,12 +285,16 @@ def source():
                                       'field("origin",position);field("angles","0 0 0");')
     methods = (GAME / "gsc_host/g_cod1_vehicle_methods.inc").read_text(encoding="utf-8")
     frames = (GAME / "gsc_host/g_cod1_vehicle_frame.inc").read_text(encoding="utf-8")
+    host = (GAME / "gsc_host/g_cod1_vehicle_host.inc").read_text(encoding="utf-8")
+    access = span(host, "static int GscVehicleContents(", "static int GscVehiclePreparedHull(")
+    reads = span(methods, "/* An observation is not", "static const GscVehicleMethodHost gscVehicleMethods=")
     tick = span(frames, "static int GscVehicleJoltFrame(", "static int GscVehicleFrames(")
     lease = span(methods, "typedef struct {", '#include "../bg_cod1_vehicle_ground14.h"')
     commands = span(methods, "static int GscVehicleSwitch(", "/* An observation is not")
     return "\n".join([common[:common.index("static int fences,expire")],
                       span(common, "static int calls,seen,scenario;", "static int script("),
-                      HOST.replace("@LEASE@", lease).replace("@COMMAND@", commands).replace("@FRAME@", tick), CHECK])
+                      HOST.replace("@LEASE@", lease).replace("@COMMAND@", commands).replace("@FRAME@", tick)
+                          .replace("@ACCESS@", access).replace("@READ@", reads), CHECK])
 
 
 def main():

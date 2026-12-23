@@ -2478,7 +2478,8 @@ typedef struct {uint64_t epoch;uint32_t index,generation;} GscVehicleNodeRef;
 enum {GSC_VEHICLE_ATTACH_PATH=1,GSC_VEHICLE_START_PATH,GSC_VEHICLE_WAIT_NODE,GSC_VEHICLE_WAIT_SPEED,GSC_VEHICLE_SET_SPEED,GSC_VEHICLE_RESUME_SPEED,
  GSC_VEHICLE_ENGINE_ON,GSC_VEHICLE_ENGINE_OFF,GSC_VEHICLE_TARGET_VECTOR,
  GSC_VEHICLE_TARGET_ENTITY,GSC_VEHICLE_TARGET_CLEAR,GSC_VEHICLE_CONVERT,
- GSC_VEHICLE_SPEED_MPH,GSC_VEHICLE_WHEEL_SURFACE,GSC_VEHICLE_SWITCH_NODE,GSC_VEHICLE_JOLT_BODY};
+ GSC_VEHICLE_SPEED_MPH,GSC_VEHICLE_WHEEL_SURFACE,GSC_VEHICLE_SWITCH_NODE,GSC_VEHICLE_JOLT_BODY,
+ GSC_VEHICLE_USABLE,GSC_VEHICLE_UNUSABLE,GSC_VEHICLE_GET_OWNER};
 typedef struct {
  GscEntityRef owner;uint64_t program;int now_ms,kind;
  union {
@@ -2497,7 +2498,7 @@ typedef struct {
  int now_ms,kind;
  char wheel[16];
 } GscVehicleRead;
-typedef struct {uint32_t speed;char material[16];} GscVehicleReading;
+typedef struct {uint32_t speed;char material[16];GscEntityRef driver;} GscVehicleReading;
 typedef struct {
  void*user;
  int(*invoke)(void*,const GscVehicleMethodRequest*,char*,size_t,int(*)(void*),void*);
@@ -2505,7 +2506,7 @@ typedef struct {
 } GscVehicleMethodHost;
 int gsc_program_select_vehicle_reads(GscProgram*);
 int gsc_vehicle_vm_origin(const GscRuntime*,const GscVehicleRead*,uint64_t);
-int gsc_vehicle_vm_validate(const GscRuntime*,const GscVehicleRead*,uint64_t);
+int gsc_vehicle_vm_validate(const GscRuntime*,const GscVehicleRead*,uint64_t,const GscEntityRef*);
 int gsc_vehicle_vm_finish(const GscRuntime*,const GscVehicleRead*,uint64_t,const GscVehicleReading*);
 int gsc_program_select_vehicle_methods(GscProgram*);
 int gsc_runtime_select_vehicle_methods(GscRuntime*,const GscVehicleMethodHost*);

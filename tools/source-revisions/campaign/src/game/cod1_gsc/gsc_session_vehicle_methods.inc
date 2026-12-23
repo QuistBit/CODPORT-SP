@@ -84,12 +84,12 @@ int gsc_session_vehicle_read_begin(const GscVehicleRead*q,uint64_t nonce,int now
     !gsc_vehicle_vm_origin(l->r,l->input,nonce))return 0;
  l->phase=1;return 1;
 }
-int gsc_session_vehicle_read_check(const GscVehicleRead*q,uint64_t nonce,int now){
+int gsc_session_vehicle_read_check(const GscVehicleRead*q,uint64_t nonce,int now,const GscEntityRef*driver){
  SessionVehicleRead*l=sessionVehicleRead;
  if(!session_vehicle_read_scope(l,q,nonce,now)||l->phase!=1)return 0;
  l->phase=-1;
  if(l->map.current(l->map.receipt)!=1||!session_vehicle_read_scope(l,q,nonce,now)||
-    !gsc_vehicle_vm_validate(l->r,l->input,nonce)||!session_vehicle_read_scope(l,q,nonce,now))return 0;
+    !gsc_vehicle_vm_validate(l->r,l->input,nonce,driver)||!session_vehicle_read_scope(l,q,nonce,now))return 0;
  l->phase=2;return 1;
 }
 int gsc_session_vehicle_read_publish(const GscVehicleRead*q,uint64_t nonce,int now,const GscVehicleReading*value){

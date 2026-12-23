@@ -35,20 +35,35 @@ int gsc_vehicle_vm_origin(const GscRuntime*r,const GscVehicleRead*q,uint64_t non
  VehicleVMRead*c=vehicleVMRead;
  return c&&c->r==r&&q==&c->q&&c->nonce==nonce&&!c->checking&&!c->closed&&vehicle_read_scope(c);
 }
-int gsc_vehicle_vm_validate(const GscRuntime*r,const GscVehicleRead*q,uint64_t nonce){
+int gsc_vehicle_vm_validate(const GscRuntime*r,const GscVehicleRead*q,uint64_t nonce,const GscEntityRef*driver){
  VehicleVMRead*c=vehicleVMRead;
+ GscEntityRef zero={0},who;
  int ok;
- if(!gsc_vehicle_vm_origin(r,q,nonce)||c->checked)return 0;
+ if(!driver||!gsc_vehicle_vm_origin(r,q,nonce)||c->checked)return 0;
+ who=*driver;
+ if(memcmp(&who,&zero,sizeof(zero))&&(q->kind!=GSC_VEHICLE_GET_OWNER||
+    who.epoch!=q->owner.epoch||!who.generation||who.slot==q->owner.slot))return 0;
  c->checking=1;
  ok=entity_method_finish(c->r,&c->expected.owner,c->line);
+ /* Validate both identities before the second physical sample. A driver
+  * callback must not be able to publish a different seat or generation. */
+ if(ok==1&&who.epoch&&state_entity_live(c->r,&who)!=1)ok=0;
  c->checking=0;c->retired=ok==-2;
- if(ok!=1||!gsc_vehicle_vm_origin(r,q,nonce))return 0;
- c->checked=1;return 1;
+ if(ok!=1||!gsc_vehicle_vm_origin(r,q,nonce)||memcmp(driver,&who,sizeof(who)))return 0;
+ c->value.driver=who;c->checked=1;return 1;
 }
 int gsc_vehicle_vm_finish(const GscRuntime*r,const GscVehicleRead*q,uint64_t nonce,const GscVehicleReading*value){
  VehicleVMRead*c=vehicleVMRead;
- if(!value||!gsc_vehicle_vm_origin(r,q,nonce)||!c->checked)return 0;
- if(q->kind==GSC_VEHICLE_SPEED_MPH){
+ GscEntityRef zero={0};
+ if(!value||!gsc_vehicle_vm_origin(r,q,nonce)||!c->checked||
+    memcmp(&c->value.driver,&value->driver,sizeof(value->driver)))return 0;
+ if(q->kind==GSC_VEHICLE_GET_OWNER){
+  if(value->material[0]||value->speed)return 0;
+  if(memcmp(&value->driver,&zero,sizeof(zero))&&
+     (!value->driver.generation||value->driver.epoch!=q->owner.epoch||
+      value->driver.slot==q->owner.slot))return 0;
+ }else if(memcmp(&value->driver,&zero,sizeof(zero)))return 0;
+ else if(q->kind==GSC_VEHICLE_SPEED_MPH){
   if(value->material[0]||(value->speed&0x7fffffffu)>=0x7f800000u)return 0;
  }else if(q->kind!=GSC_VEHICLE_WHEEL_SURFACE||value->speed||!value->material[0]||
           !memchr(value->material,0,sizeof(value->material)))return 0;
@@ -82,10 +97,12 @@ static int vehicle_read_invoke(GscRuntime*r,const Value*self,int d,const Value*a
  vehicleVMRead=NULL;r->entity_method_busy=0;
  if(finished==-2||c.retired)return !r->error[0];
  if(!accepted)return rfail(r,line,"vehicle %s read refused or expired",
-                  c.expected.kind==GSC_VEHICLE_SPEED_MPH?"speed":"wheel");
+                  c.expected.kind==GSC_VEHICLE_SPEED_MPH?"speed":c.expected.kind==GSC_VEHICLE_GET_OWNER?"owner":"wheel");
  if(out){
   memset(out,0,sizeof(*out));
-  if(c.expected.kind==GSC_VEHICLE_SPEED_MPH){
+  if(c.expected.kind==GSC_VEHICLE_GET_OWNER){
+   if(c.value.driver.epoch){out->kind=V_ENTITY;out->entity=c.value.driver;}
+  }else if(c.expected.kind==GSC_VEHICLE_SPEED_MPH){
    float speed;memcpy(&speed,&c.value.speed,4);out->kind=V_NUMBER;out->number=speed;
   }else{
    out->kind=V_STRING;strcpy(out->str,c.value.material);

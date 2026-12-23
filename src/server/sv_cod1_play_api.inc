@@ -588,7 +588,7 @@ static const cod1DObjInstance_t *CDS_VehicleInstance(const cod1SpatialActorKey_t
         (uint32_t)e->s.effect1Time!=(uint32_t)(key->epoch>>32) ||
         (uint32_t)e->s.effect2Time!=key->generation || (uint32_t)e->s.effect3Time!=(uint32_t)key->epoch ||
         e->s.modelindex<=0 || e->s.modelindex>=MAX_MODELS ||
-        e->r.bmodel || !e->r.linked || e->r.contents!=0x2080 ||
+        e->r.bmodel || !e->r.linked || (e->r.contents&~0x200000)!=0x2080 ||
         (e->r.svFlags & (SVF_BOT|SVF_CASTAI|SVF_NOCLIENT))) return NULL;
     path=sv.configstrings[CS_MODELS+e->s.modelindex];
     if (!path || Q_stricmp(cod1DObjResources[obj->resources[0].slot].path,path)) return NULL;

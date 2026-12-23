@@ -16,6 +16,8 @@ typedef struct {
  unsigned mode;cod1VehiclePathLease_t pathLease;int firstThink,nextThink;float currentSpeed;
  float childOrigin[2][3],childAngles[2][3];int childLinked[2];
  float bodyAngles[3];
+ int spawnFlags;
+ GscEntityRef driver;
  GscEntityRef owner,children[2],target;C1V14Record record;cod1DObjSummary_t topology;
  char model[128],targetname[128];
 } GscVehicleRow;
@@ -123,9 +125,25 @@ static int GscVehicleBody(GscVehicleRow*r){const gentity_t*e;
   e->s.eType==ET_GENERAL&&e->s.density==COD1_VEHICLE_NET_MARKER&&e->s.modelindex==r->modelIndex&&e->model&&!strcmp(e->model,r->model)&&
   e->targetname&&!strcmp(e->targetname,r->targetname)&&!e->touch&&!e->use;
 }
+/* GAME 3AA9F, 40480 and 404B0. Contents 200000 is the use channel in
+ * the campaign. Do not copy the host game's meaning of that bit. */
+static int GscVehicleContents(int flags){
+ return 0x2080|((flags&1)?0x200000:0);
+}
+static int GscVehicleDriverCurrent(const GscVehicleRow*r,const gentity_t*vehicle){
+ const GscEntityRef *driver=&r->driver;
+ const gentity_t *player;
+ if(!driver->epoch)return !driver->slot&&!driver->generation&&vehicle->r.ownerNum==ENTITYNUM_NONE;
+ if(driver->epoch!=r->owner.epoch||!driver->generation||driver->slot==r->owner.slot||
+    driver->slot>=MAX_GENTITIES||vehicle->r.ownerNum!=(int)driver->slot||
+    !G_Cod1EntitySameAllocation(driver))return 0;
+ player=g_entities+driver->slot;
+ return player->client&&player->r.ownerNum==(int)r->owner.slot;
+}
 static int GscVehiclePreparedHull(GscVehicleRow*r,int health,int contents){gentity_t*e;int i;
  if(!GscVehicleBody(r)||!r->dobj||!r->topology.topologySerial)return 0;e=g_entities+r->owner.slot;
  if(!e->r.linked||(e->r.svFlags&SVF_NOCLIENT)||e->s.pos.trType!=TR_INTERPOLATE||e->s.apos.trType!=TR_INTERPOLATE||e->r.contents!=contents||e->clipmask!=0x810211||!e->takedamage||e->health!=health||
+  e->spawnflags!=r->spawnFlags||!GscVehicleDriverCurrent(r,e)||
   (uint32_t)e->s.effect1Time!=(uint32_t)(r->owner.epoch>>32)||
   (uint32_t)e->s.effect2Time!=r->owner.generation||(uint32_t)e->s.effect3Time!=(uint32_t)r->owner.epoch||
   memcmp(e->s.origin2,r->bodyAngles,12)||
@@ -142,7 +160,7 @@ static int GscVehiclePreparedHull(GscVehicleRow*r,int health,int contents){genti
  return 1;
 }
 static int GscVehiclePreparedAtHealth(GscVehicleRow*r,int health){
- return GscVehiclePreparedHull(r,health,0x2080);
+ return r&&GscVehiclePreparedHull(r,health,GscVehicleContents(r->spawnFlags));
 }
 static int GscVehicleHealth(const GscVehicleRow*r){
  return r && r->present && G_Cod1EntitySameAllocation(&r->owner) ? g_entities[r->owner.slot].health : 0;
@@ -205,7 +223,7 @@ int G_Cod1VehiclePathState(const GscEntityRef *ref,int masked) {
     r=GscVehicleFind(ref);
     if (r) {
         if (!GscVehicleCommitted(r,ref,r->serial) ||
-            !GscVehiclePreparedHull(r,GscVehicleHealth(r),masked?0:0x2080)) return 0;
+            !GscVehiclePreparedHull(r,GscVehicleHealth(r),masked?0:GscVehicleContents(r->spawnFlags))) return 0;
         return 1;
     }
     if (masked) return 0;
@@ -350,7 +368,8 @@ static int GscVehicleConstruct(const GscEntityRef*placed,const GscVehicleSpawnRe
  if(i==COD1_DOBJ_OK)r->dobj=1;
  if(i!=COD1_DOBJ_OK||!topology.topologySerial||topology.modelCount!=1||!topology.boneCount||topology.boneCount>=128)goto done;
  r->topology=topology;VectorCopy(topology.firstModelBounds.mins,e->r.mins);VectorCopy(topology.firstModelBounds.maxs,e->r.maxs);
- e->r.contents=0x2080;e->r.svFlags&=~SVF_NOCLIENT;
+ r->spawnFlags=e->spawnflags;
+ e->r.contents=GscVehicleContents(r->spawnFlags);e->r.svFlags&=~SVF_NOCLIENT;
  trap_LinkEntity(e);if(!GscVehicleCurrent(&lease)||!e->r.linked||!GscVehicleBody(r))goto done;
  for(i=0;i<2;i++)if(d->soundIndexes[i*2]||d->soundIndexes[i*2+1]){
   gentity_t*child;GscEntityRef childRef;if(!GscVehicleCreateEntity(&childRef))goto done;
