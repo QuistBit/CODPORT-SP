@@ -12,11 +12,16 @@ def fixture():
     bounds = bytes(24)
     model = struct.pack("<H", 14) + bounds + bytes(4) + b"test\0" + bytes(10)
     model += bytes(8) + struct.pack("<H", 1) + b"skin\0"
-    parts = struct.pack("<HHH", 14, 3, 1)
+    parts = struct.pack("<HHH", 14, 7, 1)
     parts += struct.pack("<Bfffhhh", 0, 0, 0, 5, 0, 0, 0)
     parts += struct.pack("<Bfffhhh", 1, 8, 0, 0, 0, 0, 0)
     parts += struct.pack("<Bfffhhh", 0, 3, 4, 0, 0, 0, 0)
-    for name in (b"root", b"tag_body", b"tag_player", b"tag_wheel_front_left"):
+    parts += struct.pack("<Bfffhhh", 0, 0, 0, 2, 0, 0, 0)
+    parts += struct.pack("<Bfffhhh", 4, 3, 0, 0, 0, 0, 0)
+    parts += struct.pack("<Bfffhhh", 5, 0, 0, 0, 0, 0, 0)
+    parts += struct.pack("<Bfffhhh", 6, 15, 0, 0, 0, 0, 0)
+    for name in (b"root", b"tag_body", b"tag_player", b"tag_wheel_front_left",
+                 b"tag_turret", b"axle", b"tag_barrel", b"tag_flash"):
         parts += name + b"\0" + bounds
     return model, parts
 
@@ -35,7 +40,7 @@ TEST = r"""
 enum {MAX_MODELS=128,CS_MODELS=10,ET_GENERAL=1};
 typedef int qhandle_t;
 typedef struct {int number,modelindex,density,eType,effect1Time,effect2Time,effect3Time;
-                float origin2[3],angles2[3];} entityState_t;
+                float origin2[3],angles2[3],cod1TurretAngles[3];} entityState_t;
 typedef struct {entityState_t currentState,nextState;int interpolate;
                 float lerpAngles[3],lerpOrigin[3];} centity_t;
 static struct {int cod1MapEntities;}cgs={1};
@@ -85,18 +90,22 @@ static centity_t car(void){
 }
 static void synthetic(void){
  centity_t c=car(),copy;
- float angles[3];int count;
+ float angles[3],gun[3];int count;
  assert(!CG_VehicleBody(&c)&&!registered&&!submitted&&loads==2);
  c.nextState.origin2[0]=20;
  assert(CG_VehicleBody(&c)&&registered==1&&submitted==1&&loads==2);
- assert(latest.ownerNum==76&&latest.boneCount==4&&latest.baseAngles[1]==23&&latest.origin[2]==-91);
+ assert(latest.ownerNum==76&&latest.boneCount==8&&latest.baseAngles[1]==23&&latest.origin[2]==-91);
  assert(latest.p[1][2]==5&&fabs(latest.p[2][2]-(5-8*sin(10*.017453292519943295)))<1.e-6);
  assert(latest.p[3][0]==3&&latest.p[3][1]==4&&latest.p[3][2]==0);
  c.currentState.origin2[2]=170;c.nextState.origin2[2]=-170;
- assert(CG_VehicleBodyAngles(&c,angles)&&angles[0]==10&&angles[2]==180);
+ assert(CG_VehicleAngles(&c,angles,gun)&&angles[0]==10&&angles[2]==180);
  c.currentState.origin2[2]=-170;c.nextState.origin2[2]=170;
- assert(CG_VehicleBodyAngles(&c,angles)&&angles[2]==-180);
- c.currentState.origin2[0]=8;copy=c;
+ assert(CG_VehicleAngles(&c,angles,gun)&&angles[2]==-180);
+ c.currentState.origin2[0]=8;
+ c.currentState.cod1TurretAngles[0]=12;c.nextState.cod1TurretAngles[0]=24;
+ c.currentState.cod1TurretAngles[1]=170;c.nextState.cod1TurretAngles[1]=-170;
+ assert(CG_VehicleAngles(&c,angles,gun)&&gun[0]==18&&gun[1]==180&&gun[2]==0);
+ copy=c;
  for(int k=0;k<8;k++){
   c=copy;
   if(k==0)c.nextState.number++;
@@ -107,18 +116,26 @@ static void synthetic(void){
   if(k==5)c.nextState.density++;
   if(k==6)c.nextState.eType++;
   if(k==7)c.interpolate=0;
-  assert(CG_VehicleBodyAngles(&c,angles)&&angles[0]==8&&angles[2]==-170);
+  assert(CG_VehicleAngles(&c,angles,gun)&&angles[0]==8&&angles[2]==-170&&gun[1]==170&&gun[0]==12);
  }
  c=copy;cg.nextSnap=NULL;
- assert(CG_VehicleBodyAngles(&c,angles)&&angles[0]==8);
+ assert(CG_VehicleAngles(&c,angles,gun)&&angles[0]==8);
  cg.nextSnap=&second;
  for(int i=0;i<=100;i++){
   cg.frameInterpolation=(float)(i/100.);
   assert(CG_VehicleBody(&c));
   assert(fabs(latest.q[1][1])<=1&&latest.ownerNum==76);
+  double pitch=(12+12.*cg.frameInterpolation)*.017453292519943295;
+  double yaw=(170+20.*cg.frameInterpolation)*.017453292519943295;
+  double h=3+15*cos(pitch);
+  assert(fabs(latest.p[7][0]-h*cos(yaw))<.00001);
+  assert(fabs(latest.p[7][1]-h*sin(yaw))<.00001);
+  assert(fabs(latest.p[7][2]-(2-15*sin(pitch)))<.00001);
  }
  assert(loads==2&&registered==1&&submitted==102);
  cg.frameInterpolation=.5f;count=submitted;
+ c=copy;c.currentState.cod1TurretAngles[2]=1;assert(!CG_VehicleBody(&c));
+ c=copy;c.nextState.cod1TurretAngles[1]=NAN;assert(!CG_VehicleBody(&c));
  c=copy;c.currentState.angles2[1]=2;assert(!CG_VehicleBody(&c));
  c=copy;c.currentState.effect2Time=0;assert(!CG_VehicleBody(&c));
  c=copy;c.nextState.origin2[0]=NAN;assert(!CG_VehicleBody(&c));
@@ -134,23 +151,24 @@ static void synthetic(void){
  printf("PASS vehicle snapshot interpolation, pose submission, eight fences, resource reset and cancellation\n");
 }
 int main(int argc,char**argv){
- unsigned withBody=0,rows=0;
+ unsigned withBody=0,withGun=0,rows=0;
  synthetic();
  for(int i=1;i<argc;i++){
   centity_t c=car();
   c.currentState.origin2[0]=6;c.nextState.origin2[2]=8;
+  c.currentState.cod1TurretAngles[1]=27;c.nextState.cod1TurretAngles[0]=-12;
   assert(strlen(argv[i])<sizeof(cfg));strcpy(cfg,argv[i]);
   int ok=CG_VehicleBody(&c);
   const cgVehicleBody_t*v=cgVehicleBodies+4;
   assert(v->skeleton&&!v->reported);
-  if(v->body<0)assert(!ok);
+  if(v->body<0&&v->turret<0&&v->barrel<0)assert(!ok);
   else{
    assert(ok&&latest.boneCount==(int)v->skeleton->source.boneCount);
-   withBody++;rows+=latest.boneCount;
+   withBody+=v->body>=0;withGun+=v->turret>=0&&v->barrel>=0;rows+=latest.boneCount;
   }
  }
  CG_VehicleBodiesReset();
- if(argc>1)printf("PASS %d v14 models, %u vehicles with local control, %u submitted rows\n",argc-1,withBody,rows);
+ if(argc>1)printf("PASS %d v14 models, %u bodies, %u guns, %u submitted rows\n",argc-1,withBody,withGun,rows);
  return 0;
 }
 """
