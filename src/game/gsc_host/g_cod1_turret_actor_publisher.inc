@@ -3,15 +3,23 @@
 #include "../bg_cod1_turret_actor_wire.h"
 typedef struct {int used;GscEntityRef owner;entityState_t previous;int oldFlags,oldSvFlags;char hudInfo[256],placedHudName[128];int hudIndex,placedHudRead;uint64_t sharedGenericRevision,sharedMGRevision;} C1TActorPublished;
 static C1TActorPublished cod1TurretPublished[C1T_CAPACITY];
-static char cod1TurretActorConfigs[MAX_COD1_TURRET_ACTORS][1024];
+static char cod1TurretActorConfigs[MAX_COD1_ACTOR_CONFIGS][1024];
 static uint64_t cod1TurretActorConfigEpoch,cod1TurretActorConfigBusy;
+/* Publishers append after readback and only clear the entire table.
+ * Stop at its first unused entry, even with a large reserve. */
+static int TurretActorConfigSlot(const char*text){
+ int i;
+ for(i=0;i<MAX_COD1_ACTOR_CONFIGS;i++)
+  if(!cod1TurretActorConfigs[i][0]||!strcmp(cod1TurretActorConfigs[i],text))return i;
+ return -1;
+}
 static int TurretActorPublisherPrivate(const void*p,size_t n){return ActorUnmountedPublisherPrivate(p,n)||ActorOverlap(p,n,cod1TurretPublished,sizeof(cod1TurretPublished))||ActorOverlap(p,n,cod1TurretActorConfigs,sizeof(cod1TurretActorConfigs))||ActorOverlap(p,n,&cod1TurretActorConfigEpoch,sizeof(cod1TurretActorConfigEpoch))||ActorOverlap(p,n,&cod1TurretActorConfigBusy,sizeof(cod1TurretActorConfigBusy));}
 static void TurretActorPublisherReset(void){ActorUnmountedPublisherReset();memset(cod1TurretPublished,0,sizeof(cod1TurretPublished));memset(cod1TurretActorConfigs,0,sizeof(cod1TurretActorConfigs));cod1TurretActorConfigEpoch=cod1TurretActorConfigBusy=0;}
 static int TurretActorPublisherBegin(void){uint64_t epoch=cod1EntityEpoch;int i;
  if(epoch&&cod1TurretActorConfigEpoch==epoch)return 1;
  if(!epoch||!cod1EntityActive||!level.spawning||cod1TurretActorConfigBusy)return 0;
  cod1TurretActorConfigBusy=epoch;
- for(i=0;i<MAX_COD1_TURRET_ACTORS;i++){trap_SetConfigstring(CS_COD1_TURRET_ACTORS+i,"");if(epoch!=cod1EntityEpoch||!cod1EntityActive||!level.spawning)goto fail;}
+ for(i=0;i<MAX_COD1_ACTOR_CONFIGS;i++){trap_SetConfigstring(C1TAW_ConfigIndex(i),"");if(epoch!=cod1EntityEpoch||!cod1EntityActive||!level.spawning)goto fail;}
  trap_SetConfigstring(CS_COD1_JUMPER,"");
  if(epoch!=cod1EntityEpoch||!cod1EntityActive||!level.spawning)goto fail;
  memset(cod1TurretActorConfigs,0,sizeof(cod1TurretActorConfigs));cod1TurretActorConfigEpoch=epoch;
@@ -107,24 +115,23 @@ static int TurretActorPublish(const GscEntityRef*gun,int now,int(*current)(void*
  ActorUnmountedPublisherRetire(&c.actor);
  index=(int)(r-cod1Turrets);c.animation=cod1TurretAnimations[index];c.composition=cod1Actors[c.lease.actorIndex].modelComposition;e=&g_entities[c.actor.slot];c.entity=e->s;c.flags=e->flags;c.svFlags=e->r.svFlags;
  if(!TurretAnimationLive(&c.animation,r,now)||!TurretActorPublishFence(&c)||!TurretActorCompositionText(&c.composition,text))return 0;
- for(i=0;i<MAX_COD1_TURRET_ACTORS;i++)if(!strcmp(cod1TurretActorConfigs[i],text)){slot=i;break;}
- if(slot<0){for(i=0;i<MAX_COD1_TURRET_ACTORS;i++)if(!cod1TurretActorConfigs[i][0]){slot=i;break;}}
+ slot=TurretActorConfigSlot(text);
  if(slot<0)return 0;
- trap_GetConfigstring(CS_COD1_TURRET_ACTORS+slot,actual,sizeof(actual));if(!TurretActorPublishFence(&c))return 0;
+ trap_GetConfigstring(C1TAW_ConfigIndex(slot),actual,sizeof(actual));if(!TurretActorPublishFence(&c))return 0;
  if(cod1TurretActorConfigs[slot][0]){if(strcmp(actual,text))return 0;}
  else{
   /* A previous SetConfigstring may have committed before its fence refused.
    * Reconcile only identical immutable content; never overwrite foreign data. */
-  if(actual[0]&&strcmp(actual,text))return 0;cod1TurretActorConfigBusy=c.actor.epoch;if(!actual[0])trap_SetConfigstring(CS_COD1_TURRET_ACTORS+slot,text);
+  if(actual[0]&&strcmp(actual,text))return 0;cod1TurretActorConfigBusy=c.actor.epoch;if(!actual[0])trap_SetConfigstring(C1TAW_ConfigIndex(slot),text);
   if(!TurretActorPublishFence(&c))goto failedConfig;
-  trap_GetConfigstring(CS_COD1_TURRET_ACTORS+slot,actual,sizeof(actual));if(!TurretActorPublishFence(&c)||strcmp(actual,text))goto failedConfig;
+  trap_GetConfigstring(C1TAW_ConfigIndex(slot),actual,sizeof(actual));if(!TurretActorPublishFence(&c)||strcmp(actual,text))goto failedConfig;
   strcpy(cod1TurretActorConfigs[slot],text);if(cod1TurretActorConfigBusy==c.actor.epoch)cod1TurretActorConfigBusy=0;
  }
  saved=next=cod1TurretPublished[index];if(next.used&&!ActorRefEqual(&next.owner,&c.actor))return 0;
  if(!next.used){next.used=1;next.owner=c.actor;next.previous=c.entity;next.oldFlags=c.flags;next.oldSvFlags=c.svFlags;}
  wire=c.entity;wire.eType=ET_GENERAL;wire.cod1TurretVersion=0;wire.cod1TurretEpochLo=(int)(uint32_t)c.actor.epoch;wire.cod1TurretEpochHi=(int)(uint32_t)(c.actor.epoch>>32);
  wire.cod1TurretActorVersion=COD1_TURRET_ACTOR_WIRE_VERSION;wire.cod1TurretActorGeneration=c.actor.generation;wire.cod1TurretActorGun=gun->slot;wire.cod1TurretActorGunGeneration=gun->generation;
- wire.cod1TurretActorTick=now;wire.cod1TurretActorConfig=CS_COD1_TURRET_ACTORS+slot;wire.cod1TurretActorFlags=1;wire.pos.trType=wire.apos.trType=TR_STATIONARY;
+ wire.cod1TurretActorTick=now;wire.cod1TurretActorConfig=C1TAW_ConfigIndex(slot);wire.cod1TurretActorFlags=1;wire.pos.trType=wire.apos.trType=TR_STATIONARY;
  memset(wire.cod1TurretActorGenericCurrent,0,sizeof(wire.cod1TurretActorGenericCurrent));
  for(g=0;g<2;g++){for(i=0;i<25;i++)wire.cod1TurretActorCurrent[g][i]=c.animation.actorTree[g].node[i].currentWeight;for(i=0;i<21;i++)wire.cod1TurretActorPhases[g][i]=c.animation.actorTree[g].node[4+i].phase;}
  {

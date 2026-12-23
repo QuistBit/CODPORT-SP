@@ -111,7 +111,7 @@ static void TrainingTraversalPose(entityState_t *wire,const cod1ActorMotion_t *m
  * Only the private controller path may supply a packet for that allocation. */
 static int ActorPublishUnmounted(const GscEntityRef*input,int now,int(*current)(void*),void*ctx,
  const c1asp14Packet_t*mapPacket){
- C1UAPCall*c=NULL;C1TActorPublished saved,next;entityState_t wire;gentity_t*e;char text[1024],actual[1024];unsigned i;int slot=-1,ok=0,scripted;
+ C1UAPCall*c=NULL;C1TActorPublished saved,next;entityState_t wire;gentity_t*e;char text[1024],actual[1024];int slot=-1,config=-1,ok=0,scripted;
  uint64_t profileStart,profileEpoch,profilePart;unsigned profileOwner,profileLadder=0;
  if(!input||!current||now!=level.time||!cod1EntityEpoch||cod1UnmountedPublishBusy||cod1UnmountedPublishSerial==UINT64_MAX||cod1TurretActorConfigBusy||
     !ActorGoalBuffers(input,sizeof(*input),NULL,0,NULL,0)||ActorUnmountedPublisherPrivate(input,sizeof(*input)))return 0;
@@ -131,7 +131,7 @@ static int ActorPublishUnmounted(const GscEntityRef*input,int now,int(*current)(
     int count=snprintf(bound,sizeof(bound),"j:%u:%u:%u:%u|%s",
         (unsigned)c->epoch,(unsigned)(c->epoch>>32),c->actor.slot,c->actor.generation,text);
     if(count<0||(size_t)count>=sizeof(bound))goto done;
-    slot=CS_COD1_JUMPER-CS_COD1_TURRET_ACTORS;
+    config=CS_COD1_JUMPER;
     trap_GetConfigstring(CS_COD1_JUMPER,actual,sizeof(actual));
     if(!ActorUnmountedPublishFence(c))goto done;
     if(!ActorRefEqual(&owner,&c->actor)){
@@ -145,14 +145,15 @@ static int ActorPublishUnmounted(const GscEntityRef*input,int now,int(*current)(
     }
     if(strcmp(actual,bound))goto done;
  }else{
- for(i=0;i<MAX_COD1_TURRET_ACTORS;i++)if(!strcmp(cod1TurretActorConfigs[i],text)){slot=(int)i;break;}
- if(slot<0)for(i=0;i<MAX_COD1_TURRET_ACTORS;i++)if(!cod1TurretActorConfigs[i][0]){slot=(int)i;break;}
- if(slot<0)goto done;trap_GetConfigstring(CS_COD1_TURRET_ACTORS+slot,actual,sizeof(actual));if(!ActorUnmountedPublishFence(c))goto done;
+ slot=TurretActorConfigSlot(text);
+ if(slot<0)goto done;
+ config=C1TAW_ConfigIndex(slot);
+ trap_GetConfigstring(config,actual,sizeof(actual));if(!ActorUnmountedPublishFence(c))goto done;
  if(cod1TurretActorConfigs[slot][0]){if(strcmp(actual,text))goto done;}
  else{
   if(actual[0]&&strcmp(actual,text))goto done;cod1TurretActorConfigBusy=c->epoch;
-  if(!actual[0])trap_SetConfigstring(CS_COD1_TURRET_ACTORS+slot,text);if(!ActorUnmountedPublishFence(c))goto done;
-  trap_GetConfigstring(CS_COD1_TURRET_ACTORS+slot,actual,sizeof(actual));if(!ActorUnmountedPublishFence(c)||strcmp(actual,text))goto done;
+  if(!actual[0])trap_SetConfigstring(config,text);if(!ActorUnmountedPublishFence(c))goto done;
+  trap_GetConfigstring(config,actual,sizeof(actual));if(!ActorUnmountedPublishFence(c)||strcmp(actual,text))goto done;
   strcpy(cod1TurretActorConfigs[slot],text);cod1TurretActorConfigBusy=0;
  }
  }
@@ -161,7 +162,7 @@ static int ActorPublishUnmounted(const GscEntityRef*input,int now,int(*current)(
  wire=c->body.s;C1SourceWalkClear(&wire);wire.eType=ET_GENERAL;wire.cod1TurretVersion=0;wire.cod1TurretEpochLo=(int)(uint32_t)c->epoch;wire.cod1TurretEpochHi=(int)(uint32_t)(c->epoch>>32);
  scripted=ActorScriptedClockSelected(c->lease.actorIndex);
  wire.cod1TurretActorVersion=scripted?COD1_SCRIPTED_ACTOR_WIRE_VERSION:COD1_UNMOUNTED_ACTOR_WIRE_VERSION;wire.cod1TurretActorGeneration=c->actor.generation;wire.cod1TurretActorGun=-1;wire.cod1TurretActorGunGeneration=0;
- wire.cod1TurretActorTick=now;wire.cod1TurretActorConfig=CS_COD1_TURRET_ACTORS+slot;wire.cod1TurretActorFlags=c->generic.detachedMG && !scripted?COD1_UNMOUNTED_MG_FLAGS:1;wire.pos.trType=wire.apos.trType=TR_STATIONARY;wire.eFlags&=~EF_NODRAW;
+ wire.cod1TurretActorTick=now;wire.cod1TurretActorConfig=config;wire.cod1TurretActorFlags=c->generic.detachedMG && !scripted?COD1_UNMOUNTED_MG_FLAGS:1;wire.pos.trType=wire.apos.trType=TR_STATIONARY;wire.eFlags&=~EF_NODRAW;
  VectorCopy(c->body.r.currentOrigin,wire.pos.trBase);VectorCopy(c->body.r.currentAngles,wire.apos.trBase);memset(wire.cod1TurretActorCurrent,0,sizeof(wire.cod1TurretActorCurrent));
  if(mapPacket){
   if(!scripted||!ActorUnmountedPublishFence(c)||!C1SourcePoseWireWrite(&wire,mapPacket))goto done;

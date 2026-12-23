@@ -9,6 +9,25 @@
 #define CS_COD1_TURRET_ACTORS 1750
 /* Model combinations are immutable for the map epoch, including retired owners. */
 #define MAX_COD1_TURRET_ACTORS 16
+/* The first sixteen compositions keep their original wire IDs. A second
+ * block below the shader table is independent of the jumper, ally HUD,
+ * hints and localized strings. Never recycle a live map's composition:
+ * an older snapshot may still refer to it. */
+#define CS_COD1_ACTOR_EXTRA 1407
+#define MAX_COD1_ACTOR_EXTRA 112
+#define MAX_COD1_ACTOR_CONFIGS (MAX_COD1_TURRET_ACTORS + MAX_COD1_ACTOR_EXTRA)
+#if CS_COD1_ACTOR_EXTRA < CS_MAX || CS_COD1_ACTOR_EXTRA + MAX_COD1_ACTOR_EXTRA > CS_COD1_SHADERS
+#error CoD1 actor configurations overlap legacy or shader storage
+#endif
+static int C1TAW_ConfigIndex(unsigned slot){
+ if(slot>=MAX_COD1_ACTOR_CONFIGS)return -1;
+ return slot<MAX_COD1_TURRET_ACTORS?CS_COD1_TURRET_ACTORS+(int)slot:
+     CS_COD1_ACTOR_EXTRA+(int)(slot-MAX_COD1_TURRET_ACTORS);
+}
+static int C1TAW_ConfigValid(int index){
+ return (index>=CS_COD1_TURRET_ACTORS&&index<CS_COD1_TURRET_ACTORS+MAX_COD1_TURRET_ACTORS)||
+        (index>=CS_COD1_ACTOR_EXTRA&&index<CS_COD1_ACTOR_EXTRA+MAX_COD1_ACTOR_EXTRA);
+}
 #define CS_COD1_JUMPER (CS_COD1_TURRET_ACTORS + MAX_COD1_TURRET_ACTORS)
 #define CS_COD1_ALLY_INFO (CS_COD1_JUMPER+1)
 #define COD1_ALLY_INFO_COUNT (CS_COD1_SCRIPT_HINTS-CS_COD1_ALLY_INFO)
@@ -26,7 +45,7 @@
 static int C1TAW_Valid(const entityState_t*s,int snapshotTime){unsigned g,i;int active=0;
  if(!s||(s->cod1TurretActorVersion!=COD1_TURRET_ACTOR_WIRE_VERSION&&s->cod1TurretActorVersion!=COD1_TURRET_ACTOR_WIRE_GENERIC_VERSION)||s->number<0||s->number>=MAX_GENTITIES||s->eType!=ET_GENERAL||s->pos.trType!=TR_STATIONARY||s->apos.trType!=TR_STATIONARY||
     !(s->cod1TurretEpochLo|s->cod1TurretEpochHi)||!s->cod1TurretActorGeneration||s->cod1TurretActorGun<0||s->cod1TurretActorGun>=MAX_GENTITIES||s->cod1TurretActorGun==s->number||!s->cod1TurretActorGunGeneration||
-    s->cod1TurretActorTick<0||s->cod1TurretActorTick>snapshotTime||s->cod1TurretActorConfig<CS_COD1_TURRET_ACTORS||s->cod1TurretActorConfig>=CS_COD1_TURRET_ACTORS+MAX_COD1_TURRET_ACTORS||s->cod1TurretActorFlags!=1)return 0;
+    s->cod1TurretActorTick<0||s->cod1TurretActorTick>snapshotTime||!C1TAW_ConfigValid(s->cod1TurretActorConfig)||s->cod1TurretActorFlags!=1)return 0;
  for(i=0;i<3;i++)if(!(s->pos.trBase[i]>=-1000000&&s->pos.trBase[i]<=1000000)||!(s->apos.trBase[i]>=-3600&&s->apos.trBase[i]<=3600))return 0;
  for(g=0;g<2;g++){
   for(i=0;i<25;i++)if(!(s->cod1TurretActorCurrent[g][i]>=0&&s->cod1TurretActorCurrent[g][i]<=1))return 0;

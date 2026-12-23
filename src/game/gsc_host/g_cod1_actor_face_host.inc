@@ -98,28 +98,27 @@ int G_Cod1ActorFaceUnmountedSample(const GscEntityRef*input,int now,float output
 }
 
 int G_Cod1ActorFaceUnmountedPublish(const GscEntityRef*input,int now,int(*current)(void*),void*ctx){
- C1UAPCall*c=NULL;C1TActorPublished saved,next;entityState_t wire;gentity_t*e;char text[1024],actual[1024];unsigned i;int slot=-1,ok=0;
+ C1UAPCall*c=NULL;C1TActorPublished saved,next;entityState_t wire;gentity_t*e;char text[1024],actual[1024];int slot=-1,ok=0;
  if(!input||!current||now!=level.time||!ActorFaceReady(cod1EntityEpoch)||!cod1EntityEpoch||cod1UnmountedPublishBusy||cod1UnmountedPublishSerial==UINT64_MAX||cod1TurretActorConfigBusy||
     !ActorGoalBuffers(input,sizeof(*input),NULL,0,NULL,0)||ActorUnmountedPublisherPrivate(input,sizeof(*input)))return 0;
  c=calloc(1,sizeof(*c));if(!c)return 0;c->borrowed=input;c->actor=*input;c->epoch=cod1EntityEpoch;c->serial=++cod1UnmountedPublishSerial;c->now=now;c->current=current;c->ctx=ctx;cod1UnmountedPublishBusy=c->epoch;
  if(!ActorGoalLease(&c->actor,&c->lease)||G_Cod1ActorGenericPresent(&c->actor)!=1)goto done;
  c->record=cod1Actors[c->lease.actorIndex];c->body=g_entities[c->actor.slot];c->generic=cod1GenericActors[c->lease.actorIndex];
  if(!ActorUnmountedPublishFence(c)||!TurretActorCompositionText(&c->record.modelComposition,text))goto done;
- for(i=0;i<MAX_COD1_TURRET_ACTORS;i++)if(!strcmp(cod1TurretActorConfigs[i],text)){slot=(int)i;break;}
- if(slot<0)for(i=0;i<MAX_COD1_TURRET_ACTORS;i++)if(!cod1TurretActorConfigs[i][0]){slot=(int)i;break;}
- if(slot<0)goto done;trap_GetConfigstring(CS_COD1_TURRET_ACTORS+slot,actual,sizeof(actual));if(!ActorUnmountedPublishFence(c))goto done;
+ slot=TurretActorConfigSlot(text);
+ if(slot<0)goto done;trap_GetConfigstring(C1TAW_ConfigIndex(slot),actual,sizeof(actual));if(!ActorUnmountedPublishFence(c))goto done;
  if(cod1TurretActorConfigs[slot][0]){if(strcmp(actual,text))goto done;}
  else{
   if(actual[0]&&strcmp(actual,text))goto done;cod1TurretActorConfigBusy=c->epoch;
-  if(!actual[0])trap_SetConfigstring(CS_COD1_TURRET_ACTORS+slot,text);if(!ActorUnmountedPublishFence(c))goto done;
-  trap_GetConfigstring(CS_COD1_TURRET_ACTORS+slot,actual,sizeof(actual));if(!ActorUnmountedPublishFence(c)||strcmp(actual,text))goto done;
+  if(!actual[0])trap_SetConfigstring(C1TAW_ConfigIndex(slot),text);if(!ActorUnmountedPublishFence(c))goto done;
+  trap_GetConfigstring(C1TAW_ConfigIndex(slot),actual,sizeof(actual));if(!ActorUnmountedPublishFence(c)||strcmp(actual,text))goto done;
   strcpy(cod1TurretActorConfigs[slot],text);cod1TurretActorConfigBusy=0;
  }
  saved=next=cod1UnmountedPublished[c->lease.actorIndex];if(next.used&&!ActorRefEqual(&next.owner,&c->actor))goto done;
  if(!next.used){next.used=1;next.owner=c->actor;next.previous=c->body.s;next.oldFlags=c->body.flags;next.oldSvFlags=c->body.r.svFlags;}
  wire=c->body.s;wire.eType=ET_GENERAL;wire.cod1TurretVersion=0;wire.cod1TurretEpochLo=(int)(uint32_t)c->epoch;wire.cod1TurretEpochHi=(int)(uint32_t)(c->epoch>>32);
  wire.cod1TurretActorVersion=COD1_FACE_UNMOUNTED_ACTOR_WIRE_VERSION;wire.cod1TurretActorGeneration=c->actor.generation;wire.cod1TurretActorGun=-1;wire.cod1TurretActorGunGeneration=0;
- wire.cod1TurretActorTick=now;wire.cod1TurretActorConfig=CS_COD1_TURRET_ACTORS+slot;wire.cod1TurretActorFlags=1;wire.pos.trType=wire.apos.trType=TR_STATIONARY;wire.eFlags&=~EF_NODRAW;
+ wire.cod1TurretActorTick=now;wire.cod1TurretActorConfig=C1TAW_ConfigIndex(slot);wire.cod1TurretActorFlags=1;wire.pos.trType=wire.apos.trType=TR_STATIONARY;wire.eFlags&=~EF_NODRAW;
  VectorCopy(c->body.r.currentOrigin,wire.pos.trBase);VectorCopy(c->body.r.currentAngles,wire.apos.trBase);memset(wire.cod1TurretActorCurrent,0,sizeof(wire.cod1TurretActorCurrent));
  if(!G_Cod1ActorFaceUnmountedSample(&c->actor,now,wire.cod1TurretActorGenericCurrent,wire.cod1TurretActorPhases,ActorUnmountedPublishFence,c)||
     !C1FUAW_Valid(&wire,now)||!ActorUnmountedPublishCurrent(c)||memcmp(cod1UnmountedPublished+c->lease.actorIndex,&saved,sizeof(saved)))goto done;
