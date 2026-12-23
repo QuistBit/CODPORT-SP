@@ -15,7 +15,8 @@ enum { C1GA_COUNT=12, GSC_ACTOR_ANIMATION_CLEAR=1, GSC_ACTOR_ANIMATION_SET=2,
        GSC_ACTOR_ANIMATION_FLAGGED_RESTART=6, GSC_ACTOR_ANIMATION_KNOB_ALL=7,
        GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART=11, GSC_ACTOR_ANIMATION_FLAGGED_ALL=12,
        GSC_ACTOR_ANIMATION_KNOB=14, GSC_ACTOR_INTERRUPT_POINT=15, GSC_ACTOR_ANIMATION_FLAGGED_KNOB=16,
-       GSC_ACTOR_ANIMATION_KNOB_ALL_RESTART=17, GSC_ACTOR_ANIMATION_KNOB_RESTART=19 };
+       GSC_ACTOR_ANIMATION_KNOB_ALL_RESTART=17, GSC_ACTOR_ANIMATION_KNOB_RESTART=19,
+       GSC_ACTOR_ANIMATION_FLAGGED_SET=21, GSC_ACTOR_ANIMATION_FLAGGED_SET_RESTART=22 };
 typedef struct { unsigned ordinal; } Bound;
 typedef struct { unsigned method; Bound animation[6]; unsigned scalar_bits[3]; char notify[80]; } GscActorAnimationRequest;
 typedef struct { char name[64]; } C1ActorXAnimCommand;
@@ -108,11 +109,11 @@ int main(void){
   q.method=GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART;
   assert(ActorMapPathDispatch(&m)==prior.phase.generation);
   memset(q.notify,'x',sizeof(q.notify));assert(!ActorMapPathDispatch(&m));
-  /* All nine body methods share one prior pose. A true command still
+  /* All eleven body methods share one prior pose. A true command still
    * needs the matching root and notification shape for its method. */
-  for(unsigned method=1;method<=19;method++)for(unsigned flags=0;flags<4;flags++){
+  for(unsigned method=1;method<=22;method++)for(unsigned flags=0;flags<4;flags++){
    int all=method==7||method==11||method==12||method==17;
-   int named=method==6||method==11||method==12||method==16;
+   int named=method==6||method==11||method==12||method==16||method==21||method==22;
    int plain=method==1||method==14||method==19;
    int expect=(plain||all||named)&&flags==(unsigned)(all+2*named);
    memset(&q,0,sizeof(q));q.method=method;q.animation[0].ordinal=n;
@@ -124,7 +125,7 @@ int main(void){
     BAD(wave,0);BAD(cod1Actors[0].mapPath.frame,0);BAD(notes.pending[n],1);BAD(notes.pendingTick[n],450);
    }
   }
-  puts("PASS 76 method, root and notification combinations in a trigger wave");
+  puts("PASS 88 method, root and notification combinations in a trigger wave");
   memset(&q,0,sizeof(q));q.method=GSC_ACTOR_INTERRUPT_POINT;
   assert(!ActorMapTriggerPathEdit(&m,cod1GenericActors));
   assert(ActorMapPathDispatch(&m)==prior.phase.generation);

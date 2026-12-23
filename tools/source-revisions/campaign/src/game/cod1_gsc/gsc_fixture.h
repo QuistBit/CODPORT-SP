@@ -1634,7 +1634,7 @@ typedef struct {
     uint32_t method,tree_index,declared_count,compiled_count;
     int32_t now_ms;
     char tree[64];
-    /* Present only on the dedicated normal command. High word is
+    /* Normal root motion and dynamic weight commands. High word is
      * the 1-based namespace index, low word is the retained native row. */
     uint32_t argc,clip,root,origin_bits[3],angles_bits[3];
     char animation[64],notify[128];
@@ -2199,7 +2199,8 @@ enum {GSC_ACTOR_ANIMATION_CLEAR=1,GSC_ACTOR_ANIMATION_SET,GSC_ACTOR_ANIMATION_PR
       GSC_ACTOR_ANIMATION_ENTER_PRONE,GSC_ACTOR_ANIMATION_EXIT_PRONE,GSC_ACTOR_ANIMATION_FLAGGED_RESTART,GSC_ACTOR_ANIMATION_KNOB_ALL,GSC_ACTOR_ANIMATION_ORIENT_MODE,GSC_ACTOR_ANIMATION_UPDATE_PRONE,GSC_ACTOR_ANIMATION_ANIM_MODE,GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART,GSC_ACTOR_ANIMATION_FLAGGED_ALL,
       /* Internal failed-GetFloat prefix acknowledgment; never a GSC method. */
       GSC_ACTOR_ANIMATION_ORIENT_ERROR_PREFIX,GSC_ACTOR_ANIMATION_KNOB,GSC_ACTOR_INTERRUPT_POINT,GSC_ACTOR_ANIMATION_FLAGGED_KNOB,GSC_ACTOR_ANIMATION_KNOB_ALL_RESTART,GSC_ACTOR_ANIMATION_AIM_NODES,GSC_ACTOR_ANIMATION_KNOB_RESTART,
-      GSC_ACTOR_ANIMATION_SET_TURRET};
+      GSC_ACTOR_ANIMATION_SET_TURRET,GSC_ACTOR_ANIMATION_FLAGGED_SET,
+      GSC_ACTOR_ANIMATION_FLAGGED_SET_RESTART};
 typedef struct {GscEntityRef entity;int32_t now_ms;uint32_t method,precision_bits,rounding;
     uint64_t runtime_identity,catalog_identity;GscAnimationLengthRequest animation[6];
     uint32_t scalar_bits[3];char notify[64];} GscActorAnimationRequest;

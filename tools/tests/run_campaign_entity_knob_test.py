@@ -44,7 +44,7 @@ typedef struct {int kind; unsigned object; char str[128]; float number;} Value;
 VM_ENV = r"""
 typedef struct {struct {unsigned count;} map_animation_names;} TestProgram;
 typedef struct {
-    int actor_animations_enabled,map_actor_animations_enabled,flagged_all_enabled,r243_source_step_active;
+    int actor_animations_enabled,map_actor_animations_enabled,flagged_all_enabled,flagged_all_restart_enabled,r243_source_step_active;
     TestProgram *program;
     struct {AnimationNamespaceEntry entries[4]; AnimationNamespaceCatalog catalogs[3];} animation_namespace;
 } GscRuntime;

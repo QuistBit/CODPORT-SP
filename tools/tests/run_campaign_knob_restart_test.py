@@ -37,9 +37,23 @@ int main(void){
   CHECK(cmd.blend==.1f&&cmd.weight==1&&cmd.rate==0&&apply(&tree,cmd));
   row=C1XAnimGet(&tree,node);
   CHECK(row&&row->server.phase==0&&row->server.rate==0&&!row->flag.token);
+  /* A named ordinary setter must leave phase and siblings alone.
+   * Only the restart form rewinds the selected leaf. */
+  strcpy(q.notify,"done");q.method=GSC_ACTOR_ANIMATION_FLAGGED_SET;
+  CHECK(!command(&q,0,&cmd)&&command(&q,1,&cmd));
+  CHECK(cmd.kind==C1XANIM_SET&&!cmd.restart&&cmd.token==node+1);
+  CHECK(C1XAnimStart(&tx,&tree));C1XAnimEdit(&tx,node)->server.phase=.5f;
+  CHECK(C1XAnimCommit(&tx)&&apply(&tree,cmd));
+  row=C1XAnimGet(&tree,node);
+  CHECK(row&&row->server.phase==.5f&&row->flag.token==node+1);
+  q.method=GSC_ACTOR_ANIMATION_FLAGGED_SET_RESTART;
+  CHECK(!command(&q,0,&cmd)&&command(&q,1,&cmd));
+  CHECK(cmd.kind==C1XANIM_SET&&cmd.restart&&cmd.token==node+1&&apply(&tree,cmd));
+  row=C1XAnimGet(&tree,node);
+  CHECK(row&&!row->server.phase&&row->flag.token==node+1);
   C1XAnimDestroy(&tree);
  }
- puts("PASS mapped restart resets phase at rate zero without a notification");
+ puts("PASS mapped restart at rate zero and named SetAnim with or without restart");
  return 0;
 }
 """

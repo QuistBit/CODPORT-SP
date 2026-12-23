@@ -182,6 +182,16 @@ GscScriptPlayback *G_Cod1ScriptPlayback(const GscEntityRef *ref,const GscTreeMod
     if (!G_Cod1ScriptTreeCurrent(ref,model)) return NULL;
     return &scriptModelThreads[ref->slot].playback;
 }
+/* An animation goal is not permission to construct a DObj, select a
+ * tree or displace its normal record. Borrow only a previous selection. */
+GscTreeModel *G_Cod1ScriptTreeSelected(const GscEntityRef *ref) {
+    ScriptModelThreadOwner *r;
+    if (!ref || ref->slot>=MAX_GENTITIES || !G_Cod1ScriptFrameEntered()) return NULL;
+    r=scriptModelThreads+ref->slot;
+    if (!r->tree.topology || !r->playback.space.definition ||
+        !G_Cod1ScriptTreeCurrent(ref,&r->tree)) return NULL;
+    return &r->tree;
+}
 GscTreeModel *G_Cod1ScriptTreeAcquire(const GscEntityRef *input) {
     GscEntityRef ref;
     ScriptModelThreadOwner *r;

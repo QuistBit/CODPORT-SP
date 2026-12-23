@@ -28,32 +28,57 @@ static int GscPlaybackLayout(const GscSession *s,const GscEntityTreeRequest *q,
         } else {
             if (!row.declaration || row.flags || !memchr(row.name,0,sizeof(row.name)) ||
                 !row.name[0] || (i==leaf && (q->method==GSC_ENTITY_NORMAL_START ||
-                 q->method==GSC_ENTITY_FLAGGED_KNOB_ALL) && strcmp(row.name,q->animation))) return 0;
+                 Cod1EntityGoalOperation(q->method)) && strcmp(row.name,q->animation))) return 0;
             strcpy(target->name,row.name);
         }
     }
     return !layout->row[leaf].children;
 }
-/* A vehicle already owns a resident DObj and the selection from useAnimTree.
- * Never construct a scripted root-motion record or take over its path. */
-static int GscVehicleKnobInvoke(GscSession *s,const GscEntityTreeRequest *q,
+/* Goal commands share the selected DObj clock. Keep vehicle paths and
+ * the independent script_model normal record out of the transaction. */
+static int GscEntityGoalCurrent(const GscTreeModel *m,const GscTreeModel *seal,
+        GscVehicleRow *row,GscScriptPlayback *play,const GscSession *s,
+        const GscEntityTreeRequest *q,GscEntityTreeCurrent current,void *ctx,
+        int now,int frame,const cod1PlayRequest_t *in,int claim) {
+    if (!GscTreeModelCurrent(m,seal,row,s,q,current,ctx,now,frame,0)) return 0;
+    if (row) {
+        if (play || row->treeCursor!=in->cursor ||
+            memcmp(&row->treeSpace,&in->space,sizeof(in->space))) return 0;
+    } else if (!play || play!=G_Cod1ScriptPlayback(&q->entity,m) ||
+               play->cursor!=in->cursor || memcmp(&play->space,&in->space,sizeof(in->space))) return 0;
+    return !claim || gsc_session_entity_tree_physical(s,q,current,ctx,now,1);
+}
+static int GscEntityGoalInvoke(GscSession *s,const GscEntityTreeRequest *q,
         GscEntityTreeCurrent current,void *ctx) {
     cod1PlayRequest_t in={0};
     cod1PlayResult_t out={0};
-    GscTreeModel model,seal;
-    GscVehicleRow *row;
+    GscTreeModel vehicle={0},*model,seal;
+    GscVehicleRow *row=NULL;
+    GscScriptPlayback *play=NULL;
     int now=level.time,frame=level.framenum;
-    if (!gsc_session_entity_tree_physical(s,q,current,ctx,now,0) ||
-        q->method!=GSC_ENTITY_FLAGGED_KNOB_ALL || !q->definition_identity ||
-        !G_Cod1VehicleScriptTree(&q->entity,&model) || !model.topology ||
-        !(row=GscVehicleFind(&q->entity))) return 0;
-    seal=model;
+    unsigned op;
+    if (!s || !q || !current || !(op=Cod1EntityGoalOperation(q->method)) ||
+        !q->definition_identity || !(q->clip&65535) || q->clip>>16!=q->tree_index ||
+        !gsc_session_entity_tree_physical(s,q,current,ctx,now,0) ||
+        !G_Cod1EntitySameAllocation(&q->entity)) return 0;
+    if (g_entities[q->entity.slot].s.density==COD1_VEHICLE_NET_MARKER) {
+        if (!G_Cod1VehicleScriptTree(&q->entity,&vehicle) ||
+            !(row=GscVehicleFind(&q->entity))) return 0;
+        model=&vehicle;
+        in.cursor=row->treeCursor;
+    } else {
+        model=G_Cod1ScriptTreeSelected(&q->entity);
+        if (!model || !(play=G_Cod1ScriptPlayback(&q->entity,model))) return 0;
+        in.cursor=play->cursor;
+    }
+    if (!model->topology) return 0;
+    seal=*model;
     in.version=COD1_PLAYBACK_VERSION;in.bytes=sizeof(in);
-    in.key=model.key;in.topology=model.topology;in.revision=model.revision;
-    in.space=GscTreeSpace(q);in.cursor=row->treeCursor;in.gameTime=now;
-    if (!GscTreeModelCurrent(&model,&seal,row,s,q,current,ctx,now,frame,0) ||
-        memcmp(&row->treeSpace,&in.space,sizeof(in.space)) || current(ctx,q)!=1 ||
-        !GscTreeModelCurrent(&model,&seal,row,s,q,current,ctx,now,frame,0)) return 0;
+    in.key=model->key;in.topology=model->topology;in.revision=model->revision;
+    in.space=GscTreeSpace(q);in.gameTime=now;
+    if (!GscEntityGoalCurrent(model,&seal,row,play,s,q,current,ctx,now,frame,&in,0) ||
+        current(ctx,q)!=1 ||
+        !GscEntityGoalCurrent(model,&seal,row,play,s,q,current,ctx,now,frame,&in,0)) return 0;
     if (!in.cursor) {
         cod1PlayLayout_t layout={0};
         in.operation=COD1_PLAY_LOAD;
@@ -61,22 +86,25 @@ static int GscVehicleKnobInvoke(GscSession *s,const GscEntityTreeRequest *q,
             trap_Cod1DObjPlayback(&in,&layout,&out,NULL)!=COD1_DOBJ_OK ||
             out.version!=in.version || out.bytes!=sizeof(out) || !out.frame || out.cursor) return 0;
     }
-    /* A resource load may have retired the receiver. Recheck both the
-     * session call and its exact tree before committing the command. */
-    if (!GscTreeModelCurrent(&model,&seal,row,s,q,current,ctx,now,frame,0) ||
-        current(ctx,q)!=1 || !GscTreeModelCurrent(&model,&seal,row,s,q,current,ctx,now,frame,1) ||
-        row->treeCursor!=in.cursor || memcmp(&row->treeSpace,&in.space,sizeof(in.space))) return 0;
-    in.operation=COD1_PLAY_FLAGGED_KNOB_ALL;in.clip=q->clip;in.root=q->root;
+    /* Resource reads may have retired the receiver. Claim this exact
+     * request once, immediately before the callback-free command. */
+    if (!GscEntityGoalCurrent(model,&seal,row,play,s,q,current,ctx,now,frame,&in,0) ||
+        current(ctx,q)!=1 ||
+        !GscEntityGoalCurrent(model,&seal,row,play,s,q,current,ctx,now,frame,&in,1)) return 0;
+    in.operation=op;in.clip=q->clip;in.root=q->root;
     memcpy(in.origin,q->origin_bits,sizeof(in.origin));
     memcpy(in.notify,q->notify,sizeof(in.notify));
     if (trap_Cod1DObjPlayback(&in,NULL,&out,NULL)!=COD1_DOBJ_OK ||
         !GscPlaybackResult(&out,in.cursor) ||
-        !GscTreeModelCurrent(&model,&seal,row,s,q,current,ctx,now,frame,0) ||
-        row->treeCursor!=in.cursor || memcmp(&row->treeSpace,&in.space,sizeof(in.space))) return 0;
-    row->treeCursor=out.cursor;
+        !GscEntityGoalCurrent(model,&seal,row,play,s,q,current,ctx,now,frame,&in,0)) return 0;
+    if (row) row->treeCursor=out.cursor;
+    else {
+        play->cursor=out.cursor;
+        if (!G_Cod1ScriptPlayingSet(&q->entity,model)) return 0;
+    }
     if (g_debugMove.integer>1)
-        G_Printf("[vehicle animation] owner=%u tick=%d tree=%s clip=%s node=%u event=%s\n",
-                 q->entity.slot,now,q->tree,q->animation,in.clip&65535,in.notify);
+        G_Printf("[entity animation] owner=%u tick=%d tree=%s clip=%s node=%u event=%s op=%u\n",
+                 q->entity.slot,now,q->tree,q->animation,in.clip&65535,in.notify,op);
     return 1;
 }
 

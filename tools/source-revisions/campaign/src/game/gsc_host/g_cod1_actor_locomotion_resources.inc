@@ -411,7 +411,8 @@ static int ActorLocomotionStage(C1GARecord*r,const GscActorAnimationRequest*q,C1
     !r->notify||ActorGenericNamedPending(r)||(!edit&&r->notify->serial==UINT64_MAX))return 0;
  memcpy(f,q->scalar_bits,12);
  named=q->method==GSC_ACTOR_ANIMATION_FLAGGED_ALL||q->method==GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART||
-       q->method==GSC_ACTOR_ANIMATION_FLAGGED_KNOB||q->method==GSC_ACTOR_ANIMATION_FLAGGED_RESTART;
+       q->method==GSC_ACTOR_ANIMATION_FLAGGED_KNOB||q->method==GSC_ACTOR_ANIMATION_FLAGGED_RESTART||
+       (mapped&&(q->method==GSC_ACTOR_ANIMATION_FLAGGED_SET||q->method==GSC_ACTOR_ANIMATION_FLAGGED_SET_RESTART));
  if(named){end=memchr(q->notify,0,sizeof(q->notify));if(!end||end==q->notify)return 0;token=n+1;}
  else if(q->notify[0])return 0;
  if(q->method==GSC_ACTOR_ANIMATION_KNOB_ALL||q->method==GSC_ACTOR_ANIMATION_KNOB_ALL_RESTART||
@@ -420,12 +421,15 @@ static int ActorLocomotionStage(C1GARecord*r,const GscActorAnimationRequest*q,C1
   cmd.kind=C1XANIM_KNOB_ALL;
   cmd.restart=q->method==GSC_ACTOR_ANIMATION_KNOB_ALL_RESTART||q->method==GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART;
  }else if(q->method==GSC_ACTOR_ANIMATION_SET||q->method==GSC_ACTOR_ANIMATION_KNOB||
-          (mapped&&q->method==GSC_ACTOR_ANIMATION_KNOB_RESTART)||
+          (mapped&&(q->method==GSC_ACTOR_ANIMATION_KNOB_RESTART||q->method==GSC_ACTOR_ANIMATION_FLAGGED_SET||
+                    q->method==GSC_ACTOR_ANIMATION_FLAGGED_SET_RESTART))||
           q->method==GSC_ACTOR_ANIMATION_FLAGGED_KNOB||q->method==GSC_ACTOR_ANIMATION_FLAGGED_RESTART){
-  /* A normal restart has no notification owner. Carry rate zero to
-   * XAnim so a scripted aiming pose can stay on its first frame. */
-  cmd.kind=q->method==GSC_ACTOR_ANIMATION_SET?C1XANIM_SET:C1XANIM_KNOB;
-  cmd.restart=q->method==GSC_ACTOR_ANIMATION_FLAGGED_RESTART||q->method==GSC_ACTOR_ANIMATION_KNOB_RESTART;
+  /* Ordinary flagged SetAnim is operation 109, even on restart.
+   * Only a knob clears siblings. Preserve rate zero on held poses. */
+  cmd.kind=(q->method==GSC_ACTOR_ANIMATION_SET||q->method==GSC_ACTOR_ANIMATION_FLAGGED_SET||
+            q->method==GSC_ACTOR_ANIMATION_FLAGGED_SET_RESTART)?C1XANIM_SET:C1XANIM_KNOB;
+  cmd.restart=q->method==GSC_ACTOR_ANIMATION_FLAGGED_RESTART||q->method==GSC_ACTOR_ANIMATION_KNOB_RESTART||
+              q->method==GSC_ACTOR_ANIMATION_FLAGGED_SET_RESTART;
  }else if(q->method==GSC_ACTOR_ANIMATION_CLEAR){
   cmd.kind=C1XANIM_CLEAR;
  }else return 0;

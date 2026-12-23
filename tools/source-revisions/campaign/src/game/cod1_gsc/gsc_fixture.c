@@ -1163,13 +1163,25 @@ static int actor_look_kind(int d){return d>ENTITY_METHOD_ACTOR_LOOK_BASE&&d<=ENT
 static int actor_look_tag(int k){return k==GSC_ACTOR_LOOK_TAG_ANGLES||k==GSC_ACTOR_LOOK_TAG_ORIGIN;}
 static int actor_look_descriptor(const GscProgram *g,const char *name){static const char *const names[]={"setlookatanimnodes","setlookat","setlookatyawlimits","stoplookat","gettagangles","cansee","gettagorigin","canshoot","shoot","aimatpos","maymovetopoint","checkprone","traversemode","getnegotiationendpos","melee"};int n;if(!g->actor_look_selected)return -1;for(n=0;n<GSC_ACTOR_LOOK_MELEE;n++)if(callable_name_equal(g,name,names[n]))return ENTITY_METHOD_ACTOR_LOOK_BASE+n+1;return -1;}
 enum {ENTITY_METHOD_ACTOR_ANIMATION_BASE=1100,ENTITY_METHOD_ACTOR_ANIMATION_LAST=ENTITY_METHOD_ACTOR_ANIMATION_BASE+GSC_ACTOR_ANIMATION_FLAGGED_ALL};
+static int actor_animation_single_notify(int k){
+ return k==GSC_ACTOR_ANIMATION_FLAGGED_RESTART||k==GSC_ACTOR_ANIMATION_FLAGGED_KNOB||
+    k==GSC_ACTOR_ANIMATION_FLAGGED_SET||k==GSC_ACTOR_ANIMATION_FLAGGED_SET_RESTART;
+}
 static int actor_animation_kind(int d){
+ if(d==ENTITY_METHOD_ACTOR_ANIMATION_BASE+GSC_ACTOR_ANIMATION_FLAGGED_SET)return GSC_ACTOR_ANIMATION_FLAGGED_SET;
+ if(d==ENTITY_METHOD_ACTOR_ANIMATION_BASE+GSC_ACTOR_ANIMATION_FLAGGED_SET_RESTART)return GSC_ACTOR_ANIMATION_FLAGGED_SET_RESTART;
  if(d==ENTITY_METHOD_ACTOR_ANIMATION_BASE+GSC_ACTOR_ANIMATION_SET_TURRET)return GSC_ACTOR_ANIMATION_SET_TURRET;
  if(d==ENTITY_METHOD_ACTOR_ANIMATION_BASE+GSC_ACTOR_ANIMATION_KNOB_RESTART)return GSC_ACTOR_ANIMATION_KNOB_RESTART;
  if(d==ENTITY_METHOD_ACTOR_ANIMATION_BASE+GSC_ACTOR_ANIMATION_AIM_NODES)return GSC_ACTOR_ANIMATION_AIM_NODES;if(d==ENTITY_METHOD_ACTOR_ANIMATION_BASE+GSC_ACTOR_INTERRUPT_POINT || d==ENTITY_METHOD_ACTOR_ANIMATION_BASE+GSC_ACTOR_ANIMATION_FLAGGED_KNOB)return d-ENTITY_METHOD_ACTOR_ANIMATION_BASE;
  if(d==ENTITY_METHOD_ACTOR_ANIMATION_BASE+GSC_ACTOR_ANIMATION_KNOB_ALL_RESTART)return GSC_ACTOR_ANIMATION_KNOB_ALL_RESTART;
  return d==ENTITY_METHOD_ACTOR_ANIMATION_BASE+GSC_ACTOR_ANIMATION_KNOB?GSC_ACTOR_ANIMATION_KNOB:d>ENTITY_METHOD_ACTOR_ANIMATION_BASE&&d<=ENTITY_METHOD_ACTOR_ANIMATION_LAST?d-ENTITY_METHOD_ACTOR_ANIMATION_BASE:0;}
 static int actor_animation_descriptor(const GscProgram *g,const char *name){
+ if(g->map_actor_animations_selected&&g->actor_animations_selected&&!g->turret_animations_selected){
+    if(callable_name_equal(g,name,"setflaggedanim"))
+        return ENTITY_METHOD_ACTOR_ANIMATION_BASE+GSC_ACTOR_ANIMATION_FLAGGED_SET;
+    if(callable_name_equal(g,name,"setflaggedanimrestart"))
+        return ENTITY_METHOD_ACTOR_ANIMATION_BASE+GSC_ACTOR_ANIMATION_FLAGGED_SET_RESTART;
+ }
  if(g->map_actor_animations_selected&&g->actor_animations_selected&&!g->turret_animations_selected&&
     callable_name_equal(g,name,"setturretanim"))
     return ENTITY_METHOD_ACTOR_ANIMATION_BASE+GSC_ACTOR_ANIMATION_SET_TURRET;
@@ -1312,7 +1324,7 @@ static int entity_method_arity(int descriptor) {
     if(entity_normal_method(descriptor))return descriptor==GSC_ENTITY_NORMAL_STOP?0:-1;
     if(descriptor==ENTITY_METHOD_SCRIPTED_START||descriptor==ENTITY_METHOD_SCRIPT_STATE||descriptor==ENTITY_METHOD_SCRIPTED_PREFIX||descriptor==ENTITY_METHOD_ACTOR_DROP)return -1;
     if(actor_look_kind(descriptor)){int k=actor_look_kind(descriptor);return k==GSC_ACTOR_NEGOTIATION_END||k==GSC_ACTOR_LOOK_MELEE?0:k==GSC_ACTOR_LOOK_NODES||k==GSC_ACTOR_LOOK_YAW_LIMITS||k==GSC_ACTOR_LOOK_CHECK_PRONE?3:k==GSC_ACTOR_LOOK_TARGET||k==GSC_ACTOR_LOOK_STOP?-1:1;}
-    if(actor_animation_kind(descriptor)){int k=actor_animation_kind(descriptor);return (k==GSC_ACTOR_ANIMATION_KNOB_RESTART||k==GSC_ACTOR_ANIMATION_SET_TURRET)?-1:k==GSC_ACTOR_ANIMATION_AIM_NODES?6:k==GSC_ACTOR_ANIMATION_ORIENT_MODE?-1:k==GSC_ACTOR_ANIMATION_CLEAR?2:(k==GSC_ACTOR_ANIMATION_PRONE_NODES||k==GSC_ACTOR_ANIMATION_UPDATE_PRONE)?5:(k==GSC_ACTOR_ANIMATION_SET||(k==GSC_ACTOR_ANIMATION_FLAGGED_RESTART||k==GSC_ACTOR_ANIMATION_FLAGGED_KNOB)||(k==GSC_ACTOR_ANIMATION_KNOB_ALL||k==GSC_ACTOR_ANIMATION_KNOB_ALL_RESTART)||(k==GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART||k==GSC_ACTOR_ANIMATION_FLAGGED_ALL))?-1:1;}
+    if(actor_animation_kind(descriptor)){int k=actor_animation_kind(descriptor);return (k==GSC_ACTOR_ANIMATION_KNOB_RESTART||k==GSC_ACTOR_ANIMATION_SET_TURRET)?-1:k==GSC_ACTOR_ANIMATION_AIM_NODES?6:k==GSC_ACTOR_ANIMATION_ORIENT_MODE?-1:k==GSC_ACTOR_ANIMATION_CLEAR?2:(k==GSC_ACTOR_ANIMATION_PRONE_NODES||k==GSC_ACTOR_ANIMATION_UPDATE_PRONE)?5:(k==GSC_ACTOR_ANIMATION_SET||actor_animation_single_notify(k)||(k==GSC_ACTOR_ANIMATION_KNOB_ALL||k==GSC_ACTOR_ANIMATION_KNOB_ALL_RESTART)||(k==GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART||k==GSC_ACTOR_ANIMATION_FLAGGED_ALL))?-1:1;}
     int animation=turret_animation_kind(descriptor);if(animation)return animation==GSC_ANIMATION_STOP_USE_TREE?0:animation==GSC_ANIMATION_SET_KNOB_RESTART?-1:1;
     int turret=turret_method_kind(descriptor);
     /* GAME 33680 asks for parameter 0 only when this instruction runs. */
@@ -1350,7 +1362,7 @@ static int entity_method_argc_valid(int descriptor,int argc) {
     if(descriptor==ENTITY_METHOD_SCRIPTED_PREFIX)return argc>=0&&argc<=6;
     if(descriptor==ENTITY_METHOD_ACTOR_DROP)return argc>=1&&argc<=MAX_PARAMS;
     if(actor_look_kind(descriptor)){int k=actor_look_kind(descriptor);return k==GSC_ACTOR_LOOK_SHOOT||k==GSC_ACTOR_LOOK_MELEE?argc>=0&&argc<=MAX_PARAMS:(k==GSC_ACTOR_LOOK_TARGET||k==GSC_ACTOR_LOOK_CAN_SHOOT)?argc>=1&&argc<=2:k==GSC_ACTOR_LOOK_STOP?argc>=0&&argc<=1:argc==entity_method_arity(descriptor);}
-    if(actor_animation_kind(descriptor)){int k=actor_animation_kind(descriptor);return k==GSC_ACTOR_ANIMATION_SET_TURRET?(argc>=1&&argc<=MAX_PARAMS):k==GSC_ACTOR_ANIMATION_ORIENT_MODE?(argc>=0&&argc<=MAX_PARAMS):(k==GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART||k==GSC_ACTOR_ANIMATION_FLAGGED_ALL)?argc>=3&&argc<=6:(k==GSC_ACTOR_ANIMATION_SET||k==GSC_ACTOR_ANIMATION_KNOB||k==GSC_ACTOR_ANIMATION_KNOB_RESTART)?argc>=1&&argc<=4:((k==GSC_ACTOR_ANIMATION_FLAGGED_RESTART||k==GSC_ACTOR_ANIMATION_FLAGGED_KNOB)||(k==GSC_ACTOR_ANIMATION_KNOB_ALL||k==GSC_ACTOR_ANIMATION_KNOB_ALL_RESTART))?argc>=2&&argc<=5:argc==entity_method_arity(descriptor);}
+    if(actor_animation_kind(descriptor)){int k=actor_animation_kind(descriptor);return k==GSC_ACTOR_ANIMATION_SET_TURRET?(argc>=1&&argc<=MAX_PARAMS):k==GSC_ACTOR_ANIMATION_ORIENT_MODE?(argc>=0&&argc<=MAX_PARAMS):(k==GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART||k==GSC_ACTOR_ANIMATION_FLAGGED_ALL)?argc>=3&&argc<=6:(k==GSC_ACTOR_ANIMATION_SET||k==GSC_ACTOR_ANIMATION_KNOB||k==GSC_ACTOR_ANIMATION_KNOB_RESTART)?argc>=1&&argc<=4:(actor_animation_single_notify(k)||(k==GSC_ACTOR_ANIMATION_KNOB_ALL||k==GSC_ACTOR_ANIMATION_KNOB_ALL_RESTART))?argc>=2&&argc<=5:argc==entity_method_arity(descriptor);}
     if(turret_animation_kind(descriptor))return turret_animation_kind(descriptor)==GSC_ANIMATION_SET_KNOB_RESTART?(argc>=1&&argc<=4):argc==entity_method_arity(descriptor);
     if(spatial_method_kind(descriptor)||entity_coordinate(descriptor))return argc==entity_method_arity(descriptor);
     if(entity_operation(descriptor))return argc==(descriptor==ENTITY_OP_SETANGLES?1:0);
@@ -3564,8 +3576,8 @@ static int program_link_strict(GscProgram *g,const Func *selected,const char *en
                  * operands must not bypass their committed-error prefix.
                  * 69010 also checks the Actor before GetAnim(0). */
                 for(a=0;k!=GSC_ACTOR_ANIMATION_ORIENT_MODE&&k!=GSC_ACTOR_ANIMATION_SET_TURRET&&a<i->argc;a++) {const Expr *e=&g->expr[i->args[a]];int type=known_value_kind(g,i->args[a]);
-                    int string=((k==GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART||k==GSC_ACTOR_ANIMATION_FLAGGED_ALL)||(k==GSC_ACTOR_ANIMATION_FLAGGED_RESTART||k==GSC_ACTOR_ANIMATION_FLAGGED_KNOB)||k==GSC_ACTOR_ANIMATION_ORIENT_MODE||k==GSC_ACTOR_ANIMATION_ANIM_MODE)&&a==0;
-                    int anim=k==GSC_ACTOR_ANIMATION_AIM_NODES?1:(k==GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART||k==GSC_ACTOR_ANIMATION_FLAGGED_ALL)?(a==1||a==2):((k==GSC_ACTOR_ANIMATION_KNOB_ALL||k==GSC_ACTOR_ANIMATION_KNOB_ALL_RESTART)||k==GSC_ACTOR_ANIMATION_UPDATE_PRONE)?a<2:k==GSC_ACTOR_ANIMATION_PRONE_NODES?a>=2:(k==GSC_ACTOR_ANIMATION_CLEAR||k==GSC_ACTOR_ANIMATION_SET||k==GSC_ACTOR_ANIMATION_KNOB||k==GSC_ACTOR_ANIMATION_KNOB_RESTART)?a==0:(k==GSC_ACTOR_ANIMATION_FLAGGED_RESTART||k==GSC_ACTOR_ANIMATION_FLAGGED_KNOB)&&a==1;
+                    int string=((k==GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART||k==GSC_ACTOR_ANIMATION_FLAGGED_ALL)||actor_animation_single_notify(k)||k==GSC_ACTOR_ANIMATION_ORIENT_MODE||k==GSC_ACTOR_ANIMATION_ANIM_MODE)&&a==0;
+                    int anim=k==GSC_ACTOR_ANIMATION_AIM_NODES?1:(k==GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART||k==GSC_ACTOR_ANIMATION_FLAGGED_ALL)?(a==1||a==2):((k==GSC_ACTOR_ANIMATION_KNOB_ALL||k==GSC_ACTOR_ANIMATION_KNOB_ALL_RESTART)||k==GSC_ACTOR_ANIMATION_UPDATE_PRONE)?a<2:k==GSC_ACTOR_ANIMATION_PRONE_NODES?a>=2:(k==GSC_ACTOR_ANIMATION_CLEAR||k==GSC_ACTOR_ANIMATION_SET||k==GSC_ACTOR_ANIMATION_KNOB||k==GSC_ACTOR_ANIMATION_KNOB_RESTART)?a==0:actor_animation_single_notify(k)&&a==1;
                     if((string&&((type>=0&&type!=V_STRING)||e->kind==E_ANIM_REF||e->kind==E_ANIMTREE_VALUE))||
                        (anim&&(type>=0||e->kind==E_ANIMTREE_VALUE))||
                        (!string&&!anim&&((type>=0&&type!=V_NUMBER)||e->kind==E_ANIM_REF||e->kind==E_ANIMTREE_VALUE))) {
@@ -5250,7 +5262,7 @@ int gsc_runtime_entity_tree_matches(const GscRuntime *r,const GscEntityTreeReque
     if(!q->tree_index||q->tree_index>r->program->map_animation_names.count)return 0;
     const AnimationNamespaceCatalog *c=&r->animation_namespace.catalogs[q->tree_index-1];
     return (q->method==GSC_ANIMATION_USE_TREE||q->method==GSC_ENTITY_NORMAL_START||
-            q->method==GSC_ENTITY_FLAGGED_KNOB_ALL)&&def&&def->token==c->source_token&&
+            Cod1EntityGoalOperation(q->method))&&def&&def->token==c->source_token&&
         c->definition.identity==q->definition_identity&&c->definition.count==q->compiled_count&&
         def->count==q->declared_count&&!strcmp(def->tree,q->tree);
 }
@@ -5335,6 +5347,24 @@ static int entity_scripted_operands(const GscRuntime *r,const Value *a,int argc,
     return 1;
 }
 
+/* The same script names act on human and dynamic DObj catalogs. The
+ * animation operand selects the path. Only the receiver can prove
+ * ownership of the chosen definition. */
+static unsigned entity_goal_kind(int k){
+    switch(k){
+    case GSC_ACTOR_ANIMATION_SET:return COD1_PLAY_SET_ANIM;
+    case GSC_ACTOR_ANIMATION_KNOB:return COD1_PLAY_SET_KNOB;
+    case GSC_ACTOR_ANIMATION_KNOB_RESTART:return COD1_PLAY_SET_KNOB_RESTART;
+    case GSC_ACTOR_ANIMATION_FLAGGED_SET:return COD1_PLAY_FLAGGED_ANIM;
+    case GSC_ACTOR_ANIMATION_FLAGGED_SET_RESTART:return COD1_PLAY_FLAGGED_ANIM_RESTART;
+    case GSC_ACTOR_ANIMATION_FLAGGED_KNOB:return COD1_PLAY_FLAGGED_KNOB;
+    case GSC_ACTOR_ANIMATION_FLAGGED_RESTART:return COD1_PLAY_FLAGGED_KNOB_RESTART;
+    case GSC_ACTOR_ANIMATION_FLAGGED_ALL:return COD1_PLAY_FLAGGED_KNOB_ALL;
+    case GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART:return COD1_PLAY_FLAGGED_KNOB_ALL_RESTART;
+    default:return 0;
+    }
+}
+static int entity_goal_operands(GscRuntime *,const Value *,int,int,GscEntityTreeRequest *);
 static int entity_knob_operands(GscRuntime *,const Value *,int,int,GscEntityTreeRequest *);
 static int r243_actor_stop_invoke(GscRuntime*,const Value*,uint64_t,int);
 static int entity_tree_invoke(GscRuntime *r,const Value *receiver,int descriptor,
@@ -5344,11 +5374,11 @@ static int entity_tree_invoke(GscRuntime *r,const Value *receiver,int descriptor
     Task *task=r->executing_task;
     char error[256]={0};
     int accepted=0,live;
+    unsigned goal=entity_goal_kind(actor_animation_kind(descriptor));
     int scripted=entity_normal_method(descriptor);
     if(scripted&&(!r->program->entity_scripted_selected||!r->entity_tree.scripted))
         return rfail(r,line,"scripted Entity provider unavailable");
-    q.method=scripted?descriptor:actor_animation_kind(descriptor)==GSC_ACTOR_ANIMATION_FLAGGED_ALL?
-        GSC_ENTITY_FLAGGED_KNOB_ALL:turret_animation_kind(descriptor);
+    q.method=scripted?descriptor:goal?GSC_ENTITY_GOAL_OFFSET+goal:turret_animation_kind(descriptor);
     if(!r->entity_tree.invoke||!receiver||receiver->kind!=V_ENTITY||!entity_method_argc_valid(descriptor,argc)||
        !task||task->status!=TASK_READY||task->host_entry_pins==UINT_MAX||!r->advancing||
        r->entity_method_busy||r->entity_field_busy||r->entity_inheritance_busy||r->entity_prepare_busy||
@@ -5380,8 +5410,10 @@ static int entity_tree_invoke(GscRuntime *r,const Value *receiver,int descriptor
         if(!q.definition_identity||!q.declared_count||!memchr(c->tree,0,sizeof(c->tree)))
             return rfail(r,line,"entity tree has no live definition");
         strcpy(q.tree,c->tree);
-    }else if(q.method==GSC_ENTITY_FLAGGED_KNOB_ALL){
+    }else if(q.method==GSC_ENTITY_FLAGGED_KNOB_ALL||q.method==GSC_ENTITY_FLAGGED_KNOB_ALL_RESTART){
         if(!entity_knob_operands(r,args,argc,line,&q))return 0;
+    }else if(goal){
+        if(!entity_goal_operands(r,args,argc,line,&q))return 0;
     }else if(q.method==GSC_ENTITY_NORMAL_START){
         if(!entity_scripted_operands(r,args,argc,&q))
             return rfail(r,line,"scripted Entity requires normal mode, vectors and retained clip/root");

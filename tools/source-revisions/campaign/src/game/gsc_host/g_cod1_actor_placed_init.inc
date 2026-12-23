@@ -226,6 +226,7 @@ static int ActorMapTriggerPathEdit(const C1ActorMapCommand*m,const C1GARecord*r)
   case GSC_ACTOR_ANIMATION_FLAGGED_RESTART:
    if(ActorMapFacialPose(q))return 0;
    named=1;break;
+  case GSC_ACTOR_ANIMATION_FLAGGED_SET:case GSC_ACTOR_ANIMATION_FLAGGED_SET_RESTART:
   case GSC_ACTOR_ANIMATION_FLAGGED_KNOB:named=1;break;
   case GSC_ACTOR_ANIMATION_FLAGGED_ALL:case GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART:
    named=all=1;break;

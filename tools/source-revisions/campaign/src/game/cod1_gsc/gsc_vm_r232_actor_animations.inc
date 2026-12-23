@@ -271,7 +271,7 @@ static int actor_animation_float(GscRuntime *r,const Value *v,int line,int signe
 static int flagged_knob_scalars(GscRuntime *r,const Value *a,int argc,int line,uint32_t *bits){
     int i;
     bits[0]=0x3f800000;bits[1]=0x3e4ccccd;bits[2]=0x3f800000;
-    for(i=argc-1;i>=3;i--)if(!actor_animation_float(r,a+i,line,0,bits+i-3))return 0;
+    for(i=argc-1;i>=3;i--)if(!actor_animation_float(r,a+i,line,0,bits+(i-3)))return 0;
     return (bits[0]&0x7fffffff)?1:rfail(r,line,"flagged all restart requires positive weight");
 }
 
@@ -282,7 +282,8 @@ static int entity_knob_operands(GscRuntime *r,const Value *a,int argc,int line,G
     const AnimationNamespaceCatalog *c;
     const char *end;
     if(!a||argc<3||argc>6||!r->actor_animations_enabled||!r->map_actor_animations_enabled||
-       !r->flagged_all_enabled||r->r243_source_step_active)
+       (q->method==GSC_ENTITY_FLAGGED_KNOB_ALL_RESTART?!r->flagged_all_restart_enabled:!r->flagged_all_enabled)||
+       r->r243_source_step_active)
         return rfail(r,line,"entity flagged knob is unavailable");
     if(!flagged_knob_scalars(r,a,argc,line,q->origin_bits))return 0;
     if(!entity_scripted_operand(r,a+2,1,&q->root,&root)||
@@ -300,6 +301,42 @@ static int entity_knob_operands(GscRuntime *r,const Value *a,int argc,int line,G
     q->argc=(uint32_t)argc;
     strcpy(q->tree,c->tree);strcpy(q->animation,clip->declaration.name);
     memcpy(q->notify,a[0].str,(size_t)(end-a[0].str));
+    return 1;
+}
+
+/* The dynamic path keeps packed tree/row identities. A declaration
+ * ordinal from a different catalog cannot stand in for a retained row.
+ * GAME 370F0/37430 and 37620/379F0 use the same descending scalar reads. */
+static int entity_goal_operands(GscRuntime*r,const Value*a,int argc,int line,GscEntityTreeRequest*q){
+    const AnimationNamespaceEntry *clip;
+    const AnimationNamespaceCatalog *c;
+    unsigned op=Cod1EntityGoalOperation(q->method);
+    int named=op>=COD1_PLAY_FLAGGED_ANIM,first=1+named,i;
+    if(op<COD1_PLAY_SET_ANIM||!a||argc<first||argc>first+3||!r->actor_animations_enabled||
+       !r->map_actor_animations_enabled||r->r243_source_step_active)
+        return rfail(r,line,"entity animation goal is unavailable");
+    q->origin_bits[0]=q->origin_bits[2]=0x3f800000;
+    q->origin_bits[1]=0x3e4ccccd;
+    for(i=argc-1;i>=first;i--)if(!actor_animation_float(r,a+i,line,0,q->origin_bits+(i-first)))return 0;
+    if(named&&!(q->origin_bits[0]&0x7fffffffu))
+        return rfail(r,line,"flagged animation requires positive weight");
+    if(!entity_scripted_operand(r,a+named,0,&q->clip,&clip)||!clip->catalog)
+        return rfail(r,line,"entity animation requires a retained dynamic leaf");
+    c=r->animation_namespace.catalogs+clip->catalog;
+    if(!c->declared_count||!c->tree[0]||!memchr(c->tree,0,sizeof(c->tree))||
+       !clip->declaration.name[0]||!memchr(clip->declaration.name,0,sizeof(clip->declaration.name)))
+        return rfail(r,line,"entity animation definition is unavailable");
+    if(named){
+        const char*end;
+        if(a->kind!=V_STRING||!(end=memchr(a->str,0,sizeof(a->str)))||end==a->str||
+           (size_t)(end-a->str)>=sizeof(q->notify))
+            return rfail(r,line,"flagged animation requires a bounded nonempty notify");
+        memcpy(q->notify,a->str,(size_t)(end-a->str));
+    }
+    q->tree_index=clip->catalog+1;q->definition_identity=c->definition.identity;
+    q->declared_count=c->declared_count;q->compiled_count=c->definition.count;
+    q->argc=(uint32_t)argc;
+    strcpy(q->tree,c->tree);strcpy(q->animation,clip->declaration.name);
     return 1;
 }
 
@@ -355,10 +392,13 @@ static int actor_animation_invoke(GscRuntime *r,const Value *receiver,int descri
        !entity_method_argc_valid(descriptor,argc)||(argc&&!args))return rfail(r,line,"actor animation command receiver/capability/arity unavailable");
     if(r->entity_method_busy||r->entity_field_busy||r->entity_inheritance_busy||r->entity_prepare_busy||r->entity_certificate_busy)
         return rfail(r,line,"actor animation command reentered");
-    if(kind==GSC_ACTOR_ANIMATION_FLAGGED_ALL&&r->map_actor_animations_enabled&&
-       !r->r243_source_step_active&&args[1].kind==V_NAMESPACED_ANIMATION&&
-       animation_namespace_value_valid(r,args+1)&&r->animation_namespace.entries[args[1].object-1].catalog)
-        return entity_tree_invoke(r,receiver,descriptor,args,argc,line);
+    if(r->map_actor_animations_enabled&&!r->r243_source_step_active&&entity_goal_kind(kind)){
+        int at=actor_animation_single_notify(kind)||kind==GSC_ACTOR_ANIMATION_FLAGGED_ALL||
+            kind==GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART;
+        if(argc>at&&args[at].kind==V_NAMESPACED_ANIMATION&&animation_namespace_value_valid(r,args+at)&&
+           r->animation_namespace.entries[args[at].object-1].catalog)
+            return entity_tree_invoke(r,receiver,descriptor,args,argc,line);
+    }
     memset(&q,0,sizeof(q));q.entity=receiver->entity;q.method=kind;q.now_ms=r->now_ms;
     q.runtime_identity=r->array_token;q.catalog_identity=r->animation_namespace.identity;q.precision_bits=53;q.rounding=0;
     if(kind==GSC_ACTOR_ANIMATION_KNOB_RESTART&&!mapKnob)
@@ -423,7 +463,7 @@ static int actor_animation_invoke(GscRuntime *r,const Value *receiver,int descri
     }else if(kind==GSC_ACTOR_ANIMATION_ENTER_PRONE||kind==GSC_ACTOR_ANIMATION_EXIT_PRONE){
         if(!actor_animation_float(r,&args[0],line,0,&q.scalar_bits[0]))return 0;
     }else {
-        offset=(kind==GSC_ACTOR_ANIMATION_FLAGGED_RESTART||kind==GSC_ACTOR_ANIMATION_FLAGGED_KNOB)?1:0;
+        offset=actor_animation_single_notify(kind);
         if(offset){
             if(args[0].kind!=V_STRING||!(end=memchr(args[0].str,0,sizeof(args[0].str)))||end==args[0].str||
                (size_t)(end-args[0].str)>=sizeof(q.notify))return rfail(r,line,"flagged animation requires a bounded nonempty notify string");
@@ -436,6 +476,9 @@ static int actor_animation_invoke(GscRuntime *r,const Value *receiver,int descri
             for(i=offset+1;i<argc;i++)if(!actor_animation_float(r,&args[i],line,0,&q.scalar_bits[i-offset-1]))return 0;
         }
     }
+    if((kind==GSC_ACTOR_ANIMATION_FLAGGED_SET||kind==GSC_ACTOR_ANIMATION_FLAGGED_SET_RESTART)&&
+       (!r->map_actor_animations_enabled||r->r243_source_step_active||!(q.scalar_bits[0]&0x7fffffffu)))
+        return rfail(r,line,"named SetAnim requires a current map and positive weight");
     /* All arguments/resource metadata are copied before any borrowed callback.
      * A cancelled task may release its argument arena during that callback. */
     original=q;host=r->actor_animations;memset(&l,0,sizeof(l));l.runtime=r;l.task=r->executing_task;

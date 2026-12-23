@@ -26,6 +26,7 @@ int G_Cod1ScriptTag(const GscEntityRef *,const GscTreeModel *,const char *,int,c
 int G_Cod1ScriptPlayingSet(const GscEntityRef *,GscTreeModel *);
 int G_Cod1ScriptPlayingNext(unsigned,GscEntityRef *);
 GscTreeModel *G_Cod1ScriptTreePlaying(const GscEntityRef *);
+GscTreeModel *G_Cod1ScriptTreeSelected(const GscEntityRef *);
 GscScriptPlayback *G_Cod1ScriptPlayback(const GscEntityRef *,const GscTreeModel *);
 GscTreeModel *G_Cod1ScriptTreeAcquire(const GscEntityRef *);
 int G_Cod1ScriptTreeCurrent(const GscEntityRef *,const GscTreeModel *);
