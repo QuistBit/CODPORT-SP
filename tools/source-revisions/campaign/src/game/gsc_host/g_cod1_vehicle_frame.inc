@@ -181,8 +181,8 @@ static int GscVehicleFirstPose(GscVehicleMethodLease*l,C1V14Record*next){
    if(!GscVehicleTagPoint(l,C1VT14_BARREL,barrel))return 0;
    x=(float)((double)flash[0]-barrel[0]);y=(float)((double)flash[1]-barrel[1]);
    z=(float)((double)flash[2]-barrel[2]);
-   next->values160[4]=(float)sqrt((double)z*z+(double)y*y+(double)x*x);
-   if(!isfinite(next->values160[4]))return 0;
+   next->barrelLength=(float)sqrt((double)z*z+(double)y*y+(double)x*x);
+   if(!isfinite(next->barrelLength))return 0;
   }
  }
  return 1;

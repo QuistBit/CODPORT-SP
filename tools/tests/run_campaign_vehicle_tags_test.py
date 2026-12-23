@@ -80,11 +80,11 @@ static void run(int type,int synthetic){
  assert(GscVehicleFirstPose(&m,&next));
  for(int i=0;i<16;i++)assert(next.tags[i]==index_of(gscVehicleTagName[i]));
  if(next.tags[C1VT14_FLASH]>=0&&next.tags[C1VT14_BARREL]>=0){
-  assert(isfinite(next.values160[4])&&next.values160[4]>0);
+  assert(isfinite(next.barrelLength)&&next.barrelLength>0);
   distances++;
- }else assert(!next.values160[4]);
+ }else assert(!next.barrelLength);
  if(synthetic){
-  assert(next.values160[4]==13);
+  assert(next.barrelLength==13);
   assert(samples==8&&next.wheelB[0]==16&&next.wheelB[5]==21);
  }
  for(int i=0;i<6;i++)if(next.tags[C1VT14_WHEEL+i]>=0)wheelCount++;

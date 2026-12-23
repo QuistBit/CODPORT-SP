@@ -35,9 +35,11 @@ typedef struct {
  C1V14PathNode pathNodes[2];float origin[3],oldOrigin[3],angles[3],oldAngles[3];
  float velocity[3],localVelocity[3],angularVelocity[3],wheelA[6],wheelB[6];int32_t wheelSurface[6];
  int32_t entity;int16_t definition,waitNode;float waitSpeed;
- float values160[6];int32_t speedMode;float targetSpeed,speedAccel,stepFraction;int32_t targetActive,targetEntity;
+ int32_t fireTime,barrelPair,turretTurning,onCompass;
+ float barrelLength;int32_t aimCorrection;
+ int32_t speedMode;float targetSpeed,speedAccel,stepFraction;int32_t targetActive,targetEntity;
  float values190[6];C1V14Jolt jolt;int32_t enabled,soundEntities[2];
- float soundBlend[2];int32_t tags[C1VT14_COUNT];uint32_t reserved214;
+ float soundBlend[2];int32_t tags[C1VT14_COUNT];int32_t turretSight;
 } C1V14Record;
 typedef char C1V14DefinitionSize[(sizeof(C1V14Definition)==0x264)?1:-1];
 typedef char C1V14PathNodeSize[(sizeof(C1V14PathNode)==64)?1:-1];
@@ -45,6 +47,9 @@ typedef char C1V14RecordSize[(sizeof(C1V14Record)==0x218)?1:-1];
 /* C1V14Record+13C is a bank of six signed material indices. It is
  * distinct from the two arrays of suspension floats that precede it. */
 _Static_assert(offsetof(C1V14Record,wheelSurface)==0x13c,"vehicle wheel materials");
+_Static_assert(offsetof(C1V14Record,fireTime)==0x160&&offsetof(C1V14Record,barrelLength)==0x170,
+               "vehicle turret state");
+_Static_assert(offsetof(C1V14Record,turretSight)==0x214,"previous turret sight result");
 _Static_assert(offsetof(C1V14Record,targetActive)==0x188,"controller target field");
 _Static_assert(offsetof(C1V14Record,jolt)==0x1a8&&sizeof(C1V14Jolt)==24,"body impulse");
 _Static_assert(offsetof(C1V14Record,enabled)==0x1c0,"engine enabled");

@@ -12,9 +12,26 @@ static void C1VF14_SinCos(float degrees,float*s,float*c){
  __asm fstp sine
  *s=sine;*c=cosine;
 }
+/* EB00 followed by 10AE0. Rounding the intermediate pitch/roll product
+ * precedes the final yaw products on both the impact and aim paths. */
+static void C1VF14_Basis(const float angles[3],float f[3],float left[3],float up[3]){
+ float sy,cy,sp,cp,sr,cr,t;
+ C1VF14_SinCos(angles[1],&sy,&cy);
+ C1VF14_SinCos(angles[0],&sp,&cp);
+ C1VF14_SinCos(angles[2],&sr,&cr);
+ f[0]=(float)((double)cp*cy);f[1]=(float)((double)cp*sy);f[2]=-sp;
+ t=(float)((double)sr*sp);
+ left[0]=0.f-(float)((double)cr*sy-(double)t*cy);
+ left[1]=0.f-(float)(-(double)cr*cy-(double)t*sy);
+ left[2]=0.f-(float)(-(double)sr*cp);
+ t=(float)((double)cr*sp);
+ up[0]=(float)((double)t*cy+(double)sr*sy);
+ up[1]=(float)((double)t*sy-(double)sr*cy);
+ up[2]=(float)((double)cr*cp);
+}
 static int C1VF14_Impact(const C1V14Definition*d,const C1V14Record*r,float speed,
  const float*point,float intensity,float fraction,float decel,C1V14Jolt*j){
- float v[3],f[3],left[3],sy,cy,sp,cp,sr,cr,t,x,y,length,inv;
+ float v[3],f[3],left[3],up[3],x,y,length,inv;
  unsigned i;
  if(!isfinite(intensity)||!isfinite(speed)||!isfinite(fraction)||fraction<0||fraction>1||
     !isfinite(decel)||decel<0||!isfinite(d->maxBodyPitch)||!isfinite(d->maxBodyRoll))return 0;
@@ -26,14 +43,7 @@ static int C1VF14_Impact(const C1V14Definition*d,const C1V14Record*r,float speed
  if(!isfinite(C1VG14_Normalize(v)))return 0;
  if(intensity<0)intensity=0;
  if(intensity>1)intensity=1;
- C1VF14_SinCos(r->angles[1],&sy,&cy);
- C1VF14_SinCos(r->angles[0],&sp,&cp);
- C1VF14_SinCos(r->angles[2],&sr,&cr);
- f[0]=(float)((double)cp*cy);f[1]=(float)((double)cp*sy);f[2]=-sp;
- t=(float)((double)sr*sp);
- left[0]=0.f-(float)((double)cr*sy-(double)t*cy);
- left[1]=0.f-(float)(-(double)cr*cy-(double)t*sy);
- left[2]=0.f-(float)(-(double)sr*cp);
+ C1VF14_Basis(r->angles,f,left,up);
  x=(float)((double)f[0]*v[0]+(double)f[2]*v[2]+(double)f[1]*v[1]);
  y=(float)(-((double)left[0]*v[0]+(double)left[2]*v[2]+(double)left[1]*v[1]));
  length=(float)sqrt((double)(float)((double)x*x+(double)y*y));
@@ -112,16 +122,16 @@ static int C1VF14_Frame(const C1V14PathNode*nodes,unsigned count,const C1V14Defi
  C1V14_Overlap(d,sizeof(*d),out,sizeof(*out))||C1V14_Overlap(d,sizeof(*d),result,sizeof(*result))||
  C1V14_Overlap(nodes,count*sizeof(*nodes),out,sizeof(*out))||C1V14_Overlap(nodes,count*sizeof(*nodes),result,sizeof(*result))||C1V14_Overlap(out,sizeof(*out),result,sizeof(*result)))return 0;
  r=*input;memset(&v,0,sizeof(v));v.speed=speed;
- if((d->type>=2&&(d->steerWheels||d->textureScroll))||d->turretWeapon[0]||r.targetEntity!=2047||r.targetActive||r.values160[2])return 0;
+ if((d->type>=2&&(d->steerWheels||d->textureScroll))||d->turretWeapon[0]||r.targetEntity!=2047||r.targetActive||r.turretTurning)return 0;
  for(i=0;i<6;i++)if(r.values190[i])return 0;
  if(!C1VF14_JoltValid(&r.jolt))return 0;
- if(r.reserved214)return 0;
+ if(r.turretSight< -1||!isfinite(r.barrelLength)||r.barrelLength<0)return 0;
  for(i=0;i<C1VT14_COUNT;i++)if(r.tags[i]< -1||r.tags[i]>=127)return 0;
  for(i=0;i<3;i++)if(!isfinite(r.origin[i])||!isfinite(r.angles[i]))return 0;
  memcpy(r.oldOrigin,r.origin,12);memcpy(r.oldAngles,r.angles,12);
  if(!first){
   if(mode){if(!C1VC14_PathFrame(nodes,count,d,&r,speed,&advanced,&v))return 0;r=advanced;}
-  r.values160[5]=0;
+  r.aimCorrection=0;
  }
  *out=r;*result=v;return 1;
 }
