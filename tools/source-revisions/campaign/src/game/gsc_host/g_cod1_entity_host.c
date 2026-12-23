@@ -1705,6 +1705,7 @@ const GscEntityPredicateHost *G_Cod1EntityPredicateHost( void ) {
 #include "g_cod1_player_natives.inc"
 #include "g_cod1_script_thread_authority.inc"
 #include "g_cod1_ammo_inventory.inc"
+#include "g_cod1_campaign_player.inc"
 #include "g_cod1_owned_clip_ammo.inc"
 #include "g_cod1_acquire_clip_ammo.inc"
 #include "g_cod1_grenade_player_natives.inc"
