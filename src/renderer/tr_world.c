@@ -27,6 +27,7 @@ If you have questions concerning this license or the applicable additional terms
 */
 
 #include "tr_local.h"
+extern qboolean R_Cod1FarPlane( cplane_t *plane );
 
 /* Implemented by the BSP59 loader; only queried while a CoD1 world is active. */
 int R_Cod1ViewCell( const mnode_t *leaf );
@@ -409,7 +410,7 @@ void R_AddBrushModelSurfaces( trRefEntity_t *ent ) {
 R_RecursiveWorldNode
 ================
 */
-static void R_RecursiveWorldNode( mnode_t *node, int planeBits, int dlightBits ) {
+static void R_RecursiveWorldNode( mnode_t *node, int planeBits, int dlightBits, cplane_t *farPlane ) {
 
 	do {
 		int newDlights[2];
@@ -425,6 +426,11 @@ static void R_RecursiveWorldNode( mnode_t *node, int planeBits, int dlightBits )
 		if ( !r_nocull->integer ) {
 			int r;
 
+			if ( farPlane ) {
+				r = BoxOnPlaneSide( node->mins, node->maxs, farPlane );
+				if ( r == 2 ) return;
+				if ( r == 1 ) farPlane = NULL;
+			}
 			if ( planeBits & 1 ) {
 				r = BoxOnPlaneSide( node->mins, node->maxs, &tr.viewParms.frustum[0] );
 				if ( r == 2 ) {
@@ -500,7 +506,7 @@ static void R_RecursiveWorldNode( mnode_t *node, int planeBits, int dlightBits )
 		}
 */
 		// recurse down the children, front side first
-		R_RecursiveWorldNode( node->children[0], planeBits, newDlights[0] );
+		R_RecursiveWorldNode( node->children[0], planeBits, newDlights[0], farPlane );
 
 		// tail recurse
 		node = node->children[1];
@@ -691,6 +697,7 @@ R_AddWorldSurfaces
 =============
 */
 void R_AddWorldSurfaces( void ) {
+	cplane_t farPlane;
 	int firstDrawSurfs;
 	if ( !r_drawworld->integer ) {
 		return;
@@ -715,7 +722,8 @@ void R_AddWorldSurfaces( void ) {
 	}
 	firstDrawSurfs = tr.refdef.numDrawSurfs;
 	R_RecursiveWorldNode( tr.world->nodes, 15,
-		tr.refdef.num_dlights == 32 ? ~0u : ( 1u << tr.refdef.num_dlights ) - 1u );
+		tr.refdef.num_dlights == 32 ? ~0u : ( 1u << tr.refdef.num_dlights ) - 1u,
+		R_Cod1FarPlane( &farPlane ) ? &farPlane : NULL );
 
 	/* One compact line per second while enabled. Count draw references after
 	 * RTCW frustum/PVS culling, then report the native BSP59 camera cell. */

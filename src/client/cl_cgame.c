@@ -53,6 +53,7 @@ extern qboolean SV_GetModelInfo( int clientNum, char *modelName, animModelInfo_t
 
 /* Renderer is a static library linked into WolfSP.exe; keep this typed entry
  * outside refexport_t so the established renderer API layout is unchanged. */
+extern void RE_Cod1SetCullDist( float distance );
 extern int RE_AddCod1NativeView( const refEntity_t *re,
                                 const cod1NativeAnimState_t *state,
                                 cod1NativeViewTags_t *tags );
@@ -436,6 +437,7 @@ CL_ShutdonwCGame
 ====================
 */
 void CL_ShutdownCGame( void ) {
+    RE_Cod1SetCullDist( 0.0f );
     CL_R241TraceMapReset();
     CL_Cod1KeyBindingStop();
 	cls.keyCatchers &= ~KEYCATCH_CGAME;
@@ -720,6 +722,9 @@ int CL_CgameSystemCalls( int *args ) {
 //		return 0;
 	case CG_R_ADDCORONATOSCENE:
 		re.AddCoronaToScene( VMA( 1 ), VMF( 2 ), VMF( 3 ), VMF( 4 ), VMF( 5 ), args[6], args[7] );
+		return 0;
+	case CG_COD1_SET_CULL_DIST:
+		RE_Cod1SetCullDist( VMF( 1 ) );
 		return 0;
 	case CG_R_SETFOG:
 		re.SetFog( args[1], args[2], args[3], VMF( 4 ), VMF( 5 ), VMF( 6 ), VMF( 7 ) );

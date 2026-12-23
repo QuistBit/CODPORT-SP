@@ -356,6 +356,29 @@ void R_SetFog( int fogvar, int var1, int var2, float r, float g, float b, float 
 
 //----(SA) end
 
+/* CGAME retains a script distance independently of fog. Keep the BSP59
+ * projection infinite. Reject only bounds wholly beyond a view-normal
+ * plane, so crossing geometry stays in the normal visibility pipeline. */
+static float cod1CullDistance;
+
+void RE_Cod1SetCullDist( float distance ) {
+	unsigned bits;
+	memcpy( &bits, &distance, sizeof( bits ) );
+	cod1CullDistance = (bits & 0x7f800000u) != 0x7f800000u && distance > 0.0f ? distance : 0.0f;
+}
+
+qboolean R_Cod1FarPlane( cplane_t *plane ) {
+	if ( !cod1CullDistance || !tr.world || !tr.world->isCod1 ||
+	     tr.viewParms.isPortal || (tr.refdef.rdflags & (RDF_NOWORLDMODEL | RDF_SKYBOXPORTAL)) ) {
+		return qfalse;
+	}
+	VectorNegate( tr.viewParms.or.axis[0], plane->normal );
+	plane->type = PLANE_NON_AXIAL;
+	plane->dist = DotProduct( tr.viewParms.or.origin, plane->normal ) - cod1CullDistance;
+	SetPlaneSignbits( plane );
+	return qtrue;
+}
+
 /*
 =================
 R_CullLocalBox
@@ -413,6 +436,20 @@ int R_CullLocalBox( vec3_t bounds[2] ) {
 		anyBack |= back;
 	}
 
+	if ( cod1CullDistance ) {
+		cplane_t farPlane;
+		if ( R_Cod1FarPlane( &farPlane ) ) {
+			front = 0;
+			for ( j = 0 ; j < 8 ; j++ ) {
+				if ( DotProduct( transformed[j], farPlane.normal ) < farPlane.dist ) {
+					anyBack = 1;
+				} else {
+					front = 1;
+				}
+			}
+			if ( !front ) return CULL_OUT;
+		}
+	}
 	if ( !anyBack ) {
 		return CULL_IN;     // completely inside frustum
 	}
@@ -457,6 +494,14 @@ int R_CullPointAndRadius( vec3_t pt, float radius ) {
 		}
 	}
 
+	if ( cod1CullDistance ) {
+		cplane_t farPlane;
+		if ( R_Cod1FarPlane( &farPlane ) ) {
+			dist = DotProduct( pt, farPlane.normal ) - farPlane.dist;
+			if ( dist < -radius ) return CULL_OUT;
+			if ( dist <= radius ) mightBeClipped = qtrue;
+		}
+	}
 	if ( mightBeClipped ) {
 		return CULL_CLIP;
 	}
