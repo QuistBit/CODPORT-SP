@@ -10,7 +10,10 @@ static int Cod1ContactDamage(const C1NWRow*v){
     !Cod1PathProjectionRecord(&v->ref)||
     !G_Cod1DamageTriggerThreadCurrent(&v->ref,v->ref.generation))return 0;
  e=g_entities+v->ref.slot;
- return !e->client&&!e->touch&&!e->use&&!e->spawnflags&&
+ /* 11E10 selects the team from native contents. 43DD0 filters
+  * damage, not contact. Cod1PathProjectionRecord already pinned the
+  * authored flags, model, trigger handlers and current pose. */
+ return !e->client&&!e->touch&&!e->use&&
     !memcmp(&v->state,&e->s,sizeof(e->s))&&!memcmp(&v->shape,&e->r,sizeof(e->r))&&
     !e->r.currentAngles[0]&&!e->r.currentAngles[2]&&isfinite(e->r.currentAngles[1]);
 }

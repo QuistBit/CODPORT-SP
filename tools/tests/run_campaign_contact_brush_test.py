@@ -47,7 +47,10 @@ static int hit,clockOk,generation[6],probes,offers,recipient,fail,queued;
 static int G_Cod1PathTriggerMultipleCurrent(const GscEntityRef*r){
  return r->epoch==17&&r->slot>0&&r->slot<=3&&generation[r->slot]==r->generation;
 }
-static int Cod1PathProjectionRecord(const GscEntityRef*r){return r->epoch==17&&r->slot>=1&&r->slot<=3;}
+static int authored[6];
+static int Cod1PathProjectionRecord(const GscEntityRef*r){
+ return r->epoch==17&&r->slot>=1&&r->slot<=3&&g_entities[r->slot].spawnflags==authored[r->slot];
+}
 int G_Cod1DamageTriggerThreadCurrent(const GscEntityRef*r,uint64_t serial){
  return r->generation==serial&&generation[r->slot]==serial;
 }
@@ -105,7 +108,7 @@ static int deliver(void*x,const GscEntityRef*brush,int(*check)(void*),void*ctx){
 static void reset(int a,int b,int c){
  C1CWWorld*w=&cod1ContactWorld;
  int slots[]={a,b,c,4,5};
- memset(w,0,sizeof(*w));memset(g_entities,0,sizeof(g_entities));
+ memset(w,0,sizeof(*w));memset(g_entities,0,sizeof(g_entities));memset(authored,0,sizeof(authored));
  w->lease.entity=(GscEntityRef){17,0,1};w->lease.serial=4;
  w->now=1100;w->teamMask=0x40000;w->used=5;
  g_entities[0].r=(Shape){0,1,0,{100,200,4},{0},{-15,-15,0},{15,15,72}};
@@ -220,6 +223,14 @@ int main(void){
  area();
  teams();
  int tests=0;
+ for(int k=0;k<3;k++)for(int flags=0;flags<512;flags++){
+  reset(1,2,3);
+  cod1ContactWorld.teamMask=0x40000u<<k;
+  authored[2]=g_entities[2].spawnflags=flags;
+  hit=4;assert(run()==2&&offers==1&&recipient==2&&!queued&&probes==14);
+  g_entities[2].spawnflags^=1;assert(!Cod1ContactBrushesCurrent(&cod1ContactWorld));
+ }
+ puts("PASS 1536 authored damage filter and team pairs, changed flags rejected");
  for(int a=1;a<=3;a++)for(int b=1;b<=3;b++)if(a!=b)for(int mask=0;mask<=14;mask+=2){
   reset(a,b,6-a-b);hit=mask;
   if(!mask)assert(run()==1&&probes==14&&!offers);
