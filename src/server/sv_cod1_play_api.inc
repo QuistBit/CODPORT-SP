@@ -2,6 +2,7 @@
 #include "../game/cod1_entity_knob.h"
 #include "../qcommon/cod1_actor_sparse_tree14.h"
 #include "../qcommon/cod1_dobj_bone_query.h"
+#include "../qcommon/cod1_vehicle_bone14.h"
 #include "../qcommon/cod1_actor_current_root14.h"
 #include "../qcommon/cod1_actor_scripted_record14.h"
 
@@ -442,6 +443,8 @@ struct cdScriptPose_s {
     c1DObjBones_t bones;
     c1ast14Bank_t bank;
     unsigned char byNode[32];
+    int bodyIndex;
+    float bodyAngles[3];
 };
 
 /* Check the accumulated ranges separately from a missing name. */
@@ -582,6 +585,7 @@ static const cod1DObjInstance_t *CDS_VehicleInstance(const cod1SpatialActorKey_t
         !CD_QueryResourcesValid(obj)) return NULL;
     e=obj->entity;
     if (e->s.eType!=ET_GENERAL || e->s.density!=COD1_VEHICLE_NET_MARKER ||
+        (uint32_t)e->s.effect2Time!=key->generation || (uint32_t)e->s.effect3Time!=(uint32_t)key->epoch ||
         e->s.modelindex<=0 || e->s.modelindex>=MAX_MODELS ||
         e->r.bmodel || !e->r.linked || e->r.contents!=0x2080 ||
         (e->r.svFlags & (SVF_BOT|SVF_CASTAI|SVF_NOCLIENT))) return NULL;
@@ -597,6 +601,29 @@ static const cod1DObjInstance_t *CDS_VehiclePose(const cod1ScriptModelRequest_t 
     if (!obj || obj->entity->s.modelindex!=(int)m->modelIndex ||
         strcmp(m->path,sv.configstrings[CS_MODELS+m->modelIndex])) return NULL;
     return obj;
+}
+
+/* Wheels may be queried before the post-contact body step and the
+ * player link afterwards, both in the same frame. Discard any previously
+ * composed descendants when the local body angles change. */
+static int CDS_PoseFrame(cdScriptPose_t *pose,uint64_t frame,const float *angles){
+    int body=angles && pose->bodyIndex>=0;
+    if (frame==pose->bones.generation &&
+        (!body || !memcmp(angles,pose->bodyAngles,sizeof(pose->bodyAngles)))) return 1;
+    if (!C1DObjBonesResetViews(&pose->bones,pose->views,pose->count,frame)) return 0;
+    if (body) memcpy(pose->bodyAngles,angles,sizeof(pose->bodyAngles));
+    return 1;
+}
+static int CDS_BodyControl(const cdScriptPose_t *pose,const c1DObjBonePlan_t *plan,
+                           c1ab14Accumulator_t *compact){
+    unsigned index,lane;
+    if (pose->bodyIndex==COD1_DOBJ_TAG_ABSENT) return 1;
+    index=(unsigned)pose->bodyIndex;
+    if (index>=pose->bones.pose.bones || index>=128) return 0;
+    lane=plan->lane[index];
+    if (!lane) return 1;
+    return lane<=plan->count && plan->bone[lane-1]==index &&
+           C1VB14_Body(pose->bodyAngles,compact+lane-1);
 }
 
 /* Borrow only for immediate internal use. Validate the VM owner in GAME.
@@ -672,9 +699,13 @@ static int CDS_ResolveTag(const cod1ScriptModelRequest_t *model,
             pose->views[i].count!=object->topology.models[i].boneCount)) return -1;
     }
     if (!pose) {
+        int body=slot->script?COD1_DOBJ_TAG_ABSENT:CDS_Index(&object->topology,"tag_body");
+        if (body!=COD1_DOBJ_TAG_ABSENT &&
+            (body<0 || (unsigned)body>=object->topology.boneCount)) return -1;
         pose=Z_Malloc(sizeof(*pose));
         if (!pose) return -1;
         memset(pose,0,sizeof(*pose));
+        pose->bodyIndex=body;
         pose->topology=model->topology;
         pose->revision=model->expected;
         pose->count=object->topology.modelCount;
@@ -688,8 +719,7 @@ static int CDS_ResolveTag(const cod1ScriptModelRequest_t *model,
         }
         slot->pose=pose;
     }
-    if (frame!=pose->bones.generation &&
-        !C1DObjBonesResetViews(&pose->bones,pose->views,pose->count,frame)) return -1;
+    if (!CDS_PoseFrame(pose,frame,slot->script?NULL:ent->s.origin2)) return -1;
     if (!C1DObjBoneReady(&pose->bones,(unsigned)index)) {
         c1ab14Accumulator_t compact[128];
         c1ast14Node_t nodes[32];
@@ -699,6 +729,7 @@ static int CDS_ResolveTag(const cod1ScriptModelRequest_t *model,
         if (n==1) memset(compact,0,plan.count*sizeof(*compact));
         else if (!C1AST14_SampleBonesMode(&pose->bank,nodes,n,plan.lane,plan.count,compact,128,1))
             return -1;
+        if (!slot->script && !CDS_BodyControl(pose,&plan,compact)) return -1;
         if (!C1DObjBuildBones(&pose->bones,&plan,compact)) return -1;
     }
     *row=pose->bones.pose.matrix[index];
