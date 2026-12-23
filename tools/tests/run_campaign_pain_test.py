@@ -34,6 +34,7 @@ typedef struct {
  struct {struct {uint64_t serial;}contact;uint64_t frame,goal;int kind,category,source,timeout;}mapPath;
  struct {int assigned,changed;uint64_t assignment;}goal;
  int pathPlanning,alive;
+ struct {struct {float origin[3];} entity;} nativeData;
  uint64_t pathGraphReceipt,goalGraphReceipt,damageWorldEpoch,damageReportedEpoch;
  struct {uint64_t serial;}damageAttacker;
  cod1ActorScriptedController_t scriptedController;

@@ -144,6 +144,7 @@ typedef struct {
  uint64_t lastSelectionFrame,selectionSerial;
 } cod1ActorScriptedController_t;
 typedef struct {
+ struct {struct {float origin[3];} entity;} nativeData;
  uint64_t pathGraphReceipt,goalGraphReceipt;
  int pathPlanning,alive,positionPostinit,pair;
  struct {struct {unsigned slot;} owner;} avoidance77c;
@@ -605,6 +606,41 @@ static void validateStop(void){
    side.scriptedController.timer28=action;
    assert(ActorMapSelectedPath(&side)==((action>=203&&action<=206)||action==208||action==210));
   }
+  /* A two-point remainder was still present when 202 missed both
+   * side tests. No provider has replaced it yet. */
+  for(int count=1;count<=32;++count){
+   cod1ActorRecord_t held=side,bad,prior;
+   held.pathGraphReceipt=held.goalGraphReceipt;
+   C1PFSetShort(held.defaults.pathWords,0x380,count);
+   C1PFSetShort(held.defaults.pathWords,0x382,count<=5?5:count);
+   C1PFSetShort(held.defaults.pathWords,0x386,count-1);
+   for(int action=203;action<=206;++action){
+    held.scriptedController.timer28=action;prior=held;
+    assert(ActorMapCombatSearching(&held)&&ActorMapSelectedPath(&held));
+    assert(!ActorMapCombatMoving(&held)&&!memcmp(&prior,&held,sizeof(held)));
+    bad=held;bad.critical.top=1;bad.critical.stack[1]=COD1_CRITICAL_STATE;
+    bad.critical.command_count=1;bad.critical.commands[0].operation=2;
+    bad.critical.commands[0].state=COD1_CRITICAL_STATE;
+    assert(ActorMapOrdinaryStack(&bad)&&ActorMapSelectedPath(&bad));
+#define REFUSE_PATH(op) do{bad=held;op;assert(!ActorMapSelectedPath(&bad));}while(0)
+    REFUSE_PATH(bad.pathGraphReceipt++);
+    REFUSE_PATH(bad.combat.receipt++);
+    REFUSE_PATH(bad.mapPath.goal++);
+    REFUSE_PATH(bad.turretMount.claimedNode40=1);
+    REFUSE_PATH(bad.turretMount.currentStack[0]=1);
+    REFUSE_PATH(bad.pathPlanning=1);
+    REFUSE_PATH(bad.defaults.allocation.cell0120=3);
+    REFUSE_PATH(bad.nativeData.entity.origin[0]=NAN);
+    REFUSE_PATH(C1PFSetShort(bad.defaults.pathWords,0x380,33));
+    REFUSE_PATH(C1PFSetShort(bad.defaults.pathWords,0x382,count-1));
+    REFUSE_PATH(C1PFSetShort(bad.defaults.pathWords,0x386,count));
+    REFUSE_PATH(C1PFSetFloat(bad.defaults.pathWords,(count-1)*28+4,NAN));
+    REFUSE_PATH(bad.scriptedController.timer28=208);
+    REFUSE_PATH(bad.scriptedController.timer28=210);
+#undef REFUSE_PATH
+   }
+  }
+  puts("PASS 128 retained search paths through MAIN and queued transition, 1792 invalid inputs");
   side.mapPath.category=7;
   for(int action=200;action<=215;action++){
    side.scriptedController.timer28=action;

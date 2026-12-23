@@ -132,7 +132,15 @@ static int ActorMapCombatSearching(const cod1ActorRecord_t*a){
    a->pathGraphReceipt&&a->pathGraphReceipt==a->goalGraphReceipt&&C1PFShort(p,0x380)>0;
  if(action==207||action==209)return a->defaults.allocation.cell0120==4&&a->pathGraphReceipt&&
    a->pathGraphReceipt==a->goalGraphReceipt&&C1PFShort(p,0x380)>0;
- return ((action>=203&&action<=206)||action==208||action==210)&&a->defaults.allocation.cell0120==4&&
+ if(a->defaults.allocation.cell0120!=4)return 0;
+ /* 5A670/5A520 may only test sight or reach. In that case the
+  * preceding order still owns the path at the next MAIN. Search
+  * uses root motion and does not advance its waypoint cursor. */
+ if(action>=203&&action<=206&&C1PFShort(p,0x380)>0)
+  return a->turretMount.currentStack[0]==2&&!a->turretMount.claimedNode40&&
+    a->pathGraphReceipt&&a->pathGraphReceipt==a->goalGraphReceipt&&
+    a->combat.receipt==a->goalGraphReceipt&&C1PFData(p,a->nativeData.entity.origin);
+ return ((action>=203&&action<=206)||action==208||action==210)&&
    !a->pathGraphReceipt&&!C1PFWord(p,0x380);
 }
 static int ActorMapCoverFiring(const cod1ActorRecord_t*a){
