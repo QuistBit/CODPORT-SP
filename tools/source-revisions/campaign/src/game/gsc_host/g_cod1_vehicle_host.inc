@@ -14,7 +14,7 @@ typedef struct {
  uint64_t treeCursor;uint32_t treePending;
  unsigned mode;cod1VehiclePathLease_t pathLease;int firstThink,nextThink;float currentSpeed;
  float childOrigin[2][3],childAngles[2][3];int childLinked[2];
- float bodyAngles[3];
+ float bodyAngles[3],gunAngles[3];
  int spawnFlags;
  GscEntityRef driver;
  GscEntityRef owner,children[2],target;C1V14Record record;cod1DObjSummary_t topology;
@@ -145,12 +145,13 @@ static int GscVehiclePreparedHull(GscVehicleRow*r,int health,int contents){genti
   e->spawnflags!=r->spawnFlags||!GscVehicleDriverCurrent(r,e)||
   (uint32_t)e->s.effect1Time!=(uint32_t)(r->owner.epoch>>32)||
   (uint32_t)e->s.effect2Time!=r->owner.generation||(uint32_t)e->s.effect3Time!=(uint32_t)r->owner.epoch||
-  memcmp(e->s.origin2,r->bodyAngles,12)||
+  memcmp(e->s.origin2,r->bodyAngles,12)||memcmp(e->s.cod1TurretAngles,r->gunAngles,12)||
   memcmp(e->r.currentOrigin,r->record.origin,12)||memcmp(e->r.currentAngles,r->record.angles,12)||
   memcmp(e->r.mins,r->topology.firstModelBounds.mins,12)||memcmp(e->r.maxs,r->topology.firstModelBounds.maxs,12))return 0;
  if(r->target.epoch){
-  if(r->record.targetEntity!=(int)r->target.slot||!G_Cod1EntitySameAllocation(&r->target))return 0;
- }else if(r->record.targetEntity!=2047)return 0;
+  if(!r->record.targetActive||r->target.epoch!=r->owner.epoch||r->target.slot>=MAX_GENTITIES||
+     r->record.targetEntity!=(int)r->target.slot||!G_Cod1EntitySameAllocation(&r->target))return 0;
+ }else if(r->record.targetEntity!=2047||r->target.slot||r->target.generation)return 0;
  for(i=0;i<2;i++)if(r->record.soundEntities[i]!=2047){
   const gentity_t*c;if(!G_Cod1EntitySameAllocation(r->children+i)||r->record.soundEntities[i]!=(int)r->children[i].slot)return 0;
   c=g_entities+r->children[i].slot;if(!c->classname||strcmp(c->classname,"sound_blend")||c->client||c->aiCharacter||c->r.contents||c->r.bmodel||c->neverFree||c->touch||c->use||c->model||c->s.modelindex||c->health||c->takedamage||c->s.eType!=ET_GENERAL||!(c->r.svFlags&SVF_NOCLIENT)||
@@ -385,7 +386,7 @@ static int GscVehicleConstruct(const GscEntityRef*placed,const GscVehicleSpawnRe
  e->s.eType=ET_GENERAL;e->s.density=COD1_VEHICLE_NET_MARKER;VectorSet(e->s.angles2,1,1,1);
  /* Local body angles travel independently of trajectory and model scale.
   * Stamp the vehicle allocation to prevent blending across slot reuse. */
- VectorClear(e->s.origin2);
+ VectorClear(e->s.origin2);VectorClear(e->s.cod1TurretAngles);
  e->s.effect1Time=(int)(mainRef.epoch>>32);
  e->s.effect2Time=(int)mainRef.generation;e->s.effect3Time=(int)mainRef.epoch;
  /* Stage topology before publishing the ordinary native hull. No frame or
