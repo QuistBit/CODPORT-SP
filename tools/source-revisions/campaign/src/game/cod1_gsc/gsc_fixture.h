@@ -1545,6 +1545,7 @@ int gsc_runtime_restore_game_array(GscRuntime *,const GscGameArrayOwner *,char *
 enum { GSC_GAME_TRANSFER_MAX=8+GSC_ARRAY_ENTRY_CAPACITY*(2+1+GSC_ARRAY_KEY_CAPACITY+1+128) };
 size_t gsc_runtime_game_pack(const GscRuntime *,unsigned char *,size_t);
 int gsc_runtime_game_unpack(GscRuntime *,const unsigned char *,size_t);
+uint64_t gsc_runtime_game_item(GscRuntime *);
 int gsc_advance(GscRuntime *runtime, int now_ms);   /* monotonic logical clock */
 /* R166 host entry for the constructor's zero-argument ExecuteEntThread lane.
  * Resolves only a loaded script function in this linked runtime, never a

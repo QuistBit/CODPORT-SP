@@ -55,7 +55,9 @@ static int GscTestItemTime(const GscTestItemScene*lease,int now){
     view.session_id==gscTestId&&view.logical_ms==now;
 }
 static int GscTestItemMarker(const GscTestItemScene*lease,int now,int running){
- return running&&GscTestItemTime(lease,now);
+ GscSessionTiming t;
+ return running?GscTestItemTime(lease,now):GscTestItemIdentity(lease)&&
+    gsc_session_timing(gscTestSession,&t)&&t.state==GSC_SESSION_PREPARED&&!t.busy;
 }
 @TRANSACTION@
 static int GscTestItemModel(const GscTestItemTransaction*t,const char*name){
@@ -176,6 +178,7 @@ static void verify(int stack,int bad){
  #define MUST(call) do{if(!(call)){fprintf(stderr,"%s stack=%d scenario=%d %s\n",#call,stack,bad,error);abort();}}while(0)
  MUST(s&&gsc_session_select_r198_execution(s,&p,error,sizeof(error)));
  MUST(gsc_session_select_turret_precache(s,GscTurretPrecacheProvider(),error,sizeof(error)));
+ if(bad==19)MUST(gsc_session_select_map_game_array(s,error,sizeof(error)));
  if(bad!=16){
   MUST(gsc_session_select_vehicle_precache(s,&vh,error,sizeof(error)));
   assert(!gsc_session_select_vehicle_precache(s,&vh,error,sizeof(error)));
@@ -188,12 +191,27 @@ static void verify(int stack,int bad){
   MUST(ok);
   gscTestItem.session=s;gscTestItem.id=gscTestId;
   if(stack)MUST(gsc_session_select_stack_vm(s,gscTestId,error,sizeof(error)));
+  if(bad==19){
+   const unsigned char root[]={'G','S','G',1,1,0,0,0};
+   gscTestItem.mode=43;
+   MUST(!GscTestItemCarry(0,error,sizeof(error)));
+   MUST(gsc_session_game_unpack(s,gscTestId,root,sizeof(root)));
+   MUST(!gsc_session_game_item(s,gscTestId+1));
+   MUST(GscTestItemCarry(0,error,sizeof(error)));
+   MUST(GscTestItemCarry(0,error,sizeof(error)));
+   MUST(gscTestItem.operation_id==1&&state.operation_id==1&&models==1&&writes==1);
+  }
   ok=gsc_session_start(s,gscTestId,level.time,error,sizeof(error));
   if(!bad){
    MUST(ok);
    assert(reads==2&&attempts==3&&lookups==2&&models==3&&writes==3);
    assert(gscTestItem.operation_id==5&&state.operation_id==3&&state.fingerprint==CI_Fingerprint());
    for(int i=1;i<=3;i++)assert(gscTestItem.complete[i]&&state.registered[i]);
+  }else if(bad==19){
+   MUST(ok&&attempts==3&&models==3&&writes==3);
+   MUST(gscTestItem.operation_id==6&&state.operation_id==4);
+   MUST(!gsc_session_game_item(s,gscTestId)&&!GscTestItemCarry(1,error,sizeof(error)));
+   for(int i=1;i<=3;i++)MUST(gscTestItem.complete[i]&&state.registered[i]);
   }else if(bad==4){
    MUST(ok);
    assert(attempts==1&&writes==1&&models==1&&state.operation_id==2);
@@ -221,8 +239,8 @@ static void verify(int stack,int bad){
 }
 int main(void){
  for(int stack=0;stack<=1;stack++){
-  for(int bad=0;bad<=18;bad++)verify(stack,bad);
-  printf("PASS mode=%d linked vehicle, built-in weapon, added turret, item, plane, duplicate, shadow, extra, weapon miss and 15 refusals\n",stack);
+  for(int bad=0;bad<=19;bad++)verify(stack,bad);
+  printf("PASS mode=%d carried weapon, linked vehicle, built-in weapon, added turret, item, plane, duplicate, shadow, extra, weapon miss and 15 refusals\n",stack);
  }
  return 0;
 }
@@ -236,8 +254,8 @@ def driver():
     scene = item[a:item.index("\n}", item.index("static int GscTestItemIdentity(", a))+2]
     c = item.index("} GscTestItemTransaction;", b)
     transaction = item[item.rindex("typedef struct {", b, c):item.index("static int GscTestItemModel(", c)]
-    a = item.index("static int GscTestItemPublish(")
-    pub = item[a:item.index("\n}", a)+2]
+    a = item.index("static int GscTestItemPublishPhase(")
+    pub = item[a:item.index("\n}", item.index("static int GscTestItemCarry(", a))+2]
     return CHECK.replace("@SCENE@", scene).replace("@TRANSACTION@", transaction).replace("@PUBLISH@", pub)
 
 

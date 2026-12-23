@@ -160,3 +160,9 @@ int gsc_runtime_game_unpack(GscRuntime *r,const unsigned char *data,size_t bytes
     GSC_RUNTIME_FREE(g);
     return 1;
 }
+uint64_t gsc_runtime_game_item(GscRuntime *r){
+    if(!r||!r->game_imported||!r->game_array_enabled||!r->precache_item_enabled||
+       r->started||r->advancing||r->executing_task||r->error[0]||
+       !r->next_precache_item_operation||r->next_precache_item_operation==UINT64_MAX)return 0;
+    return r->next_precache_item_operation++;
+}
