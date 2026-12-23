@@ -17,6 +17,7 @@ typedef struct {
 } cod1ActorBlastTarget_t;
 int G_Cod1ActorBlastTarget(int slot,cod1ActorBlastTarget_t *out);
 int G_Cod1ActorBlastEye(const cod1ActorBlastTarget_t*,float*,int(*)(void*),void*);
+int G_Cod1VehiclePlayerImpact(const GscEntityRef *,const GscEntityRef *,const float *,int,int);
 int G_Cod1ActorVehicleImpact(const GscEntityRef *,const cod1ActorBlastTarget_t *,
                              const float *,const float *,int);
 int G_Cod1ActorScriptBlastDamage(const cod1ActorBlastTarget_t *target,

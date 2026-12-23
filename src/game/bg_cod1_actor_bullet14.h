@@ -30,7 +30,9 @@ static int C1AB14_Player(const float dir[3],const float velocity[3],
  if(!out||!isfinite(knockback)||stance<0||stance>2||time<0||
     blood<0||damage<0||health<1||blood>INT_MAX-(damage?damage:1))return 0;
  for(unsigned i=0;i<3;i++)r.direction[i]=dir[i];
- if(!(C1ASH14_Unit(r.direction)>0))return 0;
+ if(!noImpulse||dir[0]||dir[1]||dir[2]){
+  if(!(C1ASH14_Unit(r.direction)>0))return 0;
+ }
  factor=stance==1?.01f:stance==2?.025f:.05f;
  impulse=noImpulse?0:(int)((double)damage*factor);
  if(impulse>60)impulse=60;

@@ -260,14 +260,18 @@ static int ActorPlayerContactCapture(uint64_t epoch,C1ActorBulletContact*v,int s
 static int ActorPlayerContactBegin(C1ALCall*c,C1ActorBulletContact*v,int slot){
  return c->mapEye&&ActorPlayerContactCapture(c->entity.epoch,v,slot);
 }
-static int ActorPlayerContactDamage(C1ActorBulletContact*v,const float dir[3],int damage){
+static int ActorPlayerImpactDamage(C1ActorBulletContact*v,const float dir[3],int damage,int noImpulse){
    int stance;
    stance=(v->before.pm_flags&PMF_COD1_PRONE)?1:(v->before.pm_flags&PMF_DUCKED)?2:0;
    if(!C1AB14_Player(dir,v->before.velocity,v->knockback,v->before.pm_time,stance,
-       v->flags&FL_NO_KNOCKBACK,v->blood,damage,v->health,&v->after))return 0;
+       noImpulse||(v->flags&FL_NO_KNOCKBACK),v->blood,damage,v->health,&v->after))return 0;
    if(v->after.remaining< -999)v->after.remaining=-999;
    v->damage=damage?damage:1;
    return 1;
+}
+
+static int ActorPlayerContactDamage(C1ActorBulletContact*v,const float dir[3],int damage){
+ return ActorPlayerImpactDamage(v,dir,damage,0);
 }
 
 /* The same paired SV result is consumed for a scripted WORLD ray.

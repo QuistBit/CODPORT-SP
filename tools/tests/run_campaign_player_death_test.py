@@ -19,6 +19,7 @@ CHECK = r"""
 #include "g_cod1_gsc_combat.h"
 #include "g_cod1_dropped_item.h"
 #include "bg_cod1_actor_bullet14.h"
+#include "bg_cod1_stance.h"
 #include "gsc_actor_hit14.h"
 #include "gsc_host/g_cod1_vehicle_bullet.h"
 #include "gsc_host/g_cod1_script_damage_plan.h"
@@ -65,6 +66,23 @@ void trap_LinkEntity(gentity_t *p){
 int G_Cod1MapDropsReady(uint64_t epoch,int time){return selected&&epoch==17&&time==level.time;}
 int G_Cod1DroppedItemSpawn(const cod1DroppedItemRequest_t*q,GscEntityRef*out,char*e,size_t cap){
  assert(q->cwIndex==12&&q->reserve==0&&q->clip==0);request=*q;*out=drop;++created;return 1;
+}
+static int projected,projectileNotes,rejectVehicle;
+static GscEntityRef vehicle={17,178,4},player={17,0,3};
+static int captureLife(const gentity_t*t,GscEntityRef*out){
+ *out=player;return t==g_entities;
+}
+#define G_Cod1EntityCapture captureLife
+@DAMAGE@
+void G_Cod1GscTestCombatCapture(gentity_t*t,gentity_t*shooter,GscCombatEventTicket*q){
+ assert(t==g_entities&&shooter==g_entities+178);
+ q->tracked=1;q->owner=player;q->ownerAddress=t;q->attacker.kind=GSC_EVENT_ENTITY;
+ q->attacker.entity=vehicle;q->attackerAddress=shooter;
+}
+int G_Cod1GscVehicleImpactEvent(const GscCombatEventTicket*q,int take,int damage){
+ assert(ActorRefEqual(&q->attacker.entity,&vehicle)&&ActorRefEqual(&q->owner,&player));
+ assert(!projectileNotes?(damage&&take==projected):(!damage&&!take));
+ return ++projectileNotes!=rejectVehicle;
 }
 #include "gsc_host/g_cod1_actor_player_death.inc"
 @COMMIT@
@@ -182,6 +200,41 @@ int main(void){
   assert(client.ps.pm_type==PM_DEAD&&client.respawnTime==c.now+1700);
   puts("PASS WORLD shot, god mode, stale life, time, damage then death and weapon drop");
  }
+ {
+  GscShotRequest q={0};cod1WorldShot_t w={&q,playerPost,8,stillActive,&steps,NULL};
+  q.epoch=17;q.now_ms=level.time;q.vehicle=vehicle;q.program=4;
+  t->flags=0;t->health=client.ps.stats[STAT_HEALTH]=100;client.ps.pm_type=PM_NORMAL;
+  t->r.maxs[2]=48;t->r.contents=CONTENTS_BODY;t->s.weapon=WP_COLT;t->enemy=NULL;
+  reports=steps=0;
+  assert(ActorWorldPlayerCommit(&w,&v)&&reports==2&&t->health==-25);
+  assert(t->enemy==g_entities+178&&client.ps.stats[STAT_DEAD_YAW]==315&&created==4);
+ }
+ knock.value=1000;
+ for(int splash=0;splash<=1;splash++)for(int god=0;god<=1;god++)for(int d=0;d<1500;d+=3){
+  int beforeDrops=created,beforeDeaths=events;
+  memset(&client,0,sizeof(client));client.ps.pm_type=PM_NORMAL;
+  client.ps.stats[STAT_HEALTH]=t->health=100;t->flags=god?FL_GODMODE:0;
+  t->takedamage=qtrue;t->r.maxs[2]=48;t->r.contents=CONTENTS_BODY;
+  t->s.eType=ET_PLAYER;t->s.weapon=WP_COLT;t->enemy=NULL;client.ps.ammo[3]=30;
+  projectileNotes=0;projected=d*3/4;if(!projected)projected=1;
+  int death=!god&&projected>=100;
+  assert(G_Cod1VehiclePlayerImpact(&vehicle,&player,dir,d,splash));
+  assert(t->health==(god?100:projected>1099?-999:100-projected)&&client.damage_blood==(god?0:projected));
+  assert(events==beforeDeaths+death&&created==beforeDrops+death&&projectileNotes==(god?0:1+death));
+  if(death)assert(t->enemy==g_entities+178&&client.ps.stats[STAT_DEAD_YAW]==315);
+  if(splash)assert(!client.ps.pm_time&&!client.ps.velocity[0]);
+  else if(projected>=20)assert(client.ps.velocity[0]>0&&client.ps.pm_time>=50);
+ }
+ {
+  const float zero[3]={0};
+  t->flags=0;t->health=100;client.ps.pm_type=PM_NORMAL;projected=75;projectileNotes=0;
+  ++vehicle.epoch;assert(!G_Cod1VehiclePlayerImpact(&vehicle,&player,dir,100,0));--vehicle.epoch;
+  same=0;assert(!G_Cod1VehiclePlayerImpact(&vehicle,&player,dir,100,0));same=1;
+  assert(!G_Cod1VehiclePlayerImpact(&vehicle,&player,zero,100,0)&&t->health==100);
+  rejectVehicle=1;
+  assert(!G_Cod1VehiclePlayerImpact(&vehicle,&player,zero,100,1)&&projectileNotes==1&&t->health==25);
+ }
+ puts("PASS vehicle bullet and 2000 projectile hits, three-quarter damage, direct impulse, splash, yaw and god");
  puts("PASS bullet and radius death, view, drop, player event, receipt, stale and excluded causes");
  return 0;
 }
@@ -198,6 +251,11 @@ def main():
     strike = source.index("typedef struct {\n cod1ActorLease_t source,victim;")
     types = source[strike:source.index("} C1ActorBulletStrike;", strike) + len("} C1ActorBulletStrike;")]
     code = CHECK.replace("@CONTACT@", types+"\n"+source[a:source.index("} C1ActorBulletContact;", a) + len("} C1ActorBulletContact;")])
+    funcs = []
+    for name in ("ActorPlayerContactCapture", "ActorPlayerImpactDamage"):
+        at = source.index("static int " + name + "(")
+        funcs.append(source[at:source.index("\n}", at)+2])
+    code = code.replace("@DAMAGE@", "\n".join(funcs))
     code = code.replace("@COMMIT@", source[b:source.index("\n}", source.index("static void ActorBulletContactCommit(", b)) + 2])
     for file, method, label in [
         ("g_client.c", "qboolean G_Cod1DeadPlayer(", "@DEAD_PLAYER@"),
