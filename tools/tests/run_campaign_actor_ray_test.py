@@ -96,6 +96,25 @@ int trap_Cod1LocationTrace(const cod1LocationTraceRequest_t*q,cod1LocationTraceR
   case 15:out->part.kind=0;break;
   case 16:out->part.kind=3;break;
   }
+  if(mode>=25&&mode<=39){
+   out->trace.startsolid=qtrue;out->trace.contents=COD1_SPATIAL_ACTOR_CONTENTS;
+   switch(mode){
+   case 26:out->part.kind=COD1_LOCATION_SURFACE;break;
+   case 27:out->trace.allsolid=qtrue;break;
+   case 28:out->trace.fraction=0;break;
+   case 29:out->trace.fraction=1;break;
+   case 30:out->trace.endpos[0]=0;break;
+   case 31:out->part.kind=0;break;
+   case 32:out->part.topology++;break;
+   case 33:out->part.actor.generation++;break;
+   case 34:out->trace.contents=CONTENTS_SOLID;break;
+   case 35:out->trace.entityNum=ENTITYNUM_WORLD;break;
+   case 36:cod1Sentients[0].defaults.team=2;break;
+   case 37:out->trace.endpos[0]=-1;break;
+   case 38:out->trace.endpos[0]=-0.0f;out->trace.endpos[1]=7;break;
+   case 39:out->trace.endpos[0]=NAN;break;
+   }
+  }
  }else if(n==1){
   if(mode==17||mode==24)valid=0;
   if(mode==18)cod1Sentients[0].defaults.team=2;
@@ -122,7 +141,7 @@ static int GscVehiclePrepared(GscVehicleRow*r){return g_entities[70].r.linked&&g
 #undef G_Cod1EntitySameAllocation
 static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){return !memcmp(a,b,sizeof(*a));}
 static int ActorBulletStrikePlan(C1ActorBulletStrike*h){
- return (mode==23||mode==24)&&h->source.entity.slot==72&&h->source.serial==9&&
+ return (mode==23||mode==24||mode==36)&&h->source.entity.slot==72&&h->source.serial==9&&
   h->victim.entity.slot==71&&h->victim.serial==8&&h->incident==125&&
   !h->afterPlayer&&h->point[0]==10&&h->direction[0]==1&&h->part.topology==13;
 }
@@ -319,7 +338,7 @@ int main(void){
  player.serial=1;player.kind=COD1_ACTOR_LEASE_PLAYER;player.entity.epoch=5;
  g_entities[0].client=&client;g_entities[0].takedamage=qtrue;
  g_entities[0].health=600;client.ps.origin[0]=20;
- for(rifle=0;rifle<=1;rifle++)for(mode=0;mode<=24;mode++){
+ for(rifle=0;rifle<=1;rifle++)for(mode=0;mode<=39;mode++){
   if(mode==21||mode==22)continue;
   C1ALCall c={0};C1ActorBulletContact v={0};
   cod1LocationTraceRequest_t q;
@@ -334,7 +353,7 @@ int main(void){
   C1B14TraceRequest(&q,72,rifle,start,end);
   c.lease.entity=c.entity;c.lease.serial=9;
   ok=ActorBulletTrace(&c,&v,&q,&trace,dir,1,rifle,125,&stage);
-  if(mode==23||mode==24){
+  if(mode==23||mode==24||mode==36){
    assert(!v.allies&&v.strikes==1&&v.struck[0].incident==125&&g_entities[0].health==600);
    if(mode==24&&rifle)assert(!ok&&!ActorBulletContactCurrent(&v)&&calls==2);
    else{
@@ -344,8 +363,9 @@ int main(void){
    }
    continue;
   }
-  assert(ok==!mode&&g_entities[0].health==600);
-  if(!mode){
+  const int pass=!mode||mode==25||mode==26;
+  assert(ok==pass&&g_entities[0].health==600);
+  if(pass){
    assert(calls==2+rifle&&v.allies==1&&v.damage==125&&v.after.remaining==475);
    assert(ActorBulletContactCurrent(&v)&&trace.entityNum==(rifle?ENTITYNUM_WORLD:0));
    g_entities[0].flags++;assert(!ActorBulletContactCurrent(&v));g_entities[0].flags--;
@@ -353,6 +373,7 @@ int main(void){
   }
  }
  g_gametype.integer=GT_SINGLE_PLAYER;
+ puts("PASS 6 overlapping starts with forward Actor contacts and 24 blocked, stale or invalid traces");
  for(mode=21;mode<=22;mode++)for(rifle=0;rifle<=1;rifle++)
  for(int immune=0;immune<3;immune++)for(int hp=-999;hp<=603;hp+=71){
   C1ALCall c={0};C1ActorBulletContact v={0};

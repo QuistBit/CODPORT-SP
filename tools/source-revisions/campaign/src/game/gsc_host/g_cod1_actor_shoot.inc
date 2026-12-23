@@ -285,7 +285,20 @@ static int ActorBulletTrace(C1ALCall*c,C1ActorBulletContact*v,cod1LocationTraceR
   *trace=hit.trace;
   if(trace->entityNum<0||trace->entityNum>=MAX_GENTITIES||!isfinite(trace->plane.dist)||
      !isfinite(trace->fraction)||trace->fraction<0||trace->fraction>1||
-     trace->startsolid||trace->allsolid||(trace->contents&0x10))return 0;
+     trace->allsolid||(trace->contents&0x10))return 0;
+  /* SV aggregates startsolid across the visited shapes. A positive
+   * intersection can still name an exact Actor part even when the
+   * muzzle overlaps another box. Require actual progress and the
+   * physical Actor channel, then validate the part and team below. */
+  if(trace->startsolid){
+   double step=0;
+   if(!hit.part.kind||trace->fraction<=0||trace->fraction>=1||
+      (unsigned)trace->contents!=COD1_SPATIAL_ACTOR_CONTENTS||
+      !(query->mask&COD1_SPATIAL_ACTOR_CONTENTS))return 0;
+   for(unsigned i=0;i<3;i++)
+    step+=((double)trace->endpos[i]-query->start[i])*((double)query->end[i]-query->start[i]);
+   if(!isfinite(step)||step<=0)return 0;
+  }
   for(unsigned i=0;i<3;i++)if(!isfinite(trace->endpos[i])||!isfinite(trace->plane.normal[i]))return 0;
   if(hit.part.kind){
    cod1ActorLease_t other;
