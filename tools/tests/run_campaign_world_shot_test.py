@@ -76,7 +76,8 @@ static uint64_t gscTestId=17;
 #define g_gametype testGametype
 static vmCvar_t testGametype={.integer=GT_SINGLE_PLAYER};
 static GscEntityRef actor={44,541,7},brush={44,71,3},vehicle={44,143,1},player={44,0,5};
-static int firing;
+static int firing,created,freed;
+static GscEntityRef shell={44,712,5};
 static int fault,scenario,passes,triggered,targets,events,links,shotNotes,cancelled;
 static int progress[96],used;
 static void record(int step){assert(used<96);progress[used++]=step;}
@@ -95,10 +96,11 @@ int G_Cod1DamageSourceCurrent(const cod1DamageSource_t*s){
 }
 static int G_Cod1EntitySameAllocation(const GscEntityRef*ref){
  return ref->epoch==44&&ref->generation&&ref->slot<ENTITYNUM_WORLD&&
+    (ref->slot!=712||(ref->generation==shell.generation&&created&&!freed))&&
     !(ref->slot==541&&triggered&&fault==5)&&!(ref->slot==801&&events&&fault==8);
 }
 static int G_Cod1EntityCapture(const gentity_t*t,GscEntityRef*r){
- *r=t==g_entities?player:t==g_entities+143?vehicle:actor;
+ *r=t==g_entities?player:t==g_entities+143?vehicle:t==g_entities+712?shell:actor;
  if(scenario==5)r->slot=(unsigned)(t-g_entities);
  return (g_entities+r->slot)==t;
 }
@@ -108,6 +110,12 @@ static int weaponCurrent(uint64_t n){return n==CW_RegistryRevision()&&fault!=1;}
 static void weapon(const char*name,const char*type,int damage,int rifle){
  char text[512];
  int n=snprintf(text,sizeof(text),"WEAPONFILE\\weaponType\\%s\\damage\\%d\\rifleBullet\\%d\\fireSound\\%s",type,damage,rifle,name);
+ if(!strcmp(name,"cannon")){
+  int added=snprintf(text+n,sizeof(text)-n,"\\projExplosionType\\rocket\\projImpactExplode\\1"
+     "\\projectileSpeed\\10000\\projectileTrail\\none\\explosionRadius\\200"
+     "\\explosionInnerDamage\\800\\explosionOuterDamage\\400");
+  assert(added>0&&n+added<sizeof(text));n+=added;
+ }
  int i=cwCount++;
  assert(n>0&&CW_Parse(cwDefs+i,name,text,n)>=0);
  cwFamilyRoot[i]=i;
@@ -199,7 +207,34 @@ static void wall(entityState_t *s,const trace_t*t,const vec3_t p,const vec3_t fr
  s->weapon=wp;s->time2=rifle;
 }
 #define CI_WriteEvent wall
+qboolean G_EntitiesFree(void){return qfalse;}
+gentity_t*G_Spawn(void){
+ assert(!created);
+ gentity_t*e=g_entities+712;memset(e,0,sizeof(*e));e->s.number=712;e->inuse=qtrue;
+ ++shell.generation;++created;
+ if(fault==17)++level.framenum;
+ return e;
+}
+void G_FreeEntity(gentity_t*e){
+ assert(created&&!freed&&e==g_entities+712&&e->inuse);
+ e->inuse=qfalse;++freed;
+}
 void trap_LinkEntity(gentity_t*t){
+ if(t==g_entities+712){
+  assert(created&&!freed&&t->r.ownerNum==149&&t->parent==g_entities+149);
+  assert(t->s.eType==ET_MISSILE&&t->s.weapon==WP_NONE&&t->s.otherEntityNum==149);
+  assert(t->damage==1000&&t->splashDamage==800&&t->cod1ExplosionOuterDamage==400&&t->splashRadius==200);
+  assert(t->s.pos.trType==TR_LINEAR&&t->s.pos.trTime==950&&t->nextthink==31000);
+  assert(fabsf(t->s.pos.trDelta[0]-6000)<.01f&&fabsf(t->s.pos.trDelta[1]-8000)<.01f);
+  t->r.linked=qtrue;++links;
+  if(fault==18)shell.generation++;
+  if(fault==19)t->nextthink++;
+  if(fault==20)t->s.time2=0;
+  if(fault==21)t->r.currentOrigin[1]++;
+  if(fault==22)t->r.linked=qfalse;
+  if(fault==23)level.time++;
+  return;
+ }
  assert(t->s.otherEntityNum==(firing?149:ENTITYNUM_WORLD)&&!(t->r.svFlags&SVF_NOCLIENT));
  ++links;
  if(t->s.eType==ET_EVENTS+EV_BULLET_HIT_WALL)record(IMPACT);
@@ -285,6 +320,11 @@ int G_Cod1VehicleBulletRead(const GscEntityRef*r,int amount,cod1VehicleBullet_t*
 int G_Cod1VehicleBulletCurrent(const cod1VehicleBullet_t*v){
  return v->before==g_entities[143].health&&v->serial==8&&v->topology==7;
 }
+enum { COD1_GRENADE_TRACE_MASK=0x0280e091 };
+@COMPARE@
+@INT@
+static int NativeGrenadeVector(const vec3_t v){return isfinite(v[0])&&isfinite(v[1])&&isfinite(v[2]);}
+#include "g_cod1_vehicle_projectile.inc"
 #include "gsc_host/g_cod1_world_shot.inc"
 @DISPATCH@
 static uint32_t seedAfter(int draws){
@@ -293,7 +333,7 @@ static uint32_t seedAfter(int draws){
  return s;
 }
 static void reset(int mode,int bad){
- firing=0;scenario=mode;fault=bad;
+ created=freed=firing=0;scenario=mode;fault=bad;
  passes=triggered=targets=events=links=shotNotes=cancelled=used=0;
  level.time=1000;level.framenum=20;level.num_entities=900;g_entities[143].health=100;
  cod1TurretShotRandom.crt=13;
@@ -331,7 +371,7 @@ static void vehicleRays(void){
  for(int m=0;m<8;m++){
   if(m==6)continue;
   reset(m,12);firing=1; /* WORLD is explicitly unavailable. */
-  assert(G_Cod1VehicleRay(&w,m==7?2:m==5?5:1,axis,start));
+  assert(G_Cod1VehicleBarrel(&w,m==7?2:m==5?5:1,axis,start));
   assert(passes==triggered&&events==links&&cod1TurretShotRandom.crt==seedAfter(m==0?3:2));
   switch(m){
    case 0:assert(passes==2&&targets==1&&shotNotes==3&&events==1);break;
@@ -354,11 +394,26 @@ static void vehicleRays(void){
    case 4:q.valid_vectors=1;break;
    case 5:q.weapon[0]='x';break;
   }
-  assert(!G_Cod1VehicleRay(&w,i==6?3:i==7?0:i==8?4:1,axis,start));
+  assert(!G_Cod1VehicleBarrel(&w,i==6?3:i==7?0:i==8?4:1,axis,start));
   assert(!used&&!shotNotes&&cod1TurretShotRandom.crt==13);q=save;
  }
  reset(0,16);firing=1;
- assert(!G_Cod1VehicleRay(&w,1,axis,start)&&passes==1&&!triggered&&!events&&!targets);
+ assert(!G_Cod1VehicleBarrel(&w,1,axis,start)&&passes==1&&!triggered&&!events&&!targets);
+ for(int i=0;i<9;i++){
+  int bad=i?i+16:0;
+  reset(0,bad);firing=1;
+  if(bad==24)level.num_entities=ENTITYNUM_MAX_NORMAL;
+  assert(G_Cod1VehicleBarrel(&w,6,axis,start)==!bad);
+  assert(!passes&&!shotNotes&&cod1TurretShotRandom.crt==seedAfter(2)&&!cod1VehicleLaunching);
+  assert(created==(bad!=24)&&links==(bad!=17&&bad!=24)&&freed==(bad&&bad!=18&&bad!=24));
+  assert(VehicleRoundBody(cod1VehicleRounds+712)==!bad);
+  if(!bad){
+   C1VehicleProjectile *p=cod1VehicleRounds+712;
+   assert(p->owner.slot==149&&p->item==6&&p->hash==cwDefs[5].hash&&p->revision==CW_RegistryRevision());
+   assert(C1VO14_Item(g_entities[712].s.time2,0)==6&&!C1VO14_Item(g_entities[712].s.time2,0x9f));
+  }
+ }
+ puts("PASS launcher, 50 ms prestep, lifetime, two CRT draws, splash fields and 8 launch refusals");
  puts("PASS 7 vehicle rays, physical owner, per-flash hits, no WORLD or weapon event, 11 refusals");
 }
 void setup_world(GscSession*s){
@@ -366,7 +421,7 @@ void setup_world(GscSession*s){
  gscTestSession=s;CW_ResetRegistry();
  weapon("BAR","bullet",125,1);weapon("MP40","bullet",85,0);
  weapon("rock","projectile",45,0);weapon("frag","grenade",175,0);
- weapon("range_only","bullet",16384,1);
+ weapon("range_only","bullet",16384,1);weapon("cannon","projectile",1000,0);
  cod1ActorWeaponFields.current=weaponCurrent;
  cod1ActorWeaponFields.receipt=CW_RegistryRevision();
  reset(0,0);
@@ -426,6 +481,8 @@ def engine():
     b = header.index("} cod1ActorWeaponFieldHost_t;", a)
     code = code.replace("@TABLE@", header[a:b+len("} cod1ActorWeaponFieldHost_t;")])
     for key, path, sig in [
+        ("@COMPARE@", GAME / "q_math.c", "int VectorCompare("),
+        ("@INT@", GAME / "g_cod1_native_grenade.inc", "static int NativeGrenadeInt("),
         ("@LOAD@", client / "cg_cod1_viewmodel.h", "static int CG_Cod1AliasSetLoad("),
         ("@CLIENT@", client / "cg_weapons.c", "static qboolean CG_Cod1WorldFire("),
         ("@EQUAL@", HOST / "g_cod1_actor_weapon_fields.inc", "static int ActorWeaponTextEqual("),

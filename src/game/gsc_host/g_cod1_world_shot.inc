@@ -1,3 +1,4 @@
+#include "../bg_cod1_vehicle_launch14.h"
 /* 32090 and 40750 share the 48BD0 ray. World takes an explicit
  * start and destination. Vehicles fire along each resolved flash
  * and emit a single weapon event in the caller after the volley. */
@@ -169,7 +170,20 @@ static int WorldRayFire(const cod1WorldShot_t *input,int item,const float axis[3
     }
     type=CW_String(r.weapon,"weaponType");
     if(!strcmp(type,"grenade"))return WorldRayError(error,cap,"cannot fire a grenade");
-    if(!r.vehicle&&!strcmp(type,"projectile"))return C1WSPost(&shot,SH_NO_SHOT,NULL,0);
+    if(!strcmp(type,"projectile")){
+        C1VFire14Muzzle flash;
+        C1VFire14Rocket launch;
+        double speed;
+        if(!r.vehicle)return C1WSPost(&shot,SH_NO_SHOT,NULL,0);
+        speed=CW_Number(r.weapon,"projectileSpeed");
+        if(!(speed>=1&&speed<=INT_MAX)||(int)speed!=speed||!WorldRayCurrent(&r))return 0;
+        memcpy(flash.origin,start,sizeof(flash.origin));
+        memcpy(flash.axis,axis,sizeof(flash.axis));
+        if(!C1VFire14_Launch(&flash,q->now_ms,(int)speed,&r.seed,&launch))return 0;
+        cod1TurretShotRandom.crt=r.seed;
+        return C1WSPost(&shot,SH_CHECK,NULL,0)&&G_Cod1VehicleProjectile(&shot,item,&launch)&&
+               C1WSPost(&shot,SH_CHECK,NULL,0);
+    }
     if(strcmp(type,"bullet"))return WorldRayError(error,cap,"unknown weapon type");
     amount=CW_Number(r.weapon,"damage");
     if(!CW_String(r.weapon,"damage")[0]||!(amount>=1&&amount<=INT_MAX)||(int)amount!=amount)
@@ -191,6 +205,6 @@ static int WorldRayFire(const cod1WorldShot_t *input,int item,const float axis[3
 int G_Cod1WorldShotFire(const cod1WorldShot_t *input,char *error,size_t cap){
     return WorldRayFire(input,0,NULL,NULL,error,cap);
 }
-int G_Cod1VehicleRay(const cod1WorldShot_t *input,int item,const float axis[3][3],const float start[3]){
+int G_Cod1VehicleBarrel(const cod1WorldShot_t *input,int item,const float axis[3][3],const float start[3]){
     return axis&&WorldRayFire(input,item,axis,start,NULL,0);
 }

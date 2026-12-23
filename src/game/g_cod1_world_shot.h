@@ -19,7 +19,9 @@ static int C1WSPost(const cod1WorldShot_t *s,int action,const GscEntityRef *owne
     return s->gate(s->token,s->request,action,target,take,s->current,s->user)==1;
 }
 int G_Cod1WorldShotFire(const cod1WorldShot_t *,char *,size_t);
-int G_Cod1VehicleRay(const cod1WorldShot_t *,int,const float [3][3],const float [3]);
+struct C1VFire14Rocket;
+int G_Cod1VehicleProjectile(const cod1WorldShot_t *,int,const struct C1VFire14Rocket *);
+int G_Cod1VehicleBarrel(const cod1WorldShot_t *,int,const float [3][3],const float [3]);
 int G_Cod1WorldShotTriggers(const cod1WorldShot_t *,const float *,const float *,int,int);
 int G_Cod1MapWorldTriggerOffer(const cod1WorldShot_t *,const GscEntityRef *);
 #endif

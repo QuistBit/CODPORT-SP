@@ -974,6 +974,7 @@ static qboolean G_Cod1RngGrenadeLease(const GscEntityRef *ref,uint64_t epoch) {
 #include "g_cod1_native_grenade_bounce.inc"
 #include "g_cod1_native_grenade_terminal.inc"
 #include "g_cod1_native_grenade_step.inc"
+#include "g_cod1_vehicle_projectile.inc"
 #endif
 
 gentity_t *fire_grenade( gentity_t *self, vec3_t start, vec3_t dir, int grenadeWPID ) {
