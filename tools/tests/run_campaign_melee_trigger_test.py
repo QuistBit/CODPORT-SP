@@ -176,6 +176,11 @@ static uint64_t G_Cod1EntityMapEpoch(void){return 7;}
 static int GscMapReceiverScope(const int*bank,GscMapExecutionCertificate m){
  return bank==&gscMapClockBinding.bank&&m.receipt==7&&m.current==GscCampaignProgramCurrent&&fault!=13;
 }
+typedef struct {uint64_t session_id;int64_t origin_host_ms,last_host_ms;int state,busy,logical_ms,has_error;} GscSessionTiming;
+static int gsc_session_timing(const GscSession*s,GscSessionTiming*snap){
+ *snap=(GscSessionTiming){gscTestId,2000,17100,sessionState,s->busy,15100,0};
+ return s==&session;
+}
 static int gsc_session_snapshot(GscSession*s,GscSessionSnapshot*snap){
  *snap=(GscSessionSnapshot){gscTestId,s->busy,1,sessionState,sessionState==GSC_SESSION_RUNNING,{0},2000,17100,15100};
  return s==&session;

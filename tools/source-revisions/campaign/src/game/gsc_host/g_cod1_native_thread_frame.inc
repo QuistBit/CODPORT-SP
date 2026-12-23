@@ -10,13 +10,13 @@ int TrainingCourseClocksBeforeVm(const GscEntityRef*,int,uint64_t,int(*)(void*),
 int TrainingCourseClocksBeforeVmSlice(const GscEntityRef*,int,uint64_t,int(*)(void*),void*,int,int(*)(void));
 static int FoleyPrivateBeforeVm(int now,uint64_t generation,int resume,int (*expired)(void)){
  GscR237FrameView view;
- GscSessionSnapshot session;
+ GscSessionTiming session;
  const GscEntityRef *actor=&gscTestTurret.instructor;
  if(!gscTestTurret.programSelected || gscTestTurret.instructorStopped)return !resume;
  const int resolved=resume||gscTestTurret.instructorDeleteTransaction||GscTestResolveInstructor();
  if(!actor->epoch)return resolved&&!resume;
- if(!gsc_session_snapshot(gscTestSession,&session) || session.session_id!=gscTestId || session.busy ||
-    session.error[0] || session.last_host_ms!=now || session.origin_host_ms<0 ||
+ if(!gsc_session_timing(gscTestSession,&session) || session.session_id!=gscTestId || session.busy ||
+    session.has_error || session.last_host_ms!=now || session.origin_host_ms<0 ||
     !gsc_session_r237_frame_view(gscTestSession,gscTestId,&view) || !view.frame_open ||
     view.frame_generation!=generation || view.host_now_ms!=session.logical_ms ||
     now-session.origin_host_ms!=session.logical_ms || actor->epoch!=gscTestTurret.epoch)return 0;
@@ -65,9 +65,12 @@ static int TrainingRigNote(const GscEntityRef *ref,const char *event,const char 
  return ok&&woken>=0;
 }
 typedef struct {GscSession*session;uint64_t id,epoch,generation;int now;} GscVehicleSessionFrame;
-static int GscVehicleSessionCurrent(void*u){GscVehicleSessionFrame*c=u;GscSessionSnapshot s;GscR237FrameView v;
+/* Re-read live control fields on every boundary, including the nested
+ * vehicle callbacks. A task count and native statistics are not involved
+ * in admitting or resuming a frame. */
+static int GscVehicleSessionCurrent(void*u){GscVehicleSessionFrame*c=u;GscSessionTiming s;GscR237FrameView v;
  return gscVehicleFramesSelected&&!gscTestStopRequested&&!gscTestCompleted&&c->session==gscTestSession&&c->id==gscTestId&&c->epoch==G_Cod1EntityMapEpoch()&&level.time==c->now&&!level.restarted&&
-  gsc_session_snapshot(c->session,&s)&&s.session_id==c->id&&!s.busy&&!s.error[0]&&s.state==GSC_SESSION_RUNNING&&s.origin_host_ms>=0&&s.last_host_ms==c->now&&
+  gsc_session_timing(c->session,&s)&&s.session_id==c->id&&!s.busy&&!s.has_error&&s.state==GSC_SESSION_RUNNING&&s.origin_host_ms>=0&&s.last_host_ms==c->now&&
   gsc_session_r237_frame_view(c->session,c->id,&v)&&v.frame_open&&v.frame_generation==c->generation&&v.host_now_ms==s.logical_ms&&c->now-s.origin_host_ms==s.logical_ms;
 }
 static int GscVehicleSessionNote(void*u,const GscEntityRef*owner,const char*event){GscVehicleSessionFrame*c=u;int woken=-1,ok;char error[GSC_SESSION_ERROR_CAP];
@@ -79,10 +82,10 @@ static int GscVehicleSessionNote(void*u,const GscEntityRef*owner,const char*even
 #include "g_cod1_map_clock_driver.inc"
 #include "g_cod1_trigger_queue_host.inc"
 static int GscVehicleSessionAdvance(int now,int*advanced,int (*expired)(void),char*error,size_t cap){
- GscSessionSnapshot s;GscR237FrameView view;GscVehicleSessionFrame c;GscPlaybackCursor playback={0};
+ GscSessionTiming s;GscR237FrameView view;GscVehicleSessionFrame c;GscPlaybackCursor playback={0};
  int decision,result;
  if(!gsc_session_r237_frame_buckets_selected(gscTestSession)||!gscVehicleBankEpoch||gscVehicleBankEpoch!=G_Cod1EntityMapEpoch()||
-  !gsc_session_snapshot(gscTestSession,&s)||s.session_id!=gscTestId||s.busy||s.error[0]||s.origin_host_ms<0||
+  !gsc_session_timing(gscTestSession,&s)||s.session_id!=gscTestId||s.busy||s.has_error||s.origin_host_ms<0||
   !gsc_session_r237_frame_view(gscTestSession,gscTestId,&view))return GscTestNativeFrameError(error,cap,"vehicle Session frame identity unavailable");
  memset(&c,0,sizeof(c));c.session=gscTestSession;c.id=gscTestId;c.epoch=gscVehicleBankEpoch;c.now=now;
  if(gscFrameCursor.mapClock.q.stage){
@@ -137,7 +140,7 @@ int G_Cod1GscReservePhase(uint64_t runtime,uint64_t generation,cod1ActorReadPhas
     return 1;
 }
 int G_Cod1GscActorReadPhase(cod1ActorReadPhase_t*out){
- GscSessionSnapshot s;GscR237FrameView v;cod1ActorReadPhase_t p;uint64_t epoch;
+ GscSessionTiming s;GscR237FrameView v;cod1ActorReadPhase_t p;uint64_t epoch;
  uint64_t generation=gscFrameCursor.generation;
  int stage=gscFrameCursor.nativeStage;
  /* The map runs stage 1 before the Actor cursor is initialized. Its
@@ -156,8 +159,8 @@ int G_Cod1GscActorReadPhase(cod1ActorReadPhase_t*out){
      stage>NATIVE_EXCLUSIVE||
     gscFrameCursor.sessionId!=gscTestId||!generation||
     !(epoch=G_Cod1EntityMapEpoch())||!gsc_session_r237_frame_buckets_selected(gscTestSession)||
-    !gsc_session_snapshot(gscTestSession,&s)||s.session_id!=gscTestId||s.state!=GSC_SESSION_RUNNING||
-    !s.busy||s.error[0]||s.origin_host_ms<0||s.last_host_ms!=level.time||
+    !gsc_session_timing(gscTestSession,&s)||s.session_id!=gscTestId||s.state!=GSC_SESSION_RUNNING||
+    !s.busy||s.has_error||s.origin_host_ms<0||s.last_host_ms!=level.time||
     (int64_t)level.time-s.origin_host_ms!=s.logical_ms||
     !gsc_session_r237_frame_view(gscTestSession,gscTestId,&v)||!v.frame_open||
     v.frame_generation!=generation||v.host_now_ms!=s.logical_ms)return 0;
@@ -177,7 +180,7 @@ int G_Cod1GscMapTriggerPhase(const cod1ActorReadPhase_t*phase){
     phase->epoch==gscMapTriggerBucket->epoch&&phase->now==gscMapTriggerBucket->now;
 }
 static int GscTestNativeFrameAdvance(int now,int*advanced,int (*expired)(void),char*error,size_t cap){
- GscSessionSnapshot s;GscR237FrameView view;int decision,result;
+ GscSessionTiming s;GscR237FrameView view;int decision,result;
  if(!advanced)return 0;*advanced=1;
  if(gscFrameCursor.nativeStage==NATIVE_BEGIN){
   if(gscVehicleFramesSelected)return GscVehicleSessionAdvance(now,advanced,expired,error,cap);
@@ -187,7 +190,7 @@ static int GscTestNativeFrameAdvance(int now,int*advanced,int (*expired)(void),c
   }
   if(!gscTestTurret.nativeThreads||G_Cod1GscFeature47(C1CP47_F_NATIVE_THREADS)!=1||
      !GscTestEarlyCurrent()||gscTestStopRequested||level.restarted||
-     !gsc_session_snapshot(gscTestSession,&s)||s.session_id!=gscTestId||s.busy||s.error[0]||
+     !gsc_session_timing(gscTestSession,&s)||s.session_id!=gscTestId||s.busy||s.has_error||
      !gsc_session_r237_frame_view(gscTestSession,gscTestId,&view)||view.frame_open||s.origin_host_ms<0||
      s.last_host_ms<s.origin_host_ms||now<s.last_host_ms)
    return GscTestNativeFrameError(error,cap,"native thread/frame owner or monotonic host clock retired");
@@ -235,7 +238,7 @@ static int GscTestNativeFrameAdvance(int now,int*advanced,int (*expired)(void),c
   if(!result){G_Printf("[native frame] tick=%d failed phase=%d\n",now,gscFrameCursor.nativeStage);return 0;}
   if(result==2)return 2;
   if(stageAtStart==NATIVE_TRIGGERS){
-   if(!gsc_session_snapshot(gscTestSession,&s)||s.session_id!=gscTestId||s.busy||s.error[0])
+   if(!gsc_session_timing(gscTestSession,&s)||s.session_id!=gscTestId||s.busy||s.has_error)
     return GscTestNativeFrameError(error,cap,"trigger wave retired its Session");
    /* The new early current pass can finish the last script. Close its
     * logical frame before POST; do not enter actor producers on a completed

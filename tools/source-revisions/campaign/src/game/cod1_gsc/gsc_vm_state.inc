@@ -317,15 +317,21 @@ static int readonly_context_selected(const GscRuntime *r, const Task *task) {
  * scan. Never retain a result across a VM expression, callback or yield. */
 static int readonly_receivers_live(GscRuntime *r, Task *task, int *read_any) {
     int n;
+    const GscEntityRef *last = NULL;
     for (n = -1; n < task->depth; ++n) {
         const Value *self = n < 0 ? &task->initial_self : &task->frames[n].self;
         if (self->kind == V_ENTITY) {
             GscEntityRef ref = self->entity;
             *read_any = 1;
+            /* A chain of nested calls commonly carries the same self.
+             * Only the bound native allocation read is side-effect free.
+             * Nothing survives the return from this one receiver scan. */
+            if (last && state_ref_equal(last,&ref)) continue;
             if (!ref.epoch || !ref.generation || r->entities.validate(r->entities.user,&ref) != 1)
                 return 0;
             if (!state_ref_equal(&ref,&self->entity))
                 return rfail(r,0,"entity validator mutated its borrowed identity");
+            if (r->native_readonly_scan == 1) last = &self->entity;
         }
     }
     return 1;

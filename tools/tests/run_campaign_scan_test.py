@@ -88,6 +88,36 @@ static int returning_self(GscRuntime*r,Task*t,const GscEntityRef*q){return 0;}
 static int state_entity_live(GscRuntime*r,const GscEntityRef*q){assert(0);return -1;}
 """
 CHECK = r"""
+static void duplicates(const GscRuntime*input){
+ unsigned saved=0,runs=0;
+ for(unsigned code=0;code<4096;code++){
+  Task t={0};
+  Value*slots[6]={&t.initial_self};
+  int distinct=0;
+  t.depth=5;
+  for(unsigned i=0;i<6;i++){
+   unsigned k=(code>>(i*2))&3;
+   if(i)slots[i]=&t.frames[i-1].self;
+   slots[i]->kind=V_ENTITY;
+   slots[i]->entity=(GscEntityRef){3+(k==3),1+(k==2),22+(k==1)};
+   if(!i||!state_ref_equal(&slots[i]->entity,&slots[i-1]->entity))++distinct;
+  }
+  for(int native=0;native<=1;native++){
+   int read=0;
+   GscRuntime r=*input;r.native_readonly_scan=native;
+   calls=missing=mutate=0;
+   assert(readonly_receivers_live(&r,&t,&read)&&read&&calls==(native?distinct:6));
+   saved+=6-calls;++runs;
+   missing=slots[0]->entity.slot;calls=read=0;
+   assert(!readonly_receivers_live(&r,&t,&read)&&read&&calls==1);
+   missing=0;read=calls=0;mutate=1;
+   assert(!readonly_receivers_live(&r,&t,&read)&&r.error[0]&&calls==1);
+  }
+ }
+ calls=missing=mutate=0;
+ assert(saved==5120);
+ printf("PASS %u repeated receiver scans, %u native reads avoided, generation, epoch, stale, generic and mutation\n",runs,saved);
+}
 int main(void){
  GscProgram g={1,1,0,{{42,other}}};
  GscSession s={1,1,0,1,1,1,1,{2},{31,valid},{31,valid},{{42,other}},1,{{30,other}}};
@@ -128,6 +158,7 @@ int main(void){
  r.state_enabled=r.entities_enabled=r.anim_data_enabled=r.animation_namespace_enabled=r.map_actor_animations_enabled=1;
  r.anim_data=c.animation;
  gsc_runtime_bind_scan(&r,&c,&s,allocation,1);
+ duplicates(&r);
  t.map_certificate=c.map;t.certificate.current=actor;t.certificate.serial=22;
  t.depth=5;t.initial_self.kind=V_ENTITY;
  t.initial_self.entity.epoch=3;t.initial_self.entity.slot=1;t.initial_self.entity.generation=22;
