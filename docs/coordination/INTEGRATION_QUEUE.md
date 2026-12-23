@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0721 · сверка GSC](../optimization/native-game-runtime/evidence/iteration-0719/GSC_DEPENDENCIES.md)** Проверены ссылки для 325 задач и 42 выводов, добавлены зависимости и результаты привязки 33 групп на e448bf43. Решения E0671 сохранены.
+
 **[E0672–E0674](../optimization/native-game-runtime/evidence/iteration-0672/README.md)** X62 и X75 приняты в объёме тестов, d2c4d225. Историческая классификация E0671 сохранена.
 
 ## [E0671](../optimization/native-game-runtime/evidence/iteration-0669/README.md) · 20 декабря, 09:03 МСК
