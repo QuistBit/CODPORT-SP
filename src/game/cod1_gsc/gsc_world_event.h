@@ -11,6 +11,9 @@ typedef struct {
     int32_t take;
 } GscWorldEvent;
 typedef int (*GscWorldCurrent)(const void *,GscWorldEvent);
+/* The physical missile pass borrows no VM state. Return -1 outside its map. */
+int gsc_runtime_blast_player_filter(const GscRuntime *,const GscProgram *,uint64_t);
+int gsc_session_blast_player_filter(const struct GscSession *,uint64_t,uint64_t);
 /* Internal events while an existing radius call owns the Session. */
 int gsc_session_select_blast_world_events(struct GscSession *);
 int gsc_session_blast_world_selected(const struct GscSession *);

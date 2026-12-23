@@ -51,6 +51,13 @@ static int GscTestBlastWorldPublish(const GscCombatEventTicket*ticket,int take,i
 static int GscTestBlastWorldEvent(const GscCombatEventTicket*ticket,int take,int damage){
     return GscTestBlastWorldPublish(ticket,take,damage,0);
 }
+/* GAME 19127 reads the same map bit for script and physical radius damage.
+ * The active statement already snapshots it. The missile turn runs idle. */
+int G_Cod1MapBlastPlayerFilter(uint64_t epoch){
+    if(!GscTestNativeCombatProfile()||gscTestBusy||gscTestCompleted||gscTestStopRequested||
+       !epoch||epoch!=G_Cod1EntityMapEpoch())return -1;
+    return gsc_session_blast_player_filter(gscTestSession,gscTestId,epoch);
+}
 int G_Cod1GscBlastTriggerCurrent(void){
     const GscTestBlastEventQueue *q=&gscTestBlastEvents;
     return gscTestBusy&&gscTestSession&&gscTestId&&GscTestBlastEventsProducerActive()&&

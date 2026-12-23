@@ -19,6 +19,13 @@ int gsc_runtime_select_blast_world_events(GscRuntime *r){
        !r->structs_enabled||!r->event_payloads_enabled)return 0;
     r->blast_world_enabled=1;return 1;
 }
+int gsc_runtime_blast_player_filter(const GscRuntime *r,const GscProgram *program,uint64_t epoch){
+    if(!r||!program||!epoch||!r->started||r->advancing||r->error[0]||
+       r->program!=program||!program->blast_filter_selected||!r->array_token||
+       !r->blast_world_enabled||!r->blast_enabled||!r->blast.radius||
+       r->blast_operation||r->entity_method_busy||(r->world_epoch&&r->world_epoch!=epoch))return -1;
+    return r->blast_ignore_player==0||r->blast_ignore_player==1?r->blast_ignore_player:-1;
+}
 static int blast_vm_current(const BlastVmScope *b){
     GscRuntime *r=b->activation.r;
     const Task *t=b->activation.task;

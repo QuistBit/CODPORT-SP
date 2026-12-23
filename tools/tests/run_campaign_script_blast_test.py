@@ -251,6 +251,7 @@ static int script(void*u,const char*path,GscSessionSource*src,char*err,size_t n)
     "wound(b){b waittill(\"damage\",n,w);if(isdefined(w))b setorigin((n,0,0));}"
     "destroy(b){b waittill(\"death\",w);b setorigin((111,0,0));}"
     "ontrigger(b){b waittill(\"trigger\",w);if(isdefined(w))b setorigin((9,0,0));}";
+  if(fault==34)text=load?"main(){wait .1;}":"main(){maps\\shared::toggle(1);wait .05;maps\\shared::toggle(0);wait .15;}";
   if(fault==9)text=load?"main(){radiusDamage((0,0,0),128,84,20);}":"main(){setPlayerIgnoreRadiusDamage(true);}";
  }
  if(!strcmp(path,"maps/shared.gsc"))text="toggle(b){setPLAYERIgnoreRadiusDamage(b,123);}";
@@ -317,7 +318,29 @@ static void trial(int stack,int bad){
   MUST(ok);
   if(stack)MUST(gsc_session_select_stack_vm(s,gscTestId,error,sizeof(error)));
   ok=gsc_session_start(s,gscTestId,level.time,error,sizeof(error));
-  if(bad==10||bad==15||bad==18||bad==29){
+  if(bad==34){
+   uint64_t gen,old=gscTestId;
+   MUST(ok&&G_Cod1MapBlastPlayerFilter(41)<0);
+   gscTestBusy=0;
+   MUST(G_Cod1MapBlastPlayerFilter(41)==1&&G_Cod1MapBlastPlayerFilter(42)<0);
+   MUST(gsc_session_blast_player_filter(s,old+1,41)<0&&gsc_session_blast_player_filter(s,old,42)<0);
+   gscTestStopRequested=1;MUST(G_Cod1MapBlastPlayerFilter(41)<0);gscTestStopRequested=0;
+   for(int step=1;step<=2;step++){
+    gscTestBusy=1;level.time+=50;level.framenum++;
+    MUST(gsc_session_r237_frame_begin(s,gscTestId,level.time,&gen,error,sizeof(error)));
+    MUST(gsc_session_r237_run_current_bucket(s,gscTestId,gen,error,sizeof(error)));
+    MUST(gsc_session_r237_advance_exclusive(s,gscTestId,gen,error,sizeof(error)));
+    gscTestBusy=0;
+    MUST(G_Cod1MapBlastPlayerFilter(41)==(step==1));
+   }
+   MUST(gsc_session_unload(s,old,error,sizeof(error))&&G_Cod1MapBlastPlayerFilter(41)<0);
+   load=1;
+   MUST(gsc_session_load(s,"maps/blast.gsc",1,&gscTestId,error,sizeof(error)));
+   if(stack)MUST(gsc_session_select_stack_vm(s,gscTestId,error,sizeof(error)));
+   MUST(gsc_session_start(s,gscTestId,level.time,error,sizeof(error)));
+   MUST(G_Cod1MapBlastPlayerFilter(41)==0&&gsc_session_blast_player_filter(s,old,41)<0);
+   gscTestBusy=1;
+  }else if(bad==10||bad==15||bad==18||bad==29){
    uint64_t gen;
    MUST(ok&&eyes==0&&hits[0]==0&&hits[2]==1&&wounds==1&&deaths==1&&checks==(bad==10?4:0));
    MUST(!gsc_session_blast_world_identity(s,gscTestId,41,level.time-700));
@@ -369,7 +392,8 @@ int main(void){
  gscTestEntityMode=43;gscTestTurret.selected=gscTestTurret.nativeThreads=0;
  gscVehicleFramesSelected=gscOrdinaryBspSelected=1;
  for(int stack=0;stack<=1;stack++){
-  for(int bad=0;bad<=33;bad++)trial(stack,bad);
+  for(int bad=0;bad<=34;bad++)trial(stack,bad);
+  puts("PASS physical radius filter across modules, two time buckets, stale map, session and reload");
   puts("PASS active WORLD blast trigger, distinct death, deferred waiter and 4 payload refusals");
   printf("PASS mode=%d linked radius filter, 3 recipients, cover, wait, reload, expression, shadow, native WORLD, endon, source, native Actor pin, visibility, stale eye and postcommit guards\n",stack);
  }

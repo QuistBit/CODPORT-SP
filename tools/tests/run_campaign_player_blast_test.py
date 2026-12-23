@@ -52,6 +52,8 @@ static struct {int time,num_entities,restarted;}level={50100,7};
 static int count,slots[3],clear,probes,errors,legacy,damage,hits,fault;
 static uint64_t serial[7];
 static vec3_t origin={612.6f,891.1f,9};
+static int filter;
+static int G_Cod1MapBlastPlayerFilter(uint64_t epoch){assert(epoch==9);return filter;}
 static int G_Cod1ActorShotActive(void){return 1;}
 static uint64_t G_Cod1EntityMapEpoch(void){return 9;}
 static int G_Cod1MapEntities(void){return 1;}
@@ -123,7 +125,7 @@ static int trap_Cod1LocationTrace(const cod1LocationTraceRequest_t*q,cod1Locatio
 /* production */
 static void reset(void){
  memset(g_entities,0,sizeof(g_entities));count=1;slots[0]=4;slots[1]=5;clear=1;
- probes=errors=legacy=damage=hits=fault=0;g_entities[0].client=&client;
+ probes=errors=legacy=damage=hits=fault=filter=0;g_entities[0].client=&client;
  for(int k=4;k<=5;k++){
   serial[k]=101+k;g_entities[k].health=100;g_entities[k].r.linked=1;
   VectorSet(g_entities[k].r.currentOrigin,640,891,-1);
@@ -151,6 +153,12 @@ int main(void){
  assert(legacy==1&&!hits&&!errors&&!probes);
  reset();slots[0]=2;g_entities[2]=g_entities[4];g_entities[2].takedamage=1;
  fire();assert(legacy==1&&!hits&&!errors&&!probes);
+ reset();count=2;slots[1]=0;filter=1;g_entities->takedamage=1;
+ VectorCopy(origin,g_entities->r.currentOrigin);
+ fire();assert(hits==1&&!legacy&&!errors&&probes==1);
+ filter=0;fire();assert(hits==2&&legacy==1&&!errors&&probes==2);
+ filter=-1;fire();assert(hits==2&&legacy==1&&errors==1&&probes==2);
+ puts("PASS physical radius filter preserves Actor delivery and rejects a lost selection");
  puts("PASS player blast, five eye probes, 20 priorities, signed surfaces, 14 guard failures, native and legacy receivers");
  return 0;
 }

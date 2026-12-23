@@ -1571,12 +1571,18 @@ static qboolean G_RadiusDamageEx( vec3_t origin, gentity_t *attacker, float dama
     cod1ActorBlastTarget_t targets[MAX_GENTITIES];
     unsigned char seen[MAX_GENTITIES];
     GscEntityRef blastOwner;
+    int ignorePlayer = 0;
     const int blastTime = level.time;
     const int playerBlast = nativeProjectile && attacker == g_entities && attacker->client &&
         g_gametype.integer == GT_SINGLE_PLAYER && G_Cod1ActorShotActive();
     if (playerBlast) {
         if (!G_Cod1EntityCapture(attacker, &blastOwner)) {
             G_Error("CoD player blast has no firing allocation");
+            return qfalse;
+        }
+        ignorePlayer = G_Cod1MapBlastPlayerFilter(blastOwner.epoch);
+        if (ignorePlayer < 0) {
+            G_Error("CoD player blast lost the current map damage filter");
             return qfalse;
         }
         memset(targets, 0, sizeof(targets));
@@ -1622,6 +1628,7 @@ static qboolean G_RadiusDamageEx( vec3_t origin, gentity_t *attacker, float dama
 			continue;
 		}
 #ifdef COD1_PLAYER_BLAST
+        if (playerBlast && ignorePlayer && ent == g_entities) continue;
         if (playerBlast && targets[e].serial) {
             if (level.time != blastTime ||
                 !Cod1PlayerBlastActor(&blastOwner, &targets[e], origin, damage, outerDamage, radius)) {

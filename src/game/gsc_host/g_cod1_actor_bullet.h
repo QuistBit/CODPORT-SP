@@ -6,6 +6,7 @@ int G_Cod1GscVehicleImpactEvent(const struct GscCombatEventTicket*,int,int);
 int G_Cod1GscPlayerImpactEvent(const struct GscCombatEventTicket*,int,int);
 int G_Cod1GscBlastActorCurrent(const struct GscCombatEventTicket*,uint64_t,uint64_t,int);
 int G_Cod1ActorShotActive(void);
+int G_Cod1MapBlastPlayerFilter(uint64_t epoch);
 int G_Cod1ActorShotDamage(const GscEntityRef*,const cod1LocationTraceResult_t*,
                           const float*,int);
 /* Area enumeration captures this pair before any damage callback can
