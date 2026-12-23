@@ -19,22 +19,22 @@ static void contacts(void){
     float hit[3]={24,48,100},p[3];
     for(unsigned i=0;i<4;i++){
         hit[2]=100;
-        assert(C1VW14_Contact(&r,i,0,hit,0.5f,6u<<20,p));
+        assert(C1VW14_Contact(&r,0,i,0,hit,0.5f,6u<<20,p));
         assert(p[2]==100 && r.wheelB[i]==100 && !r.wheelA[i] && r.wheelSurface[i]==6);
         hit[2]=30;
-        assert(C1VW14_Contact(&r,i,1,hit,0.75f,10u<<20,p));
+        assert(C1VW14_Contact(&r,0,i,1,hit,0.75f,10u<<20,p));
         assert(p[2]==98 && r.wheelA[i]==-40 && r.wheelSurface[i]==10);
-        assert(C1VW14_Contact(&r,i,1,hit,1.0f,10u<<20,p));
+        assert(C1VW14_Contact(&r,0,i,1,hit,1.0f,10u<<20,p));
         assert(p[2]==94 && r.wheelA[i]==-80 && !r.wheelSurface[i]);
         hit[2]=130;
-        assert(C1VW14_Contact(&r,i,1,hit,0.1f,13u<<20,p));
+        assert(C1VW14_Contact(&r,0,i,1,hit,0.1f,13u<<20,p));
         assert(p[2]==130 && !r.wheelA[i] && r.wheelSurface[i]==13 && p[0]==24 && p[1]==48);
     }
-    assert(!C1VW14_Contact(&r,4,0,hit,0,0,p));
-    assert(!C1VW14_Contact(&r,1,0,hit,-1,0,p));
-    assert(!C1VW14_Contact(&r,1,0,hit,NAN,0,p));
+    assert(!C1VW14_Contact(&r,0,4,0,hit,0,0,p));
+    assert(!C1VW14_Contact(&r,0,1,0,hit,-1,0,p));
+    assert(!C1VW14_Contact(&r,0,1,0,hit,NAN,0,p));
     hit[1]=INFINITY;
-    assert(!C1VW14_Contact(&r,0,0,hit,0.5f,0,p));
+    assert(!C1VW14_Contact(&r,0,0,0,hit,0.5f,0,p));
 }
 
 static void planes(void){
@@ -45,16 +45,16 @@ static void planes(void){
         float x=a/64.0f,y=b/64.0f;
         for(int i=0;i<4;i++) p[i][2]=8+x*p[i][0]+y*p[i][1];
         axis[0][0]=1;axis[0][1]=axis[0][2]=0;
-        assert(C1VW14_Plane(p,10,origin,axis,&h));
+        assert(C1VW14_Plane(p,0,10,origin,axis,&h));
         assert(fabs(h-(8+x*12-y*6))<0.00005);
         assert(fabs(axis[0][2]-axis[0][0]*x-axis[0][1]*y)<0.00001);
         assert(fabs(axis[1][2]-axis[1][0]*x-axis[1][1]*y)<0.00001);
     }
     p[0][2]=p[3][2]=0;p[1][2]=p[2][2]=16;
-    assert(C1VW14_Plane(p,10,origin,axis,&h) && h==6);
-    assert(C1VW14_Plane(p,20,origin,axis,&h) && h==0);
+    assert(C1VW14_Plane(p,0,10,origin,axis,&h) && h==6);
+    assert(C1VW14_Plane(p,0,20,origin,axis,&h) && h==0);
     memset(p,0,sizeof(p));
-    assert(!C1VW14_Plane(p,10,origin,axis,&h));
+    assert(!C1VW14_Plane(p,0,10,origin,axis,&h));
 }
 
 /* Synthetic, oblique axle with asymmetric heights. The reference stores
@@ -68,10 +68,30 @@ static void oblique(void){
     float axis[3][3]={{0.731472611f,-0.681870818f,0}};
     float expected[2][3]={{0.73676753f,-0.66099745f,0.142323375f},
                          {0.67595005f,0.725121081f,-0.131494969f}};
-    assert(C1VW14_Plane(p,13.0325947f,origin,axis,&h));
+    assert(C1VW14_Plane(p,0,13.0325947f,origin,axis,&h));
     assert(h==2.77525663f && !memcmp(axis,expected,sizeof(expected)));
 }
 
+static void middle(void){
+    float p[6][3]={{60,32,8},{60,-32,8},{-60,32,8},{-60,-32,8},{0,32,8},{0,-32,8}};
+    float axis[3][3]={{1,0,0},{0,1,0},{0,0,1}},h,origin[3]={12,-6,-5};
+    C1V14Record v={0};
+    for(int a=-31;a<=31;a++)for(int b=-31;b<=31;b++){
+        float peak=(float)(a>b?a:b);
+        float left[3]={0,32,8.0f+a},right[3]={0,-32,8.0f+b};
+        assert(C1VW14_Contact(&v,1,4,0,left,0.5f,6u<<20,p[4]));
+        assert(C1VW14_Contact(&v,1,5,0,right,0.25f,10u<<20,p[5]));
+        assert(v.wheelSurface[4]==6&&v.wheelSurface[5]==10);
+        assert(C1VW14_Plane(p,1,7,origin,axis,&h)&&h==8+(peak>7?peak-7:0));
+        assert(axis[0][0]==1&&axis[1][1]==1&&axis[0][2]==0&&axis[1][2]==0);
+        assert(C1VW14_Plane(p,0,7,origin,axis,&h)&&h==8);
+    }
+    assert(!C1VW14_Contact(&v,1,6,0,origin,0,0,p[4]));
+    assert(!C1VW14_Contact(&v,2,0,0,origin,0,0,p[4]));
+    assert(!C1VW14_Plane(p,2,7,origin,axis,&h));
+    p[5][2]=NAN;
+    assert(!C1VW14_Plane(p,1,7,origin,axis,&h)&&C1VW14_Plane(p,0,7,origin,axis,&h));
+}
 static void frames(void){
     float zero[3]={0},a[3]={10,0,-10};
     int children[2]={2047,2047};
@@ -90,6 +110,8 @@ static void frames(void){
     assert(C1VF14_Frame(NULL,0,&d,&f,0,0,0,&r,&ev));
     assert(C1VW14_Settle(&r,a,40,0) && r.oldOrigin[2]==48);
     d.type=1;
+    assert(C1VF14_Frame(NULL,0,&d,&r,0,1,0,&f,&ev));
+    d.type=-1;
     assert(!C1VF14_Frame(NULL,0,&d,&r,0,1,0,&f,&ev));
     d.type=2;
     assert(!C1VF14_Frame(NULL,0,&d,&r,0,1,0,&f,&ev));
@@ -98,8 +120,8 @@ static void frames(void){
     assert(f.origin[2]==40 && f.oldOrigin[2]==40);
 }
 int main(void){
-    contacts();planes();oblique();frames();
-    puts("PASS four wheels, contact materials, fall and rise, 1089 planes, oblique reference, travel, first think, C47");
+    contacts();planes();oblique();middle();frames();
+    puts("PASS 3969 middle pairs, four and six wheels, contact materials, fall and rise, 1089 planes, oblique reference, travel, first think, C47");
     return 0;
 }
 """

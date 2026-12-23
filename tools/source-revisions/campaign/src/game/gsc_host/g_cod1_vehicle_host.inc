@@ -394,7 +394,7 @@ static int GscVehicleConstruct(const GscEntityRef*placed,const GscVehicleSpawnRe
  if(gscSoundEpoch!=gscVehicleBankEpoch)return 0;
  index=C1VR14_Definition(&gscVehicleBank,gscSoundIndices,input->definition);
  if(index<0)return 0;d=gscVehicleBank.definitions+index;
- if(d->type!=0&&((d->type!=2&&d->type!=3&&d->type!=4)||d->steerWheels||d->textureScroll))return 0;
+ if(d->type<0||d->type>4||(d->type>=2&&(d->steerWheels||d->textureScroll)))return 0;
  for(i=0;i<3;i++)if(!isfinite(input->origin[i])||!isfinite(input->angles[i]))return 0;
  for(i=0;i<32;i++)if(!gscVehicles[i].present){r=gscVehicles+i;break;}if(!r)return 0;
  memset(&lease,0,sizeof(lease));lease.request=*input;lease.borrowed=input;lease.epoch=G_Cod1EntityMapEpoch();lease.time=level.time;lease.current=current;lease.context=context;

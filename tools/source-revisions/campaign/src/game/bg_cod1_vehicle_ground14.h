@@ -5,12 +5,12 @@
 /* GAME 3BF50. Input is a staged controller, never a published owner.
  * The wheel retains its vertical speed on a drop and catches on a rise.
  * The trace supplies the true contact point (or the trace end on a miss). */
-static int C1VW14_Contact(C1V14Record *v,unsigned wheel,int falling,
+static int C1VW14_Contact(C1V14Record *v,int type,unsigned wheel,int falling,
                           const float hit[3],float fraction,uint32_t flags,float point[3]){
     float speed,z;
-    if (!v || !hit || !point || wheel>=4 || !isfinite(hit[0]) ||
+    if (!v || !hit || !point || wheel>=(unsigned)C1V14_Wheels(type) || !isfinite(hit[0]) ||
         !isfinite(hit[1]) || !isfinite(hit[2]) ||
-        !C1V14_WheelContact(0,wheel,fraction,flags,&v->wheelSurface[wheel])) return 0;
+        !C1V14_WheelContact(type,wheel,fraction,flags,&v->wheelSurface[wheel])) return 0;
     speed=0;
     z=hit[2];
     if (falling) {
@@ -38,13 +38,14 @@ static int C1VW14_Unit(float *v){
     for (unsigned i=0;i<3;i++) v[i]*=inverse;
     return 1;
 }
-/* FL, FR, BL, BR. Preserve the heading and constrain the supporting plane
- * by suspension travel in wheel order, starting at the front left. */
-static int C1VW14_Plane(const float p[4][3],float travel,const float origin[3],
+/* GAME 3C298 uses FL, FR, BL, BR for both chassis. The two middle
+ * contacts of type 1 constrain suspension travel after the corners in
+ * 3C528..3C6CB. They do not change the direction of the plane. */
+static int C1VW14_Plane(const float p[][3],int type,float travel,const float origin[3],
                         float axis[3][3],float *height){
     float right[3],forward[3],normal[3],distance=0;
-    unsigned i;
-    if (!isfinite(travel) || travel<0) return 0;
+    unsigned i,count=(unsigned)C1V14_Wheels(type);
+    if (!p || !origin || !axis || !height || !count || !isfinite(travel) || travel<0) return 0;
     for (i=0;i<3;i++) {
         right[i]=(p[3][i]+p[1][i])*0.5f-(p[2][i]+p[0][i])*0.5f;
         forward[i]=(p[0][i]+p[1][i])*0.5f-(p[2][i]+p[3][i])*0.5f;
@@ -52,8 +53,9 @@ static int C1VW14_Plane(const float p[4][3],float travel,const float origin[3],
     if (!C1VW14_Unit(right) || !C1VW14_Unit(forward)) return 0;
     C1VW14_Cross(right,forward,normal);
     if (!isfinite(normal[2]) || normal[2]==0) return 0;
-    for (i=0;i<4;i++) {
+    for (i=0;i<count;i++) {
         float d=(float)((double)normal[0]*p[i][0]+(double)normal[2]*p[i][2]+(double)normal[1]*p[i][1]);
+        if(!isfinite(d))return 0;
         /* The first contact stores the two lateral products before
          * summation. The remaining contacts use the full dot product. */
         if (!i) {

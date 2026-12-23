@@ -104,20 +104,28 @@ static int GscVehicleWheelOffset(GscVehicleMethodLease*l,unsigned wheel,float ou
     return isfinite(out[0]) && isfinite(out[1]) && isfinite(out[2]);
 }
 static int GscVehicleGround(GscVehicleMethodLease*l,C1V14Record *v,int initial){
-    const C1V14Definition *d=gscVehicleBank.definitions+v->definition;
-    vec3_t axis[3],points[4],angles;
+    const C1V14Definition *d;
+    vec3_t axis[3],points[6],angles;
+    unsigned count;
     float height;
+    int driven;
+    if(!l||!v||(unsigned)v->definition>=gscVehicleBank.count||
+       (unsigned)v->definition>=C1V14_DEFINITIONS||v->definition!=l->expected.record.definition||
+       v->entity!=l->expected.record.entity)return 0;
+    d=gscVehicleBank.definitions+v->definition;
     if (d->type==2 || d->type==3 || d->type==4) return 1;
-    if (d->type!=0) return 0;
+    count=(unsigned)C1V14_Wheels(d->type);
+    if (!count) return 0;
+    driven=l->expected.mode==2;
     AnglesToAxis(v->angles,axis);
-    for (unsigned i=0;i<4;i++) {
+    for (unsigned i=0;i<count;i++) {
         cod1SpatialTraceQuery_t q={0},expected;
         trace_t trace={0};
         vec3_t local;
         int status;
         if (!GscVehicleWheelOffset(l,i,local)) return 0;
         q.version=COD1_SPATIAL_VERSION;q.bytes=sizeof(q);
-        q.passEntity[0]=v->entity;q.passEntity[1]=ENTITYNUM_NONE;q.contentsMask=0x211;
+        q.passEntity[0]=v->entity;q.passEntity[1]=ENTITYNUM_NONE;q.contentsMask=driven?0x10211:0x211;
         for (unsigned j=0;j<3;j++) {
             float base=j==2?v->oldOrigin[j]:v->origin[j];
             q.start[j]=q.end[j]=(float)((double)axis[0][j]*local[0]+(double)axis[2][j]*local[2]+
@@ -126,12 +134,13 @@ static int GscVehicleGround(GscVehicleMethodLease*l,C1V14Record *v,int initial){
         q.start[2]+=64;q.end[2]-=256;expected=q;
         status=trap_Cod1SpatialPointTrace(&q,&trace);
         if (!GscVehicleMethodCurrent(l) || memcmp(&q,&expected,sizeof(q)) || status!=COD1_SPATIAL_OK ||
-            !C1VW14_Contact(v,i,!initial,trace.fraction<1?trace.endpos:q.end,
+            !C1VW14_Contact(v,d->type,i,!initial,trace.fraction<1?trace.endpos:q.end,
                             trace.fraction,(uint32_t)trace.surfaceFlags,points[i])) return 0;
     }
-    if (!C1VW14_Plane(points,d->suspensionTravel,v->origin,axis,&height)) return 0;
+    if (!C1VW14_Plane(points,d->type,d->suspensionTravel,v->origin,axis,&height)) return 0;
     AxisToAngles(axis,angles);
-    return C1VW14_Settle(v,angles,height,initial);
+    /* GAME 3C830 leaves the Z already supplied by driver movement. */
+    return C1VW14_Settle(v,angles,driven?v->origin[2]:height,initial);
 }
 static int GscVehicleMethodPublish(GscVehicleMethodLease*l,const C1V14Record*record){
  gentity_t*e;unsigned i;int changed=0;GscVehicleRow*r=l->row;

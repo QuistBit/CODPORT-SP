@@ -124,7 +124,7 @@ static int C1VF14_BodyStep(C1V14Jolt*j,float*body){
 static int C1VF14_Frame(const C1V14PathNode*nodes,unsigned count,const C1V14Definition*d,
  const C1V14Record*input,unsigned mode,int first,float speed,C1V14Record*out,C1VC14Result*result){
  C1V14Record r,advanced;C1VC14Result v;unsigned i;
- if(!input||!out||!result||!d||(d->type!=0&&d->type!=2&&d->type!=3&&d->type!=4)||mode>1||(first!=0&&first!=1)||!isfinite(speed)||speed<0||
+ if(!input||!out||!result||!d||(d->type<0||d->type>4)||mode>1||(first!=0&&first!=1)||!isfinite(speed)||speed<0||
  C1V14_Overlap(input,sizeof(*input),out,sizeof(*out))||C1V14_Overlap(input,sizeof(*input),result,sizeof(*result))||
  C1V14_Overlap(d,sizeof(*d),out,sizeof(*out))||C1V14_Overlap(d,sizeof(*d),result,sizeof(*result))||
  C1V14_Overlap(nodes,count*sizeof(*nodes),out,sizeof(*out))||C1V14_Overlap(nodes,count*sizeof(*nodes),result,sizeof(*result))||C1V14_Overlap(out,sizeof(*out),result,sizeof(*result)))return 0;
