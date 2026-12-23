@@ -124,7 +124,7 @@ static int NativeGrenadeBounce(const GscEntityRef *ref,const cod1LocationTraceRe
         !NativeGrenadeRayOwner(ref,&owner))
         return 0;
     hit=*contact;
-    if (!NativeGrenadeRayReply(&hit) || hit.trace.fraction==1)
+    if (!Cod1AreaRayReply(&hit) || hit.trace.fraction==1)
         return 0;
     if (target) {
         hitTarget=*target;

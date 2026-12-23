@@ -182,7 +182,7 @@ static int NativeGrenadeImpactFinish(const GscEntityRef *ref,const cod1LocationT
         return 0;
     hit=*contact;
     VectorCopy(start,flightStart);
-    if (!NativeGrenadeRayReply(&hit) || hit.trace.fraction==1 || (hit.trace.surfaceFlags&SURF_NOIMPACT) ||
+    if (!Cod1AreaRayReply(&hit) || hit.trace.fraction==1 || (hit.trace.surfaceFlags&SURF_NOIMPACT) ||
         (target ? (target->slot>=ENTITYNUM_WORLD || hit.trace.entityNum!=(int)target->slot) :
                   hit.trace.entityNum!=ENTITYNUM_WORLD))
         return 0;
