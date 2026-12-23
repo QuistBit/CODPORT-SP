@@ -39,7 +39,7 @@ static int resource_precache_call(GscRuntime*r,const Value*args,int argc,int lin
  unsigned i;
  int ok;
  if(!(vehicle?r->vehicle_precache_enabled:r->turret_precache_enabled)||!out||argc<0||
-    argc>MAX_PARAMS||(vehicle&&argc!=1))return rfail(r,line,"%s capability or argument count",name);
+    argc>MAX_PARAMS||(vehicle&&!argc))return rfail(r,line,"%s capability or argument count",name);
  if(argc<1||!args||args[0].kind!=V_STRING||!memchr(args[0].str,0,128))
    return rfail(r,line,"%s requires plain string getter0",name);
  for(i=0;args[0].str[i];i++)

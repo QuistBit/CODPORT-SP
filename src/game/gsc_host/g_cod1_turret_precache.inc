@@ -67,10 +67,8 @@ static int GscPrecacheResource(const GscTurretPrecacheRequest*input,char*error,s
  index=!Q_stricmp(name,"none")?-2:CW_Find(name);
  if(!GscTurretPrecacheCurrent(&l))goto done;
  if(index<0){
-  if(vehicle){
-   if(cap)snprintf(error,cap,"missing vehicle weapon %.63s",name);
-   goto done;
-  }
+  /* 3ED80 rejects a missing vehicle. AF90 returns slot zero on
+   * a weapon lookup miss, so 1C490 is skipped for this command. */
   if(index==-1)G_DPrintf("Couldn't find weapon \"%s\"\n",name);
   ok=GscTurretPrecacheCurrent(&l);goto done;
  }

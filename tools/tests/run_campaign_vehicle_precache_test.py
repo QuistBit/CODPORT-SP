@@ -59,7 +59,8 @@ static int GscTestItemMarker(const GscTestItemScene*lease,int now,int running){
 }
 @TRANSACTION@
 static int GscTestItemModel(const GscTestItemTransaction*t,const char*name){
- assert(name&&!strncmp(name,"xmodel/",7)&&GscTestItemTransactionCurrent(t));
+ if(!*name)return GscTestItemTransactionCurrent(t);
+ assert(!strncmp(name,"xmodel/",7)&&GscTestItemTransactionCurrent(t));
  ++models;
  if(scenario==6)gscVehicleBank.definitions[0].turretWeapon[0]='X';
  if(scenario==7)gscSoundIndices[1][0]='X';
@@ -159,11 +160,12 @@ static void verify(int stack,int bad){
  int ok;
  scenario=bad;prepare();
  strcpy(primary,"main(){maps\\equipment::prepare(\"Heavy\");}");
+ if(bad==4)strcpy(primary,"main(){precacheVehicle(\"Heavy\");precacheTurret(\"mounted\");}");
  if(bad==11)strcpy(primary,"main(){precacheVehicle(\"unknown\");}");
  if(bad==12)strcpy(primary,"main(){wait .05;precacheVehicle(\"Heavy\");}");
  if(bad==13)strcpy(primary,"main(){precacheVehicle(123);}");
  if(bad==14)strcpy(primary,"main(){precacheVehicle();}");
- if(bad==15)strcpy(primary,"main(){precacheVehicle(\"Heavy\",1);}");
+ if(bad==15)strcpy(primary,"main(){precacheVehicle(\"Heavy\",precacheTurret(\"mounted\"));}");
  if(bad==16)strcpy(primary,"main(){a=\"Wing\";precacheVehicle(a);}");
  if(bad==17)strcpy(primary,"main(){precacheVehicle(\"Wing\");}precacheVehicle(a){precacheTurret(\"mounted\");}");
  if(bad==18)strcpy(primary,"main(){a=42;precacheVehicle(a);}");
@@ -180,7 +182,7 @@ static void verify(int stack,int bad){
  }
  ok=gsc_session_load(s,"maps/driver.gsc",1,&gscTestId,error,sizeof(error));
  assert(reads&&reads+2==releases);
- if(bad>=13&&bad<=16){
+ if(bad==13||bad==14||bad==16){
   assert(!ok&&!models&&!attempts&&!writes&&error[0]);
  }else{
   MUST(ok);
@@ -192,6 +194,14 @@ static void verify(int stack,int bad){
    assert(reads==2&&attempts==3&&lookups==2&&models==3&&writes==3);
    assert(gscTestItem.operation_id==5&&state.operation_id==3&&state.fingerprint==CI_Fingerprint());
    for(int i=1;i<=3;i++)assert(gscTestItem.complete[i]&&state.registered[i]);
+  }else if(bad==4){
+   MUST(ok);
+   assert(attempts==1&&writes==1&&models==1&&state.operation_id==2);
+   assert(!state.registered[1]&&state.registered[2]);
+  }else if(bad==15){
+   MUST(ok);
+   assert(attempts==1&&writes==2&&models==2&&state.operation_id==2);
+   assert(state.registered[1]&&state.registered[2]);
   }else if(bad==17){
    MUST(ok);assert(!attempts&&models==1&&state.registered[2]);
   }else if(bad==12){
@@ -212,7 +222,7 @@ static void verify(int stack,int bad){
 int main(void){
  for(int stack=0;stack<=1;stack++){
   for(int bad=0;bad<=18;bad++)verify(stack,bad);
-  printf("PASS mode=%d linked vehicle, built-in weapon, added turret, item, plane, duplicate, shadow and 17 refusals\n",stack);
+  printf("PASS mode=%d linked vehicle, built-in weapon, added turret, item, plane, duplicate, shadow, extra, weapon miss and 15 refusals\n",stack);
  }
  return 0;
 }
