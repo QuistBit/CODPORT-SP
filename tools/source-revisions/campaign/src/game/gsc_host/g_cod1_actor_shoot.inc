@@ -10,6 +10,8 @@ static int ActorSightRequired(const C1ActorEyeCache*,const float[3],float,float,
 typedef struct {
  cod1ActorLease_t target;
  playerState_t player;
+ C1MapEyeRead frame;
+ C1ActorEyeCache peer;
  float origin[3],previousEye[3];
  int stamp,hit;
  float chance,miss;
@@ -19,13 +21,32 @@ typedef struct {
 
 static uint32_t cod1ActorMissRandom=6969;
 
+/* shoot() may run while the VM is visiting another controller. Bind the
+ * selected actor's own animated eye, origin and clock, including a
+ * certified partial frame. A recycled index cannot inherit the sample. */
+static int ActorFirePeerCurrent(const C1ActorFire*f){
+ const cod1ActorLease_t*l=&f->target;
+ C1MapEyeRead frame=f->frame;
+ cod1ActorLease_t actual;
+ const gentity_t*t;
+ if(l->kind!=COD1_ACTOR_LEASE_ACTOR||f->stamp!=level.time||!ActorGoalLease(&l->entity,&actual)||
+    memcmp(l,&actual,sizeof(actual))||!ActorMapEyeRead(l,f->stamp,&frame,1))return 0;
+ t=g_entities+l->entity.slot;
+ return !t->client&&!memcmp(t->r.currentOrigin,f->origin,12)&&
+   f->peer.valid&&f->peer.direction&&f->peer.tick==f->stamp&&
+   !memcmp(&f->peer.lease,l,sizeof(*l))&&
+   !memcmp(cod1ActorEyes+l->actorIndex,&f->peer,sizeof(f->peer))&&
+   C1TeleportFinite(f->origin)&&C1TeleportFinite(f->peer.origin);
+}
 static int ActorFireTargetCurrent(const C1ActorFire*f){
  const gentity_t*e;
  cod1ActorLease_t other;
  vec3_t eye;
  int stamp;
  if(!f->target.serial)return 1;
- if(!SentientLeaseForEntity(&f->target.entity,&other)||memcmp(&other,&f->target,sizeof(other))||
+ if(f->target.kind==COD1_ACTOR_LEASE_ACTOR)return ActorFirePeerCurrent(f);
+ if(f->target.kind!=COD1_ACTOR_LEASE_PLAYER||
+    !SentientLeaseForEntity(&f->target.entity,&other)||memcmp(&other,&f->target,sizeof(other))||
     !G_Cod1PlayerTrailPrevious(&other.entity,other.serial,eye,&stamp)||
     stamp!=f->stamp||memcmp(eye,f->previousEye,sizeof(eye)))return 0;
  e=g_entities+other.entity.slot;
@@ -86,7 +107,7 @@ static int ActorFireDirection(C1ALCall*c,C1ActorFire*f,cod1ActorRecord_t*a,
  const gentity_t*t;
  const playerState_t*ps;
  float feet[3];
- int standing,stage=0;
+ int standing=0,stage=0,peer;
  if(q->tag[0]){
   float target[3];
   memcpy(target,q->vector_bits,12);
@@ -101,23 +122,35 @@ static int ActorFireDirection(C1ALCall*c,C1ActorFire*f,cod1ActorRecord_t*a,
   return 1;
  }
  stage=1;
- if(!SentientLeaseForEntity(&s->enemy,&f->target)||f->target.kind!=COD1_ACTOR_LEASE_PLAYER||
-    !f->target.serial||f->target.sentientIndex==c->lease.sentientIndex||
-    !G_Cod1PlayerTrailPrevious(&s->enemy,f->target.serial,f->previousEye,&f->stamp)||
-    f->stamp<0||f->stamp>=c->now||!ActorPlayerEye(&s->enemy,v.eye))goto fail;
- t=g_entities+s->enemy.slot;ps=&t->client->ps;
- f->player=*ps;memcpy(f->origin,t->r.currentOrigin,12);
- memcpy(v.previousEye,f->previousEye,12);
+ if(!SentientLeaseForEntity(&s->enemy,&f->target)||!f->target.serial||
+    f->target.sentientIndex==c->lease.sentientIndex)goto fail;
+ peer=f->target.kind==COD1_ACTOR_LEASE_ACTOR;
+ t=g_entities+s->enemy.slot;
+ memcpy(f->origin,t->r.currentOrigin,12);
  memcpy(v.origin,a->nativeData.entity.origin,12);
- memcpy(v.target,f->origin,12);memcpy(feet,ps->origin,12);
- /* CoD1's player origin is at the feet. This bridge stores the center
-  * above the feet and offsets both standing height and trace bounds. */
- v.target[2]+=ps->mins[2];feet[2]+=ps->mins[2];
- standing=ps->standViewHeight-(int)ps->mins[2];
- v.speed=ps->speed;v.elapsed=c->now-f->stamp;
- v.stance=(ps->pm_flags&PMF_COD1_PRONE)?1:(ps->pm_flags&PMF_DUCKED)?2:0;
- v.skill=g_gameskill.integer;v.proneMod=g_accuracyStanceProneMod.value;
- v.crouchMod=g_accuracyStanceCrouchMod.value;
+ memcpy(v.target,f->origin,12);
+ if(peer){
+  if(!c->mapEye||!ActorMapEyeRead(&f->target,c->now,&f->frame,0))goto fail;
+  f->stamp=c->now;
+  f->peer=cod1ActorEyes[f->target.actorIndex];
+  if(!ActorFirePeerCurrent(f))goto fail;
+  memcpy(v.eye,f->peer.origin,12);
+ }else{
+  if(f->target.kind!=COD1_ACTOR_LEASE_PLAYER||!t->client||
+     !G_Cod1PlayerTrailPrevious(&s->enemy,f->target.serial,f->previousEye,&f->stamp)||
+     f->stamp<0||f->stamp>=c->now||!ActorPlayerEye(&s->enemy,v.eye))goto fail;
+  ps=&t->client->ps;f->player=*ps;
+  memcpy(v.previousEye,f->previousEye,12);
+  memcpy(feet,ps->origin,12);
+  /* The player bridge stores the center above the feet. Actors already
+   * carry the world origin used for the native range calculation. */
+  v.target[2]+=ps->mins[2];feet[2]+=ps->mins[2];
+  standing=ps->standViewHeight-(int)ps->mins[2];
+  v.speed=ps->speed;v.elapsed=c->now-f->stamp;
+  v.stance=(ps->pm_flags&PMF_COD1_PRONE)?1:(ps->pm_flags&PMF_DUCKED)?2:0;
+  v.skill=g_gameskill.integer;v.proneMod=g_accuracyStanceProneMod.value;
+  v.crouchMod=g_accuracyStanceCrouchMod.value;
+ }
  v.accuracy=a->nativeData.actor.accuracy;
  v.stationary=a->nativeData.actor.accuracystationarymod;
  v.scale=ActorFloatFromBits(q->scalar_bits[0]);
@@ -126,13 +159,14 @@ static int ActorFireDirection(C1ALCall*c,C1ActorFire*f,cod1ActorRecord_t*a,
  v.effective=(float)CW_Number(def,"aiEffectiveRange");
  v.miss=(float)CW_Number(def,"aiMissRange");
  stage=3;
- if(!ActorFireExposure(c,f,a,feet,v.eye,&v.exposure))goto fail;
+ if(!peer&&!ActorFireExposure(c,f,a,feet,v.eye,&v.exposure))goto fail;
  stage=4;
- if(!C1ASH14_Chance(&v,&f->chance,&f->miss))goto fail;
+ if(!(peer?C1ASH14_ActorChance(&v,&f->chance,&f->miss):C1ASH14_Chance(&v,&f->chance,&f->miss)))goto fail;
  f->hit=C1ASH14_Hit(f->chance,C1TB_Draw(seed));
  stage=5;
- if(!C1ASH14_PlayerDirection(m->origin,a->nativeData.orientation.lookup,v.eye,
-   standing,f->hit,seed,&f->qr,dir)||!C1ASH14_Clamp(m->forward,dir))goto fail;
+ if(!(peer?C1ASH14_ActorDirection(m->origin,a->nativeData.orientation.lookup,v.eye,f->hit,seed,&f->qr,dir):
+            C1ASH14_PlayerDirection(m->origin,a->nativeData.orientation.lookup,v.eye,standing,f->hit,seed,&f->qr,dir))||
+    !C1ASH14_Clamp(m->forward,dir))goto fail;
  return 1;
 fail:
  if(error&&cap)snprintf(error,cap,"shoot: aim stage %d cannot resolve current target, trail, sight or direction",stage);

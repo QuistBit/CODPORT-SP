@@ -92,7 +92,9 @@ static int ActorGoalLease(const Ref*r,cod1ActorLease_t*out){
  return target.kind==COD1_ACTOR_LEASE_ACTOR&&SentientLeaseForEntity(r,out);
 }
 static int ActorMapEyeRead(const cod1ActorLease_t*t,int now,C1MapEyeRead*f,int verify){
- assert(!verify&&now==level.time);f->tick=now;
+ assert(now==level.time);
+ if(verify&&f->tick!=now)return 0;
+ f->tick=now;
  return validQuest&&ActorLeaseValid(t);
 }
 static const gentity_t*G_Cod1CompletedLocalPlayer(void){return g_entities;}
@@ -131,6 +133,13 @@ static int ActorLookTagMatrix(C1ALCall*c,const char*tag,float*out){
 static int ActorEyeMatrixOrigin(const float*m,float*p){memcpy(p,m+12,12);return refreshFault!=12;}
 static int ActorEyeHeading(const float*m,float*p){memcpy(p,m,12);return refreshFault!=13;}
 static int ActorLookFence(void*c){return c&&refreshFault!=14;}
+typedef struct {
+ cod1ActorLease_t target;
+ C1MapEyeRead frame;
+ C1ActorEyeCache peer;
+ int stamp;
+ float origin[3];
+} C1ActorFire;
 /* production */
 static C1MapEngagement reset(unsigned team,unsigned index,uint32_t stamp){
  cod1ActorRecord_t*a=cod1Actors;
@@ -216,7 +225,44 @@ static void refreshEyes(void){
  }
  printf("PASS refresh 64 stale and empty target caches, %d invalid frames and mutations\n",count);
 }
+static void peerShot(void){
+ int count=0;
+ for(unsigned i=0;i<4;i++)for(unsigned step=0;step<64;step++){
+  C1ActorFire f={0};
+  Client pc={0};
+  C1ActorEyeCache*eye=cod1ActorEyes+i;
+  gentity_t*t;
+  reset(1,1,0);target.actorIndex=i;level.time+=step*50;
+  t=g_entities+target.entity.slot;
+  t->client=0;t->r.currentOrigin[0]=step+.25f;
+  memset(eye,0,sizeof(*eye));eye->lease=target;eye->tick=level.time;
+  eye->valid=eye->direction=1;eye->origin[2]=49.5f;
+  f.target=target;f.peer=*eye;f.stamp=f.frame.tick=level.time;
+  memcpy(f.origin,t->r.currentOrigin,12);
+  assert(ActorFirePeerCurrent(&f));
+#define SHOT_DENY(item,value) do{item=value;assert(!ActorFirePeerCurrent(&f));count++;}while(0)
+  SHOT_DENY(f.stamp,level.time-50);f.stamp=level.time;
+  SHOT_DENY(f.frame.tick,level.time-50);f.frame.tick=level.time;
+  SHOT_DENY(f.target.serial,0);f.target=target;
+  SHOT_DENY(f.target.entity.generation,5);f.target=target;
+  SHOT_DENY(f.target.kind,COD1_ACTOR_LEASE_PLAYER);f.target=target;
+  SHOT_DENY(t->client,&pc);t->client=0;
+  SHOT_DENY(f.origin[0],0);f.origin[0]=t->r.currentOrigin[0];
+  SHOT_DENY(eye->origin[2],49.75f);*eye=f.peer;
+  SHOT_DENY(validQuest,0);validQuest=1;
+  C1ActorEyeCache saved=*eye;
+  SHOT_DENY(eye->tick=f.peer.tick,level.time-50);*eye=f.peer=saved;
+  SHOT_DENY(eye->direction=f.peer.direction,0);*eye=f.peer=saved;
+  SHOT_DENY(eye->valid=f.peer.valid,0);*eye=f.peer=saved;
+  SHOT_DENY(eye->lease.serial=f.peer.lease.serial,123);*eye=f.peer=saved;
+  SHOT_DENY(eye->origin[1]=f.peer.origin[1],NAN);*eye=f.peer=saved;
+#undef SHOT_DENY
+  assert(ActorFirePeerCurrent(&f));
+ }
+ assert(count==3584);puts("PASS 256 current actor shots and 3584 rejected changes");
+}
 int main(void){
+ peerShot();
  refreshEyes();
  enemyEyes();
  int total=0,bad=0;
@@ -275,11 +321,13 @@ def main():
     sight = (ROOT / "src/game/gsc_host/g_cod1_actor_map_perception.inc").read_text(encoding="utf-8")
     eyes = (GAME / "gsc_host/g_cod1_actor_look_host.inc").read_text(encoding="utf-8")
     spawn = (ROOT / "src/game/gsc_host/g_cod1_actor_spawn_sight.inc").read_text(encoding="utf-8")
+    shoot = (GAME / "gsc_host/g_cod1_actor_shoot.inc").read_text(encoding="utf-8")
     code = []
     for source, name in [(binding, "ActorVisibilityBinding"), (combat, "ActorMapSightFraction"),
                          (sight, "ActorMapEnemySight"), (combat, "ActorMapCombatTarget"),
                          (spawn, "ActorSightPlayer"), (eyes, "ActorMapReacquireEye"),
-                         (eyes, "ActorMapReacquirePoint"), (eyes, "ActorMapRefreshEnemyHead")]:
+                         (eyes, "ActorMapReacquirePoint"), (eyes, "ActorMapRefreshEnemyHead"),
+                         (shoot, "ActorFirePeerCurrent")]:
         start = source.index("static int " + name + "(")
         code.append(source[start:source.index("\n}", start) + 2])
     with tempfile.TemporaryDirectory() as work:

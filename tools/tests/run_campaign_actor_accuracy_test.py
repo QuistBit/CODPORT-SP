@@ -1,4 +1,4 @@
-"""Exercise player accuracy, seeded target offsets and muzzle rotation on x86."""
+"""Exercise player and actor accuracy, seeded target offsets and muzzle rotation on x86."""
 import argparse
 from pathlib import Path
 import subprocess
@@ -76,7 +76,55 @@ static void direction(void){
  }
  puts("PASS direct and offset shots, independent random streams, 15-degree muzzle cone");
 }
-int main(void){chance();direction();return 0;}
+static void actors(void){
+ const float up[3]={0,0,1};
+ const float muzzle[][3]={{0},{0},{-2236.f,6648.75f,51.875f}};
+ const float eye[][3]={{1500,0,0},{306,481,84},{-1135.125f,8405.91f,86.36f}};
+ const uint32_t expected[][2][3]={
+  {{1065347530,3167404487u,3154385886u},{1065350367,3131481240u,3163987449u}},
+  {{1058420786,1061999575,1040120062},{1057282039,1062819489,1036803633}},
+  {{1057735209,1062631283,1009852632},{1057412917,1062837161,995814682}}
+ };
+ c1ash14Aim_t q={0};
+ float a=-7,b=-7;
+ q.accuracy=.75f;q.scale=.5f;q.effective=1000;q.miss=2500;
+ q.stationary=NAN;q.previousEye[2]=NAN;q.skill=-10;
+ q.target[1]=1000;
+ assert(C1ASH14_ActorChance(&q,&a,&b)&&a==.375f&&b==0);
+ q.target[1]=1750;
+ assert(C1ASH14_ActorChance(&q,&a,&b)&&a==.1875f&&b==.5f);
+ q.target[1]=2500;
+ assert(C1ASH14_ActorChance(&q,&a,&b)&&a==0&&b==1);
+ q.target[1]=3125;
+ assert(C1ASH14_ActorChance(&q,&a,&b)&&a==0&&b==1.25f);
+ q.target[1]=100;q.accuracy=-.25f;
+ assert(C1ASH14_ActorChance(&q,&a,&b)&&a==0&&b==0);
+ q.accuracy=.25f;a=b=-7;
+ assert(!C1ASH14_ActorChance(&q,&a,&a)&&a==-7);
+ for(unsigned i=0;i<6;i++){
+  c1ash14Aim_t bad=q;
+  switch(i){
+   case 0:bad.origin[2]=NAN;break;
+   case 1:bad.target[0]=INFINITY;break;
+   case 2:bad.accuracy=NAN;break;
+   case 3:bad.scale=INFINITY;break;
+   case 4:bad.effective=-1;break;
+   case 5:bad.miss=0;break;
+  }
+  assert(!C1ASH14_ActorChance(&bad,&a,&b)&&a==-7&&b==-7);
+ }
+ for(int hit=0;hit<2;hit++)for(unsigned i=0;i<3;i++){
+  float dir[3];
+  uint32_t seed=1,qr=6969;
+  assert(!C1ASH14_ActorDirection(muzzle[i],up,muzzle[i],hit,&seed,&qr,dir));
+  assert(seed==1&&qr==6969);
+  assert(C1ASH14_ActorDirection(muzzle[i],up,eye[i],hit,&seed,&qr,dir));
+  assert(!memcmp(dir,expected[i][hit],12));
+  assert(seed==(hit?3884216597u:2745024u)&&qr==(hit?6969u:481341862u));
+ }
+ puts("PASS actor range, no player terms, direct and offset vectors and both random streams");
+}
+int main(void){chance();direction();actors();return 0;}
 """
 
 

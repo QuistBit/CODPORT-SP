@@ -36,21 +36,13 @@ static double C1ASH14_Moving(const c1ash14Aim_t*q){
  return (1.-fabs(dot))*(len/((double)(q->speed*q->elapsed)*.001f));
 }
 
-/* 55D80 / 56040. Keep the two binary32 stores before the stance and
- * skill factors. The miss offset and final chance need not be limited
- * to [0,1]. GSC can request a multiplier greater than one. */
-static int C1ASH14_Chance(const c1ash14Aim_t*q,float*chance,float*missFraction){
- float x,d,ratio,stationary,blended;
- double y,z,falloff,moving,weight,mod;
- if(!q||!chance||!missFraction||chance==missFraction||q->speed<=0||q->elapsed<=0||
-    q->elapsed>INT32_MAX/q->speed||q->effective<0||!(q->miss>0)||
-    !isfinite(q->scale)||!isfinite(q->accuracy)||!isfinite(q->stationary)||
-    !isfinite(q->proneMod)||!isfinite(q->crouchMod)||
-    !isfinite(q->effective)||!isfinite(q->miss)||q->stance<0||q->stance>3||
-    q->exposure<0||q->exposure>3)return 0;
- for(unsigned i=0;i<3;i++)
-  if(!isfinite(q->origin[i])||!isfinite(q->target[i])||
-     !isfinite(q->eye[i])||!isfinite(q->previousEye[i]))return 0;
+/* Both sentient branches use this range calculation, including
+ * distance / miss once the target reaches the outer range. */
+static int C1ASH14_Range(const c1ash14Aim_t*q,float*distance,float*fraction){
+ float x,d,ratio;
+ double y,z;
+ if(q->effective<0||!(q->miss>0)||!isfinite(q->effective)||!isfinite(q->miss))return 0;
+ for(unsigned i=0;i<3;i++)if(!isfinite(q->origin[i])||!isfinite(q->target[i]))return 0;
  x=(float)((double)q->origin[0]-q->target[0]);
  y=(double)q->origin[1]-q->target[1];
  z=(double)q->origin[2]-q->target[2];
@@ -58,6 +50,37 @@ static int C1ASH14_Chance(const c1ash14Aim_t*q,float*chance,float*missFraction){
  if(d<q->effective)ratio=0;
  else if(d<q->miss)ratio=(float)(((double)d-q->effective)/((double)q->miss-q->effective));
  else ratio=(float)((double)d/q->miss);
+ if(!isfinite(d)||!isfinite(ratio))return 0;
+ *distance=d;*fraction=ratio;return 1;
+}
+
+/* 56040 with an Actor target. The adjustment for stance, movement,
+ * skill and three visibility samples belongs to the player branch. */
+static int C1ASH14_ActorChance(const c1ash14Aim_t*q,float*chance,float*missFraction){
+ float distance,ratio,result;
+ double falloff;
+ if(!q||!chance||!missFraction||chance==missFraction||
+    !isfinite(q->scale)||!isfinite(q->accuracy)||!C1ASH14_Range(q,&distance,&ratio))return 0;
+ falloff=(1.-ratio)*q->accuracy;
+ result=(float)((float)(falloff<0?0:falloff)*q->scale);
+ if(!isfinite(result))return 0;
+ *chance=result;*missFraction=ratio;return 1;
+}
+
+/* 55D80 / 56040. Keep the two binary32 stores before the stance and
+ * skill factors. The miss offset and final chance need not be limited
+ * to [0,1]. GSC can request a multiplier greater than one. */
+static int C1ASH14_Chance(const c1ash14Aim_t*q,float*chance,float*missFraction){
+ float d,ratio,stationary,blended;
+ double falloff,moving,weight,mod;
+ if(!q||!chance||!missFraction||chance==missFraction||q->speed<=0||q->elapsed<=0||
+    q->elapsed>INT32_MAX/q->speed||
+    !isfinite(q->scale)||!isfinite(q->accuracy)||!isfinite(q->stationary)||
+    !isfinite(q->proneMod)||!isfinite(q->crouchMod)||
+    q->stance<0||q->stance>3||
+    q->exposure<0||q->exposure>3)return 0;
+ if(!C1ASH14_Range(q,&d,&ratio))return 0;
+ for(unsigned i=0;i<3;i++)if(!isfinite(q->eye[i])||!isfinite(q->previousEye[i]))return 0;
  weight=ratio>0?1.-(double)d/((double)q->miss*3.):1.;
  stationary=(float)((weight<0?0:weight)*q->stationary);
  moving=1.-C1ASH14_Moving(q);
@@ -116,6 +139,37 @@ static int C1ASH14_PlayerDirection(const float muzzle[3],const float up[3],const
  }
  C1ASH14_ScaleAdd(point,horizontal,side);
  vertical=(float)((double)C1TB_Draw(crt)/32768.*-44.+(72.-standing));
+ C1ASH14_ScaleAdd(point,vertical,up);
+ for(unsigned i=0;i<3;i++)dir[i]=(float)((double)point[i]-muzzle[i]);
+ return C1ASH14_Unit(dir)>0;
+}
+
+/* 561D0 / 56610. For an Actor the three side components consume
+ * separate draws, even on a horizontal shot. The miss offset uses one
+ * side draw from the independent stream, then one vertical CRT draw. */
+static int C1ASH14_ActorDirection(const float muzzle[3],const float up[3],const float eye[3],
+                                  int hit,uint32_t*crt,uint32_t*qr,float dir[3]){
+ float ray[3],side[3],point[3],horizontal,vertical;
+ for(unsigned i=0;i<3;i++){
+  point[i]=eye[i];
+  ray[i]=(float)((double)eye[i]-muzzle[i]);
+ }
+ if(!C1ASH14_Unit(ray))return 0;
+ C1ASH14_Cross(side,ray,up);
+ C1ASH14_Unit(side);
+ if(hit){
+  for(unsigned i=0;i<3;i++){
+   horizontal=(float)(((double)C1TB_Draw(crt)/32768.*2.-1.)*15.);
+   point[i]=(float)((double)horizontal*side[i]+point[i]);
+  }
+  vertical=(float)((double)C1TB_Draw(crt)/32768.*-44.+8.);
+ }else{
+  *qr=*qr*69069u+1u;
+  horizontal=36.7423477f*((*qr&65535u)>32768u?1:-1);
+  C1ASH14_ScaleAdd(point,-16.f,ray);
+  vertical=(float)(((double)C1TB_Draw(crt)/32768.*2.-1.)*12.);
+  C1ASH14_ScaleAdd(point,horizontal,side);
+ }
  C1ASH14_ScaleAdd(point,vertical,up);
  for(unsigned i=0;i<3;i++)dir[i]=(float)((double)point[i]-muzzle[i]);
  return C1ASH14_Unit(dir)>0;
