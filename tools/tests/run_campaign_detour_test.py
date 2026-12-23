@@ -67,10 +67,17 @@ typedef struct {
  GscEntityRef owner;
  Cod1ObservationTarget avoidance778,avoidance77c;
  struct { int active; } combat;
- int alive,positionPostinit;
+ int alive,positionPostinit,nativeDataInitialized,dataInitialized;
+ int damageStateUnavailable,damageLocation230,damageTaken21c;
+ uint64_t damageWorldEpoch;
+ Cod1ObservationTarget damageAttacker;
+ struct { int currentTop,currentStack[2]; } turretMount;
+ struct { int top,stack[2],command_count;struct {int operation,state;}commands[1]; } critical;
+ struct { struct { int health; } entity; } nativeData;
+ struct { int linked; } spatial;
  struct { uint64_t assignment; } goal;
  struct { uint64_t goal,frame;int source,category,kind,timeout,singleWait; } mapPath;
- struct { unsigned char pathWords[C1PF_BYTES];int cell0774; } defaults;
+ struct { unsigned char pathWords[C1PF_BYTES];int cell0774,lifeWords[32]; } defaults;
 } cod1ActorRecord_t;
 enum { COD1_ACTOR_LEASE_ACTOR=2 };
 static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){
@@ -82,7 +89,39 @@ static int ActorGoalLease(const GscEntityRef*peer,cod1ActorLease_t*lease){
  *lease=live;
  return 1;
 }
+enum { COD1_SPATIAL_ACTOR_CONTENTS=0x2000000 };
 /* YIELD_DECISION */
+static void falling(void){
+ const int mask=COD1_SPATIAL_ACTOR_CONTENTS;
+ cod1ActorRecord_t p={0},q;
+ p.alive=p.spatial.linked=p.nativeDataInitialized=p.dataInitialized=1;
+ p.owner.epoch=p.damageWorldEpoch=7;
+ assert(ActorMapDetourPeer(&p,mask,0)&&!ActorMapDetourPeer(&p,mask,1));
+ p.alive=0;
+ assert(!ActorMapDetourPeer(&p,mask,0));
+ p.damageLocation230=2;p.damageTaken21c=86;p.nativeData.entity.health=-85;
+ p.critical.stack[0]=6;
+ for(int base=1;base<=11;base++){
+  p.turretMount.currentStack[0]=base;
+  p.critical.command_count=base!=6;
+  p.critical.commands[0].operation=1;p.critical.commands[0].state=6;
+  assert(ActorMapDetourPeer(&p,mask,base));
+  assert(!ActorMapDetourPeer(&p,mask,0)&&!ActorMapDetourPeer(&p,mask^1,base));
+  assert(!ActorMapDetourPeer(&p,mask,base==6?1:6));
+  q=p;q.alive=1;assert(!ActorMapDetourPeer(&q,mask,base));
+  q=p;q.critical.command_count=!q.critical.command_count;assert(!ActorMapDetourPeer(&q,mask,base));
+  q=p;q.critical.stack[0]=7;assert(!ActorMapDetourPeer(&q,mask,base));
+  q=p;q.spatial.linked=0;assert(!ActorMapDetourPeer(&q,mask,base));
+  q=p;q.nativeData.entity.health=1;assert(!ActorMapDetourPeer(&q,mask,base));
+  q=p;q.damageWorldEpoch++;assert(!ActorMapDetourPeer(&q,mask,base));
+  q=p;q.damageTaken21c=0;assert(!ActorMapDetourPeer(&q,mask,base));
+  q=p;q.damageStateUnavailable=1;assert(!ActorMapDetourPeer(&q,mask,base));
+  q=p;q.damageWorldEpoch=0;q.damageAttacker=(Cod1ObservationTarget){live.serial,live.entity};
+  assert(ActorMapDetourPeer(&q,mask,base));
+  q.damageAttacker.owner.epoch++;assert(!ActorMapDetourPeer(&q,mask,base));
+ }
+ puts("PASS 11 pending or falling bases, linked hull, damage owner and lifetime changes");
+}
 static void owners(void){
  cod1ActorRecord_t a={0},b;
  C1AF14Frame v;
@@ -145,6 +184,7 @@ int main(void){
  Scene scene={0};
  int i,legs,queries;
  owners();
+ falling();
  /* A stopped actor checks both sides again after +770. Only the
   * retained blocker may consume the previous +774 deadline. */
  {
@@ -432,7 +472,13 @@ def main():
         motion = (ROOT / "src/game/gsc_host/g_cod1_actor_path_step.inc").read_text(encoding="utf-8")
         start = motion.index("static int ActorMapYieldState(")
         end = motion.index("static int ActorMapMovementState(", start)
-        case = FIXTURE.replace("/* YIELD_DECISION */", motion[start:end])
+        detour = (ROOT / "src/game/gsc_host/g_cod1_actor_detour.inc").read_text(encoding="utf-8")
+        registry = (ROOT / "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_registry.inc").read_text(encoding="utf-8")
+        a = detour.index("static int ActorMapDetourPeer(")
+        b = detour.index("static int ActorMapDetourCurrent(", a)
+        c = registry.index("static int ActorDeathLifetime(")
+        d = registry.index("int G_Cod1BspLinkedOwner(", c)
+        case = FIXTURE.replace("/* YIELD_DECISION */", motion[start:end] + registry[c:d] + detour[a:b])
         (path / "detour.c").write_text(case, encoding="utf-8")
         subprocess.run(["cl", "/nologo", "/std:c11", "/MT", "/W3", "/fp:precise",
                         "/I" + str(ROOT / "src/game"), "/I" + str(ROOT / "src/qcommon"),

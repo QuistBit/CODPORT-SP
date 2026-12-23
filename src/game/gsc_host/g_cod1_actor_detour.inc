@@ -8,8 +8,18 @@ typedef struct {
  entityShared_t bounds;
  unsigned serverFlags;
  float base[3],origin[3];
- int now;
+ int now,falling;
 } C1MapDetour;
+
+/* 53500 reads a linked obstruction, not an animation or a live goal.
+ * A pending SET 6 and the falling state both retain the physical hull
+ * until 59693 relinks it as a corpse. Recheck the same phase on return. */
+static int ActorMapDetourPeer(const cod1ActorRecord_t*a,unsigned contents,int falling){
+ if(!ActorBspLinkedOwner(a))return 0;
+ if(!falling)return a->alive!=0;
+ return !a->alive&&falling==a->turretMount.currentStack[0]&&
+    contents==COD1_SPATIAL_ACTOR_CONTENTS;
+}
 
 static int ActorMapDetourCurrent(const C1MapDetour*w){
  const cod1ActorLease_t*l=&w->peer.lease;
@@ -19,6 +29,7 @@ static int ActorMapDetourCurrent(const C1MapDetour*w){
  return level.time==w->now&&ActorMapPathPlanning(w->operation)&&ActorLeaseValid(owner)&&
    !memcmp(g_entities[owner->entity.slot].r.currentOrigin,w->origin,12)&&
    G_Cod1ActorPathRead(&l->entity,&peer)&&!memcmp(&peer,&w->peer,sizeof(peer))&&
+   ActorMapDetourPeer(cod1Actors+l->actorIndex,peer.contents,w->falling)&&
    !memcmp(&w->bounds,&e->r,sizeof(w->bounds))&&!memcmp(w->base,e->s.pos.trBase,12)&&
    cod1Actors[l->actorIndex].nativeData.entity.nativeServerFlags==w->serverFlags;
 }
@@ -87,7 +98,8 @@ static int ActorMapDetour(C1MapPathOperation*operation,const cod1ActorLease_t*l,
  if(m->kind!=C1AF14_ACTOR||!ActorPerceptionMemberLease(cod1Sentients+row,&peer)||
     peer.kind!=COD1_ACTOR_LEASE_ACTOR||peer.entity.slot!=(unsigned)m->slot||
     !G_Cod1ActorPathRead(&peer.entity,&w.peer)||!w.peer.linked||
-    memcmp(&peer,&w.peer.lease,sizeof(peer))||!cod1Actors[peer.actorIndex].alive)return 0;
+    memcmp(&peer,&w.peer.lease,sizeof(peer)))return 0;
+ if(!cod1Actors[peer.actorIndex].alive)w.falling=cod1Actors[peer.actorIndex].turretMount.currentStack[0];
  w.operation=operation;w.bounds=g_entities[m->slot].r;w.now=v->now;
  w.serverFlags=cod1Actors[peer.actorIndex].nativeData.entity.nativeServerFlags;
  memcpy(w.base,m->trBase,12);memcpy(w.origin,v->origin,12);
