@@ -250,10 +250,9 @@ def bsp_declarations(exe, paths, entries):
 def map_modules(entry, bsp):
     if not bsp:
         return []
-    # The Training constructor adds its weapon script separately. Preserve
-    # the distinct map profile to expose any missing implicit dependency.
     weapons = bsp["turret_scripts"]
-    mounts = [weapons["mg42_bipod_stand"]] if entry == "maps/training" else []
+    mounts = ([weapons["mg42_bipod_stand"]] if entry == "maps/training" else
+              list(dict.fromkeys(script for script in weapons.values() if script)))
     return bsp["traverse"] + bsp["actors"] + mounts
 
 

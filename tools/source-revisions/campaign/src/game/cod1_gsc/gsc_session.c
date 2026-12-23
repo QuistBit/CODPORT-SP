@@ -136,6 +136,8 @@ struct GscSession {
     uint32_t script_init_function,script_map_function;
     uint64_t actor_cache_program;
     uint32_t actor_function_cache[GSC_ACTOR_BOOTSTRAP_MODULE_CAPACITY][3];
+    GscMapTurretScripts bsp_turret_scripts;
+    uint32_t bsp_turret_main[GSC_MAP_TURRET_SCRIPT_CAPACITY];
     int actor_cache_ready;
     int actor_program_enabled,actor_program_busy,actor_admission_attempted;
     GscSessionActorBootstrapHost actor_bootstrap;
@@ -237,6 +239,7 @@ static int session_drop(GscSession *s) {
     s->script_roots_ready=0;s->script_roots_program=0;s->script_name_count=0;
     s->script_init_function=s->script_map_function=0;
     memset(s->script_name_pool,0,sizeof(s->script_name_pool));memset(s->script_root_cache,0,sizeof(s->script_root_cache));
+    memset(s->bsp_turret_main,0,sizeof(s->bsp_turret_main));
     s->actor_cache_ready=0;s->actor_cache_program=0;memset(s->actor_function_cache,0,sizeof(s->actor_function_cache));
     gsc_bound_map_free(&s->boundMap);
     gsc_program_free(s->program); s->program = NULL;
@@ -2154,6 +2157,8 @@ int gsc_session_prepare_program(GscSession *s, const char *path, int ready,
           gsc_program_link(s->program, s->view.module, why, sizeof(why))))
         return session_failed(s, why[0] ? why : "GSC link failed", err, cap);
     if(s->script_roots_enabled&&!session_script_roots_build(s,why,sizeof(why)))return session_failed(s,why,err,cap);
+    if(s->bsp_turret_scripts.epoch&&!session_map_turret_script_cache(s,why,sizeof(why)))
+        return session_failed(s,why,err,cap);
     if(s->actor_program_enabled&&!session_actor_cache_build(s,why,sizeof(why)))
         return session_failed(s,why,err,cap);
     if(s->required_declarations_enabled&&!session_resolve_required_declarations(s,why,sizeof(why)))

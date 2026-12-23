@@ -1,0 +1,123 @@
+"""Verify the placed turret graph in the real campaign Session before and after BSP allocation."""
+import argparse
+from pathlib import Path
+import subprocess
+import tempfile
+
+from run_campaign_vehicle_event_test import CAMPAIGN, stage
+
+
+CHECK = r"""
+#include "gsc_session.c"
+#include <assert.h>
+
+void __cdecl G_Printf(const char*fmt,...){(void)fmt;}
+static int reads,releases,fault,live;
+static GscSession *gscTestSession;
+enum { COD1_EARLY_TURRET_CAPACITY=32 };
+typedef struct {uint64_t epoch,receipt;unsigned turretCount;struct {char module[128];} turrets[32];} cod1EarlyProgramDeclarations_t;
+static int gscOrdinaryBspSelected=1,gscVehicleFramesSelected=1;
+static struct {int selected;}gscTestTurret;
+static uint64_t G_Cod1EntityMapEpoch(void){return 6;}
+static int G_Cod1EarlyProgramRead(cod1EarlyProgramDeclarations_t*d,char*error,size_t cap){
+ memset(d,0,sizeof(*d));
+ d->epoch=fault==1?7:6;d->receipt=fault==2?8:9;d->turretCount=fault==3?33:4;
+ strcpy(d->turrets[0].module,fault==4?"aitype/enemy":fault==5?"animscripts/../x":"animscripts/gun/stand");
+ strcpy(d->turrets[1].module,d->turrets[0].module);
+ if(fault!=6)strcpy(d->turrets[3].module,"animscripts/gun/prone");
+ return live;
+}
+static int current(void*u,uint64_t epoch,uint64_t receipt){return epoch==6&&receipt==9&&live;}
+static int cert(uint64_t n){return n==6&&live;}
+/* BSP composition */
+static const char*const paths[]={"maps/test.gsc","aitype/guard.gsc","animscripts/gun/stand.gsc",
+ "animscripts/gun/prone.gsc","animscripts/gun/shared.gsc"};
+static int source(void*u,const char*path,GscSessionSource*out,char*why,size_t cap){
+ const char*data="main(){}";
+ assert(gscTestSession->busy&&reads<5&&!strcmp(paths[reads],path));
+ if(reads==1)data="main(){} precache(){} spawner(){}";
+ if(reads==2||reads==3)data="main(){animscripts\\gun\\shared::aim();}";
+ if(reads==3&&fault==7)data="other(){}";
+ if(reads==4)data="aim(){}";
+ ++reads;
+ if(fault==8&&reads==4)return 0;
+ out->data=data;out->size=strlen(data);out->token=u;return 1;
+}
+static void release(void*u,const GscSessionSource*src){
+ assert(src->token==u&&gscTestSession->busy);
+ releases++;
+ if(releases==3&&fault==9)live=0;
+}
+static void trial(int bad){
+ char error[512]={0};
+ GscSession*s=gscTestSession=calloc(1,sizeof(*s));assert(s);
+ GscSessionActorProgramPlan*p=&s->actor_program;
+ fault=bad;reads=releases=0;live=1;
+ s->root_map_enabled=s->map_actor_program_enabled=s->actor_program_enabled=1;
+ s->root_map.current=cert;s->root_map.receipt=6;
+ s->dynamic_randomfloat_enabled=s->execution_extensions=s->modules_enabled=1;
+ s->host.user=s;s->host.read=source;s->host.release=release;
+ p->current=current;p->epoch=6;p->receipt=9;p->module_count=1;strcpy(p->module_roots[0],"aitype/guard");
+ strcpy(s->view.module,"maps/test");s->view.session_id=11;s->view.state=GSC_SESSION_EMPTY;
+ if(bad&&bad<=5){
+  assert(!GscMapBspTurretScripts(0,error,sizeof(error))&&!s->bsp_turret_scripts.epoch&&!reads);
+ }else{
+  int ok;
+  assert(GscMapBspTurretScripts(0,error,sizeof(error))&&s->bsp_turret_scripts.count==(bad==6?1:2));
+  assert(p->module_count==1&&!strcmp(p->module_roots[0],"aitype/guard"));
+  assert(!GscMapBspTurretScripts(0,error,sizeof(error))&&!GscMapBspTurretScripts(1,error,sizeof(error)));
+  if(bad==6)goto done;
+  s->busy=1;
+  ok=session_load_modules(s,error,sizeof(error));
+  if(!ok&&bad!=8&&bad!=9)fprintf(stderr,"unexpected load failure %s\n",error);
+  if(bad==8||bad==9){
+   assert(!ok&&reads==(bad==8?4:3)&&releases==3);
+   goto done;
+  }
+  assert(ok&&reads==5&&releases==reads);
+  assert(gsc_program_link_with_dynamic_randomfloat(s->program,"maps/test",error,sizeof(error)));
+  if(bad==7){
+   assert(!session_map_turret_script_cache(s,error,sizeof(error))&&!s->bsp_turret_main[0]&&strstr(error,"prone"));
+   goto done;
+  }
+  assert(session_map_turret_script_cache(s,error,sizeof(error))&&session_actor_cache_build(s,error,sizeof(error)));
+  assert(s->bsp_turret_main[0]&&s->bsp_turret_main[1]&&s->bsp_turret_main[0]!=s->bsp_turret_main[1]);
+  s->view.state=GSC_SESSION_COMPILED;s->busy=0;
+  assert(GscMapBspTurretScripts(1,error,sizeof(error)));
+  for(int n=1;n<=6;n++){fault=n;assert(!GscMapBspTurretScripts(1,error,sizeof(error)));}
+  fault=0;s->bsp_turret_main[1]++;assert(!GscMapBspTurretScripts(1,error,sizeof(error)));
+  s->bsp_turret_main[1]--;assert(GscMapBspTurretScripts(1,error,sizeof(error)));
+  live=0;assert(!GscMapBspTurretScripts(1,error,sizeof(error)));
+ }
+done:
+ if(s->program)gsc_program_free(s->program);
+ free(s);gscTestSession=NULL;
+}
+int main(void){
+ for(int i=0;i<10;i++)trial(i);
+ puts("PASS typed turret roots, duplicated/empty scripts, separate Actor cache, shared dependency, refusals and late recheck");
+ return 0;
+}
+"""
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--asan", action="store_true")
+    flags = ["/Od", "/Zi", "/fsanitize=address"] if parser.parse_args().asan else ["/O2"]
+    with tempfile.TemporaryDirectory() as work:
+        path = Path(work)
+        stage(path)
+        host = (CAMPAIGN / "src/game/gsc_host/g_cod1_gsc_test.c").read_text(encoding="utf-8")
+        a = host.index("static int GscMapBspTurretScripts(")
+        (path / "roots.c").write_text(CHECK.replace("/* BSP composition */", host[a:host.index("\n}", a) + 2]),
+                                      encoding="utf-8")
+        subprocess.run(["cl", "/nologo", "/W3", "/MT", "/std:c11", "/Gy", "/Gw", *flags,
+                        "/D_CRT_SECURE_NO_WARNINGS", "/Isrc/game", "/Isrc/game/cod1_gsc",
+                        "roots.c", "src/game/cod1_gsc/gsc_fixture.c", "src/game/cod1_gsc/gsc_native_imports.c",
+                        "/link", "/opt:ref", "/incremental:no", "/stack:8388608"], cwd=path, check=True)
+        subprocess.run([path / "roots.exe"], cwd=path, check=True)
+
+
+if __name__ == "__main__":
+    main()

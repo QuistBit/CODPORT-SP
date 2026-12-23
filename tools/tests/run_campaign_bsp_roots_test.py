@@ -50,7 +50,12 @@ def check(exe, folder):
         records, _ = scan(exe, sources)
         return link(exe, sources, catalogs, records, [], entry, declarations)[0]
     summary = verify()
-    assert summary["stage"] == "bound" and summary["resolved_handles"] == 4, summary
+    assert summary["stage"] == "bound" and summary["resolved_handles"] == 5, summary
+    assert not summary["bsp"]["unlinked_turret_scripts"]
+    sources["animscripts/mount/test"] = b"orphan(){}"
+    missing = verify()
+    assert missing["stage"] == "handles" and missing["detail"] == ["animscripts/mount/test", "main"], missing
+    sources["animscripts/mount/test"] = b"main(){}"
     sources["aitype/guard"] = b"main(){} precache(){}"
     missing = verify()
     assert missing["stage"] == "handles" and missing["detail"] == ["aitype/guard", "spawner"], missing

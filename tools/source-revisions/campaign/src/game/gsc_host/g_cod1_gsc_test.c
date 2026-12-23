@@ -1704,6 +1704,28 @@ static int GscProgramMapActors(const char*path){
  GscDeclarationSelectionCapture(&seal);
  return GscDeclarationSelectionCurrent(&seal)?1:-1;
 }
+/* Read the same early declarations again after the actual BSP replay.
+ * No script means no animation root, even for an otherwise valid gun. */
+static int GscMapBspTurretScripts(int admission,char*error,size_t cap){
+ cod1EarlyProgramDeclarations_t declarations;
+ GscMapTurretScripts roots={0};
+ unsigned i,j;
+ if(!gscOrdinaryBspSelected||!gscVehicleFramesSelected||gscTestTurret.selected||
+    !G_Cod1EarlyProgramRead(&declarations,error,cap)||declarations.epoch!=G_Cod1EntityMapEpoch()||
+    declarations.turretCount>COD1_EARLY_TURRET_CAPACITY)return 0;
+ roots.epoch=declarations.epoch;roots.receipt=declarations.receipt;
+ for(i=0;i<declarations.turretCount;i++){
+  const char *name=declarations.turrets[i].module;
+  if(!name[0])continue;
+  if(!memchr(name,0,sizeof(roots.modules[0])))return 0;
+  for(j=0;j<roots.count;j++)if(!strcmp(roots.modules[j],name))break;
+  if(j<roots.count)continue;
+  if(j>=GSC_MAP_TURRET_SCRIPT_CAPACITY)return 0;
+  strcpy(roots.modules[roots.count++],name);
+ }
+ if(admission)return gsc_session_match_map_turret_scripts(gscTestSession,&roots);
+ return gsc_session_select_map_turret_scripts(gscTestSession,&roots,error,cap);
+}
 /* Map commands do not borrow the Training profile or its separate clock.
  * The request has already been translated by the selected Session. */
 static int GscMapEventPlaced(const GscEntityRef*ref,int frame,int previous){
@@ -2023,6 +2045,9 @@ static void GscTestInitPhase( int levelTime,int early ) {
             }
             if(!((mapActors)?gsc_session_select_map_actor_program(gscTestSession,&plan,error,sizeof(error)):gsc_session_select_actor_program(gscTestSession,&plan,error,sizeof(error)))){
                 G_Printf("[GSC R71] Actor program selection failed: %s\n",error);GscTestDrop();GscTestLeave();return;
+            }
+            if(mapActors&&!GscMapBspTurretScripts(0,error,sizeof(error))){
+                G_Printf("[Campaign] BSP turret script declarations refused %s\n",error);GscTestDrop();GscTestLeave();return;
             }
             if(gscTestPreparingEarly&&G_Cod1GscNativeCampaignActive()&&
                G_Cod1GscFeature47(C1CP47_F_BSP_CONSTRUCT)==1){
@@ -2475,6 +2500,9 @@ admit_program:
         const GscSessionActorBootstrapHost *actors=G_Cod1GscFeature47(C1CP47_F_BSP_CONSTRUCT)==1?G_Cod1ActorBspBootstrapHost():G_Cod1ActorBootstrapHost();
         if(gscTestCarbine.selected)actors=gscTestTurret.selected?GscTestTurretActorHost(actors):GscTestCarbineActorHost(actors);
         if(!actors){G_Printf("[GSC R70] real actor cohort host unavailable (retained BSP cohort or capability wrapper refused)\n");GscTestDrop();GscTestLeave();return;}
+        if(gscOrdinaryBspSelected&&!GscMapBspTurretScripts(1,error,sizeof(error))){
+            G_Printf("[Campaign] BSP turret script identifiers changed during allocation\n");GscTestDrop();GscTestLeave();return;
+        }
         if(!gsc_session_admit_actor_bootstrap(gscTestSession,gscTestId,actors,error,sizeof(error))){G_Printf("[GSC R70] real actor cohort admission failed: %s\n",error);GscTestDrop();GscTestLeave();return;}
         readonlyContext.map=actors->map_certificate;
     }

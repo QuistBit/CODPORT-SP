@@ -670,6 +670,16 @@ typedef struct {
  int (*current)(void *,uint64_t,uint64_t);
  uint32_t module_count;char module_roots[GSC_ACTOR_BOOTSTRAP_MODULE_CAPACITY][128];
 } GscSessionActorProgramPlan;
+/* A placed gun may request an animation script without owning any Actor
+ * constructor. Keep its module and function table separate from aitypes. */
+enum { GSC_MAP_TURRET_SCRIPT_CAPACITY=32 };
+typedef struct {
+    uint64_t epoch,receipt;
+    uint32_t count;
+    char modules[GSC_MAP_TURRET_SCRIPT_CAPACITY][128];
+} GscMapTurretScripts;
+int gsc_session_select_map_turret_scripts(GscSession*,const GscMapTurretScripts*,char*,size_t);
+int gsc_session_match_map_turret_scripts(const GscSession*,const GscMapTurretScripts*);
 int gsc_session_select_map_actor_program(GscSession *,const GscSessionActorProgramPlan *,char *,size_t);
 int gsc_session_select_actor_program(GscSession *,const GscSessionActorProgramPlan *,char *,size_t);
 typedef struct GscSessionActorBootstrapHost {

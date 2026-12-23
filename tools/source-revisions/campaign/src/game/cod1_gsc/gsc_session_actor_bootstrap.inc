@@ -129,6 +129,62 @@ int gsc_session_select_map_actor_program(GscSession*s,const GscSessionActorProgr
  if(memcmp(input,&copy,sizeof(copy))||!session_animation_resources_current(s)||!session_actor_program_current(s))return session_failed(s,"map Actor declaration or resources changed during selection",error,cap);
  s->map_actor_program_enabled=1;s->busy=0;return 1;
 }
+static int session_map_turret_script_cache(GscSession*s,char*error,size_t cap){
+ uint32_t staged[GSC_MAP_TURRET_SCRIPT_CAPACITY]={0};
+ unsigned n;
+ if(!s->actor_program_enabled||!s->map_actor_program_enabled||s->bsp_turret_scripts.count>GSC_MAP_TURRET_SCRIPT_CAPACITY||
+    s->bsp_turret_scripts.epoch!=s->actor_program.epoch||s->bsp_turret_scripts.receipt!=s->actor_program.receipt)return 0;
+ for(n=0;n<s->bsp_turret_scripts.count;n++){
+  staged[n]=gsc_program_script_function_handle(s->program,s->bsp_turret_scripts.modules[n],"main");
+  if(!staged[n]){
+   if(error&&cap)snprintf(error,cap,"placed turret program missing %s::main",s->bsp_turret_scripts.modules[n]);
+   return 0;
+  }
+ }
+ memcpy(s->bsp_turret_main,staged,sizeof(staged));return 1;
+}
+/* The BSP prepass owns the spelling, ordering and duplicates. Only its
+ * distinct nonempty animation modules participate in graph acquisition. */
+int gsc_session_select_map_turret_scripts(GscSession*s,const GscMapTurretScripts*input,char*error,size_t cap){
+ GscMapTurretScripts copy={0};
+ unsigned i,j;
+ if(!s||!input||session_animation_namespace_private(s,input,sizeof(*input))||
+    session_animation_namespace_private(s,error,cap)||session_animation_namespace_overlap(input,sizeof(*input),error,cap))return 0;
+ if(s->busy||s->program||s->runtime||s->view.state!=GSC_SESSION_EMPTY||s->view.error[0]||
+    s->abort_requested||!s->map_actor_program_enabled||!s->actor_program_enabled||s->bsp_turret_scripts.epoch||
+    !s->root_map_enabled||!input->epoch||s->root_map.receipt!=input->epoch||
+    s->actor_program.epoch!=input->epoch||!input->receipt||s->actor_program.receipt!=input->receipt||
+    input->count>GSC_MAP_TURRET_SCRIPT_CAPACITY)
+  return session_reject(error,cap,"placed turret scripts require the current map declaration plan");
+ copy.epoch=input->epoch;copy.receipt=input->receipt;copy.count=input->count;
+ for(i=0;i<copy.count;i++){
+  const char *name=input->modules[i];
+  if(!memchr(name,0,128)||strncmp(name,"animscripts/",12)||
+     !gsc_module_identity_canonical(name,copy.modules[i],128)||strcmp(copy.modules[i],name))
+   return session_reject(error,cap,"invalid placed turret animation module");
+  for(j=0;j<i;j++)if(!strcmp(copy.modules[j],name))
+   return session_reject(error,cap,"duplicate placed turret animation module");
+ }
+ if(!session_enter(s,error,cap))return 0;
+ if(!session_actor_program_current(s)||input->epoch!=copy.epoch||input->receipt!=copy.receipt||
+    input->count!=copy.count||memcmp(input->modules,copy.modules,sizeof(copy.modules)))
+  return session_failed(s,"placed turret declarations changed during selection",error,cap);
+ s->bsp_turret_scripts=copy;s->busy=0;return 1;
+}
+int gsc_session_match_map_turret_scripts(const GscSession*s,const GscMapTurretScripts*input){
+ unsigned i;
+ if(!s||!input||s->busy||s->abort_requested||s->view.error[0]||s->view.state!=GSC_SESSION_COMPILED||
+    !s->actor_program_enabled||!s->map_actor_program_enabled||!s->root_map_enabled||
+    !s->bsp_turret_scripts.epoch||s->bsp_turret_scripts.count>GSC_MAP_TURRET_SCRIPT_CAPACITY||
+    s->bsp_turret_scripts.epoch!=s->actor_program.epoch||s->bsp_turret_scripts.receipt!=s->actor_program.receipt||
+    s->root_map.receipt!=s->actor_program.epoch||!session_actor_cache_current(s)||
+    input->epoch!=s->bsp_turret_scripts.epoch||input->receipt!=s->bsp_turret_scripts.receipt||
+    input->count!=s->bsp_turret_scripts.count||memcmp(input->modules,s->bsp_turret_scripts.modules,sizeof(input->modules)))return 0;
+ for(i=0;i<input->count;i++)
+  if(!s->bsp_turret_main[i]||s->bsp_turret_main[i]!=
+     gsc_program_script_function_handle(s->program,input->modules[i],"main"))return 0;
+ return 1;
+}
 int gsc_session_admit_actor_bootstrap(GscSession*s,uint64_t id,const GscSessionActorBootstrapHost*input,char*error,size_t cap){
  GscSessionActorBootstrapHost copy;char why[GSC_SESSION_ERROR_CAP];int ok;
  if(s&&s->bsp_runtime&&(!gsc_runtime_storage_separate(s->bsp_runtime,input,input?sizeof(*input):0)||!gsc_runtime_storage_separate(s->bsp_runtime,error,cap)||session_actor_overlap(error,cap,s,sizeof(*s))))return 0;

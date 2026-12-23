@@ -75,6 +75,19 @@ static int session_load_modules_with_storage(GscSession *s,char (*storage)[GSC_S
         if(!session_graph_add(&graph,s->actor_program.module_roots[n])){session_message(error,cap,graph.error);return 0;}}
     else if(s->actor_bootstrap_enabled){unsigned n;for(n=0;n<s->actor_bootstrap.module_count;n++)
         if(!session_graph_add(&graph,s->actor_bootstrap.module_roots[n])){session_message(error,cap,graph.error);return 0;}}
+    if(s->bsp_turret_scripts.count){
+        unsigned n;
+        if(!s->map_actor_program_enabled||!s->actor_program_enabled||
+           s->bsp_turret_scripts.count>GSC_MAP_TURRET_SCRIPT_CAPACITY||
+           s->bsp_turret_scripts.epoch!=s->actor_program.epoch||
+           s->bsp_turret_scripts.receipt!=s->actor_program.receipt)
+            return session_reject(error,cap,"placed turret declaration owner changed");
+        for(n=0;n<s->bsp_turret_scripts.count;n++){
+            if(!session_graph_add(&graph,s->bsp_turret_scripts.modules[n])){
+                session_message(error,cap,graph.error);return 0;
+            }
+        }
+    }
     s->program=s->dynamic_randomfloat_enabled?gsc_program_create_with_dynamic_randomfloat():s->numeric_randomint_enabled?gsc_program_create_with_numeric_randomint():s->dynamic_randomint_enabled?gsc_program_create_with_dynamic_randomint():s->entity_queries_enabled?gsc_program_create_with_entity_queries():s->structs_enabled?gsc_program_create_with_structs():s->computed_randomint_enabled?gsc_program_create_with_computed_randomint():s->keybinding_enabled?gsc_program_create_with_keybinding():s->randomfloat_enabled?gsc_program_create_with_randomfloat():s->randomint_enabled?gsc_program_create_with_randomint():s->spawner_arrays_enabled?gsc_program_create_with_spawner_arrays():s->precache_string_enabled?gsc_program_create_with_precache_string():s->native_queries_enabled?gsc_program_create_with_native_queries():s->tag_fx_enabled?gsc_program_create_with_tag_fx():s->save_game_enabled?gsc_program_create_with_save_game():s->precache_item_enabled?gsc_program_create_with_precache_item():s->ambient_enabled?gsc_program_create_with_ambient():s->debug_line_enabled?gsc_program_create_with_debug_line():s->debug_text_enabled?gsc_program_create_with_debug_text():s->shellshock_enabled?gsc_program_create_with_shellshock():s->cvars_enabled?gsc_program_create_with_cvars():s->fx_enabled?gsc_program_create_with_fx():s->quake_enabled?gsc_program_create_with_quake():s->blast_enabled?gsc_program_create_with_blast():s->mission_enabled?gsc_program_create_with_mission():s->hud_enabled?gsc_program_create_with_hud():s->console_enabled?gsc_program_create_with_console():s->objectives_enabled?gsc_program_create_with_objectives():s->resources_enabled?gsc_program_create_with_resources():s->music_enabled?gsc_program_create_with_music():s->names_enabled?gsc_program_create_with_names():s->lifetime_enabled?gsc_program_create_with_lifetime():s->scalar_switch_enabled?gsc_program_create_with_scalar_switch():s->function_refs_enabled?gsc_program_create_with_function_refs():s->actor_spawners_enabled?gsc_program_create_with_actor_spawners():s->predicates_enabled?gsc_program_create_with_predicates():s->event_payloads_enabled?gsc_program_create_with_event_payloads():
                                       gsc_program_create_with_modules();
     if(!s->program) {
@@ -227,7 +240,8 @@ static int session_load_modules_with_storage(GscSession *s,char (*storage)[GSC_S
         GscSessionSource source;GscLinkAuditSummary summary;
         char path[GSC_SESSION_PATH_CAP],why[GSC_SESSION_ERROR_CAP],*copy=NULL;
         size_t length=strlen(graph.modules[index]);int read_ok,compiled;
-        if(s->abort_requested||s->view.error[0]||!session_script_roots_current(s)||!session_animation_resources_current(s)||!session_node_scripts_current(s)) {
+        if(s->abort_requested||s->view.error[0]||!session_script_roots_current(s)||!session_animation_resources_current(s)||
+           !session_node_scripts_current(s)||!session_actor_program_current(s)) {
             session_message(error,cap,"module graph acquisition cancelled");return 0;
         }
         memcpy(path,graph.modules[index],length);memcpy(path+length,".gsc",5);
@@ -256,7 +270,8 @@ static int session_load_modules_with_storage(GscSession *s,char (*storage)[GSC_S
         /* read-success owns a lease even for malformed output, size failure,
          * allocation failure or callback reentry. read-failure owns no lease. */
         s->host.release(s->host.user,&source);
-        if(s->abort_requested||s->view.error[0]||!copy||!session_script_roots_current(s)||!session_animation_resources_current(s)||!session_node_scripts_current(s)) {
+        if(s->abort_requested||s->view.error[0]||!copy||!session_script_roots_current(s)||!session_animation_resources_current(s)||
+           !session_node_scripts_current(s)||!session_actor_program_current(s)) {
             GSC_SESSION_FREE(copy);
             session_message(error,cap,"module source acquisition cancelled");return 0;
         }
