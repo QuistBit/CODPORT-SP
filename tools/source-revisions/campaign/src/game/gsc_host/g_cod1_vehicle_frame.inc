@@ -28,17 +28,22 @@ static int GscMultipleActivate(const GscEntityRef*brush,const GscEntityRef*actor
                                const gentity_t*before,int(*current)(void*),void*ctx,int fromVm){
     GscEntityRef trigger=*brush,source=*actor;
     gentity_t*e;
+    int linked;
     int64_t due=(int64_t)level.time+100;
     if(trigger.slot>=MAX_GENTITIES||trigger.slot>=(unsigned)level.num_entities)return 0;
     e=g_entities+trigger.slot;
+    linked=G_Cod1TriggerLinkEnabled(&trigger);
     if(trigger.slot==source.slot||!GscMapTriggerSelected()||!gscTestSession||!gscTestId||
        (e->think&&e->think!=multi_wait)||(e->nextthink&&e->think!=multi_wait)||
-       (e->wait>0&&!e->nextthink&&!G_Cod1RngOwnerReady())||
+       (!linked&&e->wait>0&&!e->nextthink&&!G_Cod1RngOwnerReady())||
        !GscMultipleCurrent(brush,actor,before,current,ctx)||
        !GscMapTriggerOffer(&trigger,&source,fromVm)||
        memcmp(&trigger,brush,sizeof(trigger))||memcmp(&source,actor,sizeof(source))||
-       !GscMultipleCurrent(brush,actor,before,current,ctx))return 0;
-    if(!e->nextthink){
+       !GscMultipleCurrent(brush,actor,before,current,ctx)||
+       linked!=G_Cod1TriggerLinkEnabled(&trigger))return 0;
+    /* 43987 leaves the activation and activator intact, but think 25
+     * suppresses both the one-shot free and the random wait. */
+    if(!linked&&!e->nextthink){
         if(e->wait>0){
             uint32_t draw;
             double delay;
@@ -69,7 +74,7 @@ static int GscVehicleTouchMultiple(GscVehicleMethodLease *l,const GscEntityRef *
     if(!GscVehicleBrushCurrent(l,brush,before) || trigger.slot==vehicle.slot ||
        !GscMapTriggerSelected() || !gscTestSession || !gscTestId ||
        (e->think && e->think!=multi_wait) || (e->nextthink && e->think!=multi_wait) ||
-       (e->wait>0 && !e->nextthink && !G_Cod1RngOwnerReady()))return 0;
+       (!G_Cod1TriggerLinkEnabled(brush) && e->wait>0 && !e->nextthink && !G_Cod1RngOwnerReady()))return 0;
     payload.kind=GSC_EVENT_ENTITY;
     for(side=0;side<2;side++) {
         const GscEntityRef *receiver=side?&vehicle:&trigger;

@@ -2449,10 +2449,10 @@ typedef struct {
     void *user;
     int (*invoke)(void *,const GscEntityRef *,int,char *,size_t,int (*current)(void *),void *);
 } GscEntityDeleteHost;
-/* Only the campaign host owns a completed player's link history. */
-#define GSC_ENTITY_PLAYER_LINKS 1
+/* Campaign extensions require a player lifetime or a BSP trigger receipt. */
+#define GSC_ENTITY_CAMPAIGN_LINKS 1
 enum {GSC_ENTITY_LINK_CHECK=1,GSC_ENTITY_LINK_ATTACH,GSC_ENTITY_UNLINK,
-      GSC_ENTITY_PLAYER_LINK_CHECK,GSC_ENTITY_PLAYER_LINK_ATTACH};
+      GSC_ENTITY_PLAYER_LINK_CHECK,GSC_ENTITY_PLAYER_LINK_ATTACH,GSC_ENTITY_ENABLE_LINK};
 typedef struct {
  GscEntityRef child,parent;
  int operation,now_ms,argc,explicit_offsets;

@@ -50,10 +50,10 @@ static int session_map_entity_link(GscSession*s,const GscEntityLinkRequest*input
  l.current=current;l.context=context;l.input=input;l.original=*input;
  if(l.origin<0||l.origin>INT32_MAX||l.original.now_ms<0||l.original.now_ms>INT32_MAX-l.origin||
     l.original.child.epoch!=l.map.receipt||
-    (l.original.operation!=GSC_ENTITY_UNLINK&&l.original.parent.epoch!=l.map.receipt)||
+    (l.original.operation!=GSC_ENTITY_UNLINK&&l.original.operation!=GSC_ENTITY_ENABLE_LINK&&l.original.parent.epoch!=l.map.receipt)||
     (l.original.operation!=GSC_ENTITY_LINK_CHECK&&l.original.operation!=GSC_ENTITY_LINK_ATTACH&&
      l.original.operation!=GSC_ENTITY_PLAYER_LINK_CHECK&&l.original.operation!=GSC_ENTITY_PLAYER_LINK_ATTACH&&
-     l.original.operation!=GSC_ENTITY_UNLINK))return 0;
+     l.original.operation!=GSC_ENTITY_UNLINK&&l.original.operation!=GSC_ENTITY_ENABLE_LINK))return 0;
  l.physical=l.original;l.physical.now_ms=(int)(l.origin+l.original.now_ms);l.expected=l.physical;
  token=(void*)++session_link_serial;session_link_call=&l;
  ok=session_link_current(token)&&l.host.invoke(l.host.user,&l.physical,error,cap,session_link_current,token)==1&&

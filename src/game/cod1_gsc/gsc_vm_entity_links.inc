@@ -24,18 +24,22 @@ static int entity_link_invoke(GscRuntime*r,const Value*receiver,int descriptor,c
  memset(&q,0,sizeof(q));q.child=receiver->entity;q.now_ms=r->now_ms;q.argc=argc;r->entity_method_busy=1;
  finished=entity_method_finish(r,&q.child,line);if(finished<0){result=finished==-2;goto done;}
  if(descriptor==ENTITY_UNLINK_METHOD){q.operation=GSC_ENTITY_UNLINK;result=entity_link_call(r,&q,line);goto done;}
+#ifdef GSC_ENTITY_CAMPAIGN_LINKS
+ /* GAME 31950 reads no arguments after evaluation. */
+ if(descriptor==ENTITY_ENABLE_LINK_METHOD){q.operation=GSC_ENTITY_ENABLE_LINK;result=entity_link_call(r,&q,line);goto done;}
+#endif
  /* Original31591 checks entity pointer type before receiver support, but
   * resolves the actual parent and reads optional getters after that support. */
  if(argc<1||args[0].kind!=V_ENTITY){rfail(r,line,"linkto argument0 is not an entity");goto done;}
  q.parent=args[0].entity;q.operation=GSC_ENTITY_LINK_CHECK;
-#ifdef GSC_ENTITY_PLAYER_LINKS
+#ifdef GSC_ENTITY_CAMPAIGN_LINKS
  if(descriptor==ENTITY_PLAYER_LINK_METHOD)q.operation=GSC_ENTITY_PLAYER_LINK_CHECK;
 #endif
  if(!entity_link_call(r,&q,line))goto done;
  if(!entity_task_current(r)){result=!r->error[0];goto done;}
  finished=entity_method_finish(r,&q.parent,line);if(finished<0){result=finished==-2;goto done;}
  if(argc>=2){if(args[1].kind!=V_STRING||!memchr(args[1].str,0,sizeof(args[1].str))){rfail(r,line,"linkto GetString1 requires plain string");goto done;}memcpy(q.tag,args[1].str,sizeof(q.tag));}
-#ifdef GSC_ENTITY_PLAYER_LINKS
+#ifdef GSC_ENTITY_CAMPAIGN_LINKS
  /* GAME 31780..318DC always binds relative to the parent. There is
   * no fourth getter, even for the four-argument spelling. */
  if(descriptor==ENTITY_PLAYER_LINK_METHOD){

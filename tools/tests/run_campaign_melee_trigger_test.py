@@ -259,7 +259,9 @@ static int Cod1DamageTriggerSame(const GscEntityRef*t){return fault!=15&&!memcmp
 static int G_Cod1NativeTriggerQueueOffer(const GscEntityRef*t,const GscEntityRef*s){
  assert(!posted&&!queued&&!draws);++legacy;return 1;
 }
-static int G_Cod1RngOwnerReady(void){return fault!=16;}
+static int linkThink;
+static int G_Cod1TriggerLinkEnabled(const GscEntityRef*q){return linkThink&&q->slot==brush.slot;}
+static int G_Cod1RngOwnerReady(void){return fault!=16&&!linkThink;}
 static int G_Cod1RngDraw15(uint32_t*draw){
  assert(queued==1&&!draws);++draws;*draw=8192;return fault!=17;
 }
@@ -504,6 +506,12 @@ int main(void){
   blocked=(flag&32)!=0;
   assert(swing()&&posted==1&&queued==!blocked&&draws==!blocked&&!call.delivering);
   assert(t->nextthink==(blocked?0:17425)&&!!t->think==!blocked&&!a->retire);
+  reset(0);t->spawnflags=flag;
+  linkThink=1;
+  assert(swing()&&posted==1&&queued==!blocked&&!draws&&!t->nextthink&&!t->think&&!a->retire);
+  reset(0);t->spawnflags=flag;t->wait=-1;
+  assert(swing()&&posted==1&&queued==!blocked&&!draws&&!t->nextthink&&!t->think&&!a->retire);
+  linkThink=0;
   reset(0);t->spawnflags=flag;
   a->actor=0;a->selected=1;
   segment.now=level.time;segment.shot=actor;segment.source=player;segment.damage=40;

@@ -40,7 +40,8 @@ static struct {int integer;} g_debugMove;
 static unsigned gen[MAX_GENTITIES];
 static int session,*gscTestSession=&session;
 static uint64_t gscTestId=81;
-static int linked,active,map,match,count,fail,changes,steps,randomReady,draws,actorMode,claim;
+static int linked,active,map,match,count,fail,changes,steps,randomReady,draws,actorMode,claim,linkThink;
+static int G_Cod1TriggerLinkEnabled(const GscEntityRef*q){return q->slot==4&&linkThink;}
 static int emitted[20],receiver[20],source[20],contacts,dead;
 static uint32_t randomValue;
 static void G_Printf(const char*fmt,...){(void)fmt;}
@@ -125,6 +126,13 @@ int main(void){
  assert(draws==1&&e->nextthink==10600);
  level.time=10600;run_due(e);assert(!e->nextthink);
  randomValue=0;assert(GscVehicleTouches(&l));verify(6);assert(e->nextthink==10975&&draws==2);
+ for(i=0;i<3;i++){
+  e=reset();linkThink=1;randomReady=0;e->wait=(float)(i-1);
+  assert(GscVehicleTouches(&l));verify(0);
+  assert(GscVehicleTouches(&l));verify(3);
+  assert(e->activator==g_entities+2&&!draws&&!e->think&&!e->nextthink);
+  linkThink=0;
+ }
  for(i=16;i<32;i++){
   e=reset();e->spawnflags=i;if(!(i&8))e->touch=player;
   e->wait=(i%2)?-1.0f:0.0f;assert(GscVehicleTouches(&l));verify(0);

@@ -20,9 +20,12 @@ typedef struct {uint64_t epoch;unsigned slot,generation;} GscEntityRef;
 enum {MAX_CLIENTS=1,MAX_GENTITIES=8,TR_INTERPOLATE=1,COD1_DOBJ_OK=1};
 typedef float vec3_t[3];
 typedef struct {int trType;} trajectory_t;
+typedef struct {float currentOrigin[3],currentAngles[3];} entityShared_t;
+#define G_Cod1PathTriggerRelink(...) 0
+#include <limits.h>
 typedef struct {
     struct {int number;float origin[3],angles[3];trajectory_t pos,apos;} s;
-    struct {float currentOrigin[3],currentAngles[3];} r;
+    entityShared_t r;
     int tagName,tagParent,teamchain,teammaster;
 } gentity_t;
 typedef struct { int tag; } C1LinkTag;

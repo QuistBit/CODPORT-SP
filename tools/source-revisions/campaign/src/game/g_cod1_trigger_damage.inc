@@ -269,6 +269,7 @@ static int Cod1NativeDamageActivate(const cod1DamageSegment_t *segment,const Gsc
     gentity_t *entity=g_entities+trigger->slot;
     cod1NativeDamageTrigger_t *native=nativeDamageTriggers+trigger->slot;
     qboolean retire;
+    int linked=G_Cod1TriggerLinkEnabled(trigger);
     int64_t due=(int64_t)segment->now+100;
 
     /* GAME 43DD0 applies bits 1/2 to bullet classes 1/2, bit 4 to
@@ -281,7 +282,7 @@ static int Cod1NativeDamageActivate(const cod1DamageSegment_t *segment,const Gsc
             entity->health=32000;
         return 1;
     }
-    if ((entity->wait>0 && (segment->world ? !segment->world->draw : !G_Cod1RngOwnerReady())) ||
+    if ((!linked && entity->wait>0 && (segment->world ? !segment->world->draw : !G_Cod1RngOwnerReady())) ||
         !(segment->world ? G_Cod1MapWorldTriggerOffer(segment->world,trigger) :
           offer ? offer(trigger,&segment->source) : G_Cod1NativeTriggerQueueOffer(trigger,&segment->source)) ||
         (offer&&!segment->bulletMask ? (segment->now!=level.time || !G_Cod1EntitySameAllocation(&segment->source)) :
@@ -290,6 +291,10 @@ static int Cod1NativeDamageActivate(const cod1DamageSegment_t *segment,const Gsc
     if (offer ? (!Cod1DamageTriggerSame(trigger) || !native->actor) :
                 !Cod1NativeSegmentTrigger(segment,trigger))
         return 1;
+    /* 43EC1 and 43F20: the separate link clock is never a damage
+     * cooldown and is not replaced after the queue callback. */
+    if(linked!=G_Cod1TriggerLinkEnabled(trigger))return 0;
+    if(linked){entity->health=32000;return 1;}
     retire=entity->wait<=0;
     if (!retire) {
         uint32_t draw;

@@ -65,6 +65,9 @@ static struct {GscTreeModel tree;struct {int recordLive;} playback;} scriptModel
 #define EntityLinkActorAux(q,s) NULL
 #define ScriptItemBody(q) 0
 #define EntityLinkBrushCurrent(q,e) 0
+#define EntityControlInlineModel(e) 0
+#define G_Cod1PathTriggerRole(q) 0
+void multi_wait(gentity_t *e){e->nextthink=0;}
 #define EntityLinkDetachRecord(q,l) 1
 static int cod1ActorByEntity[MAX_GENTITIES];
 typedef struct {int record,link;uint64_t revision;} cod1ActorScriptedAux_t;
