@@ -55,10 +55,13 @@ static int record(void *user,const GscEntityRef *target,const float xyz[3],char 
 static int map_current(uint64_t id) {return id==91||id==actor.epoch;}
 static int current(void *user) {return ((Trial*)user)->vm!=NULL;}
 static int command(void*,const GscDamageRequest*,GscDamageGate,uintptr_t);
+static int shot_request(void*,const GscShotRequest*,GscShotGate,uintptr_t,char*,size_t);
+static int shots;
 static void start(Trial*t,int stack,int composed,const char*main,const char*listener,const char*helper){
     GscEntityHost entities={t,lookup,record,alive};
     GscEntityAccessHost access={0};
     GscDamageHost driver={t,command};
+    GscShotHost shot={t,shot_request};
     GscEntityControlHost controls={0};
     GscMapExecutionCertificate map={44,map_current};
     memset(t,0,sizeof(*t));
@@ -69,6 +72,7 @@ static void start(Trial*t,int stack,int composed,const char*main,const char*list
     check(t,gsc_program_select_damage(g)&&gsc_program_select_endon(g)&&gsc_program_select_waittillmatch(g)&&
           gsc_program_select_owned_wait_delivery(g)&&gsc_program_select_r237_frame_buckets(g)&&
           gsc_program_select_r243_thread_start(g)&&gsc_program_select_r243_same_bucket_wait(g),"program options");
+    if(shots)check(t,gsc_program_select_magicbullet(g)&&!gsc_program_select_magicbullet(g),"shot selector");
     check(t,gsc_module_compile(g,"maps/caller",main,t->why,sizeof(t->why)),"caller");
     check(t,gsc_module_compile(g,"shared/listener",listener,t->why,sizeof(t->why)),"listener");
     check(t,gsc_module_compile(g,"shared/helper",helper,t->why,sizeof(t->why)),"helper");
@@ -82,6 +86,7 @@ static void start(Trial*t,int stack,int composed,const char*main,const char*list
     check(t,gsc_runtime_select_damage(r,&driver)&&gsc_runtime_select_endon(r)&&gsc_runtime_select_waittillmatch(r)&&
           gsc_runtime_select_owned_wait_delivery(r)&&gsc_runtime_select_r237_frame_buckets(r)&&
           gsc_runtime_select_r243_thread_start(r)&&gsc_runtime_select_r243_same_bucket_wait(r),"runtime options");
+    if(shots)check(t,gsc_runtime_select_magicbullet(r,&shot)&&!gsc_runtime_select_magicbullet(r,&shot),"shot host");
     if(stack)check(t,gsc_runtime_select_stack_vm(r,t->why,sizeof(t->why)),"stack");
     if(composed){
         GscResourceBootstrapEntry entry={"shared/record","preload",map};
@@ -209,6 +214,7 @@ typedef struct GscSession {
     struct {char error[2];int state;uint64_t session_id;int logical_ms;
             int64_t last_host_ms,origin_host_ms;}view;
     GscDamageHost damage;
+    GscShotHost magicbullet;
     GscMapExecutionCertificate root_map;
     GscRuntime *runtime;
 } GscSession;
@@ -249,7 +255,7 @@ static int GscTestWorldCurrent(const void*ctx,GscWorldEvent e){
 }
 /* Minimal storage and allocation lookups for the live script command. */
 static int session_animation_namespace_private(const GscSession*s,const void*p,size_t n){
-    return s!=&session||!p||n!=sizeof(GscDamageRequest);
+    return s!=&session||!p||!(n==sizeof(GscDamageRequest)||n==sizeof(GscShotRequest)||n==192);
 }
 /* session command */
 enum {GT_SINGLE_PLAYER=2,COD1_DAMAGE_SOURCE_WORLD=3};
@@ -485,10 +491,114 @@ static void world_trigger(int stack){
     bucket(&t,100);expect(&t,1,5);expect(&t,2,6);finish(&t,3);
     printf("PASS mode=%d damage and trigger share WORLD, cancellation and 7 refusals\n",stack);
 }
+/* Observe both real bridges without simulating a trace. The GAME fixture
+ * drives the accepted sequence and attacks the lifetime of each borrow. */
+static GscShotGate previous_gate;
+static uintptr_t previous_token;
+static int shot_mode,shot_count,shot_checks;
+static int shot_current(void*ctx){
+    assert(ctx==&session);
+    return ++shot_checks!=3||shot_mode!=1;
+}
+static int shot_host(void*user,const GscShotRequest*q,GscShotGate gate,uintptr_t token,char*error,size_t n){
+    GscEntityRef empty={0},alias=actor;
+    assert(user==&session&&q->runtime==runtimeId&&q->session==17&&q->now_ms==1000&&q->epoch==44);
+    assert(!strcmp(q->weapon,"bar")&&session.busy&&n>=100&&error);
+    ++shot_count;
+    if(previous_gate)assert(!previous_gate(previous_token,q,SH_CHECK,empty,0,shot_current,user));
+    previous_gate=gate;previous_token=token;
+    if(!gate(token,q,SH_CHECK,empty,0,shot_current,user))return 0;
+    if(shot_mode==2)return 1;
+    if(shot_mode==3)session.view.logical_ms++;
+    if(shot_mode==4)session.view.last_host_ms++;
+    if(shot_mode==5)session.view.session_id++;
+    if(shot_mode==6)session.root_map.receipt++;
+    if(shot_mode==7)session.abort_requested=1;
+    if(shot_mode==8)alias.generation++;
+    if(shot_mode==9)alias.epoch++;
+    if(shot_mode==10)return gate(token,q,SH_DEATH,actor,0,shot_current,user);
+    if(shot_mode==11)return gate(token,q,SH_DAMAGE,actor,0,shot_current,user);
+    if(shot_mode==12)return gate(token,q,SH_TRIGGER,actor,8,shot_current,user);
+    if(shot_mode==13){GscShotRequest copy=*q;return gate(token,&copy,SH_CHECK,empty,0,shot_current,user);}
+    if(shot_mode==14){((GscShotRequest*)q)->start[1]++;return gate(token,q,SH_CHECK,empty,0,shot_current,user);}
+    if(shot_mode==15){assert(!q->valid_vectors);return gate(token,q,SH_DISCHARGE,empty,0,shot_current,user);}
+    assert(q->valid_vectors&&q->start[0]==2&&q->start[1]==3&&q->start[2]==4&&
+           q->destination[0]==5&&q->destination[1]==6&&q->destination[2]==7);
+    if(shot_mode==-1)return gate(token,q,SH_NO_SHOT,empty,0,shot_current,user);
+    if(!gate(token,q,SH_DAMAGE,alias,33,shot_current,user))return 0;
+    if(shot_mode==16)return gate(token,q,SH_NO_SHOT,empty,0,shot_current,user);
+    if(shot_mode==17)return gate(token,q,SH_DEATH,source,0,shot_current,user);
+    if(!gate(token,q,SH_DEATH,actor,0,shot_current,user)||
+       !gate(token,q,SH_TRIGGER,source,0,shot_current,user)||
+       !gate(token,q,SH_DISCHARGE,empty,0,shot_current,user))return 0;
+    if(shot_mode==18)gate(token,q,SH_CHECK,empty,0,shot_current,user);
+    return 1;
+}
+static int shot_request(void*user,const GscShotRequest*q,GscShotGate gate,uintptr_t token,char*error,size_t n){
+    assert(user&&session.runtime==((Trial*)user)->vm&&q->now_ms==100&&!q->session&&q->epoch==44);
+    return magicbullet_session_dispatch(&session,q,gate,token,error,n);
+}
+static void shot_script(int stack,int mode){
+    Trial t;
+    shot_mode=mode;shot_checks=shot_count=0;shots=1;
+    start(&t,stack,0,mode?
+        "main(){wait 0.05;shared\\helper::fire();shared\\record::emit(4);}":
+        "main(){a=getent(\"actor\",\"targetname\");s=getent(\"source\",\"targetname\");"
+        "level thread shared\\listener::wound(a);level thread shared\\listener::end(a);"
+        "level thread shared\\listener::brush(s);a endon(\"death\");wait 0.05;"
+        "shared\\helper::fire();shared\\record::emit(4);}",
+        "wound(a){a waittill(\"damage\",n,w);if(isdefined(w))shared\\record::emit(n);}"
+        "end(a){a waittill(\"death\",w);if(isdefined(w))shared\\record::emit(5);}"
+        "brush(s){s waittill(\"trigger\",w);if(isdefined(w))shared\\record::emit(6);}",
+        mode==15?"fire(){magicbullet(\"bar\",(2,3,4),9);}":
+        "fire(){magicbullet(\"bar\",(2,3,4),(5,6,7));}");
+    setup_actor(&t);session.magicbullet=(GscShotHost){&session,shot_host};
+    bucket(&t,50);assert(!shot_count&&!t.count);
+    session.busy=1;
+    if(mode>0){
+        uint64_t gen;
+        int ok=gsc_r237_frame_begin(t.vm,100,&gen)&&gsc_r237_run_current_bucket(t.vm,gen)&&
+               gsc_r237_advance_exclusive(t.vm,gen);
+        check(&t,!ok&&gsc_runtime_error(t.vm)[0]&&!t.count&&shot_count==1,"refused shot");
+        gsc_runtime_free(t.vm);gsc_program_free(t.program);
+    }else{
+        bucket(&t,100);
+        assert(shot_count==1&&session.busy);
+        expect(&t,0,4);
+        if(!mode){
+            /* The three events were posted in ray order. Ready tasks
+             * run newest first, after the issuing statement returns. */
+            expect(&t,1,6);expect(&t,2,5);expect(&t,3,33);
+            finish(&t,4);
+        }else finish(&t,1);
+    }
+    assert(!shot_session_call&&!previous_gate(previous_token,NULL,SH_CHECK,actor,0,shot_current,&session));
+    shots=0;session.busy=0;
+}
+static void shot_names(int stack){
+    Trial t;shots=1;
+    start(&t,stack,0,
+       "main(){magicbullet(1);shared\\helper::magicbullet();}magicbullet(n){shared\\record::emit(n);}",
+       "unused(){}","magicbullet(){shared\\record::emit(2);}");
+    expect(&t,0,1);expect(&t,1,2);finish(&t,2);shots=0;
+    const char*bad[]={"main(){magicbullet(\"bar\",(1,2,3),(4,5,6));}","main(){magicbullet(1);}",
+       "main(){a=magicbullet(\"bar\",(1,2,3),(4,5,6));}","main(){missing::magicbullet(1,2,3);}"};
+    for(int i=0;i<4;i++){
+        GscProgram*g=gsc_program_create_with_structs();char why[512]={0};
+        assert(g&&!gsc_program_select_magicbullet(g)&&gsc_program_select_damage(g));
+        if(i)assert(gsc_program_select_magicbullet(g));
+        assert(gsc_module_compile(g,"maps/caller",bad[i],why,sizeof(why)));
+        assert(!gsc_program_link_with_structs(g,"maps/caller",why,sizeof(why))&&why[0]);
+        gsc_program_free(g);
+    }
+}
 int main(void){
     for(int stack=0;stack<2;stack++){
         lifecycle(stack);
         world_trigger(stack);
+        shot_names(stack);
+        for(int mode=-1;mode<=18;mode++)shot_script(stack,mode);
+        printf("PASS mode=%d magicbullet statement, local and qualified precedence, trigger, death, 22 refusals\n",stack);
         fanout(stack,4);fanout(stack,31);fanout(stack,137);
         printf("PASS mode=%d fanout 4/31/137, reuse, cancellation, missing actual, function value, nested notify\n",stack);
         for(int p=0;p<=2;p++)for(int allow=0;allow<=1;allow++)for(int h=0;h<2;h++)

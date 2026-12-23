@@ -95,6 +95,7 @@ struct GscSession {
     GscEntityLinkHost entity_links;int entity_links_enabled;
     GscHintHost hints;
     GscDamageHost damage;
+    GscShotHost magicbullet;
     GscDeleteTransactionHost delete_transactions;int delete_transactions_enabled;
     GscLoopFxHost loop_fx;int loop_fx_enabled;
     GscSpatialNativeHost spatial_natives;int spatial_natives_enabled;
@@ -2652,6 +2653,10 @@ int gsc_session_prepare_runtime(GscSession *s,uint64_t id,char *err,size_t cap){
     if(s->damage.invoke){
         GscDamageHost damage={s,damage_session_dispatch};
         if(!gsc_runtime_select_damage(s->runtime,&damage))return session_failed(s,"damage runtime selection failed",err,cap);
+    }
+    if(s->magicbullet.invoke){
+        GscShotHost host={s,magicbullet_session_dispatch};
+        if(!gsc_runtime_select_magicbullet(s->runtime,&host))return session_failed(s,"magicbullet runtime selection failed",err,cap);
     }
     if(s->hints.invoke){
         GscHintHost hint={s,session_hint_dispatch};

@@ -137,6 +137,7 @@ static int session_load_modules_with_storage(GscSession *s,char (*storage)[GSC_S
         session_message(error,cap,"R198 entity operations program selection failed");return 0;
     }
     if(s->damage.invoke&&!gsc_program_select_damage(s->program)){session_message(error,cap,"damage program selection failed");return 0;}
+    if(s->magicbullet.invoke&&!gsc_program_select_magicbullet(s->program)){session_message(error,cap,"magicbullet program selection failed");return 0;}
     if(s->hints.invoke&&!gsc_program_select_hints(s->program)){session_message(error,cap,"hint program selection failed");return 0;}
     if(s->entity_links_enabled&&!gsc_program_select_entity_links(s->program)){session_message(error,cap,"entity links program selection failed");return 0;}
     if(s->delete_transactions_enabled&&!gsc_program_select_delete_transactions(s->program)) {
