@@ -56,6 +56,10 @@ static int G_Cod1EntityCapture(const gentity_t*e,GscEntityRef*out){
 static int G_Cod1PathTriggerMultipleCurrent(const GscEntityRef*b){
  return linked&&b->epoch==91&&b->slot==4&&b->generation==gen[4]&&g_entities[4].inuse;
 }
+static int damageOwner;
+int G_Cod1PathTriggerRole(const GscEntityRef*q){
+ return damageOwner&&q->slot==4&&gen[4]==q->generation&&g_entities[4].r.contents==0x40000000?5:0;
+}
 static int GscVehicleMethodCurrent(GscVehicleMethodLease*l){
  return active&&l->q.owner.slot==2&&l->q.owner.generation==gen[2]&&l->q.owner.epoch==91;
 }
@@ -77,6 +81,7 @@ static int trap_EntityContact(vec3_t lo,vec3_t hi,const gentity_t*brush){
 }
 static int issue(const GscEntityRef*recv,const GscEntityRef*src,int type){
  assert(steps<20);receiver[steps]=recv->slot;source[steps]=src->slot;emitted[steps++]=type;
+ if(changes==8&&steps==1)damageOwner=0;
  if(changes==4&&steps==1)gen[4]++;
  if(changes==5&&steps==2)gen[2]++;
  if(changes==6&&steps==3)g_entities[4].random=1;
@@ -153,6 +158,20 @@ int main(void){
  e=reset();map=0;assert(!GscVehicleTouches(&l)&&!steps);
  e=reset();e->r.contents=0;assert(!GscVehicleTouches(&l)&&!steps);
  e=reset();e->classname="trigger_damage";assert(!GscVehicleTouches(&l)&&!steps);
+ for(i=0;i<512;i++){
+  e=reset();e->classname="trigger_damage";e->spawnflags=i;e->r.contents=0x40000000;damageOwner=1;
+  e->think=multi_wait;e->nextthink=12100;randomReady=0;
+  assert(GscVehicleTouches(&l)&&steps==2&&contacts==1);
+  assert(receiver[0]==4&&source[0]==2&&receiver[1]==2&&source[1]==4&&emitted[0]==1&&emitted[1]==1);
+  assert(e->think==multi_wait&&e->nextthink==12100&&!e->activator&&!draws);
+ }
+ for(i=0;i<5;i++){
+  e=reset();e->classname="trigger_damage";e->spawnflags=56;e->r.contents=0x40000000;
+  damageOwner=i!=0;changes=i==1?2:i==2?4:i==3?5:i==4?8:0;
+  assert(!GscVehicleTouches(&l)&&steps==(i<=1?0:i==3?2:1)&&!draws&&!e->activator);
+ }
+ damageOwner=0;
+ puts("PASS 512 damage masks issue two touches only, 5 ownership changes refused");
  e=reset();e->spawnflags=8;assert(!GscVehicleTouches(&l)&&!steps);
  e=reset();e->think=G_FreeEntity;e->nextthink=123;assert(!GscVehicleTouches(&l)&&!steps);
  e=reset();e->nextthink=123;assert(!GscVehicleTouches(&l)&&!steps);
