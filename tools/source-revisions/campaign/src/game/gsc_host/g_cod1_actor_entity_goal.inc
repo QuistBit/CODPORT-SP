@@ -7,6 +7,18 @@ typedef struct {
     int now;
 } C1FollowGoalPlan;
 
+/* A refresh may still own both the formation point (+4c) and an
+ * independent physical reservation (+40). Only the live combat owner
+ * may refresh in that case. A new script assignment still needs release. */
+static int ActorFollowClaimCurrent(const cod1ActorRecord_t *a,const cod1SentientRecord_t *s,
+                                   const cod1SentientRecord_t *leader){
+    return a&&s->rawGoal.node004c&&s->defaults.team==2&&leader!=s&&leader->defaults.team==2&&
+        a->combat.active&&a->combat.receipt==s->chainGraph&&s->claimGraph==s->chainGraph&&
+        ActorCoverBinding(a)&&cod1Sentients+a->sentientIndex==s&&
+        s->enemy.epoch&&ActorRefEqual(&s->enemy,&a->combat.enemy)&&
+        !ActorRefEqual(&s->enemy,&leader->owner);
+}
+
 /* The friendly chain anchor belongs to the target, the chosen destination
  * to this observer. Consecutive followers reuse the target refresh at +48,
  * yet must each exclude the destinations published by earlier followers. */
@@ -16,7 +28,8 @@ static int ActorChooseFollowGoal(const cod1ActorRecord_t *actor,const cod1Sentie
     unsigned i;
     if(!target->chainGraph||!target->node0044||
        (self->chainGraph&&self->chainGraph!=target->chainGraph)||
-       self->rawGoal.node0040||(self->rawGoal.node004c&&
+       (self->rawGoal.node0040&&!ActorFollowClaimCurrent(actor,self,target))||
+       (self->rawGoal.node004c&&
        (!ActorRefEqual(&self->rawGoal.entityGoal,&target->owner)||self->chainGraph!=target->chainGraph))||
        target->anchorTime>level.time||self->followTime>level.time){
         EntityError(error,capacity,"setgoalentity requires a current friendly chain");return 0;

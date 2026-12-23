@@ -188,6 +188,10 @@ typedef struct {
     struct {struct {uint32_t word[5];} row[6];} observations;
     Cod1ObservationTarget observationTargets[6];
     struct {int busy;} motion;
+    unsigned sentientIndex;
+    uint64_t serial;
+    struct {int claimedNode40Known,claimedNode40;} turretMount;
+    struct {int active;uint64_t receipt;GscEntityRef enemy;} combat;
     struct {int assigned;uint64_t assignment;float position[3];} goal;
     GscEntityRef owner;
     uint64_t goalGraphReceipt;
@@ -220,6 +224,7 @@ static int ActorGoalLease(const GscEntityRef *a,cod1ActorLease_t *l){
 }
 static void EntityError(char *s,size_t n,const char *msg){snprintf(s,n,"%s",msg);}
 static int current(void *p){assert(cod1ActorGoalBusy);return *(int*)p;}
+/* live cover binding */
 #include "gsc_host/g_cod1_actor_entity_goal.inc"
 /* combat order */
 
@@ -240,7 +245,7 @@ static void followers(void){
     for(i=0;i<6;i++){
         s[i].owner=(GscEntityRef){57,i,1};s[i].serial=22+i;
         s[i].kind=i?COD1_ACTOR_LEASE_ACTOR:COD1_ACTOR_LEASE_PLAYER;
-        a[i].owner=s[i].owner;
+        a[i].owner=s[i].owner;a[i].serial=s[i].serial;a[i].sentientIndex=i;
         s[i].defaults.team=2;s[i].defaults.goalradius=12;s[i].defaults.goalradiusSquared=144;
         s[i].rawGoal.position[0]=555;
         cod1SentientByEntity[i]=i+1;
@@ -302,6 +307,37 @@ static void followers(void){
         }
         s[1].rawGoal.node0040=0;s[1].claimGraph=0;
         puts("PASS allied formation with and without a cover claim, 26 stale or crossed orders");
+        a[1].combat.active=1;a[1].combat.receipt=9;a[1].combat.enemy=s[1].enemy;
+        a[1].turretMount.claimedNode40Known=a[1].turretMount.claimedNode40=1;
+        s[1].claimGraph=9;a[1].defaults.pathWords[0x380/4]=7;
+        for(i=0;i<256;i++){
+            unsigned point=3+(i&1);
+            s[1].rawGoal.node0040=point;
+            cover[point-1].owner=s[1].serial;
+            ++level.time;
+            assert(ActorRefreshFollowGoal(a+1,s+1,error,sizeof(error)));
+            assert(s[1].followTime==level.time&&s[0].anchorTime==level.time);
+            assert(s[1].rawGoal.node004c==4&&s[1].rawGoal.node0040==point&&s[1].claimGraph==9);
+            assert(a[1].goal.assignment==1&&a[1].goal.position[0]==30&&a[1].defaults.pathWords[0x380/4]==7);
+            assert(cover[point-1].owner==s[1].serial&&ActorMapCombatOrder(a+1,s+1));
+            cover[point-1].owner=0;
+        }
+#define BAD_REFRESH(x,v) do{unsigned char b[sizeof(x)];memcpy(b,&(x),sizeof(x));(x)=(v); \
+ memcpy(prev,s,sizeof(prev));assert(!ActorRefreshFollowGoal(a+1,s+1,error,sizeof(error))); \
+ assert(!memcmp(prev,s,sizeof(prev))&&a[1].defaults.pathWords[0x380/4]==7);memcpy(&(x),b,sizeof(x));}while(0)
+        BAD_REFRESH(a[1].combat.active,0);BAD_REFRESH(a[1].combat.receipt,10);
+        BAD_REFRESH(a[1].serial,0);BAD_REFRESH(a[1].sentientIndex,6);
+        BAD_REFRESH(a[1].turretMount.claimedNode40Known,0);BAD_REFRESH(a[1].turretMount.claimedNode40,0);
+        BAD_REFRESH(s[1].claimGraph,0);BAD_REFRESH(s[1].claimGraph,10);
+        BAD_REFRESH(s[1].enemy.generation,2);BAD_REFRESH(a[1].combat.enemy.generation,2);
+        BAD_REFRESH(s[0].defaults.team,3);BAD_REFRESH(s[1].defaults.team,3);
+        BAD_REFRESH(s[1].rawGoal.node004c,0);BAD_REFRESH(s[1].followSerial,0);
+        s[1].enemy=s[0].owner;BAD_REFRESH(a[1].combat.enemy,s[0].owner);s[1].enemy=s[5].owner;
+#undef BAD_REFRESH
+        assert(ActorRefreshFollowGoal(a+1,s+1,error,sizeof(error)));
+        s[1].rawGoal.node0040=0;s[1].claimGraph=0;a[1].turretMount.claimedNode40=0;
+        ++level.time;assert(ActorRefreshFollowGoal(a+1,s+1,error,sizeof(error)));
+        puts("PASS 256 simultaneous formation and cover refreshes, 15 refusals, claim release");
         old=s[0].anchorTime;
         ++s[0].serial;level.time++;
         assert(!ActorFollowTarget(s+1)&&!ActorRefreshFollowGoal(a+1,s+1,error,sizeof(error)));
@@ -335,7 +371,11 @@ def main():
         combat=(ROOT/'tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_map_combat.inc').read_text('utf-8')
         start=combat.index('static int ActorMapCombatOrder(')
         order=combat[start:combat.index('\n}',start)+2]
-        (out/'follow.c').write_text(FIXTURE.replace('/* combat order */',order),encoding='utf-8')
+        registry=(ROOT/'tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_registry.inc').read_text('utf-8')
+        start=registry.index('static int ActorCoverBinding(')
+        binding=registry[start:registry.index('\n}',start)+2]
+        code=FIXTURE.replace('/* combat order */',order).replace('/* live cover binding */',binding)
+        (out/'follow.c').write_text(code,encoding='utf-8')
         subprocess.run(['cl','/nologo','/std:c11','/MT','/W3','/fp:precise','/I',ROOT/'tools/source-revisions/campaign/src/game','/I',SRC/'gsc_host','/I',SRC,
                         *flags,'follow.c','/link','/incremental:no'],cwd=out,check=True)
         subprocess.run([out/'follow.exe'],cwd=out,check=True)
