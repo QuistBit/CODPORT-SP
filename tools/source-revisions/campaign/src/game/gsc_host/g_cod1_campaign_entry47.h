@@ -4,12 +4,17 @@
 #include "g_cod1_campaign_features47.h"
 /* The descriptor associates the exact BSP identity, original VFS root and
  * the existing provider configuration selected at fresh map admission. */
-typedef enum { C1CP47_NONE, C1CP47_TRAINING, C1CP47_US_INTRO, C1CP47_PATHFINDER } c1cp47Entry;
+typedef enum {
+ C1CP47_NONE,
+#define C1CP47_ID(id,name,startup) C1CP47_##id,
+ C1CP47_CAMPAIGN_ENTRIES(C1CP47_ID)
+#undef C1CP47_ID
+} c1cp47Entry;
 typedef struct {c1cp47Entry id;const char *map,*root;c1cp47Profile profile;} c1cp47Route;
 static const c1cp47Route c1cp47Routes[]={
- {C1CP47_TRAINING,"training","maps/training.gsc",C1CP47_PROFILE_TRAINING},
- {C1CP47_US_INTRO,"us_intro","maps/us_intro.gsc",C1CP47_PROFILE_US_INTRO},
- {C1CP47_PATHFINDER,"pathfinder","maps/pathfinder.gsc",C1CP47_PROFILE_PATHFINDER}
+#define C1CP47_ROUTE(id,name,startup) {C1CP47_##id,#name,"maps/" #name ".gsc",C1CP47_PROFILE_##id},
+ C1CP47_CAMPAIGN_ENTRIES(C1CP47_ROUTE)
+#undef C1CP47_ROUTE
 };
 static const c1cp47Route *C1CP47_FindMap(const char *map){
  unsigned i;if(!map)return NULL;
@@ -17,15 +22,13 @@ static const c1cp47Route *C1CP47_FindMap(const char *map){
  return NULL;
 }
 static inline const c1cp47Route *C1CP47_FindProfile(c1cp47Profile profile){
- unsigned i;
- if(profile==C1CP47_PROFILE_NONE)return NULL;
- for(i=0;i<sizeof(c1cp47Routes)/sizeof(c1cp47Routes[0]);i++)if(profile==c1cp47Routes[i].profile)return c1cp47Routes+i;
- return NULL;
+ /* This lookup is also on the active feature path every frame. */
+ if((unsigned)profile-1u>=sizeof(c1cp47Routes)/sizeof(c1cp47Routes[0]))return NULL;
+ return c1cp47Routes+((unsigned)profile-1u);
 }
 static int C1CP47_IsRoot(c1cp47Entry id,const char *path){
- unsigned i;if(!path)return 0;
- for(i=0;i<sizeof(c1cp47Routes)/sizeof(c1cp47Routes[0]);i++)if(c1cp47Routes[i].id==id)return !strcmp(path,c1cp47Routes[i].root);
- return 0;
+ const c1cp47Route *route=C1CP47_FindProfile((c1cp47Profile)id);
+ return path&&route&&route->id==id&&!strcmp(path,route->root);
 }
 /* Exactly the previous explicit-mode transition predicates. The caller still
  * owns fresh SP, Session, save and mode admission. No fallback on bad input. */

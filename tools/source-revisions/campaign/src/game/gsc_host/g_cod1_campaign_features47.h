@@ -34,9 +34,58 @@ typedef enum {
 #undef C1CP47_ENUM
  C1CP47_F_COUNT
 } c1cp47Feature;
-typedef enum { C1CP47_PROFILE_NONE, C1CP47_PROFILE_TRAINING, C1CP47_PROFILE_US_INTRO,
- C1CP47_PROFILE_PATHFINDER, C1CP47_PROFILE_COUNT } c1cp47Profile;
-typedef struct {const char *name;int values[C1CP47_PROFILE_COUNT-1];} c1cp47FeatureSpec;
+/* Map identity and startup requirements are separate. The three
+ * feature columns describe the course, briefing-only BSPs and worlds
+ * with Actor/path construction. They never prescribe a next map. */
+#define C1CP47_CAMPAIGN_ENTRIES(X) \
+ X(TRAINING,training,COURSE) \
+ X(US_INTRO,us_intro,BRIEFING) \
+ X(PATHFINDER,pathfinder,WORLD) \
+ X(AIRFIELD,airfield,WORLD) \
+ X(ALLIED_START,allied_start,BRIEFING) \
+ X(BERLIN,berlin,WORLD) \
+ X(BRECOURT,brecourt,WORLD) \
+ X(BURNVILLE,burnville,WORLD) \
+ X(CARRIDE,carride,WORLD) \
+ X(CHATEAU,chateau,WORLD) \
+ X(CREDITS,credits,WORLD) \
+ X(DAM,dam,WORLD) \
+ X(DAWNVILLE,dawnville,WORLD) \
+ X(FACTORY,factory,WORLD) \
+ X(HURTGEN,hurtgen,WORLD) \
+ X(PAVLOV,pavlov,WORLD) \
+ X(PEGASUSDAY,pegasusday,WORLD) \
+ X(PEGASUSNIGHT,pegasusnight,WORLD) \
+ X(POWCAMP,powcamp,WORLD) \
+ X(RAILYARD,railyard,WORLD) \
+ X(REDSQUARE,redsquare,WORLD) \
+ X(ROCKET,rocket,WORLD) \
+ X(RU_STALINGRAD,ru_stalingrad,BRIEFING) \
+ X(SEWER,sewer,WORLD) \
+ X(SHIP,ship,WORLD) \
+ X(STALINGRAD,stalingrad,WORLD) \
+ X(TANKDRIVECOUNTRY,tankdrivecountry,WORLD) \
+ X(TANKDRIVETOWN,tankdrivetown,WORLD) \
+ X(TRAINSTATION,trainstation,WORLD) \
+ X(TRUCKRIDE,truckride,WORLD) \
+ X(UK_6AB,uk_6ab,BRIEFING) \
+ X(UK_SAS,uk_sas,BRIEFING) \
+ X(US_MID,us_mid,BRIEFING)
+typedef enum {
+ C1CP47_PROFILE_NONE,
+#define C1CP47_PROFILE(id,name,startup) C1CP47_PROFILE_##id,
+ C1CP47_CAMPAIGN_ENTRIES(C1CP47_PROFILE)
+#undef C1CP47_PROFILE
+ C1CP47_PROFILE_COUNT
+} c1cp47Profile;
+enum { C1CP47_COURSE, C1CP47_BRIEFING, C1CP47_WORLD, C1CP47_STARTUPS };
+static const unsigned char c1cp47Startups[C1CP47_PROFILE_COUNT]={
+ C1CP47_STARTUPS,
+#define C1CP47_STARTUP(id,name,startup) C1CP47_##startup,
+ C1CP47_CAMPAIGN_ENTRIES(C1CP47_STARTUP)
+#undef C1CP47_STARTUP
+};
+typedef struct {const char *name;int values[C1CP47_STARTUPS];} c1cp47FeatureSpec;
 static const c1cp47FeatureSpec c1cp47Features[C1CP47_F_COUNT]={
 #define C1CP47_ROW(id,name,training,intro,pathfinder) {#name,{training,intro,pathfinder}},
  C1CP47_FEATURES(C1CP47_ROW)
@@ -55,7 +104,7 @@ static inline int C1CP47_ReadLegacy(c1cp47Feature feature,int(*read)(const char*
 static inline int C1CP47_ExpectedFeature(c1cp47Profile profile,c1cp47Feature feature,int *out){
  if(!out||(unsigned)feature>=C1CP47_F_COUNT||profile<=C1CP47_PROFILE_NONE||
     profile>=C1CP47_PROFILE_COUNT)return 0;
- *out=c1cp47Features[feature].values[profile-1];
+ *out=c1cp47Features[feature].values[c1cp47Startups[profile]];
  return 1;
 }
 #endif
