@@ -86,6 +86,11 @@ static int ActorThreatUpdate(const cod1ActorLease_t*l,unsigned team,unsigned opp
  if(change&&best.target.serial){
   next=cod1Sentients+best.target.sentientIndex;
   if(next->nativeAttackers3c>=COD1_SENTIENT_CAPACITY)return 0;
+  /* The active route mirrors the Sentient's one current enemy. A
+   * replacement may only advance the same live binding. Keep the
+   * physical claim, route, last attempt and aim clocks intact. */
+  if(a->combat.active&&(!a->alive||!a->combat.receipt||a->combat.receipt!=a->goalGraphReceipt||
+      !ActorRefEqual(&a->combat.enemy,&prior.entity)))return 0;
  }
  if(change&&team==2&&!ActorThreatTimerReady(&a->scriptedController))return 0;
  /* No calls outside this provider or possible rejection after this point. */
@@ -98,6 +103,7 @@ static int ActorThreatUpdate(const cod1ActorLease_t*l,unsigned team,unsigned opp
   --old->nativeAttackers3c;
   if(next){
    ++next->nativeAttackers3c;
+   if(a->combat.active)a->combat.enemy=best.target.entity;
    s->nativeEnemyDeadline38=ActorThreatSigned((uint32_t)level.time+1000u);
   }else s->nativeEnemyDeadline38=0;
   s->enemy=best.target.entity;

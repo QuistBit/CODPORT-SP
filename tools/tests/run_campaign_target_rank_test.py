@@ -36,6 +36,9 @@ typedef struct {
  struct {struct {int pacifistwait;} allocation;} defaults;
  cod1ActorScriptedController_t scriptedController;
  cod1ActorScriptStrings_t scriptStrings;
+ int alive;
+ uint64_t goalGraphReceipt;
+ struct {int active,attempt,nextPath,coverRoot;uint64_t receipt;GscEntityRef enemy;} combat;
  GscEntityRef favoriteEnemy10f8;
  c1per14Memory_t observations;
  Cod1ObservationTarget observationTargets[C1PER14_SLOTS];
@@ -171,9 +174,51 @@ static void memory(void){
  }
  puts("PASS 4096 threat scores, direct and remembered sight, both time limits, node acquisition and refusal");
 }
+static void retarget(void){
+ int i,n;
+ for(n=0;n<2048;n++){
+  unsigned team=1+(n&1);
+  cod1ActorLease_t l,t,v;
+  C1MapPerception update=1;
+  cod1SentientRecord_t*s=cod1Sentients+7;
+  cod1ActorRecord_t*a=cod1Actors+7;
+  memset(cod1Sentients,0,sizeof(cod1Sentients));memset(cod1Actors,0,sizeof(cod1Actors));
+  memset(g_entities,0,sizeof(g_entities));level.time=11250+n*50;
+  for(i=0;i<36;i++)cod1Sentients[i].activation=-1;
+  for(i=0;i<32;i++)cod1Actors[i].activation=-1;
+  l=spawn(7,11,team);t=spawn(2,20,3-team);v=spawn(1,21,3-team);
+  see(&l,&t,1700+n%512);see(&l,&v,100+n%128);
+  s->enemy=t.entity;s->nativeEnemyDeadline38=level.time+150;
+  cod1Sentients[2].nativeAttackers3c=1+(n%6);
+  cod1Sentients[1].nativeAttackers3c=n%3;
+  a->nativeThreatCount7c8=5;a->favoriteEnemy10f8=v.entity;
+  a->combat.active=a->alive=1;a->combat.receipt=a->goalGraphReceipt=99+n;
+  a->combat.enemy=t.entity;a->combat.attempt=307;a->combat.nextPath=2000;a->combat.coverRoot=14;
+  for(i=0;i<5;i++){
+   switch(i){
+    case 0:a->combat.enemy.generation++;break;
+    case 1:a->combat.receipt++;break;
+    case 2:a->combat.receipt=a->goalGraphReceipt=0;break;
+    case 3:a->alive=0;break;
+    default:cod1Sentients[1].nativeAttackers3c=COD1_SENTIENT_CAPACITY;break;
+   }
+   remember();assert(!ActorThreatUpdate(&l,team,3-team,&update));same();
+   a->combat.enemy=t.entity;a->combat.receipt=a->goalGraphReceipt=99+n;
+   a->alive=1;cod1Sentients[1].nativeAttackers3c=n%3;
+  }
+  assert(ActorThreatUpdate(&l,team,3-team,&update));
+  assert(ActorRefEqual(&s->enemy,&v.entity)&&ActorRefEqual(&a->combat.enemy,&v.entity));
+  assert(!a->nativeThreatCount7c8&&a->combat.attempt==307&&a->combat.nextPath==2000&&a->combat.coverRoot==14);
+  assert(a->combat.receipt==99+n&&a->goalGraphReceipt==99+n);
+  assert(cod1Sentients[2].nativeAttackers3c==n%6&&cod1Sentients[1].nativeAttackers3c==n%3+1);
+  assert(s->nativeEnemyDeadline38==level.time+1000&&a->scriptedController.revision==team);
+  remember();assert(ActorThreatUpdate(&l,team,3-team,&update));same();
+ }
+ puts("PASS 2048 combat target changes, 10240 stale or invalid owners, counters and repeat scans");
+}
 int main(void){
  int n,i;
- memory();
+ memory();retarget();
  for(n=0;n<2048;n++){
   unsigned team=1+(n&1);
   cod1ActorLease_t l,t,v,f;

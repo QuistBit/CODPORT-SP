@@ -199,6 +199,9 @@ static int ActorMapThreatSelect(const C1MapPerception*p,const cod1ActorLease_t*l
   if(p->owner||cod1Sight||l!=&c->frame.clock.owner.lease||!ActorMapPathSightSame(c)||
      !ActorThreatUpdate(l,team,opponent,p))return 0;
   a=cod1Actors+l->actorIndex;t=cod1Sentients+l->sentientIndex;
+  if(c->actor.combat.active&&c->sentient.enemy.epoch&&t->enemy.epoch&&
+     !ActorRefEqual(&c->sentient.enemy,&t->enemy))
+   c->actor.combat.enemy=t->enemy;
   c->actor.nativeThreatCount7c8=a->nativeThreatCount7c8;
   c->actor.scriptedController.timer34=a->scriptedController.timer34;
   c->actor.scriptedController.revision=a->scriptedController.revision;
@@ -210,6 +213,8 @@ static int ActorMapThreatSelect(const C1MapPerception*p,const cod1ActorLease_t*l
  /* The observer and target Sentients are live and are
   * never restored from actor staging. The timer belongs to the actor. */
  if(!ActorThreatUpdate(l,team,opponent,p))return 0;
+ if(a->combat.active&&a->combat.enemy.epoch)
+  b->combat.enemy=s->combat.enemy=a->combat.enemy;
  b->nativeThreatCount7c8=s->nativeThreatCount7c8=a->nativeThreatCount7c8;
  b->scriptedController.timer34=s->scriptedController.timer34=a->scriptedController.timer34;
  b->scriptedController.revision=s->scriptedController.revision=a->scriptedController.revision;
