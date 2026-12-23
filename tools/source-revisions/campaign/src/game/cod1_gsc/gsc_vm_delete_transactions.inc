@@ -54,7 +54,10 @@ static int delete_transaction_external(DeleteTransactionLease *l,const void *p,s
 static int delete_transaction_death(void *context,char *error,size_t cap) {
     DeleteTransactionLease *l=context;GscRuntime *r=l?l->runtime:NULL;
     /* Deletion selects lifetime storage. A waiter can occupy any of its
-     * stable slots, including slots beyond the legacy embedded task array. */
+     * stable slots, including slots beyond the legacy embedded task array.
+     * A root map without a prior resource task can have serial zero. Store
+     * serial+1 so zero only denotes an unmatched slot. task_acquire reserves
+     * UINT64_MAX for exhaustion in this lifetime profile. */
     uint64_t local_waiters[GSC_LIFETIME_TASK_CAPACITY], *waiters=local_waiters;
     int n,matched,slots;
     if(!l||!r||!delete_transaction_external(l,error,cap))return 0;
@@ -72,7 +75,7 @@ static int delete_transaction_death(void *context,char *error,size_t cap) {
     for(n=0;n<slots;n++) {
         Task *t=task_at(r,n);
         if(payload_matches(t,&l->owner,"death")&&!endon_matches(r,t,&l->owner,"death")&&
-           waittillmatch_matches(t,NULL,0))waiters[n]=t->serial;
+           waittillmatch_matches(t,NULL,0))waiters[n]=t->serial+1;
     }
     matched=entity_notify_internal(r,&l->owner,"death");
     if(matched<0||r->error[0]){
@@ -84,7 +87,7 @@ static int delete_transaction_death(void *context,char *error,size_t cap) {
      * level observer may resume after free; owner-bound tasks still retire. */
     for(n=0;n<slots;n++) {
         Task *t=task_at(r,n);
-        if(waiters[n]&&waiters[n]==t->serial&&t->status==TASK_READY&&
+        if(waiters[n]&&waiters[n]-1==t->serial&&t->status==TASK_READY&&
            t->event_scope==EVENT_ENTITY&&entity_ref_equal(&t->event_owner,&l->owner)&&
            !strcmp(t->event,"death"))clear_wait_owner(t);
     }
