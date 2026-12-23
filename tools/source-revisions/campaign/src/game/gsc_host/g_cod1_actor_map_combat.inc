@@ -551,6 +551,7 @@ static int ActorMapCombatGoalPath(C1MapEngagement*c,const cod1ActorLease_t*enemy
 static void ActorMapCombatTimer(cod1ActorScriptedController_t*m,int now,int action){
  m->timer28=action;m->timer2c=now+50;m->timer34=now+550;
 }
+static int ActorMapRefreshEnemyHead(C1MapPoseCall*,const cod1ActorLease_t*);
 static int ActorMapReacquireFire(C1MapPoseCall*,const cod1ActorLease_t*,int*,char*,size_t);
 static int ActorMapReacquireMove(C1MapEngagement*,const cod1ActorLease_t*,int*);
 static int ActorMapReacquireNodes(C1MapEngagement*,const cod1ActorLease_t*,int*);
@@ -733,6 +734,7 @@ coverVisit:
   int fire=0;
   stage=8;
   if(!ActorMapSightFraction(a,&enemy,now,a->defaults.allocation.defaultsightlatency,&visible)||
+     (enemy.kind==COD1_ACTOR_LEASE_ACTOR&&!ActorMapRefreshEnemyHead(&operation->frame,&enemy))||
      (visible>0&&!ActorMapReacquireFire(&operation->frame,&enemy,&fire,error,cap)))goto fail;
   if(g_debugMove.integer>1)G_Printf("[combat reacquire] owner=%u tick=%d sight=%.6f fire=%d path=%d\n",
     l->entity.slot,now,visible,fire,C1PFShort(path,0x380));

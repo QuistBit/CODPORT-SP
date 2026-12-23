@@ -84,7 +84,7 @@ enum { COD1_ACTOR_LEASE_PLAYER=1, YAW=1 };
 typedef struct {float viewangles[3],leanf,height;} playerState_t;
 typedef struct {playerState_t ps;} Client;
 typedef struct {Client*client;struct {float currentOrigin[3];} r;} gentity_t;
-typedef struct {int tick;} C1MapEyeRead;
+typedef struct {int tick,partial;} C1MapEyeRead;
 typedef struct {cod1ActorLease_t lease;int valid,tick,direction;float origin[3],forward[3];} C1ActorEyeCache;
 static gentity_t g_entities[600];
 static C1ActorEyeCache cod1ActorEyes[4];
@@ -98,6 +98,39 @@ static int ActorMapEyeRead(const cod1ActorLease_t*t,int now,C1MapEyeRead*f,int v
 static const gentity_t*G_Cod1CompletedLocalPlayer(void){return g_entities;}
 static float BG_Cod1LeanEyeHeight(const playerState_t*p){return p->height;}
 static int C1TeleportFinite(const float*p){return isfinite(p[0])&&isfinite(p[1])&&isfinite(p[2]);}
+typedef Ref GscEntityRef;
+typedef struct {struct {struct {cod1ActorLease_t lease;} owner;} clock;} C1MapPoseCall;
+typedef struct {cod1ActorLease_t lease;C1MapEyeRead eye;} C1ALCall;
+static struct {int busy;} cod1ActorLookOperation;
+static int refreshFault,refreshReads;
+static int ActorMapPublishCurrent(C1MapPoseCall*p){
+ return validQuest&&!cod1ActorLookOperation.busy&&ActorLeaseValid(&p->clock.owner.lease);
+}
+static int ActorMapLookFrameCurrent(void*ctx){return ctx!=NULL;}
+static int ActorLookBeginScope(C1ALCall*c,const Ref*r,int now,const void*input,size_t n,
+ const void*copy,int(*current)(void*),void*ctx,void*cmd,int eye){
+ assert(!cmd&&eye==5&&current==ActorMapLookFrameCurrent&&current(ctx)&&!cod1ActorLookOperation.busy);
+ assert(now==level.time&&n==sizeof(*r)&&!memcmp(input,r,n)&&!memcmp(copy,r,n));
+ if(refreshFault==1)return 0;
+ c->eye.tick=now-(refreshFault==2?50:0);c->eye.partial=refreshFault==3;
+ c->lease=target;if(refreshFault==4)c->lease.serial++;
+ cod1ActorLookOperation.busy=1;return 1;
+}
+static int ActorLookTagMatrix(C1ALCall*c,const char*tag,float*out){
+ assert(cod1ActorLookOperation.busy&&!strcmp(tag,"BIP01 HEAD")&&c->eye.tick==level.time);
+ ++refreshReads;memset(out,0,64);out[0]=1;out[12]=-2169.85f;out[13]=6649.8f;out[14]=58.66f;
+ if(refreshFault==5)return 0;
+ if(refreshFault==6)out[12]=NAN;
+ if(refreshFault==7)out[0]=INFINITY;
+ if(refreshFault==8)validQuest=0;
+ if(refreshFault==9)alive=0;
+ if(refreshFault==10)cod1Sentients[0].enemy.slot++;
+ if(refreshFault==11)cod1ActorEyes[target.actorIndex].tick++;
+ return 1;
+}
+static int ActorEyeMatrixOrigin(const float*m,float*p){memcpy(p,m+12,12);return refreshFault!=12;}
+static int ActorEyeHeading(const float*m,float*p){memcpy(p,m,12);return refreshFault!=13;}
+static int ActorLookFence(void*c){return c&&refreshFault!=14;}
 /* production */
 static C1MapEngagement reset(unsigned team,unsigned index,uint32_t stamp){
  cod1ActorRecord_t*a=cod1Actors;
@@ -152,7 +185,39 @@ static void enemyEyes(void){
  g_entities[0].client=NULL;
  printf("PASS 256 current peer eyes and shot offsets, %d invalid peers, player and lean\n",count);
 }
+static void refreshEyes(void){
+ C1MapPoseCall frame={0};
+ C1ActorEyeCache*eye=cod1ActorEyes+1,old;
+ int count=0;
+ for(unsigned step=0;step<64;step++)for(int j=0;j<=20;j++){
+  float point[3];
+  reset(1,1,0);level.time+=(int)step*50;frame.clock.owner.lease=owner;
+  memset(eye,0,sizeof(*eye));eye->lease=target;eye->tick=level.time-50;eye->direction=eye->valid=1;
+  refreshFault=j;refreshReads=0;
+  if(j==15)eye->tick=level.time+50;
+  if(j==16)eye->lease.serial++;
+  if(j==17)cod1Sentients[0].enemyKnown=0;
+  if(j==18)cod1Sentients[0].enemy.generation++;
+  if(j==19)alive=0;
+  if(j==20)validQuest=0;
+  old=*eye;
+  if(j){
+   assert(!ActorMapRefreshEnemyHead(&frame,&target)&&!cod1ActorLookOperation.busy);
+   if(j==11)old.tick++;
+   assert(!memcmp(eye,&old,sizeof(old)));++count;continue;
+  }
+  assert(!ActorMapReacquireEye(&target,point));
+  assert(ActorMapRefreshEnemyHead(&frame,&target)&&!cod1ActorLookOperation.busy);
+  assert(ActorMapReacquireEye(&target,point)&&point[0]==-2169.85f&&point[1]==6649.8f&&point[2]==58.66f);
+  assert(ActorMapRefreshEnemyHead(&frame,&target)&&refreshReads==1);
+  assert(!cod1Sight&&!queries&&cod1Actors->nativeVisibilityQueriesF0==UINT32_MAX);
+  memset(eye,0,sizeof(*eye));
+  assert(ActorMapRefreshEnemyHead(&frame,&target)&&refreshReads==2);
+ }
+ printf("PASS refresh 64 stale and empty target caches, %d invalid frames and mutations\n",count);
+}
 int main(void){
+ refreshEyes();
  enemyEyes();
  int total=0,bad=0;
  int ages[]={-1,0,1,249,250,251,1999,2000,2001,250050};
@@ -214,7 +279,7 @@ def main():
     for source, name in [(binding, "ActorVisibilityBinding"), (combat, "ActorMapSightFraction"),
                          (sight, "ActorMapEnemySight"), (combat, "ActorMapCombatTarget"),
                          (spawn, "ActorSightPlayer"), (eyes, "ActorMapReacquireEye"),
-                         (eyes, "ActorMapReacquirePoint")]:
+                         (eyes, "ActorMapReacquirePoint"), (eyes, "ActorMapRefreshEnemyHead")]:
         start = source.index("static int " + name + "(")
         code.append(source[start:source.index("\n}", start) + 2])
     with tempfile.TemporaryDirectory() as work:

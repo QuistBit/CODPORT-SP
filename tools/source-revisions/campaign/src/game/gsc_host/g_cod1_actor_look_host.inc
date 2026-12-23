@@ -653,6 +653,46 @@ static int ActorMapLookFrameCurrent(void*ctx){
 /* 6AA10 uses the enemy eye sixteen units below the view origin, the
  * current muzzle and the same 6A970 shot trace as script canShoot. */
 static int ActorSightPlayer(const float origin[3],float height,float yaw,float lean,float out[3]);
+/* The ranked scan may have sampled a different actor this tick. The
+ * remembered visibility fraction is still usable, but a side trace needs
+ * a fresh head. Sample it once before the decision, never during a
+ * recheck of an already issued trace. Do not spend a visibility query. */
+static int ActorMapRefreshEnemyHead(C1MapPoseCall*p,const cod1ActorLease_t*target){
+ const cod1ActorLease_t*l;
+ const cod1SentientRecord_t*s;
+ C1ActorEyeCache before,next={0},*cache;
+ C1ALCall call;
+ GscEntityRef ref;
+ cod1ActorLease_t actual;
+ float matrix[16];
+ const int now=level.time;
+ int ok;
+ if(!p||!target||target->kind!=COD1_ACTOR_LEASE_ACTOR||!ActorMapPublishCurrent(p)||
+    !ActorGoalLease(&target->entity,&actual)||memcmp(target,&actual,sizeof(actual))||
+    g_entities[target->entity.slot].client)return 0;
+ l=&p->clock.owner.lease;
+ s=cod1Sentients+l->sentientIndex;
+ if(l->sentientIndex==target->sentientIndex||!s->enemyKnown||
+    !ActorRefEqual(&s->enemy,&target->entity))return 0;
+ cache=cod1ActorEyes+target->actorIndex;
+ if(cache->valid){
+  if(cache->tick>now||memcmp(&cache->lease,target,sizeof(*target)))return 0;
+  if(cache->tick==now&&cache->direction)return C1TeleportFinite(cache->origin);
+ }
+ before=*cache;ref=target->entity;
+ if(!ActorLookBeginScope(&call,&ref,now,&target->entity,sizeof(ref),&ref,
+      ActorMapLookFrameCurrent,p,NULL,5))return 0;
+ ok=!memcmp(&call.lease,target,sizeof(*target))&&call.eye.tick==now&&!call.eye.partial&&
+    ActorLookTagMatrix(&call,"BIP01 HEAD",matrix)&&ActorEyeMatrixOrigin(matrix,next.origin)&&
+    ActorEyeHeading(matrix,next.forward)&&ActorLookFence(&call);
+ cod1ActorLookOperation.busy=0;
+ if(!ok||!ActorMapPublishCurrent(p)||!s->enemyKnown||!ActorRefEqual(&s->enemy,&ref)||
+    !ActorGoalLease(&ref,&actual)||memcmp(&actual,target,sizeof(actual))||
+    memcmp(cache,&before,sizeof(before))||!C1TeleportFinite(next.origin)||
+    !C1TeleportFinite(next.forward))return 0;
+ next.lease=actual;next.tick=now;next.direction=next.valid=1;*cache=next;
+ return 1;
+}
 static int ActorMapReacquireEye(const cod1ActorLease_t*target,float point[3]){
  const gentity_t*e;
  const playerState_t*ps;
