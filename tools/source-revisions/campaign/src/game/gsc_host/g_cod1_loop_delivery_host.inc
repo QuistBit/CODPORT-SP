@@ -19,10 +19,27 @@ static int GscLoopDeliveryScope(const GscLoopDelivery*d){char marker[COD1_SCRIPT
  memset(marker,0,sizeof(marker));trap_GetConfigstring(CS_COD1_SCRIPT_EFFECTS,marker,sizeof(marker));
  return GscLoopDeliveryScene(&d->scene)&&(!d->delivery.sent.live||GscTestQuakeIdentity(&d->scene))&&GscTestQuakePlayerCurrent(&d->recipient)&&level.time==time&&CQ_DecodeMetadata(marker,&epoch)&&epoch==d->scene.epoch;
 }
+/* A paired row can feed only a v6 packet from this same allocation.
+ * Validate the registry again on resend, after origin changes and after
+ * reliable command callbacks. The second alias never selects another file. */
+static int GscLoopDeliveryBlend(const GscLoopSoundRow*r,C1LBlend*out){
+ if(!r->secondIndex||!r->state.alias_index||!r->plan||r->plan->first.count!=1||
+    gscSoundEpoch!=r->owner.epoch||!G_Cod1SoundBlendCurrent(&r->owner)||
+    !Cod1ScriptSoundEqual(r->plan->first.alias,gscSoundIndices[r->state.alias_index])||
+    !Cod1ScriptSoundEqual(r->plan->secondAlias,gscSoundIndices[r->secondIndex]))return 0;
+ return C1L_BlendPair(r->plan->first.variants,&r->plan->second,r->fraction,out);
+}
 static int GscLoopDeliveryResolved(const C1LPacket*p){GscLoopSoundRow*r;Cod1SSVariant*v;
  if(!p||!p->live||!C1L_Valid(p))return 0;r=gscLoopSounds+p->sound.entity;
- if(!r->present||!r->plan||r->plan->count!=1||r->owner.slot!=p->sound.entity||!GscTestQuakeCurrent(&r->scene)||!G_Cod1EntitySameAllocation(&r->owner)||p->sound.epoch!=r->scene.epoch||p->entity_epoch!=r->owner.epoch||p->generation!=r->owner.generation||!r->state.alias_index||strcmp(p->alias,gscSoundIndices[r->state.alias_index]))return 0;
- v=r->plan->variants;
+ if(!r->present||!r->plan||r->plan->first.count!=1||r->owner.slot!=p->sound.entity||!GscTestQuakeCurrent(&r->scene)||!G_Cod1EntitySameAllocation(&r->owner)||p->sound.epoch!=r->scene.epoch||p->entity_epoch!=r->owner.epoch||p->generation!=r->owner.generation||!r->state.alias_index||strcmp(p->alias,gscSoundIndices[r->state.alias_index]))return 0;
+ v=r->plan->first.variants;
+ if(r->secondIndex||p->native_parameters==C1L_BLEND){
+  C1LBlend pair;int channel=GscLoopDeliveryBlend(r,&pair);
+  return channel&&p->native_parameters==C1L_BLEND&&p->sound.channel==(unsigned)channel&&
+   !memcmp(&p->blend,&pair,sizeof(pair))&&!strcmp(p->sound.path,v->path)&&
+   !memcmp(p->sound.origin,g_entities[p->sound.entity].r.currentOrigin,12)&&
+   p->sound.dist_min==v->dist_min&&p->sound.dist_max==v->dist_max;
+ }
  if(!v->channel[0]||Cod1SS_LoopChannel(v->channel)!=(int)p->sound.channel)return 0;
  if(p->native_parameters){C1LRange range;range.volume_min=v->volume_min;range.volume_max=v->volume_max;range.pitch_min=v->pitch_min;range.pitch_max=v->pitch_max;
   return (unsigned)GscLoopSoundProfile(v)==p->native_parameters&&v->probability>=0&&!strcmp(p->sound.path,v->path)&&!memcmp(p->sound.origin,g_entities[p->sound.entity].r.currentOrigin,12)&&!memcmp(&p->range,&range,sizeof(range))&&p->sound.dist_min==v->dist_min&&p->sound.dist_max==v->dist_max;
@@ -74,11 +91,23 @@ static void GscLoopDeliveryReset(void){
  memset(gscLoopDeliveries,0,sizeof(gscLoopDeliveries));
 }
 static int GscLoopDeliveryNative(unsigned slot,C1LPacket*p){GscLoopSoundRow*r=gscLoopSounds+slot;Cod1SSVariant*v;
- if(!r->present||!r->state.alias_index||!r->plan||r->plan->count!=1||!GscTestQuakeCurrent(&r->scene)||!G_Cod1EntitySameAllocation(&r->owner))return 0;
- v=r->plan->variants;if(!v->channel[0]||!GscLoopSoundProfile(v))return 0;
- memset(p,0,sizeof(*p));p->live=1;p->native_parameters=(unsigned)GscLoopSoundProfile(v);p->sound.channel=(uint32_t)Cod1SS_LoopChannel(v->channel);p->sound.epoch=r->scene.epoch;p->sound.sequence=1;p->sound.entity=slot;p->entity_epoch=r->owner.epoch;p->generation=r->owner.generation;
+ if(!r->present||!r->state.alias_index||!r->plan||r->plan->first.count!=1||!GscTestQuakeCurrent(&r->scene)||!G_Cod1EntitySameAllocation(&r->owner))return 0;
+ v=r->plan->first.variants;if(!v->channel[0])return 0;
+ memset(p,0,sizeof(*p));p->live=1;
+ p->sound.epoch=r->scene.epoch;p->sound.sequence=1;p->sound.entity=slot;p->entity_epoch=r->owner.epoch;p->generation=r->owner.generation;
  strcpy(p->alias,gscSoundIndices[r->state.alias_index]);strcpy(p->sound.path,v->path);memcpy(p->sound.origin,g_entities[slot].r.currentOrigin,12);
- p->sound.dist_min=v->dist_min;p->sound.dist_max=v->dist_max;p->range.volume_min=v->volume_min;p->range.volume_max=v->volume_max;p->range.pitch_min=v->pitch_min;p->range.pitch_max=v->pitch_max;p->refresh_gain=(float)((double)v->volume_min*(double).8f);
+ p->sound.dist_min=v->dist_min;p->sound.dist_max=v->dist_max;
+ if(r->secondIndex){
+  C1LParameters k;int channel=GscLoopDeliveryBlend(r,&p->blend);
+  if(!channel||!C1L_BlendDraws(&p->blend,0,0,&k))return 0;
+  p->native_parameters=C1L_BLEND;p->sound.channel=(unsigned)channel;p->refresh_gain=k.refresh_gain;
+ }else{
+  p->native_parameters=(unsigned)GscLoopSoundProfile(v);if(!p->native_parameters)return 0;
+  p->sound.channel=(uint32_t)Cod1SS_LoopChannel(v->channel);
+  p->range.volume_min=v->volume_min;p->range.volume_max=v->volume_max;
+  p->range.pitch_min=v->pitch_min;p->range.pitch_max=v->pitch_max;
+  p->refresh_gain=(float)((double)v->volume_min*(double).8f);
+ }
  return GscLoopDeliveryResolved(p);
 }
 /* Commit revisions, not task counts, distinguish new authoritative commands

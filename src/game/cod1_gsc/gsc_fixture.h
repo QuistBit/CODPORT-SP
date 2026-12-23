@@ -25,7 +25,10 @@ typedef struct {
  * one-shot event or a sound completion acknowledgement. Providers must keep
  * their own allocation/Session/resource receipts and call current around any
  * callback before committing. current and its context are call-scoped. */
-typedef struct {GscEntityRef owner;char alias[128];int stop;uint64_t runtime,operation;} GscLoopSoundRequest;
+typedef struct {
+ GscEntityRef owner;char alias[128];int stop;uint64_t runtime,operation;
+ int set_blend;char second[128];float fraction;
+} GscLoopSoundRequest;
 typedef struct {
  void *user;
  int (*invoke)(void *,const GscLoopSoundRequest *,char *,size_t,int (*current)(void *),void *);

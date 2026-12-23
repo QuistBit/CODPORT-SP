@@ -5,8 +5,11 @@
 #include "../g_cod1_loop_sound_core.h"
 #include "../bg_cod1_loop_sound.h"
 typedef struct {
+ Cod1SSPlan first;Cod1SSVariant second;char secondAlias[128];
+} GscLoopSoundPlan;
+typedef struct {
  int present;GscEntityRef owner;GscTestQuakeScene scene;uint64_t revision;
- Cod1LoopSoundState state;Cod1SSPlan *plan;
+ Cod1LoopSoundState state;GscLoopSoundPlan *plan;uint8_t secondIndex;float fraction;
 } GscLoopSoundRow;
 static GscLoopSoundRow gscLoopSounds[MAX_GENTITIES];
 static uint64_t gscLoopSoundRevision;
@@ -18,7 +21,7 @@ typedef struct {
  int (*current)(void*);void *context;GscTestQuakeScene scene;
  GscLoopSoundRow before,after;GscSoundOwner sideBefore,sideAfter;
  uint64_t registryEpoch;char registryBefore[256][128];char registryAfter[256][128];
- Cod1SSPlan *plan;Cod1SSDiagnostic diag;char map[128];
+ GscLoopSoundPlan *plan;Cod1SSDiagnostic diag;char map[128];int linkedHere;
 } GscLoopSoundStage;
 static GscLoopSoundStage gscLoopSoundStage;
 static uintptr_t gscLoopSoundToken;
@@ -34,6 +37,7 @@ static int GscLoopSoundScope(void){
  return s->present&&!s->cancelled&&s->busy&&s->borrowed&&s->current&&slot<MAX_GENTITIES&&
   !memcmp(s->borrowed,&s->request,sizeof(s->request))&&level.time==s->time&&
   GscTestQuakeCurrent(&s->scene)&&G_Cod1EntitySameAllocation(&s->request.owner)&&
+  (!s->request.set_blend||G_Cod1SoundBlendCurrent(&s->request.owner))&&
   gscSoundEpoch==(s->committed?s->request.owner.epoch:s->registryEpoch)&&
   !memcmp(gscSoundIndices,s->committed?s->registryAfter:s->registryBefore,sizeof(gscSoundIndices))&&
   !memcmp(&gscSoundOwners[slot],s->committed?&s->sideAfter:&s->sideBefore,sizeof(s->sideBefore))&&
@@ -72,9 +76,9 @@ static int GscLoopSoundResolve(void*u,const char*alias){
  if(!GscLoopSoundCurrent(u))return -1;
  memset(&f,0,sizeof(f));f.user=u;f.current=GscLoopSoundCurrent;
  f.list=GscSoundList;f.read=GscSoundRead;f.release=GscSoundRelease;f.exists=GscSoundExists;
- status=Cod1LoopSoundResolve(&f,alias,s->map,s->plan,&s->diag);
+ status=Cod1LoopSoundResolve(&f,alias,s->map,&s->plan->first,&s->diag);
  /* Commit exactly one descriptor. The client must confirm actual output. */
- if(status==COD1_SS_RESOURCE_READY&&(s->plan->count!=1||!GscLoopSoundProfile(s->plan->variants))){s->diag.reason=COD1_SS_REASON_UNSUPPORTED;return -1;}
+ if(status==COD1_SS_RESOURCE_READY&&(s->plan->first.count!=1||!GscLoopSoundProfile(s->plan->first.variants))){s->diag.reason=COD1_SS_REASON_UNSUPPORTED;return -1;}
  /* HELD resource admission is NOT a claim that the original alias is absent. */
  return status==COD1_SS_RESOURCE_READY?1:status==COD1_SS_RESOURCE_NONE?0:-1;
 }
@@ -86,6 +90,34 @@ static int GscLoopSoundIndexSet(void*u,unsigned i,const char*alias){
  if(!GscLoopSoundCurrent(u)||i<1||i>255||!Cod1ScriptSoundText(alias))return 0;
  strcpy(gscLoopSoundStage.registryAfter[i],alias);return 1;
 }
+/* GAME 38180 stores two SoundIndex results and a [0,1] fraction on
+ * type 8. Retain the immutable descriptors while both map indices still
+ * name the same aliases on this exact allocation. The decoder owns time. */
+static int GscLoopBlendPrepare(GscLoopSoundStage*s,const Cod1ScriptSoundOps*ops){
+ GscLoopSoundRow*r=&s->after;const GscLoopSoundRequest*q=&s->request;
+ unsigned a,b;Cod1SSPlan other;Cod1SSFiles f;C1LBlend pair;
+ if(!GscLoopSoundCurrent(ops->user)||
+    Cod1ScriptSoundIndex(ops,q->alias,&a)!=COD1_SS_OK||!a||
+    Cod1ScriptSoundIndex(ops,q->second,&b)!=COD1_SS_OK||!b||
+    !GscLoopSoundCurrent(ops->user))return 0;
+ if(!r->plan||s->registryEpoch!=q->owner.epoch||r->state.alias_index!=a||r->secondIndex!=b||
+    !Cod1ScriptSoundEqual(r->plan->first.alias,q->alias)||
+    !Cod1ScriptSoundEqual(r->plan->secondAlias,q->second)){
+  s->plan=calloc(1,sizeof(*s->plan));if(!s->plan)return 0;
+  memset(&f,0,sizeof(f));f.user=ops->user;f.current=GscLoopSoundCurrent;
+  f.list=GscSoundList;f.read=GscSoundRead;f.release=GscSoundRelease;f.exists=GscSoundExists;
+  if(Cod1ScriptSoundResolveModeCached56(&f,q->alias,s->map,&s->plan->first,&s->diag,0,
+       COD1_SS_BLEND_LOOP,&gscSoundAbsence56)!=COD1_SS_RESOURCE_READY||s->plan->first.count!=1||
+     Cod1ScriptSoundResolveModeCached56(&f,q->second,s->map,&other,&s->diag,0,
+       COD1_SS_BLEND_LOOP,&gscSoundAbsence56)!=COD1_SS_RESOURCE_READY||other.count!=1)return 0;
+  s->plan->second=other.variants[0];strcpy(s->plan->secondAlias,other.alias);
+  r->plan=s->plan;
+ }
+ if(r->plan->first.count!=1||!C1L_BlendPair(r->plan->first.variants,&r->plan->second,q->fraction,&pair))return 0;
+ r->state.flags|=UINT32_C(0x20);r->state.alias_index=(uint8_t)a;
+ r->secondIndex=(uint8_t)b;r->fraction=q->fraction;
+ return GscLoopSoundCurrent(ops->user);
+}
 static int GscLoopSoundPrepare(void*u,const GscLoopSoundRequest*q,char*error,size_t cap,
  int(*current)(void*),void*context){
  GscLoopSoundStage*s=&gscLoopSoundStage;Cod1ScriptSoundOps ops;int i,ok=0;unsigned slot;
@@ -93,6 +125,10 @@ static int GscLoopSoundPrepare(void*u,const GscLoopSoundRequest*q,char*error,siz
  if(s->busy){s->cancelled=1;return 0;}
  if(!q||!q->runtime||!q->operation||!current||q->owner.slot>=MAX_GENTITIES||
   !G_Cod1EntitySameAllocation(&q->owner)||!GscTestQuakeCurrent(&gscTestQuake)||
+  (q->set_blend!=0&&q->set_blend!=1)||
+  (q->set_blend&&(q->stop||!G_Cod1SoundBlendCurrent(&q->owner)||!Cod1SS_Token(q->second,128)||
+     !CQ_Finite(q->fraction)||q->fraction<0||q->fraction>1))||
+  (!q->set_blend&&(q->second[0]||CQ_FloatBits(q->fraction)))||
   (q->stop!=0&&q->stop!=1)||(!q->stop&&!Cod1SS_Token(q->alias,128))||gscLoopSoundToken==UINTPTR_MAX)return 0;
  /* An unconsumed prepare must be explicitly cancelled, never overwritten. */
  if(s->present&&!s->committed)return 0;
@@ -114,17 +150,22 @@ static int GscLoopSoundPrepare(void*u,const GscLoopSoundRequest*q,char*error,siz
  s->after.owner=q->owner;s->after.scene=s->scene;s->after.present=1;
  s->after.state.flags=s->sideAfter.state.flags;
  if(!GscLoopSoundCurrent((void*)s->token))goto done;
+ if(!q->set_blend){s->after.secondIndex=0;s->after.fraction=0;}
  if(q->stop){
   if(Cod1LoopSoundStop(&s->after.state,1)!=COD1_SS_OK)goto done;
   s->after.plan=NULL;
  }else{
-  s->plan=calloc(1,sizeof(*s->plan));if(!s->plan)goto done;
   trap_Cvar_VariableStringBuffer("mapname",s->map,sizeof(s->map));
   if(!memchr(s->map,0,sizeof(s->map))||!GscLoopSoundCurrent((void*)s->token))goto done;
   memset(&ops,0,sizeof(ops));ops.user=(void*)s->token;ops.read_alias=GscLoopSoundAlias;ops.alias_exists=GscLoopSoundResolve;
   ops.get_index=GscLoopSoundIndexGet;ops.set_index=GscLoopSoundIndexSet;
-  if(Cod1LoopSoundPlay(&s->after.state,1,&ops)!=COD1_SS_OK)goto done;
-  s->after.plan=s->plan;
+  if(q->set_blend){
+   if(!GscLoopBlendPrepare(s,&ops))goto done;
+  }else{
+   s->plan=calloc(1,sizeof(*s->plan));if(!s->plan)goto done;
+   if(Cod1LoopSoundPlay(&s->after.state,1,&ops)!=COD1_SS_OK)goto done;
+   s->after.plan=s->plan;
+  }
  }
  s->sideAfter.state.flags=s->after.state.flags;
  if(!GscLoopSoundCurrent((void*)s->token))goto done;
@@ -152,10 +193,18 @@ static int GscLoopSoundFinish(void*u,const GscLoopSoundRequest*q,int commit,char
    memcpy(gscSoundIndices,s->registryBefore,sizeof(gscSoundIndices));gscSoundEpoch=s->registryEpoch;
    s->committed=0;
   }
+  if(s->linkedHere&&G_Cod1EntitySameAllocation(&q->owner)){
+   s->busy=1;trap_UnlinkEntity(g_entities+slot);s->busy=0;
+  }
   GscLoopSoundForget();return 1;
  }
  if(!s->prepared||s->committed||!current||gscLoopSoundRevision==UINT64_MAX)return 0;
  s->busy=1;s->borrowed=q;s->current=current;s->context=context;
+ if(q->set_blend&&GscLoopSoundCurrent((void*)s->token)){
+  s->linkedHere=!g_entities[slot].r.linked;
+  trap_LinkEntity(g_entities+slot);
+  if(!GscLoopSoundCurrent((void*)s->token)||!g_entities[slot].r.linked)s->cancelled=1;
+ }
  if(GscLoopSoundCurrent((void*)s->token)){
   s->after.revision=++gscLoopSoundRevision;
   /* No engine/user callbacks between final validation and the owned stores. */
