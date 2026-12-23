@@ -445,8 +445,8 @@ static int ActorMapConsumeCover(const cod1ActorLease_t*l,int now){
  return 1;
 }
 /* 58C70, 58A90 and 5A210. Leaving state 1 releases the physical
- * claim. Exhausting the new list returns 2 from ENTER1. ENTER2 from 1
- * reads sight immediately without starting a second cover search. */
+ * claim. Exhausting the new list returns 2 from ENTER1. Complete ENTER2
+ * against the selected stack before the next perception pass. */
 static int ActorMapCoverReplace(void*ctx,int phase,int state,int related,int*out){
  C1MapEngagement*c=ctx;
  cod1ActorRecord_t*a=c->actor;
@@ -454,7 +454,6 @@ static int ActorMapCoverReplace(void*ctx,int phase,int state,int related,int*out
  const cod1SentientRecord_t*s=c->member;
  cod1ActorLease_t target;
  C1AC14Node n;
- float visible;
  if(!out||!a->combat.active||c->now>INT_MAX-550||
     !ActorRefEqual(&a->combat.enemy,&s->enemy))return 0;
  *out=0;
@@ -462,12 +461,7 @@ static int ActorMapCoverReplace(void*ctx,int phase,int state,int related,int*out
   return ActorClaimRead(l,c->now,&n)&&ActorClaimChange(l,c->now,NULL);
  if(phase!=COD1_ACTOR_STATE_ENTER||related!=1||s->rawGoal.node0040||
     (s->defaults.team!=1&&s->defaults.team!=2))return 0;
- if(state==2){
-  if(!ActorMapCombatTarget(c,a->defaults.allocation.defaultsightlatency,&target,&visible))return 0;
-  a->combat.attempt=c->now;
-  ActorMapCombatTimer(&a->scriptedController,c->now,visible>0?200:202);
-  return 1;
- }
+ if(state==2)return 1;
  if(state!=1||!SentientLeaseForEntity(&s->enemy,&target)||target.sentientIndex==l->sentientIndex)return 0;
  memset(&c->choice,0,sizeof(c->choice));c->coverRoot=0;
  do{
@@ -485,6 +479,11 @@ static int ActorMapChangeCover(C1MapEngagement*c,int next){
  cod1ActorActualState_t actual;
  cod1ActorCriticalState_t queue=ActorStateQueueKernel(a);
  cod1ActorStateCallbacks_t callbacks={c,ActorMapCoverReplace};
+ C1MapPathOperation*op=c->operation;
+ if(!op||op->frame.request.now!=c->now||c->now!=level.time||
+    memcmp(c->owner,&op->frame.clock.owner.lease,sizeof(*c->owner))||
+    !ActorLeaseValid(c->owner)||a!=cod1Actors+c->owner->actorIndex||
+    c->member!=cod1Sentients+c->owner->sentientIndex)return 0;
  ActorControllerActualRead(a,&actual);
  if((next!=1&&next!=2)||a->scriptedController.revision==UINT64_MAX||
     actual.top||actual.stack[0]!=1||queue.top)return 0;
@@ -498,6 +497,18 @@ static int ActorMapChangeCover(C1MapEngagement*c,int next){
     queue.command_count||queue.stack[0]!=actual.stack[0]||
     (actual.stack[0]==1?!ActorCoverBinding(a):actual.stack[0]!=2||c->member->rawGoal.node0040))return 0;
  ActorControllerActualCommit(a,&actual);ActorStateQueueCommit(a,&queue);
+ if(actual.stack[0]==2){
+  cod1ActorLease_t target;
+  float visible;
+  /* EXIT1 released the claim. A cold visibility row needs a real trace
+   * and the exact new stacks. The old path snapshot still describes a
+   * claimed node, so it cannot authorize that trace. No time, threat
+   * scan or movement intervenes between ENTER2 and this read. */
+  op->actor=*a;op->sentient=*c->member;
+  if(!ActorMapCombatTarget(c,a->defaults.allocation.defaultsightlatency,&target,&visible))return 0;
+  a->combat.attempt=c->now;
+  ActorMapCombatTimer(&a->scriptedController,c->now,visible>0?200:202);
+ }
  ++a->scriptedController.revision;
  if(g_debugMove.integer>1)
   G_Printf("[cover change] owner=%u tick=%d request=%d state=%d node=%u action=%d\n",

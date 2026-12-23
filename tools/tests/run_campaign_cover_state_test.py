@@ -71,6 +71,8 @@ typedef struct {
  uint64_t coverId;
  void*coverContext;
  int coverRefresh;
+ cod1ActorRecord_t actor;
+ cod1SentientRecord_t sentient;
 } C1MapPathOperation;
 typedef struct {
  const cod1ActorLease_t*owner;
@@ -108,13 +110,20 @@ static int ActorCoverTravel(C1MapEngagement*c,const cod1ActorLease_t*t,const C1A
 }
 static int pick,tries;
 static float sight;
+static unsigned exposureReads;
 static C1AC14Node physical;
 static int SentientLeaseForEntity(const GscEntityRef*ref,cod1ActorLease_t*l){
  if(ref->slot!=1)return 0;
  *l=(cod1ActorLease_t){{1},88,1,1,COD1_ACTOR_LEASE_ACTOR};return 1;
 }
 static int ActorMapCombatTarget(const C1MapEngagement*c,int latency,cod1ActorLease_t*t,float*out){
- assert(latency==250);*out=sight;return SentientLeaseForEntity(&c->member->enemy,t);
+ const C1MapPathOperation*op=c->operation;
+ assert(latency==250&&op&&op->frame.request.now==c->now);
+ assert(!memcmp(&op->actor,c->actor,sizeof(op->actor))&&!memcmp(&op->sentient,c->member,sizeof(op->sentient)));
+ assert(!op->sentient.rawGoal.node0040&&!op->sentient.claimGraph&&!op->actor.turretMount.claimedNode40);
+ assert(op->actor.turretMount.currentStack[0]==2&&op->actor.critical.stack[0]==2&&!op->actor.critical.command_count);
+ assert(op->actor.scriptedController.base_entered_ms==c->now);
+ ++exposureReads;*out=sight;return SentientLeaseForEntity(&c->member->enemy,t);
 }
 static int ActorMapCoverAttempt(C1MapEngagement*c,const cod1ActorLease_t*t,int search){
  if(!search){
@@ -159,6 +168,8 @@ int main(int argc,char**argv){
  cod1ActorRecord_t*a=cod1Actors;
  cod1SentientRecord_t*s=cod1Sentients;
  C1MapEngagement c={&l,a,s,500};
+ C1MapPathOperation move={0};
+ move.frame.clock.owner.lease=l;
  unsigned char*p=a->defaults.pathWords;
  C1AC14Node read;
  unsigned kind=6,noLink=UINT32_MAX;
@@ -318,7 +329,7 @@ int main(int argc,char**argv){
   assert(FAILED_SHOT&&answer==1&&tries==3&&s->rawGoal.node0040==2);
   {
    C1MapPathOperation op={0};
-   op.frame.clock.owner.lease=l;op.coverRefresh=1;c.operation=&op;
+   op.frame.clock.owner.lease=l;op.frame.request.now=c.now;op.coverRefresh=1;c.operation=&op;
    pick=0;g_entities[1].r.currentOrigin[0]=-1001;
    assert(ActorMapCoverRetry(&c,&foe,&answer)&&!answer&&tries==3&&ActorMapCoverExitQueued(a));
    assert(ActorMapChangeCover(&c,2)&&!ActorCoverBinding(a)&&a->turretMount.currentStack[0]==2);
@@ -328,7 +339,7 @@ int main(int argc,char**argv){
    assert(ActorMapCoverRetry(&c,&foe,&answer)&&answer&&tries==2&&s->rawGoal.node0040==1);
    pick=3;physical=read;memcpy(p+0x38c,target,12);
    assert(ActorMapCoverRetry(&c,&foe,&answer)&&answer&&tries==3&&s->rawGoal.node0040==2);
-   c.operation=NULL;
+   c.operation=&move;move.frame.request.now=c.now;
    puts("PASS controller refresh without a script request, exit and new cover");
   }
   pick=0;g_entities[1].r.currentOrigin[0]=-1001;
@@ -341,13 +352,25 @@ int main(int argc,char**argv){
  for(int k=0;k<4;k++){
   int now=5000+100*k;
   level.time=c.now=now;
+  move.frame.request.now=now;
   pick=(k&1)+1;tries=0;
+  {
+   cod1ActorRecord_t saved=*a;
+   cod1SentientRecord_t member=*s;
+   c.operation=NULL;assert(!ActorMapChangeCover(&c,1));c.operation=&move;
+   ++move.frame.request.now;assert(!ActorMapChangeCover(&c,2));--move.frame.request.now;
+   ++move.frame.clock.owner.lease.serial;assert(!ActorMapChangeCover(&c,1));--move.frame.clock.owner.lease.serial;
+   ++level.time;assert(!ActorMapChangeCover(&c,1));--level.time;
+   assert(!memcmp(a,&saved,sizeof(saved))&&!memcmp(s,&member,sizeof(member))&&!tries);
+  }
   assert(ActorMapChangeCover(&c,1)&&tries==pick&&ActorCoverBinding(a));
   assert(a->critical.stack[0]==1&&a->turretMount.currentStack[0]==1);
   assert(a->scriptedController.timer28==100&&a->scriptedController.base_entered_ms==now);
   assert(!a->critical.command_count&&!a->nativeThreatCount7c8);
   assert(ActorClaimRead(&l,now,&read)&&read.index==1);
-  level.time=c.now=now+50;tries=0;pick=0;sight=(float)(k&1);
+  level.time=c.now=move.frame.request.now=now+50;tries=0;pick=0;sight=(float)(k&1);
+  move.actor=*a;move.sentient=*s;
+  assert(move.sentient.rawGoal.node0040&&move.actor.turretMount.currentStack[0]==1);
   assert(ActorMapChangeCover(&c,k<2?1:2)&&tries==(k<2?2:0));
   assert(!ActorCoverBinding(a)&&!s->rawGoal.node0040&&!s->claimGraph);
   assert(a->scriptedController.timer28==(sight?200:202)&&a->scriptedController.timer34==now+600);
@@ -358,6 +381,8 @@ int main(int argc,char**argv){
    assert(ActorMapTakeCover(&c,1)&&ActorMapConsumeCover(&l,c.now));
   }
  }
+ assert(exposureReads==6);
+ puts("PASS 6 committed exposure reads, direct, exhausted and queued exits, 16 stale owners or clocks");
  puts("PASS state 1 reentry with a new search and return to 200 or 202 with fresh timers");
  puts("PASS physical claim, delayed state entry, path identity, release and stale owners");
  return 0;
