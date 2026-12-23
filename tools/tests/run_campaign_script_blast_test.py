@@ -28,7 +28,8 @@ static int gscTestCompleted,gscTestStopRequested,gscTestEntityMode=43;
 #include "g_cod1_gsc_combat.h"
 static int gscTestBusy=1,cod1EntityActive=1,cod1EntityReady=1;
 static uint64_t cod1EntityEpoch=41;
-static struct {int nativeThreads;}gscTestTurret={1};
+static struct {int nativeThreads,selected;}gscTestTurret;
+static int gscVehicleFramesSelected=1,gscOrdinaryBspSelected=1;
 static void GscNativeTurretCapture(gentity_t*v,gentity_t*a,GscCombatEventTicket*t){}
 static int GscNativeTurretCombat(const GscCombatEventTicket*t,const GscCombatEventTicket*s,int n,int d){return 0;}
 static int GscTestEnter(void){abort();return 0;}
@@ -44,7 +45,9 @@ static int cert(uint64_t n){return n==41&&live;}
 static int GscTestModuleReadCurrent(void){return live;}
 static void GscTestError(char*e,size_t cap,const char*m){if(cap)snprintf(e,cap,"%s",m);}
 #include "gsc_host/g_cod1_damage_source.inc"
+#define GSC_TEST_MAP_COMBAT 1
 #include "gsc_host/g_cod1_combat_capture.inc"
+#undef GSC_TEST_MAP_COMBAT
 #include "gsc_host/g_cod1_blast_events.inc"
 #include "gsc_host/g_cod1_combat_events.inc"
 static int checked_begin(uint64_t id,uint64_t epoch,int ms,char*e,size_t cap){
@@ -137,6 +140,12 @@ void G_Damage(gentity_t*e,gentity_t*inflictor,gentity_t*attacker,vec3_t dir,vec3
    int now=level.time-700;
    uint64_t runtime=gsc_session_blast_world_identity(gscTestSession,gscTestId,41,now);
    assert(runtime&&G_Cod1GscBlastActorCurrent(&ticket,9,runtime,level.time));
+   gscOrdinaryBspSelected=0;
+   assert(!GscTestNativeCombatProfile()&&!G_Cod1GscBlastActorCurrent(&ticket,9,runtime,level.time));
+   gscOrdinaryBspSelected=1;
+   gscVehicleFramesSelected=0;
+   assert(!GscTestNativeCombatProfile()&&!G_Cod1GscBlastActorCurrent(&ticket,9,runtime,level.time));
+   gscVehicleFramesSelected=1;
    assert(!G_Cod1GscBlastActorCurrent(&ticket,10,runtime,level.time));
    assert(!G_Cod1GscBlastActorCurrent(&ticket,9,runtime+1,level.time));
    assert(!G_Cod1GscBlastActorCurrent(&ticket,9,runtime,level.time-1));
@@ -326,6 +335,14 @@ static void trial(int stack,int bad){
  #undef MUST
 }
 int main(void){
+ assert(GscTestNativeCombatProfile()&&!gscTestTurret.nativeThreads);
+ gscTestTurret.selected=1;assert(!GscTestNativeCombatProfile());
+ gscVehicleFramesSelected=gscOrdinaryBspSelected=0;
+ assert(!GscTestNativeCombatProfile());
+ gscTestTurret.nativeThreads=1;assert(GscTestNativeCombatProfile());
+ gscTestEntityMode=20;assert(!GscTestNativeCombatProfile());
+ gscTestEntityMode=43;gscTestTurret.selected=gscTestTurret.nativeThreads=0;
+ gscVehicleFramesSelected=gscOrdinaryBspSelected=1;
  for(int stack=0;stack<=1;stack++){
   for(int bad=0;bad<=28;bad++)trial(stack,bad);
   printf("PASS mode=%d linked radius filter, 3 recipients, cover, wait, reload, expression, shadow, native WORLD, endon, source, native Actor pin, visibility, stale eye and postcommit guards\n",stack);

@@ -3280,7 +3280,9 @@ int G_Cod1GscTestEntityUseEvent( struct gentity_s *owner, struct gentity_s *play
     return GscTestEntityEvent(owner, player, "trigger", 1);
 }
 
+#define GSC_TEST_MAP_COMBAT 1
 #include "g_cod1_combat_capture.inc"
+#undef GSC_TEST_MAP_COMBAT
 
 #include "g_cod1_combat_events.inc"
 #include "g_cod1_damage_command.inc"

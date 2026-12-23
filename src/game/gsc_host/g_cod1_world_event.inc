@@ -12,8 +12,8 @@ static int GscTestWorldScope(const GscWorldCombat *b,GscWorldEvent e){
     const GscCombatEventTicket *t=&b->ticket;
     return gscTestBusy&&!gscTestCompleted&&!gscTestStopRequested&&!level.restarted&&
         !level.spawning&&level.time==b->time&&level.framenum==b->frame&&
-        gscTestSession==b->session&&gscTestId==b->id&&gscTestEntityMode==43&&
-        gscTestTurret.nativeThreads&&g_gametype.integer==GT_SINGLE_PLAYER&&
+        gscTestSession==b->session&&gscTestId==b->id&&GscTestNativeCombatProfile()&&
+        g_gametype.integer==GT_SINGLE_PLAYER&&
         e.damage==b->damage&&e.take==b->take&&e.epoch==t->source.worldEpoch&&
         t->tracked&&t->sourceTracked==1&&t->source.kind==COD1_DAMAGE_SOURCE_WORLD&&
         t->attackerAddress==&g_entities[ENTITYNUM_WORLD]&&e.owner.slot<ENTITYNUM_WORLD&&

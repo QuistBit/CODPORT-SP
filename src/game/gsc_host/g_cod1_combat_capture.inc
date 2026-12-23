@@ -1,3 +1,13 @@
+/* Training and ordinary campaign maps own different frame providers.
+ * The vehicle factory probe alone is not a map Actor selection. */
+static int GscTestNativeCombatProfile(void){
+    if(gscTestEntityMode!=43)return 0;
+#if defined(GSC_TEST_MAP_COMBAT) && GSC_TEST_MAP_COMBAT
+    if(gscVehicleFramesSelected||gscOrdinaryBspSelected)
+        return gscVehicleFramesSelected&&gscOrdinaryBspSelected&&!gscTestTurret.selected;
+#endif
+    return gscTestTurret.nativeThreads==1;
+}
 void G_Cod1GscTestCombatCapture( struct gentity_s *owner,
     struct gentity_s *attacker, GscCombatEventTicket *ticket ) {
     GscCombatEventTicket snapshot;
@@ -14,7 +24,7 @@ void G_Cod1GscTestCombatCapture( struct gentity_s *owner,
     snapshot.ownerAddress = owner; snapshot.attackerAddress = attacker;
     snapshot.tracked = 1;
     snapshot.attacker.kind = GSC_EVENT_UNDEFINED;
-    if (gscTestEntityMode==43 && gscTestTurret.nativeThreads) {
+    if (GscTestNativeCombatProfile()) {
         snapshot.sourceTracked=G_Cod1DamageSourceCapture(attacker,&snapshot.source)?1:-1;
         if(snapshot.sourceTracked==1&&snapshot.source.kind==COD1_DAMAGE_SOURCE_ENTITY){
             snapshot.attacker.kind=GSC_EVENT_ENTITY;snapshot.attacker.entity=snapshot.source.entity;
