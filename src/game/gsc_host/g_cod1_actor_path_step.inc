@@ -24,9 +24,45 @@ static const c1ar14Root_t*ActorMapMotionRoot(unsigned n){
  return ActorMapClipRead(n,cod1EntityEpoch,&read)?(const c1ar14Root_t*)read.root:NULL;
 }
 
+/* A scripted stop can still own MAIN on the first update that selects
+ * an enemy. It has a Sentient target but no combat-state mirror yet. */
+typedef struct C1MapNotice {
+ cod1ActorLease_t target;
+ unsigned team;
+ int action,face;
+ uint32_t stamp,offset;
+ float enemy[3],visibility;
+} C1MapNotice;
+static int ActorMapSightFraction(const cod1ActorRecord_t*,const cod1ActorLease_t*,int,int,float*);
+static int ActorMapNoticeRead(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,int now,C1MapNotice*out){
+ const cod1SentientRecord_t*s=cod1Sentients+l->sentientIndex;
+ C1MapNotice v;
+ memset(&v,0,sizeof(v));
+ v.team=s->defaults.team;v.action=a->scriptedController.timer28;
+ if(!a->alive||a->combat.active||a->mapPath.source!=1||
+    a->defaults.allocation.cell0120!=4||a->defaults.allocation.cell0134||
+    (v.team!=1&&v.team!=2)||!s->enemyKnown||!s->enemy.epoch||
+    !SentientLeaseForEntity(&s->enemy,&v.target)||!v.target.serial||
+    v.target.sentientIndex==l->sentientIndex||!ActorLeaseValid(&v.target)||
+    (v.target.kind!=COD1_ACTOR_LEASE_ACTOR&&v.target.kind!=COD1_ACTOR_LEASE_PLAYER)||
+    (v.team==2&&v.target.kind!=COD1_ACTOR_LEASE_ACTOR)||
+    !ActorMapSightFraction(a,&v.target,now,500,&v.visibility)||
+    cod1Sentients[v.target.sentientIndex].defaults.team!=3-v.team)return 0;
+ v.stamp=a->observations.row[v.target.sentientIndex].word[2];
+ v.offset=a->orientWord130;
+ memcpy(v.enemy,g_entities[v.target.entity.slot].r.currentOrigin,12);
+ if(!C1MMP14_Vec(v.enemy))return 0;
+ /* 55700 in mode 4, no remaining route or no horizontal velocity.
+  * Team two checks sight unless sidestepping. Its hidden branch uses
+  * 552C0, which retains the heading at a stop. */
+ v.face=v.team==1||v.action==211||v.visibility>0;
+ memcpy(out,&v,sizeof(v));return 1;
+}
+
 typedef struct {
  C1MapPoseCall*owner;
  C1ActorReserveFields fields;
+ C1MapNotice notice;
  uint64_t world,selection,graph,goal,pathGraph;
  unsigned char path[C1PF_BYTES];
  C1PathHeading history;
@@ -135,6 +171,11 @@ static int ActorMapMovementCheck(const C1MapMovement*c,uint64_t interestGraph){
  if(c->contact.serial&&(!ActorMapContactHeld(l,a)||
     memcmp(&c->contact,&a->mapPath.contact,sizeof(c->contact))||
     memcmp(c->neighbour,g_entities[c->contact.entity.slot].r.currentOrigin,12)))return 0;
+ if(c->notice.target.serial){
+  C1MapNotice live;
+  if(c->target.serial||!ActorMapNoticeRead(l,a,level.time,&live)||
+     memcmp(&live,&c->notice,sizeof(live)))return 0;
+ }
  if(c->target.serial||a->mapPath.source==GSC_MAP_PAIN){
   if(c->overrideMode!=a->defaults.allocation.cell0134||
      (c->overrideMode&&(memcmp(&c->immediate,cod1ActorImmediate+i,sizeof(c->immediate))||
@@ -667,9 +708,13 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
   float v[2];
   const cod1SentientRecord_t*from=cod1Sentients+l->sentientIndex;
   memcpy(v,life+0xc,sizeof(v));
-  if(!from->enemyKnown||from->enemy.epoch)goto fail;
+  if(!from->enemyKnown)goto fail;
   interest=ActorMapInterestMode(C1PFShort(c.path,0x380),v[0],v[1]);
   if(interest<0)goto fail;
+  if(from->enemy.epoch){
+   if(!stopped||!interest||!ActorMapNoticeRead(l,a,q->now,&c.notice))goto fail;
+   interest=0;
+  }
  }
  stage=2;
  if(!MotionCollectRoots(r->nodes,tree,ActorMapMotionRoot,0,-1,0,0,&active)||
@@ -717,7 +762,16 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
   t->physics=1;t->desired=plan.heading;
   memcpy(t->alternate,a->orientAngles138,12);memcpy(t->world,plan.delta,12);
   if((moving||held)&&!ActorMapTravelAngles(&c,&plan,a,q->now,position,life,t))goto fail;
-  if(interest){
+  if(c.notice.target.serial){
+   float offset;
+   memcpy(&offset,&c.notice.offset,4);
+   if(c.notice.face&&!ActorVisibleAngles(position,c.notice.enemy,offset,t->base))goto fail;
+   t->desired=t->base[2];
+   if(g_debugMove.integer>1)
+    G_Printf("[map notice] owner=%u tick=%d target=%u team=%u action=%d path=%d sight=%.6f face=%d yaw=%.3f\n",
+      l->entity.slot,q->now,c.notice.target.entity.slot,c.notice.team,c.notice.action,
+      C1PFShort(c.path,0x380),c.notice.visibility,c.notice.face,t->desired);
+  }else if(interest){
    const cod1ActorOrientationDefaults_t*o=&a->nativeData.orientation;
    t->base[0]=o->pitch;t->base[1]=o->yaw;t->base[2]=o->yawCopy;
    if(!ActorInterestFacing(&c,position,t->base)||!ActorMapMovementCurrent(&c))goto fail;

@@ -20,7 +20,12 @@ typedef struct {uint32_t word[C1PER14_WORDS];} c1per14Row_t;
 typedef struct {
  Cod1ObservationTarget observationTargets[COD1_SENTIENT_CAPACITY];
  struct {c1per14Row_t row[COD1_SENTIENT_CAPACITY];} observations;
- uint32_t nativeVisibilityQueriesF0;
+ uint32_t nativeVisibilityQueriesF0,orientWord130;
+ int alive;
+ struct {int active;} combat;
+ struct {int source;} mapPath;
+ struct {struct {int cell0120,cell0134;} allocation;} defaults;
+ struct {int timer28;} scriptedController;
 } cod1ActorRecord_t;
 typedef struct {int enemyKnown;Ref enemy;struct {unsigned team;} defaults;} cod1SentientRecord_t;
 typedef struct {
@@ -140,6 +145,8 @@ typedef struct {
  int stamp;
  float origin[3];
 } C1ActorFire;
+/* notice record */
+#define C1MMP14_Vec C1TeleportFinite
 /* production */
 static C1MapEngagement reset(unsigned team,unsigned index,uint32_t stamp){
  cod1ActorRecord_t*a=cod1Actors;
@@ -265,7 +272,44 @@ static void peerShot(void){
  }
  assert(count==3584);puts("PASS 256 current actor shots and 3584 rejected changes");
 }
+static void noticed(void){
+ const int actions[]={0,100,101,200,202,210,211,214,215,500};
+ const float sight[]={0,.001f,.25f,.5f,1.f};
+ int count=0;
+ for(unsigned team=1;team<3;team++)for(unsigned age=0;age<=500;age+=50)
+ for(unsigned i=0;i<10;i++)for(unsigned j=0;j<5;j++){
+  C1MapNotice v,before;
+  cod1ActorRecord_t*a=cod1Actors;
+  reset(team,1,250050-age);a->alive=1;a->mapPath.source=1;
+  a->defaults.allocation.cell0120=4;a->scriptedController.timer28=actions[i];
+  memcpy(a->observations.row[1].word+1,sight+j,4);
+  g_entities[target.entity.slot].r.currentOrigin[1]=1700;
+  assert(ActorMapNoticeRead(&owner,a,level.time,&v));
+  assert(v.target.serial==target.serial&&v.enemy[1]==1700&&v.action==actions[i]&&v.team==team);
+  assert(v.stamp==250050-age&&v.visibility==sight[j]&&v.face==(team==1||actions[i]==211||sight[j]>0));
+  before=v;
+  assert(ActorMapNoticeRead(&owner,a,level.time,&v)&&!memcmp(&v,&before,sizeof(v)));
+#define DENY_NOTICE(edit,restore) do{edit;assert(!ActorMapNoticeRead(&owner,a,level.time,&v)); \
+  assert(!memcmp(&v,&before,sizeof(v)));restore;}while(0)
+  DENY_NOTICE(a->alive=0,a->alive=1);
+  DENY_NOTICE(a->combat.active=1,a->combat.active=0);
+  DENY_NOTICE(a->mapPath.source=2,a->mapPath.source=1);
+  DENY_NOTICE(a->defaults.allocation.cell0120=3,a->defaults.allocation.cell0120=4);
+  DENY_NOTICE(a->defaults.allocation.cell0134=1,a->defaults.allocation.cell0134=0);
+  DENY_NOTICE(a->observations.row[1].word[2]=level.time-501,a->observations.row[1].word[2]=v.stamp);
+  DENY_NOTICE(a->observationTargets[1].serial++,a->observationTargets[1].serial--);
+  DENY_NOTICE(cod1Sentients[1].defaults.team=team,cod1Sentients[1].defaults.team=3-team);
+  DENY_NOTICE(cod1Sentients[0].enemy.generation++,cod1Sentients[0].enemy.generation--);
+  DENY_NOTICE(alive=0,alive=1);
+  DENY_NOTICE(g_entities[target.entity.slot].r.currentOrigin[1]=INFINITY,g_entities[target.entity.slot].r.currentOrigin[1]=1700);
+#undef DENY_NOTICE
+  assert(ActorMapNoticeRead(&owner,a,level.time,&v)&&!memcmp(&v,&before,sizeof(v)));
+  assert(!queries&&!cod1Sight);++count;
+ }
+ printf("PASS %d stationary enemy selections, both teams, 10 actions and %d rejections\n",count,count*11);
+}
 int main(void){
+ noticed();
  peerShot();
  refreshEyes();
  enemyEyes();
@@ -327,17 +371,20 @@ def main():
     spawn = (ROOT / "src/game/gsc_host/g_cod1_actor_spawn_sight.inc").read_text(encoding="utf-8")
     shoot = (GAME / "gsc_host/g_cod1_actor_shoot.inc").read_text(encoding="utf-8")
     search = (ROOT / "src/game/gsc_host/g_cod1_actor_reacquire.inc").read_text(encoding="utf-8")
+    step = (ROOT / "src/game/gsc_host/g_cod1_actor_path_step.inc").read_text(encoding="utf-8")
+    notice = step[step.index("typedef struct C1MapNotice {"):step.index("} C1MapNotice;") + len("} C1MapNotice;")]
     code = []
     for source, name in [(binding, "ActorVisibilityBinding"), (combat, "ActorMapSightFraction"),
                          (sight, "ActorMapEnemySight"), (combat, "ActorMapCombatTarget"),
                          (spawn, "ActorSightPlayer"), (eyes, "ActorMapReacquireEye"),
                          (eyes, "ActorMapReacquirePoint"), (eyes, "ActorMapRefreshEnemyHead"),
-                         (shoot, "ActorFirePeerCurrent"), (search, "ActorMapSearchEye")]:
+                         (shoot, "ActorFirePeerCurrent"), (search, "ActorMapSearchEye"),
+                         (step, "ActorMapNoticeRead")]:
         start = source.index("static int " + name + "(")
         code.append(source[start:source.index("\n}", start) + 2])
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)
-        (path / "target.c").write_text(CHECK.replace("/* production */", "\n".join(code)), encoding="utf-8")
+        (path / "target.c").write_text(CHECK.replace("/* notice record */", notice).replace("/* production */", "\n".join(code)), encoding="utf-8")
         flags = ["/Od", "/fsanitize=address", "/Zi"] if args.asan else ["/O2", "/fp:precise"]
         subprocess.run(["cl", "/nologo", "/W3", "/MT", "/std:c11", *flags,
                         "target.c", "/link", "/incremental:no"], check=True, cwd=path)
