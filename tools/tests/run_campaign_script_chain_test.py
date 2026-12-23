@@ -225,6 +225,7 @@ static int session_animation_namespace_certificate(GscSession*s,const GscMapExec
 static int session_failed(GscSession*s,const char*what,char*error,size_t n){
     fprintf(stderr,"%s: %s\n",what,gsc_runtime_error(s->runtime));abort();return 0;
 }
+#define gsc_session_world_trigger actual_session_world_trigger
 #define gsc_session_world_event actual_session_world_event
 /* session notification */
 typedef struct {
@@ -449,9 +450,45 @@ static void scripted(int stack,int hp,int protection,int allow,int ignore){
     assert(commands==1&&done==1);
     finish(&t,index);
 }
+static int trigger_checks,trigger_deny;
+static int trigger_valid(const void*ctx,GscWorldEvent e){
+    return ctx==&session&&session.busy&&e.epoch==actor.epoch&&same(&e.owner,&actor)&&
+           ++trigger_checks!=trigger_deny;
+}
+static void world_trigger(int stack){
+    Trial t;
+    start(&t,stack,0,
+        "main(){e=getent(\"actor\",\"targetname\");level thread shared\\listener::wound(e);"
+        "level thread shared\\helper::cancel(e);level waittill(\"sent\");shared\\record::emit(6);}",
+        "wound(e){e waittill(\"damage\",n,w);shared\\record::emit(n);"
+        "e waittill(\"trigger\",s,x);if(isdefined(s)&&s==w&&!isdefined(x)) shared\\record::emit(5);"
+        "level notify(\"sent\");}",
+        "cancel(e){e endon(\"trigger\");e waittill(\"never\");shared\\record::emit(96);}");
+    setup_actor(&t);
+    GscWorldEvent e={actor,actor.epoch,1,18};
+    assert(gsc_session_world_trigger(&session,17,e,trigger_valid,&session)<0);
+    assert(gsc_session_world_event(&session,17,e,trigger_valid,&session)==1);
+    bucket(&t,50);expect(&t,0,18);
+    e.damage=0;
+    assert(gsc_session_world_trigger(&session,17,e,trigger_valid,&session)<0);
+    e.take=0;e.epoch++;
+    assert(gsc_session_world_trigger(&session,17,e,trigger_valid,&session)<0);
+    e.epoch--;
+    assert(gsc_session_world_trigger(&session,18,e,trigger_valid,&session)<0);
+    for(trigger_deny=1;trigger_deny<=3;trigger_deny++){
+        trigger_checks=0;
+        assert(gsc_session_world_trigger(&session,17,e,trigger_valid,&session)<0);
+        assert(!session.busy&&trigger_checks==trigger_deny&&t.count==1);
+    }
+    trigger_deny=trigger_checks=0;
+    assert(gsc_session_world_trigger(&session,17,e,trigger_valid,&session)==1&&!session.busy);
+    bucket(&t,100);expect(&t,1,5);expect(&t,2,6);finish(&t,3);
+    printf("PASS mode=%d damage and trigger share WORLD, cancellation and 7 refusals\n",stack);
+}
 int main(void){
     for(int stack=0;stack<2;stack++){
         lifecycle(stack);
+        world_trigger(stack);
         fanout(stack,4);fanout(stack,31);fanout(stack,137);
         printf("PASS mode=%d fanout 4/31/137, reuse, cancellation, missing actual, function value, nested notify\n",stack);
         for(int p=0;p<=2;p++)for(int allow=0;allow<=1;allow++)for(int h=0;h<2;h++)

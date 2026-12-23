@@ -16,8 +16,10 @@ CHECK = r"""
 #include "gsc_fixture.h"
 #include "gsc_actor_hit14.h"
 #include "g_cod1_trigger_queue.h"
+#include "gsc_world_event.h"
+#include "g_cod1_damage_source.h"
 #include "g_cod1_actor_read_phase.h"
-typedef struct {int busy;} GscSession;
+typedef struct GscSession {int busy;} GscSession;
 struct GscRuntime {int map_actor_look_enabled,event_payloads_enabled,endon_enabled,r237_frame_buckets_enabled;};
 enum { V_NUMBER=1,V_ENTITY,GSC_SESSION_ERROR_CAP=256 };
 typedef struct {int kind;float number;GscEntityRef entity;} Value;
@@ -190,6 +192,16 @@ static int gsc_session_notify_entity_with_payload(GscSession*s,uint64_t id,const
  assert(!s->busy&&id==gscTestId&&count==1&&!strcmp(n,"trigger")&&v->kind==GSC_EVENT_ENTITY);
  assert(!memcmp(t,&brush,sizeof(brush))&&!memcmp(&v->entity,&actor,sizeof(actor)));
  ++notified;*woken=1;return 1;
+}
+static int worldNotes,worldStale;
+int G_Cod1DamageSourceCurrent(const cod1DamageSource_t*world){
+ return !worldStale&&world->kind==COD1_DAMAGE_SOURCE_WORLD&&world->worldEpoch==7&&
+        !world->entity.slot&&!world->entity.epoch&&!world->entity.generation;
+}
+int gsc_session_world_trigger(GscSession*s,uint64_t id,GscWorldEvent e,GscWorldCurrent current,const void*p){
+ assert(s==&session&&!s->busy&&id==gscTestId&&!memcmp(&e.owner,&brush,sizeof(brush)));
+ assert(!e.damage&&!e.take&&e.epoch==7&&current(p,e));
+ ++worldNotes;return 0;
 }
 int G_Cod1GscMapTriggerPhase(const cod1ActorReadPhase_t*);
 typedef struct {
@@ -474,6 +486,34 @@ int main(void){
    session.busy=0;gscFrameCursor.generation=0;gscFrameCursor.nativeStage=NATIVE_BEGIN;
   }
   assert(GscMapTriggerFrame(&f,err,sizeof(err))&&notified==1&&ran==1);
+  {
+   GscTriggerContext c={&session,17,7,0,17050,NULL,NULL,0,1};
+   C1TQHost h=GscTestTriggerHost(&c);
+   for(int bad=0;bad<6;++bad){
+    reset(0);worldNotes=0;
+    assert(C1TQ_Bind(&gscTriggerQueue,7,17));
+    assert(!C1TQ_OfferWorld(&gscTriggerQueue,&brush,8,&h));
+    assert(C1TQ_OfferWorld(&gscTriggerQueue,&brush,7,&h));
+    assert(C1TQ_Offer(&gscTriggerQueue,&brush,&actor,&h)&&queued==2);
+    C1TQRecord *row=gscTriggerQueue.records;
+    assert(row->worldEpoch==7&&!row->source.epoch&&!row[1].worldEpoch);
+    if(bad==1)row->source.slot=1;
+    if(bad==2)row->source.generation=1;
+    if(bad==3)row->source.epoch=7;
+    if(bad==4)row->worldEpoch=8;
+    worldStale=bad==5;
+    level.time=f.now;session.busy=0;
+    if(!bad){
+     assert(GscMapTriggerFrame(&f,err,sizeof(err))&&worldNotes==1&&notified==1&&ran==2&&!queued);
+    }else{
+     assert(!GscMapTriggerFrame(&f,err,sizeof(err))&&!worldNotes&&!notified&&!ran);
+    }
+    worldStale=0;
+   }
+   reset(0);assert(C1TQ_Bind(&gscTriggerQueue,7,17));gscTriggerQueue.count=C1TQ_CAPACITY;
+   assert(!C1TQ_OfferWorld(&gscTriggerQueue,&brush,7,&h)&&!worldNotes&&queued==C1TQ_CAPACITY);
+   puts("PASS WORLD and entity activation on separate waves, stale, mixed and full queue");
+  }
   reset(0);gscVehicleFramesSelected=0;assert(!swing()&&!posted);gscVehicleFramesSelected=1;
   reset(0);gscOrdinaryBspSelected=0;assert(!swing()&&!posted);gscOrdinaryBspSelected=1;
   reset(0);gscVehicleBankEpoch=8;assert(!swing()&&!posted);gscVehicleBankEpoch=7;
@@ -526,6 +566,7 @@ def main():
         root = ROOT / "src/game" if path == "gsc_host/g_cod1_actor_map_previous.inc" else GAME
         source = (root / path).read_text(encoding="utf-8")
         if not names:
+            source = source.replace('#include "../cod1_gsc/gsc_world_event.h"', '')
             pieces.append(source[:source.index("static int GscTestTriggerQueueOffer(")] +
                           source[source.index("static int GscMapTriggerFrame("):])
         for name in names:

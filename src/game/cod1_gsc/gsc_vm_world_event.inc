@@ -29,12 +29,12 @@ static int world_event_final(void *opaque){
     const WorldEventFence *f=opaque;
     return f->current(f->borrow,f->event)==1;
 }
-int gsc_runtime_world_event(GscRuntime *r,GscWorldEvent e,GscWorldCurrent current,const void *borrow){
+static int world_payload(GscRuntime *r,GscWorldEvent e,GscWorldCurrent current,const void *borrow,int trigger){
     WorldEventFence guard={current,borrow,e};
     Value args[2];
     int matched=-1;
     if(!r||!current||!borrow||!e.epoch||e.epoch!=e.owner.epoch||!e.owner.generation||
-       (e.damage!=0&&e.damage!=1)||(e.damage?e.take<=0:e.take!=0))return -1;
+       (trigger&&e.damage)||(e.damage!=0&&e.damage!=1)||(e.damage?e.take<=0:e.take!=0))return -1;
     if(r->advancing||r->executing_task||r->entity_method_busy||r->entity_field_busy||
        r->entity_inheritance_busy||r->entity_sequence_busy||r->entity_prepare_busy||
        r->entity_certificate_busy||r->hud_elements_busy||r->error[0]||
@@ -47,10 +47,16 @@ int gsc_runtime_world_event(GscRuntime *r,GscWorldEvent e,GscWorldCurrent curren
     if(e.damage)scalar_integer(args,e.take);
     /* Waiter certificate callbacks may retire the allocation. Recheck
      * it before any endon cancellation, payload binding or queue store. */
-    matched=payload_deliver_guarded(r,&e.owner,e.damage?"damage":"death",args,1+e.damage,0,
+    matched=payload_deliver_guarded(r,&e.owner,trigger?"trigger":e.damage?"damage":"death",args,1+e.damage,0,
                                     NULL,0,world_event_final,&guard);
 done:
     r->advancing=0;
     if(matched>=0)endon_collect_retired(r);
     return r->error[0]?-1:matched;
+}
+int gsc_runtime_world_event(GscRuntime *r,GscWorldEvent e,GscWorldCurrent current,const void *borrow){
+    return world_payload(r,e,current,borrow,0);
+}
+int gsc_runtime_world_trigger(GscRuntime *r,GscWorldEvent e,GscWorldCurrent current,const void *borrow){
+    return world_payload(r,e,current,borrow,1);
 }

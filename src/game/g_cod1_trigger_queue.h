@@ -7,7 +7,9 @@
  * no native entity bytes, VM pointers or borrowed caller payloads are held.
  * The host supplies authority and the existing VM current-bucket operation. */
 enum { C1TQ_CAPACITY=256, C1TQ_SLOTS=2048 };
-typedef struct { GscEntityRef receiver, source; } C1TQRecord;
+/* Either an allocated source or the map-owned worldspawn. Never give
+ * the reserved WORLD slot a generation or expose it as an EntityRef. */
+typedef struct { GscEntityRef receiver, source; uint64_t worldEpoch; } C1TQRecord;
 typedef struct {
     C1TQRecord records[C1TQ_CAPACITY];
     uint64_t incarnation, epoch, session, frame;
@@ -43,7 +45,7 @@ static int C1TQ_Ref(const C1TQ *q,const GscEntityRef *r) {
     return r&&r->epoch==q->epoch&&r->generation&&r->slot<C1TQ_SLOTS;
 }
 static int C1TQ_Offer(C1TQ *q,const GscEntityRef *receiver,const GscEntityRef *source,const C1TQHost *h) {
-    C1TQRecord copy;
+    C1TQRecord copy={0};
     C1TQHost host;
     uint64_t stamp=q->incarnation;
     int ok;
@@ -60,6 +62,20 @@ static int C1TQ_Offer(C1TQ *q,const GscEntityRef *receiver,const GscEntityRef *s
      * existing activation or starts a nested VM drain. */
     ok=h->notify(h->user,&copy);
     return C1TQ_Current(q,h,stamp)&&ok;
+}
+/* Only the active script adapter can deliver an overflow inline. There
+ * is no recursive Session entry here and a full queue is left intact. */
+static int C1TQ_OfferWorld(C1TQ *q,const GscEntityRef *receiver,uint64_t epoch,const C1TQHost *h) {
+    C1TQRecord copy={0};
+    C1TQHost host;
+    uint64_t stamp=q->incarnation;
+    if(!h||!epoch||epoch!=q->epoch||!C1TQ_Ref(q,receiver)||q->count>=C1TQ_CAPACITY)return 0;
+    host=*h;h=&host;
+    copy.receiver=*receiver;copy.worldEpoch=epoch;
+    if(!C1TQ_Current(q,h,stamp)||!h->live(h->user,&copy.receiver)||
+       !C1TQ_Current(q,h,stamp)||q->epoch!=epoch||q->count>=C1TQ_CAPACITY)return 0;
+    q->records[q->count++]=copy;
+    return 1;
 }
 static int C1TQ_Drain(C1TQ *q,uint64_t frame,const C1TQHost *h) {
     C1TQHost host;
@@ -81,10 +97,13 @@ static int C1TQ_Drain(C1TQ *q,uint64_t frame,const C1TQHost *h) {
             while(q->cursor<q->count){
                 C1TQRecord copy=q->records[q->cursor];
                 int live,ok;
-                if(!C1TQ_Ref(q,&copy.receiver)||!C1TQ_Ref(q,&copy.source))goto done;
+                if(!C1TQ_Ref(q,&copy.receiver))goto done;
+                if(copy.worldEpoch){
+                    if(copy.worldEpoch!=q->epoch||copy.source.epoch||copy.source.generation||copy.source.slot)goto done;
+                }else if(!C1TQ_Ref(q,&copy.source))goto done;
                 live=h->live(h->user,&copy.receiver);
                 if(!C1TQ_Current(q,h,stamp))goto done;
-                if(live){
+                if(live&&!copy.worldEpoch){
                     live=h->live(h->user,&copy.source);
                     if(!C1TQ_Current(q,h,stamp))goto done;
                 }

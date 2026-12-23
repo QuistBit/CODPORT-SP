@@ -21,7 +21,8 @@ static int session_world_current(const void *p,GscWorldEvent e){
         session_animation_namespace_certificate(b->session,&b->map)&&session_world_scope(b)&&
         b->current(b->borrow,e)==1&&session_world_scope(b);
 }
-int gsc_session_world_event(GscSession *s,uint64_t id,GscWorldEvent e,GscWorldCurrent current,const void *p){
+static int session_world_payload(GscSession *s,uint64_t id,GscWorldEvent e,GscWorldCurrent current,
+                                 const void *p,int trigger){
     SessionWorldBorrow b;
     int result;
     if(!s||!p||!current||!session_enter(s,NULL,0))return -1;
@@ -31,10 +32,17 @@ int gsc_session_world_event(GscSession *s,uint64_t id,GscWorldEvent e,GscWorldCu
        !e.epoch||e.epoch!=b.map.receipt||!b.map.current){
         s->busy=0;return -1;
     }
-    result=gsc_runtime_world_event(b.runtime,e,session_world_current,&b);
+    result=trigger?gsc_runtime_world_trigger(b.runtime,e,session_world_current,&b):
+                   gsc_runtime_world_event(b.runtime,e,session_world_current,&b);
     if(!session_world_scope(&b)||gsc_runtime_error(b.runtime)[0]){
         session_failed(s,"world payload notification cancelled",NULL,0);return -1;
     }
     s->busy=0;
     return result;
+}
+int gsc_session_world_event(GscSession *s,uint64_t id,GscWorldEvent e,GscWorldCurrent current,const void *p){
+    return session_world_payload(s,id,e,current,p,0);
+}
+int gsc_session_world_trigger(GscSession *s,uint64_t id,GscWorldEvent e,GscWorldCurrent current,const void *p){
+    return session_world_payload(s,id,e,current,p,1);
 }

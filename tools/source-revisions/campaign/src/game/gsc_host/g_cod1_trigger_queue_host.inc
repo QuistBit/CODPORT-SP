@@ -1,5 +1,6 @@
-/* Existing native-thread GAME profile only. Earlier event constructors keep
- * their delivery protocol. No world reference, timer or damage-notify grant. */
+#include "../cod1_gsc/gsc_world_event.h"
+/* The ordinary campaign queue also accepts script shots from worldspawn.
+ * Legacy native-thread producers keep their entity-only protocol. */
 static int GscTestTriggerQueueSelected(void){
  return gscTestEntityMode==43&&gscTestTurret.nativeThreads&&!gscVehicleFramesSelected;
 }
@@ -29,10 +30,33 @@ static int GscTestTriggerCurrent(void *user){
 static int GscTestTriggerLive(void *user,const GscEntityRef *ref){
  (void)user;return G_Cod1EntitySameAllocation(ref);
 }
+typedef struct {
+ GscTriggerContext *context;
+ GscEntityRef receiver;
+} GscTriggerWorld;
+static int GscTriggerWorldCurrent(const void *opaque,GscWorldEvent e){
+ const GscTriggerWorld *b=opaque;
+ GscTriggerContext *c=b->context;
+ cod1DamageSource_t world={0};
+ world.kind=COD1_DAMAGE_SOURCE_WORLD;world.worldEpoch=e.epoch;
+ return c->map&&c->epoch==e.epoch&&e.owner.epoch==e.epoch&&!e.take&&!e.damage&&
+        !memcmp(&b->receiver,&e.owner,sizeof(e.owner))&&GscTestTriggerCurrent(c)&&
+        G_Cod1DamageSourceCurrent(&world)&&G_Cod1EntitySameAllocation(&e.owner)&&GscTestTriggerCurrent(c);
+}
 static int GscTestTriggerNotify(void *user,const C1TQRecord *record){
  GscTriggerContext *c=user;GscSessionSnapshot s;GscEventValue value={0};int woken=-1;
  if(!GscTestTriggerCurrent(c)||!gsc_session_snapshot(c->session,&s)||s.session_id!=c->id||
     s.busy||s.error[0]||!s.has_runtime)return 0;
+ if(record->worldEpoch){
+  GscWorldEvent e={0};
+  GscTriggerWorld b={c,record->receiver};
+  e.owner=record->receiver;e.epoch=record->worldEpoch;
+  if(!GscTriggerWorldCurrent(&b,e))return 0;
+  if(s.state==GSC_SESSION_COMPLETED)return s.active_threads==0;
+  return s.state==GSC_SESSION_RUNNING&&
+         gsc_session_world_trigger(c->session,c->id,e,GscTriggerWorldCurrent,&b)>=0&&
+         GscTriggerWorldCurrent(&b,e);
+ }
  /* COMPLETED has no READY/SLEEP/EVENT tasks (same invariant as combat's
   * completed notification lane). No script can receive this activation.
   * Do not reopen the Session or weaken the public RUNNING notify API. */

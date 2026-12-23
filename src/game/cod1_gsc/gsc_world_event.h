@@ -12,6 +12,10 @@ typedef struct {
 } GscWorldEvent;
 typedef int (*GscWorldCurrent)(const void *,GscWorldEvent);
 /* Return the number of awakened tasks, or -1 on refusal. */
+/* A trigger activation has one WORLD argument. Keep this entry separate
+ * from the damage/death discriminator and from public entity payloads. */
+int gsc_session_world_trigger(struct GscSession *,uint64_t,GscWorldEvent,GscWorldCurrent,const void *);
+int gsc_runtime_world_trigger(GscRuntime *,GscWorldEvent,GscWorldCurrent,const void *);
 int gsc_session_world_event(struct GscSession *,uint64_t,GscWorldEvent,GscWorldCurrent,const void *);
 int gsc_runtime_world_event(GscRuntime *,GscWorldEvent,GscWorldCurrent,const void *);
 #endif
