@@ -3957,13 +3957,13 @@ void PM_UpdateLean( playerState_t *ps, usercmd_t *cmd, pmove_t *tpm ) {
 
     if(BG_Cod1LeanActive(ps)) {
         /* Native 0x30006470: grounded ordinary player or noclip. Moving and
-         * firing do not cancel lean. Unmapped script side-permission flags
-         * remain a future script bridge; existing mounted/frozen gates apply. */
+         * firing do not cancel lean. Each side has its own script gate. */
         if((ps->pm_type==PM_NORMAL && ps->groundEntityNum!=ENTITYNUM_NONE) || ps->pm_type==PM_NOCLIP) {
             if(!(ps->pm_flags&PMF_IGNORE_INPUT) &&
                !(ps->eFlags&(EF_MELEE_ACTIVE|EF_MG42_ACTIVE)) && !ps->persistant[PERS_HWEAPON_USE]) {
-                if(cmd->wbuttons&WBUTTON_LEANLEFT)leaning--;
-                if(cmd->wbuttons&WBUTTON_LEANRIGHT)leaning++;
+                int blocked=ps->stats[STAT_COD1_MODE];
+                if((cmd->wbuttons&WBUTTON_LEANLEFT)&&!(blocked&COD1_BLOCK_LEAN_LEFT))leaning--;
+                if((cmd->wbuttons&WBUTTON_LEANRIGHT)&&!(blocked&COD1_BLOCK_LEAN_RIGHT))leaning++;
             }
         }
         ps->leanf=COD1_LeanStep(ps->leanf,leaning,BG_Cod1LeanLimit(ps),pml.msec);
@@ -4743,14 +4743,14 @@ int PM_Cod1BoundRun(pmove_t *move,int (*current)(void *),void *owner){
     extern vmCvar_t bg_prone_yawcap,bg_prone_softyawedge;
     cod1LinkProfile_t profile={&pose,bg_prone_yawcap.integer,
         bg_prone_softyawedge.integer,1,0,0,PM_Cod1AfterTimer,current,owner};
-    /* No implicit permissions. This isolated proposal does not activate
-     * contacts, lean inputs or historical prone-angle traces. */
     if(!cod1BoundRunning || !move || !move->ps || !current || !owner ||
-       (move->cmd.wbuttons&(WBUTTON_LEANLEFT|WBUTTON_LEANRIGHT)) ||
-       move->ps->leanf!=0 || (move->ps->pm_flags&PMF_COD1_PRONE) ||
+       !(move->ps->leanf>=-1.0f && move->ps->leanf<=1.0f) ||
+       (move->ps->pm_flags&PMF_COD1_PRONE) ||
        move->ps->mins[2]!=-24 || move->ps->standViewHeight!=36 ||
        move->ps->crouchViewHeight!=16 || !isfinite(move->ps->cod1EyeHeight))
         return C1LC_UNAVAILABLE;
+    profile.allowLeft=!(move->ps->stats[STAT_COD1_MODE]&COD1_BLOCK_LEAN_LEFT);
+    profile.allowRight=!(move->ps->stats[STAT_COD1_MODE]&COD1_BLOCK_LEAN_RIGHT);
     pm=move;
     return PM_Cod1LinkCommand(move,&profile);
 }

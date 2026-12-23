@@ -15,6 +15,12 @@
 #define COD1_STANCE_PERMISSION_SHIFT 8
 #define COD1_STANCE_PERMISSION_MASK (7 << COD1_STANCE_PERMISSION_SHIFT)
 #define COD1_STANCE_PERMISSION_BIT(stance) (1 << (COD1_STANCE_PERMISSION_SHIFT+(stance)))
+/* GAME 15E60, 15EE0 and CGAME 6470. The independent left/right
+ * prohibitions follow the three stance flags in the same network stat.
+ * Weapon mode changes leave all five permission bits alone. */
+#define COD1_BLOCK_LEAN_LEFT  (1 << 11)
+#define COD1_BLOCK_LEAN_RIGHT (1 << 12)
+#define COD1_MOTION_PERMISSION_MASK (COD1_STANCE_PERMISSION_MASK|COD1_BLOCK_LEAN_LEFT|COD1_BLOCK_LEAN_RIGHT)
 /* Order: stand=0, crouch=1, prone=2. Native ordinary arbitration
  * GAME 20005C61..20005D42. -1 is the native all-stances-disallowed error.
  * Linked-player and other special movement branches have separate contracts. */

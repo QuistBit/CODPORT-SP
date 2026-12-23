@@ -1416,8 +1416,8 @@ static int entity_method_argument_kind(int descriptor) {
     if(descriptor==503)return V_NODE;
     if(attachment_query_kind(descriptor))return V_NUMBER;
     if(spatial_method_kind(descriptor))return V_ENTITY;
-    if(player_method_kind(descriptor)>=GSC_PLAYER_ALLOW_STAND&&player_method_kind(descriptor)<=GSC_PLAYER_ALLOW_PRONE)return V_NUMBER;
-    if(player_method_kind(descriptor)==GSC_PLAYER_SET_ANGLES)return V_VECTOR;
+    if(player_method_kind(descriptor)>=GSC_PLAYER_ALLOW_STAND&&player_method_kind(descriptor)<=GSC_PLAYER_ALLOW_LEAN_RIGHT)return V_NUMBER;
+    if(player_method_kind(descriptor)==GSC_PLAYER_SET_ANGLES||player_method_kind(descriptor)==GSC_PLAYER_SET_VELOCITY)return V_VECTOR;
     if(player_method_kind(descriptor))return (player_method_kind(descriptor)==GSC_PLAYER_FREEZE_CONTROLS||player_method_kind(descriptor)==GSC_PLAYER_SET_NORMAL_HEALTH)?V_NUMBER:V_STRING;
     return descriptor==ENTITY_METHOD_SETMODEL?V_STRING:V_VECTOR;
 }

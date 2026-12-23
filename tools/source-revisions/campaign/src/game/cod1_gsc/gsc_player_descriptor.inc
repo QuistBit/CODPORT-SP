@@ -2,7 +2,7 @@
 #define ENTITY_METHOD_PLAYER_BASE 100
 static int player_method_kind(int descriptor) {
     int kind=descriptor-ENTITY_METHOD_PLAYER_BASE;
-    return kind>=GSC_PLAYER_GET_CURRENT_WEAPON&&kind<=GSC_PLAYER_ALLOW_PRONE?kind:0;
+    return kind>=GSC_PLAYER_GET_CURRENT_WEAPON&&kind<=GSC_PLAYER_SET_VELOCITY?kind:0;
 }
 static int player_method_descriptor(const GscProgram *g,const char *name) {
     static const char *const names[]={"getcurrentweapon","hasweapon","giveweapon",
@@ -15,6 +15,13 @@ static int player_method_descriptor(const GscProgram *g,const char *name) {
         if(callable_name_equal(g,name,"allowstand"))return ENTITY_METHOD_PLAYER_BASE+GSC_PLAYER_ALLOW_STAND;
         if(callable_name_equal(g,name,"allowcrouch"))return ENTITY_METHOD_PLAYER_BASE+GSC_PLAYER_ALLOW_CROUCH;
         if(callable_name_equal(g,name,"allowprone"))return ENTITY_METHOD_PLAYER_BASE+GSC_PLAYER_ALLOW_PRONE;
+    }
+    if(g->map_player_methods_selected){
+        if(callable_name_equal(g,name,"setvelocity"))return ENTITY_METHOD_PLAYER_BASE+GSC_PLAYER_SET_VELOCITY;
+        if(g->player_stance_permissions_selected){
+            if(callable_name_equal(g,name,"allowleanleft"))return ENTITY_METHOD_PLAYER_BASE+GSC_PLAYER_ALLOW_LEAN_LEFT;
+            if(callable_name_equal(g,name,"allowleanright"))return ENTITY_METHOD_PLAYER_BASE+GSC_PLAYER_ALLOW_LEAN_RIGHT;
+        }
     }
     if(callable_name_equal(g,name,"setplayerangles"))return ENTITY_METHOD_PLAYER_BASE+GSC_PLAYER_SET_ANGLES;
     if(callable_name_equal(g,name,"getweaponslotweapon"))return ENTITY_METHOD_PLAYER_BASE+GSC_PLAYER_GET_SLOT_WEAPON;
@@ -37,7 +44,7 @@ static int player_method_descriptor(const GscProgram *g,const char *name) {
 }
 static int player_method_arity(int descriptor) {
     int kind=player_method_kind(descriptor);
-    if(kind>=GSC_PLAYER_ALLOW_STAND&&kind<=GSC_PLAYER_ALLOW_PRONE)return 1;
+    if(kind>=GSC_PLAYER_ALLOW_STAND&&kind<=GSC_PLAYER_SET_VELOCITY)return 1;
     if(kind==GSC_PLAYER_SET_ANGLES||kind==GSC_PLAYER_GET_SLOT_WEAPON||kind==GSC_PLAYER_SET_NORMAL_HEALTH||kind==GSC_PLAYER_SET_VIEWMODEL||kind==GSC_PLAYER_GIVE_MAX_AMMO)return 1;
     if(kind==GSC_PLAYER_SET_AMMO_CLIP||kind==GSC_PLAYER_SET_AMMO_STOCK||kind==GSC_PLAYER_SHELLSHOCK)return 2;
     if(kind==GSC_PLAYER_HAS_WEAPON||kind==GSC_PLAYER_GIVE_WEAPON||
@@ -47,7 +54,8 @@ static int player_method_arity(int descriptor) {
 }
 static int player_method_arguments(const GscProgram*g,int d,int n){
  int k=player_method_kind(d);
- if(g->map_player_methods_selected&&(k==GSC_PLAYER_SET_NORMAL_HEALTH||k==GSC_PLAYER_GET_NORMAL_HEALTH||k==GSC_PLAYER_GIVE_MAX_AMMO||k==GSC_PLAYER_SET_VIEWMODEL||k==GSC_PLAYER_GET_STANCE))
+ if(g->map_player_methods_selected&&((k>=GSC_PLAYER_ALLOW_LEAN_LEFT&&k<=GSC_PLAYER_SET_VELOCITY)||
+    k==GSC_PLAYER_SET_NORMAL_HEALTH||k==GSC_PLAYER_GET_NORMAL_HEALTH||k==GSC_PLAYER_GIVE_MAX_AMMO||k==GSC_PLAYER_SET_VIEWMODEL||k==GSC_PLAYER_GET_STANCE))
     return n>=player_method_arity(d)&&n<=MAX_PARAMS;
  return n==player_method_arity(d);
 }

@@ -2202,7 +2202,8 @@ enum {
     GSC_PLAYER_GET_FRACTION_MAX_AMMO,
     GSC_PLAYER_GET_STANCE,
     GSC_PLAYER_SET_NORMAL_HEALTH, GSC_PLAYER_GET_NORMAL_HEALTH, GSC_PLAYER_SET_VIEWMODEL, GSC_PLAYER_GIVE_MAX_AMMO, GSC_PLAYER_SHELLSHOCK, GSC_PLAYER_STOP_SHELLSHOCK, GSC_PLAYER_GET_SLOT_WEAPON, GSC_PLAYER_SET_ANGLES,
-    GSC_PLAYER_ALLOW_STAND, GSC_PLAYER_ALLOW_CROUCH, GSC_PLAYER_ALLOW_PRONE
+    GSC_PLAYER_ALLOW_STAND, GSC_PLAYER_ALLOW_CROUCH, GSC_PLAYER_ALLOW_PRONE,
+    GSC_PLAYER_ALLOW_LEAN_LEFT, GSC_PLAYER_ALLOW_LEAN_RIGHT, GSC_PLAYER_SET_VELOCITY
 };
 enum { GSC_PLAYER_RESULT_VOID=0,GSC_PLAYER_RESULT_INT,GSC_PLAYER_RESULT_STRING,
     GSC_PLAYER_RESULT_FLOAT };
@@ -2212,7 +2213,8 @@ typedef struct {
     char weapon[128];
     int32_t value;
     float number; /* Explicit numeric lane; zero for unrelated methods. */
-    uint32_t angles_bits[3]; /* setPlayerAngles only; canonical zero otherwise. */
+    /* One vector, selected by kind. All other methods carry zeroes. */
+    union {uint32_t angles_bits[3],velocity_bits[3];};
 } GscPlayerNativeRequest;
 typedef struct { int kind;int32_t value;char text[128];float number; } GscPlayerNativeResult;
 /* Inputs/results are owned copies, never native engine pointers. Check the
@@ -2342,6 +2344,10 @@ int gsc_runtime_training_appearance(GscRuntime*,const GscEntityRef*,int,GscTrain
 #define COD1_ROTATE_ROLL 514
 #define COD1_LAUNCH 515
 #define COD1_ROTATE_TO 516
+#define COD1_ROTATE_PITCH 520
+#define COD1_MOVE_X 521
+#define COD1_MOVE_Y 522
+#define COD1_MOVE_Z 523
 int gsc_program_select_map_actor_goal(GscProgram*);
 int gsc_program_select_entity_goal(GscProgram *);
 typedef struct {GscEntityRef entity;union {GscNodeRef node;GscEntityRef target;};int now_ms;int positional;float position[3];} GscActorGoalRequest;
@@ -2615,7 +2621,8 @@ int gsc_program_select_r216_items(GscProgram *);
 /* Explicit nonblocking yaw motion with finite typed ramp times in seconds. */
 typedef struct {
     GscEntityRef entity;
-    float yaw,seconds,accel,decel;
+    union {float yaw,distance;};
+    float seconds,accel,decel;
     int method,operandsValid;
     float velocity[3];
     int64_t now_ms;

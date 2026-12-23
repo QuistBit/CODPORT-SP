@@ -74,15 +74,18 @@ static int player_native_invoke(GscRuntime *r,const Value *receiver,int descript
     memset(&request,0,sizeof(request));memset(&result,0,sizeof(result));
     memset(&staged,0,sizeof(staged));owner=receiver->entity;
     request.player=owner;request.kind=kind;request.now_ms=r->now_ms;
-    if(kind>=GSC_PLAYER_ALLOW_STAND&&kind<=GSC_PLAYER_ALLOW_PRONE){
+    if(kind>=GSC_PLAYER_ALLOW_STAND&&kind<=GSC_PLAYER_ALLOW_LEAN_RIGHT){
         if(!r->program->player_stance_permissions_selected||
            !scalar_get_integer(r,&args[0],line,&request.value))return 0;
     }
-    if(kind==GSC_PLAYER_SET_ANGLES){
-        if(args[0].kind!=V_VECTOR)return rfail(r,line,"setPlayerAngles requires a vector");
-        memcpy(request.angles_bits,args[0].vector,sizeof(request.angles_bits));
-        {unsigned i;for(i=0;i<3;i++)if((request.angles_bits[i]&0x7f800000u)==0x7f800000u)
-            return rfail(r,line,"setPlayerAngles requires finite coordinates");}
+    if(kind==GSC_PLAYER_SET_ANGLES||kind==GSC_PLAYER_SET_VELOCITY){
+        uint32_t *bits=kind==GSC_PLAYER_SET_ANGLES?request.angles_bits:request.velocity_bits;
+        const char *name=kind==GSC_PLAYER_SET_ANGLES?"setPlayerAngles":"setVelocity";
+        unsigned i;
+        if(args[0].kind!=V_VECTOR)return rfail(r,line,"%s requires a vector",name);
+        memcpy(bits,args[0].vector,sizeof(request.angles_bits));
+        for(i=0;i<3;i++)if((bits[i]&0x7f800000u)==0x7f800000u)
+            return rfail(r,line,"%s requires finite coordinates",name);
     }
     if(kind==GSC_PLAYER_GET_SLOT_WEAPON||kind==GSC_PLAYER_HAS_WEAPON||kind==GSC_PLAYER_GIVE_WEAPON||
        kind==GSC_PLAYER_TAKE_WEAPON||kind==GSC_PLAYER_SWITCH_TO_WEAPON||

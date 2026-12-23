@@ -1,0 +1,228 @@
+"""Link player motion commands to GAME state and shared input processing."""
+import argparse
+from pathlib import Path
+import subprocess
+import tempfile
+
+from run_campaign_entity_knob_test import extract, routine
+from run_campaign_vehicle_event_test import ROOT, CAMPAIGN, stage
+
+CHECK = r"""
+#include <assert.h>
+#include <stdio.h>
+#include <math.h>
+#include "g_local.h"
+#include "gsc_fixture.h"
+#include "gsc_session.h"
+#include "bg_cod1_lean.h"
+void __cdecl G_Printf(const char*fmt,...){(void)fmt;}
+level_locals_t level;
+gentity_t g_entities[MAX_GENTITIES];
+vmCvar_t g_gametype;
+static int cod1EntityReady=1;
+static gclient_t client;
+static GscEntityRef owner={51,0,6};
+static int updates,scenario,fault,serial;
+static struct {int msec;} pml;
+static int G_Cod1MapEntities(void){return 1;}
+static int EntityValidate(void*u,const GscEntityRef*e){return !memcmp(e,&owner,sizeof(owner));}
+static int PlayerNormalHealthBorrowed(const void*p,size_t n){return 0;}
+typedef struct {int stamp;} cod1PlayerLifetime_t;
+static int G_Cod1PlayerLifetimeRead(const GscEntityRef*r,cod1PlayerLifetime_t*out){
+ out->stamp=serial;return EntityValidate(NULL,r);
+}
+static int G_Cod1PlayerLifetimePrivate(const void*p,size_t n){return 0;}
+static int G_Cod1PlayerLifetimeSameCompleted(const cod1PlayerLifetime_t*r){return r->stamp==serial;}
+static void G_Cod1PlayerLifetimeActivity(gentity_t*e){assert(e==g_entities);updates++;}
+static void EntityError(char*p,size_t n,const char*m){snprintf(p,n,"%s",m);}
+@GAME@
+static int cert(uint64_t n){return n==51;}
+static int lookup(void*u,const char*a,const char*b,GscEntityRef*e,int*f,char*m,size_t n){
+ *e=owner;*f=1;return 1;
+}
+static int player(void*u,const GscPlayerNativeRequest*q,GscPlayerNativeResult*r,char*err,size_t n,int(*f)(void*),void*c){
+ return PlayerMotionControlInvoke(q,r,err,n,f,c);
+}
+static int gate(void*u,uint64_t id,int t,int kind,int phase,int*on,char*e,size_t n){*on=0;return 1;}
+static int console_emit_test(void*u,uint64_t id,int t,const GscConsoleEvent*v,char*e,size_t n){abort();return 0;}
+static int fog(void*u,uint64_t id,int now,const GscFogEvent*e){abort();return 0;}
+static int shell(void*u,uint64_t id,int now,const GscShellshockEvent*e,char*m,size_t n){abort();return 0;}
+static int script(void*u,const char*path,GscSessionSource*src,char*err,size_t n){
+ const char*text=NULL;
+ if(!strcmp(path,"maps/leaving.gsc"))text="main(){e=getent(\"hero\",\"targetname\");e maps\\ride::seat();}";
+ if(!strcmp(path,"maps/ride.gsc")){
+  const char*cases[]={
+   "seat(){self allowLeanLeft(0);self allowLeanRight(0);wait 0.05;"
+   "self allowLeanLeft(-1);wait 0.05;self allowLeanLeft(0);self allowLeanRight(1);wait 0.05;"
+   "self setVelocity((6.5,-18,42.25),\"unused\");self allowLeanLeft(1,\"unused\");}",
+   "seat(){self allowLeanLeft((0,0,0));}",
+   "seat(){self allowLeanRight(\"bad\");}",
+   "seat(){self setVelocity(0);}",
+   "seat(){self setVelocity();}",
+   "seat(){self allowLeanRight();}",
+   "seat(){self allowLeanLeft(0);}",
+   "seat(){self setVelocity((1,2,3));}"};
+  text=cases[scenario];
+ }
+ if(!text)return 0;
+ src->data=text;src->size=strlen(text);src->token=NULL;return 1;
+}
+static void release(void*u,const GscSessionSource*s){}
+static void input(int flags,int blocked,int direction){
+ pmove_t move={0};playerState_t ps=client.ps;
+ move.cmd.wbuttons=flags|WBUTTON_COD1_STANCE;
+ move.ps=&ps;
+ ps.pm_type=PM_NOCLIP;
+ ps.stats[STAT_COD1_EDGES]|=COD1_LEAN_ACTIVE;
+ assert((ps.stats[STAT_COD1_MODE]&(COD1_BLOCK_LEAN_LEFT|COD1_BLOCK_LEAN_RIGHT))==blocked);
+ pml.msec=35;
+ PM_UpdateLean(&ps,&move.cmd,&move);
+ assert(fabsf(ps.leanf-direction*0.1f)<0.00001f);
+ ps.leanf=0;
+ ps.pm_type=PM_NORMAL;ps.cod1LinkMode=C1LINK_BOUND;
+ assert(BG_Cod1LinkLean(&move,C1LINK_BOUND,35,!(blocked&COD1_BLOCK_LEAN_LEFT),
+         !(blocked&COD1_BLOCK_LEAN_RIGHT)));
+ assert(fabsf(ps.leanf-direction*0.1f)<0.00001f);
+ ps.leanf=0.25f;ps.pm_type=PM_NOCLIP;
+ if(!direction){
+  PM_UpdateLean(&ps,&move.cmd,&move);
+  assert(fabsf(ps.leanf-0.125f)<0.00001f);
+ }
+}
+static void directions(int blocked){
+ for(int i=0;i<4;i++){
+  int flags=(i&1?WBUTTON_LEANLEFT:0)|(i&2?WBUTTON_LEANRIGHT:0);
+  int d=!!((i&2)&&!(blocked&COD1_BLOCK_LEAN_RIGHT))-!!((i&1)&&!(blocked&COD1_BLOCK_LEAN_LEFT));
+  input(flags,blocked,d);
+ }
+}
+static int unused(void*u,const GscEntityRef*e,const float*p,char*m,size_t n){abort();return 0;}
+static void trial(int stack,int bad){
+ char error[512]={0};
+ uint64_t id;
+ GscSessionHost source={1,NULL,script,release,fog};
+ GscEntityHost entities={NULL,lookup,unused,EntityValidate};
+ GscEntityAccessHost access={0};
+ GscEntityControlHost controls={0};
+ GscSessionConsoleHost console={NULL,gate,console_emit_test,console_emit_test};
+ GscPlayerNativeHost p={NULL,player};
+ GscSessionShellshockHost shellshock={NULL,shell};
+ GscMapExecutionCertificate map={51,cert};
+ GscSession*s;
+ playerState_t before;
+ int ok,initial=COD1_STANCE_PERMISSION_BIT(2)|9;
+ updates=0;scenario=bad;controls.setorigin=unused;
+ memset(&client,0,sizeof(client));client.pers.connected=CON_CONNECTED;
+ level.clients=&client;level.maxclients=1;g_entities[0].client=&client;
+ g_gametype.integer=GT_SINGLE_PLAYER;
+ client.ps.stats[STAT_COD1_MODE]=initial;
+ VectorSet(client.ps.velocity,1,2,3);
+ VectorSet(client.ps.origin,9,10,11);
+ VectorSet(client.ps.viewangles,15,30,45);
+ before=client.ps;
+ s=gsc_session_create_with_dynamic_randomfloat(&source,&entities,&access,&controls,
+   NULL,NULL,NULL,NULL,NULL,NULL,&console,NULL,NULL,NULL,NULL,NULL,NULL,&shellshock,NULL,NULL,NULL,NULL,
+   NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,error,sizeof(error));
+ #define MUST(call) do{if(!(call)){fprintf(stderr,"%s mode=%d case=%d %s\n",#call,stack,bad,error);abort();}}while(0)
+ MUST(s&&gsc_session_select_r198_execution(s,&p,error,sizeof(error)));
+ MUST(gsc_session_select_root_map(s,&map,error,sizeof(error)));
+ if(bad!=6)MUST(gsc_session_select_player_stance_permissions(s,error,sizeof(error)));
+ if(bad!=7)MUST(gsc_session_select_map_player_methods(s,error,sizeof(error)));
+ ok=gsc_session_load(s,"maps/leaving.gsc",1,&id,error,sizeof(error));
+ if(ok){
+  if(stack)MUST(gsc_session_select_stack_vm(s,id,error,sizeof(error)));
+  ok=gsc_session_start(s,id,500,error,sizeof(error));
+ }
+ if(bad)MUST(!ok&&!updates&&error[0]);
+ else{
+  MUST(ok&&updates==2);
+  directions(COD1_BLOCK_LEAN_LEFT|COD1_BLOCK_LEAN_RIGHT);
+  MUST(gsc_session_advance(s,id,550,error,sizeof(error))&&updates==3);
+  directions(COD1_BLOCK_LEAN_RIGHT);
+  MUST(gsc_session_advance(s,id,600,error,sizeof(error))&&updates==5);
+  directions(COD1_BLOCK_LEAN_LEFT);
+  MUST(gsc_session_advance(s,id,650,error,sizeof(error))&&updates==7);
+  directions(0);
+  VectorSet(before.velocity,6.5f,-18,42.25f);
+ }
+ MUST(!memcmp(&before,&client.ps,sizeof(before)));
+ MUST(gsc_session_destroy(s,error,sizeof(error)));
+ #undef MUST
+}
+static int current(void*u){
+ if(fault==1)serial++;
+ if(fault==2)level.time++;
+ if(fault==3)cod1PlayerNativeCancelled=1;
+ if(fault==4)((GscPlayerNativeRequest*)u)->value++;
+ if(fault==5)return -1;
+ return 1;
+}
+static void refusals(void){
+ GscPlayerNativeRequest request={0};
+ GscPlayerNativeResult result={0},expected={0};
+ char error[164];
+ playerState_t before=client.ps;
+ updates=0;expected.value=7;
+ for(fault=1;fault<=10;fault++){
+  memset(&request,0,sizeof(request));
+  request.player=owner;request.kind=GSC_PLAYER_SET_VELOCITY;
+  if(fault==6)request.velocity_bits[0]=0x7f800000u;
+  if(fault==7)request.value=7;
+  if(fault==8)request.player.generation++;
+  if(fault==9){request.kind=GSC_PLAYER_ALLOW_LEAN_LEFT;request.velocity_bits[1]=1;}
+  if(fault==10)request.weapon[1]=1;
+  result=expected;
+  assert(!PlayerMotionControlInvoke(&request,&result,error,sizeof(error),current,&request));
+  assert(!memcmp(&before,&client.ps,sizeof(before))&&!memcmp(&expected,&result,sizeof(result)));
+  assert(!updates&&!cod1PlayerNativeBusy);
+ }
+}
+int main(void){
+ for(int mode=0;mode<2;mode++){
+  for(int bad=0;bad<=7;bad++)trial(mode,bad);
+  printf("PASS mode=%d seat to exit, 16 input pairs, preserved stance and weapon bits, 7 refusals\n",mode);
+ }
+ refusals();
+ puts("PASS 10 atomic player motion refusals");
+ return 0;
+}
+"""
+
+
+def source():
+    game = ROOT / "src/game"
+    host = CAMPAIGN / "src/game/gsc_host/g_cod1_player_natives.inc"
+    motion = CAMPAIGN / "src/game/bg_pmove.c"
+    link = game / "bg_cod1_link_move.h"
+    parts = [
+        extract(host, "static int cod1PlayerNativeBusy", "static int PlayerNativeWeapon("),
+        (game / "gsc_host/g_cod1_player_stance_permissions.inc").read_text(encoding="utf-8"),
+        extract(motion, "void PM_UpdateLean(", "\tif ( ps->aiChar )") + "\n}\n",
+        extract(link, "enum { C1LINK_FREE", "/* Player prone"),
+        extract(link, "#define COD1_PLAYER_MASK", "static int BG_Cod1HullMask("),
+        routine(link, "static int BG_Cod1LinkBound("),
+        routine(link, "static int BG_Cod1LinkLean("),
+    ]
+    assert "after.stats[STAT_COD1_MODE]&=COD1_MOTION_PERMISSION_MASK;" in host.read_text()
+    return CHECK.replace("@GAME@", "\n".join(parts))
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--asan", action="store_true")
+    flags = ["/Od", "/Zi", "/fsanitize=address"] if parser.parse_args().asan else ["/O2"]
+    with tempfile.TemporaryDirectory() as work:
+        path = Path(work)
+        stage(path)
+        (path / "motion.c").write_text(source(), encoding="utf-8")
+        subprocess.run(["cl", "/nologo", "/W3", "/MT", "/std:c11", "/Gy", "/Gw", *flags,
+                        "/D_CRT_SECURE_NO_WARNINGS", "/Isrc/game", "/Isrc/game/cod1_gsc",
+                        "/I", CAMPAIGN / "src/game", "/I", ROOT / "src/game", "/I", ROOT / "src/qcommon",
+                        "motion.c", "src/game/cod1_gsc/gsc_fixture.c", "src/game/cod1_gsc/gsc_session.c",
+                        "src/game/cod1_gsc/gsc_native_imports.c",
+                        "/link", "/opt:ref", "/incremental:no", "/stack:8388608"], cwd=path, check=True)
+        subprocess.run([path / "motion.exe"], cwd=path, check=True)
+
+
+if __name__ == "__main__":
+    main()
