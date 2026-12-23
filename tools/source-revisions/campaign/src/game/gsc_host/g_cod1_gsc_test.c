@@ -320,6 +320,11 @@ static int GscTestCombatSourceCurrent(const GscCombatEventTicket*);
 static int gscVehicleFramesSelected;
 static int gscOrdinaryBspSelected;
 #include "g_cod1_vehicle_host.inc"
+static int GscSelectMapCollision(GscSession *session,char *error,size_t cap){
+    GscEntityCollisionHost host=*G_Cod1R200CollisionHost();
+    host.use_by=GscGameUseBy;
+    return gsc_session_select_r200_entity_collision(session,&host,error,cap);
+}
 static int GscCampaignProgramCurrent(uint64_t epoch);
 #include "../g_cod1_actor_read_phase.h"
 /* The sealed request carries the compiled node count. A script lease can exist
@@ -2014,7 +2019,7 @@ static void GscTestInitPhase( int levelTime,int early ) {
 
         if(gscTestEntityMode==43&&gscTestSession&&
            (!gsc_session_select_r200_hud_elements(gscTestSession,&gscTestHudHost,error,sizeof(error))||
-            (!gsc_session_select_r200_entity_collision(gscTestSession,G_Cod1R200CollisionHost(),error,sizeof(error)) || !gsc_session_select_connectpaths(gscTestSession,GscTestConnectPaths)||!gsc_session_select_disconnectpaths(gscTestSession,GscTestDisconnectPaths)))){
+            (!GscSelectMapCollision(gscTestSession,error,sizeof(error)) || !gsc_session_select_connectpaths(gscTestSession,GscTestConnectPaths)||!gsc_session_select_disconnectpaths(gscTestSession,GscTestDisconnectPaths)))){
             G_Printf("[GSC R200] HUD/collision selection failed: %s\n",error);GscTestDrop();GscTestLeave();return;
         }
         if(gscTestEntityMode==43)G_Printf("[GSC R200] mode43 real HUD stopwatch and brush collision selected\n");

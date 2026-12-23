@@ -533,6 +533,7 @@ static int GscPlacedVehiclesStart(void) {
 static const GscVehicleSpawnHost gscVehicleHost={NULL,GscVehiclePrepare,GscVehicleFinish};
 #include "g_cod1_vehicle_methods.inc"
 #include "g_cod1_vehicle_driver.inc"
+#include "g_cod1_vehicle_seat.inc"
 #include "g_cod1_vehicle_frame.inc"
 #include "g_cod1_vehicle_delete.inc"
 #include "../bg_cod1_vehicle_compass14.h"
