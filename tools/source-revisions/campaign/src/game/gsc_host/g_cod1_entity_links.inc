@@ -493,6 +493,13 @@ static int EntityLinkInvoke(void*u,const GscEntityLinkRequest*input,char*error,s
  if(!input||!current||!ActorGoalBuffers(input,sizeof(*input),NULL,0,error,cap))return 0;
  if(cod1EntityLinkBusy){cod1EntityLinkCancelled=1;return 0;}q=*input;cod1EntityLinkBusy=1;cod1EntityLinkCancelled=0;
  if(!EntityLinkContext(&q,current,ctx)||memcmp(input,&q,sizeof(q))||!EntityLinkCapable(&q.child))goto done;
+ if(q.operation==GSC_ENTITY_PLAYER_LINK_CHECK||q.operation==GSC_ENTITY_PLAYER_LINK_ATTACH){
+    if(q.child.slot>=MAX_CLIENTS||!G_Cod1PlayerLinkReady(&q.child)){
+        EntityError(error,cap,"playerlinkto requires a player");goto done;
+    }
+    if(q.argc<1||q.explicit_offsets)goto done;
+    if(q.operation==GSC_ENTITY_PLAYER_LINK_CHECK){ok=1;goto done;}
+ }
  actorSerial=EntityLinkActor(&q.child);
  if(q.operation==GSC_ENTITY_LINK_CHECK){ok=1;goto done;}
  if(q.operation==GSC_ENTITY_UNLINK){
@@ -502,7 +509,13 @@ static int EntityLinkInvoke(void*u,const GscEntityLinkRequest*input,char*error,s
     else ok=EntityLinkDetach(&q.child,1);
     goto done;
  }
- if(q.operation!=GSC_ENTITY_LINK_ATTACH||!G_Cod1EntitySameAllocation(&q.parent)||q.parent.epoch!=q.child.epoch||!memchr(q.tag,0,sizeof(q.tag))||(q.explicit_offsets!=0&&q.explicit_offsets!=1))goto done;
+ if((q.operation!=GSC_ENTITY_LINK_ATTACH&&q.operation!=GSC_ENTITY_PLAYER_LINK_ATTACH)||
+    !G_Cod1EntitySameAllocation(&q.parent)||q.parent.epoch!=q.child.epoch||
+    !memchr(q.tag,0,sizeof(q.tag))||(q.explicit_offsets!=0&&q.explicit_offsets!=1))goto done;
+ /* GAME writes scale before 44B90 unlinks the previous parent. A cycle
+  * or missing tag does not undo that prefix. No other method resets it. */
+ if(q.operation==GSC_ENTITY_PLAYER_LINK_ATTACH&&
+    ((q.argc<2&&q.tag[0])||!G_Cod1PlayerLinkScale(&q.child,q.argc>=3?q.scale:NULL)))goto done;
  /* The unlink prefix precedes tag errors. Lookup never loads a model. */
  if(!EntityLinkDetach(&q.child,1))goto done;
  if(q.tag[0]&&(!EntityLinkLookup(&q,&tag)||cod1EntityLinkCancelled||

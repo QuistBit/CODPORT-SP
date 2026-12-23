@@ -52,6 +52,7 @@ static int session_map_entity_link(GscSession*s,const GscEntityLinkRequest*input
     l.original.child.epoch!=l.map.receipt||
     (l.original.operation!=GSC_ENTITY_UNLINK&&l.original.parent.epoch!=l.map.receipt)||
     (l.original.operation!=GSC_ENTITY_LINK_CHECK&&l.original.operation!=GSC_ENTITY_LINK_ATTACH&&
+     l.original.operation!=GSC_ENTITY_PLAYER_LINK_CHECK&&l.original.operation!=GSC_ENTITY_PLAYER_LINK_ATTACH&&
      l.original.operation!=GSC_ENTITY_UNLINK))return 0;
  l.physical=l.original;l.physical.now_ms=(int)(l.origin+l.original.now_ms);l.expected=l.physical;
  token=(void*)++session_link_serial;session_link_call=&l;

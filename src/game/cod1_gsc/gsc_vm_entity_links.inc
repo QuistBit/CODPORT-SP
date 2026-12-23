@@ -28,10 +28,27 @@ static int entity_link_invoke(GscRuntime*r,const Value*receiver,int descriptor,c
   * resolves the actual parent and reads optional getters after that support. */
  if(argc<1||args[0].kind!=V_ENTITY){rfail(r,line,"linkto argument0 is not an entity");goto done;}
  q.parent=args[0].entity;q.operation=GSC_ENTITY_LINK_CHECK;
+#ifdef GSC_ENTITY_PLAYER_LINKS
+ if(descriptor==ENTITY_PLAYER_LINK_METHOD)q.operation=GSC_ENTITY_PLAYER_LINK_CHECK;
+#endif
  if(!entity_link_call(r,&q,line))goto done;
  if(!entity_task_current(r)){result=!r->error[0];goto done;}
  finished=entity_method_finish(r,&q.parent,line);if(finished<0){result=finished==-2;goto done;}
  if(argc>=2){if(args[1].kind!=V_STRING||!memchr(args[1].str,0,sizeof(args[1].str))){rfail(r,line,"linkto GetString1 requires plain string");goto done;}memcpy(q.tag,args[1].str,sizeof(q.tag));}
+#ifdef GSC_ENTITY_PLAYER_LINKS
+ /* GAME 31780..318DC always binds relative to the parent. There is
+  * no fourth getter, even for the four-argument spelling. */
+ if(descriptor==ENTITY_PLAYER_LINK_METHOD){
+  if(argc>=3){
+   if(args[2].kind!=V_VECTOR){rfail(r,line,"playerlinkto GetVector2 requires vector");goto done;}
+   for(k=0;k<3;k++){
+    q.scale[k]=args[2].vector[k];
+    if(!isfinite(q.scale[k])){rfail(r,line,"playerlinkto scale must be finite");goto done;}
+   }
+  }
+  q.operation=GSC_ENTITY_PLAYER_LINK_ATTACH;result=entity_link_call(r,&q,line);goto done;
+ }
+#endif
  if(argc>2){
   if(args[2].kind!=V_VECTOR){rfail(r,line,"linkto GetVector2 requires vector");goto done;}
   if(argc<4||args[3].kind!=V_VECTOR){rfail(r,line,"linkto GetVector3 requires vector");goto done;}

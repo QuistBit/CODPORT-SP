@@ -2449,8 +2449,16 @@ typedef struct {
     void *user;
     int (*invoke)(void *,const GscEntityRef *,int,char *,size_t,int (*current)(void *),void *);
 } GscEntityDeleteHost;
-enum {GSC_ENTITY_LINK_CHECK=1,GSC_ENTITY_LINK_ATTACH,GSC_ENTITY_UNLINK};
-typedef struct {GscEntityRef child,parent;int operation,now_ms,argc,explicit_offsets;char tag[128];float origin[3],angles[3];} GscEntityLinkRequest;
+/* Only the campaign host owns a completed player's link history. */
+#define GSC_ENTITY_PLAYER_LINKS 1
+enum {GSC_ENTITY_LINK_CHECK=1,GSC_ENTITY_LINK_ATTACH,GSC_ENTITY_UNLINK,
+      GSC_ENTITY_PLAYER_LINK_CHECK,GSC_ENTITY_PLAYER_LINK_ATTACH};
+typedef struct {
+ GscEntityRef child,parent;
+ int operation,now_ms,argc,explicit_offsets;
+ char tag[128];
+ float origin[3],angles[3],scale[3];
+} GscEntityLinkRequest;
 typedef struct {void *user;int(*invoke)(void*,const GscEntityLinkRequest*,char*,size_t,int(*)(void*),void*);} GscEntityLinkHost;
 int gsc_program_select_entity_links(GscProgram*);
 int gsc_runtime_select_entity_links(GscRuntime*,const GscEntityLinkHost*);

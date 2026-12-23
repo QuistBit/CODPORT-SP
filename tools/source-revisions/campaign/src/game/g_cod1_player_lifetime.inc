@@ -361,6 +361,15 @@ static int Cod1LinkPlayerScale(const C1PlayerLinkRead *read,const float *scale) 
     return 1;
 }
 
+int G_Cod1PlayerLinkScale(const GscEntityRef *ref,const float *scale) {
+    C1PlayerLinkRead read;
+    if(!ref || G_Cod1PlayerLifetimePrivate(ref,sizeof(*ref)) ||
+       (scale && G_Cod1PlayerLifetimePrivate(scale,3*sizeof(float))) ||
+       !G_Cod1PlayerLinkReady(ref) || !Cod1LinkPlayerRead(ref,&read) ||
+       read.revision>=UINT64_MAX-1)return 0;
+    return Cod1LinkPlayerScale(&read,scale);
+}
+
 /* Native movement values only. RTCW pm_type has different semantics. */
 enum { C1LINK_FREE=0, C1LINK_BOUND=1, C1LINK_NOCLIP=2, C1LINK_UFO=3,
        C1LINK_DEAD=4, C1LINK_DEAD_BOUND=5 };
