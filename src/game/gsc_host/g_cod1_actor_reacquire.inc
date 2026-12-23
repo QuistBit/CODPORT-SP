@@ -9,6 +9,16 @@ typedef struct {
  C1RAView view;
  unsigned queries,tries;
 } C1MapSide;
+/* 5A670 and 5A520 can run before the preceding order's route has
+ * finished. A sight or reach probe does not consume that route. Only
+ * the ordinary route provider may retain, replace or retire it. */
+static int ActorMapSearchPath(const C1MapEngagement*c){
+ const cod1ActorRecord_t*a=c->actor;
+ const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
+ if(!C1PFShort(p,0x380))return 1;
+ return a->pathGraphReceipt&&a->pathGraphReceipt==a->goalGraphReceipt&&
+   C1PFData(p,g_entities[c->owner->entity.slot].r.currentOrigin);
+}
 static int ActorMapSideCurrent(const C1MapSide*v){
  C1MapEngagement*c=v->c;
  const cod1ActorLease_t*l=c->owner;
@@ -95,7 +105,7 @@ static int ActorMapSideRoute(void*ctx,const float*end,int*built){
  C1PNActorRouteResult result={0};
  cod1ActorRouteRequest_t request={0};
  const unsigned char*p=(const unsigned char*)c->actor->defaults.pathWords;
- if(!ActorMapSideCurrent(v)||C1PFShort(p,0x380)||!ActorMapRouteGoal(c->owner,c->actor))return 0;
+ if(!ActorMapSideCurrent(v)||!ActorMapSearchPath(c)||!ActorMapRouteGoal(c->owner,c->actor))return 0;
  request.actor=c->owner->entity;request.time=c->now;
  memcpy(request.goal,end,12);
  operation->actor.pathPlanning=1;
@@ -106,7 +116,7 @@ static int ActorMapSideRoute(void*ctx,const float*end,int*built){
   * nearest-node cache even when a second candidate is still needed. */
  memcpy(&operation->actor,c->actor,sizeof(operation->actor));
  memcpy(&operation->sentient,c->member,sizeof(operation->sentient));
- if(!ActorMapSideCurrent(v))return 0;
+ if(!ActorMapSideCurrent(v)||!ActorMapSearchPath(c))return 0;
  *built=C1PFShort(p,0x380)>0;
  return !*built||c->actor->pathGraphReceipt==c->actor->goalGraphReceipt;
 }
@@ -142,8 +152,7 @@ static int ActorMapReacquireMove(C1MapEngagement*c,const cod1ActorLease_t*target
  int valid,draw=0,ok=0,stage=1;
  v.c=c;v.target=*target;
  if(!ActorMapPathOwner(c->operation)||c->actor->pathPlanning||
-    C1PFShort((const unsigned char*)c->actor->defaults.pathWords,0x380)||
-    !ActorMapReacquireEye(target,f->target))goto done;
+    !ActorMapSearchPath(c)||!ActorMapReacquireEye(target,f->target))goto done;
  memcpy(&c->operation->actor,c->actor,sizeof(c->operation->actor));
  memcpy(&c->operation->sentient,c->member,sizeof(c->operation->sentient));
  memcpy(f->origin,g_entities[l->entity.slot].r.currentOrigin,12);
@@ -186,8 +195,7 @@ static int ActorMapReacquireNodes(C1MapEngagement*c,const cod1ActorLease_t*targe
  float eye[3];
  if(!ActorMapPathOwner(c->operation)||a->pathPlanning||!a->goalGraphReceipt||
     a->combat.receipt!=a->goalGraphReceipt||m->timer28!=205||t->rawGoal.node0040||
-    a->nativeThreatCount7c8>C1AC14_MAX||
-    C1PFShort((const unsigned char*)a->defaults.pathWords,0x380))return 0;
+    a->nativeThreatCount7c8>C1AC14_MAX||!ActorMapSearchPath(c))return 0;
  if(m->timer2c){
   if(!G_Cod1ReacquireSearch(a->goalGraphReceipt,team,c->now,l->serial,t->rawGoal.position,
      t->defaults.goalradius,origin,&list))return 0;

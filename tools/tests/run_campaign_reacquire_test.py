@@ -11,6 +11,40 @@ FIXTURE = r"""
 #include <math.h>
 #include <string.h>
 #include "bg_cod1_actor_reacquire.h"
+typedef struct {
+ struct {unsigned char pathWords[C1PF_BYTES];} defaults;
+ uint64_t pathGraphReceipt,goalGraphReceipt;
+} cod1ActorRecord_t;
+typedef struct {struct {unsigned slot;} entity;} Lease;
+typedef struct {const Lease*owner;cod1ActorRecord_t*actor;} C1MapEngagement;
+static struct {struct {float currentOrigin[3];} r;} g_entities[3];
+/* route on entry */
+static void carried(void){
+ cod1ActorRecord_t actor={0},before;
+ Lease owner={{2}};
+ C1MapEngagement c={&owner,&actor};
+ unsigned char*p=actor.defaults.pathWords;
+ uint64_t graph=UINT64_C(0x100000008);
+ assert(ActorMapSearchPath(&c));
+ for(int n=1;n<=32;n++)for(int k=0;k<n;k++){
+  actor.pathGraphReceipt=actor.goalGraphReceipt=graph;
+  C1PFSetShort(p,0x380,n);C1PFSetShort(p,0x382,n);
+  C1PFSetShort(p,0x386,k);C1PFSetShort(p,0x388,n-1);
+  C1PFSetFloat(p,0,(float)n);
+  before=actor;
+  assert(ActorMapSearchPath(&c)&&!memcmp(&before,&actor,sizeof(actor)));
+  actor.pathGraphReceipt=8;assert(!ActorMapSearchPath(&c));
+  actor.pathGraphReceipt=actor.goalGraphReceipt=0;assert(!ActorMapSearchPath(&c));
+  actor=before;g_entities[2].r.currentOrigin[1]=NAN;assert(!ActorMapSearchPath(&c));
+  g_entities[2].r.currentOrigin[1]=0;
+  C1PFSetFloat(p,(n-1)*28,INFINITY);assert(!ActorMapSearchPath(&c));
+  actor=before;C1PFSetShort(p,0x382,n-1);assert(!ActorMapSearchPath(&c));
+  actor=before;C1PFSetShort(p,0x386,n);assert(!ActorMapSearchPath(&c));
+ }
+ C1PFSetShort(p,0x380,-1);assert(!ActorMapSearchPath(&c));
+ C1PFSetShort(p,0x380,33);assert(!ActorMapSearchPath(&c));
+ puts("PASS 528 carried routes, stale graph, invalid rows, bounds and owner origin");
+}
 typedef struct {int draw,mask,failed,mode,distance,queries,steps,plans,k;} Trial;
 enum { ENTITYNUM_NONE=1023 };
 typedef struct {struct {unsigned lifeWords[64];} defaults;} Body;
@@ -74,7 +108,7 @@ int main(void){
  C1RAView v={0},before;
  float dir[2];
  int action,next,count=0;
- movement();
+ carried();movement();
  v.eye[0]=1;v.eye[1]=2;v.eye[2]=65;
  v.target[0]=500;v.target[2]=57;
  v.enemy[0]=.999f;
@@ -131,6 +165,9 @@ def main():
     a = text.index("static int ActorMapSideReach(")
     b = text.index("static int ActorMapSideRoute(", a)
     code = FIXTURE.replace("/* movement service */", text[a:b])
+    a = text.index("static int ActorMapSearchPath(")
+    b = text.index("static int ActorMapSideCurrent(", a)
+    code = code.replace("/* route on entry */", text[a:b])
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)
         (path / "side.c").write_text(code, encoding="utf-8")
