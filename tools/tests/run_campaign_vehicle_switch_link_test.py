@@ -49,7 +49,11 @@ static int G_Cod1EntitySameAllocation(const GscEntityRef*q){
 @ACCESS@
 static int vehicle_valid(void*u,const GscEntityRef*e){
  if(!G_Cod1EntitySameAllocation(e))return 0;
- if(scenario==35&&e->slot==driver.slot&&gscVehicleBusy){
+ if(gscVehicleBusy&&e->slot==driver.slot){
+  if(scenario==59)row.record.fireTime--;
+  if(scenario==62)row.mode=1;
+ }
+ if((scenario==35||scenario==60)&&e->slot==driver.slot&&gscVehicleBusy){
   driver.generation++;row.driver=driver;
  }
  return 1;
@@ -134,6 +138,14 @@ static int listen(void*p,const GscEntityRef*r,const char*e){
 static int intercept(void*u,const GscVehicleMethodRequest*q,char*err,size_t n,int(*current)(void*),void*c){
  int ok;
  assert(q->program==row.program&&current(c));
+ if(q->kind==GSC_VEHICLE_COMPASS_ADD||q->kind==GSC_VEHICLE_COMPASS_REMOVE){
+  GscVehicleRow expected=row;
+  expected.record.onCompass=q->kind==GSC_VEHICLE_COMPASS_ADD;
+  if(scenario==61)assert(expected.record.onCompass==(calls<2));
+  calls++;ok=GscVehicleMethod(NULL,q,err,n,current,c);
+  assert(ok&&!memcmp(&expected,&row,sizeof(row))&&!gsc_session_vehicle_claim(q,current,c));
+  return ok;
+ }
  if(q->kind==GSC_VEHICLE_USABLE||q->kind==GSC_VEHICLE_UNUSABLE){
   GscVehicleMethodRequest copy=*q;GscVehicleRow before=row;
   assert(!gsc_session_vehicle_claim(&copy,current,c));calls++;
@@ -208,6 +220,10 @@ static int script(void*u,const char*path,GscSessionSource*src,char*err,size_t n)
   if(scenario>=41)text="fork(v,n){t=getent(\"driver\",\"targetname\");"
    "v setTurretTargetEnt(t,(2,3,4));v waittill(\"turret_on_target\");"
    "v waittill(\"turret_on_vistarget\");v clearTurretTarget();v makeVehicleUnusable();}";
+  if(scenario>=52)text="fork(v,n){if(v IsTurretReady(2))v addVehicleToCompass();else v removeVehicleFromCompass();}";
+  if(scenario==61)text="fork(v,n){v addVehicleToCompass();v addVehicleToCompass(1);"
+   "v removeVehicleFromCompass(1);v removeVehicleFromCompass();}";
+  if(scenario==63)text="fork(v,n){v isTurretReady();v addVehicleToCompass();}";
   if(scenario==39)text="fork(v,n){if(isdefined(v getWheelSurface(\"front_left\")))v makeVehicleUsable();}";
  }
  if(!text)return 0;
@@ -239,11 +255,12 @@ static void verify(int stack,int bad){
  e->r.ownerNum=ENTITYNUM_NONE;e->health=10;
  e->spawnflags=row.spawnFlags=(bad==29||bad==39?0x24:0x25);
  e->r.contents=GscVehicleContents(e->spawnflags);
- if(bad>=30&&bad<=37){
+ if((bad>=30&&bad<=37)||(bad>=52&&bad!=57&&bad!=61)){
   row.driver=driver;e->r.ownerNum=0;
   g_entities[0].client=1;g_entities[0].r.ownerNum=(int)recorder.slot;
   if(bad==32)driver.generation++;
-  if(bad==33)g_entities[0].r.ownerNum=ENTITYNUM_NONE;
+  if(bad>=52)row.mode=bad==55?0:bad==56?1:2;
+  if(bad==33||bad==58)g_entities[0].r.ownerNum=ENTITYNUM_NONE;
   if(bad==36)e->r.contents=0x2080;
   if(bad==37)e->r.ownerNum=ENTITYNUM_NONE;
  }
@@ -262,6 +279,11 @@ static void verify(int stack,int bad){
  gscVehicleBank.definitions[0].maxBodyPitch=12;
  gscVehicleBank.definitions[0].maxBodyRoll=8;
  assert(C1V14_RecordInit(71,0,zero,zero,sound,&row.record));
+ if(bad>=52){
+  if(bad==57)row.mode=2;
+  row.record.fireTime=bad==53?1:bad==54?-1:0;
+  row.record.onCompass=bad==53;
+ }
  controls.setorigin=origin;access.getorigin=entity_origin;
  s=gsc_session_create_with_dynamic_randomfloat(&source,&entities,&access,&controls,
    NULL,NULL,NULL,NULL,NULL,NULL,&console,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,
@@ -277,7 +299,14 @@ static void verify(int stack,int bad){
  ok=gsc_session_start(s,id,level.time,error,sizeof(error));
  MUST(!memcmp(graph,vehiclePath,sizeof(graph))&&!gscVehicleBusy);
  if(bad>=28){
-  if(bad>=40){
+  if(bad>=52){
+   if(bad==52||bad==53||bad==54||bad==63)MUST(ok&&calls==1&&row.record.onCompass==(bad!=53));
+   else if(bad==61)MUST(ok&&calls==4&&!row.record.onCompass);
+   else MUST(!ok&&error[0]&&!calls&&!row.record.onCompass);
+   if(bad==59)MUST(row.record.fireTime==-1);
+   if(bad==60)MUST(driver.generation==18);
+   if(bad==62)MUST(row.mode==1);
+  }else if(bad>=40){
    listeners=s;session_id=id;
    MUST(ok&&row.record.targetActive&&row.record.targetEntity==(bad==40?2047:0));
    if(bad!=42)row.record.tags[C1VT14_BARREL]=1;
@@ -348,8 +377,8 @@ static void verify(int stack,int bad){
 }
 int main(void){
  for(int s=0;s<2;s++){
-  for(int bad=0;bad<=51;bad++)verify(s,bad);
-  printf("PASS mode=%d linked switch, jolt, 23 ticks, usability, typed driver, speed, wheel, point/entity aim, waittill, sight, stale identities\n",s);
+  for(int bad=0;bad<=63;bad++)verify(s,bad);
+  printf("PASS mode=%d linked switch, jolt, 23 ticks, usability, typed driver, player cooldown, compass, speed, wheel, point/entity aim, waittill, sight, stale identities\n",s);
  }
  return 0;
 }

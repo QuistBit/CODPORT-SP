@@ -182,6 +182,11 @@ static int GscVehicleControl(GscVehicleMethodLease *l,char *error,size_t cap){
     C1V14Record *v=&r->record;
     int target=q->kind==GSC_VEHICLE_TARGET_ENTITY;
     int clear=q->kind==GSC_VEHICLE_TARGET_CLEAR;
+    if(q->kind==GSC_VEHICLE_COMPASS_ADD||q->kind==GSC_VEHICLE_COMPASS_REMOVE){
+        /* 40500/40520. Selection of visible tanks happens in the compass collector. */
+        v->onCompass=q->kind==GSC_VEHICLE_COMPASS_ADD;
+        return 1;
+    }
     if(q->kind==GSC_VEHICLE_USABLE||q->kind==GSC_VEHICLE_UNUSABLE){
         gentity_t *e=g_entities+r->owner.slot;
         int enable=q->kind==GSC_VEHICLE_USABLE;
@@ -234,7 +239,8 @@ static int GscVehicleMethod(void*u,const GscVehicleMethodRequest*input,char*erro
  memset(&l,0,sizeof(l));l.q=*input;l.input=input;l.current=current;l.context=context;l.time=level.time;l.epoch=G_Cod1EntityMapEpoch();
  r=GscVehicleFind(&l.q.owner);if(!r||!r->committed||r->freeing||r->broken||r->program!=l.q.program||l.q.kind<1||
     (l.q.kind>GSC_VEHICLE_TARGET_CLEAR&&
-     (l.q.kind<GSC_VEHICLE_SWITCH_NODE||l.q.kind>GSC_VEHICLE_UNUSABLE)))return 0;
+     (l.q.kind<GSC_VEHICLE_SWITCH_NODE||l.q.kind>GSC_VEHICLE_UNUSABLE)&&
+     l.q.kind!=GSC_VEHICLE_COMPASS_ADD&&l.q.kind!=GSC_VEHICLE_COMPASS_REMOVE))return 0;
  if(l.q.kind>=GSC_VEHICLE_ENGINE_ON){
   if(!G_Cod1EntitySameAllocation(&l.q.owner)||!gsc_session_vehicle_claim(input,current,context))return 0;
  }
@@ -285,6 +291,14 @@ static int GscVehicleSampleRead(const GscVehicleRead*q,GscVehicleRow*r,GscVehicl
  out->serial=r->serial;out->topology=r->topology.topologySerial;
  out->bank=gscVehicleBankEpoch;out->model=r->modelIndex;
  out->definition=index;out->type=gscVehicleBank.definitions[index].type;
+ if(q->kind==GSC_VEHICLE_TURRET_READY){
+  /* 40D10 requires player control. Compare the signed countdown only
+   * after the second sample, even if both values imply "ready". */
+  if(r->mode!=2||!r->driver.epoch)return 0;
+  out->driver=r->driver;
+  memcpy(&out->raw,&r->record.fireTime,4);
+  return 1;
+ }
  if(q->kind==GSC_VEHICLE_GET_OWNER){
   /* 40440 returns undefined for the empty seat. A stale nonempty link
    * failed the reciprocal allocation checks in PreparedAtHealth. */
@@ -312,7 +326,10 @@ static int GscVehicleReadState(void*u,const GscVehicleRead*q,uint64_t nonce){
  gscVehicleBusy=1;gscVehicleCancelled=0;
  if(!GscVehicleSampleRead(q,r,&a)||!gsc_session_vehicle_read_check(q,nonce,level.time,&a.driver)||
     !GscVehicleSampleRead(q,r,&b)||memcmp(&a,&b,sizeof(a)))goto done;
- if(q->kind==GSC_VEHICLE_GET_OWNER)value.driver=b.driver;
+ if(q->kind==GSC_VEHICLE_TURRET_READY){
+  int32_t remaining;memcpy(&remaining,&b.raw,4);
+  value.driver=b.driver;value.ready=remaining<=0;
+ }else if(q->kind==GSC_VEHICLE_GET_OWNER)value.driver=b.driver;
  else if(q->kind==GSC_VEHICLE_SPEED_MPH){
   float current;memcpy(&current,&b.raw,4);
   if(!C1V14_Mph(current,&value.speed))goto done;

@@ -2480,7 +2480,8 @@ enum {GSC_VEHICLE_ATTACH_PATH=1,GSC_VEHICLE_START_PATH,GSC_VEHICLE_WAIT_NODE,GSC
  GSC_VEHICLE_ENGINE_ON,GSC_VEHICLE_ENGINE_OFF,GSC_VEHICLE_TARGET_VECTOR,
  GSC_VEHICLE_TARGET_ENTITY,GSC_VEHICLE_TARGET_CLEAR,GSC_VEHICLE_CONVERT,
  GSC_VEHICLE_SPEED_MPH,GSC_VEHICLE_WHEEL_SURFACE,GSC_VEHICLE_SWITCH_NODE,GSC_VEHICLE_JOLT_BODY,
- GSC_VEHICLE_USABLE,GSC_VEHICLE_UNUSABLE,GSC_VEHICLE_GET_OWNER,GSC_VEHICLE_FIRE};
+ GSC_VEHICLE_USABLE,GSC_VEHICLE_UNUSABLE,GSC_VEHICLE_GET_OWNER,GSC_VEHICLE_FIRE,
+ GSC_VEHICLE_TURRET_READY,GSC_VEHICLE_COMPASS_ADD,GSC_VEHICLE_COMPASS_REMOVE};
 typedef struct {
  GscEntityRef owner;uint64_t program;int now_ms,kind;
  union {
@@ -2499,7 +2500,7 @@ typedef struct {
  int now_ms,kind;
  char wheel[16];
 } GscVehicleRead;
-typedef struct {uint32_t speed;char material[16];GscEntityRef driver;} GscVehicleReading;
+typedef struct {uint32_t speed;char material[16];GscEntityRef driver;int ready;} GscVehicleReading;
 typedef struct {
  void*user;
  int(*invoke)(void*,const GscVehicleMethodRequest*,char*,size_t,int(*)(void*),void*);

@@ -41,7 +41,8 @@ int gsc_vehicle_vm_validate(const GscRuntime*r,const GscVehicleRead*q,uint64_t n
  int ok;
  if(!driver||!gsc_vehicle_vm_origin(r,q,nonce)||c->checked)return 0;
  who=*driver;
- if(memcmp(&who,&zero,sizeof(zero))&&(q->kind!=GSC_VEHICLE_GET_OWNER||
+ if(q->kind==GSC_VEHICLE_TURRET_READY&&!who.epoch)return 0;
+ if(memcmp(&who,&zero,sizeof(zero))&&((q->kind!=GSC_VEHICLE_GET_OWNER&&q->kind!=GSC_VEHICLE_TURRET_READY)||
     who.epoch!=q->owner.epoch||!who.generation||who.slot==q->owner.slot))return 0;
  c->checking=1;
  ok=entity_method_finish(c->r,&c->expected.owner,c->line);
@@ -57,7 +58,10 @@ int gsc_vehicle_vm_finish(const GscRuntime*r,const GscVehicleRead*q,uint64_t non
  GscEntityRef zero={0};
  if(!value||!gsc_vehicle_vm_origin(r,q,nonce)||!c->checked||
     memcmp(&c->value.driver,&value->driver,sizeof(value->driver)))return 0;
- if(q->kind==GSC_VEHICLE_GET_OWNER){
+ if(q->kind!=GSC_VEHICLE_TURRET_READY&&value->ready)return 0;
+ if(q->kind==GSC_VEHICLE_TURRET_READY){
+  if(!value->driver.epoch||value->material[0]||value->speed||(unsigned)value->ready>1u)return 0;
+ }else if(q->kind==GSC_VEHICLE_GET_OWNER){
   if(value->material[0]||value->speed)return 0;
   if(memcmp(&value->driver,&zero,sizeof(zero))&&
      (!value->driver.generation||value->driver.epoch!=q->owner.epoch||
@@ -97,10 +101,13 @@ static int vehicle_read_invoke(GscRuntime*r,const Value*self,int d,const Value*a
  vehicleVMRead=NULL;r->entity_method_busy=0;
  if(finished==-2||c.retired)return !r->error[0];
  if(!accepted)return rfail(r,line,"vehicle %s read refused or expired",
+                  c.expected.kind==GSC_VEHICLE_TURRET_READY?"player turret readiness":
                   c.expected.kind==GSC_VEHICLE_SPEED_MPH?"speed":c.expected.kind==GSC_VEHICLE_GET_OWNER?"owner":"wheel");
  if(out){
   memset(out,0,sizeof(*out));
-  if(c.expected.kind==GSC_VEHICLE_GET_OWNER){
+  if(c.expected.kind==GSC_VEHICLE_TURRET_READY){
+   out->kind=V_NUMBER;out->integer=1;out->number=c.value.ready;
+  }else if(c.expected.kind==GSC_VEHICLE_GET_OWNER){
    if(c.value.driver.epoch){out->kind=V_ENTITY;out->entity=c.value.driver;}
   }else if(c.expected.kind==GSC_VEHICLE_SPEED_MPH){
    float speed;memcpy(&speed,&c.value.speed,4);out->kind=V_NUMBER;out->number=speed;
