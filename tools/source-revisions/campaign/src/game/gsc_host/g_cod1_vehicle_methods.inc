@@ -10,7 +10,11 @@ static int GscVehicleMethodBase(const GscVehicleMethodLease*l){
  GscVehiclePreparedAtHealth(l->row,l->health)&&
  (l->q.kind<GSC_VEHICLE_ENGINE_ON||(l->epoch==gscVehicleBankEpoch&&l->epoch&&
   g_gametype.integer==GT_SINGLE_PLAYER&&G_Cod1MapEntities()&&
-  l->row->record.entity==(int)l->q.owner.slot&&!l->row->deleteAttempted))&&(!l->graph.epoch||G_Cod1VehiclePathCurrent(&l->graph,(l->q.kind==1||l->q.kind==3)?&l->q.node:NULL));
+  l->row->record.entity==(int)l->q.owner.slot&&!l->row->deleteAttempted))&&
+ (!l->graph.epoch||(l->q.kind==GSC_VEHICLE_SWITCH_NODE?
+    G_Cod1VehiclePathCurrent(&l->graph,l->q.switch_nodes)&&
+    G_Cod1VehiclePathCurrent(&l->graph,l->q.switch_nodes+1):
+    G_Cod1VehiclePathCurrent(&l->graph,(l->q.kind==1||l->q.kind==3)?&l->q.node:NULL)));
 }
 static int GscVehicleMethodCurrent(GscVehicleMethodLease*l){return GscVehicleMethodBase(l)&&l->current(l->context)==1&&GscVehicleMethodBase(l);}
 #include "../bg_cod1_vehicle_ground14.h"
@@ -174,12 +178,34 @@ static int GscVehicleMethodPublish(GscVehicleMethodLease*l,const C1V14Record*rec
 /* 40540/40560 and 40580/40620/40700 write only vehicle-owned state.
  * Helper links, trajectory, pose and event publication belong to other phases.
  * No host callbacks between the last authorization and these writes. */
+/* Only the outgoing switch command can change the two private nodes.
+ * A subsequent attach overwrites both, as on the original path. */
+static int GscVehicleSwitch(GscVehicleMethodLease *l,char *error,size_t cap){
+ const GscVehicleNodeRef *nodes=l->q.switch_nodes;
+ GscVehicleRow *r=l->row;
+ C1V14Record next;
+ if(!G_Cod1VehiclePathCopy(nodes,gscVehicleGraph,GSC_VEHICLE_NODE_CAPACITY,&l->graph)||
+    !GscVehicleMethodCurrent(l)||
+    (r->pathLease.epoch&&!G_Cod1VehiclePathCurrent(&r->pathLease,nodes+1))){
+    GscTestError(error,cap,"setSwitchNode requires two nodes from the current graph");return 0;
+ }
+ if(r->mode>1){
+    GscTestError(error,cap,"vehicle cannot change paths while in use");return 0;
+ }
+ if(!C1VP14_SetSwitch(gscVehicleGraph,l->graph.count,(int)nodes[0].index,(int)nodes[1].index,
+                      &r->record,&next)||!GscVehicleMethodCurrent(l)){
+    GscTestError(error,cap,"vehicle path switch lost the source row or owner");return 0;
+ }
+ r->record=next;
+ return 1;
+}
 static int GscVehicleControl(GscVehicleMethodLease *l,char *error,size_t cap){
     const GscVehicleMethodRequest *q=&l->q;
     GscVehicleRow *r=l->row;
     C1V14Record *v=&r->record;
     int target=q->kind==GSC_VEHICLE_TARGET_ENTITY;
     int clear=q->kind==GSC_VEHICLE_TARGET_CLEAR;
+    if(q->kind==GSC_VEHICLE_SWITCH_NODE)return GscVehicleSwitch(l,error,cap);
     if(q->kind==GSC_VEHICLE_ENGINE_ON||q->kind==GSC_VEHICLE_ENGINE_OFF){
         v->enabled=(q->kind==GSC_VEHICLE_ENGINE_ON);
         return 1;
@@ -208,7 +234,8 @@ static int GscVehicleMethod(void*u,const GscVehicleMethodRequest*input,char*erro
  if(gscVehicleBusy){gscVehicleCancelled=1;return 0;}
  if(!input||!current||(cap&&!error)||GscVehiclePrivate(input,sizeof(*input))||GscVehiclePrivate(error,cap)||C1V14_Overlap(input,sizeof(*input),error,cap))return 0;
  memset(&l,0,sizeof(l));l.q=*input;l.input=input;l.current=current;l.context=context;l.time=level.time;l.epoch=G_Cod1EntityMapEpoch();
- r=GscVehicleFind(&l.q.owner);if(!r||!r->committed||r->freeing||r->broken||r->program!=l.q.program||l.q.kind<1||l.q.kind>GSC_VEHICLE_TARGET_CLEAR)return 0;
+ r=GscVehicleFind(&l.q.owner);if(!r||!r->committed||r->freeing||r->broken||r->program!=l.q.program||l.q.kind<1||
+    (l.q.kind>GSC_VEHICLE_TARGET_CLEAR&&l.q.kind!=GSC_VEHICLE_SWITCH_NODE))return 0;
  if(l.q.kind>=GSC_VEHICLE_ENGINE_ON){
   if(!G_Cod1EntitySameAllocation(&l.q.owner)||!gsc_session_vehicle_claim(input,current,context))return 0;
  }

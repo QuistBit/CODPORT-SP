@@ -104,7 +104,15 @@ static int vehicle_method_invoke(GscRuntime*r,const Value*receiver,int descripto
  if(r->entity_method_busy||r->entity_field_busy||r->entity_inheritance_busy||r->entity_prepare_busy||r->entity_certificate_busy||r->vehicle_spawn_busy)return rfail(r,line,"vehicle method callback reentered");
  memset(&q,0,sizeof(q));q.owner=receiver->entity;q.program=gsc_runtime_program_identity(r);q.now_ms=r->now_ms;q.kind=kind;
  r->entity_method_busy=1;finished=entity_method_finish(r,&q.owner,line);if(finished<0){r->entity_method_busy=0;return finished==-2;}
- if(kind>=GSC_VEHICLE_ENGINE_ON){
+ if(kind==GSC_VEHICLE_SWITCH_NODE){
+  /* GAME 3FEA0 reads two class-3 objects, never an entity number. */
+  for(k=0;k<2;k++){
+   if(k>=argc||args[k].kind!=V_VEHICLE_NODE){
+    rfail(r,line,"setSwitchNode argument %d requires a vehicle node",k);goto failed;
+   }
+   q.switch_nodes[k]=args[k].vehicle_node;
+  }
+ }else if(kind>=GSC_VEHICLE_ENGINE_ON){
   /* Read the operands in GAME order. Do not lose the prefix committed
    * before a failed vector getter. The receiver checks precede both. */
   if(kind==GSC_VEHICLE_TARGET_ENTITY){
