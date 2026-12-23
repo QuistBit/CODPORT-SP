@@ -11,6 +11,7 @@ FIXTURE = r"""
 #include <stdint.h>
 #include <string.h>
 #include <stdio.h>
+#include <stddef.h>
 #define MAX_CLIENTS 2
 #define CON_CONNECTED 1
 #define CONTENTS_BODY 0x02000000
@@ -189,16 +190,31 @@ static int TurretStoragePrivate(const void*out,size_t n){turretChecks++;return o
 #include "masks.inc"
 #include "row.inc"
 static int passed,rejected;
+static unsigned comparisons;
+static void checkBytes(unsigned mask,const C1NWRow*row){
+ C1NWRow modified;
+ unsigned char*p=(unsigned char*)&modified;
+ memcpy(&modified,row,sizeof(*row));
+ assert(Cod1NavigationInspect(1,mask,NULL,row));
+ for(size_t i=0;i<sizeof(*row);i++){
+  p[i]^=0x40;
+  assert(!Cod1NavigationInspect(1,mask,NULL,&modified));
+  p[i]^=0x40;
+  assert(!memcmp(row,&modified,sizeof(*row)));++comparisons;
+ }
+}
 static void check(unsigned mask,int expected){
  C1NWRow row,before;
  memset(&row,0xa5,sizeof(row));before=row;
  assert(Cod1NavigationWorldRow(1,mask,&row)==expected);
+ assert(Cod1NavigationInspect(1,mask,NULL,&row)==expected);
  if(!expected){assert(!memcmp(&row,&before,sizeof(row)));++rejected;return;}
  assert(row.kind==10&&row.active&&row.ref.slot==1);
  assert(row.nativeContents==cod1PathEntities[1].nativeContents);
  assert(row.nativeContents==(unsigned)g_entities[1].r.contents);
  assert(!memcmp(&row.shape,&g_entities[1].r,sizeof(row.shape)));
  assert(!memcmp(&row.state,&g_entities[1].s,sizeof(row.state)));
+ if(passed<2)checkBytes(mask,&row);
  ++passed;
 }
 int main(void){
@@ -250,8 +266,10 @@ int main(void){
    e->inuse=e->r.linked=1;e->s.eType=ET_ITEM;e->r.contents=CONTENTS_TRIGGER|CONTENTS_ITEM;
    itemLive=0;check(mask,0);itemLive=7;
    assert(Cod1NavigationWorldRow(1,mask,&a)&&a.kind==C1NW_SCRIPT_ITEM&&a.itemSelection==3&&a.itemSerial==7);
+   checkBytes(mask,&a);
    assert(a.nativeContents==0x407c0108u && a.shape.contents==e->r.contents);
    ++itemLive;assert(Cod1NavigationWorldRow(1,mask,&b)&&memcmp(&a,&b,sizeof(b)));
+   assert(!Cod1NavigationInspect(1,mask,NULL,&a)&&Cod1NavigationInspect(1,mask,NULL,&b));
    check(mask|0x8u,0);check(mask|CONTENTS_ITEM,0);
    r->present=1;r->entity.slot=1;check(mask,0);r->present=0;
    e->cod1DroppedAmmo=1;check(mask,0);e->cod1DroppedAmmo=0;
@@ -352,6 +370,15 @@ int main(void){
   loop=0;memset(m,0,sizeof(*m));
   printf("PASS 4096 turret misses, live and stale masks, script origin and model storage\n");
  }
+ {
+  C1NWRow inactive;
+  e->inuse=0;
+  memset(&inactive,0xa5,sizeof(inactive));
+  assert(Cod1NavigationWorldRow(1,0x820011u,&inactive)&&!inactive.active);
+  checkBytes(0x820011u,&inactive);
+  e->inuse=1;assert(!Cod1NavigationInspect(1,0x820011u,NULL,&inactive));
+  printf("PASS %u single-byte world changes including inactive rows\n",comparisons);
+ }
  assert(fields==128);
  spawnerFields();assert(fields==128+257);
  printf("PASS world rows=%d refused=%d flags=%d\n",passed,rejected,fields);
@@ -375,7 +402,7 @@ def main():
               host[host.index("static int Cod1CampaignInlineValue("):host.index('#include "../g_cod1_vehicle.h"', host.index("static int Cod1MapModelRead("))])
     row = (src[src.index("typedef struct {int active,kind;"):src.index("static struct {uint64_t serial")] +
            src[src.index("enum { C1NW_TRIGGER="):].split(";", 1)[0] + ";\n" +
-           src[src.index("static int Cod1NavigationWorldRow("):src.index("void G_Cod1NavigationWorldEnd(")])
+           src[src.index("static int Cod1NavigationInspect("):src.index("void G_Cod1NavigationWorldEnd(")])
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)
         fx = (GAME / "gsc_host/g_cod1_loop_fx_host.inc").read_text(encoding="utf-8")

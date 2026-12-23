@@ -1,4 +1,5 @@
 #include "g_cod1_navigation_world.h"
+#include <stddef.h>
 #include "g_cod1_contact_world.h"
 #include "g_cod1_player_lifetime.h"
 #include "g_cod1_r200_collision.h"
@@ -74,10 +75,19 @@ static int Cod1NavigationGrenade(const gentity_t*e,const GscEntityRef*ref){
    !e->freeAfterEvent&&!e->unlinkAfterEvent&&e->classname&&!strcmp(e->classname,"grenade")&&
    G_Cod1NativeGrenadeFrameRef(e,&missile)&&!memcmp(ref,&missile,sizeof(missile));
 }
-static int Cod1NavigationWorldRow(unsigned slot,unsigned mask,C1NWRow*out){
+/* Capture and comparison run the same classification and lifetime checks.
+ * During comparison the large shape and entity state still belong to the
+ * live entity. Compare their complete bytes without two temporary copies.
+ * All padding in a captured row is initially zero. */
+static int Cod1NavigationInspect(unsigned slot,unsigned mask,C1NWRow*out,const C1NWRow*expected){
+ static const C1NWRow empty={0};
  C1NWRow v;gentity_t*e=g_entities+slot;C1PathEntityRecord*r=cod1PathEntities+slot;unsigned contents;
  int scriptContents;
- memset(&v,0,sizeof(v));v.active=!!e->inuse;if(!v.active){*out=v;return 1;}
+ if(!e->inuse){
+  if(expected)return !memcmp(expected,&empty,sizeof(empty));
+  memset(out,0,sizeof(*out));return 1;
+ }
+ memset(&v,0,expected?offsetof(C1NWRow,shape):sizeof(v));v.active=1;
  if(!G_Cod1EntityCapture(e,&v.ref))return 0;
  if(G_Cod1BodyReserveCurrent(&v.ref))v.kind=1;
  else if(G_Cod1ScriptHelperCurrent(&v.ref))v.kind=2;
@@ -168,7 +178,21 @@ static int Cod1NavigationWorldRow(unsigned slot,unsigned mask,C1NWRow*out){
   }
   else {if(e->r.contents!=CONTENTS_SOLID||!e->r.bmodel||e->s.eType!=ET_MOVER)return 0;v.nativeContents=1;}
  }
+ if(expected){
+  const size_t middle=offsetof(C1NWRow,shape)+sizeof(v.shape);
+  const size_t end=offsetof(C1NWRow,state)+sizeof(v.state);
+  const unsigned char*p=(const unsigned char*)expected,*z=(const unsigned char*)&empty;
+  int same=!memcmp(expected,&v,offsetof(C1NWRow,shape))&&
+      !memcmp(&expected->shape,&e->r,sizeof(v.shape))&&
+      !memcmp(p+middle,z+middle,offsetof(C1NWRow,state)-middle)&&
+      !memcmp(&expected->state,&e->s,sizeof(v.state))&&
+      !memcmp(p+end,z+end,sizeof(v)-end);
+  return G_Cod1EntitySameAllocation(&v.ref)&&same;
+ }
  v.shape=e->r;v.state=e->s;if(!G_Cod1EntitySameAllocation(&v.ref))return 0;*out=v;return 1;
+}
+static int Cod1NavigationWorldRow(unsigned slot,unsigned mask,C1NWRow*out){
+ return Cod1NavigationInspect(slot,mask,out,NULL);
 }
 void G_Cod1NavigationWorldEnd(uint64_t receipt){
  if(!receipt||receipt!=cod1NavigationWorld.receipt)return;
@@ -176,12 +200,13 @@ void G_Cod1NavigationWorldEnd(uint64_t receipt){
  cod1NavigationWorld.receipt=0;cod1NavigationWorld.epoch=0;memset(cod1NavigationWorld.rows,0,sizeof(cod1NavigationWorld.rows));
 }
 int G_Cod1NavigationWorldCurrent(uint64_t receipt){
- C1NWRow v;int i,ok=0;
+ int i,ok=0;
  if(!receipt||receipt!=cod1NavigationWorld.receipt)return 0;
  if(cod1NavigationWorld.busy){cod1NavigationWorld.cancelled=1;return 0;}cod1NavigationWorld.busy=1;
  if(cod1NavigationWorld.cancelled||!g_cod1MapEntities||cod1PathWorldPhase||
   cod1NavigationWorld.epoch!=G_Cod1EntityMapEpoch()||cod1NavigationWorld.count!=level.num_entities||cod1NavigationWorld.now!=level.time)goto done;
- for(i=0;i<cod1NavigationWorld.count;i++)if(!Cod1NavigationWorldRow(i,cod1NavigationWorld.mask,&v)||memcmp(&v,cod1NavigationWorld.rows+i,sizeof(v))||cod1NavigationWorld.cancelled)goto done;
+ for(i=0;i<cod1NavigationWorld.count;i++)
+  if(!Cod1NavigationInspect(i,cod1NavigationWorld.mask,NULL,cod1NavigationWorld.rows+i)||cod1NavigationWorld.cancelled)goto done;
  ok=cod1NavigationWorld.epoch==G_Cod1EntityMapEpoch()&&cod1NavigationWorld.count==level.num_entities&&cod1NavigationWorld.now==level.time&&!cod1NavigationWorld.cancelled;
 done:cod1NavigationWorld.busy=0;if(!ok)G_Cod1NavigationWorldEnd(receipt);return ok;
 }
