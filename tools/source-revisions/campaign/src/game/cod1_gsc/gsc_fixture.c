@@ -621,7 +621,13 @@ enum { ENTITY_GLOBAL_GETENT=0, ENTITY_GLOBAL_SPAWN=1, ENTITY_GLOBAL_GETENTARRAY=
        ENTITY_METHOD_SETORIGIN=0, ENTITY_METHOD_SETMODEL=1,
        ENTITY_METHOD_HIDE=2, ENTITY_METHOD_SHOW=3, ENTITY_METHOD_DOSPAWN=4, ENTITY_METHOD_GETNUMBER=5,
        ENTITY_METHOD_ATTACH=6, ENTITY_METHOD_DETACH=7, ENTITY_METHOD_DETACH_ALL=8,ENTITY_METHOD_SETSPAWNERTEAM=9,ENTITY_METHOD_SETANIMKNOB=10,ENTITY_METHOD_SETANIMKNOBALL=11,ENTITY_METHOD_SETFLAGGEDANIMKNOBALL=12,
-       ENTITY_METHOD_ENTERCRITICAL=13,ENTITY_METHOD_LEAVECRITICAL=14,ENTITY_METHOD_ISCRITICAL=15,ENTITY_METHOD_PLAYSOUND=16,ENTITY_METHOD_PLAYLOOPSOUND=17,ENTITY_METHOD_STOPLOOPSOUND=18,ENTITY_METHOD_STALINGRADSPAWN=19 };
+       ENTITY_METHOD_ENTERCRITICAL=13,ENTITY_METHOD_LEAVECRITICAL=14,ENTITY_METHOD_ISCRITICAL=15,ENTITY_METHOD_PLAYSOUND=16,ENTITY_METHOD_PLAYLOOPSOUND=17,ENTITY_METHOD_STOPLOOPSOUND=18,ENTITY_METHOD_STALINGRADSPAWN=19,
+       ENTITY_METHOD_SETSOUNDBLEND=20 };
+/* The ordinary receiver callback range ends before stalingradspawn,
+ * which has its own entity result and spawn authority. */
+static int entity_callback_method(int d){
+    return (d>=ENTITY_METHOD_ATTACH&&d<=ENTITY_METHOD_STOPLOOPSOUND)||d==ENTITY_METHOD_SETSOUNDBLEND;
+}
 static int actor_spawn_native_descriptor(int d){return d==ENTITY_METHOD_DOSPAWN||d==ENTITY_METHOD_STALINGRADSPAWN;}
 static const char*actor_spawn_native_name(int d){return d==ENTITY_METHOD_STALINGRADSPAWN?"stalingradspawn":"dospawn";}
 static int music_descriptor(const GscProgram *g,const char *name) {
@@ -1300,6 +1306,7 @@ static int entity_method_descriptor(const GscProgram *g,const char *name) {
     if(g->loop_sound_selected){
         if(callable_name_equal(g,name,"playloopsound"))return ENTITY_METHOD_PLAYLOOPSOUND;
         if(callable_name_equal(g,name,"stoploopsound"))return ENTITY_METHOD_STOPLOOPSOUND;
+        if(callable_name_equal(g,name,"setsoundblend"))return ENTITY_METHOD_SETSOUNDBLEND;
     }
     if(g->script_sound_selected&&callable_name_equal(g,name,"playsound"))return ENTITY_METHOD_PLAYSOUND;
     if(g->spawner_team_method_selected&&callable_name_equal(g,name,"setspawnerteam"))return ENTITY_METHOD_SETSPAWNERTEAM;
@@ -1351,10 +1358,11 @@ static int entity_method_arity(int descriptor) {
     if(entity_operation(descriptor))return descriptor==ENTITY_OP_SETANGLES?1:0;
     if(player_method_kind(descriptor))return player_method_arity(descriptor);
     return actor_spawn_native_descriptor(descriptor)||descriptor==ENTITY_METHOD_GETNUMBER||
-        (descriptor>=ENTITY_METHOD_ATTACH&&descriptor<=ENTITY_METHOD_STOPLOOPSOUND)?-1:
+        (entity_callback_method(descriptor))?-1:
         descriptor==ENTITY_METHOD_HIDE||descriptor==ENTITY_METHOD_SHOW?0:1;
 }
 static int entity_method_argc_valid(int descriptor,int argc) {
+    if(descriptor==ENTITY_METHOD_SETSOUNDBLEND)return argc>=3&&argc<=MAX_PARAMS;
     if(actor_method_kind(descriptor))return argc>=0&&argc<=MAX_PARAMS;
     if(vehicle_method_kind(descriptor)){int k=vehicle_method_kind(descriptor);return argc>=(k==2||k>=GSC_VEHICLE_ENGINE_ON?0:k==5?2:1)&&argc<=MAX_PARAMS;}
     if(descriptor==COD1_LAUNCH)return argc==1;
@@ -1379,7 +1387,7 @@ static int entity_method_argc_valid(int descriptor,int argc) {
     if(entity_operation(descriptor))return argc==(descriptor==ENTITY_OP_SETANGLES?1:0);
     if(player_method_kind(descriptor))return argc==player_method_arity(descriptor);
     return actor_spawn_native_descriptor(descriptor)||descriptor==ENTITY_METHOD_GETNUMBER||
-        (descriptor>=ENTITY_METHOD_ATTACH&&descriptor<=ENTITY_METHOD_STOPLOOPSOUND)?(argc>=0&&argc<=MAX_PARAMS):
+        (entity_callback_method(descriptor))?(argc>=0&&argc<=MAX_PARAMS):
         argc==entity_method_arity(descriptor);
 }
 static int entity_method_has_result(int descriptor) {
@@ -6277,7 +6285,7 @@ static int run_task(GscRuntime *r,Task *task,int *budget) {
                descriptor<0||i->receiver_native_target!=descriptor||i->receiver_script_target!=-1||
                i->receiver_event_target!=-1||i->module[0]||
                (r->controls_enabled&&
-                !(descriptor>=ENTITY_METHOD_ATTACH&&descriptor<=ENTITY_METHOD_STOPLOOPSOUND)&&
+                !(entity_callback_method(descriptor))&&
                 (player_method_kind(descriptor)?!player_method_arguments(r->program,descriptor,i->argc):(map_turret_command(turret_method_kind(descriptor))||(r->program->map_turret_events&&turret_method_kind(descriptor)==GSC_TURRET_SHOOT)||descriptor==COD1_ALLOWED_STANCES_METHOD||descriptor==R243_STANCE_METHOD||entity_normal_method(descriptor)||entity_motion_command(descriptor)||descriptor==ENTITY_METHOD_SCRIPTED_START||descriptor==ENTITY_METHOD_SCRIPT_STATE||descriptor==ENTITY_METHOD_SCRIPTED_PREFIX||descriptor==ENTITY_METHOD_ACTOR_DROP||actor_method_kind(descriptor)||descriptor==ENTITY_METHOD_DO_DAMAGE||descriptor==ENTITY_METHOD_MAP_HINT||entity_link_method(descriptor)||vehicle_method_kind(descriptor))?!entity_method_argc_valid(descriptor,i->argc):i->argc!=entity_method_arity(descriptor))))
                 return rfail(r,i->line,"unsupported receiver method/thread");
             if(!eval(r,f,i->receiver,0,&v,i->line))return 0;
@@ -6298,7 +6306,7 @@ static int run_task(GscRuntime *r,Task *task,int *budget) {
                  vehicle_method_kind(descriptor)?vehicle_method_invoke(r,&v,descriptor,args,i->argc,i->line):
                  entity_operation(descriptor)?entity_operation_invoke(r,&v,descriptor,args,i->argc,i->line,NULL):
                  player_method_kind(descriptor)?player_native_invoke(r,&v,descriptor,args,i->argc,i->line,NULL):
-                 descriptor>=ENTITY_METHOD_ATTACH&&descriptor<=ENTITY_METHOD_STOPLOOPSOUND?
+                 entity_callback_method(descriptor)?
                  entity_method_invoke(r,&v,descriptor,args,i->argc,i->line):
                  descriptor==ENTITY_METHOD_SETMODEL?bridge_setmodel(r,&v,args,i->argc,i->line):
                  descriptor==ENTITY_METHOD_HIDE||descriptor==ENTITY_METHOD_SHOW?

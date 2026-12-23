@@ -48,7 +48,10 @@ static void EntityError(char*e,size_t n,const char*m){if(n)snprintf(e,n,"%s",m);
 static int lease(void*current){return current==&active&&active;}
 qboolean G_Cod1MapEntities(void){return qtrue;}
 qboolean G_EntitiesFree(void){return qtrue;}
-char* G_NewString(const char*s){return (char*)s;}
+/* The VM passes a borrowed string. Keep a stable copy for this single
+ * test slot just as the map allocator does for each live entity. */
+static char classStore[128];
+char* G_NewString(const char*s){assert(strlen(s)<sizeof(classStore));return strcpy(classStore,s);}
 void QDECL G_Printf(const char*fmt,...){(void)fmt;}
 void G_SetOrigin(gentity_t*e,vec3_t pos){
     VectorCopy(pos,e->r.currentOrigin);VectorCopy(pos,e->s.pos.trBase);

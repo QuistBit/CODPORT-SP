@@ -174,7 +174,7 @@ static int stack_method_values(GscRuntime *r, const Value *self, int id, const V
     if (turret_animation_kind(id)) return turret_animation_invoke(r,self,id,args,argc,line);
     if (entity_link_method(id)) return entity_link_invoke(r,self,id,args,argc,line);
     if (vehicle_method_kind(id)) return vehicle_method_invoke(r,self,id,args,argc,line);
-    if (id >= ENTITY_METHOD_ATTACH && id <= ENTITY_METHOD_STOPLOOPSOUND)
+    if (entity_callback_method(id))
         return entity_method_invoke(r,self,id,args,argc,line);
     switch (id) {
     case ENTITY_METHOD_SCRIPTED_START: return r243_scripted_start_invoke(r,self,args,argc,line);

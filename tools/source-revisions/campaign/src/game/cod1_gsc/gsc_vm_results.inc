@@ -1218,7 +1218,7 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
                      vehicle_method_kind(descriptor)?R55B_CALL(r,R55B_NATIVE_STMT,vehicle_method_invoke(r,&p->receiver,descriptor,p->args,i->argc,i->line)):
                      entity_operation(descriptor)?R55B_CALL(r,R55B_NATIVE_STMT,entity_operation_invoke(r,&p->receiver,descriptor,p->args,i->argc,i->line,&ignored)):
                      player_method_kind(descriptor)?R55B_CALL(r,R55B_NATIVE_STMT,player_native_invoke(r,&p->receiver,descriptor,p->args,i->argc,i->line,&ignored)):
-                     descriptor>=ENTITY_METHOD_ATTACH&&descriptor<=ENTITY_METHOD_STOPLOOPSOUND?
+                     entity_callback_method(descriptor)?
                      R55B_CALL(r,R55B_NATIVE_STMT,entity_method_invoke(r,&p->receiver,descriptor,p->args,i->argc,i->line)):
                      actor_spawn_native_descriptor(descriptor)?
                      R55B_CALL(r,R55B_NATIVE_STMT,actor_spawn_expression(r,descriptor,&p->receiver,p->args,i->argc,i->line,&ignored)):
