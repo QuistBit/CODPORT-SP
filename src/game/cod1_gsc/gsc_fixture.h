@@ -1935,7 +1935,7 @@ typedef struct {void*user;int(*invoke)(void*,const GscTurretPrecacheRequest*,cha
 int gsc_program_select_turret_precache(GscProgram*);
 int gsc_runtime_select_turret_precache(GscRuntime*,const GscTurretPrecacheHost*);
 enum {GSC_EXPR_TARGET_VEHICLE_SPAWN_NATIVE=1003};
-typedef struct {char model[128],targetname[128],definition[128];float origin[3],angles[3];int now_ms;uint64_t program;} GscVehicleSpawnRequest;
+typedef struct {char model[128],targetname[128],definition[128];float origin[3],angles[3];int now_ms;uint64_t program,precache_operation;} GscVehicleSpawnRequest;
 typedef struct {uint64_t operation,program;GscEntityRef entity;} GscVehicleSpawnTicket;
 typedef struct {void*user;
  int(*prepare)(void*,const GscVehicleSpawnRequest*,GscVehicleSpawnTicket*,char*,size_t,int(*)(void*),void*);
@@ -1943,6 +1943,7 @@ typedef struct {void*user;
 } GscVehicleSpawnHost;
 int gsc_program_select_vehicle_spawn(GscProgram*);
 int gsc_runtime_select_vehicle_spawn(GscRuntime*,const GscVehicleSpawnHost*);
+uint64_t gsc_runtime_vehicle_item(GscRuntime*);
 enum {GSC_EXPR_TARGET_TURRET_SPAWN_NATIVE=1005};
 typedef struct {char classname[128],weapon[128];float origin[3];int now_ms;uint64_t program,precache_operation;} GscTurretSpawnRequest;
 typedef struct {uint64_t operation,program;GscEntityRef entity;} GscTurretSpawnTicket;

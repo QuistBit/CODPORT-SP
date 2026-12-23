@@ -37,7 +37,7 @@ static C1VR14Bank gscVehicleBank,scratch;
 static char gscSoundIndices[256][128];
 static int scenario,models,writes,reads,releases,lookups,attempts;
 static cod1ItemState_t state;
-static char primary[96];
+static char primary[192];
 static uint64_t G_Cod1EntityMapEpoch(void){return 44;}
 static int GscVehiclePrivate(const void*p,size_t n){
  return C1V14_Overlap(p,n,&gscVehicleBank,sizeof(gscVehicleBank))||
@@ -123,7 +123,28 @@ static void prepare(void){
 }
 static int lookup(void*u,const char*a,const char*b,GscEntityRef*e,int*f,char*m,size_t n){abort();return 0;}
 static int origin(void*u,const GscEntityRef*e,const float*p,char*m,size_t n){abort();return 0;}
-static int valid(void*u,const GscEntityRef*e){abort();return 0;}
+static int valid(void*u,const GscEntityRef*e){
+ assert(scenario>=20);
+ return e->slot==84&&e->generation==127&&e->epoch==44;
+}
+static uint64_t expected_program;
+static int constructed,committed,cancelled;
+static int spawn(void*u,const GscVehicleSpawnRequest*q,GscVehicleSpawnTicket*out,
+                 char*err,size_t n,int(*current)(void*),void*c){
+ assert(current(c)&&q->program==expected_program&&!strcmp(q->definition,"heavy"));
+ assert(q->precache_operation==3&&q->now_ms==0&&gscTestItem.operation_id==2);
+ assert(!gsc_session_vehicle_item(gscTestSession,gscTestId,expected_program));
+ out->entity=(GscEntityRef){44,84,127};out->program=q->program;out->operation=27;
+ ++constructed;
+ if(scenario==21)((GscVehicleSpawnRequest*)q)->precache_operation++;
+ return 1;
+}
+static int finish(void*u,const GscVehicleSpawnTicket*t,int commit,
+                  char*err,size_t n,int(*current)(void*),void*c){
+ assert(t->operation==27&&t->program==expected_program&&valid(NULL,&t->entity));
+ if(commit){assert(current(c));committed++;}else cancelled++;
+ return 1;
+}
 static int player(void*u,const GscPlayerNativeRequest*q,GscPlayerNativeResult*r,char*err,size_t n,int(*f)(void*),void*c){abort();return 0;}
 static int gate(void*u,uint64_t id,int t,int kind,int phase,int*on,char*e,size_t n){*on=0;return 1;}
 static int output(void*u,uint64_t id,int t,const GscConsoleEvent*v,char*e,size_t n){abort();return 0;}
@@ -158,6 +179,7 @@ static void verify(int stack,int bad){
  GscPlayerNativeHost p={NULL,player};
  GscSessionPrecacheItemHost items={NULL,GscTestItemPublish};
  GscVehiclePrecacheHost vh={NULL,watch};
+ GscVehicleSpawnHost factory={NULL,spawn,finish};
  GscSession *s;
  int ok;
  scenario=bad;prepare();
@@ -171,6 +193,8 @@ static void verify(int stack,int bad){
  if(bad==16)strcpy(primary,"main(){a=\"Wing\";precacheVehicle(a);}");
  if(bad==17)strcpy(primary,"main(){precacheVehicle(\"Wing\");}precacheVehicle(a){precacheTurret(\"mounted\");}");
  if(bad==18)strcpy(primary,"main(){a=42;precacheVehicle(a);}");
+ if(bad>=20)strcpy(primary,"main(){precacheTurret(\"mounted\");"
+   "v=spawnVehicle(\"model\",\"name\",\"heavy\",(1,2,3),(4,5,6));precacheItem(\"gear\");}");
  controls.setorigin=origin;
  s=gscTestSession=gsc_session_create_with_dynamic_randomfloat(&source,&entities,&access,&controls,
    NULL,NULL,NULL,NULL,NULL,NULL,&console,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,&items,
@@ -179,6 +203,7 @@ static void verify(int stack,int bad){
  MUST(s&&gsc_session_select_r198_execution(s,&p,error,sizeof(error)));
  MUST(gsc_session_select_turret_precache(s,GscTurretPrecacheProvider(),error,sizeof(error)));
  if(bad==19)MUST(gsc_session_select_map_game_array(s,error,sizeof(error)));
+ if(bad>=20)MUST(gsc_session_select_vehicle_spawn(s,&factory,error,sizeof(error)));
  if(bad!=16){
   MUST(gsc_session_select_vehicle_precache(s,&vh,error,sizeof(error)));
   assert(!gsc_session_select_vehicle_precache(s,&vh,error,sizeof(error)));
@@ -201,12 +226,30 @@ static void verify(int stack,int bad){
    MUST(GscTestItemCarry(0,error,sizeof(error)));
    MUST(gscTestItem.operation_id==1&&state.operation_id==1&&models==1&&writes==1);
   }
+  expected_program=gsc_session_prepared_program_identity(s,gscTestId);
+  if(bad>=20){
+   GscPrecacheItemEvent registration={0};
+   gscTestItem.mode=43;constructed=committed=cancelled=0;
+   MUST(expected_program&&!gsc_session_game_item(s,gscTestId));
+   MUST(!gsc_session_vehicle_item(s,gscTestId+1,expected_program));
+   MUST(!gsc_session_vehicle_item(s,gscTestId,expected_program+1));
+   registration.operation_id=gsc_session_vehicle_item(s,gscTestId,expected_program);
+   strcpy(registration.name,"big_gun");
+   MUST(registration.operation_id==1&&GscTestItemPublishPhase(1,gscTestId,0,&registration,error,sizeof(error)));
+  }else MUST(!gsc_session_vehicle_item(s,gscTestId,expected_program));
   ok=gsc_session_start(s,gscTestId,level.time,error,sizeof(error));
+  MUST(!gsc_session_vehicle_item(s,gscTestId,expected_program));
   if(!bad){
    MUST(ok);
    assert(reads==2&&attempts==3&&lookups==2&&models==3&&writes==3);
    assert(gscTestItem.operation_id==5&&state.operation_id==3&&state.fingerprint==CI_Fingerprint());
    for(int i=1;i<=3;i++)assert(gscTestItem.complete[i]&&state.registered[i]);
+  }else if(bad>=20){
+   MUST(constructed==1&&committed==(bad==20)&&cancelled==(bad==21));
+   if(bad==20){
+    MUST(ok&&models==3&&writes==3&&state.operation_id==4&&gscTestItem.operation_id==4);
+    for(int i=1;i<=3;i++)MUST(gscTestItem.complete[i]&&state.registered[i]);
+   }else MUST(!ok&&error[0]&&gscTestItem.operation_id==2);
   }else if(bad==19){
    MUST(ok&&attempts==3&&models==3&&writes==3);
    MUST(gscTestItem.operation_id==6&&state.operation_id==4);
@@ -239,8 +282,8 @@ static void verify(int stack,int bad){
 }
 int main(void){
  for(int stack=0;stack<=1;stack++){
-  for(int bad=0;bad<=19;bad++)verify(stack,bad);
-  printf("PASS mode=%d carried weapon, linked vehicle, built-in weapon, added turret, item, plane, duplicate, shadow, extra, weapon miss and 15 refusals\n",stack);
+  for(int bad=0;bad<=21;bad++)verify(stack,bad);
+  printf("PASS mode=%d carried and placed weapon, spawnVehicle token, linked vehicle, built-in weapon, added turret, item, plane, duplicate, shadow, extra, weapon miss and 15 refusals\n",stack);
  }
  return 0;
 }

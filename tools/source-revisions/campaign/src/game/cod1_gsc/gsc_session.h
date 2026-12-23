@@ -149,6 +149,8 @@ int gsc_session_game_unpack(GscSession *,uint64_t,const unsigned char *,size_t);
 /* Reserve a registration in the same sequence as precacheItem, turrets
  * and vehicles, only between successful transfer and map start. */
 uint64_t gsc_session_game_item(GscSession *,uint64_t);
+/* A BSP vehicle belongs to the prepared program before map main. */
+uint64_t gsc_session_vehicle_item(GscSession *,uint64_t id,uint64_t program);
 int gsc_session_select_loop_fx(GscSession *,const GscLoopFxHost *,char *,size_t);
 GscSession *gsc_session_create(const GscSessionHost *, char *error, size_t size);
 /* Explicit R84 constructor. The old host layout and constructor stay scalar.

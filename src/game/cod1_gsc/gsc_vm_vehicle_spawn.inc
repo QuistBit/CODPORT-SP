@@ -9,6 +9,15 @@ int gsc_runtime_select_vehicle_spawn(GscRuntime*r,const GscVehicleSpawnHost*h){
     !r->program->vehicle_spawn_selected||runtime_private_overlap(r,h,sizeof(*h)))return 0;
  r->vehicle_spawn=*h;r->vehicle_spawn_enabled=1;return 1;
 }
+/* A placed gun on a vehicle has to share 1C490 registration with
+ * precacheItem, turret and script vehicle constructors. No imported
+ * game array is required when the player starts on this map. */
+uint64_t gsc_runtime_vehicle_item(GscRuntime*r){
+ if(!r||!r->vehicle_spawn_enabled||!r->precache_item_enabled||
+    r->started||r->advancing||r->executing_task||r->error[0]||
+    !r->next_precache_item_operation||r->next_precache_item_operation==UINT64_MAX)return 0;
+ return r->next_precache_item_operation++;
+}
 typedef struct {GscRuntime*r;GscVehicleSpawnHost host;int now;uint64_t program;} VehicleSpawnLease;
 static int vehicle_spawn_current(void*ctx){
  VehicleSpawnLease*l=ctx;GscRuntime*r=l->r;
@@ -39,6 +48,11 @@ static int vehicle_spawn_call(GscRuntime*r,const Value*args,int argc,int line,Va
  memcpy(q.model,args[0].str,128);memcpy(q.targetname,args[1].str,128);memcpy(q.definition,args[2].str,128);
  for(k=0;k<3;k++){q.origin[k]=(float)args[3].vector[k];q.angles[k]=(float)args[4].vector[k];
   if(!isfinite(q.origin[k])||!isfinite(q.angles[k]))return rfail(r,line,"spawnVehicle vector exceeds binary32");}
+ if(r->precache_item_enabled){
+  if(!r->next_precache_item_operation||r->next_precache_item_operation==UINT64_MAX)
+   return rfail(r,line,"shared weapon/item registration exhausted");
+  q.precache_operation=r->next_precache_item_operation++;
+ }
  q.now_ms=r->now_ms;q.program=gsc_runtime_program_identity(r);expected=q;
  lease.r=r;lease.host=r->vehicle_spawn;lease.now=r->now_ms;lease.program=q.program;
  memset(&produced,0,sizeof(produced));error[0]=0;r->vehicle_spawn_busy=1;

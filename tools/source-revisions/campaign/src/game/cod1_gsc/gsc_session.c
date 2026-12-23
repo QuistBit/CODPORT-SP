@@ -2837,6 +2837,12 @@ uint64_t gsc_session_game_item(GscSession *s,uint64_t id){
        (!s->map_game_array_enabled&&!s->actor_bootstrap_enabled))return 0;
     return gsc_runtime_game_item(s->runtime);
 }
+uint64_t gsc_session_vehicle_item(GscSession *s,uint64_t id,uint64_t program){
+    if(!program||gsc_session_prepared_program_identity(s,id)!=program||
+       s->busy||s->bsp_scope||s->view.state!=GSC_SESSION_PREPARED||
+       !s->vehicle_spawn_enabled||!s->runtime||gsc_runtime_program_identity(s->runtime)!=program)return 0;
+    return gsc_runtime_vehicle_item(s->runtime);
+}
 #include "gsc_session_r232_turret_entry.inc"
 /* A composed map may finish all placed entries without retaining a
  * placed-cohort continuation. The cached main still belongs to the outer
