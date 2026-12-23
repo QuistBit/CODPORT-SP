@@ -344,6 +344,13 @@ static int ActorMapPursuitStep(C1MapEngagement*c,const cod1ActorLease_t*target,i
 static int ActorSightOwner(const GscEntityRef*,const cod1ActorLease_t*);
 static int ActorSightRequired(const C1ActorEyeCache*,const float*,float,float,float,int);
 static void ActorSightStore(c1per14Row_t*,const c1per14Observation_t*,float,const uint32_t*,uint32_t*,uint32_t*);
+/* Action 210 reaches the final sight test without going through the
+ * side-move dispatch. Resolve the current eye before issuing a new
+ * trace. The trace's own validation can only reread this same sample. */
+static int ActorMapSearchEye(C1MapPoseCall*frame,const cod1ActorLease_t*target,float point[3]){
+ if(target->kind==COD1_ACTOR_LEASE_ACTOR&&!ActorMapRefreshEnemyHead(frame,target))return 0;
+ return ActorMapReacquireEye(target,point);
+}
 /* 5AD00 ends movement with 572C0 and an unrestricted view angle.
  * 6A7D0 can reuse a positive observation from this tick. On a fresh
  * trace, 6A2B0 writes the hit independently of the fraction update. */
@@ -369,7 +376,7 @@ static int ActorMapSearchEnd(C1MapEngagement*c,const cod1ActorLease_t*target,int
  if(!seen){
   v.c=c;v.target=*target;
   goal=ActorSightOwner(&c->member->rawGoal.entityGoal,target);
-  if(goal<0||!ActorMapReacquireEye(target,f->target))return 0;
+  if(goal<0||!ActorMapSearchEye(&c->operation->frame,target,f->target))return 0;
   memcpy(f->origin,g_entities[l->entity.slot].r.currentOrigin,12);
   memcpy(f->enemy,g_entities[target->entity.slot].r.currentOrigin,12);
   memcpy(f->goal,c->member->rawGoal.position,12);f->radiusSquared=c->member->defaults.goalradiusSquared;

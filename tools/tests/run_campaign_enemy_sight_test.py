@@ -211,17 +211,21 @@ static void refreshEyes(void){
   if(j==20)validQuest=0;
   old=*eye;
   if(j){
-   assert(!ActorMapRefreshEnemyHead(&frame,&target)&&!cod1ActorLookOperation.busy);
+   point[0]=point[1]=point[2]=-101.f;
+   assert(!ActorMapSearchEye(&frame,&target,point)&&!cod1ActorLookOperation.busy);
+   assert(point[0]==-101.f&&point[1]==-101.f&&point[2]==-101.f);
    if(j==11)old.tick++;
    assert(!memcmp(eye,&old,sizeof(old)));++count;continue;
   }
   assert(!ActorMapReacquireEye(&target,point));
-  assert(ActorMapRefreshEnemyHead(&frame,&target)&&!cod1ActorLookOperation.busy);
+  assert(ActorMapSearchEye(&frame,&target,point)&&!cod1ActorLookOperation.busy);
+  assert(point[0]==-2169.85f&&point[1]==6649.8f&&point[2]==58.66f);
   assert(ActorMapReacquireEye(&target,point)&&point[0]==-2169.85f&&point[1]==6649.8f&&point[2]==58.66f);
   assert(ActorMapRefreshEnemyHead(&frame,&target)&&refreshReads==1);
   assert(!cod1Sight&&!queries&&cod1Actors->nativeVisibilityQueriesF0==UINT32_MAX);
   memset(eye,0,sizeof(*eye));
-  assert(ActorMapRefreshEnemyHead(&frame,&target)&&refreshReads==2);
+  assert(ActorMapSearchEye(&frame,&target,point)&&refreshReads==2);
+  assert(ActorMapSearchEye(&frame,&target,point)&&refreshReads==2&&point[2]==58.66f);
  }
  printf("PASS refresh 64 stale and empty target caches, %d invalid frames and mutations\n",count);
 }
@@ -322,12 +326,13 @@ def main():
     eyes = (GAME / "gsc_host/g_cod1_actor_look_host.inc").read_text(encoding="utf-8")
     spawn = (ROOT / "src/game/gsc_host/g_cod1_actor_spawn_sight.inc").read_text(encoding="utf-8")
     shoot = (GAME / "gsc_host/g_cod1_actor_shoot.inc").read_text(encoding="utf-8")
+    search = (ROOT / "src/game/gsc_host/g_cod1_actor_reacquire.inc").read_text(encoding="utf-8")
     code = []
     for source, name in [(binding, "ActorVisibilityBinding"), (combat, "ActorMapSightFraction"),
                          (sight, "ActorMapEnemySight"), (combat, "ActorMapCombatTarget"),
                          (spawn, "ActorSightPlayer"), (eyes, "ActorMapReacquireEye"),
                          (eyes, "ActorMapReacquirePoint"), (eyes, "ActorMapRefreshEnemyHead"),
-                         (shoot, "ActorFirePeerCurrent")]:
+                         (shoot, "ActorFirePeerCurrent"), (search, "ActorMapSearchEye")]:
         start = source.index("static int " + name + "(")
         code.append(source[start:source.index("\n}", start) + 2])
     with tempfile.TemporaryDirectory() as work:
