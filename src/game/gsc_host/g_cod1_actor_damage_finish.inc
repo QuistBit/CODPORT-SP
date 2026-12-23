@@ -39,7 +39,7 @@ static int ActorDamagePenalizesCover(int active,int team,unsigned claimed,const 
         (!source||cod1Sentients[source->sentientIndex].defaults.team!=COD1_ACTOR_TEAM_AXIS);
 }
 static int ActorDamageProjection(cod1ActorRecord_t *a,uint64_t runtime,int killed,
-    const cod1ActorLease_t *source,cod1ActorCriticalState_t *after){
+    const cod1ActorLease_t *source,int physical,cod1ActorCriticalState_t *after){
     cod1ActorLease_t lease;
     const cod1ActorTurretMount_t *m=&a->turretMount;
     const cod1SentientRecord_t *s=cod1Sentients+a->sentientIndex;
@@ -54,7 +54,7 @@ static int ActorDamageProjection(cod1ActorRecord_t *a,uint64_t runtime,int kille
        cod1NormalUpdate.busy||actorStop.busy||cod1FaceFrameOperation||
        !ActorCriticalCapture(&a->owner,&lease)||cod1Actors+lease.actorIndex!=a)return SD_INVALID;
     if(killed&&active==6)return SD_NO_CHANGE;
-    if(!ActorDamageImpactLease(&a->owner,&lease,killed&&source!=NULL)||
+    if(!ActorDamageImpactLease(&a->owner,&lease,killed&&physical)||
        cod1Actors+lease.actorIndex!=a)return SD_INVALID;
     if(killed){
         for(i=m->currentTop;i>0;--i){
@@ -90,7 +90,7 @@ static int ActorDamageProjection(cod1ActorRecord_t *a,uint64_t runtime,int kille
 }
 static int ActorDamageAdmitted(cod1ActorRecord_t *a,uint64_t runtime,const C1ScriptDamage *p){
     cod1ActorCriticalState_t projected;
-    return (p->hasDirection==0||p->hasDirection==1)&&ActorDamageProjection(a,runtime,p->after<=0,NULL,&projected)!=SD_INVALID;
+    return (p->hasDirection==0||p->hasDirection==1)&&ActorDamageProjection(a,runtime,p->after<=0,NULL,0,&projected)!=SD_INVALID;
 }
 static void ActorDamageAttacker(cod1ActorRecord_t*a,const cod1ActorLease_t*source){
     a->damageReportedEpoch=0;
@@ -100,17 +100,17 @@ static void ActorDamageAttacker(cod1ActorRecord_t*a,const cod1ActorLease_t*sourc
 }
 static int ActorDamageFinish(GscEntityRef ref,uint64_t serial,uint64_t runtime,
     const float *point,const C1ScriptDamage *p,int killed,
-    const cod1ActorLease_t *source,unsigned location){
+    const cod1ActorLease_t *source,unsigned location,int physical){
     cod1ActorRecord_t *a;
     cod1ActorCriticalState_t after;
     cod1ActorTurretMount_t *m;
     int result;
-    if(location>=C1_DAMAGE_LOCATION_COUNT||!serial||!point||!p||(p->hasDirection!=0&&p->hasDirection!=1)||p->take<=0||(killed!=0&&killed!=1)||
+    if((physical!=0&&physical!=1)||(source&&!physical)||location>=C1_DAMAGE_LOCATION_COUNT||!serial||!point||!p||(p->hasDirection!=0&&p->hasDirection!=1)||p->take<=0||(killed!=0&&killed!=1)||
        !G_Cod1DamageTableCurrent(ref.epoch)||!(a=ActorDamageRecord(ref,serial))||
        (g_entities[ref.slot].health<=0)!=killed)return 0;
     /* A notification can change both stacks. Never use the pre-hit plan
      * for the commit. The following phase has no external callbacks. */
-    result=ActorDamageProjection(a,runtime,killed,source,&after);
+    result=ActorDamageProjection(a,runtime,killed,source,physical,&after);
     if(result==SD_INVALID)return 0;
     m=&a->turretMount;
     if(killed){
@@ -125,7 +125,7 @@ static int ActorDamageFinish(GscEntityRef ref,uint64_t serial,uint64_t runtime,
         memset(a->damagePoint168,0,sizeof(a->damagePoint168));
         memset(a->damageDirection228,0,sizeof(a->damageDirection228));
     }
-    if(!ActorDamageRecordFields(&ref,p->hasDirection?p->direction:NULL,p->take,killed,!source,source!=NULL))return 0;
+    if(!ActorDamageRecordFields(&ref,p->hasDirection?p->direction:NULL,p->take,killed,!source,physical))return 0;
     a->damageLocation230=location+1;
     if(!killed){
         const cod1SentientRecord_t*s=cod1Sentients+a->sentientIndex;
@@ -181,5 +181,5 @@ static int ActorDamageFinish(GscEntityRef ref,uint64_t serial,uint64_t runtime,
 }
 int G_Cod1ActorDamageComplete(GscEntityRef ref,uint64_t serial,uint64_t runtime,
     const float *point,const C1ScriptDamage *p,int killed){
-    return ActorDamageFinish(ref,serial,runtime,point,p,killed,NULL,C1_DAMAGE_SCRIPT_LOCATION);
+    return ActorDamageFinish(ref,serial,runtime,point,p,killed,NULL,C1_DAMAGE_SCRIPT_LOCATION,0);
 }

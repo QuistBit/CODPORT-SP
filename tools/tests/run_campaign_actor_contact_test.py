@@ -65,6 +65,7 @@ static int ActorMapPendingTagLease(const GscEntityRef*r,cod1ActorLease_t*l){
  return pending&&fault!=15&&ActorRefEqual(r,&actor.entity);
 }
 static int G_Cod1ActorShotActive(void){return fault!=10;}
+static int DamageSourceWorldCurrent(uint64_t e){return e==actor.entity.epoch&&fault!=21;}
 static int G_Cod1DamageTableCurrent(uint64_t e){return e==actor.entity.epoch&&fault!=11;}
 static cod1ActorRecord_t*ActorDamageRecord(GscEntityRef r,uint64_t serial){
  return fault!=12&&ActorRefEqual(&r,&actor.entity)&&serial==actor.serial?cod1Actors:NULL;
@@ -117,6 +118,8 @@ int main(void){
   assert(!!SHOT()==(health==0));
  }
  a->nativeData.entity.health=g_entities[81].health=-75;
+ assert(ActorShotOwner(NULL,&actor,&hit,4,600)==a&&!ActorShotOwner(NULL,&actor,NULL,4,600));
+ fault=21;assert(!ActorShotOwner(NULL,&actor,&hit,4,600));fault=0;
  assert(SHOT()==a);g_entities[81].health++;assert(!SHOT());g_entities[81].health--;
  for(fault=6;fault<=12;fault++)assert(!SHOT());
  fault=0;hit.actor.lease++;assert(!SHOT());hit.actor=key;

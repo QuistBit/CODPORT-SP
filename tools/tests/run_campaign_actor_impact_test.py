@@ -14,8 +14,8 @@ FIXTURE = r"""
 #include "gsc_host/g_cod1_script_damage_plan.h"
 enum {MAX_CLIENTS=1,ENTITYNUM_WORLD=22,COD1_ACTOR_LEASE_PLAYER=1,COD1_ACTOR_LEASE_ACTOR=2,
  COD1_LOCATION_TRACE_VERSION=4,COD1_LOCATION_BOX=1,COD1_LOCATION_SURFACE=2,
- GSC_EVENT_ENTITY=8,C1_DAMAGE_LOCATION_COUNT=19,GSC_MAP_DEATH=9};
-typedef struct {uint64_t epoch;unsigned slot,generation;} GscEntityRef;
+ C1_DAMAGE_LOCATION_COUNT=19};
+#include "g_cod1_world_shot.h"
 typedef struct {GscEntityRef entity;unsigned actorIndex,sentientIndex,kind;uint64_t serial;} cod1ActorLease_t;
 typedef struct {unsigned slot;uint64_t serial;} cod1SpatialActorKey_t;
 typedef struct {unsigned kind,model,bone,topology,hitGroup;cod1SpatialActorKey_t actor;} cod1LocationPart_t;
@@ -27,7 +27,7 @@ typedef struct {int used;uint64_t runtime;cod1ActorLease_t lease;} C1GARecord;
 typedef struct {
  GscEntityRef owner;unsigned sentientIndex;int alive,modelBusy,modelMethodBusy,nativeDataInitialized,dataInitialized;
  int damageTaken21c,damageStateUnavailable,damageLocation230,allowDeathCC,deathPendingD0;
- uint64_t damageWorldEpoch;
+ uint64_t damageWorldEpoch,damageReportedEpoch;
  struct {GscEntityRef owner;uint64_t serial;} damageAttacker;
  struct {int busy,linked;}spatial;
  struct {int busy,present;struct {unsigned topologySerial,modelCount,boneCount;}summary;}dobj;
@@ -69,6 +69,7 @@ static cod1ActorRecord_t*ActorDamageCapture(GscEntityRef q,uint64_t s,cod1ActorL
  *l=victim;return ActorDamageRecord(q,s);
 }
 static uint64_t G_Cod1ActorDamageIdentity(GscEntityRef q){return ActorDamageRecord(q,0)?10:0;}
+static int DamageSourceWorldCurrent(uint64_t epoch){return epoch==9&&fault!=5;}
 static int G_Cod1DamageTableCurrent(uint64_t e){return e==9;}
 static cod1SpatialActorKey_t ActorSpatialKey(const cod1ActorLease_t*l){
  cod1SpatialActorKey_t k={0};k.slot=l->entity.slot;k.serial=l->serial;return k;
@@ -89,26 +90,27 @@ static int ActorMapDeathPoseLease(const GscEntityRef*r,cod1ActorLease_t*l){
 /* impact scope */
 static cod1ActorCriticalState_t ActorStateQueueKernel(cod1ActorRecord_t*a){return a->critical;}
 static int ActorDamageProjection(cod1ActorRecord_t*a,uint64_t runtime,int killed,
- const cod1ActorLease_t*p,cod1ActorCriticalState_t*out){
+ const cod1ActorLease_t*p,int physical,cod1ActorCriticalState_t*out){
  int active=a->turretMount.currentStack[0];cod1ActorLease_t l;
- if(active!=6&&!ActorDamageImpactLease(&a->owner,&l,killed&&p))return SD_INVALID;
+ if(active!=6&&!ActorDamageImpactLease(&a->owner,&l,killed&&physical))return SD_INVALID;
  return SDQueuePlan(&a->critical,killed,active,0,out);
 }
 static void G_Cod1GscTestCombatCapture(gentity_t*e,gentity_t*p,GscCombatEventTicket*t){
- t->tracked=1;t->owner=victim.entity;t->attacker.kind=8;t->attacker.entity=source.entity;
+ t->tracked=1;t->owner=victim.entity;t->attacker.kind=GSC_EVENT_ENTITY;t->attacker.entity=source.entity;
 }
 static int G_Cod1GscPlayerImpactEvent(GscCombatEventTicket*t,int take,int damage){
  assert(damage==(take>0));assert(damage==!(events&1));++events;
  if(fault==4&&damage)cod1GenericActors->runtime++;
  return 1;
 }
+/* damage attacker */
 static int ActorDamageFinish(GscEntityRef r,uint64_t serial,uint64_t runtime,const float*point,
- const C1ScriptDamage*plan,int killed,const cod1ActorLease_t*p,unsigned group){
+ const C1ScriptDamage*plan,int killed,const cod1ActorLease_t*p,unsigned group,int physical){
  cod1ActorRecord_t*a=cod1Actors;cod1ActorCriticalState_t after;
- assert(point&&p&&runtime==66&&serial==10&&ActorRefEqual(&r,&victim.entity));
- int result=ActorDamageProjection(a,runtime,killed,p,&after);
+ assert(point&&physical&&runtime==66&&serial==10&&ActorRefEqual(&r,&victim.entity));
+ int result=ActorDamageProjection(a,runtime,killed,p,physical,&after);
  assert(result!=SD_INVALID);if(result==SD_PENDING)a->critical=after;
- if(killed){a->alive=0;a->damageAttacker.owner=p->entity;a->damageAttacker.serial=p->serial;}
+ ActorDamageAttacker(a,p);if(killed)a->alive=0;
  a->damageTaken21c=plan->take;a->damageLocation230=1+group;lastGroup=group;finishes++;
  return 1;
 }
@@ -164,8 +166,71 @@ static void physical(void){
  }
  printf("PASS %d physical strikes, both teams, armor, stale state and no player tickets\n",n);
 }
+static int worldDamage,worldDeath,worldAmount;
+static int worldActive(void*ctx){return ctx==&worldDamage&&fault!=6;}
+static int worldPost(uintptr_t token,const GscShotRequest*q,int action,GscEntityRef ref,int32_t take,
+                     GscDamageFence current,void*user){
+ assert(token==11);
+ if(!current(user))return 0;
+ if(action==SH_CHECK)return 1;
+ assert(ActorRefEqual(&ref,&victim.entity));
+ if(action==SH_DAMAGE){
+  ++worldDamage;
+  assert(take>0);worldAmount=take;
+  if(fault==7)cod1GenericActors->runtime++;
+  if(fault==8)cod1Actors->dobj.summary.topologySerial++;
+  if(fault==9)g_entities[4].health=cod1Actors->nativeData.entity.health=33;
+ }else{
+  ++worldDeath;
+  assert(action==SH_DEATH&&worldDamage==worldDeath&&!take);
+  if(fault==10)level.time++;
+ }
+ return current(user);
+}
+static void world(void){
+ const float dir[3]={3,4,0};
+ cod1ActorRecord_t*a=cod1Actors;
+ cod1LocationTraceResult_t h={4,sizeof(h),{4,{1,2,3}},{1,2,0,37,2}};
+ GscShotRequest q={0};
+ cod1WorldShot_t w={&q,worldPost,11,worldActive,&worldDamage,NULL};
+ q.epoch=9;q.runtime=66;q.now_ms=level.time;
+ h.part.actor=ActorSpatialKey(&victim);
+ for(int group=1;group<=2;group++)for(int armor=0;armor<=1;armor++)
+ for(int hp=1;hp<=117;hp+=4)for(int repeat=0;repeat<2;repeat++){
+  reset();worldDamage=worldDeath=0;
+  a->nativeData.entity.health=g_entities[4].health=hp;
+  a->nativeData.entity.cell0010=armor?0x2000:0;h.part.hitGroup=group;
+  int amount=(armor||group==2)?420:26;
+  assert(ActorDirectHit(NULL,&w,&h,dir,105)&&!events&&finishes==1);
+  assert(worldDamage==1&&worldAmount==amount&&worldDeath==(hp<=amount));
+  assert(a->damageWorldEpoch==9&&!a->damageAttacker.serial&&g_entities[4].health==hp-amount);
+  if(hp<=amount){
+   assert(ActorDeathLifetime(a));
+   if(repeat){
+    assert(ActorDirectHit(NULL,&w,&h,dir,105)&&worldDamage==2&&worldDeath==2&&finishes==2);
+    assert(a->critical.command_count==1&&!a->damageAttacker.serial);
+   }
+  }
+ }
+ for(int code=5;code<=10;code++){
+  reset();worldDamage=worldDeath=0;fault=code;
+  int result=ActorDirectHit(NULL,&w,&h,dir,105);
+  assert(result==(code==9)&&finishes==result&&!events);
+  assert(worldDamage==(code>=7)&&worldDeath==(code==10));
+  if(code==9)assert(g_entities[4].health==33&&a->alive);
+  level.time=q.now_ms;
+ }
+ reset();worldDamage=worldDeath=0;
+ ++q.runtime;assert(!ActorDirectHit(NULL,&w,&h,dir,105));--q.runtime;
+ ++q.epoch;assert(!ActorDirectHit(NULL,&w,&h,dir,105));--q.epoch;
+ ++q.now_ms;assert(!ActorDirectHit(NULL,&w,&h,dir,105));--q.now_ms;
+ assert(!ActorDirectHit(&source.entity,&w,&h,dir,105)&&!ActorDirectHit(NULL,NULL,&h,dir,105));
+ assert(!ActorPhysicalImpact(NULL,&w,victim.entity,10,NULL,h.trace.endpos,dir,105));
+ assert(!worldDamage&&!worldDeath&&!events&&!finishes);
+ puts("PASS 240 WORLD hits with location and armor, pending death, callbacks and 11 refusals");
+}
 int main(void){
- physical();
+ physical();world();
  const float dir[3]={3,4,0};cod1ActorRecord_t*a=cod1Actors;cod1ActorLease_t l;
  cod1LocationTraceResult_t h={4,sizeof(h),{4,{1,2,3}},{1,2,0,37,2}};
  reset();h.part.actor=ActorSpatialKey(&victim);
@@ -224,6 +289,8 @@ def main():
     a = shot.index("typedef struct {\n cod1ActorLease_t source,victim;")
     b = shot.index("} C1ActorBulletStrike;", a) + len("} C1ActorBulletStrike;")
     finish = (ROOT / "src/game/gsc_host/g_cod1_actor_damage_finish.inc").read_text(encoding="utf-8")
+    start = finish.index("static void ActorDamageAttacker(")
+    code = code.replace("/* damage attacker */", finish[start:finish.index("\n}", start) + 2])
     x = finish.index("static int ActorDamageFoe(")
     y = finish.index("\n}", x) + 2
     code = code.replace("/* typed strike */", shot[a:b] + "\n" + finish[x:y])

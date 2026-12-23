@@ -29,14 +29,14 @@ static int ActorMapPendingTagLease(const GscEntityRef*,cod1ActorLease_t*);
 /* The projected death command already owns the queue. An additional
  * lethal impact may update the hit fields while the actual state is
  * still combat. No script setter or generic damage call borrows this. */
-static int ActorDamageImpactLease(const GscEntityRef*ref,cod1ActorLease_t*out,int playerKill){
- return ActorPoseLease(ref,out)||(playerKill&&ActorMapPendingTagLease(ref,out));
+static int ActorDamageImpactLease(const GscEntityRef*ref,cod1ActorLease_t*out,int physicalKill){
+ return ActorPoseLease(ref,out)||(physicalKill&&ActorMapPendingTagLease(ref,out));
 }
-static int ActorDamageRecordFields(const GscEntityRef*input,const float*direction,int32_t taken,int killed,int script,int player){
+static int ActorDamageRecordFields(const GscEntityRef*input,const float*direction,int32_t taken,int killed,int script,int physical){
  GscEntityRef owner;cod1ActorLease_t lease;cod1ActorRecord_t*a;cod1ActorTurretMount_t*m;uint32_t bits[3];float supplied[3];int32_t yaw;int i,state;
  if(!input||!EntityValidate(NULL,input))return 0;owner=*input;
  if(!cod1ActorByEntity[owner.slot])return 1; /* Ordinary non-actor combat. */
- if(!ActorDamageImpactLease(&owner,&lease,player&&killed))return 0;
+ if(!ActorDamageImpactLease(&owner,&lease,physical&&killed))return 0;
  a=cod1Actors+lease.actorIndex;m=&a->turretMount;
  if(!m->initialized||m->serial!=lease.serial||m->currentTop<0||m->currentTop>=6){a->damageStateUnavailable=1;return 0;}
  state=m->currentStack[m->currentTop];
