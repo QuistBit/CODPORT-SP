@@ -21,6 +21,8 @@ typedef struct {
  unsigned weaponRevision,weaponHash;
  uint64_t weaponEpoch,weaponIncarnation;
  GscEntityRef driver;
+ uint64_t driverLife,driverBinding;
+ int driverFollow,driverBlocked;
  GscEntityRef owner,children[2],target;C1V14Record record;cod1DObjSummary_t topology;
  char model[128],targetname[128];
 } GscVehicleRow;
@@ -530,6 +532,7 @@ static int GscPlacedVehiclesStart(void) {
 }
 static const GscVehicleSpawnHost gscVehicleHost={NULL,GscVehiclePrepare,GscVehicleFinish};
 #include "g_cod1_vehicle_methods.inc"
+#include "g_cod1_vehicle_driver.inc"
 #include "g_cod1_vehicle_frame.inc"
 #include "g_cod1_vehicle_delete.inc"
 #include "../bg_cod1_vehicle_compass14.h"

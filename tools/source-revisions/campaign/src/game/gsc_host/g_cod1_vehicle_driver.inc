@@ -1,0 +1,94 @@
+/* Driver command and the trace-33 adapter. Both operate on the staged
+ * frame. No player state is published from a collision callback. */
+#include "../bg_cod1_vehicle_move14.h"
+
+typedef struct {
+    cod1PlayerLifetime_t life;
+    usercmd_t command;
+    float angles[3];
+    int health;
+} GscVehicleDriverSample;
+typedef struct {
+    GscVehicleMethodLease *frame;
+    GscVehicleDriverSample sample;
+} GscVehicleDriveLease;
+
+static uint64_t GscVehicleSeatEdge(const GscVehicleRow *r,const GscEntityRef *driver){
+    GscTreeModel model={0};
+    model.key=GscVehicleKey(r);
+    model.revision=r->treeRevision;
+    model.topology=r->topology.topologySerial;
+    return G_Cod1VehicleSeatBinding(driver,&r->owner,&model,r->record.tags[C1VT14_PLAYER]);
+}
+static int GscVehicleDriverSampleRead(const GscVehicleRow *r,GscVehicleDriverSample *sample){
+    const gentity_t *p;
+    const GscEntityRef *q=&r->driver;
+    if(r->mode!=2||!r->driverBinding||!r->driverLife||!q->epoch||q->slot>=MAX_CLIENTS||
+       !GscVehicleDriverCurrent(r,g_entities+r->owner.slot)||
+       !G_Cod1PlayerLifetimeRead(q,&sample->life)||sample->life.completion!=r->driverLife||
+       !GscVehicleRef(&sample->life.entity,q)||GscVehicleSeatEdge(r,q)!=r->driverBinding)return 0;
+    p=g_entities+q->slot;
+    sample->health=p->health;
+    sample->command=p->client->pers.cmd;
+    memcpy(sample->angles,p->client->ps.viewangles,12);
+    return C1APVec(sample->angles);
+}
+static int GscVehicleDriveCurrent(GscVehicleDriveLease *l){
+    GscVehicleDriverSample sample={0};
+    if(!GscVehicleMethodCurrent(l->frame))return 0;
+    return !l->frame->expected.driver.epoch||
+        (GscVehicleDriverSampleRead(&l->frame->expected,&sample)&&
+         !memcmp(&l->sample,&sample,sizeof(sample)));
+}
+static int GscVehicleCapsule(void *user,const float *start,const float *end,
+                             const float *mins,const float *maxs,int pass,uint32_t mask,C1APTrace *out){
+    GscVehicleDriveLease *l=user;
+    cod1SpatialTraceQuery_t q={0},sent;
+    trace_t t={0};
+    if(!GscVehicleDriveCurrent(l)||pass!=(int)l->frame->expected.owner.slot||
+       (unsigned)g_entities[pass].clipmask!=mask)return 0;
+    q.version=COD1_SPATIAL_VERSION;q.bytes=sizeof(q);
+    q.contentsMask=mask;q.passEntity[0]=pass;q.passEntity[1]=ENTITYNUM_NONE;
+    memcpy(q.start,start,12);memcpy(q.end,end,12);
+    memcpy(q.mins,mins,12);memcpy(q.maxs,maxs,12);
+    sent=q;
+    if(trap_Cod1SpatialCapsuleTrace(&sent,&t)!=COD1_SPATIAL_OK||memcmp(&q,&sent,sizeof(q))||
+       !GscVehicleDriveCurrent(l)||(unsigned)t.entityNum>=MAX_GENTITIES||
+       (unsigned)t.allsolid>1||(unsigned)t.startsolid>1)return 0;
+    out->fraction=t.fraction;
+    memcpy(out->end,t.endpos,12);memcpy(out->normal,t.plane.normal,12);
+    out->startsolid=(uint8_t)t.startsolid;out->allsolid=(uint8_t)t.allsolid;
+    out->entity=(uint16_t)(t.entityNum==ENTITYNUM_NONE?2047:t.entityNum==ENTITYNUM_WORLD?2046:t.entityNum);
+    out->surface=t.surfaceFlags;out->contents=t.contents;
+    return 1;
+}
+/* 3F700 selects 3D630 before 3BF50. An empty vehicle left in mode two
+ * continues to decelerate with a neutral command. Artillery skips movement. */
+static int GscVehicleDriveFrame(GscVehicleMethodLease *l,C1V14Record *v,C1VC14Result *result){
+    const GscVehicleRow *r=&l->expected;
+    GscVehicleDriveLease drive={0};
+    C1VD14Input input={0};
+    C1VD14Motion motion;
+    const C1V14Definition *d;
+    if(!GscVehicleMethodCurrent(l)||r->mode!=2||r->firstThink||
+       (unsigned)v->definition>=gscVehicleBank.count||v->definition!=r->record.definition||
+       (unsigned)v->definition>=C1V14_DEFINITIONS||v->entity!=(int)r->owner.slot)return 0;
+    drive.frame=l;
+    if(r->driver.epoch){
+        if(!GscVehicleDriverSampleRead(r,&drive.sample)||drive.sample.health<=0)return 0;
+        if(!r->driverBlocked){
+            input.forward=drive.sample.command.forwardmove;
+            input.right=drive.sample.command.rightmove;
+            input.up=drive.sample.command.upmove;
+            input.viewYaw=drive.sample.angles[1];
+        }
+    }else if(r->driverLife||r->driverBinding||r->driverBlocked)return 0;
+    d=gscVehicleBank.definitions+v->definition;
+    if(d->type==4)return GscVehicleDriveCurrent(&drive);
+    if(!C1VD14_Begin(d,v,&input,&motion)||
+       (motion.moving&&!C1VD14_Move(v,GscVehicleCapsule,&drive,g_entities[v->entity].clipmask))||
+       !C1VD14_Finish(&motion,v,&result->speed)||!GscVehicleDriveCurrent(&drive))return 0;
+    l->row->driverFollow=motion.follow;
+    l->expected.driverFollow=motion.follow;
+    return 1;
+}

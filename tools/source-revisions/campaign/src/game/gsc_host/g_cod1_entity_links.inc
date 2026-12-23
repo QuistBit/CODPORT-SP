@@ -452,6 +452,26 @@ int G_Cod1EntityLinkPlayerBound(const GscEntityRef *r){
     return EntityLinkOwner(r) && r->slot<MAX_CLIENTS && cod1EntityLinks[r->slot].parent.epoch;
 }
 
+/* An occupied vehicle may inspect its already committed player edge while
+ * the vehicle controller is busy. Compare the caller's pinned DObj, never
+ * enter the public model provider recursively or grant a transform read. */
+uint64_t G_Cod1VehicleSeatBinding(const GscEntityRef *driver,const GscEntityRef *vehicle,
+                                   const GscTreeModel *model,int bone){
+    const C1EntityLink *edge;
+    const C1LinkTag *tag;
+    if(!driver||driver->slot>=MAX_CLIENTS||!vehicle||vehicle->slot>=ENTITYNUM_MAX_NORMAL||
+       !model||bone<0||cod1EntityLinkBusy||!G_Cod1EntityLinkPlayerBound(driver)||
+       !EntityLinkCapable(driver)||!G_Cod1EntitySameAllocation(vehicle)||
+       !EntityLinkSame(vehicle,cod1EntityLinkParents+vehicle->slot))return 0;
+    edge=cod1EntityLinks+driver->slot;
+    tag=cod1LinkTags+driver->slot;
+    if(!edge->named||!EntityLinkSame(vehicle,&edge->parent)||!tag->vehicle||
+       tag->index!=bone||strcmp(tag->name,"tag_player")||
+       memcmp(&tag->model,model,sizeof(*model)))return 0;
+    for(int i=0;i<12;i++)if(edge->local[i]!=(i==0||i==4||i==8?1.0f:0.0f))return 0;
+    return cod1PlayerBinding[driver->slot];
+}
+
 /* Same edge as a structural child. A player uses the physical tail,
  * never the ordinary entity transform writer. Keep the edge busy until
  * publication returns. A deleted child cannot receive the PS copy. */

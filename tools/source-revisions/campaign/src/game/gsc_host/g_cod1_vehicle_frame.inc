@@ -274,6 +274,7 @@ static int GscVehicleFrameOne(GscVehicleRow*r,int now,int(*current)(void*),void*
     (unsigned)r->record.definition>=C1V14_DEFINITIONS)goto done;
  if(!C1VF14_Frame(gscVehicleGraph,l.graph.count,gscVehicleBank.definitions+r->record.definition,&r->record,r->mode,r->firstThink,r->currentSpeed,&next,&result))goto done;
  if(r->firstThink&&!GscVehicleFirstPose(&l,&next))goto done;
+ if(!r->firstThink&&r->mode==2&&!GscVehicleDriveFrame(&l,&next,&result))goto done;
  if(!GscVehicleGround(&l,&next,r->firstThink)||!GscVehicleMethodPublish(&l,&next)||!GscVehicleTouches(&l))goto done;
  for(i=0;i<result.count;i++)
   if(result.events[i]<1||result.events[i]>3||
@@ -293,7 +294,8 @@ done:if(!ok&&GscVehicleSameRow(r,&l.expected)){
 }
 static int GscVehicleFrames(int now,int(*current)(void*),void*context,int(*notify)(void*,const GscEntityRef*,const char*),void*notifyContext){
  unsigned i;if(!current||!notify)return 0;
- for(i=0;i<32;i++)if(gscVehicles[i].present&&(!GscVehiclePrepared(gscVehicles+i)||gscVehicles[i].mode>1))return 0;
+ for(i=0;i<32;i++)if(gscVehicles[i].present&&(!GscVehiclePrepared(gscVehicles+i)||gscVehicles[i].mode>2||
+    (gscVehicles[i].driver.epoch&&gscVehicles[i].mode!=2)))return 0;
  for(i=0;i<32;i++)if(!GscVehicleFrameOne(gscVehicles+i,now,current,context,notify,notifyContext))return 0;
  return 1;
 }
