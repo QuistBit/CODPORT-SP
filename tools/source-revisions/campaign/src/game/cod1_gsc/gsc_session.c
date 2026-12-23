@@ -96,6 +96,7 @@ struct GscSession {
     GscHintHost hints;
     GscDamageHost damage;
     GscShotHost magicbullet;
+    GscBadplaceHost badplace;
     GscDeleteTransactionHost delete_transactions;int delete_transactions_enabled;
     GscLoopFxHost loop_fx;int loop_fx_enabled;
     GscSpatialNativeHost spatial_natives;int spatial_natives_enabled;
@@ -1739,6 +1740,7 @@ static int session_after_vm(GscSession*,int,char*,size_t);
 #include "gsc_session_root_map.inc"
 #include "gsc_session_vehicle_spawn.inc"
 #include "gsc_session_turret_precache.inc"
+#include "gsc_session_badplace.inc"
 #include "gsc_session_turret_spawn.inc"
 #include "gsc_session_bullet_trace.inc"
 #include "gsc_session_model_part.inc"
@@ -2541,6 +2543,11 @@ int gsc_session_prepare_runtime(GscSession *s,uint64_t id,char *err,size_t cap){
     if(s->vehicle_spawn_enabled){GscVehicleSpawnHost host={s,session_vehicle_spawn_prepare,session_vehicle_spawn_finish};if(!gsc_runtime_select_vehicle_spawn(s->runtime,&host))return session_failed(s,"vehicle spawn runtime selection failed",err,cap);}
     if(s->turret_precache_enabled){GscTurretPrecacheHost host={s,session_turret_precache};if(!gsc_runtime_select_turret_precache(s->runtime,&host))return session_failed(s,"turret precache runtime selection failed",err,cap);}
     if(s->vehicle_precache_enabled){GscVehiclePrecacheHost host={s,session_vehicle_precache};if(!gsc_runtime_select_vehicle_precache(s->runtime,&host))return session_failed(s,"vehicle precache runtime selection failed",err,cap);}
+    if(s->badplace.invoke){
+        GscBadplaceHost host={s,session_badplace};
+        if(!gsc_runtime_select_badplace(s->runtime,&host))
+            return session_failed(s,"badplace runtime selection failed",err,cap);
+    }
     if(s->turret_spawn_enabled){GscTurretSpawnHost host={s,session_turret_spawn_prepare,session_turret_spawn_finish};if(!gsc_runtime_select_turret_spawn(s->runtime,&host))return session_failed(s,"turret spawn runtime selection failed",err,cap);}
     if(s->model_part_enabled){GscModelPartHost host={s,session_model_part};if(!gsc_runtime_select_model_part(s->runtime,&host))return session_failed(s,"model part runtime selection failed",err,cap);}
     if(s->weapon_classname_enabled){GscWeaponClassnameHost host={s,session_weapon_classname};if(!gsc_runtime_select_weapon_classname(s->runtime,&host))return session_failed(s,"weapon classname runtime selection failed",err,cap);}

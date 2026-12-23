@@ -2075,6 +2075,21 @@ typedef GscTurretPrecacheRequest GscVehiclePrecacheRequest;
 typedef GscTurretPrecacheHost GscVehiclePrecacheHost;
 int gsc_program_select_vehicle_precache(GscProgram*);
 int gsc_runtime_select_vehicle_precache(GscRuntime*,const GscVehiclePrecacheHost*);
+/* Global script commands. GAME owns the physical graph and the clock. */
+enum {GSC_BP_DELETE=1,GSC_BP_CYLINDER,GSC_BP_ARC};
+typedef struct {
+    uint64_t program;
+    int now_ms,kind;
+    char name[128];
+    float duration,origin[3],radius,height,direction[3],right,left;
+    unsigned teams;
+} GscBadplaceRequest;
+typedef struct {
+    void *user;
+    int (*invoke)(void*,const GscBadplaceRequest*,char*,size_t,int(*)(void*),void*);
+} GscBadplaceHost;
+int gsc_program_select_badplace(GscProgram*);
+int gsc_runtime_select_badplace(GscRuntime*,const GscBadplaceHost*);
 enum {GSC_EXPR_TARGET_VEHICLE_SPAWN_NATIVE=1003};
 typedef struct {char model[128],targetname[128],definition[128];float origin[3],angles[3];int now_ms;uint64_t program;} GscVehicleSpawnRequest;
 typedef struct {uint64_t operation,program;GscEntityRef entity;} GscVehicleSpawnTicket;
