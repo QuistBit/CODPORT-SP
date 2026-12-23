@@ -87,6 +87,7 @@ struct GscSession {
     GscSessionConsoleHost console;int console_enabled;
     GscSessionHudHost hud;int hud_enabled;
     GscSessionMissionHost mission;int mission_enabled;
+    int blast_world_enabled,blast_world_active;
     GscSessionBlastHost blast;int blast_enabled,blast_notify_completed,blast_filter_enabled;
     int training_opening_enabled;int local_identifier_case_enabled;GscLoopSoundHost loop_sound;int loop_sound_enabled;GscSoundNotifyHost sound_notify;int sound_notify_enabled,sound_notify_call_active;GscScriptSoundHost script_sound;int script_sound_enabled;
     GscPlayerNativeHost player_natives;int execution_extensions,map_player_methods_enabled,player_normal_health_enabled,player_viewmodel_enabled,player_max_ammo_enabled,player_stance_permissions_enabled,map_game_array_enabled;
@@ -1281,7 +1282,10 @@ static int session_blast_emit(void *user,int logical_ms,const GscBlastEvent *eve
         return session_reject(error,size,"invalid blast event payload");
     for(n=0;n<3;n++)if(!isfinite(copy.origin[n]))return session_reject(error,size,"invalid blast origin");
     if(!s->blast.radius)return session_reject(error,size,"blast host capability is unavailable");
+    if(s->blast_world_active)return session_reject(error,size,"nested script radius callback");
+    s->blast_world_active=s->blast_world_enabled;
     accepted=s->blast.radius(s->blast.user,s->view.session_id,logical_ms,&copy,error,size);
+    s->blast_world_active=0;
     if(s->abort_requested||s->view.error[0])return session_reject(error,size,"blast callback cancelled session");
     if(accepted!=1) {
         if(!error||!size||!error[0])session_message(error,size,"blast host rejected effect");
@@ -1600,6 +1604,7 @@ static int session_player_current(void *context) {
 #include "gsc_session_entity_links.inc"
 #include "gsc_session_hint.inc"
 #include "gsc_session_world_event.inc"
+#include "gsc_session_blast_world.inc"
 #include "gsc_session_damage_command.inc"
 #include "gsc_session_node_queries.inc"
 #include "gsc_session_vehicle_nodes.inc"
@@ -2554,6 +2559,8 @@ int gsc_session_prepare_runtime(GscSession *s,uint64_t id,char *err,size_t cap){
     if(s->vehicle_spawn_enabled){GscVehicleSpawnHost host={s,session_vehicle_spawn_prepare,session_vehicle_spawn_finish};if(!gsc_runtime_select_vehicle_spawn(s->runtime,&host))return session_failed(s,"vehicle spawn runtime selection failed",err,cap);}
     if(s->turret_precache_enabled){GscTurretPrecacheHost host={s,session_turret_precache};if(!gsc_runtime_select_turret_precache(s->runtime,&host))return session_failed(s,"turret precache runtime selection failed",err,cap);}
     if(s->vehicle_precache_enabled){GscVehiclePrecacheHost host={s,session_vehicle_precache};if(!gsc_runtime_select_vehicle_precache(s->runtime,&host))return session_failed(s,"vehicle precache runtime selection failed",err,cap);}
+    if(s->blast_world_enabled&&!gsc_runtime_select_blast_world_events(s->runtime))
+        return session_failed(s,"script radius WORLD dispatch unavailable",err,cap);
     if(s->scene.invoke){
         GscSceneHost host={s,s->scene.commands,session_scene};
         if(!gsc_runtime_select_scene_commands(s->runtime,&host))

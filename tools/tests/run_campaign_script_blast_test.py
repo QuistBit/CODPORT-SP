@@ -14,6 +14,7 @@ CHECK = r"""
 #include "g_local.h"
 #include "gsc_fixture.h"
 #include "gsc_session.h"
+#include "gsc_world_event.h"
 #include "g_cod1_entity_host.h"
 
 void __cdecl G_Printf(const char*fmt,...){(void)fmt;}
@@ -65,17 +66,42 @@ int trap_Cod1SpatialPointTrace(const cod1SpatialTraceQuery_t*q,trace_t*t){
  t->fraction=fault==5&&!slot?0.25f:1.0f;
  return COD1_SPATIAL_OK;
 }
+static int records[8],writes,checks,wounds,deaths,mutated;
+static int world_current(const void*p,GscWorldEvent e){
+ assert(active&&p==g_entities+2&&e.owner.epoch==41&&e.owner.generation==1&&e.owner.slot==2);
+ assert(e.epoch==41&&(e.damage?e.take==68:e.take==0));
+ ++checks;
+ if(fault==13&&checks==2)mutated=1;
+ return !mutated;
+}
+static void emit_world(int take){
+ GscWorldEvent e={{41,2,1},41,take!=0,take};
+ int matched;
+ if(fault==11)e.owner.epoch++;
+ if(fault==14)e.owner.generation++;
+ matched=gsc_session_blast_world_event(gscTestSession,gscTestId+(fault==12),e,world_current,g_entities+2);
+ if(take)wounds=matched;else deaths=matched;
+}
 void G_Damage(gentity_t*e,gentity_t*inflictor,gentity_t*attacker,vec3_t dir,vec3_t point,int damage,int flags,int mod){
  assert(!inflictor&&attacker==g_entities+ENTITYNUM_WORLD&&active);
  assert(flags==(DAMAGE_RADIUS|DAMAGE_NO_KNOCKBACK)&&mod==MOD_EXPLOSIVE&&dir[2]==24);
  assert((e==g_entities&&damage==84)||(e==g_entities+2&&damage==68));
  hits[e->s.number]++;e->health-=damage;
+ if(fault>=10&&e==g_entities+2){
+  emit_world(damage);assert(!writes);
+  if(wounds>=0)emit_world(0);
+  assert(!writes);
+ }
 }
 #include "g_cod1_script_blast.inc"
 #include "gsc_host/g_cod1_blast_host.inc"
-static int lookup(void*u,const char*a,const char*b,GscEntityRef*e,int*f,char*m,size_t n){abort();return 0;}
-static int entity_write(void*u,const GscEntityRef*e,const float*p,char*m,size_t n){abort();return 0;}
-static int valid(void*u,const GscEntityRef*e){abort();return 0;}
+static int lookup(void*u,const char*a,const char*b,GscEntityRef*e,int*f,char*m,size_t n){
+ assert(!strcmp(a,"barrel")&&!strcmp(b,"targetname"));*f=1;return G_Cod1EntityCapture(g_entities+2,e);
+}
+static int valid(void*u,const GscEntityRef*e){return G_Cod1EntitySameAllocation(e)&&e->slot==2;}
+static int entity_write(void*u,const GscEntityRef*e,const float*p,char*m,size_t n){
+ assert(!active&&valid(u,e)&&writes<8);records[writes++]=(int)p[0];return 1;
+}
 static int player(void*u,const GscPlayerNativeRequest*q,GscPlayerNativeResult*r,char*err,size_t n,int(*f)(void*),void*c){abort();return 0;}
 static int gate(void*u,uint64_t id,int t,int kind,int phase,int*on,char*e,size_t n){*on=0;return 1;}
 static int send_console(void*u,uint64_t id,int t,const GscConsoleEvent*v,char*e,size_t n){abort();return 0;}
@@ -91,6 +117,14 @@ static int script(void*u,const char*path,GscSessionSource*src,char*err,size_t n)
   if(fault==4)text="main(){setPlayerIgnoreRadiusDamage(true);radiusDamage((0,0,0),128,84,20);}"
                    "setPlayerIgnoreRadiusDamage(x){return;}";
   if(fault==8)text="main(){r=setPlayerIgnoreRadiusDamage(\"1\");if(!isDefined(r))radiusDamage((0,0,0),128,84,20);}";
+  if(fault>=10)text="main(){b=getent(\"barrel\",\"targetname\");"
+    "thread wound(b);thread destroy(b);thread stoponhit(b);"
+    "maps\\shared::toggle(true);radiusDamage((0,0,0),128,84,20);"
+    "thread late(b);b setorigin((3,0,0));}"
+    "wound(b){b waittill(\"damage\",n,w);if(isdefined(w))b setorigin((n,0,0));}"
+    "destroy(b){b waittill(\"death\",w);if(isdefined(w))b setorigin((9,0,0));}"
+    "stoponhit(b){b endon(\"damage\");b waittill(\"death\");b setorigin((111,0,0));}"
+    "late(b){b waittill(\"damage\");b setorigin((222,0,0));}";
   if(fault==9)text=load?"main(){radiusDamage((0,0,0),128,84,20);}":"main(){setPlayerIgnoreRadiusDamage(true);}";
  }
  if(!strcmp(path,"maps/shared.gsc"))text="toggle(b){setPLAYERIgnoreRadiusDamage(b,123);}";
@@ -110,6 +144,7 @@ static void trial(int stack,int bad){
  GscMapExecutionCertificate map={41,cert};
  GscSession*s;
  int ok;
+ writes=checks=wounds=deaths=mutated=0;
  fault=bad;eyes=entered=ended=active=load=0;live=1;level.time=700;level.framenum=20;
  memset(probes,0,sizeof(probes));memset(hits,0,sizeof(hits));
  memset(g_entities,0,sizeof(g_entities));memset(&client,0,sizeof(client));
@@ -133,13 +168,30 @@ static void trial(int stack,int bad){
   MUST(gsc_session_select_blast_player_filter(s,error,sizeof(error)));
   MUST(!gsc_session_select_blast_player_filter(s,error,sizeof(error)));
  }
+ if(bad>=10){
+  MUST(!gsc_session_select_blast_world_events(s));
+  MUST(gsc_session_select_r237_frame_buckets(s,error,sizeof(error)));
+  MUST(gsc_session_select_r243_thread_start(s,error,sizeof(error)));
+  MUST(gsc_session_select_blast_world_events(s)&&!gsc_session_select_blast_world_events(s));
+ }
  ok=gsc_session_load(s,"maps/blast.gsc",1,&gscTestId,error,sizeof(error));
  if(bad==7)MUST(!ok&&!entered&&error[0]);
  else{
   MUST(ok);
   if(stack)MUST(gsc_session_select_stack_vm(s,gscTestId,error,sizeof(error)));
   ok=gsc_session_start(s,gscTestId,level.time,error,sizeof(error));
-  if(!bad||bad==5||bad==8){
+  if(bad==10){
+   uint64_t gen;
+   MUST(ok&&eyes==0&&hits[0]==0&&hits[2]==1&&wounds==1&&deaths==1&&checks==4);
+   MUST(gsc_session_blast_world_event(s,gscTestId,(GscWorldEvent){{41,2,1},41,1,1},world_current,g_entities+2)<0);
+   level.time+=50;level.framenum++;
+   MUST(gsc_session_r237_frame_begin(s,gscTestId,level.time,&gen,error,sizeof(error)));
+   MUST(gsc_session_r237_run_current_bucket(s,gscTestId,gen,error,sizeof(error)));
+   MUST(gsc_session_r237_advance_exclusive(s,gscTestId,gen,error,sizeof(error)));
+   MUST(writes==3&&records[0]==3&&records[1]==9&&records[2]==68);
+  }else if(bad>10){
+   MUST(!ok&&wounds<0&&!writes&&!deaths&&!hits[0]&&hits[2]==1&&error[0]);
+  }else if(!bad||bad==5||bad==8){
    MUST(ok&&eyes==0&&hits[0]==0&&probes[0]==0&&probes[2]==2&&hits[2]==1&&entered==1);
    if(bad!=8){
     level.time+=50;level.framenum++;
@@ -161,8 +213,8 @@ static void trial(int stack,int bad){
 }
 int main(void){
  for(int stack=0;stack<=1;stack++){
-  for(int bad=0;bad<=9;bad++)trial(stack,bad);
-  printf("PASS mode=%d linked radius filter, 2 recipients, cover, wait, reload, expression, shadow and 5 refusals\n",stack);
+  for(int bad=0;bad<=14;bad++)trial(stack,bad);
+  printf("PASS mode=%d linked radius filter, 2 recipients, cover, wait, reload, expression, shadow, live WORLD damage/death, endon and 9 refusals\n",stack);
  }
  return 0;
 }

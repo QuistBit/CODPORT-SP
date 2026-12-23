@@ -437,6 +437,7 @@ struct GscRuntime { StackProgram stack_program; StackStrings stack_strings; Stac
                     int console_enabled; GscConsoleHost console;
                     int hud_enabled; GscHudHost hud;
                     int mission_enabled; GscMissionHost mission;
+                    int blast_world_enabled; struct BlastVmScope *blast_operation;
                     int blast_enabled, blast_ignore_player; GscBlastHost blast; uint64_t next_blast_wait_serial;
                     int quake_enabled; GscQuakeHost quake;
                     int fx_enabled; GscFxHost fx;
@@ -8193,6 +8194,7 @@ int gsc_notify_entity_with_payload(GscRuntime *r,const GscEntityRef *owner,
 }
 #include "gsc_vm_world_event.inc"
 #include "gsc_vm_damage_command.inc"
+#include "gsc_vm_blast_world.inc"
 const char *gsc_runtime_error(const GscRuntime *r) {return r?r->error:"null runtime";}
 int gsc_has_active_threads(const GscRuntime *r) {
     int n;if(!r)return 0;

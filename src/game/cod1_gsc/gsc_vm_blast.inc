@@ -41,6 +41,7 @@ static int blast_float_get(GscRuntime *r,const Value *args,int argc,int index,in
     if(argc<=index)return rfail(r,line,"radiusDamage missing GetFloat argument %d",index);
     return scalar_float(r,&args[index],line,out);
 }
+static int blast_emit_world_scope(GscRuntime*,const GscBlastEvent*,int,char*,size_t);
 static int blast_statement(GscRuntime *r,int kind,const Value *args,int argc,int line) {
     GscBlastEvent event;char error[256];int n,accepted,context;
     if(!r->blast_enabled||!r->names_enabled||r->error[0]||
@@ -66,7 +67,10 @@ static int blast_statement(GscRuntime *r,int kind,const Value *args,int argc,int
     if(!blast_float_get(r,args,argc,1,line,&event.radius)||
        !blast_float_get(r,args,argc,2,line,&event.inner_damage)||
        !blast_float_get(r,args,argc,3,line,&event.outer_damage))return 0;
-    error[0]=0;accepted=r->blast.radius(r->blast.user,r->now_ms,&event,error,sizeof(error));error[sizeof(error)-1]=0;
+    error[0]=0;
+    accepted=r->blast_world_enabled?blast_emit_world_scope(r,&event,line,error,sizeof(error)):
+        r->blast.radius(r->blast.user,r->now_ms,&event,error,sizeof(error));
+    error[sizeof(error)-1]=0;
     if(r->error[0])return 0;
     if(accepted!=1)return rfail(r,line,"blast host rejected effect: %s",error[0]?error:"unspecified host failure");
     context=console_context(r);return context>=0;
