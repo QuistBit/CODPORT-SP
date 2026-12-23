@@ -21,7 +21,8 @@ FIXTURE = r"""
 typedef struct { unsigned slot; uint64_t epoch; } GscEntityRef;
 enum { GSC_ACTOR_ANIMATION_SET=2,GSC_ACTOR_ANIMATION_CLEAR=1,GSC_ACTOR_INTERRUPT_POINT=15,GSC_ACTOR_ANIMATION_ORIENT_MODE=8 };
 typedef struct { unsigned method,scalar_bits[3];char notify[64];struct {unsigned ordinal;} animation[2]; } GscActorAnimationRequest;
-enum { COD1_ACTOR_CAPACITY=1,C1GA_COUNT=16,GSC_ACTOR_ANIMATION_FLAGGED_RESTART=6,GSC_ACTOR_ANIMATION_KNOB=14,GSC_ACTOR_ANIMATION_FLAGGED_ALL=12 };
+enum { COD1_ACTOR_CAPACITY=1,C1GA_COUNT=16,GSC_ACTOR_ANIMATION_FLAGGED_RESTART=6,GSC_ACTOR_ANIMATION_KNOB=14,GSC_ACTOR_ANIMATION_FLAGGED_ALL=12,
+       GSC_ACTOR_ANIMATION_KNOB_ALL=7,GSC_ACTOR_ANIMATION_FLAGGED_KNOB=16 };
 typedef struct { int children;unsigned flags,parent; } c1agt14Definition_t;
 static c1agt14Definition_t cod1GenericDefinitions[C1GA_COUNT];
 typedef struct { struct { float goalWeight,currentWeight; } server;struct {unsigned token;} flag; } c1XAnimRow_t;
@@ -243,6 +244,45 @@ int main(void){
     if(change==16)++m->lastSelectionFrame;
     if(change==17)a->alive=0;
    }
+   /* The second command can run before the group's first blend tick.
+    * The old selection must own both requests independently. */
+   for(int leaf=0;leaf<2;leaf++)for(int change=0;change<=20;change++){
+    GscActorAnimationRequest pick={0};
+    pick.method=leaf?GSC_ACTOR_ANIMATION_FLAGGED_KNOB:GSC_ACTOR_ANIMATION_KNOB_ALL;
+    pick.animation[0].ordinal=leaf?13:14;pick.animation[1].ordinal=leaf?0:5;
+    pick.scalar_bits[0]=pick.scalar_bits[2]=0x3f800000u;
+    pick.scalar_bits[1]=leaf?0x3e19999au:0x3d4ccccdu;
+    if(leaf)strcpy(pick.notify,"strike");
+    cod1GenericDefinitions[5]=(c1agt14Definition_t){1,0,0};
+    cod1GenericDefinitions[14]=(c1agt14Definition_t){1,0,5};
+    cod1GenericDefinitions[13]=(c1agt14Definition_t){0,0,14};
+    weighted=(c1XAnimRow_t){{1,0},{0}};
+    switch(change){
+    case 1:weighted.server.currentWeight=.75f;break;
+    case 2:pick.scalar_bits[1]=0;break;
+    case 3:pick.animation[1].ordinal=leaf?5:0;break;
+    case 4:pick.animation[1].ordinal=C1GA_COUNT;break;
+    case 5:pick.animation[0].ordinal=C1GA_COUNT;break;
+    case 6:pick.animation[0].ordinal=0;break;
+    case 7:pick.notify[0]=leaf?0:'x';break;
+    case 8:memset(pick.notify,'x',sizeof(pick.notify));break;
+    case 9:weighted.flag.token=1;break;
+    case 10:cod1GenericDefinitions[14].flags=2;break;
+    case 11:cod1GenericDefinitions[14].children=0;break;
+    case 12:cod1GenericDefinitions[leaf?13:14].parent=0;break;
+    case 13:pick.scalar_bits[0]=0;break;
+    case 14:pick.scalar_bits[1]=0x7f800000u;break;
+    case 15:pick.scalar_bits[2]=0;break;
+    case 16:--m->lastSelectionFrame;break;
+    case 17:if(leaf)weighted.server.goalWeight=0;else cod1GenericDefinitions[5].children=0;break;
+    case 18:if(leaf)weighted.server.goalWeight=NAN;else pick.animation[1].ordinal=14;break;
+    case 19:if(leaf)cod1GenericDefinitions[13].parent=5;else cod1GenericDefinitions[14].parent=2;break;
+    case 20:a->alive=1;break;
+    }
+    assert(ActorMapPendingCommand(a,&pick)==(base==2&&change<=2));
+    if(change==16)++m->lastSelectionFrame;
+    if(change==20)a->alive=0;
+   }
    for(int change=0;change<=18;change++){
     GscActorAnimationRequest step={0};
     step.method=GSC_ACTOR_ANIMATION_FLAGGED_ALL;
@@ -426,7 +466,7 @@ int main(void){
   w[7]=3200;assert(!ActorImpactRefresh(w,3200));w[7]=3201;assert(ActorImpactRefresh(w,3200));
   w[7]=0;w[6]=1200;assert(ActorImpactRefresh(w,3200));
  }
- printf("PASS %d death transitions, named side steps, final blends, interrupt, release, 500/800 ms deadlines, 256 masks, notice boundaries\n",cases);
+ printf("PASS %d death transitions, group and child selection, named side steps, final blends, interrupt, release, 500/800 ms deadlines, 256 masks, notice boundaries\n",cases);
  return 0;
 }
 """

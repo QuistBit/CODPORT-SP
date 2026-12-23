@@ -801,19 +801,33 @@ static int ActorMapPendingNode(const cod1ActorRecord_t*a,const GscActorAnimation
  const unsigned index=(unsigned)(a-cod1Actors);
  if(index>=COD1_ACTOR_CAPACITY||!n||n>=C1GA_COUNT||
     (q->method!=GSC_ACTOR_ANIMATION_FLAGGED_RESTART&&q->method!=GSC_ACTOR_ANIMATION_KNOB&&
-     q->method!=GSC_ACTOR_ANIMATION_SET&&q->method!=GSC_ACTOR_ANIMATION_FLAGGED_ALL))return 0;
+     q->method!=GSC_ACTOR_ANIMATION_SET&&q->method!=GSC_ACTOR_ANIMATION_FLAGGED_ALL&&
+      q->method!=GSC_ACTOR_ANIMATION_KNOB_ALL&&q->method!=GSC_ACTOR_ANIMATION_FLAGGED_KNOB))return 0;
  row=C1XAnimGet(&cod1ActorXAnim[index].tree,n);
- /* A combat child can finish evaluating a side step before SET 6 is
-  * consumed. It selects a named leaf below its blend root at unit rate.
-  * The path transaction still owns the VM task, notify and tree commit. */
- if(q->method==GSC_ACTOR_ANIMATION_FLAGGED_ALL){
+ /* A resumed combat thread can select a blend group, then name one
+  * of its leaves before SET 6 is consumed. The parent can still have
+  * zero current weight in the same VM wave. Require a live goal, and
+  * leave the task, notify registration and tree commit to the normal
+  * transaction. FLAGGED_ALL selects a leaf directly under an ancestor. */
+ if(q->method==GSC_ACTOR_ANIMATION_FLAGGED_ALL||q->method==GSC_ACTOR_ANIMATION_KNOB_ALL||
+    q->method==GSC_ACTOR_ANIMATION_FLAGGED_KNOB){
   const unsigned root=q->animation[1].ordinal;
-  return a->mapPath.source==GSC_MAP_COMBAT&&root&&root<C1GA_COUNT&&root!=n&&
-    cod1GenericDefinitions[root].children&&!cod1GenericDefinitions[n].children&&
-    C1AGT14_Descendant(cod1GenericDefinitions,n,root)&&
-    q->notify[0]&&memchr(q->notify,0,sizeof(q->notify))&&
-    q->scalar_bits[0]==0x3f800000u&&q->scalar_bits[1]<0x7f800000u&&
-    q->scalar_bits[2]==0x3f800000u&&(!row||!row->flag.token);
+  if(a->mapPath.source!=GSC_MAP_COMBAT||q->scalar_bits[0]!=0x3f800000u||
+     q->scalar_bits[1]>=0x7f800000u||q->scalar_bits[2]!=0x3f800000u||
+     (row&&row->flag.token))return 0;
+  if(q->method==GSC_ACTOR_ANIMATION_KNOB_ALL){
+   if(q->notify[0]||!cod1GenericDefinitions[n].children||(cod1GenericDefinitions[n].flags&3u))return 0;
+  }else if(!q->notify[0]||!memchr(q->notify,0,sizeof(q->notify))||cod1GenericDefinitions[n].children)return 0;
+  if(q->method==GSC_ACTOR_ANIMATION_FLAGGED_KNOB){
+   const unsigned p=cod1GenericDefinitions[n].parent;
+   const c1XAnimRow_t*group;
+   if(root||!p||p>=C1GA_COUNT||p==n||!cod1GenericDefinitions[p].children||
+      (cod1GenericDefinitions[p].flags&3u))return 0;
+   group=C1XAnimGet(&cod1ActorXAnim[index].tree,p);
+   return group&&!group->flag.token&&group->server.goalWeight>0&&group->server.goalWeight<=1;
+  }
+  return root&&root<C1GA_COUNT&&root!=n&&cod1GenericDefinitions[root].children&&
+    C1AGT14_Descendant(cod1GenericDefinitions,n,root);
  }
  /* Directional locomotion updates the individual blend weights until
   * the outgoing thread receives killanimscript. A zero-weight leaf
