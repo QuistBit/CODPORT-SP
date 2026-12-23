@@ -18,7 +18,7 @@ static int YawFinite(float value) {
 static int YawVector(const float v[3],float limit) {
     int i;for(i=0;i<3;++i)if(!YawFinite(v[i])||v[i]<-limit||v[i]>limit)return 0;return 1;
 }
-/* GAME 39E40 / 39A20, two-operand Training calls. A slot has
+/* GAME 39E40 / 39A20. A slot has
  * independent angular and linear trajectories on the same allocation. */
 #include "../g_cod1_gsc_test.h"
 static int YawMap(void);
@@ -110,10 +110,10 @@ static int ScriptMotionInvoke(const GscYawMotionRequest *input,int (*current)(vo
     ScriptMotionAxis next={0};
     gentity_t *entity;
     const float *base;
-    int angular=q.method==COD1_ROTATE_VELOCITY,component;
+    int component;
     double duration;
     if(q.method==COD1_MOVE_TO)return ScriptMoveToInvoke(input,current,context);
-    if(!angular && q.method!=COD1_MOVE_GRAVITY && q.method!=COD1_MOVE_TO)return 0;
+    if(q.method!=COD1_MOVE_GRAVITY)return 0;
     if(current(context)!=1 || cod1YawGuard.cancelled || memcmp(&q,input,sizeof(q)) || !YawMap() ||
        !ActorOwnerAllowed(&q.entity,0))return 0;
     entity=g_entities+q.entity.slot;
@@ -123,19 +123,18 @@ static int ScriptMotionInvoke(const GscYawMotionRequest *input,int (*current)(vo
     duration=(double)q.seconds*1000.0;
     if(!q.operandsValid || !isfinite(duration) || duration<1 || duration>INT_MAX-level.time)return 0;
     next.owner=q.entity;
-    next.trajectory.trType=angular?TR_LINEAR_STOP:TR_GRAVITY;
+    next.trajectory.trType=TR_GRAVITY;
     next.trajectory.trTime=level.time;
     next.trajectory.trDuration=(int)duration;
-    base=angular?entity->r.currentAngles:entity->r.currentOrigin;
+    base=entity->r.currentOrigin;
     for(component=0;component<3;component++){
         next.trajectory.trBase[component]=base[component];
         next.trajectory.trDelta[component]=q.velocity[component];
         next.endpoint[component]=(float)(base[component]+(double)(float)(next.trajectory.trDuration*0.001f)*q.velocity[component]);
         if(!isfinite(next.endpoint[component]))return 0;
-        if(angular && fabs((double)next.endpoint[component])>11000000.0)return 0;
     }
-    scriptMotion[q.entity.slot][angular]=next;
-    if(angular)entity->s.apos=next.trajectory;else entity->s.pos=next.trajectory;
+    scriptMotion[q.entity.slot][0]=next;
+    entity->s.pos=next.trajectory;
     trap_LinkEntity(entity);
     return 1;
 }
@@ -247,7 +246,7 @@ static int YawInvoke(void *user,const GscYawMotionRequest *input,char *error,siz
     request=*input;
     if(request.method){
         cod1YawGuard.active=1;cod1YawGuard.cancelled=0;
-        ok=request.method==COD1_LAUNCH?ScriptLaunchInvoke(input,current,context):(request.method==502||request.method==COD1_ROTATE_ROLL||request.method==COD1_ROTATE_TO)?ScriptRotationInvoke(input,current,context):ScriptMotionInvoke(input,current,context);
+        ok=request.method==COD1_LAUNCH?ScriptLaunchInvoke(input,current,context):(request.method==502||request.method==COD1_ROTATE_ROLL||request.method==COD1_ROTATE_TO||request.method==COD1_ROTATE_VELOCITY)?ScriptRotationInvoke(input,current,context):ScriptMotionInvoke(input,current,context);
         cod1YawGuard.active=0;cod1YawGuard.cancelled=0;
         if(!ok)EntityError(error,size,"script motion requires a live script entity, vector and duration");
         return ok;

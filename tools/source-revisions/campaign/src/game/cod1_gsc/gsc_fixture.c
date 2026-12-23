@@ -1233,11 +1233,10 @@ static int entity_method_descriptor(const GscProgram *g,const char *name) {
     if(g->damage_selected&&callable_name_equal(g,name,"dodamage"))return ENTITY_METHOD_DO_DAMAGE;
     if(g->hints_selected&&callable_name_equal(g,name,"sethintstring"))return ENTITY_METHOD_MAP_HINT;
     if(g->carbine_items_selected==2&&callable_name_equal(g,name,"sethintstring"))return 504;
-    if(g->map_moveto_selected&&g->yaw_motion_selected&&callable_name_equal(g,name,"moveto"))return COD1_MOVE_TO;
-    if(g->yaw_motion_selected && g->actor_goal_selected==2){
+    if(g->yaw_motion_selected&&(g->map_moveto_selected||g->actor_goal_selected==2)){
         if(callable_name_equal(g,name,"rotatevelocity"))return COD1_ROTATE_VELOCITY;
         if(callable_name_equal(g,name,"moveto"))return COD1_MOVE_TO;
-        if(callable_name_equal(g,name,"movegravity"))return COD1_MOVE_GRAVITY;
+        if(g->actor_goal_selected==2&&callable_name_equal(g,name,"movegravity"))return COD1_MOVE_GRAVITY;
     }
     if(g->yaw_motion_selected&&callable_name_equal(g,name,"rotateto"))return COD1_ROTATE_TO;
     if(g->yaw_motion_selected&&callable_name_equal(g,name,"rotateroll"))return COD1_ROTATE_ROLL;
@@ -1305,8 +1304,8 @@ static int entity_method_arity(int descriptor) {
     /* GAME 33680 asks for parameter 0 only when this instruction runs. */
     if(turret==GSC_TURRET_SET_TEAM)return -1;
     if(turret)return turret==GSC_TURRET_SET_MODE||turret==GSC_TURRET_SET_TARGET_ENTITY||turret==GSC_TURRET_USE?1:0;
-    if(descriptor==COD1_LAUNCH || descriptor==COD1_ROTATE_ROLL || descriptor==COD1_ROTATE_TO || descriptor==COD1_MOVE_TO)return 2;
-    if(descriptor==COD1_ROTATE_VELOCITY || descriptor==COD1_MOVE_GRAVITY)return 2;
+    if(descriptor==COD1_ROTATE_VELOCITY || descriptor==COD1_LAUNCH || descriptor==COD1_ROTATE_ROLL || descriptor==COD1_ROTATE_TO || descriptor==COD1_MOVE_TO)return 2;
+    if(descriptor==COD1_MOVE_GRAVITY)return 2;
     if(descriptor==502)return 2;
     if(attachment_query_kind(descriptor))return descriptor==ATTACH_QUERY_SIZE?0:1;
     if(descriptor==501||descriptor==GSC_CONNECTPATHS_METHOD||descriptor==GSC_DISCONNECTPATHS_METHOD||descriptor==GSC_SOLID_METHOD||descriptor==GSC_GRENADE_TOUCH_METHOD||descriptor==GSC_GRENADE_BOUNCE_METHOD)return 0;
@@ -1322,7 +1321,7 @@ static int entity_method_argc_valid(int descriptor,int argc) {
     if(actor_method_kind(descriptor))return argc>=0&&argc<=MAX_PARAMS;
     if(vehicle_method_kind(descriptor)){int k=vehicle_method_kind(descriptor);return argc>=(k==2||k>=GSC_VEHICLE_ENGINE_ON?0:k==5?2:1)&&argc<=MAX_PARAMS;}
     if(descriptor==COD1_LAUNCH)return argc==1;
-    if(descriptor==502 || descriptor==COD1_LAUNCH || descriptor==COD1_ROTATE_ROLL || descriptor==COD1_ROTATE_TO || descriptor==COD1_MOVE_TO)return argc>=2&&argc<=MAX_PARAMS;
+    if(descriptor==502 || descriptor==COD1_ROTATE_VELOCITY || descriptor==COD1_ROTATE_ROLL || descriptor==COD1_ROTATE_TO || descriptor==COD1_MOVE_TO)return argc>=2&&argc<=MAX_PARAMS;
     if(turret_method_kind(descriptor)==GSC_TURRET_SET_TEAM)return argc>=0&&argc<=MAX_PARAMS;
     if(map_turret_command(turret_method_kind(descriptor))||turret_method_kind(descriptor)==GSC_TURRET_SHOOT)return argc>=entity_method_arity(descriptor)&&argc<=MAX_PARAMS;
     if(R243ActorFloatMask(descriptor))return argc>=0&&argc<=MAX_PARAMS;

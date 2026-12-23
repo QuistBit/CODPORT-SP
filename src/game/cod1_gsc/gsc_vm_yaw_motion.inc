@@ -43,7 +43,7 @@ static int yaw_motion_invoke(GscRuntime *r,int method,const Value *receiver,cons
         if(args[0].kind==V_VECTOR && args[1].kind==V_NUMBER){
             if(!scalar_float(r,&args[1],line,&request.seconds))return 0;
             request.operandsValid=1;
-            if(method==COD1_MOVE_TO||method==COD1_ROTATE_TO){
+            if(method==COD1_MOVE_TO||method==COD1_ROTATE_TO||method==COD1_ROTATE_VELOCITY){
                 for(i=2;i<argc && i<4;i++){
                     float *out=i==2?&request.accel:&request.decel;
                     if(args[i].kind!=V_NUMBER){request.operandsValid=0;break;}
