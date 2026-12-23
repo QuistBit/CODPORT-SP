@@ -41,7 +41,7 @@ static int VehicleFlightFinish(C1VehicleFlight *f,const cod1NativeGrenadeMove_t 
     const GscEntityRef *hit=move&&move->target.epoch?&move->target:NULL;
     if (move) {
         const trace_t *trace=&move->contact.trace;
-        cod1GrenadeTerminalEvent_t event={0};
+        int noMarks;
         vec3_t normal;
         if (hit ? (hit->slot>=ENTITYNUM_WORLD || trace->entityNum!=(int)hit->slot ||
                    !G_Cod1EntitySameAllocation(hit)) : trace->entityNum!=ENTITYNUM_WORLD)
@@ -52,13 +52,13 @@ static int VehicleFlightFinish(C1VehicleFlight *f,const cod1NativeGrenadeMove_t 
             if (!G_Cod1VehicleRoundTriggers(&p->ref,&p->owner,move->published,trace->endpos) ||
                 !VehicleFlightCurrent(f)) return 0;
         }
-        event.effect=entity->cod1ExplosionType;
-        event.surface=qtrue;
+        /* Vehicle rocket definitions have no inventory mapping. Deliver
+         * their material/normal through the existing rocket receiver. */
+        noMarks=(CI_TraceBits(trace)&CI_NOMARKS)||(trace->surfaceFlags&SURF_NOMARKS);
         VectorCopy(trace->plane.normal,normal);
-        event.normal=DirToByte(normal);
-        event.material=NativeGrenadeTerminalMaterial(trace);
-        G_AddEvent(entity,EV_COD1_GRENADE_TERMINAL,event.normal);
-        if (!VehicleFlightCurrent(f) || !CGT_PackTerminal(&entity->s,&event)) return 0;
+        G_AddEvent(entity,noMarks?EV_COD1_ROCKET_EXPLODE_NOMARKS:EV_COD1_ROCKET_EXPLODE,DirToByte(normal));
+        if (!VehicleFlightCurrent(f)) return 0;
+        CR_WriteEvent(&entity->s,trace);
         NativeGrenadeTerminalState(terminal,trace->endpos);
         f->type=ET_GENERAL;
     } else {
@@ -67,7 +67,7 @@ static int VehicleFlightFinish(C1VehicleFlight *f,const cod1NativeGrenadeMove_t 
         VectorCopy(terminal->origin,previous);
         NativeGrenadeTerminalState(terminal,point);
         f->type=ET_GENERAL;
-        if (!NativeProjectileExpireEvent(terminal,previous,VehicleFlightCurrent,f)) return 0;
+        if (!NativeProjectileExpireEvent(terminal,previous,1,VehicleFlightCurrent,f)) return 0;
     }
     if (!VehicleFlightCurrent(f)) return 0;
     if (p->inner && (!G_Cod1VehicleExplosion(&p->owner,hit,terminal->origin,p->radius,p->inner,

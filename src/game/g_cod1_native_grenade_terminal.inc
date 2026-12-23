@@ -105,7 +105,7 @@ static int NativeGrenadeTerminalLink(const cod1GrenadeTerminal_t *terminal,
 /* 248xx: expiry is probed from the final position after the missile
  * becomes its own short-lived event. Only grenades own AI observations. */
 static int NativeProjectileExpireEvent(const cod1GrenadeTerminal_t *terminal,const vec3_t previous,
-    int (*current)(void *),void *user) {
+    int rocket,int (*current)(void *),void *user) {
     gentity_t *missile=g_entities+terminal->ref.slot;
     const float *point=terminal->origin;
     cod1SpatialTraceQuery_t down={0};
@@ -135,12 +135,23 @@ static int NativeProjectileExpireEvent(const cod1GrenadeTerminal_t *terminal,con
     event.normal=DirToByte(normal);
     event.direction=event.effect==2 ? NativeGrenadeTerminalDirection(previous,point,&floor) : 0;
     event.surface=floor.fraction<1;
-    G_AddEvent(missile,EV_COD1_GRENADE_TERMINAL,event.normal);
+    if (rocket&&!event.surface) {
+        VectorSet(normal,0,0,1);
+        event.normal=DirToByte(normal);
+    }
+    G_AddEvent(missile,rocket?EV_COD1_ROCKET_EXPLODE_NOMARKS:EV_COD1_GRENADE_TERMINAL,event.normal);
     VectorCopy(point,medium.point);
     if (trap_Cod1LocationPoint(&medium,&water)!=COD1_SPATIAL_OK || (water!=0 && water!=CONTENTS_WATER) ||
         !current(user) || !NativeGrenadeTerminalCurrent(terminal,ET_GENERAL))
         return 0;
     event.material=water ? 20 : NativeGrenadeTerminalMaterial(&floor);
+    if (rocket) {
+        /* No impact decal on timeout. A liquid volume wins over the
+         * ground probe. A clear airburst has the default material. */
+        CR_WriteExpiryEvent(&missile->s,normal);
+        if (water || event.surface) missile->s.time2|=event.material;
+        return CR_IsEvent(&missile->s);
+    }
     return CGT_PackTerminal(&missile->s,&event);
 }
 
@@ -166,7 +177,7 @@ static int NativeGrenadeExpire(cod1GrenadeTerminal_t *terminal) {
     if (missile->classname && !strcmp(missile->classname,"flamebarrel"))
         return NativeGrenadeTerminalLink(terminal,NULL,qtrue,qfalse);
 
-    return NativeProjectileExpireEvent(terminal,previous,NativeGrenadeExpiryCurrent,terminal) &&
+    return NativeProjectileExpireEvent(terminal,previous,0,NativeGrenadeExpiryCurrent,terminal) &&
            NativeGrenadeTerminalLink(terminal,NULL,qtrue,qtrue);
 }
 

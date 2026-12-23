@@ -23,6 +23,7 @@ CHECK = r"""
 #include "g_cod1_world_shot.h"
 #include "bg_cod1_material_impact.h"
 #include "bg_cod1_grenade_terminal.h"
+#include "bg_cod1_rocket.h"
 
 level_locals_t level;
 gentity_t g_entities[MAX_GENTITIES];
@@ -31,7 +32,7 @@ static int g_frameSliceStage,g_frameSliceTime,g_frameSliceEntity;
 static int generation[MAX_GENTITIES];
 static int hits,blasts,terminals,waters,points,brushes,contacts,probes,rays,freed,failed,nested,links;
 static int problem,scene;
-enum { MISS, WALL, DIRECT, SKY, EXPIRE, WET, RETRY, BOTH, STARTSOLID, SUBMERGED };
+enum { MISS, WALL, DIRECT, SKY, EXPIRE, WET, RETRY, BOTH, STARTSOLID, SUBMERGED, NOMARKS, AIRBURST };
 static int valid(const GscEntityRef*r,int slot){
  return r&&r->epoch==72&&r->slot==(unsigned)slot&&g_entities[slot].inuse&&
         r->generation==generation[slot]&&generation[slot];
@@ -86,7 +87,7 @@ int trap_Cod1LocationPoint(const cod1LocationPointRequest_t*q,uint32_t*water){
 int trap_Cod1SpatialBoxTrace(const cod1SpatialTraceQuery_t*q,trace_t*floor){
  assert(q->passEntity[0]==SHOT&&q->passEntity[1]==ENTITYNUM_NONE&&q->contentsMask==0x11);
  assert(q->start[2]-q->end[2]==16);
- floor->fraction=.5f;floor->plane.normal[2]=1;CI_TraceSurface(floor,4u<<20);probes++;
+ floor->fraction=scene==AIRBURST?1.f:.5f;floor->plane.normal[2]=1;CI_TraceSurface(floor,4u<<20);probes++;
  if(problem==11)g_frameSliceTime++;
  return COD1_SPATIAL_OK;
 }
@@ -103,9 +104,10 @@ int trap_Cod1LocationTrace(const cod1LocationTraceRequest_t*q,cod1LocationTraceR
   if(scene==RETRY||scene==BOTH)assert(q->suppressedEntity==BYPASS&&!g_entities[BYPASS].r.contents);
   else assert(q->suppressedEntity==ENTITYNUM_NONE);
   CI_TraceSurface(tr,6u<<20);
-  if(scene==MISS||scene==EXPIRE||scene==SUBMERGED){tr->fraction=1;tr->entityNum=ENTITYNUM_NONE;}
+  if(scene==MISS||scene==EXPIRE||scene==SUBMERGED||scene==AIRBURST){tr->fraction=1;tr->entityNum=ENTITYNUM_NONE;}
   if(scene==DIRECT||scene==WET||scene==BOTH)tr->entityNum=VICTIM;
   if(scene==SKY)tr->surfaceFlags=SURF_NOIMPACT;
+  if(scene==NOMARKS)tr->surfaceFlags=SURF_NOMARKS;
   if(scene==STARTSOLID)tr->startsolid=qtrue,tr->fraction=1;
  }
  for(int i=0;i<3;i++)tr->endpos[i]=q->start[i]+(q->end[i]-q->start[i])*tr->fraction;
@@ -137,15 +139,17 @@ int G_Cod1VehicleDirectImpact(const GscEntityRef*l,const GscEntityRef*s,const Gs
 int G_Cod1VehicleExplosion(const GscEntityRef*l,const GscEntityRef*t,const float*p,
                            int radius,int inner,int outer,int(*current)(void*),void*user){
  gentity_t*e=g_entities+SHOT;entityState_t snapshot=e->s;
- cod1GrenadeTerminalEvent_t event;
+ int expiry=scene==EXPIRE||scene==SUBMERGED||scene==AIRBURST;
+ int noMarks=expiry||scene==NOMARKS;
  assert(valid(l,LAUNCHER)&&current(user)&&!blasts&&e->freeAfterEvent&&!e->nextthink&&e->s.eType==ET_GENERAL);
- assert(snapshot.eventSequence==1&&snapshot.events[0]==EV_COD1_GRENADE_TERMINAL);
+ assert(snapshot.eventSequence==1&&snapshot.events[0]==(noMarks?EV_COD1_ROCKET_EXPLODE_NOMARKS:EV_COD1_ROCKET_EXPLODE));
  snapshot.eventParm=snapshot.eventParms[0];
- assert(CGT_ReadTerminal(&snapshot,&event)&&event.effect==1&&event.surface&&!event.markedHit);
- assert(event.material==(scene==EXPIRE?4:scene==SUBMERGED?20:6)&&!event.direction);
+ assert(CR_IsEvent(&snapshot)&&CR_NoMarks(&snapshot)==noMarks&&snapshot.frame==snapshot.eventParm);
+ assert(snapshot.weapon==WP_NONE&&snapshot.otherEntityNum==LAUNCHER);
+ assert(CR_Material(&snapshot)==(scene==EXPIRE?4:scene==SUBMERGED?20:scene==AIRBURST?0:6));
  assert(radius==200&&inner==800&&outer==400&&VectorCompare(p,e->r.currentOrigin));
  assert(hits?valid(t,VICTIM):!t);
- assert(contacts==(scene!=EXPIRE&&scene!=SUBMERGED));
+ assert(contacts==!expiry);
  blasts++;
  if(problem==15)generation[LAUNCHER]++;
  if(problem==16)g_frameSliceEntity++;
@@ -173,7 +177,7 @@ static void setup(int mode,int fault){
  if(mode==WET||mode==BOTH)a.velocity[2]=100;
  assert(G_Cod1VehicleProjectile(&shot,1,&a));
  assert(links==1&&VehicleRoundBody(cod1VehicleRounds+SHOT));
- if(mode==EXPIRE||mode==SUBMERGED){g_frameSliceTime=level.time=31000;level.framenum++;}
+ if(mode==EXPIRE||mode==SUBMERGED||mode==AIRBURST){g_frameSliceTime=level.time=31000;level.framenum++;}
 }
 static void run(void){
  G_RunMissileInEntityFrame(g_entities+SHOT);
@@ -183,11 +187,11 @@ int main(void){
  const char*text="WEAPONFILE\\weaponType\\projectile\\damage\\1000\\projExplosionType\\rocket"
   "\\projImpactExplode\\1\\explosionRadius\\200\\explosionInnerDamage\\800\\explosionOuterDamage\\400";
  CW_ResetRegistry();assert(CW_Parse(cwDefs,"cannon",text,(int)strlen(text))>=0);cwCount=1;cwFamilyRoot[0]=0;
- for(int k=0;k<=SUBMERGED;k++){
+ for(int k=0;k<=AIRBURST;k++){
   setup(k,0);run();
   assert(rays==1+(k==WET||k==BOTH)+(k==RETRY||k==BOTH)&&!failed&&brushes==1);
   assert(g_entities[BYPASS].r.contents==77&&waters==(k==WET||k==BOTH));
-  assert(hits==(k==DIRECT||k==WET||k==BOTH)&&probes==(k==EXPIRE||k==SUBMERGED));
+  assert(hits==(k==DIRECT||k==WET||k==BOTH)&&probes==(k==EXPIRE||k==SUBMERGED||k==AIRBURST));
   assert(freed==(k==SKY)&&terminals==(k!=MISS&&k!=SKY)&&blasts==terminals&&links==2+terminals);
   assert(points==probes+waters);
  }
@@ -213,7 +217,7 @@ int main(void){
   if(i==3)assert(g_entities[SHOT].inuse);
   if(i>=15)assert(g_entities[SHOT].freeAfterEvent);
  }
- puts("PASS linear flight, 601 turns, floor, water, retry, sky, direct hit, typed event and once-only blast");
+ puts("PASS linear flight, 601 turns, floor, water, retry, sky, direct hit, rocket material/marks, airburst and once-only blast");
  puts("PASS frame ownership, missing launcher, replacement, reentry and 16 interrupted turns");
  return 0;
 }
