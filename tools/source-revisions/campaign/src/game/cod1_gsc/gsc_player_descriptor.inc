@@ -2,7 +2,7 @@
 #define ENTITY_METHOD_PLAYER_BASE 100
 static int player_method_kind(int descriptor) {
     int kind=descriptor-ENTITY_METHOD_PLAYER_BASE;
-    return kind>=GSC_PLAYER_GET_CURRENT_WEAPON&&kind<=GSC_PLAYER_VIEW_KICK?kind:0;
+    return kind>=GSC_PLAYER_GET_CURRENT_WEAPON&&kind<=GSC_PLAYER_SET_REVERB?kind:0;
 }
 static int player_method_descriptor(const GscProgram *g,const char *name) {
     static const char *const names[]={"getcurrentweapon","hasweapon","giveweapon",
@@ -17,6 +17,7 @@ static int player_method_descriptor(const GscProgram *g,const char *name) {
         if(callable_name_equal(g,name,"allowprone"))return ENTITY_METHOD_PLAYER_BASE+GSC_PLAYER_ALLOW_PRONE;
     }
     if(g->map_player_methods_selected){
+        if(callable_name_equal(g,name,"setreverb"))return ENTITY_METHOD_PLAYER_BASE+GSC_PLAYER_SET_REVERB;
         if(callable_name_equal(g,name,"viewkick"))return ENTITY_METHOD_PLAYER_BASE+GSC_PLAYER_VIEW_KICK;
         if(callable_name_equal(g,name,"setautopickup"))return ENTITY_METHOD_PLAYER_BASE+GSC_PLAYER_SET_AUTO_PICKUP;
         if(callable_name_equal(g,name,"setvelocity"))return ENTITY_METHOD_PLAYER_BASE+GSC_PLAYER_SET_VELOCITY;
@@ -56,6 +57,7 @@ static int player_method_arity(int descriptor) {
 }
 static int player_method_arguments(const GscProgram*g,int d,int n){
  int k=player_method_kind(d);
+ if(k==GSC_PLAYER_SET_REVERB)return g->map_player_methods_selected&&n>=1&&n<=3;
  if(g->map_player_methods_selected&&((k>=GSC_PLAYER_ALLOW_LEAN_LEFT&&k<=GSC_PLAYER_SET_AUTO_PICKUP)||
     k==GSC_PLAYER_SET_NORMAL_HEALTH||k==GSC_PLAYER_GET_NORMAL_HEALTH||k==GSC_PLAYER_GIVE_MAX_AMMO||k==GSC_PLAYER_SET_VIEWMODEL||k==GSC_PLAYER_GET_STANCE))
     return n>=player_method_arity(d)&&n<=MAX_PARAMS;

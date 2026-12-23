@@ -97,6 +97,46 @@ static int PlayerHealthFieldStoragePrivate(const void *,size_t);
 static int PlayerMapStockInvoke(const GscPlayerNativeRequest*,GscPlayerNativeResult*,
  char*,size_t,int(*)(void*),void*);
 extern int GscMapPlayerSessionTake(const GscPlayerNativeRequest*,GscPlayerNativeResult*,int(*)(void*),void*,uint64_t,int);
+/* GAME 16150. Emit one reliable command to this player. The room must
+ * remain a single quoted argument through the client tokenizer. */
+static int PlayerReverbInvoke(const GscPlayerNativeRequest *input,
+ GscPlayerNativeResult *output,char *error,size_t size,int (*current)(void *),void *lease){
+ GscPlayerNativeRequest q;
+ GscPlayerNativeResult result={0};
+ cod1PlayerLifetime_t life;
+ char command[192];
+ int n,now=level.time,ok=0;
+ uint64_t epoch=cod1EntityEpoch;
+ const unsigned char *p;
+ if(!input||!output||!current||cod1PlayerNativeBusy||
+    PlayerNormalHealthBorrowed(input,sizeof(*input))||PlayerNormalHealthBorrowed(output,sizeof(*output))||
+    PlayerNormalHealthBorrowed(error,size)||G_Cod1PlayerLifetimePrivate(input,sizeof(*input))||
+    G_Cod1PlayerLifetimePrivate(output,sizeof(*output))||G_Cod1PlayerLifetimePrivate(error,size))return 0;
+ q=*input;
+ if(q.kind!=GSC_PLAYER_SET_REVERB||q.now_ms<0||q.player.epoch!=epoch||
+    !isfinite(q.number)||!isfinite(q.reverb_seconds)||!memchr(q.reverb_room,0,sizeof(q.reverb_room))||
+    q.angles_bits[0]||q.angles_bits[1]||q.angles_bits[2])goto refuse;
+ for(p=(const unsigned char*)q.reverb_room;*p;p++)
+    if(*p<32||*p>126||*p=='"'||*p=='\\'||*p==';')goto refuse;
+ n=snprintf(command,sizeof(command),"reverb \"%s\" %g %g",q.reverb_room,q.number,q.reverb_seconds);
+ if(n<0||(size_t)n>=sizeof(command)||!PlayerNativePlayer(&q.player)||
+    !G_Cod1PlayerLifetimeRead(&q.player,&life)||
+    GscMapPlayerSessionTake(input,output,current,lease,epoch,now)!=1)goto refuse;
+ cod1PlayerNativeBusy=1;cod1PlayerNativeCancelled=0;
+ if(current(lease)==1&&cod1PlayerNativeBusy&&!cod1PlayerNativeCancelled&&
+    epoch==cod1EntityEpoch&&level.time==now&&!memcmp(&q,input,sizeof(q))&&
+    PlayerNativePlayer(&q.player)&&G_Cod1PlayerLifetimeSameCompleted(&life)){
+    trap_SendServerCommand((int)q.player.slot,command);
+    if(cod1PlayerNativeBusy&&!cod1PlayerNativeCancelled&&epoch==cod1EntityEpoch&&level.time==now&&
+       !memcmp(&q,input,sizeof(q))&&PlayerNativePlayer(&q.player)&&G_Cod1PlayerLifetimeSameCompleted(&life)){
+       *output=result;ok=1;
+    }
+ }
+ cod1PlayerNativeBusy=0;
+refuse:
+ if(!ok)EntityError(error,size,"setReverb requires a current map player and a valid room and transition");
+ return ok;
+}
 typedef struct {int(*current)(void*);void*context;} PlayerEffectCall;
 static int PlayerEffectCurrent(void*u){
  PlayerEffectCall*c=u;
@@ -156,6 +196,7 @@ static int PlayerNativeInvoke(void *user,const GscPlayerNativeRequest *input,
        PlayerNativeOverlap(input,sizeof(*input),output,sizeof(*output))||
        PlayerNativeOverlap(input,sizeof(*input),error,size)||
        PlayerNativeOverlap(output,sizeof(*output),error,size))return 0;
+    if(input->kind==GSC_PLAYER_SET_REVERB)return PlayerReverbInvoke(input,output,error,size,current,lease);
     if(input->kind>=GSC_PLAYER_ALLOW_STAND&&input->kind<=GSC_PLAYER_VIEW_KICK)return PlayerControlInvoke(input,output,error,size,current,lease);
     if(input->kind==GSC_PLAYER_SET_ANGLES)return PlayerViewAnglesInvoke(input,output,error,size,current,lease);
     if(input->angles_bits[0]||input->angles_bits[1]||input->angles_bits[2])return 0;

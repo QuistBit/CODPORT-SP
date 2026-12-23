@@ -122,11 +122,28 @@ static void touch(int blocked){
  local.pers.autoActivate=PICKUP_FORCE;
  assert(G_ItemAutoTouchAllowed(&item,&who)&&!LiveItemAutoAllowed(&row,&local));
 }
+static int commands;
+void trap_SendServerCommand(int slot,const char *command){
+ static const char *expected[]={"reverb \"stoneroom\" 0.7 3","reverb \"Room\" 0.5 0",
+   "reverb \"4\" 0.312346 0","reverb \"forest\" -2 -1.5"};
+ assert(scenario==16&&commands<4&&slot==0&&!strcmp(command,expected[commands]));
+ ++commands;
+}
 static int cert(uint64_t n){return n==51;}
 static int lookup(void*u,const char*a,const char*b,GscEntityRef*e,int*f,char*m,size_t n){
  *e=owner;*f=1;return 1;
 }
 static int player(void*u,const GscPlayerNativeRequest*q,GscPlayerNativeResult*r,char*err,size_t n,int(*f)(void*),void*c){
+ if(q->kind==GSC_PLAYER_SET_REVERB){
+  if(scenario==24)level.time++;
+  if(scenario==25)client.pers.connected=CON_DISCONNECTED;
+  if(scenario==26)cod1EntityEpoch++;
+  if(scenario==27){
+   GscPlayerNativeRequest copy=*q;
+   return PlayerReverbInvoke(&copy,r,err,n,f,c);
+  }
+  return PlayerReverbInvoke(q,r,err,n,f,c);
+ }
  return PlayerControlInvoke(q,r,err,n,f,c);
 }
 static int gate(void*u,uint64_t id,int t,int kind,int phase,int*on,char*e,size_t n){*on=0;return 1;}
@@ -155,7 +172,18 @@ static int script(void*u,const char*path,GscSessionSource*src,char*err,size_t n)
    "seat(){self viewKick(12,1);}",
    "seat(){self viewKick(12);}",
    "seat(){self viewKick(12,(1,1,1),2);}",
-   "seat(){self viewKick(127,(9,10,11));}"};
+   "seat(){self viewKick(127,(9,10,11));}",
+   "seat(){self setReverb(\"stoneroom\",0.7,3);wait 0.05;self SETREVERB(\"Room\");"
+   "self setReverb(\"4\",0.3123457);self setReverb(\"forest\",-2,-1.5);}",
+   "seat(){self setReverb();}",
+   "seat(){self setReverb(\"room\",1,2,3);}",
+   "seat(){self setReverb((0,0,0));}",
+   "seat(){self setReverb(\"room\",\"wrong\");}",
+   "seat(){self setReverb(\"room\",1,(1,1,1));}",
+   "seat(){self setReverb(\"room;extra\");}",
+   "seat(){self setReverb(\"room\");}"};
+  if(scenario>=24)text=cases[23];
+  else
   text=cases[scenario];
  }
  if(!text)return 0;
@@ -205,7 +233,7 @@ static void trial(int stack,int bad){
  GscSession*s;
  playerState_t before;
  int ok,initial=COD1_STANCE_PERMISSION_BIT(2)|9;
- updates=0;scenario=bad;controls.setorigin=unused;
+ commands=0;cod1EntityEpoch=51;updates=0;scenario=bad;controls.setorigin=unused;
  memset(&client,0,sizeof(client));client.pers.connected=CON_CONNECTED;
  level.clients=&client;level.maxclients=1;g_entities[0].client=&client;
  g_gametype.integer=GT_SINGLE_PLAYER;
@@ -225,13 +253,17 @@ static void trial(int stack,int bad){
  MUST(s&&gsc_session_select_r198_execution(s,&p,error,sizeof(error)));
  MUST(gsc_session_select_root_map(s,&map,error,sizeof(error)));
  if(bad!=6)MUST(gsc_session_select_player_stance_permissions(s,error,sizeof(error)));
- if(bad!=7&&bad!=15)MUST(gsc_session_select_map_player_methods(s,error,sizeof(error)));
+ if(bad!=7&&bad!=15&&bad!=23)MUST(gsc_session_select_map_player_methods(s,error,sizeof(error)));
  ok=gsc_session_load(s,"maps/leaving.gsc",1,&id,error,sizeof(error));
  if(ok){
   if(stack)MUST(gsc_session_select_stack_vm(s,id,error,sizeof(error)));
   ok=gsc_session_start(s,id,500,error,sizeof(error));
  }
- if(bad==10){
+ if(bad==16){
+  MUST(ok&&commands==1&&!updates);
+  level.time=550;
+  MUST(gsc_session_advance(s,id,550,error,sizeof(error))&&commands==4&&!updates);
+ }else if(bad==10){
   MUST(ok&&updates==1&&client.damage_blood==635);
   MUST(!client.damage_from[0]&&!client.damage_from[1]&&!client.damage_from[2]);
   MUST(!memcmp(&before,&client.ps,sizeof(before))&&g_entities->health==350);
@@ -304,7 +336,8 @@ static void refusals(void){
 }
 int main(void){
  for(int mode=0;mode<2;mode++){
-  for(int bad=0;bad<=15;bad++)trial(mode,bad);
+  for(int bad=0;bad<=27;bad++)trial(mode,bad);
+  printf("PASS mode=%d linked setReverb, four commands and eleven refusals\n",mode);
   printf("PASS mode=%d seat to exit, 16 input pairs, touch and use, prediction, viewkick and end frame, 14 refusals\n",mode);
  }
  acquisition();refusals();
@@ -324,6 +357,7 @@ def source():
     active = CAMPAIGN / "src/game/g_active.c"
     parts = [
         extract(host, "static int cod1PlayerNativeBusy", "static int PlayerNativeWeapon("),
+        extract(host, "extern int GscMapPlayerSessionTake(", "typedef struct {int(*current)(void*);void*context;} PlayerEffectCall;"),
         routine(game / "q_math.c", "void vectoangles("),
         routine(game / "bg_cod1_combat.h", "static void CW_StoreSpread("),
         routine(active, "static void G_Cod1FeedbackAngles("),

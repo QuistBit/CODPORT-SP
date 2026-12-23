@@ -1866,7 +1866,8 @@ static int session_player_native(void *user,const GscPlayerNativeRequest *reques
  GscSession *s=user;GscPlayerNativeRequest copy,expected;GscPlayerNativeResult result;SessionPlayerLease lease;int ok;
  if(!s||!request||!out||!s->execution_extensions||!s->player_natives.invoke)
   return session_reject(error,cap,"player native outside selected session");
- if(s->map_player_methods_enabled&&(request->kind==GSC_PLAYER_GET_STANCE||request->kind==GSC_PLAYER_SET_NORMAL_HEALTH||request->kind==GSC_PLAYER_GET_NORMAL_HEALTH||
+ if(s->map_player_methods_enabled&&(request->kind==GSC_PLAYER_SET_REVERB||
+    request->kind==GSC_PLAYER_GET_STANCE||request->kind==GSC_PLAYER_SET_NORMAL_HEALTH||request->kind==GSC_PLAYER_GET_NORMAL_HEALTH||
     request->kind==GSC_PLAYER_SET_VIEWMODEL||request->kind==GSC_PLAYER_GIVE_MAX_AMMO||request->kind==GSC_PLAYER_SHELLSHOCK||request->kind==GSC_PLAYER_STOP_SHELLSHOCK))
     return session_map_player_invoke(s,request,out,error,cap,current,context);
  lease.session=s;lease.id=s->view.session_id;lease.current=current;lease.context=context;

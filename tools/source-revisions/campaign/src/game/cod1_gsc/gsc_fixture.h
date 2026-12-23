@@ -2418,15 +2418,17 @@ enum {
     GSC_PLAYER_SET_NORMAL_HEALTH, GSC_PLAYER_GET_NORMAL_HEALTH, GSC_PLAYER_SET_VIEWMODEL, GSC_PLAYER_GIVE_MAX_AMMO, GSC_PLAYER_SHELLSHOCK, GSC_PLAYER_STOP_SHELLSHOCK, GSC_PLAYER_GET_SLOT_WEAPON, GSC_PLAYER_SET_ANGLES,
     GSC_PLAYER_ALLOW_STAND, GSC_PLAYER_ALLOW_CROUCH, GSC_PLAYER_ALLOW_PRONE,
     GSC_PLAYER_ALLOW_LEAN_LEFT, GSC_PLAYER_ALLOW_LEAN_RIGHT, GSC_PLAYER_SET_VELOCITY,
-    GSC_PLAYER_SET_AUTO_PICKUP, GSC_PLAYER_VIEW_KICK
+    GSC_PLAYER_SET_AUTO_PICKUP, GSC_PLAYER_VIEW_KICK, GSC_PLAYER_SET_REVERB
 };
 enum { GSC_PLAYER_RESULT_VOID=0,GSC_PLAYER_RESULT_INT,GSC_PLAYER_RESULT_STRING,
     GSC_PLAYER_RESULT_FLOAT };
 typedef struct {
     GscEntityRef player;
     int kind,now_ms;
-    char weapon[128];
-    int32_t value;
+    /* setReverb consumes a room, transition seconds and wet level.
+     * The copied request layout remains identical for all older methods. */
+    union { char weapon[128]; char reverb_room[128]; };
+    union { int32_t value; float reverb_seconds; };
     float number; /* Explicit numeric lane; zero for unrelated methods. */
     /* One vector, selected by kind. All other methods carry zeroes. */
     union {uint32_t angles_bits[3],velocity_bits[3],source_bits[3];};

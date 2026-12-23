@@ -55,7 +55,10 @@ uint64_t GscVMMapPlayerOwner(const GscRuntime*r,const void*session,const GscPlay
     !r->program->map_player_methods_selected||!r->entity_method_busy||r->error[0]||
     !r->player_natives_enabled||r->player_natives.user!=session||r->player_borrowed!=q||
     r->now_ms!=q->now_ms||!(t=r->executing_task)||t->depth<=0||t->depth>MAX_FRAMES)return 0;
- return t->serial;
+ /* The first root without a resource prelude has serial zero.
+  * Reserve zero for failure in the Session key only. */
+ if(t->context_retired||t->status==TASK_DEAD||t->serial==UINT64_MAX)return 0;
+ return t->serial+1;
 }
 static int player_native_invoke(GscRuntime *r,const Value *receiver,int descriptor,
                                  const Value *args,int argc,int line,Value *out) {
@@ -80,6 +83,15 @@ static int player_native_invoke(GscRuntime *r,const Value *receiver,int descript
     }
     if(kind==GSC_PLAYER_SET_AUTO_PICKUP){
         if(!r->program->map_player_methods_selected||!scalar_get_integer(r,&args[0],line,&request.value))return 0;
+    }
+    if(kind==GSC_PLAYER_SET_REVERB){
+        /* GAME 16150 consumes optional seconds before wet level. */
+        request.number=0.5f;
+        if(argc==3&&!scalar_float(r,args+2,line,&request.reverb_seconds))return 0;
+        if(argc>=2&&!scalar_float(r,args+1,line,&request.number))return 0;
+        if(args[0].kind!=V_STRING||!memchr(args[0].str,0,sizeof(args[0].str)))
+            return rfail(r,line,"setReverb requires a room name");
+        memcpy(request.reverb_room,args[0].str,sizeof(request.reverb_room));
     }
     if(kind==GSC_PLAYER_VIEW_KICK){
         unsigned i;
