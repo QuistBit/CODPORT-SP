@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0721 · сценарии и физические объекты](../optimization/native-game-runtime/evidence/iteration-0719/GSC_RUNTIME_LINKS.md)** Графы 33 карт на a3a2d8ec, включая зависимости BSP. Привязан 31 граф. Зафиксированы 105 мест вызова без обработчика и отдельно ограничения исполнения.
+
 **[E0721 · сверка GSC](../optimization/native-game-runtime/evidence/iteration-0719/GSC_DEPENDENCIES.md)** Проверены ссылки для 325 задач и 42 выводов, добавлены зависимости и результаты привязки 33 групп на e448bf43. Решения E0671 сохранены.
 
 **[E0672–E0674](../optimization/native-game-runtime/evidence/iteration-0672/README.md)** X62 и X75 приняты в объёме тестов, d2c4d225. Историческая классификация E0671 сохранена.
