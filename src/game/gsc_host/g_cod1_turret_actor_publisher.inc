@@ -26,6 +26,20 @@ static int TurretActorPublisherBegin(void){uint64_t epoch=cod1EntityEpoch;int i;
  if(cod1TurretActorConfigBusy==epoch)cod1TurretActorConfigBusy=0;return 1;
  fail:if(cod1TurretActorConfigBusy==epoch)cod1TurretActorConfigBusy=0;return 0;
 }
+/* The map starts enabled (GAME 1E46A). A change at 35CF0 gates the
+ * per-actor compass flag at 558C0/55950, never the friendly name or team.
+ * Epochs advance monotonically, including on map restart. */
+static uint64_t cod1CompassDisabledEpoch;
+int G_Cod1DrawCompassFriendlies(uint64_t epoch,int draw){
+ if(!epoch||epoch!=G_Cod1EntityMapEpoch()||(draw!=0&&draw!=1))return 0;
+ cod1CompassDisabledEpoch=draw?0:epoch;
+ return 1;
+}
+static int ActorAllyFlags(int drawOnCompass){
+ uint64_t epoch=G_Cod1EntityMapEpoch();
+ return COD1_ALLY_PRESENT |
+    (drawOnCompass&&epoch&&epoch!=cod1CompassDisabledEpoch?COD1_ALLY_COMPASS:0);
+}
 /* Share immutable display metadata between actors with the same original
  * name and weapon. Allocation and visibility still come from each snapshot. */
 static void ActorHudPublish(entityState_t *wire,C1TActorPublished *owner,const cod1ActorLease_t *lease){
@@ -35,7 +49,7 @@ static void ActorHudPublish(entityState_t *wire,C1TActorPublished *owner,const c
  char info[256],actual[256];int i,n;
  wire->otherEntityNum2=0;
  if(cod1Sentients[lease->sentientIndex].defaults.team!=COD1_ACTOR_TEAM_ALLIES)return;
- wire->otherEntityNum2=COD1_ALLY_PRESENT | (a->nativeData.actor.drawoncompass?COD1_ALLY_COMPASS:0);
+ wire->otherEntityNum2=ActorAllyFlags(a->nativeData.actor.drawoncompass);
  if(!*name && !owner->placedHudRead){
     cod1PlacedActorSnapshot_t placed;
     if(G_Cod1PlacedActorRead(&lease->entity,&placed,NULL,0)){

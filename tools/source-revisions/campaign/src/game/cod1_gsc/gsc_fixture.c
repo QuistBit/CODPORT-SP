@@ -3678,6 +3678,13 @@ static int program_link_strict(GscProgram *g,const Func *selected,const char *en
         if(try_native&&animation_length_descriptor(g,i->name)) {
             i->target=-1-ANIMATION_LENGTH_STATEMENT_TARGET;continue;
         }
+        if(try_native&&(g->scene_commands&GSC_SCENE_COMPASS_FRIENDLIES)&&callable_name_equal(g,i->name,"drawcompassfriendlies")){
+            if(!i->argc){
+                if(error&&error_size)snprintf(error,error_size,"line %d: drawCompassFriendlies requires a boolean",i->line);
+                return 0;
+            }
+            i->target=-1-SCENE_STATEMENT_BASE-GSC_SCENE_COMPASS_FRIENDLIES;continue;
+        }
         if(try_native&&(g->scene_commands&GSC_SCENE_CULL)&&callable_name_equal(g,i->name,"setculldist")){
             if(i->argc!=1){
                 if(error&&error_size)snprintf(error,error_size,"line %d: setCullDist requires one distance",i->line);
@@ -5397,7 +5404,8 @@ static int invoke_builtin_statement(GscRuntime *r,int id,const Value *args,
                                     int argc,int line) {
     const Builtin *b;
     if(id==MAGICBULLET_STATEMENT_TARGET)return magicbullet_invoke(r,args,argc,line);
-    if(id==SCENE_STATEMENT_BASE+GSC_SCENE_TRACER||id==SCENE_STATEMENT_BASE+GSC_SCENE_CULL)
+    if(id==SCENE_STATEMENT_BASE+GSC_SCENE_TRACER||id==SCENE_STATEMENT_BASE+GSC_SCENE_CULL||
+       id==SCENE_STATEMENT_BASE+GSC_SCENE_COMPASS_FRIENDLIES)
         return scene_statement(r,id-SCENE_STATEMENT_BASE,args,argc,line);
     if(id>=BADPLACE_STATEMENT_BASE+GSC_BP_DELETE&&id<=BADPLACE_STATEMENT_BASE+GSC_BP_ARC)
         return badplace_statement(r,id-BADPLACE_STATEMENT_BASE,args,argc,line);

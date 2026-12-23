@@ -1458,6 +1458,10 @@ static int GscTestScene(void *u,const GscSceneRequest *q,char *error,size_t cap,
  b.session=gscTestSession;b.input=q;b.q=*q;b.frame=level.framenum;b.current=current;b.lease=lease;
  if(!GscTestSceneCurrent(&b))return 0;
  switch(q->kind){
+ case GSC_SCENE_COMPASS_FRIENDLIES:
+  if(G_Cod1DrawCompassFriendlies(q->epoch,q->draw_friendlies))return 1;
+  if(cap)snprintf(error,cap,"drawCompassFriendlies lost its map owner");
+  return 0;
  case GSC_SCENE_CULL:{
   /* GAME 36840 publishes the original %g text, also during map startup. */
   char value[40],observed[40];
@@ -1479,7 +1483,7 @@ static int GscTestScene(void *u,const GscSceneRequest *q,char *error,size_t cap,
  default:return 0;
  }
 }
-static const GscSceneHost gscSceneHost={NULL,GSC_SCENE_TRACER|GSC_SCENE_CULL,GscTestScene};
+static const GscSceneHost gscSceneHost={NULL,GSC_SCENE_SUPPORTED,GscTestScene};
 static int GscTestBadplace(void *user,const GscBadplaceRequest *q,char *error,size_t cap,
                             int(*current)(void*),void *lease){
  (void)user;
