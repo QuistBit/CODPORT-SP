@@ -11,6 +11,9 @@
 #include <float.h>
 #include <errno.h>
 
+/* Only setSoundBlend selects this loop parser. Preserve the ordinary
+ * playLoopSound and one-shot contracts, even for the same CSV. */
+#define COD1_SS_BLEND_LOOP 2
 #define COD1_SS_LOADED_CAPTION_PROFILE 3
 #define COD1_SS_CAMPAIGN_VOICE_PROFILE 4
 #define COD1_SS_TEXT_BYTES 128
@@ -209,7 +212,7 @@ static Cod1SSResourceStatus Cod1ScriptSoundParseTableIndexed56(const char *data,
   p=next;if(!Cod1SS_Equal(values[NAME],alias))continue;
   selected=Cod1SS_Loadspec(values[LOADSPEC],map);if(selected<0)return Cod1SS_Fail(diag,COD1_SS_REASON_LOADSPEC,line);if(!selected)continue;
   if(plan.count==COD1_SS_VARIANTS)return Cod1SS_Fail(diag,COD1_SS_REASON_CAPACITY,line);
-  if((loopMode?!Cod1SS_Equal(values[LOOP],"looping"):(values[LOOP][0]&&!Cod1SS_Equal(values[LOOP],"nonlooping")))||(values[MASTER][0]&&(loopMode||allowVoice<2)))return Cod1SS_Fail(diag,COD1_SS_REASON_UNSUPPORTED,line);
+  if((loopMode?!Cod1SS_Equal(values[LOOP],"looping"):(values[LOOP][0]&&!Cod1SS_Equal(values[LOOP],"nonlooping")))||(values[MASTER][0]&&loopMode!=COD1_SS_BLEND_LOOP&&(loopMode||allowVoice<2)))return Cod1SS_Fail(diag,COD1_SS_REASON_UNSUPPORTED,line);
   memset(&v,0,sizeof(v));
   v.streamed=Cod1SS_Equal(values[TYPE],"streamed");
   if(!v.streamed && values[TYPE][0] && !Cod1SS_Equal(values[TYPE],"loaded"))
@@ -223,9 +226,17 @@ static Cod1SSResourceStatus Cod1ScriptSoundParseTableIndexed56(const char *data,
   }else if(v.streamed && !(allowVoice==COD1_SS_CAMPAIGN_VOICE_PROFILE&&!loopMode&&Cod1SS_Equal(values[CHANNEL],"voice")) && (!loopMode || Cod1SS_LoopChannel(values[CHANNEL])<0)){
    return Cod1SS_Fail(diag,COD1_SS_REASON_UNSUPPORTED,line);
   }
-  /* Native42B9D0: master and numeric slave are distinct flags. Only the
-   * explicitly selected R234 owned voice engine admits this extension. */
-  if(values[MASTER][0]){if(!v.streamed)return Cod1SS_Fail(diag,COD1_SS_REASON_UNSUPPORTED,line);
+  /* Native 42B9D0 distinguishes master from numeric slave. The loaded
+   * blend source owns a real spatial weapon master in the resident pool. */
+  if(loopMode==COD1_SS_BLEND_LOOP){
+   if(v.streamed){
+    if(!Cod1SS_Equal(values[CHANNEL],"voice")||values[MASTER][0])return Cod1SS_Fail(diag,COD1_SS_REASON_UNSUPPORTED,line);
+   }else{
+    if(!Cod1SS_Equal(values[CHANNEL],"weapon")||!Cod1SS_Equal(values[MASTER],"master"))
+     return Cod1SS_Fail(diag,COD1_SS_REASON_UNSUPPORTED,line);
+    v.mix_mode=1;
+   }
+  }else if(values[MASTER][0]){if(!v.streamed)return Cod1SS_Fail(diag,COD1_SS_REASON_UNSUPPORTED,line);
    if(Cod1SS_Equal(values[MASTER],"master"))v.mix_mode=1;
    else {v.mix_mode=2;if(!Cod1SS_Number(values[MASTER],0,&v.slave_cap))return Cod1SS_Fail(diag,COD1_SS_REASON_NUMBER,line);}
   }
