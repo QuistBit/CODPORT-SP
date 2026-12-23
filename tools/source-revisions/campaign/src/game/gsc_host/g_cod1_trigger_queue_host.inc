@@ -147,6 +147,16 @@ int G_Cod1MapWorldTriggerOffer(const cod1WorldShot_t*shot,const GscEntityRef*rec
  if(!gscTestBusy||!receiver||!C1WSPost(shot,SH_CHECK,NULL,0)||
     shot->request->session!=c.id||shot->request->epoch!=c.epoch||
     shot->request->now_ms!=c.now||!GscTestTriggerCurrent(&c))return 0;
+ if(shot->request->vehicle.epoch){
+  const GscEntityRef *v=&shot->request->vehicle;
+  if(!shot->request->program||v->epoch!=c.epoch||receiver->epoch!=c.epoch||
+     !G_Cod1EntitySameAllocation(receiver)||!G_Cod1EntitySameAllocation(v)||
+     !C1TQ_Bind(&gscTriggerQueue,c.epoch,c.id))return 0;
+  if(gscTriggerQueue.count==C1TQ_CAPACITY)
+   return C1WSPost(shot,SH_TRIGGER,receiver,0)&&GscTestTriggerCurrent(&c)&&
+          G_Cod1EntitySameAllocation(receiver)&&G_Cod1EntitySameAllocation(v);
+  return C1TQ_Offer(&gscTriggerQueue,receiver,v,&h);
+ }
  e.epoch=c.epoch;e.owner=*receiver;
  {
   GscTriggerWorld b={&c,e.owner};

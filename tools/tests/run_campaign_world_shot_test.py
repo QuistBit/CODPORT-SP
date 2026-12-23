@@ -76,6 +76,7 @@ static uint64_t gscTestId=17;
 #define g_gametype testGametype
 static vmCvar_t testGametype={.integer=GT_SINGLE_PLAYER};
 static GscEntityRef actor={44,541,7},brush={44,71,3},vehicle={44,143,1},player={44,0,5};
+static int firing;
 static int fault,scenario,passes,triggered,targets,events,links,shotNotes,cancelled;
 static int progress[96],used;
 static void record(int step){assert(used<96);progress[used++]=step;}
@@ -199,7 +200,7 @@ static void wall(entityState_t *s,const trace_t*t,const vec3_t p,const vec3_t fr
 }
 #define CI_WriteEvent wall
 void trap_LinkEntity(gentity_t*t){
- assert(t->s.otherEntityNum==ENTITYNUM_WORLD&&!(t->r.svFlags&SVF_NOCLIENT));
+ assert(t->s.otherEntityNum==(firing?149:ENTITYNUM_WORLD)&&!(t->r.svFlags&SVF_NOCLIENT));
  ++links;
  if(t->s.eType==ET_EVENTS+EV_BULLET_HIT_WALL)record(IMPACT);
  else{
@@ -214,7 +215,7 @@ void trap_LinkEntity(gentity_t*t){
 int trap_Cod1LocationTrace(const cod1LocationTraceRequest_t*q,cod1LocationTraceResult_t*out){
  assert(q->version==COD1_LOCATION_TRACE_VERSION&&q->bytes==sizeof(*q));
  assert(q->mask==0x0280e031&&q->suppressedEntity==ENTITYNUM_NONE);
- if(!passes)assert(q->owner==ENTITYNUM_NONE&&q->start[0]==2);
+ if(!passes)assert(q->owner==(firing?149:ENTITYNUM_NONE)&&q->start[0]==2);
  else assert(q->owner==(scenario==5?540+passes:scenario==3||scenario==4?0:541));
  if(scenario==6)assert(q->end[0]==2&&q->end[1]==3&&q->end[2]==4);
  else assert(fabsf(q->end[0]-4917.2f)<0.001f&&fabsf(q->end[1]-6556.6f)<0.001f&&q->end[2]==4);
@@ -292,7 +293,7 @@ static uint32_t seedAfter(int draws){
  return s;
 }
 static void reset(int mode,int bad){
- scenario=mode;fault=bad;
+ firing=0;scenario=mode;fault=bad;
  passes=triggered=targets=events=links=shotNotes=cancelled=used=0;
  level.time=1000;level.framenum=20;level.num_entities=900;g_entities[143].health=100;
  cod1TurretShotRandom.crt=13;
@@ -301,6 +302,10 @@ static int note(uintptr_t token,const GscShotRequest*q,int action,GscEntityRef r
                 int32_t take,GscDamageFence current,void*user){
  assert(token==8&&q->epoch==44&&current&&user);
  if(!current(user))return 0;
+ if(firing&&action!=SH_CHECK){
+  assert(q->vehicle.slot==149&&q->program==99&&q->vehicle.epoch==44&&q->vehicle.generation==7);
+  assert(action==SH_DAMAGE||action==SH_DEATH);
+ }
  if(action==SH_DISCHARGE)assert(progress[used-1]==SHOT);
  if(action!=SH_CHECK)++shotNotes;
  return 1;
@@ -313,6 +318,48 @@ static int run(const char*name,int vectors,int zero,char*err){
  q.destination[0]=zero?2:5;q.destination[1]=zero?3:7;q.destination[2]=4;
  *err=0;
  return GscTestShotDispatch(gscTestSession,&q,note,8,err,192);
+}
+static int shotLive(void*user){
+ return user==&firing&&level.time==1000&&firing&&!(fault==16&&passes);
+}
+static void vehicleRays(void){
+ GscShotRequest q={0};
+ cod1WorldShot_t w={&q,note,8,shotLive,&firing,NULL};
+ const float axis[3][3]={{.6f,.8f,0},{-.8f,.6f,0},{0,0,1}},start[3]={2,3,4};
+ q.session=17;q.runtime=8;q.now_ms=1000;q.epoch=44;
+ q.program=99;q.vehicle=(GscEntityRef){44,149,7};
+ for(int m=0;m<8;m++){
+  if(m==6)continue;
+  reset(m,12);firing=1; /* WORLD is explicitly unavailable. */
+  assert(G_Cod1VehicleRay(&w,m==7?2:m==5?5:1,axis,start));
+  assert(passes==triggered&&events==links&&cod1TurretShotRandom.crt==seedAfter(m==0?3:2));
+  switch(m){
+   case 0:assert(passes==2&&targets==1&&shotNotes==3&&events==1);break;
+   case 1:assert(passes==1&&!targets&&!shotNotes&&!events);break;
+   case 2:assert(g_entities[143].health==-25&&targets==1&&shotNotes==2&&events==1);break;
+   case 3:case 4:assert(passes==2&&targets==(m==3)&&shotNotes==targets&&events==1);break;
+   case 5:assert(passes==13&&targets==13&&shotNotes==26&&!events);break;
+   case 7:assert(passes==1&&targets==1&&shotNotes==2&&!events);break;
+  }
+ }
+ reset(0,0);firing=1;
+ assert(!G_Cod1WorldShotFire(&w,NULL,0));
+ for(int i=0;i<9;i++){
+  GscShotRequest save=q;
+  switch(i){
+   case 0:q.vehicle.epoch++;break;
+   case 1:q.vehicle.slot=0;break;
+   case 2:q.vehicle.generation=0;break;
+   case 3:q.program=0;break;
+   case 4:q.valid_vectors=1;break;
+   case 5:q.weapon[0]='x';break;
+  }
+  assert(!G_Cod1VehicleRay(&w,i==6?3:i==7?0:i==8?4:1,axis,start));
+  assert(!used&&!shotNotes&&cod1TurretShotRandom.crt==13);q=save;
+ }
+ reset(0,16);firing=1;
+ assert(!G_Cod1VehicleRay(&w,1,axis,start)&&passes==1&&!triggered&&!events&&!targets);
+ puts("PASS 7 vehicle rays, physical owner, per-flash hits, no WORLD or weapon event, 11 refusals");
 }
 void setup_world(GscSession*s){
  char err[192];
@@ -348,7 +395,7 @@ void setup_world(GscSession*s){
   if(n==7)assert(cancelled==1);
   if(n==8)assert(!cancelled&&!links);
  }
- reloadCheck();
+ reloadCheck();vehicleRays();
  puts("PASS paired ray requests, two CRT draws on misses, trigger draw, player width, vehicle, 13 segments, 18 refusals");
  reset(0,0);
 }

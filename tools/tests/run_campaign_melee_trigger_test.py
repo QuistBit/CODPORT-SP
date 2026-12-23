@@ -488,6 +488,17 @@ static void testWorldShots(void){
   else assert(queued==(bad==5)&&!worldInline&&worldDraws==(bad==5));
   if(bad)assert(!t->nextthink);
  }
+ for(int full=0;full<=1;full++){
+  resetWorld(0);
+  wsRequest.vehicle=actor;wsRequest.program=15;
+  if(full){assert(C1TQ_Bind(&gscTriggerQueue,7,17));gscTriggerQueue.count=C1TQ_CAPACITY;}
+  assert(G_Cod1WorldShotTriggers(&w,wsStart,wsEnd,96,0)&&worldCalls==1&&worldDraws==1);
+  assert(worldInline==full);
+  if(!full)assert(queued==1&&!gscTriggerQueue.records[0].worldEpoch&&
+                  !memcmp(&actor,&gscTriggerQueue.records[0].source,sizeof(actor)));
+ }
+ resetWorld(0);wsRequest.vehicle=actor;wsRequest.vehicle.generation++;wsRequest.program=15;
+ assert(!G_Cod1MapWorldTriggerOffer(&w,&brush)&&!queued&&!worldInline);
  resetWorld(0);gscTestBusy=0;
  assert(!G_Cod1WorldShotTriggers(&w,wsStart,wsEnd,96,0)&&!worldCalls&&!queued);
  reset(0);

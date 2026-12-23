@@ -1,11 +1,11 @@
-/* 32090 and the WORLD branch of 48BD0. Only the current VM statement
- * can call this adapter. No target, team or muzzle is taken from self.
- * The only retained resource is the existing map weapon table. */
+/* 32090 and 40750 share the 48BD0 ray. World takes an explicit
+ * start and destination. Vehicles fire along each resolved flash
+ * and emit a single weapon event in the caller after the volley. */
 typedef struct {
     cod1WorldShot_t caller;
     uint32_t revision,seed;
     const cwDef_t *weapon;
-    int index,inventory;
+    int index,inventory,vehicle;
     uint64_t epoch;
 } C1WorldRay;
 
@@ -13,7 +13,8 @@ static int WorldRayCurrent(void *opaque){
     C1WorldRay *r=opaque;
     const cod1ActorRegisteredWeaponRow_t *row;
     if(r->caller.current(r->caller.user)!=1||!r->revision||r->revision!=CW_RegistryRevision()||
-       r->epoch!=cod1EntityEpoch||!DamageSourceWorldCurrent(r->epoch)||cod1TurretShotBusyEpoch||
+       r->epoch!=cod1EntityEpoch||cod1TurretShotBusyEpoch||
+       !(r->vehicle?G_Cod1EntitySameAllocation(&r->caller.request->vehicle):DamageSourceWorldCurrent(r->epoch))||
        r->seed!=cod1TurretShotRandom.crt||r->index<0||r->index>=CW_MAX_DEFS||
        !r->weapon||CW_Get(r->index)!=r->weapon||cod1ActorWeaponFieldsBusy||
        cod1ActorWeaponFieldsEpoch!=r->epoch||cod1ActorWeaponFields.receipt!=r->revision||
@@ -21,7 +22,7 @@ static int WorldRayCurrent(void *opaque){
        (unsigned)r->index+1>=cod1ActorWeaponFields.table.rowCount)return 0;
     row=cod1ActorWeaponFields.table.rows+r->index+1;
     return row->definitionPresent&&row->namePresent&&memchr(row->name,0,sizeof(row->name))&&
-        row->resourceReceipt==r->weapon->hash&&ActorWeaponTextEqual(row->name,r->caller.request->weapon);
+        row->resourceReceipt==r->weapon->hash&&ActorWeaponTextEqual(row->name,r->vehicle?r->weapon->name:r->caller.request->weapon);
 }
 static int WorldRayDraw(void *opaque,uint32_t *draw){
 #if defined(_MSC_VER) && defined(_M_IX86)
@@ -53,7 +54,7 @@ static int WorldRayEvent(const cod1WorldShot_t *shot,const C1WorldRay *r,const t
         e->s.clientNum=ENTITYNUM_WORLD;
         e->s.weapon=r->inventory;e->s.eventParm=r->index+1;
     }
-    e->s.otherEntityNum=ENTITYNUM_WORLD;
+    e->s.otherEntityNum=r->vehicle?(int)shot->request->vehicle.slot:ENTITYNUM_WORLD;
     e->r.svFlags&=~SVF_NOCLIENT;
     trap_LinkEntity(e);
     return C1WSPost(shot,SH_CHECK,NULL,0)&&G_Cod1EntitySameAllocation(&ref);
@@ -82,11 +83,12 @@ static int WorldRayPlayer(const cod1WorldShot_t *shot,const float *point,
     return ActorPlayerContactDamage(&v,dir,damage)&&ActorWorldPlayerCommit(shot,&v);
 }
 static int WorldRayTrace(const cod1WorldShot_t *shot,C1WorldRay *r,
-                         const float *dir,const float *end,int rifle,int damage){
+                         const float *start,const float *dir,const float *end,int rifle,int damage){
     cod1LocationTraceRequest_t ray;
     /* The paired SV pass list holds allocated owners only. WORLD has no
      * allocated body to exclude. Each continuation excludes its actual hit. */
-    C1B14TraceRequest(&ray,ENTITYNUM_NONE,rifle,shot->request->start,end);
+    int owner=r->vehicle?(int)shot->request->vehicle.slot:ENTITYNUM_NONE;
+    C1B14TraceRequest(&ray,owner,rifle,start,end);
     for(int depth=0;depth<=12;depth++){
         cod1LocationTraceRequest_t input=ray;
         cod1LocationTraceResult_t hit={0};
@@ -128,7 +130,8 @@ static int WorldRayError(char *error,size_t cap,const char *reason){
     if(error&&cap)snprintf(error,cap,"%s",reason);
     return 0;
 }
-int G_Cod1WorldShotFire(const cod1WorldShot_t *input,char *error,size_t cap){
+static int WorldRayFire(const cod1WorldShot_t *input,int item,const float axis[3][3],
+                        const float *start,char *error,size_t cap){
     const GscShotRequest *q;
     C1WorldRay r={0};cod1WorldShot_t shot;
     float dir[3],end[3];
@@ -141,18 +144,32 @@ int G_Cod1WorldShotFire(const cod1WorldShot_t *input,char *error,size_t cap){
     int rifle;
     if(!C1WSPost(input,SH_CHECK,NULL,0))return WorldRayError(error,cap,"shot activation expired");
     q=input->request;
+    r.vehicle=axis!=NULL;
+    if(r.vehicle){
+        if(!start||item<=0||item>CW_MAX_DEFS||!q->program||q->valid_vectors||q->weapon[0]||
+           !q->epoch||q->vehicle.epoch!=q->epoch||!q->vehicle.slot||q->vehicle.slot>=ENTITYNUM_WORLD||
+           !q->vehicle.generation||!G_Cod1EntitySameAllocation(&q->vehicle))return 0;
+        r.index=item-1;
+        memcpy(dir,axis[0],sizeof(dir));
+    }else{
+        if(item||start||q->program||q->vehicle.epoch||q->vehicle.slot||q->vehicle.generation)return 0;
+        if(!memchr(q->weapon,0,sizeof(q->weapon))||(r.index=CW_Find(q->weapon))<0)
+            return WorldRayError(error,cap,"no current registered weapon");
+        start=q->start;
+    }
     r.caller=*input;r.epoch=q->epoch;r.revision=CW_RegistryRevision();r.seed=cod1TurretShotRandom.crt;
     shot=*input;shot.current=WorldRayCurrent;shot.user=&r;shot.draw=WorldRayDraw;
-    if(!memchr(q->weapon,0,sizeof(q->weapon))||(r.index=CW_Find(q->weapon))<0||
-       !(r.weapon=CW_Get(r.index))||!WorldRayCurrent(&r)||
+    if(!(r.weapon=CW_Get(r.index))||!WorldRayCurrent(&r)||
        cod1ActorWeaponFields.current(r.revision)!=1||!C1WSPost(&shot,SH_CHECK,NULL,0))
         return WorldRayError(error,cap,"no current registered weapon");
-    if(q->valid_vectors!=1)return WorldRayError(error,cap,"expected start and destination vectors");
-    for(int k=0;k<3;k++)dir[k]=(float)((double)q->destination[k]-q->start[k]);
-    if(SDNormalize(dir)<0)return WorldRayError(error,cap,"non-finite shot direction");
+    if(!r.vehicle){
+        if(q->valid_vectors!=1)return WorldRayError(error,cap,"expected start and destination vectors");
+        for(int k=0;k<3;k++)dir[k]=(float)((double)q->destination[k]-q->start[k]);
+        if(SDNormalize(dir)<0)return WorldRayError(error,cap,"non-finite shot direction");
+    }
     type=CW_String(r.weapon,"weaponType");
     if(!strcmp(type,"grenade"))return WorldRayError(error,cap,"cannot fire a grenade");
-    if(!strcmp(type,"projectile"))return C1WSPost(&shot,SH_NO_SHOT,NULL,0);
+    if(!r.vehicle&&!strcmp(type,"projectile"))return C1WSPost(&shot,SH_NO_SHOT,NULL,0);
     if(strcmp(type,"bullet"))return WorldRayError(error,cap,"unknown weapon type");
     amount=CW_Number(r.weapon,"damage");
     if(!CW_String(r.weapon,"damage")[0]||!(amount>=1&&amount<=INT_MAX)||(int)amount!=amount)
@@ -161,12 +178,19 @@ int G_Cod1WorldShotFire(const cod1WorldShot_t *input,char *error,size_t cap){
     for(int wp=1;wp<WP_NUM_WEAPONS;wp++){
         if(CW_WeaponRoot(wp)==CW_FamilyRoot(r.index)){r.inventory=wp;break;}
     }
-    if(!WorldRayCurrent(&r)||!C1TB_EndPoint(dir,zero,zero,q->start,0,&r.seed,end))
+    if(!WorldRayCurrent(&r)||!C1TB_EndPoint(dir,axis?axis[1]:zero,axis?axis[2]:zero,start,0,&r.seed,end))
         return WorldRayError(error,cap,"bullet endpoint unavailable");
     cod1TurretShotRandom.crt=r.seed;
-    if(!WorldRayTrace(&shot,&r,dir,end,rifle,(int)amount))
+    if(!WorldRayTrace(&shot,&r,start,dir,end,rifle,(int)amount))
         return WorldRayError(error,cap,"physical shot or trigger delivery failed");
+    if(r.vehicle)return C1WSPost(&shot,SH_CHECK,NULL,0);
     if(!WorldRayEvent(&shot,&r,NULL,NULL,rifle))
         return WorldRayError(error,cap,"source event could not be published");
     return C1WSPost(&shot,SH_DISCHARGE,NULL,0);
+}
+int G_Cod1WorldShotFire(const cod1WorldShot_t *input,char *error,size_t cap){
+    return WorldRayFire(input,0,NULL,NULL,error,cap);
+}
+int G_Cod1VehicleRay(const cod1WorldShot_t *input,int item,const float axis[3][3],const float start[3]){
+    return axis&&WorldRayFire(input,item,axis,start,NULL,0);
 }

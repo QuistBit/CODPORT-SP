@@ -3,7 +3,7 @@
 #include "cod1_gsc/gsc_damage_command.h"
 
 /* Synchronous GAME view of the current script shot. Neither a trigger nor
- * the Session can retain this view. Only the map epoch survives in C1TQ. */
+ * the Session can retain this view. C1TQ keeps the map epoch or an entity ref. */
 typedef struct {
     const GscShotRequest *request;
     GscShotGate gate;
@@ -19,6 +19,7 @@ static int C1WSPost(const cod1WorldShot_t *s,int action,const GscEntityRef *owne
     return s->gate(s->token,s->request,action,target,take,s->current,s->user)==1;
 }
 int G_Cod1WorldShotFire(const cod1WorldShot_t *,char *,size_t);
+int G_Cod1VehicleRay(const cod1WorldShot_t *,int,const float [3][3],const float [3]);
 int G_Cod1WorldShotTriggers(const cod1WorldShot_t *,const float *,const float *,int,int);
 int G_Cod1MapWorldTriggerOffer(const cod1WorldShot_t *,const GscEntityRef *);
 #endif

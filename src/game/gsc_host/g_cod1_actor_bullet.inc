@@ -193,7 +193,8 @@ static int ActorPhysicalImpact(const GscEntityRef*player,const cod1WorldShot_t*w
     if(!ActorDamageFinish(ref,victim.serial,runtime,point,&plan,killed,attacker,location,1))goto fail;
     if(g_debugMove.integer>1)
         G_Printf("[map damage] tick=%d slot=%u source=%u group=%s amount=%d take=%d hp=%d killed=%d\n",
-            now,ref.slot,player?player->slot:ENTITYNUM_WORLD,cod1DamageNames[location],damage,plan.take,ent->health,killed);
+            now,ref.slot,player?player->slot:world&&world->request->vehicle.epoch?
+            world->request->vehicle.slot:ENTITYNUM_WORLD,cod1DamageNames[location],damage,plan.take,ent->health,killed);
     return 1;
 fail:
     G_Printf("[map damage] refused tick=%d slot=%d stage=%d group=%u amount=%d\n",

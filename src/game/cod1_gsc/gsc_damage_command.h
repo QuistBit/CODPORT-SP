@@ -16,13 +16,16 @@ typedef struct {
     void *user;
     int (*invoke)(void *,const GscDamageRequest *,GscDamageGate,uintptr_t);
 } GscDamageHost;
-/* A scripted world shot has no entity receiver. GAME may synchronously
- * notify multiple targets and brushes. No callback survives this command. */
+/* The VM supplies either world vectors or a vehicle and its program.
+ * Only GAME resolves a vehicle weapon and flash. One synchronous statement
+ * can notify multiple targets and brushes. No callback survives it. */
 typedef struct {
     uint64_t runtime,session,epoch;
     int now_ms,valid_vectors;
     char weapon[128];
     float start[3],destination[3];
+    GscEntityRef vehicle;
+    uint64_t program;
 } GscShotRequest;
 enum { SH_CHECK, SH_DAMAGE, SH_DEATH, SH_TRIGGER, SH_DISCHARGE, SH_NO_SHOT };
 typedef int (*GscShotGate)(uintptr_t,const GscShotRequest *,int,GscEntityRef,int32_t,GscDamageFence,void *);
