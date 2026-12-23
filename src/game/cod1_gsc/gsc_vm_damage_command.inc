@@ -146,6 +146,8 @@ static int shot_vm_scope(ShotVm *b){
     GscRuntime *r=b->activation.r;
     Task *t=b->activation.task;
     return shot_vm_call==b&&!b->failed&&damage_activation_live(&b->activation,b->seal.runtime,b->seal.now_ms)&&
+        (!b->seal.vehicle.epoch||(r->vehicle_methods_enabled&&!r->vehicle_spawn_busy&&
+          b->seal.program==gsc_runtime_program_identity(r)))&&
         t->map_certificate.receipt==b->map.receipt&&t->map_certificate.current==b->map.current&&
         b->host.invoke==r->magicbullet.invoke&&b->host.user==r->magicbullet.user&&
         !memcmp(&b->request,&b->seal,sizeof(b->seal));
@@ -154,6 +156,7 @@ static int shot_vm_final(void *opaque){
     ShotVm *b=opaque;
     GscRuntime *r=b->activation.r;
     return shot_vm_scope(b)&&entity_certificate_current(r,b->activation.task)&&shot_vm_scope(b)&&
+           (!b->seal.vehicle.epoch||event_owner_live(r,&b->seal.vehicle)==1)&&shot_vm_scope(b)&&
            (!b->target.generation||event_owner_live(r,&b->target)==1)&&shot_vm_scope(b)&&
            (!b->fence||b->fence(b->outer)==1)&&shot_vm_scope(b);
 }
@@ -169,16 +172,22 @@ static int shot_vm_gate(uintptr_t token,const GscShotRequest *q,int action,GscEn
     if(action==SH_CHECK||action==SH_DISCHARGE||action==SH_NO_SHOT){
         if(take||target.epoch||target.slot||target.generation||!shot_vm_final(b))goto done;
         if(action!=SH_CHECK){
-            if(!q->valid_vectors||(action==SH_NO_SHOT&&b->posted))goto done;
+            if((!q->valid_vectors&&!q->vehicle.epoch)||
+               (action==SH_NO_SHOT&&(b->posted||q->vehicle.epoch)))goto done;
             b->finished=1;
         }
         ok=1;goto done;
     }
-    if(!q->valid_vectors||!target.generation||target.epoch!=b->seal.epoch||
+    if((!q->valid_vectors&&!q->vehicle.epoch)||!target.generation||target.epoch!=b->seal.epoch||
        (damage?take<=0:take!=0)||(action!=SH_DAMAGE&&action!=SH_DEATH&&action!=SH_TRIGGER)||
        (action==SH_DEATH&&(!b->canDie||!entity_ref_equal(&b->last,&target))))goto done;
     b->target=target;
-    if(!shot_vm_final(b)||!world_object(b->activation.r,q->epoch,values+damage))goto done;
+    if(!shot_vm_final(b))goto done;
+    if(q->vehicle.epoch){
+        Value *source=values+damage;
+        memset(source,0,sizeof(*source));
+        source->kind=V_ENTITY;source->entity=q->vehicle;
+    }else if(!world_object(b->activation.r,q->epoch,values+damage))goto done;
     if(damage)scalar_integer(values,take);
     ok=payload_deliver_guarded(b->activation.r,&b->target,damage?"damage":action==SH_TRIGGER?"trigger":"death",
         values,1+damage,b->activation.line,NULL,0,shot_vm_final,b)>=0&&shot_vm_scope(b);
@@ -189,24 +198,35 @@ done:
     if(!ok)b->failed=1;
     return ok;
 }
-static int magicbullet_invoke(GscRuntime *r,const Value *args,int argc,int line){
+/* Both producers borrow the same current time root. A vehicle chooses
+ * its registered definition and flash poses in GAME, never from operands. */
+static int shot_vm_invoke(GscRuntime *r,const Value *vehicle,const Value *args,int argc,int line){
     ShotVm b={0};Task *t=r->executing_task;char error[192]={0};int ok;
-    if(argc!=3||!args||args[0].kind!=V_STRING||!args[0].str[0]||
-       !memchr(args[0].str,0,sizeof(args[0].str))||strlen(args[0].str)>=sizeof(b.request.weapon))
+    const char *name=vehicle?"fireTurret":"magicbullet";
+    if(!vehicle&&(argc!=3||!args||args[0].kind!=V_STRING||!args[0].str[0]||
+       !memchr(args[0].str,0,sizeof(args[0].str))||strlen(args[0].str)>=sizeof(b.request.weapon)))
         return rfail(r,line,"magicbullet requires a weapon, start and destination");
     if(shot_vm_call||shot_vm_nonce==UINTPTR_MAX||!r->magicbullet.invoke||
        !damage_activation_begin(&b.activation,r,line)||!t->map_certificate.current||!t->map_certificate.receipt)
-        return rfail(r,line,"magicbullet requires a live map statement");
+        return rfail(r,line,"%s requires a live map statement",name);
     b.host=r->magicbullet;b.map=t->map_certificate;
     b.request.runtime=r->array_token;b.request.epoch=b.map.receipt;b.request.now_ms=r->now_ms;
-    memcpy(b.request.weapon,args[0].str,strlen(args[0].str)+1);
-    /* GAME resolves the weapon before reporting bad vector operands.
-     * Carry the result of the shape check without reading an inactive value. */
-    if(args[1].kind==V_VECTOR&&args[2].kind==V_VECTOR){
-        b.request.valid_vectors=1;
-        for(int i=0;i<3;i++){
-            if(!isfinite(args[1].vector[i])||!isfinite(args[2].vector[i])){b.request.valid_vectors=0;break;}
-            b.request.start[i]=args[1].vector[i];b.request.destination[i]=args[2].vector[i];
+    if(vehicle){
+        if(!r->vehicle_methods_enabled||r->vehicle_spawn_busy||vehicle->kind!=V_ENTITY||
+           !vehicle->entity.slot||!vehicle->entity.generation||vehicle->entity.epoch!=b.request.epoch||
+           !(b.request.program=gsc_runtime_program_identity(r)))
+            return rfail(r,line,"fireTurret requires a current vehicle");
+        b.request.vehicle=vehicle->entity;
+    }else{
+        memcpy(b.request.weapon,args[0].str,strlen(args[0].str)+1);
+        /* GAME resolves the weapon before reporting bad vector operands.
+         * Carry the result of the shape check without reading an inactive value. */
+        if(args[1].kind==V_VECTOR&&args[2].kind==V_VECTOR){
+            b.request.valid_vectors=1;
+            for(int i=0;i<3;i++){
+                if(!isfinite(args[1].vector[i])||!isfinite(args[2].vector[i])){b.request.valid_vectors=0;break;}
+                b.request.start[i]=args[1].vector[i];b.request.destination[i]=args[2].vector[i];
+            }
         }
     }
     b.seal=b.request;
@@ -217,5 +237,11 @@ static int magicbullet_invoke(GscRuntime *r,const Value *args,int argc,int line)
     if(ok)return 1;
     if(t->context_retired&&t->status==TASK_DEAD&&!r->error[0])return 0;
     error[sizeof(error)-1]=0;
-    return rfail(r,line,"magicbullet: %s",error[0]?error:"shot refused or retired");
+    return rfail(r,line,"%s: %s",name,error[0]?error:"shot refused or retired");
+}
+static int magicbullet_invoke(GscRuntime *r,const Value *args,int argc,int line){
+    return shot_vm_invoke(r,NULL,args,argc,line);
+}
+static int vehicle_fire_invoke(GscRuntime *r,const Value *receiver,int line){
+    return shot_vm_invoke(r,receiver,NULL,0,line);
 }

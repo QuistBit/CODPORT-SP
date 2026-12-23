@@ -88,27 +88,68 @@ typedef struct {
     GscSession *session;
     const GscShotRequest *input;
     GscShotRequest request;
-    cod1DamageSource_t world;
+    cod1DamageSource_t source;
     int frame;
+    const GscVehicleShot *volley;
 } C1ShotCommand;
 static int GscTestShotCurrent(void *opaque){
     const C1ShotCommand *c=opaque;
+    const GscEntityRef *owner=&c->request.vehicle;
+    if(owner->epoch){
+        if(!c->request.program||owner->epoch!=c->request.epoch||!owner->slot||owner->slot>=ENTITYNUM_WORLD||
+           c->source.kind!=COD1_DAMAGE_SOURCE_ENTITY||!GscVehicleRef(owner,&c->source.entity)||
+           (c->volley&&!GscVehicleShotLive(c->volley)))return 0;
+    }else if(c->source.kind!=COD1_DAMAGE_SOURCE_WORLD||c->source.worldEpoch!=c->request.epoch)return 0;
     return gscTestBusy&&gscTestSession==c->session&&gscTestId==c->request.session&&
         level.time==c->request.now_ms&&level.framenum==c->frame&&
-        g_gametype.integer==GT_SINGLE_PLAYER&&c->world.kind==COD1_DAMAGE_SOURCE_WORLD&&
-        c->world.worldEpoch==c->request.epoch&&!memcmp(c->input,&c->request,sizeof(c->request))&&
-        G_Cod1DamageSourceCurrent(&c->world)&&G_Cod1DamageTableCurrent(c->request.epoch)&&
+        g_gametype.integer==GT_SINGLE_PLAYER&&!memcmp(c->input,&c->request,sizeof(c->request))&&
+        G_Cod1DamageSourceCurrent(&c->source)&&G_Cod1DamageTableCurrent(c->request.epoch)&&
         GscMapTriggerSelected()&&G_Cod1MapEntities()&&GscTestModuleReadCurrent()&&
         gscTestSession==c->session&&gscTestId==c->request.session&&
-        level.time==c->request.now_ms&&level.framenum==c->frame&&GscMapTriggerSelected();
+        level.time==c->request.now_ms&&level.framenum==c->frame&&GscMapTriggerSelected()&&
+        (!c->volley||GscVehicleShotLive(c->volley));
+}
+/* Only a top-level vehicle check enters the statement gate. During a
+ * damage notification its physical fence can check the pinned row directly. */
+static int GscTestVolleyCurrent(void *user){
+    return C1WSPost(user,SH_CHECK,NULL,0);
+}
+static int GscTestVolleyBarrel(void *user,int item,const C1VFire14Muzzle *m,
+                               int (*current)(void *),void *lease){
+    const cod1WorldShot_t *shot=user;
+    C1ShotCommand *c=shot->user;
+    int ok;
+    if(c->volley||!current(lease))return 0;
+    c->volley=lease;
+    ok=G_Cod1VehicleBarrel(shot,item,m->axis,m->origin)&&current(lease);
+    c->volley=NULL;
+    return ok;
+}
+static int GscTestVolleyEvent(void *user,int item,int event,const C1VFire14Muzzle *m,int count,
+                              int (*current)(void *),void *lease){
+    const cod1WorldShot_t *shot=user;
+    C1ShotCommand *c=shot->user;
+    int ok;
+    if(c->volley||!current(lease))return 0;
+    c->volley=lease;
+    ok=G_Cod1VehicleFireEvent(shot,item,event,m,count)&&current(lease);
+    c->volley=NULL;
+    return ok;
 }
 static int GscTestShotDispatch(void *user,const GscShotRequest *q,GscShotGate gate,uintptr_t token,
                                char *error,size_t cap){
     C1ShotCommand c={0};
-    const cod1WorldShot_t shot={q,gate,token,GscTestShotCurrent,&c,NULL};
+    cod1WorldShot_t shot={q,gate,token,GscTestShotCurrent,&c,NULL};
     if(!user||user!=gscTestSession||!q||!q->runtime||!q->session||!gate||!token)return 0;
     c.session=gscTestSession;c.input=q;c.request=*q;c.frame=level.framenum;
-    return G_Cod1DamageSourceCapture(g_entities+ENTITYNUM_WORLD,&c.world)&&GscTestShotCurrent(&c)&&
+    if(q->vehicle.epoch){
+        GscVehicleShotHost h={&shot,GscTestVolleyCurrent,GscTestVolleyBarrel,GscTestVolleyEvent};
+        if(!q->program||q->valid_vectors||q->weapon[0]||!q->vehicle.slot||q->vehicle.slot>=ENTITYNUM_WORLD||
+           !G_Cod1DamageSourceCapture(g_entities+q->vehicle.slot,&c.source)||!GscTestShotCurrent(&c))return 0;
+        return GscVehicleDischarge(&q->vehicle,q->program,&h,error,cap)&&
+               GscTestShotCurrent(&c)&&C1WSPost(&shot,SH_DISCHARGE,NULL,0)&&GscTestShotCurrent(&c);
+    }
+    return G_Cod1DamageSourceCapture(g_entities+ENTITYNUM_WORLD,&c.source)&&GscTestShotCurrent(&c)&&
            G_Cod1WorldShotFire(&shot,error,cap)&&GscTestShotCurrent(&c);
 }
 static int GscTestSelectScriptDamage(GscSession *s){

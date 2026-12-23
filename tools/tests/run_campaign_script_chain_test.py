@@ -26,7 +26,8 @@ typedef struct {
 } Trial;
 
 void __cdecl G_Printf(const char *fmt,...) { (void)fmt; }
-static const GscEntityRef source = {44, 71, 3}, actor = {44, 541, 7};
+static const GscEntityRef source = {44, 71, 3}, actor = {44, 541, 7}, truck = {44,649,7};
+static int staleTruck;
 static int same(const GscEntityRef *a,const GscEntityRef *b) {
     return a->epoch==b->epoch&&a->slot==b->slot&&a->generation==b->generation;
 }
@@ -37,13 +38,14 @@ static void check(Trial *t, int ok, const char *what) {
     }
 }
 static int alive(void *context,const GscEntityRef *ref) {
-    return same(ref,&source)||same(ref,&actor);
+    return same(ref,&source)||same(ref,&actor)||(!staleTruck&&same(ref,&truck));
 }
 static int fog(void *context,const GscFogEvent *value) { return 0; }
 static int lookup(void *ctx,const char *name,const char *key,GscEntityRef *out,
                   int *found,char *why,size_t cap) {
     *found=!strcmp(key,"targetname")&&(!strcmp(name,"source")||!strcmp(name,"actor"));
     if(*found)*out=!strcmp(name,"source")?source:actor;
+    if(!strcmp(key,"targetname")&&!strcmp(name,"truck")){*found=1;*out=truck;}
     return 1;
 }
 static int record(void *user,const GscEntityRef *target,const float xyz[3],char *why,size_t cap) {
@@ -57,6 +59,10 @@ static int current(void *user) {return ((Trial*)user)->vm!=NULL;}
 static int command(void*,const GscDamageRequest*,GscDamageGate,uintptr_t);
 static int shot_request(void*,const GscShotRequest*,GscShotGate,uintptr_t,char*,size_t);
 static int shots;
+static int no_query(void*u,const GscVehicleNodeQuery*q,GscVehicleNodeRef*r,size_t n,size_t*c,int*d,char*e,size_t s,int(*f)(void*),void*p){abort();return 0;}
+static int no_node(void*u,const GscVehicleNodeRef*r,int t,int*l,char*e,size_t n,int(*f)(void*),void*p){abort();return 0;}
+static int no_read(void*u,const GscVehicleNodeRef*r,const char*k,int t,GscVehicleNodeField*out,char*e,size_t n,int(*f)(void*),void*p){abort();return 0;}
+static int no_control(void*u,const GscVehicleMethodRequest*q,char*e,size_t n,int(*f)(void*),void*p){abort();return 0;}
 static void start(Trial*t,int stack,int composed,const char*main,const char*listener,const char*helper){
     GscEntityHost entities={t,lookup,record,alive};
     GscEntityAccessHost access={0};
@@ -72,6 +78,7 @@ static void start(Trial*t,int stack,int composed,const char*main,const char*list
     check(t,gsc_program_select_damage(g)&&gsc_program_select_endon(g)&&gsc_program_select_waittillmatch(g)&&
           gsc_program_select_owned_wait_delivery(g)&&gsc_program_select_r237_frame_buckets(g)&&
           gsc_program_select_r243_thread_start(g)&&gsc_program_select_r243_same_bucket_wait(g),"program options");
+    if(shots==2)check(t,gsc_program_select_vehicle_nodes(g)&&gsc_program_select_vehicle_methods(g),"vehicle selector");
     if(shots)check(t,gsc_program_select_magicbullet(g)&&!gsc_program_select_magicbullet(g),"shot selector");
     check(t,gsc_module_compile(g,"maps/caller",main,t->why,sizeof(t->why)),"caller");
     check(t,gsc_module_compile(g,"shared/listener",listener,t->why,sizeof(t->why)),"listener");
@@ -86,6 +93,11 @@ static void start(Trial*t,int stack,int composed,const char*main,const char*list
     check(t,gsc_runtime_select_damage(r,&driver)&&gsc_runtime_select_endon(r)&&gsc_runtime_select_waittillmatch(r)&&
           gsc_runtime_select_owned_wait_delivery(r)&&gsc_runtime_select_r237_frame_buckets(r)&&
           gsc_runtime_select_r243_thread_start(r)&&gsc_runtime_select_r243_same_bucket_wait(r),"runtime options");
+    if(shots==2){
+        GscVehicleNodeHost nodes={NULL,no_query,no_node,no_read};
+        GscVehicleMethodHost vehicle={NULL,no_control,NULL};
+        check(t,gsc_runtime_select_vehicle_nodes(r,&nodes)&&gsc_runtime_select_vehicle_methods(r,&vehicle),"vehicle host");
+    }
     if(shots)check(t,gsc_runtime_select_magicbullet(r,&shot)&&!gsc_runtime_select_magicbullet(r,&shot),"shot host");
     if(stack)check(t,gsc_runtime_select_stack_vm(r,t->why,sizeof(t->why)),"stack");
     if(composed){
@@ -503,7 +515,11 @@ static int shot_current(void*ctx){
 static int shot_host(void*user,const GscShotRequest*q,GscShotGate gate,uintptr_t token,char*error,size_t n){
     GscEntityRef empty={0},alias=actor;
     assert(user==&session&&q->runtime==runtimeId&&q->session==17&&q->now_ms==1000&&q->epoch==44);
-    assert(!strcmp(q->weapon,"bar")&&session.busy&&n>=100&&error);
+    assert(session.busy&&n>=100&&error);
+    if(shots==2){
+        assert(!q->valid_vectors&&!q->weapon[0]&&same(&q->vehicle,&truck)&&
+               q->program==gsc_runtime_program_identity(session.runtime));
+    }else assert(!strcmp(q->weapon,"bar")&&!q->vehicle.epoch&&!q->program);
     ++shot_count;
     if(previous_gate)assert(!previous_gate(previous_token,q,SH_CHECK,empty,0,shot_current,user));
     previous_gate=gate;previous_token=token;
@@ -521,8 +537,11 @@ static int shot_host(void*user,const GscShotRequest*q,GscShotGate gate,uintptr_t
     if(shot_mode==12)return gate(token,q,SH_TRIGGER,actor,8,shot_current,user);
     if(shot_mode==13){GscShotRequest copy=*q;return gate(token,&copy,SH_CHECK,empty,0,shot_current,user);}
     if(shot_mode==14){((GscShotRequest*)q)->start[1]++;return gate(token,q,SH_CHECK,empty,0,shot_current,user);}
+    if(shot_mode==19)staleTruck=1;
+    if(shot_mode==20)((GscShotRequest*)q)->program++;
+    if(shot_mode==15&&shots==2)return gate(token,q,SH_NO_SHOT,empty,0,shot_current,user);
     if(shot_mode==15){assert(!q->valid_vectors);return gate(token,q,SH_DISCHARGE,empty,0,shot_current,user);}
-    assert(q->valid_vectors&&q->start[0]==2&&q->start[1]==3&&q->start[2]==4&&
+    if(shots!=2)assert(q->valid_vectors&&q->start[0]==2&&q->start[1]==3&&q->start[2]==4&&
            q->destination[0]==5&&q->destination[1]==6&&q->destination[2]==7);
     if(shot_mode==-1)return gate(token,q,SH_NO_SHOT,empty,0,shot_current,user);
     if(!gate(token,q,SH_DAMAGE,alias,33,shot_current,user))return 0;
@@ -538,10 +557,22 @@ static int shot_request(void*user,const GscShotRequest*q,GscShotGate gate,uintpt
     assert(user&&session.runtime==((Trial*)user)->vm&&q->now_ms==100&&!q->session&&q->epoch==44);
     return magicbullet_session_dispatch(&session,q,gate,token,error,n);
 }
-static void shot_script(int stack,int mode){
+static void shot_script(int stack,int mode,int kind){
     Trial t;
-    shot_mode=mode;shot_checks=shot_count=0;shots=1;
-    start(&t,stack,0,mode?
+    shot_mode=mode;shot_checks=shot_count=staleTruck=0;shots=kind;
+    if(kind==2)start(&t,stack,0,mode?
+        "main(){wait 0.05;shared\\helper::fire();}":
+        "main(){a=getent(\"actor\",\"targetname\");s=getent(\"source\",\"targetname\");"
+        "v=getent(\"truck\",\"targetname\");level thread shared\\listener::wound(a,v);"
+        "level thread shared\\listener::end(a,v);level thread shared\\listener::brush(s,v);"
+        "wait 0.05;shared\\helper::fire();shared\\record::emit(4);}",
+        "wound(a,v){a waittill(\"damage\",n,w);if(w==v)shared\\record::emit(n);}"
+        "end(a,v){a waittill(\"death\",w);if(w==v)shared\\record::emit(5);}"
+        "brush(s,v){s waittill(\"trigger\",w);if(w==v)shared\\record::emit(6);}",
+        mode?"fire(){v=getent(\"truck\",\"targetname\");v fireTurret();}":
+        "fire(){v=getent(\"truck\",\"targetname\");v fireTurret(extra(),undefined);}"
+        "extra(){shared\\record::emit(2);return 1;}");
+    else start(&t,stack,0,mode?
         "main(){wait 0.05;shared\\helper::fire();shared\\record::emit(4);}":
         "main(){a=getent(\"actor\",\"targetname\");s=getent(\"source\",\"targetname\");"
         "level thread shared\\listener::wound(a);level thread shared\\listener::end(a);"
@@ -564,14 +595,18 @@ static void shot_script(int stack,int mode){
     }else{
         bucket(&t,100);
         assert(shot_count==1&&session.busy);
-        expect(&t,0,4);
-        if(!mode){
+        if(kind==2){
+            expect(&t,0,2);expect(&t,1,4);expect(&t,2,6);expect(&t,3,5);expect(&t,4,33);
+            finish(&t,5);
+        }else if(!mode){
+            expect(&t,0,4);
             /* The three events were posted in ray order. Ready tasks
              * run newest first, after the issuing statement returns. */
             expect(&t,1,6);expect(&t,2,5);expect(&t,3,33);
             finish(&t,4);
-        }else finish(&t,1);
+        }else{expect(&t,0,4);finish(&t,1);}
     }
+    staleTruck=0;
     assert(!shot_session_call&&!previous_gate(previous_token,NULL,SH_CHECK,actor,0,shot_current,&session));
     shots=0;session.busy=0;
 }
@@ -597,7 +632,9 @@ int main(void){
         lifecycle(stack);
         world_trigger(stack);
         shot_names(stack);
-        for(int mode=-1;mode<=18;mode++)shot_script(stack,mode);
+        for(int mode=-1;mode<=18;mode++)shot_script(stack,mode,1);
+        for(int mode=0;mode<=20;mode++)shot_script(stack,mode,2);
+        printf("PASS mode=%d fireTurret, argument side effect, launcher on damage/death/trigger and 20 refusals\n",stack);
         printf("PASS mode=%d magicbullet statement, local and qualified precedence, trigger, death, 22 refusals\n",stack);
         fanout(stack,4);fanout(stack,31);fanout(stack,137);
         printf("PASS mode=%d fanout 4/31/137, reuse, cancellation, missing actual, function value, nested notify\n",stack);

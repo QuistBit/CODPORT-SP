@@ -110,10 +110,13 @@ static int vehicle_read_invoke(GscRuntime*r,const Value*self,int d,const Value*a
  }
  return 1;
 }
+static int vehicle_fire_invoke(GscRuntime*,const Value*,int);
 static int vehicle_method_invoke(GscRuntime*r,const Value*receiver,int descriptor,const Value*args,int argc,int line){
  GscVehicleMethodRequest q,expected;VehicleMethodLease l;char error[384];int kind=vehicle_method_kind(descriptor),k,ok,finished;
  if(!r->vehicle_methods_enabled||!kind||!receiver||receiver->kind!=V_ENTITY||!entity_method_argc_valid(descriptor,argc)||(argc&&!args))return rfail(r,line,"vehicle method receiver/capability/arity unavailable");
  if(vehicle_method_read(descriptor))return vehicle_read_invoke(r,receiver,descriptor,args,argc,line,NULL);
+ /* 40750 reads only the receiver. The caller has evaluated every actual. */
+ if(kind==GSC_VEHICLE_FIRE)return vehicle_fire_invoke(r,receiver,line);
  if(kind==GSC_VEHICLE_CONVERT){
   if(r->vehicle_spawn_busy)return rfail(r,line,"vehicle conversion during construction");
   return delete_transaction_call(r,receiver,line,NULL,1);
