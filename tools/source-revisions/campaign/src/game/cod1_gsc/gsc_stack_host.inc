@@ -189,6 +189,7 @@ static int stack_method_values(GscRuntime *r, const Value *self, int id, const V
         return actor_goal_invoke(r,id,self,args,argc,line);
     case 502: case COD1_ROTATE_VELOCITY: case COD1_MOVE_GRAVITY: case COD1_LAUNCH:
     case COD1_ROTATE_ROLL: case COD1_ROTATE_TO: case COD1_MOVE_TO:
+    case COD1_ROTATE_PITCH: case COD1_MOVE_X: case COD1_MOVE_Y: case COD1_MOVE_Z:
         return yaw_motion_invoke(r,id,self,args,argc,line);
     case 501: case GSC_CONNECTPATHS_METHOD: case GSC_DISCONNECTPATHS_METHOD:
     case GSC_SOLID_METHOD: case GSC_GRENADE_TOUCH_METHOD: case GSC_GRENADE_BOUNCE_METHOD:

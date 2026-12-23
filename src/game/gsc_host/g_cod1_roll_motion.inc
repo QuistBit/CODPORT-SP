@@ -1,11 +1,18 @@
-/* GAME39E20/39E30 ->39D20 ->39580/38E80. Relative yaw/roll target is built
+/* GAME 39E10/39E20/39E30 ->39D20 ->39580/38E80. Relative angle is built
  * from the current angles before evaluating an interrupted trajectory.
  * Existing ScriptMotionFrame advances the real phases and rotatedone. */
 static int ScriptRotationPlan(const GscYawMotionRequest *q,const gentity_t *entity,ScriptMotionAxis *next){
     vec3_t start,base,target,delta,decelDirection;
     float seconds[3],speed;
     double denominator,length;
-    int i,j,axis=q->method==COD1_ROTATE_TO?-1:q->method==502?YAW:ROLL;vec3_t direction;
+    int i,j,axis;vec3_t direction;
+    switch(q->method){
+    case COD1_ROTATE_TO: axis=-1;break;
+    case COD1_ROTATE_PITCH: axis=PITCH;break;
+    case 502: axis=YAW;break;
+    case COD1_ROTATE_ROLL: axis=ROLL;break;
+    default: return 0;
+    }
     if(!q->operandsValid||(axis<0?!YawVector(q->velocity,36000.0f):!YawFinite(q->yaw))||!YawFinite(q->seconds)||!YawFinite(q->accel)||!YawFinite(q->decel)||
        q->seconds<=0||q->accel<0||q->decel<0||(double)q->accel+q->decel>q->seconds||
        (double)q->seconds*1000>INT_MAX-level.time||!YawVector(entity->r.currentAngles,10000000.0f))return 0;

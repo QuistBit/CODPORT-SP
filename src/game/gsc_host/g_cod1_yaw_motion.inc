@@ -38,10 +38,19 @@ static int ScriptMoveToPlan(const GscYawMotionRequest *q,const gentity_t *entity
     float seconds[3],speed;
     double denominator,length;
     int i,j;vec3_t direction;
-    if(!q->operandsValid||!YawVector(q->velocity,10000000.0f)||!YawFinite(q->seconds)||!YawFinite(q->accel)||!YawFinite(q->decel)||
+    if(!q->operandsValid||!YawFinite(q->seconds)||!YawFinite(q->accel)||!YawFinite(q->decel)||
        q->seconds<=0||q->accel<0||q->decel<0||(double)q->accel+q->decel>q->seconds||
        (double)q->seconds*1000>INT_MAX-level.time||!YawVector(entity->r.currentOrigin,10000000.0f))return 0;
-    VectorCopy(q->velocity,target);
+    /* GAME 39BC0/D0/E0 -> 39AD0 -> 394B0. The destination uses
+     * currentOrigin before sampling the interrupted position trajectory. */
+    if(q->method==COD1_MOVE_TO)VectorCopy(q->velocity,target);
+    else{
+        int axis;
+        if(q->method<COD1_MOVE_X||q->method>COD1_MOVE_Z||!YawFinite(q->distance))return 0;
+        axis=q->method-COD1_MOVE_X;
+        VectorCopy(entity->r.currentOrigin,target);
+        target[axis]=(float)(target[axis]+q->distance);
+    }
     if(!YawVector(target,10000000.0f))return 0;
     VectorSubtract(target,entity->r.currentOrigin,delta);
     VectorCopy(entity->r.currentOrigin,start);
@@ -112,7 +121,7 @@ static int ScriptMotionInvoke(const GscYawMotionRequest *input,int (*current)(vo
     const float *base;
     int component;
     double duration;
-    if(q.method==COD1_MOVE_TO)return ScriptMoveToInvoke(input,current,context);
+    if(q.method==COD1_MOVE_TO||(q.method>=COD1_MOVE_X&&q.method<=COD1_MOVE_Z))return ScriptMoveToInvoke(input,current,context);
     if(q.method!=COD1_MOVE_GRAVITY)return 0;
     if(current(context)!=1 || cod1YawGuard.cancelled || memcmp(&q,input,sizeof(q)) || !YawMap() ||
        !ActorOwnerAllowed(&q.entity,0))return 0;
@@ -246,9 +255,9 @@ static int YawInvoke(void *user,const GscYawMotionRequest *input,char *error,siz
     request=*input;
     if(request.method){
         cod1YawGuard.active=1;cod1YawGuard.cancelled=0;
-        ok=request.method==COD1_LAUNCH?ScriptLaunchInvoke(input,current,context):(request.method==502||request.method==COD1_ROTATE_ROLL||request.method==COD1_ROTATE_TO||request.method==COD1_ROTATE_VELOCITY)?ScriptRotationInvoke(input,current,context):ScriptMotionInvoke(input,current,context);
+        ok=request.method==COD1_LAUNCH?ScriptLaunchInvoke(input,current,context):(request.method==502||request.method==COD1_ROTATE_PITCH||request.method==COD1_ROTATE_ROLL||request.method==COD1_ROTATE_TO||request.method==COD1_ROTATE_VELOCITY)?ScriptRotationInvoke(input,current,context):ScriptMotionInvoke(input,current,context);
         cod1YawGuard.active=0;cod1YawGuard.cancelled=0;
-        if(!ok)EntityError(error,size,"script motion requires a live script entity, vector and duration");
+        if(!ok)EntityError(error,size,"script motion requires a live script entity and valid motion operands");
         return ok;
     }
     if(cod1YawSerial==UINT64_MAX||request.now_ms<0||!YawFinite(request.yaw)||

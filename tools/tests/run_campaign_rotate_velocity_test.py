@@ -17,7 +17,7 @@ void QDECL Com_Error(int code,const char*error,...){abort();}
 void __cdecl G_Printf(const char*fmt,...){(void)fmt;}
 static GscSession *session;
 static uint64_t id,cod1EntityEpoch=51;
-static int scenario,links,calls,rotations,writes,valid=1,parented;
+static int scenario,links,calls,rotations,moves,writes,valid=1,parented;
 static GscEntityRef owner={51,17,6};
 level_locals_t level;
 gentity_t g_entities[MAX_GENTITIES];
@@ -34,23 +34,29 @@ static int ScriptMotionParent(const GscEntityRef*e){return parented;}
 void trap_LinkEntity(gentity_t*e){assert(e==g_entities+17);links++;}
 static int G_Cod1GscTestEntityEvent(gentity_t*e,const char*name){
  char err[512]={0};int w=0;
- assert(e==g_entities+17&&!strcmp(name,"rotatedone"));
+ assert(e==g_entities+17);
+ if(!strcmp(name,"rotatedone"))rotations++;
+ else {assert(scenario>=18&&!strcmp(name,"movedone"));moves++;}
  assert(gsc_session_notify_entity(session,id,&owner,name,&w,err,sizeof(err))&&w==1);
- rotations++;return 1;
+ return 1;
 }
 @GAME@
 static int invoke(void*u,const GscYawMotionRequest*q,char*err,size_t n,int(*current)(void*),void*c){
  int ok;
- assert(q->method==COD1_ROTATE_VELOCITY&&ActorRefEqual(&owner,&q->entity)&&current(c));
+ assert(ActorRefEqual(&owner,&q->entity)&&current(c));
  cod1YawGuard.active=1;
- ok=ScriptRotationInvoke(q,current,c);
+ if(q->method==COD1_ROTATE_VELOCITY||q->method==COD1_ROTATE_PITCH)ok=ScriptRotationInvoke(q,current,c);
+ else ok=ScriptMotionInvoke(q,current,c);
  cod1YawGuard.active=0;
  calls++;
  return ok;
 }
 static int lookup(void*u,const char*a,const char*b,GscEntityRef*e,int*f,char*m,size_t n){*e=owner;*f=1;return 1;}
 static int entity_write(void*u,const GscEntityRef*e,const float*p,char*m,size_t n){
- assert(ActorRefEqual(&owner,e)&&calls==2&&rotations==2&&!writes&&p[2]==4);
+ assert(ActorRefEqual(&owner,e)&&!writes&&p[2]==4);
+ if(scenario==18)assert(calls==5&&rotations==2&&moves==3);
+ else if(scenario==19)assert(calls==2&&moves==1&&!rotations);
+ else assert(calls==2&&rotations==2&&!moves);
  ++writes;return 1;
 }
 static int current_entity(void*u,const GscEntityRef*e){return G_Cod1EntitySameAllocation(e);}
@@ -68,9 +74,22 @@ static int script(void*u,const char*path,GscSessionSource*src,char*err,size_t n)
      "(0,120,0),1,0,1","(0,120,0),1,1","(0,120,0),1,0.25,0.25",
      "(0,120,0),1,-1","(0,120,0),1,0,-1","(0,120,0),1,0.75,0.5","(0,120,0),0",
      "(0,120,0),1,\"a\"","(0,120,0),1,0,\"a\"","0,1","(0,120,0)","0,0"};
+  if(scenario==18)text="run(){self moveX(30,0.5,0.25);self rotatePitch(-60,0.25);"
+    "self waittill(\"rotatedone\");self waittill(\"movedone\");"
+    "self moveY(-12,0.25,0,0.25);self waittill(\"movedone\");"
+    "self moveZ(16,0.5,0.25,0.25);self waittill(\"movedone\");"
+    "self rotatePitch(15,0.25,0,0,\"unused\");self waittill(\"rotatedone\");self setorigin((2,3,4));}";
+  else if(scenario==19)text="run(){self moveX(120,1);wait 0.25;self moveZ(20,0.25);"
+    "self waittill(\"movedone\");self setorigin((2,3,4));}";
+  else if(scenario>=20){
+   const char*bad[]={"moveX((1,2,3),1)","moveZ(1,0)","moveY(2,1,-1)",
+       "rotatePitch(0,1,1,1)","rotatePitch(\"a\",1)","moveZ(2,1,0,\"bad\")","moveX(1)"};
+   snprintf(buf,sizeof(buf),"run(){self %s;}",bad[scenario-20]);text=buf;
+  }else{
   snprintf(buf,sizeof(buf),"run(){self rotateVelocity(%s);self waittill(\"rotatedone\");"
     "self rotateVelocity((0,-80,0),0.25);self waittill(\"rotatedone\");self setorigin((2,3,4));}",args[scenario]);
   text=buf;
+  }
  }
  if(!text)return 0;
  src->data=text;src->size=strlen(text);src->token=NULL;return 1;
@@ -89,10 +108,15 @@ static void trial(int stack,int bad){
  GscSession*s;
  gentity_t*e=g_entities+17;
  int ok,t;
- scenario=bad;calls=links=writes=rotations=0;parented=(bad==17);
+ scenario=bad;calls=links=writes=rotations=moves=0;parented=(bad==17);
  controls.setorigin=entity_write;
  memset(e,0,sizeof(*e));memset(scriptMotion,0,sizeof(scriptMotion));
  e->s.number=17;e->classname="script_brushmodel";e->r.currentAngles[YAW]=10;
+ if(bad>=18){
+  e->r.currentAngles[PITCH]=15;
+  VectorSet(e->r.currentOrigin,10,-5,7);
+  e->classname=bad==18?"script_model":"script_origin";
+ }
  level.time=500;level.num_entities=18;
  if(bad==8){
   e->s.apos.trType=TR_LINEAR_STOP;e->s.apos.trTime=0;e->s.apos.trDuration=1000;
@@ -107,13 +131,38 @@ static void trial(int stack,int bad){
  MUST(gsc_session_select_r216_yaw(s,&h,error,sizeof(error)));
  MUST(gsc_session_select_map_moveto(s,error,sizeof(error)));
  ok=gsc_session_load(s,"maps/velocity.gsc",1,&id,error,sizeof(error));
- if(bad==16)MUST(!ok&&!calls&&error[0]);
+ if(bad==16||bad==26)MUST(!ok&&!calls&&error[0]);
  else{
   MUST(ok);
   if(stack)MUST(gsc_session_select_stack_vm(s,id,error,sizeof(error)));
   ok=gsc_session_start(s,id,level.time,error,sizeof(error));
-  if(bad==17)MUST(ok&&calls==1&&!links&&!rotations);
-  else if(bad>=9)MUST(!ok&&calls==1&&!links&&!rotations&&error[0]&&e->s.apos.trType==TR_STATIONARY);
+  if(bad==18||bad==19){
+   int length=bad==18?1500:500;
+   MUST(ok);
+   for(t=50;t<=length;t+=50){
+    level.previousTime=level.time;level.time+=50;
+    MUST(G_Cod1ScriptMotionFrame(e)==1);
+    if(bad==18){
+     MUST(moves==(t>=500)+(t>=750)+(t>=1250));
+     MUST(rotations==(t>=250)+(t>=1500));
+     if(t==250)MUST(fabsf(e->r.currentOrigin[0]-20)<0.001f);
+     if(t>=500)MUST(e->r.currentOrigin[0]==40);
+     if(t>=750)MUST(e->r.currentOrigin[1]==-17);
+     if(t==1000)MUST(fabsf(e->r.currentOrigin[2]-15)<0.001f);
+     if(t>=1250)MUST(e->r.currentOrigin[2]==23);
+     if(t>=250&&t<=1250)MUST(fabsf(e->r.currentAngles[PITCH]+45)<0.01f);
+     if(t==1500)MUST(fabsf(e->r.currentAngles[PITCH]+30)<0.012f);
+    }else{
+     MUST(!rotations&&moves==(t==500));
+     if(t>=250)MUST(fabsf(e->r.currentOrigin[0]-40)<0.001f);
+     if(t==500)MUST(e->r.currentOrigin[1]==-5&&e->r.currentOrigin[2]==27);
+    }
+    MUST(gsc_session_advance(s,id,level.time,error,sizeof(error)));
+    MUST(writes==(t==length));
+   }
+   MUST(!G_Cod1ScriptMotionFrame(e)&&e->s.pos.trType==TR_STATIONARY&&e->s.apos.trType==TR_STATIONARY);
+  }else if(bad==17)MUST(ok&&calls==1&&!links&&!rotations);
+  else if(bad>=9)MUST(!ok&&calls==1&&!links&&!rotations&&!moves&&error[0]&&e->s.apos.trType==TR_STATIONARY&&e->s.pos.trType==TR_STATIONARY);
   else{
    int ramp[]={250,0,500,0,500,0,0,1000,250};
    int brake[]={250,0,0,500,500,0,1000,0,250};
@@ -140,8 +189,8 @@ static void trial(int stack,int bad){
 }
 int main(void){
  for(int stack=0;stack<=1;stack++){
-  for(int bad=0;bad<=17;bad++)trial(stack,bad);
-  printf("PASS mode=%d 9 linked rotations, 225 frame samples, interrupted, parented, 8 refusals\n",stack);
+  for(int bad=0;bad<=26;bad++)trial(stack,bad);
+  printf("PASS mode=%d 9 rotations, simultaneous pitch and XYZ, 265 frames, interrupted, parented, 15 refusals\n",stack);
  }
  return 0;
 }
@@ -164,7 +213,10 @@ def source():
     code += function(bg, "void BG_EvaluateTrajectory(")
     code += yaw[yaw.index("static struct {int active,cancelled;"):yaw.index("/* GAME 39E40")]
     code += yaw[yaw.index("typedef struct {\n    GscEntityRef owner;"):yaw.index("static int ScriptMotionParent(")]
+    for name in ("ScriptMoveToPlan", "ScriptMoveToInvoke", "ScriptMotionInvoke"):
+        code += function(yaw, "static int " + name + "(")
     code += motion + function(yaw, "int G_Cod1ScriptMotionFrame(")
+    assert "request.method==COD1_ROTATE_PITCH" in yaw
     assert "request.method==COD1_ROTATE_VELOCITY)?ScriptRotationInvoke" in yaw
     return CHECK.replace("@GAME@", code)
 

@@ -1262,9 +1262,13 @@ static int entity_method_descriptor(const GscProgram *g,const char *name) {
     if(g->yaw_motion_selected&&(g->map_moveto_selected||g->actor_goal_selected==2)){
         if(callable_name_equal(g,name,"rotatevelocity"))return COD1_ROTATE_VELOCITY;
         if(callable_name_equal(g,name,"moveto"))return COD1_MOVE_TO;
+        if(callable_name_equal(g,name,"movex"))return COD1_MOVE_X;
+        if(callable_name_equal(g,name,"movey"))return COD1_MOVE_Y;
+        if(callable_name_equal(g,name,"movez"))return COD1_MOVE_Z;
         if(g->actor_goal_selected==2&&callable_name_equal(g,name,"movegravity"))return COD1_MOVE_GRAVITY;
     }
     if(g->yaw_motion_selected&&callable_name_equal(g,name,"rotateto"))return COD1_ROTATE_TO;
+    if(g->yaw_motion_selected&&callable_name_equal(g,name,"rotatepitch"))return COD1_ROTATE_PITCH;
     if(g->yaw_motion_selected&&callable_name_equal(g,name,"rotateroll"))return COD1_ROTATE_ROLL;
     if(g->yaw_motion_selected&&callable_name_equal(g,name,"launch"))return COD1_LAUNCH;
     if(g->yaw_motion_selected&&callable_name_equal(g,name,"rotateyaw"))return 502;
@@ -1313,6 +1317,14 @@ static int entity_method_descriptor(const GscProgram *g,const char *name) {
     if(g->controls_mode&&callable_name_equal(g,name,"show"))return ENTITY_METHOD_SHOW;
     return -1;
 }
+static int entity_timed_motion(int descriptor) {
+    return descriptor==502 || descriptor==COD1_ROTATE_PITCH || descriptor==COD1_ROTATE_ROLL ||
+        descriptor==COD1_ROTATE_VELOCITY || descriptor==COD1_ROTATE_TO || descriptor==COD1_MOVE_TO ||
+        (descriptor>=COD1_MOVE_X && descriptor<=COD1_MOVE_Z);
+}
+static int entity_motion_command(int descriptor) {
+    return entity_timed_motion(descriptor) || descriptor==COD1_LAUNCH || descriptor==COD1_MOVE_GRAVITY;
+}
 static int entity_method_arity(int descriptor) {
     if(descriptor==COD1_ALLOWED_STANCES_METHOD||descriptor==R243_STANCE_METHOD)return -1;
     if(actor_method_kind(descriptor))return -1;
@@ -1330,9 +1342,7 @@ static int entity_method_arity(int descriptor) {
     /* GAME 33680 asks for parameter 0 only when this instruction runs. */
     if(turret==GSC_TURRET_SET_TEAM||turret==GSC_TURRET_SET_ACCURACY)return -1;
     if(turret)return turret==GSC_TURRET_SET_MODE||turret==GSC_TURRET_SET_TARGET_ENTITY||turret==GSC_TURRET_USE?1:0;
-    if(descriptor==COD1_ROTATE_VELOCITY || descriptor==COD1_LAUNCH || descriptor==COD1_ROTATE_ROLL || descriptor==COD1_ROTATE_TO || descriptor==COD1_MOVE_TO)return 2;
-    if(descriptor==COD1_MOVE_GRAVITY)return 2;
-    if(descriptor==502)return 2;
+    if(entity_motion_command(descriptor))return 2;
     if(attachment_query_kind(descriptor))return descriptor==ATTACH_QUERY_SIZE?0:1;
     if(descriptor==501||descriptor==GSC_CONNECTPATHS_METHOD||descriptor==GSC_DISCONNECTPATHS_METHOD||descriptor==GSC_SOLID_METHOD||descriptor==GSC_GRENADE_TOUCH_METHOD||descriptor==GSC_GRENADE_BOUNCE_METHOD)return 0;
     if(spatial_method_kind(descriptor))return descriptor==SPATIAL_METHOD_ISTOUCHING?1:0;
@@ -1347,7 +1357,7 @@ static int entity_method_argc_valid(int descriptor,int argc) {
     if(actor_method_kind(descriptor))return argc>=0&&argc<=MAX_PARAMS;
     if(vehicle_method_kind(descriptor)){int k=vehicle_method_kind(descriptor);return argc>=(k==2||k>=GSC_VEHICLE_ENGINE_ON?0:k==5?2:1)&&argc<=MAX_PARAMS;}
     if(descriptor==COD1_LAUNCH)return argc==1;
-    if(descriptor==502 || descriptor==COD1_ROTATE_VELOCITY || descriptor==COD1_ROTATE_ROLL || descriptor==COD1_ROTATE_TO || descriptor==COD1_MOVE_TO)return argc>=2&&argc<=MAX_PARAMS;
+    if(entity_timed_motion(descriptor))return argc>=2&&argc<=MAX_PARAMS;
     if(turret_method_kind(descriptor)==GSC_TURRET_SET_TEAM||
        turret_method_kind(descriptor)==GSC_TURRET_SET_ACCURACY)return argc>=0&&argc<=MAX_PARAMS;
     if(map_turret_command(turret_method_kind(descriptor))||turret_method_kind(descriptor)==GSC_TURRET_SHOOT)return argc>=entity_method_arity(descriptor)&&argc<=MAX_PARAMS;
@@ -6266,7 +6276,7 @@ static int run_task(GscRuntime *r,Task *task,int *budget) {
                i->receiver_event_target!=-1||i->module[0]||
                (r->controls_enabled&&
                 !(descriptor>=ENTITY_METHOD_ATTACH&&descriptor<=ENTITY_METHOD_STOPLOOPSOUND)&&
-                (player_method_kind(descriptor)?!player_method_arguments(r->program,descriptor,i->argc):(map_turret_command(turret_method_kind(descriptor))||(r->program->map_turret_events&&turret_method_kind(descriptor)==GSC_TURRET_SHOOT)||descriptor==COD1_ALLOWED_STANCES_METHOD||descriptor==R243_STANCE_METHOD||entity_normal_method(descriptor)||descriptor==502 || descriptor==COD1_LAUNCH || descriptor==COD1_ROTATE_ROLL || descriptor==COD1_ROTATE_TO || descriptor==COD1_MOVE_TO||descriptor==ENTITY_METHOD_SCRIPTED_START||descriptor==ENTITY_METHOD_SCRIPT_STATE||descriptor==ENTITY_METHOD_SCRIPTED_PREFIX||descriptor==ENTITY_METHOD_ACTOR_DROP||actor_method_kind(descriptor)||descriptor==ENTITY_METHOD_DO_DAMAGE||descriptor==ENTITY_METHOD_MAP_HINT||entity_link_method(descriptor)||vehicle_method_kind(descriptor))?!entity_method_argc_valid(descriptor,i->argc):i->argc!=entity_method_arity(descriptor))))
+                (player_method_kind(descriptor)?!player_method_arguments(r->program,descriptor,i->argc):(map_turret_command(turret_method_kind(descriptor))||(r->program->map_turret_events&&turret_method_kind(descriptor)==GSC_TURRET_SHOOT)||descriptor==COD1_ALLOWED_STANCES_METHOD||descriptor==R243_STANCE_METHOD||entity_normal_method(descriptor)||entity_motion_command(descriptor)||descriptor==ENTITY_METHOD_SCRIPTED_START||descriptor==ENTITY_METHOD_SCRIPT_STATE||descriptor==ENTITY_METHOD_SCRIPTED_PREFIX||descriptor==ENTITY_METHOD_ACTOR_DROP||actor_method_kind(descriptor)||descriptor==ENTITY_METHOD_DO_DAMAGE||descriptor==ENTITY_METHOD_MAP_HINT||entity_link_method(descriptor)||vehicle_method_kind(descriptor))?!entity_method_argc_valid(descriptor,i->argc):i->argc!=entity_method_arity(descriptor))))
                 return rfail(r,i->line,"unsupported receiver method/thread");
             if(!eval(r,f,i->receiver,0,&v,i->line))return 0;
             for(n=0;n<i->argc;n++)if(!eval(r,f,i->args[n],0,&args[n],i->line))return 0;
@@ -6278,7 +6288,7 @@ static int run_task(GscRuntime *r,Task *task,int *budget) {
                  descriptor==ENTITY_METHOD_MAP_HINT?entity_hint_invoke(r,&v,args,i->argc,i->line):
                  descriptor==504?entity_method_invoke(r,&v,descriptor,args,i->argc,i->line):
                  (descriptor==503||descriptor==COD1_SET_GOAL_POS_METHOD||descriptor==COD1_SET_GOAL_ENTITY_METHOD)?actor_goal_invoke(r,descriptor,&v,args,i->argc,i->line):
-                 (descriptor==502 || descriptor==COD1_ROTATE_VELOCITY || descriptor==COD1_MOVE_GRAVITY || descriptor==COD1_LAUNCH || descriptor==COD1_ROTATE_ROLL || descriptor==COD1_ROTATE_TO || descriptor==COD1_MOVE_TO)?yaw_motion_invoke(r,descriptor,&v,args,i->argc,i->line):
+                 entity_motion_command(descriptor)?yaw_motion_invoke(r,descriptor,&v,args,i->argc,i->line):
                  (descriptor==501||descriptor==GSC_CONNECTPATHS_METHOD||descriptor==GSC_DISCONNECTPATHS_METHOD||descriptor==GSC_SOLID_METHOD||descriptor==GSC_GRENADE_TOUCH_METHOD||descriptor==GSC_GRENADE_BOUNCE_METHOD)?entity_collision_invoke(r,descriptor,&v,i->argc,i->line):
                  spatial_method_kind(descriptor)?spatial_native_invoke(r,&v,descriptor,args,i->argc,i->line,NULL):
                  entity_coordinate(descriptor)?entity_coordinate_invoke(r,&v,descriptor,args,i->argc,i->line,NULL):

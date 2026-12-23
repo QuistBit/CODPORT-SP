@@ -31,10 +31,11 @@ static int yaw_motion_invoke(GscRuntime *r,int method,const Value *receiver,cons
             request.velocity[i]=args[0].vector[i];
             if(!isfinite(request.velocity[i]))request.operandsValid=0;
         }
-    }else if(method==502||method==COD1_ROTATE_ROLL){
+    }else if(method==502||method==COD1_ROTATE_ROLL||method==COD1_ROTATE_PITCH||
+             (method>=COD1_MOVE_X&&method<=COD1_MOVE_Z)){
         request.method=method;request.operandsValid=1;
         for(i=0;i<argc&&i<4;i++){
-            float *out=i==0?&request.yaw:i==1?&request.seconds:i==2?&request.accel:&request.decel;
+            float *out=i==0?(method>=COD1_MOVE_X?&request.distance:&request.yaw):i==1?&request.seconds:i==2?&request.accel:&request.decel;
             if(args[i].kind!=V_NUMBER){request.operandsValid=0;break;}
             if(!scalar_float(r,args+i,line,out))return 0;
         }

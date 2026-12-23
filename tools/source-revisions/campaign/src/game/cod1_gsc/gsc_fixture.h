@@ -2589,6 +2589,10 @@ int gsc_runtime_training_appearance(GscRuntime*,const GscEntityRef*,int,GscTrain
 #define COD1_ROTATE_ROLL 514
 #define COD1_LAUNCH 515
 #define COD1_ROTATE_TO 516
+#define COD1_ROTATE_PITCH 520
+#define COD1_MOVE_X 521
+#define COD1_MOVE_Y 522
+#define COD1_MOVE_Z 523
 int gsc_program_select_map_actor_goal(GscProgram*);
 int gsc_program_select_entity_goal(GscProgram *);
 typedef struct {GscEntityRef entity;union {GscNodeRef node;GscEntityRef target;};int now_ms;int positional;float position[3];} GscActorGoalRequest;
@@ -2870,7 +2874,8 @@ int gsc_program_select_r216_items(GscProgram *);
 /* Explicit nonblocking yaw motion with finite typed ramp times in seconds. */
 typedef struct {
     GscEntityRef entity;
-    float yaw,seconds,accel,decel;
+    union {float yaw,distance;};
+    float seconds,accel,decel;
     int method,operandsValid;
     float velocity[3];
     int64_t now_ms;
