@@ -84,6 +84,10 @@ void    *crit;
 #define     SOUND_RANGE_DEFAULT 1250
 
 channel_t s_channels[MAX_CHANNELS];
+/* Preserve the selected pre-pan gain without changing channel_t. */
+static float sReverbAliasGain[MAX_CHANNELS];
+static void S_Cod1ReverbFrame(unsigned now);
+void S_Cod1ReverbReset(void);
 channel_t loop_channels[MAX_CHANNELS];
 int numLoopChannels;
 
@@ -322,6 +326,7 @@ void S_Shutdown( void ) {
 
 	Sys_EnterCriticalSection( crit );
 
+    S_Cod1ReverbReset();
     S_AL_LabShutdown();
 	SNDDMA_Shutdown();
 
@@ -870,6 +875,7 @@ static int S_ThreadStartSoundExParams( vec3_t origin, int entityNum, int entchan
 	}
 
 	ch->flags = flags;  //----(SA)	added
+    sReverbAliasGain[ch - s_channels] = cod1Alias ? gain : 0.f;
 	ch->master_vol = cod1Alias ? (int)(127.0f*gain+0.5f) : 127;
     if(ch->master_vol<0)ch->master_vol=0;if(ch->master_vol>255)ch->master_vol=255;
 	ch->entnum = entityNum;
@@ -1694,6 +1700,7 @@ void S_Update_Mix( void ) {
 	snd.s_soundPainted = qtrue;
 
 	thisTime = Sys_Milliseconds();
+    S_Cod1ReverbFrame((unsigned)thisTime);
 
 	// Sample the playback cursor before filling owned speech for this mix.
 	S_GetSoundtime();
@@ -1931,6 +1938,7 @@ S_StartBackgroundTrack
 #include "snd_cod1_loop_sound.inc"
 #include "snd_cod1_alias_slave.inc"
 #include "snd_cod1_loaded_owner.inc"
+#include "snd_cod1_reverb.inc"
 
 void S_StartBackgroundTrack( const char *intro, const char *loop, int fadeupTime ) {
 	int len;

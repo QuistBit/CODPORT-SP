@@ -6,6 +6,7 @@ typedef struct {
     sfx_t *sfx;
     sndBuffer *data;
     int length;
+    float gain; /* Raw selected or refreshed voice volume, before spatialization. */
     channel_t channel;
     uint64_t playback;
 } SLDLane;
@@ -156,6 +157,7 @@ static int SLD_PlayLoop(const SLDLoop *input,const C1LRange *end,float fraction)
         /* Refresh never re-registers, restarts or redraws pitch. */
         if(!C1L_ResolveDraws(&r.range,&second,fraction,0,0,&parameters))return 0;
         next=*old;next.request=r;next.request.end_stamp=old->request.end_stamp;
+        next.gain=parameters.refresh_gain;
         next.channel.master_vol=(int)(127*parameters.refresh_gain+.5f);
         next.last_clock=s_paintedtime;goto publish;
     }
@@ -169,6 +171,7 @@ static int SLD_PlayLoop(const SLDLoop *input,const C1LRange *end,float fraction)
     if(slot<0)slot=SLD_Choose(&r,s_paintedtime);if(slot<0)return 0;
     next.active=1;next.start=next.last_clock=s_paintedtime;
     next.channel.cod1Alias=qtrue;next.channel.cod1Pitch=parameters.pitch;
+    next.gain=parameters.gain;
     next.channel.master_vol=(int)(127*parameters.gain+.5f);next.channel.thesfx=next.sfx;
     next.playback=++sldPlaybackSerial;
 publish:
@@ -194,6 +197,7 @@ int S_Cod1LoadedOneShot(const SLDLoop*input){SLDLoop r;SLDLane next;C1LParameter
     g=(unsigned)rand();p=(unsigned)rand();if(!C1L_ResolveDraws(&r.range,&r.range,0,g,p,&parameters))return 0;
     slot=SLD_Choose(&r,s_paintedtime);if(slot<0)return 0;
     next.active=next.finite=1;next.start=next.last_clock=s_paintedtime;next.playback=++sldPlaybackSerial;
+    next.gain=parameters.gain;
     next.channel.cod1Alias=qtrue;next.channel.cod1Pitch=parameters.pitch;next.channel.master_vol=(int)(127*parameters.gain+.5f);next.channel.thesfx=next.sfx;
     sldBusy=1;operation=sldRevision;sldPendingPin=next;sldPendingSlot=slot;
     if(SLD_ApplyAL(slot,&next,s_paintedtime,operation) && operation==sldRevision && SLD_Current() && SLD_ResourceCurrent(&next)){

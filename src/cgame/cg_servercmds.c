@@ -40,6 +40,7 @@ extern void trap_Cod1SetCullDist(float distance);
 #include "../game/bg_cod1_soundalias.h"
 #include "cg_cod1_music.inc"
 #include "cg_cod1_script_quake.inc"
+#include "cg_cod1_reverb.inc"
 #include "cg_cod1_script_sound.inc"
 #include "cg_cod1_sound_notify.inc"
 #include "cg_cod1_voice.inc"
@@ -1046,6 +1047,7 @@ static void CG_ServerCommand( void ) {
 		return;
 	}
 
+    if(!strcmp(cmd,"reverb")) {CG_Cod1ReverbCommand();return;}
     if(!strcmp(cmd,"cod1scriptweapon")) {CG_Cod1ScriptWeaponCommand();return;}
     if(!strcmp(cmd,COD1_SCRIPT_HUD_COMMAND)) {CG_Cod1HudElementsCommand();return;}
 

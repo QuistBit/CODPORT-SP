@@ -54,6 +54,9 @@ extern qboolean SV_GetModelInfo( int clientNum, char *modelName, animModelInfo_t
 /* Renderer is a static library linked into WolfSP.exe; keep this typed entry
  * outside refexport_t so the established renderer API layout is unchanged. */
 extern void RE_Cod1SetCullDist( float distance );
+#include "../game/bg_cod1_script_reverb.h"
+extern void S_Cod1SetReverb(const cod1ReverbRequest_t *request);
+extern void S_Cod1ReverbReset(void);
 extern int RE_AddCod1NativeView( const refEntity_t *re,
                                 const cod1NativeAnimState_t *state,
                                 cod1NativeViewTags_t *tags );
@@ -437,6 +440,7 @@ CL_ShutdonwCGame
 ====================
 */
 void CL_ShutdownCGame( void ) {
+    S_Cod1ReverbReset();
     RE_Cod1SetCullDist( 0.0f );
     CL_R241TraceMapReset();
     CL_Cod1KeyBindingStop();
@@ -567,6 +571,9 @@ int CL_CgameSystemCalls( int *args ) {
 //----(SA)	added
 	case CG_S_STARTSOUNDEX:
 		S_StartSoundEx( VMA( 1 ), args[2], args[3], args[4], args[5] );
+		return 0;
+	case CG_COD1_SET_REVERB:
+		S_Cod1SetReverb( VMA( 1 ) );
 		return 0;
 	case CG_COD1_ALIAS_SLAVE:
         S_Cod1AliasSlave(VMA(1));return 0;

@@ -38,6 +38,7 @@ If you have questions concerning this license or the applicable additional terms
 #include "snd_local.h"
 #include "snd_cod1_alias.h"
 #include "snd_cod1_loaded_owner.h"
+extern void S_Cod1ReverbMix(portable_samplepair_t *out, int clock, int count);
 
 portable_samplepair_t paintbuffer[PAINTBUFFER_SIZE];
 static int snd_vol;
@@ -989,6 +990,7 @@ void S_PaintChannels( int endtime ) {
 		}
 
 		S_Cod1LoadedMix(s_paintedtime,end-s_paintedtime);
+        S_Cod1ReverbMix(paintbuffer, s_paintedtime, end - s_paintedtime);
 		// transfer out according to DMA format
         if(ALab_Active())S_AL_RenderBlock(paintbuffer,end-s_paintedtime);
 		S_TransferPaintBuffer( end );
