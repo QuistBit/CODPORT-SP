@@ -1,9 +1,10 @@
 #include "../cod1_gsc/gsc_world_event.h"
-/* Native idle combat only. No reentry into a running VM, and no new
- * authority for the already separate deferred and in-flight producers. */
+#include "g_cod1_actor_damage_owner.h"
+/* WORLD producers outside VM execution. The Actor tail also pins the
+ * Actor allocation. Other producers use their existing combat ticket. */
 typedef struct {
     GscSession *session;
-    uint64_t id;
+    uint64_t id,actorSerial;
     GscCombatEventTicket ticket;
     int frame,time,damage,take;
 } GscWorldCombat;
@@ -18,7 +19,9 @@ static int GscTestWorldScope(const GscWorldCombat *b,GscWorldEvent e){
         t->attackerAddress==&g_entities[ENTITYNUM_WORLD]&&e.owner.slot<ENTITYNUM_WORLD&&
         t->ownerAddress==&g_entities[e.owner.slot]&&
         !memcmp(&t->owner,&e.owner,sizeof(t->owner))&&
-        G_Cod1GscTestCombatCurrent(t)&&GscTestCombatSourceCurrent(t);
+        G_Cod1GscTestCombatCurrent(t)&&GscTestCombatSourceCurrent(t)&&
+        (!b->actorSerial||(G_Cod1ActorDamageIdentity(e.owner)==b->actorSerial&&
+                           G_Cod1DamageTableCurrent(e.owner.epoch)));
 }
 static int GscTestWorldCurrent(const void *p,GscWorldEvent e){
     const GscWorldCombat *b=p;
@@ -26,7 +29,7 @@ static int GscTestWorldCurrent(const void *p,GscWorldEvent e){
            GscTestWorldScope(b,e);
 }
 static int GscTestWorldEvent(const GscCombatEventTicket *ticket,int take,int damage,int *awakened){
-    GscWorldCombat b;
+    GscWorldCombat b={0};
     GscWorldEvent e;
     int count;
     b.session=gscTestSession;b.id=gscTestId;b.ticket=*ticket;

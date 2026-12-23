@@ -20,7 +20,17 @@ static int world_object(GscRuntime *r,uint64_t epoch,Value *v){
     v->object_token=r->array_token;
     return 1;
 }
+typedef struct {
+    GscWorldCurrent current;
+    const void *borrow;
+    GscWorldEvent event;
+} WorldEventFence;
+static int world_event_final(void *opaque){
+    const WorldEventFence *f=opaque;
+    return f->current(f->borrow,f->event)==1;
+}
 int gsc_runtime_world_event(GscRuntime *r,GscWorldEvent e,GscWorldCurrent current,const void *borrow){
+    WorldEventFence guard={current,borrow,e};
     Value args[2];
     int matched=-1;
     if(!r||!current||!borrow||!e.epoch||e.epoch!=e.owner.epoch||!e.owner.generation||
@@ -35,7 +45,10 @@ int gsc_runtime_world_event(GscRuntime *r,GscWorldEvent e,GscWorldCurrent curren
        r->error[0]||current(borrow,e)!=1||r->error[0])goto done;
     if(!world_object(r,e.epoch,&args[e.damage]))goto done;
     if(e.damage)scalar_integer(args,e.take);
-    matched=payload_deliver_selected(r,&e.owner,e.damage?"damage":"death",args,1+e.damage,0,NULL);
+    /* Waiter certificate callbacks may retire the allocation. Recheck
+     * it before any endon cancellation, payload binding or queue store. */
+    matched=payload_deliver_guarded(r,&e.owner,e.damage?"damage":"death",args,1+e.damage,0,
+                                    NULL,0,world_event_final,&guard);
 done:
     r->advancing=0;
     if(matched>=0)endon_collect_retired(r);

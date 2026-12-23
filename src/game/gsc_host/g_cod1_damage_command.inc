@@ -58,6 +58,31 @@ static int GscTestDamageDispatch(void *user,const GscDamageRequest *q,GscDamageG
     return G_Cod1ActorDamageComplete(c.request.owner,c.serial,q->runtime,q->point,&plan,killed)==1&&
            gate(token,q,DD_CHECK,0,C1DamageFinal,&c);
 }
+/* Closed Actor visit, outside the interpreter and still inside GAME.
+ * Pin the exact cursor, allocation and worldspawn before asking Session
+ * to queue waiters. Never run a bucket or enter a script statement here. */
+int G_Cod1GscMapDeferredEvent(const C1MCRequest*q,const C1MCPrepared*row,int action,int32_t take){
+    GscWorldCombat b={0};
+    GscWorldEvent event={0};
+    int awakened;
+    if(!q||!row||row->body||!row->lease.serial||row->lease.entity.slot>=ENTITYNUM_WORLD||
+       !G_Cod1GscMapPoseCurrent(q,row)||!q->binding.key.runtime||
+       (action!=DD_CHECK&&action!=DD_DAMAGE&&action!=DD_DEATH)||
+       (action==DD_DAMAGE?take<=0:take!=0))return 0;
+    event.owner=row->lease.entity;event.epoch=event.owner.epoch;
+    event.damage=action==DD_DAMAGE;event.take=take;
+    b.session=gscTestSession;b.id=gscTestId;b.frame=q->gameFrame;b.time=q->now;
+    b.damage=event.damage;b.take=take;b.actorSerial=row->lease.serial;
+    G_Cod1GscTestCombatCapture(g_entities+event.owner.slot,g_entities+ENTITYNUM_WORLD,&b.ticket);
+    if(!GscTestWorldCurrent(&b,event)||!G_Cod1GscMapPoseCurrent(q,row))return 0;
+    if(action==DD_CHECK)return 1;
+    awakened=gsc_session_world_event(b.session,b.id,event,GscTestWorldCurrent,&b);
+    if(awakened<0||!GscTestWorldCurrent(&b,event)||!G_Cod1GscMapPoseCurrent(q,row))return 0;
+    if(g_debugMove.integer)
+        G_Printf("[deferred hit] owner=%u tick=%d damage=%d take=%d awakened=%d\n",
+            event.owner.slot,q->now,event.damage,take,awakened);
+    return 1;
+}
 static int GscTestSelectScriptDamage(GscSession *s){
     GscDamageHost host={s,GscTestDamageDispatch};
     return gsc_session_select_damage(s,&host);

@@ -235,6 +235,57 @@ static int ActorMapPublishCurrent(void*ctx){
 static int ActorMapProneFrame(C1MapPoseCall*);
 static int ActorMapLookFrame(C1MapPoseCall*,int*);
 static int ActorMapDeathGroundFrame(C1MapPoseCall*);
+#include "../cod1_gsc/gsc_damage_command.h"
+extern int G_Cod1GscMapDeferredEvent(const C1MCRequest*,const C1MCPrepared*,int,int32_t);
+/* 4E6E8..4E743 (E0467). One tail per outer Think, after all controller
+ * visits. A previously prevented death depends on the prospective stack,
+ * not on the current allowdeath field. This is native integer damage from
+ * WORLD, with a null direction and the Actor's current position. */
+static int ActorMapDeferredHit(C1MapPoseCall*c){
+ const C1MCRequest*q=c->clock.q;
+ const cod1ActorLease_t*l=&c->clock.owner.lease;
+ cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
+ gentity_t*e;
+ C1ScriptDamage input={0},plan;
+ cod1ActorCriticalState_t states;
+ const uint64_t runtime=q->binding.key.runtime;
+ int32_t amount,after;
+ int killed,filter;
+ float point[3],coefficient;
+ /* D0 survives the native handler. A pending or entered death never
+  * schedules another hit. A later allocation has its own zeroed D0. */
+ if(!a->alive||!a->deathPendingD0)return 1;
+ if(!ActorMapPublishCurrent(c)||
+    !G_Cod1ActorDamageDeferredRead(l->entity,l->serial,&amount))return 0;
+ if(!amount)return 1;
+ filter=ActorDamageFilter(a,runtime);
+ if(filter==C1_DAMAGE_IGNORED)return 1;
+ if(filter!=C1_DAMAGE_APPLIED||!G_Cod1DamageTableCurrent(l->entity.epoch)||
+    !G_Cod1GscMapDeferredEvent(q,c->borrowed,DD_CHECK,0)||!ActorMapPublishCurrent(c)||
+    !G_Cod1ActorDamageDeferredRead(l->entity,l->serial,&amount)||!amount||
+    !a->alive||!G_Cod1DamageTableCurrent(l->entity.epoch)||
+    ActorDamageFilter(a,runtime)!=C1_DAMAGE_APPLIED)return 0;
+ e=g_entities+l->entity.slot;
+ coefficient=cod1DamageTable.values[C1_DAMAGE_SCRIPT_LOCATION];
+ if(!isfinite(coefficient)||coefficient<0)return 0;
+ memcpy(point,e->r.currentOrigin,sizeof(point));
+ if(!isfinite(point[0])||!isfinite(point[1])||!isfinite(point[2]))return 0;
+ input.amount=amount;states=ActorStateQueueKernel(a);
+ if(!SDTake(SD_ACTOR,e->health,a->allowDeathCC,coefficient,&states,input,&plan)||
+    plan.prevented||!plan.take||!ActorDamageAdmitted(a,runtime,&plan))return 0;
+ e->health=plan.after;
+ /* As in 18800, publish damage before re-reading health and applying
+  * the -999 floor. Never restore health into a replacement allocation. */
+ if(!G_Cod1GscMapDeferredEvent(q,c->borrowed,DD_DAMAGE,plan.take)||!ActorMapPublishCurrent(c))return 0;
+ killed=SDDeath(e->health,&after);
+ if(killed<0)return 0;
+ if(killed){
+  e->health=after;
+  if(!G_Cod1GscMapDeferredEvent(q,c->borrowed,DD_DEATH,0)||!ActorMapPublishCurrent(c))return 0;
+ }
+ return G_Cod1ActorDamageComplete(l->entity,l->serial,runtime,point,&plan,killed)&&
+        G_Cod1GscMapPoseCurrent(q,c->borrowed)&&ActorLeaseValid(l);
+}
 int G_Cod1MapActorPublish(const C1MCRequest*q,const C1MCPrepared*row){
  unsigned i,j,body=0;
  C1MapPoseCall call={0};
@@ -256,7 +307,7 @@ int G_Cod1MapActorPublish(const C1MCRequest*q,const C1MCPrepared*row){
   if(C1AGT14_Descendant(cod1GenericDefinitions,n,5))body=n;
  }
  if(cod1Actors[i].mapPath.frame&&(!body||!ActorMapMotionStep(&call)))return 0;
- if(!body)return 1;
+ if(!body)return ActorMapDeferredHit(&call);
  {
   const uint64_t before=tree->revision;
   int changed;
@@ -274,7 +325,7 @@ int G_Cod1MapActorPublish(const C1MCRequest*q,const C1MCPrepared*row){
     ref.slot,q->now,body,cod1GenericActors[i].nodes[body].phase,decoded.leaves,
     cod1Actors[i].dobj.summary.modelCount,g_entities[ref.slot].s.cod1TurretActorVersion,
     g_entities[ref.slot].r.currentOrigin[0],g_entities[ref.slot].r.currentOrigin[1],g_entities[ref.slot].r.currentOrigin[2]);
- return 1;
+ return ActorMapDeferredHit(&call);
 }
 
 #include "g_cod1_actor_map_route.inc"

@@ -26,6 +26,13 @@ uint64_t G_Cod1ActorDamageIdentity(GscEntityRef ref){
 /* Synchronous GAME commit after the final command fence. No callbacks
  * between reading the state queue and the two ordered writes. */
 static int ActorDamageAdmitted(cod1ActorRecord_t *,uint64_t,const C1ScriptDamage *);
+static int ActorDamageFilter(const cod1ActorRecord_t *a,uint64_t runtime){
+    if(!runtime)return C1_DAMAGE_REFUSED;
+    if(!a->nativeData.entity.takedamage||g_reloading.integer||
+       (a->nativeData.entity.nativeEntityFlags&UINT32_C(1)))return C1_DAMAGE_IGNORED;
+    if(a->nativeData.entity.cell01bc!=1||a->nativeData.entity.cell01c0!=1)return C1_DAMAGE_REFUSED;
+    return C1_DAMAGE_APPLIED;
+}
 int G_Cod1ActorDamageApply(GscEntityRef ref,uint64_t serial,uint64_t runtime,float amount,
     const float *point,C1ScriptDamage *out){
     cod1ActorRecord_t *a;
@@ -39,10 +46,10 @@ int G_Cod1ActorDamageApply(GscEntityRef ref,uint64_t serial,uint64_t runtime,flo
      * 18816 reads the registered VM cvar mirror, never a new trap.
      * This is the nonclient Actor branch only. In particular a client
      * can receive velocity before the +134 bit 0 check. */
-    if(!runtime)return C1_DAMAGE_REFUSED;
-    if(!a->nativeData.entity.takedamage||g_reloading.integer||
-       (a->nativeData.entity.nativeEntityFlags&UINT32_C(1)))return C1_DAMAGE_IGNORED;
-    if(a->nativeData.entity.cell01bc!=1||a->nativeData.entity.cell01c0!=1)return C1_DAMAGE_REFUSED;
+    {
+        int result=ActorDamageFilter(a,runtime);
+        if(result!=C1_DAMAGE_APPLIED)return result;
+    }
     q=ActorStateQueueKernel(a);
     if(!SDPlan(SD_ACTOR,amount,entity->r.currentOrigin,point,entity->health,
                a->allowDeathCC,cod1DamageTable.values[C1_DAMAGE_SCRIPT_LOCATION],&q,&p))return 0;
