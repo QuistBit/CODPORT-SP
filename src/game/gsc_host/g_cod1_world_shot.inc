@@ -36,6 +36,17 @@ static int WorldRayDraw(void *opaque,uint32_t *draw){
     (void)opaque;(void)draw;return 0;
 #endif
 }
+/* 43F4A is the same CRT stream as the muzzle. Outside the VM ray
+ * transaction no local seed is borrowed by the segment. */
+int G_Cod1MapTriggerRandom(uint32_t *draw){
+#if defined(_MSC_VER) && defined(_M_IX86)
+    if(!draw||!cod1EntityEpoch||level.spawning||level.restarted||cod1TurretShotBusyEpoch)return 0;
+    *draw=C1TB_Draw(&cod1TurretShotRandom.crt);
+    return 1;
+#else
+    (void)draw;return 0;
+#endif
+}
 /* The native caller emits the weapon event only after the backend.
  * Index+1 is the exact registered CW row and can name a non-inventory
  * weapon. Never replace one script weapon by a similar player rifle. */

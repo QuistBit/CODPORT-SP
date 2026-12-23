@@ -166,6 +166,18 @@ int G_Cod1MapWorldTriggerOffer(const cod1WorldShot_t*shot,const GscEntityRef*rec
  }
  return C1TQ_OfferWorld(&gscTriggerQueue,&e.owner,c.epoch,&h);
 }
+int G_Cod1MapBlastTriggerOffer(const GscEntityRef*receiver){
+ GscTriggerContext c={gscTestSession,gscTestId,G_Cod1EntityMapEpoch(),0,level.time,NULL,NULL,0,1};
+ C1TQHost h=GscTestTriggerHost(&c);
+ GscWorldEvent e={0};
+ GscTriggerWorld b;
+ if(!receiver||!G_Cod1GscBlastTriggerCurrent())return 0;
+ e.epoch=c.epoch;e.owner=*receiver;b.context=&c;b.receiver=e.owner;
+ if(!GscTriggerWorldCurrent(&b,e)||!C1TQ_Bind(&gscTriggerQueue,c.epoch,c.id))return 0;
+ if(gscTriggerQueue.count==C1TQ_CAPACITY)
+  return G_Cod1GscBlastTriggerInline(receiver)&&GscTriggerWorldCurrent(&b,e);
+ return C1TQ_OfferWorld(&gscTriggerQueue,receiver,c.epoch,&h);
+}
 /* Player shots run outside the VM. Leave non-Actor sessions on their own
  * delivery path and report a stale selected map before notifying anyone. */
 int G_Cod1MapPlayerTriggerMode(void){

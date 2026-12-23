@@ -51,6 +51,20 @@ static int GscTestBlastWorldPublish(const GscCombatEventTicket*ticket,int take,i
 static int GscTestBlastWorldEvent(const GscCombatEventTicket*ticket,int take,int damage){
     return GscTestBlastWorldPublish(ticket,take,damage,0);
 }
+int G_Cod1GscBlastTriggerCurrent(void){
+    const GscTestBlastEventQueue *q=&gscTestBlastEvents;
+    return gscTestBusy&&gscTestSession&&gscTestId&&GscTestBlastEventsProducerActive()&&
+        !q->failed&&GscTestBlastEventsLeaseIdentity(gscTestSession,gscTestId,q->epoch,q->incarnation)&&
+        gsc_session_blast_world_identity(gscTestSession,gscTestId,q->epoch,q->logical_ms)!=0;
+}
+int G_Cod1GscBlastBrushEvent(const GscEntityRef*receiver,int take,int death){
+    GscCombatEventTicket ticket={0};
+    if(!receiver||receiver->slot>=ENTITYNUM_WORLD||(unsigned)death>1||(death?take!=0:take<=0)||
+       !G_Cod1GscBlastTriggerCurrent()||!G_Cod1EntitySameAllocation(receiver))return 0;
+    G_Cod1GscTestCombatCapture(g_entities+receiver->slot,g_entities+ENTITYNUM_WORLD,&ticket);
+    return ticket.tracked&&!memcmp(&ticket.owner,receiver,sizeof(ticket.owner))&&
+        GscTestBlastWorldPublish(&ticket,take,!death,0);
+}
 int G_Cod1GscBlastTriggerInline(const GscEntityRef*receiver){
     GscCombatEventTicket ticket={0};
     if(!receiver||receiver->slot>=ENTITYNUM_WORLD||!GscTestBlastEventsProducerActive()||

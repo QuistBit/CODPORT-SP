@@ -132,9 +132,8 @@ void G_Damage(gentity_t*e,gentity_t*inflictor,gentity_t*attacker,vec3_t dir,vec3
   GscWorldEvent message={ref,41,0,0};
   assert(e==g_entities+2);
   if(fault==29){
-   GscCombatEventTicket ticket;
-   G_Cod1GscTestCombatCapture(e,attacker,&ticket);
-   wounds=G_Cod1GscTestCombatDamageEvent(&ticket,damage);
+   assert(G_Cod1GscBlastTriggerCurrent());
+   wounds=G_Cod1GscBlastBrushEvent(&ref,damage,0);
    deaths=G_Cod1GscBlastTriggerInline(&ref);
    assert(wounds&&deaths&&!writes);
   }else{
