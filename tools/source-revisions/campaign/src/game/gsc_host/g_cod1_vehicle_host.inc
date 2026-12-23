@@ -6,6 +6,7 @@
 #include "../bg_cod1_script_entity.h"
 #include "../g_cod1_vehicle_nodes.h"
 #include "../bg_cod1_vehicle_methods14.h"
+#include "../bg_cod1_vehicle_frame14.h"
 extern int G_Cod1ScriptModelResolve(const char*,const char**);
 typedef struct {
  int present,committed,broken,freeing,dobj,modelIndex,deleteAttempted;uint64_t serial,program,treeRevision;
@@ -14,6 +15,7 @@ typedef struct {
  int wheelIndex[6];
  unsigned mode;cod1VehiclePathLease_t pathLease;int firstThink,nextThink;float currentSpeed;
  float childOrigin[2][3],childAngles[2][3];int childLinked[2];
+ float bodyAngles[3];
  GscEntityRef owner,children[2],target;C1V14Record record;cod1DObjSummary_t topology;
  char model[128],targetname[128];
 } GscVehicleRow;
@@ -124,6 +126,8 @@ static int GscVehicleBody(GscVehicleRow*r){const gentity_t*e;
 static int GscVehiclePreparedHull(GscVehicleRow*r,int health,int contents){gentity_t*e;int i;
  if(!GscVehicleBody(r)||!r->dobj||!r->topology.topologySerial)return 0;e=g_entities+r->owner.slot;
  if(!e->r.linked||(e->r.svFlags&SVF_NOCLIENT)||e->s.pos.trType!=TR_INTERPOLATE||e->s.apos.trType!=TR_INTERPOLATE||e->r.contents!=contents||e->clipmask!=0x810211||!e->takedamage||e->health!=health||
+  (uint32_t)e->s.effect2Time!=r->owner.generation||(uint32_t)e->s.effect3Time!=(uint32_t)r->owner.epoch||
+  memcmp(e->s.origin2,r->bodyAngles,12)||
   memcmp(e->r.currentOrigin,r->record.origin,12)||memcmp(e->r.currentAngles,r->record.angles,12)||
   memcmp(e->r.mins,r->topology.firstModelBounds.mins,12)||memcmp(e->r.maxs,r->topology.firstModelBounds.maxs,12))return 0;
  if(r->target.epoch){
@@ -328,6 +332,10 @@ static int GscVehicleConstruct(const GscEntityRef*placed,const GscVehicleSpawnRe
  if(!GscVehicleCurrent(&lease)||modelIndex<=0||!modelPath)goto done;
  r->modelIndex=modelIndex;e->model=(char*)modelPath;e->s.modelindex=modelIndex;
  e->s.eType=ET_GENERAL;e->s.density=COD1_VEHICLE_NET_MARKER;VectorSet(e->s.angles2,1,1,1);
+ /* Local body angles travel independently of trajectory and model scale.
+  * Stamp the vehicle allocation to prevent blending across slot reuse. */
+ VectorClear(e->s.origin2);
+ e->s.effect2Time=(int)mainRef.generation;e->s.effect3Time=(int)mainRef.epoch;
  /* Stage topology before publishing the ordinary native hull. No frame or
   * script may observe this hidden, nonsolid intermediate allocation. */
  e->r.contents=0;e->r.svFlags|=SVF_NOCLIENT;e->clipmask=0x810211;e->takedamage=qtrue;

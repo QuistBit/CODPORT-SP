@@ -206,6 +206,16 @@ static int GscVehicleControl(GscVehicleMethodLease *l,char *error,size_t cap){
     int target=q->kind==GSC_VEHICLE_TARGET_ENTITY;
     int clear=q->kind==GSC_VEHICLE_TARGET_CLEAR;
     if(q->kind==GSC_VEHICLE_SWITCH_NODE)return GscVehicleSwitch(l,error,cap);
+    if(q->kind==GSC_VEHICLE_JOLT_BODY){
+        C1V14Jolt impulse;unsigned index=(unsigned)v->definition;
+        if(index>=gscVehicleBank.count||gscVehicleBank.count>C1V14_DEFINITIONS||
+           !C1VF14_Jolt(gscVehicleBank.definitions+index,v,r->currentSpeed,q->impact,q->intensity,
+                         q->speedFraction,q->deceleration,&impulse)||!GscVehicleMethodCurrent(l)){
+            GscTestError(error,cap,"joltBody lost the vehicle definition, impact or owner");return 0;
+        }
+        v->jolt=impulse;
+        return 1;
+    }
     if(q->kind==GSC_VEHICLE_ENGINE_ON||q->kind==GSC_VEHICLE_ENGINE_OFF){
         v->enabled=(q->kind==GSC_VEHICLE_ENGINE_ON);
         return 1;
@@ -235,7 +245,7 @@ static int GscVehicleMethod(void*u,const GscVehicleMethodRequest*input,char*erro
  if(!input||!current||(cap&&!error)||GscVehiclePrivate(input,sizeof(*input))||GscVehiclePrivate(error,cap)||C1V14_Overlap(input,sizeof(*input),error,cap))return 0;
  memset(&l,0,sizeof(l));l.q=*input;l.input=input;l.current=current;l.context=context;l.time=level.time;l.epoch=G_Cod1EntityMapEpoch();
  r=GscVehicleFind(&l.q.owner);if(!r||!r->committed||r->freeing||r->broken||r->program!=l.q.program||l.q.kind<1||
-    (l.q.kind>GSC_VEHICLE_TARGET_CLEAR&&l.q.kind!=GSC_VEHICLE_SWITCH_NODE))return 0;
+    (l.q.kind>GSC_VEHICLE_TARGET_CLEAR&&l.q.kind!=GSC_VEHICLE_SWITCH_NODE&&l.q.kind!=GSC_VEHICLE_JOLT_BODY))return 0;
  if(l.q.kind>=GSC_VEHICLE_ENGINE_ON){
   if(!G_Cod1EntitySameAllocation(&l.q.owner)||!gsc_session_vehicle_claim(input,current,context))return 0;
  }

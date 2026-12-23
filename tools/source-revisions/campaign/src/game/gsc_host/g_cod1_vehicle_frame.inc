@@ -160,6 +160,16 @@ static int GscVehicleRootZero(GscVehicleMethodLease*l){
  status=trap_Cod1DObjQuery(&q,&result);
  return GscVehicleMethodCurrent(l)&&!memcmp(&q,&expected,sizeof(q))&&status==COD1_DOBJ_OK&&result.version==COD1_DOBJ_QUERY_VERSION&&result.bytes==sizeof(result)&&result.topologySerial==q.topologySerial&&result.modelCount==1&&result.boneCount==l->expected.topology.boneCount&&memchr(result.model,0,sizeof(result.model))&&!strcmp(result.model,l->expected.model)&&result.boneIndex==0;
 }
+/* CGAME 15B27..15C24 reads the two local angles on tag_body.
+ * Do not turn the collision hull, the path or its mounted children. */
+static int GscVehicleJoltFrame(GscVehicleMethodLease*l){
+ GscVehicleRow*r=l->row;
+ if(r->firstThink||r->record.jolt.gain<=0)return 1;
+ if(!GscVehicleMethodCurrent(l)||!C1VF14_BodyStep(&r->record.jolt,r->bodyAngles))return 0;
+ memcpy(g_entities[r->owner.slot].s.origin2,r->bodyAngles,12);
+ l->expected=*r;
+ return GscVehicleMethodCurrent(l);
+}
 static int GscVehicleFrameOne(GscVehicleRow*r,int now,int(*current)(void*),void*context,
  int(*notify)(void*,const GscEntityRef*,const char*),void*notifyContext){
  GscVehicleMethodRequest request;GscVehicleMethodLease l;C1V14Record next;C1VC14Result result;unsigned i;int ok=0;
@@ -172,6 +182,7 @@ static int GscVehicleFrameOne(GscVehicleRow*r,int now,int(*current)(void*),void*
  if(!GscVehicleMethodCurrent(&l)||(r->firstThink&&!GscVehicleRootZero(&l)))goto done;
  if(!C1VF14_Frame(gscVehicleGraph,l.graph.count,gscVehicleBank.definitions+r->record.definition,&r->record,r->mode,r->firstThink,r->currentSpeed,&next,&result))goto done;
  if(!GscVehicleGround(&l,&next,r->firstThink)||!GscVehicleMethodPublish(&l,&next)||!GscVehicleTouches(&l))goto done;
+ if(!GscVehicleJoltFrame(&l))goto done;
  if(!r->firstThink)for(i=0;i<2;i++)if(r->children[i].epoch){
   gentity_t*child=g_entities+r->children[i].slot;r->childLinked[i]=1;l.expected=*r;
   trap_LinkEntity(child);if(!GscVehicleMethodCurrent(&l))goto done;

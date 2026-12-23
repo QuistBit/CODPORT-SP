@@ -2478,12 +2478,13 @@ typedef struct {uint64_t epoch;uint32_t index,generation;} GscVehicleNodeRef;
 enum {GSC_VEHICLE_ATTACH_PATH=1,GSC_VEHICLE_START_PATH,GSC_VEHICLE_WAIT_NODE,GSC_VEHICLE_WAIT_SPEED,GSC_VEHICLE_SET_SPEED,GSC_VEHICLE_RESUME_SPEED,
  GSC_VEHICLE_ENGINE_ON,GSC_VEHICLE_ENGINE_OFF,GSC_VEHICLE_TARGET_VECTOR,
  GSC_VEHICLE_TARGET_ENTITY,GSC_VEHICLE_TARGET_CLEAR,GSC_VEHICLE_CONVERT,
- GSC_VEHICLE_SPEED_MPH,GSC_VEHICLE_WHEEL_SURFACE,GSC_VEHICLE_SWITCH_NODE};
+ GSC_VEHICLE_SPEED_MPH,GSC_VEHICLE_WHEEL_SURFACE,GSC_VEHICLE_SWITCH_NODE,GSC_VEHICLE_JOLT_BODY};
 typedef struct {
  GscEntityRef owner;uint64_t program;int now_ms,kind;
  union {
   struct {GscVehicleNodeRef node;float values[2];};
   GscVehicleNodeRef switch_nodes[2];
+  struct {float impact[3],intensity,speedFraction,deceleration;};
   struct {GscEntityRef target;float point[3];int bad;};
  };
 } GscVehicleMethodRequest;

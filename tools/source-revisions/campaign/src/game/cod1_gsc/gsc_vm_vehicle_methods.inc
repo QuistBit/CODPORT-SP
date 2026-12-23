@@ -104,7 +104,25 @@ static int vehicle_method_invoke(GscRuntime*r,const Value*receiver,int descripto
  if(r->entity_method_busy||r->entity_field_busy||r->entity_inheritance_busy||r->entity_prepare_busy||r->entity_certificate_busy||r->vehicle_spawn_busy)return rfail(r,line,"vehicle method callback reentered");
  memset(&q,0,sizeof(q));q.owner=receiver->entity;q.program=gsc_runtime_program_identity(r);q.now_ms=r->now_ms;q.kind=kind;
  r->entity_method_busy=1;finished=entity_method_finish(r,&q.owner,line);if(finished<0){r->entity_method_busy=0;return finished==-2;}
- if(kind==GSC_VEHICLE_SWITCH_NODE){
+ if(kind==GSC_VEHICLE_JOLT_BODY){
+  /* 40170. The optional speed fraction always consumes a deceleration. */
+  if(!argc||args[0].kind!=V_VECTOR){rfail(r,line,"joltBody requires a world point");goto failed;}
+  memcpy(q.impact,args[0].vector,sizeof(q.impact));
+  for(k=0;k<3;k++)if(!isfinite(q.impact[k])){
+   rfail(r,line,"joltBody requires a finite point");goto failed;
+  }
+  if(argc<2){rfail(r,line,"joltBody requires intensity");goto failed;}
+  if(!scalar_float(r,args+1,line,&q.intensity))goto failed;
+  if(argc>2){
+   if(!scalar_float(r,args+2,line,&q.speedFraction))goto failed;
+   if(q.speedFraction<0||q.speedFraction>1){
+    rfail(r,line,"joltBody speed fraction outside [0,1]");goto failed;
+   }
+   if(argc<4){rfail(r,line,"joltBody requires deceleration with speed fraction");goto failed;}
+   if(!scalar_float(r,args+3,line,&q.deceleration))goto failed;
+   if(q.deceleration<0){rfail(r,line,"negative joltBody deceleration");goto failed;}
+  }
+ }else if(kind==GSC_VEHICLE_SWITCH_NODE){
   /* GAME 3FEA0 reads two class-3 objects, never an entity number. */
   for(k=0;k<2;k++){
    if(k>=argc||args[k].kind!=V_VEHICLE_NODE){
