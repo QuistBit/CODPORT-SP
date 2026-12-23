@@ -138,17 +138,24 @@ static int actor_look_hits(R232ActorLookLease*l,const GscActorLookReply*reply,in
     return 1;
 }
 /* Entity-only validation is shared by the outgoing combat queries.
- * Only MayMoveToPoint borrows its full VM request here on invocation.
- * Fire commands retain their independent muzzle and pose checks. */
+ * A movement query or an already issued melee note borrows its own
+ * full request during invocation. Never accept one in the other slot
+ * or while a damage event is being delivered. */
 int R232MapPendingLookReceiver(const GscRuntime*r,const GscEntityRef*ref,
- const GscActorLookRequest*move,int(*current)(void*),void*ctx){
+ const GscActorLookRequest*request,int(*current)(void*),void*ctx){
  const R232ActorLookLease*l=ctx;
  const GscActorLookRequest*q;
  if(!r||!ref||!l||current!=actor_look_current||l->runtime!=r||!r->map_actor_look_enabled||
-    l->checking||l->melee||l->shot||l->delivering||!(q=l->expected)||
-    l->move!=move||(move&&(q->method!=GSC_ACTOR_LOOK_MAY_MOVE||memcmp(q,move,sizeof(*q))))||
-    (q->method!=GSC_ACTOR_LOOK_CAN_SHOOT&&q->method!=GSC_ACTOR_LOOK_SHOOT&&q->method!=GSC_ACTOR_LOOK_MAY_MOVE)||
+    l->checking||l->shot||l->delivering||!(q=l->expected)||
     !actor_look_scope(l)||l->task->context_retired)return 0;
+ if(request){
+  if(q->method==GSC_ACTOR_LOOK_MELEE){
+   if(l->melee!=request||l->move)return 0;
+  }else if(q->method!=GSC_ACTOR_LOOK_MAY_MOVE||l->move!=request||l->melee)return 0;
+  if(memcmp(q,request,sizeof(*q)))return 0;
+ }else if(l->move||l->melee||
+    (q->method!=GSC_ACTOR_LOOK_CAN_SHOOT&&q->method!=GSC_ACTOR_LOOK_SHOOT&&
+     q->method!=GSC_ACTOR_LOOK_MAY_MOVE&&q->method!=GSC_ACTOR_LOOK_MELEE))return 0;
  return q->runtime_identity==l->instance&&q->catalog_identity==l->catalog&&q->now_ms==l->now&&
     !memcmp(&l->entity,ref,sizeof(*ref))&&!memcmp(&q->entity,ref,sizeof(*ref));
 }
@@ -316,7 +323,7 @@ static int actor_look_invoke(GscRuntime *r,const Value *receiver,int descriptor,
         mapValidationInput=NULL;
     }else{
         if(r->map_actor_look_enabled&&(kind==GSC_ACTOR_LOOK_CAN_SHOOT||kind==GSC_ACTOR_LOOK_SHOOT||
-           kind==GSC_ACTOR_LOOK_MAY_MOVE))l.expected=&original;
+           kind==GSC_ACTOR_LOOK_MAY_MOVE||kind==GSC_ACTOR_LOOK_MELEE))l.expected=&original;
         ok=host.validate(host.user,&borrowed,l.instance,l.now,error,sizeof(error),actor_look_current,&l);
         l.expected=NULL;
     }

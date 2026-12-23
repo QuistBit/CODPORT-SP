@@ -56,13 +56,15 @@ static int session_map_actor_look_begin(GscSession*s,const GscEntityRef*input,ui
  return identity==l->instance&&now==l->now&&session_map_actor_look_scope(l);
 }
 extern int R232MapPendingLookReceiver(const GscRuntime*,const GscEntityRef*,const GscActorLookRequest*,int(*)(void*),void*);
-int MapSessionPendingLookReceiver(const GscEntityRef*input,const GscActorLookRequest*move,
+int MapSessionPendingLookReceiver(const GscEntityRef*input,const GscActorLookRequest*request,
  int now,int(*current)(void*),void*ctx){
  const SessionMapActorLookLease*l=ctx;
  if(current!=session_map_actor_look_current||!l||l->checking||now!=l->hostNow)return 0;
- if(move){
-  if(move!=&l->q||move->method!=GSC_ACTOR_LOOK_MAY_MOVE||move->now_ms!=now||
-     !l->borrowed||l->input!=&l->borrowed->entity||input!=&move->entity||
+ if(request){
+  if(request!=&l->q||request->now_ms!=now||
+     (request->method!=GSC_ACTOR_LOOK_MAY_MOVE&&request->method!=GSC_ACTOR_LOOK_MELEE)||
+     !l->borrowed||l->borrowed->method!=request->method||
+     l->input!=&l->borrowed->entity||input!=&request->entity||
      memcmp(input,&l->forwardedOwner,sizeof(*input)))return 0;
  }else if(l->borrowed||input!=&l->forwardedOwner)return 0;
  return session_map_actor_look_scope(l)&&

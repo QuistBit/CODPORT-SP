@@ -24,7 +24,9 @@ typedef struct { int map_actor_look_enabled; } GscRuntime;
 typedef struct { int context_retired; } Task;
 typedef struct {
  const GscRuntime *runtime;
- int checking,melee,shot,delivering,now;
+ int checking;
+ const GscActorLookRequest *melee;
+ int shot,delivering,now;
  const GscActorLookRequest *expected;
  const Task *task;
  uint64_t instance,catalog;
@@ -125,11 +127,12 @@ int main(void){
  FAIL(session.checking,1,VALID());FAIL(session.borrowed,&q,VALID());FAIL(sessionScope,0,VALID());
  FAIL(session.current,session_map_actor_look_current,VALID());FAIL(session.r,NULL,VALID());
  FAIL(vmScope,0,VALID());FAIL(vm.checking,1,VALID());FAIL(vm.expected,NULL,VALID());
- FAIL(vm.melee,1,VALID());FAIL(vm.shot,1,VALID());FAIL(vm.delivering,1,VALID());
+ FAIL(vm.melee,&q,VALID());FAIL(vm.shot,1,VALID());FAIL(vm.delivering,1,VALID());
  FAIL(vm.entity.generation,3,VALID());FAIL(vm.catalog,13,VALID());FAIL(vm.instance,122,VALID());
  FAIL(vm.now,650,VALID());FAIL(vm.runtime,NULL,VALID());FAIL(vm.task,NULL,VALID());
  FAIL(t.context_retired,1,VALID());FAIL(r.map_actor_look_enabled,0,VALID());
- FAIL(q.method,GSC_ACTOR_LOOK_MELEE,VALID());FAIL(q.entity.generation,5,VALID());
+ q.method=GSC_ACTOR_LOOK_MELEE;assert(VALID());FAIL(q.entity.generation,5,VALID());
+ FAIL(q.method,GSC_ACTOR_LOOK_TAG_ANGLES,VALID());
  q.method=GSC_ACTOR_LOOK_MAY_MOVE;assert(VALID());
  {
   GscActorLookRequest step=q;
@@ -171,6 +174,36 @@ int main(void){
   FAIL(g->lease.serial,34,CURRENT());FAIL(g->revision,69,CURRENT());FAIL(notes.ownerIdentity,8,CURRENT());
   call.poseRead=NULL;call.mapEye=0;assert(!ActorLookPrepareQuery(&call,&read));call.mapEye=2;
   q.method=GSC_ACTOR_LOOK_MELEE;assert(!ActorLookPrepareQuery(&call,&read));
+  {
+   C1ActorPoseRead prior=read;
+   C1ALCall melee=call;
+   GscActorLookRequest original=q,note;
+   original.now_ms=500;note=original;
+   vm.expected=&original;session.q=q;
+   session.borrowed=vm.melee=&note;session.input=&note.entity;
+   melee.source=&session.q;melee.current=session_map_actor_look_current;melee.ctx=&session;
+#define NOTE() MapSessionPendingLookReceiver(&session.q.entity,&session.q,650,session_map_actor_look_current,&session)
+#define SAMPLE() ActorLookPrepareQuery(&melee,&read)
+   assert(!VALID()&&NOTE()&&SAMPLE()&&CURRENT()&&!memcmp(&prior,&read,sizeof(read)));
+   FAIL(vm.move,&note,SAMPLE());FAIL(vm.melee,NULL,SAMPLE());FAIL(vm.melee,&original,SAMPLE());
+   FAIL(vm.shot,1,SAMPLE());FAIL(vm.delivering,1,SAMPLE());FAIL(vm.checking,1,SAMPLE());
+   FAIL(vm.expected,NULL,SAMPLE());FAIL(vmScope,0,SAMPLE());FAIL(sessionScope,0,SAMPLE());
+   FAIL(t.context_retired,1,SAMPLE());FAIL(session.checking,1,SAMPLE());
+   FAIL(note.entity.generation,5,SAMPLE());FAIL(note.catalog_identity,23,SAMPLE());
+   FAIL(note.method,GSC_ACTOR_LOOK_MAY_MOVE,SAMPLE());FAIL(note.now_ms,650,SAMPLE());
+   FAIL(original.runtime_identity,99,SAMPLE());FAIL(session.q.method,GSC_ACTOR_LOOK_MAY_MOVE,NOTE());
+   FAIL(session.borrowed,&original,SAMPLE());FAIL(session.input,&ref,SAMPLE());
+   FAIL(session.q.now_ms,500,SAMPLE());FAIL(session.q.entity.generation,5,SAMPLE());
+   FAIL(melee.copy,NULL,SAMPLE());FAIL(melee.source,&q,SAMPLE());FAIL(melee.mapCommand,1,SAMPLE());
+   FAIL(melee.mapEye,1,SAMPLE());FAIL(melee.current,actor_look_current,SAMPLE());
+   FAIL(melee.lease.serial,34,SAMPLE());FAIL(phase.previousTime,550,SAMPLE());FAIL(pending,0,SAMPLE());
+   assert(g->revision==68&&g->tick==600&&f->gameFrame==12&&f->frame==9);
+   assert(!memcmp(&prior,&read,sizeof(read)));
+   puts("PASS pending melee borrows the original note and previous pose, 29 stale or crossed inputs");
+   vm.melee=session.borrowed=NULL;vm.expected=&q;session.input=&ref;
+#undef SAMPLE
+#undef NOTE
+  }
   q.method=GSC_ACTOR_LOOK_MAY_MOVE;assert(!ActorLookPrepareQuery(&call,&read));
   q.method=GSC_ACTOR_LOOK_CAN_SHOOT;assert(ActorLookPrepareQuery(&call,&read)&&CURRENT());
   ++q.entity.generation;assert(!ActorLookPrepareQuery(&call,&read));--q.entity.generation;

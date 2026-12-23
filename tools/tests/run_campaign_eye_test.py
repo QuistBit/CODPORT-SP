@@ -154,6 +154,12 @@ int main(void){
    ++shot.entity.generation;assert(!ActorLookAllocation(&call,&lease));shot=stepRequest;
    call.source=&shot;assert(!ActorLookAllocation(&call,&lease));call.source=&stepRequest;
    shot.method=stepRequest.method=GSC_ACTOR_LOOK_MELEE;assert(!ActorLookAllocation(&call,&lease));
+   call.mapEye=2;
+   assert(ActorLookAllocation(&call,&lease)&&ActorMapPendingMuzzle(&call,&lease));
+   call.source=&shot;assert(!ActorLookAllocation(&call,&lease));call.source=&stepRequest;
+   ++shot.entity.generation;assert(!ActorLookAllocation(&call,&lease));shot=stepRequest;
+   pending=0;assert(!ActorLookAllocation(&call,&lease));pending=1;
+   call.mapEye=0;
    shot.method=stepRequest.method=GSC_ACTOR_LOOK_MAY_MOVE;assert(ActorLookAllocation(&call,&lease));
    pending=0;assert(!ActorLookAllocation(&call,&lease));
    puts("PASS pending fire and side-step validation with independent read scopes");

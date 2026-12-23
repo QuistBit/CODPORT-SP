@@ -72,15 +72,19 @@ static int ActorDeathTagRead(const C1ALCall*c){
  return q->method==GSC_ACTOR_LOOK_TAG_ORIGIN||q->method==GSC_ACTOR_LOOK_TAG_ANGLES;
 }
 extern int MapSessionPendingLookReceiver(const GscEntityRef*,const GscActorLookRequest*,int,int(*)(void*),void*);
-/* An outgoing combat MAIN can resume CanShoot or Shoot between SET 6
- * and killanimscript. Only that pending transition can borrow the last
- * committed muzzle. The normal pose, shot and world checks still apply. */
+/* An outgoing combat MAIN can resume fire or receive its melee note
+ * between SET 6 and killanimscript. Melee needs the exact VM and Session
+ * request for both matrices. The ordinary trace and damage path still
+ * owns the action and its same-tick suppression. */
 static int ActorMapPendingMuzzle(const C1ALCall*c,cod1ActorLease_t*l){
  const GscActorLookRequest*q;
  if(c->mapEye!=2||c->mapCommand||c->bytes!=sizeof(*q)||!(q=c->copy)||
-    (q->method!=GSC_ACTOR_LOOK_CAN_SHOOT&&q->method!=GSC_ACTOR_LOOK_SHOOT)||
-    q->now_ms!=c->now||
-    !ActorRefEqual(&q->entity,&c->entity))return 0;
+    q->now_ms!=c->now||!ActorRefEqual(&q->entity,&c->entity))return 0;
+ if(q->method==GSC_ACTOR_LOOK_MELEE){
+  const GscActorLookRequest*input=c->source;
+  if(!input||memcmp(input,q,sizeof(*input))||
+     !MapSessionPendingLookReceiver(&input->entity,input,c->now,c->current,c->ctx))return 0;
+ }else if(q->method!=GSC_ACTOR_LOOK_CAN_SHOOT&&q->method!=GSC_ACTOR_LOOK_SHOOT)return 0;
  return ActorMapPendingTagLease(&c->entity,l);
 }
 extern int MapSessionEyeReceiver(const GscSpatialNativeRequest*,int,int(*)(void*),void*);
