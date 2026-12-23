@@ -191,6 +191,7 @@ static int stack_method_values(GscRuntime *r, const Value *self, int id, const V
     case COD1_ROTATE_ROLL: case COD1_ROTATE_TO: case COD1_MOVE_TO:
     case COD1_ROTATE_PITCH: case COD1_MOVE_X: case COD1_MOVE_Y: case COD1_MOVE_Z:
         return yaw_motion_invoke(r,id,self,args,argc,line);
+    case GSC_MAKE_FAKE_AI_METHOD: case GSC_LOCK_LIGHT_VIS_METHOD: case GSC_UNLOCK_LIGHT_VIS_METHOD:
     case 501: case GSC_CONNECTPATHS_METHOD: case GSC_DISCONNECTPATHS_METHOD:
     case GSC_SOLID_METHOD: case GSC_GRENADE_TOUCH_METHOD: case GSC_GRENADE_BOUNCE_METHOD:
         return entity_collision_invoke(r,id,self,argc,line);

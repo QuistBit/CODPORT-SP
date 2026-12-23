@@ -12,6 +12,7 @@ FIXTURE = r"""
 #include <string.h>
 #include <stdio.h>
 #include <stddef.h>
+#include "bg_cod1_script_entity.h"
 #define MAX_CLIENTS 2
 #define CON_CONNECTED 1
 #define CONTENTS_BODY 0x02000000
@@ -429,7 +430,7 @@ def main():
         (path / "channels.inc").write_text(body, encoding="utf-8")
         (path / "world.c").write_text(FIXTURE, encoding="utf-8")
         subprocess.run(["cl", "/nologo", "/std:c11", "/MT", "/W2", *flags,
-                        "world.c", "/link", "/incremental:no"], cwd=path, check=True)
+                        "/I"+str(ROOT / "src/game"), "world.c", "/link", "/incremental:no"], cwd=path, check=True)
         subprocess.run([path / "world.exe"], cwd=path, check=True)
 
 

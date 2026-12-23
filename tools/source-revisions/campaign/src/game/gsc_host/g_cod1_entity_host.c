@@ -562,11 +562,12 @@ static int EntitySetOrigin( void *user, const GscEntityRef *ref,
     }
     ent = &g_entities[ref->slot];
     blend=G_Cod1SoundBlendCurrent(ref);
-    if ( !origin || !ent->classname || ent->r.contents || ent->r.bmodel ||
+    if ( !origin || !ent->classname || !C1SM_ScriptHull(ent) || ent->r.bmodel ||
+         (ent->r.contents && strcmp(ent->classname,"script_model")) ||
          ent->s.eType != ET_GENERAL ||
          ( strcmp( ent->classname, "script_origin" ) &&
            strcmp( ent->classname, "script_model" ) && !blend ) ) {
-        EntityError( error, size, "R84 setorigin requires a nonsolid script entity" );
+        EntityError( error, size, "setorigin requires a current script entity" );
         return 0;
     }
     for ( i = 0; i < 3; ++i ) {
@@ -954,8 +955,8 @@ static int EntitySetAngles( void *user, const GscEntityRef *ref,
     }
     ent = &g_entities[ref->slot];
     if(!angles||!ent->classname||ent->r.bmodel||
-       !((!ent->r.contents&&ent->s.eType==ET_GENERAL&&
-           (!strcmp(ent->classname,"script_origin")||!strcmp(ent->classname,"script_model")))||
+       !((C1SM_ScriptHull(ent)&&ent->s.eType==ET_GENERAL&&
+           ((!ent->r.contents&&!strcmp(ent->classname,"script_origin"))||!strcmp(ent->classname,"script_model")))||
          (cod1CarbineSpawn&&cod1CarbineSpawnEpoch==cod1EntityEpoch&&ent->s.eType==ET_ITEM&&
           G_Cod1GscTestCarbineSpawnAllowed(ent->classname)&&ent->item&&ent->item->giType==IT_WEAPON&&ent->r.linked))) {
         EntityError(error,size,"angles require a selected script entity or native carbine item");return 0;
@@ -1046,9 +1047,9 @@ static int EntitySetModel( void *user, const GscEntityRef *ref,
     }
     ent = &g_entities[ref->slot];
     if ( !model || !ent->classname || strcmp( ent->classname, "script_model" ) ||
-         ent->r.contents || ent->r.bmodel || ent->s.eType != ET_GENERAL ||
+         !C1SM_ScriptHull(ent) || ent->r.bmodel || ent->s.eType != ET_GENERAL ||
          ent->s.density != COD1_SCRIPT_MODEL_NET_MARKER ) {
-        EntityError( error, size, "setmodel requires a nonsolid script_model" );
+        EntityError( error, size, "setmodel requires a current script_model" );
         return 0;
     }
     index = G_Cod1ScriptModelResolve( model, &stablePath );
@@ -1064,12 +1065,12 @@ static int EntitySetModel( void *user, const GscEntityRef *ref,
     }
     ent = &g_entities[ref->slot];
     if ( !ent->classname || strcmp( ent->classname, "script_model" ) ||
-         ent->r.contents || ent->r.bmodel || ent->s.eType != ET_GENERAL ||
+         !C1SM_ScriptHull(ent) || ent->r.bmodel || ent->s.eType != ET_GENERAL ||
          ent->s.density != COD1_SCRIPT_MODEL_NET_MARKER ) {
         EntityError( error, size, "script_model changed eligibility during model registration" );
         return 0;
     }
-    /* Zero collision bounds/contents are unchanged, so no unlink/link callback
+    /* Collision bounds/contents are unchanged, so no unlink/link callback
      * is needed. Model name and snapshot index are committed together. */
     ActorNativeStaticInvalidateSource(ref);
     ent->model = (char *)stablePath;
@@ -1307,7 +1308,7 @@ static int EntityVisibilityEligible( const gentity_t *ent ) {
     if ( !strcmp( ent->classname, "script_model" ) ) {
         return ent->s.eType == ET_GENERAL &&
             ent->s.density == COD1_SCRIPT_MODEL_NET_MARKER &&
-            !ent->r.bmodel && !ent->r.contents;
+            !ent->r.bmodel && C1SM_ScriptHull(ent);
     }
     if ( !strcmp( ent->classname, "script_origin" ) ) {
         return ent->s.eType == ET_GENERAL && !ent->s.modelindex &&
@@ -1351,6 +1352,7 @@ int G_Cod1EntityReadModelField(const GscEntityRef *input,GscStringCastValue *out
 }
 
 #include "g_cod1_entity_hints.inc"
+#include "g_cod1_model_flags.inc"
 static int EntityVisibilityPlaced(const GscEntityRef *ref);
 static int EntitySetVisible( void *user, const GscEntityRef *ref,
                              int visible, char *error, size_t size ) {

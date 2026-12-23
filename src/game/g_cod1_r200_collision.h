@@ -2,6 +2,9 @@
 #define G_COD1_R200_COLLISION_H
 #include "cod1_gsc/gsc_fixture.h"
 #include <math.h>
+#ifdef GSC_MODEL_FLAGS_METHOD
+int G_Cod1ModelWorldAction(int,const GscEntityRef *,int,char *,size_t,int (*)(void *),void *);
+#endif
 int G_Cod1DisableGrenadeBounce(const GscEntityRef *);
 int G_Cod1EnableGrenadeTouchDamage(const GscEntityRef *);
 int G_Cod1ScriptBrushSolid(const GscEntityRef *,int,char *,size_t,int (*)(void *),void *);

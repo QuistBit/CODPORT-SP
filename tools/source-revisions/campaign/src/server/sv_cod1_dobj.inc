@@ -122,7 +122,7 @@ if (!key || !CS_KeyValid(key) || key->slot < MAX_CLIENTS ||
         sharedEntity_t *ent=s->script;
         if (!CS_TableReady() || key->slot >= (unsigned)sv.num_entities ||
             !CS_KeyEqual(&s->scriptKey,key) || ent!=SV_GentityNum(key->slot) ||
-            ent->s.number!=(int)key->slot || ent->r.bmodel || ent->r.contents || ent->s.solid ||
+            ent->s.number!=(int)key->slot || ent->r.bmodel || !C1SM_ScriptHull(ent) || ent->s.solid ||
             ent->s.density!=COD1_SCRIPT_MODEL_NET_MARKER || ent->s.eType!=ET_GENERAL ||
             ent->s.modelindex!=s->scriptIndex || (ent->r.svFlags & (SVF_BOT|SVF_CASTAI)))
             return COD1_DOBJ_STALE;
@@ -324,7 +324,7 @@ static int CD_ScriptEligible(const cod1ScriptModelRequest_t *q, sharedEntity_t *
         (m && (!CD_Associated(m) || !CS_KeyEqual(&m->key,key))) ||
         (m ? m->serial : 0)!=q->topology || s->revision!=q->expected) return COD1_DOBJ_STALE;
     if (cod1SpatialActors[slot].active || ent->s.number!=(int)slot || ent->r.bmodel ||
-        ent->r.contents || ent->s.solid || ent->s.eType!=ET_GENERAL ||
+        !C1SM_ScriptHull(ent) || ent->s.solid || ent->s.eType!=ET_GENERAL ||
         ent->s.density!=COD1_SCRIPT_MODEL_NET_MARKER ||
         (ent->r.svFlags & (SVF_BOT|SVF_CASTAI)) ||
         ent->s.modelindex!=(int)q->modelIndex) return COD1_DOBJ_INVALID;

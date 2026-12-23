@@ -6,7 +6,7 @@ import tempfile
 
 from run_campaign_entity_knob_test import ROOT, GAME, extract, routine
 
-CHECK = r"""
+SUPPORT = r"""
 #include <assert.h>
 #include <stdio.h>
 #include <math.h>
@@ -15,6 +15,8 @@ CHECK = r"""
 #include "gsc_fixture.h"
 #include "gsc_session.h"
 #include "bg_cod1_script_entity.h"
+#include "cod1_dobj.h"
+@TREE@
 
 enum { SLOT=MAX_CLIENTS+3,C1_OWNER_CONNECT=2 };
 level_locals_t level;
@@ -29,7 +31,7 @@ static int cod1EntityRetired[MAX_GENTITIES],cod1EntityActive=1,cod1EntityReady=1
 static int (*cod1CarbineSpawn)(const char*,const float*,int32_t,GscEntityRef*,char*,size_t);
 static int active=1,items,linked,freed,fault;
 typedef struct {GscEntityRef owner;int born,broken,kind;unsigned nativeContents;
-    struct {struct {int lease;}key;} tree;} ScriptModelThreadOwner;
+    int loading,releasing,editing;GscTreeModel tree;} ScriptModelThreadOwner;
 static ScriptModelThreadOwner scriptModelThreads[MAX_GENTITIES];
 static int G_Cod1VehicleBodyPublished(const GscEntityRef*r){return 0;}
 static int G_Cod1GscNativeCampaignActive(void){return active;}
@@ -42,7 +44,7 @@ static int G_Cod1ItemLifecycleSpawn(const char*c,const float*o,int f,GscEntityRe
 static int G_Cod1ItemLifecycleOwns(const GscEntityRef*r){return 0;}
 static int G_Cod1ItemLifecycleSetOrigin(const GscEntityRef*r,const float*o,char*err,size_t n){assert(0);return 0;}
 static int EntityDeleteTriggerEligible(const GscEntityRef*r,const gentity_t*e){return 0;}
-static int EntityVisibilityEligible(const gentity_t*e){return 0;}
+static int EntityControlInlineModel(const gentity_t*e){return 0;}
 static int ScriptItemBody(const GscEntityRef*r){return 0;}
 static void EntityError(char*e,size_t n,const char*m){if(n)snprintf(e,n,"%s",m);}
 static int lease(void*current){return current==&active&&active;}
@@ -59,7 +61,7 @@ void G_SetOrigin(gentity_t*e,vec3_t pos){
     if(fault==1)e->r.contents=1;
     if(fault==2)cod1EntityGeneration[SLOT]++;
 }
-void trap_LinkEntity(gentity_t*e){linked++;e->r.linked=qtrue;if(fault==3)cod1EntityGeneration[SLOT]++;}
+void trap_LinkEntity(gentity_t*e){linked++;e->r.linkcount++;e->r.linked=qtrue;if(fault==3)cod1EntityGeneration[SLOT]++;}
 qboolean G_CallSpawn(gentity_t*e){
     assert(strcmp(e->classname,"sound_blend"));
     if(!strcmp(e->classname,"script_model"))e->s.density=COD1_SCRIPT_MODEL_NET_MARKER;
@@ -73,7 +75,9 @@ gentity_t*G_Spawn(void){
 void G_FreeEntity(gentity_t*e){assert(e->inuse);e->inuse=qfalse;freed++;}
 
 @GAME@
+"""
 
+CHECK = r"""
 int main(void){
     const float here[]={1,-7,4.25f},there[]={10,-100,1},bad[]={0,NAN,0};
     gentity_t*e=g_entities+SLOT;
@@ -124,7 +128,7 @@ int main(void){
 """
 
 
-def source():
+def support():
     host = GAME / "gsc_host/g_cod1_entity_host.c"
     model = GAME / "gsc_host/g_cod1_script_model_thread.inc"
     deletion = GAME / "gsc_host/g_cod1_entity_delete.inc"
@@ -136,10 +140,16 @@ def source():
         routine(model, "int G_Cod1RuntimeScriptContents("),
         routine(host, "static int EntitySpawnWithFlags("),
         routine(host, "static int EntitySetOrigin("),
+        routine(host, "static int EntityVisibilityEligible("),
         extract(deletion, "static int cod1EntityDeleteBusy", "extern int G_Cod1MultipleTriggerDeleteBody"),
         extract(deletion, "static int EntityDeleteEligible(", "const GscEntityDeleteHost *G_Cod1EntityDeleteHost"),
     ]
-    return CHECK.replace("@GAME@", "\n".join(parts))
+    tree = extract(GAME / "g_cod1_entity_host.h", "typedef struct {\n    cod1SpatialActorKey_t key;", "/* This state belongs")
+    return SUPPORT.replace("@TREE@", tree).replace("@GAME@", "\n".join(parts))
+
+
+def source():
+    return support() + CHECK
 
 
 def main():

@@ -17,11 +17,13 @@ CHECK = r"""
 #define MAX_GENTITIES 32
 #define ENTITYNUM_MAX_NORMAL (MAX_GENTITIES-2)
 #define ET_GENERAL 0
-#define COD1_SCRIPT_MODEL_NET_MARKER 50
+#define SVF_BOT 8
+#define SVF_CASTAI 16
+#include "bg_cod1_script_entity.h"
 typedef struct {unsigned slot,generation;uint64_t epoch;} GscEntityRef;
 typedef struct {int client,aiCharacter,neverFree,touch,use;
- struct {int bmodel,contents,linked;}r;
- struct {int eType,modelindex,density;}s;
+ struct {int bmodel,contents,linked,svFlags;float mins[3],maxs[3];}r;
+ struct {int eType,modelindex,density,eFlags,solid;}s;
  const char *classname,*model;
 }gentity_t;
 typedef struct {GscEntityRef entity;int birth,present,kind,flags,modelThread;} C1PathEntityRecord;

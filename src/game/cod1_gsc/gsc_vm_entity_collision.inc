@@ -27,7 +27,20 @@ static int entity_collision_invoke(GscRuntime *r,int descriptor,const Value *rec
      descriptor==GSC_GRENADE_TOUCH_METHOD?r->entity_collision.grenade_touch:
      descriptor==GSC_SOLID_METHOD?r->entity_collision.solid:r->entity_collision.notsolid;
  const char *name=descriptor==GSC_DISCONNECTPATHS_METHOD?"disconnectpaths":descriptor==GSC_CONNECTPATHS_METHOD?"connectpaths":descriptor==GSC_GRENADE_BOUNCE_METHOD?"disableGrenadeBounce":descriptor==GSC_GRENADE_TOUCH_METHOD?"enableGrenadeTouchDamage":descriptor==GSC_SOLID_METHOD?"solid":"notsolid";
- if(!action||!r->entity_collision_enabled||!receiver||receiver->kind!=V_ENTITY||argc)
+ int validArity=argc==0;
+#ifdef GSC_MODEL_FLAGS_METHOD
+ /* These GAME handlers consume no arguments. The VM has already evaluated
+  * all supplied arguments, including side effects. */
+ if(GSC_MODEL_FLAGS_METHOD(descriptor)){
+  validArity=argc>=0&&argc<=MAX_PARAMS;
+  switch(descriptor){
+  case GSC_MAKE_FAKE_AI_METHOD:action=r->entity_collision.make_fake_ai;name="makeFakeAI";break;
+  case GSC_LOCK_LIGHT_VIS_METHOD:action=r->entity_collision.lock_light_vis;name="lockLightVis";break;
+  case GSC_UNLOCK_LIGHT_VIS_METHOD:action=r->entity_collision.unlock_light_vis;name="unlockLightVis";break;
+  }
+ }
+#endif
+ if(!action||!r->entity_collision_enabled||!receiver||receiver->kind!=V_ENTITY||!validArity)
   return rfail(r,line,"%s requires a current entity and selected service",name);
  if(r->entity_method_busy||r->entity_field_busy||r->entity_inheritance_busy||r->entity_prepare_busy||r->entity_certificate_busy)
   return rfail(r,line,"collision callback reentered");

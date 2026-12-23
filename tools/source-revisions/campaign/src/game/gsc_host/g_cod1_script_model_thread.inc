@@ -42,10 +42,10 @@ GscTreeModel *G_Cod1ScriptTreePlaying(const GscEntityRef *ref){
     return r->playback.cursor && r->tree.topology && G_Cod1ScriptTreeCurrent(ref,&r->tree)?&r->tree:NULL;
 }
 static int ScriptModelThreadKind(const gentity_t *e){
-    if(!e->classname||e->client||e->aiCharacter||e->r.bmodel||e->r.contents||e->neverFree||
+    if(!e->classname||e->client||e->aiCharacter||e->r.bmodel||!C1SM_ScriptHull(e)||e->neverFree||
        e->s.eType!=ET_GENERAL||e->touch||e->use)return 0;
     if(!strcmp(e->classname,"script_model")&&e->s.density==COD1_SCRIPT_MODEL_NET_MARKER)return 1;
-    if(!strcmp(e->classname,"script_origin")&&!e->s.density&&!e->s.modelindex&&(!e->model||!e->model[0]))return 2;
+    if(!strcmp(e->classname,"script_origin")&&!e->r.contents&&!e->s.density&&!e->s.modelindex&&(!e->model||!e->model[0]))return 2;
     return 0;
 }
 static int ScriptModelThreadBody(const GscEntityRef *ref){
@@ -80,6 +80,7 @@ static void ScriptModelThreadBorn(const GscEntityRef *ref){
     ScriptModelThreadOwner *row;int kind;
     if(!ref||ref->slot>=MAX_GENTITIES)return;
     kind=ScriptModelThreadBody(ref);
+    if(kind==1&&g_entities[ref->slot].r.contents)return; /* fake AI requires a prior birth */
     if(!kind){
         if(!ScriptBlendBody(ref))return;
         kind=3;
@@ -87,14 +88,16 @@ static void ScriptModelThreadBorn(const GscEntityRef *ref){
     row=scriptModelThreads+ref->slot;
     /* A second birth cannot replace/revive an existing receipt for this allocation. */
     if(row->born&&!memcmp(&row->owner,ref,sizeof(*ref)))return;
-    memset(row,0,sizeof(*row));row->owner=*ref;row->born=1;row->kind=kind;row->nativeContents=kind==1?0x2080u:0;
+    memset(row,0,sizeof(*row));row->owner=*ref;row->born=1;row->kind=kind;row->nativeContents=kind==1?C1SM_MODEL_CONTENTS:0;
 }
 static int ScriptModelThreadCurrent(const GscEntityRef *ref,uint64_t serial){
     ScriptModelThreadOwner *row;
     if(!ref||!serial||serial!=ref->generation||ref->slot>=MAX_GENTITIES)return 0;
     row=scriptModelThreads+ref->slot;
     if(!row->born||row->broken||memcmp(&row->owner,ref,sizeof(*ref)))return 0;
-    if(row->kind==3?!ScriptBlendBody(ref):ScriptModelThreadBody(ref)!=row->kind){
+    if((row->kind==3?!ScriptBlendBody(ref):ScriptModelThreadBody(ref)!=row->kind)||
+       (row->kind==1&&((row->nativeContents==C1SM_DRONE_CONTENTS)!=
+           (g_entities[ref->slot].r.contents==C1SM_DRONE_CONTENTS)))){
         row->broken=1;return 0;
     }
     return 1;
@@ -292,13 +295,14 @@ int G_Cod1ScriptTag(const GscEntityRef *ref,const GscTreeModel *model,
     return ScriptTagRead(ref,model,name,expected,result,NULL,0);
 }
 
-/* Actual model, origin and sound_blend constructors preserve C4=2080/0/0
- * under the admitted body. No geometry grant. */
+/* A model starts at C4=2080 and only makeFakeAI adds 8000.
+ * A script_origin or sound_blend retains zero. No geometry grant. */
 int G_Cod1RuntimeScriptContents(const GscEntityRef*ref){
  const ScriptModelThreadOwner*r;
  if(!ref||!ScriptModelThreadCurrent(ref,ref->generation))return -1;
  r=scriptModelThreads+ref->slot;
- if((r->kind!=1&&r->kind!=2&&r->kind!=3)||r->nativeContents!=(r->kind==1?0x2080u:0))return -1;
+ if((r->kind!=1&&r->kind!=2&&r->kind!=3)||r->nativeContents!=(r->kind==1?
+    (g_entities[ref->slot].r.contents==C1SM_DRONE_CONTENTS?C1SM_DRONE_CONTENTS:C1SM_MODEL_CONTENTS):0))return -1;
  return (int)r->nativeContents;
 }
 /* Callers providing writable storage must prove it before the live body

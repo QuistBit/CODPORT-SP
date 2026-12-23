@@ -162,7 +162,7 @@ static cdTree_t *CDPA_Find(const cod1PlayRequest_t *q,cdScriptSpace_t *space) {
             return NULL;
         return tree;
     }
-    if (ent->r.bmodel || ent->r.contents || ent->s.solid ||
+    if (ent->r.bmodel || !C1SM_ScriptHull(ent) || ent->s.solid ||
         ent->s.eType!=ET_GENERAL || ent->s.density!=COD1_SCRIPT_MODEL_NET_MARKER ||
         (ent->r.svFlags&(SVF_BOT|SVF_CASTAI)) || cod1SpatialActors[q->key.slot].active ||
         !CD_QueryResourcesValid(s->server.model)) return NULL;

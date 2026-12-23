@@ -2675,8 +2675,11 @@ typedef int (*GscEntityWorldAction)(void *,const GscEntityRef *,int,char *,size_
 typedef struct {
     void *user;
     GscEntityWorldAction notsolid,solid,grenade_touch,grenade_bounce;
+    GscEntityWorldAction make_fake_ai,lock_light_vis,unlock_light_vis;
 } GscEntityCollisionHost;
 enum { GSC_CONNECTPATHS_METHOD=506, GSC_DISCONNECTPATHS_METHOD=519, GSC_SOLID_METHOD=510, GSC_GRENADE_TOUCH_METHOD=511, GSC_GRENADE_BOUNCE_METHOD=512 };
+enum { GSC_MAKE_FAKE_AI_METHOD=524, GSC_LOCK_LIGHT_VIS_METHOD=525, GSC_UNLOCK_LIGHT_VIS_METHOD=526 };
+#define GSC_MODEL_FLAGS_METHOD(d) ((d)>=GSC_MAKE_FAKE_AI_METHOD && (d)<=GSC_UNLOCK_LIGHT_VIS_METHOD)
 int gsc_program_select_disconnectpaths(GscProgram *);
 int gsc_runtime_select_disconnectpaths(GscRuntime *,GscEntityWorldAction);
 int gsc_program_select_connectpaths(GscProgram *);

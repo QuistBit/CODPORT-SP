@@ -1770,6 +1770,18 @@ static int session_after_vm(GscSession*,int,char*,size_t);
 #include "gsc_session_r232_function_admission.inc"
 #include "gsc_session_r232_developer.inc"
 #include "gsc_session_hud_elements.inc"
+static int session_entity_make_fake_ai(void *user,const GscEntityRef *ref,int now,char *err,size_t cap,int (*current)(void *),void *ctx){
+ GscSession *s=user;
+ return s && session_entity_world_action(s->entity_collision.make_fake_ai,user,ref,now,err,cap,current,ctx);
+}
+static int session_entity_lock_light_vis(void *user,const GscEntityRef *ref,int now,char *err,size_t cap,int (*current)(void *),void *ctx){
+ GscSession *s=user;
+ return s && session_entity_world_action(s->entity_collision.lock_light_vis,user,ref,now,err,cap,current,ctx);
+}
+static int session_entity_unlock_light_vis(void *user,const GscEntityRef *ref,int now,char *err,size_t cap,int (*current)(void *),void *ctx){
+ GscSession *s=user;
+ return s && session_entity_world_action(s->entity_collision.unlock_light_vis,user,ref,now,err,cap,current,ctx);
+}
 static int session_actor_overlap(const void *,size_t,const void *,size_t);
 #include "gsc_session_actor_bootstrap.inc"
 #include "gsc_session_map_item_actor_fields.inc"
@@ -2756,7 +2768,11 @@ int gsc_session_prepare_runtime(GscSession *s,uint64_t id,char *err,size_t cap){
         GscHudElemHost h;memset(&h,0,sizeof(h));h.user=s;h.invoke=session_hud_element_invoke;h.validate=session_hud_element_validate;h.retire=session_hud_element_retire;
         if(!gsc_runtime_select_hud_elements(s->runtime,&h))return session_failed(s,"R200 HUD runtime selection failed",err,cap);
     }
-    if(s->entity_collision_enabled){GscEntityCollisionHost h;h.user=s;h.notsolid=session_entity_notsolid;h.grenade_bounce=s->entity_collision.grenade_bounce?session_entity_grenade_bounce:NULL;h.grenade_touch=s->entity_collision.grenade_touch?session_entity_grenade_touch:NULL;h.solid=s->entity_collision.solid?session_entity_solid:NULL;
+    if(s->entity_collision_enabled){GscEntityCollisionHost h={0};h.user=s;
+      h.make_fake_ai=s->entity_collision.make_fake_ai?session_entity_make_fake_ai:NULL;
+      h.lock_light_vis=s->entity_collision.lock_light_vis?session_entity_lock_light_vis:NULL;
+      h.unlock_light_vis=s->entity_collision.unlock_light_vis?session_entity_unlock_light_vis:NULL;
+      h.notsolid=session_entity_notsolid;h.grenade_bounce=s->entity_collision.grenade_bounce?session_entity_grenade_bounce:NULL;h.grenade_touch=s->entity_collision.grenade_touch?session_entity_grenade_touch:NULL;h.solid=s->entity_collision.solid?session_entity_solid:NULL;
         if(!gsc_runtime_select_entity_collision(s->runtime,&h)||(s->connectpaths&&!gsc_runtime_select_connectpaths(s->runtime,session_entity_connectpaths))||(s->disconnectpaths&&!gsc_runtime_select_disconnectpaths(s->runtime,session_entity_disconnectpaths)))return session_failed(s,"R200 collision runtime selection failed",err,cap);
     }
     if(!session_animation_resources_current(s))return session_failed(s,"start-origin resources retired before prepare",err,cap);

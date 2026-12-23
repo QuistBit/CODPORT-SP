@@ -10,16 +10,15 @@ uint64_t G_Cod1LoopFxNavigation(const GscEntityRef*);
 int G_Cod1RuntimeScriptContents(const GscEntityRef*);
 typedef struct {int active,kind;GscEntityRef ref;unsigned flags,nativeContents;union {uint64_t bodyModel,loopOperation;};uint64_t itemSelection,itemSerial;cod1PlayerLifetime_t player;cod1ActorPathView_t actor;entityShared_t shape;entityState_t state;} C1NWRow;
 static struct {uint64_t serial,receipt,epoch;int now,count,busy,cancelled;unsigned mask;C1NWRow rows[MAX_GENTITIES];} cod1NavigationWorld;
-/* Completed original397F0/39640 BSP birth owns C4=2080. Movement/render
- * changes do not grant collision geometry: only masks excluding2080 enter.
- * Any physical solid/model-role change or ambiguous actor owner refuses. */
+/* Keep the original constructor receipt. Only the exact makeFakeAI
+ * shape contributes the additional 8000 to current excluded-mask reads. */
 static int Cod1NavigationModelMask(const GscEntityRef*ref,unsigned mask,unsigned*out){
  C1PathEntityRecord*r=cod1PathEntities+ref->slot;gentity_t*e=g_entities+ref->slot;cod1ActorPathView_t a;
  if(r->birth!=3||!r->present||r->kind!=7||memcmp(&r->entity,ref,sizeof(*ref))||r->nativeContents!=0x2080||
-  (mask&r->nativeContents)||e->client||e->aiCharacter||!e->classname||strcmp(e->classname,"script_model")||
-  e->r.bmodel||e->r.contents||e->s.eType!=ET_GENERAL||e->s.density!=COD1_SCRIPT_MODEL_NET_MARKER||
+  (mask&(r->nativeContents|(unsigned)e->r.contents))||e->client||e->aiCharacter||!e->classname||strcmp(e->classname,"script_model")||
+  e->r.bmodel||!C1SM_ScriptHull(e)||e->s.eType!=ET_GENERAL||e->s.density!=COD1_SCRIPT_MODEL_NET_MARKER||
   e->touch||e->use||e->takedamage||e->spawnflags||G_Cod1ActorPathRead(ref,&a))return 0;
- *out=r->nativeContents;return 1;
+ *out=r->nativeContents|(unsigned)e->r.contents;return 1;
 }
 /* Native origin setter and normal relinks preserve original trigger C4.
  * Keep the construction projection untouched: this grants excluded-mask
