@@ -978,6 +978,7 @@ static GscSession *GscTestCreateMode40(const GscSessionHost *host,int mapActors,
 #include "g_cod1_map_items.inc"
 #include "g_cod1_turret_precache.inc"
 #include "g_cod1_vehicle_weapon.inc"
+#include "g_cod1_vehicle_fire.inc"
 #include "g_cod1_turret_factory.inc"
 #include "g_cod1_training_carbine_host.inc"
 #include "g_cod1_select_thread_entities.inc"

@@ -22,6 +22,103 @@ DRIVER = r"""
 #include "cod1_vehicle_bone14.h"
 
 static unsigned paths,bullets,rockets,cycles;
+
+typedef struct {uint64_t epoch;unsigned slot,generation;} GscEntityRef;
+typedef struct {uint64_t frame;float matrix[4][3];}cod1ScriptTagResult_t;
+typedef struct {
+ GscEntityRef owner,driver;
+ uint64_t serial,program;
+ int weaponItem,deleteAttempted;
+ unsigned weaponHash;
+ C1V14Record record;
+} GscVehicleRow;
+static struct {int time,framenum,spawning,restarted;} level;
+static struct {unsigned count;C1V14Definition definitions[2];}gscVehicleBank;
+static GscVehicleRow row;
+static const char*const gscVehicleTagName[C1VT14_COUNT]={"","","","","","b","a","a1","c","c2"};
+static uint64_t gscVehicleBankEpoch=44;
+static int gscVehicleBusy,gscVehicleCancelled,health;
+static int fault,readTags,delivered,published;
+static int tagOrder[8];
+static uint64_t G_Cod1EntityMapEpoch(void){return 44;}
+static int GscVehicleRef(const GscEntityRef*a,const GscEntityRef*b){return !memcmp(a,b,sizeof(*b));}
+static GscVehicleRow*GscVehicleFind(const GscEntityRef*a){return GscVehicleRef(a,&row.owner)?&row:NULL;}
+static int GscVehicleWeaponReady(const GscVehicleRow*r){return r->weaponItem==1;}
+static int GscVehiclePrepared(const GscVehicleRow*r){return r==&row&&r->serial==1;}
+static int GscVehicleHealth(const GscVehicleRow*r){return health;}
+static int GscVehiclePreparedAtHealth(const GscVehicleRow*r,int h){return GscVehiclePrepared(r)&&h==health;}
+static int GscVehicleCommitted(GscVehicleRow*r,const GscEntityRef*a,uint64_t serial){
+ return GscVehicleFind(a)==r&&r->serial==serial;
+}
+static void GscTestError(char*error,size_t n,const char*reason){if(n)snprintf(error,n,"%s",reason);}
+static int GscVehicleDObjTag(const GscVehicleRow*r,const char*name,int index,cod1ScriptTagResult_t*out){
+ assert(index>=5&&index<=9&&readTags<8&&name==gscVehicleTagName[index]);
+ *out=(cod1ScriptTagResult_t){17,{{1,0,0},{0,1,0},{0,0,1},{(float)index,0,0}}};
+ tagOrder[readTags++]=index;
+ if(fault==1&&readTags==3)out->frame++;
+ if(fault==2&&readTags==1)row.owner.generation++;
+ return !(fault==3&&readTags==3);
+}
+#include "gsc_host/g_cod1_vehicle_fire.inc"
+static GscVehicleShotHost adapter;
+static int live(void*u){return fault!=4;}
+static int issue(void*u,int item,const C1VFire14Muzzle*m,int(*f)(void*),void*c){
+ assert(item==1&&f(c)&&delivered<published*2+2);
+ assert(m->origin[0]==tagOrder[readTags-1]&&m->axis[0][0]==1);
+ if(fault==5)return 0;
+ if(fault==6)health--;
+ if(fault==7)((C1VFire14Muzzle*)m)->origin[0]++;
+ if(fault==8)level.time++;
+ if(fault==9)assert(!GscVehicleDischarge(&row.owner,22,&adapter,NULL,0));
+ if(fault==10)gscVehicleBank.definitions[0].quadBarrel=0;
+ delivered++;return 1;
+}
+static int publish(void*u,int item,int event,const C1VFire14Muzzle*m,int n,int(*f)(void*),void*c){
+ assert(item==1&&f(c));
+ assert(event==(n==1?159:169+row.record.barrelPair));
+ assert(delivered==n*(published+1));
+ if(fault==11)return 0;
+ if(fault==12)((C1VFire14Muzzle*)m)->axis[2][2]=3;
+ if(fault==13)row.record.tags[7]=-1;
+ if(fault==14)row.serial++;
+ published++;return 1;
+}
+static void volley(int bad,int quad){
+ char text[320],err[120]={0};
+ int n=snprintf(text,sizeof(text),"WEAPONFILE\\weaponType\\%s\\fireTime\\%s\\damage\\120",
+                bad==17?"grenade":quad?"bullet":"projectile",quad?"0.1":"4");
+ CW_ResetRegistry();cwCount=1;
+ assert(CW_Parse(cwDefs,"test",text,n));
+ memset(&row,0,sizeof(row));row.serial=1;row.program=22;row.owner=(GscEntityRef){44,67,13};
+ row.weaponItem=1;row.weaponHash=cwDefs->hash;row.record.fireTime=23;
+ for(int k=0;k<C1VT14_COUNT;k++)row.record.tags[k]=k;
+ gscVehicleBank.definitions[0].quadBarrel=quad;gscVehicleBank.definitions[0].maxBodyPitch=3;
+ gscVehicleBank.count=1;adapter=(GscVehicleShotHost){NULL,live,issue,publish};
+ fault=bad;readTags=delivered=published=0;health=bad==15?0:100;
+ if(bad==16)row.weaponItem=0;
+ if(bad==18)row.record.tags[C1VT14_BARREL]=-1;
+ if(bad==19)row.record.tags[C1VT14_FLASH_11]=-1;
+ if(bad==20)row.weaponHash++;
+ GscEntityRef owner=row.owner;
+ assert(!GscVehicleDischarge(&owner,23,&adapter,err,sizeof(err))&&!readTags);
+ if(!bad){
+  for(int shot=0;shot<2;shot++){
+   /* Script calls can fire even before the previous driver timer expired. */
+   assert(GscVehicleDischarge(&owner,22,&adapter,err,sizeof(err))&&!gscVehicleShot);
+   assert(row.record.barrelPair==!shot&&row.record.fireTime==(quad?100:4000));
+   assert(row.record.jolt.pitch==-3&&row.record.jolt.gain==1);
+  }
+  assert(published==2&&delivered==(quad?4:2)&&readTags==(quad?6:4));
+  int a[]={5,6,7,5,8,9},b[]={5,6,5,6};
+  assert(!memcmp(tagOrder,quad?a:b,readTags*sizeof(int)));
+ }else{
+  assert(!GscVehicleDischarge(&owner,22,&adapter,err,sizeof(err))&&!gscVehicleShot);
+  assert(!row.record.barrelPair&&row.record.fireTime==23&&!row.record.jolt.gain);
+  if(bad==1||bad==3||bad==19)assert(delivered==1&&!published);
+  if(bad==11)assert(delivered==2&&!published);
+  if(bad>=15&&bad!=19)assert(!delivered&&!published);
+ }
+}
 static void check(void){
  C1V14Record r={0};
  C1V14Definition d={0};C1VFire14Plan plan;
@@ -133,8 +230,10 @@ static void load(const char*vehicle,const char*gun,const char*parts){
 int main(int argc,char**argv){
  assert((argc-1)%3==0);
  check();
+ volley(0,0);
+ for(int bad=0;bad<=20;bad++)volley(bad,1);
  for(int i=1;i<argc;i+=3)load(argv[i],argv[i+1],argv[i+2]);
- printf("PASS %u trajectories, %u model cycles, %u bullets, %u projectiles, driver, correction, pairs, recoil\n",
+ printf("PASS %u trajectories, %u model cycles, %u bullets, %u projectiles, pairs, recoil, 20 shot refusals\n",
         paths,cycles,bullets,rockets);
  return 0;
 }
