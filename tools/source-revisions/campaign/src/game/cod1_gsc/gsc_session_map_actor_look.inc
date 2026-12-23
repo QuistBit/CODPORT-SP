@@ -212,6 +212,21 @@ int MapSessionMeleeDamage(GscSession*s,uint64_t id,int(*current)(void*),void*ctx
         session_map_actor_look_current(l);
 }
 
+/* Keep the VM's logical-time request paired with this host-time
+ * invocation. The physical receiver can differ from the aimed target. */
+extern int R232MapActorBullet(int(*)(void*),void*,const GscActorLookRequest*,
+                              const GscEntityRef*,int,int,int);
+int MapSessionActorBullet(int(*current)(void*),void*ctx,const GscActorLookRequest*q,
+                          const GscEntityRef*victim,int amount,int lethal,int afterPlayer){
+ SessionMapActorLookLease*l=ctx;
+ if(current!=session_map_actor_look_current||!l||!l->s||!l->id||
+    l->checking||q!=&l->q||!l->borrowed||q->method!=GSC_ACTOR_LOOK_SHOOT||
+    q->now_ms!=l->hostNow||l->borrowed->now_ms!=l->now||
+    memcmp(&q->entity,&l->owner,sizeof(l->owner))||!session_map_actor_look_current(l))return 0;
+ return R232MapActorBullet(l->current,l->context,l->borrowed,victim,amount,lethal,afterPlayer)&&
+        session_map_actor_look_current(l);
+}
+
 /* Only the current shot can associate a vehicle with its private VM
  * invocation. Keep the host-time and logical-time copies separate. */
 extern int R232MapVehicleBullet(int(*)(void*),void*,const GscActorLookRequest*,

@@ -13,10 +13,12 @@ static cod1ActorRecord_t *ActorShotOwner(const cod1ActorLease_t*source,
     cod1ActorRecord_t*a;
     C1GARecord*g;
     if(now!=level.time||!runtime||!G_Cod1ActorShotActive()||
-       !ActorLeaseValid(source)||source->kind!=COD1_ACTOR_LEASE_PLAYER||
-       !G_Cod1PlayerLifetimeOwnsSentient(&source->entity,source->serial)||
+       !ActorLeaseValid(source)||
        !ActorLeaseValid(victim)||victim->kind!=COD1_ACTOR_LEASE_ACTOR||
        !(a=ActorDamageRecord(victim->entity,victim->serial))||a!=cod1Actors+victim->actorIndex||
+       (source->kind==COD1_ACTOR_LEASE_PLAYER?
+        !G_Cod1PlayerLifetimeOwnsSentient(&source->entity,source->serial):
+        !hit||!ActorDamageFoe(source,a))||
        !a->spatial.linked||a->spatial.busy||!a->dobj.present||a->dobj.busy||
        (hit&&(a->dobj.summary.topologySerial!=hit->topology||hit->model>=a->dobj.summary.modelCount||
               hit->bone>=a->dobj.summary.boneCount))||a->modelBusy||a->modelMethodBusy||
@@ -40,6 +42,55 @@ static cod1ActorRecord_t *ActorShotOwner(const cod1ActorLease_t*source,
     if((hit&&memcmp(&key,&hit->actor,sizeof(key)))||!g->used||g->runtime!=runtime||
        memcmp(&g->lease,victim,sizeof(*victim)))return NULL;
     return a;
+}
+/* Evaluate each typed physical hit in ray order. No callbacks and no
+ * player ticket here. The invoking VM owns these notifications until the
+ * entire shot (including any player or vehicle) has been accepted. */
+static int ActorBulletStrikePlan(C1ActorBulletStrike*h){
+    cod1ActorRecord_t*a;
+    cod1ActorCriticalState_t state,projected;
+    const cod1ActorLease_t*v=&h->victim;
+    if(h->incident<=0||h->source.kind!=COD1_ACTOR_LEASE_ACTOR||
+       (h->part.kind!=COD1_LOCATION_BOX&&h->part.kind!=COD1_LOCATION_SURFACE)||
+       !ActorLeaseValid(v)||v->kind!=COD1_ACTOR_LEASE_ACTOR)return 0;
+    h->now=level.time;
+    h->runtime=cod1GenericActors[v->actorIndex].runtime;
+    a=ActorShotOwner(&h->source,v,&h->part,h->runtime,h->now);
+    if(!a||!a->nativeDataInitialized||a->nativeData.entity.health!=g_entities[v->entity.slot].health)return 0;
+    h->health=a->nativeData.entity.health;
+    h->location=0;
+    memset(&h->plan,0,sizeof(h->plan));
+    if(!a->nativeData.entity.takedamage||g_reloading.integer||
+       (a->nativeData.entity.nativeEntityFlags&UINT32_C(1)))return 1;
+    if(a->nativeData.entity.cell01bc!=1||a->nativeData.entity.cell01c0!=1)return 0;
+    state=ActorStateQueueKernel(a);
+    return SDBulletPlan(h->incident,h->direction,a->nativeData.entity.cell0010,h->part.hitGroup,
+        cod1DamageTable.values,C1_DAMAGE_LOCATION_COUNT,h->health,a->allowDeathCC,&state,&h->plan,&h->location)&&
+        (!h->plan.take||ActorDamageProjection(a,h->runtime,h->plan.after<=0,&h->source,&projected)!=SD_INVALID);
+}
+static int ActorBulletStrikeCurrent(const C1ActorBulletStrike*h){
+    C1ActorBulletStrike current=*h;
+    return ActorBulletStrikePlan(&current)&&current.now==h->now&&current.runtime==h->runtime&&
+        current.health==h->health&&current.location==h->location&&
+        current.plan.take==h->plan.take&&current.plan.after==h->plan.after&&
+        current.plan.prevented==h->plan.prevented;
+}
+static int ActorBulletStrikeCommit(const C1ActorBulletStrike*h){
+    const cod1ActorLease_t*v=&h->victim;
+    cod1ActorRecord_t*a;
+    int hp,killed;
+    if(!ActorBulletStrikeCurrent(h))return 0;
+    a=cod1Actors+v->actorIndex;
+    if(h->plan.prevented)a->deathPendingD0=1;
+    if(!h->plan.take)return 1;
+    killed=SDDeath(h->plan.after,&hp);
+    g_entities[v->entity.slot].health=a->nativeData.entity.health=hp;
+    if(!ActorDamageFinish(v->entity,v->serial,h->runtime,h->point,&h->plan,killed,&h->source,h->location))return 0;
+    if(g_debugMove.integer>1)
+        G_Printf("[map damage] tick=%d slot=%u source=%u group=%s amount=%d take=%d hp=%d killed=%d\n",
+            h->now,v->entity.slot,h->source.entity.slot,cod1DamageNames[h->location],
+            h->incident,h->plan.take,hp,killed);
+    return 1;
 }
 /* Blast visibility is a world query, with no bone or helmet hit. The
  * registry serial identifies that receiver. Preserve the location proof

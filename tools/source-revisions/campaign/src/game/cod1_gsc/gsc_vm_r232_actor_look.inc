@@ -35,6 +35,10 @@ typedef struct {
     const GscActorLookRequest *melee,*shot,*expected,*move,*stop;
     GscEntityRef hull;
     int hullDamage,hullLethal;
+    /* One record per trace, including the initial ray (depth 0..12).
+     * This list belongs to one VM invocation and never crosses the public ABI. */
+    struct { GscEntityRef owner; int amount,lethal,afterPlayer; } struck[13];
+    unsigned strikes;
     int line,delivering;
 } R232ActorLookLease;
 static int actor_look_scope(const R232ActorLookLease *l) {
@@ -110,6 +114,36 @@ int R232MapVehicleBullet(int(*current)(void*),void*ctx,const GscActorLookRequest
     if(ok){l->hull=hit;l->hullDamage=damage;l->hullLethal=lethal;}
     return ok;
 }
+/* Stage physical contacts on the live shot without delivering an event
+ * from the middle of a GAME callback. The player has a separate reply. */
+int R232MapActorBullet(int(*current)(void*),void*ctx,const GscActorLookRequest*q,
+                       const GscEntityRef*victim,int amount,int lethal,int afterPlayer){
+    R232ActorLookLease*l=ctx;
+    GscRuntime*r;
+    GscEntityRef hit;
+    int ok;
+    unsigned n;
+    if(current!=actor_look_current||!l||l->checking||!q||!victim||amount<=0||
+       (unsigned)lethal>1||(unsigned)afterPlayer>1||l->shot!=q||!l->expected||
+       l->delivering||l->hullDamage||(n=l->strikes)>=13||
+       q->method!=GSC_ACTOR_LOOK_SHOOT||memcmp(q,l->expected,sizeof(*q))||
+       memcmp(&l->entity,&q->entity,sizeof(l->entity))||
+       !victim->slot||!victim->generation||victim->epoch!=l->entity.epoch||
+       victim->slot==l->entity.slot||!(r=l->runtime)||!r->map_actor_look_enabled||
+       !r->event_payloads_enabled||!r->endon_enabled||!r->r237_frame_buckets_enabled)return 0;
+    for(unsigned i=0;i<n;++i)
+        if(l->struck[i].owner.slot==victim->slot||l->struck[i].afterPlayer>afterPlayer)return 0;
+    hit=*victim;
+    l->delivering=1;
+    ok=actor_look_current(l)&&state_entity_live(r,&hit)==1&&actor_look_current(l)&&
+       !memcmp(&hit,victim,sizeof(hit))&&!memcmp(q,l->expected,sizeof(*q));
+    l->delivering=0;
+    if(!ok||l->strikes!=n)return 0;
+    l->struck[n].owner=hit;l->struck[n].amount=amount;l->struck[n].lethal=lethal;
+    l->struck[n].afterPlayer=afterPlayer;
+    ++l->strikes;
+    return 1;
+}
 static int actor_look_hit(GscRuntime*r,const GscEntityRef*victim,const GscEntityRef*attacker,
                           int damage,int lethal,int line){
     Value payload[2]={{0}};
@@ -118,22 +152,41 @@ static int actor_look_hit(GscRuntime*r,const GscEntityRef*victim,const GscEntity
     if(payload_deliver(r,victim,"damage",payload,2,line)<0)return 0;
     return !lethal||payload_deliver(r,victim,"death",payload+1,1,line)>=0;
 }
-/* Validate both victims before waking either one. A player's damage
- * and death precede the terminal vehicle in penetration order. */
+/* Validate all receivers before waking the first one. Each damage
+ * precedes its own death. A vehicle terminates a penetrating shot. */
 static int actor_look_hits(R232ActorLookLease*l,const GscActorLookReply*reply,int kind,int line){
     GscRuntime*r=l->runtime;
     GscEntityRef player={0};
     int amount=0;
     if(reply->kind==GSC_ACTOR_LOOK_RESULT_VOID){
         if(reply->boolean||reply->vector_bits[0]||reply->vector_bits[1]||reply->vector_bits[2])return 0;
-        if(!l->hullDamage)return 1;
+        if(!l->hullDamage&&!l->strikes)return 1;
     }else if(!GscActorHit14Read(reply,&l->entity,&player,&amount))return 0;
     if(!r->map_actor_look_enabled||!r->event_payloads_enabled||!r->endon_enabled||
        !r->r237_frame_buckets_enabled||(amount&&state_entity_live(r,&player)!=1)||
        (l->hullDamage&&(kind!=GSC_ACTOR_LOOK_SHOOT||state_entity_live(r,&l->hull)!=1))||
        !actor_look_current(l))return 0;
-    if(amount&&!actor_look_hit(r,&player,&l->entity,amount,reply->kind==GSC_ACTOR_LOOK_RESULT_LETHAL,line))return -1;
-    if(l->hullDamage&&((amount&&(!actor_look_current(l)||state_entity_live(r,&l->hull)!=1))||
+    if(l->strikes){
+        if(kind!=GSC_ACTOR_LOOK_SHOOT||l->strikes>13||
+           l->strikes+(amount!=0)+(l->hullDamage!=0)>13)return 0;
+        for(unsigned i=0;i<l->strikes;++i){
+            if((l->struck[i].afterPlayer&&!amount)||
+               (l->hullDamage&&l->struck[i].owner.slot==l->hull.slot)||
+               state_entity_live(r,&l->struck[i].owner)!=1)return 0;
+        }
+        if(!actor_look_current(l))return 0;
+    }
+    for(unsigned i=0;i<=l->strikes;++i){
+        if(amount&&(i==l->strikes||l->struck[i].afterPlayer)){
+            if((i&&(!actor_look_current(l)||state_entity_live(r,&player)!=1))||
+               !actor_look_hit(r,&player,&l->entity,amount,reply->kind==GSC_ACTOR_LOOK_RESULT_LETHAL,line))return -1;
+            amount=0;
+        }
+        if(i==l->strikes)break;
+        if(((i||l->struck[i].afterPlayer)&&(!actor_look_current(l)||state_entity_live(r,&l->struck[i].owner)!=1))||
+           !actor_look_hit(r,&l->struck[i].owner,&l->entity,l->struck[i].amount,l->struck[i].lethal,line))return -1;
+    }
+    if(l->hullDamage&&(((player.generation||l->strikes)&&(!actor_look_current(l)||state_entity_live(r,&l->hull)!=1))||
        !actor_look_hit(r,&l->hull,&l->entity,l->hullDamage,l->hullLethal,line)))return -1;
     return 1;
 }

@@ -1,4 +1,4 @@
-/* Damage handlers join a script WORLD source or an actual player lease.
+/* Damage handlers accept WORLD, a live player or an opposing Actor.
  * No scheduler entry, notification, resource acquisition or clock advance. */
 static int ActorDamageExitNineReady(const cod1ActorLease_t *lease,uint64_t runtime){
     unsigned i=lease->actorIndex;
@@ -18,6 +18,19 @@ static int ActorDamageExitNineReady(const cod1ActorLease_t *lease,uint64_t runti
 /* 4E0F0 exits above base before rebuilding the prospective queue. Check
  * all exits before any release. The other callbacks need their own owners. */
 static int ActorPainRelay(const cod1ActorLease_t*,int);
+/* A physical shot may come from another Actor. Keep the actual
+ * shooter's live allocation, not the selected or redirected target. */
+static int ActorDamageFoe(const cod1ActorLease_t*source,const cod1ActorRecord_t*victim){
+    unsigned from,to;
+    if(!source||source->kind!=COD1_ACTOR_LEASE_ACTOR||
+       source->entity.epoch!=victim->owner.epoch||source->entity.slot==victim->owner.slot||
+       source->sentientIndex>=C1PER14_SLOTS||victim->sentientIndex>=C1PER14_SLOTS||
+       !ActorLeaseValid(source)||!cod1Actors[source->actorIndex].alive||
+       !cod1Actors[source->actorIndex].nativeDataInitialized)return 0;
+    from=cod1Sentients[source->sentientIndex].defaults.team;
+    to=cod1Sentients[victim->sentientIndex].defaults.team;
+    return (from==1&&to==2)||(from==2&&to==1);
+}
 static int ActorDamageProjection(cod1ActorRecord_t *a,uint64_t runtime,int killed,
     const cod1ActorLease_t *source,cod1ActorCriticalState_t *after){
     cod1ActorLease_t lease;
@@ -26,9 +39,10 @@ static int ActorDamageProjection(cod1ActorRecord_t *a,uint64_t runtime,int kille
     int i,seenNine=0,active=m->currentStack[m->currentTop];
     cod1ActorCriticalState_t before;
     if(!runtime||(!source&&!DamageSourceWorldCurrent(a->owner.epoch))||
-       (source&&(source->kind!=COD1_ACTOR_LEASE_PLAYER||source->entity.slot||
-        source->entity.epoch!=a->owner.epoch||source->sentientIndex>=C1PER14_SLOTS||
-        !ActorLeaseValid(source)))||
+       (source&&(source->kind==COD1_ACTOR_LEASE_PLAYER?
+        (source->entity.slot||source->entity.epoch!=a->owner.epoch||
+         source->sentientIndex>=C1PER14_SLOTS||!ActorLeaseValid(source)):
+        !ActorDamageFoe(source,a)))||
        cod1ControllerOperation.busy||cod1GenericOperation.busy||cod1NormalOperation.busy||
        cod1NormalUpdate.busy||actorStop.busy||cod1FaceFrameOperation||
        !ActorCriticalCapture(&a->owner,&lease)||cod1Actors+lease.actorIndex!=a)return SD_INVALID;

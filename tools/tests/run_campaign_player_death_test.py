@@ -21,6 +21,7 @@ CHECK = r"""
 #include "bg_cod1_actor_bullet14.h"
 #include "gsc_actor_hit14.h"
 #include "gsc_host/g_cod1_vehicle_bullet.h"
+#include "gsc_host/g_cod1_script_damage_plan.h"
 
 level_locals_t level;
 gentity_t g_entities[MAX_GENTITIES];
@@ -166,7 +167,9 @@ def main():
     source = (GAME / "gsc_host/g_cod1_actor_shoot.inc").read_text(encoding="utf-8")
     a = source.index("typedef struct {\n cod1ActorLease_t player;")
     b = source.index("static void ActorBulletContactCommit(")
-    code = CHECK.replace("@CONTACT@", source[a:source.index("} C1ActorBulletContact;", a) + len("} C1ActorBulletContact;")])
+    strike = source.index("typedef struct {\n cod1ActorLease_t source,victim;")
+    types = source[strike:source.index("} C1ActorBulletStrike;", strike) + len("} C1ActorBulletStrike;")]
+    code = CHECK.replace("@CONTACT@", types+"\n"+source[a:source.index("} C1ActorBulletContact;", a) + len("} C1ActorBulletContact;")])
     code = code.replace("@COMMIT@", source[b:source.index("\n}", b) + 2])
     for file, method, label in [
         ("g_client.c", "qboolean G_Cod1DeadPlayer(", "@DEAD_PLAYER@"),

@@ -176,6 +176,20 @@ fail:
 static int ActorFireAsset(C1ALCall*,uint32_t,uint8_t*);
 
 typedef struct {
+ cod1ActorLease_t source,victim;
+ cod1LocationPart_t part;
+ int now,incident,health,afterPlayer;
+ uint64_t runtime;
+ unsigned location;
+ float point[3],direction[3];
+ C1ScriptDamage plan;
+} C1ActorBulletStrike;
+static int ActorBulletStrikePlan(C1ActorBulletStrike*);
+static int ActorBulletStrikeCurrent(const C1ActorBulletStrike*);
+static int ActorBulletStrikeCommit(const C1ActorBulletStrike*);
+extern int MapSessionActorBullet(int(*)(void*),void*,const GscActorLookRequest*,
+                                 const GscEntityRef*,int,int,int);
+typedef struct {
  cod1ActorLease_t player;
  cod1VehicleBullet_t hull;
  gclient_t*client;
@@ -187,6 +201,8 @@ typedef struct {
  int attackerTeam,allies;
  cod1ActorLease_t ally[13];
  cod1LocationPart_t part[13];
+ unsigned strikes;
+ C1ActorBulletStrike struck[13];
 } C1ActorBulletContact;
 
 /* 48BD0 retraces from the actual contact point when the struck
@@ -210,7 +226,10 @@ static int ActorBulletAlly(const cod1ActorLease_t*l,const cod1LocationPart_t*hit
 static int ActorBulletContactCurrent(const C1ActorBulletContact*v){
  const gentity_t*t;
  cod1ActorLease_t l;int team;
- if((unsigned)v->allies>13u||(v->hull.serial&&!G_Cod1VehicleBulletCurrent(&v->hull)))return 0;
+ if((unsigned)v->allies>13u||v->strikes>13u||v->strikes+v->allies>13u||
+    (v->hull.serial&&!G_Cod1VehicleBulletCurrent(&v->hull)))return 0;
+ for(unsigned i=0;i<v->strikes;++i)
+  if(!ActorBulletStrikeCurrent(v->struck+i))return 0;
  for(int i=0;i<v->allies;++i)
   if(!ActorBulletAlly(v->ally+i,v->part+i,v->attackerTeam))return 0;
  if(!v->player.serial)return 1;
@@ -275,8 +294,25 @@ static int ActorBulletTrace(C1ALCall*c,C1ActorBulletContact*v,cod1LocationTraceR
       trace->entityNum==query->owner||trace->entityNum==c->entity.slot||
       hit.part.actor.slot!=(unsigned)trace->entityNum||v->allies>=13||
       !G_Cod1EntityCapture(g_entities+trace->entityNum,&ref)||
-      !SentientLeaseForEntity(&ref,&other)||!ActorBulletAlly(&other,&hit.part,team))return 0;
-   v->attackerTeam=team;v->ally[v->allies]=other;v->part[v->allies++]=hit.part;
+      !SentientLeaseForEntity(&ref,&other))return 0;
+   if(ActorBulletAlly(&other,&hit.part,team)){
+    v->attackerTeam=team;v->ally[v->allies]=other;v->part[v->allies++]=hit.part;
+   }else{
+    C1ActorBulletStrike*h;
+    *stage=12;
+    if(!c->mapEye||v->strikes>=13||!ActorRefEqual(&c->entity,&c->lease.entity)||
+       !ActorRefEqual(&ref,&other.entity))return 0;
+    for(unsigned i=0;i<v->strikes;++i)
+     if(v->struck[i].victim.entity.slot==ref.slot)return 0;
+    h=v->struck+v->strikes;
+    h->source=c->lease;h->victim=other;h->part=hit.part;h->incident=damage;
+    h->afterPlayer=v->damage>0;
+    memcpy(h->point,trace->endpos,sizeof(h->point));
+    memcpy(h->direction,dir,sizeof(h->direction));
+    if(!ActorBulletStrikePlan(h))return 0;
+    ++v->strikes;
+    if(!rifle||(damage/=2)<=0)return 1;
+   }
    query->owner=trace->entityNum;
    memcpy(query->start,trace->endpos,sizeof(query->start));
    continue;
@@ -363,6 +399,17 @@ static int ActorShoot(C1ALCall*c,const GscActorLookRequest*q,GscActorLookReply*o
  if(previousQR!=cod1ActorMissRandom||!ActorFireTargetCurrent(&fire)||!ActorBulletContactCurrent(&contact))goto done;
  if(!G_Cod1EntitySameAllocation(&events[0])||(impactEvent&&!G_Cod1EntitySameAllocation(&events[1])))goto done;
  if(fire.target.serial&&!ActorThreatAudience(&c->lease,&fire.target,sentient.defaults.team,&fire.relay))goto done;
+ /* Bind every actual Actor hit to this shot before the terminal hull.
+  * The VM emits the payloads only after the accepted host reply. */
+ for(unsigned i=0;i<contact.strikes;++i){
+  const C1ActorBulletStrike*h=contact.struck+i;
+  if(!h->plan.take)continue;
+  stage=13;
+  if(!MapSessionActorBullet(c->current,c->ctx,c->source,&h->victim.entity,h->plan.take,
+       h->plan.after<=0,h->afterPlayer&&!(contact.flags&FL_GODMODE))||
+     !ActorLookFence(c)||!ActorFireTargetCurrent(&fire)||!ActorBulletContactCurrent(&contact)||
+     !G_Cod1EntitySameAllocation(&events[0])||(impactEvent&&!G_Cod1EntitySameAllocation(&events[1])))goto done;
+ }
  if(contact.hull.serial){
   stage=11;
   if(!G_Cod1VehicleBulletStage(c->current,c->ctx,c->source,&contact.hull)||
@@ -386,7 +433,15 @@ static int ActorShoot(C1ALCall*c,const GscActorLookRequest*q,GscActorLookReply*o
  /* Publish the real discharge after all fallible preparation. No ammo field
   * mutation: combat::ShootRunningVolley decrements its own script counter. */
  out->kind=GSC_ACTOR_LOOK_RESULT_VOID;
- ActorBulletContactCommit(&contact,&c->entity,out);
+ {
+  unsigned i=0;
+  stage=14;
+  for(;i<contact.strikes&&!contact.struck[i].afterPlayer;++i)
+   if(!ActorBulletStrikeCommit(contact.struck+i))goto done;
+  ActorBulletContactCommit(&contact,&c->entity,out);
+  for(;i<contact.strikes;++i)
+   if(!ActorBulletStrikeCommit(contact.struck+i))goto done;
+ }
  if(contact.hull.damage)g_entities[contact.hull.owner.slot].health=contact.hull.after;
  ok=1;
  if(G_Cod1EntitySameAllocation(&events[0])&&G_Cod1EntitySameAllocation(&c->entity)){

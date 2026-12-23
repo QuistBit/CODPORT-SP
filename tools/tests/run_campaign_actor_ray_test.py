@@ -28,9 +28,15 @@ gentity_t g_entities[MAX_GENTITIES];
 #include "bg_cod1_turret_shot.h"
 vmCvar_t g_knockback;
 static gclient_t client;
-typedef struct { int mapEye,now; GscEntityRef entity; int(*current)(void*); void*ctx;
- const void*source;size_t bytes; } C1ALCall;
 typedef struct { int kind,serial,actorIndex,sentientIndex; GscEntityRef entity; } cod1ActorLease_t;
+typedef struct { int mapEye,now; GscEntityRef entity; int(*current)(void*); void*ctx;
+ const void*source;size_t bytes; cod1ActorLease_t lease; } C1ALCall;
+typedef struct {
+ cod1ActorLease_t source,victim;
+ cod1LocationPart_t part;
+ int incident,afterPlayer;
+ float point[3],direction[3];
+} C1ActorBulletStrike;
 typedef struct {
  int alive,nativeDataInitialized,modelBusy,modelMethodBusy;
  struct { struct { int takedamage; } entity; } nativeData;
@@ -81,7 +87,7 @@ int trap_Cod1LocationTrace(const cod1LocationTraceRequest_t*q,cod1LocationTraceR
   case 6:out->trace.fraction=NAN;break;
   case 7:out->bytes--;break;
   case 8:return COD1_SPATIAL_STALE;
-  case 9:cod1Sentients[0].defaults.team=2;break;
+  case 9:case 23:case 24:cod1Sentients[0].defaults.team=2;break;
   case 10:cod1Actors[0].alive=0;break;
   case 11:cod1Actors[0].spatial.busy=1;break;
   case 12:cod1Actors[0].nativeData.entity.takedamage=0;break;
@@ -91,7 +97,7 @@ int trap_Cod1LocationTrace(const cod1LocationTraceRequest_t*q,cod1LocationTraceR
   case 16:out->part.kind=3;break;
   }
  }else if(n==1){
-  if(mode==17)valid=0;
+  if(mode==17||mode==24)valid=0;
   if(mode==18)cod1Sentients[0].defaults.team=2;
   if(mode==19)cod1Actors[0].dobj.summary.topologySerial++;
   if(mode==20)fence=0;
@@ -114,6 +120,16 @@ static int GscVehicleCommitted(GscVehicleRow*r,const GscEntityRef*q,uint64_t ser
 static int GscVehiclePrepared(GscVehicleRow*r){return g_entities[70].r.linked&&g_entities[70].takedamage;}
 @VEHICLE@
 #undef G_Cod1EntitySameAllocation
+static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){return !memcmp(a,b,sizeof(*a));}
+static int ActorBulletStrikePlan(C1ActorBulletStrike*h){
+ return (mode==23||mode==24)&&h->source.entity.slot==72&&h->source.serial==9&&
+  h->victim.entity.slot==71&&h->victim.serial==8&&h->incident==125&&
+  !h->afterPlayer&&h->point[0]==10&&h->direction[0]==1&&h->part.topology==13;
+}
+static int ActorBulletStrikeCurrent(const C1ActorBulletStrike*h){
+ C1ActorBulletStrike copy=*h;
+ return ActorBulletStrikePlan(&copy)&&valid&&cod1Sentients[0].defaults.team==2;
+}
 @RAY@
 /* Run the real contact, impact and commit path. Model resources,
  * spatial callbacks, notification and death cleanup are separate tests. */
@@ -303,7 +319,8 @@ int main(void){
  player.serial=1;player.kind=COD1_ACTOR_LEASE_PLAYER;player.entity.epoch=5;
  g_entities[0].client=&client;g_entities[0].takedamage=qtrue;
  g_entities[0].health=600;client.ps.origin[0]=20;
- for(rifle=0;rifle<=1;rifle++)for(mode=0;mode<=20;mode++){
+ for(rifle=0;rifle<=1;rifle++)for(mode=0;mode<=24;mode++){
+  if(mode==21||mode==22)continue;
   C1ALCall c={0};C1ActorBulletContact v={0};
   cod1LocationTraceRequest_t q;
   trace_t trace={0};int stage=0,ok;
@@ -315,7 +332,18 @@ int main(void){
   a->dobj.summary.topologySerial=13;a->dobj.summary.boneCount=10;a->dobj.summary.modelCount=3;
   cod1Sentients[0].defaults.team=1;
   C1B14TraceRequest(&q,72,rifle,start,end);
+  c.lease.entity=c.entity;c.lease.serial=9;
   ok=ActorBulletTrace(&c,&v,&q,&trace,dir,1,rifle,125,&stage);
+  if(mode==23||mode==24){
+   assert(!v.allies&&v.strikes==1&&v.struck[0].incident==125&&g_entities[0].health==600);
+   if(mode==24&&rifle)assert(!ok&&!ActorBulletContactCurrent(&v)&&calls==2);
+   else{
+    assert(ok&&ActorBulletContactCurrent(&v)&&calls==(rifle?3:1));
+    assert(v.damage==(rifle?62:0)&&trace.entityNum==(rifle?ENTITYNUM_WORLD:71));
+    v.struck[0].victim.serial++;assert(!ActorBulletContactCurrent(&v));
+   }
+   continue;
+  }
   assert(ok==!mode&&g_entities[0].health==600);
   if(!mode){
    assert(calls==2+rifle&&v.allies==1&&v.damage==125&&v.after.remaining==475);
@@ -333,6 +361,8 @@ int main(void){
   float start[3]={0},end[3]={100,0,0},dir[3]={1,0,0};
   int amount=mode==21?125:62;
   gentity_t*t=g_entities+70;
+  /* The first contact of the penetrating vehicle fixture is an ally. */
+  cod1Sentients[0].defaults.team=1;
   t->health=hp;t->r.linked=t->takedamage=qtrue;
   t->flags=immune==2?FL_GODMODE:0;truck.record.definition=immune==1?0:1;
   calls=0;valid=fence=1;

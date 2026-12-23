@@ -25,7 +25,7 @@ typedef struct {
 typedef struct {int health;}gentity_t;
 typedef struct {int used;uint64_t runtime;cod1ActorLease_t lease;} C1GARecord;
 typedef struct {
- GscEntityRef owner;int alive,modelBusy,modelMethodBusy,nativeDataInitialized,dataInitialized;
+ GscEntityRef owner;unsigned sentientIndex;int alive,modelBusy,modelMethodBusy,nativeDataInitialized,dataInitialized;
  int damageTaken21c,damageStateUnavailable,damageLocation230,allowDeathCC,deathPendingD0;
  uint64_t damageWorldEpoch;
  struct {GscEntityRef owner;uint64_t serial;} damageAttacker;
@@ -37,7 +37,9 @@ typedef struct {
  cod1ActorCriticalState_t critical;
 } cod1ActorRecord_t;
 typedef struct {GscEntityRef owner;int tracked;struct {int kind;GscEntityRef entity;}attacker;}GscCombatEventTicket;
-static cod1ActorRecord_t cod1Actors[1];
+enum {C1PER14_SLOTS=4};
+static cod1ActorRecord_t cod1Actors[2];
+static struct {struct {unsigned team;}defaults;} cod1Sentients[4];
 static C1GARecord cod1GenericActors[1];
 static const cod1ActorLease_t source={{9,0,1},0,0,1,7},victim={{9,4,2},0,1,2,10};
 static gentity_t g_entities[22];
@@ -54,7 +56,10 @@ static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){return !memc
 static int G_Cod1EntitySameAllocation(const GscEntityRef*r){return ActorRefEqual(r,&victim.entity)||ActorRefEqual(r,&source.entity);}
 static int G_Cod1EntityCapture(const gentity_t*e,GscEntityRef*q){*q=victim.entity;return e==g_entities+4;}
 static int ActorMapAvailable(void){return 1;}
-static int ActorLeaseValid(const cod1ActorLease_t*l){return l->kind==1?l->serial==7:l->serial==10;}
+static int ActorLeaseValid(const cod1ActorLease_t*l){
+ if(l->kind==1)return l->serial==7;
+ return l->actorIndex==1?l->entity.slot==5&&l->sentientIndex==2&&l->serial==11:l->serial==10;
+}
 static int G_Cod1PlayerLifetimeOwnsSentient(const GscEntityRef*r,uint64_t serial){return ActorRefEqual(r,&source.entity)&&serial==7;}
 static int SentientLeaseForEntity(const GscEntityRef*r,cod1ActorLease_t*p){*p=source;return ActorRefEqual(r,&source.entity);}
 static cod1ActorRecord_t* ActorDamageRecord(GscEntityRef q,uint64_t s){
@@ -108,6 +113,7 @@ static int ActorDamageFinish(GscEntityRef r,uint64_t serial,uint64_t runtime,con
  return 1;
 }
 /* blast API */
+/* typed strike */
 /* player damage */
 static void reset(void){
  cod1ActorRecord_t*a=cod1Actors;memset(a,0,sizeof(*a));fault=events=finishes=0;
@@ -118,7 +124,48 @@ static void reset(void){
  a->critical.stack[0]=a->turretMount.currentStack[0]=1;
  a->dobj.present=1;a->dobj.summary.topologySerial=37;a->dobj.summary.modelCount=3;a->dobj.summary.boneCount=9;
 }
+static void physical(void){
+ int n=0;
+ for(unsigned side=1;side<=2;++side)for(int amount=1;amount<=201;amount+=4)
+ for(int group=0;group<=2;group++)for(int helmet=0;helmet<=1;helmet++){
+  C1ActorBulletStrike h={0},bad;
+  cod1ActorRecord_t*a=cod1Actors;
+  int location=helmet&&group==1?2:group;
+  int take=(int)((double)amount*cod1DamageTable.values[location]);if(!take)take=1;
+  reset();
+  a->sentientIndex=1;a->nativeData.entity.health=g_entities[4].health=100;
+  a->nativeData.entity.cell0010=helmet?0x2000:0;
+  cod1Actors[1].alive=cod1Actors[1].nativeDataInitialized=1;
+  cod1Sentients[1].defaults.team=side;
+  cod1Sentients[2].defaults.team=3-side;
+  h.source=(cod1ActorLease_t){{9,5,3},1,2,2,11};h.victim=victim;
+  h.part=(cod1LocationPart_t){1,2,0,37,group};h.part.actor=ActorSpatialKey(&victim);
+  h.direction[0]=3;h.direction[1]=4;h.incident=amount;
+  assert(ActorBulletStrikePlan(&h)&&ActorBulletStrikeCurrent(&h));
+  assert(h.location==location&&h.plan.take==take&&h.health==100&&!finishes&&!events);
+  bad=h;bad.part.topology++;assert(!ActorBulletStrikeCurrent(&bad));
+  bad=h;bad.source.serial++;assert(!ActorBulletStrikeCurrent(&bad));
+  bad=h;bad.source.entity.epoch++;assert(!ActorBulletStrikeCurrent(&bad));
+  bad=h;bad.source.entity.slot=4;assert(!ActorBulletStrikeCurrent(&bad));
+  bad=h;bad.victim.serial++;assert(!ActorBulletStrikeCurrent(&bad));
+  bad=h;bad.part.kind=0;assert(!ActorBulletStrikeCurrent(&bad));
+  bad=h;bad.runtime++;assert(!ActorBulletStrikeCurrent(&bad));
+  ++level.time;assert(!ActorBulletStrikeCurrent(&h));--level.time;
+  cod1Sentients[2].defaults.team=side;assert(!ActorBulletStrikeCurrent(&h));
+  cod1Sentients[2].defaults.team=3-side;
+  cod1Actors[1].alive=0;assert(!ActorBulletStrikeCurrent(&h));cod1Actors[1].alive=1;
+  a->nativeData.entity.health=90;assert(!ActorBulletStrikeCommit(&h));a->nativeData.entity.health=100;
+  assert(!events&&!finishes&&g_entities[4].health==100);
+  assert(ActorBulletStrikeCommit(&h)&&finishes==1&&!events&&lastGroup==location);
+  assert(a->nativeData.entity.health==100-take&&g_entities[4].health==100-take&&a->alive==(take<100));
+  if(take>=100)assert(a->damageAttacker.serial==11&&a->damageAttacker.owner.slot==5);
+  assert(!ActorBulletStrikeCommit(&h)&&finishes==1);
+  n++;
+ }
+ printf("PASS %d physical strikes, both teams, armor, stale state and no player tickets\n",n);
+}
 int main(void){
+ physical();
  const float dir[3]={3,4,0};cod1ActorRecord_t*a=cod1Actors;cod1ActorLease_t l;
  cod1LocationTraceResult_t h={4,sizeof(h),{4,{1,2,3}},{1,2,0,37,2}};
  reset();h.part.actor=ActorSpatialKey(&victim);
@@ -173,6 +220,13 @@ def main():
     api = (host / "g_cod1_actor_bullet.h").read_text(encoding="utf-8")
     code = code.replace("/* blast API */", api[api.index("typedef struct {"):api.index("int G_Cod1ActorBlastTarget")])
     damage = (host / "g_cod1_actor_bullet.inc").read_text(encoding="utf-8")
+    shot = (live / "g_cod1_actor_shoot.inc").read_text(encoding="utf-8")
+    a = shot.index("typedef struct {\n cod1ActorLease_t source,victim;")
+    b = shot.index("} C1ActorBulletStrike;", a) + len("} C1ActorBulletStrike;")
+    finish = (ROOT / "src/game/gsc_host/g_cod1_actor_damage_finish.inc").read_text(encoding="utf-8")
+    x = finish.index("static int ActorDamageFoe(")
+    y = finish.index("\n}", x) + 2
+    code = code.replace("/* typed strike */", shot[a:b] + "\n" + finish[x:y])
     code = code.replace("/* player damage */", damage[damage.index("int G_Cod1ActorShotActive("):])
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)
