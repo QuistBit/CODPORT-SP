@@ -4,6 +4,16 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0716 · [E0718](native-game-runtime/evidence/iteration-0716/README.md)
+
+После маяка у трёх новых противников подтверждены разные цели и движение к укрытиям. Обновлены выбор цели до и после INIT, расчёт пути, остановка при встречном движении и чтение позы перед гибелью. Два запуска Lite прошли до активации цели 3 со стрельбой и с гранатой. Полное прохождение не подтверждено. Оценки сохранены.
+
+Затронуты в технической работе — [Actor · создание, привязка и INIT](ENGINE_SYSTEMS_READINESS.md#s-actor), [Sentient · состояние, команды и память](ENGINE_SYSTEMS_READINESS.md#s-sentient), [Группы и координация NPC](ENGINE_SYSTEMS_READINESS.md#s-squad), [PathNodes · граф, видимость и связи](ENGINE_SYSTEMS_READINESS.md#s-nodes), [Навигация · поиск пути и цель](ENGINE_SYSTEMS_READINESS.md#s-route), [Передвижение и физика NPC](ENGINE_SYSTEMS_READINESS.md#s-motion), [NPC · атака, стрельба и укрытия](ENGINE_SYSTEMS_READINESS.md#s-npc-combat), [Выбор противника и оценка угроз](ENGINE_SYSTEMS_READINESS.md#s-threat), [Восприятие · глаза, сектор и видимость](ENGINE_SYSTEMS_READINESS.md#s-vision), [ENGINE · point sight и кеш видимости](ENGINE_SYSTEMS_READINESS.md#s-sight-query), [GSC VM · задачи и кадры вызова](ENGINE_SYSTEMS_READINESS.md#s-vm), [GSC · встроенные методы и поля объектов](ENGINE_SYSTEMS_READINESS.md#s-natives), [GSC · R237, ожидания и продолжение кадра](ENGINE_SYSTEMS_READINESS.md#s-scheduler), [XAnim · банк, дерево и часы](ENGINE_SYSTEMS_READINESS.md#s-xanim), [DObj · скелет, кости и теги](ENGINE_SYSTEMS_READINESS.md#s-dobj), [Взгляд, поворот корпуса и ориентация](ENGINE_SYSTEMS_READINESS.md#s-look), [Здоровье, урон и события попадания](ENGINE_SYSTEMS_READINESS.md#s-damage), [Смерть, удаление и повторная выдача Actor](ENGINE_SYSTEMS_READINESS.md#s-retire), [FX, частицы и привязанные эффекты](ENGINE_SYSTEMS_READINESS.md#s-fx), [Жизненный цикл gentity_t · delete, G_FreeEntity и освобождение данных VM](ENGINE_SYSTEMS_READINESS.md#s-entity-lifetime), [GAME · сущности и жизненный цикл уровня](ENGINE_SYSTEMS_READINESS.md#s-game).
+
+**Сверка зависимостей.** Сверены 82 системы, 201 зависимость без циклов и 167 путей исходников. Проверены два запуска Lite до цели 3 и движение трёх противников в диагностическом проходе. Отдельно учтён прерванный 423. Взаимные контакты, дверь и сохранения остаются незавершёнными.
+
+Критерии и оценки не изменились.
+
 ## 0715 · [E0717](native-game-runtime/evidence/iteration-0715/README.md)
 
 После включения маяка четверо десантников получили разные цели рядом с игроком. Двое обошли друг друга. Первый противник проверил четырёх союзников. Вторая точка появления вызвала проверку видимости до INIT. Вышел архив E0717 Lite. Оценки сохранены.
