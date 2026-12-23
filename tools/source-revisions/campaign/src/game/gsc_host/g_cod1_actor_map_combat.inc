@@ -93,6 +93,7 @@ static int ActorMapCombatOrder(const cod1ActorRecord_t*a,const cod1SentientRecor
  return leader&&leader!=t&&leader->defaults.team==team&&
    !ActorRefEqual(&leader->owner,&t->enemy);
 }
+static int ActorMapEnemySight(C1MapPathOperation*,const cod1ActorLease_t*,int,int,float*);
 static int ActorMapCombatTarget(const C1MapEngagement*c,int latency,cod1ActorLease_t*target,float*visibility){
  const cod1ActorRecord_t*a=c->actor;
  const cod1SentientRecord_t*t=c->member;
@@ -102,7 +103,8 @@ static int ActorMapCombatTarget(const C1MapEngagement*c,int latency,cod1ActorLea
   * can be the player, but the selected opponent must be an Axis actor. */
  if(t->defaults.team==2&&(target->kind!=COD1_ACTOR_LEASE_ACTOR||
     cod1Sentients[target->sentientIndex].defaults.team!=1))return 0;
- return ActorMapSightFraction(a,target,c->now,latency,visibility);
+ if(ActorMapSightFraction(a,target,c->now,latency,visibility))return 1;
+ return ActorMapEnemySight(c->operation,target,c->now,latency,visibility);
 }
 /* 616E0 measures the lead, the partial segment at +388, then the
  * remaining reversed path records. The projection bounds are inclusive,

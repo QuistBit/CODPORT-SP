@@ -247,3 +247,38 @@ static int ActorMapPathObserve(C1MapPathOperation*c,char*error,size_t cap){
  return ActorMapPathSightSame(c)&&ActorVisibilityProcess(l,error,cap,&p)&&
   ActorMapPathSightSame(c)&&ActorThreatProcess(l,error,cap,&p)&&ActorMapPathSightSame(c);
 }
+
+/* 6A680 can request 6A2B0 after 6AA70 spent its trace on another
+ * candidate. Query only the selected enemy. Keep the ranked scan's cursor,
+ * timer and threat result, and publish through the ordinary sight owner. */
+static int ActorMapEnemySight(C1MapPathOperation*c,const cod1ActorLease_t*t,
+                              int now,int latency,float*visibility){
+ const cod1ActorLease_t*l;
+ const cod1ActorRecord_t*a;
+ const uint32_t*row;
+ C1VisibilityPlan plan={0};
+ C1MapPerception update={0};
+ char error[192]={0};
+ float previous;
+ if(!c||!t||!visibility||cod1Sight||c->interrupt||c->cover||now<0||now!=level.time||
+    latency<0||!ActorMapPathSightSame(c)||!ActorLeaseValid(t))return 0;
+ l=&c->frame.clock.owner.lease;
+ if(t->sentientIndex==l->sentientIndex||!c->sentient.enemyKnown||
+    !ActorRefEqual(&t->entity,&c->sentient.enemy))return 0;
+ a=cod1Actors+l->actorIndex;
+ if(!ActorVisibilityBinding(a,t))return 0;
+ row=a->observations.row[t->sentientIndex].word;
+ memcpy(&previous,row+1,sizeof(previous));
+ if(!isfinite(previous)||previous<0||previous>1||row[2]>(uint32_t)now||
+    (row[2]&&(int64_t)row[2]+latency>=now))return 0;
+ plan.observer=*l;plan.frame=level.framenum;plan.now=now;
+ plan.queries=a->nativeVisibilityQueriesF0;
+ update.path=c;
+ if(!ActorSpawnSight(&plan,t,error,sizeof(error),&update)){
+  if(error[0])G_Printf("[combat sight] %s\n",error);
+  return 0;
+ }
+ return !cod1Sight&&ActorMapPathSightSame(c)&&ActorLeaseValid(t)&&
+    ActorRefEqual(&t->entity,&c->sentient.enemy)&&row[2]==(uint32_t)now&&
+    ActorMapSightFraction(a,t,now,latency,visibility);
+}
