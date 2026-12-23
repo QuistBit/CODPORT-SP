@@ -17,11 +17,14 @@ CHECK = r"""
 
 level_locals_t level;
 gentity_t g_entities[MAX_GENTITIES];
-typedef struct {int kind,serial,actorIndex;GscEntityRef entity;} cod1ActorLease_t;
+#include "cod1_actor_perception14.h"
+typedef struct {int kind,serial,actorIndex;unsigned sentientIndex;GscEntityRef entity;} cod1ActorLease_t;
 typedef struct {int used;uint64_t runtime;cod1ActorLease_t lease;} C1GARecord;
 typedef struct {GscEntityRef ref;uint64_t actorSerial;} C1ContactOwner;
 typedef struct {
- int alive,modelBusy,modelMethodBusy;
+ int alive,modelBusy,modelMethodBusy,nativeDataInitialized;
+ unsigned sentientIndex;
+ GscEntityRef owner;
  struct {int active;GscEntityRef enemy;} combat;
  struct {struct {int health;}entity;} nativeData;
  struct {int currentStack[2],currentTop;} turretMount;
@@ -29,9 +32,10 @@ typedef struct {
  struct {int busy,present;struct {unsigned topologySerial,modelCount,boneCount;} summary;} dobj;
 } cod1ActorRecord_t;
 enum { COD1_ACTOR_LEASE_ACTOR=1, COD1_ACTOR_LEASE_PLAYER=2 };
-static cod1ActorRecord_t cod1Actors[1];
+static cod1ActorRecord_t cod1Actors[2];
+static struct {struct {unsigned team;} defaults;} cod1Sentients[C1PER14_SLOTS];
 static C1GARecord cod1GenericActors[1];
-static cod1ActorLease_t actor,player;
+static cod1ActorLease_t actor,player,shooter;
 static cod1SpatialActorKey_t key;
 static int fault,pending,pendingReads,deathReads;
 static int ActorRefEqual(const GscEntityRef*x,const GscEntityRef*y){return !memcmp(x,y,sizeof(*x));}
@@ -43,7 +47,8 @@ static int SentientLeaseForEntity(const GscEntityRef*r,cod1ActorLease_t*l){
  if(fault==4)l->kind=COD1_ACTOR_LEASE_ACTOR;return fault!=5;
 }
 static int ActorLeaseValid(const cod1ActorLease_t*l){
- return fault!=6&&(!memcmp(l,&actor,sizeof(actor))||!memcmp(l,&player,sizeof(player)));
+ return fault!=6&&(!memcmp(l,&actor,sizeof(actor))||!memcmp(l,&player,sizeof(player))||
+  (shooter.serial&&!memcmp(l,&shooter,sizeof(shooter))));
 }
 static int G_Cod1PlayerLifetimeOwnsSentient(const GscEntityRef*r,uint64_t serial){
  return fault!=7&&ActorRefEqual(r,&player.entity)&&serial==player.serial;
@@ -67,6 +72,7 @@ static cod1ActorRecord_t*ActorDamageRecord(GscEntityRef r,uint64_t serial){
 static cod1SpatialActorKey_t ActorSpatialKey(const cod1ActorLease_t*l){return key;}
 @PLAYER@
 @PLANE@
+@FOE@
 @SHOT@
 int main(void){
  int n,health;
@@ -131,6 +137,19 @@ int main(void){
  a->turretMount.currentStack[0]=6;
  fault=9;assert(!SHOT()&&!pendingReads&&deathReads==1);
  fault=0;assert(SHOT()==a&&!pendingReads&&deathReads==2);
+ a->owner=actor.entity;shooter=actor;shooter.entity.slot=82;shooter.serial++;
+ shooter.actorIndex=1;shooter.sentientIndex=35;
+ cod1Actors[1].alive=cod1Actors[1].nativeDataInitialized=1;
+ for(unsigned from=0;from<=4;from++)for(unsigned to=0;to<=4;to++){
+  cod1Sentients[0].defaults.team=to;cod1Sentients[35].defaults.team=from;
+  assert(!!ActorShotOwner(&shooter,&actor,&hit,4,600)==((from==1&&to==2)||(from==2&&to==1)));
+  assert(!ActorShotOwner(&shooter,&actor,NULL,4,600));
+ }
+ cod1Sentients[0].defaults.team=1;cod1Sentients[35].defaults.team=2;
+ cod1Actors[1].alive=0;assert(!ActorShotOwner(&shooter,&actor,&hit,4,600));
+ cod1Actors[1].alive=1;cod1Actors[1].nativeDataInitialized=0;
+ assert(!ActorShotOwner(&shooter,&actor,&hit,4,600));
+ puts("PASS 25 team pairs and 27 invalid Actor sources or missing location hits");
  puts("PASS pending combat and selected death poses, reported hit and blast, stale serial and generation");
  puts("PASS 2048 plane slots and 2211 actor health/state pairs, stale poses and owner changes");
  return 0;
@@ -146,6 +165,7 @@ def main():
     for tag, unit, start in [
         ("@PLAYER@", "path_step", "static int ActorMapPlayerPlane("),
         ("@PLANE@", "path_step", "static int ActorMapEnemyPlane("),
+        ("@FOE@", "damage_finish", "static int ActorDamageFoe("),
         ("@SHOT@", "bullet", "static cod1ActorRecord_t *ActorShotOwner("),
     ]:
         source = (ROOT / "src/game/gsc_host" / f"g_cod1_actor_{unit}.inc").read_text(encoding="utf-8")
