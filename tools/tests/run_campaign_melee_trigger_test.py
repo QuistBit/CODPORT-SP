@@ -105,7 +105,7 @@ static void G_Cod1BulletDamageTriggers(const vec3_t from,const vec3_t to,gentity
 static int G_Cod1GscTestEntityEventWithPayload(gentity_t*e,const char*n,const GscEventValue*v,
                                               int count,int*woken){
  if(roundMode){
-  const GscEntityRef*source=roundMode==1?&hull:&actor;
+  const GscEntityRef*source=roundMode==1||roundMode==6?&hull:roundMode>=7?&player:&actor;
   assert(!gscTestBusy&&e==g_entities+brush.slot&&count>=1&&count<=2);
   assert(v[count-1].kind==GSC_EVENT_ENTITY&&!memcmp(&v[count-1].entity,source,sizeof(*source)));
   if(count==2){assert(!strcmp(n,"damage")&&v[0].number==96);++roundPosts;}
@@ -538,17 +538,24 @@ static void roundSetup(int mode){
 static void roundTriggers(void){
  gentity_t*t=g_entities+brush.slot;
  cod1NativeDamageTrigger_t*a=nativeDamageTriggers+brush.slot;
- for(int m=1;m<=5;m++)for(int flag=0;flag<512;flag++){
+ for(int m=1;m<=9;m++)for(int flag=0;flag<512;flag++){
   roundSetup(m);t->spawnflags=flag;
-  int enabled=!(flag&(m==5?8:m==4?20:4));
+  int enabled=!(flag&(m==5?8:m==4||m==9?20:4));
+  if(m>=6){
+   gentity_t*grenade=g_entities+hull.slot;
+   grenade->methodOfDeath=MOD_GRENADE;grenade->parent=g_entities;grenade->r.ownerNum=0;
+   VectorCopy((m==6?wsEnd:wsStart),grenade->r.currentOrigin);
+  }
   if(m<=2)assert(G_Cod1VehicleRoundTriggers(&hull,m==1?NULL:&actor,wsStart,wsEnd));
-  else assert(G_Cod1MapBlastTriggerHit(&brush,m==5?NULL:&actor,96,m!=3)==1);
+  else if(m==6)assert(G_Cod1NativeGrenadeSegment(&hull,wsStart,wsEnd));
+  else if(m==7)assert(G_Cod1NativeGrenadeImpactBrush(&hull,&player,wsStart,wsEnd));
+  else assert(G_Cod1MapBlastTriggerHit(&brush,m==5?NULL:m>=8?&player:&actor,96,m!=3&&m!=8)==1);
   assert(roundPosts==1&&!roundDeaths&&queued==enabled&&roundDraws==enabled&&t->health==32000);
   assert(t->nextthink==(enabled?17425:0));
   if(enabled){
    const C1TQRecord*p=gscTriggerQueue.records;
    if(m==5)assert(p->worldEpoch==7&&!p->source.epoch);
-   else assert(!p->worldEpoch&&!memcmp(&p->source,m==1?&hull:&actor,sizeof(hull)));
+   else assert(!p->worldEpoch&&!memcmp(&p->source,m==1||m==6?&hull:m>=7?&player:&actor,sizeof(hull)));
   }
  }
  roundSetup(1);touchMarked=0;
@@ -572,7 +579,7 @@ static void roundTriggers(void){
   assert(G_Cod1MapBlastTriggerHit(&brush,&actor,96,1)==-1&&!queued&&t->health==31904);
  }
  roundMode=gscTestBusy=bulletFault=0;reset(0);
- puts("PASS 2560 rocket touch, contact, direct, splash and script filters, accumulation, overflow and lost leases");
+ puts("PASS 4608 grenade, rocket touch, contact, direct, splash and script filters, accumulation, overflow and lost leases");
 }
 int main(void){
  vehicleChain();
@@ -715,7 +722,8 @@ def main():
             "static int Cod1NativeSegmentCurrent", "static int Cod1NativeSegmentTrigger",
             "static int Cod1NativeDamageActivate", "int G_Cod1MeleeTriggerActivate",
             "static int Cod1NativeDamageSegment", "int G_Cod1WorldShotTriggers", "int G_Cod1PlayerDamageTriggers",
-            "int G_Cod1VehicleRoundTriggers", "static int Cod1BlastBrushNotify", "int G_Cod1MapBlastTriggerHit"]),
+            "int G_Cod1VehicleRoundTriggers", "static int Cod1BlastBrushNotify", "int G_Cod1MapBlastTriggerHit",
+            "int G_Cod1NativeGrenadeSegment", "int G_Cod1NativeGrenadeImpactBrush"]),
         ("gsc_host/g_cod1_trigger_queue_host.inc", []),
         ("gsc_host/g_cod1_gsc_test.c", ["static int GscTestChainContact"]),
         ("gsc_host/g_cod1_native_thread_frame.inc", ["int G_Cod1GscActorReadPhase", "int G_Cod1GscMapTriggerPhase"]),

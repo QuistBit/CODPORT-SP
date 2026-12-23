@@ -58,8 +58,7 @@ void SP_trigger_damage(gentity_t *e) {
     cod1DamageTriggerOwned[ref.slot]=0;
     nativeDamageTriggers[ref.slot]=(cod1NativeDamageTrigger_t){0};
     native.selected=G_Cod1NativeDamageTriggerSelected();
-    /* The Actor map clock is distinct from the native course threads.
-     * Keep grenade segment selection with the original producer. */
+    /* The Actor map and native course use separate clocks and queues. */
     native.actor=!native.selected&&G_Cod1GscFeature47(C1CP47_F_ACTOR_PREFIX)==1&&
                  G_Cod1GscFeature47(C1CP47_F_PLACED_STATE)==1;
     if(!G_Cod1EntitySameAllocation(&ref))return;
@@ -79,7 +78,8 @@ void SP_trigger_damage(gentity_t *e) {
     }
     InitTrigger(e);if(!G_Cod1EntitySameAllocation(&ref))return;
     e->s.eType=ET_INVISIBLE;e->r.svFlags|=SVF_NOCLIENT;e->r.contents=CONTENTS_TRIGGER;
-    e->touch=NULL;e->use=NULL;e->takedamage=e->spawnflags==3?qtrue:qfalse;
+    /* GAME 44137 arms the brush before applying any per-MOD filter. */
+    e->touch=NULL;e->use=NULL;e->takedamage=(native.actor||e->spawnflags==3)?qtrue:qfalse;
     if(e->spawnflags==3||native.selected||native.actor)e->health=32000;
     if(e->r.bmodel)native.threadModel=e->s.modelindex;
     trap_LinkEntity(e);
@@ -96,7 +96,18 @@ void SP_trigger_damage(gentity_t *e) {
  * geometry; the original GSC waiter owns completion of each target. */
 int G_Cod1DamageTriggerReceive(gentity_t *target,gentity_t *attacker,int damage,int flags,int mod){
     GscEntityRef ref,player;GscEventValue values[2];int wait,awakened=0,now=level.time;
-    if(!G_Cod1EntityCapture(target,&ref)||!Cod1DamageTriggerSame(&ref)||target->spawnflags!=3)return 0;
+    if(!G_Cod1EntityCapture(target,&ref)||!Cod1DamageTriggerSame(&ref))return 0;
+    if(nativeDamageTriggers[ref.slot].actor){
+        /* Vehicle and WORLD hits use the typed path directly. Physical
+         * player grenades still enter here through the missile step. */
+        if(attacker==g_entities&&(mod==MOD_GRENADE||mod==MOD_GRENADE_SPLASH)){
+            if(!G_Cod1EntityCapture(attacker,&player)||
+               G_Cod1MapBlastTriggerHit(&ref,&player,damage,mod==MOD_GRENADE_SPLASH)!=1)
+                G_Error("CoD grenade lost the current damage trigger");
+        }
+        return 1;
+    }
+    if(target->spawnflags!=3)return 0;
     if(!G_Cod1GscTestGrenadeDamageActive()||damage<=0||!(flags&DAMAGE_RADIUS)||mod!=MOD_GRENADE_SPLASH||
        now<0||!level.clients||!attacker||!attacker->client||attacker->health<=0||!G_Cod1EntityCapture(attacker,&player)||
        player.slot>=(uint32_t)level.maxclients||attacker->client!=&level.clients[player.slot]||
@@ -249,7 +260,7 @@ static int Cod1NativeSegmentCurrent(const cod1DamageSegment_t *segment) {
     if (segment->mod) {
         if (segment->now!=level.time) return 0;
         if (segment->mod==24) return G_Cod1GscBlastTriggerCurrent();
-        if ((segment->mod!=5 && segment->mod!=6) || G_Cod1MapPlayerTriggerMode()!=1 ||
+        if (segment->mod<3 || segment->mod>6 || G_Cod1MapPlayerTriggerMode()!=1 ||
             !G_Cod1EntitySameAllocation(&segment->source)) return 0;
         if (!segment->shot.epoch) return 1;
     }
@@ -259,9 +270,9 @@ static int Cod1NativeSegmentCurrent(const cod1DamageSegment_t *segment) {
     if (missile->s.eType!=ET_MISSILE || missile->damage!=segment->damage ||
         !VectorCompare(missile->r.currentOrigin,segment->published))
         return 0;
-    if (segment->mod && missile->methodOfDeath!=MOD_ROCKET) return 0;
+    if (segment->mod && missile->methodOfDeath!=(segment->mod==5?MOD_ROCKET:MOD_GRENADE)) return 0;
     return segment->markedOnly ||
-        (missile->methodOfDeath==(segment->mod?MOD_ROCKET:MOD_GRENADE) && missile->r.ownerNum==(int)segment->source.slot &&
+        (missile->methodOfDeath==(segment->mod==5?MOD_ROCKET:MOD_GRENADE) && missile->r.ownerNum==(int)segment->source.slot &&
          missile->parent==g_entities+segment->source.slot &&
          G_Cod1EntitySameAllocation(&segment->source));
 }
@@ -280,9 +291,9 @@ static int Cod1NativeDamageActivate(const cod1DamageSegment_t *segment,const Gsc
     int linked=G_Cod1TriggerLinkEnabled(trigger);
     int64_t due=(int64_t)segment->now+100;
 
-    /* 43DD0. MOD 5 and 6 both check bit 4. Only the splash also
-     * checks 16. The script MOD 24 follows the bit 8 table. */
-    int mask=segment->mod==24?8:segment->mod==6?20:segment->mod==5?4:
+    /* 43DD0. MOD 3..6 check bit 4. The splash variants (4,6)
+     * also check 16. The script MOD 24 follows the bit 8 table. */
+    int mask=segment->mod==24?8:segment->mod?(segment->mod&1?4:20):
              segment->bulletMask?segment->bulletMask:(offer?32:4);
     if (entity->nextthink || (entity->spawnflags&mask) ||
         (native->threshold>0 && segment->damage<native->threshold) ||
@@ -349,7 +360,7 @@ int G_Cod1MeleeTriggerActivate(const GscEntityRef *trigger,const GscEntityRef *s
 }
 
 static int Cod1NativeDamageSegment(const GscEntityRef *shot,const GscEntityRef *launcher,
-    const vec3_t start,const vec3_t end,int bulletMask,int damage,const cod1WorldShot_t *world,int projectile) {
+    const vec3_t start,const vec3_t end,int bulletMask,int damage,const cod1WorldShot_t *world,int projectileMod) {
     int slots[MAX_GENTITIES],count=0,live=0,i,j;
     GscEntityRef receivers[MAX_GENTITIES];
     cod1DamageSegment_t segment={0};
@@ -357,8 +368,9 @@ static int Cod1NativeDamageSegment(const GscEntityRef *shot,const GscEntityRef *
     GscEventValue values[2]={0};
     vec3_t from,to;
 
-    if (!start || !end || (projectile && (world || bulletMask))) return 0;
-    segment.mod=projectile?5:0;
+    if (!start || !end || (projectileMod && (world || bulletMask ||
+        (projectileMod!=3 && projectileMod!=5)))) return 0;
+    segment.mod=projectileMod;
     if (world) {
         if (shot || launcher || (bulletMask!=1 && bulletMask!=2) || damage<=0)
             return 0;
@@ -468,7 +480,7 @@ int G_Cod1PlayerDamageTriggers(const GscEntityRef *player,const vec3_t start,con
 int G_Cod1VehicleRoundTriggers(const GscEntityRef*shot,const GscEntityRef*launcher,
                               const float*start,const float*end) {
     return shot&&shot->slot<ENTITYNUM_WORLD&&(!launcher||launcher->slot)&&
-        Cod1NativeDamageSegment(shot,launcher,start,end,0,0,NULL,1);
+        Cod1NativeDamageSegment(shot,launcher,start,end,0,0,NULL,5);
 }
 static int Cod1BlastBrushNotify(const cod1DamageSegment_t *s,const GscEntityRef *ref,int death){
     GscEventValue values[2]={0};
@@ -489,9 +501,9 @@ int G_Cod1MapBlastTriggerHit(const GscEntityRef *target,const GscEntityRef *laun
     if(!target||target->slot>=ENTITYNUM_WORLD||!G_Cod1EntitySameAllocation(target))return -1;
     if(!nativeDamageTriggers[target->slot].actor||!Cod1DamageTriggerSame(target))return 0;
     if((unsigned)splash>1||(!launcher&&!splash)||
-       (launcher&&(!launcher->slot||launcher->slot>=ENTITYNUM_WORLD||launcher->epoch!=target->epoch)))return -1;
+       (launcher&&(launcher->slot>=ENTITYNUM_WORLD||launcher->epoch!=target->epoch)))return -1;
     if(launcher)s.source=*launcher;
-    s.mod=launcher?(splash?6:5):24;
+    s.mod=launcher?(launcher->slot?5:3)+splash:24;
     s.damage=amount<1?1:amount;s.now=level.time;
     e=g_entities+target->slot;
     if(!Cod1NativeSegmentCurrent(&s))return -1;
@@ -510,12 +522,14 @@ int G_Cod1MapBlastTriggerHit(const GscEntityRef *target,const GscEntityRef *laun
 }
 
 int G_Cod1NativeGrenadeSegment(const GscEntityRef *shot,const vec3_t start,const vec3_t end) {
-    return Cod1NativeDamageSegment(shot,NULL,start,end,0,0,NULL,0);
+    int mode=G_Cod1MapPlayerTriggerMode();
+    return mode>=0&&Cod1NativeDamageSegment(shot,NULL,start,end,0,0,NULL,mode?3:0);
 }
 
 int G_Cod1NativeGrenadeImpactBrush(const GscEntityRef *shot,const GscEntityRef *launcher,
     const vec3_t published,const vec3_t contact) {
     /* 44170 names the launcher, and its segment can start at the adjusted
      * post-link position and go back to the unadjusted contact of the trace. */
-    return launcher && Cod1NativeDamageSegment(shot,launcher,published,contact,0,0,NULL,0);
+    int mode=G_Cod1MapPlayerTriggerMode();
+    return mode>=0&&launcher&&Cod1NativeDamageSegment(shot,launcher,published,contact,0,0,NULL,mode?3:0);
 }
