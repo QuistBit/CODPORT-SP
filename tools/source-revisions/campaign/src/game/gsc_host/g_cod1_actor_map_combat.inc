@@ -733,7 +733,10 @@ coverVisit:
  if(m->timer28>=202&&m->timer28<=211){
   int fire=0;
   stage=8;
-  if(!ActorMapSightFraction(a,&enemy,now,a->defaults.allocation.defaultsightlatency,&visible)||
+  /* The 2000 ms decision above can reuse an observation that has
+   * already expired for this action. 6A680 then requests sight of
+   * the same selected target with the shorter latency. */
+  if(!ActorMapCombatTarget(&c,a->defaults.allocation.defaultsightlatency,&enemy,&visible)||
      (enemy.kind==COD1_ACTOR_LEASE_ACTOR&&!ActorMapRefreshEnemyHead(&operation->frame,&enemy))||
      (visible>0&&!ActorMapReacquireFire(&operation->frame,&enemy,&fire,error,cap)))goto fail;
   if(g_debugMove.integer>1)G_Printf("[combat reacquire] owner=%u tick=%d sight=%.6f fire=%d path=%d\n",

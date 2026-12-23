@@ -334,6 +334,19 @@ int main(void){
    }
    ++total;
   }
+  /* A general threat decision and a search action can have different
+   * latency budgets on one tick. Only a genuinely expired row may trace. */
+  for(int age=0;age<=2050;age+=50)for(int m=0;m<4;m++){
+   cod1ActorLease_t first;
+   c=reset(team,j,250050-age);answer=values[m];out=-1;
+   assert(ActorMapCombatTarget(&c,2000,&first,&out));
+   assert(queries==(age>2000)&&out==(age>2000?answer:.5f));
+   out=-1;
+   assert(ActorMapCombatTarget(&c,250,&result,&out));
+   assert(ActorRefEqual(&first.entity,&result.entity)&&first.serial==result.serial);
+   assert(queries==(age>250)&&out==(age>250?answer:.5f));
+   assert(c.actor->observations.row[3].word[4]==3234);
+  }
   for(int i=1;i<=9;i++){
    c=reset(team,j,0);answer=0;out=-1;change=i;
    assert(ActorMapCombatTarget(&c,250,&result,&out)==(i==9));
