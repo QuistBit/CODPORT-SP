@@ -87,6 +87,13 @@ static void bad(void){
  assert(!C1VF14_Frame(NULL,0,&d,&q,0,0,0,&r,&ev));
  q=r;q.values190[5]=.5f;
  assert(!C1VF14_Frame(NULL,0,&d,&q,0,0,0,&r,&ev));
+ q.targetActive=1;q.targetEntity=2047;
+ C1V14Record active;
+ assert(C1VF14_Frame(NULL,0,&d,&q,0,0,0,&active,&ev)&&active.values190[5]==.5f);
+ q.targetEntity=8;
+ assert(C1VF14_Frame(NULL,0,&d,&q,0,0,0,&active,&ev)&&active.targetEntity==8);
+ q.values190[5]=NAN;
+ assert(!C1VF14_Frame(NULL,0,&d,&q,0,0,0,&active,&ev));
 }
 int main(void){
  int child[2]={2047,2047};float zero[3]={0};unsigned mx,reset,seen;

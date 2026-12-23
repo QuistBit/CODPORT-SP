@@ -29,18 +29,16 @@ static void C1VF14_Basis(const float angles[3],float f[3],float left[3],float up
  up[1]=(float)((double)t*sy-(double)sr*cy);
  up[2]=(float)((double)cr*cp);
 }
-static int C1VF14_Impact(const C1V14Definition*d,const C1V14Record*r,float speed,
- const float*point,float intensity,float fraction,float decel,C1V14Jolt*j){
- float v[3],f[3],left[3],up[3],x,y,length,inv;
+static int C1VF14_ProjectImpulse(const C1V14Definition*d,const C1V14Record*r,float speed,
+ const float*v,float intensity,float fraction,float decel,C1V14Jolt*j){
+ float f[3],left[3],up[3],x,y,length,inv;
  unsigned i;
  if(!isfinite(intensity)||!isfinite(speed)||!isfinite(fraction)||fraction<0||fraction>1||
     !isfinite(decel)||decel<0||!isfinite(d->maxBodyPitch)||!isfinite(d->maxBodyRoll))return 0;
  for(i=0;i<3;i++){
-  if(!isfinite(r->origin[i])||!isfinite(point[i])||!isfinite(r->angles[i])||
+  if(!isfinite(v[i])||!isfinite(r->angles[i])||
      fabs((float)((double)r->angles[i]*0.01745329238474369f))>=9223372036854775808.0)return 0;
-  v[i]=(float)((double)r->origin[i]-point[i]);
  }
- if(!isfinite(C1VG14_Normalize(v)))return 0;
  if(intensity<0)intensity=0;
  if(intensity>1)intensity=1;
  C1VF14_Basis(r->angles,f,left,up);
@@ -58,6 +56,15 @@ static int C1VF14_Impact(const C1V14Definition*d,const C1V14Record*r,float speed
  j->speed=(float)((double)fraction*speed);
  j->decel=(float)((double)decel*17.600000381469727f);
  return isfinite(j->pitch)&&isfinite(j->roll)&&isfinite(j->speed)&&isfinite(j->decel);
+}
+static int C1VF14_Impact(const C1V14Definition*d,const C1V14Record*r,float speed,
+ const float*point,float intensity,float fraction,float decel,C1V14Jolt*j){
+ float v[3];unsigned i;
+ for(i=0;i<3;i++){
+  if(!isfinite(r->origin[i])||!isfinite(point[i]))return 0;
+  v[i]=(float)((double)r->origin[i]-point[i]);
+ }
+ return isfinite(C1VG14_Normalize(v))&&C1VF14_ProjectImpulse(d,r,speed,v,intensity,fraction,decel,j);
 }
 static int C1VF14_Jolt(const C1V14Definition*d,const C1V14Record*r,float speed,
  const float*point,float intensity,float fraction,float decel,C1V14Jolt*out){
@@ -125,7 +132,10 @@ static int C1VF14_Frame(const C1V14PathNode*nodes,unsigned count,const C1V14Defi
  if((d->type>=2&&(d->steerWheels||d->textureScroll))||
     r.targetActive<0||r.targetActive>1||r.targetEntity<0||r.targetEntity>2047||
     (!r.targetActive&&r.targetEntity!=2047)||r.turretTurning<0||r.turretTurning>2)return 0;
- for(i=0;i<6;i++)if(!isfinite(r.values190[i]))return 0;
+ /* Only an active target can carry an entity offset. Retirement can
+  * leave the active flag and offset even after the slot became NONE. */
+ for(i=0;i<6;i++)if(!isfinite(r.values190[i])||
+    (!r.targetActive&&i>=3&&r.values190[i]!=0))return 0;
  if(!C1VF14_JoltValid(&r.jolt))return 0;
  if(r.turretSight< -1||!isfinite(r.barrelLength)||r.barrelLength<0)return 0;
  for(i=0;i<C1VT14_COUNT;i++)if(r.tags[i]< -1||r.tags[i]>=127)return 0;
