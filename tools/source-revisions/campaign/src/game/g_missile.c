@@ -637,12 +637,16 @@ static void GrenadeRetrace(gentity_t *ent,const vec3_t start,const vec3_t end,tr
                  ref.slot,ref.generation,tr->entityNum,tr->fraction,contents);
 }
 #endif
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+static int VehicleProjectileFrame(gentity_t *entity);
+#endif
 void G_RunMissile( gentity_t *ent ) {
 	vec3_t origin, dir;         // 'dir' is 'deltaMove'
 	trace_t tr;
 	int impactDamage;
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
     GscEntityRef native;
+    if (VehicleProjectileFrame(ent)) return;
     if (G_Cod1NativeGrenadeFrameRef(ent,&native)) {
         const cod1NativeGrenadeTurn_t *turn=G_Cod1NativeGrenadeEnter(&native);
         const GscEntityRef *source=G_Cod1NativeGrenadeTurnCurrent(turn);
@@ -975,6 +979,7 @@ static qboolean G_Cod1RngGrenadeLease(const GscEntityRef *ref,uint64_t epoch) {
 #include "g_cod1_native_grenade_terminal.inc"
 #include "g_cod1_native_grenade_step.inc"
 #include "g_cod1_vehicle_projectile.inc"
+#include "g_cod1_vehicle_flight.inc"
 #endif
 
 gentity_t *fire_grenade( gentity_t *self, vec3_t start, vec3_t dir, int grenadeWPID ) {

@@ -102,18 +102,58 @@ static int NativeGrenadeTerminalLink(const cod1GrenadeTerminal_t *terminal,
     return NativeGrenadeTerminalCurrent(terminal,ET_GENERAL);
 }
 
-static int NativeGrenadeExpire(cod1GrenadeTerminal_t *terminal) {
+/* 248xx: expiry is probed from the final position after the missile
+ * becomes its own short-lived event. Only grenades own AI observations. */
+static int NativeProjectileExpireEvent(const cod1GrenadeTerminal_t *terminal,const vec3_t previous,
+    int (*current)(void *),void *user) {
     gentity_t *missile=g_entities+terminal->ref.slot;
-    C1GrenadeForecastOwner *record=NativeGrenadeForecastOwner(&terminal->ref);
+    const float *point=terminal->origin;
     cod1SpatialTraceQuery_t down={0};
     cod1LocationPointRequest_t medium={COD1_LOCATION_POINT_VERSION,sizeof(medium),{0,0,0},-1,CONTENTS_WATER};
-    vec3_t point,previous,normal;
+    vec3_t normal;
     cod1GrenadeTerminalEvent_t event={0};
     trace_t floor={0};
     uint32_t water=0;
 
     event.effect=missile->cod1ExplosionType;
-    if (!record || event.effect<0 || event.effect>3 || !NativeGrenadeTrajectoryPosition(&missile->s.pos,terminal->now,point))
+    if (!current(user) || !NativeGrenadeTerminalCurrent(terminal,ET_GENERAL) ||
+        event.effect<0 || event.effect>3) return 0;
+    down.version=COD1_SPATIAL_VERSION;
+    down.bytes=sizeof(down);
+    VectorCopy(point,down.start);
+    VectorCopy(point,down.end);
+    down.end[2]-=16.0f;
+    down.passEntity[0]=(int)terminal->ref.slot;
+    down.passEntity[1]=ENTITYNUM_NONE;
+    down.contentsMask=0x11;
+    if (trap_Cod1SpatialBoxTrace(&down,&floor)!=COD1_SPATIAL_OK ||
+        !current(user) || !NativeGrenadeTerminalCurrent(terminal,ET_GENERAL) || !NativeGrenadeVector(floor.plane.normal) ||
+        !(floor.fraction>=0 && floor.fraction<=1))
+        return 0;
+
+    VectorCopy(floor.plane.normal,normal);
+    event.normal=DirToByte(normal);
+    event.direction=event.effect==2 ? NativeGrenadeTerminalDirection(previous,point,&floor) : 0;
+    event.surface=floor.fraction<1;
+    G_AddEvent(missile,EV_COD1_GRENADE_TERMINAL,event.normal);
+    VectorCopy(point,medium.point);
+    if (trap_Cod1LocationPoint(&medium,&water)!=COD1_SPATIAL_OK || (water!=0 && water!=CONTENTS_WATER) ||
+        !current(user) || !NativeGrenadeTerminalCurrent(terminal,ET_GENERAL))
+        return 0;
+    event.material=water ? 20 : NativeGrenadeTerminalMaterial(&floor);
+    return CGT_PackTerminal(&missile->s,&event);
+}
+
+static int NativeGrenadeExpiryCurrent(void *user) {
+    return NativeGrenadeTerminalCurrent(user,ET_GENERAL);
+}
+
+static int NativeGrenadeExpire(cod1GrenadeTerminal_t *terminal) {
+    gentity_t *missile=g_entities+terminal->ref.slot;
+    C1GrenadeForecastOwner *record=NativeGrenadeForecastOwner(&terminal->ref);
+    vec3_t point,previous;
+
+    if (!record || missile->cod1ExplosionType<0 || missile->cod1ExplosionType>3 || !NativeGrenadeTrajectoryPosition(&missile->s.pos,terminal->now,point))
         return 0;
     VectorCopy(terminal->origin,previous);
     VectorCopy(point,terminal->origin);
@@ -126,30 +166,8 @@ static int NativeGrenadeExpire(cod1GrenadeTerminal_t *terminal) {
     if (missile->classname && !strcmp(missile->classname,"flamebarrel"))
         return NativeGrenadeTerminalLink(terminal,NULL,qtrue,qfalse);
 
-    down.version=COD1_SPATIAL_VERSION;
-    down.bytes=sizeof(down);
-    VectorCopy(point,down.start);
-    VectorCopy(point,down.end);
-    down.end[2]-=16.0f;
-    down.passEntity[0]=(int)terminal->ref.slot;
-    down.passEntity[1]=ENTITYNUM_NONE;
-    down.contentsMask=0x11;
-    if (trap_Cod1SpatialBoxTrace(&down,&floor)!=COD1_SPATIAL_OK ||
-        !NativeGrenadeTerminalCurrent(terminal,ET_GENERAL) || !NativeGrenadeVector(floor.plane.normal) ||
-        !(floor.fraction>=0 && floor.fraction<=1))
-        return 0;
-
-    VectorCopy(floor.plane.normal,normal);
-    event.normal=DirToByte(normal);
-    event.direction=event.effect==2 ? NativeGrenadeTerminalDirection(previous,point,&floor) : 0;
-    event.surface=floor.fraction<1;
-    G_AddEvent(missile,EV_COD1_GRENADE_TERMINAL,event.normal);
-    VectorCopy(point,medium.point);
-    if (trap_Cod1LocationPoint(&medium,&water)!=COD1_SPATIAL_OK || (water!=0 && water!=CONTENTS_WATER) ||
-        !NativeGrenadeTerminalCurrent(terminal,ET_GENERAL))
-        return 0;
-    event.material=water ? 20 : NativeGrenadeTerminalMaterial(&floor);
-    return CGT_PackTerminal(&missile->s,&event) && NativeGrenadeTerminalLink(terminal,NULL,qtrue,qtrue);
+    return NativeProjectileExpireEvent(terminal,previous,NativeGrenadeExpiryCurrent,terminal) &&
+           NativeGrenadeTerminalLink(terminal,NULL,qtrue,qtrue);
 }
 
 static int NativeGrenadeFuse(const GscEntityRef *ref) {

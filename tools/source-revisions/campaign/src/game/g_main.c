@@ -2812,15 +2812,19 @@ struct cod1NativeGrenadeTurn {
 };
 static cod1NativeGrenadeTurn_t *cod1NativeGrenadeTurn;
 
-const GscEntityRef *G_Cod1NativeGrenadeTurnCurrent(const cod1NativeGrenadeTurn_t *turn) {
-    if (!turn || turn!=cod1NativeGrenadeTurn || !turn->entered ||
+const GscEntityRef *G_Cod1MissileTurnCurrent(const cod1NativeGrenadeTurn_t *turn,int type) {
+    if ((type!=ET_MISSILE && type!=ET_GENERAL) || !turn || turn!=cod1NativeGrenadeTurn || !turn->entered ||
         g_frameSliceStage!=G_FRAME_ENTITIES || g_frameSliceTime!=turn->now ||
         level.time!=turn->now || level.previousTime!=turn->previousTime ||
         level.framenum!=turn->frame || g_frameSliceEntity!=(int)turn->source.slot ||
         level.spawning || level.restarted || !G_Cod1EntitySameAllocation(&turn->source) ||
-        turn->entity->s.eType!=ET_MISSILE)
+        turn->entity->s.eType!=type)
         return NULL;
     return &turn->source;
+}
+
+const GscEntityRef *G_Cod1NativeGrenadeTurnCurrent(const cod1NativeGrenadeTurn_t *turn) {
+    return G_Cod1MissileTurnCurrent(turn,ET_MISSILE);
 }
 
 const cod1NativeGrenadeTurn_t *G_Cod1NativeGrenadeEnter(const GscEntityRef *ref) {

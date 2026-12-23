@@ -80,20 +80,17 @@ unavailable:
     return COD1_NATIVE_GRENADE_RAY_UNAVAILABLE;
 }
 
-int G_Cod1NativeGrenadePublishWater(void *context,const cod1NativeGrenadeWater_t *contact) {
-    const C1GrenadeForecastOwner *record;
+static int NativeProjectilePublishWater(const cod1NativeGrenadeWater_t *contact) {
     cod1MaterialImpact_t impact, published;
     GscEntityRef owner,event;
     gentity_t *entity;
     vec3_t origin;
     const int now=level.time;
 
-    (void)context;
     if (!contact || contact->material!=20)
         return 0;
     owner=contact->missile;
-    record=NativeGrenadeForecastOwner(&owner);
-    if (!record || !record->moving || !G_Cod1EntitySameAllocation(&owner) ||
+    if (owner.slot>=ENTITYNUM_WORLD || !G_Cod1EntitySameAllocation(&owner) ||
         g_entities[owner.slot].s.eType!=ET_MISSILE ||
         !VectorCompare(contact->origin,g_entities[owner.slot].r.currentOrigin) ||
         (level.num_entities>=ENTITYNUM_MAX_NORMAL && !G_EntitiesFree()))
@@ -132,6 +129,14 @@ stale:
     if (G_Cod1EntitySameAllocation(&event))
         G_FreeEntity(entity);
     return 0;
+}
+
+int G_Cod1NativeGrenadePublishWater(void *context,const cod1NativeGrenadeWater_t *contact) {
+    const C1GrenadeForecastOwner *record;
+    (void)context;
+    if (!contact || contact->material!=20 || contact->missile.slot>=ENTITYNUM_WORLD) return 0;
+    record=NativeGrenadeForecastOwner(&contact->missile);
+    return record && record->moving && NativeProjectilePublishWater(contact);
 }
 
 static int NativeGrenadeMove(const GscEntityRef *ref,

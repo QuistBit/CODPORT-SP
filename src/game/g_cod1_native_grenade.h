@@ -90,6 +90,8 @@ int G_Cod1NativeGrenadeFuse(const GscEntityRef *ref);
 typedef struct cod1NativeGrenadeTurn cod1NativeGrenadeTurn_t;
 int G_Cod1NativeGrenadeFrameRef(const gentity_t *entity,GscEntityRef *out);
 const cod1NativeGrenadeTurn_t *G_Cod1NativeGrenadeEnter(const GscEntityRef *ref);
+/* The same physical turn owns the event body after ET_MISSILE -> ET_GENERAL. */
+const GscEntityRef *G_Cod1MissileTurnCurrent(const cod1NativeGrenadeTurn_t *turn,int type);
 const GscEntityRef *G_Cod1NativeGrenadeTurnCurrent(const cod1NativeGrenadeTurn_t *turn);
 int G_Cod1NativeGrenadeFlightStep(const cod1NativeGrenadeTurn_t *turn);
 
