@@ -10,14 +10,17 @@ int G_Cod1ActorShotActive(void){
 }
 static cod1ActorRecord_t *ActorShotOwner(const cod1ActorLease_t*source,
     const cod1ActorLease_t*victim,const cod1LocationPart_t*hit,uint64_t runtime,int now,
-    const GscCombatEventTicket*blast){
+    const GscCombatEventTicket*blast,const GscEntityRef*vehicle){
     cod1SpatialActorKey_t key;
     cod1ActorRecord_t*a;
     C1GARecord*g;
     if(now!=level.time||!runtime||!G_Cod1ActorShotActive()||
-       !victim||(source?!ActorLeaseValid(source):!DamageSourceWorldCurrent(victim->entity.epoch))||
+       !victim||(source?!ActorLeaseValid(source):vehicle?
+         (blast||!vehicle->slot||vehicle->slot>=ENTITYNUM_WORLD||vehicle->epoch!=victim->entity.epoch||
+          !G_Cod1EntitySameAllocation(vehicle)):!DamageSourceWorldCurrent(victim->entity.epoch))||
+       (source&&vehicle)||
        (blast?(source||hit||!ActorRefEqual(&blast->owner,&victim->entity)||
-         !G_Cod1GscBlastActorCurrent(blast,victim->serial,runtime,now)):(!source&&!hit))||
+         !G_Cod1GscBlastActorCurrent(blast,victim->serial,runtime,now)):(!source&&!hit&&!vehicle))||
        !ActorLeaseValid(victim)||victim->kind!=COD1_ACTOR_LEASE_ACTOR||
        !(a=ActorDamageRecord(victim->entity,victim->serial))||a!=cod1Actors+victim->actorIndex||
        (source&&(source->kind==COD1_ACTOR_LEASE_PLAYER?
@@ -59,7 +62,7 @@ static int ActorBulletStrikePlan(C1ActorBulletStrike*h){
        !ActorLeaseValid(v)||v->kind!=COD1_ACTOR_LEASE_ACTOR)return 0;
     h->now=level.time;
     h->runtime=cod1GenericActors[v->actorIndex].runtime;
-    a=ActorShotOwner(&h->source,v,&h->part,h->runtime,h->now,NULL);
+    a=ActorShotOwner(&h->source,v,&h->part,h->runtime,h->now,NULL,NULL);
     if(!a||!a->nativeDataInitialized||a->nativeData.entity.health!=g_entities[v->entity.slot].health)return 0;
     h->health=a->nativeData.entity.health;
     h->location=0;
@@ -70,7 +73,7 @@ static int ActorBulletStrikePlan(C1ActorBulletStrike*h){
     state=ActorStateQueueKernel(a);
     return SDBulletPlan(h->incident,h->direction,a->nativeData.entity.cell0010,h->part.hitGroup,
         cod1DamageTable.values,C1_DAMAGE_LOCATION_COUNT,h->health,a->allowDeathCC,&state,&h->plan,&h->location)&&
-        (!h->plan.take||ActorDamageProjection(a,h->runtime,h->plan.after<=0,&h->source,1,&projected)!=SD_INVALID);
+        (!h->plan.take||ActorDamageProjection(a,h->runtime,h->plan.after<=0,&h->source,NULL,1,&projected)!=SD_INVALID);
 }
 static int ActorBulletStrikeCurrent(const C1ActorBulletStrike*h){
     C1ActorBulletStrike current=*h;
@@ -89,7 +92,7 @@ static int ActorBulletStrikeCommit(const C1ActorBulletStrike*h){
     if(!h->plan.take)return 1;
     killed=SDDeath(h->plan.after,&hp);
     g_entities[v->entity.slot].health=a->nativeData.entity.health=hp;
-    if(!ActorDamageFinish(v->entity,v->serial,h->runtime,h->point,&h->plan,killed,&h->source,h->location,1))return 0;
+    if(!ActorDamageFinish(v->entity,v->serial,h->runtime,h->point,&h->plan,killed,&h->source,NULL,h->location,1))return 0;
     if(g_debugMove.integer>1)
         G_Printf("[map damage] tick=%d slot=%u source=%u group=%s amount=%d take=%d hp=%d killed=%d\n",
             h->now,v->entity.slot,h->source.entity.slot,cod1DamageNames[h->location],
@@ -109,28 +112,34 @@ typedef struct {
 static int ActorWorldImpactCurrent(void *opaque){
     const C1WorldImpact *b=opaque;
     return b->shot->current(b->shot->user)==1&&
-        ActorShotOwner(NULL,b->victim,b->hit,b->runtime,b->now,NULL)!=NULL;
+        ActorShotOwner(NULL,b->victim,b->hit,b->runtime,b->now,NULL,
+                        b->shot->request->vehicle.epoch?&b->shot->request->vehicle:NULL)!=NULL;
 }
+enum { C1_IMPACT_DIRECT, C1_IMPACT_SCRIPT_BLAST, C1_IMPACT_VEHICLE_ROUND };
 static int ActorImpactNotify(const cod1WorldShot_t *world,GscCombatEventTicket*ticket,
                              const cod1ActorLease_t *victim,const cod1LocationPart_t *hit,
-                             uint64_t runtime,int now,int amount,int scriptBlast){
+                             uint64_t runtime,int now,int amount,int mode){
     if(world){
         C1WorldImpact b={world,victim,hit,runtime,now};
         cod1WorldShot_t scoped=*world;
         scoped.user=&b;scoped.current=ActorWorldImpactCurrent;
         return C1WSPost(&scoped,amount?SH_DAMAGE:SH_DEATH,&victim->entity,amount);
     }
-    if(scriptBlast)return amount?G_Cod1GscTestCombatDamageEvent(ticket,amount):
+    if(mode==C1_IMPACT_VEHICLE_ROUND)return G_Cod1GscVehicleImpactEvent(ticket,amount,amount!=0);
+    if(mode==C1_IMPACT_SCRIPT_BLAST)return amount?G_Cod1GscTestCombatDamageEvent(ticket,amount):
                                  G_Cod1GscTestCombatDeathEvent(ticket);
     return G_Cod1GscPlayerImpactEvent(ticket,amount,amount!=0);
 }
 /* 18800 uses the same location, armor and death restrictions for
  * direct impacts and area damage. Preserve the source all the way to
  * damage, death and the pending SET 6, even across a second hit. */
-static int ActorPhysicalImpact(const GscEntityRef*player,const cod1WorldShot_t*world,GscEntityRef ref,uint64_t serial,
-    const cod1LocationPart_t*hit,const float*point,const float*direction,int damage,int scriptBlast){
+static int ActorPhysicalImpact(const GscEntityRef*instigator,const cod1WorldShot_t*world,GscEntityRef ref,uint64_t serial,
+    const cod1LocationPart_t*hit,const float*point,const float*direction,int damage,int mode){
+    const int scriptBlast=mode==C1_IMPACT_SCRIPT_BLAST;
+    const GscEntityRef *vehicle=mode==C1_IMPACT_VEHICLE_ROUND?instigator:NULL;
+    const GscEntityRef *player=vehicle?NULL:instigator;
     cod1ActorLease_t source,victim;
-    const cod1ActorLease_t *attacker=(world||scriptBlast)?NULL:&source;
+    const cod1ActorLease_t *attacker=(world||mode)?NULL:&source;
     GscCombatEventTicket ticket={0};
     const GscCombatEventTicket *blast=scriptBlast?&ticket:NULL;
     C1ScriptDamage plan;
@@ -141,11 +150,19 @@ static int ActorPhysicalImpact(const GscEntityRef*player,const cod1WorldShot_t*w
     int now=level.time,stage=1,killed,hp;
     unsigned location,group=hit?hit->hitGroup:0; /* "none" for area damage */
     if(!direction||!point||(hit?damage<=0:!serial))return 0;
-    if(scriptBlast){
+    if(mode==C1_IMPACT_VEHICLE_ROUND){
+        if(!vehicle||world||hit||!serial||vehicle->epoch!=ref.epoch||!vehicle->slot||
+           vehicle->slot>=ENTITYNUM_WORLD||!G_Cod1EntitySameAllocation(vehicle))return 0;
+    }else if(scriptBlast){
         if(player||world||hit||!serial)return 0;
-    }else if(world){
+    }else if(mode!=C1_IMPACT_DIRECT)return 0;
+    else if(world){
         if(player||!hit||serial||!C1WSPost(world,SH_CHECK,NULL,0)||
            world->request->now_ms!=now||world->request->epoch!=ref.epoch)return 0;
+        if(world->request->vehicle.epoch){
+            if(!world->request->program)return 0;
+            vehicle=&world->request->vehicle;
+        }
     }else if(!player||player->slot||!SentientLeaseForEntity(player,&source))return 0;
     if(!ActorDamageCapture(ref,serial,&victim))goto fail;
     ent=g_entities+ref.slot;
@@ -153,17 +170,17 @@ static int ActorPhysicalImpact(const GscEntityRef*player,const cod1WorldShot_t*w
     stage=2;
     if(world&&world->request->runtime!=runtime)goto fail;
     if(scriptBlast)G_Cod1GscTestCombatCapture(ent,g_entities+ENTITYNUM_WORLD,&ticket);
-    a=ActorShotOwner(attacker,&victim,hit,runtime,now,blast);
+    a=ActorShotOwner(attacker,&victim,hit,runtime,now,blast,vehicle);
     if(!a)goto fail;
     if(!a->nativeData.entity.takedamage||g_reloading.integer||
        (a->nativeData.entity.nativeEntityFlags&UINT32_C(1)))return 1;
     stage=3;
     if(a->nativeData.entity.cell01bc!=1||a->nativeData.entity.cell01c0!=1)goto fail;
-    if(player){
-        G_Cod1GscTestCombatCapture(ent,g_entities,&ticket);
+    if(player||(!world&&vehicle)){
+        G_Cod1GscTestCombatCapture(ent,g_entities+instigator->slot,&ticket);
         if(!ticket.tracked||!ActorRefEqual(&ticket.owner,&ref)||
-           ticket.attacker.kind!=GSC_EVENT_ENTITY||!ActorRefEqual(&ticket.attacker.entity,player)||
-           !ActorShotOwner(attacker,&victim,hit,runtime,now,blast))goto fail;
+           ticket.attacker.kind!=GSC_EVENT_ENTITY||!ActorRefEqual(&ticket.attacker.entity,instigator)||
+           !ActorShotOwner(attacker,&victim,hit,runtime,now,blast,vehicle))goto fail;
     }else if(a->nativeData.entity.health!=ent->health)goto fail;
     state=ActorStateQueueKernel(a);hp=ent->health;
     stage=4;
@@ -173,28 +190,27 @@ static int ActorPhysicalImpact(const GscEntityRef*player,const cod1WorldShot_t*w
     }else if(!SDBulletPlan(damage,direction,a->nativeData.entity.cell0010,group,
         cod1DamageTable.values,C1_DAMAGE_LOCATION_COUNT,hp,a->allowDeathCC,&state,&plan,&location))goto fail;
     stage=5;
-    if(plan.take&&ActorDamageProjection(a,runtime,plan.after<=0,attacker,1,&projected)==SD_INVALID)goto fail;
+    if(plan.take&&ActorDamageProjection(a,runtime,plan.after<=0,attacker,vehicle,1,&projected)==SD_INVALID)goto fail;
     if(plan.prevented)a->deathPendingD0=1;
     if(!plan.take)return 1;
     /* Damage precedes death. A notification can change health, the target
      * stack or allocation. Do not retain an unvalidated pointer across it. */
     ent->health=a->nativeData.entity.health=plan.after;
     stage=6;
-    if(!ActorImpactNotify(world,&ticket,&victim,hit,runtime,now,plan.take,scriptBlast)||
-       !(a=ActorShotOwner(attacker,&victim,hit,runtime,now,blast)))goto fail;
+    if(!ActorImpactNotify(world,&ticket,&victim,hit,runtime,now,plan.take,mode)||
+       !(a=ActorShotOwner(attacker,&victim,hit,runtime,now,blast,vehicle)))goto fail;
     killed=SDDeath(ent->health,&hp);
     if(killed){
         ent->health=a->nativeData.entity.health=hp;
         stage=7;
-        if(!ActorImpactNotify(world,&ticket,&victim,hit,runtime,now,0,scriptBlast)||
-           !ActorShotOwner(attacker,&victim,hit,runtime,now,blast))goto fail;
+        if(!ActorImpactNotify(world,&ticket,&victim,hit,runtime,now,0,mode)||
+           !ActorShotOwner(attacker,&victim,hit,runtime,now,blast,vehicle))goto fail;
     }
     stage=8;
-    if(!ActorDamageFinish(ref,victim.serial,runtime,point,&plan,killed,attacker,location,1))goto fail;
+    if(!ActorDamageFinish(ref,victim.serial,runtime,point,&plan,killed,attacker,vehicle,location,1))goto fail;
     if(g_debugMove.integer>1)
         G_Printf("[map damage] tick=%d slot=%u source=%u group=%s amount=%d take=%d hp=%d killed=%d\n",
-            now,ref.slot,player?player->slot:world&&world->request->vehicle.epoch?
-            world->request->vehicle.slot:ENTITYNUM_WORLD,cod1DamageNames[location],damage,plan.take,ent->health,killed);
+            now,ref.slot,player?player->slot:vehicle?vehicle->slot:ENTITYNUM_WORLD,cod1DamageNames[location],damage,plan.take,ent->health,killed);
     return 1;
 fail:
     G_Printf("[map damage] refused tick=%d slot=%d stage=%d group=%u amount=%d\n",
@@ -233,6 +249,15 @@ int G_Cod1ActorBlastDamage(const GscEntityRef*player,const cod1ActorBlastTarget_
                           const float*point,const float*direction,int damage){
     if(!target||!target->serial||!G_Cod1EntitySameAllocation(&target->entity))return 0;
     return ActorPhysicalImpact(player,NULL,target->entity,target->serial,NULL,point,direction,damage,0);
+}
+
+/* 241C1 passes location zero even on a surface hit. Both projectile
+ * paths use the registry serial, body health and normal death queue. */
+int G_Cod1ActorVehicleImpact(const GscEntityRef*owner,const cod1ActorBlastTarget_t*target,
+                             const float*point,const float*direction,int damage){
+    if(!target||!target->serial||!target->damageable||!G_Cod1EntitySameAllocation(&target->entity))return 0;
+    return ActorPhysicalImpact(owner,NULL,target->entity,target->serial,NULL,point,direction,damage,
+                               C1_IMPACT_VEHICLE_ROUND);
 }
 
 int G_Cod1ActorScriptBlastDamage(const cod1ActorBlastTarget_t*target,

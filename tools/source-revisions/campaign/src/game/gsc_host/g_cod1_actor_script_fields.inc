@@ -128,7 +128,9 @@ static int ActorDamageFieldOwner(const GscEntityRef *ref,const char *name,cod1Ac
        Q_stricmp(name,"damagedir")&&Q_stricmp(name,"damageyaw"))return 0;
     if(!ref||!G_Cod1DamageTableCurrent(ref->epoch)||!(a=ActorDamageCapture(*ref,0,lease))||
        (a->damageWorldEpoch!=ref->epoch&&!(a->alive&&a->damageReportedEpoch==ref->epoch)&&
-        (!a->damageAttacker.serial||a->damageAttacker.owner.epoch!=ref->epoch))||
+        (a->damageAttacker.owner.epoch!=ref->epoch||(!a->damageAttacker.serial&&
+           (!a->damageAttacker.owner.slot||a->damageAttacker.owner.slot>=ENTITYNUM_WORLD||
+            !a->damageAttacker.owner.generation))))||
        a->damageStateUnavailable||!a->damageLocation230||
        a->damageLocation230>C1_DAMAGE_LOCATION_COUNT)return 0;
     if(a->alive)return ActorPoseLease(ref,lease);

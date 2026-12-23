@@ -50,10 +50,11 @@ static struct {uint64_t epoch;}cod1LocoResources={9};
 static struct {int integer;}g_reloading,g_debugMove;
 static struct {float values[19];}cod1DamageTable={{1,.25f,4}};
 static int fault,events,finishes;
+static GscEntityRef vehicle={9,11,13};
 static unsigned lastGroup;
 #define G_Printf(...) ((void)0)
 static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){return !memcmp(a,b,sizeof(*a));}
-static int G_Cod1EntitySameAllocation(const GscEntityRef*r){return ActorRefEqual(r,&victim.entity)||ActorRefEqual(r,&source.entity);}
+static int G_Cod1EntitySameAllocation(const GscEntityRef*r){return ActorRefEqual(r,&victim.entity)||ActorRefEqual(r,&source.entity)||(ActorRefEqual(r,&vehicle)&&fault!=36);}
 static int G_Cod1EntityCapture(const gentity_t*e,GscEntityRef*q){*q=victim.entity;return e==g_entities+4;}
 static int ActorMapAvailable(void){return 1;}
 static int ActorLeaseValid(const cod1ActorLease_t*l){
@@ -92,7 +93,7 @@ static int ActorMapDeathPoseLease(const GscEntityRef*r,cod1ActorLease_t*l){
 /* impact scope */
 static cod1ActorCriticalState_t ActorStateQueueKernel(cod1ActorRecord_t*a){return a->critical;}
 static int ActorDamageProjection(cod1ActorRecord_t*a,uint64_t runtime,int killed,
- const cod1ActorLease_t*p,int physical,cod1ActorCriticalState_t*out){
+ const cod1ActorLease_t*p,const GscEntityRef*launcher,int physical,cod1ActorCriticalState_t*out){
  int active=a->turretMount.currentStack[0];cod1ActorLease_t l;
  if(active!=6&&!ActorDamageImpactLease(&a->owner,&l,killed&&physical))return SD_INVALID;
  return SDQueuePlan(&a->critical,killed,active,0,out);
@@ -101,6 +102,7 @@ static void G_Cod1GscTestCombatCapture(gentity_t*e,gentity_t*p,GscCombatEventTic
  assert(e==g_entities+4);
  t->tracked=1;t->owner=victim.entity;
  if(p==g_entities+ENTITYNUM_WORLD){t->world=1;return;}
+ if(p==g_entities+vehicle.slot){t->attacker.kind=GSC_EVENT_ENTITY;t->attacker.entity=vehicle;return;}
  assert(p==g_entities);
  t->attacker.kind=GSC_EVENT_ENTITY;t->attacker.entity=source.entity;
 }
@@ -119,6 +121,12 @@ static int G_Cod1GscTestCombatDeathEvent(const GscCombatEventTicket*t){
  assert(t->world&&events<8&&events>=1&&blastLog[events-1]>0);
  blastLog[events++]=0;return fault!=34;
 }
+static int G_Cod1GscVehicleImpactEvent(GscCombatEventTicket*t,int take,int damage){
+ assert(t->tracked&&!t->world&&ActorRefEqual(&t->attacker.entity,&vehicle));
+ assert(damage==(take>0)&&events<8);blastLog[events++]=take;
+ if(fault==35)fault=36;
+ return fault!=37;
+}
 static int G_Cod1GscPlayerImpactEvent(GscCombatEventTicket*t,int take,int damage){
  assert(damage==(take>0));assert(damage==!(events&1));++events;
  if(fault==4&&damage)cod1GenericActors->runtime++;
@@ -126,12 +134,12 @@ static int G_Cod1GscPlayerImpactEvent(GscCombatEventTicket*t,int take,int damage
 }
 /* damage attacker */
 static int ActorDamageFinish(GscEntityRef r,uint64_t serial,uint64_t runtime,const float*point,
- const C1ScriptDamage*plan,int killed,const cod1ActorLease_t*p,unsigned group,int physical){
+ const C1ScriptDamage*plan,int killed,const cod1ActorLease_t*p,const GscEntityRef*launcher,unsigned group,int physical){
  cod1ActorRecord_t*a=cod1Actors;cod1ActorCriticalState_t after;
  assert(point&&physical&&runtime==66&&serial==10&&ActorRefEqual(&r,&victim.entity));
- int result=ActorDamageProjection(a,runtime,killed,p,physical,&after);
+ int result=ActorDamageProjection(a,runtime,killed,p,launcher,physical,&after);
  assert(result!=SD_INVALID);if(result==SD_PENDING)a->critical=after;
- ActorDamageAttacker(a,p);if(killed)a->alive=0;
+ ActorDamageAttacker(a,p,launcher);if(killed)a->alive=0;
  a->damageTaken21c=plan->take;a->damageLocation230=1+group;lastGroup=group;finishes++;
  return 1;
 }
@@ -293,6 +301,34 @@ static void world(void){
  assert(!ActorPhysicalImpact(&source.entity,NULL,victim.entity,10,NULL,h.trace.endpos,dir,105,1));
  assert(!ActorPhysicalImpact(NULL,NULL,victim.entity,0,&h.part,h.trace.endpos,dir,105,1));
  assert(!worldDamage&&!worldDeath&&!events&&!finishes);
+ q.vehicle=vehicle;q.program=17;
+ for(int k=0;k<2;k++)for(int hp=1;hp<=210;hp+=2){
+  reset();worldDamage=worldDeath=0;fault=5;
+  a->nativeData.entity.health=g_entities[4].health=hp;
+  int amount=k?105:420;
+  if(k){
+   cod1ActorBlastTarget_t area={victim.entity,10,1};
+   assert(G_Cod1ActorVehicleImpact(&vehicle,&area,h.trace.endpos,dir,105));
+   assert(!worldDamage&&!worldDeath&&events==1+(hp<=amount)&&blastLog[0]==105);
+   if(events==2)assert(!blastLog[1]);
+  }else{
+   h.part.hitGroup=2;
+   assert(ActorDirectHit(NULL,&w,&h,dir,105)&&!events&&worldDamage==1&&worldDeath==(hp<=amount));
+  }
+  assert(finishes==1&&!a->damageWorldEpoch&&!a->damageAttacker.serial);
+  assert(ActorRefEqual(&a->damageAttacker.owner,&vehicle)&&g_entities[4].health==hp-amount);
+  assert(lastGroup==(k?0:2)&&ActorDeathLifetime(a)==(hp<=amount));
+ }
+ for(int code=35;code<=37;code++){
+  cod1ActorBlastTarget_t area={victim.entity,10,1};
+  reset();fault=code;
+  assert(!G_Cod1ActorVehicleImpact(&vehicle,&area,h.trace.endpos,dir,105)&&!finishes&&events==(code!=36));
+ }
+ reset();worldDamage=worldDeath=0;q.program=0;
+ assert(!ActorDirectHit(NULL,&w,&h,dir,105)&&!worldDamage&&!finishes);
+ q.program=17;q.vehicle.generation++;
+ assert(!ActorDirectHit(NULL,&w,&h,dir,105)&&!worldDamage&&!finishes);
+ puts("PASS 210 vehicle hits independent of WORLD, lethal and surviving, 5 stale or failed dispatches");
  puts("PASS 240 WORLD hits with location and armor, pending death, callbacks and 11 refusals");
 }
 int main(void){

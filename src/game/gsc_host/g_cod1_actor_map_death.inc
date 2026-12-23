@@ -87,6 +87,11 @@ static int ActorImpactAudience(const cod1ActorLease_t*l,int now,int pain,C1Impac
      plan->target.serial!=a->damageAttacker.serial||
      !ActorObservationCurrentPose(&plan->target.entity,target))return 0;
   j=plan->target.sentientIndex;
+ }else if(a->damageAttacker.owner.epoch){
+  /* A vehicle hit names an entity but offers no Sentient to the squad. */
+  if(a->damageAttacker.owner.epoch!=l->entity.epoch||a->damageWorldEpoch||
+     !a->damageAttacker.owner.slot||a->damageAttacker.owner.slot>=ENTITYNUM_WORLD||
+     !a->damageAttacker.owner.generation)return 0;
  }else if(a->damageWorldEpoch!=l->entity.epoch)return 0;
  if(!pain&&s->enemy.epoch){
   cod1ActorLease_t prior;
@@ -138,7 +143,7 @@ static int ActorPainRelay(const cod1ActorLease_t*l,int now){
  C1ImpactNotice plan={0};
  if(!l||!ActorLeaseValid(l)||l->actorIndex>=COD1_ACTOR_CAPACITY||now!=level.time)return 0;
  a=cod1Actors+l->actorIndex;
- if(!a->damageAttacker.serial&&!a->damageWorldEpoch)return 1;
+ if(!a->damageAttacker.serial&&!a->damageAttacker.owner.epoch&&!a->damageWorldEpoch)return 1;
  if(!ActorImpactAudience(l,now,1,&plan))return 0;
  ActorImpactRelay(&plan);
  memset(&a->damageAttacker,0,sizeof(a->damageAttacker));

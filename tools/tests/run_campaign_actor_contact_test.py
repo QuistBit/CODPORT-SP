@@ -14,6 +14,7 @@ CHECK = r"""
 #define COD1_GSC_TEST_WIP 1
 #include "g_local.h"
 #include "gsc_fixture.h"
+#include "g_cod1_gsc_combat.h"
 
 level_locals_t level;
 gentity_t g_entities[MAX_GENTITIES];
@@ -74,6 +75,8 @@ static cod1SpatialActorKey_t ActorSpatialKey(const cod1ActorLease_t*l){return ke
 @PLAYER@
 @PLANE@
 @FOE@
+static int G_Cod1GscBlastActorCurrent(const GscCombatEventTicket*t,uint64_t serial,uint64_t r,int now){return 0;}
+static int G_Cod1EntitySameAllocation(const GscEntityRef*r){return r&&r->slot==51&&r->generation==9;}
 @SHOT@
 int main(void){
  int n,health;
@@ -105,7 +108,7 @@ int main(void){
  hit.actor=key;hit.topology=a->dobj.summary.topologySerial=7;
  a->dobj.summary.modelCount=2;a->dobj.summary.boneCount=97;
  hit.model=1;hit.bone=91;a->dobj.present=1;a->spatial.linked=1;
-#define SHOT() ActorShotOwner(&player,&actor,&hit,4,600)
+#define SHOT() ActorShotOwner(&player,&actor,&hit,4,600,NULL,NULL)
  for(n=1;n<=11;n++)for(health=-999;health<=1;health+=5){
   a->turretMount.currentStack[0]=n;
   a->nativeData.entity.health=g_entities[81].health=health;
@@ -118,8 +121,8 @@ int main(void){
   assert(!!SHOT()==(health==0));
  }
  a->nativeData.entity.health=g_entities[81].health=-75;
- assert(ActorShotOwner(NULL,&actor,&hit,4,600)==a&&!ActorShotOwner(NULL,&actor,NULL,4,600));
- fault=21;assert(!ActorShotOwner(NULL,&actor,&hit,4,600));fault=0;
+ assert(ActorShotOwner(NULL,&actor,&hit,4,600,NULL,NULL)==a&&!ActorShotOwner(NULL,&actor,NULL,4,600,NULL,NULL));
+ fault=21;assert(!ActorShotOwner(NULL,&actor,&hit,4,600,NULL,NULL));fault=0;
  assert(SHOT()==a);g_entities[81].health++;assert(!SHOT());g_entities[81].health--;
  for(fault=6;fault<=12;fault++)assert(!SHOT());
  fault=0;hit.actor.lease++;assert(!SHOT());hit.actor=key;
@@ -133,7 +136,7 @@ int main(void){
  pendingReads=deathReads=0;pending=1;
  a->turretMount.currentStack[0]=2;
  assert(SHOT()==a&&pendingReads==1&&!deathReads);
- assert(ActorShotOwner(&player,&actor,NULL,4,600)==a&&pendingReads==2&&!deathReads);
+ assert(ActorShotOwner(&player,&actor,NULL,4,600,NULL,NULL)==a&&pendingReads==2&&!deathReads);
  for(fault=13;fault<=15;fault++)assert(!SHOT()&&!deathReads);
  pending=0;fault=0;assert(!SHOT()&&!deathReads);
  pending=1;pendingReads=0;
@@ -145,13 +148,13 @@ int main(void){
  cod1Actors[1].alive=cod1Actors[1].nativeDataInitialized=1;
  for(unsigned from=0;from<=4;from++)for(unsigned to=0;to<=4;to++){
   cod1Sentients[0].defaults.team=to;cod1Sentients[35].defaults.team=from;
-  assert(!!ActorShotOwner(&shooter,&actor,&hit,4,600)==((from==1&&to==2)||(from==2&&to==1)));
-  assert(!ActorShotOwner(&shooter,&actor,NULL,4,600));
+  assert(!!ActorShotOwner(&shooter,&actor,&hit,4,600,NULL,NULL)==((from==1&&to==2)||(from==2&&to==1)));
+  assert(!ActorShotOwner(&shooter,&actor,NULL,4,600,NULL,NULL));
  }
  cod1Sentients[0].defaults.team=1;cod1Sentients[35].defaults.team=2;
- cod1Actors[1].alive=0;assert(!ActorShotOwner(&shooter,&actor,&hit,4,600));
+ cod1Actors[1].alive=0;assert(!ActorShotOwner(&shooter,&actor,&hit,4,600,NULL,NULL));
  cod1Actors[1].alive=1;cod1Actors[1].nativeDataInitialized=0;
- assert(!ActorShotOwner(&shooter,&actor,&hit,4,600));
+ assert(!ActorShotOwner(&shooter,&actor,&hit,4,600,NULL,NULL));
  puts("PASS 25 team pairs and 27 invalid Actor sources or missing location hits");
  puts("PASS pending combat and selected death poses, reported hit and blast, stale serial and generation");
  puts("PASS 2048 plane slots and 2211 actor health/state pairs, stale poses and owner changes");

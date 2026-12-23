@@ -39,13 +39,16 @@ static int ActorDamagePenalizesCover(int active,int team,unsigned claimed,const 
         (!source||cod1Sentients[source->sentientIndex].defaults.team!=COD1_ACTOR_TEAM_AXIS);
 }
 static int ActorDamageProjection(cod1ActorRecord_t *a,uint64_t runtime,int killed,
-    const cod1ActorLease_t *source,int physical,cod1ActorCriticalState_t *after){
+    const cod1ActorLease_t *source,const GscEntityRef *vehicle,int physical,cod1ActorCriticalState_t *after){
     cod1ActorLease_t lease;
     const cod1ActorTurretMount_t *m=&a->turretMount;
     const cod1SentientRecord_t *s=cod1Sentients+a->sentientIndex;
     int i,seenNine=0,active=m->currentStack[m->currentTop];
     cod1ActorCriticalState_t before;
-    if(!runtime||(!source&&!DamageSourceWorldCurrent(a->owner.epoch))||
+    if(!runtime||(!source&&!vehicle&&!DamageSourceWorldCurrent(a->owner.epoch))||
+       (vehicle&&(source||!physical||vehicle->epoch!=a->owner.epoch||!vehicle->slot||
+         vehicle->slot>=ENTITYNUM_WORLD||!G_Cod1EntitySameAllocation(vehicle)||
+         cod1SentientByEntity[vehicle->slot]))||
        (source&&(source->kind==COD1_ACTOR_LEASE_PLAYER?
         (source->entity.slot||source->entity.epoch!=a->owner.epoch||
          source->sentientIndex>=C1PER14_SLOTS||!ActorLeaseValid(source)):
@@ -75,7 +78,7 @@ static int ActorDamageProjection(cod1ActorRecord_t *a,uint64_t runtime,int kille
             C1AC14Node n;
             if(level.time>INT_MAX-5000||!ActorClaimRead(&lease,level.time,&n))return SD_INVALID;
         }
-        if(!source&&cod1SentientByEntity[ENTITYNUM_WORLD])return SD_INVALID;
+        if(!source&&!vehicle&&cod1SentientByEntity[ENTITYNUM_WORLD])return SD_INVALID;
         if(source){
             const Cod1ObservationTarget*target=&a->observationTargets[source->sentientIndex];
             if(active==3&&m->mounted)return SD_INVALID;
@@ -90,17 +93,21 @@ static int ActorDamageProjection(cod1ActorRecord_t *a,uint64_t runtime,int kille
 }
 static int ActorDamageAdmitted(cod1ActorRecord_t *a,uint64_t runtime,const C1ScriptDamage *p){
     cod1ActorCriticalState_t projected;
-    return (p->hasDirection==0||p->hasDirection==1)&&ActorDamageProjection(a,runtime,p->after<=0,NULL,0,&projected)!=SD_INVALID;
+    return (p->hasDirection==0||p->hasDirection==1)&&ActorDamageProjection(a,runtime,p->after<=0,NULL,NULL,0,&projected)!=SD_INVALID;
 }
-static void ActorDamageAttacker(cod1ActorRecord_t*a,const cod1ActorLease_t*source){
+/* The +200 attacker may be an entity without a Sentient. Its allocation
+ * identifies the historical hit. Only a live Sentient serial may authorize
+ * a perception update. Do not retain or reacquire a vehicle pointer. */
+static void ActorDamageAttacker(cod1ActorRecord_t*a,const cod1ActorLease_t*source,const GscEntityRef*vehicle){
     a->damageReportedEpoch=0;
-    a->damageWorldEpoch=source?0:a->owner.epoch;
+    a->damageWorldEpoch=source||vehicle?0:a->owner.epoch;
     memset(&a->damageAttacker,0,sizeof(a->damageAttacker));
     if(source){a->damageAttacker.serial=source->serial;a->damageAttacker.owner=source->entity;}
+    else if(vehicle)a->damageAttacker.owner=*vehicle;
 }
 static int ActorDamageFinish(GscEntityRef ref,uint64_t serial,uint64_t runtime,
     const float *point,const C1ScriptDamage *p,int killed,
-    const cod1ActorLease_t *source,unsigned location,int physical){
+    const cod1ActorLease_t *source,const GscEntityRef *vehicle,unsigned location,int physical){
     cod1ActorRecord_t *a;
     cod1ActorCriticalState_t after;
     cod1ActorTurretMount_t *m;
@@ -110,11 +117,11 @@ static int ActorDamageFinish(GscEntityRef ref,uint64_t serial,uint64_t runtime,
        (g_entities[ref.slot].health<=0)!=killed)return 0;
     /* A notification can change both stacks. Never use the pre-hit plan
      * for the commit. The following phase has no external callbacks. */
-    result=ActorDamageProjection(a,runtime,killed,source,physical,&after);
+    result=ActorDamageProjection(a,runtime,killed,source,vehicle,physical,&after);
     if(result==SD_INVALID)return 0;
     m=&a->turretMount;
     if(killed){
-        ActorDamageAttacker(a,source); /* 18BEF precedes the state 6 test. */
+        ActorDamageAttacker(a,source,vehicle); /* 18BEF precedes the state 6 test. */
         if(m->currentStack[m->currentTop]==6)return 1;
     }else if(p->hasDirection){
         memcpy(a->damagePoint168,point,sizeof(a->damagePoint168));
@@ -138,7 +145,7 @@ static int ActorDamageFinish(GscEntityRef ref,uint64_t serial,uint64_t runtime,
             a->observationTargets[j].serial=source->serial;
             a->observations.row[j].word[0x14/4]=(uint32_t)level.time;
         }
-        ActorDamageAttacker(a,source);
+        ActorDamageAttacker(a,source,vehicle);
         if(result==SD_PENDING)ActorStateQueueCommit(a,&after);
         return 1;
     }
@@ -147,7 +154,7 @@ static int ActorDamageFinish(GscEntityRef ref,uint64_t serial,uint64_t runtime,
             cod1ActorLease_t victim;
             /* The shared field writer invalidated the previous source.
              * EXIT7 sees this hit at +200 before 4E9EA restores it. */
-            ActorDamageAttacker(a,source);
+            ActorDamageAttacker(a,source,vehicle);
             if(!ActorCriticalCapture(&a->owner,&victim)||cod1Actors+victim.actorIndex!=a||
                !ActorPainRelay(&victim,level.time))return 0;
         }
@@ -174,12 +181,12 @@ static int ActorDamageFinish(GscEntityRef ref,uint64_t serial,uint64_t runtime,
      * enter 6 immediately. Keep the actual base until the normal drain. */
     a->defaults.lifeWords[(0x2a4-0x26c)/4]=0;
     a->alive=0;
-    ActorDamageAttacker(a,source);
+    ActorDamageAttacker(a,source,vehicle);
     g_entities[ref.slot].targetname=NULL;
     ActorNativeStaticInvalidateSource(&ref);
     return 1;
 }
 int G_Cod1ActorDamageComplete(GscEntityRef ref,uint64_t serial,uint64_t runtime,
     const float *point,const C1ScriptDamage *p,int killed){
-    return ActorDamageFinish(ref,serial,runtime,point,p,killed,NULL,C1_DAMAGE_SCRIPT_LOCATION,0);
+    return ActorDamageFinish(ref,serial,runtime,point,p,killed,NULL,NULL,C1_DAMAGE_SCRIPT_LOCATION,0);
 }

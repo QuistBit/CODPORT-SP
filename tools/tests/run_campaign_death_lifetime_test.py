@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 HOST = ROOT / "tools/source-revisions/campaign/src/game/gsc_host"
 FIXTURE = r"""
 #include <assert.h>
+#define ENTITYNUM_WORLD 1022
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -159,6 +160,10 @@ int main(void){
   BAD(a->critical.top=1);BAD(a->critical.stack[0]=4);BAD(a->critical.command_count=2);
   if(i){BAD(a->damageAttacker.owner.epoch=4);BAD(a->damageWorldEpoch=5);}
   else BAD(a->damageWorldEpoch=4);
+  a->damageWorldEpoch=0;a->damageAttacker.serial=0;a->damageAttacker.owner=(GscEntityRef){5,173,9};
+  assert(ActorClockLease(&ref,&k)&&G_Cod1BspLinkedOwner(&l)&&!ActorGoalLease(&ref,&k));
+  assert(ActorRetainedFieldOwner(&ref,"weapon",&k));
+  a->damageAttacker.owner.generation=0;assert(!ActorClockLease(&ref,&k));*a=b;
   if(!j){BAD(a->critical.commands[0].state=7);BAD(a->critical.commands[0].operation=2);BAD(a->critical.command_count=0);}
   else BAD(a->critical.command_count=1);
   a->spatial.linked=0;assert(!G_Cod1BspLinkedOwner(&l));*a=b;

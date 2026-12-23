@@ -117,6 +117,20 @@ int G_Cod1GscTestCombatDeathEvent( const GscCombatEventTicket *ticket ) {
     return GscTestCombatEvent(ticket, "death", 0, 0,NULL);
 }
 
+/* The projectile's movement turn is outside a script statement.
+ * The registered launcher was checked at launch and again on this turn.
+ * Never substitute the driver, a new occupant of the slot or worldspawn. */
+int G_Cod1GscVehicleImpactEvent(const GscCombatEventTicket*ticket,int take,int damage){
+    int delivered=0;
+    if(!ticket||!ticket->tracked||ticket->sourceTracked!=1||ticket->attacker.kind!=GSC_EVENT_ENTITY||
+       !ticket->attacker.entity.slot||ticket->attacker.entity.slot>=ENTITYNUM_WORLD||
+       ticket->attackerAddress!=g_entities+ticket->attacker.entity.slot||
+       !GscTestCombatSourceCurrent(ticket)||!G_Cod1EntitySameAllocation(&ticket->attacker.entity)||
+       (damage!=0&&damage!=1)||(damage?take<=0:take!=0)||
+       gscTestBusy||gscTestStopRequested||gscTestCompleted)return 0;
+    return GscTestCombatEvent(ticket,damage?"damage":"death",take,damage,&delivered)&&delivered&&
+           GscTestCombatSourceCurrent(ticket);
+}
 /* A native player impact needs both VM delivery and the same victim after
  * notification. Older callers only ask whether their target still exists. */
 int G_Cod1GscPlayerImpactEvent(const GscCombatEventTicket*ticket,int take,int damage){

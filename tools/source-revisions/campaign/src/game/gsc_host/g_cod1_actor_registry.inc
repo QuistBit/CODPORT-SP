@@ -887,8 +887,11 @@ static int ActorDeathLifetime(const cod1ActorRecord_t*a){
     if(a->alive||!a->nativeDataInitialized||!a->dataInitialized||
        a->defaults.lifeWords[(0x2a4-0x26c)/4]||a->nativeData.entity.health>0||
        a->damageStateUnavailable||!a->damageLocation230||a->damageTaken21c<=0||
-       !a->owner.epoch||(!a->damageAttacker.serial?a->damageWorldEpoch!=a->owner.epoch:
-        a->damageWorldEpoch||a->damageAttacker.owner.epoch!=a->owner.epoch)||
+       !a->owner.epoch||(a->damageWorldEpoch?
+        a->damageWorldEpoch!=a->owner.epoch||a->damageAttacker.serial||a->damageAttacker.owner.epoch:
+        a->damageAttacker.owner.epoch!=a->owner.epoch||
+        (!a->damageAttacker.serial&&(!a->damageAttacker.owner.slot||
+          a->damageAttacker.owner.slot>=ENTITYNUM_WORLD||!a->damageAttacker.owner.generation)))||
        a->turretMount.currentTop||a->critical.top||a->critical.stack[0]!=6)return 0;
     if(base==6)return !a->critical.command_count;
     return base>=1&&base<=11&&a->critical.command_count==1&&

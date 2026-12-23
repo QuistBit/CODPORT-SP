@@ -7,6 +7,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = r"""
 #include <assert.h>
+#define ENTITYNUM_WORLD 1022
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
