@@ -1,6 +1,7 @@
 /* Ordinary motion follows the closed positive-time controller visit.
  * Keep the consumed XAnim interval and the capsule world tied to one owner. */
 #include "../bg_cod1_actor_path_step14.h"
+#include "../bg_cod1_actor_stop14.h"
 
 extern int G_Cod1GscMapActorGround(const C1MCRequest*,const C1MCPrepared*);
 extern int G_Cod1GscMapPathTouch(const C1MCRequest*,const C1MCPrepared*,
@@ -31,8 +32,8 @@ typedef struct {
  C1PathHeading history;
  unsigned flags,turn[3];
  float gravity,look[2];
- cod1ActorLease_t target;
- float enemy[3];
+ cod1ActorLease_t target,contact;
+ float enemy[3],neighbour[3];
  uint32_t offset130,overrideMode;
  C1AIRecord immediate;
  int count;
@@ -54,6 +55,19 @@ static int ActorMapPlayerPlane(unsigned hit,const C1ContactOwner*owner){
 static int ActorMapEnemyPlane(const cod1ActorRecord_t*a,unsigned hit,const C1ContactOwner*owner){
  return a->alive&&a->combat.active&&owner&&
     ActorRefEqual(&owner->ref,&a->combat.enemy)&&ActorMapPlayerPlane(hit,owner);
+}
+/* The horizontal hit, the avoidance chain, and the stationary
+ * neighbour have separate owners. A recycled slot cannot be a peer. */
+static int ActorMapContactPeer(const cod1ActorLease_t*l,const cod1ActorLease_t*peer){
+ return peer->serial&&peer->kind==COD1_ACTOR_LEASE_ACTOR&&
+    peer->entity.epoch==l->entity.epoch&&peer->entity.slot<ENTITYNUM_WORLD&&
+    peer->entity.slot!=l->entity.slot&&peer->actorIndex!=l->actorIndex&&
+    peer->sentientIndex!=l->sentientIndex&&ActorLeaseValid(peer);
+}
+static int ActorMapContactHeld(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
+ return l->kind==COD1_ACTOR_LEASE_ACTOR&&l->actorIndex<COD1_ACTOR_CAPACITY&&
+   a==cod1Actors+l->actorIndex&&l->serial==a->serial&&ActorLeaseValid(l)&&
+   ActorMapCombatTravel(a)&&ActorMapContactPeer(l,&a->mapPath.contact);
 }
 /* 53460 can retain a self-owned wait while the peer is still live.
  * A slot alone is never sufficient. Longer avoidance chains need their
@@ -117,6 +131,10 @@ static int ActorMapMovementCheck(const C1MapMovement*c,uint64_t interestGraph){
     memcmp(c->path,a->defaults.pathWords,sizeof(c->path))||
     c->count!=a->motion.route.turnCount||c->history.next!=(unsigned)a->motion.route.turnNext||
     memcmp(c->history.direction,a->motion.route.turnDirections,sizeof(c->history.direction)))return 0;
+ if(c->contact.serial!=a->mapPath.contact.serial)return 0;
+ if(c->contact.serial&&(!ActorMapContactHeld(l,a)||
+    memcmp(&c->contact,&a->mapPath.contact,sizeof(c->contact))||
+    memcmp(c->neighbour,g_entities[c->contact.entity.slot].r.currentOrigin,12)))return 0;
  if(c->target.serial||a->mapPath.source==GSC_MAP_PAIN){
   if(c->overrideMode!=a->defaults.allocation.cell0134||
      (c->overrideMode&&(memcmp(&c->immediate,cod1ActorImmediate+i,sizeof(c->immediate))||
@@ -602,13 +620,18 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
  if(!tree||memcmp(l,&r->lease,sizeof(*l))||!a->mapPath.frame||!ActorMapMovementState(a)||
     !a->mapPath.goal||!m->selectionSerial||
     (dying?m->currentSource!=GSC_MAP_DEATH:pain?m->currentSource!=GSC_MAP_PAIN:aiming?m->currentSource!=(cover?a->mapPath.source:searching?GSC_MAP_REACQUIRE:GSC_MAP_COMBAT):
-     (stopped?m->currentSource!=1:(m->currentSource<(moving?1:2)||m->currentSource>3)))||
+     (stopped?m->currentSource!=a->mapPath.source:(m->currentSource<(moving?1:2)||m->currentSource>3)))||
     a->defaults.allocation.cell025c!=category||(!cover&&!dying&&a->nativeMode264)||m->nativeClass268!=cover||
     (dying||pain?orientation!=1:combat?(searchEnd?(orientation!=3&&orientation!=4):
       orientation!=(cover?1:aiming&&(!searching||m->timer28==211)?3:4)):
      (a->defaults.allocation.cell0134||(orientation!=2&&orientation!=4&&(!stopped||orientation!=5))))||
-    a->mapPath.contact.serial||(a->mapPath.timeout>q->now&&!waiting&&(dying||!ActorMapStopDelay(a,q->now))))goto fail;
+    (a->mapPath.contact.serial&&(!held||!ActorMapContactHeld(l,a)))||
+    (a->mapPath.timeout>q->now&&!waiting&&(dying||!ActorMapStopDelay(a,q->now))))goto fail;
  stage=1;
+ if(a->mapPath.contact.serial){
+  c.contact=a->mapPath.contact;
+  memcpy(c.neighbour,g_entities[c.contact.entity.slot].r.currentOrigin,12);
+ }
  c.owner=owner;c.gravity=g_gravity.value;c.selection=m->selectionSerial;
  c.graph=a->goalGraphReceipt;c.pathGraph=a->pathGraphReceipt;c.goal=a->goal.assignment;c.flags=a->nativeData.entity.nativeEntityFlags;
  c.look[0]=a->nativeData.orientation.lookPitch;c.look[1]=a->nativeData.orientation.lookYaw;
@@ -669,11 +692,15 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
   plan.history=c.history;plan.heading=t->desired;
   plan.step=(float)sqrt((double)t->world[0]*t->world[0]+(double)t->world[1]*t->world[1]);
  }else if(stopped){
-  /* Category 7 has no stride, including a stop with a live route. Keep
-   * the heading ring intact and still perform physics, link and touch. */
+  /* Keep the route and heading ring intact. A stationary contact
+   * supplies horizontal separation to the normal physics solver. */
   const cod1ActorOrientationDefaults_t*o=&a->nativeData.orientation;
   memcpy(plan.path,c.path,sizeof(plan.path));
   plan.history=c.history;
+  if(c.contact.serial){
+   if(!C1AS14Separate(position,c.neighbour,t->root.translation,C1APU(life,0x48),plan.delta))goto fail;
+   plan.step=(float)sqrt((double)plan.delta[0]*plan.delta[0]+(double)plan.delta[1]*plan.delta[1]);
+  }
   t->base[0]=o->pitch;t->base[1]=o->yaw;t->base[2]=plan.heading=o->yawCopy;
   if(!combat&&orientation==5){
    float goal=cod1Sentients[l->sentientIndex].defaults.cell0020;
@@ -791,7 +818,8 @@ static int ActorMapGoalFrame(C1MapPoseCall*p){
  const uint64_t assignment=a->goal.assignment;
  int before=a->rawGoalCell078f,inRange,notify;
  if(!ActorMapPublishCurrent(p)||!ActorLeaseValid(l)||a->mapPath.frame!=q->generation||
-    !assignment||a->mapPath.goal!=assignment||a->mapPath.contact.serial||
+    !assignment||a->mapPath.goal!=assignment||
+    (a->mapPath.contact.serial&&(!ActorMapRetainedStop(a)||!ActorMapContactHeld(l,a)))||
     !ActorMapRouteGoal(l,a)||(s->rawGoal.node0040&&!ActorCoverBinding(a))||
     (s->rawGoal.node004c&&!ActorFollowTarget(s))||
     memcmp(e->r.currentOrigin,a->nativeData.entity.origin,12))return 0;

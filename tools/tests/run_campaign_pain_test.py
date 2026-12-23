@@ -24,14 +24,14 @@ typedef struct { unsigned actorIndex,sentientIndex; uint64_t serial; GscEntityRe
 typedef struct {
  int timer28,timer2c,timer34,base_entered_ms,painEnteredMs,criticalEnteredMs;
  int requestedCategory260,requestedClass269,force250,currentSource;
- uint64_t selectionSerial,revision;
+ uint64_t selectionSerial,revision,lastSelectionFrame;
 } cod1ActorScriptedController_t;
 typedef struct {
  struct {int currentTop,currentStack[COD1_CRITICAL_STACK_CAPACITY],claimedNode40;}turretMount;
  cod1ActorCriticalState_t critical;
  struct {struct {int defaultsightlatency,cell0120;}allocation;unsigned char pathWords[C1PF_BYTES];int cell0774;}defaults;
  struct {int active,coverRoot;uint64_t receipt;GscEntityRef enemy;}combat;
- struct {uint64_t frame,goal;int kind,category,source,timeout;}mapPath;
+ struct {struct {uint64_t serial;}contact;uint64_t frame,goal;int kind,category,source,timeout;}mapPath;
  struct {int assigned,changed;uint64_t assignment;}goal;
  int pathPlanning,alive;
  uint64_t pathGraphReceipt,goalGraphReceipt,damageWorldEpoch,damageReportedEpoch;

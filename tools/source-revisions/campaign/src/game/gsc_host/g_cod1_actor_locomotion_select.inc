@@ -55,15 +55,19 @@ static int ActorMapCombatTravel(const cod1ActorRecord_t*a){
    ActorMapCoverTravel(a));
 }
 /* 572C0 changes the animation category without retiring a retained
- * path. Only a selected combat stop can keep this route. At the next
- * Think the scan checks the deadline again. */
+ * path. A contact may select walk in category 7. A reciprocal
+ * release can precede this actor's next visit, so a walk that already
+ * owns the selected frame stays valid until its next decision. */
 static int ActorMapRetainedStop(const cod1ActorRecord_t*a){
  const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
  const int count=C1PFShort(p,0x380);
  return a->combat.active&&a->combat.receipt==a->goalGraphReceipt&&
     a->pathGraphReceipt&&a->pathGraphReceipt==a->goalGraphReceipt&&
     a->mapPath.frame&&a->mapPath.goal&&a->mapPath.goal==a->goal.assignment&&
-    a->mapPath.source==1&&a->mapPath.category==7&&!a->mapPath.kind&&
+    a->mapPath.category==7&&!a->mapPath.kind&&
+    (a->mapPath.source==1||(a->mapPath.source==3&&
+     (a->mapPath.contact.serial||(a->scriptedController.currentSource==3&&
+      a->scriptedController.selectionSerial&&a->scriptedController.lastSelectionFrame==a->mapPath.frame))))&&
     count>0&&count<=C1PFShort(p,0x382)&&C1PFShort(p,0x382)<=32&&
     (C1PFShort(p,0x38a)==2047||(a->mapPath.timeout>0&&a->mapPath.timeout>=level.time));
 }

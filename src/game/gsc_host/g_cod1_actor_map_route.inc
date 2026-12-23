@@ -45,16 +45,28 @@ static int ActorMapPathPlanning(void*ctx){
 }
 /* Physical Actor order is independent of the preceding Sentient scan.
  * A close peer must retain its allocation for contact handling. */
-static int ActorMapStopClear(const cod1ActorLease_t*l,int now){
+static int ActorMapStopScan(const cod1ActorLease_t*l,int now,cod1ActorLease_t*contact){
  const cod1ActorRecord_t*owner=cod1Actors+l->actorIndex;
  C1AS14Pool pool={0};
- int peer;
+ int peer,restricted=owner->defaults.allocation.cell0134!=0;
  unsigned i;
+ if(owner->mapPath.contact.serial){
+  if(!contact||!ActorMapContactHeld(l,owner))return 0;
+  *contact=owner->mapPath.contact;return 1;
+ }
  if((unsigned)COD1_ACTOR_CAPACITY!=C1AS14_ROWS||
     (cod1Sentients[l->sentientIndex].rawGoal.node0040&&!ActorMapCoverTravel(cod1Actors+l->actorIndex))||
     (owner->defaults.allocation.cell0134&&(!owner->combat.active||
      !ActorMapOverrideCurrent(l,cod1GenericActors+l->actorIndex,cod1ActorImmediate+l->actorIndex,
                               owner->defaults.allocation.cell0134,now,0))))return 0;
+ /* 532A0 tests the actual claim, not the scripted destination.
+  * The admitted walk/run/stop sources are distinct from grenade_cower. */
+ if(!restricted&&cod1Sentients[l->sentientIndex].rawGoal.node0040){
+  C1AC14Node n;
+  if(!ActorClaimRead(l,now,&n))return 0;
+  restricted=C1AS14AtClaim(g_entities[l->entity.slot].r.currentOrigin,n.position);
+  if(restricted<0)return 0;
+ }
  pool.owner=l->actorIndex;
  for(i=0;i<C1AS14_ROWS;i++){
   const cod1ActorRecord_t*a=cod1Actors+i;
@@ -68,11 +80,65 @@ static int ActorMapStopClear(const cod1ActorLease_t*l,int now){
   p->state=C1AS14_LIVE;
   memcpy(p->position,g_entities[actor.entity.slot].r.currentOrigin,sizeof(p->position));
  }
- peer=C1AS14Scan(&pool);
- if(peer!=C1AS14_ROWS){
-  G_Printf("[map route] stationary contact pending owner=%u tick=%d peer=%d\n",l->entity.slot,now,peer);
-  return 0;
+ for(;;){
+  const cod1ActorRecord_t*z;
+  cod1ActorLease_t other;
+  peer=C1AS14Scan(&pool);
+  if(peer==C1AS14_ROWS)return 1;
+  if((unsigned)peer>=C1AS14_ROWS)return 0;
+  z=cod1Actors+peer;
+  if(restricted){
+   /* 5341B tests the candidate's hit. The held reference is the
+    * candidate itself, never the entity touched by that candidate. */
+   const unsigned hit=z->defaults.lifeWords[(0x35c-0x26c)/4];
+   cod1ActorLease_t target;
+   if(!ActorContactCurrent(hit,&z->contacts.hit))return 0;
+   if(hit>=ENTITYNUM_WORLD||!cod1SentientByEntity[hit]){
+    pool.actors[peer].excluded=1;continue;
+   }
+   if(!SentientLeaseForEntity(&z->contacts.hit.ref,&target)||!ActorLeaseValid(&target))return 0;
+  }
+  if(!contact||!ActorMapCombatTravel(owner)){
+   G_Printf("[map route] stationary contact pending owner=%u tick=%d peer=%d\n",l->entity.slot,now,peer);
+   return 0;
+  }
+  if(!ActorPerceptionMemberLease(cod1Sentients+z->sentientIndex,&other)||
+     !ActorMapContactPeer(l,&other)||other.actorIndex!=(unsigned)peer||other.serial!=z->serial)return 0;
+  *contact=other;
+  return 1;
  }
+}
+static int ActorMapStopClear(const cod1ActorLease_t*l,int now){
+ return ActorMapStopScan(l,now,NULL);
+}
+/* 4E187 follows the state queue. Only the far branch can clear both
+ * directions. A positive path projection requests category 1 locally.
+ * Neither branch owns the existing +770 deadline. */
+static int ActorMapContactDispatch(const cod1ActorLease_t*l,cod1ActorRecord_t*a,int now){
+ const cod1ActorLease_t*peer=&a->mapPath.contact;
+ cod1ActorLease_t*back;
+ const float*x,*y;
+ int change,reciprocal=0;
+ if(!peer->serial)return 1;
+ if(!ActorMapContactHeld(l,a))return 0;
+ x=g_entities[l->entity.slot].r.currentOrigin;
+ y=g_entities[peer->entity.slot].r.currentOrigin;
+ change=C1AS14Dispatch(x,y,ActorMapYieldState(a),a->defaults.allocation.cell025c,
+                       (const unsigned char*)a->defaults.pathWords);
+ if(change==C1AS14_INVALID)return 0;
+ if(change==C1AS14_RETAIN)return 1;
+ back=&cod1Actors[peer->actorIndex].mapPath.contact;
+ if(change==C1AS14_RELEASE&&back->serial==l->serial){
+  if(!ActorMapContactPeer(peer,back)||back->actorIndex!=l->actorIndex||
+     !ActorRefEqual(&back->entity,&l->entity))return 0;
+  reciprocal=1;
+ }
+ if(g_debugMove.integer)
+  G_Printf("[map separation] owner=%u tick=%d peer=%u release=%d reciprocal=%d wait=%d\n",
+    l->entity.slot,now,peer->entity.slot,change,reciprocal,a->mapPath.timeout);
+ if(reciprocal)memset(back,0,sizeof(*back));
+ if(change==C1AS14_RESUME)a->scriptedController.requestedCategory260=1;
+ memset(&a->mapPath.contact,0,sizeof(a->mapPath.contact));
  return 1;
 }
 /* 57460 -> 57400 and 573A0 -> 57340. A clear combat path always
@@ -83,10 +149,14 @@ static int ActorMapCombatGait(const unsigned char*path,const C1AG14Input*in,C1AG
  const int arrived=action!=211&&action!=100&&in->inRange;
  const uint32_t until=C1PFWord(path,0x3d4);
  const uint32_t delta=until-(uint32_t)in->now;
- /* 572C0 selects stop after 53500 returns 1 and its separate
-  * neighbour scan finds no contact, even with a retained path. */
- if(!in->nonzero11d0&&!arrived&&in->stationaryComplete&&in->classified==1){
-  out->cell0120=4;out->cell0269=0;out->category=7;out->action=C1AG14_STOP;
+ /* 572C0 tests horizontal velocity only after the independent
+  * physical scan. A walk here is still category 7, with no path step. */
+ if(!arrived&&in->stationaryComplete==1&&in->classified==1){
+  const double x=in->velocity[0],y=in->velocity[1];
+  if((unsigned)in->nonzero11d0>1u||
+     (in->nonzero11d0&&(!isfinite(x)||!isfinite(y))))return 0;
+  out->cell0120=4;out->cell0269=0;out->category=7;
+  out->action=in->nonzero11d0&&x*x+y*y>=1.0?C1AG14_WALK:C1AG14_STOP;
   return 1;
  }
  if(in->nonzero11d0||arrived||in->stationaryComplete||
@@ -103,6 +173,7 @@ static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_
  C1AG14Input in={0};
  C1AG14Result gait={0};
  Cod1ObservationTarget self={0},blocker={0};
+ cod1ActorLease_t contact={0};
  const int prior=ActorMapYieldState(a);
  unsigned char*path=(unsigned char*)a->defaults.pathWords;
  unsigned char candidate[C1PF_BYTES];
@@ -187,8 +258,9 @@ static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_
    blocker.serial=other.serial;blocker.owner=other.entity;
    in.stationaryComplete=1;
   }
-  if(scanned&&(a->combat.active||a->positionPostinit)&&C1AF14KeepsPath(&v,&step)){
-   if(!ActorMapStopClear(l,now))return 0;
+  if(scanned&&(a->combat.active||a->positionPostinit)&&
+     (C1AF14KeepsPath(&v,&step)||(v.nonzero11d0&&step.classified==1&&!step.retire&&!step.pairedStop))){
+   if(!ActorMapStopScan(l,now,a->combat.active?&contact:NULL))return 0;
    in.stationaryComplete=1;
   }
   if(!scanned||step.classified<0||(step.classified==1&&!step.retire&&!in.stationaryComplete)){
@@ -204,7 +276,8 @@ static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_
  }
  memcpy(in.origin,v.origin,sizeof(in.origin));
  in.walkdist=a->defaults.allocation.walkdist;in.inRange=a->rawGoalCell078f;
- in.now=now;in.nonzero11d0=v.nonzero11d0;in.classified=step.classified;
+ if(v.nonzero11d0&&!contact.serial)return 0;
+ in.now=now;in.nonzero11d0=contact.serial!=0;in.classified=step.classified;
  memcpy(in.velocity,a->defaults.lifeWords+(0x278-0x26c)/4,sizeof(in.velocity));
  if(a->combat.active){
   if(!ActorMapCombatGait(path,&in,&gait,a->scriptedController.timer28))return 0;
@@ -215,6 +288,14 @@ static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_
   C1PFSetWord(path,0x380,0);
   a->pathGraphReceipt=0;
   a->defaults.cell0774=0;
+ }
+ if(contact.serial){
+  if(discard||!ActorMapContactPeer(l,&contact)||gait.category!=7||
+     (gait.action!=C1AG14_WALK&&gait.action!=C1AG14_STOP))return 0;
+  if(g_debugMove.integer&&(!a->mapPath.contact.serial||now%500==0))
+   G_Printf("[map separation] owner=%u tick=%d peer=%u held=%d gait=%d count=%d\n",
+    l->entity.slot,now,contact.entity.slot,!!a->mapPath.contact.serial,gait.action,C1PFShort(path,0x380));
+  a->mapPath.contact=contact;
  }
  if(step.pairedStop||(prior&&v.now>=v.timeout)){
   a->avoidance778=self;a->avoidance77c=blocker;
@@ -443,6 +524,7 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
    l->entity.slot,q->now,m->criticalEnteredMs,limit,limit==10000,a->criticalHasLabel?a->criticalLabel:"");
   if(limit==10000&&!ActorMapConsumeState(a,q->now,1))goto done;
  }
+ if(!run&&!ActorMapContactDispatch(l,a,q->now))goto done;
  stage=10;
  if(!run&&!ActorMapPathObserve(c,error,cap))goto done;
  if(!run&&a->turretMount.currentTop){

@@ -1,0 +1,196 @@
+"""Exercise physical neighbour selection, held leases and two-way release."""
+import argparse
+from pathlib import Path
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[2]
+
+CHECK = r"""
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+#include "bg_cod1_actor_stop14.h"
+
+enum {COD1_ACTOR_CAPACITY=32,COD1_SENTIENT_CAPACITY=36,ENTITYNUM_WORLD=2046,
+      COD1_ACTOR_LEASE_ACTOR=1,COD1_ACTOR_LEASE_PLAYER=2};
+typedef struct {unsigned epoch,slot,generation;} GscEntityRef;
+typedef struct {GscEntityRef entity;unsigned actorIndex,sentientIndex,kind,serial;} cod1ActorLease_t;
+typedef struct {GscEntityRef ref;} C1ContactOwner;
+typedef struct {
+ int activation,travel,chain;
+ unsigned serial,sentientIndex;
+ GscEntityRef owner;
+ struct {int active;}combat;
+ struct {
+  struct {unsigned cell0134,cell025c;}allocation;
+  unsigned lifeWords[64];
+  unsigned char pathWords[C1PF_BYTES];
+ }defaults;
+ struct {C1ContactOwner hit;}contacts;
+ struct {cod1ActorLease_t contact;int timeout;}mapPath;
+ struct {int requestedCategory260;}scriptedController;
+} cod1ActorRecord_t;
+typedef struct {cod1ActorLease_t lease;struct {int node0040;}rawGoal;} Sentient;
+typedef struct {float position[3];} C1AC14Node;
+static cod1ActorRecord_t cod1Actors[32];
+static Sentient cod1Sentients[36];
+static unsigned cod1SentientByEntity[2048];
+static int cod1GenericActors[32],cod1ActorImmediate[32];
+static struct {struct {float currentOrigin[3];}r;}g_entities[2048];
+static struct {int integer;}g_debugMove;
+static C1AC14Node claim;
+static int claimKnown,overKnown;
+#define G_Printf(...) ((void)0)
+
+static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){return !memcmp(a,b,sizeof(*a));}
+static int ActorLeaseValid(const cod1ActorLease_t*l){
+ if(!l->serial||l->sentientIndex>=36||l->entity.slot>=2046||
+    cod1SentientByEntity[l->entity.slot]!=l->sentientIndex+1||
+    memcmp(l,&cod1Sentients[l->sentientIndex].lease,sizeof(*l)))return 0;
+ return l->kind==COD1_ACTOR_LEASE_PLAYER?!l->entity.slot:
+   l->actorIndex<32&&cod1Actors[l->actorIndex].activation>=0&&
+   cod1Actors[l->actorIndex].serial==l->serial&&ActorRefEqual(&cod1Actors[l->actorIndex].owner,&l->entity);
+}
+static int ActorMapCoverTravel(const cod1ActorRecord_t*a){return a->combat.active&&a->travel;}
+static int ActorMapCombatTravel(const cod1ActorRecord_t*a){return ActorMapCoverTravel(a);}
+static int ActorMapOverrideCurrent(const cod1ActorLease_t*l,int*a,int*i,unsigned mode,int now,int pain){
+ return ActorLeaseValid(l)&&a==cod1GenericActors+l->actorIndex&&i==cod1ActorImmediate+l->actorIndex&&
+    mode==1&&now==100&&!pain&&overKnown;
+}
+static int ActorClaimRead(const cod1ActorLease_t*l,int now,C1AC14Node*out){
+ if(!ActorLeaseValid(l)||now!=100||!claimKnown)return 0;
+ *out=claim;return 1;
+}
+static int ActorPerceptionMemberLease(const Sentient*s,cod1ActorLease_t*l){
+ if(!ActorLeaseValid(&s->lease))return 0;
+ *l=s->lease;return 1;
+}
+static int ActorContactCurrent(unsigned hit,const C1ContactOwner*owner){
+ return hit==2047||hit==2046||(hit<2046&&owner->ref.slot==hit&&owner->ref.epoch==1&&owner->ref.generation==4);
+}
+static int SentientLeaseForEntity(const GscEntityRef*ref,cod1ActorLease_t*l){
+ unsigned n=cod1SentientByEntity[ref->slot];
+ if(!n||n>36||!ActorRefEqual(ref,&cod1Sentients[n-1].lease.entity))return 0;
+ return ActorPerceptionMemberLease(cod1Sentients+n-1,l);
+}
+static int ActorMapYieldState(const cod1ActorRecord_t*a){return a->chain;}
+/* actual code */
+
+static cod1ActorLease_t bind(unsigned i,unsigned s,unsigned slot,float x){
+ cod1ActorLease_t l={{1,slot,4},i,s,COD1_ACTOR_LEASE_ACTOR,500+s};
+ cod1ActorRecord_t*a=cod1Actors+i;
+ a->activation=0;a->owner=l.entity;a->serial=l.serial;a->sentientIndex=s;
+ a->combat.active=a->travel=1;a->defaults.lifeWords[(0x35c-0x26c)/4]=2047;
+ a->defaults.allocation.cell025c=7;
+ cod1SentientByEntity[slot]=s+1;cod1Sentients[s].lease=l;
+ g_entities[slot].r.currentOrigin[0]=x;
+ return l;
+}
+static void touch(cod1ActorRecord_t*a,unsigned hit){
+ a->defaults.lifeWords[(0x35c-0x26c)/4]=hit;
+ a->contacts.hit.ref=(GscEntityRef){1,hit,4};
+}
+static int scan(const cod1ActorLease_t*self){
+ cod1ActorLease_t contact={0};
+ cod1ActorRecord_t before[32];
+ memcpy(before,cod1Actors,sizeof(before));
+ int ok=ActorMapStopScan(self,100,&contact);
+ assert(!memcmp(before,cod1Actors,sizeof(before)));
+ if(!ok){assert(!contact.serial);return -1;}
+ if(!contact.serial)return 32;
+ assert(ActorLeaseValid(&contact));return (int)contact.actorIndex;
+}
+int main(void){
+ for(unsigned i=0;i<32;i++)cod1Actors[i].activation=-1;
+ const cod1ActorLease_t self=bind(18,3,121,0),first=bind(6,7,130,29),next=bind(9,1,120,-1);
+ const cod1ActorLease_t player={{1,0,4},99,0,COD1_ACTOR_LEASE_PLAYER,301};
+ cod1Sentients[0].lease=player;cod1SentientByEntity[0]=1;
+ cod1ActorRecord_t*a=cod1Actors+18,*b=cod1Actors+6,*c=cod1Actors+9;
+ float*x=g_entities[self.entity.slot].r.currentOrigin;
+ unsigned char*p=a->defaults.pathWords;
+ assert(scan(&self)==6&&!ActorMapStopClear(&self,100));
+ a->defaults.allocation.cell0134=1;
+ assert(scan(&self)<0);
+ overKnown=1;
+ assert(scan(&self)==32&&ActorMapStopClear(&self,100));
+ touch(c,0);
+ assert(scan(&self)==9);
+ touch(b,120);
+ assert(scan(&self)==6);
+ b->contacts.hit.ref.generation--;
+ assert(scan(&self)<0);
+ touch(b,444); /* world prop with no Sentient */
+ assert(scan(&self)==9);
+ a->defaults.allocation.cell0134=0;
+ cod1Sentients[3].rawGoal.node0040=1;
+ assert(scan(&self)<0);
+ claimKnown=1;
+ claim.position[0]=1.999f;
+ assert(scan(&self)==9);
+ claim.position[0]=2.f;
+ assert(scan(&self)==6);
+ claim.position[0]=0;claim.position[2]=80;
+ assert(scan(&self)==6);
+ claim.position[2]=79.999f;
+ assert(scan(&self)==9);
+ a->mapPath.contact=first;claimKnown=0;
+ assert(scan(&self)==6); /* first contact survives while the gate is held */
+ a->mapPath.contact.entity.generation++;
+ assert(scan(&self)<0&&!ActorMapContactDispatch(&self,a,100));
+ a->mapPath.contact=player;assert(scan(&self)<0);
+ a->mapPath.contact=first;
+ a->mapPath.timeout=600;
+ b->mapPath.contact=self;
+ C1PFSetShort(p,0x380,4);C1PFSetFloat(p,0x398,-1);
+ assert(ActorMapContactDispatch(&self,a,100)&&a->mapPath.contact.serial==first.serial);
+ x[0]=-1;
+ a->chain=1;
+ assert(ActorMapContactDispatch(&self,a,100)&&a->mapPath.contact.serial==first.serial);
+ a->chain=0;
+ assert(ActorMapContactDispatch(&self,a,100)&&!a->mapPath.contact.serial);
+ assert(a->scriptedController.requestedCategory260==1&&b->mapPath.contact.serial==self.serial);
+ assert(a->mapPath.timeout==600&&C1PFShort(p,0x380)==4);
+ for(int i=0;i<3;i++){
+  a->mapPath.contact=first;
+  a->scriptedController.requestedCategory260=0;
+  b->mapPath.contact=i==0?next:self;
+  if(i==2)b->mapPath.contact.entity.generation++;
+  x[0]=-8.5f;
+  assert(ActorMapContactDispatch(&self,a,100)==(i!=2));
+  assert(a->mapPath.contact.serial==(i==2?first.serial:0));
+  assert(b->mapPath.contact.serial==(i==0?next.serial:i==1?0:self.serial));
+  assert(!a->scriptedController.requestedCategory260&&a->mapPath.timeout==600);
+ }
+ puts("PASS physical order, occupied claim, player/actor hit, stale slot, retained route and reciprocal release");
+ return 0;
+}
+"""
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--asan", action="store_true")
+    args = parser.parse_args()
+    host = ROOT / "src/game/gsc_host"
+    motion = (host / "g_cod1_actor_path_step.inc").read_text(encoding="utf-8")
+    route = (host / "g_cod1_actor_map_route.inc").read_text(encoding="utf-8")
+    parts = []
+    for source, names in [(motion, ["ActorMapContactPeer", "ActorMapContactHeld"]),
+                          (route, ["ActorMapStopScan", "ActorMapStopClear", "ActorMapContactDispatch"])]:
+        for name in names:
+            start = source.index("static int " + name + "(")
+            parts.append(source[start:source.index("\n}", start) + 2])
+    code = CHECK.replace("/* actual code */", "\n".join(parts))
+    flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
+    with tempfile.TemporaryDirectory() as work:
+        path = Path(work)
+        (path / "separation.c").write_text(code, encoding="utf-8")
+        subprocess.run(["cl", "/nologo", "/W3", "/MT", "/std:c11", "/fp:precise", *flags,
+                        "/I" + str(ROOT / "src/game"), "/I" + str(ROOT / "src/qcommon"),
+                        "separation.c", "/link", "/incremental:no"], check=True, cwd=path)
+        subprocess.run([path / "separation.exe"], check=True, cwd=path)
+
+
+if __name__ == "__main__":
+    main()

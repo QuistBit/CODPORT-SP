@@ -644,7 +644,7 @@ static int ActorMapCombatStep(GscSession*s,uint64_t id,C1MapPathOperation*operat
  int stage=1;
  if(!ActorMapPathPlanning(operation)||!t->enemyKnown||!t->enemy.epoch||
     t->defaults.team!=1||a->turretMount.currentTop||a->critical.top||
-    a->critical.command_count||a->mapPath.contact.serial||
+    a->critical.command_count||(a->mapPath.contact.serial&&!ActorMapContactHeld(l,a))||
     (a->mapPath.timeout>now&&!ActorMapStopDelay(a,now))||
     m->revision==UINT64_MAX||!a->goalGraphReceipt||(!a->goal.assigned&&!ActorMapRouteGoal(l,a)))goto fail;
  if(!a->combat.active){

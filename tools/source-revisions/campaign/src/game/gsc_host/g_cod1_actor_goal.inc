@@ -28,6 +28,7 @@ static int ActorGoalLease(const GscEntityRef *ref,cod1ActorLease_t *lease) {
 #include "../g_cod1_actor_postinit_target.h"
 /* The map node and the current enemy are separate sentient fields.
  * Pin an existing enemy across the borrowed node and VM callbacks. */
+static int ActorMapContactHeld(const cod1ActorLease_t*,const cod1ActorRecord_t*);
 static int ActorGoalReadPosition(const cod1ActorLease_t *l,C1PostinitPosition *v,
                                  cod1ActorLease_t *enemy,int follow) {
     const cod1ActorRecord_t *a=cod1Actors+l->actorIndex;
@@ -42,7 +43,8 @@ static int ActorGoalReadPosition(const cod1ActorLease_t *l,C1PostinitPosition *v
     if(memcmp(&s->enemy,&empty,sizeof(empty))&&
        (!enemy||!s->enemy.epoch||!SentientLeaseForEntity(&s->enemy,enemy)||!enemy->serial||
         enemy->sentientIndex==l->sentientIndex||
-        (a->turretMount.currentStack[0]!=4&&a->mapPath.contact.serial)))return 0;
+        (a->turretMount.currentStack[0]!=4&&a->mapPath.contact.serial&&
+         !ActorMapContactHeld(l,a))))return 0;
     memset(v,0,sizeof(*v));
     v->enemy=enemy&&enemy->serial;v->node40=s->rawGoal.node0040;
     v->node8=follow;v->node4c=s->rawGoal.node004c;

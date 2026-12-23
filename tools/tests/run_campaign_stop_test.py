@@ -7,13 +7,56 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = r"""
 #include <assert.h>
+#include <stdlib.h>
 #include <stdio.h>
 #include <math.h>
 #include <string.h>
 #include "bg_cod1_actor_stop14.h"
 
 /* application predicates */
+static void separation(void){
+ unsigned char path[C1PF_BYTES]={0};
+ float pos[3]={0},peer[3]={0},root[3]={0},out[3]={0};
+ static const float d[]={-40,-37.5f,-37.499f,-30.f,-29.999f,-2.f,-1.999f,-1,0,1,1.999f,2,29.999f,30,37.499f,37.5f,40};
+ int count=0,steps=0;
+ for(unsigned i=0;i<sizeof(d)/sizeof(d[0]);i++)for(unsigned j=0;j<sizeof(d)/sizeof(d[0]);j++){
+  double x=pos[0]=d[i],y=pos[1]=d[j],sq=x*x+y*y;
+  for(int z=-80;z<=80;z+=40){
+   pos[2]=(float)z;
+   assert(C1AS14AtClaim(pos,peer)==(sq<4&&abs(z)<80));
+  }
+  for(int opt=0;opt<64;opt++){
+   int cat=opt&1?1:opt&2?7:4,link=(opt>>2)&1,walk=(opt>>3)&1;
+   double dx=opt&16?1:-1,dy=opt&32?1:-1;
+   int clear=!link&&walk&&(cat==1||cat==7)&&dx*x+dy*y>0;
+   int expected=(float)sq>=1406.25f?C1AS14_RELEASE:
+     (float)sq>=900.f&&clear?C1AS14_RESUME:C1AS14_RETAIN;
+   C1PFSetShort(path,0x380,walk);
+   C1PFSetFloat(path,0x398,(float)dx);C1PFSetFloat(path,0x39c,(float)dy);
+   assert(C1AS14Dispatch(pos,peer,link,cat,path)==expected);count++;
+  }
+  for(int k=0;k<4;k++){
+   float old[3];memcpy(old,out,sizeof(out));
+   root[0]=(float)k;root[1]=(float)k/2;root[2]=130;
+   if(!sq){
+    assert(!C1AS14Separate(pos,peer,root,50,out)&&!memcmp(old,out,sizeof(out)));continue;
+   }
+   assert(C1AS14Separate(pos,peer,root,50,out));
+   assert(fabs(hypot(out[0],out[1])-fmax(1.5,hypot(root[0],root[1])))<.00001);
+   assert(x*out[0]+y*out[1]>0&&fabs(x*out[1]-y*out[0])<.0001&&!out[2]);steps++;
+  }
+ }
+ pos[0]=30;pos[1]=0;
+ assert(C1AS14Dispatch(pos,peer,-1,7,path)==C1AS14_INVALID);
+ C1PFSetFloat(path,0x398,NAN);
+ assert(C1AS14Dispatch(pos,peer,0,7,path)==C1AS14_INVALID);
+ assert(!C1AS14Separate(pos,peer,root,49,out)&&!C1AS14Separate(pos,peer,root,50,peer));
+ peer[2]=NAN;
+ assert(!C1AS14Separate(pos,peer,root,50,out)&&C1AS14AtClaim(pos,peer)<0);
+ printf("PASS %d contact dispatch decisions, %d horizontal intervals, claim, alias and stale input\n",count,steps);
+}
 int main(void){
+ separation();
  static const float d[]={-80,-79.999f,-30,-29.999f,-24,-18,0,18,24,29.999f,30,79.999f,80};
  unsigned char path[C1PF_BYTES]={0},old[C1PF_BYTES];
  C1AS14Pool p={0};
@@ -50,6 +93,10 @@ int main(void){
  assert(C1AS14Scan(&p)==31);
  p.actors[0].state=C1AS14_LIVE;
  assert(C1AS14Scan(&p)==0);
+ p.actors[0].excluded=1;assert(C1AS14Scan(&p)==31);
+ p.actors[31].excluded=1;assert(C1AS14Scan(&p)==C1AS14_ROWS);
+ p.actors[0].excluded=2;assert(C1AS14Scan(&p)<0);
+ p.actors[0].excluded=p.actors[31].excluded=0;
 #define REJECT(x) do{assert(x);++bad;}while(0)
  p.actors[31].state=0;REJECT(C1AS14Scan(&p)<0);
  p.actors[31].state=C1AS14_LIVE;p.actors[31].position[0]=NAN;
@@ -107,7 +154,7 @@ typedef struct {
  struct {int currentTop,currentStack[6],claimedNode40,mounted;} turretMount;
  cod1ActorCriticalState_t critical;
  struct {unsigned char pathWords[C1PF_BYTES];int cell0774;struct {int cell0120;} allocation;} defaults;
- struct {uint64_t frame,goal;int kind,category,source,timeout,singleWait;} mapPath;
+ struct {struct {uint64_t serial;}contact;uint64_t frame,goal;int kind,category,source,timeout,singleWait;} mapPath;
  struct {int assigned;uint64_t assignment;int changed;} goal;
  struct {int active,busy;} motion;
 } cod1ActorRecord_t;
@@ -605,6 +652,16 @@ static void validateStop(void){
   C1PFSetShort(p,0x380,4);C1PFSetShort(p,0x382,4);
   assert(!ActorMapStopped(&wait)&&ActorMapRetainedStop(&wait));
   assert(ActorMapStopDelay(&wait,now)&&ActorMapSelectedPath(&wait));
+  mutated=wait;mutated.mapPath.source=3;mutated.scriptedController.currentSource=1;
+  assert(!ActorMapSelectedPath(&mutated));
+  mutated.mapPath.contact.serial=9;
+  assert(ActorMapRetainedStop(&mutated)&&ActorMapSelectedPath(&mutated)&&ActorMapStopDelay(&mutated,now));
+  mutated.mapPath.contact.serial=0;mutated.scriptedController.currentSource=3;
+  mutated.scriptedController.selectionSerial=13;
+  mutated.scriptedController.lastSelectionFrame=mutated.mapPath.frame;
+  assert(ActorMapRetainedStop(&mutated)&&ActorMapSelectedPath(&mutated));
+  mutated.scriptedController.lastSelectionFrame--;
+  assert(!ActorMapSelectedPath(&mutated));
   level.time=now+500;
   assert(ActorMapSelectedPath(&wait)&&!ActorMapStopDelay(&wait,level.time));
   level.time++;assert(!ActorMapSelectedPath(&wait));level.time=now;
