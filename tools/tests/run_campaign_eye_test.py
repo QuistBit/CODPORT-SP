@@ -21,7 +21,7 @@ typedef struct { int sentinel; } C1ActorPoseRead;
 typedef struct { unsigned method,tag; } GscActorAnimationRequest;
 typedef struct { const GscActorAnimationRequest*q;cod1ActorLease_t lease; } C1ActorMapCommand;
 static int insideClock,invalid,cod1MapReview,cod1DisplacedReview,cod1LocoStage;
-static struct { int time,framenum; } level={250,5};
+static struct { int time,framenum,previousTime,spawning,restarted; } level={250,5,200};
 static struct { int busy; } cod1GenericOperation;
 static struct { int busy; uint64_t epoch,revision; } cod1LocoResources={0,5,0};
 static struct { cod1ActorLease_t lease; uint64_t revision; } cod1GenericActors[2];
@@ -43,7 +43,7 @@ typedef struct {
 } C1FActorTagCall;
 static int ActorLookScope(C1ALCall*c){return ActorMapEyeRead(&c->lease,c->now,&c->eye,1);}
 static int ActorLookFence(void*p){return ActorLookScope(p);}
-enum { GSC_ACTOR_LOOK_TAG_ORIGIN=1,GSC_ACTOR_LOOK_TAG_ANGLES,GSC_ACTOR_LOOK_CAN_SHOOT,GSC_ACTOR_LOOK_SHOOT,GSC_ACTOR_LOOK_AIM_AT_POS,GSC_ACTOR_LOOK_MELEE,GSC_ACTOR_LOOK_MAY_MOVE };
+enum { GSC_ACTOR_LOOK_TAG_ORIGIN=1,GSC_ACTOR_LOOK_TAG_ANGLES,GSC_ACTOR_LOOK_CAN_SHOOT,GSC_ACTOR_LOOK_SHOOT,GSC_ACTOR_LOOK_AIM_AT_POS,GSC_ACTOR_LOOK_MELEE,GSC_ACTOR_LOOK_MAY_MOVE,GSC_ACTOR_LOOK_STOP };
 typedef struct {int method;char tag[24];GscEntityRef entity;int now_ms;} GscActorLookRequest;
 static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){return !memcmp(a,b,sizeof(*a));}
 /* Keep the Session and frame callback bodies distinct under /OPT:ICF. */
@@ -57,9 +57,25 @@ static int live=1,normalReads,deathReads,animationReads,pending;
 static int SessionShot(void*ctx){return ctx==&pending;}
 static GscEntityRef muzzleOwner;
 static GscActorLookRequest stepRequest;
+static int receiverMethod=GSC_ACTOR_LOOK_MAY_MOVE;
+enum {GSC_MAP_DEATH=9};
+typedef struct {
+ int selected;
+ struct {int currentSource;uint64_t lastSelectionFrame;}scriptedController;
+ struct {uint64_t frame;}mapPath;
+} cod1ActorRecord_t;
+static cod1ActorRecord_t cod1Actors[2];
+static int cod1EntityReady=1;
+static uint64_t cod1ActorEngineSceneBusyEpoch=99;
+static int ActorClockLease(const GscEntityRef*e,cod1ActorLease_t*l){
+ if(memcmp(e,&muzzleOwner,sizeof(*e)))return 0;
+ l->entity=*e;l->actorIndex=1;l->serial=19;return 1;
+}
+static int ActorMapDeathSource(const cod1ActorRecord_t*a){return a->selected;}
+/* death clock */
 static int MapSessionPendingLookReceiver(const GscEntityRef*input,const GscActorLookRequest*move,int now,int(*current)(void*),void*ctx){
  return (move?move==&stepRequest&&input==&move->entity:input==&muzzleOwner)&&
-    current==SessionShot&&ctx==&pending&&now==250;
+    current==SessionShot&&ctx==&pending&&now==250?(move?move->method:receiverMethod):0;
 }
 static int ActorMapPendingTagLease(const GscEntityRef*e,cod1ActorLease_t*l){return pending;}
 enum {GSC_SPATIAL_GET_EYE=2};
@@ -163,6 +179,36 @@ int main(void){
    shot.method=stepRequest.method=GSC_ACTOR_LOOK_MAY_MOVE;assert(ActorLookAllocation(&call,&lease));
    pending=0;assert(!ActorLookAllocation(&call,&lease));
    puts("PASS pending fire and side-step validation with independent read scopes");
+   {
+    cod1ActorRecord_t*a=cod1Actors+1;
+    receiverMethod=shot.method=stepRequest.method=GSC_ACTOR_LOOK_STOP;
+    a->selected=1;a->scriptedController.currentSource=GSC_MAP_DEATH;
+    a->mapPath.frame=a->scriptedController.lastSelectionFrame=9;
+    f->frame=9;f->identity=8;f->done=1;f->tick=200;f->gameFrame=4;
+    call.bytes=sizeof(muzzleOwner);call.source=&muzzleOwner;
+    assert(ActorLookAllocation(&call,&lease));
+    receiverMethod=GSC_ACTOR_LOOK_MELEE;assert(!ActorLookAllocation(&call,&lease));
+    receiverMethod=GSC_ACTOR_LOOK_STOP;
+    call.bytes=sizeof(stepRequest);call.source=&stepRequest;
+    assert(!ActorLookAllocation(&call,&lease));call.mapEye=2;
+    assert(ActorLookAllocation(&call,&lease)&&!ActorMapPendingMuzzle(&call,&lease));
+#define REJECT_STOP(x,v) do{unsigned char b[sizeof(x)];memcpy(b,&(x),sizeof(x));(x)=(v); \
+ assert(!ActorLookAllocation(&call,&lease));memcpy(&(x),b,sizeof(x));assert(ActorLookAllocation(&call,&lease));}while(0)
+    REJECT_STOP(call.now,251);REJECT_STOP(call.mapCommand,&m);REJECT_STOP(call.current,ActorLookFence);
+    REJECT_STOP(shot.entity.generation,99);REJECT_STOP(stepRequest.method,GSC_ACTOR_LOOK_CAN_SHOOT);
+    REJECT_STOP(level.spawning,1);REJECT_STOP(level.restarted,1);
+    REJECT_STOP(cod1ActorEngineSceneBusyEpoch,muzzleOwner.epoch);REJECT_STOP(invalid,1);
+    REJECT_STOP(a->selected,0);REJECT_STOP(a->scriptedController.currentSource,3);
+    REJECT_STOP(a->scriptedController.lastSelectionFrame,7);REJECT_STOP(f->frame,10);
+    REJECT_STOP(f->open,1);REJECT_STOP(f->done,0);REJECT_STOP(f->count,1);
+    REJECT_STOP(f->poisoned,1);REJECT_STOP(f->nextNote,1);REJECT_STOP(f->tick,150);
+    REJECT_STOP(f->gameFrame,INT_MAX);REJECT_STOP(f->gameFrame,3);
+    f->gameFrame=5;f->tick=250;assert(ActorLookAllocation(&call,&lease));
+    REJECT_STOP(f->gameFrame,4);REJECT_STOP(f->tick,200);
+#undef REJECT_STOP
+    call.mapEye=0;receiverMethod=GSC_ACTOR_LOOK_MAY_MOVE;
+    puts("PASS stopLookAt on the previous and current closed death selection, 23 stale states");
+   }
    {
     GscSpatialNativeRequest copy;
     mapped.receiver=call.entity;mapped.kind=GSC_SPATIAL_GET_EYE;mapped.now_ms=250;
@@ -400,9 +446,12 @@ def main():
     parser.add_argument("--asan", action="store_true")
     args = parser.parse_args()
     source = HOST.read_text(encoding="utf-8")
+    ready = (ROOT / "src/game/gsc_host/g_cod1_actor_map_ready.inc").read_text(encoding="utf-8")
+    clock = ready.index("static int ActorMapDeathLookLease(")
     start = source.index("/* The map owns a separate sparse graph.")
     end = source.index("static int ActorMapLookFrameCurrent(void*);", start)
     fixture = FIXTURE.replace("/* reader */", source[start:end])
+    fixture = fixture.replace("/* death clock */", ready[clock:ready.index("\n}", clock) + 2])
     start = source.index("static int ActorMapTagName(")
     end = source.index("static int ActorLookBeginScope(", start)
     fixture = fixture.replace("/* tag */", source[start:end])

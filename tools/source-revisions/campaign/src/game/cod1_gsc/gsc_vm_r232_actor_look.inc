@@ -32,7 +32,7 @@ int gsc_runtime_select_map_actor_look(GscRuntime*r,const GscActorLookHost*input)
 typedef struct {
     GscRuntime *runtime;Task *task;uint64_t serial,instance,catalog;int now,checking;
     GscActorLookHost host;GscEntityRef entity,argument;int has_argument;uint64_t tagTopology,tagRevision;
-    const GscActorLookRequest *melee,*shot,*expected,*move;
+    const GscActorLookRequest *melee,*shot,*expected,*move,*stop;
     GscEntityRef hull;
     int hullDamage,hullLethal;
     int line,delivering;
@@ -137,10 +137,9 @@ static int actor_look_hits(R232ActorLookLease*l,const GscActorLookReply*reply,in
        !actor_look_hit(r,&l->hull,&l->entity,l->hullDamage,l->hullLethal,line)))return -1;
     return 1;
 }
-/* Entity-only validation is shared by the outgoing combat queries.
- * A movement query or an already issued melee note borrows its own
- * full request during invocation. Never accept one in the other slot
- * or while a damage event is being delivered. */
+/* Return the exact method for both receiver validation and invocation.
+ * A finishing gaze thread can outlive combat MAIN. Its state-only stop
+ * cannot authorize a query, damage callback or aim command. */
 int R232MapPendingLookReceiver(const GscRuntime*r,const GscEntityRef*ref,
  const GscActorLookRequest*request,int(*current)(void*),void*ctx){
  const R232ActorLookLease*l=ctx;
@@ -149,15 +148,17 @@ int R232MapPendingLookReceiver(const GscRuntime*r,const GscEntityRef*ref,
     l->checking||l->shot||l->delivering||!(q=l->expected)||
     !actor_look_scope(l)||l->task->context_retired)return 0;
  if(request){
-  if(q->method==GSC_ACTOR_LOOK_MELEE){
-   if(l->melee!=request||l->move)return 0;
-  }else if(q->method!=GSC_ACTOR_LOOK_MAY_MOVE||l->move!=request||l->melee)return 0;
+  if(q->method==GSC_ACTOR_LOOK_STOP){
+   if(l->stop!=request||l->move||l->melee)return 0;
+  }else if(q->method==GSC_ACTOR_LOOK_MELEE){
+   if(l->melee!=request||l->move||l->stop)return 0;
+  }else if(q->method!=GSC_ACTOR_LOOK_MAY_MOVE||l->move!=request||l->melee||l->stop)return 0;
   if(memcmp(q,request,sizeof(*q)))return 0;
- }else if(l->move||l->melee||
-    (q->method!=GSC_ACTOR_LOOK_CAN_SHOOT&&q->method!=GSC_ACTOR_LOOK_SHOOT&&
+ }else if(l->move||l->melee||l->stop||
+    (q->method!=GSC_ACTOR_LOOK_STOP&&q->method!=GSC_ACTOR_LOOK_CAN_SHOOT&&q->method!=GSC_ACTOR_LOOK_SHOOT&&
      q->method!=GSC_ACTOR_LOOK_MAY_MOVE&&q->method!=GSC_ACTOR_LOOK_MELEE))return 0;
  return q->runtime_identity==l->instance&&q->catalog_identity==l->catalog&&q->now_ms==l->now&&
-    !memcmp(&l->entity,ref,sizeof(*ref))&&!memcmp(&q->entity,ref,sizeof(*ref));
+    !memcmp(&l->entity,ref,sizeof(*ref))&&!memcmp(&q->entity,ref,sizeof(*ref))?q->method:0;
 }
 /* The actor command and model query use distinct views. Neither
  * receiver proof can substitute for the other. */
@@ -323,7 +324,7 @@ static int actor_look_invoke(GscRuntime *r,const Value *receiver,int descriptor,
         mapValidationInput=NULL;
     }else{
         if(r->map_actor_look_enabled&&(kind==GSC_ACTOR_LOOK_CAN_SHOOT||kind==GSC_ACTOR_LOOK_SHOOT||
-           kind==GSC_ACTOR_LOOK_MAY_MOVE||kind==GSC_ACTOR_LOOK_MELEE))l.expected=&original;
+           kind==GSC_ACTOR_LOOK_MAY_MOVE||kind==GSC_ACTOR_LOOK_MELEE||kind==GSC_ACTOR_LOOK_STOP))l.expected=&original;
         ok=host.validate(host.user,&borrowed,l.instance,l.now,error,sizeof(error),actor_look_current,&l);
         l.expected=NULL;
     }
@@ -348,9 +349,11 @@ static int actor_look_invoke(GscRuntime *r,const Value *receiver,int descriptor,
             l.shot=&q;l.expected=&original;
         }else if(kind==GSC_ACTOR_LOOK_MAY_MOVE&&r->map_actor_look_enabled){
             l.move=&q;l.expected=&original;
+        }else if(kind==GSC_ACTOR_LOOK_STOP&&r->map_actor_look_enabled){
+            l.stop=&q;l.expected=&original;
         }
         ok=host.invoke(host.user,&q,&reply,error,sizeof(error),actor_look_current,&l);
-        l.melee=l.shot=l.move=l.expected=NULL;
+        l.melee=l.shot=l.move=l.stop=l.expected=NULL;
     }
     error[sizeof(error)-1]=0;
     if(!actor_look_current(&l))goto retired;if(ok!=1||memcmp(&q,&original,sizeof(q)))goto refused;

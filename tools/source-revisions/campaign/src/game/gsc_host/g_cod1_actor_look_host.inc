@@ -83,7 +83,7 @@ static int ActorMapPendingMuzzle(const C1ALCall*c,cod1ActorLease_t*l){
  if(q->method==GSC_ACTOR_LOOK_MELEE){
   const GscActorLookRequest*input=c->source;
   if(!input||memcmp(input,q,sizeof(*input))||
-     !MapSessionPendingLookReceiver(&input->entity,input,c->now,c->current,c->ctx))return 0;
+     MapSessionPendingLookReceiver(&input->entity,input,c->now,c->current,c->ctx)!=GSC_ACTOR_LOOK_MELEE)return 0;
  }else if(q->method!=GSC_ACTOR_LOOK_CAN_SHOOT&&q->method!=GSC_ACTOR_LOOK_SHOOT)return 0;
  return ActorMapPendingTagLease(&c->entity,l);
 }
@@ -112,21 +112,29 @@ static int ActorMapPendingQuery(const C1ALCall*c,cod1ActorLease_t*l){
     !memcmp(q->tag,"tag_flash",sizeof("tag_flash"))&&!memcmp(c->source,q,sizeof(*q))&&
     ActorDeathTagRead(c)&&ActorMapPendingTagLease(&c->entity,l);
 }
-/* A side-step test can resume before killanimscript at the next
- * selection. Borrow only the same pending allocation for the synchronous
- * trace. No muzzle, tag, animation or movement write is authorized. */
+static int ActorMapDeathLookLease(const GscEntityRef*,cod1ActorLease_t*);
+/* Validation has only the receiver. The VM identifies the precise
+ * operation in both phases. Only stopLookAt can edit the 64-byte Look
+ * state after death selection. It cannot sample a muzzle or edit nodes. */
 static int ActorMapPendingLook(const C1ALCall*c,cod1ActorLease_t*l){
- const GscActorLookRequest*move=NULL;
+ const GscActorLookRequest*q=NULL;
  const GscEntityRef*ref;
- if(c->mapEye||c->mapCommand||!c->source)return 0;
- if(c->bytes==sizeof(GscEntityRef))ref=c->source;
- else{
-  if(c->bytes!=sizeof(*move)||!(move=c->source)||move->method!=GSC_ACTOR_LOOK_MAY_MOVE||move->now_ms!=c->now||
-     !c->copy||memcmp(move,c->copy,sizeof(*move)))return 0;
-  ref=&move->entity;
+ int method;
+ if(c->mapCommand||!c->source)return 0;
+ if(c->bytes==sizeof(GscEntityRef)){
+  if(c->mapEye)return 0;
+  ref=c->source;
+ }else{
+  if(c->bytes!=sizeof(*q)||!(q=c->source)||q->now_ms!=c->now||
+     !c->copy||memcmp(q,c->copy,sizeof(*q))||
+     (c->mapEye==2?q->method!=GSC_ACTOR_LOOK_STOP:c->mapEye||q->method!=GSC_ACTOR_LOOK_MAY_MOVE))return 0;
+  ref=&q->entity;
  }
- return ActorRefEqual(ref,&c->entity)&&MapSessionPendingLookReceiver(ref,move,c->now,c->current,c->ctx)&&
-    ActorMapPendingTagLease(&c->entity,l);
+ if(!ActorRefEqual(ref,&c->entity))return 0;
+ method=MapSessionPendingLookReceiver(ref,q,c->now,c->current,c->ctx);
+ if(!method||(q&&method!=q->method))return 0;
+ if(method==GSC_ACTOR_LOOK_STOP)return ActorMapDeathLookLease(&c->entity,l);
+ return ActorMapPendingTagLease(&c->entity,l);
 }
 static int ActorLookAllocation(C1ALCall*c,cod1ActorLease_t*l){
  if(c->mapCommand&&c->mapCommand->q&&c->mapCommand->q==c->source&&

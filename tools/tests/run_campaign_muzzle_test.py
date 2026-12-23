@@ -31,7 +31,7 @@ typedef struct {
  const Task *task;
  uint64_t instance,catalog;
  GscEntityRef entity;
- const GscActorLookRequest *move;
+ const GscActorLookRequest *move,*stop;
 } R232ActorLookLease;
 typedef struct {
  int checking;
@@ -44,7 +44,7 @@ typedef struct {
  void *context;
  GscActorLookRequest q;
 } SessionMapActorLookLease;
-enum {GSC_ACTOR_LOOK_CAN_SHOOT=1,GSC_ACTOR_LOOK_SHOOT=2,GSC_ACTOR_LOOK_MELEE=3,GSC_ACTOR_LOOK_MAY_MOVE=4};
+enum {GSC_ACTOR_LOOK_CAN_SHOOT=1,GSC_ACTOR_LOOK_SHOOT=2,GSC_ACTOR_LOOK_MELEE=3,GSC_ACTOR_LOOK_MAY_MOVE=4,GSC_ACTOR_LOOK_STOP=5};
 static int vmScope=1,sessionScope=1;
 static int actor_look_scope(const R232ActorLookLease*l){return l->task&&vmScope;}
 static int session_map_actor_look_scope(const SessionMapActorLookLease*l){return sessionScope;}
@@ -133,7 +133,24 @@ int main(void){
  FAIL(t.context_retired,1,VALID());FAIL(r.map_actor_look_enabled,0,VALID());
  q.method=GSC_ACTOR_LOOK_MELEE;assert(VALID());FAIL(q.entity.generation,5,VALID());
  FAIL(q.method,GSC_ACTOR_LOOK_TAG_ANGLES,VALID());
- q.method=GSC_ACTOR_LOOK_MAY_MOVE;assert(VALID());
+ q.method=GSC_ACTOR_LOOK_STOP;assert(VALID()==GSC_ACTOR_LOOK_STOP);
+ {
+  GscActorLookRequest stop=q;
+  session.borrowed=vm.stop=&stop;session.input=&stop.entity;
+  session.q=stop;session.q.now_ms=650;
+#define FINISH() MapSessionPendingLookReceiver(&session.q.entity,&session.q,650,session_map_actor_look_current,&session)
+  assert(!VALID()&&FINISH()==GSC_ACTOR_LOOK_STOP);
+  FAIL(session.borrowed,&q,FINISH());FAIL(session.input,&ref,FINISH());
+  FAIL(session.q.now_ms,500,FINISH());FAIL(session.q.entity.generation,3,FINISH());
+  FAIL(session.q.method,GSC_ACTOR_LOOK_MAY_MOVE,FINISH());FAIL(vm.stop,NULL,FINISH());
+  FAIL(vm.move,&stop,FINISH());FAIL(vm.melee,&stop,FINISH());FAIL(vm.shot,1,FINISH());
+  FAIL(vm.stop,&q,FINISH());FAIL(vm.delivering,1,FINISH());FAIL(vm.expected,NULL,FINISH());
+  FAIL(stop.entity.generation,3,FINISH());FAIL(stop.now_ms,650,FINISH());
+  FAIL(t.context_retired,1,FINISH());FAIL(sessionScope,0,FINISH());FAIL(vmScope,0,FINISH());
+  session.borrowed=vm.stop=NULL;session.input=&ref;
+#undef FINISH
+ }
+ q.method=GSC_ACTOR_LOOK_MAY_MOVE;assert(VALID()==GSC_ACTOR_LOOK_MAY_MOVE);
  {
   GscActorLookRequest step=q;
   session.borrowed=vm.move=&step;session.input=&step.entity;
@@ -144,7 +161,7 @@ int main(void){
   FAIL(session.borrowed,&q,MOVE());FAIL(session.input,&ref,MOVE());
   FAIL(session.q.now_ms,500,MOVE());FAIL(session.q.entity.generation,5,MOVE());
   FAIL(session.q.method,GSC_ACTOR_LOOK_SHOOT,MOVE());FAIL(vm.move,NULL,MOVE());
-  FAIL(vm.move,&q,MOVE());FAIL(vm.shot,1,MOVE());FAIL(step.now_ms,650,MOVE());
+  FAIL(vm.stop,&step,MOVE());FAIL(vm.move,&q,MOVE());FAIL(vm.shot,1,MOVE());FAIL(step.now_ms,650,MOVE());
   FAIL(t.context_retired,1,MOVE());FAIL(sessionScope,0,MOVE());FAIL(vmScope,0,MOVE());
   session.borrowed=vm.move=NULL;session.input=&ref;
 #undef MOVE
@@ -185,7 +202,7 @@ int main(void){
 #define NOTE() MapSessionPendingLookReceiver(&session.q.entity,&session.q,650,session_map_actor_look_current,&session)
 #define SAMPLE() ActorLookPrepareQuery(&melee,&read)
    assert(!VALID()&&NOTE()&&SAMPLE()&&CURRENT()&&!memcmp(&prior,&read,sizeof(read)));
-   FAIL(vm.move,&note,SAMPLE());FAIL(vm.melee,NULL,SAMPLE());FAIL(vm.melee,&original,SAMPLE());
+   FAIL(vm.stop,&note,SAMPLE());FAIL(vm.move,&note,SAMPLE());FAIL(vm.melee,NULL,SAMPLE());FAIL(vm.melee,&original,SAMPLE());
    FAIL(vm.shot,1,SAMPLE());FAIL(vm.delivering,1,SAMPLE());FAIL(vm.checking,1,SAMPLE());
    FAIL(vm.expected,NULL,SAMPLE());FAIL(vmScope,0,SAMPLE());FAIL(sessionScope,0,SAMPLE());
    FAIL(t.context_retired,1,SAMPLE());FAIL(session.checking,1,SAMPLE());
@@ -199,7 +216,7 @@ int main(void){
    FAIL(melee.lease.serial,34,SAMPLE());FAIL(phase.previousTime,550,SAMPLE());FAIL(pending,0,SAMPLE());
    assert(g->revision==68&&g->tick==600&&f->gameFrame==12&&f->frame==9);
    assert(!memcmp(&prior,&read,sizeof(read)));
-   puts("PASS pending melee borrows the original note and previous pose, 29 stale or crossed inputs");
+   puts("PASS pending melee borrows the original note and previous pose, 30 stale or crossed inputs");
    vm.melee=session.borrowed=NULL;vm.expected=&q;session.input=&ref;
 #undef SAMPLE
 #undef NOTE

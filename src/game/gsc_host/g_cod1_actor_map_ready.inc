@@ -103,6 +103,22 @@ static int ActorMapDeathPoseLease(const GscEntityRef*ref,cod1ActorLease_t*l){
     ((!f->open&&f->done&&f->frame==a->mapPath.frame)||
      (f->open&&!f->done&&f->frame>a->mapPath.frame&&G_Cod1GscMapPathPartial(l,f->identity,f->frame)));
 }
+/* A stopLookAt can follow its eye blends before this tick's actor pass.
+ * Only the selected death MAIN can still own the last closed clock.
+ * The look command verifies this same projection across the callbacks. */
+static int ActorMapDeathLookLease(const GscEntityRef*ref,cod1ActorLease_t*l){
+ const cod1ActorRecord_t*a;
+ const C1FaceFrame*f;
+ if(!cod1EntityReady||level.spawning||level.restarted||!ActorClockLease(ref,l)||
+    cod1ActorEngineSceneBusyEpoch==ref->epoch||!ActorMapFaceBound(l->actorIndex))return 0;
+ a=cod1Actors+l->actorIndex;f=cod1FaceFrames+l->actorIndex;
+ return ActorMapDeathSource(a)&&a->scriptedController.currentSource==GSC_MAP_DEATH&&
+    a->scriptedController.lastSelectionFrame==a->mapPath.frame&&
+    f->frame==a->mapPath.frame&&f->done&&!f->open&&!f->poisoned&&!f->count&&!f->nextNote&&
+    ((f->tick==level.time&&f->gameFrame==level.framenum)||
+     (f->tick==level.previousTime&&f->tick<level.time&&f->gameFrame>=0&&
+      f->gameFrame<INT_MAX&&f->gameFrame+1==level.framenum));
+}
 static int ActorMapPendingCoverMove(const cod1ActorLease_t*,const cod1ActorRecord_t*);
 /* The scheduler already holds a completed, same-frame clock. A pending
  * scripted record owns its own dispatch and always takes priority. */

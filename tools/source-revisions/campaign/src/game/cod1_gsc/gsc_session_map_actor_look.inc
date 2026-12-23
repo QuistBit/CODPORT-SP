@@ -62,13 +62,14 @@ int MapSessionPendingLookReceiver(const GscEntityRef*input,const GscActorLookReq
  if(current!=session_map_actor_look_current||!l||l->checking||now!=l->hostNow)return 0;
  if(request){
   if(request!=&l->q||request->now_ms!=now||
-     (request->method!=GSC_ACTOR_LOOK_MAY_MOVE&&request->method!=GSC_ACTOR_LOOK_MELEE)||
+     (request->method!=GSC_ACTOR_LOOK_STOP&&request->method!=GSC_ACTOR_LOOK_MAY_MOVE&&
+       request->method!=GSC_ACTOR_LOOK_MELEE)||
      !l->borrowed||l->borrowed->method!=request->method||
      l->input!=&l->borrowed->entity||input!=&request->entity||
      memcmp(input,&l->forwardedOwner,sizeof(*input)))return 0;
  }else if(l->borrowed||input!=&l->forwardedOwner)return 0;
- return session_map_actor_look_scope(l)&&
-    R232MapPendingLookReceiver(l->r,l->input,l->borrowed,l->current,l->context);
+ if(!session_map_actor_look_scope(l))return 0;
+ return R232MapPendingLookReceiver(l->r,l->input,l->borrowed,l->current,l->context);
 }
 extern int R232MapLookCaller(int(*current)(void*));
 extern GscActorCatalogView R232MapLookData(const GscRuntime*,const GscAnimationCatalog*,
