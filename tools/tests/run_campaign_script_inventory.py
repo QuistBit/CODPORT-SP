@@ -149,7 +149,7 @@ def describe(records, keys):
                 extra.append([source, fn, line, target, name, argc, formal])
     return dict(modules=len(keys), **labels, errors=problems, surplus_arguments=extra)
 
-def static_calls(records, group, entry):
+def static_calls(records, group, entry, reached=None):
     # This is a conservative walk of named calls and function references.
     # It cannot identify computed targets or native entry points.
     edges = defaultdict(list)
@@ -159,7 +159,8 @@ def static_calls(records, group, entry):
         for kind, line, fn, target, name, argc, local, computed in records[k]["calls"]:
             if target or local:
                 edges[k, fn.lower()].append((target or k, name))
-    reached = set()
+    if reached is None:
+        reached = set()
     todo = [(entry, "main")]
     while todo:
         key = todo.pop()
@@ -265,7 +266,8 @@ def link(exe, modules, catalogs, records, roots, entry, bsp=None):
         base = set(closure(records, roots + [entry]))
         summary["bsp"] = dict(bsp, extra_modules=[k for k in group if k not in base],
                               unlinked_turret_scripts=sorted(set(bsp["turret_scripts"].values()) - set(group) - {""}))
-    summary.update(static_calls(records, group, entry))
+    reached = set()
+    summary.update(static_calls(records, group, entry, reached))
     summary.update(explicit_modules=len(closure(records, [entry])), trees=trees)
     leaves = []
     missing = [t for t in trees if t not in catalogs]
@@ -293,16 +295,32 @@ def link(exe, modules, catalogs, records, roots, entry, bsp=None):
             summary["resolved_handles"] = int(detail[2])
             if int(detail[2]) != sum(3 if k.startswith("aitype/") else 1 for k in implicit):
                 raise ValueError(f"{entry} incomplete BSP handles")
-            held, leaves = [], []
+            held, leaves, deferred, counts = [], [], [], None
             for line in rows:
                 row = line.split("\t")
-                if row[0] == "!held":
+                if row[0] == "!deferred":
+                    _, module, fn, line, column, method, argc, kind = row
+                    key = (canonical(module), fn.lower())
+                    if key[0] not in group or key[1] not in records[key[0]]["functions"] or not method:
+                        raise ValueError(f"{entry} missing compiled receiver origin")
+                    deferred.append(dict(module=key[0], function=key[1], line=int(line), column=int(column), kind=kind,
+                                         method=method.lower(), argc=int(argc), named=key in reached))
+                elif row[0] == "!receivers":
+                    if counts is not None:
+                        raise ValueError(f"{entry} duplicate receiver summary")
+                    counts = list(map(int, row[1:]))
+                elif row[0] == "!held":
                     _, module, fn, tree = row
                     if tree not in missing:
                         raise ValueError(f"{entry} held a body with an available catalog")
                     held.append(dict(module=module, function=fn, missing_tree=tree))
                 else:
                     leaves.append(row)
+            if (not counts or len(counts) != 3 or counts[2] != len(deferred)
+                    or counts[0] + counts[1] < counts[2]):
+                raise ValueError(f"{entry} incomplete receiver summary")
+            summary["receiver_sites"] = counts[0] + counts[1]
+            summary["deferred_receivers"] = deferred
             summary["blocked_animation_entries"] = held
             summary.update(animation_entries=int(detail[1]), leaves=len(leaves),
                            clips=len({leaf[2] for leaf in leaves}))

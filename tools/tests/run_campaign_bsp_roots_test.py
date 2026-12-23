@@ -52,6 +52,18 @@ def check(exe, folder):
     summary = verify()
     assert summary["stage"] == "bound" and summary["resolved_handles"] == 5, summary
     assert not summary["bsp"]["unlinked_turret_scripts"]
+    assert summary["receiver_sites"] == 0 and not summary["deferred_receivers"]
+    original = sources[entry]
+    sources[entry] = (b'main(){ self localcmd(); self NotBound(1,2); x=self readunknown(); } '
+                      b'localcmd(){} dormant(){self notbound();}')
+    summary = verify()
+    assert summary["stage"] == "bound" and summary["receiver_sites"] == 4, summary
+    assert sorted((c["method"], c["argc"], c["named"], c["kind"]) for c in summary["deferred_receivers"]) == [
+        ("notbound", 0, False, "statement"), ("notbound", 2, True, "statement"),
+        ("readunknown", 0, True, "expression")], summary
+    sites = summary["deferred_receivers"]
+    assert {s["line"] for s in sites} == {1} and len({s["column"] for s in sites}) == 3
+    sources[entry] = original
     sources["animscripts/mount/test"] = b"orphan(){}"
     missing = verify()
     assert missing["stage"] == "handles" and missing["detail"] == ["animscripts/mount/test", "main"], missing

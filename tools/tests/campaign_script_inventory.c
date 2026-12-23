@@ -215,6 +215,35 @@ static int bundle(uint32_t count,const char*entry){
         printf("binding\tdeclared trees or referenced leaves refused\n");goto done;
     }
     printf("bound\t%d\t%d\t%d\n",gsc_program_link_function_count(g),bound->entry_count,resolved);
+    /* The receiver preflight deliberately permits an unbound name. Inspect
+     * the committed IR, including expression receivers, after all profile
+     * selectors and local/qualified shadowing decisions have run. */
+    unsigned methods=0,expressions=0,rejected=0;
+    for(int i=0;i<g->func_count;i++){
+        const Func *fn=g->funcs+i;
+        for(int j=fn->start;j<fn->end;j++){
+            const Instr *v=g->code+j;
+            if(v->kind!=I_METHOD&&v->kind!=I_METHOD_THREAD)continue;
+            methods++;
+            if(v->receiver_binding_kind==GSC_RECEIVER_TARGET_NONE){
+                printf("!deferred\t%s\t%s\t%d\t%d\t%s\t%d\t%s\n",
+                       g->modules[fn->module],fn->name,v->line,v->col,v->name,v->argc,
+                       v->kind==I_METHOD?"statement":"thread");
+                rejected++;
+            }
+        }
+        for(int j=fn->expr_start;j<fn->expr_end;j++){
+            const Expr *v=g->expr+j;
+            if(v->kind!=E_METHOD_CALL)continue;
+            expressions++;
+            if(v->receiver_binding_kind==GSC_RECEIVER_TARGET_NONE){
+                printf("!deferred\t%s\t%s\t%d\t%d\t%s\t%d\texpression\n",
+                       g->modules[fn->module],fn->name,v->audit_line,v->audit_col,v->name,v->argc);
+                rejected++;
+            }
+        }
+    }
+    printf("!receivers\t%u\t%u\t%u\n",methods,expressions,rejected);
     for(int i=0;i<g->func_count;i++){
         const Func *fn=g->funcs+i;
         if(fn->missing_map_tree)
