@@ -4,6 +4,16 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0718 · [E0720](native-game-runtime/evidence/iteration-0718/README.md)
+
+Исправлена остановка E0719 у укрытия 139. В Pathfinder две проверки Lite без god дошли до цели 3. После высадки бойцы ищут линию огня и стреляют. У стрелка в окне проверены 40 поз до контакта пули с бойцом другой команды. Оценки сохранены.
+
+Затронуты в технической работе — [Actor · создание, привязка и INIT](ENGINE_SYSTEMS_READINESS.md#s-actor), [Sentient · состояние, команды и память](ENGINE_SYSTEMS_READINESS.md#s-sentient), [Группы и координация NPC](ENGINE_SYSTEMS_READINESS.md#s-squad), [PathNodes · граф, видимость и связи](ENGINE_SYSTEMS_READINESS.md#s-nodes), [Навигация · поиск пути и цель](ENGINE_SYSTEMS_READINESS.md#s-route), [Передвижение и физика NPC](ENGINE_SYSTEMS_READINESS.md#s-motion), [NPC · атака, стрельба и укрытия](ENGINE_SYSTEMS_READINESS.md#s-npc-combat), [Выбор противника и оценка угроз](ENGINE_SYSTEMS_READINESS.md#s-threat), [Восприятие · глаза, сектор и видимость](ENGINE_SYSTEMS_READINESS.md#s-vision), [ENGINE · point sight и кеш видимости](ENGINE_SYSTEMS_READINESS.md#s-sight-query), [GSC VM · задачи и кадры вызова](ENGINE_SYSTEMS_READINESS.md#s-vm), [GSC · встроенные методы и поля объектов](ENGINE_SYSTEMS_READINESS.md#s-natives), [GSC · R237, ожидания и продолжение кадра](ENGINE_SYSTEMS_READINESS.md#s-scheduler), [XAnim · банк, дерево и часы](ENGINE_SYSTEMS_READINESS.md#s-xanim), [DObj · скелет, кости и теги](ENGINE_SYSTEMS_READINESS.md#s-dobj), [Взгляд, поворот корпуса и ориентация](ENGINE_SYSTEMS_READINESS.md#s-look), [Здоровье, урон и события попадания](ENGINE_SYSTEMS_READINESS.md#s-damage), [Жизненный цикл gentity_t · delete, G_FreeEntity и освобождение данных VM](ENGINE_SYSTEMS_READINESS.md#s-entity-lifetime), [Cvar, CFG и привязки настроек](ENGINE_SYSTEMS_READINESS.md#s-config), [Реестры ресурсов, precache и configstrings](ENGINE_SYSTEMS_READINESS.md#s-resources), [GAME · сущности и жизненный цикл уровня](ENGINE_SYSTEMS_READINESS.md#s-game).
+
+**Сверка зависимостей.** Сверены 82 системы, 201 зависимость без циклов и 167 путей исходников. Исправлена остановка E0719 у укрытия 139. В Pathfinder две проверки Lite без god дошли до цели 3. После высадки бойцы ищут линию огня и стреляют. У стрелка в окне проверены 40 поз до контакта пули с бойцом другой команды.
+
+Критерии и оценки не изменились.
+
 ## 0717 · [E0719](native-game-runtime/evidence/iteration-0717/README.md)
 
 После высадки бойцы расходятся, меняют противника и сохраняют точку в строю при движении к укрытию. В прогоне 440 появился стрелок у окна. В двух запусках Lite без god проверены установка маяка и начало цели 3. Сокращено время подготовки предметов. Оценки сохранены.
