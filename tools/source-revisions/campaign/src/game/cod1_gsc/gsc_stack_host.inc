@@ -55,7 +55,9 @@ static int stack_global_value(GscRuntime *r, const Expr *e, const Value *args, i
     case GSC_EXPR_TARGET_VEHICLE_SPAWN_NATIVE:
         return vehicle_spawn_call(r,args,argc,line,out);
     case GSC_EXPR_TARGET_TURRET_PRECACHE_NATIVE:
-        return turret_precache_call(r,args,argc,line,out);
+        return resource_precache_call(r,args,argc,line,out,0);
+    case GSC_EXPR_TARGET_VEHICLE_PRECACHE_NATIVE:
+        return resource_precache_call(r,args,argc,line,out,1);
     case GSC_EXPR_TARGET_TURRET_SPAWN_NATIVE:
         return turret_spawn_call(r,args,argc,line,out);
     case GSC_EXPR_TARGET_AI_ARRAY_NATIVE:

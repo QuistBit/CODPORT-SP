@@ -192,7 +192,7 @@ struct GscProgram { int automatic_declarations_pending; int r243s_requested;R243
                     int delete_transactions_selected,grenade_items_selected,yaw_motion_selected,map_moveto_selected,actor_goal_selected,map_actor_goal_selected,carbine_items_selected;
                     int turrets_selected,map_turret_commands,map_turret_events;int turret_animations_selected,training_rigs_selected,entity_tree_selected,entity_scripted_selected;int actor_animations_selected,map_actor_animations_selected;int actor_look_selected,map_actor_look_selected;int random_range_selected,float32_random_range_selected;int r232_source_float_selected,map_source_float_selected;int native_quoted_strings_selected;int function_admission_selected;uint64_t function_admission_token;int developer_selected,developer_value_only,map_developer_selected,map_developer_linking;GscDeveloperScriptSelection developer;
                     int endon_selected,waittillmatch_selected,owned_wait_delivery_selected;
-                    int bullet_trace_selected;int local_identifier_case_selected,linked_map_declarations;int loop_sound_selected;int sound_notify_selected; int training_opening_selected;int script_sound_selected,player_natives_selected,map_player_methods_selected,player_normal_health_selected,player_viewmodel_selected,player_max_ammo_selected,player_stance_permissions_selected,entity_links_selected,hints_selected,damage_selected,magicbullet_selected,entity_operations_selected,spatial_natives_selected,entity_coordinates_selected; int entity_model_methods_selected,spawner_team_method_selected,vehicle_spawn_selected,turret_spawn_selected,turret_precache_selected,vehicle_methods_selected,vehicle_reads_selected,model_part_selected,weapon_classname_selected,weapon_model_selected,namespace_length_selected,map_animation_length_selected,animation_length_selected,animation_methods_selected,anim_data_selected,animation_refs_selected; int start_origin_selected; int animation_namespace_selected; GscMapAnimationNames map_animation_names; int namespace_start_origin_selected,map_start_pose_selected; int stance_selected,animtime_selected,move_delta_selected;unsigned actor_float_selected;
+                    int bullet_trace_selected;int local_identifier_case_selected,linked_map_declarations;int loop_sound_selected;int sound_notify_selected; int training_opening_selected;int script_sound_selected,player_natives_selected,map_player_methods_selected,player_normal_health_selected,player_viewmodel_selected,player_max_ammo_selected,player_stance_permissions_selected,entity_links_selected,hints_selected,damage_selected,magicbullet_selected,entity_operations_selected,spatial_natives_selected,entity_coordinates_selected; int entity_model_methods_selected,spawner_team_method_selected,vehicle_spawn_selected,turret_spawn_selected,turret_precache_selected,vehicle_precache_selected,vehicle_methods_selected,vehicle_reads_selected,model_part_selected,weapon_classname_selected,weapon_model_selected,namespace_length_selected,map_animation_length_selected,animation_length_selected,animation_methods_selected,anim_data_selected,animation_refs_selected; int start_origin_selected; int animation_namespace_selected; GscMapAnimationNames map_animation_names; int namespace_start_origin_selected,map_start_pose_selected; int stance_selected,animtime_selected,move_delta_selected;unsigned actor_float_selected;
                     int console_int32_selected; int vector_arithmetic_selected; int large_sources_selected;int vector_math_selected,integer_bitwise_selected,string_int_concat_selected,node_queries_selected,vehicle_nodes_selected,hud_elements_selected,entity_collision_selected,disconnectpaths_selected,ai_arrays_selected;
                     int linked, invalid, entry_fn, requires_animtree, entity_mode, access_mode, event_mode, state_mode, controls_mode, flow_mode, arrays_mode, results_mode;
                     int requires_game_values, requires_receiver_method;
@@ -381,6 +381,7 @@ struct GscRuntime { StackProgram stack_program; StackStrings stack_strings; Stac
                     GscModelPartHost model_part;int model_part_enabled,model_part_busy;
  GscVehicleSpawnHost vehicle_spawn;int vehicle_spawn_enabled,vehicle_spawn_busy;
  GscTurretPrecacheHost turret_precache;int turret_precache_enabled,turret_precache_busy;
+    GscVehiclePrecacheHost vehicle_precache;int vehicle_precache_enabled;
  GscTurretSpawnHost turret_spawn;int turret_spawn_enabled,turret_spawn_busy;
  GscBulletTraceHost bullet_trace;int bullet_trace_enabled,bullet_trace_busy;
  GscVehicleMethodHost vehicle_methods;int vehicle_methods_enabled;
@@ -704,6 +705,7 @@ static unsigned mission_static_issues(const GscProgram *g,int kind,const int *ar
 #define WEAPON_MODEL_STATEMENT_TARGET 8192
 #define VEHICLE_SPAWN_STATEMENT_TARGET 8196
 #define TURRET_PRECACHE_STATEMENT_TARGET 8199
+#define VEHICLE_PRECACHE_STATEMENT_TARGET 16002
 #define TURRET_SPAWN_STATEMENT_TARGET 8198
 #define BULLET_TRACE_STATEMENT_TARGET 8197
 #define MAGICBULLET_STATEMENT_TARGET 16001
@@ -821,6 +823,9 @@ static int randomfloat_literal_bits(const GscProgram *g,int index,uint32_t *out)
 static int bullet_trace_descriptor(const GscProgram*g,const char*n){return g->bullet_trace_selected&&callable_name_equal(g,n,"bulletTrace");}
 static int vehicle_spawn_descriptor(const GscProgram*g,const char*n){return g->vehicle_spawn_selected&&callable_name_equal(g,n,"spawnVehicle");}
 static int turret_precache_descriptor(const GscProgram*g,const char*n){return g->turret_precache_selected&&callable_name_equal(g,n,"precacheTurret");}
+static int vehicle_precache_descriptor(const GscProgram*g,const char*n){
+    return g->vehicle_precache_selected&&callable_name_equal(g,n,"precacheVehicle");
+}
 static int turret_spawn_descriptor(const GscProgram*g,const char*n){return g->turret_spawn_selected&&callable_name_equal(g,n,"spawnTurret");}
 static int model_part_descriptor(const GscProgram*g,const char*n){return g->model_part_selected&&callable_name_equal(g,n,"getPartName");}
 static int weapon_classname_descriptor(const GscProgram*g,const char*n){return g->weapon_classname_selected&&callable_name_equal(g,n,"getWeaponClassname");}
@@ -3664,6 +3669,13 @@ static int program_link_strict(GscProgram *g,const Func *selected,const char *en
          if(vehicle_spawn_issues(g,i->args,i->argc)){if(error&&error_size)snprintf(error,error_size,"line %d: spawnVehicle requires three strings and two vectors",i->line);return 0;}
          i->target=-1-VEHICLE_SPAWN_STATEMENT_TARGET;continue;
         }
+        if(try_native&&vehicle_precache_descriptor(g,i->name)){
+         if(vehicle_precache_issues(g,i->args,i->argc)){
+          if(error&&error_size)snprintf(error,error_size,"line %d: precacheVehicle requires a definition name",i->line);
+          return 0;
+         }
+         i->target=-1-VEHICLE_PRECACHE_STATEMENT_TARGET;continue;
+        }
         if(try_native&&turret_precache_descriptor(g,i->name)){
          if(turret_precache_issues(g,i->args,i->argc)){if(error&&error_size)snprintf(error,error_size,"line %d: precacheTurret requires valid argument count",i->line);return 0;}
          i->target=-1-TURRET_PRECACHE_STATEMENT_TARGET;continue;
@@ -3884,7 +3896,7 @@ static int program_link_strict(GscProgram *g,const Func *selected,const char *en
                         e->line,e->name,e->argc);
                     return 0;
                 }
-            } else if(binding.kind==GSC_EXPR_TARGET_BULLET_TRACE_NATIVE||binding.kind==GSC_EXPR_TARGET_VEHICLE_SPAWN_NATIVE||binding.kind==GSC_EXPR_TARGET_TURRET_PRECACHE_NATIVE||binding.kind==GSC_EXPR_TARGET_TURRET_SPAWN_NATIVE||binding.kind==R243_EXPR_TARGET_MOVE_DELTA||binding.kind==GSC_EXPR_TARGET_R232_RANDOM_RANGE||binding.kind==GSC_EXPR_TARGET_START_ORIGIN_NATIVE||binding.kind==GSC_EXPR_TARGET_AI_ARRAY_NATIVE||binding.kind==GSC_EXPR_TARGET_HUDELEM_NATIVE||binding.kind==GSC_EXPR_TARGET_NODE_QUERY_NATIVE||binding.kind==GSC_EXPR_TARGET_VECTOR_MATH_NATIVE||binding.kind==GSC_EXPR_TARGET_ENTITY_NATIVE||binding.kind==GSC_EXPR_TARGET_RESOURCE_NATIVE||
+            } else if(binding.kind==GSC_EXPR_TARGET_BULLET_TRACE_NATIVE||binding.kind==GSC_EXPR_TARGET_VEHICLE_SPAWN_NATIVE||binding.kind==GSC_EXPR_TARGET_VEHICLE_PRECACHE_NATIVE||binding.kind==GSC_EXPR_TARGET_TURRET_PRECACHE_NATIVE||binding.kind==GSC_EXPR_TARGET_TURRET_SPAWN_NATIVE||binding.kind==R243_EXPR_TARGET_MOVE_DELTA||binding.kind==GSC_EXPR_TARGET_R232_RANDOM_RANGE||binding.kind==GSC_EXPR_TARGET_START_ORIGIN_NATIVE||binding.kind==GSC_EXPR_TARGET_AI_ARRAY_NATIVE||binding.kind==GSC_EXPR_TARGET_HUDELEM_NATIVE||binding.kind==GSC_EXPR_TARGET_NODE_QUERY_NATIVE||binding.kind==GSC_EXPR_TARGET_VECTOR_MATH_NATIVE||binding.kind==GSC_EXPR_TARGET_ENTITY_NATIVE||binding.kind==GSC_EXPR_TARGET_RESOURCE_NATIVE||
                       binding.kind==GSC_EXPR_TARGET_OBJECTIVE_NATIVE||binding.kind==GSC_EXPR_TARGET_CONSOLE_NATIVE||binding.kind==GSC_EXPR_TARGET_HUD_NATIVE||binding.kind==GSC_EXPR_TARGET_MISSION_NATIVE||binding.kind==GSC_EXPR_TARGET_BLAST_NATIVE||binding.kind==GSC_EXPR_TARGET_QUAKE_NATIVE||binding.kind==GSC_EXPR_TARGET_FX_NATIVE||binding.kind==GSC_EXPR_TARGET_CVAR_NATIVE||binding.kind==GSC_EXPR_TARGET_SHELLSHOCK_NATIVE||binding.kind==GSC_EXPR_TARGET_DEBUG_TEXT_NATIVE||binding.kind==GSC_EXPR_TARGET_DEBUG_LINE_NATIVE||binding.kind==GSC_EXPR_TARGET_AMBIENT_NATIVE||binding.kind==GSC_EXPR_TARGET_PRECACHE_ITEM_NATIVE||binding.kind==GSC_EXPR_TARGET_SAVE_GAME_NATIVE||binding.kind==GSC_EXPR_TARGET_TAG_FX_NATIVE||binding.kind==GSC_EXPR_TARGET_NATIVE_QUERY||binding.kind==GSC_EXPR_TARGET_SPAWNER_ARRAY_NATIVE||binding.kind==GSC_EXPR_TARGET_RANDOMINT_NATIVE||binding.kind==GSC_EXPR_TARGET_RANDOMFLOAT_NATIVE||binding.kind==GSC_EXPR_TARGET_KEYBINDING_NATIVE||binding.kind==GSC_EXPR_TARGET_STRUCT_NATIVE||binding.kind==GSC_EXPR_TARGET_ENTITY_QUERY_NATIVE||binding.kind==GSC_EXPR_TARGET_WEAPON_MODEL_NATIVE||binding.kind==GSC_EXPR_TARGET_MODEL_PART_NATIVE||binding.kind==GSC_EXPR_TARGET_WEAPON_CLASSNAME_NATIVE||binding.kind==GSC_EXPR_TARGET_ANIMATION_LENGTH_NATIVE) {
                 if(binding.issues) {
                     if(error&&error_size)snprintf(error,error_size,
@@ -5332,7 +5344,8 @@ static int invoke_builtin_statement(GscRuntime *r,int id,const Value *args,
     if(id==MAGICBULLET_STATEMENT_TARGET)return magicbullet_invoke(r,args,argc,line);
     if(id==BULLET_TRACE_STATEMENT_TARGET){Value ignored;return bullet_trace_call(r,args,argc,line,&ignored);}
     if(id==VEHICLE_SPAWN_STATEMENT_TARGET){Value ignored;return vehicle_spawn_call(r,args,argc,line,&ignored);}
-    if(id==TURRET_PRECACHE_STATEMENT_TARGET){Value ignored;return turret_precache_call(r,args,argc,line,&ignored);}
+    if(id==TURRET_PRECACHE_STATEMENT_TARGET){Value ignored;return resource_precache_call(r,args,argc,line,&ignored,0);}
+    if(id==VEHICLE_PRECACHE_STATEMENT_TARGET){Value ignored;return resource_precache_call(r,args,argc,line,&ignored,1);}
     if(id==TURRET_SPAWN_STATEMENT_TARGET){Value ignored;return turret_spawn_call(r,args,argc,line,&ignored);}
     if(id==R232_RANDOM_RANGE_STATEMENT_TARGET){Value ignored;return random_range_call(r,args,argc,line,&ignored);}
     if(id==R243_MOVE_DELTA_STATEMENT_TARGET){Value ignored;return move_delta_call(r,args,argc,line,&ignored);}
@@ -5428,6 +5441,10 @@ static int eval_inner(GscRuntime *r,Frame *f,int index,int depth,Value *out,int 
             return rfail(r,line,"unsupported local script expression call runtime semantics");
         if(e->call_binding==GSC_EXPR_TARGET_BULLET_TRACE_NATIVE){if(!r->bullet_trace_enabled||e->module[0]||e->kind!=E_NATIVE_CALL||e->target!=1||find_func(r->program,e->owner_module,e->name)>=0||!bullet_trace_descriptor(r->program,e->name)||bullet_trace_issues(r->program,e->args,e->argc))return rfail(r,line,"invalid bulletTrace binding");
         } else if(e->call_binding==GSC_EXPR_TARGET_VEHICLE_SPAWN_NATIVE){if(!r->vehicle_spawn_enabled||e->module[0]||e->kind!=E_NATIVE_CALL||e->target!=1||find_func(r->program,e->owner_module,e->name)>=0||!vehicle_spawn_descriptor(r->program,e->name)||vehicle_spawn_issues(r->program,e->args,e->argc))return rfail(r,line,"invalid spawnVehicle binding");
+        } else if(e->call_binding==GSC_EXPR_TARGET_VEHICLE_PRECACHE_NATIVE){
+            if(!r->vehicle_precache_enabled||e->module[0]||e->kind!=E_NATIVE_CALL||e->target!=1||
+               find_func(r->program,e->owner_module,e->name)>=0||!vehicle_precache_descriptor(r->program,e->name)||
+               vehicle_precache_issues(r->program,e->args,e->argc))return rfail(r,line,"invalid precacheVehicle binding");
         } else if(e->call_binding==GSC_EXPR_TARGET_TURRET_PRECACHE_NATIVE){if(!r->turret_precache_enabled||e->module[0]||e->kind!=E_NATIVE_CALL||e->target!=1||find_func(r->program,e->owner_module,e->name)>=0||!turret_precache_descriptor(r->program,e->name)||turret_precache_issues(r->program,e->args,e->argc))return rfail(r,line,"invalid precacheTurret binding");
         } else if(e->call_binding==GSC_EXPR_TARGET_TURRET_SPAWN_NATIVE){if(!r->turret_spawn_enabled||e->module[0]||e->kind!=E_NATIVE_CALL||e->target!=1||find_func(r->program,e->owner_module,e->name)>=0||!turret_spawn_descriptor(r->program,e->name)||turret_spawn_issues(r->program,e->args,e->argc))return rfail(r,line,"invalid spawnTurret binding");
         } else if(e->call_binding==GSC_EXPR_TARGET_HUDELEM_NATIVE) {
@@ -5570,7 +5587,8 @@ static int eval_inner(GscRuntime *r,Frame *f,int index,int depth,Value *out,int 
         }
         if(e->call_binding==GSC_EXPR_TARGET_BULLET_TRACE_NATIVE)return bullet_trace_call(r,args,e->argc,line,out);
         if(e->call_binding==GSC_EXPR_TARGET_VEHICLE_SPAWN_NATIVE)return vehicle_spawn_call(r,args,e->argc,line,out);
-        if(e->call_binding==GSC_EXPR_TARGET_TURRET_PRECACHE_NATIVE)return turret_precache_call(r,args,e->argc,line,out);
+        if(e->call_binding==GSC_EXPR_TARGET_TURRET_PRECACHE_NATIVE)return resource_precache_call(r,args,e->argc,line,out,0);
+    if(e->call_binding==GSC_EXPR_TARGET_VEHICLE_PRECACHE_NATIVE)return resource_precache_call(r,args,e->argc,line,out,1);
         if(e->call_binding==GSC_EXPR_TARGET_TURRET_SPAWN_NATIVE)return turret_spawn_call(r,args,e->argc,line,out);
         if(e->call_binding==GSC_EXPR_TARGET_HUDELEM_NATIVE)return hud_create(r,e->argc,line,out);
         if(e->call_binding==GSC_EXPR_TARGET_R232_RANDOM_RANGE)return random_range_call(r,args,e->argc,line,out);
@@ -7789,6 +7807,7 @@ static int runtime_start_capabilities(GscRuntime *r) {
     if(r->program->bullet_trace_selected&&!r->bullet_trace_enabled)return rfail(r,0,"selected bulletTrace requires host");
     if(r->program->vehicle_spawn_selected&&!r->vehicle_spawn_enabled)return rfail(r,0,"selected spawnVehicle requires host");
     if(r->program->turret_precache_selected&&!r->turret_precache_enabled)return rfail(r,0,"selected precacheTurret requires host");
+    if(r->program->vehicle_precache_selected&&!r->vehicle_precache_enabled)return rfail(r,0,"selected precacheVehicle requires host");
     if(r->program->turret_spawn_selected&&!r->turret_spawn_enabled)return rfail(r,0,"selected spawnTurret requires host");
     if(r->program->model_part_selected&&!r->model_part_enabled)return rfail(r,0,"selected model part requires host");
     if(r->program->weapon_classname_selected&&!r->weapon_classname_enabled)return rfail(r,0,"selected weapon classname requires host");

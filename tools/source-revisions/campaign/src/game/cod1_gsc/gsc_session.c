@@ -115,6 +115,7 @@ struct GscSession {
     GscModelPartHost model_part;int model_part_enabled;
  GscVehicleSpawnHost vehicle_spawn;int vehicle_spawn_enabled;
  GscTurretPrecacheHost turret_precache;int turret_precache_enabled;
+ GscVehiclePrecacheHost vehicle_precache;int vehicle_precache_enabled;
  GscTurretSpawnHost turret_spawn;int turret_spawn_enabled;
  GscBulletTraceHost bullet_trace;int bullet_trace_enabled;
  GscVehicleMethodHost vehicle_methods;int vehicle_methods_enabled;void *vehicle_control;
@@ -2530,6 +2531,7 @@ int gsc_session_prepare_runtime(GscSession *s,uint64_t id,char *err,size_t cap){
     if(s->bullet_trace_enabled){GscBulletTraceHost host={s,session_bullet_trace};if(!gsc_runtime_select_bullet_trace(s->runtime,&host))return session_failed(s,"bulletTrace runtime selection failed",err,cap);}
     if(s->vehicle_spawn_enabled){GscVehicleSpawnHost host={s,session_vehicle_spawn_prepare,session_vehicle_spawn_finish};if(!gsc_runtime_select_vehicle_spawn(s->runtime,&host))return session_failed(s,"vehicle spawn runtime selection failed",err,cap);}
     if(s->turret_precache_enabled){GscTurretPrecacheHost host={s,session_turret_precache};if(!gsc_runtime_select_turret_precache(s->runtime,&host))return session_failed(s,"turret precache runtime selection failed",err,cap);}
+    if(s->vehicle_precache_enabled){GscVehiclePrecacheHost host={s,session_vehicle_precache};if(!gsc_runtime_select_vehicle_precache(s->runtime,&host))return session_failed(s,"vehicle precache runtime selection failed",err,cap);}
     if(s->turret_spawn_enabled){GscTurretSpawnHost host={s,session_turret_spawn_prepare,session_turret_spawn_finish};if(!gsc_runtime_select_turret_spawn(s->runtime,&host))return session_failed(s,"turret spawn runtime selection failed",err,cap);}
     if(s->model_part_enabled){GscModelPartHost host={s,session_model_part};if(!gsc_runtime_select_model_part(s->runtime,&host))return session_failed(s,"model part runtime selection failed",err,cap);}
     if(s->weapon_classname_enabled){GscWeaponClassnameHost host={s,session_weapon_classname};if(!gsc_runtime_select_weapon_classname(s->runtime,&host))return session_failed(s,"weapon classname runtime selection failed",err,cap);}

@@ -131,6 +131,7 @@ static int bundle(uint32_t count,const char*entry){
     SELECT(gsc_program_select_bullet_trace(g));
     SELECT(gsc_program_select_vehicle_spawn(g));
     SELECT(gsc_program_select_turret_precache(g));
+    SELECT(gsc_program_select_vehicle_precache(g));
     SELECT(gsc_program_select_turret_spawn(g));
     SELECT(gsc_program_select_model_part(g));
     SELECT(gsc_program_select_weapon_classname(g));

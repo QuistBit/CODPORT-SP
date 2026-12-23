@@ -1,0 +1,256 @@
+"""Link and execute independent vehicle and turret precache calls on x86.
+
+The real Session, VM, VEHICLEFILE reader, alias bank, CW definitions,
+descriptors and item registration run together. Only the server VFS,
+model lookup and configstring boundaries are controlled by the test.
+"""
+import argparse
+from pathlib import Path
+import subprocess
+import tempfile
+
+from run_campaign_vehicle_event_test import ROOT, CAMPAIGN, stage
+
+GAME = ROOT / "src/game"
+LANE = CAMPAIGN / "src/game"
+
+CHECK = r"""
+#include <assert.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <stdint.h>
+#include "gsc_session.h"
+#include "q_shared.h"
+#define Q_stricmp _stricmp
+#define Q_stricmpn _strnicmp
+#define COD1_WEAPONDEF_IMPLEMENTATION
+#include "bg_cod1_item_precache.h"
+#include "bg_cod1_vehicle_resources14.h"
+
+void __cdecl G_Printf(const char*fmt,...){(void)fmt;}
+static GscSession *gscTestSession;
+static uint64_t gscTestId,gscVehicleBankEpoch,gscSoundEpoch;
+static int gscVehicleBusy,gscTestStopRequested,gscTestCompleted;
+static struct {int time,spawning,restarted;}level;
+static C1VR14Bank gscVehicleBank,scratch;
+static char gscSoundIndices[256][128];
+static int scenario,models,writes,reads,releases,lookups,attempts;
+static cod1ItemState_t state;
+static char primary[96];
+static uint64_t G_Cod1EntityMapEpoch(void){return 44;}
+static int GscVehiclePrivate(const void*p,size_t n){
+ return C1V14_Overlap(p,n,&gscVehicleBank,sizeof(gscVehicleBank))||
+  C1V14_Overlap(p,n,gscSoundIndices,sizeof(gscSoundIndices));
+}
+static void GscTestError(char*error,size_t n,const char*reason){
+ if(n)snprintf(error,n,"%s",reason);
+}
+#define G_DPrintf(...) ((void)0)
+@SCENE@
+static int GscTestItemTime(const GscTestItemScene*lease,int now){
+ GscSessionSnapshot view;
+ return GscTestItemIdentity(lease)&&gscTestItemInitialization&&
+    gsc_session_snapshot(gscTestSession,&view)&&view.state==GSC_SESSION_RUNNING&&
+    view.session_id==gscTestId&&view.logical_ms==now;
+}
+static int GscTestItemMarker(const GscTestItemScene*lease,int now,int running){
+ return running&&GscTestItemTime(lease,now);
+}
+@TRANSACTION@
+static int GscTestItemModel(const GscTestItemTransaction*t,const char*name){
+ assert(name&&!strncmp(name,"xmodel/",7)&&GscTestItemTransactionCurrent(t));
+ ++models;
+ if(scenario==6)gscVehicleBank.definitions[0].turretWeapon[0]='X';
+ if(scenario==7)gscSoundIndices[1][0]='X';
+ if(scenario==8)gscVehicleBankEpoch++;
+ return scenario!=9;
+}
+static void trap_SetConfigstring(int index,const char*value){
+ assert(index==CS_COD1_ITEM_PRECACHE&&CI_DecodeState(value,&state));
+ ++writes;if(scenario==10)CW_RegistryChanged();
+}
+@PUBLISH@
+#include "gsc_host/g_cod1_turret_precache.inc"
+
+static int list(void*u,char*out,size_t cap){
+ const char names[]="Heavy\0Wing\0";
+ assert(cap>=sizeof(names));memcpy(out,names,sizeof(names));return 2;
+}
+static int readfile(void*u,const char*path,char**out,size_t*n){
+ static char heavy[]="VEHICLEFILE\\type\\tank\\turretWeapon\\Big_Gun\\lowIdleSnd\\motor\\turretSpinSnd\\spin";
+ static char wing[]="VEHICLEFILE\\type\\plane\\lowIdleSnd\\Motor";
+ if(!strcmp(path,"vehicles/Heavy"))*out=heavy;
+ else {assert(!strcmp(path,"vehicles/Wing"));*out=wing;}
+ *n=strlen(*out);++lookups;return 1;
+}
+static int live(void*u){return 1;}
+static void drop(void*u,char*p){assert(p);++releases;}
+static void weapon(const char*name,const char*model){
+ char t[512];
+ int n=snprintf(t,sizeof(t),"WEAPONFILE\\weaponType\\bullet\\worldModel\\%s\\damage\\120",model);
+ int i=cwCount++;assert(CW_Parse(cwDefs+i,name,t,n)>=0);cwFamilyRoot[i]=i;
+}
+static void prepare(void){
+ C1VR14Files files={NULL,live,list,readfile,drop};
+ memset(&gscTestItem,0,sizeof(gscTestItem));memset(gscSoundIndices,0,sizeof(gscSoundIndices));
+ models=writes=reads=releases=lookups=attempts=0;
+ strcpy(gscSoundIndices[1],"MOTOR");
+ gscVehicleBankEpoch=gscSoundEpoch=44;level.time=1234;
+ assert(C1VR14_Load(&files,gscSoundIndices,&scratch,&gscVehicleBank));
+ assert(lookups==2&&releases==2&&gscVehicleBank.count==2);
+ memcpy(gscSoundIndices,gscVehicleBank.aliases,sizeof(gscSoundIndices));
+ strcpy(gscSoundIndices[3],"unrelated");
+ assert(C1VR14_Definition(&gscVehicleBank,gscSoundIndices,"HEAVY")==0);
+ assert(C1VR14_Definition(&gscVehicleBank,gscSoundIndices,"Wing")==1);
+ assert(gscVehicleBank.definitions[0].soundIndexes[0]==1);
+ assert(gscVehicleBank.definitions[0].soundIndexes[4]==2);
+ assert(gscVehicleBank.definitions[1].soundIndexes[0]==1);
+ CW_ResetRegistry();
+ weapon("big_gun","primary");weapon("mounted","secondary");weapon("gear","gear");
+ gscTestItem.epoch=UINT64_C(0x100000008);gscTestItem.incarnation=1;gscTestItem.map_epoch=44;
+ gscTestItem.module_ready=1;gscTestItem.module_id=1;gscTestItem.owned=1;
+ gscTestItem.fingerprint=CI_Fingerprint();gscTestItem.registry_revision=CW_RegistryRevision();
+ gscTestItemInitialization=1;gscVehicleBusy=0;GscTurretPrecacheReset();
+ if(scenario==1)gscVehicleBankEpoch++;
+ if(scenario==2)gscSoundIndices[1][0]='X';
+ if(scenario==3)gscVehicleBank.count=33;
+ if(scenario==4)strcpy(gscVehicleBank.definitions[0].turretWeapon,"absent");
+ if(scenario==5)gscVehicleBusy=1;
+}
+static int lookup(void*u,const char*a,const char*b,GscEntityRef*e,int*f,char*m,size_t n){abort();return 0;}
+static int origin(void*u,const GscEntityRef*e,const float*p,char*m,size_t n){abort();return 0;}
+static int valid(void*u,const GscEntityRef*e){abort();return 0;}
+static int player(void*u,const GscPlayerNativeRequest*q,GscPlayerNativeResult*r,char*err,size_t n,int(*f)(void*),void*c){abort();return 0;}
+static int gate(void*u,uint64_t id,int t,int kind,int phase,int*on,char*e,size_t n){*on=0;return 1;}
+static int output(void*u,uint64_t id,int t,const GscConsoleEvent*v,char*e,size_t n){abort();return 0;}
+static int fog(void*u,uint64_t id,int now,const GscFogEvent*e){abort();return 0;}
+static int script(void*u,const char*path,GscSessionSource*src,char*err,size_t n){
+ const char*text=NULL;
+ if(!strcmp(path,"maps/driver.gsc"))text=primary;
+ if(!strcmp(path,"maps/equipment.gsc"))text=
+  "prepare(name){precacheVehicle(name);precacheTurret(\"mounted\");"
+  "precacheItem(\"gear\");a=precacheVehicle(\"wing\");if(isdefined(a))precacheVehicle(\"bad\");"
+  "precacheVehicle(\"HEAVY\");}";
+ if(!text){fprintf(stderr,"unexpected file %s\n",path);return 0;}
+ src->data=text;src->size=strlen(text);src->token=NULL;++reads;return 1;
+}
+static void release(void*u,const GscSessionSource*s){++releases;}
+static int watch(void*u,const GscVehiclePrecacheRequest*q,char*err,size_t n,int(*f)(void*),void*c){
+ const GscVehiclePrecacheHost*h=GscVehiclePrecacheProvider();
+ if(!scenario){
+  assert(q->operation==(attempts==0?1:attempts==1?4:5)&&q->now_ms==0&&q->program);
+  assert(f(c));
+ }
+ ++attempts;
+ return h->invoke(h->user,q,err,n,f,c);
+}
+static void verify(int stack,int bad){
+ char error[512]={0};
+ GscSessionHost source={1,NULL,script,release,fog};
+ GscEntityHost entities={NULL,lookup,origin,valid};
+ GscEntityAccessHost access={0};
+ GscEntityControlHost controls={0};
+ GscSessionConsoleHost console={NULL,gate,output,output};
+ GscPlayerNativeHost p={NULL,player};
+ GscSessionPrecacheItemHost items={NULL,GscTestItemPublish};
+ GscVehiclePrecacheHost vh={NULL,watch};
+ GscSession *s;
+ int ok;
+ scenario=bad;prepare();
+ strcpy(primary,"main(){maps\\equipment::prepare(\"Heavy\");}");
+ if(bad==11)strcpy(primary,"main(){precacheVehicle(\"unknown\");}");
+ if(bad==12)strcpy(primary,"main(){wait .05;precacheVehicle(\"Heavy\");}");
+ if(bad==13)strcpy(primary,"main(){precacheVehicle(123);}");
+ if(bad==14)strcpy(primary,"main(){precacheVehicle();}");
+ if(bad==15)strcpy(primary,"main(){precacheVehicle(\"Heavy\",1);}");
+ if(bad==16)strcpy(primary,"main(){a=\"Wing\";precacheVehicle(a);}");
+ if(bad==17)strcpy(primary,"main(){precacheVehicle(\"Wing\");}precacheVehicle(a){precacheTurret(\"mounted\");}");
+ if(bad==18)strcpy(primary,"main(){a=42;precacheVehicle(a);}");
+ controls.setorigin=origin;
+ s=gscTestSession=gsc_session_create_with_dynamic_randomfloat(&source,&entities,&access,&controls,
+   NULL,NULL,NULL,NULL,NULL,NULL,&console,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,&items,
+   NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,error,sizeof(error));
+ #define MUST(call) do{if(!(call)){fprintf(stderr,"%s stack=%d scenario=%d %s\n",#call,stack,bad,error);abort();}}while(0)
+ MUST(s&&gsc_session_select_r198_execution(s,&p,error,sizeof(error)));
+ MUST(gsc_session_select_turret_precache(s,GscTurretPrecacheProvider(),error,sizeof(error)));
+ if(bad!=16){
+  MUST(gsc_session_select_vehicle_precache(s,&vh,error,sizeof(error)));
+  assert(!gsc_session_select_vehicle_precache(s,&vh,error,sizeof(error)));
+ }
+ ok=gsc_session_load(s,"maps/driver.gsc",1,&gscTestId,error,sizeof(error));
+ assert(reads&&reads+2==releases);
+ if(bad>=13&&bad<=16){
+  assert(!ok&&!models&&!attempts&&!writes&&error[0]);
+ }else{
+  MUST(ok);
+  gscTestItem.session=s;gscTestItem.id=gscTestId;
+  if(stack)MUST(gsc_session_select_stack_vm(s,gscTestId,error,sizeof(error)));
+  ok=gsc_session_start(s,gscTestId,level.time,error,sizeof(error));
+  if(!bad){
+   MUST(ok);
+   assert(reads==2&&attempts==3&&lookups==2&&models==3&&writes==3);
+   assert(gscTestItem.operation_id==5&&state.operation_id==3&&state.fingerprint==CI_Fingerprint());
+   for(int i=1;i<=3;i++)assert(gscTestItem.complete[i]&&state.registered[i]);
+  }else if(bad==17){
+   MUST(ok);assert(!attempts&&models==1&&state.registered[2]);
+  }else if(bad==12){
+   MUST(ok);
+   assert(!gsc_session_advance(s,gscTestId,level.time+100,error,sizeof(error)));
+   assert(!attempts&&!models&&strstr(error,"before any wait"));
+  }else{
+   if(ok)fprintf(stderr,"unexpected success %d\n",bad);
+   assert(!ok&&error[0]&&attempts==(bad==18?0:1));
+   if(bad<6||bad>10)assert(!models&&!writes);
+   if(bad==9)assert(models==1&&!writes&&gscTestItem.failed);
+  }
+ }
+ MUST(gsc_session_destroy(s,error,sizeof(error)));
+ gscTestSession=NULL;
+ #undef MUST
+}
+int main(void){
+ for(int stack=0;stack<=1;stack++){
+  for(int bad=0;bad<=18;bad++)verify(stack,bad);
+  printf("PASS mode=%d linked vehicle, built-in weapon, added turret, item, plane, duplicate, shadow and 17 refusals\n",stack);
+ }
+ return 0;
+}
+"""
+
+
+def driver():
+    item = (GAME / "gsc_host/g_cod1_item_precache_host.inc").read_text(encoding="utf-8")
+    a = item.index("typedef struct {")
+    b = item.index("static int GscTestItemCurrentClockChecked", a)
+    scene = item[a:item.index("\n}", item.index("static int GscTestItemIdentity(", a))+2]
+    c = item.index("} GscTestItemTransaction;", b)
+    transaction = item[item.rindex("typedef struct {", b, c):item.index("static int GscTestItemModel(", c)]
+    a = item.index("static int GscTestItemPublish(")
+    pub = item[a:item.index("\n}", a)+2]
+    return CHECK.replace("@SCENE@", scene).replace("@TRANSACTION@", transaction).replace("@PUBLISH@", pub)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--asan", action="store_true")
+    args = parser.parse_args()
+    with tempfile.TemporaryDirectory() as temp:
+        path = Path(temp)
+        stage(path)
+        # Quoted includes in the base resource loader must see the active vehicle type.
+        for src in (GAME / "bg_cod1_vehicle_resources14.h", LANE / "bg_cod1_vehicle14.h"):
+            (path / src.name).write_bytes(src.read_bytes())
+        (path / "precache.c").write_text(driver(), encoding="utf-8")
+        flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
+        subprocess.run(["cl", "/nologo", "/W3", "/std:c11", "/MT", "/Gy", "/Gw", *flags,
+                        "/D_CRT_SECURE_NO_WARNINGS", "/Isrc/game", "/Isrc/game/cod1_gsc",
+                        "/I", LANE, "/I", GAME, "/I", GAME.parent / "qcommon",
+                        "precache.c", "src/game/cod1_gsc/gsc_fixture.c",
+                        "src/game/cod1_gsc/gsc_native_imports.c", "src/game/cod1_gsc/gsc_session.c",
+                        "/link", "/opt:ref", "/incremental:no"], cwd=path, check=True)
+        subprocess.run([path / "precache.exe"], cwd=path, check=True)
+
+
+if __name__ == "__main__":
+    main()

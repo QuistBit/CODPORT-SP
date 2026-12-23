@@ -2058,6 +2058,14 @@ typedef struct {char name[128];uint64_t operation,program;int now_ms;} GscTurret
 typedef struct {void*user;int(*invoke)(void*,const GscTurretPrecacheRequest*,char*,size_t,int(*)(void*),void*);} GscTurretPrecacheHost;
 int gsc_program_select_turret_precache(GscProgram*);
 int gsc_runtime_select_turret_precache(GscRuntime*,const GscTurretPrecacheHost*);
+/* Both global commands register against the same initialization pass.
+ * Each has its own capability and immutable request. A turret-only host
+ * cannot accidentally receive vehicle names. */
+enum {GSC_EXPR_TARGET_VEHICLE_PRECACHE_NATIVE=1007};
+typedef GscTurretPrecacheRequest GscVehiclePrecacheRequest;
+typedef GscTurretPrecacheHost GscVehiclePrecacheHost;
+int gsc_program_select_vehicle_precache(GscProgram*);
+int gsc_runtime_select_vehicle_precache(GscRuntime*,const GscVehiclePrecacheHost*);
 enum {GSC_EXPR_TARGET_VEHICLE_SPAWN_NATIVE=1003};
 typedef struct {char model[128],targetname[128],definition[128];float origin[3],angles[3];int now_ms;uint64_t program;} GscVehicleSpawnRequest;
 typedef struct {uint64_t operation,program;GscEntityRef entity;} GscVehicleSpawnTicket;

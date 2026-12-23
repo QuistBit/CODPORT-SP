@@ -1901,6 +1901,7 @@ static void GscTestInitPhase( int levelTime,int early ) {
          if(!gsc_session_select_model_part(gscTestSession,&gscMapModelPartHost,error,sizeof(error))){G_Printf("[Campaign] model part selection refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
          if(!gsc_session_select_map_actor_presence(gscTestSession,G_Cod1ActorPresenceHost(),error,sizeof(error))){G_Printf("[Campaign] map actor presence selection refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
          if(!gsc_session_select_turret_precache(gscTestSession,GscTurretPrecacheProvider(),error,sizeof(error))){G_Printf("[Campaign] turret precache selection refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
+         if(!gsc_session_select_vehicle_precache(gscTestSession,GscVehiclePrecacheProvider(),error,sizeof(error))){G_Printf("[Campaign] vehicle precache selection refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
          if(!gsc_session_select_turret_spawn(gscTestSession,&gscTurretFactoryHost,error,sizeof(error))){G_Printf("[Campaign] turret factory selection refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
 
          if(!GscMapAnimationNamespace(error,sizeof(error))){G_Printf("[Campaign] map declarations refused: %s\n",error);GscTestDrop();GscTestLeave();return;}

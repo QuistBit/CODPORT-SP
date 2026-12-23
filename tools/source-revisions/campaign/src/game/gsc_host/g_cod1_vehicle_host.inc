@@ -296,7 +296,8 @@ static int GscVehicleConstruct(const GscEntityRef*placed,const GscVehicleSpawnRe
  if(gscVehicleBusy){gscVehicleCancelled=1;return 0;}
  if(!input||!out||!current||(cap&&!error)||GscVehiclePrivate(input,sizeof(*input))||GscVehiclePrivate(out,sizeof(*out))||GscVehiclePrivate(error,cap)||C1V14_Overlap(input,sizeof(*input),out,sizeof(*out))||C1V14_Overlap(input,sizeof(*input),error,cap)||C1V14_Overlap(out,sizeof(*out),error,cap)||!input->program||!memchr(input->model,0,128)||!memchr(input->targetname,0,128)||!memchr(input->definition,0,128))return 0;
  if(!gscVehicleBankEpoch||gscVehicleBankEpoch!=G_Cod1EntityMapEpoch()||gscVehicleSerial==UINT64_MAX)return 0;
- for(i=0;i<(int)gscVehicleBank.count;i++)if(C1V14_Equal(input->definition,gscVehicleBank.definitions[i].name)){index=i;break;}
+ if(gscSoundEpoch!=gscVehicleBankEpoch)return 0;
+ index=C1VR14_Definition(&gscVehicleBank,gscSoundIndices,input->definition);
  if(index<0)return 0;d=gscVehicleBank.definitions+index;
  if(d->turretWeapon[0] || !(d->type==0 ||
      (d->type==2 && C1V14_Equal(d->name,"C47") && !strcmp(input->model,"xmodel/c47"))))return 0;

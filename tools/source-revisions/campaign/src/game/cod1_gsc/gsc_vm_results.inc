@@ -540,8 +540,13 @@ script_call:
  if(!bullet_trace_call(r,node->args,e->argc,line,&value))return 0;
             } else if(e->call_binding==GSC_EXPR_TARGET_VEHICLE_SPAWN_NATIVE){if(!r->vehicle_spawn_enabled||e->module[0]||e->kind!=E_NATIVE_CALL||e->target!=1||find_func(r->program,e->owner_module,e->name)>=0||!vehicle_spawn_descriptor(r->program,e->name)||vehicle_spawn_issues(r->program,e->args,e->argc))return rfail(r,line,"invalid spawnVehicle binding");
  if(!vehicle_spawn_call(r,node->args,e->argc,line,&value))return 0;
+            } else if(e->call_binding==GSC_EXPR_TARGET_VEHICLE_PRECACHE_NATIVE){
+                if(!r->vehicle_precache_enabled||e->module[0]||e->kind!=E_NATIVE_CALL||e->target!=1||
+                   find_func(r->program,e->owner_module,e->name)>=0||!vehicle_precache_descriptor(r->program,e->name)||
+                   vehicle_precache_issues(r->program,e->args,e->argc))return rfail(r,line,"invalid precacheVehicle binding");
+                if(!resource_precache_call(r,node->args,e->argc,line,&value,1))return 0;
             } else if(e->call_binding==GSC_EXPR_TARGET_TURRET_PRECACHE_NATIVE){if(!r->turret_precache_enabled||e->module[0]||e->kind!=E_NATIVE_CALL||e->target!=1||find_func(r->program,e->owner_module,e->name)>=0||!turret_precache_descriptor(r->program,e->name)||turret_precache_issues(r->program,e->args,e->argc))return rfail(r,line,"invalid precacheTurret binding");
- if(!turret_precache_call(r,node->args,e->argc,line,&value))return 0;
+ if(!resource_precache_call(r,node->args,e->argc,line,&value,0))return 0;
             } else if(e->call_binding==GSC_EXPR_TARGET_TURRET_SPAWN_NATIVE){if(!r->turret_spawn_enabled||e->module[0]||e->kind!=E_NATIVE_CALL||e->target!=1||find_func(r->program,e->owner_module,e->name)>=0||!turret_spawn_descriptor(r->program,e->name)||turret_spawn_issues(r->program,e->args,e->argc))return rfail(r,line,"invalid spawnTurret binding");
  if(!turret_spawn_call(r,node->args,e->argc,line,&value))return 0;
             } else if(e->call_binding==GSC_EXPR_TARGET_HUDELEM_NATIVE) {

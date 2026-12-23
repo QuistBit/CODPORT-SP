@@ -853,6 +853,7 @@ int gsc_session_vehicle_claim(const GscVehicleMethodRequest*,int(*)(void*),void*
 int gsc_session_select_vehicle_methods(GscSession*,const GscVehicleMethodHost*,char*,size_t);
 int gsc_session_select_vehicle_spawn(GscSession*,const GscVehicleSpawnHost*,char*,size_t);
 int gsc_session_select_turret_precache(GscSession*,const GscTurretPrecacheHost*,char*,size_t);
+int gsc_session_select_vehicle_precache(GscSession*,const GscVehiclePrecacheHost*,char*,size_t);
 int gsc_session_select_turret_spawn(GscSession*,const GscTurretSpawnHost*,char*,size_t);
 int gsc_session_select_model_part(GscSession*,const GscModelPartHost*,char*,size_t);
 int gsc_session_select_weapon_classname(GscSession*,const GscWeaponClassnameHost*,char*,size_t);
