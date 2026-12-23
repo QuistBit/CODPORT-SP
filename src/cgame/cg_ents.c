@@ -625,7 +625,7 @@ static void CG_General( centity_t *cent ) {
 		!Q_strncmp( CG_ConfigString( CS_MODELS + s1->modelindex ), "xmodel/", 7 );
 	/* A retained script_model with unavailable visual assets remains a real
 	 * server entity. Do not submit renderer handle 0 as diagnostic axes. */
-    if(cod1WorldModel && CG_TrainingRig(cent))return;
+    if(cod1WorldModel && (CG_TrainingRig(cent)||CG_VehicleBody(cent)))return;
 	if ( cod1WorldModel && !ent.hModel ) {
 		return;
 	}

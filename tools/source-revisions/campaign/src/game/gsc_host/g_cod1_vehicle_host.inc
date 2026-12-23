@@ -126,6 +126,7 @@ static int GscVehicleBody(GscVehicleRow*r){const gentity_t*e;
 static int GscVehiclePreparedHull(GscVehicleRow*r,int health,int contents){gentity_t*e;int i;
  if(!GscVehicleBody(r)||!r->dobj||!r->topology.topologySerial)return 0;e=g_entities+r->owner.slot;
  if(!e->r.linked||(e->r.svFlags&SVF_NOCLIENT)||e->s.pos.trType!=TR_INTERPOLATE||e->s.apos.trType!=TR_INTERPOLATE||e->r.contents!=contents||e->clipmask!=0x810211||!e->takedamage||e->health!=health||
+  (uint32_t)e->s.effect1Time!=(uint32_t)(r->owner.epoch>>32)||
   (uint32_t)e->s.effect2Time!=r->owner.generation||(uint32_t)e->s.effect3Time!=(uint32_t)r->owner.epoch||
   memcmp(e->s.origin2,r->bodyAngles,12)||
   memcmp(e->r.currentOrigin,r->record.origin,12)||memcmp(e->r.currentAngles,r->record.angles,12)||
@@ -335,6 +336,7 @@ static int GscVehicleConstruct(const GscEntityRef*placed,const GscVehicleSpawnRe
  /* Local body angles travel independently of trajectory and model scale.
   * Stamp the vehicle allocation to prevent blending across slot reuse. */
  VectorClear(e->s.origin2);
+ e->s.effect1Time=(int)(mainRef.epoch>>32);
  e->s.effect2Time=(int)mainRef.generation;e->s.effect3Time=(int)mainRef.epoch;
  /* Stage topology before publishing the ordinary native hull. No frame or
   * script may observe this hidden, nonsolid intermediate allocation. */

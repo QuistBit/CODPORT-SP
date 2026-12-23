@@ -15,9 +15,10 @@ static void CGUA3_Reset(void);static int CGUA3_Entity(centity_t*);
 static void CGTA2_Reset(void);static int CGTA2_Entity(const entityState_t*,qboolean);
 static int CGTA2_Detached(const entityState_t*);
 static void CG_TrainingRigsReset(void);
+static void CG_VehicleBodiesReset(void);
 static void CGSP_SubmittedModel(const snapshot_t *snap, const entityState_t *actor,
                                 const cod1TurretActorResourceState_t *definition, int handle, unsigned bones);
-void CG_Cod1TurretActorReset(void){unsigned i,g,j;CG_TrainingRigsReset();CGFA4_Reset();CGUA3_Reset();CGTA2_Reset();for(i=0;i<CGTA_CACHE;i++){C1AW14_Free(cgtaCache[i].body);memset(cgtaCache+i,0,sizeof(cgtaCache[i]));}for(g=0;g<2;g++)for(j=0;j<21;j++){C1AB14_Free(cgtaClips[g][j]);cgtaClips[g][j]=NULL;}cgtaBankState=0;}
+void CG_Cod1TurretActorReset(void){unsigned i,g,j;CG_TrainingRigsReset();CG_VehicleBodiesReset();CGFA4_Reset();CGUA3_Reset();CGTA2_Reset();for(i=0;i<CGTA_CACHE;i++){C1AW14_Free(cgtaCache[i].body);memset(cgtaCache+i,0,sizeof(cgtaCache[i]));}for(g=0;g<2;g++)for(j=0;j<21;j++){C1AB14_Free(cgtaClips[g][j]);cgtaClips[g][j]=NULL;}cgtaBankState=0;}
 static void*CGTA_Read(const char*path,int*size){fileHandle_t f=0;void*p;int n=trap_FS_FOpenFile(path,&f,FS_READ);if(n<1||n>16*1024*1024||!f){if(f)trap_FS_FCloseFile(f);return NULL;}p=malloc(n);if(!p){trap_FS_FCloseFile(f);return NULL;}trap_FS_Read(p,n,f);trap_FS_FCloseFile(f);*size=n;return p;}
 static int CGTA_LoadClips(void){static const char*rows[]={"15up","level","15down"};static const char*yaws[]={"45right","30right","15right","forward","15left","30left","45left"};unsigned g,r,y;if(cgtaBankState)return cgtaBankState>0;cgtaBankState=-1;
  for(g=0;g<2;g++)for(r=0;r<3;r++)for(y=0;y<7;y++){char path[128];int n;void*data;Com_sprintf(path,sizeof(path),"xanim/standMG42gunner_%s_%s_%s",g?"fire":"aim",yaws[y],rows[r]);data=CGTA_Read(path,&n);if(!data||!C1AB14_Decode(data,n,&cgtaClips[g][r*7+y])){free(data);goto bad;}free(data);if(cgtaClips[g][r*7+y]->flags!=(unsigned)(g?3:2)||cgtaClips[g][r*7+y]->fps!=30||cgtaClips[g][r*7+y]->intervals!=(unsigned)(g?5:0))goto bad;}
@@ -77,3 +78,4 @@ static int CG_Cod1TurretActorEntity(centity_t*cent){const entityState_t*s=NULL,*
 #include "cg_cod1_face_unmounted_actor.inc"
 
 #include "cg_cod1_training_rig.inc"
+#include "cg_cod1_vehicle_body.inc"

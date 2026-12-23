@@ -585,6 +585,7 @@ static const cod1DObjInstance_t *CDS_VehicleInstance(const cod1SpatialActorKey_t
         !CD_QueryResourcesValid(obj)) return NULL;
     e=obj->entity;
     if (e->s.eType!=ET_GENERAL || e->s.density!=COD1_VEHICLE_NET_MARKER ||
+        (uint32_t)e->s.effect1Time!=(uint32_t)(key->epoch>>32) ||
         (uint32_t)e->s.effect2Time!=key->generation || (uint32_t)e->s.effect3Time!=(uint32_t)key->epoch ||
         e->s.modelindex<=0 || e->s.modelindex>=MAX_MODELS ||
         e->r.bmodel || !e->r.linked || e->r.contents!=0x2080 ||
