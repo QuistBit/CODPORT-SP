@@ -2814,7 +2814,7 @@ typedef struct {
     char tree[64],name[64];uint32_t ordinal,flags;
     uint64_t runtime_identity,catalog_identity;
     int now_ms;float origin[3],angles[3];
-    unsigned query_kind; /* 0 legacy origin; map profile1 origin /2 angles. */
+    unsigned query_kind; /* 0 legacy origin, 1 origin, 2 angles, 3 cycle displacement. */
 } GscStartOriginRequest;
 typedef struct {float vector[3];} GscStartOriginReply;
 typedef struct {

@@ -110,7 +110,7 @@ static int session_namespace_start_origin_query(void *user,const GscStartOriginR
     if(!memchr(copy.tree,0,sizeof(copy.tree))||!memchr(copy.name,0,sizeof(copy.name)))
         return session_reject(error,cap,"namespace query name is not bounded");
     if(s->map_start_pose_enabled){GscAnimationCatalogEntry entry;
-        if((copy.query_kind==1||copy.query_kind==2)&&copy.ordinal)for(i=0;i<(int)s->map_animation_names.count;i++)if(!strcmp(copy.tree,s->map_animation_names.names[i])&&gsc_animation_catalog_entry(s->animation_namespace_catalogs[i],copy.ordinal-1,&entry)&&!entry.flags&&entry.ordinal==copy.ordinal&&!strcmp(entry.name,copy.name))match=i;
+        if((copy.query_kind>=1&&copy.query_kind<=3)&&copy.ordinal)for(i=0;i<(int)s->map_animation_names.count;i++)if(!strcmp(copy.tree,s->map_animation_names.names[i])&&gsc_animation_catalog_entry(s->animation_namespace_catalogs[i],copy.ordinal-1,&entry)&&!entry.flags&&entry.ordinal==copy.ordinal&&!strcmp(entry.name,copy.name))match=i;
     }else{if(copy.query_kind)return session_reject(error,cap,"legacy pose kind refused");for(i=0;i<2;++i)if(!strcmp(copy.tree,trees[i])&&!strcmp(copy.name,names[i]))match=i;}
     if(match<0||copy.flags||(!s->map_start_pose_enabled&&copy.ordinal!=lease.ordinals[match])||
        copy.runtime_identity!=lease.instance||!copy.catalog_identity||copy.now_ms!=lease.now||

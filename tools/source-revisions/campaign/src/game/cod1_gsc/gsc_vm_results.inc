@@ -556,7 +556,7 @@ script_call:
             } else if(e->call_binding==GSC_EXPR_TARGET_START_ORIGIN_NATIVE) {
                 if((!r->start_origin_enabled&&!r->namespace_start_origin_enabled)||e->module[0]||e->kind!=E_NATIVE_CALL||e->target!=start_origin_descriptor(r->program,e->name)||
                    find_func(r->program,e->owner_module,e->name)>=0||!start_origin_descriptor(r->program,e->name)||
-                   start_origin_static_issues(r->program,e->args,e->argc)||!R55B_CALL(r,R55B_NATIVE_EXPR,start_origin_selected_call(r,node->args,e->argc,line,e->target,&value)))return 0;
+                   start_origin_static_issues(r->program,e->target,e->args,e->argc)||!R55B_CALL(r,R55B_NATIVE_EXPR,start_origin_selected_call(r,node->args,e->argc,line,e->target,&value)))return 0;
             } else if(e->call_binding==GSC_EXPR_TARGET_AI_ARRAY_NATIVE) {
                 if(!r->ai_arrays_enabled||e->module[0]||e->kind!=E_NATIVE_CALL||e->target!=1||
                    find_func(r->program,e->owner_module,e->name)>=0||!ai_array_descriptor(r->program,e->name)||

@@ -146,12 +146,14 @@ static void audit_resolve(const GscProgram *g,GscLinkAuditSite *s) {
         s->outcome=s->issues?GSC_LINK_BLOCKED:GSC_LINK_CHECKED;return;
     }
     if(!s->requested_module[0]&&receiver&&!computed&&find_func(g,s->module_index,s->name)<0&&start_origin_descriptor(g,s->name)) {
-        s->binding=GSC_LINK_START_ORIGIN_NATIVE;s->expected_arity=3;
-        s->issues=start_origin_static_issues(g,s->args,s->argc)|GSC_LINK_ISSUE_BUILTIN_CONTEXT;
+        int kind=start_origin_descriptor(g,s->name);
+        s->binding=GSC_LINK_START_ORIGIN_NATIVE;s->expected_arity=pose_leaf_argument(kind)+1;
+        s->issues=start_origin_static_issues(g,kind,s->args,s->argc)|GSC_LINK_ISSUE_BUILTIN_CONTEXT;
         s->outcome=GSC_LINK_BLOCKED;return;
     }
     if(!s->requested_module[0]&&!receiver&&!computed&&find_func(g,s->module_index,s->name)<0&&start_origin_descriptor(g,s->name)) {
-        s->binding=GSC_LINK_START_ORIGIN_NATIVE;s->expected_arity=3;s->issues=start_origin_static_issues(g,s->args,s->argc);
+        int kind=start_origin_descriptor(g,s->name);
+        s->binding=GSC_LINK_START_ORIGIN_NATIVE;s->expected_arity=pose_leaf_argument(kind)+1;s->issues=start_origin_static_issues(g,kind,s->args,s->argc);
         if(s->site_kind!=GSC_LINK_STATEMENT_CALL&&s->site_kind!=GSC_LINK_EXPRESSION_CALL)s->issues|=GSC_LINK_ISSUE_BUILTIN_CONTEXT;
         s->outcome=s->issues?GSC_LINK_BLOCKED:GSC_LINK_CHECKED;return;
     }

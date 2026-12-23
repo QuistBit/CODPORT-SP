@@ -3615,8 +3615,13 @@ static int program_link_strict(GscProgram *g,const Func *selected,const char *en
         }
         if(try_native&&move_delta_descriptor(g,i->name)){if(move_delta_static_issues(g,i->args,i->argc)){if(error&&error_size)snprintf(error,error_size,"line %d: GetMoveDelta requires current animation and up to2 finite phases",i->line);return 0;}i->target=-1-R243_MOVE_DELTA_STATEMENT_TARGET;continue;}
         if(try_native&&start_origin_descriptor(g,i->name)) {
-            if(start_origin_static_issues(g,i->args,i->argc)){if(error&&error_size)snprintf(error,error_size,"line %d: getstartorigin requires vector,vector,fixed Guy animation",i->line);return 0;}
-            i->target=-1-(start_origin_descriptor(g,i->name)==2?START_ANGLES_STATEMENT_TARGET:START_ORIGIN_STATEMENT_TARGET);continue;
+            int kind=start_origin_descriptor(g,i->name);
+            if(start_origin_static_issues(g,kind,i->args,i->argc)){
+                if(error&&error_size)snprintf(error,error_size,"line %d: invalid vector or animation arguments to %s",i->line,i->name);
+                return 0;
+            }
+            i->target=-1-(kind==3?CYCLE_OFFSET_STATEMENT_TARGET:kind==2?START_ANGLES_STATEMENT_TARGET:START_ORIGIN_STATEMENT_TARGET);
+            continue;
         }
         if(try_native&&ai_array_descriptor(g,i->name)) {
             if(ai_array_static_issues(g,i->args,i->argc)){if(error&&error_size)snprintf(error,error_size,"line %d: getaiarray requires ordinary team strings",i->line);return 0;}
@@ -5383,7 +5388,10 @@ static int invoke_builtin_statement(GscRuntime *r,int id,const Value *args,
     if(id==TURRET_SPAWN_STATEMENT_TARGET){Value ignored;return turret_spawn_call(r,args,argc,line,&ignored);}
     if(id==R232_RANDOM_RANGE_STATEMENT_TARGET){Value ignored;return random_range_call(r,args,argc,line,&ignored);}
     if(id==R243_MOVE_DELTA_STATEMENT_TARGET){Value ignored;return move_delta_call(r,args,argc,line,&ignored);}
-    if(id==START_ORIGIN_STATEMENT_TARGET||id==START_ANGLES_STATEMENT_TARGET){Value ignored;return start_origin_selected_call(r,args,argc,line,id==START_ANGLES_STATEMENT_TARGET?2:1,&ignored);}
+    if(id==START_ORIGIN_STATEMENT_TARGET||id==START_ANGLES_STATEMENT_TARGET||id==CYCLE_OFFSET_STATEMENT_TARGET){
+        Value ignored;
+        return start_origin_selected_call(r,args,argc,line,id==CYCLE_OFFSET_STATEMENT_TARGET?3:id==START_ANGLES_STATEMENT_TARGET?2:1,&ignored);
+    }
     if(id==AI_ARRAY_STATEMENT_TARGET){Value ignored;return ai_array_call(r,args,argc,line,&ignored);}
     if(id==HUDELEM_TARGET_BASE+GSC_HUDELEM_CREATE) {Value ignored;return hud_create(r,argc,line,&ignored);}
     if(id>NODE_QUERY_TARGET_BASE) {Value ignored;return node_query_call(r,id-NODE_QUERY_TARGET_BASE,args,argc,line,&ignored);}
@@ -5490,7 +5498,7 @@ static int eval_inner(GscRuntime *r,Frame *f,int index,int depth,Value *out,int 
         } else if(e->call_binding==GSC_EXPR_TARGET_START_ORIGIN_NATIVE) {
             if((!r->start_origin_enabled&&!r->namespace_start_origin_enabled)||e->module[0]||e->kind!=E_NATIVE_CALL||e->target!=start_origin_descriptor(r->program,e->name)||
                find_func(r->program,e->owner_module,e->name)>=0||!start_origin_descriptor(r->program,e->name)||
-               start_origin_static_issues(r->program,e->args,e->argc))return rfail(r,line,"invalid start-origin expression binding");
+               start_origin_static_issues(r->program,e->target,e->args,e->argc))return rfail(r,line,"invalid start-origin expression binding");
         } else if(e->call_binding==GSC_EXPR_TARGET_AI_ARRAY_NATIVE) {
             if(!r->ai_arrays_enabled||e->module[0]||e->kind!=E_NATIVE_CALL||e->target!=1||
                find_func(r->program,e->owner_module,e->name)>=0||!ai_array_descriptor(r->program,e->name)||

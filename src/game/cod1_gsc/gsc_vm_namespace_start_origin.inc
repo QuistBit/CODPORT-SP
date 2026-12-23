@@ -61,13 +61,20 @@ int gsc_runtime_select_namespace_start_origin(GscRuntime *r,const GscStartOrigin
     host=*input;if(!host.query)return 0;
     for(n=0;n<r->program->code_count;++n){
         const Instr *i=&r->program->code[n];
-        if(i->kind==I_CALL&&(i->target==-1-START_ORIGIN_STATEMENT_TARGET||i->target==-1-START_ANGLES_STATEMENT_TARGET)&&
-           ((r->program->map_start_pose_selected?i->argc<3:i->argc!=3)||!namespace_start_origin_literal_ready(r,i->args[2])))return 0;
+        if(i->kind==I_CALL&&(i->target==-1-START_ORIGIN_STATEMENT_TARGET||i->target==-1-START_ANGLES_STATEMENT_TARGET||
+                            i->target==-1-CYCLE_OFFSET_STATEMENT_TARGET)){
+            int leaf=i->target==-1-CYCLE_OFFSET_STATEMENT_TARGET?1:2;
+            if((r->program->map_start_pose_selected?i->argc<=leaf:i->argc!=3)||
+               !namespace_start_origin_literal_ready(r,i->args[leaf]))return 0;
+        }
     }
     for(n=0;n<r->program->expr_count;++n){
         const Expr *e=&r->program->expr[n];
-        if(e->call_binding==GSC_EXPR_TARGET_START_ORIGIN_NATIVE&&
-           ((r->program->map_start_pose_selected?e->argc<3:e->argc!=3)||!namespace_start_origin_literal_ready(r,e->args[2])))return 0;
+        if(e->call_binding==GSC_EXPR_TARGET_START_ORIGIN_NATIVE){
+            int leaf=pose_leaf_argument(e->target);
+            if((r->program->map_start_pose_selected?e->argc<=leaf:e->argc!=3)||
+               !namespace_start_origin_literal_ready(r,e->args[leaf]))return 0;
+        }
     }
     program=r->program;runtime_identity=r->array_token;identity=r->animation_namespace.identity;
     if(!anim_data_current(r,NULL)||!animation_namespace_quiescent(r)||!animation_namespace_scope(r)||
@@ -79,20 +86,24 @@ static int namespace_start_origin_call(GscRuntime *r,const Value *args,int argc,
     GscStartOriginRequest request,expected;GscStartOriginReply reply;
     NamespaceStartOriginLease lease;Value staged;char error[384];int n,accepted,ok=0;
     const AnimationNamespaceEntry *entry;uint32_t poison=UINT32_C(0x7fc00001);
-    if(!r||!out||!args||(r->program->map_start_pose_selected?argc<3:argc!=3)||(kind!=1&&(!r->program->map_start_pose_selected||kind!=2))||!r->program->namespace_start_origin_selected||!r->namespace_start_origin_enabled)
-        return rfail(r,line,"namespace start-origin exact3argument capability unavailable");
+    int leaf=pose_leaf_argument(kind);
+    if(!r||!out||!args||(r->program->map_start_pose_selected?(kind<1||kind>3||argc<=leaf):(kind!=1||argc!=3))||
+       !r->program->namespace_start_origin_selected||!r->namespace_start_origin_enabled)
+        return rfail(r,line,"animation pose argument count or capability unavailable");
     if(r->namespace_start_origin_busy||r->entity_method_busy||r->entity_field_busy||r->entity_inheritance_busy||
        r->entity_prepare_busy||r->entity_certificate_busy||r->entity_sequence_busy)
         return rfail(r,line,"namespace start-origin callback reentered");
-    if(args[0].kind!=V_VECTOR||args[1].kind!=V_VECTOR||!start_origin_vector(args[0].vector,0)||
-       !start_origin_vector(args[1].vector,1)||args[2].kind!=V_NAMESPACED_ANIMATION||
-       !animation_namespace_value_valid(r,&args[2])||!namespace_start_origin_entry(r,args[2].object))
-        return rfail(r,line,"namespace start-origin requires finite vectors and current Guy or gear leaf");
-    entry=&r->animation_namespace.entries[args[2].object-1];memset(&request,0,sizeof(request));
+    if((kind!=3&&(args[0].kind!=V_VECTOR||!start_origin_vector(args[0].vector,0)))||
+       args[leaf-1].kind!=V_VECTOR||!start_origin_vector(args[leaf-1].vector,1)||
+       args[leaf].kind!=V_NAMESPACED_ANIMATION||!animation_namespace_value_valid(r,&args[leaf])||
+       !namespace_start_origin_entry(r,args[leaf].object))
+        return rfail(r,line,"animation pose requires finite vectors and a current leaf");
+    entry=&r->animation_namespace.entries[args[leaf].object-1];memset(&request,0,sizeof(request));
     request.query_kind=r->program->map_start_pose_selected?kind:0;request.runtime_identity=r->array_token;request.catalog_identity=r->animation_namespace.identity;request.now_ms=r->now_ms;
     strcpy(request.tree,r->animation_namespace.catalogs[entry->catalog].tree);
     strcpy(request.name,entry->declaration.name);request.ordinal=entry->declaration.ordinal;request.flags=entry->declaration.flags;
-    memcpy(request.origin,args[0].vector,sizeof(request.origin));memcpy(request.angles,args[1].vector,sizeof(request.angles));
+    if(kind!=3)memcpy(request.origin,args[0].vector,sizeof(request.origin));
+    memcpy(request.angles,args[leaf-1].vector,sizeof(request.angles));
     /* No borrowed argument or declaration access follows a certificate
      * callback: cancellation can retire the resumable Results arena. */
     expected=request;memset(&lease,0,sizeof(lease));lease.runtime=r;lease.task=r->executing_task;
