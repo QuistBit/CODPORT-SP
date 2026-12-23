@@ -78,11 +78,30 @@ static int ActorMapSightFraction(const cod1ActorRecord_t*a,const cod1ActorLease_
  *visibility=f;
  return 1;
 }
+/* A follow point (+4c) and an occupied cover node (+40) can coexist.
+ * The former still belongs to the allied formation, even after the
+ * movement state changes to combat. Never use an enemy as its anchor. */
+static int ActorMapCombatOrder(const cod1ActorRecord_t*a,const cod1SentientRecord_t*t){
+ const cod1SentientRecord_t*leader;
+ const unsigned team=t->defaults.team;
+ if(team!=1&&team!=2)return 0;
+ if(!t->rawGoal.node004c)return !t->rawGoal.entityGoal.epoch;
+ if(team!=2||a->goal.assigned||!a->goal.assignment||!a->goalGraphReceipt||
+    t->chainGraph!=a->goalGraphReceipt||!ActorRefEqual(&a->owner,&t->owner)||
+    memcmp(a->goal.position,t->rawGoal.position,12))return 0;
+ leader=ActorFollowTarget(t);
+ return leader&&leader!=t&&leader->defaults.team==team&&
+   !ActorRefEqual(&leader->owner,&t->enemy);
+}
 static int ActorMapCombatTarget(const C1MapEngagement*c,int latency,cod1ActorLease_t*target,float*visibility){
  const cod1ActorRecord_t*a=c->actor;
  const cod1SentientRecord_t*t=c->member;
  if(!ActorLeaseValid(c->owner)||!t->enemyKnown||!t->enemy.epoch||
     !SentientLeaseForEntity(&t->enemy,target)||target->sentientIndex==c->owner->sentientIndex)return 0;
+ /* Threat selection uses the opposite live team. The ally's leader
+  * can be the player, but the selected opponent must be an Axis actor. */
+ if(t->defaults.team==2&&(target->kind!=COD1_ACTOR_LEASE_ACTOR||
+    cod1Sentients[target->sentientIndex].defaults.team!=1))return 0;
  return ActorMapSightFraction(a,target,c->now,latency,visibility);
 }
 /* 616E0 measures the lead, the partial segment at +388, then the
@@ -202,7 +221,7 @@ static int ActorCoverTravel(C1MapEngagement*c,const cod1ActorLease_t*target,
  unsigned i;
  if(!ActorMapNodeRoute(c,target,n,pass))return 0;
  if(!*pass||!C1PFShort(p,0x380))return 1;
- if(c->member->rawGoal.node004c)return 0;
+ if(c->member->rawGoal.node004c&&!ActorMapCombatOrder(a,c->member))return 0;
  for(i=0;i<COD1_SENTIENT_CAPACITY;i++){
   const cod1SentientRecord_t*s=cod1Sentients+i;
   const Cod1ObservationTarget*w;
@@ -440,7 +459,7 @@ static int ActorMapCoverReplace(void*ctx,int phase,int state,int related,int*out
  if(phase==COD1_ACTOR_STATE_EXIT&&state==1&&(related==1||related==2))
   return ActorClaimRead(l,c->now,&n)&&ActorClaimChange(l,c->now,NULL);
  if(phase!=COD1_ACTOR_STATE_ENTER||related!=1||s->rawGoal.node0040||
-    s->defaults.team!=1)return 0;
+    (s->defaults.team!=1&&s->defaults.team!=2))return 0;
  if(state==2){
   if(!ActorMapCombatTarget(c,a->defaults.allocation.defaultsightlatency,&target,&visible))return 0;
   a->combat.attempt=c->now;
@@ -512,7 +531,7 @@ static int ActorMapCombatGoalPath(C1MapEngagement*c,const cod1ActorLease_t*enemy
  C1PNActorRouteResult result={0};
  cod1ActorRouteRequest_t request={0};
  const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
- if(c->member->rawGoal.node0040||c->member->rawGoal.node004c||
+ if(c->member->rawGoal.node0040||!ActorMapCombatOrder(a,c->member)||
     !ActorMapRouteGoal(c->owner,a)||C1PFShort(p,0x380)>0||a->rawGoalCell078f)return 0;
  memcpy(&operation->actor,a,sizeof(*a));memcpy(&operation->sentient,c->member,sizeof(*c->member));
  operation->actor.pathPlanning=1;
@@ -643,7 +662,7 @@ static int ActorMapCombatStep(GscSession*s,uint64_t id,C1MapPathOperation*operat
  float visible;
  int stage=1;
  if(!ActorMapPathPlanning(operation)||!t->enemyKnown||!t->enemy.epoch||
-    t->defaults.team!=1||a->turretMount.currentTop||a->critical.top||
+    !ActorMapCombatOrder(a,t)||a->turretMount.currentTop||a->critical.top||
     a->critical.command_count||(a->mapPath.contact.serial&&!ActorMapContactHeld(l,a))||
     (a->mapPath.timeout>now&&!ActorMapStopDelay(a,now))||
     m->revision==UINT64_MAX||!a->goalGraphReceipt||(!a->goal.assigned&&!ActorMapRouteGoal(l,a)))goto fail;
@@ -661,6 +680,10 @@ static int ActorMapCombatStep(GscSession*s,uint64_t id,C1MapPathOperation*operat
   ActorControllerActualCommit(a,&actual);ActorStateQueueCommit(a,&queue);
   ++m->revision;
   stage=3;
+  if(g_debugMove.integer>1)
+   G_Printf("[combat enter] owner=%u tick=%d team=%u target=%u follow=%u cover=%u state=%d action=%d path=%d\n",
+     l->entity.slot,now,t->defaults.team,a->combat.enemy.slot,t->rawGoal.node004c,
+     t->rawGoal.node0040,actual.stack[0],m->timer28,C1PFShort(path,0x380));
   /* The second dispatch performs perception again in the same tick. */
   if(!ActorMapPathObserve(operation,error,cap))goto fail;
  }
@@ -689,7 +712,7 @@ coverVisit:
  /* 5A42F can request a new path when none remains and the goal is out
   * of range. That request must be serviced before dispatching 59F50. */
  stage=5;
- if(now>INT_MAX-2999||t->rawGoal.node0040||t->rawGoal.node004c)goto fail;
+ if(now>INT_MAX-2999||t->rawGoal.node0040||!ActorMapCombatOrder(a,t))goto fail;
  if(now>a->combat.nextPath&&!C1PFShort(path,0x380)){
   a->combat.nextPath=now+(now==a->activation?50:2999);
   if(!a->rawGoalCell078f){

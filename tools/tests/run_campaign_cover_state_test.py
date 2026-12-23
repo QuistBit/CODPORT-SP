@@ -150,7 +150,8 @@ static int ActorMapNodeRoute(C1MapEngagement*c,const cod1ActorLease_t*t,const C1
  *pass=routeResult;return 1;
 }
 /* same or new cover */
-int main(void){
+int main(int argc,char**argv){
+ int team=argc==1?1:2;
  unsigned char data[2*116]={0};
  float target[3]={100,20,10};
  C1DPGraphCandidate g={2,data,NULL};
@@ -165,7 +166,7 @@ int main(void){
  memcpy(data+116+0x24,&kind,4);memcpy(data+116+0x38,target,12);memcpy(data+116+0x4c,&noLink,4);
  Cod1CoverRow(data+116,1,&c.choice);c.coverRoot=6;
  a->nativeThreatCount7c8=3;
- a->serial=s->serial=l.serial;s->defaults.team=1;
+ a->serial=s->serial=l.serial;s->defaults.team=team;
  a->combat.active=1;a->combat.receipt=a->goalGraphReceipt=a->pathGraphReceipt=42;
  a->combat.enemy.slot=s->enemy.slot=1;
  a->turretMount.claimedNode40Known=1;
@@ -397,6 +398,7 @@ def main():
                         "/I" + str(GAME), "/I" + str(ROOT / "src/game"), "/I" + str(ROOT / "src/qcommon"),
                         "cover_state.c", "/link", "/incremental:no"], check=True, cwd=path)
         subprocess.run([path / "cover_state.exe"], check=True, cwd=path)
+        subprocess.run([path / "cover_state.exe", "allies"], check=True, cwd=path)
 
 
 if __name__ == "__main__":

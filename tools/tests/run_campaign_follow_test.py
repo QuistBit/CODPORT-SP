@@ -194,7 +194,7 @@ typedef struct {
     uint32_t rawGoalCell07e4,goalObservationTail[4];int stationaryGoal;
 } cod1ActorRecord_t;
 typedef struct {
-    GscEntityRef owner;
+    GscEntityRef owner,enemy;
     uint64_t serial,claimGraph,chainGraph,followSerial;
     unsigned kind,node0044,observation54;
     int activation,anchorTime,followTime;
@@ -221,6 +221,7 @@ static int ActorGoalLease(const GscEntityRef *a,cod1ActorLease_t *l){
 static void EntityError(char *s,size_t n,const char *msg){snprintf(s,n,"%s",msg);}
 static int current(void *p){assert(cod1ActorGoalBusy);return *(int*)p;}
 #include "gsc_host/g_cod1_actor_entity_goal.inc"
+/* combat order */
 
 static int assign(unsigned i,int live){
     GscActorGoalRequest a={cod1Sentients[i].owner,cod1Sentients[0].owner},b=a;
@@ -282,6 +283,25 @@ static void followers(void){
         assert(ActorRefreshFollowGoal(a+1,s+1,error,sizeof(error)));
         assert(s[1].rawGoal.node004c==4&&a[1].goal.position[0]==30&&s[1].rawGoal.position[0]==30);
         assert(a[1].goal.assignment==1&&s[0].node0044==4&&s[1].followTime==level.time);
+        /* A cover reservation must not consume the formation reference.
+         * Use real follow allocation and graph checks in both orders. */
+        s[1].enemy=s[5].owner;
+        for(int claim=0;claim<2;claim++){
+            s[1].rawGoal.node0040=claim?8:0;s[1].claimGraph=claim?9:0;
+            assert(ActorMapCombatOrder(a+1,s+1));
+#define REJECT_ORDER(x,v) do{unsigned char b[sizeof(x)];memcpy(b,&(x),sizeof(x));(x)=(v); \
+ assert(!ActorMapCombatOrder(a+1,s+1));memcpy(&(x),b,sizeof(x));assert(ActorMapCombatOrder(a+1,s+1));}while(0)
+            REJECT_ORDER(s[0].serial,500);REJECT_ORDER(s[0].defaults.team,1);
+            REJECT_ORDER(s[1].enemy,s[0].owner);REJECT_ORDER(s[1].chainGraph,10);
+            REJECT_ORDER(s[1].rawGoal.entityGoal.generation,5);REJECT_ORDER(s[1].rawGoal.node004c,0);
+            REJECT_ORDER(s[1].defaults.team,1);REJECT_ORDER(s[1].defaults.team,3);
+            REJECT_ORDER(a[1].owner.generation,0);REJECT_ORDER(a[1].goal.assignment,0);
+            REJECT_ORDER(a[1].goal.assigned,1);REJECT_ORDER(a[1].goalGraphReceipt,1);
+            REJECT_ORDER(a[1].goal.position[0],200);
+#undef REJECT_ORDER
+        }
+        s[1].rawGoal.node0040=0;s[1].claimGraph=0;
+        puts("PASS allied formation with and without a cover claim, 26 stale or crossed orders");
         old=s[0].anchorTime;
         ++s[0].serial;level.time++;
         assert(!ActorFollowTarget(s+1)&&!ActorRefreshFollowGoal(a+1,s+1,error,sizeof(error)));
@@ -312,7 +332,10 @@ def main():
         orders=replay_data()
         assert hashlib.sha256(orders).hexdigest()=='773bbbcfffab7b389c6c077f276217644a6a66a1cfc6b2f1d0f7cc80b99f9fe6'
         (out/'orders.bin').write_bytes(orders)
-        (out/'follow.c').write_text(FIXTURE,encoding='utf-8')
+        combat=(ROOT/'tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_map_combat.inc').read_text('utf-8')
+        start=combat.index('static int ActorMapCombatOrder(')
+        order=combat[start:combat.index('\n}',start)+2]
+        (out/'follow.c').write_text(FIXTURE.replace('/* combat order */',order),encoding='utf-8')
         subprocess.run(['cl','/nologo','/std:c11','/MT','/W3','/fp:precise','/I',ROOT/'tools/source-revisions/campaign/src/game','/I',SRC/'gsc_host','/I',SRC,
                         *flags,'follow.c','/link','/incremental:no'],cwd=out,check=True)
         subprocess.run([out/'follow.exe'],cwd=out,check=True)
