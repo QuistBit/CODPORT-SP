@@ -1490,6 +1490,39 @@ static void CG_Cod1StanceEvent(centity_t *cent,int event) {
 }
 
 qboolean CG_Cod1MeleeHitEvent(const entityState_t *event);
+/* CGAME 170F2 and 2CBA0. A script supplies both points. No tag lookup,
+ * impact, secondary sound, damage or minimum segment test belongs here. */
+static void CG_Cod1ScriptTracer(const entityState_t *es){
+ vec3_t dir,remaining;
+ float dist;
+ double ms;
+ int start;
+ localEntity_t *le;
+ if(!cgs.cod1MapEntities||es->eType!=ET_EVENTS+EV_BULLET||es->otherEntityNum!=ENTITYNUM_WORLD)return;
+ for(int k=0;k<3;k++)if(!isfinite(es->pos.trBase[k])||!isfinite(es->origin2[k]))return;
+ if(!isfinite(cg_tracerChance.value)||!isfinite(cg_tracerLength.value)||
+    !isfinite(cg_tracerSpeed.value)||cg_tracerSpeed.value<=0)return;
+ if((double)cg_tracerChance.value*32768.0<=rand())return;
+ VectorSubtract(es->origin2,es->pos.trBase,dir);
+ VectorNormalize(dir);
+ for(int k=0;k<3;k++){
+  float end=(float)((double)es->origin2[k]-(double)cg_tracerLength.value*dir[k]);
+  remaining[k]=(float)((double)end-es->pos.trBase[k]);
+ }
+ dist=(float)sqrt(((double)remaining[2]*remaining[2]+(double)remaining[1]*remaining[1])+
+                  (double)remaining[0]*remaining[0]);
+ ms=(double)dist*1000.0/cg_tracerSpeed.value;
+ if(!isfinite(ms)||ms>2147483647.0||cg.time<0)return;
+ start=cg.time-(cg.frametime>0?(rand()%cg.frametime)/2:0);
+ if((double)start+(int)ms>2147483647.0)return;
+ le=CG_AllocLocalEntity();
+ le->leType=LE_MOVING_TRACER;
+ le->startTime=start;le->endTime=start+(int)ms;
+ le->pos.trType=TR_LINEAR;le->pos.trTime=start;
+ VectorCopy(es->pos.trBase,le->pos.trBase);
+ VectorScale(dir,cg_tracerSpeed.value,le->pos.trDelta);
+}
+
 void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 	entityState_t   *es;
 	int event;
@@ -1504,6 +1537,10 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 
 	es = &cent->currentState;
 	event = es->event & ~EV_EVENT_BITS;
+    if(event==EV_BULLET&&cgs.cod1MapEntities){
+        CG_Cod1ScriptTracer(es);
+        return;
+    }
     if(event>=EV_COD1_STANCE_STAND && event<=EV_COD1_STANCE_PRONE) {
         CG_Cod1StanceEvent(cent,event);
         return;

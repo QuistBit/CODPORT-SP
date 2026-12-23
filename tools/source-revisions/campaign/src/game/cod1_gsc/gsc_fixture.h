@@ -2090,6 +2090,22 @@ typedef struct {
 } GscBadplaceHost;
 int gsc_program_select_badplace(GscProgram*);
 int gsc_runtime_select_badplace(GscRuntime*,const GscBadplaceHost*);
+/* Presentation statements run on the active map clock. They have no
+ * damage, trigger, weapon lookup or entity receiver capability. */
+enum {GSC_SCENE_TRACER=1,GSC_SCENE_SUPPORTED=GSC_SCENE_TRACER};
+typedef struct {
+    uint64_t runtime,epoch,session;
+    int now_ms;
+    unsigned kind;
+    float start[3],end[3];
+} GscSceneRequest;
+typedef struct {
+    void *user;
+    unsigned commands;
+    int (*invoke)(void*,const GscSceneRequest*,char*,size_t,int(*)(void*),void*);
+} GscSceneHost;
+int gsc_program_select_scene_commands(GscProgram*,unsigned);
+int gsc_runtime_select_scene_commands(GscRuntime*,const GscSceneHost*);
 enum {GSC_EXPR_TARGET_VEHICLE_SPAWN_NATIVE=1003};
 typedef struct {char model[128],targetname[128],definition[128];float origin[3],angles[3];int now_ms;uint64_t program;} GscVehicleSpawnRequest;
 typedef struct {uint64_t operation,program;GscEntityRef entity;} GscVehicleSpawnTicket;

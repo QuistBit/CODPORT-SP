@@ -176,6 +176,9 @@ static int session_load_modules_with_storage(GscSession *s,char (*storage)[GSC_S
     if(s->vehicle_spawn_enabled&&!gsc_program_select_vehicle_spawn(s->program)){session_message(error,cap,"vehicle spawn program selection failed");return 0;}
     if(s->turret_precache_enabled&&!gsc_program_select_turret_precache(s->program)){session_message(error,cap,"turret precache program selection failed");return 0;}
     if(s->vehicle_precache_enabled&&!gsc_program_select_vehicle_precache(s->program)){session_message(error,cap,"vehicle precache program selection failed");return 0;}
+    if(s->scene.invoke&&!gsc_program_select_scene_commands(s->program,s->scene.commands)){
+        session_message(error,cap,"scene command program selection failed");return 0;
+    }
     if(s->badplace.invoke&&!gsc_program_select_badplace(s->program)){
         session_message(error,cap,"badplace program selection failed");return 0;
     }

@@ -1430,6 +1430,40 @@ int G_Cod1StartupPlayerPath(const GscEntityRef *ref,cod1PlayerLifetime_t *out){
        !G_Cod1PlayerLifetimeSameCompleted(completed))return 0;
     *out=*completed;return 1;
 }
+typedef struct {
+ GscSession *session;
+ GscSceneRequest q;
+ const GscSceneRequest *input;
+ int frame;
+ int (*current)(void*);
+ void *lease;
+} GscSceneCall;
+static int GscTestSceneCurrent(void *ctx){
+ GscSceneCall *b=ctx;
+ return gscTestBusy&&!gscTestStopRequested&&!gscTestCompleted&&!level.restarted&&
+    gscTestEntityMode==43&&b->session==gscTestSession&&b->q.session==gscTestId&&
+    b->q.epoch==G_Cod1EntityMapEpoch()&&b->q.now_ms==level.time&&b->frame==level.framenum&&
+    !memcmp(&b->q,b->input,sizeof(b->q))&&GscTestModuleReadCurrent()&&
+    b->current(b->lease)==1&&b->session==gscTestSession&&b->q.session==gscTestId&&
+    b->q.epoch==G_Cod1EntityMapEpoch()&&b->q.now_ms==level.time&&b->frame==level.framenum&&
+    !gscTestStopRequested&&!memcmp(&b->q,b->input,sizeof(b->q));
+}
+static int GscTestScene(void *u,const GscSceneRequest *q,char *error,size_t cap,
+                        int(*current)(void*),void *lease){
+ GscSceneCall b;
+ (void)u;
+ if(!q||!q->runtime||!q->session||!q->epoch||!current)return 0;
+ b.session=gscTestSession;b.input=q;b.q=*q;b.frame=level.framenum;b.current=current;b.lease=lease;
+ if(!GscTestSceneCurrent(&b))return 0;
+ switch(q->kind){
+ case GSC_SCENE_TRACER:
+  if(G_Cod1ScriptTracer(q,GscTestSceneCurrent,&b))return 1;
+  if(cap)snprintf(error,cap,"bulletTracer lost its event or map owner");
+  return 0;
+ default:return 0;
+ }
+}
+static const GscSceneHost gscSceneHost={NULL,GSC_SCENE_TRACER,GscTestScene};
 static int GscTestBadplace(void *user,const GscBadplaceRequest *q,char *error,size_t cap,
                             int(*current)(void*),void *lease){
  (void)user;
@@ -1914,6 +1948,7 @@ static void GscTestInitPhase( int levelTime,int early ) {
          if(!gsc_session_select_turret_precache(gscTestSession,GscTurretPrecacheProvider(),error,sizeof(error))){G_Printf("[Campaign] turret precache selection refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
          if(!gsc_session_select_vehicle_precache(gscTestSession,GscVehiclePrecacheProvider(),error,sizeof(error))){G_Printf("[Campaign] vehicle precache selection refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
          if(!gsc_session_select_badplace(gscTestSession,&gscBadplaceHost,error,sizeof(error))){G_Printf("[Campaign] badplace selection refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
+         if(!gsc_session_select_scene_commands(gscTestSession,&gscSceneHost,error,sizeof(error))){G_Printf("[Campaign] scene command selection refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
          if(!gsc_session_select_turret_spawn(gscTestSession,&gscTurretFactoryHost,error,sizeof(error))){G_Printf("[Campaign] turret factory selection refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
 
          if(!GscMapAnimationNamespace(error,sizeof(error))){G_Printf("[Campaign] map declarations refused: %s\n",error);GscTestDrop();GscTestLeave();return;}

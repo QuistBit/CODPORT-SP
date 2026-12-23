@@ -192,6 +192,7 @@ struct GscProgram { int automatic_declarations_pending; int r243s_requested;R243
                     int delete_transactions_selected,grenade_items_selected,yaw_motion_selected,map_moveto_selected,actor_goal_selected,map_actor_goal_selected,carbine_items_selected;
                     int turrets_selected,map_turret_commands,map_turret_events;int turret_animations_selected,training_rigs_selected,entity_tree_selected,entity_scripted_selected;int actor_animations_selected,map_actor_animations_selected;int actor_look_selected,map_actor_look_selected;int random_range_selected,float32_random_range_selected,integer_range_selected;int r232_source_float_selected,map_source_float_selected;int native_quoted_strings_selected;int function_admission_selected;uint64_t function_admission_token;int developer_selected,developer_value_only,map_developer_selected,map_developer_linking;GscDeveloperScriptSelection developer;
                     int endon_selected,waittillmatch_selected,owned_wait_delivery_selected;
+                    unsigned scene_commands;
                     int bullet_trace_selected;int local_identifier_case_selected,linked_map_declarations;int loop_sound_selected;int sound_notify_selected; int training_opening_selected;int script_sound_selected,player_natives_selected,map_player_methods_selected,player_normal_health_selected,player_viewmodel_selected,player_max_ammo_selected,player_stance_permissions_selected,entity_links_selected,hints_selected,damage_selected,magicbullet_selected,badplace_selected,entity_operations_selected,spatial_natives_selected,entity_coordinates_selected; int entity_model_methods_selected,spawner_team_method_selected,vehicle_spawn_selected,turret_spawn_selected,turret_precache_selected,vehicle_precache_selected,vehicle_methods_selected,vehicle_reads_selected,model_part_selected,weapon_classname_selected,weapon_model_selected,namespace_length_selected,map_animation_length_selected,animation_length_selected,animation_methods_selected,anim_data_selected,animation_refs_selected; int start_origin_selected; int animation_namespace_selected; GscMapAnimationNames map_animation_names; int namespace_start_origin_selected,map_start_pose_selected; int stance_selected,animtime_selected,move_delta_selected;unsigned actor_float_selected;
                     int console_int32_selected; int vector_arithmetic_selected; int large_sources_selected;int vector_math_selected,integer_bitwise_selected,string_int_concat_selected,node_queries_selected,vehicle_nodes_selected,hud_elements_selected,entity_collision_selected,disconnectpaths_selected,ai_arrays_selected;
                     int linked, invalid, entry_fn, requires_animtree, entity_mode, access_mode, event_mode, state_mode, controls_mode, flow_mode, arrays_mode, results_mode;
@@ -373,6 +374,7 @@ struct GscRuntime { StackProgram stack_program; StackStrings stack_strings; Stac
     GscDamageHost damage;
     GscShotHost magicbullet;
     GscBadplaceHost badplace;int badplace_busy;
+    GscSceneHost scene;int scene_busy;
                     GscSpatialNativeHost spatial_natives;int spatial_natives_enabled,entity_coordinates_enabled;
                     GscEntityMethodHost entity_methods; int entity_methods_enabled,entity_method_busy;
                     GscActorMethodHost actor_method; int actor_method_enabled; void *actor_method_active;
@@ -858,6 +860,7 @@ static int float32_randomfloat_literal_bits(const GscProgram *g,int index,uint32
 #define R232_RANDOM_RANGE_STATEMENT_TARGET 16000
 #define RANDOMINT_RANGE_STATEMENT_TARGET 16003
 #define BADPLACE_STATEMENT_BASE 16003 /* +1 through +3 */
+#define SCENE_STATEMENT_BASE 16006
 static int random_range_descriptor(const GscProgram*g,const char*name){return g&&g->random_range_selected&&callable_name_equal(g,name,"randomFloatRange");}
 static int known_value_kind(const GscProgram *,int);
 static unsigned random_range_issues(const GscProgram*g,const int*args,int argc){int i;if(argc!=2||!args)return GSC_LINK_ISSUE_BUILTIN_ARITY;for(i=0;i<2;i++){int k=known_value_kind(g,args[i]);if(k>=0&&k!=V_NUMBER)return GSC_LINK_ISSUE_BUILTIN_LITERAL;}return 0;}
@@ -3673,6 +3676,13 @@ static int program_link_strict(GscProgram *g,const Func *selected,const char *en
         if(try_native&&animation_length_descriptor(g,i->name)) {
             i->target=-1-ANIMATION_LENGTH_STATEMENT_TARGET;continue;
         }
+        if(try_native&&(g->scene_commands&GSC_SCENE_TRACER)&&callable_name_equal(g,i->name,"bullettracer")){
+            if(i->argc<2){
+                if(error&&error_size)snprintf(error,error_size,"line %d: bulletTracer requires two vectors",i->line);
+                return 0;
+            }
+            i->target=-1-SCENE_STATEMENT_BASE-GSC_SCENE_TRACER;continue;
+        }
         if(try_native&&g->badplace_selected){
             int kind=callable_name_equal(g,i->name,"badplace_delete")?GSC_BP_DELETE:
                      callable_name_equal(g,i->name,"badplace_cylinder")?GSC_BP_CYLINDER:
@@ -5368,6 +5378,7 @@ static int entity_damage_invoke(GscRuntime *,const Value *,const Value *,int,int
 #include "gsc_vm_r232_source_float.inc"
 #include "gsc_vm_ai_arrays.inc"
 #include "gsc_vm_badplace.inc"
+#include "gsc_vm_scene.inc"
 #include "gsc_vm_hud_elements.inc"
 #include "gsc_vm_entity_collision.inc"
 
@@ -5376,6 +5387,8 @@ static int invoke_builtin_statement(GscRuntime *r,int id,const Value *args,
                                     int argc,int line) {
     const Builtin *b;
     if(id==MAGICBULLET_STATEMENT_TARGET)return magicbullet_invoke(r,args,argc,line);
+    if(id==SCENE_STATEMENT_BASE+GSC_SCENE_TRACER)
+        return scene_statement(r,id-SCENE_STATEMENT_BASE,args,argc,line);
     if(id>=BADPLACE_STATEMENT_BASE+GSC_BP_DELETE&&id<=BADPLACE_STATEMENT_BASE+GSC_BP_ARC)
         return badplace_statement(r,id-BADPLACE_STATEMENT_BASE,args,argc,line);
     if(id==BULLET_TRACE_STATEMENT_TARGET){Value ignored;return bullet_trace_call(r,args,argc,line,&ignored);}
@@ -7785,6 +7798,7 @@ static int runtime_start_capabilities(GscRuntime *r) {
     if(r->program->entity_coordinates_selected&&!r->entity_coordinates_enabled)return rfail(r,0,"selected coordinates require pose capability");
     if(r->program->magicbullet_selected&&!r->magicbullet.invoke)return rfail(r,0,"selected magicbullet requires typed host");
     if(r->program->badplace_selected&&!r->badplace.invoke)return rfail(r,0,"selected badplace requires host");
+    if(r->program->scene_commands!=r->scene.commands)return rfail(r,0,"scene command host unavailable");
     if(r->program->damage_selected&&!r->damage.invoke)return rfail(r,0,"selected damage requires typed host");
     if(r->program->hints_selected&&!r->hints.invoke)return rfail(r,0,"selected hints require typed host");
     if(r->program->entity_links_selected&&!r->entity_links_enabled)return rfail(r,0,"selected entity links require typed host");
