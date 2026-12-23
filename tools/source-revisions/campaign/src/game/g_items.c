@@ -1323,16 +1323,20 @@ void Touch_Item( gentity_t *ent, gentity_t *other, trace_t *trace ) {
 	}
 
 #if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
-    /* GAME 1B845 retires a completed one-shot pickup. An invisible,
-     * relinked kit would still overlap actor queries with stale contents. */
+    /* GAME 1B845 retires a completed one-shot pickup. A campaign kit
+     * has its own placed health record, independent of the training
+     * carbine session. Retirement cannot outlive this allocation. */
     GscEntityRef placedItem;
     int retirePlaced = respawn == RESPAWN_SP && ent->s.eType == ET_ITEM && ent->item &&
         !(ent->flags & FL_DROPPED_ITEM) && !ent->wait && !ent->targetname && !ent->target &&
-        G_Cod1MapEntities() && G_Cod1GscTestCarbineActive() &&
-        ((ent->item->giType == IT_WEAPON && CW_WeaponDef(ent->item->giTag)) ||
+        G_Cod1MapEntities() &&
+        ((ent->item->giType == IT_WEAPON && G_Cod1GscTestCarbineActive() &&
+          CW_WeaponDef(ent->item->giTag) && G_Cod1EntityCapture(ent, &placedItem)) ||
          (g_gametype.integer == GT_SINGLE_PLAYER && G_Cod1NativeHealthItem(ent->item) &&
-          !ent->random && other->client->ps.stats[STAT_HEALTH] > healthBefore)) &&
-        G_Cod1EntityCapture(ent, &placedItem);
+          !ent->random && other->client->ps.stats[STAT_HEALTH] > healthBefore &&
+          G_Cod1EntityCapture(ent, &placedItem) &&
+          (G_Cod1GscNativeCampaignActive() ? G_Cod1PathHealthDataCurrent(&placedItem)
+                                           : G_Cod1GscTestCarbineActive())));
 #endif
 	// fire item targets
 	G_UseTargets( ent, other );

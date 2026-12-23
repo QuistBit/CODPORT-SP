@@ -24,6 +24,7 @@ static gentity_t kit,player;
 static gclient_t client;
 static gitem_t item;
 static int allowed,selected,generation,replace,events,uses,linked,freed;
+static int campaign,placed;
 static int capture(gentity_t *e,GscEntityRef *out){
  assert(e==&kit&&e->inuse);
  out->slot=e->s.number;out->epoch=13;out->generation=generation;return 1;
@@ -40,6 +41,8 @@ static void retire(gentity_t *e){
 static void unexpected(void){assert(0);}
 #define G_Cod1MapEntities() 1
 #define G_Cod1GscTestCarbineActive() selected
+#define G_Cod1GscNativeCampaignActive() campaign
+#define G_Cod1PathHealthDataCurrent(r) (placed&&G_Cod1EntitySameAllocation(r))
 #define G_Cod1GscTestCarbineSpawnAllowed(name) 0
 #define G_Cod1EntityCapture capture
 #define G_Cod1EntitySameAllocation(r) ((r)->epoch==13&&(r)->generation==generation&&(r)->slot==kit.s.number)
@@ -78,7 +81,7 @@ static void setup(char *name){
  kit.r.linked=kit.active=kit.inuse=qtrue;kit.s.number=38;
  kit.s.eType=ET_ITEM;kit.r.contents=CONTENTS_TRIGGER|CONTENTS_ITEM;
  kit.item=&item;item.classname=name;item.giType=IT_HEALTH;
- generation=7;allowed=selected=1;replace=uses=events=freed=linked=0;
+ generation=7;allowed=selected=1;campaign=placed=0;replace=uses=events=freed=linked=0;
 }
 static void pickup(void){Touch_Item(&kit,&player,NULL);}
 int main(void){
@@ -102,6 +105,26 @@ int main(void){
  setup(names[1]);kit.targetname="later";pickup();assert(!freed&&linked);
  setup(names[1]);kit.flags=FL_DROPPED_ITEM;pickup();assert(!freed&&kit.freeAfterEvent);
  setup(names[1]);selected=0;pickup();assert(!freed&&linked);
+ for(i=0;i<3;i++){
+  setup(names[i]);campaign=placed=1;selected=0;pickup();
+  assert(client.ps.stats[STAT_HEALTH]==expected[i]&&player.health==expected[i]);
+  assert(uses==1&&events==1&&freed==1&&!linked&&!kit.inuse&&!kit.r.linked);
+ }
+ setup(names[1]);campaign=placed=1;selected=0;
+ player.health=client.ps.stats[STAT_HEALTH]=350;client.ps.stats[STAT_MAX_HEALTH]=600;
+ pickup();assert(freed&&!linked&&player.health==500&&client.ps.stats[STAT_HEALTH]==500);
+ setup(names[1]);campaign=placed=replace=1;selected=0;pickup();
+ assert(!freed&&!linked&&kit.inuse&&generation==8&&kit.r.contents==0x4567);
+ setup(names[1]);campaign=1;pickup();assert(!freed&&linked);
+ setup(names[1]);campaign=placed=1;selected=0;kit.targetname="named";pickup();assert(!freed&&linked);
+ setup(names[1]);campaign=placed=1;selected=0;kit.target="later";pickup();assert(!freed&&linked);
+ setup(names[1]);campaign=placed=1;selected=0;kit.wait=5;pickup();assert(!freed&&linked&&kit.nextthink==5000);
+ setup(names[1]);campaign=placed=1;selected=0;kit.random=1;pickup();assert(!freed&&linked);
+ setup(names[1]);campaign=placed=1;selected=0;kit.flags=FL_DROPPED_ITEM;pickup();assert(!freed&&kit.freeAfterEvent);
+ setup(names[1]);campaign=placed=1;selected=0;
+ player.health=client.ps.stats[STAT_HEALTH]=200;pickup();assert(!freed&&linked);
+ setup("weapon");campaign=placed=1;selected=0;item.giType=IT_WEAPON;item.giTag=23;pickup();assert(!freed&&linked);
+ puts("PASS placed campaign health 350 to 500, changed allocation, stale owner, named, delayed, dropped, full and weapon");
  setup("food");kit.count=3;pickup();assert(!freed&&linked&&player.health==53);
  setup("weapon");item.giType=IT_WEAPON;item.giTag=23;pickup();assert(freed&&!linked);
  puts("PASS native aid kit pickup: 3 sizes, count, reused slot, denied, respawn, targets, drop, inactive, food, weapon");
