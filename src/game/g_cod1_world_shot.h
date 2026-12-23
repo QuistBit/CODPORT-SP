@@ -21,6 +21,10 @@ static int C1WSPost(const cod1WorldShot_t *s,int action,const GscEntityRef *owne
 int G_Cod1WorldShotFire(const cod1WorldShot_t *,char *,size_t);
 struct C1VFire14Rocket;
 int G_Cod1VehicleProjectile(const cod1WorldShot_t *,int,const struct C1VFire14Rocket *);
+int G_Cod1VehicleDirectImpact(const GscEntityRef *,const GscEntityRef *,const GscEntityRef *,
+                              const float *,const float *,int);
+int G_Cod1VehicleExplosion(const GscEntityRef *,const GscEntityRef *,const float *,int,int,int,
+                           int (*)(void *),void *);
 int G_Cod1VehicleBarrel(const cod1WorldShot_t *,int,const float [3][3],const float [3]);
 int G_Cod1WorldShotTriggers(const cod1WorldShot_t *,const float *,const float *,int,int);
 int G_Cod1MapTriggerRandom(uint32_t *);

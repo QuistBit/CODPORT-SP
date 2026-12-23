@@ -20,7 +20,8 @@ CHECK = r"""
 void __cdecl G_Printf(const char*fmt,...){(void)fmt;}
 enum { ACTOR_SLOT=MAX_CLIENTS+1 };
 static uint64_t actorSerial;
-static int heads;
+static int heads,physical,receiver,lost,legacy,brushCalls,vehicleCalls;
+static GscEntityRef launcher={41,100,1},missile={41,101,1};
 static int fault,live,eyes,probes[MAX_GENTITIES],hits[MAX_GENTITIES],entered,ended,active,load;
 static uint64_t gscTestId;
 static GscSession *gscTestSession;
@@ -71,12 +72,14 @@ int G_Cod1EntityCapture(const gentity_t*e,GscEntityRef*r){
  assert(e==g_entities||e==g_entities+2||e==g_entities+ACTOR_SLOT);
  r->epoch=41;r->generation=1;r->slot=e->s.number;return 1;
 }
-int G_Cod1EntitySameAllocation(const GscEntityRef*r){return r&&r->epoch==41&&r->generation==1;}
+int G_Cod1EntitySameAllocation(const GscEntityRef*r){
+ return r&&r->epoch==41&&r->generation==1&&(!physical||r->slot!=(unsigned)lost);
+}
 int G_Cod1ScriptBlastNonActor(const gentity_t*e){return e==g_entities+2;}
 int trap_EntitiesInBox(const vec3_t mins,const vec3_t maxs,int*slots,int cap){
  assert(active&&mins[0]<-128&&maxs[0]>128&&cap>=2);
  slots[0]=0;slots[1]=2;
- if(fault>=18&&fault<=28){slots[2]=ACTOR_SLOT;return 3;}
+ if(physical||(fault>=18&&fault<=28)){slots[2]=ACTOR_SLOT;return 3;}
  if(fault==6)live=0;
  return 2;
 }
@@ -100,6 +103,8 @@ int trap_Cod1LocationTrace(const cod1LocationTraceRequest_t*q,cod1LocationTraceR
   assert(q->start[0]==-64&&q->start[1]==(!p?0:p<3?15:-15)&&q->start[2]==(!p?28:p%2?56:0));
   if(fault==23)actorSerial++;
   if(fault==26)g_entities[ACTOR_SLOT].health++;
+  if(physical==2)lost=launcher.slot;
+  if(physical==3)lost=2;
  }else assert(q->start[0]==32&&q->start[1]==0&&q->start[2]==0);
  probes[slot]++;
  t->version=COD1_LOCATION_TRACE_VERSION;t->bytes=sizeof(*t);
@@ -123,6 +128,12 @@ static void emit_world(int take){
  if(take)wounds=matched;else deaths=matched;
 }
 void G_Damage(gentity_t*e,gentity_t*inflictor,gentity_t*attacker,vec3_t dir,vec3_t point,int damage,int flags,int mod){
+ if(physical){
+  assert(e==g_entities+2&&attacker==g_entities+launcher.slot&&receiver==0&&active);
+  assert(inflictor?(inflictor==g_entities+missile.slot&&mod==MOD_ROCKET&&!flags&&damage==96):
+          (mod==MOD_ROCKET_SPLASH&&flags==(DAMAGE_RADIUS|DAMAGE_NO_KNOCKBACK)&&damage==68));
+  hits[2]++;legacy++;return;
+ }
  assert(!inflictor&&attacker==g_entities+ENTITYNUM_WORLD&&active);
  assert(flags==(DAMAGE_RADIUS|DAMAGE_NO_KNOCKBACK)&&mod==MOD_EXPLOSIVE&&dir[2]==24);
  assert((e==g_entities&&damage==84)||(e==g_entities+2&&damage==68));
@@ -209,7 +220,73 @@ int G_Cod1ActorScriptBlastDamage(const cod1ActorBlastTarget_t*t,const float*poin
  assert(!writes&&!gscTestBlastEvents.count);
  return wounds&&deaths;
 }
+static void physicalHit(const GscEntityRef*owner,const GscEntityRef*target,int amount,int splash){
+ assert(physical&&active&&owner&&!memcmp(owner,&launcher,sizeof(launcher))&&G_Cod1EntitySameAllocation(target));
+ assert(amount==(splash?(target->slot==2?68:target->slot?52:84):96));hits[target->slot]++;
+}
+int G_Cod1MapBlastTriggerHit(const GscEntityRef*target,const GscEntityRef*owner,int amount,int splash){
+ assert(target->slot==2&&amount==(splash?68:96));
+ if(!owner){assert(!physical&&splash);return 0;}
+ brushCalls++;
+ if(receiver==3)return -1;
+ if(receiver!=1)return 0;
+ physicalHit(owner,target,amount,splash);return 1;
+}
+int G_Cod1VehicleProjectileHit(const GscEntityRef*owner,const GscEntityRef*target,int amount,int splash){
+ assert(receiver!=1&&target->slot==2);vehicleCalls++;
+ if(receiver==4)return -1;
+ if(receiver!=2)return 0;
+ physicalHit(owner,target,amount,splash);return 1;
+}
+int G_Cod1VehiclePlayerImpact(const GscEntityRef*o,const GscEntityRef*t,const float*d,int n,int s){
+ assert(!t->slot&&d[2]==(s?24:1));
+ physicalHit(o,t,n,s);return 1;
+}
+int G_Cod1ActorVehicleImpact(const GscEntityRef*o,const cod1ActorBlastTarget_t*t,const float*p,const float*d,int n){
+ assert(t->entity.slot==ACTOR_SLOT&&t->serial==9&&t->damageable&&!p[0]&&d[2]==(n==52?24:1));
+ physicalHit(o,&t->entity,n,n==52);return 1;
+}
+static int roundCurrent(void*p){assert(p==&launcher);return physical!=4;}
 #include "g_cod1_script_blast.inc"
+static void physicalRounds(int filtered){
+ vec3_t origin={0},velocity={0};
+ GscEntityRef candidates[3]={{41,0,1},{41,2,1},{41,ACTOR_SLOT,1}};
+ assert(!gscTestBusy&&fault==34);
+ active=physical=1;lost=-1;
+ for(receiver=0;receiver<=2;receiver++)for(int k=-1;k<=2;k++){
+  GscEntityRef*direct=k<0?NULL:candidates+k;
+  memset(probes,0,sizeof(probes));memset(hits,0,sizeof(hits));
+  eyes=heads=legacy=brushCalls=vehicleCalls=0;
+  if(direct)assert(G_Cod1VehicleDirectImpact(&launcher,&missile,direct,origin,velocity,96));
+  assert(G_Cod1VehicleExplosion(&launcher,direct,origin,128,84,20,roundCurrent,&launcher));
+  assert(hits[0]==(!filtered||k==0)&&hits[2]==1&&hits[ACTOR_SLOT]==1);
+  assert(brushCalls==1&&vehicleCalls==(receiver!=1)&&legacy==(!receiver));
+  assert(eyes==(!filtered&&k!=0)&&probes[0]==eyes*2&&probes[2]==(k==1?0:2));
+  assert(heads==(k!=2)&&probes[ACTOR_SLOT]==heads*2);
+ }
+ for(receiver=3;receiver<=4;receiver++){
+  memset(hits,0,sizeof(hits));
+  assert(!G_Cod1VehicleDirectImpact(&launcher,&missile,candidates+1,origin,velocity,96));
+  assert(!G_Cod1VehicleExplosion(&launcher,NULL,origin,128,84,20,roundCurrent,&launcher));
+  assert(!hits[2]&&!hits[ACTOR_SLOT]&&hits[0]==!filtered);
+ }
+ receiver=0;memset(hits,0,sizeof(hits));
+ for(physical=2;physical<=4;physical++){
+  lost=-1;
+  assert(!G_Cod1VehicleExplosion(&launcher,candidates+1,origin,128,84,20,roundCurrent,&launcher));
+  assert(!hits[0]&&!hits[2]&&!hits[ACTOR_SLOT]);
+ }
+ physical=1;
+ for(int k=0;k<3;k++){
+  lost=k==0?launcher.slot:k==1?missile.slot:2;
+  assert(!G_Cod1VehicleDirectImpact(&launcher,&missile,candidates+1,origin,velocity,96));
+ }
+ lost=-1;velocity[0]=NAN;
+ assert(!G_Cod1VehicleDirectImpact(&launcher,&missile,candidates+1,origin,velocity,96));
+ candidates[0].generation++;
+ assert(!G_Cod1VehicleExplosion(&launcher,candidates,origin,128,84,20,roundCurrent,&launcher));
+ active=physical=0;
+}
 #define GscTestBlastEventsBegin checked_begin
 #define GscTestBlastEventsEnd checked_end
 #include "gsc_host/g_cod1_blast_host.inc"
@@ -284,7 +361,7 @@ static void trial(int stack,int bad){
   e->r.currentOrigin[0]=e->r.absmin[0]=e->r.absmax[0]=k*16.0f;
  }
  heads=0;actorSerial=9;
- if(bad>=18&&bad<=28){
+ if((bad>=18&&bad<=28)||bad==34){
   gentity_t*e=g_entities+ACTOR_SLOT;
   level.num_entities=ACTOR_SLOT+1;e->s.number=ACTOR_SLOT;
   e->health=40;e->inuse=e->r.linked=qtrue;e->takedamage=bad==20;
@@ -332,6 +409,7 @@ static void trial(int stack,int bad){
     MUST(gsc_session_r237_advance_exclusive(s,gscTestId,gen,error,sizeof(error)));
     gscTestBusy=0;
     MUST(G_Cod1MapBlastPlayerFilter(41)==(step==1));
+    physicalRounds(step==1);
    }
    MUST(gsc_session_unload(s,old,error,sizeof(error))&&G_Cod1MapBlastPlayerFilter(41)<0);
    load=1;
@@ -393,6 +471,7 @@ int main(void){
  gscVehicleFramesSelected=gscOrdinaryBspSelected=1;
  for(int stack=0;stack<=1;stack++){
   for(int bad=0;bad<=34;bad++)trial(stack,bad);
+  puts("PASS 24 typed vehicle area and direct chains, single delivery, 24 rejection paths");
   puts("PASS physical radius filter across modules, two time buckets, stale map, session and reload");
   puts("PASS active WORLD blast trigger, distinct death, deferred waiter and 4 payload refusals");
   printf("PASS mode=%d linked radius filter, 3 recipients, cover, wait, reload, expression, shadow, native WORLD, endon, source, native Actor pin, visibility, stale eye and postcommit guards\n",stack);

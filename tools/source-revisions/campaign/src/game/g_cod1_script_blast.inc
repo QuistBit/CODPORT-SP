@@ -1,11 +1,13 @@
-/* R113 nonactor, R200 connected player and typed native Actor blast. Generic RTCW explosions, rockets and
- * grenades keep their existing helpers. The selected domain uses native point
+/* Shared GAME 19040 area geometry for script blasts and vehicle shells.
+ * Generic RTCW explosions keep their existing helpers. This path uses point
  * traces with an opaque original mask, never a MASK_SOLID approximation.
  * All targets/LOS are preflighted before damage; committed damage is retained
  * if a subsequent allocation, geometry or session boundary changes. */
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
 #include "g_cod1_entity_host.h"
 #include "gsc_host/g_cod1_actor_bullet.h"
+#include "gsc_host/g_cod1_vehicle_bullet.h"
+#include "g_cod1_world_shot.h"
 #include <math.h>
 #include <limits.h>
 #define COD1_SCRIPT_RADIUS_LOS_MASK UINT32_C(0x0280e091)
@@ -157,9 +159,50 @@ static int Cod1ScriptBlastVisible(const vec3_t origin,cod1ScriptBlastTarget_t *t
     }
     target->visible=0;return 1;
 }
-int G_Cod1ScriptRadiusDamage(const float inputOrigin[3],float radius,
-    float innerDamage,float outerDamage,int ignorePlayer,int (*current)(void *),void *user,
-    char *error,size_t capacity) {
+/* 241C1 and 191C1 both pass HITLOC_NONE. A missile is the direct
+ * inflictor only. The physical attacker remains the firing vehicle. */
+static int Cod1VehicleHit(const GscEntityRef *owner,const GscEntityRef *missile,const GscEntityRef *target,
+    const cod1ActorBlastTarget_t *actor,vec3_t point,vec3_t direction,int amount){
+    int splash=missile==NULL,handled;
+    if(actor)return G_Cod1ActorVehicleImpact(owner,actor,point,direction,amount);
+    if(!target->slot)return G_Cod1VehiclePlayerImpact(owner,target,direction,amount,splash);
+    handled=G_Cod1MapBlastTriggerHit(target,owner,amount,splash);
+    if(handled)return handled>0;
+    handled=G_Cod1VehicleProjectileHit(owner,target,amount,splash);
+    if(handled)return handled>0;
+    G_Damage(g_entities+target->slot,missile?g_entities+missile->slot:NULL,g_entities+owner->slot,
+        direction,point,amount,splash?(DAMAGE_RADIUS|DAMAGE_NO_KNOCKBACK):0,splash?MOD_ROCKET_SPLASH:MOD_ROCKET);
+    return 1;
+}
+static int Cod1VehicleBlastOwner(const GscEntityRef *owner) {
+    return owner&&owner->slot&&owner->slot<ENTITYNUM_WORLD&&owner->epoch&&
+        owner->epoch==G_Cod1EntityMapEpoch()&&!level.restarted&&G_Cod1MapEntities()&&
+        g_gametype.integer==GT_SINGLE_PLAYER&&G_Cod1EntitySameAllocation(owner);
+}
+int G_Cod1VehicleDirectImpact(const GscEntityRef *owner,const GscEntityRef *missile,
+    const GscEntityRef *target,const float *origin,const float *velocity,int amount){
+    cod1ActorBlastTarget_t actor={0};
+    gentity_t *entity;
+    vec3_t point,direction;
+    int typed;
+    if(!Cod1VehicleBlastOwner(owner)||!missile||!missile->slot||missile->slot>=ENTITYNUM_WORLD||
+       missile->epoch!=owner->epoch||missile->slot==owner->slot||!G_Cod1EntitySameAllocation(missile)||
+       !target||target->slot>=ENTITYNUM_WORLD||target->slot==missile->slot||target->epoch!=owner->epoch||
+       !G_Cod1EntitySameAllocation(target)||amount<0||!origin||!velocity||
+       !Cod1AreaVector(origin)||!Cod1AreaVector(velocity))return 0;
+    if(!amount)return 1;
+    entity=g_entities+target->slot;
+    typed=target->slot>=MAX_CLIENTS?G_Cod1ActorBlastTarget(target->slot,&actor):0;
+    if(typed<0||(typed&&(!actor.serial||memcmp(&actor.entity,target,sizeof(*target)))))return 0;
+    if(typed?!actor.damageable:!entity->takedamage)return 1;
+    if(!typed&&!(target->slot?G_Cod1ScriptBlastNonActor(entity):Cod1ScriptBlastPlayer(entity)))return 0;
+    VectorCopy(origin,point);VectorCopy(velocity,direction);
+    if(!direction[0]&&!direction[1]&&!direction[2])direction[2]=1;
+    return Cod1VehicleHit(owner,missile,target,typed?&actor:NULL,point,direction,amount);
+}
+static int Cod1MapRadiusDamage(const GscEntityRef *launcher,const GscEntityRef *ignore,
+    const float inputOrigin[3],float radius,float innerDamage,float outerDamage,int ignorePlayer,
+    int (*current)(void *),void *user,char *error,size_t capacity) {
     cod1ScriptBlastTarget_t targets[MAX_GENTITIES];
     playerState_t playerSnapshot;
     int slots[MAX_GENTITIES],count,i,axis,used=0;
@@ -189,6 +232,12 @@ int G_Cod1ScriptRadiusDamage(const float inputOrigin[3],float radius,
         int native;
         if (slots[i]<0 || slots[i]>=ENTITYNUM_WORLD || seen[slots[i]]) goto invalid;
         seen[slots[i]]=1;entity=&g_entities[slots[i]];
+        /* The direct recipient has already consumed its impact. Reject
+         * a replacement instead of silently exempting its slot as well. */
+        if (ignore&&ignore->slot==(unsigned)slots[i]) {
+            if (!G_Cod1EntitySameAllocation(ignore)) goto stale;
+            continue;
+        }
         if (!entity->inuse) continue;
         /* The server body is only a spatial handle for native Actors.
          * GAME 19040 reads takedamage from the Actor's own entity. */
@@ -276,11 +325,16 @@ int G_Cod1ScriptRadiusDamage(const float inputOrigin[3],float radius,
         VectorCopy(targets[i].dir,direction);VectorCopy(origin,point);
         if (targets[i].eligible==3) {
             cod1ActorBlastTarget_t actor={targets[i].entity,targets[i].actorSerial,1};
-            if (!G_Cod1ActorScriptBlastDamage(&actor,point,direction,targets[i].damage)) {
+            if (!(launcher?Cod1VehicleHit(launcher,NULL,&actor.entity,&actor,point,direction,targets[i].damage):
+                 G_Cod1ActorScriptBlastDamage(&actor,point,direction,targets[i].damage))) {
                 Cod1ScriptBlastError(error,capacity,"script blast Actor impact refused after visibility check");return 0;
             }
+        } else if (launcher) {
+            if(!Cod1VehicleHit(launcher,NULL,&targets[i].entity,NULL,point,direction,targets[i].damage))goto stale;
         } else {
-            G_Damage(&g_entities[targets[i].entity.slot],NULL,&g_entities[ENTITYNUM_WORLD],
+            int handled=targets[i].eligible==1?G_Cod1MapBlastTriggerHit(&targets[i].entity,NULL,targets[i].damage,1):0;
+            if(handled<0)goto stale;
+            if(!handled)G_Damage(&g_entities[targets[i].entity.slot],NULL,&g_entities[ENTITYNUM_WORLD],
                 direction,point,targets[i].damage,DAMAGE_RADIUS|DAMAGE_NO_KNOCKBACK,MOD_EXPLOSIVE);
         }
         /* The consumed target may legitimately die/free. Validate the session
@@ -292,5 +346,37 @@ invalid:
     Cod1ScriptBlastError(error,capacity,"script blast parameters, damage conversion or candidate list invalid");return 0;
 stale:
     Cod1ScriptBlastError(error,capacity,"script blast allocation, geometry or map/session changed; committed damage retained");return 0;
+}
+int G_Cod1ScriptRadiusDamage(const float inputOrigin[3],float radius,
+    float innerDamage,float outerDamage,int ignorePlayer,int (*current)(void *),void *user,
+    char *error,size_t capacity) {
+    return Cod1MapRadiusDamage(NULL,NULL,inputOrigin,radius,innerDamage,outerDamage,ignorePlayer,
+                               current,user,error,capacity);
+}
+
+typedef struct {
+    GscEntityRef launcher,ignore;
+    int (*current)(void *);
+    void *user;
+    int now,filter;
+} cod1VehicleBlast_t;
+static int Cod1VehicleBlastCurrent(void *user){
+    cod1VehicleBlast_t *b=user;
+    return b->current(b->user)==1&&level.time==b->now&&Cod1VehicleBlastOwner(&b->launcher)&&
+        (!b->ignore.epoch||G_Cod1EntitySameAllocation(&b->ignore))&&
+        G_Cod1MapBlastPlayerFilter(b->launcher.epoch)==b->filter;
+}
+int G_Cod1VehicleExplosion(const GscEntityRef *launcher,const GscEntityRef *hit,const float *origin,
+    int radius,int inner,int outer,int (*current)(void *),void *user){
+    cod1VehicleBlast_t b={0};
+    if(!current||!Cod1VehicleBlastOwner(launcher)||radius<0||inner<0||outer<0)return 0;
+    b.launcher=*launcher;b.now=level.time;b.current=current;b.user=user;
+    if(hit){
+        if(hit->epoch!=launcher->epoch||hit->slot>=ENTITYNUM_WORLD||!G_Cod1EntitySameAllocation(hit))return 0;
+        b.ignore=*hit;
+    }
+    b.filter=G_Cod1MapBlastPlayerFilter(b.launcher.epoch);
+    return b.filter>=0&&Cod1MapRadiusDamage(&b.launcher,hit?&b.ignore:NULL,origin,(float)radius,
+        (float)inner,(float)outer,b.filter,Cod1VehicleBlastCurrent,&b,NULL,0);
 }
 #endif

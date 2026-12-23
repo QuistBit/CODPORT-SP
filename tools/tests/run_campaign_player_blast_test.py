@@ -173,7 +173,7 @@ def main():
     src = (ROOT / "src/game/g_combat.c").read_text(encoding="utf-8")
     blast = (ROOT / "tools/source-revisions/campaign/src/game/g_cod1_script_blast.inc").read_text(encoding="utf-8")
     pieces = [blast[blast.index("#define COD1_SCRIPT_RADIUS_LOS_MASK"):blast.index("/* A real local player")],
-              blast[blast.index("static int Cod1ScriptBlastCurrent("):blast.index("int G_Cod1ScriptRadiusDamage(")]]
+              blast[blast.index("static int Cod1ScriptBlastCurrent("):blast.index("static int Cod1VehicleHit(")]]
     marker = '#include "g_cod1_script_blast.inc"'
     pieces += [src.split(marker)[1], src[src.index("static qboolean G_RadiusDamageEx("):src.index(marker)]]
     code = FIXTURE.replace("/* production */", "\n".join(pieces))
