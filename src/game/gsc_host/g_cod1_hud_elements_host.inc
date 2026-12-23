@@ -8,9 +8,13 @@ typedef struct {
     GscSession *session;
     uint64_t id,map,epoch,owner,operation,sequence;
     int owned,busy,cancelled;
+} GscTestHudScene;
+/* Copy only the session stamp across callbacks, never the entire pool. */
+_Static_assert((int)GSC_HUDELEM_CAPACITY==COD1_SCRIPT_HUD_CAPACITY,"HUD slot count");
+static struct {
     uint32_t generation[COD1_SCRIPT_HUD_CAPACITY];
     cod1ScriptHud_t slot[COD1_SCRIPT_HUD_CAPACITY];
-} GscTestHudScene;
+} gscHudPool;
 static GscTestHudScene gscTestHud;
 static uint64_t gscTestHudEpoch;
 static int GscTestHudOverlap(const void *a,size_t an,const void *b,size_t bn){
@@ -28,21 +32,24 @@ static int GscTestHudLeaseCurrent(const GscTestHudScene *lease,int now,int (*cur
         gsc_session_snapshot(lease->session,&snap)&&snap.session_id==lease->id&&snap.state==GSC_SESSION_RUNNING&&
         !snap.error[0]&&snap.logical_ms==now&&GscTestHudSame(lease);
 }
+static void GscTestHudClear(void){
+    memset(&gscTestHud,0,sizeof(gscTestHud));memset(&gscHudPool,0,sizeof(gscHudPool));
+}
 static int GscTestHudReset(char *error,size_t size){
     GscTestHudScene old=gscTestHud;char expected[COD1_SCRIPT_HUD_MARKER_BYTES],actual[MAX_STRING_CHARS];
     if(gscTestHud.busy){gscTestHud.cancelled=1;GscTestError(error,size,"HUD cleanup during publication refused");return 0;}
     if(!old.owned)return 1;
-    if(!old.map||old.map!=G_Cod1EntityMapEpoch()){memset(&gscTestHud,0,sizeof(gscTestHud));return 1;}
+    if(!old.map||old.map!=G_Cod1EntityMapEpoch()){GscTestHudClear();return 1;}
     if(!CH_Marker(expected,sizeof(expected),old.epoch)){GscTestError(error,size,"HUD marker identity unavailable");return 0;}
     gscTestHud.busy=1;
     trap_GetConfigstring(CS_COD1_SCRIPT_HUD,actual,sizeof(actual));
     if(!GscTestHudSame(&old)){gscTestHud.busy=0;GscTestError(error,size,"HUD cleanup owner changed");return 0;}
-    if(!actual[0]){memset(&gscTestHud,0,sizeof(gscTestHud));return 1;}
+    if(!actual[0]){GscTestHudClear();return 1;}
     if(strcmp(actual,expected)||!trap_Cod1TrySetHudMarker("",expected)){
         gscTestHud.busy=0;GscTestError(error,size,"HUD marker cleanup refused; owner retained for retry");return 0;
     }
     if(!GscTestHudSame(&old)){gscTestHud.busy=0;GscTestError(error,size,"HUD cleanup map changed after clear");return 0;}
-    memset(&gscTestHud,0,sizeof(gscTestHud));return 1;
+    GscTestHudClear();return 1;
 }
 static int GscTestHudBegin(char *error,size_t size){
     GscTestHudScene scene;char marker[COD1_SCRIPT_HUD_MARKER_BYTES];int cancelled;
@@ -64,7 +71,7 @@ static int GscTestHudBegin(char *error,size_t size){
 }
 static int GscTestHudRef(const GscHudElemRef *ref){
     return ref&&gscTestHud.owned&&ref->epoch==gscTestHud.epoch&&ref->owner==gscTestHud.owner&&ref->owner&&
-        ref->index<COD1_SCRIPT_HUD_CAPACITY&&ref->generation&&ref->generation==gscTestHud.generation[ref->index]&&gscTestHud.slot[ref->index].alive;
+        ref->index<COD1_SCRIPT_HUD_CAPACITY&&ref->generation&&ref->generation==gscHudPool.generation[ref->index]&&gscHudPool.slot[ref->index].alive;
 }
 static int GscTestHudRetire(void *user,uint64_t owner,char *error,size_t size){
     (void)user;if(!owner){GscTestError(error,size,"HUD retirement owner missing");return 0;}
@@ -88,15 +95,15 @@ static int GscTestHudInvoke(void *user,const GscHudElemRequest *input,GscHudElem
     if(!input||!out||!current||!memchr(input->text,0,sizeof(input->text))||GscTestHudOverlap(input,sizeof(*input),out,sizeof(*out))){GscTestError(error,size,"invalid HUD request");return 0;}
     request=*input;memset(&result,0,sizeof(result));memset(&state,0,sizeof(state));mutating=request.kind!=GSC_HUDELEM_READ;
     gscTestHud.busy=1;
-    if(!request.owner||!request.operation_id||request.now_ms<0||request.kind<GSC_HUDELEM_CREATE||request.kind>GSC_HUDELEM_FADE||
+    if(!request.owner||!request.operation_id||request.now_ms<0||request.kind<GSC_HUDELEM_CREATE||request.kind>GSC_HUDELEM_MOVE||
        !GscTestHudLeaseCurrent(&lease,request.now_ms,current,context)||(lease.owner&&lease.owner!=request.owner))goto refuse;
     if(request.kind==GSC_HUDELEM_CREATE){
-        for(k=0;k<COD1_SCRIPT_HUD_CAPACITY;k++)if(!gscTestHud.slot[k].alive&&gscTestHud.generation[k]!=UINT32_MAX){index=k;break;}
+        for(k=0;k<COD1_SCRIPT_HUD_CAPACITY;k++)if(!gscHudPool.slot[k].alive&&gscHudPool.generation[k]!=UINT32_MAX){index=k;break;}
         if(index<0||request.element.epoch||request.element.owner||request.element.index||request.element.generation)goto refuse;
-        generation=gscTestHud.generation[index]+1;state.alive=1;state.alpha=255;state.font_scale=1;
+        generation=gscHudPool.generation[index]+1;state.alive=1;state.alpha=255;state.font_scale=1;
     }else{
         if(request.element.owner!=request.owner||!GscTestHudRef(&request.element))goto refuse;
-        index=(int)request.element.index;generation=request.element.generation;state=gscTestHud.slot[index];result.element=request.element;result.alive=1;
+        index=(int)request.element.index;generation=request.element.generation;state=gscHudPool.slot[index];result.element=request.element;result.alive=1;
     }
     if(((request.kind==GSC_HUDELEM_WRITE||request.kind==GSC_HUDELEM_READ)&&request.field>=GSC_HUDELEM_FIELD_ALPHA)||request.kind>=GSC_HUDELEM_SET_SHADER){
         /* The builtin black material predates map shader precaching and is
@@ -114,7 +121,7 @@ static int GscTestHudInvoke(void *user,const GscHudElemRequest *input,GscHudElem
         if(!HudIntroApply(&state,&request,server_time,&result))goto refuse;
     }else if(request.kind==GSC_HUDELEM_WRITE){
         if(request.field==GSC_HUDELEM_FIELD_X||request.field==GSC_HUDELEM_FIELD_Y){
-            if(request.value_kind!=GSC_HUDELEM_VALUE_NUMBER||!CQ_Finite(request.number)||request.number<-8192||request.number>8192)goto refuse;
+            if(request.value_kind!=GSC_HUDELEM_VALUE_NUMBER||!CQ_Finite(request.number)||trunc(request.number)!=request.number||request.number<-8192||request.number>8192)goto refuse;
             if(request.field==GSC_HUDELEM_FIELD_X)state.x=request.number;else state.y=request.number;
         }else{
             static const char *const x[]={"left","center","right"},*const y[]={"top","middle","bottom"};const char *const *names;
@@ -126,7 +133,7 @@ static int GscTestHudInvoke(void *user,const GscHudElemRequest *input,GscHudElem
         if(strcmp(request.text,"hudStopwatch")||!CQ_Finite(request.remaining_seconds)||!CQ_Finite(request.total_seconds)||
            request.remaining_seconds<0||request.remaining_seconds>request.total_seconds||request.total_seconds<=0||request.total_seconds>86400||
            request.width<1||request.width>1024||request.height<1||request.height>1024)goto refuse;
-        state.content=0;state.clock=1;state.remaining_ms=(int)((double)request.remaining_seconds*1000.0);state.total_ms=(int)((double)request.total_seconds*1000.0);
+        state.content=0;state.text[0]=0;state.timer_end=0;state.clock=1;state.remaining_ms=(int)((double)request.remaining_seconds*1000.0);state.total_ms=(int)((double)request.total_seconds*1000.0);
         if(state.total_ms<1)goto refuse;state.server_time=server_time;state.width=request.width;state.height=request.height;
     }else if(request.kind==GSC_HUDELEM_DESTROY){state.alive=0;state.clock=0;result.alive=0;
     }else if(request.kind==GSC_HUDELEM_READ){
@@ -150,7 +157,7 @@ static int GscTestHudInvoke(void *user,const GscHudElemRequest *input,GscHudElem
     /* Actual enqueue survives post-callback cancellation; teardown retains
      * the complete owner so a visible prefix is always eligible for cleanup. */
     if(GscTestHudSame(&lease)){
-        gscTestHud.owner=request.owner;gscTestHud.sequence=state.sequence;gscTestHud.generation[index]=generation;gscTestHud.slot[index]=state;
+        gscTestHud.owner=request.owner;gscTestHud.sequence=state.sequence;gscHudPool.generation[index]=generation;gscHudPool.slot[index]=state;
     }
     if(!GscTestHudLeaseCurrent(&lease,request.now_ms,current,context)||!GscTestQuakePlayerCurrent(&player)||level.time!=server_time||memcmp(input,&request,sizeof(request)))goto done;
     result.element.epoch=lease.epoch;result.element.owner=request.owner;result.element.index=(uint32_t)index;result.element.generation=generation;

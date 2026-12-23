@@ -48,7 +48,7 @@ static ReceiverBinding resolve_receiver_binding(const GscProgram *g,int owner,
        (owner<0||owner>=g->module_count||find_func(g,owner,name)<0)) {
         if(owner>=0&&owner<g->module_count&&hud_elem_method(g,name)) {
             r.kind=GSC_RECEIVER_TARGET_HUDELEM_NATIVE;r.native_index=hud_elem_method(g,name);
-            r.arity=hud_elem_arity(r.native_index);r.issues=argc==r.arity?0u:GSC_LINK_ISSUE_BUILTIN_ARITY;
+            r.arity=hud_elem_arity(r.native_index);r.issues=hud_elem_argc_valid(r.native_index,argc)?0u:GSC_LINK_ISSUE_BUILTIN_ARITY;
         } else if(owner>=0&&owner<g->module_count&&entity_method_descriptor(g,name)>=0) {
             r.kind=GSC_RECEIVER_TARGET_ENTITY_NATIVE;r.native_index=entity_method_descriptor(g,name);
             r.arity=entity_method_arity(r.native_index);

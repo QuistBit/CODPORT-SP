@@ -5,12 +5,18 @@
 #include "bg_cod1_script_quake.h"
 #include "../qcommon/cod1_item_protocol.h"
 #define CS_COD1_SCRIPT_HUD 1748
-#define COD1_SCRIPT_HUD_CAPACITY 8
+/* GAME 196D0 scans 0x7000 bytes in 0x70 byte steps. */
+#define COD1_SCRIPT_HUD_CAPACITY 256
 #define COD1_SCRIPT_HUD_COMMAND "c1h"
 #define COD1_SCRIPT_HUD_ARGC 18
 #define COD1_SCRIPT_HUD_INTRO_ARGC 26
-#define COD1_SCRIPT_HUD_MAX_ARGC 26
-#define COD1_SCRIPT_HUD_PACKET_BYTES 512
+#define COD1_SCRIPT_HUD_TIMED_ARGC 32
+#define COD1_SCRIPT_HUD_MAX_ARGC COD1_SCRIPT_HUD_TIMED_ARGC
+/* Version 3 has 25 words and two hex-encoded 127 byte tokens. */
+#define COD1_SCRIPT_HUD_PACKET_BYTES 800
+#if defined(MAX_STRING_CHARS) && COD1_SCRIPT_HUD_PACKET_BYTES>MAX_STRING_CHARS
+#error HUD command exceeds reliable string limit
+#endif
 #define COD1_SCRIPT_HUD_MARKER_BYTES 23
 #if CS_COD1_SCRIPT_HUD <= CS_COD1_ITEM_PRECACHE
 #error HUD marker overlaps prior metadata
@@ -24,17 +30,30 @@ typedef struct {
     int server_time,remaining_ms,total_ms,width,height;
     float x,y;
     uint32_t align_x,align_y;
-    uint32_t content,alpha,from_alpha; /* 0=legacy/invisible, 1=black, 2=localized text */
+    uint32_t content,alpha,from_alpha; /* 1=shader, 2=text, 4..7=timers */
     int fade_start,fade_ms;float font_scale,sort;char text[128];
+    int32_t timer_end,move_start,move_ms,from_x,from_y;
+    char label[128];
 } cod1ScriptHud_t;
 #if defined(_MSC_VER)
 #define CH_INLINE __inline
 #else
 #define CH_INLINE inline
 #endif
+static CH_INLINE int CH_Timer(const cod1ScriptHud_t *s){
+    return s->content>=4&&s->content<=7;
+}
+static CH_INLINE int CH_Timed(const cod1ScriptHud_t *s){
+    return CH_Timer(s)||s->label[0]||s->move_ms;
+}
 static CH_INLINE int CH_IntroValid(const cod1ScriptHud_t *s){
-    if(!s->content)return 1;
-    return s->content<=2&&!s->clock&&s->alpha<=255&&s->from_alpha<=255&&s->fade_start>=0&&s->fade_ms>=0&&s->fade_ms<=60000&&
+    if(!memchr(s->label,0,sizeof(s->label))||s->move_start<0||s->move_ms<0||s->move_ms>60000||
+       s->from_x< -8192||s->from_x>8192||s->from_y< -8192||s->from_y>8192)return 0;
+    if(CH_Timer(s)){
+        if(s->text[0]||s->width||s->height||s->clock||s->total_ms||s->remaining_ms)return 0;
+    }else if(s->content>2||s->timer_end)return 0;
+    if(!s->content&&!CH_Timed(s))return 1;
+    return !(s->content&&s->clock)&&s->alpha<=255&&s->from_alpha<=255&&s->fade_start>=0&&s->fade_ms>=0&&s->fade_ms<=60000&&
         CQ_Finite(s->font_scale)&&s->font_scale>0&&s->font_scale<=16&&CQ_Finite(s->sort)&&s->sort>=-8192&&s->sort<=8192&&
         memchr(s->text,0,sizeof(s->text))&&s->width<=1024&&s->height<=1024;
 }
@@ -50,38 +69,72 @@ static CH_INLINE int CH_Validate(const cod1ScriptHud_t *s){
         s->x>=-8192&&s->x<=8192&&s->y>=-8192&&s->y<=8192&&s->align_x<=2&&s->align_y<=2&&
         (!s->clock||(s->remaining_ms>=0&&s->remaining_ms<=s->total_ms&&s->total_ms>0&&s->total_ms<=86400000&&s->width>=1&&s->width<=1024&&s->height>=1&&s->height<=1024));
 }
+static CH_INLINE size_t CH_SetToken(char *out,const char *s){
+    size_t i;
+    out[0]=' ';
+    if(!*s){out[1]='-';return 2;}
+    for(i=0;s[i];i++)CQ_WriteHex(out+1+i*2,2,(unsigned char)s[i]);
+    return 1+2*i;
+}
+static CH_INLINE int CH_GetToken(const char *token,char *out){
+    size_t i,len;
+    if(!token||!token[0])return 0;
+    if(!strcmp(token,"-")){out[0]=0;return 1;}
+    len=strlen(token);if(len>254||(len&1))return 0;
+    for(i=0;i<len/2;i++){
+        uint64_t v;char hex[3]={token[i*2],token[i*2+1],0};
+        if(!CQ_ParseHex(hex,2,&v)||!v)return 0;
+        out[i]=(char)v;
+    }
+    out[len/2]=0;return 1;
+}
 static CH_INLINE int CH_Encode(char *out,size_t capacity,const cod1ScriptHud_t *s){
-    uint32_t fields[20];char text[COD1_SCRIPT_HUD_PACKET_BYTES];size_t n=5;int i,count=s&&s->content?20:13;
-    if(!out||capacity<sizeof(text)||!CH_Validate(s))return 0;
-    memcpy(text,count==20?"c1h 2":"c1h 1",5);
+    uint32_t fields[25];char text[COD1_SCRIPT_HUD_PACKET_BYTES];size_t n=5;int i,count;
+    if(!out||!CH_Validate(s))return 0;
+    count=CH_Timed(s)?25:s->content?20:13;
+    memcpy(text,count==25?"c1h 3":count==20?"c1h 2":"c1h 1",5);
     text[n++]=' ';CQ_WriteHex(text+n,16,s->epoch);n+=16;
     text[n++]=' ';CQ_WriteHex(text+n,16,s->owner);n+=16;
     text[n++]=' ';CQ_WriteHex(text+n,16,s->sequence);n+=16;
     fields[0]=s->index;fields[1]=s->generation;fields[2]=s->alive;fields[3]=s->clock;fields[4]=(uint32_t)s->server_time;
     fields[5]=(uint32_t)s->remaining_ms;fields[6]=(uint32_t)s->total_ms;fields[7]=(uint32_t)s->width;fields[8]=(uint32_t)s->height;
     fields[9]=CQ_FloatBits(s->x);fields[10]=CQ_FloatBits(s->y);fields[11]=s->align_x;fields[12]=s->align_y;
-    if(count==20){fields[13]=s->content;fields[14]=s->alpha;fields[15]=s->from_alpha;fields[16]=s->fade_start;fields[17]=s->fade_ms;fields[18]=CQ_FloatBits(s->font_scale);fields[19]=CQ_FloatBits(s->sort);}
-    for(i=0;i<count;i++){text[n++]=' ';CQ_WriteHex(text+n,8,fields[i]);n+=8;}text[n]=0;
-    if(count==20){text[n++]=' ';if(!s->text[0])text[n++]='-';else for(i=0;s->text[i];i++){CQ_WriteHex(text+n,2,(unsigned char)s->text[i]);n+=2;}text[n]=0;}
-    memcpy(out,text,n+1);return 1;
+    if(count>=20){fields[13]=s->content;fields[14]=s->alpha;fields[15]=s->from_alpha;fields[16]=s->fade_start;fields[17]=s->fade_ms;fields[18]=CQ_FloatBits(s->font_scale);fields[19]=CQ_FloatBits(s->sort);}
+    if(count==25){
+        fields[20]=(uint32_t)s->timer_end;fields[21]=(uint32_t)s->move_start;fields[22]=(uint32_t)s->move_ms;
+        fields[23]=(uint32_t)s->from_x;fields[24]=(uint32_t)s->from_y;
+    }
+    for(i=0;i<count;i++){text[n++]=' ';CQ_WriteHex(text+n,8,fields[i]);n+=8;}
+    if(count>=20)n+=CH_SetToken(text+n,s->text);
+    if(count==25)n+=CH_SetToken(text+n,s->label);
+    if(n>=capacity)return 0;
+    text[n]=0;memcpy(out,text,n+1);return 1;
+}
+static CH_INLINE int32_t CH_I32(uint32_t bits){
+    int32_t value;memcpy(&value,&bits,sizeof(value));return value;
 }
 static CH_INLINE int CH_Decode(int argc,const char *const *argv,cod1ScriptHud_t *out){
-    cod1ScriptHud_t s;uint64_t f[20],byte;int i,count;size_t len;
-    if(!out||!argv||!argv[0]||!argv[1]||strcmp(argv[0],"c1h"))return 0;
-    count=!strcmp(argv[1],"1")?13:!strcmp(argv[1],"2")?20:0;
-    if(!count||argc!=(count==13?COD1_SCRIPT_HUD_ARGC:COD1_SCRIPT_HUD_INTRO_ARGC))return 0;
+    cod1ScriptHud_t s;uint64_t f[25];int i,count;
+    if(!out||!argv||(argc!=COD1_SCRIPT_HUD_ARGC&&argc!=COD1_SCRIPT_HUD_INTRO_ARGC&&argc!=COD1_SCRIPT_HUD_TIMED_ARGC))return 0;
+    for(i=0;i<argc;i++)if(!argv[i])return 0;
+    if(strcmp(argv[0],"c1h"))return 0;
+    count=argc==COD1_SCRIPT_HUD_ARGC?13:argc==COD1_SCRIPT_HUD_INTRO_ARGC?20:25;
+    if(strcmp(argv[1],count==13?"1":count==20?"2":"3"))return 0;
     memset(&s,0,sizeof(s));if(!CQ_ParseHex(argv[2],16,&s.epoch)||!CQ_ParseHex(argv[3],16,&s.owner)||!CQ_ParseHex(argv[4],16,&s.sequence))return 0;
     for(i=0;i<count;i++)if(!CQ_ParseHex(argv[5+i],8,&f[i]))return 0;
     for(i=4;i<=8;i++)if(f[i]>INT32_MAX)return 0;
     s.index=(uint32_t)f[0];s.generation=(uint32_t)f[1];s.alive=(uint32_t)f[2];s.clock=(uint32_t)f[3];
     s.server_time=(int)f[4];s.remaining_ms=(int)f[5];s.total_ms=(int)f[6];s.width=(int)f[7];s.height=(int)f[8];
     s.x=CQ_FloatFromBits((uint32_t)f[9]);s.y=CQ_FloatFromBits((uint32_t)f[10]);s.align_x=(uint32_t)f[11];s.align_y=(uint32_t)f[12];
-    if(count==20){
+    if(count>=20){
         s.content=(uint32_t)f[13];s.alpha=(uint32_t)f[14];s.from_alpha=(uint32_t)f[15];
-        if(!s.content||f[16]>INT32_MAX||f[17]>60000||!argv[25])return 0;
+        if((count==20&&(!s.content||s.content>2))||f[16]>INT32_MAX||f[17]>60000||!CH_GetToken(argv[5+count],s.text))return 0;
         s.fade_start=(int)f[16];s.fade_ms=(int)f[17];s.font_scale=CQ_FloatFromBits((uint32_t)f[18]);s.sort=CQ_FloatFromBits((uint32_t)f[19]);
-        len=strlen(argv[25]);if(strcmp(argv[25],"-")){if(len>254||(len&1))return 0;
-            for(i=0;i<(int)len/2;i++){char hex[3]={argv[25][i*2],argv[25][i*2+1],0};if(!CQ_ParseHex(hex,2,&byte)||!byte)return 0;s.text[i]=(char)byte;}}
+    }
+    if(count==25){
+        s.timer_end=CH_I32((uint32_t)f[20]);s.move_start=CH_I32((uint32_t)f[21]);
+        s.move_ms=CH_I32((uint32_t)f[22]);s.from_x=CH_I32((uint32_t)f[23]);s.from_y=CH_I32((uint32_t)f[24]);
+        if(!CH_GetToken(argv[31],s.label)||!CH_Timed(&s))return 0;
     }
     if(!CH_Validate(&s))return 0;*out=s;return 1;
 }

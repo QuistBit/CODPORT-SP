@@ -117,7 +117,17 @@ static int hud_field_write(GscRuntime *r,const Value *receiver,const char *name,
     GscHudElemRequest request;GscHudElemResult result;int field=hud_elem_field(name);float number;
     if(!field)return rfail(r,line,"unsupported HUD element field %s",name);
     memset(&request,0,sizeof(request));request.kind=GSC_HUDELEM_WRITE;request.field=field;
-    if(field==GSC_HUDELEM_FIELD_X||field==GSC_HUDELEM_FIELD_Y||field>=GSC_HUDELEM_FIELD_ALPHA){
+    if(field==GSC_HUDELEM_FIELD_LABEL){
+        if(value->kind!=V_LOCALIZED_STRING||!memchr(value->str,0,sizeof(request.text)))
+            return rfail(r,line,"HUD label requires a localized string");
+        request.value_kind=GSC_HUDELEM_VALUE_LOCALIZED;
+        memcpy(request.text,value->str,sizeof(request.text));
+    }else if(field==GSC_HUDELEM_FIELD_X||field==GSC_HUDELEM_FIELD_Y){
+        int32_t n;
+        if(!scalar_get_integer(r,value,line,&n))return 0;
+        if(n< -8192||n>8192)return rfail(r,line,"HUD position outside [-8192,8192]");
+        request.value_kind=GSC_HUDELEM_VALUE_NUMBER;request.number=(float)n;
+    }else if(field>=GSC_HUDELEM_FIELD_ALPHA){
         if(!scalar_float(r,value,line,&number))return 0;
         if(number<-8192||number>8192||(field==GSC_HUDELEM_FIELD_FONT_SCALE&&(number<=0||number>16)))return rfail(r,line,"HUD position outside [-8192,8192]");
         request.value_kind=GSC_HUDELEM_VALUE_NUMBER;request.number=number;
@@ -134,6 +144,8 @@ static int hud_field_write(GscRuntime *r,const Value *receiver,const char *name,
 static int hud_field_read(GscRuntime *r,const Value *receiver,const char *name,int line,Value *out){
     GscHudElemRequest request;GscHudElemResult result;Value staged;int field=hud_elem_field(name);
     if(!field)return rfail(r,line,"unsupported HUD element field %s",name);
+    if(field==GSC_HUDELEM_FIELD_LABEL)
+        return rfail(r,line,"HUD label index reads need the localized string table");
     if(!hud_receiver(r,receiver,line))return 0;
     memset(&request,0,sizeof(request));request.kind=GSC_HUDELEM_READ;request.field=field;request.element=receiver->hud;
     if(!hud_service(r,&request,line,&result)||!hud_receiver(r,receiver,line))return 0;
@@ -141,7 +153,10 @@ static int hud_field_read(GscRuntime *r,const Value *receiver,const char *name,i
     if(field==GSC_HUDELEM_FIELD_X||field==GSC_HUDELEM_FIELD_Y||field>=GSC_HUDELEM_FIELD_ALPHA){
         if(result.kind!=GSC_HUDELEM_RESULT_NUMBER||!isfinite(result.number)||result.number<-8192||result.number>8192)
             return rfail(r,line,"HUD read returned invalid position");
-        staged.kind=V_NUMBER;staged.number=result.number;
+        if(field==GSC_HUDELEM_FIELD_X||field==GSC_HUDELEM_FIELD_Y){
+            if(trunc(result.number)!=result.number)return rfail(r,line,"nonintegral HUD position");
+            scalar_integer(&staged,(int32_t)result.number);
+        }else{staged.kind=V_NUMBER;staged.number=result.number;}
     }else{
         if(result.kind!=GSC_HUDELEM_RESULT_STRING||!memchr(result.text,0,sizeof(result.text))||!hud_alignment(field,result.text))
             return rfail(r,line,"HUD read returned invalid alignment");
@@ -151,7 +166,7 @@ static int hud_field_read(GscRuntime *r,const Value *receiver,const char *name,i
 }
 static int hud_method_invoke(GscRuntime *r,const Value *receiver,int method,const Value *args,int argc,int line){
     GscHudElemRequest request;GscHudElemResult result;float remaining,total;int32_t width,height;
-    if(argc!=hud_elem_arity(method)||(argc&&!args))return rfail(r,line,"HUD method argument count is invalid");
+    if(!hud_elem_argc_valid(method,argc)||(argc&&!args))return rfail(r,line,"HUD method argument count is invalid");
     memset(&request,0,sizeof(request));request.kind=method;
     if(method==GSC_HUDELEM_SET_CLOCK){
         if(!scalar_float(r,&args[0],line,&remaining)||!scalar_float(r,&args[1],line,&total))return 0;
@@ -175,9 +190,12 @@ static int hud_method_invoke(GscRuntime *r,const Value *receiver,int method,cons
             return rfail(r,line,"HUD setText requires selected localized token");
         memcpy(request.text,args[0].str,sizeof(request.text));
     }
-    if(method==GSC_HUDELEM_FADE) {
+    if(method>=GSC_HUDELEM_TIMER&&method<=GSC_HUDELEM_TENTHS_UP){
+        if(!scalar_float(r,&args[0],line,&request.number))return 0;
+    }
+    if(method==GSC_HUDELEM_FADE||method==GSC_HUDELEM_MOVE) {
         if(!scalar_float(r,&args[0],line,&request.number)||request.number<=0||request.number>60)
-            return rfail(r,line,"HUD fade seconds must be >0 and <=60");
+            return rfail(r,line,"HUD transition seconds must be >0 and <=60");
     }
     if(!hud_receiver(r,receiver,line))return 0;request.element=receiver->hud;
     if(!hud_service(r,&request,line,&result))return 0;

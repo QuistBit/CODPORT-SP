@@ -6263,7 +6263,7 @@ static int run_task(GscRuntime *r,Task *task,int *budget) {
             }
             if(i->receiver_binding_kind==GSC_RECEIVER_TARGET_HUDELEM_NATIVE) {
                 int method=hud_elem_method(g,i->name);
-                if(!method||i->receiver_native_target!=method||i->receiver_script_target!=-1||i->receiver_event_target!=-1||i->module[0]||i->argc!=hud_elem_arity(method))return rfail(r,i->line,"invalid HUD method binding");
+                if(!method||i->receiver_native_target!=method||i->receiver_script_target!=-1||i->receiver_event_target!=-1||i->module[0]||!hud_elem_argc_valid(method,i->argc))return rfail(r,i->line,"invalid HUD method binding");
                 if(!eval(r,f,i->receiver,0,&v,i->line))return 0;
                 for(n=0;n<i->argc;n++)if(!eval(r,f,i->args[n],0,&args[n],i->line))return 0;
                 if(!hud_method_invoke(r,&v,method,args,i->argc,i->line))return 0;break;
@@ -6628,7 +6628,7 @@ static int entity_runtime_preflight(const GscProgram *g,const Func *selected,
         }
         if(i->kind==I_METHOD&&i->receiver_binding_kind==GSC_RECEIVER_TARGET_HUDELEM_NATIVE) {
             int method=hud_elem_method(g,i->name);
-            if(!method||i->receiver_native_target!=method||i->receiver_script_target!=-1||i->receiver_event_target!=-1||i->module[0]||i->argc!=hud_elem_arity(method)) {
+            if(!method||i->receiver_native_target!=method||i->receiver_script_target!=-1||i->receiver_event_target!=-1||i->module[0]||!hud_elem_argc_valid(method,i->argc)) {
                 if(error&&size)snprintf(error,size,"line %d: invalid HUD method binding",i->line);return 0;
             }continue;
         }

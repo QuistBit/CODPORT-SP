@@ -106,7 +106,7 @@ static int vehicle_read_invoke(GscRuntime*r,const Value*self,int d,const Value*a
  if(out){
   memset(out,0,sizeof(*out));
   if(c.expected.kind==GSC_VEHICLE_TURRET_READY){
-   out->kind=V_NUMBER;out->integer=1;out->number=c.value.ready;
+   scalar_integer(out,c.value.ready);
   }else if(c.expected.kind==GSC_VEHICLE_GET_OWNER){
    if(c.value.driver.epoch){out->kind=V_ENTITY;out->entity=c.value.driver;}
   }else if(c.expected.kind==GSC_VEHICLE_SPEED_MPH){
