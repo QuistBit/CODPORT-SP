@@ -2434,7 +2434,7 @@ int gsc_vehicle_vm_finish(const GscRuntime*,const GscVehicleRead*,uint64_t,const
 int gsc_program_select_vehicle_methods(GscProgram*);
 int gsc_runtime_select_vehicle_methods(GscRuntime*,const GscVehicleMethodHost*);
 
-enum {GSC_VEHICLE_NODE_CAPACITY=1500,GSC_VEHICLE_QUERY_ONE=4,GSC_VEHICLE_QUERY_ARRAY=5};
+enum {GSC_VEHICLE_NODE_CAPACITY=1500,GSC_VEHICLE_QUERY_ONE=4,GSC_VEHICLE_QUERY_ARRAY=5,GSC_VEHICLE_QUERY_ALL=6};
 typedef struct {int kind,now_ms;char value[128],field[128];} GscVehicleNodeQuery;
 enum {GSC_VEHICLE_VALUE_UNDEFINED=0,GSC_VEHICLE_VALUE_INT32,GSC_VEHICLE_VALUE_STRING,
  GSC_VEHICLE_VALUE_VECTOR,GSC_VEHICLE_VALUE_FLOAT};

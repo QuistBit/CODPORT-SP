@@ -4937,7 +4937,7 @@ static int vehicle_node_field_read(GscRuntime*,const Value*,const char*,int,Valu
 static int vehicle_node_compare(GscRuntime*,int,const Value*,const Value*,int,Value*);
 static int vehicle_node_ref_equal(const GscVehicleNodeRef*,const GscVehicleNodeRef*);
 static int vehicle_node_field_builtin(const char*);
-static int node_query_capability(const GscRuntime*r,int kind){return kind==GSC_VEHICLE_QUERY_ONE||kind==GSC_VEHICLE_QUERY_ARRAY?r->vehicle_nodes_enabled:r->node_queries_enabled;}
+static int node_query_capability(const GscRuntime*r,int kind){return is_vehicle_node_query(kind)?r->vehicle_nodes_enabled:r->node_queries_enabled;}
 static int node_value_valid(const GscRuntime *,const Value *);
 static int node_value_live(GscRuntime *,const Value *,int,int *);
 static int node_field_read(GscRuntime *,const Value *,const char *,int,Value *);

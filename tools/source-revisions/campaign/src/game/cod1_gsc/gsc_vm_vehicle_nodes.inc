@@ -93,12 +93,19 @@ static int vehicle_node_query_call(GscRuntime *r,int kind,const Value *args,int 
     if(memcmp(&request,&expected,sizeof(request)))return rfail(r,line,"node query mutated its borrowed request");
     if(ok!=1)return rfail(r,line,"node query refused: %s",error[0]?error:"host callback failed");
     if((defined!=0&&defined!=1)||(!defined&&count))return rfail(r,line,"invalid vehicle-node query definition flag");
-    if(!defined){*out=staged;return 1;}
+    if(!defined){
+        if(kind==GSC_VEHICLE_QUERY_ALL)return rfail(r,line,"undefined vehicle-node catalog");
+        *out=staged;return 1;
+    }
     if(count>GSC_VEHICLE_NODE_CAPACITY||(kind==GSC_VEHICLE_QUERY_ONE&&count>1))
         return rfail(r,line,"node query returned an invalid count or overflow");
     for(n=0;n<count;n++) {
         if(!vehicle_node_ref_live(r,&refs[n],line,&alive))return 0;
         if(!alive)return rfail(r,line,"node query returned a stale identity");
+        /* The complete class-3 catalog is dense in BSP intake order.
+         * A keyed subset can have holes, an unfiltered enumeration cannot. */
+        if(kind==GSC_VEHICLE_QUERY_ALL&&refs[n].index!=n)
+            return rfail(r,line,"incomplete vehicle-node enumeration");
         if(n&&(refs[n].epoch!=refs[0].epoch||refs[n].index<=refs[n-1].index))
             return rfail(r,line,"node query returned mixed map epochs or unordered duplicate identities");
     }
