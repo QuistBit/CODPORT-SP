@@ -162,7 +162,7 @@ def static_calls(records, group, entry):
 
 
 def error_sites(records, group, message):
-    hit = re.match(r"line (\d+): (?:unresolved/unsupported call )?(\w+)", message)
+    hit = re.match(r"line (\d+): (?:unresolved/unsupported (?:native expression )?call )?(\w+)", message)
     if not hit:
         return []
     return [[module, fn, line, name] for module in group
