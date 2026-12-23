@@ -80,6 +80,24 @@ static int ActorSpawnSight(const C1VisibilityPlan*p,const cod1ActorLease_t*t,cha
  if(change!=8)op.actor=*a;
  return 1;
 }
+enum { COD1_ACTOR_LEASE_PLAYER=1, YAW=1 };
+typedef struct {float viewangles[3],leanf,height;} playerState_t;
+typedef struct {playerState_t ps;} Client;
+typedef struct {Client*client;struct {float currentOrigin[3];} r;} gentity_t;
+typedef struct {int tick;} C1MapEyeRead;
+typedef struct {cod1ActorLease_t lease;int valid,tick,direction;float origin[3],forward[3];} C1ActorEyeCache;
+static gentity_t g_entities[600];
+static C1ActorEyeCache cod1ActorEyes[4];
+static int ActorGoalLease(const Ref*r,cod1ActorLease_t*out){
+ return target.kind==COD1_ACTOR_LEASE_ACTOR&&SentientLeaseForEntity(r,out);
+}
+static int ActorMapEyeRead(const cod1ActorLease_t*t,int now,C1MapEyeRead*f,int verify){
+ assert(!verify&&now==level.time);f->tick=now;
+ return validQuest&&ActorLeaseValid(t);
+}
+static const gentity_t*G_Cod1CompletedLocalPlayer(void){return g_entities;}
+static float BG_Cod1LeanEyeHeight(const playerState_t*p){return p->height;}
+static int C1TeleportFinite(const float*p){return isfinite(p[0])&&isfinite(p[1])&&isfinite(p[2]);}
 /* production */
 static C1MapEngagement reset(unsigned team,unsigned index,uint32_t stamp){
  cod1ActorRecord_t*a=cod1Actors;
@@ -102,7 +120,40 @@ static C1MapEngagement reset(unsigned team,unsigned index,uint32_t stamp){
  cod1Sight=change=queries=0;validQuest=alive=1;
  return (C1MapEngagement){&owner,a,cod1Sentients,level.time,&op};
 }
+static void enemyEyes(void){
+ Client player={0};
+ float got[3],point[3];
+ int count=0;
+ for(unsigned i=0;i<4;i++)for(unsigned age=0;age<64;age++){
+  C1ActorEyeCache*eye=cod1ActorEyes+i;
+  cod1ActorLease_t copy;
+  reset(1,1,0);target.actorIndex=i;level.time+=(int)age*50;
+  copy=target;eye->lease=copy;eye->valid=eye->direction=1;eye->tick=level.time;
+  eye->origin[0]=-1919.625f+age;eye->origin[1]=6087.375f;eye->origin[2]=53.125f;
+  assert(ActorMapReacquireEye(&copy,got)&&!memcmp(got,eye->origin,12));
+  assert(ActorMapReacquirePoint(&copy,point)&&point[0]==got[0]&&point[1]==got[1]&&point[2]==got[2]-16);
+#define DENY_EYE(field,value) do{unsigned char prev[sizeof(field)];memcpy(prev,&field,sizeof(field)); \
+ field=(value);got[0]=got[1]=got[2]=11;assert(!ActorMapReacquireEye(&copy,got)); \
+ assert(got[0]==11&&got[1]==11&&got[2]==11);memcpy(&field,prev,sizeof(field));++count;}while(0)
+  DENY_EYE(eye->tick,level.time-50);DENY_EYE(eye->tick,level.time+50);
+  DENY_EYE(eye->valid,0);DENY_EYE(eye->direction,0);
+  DENY_EYE(eye->origin[2],NAN);DENY_EYE(eye->origin[1],INFINITY);
+  DENY_EYE(eye->lease.entity.generation,5);DENY_EYE(eye->lease.serial,0);
+  DENY_EYE(eye->lease.sentientIndex,2);DENY_EYE(copy.actorIndex,4);
+  DENY_EYE(copy.serial,1111);DENY_EYE(validQuest,0);DENY_EYE(alive,0);
+  DENY_EYE(g_entities[571].client,&player);
+#undef DENY_EYE
+ }
+ target=(cod1ActorLease_t){{7,0,1},987,0,0,COD1_ACTOR_LEASE_PLAYER};
+ g_entities[0].client=&player;g_entities[0].r.currentOrigin[2]=11;player.ps.height=36;
+ assert(ActorMapReacquirePoint(&target,point)&&point[2]==31&&point[1]==0);
+ player.ps.leanf=1;assert(ActorMapReacquirePoint(&target,point)&&point[2]<31&&point[1]<-19);
+ player.ps.leanf=2;assert(!ActorMapReacquirePoint(&target,point));
+ g_entities[0].client=NULL;
+ printf("PASS 256 current peer eyes and shot offsets, %d invalid peers, player and lean\n",count);
+}
 int main(void){
+ enemyEyes();
  int total=0,bad=0;
  int ages[]={-1,0,1,249,250,251,1999,2000,2001,250050};
  int duration[]={0,250,2000};
@@ -157,9 +208,13 @@ def main():
     combat = (GAME / "gsc_host/g_cod1_actor_map_combat.inc").read_text(encoding="utf-8")
     binding = (GAME / "gsc_host/g_cod1_actor_observation.inc").read_text(encoding="utf-8")
     sight = (ROOT / "src/game/gsc_host/g_cod1_actor_map_perception.inc").read_text(encoding="utf-8")
+    eyes = (GAME / "gsc_host/g_cod1_actor_look_host.inc").read_text(encoding="utf-8")
+    spawn = (ROOT / "src/game/gsc_host/g_cod1_actor_spawn_sight.inc").read_text(encoding="utf-8")
     code = []
     for source, name in [(binding, "ActorVisibilityBinding"), (combat, "ActorMapSightFraction"),
-                         (sight, "ActorMapEnemySight"), (combat, "ActorMapCombatTarget")]:
+                         (sight, "ActorMapEnemySight"), (combat, "ActorMapCombatTarget"),
+                         (spawn, "ActorSightPlayer"), (eyes, "ActorMapReacquireEye"),
+                         (eyes, "ActorMapReacquirePoint")]:
         start = source.index("static int " + name + "(")
         code.append(source[start:source.index("\n}", start) + 2])
     with tempfile.TemporaryDirectory() as work:

@@ -656,6 +656,22 @@ static int ActorSightPlayer(const float origin[3],float height,float yaw,float l
 static int ActorMapReacquireEye(const cod1ActorLease_t*target,float point[3]){
  const gentity_t*e;
  const playerState_t*ps;
+ if(!target||!point)return 0;
+ if(target->kind==COD1_ACTOR_LEASE_ACTOR){
+  cod1ActorLease_t actual;
+  C1MapEyeRead frame;
+  const C1ActorEyeCache*eye;
+  /* 6A2B0 publishes the peer's animated head even when the trace
+   * is blocked. Side probes use that same target in the same visit.
+   * Never substitute the actor origin or a previous occupant's pose. */
+  if(!ActorGoalLease(&target->entity,&actual)||memcmp(&actual,target,sizeof(actual))||
+     g_entities[target->entity.slot].client||!ActorMapEyeRead(target,level.time,&frame,0))return 0;
+  eye=cod1ActorEyes+target->actorIndex;
+  if(!eye->valid||!eye->direction||eye->tick!=level.time||memcmp(&eye->lease,target,sizeof(*target))||
+     !C1TeleportFinite(eye->origin))return 0;
+  memcpy(point,eye->origin,12);
+  return 1;
+ }
  if(target->kind!=COD1_ACTOR_LEASE_PLAYER||!ActorLeaseValid(target)||
     (e=G_Cod1CompletedLocalPlayer())!=g_entities+target->entity.slot||!e->client)return 0;
  ps=&e->client->ps;
