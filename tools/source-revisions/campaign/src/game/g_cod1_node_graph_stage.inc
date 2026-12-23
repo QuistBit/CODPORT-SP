@@ -2,6 +2,9 @@
  * Current prepared refs come from the actual Session producer. No pointer
  * into a Session or registry arena survives acquisition. */
 #include "g_cod1_dynamic_path_graph.h"
+#include "g_cod1_badplace_links.h"
+static C1BPPool cod1Badplaces;
+static const C1BPPlan *cod1BadplacePlan;
 #include "g_cod1_path_entity_host.h"
 #include "g_cod1_navigation_route.h"
 static C1NPPrepared*cod1GraphPrepared;
@@ -104,6 +107,7 @@ static void Cod1GraphRelease(void){
     cod1ChainRetiring=0;
  }
  Cod1RouteGraphClear();cod1GraphTopologyRevision=0;
+ memset(&cod1Badplaces,0,sizeof(cod1Badplaces));cod1BadplacePlan=NULL;
  memset(cod1PathOwnerRefs,0,sizeof(cod1PathOwnerRefs));
  G_Cod1PathNodeWorldEnd(cod1GraphWorld);cod1GraphWorld=0;cod1GraphReceipt=0;cod1GraphPublished=0;
  memset(&cod1GraphResource,0,sizeof(cod1GraphResource));
@@ -697,7 +701,9 @@ static int Cod1GraphActorOwnerCurrent(GscSession*s,uint64_t id,uint64_t receipt,
 }
 static int Cod1GraphTargetPrivate(const void*p,size_t n){
  C1NPPrepared*a=cod1GraphPrepared;C1DPGraphCandidate*g=cod1GraphStaged;
- return Cod1RouteGraphPrivate(p,n)||G_Cod1NodeGraphPostCohortPrivate(p,n)||Cod1NodeOverlap(p,n,&cod1GraphActorPin,sizeof(cod1GraphActorPin))||Cod1NodePrivate(p,n)||Cod1NodeOverlap(p,n,&cod1GraphPrepared,sizeof(cod1GraphPrepared))||
+ return Cod1NodeOverlap(p,n,&cod1Badplaces,sizeof(cod1Badplaces))||
+  Cod1NodeOverlap(p,n,&cod1BadplacePlan,sizeof(cod1BadplacePlan))||
+  Cod1RouteGraphPrivate(p,n)||G_Cod1NodeGraphPostCohortPrivate(p,n)||Cod1NodeOverlap(p,n,&cod1GraphActorPin,sizeof(cod1GraphActorPin))||Cod1NodePrivate(p,n)||Cod1NodeOverlap(p,n,&cod1GraphPrepared,sizeof(cod1GraphPrepared))||
   Cod1NodeOverlap(p,n,&cod1GraphStaged,sizeof(cod1GraphStaged))||Cod1NodeOverlap(p,n,&cod1GraphBusy,sizeof(cod1GraphBusy))||
   Cod1NodeOverlap(p,n,&cod1GraphCancelled,sizeof(cod1GraphCancelled))||Cod1NodeOverlap(p,n,&cod1GraphReceipt,sizeof(cod1GraphReceipt))||
   Cod1NodeOverlap(p,n,&cod1GraphResource,sizeof(cod1GraphResource))||
@@ -872,6 +878,7 @@ int G_Cod1NodeGraphConnectPaths(GscSession *session,uint64_t id,const GscEntityR
 }
 
 #include "g_cod1_node_disconnectpaths.inc"
+#include "g_cod1_badplace_graph.inc"
 
 /* Held by the one published graph owner. A Session pin retains the exact
  * Session object, while immediate registry/resource retirement cancels the

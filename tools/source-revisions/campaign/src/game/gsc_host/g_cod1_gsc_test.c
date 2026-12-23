@@ -1430,6 +1430,16 @@ int G_Cod1StartupPlayerPath(const GscEntityRef *ref,cod1PlayerLifetime_t *out){
        !G_Cod1PlayerLifetimeSameCompleted(completed))return 0;
     *out=*completed;return 1;
 }
+static int GscTestBadplace(void *user,const GscBadplaceRequest *q,char *error,size_t cap,
+                            int(*current)(void*),void *lease){
+ (void)user;
+ return gscTestEntityMode==43&&gscTestGraph.selected&&gscTestGraph.published&&
+    gscTestGraph.started&&!gscTestGraph.cancelled&&!gscTestGraph.probe&&
+    gscTestGraph.epoch==G_Cod1EntityMapEpoch()&&gscTestGraph.id==gscTestId&&
+    !gscTestStopRequested&&!gscTestCompleted&&!level.restarted&&
+    G_Cod1NodeBadplace(gscTestSession,gscTestId,gscTestGraph.receipt,q,error,cap,current,lease);
+}
+static const GscBadplaceHost gscBadplaceHost={NULL,GscTestBadplace};
 static int GscTestGraphCurrent(int prepared){
  GscSessionSnapshot s;
  if(!gscTestGraph.selected||gscTestGraph.cancelled||!gscTestSession||gscTestGraph.id!=gscTestId||
@@ -1902,7 +1912,7 @@ static void GscTestInitPhase( int levelTime,int early ) {
          if(!gsc_session_select_model_part(gscTestSession,&gscMapModelPartHost,error,sizeof(error))){G_Printf("[Campaign] model part selection refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
          if(!gsc_session_select_map_actor_presence(gscTestSession,G_Cod1ActorPresenceHost(),error,sizeof(error))){G_Printf("[Campaign] map actor presence selection refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
          if(!gsc_session_select_turret_precache(gscTestSession,GscTurretPrecacheProvider(),error,sizeof(error))){G_Printf("[Campaign] turret precache selection refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
-         if(!gsc_session_select_vehicle_precache(gscTestSession,GscVehiclePrecacheProvider(),error,sizeof(error))){G_Printf("[Campaign] vehicle precache selection refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
+         if(!gsc_session_select_vehicle_precache(gscTestSession,GscVehiclePrecacheProvider(),error,sizeof(error))){G_Printf("[Campaign] vehicle precache selection refused: %s\n",error);GscTestDrop();GscTestLeave();return;}\n         if(!gsc_session_select_badplace(gscTestSession,&gscBadplaceHost,error,sizeof(error))){G_Printf("[Campaign] badplace selection refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
          if(!gsc_session_select_turret_spawn(gscTestSession,&gscTurretFactoryHost,error,sizeof(error))){G_Printf("[Campaign] turret factory selection refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
 
          if(!GscMapAnimationNamespace(error,sizeof(error))){G_Printf("[Campaign] map declarations refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
@@ -2937,6 +2947,9 @@ int G_Cod1GameScriptSlice(int levelTime,int (*deadline)(void),char*report,size_t
         if(gscTestCarbine.moody&&!GscTestMoodyFrame(levelTime,error,sizeof(error))){
             G_Printf("[R223] Moody motion failed: %s\n",error);GscTestDrop();return GscTestFinishFrame();
         }
+        if(gscTestGraph.published&&
+           !G_Cod1NodeBadplaceFrame(gscTestSession,gscTestId,gscTestGraph.receipt,levelTime))
+            return GscTestAbortMapFrame(report,cap,levelTime,"badplace","zone expiry lost the current graph",0);
         gscFrameCursor.stage=GSC_FRAME_ACTORS;
         if(expired && expired())return GscTestPauseFrame();
     }

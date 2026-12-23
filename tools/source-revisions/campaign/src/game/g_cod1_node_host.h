@@ -130,6 +130,8 @@ int G_Cod1ActorEnemyNodeSight(const C1EnemyNodeQuery*,const float*,const float*,
 C1EnemyNodeResult G_Cod1NodeEnemyPair(const C1EnemyNodeQuery*);
 const char*G_Cod1ActorDirective(GscSession*,uint64_t,const GscActorMethodRequest*,void*);
 const char*G_Cod1ActorCover(GscSession*,uint64_t,const GscActorMethodRequest*,void*,int*);
+int G_Cod1NodeBadplace(GscSession*,uint64_t,uint64_t,const GscBadplaceRequest*,char*,size_t,int(*)(void*),void*);
+int G_Cod1NodeBadplaceFrame(GscSession*,uint64_t,uint64_t,int);
 void G_Cod1NodeGraphStageDiscard(uint64_t);
 void G_Cod1NodeGraphStageClear(void);
 #endif

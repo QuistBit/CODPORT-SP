@@ -3,6 +3,7 @@
 #include "bg_cod1_badplace.h"
 #include "g_cod1_dynamic_path_core.h"
 #include <limits.h>
+#include <stdio.h>
 
 /* GAME 578F0/57960/57A10/57AD0/57EA0. A name is a case-sensitive
  * interned script string. Keep its bytes, never borrow a VM string slot. */
@@ -26,6 +27,8 @@ typedef struct {
  int added,changed;
 } C1BPPlan;
 
+int G_Cod1BadplacePublishing(const C1BPPlan *,uint64_t);
+int G_Cod1ActorsBadplace(const C1BPPlan *,uint64_t);
 static int C1BPDue(const C1BPPool *pool,int now){
  for(unsigned i=0;i<C1BP_LIMIT;i++)
   if(pool->slot[i].teams&&now>=pool->slot[i].end)return 1;

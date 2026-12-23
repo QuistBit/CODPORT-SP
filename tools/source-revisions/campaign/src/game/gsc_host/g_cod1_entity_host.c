@@ -1083,6 +1083,7 @@ const GscEntityAccessHost *G_Cod1EntityAccessHost( void ) {
 #include "g_cod1_actor_weapon_fields.inc"
 #include "g_cod1_actor_grenade.inc"
 #include "g_cod1_actor_teleport.inc"
+#include "g_cod1_actor_badplace.inc"
 #include "g_cod1_weapon_model.inc"
 #include "g_cod1_anim_data.inc"
 #include "g_cod1_animation_refs.inc"
