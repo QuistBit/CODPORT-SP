@@ -73,14 +73,23 @@ int trap_EntitiesInBox(const vec3_t mins,const vec3_t maxs,int*slots,int cap){
 }
 void CalcMuzzlePointForActivate(gentity_t *e,vec3_t f,vec3_t r,vec3_t up,vec3_t end){
  assert(e==g_entities&&active);eyes++;
- VectorSet(end,0,0,48);
+ VectorSet(end,e->r.currentOrigin[0],0,48);
 }
-int trap_Cod1SpatialPointTrace(const cod1SpatialTraceQuery_t*q,trace_t*t){
- int slot=q->passEntity[0];
- assert(active&&q->contentsMask==0x0280e091u&&q->passEntity[1]==ENTITYNUM_NONE);
+int trap_Cod1LocationTrace(const cod1LocationTraceRequest_t*q,cod1LocationTraceResult_t*t){
+ int slot=q->owner;
+ assert(active&&q->mask==0x0280e091u&&q->suppressedEntity==ENTITYNUM_NONE);
  assert(slot==0||slot==2);
+ assert(q->end[0]==0&&q->end[1]==0&&q->end[2]==0);
+ if(!slot){
+  /* Only the covered player needs more than the center ray. The second
+   * visibility check restarts at the center after the preflight. */
+  int p=fault==5?probes[slot]%5:0;
+  assert(q->start[0]==(fault==5?-16:0)&&q->start[1]==(!p?0:p<3?8:-8)&&
+         q->start[2]==(!p?24:p%2?48:0));
+ }else assert(q->start[0]==32&&q->start[1]==0&&q->start[2]==0);
  probes[slot]++;
- t->fraction=fault==5&&!slot?0.25f:1.0f;
+ t->version=COD1_LOCATION_TRACE_VERSION;t->bytes=sizeof(*t);
+ t->trace.fraction=fault==5&&!slot?0.25f:1.0f;
  return COD1_SPATIAL_OK;
 }
 static int records[8],writes,checks,wounds,deaths,mutated;
@@ -188,6 +197,7 @@ static void trial(int stack,int bad){
  g_entities[ENTITYNUM_WORLD].s.number=ENTITYNUM_WORLD;
  g_entities[ENTITYNUM_WORLD].classname="worldspawn";
  g_entities->s.eType=ET_PLAYER;g_entities->client=&client;
+ if(bad==5)g_entities->r.currentOrigin[0]=-16;
  controls.setorigin=entity_write;
  s=gscTestSession=gsc_session_create_with_dynamic_randomfloat(&source,&entities,&access,&controls,
    NULL,NULL,NULL,NULL,NULL,NULL,&console,NULL,NULL,&blast,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,

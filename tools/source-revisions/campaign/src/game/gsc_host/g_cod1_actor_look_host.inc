@@ -3,6 +3,7 @@ static int ActorOrientationFrame(const GscEntityRef*,int,int(*)(void*),void*);
 /* Included after the concrete generic graph transaction owner and current-tag
  * service. No successful generic visibility/perception replacement is supplied. */
 #include "../g_cod1_actor_look.h"
+#include "g_cod1_actor_bullet.h"
 #include "../g_cod1_turret_actor_tags.h"
 #include "../g_cod1_actor_unmounted_tags.h"
 /* Native registered geteye: sentient732F0 -> Actor4FAA0 queries BIP01 HEAD
@@ -90,11 +91,14 @@ static int ActorMapPendingMuzzle(const C1ALCall*c,cod1ActorLease_t*l){
 extern int MapSessionEyeReceiver(const GscSpatialNativeRequest*,int,int(*)(void*),void*);
 /* The outgoing combat task can still ask for its eye-to-muzzle offset.
  * Match the exact GetEye request owned by the Session. */
+static int ActorBlastEyeCurrent(void*);
 static int ActorMapPendingEye(const GscSpatialNativeRequest*q,int now,int(*current)(void*),
  void*ctx,cod1ActorLease_t*l){
  return q&&q->kind==GSC_SPATIAL_GET_EYE&&q->now_ms==now&&
     !q->other.epoch&&!q->other.slot&&!q->other.generation&&
-    MapSessionEyeReceiver(q,now,current,ctx)&&ActorMapPendingTagLease(&q->receiver,l);
+    (current==ActorBlastEyeCurrent?
+      (ActorMapPendingTagLease(&q->receiver,l)||ActorMapDeathPoseLease(&q->receiver,l)):
+      MapSessionEyeReceiver(q,now,current,ctx)&&ActorMapPendingTagLease(&q->receiver,l));
 }
 static int ActorMapPendingEyeRead(const C1ALCall*c,cod1ActorLease_t*l){
  const GscSpatialNativeRequest*q;
@@ -619,6 +623,47 @@ done:cod1ActorLookOperation.readStage=NULL;cod1ActorLookOperation.readBytes=0;co
  if(cod1GenericMapOwner.program&&g_debugMove.integer&&(!ok||g_debugMove.integer>1))
   G_Printf("[map eye] owner=%u tick=%d stage=%d cache=%d ok=%d xyz=%.2f %.2f %.2f\n",q.receiver.slot,q.now_ms,stage,hit,ok,ok?reply.vector[0]:0,ok?reply.vector[1]:0,ok?reply.vector[2]:0);
  return ok;
+}
+/* 18D2C uses the same Sentient eye as getEye. A damage query borrows
+ * this target only. Sampling a missing pose is never a bounds fallback. */
+typedef struct {
+ const cod1ActorBlastTarget_t*input;
+ cod1ActorBlastTarget_t target;
+ int now;
+ int(*current)(void*);
+ void*user;
+} C1BlastEye;
+static int ActorBlastEyeMatches(const C1BlastEye*b){
+ return b->now==level.time&&G_Cod1ActorShotActive()&&
+    b->target.serial&&b->target.serial==G_Cod1ActorDamageIdentity(b->target.entity)&&
+    b->input->serial==b->target.serial&&ActorRefEqual(&b->input->entity,&b->target.entity);
+}
+static int ActorBlastEyeCurrent(void*p){
+ const C1BlastEye*b=p;
+ return b&&ActorBlastEyeMatches(b)&&b->current(b->user)==1&&ActorBlastEyeMatches(b);
+}
+int G_Cod1ActorBlastEye(const cod1ActorBlastTarget_t*target,float*eye,int(*current)(void*),void*user){
+ C1BlastEye b;
+ cod1ActorLease_t lease;
+ GscSpatialNativeRequest q={0};
+ GscSpatialNativeResult reply={0};
+ const C1ActorEyeCache*cache;
+ if(!target||!current||!eye||!target->serial||target->entity.slot>=ENTITYNUM_WORLD||
+    !ActorGoalBuffers(target,sizeof(*target),eye,12,NULL,0)||ActorLookPrivate(eye,12))return 0;
+ b.input=target;b.target=*target;b.now=level.time;b.current=current;b.user=user;
+ if(!ActorBlastEyeCurrent(&b)||!ActorClockLease(&b.target.entity,&lease)||
+    lease.serial!=b.target.serial||g_entities[b.target.entity.slot].client)return 0;
+ cache=cod1ActorEyes+lease.actorIndex;
+ if(cache->valid&&cache->tick==b.now&&!memcmp(&cache->lease,&lease,sizeof(lease))){
+  if(!C1TeleportFinite(cache->origin))return 0;
+  memcpy(eye,cache->origin,12);return 1;
+ }
+ q.kind=GSC_SPATIAL_GET_EYE;q.receiver=b.target.entity;q.now_ms=b.now;
+ if(!ActorEyeInvoke(NULL,&q,&reply,NULL,0,ActorBlastEyeCurrent,&b)||
+    reply.kind!=GSC_SPATIAL_RESULT_VECTOR||!C1TeleportFinite(reply.vector)||
+    !ActorBlastEyeCurrent(&b)||!cache->valid||cache->tick!=b.now||
+    memcmp(&cache->lease,&lease,sizeof(lease))||memcmp(cache->origin,reply.vector,12))return 0;
+ memcpy(eye,reply.vector,12);return 1;
 }
 const GscSpatialNativeHost*G_Cod1ActorSpatialNativeHost(void){cod1ActorEyeFacade.user=NULL;cod1ActorEyeFacade.invoke=ActorEyeInvoke;return &cod1ActorEyeFacade;}
 int G_Cod1ActorLookFrame(const GscEntityRef*input,int now,int(*current)(void*),void*ctx){

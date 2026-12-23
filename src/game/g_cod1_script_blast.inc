@@ -8,6 +8,7 @@
 #include <math.h>
 #include <limits.h>
 #define COD1_SCRIPT_RADIUS_LOS_MASK UINT32_C(0x0280e091)
+#include "g_cod1_area_ray.h"
 
 typedef struct {
     GscEntityRef entity;
@@ -84,55 +85,66 @@ static int Cod1ScriptBlastVisible(const vec3_t origin,cod1ScriptBlastTarget_t *t
     int (*current)(void *),void *user,uint64_t epoch,
     const cod1ScriptBlastTarget_t *targets,int count,int first) {
     static const float offsets[5][2]={{0,0},{15,15},{15,-15},{-15,15},{-15,-15}};
-    cod1SpatialTraceQuery_t request;
-    trace_t trace;
+    cod1LocationTraceRequest_t request;
+    cod1LocationTraceResult_t result;
     vec3_t midpoint,ends[5],toward;
     int probe,axis,status;
     memset(&request,0,sizeof(request));
-    request.version=COD1_SPATIAL_VERSION;request.bytes=sizeof(request);
-    request.contentsMask=COD1_SCRIPT_RADIUS_LOS_MASK;
-    request.passEntity[0]=(int32_t)target->entity.slot;
-    request.passEntity[1]=ENTITYNUM_NONE;
-    VectorCopy(origin,request.start);
+    request.version=COD1_LOCATION_TRACE_VERSION;request.bytes=sizeof(request);
+    request.mask=COD1_SCRIPT_RADIUS_LOS_MASK;
+    request.owner=(int32_t)target->entity.slot;
+    request.suppressedEntity=ENTITYNUM_NONE;
+    memcpy(request.priorities,cod1AreaHitPriorities,sizeof(request.priorities));
+    VectorCopy(origin,request.end);
     for (axis=0;axis<3;++axis) {
         volatile float sum=target->absmin[axis]+target->absmax[axis];
         midpoint[axis]=sum*0.5f;
         if (!isfinite(midpoint[axis])) return 0;
     }
-    if(target->eligible==2) {
-        float length,halfHeight;
-        /* Retail CanDamage 20018CF0: client lateral radius8, normalized XY
-         * direction toward the blast, center halfway between eye and origin,
-         * four top/bottom side probes. The eye is the port's real unsnapped
-         * activation eye including its current stance and lean. */
+    if(target->eligible==2||target->eligible==3) {
+        float length,halfHeight,squared;
+        float width=target->eligible==2?8.0f:15.0f;
+        /* 18CF6 tests the Sentient. Clients narrow the lateral radius.
+         * 732F0 returns the actor's current head or the player's lean eye.
+         * E030 stores the squared length, root, reciprocal and products. */
         toward[0]=origin[0]-target->origin[0];toward[1]=origin[1]-target->origin[1];toward[2]=0;
-        length=Cod1ScriptBlastDistance(toward);
-        if(!isfinite(length))return 0;
-        if(length>0){toward[0]/=length;toward[1]/=length;}
-        for(axis=0;axis<3;++axis){midpoint[axis]=(target->origin[axis]+target->eye[axis])*0.5f;if(!isfinite(midpoint[axis]))return 0;}
-        halfHeight=(target->eye[2]-target->origin[2])*0.5f;
+        squared=(float)((double)toward[0]*toward[0]+(double)toward[1]*toward[1]);
+        if(!isfinite(squared))return 0;
+        length=(float)sqrt((double)squared);
+        if(length!=0.0f){
+            float inv=(float)(1.0/length);
+            toward[0]*=inv;toward[1]*=inv;
+        }
+        for(axis=0;axis<3;++axis){
+            midpoint[axis]=(float)(((double)target->origin[axis]+target->eye[axis])*0.5);
+            if(!isfinite(midpoint[axis]))return 0;
+        }
+        halfHeight=(float)(((double)target->eye[2]-target->origin[2])*0.5);
         if(!isfinite(halfHeight))return 0;
-        for(probe=0;probe<5;++probe)VectorCopy(midpoint,ends[probe]);
+        VectorCopy(midpoint,ends[0]);
         for(probe=1;probe<5;++probe){
-            float side=probe<3?8.0f:-8.0f;
-            ends[probe][0]-=toward[1]*side;ends[probe][1]+=toward[0]*side;
-            ends[probe][2]+=(probe&1)?halfHeight:-halfHeight;
+            float side=probe<3?width:-width;
+            ends[probe][0]=(float)((double)midpoint[0]-(double)toward[1]*side);
+            ends[probe][1]=(float)((double)midpoint[1]+(double)toward[0]*side);
+            ends[probe][2]=midpoint[2]+((probe&1)?halfHeight:-halfHeight);
         }
     } else for(probe=0;probe<5;++probe){
         VectorCopy(midpoint,ends[probe]);ends[probe][0]+=offsets[probe][0];ends[probe][1]+=offsets[probe][1];
     }
     for (probe=0;probe<5;++probe) {
         if (!Cod1ScriptBlastCurrent(current,user,epoch,targets,count,first)) return 0;
-        VectorCopy(ends[probe],request.end);
-        if (!isfinite(request.end[0]) || !isfinite(request.end[1]) || !isfinite(request.end[2])) return 0;
-        memset(&trace,0,sizeof(trace));
-        status=trap_Cod1SpatialPointTrace(&request,&trace);
+        cod1LocationTraceRequest_t sent;
+        /* The five rays start at the receiver and travel to the blast. */
+        if(!Cod1AreaVector(ends[probe])||!Cod1AreaVector(origin))return 0;
+        VectorCopy(ends[probe],request.start);sent=request;
+        memset(&result,0,sizeof(result));
+        status=trap_Cod1LocationTrace(&sent,&result);
         if (!Cod1ScriptBlastCurrent(current,user,epoch,targets,count,first) ||
-            status!=COD1_SPATIAL_OK || !isfinite(trace.fraction) ||
-            trace.fraction<0.0f || trace.fraction>1.0f) return 0;
+            status!=COD1_SPATIAL_OK||memcmp(&sent,&request,sizeof(request))||
+            !Cod1AreaRayReply(&result))return 0;
         /* Retail tests this exact fraction only. No hit-target shortcut, no
          * extra startsolid/allsolid rejection, and no through-wall fallback. */
-        if (trace.fraction==1.0f) {target->visible=1;return 1;}
+        if (result.trace.fraction==1.0f) {target->visible=1;return 1;}
     }
     target->visible=0;return 1;
 }

@@ -22,7 +22,7 @@ typedef struct {unsigned kind,model,bone,topology,hitGroup;cod1SpatialActorKey_t
 typedef struct {
  unsigned version,bytes;struct {int entityNum;float endpos[3];}trace;cod1LocationPart_t part;
 } cod1LocationTraceResult_t;
-typedef struct {int health;}gentity_t;
+typedef struct {int health;void*client;}gentity_t;
 typedef struct {int used;uint64_t runtime;cod1ActorLease_t lease;} C1GARecord;
 typedef struct {
  GscEntityRef owner;unsigned sentientIndex;int alive,modelBusy,modelMethodBusy,nativeDataInitialized,dataInitialized;
@@ -117,6 +117,29 @@ static int ActorDamageFinish(GscEntityRef r,uint64_t serial,uint64_t runtime,con
 /* blast API */
 /* typed strike */
 /* player damage */
+/* eye cache type */
+static C1ActorEyeCache cod1ActorEyes[1];
+static int samples,calls;
+static int ActorGoalBuffers(const void*p,size_t n,void*o,size_t m,char*e,size_t c){return p!=o;}
+static int ActorLookPrivate(void*p,size_t n){return p==cod1ActorEyes->origin;}
+static int ActorClockLease(const GscEntityRef*ref,cod1ActorLease_t*l){*l=victim;return ActorRefEqual(ref,&l->entity);}
+static int C1TeleportFinite(const float*v){return isfinite(v[0])&&isfinite(v[1])&&isfinite(v[2]);}
+static int ActorEyeInvoke(void*u,const GscSpatialNativeRequest*q,GscSpatialNativeResult*out,
+ char*error,size_t n,int(*current)(void*),void*ctx){
+ assert(q->kind==GSC_SPATIAL_GET_EYE&&ActorRefEqual(&q->receiver,&victim.entity)&&q->now_ms==level.time);
+ samples++;if(!current(ctx)||fault==20)return 0;
+ out->kind=GSC_SPATIAL_RESULT_VECTOR;
+ out->vector[0]=10;out->vector[1]=7;out->vector[2]=56;
+ cod1ActorEyes->lease=victim;cod1ActorEyes->tick=q->now_ms;cod1ActorEyes->valid=1;
+ memcpy(cod1ActorEyes->origin,out->vector,12);
+ if(fault==21)cod1ActorEyes->tick--;
+ if(fault==22)cod1ActorEyes->lease.serial++;
+ if(fault==23)out->vector[0]=NAN;
+ if(fault==24)out->vector[1]++;
+ return 1;
+}
+/* player eye */
+static int eye_owner(void*ctx){calls++;return ctx==&samples&&(fault!=25||calls<3);}
 static void reset(void){
  cod1ActorRecord_t*a=cod1Actors;memset(a,0,sizeof(*a));fault=events=finishes=0;
  *cod1GenericActors=(C1GARecord){1,66,victim};a->owner=victim.entity;
@@ -125,6 +148,25 @@ static void reset(void){
  a->spatial.linked=a->alive=a->nativeDataInitialized=a->dataInitialized=1;
  a->critical.stack[0]=a->turretMount.currentStack[0]=1;
  a->dobj.present=1;a->dobj.summary.topologySerial=37;a->dobj.summary.modelCount=3;a->dobj.summary.boneCount=9;
+}
+static void eye_query(void){
+ cod1ActorBlastTarget_t t;
+ float eye[3]={0};
+ reset();assert(G_Cod1ActorBlastTarget(4,&t)==1);
+ assert(G_Cod1ActorBlastEye(&t,eye,eye_owner,&samples)&&samples==1&&eye[2]==56);
+ assert(G_Cod1ActorBlastEye(&t,eye,eye_owner,&samples)&&samples==1);
+ cod1ActorEyes->lease.serial++;
+ assert(G_Cod1ActorBlastEye(&t,eye,eye_owner,&samples)&&samples==2);
+ level.time++;
+ assert(G_Cod1ActorBlastEye(&t,eye,eye_owner,&samples)&&samples==3);
+ level.time--;
+ for(fault=20;fault<=25;fault++){
+  calls=0;cod1ActorEyes->valid=0;eye[0]=99;
+  assert(!G_Cod1ActorBlastEye(&t,eye,eye_owner,&samples)&&eye[0]==99);
+ }
+ fault=0;t.serial++;assert(!G_Cod1ActorBlastEye(&t,eye,eye_owner,&samples));
+ t.serial--;assert(!G_Cod1ActorBlastEye(&t,cod1ActorEyes->origin,eye_owner,&samples));
+ puts("PASS actor blast eye, live tag reuse, new time, replacement and 8 refusals");
 }
 static void physical(void){
  int n=0;
@@ -230,7 +272,7 @@ static void world(void){
  puts("PASS 240 WORLD hits with location and armor, pending death, callbacks and 11 refusals");
 }
 int main(void){
- physical();world();
+ eye_query();physical();world();
  const float dir[3]={3,4,0};cod1ActorRecord_t*a=cod1Actors;cod1ActorLease_t l;
  cod1LocationTraceResult_t h={4,sizeof(h),{4,{1,2,3}},{1,2,0,37,2}};
  reset();h.part.actor=ActorSpatialKey(&victim);
@@ -284,6 +326,11 @@ def main():
     code = code.replace("/* impact scope */", lease)
     api = (host / "g_cod1_actor_bullet.h").read_text(encoding="utf-8")
     code = code.replace("/* blast API */", api[api.index("typedef struct {"):api.index("int G_Cod1ActorBlastTarget")])
+    look = (live / "g_cod1_actor_look_host.inc").read_text(encoding="utf-8")
+    a = look.index("} C1ActorEyeCache;")
+    code = code.replace("/* eye cache type */", look[look.rindex("typedef struct", 0, a):a+len("} C1ActorEyeCache;")])
+    a = look.index("/* 18D2C uses")
+    code = code.replace("/* player eye */", look[a:look.index("const GscSpatialNativeHost*G_Cod1ActorSpatialNativeHost", a)])
     damage = (host / "g_cod1_actor_bullet.inc").read_text(encoding="utf-8")
     shot = (live / "g_cod1_actor_shoot.inc").read_text(encoding="utf-8")
     a = shot.index("typedef struct {\n cod1ActorLease_t source,victim;")

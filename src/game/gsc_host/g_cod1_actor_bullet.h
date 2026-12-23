@@ -13,6 +13,7 @@ typedef struct {
     uint64_t serial;
 } cod1ActorBlastTarget_t;
 int G_Cod1ActorBlastTarget(int slot,cod1ActorBlastTarget_t *out);
+int G_Cod1ActorBlastEye(const cod1ActorBlastTarget_t*,float*,int(*)(void*),void*);
 int G_Cod1ActorBlastDamage(const GscEntityRef *player,const cod1ActorBlastTarget_t *target,
                           const float *point,const float *direction,int damage);
 #endif

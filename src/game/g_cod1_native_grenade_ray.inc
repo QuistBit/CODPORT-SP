@@ -9,12 +9,9 @@ typedef struct {
     int now, owner, mask, nextthink, flags;
 } C1GrenadeTraceOwner;
 
-static const unsigned char cod1GrenadeHitPriorities[COD1_LOCATION_PRIORITIES]={
-    1,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,0,0
-};
-
+#include "g_cod1_area_ray.h"
 static int NativeGrenadeVector(const vec3_t value) {
-    return isfinite(value[0]) && isfinite(value[1]) && isfinite(value[2]);
+    return Cod1AreaVector(value);
 }
 
 static int NativeGrenadeRayOwner(const GscEntityRef *ref,C1GrenadeTraceOwner *owner) {
@@ -46,26 +43,6 @@ static int NativeGrenadeRayCurrent(const C1GrenadeTraceOwner *owner) {
         !memcmp(&entity->s.pos,&owner->trajectory,sizeof(owner->trajectory));
 }
 
-static int NativeGrenadeRayReply(const cod1LocationTraceResult_t *result) {
-    static const cod1LocationPart_t none={0};
-    const trace_t *trace=&result->trace;
-    const cod1LocationPart_t *part=&result->part;
-    if (result->version!=COD1_LOCATION_TRACE_VERSION || result->bytes!=sizeof(*result) ||
-        !isfinite(trace->fraction) || trace->fraction>1 || !NativeGrenadeVector(trace->endpos) ||
-        !NativeGrenadeVector(trace->plane.normal) || !isfinite(trace->plane.dist) ||
-        (trace->startsolid!=qfalse && trace->startsolid!=qtrue) ||
-        (trace->allsolid!=qfalse && trace->allsolid!=qtrue) ||
-        trace->entityNum<0 || trace->entityNum>ENTITYNUM_NONE)
-        return 0;
-    if (!part->kind)
-        return trace->fraction>=0 && !memcmp(part,&none,sizeof(none));
-    return ((part->kind==COD1_LOCATION_BOX && trace->fraction>=0) ||
-         part->kind==COD1_LOCATION_SURFACE) &&
-        trace->entityNum<ENTITYNUM_WORLD && part->actor.slot==(uint32_t)trace->entityNum &&
-        part->actor.epoch && part->actor.generation && part->actor.lease && part->topology &&
-        part->model<8 && part->bone<128 && part->hitGroup<COD1_LOCATION_PRIORITIES;
-}
-
 static int NativeGrenadeLocationRay(const C1GrenadeTraceOwner *owner,const vec3_t start,
     const vec3_t end,uint32_t mask,const GscEntityRef *suppress,cod1LocationTraceResult_t *out) {
     cod1LocationTraceRequest_t request={0};
@@ -80,7 +57,7 @@ static int NativeGrenadeLocationRay(const C1GrenadeTraceOwner *owner,const vec3_
     request.suppressedEntity=ENTITYNUM_NONE;
     VectorCopy(start,request.start);
     VectorCopy(end,request.end);
-    memcpy(request.priorities,cod1GrenadeHitPriorities,sizeof(request.priorities));
+    memcpy(request.priorities,cod1AreaHitPriorities,sizeof(request.priorities));
     if (suppress) {
         if (suppress->slot==owner->ref.slot || !G_Cod1EntitySameAllocation(suppress))
             return 0;
@@ -95,7 +72,7 @@ static int NativeGrenadeLocationRay(const C1GrenadeTraceOwner *owner,const vec3_
         g_entities[suppress->slot].r.contents=contents;
     }
     if (status!=COD1_SPATIAL_OK ||
-        !NativeGrenadeRayCurrent(owner) || !NativeGrenadeRayReply(&result))
+        !NativeGrenadeRayCurrent(owner) || !Cod1AreaRayReply(&result))
         return 0;
     *out=result;
     return 1;

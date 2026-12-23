@@ -1774,6 +1774,9 @@ static int Cod1PlayerBlastActor(const GscEntityRef *player, const cod1ActorBlast
     if (distance >= radius) return 1;
     if (!Cod1ScriptBlastPoints(inner, outer, radius, distance, &amount)) return 0;
     if (amount <= 0) return 1;
+    b.shape.eligible=3;
+    if(!G_Cod1ActorBlastEye(&b.receiver,b.shape.eye,Cod1PlayerBlastCurrent,&b)||
+       !Cod1PlayerBlastCurrent(&b))return 0;
     /* This caller has one native Actor receipt in its guard, with no
      * unrelated script targets. Refresh it before and after each ray. */
     if (!Cod1ScriptBlastVisible(origin, &b.shape, Cod1PlayerBlastCurrent, &b,

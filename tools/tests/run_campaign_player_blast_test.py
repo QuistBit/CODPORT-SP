@@ -27,15 +27,20 @@ FIXTURE = r"""
 #define LogAccuracyHit(e,p) 0
 #define trap_Trace(...) assert(0)
 enum {MAX_GENTITIES=32,ENTITYNUM_WORLD=30,ENTITYNUM_NONE=31,GT_SINGLE_PLAYER=2,
- COD1_SPATIAL_VERSION=1,COD1_SPATIAL_OK=1,qfalse=0,qtrue=1,DAMAGE_RADIUS=1,MASK_SOLID=1};
+ qfalse=0,qtrue=1,DAMAGE_RADIUS=1,MASK_SOLID=1};
 typedef float vec3_t[3];
 typedef int qboolean;
 typedef struct {uint64_t epoch;unsigned slot,generation;}GscEntityRef;
 typedef struct {GscEntityRef entity;uint64_t serial;}cod1ActorBlastTarget_t;
-typedef struct {float fraction;}trace_t;
+typedef struct {
+ int allsolid,startsolid;float fraction,endpos[3];
+ struct {float normal[3],dist;unsigned extra;}plane;
+ int surfaceFlags,contents,entityNum;
+}trace_t;
+#include "cod1_location_trace.h"
 typedef struct {int unused;}gclient_t;
 typedef struct {int unused;}playerState_t;
-typedef struct {int version,bytes,passEntity[2];uint32_t contentsMask;vec3_t start,end;}cod1SpatialTraceQuery_t;
+
 typedef struct {
  struct {int bmodel,linked;vec3_t currentOrigin,absmin,absmax;}r;
  gclient_t *client;int health,takedamage;
@@ -58,6 +63,13 @@ static int G_Cod1ActorBlastTarget(int slot,cod1ActorBlastTarget_t*out){
  if(slot<4||slot>5)return 0;
  G_Cod1EntityCapture(g_entities+slot,&out->entity);out->serial=serial[slot];return 1;
 }
+static int G_Cod1ActorBlastEye(const cod1ActorBlastTarget_t*t,float*eye,int(*current)(void*),void*ctx){
+ assert(t->entity.slot==4||t->entity.slot==5);
+ if(!current(ctx)||fault==9)return 0;
+ VectorSet(eye,644,893,59);
+ if(fault==10)serial[t->entity.slot]++;
+ return 1;
+}
 static int G_Cod1ActorBlastDamage(const GscEntityRef*p,const cod1ActorBlastTarget_t*t,
  const float*point,const float*dir,int take){
  assert(!p->slot&&p->generation==1&&t->serial==serial[t->entity.slot]&&t->entity.generation==1);
@@ -73,10 +85,22 @@ static int trap_EntitiesInBox(const float*a,const float*b,int*out,int size){
 static void G_Damage(gentity_t*e,void*inflictor,gentity_t*attacker,float*d,float*p,
  int take,int flags,int mod){legacy++;}
 static int Cod1ScriptBlastTargetCurrent(const void*p){assert(0);return 0;}
-static int trap_Cod1SpatialPointTrace(cod1SpatialTraceQuery_t*q,trace_t*t){
- assert(q->version==1&&q->bytes==sizeof(*q)&&q->contentsMask==0x0280e091u);
- assert((q->passEntity[0]==4||q->passEntity[0]==5)&&q->passEntity[1]==ENTITYNUM_NONE);
- assert(VectorCompare(q->start,origin));
+static int trap_Cod1LocationTrace(const cod1LocationTraceRequest_t*q,cod1LocationTraceResult_t*out){
+ trace_t*t=&out->trace;
+ int p=probes%5;
+ assert(q->version==COD1_LOCATION_TRACE_VERSION&&q->bytes==sizeof(*q)&&q->mask==0x0280e091u);
+ assert((q->owner==4||q->owner==5)&&q->suppressedEntity==ENTITYNUM_NONE);
+ for(int i=0;i<20;i++)assert(q->priorities[i]==(i==0?1:i<18?3:0));
+ assert(VectorCompare(q->end,origin));
+ if(!p||count>1)assert(q->start[0]==642&&q->start[1]==892&&q->start[2]==29);
+ else{
+  float dx=origin[0]-640,dy=origin[1]-891;
+  double length=sqrt((double)dx*dx+(double)dy*dy),side=p<=2?15:-15;
+  assert(fabs(q->start[0]-(642-side*dy/length))<.0001);
+  assert(fabs(q->start[1]-(892+side*dx/length))<.0001);
+  assert(q->start[2]==(p%2?59:-1));
+ }
+ out->version=COD1_LOCATION_TRACE_VERSION;out->bytes=sizeof(*out);
  probes++;
  if(fault==1)level.time++;
  if(fault==2)serial[4]++;
@@ -85,6 +109,15 @@ static int trap_Cod1SpatialPointTrace(cod1SpatialTraceQuery_t*q,trace_t*t){
  t->fraction=probes>=clear?1.f:.25f;
  if(fault==5)return -1;
  if(fault==8)t->fraction=NAN;
+ if(fault==11)out->version++;
+ if(fault==12)t->fraction=-0.1f;
+ if(fault==13)((cod1LocationTraceRequest_t*)q)->owner=2;
+ if(fault==14){out->part.kind=COD1_LOCATION_SURFACE;t->fraction=-.25f;}
+ if(fault==15){
+  out->part.kind=COD1_LOCATION_SURFACE;t->fraction=-.25f;t->entityNum=2;
+  out->part.actor.epoch=9;out->part.actor.generation=1;out->part.actor.lease=51;
+  out->part.actor.slot=2;out->part.topology=1;
+ }
  return 1;
 }
 /* production */
@@ -108,7 +141,8 @@ int main(void){
  reset();G_Cod1RadiusDamage(origin,g_entities,250,10,512,g_entities+4,8);assert(!hits&&!probes);
  reset();count=2;fire();assert(hits==2&&probes==2&&!errors&&!legacy);
  reset();count=2;slots[1]=4;fire();assert(!hits&&errors==1);
- for(int i=1;i<=8;i++){
+ reset();fault=15;fire();assert(!hits&&probes==5&&!errors&&!legacy);
+ for(int i=1;i<=14;i++){
   reset();fault=i;if(i==6)count=2;fire();
   assert(errors==1&&hits==(i==6||i==7)&&!legacy);
  }
@@ -116,7 +150,7 @@ int main(void){
  assert(legacy==1&&!hits&&!errors&&!probes);
  reset();slots[0]=2;g_entities[2]=g_entities[4];g_entities[2].takedamage=1;
  fire();assert(legacy==1&&!hits&&!errors&&!probes);
- puts("PASS player blast, falloff, cover, native and legacy receivers, stale area, ray and notification boundaries");
+ puts("PASS player blast, five eye probes, 20 priorities, signed surfaces, 14 guard failures, native and legacy receivers");
  return 0;
 }
 """
@@ -138,7 +172,7 @@ def main():
         path = Path(temp)
         (path / "work.c").write_text(code, encoding="utf-8")
         subprocess.run(["cl", "/nologo", "/std:c11", "/MT", "/W2", "/fp:precise",
-                        *flags, "work.c", "/link", "/incremental:no"], cwd=path, check=True)
+                        *flags, "/I", ROOT / "src/game", "work.c", "/link", "/incremental:no"], cwd=path, check=True)
         subprocess.run([path / "work.exe"], cwd=path, check=True)
 
 
