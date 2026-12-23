@@ -22,19 +22,36 @@ static int fault,live,eyes,probes[8],hits[8],entered,ended,active,load;
 static uint64_t gscTestId;
 static GscSession *gscTestSession;
 static int gscTestCompleted,gscTestStopRequested,gscTestEntityMode=43;
-static struct {int failed;}gscTestBlastEvents;
+#include "g_cod1_gsc_combat.h"
+static int gscTestBusy=1,cod1EntityActive=1,cod1EntityReady=1;
+static uint64_t cod1EntityEpoch=41;
+static struct {int nativeThreads;}gscTestTurret={1};
+static void GscNativeTurretCapture(gentity_t*v,gentity_t*a,GscCombatEventTicket*t){}
+static int GscNativeTurretCombat(const GscCombatEventTicket*t,const GscCombatEventTicket*s,int n,int d){return 0;}
+static int GscTestEnter(void){abort();return 0;}
+static void GscTestLeave(void){abort();}
+static int serialChecks;
+uint64_t G_Cod1ActorDamageIdentity(GscEntityRef ref){
+ serialChecks++;return fault==17&&serialChecks>1?10:9;
+}
+int G_Cod1DamageTableCurrent(uint64_t epoch){return epoch==41;}
 static int cert(uint64_t n){return n==41&&live;}
 static int GscTestModuleReadCurrent(void){return live;}
 static void GscTestError(char*e,size_t cap,const char*m){if(cap)snprintf(e,cap,"%s",m);}
-static int GscTestBlastEventsBegin(uint64_t id,uint64_t epoch,int ms,char*e,size_t cap){
+#include "gsc_host/g_cod1_damage_source.inc"
+#include "gsc_host/g_cod1_combat_capture.inc"
+#include "gsc_host/g_cod1_blast_events.inc"
+#include "gsc_host/g_cod1_combat_events.inc"
+static int checked_begin(uint64_t id,uint64_t epoch,int ms,char*e,size_t cap){
  GscSessionSnapshot view;
  assert(!active&&id==gscTestId&&epoch==41&&gsc_session_snapshot(gscTestSession,&view));
  assert(view.busy&&view.state==GSC_SESSION_RUNNING&&view.logical_ms==ms);
  assert(ms==level.time-700);
+ if(!GscTestBlastEventsBegin(id,epoch,ms,e,cap))return 0;
  active=1;entered++;return 1;
 }
-static int GscTestBlastEventsEnd(char*e,size_t cap){
- assert(active);active=0;ended++;return 1;
+static int checked_end(char*e,size_t cap){
+ assert(active);active=0;ended++;return GscTestBlastEventsEnd(e,cap);
 }
 level_locals_t level;
 gentity_t g_entities[MAX_GENTITIES];
@@ -87,14 +104,26 @@ void G_Damage(gentity_t*e,gentity_t*inflictor,gentity_t*attacker,vec3_t dir,vec3
  assert(flags==(DAMAGE_RADIUS|DAMAGE_NO_KNOCKBACK)&&mod==MOD_EXPLOSIVE&&dir[2]==24);
  assert((e==g_entities&&damage==84)||(e==g_entities+2&&damage==68));
  hits[e->s.number]++;e->health-=damage;
- if(fault>=10&&e==g_entities+2){
+ if(fault>=15&&e==g_entities+2){
+  GscCombatEventTicket ticket;
+  G_Cod1GscTestCombatCapture(e,attacker,&ticket);
+  assert(ticket.sourceTracked==1&&ticket.source.kind==COD1_DAMAGE_SOURCE_WORLD);
+  if(fault==16)attacker->classname="retired";
+  wounds=G_Cod1GscTestCombatDamageEvent(&ticket,damage);
+  if(wounds)deaths=G_Cod1GscTestCombatDeathEvent(&ticket);
+  assert(!writes&&!gscTestBlastEvents.count);
+ }else if(fault>=10&&e==g_entities+2){
   emit_world(damage);assert(!writes);
   if(wounds>=0)emit_world(0);
   assert(!writes);
  }
 }
 #include "g_cod1_script_blast.inc"
+#define GscTestBlastEventsBegin checked_begin
+#define GscTestBlastEventsEnd checked_end
 #include "gsc_host/g_cod1_blast_host.inc"
+#undef GscTestBlastEventsBegin
+#undef GscTestBlastEventsEnd
 static int lookup(void*u,const char*a,const char*b,GscEntityRef*e,int*f,char*m,size_t n){
  assert(!strcmp(a,"barrel")&&!strcmp(b,"targetname"));*f=1;return G_Cod1EntityCapture(g_entities+2,e);
 }
@@ -145,6 +174,7 @@ static void trial(int stack,int bad){
  GscSession*s;
  int ok;
  writes=checks=wounds=deaths=mutated=0;
+ GscTestBlastEventsReset();gscTestStopRequested=0;serialChecks=0;
  fault=bad;eyes=entered=ended=active=load=0;live=1;level.time=700;level.framenum=20;
  memset(probes,0,sizeof(probes));memset(hits,0,sizeof(hits));
  memset(g_entities,0,sizeof(g_entities));memset(&client,0,sizeof(client));
@@ -155,6 +185,8 @@ static void trial(int stack,int bad){
   e->s.number=k;e->inuse=e->takedamage=e->r.linked=qtrue;e->health=400;
   e->r.currentOrigin[0]=e->r.absmin[0]=e->r.absmax[0]=k*16.0f;
  }
+ g_entities[ENTITYNUM_WORLD].s.number=ENTITYNUM_WORLD;
+ g_entities[ENTITYNUM_WORLD].classname="worldspawn";
  g_entities->s.eType=ET_PLAYER;g_entities->client=&client;
  controls.setorigin=entity_write;
  s=gscTestSession=gsc_session_create_with_dynamic_randomfloat(&source,&entities,&access,&controls,
@@ -180,15 +212,17 @@ static void trial(int stack,int bad){
   MUST(ok);
   if(stack)MUST(gsc_session_select_stack_vm(s,gscTestId,error,sizeof(error)));
   ok=gsc_session_start(s,gscTestId,level.time,error,sizeof(error));
-  if(bad==10){
+  if(bad==10||bad==15){
    uint64_t gen;
-   MUST(ok&&eyes==0&&hits[0]==0&&hits[2]==1&&wounds==1&&deaths==1&&checks==4);
+   MUST(ok&&eyes==0&&hits[0]==0&&hits[2]==1&&wounds==1&&deaths==1&&checks==(bad==15?0:4));
    MUST(gsc_session_blast_world_event(s,gscTestId,(GscWorldEvent){{41,2,1},41,1,1},world_current,g_entities+2)<0);
    level.time+=50;level.framenum++;
    MUST(gsc_session_r237_frame_begin(s,gscTestId,level.time,&gen,error,sizeof(error)));
    MUST(gsc_session_r237_run_current_bucket(s,gscTestId,gen,error,sizeof(error)));
    MUST(gsc_session_r237_advance_exclusive(s,gscTestId,gen,error,sizeof(error)));
    MUST(writes==3&&records[0]==3&&records[1]==9&&records[2]==68);
+  }else if(bad>=16){
+   MUST(!ok&&!wounds&&!deaths&&!writes&&hits[2]==1&&gscTestStopRequested&&error[0]);
   }else if(bad>10){
    MUST(!ok&&wounds<0&&!writes&&!deaths&&!hits[0]&&hits[2]==1&&error[0]);
   }else if(!bad||bad==5||bad==8){
@@ -213,8 +247,8 @@ static void trial(int stack,int bad){
 }
 int main(void){
  for(int stack=0;stack<=1;stack++){
-  for(int bad=0;bad<=14;bad++)trial(stack,bad);
-  printf("PASS mode=%d linked radius filter, 2 recipients, cover, wait, reload, expression, shadow, live WORLD damage/death, endon and 9 refusals\n",stack);
+  for(int bad=0;bad<=17;bad++)trial(stack,bad);
+  printf("PASS mode=%d linked radius filter, 2 recipients, cover, wait, reload, expression, shadow, native WORLD, endon, source and Actor pin, 11 refusals\n",stack);
  }
  return 0;
 }
@@ -234,6 +268,7 @@ def main():
         subprocess.run(["cl", "/nologo", "/W3", "/MT", "/std:c11", "/Gy", "/Gw", *flags,
                         "/D_CRT_SECURE_NO_WARNINGS", "/Isrc/game", "/Isrc/game/cod1_gsc",
                         "/I", CAMPAIGN / "src/game", "/I", ROOT / "src/game", "/I", ROOT / "src/qcommon",
+                        "/I", ROOT / "src/game/gsc_host", "/I", CAMPAIGN / "src/game/gsc_host",
                         "blast.c", "src/game/cod1_gsc/gsc_fixture.c", "src/game/cod1_gsc/gsc_session.c",
                         "src/game/cod1_gsc/gsc_native_imports.c",
                         "/link", "/opt:ref", "/incremental:no", "/stack:8388608"], cwd=path, check=True)

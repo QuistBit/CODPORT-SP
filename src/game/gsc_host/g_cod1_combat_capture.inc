@@ -42,6 +42,6 @@ static int GscTestCombatSourceCurrent(const GscCombatEventTicket*ticket){
         return ticket->attacker.kind==GSC_EVENT_ENTITY&&
             !memcmp(&ticket->attacker.entity,&ticket->source.entity,sizeof(ticket->source.entity));
     /* Preserve the old external payload subset; native WORLD and NONE remain
-     * distinct in the ticket and queue. A proper VM world value is pending. */
+     * distinct. The internal map adapters construct the VM WORLD object. */
     return ticket->attacker.kind==GSC_EVENT_UNDEFINED;
 }

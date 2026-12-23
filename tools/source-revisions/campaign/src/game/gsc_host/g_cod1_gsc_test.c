@@ -66,6 +66,7 @@
 #include "../g_cod1_player_lifetime.h"
 #include "../bg_cod1_direct_fog.h"
 #include "../bg_cod1_cull_dist.h"
+#include "../cod1_gsc/gsc_world_event.h"
 #include "../cod1_gsc/gsc_session.h"
 #include "../cod1_gsc/gsc_actor_presence.h"
 #include "../cod1_gsc/gsc_float32_randomfloat.h"
@@ -1968,6 +1969,9 @@ static void GscTestInitPhase( int levelTime,int early ) {
          if(!gsc_session_select_turret_precache(gscTestSession,GscTurretPrecacheProvider(),error,sizeof(error))){G_Printf("[Campaign] turret precache selection refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
          if(!gsc_session_select_vehicle_precache(gscTestSession,GscVehiclePrecacheProvider(),error,sizeof(error))){G_Printf("[Campaign] vehicle precache selection refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
          if(!gsc_session_select_badplace(gscTestSession,&gscBadplaceHost,error,sizeof(error))){G_Printf("[Campaign] badplace selection refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
+         if(mapActors&&!gsc_session_select_blast_world_events(gscTestSession)){
+            G_Printf("[Campaign] radius damage WORLD producer refused\n");GscTestDrop();GscTestLeave();return;
+         }
          if(!gsc_session_select_blast_player_filter(gscTestSession,error,sizeof(error))||
             !gsc_session_select_scene_commands(gscTestSession,&gscSceneHost,error,sizeof(error))){G_Printf("[Campaign] scene command selection refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
          if(!gsc_session_select_turret_spawn(gscTestSession,&gscTurretFactoryHost,error,sizeof(error))){G_Printf("[Campaign] turret factory selection refused: %s\n",error);GscTestDrop();GscTestLeave();return;}

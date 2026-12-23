@@ -2,6 +2,36 @@
  * separation. Selected native source validation never authorizes reentry. */
 #include "g_cod1_world_event.inc"
 #include "g_cod1_actor_bullet.h"
+/* Inside script radiusDamage, the native WORLD ticket remains typed.
+ * Keep the original queue for other producers and older Session profiles.
+ * No raw engine address or borrowed frame escapes a callback. */
+typedef struct {
+    GscWorldCombat world;
+    uint64_t incarnation;
+} GscBlastWorldCombat;
+static int GscTestBlastWorldCurrent(const void *p,GscWorldEvent e){
+    const GscBlastWorldCombat *b=p;
+    const GscWorldCombat *w=&b->world;
+    return GscTestBlastEventsProducerActive()&&!gscTestBlastEvents.failed&&
+        GscTestBlastEventsLeaseIdentity(w->session,w->id,e.epoch,b->incarnation)&&
+        GscTestWorldCurrent(w,e)&&GscTestBlastEventsProducerActive()&&!gscTestBlastEvents.failed&&
+        GscTestBlastEventsLeaseIdentity(w->session,w->id,e.epoch,b->incarnation);
+}
+static int GscTestBlastWorldEvent(const GscCombatEventTicket*ticket,int take,int damage){
+    GscBlastWorldCombat b={0};
+    GscWorldEvent e;
+    b.incarnation=gscTestBlastEvents.incarnation;
+    b.world.session=gscTestSession;b.world.id=gscTestId;b.world.ticket=*ticket;
+    b.world.frame=level.framenum;b.world.time=level.time;b.world.damage=damage;b.world.take=take;
+    e.owner=ticket->owner;e.epoch=e.owner.epoch;e.damage=damage;e.take=take;
+    b.world.actorSerial=G_Cod1ActorDamageIdentity(e.owner);
+    if(!GscTestBlastWorldCurrent(&b,e)||
+       gsc_session_blast_world_event(b.world.session,b.world.id,e,GscTestBlastWorldCurrent,&b)<0||
+       !GscTestBlastWorldCurrent(&b,e))
+        return GscTestBlastEventsFailLease(b.world.session,b.world.id,e.epoch,b.incarnation,
+            "script radius WORLD notification lost its target, source or Session",NULL,0);
+    return 1;
+}
 static int GscTestCombatEvent( const GscCombatEventTicket *ticket,
     const char *event, int take, int damage, int *delivered ) {
     GscCombatEventTicket snapshot;
@@ -27,6 +57,10 @@ static int GscTestCombatEvent( const GscCombatEventTicket *ticket,
         values[0] = snapshot.attacker;
     }
     if (gscTestBusy) {
+        if(gscTestEntityMode==43&&GscTestBlastEventsProducerActive()&&
+           snapshot.attackerAddress==&g_entities[ENTITYNUM_WORLD]&&
+           gsc_session_blast_world_selected(gscTestSession))
+            return GscTestBlastWorldEvent(&snapshot,take,damage);
         if ((gscTestEntityMode==20 || gscTestEntityMode==21 || (gscTestEntityMode==22 || gscTestEntityMode==23 || gscTestEntityMode==24 || gscTestEntityMode==25 || (gscTestEntityMode==26 || (gscTestEntityMode==27 || (gscTestEntityMode==28 || (gscTestEntityMode==29 || (gscTestEntityMode==30 || (gscTestEntityMode==31 || (gscTestEntityMode==32 || (gscTestEntityMode==33 || (gscTestEntityMode==34 || gscTestEntityMode==35 || gscTestEntityMode==36 || gscTestEntityMode==37 || gscTestEntityMode==38 || gscTestEntityMode==39 || (gscTestEntityMode==40||(gscTestEntityMode==41||(gscTestEntityMode==42||gscTestEntityMode==43)))))))))))))) && GscTestBlastEventsProducerActive())
             return GscTestBlastEventsCapture(&snapshot,take,damage);
         gscTestStopRequested = 1;

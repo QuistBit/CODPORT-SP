@@ -1,5 +1,8 @@
 /* The producer must already own the running Session. Entering it again
  * would let a damage listener run on top of the original radius command. */
+int gsc_session_blast_world_selected(const GscSession*s){
+    return s&&s->blast_world_enabled;
+}
 int gsc_session_select_blast_world_events(GscSession*s){
     if(!s||s->busy||s->view.state!=GSC_SESSION_EMPTY||s->program||s->runtime||
        s->view.error[0]||s->abort_requested||s->blast_world_enabled||
