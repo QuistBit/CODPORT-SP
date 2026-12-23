@@ -443,8 +443,8 @@ struct cdScriptPose_s {
     c1DObjBones_t bones;
     c1ast14Bank_t bank;
     unsigned char byNode[32];
-    int bodyIndex;
-    float bodyAngles[3];
+    int bodyIndex,turretIndex,barrelIndex;
+    float bodyAngles[3],gunAngles[3];
 };
 
 /* Check the accumulated ranges separately from a missing name. */
@@ -604,27 +604,36 @@ static const cod1DObjInstance_t *CDS_VehiclePose(const cod1ScriptModelRequest_t 
     return obj;
 }
 
-/* Wheels may be queried before the post-contact body step and the
- * player link afterwards, both in the same frame. Discard any previously
- * composed descendants when the local body angles change. */
-static int CDS_PoseFrame(cdScriptPose_t *pose,uint64_t frame,const float *angles){
+/* A wheel, the barrel used for tracking, and the flash used by fire
+ * can be queried within a single frame, on different local poses. */
+static int CDS_PoseFrame(cdScriptPose_t *pose,uint64_t frame,const float *angles,const float *gun){
     int body=angles && pose->bodyIndex>=0;
+    int armed=gun && (pose->turretIndex>=0 || pose->barrelIndex>=0);
     if (frame==pose->bones.generation &&
-        (!body || !memcmp(angles,pose->bodyAngles,sizeof(pose->bodyAngles)))) return 1;
+        (!body || !memcmp(angles,pose->bodyAngles,sizeof(pose->bodyAngles))) &&
+        (!armed || !memcmp(gun,pose->gunAngles,sizeof(pose->gunAngles)))) return 1;
     if (!C1DObjBonesResetViews(&pose->bones,pose->views,pose->count,frame)) return 0;
     if (body) memcpy(pose->bodyAngles,angles,sizeof(pose->bodyAngles));
+    if (armed) memcpy(pose->gunAngles,gun,sizeof(pose->gunAngles));
     return 1;
 }
 static int CDS_BodyControl(const cdScriptPose_t *pose,const c1DObjBonePlan_t *plan,
                            c1ab14Accumulator_t *compact){
-    unsigned index,lane;
-    if (pose->bodyIndex==COD1_DOBJ_TAG_ABSENT) return 1;
-    index=(unsigned)pose->bodyIndex;
-    if (index>=pose->bones.pose.bones || index>=128) return 0;
-    lane=plan->lane[index];
-    if (!lane) return 1;
-    return lane<=plan->count && plan->bone[lane-1]==index &&
-           C1VB14_Body(pose->bodyAngles,compact+lane-1);
+    const int tags[3]={pose->bodyIndex,pose->turretIndex,pose->barrelIndex};
+    unsigned k;
+    for(k=0;k<3;k++){
+        unsigned index,lane;
+        if(tags[k]==COD1_DOBJ_TAG_ABSENT)continue;
+        index=(unsigned)tags[k];
+        if(index>=pose->bones.pose.bones || index>=128)return 0;
+        lane=plan->lane[index];
+        if(!lane)continue;
+        if(lane>plan->count || plan->bone[lane-1]!=index)return 0;
+        if(k==0&&!C1VB14_Body(pose->bodyAngles,compact+lane-1))return 0;
+        if(k==1&&!C1VB14_Turret(pose->gunAngles,compact+lane-1))return 0;
+        if(k==2&&!C1VB14_Barrel(pose->gunAngles,compact+lane-1))return 0;
+    }
+    return 1;
 }
 
 /* Borrow only for immediate internal use. Validate the VM owner in GAME.
@@ -700,13 +709,17 @@ static int CDS_ResolveTag(const cod1ScriptModelRequest_t *model,
             pose->views[i].count!=object->topology.models[i].boneCount)) return -1;
     }
     if (!pose) {
-        int body=slot->script?COD1_DOBJ_TAG_ABSENT:CDS_Index(&object->topology,"tag_body");
-        if (body!=COD1_DOBJ_TAG_ABSENT &&
-            (body<0 || (unsigned)body>=object->topology.boneCount)) return -1;
+        static const char *names[]={"tag_body","tag_turret","tag_barrel"};
+        int tags[3];
+        for(i=0;i<3;i++){
+            tags[i]=slot->script?COD1_DOBJ_TAG_ABSENT:CDS_Index(&object->topology,names[i]);
+            if(tags[i]!=COD1_DOBJ_TAG_ABSENT &&
+               (tags[i]<0 || (unsigned)tags[i]>=object->topology.boneCount))return -1;
+        }
         pose=Z_Malloc(sizeof(*pose));
         if (!pose) return -1;
         memset(pose,0,sizeof(*pose));
-        pose->bodyIndex=body;
+        pose->bodyIndex=tags[0];pose->turretIndex=tags[1];pose->barrelIndex=tags[2];
         pose->topology=model->topology;
         pose->revision=model->expected;
         pose->count=object->topology.modelCount;
@@ -720,7 +733,8 @@ static int CDS_ResolveTag(const cod1ScriptModelRequest_t *model,
         }
         slot->pose=pose;
     }
-    if (!CDS_PoseFrame(pose,frame,slot->script?NULL:ent->s.origin2)) return -1;
+    if (!CDS_PoseFrame(pose,frame,slot->script?NULL:ent->s.origin2,
+                       slot->script?NULL:ent->s.cod1TurretAngles)) return -1;
     if (!C1DObjBoneReady(&pose->bones,(unsigned)index)) {
         c1ab14Accumulator_t compact[128];
         c1ast14Node_t nodes[32];
