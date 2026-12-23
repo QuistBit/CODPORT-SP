@@ -1211,6 +1211,7 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
                      descriptor==504?R55B_CALL(r,R55B_NATIVE_STMT,entity_method_invoke(r,&p->receiver,descriptor,p->args,i->argc,i->line)):
                  (descriptor==503||descriptor==COD1_SET_GOAL_POS_METHOD||descriptor==COD1_SET_GOAL_ENTITY_METHOD)?R55B_CALL(r,R55B_NATIVE_STMT,actor_goal_invoke(r,descriptor,&p->receiver,p->args,i->argc,i->line)):
                      entity_motion_command(descriptor)?R55B_CALL(r,R55B_NATIVE_STMT,yaw_motion_invoke(r,descriptor,&p->receiver,p->args,i->argc,i->line)):
+                     descriptor==GSC_USE_BY_METHOD?R55B_CALL(r,R55B_NATIVE_STMT,entity_use_by_invoke(r,&p->receiver,p->args,i->argc,i->line)):
                      entity_world_action_method(descriptor)?R55B_CALL(r,R55B_NATIVE_STMT,entity_collision_invoke(r,descriptor,&p->receiver,i->argc,i->line)):
                      spatial_method_kind(descriptor)?R55B_CALL(r,R55B_NATIVE_STMT,spatial_native_invoke(r,&p->receiver,descriptor,p->args,i->argc,i->line,&ignored)):
                      entity_coordinate(descriptor)?R55B_CALL(r,R55B_NATIVE_STMT,entity_coordinate_invoke(r,&p->receiver,descriptor,p->args,i->argc,i->line,&ignored)):

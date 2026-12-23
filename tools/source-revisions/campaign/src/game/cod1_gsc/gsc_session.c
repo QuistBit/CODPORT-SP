@@ -1770,6 +1770,33 @@ static int session_after_vm(GscSession*,int,char*,size_t);
 #include "gsc_session_r232_function_admission.inc"
 #include "gsc_session_r232_developer.inc"
 #include "gsc_session_hud_elements.inc"
+typedef struct {
+    SessionPlayerLease lease;
+    GscEntityUseAction call;
+    void *user;
+    GscEntityUseRequest q,seal;
+    int failed;
+} SessionUseBy;
+static int session_use_by_current(void *opaque){
+    SessionUseBy *b=opaque;
+    GscSession *s=b->lease.session;
+    if(b->failed||!session_player_current(&b->lease)||!s->entity_collision_enabled||
+       s->entity_collision.use_by!=b->call||s->entity_collision.user!=b->user||
+       memcmp(&b->q,&b->seal,sizeof(b->q))){b->failed=1;return 0;}
+    return 1;
+}
+static int session_use_by(void *user,const GscEntityUseRequest *q,char *error,size_t cap,
+                          int (*current)(void *),void *context){
+    GscSession *s=user;
+    SessionUseBy b={0};
+    if(!s||!q||!s->entity_collision.use_by||!s->r237_frame_buckets_enabled)
+        return session_reject(error,cap,"useBy requires a selected frame and service");
+    b.lease.session=s;b.lease.id=s->view.session_id;b.lease.current=current;b.lease.context=context;
+    b.q=*q;b.seal=b.q;b.call=s->entity_collision.use_by;b.user=s->entity_collision.user;
+    return session_use_by_current(&b)&&b.call(b.user,&b.q,error,cap,session_use_by_current,&b)==1&&
+        session_use_by_current(&b)&&!memcmp(q,&b.seal,sizeof(*q));
+}
+
 static int session_entity_make_fake_ai(void *user,const GscEntityRef *ref,int now,char *err,size_t cap,int (*current)(void *),void *ctx){
  GscSession *s=user;
  return s && session_entity_world_action(s->entity_collision.make_fake_ai,user,ref,now,err,cap,current,ctx);
@@ -2769,6 +2796,7 @@ int gsc_session_prepare_runtime(GscSession *s,uint64_t id,char *err,size_t cap){
         if(!gsc_runtime_select_hud_elements(s->runtime,&h))return session_failed(s,"R200 HUD runtime selection failed",err,cap);
     }
     if(s->entity_collision_enabled){GscEntityCollisionHost h={0};h.user=s;
+      h.use_by=s->entity_collision.use_by?session_use_by:NULL;
       h.make_fake_ai=s->entity_collision.make_fake_ai?session_entity_make_fake_ai:NULL;
       h.lock_light_vis=s->entity_collision.lock_light_vis?session_entity_lock_light_vis:NULL;
       h.unlock_light_vis=s->entity_collision.unlock_light_vis?session_entity_unlock_light_vis:NULL;

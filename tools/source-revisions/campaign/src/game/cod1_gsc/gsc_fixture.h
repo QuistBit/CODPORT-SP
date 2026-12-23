@@ -2671,11 +2671,18 @@ enum {GSC_RECEIVER_TARGET_HUDELEM_NATIVE=GSC_RECEIVER_TARGET_ENTITY_EVENT+1};
 int gsc_program_select_hud_elements(GscProgram *);
 int gsc_runtime_select_hud_elements(GscRuntime *,const GscHudElemHost *);
 int gsc_runtime_retire_hud_elements(GscRuntime *,char *,size_t);
+#define GSC_USE_BY_METHOD 527
+typedef struct {
+    GscEntityRef owner,activator;
+    int now_ms;
+} GscEntityUseRequest;
+typedef int (*GscEntityUseAction)(void *,const GscEntityUseRequest *,char *,size_t,int (*)(void *),void *);
 typedef int (*GscEntityWorldAction)(void *,const GscEntityRef *,int,char *,size_t,int (*)(void *),void *);
 typedef struct {
     void *user;
     GscEntityWorldAction notsolid,solid,grenade_touch,grenade_bounce;
     GscEntityWorldAction make_fake_ai,lock_light_vis,unlock_light_vis;
+    GscEntityUseAction use_by;
 } GscEntityCollisionHost;
 enum { GSC_CONNECTPATHS_METHOD=506, GSC_DISCONNECTPATHS_METHOD=519, GSC_SOLID_METHOD=510, GSC_GRENADE_TOUCH_METHOD=511, GSC_GRENADE_BOUNCE_METHOD=512 };
 enum { GSC_MAKE_FAKE_AI_METHOD=524, GSC_LOCK_LIGHT_VIS_METHOD=525, GSC_UNLOCK_LIGHT_VIS_METHOD=526 };

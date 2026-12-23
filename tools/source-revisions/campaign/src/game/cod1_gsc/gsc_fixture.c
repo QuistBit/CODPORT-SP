@@ -1289,6 +1289,7 @@ static int entity_method_descriptor(const GscProgram *g,const char *name) {
     if(g->entity_collision_selected==2&&callable_name_equal(g,name,"makefakeai"))return GSC_MAKE_FAKE_AI_METHOD;
     if(g->entity_collision_selected==2&&callable_name_equal(g,name,"locklightvis"))return GSC_LOCK_LIGHT_VIS_METHOD;
     if(g->entity_collision_selected==2&&callable_name_equal(g,name,"unlocklightvis"))return GSC_UNLOCK_LIGHT_VIS_METHOD;
+    if(g->entity_collision_selected==2&&g->event_payload_syntax&&callable_name_equal(g,name,"useby"))return GSC_USE_BY_METHOD;
     if(g->entity_collision_selected==2&&callable_name_equal(g,name,"solid"))return GSC_SOLID_METHOD;
     if(g->entity_collision_selected==2&&callable_name_equal(g,name,"connectpaths"))return GSC_CONNECTPATHS_METHOD;
     if(g->disconnectpaths_selected&&callable_name_equal(g,name,"disconnectpaths"))return GSC_DISCONNECTPATHS_METHOD;
@@ -1360,6 +1361,7 @@ static int entity_method_arity(int descriptor) {
     if(turret)return turret==GSC_TURRET_SET_MODE||turret==GSC_TURRET_SET_TARGET_ENTITY||turret==GSC_TURRET_USE?1:0;
     if(entity_motion_command(descriptor))return 2;
     if(attachment_query_kind(descriptor))return descriptor==ATTACH_QUERY_SIZE?0:1;
+    if(descriptor==GSC_USE_BY_METHOD)return -1;
     if(entity_world_action_method(descriptor))return 0;
     if(spatial_method_kind(descriptor))return descriptor==SPATIAL_METHOD_ISTOUCHING?1:0;
     if(entity_coordinate(descriptor))return 1;
@@ -1370,6 +1372,7 @@ static int entity_method_arity(int descriptor) {
         descriptor==ENTITY_METHOD_HIDE||descriptor==ENTITY_METHOD_SHOW?0:1;
 }
 static int entity_method_argc_valid(int descriptor,int argc) {
+    if(descriptor==GSC_USE_BY_METHOD)return argc>=1&&argc<=MAX_PARAMS;
     if(GSC_MODEL_FLAGS_METHOD(descriptor))return argc>=0&&argc<=MAX_PARAMS;
     if(descriptor==ENTITY_METHOD_SETSOUNDBLEND)return argc>=3&&argc<=MAX_PARAMS;
     if(actor_method_kind(descriptor))return argc>=0&&argc<=MAX_PARAMS;
@@ -5465,6 +5468,7 @@ static int entity_tree_invoke(GscRuntime *r,const Value *receiver,int descriptor
 #include "gsc_vm_r232_actor_animations.inc"
 #include "gsc_vm_r232_actor_look.inc"
 #include "gsc_vm_r233_actor_drop.inc"
+static int entity_use_by_invoke(GscRuntime *,const Value *,const Value *,int,int);
 static int entity_damage_invoke(GscRuntime *,const Value *,const Value *,int,int);
 #include "gsc_vm_actor_methods.inc"
 #include "gsc_vm_r243_scripted_prefix.inc"
@@ -6295,7 +6299,7 @@ static int run_task(GscRuntime *r,Task *task,int *budget) {
                i->receiver_event_target!=-1||i->module[0]||
                (r->controls_enabled&&
                 !(entity_callback_method(descriptor))&&
-                (player_method_kind(descriptor)?!player_method_arguments(r->program,descriptor,i->argc):(map_turret_command(turret_method_kind(descriptor))||(r->program->map_turret_events&&turret_method_kind(descriptor)==GSC_TURRET_SHOOT)||descriptor==COD1_ALLOWED_STANCES_METHOD||descriptor==R243_STANCE_METHOD||entity_normal_method(descriptor)||entity_motion_command(descriptor)||descriptor==ENTITY_METHOD_SCRIPTED_START||descriptor==ENTITY_METHOD_SCRIPT_STATE||descriptor==ENTITY_METHOD_SCRIPTED_PREFIX||descriptor==ENTITY_METHOD_ACTOR_DROP||actor_method_kind(descriptor)||descriptor==ENTITY_METHOD_DO_DAMAGE||descriptor==ENTITY_METHOD_MAP_HINT||entity_link_method(descriptor)||vehicle_method_kind(descriptor)||GSC_MODEL_FLAGS_METHOD(descriptor))?!entity_method_argc_valid(descriptor,i->argc):i->argc!=entity_method_arity(descriptor))))
+                (player_method_kind(descriptor)?!player_method_arguments(r->program,descriptor,i->argc):(map_turret_command(turret_method_kind(descriptor))||(r->program->map_turret_events&&turret_method_kind(descriptor)==GSC_TURRET_SHOOT)||descriptor==COD1_ALLOWED_STANCES_METHOD||descriptor==R243_STANCE_METHOD||entity_normal_method(descriptor)||entity_motion_command(descriptor)||descriptor==ENTITY_METHOD_SCRIPTED_START||descriptor==ENTITY_METHOD_SCRIPT_STATE||descriptor==ENTITY_METHOD_SCRIPTED_PREFIX||descriptor==ENTITY_METHOD_ACTOR_DROP||actor_method_kind(descriptor)||descriptor==ENTITY_METHOD_DO_DAMAGE||descriptor==ENTITY_METHOD_MAP_HINT||entity_link_method(descriptor)||vehicle_method_kind(descriptor)||descriptor==GSC_USE_BY_METHOD||GSC_MODEL_FLAGS_METHOD(descriptor))?!entity_method_argc_valid(descriptor,i->argc):i->argc!=entity_method_arity(descriptor))))
                 return rfail(r,i->line,"unsupported receiver method/thread");
             if(!eval(r,f,i->receiver,0,&v,i->line))return 0;
             for(n=0;n<i->argc;n++)if(!eval(r,f,i->args[n],0,&args[n],i->line))return 0;
@@ -6308,6 +6312,7 @@ static int run_task(GscRuntime *r,Task *task,int *budget) {
                  descriptor==504?entity_method_invoke(r,&v,descriptor,args,i->argc,i->line):
                  (descriptor==503||descriptor==COD1_SET_GOAL_POS_METHOD||descriptor==COD1_SET_GOAL_ENTITY_METHOD)?actor_goal_invoke(r,descriptor,&v,args,i->argc,i->line):
                  entity_motion_command(descriptor)?yaw_motion_invoke(r,descriptor,&v,args,i->argc,i->line):
+                 descriptor==GSC_USE_BY_METHOD?entity_use_by_invoke(r,&v,args,i->argc,i->line):
                  entity_world_action_method(descriptor)?entity_collision_invoke(r,descriptor,&v,i->argc,i->line):
                  spatial_method_kind(descriptor)?spatial_native_invoke(r,&v,descriptor,args,i->argc,i->line,NULL):
                  entity_coordinate(descriptor)?entity_coordinate_invoke(r,&v,descriptor,args,i->argc,i->line,NULL):
@@ -8265,6 +8270,7 @@ int gsc_notify_entity_with_payload(GscRuntime *r,const GscEntityRef *owner,
 }
 #include "gsc_vm_world_event.inc"
 #include "gsc_vm_damage_command.inc"
+#include "gsc_vm_use_by.inc"
 #include "gsc_vm_blast_world.inc"
 const char *gsc_runtime_error(const GscRuntime *r) {return r?r->error:"null runtime";}
 int gsc_has_active_threads(const GscRuntime *r) {
