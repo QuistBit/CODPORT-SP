@@ -426,8 +426,8 @@ def main():
     b = host.index("extern int MapSessionVehicleBullet(", a)
     code = code.replace("@VEHICLE@", host[a:b])
     melee = (ROOT / "src/game/gsc_host/g_cod1_actor_action.inc").read_text(encoding="utf-8")
-    a = source.index("static void ActorBulletContactCommit(")
-    b = source.index("\n}", a) + 2
+    a = source.index("static int ActorPlayerImpactApply(")
+    b = source.index("\n}", source.index("static void ActorBulletContactCommit(", a)) + 2
     pieces = [source[a:b]]
     for fn in ("ActorActionRay", "ActorMeleeBase", "ActorActionArea", "ActorMeleeImpact", "ActorActionWorld"):
         c = melee.index("static int " + fn + "(")

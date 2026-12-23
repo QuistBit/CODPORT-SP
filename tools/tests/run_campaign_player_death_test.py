@@ -76,6 +76,17 @@ static vmCvar_t testGametype={.integer=GT_SINGLE_PLAYER};
 static void project(playerState_t*ps,entityState_t*s){
 @PROJECT_TYPE@
 }
+static int reports,blocked,steps;
+static int stillActive(void*ctx){return ctx==&steps&&++steps!=blocked;}
+static int playerPost(uintptr_t token,const GscShotRequest*q,int action,GscEntityRef ref,int32_t take,
+                     GscDamageFence check,void*user){
+ assert(token==8&&q->epoch==17);
+ if(!check(user))return 0;
+ if(action==SH_CHECK)return 1;
+ assert(!ref.slot&&ref.epoch==17&&ref.generation==3);
+ assert(!reports?(action==SH_DAMAGE&&take==125):(action==SH_DEATH&&!take));
+ ++reports;return check(user);
+}
 int main(void){
  C1ALCall c={27050,{17,178,4}};
  C1ActorBulletContact v={0};
@@ -154,6 +165,23 @@ int main(void){
   t->health=client.ps.stats[STAT_HEALTH]=GIB_HEALTH+1;assert(!GscTestStartupPlayerType(t,3));
   project(&client.ps,&t->s);assert(t->s.eType==ET_PLAYER&&GscTestStartupPlayerType(t,3));
  }
+ {
+  GscShotRequest q={0};cod1WorldShot_t w={&q,playerPost,8,stillActive,&steps,NULL};
+  q.epoch=17;q.now_ms=level.time;
+  client.ps.pm_type=PM_NORMAL;client.ps.stats[STAT_HEALTH]=t->health=100;t->flags=0;
+  t->r.maxs[2]=48;t->r.contents=CONTENTS_BODY;t->s.weapon=WP_COLT;t->enemy=NULL;
+  v.flags=FL_GODMODE;steps=0;
+  assert(ActorWorldPlayerCommit(&w,&v)&&!reports&&t->health==100&&events==2);
+  v.flags=0;steps=0;
+  blocked=1;assert(!ActorWorldPlayerCommit(&w,&v)&&!reports&&t->health==100);
+  blocked=0;lifetime=0;assert(!ActorWorldPlayerCommit(&w,&v));lifetime=1;
+  ++q.now_ms;assert(!ActorWorldPlayerCommit(&w,&v)&&!reports);--q.now_ms;
+  client.ps.weaponstate=WEAPON_READY;client.ps.ammo[3]=30;
+  assert(ActorWorldPlayerCommit(&w,&v)&&reports==2&&t->health==-25);
+  assert(t->enemy==g_entities+ENTITYNUM_WORLD&&events==3&&links==3&&created==3);
+  assert(client.ps.pm_type==PM_DEAD&&client.respawnTime==c.now+1700);
+  puts("PASS WORLD shot, god mode, stale life, time, damage then death and weapon drop");
+ }
  puts("PASS bullet and radius death, view, drop, player event, receipt, stale and excluded causes");
  return 0;
 }
@@ -166,11 +194,11 @@ def main():
     args = parser.parse_args()
     source = (GAME / "gsc_host/g_cod1_actor_shoot.inc").read_text(encoding="utf-8")
     a = source.index("typedef struct {\n cod1ActorLease_t player;")
-    b = source.index("static void ActorBulletContactCommit(")
+    b = source.index("static int ActorPlayerImpactApply(")
     strike = source.index("typedef struct {\n cod1ActorLease_t source,victim;")
     types = source[strike:source.index("} C1ActorBulletStrike;", strike) + len("} C1ActorBulletStrike;")]
     code = CHECK.replace("@CONTACT@", types+"\n"+source[a:source.index("} C1ActorBulletContact;", a) + len("} C1ActorBulletContact;")])
-    code = code.replace("@COMMIT@", source[b:source.index("\n}", b) + 2])
+    code = code.replace("@COMMIT@", source[b:source.index("\n}", source.index("static void ActorBulletContactCommit(", b)) + 2])
     for file, method, label in [
         ("g_client.c", "qboolean G_Cod1DeadPlayer(", "@DEAD_PLAYER@"),
         ("gsc_host/g_cod1_client_startup.inc", "static int GscTestStartupPlayerType(", "@OWNER_TYPE@"),

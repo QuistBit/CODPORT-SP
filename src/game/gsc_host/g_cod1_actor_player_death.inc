@@ -1,4 +1,5 @@
 #include "../g_cod1_gsc_combat.h"
+#include "../g_cod1_world_shot.h"
 /* GAME 184F0, 18600, 186B0. The admitted victim is the current unattached
  * (PM_NORMAL) local player. The weapon and ammo are read from that life,
  * and the registered drop uses the same map queue as Actor DropWeapon. */
@@ -16,13 +17,17 @@ static int ActorRadialCurrent(const GscCombatEventTicket*q,const C1ActorBulletCo
   v->health<=0&&!(v->flags&FL_GODMODE)&&ActorBulletContactCurrent(v);
 }
 static int ActorPlayerDeathPrepare(C1ActorBulletContact*v,const GscEntityRef*attacker,int now,
- C1ALCall*c,const GscCombatEventTicket*ticket){
+ C1ALCall*c,const GscCombatEventTicket*ticket,const cod1WorldShot_t*shot){
  const gentity_t*t,*shooter;
  const playerState_t*ps;
  float x,y,angle;
  int wp,ammo;
  if(!v->player.serial||v->player.entity.slot||!v->client||v->client!=level.clients)return 0;
- t=g_entities+v->player.entity.slot;shooter=g_entities+attacker->slot;ps=&v->client->ps;
+ if(shot){
+  if(attacker||c||ticket||!C1WSPost(shot,SH_CHECK,NULL,0)||shot->request->now_ms!=now||
+     shot->request->epoch!=v->player.entity.epoch||!ActorBulletContactCurrent(v))return 0;
+ }else if(!attacker||attacker->slot>=ENTITYNUM_WORLD)return 0;
+ t=g_entities+v->player.entity.slot;shooter=g_entities+(shot?ENTITYNUM_WORLD:attacker->slot);ps=&v->client->ps;
  if(!t->r.linked||t->r.bmodel||t->r.contents!=CONTENTS_BODY||
     now!=level.time||now<0||now>INT_MAX-1700||ps->pm_type!=PM_NORMAL||
     ps->persistant[PERS_HWEAPON_USE]||(ps->eFlags&EF_MG42_ACTIVE))return 0;
@@ -47,7 +52,9 @@ static int ActorPlayerDeathPrepare(C1ActorBulletContact*v,const GscEntityRef*att
   float yaw;
   q.cwIndex=CW_WeaponRoot(wp);
   if(q.cwIndex<0||!CW_Get(q.cwIndex)||!G_Cod1MapDropsReady(v->player.entity.epoch,now)||
-     !(c?(ActorLookFence(c)&&ActorBulletContactCurrent(v)):ActorRadialCurrent(ticket,v,now)))return 0;
+     !(c?(ActorLookFence(c)&&ActorBulletContactCurrent(v)):
+       shot?(C1WSPost(shot,SH_CHECK,NULL,0)&&ActorBulletContactCurrent(v)):
+       ActorRadialCurrent(ticket,v,now)))return 0;
   memcpy(q.origin,t->r.currentOrigin,12);
   q.origin[2]=(float)(((double)t->r.maxs[2]-t->r.mins[2])*.5+q.origin[2]);
   yaw=(float)((double)t->r.currentAngles[YAW]*0.01745329238474369f);
@@ -64,13 +71,13 @@ static int ActorPlayerDeathPrepare(C1ActorBulletContact*v,const GscEntityRef*att
 }
 static int ActorBulletPlayerDeath(C1ALCall*c,C1ActorBulletContact*v){
  if(!v->damage||v->after.remaining>0||(v->flags&FL_GODMODE))return 1;
- return ActorPlayerDeathPrepare(v,&c->entity,c->now,c,NULL);
+ return ActorPlayerDeathPrepare(v,&c->entity,c->now,c,NULL,NULL);
 }
 static void ActorBulletPlayerDie(const C1ActorBulletContact*v,const GscEntityRef*attacker){
  gentity_t*t=g_entities+v->player.entity.slot;
  gclient_t*client=v->client;
  t->flags|=FL_NO_KNOCKBACK;
- t->enemy=g_entities+attacker->slot;
+ t->enemy=g_entities+(attacker?attacker->slot:ENTITYNUM_WORLD);
  t->takedamage=qtrue;
  t->r.contents=CONTENTS_CORPSE;
  t->s.weapon=WP_NONE;
@@ -84,7 +91,37 @@ static void ActorBulletPlayerDie(const C1ActorBulletContact*v,const GscEntityRef
  t->die=NULL;
  trap_LinkEntity(t);
  if(g_debugMove.integer)G_Printf("[player death] tick=%d attacker=%u hp=%d yaw=%d drop=%u respawn=%d\n",
-   level.time,attacker->slot,t->health,v->deadYaw,v->dropped.slot,client->respawnTime);
+   level.time,attacker?attacker->slot:ENTITYNUM_WORLD,t->health,v->deadYaw,v->dropped.slot,client->respawnTime);
+}
+
+/* The player path of a script shot has no Actor look request and no
+ * player weapon ticket. Retain the struck life through both callbacks. */
+static int ActorPlayerImpactApply(const C1ActorBulletContact*);
+typedef struct {const cod1WorldShot_t *shot;C1ActorBulletContact *hit;} C1WorldPlayer;
+static int ActorWorldPlayerCurrent(void *opaque){
+ const C1WorldPlayer*b=opaque;
+ const C1ActorBulletContact*v=b->hit;
+ return b->shot->current(b->shot->user)==1&&v->player.serial&&!v->player.entity.slot&&
+    G_Cod1PlayerLifetimeOwnsSentient(&v->player.entity,v->player.serial)&&
+    G_Cod1EntitySameAllocation(&v->player.entity)&&ActorBulletContactCurrent(v);
+}
+static int ActorWorldPlayerCommit(const cod1WorldShot_t*shot,C1ActorBulletContact*v){
+ C1WorldPlayer guard={shot,v};
+ cod1WorldShot_t scoped=*shot;
+ int death=v->after.remaining<=0&&!(v->flags&FL_GODMODE);
+ scoped.current=ActorWorldPlayerCurrent;scoped.user=&guard;
+ if(!v->damage||!C1WSPost(&scoped,SH_CHECK,NULL,0))return 0;
+ if(death&&(!ActorPlayerDeathPrepare(v,NULL,level.time,NULL,NULL,&scoped)||
+            !C1WSPost(&scoped,SH_CHECK,NULL,0)))return 0;
+ if(!ActorPlayerImpactApply(v))return (v->flags&FL_GODMODE)!=0;
+ /* Update only the expected fields changed by the callback-free commit. */
+ v->before=v->client->ps;v->blood=v->after.feedback;v->health=v->after.remaining;
+ if(!C1WSPost(&scoped,SH_DAMAGE,&v->player.entity,v->damage)||!ActorWorldPlayerCurrent(&guard))return 0;
+ if(death){
+  if(!C1WSPost(&scoped,SH_DEATH,&v->player.entity,0)||!ActorWorldPlayerCurrent(&guard))return 0;
+  ActorBulletPlayerDie(v,NULL);
+ }
+ return C1WSPost(shot,SH_CHECK,NULL,0);
 }
 
 /* G_Damage has committed health and sent damage/death once. Only a
@@ -101,7 +138,7 @@ int G_Cod1PlayerRadiusDeath(const GscCombatEventTicket*q){
  if(!TurretShotSentient(&q->owner,&v.player,&v.team))return -1;
  v.client=t->client;v.before=t->client->ps;v.blood=t->client->damage_blood;
  v.health=t->health;v.flags=t->flags;v.knockback=g_knockback.value;
- if(!ActorRadialCurrent(q,&v,now)||!ActorPlayerDeathPrepare(&v,&q->attacker.entity,now,NULL,q)||
+ if(!ActorRadialCurrent(q,&v,now)||!ActorPlayerDeathPrepare(&v,&q->attacker.entity,now,NULL,q,NULL)||
     !ActorRadialCurrent(q,&v,now))return -1;
  v.client->ps.stats[STAT_HEALTH]=v.health;
  ActorBulletPlayerDie(&v,&q->attacker.entity);

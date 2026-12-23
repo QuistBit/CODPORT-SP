@@ -244,18 +244,21 @@ static int ActorBulletContactCurrent(const C1ActorBulletContact*v){
 /* Client contact and GAME 18800 are shared by bullets and melee.
  * Width filtering, friendly pass-through and penetration belong only
  * to the bullet path. The melee segment ends on the first contact. */
-static int ActorPlayerContactBegin(C1ALCall*c,C1ActorBulletContact*v,int slot){
+static int ActorPlayerContactCapture(uint64_t epoch,C1ActorBulletContact*v,int slot){
   gentity_t*t;
   GscEntityRef ref;
-  if(slot!=0||!c->mapEye||v->player.serial)return 0;
+  if(slot!=0||!epoch||v->player.serial)return 0;
   t=g_entities+slot;
   if(!t->client||!t->takedamage||!G_Cod1EntityCapture(t,&ref)||
      !TurretShotSentient(&ref,&v->player,&v->team)||v->player.kind!=COD1_ACTOR_LEASE_PLAYER||
-     !v->player.serial||ref.epoch!=c->entity.epoch||t->client->noclip||
+     !v->player.serial||ref.epoch!=epoch||t->client->noclip||
      t->client->ps.pm_type!=PM_NORMAL||t->client->ps.persistant[PERS_HWEAPON_USE])return 0;
   v->client=t->client;v->before=t->client->ps;v->blood=t->client->damage_blood;
   v->health=t->health;v->flags=t->flags;v->knockback=g_knockback.value;
   return 1;
+}
+static int ActorPlayerContactBegin(C1ALCall*c,C1ActorBulletContact*v,int slot){
+ return c->mapEye&&ActorPlayerContactCapture(c->entity.epoch,v,slot);
 }
 static int ActorPlayerContactDamage(C1ActorBulletContact*v,const float dir[3],int damage){
    int stance;
@@ -265,6 +268,31 @@ static int ActorPlayerContactDamage(C1ActorBulletContact*v,const float dir[3],in
    if(v->after.remaining< -999)v->after.remaining=-999;
    v->damage=damage?damage:1;
    return 1;
+}
+
+/* The same paired SV result is consumed for a scripted WORLD ray.
+ * Only positive progress into a typed Actor can resolve an overlap. */
+static int ActorBulletLocation(const cod1LocationTraceRequest_t*query,const cod1LocationTraceResult_t*hit){
+  const trace_t *trace=&hit->trace;
+  if(hit->version!=COD1_LOCATION_TRACE_VERSION||hit->bytes!=sizeof(*hit))return 0;
+  if(trace->entityNum<0||trace->entityNum>=MAX_GENTITIES||!isfinite(trace->plane.dist)||
+     !isfinite(trace->fraction)||trace->fraction<0||trace->fraction>1||
+     trace->allsolid||(trace->contents&0x10))return 0;
+  /* SV aggregates startsolid across the visited shapes. A positive
+   * intersection can still name an exact Actor part even when the
+   * muzzle overlaps another box. Require actual progress and the
+   * physical Actor channel, then validate the part and team below. */
+  if(trace->startsolid){
+   double step=0;
+   if(!hit->part.kind||trace->fraction<=0||trace->fraction>=1||
+      (unsigned)trace->contents!=COD1_SPATIAL_ACTOR_CONTENTS||
+      !(query->mask&COD1_SPATIAL_ACTOR_CONTENTS))return 0;
+   for(unsigned i=0;i<3;i++)
+    step+=((double)trace->endpos[i]-query->start[i])*((double)query->end[i]-query->start[i]);
+   if(!isfinite(step)||step<=0)return 0;
+  }
+  for(unsigned i=0;i<3;i++)if(!isfinite(trace->endpos[i])||!isfinite(trace->plane.normal[i]))return 0;
+  return 1;
 }
 
 /* GAME 48BD0. Use the actual trace, even if the accuracy draw was a
@@ -280,26 +308,9 @@ static int ActorBulletTrace(C1ALCall*c,C1ActorBulletContact*v,cod1LocationTraceR
   int inside;
   *stage=2;
   if(trap_Cod1LocationTrace(&copy,&hit)!=COD1_SPATIAL_OK||
-     memcmp(&copy,query,sizeof(copy))||!ActorLookFence(c)||!ActorBulletContactCurrent(v)||
-     hit.version!=COD1_LOCATION_TRACE_VERSION||hit.bytes!=sizeof(hit))return 0;
+     memcmp(&copy,query,sizeof(copy))||!ActorLookFence(c)||!ActorBulletContactCurrent(v))return 0;
   *trace=hit.trace;
-  if(trace->entityNum<0||trace->entityNum>=MAX_GENTITIES||!isfinite(trace->plane.dist)||
-     !isfinite(trace->fraction)||trace->fraction<0||trace->fraction>1||
-     trace->allsolid||(trace->contents&0x10))return 0;
-  /* SV aggregates startsolid across the visited shapes. A positive
-   * intersection can still name an exact Actor part even when the
-   * muzzle overlaps another box. Require actual progress and the
-   * physical Actor channel, then validate the part and team below. */
-  if(trace->startsolid){
-   double step=0;
-   if(!hit.part.kind||trace->fraction<=0||trace->fraction>=1||
-      (unsigned)trace->contents!=COD1_SPATIAL_ACTOR_CONTENTS||
-      !(query->mask&COD1_SPATIAL_ACTOR_CONTENTS))return 0;
-   for(unsigned i=0;i<3;i++)
-    step+=((double)trace->endpos[i]-query->start[i])*((double)query->end[i]-query->start[i]);
-   if(!isfinite(step)||step<=0)return 0;
-  }
-  for(unsigned i=0;i<3;i++)if(!isfinite(trace->endpos[i])||!isfinite(trace->plane.normal[i]))return 0;
+  if(!ActorBulletLocation(query,&hit))return 0;
   if(hit.part.kind){
    cod1ActorLease_t other;
    *stage=9;
@@ -359,20 +370,25 @@ static int ActorBulletTrace(C1ALCall*c,C1ActorBulletContact*v,cod1LocationTraceR
 
 #include "g_cod1_actor_player_death.inc"
 
-static void ActorBulletContactCommit(const C1ActorBulletContact*v,const GscEntityRef*attacker,GscActorLookReply*out){
+static int ActorPlayerImpactApply(const C1ActorBulletContact*v){
  gclient_t*client=v->client;
  const c1ab14Player_t*r=&v->after;
- if(!v->damage)return;
+ if(!v->damage)return 0;
  memcpy(client->ps.velocity,r->velocity,sizeof(r->velocity));
  if(r->start){
   client->ps.pm_time=r->time;
   client->ps.pm_flags|=PMF_TIME_KNOCKBACK;
  }
- if(v->flags&FL_GODMODE)return;
+ if(v->flags&FL_GODMODE)return 0;
  client->damage_blood=r->feedback;
  memcpy(client->damage_from,r->direction,sizeof(r->direction));
  client->damage_fromWorld=qfalse;
  g_entities[v->player.entity.slot].health=client->ps.stats[STAT_HEALTH]=r->remaining;
+ return 1;
+}
+static void ActorBulletContactCommit(const C1ActorBulletContact*v,const GscEntityRef*attacker,GscActorLookReply*out){
+ const c1ab14Player_t*r=&v->after;
+ if(!ActorPlayerImpactApply(v))return;
  if(r->remaining<=0)ActorBulletPlayerDie(v,attacker);
  GscActorHit14Write(out,&v->player.entity,v->damage,r->remaining<=0);
 }
