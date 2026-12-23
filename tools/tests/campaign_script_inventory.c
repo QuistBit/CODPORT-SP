@@ -110,6 +110,7 @@ static int bundle(uint32_t count,const char*entry){
     SELECT(gsc_program_select_entity_operations(g));
     SELECT(gsc_program_select_entity_coordinates(g));
     SELECT(gsc_program_select_damage(g));
+    SELECT(gsc_program_select_magicbullet(g));
     SELECT(gsc_program_select_hints(g));
     SELECT(gsc_program_select_entity_links(g));
     SELECT(gsc_program_select_delete_transactions(g));

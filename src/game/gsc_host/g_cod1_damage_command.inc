@@ -1,4 +1,5 @@
 #include "../cod1_gsc/gsc_damage_command.h"
+#include "../g_cod1_world_shot.h"
 #include "g_cod1_actor_damage_owner.h"
 /* The selecting Session is the only host. Its executing statement
  * is fenced separately from the native Actor allocation in GAME. */
@@ -83,7 +84,35 @@ int G_Cod1GscMapDeferredEvent(const C1MCRequest*q,const C1MCPrepared*row,int act
             event.owner.slot,q->now,event.damage,take,awakened);
     return 1;
 }
+typedef struct {
+    GscSession *session;
+    const GscShotRequest *input;
+    GscShotRequest request;
+    cod1DamageSource_t world;
+    int frame;
+} C1ShotCommand;
+static int GscTestShotCurrent(void *opaque){
+    const C1ShotCommand *c=opaque;
+    return gscTestBusy&&gscTestSession==c->session&&gscTestId==c->request.session&&
+        level.time==c->request.now_ms&&level.framenum==c->frame&&
+        g_gametype.integer==GT_SINGLE_PLAYER&&c->world.kind==COD1_DAMAGE_SOURCE_WORLD&&
+        c->world.worldEpoch==c->request.epoch&&!memcmp(c->input,&c->request,sizeof(c->request))&&
+        G_Cod1DamageSourceCurrent(&c->world)&&G_Cod1DamageTableCurrent(c->request.epoch)&&
+        GscMapTriggerSelected()&&G_Cod1MapEntities()&&GscTestModuleReadCurrent()&&
+        gscTestSession==c->session&&gscTestId==c->request.session&&
+        level.time==c->request.now_ms&&level.framenum==c->frame&&GscMapTriggerSelected();
+}
+static int GscTestShotDispatch(void *user,const GscShotRequest *q,GscShotGate gate,uintptr_t token,
+                               char *error,size_t cap){
+    C1ShotCommand c={0};
+    const cod1WorldShot_t shot={q,gate,token,GscTestShotCurrent,&c,NULL};
+    if(!user||user!=gscTestSession||!q||!q->runtime||!q->session||!gate||!token)return 0;
+    c.session=gscTestSession;c.input=q;c.request=*q;c.frame=level.framenum;
+    return G_Cod1DamageSourceCapture(g_entities+ENTITYNUM_WORLD,&c.world)&&GscTestShotCurrent(&c)&&
+           G_Cod1WorldShotFire(&shot,error,cap)&&GscTestShotCurrent(&c);
+}
 static int GscTestSelectScriptDamage(GscSession *s){
     GscDamageHost host={s,GscTestDamageDispatch};
-    return gsc_session_select_damage(s,&host);
+    GscShotHost shot={s,GscTestShotDispatch};
+    return gsc_session_select_damage(s,&host)&&gsc_session_select_magicbullet(s,&shot);
 }

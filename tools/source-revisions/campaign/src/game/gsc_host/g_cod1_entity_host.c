@@ -1779,6 +1779,7 @@ static int EntityVisibilityPlaced(const GscEntityRef *ref){
 #include "g_cod1_actor_active_prone.inc"
 #include "g_cod1_actor_immediate_host.inc"
 #include "g_cod1_actor_bullet.inc"
+#include "g_cod1_world_shot.inc"
 #include "g_cod1_actor_friendly.inc"
 #include <float.h>
 static int C1BodyDistance(const float *player,const float *pos,float *out){

@@ -18,6 +18,7 @@ static int C1WSPost(const cod1WorldShot_t *s,int action,const GscEntityRef *owne
     if(owner)target=*owner;
     return s->gate(s->token,s->request,action,target,take,s->current,s->user)==1;
 }
+int G_Cod1WorldShotFire(const cod1WorldShot_t *,char *,size_t);
 int G_Cod1WorldShotTriggers(const cod1WorldShot_t *,const float *,const float *,int,int);
 int G_Cod1MapWorldTriggerOffer(const cod1WorldShot_t *,const GscEntityRef *);
 #endif

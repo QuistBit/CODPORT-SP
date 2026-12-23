@@ -1,0 +1,334 @@
+"""Exercise 32090 from linked GSC down to the actual WORLD ray and back.
+
+Use the campaign VM, Session command, GAME dispatch, weapon reader, endpoint
+and traversal. Supply controlled trace, trigger, target and publication services.
+The separate impact, player and melee_trigger tests exercise these endpoints.
+"""
+import argparse
+from pathlib import Path
+import subprocess
+import tempfile
+
+from run_campaign_script_chain_test import source as linked
+from run_campaign_vehicle_event_test import ROOT, CAMPAIGN, stage
+
+GAME = ROOT / "src/game"
+HOST = GAME / "gsc_host"
+LANE = CAMPAIGN / "src/game"
+DRIVER = r"""
+extern void setup_world(GscSession *);
+extern void expect_world(void);
+extern int fire_world(void*,const GscShotRequest*,GscShotGate,uintptr_t,char*,size_t);
+int main(void){
+ for(int stack=0;stack<2;stack++){
+    Trial t;shots=1;
+    start(&t,stack,0,
+       "main(){a=getent(\"actor\",\"targetname\");s=getent(\"source\",\"targetname\");"
+       "level thread shared\\listener::wound(a);level thread shared\\listener::end(a);"
+       "level thread shared\\listener::brush(s);wait 0.05;shared\\helper::fire();shared\\record::emit(4);}",
+       "wound(a){a waittill(\"damage\",n,w);if(isdefined(w))shared\\record::emit(n);}"
+       "end(a){a waittill(\"death\",w);if(isdefined(w))shared\\record::emit(5);}"
+       "brush(s){s waittill(\"damage\",n,w);if(isdefined(w))shared\\record::emit(n+1);}",
+       "fire(){magicbullet(\"bar\",(2,3,4),(5,7,4));}");
+    setup_actor(&t);session.magicbullet=(GscShotHost){&session,fire_world};
+    setup_world(&session);
+    bucket(&t,50);assert(!t.count);
+    session.busy=1;bucket(&t,100);session.busy=0;
+    expect_world();
+    expect(&t,0,4);expect(&t,1,5);expect(&t,2,125);expect(&t,3,126);finish(&t,4);
+    printf("PASS mode=%d linked magicbullet, trigger damage, Actor, death, penetration, impact, source event\n",stack);
+ }
+ return 0;
+}
+"""
+
+CHECK = r"""
+#include <assert.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <stdint.h>
+#include <math.h>
+#include <string.h>
+#define COD1_WEAPONDEF_IMPLEMENTATION
+#include "g_local.h"
+#include "gsc_fixture.h"
+#include "gsc_session.h"
+#include "bg_cod1_weapondef.h"
+#include "bg_cod1_inventory.h"
+#include "bg_cod1_bullet_priority14.h"
+#include "bg_cod1_turret_bullet.h"
+#include "bg_cod1_actor_bullet14.h"
+#include "g_cod1_damage_source.h"
+#include "g_cod1_world_shot.h"
+#include "gsc_host/g_cod1_script_damage_plan.h"
+#include "gsc_host/g_cod1_vehicle_bullet.h"
+
+level_locals_t level;
+gentity_t g_entities[MAX_GENTITIES];
+static uint64_t cod1EntityEpoch=44,cod1ActorWeaponFieldsEpoch=44,cod1TurretShotBusyEpoch;
+static int cod1ActorWeaponFieldsBusy;
+@TABLE@
+static cod1ActorWeaponFieldHost_t cod1ActorWeaponFields;
+static struct {uint32_t crt;}cod1TurretShotRandom;
+static GscSession *gscTestSession;
+static int gscTestBusy=1;
+static uint64_t gscTestId=17;
+#define g_gametype testGametype
+static vmCvar_t testGametype={.integer=GT_SINGLE_PLAYER};
+static GscEntityRef actor={44,541,7},brush={44,71,3},vehicle={44,143,1},player={44,0,5};
+static int fault,scenario,passes,triggered,targets,events,links,shotNotes,cancelled;
+static int progress[96],used;
+static void record(int step){assert(used<96);progress[used++]=step;}
+enum { TRACE=1,BRUSH,ACTOR,IMPACT,SHOT,PLAYER,VEHICLE };
+static int GscMapTriggerSelected(void){return cod1EntityEpoch==44;}
+static int G_Cod1DamageTableCurrent(uint64_t e){return e==44;}
+static int G_Cod1MapEntities(void){return 1;}
+static int GscTestModuleReadCurrent(void){return fault!=13;}
+static int DamageSourceWorldCurrent(uint64_t e){return e==44&&fault!=12;}
+int G_Cod1DamageSourceCapture(const struct gentity_s*e,cod1DamageSource_t*out){
+ if(e!=g_entities+ENTITYNUM_WORLD)return 0;
+ *out=(cod1DamageSource_t){COD1_DAMAGE_SOURCE_WORLD,44};return 1;
+}
+int G_Cod1DamageSourceCurrent(const cod1DamageSource_t*s){
+ return s->kind==COD1_DAMAGE_SOURCE_WORLD&&DamageSourceWorldCurrent(s->worldEpoch);
+}
+static int G_Cod1EntitySameAllocation(const GscEntityRef*ref){
+ return ref->epoch==44&&ref->generation&&ref->slot<ENTITYNUM_WORLD&&
+    !(ref->slot==541&&triggered&&fault==5)&&!(ref->slot==801&&events&&fault==8);
+}
+static int G_Cod1EntityCapture(const gentity_t*t,GscEntityRef*r){
+ *r=t==g_entities?player:t==g_entities+143?vehicle:actor;
+ if(scenario==5)r->slot=(unsigned)(t-g_entities);
+ return (g_entities+r->slot)==t;
+}
+@EQUAL@
+@LOCATION@
+static int weaponCurrent(uint64_t n){return n==CW_RegistryRevision()&&fault!=1;}
+static void weapon(const char*name,const char*type,int damage,int rifle){
+ char text[512];
+ int n=snprintf(text,sizeof(text),"WEAPONFILE\\weaponType\\%s\\damage\\%d\\rifleBullet\\%d",type,damage,rifle);
+ int i=cwCount++;
+ assert(n>0&&CW_Parse(cwDefs+i,name,text,n)>=0);
+ cwFamilyRoot[i]=i;
+ cod1ActorRegisteredWeaponRow_t *row=cod1ActorWeaponFields.table.rows+i+1;
+ row->definitionPresent=row->namePresent=1;strcpy(row->name,name);row->resourceReceipt=cwDefs[i].hash;
+ cod1ActorWeaponFields.table.rowCount=cwCount+1;
+}
+static gentity_t *TurretShotAllocate(const float p[3],GscEntityRef*r){
+ if(fault==6)return NULL;
+ *r=(GscEntityRef){44,801+events,1};++events;
+ gentity_t*t=g_entities+r->slot;
+ memset(t,0,sizeof(*t));memcpy(t->r.currentOrigin,p,12);
+ t->r.svFlags=SVF_NOCLIENT;
+ if(fault==7)cod1TurretShotRandom.crt++;
+ return t;
+}
+static void TurretShotDrop(const GscEntityRef*r){if(r->epoch&&G_Cod1EntitySameAllocation(r))++cancelled;}
+static void wall(entityState_t *s,const trace_t*t,const vec3_t p,const vec3_t from,
+                  const vec3_t to,int wp,int rifle){
+ assert(t->fraction<1&&t->endpos[0]==p[0]&&to[0]!=from[0]);
+ s->weapon=wp;s->time2=rifle;
+}
+#define CI_WriteEvent wall
+void trap_LinkEntity(gentity_t*t){
+ assert(t->s.otherEntityNum==ENTITYNUM_WORLD&&!(t->r.svFlags&SVF_NOCLIENT));
+ ++links;
+ if(t->s.eType==ET_EVENTS+EV_BULLET_HIT_WALL)record(IMPACT);
+ else{
+  assert(t->s.eType==ET_EVENTS+EV_FIRE_WEAPON&&t->s.clientNum==ENTITYNUM_WORLD);
+  assert(t->r.currentOrigin[0]==2&&t->r.currentOrigin[1]==3&&t->r.currentOrigin[2]==4);
+  assert(t->s.eventParm==1||t->s.eventParm==2||t->s.eventParm==5);
+  if(t->s.eventParm==5)assert(t->s.weapon==WP_NONE);
+  record(SHOT);
+ }
+ if(fault==9)level.time++;
+}
+int trap_Cod1LocationTrace(const cod1LocationTraceRequest_t*q,cod1LocationTraceResult_t*out){
+ assert(q->version==COD1_LOCATION_TRACE_VERSION&&q->bytes==sizeof(*q));
+ assert(q->mask==0x0280e031&&q->suppressedEntity==ENTITYNUM_NONE);
+ if(!passes)assert(q->owner==ENTITYNUM_NONE&&q->start[0]==2);
+ else assert(q->owner==(scenario==5?540+passes:scenario==3||scenario==4?0:541));
+ if(scenario==6)assert(q->end[0]==2&&q->end[1]==3&&q->end[2]==4);
+ else assert(fabsf(q->end[0]-4917.2f)<0.001f&&fabsf(q->end[1]-6556.6f)<0.001f&&q->end[2]==4);
+ if(passes)assert(q->start[0]==2+passes*3);
+ if(scenario==0)assert(q->priorities[1]==9);
+ if(scenario==7)assert(q->priorities[1]==3);
+ record(TRACE);++passes;
+ out->version=COD1_LOCATION_TRACE_VERSION;out->bytes=sizeof(*out);
+ trace_t*t=&out->trace;
+ t->fraction=.1f;t->entityNum=ENTITYNUM_WORLD;
+ t->endpos[0]=2+passes*3;t->endpos[1]=3+passes*4;t->endpos[2]=4;
+ if(scenario==1||scenario==6){t->fraction=1;t->entityNum=ENTITYNUM_NONE;memcpy(t->endpos,q->end,12);}
+ else if(scenario==2)t->entityNum=143;
+ else if((scenario==3||scenario==4)&&passes==1)t->entityNum=0;
+ else if(scenario==5||passes==1){
+  t->entityNum=scenario==5?540+passes:541;
+  out->part.kind=COD1_LOCATION_BOX;out->part.actor.slot=t->entityNum;
+ }
+ if(fault==3)out->version++;
+ if(fault==4)((cod1LocationTraceRequest_t*)q)->owner=55;
+ if(fault==10)t->fraction=1.5f;
+ if(fault==11)t->allsolid=qtrue;
+ return fault==2?COD1_SPATIAL_INVALID:COD1_SPATIAL_OK;
+}
+int G_Cod1WorldShotTriggers(const cod1WorldShot_t*w,const float*start,const float*end,int amount,int rifle){
+ assert(passes==triggered+1&&start[0]==2+triggered*3);
+ if(scenario==0)assert(amount==(passes==1?125:62)&&rifle);
+ if(scenario==5)assert(amount==(16384>>(passes-1)));
+ if(scenario==7)assert(amount==85&&!rifle);
+ ++triggered;record(BRUSH);
+ if(fault==14)return 0;
+ if(scenario==0&&passes==1){
+  uint32_t draw;
+  if(!C1WSPost(w,SH_DAMAGE,&brush,amount)||!w->draw(w->user,&draw))return 0;
+  assert(draw<=32767);
+ }
+ return 1;
+}
+static int ActorDirectHit(const GscEntityRef*playerRef,const cod1WorldShot_t*s,const cod1LocationTraceResult_t*hit,
+                          const float *dir,int damage){
+ assert(!playerRef&&hit->part.actor.slot==hit->trace.entityNum&&dir[0]>.59f&&dir[1]>.79f);
+ assert(used>0&&progress[used-1]==BRUSH);
+ ++targets;record(ACTOR);
+ if(fault==15)return 0;
+ return C1WSPost(s,SH_DAMAGE,&actor,damage)&&C1WSPost(s,SH_DEATH,&actor,0);
+}
+typedef struct {struct {float origin[3];}before;int amount;} C1ActorBulletContact;
+static int ActorPlayerContactCapture(uint64_t e,C1ActorBulletContact*v,int slot){
+ assert(!slot&&e==44);
+ if(scenario==4)v->before.origin[0]=100;
+ return 1;
+}
+static int ActorBulletContactCurrent(const C1ActorBulletContact*v){return 1;}
+static int ActorPlayerContactDamage(C1ActorBulletContact*v,const float dir[3],int amount){
+ v->amount=amount;return 1;
+}
+static int ActorWorldPlayerCommit(const cod1WorldShot_t*w,C1ActorBulletContact*v){
+ ++targets;record(PLAYER);return C1WSPost(w,SH_DAMAGE,&player,v->amount);
+}
+int G_Cod1VehicleBulletRead(const GscEntityRef*r,int amount,cod1VehicleBullet_t*v){
+ assert(r->slot==143);
+ memset(v,0,sizeof(*v));v->owner=*r;v->before=g_entities[143].health;
+ v->after=v->before-amount;v->damage=amount;v->serial=8;v->topology=7;
+ if(v->before==100){record(VEHICLE);++targets;}
+ return 1;
+}
+int G_Cod1VehicleBulletCurrent(const cod1VehicleBullet_t*v){
+ return v->before==g_entities[143].health&&v->serial==8&&v->topology==7;
+}
+#include "gsc_host/g_cod1_world_shot.inc"
+@DISPATCH@
+static uint32_t seedAfter(int draws){
+ uint32_t s=13;
+ while(draws--)s=s*214013u+2531011u;
+ return s;
+}
+static void reset(int mode,int bad){
+ scenario=mode;fault=bad;
+ passes=triggered=targets=events=links=shotNotes=cancelled=used=0;
+ level.time=1000;level.framenum=20;level.num_entities=900;g_entities[143].health=100;
+ cod1TurretShotRandom.crt=13;
+}
+static int note(uintptr_t token,const GscShotRequest*q,int action,GscEntityRef ref,
+                int32_t take,GscDamageFence current,void*user){
+ assert(token==8&&q->epoch==44&&current&&user);
+ if(!current(user))return 0;
+ if(action==SH_DISCHARGE)assert(progress[used-1]==SHOT);
+ if(action!=SH_CHECK)++shotNotes;
+ return 1;
+}
+static int run(const char*name,int vectors,int zero,char*err){
+ GscShotRequest q={0};
+ q.epoch=44;q.session=17;q.runtime=8;q.now_ms=1000;q.valid_vectors=vectors;
+ strcpy(q.weapon,name);
+ q.start[0]=2;q.start[1]=3;q.start[2]=4;
+ q.destination[0]=zero?2:5;q.destination[1]=zero?3:7;q.destination[2]=4;
+ *err=0;
+ return GscTestShotDispatch(gscTestSession,&q,note,8,err,192);
+}
+void setup_world(GscSession*s){
+ char err[192];
+ gscTestSession=s;CW_ResetRegistry();
+ weapon("BAR","bullet",125,1);weapon("MP40","bullet",85,0);
+ weapon("rock","projectile",45,0);weapon("frag","grenade",175,0);
+ weapon("range_only","bullet",16384,1);
+ cod1ActorWeaponFields.current=weaponCurrent;
+ cod1ActorWeaponFields.receipt=CW_RegistryRevision();
+ reset(0,0);
+ assert(!run("absent",0,0,err)&&strstr(err,"registered weapon"));
+ assert(!run("frag",0,0,err)&&strstr(err,"vectors"));
+ assert(!run("frag",1,0,err)&&strstr(err,"grenade"));
+ assert(run("rock",1,0,err)&&!used&&shotNotes==1&&cod1TurretShotRandom.crt==13);
+ for(int m=1;m<=7;m++){
+  reset(m,0);
+  assert(run(m==5?"range_only":m==7?"mp40":"bar",1,m==6,err));
+  assert(progress[used-1]==SHOT&&events==links&&passes==triggered&&cod1TurretShotRandom.crt==seedAfter(2));
+  switch(m){
+   case 1:case 6:assert(passes==1&&!targets&&events==1);break;
+   case 2:assert(g_entities[143].health==-25&&targets==1&&passes==1&&events==2);break;
+   case 3:case 4:assert(passes==2&&targets==(m==3)&&events==2);break;
+   case 5:assert(passes==13&&targets==13&&events==1);break;
+   case 7:assert(passes==1&&targets==1&&events==1);break;
+  }
+ }
+ for(int n=1;n<=15;n++){
+  reset(0,n);
+  assert(!run("bar",1,0,err));
+  if(n==1||n==12||n==13)assert(!used&&cod1TurretShotRandom.crt==13);
+  else if(n==2||n==3||n==4||n==10||n==11||n==14)assert(cod1TurretShotRandom.crt==seedAfter(2));
+  else assert(cod1TurretShotRandom.crt==seedAfter(3)+(n==7));
+  if(n==7)assert(cancelled==1);
+  if(n==8)assert(!cancelled&&!links);
+ }
+ puts("PASS paired ray requests, two CRT draws on misses, trigger draw, player width, vehicle, 13 segments, 18 refusals");
+ reset(0,0);
+}
+int fire_world(void*user,const GscShotRequest*q,GscShotGate gate,uintptr_t token,char*err,size_t cap){
+ return GscTestShotDispatch(user,q,gate,token,err,cap);
+}
+void expect_world(void){
+ const int want[]={TRACE,BRUSH,ACTOR,TRACE,BRUSH,IMPACT,SHOT};
+ assert(used==7&&!memcmp(want,progress,sizeof(want))&&passes==2&&targets==1&&events==2&&links==2);
+ assert(cod1TurretShotRandom.crt==seedAfter(3)&&g_entities[802].s.eventParm==1);
+}
+"""
+
+
+def engine():
+    code = CHECK
+    header = (LANE / "g_cod1_actor.h").read_text(encoding="utf-8")
+    a = header.index("#define COD1_ACTOR_REGISTERED_WEAPONS_MAX")
+    b = header.index("} cod1ActorWeaponFieldHost_t;", a)
+    code = code.replace("@TABLE@", header[a:b+len("} cod1ActorWeaponFieldHost_t;")])
+    for key, path, sig in [
+        ("@EQUAL@", HOST / "g_cod1_actor_weapon_fields.inc", "static int ActorWeaponTextEqual("),
+        ("@LOCATION@", LANE / "gsc_host/g_cod1_actor_shoot.inc", "static int ActorBulletLocation("),
+    ]:
+        text = path.read_text(encoding="utf-8")
+        a = text.index(sig)
+        code = code.replace(key, text[a:text.index("\n}", a) + 2])
+    text = (HOST / "g_cod1_damage_command.inc").read_text(encoding="utf-8")
+    a = text.rindex("typedef struct {", 0, text.index("} C1ShotCommand;"))
+    return code.replace("@DISPATCH@", text[a:text.index("static int GscTestSelectScriptDamage(", a)])
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--asan", action="store_true")
+    flags = ["/Od", "/Zi", "/fsanitize=address"] if parser.parse_args().asan else ["/O2"]
+    with tempfile.TemporaryDirectory() as work:
+        path = Path(work)
+        stage(path)
+        (path / "driver.c").write_text(linked().split("int main(void){")[0]+DRIVER, encoding="utf-8")
+        (path / "world.c").write_text(engine(), encoding="utf-8")
+        subprocess.run(["cl", "/nologo", "/W3", "/MT", "/std:c11", "/Gy", "/Gw", *flags,
+                        "/D_CRT_SECURE_NO_WARNINGS", "/Isrc/game", "/Isrc/game/cod1_gsc",
+                        "/I", HOST, "/I", LANE, "/I", GAME, "/I", GAME.parent / "qcommon",
+                        "driver.c", "world.c", "src/game/cod1_gsc/gsc_fixture.c",
+                        "src/game/cod1_gsc/gsc_session.c", "src/game/cod1_gsc/gsc_native_imports.c",
+                        "/link", "/opt:ref", "/incremental:no", "/stack:8388608"], cwd=path, check=True)
+        subprocess.run([path / "driver.exe"], cwd=path, check=True)
+
+
+if __name__ == "__main__":
+    main()
