@@ -12,7 +12,6 @@ typedef struct {
  int present,committed,broken,freeing,dobj,modelIndex,deleteAttempted;uint64_t serial,program,treeRevision;
  cod1PlaySpace_t treeSpace;
  uint64_t treeCursor;uint32_t treePending;
- int wheelIndex[6];
  unsigned mode;cod1VehiclePathLease_t pathLease;int firstThink,nextThink;float currentSpeed;
  float childOrigin[2][3],childAngles[2][3];int childLinked[2];
  float bodyAngles[3];
@@ -309,6 +308,39 @@ typedef struct {GscVehicleSpawnRequest request;const GscVehicleSpawnRequest*borr
 static int GscVehicleCurrent(GscVehicleLease*l){return !gscVehicleCancelled&&gscVehicleBusy&&level.time==l->time&&l->epoch==G_Cod1EntityMapEpoch()&&l->epoch==gscVehicleBankEpoch&&
  !memcmp(l->borrowed,&l->request,sizeof(l->request))&&!level.restarted&&!level.spawning&&l->current(l->context)==1&&
  !gscVehicleCancelled&&!memcmp(l->borrowed,&l->request,sizeof(l->request))&&level.time==l->time&&l->epoch==G_Cod1EntityMapEpoch()&&(!l->row||(l->row->present&&l->row->serial==l->serial&&GscVehicleRef(&l->row->owner,&l->owner)&&G_Cod1EntitySameAllocation(&l->owner)));}
+static const char *const gscVehicleTagName[C1VT14_COUNT]={
+ "tag_player","tag_detach","tag_popout","tag_body","tag_turret","tag_barrel",
+ "tag_flash","tag_flash_11","tag_flash_2","tag_flash_22",
+ "tag_wheel_front_left","tag_wheel_front_right","tag_wheel_back_left",
+ "tag_wheel_back_right","tag_wheel_middle_left","tag_wheel_middle_right"
+};
+/* Bind roles once to the just-built DObj. The topology and allocation are
+ * immutable for this vehicle. A missing optional role is -1, not bone 0. */
+static int GscVehicleBindTags(GscVehicleLease*l){
+ GscVehicleRow*r=l->row,before=*r;
+ int32_t tags[C1VT14_COUNT];
+ unsigned i,index=(unsigned)r->record.definition;
+ if(index>=gscVehicleBank.count||index>=C1V14_DEFINITIONS)return 0;
+ for(i=0;i<C1VT14_COUNT;i++){
+  cod1DObjQuery_t q={0},expected;
+  cod1DObjQueryResult_t result={0};
+  int status;
+  q.version=COD1_DOBJ_QUERY_VERSION;q.bytes=sizeof(q);
+  q.key=GscVehicleKey(&before);q.topologySerial=before.topology.topologySerial;
+  q.phase=COD1_DOBJ_QUERY_BONE;strcpy(q.tag,gscVehicleTagName[i]);expected=q;
+  status=trap_Cod1DObjQuery(&q,&result);
+  if(!GscVehicleCurrent(l)||memcmp(r,&before,sizeof(before))||!GscVehiclePrepared(r)||
+     memcmp(&q,&expected,sizeof(q))||status!=COD1_DOBJ_OK||
+     result.version!=q.version||result.bytes!=sizeof(result)||
+     result.topologySerial!=q.topologySerial||result.modelCount!=1||
+     result.boneCount!=before.topology.boneCount||!memchr(result.model,0,sizeof(result.model))||
+     strcmp(result.model,before.model))return 0;
+  tags[i]=result.boneIndex;
+ }
+ if(!C1V14_TagsValid(gscVehicleBank.definitions[index].type,before.topology.boneCount,tags))return 0;
+ memcpy(r->record.tags,tags,sizeof(tags));
+ return 1;
+}
 static int GscVehicleCreateEntity(GscEntityRef*out){gentity_t*e;
  if(level.num_entities<MAX_CLIENTS||level.num_entities>ENTITYNUM_MAX_NORMAL||(level.num_entities==ENTITYNUM_MAX_NORMAL&&!G_EntitiesFree()))return 0;
  e=G_Spawn();return G_Cod1EntityCapture(e,out);
@@ -322,8 +354,8 @@ static int GscVehicleConstruct(const GscEntityRef*placed,const GscVehicleSpawnRe
  if(gscSoundEpoch!=gscVehicleBankEpoch)return 0;
  index=C1VR14_Definition(&gscVehicleBank,gscSoundIndices,input->definition);
  if(index<0)return 0;d=gscVehicleBank.definitions+index;
- if(d->turretWeapon[0] || !(d->type==0 ||
-     (d->type==2 && C1V14_Equal(d->name,"C47") && !strcmp(input->model,"xmodel/c47"))))return 0;
+ if(d->turretWeapon[0] || (d->type!=0 &&
+    ((d->type!=2&&d->type!=3)||d->steerWheels||d->textureScroll)))return 0;
  for(i=0;i<3;i++)if(!isfinite(input->origin[i])||!isfinite(input->angles[i]))return 0;
  for(i=0;i<32;i++)if(!gscVehicles[i].present){r=gscVehicles+i;break;}if(!r)return 0;
  memset(&lease,0,sizeof(lease));lease.request=*input;lease.borrowed=input;lease.epoch=G_Cod1EntityMapEpoch();lease.time=level.time;lease.current=current;lease.context=context;
@@ -381,7 +413,8 @@ static int GscVehicleConstruct(const GscEntityRef*placed,const GscVehicleSpawnRe
   child=g_entities+r->children[i].slot;child->classname=G_NewString("sound_blend");child->s.eType=ET_GENERAL;child->r.svFlags|=SVF_NOCLIENT;
   child->r.contents=0;children[i]=(int)r->children[i].slot;
  }
- if(!C1V14_RecordInit(mainRef.slot,(unsigned)index,lease.request.origin,lease.request.angles,children,&r->record)||!GscVehicleCurrent(&lease)||!GscVehiclePrepared(r))goto done;
+ if(!C1V14_RecordInit(mainRef.slot,(unsigned)index,lease.request.origin,lease.request.angles,children,&r->record)||!GscVehicleCurrent(&lease)||
+    !GscVehiclePrepared(r)||!GscVehicleBindTags(&lease))goto done;
  ok=1;
 done:
  gscVehicleBusy=0;if(!ok)GscTestError(error,cap,"vehicle constructor resource/allocation/world boundary refused");return ok;

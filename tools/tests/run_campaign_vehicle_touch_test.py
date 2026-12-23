@@ -246,7 +246,7 @@ def main():
     host = (GAME / "gsc_host/g_cod1_gsc_test.c").read_text(encoding="utf-8")
     a = host.index("extern int G_Cod1MapActorTriggerClaim(")
     b = host.index("\n}", a) + 2
-    code = CHECK.replace("@BRIDGE@", frame[frame.index("/* 11E10"):frame.index("static int GscVehicleRootZero")] +
+    code = CHECK.replace("@BRIDGE@", frame[frame.index("/* 11E10"):frame.index('#include "../../qcommon/cod1_native_start_origin.h"')] +
                          host[a:b] +
                          "\n#define G_Cod1MapEntities() 1\nstatic void run_due(gentity_t *ent){\n" + tick + "}\n")
     with tempfile.TemporaryDirectory() as work:

@@ -153,12 +153,39 @@ static int GscVehicleTouches(GscVehicleMethodLease*l){
  }
  return 1;
 }
-static int GscVehicleRootZero(GscVehicleMethodLease*l){
- cod1DObjQuery_t q,expected;cod1DObjQueryResult_t result;int status;
+#include "../../qcommon/cod1_native_start_origin.h"
+static int GscVehicleTagPoint(GscVehicleMethodLease*l,unsigned tag,float point[3]){
+ const GscVehicleRow*r=&l->expected;
+ cod1ScriptTagResult_t result={0};
+ return tag<C1VT14_COUNT&&GscVehicleMethodCurrent(l)&&r->record.tags[tag]>=0&&
+        GscVehicleDObjTag(r,gscVehicleTagName[tag],r->record.tags[tag],&result)==1&&
+        GscVehicleMethodCurrent(l)&&
+        C1NSO_Transform(r->record.origin,r->record.angles,result.matrix[3],point);
+}
+/* 3F590..3F66D takes the world heights of the six optional wheel tags,
+ * then the current distance between the first flash and barrel. A mesh
+ * does not need a named first root. The following ground step owns wheel
+ * contact heights on a four- or six-wheel chassis. */
+static int GscVehicleFirstPose(GscVehicleMethodLease*l,C1V14Record*next){
+ float flash[3],barrel[3],point[3];
+ unsigned i;
  if(!GscVehicleWheelTags(l))return 0;
- memset(&q,0,sizeof(q));memset(&result,0,sizeof(result));q.version=COD1_DOBJ_QUERY_VERSION;q.bytes=sizeof(q);q.key=GscVehicleKey(l->row);q.topologySerial=l->expected.topology.topologySerial;q.phase=COD1_DOBJ_QUERY_BONE;strcpy(q.tag,"tag_origin");expected=q;
- status=trap_Cod1DObjQuery(&q,&result);
- return GscVehicleMethodCurrent(l)&&!memcmp(&q,&expected,sizeof(q))&&status==COD1_DOBJ_OK&&result.version==COD1_DOBJ_QUERY_VERSION&&result.bytes==sizeof(result)&&result.topologySerial==q.topologySerial&&result.modelCount==1&&result.boneCount==l->expected.topology.boneCount&&memchr(result.model,0,sizeof(result.model))&&!strcmp(result.model,l->expected.model)&&result.boneIndex==0;
+ for(i=0;i<6;i++)if(next->tags[C1VT14_WHEEL+i]>=0){
+  if(!GscVehicleTagPoint(l,C1VT14_WHEEL+i,point))return 0;
+  next->wheelB[i]=point[2];
+ }
+ if(next->tags[C1VT14_FLASH]>=0){
+  if(!GscVehicleTagPoint(l,C1VT14_FLASH,flash))return 0;
+  if(next->tags[C1VT14_BARREL]>=0){
+   float x,y,z;
+   if(!GscVehicleTagPoint(l,C1VT14_BARREL,barrel))return 0;
+   x=(float)((double)flash[0]-barrel[0]);y=(float)((double)flash[1]-barrel[1]);
+   z=(float)((double)flash[2]-barrel[2]);
+   next->values160[4]=(float)sqrt((double)z*z+(double)y*y+(double)x*x);
+   if(!isfinite(next->values160[4]))return 0;
+  }
+ }
+ return 1;
 }
 /* CGAME 15B27..15C24 reads the two local angles on tag_body.
  * Do not turn the collision hull, the path or its mounted children. */
@@ -179,8 +206,9 @@ static int GscVehicleFrameOne(GscVehicleRow*r,int now,int(*current)(void*),void*
  memset(&l,0,sizeof(l));memset(&request,0,sizeof(request));request.owner=r->owner;request.program=r->program;
  l.input=&request;l.q=request;l.row=r;l.expected=*r;l.time=now;l.epoch=r->owner.epoch;l.current=current;l.context=context;l.graph=r->pathLease;l.health=GscVehicleHealth(r);
  gscVehicleBusy=1;gscVehicleCancelled=0;
- if(!GscVehicleMethodCurrent(&l)||(r->firstThink&&!GscVehicleRootZero(&l)))goto done;
+ if(!GscVehicleMethodCurrent(&l))goto done;
  if(!C1VF14_Frame(gscVehicleGraph,l.graph.count,gscVehicleBank.definitions+r->record.definition,&r->record,r->mode,r->firstThink,r->currentSpeed,&next,&result))goto done;
+ if(r->firstThink&&!GscVehicleFirstPose(&l,&next))goto done;
  if(!GscVehicleGround(&l,&next,r->firstThink)||!GscVehicleMethodPublish(&l,&next)||!GscVehicleTouches(&l))goto done;
  if(!GscVehicleJoltFrame(&l))goto done;
  if(!r->firstThink)for(i=0;i<2;i++)if(r->children[i].epoch){

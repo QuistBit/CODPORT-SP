@@ -88,7 +88,7 @@ static int GscVehicleMethodPublish(GscVehicleMethodLease*l,const C1V14Record*v){
 @COMMAND@
 @READ@
 static int touchClock;
-static int GscVehicleRootZero(GscVehicleMethodLease*l){return GscVehicleMethodCurrent(l);}
+static int GscVehicleFirstPose(GscVehicleMethodLease*l,C1V14Record*next){return GscVehicleMethodCurrent(l);}
 static int GscVehicleTouches(GscVehicleMethodLease*l){
  assert(l->row->record.jolt.phase==touchClock);return GscVehicleMethodCurrent(l);
 }
@@ -206,6 +206,7 @@ static void verify(int stack,int bad){
   if(bad==36)e->r.contents=0x2080;
   if(bad==37)e->r.ownerNum=ENTITYNUM_NONE;
  }
+ gscVehicleBank.definitions[0].type=bad==13?2:bad==14?3:0;
  gscVehicleBank.definitions[0].engineSoundSpeed=200;
  gscVehicleBank.definitions[0].maxBodyPitch=12;
  gscVehicleBank.definitions[0].maxBodyRoll=8;

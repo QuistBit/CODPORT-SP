@@ -18,35 +18,11 @@ static int GscVehicleMethodBase(const GscVehicleMethodLease*l){
 }
 static int GscVehicleMethodCurrent(GscVehicleMethodLease*l){return GscVehicleMethodBase(l)&&l->current(l->context)==1&&GscVehicleMethodBase(l);}
 #include "../bg_cod1_vehicle_ground14.h"
-static const char *const gscWheelName[]={
- "tag_wheel_front_left","tag_wheel_front_right","tag_wheel_back_left",
- "tag_wheel_back_right","tag_wheel_middle_left","tag_wheel_middle_right"
-};
-/* The definition determines how many wheels carry the chassis. Extra
- * model tags on a tracked chassis do not add contacts to a four-wheel car. */
 static int GscVehicleWheelTags(GscVehicleMethodLease*l){
-    int indices[6],wheels=C1V14_Wheels(gscVehicleBank.definitions[l->expected.record.definition].type);
-    for (int i=0;i<6;i++) {
-        cod1DObjQuery_t q={0},expected;
-        cod1DObjQueryResult_t result={0};
-        int status;
-        if (!GscVehicleMethodCurrent(l)) return 0;
-        q.version=COD1_DOBJ_QUERY_VERSION;q.bytes=sizeof(q);
-        q.key=GscVehicleKey(l->row);q.topologySerial=l->expected.topology.topologySerial;
-        q.phase=COD1_DOBJ_QUERY_BONE;strcpy(q.tag,gscWheelName[i]);expected=q;
-        status=trap_Cod1DObjQuery(&q,&result);
-        if (!GscVehicleMethodCurrent(l) || memcmp(&q,&expected,sizeof(q)) ||
-            status!=COD1_DOBJ_OK || result.version!=q.version || result.bytes!=sizeof(result) ||
-            result.topologySerial!=q.topologySerial || result.modelCount!=1 ||
-            result.boneCount!=l->expected.topology.boneCount || !memchr(result.model,0,sizeof(result.model)) ||
-            strcmp(result.model,l->expected.model) || result.boneIndex< -1 ||
-            result.boneIndex>=(int)result.boneCount || (i<wheels && result.boneIndex<0) ||
-            (!wheels && result.boneIndex!=-1)) return 0;
-        indices[i]=result.boneIndex;
-    }
-    memcpy(l->row->wheelIndex,indices,sizeof(indices));
-    l->expected=*l->row;
-    return 1;
+ const GscVehicleRow*r=&l->expected;
+ unsigned index=(unsigned)r->record.definition;
+ return GscVehicleMethodCurrent(l)&&index<gscVehicleBank.count&&index<C1V14_DEFINITIONS&&
+        C1V14_TagsValid(gscVehicleBank.definitions[index].type,r->topology.boneCount,r->record.tags);
 }
 /* Every read comes from the current allocation, including after an
  * ordinary vehicle deletion followed by reuse of the previous slot. */
@@ -120,8 +96,9 @@ int G_Cod1VehicleScriptTag(const GscEntityRef *ref,const GscTreeModel *model,
 static int GscVehicleWheelOffset(GscVehicleMethodLease*l,unsigned wheel,float out[3]){
     cod1ScriptTagResult_t result={0};
     const GscVehicleRow *r=&l->expected;
-    if (!GscVehicleMethodCurrent(l) || r->wheelIndex[wheel]<0 ||
-        GscVehicleDObjTag(r,gscWheelName[wheel],r->wheelIndex[wheel],&result)!=1 ||
+    unsigned tag=C1VT14_WHEEL+wheel;
+    if (wheel>=6 || !GscVehicleMethodCurrent(l) || r->record.tags[tag]<0 ||
+        GscVehicleDObjTag(r,gscVehicleTagName[tag],r->record.tags[tag],&result)!=1 ||
         !GscVehicleMethodCurrent(l)) return 0;
     VectorCopy(result.matrix[3],out);
     return isfinite(out[0]) && isfinite(out[1]) && isfinite(out[2]);
@@ -130,7 +107,7 @@ static int GscVehicleGround(GscVehicleMethodLease*l,C1V14Record *v,int initial){
     const C1V14Definition *d=gscVehicleBank.definitions+v->definition;
     vec3_t axis[3],points[4],angles;
     float height;
-    if (d->type==2) return 1;
+    if (d->type==2 || d->type==3) return 1;
     if (d->type!=0) return 0;
     AnglesToAxis(v->angles,axis);
     for (unsigned i=0;i<4;i++) {

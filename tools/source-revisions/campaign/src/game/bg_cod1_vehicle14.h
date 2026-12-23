@@ -25,6 +25,10 @@ typedef struct {
  float speed,lookahead,origin[3],direction[3],angles[3],distance;int16_t next,previous;
 } C1V14PathNode;
 typedef struct {float pitch,roll,gain,phase,speed,decel;} C1V14Jolt;
+/* 3EBDD..3ECE6 stores the DObj indices in this physical order. */
+enum {C1VT14_PLAYER,C1VT14_DETACH,C1VT14_POPOUT,C1VT14_BODY,
+      C1VT14_TURRET,C1VT14_BARREL,C1VT14_FLASH,C1VT14_FLASH_11,C1VT14_FLASH_2,C1VT14_FLASH_22,
+      C1VT14_WHEEL,C1VT14_COUNT=C1VT14_WHEEL+6};
 typedef struct {
  int16_t nodeIndex;uint16_t flags;float pathFraction,speed,lookahead;
  float pathState;float pathOrigin[3],pathAngles[3],pathLookOrigin[3];
@@ -33,7 +37,7 @@ typedef struct {
  int32_t entity;int16_t definition,waitNode;float waitSpeed;
  float values160[6];int32_t speedMode;float targetSpeed,speedAccel,stepFraction;int32_t targetActive,targetEntity;
  float values190[6];C1V14Jolt jolt;int32_t enabled,soundEntities[2];
- float soundBlend[2];uint32_t values1d4[17];
+ float soundBlend[2];int32_t tags[C1VT14_COUNT];uint32_t reserved214;
 } C1V14Record;
 typedef char C1V14DefinitionSize[(sizeof(C1V14Definition)==0x264)?1:-1];
 typedef char C1V14PathNodeSize[(sizeof(C1V14PathNode)==64)?1:-1];
@@ -44,7 +48,18 @@ _Static_assert(offsetof(C1V14Record,wheelSurface)==0x13c,"vehicle wheel material
 _Static_assert(offsetof(C1V14Record,targetActive)==0x188,"controller target field");
 _Static_assert(offsetof(C1V14Record,jolt)==0x1a8&&sizeof(C1V14Jolt)==24,"body impulse");
 _Static_assert(offsetof(C1V14Record,enabled)==0x1c0,"engine enabled");
+_Static_assert(offsetof(C1V14Record,tags)==0x1d4&&offsetof(C1V14Record,tags)+C1VT14_WHEEL*sizeof(int32_t)==0x1fc,
+               "vehicle bone indices");
 static int C1V14_Wheels(int type){return type==0?4:type==1?6:0;}
+static int C1V14_TagsValid(int type,unsigned bones,const int32_t tags[C1VT14_COUNT]){
+ unsigned i;
+ if(!tags||!bones||bones>=128||type<0||type>4)return 0;
+ for(i=0;i<C1VT14_COUNT;i++){
+  if(tags[i]< -1||tags[i]>=(int)bones)return 0;
+  if(i>=C1VT14_WHEEL&&i-C1VT14_WHEEL<(unsigned)C1V14_Wheels(type)&&tags[i]<0)return 0;
+ }
+ return 1;
+}
 static int C1V14_WheelIndex(int type,const char*name){
  static const char*const names[]={"front_left","front_right","back_left","back_right","middle_left","middle_right"};
  int count=C1V14_Wheels(type);
@@ -191,6 +206,7 @@ static int C1V14_RecordInit(unsigned entity,unsigned definition,const float*orig
  if(soundEntities[0]!=2047&&soundEntities[0]==soundEntities[1])return 0;
  memset(&r,0,sizeof(r));r.nodeIndex=-1;C1V14_NodeInit(r.pathNodes);C1V14_NodeInit(r.pathNodes+1);
  memcpy(r.origin,origin,12);memcpy(r.oldOrigin,origin,12);memcpy(r.angles,angles,12);memcpy(r.oldAngles,angles,12);
+ for(i=0;i<C1VT14_COUNT;i++)r.tags[i]=-1;
  r.entity=(int)entity;r.definition=(int16_t)definition;r.waitNode=-1;r.waitSpeed=-1;r.targetEntity=2047;r.enabled=1;
  r.soundEntities[0]=soundEntities[0];r.soundEntities[1]=soundEntities[1];*out=r;return 1;
 }
