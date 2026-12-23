@@ -143,6 +143,9 @@ int gsc_session_select_player_stance_permissions(GscSession *,char *,size_t);
 /* Explicit map-local game array for startup scripts without Actor bootstrap.
  * A fresh runtime starts empty; no cross-map carry or SAVE claim. */
 int gsc_session_select_map_game_array(GscSession *,char *,size_t);
+/* Require the current ID and a quiescent runtime. No file or host calls. */
+size_t gsc_session_game_pack(const GscSession *,uint64_t,unsigned char *,size_t);
+int gsc_session_game_unpack(GscSession *,uint64_t,const unsigned char *,size_t);
 int gsc_session_select_loop_fx(GscSession *,const GscLoopFxHost *,char *,size_t);
 GscSession *gsc_session_create(const GscSessionHost *, char *error, size_t size);
 /* Explicit R84 constructor. The old host layout and constructor stay scalar.

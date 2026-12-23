@@ -394,7 +394,7 @@ struct GscRuntime { StackProgram stack_program; StackStrings stack_strings; Stac
                     GscStartOriginHost start_origin;int start_origin_enabled,start_origin_busy;
                     GscStartOriginHost namespace_start_origin;int namespace_start_origin_enabled,namespace_start_origin_busy;
                     GscAnimationMethodHost animation_methods;int animation_methods_enabled;uint64_t animation_tick_serial;int32_t animation_tick_ms;
-                    Value game_array_root; int game_array_enabled;
+                    Value game_array_root; int game_array_enabled,game_imported;
                     GscMapExecutionCertificate anim_data;int anim_data_enabled;
                     GscMapExecutionCertificate animation_refs;int animation_refs_enabled,animation_ref_count;
                     uint64_t animation_catalog_token;AnimationBinding animation_bindings[GSC_ANIMATION_REFERENCE_CAPACITY];
@@ -5037,6 +5037,7 @@ static int assignment(GscRuntime *,Frame *,const char *,Value,int);
 #include "gsc_vm_game.inc"
 #include "gsc_vm_anim_owner.inc"
 #include "gsc_vm_game_owner.inc"
+#include "gsc_vm_game_transfer.inc"
 #include "gsc_animation_catalog.inc"
 #include "gsc_vm_animation_refs.inc"
 #include "gsc_vm_animation_namespace.inc"

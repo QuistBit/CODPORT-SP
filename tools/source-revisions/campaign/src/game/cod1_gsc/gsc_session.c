@@ -2797,6 +2797,21 @@ static int session_after_vm(GscSession *s, int ok, char *err, size_t cap) {
     s->view.state = gsc_has_active_threads(s->runtime) ? GSC_SESSION_RUNNING : GSC_SESSION_COMPLETED;
     s->busy = 0; return 1;
 }
+static int session_game_ready(const GscSession *s,uint64_t id,const void *p,size_t n) {
+    return s&&p&&n&&!s->busy&&!s->abort_requested&&!s->view.error[0]&&
+        session_id_matches(s,id)&&s->program&&s->runtime&&!s->bsp_scope&&
+        (s->map_game_array_enabled||s->actor_bootstrap_enabled)&&
+        !session_actor_overlap(p,n,s,sizeof(*s))&&gsc_runtime_storage_separate(s->runtime,p,n);
+}
+size_t gsc_session_game_pack(const GscSession *s,uint64_t id,unsigned char *out,size_t cap) {
+    if(!session_game_ready(s,id,out,cap)||
+       (s->view.state!=GSC_SESSION_RUNNING&&s->view.state!=GSC_SESSION_COMPLETED))return 0;
+    return gsc_runtime_game_pack(s->runtime,out,cap);
+}
+int gsc_session_game_unpack(GscSession *s,uint64_t id,const unsigned char *data,size_t bytes) {
+    if(!session_game_ready(s,id,data,bytes)||s->view.state!=GSC_SESSION_PREPARED)return 0;
+    return gsc_runtime_game_unpack(s->runtime,data,bytes);
+}
 #include "gsc_session_r232_turret_entry.inc"
 /* A composed map may finish all placed entries without retaining a
  * placed-cohort continuation. The cached main still belongs to the outer

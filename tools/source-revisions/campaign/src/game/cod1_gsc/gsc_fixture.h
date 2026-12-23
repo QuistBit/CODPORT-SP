@@ -1539,6 +1539,12 @@ void gsc_game_array_owner_free(GscGameArrayOwner *);
 int gsc_game_array_owner_clear(GscGameArrayOwner *);
 int gsc_game_array_owner_capture(GscGameArrayOwner *,const GscRuntime *,char *,size_t);
 int gsc_runtime_restore_game_array(GscRuntime *,const GscGameArrayOwner *,char *,size_t);
+/* Private campaign hand-off. A started quiescent runtime exports the R173
+ * graph. A prepared runtime accepts it once into the selected empty root,
+ * preserving earlier BSP state. Failure leaves destination storage intact. */
+enum { GSC_GAME_TRANSFER_MAX=8+GSC_ARRAY_ENTRY_CAPACITY*(2+1+GSC_ARRAY_KEY_CAPACITY+1+128) };
+size_t gsc_runtime_game_pack(const GscRuntime *,unsigned char *,size_t);
+int gsc_runtime_game_unpack(GscRuntime *,const unsigned char *,size_t);
 int gsc_advance(GscRuntime *runtime, int now_ms);   /* monotonic logical clock */
 /* R166 host entry for the constructor's zero-argument ExecuteEntThread lane.
  * Resolves only a loaded script function in this linked runtime, never a
