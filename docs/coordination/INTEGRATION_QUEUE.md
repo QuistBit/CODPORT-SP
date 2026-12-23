@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0721 · привязка GSC и обработчики](../optimization/native-game-runtime/evidence/iteration-0719/GSC_LINK_STATUS.md)** На 5ed65470 добавлены обработчики для 95 мест. В 22 из 31 привязанного графа найдены все методы. Остаются 10 разных мест в девяти графах и два отказа разбора.
+
 **[E0721 · сценарии и физические объекты](../optimization/native-game-runtime/evidence/iteration-0719/GSC_RUNTIME_LINKS.md)** Графы 33 карт на a3a2d8ec, включая зависимости BSP. Привязан 31 граф. Зафиксированы 105 мест вызова без обработчика и отдельно ограничения исполнения.
 
 **[E0721 · сверка GSC](../optimization/native-game-runtime/evidence/iteration-0719/GSC_DEPENDENCIES.md)** Проверены ссылки для 325 задач и 42 выводов, добавлены зависимости и результаты привязки 33 групп на e448bf43. Решения E0671 сохранены.
