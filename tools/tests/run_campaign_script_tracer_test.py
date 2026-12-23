@@ -23,6 +23,38 @@ level_locals_t level;
 gentity_t g_entities[MAX_GENTITIES];
 static uint64_t G_Cod1EntityMapEpoch(void){return 41;}
 static int GscTestModuleReadCurrent(void){return fault!=7;}
+/* Retain the exact text the renderer will receive at load and on change. */
+#include "bg_cod1_cull_dist.h"
+static char retained[40];
+static int sent,received;
+static float rendered;
+static struct {int cod1MapEntities;} cullWorld;
+static void trap_Cod1SetCullDist(float distance){received++;rendered=distance;}
+static void InvalidCull(const char *msg){assert(!strcmp(msg,"Invalid script cull distance"));dropped++;}
+#define cgs cullWorld
+#define CG_Error InvalidCull
+@CULL_READER@
+#undef CG_Error
+#undef cgs
+void trap_SetConfigstring(int index,const char *text){
+ assert(index==CS_COD1_CULL_DIST&&strlen(text)<sizeof(retained));
+ if(fault!=14)strcpy(retained,text);
+ if(fault==15)level.framenum++;
+ sent++;
+}
+void trap_GetConfigstring(int index,char *buffer,int length){
+ assert(index==CS_COD1_CULL_DIST&&(size_t)length>strlen(retained));
+ strcpy(buffer,retained);
+}
+static void verify_reset(void){
+ cullWorld.cod1MapEntities=1;received=dropped=0;
+ CG_Cod1CullDistance("");assert(received==1&&rendered==0);
+ CG_Cod1CullDistance("7200");assert(received==2&&rendered==7200);
+ CG_Cod1CullDistance("72a");CG_Cod1CullDistance("nan");CG_Cod1CullDistance("1e90");
+ assert(received==2&&dropped==3);
+ CG_Cod1CullDistance("0");assert(received==3&&rendered==0);
+ cullWorld.cod1MapEntities=0;CG_Cod1CullDistance("7200");assert(received==4&&rendered==0);
+}
 static int G_Cod1EntitySameAllocation(const GscEntityRef*r){
  return r->epoch==41&&r->slot==420&&r->generation==15&&!retired;
 }
@@ -99,7 +131,16 @@ static int script(void*u,const char*path,GscSessionSource*src,char*err,size_t n)
   if(fault==9)text="main(){bulletTracer((1,2,3));}";
   if(fault==10)text="main(){x=bulletTracer((0,0,0),(2,3,4));}";
  }
- if(!strcmp(path,"maps/shared.gsc"))text="show(from){bulletTracer(from,(820.125,12,-8),33);}";
+ if(!strcmp(path,"maps/tracer.gsc")&&fault>=12){
+  text="main(){maps\\shared::show(7200);wait .05;maps\\shared::show(217.125);}";
+  if(fault==13)text="main(){setCullDist(\"7200\");}";
+  if(fault==16)text="main(){setCullDist(1,2);}";
+  if(fault==17)text="main(){setCullDist();}";
+  if(fault==18)text="main(){a=setCullDist(2);}";
+  if(fault==19)text="main(){setCullDist(2);} setCullDist(d){return;}";
+ }
+ if(!strcmp(path,"maps/shared.gsc")&&fault>=12)text="show(d){setCullDist(d);}";
+ else if(!strcmp(path,"maps/shared.gsc"))text="show(from){bulletTracer(from,(820.125,12,-8),33);}";
  if(!text)return 0;
  src->data=text;src->size=strlen(text);src->token=NULL;return 1;
 }
@@ -115,7 +156,7 @@ static void trial(int stack,int bad){
  GscMapExecutionCertificate map={41,cert};
  GscSession*s;
  int ok;
- fault=bad;attempts=links=dropped=retired=0;live=1;level.time=700;level.framenum=20;
+ fault=bad;retained[0]=0;sent=received=0;cullWorld.cod1MapEntities=1;attempts=links=dropped=retired=0;live=1;level.time=700;level.framenum=20;
  controls.setorigin=entity_write;
  s=gscTestSession=gsc_session_create_with_dynamic_randomfloat(&source,&entities,&access,&controls,
    NULL,NULL,NULL,NULL,NULL,NULL,&console,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,
@@ -126,7 +167,7 @@ static void trial(int stack,int bad){
  MUST(gsc_session_select_root_map(s,&map,error,sizeof(error)));
  if(fault!=11)MUST(gsc_session_select_scene_commands(s,&gscSceneHost,error,sizeof(error)));
  ok=gsc_session_load(s,"maps/tracer.gsc",1,&gscTestId,error,sizeof(error));
- if(bad>=9)MUST(!ok&&!attempts&&error[0]);
+ if((bad>=9&&bad<=11)||(bad>=16&&bad<=18))MUST(!ok&&!attempts&&!sent&&error[0]);
  else{
   MUST(ok);
   if(stack)MUST(gsc_session_select_stack_vm(s,gscTestId,error,sizeof(error)));
@@ -136,7 +177,14 @@ static void trial(int stack,int bad){
    level.time+=50;level.framenum++;
    MUST(gsc_session_advance(s,gscTestId,level.time,error,sizeof(error))&&attempts==2&&links==2);
    present();
-  }else if(bad==8)MUST(ok&&!attempts);
+  }else if(bad==12){
+   MUST(ok&&sent==1&&!attempts&&!strcmp(retained,"7200"));
+   CG_Cod1CullDistance(retained);MUST(received==1&&rendered==7200);
+   level.time+=50;level.framenum++;
+   MUST(gsc_session_advance(s,gscTestId,level.time,error,sizeof(error))&&sent==2&&!attempts&&!strcmp(retained,"217.125"));
+   CG_Cod1CullDistance(retained);MUST(received==2&&rendered==217.125f);
+  }else if(bad==8||bad==19)MUST(ok&&!attempts&&!sent);
+  else if(bad>=13)MUST(!ok&&sent==(bad==14||bad==15)&&!attempts&&error[0]);
   else{
    MUST(!ok&&attempts==(bad>=3&&bad<=6)&&links==(bad==5||bad==6)&&error[0]);
    MUST(dropped==(bad==4||bad==6));
@@ -147,8 +195,9 @@ static void trial(int stack,int bad){
 }
 int main(void){
  for(int stack=0;stack<=1;stack++){
-  for(int bad=0;bad<=11;bad++)trial(stack,bad);
-  printf("PASS mode=%d linked tracer, snapshot fields, chance, motion, shadow, 10 refusals\n",stack);
+  verify_reset();
+  for(int bad=0;bad<=19;bad++)trial(stack,bad);
+  printf("PASS mode=%d tracer, snapshot fields, chance, motion, cull load/change/reset, shadow, 16 refusals\n",stack);
  }
  return 0;
 }
@@ -160,6 +209,11 @@ def source():
     host = (game / "gsc_host/g_cod1_gsc_test.c").read_text(encoding="utf-8")
     a = host.rindex("typedef struct {", 0, host.index("} GscSceneCall;"))
     code = CHECK.replace("@DISPATCH@", host[a:host.index("static int GscTestBadplace(", a)])
+    commands = (ROOT / "src/cgame/cg_servercmds.c").read_text(encoding="utf-8")
+    assert "CG_Cod1CullDistance( CG_ConfigString( CS_COD1_CULL_DIST ) );" in commands
+    assert "num == CS_COD1_CULL_DIST" in commands and "CG_Cod1CullDistance( str );" in commands
+    a = commands.index("static void CG_Cod1CullDistance(")
+    code = code.replace("@CULL_READER@", commands[a:commands.index("\n}", a) + 2])
     event = (game.parent / "cgame/cg_event.c").read_text(encoding="utf-8")
     assert "CG_Cod1ScriptTracer(es);" in event
     a = event.index("static void CG_Cod1ScriptTracer(")

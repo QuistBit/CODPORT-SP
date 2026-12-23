@@ -112,7 +112,7 @@ static int bundle(uint32_t count,const char*entry){
     SELECT(gsc_program_select_damage(g));
     SELECT(gsc_program_select_magicbullet(g));
     SELECT(gsc_program_select_badplace(g));
-    SELECT(gsc_program_select_scene_commands(g,GSC_SCENE_TRACER));
+    SELECT(gsc_program_select_scene_commands(g,GSC_SCENE_TRACER|GSC_SCENE_CULL));
     SELECT(gsc_program_select_hints(g));
     SELECT(gsc_program_select_entity_links(g));
     SELECT(gsc_program_select_delete_transactions(g));

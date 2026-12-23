@@ -38,6 +38,11 @@ static int scene_statement(GscRuntime *r,unsigned kind,const Value *a,int count,
  b.r=r;b.host=r->scene;b.task=t;b.serial=t->serial;b.map=t->map_certificate;
  b.request.runtime=r->array_token;b.request.epoch=b.map.receipt;b.request.now_ms=r->now_ms;b.request.kind=kind;
  switch(kind){
+ case GSC_SCENE_CULL:
+  if(count!=1||a[0].kind!=V_NUMBER)return rfail(r,line,"setCullDist requires one number");
+  if(!scalar_float(r,a,line,&b.request.distance))return 0;
+  if(!isfinite(b.request.distance))return rfail(r,line,"nonfinite setCullDist distance");
+  break;
  case GSC_SCENE_TRACER:
   if(count<2||a[0].kind!=V_VECTOR||a[1].kind!=V_VECTOR)
     return rfail(r,line,"bulletTracer requires start and end vectors");

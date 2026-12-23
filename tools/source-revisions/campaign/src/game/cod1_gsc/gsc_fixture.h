@@ -2092,12 +2092,18 @@ int gsc_program_select_badplace(GscProgram*);
 int gsc_runtime_select_badplace(GscRuntime*,const GscBadplaceHost*);
 /* Presentation statements run on the active map clock. They have no
  * damage, trigger, weapon lookup or entity receiver capability. */
-enum {GSC_SCENE_TRACER=1,GSC_SCENE_SUPPORTED=GSC_SCENE_TRACER};
+enum {
+    GSC_SCENE_TRACER=1,GSC_SCENE_CULL=2,
+    GSC_SCENE_SUPPORTED=GSC_SCENE_TRACER|GSC_SCENE_CULL
+};
 typedef struct {
     uint64_t runtime,epoch,session;
     int now_ms;
     unsigned kind;
-    float start[3],end[3];
+    union {
+        struct {float start[3],end[3];};
+        float distance;
+    };
 } GscSceneRequest;
 typedef struct {
     void *user;

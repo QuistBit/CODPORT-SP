@@ -233,7 +233,8 @@ typedef enum {
     CG_COD1_TURRET_ACTOR_ADD,
     CG_COD1_TURRET_TAG_FLASH,
     CG_COD1_ALIAS_SLAVE, /* R234 per-invocation original slave cap. */
-    CG_COD1_LOOP_STREAM /* Appended paired persistent PCM API. */
+    CG_COD1_LOOP_STREAM, /* Appended paired persistent PCM API. */
+    CG_COD1_SET_CULL_DIST /* Paired map-scoped render distance. */
 } cgameImport_t;
 
 

@@ -65,6 +65,7 @@
 #include "g_cod1_campaign_lane47.h"
 #include "../g_cod1_player_lifetime.h"
 #include "../bg_cod1_direct_fog.h"
+#include "../bg_cod1_cull_dist.h"
 #include "../cod1_gsc/gsc_session.h"
 #include "../cod1_gsc/gsc_actor_presence.h"
 #include "../cod1_gsc/gsc_float32_randomfloat.h"
@@ -1456,6 +1457,20 @@ static int GscTestScene(void *u,const GscSceneRequest *q,char *error,size_t cap,
  b.session=gscTestSession;b.input=q;b.q=*q;b.frame=level.framenum;b.current=current;b.lease=lease;
  if(!GscTestSceneCurrent(&b))return 0;
  switch(q->kind){
+ case GSC_SCENE_CULL:{
+  /* GAME 36840 publishes the original %g text, also during map startup. */
+  char value[40],observed[40];
+  int n;
+  if(!isfinite(q->distance))return 0;
+  n=snprintf(value,sizeof(value),"%g",(double)q->distance);
+  if(n<=0||n>=(int)sizeof(value)||!GscTestSceneCurrent(&b))return 0;
+  trap_SetConfigstring(CS_COD1_CULL_DIST,value);
+  if(!GscTestSceneCurrent(&b))return 0;
+  trap_GetConfigstring(CS_COD1_CULL_DIST,observed,sizeof(observed));
+  if(!strcmp(value,observed)&&GscTestSceneCurrent(&b))return 1;
+  if(cap)snprintf(error,cap,"setCullDist lost its configstring or map owner");
+  return 0;
+ }
  case GSC_SCENE_TRACER:
   if(G_Cod1ScriptTracer(q,GscTestSceneCurrent,&b))return 1;
   if(cap)snprintf(error,cap,"bulletTracer lost its event or map owner");
@@ -1463,7 +1478,7 @@ static int GscTestScene(void *u,const GscSceneRequest *q,char *error,size_t cap,
  default:return 0;
  }
 }
-static const GscSceneHost gscSceneHost={NULL,GSC_SCENE_TRACER,GscTestScene};
+static const GscSceneHost gscSceneHost={NULL,GSC_SCENE_TRACER|GSC_SCENE_CULL,GscTestScene};
 static int GscTestBadplace(void *user,const GscBadplaceRequest *q,char *error,size_t cap,
                             int(*current)(void*),void *lease){
  (void)user;

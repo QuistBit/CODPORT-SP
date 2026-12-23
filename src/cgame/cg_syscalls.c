@@ -384,6 +384,10 @@ void    trap_R_AddCoronaToScene( const vec3_t org, float r, float g, float b, fl
 //----(SA)
 
 //----(SA)
+void trap_Cod1SetCullDist( float distance ) {
+	syscall( CG_COD1_SET_CULL_DIST, PASSFLOAT( distance ) );
+}
+
 void    trap_R_SetFog( int fogvar, int var1, int var2, float r, float g, float b, float density ) {
 	syscall( CG_R_SETFOG, fogvar, var1, var2, PASSFLOAT( r ), PASSFLOAT( g ), PASSFLOAT( b ), PASSFLOAT( density ) );
 }

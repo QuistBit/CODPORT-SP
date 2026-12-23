@@ -33,6 +33,8 @@ If you have questions concerning this license or the applicable additional terms
 // be a valid snapshot this frame
 
 #include "cg_local.h"
+#include "../game/bg_cod1_cull_dist.h"
+extern void trap_Cod1SetCullDist(float distance);
 #include "cg_cod1_mission_transition.inc"
 #include "../ui/ui_shared.h" // bk001205 - for Q3_ui as well
 #include "../game/bg_cod1_soundalias.h"
@@ -496,6 +498,21 @@ static void CG_ParseFog( void ) {
 	trap_R_SetFog( FOG_CMD_SWITCHFOG, FOG_SERVER, time, 0, 0, 0, 0 );
 }
 
+/* CGAME 1FAE1 and 20010. The very same value must reach the renderer
+ * on changes and on entry, including a map with no retained distance. */
+static void CG_Cod1CullDistance( const char *text ) {
+	float value = 0.0f;
+	if ( cgs.cod1MapEntities && text && *text ) {
+		char *end;
+		value = (float)strtod( text, &end );
+		if ( end == text || *end || !isfinite( value ) ) {
+			CG_Error( "Invalid script cull distance" );
+			return;
+		}
+	}
+	trap_Cod1SetCullDist( value );
+}
+
 /*
 ================
 CG_SetConfigValues
@@ -508,6 +525,7 @@ void CG_SetConfigValues( void ) {
 	const char *s;
 #endif
 
+	CG_Cod1CullDistance( CG_ConfigString( CS_COD1_CULL_DIST ) );
 	cgs.scores1 = atoi( CG_ConfigString( CS_SCORES1 ) );
 	cgs.scores2 = atoi( CG_ConfigString( CS_SCORES2 ) );
 	cgs.levelStartTime = atoi( CG_ConfigString( CS_LEVEL_START_TIME ) );
@@ -590,6 +608,8 @@ static void CG_ConfigStringModified( void ) {
 	// do something with it if necessary
 	if ( num == CS_MUSIC ) {
 		CG_StartMusic();
+	} else if ( num == CS_COD1_CULL_DIST ) {
+		CG_Cod1CullDistance( str );
 	} else if ( num == CS_MUSIC_QUEUE ) {   //----(SA)	added
 		CG_QueueMusic();
 	} else if ( num == CS_MISSIONSTATS ) {  //----(SA)	added
