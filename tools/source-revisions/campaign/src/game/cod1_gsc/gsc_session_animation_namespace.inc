@@ -60,7 +60,7 @@ static void session_animation_namespace_destroy(GscSession *s) {
     }
     memset(&s->animation_namespace_map,0,sizeof(s->animation_namespace_map));
     s->animation_namespace_enabled=s->declaration_namespace_enabled=0;memset(&s->map_animation_names,0,sizeof(s->map_animation_names));
-    s->required_declarations_enabled=0;memset(&s->required_declaration_provider,0,sizeof(s->required_declaration_provider));
+    s->required_declarations_enabled=s->linked_map_declarations_enabled=0;memset(&s->required_declaration_provider,0,sizeof(s->required_declaration_provider));
     for(n=0;n<4;n++){GSC_SESSION_FREE(s->turret_program_bytes[n]);s->turret_program_bytes[n]=NULL;s->turret_program_sizes[n]=0;}
     memset(&s->entity_tree,0,sizeof(s->entity_tree));
     s->training_rigs=0;memset(&s->training_rig_map,0,sizeof(s->training_rig_map));
@@ -241,7 +241,7 @@ static int session_select_copied_animation_namespace(GscSession*s,const GscSessi
  GscSessionMapAnimationSelection copy;GscAnimationCatalog*catalogs[GSC_MAP_ANIMATION_CATALOGS]={0};
  void*bytes=NULL;char why[GSC_SESSION_ERROR_CAP]={0};unsigned i,j,k;int ok=0;
  if((cap&&!error)||!s||!input||session_animation_namespace_private(s,input,sizeof(*input))||session_animation_namespace_private(s,error,cap)||session_animation_namespace_overlap(input,sizeof(*input),error,cap))return 0;
- copy=*input;if(!copy.names.count||copy.names.count>GSC_MAP_ANIMATION_CATALOGS)return session_reject(error,cap,"map animation catalog count outside selected capacity");
+ copy=*input;if(!copy.names.count||copy.names.count>GSC_EXPLICIT_MAP_CATALOGS)return session_reject(error,cap,"map animation catalog count outside selected capacity");
  for(i=0;i<copy.names.count;i++){
   if(!copy.names.names[i][0]||!memchr(copy.names.names[i],0,64))return 0;
   for(k=0;copy.names.names[i][k];k++)if(!((copy.names.names[i][k]>='a'&&copy.names.names[i][k]<='z')||(copy.names.names[i][k]>='0'&&copy.names.names[i][k]<='9')||copy.names.names[i][k]=='_'))return 0;
@@ -301,9 +301,33 @@ int gsc_session_select_required_declarations(GscSession*s,const GscDeclarationNa
 int gsc_session_select_required_map_declarations(GscSession*s,const GscDeclarationNamespaceProvider*input,char*error,size_t cap){
  return session_select_required_declarations(s,input,error,cap,1);
 }
+static int session_has_map_actor_catalog(const GscSession*s,const GscMapExecutionCertificate*c){
+ return s->animation_namespace_enabled&&!s->declaration_namespace_enabled&&
+        !s->required_declarations_enabled&&s->map_animation_names.count==1&&
+        !strcmp(s->map_animation_names.names[0],"generic_human")&&s->animation_namespace_catalogs[0]&&
+        required_declaration_owner(s,c,1)&&s->animation_namespace_map.receipt==c->receipt&&
+        s->animation_namespace_map.current==c->current;
+}
+int gsc_session_select_linked_map_declarations(GscSession*s,const GscDeclarationNamespaceProvider*input,
+                                               char*error,size_t cap){
+ GscDeclarationNamespaceProvider copy;
+ if(!s||!input||(cap&&!error)||session_animation_namespace_private(s,input,sizeof(*input))||
+    session_animation_namespace_private(s,error,cap)||session_animation_namespace_overlap(input,sizeof(*input),error,cap))return 0;
+ copy=*input;
+ if(!copy.read||!copy.release||!copy.certificate.receipt||!copy.certificate.current)return 0;
+ if(!session_enter(s,error,cap))return 0;
+ if(!s->modules_enabled||s->view.state!=GSC_SESSION_EMPTY||s->program||s->runtime||
+    s->linked_map_declarations_enabled||!session_has_map_actor_catalog(s,&copy.certificate)||
+    !session_animation_namespace_certificate(s,&copy.certificate)||
+    !session_has_map_actor_catalog(s,&copy.certificate)||memcmp(input,&copy,sizeof(copy)))
+  return session_leave_rejected(s,"linked trees require the selected map and Actor catalog",error,cap);
+ s->required_declaration_provider=copy;s->linked_map_declarations_enabled=1;s->busy=0;
+ return 1;
+}
 static int required_declaration_scope(const GscSession*s,const GscDeclarationNamespaceProvider*p,
                                     const GscProgram*g,uint64_t id,int state,int now){
- return s&&s->busy&&!s->abort_requested&&!s->view.error[0]&&s->required_declarations_enabled&&
+ return s&&s->busy&&!s->abort_requested&&!s->view.error[0]&&
+  (s->linked_map_declarations_enabled?session_has_map_actor_catalog(s,&p->certificate):s->required_declarations_enabled)&&
   s->animation_namespace_enabled&&required_declaration_owner(s,&p->certificate,!s->declaration_namespace_enabled)&&
   !s->runtime&&s->program==g&&s->view.session_id==id&&s->view.state==state&&s->view.logical_ms==now&&
   !s->turret_animations_enabled&&!s->training_rigs&&!s->function_admission_selected&&
@@ -323,11 +347,17 @@ static int session_resolve_required_declarations(GscSession*s,char*error,size_t 
  GscProgram*program=s->program;uint64_t id=s->view.session_id;
  int state=s->view.state,now=s->view.logical_ms,ok=0;unsigned i;
  char why[GSC_SESSION_ERROR_CAP]={0};void*copy=NULL;
- if(!gsc_program_required_declarations(program,&names)){
+ const int linked=s->linked_map_declarations_enabled;
+ const unsigned first=linked?1u:0u;
+ if(linked){
+  if(!gsc_program_linked_map_declarations(program,&names)){
+   session_message(error,cap,"linked map has invalid or excessive animation declarations");return 0;
+  }
+ }else if(!gsc_program_required_declarations(program,&names)){
   session_message(error,cap,"required graph needs 1..8 canonical whole-graph declarations");return 0;
  }
  sealed=names;
- for(i=0;i<names.count;i++){
+ for(i=first;i<names.count;i++){
   GscSessionSource source;int read_ok;size_t bytes=0;
   if(!required_declaration_current(s,&provider,program,id,state,now))goto retired;
   memset(&source,0,sizeof(source));why[0]=0;
@@ -353,10 +383,12 @@ static int session_resolve_required_declarations(GscSession*s,char*error,size_t 
   }
  }
  if(!required_declaration_current(s,&provider,program,id,state,now)||
-    !gsc_program_publish_required_declarations(program,&sealed))goto retired;
+    linked!=s->linked_map_declarations_enabled||
+    !(linked?gsc_program_publish_linked_map_declarations(program,&sealed):
+             gsc_program_publish_required_declarations(program,&sealed)))goto retired;
  /* The previous Runtime/Program were retired before graph acquisition. No
   * callbacks occur between metadata finalization and the owned catalog swap. */
- for(i=0;i<GSC_MAP_ANIMATION_CATALOGS;i++){
+ for(i=first;i<GSC_MAP_ANIMATION_CATALOGS;i++){
   gsc_animation_catalog_free(s->animation_namespace_catalogs[i]);
   s->animation_namespace_catalogs[i]=catalogs[i];catalogs[i]=NULL;
  }

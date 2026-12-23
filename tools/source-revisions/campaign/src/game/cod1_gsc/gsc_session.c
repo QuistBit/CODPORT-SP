@@ -173,7 +173,8 @@ struct GscSession {
     GscAnimationCatalog *animation_namespace_catalogs[GSC_MAP_ANIMATION_CATALOGS];GscMapAnimationNames map_animation_names;GscBoundMap *boundMap;
     GscMapExecutionCertificate animation_namespace_map;
     int animation_namespace_enabled,animation_namespace_map_busy,declaration_namespace_enabled;
-    GscDeclarationNamespaceProvider required_declaration_provider;int required_declarations_enabled;
+    GscDeclarationNamespaceProvider required_declaration_provider;
+    int required_declarations_enabled,linked_map_declarations_enabled;
     GscStartOriginHost namespace_start_origin_host;
     uint32_t namespace_start_origin_ordinals[2];
     int namespace_start_origin_enabled,map_start_pose_enabled,declaration_start_pose_enabled;
@@ -234,6 +235,15 @@ static int session_drop(GscSession *s) {
     s->actor_cache_ready=0;s->actor_cache_program=0;memset(s->actor_function_cache,0,sizeof(s->actor_function_cache));
     gsc_bound_map_free(&s->boundMap);
     gsc_program_free(s->program); s->program = NULL;
+    if(s->linked_map_declarations_enabled){
+        /* Only the selected Actor catalog survives a program replacement. */
+        for(unsigned i=1;i<GSC_MAP_ANIMATION_CATALOGS;i++){
+            gsc_animation_catalog_free(s->animation_namespace_catalogs[i]);
+            s->animation_namespace_catalogs[i]=NULL;
+            memset(s->map_animation_names.names[i],0,sizeof(s->map_animation_names.names[i]));
+        }
+        s->map_animation_names.count=1;
+    }
     if(s->turret_program_enabled){
         memset(&s->animation_namespace_map,0,sizeof(s->animation_namespace_map));
         memset(&s->turret_animations,0,sizeof(s->turret_animations));
@@ -1984,6 +1994,8 @@ int gsc_session_prepare_program(GscSession *s, const char *path, int ready,
     if(s->modules_enabled) {
         if(!session_load_modules(s,why,sizeof(why)))
             return session_failed(s,why[0]?why:"module graph acquisition failed",err,cap);
+        if(s->linked_map_declarations_enabled&&!session_resolve_required_declarations(s,why,sizeof(why)))
+            return session_failed(s,why[0]?why:"linked map declaration intake failed",err,cap);
     } else {
     memset(&source, 0, sizeof(source)); memset(why, 0, sizeof(why));
     read_ok = s->host.read(s->host.user, s->view.path, &source, why, sizeof(why));

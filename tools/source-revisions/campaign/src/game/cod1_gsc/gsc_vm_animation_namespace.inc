@@ -6,7 +6,9 @@ static const char *const animation_namespace_trees[GSC_ANIMATION_NAMESPACE_CATAL
 static const char *const r232_animation_namespace_trees[4]={"generic_human","mg42","animation_rig_gear_trainingjump","animation_rig_wire_trainingjump"};
 static int animation_namespace_count(const GscProgram *g){return g->map_animation_names.count?(int)g->map_animation_names.count:g->training_rigs_selected?4:g->turret_animations_selected?2:GSC_ANIMATION_NAMESPACE_CATALOGS;}
 static const char *animation_namespace_name(const GscProgram *g,int n){return g->map_animation_names.count?g->map_animation_names.names[n]:g->turret_animations_selected?r232_animation_namespace_trees[n]:animation_namespace_trees[n];}
-static int animation_namespace_tree_index_for_program(const GscProgram *g,const char *name){int n;for(n=0;n<animation_namespace_count(g);n++)if(!strcmp(name,animation_namespace_name(g,n)))return n;return -1;}
+static int animation_namespace_tree_index_for_program(const GscProgram *g,const char *name){int n;for(n=0;n<animation_namespace_count(g);n++)if(g->linked_map_declarations?
+        animation_catalog_name_equal(name,animation_namespace_name(g,n)):
+        !strcmp(name,animation_namespace_name(g,n)))return n;return -1;}
 static int animation_namespace_kind(int kind){return kind==V_ANIMATION_TREE||kind==V_NAMESPACED_ANIMATION;}
 static int animation_namespace_tree_index(const char *name){int n;for(n=0;n<GSC_ANIMATION_NAMESPACE_CATALOGS;++n)if(!strcmp(name,animation_namespace_trees[n]))return n;return -1;}
 int gsc_program_select_animation_namespace(GscProgram *g){
@@ -20,7 +22,7 @@ int gsc_program_select_animation_namespace(GscProgram *g){
 int gsc_program_select_map_animation_namespace(GscProgram*g,const GscMapAnimationNames*input){
  GscMapAnimationNames copy;unsigned i,j,k;
  if(!g||!input||g->map_animation_names.count||g->turret_animations_selected||g->training_rigs_selected)return 0;
- copy=*input;if(!copy.count||copy.count>GSC_MAP_ANIMATION_CATALOGS)return 0;
+ copy=*input;if(!copy.count||copy.count>GSC_EXPLICIT_MAP_CATALOGS)return 0;
  for(i=0;i<copy.count;i++){
   if(!copy.names[i][0]||!memchr(copy.names[i],0,64))return 0;
   for(k=0;copy.names[i][k];k++)if(!((copy.names[i][k]>='a'&&copy.names[i][k]<='z')||(copy.names[i][k]>='0'&&copy.names[i][k]<='9')||copy.names[i][k]=='_'))return 0;
@@ -63,7 +65,7 @@ int gsc_program_required_declarations(const GscProgram*g,GscMapAnimationNames*ou
        (s->decoded[k]>='0'&&s->decoded[k]<='9')||s->decoded[k]=='_'))return 0;
   for(i=0;i<staged.count;i++)if(!strcmp(staged.names[i],s->decoded))break;
   if(i<staged.count)continue;
-  if(staged.count==GSC_MAP_ANIMATION_CATALOGS)return 0;
+  if(staged.count==GSC_EXPLICIT_MAP_CATALOGS)return 0;
   memcpy(staged.names[staged.count++],s->decoded,(size_t)k+1);
  }
  if(!staged.count)return 0;*out=staged;return 1;
@@ -72,6 +74,45 @@ int gsc_program_publish_required_declarations(GscProgram*g,const GscMapAnimation
  GscMapAnimationNames expected;
  if(!input||!gsc_program_required_declarations(g,&expected)||memcmp(input,&expected,sizeof(expected)))return 0;
  g->map_animation_names=expected;g->automatic_declarations_pending=0;return 1;
+}
+/* Compiled directives only. A path in an ordinary string, a comment
+ * or a computed value cannot request a file. Fold ASCII in the VFS key,
+ * leaving the source spelling and offsets of every literal untouched. */
+int gsc_program_linked_map_declarations(const GscProgram*g,GscMapAnimationNames*out){
+ GscMapAnimationNames staged={0};
+ int n;
+ if(!g||!out||g->invalid||g->linked||!g->module_count||g->linked_map_declarations||
+    !g->animation_namespace_selected||!g->native_animation_roots_selected||
+    !g->map_developer_selected||!g->entity_tree_selected||g->function_admission_selected||
+    g->automatic_declarations_pending||g->turret_animations_selected||g->training_rigs_selected||
+    g->map_animation_names.count!=1||strcmp(g->map_animation_names.names[0],"generic_human")||
+    required_declaration_output_private(g,out))return 0;
+ staged.count=1;strcpy(staged.names[0],g->map_animation_names.names[0]);
+ for(n=0;n<g->string_count;n++){
+  const StringLiteral*s=g->strings+n;
+  char key[64];unsigned i,k;
+  if(s->owner_kind!=GSC_STRING_OWNER_ANIMTREE)continue;
+  if(!string_literal_decoded(g,s)||!s->decoded[0]||!memchr(s->decoded,0,sizeof(key)))return 0;
+  for(k=0;s->decoded[k];k++){
+   unsigned char c=(unsigned char)s->decoded[k];
+   if(c>='A'&&c<='Z')c+='a'-'A';
+   if(!((c>='a'&&c<='z')||(c>='0'&&c<='9')||c=='_'))return 0;
+   key[k]=(char)c;
+  }
+  key[k]=0;
+  for(i=0;i<staged.count;i++)if(!strcmp(staged.names[i],key))break;
+  if(i<staged.count)continue;
+  if(staged.count>=GSC_MAP_ANIMATION_CATALOGS)return 0;
+  memcpy(staged.names[staged.count++],key,k+1);
+ }
+ *out=staged;return 1;
+}
+int gsc_program_publish_linked_map_declarations(GscProgram*g,const GscMapAnimationNames*names){
+ GscMapAnimationNames checked;
+ if(!names||!gsc_program_linked_map_declarations(g,&checked)||
+    memcmp(&checked,names,sizeof(checked)))return 0;
+ g->map_animation_names=checked;g->linked_map_declarations=1;
+ return 1;
 }
 static int animation_namespace_scope(const GscRuntime *r){
     const AnimationNamespace *space;

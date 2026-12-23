@@ -39,6 +39,13 @@ int gsc_session_select_required_map_declarations(GscSession *,
 int gsc_program_capture_required_declarations(GscProgram *);
 int gsc_program_required_declarations(const GscProgram *,GscMapAnimationNames *);
 int gsc_program_publish_required_declarations(GscProgram *,const GscMapAnimationNames *);
+/* Ordinary map profile. Keep the existing generic_human Actor catalog
+ * first. Read the other declarations from this compiled module graph
+ * before linking. No Runtime or playback authority is granted here. */
+int gsc_session_select_linked_map_declarations(GscSession *,
+    const GscDeclarationNamespaceProvider *,char *,size_t);
+int gsc_program_linked_map_declarations(const GscProgram *,GscMapAnimationNames *);
+int gsc_program_publish_linked_map_declarations(GscProgram *,const GscMapAnimationNames *);
 /* Independent read-only XAnim duration capability. Explicit FP controls do
  * not select scalar arithmetic, Actor/turret playback or native root state.
  * Selection and host are copied; query current/context stay borrowed. */

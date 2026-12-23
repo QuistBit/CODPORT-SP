@@ -5,7 +5,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
-enum {C1DT45_MAX_RAW=GSC_MAP_ANIMATION_CATALOGS*64-1,C1DT45_READ_CAPACITY=C1DT45_MAX_RAW+3};
+enum {C1DT45_EXPLICIT=8,C1DT45_MAX_RAW=C1DT45_EXPLICIT*64-1,C1DT45_READ_CAPACITY=C1DT45_MAX_RAW+3};
 /* Reserved opt-in for the retained compiled graph. Explicit CSV syntax and
  * ordinary names (including "auto") keep their previous meaning. */
 static inline int C1DT45_Automatic(const char*raw,size_t capacity){
@@ -21,7 +21,7 @@ static inline int C1DT45_Parse(const char*raw,size_t capacity,GscMapAnimationNam
  if(length==capacity||length>C1DT45_MAX_RAW)return 0;
  memset(&copy,0,sizeof(copy));
  while(at<length){
-  if(copy.count==GSC_MAP_ANIMATION_CATALOGS)return 0;
+  if(copy.count==C1DT45_EXPLICIT)return 0;
   start=at;
   while(at<length&&raw[at]!=','){
    unsigned char c=(unsigned char)raw[at++];

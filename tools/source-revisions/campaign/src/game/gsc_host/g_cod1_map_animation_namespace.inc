@@ -31,19 +31,50 @@ static int GscMapSelectTreeNamespace(const GscSessionMapAnimationSelection *copi
         gsc_session_select_entity_tree(session,&host,error,cap) &&
         session==gscTestSession && !gscTestStopRequested;
 }
-static int GscMapAnimationNamespace(char*error,size_t size){
- static const char*names[]={"generic_human","animation_rig_chessgame","pathfinder_treeguy","animation_rig_parachute","c47","germantruck"};
- GscSessionMapAnimationSelection selection;void*bytes[6]={0};size_t length;char path[128];int i,ok=0;
- memset(&selection,0,sizeof(selection));selection.names.count=6;
- selection.map_certificate.receipt=G_Cod1EntityMapEpoch();selection.map_certificate.current=GscCampaignProgramCurrent;
- for(i=0;i<6;i++){
-  strcpy(selection.names.names[i],names[i]);Com_sprintf(path,sizeof(path),"animtrees/%s.atr",names[i]);
-  if(!GscMapResourceRead(path,131072,&bytes[i],&length,error,size))goto done;
-  selection.catalogs[i].atr_bytes=bytes[i];selection.catalogs[i].atr_size=length;
+/* The Actor runtime owns tree zero. Session discovers the remaining
+ * names from compiled #using_animtree directives in the entire graph. */
+static int GscMapTreeRead(void*user,const char*tree,GscSessionSource*out,char*error,size_t cap){
+ char path[96];size_t n,length;void*bytes=NULL;
+ if(!out)return 0;
+ memset(out,0,sizeof(*out));
+ if(!user||user!=gscTestSession||!tree||!GscTestModuleReadCurrent())return 0;
+ for(n=0;n<64&&tree[n];n++){
+  unsigned char c=(unsigned char)tree[n];
+  if(!((c>='a'&&c<='z')||(c>='0'&&c<='9')||c=='_'))return 0;
  }
- if(!GscTestModuleReadCurrent()||!GscMapSelectTreeNamespace(&selection,NULL,error,size)||!gsc_session_select_map_start_pose(gscTestSession,&gscMapPoseHost,error,size)||!gsc_session_select_map_animation_length(gscTestSession,&gscMapLengthHost,error,size)||!GscTestModuleReadCurrent())goto done;
- if(!GscMapDeveloperSelect(error,size)||!gsc_session_select_map_quoted_strings(gscTestSession,error,size)||!(gscTestPreparingEarly?R243GameMoveDeltaPrepare():R243GameMoveDeltaPrepareMap(&selection.map_certificate))||!GscTestModuleReadCurrent()||!gsc_session_select_r243_move_delta(gscTestSession,R243GameMoveDeltaHost(),error,size)||!GscTestModuleReadCurrent())goto done;
- G_Printf("[Campaign] map animation declarations selected: six original ATR catalogs; GetMoveDelta21 resources\n");ok=1;
+ if(!n||n==64)return 0;
+ Com_sprintf(path,sizeof(path),"animtrees/%s.atr",tree);
+ if(!GscMapResourceRead(path,131072,&bytes,&length,error,cap)){
+  GscTestError(error,cap,"linked map ATR missing or unreadable");return 0;
+ }
+ if(user!=gscTestSession){COD1_GSC_VFS_FREE(bytes);return 0;}
+ out->data=bytes;out->size=length;out->token=bytes;
+ return 1;
+}
+static void GscMapTreeRelease(void*user,const GscSessionSource*source){
+ (void)user;if(source)COD1_GSC_VFS_FREE(source->token);
+}
+static int GscMapAnimationNamespace(char*error,size_t size){
+ GscSessionMapAnimationSelection selection={0};
+ GscSessionSource actor={0};
+ GscDeclarationNamespaceProvider trees={0};
+ int ok=0;
+ selection.names.count=1;
+ strcpy(selection.names.names[0],"generic_human");
+ selection.map_certificate.receipt=G_Cod1EntityMapEpoch();selection.map_certificate.current=GscCampaignProgramCurrent;
+ trees.user=gscTestSession;trees.read=GscMapTreeRead;trees.release=GscMapTreeRelease;
+ trees.certificate=selection.map_certificate;
+ if(!trees.read(trees.user,selection.names.names[0],&actor,error,size))return 0;
+ selection.catalogs[0].atr_bytes=actor.data;selection.catalogs[0].atr_size=actor.size;
+ if(!GscTestModuleReadCurrent()||!GscMapSelectTreeNamespace(&selection,NULL,error,size)||
+    !gsc_session_select_linked_map_declarations(gscTestSession,&trees,error,size)||
+    !gsc_session_select_map_start_pose(gscTestSession,&gscMapPoseHost,error,size)||
+    !gsc_session_select_map_animation_length(gscTestSession,&gscMapLengthHost,error,size)||
+    !GscTestModuleReadCurrent())goto done;
+ if(!GscMapDeveloperSelect(error,size)||!gsc_session_select_map_quoted_strings(gscTestSession,error,size)||
+    !(gscTestPreparingEarly?R243GameMoveDeltaPrepare():R243GameMoveDeltaPrepareMap(&selection.map_certificate))||
+    !GscTestModuleReadCurrent()||!gsc_session_select_r243_move_delta(gscTestSession,R243GameMoveDeltaHost(),error,size))goto done;
+ G_Printf("[Campaign] map animation declarations selected from compiled modules\\n");ok=1;
 done:
- for(i=0;i<6;i++)if(bytes[i])COD1_GSC_VFS_FREE(bytes[i]);return ok;
+ trees.release(trees.user,&actor);return ok;
 }

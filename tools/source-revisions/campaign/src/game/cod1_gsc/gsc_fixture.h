@@ -1609,7 +1609,9 @@ int gsc_program_select_animation_references(GscProgram *);
 int gsc_runtime_select_animation_references(GscRuntime *,const GscAnimationCatalog *,const GscMapExecutionCertificate *);
 /* Explicit declared metadata only; these are not native tree/node identities.
  * Select Program before compile. Runtime retains no catalog pointers. */
-enum { GSC_ANIMATION_NAMESPACE_CATALOGS=3, GSC_MAP_ANIMATION_CATALOGS=8 };
+/* Internal map storage. One stock graph declares 44 distinct trees.
+ * Explicit, legacy inputs keep their original eight-name contract. */
+enum { GSC_ANIMATION_NAMESPACE_CATALOGS=3, GSC_EXPLICIT_MAP_CATALOGS=8, GSC_MAP_ANIMATION_CATALOGS=64 };
 typedef struct {unsigned count;char names[GSC_MAP_ANIMATION_CATALOGS][64];} GscMapAnimationNames;
 typedef struct {const GscAnimationCatalog *catalogs[GSC_MAP_ANIMATION_CATALOGS];GscMapExecutionCertificate map_certificate;} GscMapAnimationNamespaceSelection;
 /* Borrowed for one synchronous call. The declaration count is metadata,
