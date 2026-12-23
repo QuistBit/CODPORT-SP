@@ -532,3 +532,29 @@ static const GscVehicleSpawnHost gscVehicleHost={NULL,GscVehiclePrepare,GscVehic
 #include "g_cod1_vehicle_methods.inc"
 #include "g_cod1_vehicle_frame.inc"
 #include "g_cod1_vehicle_delete.inc"
+#include "../bg_cod1_vehicle_compass14.h"
+/* The 3F0B0 cache key is the physical pool index, not the entity slot.
+ * Collect after all movement, damage and script turns, including ticks on
+ * which the hull did not move. Only write a stamp to its own allocation. */
+void G_Cod1VehicleCompassFrame(void){
+    uint64_t epoch=G_Cod1EntityMapEpoch();
+    int draw=gscVehicleFramesSelected&&!gscVehicleBusy&&gscVehicleBankEpoch==epoch&&
+        !level.spawning&&!level.restarted&&G_Cod1CompassEnabled(epoch);
+    int i;
+    for(i=0;i<C1VCM14_COUNT;i++){
+        GscVehicleRow *r=gscVehicles+i;
+        gentity_t *e;
+        unsigned d;
+        if(!r->present||!r->committed||r->owner.epoch!=epoch||
+           !G_Cod1EntitySameAllocation(&r->owner))continue;
+        e=g_entities+r->owner.slot;
+        if(e->s.density!=COD1_VEHICLE_NET_MARKER||e->s.eType!=ET_GENERAL)continue;
+        e->s.otherEntityNum2=0;
+        d=(unsigned)r->record.definition;
+        if(draw&&!r->freeing&&!r->deleteAttempted&&r->record.onCompass&&
+           r->record.entity==(int)r->owner.slot&&e->health>0&&!r->driver.epoch&&
+           e->r.ownerNum==ENTITYNUM_NONE&&d<gscVehicleBank.count&&d<C1V14_DEFINITIONS&&
+           gscVehicleBank.definitions[d].type==1&&GscVehiclePrepared(r))
+            e->s.otherEntityNum2=C1VCM14_FLAG+i;
+    }
+}

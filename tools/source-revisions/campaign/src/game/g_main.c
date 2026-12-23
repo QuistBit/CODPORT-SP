@@ -3073,6 +3073,7 @@ static int G_RunFrameSliceImpl(int levelTime,int budgetMs) {
              * published player and the Actor poses for this tick. */
             if(i==0){
                 extern int G_Cod1FriendlyFrame(gentity_t *);
+                G_Cod1VehicleCompassFrame();
                 if(!G_Cod1FriendlyFrame(ent)){
                     g_linkTailClient=-1;
                     G_Error("Friendly sight trace or Actor binding unavailable at %d",level.time);

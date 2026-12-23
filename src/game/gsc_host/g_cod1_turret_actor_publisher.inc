@@ -35,10 +35,13 @@ int G_Cod1DrawCompassFriendlies(uint64_t epoch,int draw){
  cod1CompassDisabledEpoch=draw?0:epoch;
  return 1;
 }
+int G_Cod1CompassEnabled(uint64_t epoch){
+ return epoch&&epoch==G_Cod1EntityMapEpoch()&&epoch!=cod1CompassDisabledEpoch;
+}
 static int ActorAllyFlags(int drawOnCompass){
  uint64_t epoch=G_Cod1EntityMapEpoch();
  return COD1_ALLY_PRESENT |
-    (drawOnCompass&&epoch&&epoch!=cod1CompassDisabledEpoch?COD1_ALLY_COMPASS:0);
+    (drawOnCompass&&G_Cod1CompassEnabled(epoch)?COD1_ALLY_COMPASS:0);
 }
 /* Share immutable display metadata between actors with the same original
  * name and weapon. Allocation and visibility still come from each snapshot. */

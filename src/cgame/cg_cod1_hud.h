@@ -1,6 +1,7 @@
 #include "../game/bg_cod1_combat.h"
 #include "../game/bg_cod1_friendly14.h"
 #include "cg_cod1_compass.h"
+#include "../game/bg_cod1_vehicle_compass14.h"
 #include "cg_cod1_damage.h"
 #include "cg_cod1_scope.h"
 #include "cg_cod1_scope_reticle.h"
@@ -17,7 +18,9 @@ typedef struct {
     qhandle_t scopeSoftLine, scopeSoftLineH, scopeCenter[CW_MAX_DEFS];
     qhandle_t hipCenter[CW_MAX_DEFS], hipSide[CW_MAX_DEFS];
     qhandle_t compassBack, compassFace, compassHighlight, compassArrow;
-    qhandle_t compassFriendly;
+    qhandle_t compassFriendly,compassTank;
+    C1VCM14_Marker tanks[C1VCM14_COUNT];
+    int tankServerCount,tankTime;
     qhandle_t compassObjective, compassObjectiveUp, compassObjectiveDown, compassObjectiveRing;
     qhandle_t friendlyHint, friendlyFire, noWeaponIcon, hitDirection;
     fontInfo_t font;
@@ -118,6 +121,7 @@ static int CodHud_Init(void) {
     codHud.compassFace=trap_R_RegisterShaderNoMip("gfx/hud/hud@compassface.tga");
     codHud.compassHighlight=trap_R_RegisterShaderNoMip("gfx/hud/hud@compasshighlight.tga");
     codHud.compassArrow=trap_R_RegisterShaderNoMip("gfx/hud/hud@compass_arrow.tga");
+    codHud.compassTank=trap_R_RegisterShaderNoMip("gfx/hud/hud@objective_tank.tga");
     codHud.compassFriendly=trap_R_RegisterShaderNoMip("gfx/hud/hud@objective_friendly.tga");
     codHud.compassObjective=trap_R_RegisterShaderNoMip("hudObjective");
     codHud.compassObjectiveUp=trap_R_RegisterShaderNoMip("hudObjectiveUp");
@@ -297,10 +301,8 @@ static void CodHud_CompassPointerQuad(qhandle_t shader,float centerX,float cente
     }
     trap_R_AddPolyToScene(shader,4,v);
 }
-/* RTCW snapshot fields give a deliberately limited ally approximation:
- * native CoD1 uses engine cache slots (syscall 0xe0), packed position, and an
- * explicit server-side drawcompassfriendlies switch, whose protocol is not
- * yet available here. Geometric placement and sprite heading are native. */
+/* Infantry uses the snapshot ally flags. Its off-screen cache is separate
+ * from the tank cache below. */
 /* Typed CoD actor bodies are ET_GENERAL. Only their live publication
  * may supply the native friend/compass flags; ordinary map models cannot. */
 static int CodHud_ActorAlly(const entityState_t *e){
@@ -339,6 +341,55 @@ static void CodHud_Allies(float pointerYaw,float size,float centerX,float center
         count++;
     }
     if(count)trap_R_RenderScene(&rd);
+}
+/* CGAME D9A0..DF78 and ui/hud.menu ownerdraw 89. Full snapshot poses
+ * arrive first. The packed word is relative to that snapshot's player,
+ * not the predicted player at the time the marker is drawn. */
+static void CodHud_Tanks(float pointerYaw,float size,float centerX,float centerY) {
+    const playerState_t *ps=&cg.predictedPlayerState;
+    refdef_t rd;
+    int i,rendered=0,serverCount;
+    if(!cg.snap||!cgs.cod1MapEntities||cgs.gametype!=GT_SINGLE_PLAYER||!codHud.compassTank)return;
+    serverCount=cg.snap->snapFlags&SNAPFLAG_SERVERCOUNT;
+    if(codHud.tankServerCount!=serverCount||cg.time<codHud.tankTime)
+        memset(codHud.tanks,0,sizeof(codHud.tanks));
+    codHud.tankServerCount=serverCount;codHud.tankTime=cg.time;
+    for(i=0;i<cg.snap->numEntities;i++){
+        const entityState_t *s=cg.snap->entities+i;
+        const centity_t *cent;
+        int k=C1VCM14_Slot(s);
+        if(k<0||(unsigned)s->number>=MAX_GENTITIES||(s->eFlags&(EF_NODRAW|EF_DEAD)))continue;
+        cent=cg_entities+s->number;
+        if(!cent->currentValid||C1VCM14_Slot(&cent->currentState)!=k||
+           cent->currentState.effect1Time!=s->effect1Time||
+           cent->currentState.effect2Time!=s->effect2Time||
+           cent->currentState.effect3Time!=s->effect3Time)continue;
+        C1VCM14_Position(codHud.tanks+k,cg.time,cent->lerpOrigin[0],cent->lerpOrigin[1],cent->lerpAngles[YAW],0);
+    }
+    C1VCM14_Unpack(codHud.tanks,cg.time,cg.snap->ps.origin,C1VCM14_Read(&cg.snap->ps));
+    for(i=0;i<C1VCM14_COUNT;i++){
+        C1VCM14_Marker *m=codHud.tanks+i;
+        float dx,dy,distance,alpha,yaw,angle,radius,rotation;
+        if(!C1VCM14_Current(m,cg.time))continue;
+        if(m->direction){
+            dx=m->x;dy=m->y;distance=cg_hudCompassMaxRange.value;
+            alpha=(1.0f+cg_hudObjectiveMinAlpha.value)*0.5f;
+        }else{
+            dx=m->x-ps->origin[0];dy=m->y-ps->origin[1];
+            distance=(float)sqrt(dx*dx+dy*dy);
+            alpha=CodHud_CompassMarkerAlpha(distance);
+        }
+        yaw=(dx==0&&dy==0)?0:(float)(atan2(dy,dx)*(180.0/M_PI));
+        if(yaw<0)yaw+=360;
+        angle=CodCompass_Short360(yaw-pointerYaw)*(float)(M_PI/180.0);
+        rotation=CodCompass_Short360(cg.refdefViewAngles[YAW]-m->yaw);
+        radius=CodHud_CompassRadius(distance,size);
+        if(!rendered){trap_R_ClearScene();CodHud_CompassPointerScene(&rd);rendered=1;}
+        CodHud_CompassPointerQuad(codHud.compassTank,
+            centerX-(float)sin(angle)*radius,centerY-(float)cos(angle)*radius,
+            size*16.0f,rotation,alpha);
+    }
+    if(rendered)trap_R_RenderScene(&rd);
 }
 /* Native state 4 with a nonzero world position is the sole source of these
  * glyphs. A state transition into 4 starts one ten-second pulse sequence. */
@@ -441,8 +492,7 @@ static void CodHud_Compass(void) {
     CodHud_Pic((35+25)*size-25,(395-345)*size+505-160*size,
                40*size,40*size,codHud.compassArrow);
     CodHud_Allies(pointerYaw,size,centerX,centerY);
-    /* Tank markers depend on a native vehicle bit/syscall which RTCW does
-     * not transmit. Objective records are delivered by CoD configstrings. */
+    CodHud_Tanks(pointerYaw,size,centerX,centerY);
     CodHud_ObjectiveMarkers(pointerYaw,size,centerX,centerY);
 }
 /* The scope mask does not contain the crosshair. Native soft-line materials

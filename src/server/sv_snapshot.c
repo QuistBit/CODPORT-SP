@@ -34,6 +34,7 @@ void SV_FinishFrameSlice(void);
 
 #include "sv_cod1_shared_api.h"
 #include "../game/bg_cod1_lean.h"
+#include "../game/bg_cod1_vehicle_compass14.h"
 
 
 qboolean SV_Cod1UnmountedSnapshotCurrent(const sharedEntity_t *ent);
@@ -249,7 +250,31 @@ Build a client snapshot structure
 typedef struct {
 	int numSnapshotEntities;
 	int snapshotEntities[MAX_SNAPSHOT_ENTITIES];
+    int hiddenTanks[C1VCM14_COUNT],tankCount;
 } snapshotEntityNumbers_t;
+
+/* GAME 12CF6/3F1E0 cycles by entity number, sending one distant
+ * marker per update. Each local snapshot owns its outgoing copy. */
+static void SV_Cod1TankMarker(const snapshotEntityNumbers_t *list,playerState_t *ps,const float eye[3]){
+    static int sequence,last=-1;
+    int i,start=0;
+    if(sequence!=sv.serverId){sequence=sv.serverId;last=-1;}
+    C1VCM14_Write(ps,0);
+    if(!list->tankCount){last=-1;return;}
+    while(start<list->tankCount&&list->hiddenTanks[start]<=last)start++;
+    for(i=0;i<list->tankCount;i++){
+        int n=list->hiddenTanks[(start+i)%list->tankCount];
+        sharedEntity_t *ent=SV_GentityNum(n);
+        int slot=C1VCM14_Slot(&ent->s);
+        uint32_t word;
+        if(slot<0||!ent->r.linked||(ent->r.svFlags&SVF_NOCLIENT)||
+           (sv.svEntities[n].snapshotCounter==sv.snapshotCounter&&!(ent->s.eFlags&EF_NODRAW)))continue;
+        word=C1VCM14_Pack((unsigned)slot,eye,ent->r.currentOrigin,ent->r.currentAngles[YAW]);
+        if(!word)continue;
+        C1VCM14_Write(ps,word);last=n;return;
+    }
+    last=-1;
+}
 
 /*
 =======================
@@ -508,6 +533,11 @@ static void SV_AddEntitiesVisibleFromPoint( vec3_t origin, clientSnapshot_t *fra
 		continue;
 
 notVisible:
+        /* Use the actual snapshot visibility decision, including portal
+         * reachability. Never force the model into the visible set. */
+        if(!portal&&sv_gametype->integer==GT_SINGLE_PLAYER&&
+           eNums->tankCount<C1VCM14_COUNT&&C1VCM14_Slot(&ent->s)>=0)
+            eNums->hiddenTanks[eNums->tankCount++]=e;
 
 		// Ridah, if this entity has changed events, then send it regardless of whether we can see it or not
 		// DHM - Nerve :: not in multiplayer please
@@ -581,6 +611,7 @@ static void SV_BuildClientSnapshot( client_t *client ) {
 
 	// clear everything in this snapshot
 	entityNumbers.numSnapshotEntities = 0;
+    entityNumbers.tankCount=0;
 	memset( frame->areabits, 0, sizeof( frame->areabits ) );
 	/* GAME init can unbind gentity while a full restart keeps client frames.
 	 * No old ring/player data may escape in the inactive pre-Begin snapshot.
@@ -637,6 +668,9 @@ static void SV_BuildClientSnapshot( client_t *client ) {
 	// of an entity being included twice.
 	qsort( entityNumbers.snapshotEntities, entityNumbers.numSnapshotEntities,
 		   sizeof( entityNumbers.snapshotEntities[0] ), SV_QsortEntityNumbers );
+
+    if(sv_gametype->integer==GT_SINGLE_PLAYER&&client==svs.clients)
+        SV_Cod1TankMarker(&entityNumbers,&frame->ps,org);
 
 	// now that all viewpoint's areabits have been OR'd together, invert
 	// all of them to make it a mask vector, which is what the renderer wants

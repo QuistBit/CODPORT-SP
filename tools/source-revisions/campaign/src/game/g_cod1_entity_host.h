@@ -4,6 +4,8 @@
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
 #include "cod1_gsc/gsc_fixture.h"
 int G_Cod1DrawCompassFriendlies(uint64_t,int);
+int G_Cod1CompassEnabled(uint64_t);
+void G_Cod1VehicleCompassFrame(void);
 int G_Cod1ScriptTracer(const GscSceneRequest*,int(*)(void*),void*);
 typedef int (*cod1CarbineSpawnCallback_t)(const char *,const float[3],int32_t,GscEntityRef *,char *,size_t);
 int G_Cod1EntitySelectCarbineSpawn(cod1CarbineSpawnCallback_t);
