@@ -1,6 +1,9 @@
 #ifndef BG_COD1_INVENTORY_H
 #define BG_COD1_INVENTORY_H
 #include "bg_cod1_weapondef.h"
+/* GAME 16AB0 stores !GetInt(0) per client. Keep its explicit veto in
+ * the shared mode stat so local item prediction sees the same decision. */
+#define COD1_BLOCK_AUTO_PICKUP (1 << 13)
 /* Stable inventory slots and mode bits; definition indices may depend on
  * which resource families are installed. Thompson retains mode bit zero. */
 static int CW_WeaponRoot(int weapon) {

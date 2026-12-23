@@ -23,7 +23,7 @@ static struct {
     int active,cancelled,checking,hasItem,hasPlayer;
     uint64_t serial,epoch;
     int time,count,maxclients;
-    int spawnCount,health,playerHealth,pmFlags,team,noclip,autoActivate;
+    int spawnCount,health,playerHealth,pmFlags,team,noclip,autoActivate,automatic;
     gclient_t *playerClient;
     gentity_t *entities;
     gclient_t *clients;
@@ -158,6 +158,15 @@ static int LiveItemBody(const GscEntityRef *ref) {
 static int LiveItemBodyWithCurrentRegistry(const GscEntityRef *ref) {
     return LiveItemBodyOwner(ref) && LiveItemBodyFields(ref);
 }
+/* An ordinary touch never switches weapons. This gate is also
+ * checked after service callbacks while an acquisition is pending. */
+static int LiveItemAutoAllowed(const Cod1LiveItem *row,const gclient_t *client){
+    if(!client||client->pers.autoActivate!=PICKUP_TOUCH||
+       (client->ps.stats[STAT_COD1_MODE]&COD1_BLOCK_AUTO_PICKUP))return 0;
+    if(row->descriptor.type!=1)return 1;
+    return G_Cod1GscNativeCampaignActive()&&row->wp>0&&row->wp<WP_NUM_WEAPONS&&
+        COM_BitCheck(client->ps.weapons,row->wp);
+}
 static int LiveItemScope(void) {
     return cod1LiveItemGuard.active && !cod1LiveItemGuard.cancelled &&
         LiveItemMap() && cod1LiveItems.selected &&
@@ -183,7 +192,8 @@ static int LiveItemScope(void) {
             cod1LiveItemGuard.playerClient->ps.pm_flags==cod1LiveItemGuard.pmFlags &&
             cod1LiveItemGuard.playerClient->sess.sessionTeam==cod1LiveItemGuard.team &&
             cod1LiveItemGuard.playerClient->noclip==cod1LiveItemGuard.noclip &&
-            cod1LiveItemGuard.playerClient->pers.autoActivate==cod1LiveItemGuard.autoActivate));
+            cod1LiveItemGuard.playerClient->pers.autoActivate==cod1LiveItemGuard.autoActivate &&
+            (!cod1LiveItemGuard.automatic||LiveItemAutoAllowed(&cod1LiveItemGuard.row,cod1LiveItemGuard.playerClient))));
 }
 static int LiveItemCurrent(void *context) {
     int ok;
@@ -583,8 +593,10 @@ int G_Cod1ItemLifecyclePickup(const GscEntityRef *input,const GscEntityRef *play
     if(!LiveItemBegin(&item,&player))goto refuse;
     cod1LiveItemGuard.sourceItem=input;cod1LiveItemGuard.sourcePlayer=playerInput;
     row=cod1LiveItemGuard.row;
-    if(!activated && (row.descriptor.type==1 ||
-       g_entities[player.slot].client->pers.autoActivate==PICKUP_ACTIVATE))goto done;
+    if(!activated){
+        if(!LiveItemAutoAllowed(&row,cod1LiveItemGuard.playerClient))goto done;
+        cod1LiveItemGuard.automatic=1;
+    }
     if(g_entities[player.slot].health<=0 ||
        g_entities[player.slot].client->ps.stats[STAT_HEALTH]<=0 ||
        g_entities[player.slot].client->noclip ||
@@ -593,7 +605,7 @@ int G_Cod1ItemLifecyclePickup(const GscEntityRef *input,const GscEntityRef *play
     if(row.ordinary){
         /* An ordinary inventory pickup consumes one item even when count=0
          * requests the definition default. The other service counts units. */
-        if(!row.immediate||!activated||!ScriptItemService()||
+        if(!row.immediate||!ScriptItemService()||
            !LiveItemResourceCurrent(&row)||!LiveItemCurrent(&cod1LiveItemGuard))goto done;
         serviceResult=cod1LiveItemGuard.services.script_acquire(&item,&player,&accepted,
             LiveItemCurrent,&cod1LiveItemGuard);
@@ -662,9 +674,9 @@ void G_Cod1ItemLifecycleTouch(gentity_t *item,gentity_t *player,trace_t *trace) 
        !G_Cod1EntityCapture(player,&p))return;
     client=player->client;spawn=client->ps.persistant[PERS_SPAWN_COUNT];
     activated=client->pers.autoActivate==PICKUP_FORCE;
-    /* A weapon touch without explicit activation cannot acquire anything.
-     * Preserve reentrant guard cancellation; skip only an idle transaction. */
-    if(!activated&&!cod1LiveItemGuard.active&&G_Cod1ItemLifecycleOwns(&i)&&cod1LiveItems.rows[i.slot].descriptor.type==1)return;
+    /* Keep reentrant cancellation even if this touch would be ineligible. */
+    if(!activated&&!cod1LiveItemGuard.active&&G_Cod1ItemLifecycleOwns(&i)&&
+       !LiveItemAutoAllowed(&cod1LiveItems.rows[i.slot],client))return;
     if(activated)started=(uint32_t)trap_Milliseconds();
     ok=G_Cod1ItemLifecyclePickup(&i,&p,activated,&accepted,error,sizeof(error));
     if(activated)elapsed=(uint32_t)trap_Milliseconds()-started;

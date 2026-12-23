@@ -78,6 +78,9 @@ static int player_native_invoke(GscRuntime *r,const Value *receiver,int descript
         if(!r->program->player_stance_permissions_selected||
            !scalar_get_integer(r,&args[0],line,&request.value))return 0;
     }
+    if(kind==GSC_PLAYER_SET_AUTO_PICKUP){
+        if(!r->program->map_player_methods_selected||!scalar_get_integer(r,&args[0],line,&request.value))return 0;
+    }
     if(kind==GSC_PLAYER_SET_ANGLES||kind==GSC_PLAYER_SET_VELOCITY){
         uint32_t *bits=kind==GSC_PLAYER_SET_ANGLES?request.angles_bits:request.velocity_bits;
         const char *name=kind==GSC_PLAYER_SET_ANGLES?"setPlayerAngles":"setVelocity";

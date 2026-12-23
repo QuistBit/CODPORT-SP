@@ -322,7 +322,8 @@ static void CG_TouchItem( centity_t *cent ) {
 //	}
 
 //----(SA) autoactivate
-	if ( !cg_autoactivate.integer ) {
+	if ( !cg_autoactivate.integer ||
+         (cgs.gametype==GT_SINGLE_PLAYER && (cg.predictedPlayerState.stats[STAT_COD1_MODE]&COD1_BLOCK_AUTO_PICKUP)) ) {
 		return;
 	}
 //----(SA) end

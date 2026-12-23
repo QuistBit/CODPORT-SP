@@ -35,13 +35,92 @@ static int G_Cod1PlayerLifetimePrivate(const void*p,size_t n){return 0;}
 static int G_Cod1PlayerLifetimeSameCompleted(const cod1PlayerLifetime_t*r){return r->stamp==serial;}
 static void G_Cod1PlayerLifetimeActivity(gentity_t*e){assert(e==g_entities);updates++;}
 static void EntityError(char*p,size_t n,const char*m){snprintf(p,n,"%s",m);}
+static int campaign=1;
+static int G_Cod1GscNativeCampaignActive(void){return campaign;}
+#define COD1_GSC_TEST_WIP 1
+#define CW_WeaponDef(w) ((w)==WP_MP40)
+typedef struct {int wp;struct {int type;} descriptor;} Cod1LiveItem;
+static struct {playerState_t predictedPlayerState;} cg;
+static struct {int gametype;} cgs;
+static struct {int integer;} cg_predictItems,cg_autoactivate;
+typedef struct {int visited;} centity_t;
+typedef int cod1WeaponRegistrationReceipt_t;
+typedef int cod1AmmoRegistryReceipt_t;
+typedef struct {void *user;int (*current)(void*);} cod1ItemLifecycleServices_t;
+static uint64_t cod1EntityEpoch=51;
+static int LiveItemMap(void){return 1;}
+static int CAR_Current(const void *p){return 1;}
+static int LiveItemBodyWithCurrentRegistry(const GscEntityRef*e){return 1;}
 @GAME@
+static int during_acquire(void*u){
+ gclient_t *who=u;
+ if(fault==1)who->ps.stats[STAT_COD1_MODE]|=COD1_BLOCK_AUTO_PICKUP;
+ if(fault==2)who->ps.weapons[WP_MP40/32]&=~(1u<<(WP_MP40%32));
+ if(fault==3)who->pers.autoActivate=PICKUP_ACTIVATE;
+ if(fault==4)assert(!LiveItemCurrent(&cod1LiveItemGuard));
+ return 1;
+}
+static void acquisition(void){
+ gclient_t saved=client;
+ for(fault=0;fault<=4;fault++){
+  client=saved;
+  client.ps.weapons[WP_MP40/32]|=1u<<(WP_MP40%32);
+  client.pers.autoActivate=PICKUP_TOUCH;
+  memset(&cod1LiveItemGuard,0,sizeof(cod1LiveItemGuard));
+  cod1LiveItems.selected=1;cod1LiveItems.epoch=cod1EntityEpoch;
+  cod1LiveItems.services.user=&client;
+  cod1LiveItems.services.current=during_acquire;
+  cod1LiveItemGuard.active=cod1LiveItemGuard.hasPlayer=cod1LiveItemGuard.automatic=1;
+  cod1LiveItemGuard.epoch=cod1EntityEpoch;
+  cod1LiveItemGuard.time=level.time;
+  cod1LiveItemGuard.services=cod1LiveItems.services;
+  cod1LiveItemGuard.clients=level.clients;
+  cod1LiveItemGuard.maxclients=level.maxclients;
+  cod1LiveItemGuard.player=owner;
+  cod1LiveItemGuard.playerClient=&client;
+  cod1LiveItemGuard.autoActivate=PICKUP_TOUCH;
+  cod1LiveItemGuard.row.descriptor.type=1;
+  cod1LiveItemGuard.row.wp=WP_MP40;
+  assert(LiveItemScope());
+  assert(LiveItemCurrent(&cod1LiveItemGuard)==(fault==0));
+ }
+ client=saved;
+ puts("PASS pending touch rechecks pickup permission, weapon, preference and reentry");
+}
+static void touch(int blocked){
+ gentity_t item={0},who={0};
+ gitem_t data={0};
+ Cod1LiveItem row={0};
+ gclient_t local=client;
+ centity_t predicted={0};
+ cgs.gametype=GT_SINGLE_PLAYER;cg_predictItems.integer=cg_autoactivate.integer=1;
+ cg.predictedPlayerState=local.ps;
+ CG_TouchItem(&predicted);
+ assert(predicted.visited==!blocked);
+ who.client=&local;item.item=&data;
+ local.pers.autoActivate=PICKUP_TOUCH;
+ data.giType=IT_HEALTH;row.descriptor.type=3;
+ assert(G_ItemAutoTouchAllowed(&item,&who)==!blocked);
+ assert(LiveItemAutoAllowed(&row,&local)==!blocked);
+ data.giType=IT_WEAPON;row.descriptor.type=1;row.wp=data.giTag=WP_MP40;
+ assert(!G_ItemAutoTouchAllowed(&item,&who)&&!LiveItemAutoAllowed(&row,&local));
+ local.ps.weapons[WP_MP40/32]|=1u<<(WP_MP40%32);
+ assert(G_ItemAutoTouchAllowed(&item,&who)==!blocked);
+ assert(LiveItemAutoAllowed(&row,&local)==!blocked);
+ campaign=0;
+ assert(!G_ItemAutoTouchAllowed(&item,&who)&&!LiveItemAutoAllowed(&row,&local));
+ campaign=1;
+ local.pers.autoActivate=PICKUP_ACTIVATE;
+ assert(!G_ItemAutoTouchAllowed(&item,&who)&&!LiveItemAutoAllowed(&row,&local));
+ local.pers.autoActivate=PICKUP_FORCE;
+ assert(G_ItemAutoTouchAllowed(&item,&who)&&!LiveItemAutoAllowed(&row,&local));
+}
 static int cert(uint64_t n){return n==51;}
 static int lookup(void*u,const char*a,const char*b,GscEntityRef*e,int*f,char*m,size_t n){
  *e=owner;*f=1;return 1;
 }
 static int player(void*u,const GscPlayerNativeRequest*q,GscPlayerNativeResult*r,char*err,size_t n,int(*f)(void*),void*c){
- return PlayerMotionControlInvoke(q,r,err,n,f,c);
+ return PlayerControlInvoke(q,r,err,n,f,c);
 }
 static int gate(void*u,uint64_t id,int t,int kind,int phase,int*on,char*e,size_t n){*on=0;return 1;}
 static int console_emit_test(void*u,uint64_t id,int t,const GscConsoleEvent*v,char*e,size_t n){abort();return 0;}
@@ -52,8 +131,8 @@ static int script(void*u,const char*path,GscSessionSource*src,char*err,size_t n)
  if(!strcmp(path,"maps/leaving.gsc"))text="main(){e=getent(\"hero\",\"targetname\");e maps\\ride::seat();}";
  if(!strcmp(path,"maps/ride.gsc")){
   const char*cases[]={
-   "seat(){self allowLeanLeft(0);self allowLeanRight(0);wait 0.05;"
-   "self allowLeanLeft(-1);wait 0.05;self allowLeanLeft(0);self allowLeanRight(1);wait 0.05;"
+   "seat(){self allowLeanLeft(0);self allowLeanRight(0);self setAutoPickup(0);wait 0.05;"
+   "self setAutoPickup(-2,1);self allowLeanLeft(-1);wait 0.05;self allowLeanLeft(0);self allowLeanRight(1);wait 0.05;"
    "self setVelocity((6.5,-18,42.25),\"unused\");self allowLeanLeft(1,\"unused\");}",
    "seat(){self allowLeanLeft((0,0,0));}",
    "seat(){self allowLeanRight(\"bad\");}",
@@ -61,7 +140,9 @@ static int script(void*u,const char*path,GscSessionSource*src,char*err,size_t n)
    "seat(){self setVelocity();}",
    "seat(){self allowLeanRight();}",
    "seat(){self allowLeanLeft(0);}",
-   "seat(){self setVelocity((1,2,3));}"};
+   "seat(){self setVelocity((1,2,3));}",
+   "seat(){self setAutoPickup((1,2,3));}",
+   "seat(){self setAutoPickup();}"};
   text=cases[scenario];
  }
  if(!text)return 0;
@@ -135,13 +216,13 @@ static void trial(int stack,int bad){
  }
  if(bad)MUST(!ok&&!updates&&error[0]);
  else{
-  MUST(ok&&updates==2);
+  MUST(ok&&updates==3);touch(1);
   directions(COD1_BLOCK_LEAN_LEFT|COD1_BLOCK_LEAN_RIGHT);
-  MUST(gsc_session_advance(s,id,550,error,sizeof(error))&&updates==3);
+  MUST(gsc_session_advance(s,id,550,error,sizeof(error))&&updates==5);touch(0);
   directions(COD1_BLOCK_LEAN_RIGHT);
-  MUST(gsc_session_advance(s,id,600,error,sizeof(error))&&updates==5);
+  MUST(gsc_session_advance(s,id,600,error,sizeof(error))&&updates==7);
   directions(COD1_BLOCK_LEAN_LEFT);
-  MUST(gsc_session_advance(s,id,650,error,sizeof(error))&&updates==7);
+  MUST(gsc_session_advance(s,id,650,error,sizeof(error))&&updates==9);
   directions(0);
   VectorSet(before.velocity,6.5f,-18,42.25f);
  }
@@ -172,17 +253,17 @@ static void refusals(void){
   if(fault==9){request.kind=GSC_PLAYER_ALLOW_LEAN_LEFT;request.velocity_bits[1]=1;}
   if(fault==10)request.weapon[1]=1;
   result=expected;
-  assert(!PlayerMotionControlInvoke(&request,&result,error,sizeof(error),current,&request));
+  assert(!PlayerControlInvoke(&request,&result,error,sizeof(error),current,&request));
   assert(!memcmp(&before,&client.ps,sizeof(before))&&!memcmp(&expected,&result,sizeof(result)));
   assert(!updates&&!cod1PlayerNativeBusy);
  }
 }
 int main(void){
  for(int mode=0;mode<2;mode++){
-  for(int bad=0;bad<=7;bad++)trial(mode,bad);
-  printf("PASS mode=%d seat to exit, 16 input pairs, preserved stance and weapon bits, 7 refusals\n",mode);
+  for(int bad=0;bad<=9;bad++)trial(mode,bad);
+  printf("PASS mode=%d seat to exit, 16 input pairs, touch and use, prediction, preserved stance and weapon bits, 9 refusals\n",mode);
  }
- refusals();
+ acquisition();refusals();
  puts("PASS 10 atomic player motion refusals");
  return 0;
 }
@@ -194,7 +275,18 @@ def source():
     host = CAMPAIGN / "src/game/gsc_host/g_cod1_player_natives.inc"
     motion = CAMPAIGN / "src/game/bg_pmove.c"
     link = game / "bg_cod1_link_move.h"
+    inventory = game / "bg_cod1_inventory.h"
+    items = CAMPAIGN / "src/game/gsc_host/g_cod1_item_lifecycle.inc"
     parts = [
+        extract(inventory, "#define COD1_BLOCK_AUTO_PICKUP", "/* Stable inventory"),
+        routine(game / "q_shared.c", "qboolean COM_BitCheck("),
+        routine(CAMPAIGN / "src/game/g_items.c", "qboolean G_ItemAutoTouchAllowed("),
+        extract(items, "static struct {\n    uint64_t epoch,serial;", "} cod1LiveItemGuard;") + "} cod1LiveItemGuard;\n",
+        routine(items, "static int LiveItemAutoAllowed("),
+        routine(items, "static int LiveItemScope("),
+        routine(items, "static int LiveItemCurrent("),
+        extract(ROOT / "src/cgame/cg_predict.c", "static void CG_TouchItem(", "if ( !BG_PlayerTouchesItem(") +
+        "cent->visited++;\n}\n",
         extract(host, "static int cod1PlayerNativeBusy", "static int PlayerNativeWeapon("),
         (game / "gsc_host/g_cod1_player_stance_permissions.inc").read_text(encoding="utf-8"),
         extract(motion, "void PM_UpdateLean(", "\tif ( ps->aiChar )") + "\n}\n",
@@ -203,7 +295,7 @@ def source():
         routine(link, "static int BG_Cod1LinkBound("),
         routine(link, "static int BG_Cod1LinkLean("),
     ]
-    assert "after.stats[STAT_COD1_MODE]&=COD1_MOTION_PERMISSION_MASK;" in host.read_text()
+    assert "after.stats[STAT_COD1_MODE]&=(COD1_MOTION_PERMISSION_MASK|COD1_BLOCK_AUTO_PICKUP);" in host.read_text()
     return CHECK.replace("@GAME@", "\n".join(parts))
 
 

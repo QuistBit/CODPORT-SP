@@ -156,7 +156,7 @@ static int PlayerNativeInvoke(void *user,const GscPlayerNativeRequest *input,
        PlayerNativeOverlap(input,sizeof(*input),output,sizeof(*output))||
        PlayerNativeOverlap(input,sizeof(*input),error,size)||
        PlayerNativeOverlap(output,sizeof(*output),error,size))return 0;
-    if(input->kind>=GSC_PLAYER_ALLOW_STAND&&input->kind<=GSC_PLAYER_SET_VELOCITY)return PlayerMotionControlInvoke(input,output,error,size,current,lease);
+    if(input->kind>=GSC_PLAYER_ALLOW_STAND&&input->kind<=GSC_PLAYER_SET_AUTO_PICKUP)return PlayerControlInvoke(input,output,error,size,current,lease);
     if(input->kind==GSC_PLAYER_SET_ANGLES)return PlayerViewAnglesInvoke(input,output,error,size,current,lease);
     if(input->angles_bits[0]||input->angles_bits[1]||input->angles_bits[2])return 0;
     if(input->kind==GSC_PLAYER_SHELLSHOCK||input->kind==GSC_PLAYER_STOP_SHELLSHOCK||
@@ -279,7 +279,7 @@ static int PlayerLegacyInvoke(const GscPlayerNativeRequest *input,
     case GSC_PLAYER_TAKE_ALL_WEAPONS:
         memset(after.weapons,0,sizeof(after.weapons));memset(after.cod1Slots,0,sizeof(after.cod1Slots));
         memset(after.ammo,0,sizeof(after.ammo));memset(after.ammoclip,0,sizeof(after.ammoclip));
-        after.stats[STAT_COD1_MODE]&=COD1_MOTION_PERMISSION_MASK;sendWeapon=WP_NONE;PlayerNativeActionReset(&after,WP_NONE);break;
+        after.stats[STAT_COD1_MODE]&=(COD1_MOTION_PERMISSION_MASK|COD1_BLOCK_AUTO_PICKUP);sendWeapon=WP_NONE;PlayerNativeActionReset(&after,WP_NONE);break;
     case GSC_PLAYER_SWITCH_TO_WEAPON:
         if(!COM_BitCheck(before.weapons,weapon))goto refuse;
         CW_SetMode(&after,weapon,definition);sendWeapon=weapon;PlayerNativeActionReset(&after,weapon);break;

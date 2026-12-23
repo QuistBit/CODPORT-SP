@@ -1142,20 +1142,24 @@ Touch_Item
 ==============
 */
 qboolean G_ItemAutoTouchAllowed( gentity_t *ent, gentity_t *other ) {
-	/* CoD map GSCs can disable automatic touch via setautopickup(false),
-	 * which the port cannot execute yet.  Keep weapons for the aimed Use
-	 * interaction until that script flag exists, without changing automatic
-	 * ammo/health pickup.  Cmd_Activate_f sets PICKUP_FORCE explicitly. */
-	if ( !ent || !other || !other->client ||
-		 other->client->pers.autoActivate == PICKUP_ACTIVATE ) {
-		return qfalse;
-	}
-	if ( g_gametype.integer == GT_SINGLE_PLAYER && ent->item &&
-		 ent->item->giType == IT_WEAPON && CW_WeaponDef( ent->item->giTag ) &&
-		 !other->client->ps.aiChar &&
-		 other->client->pers.autoActivate != PICKUP_FORCE ) {
-		return qfalse;
-	}
+    if(!ent||!other||!other->client||other->client->pers.autoActivate==PICKUP_ACTIVATE)return qfalse;
+    if(g_gametype.integer==GT_SINGLE_PLAYER&&!other->client->ps.aiChar&&
+       other->client->pers.autoActivate!=PICKUP_FORCE){
+        /* GAME 1B4C0 gates all automatic contacts. 011A7 permits a
+         * weapon touch only for existing owners. Normal ammo/capacity
+         * checks still run in Touch_Item before inventory changes. */
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+        int campaign=G_Cod1GscNativeCampaignActive();
+        if(campaign&&(other->client->ps.stats[STAT_COD1_MODE]&COD1_BLOCK_AUTO_PICKUP))return qfalse;
+#endif
+        if(ent->item&&ent->item->giType==IT_WEAPON&&CW_WeaponDef(ent->item->giTag)){
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+            int wp=ent->item->giTag;
+            if(campaign&&wp>0&&wp<WP_NUM_WEAPONS&&COM_BitCheck(other->client->ps.weapons,wp))return qtrue;
+#endif
+            return qfalse;
+        }
+    }
 	return qtrue;
 }
 
