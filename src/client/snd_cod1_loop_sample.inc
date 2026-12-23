@@ -1,4 +1,4 @@
-/* V5: loaded, spatial, auto-channel loops. All entry points already own
+/* Loaded spatial auto loops and weapon master pairs. Callers own
  * the sound critical section and the outer SCL operation. File registration
  * and backend calls can retire the current scene. Keep a copied wire/key
  * pair per live entity. Sequence is the transport revision, not the sound
@@ -40,14 +40,16 @@ static int SCL_SampleStop(SCLLease *l, const C1LPacket *p) {
     memset(b, 0, sizeof(*b));
     return 1;
 }
+static int SLD_PlayLoop(const SLDLoop*,const C1LRange*,float);
 static int SCL_SampleUpdate(SCLLease *l, const cod1LoopStreamRequest *r) {
     const C1LPacket *p = &r->packet;
     unsigned i = p->sound.entity;
     SCLSample *b = sclSamples + i;
     uint64_t seq = p->sound.sequence;
     SLDLoop a;
-    int h;
-    if (p->native_parameters != C1L_SAMPLE || p->sound.channel ||
+    C1LRange second;
+    int h,paired=p->native_parameters==C1L_BLEND;
+    if (!C1L_IsSample(p) || p->sound.channel!=(paired?2u:0u) ||
         seq == UINT64_MAX || seq < sclLastSequence[i] ||
         !memchr(p->sound.path, 0, MAX_QPATH) ||
         (b->frame && r->frame < b->frame)) return 0;
@@ -77,7 +79,7 @@ static int SCL_SampleUpdate(SCLLease *l, const cod1LoopStreamRequest *r) {
     a.key.entity_epoch = p->entity_epoch;
     a.key.entity = i;
     a.key.generation = p->generation;
-    a.key.channel = CHAN_AUTO;
+    a.key.channel = paired ? CHAN_WEAPON : CHAN_AUTO;
     /* The alias table lives for the authenticated map effects epoch. */
     a.key.alias_generation = p->sound.epoch;
     strcpy(a.key.alias, p->alias);
@@ -93,9 +95,12 @@ static int SCL_SampleUpdate(SCLLease *l, const cod1LoopStreamRequest *r) {
     a.key.handle = h;
     a.key.resource = S_Cod1LoadedResource(h);
     if (!a.key.resource || Q_stricmp(s_knownSfx[h].soundName, p->sound.path)) return 0;
-    a.native_channel = C1SC_AUTO;
+    a.native_channel = paired ? C1SC_WEAPON : C1SC_AUTO;
     a.spatial = 1;
-    a.range = p->range;
+    if(paired){
+        a.mix_mode=1;
+        C1L_BlendRanges(&p->blend,&a.range,&second);
+    }else a.range = p->range;
     a.dist_min = p->sound.dist_min;
     a.dist_max = p->sound.dist_max;
     memcpy(a.origin, p->sound.origin, sizeof(a.origin));
@@ -103,7 +108,8 @@ static int SCL_SampleUpdate(SCLLease *l, const cod1LoopStreamRequest *r) {
      * original stamp. No end event or duration is forwarded to the script. */
     a.end_stamp = (int32_t)(uint32_t)(((uint64_t)s_paintedtime +
         (unsigned)s_knownSfx[h].soundLength) * 1000 / (unsigned)dma.speed);
-    if (S_Cod1LoadedLoop(&a) != 1 || !SCL_Current(l)) return 0;
+    if ((paired ? SLD_PlayLoop(&a,&second,p->blend.fraction) : S_Cod1LoadedLoop(&a))!=1 ||
+        !SCL_Current(l)) return 0;
     b->key = a.key;
     b->accepted = *p;
     b->frame = r->frame;

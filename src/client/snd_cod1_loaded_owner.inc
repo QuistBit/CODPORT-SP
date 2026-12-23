@@ -126,11 +126,22 @@ uint64_t S_Cod1LoadedResource(int handle) {
     if(!sfx->inMemory || sfx->defaultSound || sfx->soundCompressionMethod || !sfx->soundData || sfx->soundLength<=0)return 0;
     return sldResourceRates[handle]==dma.speed?sldResources[handle]:0;
 }
-int S_Cod1LoadedLoop(const SLDLoop *input) {
+/* The second range is another alias on the exact same PCM. No second
+ * sample is registered, no pointer is retained by the playback lane. */
+static int SLD_PlayLoop(const SLDLoop *input,const C1LRange *end,float fraction) {
+    C1LRange second;
     SLDLoop r;SLDLane next,*old=NULL;int i,slot=-1,ok=0;unsigned g,p;uint64_t operation;
     C1LParameters parameters;
     if(!input || sldBusy || sldRevision==UINT64_MAX)return 0;r=*input;
     if(!SLD_Request(&r) || r.frame<=sldEndedFrame)return 0;
+    second=end?*end:r.range;
+    if(end){
+        if(r.key.channel!=CHAN_WEAPON||r.native_channel!=C1SC_WEAPON||r.mix_mode!=1||
+           r.range.volume_min!=r.range.volume_max||second.volume_min!=second.volume_max||
+           r.range.pitch_min!=r.range.pitch_max||second.pitch_min!=r.range.pitch_min||
+           second.pitch_max!=r.range.pitch_min||!C1L_RangeValid(&second)||
+           !CQ_Finite(fraction)||fraction<0||fraction>1)return 0;
+    }else if(fraction!=0)return 0;
     if(r.sequence<sldSequence[r.key.entity])return 0;
     for(i=0;i<MAX_CHANNELS;i++){
         if(sldLanes[i].active && !sldLanes[i].finite && sldLanes[i].request.key.entity==r.key.entity){old=sldLanes+i;if(SLD_Pool(&old->request)==SLD_Pool(&r))slot=i;break;}
@@ -143,7 +154,9 @@ int S_Cod1LoadedLoop(const SLDLoop *input) {
     if(old && SLD_KeyEqual(&old->request.key,&r.key)){
         if(!SLD_ResourceCurrent(old) || r.frame<old->request.frame || s_paintedtime<old->last_clock)return 0;
         /* Refresh never re-registers, restarts or redraws pitch. */
-        next=*old;next.request=r;next.request.end_stamp=old->request.end_stamp;next.channel.master_vol=(int)(127*(float)((double)r.range.volume_min*(double).8f)+.5f);
+        if(!C1L_ResolveDraws(&r.range,&second,fraction,0,0,&parameters))return 0;
+        next=*old;next.request=r;next.request.end_stamp=old->request.end_stamp;
+        next.channel.master_vol=(int)(127*parameters.refresh_gain+.5f);
         next.last_clock=s_paintedtime;goto publish;
     }
     if(r.sequence==sldSequence[r.key.entity] && (old || sldHistory[r.key.entity].stopped ||
@@ -152,7 +165,7 @@ int S_Cod1LoadedLoop(const SLDLoop *input) {
     if(sldPlaybackSerial==UINT64_MAX)return 0;
     /* Native fresh prefix stays consumed even if a later backend fails. */
     g=(unsigned)rand();p=(unsigned)rand();
-    if(!C1L_ResolveDraws(&r.range,&r.range,0,g,p,&parameters))return 0;
+    if(!C1L_ResolveDraws(&r.range,&second,fraction,g,p,&parameters))return 0;
     if(slot<0)slot=SLD_Choose(&r,s_paintedtime);if(slot<0)return 0;
     next.active=1;next.start=next.last_clock=s_paintedtime;
     next.channel.cod1Alias=qtrue;next.channel.cod1Pitch=parameters.pitch;
@@ -170,6 +183,7 @@ publish:
     }
     sldBusy=0;return ok;
 }
+int S_Cod1LoadedLoop(const SLDLoop *input) {return SLD_PlayLoop(input,NULL,0);}
 int S_Cod1LoadedOneShot(const SLDLoop*input){SLDLoop r;SLDLane next;C1LParameters parameters;uint64_t operation;int slot,ok=0;unsigned g,p;
     if(!input || sldBusy || sldRevision==UINT64_MAX)return 0;r=*input;
     if(!SLD_Request(&r) || r.frame<sldEndedFrame || r.sequence<=sldShotSequence[r.key.entity])return 0;

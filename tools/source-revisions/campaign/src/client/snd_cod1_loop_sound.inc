@@ -112,7 +112,7 @@ int S_Cod1LoopStream(const struct cod1LoopStreamRequest_s*input){
  if(r.operation==C1L_END_FRAME){if(r.frame<=sclEndedFrame)goto done;for(i=1;i<MAX_STREAMING_SOUNDS;i++)if(SCL_Reserved(i)&&sclTracks[i].request.frame!=r.frame){after=sclRevision;if(!SCL_Close(i)||sclRevision!=after+1)goto done;l.revision=sclRevision;}if(SCL_Current(&l)&&SCL_SampleEnd(&l,r.frame)){for(i=0;i<1024;i++)if(sclDeferredFrame[i]!=r.frame)sclDeferredFrame[i]=0;sclEndedFrame=r.frame;ok=1;}goto done;}
  for(i=1;i<MAX_STREAMING_SOUNDS;i++)if(SCL_Reserved(i)&&sclTracks[i].request.packet.sound.entity==r.packet.sound.entity){replace=i;break;}
  if(r.packet.sound.sequence<sclLastSequence[r.packet.sound.entity])goto done;
- if(r.packet.native_parameters==C1L_SAMPLE){
+ if(C1L_IsSample(&r.packet)){
   if(r.operation==C1L_STOP)ok=SCL_SampleStop(&l,&r.packet);
   else if(!snd.s_soundMute&&dma.speed>0&&r.frame>sclEndedFrame)ok=SCL_SampleUpdate(&l,&r);
   goto done;
@@ -149,7 +149,10 @@ int S_Cod1LoopStream(const struct cod1LoopStreamRequest_s*input){
  if(r.packet.native_parameters){C1LParameters p;unsigned g=(unsigned)rand(),v=(unsigned)rand();
   /* Shared client-thread CRT state: never seed/reset it per owner/frame/map.
    * Native443440 draws only after in-range refresh miss, before slot/open. */
-  if(!C1L_ResolveDraws(&r.packet.range,&r.packet.range,0,g,v,&p))goto done;gain=p.gain;pitch=p.pitch;
+  if(r.packet.native_parameters==C1L_BLEND){
+   if(!C1L_BlendDraws(&r.packet.blend,g,v,&p))goto done;
+  }else if(!C1L_ResolveDraws(&r.packet.range,&r.packet.range,0,g,v,&p))goto done;
+  gain=p.gain;pitch=p.pitch;
  }
  slot=replace;for(i=MAX_STREAMING_SOUNDS-1;!slot&&i>0;i--)if(!SCA_Reserved(i)&&!SCV_Reserved(i)&&!SCL_Reserved(i)&&!streamingSounds[i].file)slot=i;if(!slot)goto done;
  length=FS_FOpenFileRead(r.packet.sound.path,&file,qtrue);l.file=file;if(!file||length<44||!SCL_Current(&l))goto done;
