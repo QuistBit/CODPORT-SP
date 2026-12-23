@@ -38,6 +38,7 @@ If you have questions concerning this license or the applicable additional terms
 #include "../qcommon/vm_local.h"
 #include "sv_cod1_navigation_owner.inc"
 #include "../game/bg_cod1_keybinding.h"
+#include "sv_cod1_campaign_transfer.inc"
 extern qboolean CL_Cod1KeyBindingQuery(cod1KeyBindingQuery_t *);
 extern qboolean CL_Cod1KeyBindingStartupQuery(cod1KeyBindingQuery_t *,int);
 static qboolean SV_Cod1BindingOwner(vm_t *owner,int serverId) {
@@ -1151,6 +1152,7 @@ static void SV_InitGameVM( qboolean restart ) {
 	sv_cod1EntityParseInit=1;sv_cod1EntityParseRewound=0;
 	// A fast restart can follow a native campaign that never opened BotLib.
 	VM_Call( gvm, GAME_INIT, svs.time, Com_Milliseconds(), restart, restart && !BotLibIsSetup() );
+	SV_Cod1CampaignSupport();
 	sv_cod1EntityParseInit=0;
 	SV_SetPoseFieldsSupport( gvm->dllHandle && gvm->entryPoint &&
         VM_Call(gvm,GAME_COD1_XANIM_PUBLISH,0,COD1_POSE_FIELDS_API)==COD1_POSE_FIELDS_API );

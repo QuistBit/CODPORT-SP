@@ -665,6 +665,9 @@ This is NOT called for map_restart
 ================
 */
 void SV_SpawnServer( char *server, qboolean killBots ) {
+#ifdef SV_COD1_CAMPAIGN_HANDOFF
+    unsigned campaignReceipt;
+#endif
 	int i;
 	int checksum;
 	qboolean isBot;
@@ -708,6 +711,9 @@ void SV_SpawnServer( char *server, qboolean killBots ) {
 	// done.
 
 	// shut down the existing game if it is running
+#ifdef SV_COD1_CAMPAIGN_HANDOFF
+    campaignReceipt=SV_Cod1CampaignTake(server);
+#endif
 	SV_ShutdownGameProgs();
 	Cod1LoadProfileMark( &loadProfile, "game_shutdown" );
 
@@ -803,6 +809,9 @@ void SV_SpawnServer( char *server, qboolean killBots ) {
 
 	// load and spawn all other entities
 	SV_InitGameProgs();
+#ifdef SV_COD1_CAMPAIGN_HANDOFF
+    SV_Cod1CampaignArrive(server,campaignReceipt);
+#endif
 	Cod1LoadProfileMark( &loadProfile, "world_setup_game_init" );
 
 	// don't allow a map_restart if game is modified
