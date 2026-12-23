@@ -1770,31 +1770,69 @@ static int session_after_vm(GscSession*,int,char*,size_t);
 #include "gsc_session_r232_function_admission.inc"
 #include "gsc_session_r232_developer.inc"
 #include "gsc_session_hud_elements.inc"
+/* Borrow one physical frame. The handler may attach the player to a
+ * vehicle. A retained current() token cannot authorize a later action. */
 typedef struct {
     SessionPlayerLease lease;
     GscEntityUseAction call;
     void *user;
-    GscEntityUseRequest q,seal;
-    int failed;
+    GscMapExecutionCertificate map;
+    GscRuntime *runtime;
+    const GscEntityUseRequest *input;
+    GscEntityUseRequest original,q,seal;
+    int checking,failed;
 } SessionUseBy;
-static int session_use_by_current(void *opaque){
-    SessionUseBy *b=opaque;
-    GscSession *s=b->lease.session;
-    if(b->failed||!session_player_current(&b->lease)||!s->entity_collision_enabled||
-       s->entity_collision.use_by!=b->call||s->entity_collision.user!=b->user||
-       memcmp(&b->q,&b->seal,sizeof(b->q))){b->failed=1;return 0;}
-    return 1;
+static SessionUseBy *session_use_call;
+static uintptr_t session_use_token;
+static int session_use_by_scope(SessionUseBy *b){
+    const GscSession *s=b->lease.session;
+    return session_use_call==b&&!b->failed&&s->busy&&!s->abort_requested&&!s->view.error[0]&&
+        s->view.state==GSC_SESSION_RUNNING&&s->view.session_id==b->lease.id&&
+        s->runtime==b->runtime&&gsc_runtime_program_identity(s->runtime)==b->original.program&&
+        s->view.logical_ms==b->original.now_ms&&s->view.last_host_ms==b->seal.game_time&&
+        s->view.origin_host_ms==b->seal.game_time-b->original.now_ms&&
+        s->root_map_enabled&&s->root_map.receipt==b->map.receipt&&s->root_map.current==b->map.current&&
+        s->entity_collision_enabled&&s->entity_collision.use_by==b->call&&s->entity_collision.user==b->user&&
+        !memcmp(b->input,&b->original,sizeof(b->original))&&!memcmp(&b->q,&b->seal,sizeof(b->q));
+}
+static int session_use_by_current(void *token){
+    SessionUseBy *b=session_use_call;
+    int ok;
+    if(!b||!token||(uintptr_t)token!=session_use_token)return 0;
+    if(b->checking){b->failed=1;return 0;}
+    b->checking=1;
+    ok=session_use_by_scope(b)&&session_player_current(&b->lease)&&session_use_by_scope(b)&&
+       session_animation_namespace_certificate(b->lease.session,&b->map)&&session_use_by_scope(b)&&
+       session_player_current(&b->lease)&&session_use_by_scope(b);
+    b->checking=0;
+    if(!ok)b->failed=1;
+    return ok;
 }
 static int session_use_by(void *user,const GscEntityUseRequest *q,char *error,size_t cap,
                           int (*current)(void *),void *context){
     GscSession *s=user;
     SessionUseBy b={0};
-    if(!s||!q||!s->entity_collision.use_by||!s->r237_frame_buckets_enabled)
-        return session_reject(error,cap,"useBy requires a selected frame and service");
+    void *token;
+    int ok;
+    if(session_use_call){session_use_call->failed=1;return 0;}
+    if(!s||!q||!current||!s->entity_collision.use_by||!s->r237_frame_buckets_enabled||
+       !s->root_map_enabled||!s->root_map.current||!s->root_map.receipt||!s->runtime||
+       session_use_token==UINTPTR_MAX||(cap&&!error)||
+       session_animation_namespace_private(s,q,sizeof(*q))||session_animation_namespace_private(s,error,cap)||
+       session_animation_namespace_overlap(q,sizeof(*q),error,cap)||
+       !q->program||q->game_time||q->now_ms<0||s->view.origin_host_ms<0||
+       s->view.origin_host_ms>INT32_MAX-q->now_ms||
+       q->owner.epoch!=s->root_map.receipt||q->activator.epoch!=s->root_map.receipt)
+        return session_reject(error,cap,"useBy requires a selected map frame and service");
     b.lease.session=s;b.lease.id=s->view.session_id;b.lease.current=current;b.lease.context=context;
-    b.q=*q;b.seal=b.q;b.call=s->entity_collision.use_by;b.user=s->entity_collision.user;
-    return session_use_by_current(&b)&&b.call(b.user,&b.q,error,cap,session_use_by_current,&b)==1&&
-        session_use_by_current(&b)&&!memcmp(q,&b.seal,sizeof(*q));
+    b.input=q;b.original=*q;b.runtime=s->runtime;b.map=s->root_map;
+    b.q=*q;b.q.game_time=(int)s->view.origin_host_ms+q->now_ms;b.seal=b.q;
+    b.call=s->entity_collision.use_by;b.user=s->entity_collision.user;
+    token=(void*)++session_use_token;session_use_call=&b;
+    ok=session_use_by_current(token)&&b.call(b.user,&b.q,error,cap,session_use_by_current,token)==1&&
+       session_use_by_current(token);
+    session_use_call=NULL;
+    return ok;
 }
 
 static int session_entity_make_fake_ai(void *user,const GscEntityRef *ref,int now,char *err,size_t cap,int (*current)(void *),void *ctx){

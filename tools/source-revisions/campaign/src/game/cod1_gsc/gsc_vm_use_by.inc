@@ -11,7 +11,8 @@ typedef struct {
 } GscUseByVm;
 static int use_by_scope(const GscUseByVm *b){
     GscRuntime *r=b->activation.r;
-    return !b->failed&&damage_activation_live(&b->activation,b->runtime,b->seal.now_ms)&&
+    return !b->failed&&b->seal.program&&b->seal.program==gsc_runtime_program_identity(r)&&
+        damage_activation_live(&b->activation,b->runtime,b->seal.now_ms)&&
         r->entity_collision_enabled&&r->entity_collision.use_by==b->call&&
         r->entity_collision.user==b->user&&!memcmp(&b->q,&b->seal,sizeof(b->q));
 }
@@ -40,6 +41,7 @@ static int entity_use_by_invoke(GscRuntime *r,const Value *self,const Value *arg
         return rfail(r,line,"useBy requires an entity, activator and current GAME service");
     b.call=r->entity_collision.use_by;b.user=r->entity_collision.user;
     b.q.owner=self->entity;b.q.activator=args->entity;b.q.now_ms=r->now_ms;
+    b.q.program=gsc_runtime_program_identity(r);
     b.seal=b.q;b.runtime=r->array_token;
     actor.kind=V_ENTITY;actor.entity=b.seal.activator;
     r->entity_method_busy=1;

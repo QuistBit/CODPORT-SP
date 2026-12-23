@@ -27,6 +27,9 @@ static int G_Cod1EntitySameAllocation(const GscEntityRef*q){
 }
 static int scenario,events,indexHost;
 static char order[16];
+static void*saved;
+static int (*stale)(void*);
+static uint64_t program;
 static void received(char letter){
  assert(events+1<sizeof(order));order[events++]=letter;order[events]=0;
 }
@@ -39,6 +42,9 @@ static int next(void*u,const GscEntityRef*q,int t,char*e,size_t n,int(*f)(void*)
 static int use(void*u,const GscEntityUseRequest *q,char*err,size_t cap,int(*f)(void*),void*c){
  assert(u==&indexHost&&q->owner.slot==CAR&&q->activator.slot==0&&q->now_ms==100);
  assert(q->owner.generation==12&&q->activator.generation==9&&f(c));
+ assert(q->program==program&&q->game_time==level.time);
+ if(saved)assert(!stale(saved));
+ saved=c;stale=f;
  assert(!strcmp(order,"M"));received('A');
  switch(scenario){
  case 1:return 0;
@@ -50,6 +56,8 @@ static int use(void*u,const GscEntityUseRequest *q,char*err,size_t cap,int(*f)(v
  case 7:((GscEntityUseRequest*)q)->owner.slot=DUMMY;assert(!f(c));
         ((GscEntityUseRequest*)q)->owner.slot=CAR;break;
  case 8:return 2;
+ case 13:((GscEntityUseRequest*)q)->game_time++;break;
+ case 14:((GscEntityUseRequest*)q)->program++;break;
  }
  return 1;
 }
@@ -101,6 +109,7 @@ static void trial(int stack,int bad){
  MUST(gsc_session_select_connectpaths(s,collision.notsolid));
  ok=gsc_session_load(s,"maps/trip.gsc",1,&id,error,sizeof(error));
  if(ok){
+  program=gsc_session_prepared_program_identity(s,id);MUST(program);
   if(stack)MUST(gsc_session_select_stack_vm(s,id,error,sizeof(error)));
   ok=gsc_session_start(s,id,level.time,error,sizeof(error));
  }
@@ -114,16 +123,17 @@ static void trial(int stack,int bad){
  if(!bad||bad==12)MUST(ok&&!strcmp(order,"MABW"));
  else{
   MUST(!ok&&error[0]);
-  if(bad<=8)MUST(!strcmp(order,"MA"));
+  if(bad<=8||bad>=13)MUST(!strcmp(order,"MA"));
   if(bad==9)MUST(!strcmp(order,"M"));
-  if(bad>=10)MUST(!events);
+  if(bad==10||bad==11)MUST(!events);
  }
+ if(saved)MUST(!stale(saved));
  MUST(gsc_session_destroy(s,error,sizeof(error)));
 }
 int main(void){
  for(int s=0;s<2;s++){
-  for(int i=0;i<13;i++)trial(s,i);
-  printf("PASS mode=%d useBy, trigger payload, wait, endon, extra argument and 11 refusal prefixes\n",s);
+  for(int i=0;i<15;i++)trial(s,i);
+  printf("PASS mode=%d useBy, trigger payload, wait, endon, extra argument and physical frame and 13 refusal prefixes\n",s);
  }
  return 0;
 }

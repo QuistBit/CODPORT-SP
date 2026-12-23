@@ -2674,7 +2674,8 @@ int gsc_runtime_retire_hud_elements(GscRuntime *,char *,size_t);
 #define GSC_USE_BY_METHOD 527
 typedef struct {
     GscEntityRef owner,activator;
-    int now_ms;
+    uint64_t program;
+    int now_ms,game_time;
 } GscEntityUseRequest;
 typedef int (*GscEntityUseAction)(void *,const GscEntityUseRequest *,char *,size_t,int (*)(void *),void *);
 typedef int (*GscEntityWorldAction)(void *,const GscEntityRef *,int,char *,size_t,int (*)(void *),void *);
