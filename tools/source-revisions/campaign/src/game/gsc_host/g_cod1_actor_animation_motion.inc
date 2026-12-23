@@ -88,7 +88,7 @@ int G_Cod1ActorAnimationMotionScriptBegin(const GscEntityRef*input,int now,int g
  if(!ActorControllerForeignMutationAllowed())return 0;
  if(!input||goalByte!=0)return 0;ref=*input;c=ActorAnimationMotionBegin(&ref,now,input,&ref,sizeof(ref),current,ctx);if(!c)return 0;
  gun=TurretFind(&c->actor.turretMount.occupiedGun);
- if(!gun||!TurretMountOwnerCurrent(gun,now,&actor)||!ActorRefEqual(&actor,&ref)||strcmp(cod1TurretWeapon.script,"mg42/stand"))goto done;
+ if(!gun||!TurretMountOwnerCurrent(gun,now,&actor)||!ActorRefEqual(&actor,&ref)||!gun->placed.weapon.script[0])goto done;
  if(c->before.used&&!memcmp(&c->before.lease,&c->lease,sizeof(c->lease))&&ActorRefEqual(&c->before.gun,&gun->owner)){ok=1;goto done;}
  memset(&next,0,sizeof(next));next.used=1;next.lease=c->lease;next.gun=gun->owner;next.tick=now;next.goalByte=goalByte;memcpy(next.velocity,c->actor.defaults.lifeWords+(0x278-0x26c)/4,12);
  if(!ActorAnimationMotionFence(c))goto done;

@@ -763,7 +763,7 @@ qboolean G_CallSpawn( gentity_t *ent ) {
 			G_Printf( "CoD1 actor bootstrap: %s is unsupported (requires typed BSP spawner intake or the unavailable native actor constructor)\n", ent->classname );
 			return qfalse;
 		}
-        if ( !strcmp(ent->classname,"misc_mg42") ) {
+        if ( !Q_stricmp(ent->classname,"misc_mg42") || !Q_stricmp(ent->classname,"misc_turret") ) {
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
             extern int G_Cod1TurretSpawn(gentity_t *);
             if(G_Cod1TurretSpawn(ent)){Cod1PathEntityTurretBorn(ent);return qtrue;}

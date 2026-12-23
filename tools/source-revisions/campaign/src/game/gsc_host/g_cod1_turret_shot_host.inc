@@ -9,15 +9,18 @@ typedef struct {int used,damage,rifle,loopRemaining,lastFrame;GscEntityRef owner
 static C1TSRecord cod1TurretShots[C1T_CAPACITY];
 static c1tsRandom_t cod1TurretShotRandom={1,0};
 static uint64_t cod1TurretShotEpoch,cod1TurretShotBusyEpoch;
-static int cod1TurretShotRifle;
-static int TurretShotPrivate(const void*p,size_t n){return ActorOverlap(p,n,cod1TurretShots,sizeof(cod1TurretShots))||ActorOverlap(p,n,&cod1TurretShotRandom,sizeof(cod1TurretShotRandom))||ActorOverlap(p,n,&cod1TurretShotEpoch,sizeof(cod1TurretShotEpoch))||ActorOverlap(p,n,&cod1TurretShotBusyEpoch,sizeof(cod1TurretShotBusyEpoch))||ActorOverlap(p,n,&cod1TurretShotRifle,sizeof(cod1TurretShotRifle));}
-static void TurretShotReset(void){memset(cod1TurretShots,0,sizeof(cod1TurretShots));cod1TurretShotRandom.crt=1;cod1TurretShotRandom.qrand=0;cod1TurretShotEpoch=cod1TurretShotBusyEpoch=0;cod1TurretShotRifle=0;}
-static int TurretShotSpawn(C1TRecord*r){C1TSRecord v;cwDef_t d;C1TRWeapon actual;char weapon[16384],*text,*end;int bytes,index;long damage;double accuracy;
- if(!r||!level.spawning||!G_Cod1EntitySameAllocation(&r->owner)||cod1TurretShotBusyEpoch)return 0;index=(int)(r-cod1Turrets);if(index<0||index>=C1T_CAPACITY)return 0;
- if(cod1TurretShotEpoch!=cod1EntityEpoch){bytes=TurretBlob("weapons/sp/mg42_bipod_stand",weapon,sizeof(weapon));if(bytes<=0||CW_Parse(&d,"mg42_bipod_stand",weapon,bytes)<0||strcmp(CW_String(&d,"weaponType"),"bullet")||CW_Number(&d,"rifleBullet")!=1||!C1TR_Weapon(&d,&actual)||memcmp(&actual,&cod1TurretWeapon,sizeof(actual)))return 0;cod1TurretShotRifle=1;cod1TurretShotEpoch=cod1EntityEpoch;}
- memset(&v,0,sizeof(v));v.owner=r->owner;v.used=1;v.damage=cod1TurretWeapon.damage;v.accuracy=cod1TurretWeapon.accuracy;v.rifle=cod1TurretShotRifle;v.lastFrame=level.time-50;
- if(G_SpawnString("damage","",&text)){errno=0;damage=strtol(text,&end,10);if(errno==ERANGE||!*text||*end||damage>INT_MAX||damage<INT_MIN)return 0;v.damage=damage<0?0:(int)damage;}
- if(G_SpawnString("accuracy","",&text)){errno=0;accuracy=strtod(text,&end);if(errno==ERANGE||!*text||*end||!isfinite(accuracy))return 0;if(accuracy<0)accuracy=0;if(accuracy>1)accuracy=1;v.accuracy=(float)accuracy;}
+static int TurretShotPrivate(const void*p,size_t n){return ActorOverlap(p,n,cod1TurretShots,sizeof(cod1TurretShots))||ActorOverlap(p,n,&cod1TurretShotRandom,sizeof(cod1TurretShotRandom))||ActorOverlap(p,n,&cod1TurretShotEpoch,sizeof(cod1TurretShotEpoch))||ActorOverlap(p,n,&cod1TurretShotBusyEpoch,sizeof(cod1TurretShotBusyEpoch));}
+static void TurretShotReset(void){memset(cod1TurretShots,0,sizeof(cod1TurretShots));cod1TurretShotRandom.crt=1;cod1TurretShotRandom.qrand=0;cod1TurretShotEpoch=cod1TurretShotBusyEpoch=0;}
+static int TurretShotSpawn(C1TRecord*r){
+ C1TSRecord v;int index;
+ if(!r||!level.spawning||!G_Cod1EntitySameAllocation(&r->owner)||cod1TurretShotBusyEpoch||
+    r->placed.rifle!=1||r->placed.index<0||r->placed.index>=C1TR_BIPOD_COUNT||
+    cod1TurretResourceEpoch!=r->owner.epoch||cod1TurretDefs[r->placed.index].rifle!=1)return 0;
+ index=(int)(r-cod1Turrets);if(index<0||index>=C1T_CAPACITY)return 0;
+ memset(&v,0,sizeof(v));v.owner=r->owner;v.used=1;
+ v.damage=r->placed.weapon.damage;v.accuracy=r->placed.weapon.accuracy;
+ v.rifle=r->placed.rifle;v.lastFrame=level.time-50;
+ cod1TurretShotEpoch=r->owner.epoch;
  cod1TurretShots[index]=v;return 1;
 }
 static int TurretShotSentient(const GscEntityRef*ref,cod1ActorLease_t*lease,int*team){
@@ -83,7 +86,7 @@ static int TurretShotInvoke(const GscTurretRequest*input,GscTurretReply*out,char
  if(!TurretShotTicketCurrent(&t,1)){refusalLine=__LINE__;goto done;}
  if(t.hasVictim){nativeHit=G_Cod1NativeTurretHitBegin(&t.victim,&t.lease.entity);
   if(nativeHit<0||(nativeHit==1&&(!TurretShotTicketCurrent(&t,1)||!G_Cod1NativeTurretHitArm()))){refusalLine=__LINE__;goto done;}}
- next=t.state;next.serial++;next.loopRemaining=3*cod1TurretWeapon.fireMs;next.lastFrame=t.request.now_ms;cod1TurretShots[index]=next;cod1TurretShotRandom=plan.random;r=TurretFind(&t.request.entity);r->tracking.flags=plan.nativeFlags;g_entities[t.request.entity.slot].s.loopSound=1;memset(out,0,sizeof(*out));out->kind=GSC_TURRET_RESULT_VOID;committed=1;
+ next=t.state;next.serial++;next.loopRemaining=3*t.gun.placed.weapon.fireMs;next.lastFrame=t.request.now_ms;cod1TurretShots[index]=next;cod1TurretShotRandom=plan.random;r=TurretFind(&t.request.entity);r->tracking.flags=plan.nativeFlags;g_entities[t.request.entity.slot].s.loopSound=1;memset(out,0,sizeof(*out));out->kind=GSC_TURRET_RESULT_VOID;committed=1;
  /* Native bullet damage precedes eventA8. No callback is inserted between
   * final preflight/Arm and the irreversible G_Damage call. */
  if(t.hasVictim){vec3_t direction;VectorCopy(plan.forward,direction);G_Damage(&g_entities[t.victim.slot],&g_entities[t.request.entity.slot],&g_entities[t.lease.entity.slot],direction,trace.endpos,damage,DAMAGE_NO_ARMOR,MOD_MACHINEGUN);}

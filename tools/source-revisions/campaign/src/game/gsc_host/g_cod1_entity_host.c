@@ -1752,7 +1752,7 @@ static int ScriptThreadTurretCurrent(const GscEntityRef *ref,uint64_t birth){
     turret=TurretFind(ref);
     ent=g_entities+ref->slot;
     return turret && !ent->client && ent->classname &&
-           !strcmp(ent->classname,"misc_mg42") && turret->modelIndex>0 &&
+           TurretBodyClass(turret,ent->classname) && turret->modelIndex>0 &&
            ent->s.modelindex==turret->modelIndex &&
            ent->s.cod1TurretVersion==COD1_TURRET_WIRE_VERSION &&
            (uint32_t)ent->s.cod1TurretGeneration==ref->generation &&

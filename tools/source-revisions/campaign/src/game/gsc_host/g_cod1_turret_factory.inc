@@ -105,8 +105,14 @@ static int GscTurretFactoryCurrent(GscTurretFactoryLease*l){GscTurretFactoryRow 
 }
 static int GscTurretFactorySoundGet(void*u,unsigned index,char*out,size_t cap){GscTurretFactoryLease*l=u;if(index<1||index>255||cap<128||!GscTurretFactoryCurrent(l))return 0;memcpy(out,gscSoundIndices[index],128);return 1;}
 static int GscTurretFactorySoundSet(void*u,unsigned index,const char*name){GscTurretFactoryLease*l=u;if(index<1||index>255||!Cod1ScriptSoundText(name)||!GscTurretFactoryCurrent(l))return 0;strcpy(gscSoundIndices[index],name);strcpy(l->sounds[index],name);return GscTurretFactoryCurrent(l);}
+static int GscTurretFactoryFirstFree(void){
+ unsigned i;
+ for(i=0;i<C1TS14_CAPACITY;i++)
+  if(!gscFactoryTurrets[i].present&&!G_Cod1TurretPlacedSlotBusy(i))return (int)i;
+ return -1;
+}
 static int GscTurretFactoryPrepare(void*u,const GscTurretSpawnRequest*input,GscTurretSpawnTicket*out,char*error,size_t cap,int(*current)(void*),void*context){
- GscTurretFactoryLease l;GscTurretFactoryRow*r=NULL,saved;GscEntityRef ref;gentity_t*e,savedBody;const cwDef_t*d;C1TS14Weapon weapon;C1TS14EntityInput initial;Cod1ScriptSoundOps sounds;GscPrecacheItemEvent registration;unsigned loop,stop;int index,i,ok=0;(void)u;
+ GscTurretFactoryLease l;GscTurretFactoryRow*r=NULL,saved;GscEntityRef ref;gentity_t*e,savedBody;const cwDef_t*d;C1TS14Weapon weapon;C1TS14EntityInput initial;Cod1ScriptSoundOps sounds;GscPrecacheItemEvent registration;unsigned loop,stop;int index,ok=0;(void)u;
  if(gscFactoryTurretBusy){gscFactoryTurretCancelled=1;return 0;}
  if(!input||!out||!current||(cap&&!error)||GscTurretFactoryPrivate(input,sizeof(*input))||GscTurretFactoryPrivate(out,sizeof(*out))||GscTurretFactoryPrivate(error,cap)||C1TS14_Overlap(input,sizeof(*input),out,sizeof(*out))||C1TS14_Overlap(input,sizeof(*input),error,cap)||C1TS14_Overlap(out,sizeof(*out),error,cap)||!input->program||!input->precache_operation||input->precache_operation==UINT64_MAX||!memchr(input->classname,0,128)||!memchr(input->weapon,0,128)||strcmp(input->classname,"misc_turret")||gscFactoryTurretSerial==UINT64_MAX)return 0;
  memset(&l,0,sizeof(l));l.q=*input;l.borrowed=input;l.items=gscTestItem;l.time=level.time;l.initialization=gscTestItemInitialization;l.revision=CW_RegistryRevision();l.current=current;l.context=context;memcpy(l.sounds,gscSoundIndices,sizeof(l.sounds));
@@ -115,7 +121,8 @@ static int GscTurretFactoryPrepare(void*u,const GscTurretSpawnRequest*input,GscT
  if(!GscTurretFactoryCurrent(&l))goto done;
  /* Native reserves a first-free turret record before validating the weapon.
   * The VM cancellation ticket owns this exact allocation on later refusal. */
- for(i=0;i<C1TS14_CAPACITY;i++)if(!gscFactoryTurrets[i].present){r=gscFactoryTurrets+i;break;}if(!r||!GscVehicleCreateEntity(&ref))goto done;
+ index=GscTurretFactoryFirstFree();if(index<0||!GscVehicleCreateEntity(&ref))goto done;
+ r=gscFactoryTurrets+index;
  if(ref.epoch!=l.items.map_epoch||!G_Cod1EntitySameAllocation(&ref))goto done;
  memset(r,0,sizeof(*r));r->present=1;r->owner=ref;r->serial=++gscFactoryTurretSerial;r->program=l.q.program;r->session=gscTestSession;r->sessionId=gscTestId;l.row=r;l.owner=ref;l.serial=r->serial;
  memset(out,0,sizeof(*out));out->operation=r->serial;out->program=r->program;out->entity=ref;

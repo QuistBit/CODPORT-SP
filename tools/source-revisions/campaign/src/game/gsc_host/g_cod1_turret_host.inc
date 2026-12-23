@@ -6,10 +6,13 @@
 #include "../bg_cod1_turret_target.h"
 #include "../g_cod1_turret.h"
 #include "g_cod1_turret_animation_bank.inc"
-#define C1T_CAPACITY 8
+#include "../bg_cod1_turret_bipod.h"
+#include "../bg_cod1_turret_constructor14.h"
+#define C1T_CAPACITY C1TS14_CAPACITY
 typedef struct {
  GscEntityRef owner,actor,target;
  int used,modelIndex,poseTick,pendingStateNotify;
+ int turretClass;C1TRPlaced placed;
  float controls[3],arc[4];
  int animated;float phases[2],weights[2];
  c1ttConfig_t config;c1ttState_t tracking;
@@ -22,14 +25,14 @@ static C1TRecord cod1Turrets[C1T_CAPACITY];
 typedef struct {int valid;C1TRecord owner;gentity_t body;} C1TMaskRecord;
 static C1TMaskRecord cod1TurretMasks[C1T_CAPACITY];
 static c1mrResource_t cod1TurretModel;
-static C1TRWeapon cod1TurretWeapon;
+static C1TRPlaced cod1TurretDefs[C1TR_BIPOD_COUNT];
 static c1aw14Skeleton_t *cod1TurretAnimatedSkeleton;
 static uint64_t cod1TurretResourceEpoch;
 static int cod1TurretBusy;
 static uint64_t cod1TurretFrameBusyEpoch;
 static int TurretStoragePrivate(const void *p,size_t n) {
  return ActorOverlap(p,n,cod1TurretMasks,sizeof(cod1TurretMasks))||ActorUnmountedTagPrivate(p,n)||ActorImmediatePrivate(p,n)||ActorGenericPrivate(p,n)||ActorLookPrivate(p,n)||TurretActorTagPrivate(p,n)||TurretShotPrivate(p,n)||TurretActorPublisherPrivate(p,n)||TurretMountedPrivate(p,n)||TurretFitPrivate(p,n)||TurretAnimationPrivate(p,n)||TurretMountPrivate(p,n)||ActorOverlap(p,n,&cod1TurretAnimatedSkeleton,sizeof(cod1TurretAnimatedSkeleton))||ActorOverlap(p,n,cod1TurretAnimatedSkeleton,sizeof(c1aw14Skeleton_t))||TurretBankPrivate(p,n)||ActorOverlap(p,n,cod1Turrets,sizeof(cod1Turrets))||ActorOverlap(p,n,&cod1TurretModel,sizeof(cod1TurretModel))||
-  ActorOverlap(p,n,&cod1TurretWeapon,sizeof(cod1TurretWeapon))||ActorOverlap(p,n,&cod1TurretResourceEpoch,sizeof(cod1TurretResourceEpoch))||
+  ActorOverlap(p,n,cod1TurretDefs,sizeof(cod1TurretDefs))||ActorOverlap(p,n,&cod1TurretResourceEpoch,sizeof(cod1TurretResourceEpoch))||
   ActorOverlap(p,n,&cod1TurretBusy,sizeof(cod1TurretBusy))||
   ActorOverlap(p,n,&cod1TurretFrameBusyEpoch,sizeof(cod1TurretFrameBusyEpoch))||
   ActorOverlap(p,n,G_Cod1TurretControlHost(),sizeof(GscTurretHost));
@@ -38,7 +41,7 @@ static void TurretReset(void) {
  memset(cod1TurretMasks,0,sizeof(cod1TurretMasks));
  ActorUnmountedTagReset();ActorImmediateReset();ActorLookReset();ActorGenericReset();TurretActorTagReset();TurretShotReset();TurretActorPublisherReset();TurretMountedReset();TurretFitReset();TurretAnimationReset();TurretMountReset();TurretBankReset();C1AW14_Free(cod1TurretAnimatedSkeleton);cod1TurretAnimatedSkeleton=NULL;
  memset(cod1Turrets,0,sizeof(cod1Turrets));memset(&cod1TurretModel,0,sizeof(cod1TurretModel));
- memset(&cod1TurretWeapon,0,sizeof(cod1TurretWeapon));cod1TurretResourceEpoch=0;cod1TurretBusy=0;cod1TurretFrameBusyEpoch=0;
+ memset(cod1TurretDefs,0,sizeof(cod1TurretDefs));cod1TurretResourceEpoch=0;cod1TurretBusy=0;cod1TurretFrameBusyEpoch=0;
 }
 static C1TRecord *TurretFind(const GscEntityRef *ref) {
  int i;if(!ref||!G_Cod1EntitySameAllocation(ref))return NULL;
@@ -62,6 +65,7 @@ int G_Cod1TurretInitialMaskCurrent(const GscEntityRef *ref) {
   body.scriptStatusCurrent=m->body.scriptStatusCurrent;
  return !memcmp(&copy,&m->owner,sizeof(copy))&&!memcmp(&body,&m->body,sizeof(body));
 }
+static int TurretBodyClass(const C1TRecord *,const char *);
 #include "g_cod1_turret_navigation_mask.inc"
 static int TurretBlob(const char *path,void *data,int capacity) {
  fileHandle_t file=0;int bytes=trap_FS_FOpenFile(path,&file,FS_READ);
@@ -69,38 +73,69 @@ static int TurretBlob(const char *path,void *data,int capacity) {
  memset(data,0,capacity);trap_FS_Read(data,bytes,file);trap_FS_FCloseFile(file);return bytes;
 }
 static int TurretResources(void) {
- unsigned char model[4096],parts[8192];char weapon[16384];
- int a,b,c;cwDef_t def;c1mrResource_t resource;C1TRWeapon plan;c1tpStaticPose_t pose;float zero[3]={0,0,0};
+ unsigned char model[4096],parts[8192];
+ int a,b;c1mrResource_t resource;c1tpStaticPose_t pose;float zero[3]={0,0,0};
  c1aw14Skeleton_t *animated=NULL;uint64_t epoch=cod1EntityEpoch;
  if(cod1TurretResourceEpoch==epoch)return epoch!=0;
  if(!epoch||!cod1EntityActive||!level.spawning||cod1TurretBusy)return 0;
  cod1TurretBusy=1;
  a=TurretBlob("xmodel/mg42_bipod",model,sizeof(model));
  b=TurretBlob("xmodelparts/MG42_bipod1",parts,sizeof(parts));
- c=TurretBlob("weapons/sp/mg42_bipod_stand",weapon,sizeof(weapon));
  if(epoch!=cod1EntityEpoch||!cod1EntityActive||!level.spawning)goto fail;
- if(!a||!b||!c||CW_Parse(&def,"mg42_bipod_stand",weapon,c)<0||!C1TR_Weapon(&def,&plan)||
+ if(!a||!b||
     !C1MR_DecodeResource("mg42_bipod",model,a,"MG42_bipod1",parts,b,&resource)||
     resource.skeleton.boneCount!=13||!C1TP_StaticResource(&resource,zero,&pose)||!C1AW14_Decode(parts,b,&animated))goto fail;
- cod1TurretModel=resource;cod1TurretWeapon=plan;cod1TurretAnimatedSkeleton=animated;animated=NULL;cod1TurretResourceEpoch=epoch;cod1TurretBusy=0;return 1;
+ cod1TurretModel=resource;cod1TurretAnimatedSkeleton=animated;animated=NULL;cod1TurretResourceEpoch=epoch;cod1TurretBusy=0;return 1;
 fail:C1AW14_Free(animated);cod1TurretBusy=0;return 0;
 }
-/* Native 20022EE0 -> 2002FDB0 preloads animscripts/<WeaponDef.script>::main.
- * Read only resources already decoded during this map's real turret spawn. */
+static int TurretBodyClass(const C1TRecord *r,const char *name){
+ return r&&name&&!Q_stricmp(name,r->turretClass?"misc_turret":"misc_mg42");
+}
+/* Placed entities are built before any factory invocation. Both owners
+ * allocate from the same 32 indices in first-free order (GAME 233D0). */
+int G_Cod1TurretPlacedSlotBusy(unsigned i){
+ return i>=C1T_CAPACITY||(cod1Turrets[i].used&&G_Cod1EntitySameAllocation(&cod1Turrets[i].owner));
+}
+static int TurretDefinition(int index){
+ char path[MAX_QPATH],weapon[CW_TEXT_SIZE];cwDef_t def;C1TRPlaced value;
+ const char *name;int bytes,ok=0;uint64_t epoch=cod1EntityEpoch;
+ if(index<0||index>=C1TR_BIPOD_COUNT||!epoch||cod1TurretResourceEpoch!=epoch||
+    !cod1EntityActive||!level.spawning||cod1TurretBusy)return 0;
+ if(cod1TurretDefs[index].rifle)return 1;
+ cod1TurretBusy=1;name=c1trBipod[index].name;
+ if(strlen(name)+sizeof("weapons/sp/")>sizeof(path))goto done;
+ strcpy(path,"weapons/sp/");strcat(path,name);
+ bytes=TurretBlob(path,weapon,sizeof(weapon));
+ if(bytes<=0||epoch!=cod1EntityEpoch||!cod1EntityActive||!level.spawning||
+    cod1TurretResourceEpoch!=epoch||!cod1TurretBusy||CW_Parse(&def,name,weapon,bytes)<0||
+    !C1TR_BipodDefinition(&def,index,&value))goto done;
+ cod1TurretDefs[index]=value;ok=1;
+done:if(epoch==cod1EntityEpoch)cod1TurretBusy=0;return ok;
+}
+static int TurretRecordModule(const C1TRecord *r,char *out,size_t cap){
+ int index;const char *name;size_t n;
+ if(!r||!r->used||!out||(index=r->placed.index)<0||index>=C1TR_BIPOD_COUNT||
+    !r->placed.rifle||r->placed.stance!=c1trBipod[index].stanceId)return 0;
+ name=c1trBipod[index].script;
+ if(!*name||!memchr(r->placed.weapon.script,0,sizeof(r->placed.weapon.script))||
+    strcmp(r->placed.weapon.script,name))return 0;
+ n=strlen(name)+sizeof("animscripts/");if(n>cap)return 0;
+ strcpy(out,"animscripts/");strcat(out,name);return 1;
+}
+/* The single-script Training profile requires an unambiguous module.
+ * Mixed BSP programs bind the selected gun when its actor mounts. */
 int G_Cod1TurretScriptModule(char *out,size_t cap) {
- char staged[128];size_t n,i;int live=0;
+ char name[128],staged[128]={0};size_t n;int i;
  if(!out||!cap||TurretStoragePrivate(out,cap)||!cod1EntityActive||
     !cod1TurretResourceEpoch||cod1TurretResourceEpoch!=G_Cod1EntityMapEpoch()||
     level.spawning||level.restarted||cod1TurretBusy)return 0;
- for(i=0;i<C1T_CAPACITY;i++)if(cod1Turrets[i].used&&
-    G_Cod1EntitySameAllocation(&cod1Turrets[i].owner))live=1;
- if(!live||!memchr(cod1TurretWeapon.script,0,sizeof(cod1TurretWeapon.script)))return 0;
- n=strlen(cod1TurretWeapon.script);if(!n||n+sizeof("animscripts/")>sizeof(staged)||n+sizeof("animscripts/")>cap)return 0;
- for(i=0;i<n;i++){unsigned char c=(unsigned char)cod1TurretWeapon.script[i];
-  if(!((c>='a'&&c<='z')||(c>='0'&&c<='9')||c=='_'||c=='/'))return 0;}
- if(cod1TurretWeapon.script[0]=='/'||cod1TurretWeapon.script[n-1]=='/'||strstr(cod1TurretWeapon.script,"//"))return 0;
- memset(staged,0,sizeof(staged));strcpy(staged,"animscripts/");strcat(staged,cod1TurretWeapon.script);
- memcpy(out,staged,n+sizeof("animscripts/"));return 1;
+ for(i=0;i<C1T_CAPACITY;i++)if(G_Cod1TurretPlacedSlotBusy(i)){
+  if(!TurretRecordModule(cod1Turrets+i,name,sizeof(name))||
+     (*staged&&strcmp(name,staged)))return 0;
+  strcpy(staged,name);
+ }
+ n=strlen(staged)+1;if(n==1||n>cap)return 0;
+ memcpy(out,staged,n);return 1;
 }
 static int TurretPrepare(C1TRecord *r,int now) {
  gentity_t *e;c1tpStaticPose_t pose;c1tpWorldFlash_t flash;unsigned nativeContents;c1aw14Pose_t animatedPose;C1TRModel tags;
@@ -108,7 +143,7 @@ static int TurretPrepare(C1TRecord *r,int now) {
  if(!r||!r->used||now!=level.time||now<0||!G_Cod1EntitySameAllocation(&r->owner)||
     cod1TurretResourceEpoch!=r->owner.epoch)return 0;
  e=&g_entities[r->owner.slot];
- if(!e->classname||strcmp(e->classname,"misc_mg42")||e->s.modelindex!=r->modelIndex)return 0;
+ if(!TurretBodyClass(r,e->classname)||e->s.modelindex!=r->modelIndex)return 0;
  animated=TurretAnimationGunSamples(r,now,phases,weights);if(animated<0)return 0;
  if(animated){
   if(!cod1TurretAnimatedSkeleton||!C1TR_Model(&cod1TurretModel,&tags)||
@@ -155,38 +190,51 @@ static int ActorMapPendingTagLease(const GscEntityRef*,cod1ActorLease_t*);
 #include "g_cod1_actor_physical_dobj_pose.inc"
 #include "g_cod1_turret_shot_host.inc"
 int G_Cod1TurretSpawn(gentity_t *ent) {
- GscEntityRef ref;C1TRecord record;char *value;int i,j,model;float arcs[4];
- const char *keys[4]={"leftarc","rightarc","toparc","bottomarc"};
- if(!ent||!level.spawning||!G_Cod1MapEntities()||!ent->classname||strcmp(ent->classname,"misc_mg42")||
-    !G_Cod1EntityCapture(ent,&ref)||TurretFind(&ref)||!TurretResources()||!TurretBankLoad()||!TurretAnimationLoad()||!TurretActorPublisherBegin()||!G_Cod1EntitySameAllocation(&ref))return 0;
+ GscEntityRef ref;C1TRecord record;gentity_t original;char *value;int i,j,model,index,turretClass;
+ const char *fields[C1TR_OVERRIDE_COUNT]={0};const float *arcs;
+ if(!ent||!level.spawning||!G_Cod1MapEntities()||!ent->classname||
+    !G_Cod1EntityCapture(ent,&ref)||TurretFind(&ref))return 0;
+ turretClass=!Q_stricmp(ent->classname,"misc_turret");
+ if(!turretClass&&Q_stricmp(ent->classname,"misc_mg42"))return 0;
+ if(!G_SpawnString("weaponinfo","",&value)||(index=C1TR_BipodIndex(value))<0||
+    !G_SpawnString("model","",&value)||Q_stricmp(value,"xmodel/mg42_bipod"))return 0;
+ for(i=0;i<C1T_CAPACITY;i++)if(!G_Cod1TurretPlacedSlotBusy(i))break;
+ if(i==C1T_CAPACITY||!TurretResources()||!TurretDefinition(index)||
+    !TurretBankLoad()||!TurretAnimationLoad()||!TurretActorPublisherBegin()||
+    !G_Cod1EntitySameAllocation(&ref)||!level.spawning)return 0;
  if(G_Cod1GscFeature47(C1CP47_F_TURRET)==1&&
     (!ActorGenericLookLoad()||!G_Cod1EntitySameAllocation(&ref)||!level.spawning))return 0;
- G_SpawnString("weaponinfo","",&value);if(strcmp(value,"mg42_bipod_stand"))return 0;
- G_SpawnString("model","",&value);if(Q_stricmp(value,"xmodel/mg42_bipod"))return 0;
- for(i=0;i<4;i++){
-  arcs[i]=cod1TurretWeapon.arc[i];
-  if(G_SpawnString(keys[i],"",&value)){
-   char *end;double f=strtod(value,&end);if(!value[0]||*end||!(f>=0&&f<=180))return 0;arcs[i]=(float)f;
-  }
- }
- for(i=0;i<C1T_CAPACITY;i++)if(!cod1Turrets[i].used||!G_Cod1EntitySameAllocation(&cod1Turrets[i].owner))break;
- if(i==C1T_CAPACITY)return 0;
+ for(j=0;j<C1TR_OVERRIDE_COUNT;j++)if(G_SpawnString(c1trOverride[j],"",&value))fields[j]=value;
+ memset(&record,0,sizeof(record));record.turretClass=turretClass;
+ if(!C1TR_Placement(cod1TurretDefs+index,fields,&record.placed)||
+    !TurretBodyClass(&record,ent->classname))return 0;
+ arcs=record.placed.weapon.arc;
  for(j=0;j<3;j++)if(!C1TP_Finite(ent->s.origin[j],1000000)||!C1TP_Finite(ent->s.angles[j],3600))return 0;
  model=G_ModelIndex(COD1_TURRET_MODEL_ALIAS);
- if(model<=0||model>=MAX_MODELS||!G_Cod1EntitySameAllocation(&ref))return 0;
- memset(&record,0,sizeof(record));record.owner=ref;record.used=1;record.modelIndex=model;record.tracking.flags=0x1003u;record.team=3;record.nativeContents=0x200004;
- memcpy(record.arc,arcs,sizeof(arcs));
+ if(model<=0||model>=MAX_MODELS||!G_Cod1EntitySameAllocation(&ref)||!level.spawning||
+    cod1TurretResourceEpoch!=ref.epoch||G_Cod1TurretPlacedSlotBusy(i)||!TurretBodyClass(&record,ent->classname))return 0;
+ record.owner=ref;record.used=1;record.modelIndex=model;record.tracking.flags=0x1003u;record.team=3;record.nativeContents=0x200004;
+ memcpy(record.arc,arcs,sizeof(record.arc));
  record.config.minPitch=-arcs[2];record.config.maxPitch=arcs[3];
  record.config.minYaw=-arcs[1];record.config.maxYaw=arcs[0];
- record.config.pitchRate=cod1TurretWeapon.turnSpeed[1];record.config.yawRate=cod1TurretWeapon.turnSpeed[0];
+ record.config.pitchRate=record.placed.weapon.turnSpeed[1];record.config.yawRate=record.placed.weapon.turnSpeed[0];
+ if(!C1TT_Config(&record.config))return 0;
  record.tracking.lastTickMs=level.time-50;
+ original=*ent;
  ent->s.eType=ET_GENERAL;ent->s.modelindex=model;ent->s.groundEntityNum=ENTITYNUM_NONE;
  ent->s.pos.trType=ent->s.apos.trType=TR_STATIONARY;
  G_SetOrigin(ent,ent->s.origin);G_SetAngle(ent,ent->s.angles);
  ent->r.contents=0;ent->r.svFlags|=SVF_USE_CURRENT_ORIGIN;ent->r.svFlags&=~SVF_NOCLIENT;
  ent->flags&=~FL_NODRAW;ent->s.eFlags&=~EF_NODRAW;ent->takedamage=qfalse;
  cod1Turrets[i]=record;
- if(!TurretShotSpawn(&cod1Turrets[i])||!TurretPrepare(&cod1Turrets[i],level.time)){memset(&cod1Turrets[i],0,sizeof(record));return 0;}
+ if(!TurretShotSpawn(&cod1Turrets[i])||!TurretPrepare(&cod1Turrets[i],level.time)){
+  if(ActorRefEqual(&cod1Turrets[i].owner,&ref)){
+   /* Neither the initial shot record nor the first pose links a body. */
+   if(G_Cod1EntitySameAllocation(&ref))*ent=original;
+   memset(cod1TurretShots+i,0,sizeof(*cod1TurretShots));memset(&cod1Turrets[i],0,sizeof(record));
+  }
+  return 0;
+ }
  trap_LinkEntity(ent);
  if(!G_Cod1EntitySameAllocation(&ref)||!TurretFind(&ref))return 0;
  memset(cod1TurretMasks+i,0,sizeof(cod1TurretMasks[i]));

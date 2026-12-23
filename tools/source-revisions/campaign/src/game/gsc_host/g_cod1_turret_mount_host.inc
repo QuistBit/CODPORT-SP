@@ -45,7 +45,7 @@ static int TurretMountRefreshRoot(C1TRecord*r,int now){cod1ActorLease_t lease;co
 int G_Cod1TurretMountRequest(const GscEntityRef*actor,const GscEntityRef*gun,int now,int(*current)(void*),void*context,int*outResult){
  cod1ActorLease_t lease;cod1ActorTurretMount_t before,next;C1TRecord*r;GscEntityRef a,g;uint64_t epoch=cod1EntityEpoch;int accepted;
  if(!actor||!gun||!outResult||!current||!ActorGoalBuffers(actor,sizeof(*actor),outResult,sizeof(*outResult),NULL,0)||!ActorGoalBuffers(gun,sizeof(*gun),outResult,sizeof(*outResult),NULL,0)||cod1TurretMountBusyEpoch||now!=level.time||!TurretMountLease(actor,&lease))return 0;
- a=*actor;g=*gun;before=next=cod1Actors[lease.actorIndex].turretMount;r=TurretFind(&g);if(!r||!TurretMountNoEnemy(&a))return 0;
+ a=*actor;g=*gun;before=next=cod1Actors[lease.actorIndex].turretMount;r=TurretFind(&g);if(!r||!r->placed.weapon.script[0]||!TurretMountNoEnemy(&a))return 0;
  cod1TurretMountBusyEpoch=epoch;
  accepted=!r->actor.epoch||(next.mounted&&ActorRefEqual(&next.requestedGun,&g)&&ActorRefEqual(&r->actor,&a));
  if(next.mounted&&!ActorRefEqual(&next.occupiedGun,&g))goto fail;
@@ -89,12 +89,13 @@ int G_Cod1TurretMountFrame(int now,int(*current)(void*),int(*notify)(void*,const
   /* Pending effects are claimed before callback to prevent nested duplicate
    * scheduling. A 0 callback guarantees nondelivery and retries while owned. */
   for(;;){
-   GscEntityRef owned;int kind;before=cod1Actors[i].turretMount;if(!TurretMountOwnerCurrent(r,now,&owned))goto done;
+   GscEntityRef owned;char module[128];int kind;before=cod1Actors[i].turretMount;if(!TurretMountOwnerCurrent(r,now,&owned))goto done;
    kind=before.pendingOwnerNotify?1:before.pendingStateNotify?2:before.pendingStand?3:0;if(!kind)break;
    if(current(context)!=1||epoch!=cod1EntityEpoch||now!=level.time||!TurretMountOwnerCurrent(r,now,&owned)||memcmp(&cod1Actors[i].turretMount,&before,sizeof(before)))goto done;
+   if(kind==3&&!TurretRecordModule(r,module,sizeof(module)))goto done;
    if(kind==1)cod1Actors[i].turretMount.pendingOwnerNotify=0;else if(kind==2)cod1Actors[i].turretMount.pendingStateNotify=0;else cod1Actors[i].turretMount.pendingStand=0;
    cod1TurretMountBusyEpoch=0;
-   delivered=kind==3?startStand(context,&actor,&gun,"animscripts/mg42/stand","main"):notify(context,&gun,kind==1?"turretownerchange":"turretstatechange");
+   delivered=kind==3?startStand(context,&actor,&gun,module,"main"):notify(context,&gun,kind==1?"turretownerchange":"turretstatechange");
    if(current(context)!=1||epoch!=cod1EntityEpoch||now!=level.time||!TurretMountLease(&actor,&lease)||!(r=TurretFind(&gun))||!TurretMountOwnerCurrent(r,now,&owned))return 0;
    if(cod1TurretMountBusyEpoch)return 0;cod1TurretMountBusyEpoch=epoch;
    if(!delivered){if(kind==1)cod1Actors[i].turretMount.pendingOwnerNotify=1;else if(kind==2)cod1Actors[i].turretMount.pendingStateNotify=1;else cod1Actors[i].turretMount.pendingStand=1;goto done;}

@@ -10,6 +10,7 @@ int G_Cod1TurretFactoryPrivate(const void*,size_t);
 int G_Cod1TurretFactorySetModel(const GscEntityRef*,const char*,char*,size_t);
 /* Pure calculation. A committed allocation is required to store the word. */
 int G_Cod1TurretScriptWord(const GscTurretRequest*,uint32_t,int,uint32_t*,GscTurretReply*,char*,size_t);
+int G_Cod1TurretPlacedSlotBusy(unsigned);
 int G_Cod1TurretPlacedOwner(const GscEntityRef*);
 int G_Cod1TurretFactoryOwns(const GscEntityRef*);
 /* -1 only for an absent factory allocation, 0 on refusal, 1 on commit. */

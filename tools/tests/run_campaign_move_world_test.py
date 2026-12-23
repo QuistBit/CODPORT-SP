@@ -180,7 +180,7 @@ static int ScriptModelThreadBody(const GscEntityRef*ref){return runtimeKind;}
 static int ActorOverlap(const void*out,size_t bytes,const void*rows,size_t count){
  return (uintptr_t)out-(uintptr_t)rows<count;
 }
-typedef struct { int poseTick,modelIndex;unsigned nativeContents; } C1TRecord;
+typedef struct { int poseTick,modelIndex;unsigned nativeContents;int turretClass; } C1TRecord;
 static C1TRecord turret;
 static int cod1EntityReady=1,cod1TurretBusy,cod1TurretFrameBusyEpoch,cod1TurretAnimatedSkeleton=1;
 static int turretLive,turretChecks;
@@ -347,6 +347,11 @@ int main(void){
   assert(!G_Cod1TurretNavigationMask(&ref,(unsigned*)e));
   assert(G_Cod1TurretNavigationMask(&ref,&contents)&&contents==0x200004&&turretChecks==3);
   assert(Cod1NavigationWorldRow(1,0x2820011u,&a)&&a.kind==12&&a.nativeContents==contents);
+  e->classname="misc_turret";
+  assert(!G_Cod1TurretNavigationMask(&ref,&contents));
+  turret.turretClass=1;
+  assert(G_Cod1TurretNavigationMask(&ref,&contents)&&contents==0x200004);
+  assert(Cod1NavigationWorldRow(1,0x2820011u,&a)&&a.kind==12&&a.nativeContents==contents);
   ++e->s.cod1TurretTick;check(0x2820011u,0);--e->s.cod1TurretTick;
   testActorId=1;check(0x2820011u,0);testActorId=0;
   check(4,0);turretLive=0;
@@ -413,7 +418,10 @@ def main():
         i = runtime.index("static int ScriptModelThreadCurrent(")
         masks = runtime[i:runtime.index("\n}", i) + 2] + "\n"
         masks += runtime[runtime.index("int G_Cod1RuntimeScriptContents("):]
-        masks += (ROOT / "src/game/gsc_host/g_cod1_turret_navigation_mask.inc").read_text(encoding="utf-8")
+        gun = (GAME / "gsc_host/g_cod1_turret_host.inc").read_text(encoding="utf-8")
+        start = gun.index("static int TurretBodyClass(const C1TRecord *r,")
+        masks += "\n#define Q_stricmp _stricmp\n" + gun[start:gun.index("\n}", start)+2] + "\n"
+        masks += (GAME / "gsc_host/g_cod1_turret_navigation_mask.inc").read_text(encoding="utf-8")
         (path / "masks.inc").write_text(masks, encoding="utf-8")
         (path / "row.inc").write_text(row, encoding="utf-8")
         (path / "fields.inc").write_text(fields, encoding="utf-8")

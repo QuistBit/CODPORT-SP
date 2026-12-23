@@ -176,7 +176,7 @@ static int TurretAnimationLive(const C1TARecord *row,C1TRecord *r,int now) {
  GscEntityRef actor;gentity_t *gun;
  if(!r||!G_Cod1EntitySameAllocation(&r->owner))return 0;gun=&g_entities[r->owner.slot];
  return row&&row->used&&r&&row->runtime&&row->catalog&&TurretAnimationMapCurrent(cod1TurretAnimationReceipt)&&
-  gun->classname&&!strcmp(gun->classname,"misc_mg42")&&gun->s.modelindex==r->modelIndex&&gun->s.eType==ET_GENERAL&&
+  TurretBodyClass(r,gun->classname)&&gun->s.modelindex==r->modelIndex&&gun->s.eType==ET_GENERAL&&
   !gun->client&&!gun->r.bmodel&&!gun->physicsObject&&!gun->neverFree&&ActorOwnerAllowed(&r->owner,0)&&
   now==level.time&&ActorRefEqual(&row->gun,&r->owner)&&ActorRefEqual(&row->actor,&r->actor)&&
   ActorLeaseValid(&row->lease)&&ActorRefEqual(&row->lease.entity,&row->actor)&&

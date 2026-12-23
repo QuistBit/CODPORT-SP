@@ -48,7 +48,7 @@ static void Cod1PathEntityDispatch(gentity_t*ent){
   (!strcmp(ent->classname,"item_health")||!strcmp(ent->classname,"item_health_small")||!strcmp(ent->classname,"item_health_large"))?8:
   /* A possible dynamic row. Completion requires an exact first table
    * match, a real inventory slot and a live registered model. */
-  !strncmp(ent->classname,"weapon_",7)?9:!strcmp(ent->classname,"misc_mg42")?10:(!strncmp(ent->classname,"actor_",6)&&(ent->spawnflags&1))?11:0;
+  !strncmp(ent->classname,"weapon_",7)?9:(!Q_stricmp(ent->classname,"misc_mg42")||!Q_stricmp(ent->classname,"misc_turret"))?10:(!strncmp(ent->classname,"actor_",6)&&(ent->spawnflags&1))?11:0;
  /* InitTrigger/G_SetMovedir can erase the parsed angle. A later zero is
   * not proof of the admitted native zero-angle brush contract. */
  r->zeroAngles=ent->s.angles[0]==0&&ent->s.angles[1]==0&&ent->s.angles[2]==0;
