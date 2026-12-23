@@ -124,6 +124,7 @@ static int bundle(uint32_t count,const char*entry){
     SELECT(gsc_program_select_map_turret_commands(g));
     SELECT(gsc_program_select_map_turret_events(g));
     SELECT(gsc_program_select_map_actor_animations(g));
+    SELECT(gsc_program_select_integer_range(g));
     SELECT(gsc_program_select_map_source_float(g));
     SELECT(gsc_program_select_r232_quoted_strings(g));
     SELECT(gsc_program_select_vehicle_methods(g));

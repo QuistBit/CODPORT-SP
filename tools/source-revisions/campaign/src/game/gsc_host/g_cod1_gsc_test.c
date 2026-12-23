@@ -1893,6 +1893,7 @@ static void GscTestInitPhase( int levelTime,int early ) {
          if(!gsc_session_select_r216_yaw(gscTestSession,G_Cod1YawMotionHost(),error,sizeof(error))){G_Printf("[Campaign] script rotation selection refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
          if(!gsc_session_select_map_player_methods(gscTestSession,error,sizeof(error))){G_Printf("[Campaign] map player methods refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
          if(!gsc_session_select_map_moveto(gscTestSession,error,sizeof(error))){G_Printf("[Campaign] moveto selection refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
+         if(!gsc_session_select_integer_range(gscTestSession,error,sizeof(error))){G_Printf("[Campaign] randomIntRange selection refused\n");GscTestDrop();GscTestLeave();return;}
          if(!gsc_session_select_map_source_float(gscTestSession,error,sizeof(error))){G_Printf("[Campaign] map arithmetic refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
          if(!gsc_session_select_bullet_trace(gscTestSession,&gscBulletTraceHost,error,sizeof(error))){G_Printf("[Campaign] bulletTrace selection refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
          if(!gsc_session_select_game_weapon_classname(gscTestSession,G_Cod1WeaponClassnameHost(),error,sizeof(error))){G_Printf("[Campaign] weapon classname selection refused: %s\n",error);GscTestDrop();GscTestLeave();return;}

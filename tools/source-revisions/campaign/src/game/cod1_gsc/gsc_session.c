@@ -156,7 +156,7 @@ struct GscSession {
     GscSessionNativeQueryHost native_queries;int native_queries_enabled;
     GscSessionPrecacheStringHost precache_string;int precache_string_enabled;
     GscSessionSpawnerArrayHost spawner_arrays;int spawner_arrays_enabled;
-    GscSessionRandomIntHost randomint;int randomint_enabled;
+    GscSessionRandomIntHost randomint;int randomint_enabled,integer_range_enabled;
     GscSessionRandomFloatHost randomfloat;int randomfloat_enabled;
     int float32_randomfloat_enabled;GscModuleFloatArithmeticProfile float32_randomfloat_profile;
     int declaration_length_enabled;GscModuleFloatArithmeticProfile declaration_length_profile;
@@ -945,14 +945,17 @@ static int session_randomint_draw(void *user,int now,GscRandomIntRequest *query,
        !s->view.session_id || s->view.logical_ms!=now || now<0 || !s->randomint.draw)
         return session_reject(error,size,"randomint outside current running session");
     before=*query;copy=before;id=s->view.session_id;computed=s->computed_randomint_enabled;dynamic=s->dynamic_randomint_enabled;numeric=s->numeric_randomint_enabled;dynamic_float=s->dynamic_randomfloat_enabled;
-    if(!randomint_request_valid(&before))return session_reject(error,size,"invalid randomint draw request");
+    if(!randomint_request_valid(&before)||((before.low||before.high)&&!s->integer_range_enabled))
+        return session_reject(error,size,"invalid randomint draw request");
     accepted=s->randomint.draw(s->randomint.user,id,now,&copy,error,size);
     if(s->abort_requested || s->view.error[0] || s->view.state!=GSC_SESSION_RUNNING ||
        s->view.session_id!=id || s->view.logical_ms!=now || !s->randomint_enabled||
        s->computed_randomint_enabled!=computed||s->dynamic_randomint_enabled!=dynamic||s->numeric_randomint_enabled!=numeric||s->dynamic_randomfloat_enabled!=dynamic_float)
         return session_reject(error,size,"randomint callback cancelled or changed session");
     if(accepted!=1)return 0;
-    if(!randomint_reply_valid(&before,&copy))return session_reject(error,size,"randomint callback changed intent or returned invalid draw");
+    if(!randomint_reply_valid(&before,&copy)||!randomint_request_valid(query)||
+       !randomint_same_intent(&before,query)||((before.low||before.high)&&!s->integer_range_enabled))
+        return session_reject(error,size,"randomint callback changed intent or returned invalid draw");
     *query=copy;return 1;
 }
 static int session_randomfloat_draw(void *user,int now,GscRandomFloatRequest *query,
@@ -1514,6 +1517,12 @@ int gsc_session_select_script_sound(GscSession *s,const GscScriptSoundHost *host
  s->script_sound=*host;s->script_sound_enabled=1;return 1;
 }
 static int session_r243_thread_resolve(void*,const GscEntityRef*,GscEntityExecutionCertificate*,char*,size_t);
+int gsc_session_select_integer_range(GscSession*s,char*error,size_t n){
+    if(!s||s->busy||s->program||s->runtime||s->view.state!=GSC_SESSION_EMPTY||
+       !s->numeric_randomint_enabled||!s->randomint_enabled||!s->randomint.draw||
+       s->integer_range_enabled||(n&&!error)||session_animation_namespace_private(s,error,n))return 0;
+    s->integer_range_enabled=1;return 1;
+}
 int gsc_session_select_r198_execution(GscSession *s,const GscPlayerNativeHost *host,char *err,size_t cap) {
  if(!s||!host||!host->invoke||s->busy||s->program||s->runtime||
     s->execution_extensions||!s->dynamic_randomfloat_enabled)

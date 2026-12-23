@@ -125,9 +125,12 @@ static ExpressionBinding resolve_expression_binding(const GscProgram *g,const Ex
         r.kind=GSC_EXPR_TARGET_RANDOMFLOAT_NATIVE;r.target=GSC_RANDOMFLOAT_DRAW;
         r.arity=-1;r.issues=0;
     }
-    if(r.kind==GSC_EXPR_TARGET_NONE&&randomint_descriptor(g,name,e->args,argc)>=0) {
-        r.kind=GSC_EXPR_TARGET_RANDOMINT_NATIVE;r.target=GSC_RANDOMINT_DRAW;
-        r.arity=-1;r.issues=0;
+    if(r.kind==GSC_EXPR_TARGET_NONE) {
+        int selected=randomint_descriptor(g,name,e->args,argc);
+        if(selected>=0){
+            r.kind=GSC_EXPR_TARGET_RANDOMINT_NATIVE;r.target=selected;
+            r.arity=-1;r.issues=0;
+        }
     }
     if(r.kind==GSC_EXPR_TARGET_NONE&&spawner_array_descriptor(g,name)>=0) {
         r.kind=GSC_EXPR_TARGET_SPAWNER_ARRAY_NATIVE;r.target=spawner_array_descriptor(g,name);

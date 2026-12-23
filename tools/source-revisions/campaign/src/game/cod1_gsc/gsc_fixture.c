@@ -190,7 +190,7 @@ struct GscProgram { int automatic_declarations_pending; int r243s_requested;R243
                     int actor_critical_selected,actor_presence_selected,attachment_queries_selected;int actor_drop_selected,map_actor_drop_selected,native_animation_roots_selected,owned_numeric_delete_selected,flagged_all_restart_selected,flagged_all_selected;int r238_array_value_cow_selected,r239_mixed_scalar_equality_selected;int configured_precache_interval_selected;int r243_thread_start_selected,r243_same_bucket_wait_selected,r243_scripted_prefix_selected,r243_script_state_selected,r243_scripted_start_selected;
                     int declaration_items_selected, actor_method_selected;
                     int delete_transactions_selected,grenade_items_selected,yaw_motion_selected,map_moveto_selected,actor_goal_selected,map_actor_goal_selected,carbine_items_selected;
-                    int turrets_selected,map_turret_commands,map_turret_events;int turret_animations_selected,training_rigs_selected,entity_tree_selected,entity_scripted_selected;int actor_animations_selected,map_actor_animations_selected;int actor_look_selected,map_actor_look_selected;int random_range_selected,float32_random_range_selected;int r232_source_float_selected,map_source_float_selected;int native_quoted_strings_selected;int function_admission_selected;uint64_t function_admission_token;int developer_selected,developer_value_only,map_developer_selected,map_developer_linking;GscDeveloperScriptSelection developer;
+                    int turrets_selected,map_turret_commands,map_turret_events;int turret_animations_selected,training_rigs_selected,entity_tree_selected,entity_scripted_selected;int actor_animations_selected,map_actor_animations_selected;int actor_look_selected,map_actor_look_selected;int random_range_selected,float32_random_range_selected,integer_range_selected;int r232_source_float_selected,map_source_float_selected;int native_quoted_strings_selected;int function_admission_selected;uint64_t function_admission_token;int developer_selected,developer_value_only,map_developer_selected,map_developer_linking;GscDeveloperScriptSelection developer;
                     int endon_selected,waittillmatch_selected,owned_wait_delivery_selected;
                     int bullet_trace_selected;int local_identifier_case_selected,linked_map_declarations;int loop_sound_selected;int sound_notify_selected; int training_opening_selected;int script_sound_selected,player_natives_selected,map_player_methods_selected,player_normal_health_selected,player_viewmodel_selected,player_max_ammo_selected,player_stance_permissions_selected,entity_links_selected,hints_selected,damage_selected,magicbullet_selected,entity_operations_selected,spatial_natives_selected,entity_coordinates_selected; int entity_model_methods_selected,spawner_team_method_selected,vehicle_spawn_selected,turret_spawn_selected,turret_precache_selected,vehicle_precache_selected,vehicle_methods_selected,vehicle_reads_selected,model_part_selected,weapon_classname_selected,weapon_model_selected,namespace_length_selected,map_animation_length_selected,animation_length_selected,animation_methods_selected,anim_data_selected,animation_refs_selected; int start_origin_selected; int animation_namespace_selected; GscMapAnimationNames map_animation_names; int namespace_start_origin_selected,map_start_pose_selected; int stance_selected,animtime_selected,move_delta_selected;unsigned actor_float_selected;
                     int console_int32_selected; int vector_arithmetic_selected; int large_sources_selected;int vector_math_selected,integer_bitwise_selected,string_int_concat_selected,node_queries_selected,vehicle_nodes_selected,hud_elements_selected,entity_collision_selected,disconnectpaths_selected,ai_arrays_selected;
@@ -855,6 +855,7 @@ static int float32_randomfloat_literal_bits(const GscProgram *g,int index,uint32
 #include "gsc_r232_random_range_payload.inc"
 #include "gsc_r232_source_float_payload.inc"
 #define R232_RANDOM_RANGE_STATEMENT_TARGET 16000
+#define RANDOMINT_RANGE_STATEMENT_TARGET 16003
 static int random_range_descriptor(const GscProgram*g,const char*name){return g&&g->random_range_selected&&callable_name_equal(g,name,"randomFloatRange");}
 static int known_value_kind(const GscProgram *,int);
 static unsigned random_range_issues(const GscProgram*g,const int*args,int argc){int i;if(argc!=2||!args)return GSC_LINK_ISSUE_BUILTIN_ARITY;for(i=0;i<2;i++){int k=known_value_kind(g,args[i]);if(k>=0&&k!=V_NUMBER)return GSC_LINK_ISSUE_BUILTIN_LITERAL;}return 0;}
@@ -943,9 +944,21 @@ static int entity_spawn_flags_class(const GscProgram *g,int index) {
 }
 static int native_query_descriptor(const GscProgram *,const char *);
 #include "gsc_dynamic_randomint_descriptor.inc"
+int gsc_program_select_integer_range(GscProgram*g){
+    if(!g||g->invalid||g->linked||g->module_count||g->integer_range_selected||
+       !g->randomint_syntax||!g->dynamic_randomint_syntax||!g->numeric_randomint_syntax)return 0;
+    g->integer_range_selected=1;return 1;
+}
 static int randomint_descriptor(const GscProgram *g,const char *name,
     const int *args,int argc) {
-    if(!g || !g->randomint_mode || !callable_name_equal(g,name,"randomint"))return -1;
+    if(!g||!g->randomint_mode)return -1;
+    if(g->integer_range_selected&&callable_name_equal(g,name,"randomIntRange")){
+        if(argc<0||argc>MAX_PARAMS)return -1;
+        for(int i=0;i<argc&&i<2;i++)
+            if(!args||!dynamic_randomint_argument(g,args[i],0))return -1;
+        return GSC_RANDOMINT_RANGE;
+    }
+    if(!callable_name_equal(g,name,"randomint"))return -1;
     if(g->dynamic_randomint_mode) {
         if(argc<0||argc>MAX_PARAMS)return -1;
         if(argc==0)return GSC_RANDOMINT_DRAW;
@@ -3639,7 +3652,8 @@ static int program_link_strict(GscProgram *g,const Func *selected,const char *en
         {int selected_randomint=try_native?
             randomint_descriptor(g,i->name,i->args,i->argc):-1;
          if(selected_randomint>=0) {
-            i->target=-1-RANDOMINT_TARGET_BASE-selected_randomint;continue;
+            i->target=selected_randomint==GSC_RANDOMINT_RANGE?-1-RANDOMINT_RANGE_STATEMENT_TARGET:
+                 -1-RANDOMINT_TARGET_BASE-selected_randomint;continue;
          }}
         spawner_array=try_native?spawner_array_descriptor(g,i->name):-1;
         if(spawner_array>=0) {
@@ -5344,6 +5358,9 @@ static int invoke_builtin_statement(GscRuntime *r,int id,const Value *args,
     if(id==MAGICBULLET_STATEMENT_TARGET)return magicbullet_invoke(r,args,argc,line);
     if(id==BULLET_TRACE_STATEMENT_TARGET){Value ignored;return bullet_trace_call(r,args,argc,line,&ignored);}
     if(id==VEHICLE_SPAWN_STATEMENT_TARGET){Value ignored;return vehicle_spawn_call(r,args,argc,line,&ignored);}
+    if(id==RANDOMINT_RANGE_STATEMENT_TARGET){
+        Value ignored;return randomint_call(r,GSC_RANDOMINT_RANGE,args,argc,line,&ignored);
+    }
     if(id==TURRET_PRECACHE_STATEMENT_TARGET){Value ignored;return resource_precache_call(r,args,argc,line,&ignored,0);}
     if(id==VEHICLE_PRECACHE_STATEMENT_TARGET){Value ignored;return resource_precache_call(r,args,argc,line,&ignored,1);}
     if(id==TURRET_SPAWN_STATEMENT_TARGET){Value ignored;return turret_spawn_call(r,args,argc,line,&ignored);}

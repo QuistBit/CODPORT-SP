@@ -1947,8 +1947,17 @@ GscRuntime *gsc_runtime_new_with_spawner_arrays(const GscProgram *, GscFogCallba
  * advances the shared map owner once, then returns a 15bit draw. Results use
  * the original low32 IMUL/SAR15 and retain their exact integer type. Effects
  * committed by a callback are never rolled back on a later wrapper refusal. */
-enum { GSC_RANDOMINT_DRAW=1 };
-typedef struct { uint64_t operation_id; int32_t bound; uint32_t draw15; } GscRandomIntRequest;
+enum { GSC_RANDOMINT_DRAW=1,GSC_RANDOMINT_RANGE=2 };
+/* A simple draw has zero endpoints and a positive bound. A range draw
+ * carries both signed endpoints and the exact low word of high - low.
+ * The GAME stream and operation sequence are common to both commands. */
+typedef struct {
+    uint64_t operation_id;
+    int32_t bound;
+    uint32_t draw15;
+    int32_t low,high;
+} GscRandomIntRequest;
+int gsc_program_select_integer_range(GscProgram *);
 typedef int (*GscRandomIntDrawCallback)(void *,int,GscRandomIntRequest *,char *,size_t);
 typedef struct { void *user; GscRandomIntDrawCallback draw; } GscRandomIntHost;
 enum { GSC_LINK_RANDOMINT_NATIVE=GSC_LINK_SPAWNER_ARRAY_NATIVE+1 };
