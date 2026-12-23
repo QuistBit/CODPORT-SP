@@ -41,12 +41,15 @@ static int C1AR14_RoundedW(int z){
  return (int)(lo+(residual-lo*lo>lo));
 }
 static void C1AR14_Free(c1ar14Root_t*r){free(r);}
-static int C1AR14_Decode(const void*data,size_t size,c1ar14Root_t**out){
+/* A leaf used for length and root motion need not have body channels.
+ * A zero-bone file must actually supply a delta track. Skeleton consumers
+ * retain the stricter entry point below. */
+static int C1AR14_DecodeTracks(const void*data,size_t size,c1ar14Root_t**out,int rootOnlyAllowed){
  c1ar14Reader_t r;c1ar14Root_t *root=NULL;unsigned i,j,n,simpleBytes,notes,count;unsigned char simple[16];float ignored;
  if(!data||!out||*out||size<9||size>C1AR14_CLIP_LIMIT)return 0;r.p=data;r.n=size;r.at=0;r.ok=1;
  if(C1AR14_U16(&r)!=14)return 0;root=(c1ar14Root_t*)calloc(1,sizeof(*root));if(!root)return 0;
  root->frames=C1AR14_U16(&r);root->bones=C1AR14_U16(&r);root->flags=C1AR14_U8(&r);root->fps=C1AR14_U16(&r);
- if(!r.ok||!root->frames||root->frames>4095||!root->bones||root->bones>128||(root->flags&~3u)||!root->fps||root->fps>120)goto bad;
+ if(!r.ok||!root->frames||root->frames>4095||(!root->bones&&!rootOnlyAllowed)||root->bones>128||(root->flags&~3u)||!root->fps||root->fps>120)goto bad;
  root->serializedFrames=root->frames+(root->flags&1u);root->intervals=root->serializedFrames-1;
  if(root->flags&2u){
   root->rotationKeys=C1AR14_U16(&r);n=root->rotationKeys;if(!C1AR14_Indices(&r,n,root->serializedFrames,root->rotationIndex)||(n>1&&root->rotationIndex[n-1]!=root->intervals))goto bad;
@@ -54,6 +57,7 @@ static int C1AR14_Decode(const void*data,size_t size,c1ar14Root_t**out){
   root->translationKeys=C1AR14_U16(&r);n=root->translationKeys;if(!C1AR14_Indices(&r,n,root->serializedFrames,root->translationIndex)||(n>1&&root->translationIndex[n-1]!=root->intervals))goto bad;
   for(i=0;i<n;i++)for(j=0;j<3;j++)if(!C1AR14_Float(&r,&root->translation[i][j]))goto bad;
  }
+ if(!root->bones&&!root->rotationKeys&&!root->translationKeys)goto bad;
  root->prefixBytes=r.at;simpleBytes=(root->bones+7)/8;if(!C1AR14_Take(&r,simpleBytes))goto bad;for(i=0;i<simpleBytes;i++)simple[i]=(unsigned char)C1AR14_U8(&r);
  for(i=0;i<root->bones;i++)if(!C1AR14_String(&r))goto bad;
  for(i=0;i<root->bones;i++){
@@ -63,6 +67,12 @@ static int C1AR14_Decode(const void*data,size_t size,c1ar14Root_t**out){
  notes=C1AR14_U8(&r);root->noteCount=notes;for(i=0;i<notes;i++){if(!C1AR14_NoteName(&r,root->notes[i].name))goto bad;root->notes[i].frame=(uint16_t)C1AR14_U16(&r);if(root->notes[i].frame>root->frames)goto bad;}
  if(!r.ok||r.at!=r.n)goto bad;root->magic=C1AR14_MAGIC;*out=root;return 1;
  bad:C1AR14_Free(root);return 0;
+}
+static int C1AR14_Decode(const void*data,size_t size,c1ar14Root_t**out){
+ return C1AR14_DecodeTracks(data,size,out,0);
+}
+static int C1AR14_DecodeMetadata(const void*data,size_t size,c1ar14Root_t**out){
+ return C1AR14_DecodeTracks(data,size,out,1);
 }
 static int C1AR14_ValidTrack(const uint16_t*index,unsigned count,unsigned intervals){unsigned i;if(count>C1AR14_KEYS||count>intervals+1)return 0;for(i=0;i<count;i++)if((!i&&index[i])||(i&&index[i]<=index[i-1])||index[i]>intervals)return 0;return count<2||index[count-1]==intervals;}
 static unsigned C1AR14_Interval(const uint16_t*index,unsigned count,unsigned frame){unsigned low=0,high=count-1,mid;while(high-low>1){mid=(low+high)/2;if(index[mid]<=frame)low=mid;else high=mid;}return low;}

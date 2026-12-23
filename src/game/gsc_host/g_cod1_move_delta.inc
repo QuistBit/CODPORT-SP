@@ -53,7 +53,7 @@ static int MoveDeltaPrepareInternal(const GscMapExecutionCertificate*map){R243Mo
   for(j=0;j<gsc_animation_catalog_count(b->catalog);j++)if(gsc_animation_catalog_entry(b->catalog,j,&e)&&!Q_stricmp(e.name,r243MoveDeltaResourceNames[i])){b->rows[i].declaration=e;found++;}
   if(found!=1||!b->rows[i].declaration.ordinal||b->rows[i].declaration.flags)goto done;
   snprintf(path,sizeof(path),"xanim/%s",r243MoveDeltaResourceNames[i]);
-  if(!MoveDeltaRead(path,&b->rows[i].raw,&b->rows[i].bytes,epoch)||!C1AR14_Decode(b->rows[i].raw,b->rows[i].bytes,&b->rows[i].root)||!MoveDeltaLoadFence(epoch))goto done;
+  if(!MoveDeltaRead(path,&b->rows[i].raw,&b->rows[i].bytes,epoch)||!C1AR14_DecodeMetadata(b->rows[i].raw,b->rows[i].bytes,&b->rows[i].root)||!MoveDeltaLoadFence(epoch))goto done;
   /* Real decoded leaf only. Native nonleaf/no-resource zero paths are not a
    * substitute for publication. Rotation-only leaves may genuinely yield0. */
   if(!(b->rows[i].root->flags&2))goto done;

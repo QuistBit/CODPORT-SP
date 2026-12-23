@@ -42,7 +42,7 @@ static int GscDeclarationPoseQuery(void*user,const GscStartOriginRequest*input,G
  bytes=COD1_GSC_VFS_CALLOC((size_t)length,1);if(!bytes||!GscDeclarationPoseCurrent(&l))goto done;
  got=trap_FS_ReadCount(bytes,length,file);if(!GscDeclarationPoseCurrent(&l))goto done;
  trap_FS_FCloseFile(file);file=0;
- if(got!=length||!GscDeclarationPoseCurrent(&l)||!C1AR14_Decode(bytes,(size_t)length,&root)||
+ if(got!=length||!GscDeclarationPoseCurrent(&l)||!C1AR14_DecodeMetadata(bytes,(size_t)length,&root)||
     !C1AR14_SampleRaw(root,0,&sample)||!GscDeclarationPoseCurrent(&l))goto done;
  if(l.copy.query_kind==3){
   c1ar14Sample_t end;

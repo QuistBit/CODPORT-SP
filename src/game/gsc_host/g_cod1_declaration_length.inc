@@ -40,7 +40,7 @@ static int GscDeclarationLengthQuery(void*user,const GscAnimationLengthRequest*i
  bytes=COD1_GSC_VFS_CALLOC((size_t)length,1);if(!bytes||!GscDeclarationLengthCurrent(&l))goto done;
  got=trap_FS_ReadCount(bytes,length,file);if(!GscDeclarationLengthCurrent(&l))goto done;
  trap_FS_FCloseFile(file);file=0;
- if(got!=length||!GscDeclarationLengthCurrent(&l)||!C1AR14_Decode(bytes,(size_t)length,&root)||!GscDeclarationLengthCurrent(&l))goto done;
+ if(got!=length||!GscDeclarationLengthCurrent(&l)||!C1AR14_DecodeMetadata(bytes,(size_t)length,&root)||!GscDeclarationLengthCurrent(&l))goto done;
  if(root->intervals>4095||!root->fps||root->fps>120)goto done;
  reply.frames=root->intervals;reply.fps=root->fps;
  if(!GscDeclarationLengthCurrent(&l))goto done;*out=reply;ok=1;

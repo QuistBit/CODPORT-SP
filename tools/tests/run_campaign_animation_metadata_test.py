@@ -38,12 +38,17 @@ static int gsc_session_map_animation_metadata_request(GscSession*s,uint64_t id,
 }
 static void G_Printf(const char*fmt,...){(void)fmt;}
 static void GscTestError(char*out,size_t cap,const char*why){if(cap)snprintf(out,cap,"%s",why);}
+static unsigned char root_only[sizeof(clips[0])-10];
 static int trap_FS_FOpenFile(const char*path,fileHandle_t*f,int mode){
     int i=-1;
     assert(!inuse&&mode==FS_READ&&sscanf(path,"xanim/synthetic_%d",&i)==1&&i>=0&&i<12);
-    opened++;*f=inuse=i+1;return sizeof(clips[0]);
+    opened++;*f=inuse=i+1;return i==0&&root_only[0]?sizeof(root_only):sizeof(clips[0]);
 }
 static int trap_FS_ReadCount(void*out,int length,int f){
+    if(f==1&&root_only[0]){
+        assert(f==inuse&&length==sizeof(root_only));
+        memcpy(out,root_only,length);reads++;return length;
+    }
     assert(f==inuse&&length==sizeof(clips[0]));
     memcpy(out,clips[f-1],length);reads++;
     if(mode==12)((unsigned char*)out)[0]=0;
@@ -135,6 +140,34 @@ int main(void){
         }
     }
     assert(reads==12);
+    {
+        c1ar14Root_t *delta=NULL;
+        GscAnimationLengthReply l;
+        GscStartOriginReply pose;
+        unsigned char invalid_root[sizeof(root_only)+1]={0};
+        unsigned char empty[]={14,0,2,0,0,0,2,30,0,0,0,0,0,0};
+        memcpy(root_only,clips[0],sizeof(root_only)-1);root_only[4]=0;
+        assert(!C1AR14_Decode(root_only,sizeof(root_only),&delta)&&!delta);
+        assert(!C1AR14_DecodeMetadata(empty,sizeof(empty),&delta));
+        empty[6]=0;
+        assert(!C1AR14_DecodeMetadata(empty,10,&delta));
+        for(size_t n=0;n<sizeof(root_only);n++)
+            assert(!C1AR14_DecodeMetadata(root_only,n,&delta)&&!delta);
+        memcpy(invalid_root,root_only,sizeof(root_only));
+        assert(!C1AR14_DecodeMetadata(invalid_root,sizeof(invalid_root),&delta));
+        invalid_root[6]=0;
+        assert(!C1AR14_DecodeMetadata(invalid_root,sizeof(root_only),&delta));
+        assert(C1AR14_DecodeMetadata(root_only,sizeof(root_only),&delta));
+        assert(!delta->bones&&delta->rotationKeys==1&&delta->translationKeys==2&&
+               delta->prefixBytes==sizeof(root_only)-1&&!delta->noteCount);
+        C1AR14_Free(delta);
+        load();assert(GscMapLengthQuery(NULL,bindings,&l,NULL,0,current,NULL)&&l.frames==18&&l.fps==25);
+        select_clip(0,3);q.angles[1]=0;
+        assert(GscMapPoseQuery(NULL,&q,&pose,NULL,0,current,NULL));
+        assert(pose.vector[0]==4&&pose.vector[1]==-2&&pose.vector[2]==3);
+        root_only[0]=0;
+        puts("PASS root-only clip, length, cycle, strict skeleton rejection, truncated and empty channels");
+    }
     for(int fault=1;fault<=11;fault++)for(int stage=1;stage<=2;stage++){
         load();select_clip(0,1);mode=fault;when=stage;refuse();
     }

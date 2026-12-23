@@ -12,7 +12,7 @@ static int GscMapResourceRead(const char*path,size_t limit,void**out,size_t*outS
  if(got!=length||!GscTestModuleReadCurrent()){COD1_GSC_VFS_FREE(bytes);GscTestError(error,size,"map animation full VFS read refused");return 0;}
  *out=bytes;*outSize=length;return 1;
 }
-/* GetAnimLength and the two start-pose queries share the exact leaf
+/* GetAnimLength, start pose and cycle offset share the exact leaf
  * bindings of this Runtime. Decode a clip once, before script execution.
  * Distinct trees can refer to the same clip without sharing a lookup key. */
 #define GSC_MAP_LENGTH_CAPACITY 4096u
@@ -55,7 +55,7 @@ static int GscMapLengthResources(char*error,size_t cap){
   }
   else{
    Com_sprintf(path,sizeof(path),"xanim/%s",q.name);
-   if(!MAP_LENGTH_LOAD_CURRENT||!GscMapResourceRead(path,C1AR14_CLIP_LIMIT,&bytes,&length,NULL,error,cap)||!MAP_LENGTH_LOAD_CURRENT||!C1AR14_Decode(bytes,length,&root))goto done;
+   if(!MAP_LENGTH_LOAD_CURRENT||!GscMapResourceRead(path,C1AR14_CLIP_LIMIT,&bytes,&length,NULL,error,cap)||!MAP_LENGTH_LOAD_CURRENT||!C1AR14_DecodeMetadata(bytes,length,&root))goto done;
    stage->rows[i].value.frames=root->intervals;stage->rows[i].value.fps=root->fps;
    /* Independently usable metadata. A clip with no valid root sample
     * must still answer a length query, never supply a default pose. */
