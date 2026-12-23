@@ -232,8 +232,13 @@ static int ActorSightCurrent(void*ctx){
  if(!o||o!=cod1Sight)return 0;
  if(o->checking){o->cancelled=1;return 0;}
  o->checking=1;
+ /* The controller branch of ActorSightSame already checks the entire
+  * ActorMapPerceptionSame snapshot on each side of the provider. Keep
+  * the provider and both full observations, without comparing the same
+  * controller and its staged actor again between those reads. */
  ok=ActorSightSame(o)&&(o->initial?ActorTargetScanCurrent(o->initial,&o->observer):
-    o->update?ActorMapPerceptionCurrent(o->update):
+    o->update?(o->update->path?ActorMapPerceptionCurrent(o->update):
+               ActorControllerCurrent(o->update->owner)):
     ActorSpawnControllerCurrent(&cod1SpawnControllerScope))&&ActorSightSame(o);
  o->checking=0;
  return ok;
