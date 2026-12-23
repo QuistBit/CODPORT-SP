@@ -1,0 +1,236 @@
+"""Compile original GSC and link the explicit graph plus the global animation roots.
+
+Pass PK3s in increasing VFS priority. The final occurrence wins. No extraction,
+script execution, executable or asset patches. This is the campaign map linker
+profile, without BSP-supplied actor/traversal roots or runtime host checks.
+"""
+import argparse
+from collections import Counter, defaultdict
+import json
+import re
+from pathlib import Path
+import struct
+import subprocess
+import tempfile
+import zipfile
+
+from run_campaign_vehicle_event_test import ROOT, stage
+
+
+def build(path):
+    stage(path)
+    unit = ROOT / "tools/tests/campaign_script_inventory.c"
+    subprocess.run(["cl", "/nologo", "/W3", "/MT", "/Od", "/std:c11", "/Gy", "/Gw",
+                    "/D_CRT_SECURE_NO_WARNINGS", "/Isrc/game", "/Isrc/game/cod1_gsc", unit,
+                    "src/game/cod1_gsc/gsc_session.c", "src/game/cod1_gsc/gsc_native_imports.c",
+                    "/link", "/opt:ref", "/incremental:no", "/stack:8388608"], cwd=path, check=True)
+    return path / "campaign_script_inventory.exe"
+
+
+def canonical(name):
+    return name.replace("\\", "/").lower()
+
+
+def archives(paths):
+    modules, catalogs, maps = {}, {}, set()
+    for path in paths:
+        with zipfile.ZipFile(path) as pack:
+            for info in pack.infolist():
+                key = canonical(info.filename)
+                stem = key[:-4]
+                if key.endswith(".bsp") and key.startswith("maps/") and key.count("/") == 1:
+                    maps.add(stem)
+                elif key.endswith(".gsc") or (key.startswith("animtrees/") and key.endswith(".atr")):
+                    if not 0 < info.file_size <= 1048576:
+                        raise ValueError(f"source size out of range for {key}")
+                    if key.endswith(".gsc"):
+                        modules[stem] = pack.read(info)
+                    else:
+                        catalogs[stem[10:]] = pack.read(info)
+    return modules, catalogs, sorted(maps.intersection(modules))
+
+
+def item(name, data):
+    raw = name.encode("ascii")
+    return struct.pack("<II", len(raw), len(data)) + raw + data
+
+
+def run(exe, payload, *args):
+    out = subprocess.run([exe, *args], input=payload, stdout=subprocess.PIPE, check=True)
+    return out.stdout.decode("latin1").splitlines()
+
+
+def scan(exe, modules):
+    records, roots = {}, []
+    payload = struct.pack("<I", len(modules)) + b"".join(item(k, modules[k]) for k in sorted(modules))
+    for line in run(exe, payload):
+        tag, *v = line.split("\t")
+        if tag == "R":
+            roots.append(v[0])
+        elif tag == "M":
+            m = records[v[0]] = dict(functions={}, calls=[], trees=[], error=None)
+        elif tag == "D":
+            m["functions"][v[0].lower()] = int(v[1])
+        elif tag == "T":
+            if v[0] not in m["trees"]:
+                m["trees"].append(v[0])
+        elif tag == "C":
+            kind, number, owner, module, name, argc, local, computed = v
+            m["calls"].append((int(kind), int(number), owner, canonical(module),
+                               name.lower(), int(argc), int(local), int(computed)))
+        elif tag == "E":
+            m["error"] = " ".join(v)
+        elif tag == "S":
+            if list(map(int, v)) != [len(m["functions"]), len(m["calls"])]:
+                raise ValueError("incomplete audit or ambiguous function names")
+        else:
+            raise ValueError(f"unrecognized audit record {tag}")
+    if records.keys() != modules.keys() or not roots:
+        raise ValueError("partial inventory")
+    return records, roots
+
+
+def closure(records, roots):
+    # Session enqueues typed qualified calls and references once, in discovery order.
+    order = list(dict.fromkeys(roots))
+    seen = set(order)
+    for k in order:
+        if k not in records:
+            continue
+        for _, _, _, dest, *_ in records[k]["calls"]:
+            if dest and dest not in seen:
+                order.append(dest)
+                seen.add(dest)
+    return order
+
+
+def describe(records, keys):
+    labels = Counter()
+    problems, extra = [], []
+    for source in keys:
+        if source not in records:
+            problems.append([source, "module unavailable"])
+            continue
+        row = records[source]
+        if row["error"]:
+            problems.append([source, row["error"]])
+            continue
+        labels["compiled"] += 1
+        labels["functions"] += len(row["functions"])
+        labels["sites"] += len(row["calls"])
+        for kind, line, fn, target, name, argc, local, computed in row["calls"]:
+            if computed:
+                labels["computed"] += 1
+            if kind in (15, 16):
+                labels["waittill" if kind == 15 else "notify"] += 1
+            elif name in ("waittill", "waittillmatch", "notify", "endon"):
+                labels[name] += 1
+            if not target:
+                continue
+            labels["qualified"] += 1
+            formal = records.get(target, {}).get("functions", {}).get(name)
+            if formal is None:
+                problems.append([source, fn, line, target, name])
+            elif kind == 8:  # function reference, argc is -1
+                labels["qualified_references"] += 1
+            elif argc < formal:
+                labels["omitted_arguments"] += 1
+            elif argc > formal:
+                extra.append([source, fn, line, target, name, argc, formal])
+    return dict(modules=len(keys), **labels, errors=problems, surplus_arguments=extra)
+
+def static_calls(records, group, entry):
+    # This is a conservative walk of named calls and function references.
+    # It cannot identify computed targets or native entry points.
+    edges = defaultdict(list)
+    for k in group:
+        if k not in records:
+            continue
+        for kind, line, fn, target, name, argc, local, computed in records[k]["calls"]:
+            if target or local:
+                edges[k, fn.lower()].append((target or k, name))
+    reached = set()
+    todo = [(entry, "main")]
+    while todo:
+        key = todo.pop()
+        module, fn = key
+        if key in reached or module not in records or fn not in records[module]["functions"]:
+            continue
+        reached.add(key)
+        todo.extend(edges[key])
+    return dict(named_functions=len(reached), named_modules=len({k for k, _ in reached}))
+
+
+def error_sites(records, group, message):
+    hit = re.match(r"line (\d+): (?:unresolved/unsupported call )?(\w+)", message)
+    if not hit:
+        return []
+    return [[module, fn, line, name] for module in group
+            for _, line, fn, _, name, *_ in records[module]["calls"]
+            if line == int(hit[1]) and name == hit[2].lower()]
+
+
+def link(exe, modules, catalogs, records, roots, entry):
+    group = closure(records, roots + [entry])
+    trees = list(dict.fromkeys(["generic_human"] + [
+        t.lower() for k in group if k in records for t in records[k]["trees"]]))
+    summary = describe(records, group)
+    summary.update(static_calls(records, group, entry))
+    summary.update(explicit_modules=len(closure(records, [entry])), trees=trees)
+    leaves = []
+    missing = [t for t in trees if t not in catalogs]
+    if summary["errors"]:
+        summary["stage"] = "source"
+    elif missing:
+        summary.update(stage="missing catalog", detail=missing)
+    elif len(trees) > 64:
+        summary["stage"] = "catalog capacity"
+    else:
+        payload = (struct.pack("<II", len(group), len(trees))
+                   + b"".join(item(k, catalogs[k]) for k in trees)
+                   + b"".join(item(k, modules[k]) for k in group))
+        status, *rows = run(exe, payload, entry)
+        tag, *detail = status.split("\t")
+        summary["stage"] = tag
+        if tag == "bound":
+            if int(detail[0]) != summary["functions"]:
+                raise ValueError(f"{entry} function count changed during link")
+            leaves = [line.split("\t") for line in rows]
+            summary.update(animation_entries=int(detail[1]), leaves=len(leaves),
+                           clips=len({leaf[2] for leaf in leaves}))
+        else:
+            summary["detail"] = detail
+            if tag == "link":
+                summary["matching_sites"] = error_sites(records, group, detail[0])
+    return summary, leaves
+
+
+def report(exe, paths, maps=()):
+    modules, catalogs, defaults = archives(paths)
+    records, roots = scan(exe, modules)
+    results = {}
+    for entry in maps or defaults:
+        entry = canonical(entry).removesuffix(".gsc")
+        summary, _ = link(exe, modules, catalogs, records, roots, entry)
+        results[entry] = summary
+    return dict(scope="Static campaign map profile. BSP-only roots, computed targets and execution excluded.",
+                corpus=describe(records, records), global_roots=roots, maps=results,
+                stages=dict(Counter(result["stage"] for result in results.values())))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("archives", type=Path, nargs="+")
+    parser.add_argument("--map", dest="maps", action="append", metavar="maps/name")
+    parser.add_argument("--report", type=Path, required=True)
+    args = parser.parse_args()
+    with tempfile.TemporaryDirectory() as work:
+        result = report(build(Path(work)), args.archives, args.maps)
+    with args.report.open("x", encoding="utf-8") as out:
+        json.dump(result, out, indent=2, sort_keys=True)
+        out.write("\n")
+    print(result["stages"])
+
+
+if __name__ == "__main__":
+    main()
