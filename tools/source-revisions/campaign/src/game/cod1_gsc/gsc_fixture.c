@@ -943,6 +943,7 @@ static int entity_spawn_flags_class(const GscProgram *g,int index) {
      * Item/actor classes remain held until their constructors are supported. */
     return (g->declaration_items_selected&&entity_spawn_declared_item_class(g,index))||
            (e->kind==E_STRING&&(!strcmp(e->name,"script_origin")||
+                              (g->loop_sound_selected&&!strcmp(e->name,"sound_blend"))||
                               !strcmp(e->name,"script_model")||
         (g->carbine_items_selected&&!strcmp(e->name,"weapon_m1carbine"))||
         ((g->grenade_items_selected || g->carbine_items_selected==2)&&(!strcmp(e->name,"weapon_fraggrenade")||

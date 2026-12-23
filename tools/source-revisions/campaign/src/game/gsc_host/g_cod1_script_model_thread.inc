@@ -65,9 +65,25 @@ int G_Cod1PlacedModelThreadRole(const GscEntityRef *ref){
     if(level.spawning)return ScriptModelThreadKind(g_entities+ref->slot);
     return ScriptModelThreadBody(ref);
 }
+/* Spawned sound_blend objects also own entity threads. A same-name
+ * vehicle child has no script birth and must never acquire this role. */
+static int ScriptBlendBody(const GscEntityRef *ref){
+    const gentity_t *e;
+    if(!ref||ref->slot<MAX_CLIENTS||ref->slot>=ENTITYNUM_MAX_NORMAL||!ActorOwnerAllowed(ref,0))return 0;
+    e=g_entities+ref->slot;
+    return e->classname&&!strcmp(e->classname,"sound_blend")&&!e->client&&!e->aiCharacter&&!e->item&&
+        !e->r.bmodel&&!e->r.contents&&(e->r.svFlags&SVF_NOCLIENT)&&!e->neverFree&&
+        !e->model&&!e->s.modelindex&&!e->s.density&&!e->s.solid&&!e->touch&&!e->use&&
+        e->s.eType==ET_GENERAL&&e->s.pos.trType==TR_STATIONARY&&e->s.apos.trType==TR_STATIONARY;
+}
 static void ScriptModelThreadBorn(const GscEntityRef *ref){
     ScriptModelThreadOwner *row;int kind;
-    if(!ref||ref->slot>=MAX_GENTITIES||!(kind=ScriptModelThreadBody(ref)))return;
+    if(!ref||ref->slot>=MAX_GENTITIES)return;
+    kind=ScriptModelThreadBody(ref);
+    if(!kind){
+        if(!ScriptBlendBody(ref))return;
+        kind=3;
+    }
     row=scriptModelThreads+ref->slot;
     /* A second birth cannot replace/revive an existing receipt for this allocation. */
     if(row->born&&!memcmp(&row->owner,ref,sizeof(*ref)))return;
@@ -78,12 +94,17 @@ static int ScriptModelThreadCurrent(const GscEntityRef *ref,uint64_t serial){
     if(!ref||!serial||serial!=ref->generation||ref->slot>=MAX_GENTITIES)return 0;
     row=scriptModelThreads+ref->slot;
     if(!row->born||row->broken||memcmp(&row->owner,ref,sizeof(*ref)))return 0;
-    if(ScriptModelThreadBody(ref)!=row->kind){row->broken=1;return 0;}
+    if(row->kind==3?!ScriptBlendBody(ref):ScriptModelThreadBody(ref)!=row->kind){
+        row->broken=1;return 0;
+    }
     return 1;
 }
 
-/* Only the native map binding receives this lifetime check. A spawned
- * script_origin and a script_model share the same allocation owner. */
+int G_Cod1SoundBlendCurrent(const GscEntityRef *ref){
+    return ref&&ref->slot<MAX_GENTITIES&&scriptModelThreads[ref->slot].kind==3&&
+        ScriptModelThreadCurrent(ref,ref->generation);
+}
+/* Only the native map binding receives the allocation lifetime check. */
 void G_Cod1BindReadOnlyScriptModel(GscReadOnlyContext *context){
     if(context)context->script_model_current=ScriptModelThreadCurrent;
 }
@@ -271,13 +292,13 @@ int G_Cod1ScriptTag(const GscEntityRef *ref,const GscTreeModel *model,
     return ScriptTagRead(ref,model,name,expected,result,NULL,0);
 }
 
-/* Actual supported spawn(model/origin) constructors397F0/39640 preserve
- * C4=2080/0 under the admitted transform/render-only body. No geometry grant. */
+/* Actual model, origin and sound_blend constructors preserve C4=2080/0/0
+ * under the admitted body. No geometry grant. */
 int G_Cod1RuntimeScriptContents(const GscEntityRef*ref){
  const ScriptModelThreadOwner*r;
  if(!ref||!ScriptModelThreadCurrent(ref,ref->generation))return -1;
  r=scriptModelThreads+ref->slot;
- if((r->kind!=1&&r->kind!=2)||r->nativeContents!=(r->kind==1?0x2080u:0))return -1;
+ if((r->kind!=1&&r->kind!=2&&r->kind!=3)||r->nativeContents!=(r->kind==1?0x2080u:0))return -1;
  return (int)r->nativeContents;
 }
 /* Callers providing writable storage must prove it before the live body

@@ -552,7 +552,7 @@ static int EntitySetOrigin( void *user, const GscEntityRef *ref,
                             const float origin[3], char *error, size_t size ) {
     gentity_t *ent;
     vec3_t position;
-    int i;
+    int i,blend;
     (void)user;
     if ( G_Cod1ItemLifecycleOwns(ref) )
         return G_Cod1ItemLifecycleSetOrigin(ref,origin,error,size);
@@ -561,10 +561,11 @@ static int EntitySetOrigin( void *user, const GscEntityRef *ref,
         return 0;
     }
     ent = &g_entities[ref->slot];
+    blend=G_Cod1SoundBlendCurrent(ref);
     if ( !origin || !ent->classname || ent->r.contents || ent->r.bmodel ||
          ent->s.eType != ET_GENERAL ||
          ( strcmp( ent->classname, "script_origin" ) &&
-           strcmp( ent->classname, "script_model" ) ) ) {
+           strcmp( ent->classname, "script_model" ) && !blend ) ) {
         EntityError( error, size, "R84 setorigin requires a nonsolid script entity" );
         return 0;
     }
@@ -578,7 +579,7 @@ static int EntitySetOrigin( void *user, const GscEntityRef *ref,
     G_SetOrigin( ent, position );
     VectorCopy( position, ent->s.origin );
     trap_LinkEntity( ent );
-    if ( !EntityValidate( NULL, ref ) ) {
+    if ( !EntityValidate( NULL, ref ) || (blend && !G_Cod1SoundBlendCurrent(ref)) ) {
         EntityError( error, size, "entity retired during position update" );
         return 0;
     }
@@ -785,9 +786,9 @@ static int EntitySpawnWithFlags( void *user, const char *classname,
     gentity_t *ent;
     vec3_t position;
     GscEntityRef ref;
-    int i;
+    int i,blend=classname&&!strcmp(classname,"sound_blend")&&G_Cod1GscNativeCampaignActive();
     (void)user;
-    if(classname&&ScriptItemService()&&strcmp(classname,"script_origin")&&
+    if(classname&&!blend&&ScriptItemService()&&strcmp(classname,"script_origin")&&
        strcmp(classname,"script_model"))
         return G_Cod1ItemLifecycleSpawn(classname,origin,flags,out,error,size);
     if(classname&&(!strcmp(classname,"weapon_m1carbine")||!strcmp(classname,"weapon_springfield")||!strcmp(classname,"weapon_thompson")))return cod1CarbineSpawn&&cod1CarbineSpawnEpoch==cod1EntityEpoch?cod1CarbineSpawn(classname,origin,flags,out,error,size):0;
@@ -800,7 +801,7 @@ static int EntitySpawnWithFlags( void *user, const char *classname,
          !strcmp(classname,"item_ammo_stielhandgranate_closed")) )
         return G_Cod1ItemLifecycleSpawn(classname,origin,flags,out,error,size);
     if ( !cod1EntityReady || !classname || !origin || !out || level.spawning ||
-         ( strcmp( classname, "script_origin" ) &&
+         ( !blend && strcmp( classname, "script_origin" ) &&
            strcmp( classname, "script_model" ) ) ) {
         EntityError( error, size, "R84 spawn requires a ready map and a supported script class" );
         return 0;
@@ -828,7 +829,16 @@ static int EntitySpawnWithFlags( void *user, const char *classname,
     VectorCopy( position, ent->s.origin );
     /* Retail spawn 20030f90 stores +0x130 before its class initializer. */
     ent->spawnflags = flags;
-    if ( !G_CallSpawn( ent ) ) {
+    if(blend){
+        /* GAME 20270 clears both indices, lerp and contents. The
+         * private loop owner transports sound separately from ET_GENERAL.
+         * Do not give the new entity a script_origin attachment. */
+        ent->s.eType=ET_GENERAL;
+        ent->s.apos.trType=TR_STATIONARY;
+        ent->r.contents=0;
+        ent->r.svFlags|=SVF_NOCLIENT;
+        G_SetOrigin(ent,position);
+    }else if ( !G_CallSpawn( ent ) ) {
         if ( ref.epoch == cod1EntityEpoch &&
              ref.generation == cod1EntityGeneration[ref.slot] && ent->inuse ) {
             G_FreeEntity( ent );
@@ -840,7 +850,12 @@ static int EntitySpawnWithFlags( void *user, const char *classname,
         EntityError( error, size, "spawned entity retired during initialization" );
         return 0;
     }
-    ScriptModelThreadBorn(&ref); /* both real supported script class allocations */
+    ScriptModelThreadBorn(&ref);
+    if(blend&&!G_Cod1SoundBlendCurrent(&ref)){
+        if(G_Cod1EntitySameAllocation(&ref))G_FreeEntity(ent);
+        EntityError(error,size,"sound_blend lost its script allocation during spawn");
+        return 0;
+    }
     *out = ref;
     if ( EntityDiagnosticsEnabled() ) {
         G_Printf( "[GSC R84] spawn class=%s entity=%u generation=%u xyz=%.9g,%.9g,%.9g\n",

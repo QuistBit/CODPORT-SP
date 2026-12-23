@@ -36,6 +36,7 @@ static int EntityDeleteEligible(const GscEntityRef *ref) {
     if(!EntityDeleteOwnerAllowed(ref))return 0;
     ent=&g_entities[ref->slot];
     if(G_Cod1ItemLifecycleOwns(ref))return ScriptItemBody(ref);
+    if(G_Cod1SoundBlendCurrent(ref))return 1;
     if(EntityVisibilityEligible(ent)||EntityDeleteTriggerEligible(ref,ent))return 1;
     /* Item data is a static bg_itemlist descriptor, not an owned heap object.
      * Ordinary G_FreeEntity retires these same bodies on engine item cleanup.

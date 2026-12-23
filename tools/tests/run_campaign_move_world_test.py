@@ -177,6 +177,7 @@ typedef struct { int kind,born,broken;unsigned nativeContents;GscEntityRef owner
 static ScriptModelThreadOwner scriptModelThreads[2];
 static int runtimeKind;
 static int ScriptModelThreadBody(const GscEntityRef*ref){return runtimeKind;}
+static int ScriptBlendBody(const GscEntityRef*ref){return runtimeKind==3;}
 static int ActorOverlap(const void*out,size_t bytes,const void*rows,size_t count){
  return (uintptr_t)out-(uintptr_t)rows<count;
 }
@@ -356,7 +357,7 @@ int main(void){
   testActorId=1;check(0x2820011u,0);testActorId=0;
   check(4,0);turretLive=0;
   memset(e,0,sizeof(*e));e->inuse=1;
-  for(i=1;i<=2;i++){
+  for(i=1;i<=3;i++){
    *m=(ScriptModelThreadOwner){i,1,0,i==1?0x2080u:0,ref};
    runtimeKind=i;contents=0xffffffff;
    assert(G_Cod1RuntimeScriptMask(&ref,&contents)&&contents==m->nativeContents);
@@ -373,7 +374,7 @@ int main(void){
    runtimeKind=i;check(0x2820011u,0);
   }
   loop=0;memset(m,0,sizeof(*m));
-  printf("PASS 4096 turret misses, live and stale masks, script origin and model storage\n");
+  printf("PASS 4096 turret misses, live and stale masks, script origin, model and sound_blend storage\n");
  }
  {
   C1NWRow inactive;

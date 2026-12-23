@@ -43,6 +43,7 @@ static int EntityDeleteOwnerAllowed(const GscEntityRef*ref){
  return allowed&&G_Cod1EntitySameAllocation(ref);
 }
 static int EntityTriggerOriginEligible(const gentity_t*e){return 0;}
+static int G_Cod1SoundBlendCurrent(const GscEntityRef*r){return 0;}
 static int EntityVisibilityEligible(const gentity_t*e){return 0;}
 static int G_Cod1ItemLifecycleOwns(const GscEntityRef*r){return 0;}
 static int ScriptItemBody(const GscEntityRef*r){assert(0);return 0;}

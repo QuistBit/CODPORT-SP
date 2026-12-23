@@ -58,6 +58,7 @@ void G_Cod1EntityBorn( gentity_t *ent );
 void G_Cod1EntityLinkOriginBorn(const GscEntityRef*);
 void G_Cod1EntityLinkBrushBorn(const GscEntityRef*);
 int G_Cod1PlacedModelThreadRole(const GscEntityRef*);
+int G_Cod1SoundBlendCurrent(const GscEntityRef*);
 int G_Cod1PlacedModelThreadCurrent(const GscEntityRef*,uint64_t);
 int G_Cod1EntityLinkBrushFrame(gentity_t*);
 void G_Cod1EntityLinkPlayerBorn(const GscEntityRef *);

@@ -83,7 +83,7 @@ def main():
     models = (GAME / "gsc_host/g_cod1_script_model_thread.inc").read_text(encoding="utf-8")
     registry = (GAME / "g_cod1_path_entity_registry.inc").read_text(encoding="utf-8")
     code = CHECK.replace("@CODE@", "\n".join((
-        models[models.index("static int ScriptModelThreadKind("):models.index("static void ScriptModelThreadBorn(")],
+        models[models.index("static int ScriptModelThreadKind("):models.index("static int ScriptBlendBody(")],
         registry[registry.index("static C1PathEntityRecord*Cod1PathEntityPending("):registry.index("/* These real typed constructors")],
         registry[registry.index("int G_Cod1PlacedModelThreadCurrent("):registry.index("static int Cod1PathEntityModelCurrent(")]
     )))
