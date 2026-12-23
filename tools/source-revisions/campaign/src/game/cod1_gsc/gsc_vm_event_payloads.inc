@@ -77,6 +77,9 @@ static int payload_deliver_source(GscRuntime *r,const VmEventSource *source,cons
     const Value *values,int count,int line,const GscBlastWaiterSet *selected,
     GscDamageFence final,void *context) {
     int n,k,awakened=0,queued=0,compact_count=0;
+    const int ordered=r->r237_frame_buckets_enabled;
+    const uint64_t registration_limit=r->next_blast_wait_serial;
+    int first=0,limit=0,cancel=0;
     Task *batch=NULL;int unordered=0;
     Value undefined = {0};
     StackValue cells[GSC_EVENT_PAYLOAD_CAPACITY] = {{0}};
@@ -90,8 +93,14 @@ static int payload_deliver_source(GscRuntime *r,const VmEventSource *source,cons
      * already reserved storage, so this is an allocation-free atomic commit. */
     for(n=0;n<r->task_count;n++) {
         Task *task=task_at(r,n);
+        /* Only the executing interpreter can register endon. Callbacks
+         * here can retire subscriptions, never create new ones. Include
+         * timed and already queued tasks, even for an empty delivery. */
+        if(ordered&&task->endon_count&&endon_position(r,task,source,event)>=0){
+            cancel=1;continue;
+        }
         if(!payload_matches_source(task,source,event)||!blast_waiter_selected(task,selected))continue;
-        if(endon_position(r,task,source,event)>=0)continue;
+        if(!ordered&&endon_position(r,task,source,event)>=0)continue;
         if(!waittillmatch_matches(task,values,count))continue;
         if(r->owned_wait_delivery_enabled&&(!task->map_certificate.receipt||!task->map_certificate.current)) {
             rfail(r,line,"native delivered waiter lacks its own map certificate");return -1;
@@ -111,10 +120,14 @@ static int payload_deliver_source(GscRuntime *r,const VmEventSource *source,cons
         }
         if(task->frames[task->event_frame].compact && task->event_count>compact_count)
             compact_count=task->event_count;
-        if(r->r237_frame_buckets_enabled&&(!task->blast_wait_serial||task->delivery_next)){
-            rfail(r,line,"missing wait identity or active payload link");return -1;
+        if(ordered){
+            if(!task->blast_wait_serial||task->blast_wait_serial>=registration_limit||task->delivery_next){
+                rfail(r,line,"missing wait identity or active payload link");return -1;
+            }
+            if(task->r237_enqueued){rfail(r,line,"R237 waiter already queued");return -1;}
+            if(!queued)first=n;
+            limit=n+1;queued++;
         }
-        if(r->r237_frame_buckets_enabled){if(task->r237_enqueued){rfail(r,line,"R237 waiter already queued");return -1;}queued++;}
     }
     /* A waiter certificate may retire the source command. Check before
      * changing any subscription, continuation or queue entry. */
@@ -130,11 +143,16 @@ static int payload_deliver_source(GscRuntime *r,const VmEventSource *source,cons
             goto release_payload;
         }
     }
-    endon_cancel_source(r,source,event);
-    if(queued>1){
-        for(n=0;n<r->task_count;n++){
+    if(!ordered||cancel)endon_cancel_source(r,source,event);
+    /* Keep only a slot interval and a registration ceiling across the
+     * fence. No borrowed Task pointer survives a callback. Recheck the
+     * remaining registrations before forming the callback-free batch.
+     * With no waiter this is empty, with one it visits just that slot. */
+    if(ordered){
+        for(n=first;n<limit;n++){
             Task *t=task_at(r,n);
-            if(!payload_matches_source(t,source,event)||!blast_waiter_selected(t,selected)||
+            if(t->blast_wait_serial>=registration_limit||
+               !payload_matches_source(t,source,event)||!blast_waiter_selected(t,selected)||
                !waittillmatch_matches(t,values,count))continue;
             if(batch&&batch->blast_wait_serial>t->blast_wait_serial)unordered=1;
             t->delivery_next=batch;batch=t;
@@ -142,9 +160,9 @@ static int payload_deliver_source(GscRuntime *r,const VmEventSource *source,cons
         if(unordered)batch=payload_descending(batch);
     }
     n=0;
-    while(queued>1?batch!=NULL:n<r->task_count){
+    while(ordered?batch!=NULL:n<r->task_count){
         Task *task;Frame *frame;
-        if(queued>1)task=payload_pop(&batch);
+        if(ordered)task=payload_pop(&batch);
         else {
             task=task_at(r,n++);
             if(!payload_matches_source(task,source,event)||!blast_waiter_selected(task,selected))continue;

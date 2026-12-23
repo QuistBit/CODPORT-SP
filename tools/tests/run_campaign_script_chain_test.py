@@ -22,7 +22,7 @@ typedef struct {
     GscProgram *program;
     GscRuntime *vm;
     char why[1024];
-    int calls[256], count;
+    int calls[512], count;
 } Trial;
 
 void __cdecl G_Printf(const char *fmt,...) { (void)fmt; }
@@ -48,15 +48,17 @@ static int lookup(void *ctx,const char *name,const char *key,GscEntityRef *out,
 }
 static int record(void *user,const GscEntityRef *target,const float xyz[3],char *why,size_t cap) {
     Trial *t=user;
-    assert(same(target,&actor)&&t->count<256&&xyz[1]==0&&xyz[2]==0);
+    assert(same(target,&actor)&&t->count<512&&xyz[1]==0&&xyz[2]==0);
     t->calls[t->count++]=(int)xyz[0];
     return 1;
 }
 static int map_current(uint64_t id) {return id==91||id==actor.epoch;}
 static int current(void *user) {return ((Trial*)user)->vm!=NULL;}
-static void start(Trial*t,int stack,const char*main,const char*listener,const char*helper){
+static int command(void*,const GscDamageRequest*,GscDamageGate,uintptr_t);
+static void start(Trial*t,int stack,int composed,const char*main,const char*listener,const char*helper){
     GscEntityHost entities={t,lookup,record,alive};
     GscEntityAccessHost access={0};
+    GscDamageHost driver={t,command};
     GscEntityControlHost controls={0};
     GscMapExecutionCertificate map={44,map_current};
     memset(t,0,sizeof(*t));
@@ -64,24 +66,30 @@ static void start(Trial*t,int stack,const char*main,const char*listener,const ch
     t->program=gsc_program_create_with_structs();
     check(t,t->program!=NULL,"program");
     GscProgram*g=t->program;
-    check(t,gsc_program_select_endon(g)&&gsc_program_select_waittillmatch(g)&&
+    check(t,gsc_program_select_damage(g)&&gsc_program_select_endon(g)&&gsc_program_select_waittillmatch(g)&&
           gsc_program_select_owned_wait_delivery(g)&&gsc_program_select_r237_frame_buckets(g)&&
           gsc_program_select_r243_thread_start(g)&&gsc_program_select_r243_same_bucket_wait(g),"program options");
     check(t,gsc_module_compile(g,"maps/caller",main,t->why,sizeof(t->why)),"caller");
     check(t,gsc_module_compile(g,"shared/listener",listener,t->why,sizeof(t->why)),"listener");
     check(t,gsc_module_compile(g,"shared/helper",helper,t->why,sizeof(t->why)),"helper");
     check(t,gsc_module_compile(g,"shared/record",
-          "emit(i){e=getent(\"actor\",\"targetname\");e setorigin((i,0,0));}",
+          "preload(){}emit(i){e=getent(\"actor\",\"targetname\");e setorigin((i,0,0));}",
           t->why,sizeof(t->why)),"record");
     check(t,gsc_program_link_with_structs(g,"maps/caller",t->why,sizeof(t->why)),"link");
     t->vm=gsc_runtime_new_with_structs(g,fog,NULL,&entities,&access,&controls,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,t->why,sizeof(t->why));
     check(t,t->vm!=NULL,"runtime");
     GscRuntime*r=t->vm;
-    check(t,gsc_runtime_select_endon(r)&&gsc_runtime_select_waittillmatch(r)&&
+    check(t,gsc_runtime_select_damage(r,&driver)&&gsc_runtime_select_endon(r)&&gsc_runtime_select_waittillmatch(r)&&
           gsc_runtime_select_owned_wait_delivery(r)&&gsc_runtime_select_r237_frame_buckets(r)&&
           gsc_runtime_select_r243_thread_start(r)&&gsc_runtime_select_r243_same_bucket_wait(r),"runtime options");
     if(stack)check(t,gsc_runtime_select_stack_vm(r,t->why,sizeof(t->why)),"stack");
-    check(t,gsc_start_with_map(r,&map,current,t),"start");
+    if(composed){
+        GscResourceBootstrapEntry entry={"shared/record","preload",map};
+        GscResourceBootstrapResult result;
+        check(t,gsc_start_resource_hooks(r,&entry,1,&result,t->why,sizeof(t->why))&&
+              result.attempted==1,"resource bootstrap");
+        check(t,gsc_start_composed_map_after_bootstrap(r,&map,current,t),"composed start");
+    }else check(t,gsc_start_with_map(r,&map,current,t),"start");
 }
 static void expect(Trial*t,int n,int value) {
     if(t->count<=n||t->calls[n]!=value){
@@ -106,7 +114,7 @@ static void lifecycle(int stack){
     uint64_t gen;
     GscEventValue value={0};
     int awakened=0;
-    start(&t,stack,
+    start(&t,stack,0,
         "main(){src=getent(\"source\",\"targetname\");"
         "level thread shared\\listener::arm(src,1);level thread shared\\listener::arm(src,2);"
         "level thread shared\\helper::filtered(src);level thread shared\\helper::abort(src);"
@@ -154,14 +162,15 @@ typedef struct {
     struct {struct {int takedamage,nativeEntityFlags,cell01bc,cell01c0;}entity;} nativeData;
     cod1ActorCriticalState_t states;
 } cod1ActorRecord_t;
-typedef struct {int health;struct {float currentOrigin[3];}r;} gentity_t;
+typedef struct {int health,client;struct {float currentOrigin[3];}r;} gentity_t;
 static struct {float values[19];}cod1DamageTable;
 static struct {int integer;}g_reloading,g_debugMove;
 static cod1ActorRecord_t cod1Actors[1];
 static gentity_t g_entities[2047];
 static C1MCRequest request;
 static C1MCPrepared prepared;
-static int valid,changed,finalChecks,deny,done;
+static int valid,changed,finalChecks,deny,done,hits,commands;
+static uint64_t runtimeId;
 static cod1ActorRecord_t* ActorDamageRecord(GscEntityRef ref,uint64_t serial){
     return valid&&same(&actor,&ref)&&serial==prepared.lease.serial?cod1Actors:NULL;
 }
@@ -175,14 +184,20 @@ static int ActorMapPublishCurrent(C1MapPoseCall*c){
 }
 static cod1ActorCriticalState_t ActorStateQueueKernel(const cod1ActorRecord_t*a){return a->states;}
 static int ActorDamageAdmitted(cod1ActorRecord_t*a,uint64_t runtime,const C1ScriptDamage*p){
-    return runtime==19&&a==cod1Actors&&p->take>0;
+    return runtime==runtimeId&&a==cod1Actors&&p->take>0;
 }
 static int G_Cod1ActorDamageComplete(GscEntityRef ref,uint64_t serial,uint64_t runtime,
                                     const float*point,const C1ScriptDamage*p,int killed){
     cod1ActorRecord_t*a=ActorDamageRecord(ref,serial);
     cod1ActorCriticalState_t queue;
-    assert(a&&runtime==19&&killed&&a->alive&&!p->hasDirection&&p->take>0);
-    assert(!memcmp(point,g_entities[ref.slot].r.currentOrigin,12));
+    assert(a&&runtime==runtimeId&&a->alive&&p->take>0);
+    if(p->hasDirection){
+        assert(point[0]==12&&point[1]==8&&point[2]==2);
+        hits++;
+        if(!killed)return p->prevented&&a->deathPendingD0;
+    }else{
+        assert(killed&&!memcmp(point,g_entities[ref.slot].r.currentOrigin,12));
+    }
     assert(SDQueuePlan(&a->states,1,2,0,&queue)==SD_PENDING);
     a->states=queue;a->alive=0;done++;
     return 1;
@@ -191,7 +206,9 @@ static int G_Cod1ActorDamageComplete(GscEntityRef ref,uint64_t serial,uint64_t r
 
 typedef struct GscSession {
     int busy,abort_requested,root_map_enabled,event_payloads_enabled,structs_enabled;
-    struct {char error[2];int state;uint64_t session_id;}view;
+    struct {char error[2];int state;uint64_t session_id;int logical_ms;
+            int64_t last_host_ms,origin_host_ms;}view;
+    GscDamageHost damage;
     GscMapExecutionCertificate root_map;
     GscRuntime *runtime;
 } GscSession;
@@ -229,6 +246,40 @@ static int GscTestWorldCurrent(const void*ctx,GscWorldEvent e){
     }
     return 1;
 }
+/* Minimal storage and allocation lookups for the live script command. */
+static int session_animation_namespace_private(const GscSession*s,const void*p,size_t n){
+    return s!=&session||!p||n!=sizeof(GscDamageRequest);
+}
+/* session command */
+enum {GT_SINGLE_PLAYER=2,COD1_DAMAGE_SOURCE_WORLD=3};
+typedef struct {int kind;uint64_t worldEpoch;}cod1DamageSource_t;
+static int gscTestBusy=1,gscTestCompleted,gscTestStopRequested,gscTestEntityMode=43;
+static struct {int integer;}g_gametype={GT_SINGLE_PLAYER};
+static struct {int time,framenum;}level;
+static int G_Cod1DamageSourceCapture(gentity_t*e,cod1DamageSource_t*out){
+    if(e!=g_entities+ENTITYNUM_WORLD)return 0;
+    *out=(cod1DamageSource_t){COD1_DAMAGE_SOURCE_WORLD,actor.epoch};return 1;
+}
+static int G_Cod1DamageSourceCurrent(const cod1DamageSource_t*s){
+    return s->kind==COD1_DAMAGE_SOURCE_WORLD&&s->worldEpoch==actor.epoch;
+}
+static int G_Cod1EntityCapture(gentity_t*e,GscEntityRef*ref){
+    if(e!=g_entities+actor.slot)return 0;
+    *ref=actor;return 1;
+}
+static int G_Cod1EntitySameAllocation(const GscEntityRef*ref){return valid&&same(ref,&actor);}
+static uint64_t G_Cod1ActorDamageIdentity(GscEntityRef ref){
+    return G_Cod1EntitySameAllocation(&ref)?prepared.lease.serial:0;
+}
+static int G_Cod1MapEntities(void){return valid;}
+static int GscTestModuleReadCurrent(void){return valid;}
+/* game command */
+static int command(void*user,const GscDamageRequest*q,GscDamageGate gate,uintptr_t token){
+    Trial*t=user;
+    assert(t->vm==session.runtime&&session.busy&&q->now_ms==100&&q->session==0&&q->runtime==runtimeId);
+    commands++;
+    return damage_session_dispatch(&session,q,gate,token);
+}
 /* game notification */
 /* outer think */
 
@@ -240,7 +291,12 @@ static C1MapPoseCall setup_actor(Trial*t){
     session.root_map_enabled=session.event_payloads_enabled=session.structs_enabled=1;
     session.root_map=(GscMapExecutionCertificate){actor.epoch,map_current};
     valid=1;changed=done=finalChecks=deny=g_reloading.integer=0;
-    request.binding.key.runtime=19;request.gameFrame=20;request.now=1000;
+    hits=commands=0;
+    level.time=1000;level.framenum=20;
+    session.view.origin_host_ms=900;session.view.last_host_ms=1000;session.view.logical_ms=100;
+    session.damage=(GscDamageHost){&session,GscTestDamageDispatch};
+    runtimeId=gsc_runtime_instance_identity(t->vm);assert(runtimeId);
+    request.binding.key.runtime=runtimeId;request.gameFrame=20;request.now=1000;
     prepared.lease=(cod1ActorLease_t){actor,81,0};
     c.clock.q=&request;c.borrowed=&prepared;c.clock.owner=prepared;
     a->alive=a->nativeData.entity.takedamage=a->nativeData.entity.cell01bc=a->nativeData.entity.cell01c0=1;
@@ -250,7 +306,7 @@ static C1MapPoseCall setup_actor(Trial*t){
 }
 static void deferred(int stack,int hp,int protection,int allow){
     Trial t;
-    start(&t,stack,
+    start(&t,stack,0,
         "main(){e=getent(\"actor\",\"targetname\");"
         "level thread shared\\listener::wound(e);level thread shared\\listener::end(e);"
         "level thread shared\\helper::cancel(e);level waittill(\"sent\");shared\\record::emit(6);}",
@@ -263,7 +319,7 @@ static void deferred(int stack,int hp,int protection,int allow){
     C1ScriptDamage plan;
     float point[3]={12,8,2};
     a->states.stack[1]=protection;a->states.top=1;e->health=hp;
-    assert(G_Cod1ActorDamageApply(actor,81,19,300.0f,point,&plan)==C1_DAMAGE_APPLIED);
+    assert(G_Cod1ActorDamageApply(actor,81,runtimeId,300.0f,point,&plan)==C1_DAMAGE_APPLIED);
     assert(a->deathPendingD0&&plan.prevented&&plan.take==hp-1&&e->health==1);
     a->allowDeathCC=allow;e->health=hp;
     assert(ActorMapDeferredHit(&c)&&!done&&e->health==hp);
@@ -302,9 +358,106 @@ static void deferred(int stack,int hp,int protection,int allow){
     bucket(&t,50);
     expect(&t,0,5);expect(&t,1,6);expect(&t,2,(hp+1)*4);finish(&t,3);
 }
+/* Reuse the slot of an older cancelled waiter. A queued endon must
+ * remove only the cancelled listener. Registration order survives both
+ * slot reuse and growth of the Task directory. */
+static void fanout(int stack,int count){
+    Trial t;
+    uint64_t gen;
+    int awakened=0,index=0;
+    GscEventValue value={0};
+    char main[1024];
+    snprintf(main,sizeof(main),
+        "main(){e=getent(\"actor\",\"targetname\");"
+        "level thread shared\\listener::watch(e,1);level thread shared\\helper::idle(e);"
+        "level thread shared\\listener::watch(e,2);level thread shared\\listener::watch(e,3);"
+        "e notify(\"detach\");i=4;while(i<=%d){level thread shared\\listener::watch(e,i);i++;}"
+        "level thread shared\\helper::both(e);level waittill(\"complete\");shared\\record::emit(2000);}",count);
+    start(&t,stack,1,main,
+        "watch(e,n){if(n==2)e endon(\"stop\");e waittill(\"release\",a,b);"
+        "if(!isdefined(b))shared\\record::emit(n+a);"
+        "e waittill(\"next\",v);shared\\helper::call(shared\\record::emit,n+v);"
+        "if(n==1)level notify(\"complete\");}",
+        "idle(e){e endon(\"detach\");e waittill(\"release\");shared\\record::emit(700);}"
+        "both(e){e endon(\"release\");e waittill(\"release\",v);shared\\record::emit(701);}"
+        "call(f,v){[[f]](v);}");
+    check(&t,!t.count&&gsc_active_threads(t.vm)==count+2,"active subscriptions");
+    check(&t,gsc_r237_frame_begin(t.vm,50,&gen),"begin fanout");
+    value.kind=GSC_EVENT_NUMBER;value.number=10;
+    check(&t,gsc_notify_entity_with_payload(t.vm,&actor,"release",&value,1,&awakened)&&
+          awakened==count&&!t.count,"first signal");
+    check(&t,gsc_notify_entity_with_payload(t.vm,&actor,"stop",NULL,0,&awakened)&&!awakened,"retire second");
+    check(&t,gsc_r237_run_current_bucket(t.vm,gen),"remaining listeners");
+    for(int i=1;i<=count;i++)if(i!=2)expect(&t,index++,10+i);
+    assert(t.count==index);
+    value.number=1000;
+    check(&t,gsc_notify_entity_with_payload(t.vm,&actor,"next",&value,1,&awakened)&&
+          awakened==count-1&&t.count==index,"second signal");
+    check(&t,gsc_r237_run_current_bucket(t.vm,gen),"nested notification");
+    for(int i=1;i<=count;i++)if(i!=2){
+        expect(&t,index++,1000+i);
+        if(i==1)expect(&t,index++,2000);
+    }
+    check(&t,gsc_r237_advance_exclusive(t.vm,gen),"close fanout");
+    finish(&t,index);
+}
+static void scripted(int stack,int hp,int protection,int allow,int ignore){
+    Trial t;
+    start(&t,stack,0,
+        "main(){e=getent(\"actor\",\"targetname\");"
+        "level thread shared\\listener::wound(e);level thread shared\\listener::end(e);"
+        "level thread shared\\helper::cancel(e);level thread shared\\helper::later(e);"
+        "level waittill(\"sent\");shared\\record::emit(6);}",
+        "wound(e){e waittill(\"damage\",n,w);if(isdefined(w)) shared\\record::emit(n);"
+        "if(n==99){e waittill(\"damage\",n,w);shared\\record::emit(n);}}"
+        "end(e){e waittill(\"death\",w);if(isdefined(w)) shared\\record::emit(5);level notify(\"sent\");}",
+        "cancel(e){e endon(\"death\");wait 0.2;shared\\record::emit(97);}"
+        "later(e){e endon(\"death\");wait 0.05;hit(e);shared\\record::emit(4);}"
+        "hit(e){e DoDamage(300,(12,8,2));}");
+    C1MapPoseCall c=setup_actor(&t);
+    cod1ActorRecord_t*a=cod1Actors;
+    gentity_t*e=g_entities+actor.slot;
+    e->health=hp;a->allowDeathCC=allow;
+    if(protection){a->states.top=1;a->states.stack[1]=protection;}
+    if(ignore==1)g_reloading.integer=1;
+    if(ignore==2)a->nativeData.entity.takedamage=0;
+    if(ignore==3)a->nativeData.entity.nativeEntityFlags=1;
+    bucket(&t,50);assert(!commands&&!t.count&&e->health==hp);
+    session.busy=1;bucket(&t,100);session.busy=0;
+    expect(&t,0,4);assert(commands==1);
+    int index=1;
+    if(ignore){
+        assert(!hits&&!done&&t.count==1&&e->health==hp&&!a->deathPendingD0);
+        g_reloading.integer=0;
+        /* A later native hit cleans up the remaining subscriptions. */
+        a->nativeData.entity.takedamage=1;a->nativeData.entity.nativeEntityFlags=0;
+        a->deathPendingD0=1;
+        assert(ActorMapDeferredHit(&c)&&done==1);
+        bucket(&t,150);
+    }else if(protection&&!allow){
+        assert(!done&&e->health==1&&a->deathPendingD0&&hits==(hp>1));
+        if(hp>1)expect(&t,index++,99);
+        assert(t.count==index&&ActorMapDeferredHit(&c)&&!done);
+        a->states.top=0;
+        assert(ActorMapDeferredHit(&c)&&done==1&&!a->alive&&e->health==-7);
+        bucket(&t,150);
+    }else{
+        assert(done==1&&hits==1&&!a->alive&&e->health==-999&&!a->deathPendingD0);
+    }
+    expect(&t,index++,5);expect(&t,index++,6);
+    expect(&t,index++,ignore?4*(hp+1):protection&&!allow?8:1200);
+    assert(commands==1&&done==1);
+    finish(&t,index);
+}
 int main(void){
     for(int stack=0;stack<2;stack++){
         lifecycle(stack);
+        fanout(stack,4);fanout(stack,31);fanout(stack,137);
+        printf("PASS mode=%d fanout 4/31/137, reuse, cancellation, missing actual, function value, nested notify\n",stack);
+        for(int p=0;p<=2;p++)for(int allow=0;allow<=1;allow++)for(int h=0;h<2;h++)
+            scripted(stack,h?100:1,p==1?9:p==2?11:0,allow,0);
+        for(int ignore=1;ignore<=3;ignore++)scripted(stack,100,0,1,ignore);
+        printf("PASS mode=%d 15 DoDamage calls, nested script, Session clock, WORLD, prevented and ignored hits\n",stack);
         int hp[]={1,25,100,331,332,390};
         for(int i=0;i<6;i++)for(int state=9;state<=11;state+=2)
             for(int allow=-1;allow<=1;allow++)deferred(stack,hp[i],state,allow);
@@ -326,7 +479,11 @@ def source():
                       ("static int ActorDamageFilter(", "int G_Cod1ActorDamageApply(",
                        "int G_Cod1ActorDamageDeferredRead("))
     bridge = (ROOT / "src/game/cod1_gsc/gsc_session_world_event.inc").read_text(encoding="utf-8")
+    session = (ROOT / "src/game/cod1_gsc/gsc_session_damage_command.inc").read_text(encoding="utf-8")
+    game = (HOST / "g_cod1_damage_command.inc").read_text(encoding="utf-8")
     return (CHECK.replace("/* damage owner */", owner)
+            .replace("/* session command */", session[session.index("typedef struct"):])
+            .replace("/* game command */", game[game.index("typedef struct"):game.index("/* Closed Actor visit")])
             .replace("/* session notification */", bridge)
             .replace("/* game notification */", function("damage_command", "int G_Cod1GscMapDeferredEvent("))
             .replace("/* outer think */", function("actor_map_ready", "static int ActorMapDeferredHit(")))
