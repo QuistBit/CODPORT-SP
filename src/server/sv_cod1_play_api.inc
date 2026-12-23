@@ -161,7 +161,7 @@ static cdTree_t *CDPA_Find(const cod1PlayRequest_t *q,cdScriptSpace_t *space) {
             return NULL;
         return tree;
     }
-    if (q->operation==COD1_PLAY_FLAGGED_KNOB_ALL || ent->r.bmodel || ent->r.contents || ent->s.solid ||
+    if (ent->r.bmodel || ent->r.contents || ent->s.solid ||
         ent->s.eType!=ET_GENERAL || ent->s.density!=COD1_SCRIPT_MODEL_NET_MARKER ||
         (ent->r.svFlags&(SVF_BOT|SVF_CASTAI)) || cod1SpatialActors[q->key.slot].active ||
         !CD_QueryResourcesValid(s->server.model)) return NULL;
@@ -280,14 +280,14 @@ static int CDPA_Command(cdTree_t *tree,const cod1PlayRequest_t *q,cdScriptSpace_
     return 1;
 }
 
-/* This operation changes node goals and flags only. The vehicle path
- * controller remains the sole owner of its world transform. */
+/* These commands only change goals and flags. Neither a vehicle path
+ * nor the script_model normal root-motion record is being replaced. */
 static int CDPA_FlaggedKnob(cdTree_t *tree,const cod1PlayRequest_t *q,const cdScriptSpace_t *space) {
     cdAssets_t *a=tree->assets;
     cdScriptNodes_t state;
     unsigned leaf=q->clip&65535,root=q->root&65535;
     unsigned token=CDP_Token(tree,q->notify);
-    if (!token || (q->clip>>16)!=space->index || (q->root>>16)!=space->index ||
+    if (tree->inheritedClip || !token || (q->clip>>16)!=space->index || (q->root>>16)!=space->index ||
         !leaf || leaf>=tree->nodes || root>=tree->nodes || a->def[leaf].children ||
         !a->def[root].children || !a->meta[leaf] ||
         !(q->origin[COD1_KNOB_WEIGHT]>0) || q->origin[COD1_KNOB_BLEND]<0 ||
@@ -299,8 +299,40 @@ static int CDPA_FlaggedKnob(cdTree_t *tree,const cod1PlayRequest_t *q,const cdSc
     if (!tree->playback && !C1ATL14_SetGoal(state.nodes,0,0,1,1)) return 0;
     if (!C1AGFL14_Select(a->def,state.nodes,state.flags,&a->topology,a->meta,
             leaf,root,token,q->origin[COD1_KNOB_WEIGHT],q->origin[COD1_KNOB_BLEND],
-            q->origin[COD1_KNOB_RATE],0)) return 0;
+            q->origin[COD1_KNOB_RATE],q->operation==COD1_PLAY_FLAGGED_KNOB_ALL_RESTART)) return 0;
     return CDP_Commit(tree,space,&state,token,q->notify);
+}
+
+/* 370F0/37620 clear immediate siblings (100). 37430/379F0 use
+ * ordinary set (109). Each restart wrapper sets only the force bit.
+ * C1AGFL14_Set promotes a dormant ancestor and preserves a live one.
+ * Work on a private copy even when the previous note batch is pending. */
+static int CDPA_AnimGoal(cdTree_t *tree,const cod1PlayRequest_t *q,const cdScriptSpace_t *space) {
+    cdAssets_t *a=tree->assets;
+    cdScriptNodes_t state;
+    unsigned leaf=q->clip&65535,token=0;
+    int knob=0,restart=0,flagged=0;
+    switch (q->operation) {
+    case COD1_PLAY_SET_ANIM:break;
+    case COD1_PLAY_SET_KNOB:knob=1;break;
+    case COD1_PLAY_SET_KNOB_RESTART:knob=restart=1;break;
+    case COD1_PLAY_FLAGGED_ANIM:flagged=1;break;
+    case COD1_PLAY_FLAGGED_ANIM_RESTART:flagged=restart=1;break;
+    case COD1_PLAY_FLAGGED_KNOB:flagged=knob=1;break;
+    case COD1_PLAY_FLAGGED_KNOB_RESTART:flagged=knob=restart=1;break;
+    default:return 0;
+    }
+    if (tree->inheritedClip || q->root || (q->clip>>16)!=space->index ||
+        !leaf || leaf>=tree->nodes || a->def[leaf].children || !a->meta[leaf]) return 0;
+    if (flagged) {
+        token=CDP_Token(tree,q->notify);
+        if (!token) return 0;
+    } else if (q->notify[0]) return 0;
+    CDP_Read(tree,&state);
+    if (!C1AGFL14_Set(a->def,state.nodes,state.flags,&a->topology,a->meta,
+            leaf,token,q->origin[COD1_KNOB_WEIGHT],q->origin[COD1_KNOB_BLEND],
+            q->origin[COD1_KNOB_RATE],restart,knob)) return 0;
+    return CDP_Commit(tree,space,&state,token,flagged?q->notify:NULL);
 }
 
 static int CDPA_Clock(cdTree_t *tree,const cod1PlayRequest_t *q,cdScriptSpace_t *space,
@@ -370,7 +402,7 @@ int SV_Cod1DObjPlayback(const cod1PlayRequest_t *input,const cod1PlayLayout_t *l
         CD_ExportOverlap(batch,sizeof(*batch),out,sizeof(*out))) return COD1_DOBJ_INVALID;
     q=*input;
     if (q.version!=COD1_PLAYBACK_VERSION || q.bytes!=sizeof(q) || q.gameTime<0 ||
-        q.operation<COD1_PLAY_LOAD || q.operation>COD1_PLAY_FLAGGED_KNOB_ALL ||
+        q.operation<COD1_PLAY_LOAD || q.operation>COD1_PLAY_LAST_GOAL ||
         !!layout!=(q.operation==COD1_PLAY_LOAD) || !!batch!=(q.operation==COD1_PLAY_STEP || q.operation==COD1_PLAY_RESUME))
         return COD1_DOBJ_INVALID;
     tree=CDPA_Find(&q,&space);
@@ -387,7 +419,9 @@ int SV_Cod1DObjPlayback(const cod1PlayRequest_t *input,const cod1PlayLayout_t *l
     } else {
         if (!tree->assets || memcmp(&tree->assets->space,&q.space,sizeof(q.space))) return COD1_DOBJ_STALE;
         if (cdPlaySerial==UINT64_MAX) return COD1_DOBJ_OVERFLOW;
-        if (q.operation==COD1_PLAY_FLAGGED_KNOB_ALL) ok=CDPA_FlaggedKnob(tree,&q,&space);
+        if (q.operation==COD1_PLAY_FLAGGED_KNOB_ALL || q.operation==COD1_PLAY_FLAGGED_KNOB_ALL_RESTART)
+            ok=CDPA_FlaggedKnob(tree,&q,&space);
+        else if (q.operation>=COD1_PLAY_SET_ANIM) ok=CDPA_AnimGoal(tree,&q,&space);
         else if (q.operation>=COD1_PLAY_PREPARE) ok=CDPA_Clock(tree,&q,&space,&result,batch);
         else ok=CDPA_Command(tree,&q,&space,&result);
         if (!ok) return COD1_DOBJ_INVALID;

@@ -35,7 +35,7 @@ typedef struct {uint64_t epoch; unsigned slot,generation;} GscEntityRef;
 typedef struct {uint64_t epoch; unsigned slot,generation; uint64_t lease;} cod1SpatialActorKey_t;
 typedef struct cdPlayback_s cdPlayback_t;
 typedef struct cdAssets_s cdAssets_t;
-typedef struct { unsigned nodes; cdPlayback_t *playback; cdAssets_t *assets; } cdTree_t;
+typedef struct { unsigned nodes; cdPlayback_t *playback; cdAssets_t *assets; unsigned inheritedClip; } cdTree_t;
 typedef struct c1ab14Clip_s c1ab14Clip_t;
 enum {V_NAMESPACED_ANIMATION=1,V_STRING,V_NUMBER};
 typedef struct {int kind; unsigned object; char str[128]; float number;} Value;
@@ -88,6 +88,102 @@ static void check_order(void) {
     assert(GscPlaybackNext(33,&owner,&row)==-1);
     gscVehicles[1].owner.slot=100;
     assert(GscPlaybackNext(34,&owner,&row)==-1);
+}
+static void check_goals(void){
+    cdTree_t tree={3,NULL,&assets};
+    cdScriptSpace_t space={1,2,3,2};
+    cod1PlayRequest_t q={0},bad;
+    cdPlayback_t *p,prior;
+    cod1PlayResult_t result={0};
+    unsigned i,events=0;
+    assert(!Cod1EntityGoalOperation(1404)&&!Cod1EntityGoalOperation(1405));
+    for (i=COD1_PLAY_FLAGGED_KNOB_ALL;i<=COD1_PLAY_LAST_GOAL;i++)
+        assert(Cod1EntityGoalOperation(GSC_ENTITY_GOAL_OFFSET+i)==i);
+    assert(!Cod1EntityGoalOperation(GSC_ENTITY_GOAL_OFFSET+i));
+    q.clip=0x20001;q.operation=COD1_PLAY_FLAGGED_ANIM;
+    q.origin[0]=1;q.origin[2]=1;
+    strcpy(q.notify,"body");
+    tree.inheritedClip=q.clip;
+    assert(!CDPA_AnimGoal(&tree,&q,&space)&&!tree.playback);
+    tree.inheritedClip=0;
+    assert(CDPA_AnimGoal(&tree,&q,&space));
+    p=tree.playback;
+    assert(p&&p->state.nodes[0].goalWeight==1&&!p->activeClip);
+    p->activeClip=q.clip;p->startTime=17; /* Existing normal record. */
+    q.clip=0x20002;strcpy(q.notify,"face");
+    q.operation=COD1_PLAY_FLAGGED_ANIM_RESTART;
+    assert(CDPA_AnimGoal(&tree,&q,&space));
+    assert(p->state.nodes[1].goalWeight==1&&p->state.nodes[2].goalWeight==1&&
+        p->state.flags[1].token==1&&p->state.flags[2].token==2);
+    prior=*p;
+    bad=q;bad.clip=0x10002;assert(!CDPA_AnimGoal(&tree,&bad,&space));
+    bad=q;bad.clip=0x20000;assert(!CDPA_AnimGoal(&tree,&bad,&space));
+    bad=q;bad.clip=0x20003;assert(!CDPA_AnimGoal(&tree,&bad,&space));
+    bad=q;bad.root=0x20000;assert(!CDPA_AnimGoal(&tree,&bad,&space));
+    bad=q;bad.origin[0]=0;assert(!CDPA_AnimGoal(&tree,&bad,&space));
+    bad=q;bad.origin[1]=-1;assert(!CDPA_AnimGoal(&tree,&bad,&space));
+    bad=q;bad.origin[2]=NAN;assert(!CDPA_AnimGoal(&tree,&bad,&space));
+    bad=q;bad.notify[0]=0;assert(!CDPA_AnimGoal(&tree,&bad,&space));
+    bad=q;bad.operation=COD1_PLAY_SET_ANIM;assert(!CDPA_AnimGoal(&tree,&bad,&space));
+    bad=q;bad.operation=COD1_PLAY_STEP;assert(!CDPA_AnimGoal(&tree,&bad,&space));
+    space.catalog++;
+    assert(!CDPA_AnimGoal(&tree,&q,&space));space.catalog--;
+    assert(!memcmp(p,&prior,sizeof(prior))&&p->startTime==17);
+    q.gameTime=50;q.operation=COD1_PLAY_PREPARE;
+    assert(CDPA_Clock(&tree,&q,&space,&result,NULL));
+    q.operation=COD1_PLAY_STEP;
+    assert(CDPA_Clock(&tree,&q,&space,&result,&batch)&&!result.count);
+    assert(p->state.nodes[2].phase>0&&p->state.nodes[1].phase==p->state.nodes[2].phase);
+    q.operation=COD1_PLAY_FLAGGED_ANIM;
+    assert(CDPA_AnimGoal(&tree,&q,&space));
+    assert(p->state.nodes[2].phase==p->state.nodes[1].phase);
+    q.operation=COD1_PLAY_FLAGGED_ANIM_RESTART;
+    assert(CDPA_AnimGoal(&tree,&q,&space));
+    assert(!p->state.nodes[2].phase&&p->state.nodes[1].phase>0);
+    for(i=2;i<=14;i++){
+        q.gameTime=i*50;q.operation=COD1_PLAY_PREPARE;
+        assert(CDPA_Clock(&tree,&q,&space,&result,NULL));
+        q.operation=COD1_PLAY_STEP;
+        do {
+            assert(CDPA_Clock(&tree,&q,&space,&result,&batch));
+            /* The existing clock emits end again for an active flag
+             * whose old phase is one. The second terminal batch must
+             * still precede the face end in sibling order. */
+            assert(!result.resume);
+            if(i<10)assert(!result.count);
+            else if(i==10){
+                assert(result.count==1&&batch.events[0].node==1&&!strcmp(batch.events[0].name,"body"));
+            }else if(i==11){
+                assert(result.count==2&&batch.events[0].node==1&&!strcmp(batch.events[0].name,"body"));
+                assert(batch.events[1].node==2&&!strcmp(batch.events[1].name,"face"));
+                assert(!strcmp(batch.events[1].payload,"end"));
+                q.operation=COD1_PLAY_FLAGGED_KNOB;
+                assert(CDPA_AnimGoal(&tree,&q,&space));
+            }else{
+                assert(result.count==1&&batch.events[0].node==2&&!strcmp(batch.events[0].name,"face"));
+            }
+            if(result.count)assert(!strcmp(batch.events[0].payload,"end"));
+            events+=result.count;
+            q.operation=COD1_PLAY_RESUME;
+        } while(result.resume);
+    }
+    assert(events==6&&p->activeClip==0x20001&&p->startTime==17);
+    q.operation=COD1_PLAY_FLAGGED_KNOB;
+    assert(CDPA_AnimGoal(&tree,&q,&space));
+    assert(!p->state.nodes[1].goalWeight&&!p->state.flags[1].token&&!p->names[0]&&p->names[1]);
+    q.operation=COD1_PLAY_FLAGGED_KNOB_RESTART;
+    assert(CDPA_AnimGoal(&tree,&q,&space)&&!p->state.nodes[2].phase);
+    q.notify[0]=0;q.operation=COD1_PLAY_SET_ANIM;q.clip=0x20001;
+    assert(CDPA_AnimGoal(&tree,&q,&space)&&p->state.flags[2].token);
+    q.operation=COD1_PLAY_SET_KNOB;
+    assert(CDPA_AnimGoal(&tree,&q,&space)&&!p->state.flags[2].token&&!p->names[1]);
+    q.operation=COD1_PLAY_SET_KNOB_RESTART;
+    assert(CDPA_AnimGoal(&tree,&q,&space)&&!p->state.nodes[1].phase);
+    q.operation=COD1_PLAY_FLAGGED_KNOB_ALL_RESTART;
+    q.root=0x20000;strcpy(q.notify,"repeat");
+    assert(CDPA_FlaggedKnob(&tree,&q,&space));
+    assert(p->state.flags[1].token&&!p->state.nodes[1].phase);
+    CDP_Destroy(p);
 }
 int main(void){
     GscRuntime r={0};
@@ -173,7 +269,8 @@ int main(void){
     assert(!tree.playback->state.flags[2].token && tree.playback->state.flags[1].token);
     assert(!tree.playback->names[0]&&!strcmp(tree.playback->names[1],"second"));
     CDP_Destroy(tree.playback);
-    puts("PASS entity tree rows, ordering, scalar bounds, rejected requests, real clock end and flag replacement");
+    check_goals();
+    puts("PASS 9 goal operations, body/face events, restart and sibling flags, entity tree rows, ordering, scalar bounds, rejected requests, real clock end and flag replacement");
     return 0;
 }
 """
@@ -208,6 +305,7 @@ def main():
         "static void CDP_Read(" + storage.read_text(encoding="utf-8").split("static void CDP_Read(", 1)[1] + "\n",
         extract(api, "struct cdAssets_s {", "static cdAssets_t *cdAssetList;"),
         routine(api, "static int CDPA_FlaggedKnob("),
+        routine(api, "static int CDPA_AnimGoal("),
         routine(api, "static int CDPA_Clock("),
         ORDER,
         routine(play, "static int GscPlaybackNext("),
