@@ -83,7 +83,10 @@ static const cod1ActorLease_t *ActorMapSenseLease(const C1MapPerception*p){
 static const cod1ActorBankOwner_t *ActorMapSenseBank(const C1MapPerception*p){
  return p->path?&p->path->frame.request.binding.bank:&p->seal.map.bank;
 }
-static int ActorMapPerceptionSame(const C1MapPerception*p){
+/* The perception snapshot includes the staged actor. A standalone
+ * read must also validate the controller's live body and tree. Across
+ * a provider call ActorControllerCurrent owns that part on both sides. */
+static int ActorMapPerceptionSnapshot(const C1MapPerception*p){
  const C1ControllerOperation*o=&cod1ControllerOperation;
  if(p&&p->path)return !p->owner&&ActorMapPathSightSame(p->path);
  return p&&p->owner==o&&o->busy&&!o->checking&&!o->cancelled&&
@@ -92,11 +95,15 @@ static int ActorMapPerceptionSame(const C1MapPerception*p){
   !cod1SpawnControllerScope.active&&!cod1PlacedControllerScope.active&&!cod1PlacedInitBusy&&
   !cod1FaceFrameOperation&&!cod1GenericOperation.busy&&!cod1NormalUpdate.busy&&
   !cod1ControllerProviderGate.parent&&!cod1ControllerProviderGate.pending&&
-  R242ExactATRBytesEqual(o,&p->seal,sizeof(*o))&&ActorControllerScope(o)&&
+  o->before&&o->stage&&R242ExactATRBytesEqual(o,&p->seal,sizeof(*o))&&
   R242ExactATRBytesEqual(o->before,o->stage,sizeof(*o->before));
 }
+static int ActorMapPerceptionSame(const C1MapPerception*p){
+ return ActorMapPerceptionSnapshot(p)&&(p->path||ActorControllerScope(p->owner));
+}
 static int ActorMapPerceptionCurrent(const C1MapPerception*p){
- return ActorMapPerceptionSame(p)&&(p->path||(ActorControllerCurrent(p->owner)&&ActorMapPerceptionSame(p)));
+ return ActorMapPerceptionSnapshot(p)&&(p->path||
+   (ActorControllerCurrent(p->owner)&&ActorMapPerceptionSnapshot(p)));
 }
 /* All callbacks have returned. Mirror only the fields just published by
  * ActorSightStore and its binding. A different actor byte is a failure. */

@@ -188,7 +188,7 @@ static int ActorSightSame(const C1ActorSight*o){
       memcmp(l,&o->initial->observer,sizeof(*l))||o->bank.program!=o->initial->scope.program||
       o->bank.id!=o->initial->scope.id):
      o->update?
-     (!ActorMapPerceptionSame(o->update)||memcmp(l,ActorMapSenseLease(o->update),sizeof(*l))||
+     (!ActorMapPerceptionSnapshot(o->update)||memcmp(l,ActorMapSenseLease(o->update),sizeof(*l))||
       memcmp(&o->bank,ActorMapSenseBank(o->update),sizeof(o->bank))):
      (cod1ControllerOperation.busy||memcmp(f,&o->scope,sizeof(*f))||!f->active||f->cancelled||!f->session||
       memcmp(l,&f->lease,sizeof(*l))||!f->borrowed||memcmp(f->borrowed,&f->seal,sizeof(f->seal))||
@@ -232,10 +232,9 @@ static int ActorSightCurrent(void*ctx){
  if(!o||o!=cod1Sight)return 0;
  if(o->checking){o->cancelled=1;return 0;}
  o->checking=1;
- /* The controller branch of ActorSightSame already checks the entire
-  * ActorMapPerceptionSame snapshot on each side of the provider. Keep
-  * the provider and both full observations, without comparing the same
-  * controller and its staged actor again between those reads. */
+ /* Both ActorSightSame calls include the perception snapshot.
+  * ActorControllerCurrent checks the live controller immediately before
+  * and after invoking its provider. No controller exists on a path. */
  ok=ActorSightSame(o)&&(o->initial?ActorTargetScanCurrent(o->initial,&o->observer):
     o->update?(o->update->path?ActorMapPerceptionCurrent(o->update):
                ActorControllerCurrent(o->update->owner)):
