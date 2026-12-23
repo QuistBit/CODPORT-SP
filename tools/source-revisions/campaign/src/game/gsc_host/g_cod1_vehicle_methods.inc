@@ -107,7 +107,7 @@ static int GscVehicleGround(GscVehicleMethodLease*l,C1V14Record *v,int initial){
     const C1V14Definition *d=gscVehicleBank.definitions+v->definition;
     vec3_t axis[3],points[4],angles;
     float height;
-    if (d->type==2 || d->type==3) return 1;
+    if (d->type==2 || d->type==3 || d->type==4) return 1;
     if (d->type!=0) return 0;
     AnglesToAxis(v->angles,axis);
     for (unsigned i=0;i<4;i++) {

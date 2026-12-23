@@ -16,6 +16,9 @@ typedef struct {
  float childOrigin[2][3],childAngles[2][3];int childLinked[2];
  float bodyAngles[3],gunAngles[3];
  int spawnFlags;
+ int weaponItem;
+ unsigned weaponRevision,weaponHash;
+ uint64_t weaponEpoch,weaponIncarnation;
  GscEntityRef driver;
  GscEntityRef owner,children[2],target;C1V14Record record;cod1DObjSummary_t topology;
  char model[128],targetname[128];
@@ -139,8 +142,10 @@ static int GscVehicleDriverCurrent(const GscVehicleRow*r,const gentity_t*vehicle
  player=g_entities+driver->slot;
  return player->client&&player->r.ownerNum==(int)r->owner.slot;
 }
+static int GscVehicleWeaponReady(const GscVehicleRow*);
+static int GscVehicleRegisterWeapon(GscVehicleRow*,const GscVehicleSpawnRequest*,char*,size_t);
 static int GscVehiclePreparedHull(GscVehicleRow*r,int health,int contents){gentity_t*e;int i;
- if(!GscVehicleBody(r)||!r->dobj||!r->topology.topologySerial)return 0;e=g_entities+r->owner.slot;
+ if(!GscVehicleBody(r)||!r->dobj||!r->topology.topologySerial||!GscVehicleWeaponReady(r))return 0;e=g_entities+r->owner.slot;
  if(!e->r.linked||(e->r.svFlags&SVF_NOCLIENT)||e->s.pos.trType!=TR_INTERPOLATE||e->s.apos.trType!=TR_INTERPOLATE||e->r.contents!=contents||e->clipmask!=0x810211||!e->takedamage||e->health!=health||
   e->spawnflags!=r->spawnFlags||!GscVehicleDriverCurrent(r,e)||
   (uint32_t)e->s.effect1Time!=(uint32_t)(r->owner.epoch>>32)||
@@ -355,8 +360,7 @@ static int GscVehicleConstruct(const GscEntityRef*placed,const GscVehicleSpawnRe
  if(gscSoundEpoch!=gscVehicleBankEpoch)return 0;
  index=C1VR14_Definition(&gscVehicleBank,gscSoundIndices,input->definition);
  if(index<0)return 0;d=gscVehicleBank.definitions+index;
- if(d->turretWeapon[0] || (d->type!=0 &&
-    ((d->type!=2&&d->type!=3)||d->steerWheels||d->textureScroll)))return 0;
+ if(d->type!=0&&((d->type!=2&&d->type!=3&&d->type!=4)||d->steerWheels||d->textureScroll))return 0;
  for(i=0;i<3;i++)if(!isfinite(input->origin[i])||!isfinite(input->angles[i]))return 0;
  for(i=0;i<32;i++)if(!gscVehicles[i].present){r=gscVehicles+i;break;}if(!r)return 0;
  memset(&lease,0,sizeof(lease));lease.request=*input;lease.borrowed=input;lease.epoch=G_Cod1EntityMapEpoch();lease.time=level.time;lease.current=current;lease.context=context;
@@ -416,6 +420,8 @@ static int GscVehicleConstruct(const GscEntityRef*placed,const GscVehicleSpawnRe
  }
  if(!C1V14_RecordInit(mainRef.slot,(unsigned)index,lease.request.origin,lease.request.angles,children,&r->record)||!GscVehicleCurrent(&lease)||
     !GscVehiclePrepared(r)||!GscVehicleBindTags(&lease))goto done;
+ if(!placed&&(!GscVehicleRegisterWeapon(r,&lease.request,error,cap)||
+              !GscVehicleCurrent(&lease)||!GscVehiclePrepared(r)))goto done;
  ok=1;
 done:
  gscVehicleBusy=0;if(!ok)GscTestError(error,cap,"vehicle constructor resource/allocation/world boundary refused");return ok;

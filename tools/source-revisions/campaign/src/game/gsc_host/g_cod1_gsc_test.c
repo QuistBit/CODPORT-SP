@@ -977,6 +977,7 @@ static GscSession *GscTestCreateMode40(const GscSessionHost *host,int mapActors,
 #include "g_cod1_training_grenade_host.inc"
 #include "g_cod1_map_items.inc"
 #include "g_cod1_turret_precache.inc"
+#include "g_cod1_vehicle_weapon.inc"
 #include "g_cod1_turret_factory.inc"
 #include "g_cod1_training_carbine_host.inc"
 #include "g_cod1_select_thread_entities.inc"
@@ -2651,7 +2652,7 @@ static void GscTestStartPrepared(int levelTime){
     if(scoped&&!GscTestClientStartupBegin(&scope)){G_Printf("[GSC R104] connected startup scope refused\n");GscTestDrop();GscTestLeave();return;}
     Cod1LoadProfileMark( &startupProfile, "scene_setup" );
     started = GscMapItemBegin(error,sizeof(error)) && GscTestGraphExecuteItems(error,sizeof(error)) &&
-        GscCarryApply(error,sizeof(error));
+        GscVehicleWeaponsBegin(error,sizeof(error)) && GscCarryApply(error,sizeof(error));
     Cod1LoadProfileMark( &startupProfile, "prepared_items" );
     if ( started ) {
         if(gscOrdinaryBspSelected){

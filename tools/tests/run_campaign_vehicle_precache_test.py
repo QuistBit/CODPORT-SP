@@ -59,11 +59,26 @@ static int GscTestItemMarker(const GscTestItemScene*lease,int now,int running){
  return running?GscTestItemTime(lease,now):GscTestItemIdentity(lease)&&
     gsc_session_timing(gscTestSession,&t)&&t.state==GSC_SESSION_PREPARED&&!t.busy;
 }
+static int gscVehicleFramesSelected=1,gscVehicleCancelled;
+typedef struct {
+ int present,committed,freeing,firstThink,weaponItem;
+ unsigned weaponRevision,weaponHash;
+ uint64_t weaponEpoch,weaponIncarnation,program;
+ GscEntityRef owner;
+ C1V14Record record;
+} GscVehicleRow;
+static GscVehicleRow gscVehicles[C1V14_CAPACITY];
+static int GscVehiclePrepared(GscVehicleRow*r){return r->present&&!r->freeing&&r->owner.epoch==44;}
 @TRANSACTION@
 static int GscTestItemModel(const GscTestItemTransaction*t,const char*name){
  if(!*name)return GscTestItemTransactionCurrent(t);
  assert(!strncmp(name,"xmodel/",7)&&GscTestItemTransactionCurrent(t));
  ++models;
+ if(scenario==22)gscVehicles[0].owner.generation++;
+ if(scenario==23)gscVehicleBank.definitions[0].turretWeapon[1]='x';
+ if(scenario==24)gscVehicleCancelled=1;
+ if(scenario==25)gscTestItem.incarnation++;
+ if(scenario==26)CW_RegistryChanged();
  if(scenario==6)gscVehicleBank.definitions[0].turretWeapon[0]='X';
  if(scenario==7)gscSoundIndices[1][0]='X';
  if(scenario==8)gscVehicleBankEpoch++;
@@ -75,6 +90,7 @@ static void trap_SetConfigstring(int index,const char*value){
 }
 @PUBLISH@
 #include "gsc_host/g_cod1_turret_precache.inc"
+#include "gsc_host/g_cod1_vehicle_weapon.inc"
 
 static int list(void*u,char*out,size_t cap){
  const char names[]="Heavy\0Wing\0";
@@ -114,6 +130,8 @@ static void prepare(void){
  gscTestItem.epoch=UINT64_C(0x100000008);gscTestItem.incarnation=1;gscTestItem.map_epoch=44;
  gscTestItem.module_ready=1;gscTestItem.module_id=1;gscTestItem.owned=1;
  gscTestItem.fingerprint=CI_Fingerprint();gscTestItem.registry_revision=CW_RegistryRevision();
+ memset(gscVehicles,0,sizeof(gscVehicles));
+ gscTestItem.marker_ready=1;gscVehicleCancelled=0;
  gscTestItemInitialization=1;gscVehicleBusy=0;GscTurretPrecacheReset();
  if(scenario==1)gscVehicleBankEpoch++;
  if(scenario==2)gscSoundIndices[1][0]='X';
@@ -136,6 +154,12 @@ static int spawn(void*u,const GscVehicleSpawnRequest*q,GscVehicleSpawnTicket*out
  assert(!gsc_session_vehicle_item(gscTestSession,gscTestId,expected_program));
  out->entity=(GscEntityRef){44,84,127};out->program=q->program;out->operation=27;
  ++constructed;
+ GscVehicleRow *r=gscVehicles+1;
+ r->owner=out->entity;r->present=1;r->program=q->program;
+ gscVehicleBusy=1;
+ assert(GscVehicleRegisterWeapon(r,q,err,n)&&GscVehicleWeaponReady(r));
+ gscVehicleBusy=0;
+ assert(r->weaponItem==1&&gscTestItem.operation_id==3&&writes==2);
  if(scenario==21)((GscVehicleSpawnRequest*)q)->precache_operation++;
  return 1;
 }
@@ -194,7 +218,7 @@ static void verify(int stack,int bad){
  if(bad==17)strcpy(primary,"main(){precacheVehicle(\"Wing\");}precacheVehicle(a){precacheTurret(\"mounted\");}");
  if(bad==18)strcpy(primary,"main(){a=42;precacheVehicle(a);}");
  if(bad>=20)strcpy(primary,"main(){precacheTurret(\"mounted\");"
-   "v=spawnVehicle(\"model\",\"name\",\"heavy\",(1,2,3),(4,5,6));precacheItem(\"gear\");}");
+   "v=spawnVehicle(\"model\",\"name\",\"heavy\",(1,2,3),(4,5,6));precacheItem(\"gear\");wait .05;}");
  controls.setorigin=origin;
  s=gscTestSession=gsc_session_create_with_dynamic_randomfloat(&source,&entities,&access,&controls,
    NULL,NULL,NULL,NULL,NULL,NULL,&console,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,&items,
@@ -228,14 +252,21 @@ static void verify(int stack,int bad){
   }
   expected_program=gsc_session_prepared_program_identity(s,gscTestId);
   if(bad>=20){
-   GscPrecacheItemEvent registration={0};
+   GscVehicleRow *r=gscVehicles;
+   r->program=expected_program;r->present=r->committed=r->firstThink=1;
+   r->owner=(GscEntityRef){44,13,71};
    gscTestItem.mode=43;constructed=committed=cancelled=0;
    MUST(expected_program&&!gsc_session_game_item(s,gscTestId));
    MUST(!gsc_session_vehicle_item(s,gscTestId+1,expected_program));
    MUST(!gsc_session_vehicle_item(s,gscTestId,expected_program+1));
-   registration.operation_id=gsc_session_vehicle_item(s,gscTestId,expected_program);
-   strcpy(registration.name,"big_gun");
-   MUST(registration.operation_id==1&&GscTestItemPublishPhase(1,gscTestId,0,&registration,error,sizeof(error)));
+   if(bad>=22){
+    MUST(!GscVehicleWeaponsBegin(error,sizeof(error))&&!r->weaponItem&&!gscVehicleBusy);
+    MUST(gsc_session_destroy(s,error,sizeof(error)));gscTestSession=NULL;return;
+   }
+   MUST(GscVehicleWeaponsBegin(error,sizeof(error))&&GscVehicleWeaponReady(r));
+   MUST(r->weaponItem==1&&state.operation_id==1&&writes==1);
+   MUST(!GscVehicleWeaponsBegin(error,sizeof(error)));
+   error[0]=0;
   }else MUST(!gsc_session_vehicle_item(s,gscTestId,expected_program));
   ok=gsc_session_start(s,gscTestId,level.time,error,sizeof(error));
   MUST(!gsc_session_vehicle_item(s,gscTestId,expected_program));
@@ -249,7 +280,22 @@ static void verify(int stack,int bad){
    if(bad==20){
     MUST(ok&&models==3&&writes==3&&state.operation_id==4&&gscTestItem.operation_id==4);
     for(int i=1;i<=3;i++)MUST(gscTestItem.complete[i]&&state.registered[i]);
-   }else MUST(!ok&&error[0]&&gscTestItem.operation_id==2);
+    GscVehicleSpawnRequest late={0};
+    GscVehicleRow fresh=gscVehicles[0];
+    fresh.weaponItem=0;fresh.weaponRevision=fresh.weaponHash=0;
+    fresh.weaponEpoch=fresh.weaponIncarnation=0;
+    gscVehicleBusy=1;gscTestItemInitialization=0;
+    gscTestItem.complete[1]=0;
+    MUST(!GscVehicleRegisterWeapon(&fresh,&late,error,sizeof(error)));
+    MUST(!GscVehicleWeaponReady(gscVehicles));
+    gscTestItem.complete[1]=1;
+    MUST(GscVehicleRegisterWeapon(&fresh,&late,error,sizeof(error))&&GscVehicleWeaponReady(&fresh));
+    MUST(writes==3&&gscTestItem.operation_id==4);
+    gscTestItem.incarnation++;MUST(!GscVehicleWeaponReady(&fresh));gscTestItem.incarnation--;
+    gscTestItem.epoch++;MUST(!GscVehicleWeaponReady(&fresh));gscTestItem.epoch--;
+    gscVehicles[0].weaponHash++;MUST(!GscVehicleWeaponReady(gscVehicles));
+    CW_RegistryChanged();MUST(!GscVehicleWeaponReady(&fresh));gscVehicleBusy=0;
+   }else MUST(!ok&&error[0]&&gscTestItem.operation_id==3);
   }else if(bad==19){
    MUST(ok&&attempts==3&&models==3&&writes==3);
    MUST(gscTestItem.operation_id==6&&state.operation_id==4);
@@ -282,8 +328,8 @@ static void verify(int stack,int bad){
 }
 int main(void){
  for(int stack=0;stack<=1;stack++){
-  for(int bad=0;bad<=21;bad++)verify(stack,bad);
-  printf("PASS mode=%d carried and placed weapon, spawnVehicle token, linked vehicle, built-in weapon, added turret, item, plane, duplicate, shadow, extra, weapon miss and 15 refusals\n",stack);
+  for(int bad=0;bad<=26;bad++)verify(stack,bad);
+  printf("PASS mode=%d carried and placed weapon, spawnVehicle token, linked vehicle, built-in weapon, added turret, item, plane, duplicate, shadow, extra, weapon miss and registration fences\n",stack);
  }
  return 0;
 }
