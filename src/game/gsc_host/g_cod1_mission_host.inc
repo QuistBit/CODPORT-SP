@@ -12,9 +12,10 @@ typedef struct {
     char map[1024];
 } GscTestMissionIntent;
 static GscTestMissionIntent gscTestMission;
-typedef struct {GscSession *session;uint64_t id,epoch,map;GscEntityRef player;int phase,at,last,deadline,kind;char target[MAX_QPATH];} GscChangeLevel;
+typedef struct {GscSession *session;uint64_t id,epoch,map;GscEntityRef player;int phase,at,last,deadline,kind,persistent;char target[MAX_QPATH];} GscChangeLevel;
 static GscChangeLevel gscChangeLevel;
 static void GscChangeCancel(void);
+static int GscCarryCapture(const GscChangeLevel *);
 static int GscChangeBegin(const char *target,int kind);
 
 #include "../bg_cod1_mission_transition.h"
@@ -132,10 +133,10 @@ static int GscTestMissionSuccess(void *user,uint64_t id,int logicalMs,
         gscTestMission.requested=1;
         memcpy(gscTestMission.map,copy.map,copy.length+1);
         gscTestMission.map_length=copy.length;
-        /* Retail invokes its serializer after these preceding writes. Keep
-         * that partial intent observable, but never acknowledge serialization.
-         * Omitted argument one preserves the earlier raw persistent integer. */
-        if (gscTestMission.persistent) {
+        /* The shared producer has already stored the request. An omitted
+         * argument retains the earlier raw integer. Only the paired native
+         * path below can capture the player and schedule delivery. */
+        if (gscTestMission.persistent && (gscTestEntityMode!=43||gscTestFinaleSelected)) {
             GscTestError(error,capacity,"mission persistence serializer unavailable in selected diagnostic mode");
             return 0;
         }

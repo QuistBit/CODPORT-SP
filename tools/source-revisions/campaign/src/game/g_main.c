@@ -35,6 +35,11 @@ If you have questions concerning this license or the applicable additional terms
 #include "g_cod1_path_entity_host.h"
 #include "g_cod1_node_host.h"
 #include "g_cod1_gsc_test.h"
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+#include "cod1_campaign_transfer.h"
+extern int G_Cod1CampaignSupport(void);
+extern int G_Cod1CampaignTransfer(int phase,cod1CampaignTransfer_t *record);
+#endif
 #include "g_cod1_author_fog.h"
 #include "g_cod1_entity_host.h"
 #include "g_cod1_actor_read_phase.h"
@@ -410,7 +415,19 @@ int vmMain( int command, int arg0, int arg1, int arg2, int arg3, int arg4, int a
 #pragma export off
 #endif
 	switch ( command ) {
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+    case GAME_COD1_CAMPAIGN_TRANSFER: {
+        uint64_t address=(uint32_t)arg1|((uint64_t)(uint32_t)arg2<<32);
+        if(!address||(uint64_t)(uintptr_t)address!=address||
+           arg3!=sizeof(cod1CampaignTransfer_t)||arg4!=COD1_CAMPAIGN_TRANSFER_API)return -1;
+        return G_Cod1CampaignTransfer(arg0,(cod1CampaignTransfer_t *)(uintptr_t)address);
+    }
+#endif
 	case GAME_COD1_STATE_ABI:
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+        if(arg0==COD1_CAMPAIGN_TRANSFER_API&&arg1==sizeof(cod1CampaignTransfer_t))
+            return G_Cod1CampaignSupport()?COD1_CAMPAIGN_TRANSFER_API:-1;
+#endif
 		return arg0 == sizeof(playerState_t) && arg1 == sizeof(usercmd_t) ? COD1_STATE_ABI : -1;
     case GAME_COD1_LOCATION_TRACE_API:
         if (arg0!=COD1_LOCATION_API || arg1!=sizeof(cod1LocationTraceRequest_t) ||

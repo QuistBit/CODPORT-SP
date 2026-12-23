@@ -30,7 +30,10 @@ static int GscChangeBegin(const char *target,int kind){
  if(gscChangeLevel.phase){if(gscChangeLevel.phase!=1||!GscChangeOwned(&gscChangeLevel))return 0;p=gscChangeLevel;}
  else{memset(&p,0,sizeof(p));p.session=gscTestSession;p.id=gscTestId;p.epoch=gscTestMission.epoch;p.map=G_Cod1EntityMapEpoch();p.phase=1;
   if(!G_Cod1EntityCapture(GscTestMissionPlayer(),&p.player))return 0;}
- p.kind=kind;strcpy(p.target,target);p.last=level.time;gscChangeLevel=p;return GscChangeOwned(&p);
+ p.kind=kind;strcpy(p.target,target);p.last=level.time;
+ p.persistent=kind!=GSC_MISSION_CINEMATIC&&gscTestMission.persistent!=0;
+ if(p.persistent&&!GscCarryCapture(&p))return 0;
+ gscChangeLevel=p;return GscChangeOwned(&p);
 }
 static void GscChangeCancel(void){
  GscChangeLevel p=gscChangeLevel;int owned=(p.phase==2||p.phase==4)&&GscChangeOwned(&p);

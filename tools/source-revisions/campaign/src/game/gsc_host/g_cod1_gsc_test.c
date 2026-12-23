@@ -1180,6 +1180,7 @@ static int GscTestFog( void *user, uint64_t id, int logicalTime,
 static void GscTestGraphClientSpawned(struct gentity_s*);
 static int GscTestGraphClientOptions(void);
 #include "g_cod1_client_startup.inc"
+#include "g_cod1_campaign_transfer_host.inc"
 /* No callbacks or state transitions: all Session states remain unsaved.
  * Deferred destruction keeps the pointer/phase, including completed VMs. */
 int G_Cod1GscTestBlocksRawSave(void){
@@ -2612,7 +2613,8 @@ static void GscTestStartPrepared(int levelTime){
     {cod1LocalizedStartup_t scope;int scoped=gscTestClientStartup.phase==2,ended=1;uint64_t serial=gscTestClientStartup.serial;
     if(scoped&&!GscTestClientStartupBegin(&scope)){G_Printf("[GSC R104] connected startup scope refused\n");GscTestDrop();GscTestLeave();return;}
     Cod1LoadProfileMark( &startupProfile, "scene_setup" );
-    started = GscMapItemBegin(error,sizeof(error)) && GscTestGraphExecuteItems(error,sizeof(error));
+    started = GscMapItemBegin(error,sizeof(error)) && GscTestGraphExecuteItems(error,sizeof(error)) &&
+        GscCarryApply(error,sizeof(error));
     Cod1LoadProfileMark( &startupProfile, "prepared_items" );
     if ( started ) {
         if(gscOrdinaryBspSelected){
@@ -3280,6 +3282,7 @@ static void GscTestMapEnd(int beforeLoad){
 #if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
     if(!GscTestReleaseDrops()){GscTestLeave();return;}
 #endif
+    GscCarryRetire();
     G_Cod1GscCampaignRetire47();
     if(!GscTestHudReset(error,sizeof(error)))
         G_Printf("[GSC R200] %s HUD cleanup: %s\n",beforeLoad?"load":"shutdown",error);

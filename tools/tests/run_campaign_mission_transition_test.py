@@ -67,6 +67,8 @@ void trap_SendServerCommand(int slot,const char*s){
  if(scenario==11&&serverCommands==1)valid_map=0;
 }
 @MISSION@
+/* This diagnostic profile has no paired server. */
+static int GscCarryCapture(const GscChangeLevel *p){assert(p->persistent&&scenario==8);return 0;}
 static int fail(void*u,uint64_t id,int t,const GscMissionEvent*q,char*e,size_t n){abort();return 0;}
 static int setvar(void*u,uint64_t id,int t,const GscCvarEvent*q,char*e,size_t n){
  assert(id==gscTestId&&t==50&&!strcmp(q->name,"nextmap"));

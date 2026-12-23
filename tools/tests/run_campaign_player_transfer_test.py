@@ -140,6 +140,13 @@ def source():
                                         "static void PlayerNativeActionReset(", "static int PlayerNativeFallback(")))
 
 
+def table_source(path):
+    misc = (CAMPAIGN / "src/game/bg_misc.c").read_text(encoding="utf-8")
+    table = misc[:misc.index("int bg_numItems =")]
+    selectors = misc[misc.index("weapon_t BG_FindClipForWeapon("):misc.index("qboolean BG_AkimboFireSequence(")]
+    (path / "table.c").write_text(table + selectors + "\n", encoding="utf-8")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--asan", action="store_true")
@@ -150,10 +157,7 @@ def main():
         path = Path(work)
         bank(path, args.pak0)
         (path / "carry.c").write_text(source(), encoding="utf-8")
-        misc = (CAMPAIGN / "src/game/bg_misc.c").read_text(encoding="utf-8")
-        table = misc[:misc.index("int bg_numItems =")]
-        selectors = misc[misc.index("weapon_t BG_FindClipForWeapon("):misc.index("qboolean BG_AkimboFireSequence(")]
-        (path / "table.c").write_text(table + selectors + "\n", encoding="utf-8")
+        table_source(path)
         subprocess.run(["cl", "/nologo", "/W3", "/MT", "/std:c11", "/Gy", "/Gw", *flags,
                         "/D_CRT_SECURE_NO_WARNINGS", "/DGAMEDLL", "/I", CAMPAIGN / "src/game",
                         "/I", ROOT / "src/game", "/I", ROOT / "src/qcommon", "carry.c",
