@@ -11,9 +11,10 @@ typedef struct {float q[4],weight,t[3];} c1ab14Accumulator_t;
 static int C1AB14_Overlap(const void*a,size_t an,const void*b,size_t bn){uintptr_t x=(uintptr_t)a,y=(uintptr_t)b;if(!a||!b||!an||!bn)return 0;return x<=y?y-x<an:x-y<bn;}
 static void C1AB14_Free(c1ab14Clip_t*c){unsigned i;if(!c)return;if(!c->packedBytes)for(i=0;i<C1AB14_BONES;i++){free(c->bone[i].qi);free(c->bone[i].ti);free(c->bone[i].q);free(c->bone[i].t);}free(c);}
 static unsigned C1AB14_W(unsigned residual){unsigned lo=0,hi=32768,mid;while(hi-lo>1){mid=(hi+lo)/2;if(mid*mid<=residual)lo=mid;else hi=mid;}return lo+(residual-lo*lo>lo);}
-/* Both callers pass the root decoded from these same immutable bytes. */
+/* Callers pass the root decoded from these same immutable bytes. */
 static int C1AB14_DecodeBody(const void*data,size_t size,const c1ar14Root_t*root,c1ab14Clip_t**out){
  c1ar14Reader_t r;c1ab14Clip_t*c=NULL;unsigned i,j,k,n,bytes;unsigned char sign[16],simple[16];
+ if(!root||root->magic!=C1AR14_MAGIC||!root->bones||root->bones>C1AB14_BONES||!out||*out)return 0;
  c=(c1ab14Clip_t*)calloc(1,sizeof(*c));if(!c)goto fail;c->frames=root->frames;c->intervals=root->intervals;c->serializedFrames=root->serializedFrames;c->flags=root->flags;c->fps=root->fps;c->bones=root->bones;
  r.p=(const unsigned char*)data;r.n=size;r.at=root->prefixBytes;r.ok=1;bytes=(c->bones+7)/8;
  for(i=0;i<bytes;i++)sign[i]=(unsigned char)C1AR14_U8(&r);for(i=0;i<bytes;i++)simple[i]=(unsigned char)C1AR14_U8(&r);

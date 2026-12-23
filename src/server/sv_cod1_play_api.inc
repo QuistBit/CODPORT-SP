@@ -183,10 +183,10 @@ static int CDPA_Decode(cdAssets_t *a,unsigned i,const cod1PlayRequest_t *q,uint6
     strcat(path,a->layout.row[i].name);
     n=FS_ReadFile(path,&bytes);
     ok=n>0 && n<=C1AR14_CLIP_LIMIT && bytes && CDPA_Still(q,mutation,frame) &&
-        C1AR14_Decode(bytes,(size_t)n,&clip);
+        C1AR14_DecodeMetadata(bytes,(size_t)n,&clip);
     /* Keep the same winning bytes. Absent channels deny a fresh pose,
      * without weakening or narrowing existing clock-only admission. */
-    if (ok && C1AB14_DecodeBody(bytes,(size_t)n,clip,&body)) a->body[i]=body;
+    if (ok && clip->bones && C1AB14_DecodeBody(bytes,(size_t)n,clip,&body)) a->body[i]=body;
     if (bytes) FS_FreeFile(bytes);
     if (!ok) return 0;
     a->clips[i]=clip;
@@ -194,7 +194,7 @@ static int CDPA_Decode(cdAssets_t *a,unsigned i,const cod1PlayRequest_t *q,uint6
     meta=Z_Malloc(sizeof(*meta));
     if (!meta) return 0;
     a->meta[i]=meta;
-    if (!C1AGM14_Build(clip,meta)) return 0;
+    if (!C1AGM14_BuildClock(clip,meta)) return 0;
     a->hz[i]=meta->frequency;
     return 1;
 }
