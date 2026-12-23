@@ -71,6 +71,7 @@ static int current(void*x){
         case 9:GscMapLengthReset();break;
         case 10:assert(!GscMapLengthQuery(NULL,NULL,NULL,NULL,0,NULL,NULL));break;
         case 11:invalid=1;break;
+        case 15:gscMapLengthBank.rows[0].endTranslation[0]++;break;
     }
     return 1;
 }
@@ -122,28 +123,42 @@ int main(void){
         select_clip(i,1);q.flags=1;refuse();
         select_clip(i,1);q.tree[0]='x';refuse();
         select_clip(i,1);q.name[0]='x';refuse();
-        select_clip(i,3);refuse();
+        select_clip(i,4);refuse();
+        {
+            GscStartOriginReply out;
+            select_clip(i,3);q.angles[1]=0;
+            assert(GscMapPoseQuery(NULL,&q,&out,NULL,0,current,NULL)&&calls==2);
+            assert(out.vector[0]==4&&out.vector[1]==-2&&out.vector[2]==3);
+            select_clip(i,3);q.angles[1]=90;
+            assert(GscMapPoseQuery(NULL,&q,&out,NULL,0,current,NULL)&&calls==2);
+            assert(fabsf(out.vector[0]-2)<1e-5f&&fabsf(out.vector[1]-4)<1e-5f&&out.vector[2]==3);
+        }
     }
     assert(reads==12);
     for(int fault=1;fault<=11;fault++)for(int stage=1;stage<=2;stage++){
         load();select_clip(0,1);mode=fault;when=stage;refuse();
     }
+    for(int stage=1;stage<=2;stage++){
+        load();select_clip(0,3);mode=15;when=stage;refuse();
+    }
+    load();select_clip(0,3);gscMapLengthBank.rows[0].sampledEnd=0;refuse();
     for(int m=12;m<=14;m++){
         load();uint64_t serial=gscMapLengthBank.serial;
         mode=m;assert(!GscMapLengthResources(NULL,0));
         assert(!inuse&&!allocs&&opened==closed&&serial==gscMapLengthBank.serial);
     }
     GscMapLengthReset();select_clip(0,2);refuse();
-    puts("PASS 24 linked leaves, 12 decodes, 48 pose queries, 168 invalid keys, 22 callback and 3 load failures");
+    puts("PASS 24 linked leaves, 12 decodes, 48 start and 48 cycle queries, 168 invalid keys, 24 callback and 3 load failures");
     return 0;
 }
 """
 
 
 def sample(i):
-    # One bone, one root rotation and translation, no body tracks or notes.
-    return (struct.pack("<HHHBHHhH3fB", 14, 19+i, 1, 2, 25+i, 1, i*1000,
-                        1, 2*i, 3-i, i+1, 1) + b"root\0" + bytes(5))
+    # Two distinct translation keys. Odd clips have a serialized loop endpoint.
+    end = 18 + i
+    return (struct.pack("<HHHBHHhHBB6fB", 14, 19+i-(i%2), 1, 2+(i%2), 25+i, 1, i*1000,
+                        2, 0, end, 2*i, 3-i, i+1, 2*i+4, 1-i, i+4, 1) + b"root\0" + bytes(5))
 
 
 def main():

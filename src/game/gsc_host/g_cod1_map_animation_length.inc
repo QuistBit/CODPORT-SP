@@ -18,7 +18,8 @@ typedef struct {
  GscAnimationLengthRequest request;
  GscAnimationLengthReply value;
  c1ar14Sample_t start;
- int sampled;
+ float endTranslation[3];
+ int sampled,sampledEnd;
 }GscMapLengthRow;
 typedef struct {uint64_t epoch,serial,id,program;GscSession*session;unsigned count;GscMapLengthRow rows[GSC_MAP_LENGTH_CAPACITY];}GscMapLengthBank;
 static GscMapLengthBank gscMapLengthBank;
@@ -47,6 +48,8 @@ static int GscMapLengthResources(char*error,size_t cap){
    stage->rows[i].value=stage->rows[j].value;
    stage->rows[i].start=stage->rows[j].start;
    stage->rows[i].sampled=stage->rows[j].sampled;
+   stage->rows[i].sampledEnd=stage->rows[j].sampledEnd;
+   memcpy(stage->rows[i].endTranslation,stage->rows[j].endTranslation,12);
   }
   else{
    Com_sprintf(path,sizeof(path),"xanim/%s",q.name);
@@ -55,6 +58,11 @@ static int GscMapLengthResources(char*error,size_t cap){
    /* Independently usable metadata. A clip with no valid root sample
     * must still answer a length query, never supply a default pose. */
    stage->rows[i].sampled=C1AR14_SampleRaw(root,0,&stage->rows[i].start);
+   if(stage->rows[i].sampled){
+    c1ar14Sample_t end;
+    stage->rows[i].sampledEnd=C1AR14_SampleRaw(root,1,&end);
+    if(stage->rows[i].sampledEnd)memcpy(stage->rows[i].endTranslation,end.translation,12);
+   }
    unique++;
    COD1_GSC_VFS_FREE(bytes);bytes=NULL;C1AR14_Free(root);root=NULL;
   }
