@@ -684,6 +684,7 @@ static int mission_descriptor(const GscProgram *g,const char *name) {
     if(callable_name_equal(g,name,"missionsuccess"))return GSC_MISSION_SUCCESS;
     if(callable_name_equal(g,name,"missionfailed"))return GSC_MISSION_FAILED;
     if(callable_name_equal(g,name,"changelevel"))return GSC_MISSION_CHANGELEVEL;
+    if(callable_name_equal(g,name,"cinematic"))return GSC_MISSION_CINEMATIC;
     return -1;
 }
 static unsigned mission_static_issues(const GscProgram *g,int kind,const int *args,int argc) {
@@ -691,10 +692,11 @@ static unsigned mission_static_issues(const GscProgram *g,int kind,const int *ar
     /* Getter validation follows the native gate, including zero-argument
      * success and ignored failed arguments. MAX_PARAMS is bounded port policy. */
     return argc>=0&&argc<=MAX_PARAMS&&
-        (((kind==GSC_MISSION_SUCCESS||kind==GSC_MISSION_CHANGELEVEL)&&argc<=2)||kind==GSC_MISSION_FAILED)?
+        (((kind==GSC_MISSION_SUCCESS||kind==GSC_MISSION_CHANGELEVEL)&&argc<=2)||kind==GSC_MISSION_FAILED||
+         (kind==GSC_MISSION_CINEMATIC&&argc==1))?
         0u:GSC_LINK_ISSUE_BUILTIN_ARITY;
 }
-#define BLAST_TARGET_BASE (MISSION_TARGET_BASE+GSC_MISSION_CHANGELEVEL)
+#define BLAST_TARGET_BASE (MISSION_TARGET_BASE+GSC_MISSION_CINEMATIC)
 #define QUAKE_TARGET_BASE (BLAST_TARGET_BASE+GSC_BLAST_RADIUS)
 #define FX_TARGET_BASE (QUAKE_TARGET_BASE+GSC_QUAKE_EARTHQUAKE)
 #define CVAR_TARGET_BASE (FX_TARGET_BASE+GSC_FX_LOOP)

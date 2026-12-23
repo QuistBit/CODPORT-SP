@@ -346,7 +346,9 @@ GscProgram *gsc_program_create_with_hud(void);
 GscProgram *gsc_program_create_with_mission(void);
 /* changelevel shares native359B0 request semantics, without success mark.
  * Selected domain: one/two arguments, no third-argument fade override. */
-enum { GSC_MISSION_SUCCESS=1, GSC_MISSION_FAILED, GSC_MISSION_CHANGELEVEL };
+/* The one-argument cinematic shares request, fade and reload ownership.
+ * It carries no persistent map argument and emits no success marker. */
+enum { GSC_MISSION_SUCCESS=1, GSC_MISSION_FAILED, GSC_MISSION_CHANGELEVEL, GSC_MISSION_CINEMATIC };
 enum { GSC_MISSION_ARGUMENT=1, GSC_MISSION_REQUEST, GSC_MISSION_SUCCESS_MARK,
        GSC_MISSION_DEATH_FADE, GSC_MISSION_FAILURE_MARK };
 typedef struct { int kind, phase, has_arg1; int32_t arg1; size_t length;

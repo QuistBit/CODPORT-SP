@@ -12,10 +12,10 @@ typedef struct {
     char map[1024];
 } GscTestMissionIntent;
 static GscTestMissionIntent gscTestMission;
-typedef struct {GscSession *session;uint64_t id,epoch,map;GscEntityRef player;int phase,at,last,deadline;char target[MAX_QPATH];} GscChangeLevel;
+typedef struct {GscSession *session;uint64_t id,epoch,map;GscEntityRef player;int phase,at,last,deadline,kind;char target[MAX_QPATH];} GscChangeLevel;
 static GscChangeLevel gscChangeLevel;
 static void GscChangeCancel(void);
-static int GscChangeBegin(const char *target);
+static int GscChangeBegin(const char *target,int kind);
 
 #include "../bg_cod1_mission_transition.h"
 static Cod1MissionTransition gscTestFinale;
@@ -65,10 +65,13 @@ static int GscTestMissionGate(void *user,uint64_t id,int logicalMs,
     (void)user;
     if (enabled) *enabled=0;
     if (!enabled || logicalMs<0 ||
-        (kind!=GSC_MISSION_SUCCESS && kind!=GSC_MISSION_FAILED && kind!=GSC_MISSION_CHANGELEVEL) ||
+        (kind!=GSC_MISSION_SUCCESS && kind!=GSC_MISSION_FAILED && kind!=GSC_MISSION_CHANGELEVEL && kind!=GSC_MISSION_CINEMATIC) ||
         !GscTestMissionCurrent(id,epoch)) goto refuse;
     player=GscTestMissionPlayer();
-    if (kind==GSC_MISSION_SUCCESS || kind==GSC_MISSION_CHANGELEVEL) {
+    if (kind==GSC_MISSION_CINEMATIC) {
+        /* GAME 35B60 gates only on reload. Player health is consumed at 1E6B0. */
+        *enabled=!gscTestMission.reload_intent&&!g_reloading.integer;
+    } else if (kind==GSC_MISSION_SUCCESS || kind==GSC_MISSION_CHANGELEVEL) {
         if (!player) {
             GscTestError(error,capacity,"mission success player binding unavailable");
             return 0;
@@ -103,8 +106,9 @@ static int GscTestMissionSuccess(void *user,uint64_t id,int logicalMs,
     (void)user;
     if (!event) goto refuse;
     copy=*event; /* Do not keep a borrowed event across engine services. */
-    if (logicalMs<0 || (copy.kind!=GSC_MISSION_SUCCESS && copy.kind!=GSC_MISSION_CHANGELEVEL) ||
+    if (logicalMs<0 || (copy.kind!=GSC_MISSION_SUCCESS && copy.kind!=GSC_MISSION_CHANGELEVEL && copy.kind!=GSC_MISSION_CINEMATIC) ||
         (copy.kind==GSC_MISSION_CHANGELEVEL && copy.phase==GSC_MISSION_SUCCESS_MARK) ||
+        (copy.kind==GSC_MISSION_CINEMATIC && (copy.phase!=GSC_MISSION_REQUEST||copy.has_arg1||copy.arg1)) ||
         (copy.phase!=GSC_MISSION_ARGUMENT && copy.phase!=GSC_MISSION_REQUEST &&
          copy.phase!=GSC_MISSION_SUCCESS_MARK) ||
         !GscTestMissionEventValid(&copy) ||
@@ -112,6 +116,12 @@ static int GscTestMissionSuccess(void *user,uint64_t id,int logicalMs,
     if (copy.phase==GSC_MISSION_ARGUMENT) {
         gscTestMission.persistent=copy.arg1;
     } else if (copy.phase==GSC_MISSION_REQUEST) {
+        if(copy.kind==GSC_MISSION_CINEMATIC){
+            if(gscTestEntityMode!=43||!GscChangeBegin(copy.map,copy.kind))goto refuse;
+            memcpy(gscTestMission.map,copy.map,copy.length+1);
+            gscTestMission.map_length=copy.length;gscTestMission.requested=1;
+            return GscTestMissionCurrent(id,epoch);
+        }
         if(gscTestFinaleSelected && (gscTestFinale.phase || !copy.has_arg1 ||
            copy.arg1 || strcmp(copy.map,"us_intro"))) {
             GscTestError(error,capacity,"R229 finale requires one nonpersistent us_intro request");return 0;
@@ -129,8 +139,10 @@ static int GscTestMissionSuccess(void *user,uint64_t id,int logicalMs,
             GscTestError(error,capacity,"mission persistence serializer unavailable in selected diagnostic mode");
             return 0;
         }
-        if(copy.kind==GSC_MISSION_CHANGELEVEL&&!GscChangeBegin(copy.map)){
-            GscTestError(error,capacity,"changelevel map/request owner unavailable");return 0;
+        if((copy.kind==GSC_MISSION_CHANGELEVEL||
+            (copy.kind==GSC_MISSION_SUCCESS&&gscTestEntityMode==43&&!gscTestFinaleSelected))&&
+           !GscChangeBegin(copy.map,copy.kind)){
+            GscTestError(error,capacity,"campaign transition map/request owner unavailable");return 0;
         }
     } else {
         gscTestMission.success=1; /* Also after a suppressed shared gate. */

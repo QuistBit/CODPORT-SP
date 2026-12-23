@@ -1292,7 +1292,7 @@ static int session_mission_gate(void *user,int logical_ms,int kind,int *enabled,
     GscSession *s=user;int accepted,copy=-1;
     if(!s||!s->busy||s->abort_requested||!s->mission_enabled||
        s->view.state!=GSC_SESSION_RUNNING||!s->view.session_id||logical_ms<0||!enabled||
-       (kind!=GSC_MISSION_SUCCESS&&kind!=GSC_MISSION_FAILED&&kind!=GSC_MISSION_CHANGELEVEL)||!s->mission.query_gate)
+       (kind!=GSC_MISSION_SUCCESS&&kind!=GSC_MISSION_FAILED&&kind!=GSC_MISSION_CHANGELEVEL&&kind!=GSC_MISSION_CINEMATIC)||!s->mission.query_gate)
         return session_reject(error,size,"mission gate outside running session");
     accepted=s->mission.query_gate(s->mission.user,s->view.session_id,logical_ms,kind,&copy,error,size);
     if(s->abort_requested||s->view.error[0])return session_reject(error,size,"mission gate cancelled session");
@@ -1312,7 +1312,9 @@ static int session_mission_emit(void *user,int logical_ms,const GscMissionEvent 
     if(copy.length>=sizeof(copy.map)||copy.map[copy.length]||memchr(copy.map,0,copy.length)||
        (copy.has_arg1!=0&&copy.has_arg1!=1)||(!copy.has_arg1&&copy.arg1))
         return session_reject(error,size,"invalid mission event payload");
-    if(copy.kind==GSC_MISSION_SUCCESS||copy.kind==GSC_MISSION_CHANGELEVEL) {
+    if(copy.kind==GSC_MISSION_CINEMATIC)
+        valid=copy.phase==GSC_MISSION_REQUEST&&!copy.has_arg1;
+    else if(copy.kind==GSC_MISSION_SUCCESS||copy.kind==GSC_MISSION_CHANGELEVEL) {
         valid=copy.phase==GSC_MISSION_REQUEST||
             (copy.phase==GSC_MISSION_ARGUMENT&&copy.has_arg1&&!copy.length)||
             (copy.kind==GSC_MISSION_SUCCESS&&copy.phase==GSC_MISSION_SUCCESS_MARK&&!copy.has_arg1&&!copy.length);
