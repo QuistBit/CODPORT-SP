@@ -93,6 +93,14 @@ static int ActorMapStopDelay(const cod1ActorRecord_t*a,int now){
     (a->mapPath.goal==a->goal.assignment||ActorMapGoalReplaced(a))&&
     ActorMapCombatStopped(a);
 }
+/* At 4 -> 2, the previous stop still owns the +770 delay. The new
+ * combat action has not been selected yet. Only accept that delay from
+ * a verified, retained route. State entry does not retire the timer. */
+static int ActorMapCombatWait(const cod1ActorRecord_t*a,int now){
+ return a->combat.active?ActorMapStopDelay(a,now):
+    a->turretMount.currentStack[0]==4&&a->critical.stack[0]==4&&
+    now>=0&&a->mapPath.timeout>now&&ActorMapTravelStop(a,now);
+}
 static int ActorMapCombatStationary(const cod1ActorRecord_t*a){
  return a->combat.active&&a->mapPath.frame&&a->mapPath.goal&&a->mapPath.goal<=a->goal.assignment&&
    a->mapPath.source==GSC_MAP_COMBAT&&a->mapPath.category==4&&!a->mapPath.kind&&

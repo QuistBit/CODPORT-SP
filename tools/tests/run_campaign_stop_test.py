@@ -444,6 +444,16 @@ static void validateTravel(cod1ActorRecord_t src){
   a.avoidance77c.owner.slot=21;a.pair=paired;a.mapPath.singleWait=!paired;
   level.time=11000;a.mapPath.timeout=level.time+remain;
   assert(ActorMapTravelStop(&a,level.time)&&!ActorMapStopped(&a));
+  assert(ActorMapCombatWait(&a,level.time)&&!ActorMapCombatWait(&a,a.mapPath.timeout));
+  bad=a;bad.mapPath.timeout=level.time+501;assert(!ActorMapCombatWait(&bad,level.time));
+  bad=a;bad.pair=-1;assert(!ActorMapCombatWait(&bad,level.time));
+  bad=a;bad.pair=!a.pair;assert(!ActorMapCombatWait(&bad,level.time));
+  bad=a;bad.critical.stack[0]=2;assert(!ActorMapCombatWait(&bad,level.time));
+  bad=a;bad.turretMount.currentStack[0]=2;assert(!ActorMapCombatWait(&bad,level.time));
+  bad=a;bad.pathGraphReceipt++;assert(!ActorMapCombatWait(&bad,level.time));
+  bad=a;bad.goal.assignment++;assert(!ActorMapCombatWait(&bad,level.time));
+  bad=a;bad.mapPath.source=3;assert(!ActorMapCombatWait(&bad,level.time));
+  bad=a;bad.combat.active=1;assert(!ActorMapCombatWait(&bad,level.time));
   assert(Cod1ActorCriticalBegin(&a.critical,0)==COD1_CRITICAL_READ_LABEL);
   assert(ActorMapOrdinaryStack(&a)&&ActorMapSelectedPath(&a));
   bad=a;bad.pathPlanning=1;assert(!ActorMapOrdinaryStack(&bad));
@@ -625,6 +635,7 @@ static void validateStop(void){
   const int now=level.time;
   wait.mapPath.timeout=now+500;
   assert(ActorMapStopDelay(&wait,now)&&!ActorMapStopDelay(&wait,now-1));
+  assert(ActorMapCombatWait(&wait,now)&&!ActorMapCombatWait(&wait,now-1));
   assert(ActorMapStopDelay(&wait,now+499)&&!ActorMapStopDelay(&wait,now+500));
   {
    cod1ActorRecord_t replacement=wait;
