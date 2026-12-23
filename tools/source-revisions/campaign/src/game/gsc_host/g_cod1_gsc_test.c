@@ -964,8 +964,8 @@ static GscSession *GscTestCreateMode40(const GscSessionHost *host,int mapActors,
 
 #include "g_cod1_start_origin_test_host.inc"
 #include "g_cod1_animation_namespace_test_host.inc"
-#include "g_cod1_map_start_pose.inc"
 #include "g_cod1_map_animation_length.inc"
+#include "g_cod1_map_start_pose.inc"
 #include "g_cod1_bullet_trace.inc"
 #include "g_cod1_map_developer.inc"
 #include "g_cod1_entity_playback.inc"
@@ -1201,7 +1201,7 @@ static void GscTestDrop( void ) {
     C1TQ_Clear(&gscTriggerQueue);
     memset(&gscFrameCursor,0,sizeof(gscFrameCursor));
     memset(&gscMapClockBinding,0,sizeof(gscMapClockBinding));
-    GscMapPoseReset();GscMapLengthReset();GscBulletTraceReset();GscMapDeveloperReset();
+    GscMapLengthReset();GscBulletTraceReset();GscMapDeveloperReset();
     gscVehicleFramesSelected=0;
     gscOrdinaryBspSelected=0;
     char error[GSC_SESSION_ERROR_CAP];

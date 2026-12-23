@@ -41,7 +41,7 @@ static int GscMapAnimationNamespace(char*error,size_t size){
   if(!GscMapResourceRead(path,131072,&bytes[i],&length,error,size))goto done;
   selection.catalogs[i].atr_bytes=bytes[i];selection.catalogs[i].atr_size=length;
  }
- if(!GscMapPoseResources(&selection,error,size)||!GscTestModuleReadCurrent()||!GscMapSelectTreeNamespace(&selection,NULL,error,size)||!gsc_session_select_map_start_pose(gscTestSession,&gscMapPoseHost,error,size)||!gsc_session_select_map_animation_length(gscTestSession,&gscMapLengthHost,error,size)||!GscTestModuleReadCurrent())goto done;
+ if(!GscTestModuleReadCurrent()||!GscMapSelectTreeNamespace(&selection,NULL,error,size)||!gsc_session_select_map_start_pose(gscTestSession,&gscMapPoseHost,error,size)||!gsc_session_select_map_animation_length(gscTestSession,&gscMapLengthHost,error,size)||!GscTestModuleReadCurrent())goto done;
  if(!GscMapDeveloperSelect(error,size)||!gsc_session_select_map_quoted_strings(gscTestSession,error,size)||!(gscTestPreparingEarly?R243GameMoveDeltaPrepare():R243GameMoveDeltaPrepareMap(&selection.map_certificate))||!GscTestModuleReadCurrent()||!gsc_session_select_r243_move_delta(gscTestSession,R243GameMoveDeltaHost(),error,size)||!GscTestModuleReadCurrent())goto done;
  G_Printf("[Campaign] map animation declarations selected: six original ATR catalogs; GetMoveDelta21 resources\n");ok=1;
 done:
