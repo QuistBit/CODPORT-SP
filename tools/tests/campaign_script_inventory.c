@@ -62,6 +62,29 @@ static int inventory(uint32_t count){
 /* Ordinary campaign map profile. Selectors alone confer no GAME hosts.
  * A selector error is a test setup failure, distinct from a link error. */
 #define SELECT(x) do {if(!(x)){fprintf(stderr,"%s refused\n",#x);return 7;}}while(0)
+/* Ask the actual linked program for the same handles used by the Actor
+ * cache and node selection. Names in a source inventory do not certify them. */
+static int root_handles(const GscProgram *g){
+    static const char *const labels[]={"main","precache","spawner"};
+    uint32_t handles[3],count,requests=0;
+    if(fread(&count,4,1,stdin)!=1||count>96)return -1;
+    while(count--){
+        char module[128],*tag=NULL;
+        uint32_t n,width;
+        if(!read_item(module,sizeof(module),&tag,&n))return -1;
+        width=n==1&&*tag=='a'?3:n==1&&*tag=='m'?1:0;
+        free(tag);
+        if(!width)return -1;
+        gsc_program_script_function_handles(g,module,labels,handles,width);
+        for(unsigned k=0;k<width;k++){
+            if(!handles[k]){
+                printf("handles\t%s\t%s\n",module,labels[k]);return -2;
+            }
+            requests++;
+        }
+    }
+    return (int)requests;
+}
 static int bundle(uint32_t count,const char*entry){
     GscMapAnimationNames names={0},declared,provided={0};
     GscMapAnimationNamespaceSelection resources={0};
@@ -185,10 +208,13 @@ static int bundle(uint32_t count,const char*entry){
     if(!gsc_program_link_with_dynamic_randomfloat(g,entry,why,sizeof(why))){
         printf("link\t%s\n",why);goto done;
     }
+    int resolved=root_handles(g);
+    if(resolved==-1)return 15;
+    if(resolved<0)goto done;
     if(!gsc_program_bind_map(g,&resources,&bound)){
         printf("binding\tdeclared trees or referenced leaves refused\n");goto done;
     }
-    printf("bound\t%d\t%d\n",gsc_program_link_function_count(g),bound->entry_count);
+    printf("bound\t%d\t%d\t%d\n",gsc_program_link_function_count(g),bound->entry_count,resolved);
     for(int i=0;i<g->func_count;i++){
         const Func *fn=g->funcs+i;
         if(fn->missing_map_tree)
@@ -206,11 +232,28 @@ done:
     gsc_program_free(g);
     return 0;
 }
+int inventory_bsp(char*,uint32_t);
+int inventory_weapon(const char*,const char*,uint32_t);
+static int bsp_rows(uint32_t count,int weapons){
+    char name[128],*text=NULL;
+    uint32_t size;
+    int result;
+    if(!count||(!weapons&&count!=1))return 13;
+    while(count--){
+        if(!read_item(name,sizeof(name),&text,&size))return 14;
+        result=weapons?inventory_weapon(name,text,size):inventory_bsp(text,size);
+        free(text);
+        if(result)return result;
+    }
+    return 0;
+}
 int main(int argc,char**argv){
     uint32_t count;
     _setmode(_fileno(stdin),_O_BINARY);
     if(fread(&count,4,1,stdin)!=1)return 11;
     if(argc==1)return inventory(count);
+    if(argc==2&&!strcmp(argv[1],"--bsp"))return bsp_rows(count,0);
+    if(argc==2&&!strcmp(argv[1],"--weapons"))return bsp_rows(count,1);
     if(argc==2)return bundle(count,argv[1]);
     return 12;
 }

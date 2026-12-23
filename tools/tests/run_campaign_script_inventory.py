@@ -1,8 +1,8 @@
-"""Compile original GSC and link the explicit graph plus the global animation roots.
+"""Compile original GSC and link map, global and BSP-supplied script dependencies.
 
 Pass PK3s in increasing VFS priority. The final occurrence wins. No extraction,
 script execution, executable or asset patches. This is the campaign map linker
-profile, without BSP-supplied actor/traversal roots or runtime host checks.
+profile, without runtime host checks. Pass --script-only to omit all BSP roots.
 """
 import argparse
 from collections import Counter, defaultdict
@@ -14,14 +14,24 @@ import subprocess
 import tempfile
 import zipfile
 
-from run_campaign_vehicle_event_test import ROOT, stage
+from run_campaign_vehicle_event_test import CAMPAIGN, ROOT, stage
 
 
-def build(path):
+def build(path, asan=False):
     stage(path)
+    spawn = (CAMPAIGN / "src/game/g_spawn.c").read_text(encoding="utf-8")
+    a = spawn.index("qboolean    G_SpawnString(")
+    b = spawn.index("char *G_AddSpawnVarToken(")
+    c = spawn.index("qboolean G_ParseSpawnVars(", b)
+    (path / "inventory_spawn.inc").write_text(
+        spawn[a:spawn.index("\n}", a) + 2] + "\n" + spawn[b:spawn.index("\n}", c) + 2],
+        encoding="utf-8")
     unit = ROOT / "tools/tests/campaign_script_inventory.c"
-    subprocess.run(["cl", "/nologo", "/W3", "/MT", "/Od", "/std:c11", "/Gy", "/Gw",
-                    "/D_CRT_SECURE_NO_WARNINGS", "/Isrc/game", "/Isrc/game/cod1_gsc", unit,
+    check = ["/Zi", "/fsanitize=address"] if asan else []
+    subprocess.run(["cl", "/nologo", "/W3", "/MT", "/Od", "/std:c11", "/Gy", "/Gw", *check,
+                    "/D_CRT_SECURE_NO_WARNINGS", "/Isrc/game", "/Isrc/game/cod1_gsc", "/I.",
+                    "/I" + str(CAMPAIGN / "src/game"), "/I" + str(ROOT / "src/game"),
+                    unit, unit.with_name("campaign_bsp_roots.c"), ROOT / "src/game/q_shared.c",
                     "src/game/cod1_gsc/gsc_session.c", "src/game/cod1_gsc/gsc_native_imports.c",
                     "/link", "/opt:ref", "/incremental:no", "/stack:8388608"], cwd=path, check=True)
     return path / "campaign_script_inventory.exe"
@@ -170,11 +180,92 @@ def error_sites(records, group, message):
             if line == int(hit[1]) and name == hit[2].lower()]
 
 
-def link(exe, modules, catalogs, records, roots, entry):
-    group = closure(records, roots + [entry])
+def bsp_declarations(exe, paths, entries):
+    """Use physical entity lumps in VFS priority order. Never open a loose script."""
+    maps, weapons = {}, {}
+    for path in paths:
+        with zipfile.ZipFile(path) as pack:
+            for info in pack.infolist():
+                key = canonical(info.filename)
+                if key.endswith(".bsp") and key[:-4] in entries:
+                    maps[key[:-4]] = path, info
+                elif key.startswith("weapons/sp/") and key.count("/") == 2:
+                    weapons[key[11:]] = path, info
+    result, turrets = {}, {}
+    for key in entries:
+        if key not in maps:
+            raise ValueError(f"{key} BSP unavailable")
+        path, info = maps[key]
+        with zipfile.ZipFile(path) as pack, pack.open(info) as source:
+            header = source.read(272)
+            if len(header) != 272 or header[:8] != b"IBSP" + struct.pack("<I", 59):
+                raise ValueError(f"{key} BSP version")
+            size, start = struct.unpack_from("<II", header, 8 + 29 * 8)
+            if not (0 < size <= 1048576 and 272 <= start <= info.file_size - size):
+                raise ValueError(f"{key} BSP entity bounds")
+            source.seek(start)
+            entities = source.read(size)
+        if len(entities) != size:
+            raise ValueError(f"{key} BSP short read")
+        groups = dict(actor=[], node=[], turret=[])
+        lines = run(exe, struct.pack("<I", 1) + item(key, entities), "--bsp")
+        tag, rows = lines.pop().split("	")
+        if tag != "rows" or int(rows) < len(lines):
+            raise ValueError(f"{key} incomplete declaration pass")
+        for line in lines:
+            tag, value = line.split("	")
+            groups[tag].append(value)
+        actors = list(dict.fromkeys(groups["actor"]))
+        nodes = list(dict.fromkeys("animscripts/traverse/" + name for name in groups["node"] if name))
+        guns = list(dict.fromkeys(groups["turret"]))
+        if max(len(actors), len(nodes), len(guns)) > 32 or len(groups["turret"]) + len(groups["node"]) > 256:
+            raise ValueError(f"{key} GAME declaration capacity")
+        result[key] = dict(rows=int(rows), actors=actors, traverse=nodes, weapons=guns,
+                           requests={k: len(v) for k, v in groups.items()})
+        for name in guns:
+            if name in turrets:
+                continue
+            if canonical(name) not in weapons:
+                raise ValueError(f"{key} missing turret weapon {name}")
+            path, info = weapons[canonical(name)]
+            if not 0 < info.file_size < 16384:
+                raise ValueError(f"{key} invalid turret weapon size")
+            with zipfile.ZipFile(path) as pack:
+                turrets[name] = pack.read(info)
+    scripts = {}
+    if turrets:
+        payload = struct.pack("<I", len(turrets)) + b"".join(item(k, v) for k, v in turrets.items())
+        for line in run(exe, payload, "--weapons"):
+            tag, weapon, module = line.split("	")
+            if tag != "weapon" or weapon in scripts:
+                raise ValueError("inconsistent turret declarations")
+            scripts[weapon] = module
+        if turrets.keys() != scripts.keys():
+            raise ValueError("partial turret declarations")
+    for row in result.values():
+        row["turret_scripts"] = {k: scripts[k] for k in row["weapons"]}
+    return result
+
+
+def map_modules(entry, bsp):
+    if not bsp:
+        return []
+    # The Training constructor adds its weapon script separately. Preserve
+    # the distinct map profile to expose any missing implicit dependency.
+    weapons = bsp["turret_scripts"]
+    mounts = [weapons["mg42_bipod_stand"]] if entry == "maps/training" else []
+    return bsp["traverse"] + bsp["actors"] + mounts
+
+
+def link(exe, modules, catalogs, records, roots, entry, bsp=None):
+    group = closure(records, roots + [entry] + map_modules(entry, bsp))
     trees = list(dict.fromkeys(["generic_human"] + [
         t.lower() for k in group if k in records for t in records[k]["trees"]]))
     summary = describe(records, group)
+    if bsp:
+        base = set(closure(records, roots + [entry]))
+        summary["bsp"] = dict(bsp, extra_modules=[k for k in group if k not in base],
+                              unlinked_turret_scripts=sorted(set(bsp["turret_scripts"].values()) - set(group) - {""}))
     summary.update(static_calls(records, group, entry))
     summary.update(explicit_modules=len(closure(records, [entry])), trees=trees)
     leaves = []
@@ -191,12 +282,18 @@ def link(exe, modules, catalogs, records, roots, entry):
         payload = (struct.pack("<II", len(group), len(present))
                    + b"".join(item(k, catalogs[k]) for k in present)
                    + b"".join(item(k, modules[k]) for k in group))
+        implicit = list(dict.fromkeys(map_modules(entry, bsp)))
+        payload += struct.pack("<I", len(implicit))
+        payload += b"".join(item(k, b"a" if k.startswith("aitype/") else b"m") for k in implicit)
         status, *rows = run(exe, payload, entry)
         tag, *detail = status.split("\t")
         summary["stage"] = tag
         if tag == "bound":
             if int(detail[0]) != summary["functions"]:
                 raise ValueError(f"{entry} function count changed during link")
+            summary["resolved_handles"] = int(detail[2])
+            if int(detail[2]) != sum(3 if k.startswith("aitype/") else 1 for k in implicit):
+                raise ValueError(f"{entry} incomplete BSP handles")
             held, leaves = [], []
             for line in rows:
                 row = line.split("\t")
@@ -217,15 +314,17 @@ def link(exe, modules, catalogs, records, roots, entry):
     return summary, leaves
 
 
-def report(exe, paths, maps=()):
+def report(exe, paths, maps=(), script_only=False):
     modules, catalogs, defaults = archives(paths)
     records, roots = scan(exe, modules)
     results = {}
-    for entry in maps or defaults:
-        entry = canonical(entry).removesuffix(".gsc")
-        summary, _ = link(exe, modules, catalogs, records, roots, entry)
+    entries = [canonical(k).removesuffix(".gsc") for k in maps or defaults]
+    physical = {} if script_only else bsp_declarations(exe, paths, entries)
+    for entry in entries:
+        summary, _ = link(exe, modules, catalogs, records, roots, entry, physical.get(entry))
         results[entry] = summary
-    return dict(scope="Static campaign map profile. BSP-only roots, computed targets and execution excluded.",
+    return dict(scope="Static campaign map profile. Computed targets and execution excluded.",
+                bsp_declarations=not script_only,
                 corpus=describe(records, records), global_roots=roots, maps=results,
                 stages=dict(Counter(result["stage"] for result in results.values())))
 
@@ -234,10 +333,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archives", type=Path, nargs="+")
     parser.add_argument("--map", dest="maps", action="append", metavar="maps/name")
+    parser.add_argument("--script-only", action="store_true")
     parser.add_argument("--report", type=Path, required=True)
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as work:
-        result = report(build(Path(work)), args.archives, args.maps)
+        result = report(build(Path(work)), args.archives, args.maps, args.script_only)
     with args.report.open("x", encoding="utf-8") as out:
         json.dump(result, out, indent=2, sort_keys=True)
         out.write("\n")

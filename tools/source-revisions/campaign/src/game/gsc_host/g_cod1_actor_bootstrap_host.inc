@@ -441,22 +441,12 @@ static int Cod1ActorPrefixPrepassClassname(const char *name){
 static int Cod1ActorPrepassRefuse(const char *text){
  cod1ActorPrefix.invalid=1;return Cod1ActorPrefixFail(NULL,0,text);
 }
-/* Original 2FA30 families: Begin.animscript and misc_mg42/misc_turret.
- * 22EE0 requires class6 and reads WeaponDef.script. This is an owned metadata
- * snapshot, not the original VM function/string cache or live WeaponDef lease. */
-static int Cod1EarlyFamily(const char *name){
- if(!name)return 0;if(!Q_stricmp(name,"node_negotiation_begin"))return 1;
- return (!Q_stricmp(name,"misc_mg42")||!Q_stricmp(name,"misc_turret"))?2:0;
-}
-static int Cod1EarlyPath(const char *s,size_t max,int slash){size_t n;
- if(!s||!s[0])return 0;
- for(n=0;s[n];++n){char c=s[n];if(n>=max||!((c>='a'&&c<='z')||(c>='0'&&c<='9')||c=='_'||(slash&&c=='/')))return 0;
-  if(c=='/'&&(!n||s[n-1]=='/'||!s[n+1]))return 0;}
- return 1;
-}
+#include "../g_cod1_bsp_scripts.h"
+/* The copied WeaponDef contributes only the early script declaration.
+ * It confers no live weapon or mounted Actor ownership. */
 static int Cod1EarlyWeapon(const char *name,char module[128]){
- fileHandle_t file=0;char path[96],bytes[CW_TEXT_SIZE];cwDef_t def;
- const char *script;int length,ok;uint64_t epoch=cod1ActorPrefix.epoch,receipt=cod1ActorPrefix.receipt;
+ fileHandle_t file=0;char path[96],bytes[CW_TEXT_SIZE];
+ int length,ok;uint64_t epoch=cod1ActorPrefix.epoch,receipt=cod1ActorPrefix.receipt;
  module[0]=0;if(!Cod1EarlyPath(name,63,0))return 0;
  Com_sprintf(path,sizeof(path),"weapons/sp/%s",name);
  length=trap_FS_FOpenFile(path,&file,FS_READ);
@@ -465,10 +455,7 @@ static int Cod1EarlyWeapon(const char *name,char module[128]){
  if(file)trap_FS_FCloseFile(file);
  if(!Cod1ActorPrefixOwner()||epoch!=cod1ActorPrefix.epoch||receipt!=cod1ActorPrefix.receipt||
     cod1ActorPrefix.closed||cod1ActorPrefix.invalid||!level.spawning)return 0;
- if(!ok||memchr(bytes,0,(size_t)length)||!CW_Parse(&def,name,bytes,length)||strcmp(CW_String(&def,"weaponClass"),"turret"))return 0;
- script=CW_String(&def,"script");if(!script[0])return 1;
- if(!Cod1EarlyPath(script,116,1))return 0;
- strcpy(module,"animscripts/");strcat(module,script);return 1;
+ return ok&&Cod1EarlyWeaponScript(name,bytes,length,module);
 }
 static int Cod1EarlyDeclaration(const char *name){
  int family=Cod1EarlyFamily(name);char *value,module[128];uint32_t i;Cod1ActorPrepassRecord *r;
