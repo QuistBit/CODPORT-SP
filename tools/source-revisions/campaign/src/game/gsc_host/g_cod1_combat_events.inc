@@ -32,7 +32,7 @@ int G_Cod1GscBlastActorCurrent(const GscCombatEventTicket*ticket,uint64_t serial
     return GscTestWorldScope(&b,e)&&
         gsc_session_blast_world_identity(q->session,q->id,q->epoch,q->logical_ms)==runtime;
 }
-static int GscTestBlastWorldEvent(const GscCombatEventTicket*ticket,int take,int damage){
+static int GscTestBlastWorldPublish(const GscCombatEventTicket*ticket,int take,int damage,int trigger){
     GscBlastWorldCombat b={0};
     GscWorldEvent e;
     b.incarnation=gscTestBlastEvents.incarnation;
@@ -41,11 +41,23 @@ static int GscTestBlastWorldEvent(const GscCombatEventTicket*ticket,int take,int
     e.owner=ticket->owner;e.epoch=e.owner.epoch;e.damage=damage;e.take=take;
     b.world.actorSerial=G_Cod1ActorDamageIdentity(e.owner);
     if(!GscTestBlastWorldCurrent(&b,e)||
-       gsc_session_blast_world_event(b.world.session,b.world.id,e,GscTestBlastWorldCurrent,&b)<0||
+       (trigger?gsc_session_blast_world_trigger(b.world.session,b.world.id,e,GscTestBlastWorldCurrent,&b):
+                gsc_session_blast_world_event(b.world.session,b.world.id,e,GscTestBlastWorldCurrent,&b))<0||
        !GscTestBlastWorldCurrent(&b,e))
         return GscTestBlastEventsFailLease(b.world.session,b.world.id,e.epoch,b.incarnation,
             "script radius WORLD notification lost its target, source or Session",NULL,0);
     return 1;
+}
+static int GscTestBlastWorldEvent(const GscCombatEventTicket*ticket,int take,int damage){
+    return GscTestBlastWorldPublish(ticket,take,damage,0);
+}
+int G_Cod1GscBlastTriggerInline(const GscEntityRef*receiver){
+    GscCombatEventTicket ticket={0};
+    if(!receiver||receiver->slot>=ENTITYNUM_WORLD||!GscTestBlastEventsProducerActive()||
+       !G_Cod1EntitySameAllocation(receiver))return 0;
+    G_Cod1GscTestCombatCapture(g_entities+receiver->slot,g_entities+ENTITYNUM_WORLD,&ticket);
+    return ticket.tracked&&!memcmp(&ticket.owner,receiver,sizeof(ticket.owner))&&
+        GscTestBlastWorldPublish(&ticket,0,0,1);
 }
 static int GscTestCombatEvent( const GscCombatEventTicket *ticket,
     const char *event, int take, int damage, int *delivered ) {

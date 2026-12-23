@@ -40,12 +40,12 @@ static int blast_vm_event_final(void *opaque){
         blast_vm_current(b)&&event_owner_live(r,&b->message.owner)==1&&blast_vm_current(b)&&
         b->current(b->borrow,b->message)==1&&blast_vm_current(b);
 }
-int gsc_runtime_blast_world_event(GscRuntime *r,GscWorldEvent e,GscWorldCurrent current,const void *borrow){
+static int blast_vm_deliver(GscRuntime *r,GscWorldEvent e,GscWorldCurrent current,const void *borrow,int trigger){
     BlastVmScope *b=r?r->blast_operation:NULL;
     Value values[2];
     int matched=-1;
     if(!b)return -1;
-    if(!current||!borrow||b->checking||!blast_vm_current(b)||!e.owner.generation||
+    if(!current||!borrow||(trigger&&e.damage)||b->checking||!blast_vm_current(b)||!e.owner.generation||
        e.owner.epoch!=b->map.receipt||e.epoch!=b->map.receipt||
        (e.damage!=0&&e.damage!=1)||(e.damage?e.take<=0:e.take!=0)){
         b->failed=1;return -1;
@@ -53,12 +53,18 @@ int gsc_runtime_blast_world_event(GscRuntime *r,GscWorldEvent e,GscWorldCurrent 
     b->checking=1;b->current=current;b->borrow=borrow;b->message=e;
     if(blast_vm_event_final(b)&&world_object(r,e.epoch,values+e.damage)){
         if(e.damage)scalar_integer(values,e.take);
-        matched=payload_deliver_guarded(r,&e.owner,e.damage?"damage":"death",values,1+e.damage,
+        matched=payload_deliver_guarded(r,&e.owner,trigger?"trigger":e.damage?"damage":"death",values,1+e.damage,
             b->activation.line,NULL,0,blast_vm_event_final,b);
     }
     b->checking=0;b->current=NULL;b->borrow=NULL;
     if(matched<0||!blast_vm_current(b)){b->failed=1;return -1;}
     return matched;
+}
+int gsc_runtime_blast_world_event(GscRuntime *r,GscWorldEvent e,GscWorldCurrent current,const void *borrow){
+    return blast_vm_deliver(r,e,current,borrow,0);
+}
+int gsc_runtime_blast_world_trigger(GscRuntime *r,GscWorldEvent e,GscWorldCurrent current,const void *borrow){
+    return blast_vm_deliver(r,e,current,borrow,1);
 }
 static int blast_emit_world_scope(GscRuntime *r,const GscBlastEvent *event,int line,char *error,size_t cap){
     BlastVmScope b={0};

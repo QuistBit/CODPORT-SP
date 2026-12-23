@@ -18,6 +18,9 @@ int gsc_runtime_select_blast_world_events(GscRuntime *);
 /* Nonzero only on the owning GAME radius call, outside notification delivery. */
 uint64_t gsc_runtime_blast_world_identity(const GscRuntime *,uint64_t,int);
 uint64_t gsc_session_blast_world_identity(const struct GscSession *,uint64_t,uint64_t,int);
+/* A saturated trigger queue delivers in the active radius statement. */
+int gsc_session_blast_world_trigger(struct GscSession *,uint64_t,GscWorldEvent,GscWorldCurrent,const void *);
+int gsc_runtime_blast_world_trigger(GscRuntime *,GscWorldEvent,GscWorldCurrent,const void *);
 int gsc_session_blast_world_event(struct GscSession *,uint64_t,GscWorldEvent,GscWorldCurrent,const void *);
 int gsc_runtime_blast_world_event(GscRuntime *,GscWorldEvent,GscWorldCurrent,const void *);
 /* Return the number of awakened tasks, or -1 on refusal. */

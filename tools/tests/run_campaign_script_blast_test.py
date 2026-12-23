@@ -76,7 +76,7 @@ int G_Cod1ScriptBlastNonActor(const gentity_t*e){return e==g_entities+2;}
 int trap_EntitiesInBox(const vec3_t mins,const vec3_t maxs,int*slots,int cap){
  assert(active&&mins[0]<-128&&maxs[0]>128&&cap>=2);
  slots[0]=0;slots[1]=2;
- if(fault>=18){slots[2]=ACTOR_SLOT;return 3;}
+ if(fault>=18&&fault<=28){slots[2]=ACTOR_SLOT;return 3;}
  if(fault==6)live=0;
  return 2;
 }
@@ -127,6 +127,25 @@ void G_Damage(gentity_t*e,gentity_t*inflictor,gentity_t*attacker,vec3_t dir,vec3
  assert(flags==(DAMAGE_RADIUS|DAMAGE_NO_KNOCKBACK)&&mod==MOD_EXPLOSIVE&&dir[2]==24);
  assert((e==g_entities&&damage==84)||(e==g_entities+2&&damage==68));
  hits[e->s.number]++;e->health-=damage;
+ if(fault>=29){
+  GscEntityRef ref={41,2,1};
+  GscWorldEvent message={ref,41,0,0};
+  assert(e==g_entities+2);
+  if(fault==29){
+   GscCombatEventTicket ticket;
+   G_Cod1GscTestCombatCapture(e,attacker,&ticket);
+   wounds=G_Cod1GscTestCombatDamageEvent(&ticket,damage);
+   deaths=G_Cod1GscBlastTriggerInline(&ref);
+   assert(wounds&&deaths&&!writes);
+  }else{
+   if(fault==30)message.damage=1,message.take=68;
+   if(fault==31)message.take=68;
+   if(fault==32)message.owner.generation++;
+   if(fault==33)message.owner.epoch++;
+   assert(gsc_session_blast_world_trigger(gscTestSession,gscTestId,message,world_current,g_entities+2)<0);
+  }
+  return;
+ }
  if(fault>=18){
   assert(e==g_entities+2);
   if(fault==22)actorSerial++;
@@ -198,9 +217,9 @@ int G_Cod1ActorScriptBlastDamage(const cod1ActorBlastTarget_t*t,const float*poin
 #undef GscTestBlastEventsBegin
 #undef GscTestBlastEventsEnd
 static int lookup(void*u,const char*a,const char*b,GscEntityRef*e,int*f,char*m,size_t n){
- assert(!strcmp(a,"barrel")&&!strcmp(b,"targetname"));*f=1;return G_Cod1EntityCapture(g_entities+(fault>=18?ACTOR_SLOT:2),e);
+ assert(!strcmp(a,"barrel")&&!strcmp(b,"targetname"));*f=1;return G_Cod1EntityCapture(g_entities+(fault>=18&&fault<=28?ACTOR_SLOT:2),e);
 }
-static int valid(void*u,const GscEntityRef*e){return G_Cod1EntitySameAllocation(e)&&e->slot==(fault>=18?ACTOR_SLOT:2);}
+static int valid(void*u,const GscEntityRef*e){return G_Cod1EntitySameAllocation(e)&&e->slot==(fault>=18&&fault<=28?ACTOR_SLOT:2);}
 static int entity_write(void*u,const GscEntityRef*e,const float*p,char*m,size_t n){
  assert(!active&&valid(u,e)&&writes<8);records[writes++]=(int)p[0];return 1;
 }
@@ -227,6 +246,12 @@ static int script(void*u,const char*path,GscSessionSource*src,char*err,size_t n)
     "destroy(b){b waittill(\"death\",w);if(isdefined(w))b setorigin((9,0,0));}"
     "stoponhit(b){b endon(\"damage\");b waittill(\"death\");b setorigin((111,0,0));}"
     "late(b){b waittill(\"damage\");b setorigin((222,0,0));}";
+  if(fault>=29)text="main(){b=getent(\"barrel\",\"targetname\");"
+    "thread wound(b);thread destroy(b);thread ontrigger(b);"
+    "maps\\shared::toggle(true);radiusDamage((0,0,0),128,84,20);b setorigin((3,0,0));}"
+    "wound(b){b waittill(\"damage\",n,w);if(isdefined(w))b setorigin((n,0,0));}"
+    "destroy(b){b waittill(\"death\",w);b setorigin((111,0,0));}"
+    "ontrigger(b){b waittill(\"trigger\",w);if(isdefined(w))b setorigin((9,0,0));}";
   if(fault==9)text=load?"main(){radiusDamage((0,0,0),128,84,20);}":"main(){setPlayerIgnoreRadiusDamage(true);}";
  }
  if(!strcmp(path,"maps/shared.gsc"))text="toggle(b){setPLAYERIgnoreRadiusDamage(b,123);}";
@@ -259,7 +284,7 @@ static void trial(int stack,int bad){
   e->r.currentOrigin[0]=e->r.absmin[0]=e->r.absmax[0]=k*16.0f;
  }
  heads=0;actorSerial=9;
- if(bad>=18){
+ if(bad>=18&&bad<=28){
   gentity_t*e=g_entities+ACTOR_SLOT;
   level.num_entities=ACTOR_SLOT+1;e->s.number=ACTOR_SLOT;
   e->health=40;e->inuse=e->r.linked=qtrue;e->takedamage=bad==20;
@@ -293,11 +318,12 @@ static void trial(int stack,int bad){
   MUST(ok);
   if(stack)MUST(gsc_session_select_stack_vm(s,gscTestId,error,sizeof(error)));
   ok=gsc_session_start(s,gscTestId,level.time,error,sizeof(error));
-  if(bad==10||bad==15||bad==18){
+  if(bad==10||bad==15||bad==18||bad==29){
    uint64_t gen;
    MUST(ok&&eyes==0&&hits[0]==0&&hits[2]==1&&wounds==1&&deaths==1&&checks==(bad==10?4:0));
    MUST(!gsc_session_blast_world_identity(s,gscTestId,41,level.time-700));
    MUST(gsc_session_blast_world_event(s,gscTestId,(GscWorldEvent){{41,2,1},41,1,1},world_current,g_entities+2)<0);
+   MUST(gsc_session_blast_world_trigger(s,gscTestId,(GscWorldEvent){{41,2,1},41,0,0},world_current,g_entities+2)<0);
    level.time+=50;level.framenum++;
    MUST(gsc_session_r237_frame_begin(s,gscTestId,level.time,&gen,error,sizeof(error)));
    MUST(gsc_session_r237_run_current_bucket(s,gscTestId,gen,error,sizeof(error)));
@@ -309,7 +335,7 @@ static void trial(int stack,int bad){
    MUST(heads==(bad==19)&&probes[ACTOR_SLOT]==(bad==19?10:0));
   }else if(bad>=22){
    MUST(!ok&&error[0]&&!wounds&&!deaths&&!writes&&!hits[0]&&!hits[ACTOR_SLOT]);
-   MUST(hits[2]==(bad==22||bad==25));
+   MUST(hits[2]==(bad==22||bad==25||bad>=30));
   }else if(bad>=16){
    MUST(!ok&&!wounds&&!deaths&&!writes&&hits[2]==1&&gscTestStopRequested&&error[0]);
   }else if(bad>10){
@@ -344,7 +370,8 @@ int main(void){
  gscTestEntityMode=43;gscTestTurret.selected=gscTestTurret.nativeThreads=0;
  gscVehicleFramesSelected=gscOrdinaryBspSelected=1;
  for(int stack=0;stack<=1;stack++){
-  for(int bad=0;bad<=28;bad++)trial(stack,bad);
+  for(int bad=0;bad<=33;bad++)trial(stack,bad);
+  puts("PASS active WORLD blast trigger, distinct death, deferred waiter and 4 payload refusals");
   printf("PASS mode=%d linked radius filter, 3 recipients, cover, wait, reload, expression, shadow, native WORLD, endon, source, native Actor pin, visibility, stale eye and postcommit guards\n",stack);
  }
  return 0;

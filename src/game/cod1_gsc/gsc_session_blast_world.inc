@@ -17,7 +17,7 @@ uint64_t gsc_session_blast_world_identity(const GscSession*s,uint64_t id,uint64_
        logical!=s->view.logical_ms)return 0;
     return gsc_runtime_blast_world_identity(s->runtime,epoch,logical);
 }
-int gsc_session_blast_world_event(GscSession*s,uint64_t id,GscWorldEvent e,GscWorldCurrent current,const void *p){
+static int session_blast_deliver(GscSession*s,uint64_t id,GscWorldEvent e,GscWorldCurrent current,const void *p,int trigger){
     SessionWorldBorrow b;
     int matched;
     if(!s||!s->blast_world_enabled||!s->blast_world_active||!s->busy||!s->runtime)return -1;
@@ -26,9 +26,16 @@ int gsc_session_blast_world_event(GscSession*s,uint64_t id,GscWorldEvent e,GscWo
     if(!p||!current||!session_world_scope(&b)||!b.map.current||!e.epoch||e.epoch!=b.map.receipt){
         s->abort_requested=1;return -1;
     }
-    matched=gsc_runtime_blast_world_event(b.runtime,e,session_world_current,&b);
+    matched=trigger?gsc_runtime_blast_world_trigger(b.runtime,e,session_world_current,&b):
+                    gsc_runtime_blast_world_event(b.runtime,e,session_world_current,&b);
     if(matched<0||!session_world_scope(&b)||!s->blast_world_active||gsc_runtime_error(b.runtime)[0]){
         s->abort_requested=1;return -1;
     }
     return matched;
+}
+int gsc_session_blast_world_event(GscSession*s,uint64_t id,GscWorldEvent e,GscWorldCurrent current,const void *p){
+    return session_blast_deliver(s,id,e,current,p,0);
+}
+int gsc_session_blast_world_trigger(GscSession*s,uint64_t id,GscWorldEvent e,GscWorldCurrent current,const void *p){
+    return session_blast_deliver(s,id,e,current,p,1);
 }
