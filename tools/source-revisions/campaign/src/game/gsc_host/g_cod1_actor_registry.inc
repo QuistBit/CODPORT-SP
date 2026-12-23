@@ -283,6 +283,14 @@ typedef struct {
 } cod1SentientRecord_t;
 static cod1ActorRecord_t cod1Actors[COD1_ACTOR_CAPACITY];
 static cod1SentientRecord_t cod1Sentients[COD1_SENTIENT_CAPACITY];
+/* 4D9D0 clears the sight word, not the other 60 bytes (E0528). Keep
+ * proof of their last owned release outside the per-frame Actor copies.
+ * This is a witness for numeric data only, never a live entity handle. */
+typedef struct {
+    uint64_t observerSerial, releasedSerial, epoch;
+    uint32_t tail[C1PER14_WORDS-1];
+} Cod1ObservationHistory;
+static Cod1ObservationHistory cod1History[COD1_ACTOR_CAPACITY][C1PER14_SLOTS];
 /* Zero means no ownership; otherwise the stored pool index is index+1. */
 static unsigned char cod1ActorByEntity[MAX_GENTITIES];
 static unsigned char cod1SentientByEntity[MAX_GENTITIES];
@@ -348,6 +356,7 @@ static void ActorPoolReset( void ) {
     ActorControllerReset();
     FreshAuxReset();
     memset( cod1Actors, 0, sizeof( cod1Actors ) );
+    memset(cod1History, 0, sizeof(cod1History));
     memset( cod1Sentients, 0, sizeof( cod1Sentients ) );
     memset( cod1ActorByEntity, 0, sizeof( cod1ActorByEntity ) );
     memset( cod1SentientByEntity, 0, sizeof( cod1SentientByEntity ) );
@@ -385,6 +394,14 @@ static int ActorThreatTimer(cod1ActorScriptedController_t*m){
  if(!m->revision||m->revision>=UINT64_MAX-1)return 0;
  m->timer34=minimum;++m->revision;return 1;
 }
+static void ActorHistoryRecord(unsigned i,unsigned j,uint64_t serial) {
+    const cod1ActorRecord_t *a=cod1Actors+i;
+    Cod1ObservationHistory *h=&cod1History[i][j];
+    h->observerSerial=a->serial;
+    h->releasedSerial=serial;
+    h->epoch=a->owner.epoch;
+    memcpy(h->tail,a->observations.row[j].word+1,sizeof(h->tail));
+}
 /* Actor retirement and expiry have different effects. Expiry preserves the
  * source for the next selection. Retirement invalidates every matching source,
  * including an expired row. The geometric plane and observation tail survive. */
@@ -416,9 +433,20 @@ static void ActorThreatRelease(cod1SentientRecord_t *retiring,
     if(observer->mapPath.contact.serial==retiring->serial&&retiring->serial)
         memset(&observer->mapPath.contact,0,sizeof(observer->mapPath.contact));
     observer->observations.row[retiringIndex].word[0] = 0;
-    if (freeAllocation)
-        memset(observer->observationTargets + retiringIndex, 0,
-               sizeof(observer->observationTargets[retiringIndex]));
+    if (freeAllocation) {
+        Cod1ObservationTarget *b=observer->observationTargets+retiringIndex;
+        /* An unused replacement can itself retire. It did not author a
+         * row and must neither relabel nor destroy the earlier witness. */
+        if (b->serial || b->owner.epoch || b->owner.slot || b->owner.generation) {
+            if (retiring->serial && b->serial==retiring->serial &&
+                ActorRefEqual(&b->owner,&retiring->owner) &&
+                b->owner.epoch==observer->owner.epoch && b->owner.generation)
+                ActorHistoryRecord(other->actorIndex,retiringIndex,b->serial);
+            else
+                memset(&cod1History[other->actorIndex][retiringIndex],0,sizeof(Cod1ObservationHistory));
+        }
+        memset(b,0,sizeof(*b));
+    }
     for (i = 0; i < sizeof(observer->suppressionPlanes) / sizeof(observer->suppressionPlanes[0]); ++i) {
         Cod1ActorSuppressionPlane *plane = observer->suppressionPlanes + i;
         if (!ActorRefEqual(&plane->source, &retiring->owner)) continue;
@@ -486,6 +514,7 @@ static void ActorRetireActor( uint32_t index ) {
         if ( s->serial == a->serial && ActorRefEqual( &s->owner, &a->owner ) &&
              s->actorIndex == index ) ActorRetireSentient( a->sentientIndex );
     }
+    memset(cod1History[index],0,sizeof(cod1History[index]));
     memset( a, 0, sizeof( *a ) );
     a->sentientIndex = COD1_ACTOR_NO_INDEX;
     a->activation = ActorRetirementStamp( &cod1ActorCounter );

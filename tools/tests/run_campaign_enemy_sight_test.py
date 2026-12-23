@@ -52,6 +52,11 @@ static int cod1Sight,queries,change,validQuest,alive;
 static float answer;
 #define G_Printf printf
 static int ActorRefEqual(const Ref*x,const Ref*y){return !memcmp(x,y,sizeof(*x));}
+/* No retired records in this fixture. Real release and reuse are
+ * exercised together by run_campaign_observation_history_test.py. */
+static int ActorObservationReused(const cod1ActorRecord_t*a,const cod1ActorLease_t*t){
+ (void)a;(void)t;return 0;
+}
 static int ActorLeaseValid(const cod1ActorLease_t*l){
  return !memcmp(l,&owner,sizeof(*l))||(alive&&!memcmp(l,&target,sizeof(*l)));
 }

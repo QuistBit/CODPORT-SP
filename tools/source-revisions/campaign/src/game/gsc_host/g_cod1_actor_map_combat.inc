@@ -226,7 +226,6 @@ static int ActorCoverTravel(C1MapEngagement*c,const cod1ActorLease_t*target,
  if(c->member->rawGoal.node004c&&!ActorMapCombatOrder(a,c->member))return 0;
  for(i=0;i<COD1_SENTIENT_CAPACITY;i++){
   const cod1SentientRecord_t*s=cod1Sentients+i;
-  const Cod1ObservationTarget*w;
   const float*enemy;
   cod1ActorLease_t lease;
   double dx,dy,distance;
@@ -235,9 +234,8 @@ static int ActorCoverTravel(C1MapEngagement*c,const cod1ActorLease_t*target,
   if(s->activation<0||(s->defaults.team&31u)!=(3u-c->member->defaults.team))continue;
   if(i!=target->sentientIndex&&(int32_t)((uint32_t)c->now-a->observations.row[i].word[6])>5000)continue;
   if(!SentientLeaseForEntity(&s->owner,&lease)||lease.sentientIndex!=i)return 0;
-  w=a->observationTargets+i;
   if(i!=target->sentientIndex&&a->observations.row[i].word[6]&&
-     (w->serial!=lease.serial||!ActorRefEqual(&w->owner,&s->owner)))return 0;
+     !ActorVisibilityBinding(a,&lease))return 0;
   enemy=g_entities[lease.entity.slot].r.currentOrigin;
   if(!C1AC14Position(enemy))return 0;
   dx=(double)from[0]-enemy[0];dy=(double)from[1]-enemy[1];

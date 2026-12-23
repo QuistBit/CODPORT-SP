@@ -1,0 +1,273 @@
+"""Exercise GAME peer memory from spawn through detach, release and slot reuse."""
+import argparse
+from pathlib import Path
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[2]
+HOST = ROOT / "tools/source-revisions/campaign/src/game/gsc_host"
+CHECK = r"""
+#include <assert.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <math.h>
+#include "src/qcommon/cod1_actor_perception14.h"
+#define COD1_SENTIENT_CAPACITY C1PER14_SLOTS
+#define COD1_ACTOR_NO_INDEX UINT32_MAX
+enum {COD1_ACTOR_CAPACITY=32,MAX_GENTITIES=1024,COD1_ACTOR_LEASE_ACTOR=1,COD1_ACTOR_LEASE_PLAYER=2};
+typedef struct {uint64_t epoch;unsigned slot,generation;} GscEntityRef;
+typedef struct {GscEntityRef entity;uint64_t serial;unsigned sentientIndex,actorIndex,kind;} cod1ActorLease_t;
+typedef struct {uint64_t serial;GscEntityRef owner;} Cod1ObservationTarget;
+typedef struct {int timer34,invalid;uint64_t revision;} cod1ActorScriptedController_t;
+typedef struct {unsigned since;GscEntityRef source;int friendly;} Cod1ActorSuppressionPlane;
+typedef struct {
+ int activation, nativeEnemyDeadline38;
+ unsigned actorIndex,kind,nativeAttackers3c,observation54;
+ unsigned char observation58;
+ uint64_t serial;
+ GscEntityRef owner,enemy;
+ struct {unsigned team;} defaults;
+ struct {GscEntityRef entityGoal;unsigned node0040;} rawGoal;
+ void *claimGraph;
+} cod1SentientRecord_t;
+typedef struct {
+ int activation,alive,initialized,dataInitialized,nativeDataInitialized,positionPostinit,dynamicTargetApplied;
+ unsigned sentientIndex,nativeVisibilityQueriesF0;
+ uint64_t serial;
+ GscEntityRef owner,favoriteEnemy10f8;
+ struct {int linked,busy;} spatial;
+ c1per14Memory_t observations;
+ Cod1ObservationTarget observationTargets[C1PER14_SLOTS],avoidance778,avoidance77c;
+ struct {Cod1ObservationTarget contact;} mapPath;
+ Cod1ActorSuppressionPlane suppressionPlanes[4];
+ cod1ActorScriptedController_t scriptedController;
+} cod1ActorRecord_t;
+static struct {int time,framenum,spawning,restarted;} level;
+static struct {struct {float currentOrigin[3];} r;GscEntityRef owner;} g_entities[MAX_GENTITIES];
+static int cod1EntityReady=1;
+static int ActorMapAvailable(void){return 1;}
+#define G_Printf(...) ((void)0)
+#define G_Cod1CoverChange(...) (assert(0),0)
+#define G_Cod1NativeGrenadeForgetSecondary(...) ((void)0)
+#define ActorControllerRetire(...) ((void)0)
+#define FreshAuxRetire(...) ((void)0)
+#define ActorMapTreeUnbind(...) ((void)0)
+#define ActorGenericRetire(...) ((void)0)
+#define TurretMountRetire(...) ((void)0)
+/* pool */
+static int G_Cod1EntitySameAllocation(const GscEntityRef*r){
+ return r&&r->slot<MAX_GENTITIES&&r->epoch&&ActorRefEqual(r,&g_entities[r->slot].owner);
+}
+/* production */
+static void reset(void){
+ unsigned i;
+ memset(g_entities,0,sizeof(g_entities));
+ /* reset storage */
+ cod1ActorSerial=0;cod1SentientCounter=cod1ActorCounter=-1;
+ for(i=0;i<C1PER14_SLOTS;i++)cod1Sentients[i].activation=-1;
+ for(i=0;i<COD1_ACTOR_CAPACITY;i++)cod1Actors[i].activation=-1;
+ level.time=1150;level.framenum=23;
+}
+static cod1ActorLease_t spawn(unsigned index,unsigned j,unsigned slot,unsigned generation,unsigned team){
+ cod1ActorLease_t l={0};
+ cod1SentientRecord_t*s=cod1Sentients+j;
+ GscEntityRef ref={UINT64_C(0x1900000001),slot,generation};
+ assert(s->activation<0&&!cod1SentientByEntity[slot]);
+ g_entities[slot].owner=ref;
+ g_entities[slot].r.currentOrigin[0]=(float)slot;
+ g_entities[slot].r.currentOrigin[1]=(float)generation;
+ g_entities[slot].r.currentOrigin[2]=(float)level.time;
+ s->owner=l.entity=ref;s->serial=l.serial=++cod1ActorSerial;
+ s->actorIndex=l.actorIndex=index;s->activation=level.time;s->defaults.team=team;
+ s->kind=l.kind=index==COD1_ACTOR_NO_INDEX?COD1_ACTOR_LEASE_PLAYER:COD1_ACTOR_LEASE_ACTOR;
+ s->observation54=slot*31;s->observation58=(unsigned char)slot;
+ cod1SentientByEntity[slot]=j+1;l.sentientIndex=j;
+ if(index!=COD1_ACTOR_NO_INDEX){
+  cod1ActorRecord_t*a=cod1Actors+index;
+  assert(a->activation<0&&!cod1ActorByEntity[slot]);
+  a->owner=ref;a->serial=l.serial;a->activation=level.time;a->sentientIndex=j;
+  a->alive=a->dataInitialized=a->nativeDataInitialized=a->spatial.linked=1;
+  a->scriptedController.revision=1;cod1ActorByEntity[slot]=index+1;
+ }
+ assert(ActorLeaseValid(&l));
+ return l;
+}
+static void retire(const cod1ActorLease_t*l){
+ assert(ActorLeaseValid(l));
+ if(l->kind==COD1_ACTOR_LEASE_PLAYER)ActorRetireSentient(l->sentientIndex);
+ else ActorRetireActor(l->actorIndex);
+ assert(!ActorLeaseValid(l));
+ memset(&g_entities[l->entity.slot],0,sizeof(g_entities[0]));
+}
+static unsigned refusals;
+static void reject(const cod1ActorLease_t*l){
+ static cod1ActorRecord_t saved;
+ static Cod1ObservationHistory history[C1PER14_SLOTS];
+ unsigned i=l->actorIndex;
+ saved=cod1Actors[i];memcpy(history,cod1History[i],sizeof(history));
+ assert(!ActorObservationInheritPeers(l));
+ assert(!memcmp(&saved,cod1Actors+i,sizeof(saved))&&!memcmp(history,cod1History[i],sizeof(history)));
+ refusals++;
+}
+static void chain(unsigned j,unsigned team,unsigned kind){
+ cod1ActorLease_t t,x,y,z,fresh,next,reused,out,other;
+ cod1ActorRecord_t *p,*a;
+ c1per14Row_t first,newest,expected;
+ Cod1ObservationHistory *h;
+ C1VisibilityPlan plan;
+ float visibility=-1;
+ unsigned k;
+ reset();
+ t=spawn(kind?0:COD1_ACTOR_NO_INDEX,j,179,1,3-team);
+ x=spawn(1,1,165,4,team);y=spawn(2,2,549,2,team);
+ assert(ActorObservationSeedInitial(&x)&&ActorObservationSeedInitial(&y));
+ p=cod1Actors+1;p->observations.row[j].word[0]=1;
+ p->observations.row[j].word[1]=0x3f800000;p->observations.row[j].word[2]=1150;
+ p->observations.row[j].word[4]=567;p->observations.row[j].word[5]=800;
+ p->observations.row[j].word[7]=13;first=p->observations.row[j];
+ level.time=9400;z=spawn(3,3,578,1,team);assert(ActorObservationSeedInitial(&z));
+ newest=cod1Actors[3].observations.row[j];assert(newest.word[6]==9400);
+ other=spawn(31,4,419,3,3-team);
+ level.time=17000;assert(ActorObservationWriteBody(&other,cod1Sentients+j,&t));
+ p->suppressionPlanes[2].source=t.entity;p->suppressionPlanes[2].since=900;
+ cod1Sentients[1].enemy=t.entity;cod1Sentients[j].nativeAttackers3c=1;
+ level.time=20150;ActorDetachSentientRelations(j,0);
+ assert(ActorLeaseValid(&t)&&p->observationTargets[j].serial==t.serial&&!ActorHistoryRead(p,j));
+ first.word[0]=0;
+ assert(!memcmp(&p->observations.row[j],&first,sizeof(first)));
+ assert(!p->suppressionPlanes[2].since&&!cod1Sentients[1].enemy.epoch);
+ assert(p->scriptedController.timer34==(team==2?20650:0));
+ level.time=21250;retire(&t);
+ assert(!p->observationTargets[j].serial&&!p->observationTargets[j].owner.epoch);
+ assert(!memcmp(&p->observations.row[j],&first,sizeof(first))&&ActorHistoryRead(p,j)==t.serial);
+ level.time=122750;fresh=spawn(4,5,562,5,team);assert(ActorObservationSeedInitial(&fresh));
+ a=cod1Actors+4;a->observations.row[j].word[5]=91;a->observations.row[j].word[7]=92;
+ h=&cod1History[3][j];
+ /* Valid earlier peers must not leak into a failed later transfer. */
+ for(k=0;k<16;k++){
+  cod1Actors[3].observations.row[j].word[k]^=1;reject(&fresh);
+  cod1Actors[3].observations.row[j].word[k]^=1;
+ }
+ h->epoch++;reject(&fresh);h->epoch--;
+ h->observerSerial++;reject(&fresh);h->observerSerial--;
+ h->releasedSerial=0;reject(&fresh);h->releasedSerial=t.serial;
+ cod1Actors[3].observationTargets[j].owner.slot=999;reject(&fresh);
+ cod1Actors[3].observationTargets[j].owner.slot=0;
+ cod1Actors[3].observationTargets[j].serial=t.serial;reject(&fresh);
+ cod1Actors[3].observationTargets[j].serial=0;
+ level.time=9399;reject(&fresh);level.time=122750;
+ assert(ActorObservationInheritPeers(&fresh));
+ expected=newest;expected.word[5]=expected.word[7]=0;
+ assert(!memcmp(&a->observations.row[j],&expected,sizeof(expected)));
+ assert(ActorHistoryRead(a,j)==t.serial&&!a->observationTargets[j].serial);
+ assert(ActorVisibilityCollect(&fresh,&plan)&&plan.count==1&&plan.list[0].index==4);
+ retire(&x);retire(&y);retire(&z);retire(&other);
+ assert(!cod1History[1][j].observerSerial&&!cod1History[3][j].observerSerial);
+ level.time+=1050;next=spawn(1,1,585,1,team);
+ assert(ActorObservationSeedInitial(&next)&&ActorObservationInheritPeers(&next));
+ assert(ActorHistoryRead(p,j)==t.serial&&!memcmp(&p->observations.row[j],&expected,sizeof(expected)));
+ reused=spawn(0,j,179,2,3-team);
+ assert(!ActorLeaseValid(&t)&&ActorVisibilityBinding(p,&reused)&&!ActorVisibilityBinding(p,&t));
+ assert(ActorVisibilityCollect(&next,&plan)&&plan.count==1&&ActorVisibilityNext(&plan,&out)==(int)j);
+ assert(out.serial==reused.serial&&out.entity.generation==2&&ActorVisibilityNext(&plan,&out)==C1PER14_NONE);
+ assert(!ActorMapSightFraction(p,&reused,level.time,INT32_MAX/2,&visibility)&&visibility==-1);
+ retire(&reused);assert(ActorHistoryRead(p,j)==t.serial);
+ reused=spawn(0,j,179,3,3-team);
+ assert(ActorObservationSeedInitial(&reused));
+ assert(!ActorObservationWriteBody(&next,cod1Sentients+j,&t));
+ assert(ActorObservationWriteBody(&next,cod1Sentients+j,&reused));
+ assert(!ActorHistoryRead(p,j)&&ActorVisibilityBinding(p,&reused));
+ assert(p->observations.row[j].word[6]==(unsigned)level.time&&p->observationTargets[j].serial==reused.serial);
+ assert(!memcmp(p->observations.row[j].word+8,g_entities[179].r.currentOrigin,12));
+ retire(&reused);assert(ActorHistoryRead(p,j)==reused.serial);
+ retire(&next);retire(&fresh);
+}
+static void competing(unsigned j,unsigned team){
+ cod1ActorLease_t t,x,y,z;
+ cod1ActorRecord_t*a;
+ c1per14Row_t row;
+ C1VisibilityPlan plan;
+ float f;
+ reset();t=spawn(0,j,127,99,3-team);
+ x=spawn(1,1,415,7,team);y=spawn(2,2,617,4,team);z=spawn(3,3,111,8,team);
+ a=cod1Actors+3;
+ assert(ActorObservationSeedInitial(&z));
+ row=a->observations.row[j];
+ assert(ActorObservationSeedInitial(&x)&&ActorObservationSeedInitial(&y));
+ assert(ActorObservationInheritPeers(&z)&&!memcmp(&row,&a->observations.row[j],sizeof(row)));
+ level.time+=50;
+ assert(ActorObservationWriteBody(&x,cod1Sentients+j,&t));
+ assert(ActorObservationWriteBody(&y,cod1Sentients+j,&t));
+ cod1Actors[2].observations.row[j].word[6]=0xffffffffu;
+ cod1Actors[1].observationTargets[j].owner.generation++;reject(&z);
+ cod1Actors[1].observationTargets[j].owner.generation--;
+ assert(ActorObservationInheritPeers(&z));
+ assert(!memcmp(&cod1Actors[1].observations.row[j],&a->observations.row[j],sizeof(row)));
+ assert(a->observationTargets[j].serial==t.serial);
+ cod1Actors[2].observations.row[j].word[6]=level.time;
+ a->observations.row[j].word[1]=0x3f800000;a->observations.row[j].word[2]=level.time;
+ assert(ActorMapSightFraction(a,&t,level.time,500,&f)&&f==1);
+ retire(&t);t=spawn(0,j,127,100,3-team);
+ assert(ActorVisibilityCollect(&z,&plan)&&plan.count==1);
+ assert(!ActorMapSightFraction(a,&t,level.time,500,&f));
+ a->observations.row[j].word[1]^=1;assert(!ActorVisibilityCollect(&z,&plan));
+ a->observations.row[j].word[1]^=1;assert(ActorObservationWriteBody(&z,cod1Sentients+j,&t));
+ a->observationTargets[j].owner.generation--;
+ retire(&t);assert(!ActorHistoryRead(a,j));
+ t=spawn(0,j,127,101,3-team);assert(!ActorVisibilityBinding(a,&t));
+}
+int main(void){
+ unsigned j,team,cases=0;
+ for(j=0;j<C1PER14_SLOTS;j++)if(!j||j>5)for(team=1;team<=2;team++){
+  chain(j,team,1);chain(j,team,0);competing(j,team);cases+=3;
+ }
+ assert(cases==186&&refusals==62*(22*2+1));
+ printf("PASS %u spawn and retirement chains, %u atomic refusals, both teams, Actor/player reuse\n",cases,refusals);
+ return 0;
+}
+"""
+
+
+def source():
+    def read(name):
+        return (HOST / f"g_cod1_actor_{name}.inc").read_text(encoding="utf-8")
+
+    def part(text, start, end):
+        i = text.index(start)
+        return text[i:text.index(end, i)]
+
+    def body(text, start):
+        return part(text, start, "\n}") + "\n}\n"
+
+    registry = read("registry")
+    observation = read("observation")
+    pool = part(registry, "static cod1ActorRecord_t cod1Actors[", "static int32_t cod1ActorCriticalDisabled;")
+    pool += body(registry, "static int ActorRefEqual(")
+    reset = part(registry, "    memset( cod1Actors, 0,", "    memset( cod1SentientByEntity, 0,")
+    reset += "    memset(cod1SentientByEntity,0,sizeof(cod1SentientByEntity));"
+    production = [
+        part(registry, "static int ActorLeaseRecordsValid(", "/* +40 is an owned"),
+        part(registry, "static int32_t ActorRetirementStamp(", "static int ActorMapTreeReserve("),
+        body(registry, "static void ActorRetireActor( uint32_t index ) {"),
+        part(observation, "static int ActorPerceptionMemberLease(", "extern vmCvar_t g_cod1AIDebugThreat;"),
+        part(observation, "static int ActorPerceptionTailTeam(", "typedef struct C1MapPerception"),
+        body(read("map_combat"), "static int ActorMapSightFraction("),
+    ]
+    return (CHECK.replace("/* pool */", pool).replace("/* reset storage */", reset)
+            .replace("/* production */", "\n".join(production)))
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--asan", action="store_true")
+    flags = ["/Od", "/fsanitize=address", "/Zi"] if parser.parse_args().asan else ["/O2"]
+    with tempfile.TemporaryDirectory() as work:
+        path = Path(work)
+        (path / "history.c").write_text(source(), encoding="utf-8")
+        subprocess.run(["cl", "/nologo", "/W3", "/MT", "/std:c11", "/fp:precise",
+                        *flags, "/I", ROOT, "history.c", "/link", "/incremental:no"], check=True, cwd=path)
+        subprocess.run([path / "history.exe"], check=True, cwd=path)
+
+
+if __name__ == "__main__":
+    main()

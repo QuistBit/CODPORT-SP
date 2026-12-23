@@ -107,12 +107,37 @@ static int ActorObservationSeedInitial(const cod1ActorLease_t*observer){
  return 1; /* Port storage commit, no native AI/Think success is fabricated. */
 }
 
+/* The allocation serial advances for Actors and players alike. A retained
+ * row can be read by physical index after release, including after reuse,
+ * only while its observer, map, cleared binding and actual bytes agree. */
+static uint64_t ActorHistoryRead(const cod1ActorRecord_t*a,unsigned j){
+ const Cod1ObservationTarget*b;
+ const Cod1ObservationHistory*h;
+ const cod1SentientRecord_t*s;
+ const c1per14Row_t*r;
+ if(a->sentientIndex>=COD1_SENTIENT_CAPACITY||j>=C1PER14_SLOTS)return 0;
+ s=cod1Sentients+a->sentientIndex;
+ if(s->actorIndex>=COD1_ACTOR_CAPACITY||s->activation<0||!s->serial||
+    s->serial!=a->serial||!ActorRefEqual(&s->owner,&a->owner))return 0;
+ h=&cod1History[s->actorIndex][j];
+ b=a->observationTargets+j;r=a->observations.row+j;
+ if(!h->releasedSerial||h->observerSerial!=a->serial||h->epoch!=a->owner.epoch||
+    b->serial||b->owner.epoch||b->owner.generation||b->owner.slot||r->word[0]||
+    memcmp(h->tail,r->word+1,sizeof(h->tail)))return 0;
+ return h->releasedSerial;
+}
+static int ActorObservationReused(const cod1ActorRecord_t*a,const cod1ActorLease_t*t){
+ uint64_t serial=ActorHistoryRead(a,t->sentientIndex);
+ return serial&&serial<t->serial&&t->entity.epoch==a->owner.epoch&&ActorLeaseValid(t);
+}
+
 /* 6AF28..6AFC5: actual Actor pool32, after original postinit, not the
  * Sentient First/Next pool used by the earlier initial observations.
  * Only the private dynamic returned-INIT owner selects this body. */
 static int ActorObservationInheritPeers(const cod1ActorLease_t*observer){
  cod1ActorRecord_t*a;c1per14Memory_t staged;Cod1ObservationTarget bindings[C1PER14_SLOTS];
  uint32_t mask;unsigned i,j;
+ uint64_t retired[C1PER14_SLOTS]={0};
  if(!observer||!ActorLeaseValid(observer)||observer->kind!=COD1_ACTOR_LEASE_ACTOR||
     !ActorMapAvailable()||!cod1EntityReady||level.spawning||level.restarted||level.time<0)return 0;
  a=cod1Actors+observer->actorIndex;
@@ -130,16 +155,28 @@ static int ActorObservationInheritPeers(const cod1ActorLease_t*observer){
    int32_t before,after;const Cod1ObservationTarget*binding=peer->observationTargets+j;
    memcpy(&before,staged.row[j].word+0x18/4,4);memcpy(&after,peer->observations.row[j].word+0x18/4,4);
    if(before<after){cod1ActorLease_t target;
-    /* Never invent a current binding from row index. Unowned restore data and
-     * inactive targets still require an explicit current binding. */
-    if(!binding->serial||!ActorPerceptionMemberLease(cod1Sentients+j,&target)||
-       target.serial!=binding->serial||!ActorRefEqual(&target.entity,&binding->owner))return 0;
+    if(binding->serial){
+     if(!ActorPerceptionMemberLease(cod1Sentients+j,&target)||
+        target.serial!=binding->serial||!ActorRefEqual(&target.entity,&binding->owner))return 0;
+     retired[j]=0;
+    }else{
+     retired[j]=ActorHistoryRead(peer,j);
+     if(!retired[j]||after>level.time||staged.row[j].word[0]||bindings[j].serial||
+        bindings[j].owner.epoch||bindings[j].owner.slot||bindings[j].owner.generation)return 0;
+     if(cod1Sentients[j].activation>=0&&
+        (!ActorPerceptionMemberLease(cod1Sentients+j,&target)||target.serial<=retired[j]))return 0;
+    }
     C1PER14_InheritRow(staged.row+j,peer->observations.row+j);bindings[j]=*binding;
    }
   }
  }
  /* No external calls/failures after staging the entire ordered cohort. */
- a->observations=staged;memcpy(a->observationTargets,bindings,sizeof(bindings));return 1;
+ a->observations=staged;memcpy(a->observationTargets,bindings,sizeof(bindings));
+ /* InheritRow resets +14/+1c and leaves +00..+10 local. Seal the
+  * destination bytes, not a byte copy of the peer's larger row. */
+ for(j=0;j<C1PER14_SLOTS;j++)if(retired[j])
+  ActorHistoryRecord(observer->actorIndex,j,retired[j]);
+ return 1;
 }
 
 /* Original6AA70/6BA60 supported branches. The live state-9 caller
@@ -222,10 +259,10 @@ static int ActorVisibilityBinding(const cod1ActorRecord_t*a,const cod1ActorLease
  const Cod1ObservationTarget*b=a->observationTargets+t->sentientIndex;
  const c1per14Row_t*r=a->observations.row+t->sentientIndex;
  if(b->serial)return b->serial==t->serial&&ActorRefEqual(&b->owner,&t->entity);
- /* Allocation-zero rows have no transferable history. Do not assign a
-  * previous occupant's retained timestamp to a new target. */
+ /* Physical history is eligible for ranking and a fresh trace. An old
+  * visibility fraction remains ineligible for a live CanSee cache hit. */
  if(b->owner.epoch||b->owner.generation||b->owner.slot)return 0;
- {unsigned j;for(j=0;j<C1PER14_WORDS;j++)if(r->word[j])return 0;}
+ {unsigned j;for(j=0;j<C1PER14_WORDS;j++)if(r->word[j])return ActorObservationReused(a,t);}
  return 1;
 }
 static int ActorVisibilityCollect(const cod1ActorLease_t*l,C1VisibilityPlan*p){

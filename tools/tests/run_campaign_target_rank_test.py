@@ -56,6 +56,11 @@ static int cod1EntityReady=1,scope,regular;
 static int ActorMapAvailable(void){return 1;}
 static float ActorFloatFromBits(uint32_t x){float v;memcpy(&v,&x,4);return v;}
 static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){return !memcmp(a,b,sizeof(*a));}
+/* No retired records in this fixture. Real release and reuse are
+ * exercised together by run_campaign_observation_history_test.py. */
+static int ActorObservationReused(const cod1ActorRecord_t*a,const cod1ActorLease_t*t){
+ (void)a;(void)t;return 0;
+}
 static int ActorLeaseValid(const cod1ActorLease_t*l){
  const cod1SentientRecord_t*s=cod1Sentients+l->sentientIndex;
  return s->activation>=0&&s->serial&&l->serial==s->serial&&ActorRefEqual(&l->entity,&s->owner);
@@ -296,7 +301,7 @@ def main():
         ("POOL", obs, "static int ActorPerceptionMemberLease(", "static int ActorPerceptionNextBody("),
         ("TEAM", obs, "static int ActorPerceptionTailTeam(", "\n}"),
         ("BINDING", obs, "static int ActorVisibilityBinding(", "\n}"),
-        ("TIMER", reg, "static int32_t ActorThreatSigned(", "/* Actor retirement and expiry"),
+        ("TIMER", reg, "static int32_t ActorThreatSigned(", "static void ActorHistoryRecord("),
         ("SCORE", obs, "static int ActorThreatDistance(", '#include "g_cod1_actor_threat_update.inc"'),
         ("PROCESS", obs, "static int ActorThreatProcess(", "\n}\n"),
     ):
