@@ -363,7 +363,13 @@ static int actor_animation_invoke(GscRuntime *r,const Value *receiver,int descri
     q.runtime_identity=r->array_token;q.catalog_identity=r->animation_namespace.identity;q.precision_bits=53;q.rounding=0;
     if(kind==GSC_ACTOR_ANIMATION_KNOB_RESTART&&!mapKnob)
         return rfail(r,line,"map knob receiver has no command owner");
-    if(mapKnob)map_knob_save(&saved.knob,args,argc);
+    if(kind==GSC_ACTOR_ANIMATION_SET_TURRET){
+        /* GAME69010 reads only GetAnim(0) on the actor's current tree.
+         * Surplus arguments were evaluated by the caller. */
+        if(!r->map_actor_animations_enabled||r->r243_source_step_active)
+            return rfail(r,line,"SetTurretAnim requires a live map Actor");
+        saved.angle=args[0];
+    }else if(mapKnob)map_knob_save(&saved.knob,args,argc);
     else if(kind==GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART||kind==GSC_ACTOR_ANIMATION_FLAGGED_ALL){
         if(!flagged_knob_scalars(r,args,argc,line,q.scalar_bits))return 0;
         if(!actor_animation_binding(r,args+2,line,q.animation+1)||!actor_animation_binding(r,args+1,line,q.animation))return 0;
@@ -467,7 +473,10 @@ static int actor_animation_invoke(GscRuntime *r,const Value *receiver,int descri
         if(!call_current(call_context))goto retired;
     }
     if(ok!=1||memcmp(&borrowed,&q.entity,sizeof(borrowed)))goto refused;
-    if(mapKnob){
+    if(kind==GSC_ACTOR_ANIMATION_SET_TURRET){
+        if(!actor_animation_binding(r,&saved.angle,line,q.animation)){r->entity_method_busy=0;return 0;}
+        original=q;
+    }else if(mapKnob){
         if(!map_knob_get(r,&saved.knob,argc,line,&q)){r->entity_method_busy=0;return 0;}
         original=q;
     }

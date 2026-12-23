@@ -117,6 +117,10 @@ typedef struct {
      * not native aim readiness; aimAtPos remains a separate consumer. */
     uint32_t aimNodes154[6];uint64_t aimNodesRuntime,aimNodesCatalog;
     int aimNodesSet;
+    /* GAME69010. Declaration in this Actor's tree. Selecting it does
+     * not start a clip or change the mount state. */
+    uint32_t turretAnim11B4;
+    uint64_t turretAnimRuntime,turretAnimCatalog;
     /* Actor allocation lifetime. Field 899F4 is signed type0. 4E84B
      * sets the second word even if health is already one. */
     int32_t allowDeathCC,deathPendingD0;

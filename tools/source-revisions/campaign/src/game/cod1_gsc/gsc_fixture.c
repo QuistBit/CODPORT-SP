@@ -1164,11 +1164,15 @@ static int actor_look_tag(int k){return k==GSC_ACTOR_LOOK_TAG_ANGLES||k==GSC_ACT
 static int actor_look_descriptor(const GscProgram *g,const char *name){static const char *const names[]={"setlookatanimnodes","setlookat","setlookatyawlimits","stoplookat","gettagangles","cansee","gettagorigin","canshoot","shoot","aimatpos","maymovetopoint","checkprone","traversemode","getnegotiationendpos","melee"};int n;if(!g->actor_look_selected)return -1;for(n=0;n<GSC_ACTOR_LOOK_MELEE;n++)if(callable_name_equal(g,name,names[n]))return ENTITY_METHOD_ACTOR_LOOK_BASE+n+1;return -1;}
 enum {ENTITY_METHOD_ACTOR_ANIMATION_BASE=1100,ENTITY_METHOD_ACTOR_ANIMATION_LAST=ENTITY_METHOD_ACTOR_ANIMATION_BASE+GSC_ACTOR_ANIMATION_FLAGGED_ALL};
 static int actor_animation_kind(int d){
+ if(d==ENTITY_METHOD_ACTOR_ANIMATION_BASE+GSC_ACTOR_ANIMATION_SET_TURRET)return GSC_ACTOR_ANIMATION_SET_TURRET;
  if(d==ENTITY_METHOD_ACTOR_ANIMATION_BASE+GSC_ACTOR_ANIMATION_KNOB_RESTART)return GSC_ACTOR_ANIMATION_KNOB_RESTART;
  if(d==ENTITY_METHOD_ACTOR_ANIMATION_BASE+GSC_ACTOR_ANIMATION_AIM_NODES)return GSC_ACTOR_ANIMATION_AIM_NODES;if(d==ENTITY_METHOD_ACTOR_ANIMATION_BASE+GSC_ACTOR_INTERRUPT_POINT || d==ENTITY_METHOD_ACTOR_ANIMATION_BASE+GSC_ACTOR_ANIMATION_FLAGGED_KNOB)return d-ENTITY_METHOD_ACTOR_ANIMATION_BASE;
  if(d==ENTITY_METHOD_ACTOR_ANIMATION_BASE+GSC_ACTOR_ANIMATION_KNOB_ALL_RESTART)return GSC_ACTOR_ANIMATION_KNOB_ALL_RESTART;
  return d==ENTITY_METHOD_ACTOR_ANIMATION_BASE+GSC_ACTOR_ANIMATION_KNOB?GSC_ACTOR_ANIMATION_KNOB:d>ENTITY_METHOD_ACTOR_ANIMATION_BASE&&d<=ENTITY_METHOD_ACTOR_ANIMATION_LAST?d-ENTITY_METHOD_ACTOR_ANIMATION_BASE:0;}
 static int actor_animation_descriptor(const GscProgram *g,const char *name){
+ if(g->map_actor_animations_selected&&g->actor_animations_selected&&!g->turret_animations_selected&&
+    callable_name_equal(g,name,"setturretanim"))
+    return ENTITY_METHOD_ACTOR_ANIMATION_BASE+GSC_ACTOR_ANIMATION_SET_TURRET;
  if(g->map_actor_animations_selected&&g->actor_animations_selected&&!g->turret_animations_selected&&
     callable_name_equal(g,name,"setanimknobrestart"))
     return ENTITY_METHOD_ACTOR_ANIMATION_BASE+GSC_ACTOR_ANIMATION_KNOB_RESTART;
@@ -1308,7 +1312,7 @@ static int entity_method_arity(int descriptor) {
     if(entity_normal_method(descriptor))return descriptor==GSC_ENTITY_NORMAL_STOP?0:-1;
     if(descriptor==ENTITY_METHOD_SCRIPTED_START||descriptor==ENTITY_METHOD_SCRIPT_STATE||descriptor==ENTITY_METHOD_SCRIPTED_PREFIX||descriptor==ENTITY_METHOD_ACTOR_DROP)return -1;
     if(actor_look_kind(descriptor)){int k=actor_look_kind(descriptor);return k==GSC_ACTOR_NEGOTIATION_END||k==GSC_ACTOR_LOOK_MELEE?0:k==GSC_ACTOR_LOOK_NODES||k==GSC_ACTOR_LOOK_YAW_LIMITS||k==GSC_ACTOR_LOOK_CHECK_PRONE?3:k==GSC_ACTOR_LOOK_TARGET||k==GSC_ACTOR_LOOK_STOP?-1:1;}
-    if(actor_animation_kind(descriptor)){int k=actor_animation_kind(descriptor);return k==GSC_ACTOR_ANIMATION_KNOB_RESTART?-1:k==GSC_ACTOR_ANIMATION_AIM_NODES?6:k==GSC_ACTOR_ANIMATION_ORIENT_MODE?-1:k==GSC_ACTOR_ANIMATION_CLEAR?2:(k==GSC_ACTOR_ANIMATION_PRONE_NODES||k==GSC_ACTOR_ANIMATION_UPDATE_PRONE)?5:(k==GSC_ACTOR_ANIMATION_SET||(k==GSC_ACTOR_ANIMATION_FLAGGED_RESTART||k==GSC_ACTOR_ANIMATION_FLAGGED_KNOB)||(k==GSC_ACTOR_ANIMATION_KNOB_ALL||k==GSC_ACTOR_ANIMATION_KNOB_ALL_RESTART)||(k==GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART||k==GSC_ACTOR_ANIMATION_FLAGGED_ALL))?-1:1;}
+    if(actor_animation_kind(descriptor)){int k=actor_animation_kind(descriptor);return (k==GSC_ACTOR_ANIMATION_KNOB_RESTART||k==GSC_ACTOR_ANIMATION_SET_TURRET)?-1:k==GSC_ACTOR_ANIMATION_AIM_NODES?6:k==GSC_ACTOR_ANIMATION_ORIENT_MODE?-1:k==GSC_ACTOR_ANIMATION_CLEAR?2:(k==GSC_ACTOR_ANIMATION_PRONE_NODES||k==GSC_ACTOR_ANIMATION_UPDATE_PRONE)?5:(k==GSC_ACTOR_ANIMATION_SET||(k==GSC_ACTOR_ANIMATION_FLAGGED_RESTART||k==GSC_ACTOR_ANIMATION_FLAGGED_KNOB)||(k==GSC_ACTOR_ANIMATION_KNOB_ALL||k==GSC_ACTOR_ANIMATION_KNOB_ALL_RESTART)||(k==GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART||k==GSC_ACTOR_ANIMATION_FLAGGED_ALL))?-1:1;}
     int animation=turret_animation_kind(descriptor);if(animation)return animation==GSC_ANIMATION_STOP_USE_TREE?0:animation==GSC_ANIMATION_SET_KNOB_RESTART?-1:1;
     int turret=turret_method_kind(descriptor);
     /* GAME 33680 asks for parameter 0 only when this instruction runs. */
@@ -1346,7 +1350,7 @@ static int entity_method_argc_valid(int descriptor,int argc) {
     if(descriptor==ENTITY_METHOD_SCRIPTED_PREFIX)return argc>=0&&argc<=6;
     if(descriptor==ENTITY_METHOD_ACTOR_DROP)return argc>=1&&argc<=MAX_PARAMS;
     if(actor_look_kind(descriptor)){int k=actor_look_kind(descriptor);return k==GSC_ACTOR_LOOK_SHOOT||k==GSC_ACTOR_LOOK_MELEE?argc>=0&&argc<=MAX_PARAMS:(k==GSC_ACTOR_LOOK_TARGET||k==GSC_ACTOR_LOOK_CAN_SHOOT)?argc>=1&&argc<=2:k==GSC_ACTOR_LOOK_STOP?argc>=0&&argc<=1:argc==entity_method_arity(descriptor);}
-    if(actor_animation_kind(descriptor)){int k=actor_animation_kind(descriptor);return k==GSC_ACTOR_ANIMATION_ORIENT_MODE?(argc>=0&&argc<=MAX_PARAMS):(k==GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART||k==GSC_ACTOR_ANIMATION_FLAGGED_ALL)?argc>=3&&argc<=6:(k==GSC_ACTOR_ANIMATION_SET||k==GSC_ACTOR_ANIMATION_KNOB||k==GSC_ACTOR_ANIMATION_KNOB_RESTART)?argc>=1&&argc<=4:((k==GSC_ACTOR_ANIMATION_FLAGGED_RESTART||k==GSC_ACTOR_ANIMATION_FLAGGED_KNOB)||(k==GSC_ACTOR_ANIMATION_KNOB_ALL||k==GSC_ACTOR_ANIMATION_KNOB_ALL_RESTART))?argc>=2&&argc<=5:argc==entity_method_arity(descriptor);}
+    if(actor_animation_kind(descriptor)){int k=actor_animation_kind(descriptor);return k==GSC_ACTOR_ANIMATION_SET_TURRET?(argc>=1&&argc<=MAX_PARAMS):k==GSC_ACTOR_ANIMATION_ORIENT_MODE?(argc>=0&&argc<=MAX_PARAMS):(k==GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART||k==GSC_ACTOR_ANIMATION_FLAGGED_ALL)?argc>=3&&argc<=6:(k==GSC_ACTOR_ANIMATION_SET||k==GSC_ACTOR_ANIMATION_KNOB||k==GSC_ACTOR_ANIMATION_KNOB_RESTART)?argc>=1&&argc<=4:((k==GSC_ACTOR_ANIMATION_FLAGGED_RESTART||k==GSC_ACTOR_ANIMATION_FLAGGED_KNOB)||(k==GSC_ACTOR_ANIMATION_KNOB_ALL||k==GSC_ACTOR_ANIMATION_KNOB_ALL_RESTART))?argc>=2&&argc<=5:argc==entity_method_arity(descriptor);}
     if(turret_animation_kind(descriptor))return turret_animation_kind(descriptor)==GSC_ANIMATION_SET_KNOB_RESTART?(argc>=1&&argc<=4):argc==entity_method_arity(descriptor);
     if(spatial_method_kind(descriptor)||entity_coordinate(descriptor))return argc==entity_method_arity(descriptor);
     if(entity_operation(descriptor))return argc==(descriptor==ENTITY_OP_SETANGLES?1:0);
@@ -3557,8 +3561,9 @@ static int program_link_strict(GscProgram *g,const Func *selected,const char *en
             if(i->kind==I_METHOD&&!i->module[0]&&actor_animation_kind(entity_method_descriptor(g,i->name))&&find_func(g,i->owner_module,i->name)<0) {
                 int k=actor_animation_kind(entity_method_descriptor(g,i->name)),a;
                 /* Orient getters run after actual Actor validation. Literal
-                 * operands must not bypass their committed-error prefix. */
-                for(a=0;k!=GSC_ACTOR_ANIMATION_ORIENT_MODE&&a<i->argc;a++) {const Expr *e=&g->expr[i->args[a]];int type=known_value_kind(g,i->args[a]);
+                 * operands must not bypass their committed-error prefix.
+                 * 69010 also checks the Actor before GetAnim(0). */
+                for(a=0;k!=GSC_ACTOR_ANIMATION_ORIENT_MODE&&k!=GSC_ACTOR_ANIMATION_SET_TURRET&&a<i->argc;a++) {const Expr *e=&g->expr[i->args[a]];int type=known_value_kind(g,i->args[a]);
                     int string=((k==GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART||k==GSC_ACTOR_ANIMATION_FLAGGED_ALL)||(k==GSC_ACTOR_ANIMATION_FLAGGED_RESTART||k==GSC_ACTOR_ANIMATION_FLAGGED_KNOB)||k==GSC_ACTOR_ANIMATION_ORIENT_MODE||k==GSC_ACTOR_ANIMATION_ANIM_MODE)&&a==0;
                     int anim=k==GSC_ACTOR_ANIMATION_AIM_NODES?1:(k==GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART||k==GSC_ACTOR_ANIMATION_FLAGGED_ALL)?(a==1||a==2):((k==GSC_ACTOR_ANIMATION_KNOB_ALL||k==GSC_ACTOR_ANIMATION_KNOB_ALL_RESTART)||k==GSC_ACTOR_ANIMATION_UPDATE_PRONE)?a<2:k==GSC_ACTOR_ANIMATION_PRONE_NODES?a>=2:(k==GSC_ACTOR_ANIMATION_CLEAR||k==GSC_ACTOR_ANIMATION_SET||k==GSC_ACTOR_ANIMATION_KNOB||k==GSC_ACTOR_ANIMATION_KNOB_RESTART)?a==0:(k==GSC_ACTOR_ANIMATION_FLAGGED_RESTART||k==GSC_ACTOR_ANIMATION_FLAGGED_KNOB)&&a==1;
                     if((string&&((type>=0&&type!=V_STRING)||e->kind==E_ANIM_REF||e->kind==E_ANIMTREE_VALUE))||

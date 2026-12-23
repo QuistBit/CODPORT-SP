@@ -172,6 +172,30 @@ done:cod1ActorImmediateOperation.stage=NULL;cod1ActorImmediateOperation.bytes=0;
  * VM/Session offer before Core callbacks; retain the ordinary owner fences.
  * Every early Core refusal closes and poisons the once-only source receipt. */
 extern int MapSessionBeginCommand(const GscActorAnimationRequest*,int(*)(void*),void*);
+/* 69010..69075 only stores the typed declaration at +11B4. The
+ * command already owns MapSessionBeginCommand and the second, post-
+ * callback ActorMapReceiverValidate pair. Recheck that exact tree and
+ * allocation without advancing weights or requiring a mounted gun. */
+static int ActorMapSelectTurret(C1ActorMapCommand*m){
+ static const GscAnimationLengthRequest empty[5]={{0}};
+ const GscActorAnimationRequest*q=m->q;
+ cod1ActorLease_t lease;
+ cod1ActorRecord_t*a;
+ if(!q||q->method!=GSC_ACTOR_ANIMATION_SET_TURRET||!m->current||
+    q->precision_bits!=53||q->rounding||q->notify[0]||
+    q->scalar_bits[0]||q->scalar_bits[1]||q->scalar_bits[2]||
+    memcmp(q->animation+1,empty,sizeof(empty))||
+    !q->runtime_identity||!q->catalog_identity||!q->animation[0].ordinal||
+    !ActorGenericBinding(q->animation,q->runtime_identity)||
+    cod1MapReview||cod1ActorImmediateOperation.busy||!G_Cod1ActorReserveSettled()||
+    !ActorMapAnimationLease(&q->entity,&lease,q,NULL)||
+    !ActorMapCommandCurrent(m,q,&lease,m->current,m->ctx))return 0;
+ a=cod1Actors+lease.actorIndex;
+ a->turretAnimRuntime=q->runtime_identity;
+ a->turretAnimCatalog=q->catalog_identity;
+ a->turretAnim11B4=q->animation[0].ordinal;
+ return 1;
+}
 static int ActorImmediateInvoke(void*unused,const GscActorAnimationRequest*input,char*error,size_t cap,int(*current)(void*),void*ctx){
  GscActorAnimationRequest q;int owned,ok,kind=4;C1ActorMapCommand scope,*mapCommand=NULL;
  if(!input||!current||!ActorGoalBuffers(input,sizeof(*input),NULL,0,error,cap)||ActorImmediatePrivate(input,sizeof(*input))||ActorImmediatePrivate(error,cap))return 0;
@@ -184,6 +208,7 @@ static int ActorImmediateInvoke(void*unused,const GscActorAnimationRequest*input
      !MapSessionBeginCommand(input,current,ctx)||
      !ActorMapReceiverValidate(&input->entity,input->runtime_identity,input->now_ms,current,ctx,input,&scope))return 0;
   mapCommand=&scope;
+  if(input->method==GSC_ACTOR_ANIMATION_SET_TURRET)return ActorMapSelectTurret(mapCommand);
   if(input->method==GSC_ACTOR_INTERRUPT_POINT&&cod1Actors[scope.lease.actorIndex].combat.active)
    return ActorMapCombatInterrupt(mapCommand);
   if(input->method==GSC_ACTOR_ANIMATION_ANIM_MODE||
