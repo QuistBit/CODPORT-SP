@@ -1741,7 +1741,8 @@ static int Cod1PlayerBlastCurrent(void *context) {
     return level.time == b->now && G_Cod1ActorShotActive() &&
         G_Cod1EntitySameAllocation(&b->source) &&
         G_Cod1ActorBlastTarget((int)ref->slot, &actual) == 1 &&
-        actual.serial == b->receiver.serial && !memcmp(&actual.entity, ref, sizeof(*ref)) &&
+        actual.serial == b->receiver.serial && actual.damageable == b->receiver.damageable &&
+        !memcmp(&actual.entity, ref, sizeof(*ref)) &&
         e->health == b->health && !e->client && !e->r.bmodel && e->r.linked &&
         VectorCompare(e->r.currentOrigin, b->shape.origin) &&
         VectorCompare(e->r.absmin, b->shape.absmin) &&
@@ -1764,6 +1765,7 @@ static int Cod1PlayerBlastActor(const GscEntityRef *player, const cod1ActorBlast
     VectorCopy(ent->r.absmin, b.shape.absmin);
     VectorCopy(ent->r.absmax, b.shape.absmax);
     if (!Cod1PlayerBlastCurrent(&b)) return 0;
+    if (!b.receiver.damageable) return 1;
     for (i=0;i<3;i++) {
         if (!isfinite(b.shape.absmin[i]) || !isfinite(b.shape.absmax[i]) ||
             b.shape.absmin[i] > b.shape.absmax[i]) return 0;
@@ -1773,7 +1775,6 @@ static int Cod1PlayerBlastActor(const GscEntityRef *player, const cod1ActorBlast
     if (!isfinite(distance)) return 0;
     if (distance >= radius) return 1;
     if (!Cod1ScriptBlastPoints(inner, outer, radius, distance, &amount)) return 0;
-    if (amount <= 0) return 1;
     b.shape.eligible=3;
     if(!G_Cod1ActorBlastEye(&b.receiver,b.shape.eye,Cod1PlayerBlastCurrent,&b)||
        !Cod1PlayerBlastCurrent(&b))return 0;

@@ -12,6 +12,7 @@ int G_Cod1ActorShotDamage(const GscEntityRef*,const cod1LocationTraceResult_t*,
 typedef struct {
     GscEntityRef entity;
     uint64_t serial;
+    int damageable;
 } cod1ActorBlastTarget_t;
 int G_Cod1ActorBlastTarget(int slot,cod1ActorBlastTarget_t *out);
 int G_Cod1ActorBlastEye(const cod1ActorBlastTarget_t*,float*,int(*)(void*),void*);

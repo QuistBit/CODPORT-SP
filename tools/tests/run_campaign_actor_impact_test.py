@@ -25,7 +25,7 @@ typedef struct {
 typedef struct {int health;void*client;}gentity_t;
 typedef struct {int used;uint64_t runtime;cod1ActorLease_t lease;} C1GARecord;
 typedef struct {
- GscEntityRef owner;unsigned sentientIndex;int alive,modelBusy,modelMethodBusy,nativeDataInitialized,dataInitialized;
+ GscEntityRef owner;uint64_t serial;unsigned sentientIndex;int alive,modelBusy,modelMethodBusy,nativeDataInitialized,dataInitialized;
  int damageTaken21c,damageStateUnavailable,damageLocation230,allowDeathCC,deathPendingD0;
  uint64_t damageWorldEpoch,damageReportedEpoch;
  struct {GscEntityRef owner;uint64_t serial;} damageAttacker;
@@ -68,7 +68,9 @@ static cod1ActorRecord_t* ActorDamageRecord(GscEntityRef q,uint64_t s){
 static cod1ActorRecord_t*ActorDamageCapture(GscEntityRef q,uint64_t s,cod1ActorLease_t*l){
  *l=victim;return ActorDamageRecord(q,s);
 }
-static uint64_t G_Cod1ActorDamageIdentity(GscEntityRef q){return ActorDamageRecord(q,0)?10:0;}
+static uint64_t G_Cod1ActorDamageIdentity(GscEntityRef q){
+ const cod1ActorRecord_t*a=ActorDamageRecord(q,0);return a?a->serial:0;
+}
 static int DamageSourceWorldCurrent(uint64_t epoch){return epoch==9&&fault!=5;}
 static int G_Cod1DamageTableCurrent(uint64_t e){return e==9;}
 static cod1SpatialActorKey_t ActorSpatialKey(const cod1ActorLease_t*l){
@@ -161,7 +163,7 @@ static int ActorEyeInvoke(void*u,const GscSpatialNativeRequest*q,GscSpatialNativ
 static int eye_owner(void*ctx){calls++;return ctx==&samples&&(fault!=25||calls<3);}
 static void reset(void){
  cod1ActorRecord_t*a=cod1Actors;memset(a,0,sizeof(*a));fault=events=finishes=0;
- *cod1GenericActors=(C1GARecord){1,66,victim};a->owner=victim.entity;
+ *cod1GenericActors=(C1GARecord){1,66,victim};a->owner=victim.entity;a->serial=10;
  a->nativeData.entity.health=g_entities[4].health=1;a->allowDeathCC=1;
  a->nativeData.entity.takedamage=a->nativeData.entity.cell01bc=a->nativeData.entity.cell01c0=1;
  a->spatial.linked=a->alive=a->nativeDataInitialized=a->dataInitialized=1;
@@ -351,6 +353,18 @@ int main(void){
  area.serial--;area.entity.generation++;assert(!G_Cod1ActorScriptBlastDamage(&area,h.trace.endpos,dir,236));
  area.entity.generation--;assert(!G_Cod1ActorBlastDamage(NULL,&area,h.trace.endpos,dir,236));
  fault=5;assert(!G_Cod1ActorScriptBlastDamage(&area,h.trace.endpos,dir,236)&&!events&&!finishes);
+ reset();cod1ActorBlastTarget_t disabled;
+ assert(G_Cod1ActorBlastTarget(4,&disabled)==1&&disabled.damageable);
+ a->nativeData.entity.takedamage=0;
+ assert(G_Cod1ActorBlastTarget(4,&disabled)==1&&!disabled.damageable);
+ for(int amount=-5;amount<=0;amount++){
+  float zero[3]={0};C1ScriptDamage probe;
+  reset();a->nativeData.entity.health=g_entities[4].health=80;
+  assert(SDAreaPlan(amount,zero,1,80,1,&a->critical,&probe)&&probe.hasDirection&&
+      probe.take==1&&!memcmp(probe.direction,zero,sizeof(zero)));
+  assert(G_Cod1ActorScriptBlastDamage(&area,h.trace.endpos,zero,amount));
+  assert(g_entities[4].health==79&&events==1&&blastLog[0]==1);
+ }
  puts("PASS 360 WORLD radius hits, protected states, stale ACTOR/VM, healing and callback refusals");
  puts("PASS same-tick player impacts, single SET 6, selected death, health floor, blast without a bone and stale receivers");
  return 0;

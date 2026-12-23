@@ -31,7 +31,7 @@ enum {MAX_GENTITIES=32,ENTITYNUM_WORLD=30,ENTITYNUM_NONE=31,GT_SINGLE_PLAYER=2,
 typedef float vec3_t[3];
 typedef int qboolean;
 typedef struct {uint64_t epoch;unsigned slot,generation;}GscEntityRef;
-typedef struct {GscEntityRef entity;uint64_t serial;}cod1ActorBlastTarget_t;
+typedef struct {GscEntityRef entity;uint64_t serial;int damageable;}cod1ActorBlastTarget_t;
 typedef struct {
  int allsolid,startsolid;float fraction,endpos[3];
  struct {float normal[3],dist;unsigned extra;}plane;
@@ -61,7 +61,7 @@ static int G_Cod1EntityCapture(const gentity_t*e,GscEntityRef*q){
 static int G_Cod1EntitySameAllocation(const GscEntityRef*q){return q->epoch==9&&q->generation==1;}
 static int G_Cod1ActorBlastTarget(int slot,cod1ActorBlastTarget_t*out){
  if(slot<4||slot>5)return 0;
- G_Cod1EntityCapture(g_entities+slot,&out->entity);out->serial=serial[slot];return 1;
+ G_Cod1EntityCapture(g_entities+slot,&out->entity);out->serial=serial[slot];out->damageable=fault!=16;return 1;
 }
 static int G_Cod1ActorBlastEye(const cod1ActorBlastTarget_t*t,float*eye,int(*current)(void*),void*ctx){
  assert(t->entity.slot==4||t->entity.slot==5);
@@ -141,6 +141,7 @@ int main(void){
  reset();G_Cod1RadiusDamage(origin,g_entities,250,10,512,g_entities+4,8);assert(!hits&&!probes);
  reset();count=2;fire();assert(hits==2&&probes==2&&!errors&&!legacy);
  reset();count=2;slots[1]=4;fire();assert(!hits&&errors==1);
+ reset();fault=16;g_entities[4].takedamage=1;fire();assert(!hits&&!probes&&!errors&&!legacy);
  reset();fault=15;fire();assert(!hits&&probes==5&&!errors&&!legacy);
  for(int i=1;i<=14;i++){
   reset();fault=i;if(i==6)count=2;fire();

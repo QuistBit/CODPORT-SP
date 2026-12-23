@@ -1,10 +1,11 @@
-/* R113 nonactor / R200 connected-player script blast. Generic RTCW explosions, rockets and
+/* R113 nonactor, R200 connected player and typed native Actor blast. Generic RTCW explosions, rockets and
  * grenades keep their existing helpers. The selected domain uses native point
  * traces with an opaque original mask, never a MASK_SOLID approximation.
  * All targets/LOS are preflighted before damage; committed damage is retained
  * if a subsequent allocation, geometry or session boundary changes. */
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
 #include "g_cod1_entity_host.h"
+#include "gsc_host/g_cod1_actor_bullet.h"
 #include <math.h>
 #include <limits.h>
 #define COD1_SCRIPT_RADIUS_LOS_MASK UINT32_C(0x0280e091)
@@ -12,6 +13,7 @@
 
 typedef struct {
     GscEntityRef entity;
+    uint64_t actorSerial;
     vec3_t origin,absmin,absmax,dir;
     int bmodel,linked,takedamage,svFlags,eType,eligible,visible,damage;
     gclient_t *client;
@@ -40,6 +42,12 @@ static void Cod1ScriptBlastError(char *error,size_t capacity,const char *message
         memcpy(error,message,n);error[n]=0;
     }
 }
+static int Cod1ScriptBlastActorCurrent(const cod1ScriptBlastTarget_t *target,const gentity_t *entity) {
+    cod1ActorBlastTarget_t actual;
+    return target->actorSerial && !entity->client && !entity->r.bmodel && entity->health==target->health &&
+        G_Cod1ActorBlastTarget((int)target->entity.slot,&actual)==1 && actual.damageable &&
+        actual.serial==target->actorSerial && !memcmp(&actual.entity,&target->entity,sizeof(actual.entity));
+}
 static int Cod1ScriptBlastTargetCurrent(const cod1ScriptBlastTarget_t *target) {
     const gentity_t *entity;
     if (!G_Cod1EntitySameAllocation(&target->entity)) return 0;
@@ -54,6 +62,7 @@ static int Cod1ScriptBlastTargetCurrent(const cod1ScriptBlastTarget_t *target) {
             Cod1ScriptBlastPlayer(entity) && entity->client==target->client &&
             entity->health==target->health && target->playerState &&
             !memcmp(&entity->client->ps,target->playerState,sizeof(*target->playerState)) :
+            target->eligible==3 ? Cod1ScriptBlastActorCurrent(target,entity) :
             G_Cod1ScriptBlastNonActor(entity)));
 }
 static int Cod1ScriptBlastCurrent(int (*current)(void *),void *user,uint64_t epoch,
@@ -176,11 +185,21 @@ int G_Cod1ScriptRadiusDamage(const float inputOrigin[3],float radius,
     for (i=0;i<count;++i) {
         gentity_t *entity;
         cod1ScriptBlastTarget_t *target;
+        cod1ActorBlastTarget_t actor={0};
+        int native;
         if (slots[i]<0 || slots[i]>=ENTITYNUM_WORLD || seen[slots[i]]) goto invalid;
         seen[slots[i]]=1;entity=&g_entities[slots[i]];
-        if (!entity->inuse || !entity->takedamage) continue;
+        if (!entity->inuse) continue;
+        /* The server body is only a spatial handle for native Actors.
+         * GAME 19040 reads takedamage from the Actor's own entity. */
+        native=slots[i]>=MAX_CLIENTS?G_Cod1ActorBlastTarget(slots[i],&actor):0;
+        if (native<0) goto stale;
+        if (native?!actor.damageable:!entity->takedamage) continue;
         target=&targets[used];
-        if (!G_Cod1EntityCapture(entity,&target->entity) || !entity->r.linked) goto stale;
+        if (!entity->r.linked) goto stale;
+        if (native) {
+            target->entity=actor.entity;target->actorSerial=actor.serial;
+        } else if (!G_Cod1EntityCapture(entity,&target->entity)) goto stale;
         target->bmodel=entity->r.bmodel;target->linked=entity->r.linked;
         target->takedamage=entity->takedamage;target->svFlags=entity->r.svFlags;
         target->eType=entity->s.eType;
@@ -198,22 +217,22 @@ int G_Cod1ScriptRadiusDamage(const float inputOrigin[3],float radius,
         if (!isfinite(distance)) goto invalid;
         ++used;
         if (distance>=radius) continue;
-        if(Cod1ScriptBlastPlayer(entity)) {
+        if(native) {
+            target->health=entity->health;target->eligible=3;
+        } else if(Cod1ScriptBlastPlayer(entity)) {
             /* GAME 19127 checks the client and the latched switch after the
              * distance test, before falloff and the first visibility probe. */
             if(ignorePlayer)continue;
-            vec3_t zero={0,0,0};const playerState_t *ps=&entity->client->ps;
+            const playerState_t *ps=&entity->client->ps;
             for(axis=0;axis<3;++axis)if(!isfinite(ps->origin[axis]) || !isfinite(ps->viewangles[axis]) ||
                 !isfinite(entity->s.pos.trBase[axis]))goto invalid;
             if(!isfinite(ps->mins[2]) || !isfinite(ps->cod1EyeHeight) || !isfinite(ps->leanf) ||
                 ps->leanf < -1.0f || ps->leanf>1.0f)goto invalid;
             playerSnapshot=*ps;target->playerState=&playerSnapshot;
             target->client=entity->client;target->health=entity->health;target->eligible=2;
-            CalcMuzzlePointForActivate(entity,zero,zero,zero,target->eye);
-            for(axis=0;axis<3;++axis)if(!isfinite(target->eye[axis]))goto invalid;
         } else {
             if (!G_Cod1ScriptBlastNonActor(entity)) {
-                Cod1ScriptBlastError(error,capacity,"script blast actor/model LOS unavailable before damage");return 0;
+                Cod1ScriptBlastError(error,capacity,"script blast unsupported model or receiver before damage");return 0;
             }
             target->eligible=1;
         }
@@ -222,6 +241,22 @@ int G_Cod1ScriptRadiusDamage(const float inputOrigin[3],float radius,
         for (axis=0;axis<3;++axis) if (!isfinite(target->dir[axis])) goto invalid;
     }
     if (!Cod1ScriptBlastCurrent(current,user,epoch,targets,used,0)) goto stale;
+    /* Capture all recipients before the first eye/tag query. The provider
+     * can enter the engine. A later slot must not be captured anew there. */
+    for (i=0;i<used;++i) if (targets[i].eligible>=2) {
+        cod1ScriptBlastTarget_t *target=targets+i;
+        if (target->eligible==3) {
+            cod1ActorBlastTarget_t actor={target->entity,target->actorSerial,1};
+            if (!G_Cod1ActorBlastEye(&actor,target->eye,current,user)) {
+                Cod1ScriptBlastError(error,capacity,"script blast lost the Actor head or allocation before damage");return 0;
+            }
+        } else {
+            vec3_t zero={0,0,0};
+            CalcMuzzlePointForActivate(&g_entities[target->entity.slot],zero,zero,zero,target->eye);
+        }
+        if (!Cod1ScriptBlastCurrent(current,user,epoch,targets,used,0)) goto stale;
+        for (axis=0;axis<3;++axis) if (!isfinite(target->eye[axis])) goto invalid;
+    }
     for (i=0;i<used;++i) if (targets[i].eligible &&
         !Cod1ScriptBlastVisible(origin,&targets[i],current,user,epoch,targets,used,0)) {
         Cod1ScriptBlastError(error,capacity,"script blast point LOS unavailable or scene changed before damage");return 0;
@@ -239,8 +274,15 @@ int G_Cod1ScriptRadiusDamage(const float inputOrigin[3],float radius,
         }
         if (!targets[i].visible) continue;
         VectorCopy(targets[i].dir,direction);VectorCopy(origin,point);
-        G_Damage(&g_entities[targets[i].entity.slot],NULL,&g_entities[ENTITYNUM_WORLD],
-            direction,point,targets[i].damage,DAMAGE_RADIUS|DAMAGE_NO_KNOCKBACK,MOD_EXPLOSIVE);
+        if (targets[i].eligible==3) {
+            cod1ActorBlastTarget_t actor={targets[i].entity,targets[i].actorSerial,1};
+            if (!G_Cod1ActorScriptBlastDamage(&actor,point,direction,targets[i].damage)) {
+                Cod1ScriptBlastError(error,capacity,"script blast Actor impact refused after visibility check");return 0;
+            }
+        } else {
+            G_Damage(&g_entities[targets[i].entity.slot],NULL,&g_entities[ENTITYNUM_WORLD],
+                direction,point,targets[i].damage,DAMAGE_RADIUS|DAMAGE_NO_KNOCKBACK,MOD_EXPLOSIVE);
+        }
         /* The consumed target may legitimately die/free. Validate the session
          * and every unconsumed lease instead of recapturing its replacement. */
         if (!Cod1ScriptBlastCurrent(current,user,epoch,targets,used,i+1)) goto stale;

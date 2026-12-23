@@ -74,6 +74,22 @@ static int SDBulletPlan(int32_t amount,const float vector[3],unsigned flags,unsi
     *resolved=location;
     return 1;
 }
+/* 191EB passes the converted signed amount and a non-null vector even
+ * at zero distance. E2E1 writes three zeroes on zero length. 18AAE applies
+ * the minimum after the location scale, before the death protection check. */
+static int SDAreaPlan(int32_t amount,const float vector[3],float coefficient,
+                      int32_t health,int allowDeath,const cod1ActorCriticalState_t*q,C1ScriptDamage*out){
+    C1ScriptDamage p={0};
+    int i,valid;
+    if(!vector||!out||!SDQueueValid(q)||(health<=0&&q->stack[q->top]!=6)||
+       !isfinite(coefficient)||coefficient<0)return 0;
+    p.amount=amount;p.hasDirection=1;
+    for(i=0;i<3;i++)p.request[i]=p.direction[i]=vector[i];
+    valid=SDNormalize(p.direction);
+    if(valid<0)return 0;
+    if(!valid)for(i=0;i<3;i++)p.direction[i]=0;
+    return SDTake(SD_ACTOR,health,allowDeath,coefficient,q,p,out);
+}
 /* Prequalified, damageable receivers without protection. Client origin is
  * the player state origin. Pass the original source point, never a direction. */
 static int SDPlan(int kind,float amount,const float origin[3],const float point[3],

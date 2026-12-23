@@ -140,7 +140,7 @@ static int ActorPhysicalImpact(const GscEntityRef*player,const cod1WorldShot_t*w
     uint64_t runtime;
     int now=level.time,stage=1,killed,hp;
     unsigned location,group=hit?hit->hitGroup:0; /* "none" for area damage */
-    if(!direction||!point||damage<=0||(!hit&&!serial))return 0;
+    if(!direction||!point||(hit?damage<=0:!serial))return 0;
     if(scriptBlast){
         if(player||world||hit||!serial)return 0;
     }else if(world){
@@ -167,7 +167,10 @@ static int ActorPhysicalImpact(const GscEntityRef*player,const cod1WorldShot_t*w
     }else if(a->nativeData.entity.health!=ent->health)goto fail;
     state=ActorStateQueueKernel(a);hp=ent->health;
     stage=4;
-    if(!SDBulletPlan(damage,direction,a->nativeData.entity.cell0010,group,
+    if(!hit){
+        location=0;
+        if(!SDAreaPlan(damage,direction,cod1DamageTable.values[0],hp,a->allowDeathCC,&state,&plan))goto fail;
+    }else if(!SDBulletPlan(damage,direction,a->nativeData.entity.cell0010,group,
         cod1DamageTable.values,C1_DAMAGE_LOCATION_COUNT,hp,a->allowDeathCC,&state,&plan,&location))goto fail;
     stage=5;
     if(plan.take&&ActorDamageProjection(a,runtime,plan.after<=0,attacker,1,&projected)==SD_INVALID)goto fail;
@@ -215,10 +218,12 @@ int G_Cod1ActorShotDamage(const GscEntityRef*player,const cod1LocationTraceResul
 
 int G_Cod1ActorBlastTarget(int slot,cod1ActorBlastTarget_t*out){
     cod1ActorBlastTarget_t target={0};
+    const cod1ActorRecord_t *actor;
     if(!out||slot<0||slot>=level.num_entities||slot>=ENTITYNUM_WORLD)return -1;
     if(!cod1ActorByEntity[slot])return 0;
     if(!G_Cod1ActorShotActive()||!G_Cod1EntityCapture(g_entities+slot,&target.entity)||
-       !(target.serial=G_Cod1ActorDamageIdentity(target.entity)))return -1;
+       !(actor=ActorDamageRecord(target.entity,0))||!(target.serial=actor->serial))return -1;
+    target.damageable=actor->nativeData.entity.takedamage!=0;
     *out=target;
     return 1;
 }
