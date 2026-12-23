@@ -14,10 +14,10 @@ FIXTURE = r"""
 enum { C1GA_COUNT=12, GSC_ACTOR_ANIMATION_CLEAR=1, GSC_ACTOR_ANIMATION_SET=2,
        GSC_ACTOR_ANIMATION_FLAGGED_RESTART=6, GSC_ACTOR_ANIMATION_KNOB_ALL=7,
        GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART=11, GSC_ACTOR_ANIMATION_FLAGGED_ALL=12,
-       GSC_ACTOR_ANIMATION_KNOB=14, GSC_ACTOR_ANIMATION_FLAGGED_KNOB=16,
+       GSC_ACTOR_ANIMATION_KNOB=14, GSC_ACTOR_INTERRUPT_POINT=15, GSC_ACTOR_ANIMATION_FLAGGED_KNOB=16,
        GSC_ACTOR_ANIMATION_KNOB_ALL_RESTART=17, GSC_ACTOR_ANIMATION_KNOB_RESTART=19 };
 typedef struct { unsigned ordinal; } Bound;
-typedef struct { unsigned method; Bound animation[2]; char notify[80]; } GscActorAnimationRequest;
+typedef struct { unsigned method; Bound animation[6]; unsigned scalar_bits[3]; char notify[80]; } GscActorAnimationRequest;
 typedef struct { char name[64]; } C1ActorXAnimCommand;
 #include "g_cod1_actor_read_phase.h"
 typedef struct { unsigned actorIndex;struct {unsigned epoch;} entity; } Lease;
@@ -125,6 +125,18 @@ int main(void){
    }
   }
   puts("PASS 76 method, root and notification combinations in a trigger wave");
+  memset(&q,0,sizeof(q));q.method=GSC_ACTOR_INTERRUPT_POINT;
+  assert(!ActorMapTriggerPathEdit(&m,cod1GenericActors));
+  assert(ActorMapPathDispatch(&m)==prior.phase.generation);
+  BAD(q.notify[0],'x');BAD(m.lookNodes,1);BAD(valid,0);BAD(wave,0);
+  BAD(prior.phase.previousTime,400);BAD(prior.phase.gameFrame,8);
+  BAD(prior.header.lease.entity.epoch,8);BAD(f->open,1);BAD(f->count,1);BAD(f->nextNote,1);
+  BAD(cod1Actors[0].mapPath.frame,f->frame-1);
+  for(unsigned i=0;i<6;i++)BAD(q.animation[i].ordinal,n);
+  for(unsigned i=0;i<3;i++)BAD(q.scalar_bits[i],1);
+  --prior.phase.generation;assert(!ActorMapPathDispatch(&m));++prior.phase.generation;
+  assert(ActorMapPathDispatch(&m)==prior.phase.generation&&f->tick==450&&cod1GenericActors[0].tick==450);
+  puts("PASS no-argument interrupt on the closed combat pose and current trigger generation");
   memset(&q,0,sizeof(q));cod1Actors[0].mapPath.frame=0;
   puts("PASS named body transitions in the trigger wave and stale frame rejection");
   q.method=GSC_ACTOR_ANIMATION_FLAGGED_RESTART;q.animation[0].ordinal=n;

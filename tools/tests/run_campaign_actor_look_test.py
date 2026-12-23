@@ -17,7 +17,7 @@ CHECK = r"""
  * independently variable response from the STEP bucket owner. */
 typedef struct {unsigned actorIndex;} Lease;
 typedef struct {uint64_t frame;struct {uint64_t generation;}phase;} C1ActorPoseRead;
-enum {GSC_ACTOR_ANIMATION_SET=2};
+enum {GSC_ACTOR_ANIMATION_SET=2,GSC_ACTOR_INTERRUPT_POINT=15};
 typedef struct {unsigned method;char notify[8];} Command;
 typedef struct {Lease lease;int now;C1ActorPoseRead*triggerPose;Command*q;int lookNodes;} C1ActorMapCommand;
 static int wave,cod1GenericActors[1];

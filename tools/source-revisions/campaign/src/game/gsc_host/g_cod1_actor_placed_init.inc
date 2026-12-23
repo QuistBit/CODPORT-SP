@@ -250,6 +250,19 @@ static int ActorMapTriggerFaceEdit(const C1ActorMapCommand*m,const C1GARecord*r)
  return !r->notify->pending[n]&&!r->notify->pendingTick[n]&&
     (ActorFaceCommandCanStage(r,q)||ActorMapClipRead(n,m->lease.entity.epoch,&clip));
 }
+/* interruptPoint takes no animation, scalar or notification. A
+ * resumed volley can reach it before the outgoing Actor clock steps.
+ * The interrupt still owns its own Session command and cover search. */
+static int ActorMapTriggerInterrupt(const C1ActorMapCommand*m){
+ const GscActorAnimationRequest*q=m->q;
+ const unsigned i=m->lease.actorIndex;
+ size_t n;
+ if(!q||m->lookNodes||q->method!=GSC_ACTOR_INTERRUPT_POINT||q->notify[0]||
+    !cod1Actors[i].mapPath.frame||cod1Actors[i].mapPath.frame!=cod1FaceFrames[i].frame)return 0;
+ for(n=0;n<sizeof(q->animation)/sizeof(q->animation[0]);++n)
+  if(q->animation[n].ordinal)return 0;
+ return !q->scalar_bits[0]&&!q->scalar_bits[1]&&!q->scalar_bits[2];
+}
 /* A sound waiter may run in the same pre-Actor VM wave as a brush
  * activation. Keep the notification on the real facial tree and let
  * the upcoming Actor clock, not the command, advance it. */
@@ -259,7 +272,7 @@ static int ActorMapTriggerPoseCurrent(const C1ActorMapCommand*m,const C1GARecord
  const GscActorAnimationRequest*q=m->q;
  return p&&q&&!m->lookNodes&&
     ((q->method==GSC_ACTOR_ANIMATION_SET&&!q->notify[0])||
-     ActorMapTriggerPathEdit(m,r)||ActorMapTriggerFaceEdit(m,r))&&
+     ActorMapTriggerPathEdit(m,r)||ActorMapTriggerFaceEdit(m,r)||ActorMapTriggerInterrupt(m))&&
     p->scripted&&p->frame&&f->done==1&&!f->open&&!f->count&&!f->nextNote&&
     p->phase.previousTime==r->tick&&p->phase.gameFrame==level.framenum&&
     !memcmp(&p->header.lease,&m->lease,sizeof(m->lease))&&

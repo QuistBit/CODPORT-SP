@@ -660,7 +660,8 @@ static uint64_t ActorMapPathDispatch(const C1ActorMapCommand*m){
  const C1ActorPoseRead*p=m->triggerPose;
  if(!ActorMapBlendClock(m))return 0;
  if(!p)return f->frame;
- if(m->lookNodes||!m->q||((m->q->method!=GSC_ACTOR_ANIMATION_SET||m->q->notify[0])&&
+ if(m->lookNodes||!m->q||(m->q->method!=GSC_ACTOR_INTERRUPT_POINT&&
+    (m->q->method!=GSC_ACTOR_ANIMATION_SET||m->q->notify[0])&&
     !ActorMapTriggerPathEdit(m,cod1GenericActors+m->lease.actorIndex))||
     !f->frame||p->frame!=f->frame||f->frame==UINT64_MAX||p->phase.generation!=f->frame+1)return 0;
  return p->phase.generation;
@@ -703,8 +704,8 @@ static int ActorInterruptRestore(unsigned char*path,const unsigned char*saved){
  memcpy(path+0x380,saved+0x380,C1PF_BYTES-0x380);
  return 1;
 }
-/* Only a failed cover attempt may finish here. A successful claim
- * needs the physical node transfer and the queued state-1 entry. */
+/* Only a failed cover attempt may restore the incoming path. A
+ * successful claim needs the physical transfer and queued state 1. */
 static int ActorMapCombatInterrupt(C1ActorMapCommand*m){
  const cod1ActorLease_t*l=&m->lease;
  cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
@@ -717,6 +718,12 @@ static int ActorMapCombatInterrupt(C1ActorMapCommand*m){
  uint64_t graph=a->pathGraphReceipt;
  unsigned hit=a->defaults.lifeWords[(0x35c-0x26c)/4];
  int ok=0,stage=1,count=C1PFShort(p,0x380),action=-1;
+ C1ActorPoseRead prior;
+ if(m->triggerPose||cod1MapReview||cod1GenericOperation.busy)return 0;
+ if(cod1GenericActors[l->actorIndex].tick!=m->now){
+  if(!ActorMapTriggerInterrupt(m)||!ActorPoseReadBeginMode(&l->entity,m->now,&prior,!a->alive))goto done;
+  m->triggerPose=&prior;
+ }
  if(!m->q||!m->current||m->q->method!=GSC_ACTOR_INTERRUPT_POINT||
     !t->enemyKnown||!ActorMapInterruptRow(a)||a->pathPlanning||
     !ActorMapReviewOwner(m,&review,0)||!ActorMapPathCommandCurrent(m,0))goto done;
@@ -764,6 +771,7 @@ done:
  if(!ok||g_debugMove.integer>1)
   G_Printf("[combat interrupt] owner=%u tick=%d stage=%d action=%d path=%d/%d remaining=%u ok=%d\n",
    l->entity.slot,m->now,stage,action,count,C1PFShort(p,0x380),a->nativeThreatCount7c8,ok);
+ m->triggerPose=NULL;
  free(operation);return ok;
 }
 /* Gaze and dialog threads can run independently from movement MAIN.
