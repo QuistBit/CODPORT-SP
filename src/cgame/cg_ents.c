@@ -37,6 +37,7 @@ If you have questions concerning this license or the applicable additional terms
 #include "cg_local.h"
 #include "../game/bg_cod1_inventory.h"
 #include "../game/bg_cod1_script_entity.h"
+#include "../game/bg_cod1_vehicle_ordnance.h"
 #include "cg_cod1_entity_visibility.h"
 #include <float.h>
 
@@ -1285,6 +1286,10 @@ static void CG_Missile( centity_t *cent ) {
     qboolean cod1Grenade,cod1Projectile;
 
 	s1 = &cent->currentState;
+    /* These registered SP shells explicitly have neither model nor trail.
+     * Their terminal still arrives on the normal rocket event channel. */
+    if(cgs.cod1MapEntities&&s1->eType==ET_MISSILE&&s1->weapon==WP_NONE&&
+       C1VO14_Item(s1->time2,0))return;
 	if ( s1->weapon > WP_NUM_WEAPONS ) {
 		s1->weapon = 0;
 	}

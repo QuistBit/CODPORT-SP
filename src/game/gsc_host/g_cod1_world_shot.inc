@@ -1,4 +1,5 @@
 #include "../bg_cod1_vehicle_launch14.h"
+#include "../bg_cod1_vehicle_flash.h"
 /* 32090 and 40750 share the 48BD0 ray. World takes an explicit
  * start and destination. Vehicles fire along each resolved flash
  * and emit a single weapon event in the caller after the volley. */
@@ -73,6 +74,45 @@ static int WorldRayEvent(const cod1WorldShot_t *shot,const C1WorldRay *r,const t
 fail:
     TurretShotDrop(&ref);return 0;
 }
+/* One event follows the complete volley, even for the paired barrels.
+ * The shot record is still borrowed. Do not spend another CRT draw. */
+int G_Cod1VehicleFireEvent(const cod1WorldShot_t *input,int item,int event,
+                           const C1VFire14Muzzle *m,int count){
+    const GscShotRequest *q;
+    C1WorldRay r={0};
+    cod1WorldShot_t shot;
+    C1VFire14Muzzle flash[2]={0},reply[2];
+    GscEntityRef ref={0};
+    gentity_t *e;
+    if(!m||!event||!C1VO14_Word(item,event)||count!=(event==0x9f?1:2)||item>CW_MAX_DEFS)return 0;
+    memcpy(flash,m,count*sizeof(*m));
+    if(!C1VO14_FlashValid(flash)||(count==2&&!C1VO14_FlashValid(flash+1))||
+       !C1WSPost(input,SH_CHECK,NULL,0))return 0;
+    q=input->request;
+    if(!q->program||q->valid_vectors||q->weapon[0]||!q->epoch||q->now_ms!=level.time||
+       q->vehicle.epoch!=q->epoch||!q->vehicle.slot||q->vehicle.slot>=ENTITYNUM_WORLD||
+       !q->vehicle.generation)return 0;
+    r.vehicle=1;r.caller=*input;r.epoch=q->epoch;r.revision=CW_RegistryRevision();
+    r.seed=cod1TurretShotRandom.crt;r.index=item-1;r.weapon=CW_Get(r.index);
+    shot=*input;shot.current=WorldRayCurrent;shot.user=&r;shot.draw=NULL;
+    if(!WorldRayCurrent(&r)||cod1ActorWeaponFields.current(r.revision)!=1||
+       !C1WSPost(&shot,SH_CHECK,NULL,0)||
+       (strcmp(CW_String(r.weapon,"weaponType"),"bullet")&&
+        strcmp(CW_String(r.weapon,"weaponType"),"projectile")))return 0;
+    e=TurretShotAllocate(flash[0].origin,&ref);
+    if(!e||!C1WSPost(&shot,SH_CHECK,NULL,0)||ref.slot>=ENTITYNUM_WORLD||
+       !G_Cod1EntitySameAllocation(&ref)||e!=g_entities+ref.slot||
+       !C1VO14_WriteFlash(&e->s,q->vehicle.slot,item,event,flash,count))goto fail;
+    e->r.svFlags&=~SVF_NOCLIENT;
+    trap_LinkEntity(e);
+    if(C1WSPost(&shot,SH_CHECK,NULL,0)&&G_Cod1EntitySameAllocation(&ref)&&
+       e->s.number==(int)ref.slot&&e->s.otherEntityNum==(int)q->vehicle.slot&&
+       e->s.time2==C1VO14_Word(item,event)&&C1VO14_ReadFlash(&e->s,reply)==count&&
+       !memcmp(reply,flash,count*sizeof(*m))&&!memcmp(m,flash,count*sizeof(*m)))return 1;
+fail:
+    TurretShotDrop(&ref);return 0;
+}
+
 static int WorldRayVehicle(const cod1WorldShot_t *shot,const GscEntityRef *ref,int damage){
     cod1VehicleBullet_t hull,after;
     if(!G_Cod1VehicleBulletRead(ref,damage,&hull)||!C1WSPost(shot,SH_CHECK,NULL,0)||

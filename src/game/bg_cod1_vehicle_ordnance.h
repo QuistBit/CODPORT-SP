@@ -12,6 +12,7 @@ static int C1VO14_Item(int word,int event){
  int i=word&255;
  return word&&word==C1VO14_Word(i,event)?i:0;
 }
+typedef struct C1VFire14Muzzle {float axis[3][3],origin[3];} C1VFire14Muzzle;
 typedef struct C1VFire14Rocket {
  float origin[3],velocity[3],angles[3];
  int baseTime,due;

@@ -65,21 +65,29 @@ static int C1VFire14_Correct(const C1V14Record*r,int occupied,int count,C1VFire1
  }
  return 1;
 }
-static int C1VFire14_Muzzle(const C1V14Record*r,const float local[4][3],int occupied,
-                           int count,C1VFire14Muzzle*out){
+static int C1VFire14_Resolve(const C1V14Record*r,const float local[4][3],int occupied,
+                            int count,C1VFire14Muzzle*out,C1VFire14Muzzle*flash){
  unsigned char env[108];uint32_t mx,nearest=0x1f80;unsigned short cw=0x027f;int ok;
- C1VFire14Muzzle m;
+ C1VFire14Muzzle m,tag;
  if(!r||!local||!out||C1V14_Overlap(r,sizeof(*r),out,sizeof(*out))||
-    C1V14_Overlap(local,48,out,sizeof(*out)))return 0;
+    C1V14_Overlap(local,48,out,sizeof(*out))||
+    (flash&&(C1V14_Overlap(flash,sizeof(*flash),out,sizeof(*out))||
+             C1V14_Overlap(flash,sizeof(*flash),r,sizeof(*r))||
+             C1V14_Overlap(flash,sizeof(*flash),local,48))))return 0;
  __asm fnsave env
  __asm stmxcsr mx
  __asm fldcw cw
  __asm ldmxcsr nearest
- ok=C1VFire14_World(r,local,&m)&&C1VFire14_Correct(r,occupied,count,&m);
+ ok=C1VFire14_World(r,local,&tag);
+ if(ok){m=tag;ok=C1VFire14_Correct(r,occupied,count,&m);}
  __asm ldmxcsr mx
  __asm frstor env
- if(ok)*out=m;
+ if(ok){*out=m;if(flash)*flash=tag;}
  return ok;
+}
+static int C1VFire14_Muzzle(const C1V14Record*r,const float local[4][3],int occupied,
+                           int count,C1VFire14Muzzle*out){
+ return C1VFire14_Resolve(r,local,occupied,count,out,NULL);
 }
 /* 40C9F projects the negated barrel direction, not a world point.
  * Neither a second flash nor a driver correction changes that axis. */

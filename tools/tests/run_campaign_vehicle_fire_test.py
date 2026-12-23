@@ -21,6 +21,7 @@ DRIVER = r"""
 #include "cod1_actor_world14.h"
 #include "cod1_vehicle_bone14.h"
 
+@FLASH_VALID@
 static unsigned paths,bullets,rockets,cycles;
 
 typedef struct {uint64_t epoch;unsigned slot,generation;} GscEntityRef;
@@ -144,6 +145,9 @@ static void check(void){
  assert(!memcmp(a.origin,m.origin,12));
  r.aimCorrection=1;r.barrelLength=3;
  assert(C1VFire14_Muzzle(&r,local,1,1,&m)&&m.origin[1]==2);
+ C1VFire14Muzzle flash;
+ assert(C1VFire14_Resolve(&r,local,1,1,&m,&flash)&&m.origin[1]==2&&flash.origin[1]==5);
+ assert(!C1VFire14_Resolve(&r,local,1,1,&m,&m));
  r.aimCorrection=0;r.values190[0]=100025;r.values190[1]=30;r.values190[2]=40;
  assert(C1VFire14_Muzzle(&r,local,1,1,&m));
  assert(fabs(atan2(m.axis[0][1],m.axis[0][0])*57.29577951308232-80)<.00001);
@@ -160,7 +164,7 @@ static void check(void){
   r.angles[0]=(float)h*18;r.angles[1]=(float)k;r.angles[2]=(float)i;
   C1VF14_Basis(p,f,l,u);
   memcpy(local[0],f,12);memcpy(local[1],l,12);memcpy(local[2],u,12);
-  assert(C1VFire14_Muzzle(&r,local,0,1,&m));
+  assert(C1VFire14_Muzzle(&r,local,0,1,&m)&&C1VO14_FlashValid(&m));
   assert(C1VFire14_Recoil(&d,&r,local,&j));
   if(fabs(k)<89){
    assert(fabs(j.pitch+3*cos(i*.017453292519943295))<1.e-5);
@@ -206,7 +210,7 @@ static void load(const char*vehicle,const char*gun,const char*parts){
    C1VFire14Muzzle flash;
    int t=r.tags[plan.first+m];
    for(int k=0;k<4;k++)memcpy(matrix[k],pose.matrix[t]+4*k,12);
-   assert(C1VFire14_Muzzle(&r,matrix,0,plan.count,&flash));
+   assert(C1VFire14_Muzzle(&r,matrix,0,plan.count,&flash)&&C1VO14_FlashValid(&flash));
    if(!strcmp(CW_String(&w,"weaponType"),"bullet")){
     float end[3];
     assert(C1TB_EndPoint(flash.axis[0],flash.axis[1],flash.axis[2],flash.origin,0,&seed,end));
@@ -252,7 +256,9 @@ def main():
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)
-        (path / "test.c").write_text(DRIVER, encoding="utf-8")
+        header = (ROOT / "src/game/bg_cod1_vehicle_flash.h").read_text(encoding="utf-8")
+        valid = header[header.index("static int C1VO14_FlashValid("):header.index("static int C1VO14_WriteFlash(")]
+        (path / "test.c").write_text(DRIVER.replace("@FLASH_VALID@", valid), encoding="utf-8")
         subprocess.run(["cl", "/nologo", "/W3", "/std:c11", "/MT", "/fp:precise", *flags,
                         "/D_CRT_SECURE_NO_WARNINGS", "/I", GAME, "/I", ROOT / "src/game",
                         "/I", ROOT / "src/qcommon", "test.c", "/link", "/incremental:no",

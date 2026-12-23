@@ -20,6 +20,8 @@ static int C1WSPost(const cod1WorldShot_t *s,int action,const GscEntityRef *owne
 }
 int G_Cod1WorldShotFire(const cod1WorldShot_t *,char *,size_t);
 struct C1VFire14Rocket;
+struct C1VFire14Muzzle;
+int G_Cod1VehicleFireEvent(const cod1WorldShot_t *,int,int,const struct C1VFire14Muzzle *,int);
 int G_Cod1VehicleProjectile(const cod1WorldShot_t *,int,const struct C1VFire14Rocket *);
 int G_Cod1VehicleDirectImpact(const GscEntityRef *,const GscEntityRef *,const GscEntityRef *,
                               const float *,const float *,int);

@@ -35,6 +35,8 @@ If you have questions concerning this license or the applicable additional terms
 
 #include "cg_local.h"
 #include "../game/bg_cod1_fire_event.h"
+#include "../game/bg_cod1_vehicle_flash.h"
+#include "cg_cod1_script_fx.h"
 #include "cg_cod1_viewmodel.h"
 #include "cg_cod1_grenade_feedback.h"
 
@@ -4467,6 +4469,31 @@ void CG_WeaponFireRecoil( int weapon ) {
 }
 
 
+typedef struct {
+    unsigned revision;
+    int index;
+    const cwDef_t *weapon;
+    char map[sizeof(cgs.mapname)];
+} cgVehicleFireLease_t;
+static int CG_Cod1VehicleFireCurrent(void *user){
+    cgVehicleFireLease_t *lease=user;
+    return cgs.cod1MapEntities&&lease->revision==CW_RegistryRevision()&&
+        lease->weapon==CW_Get(lease->index)&&!strcmp(lease->map,cgs.mapname);
+}
+static void CG_Cod1VehicleFlashes(int index,const cwDef_t *weapon,unsigned revision,
+                                  const C1VFire14Muzzle *m,int count){
+    cgVehicleFireLease_t lease={0};
+    const char *path=CW_String(weapon,"worldFlashEffect");
+    int i,id;
+    if(!*path)return;
+    lease.index=index;lease.weapon=weapon;lease.revision=revision;
+    memcpy(lease.map,cgs.mapname,sizeof(lease.map));
+    id=CG_Cod1EfxScriptRegister(path,CG_Cod1VehicleFireCurrent,&lease);
+    if(id<=0)return;
+    for(i=0;i<count&&CG_Cod1VehicleFireCurrent(&lease);i++)
+        CG_Cod1EfxScriptPlayBasis(id,m[i].origin,m[i].axis,CG_Cod1VehicleFireCurrent,&lease);
+}
+
 /* A script ray has no equipped weapon, owner model or first-person
  * state. The snapshot sends clientNum in 8 bits, but otherEntityNum
  * retains all GENTITYNUM_BITS. eventParm is the CW index plus one. */
@@ -4480,19 +4507,28 @@ static qboolean CG_Cod1WorldFire(const entityState_t *ent) {
     const cwDef_t *def;
     shotAlias_t *slot;
     unsigned revision;
-    int index;
-    if(!cgs.cod1MapEntities || ent->eType!=ET_EVENTS+EV_FIRE_WEAPON ||
-       ent->otherEntityNum!=ENTITYNUM_WORLD)return qfalse;
+    C1VFire14Muzzle muzzle[2];
+    int index,count=0;
+    if(!cgs.cod1MapEntities || ent->eType!=ET_EVENTS+EV_FIRE_WEAPON)return qfalse;
+    if(((unsigned)ent->time2&0xffff0000u)==C1VO14_TAG){
+        count=C1VO14_ReadFlash(ent,muzzle);
+        if(!count)return qtrue;
+    }else if(ent->otherEntityNum!=ENTITYNUM_WORLD)return qfalse;
     /* Even a malformed script event must not fire the held weapon. */
     if(ent->number<=0 || ent->number>=ENTITYNUM_WORLD ||
        ent->eventParm<1 || ent->eventParm>CW_MAX_DEFS)return qtrue;
     index=ent->eventParm-1;
     revision=CW_RegistryRevision();
     def=CW_Get(index);
-    if(!revision || !def || strcmp(CW_String(def,"weaponType"),"bullet"))return qtrue;
+    if(!revision || !def || (strcmp(CW_String(def,"weaponType"),"bullet")&&
+       (!count||strcmp(CW_String(def,"weaponType"),"projectile"))))return qtrue;
     if(strcmp(map,cgs.mapname)) {
         memset(aliases,0,sizeof(aliases));
         memcpy(map,cgs.mapname,sizeof(map));
+    }
+    if(count){
+        CG_Cod1VehicleFlashes(index,def,revision,muzzle,count);
+        if(!cgs.cod1MapEntities||revision!=CW_RegistryRevision()||strcmp(map,cgs.mapname))return qtrue;
     }
     slot=aliases+index;
     if(slot->revision!=revision) {

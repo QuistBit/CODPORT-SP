@@ -60,6 +60,7 @@ CHECK = r"""
 #include "bg_cod1_actor_bullet14.h"
 #include "g_cod1_damage_source.h"
 #include "g_cod1_world_shot.h"
+#include "bg_cod1_vehicle_flash.h"
 #include "gsc_host/g_cod1_script_damage_plan.h"
 #include "gsc_host/g_cod1_vehicle_bullet.h"
 
@@ -109,7 +110,7 @@ static int G_Cod1EntityCapture(const gentity_t*t,GscEntityRef*r){
 static int weaponCurrent(uint64_t n){return n==CW_RegistryRevision()&&fault!=1;}
 static void weapon(const char*name,const char*type,int damage,int rifle){
  char text[512];
- int n=snprintf(text,sizeof(text),"WEAPONFILE\\weaponType\\%s\\damage\\%d\\rifleBullet\\%d\\fireSound\\%s",type,damage,rifle,name);
+ int n=snprintf(text,sizeof(text),"WEAPONFILE\\weaponType\\%s\\damage\\%d\\rifleBullet\\%d\\fireSound\\%s\\worldFlashEffect\\fx/test.efx",type,damage,rifle,name);
  if(!strcmp(name,"cannon")){
   int added=snprintf(text+n,sizeof(text)-n,"\\projExplosionType\\rocket\\projImpactExplode\\1"
      "\\projectileSpeed\\10000\\projectileTrail\\none\\explosionRadius\\200"
@@ -130,6 +131,7 @@ static const char table[]=
  "name,file,loadspec\n"
  "bar,guns/one.wav\n"
  "mp40,guns/two.wav\n"
+ "cannon,guns/large.wav\n"
  "range_only,guns/three.wav,a\n"
  "range_only,guns/four.wav,b\n";
 static int testsOpen(const char*name,fileHandle_t*h,int mode){
@@ -142,6 +144,7 @@ static int testsRegister(const char*name){
  if(mutate)CW_RegistryChanged();
  if(!strcmp(name,"sound/guns/one.wav"))return 81;
  if(!strcmp(name,"sound/guns/two.wav"))return 82;
+ if(!strcmp(name,"sound/guns/large.wav"))return 85;
  if(!strcmp(name,"sound/guns/three.wav"))return 83;
  assert(!strcmp(name,"sound/guns/four.wav"));return 84;
 }
@@ -157,6 +160,19 @@ static void testsPlay(const float*o,int ent,int chan,int handle,float gain,float
 #define trap_Cod1StartAliasSound testsPlay
 #define CG_Cod1AliasUnit() .5f
 @SOUND@
+static int flashes,registered,change;
+static C1VFire14Muzzle expected[2];
+static int CG_Cod1EfxScriptRegister(const char*path,int(*ok)(void*),void*u){
+ assert(ok(u)&&!strcmp(path,"fx/test.efx"));registered++;
+ return 11;
+}
+static int CG_Cod1EfxScriptPlayBasis(int id,const float*origin,const float a[3][3],int(*ok)(void*),void*u){
+ assert(ok(u)&&id==11&&flashes<2&&!memcmp(expected[flashes].origin,origin,12));
+ assert(!memcmp(expected[flashes].axis,a,36));flashes++;
+ if(change)CW_RegistryChanged();
+ return ok(u);
+}
+@FLASH@
 @CLIENT@
 static void snapshotCheck(entityState_t e){
  int n=plays;
@@ -239,6 +255,13 @@ void trap_LinkEntity(gentity_t*t){
  ++links;
  if(t->s.eType==ET_EVENTS+EV_BULLET_HIT_WALL)record(IMPACT);
  else{
+  if(firing){
+   assert(t->s.eType==ET_EVENTS+EV_FIRE_WEAPON&&t->s.weapon==WP_NONE);
+   if(fault==25)t->s.angles[2]=NAN;
+   if(fault==26)t->s.time2=0;
+   if(fault==27)t->s.otherEntityNum++;
+   return;
+  }
   assert(t->s.eType==ET_EVENTS+EV_FIRE_WEAPON&&t->s.clientNum==ENTITYNUM_WORLD);
   assert(t->r.currentOrigin[0]==2&&t->r.currentOrigin[1]==3&&t->r.currentOrigin[2]==4);
   assert(t->s.eventParm==1||t->s.eventParm==2||t->s.eventParm==5);
@@ -362,6 +385,52 @@ static int run(const char*name,int vectors,int zero,char*err){
 static int shotLive(void*user){
  return user==&firing&&level.time==1000&&firing&&!(fault==16&&passes);
 }
+static void vehicleEvents(void){
+ GscShotRequest q={0};
+ cod1WorldShot_t w={&q,note,8,shotLive,&firing,NULL};
+ q.session=17;q.runtime=8;q.now_ms=1000;q.epoch=44;
+ q.program=99;q.vehicle=(GscEntityRef){44,149,7};
+ C1VFire14Muzzle pair[2]={{{{.6f,.8f,0},{-.8f,.6f,0},{0,0,1}},{2,3,4}},
+                         {{{0,0,1},{1,0,0},{0,1,0}},{-2,9,47}}};
+ memcpy(expected,pair,sizeof(pair));
+ for(int k=0;k<3;k++){
+  C1VFire14Muzzle reply[2]={0};
+  int n=plays,j=registered,item=k?1:6,event=k?0xa8+k:0x9f,count=k?2:1;
+  reset(1,0);firing=1;flashes=0;
+  assert(G_Cod1VehicleFireEvent(&w,item,event,pair,count));
+  assert(events==1&&links==1&&!cancelled&&!shotNotes&&cod1TurretShotRandom.crt==13);
+  entityState_t e=g_entities[801].s;
+  e.clientNum=255;
+  assert(C1VO14_ReadFlash(&e,reply)==count&&!memcmp(reply,pair,count*sizeof(*reply)));
+  assert(CG_Cod1WorldFire(&e)&&flashes==count&&registered==j+1&&plays==n+1&&aliasHandle==(k?81:85));
+  for(int bad=0;bad<9;bad++){
+   entityState_t invalid=e;
+   if(bad==0)invalid.weapon=1;
+   if(bad==1)invalid.eventParm++;
+   if(bad==2)invalid.otherEntityNum=ENTITYNUM_WORLD;
+   if(bad==3)invalid.time2=C1VO14_Word(item,0);
+   if(bad==4)invalid.time2|=0x40;
+   if(bad==5)invalid.number=invalid.otherEntityNum;
+   if(bad==6)invalid.origin[1]=INFINITY;
+   if(bad==7)invalid.angles[2]=-1;
+   if(bad==8)invalid.pos.trType=TR_LINEAR;
+   assert(!C1VO14_ReadFlash(&invalid,reply)&&CG_Cod1WorldFire(&invalid)&&plays==n+1&&flashes==count);
+  }
+  if(k==2){
+   flashes=0;change=1;
+   assert(CG_Cod1WorldFire(&e)&&flashes==1&&plays==n+1);
+   change=0;cod1ActorWeaponFields.receipt=CW_RegistryRevision();
+  }
+ }
+ for(int i=0;i<8;i++){
+  const int faults[]={1,6,7,8,25,26,27,0};
+  reset(1,faults[i]);firing=1;
+  if(i==7)pair[1].axis[0][0]=NAN;
+  assert(!G_Cod1VehicleFireEvent(&w,1,0xaa,pair,2));
+  assert(!shotNotes&&cancelled==(i==2||i==4||i==5||i==6));
+ }
+ puts("PASS single and alternate paired flashes, one sound, 27 invalid snapshots, changed registry and 8 refusals");
+}
 static void vehicleRays(void){
  GscShotRequest q={0};
  cod1WorldShot_t w={&q,note,8,shotLive,&firing,NULL};
@@ -450,7 +519,7 @@ void setup_world(GscSession*s){
   if(n==7)assert(cancelled==1);
   if(n==8)assert(!cancelled&&!links);
  }
- reloadCheck();vehicleRays();
+ reloadCheck();vehicleRays();vehicleEvents();
  puts("PASS paired ray requests, two CRT draws on misses, trigger draw, player width, vehicle, 13 segments, 18 refusals");
  reset(0,0);
 }
@@ -476,6 +545,8 @@ def engine():
     a = view.index("static int CG_Cod1AliasSetPick(")
     impl = view[a:view.index("typedef struct {qhandle_t model;", a)]
     code = code.replace("@SOUND@", typ+"@LOAD@\n"+impl)
+    start = weapon.rindex("typedef struct {", 0, weapon.index("} cgVehicleFireLease_t;"))
+    code = code.replace("@FLASH@", weapon[start:weapon.index("static qboolean CG_Cod1WorldFire(", start)])
     header = (LANE / "g_cod1_actor.h").read_text(encoding="utf-8")
     a = header.index("#define COD1_ACTOR_REGISTERED_WEAPONS_MAX")
     b = header.index("} cod1ActorWeaponFieldHost_t;", a)

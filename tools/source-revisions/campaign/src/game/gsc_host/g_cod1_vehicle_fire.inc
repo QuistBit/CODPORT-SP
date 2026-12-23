@@ -53,7 +53,7 @@ static int GscVehicleDischarge(const GscEntityRef*owner,uint64_t program,
  GscVehicleShot s={0};
  C1VFire14Plan plan;
  cod1ScriptTagResult_t matrix={0};
- C1VFire14Muzzle muzzle[2],sent[2];
+ C1VFire14Muzzle muzzle[2],sent[2],flash[2];
  C1V14Jolt recoil;
  GscVehicleRow *r;
  int i,ok=0,fireTime;
@@ -82,15 +82,18 @@ static int GscVehicleDischarge(const GscEntityRef*owner,uint64_t program,
  for(i=0;i<plan.count;i++){
   why="flash pose is unavailable";
   if(!GscVehicleShotTag(&s,plan.first+i,&matrix)||
-     !C1VFire14_Muzzle(&s.before.record,matrix.matrix,s.before.driver.epoch!=0,plan.count,muzzle+i))goto done;
+     !C1VFire14_Resolve(&s.before.record,matrix.matrix,s.before.driver.epoch!=0,plan.count,muzzle+i,flash+i))goto done;
   sent[i]=muzzle[i];
   why="shot delivery failed";
   if(s.host.shoot(s.host.user,s.before.weaponItem,sent+i,GscVehicleShotCurrent,&s)!=1||
      memcmp(sent+i,muzzle+i,sizeof(*sent))||!GscVehicleShotCurrent(&s))goto done;
  }
+ /* Aim correction changes the ballistic launch. The visible event stays
+  * on the physical flash pose captured before that shot. */
+ memcpy(sent,flash,plan.count*sizeof(*sent));
  why="fire event delivery failed";
  if(s.host.emit(s.host.user,s.before.weaponItem,plan.event,sent,plan.count,GscVehicleShotCurrent,&s)!=1||
-    memcmp(sent,muzzle,plan.count*sizeof(*sent))||!GscVehicleShotCurrent(&s))goto done;
+    memcmp(sent,flash,plan.count*sizeof(*sent))||!GscVehicleShotCurrent(&s))goto done;
  /* A failed second flash or event retains previously delivered shots.
   * Only a full volley writes recoil, the timer and the alternate pair. */
  r->record.jolt=recoil;r->record.fireTime=fireTime;

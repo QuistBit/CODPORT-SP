@@ -4,7 +4,6 @@
 #include "bg_cod1_vehicle_graph14.h"
 #include "bg_cod1_turret_bullet.h"
 #include "bg_cod1_vehicle_ordnance.h"
-typedef struct {float axis[3][3],origin[3];} C1VFire14Muzzle;
 /* 40C6D -> 493B0 -> 254B0. The spread passed by this method is zero.
  * DB80 still advances the shared CRT state twice. E030 is called on
  * both sides of the launch boundary. Keep the 50 ms prestep. */
