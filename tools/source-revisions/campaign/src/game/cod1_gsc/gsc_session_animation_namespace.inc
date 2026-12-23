@@ -341,7 +341,7 @@ static int required_declaration_current(GscSession*s,const GscDeclarationNamespa
   required_declaration_scope(s,p,g,id,state,now);
 }
 static int session_resolve_required_declarations(GscSession*s,char*error,size_t cap){
- GscMapAnimationNames names,sealed;
+ GscMapAnimationNames names,sealed,available={0};
  GscAnimationCatalog*catalogs[GSC_MAP_ANIMATION_CATALOGS]={0};
  GscDeclarationNamespaceProvider provider=s->required_declaration_provider;
  GscProgram*program=s->program;uint64_t id=s->view.session_id;
@@ -357,11 +357,13 @@ static int session_resolve_required_declarations(GscSession*s,char*error,size_t 
   session_message(error,cap,"required graph needs 1..8 canonical whole-graph declarations");return 0;
  }
  sealed=names;
+ if(linked){available.count=1;strcpy(available.names[0],sealed.names[0]);}
  for(i=first;i<names.count;i++){
-  GscSessionSource source;int read_ok;size_t bytes=0;
+  GscSessionSource source;int read_ok,absent;size_t bytes=0;
   if(!required_declaration_current(s,&provider,program,id,state,now))goto retired;
   memset(&source,0,sizeof(source));why[0]=0;
   read_ok=provider.read(provider.user,names.names[i],&source,why,sizeof(why));why[sizeof(why)-1]=0;
+  absent=linked&&read_ok==GSC_MAP_ATR_ABSENT&&!source.data&&!source.size&&!source.token;
   if(read_ok){
    /* A successful read owns a lease even if retirement, invalid output or
     * allocation failure prevents use. End it through the captured provider. */
@@ -375,24 +377,30 @@ static int session_resolve_required_declarations(GscSession*s,char*error,size_t 
    provider.release(provider.user,&source);
   }
   if(!required_declaration_current(s,&provider,program,id,state,now)||memcmp(&names,&sealed,sizeof(names)))goto retired;
+  if(absent)continue;
   if(read_ok!=1||!copy){session_message(error,cap,why[0]?why:"required catalog read/copy refused");goto done;}
-  catalogs[i]=gsc_animation_catalog_parse(names.names[i],copy,bytes,why,sizeof(why));
+  unsigned at=available.count++;
+  strcpy(available.names[at],sealed.names[i]);
+  catalogs[at]=gsc_animation_catalog_parse(sealed.names[i],copy,bytes,why,sizeof(why));
   GSC_SESSION_FREE(copy);copy=NULL;
-  if(!catalogs[i]||!gsc_animation_catalog_count(catalogs[i])){
+  if(!catalogs[at]||!gsc_animation_catalog_count(catalogs[at])){
    session_message(error,cap,why[0]?why:"required catalog parse refused");goto done;
   }
  }
  if(!required_declaration_current(s,&provider,program,id,state,now)||
-    linked!=s->linked_map_declarations_enabled||
-    !(linked?gsc_program_publish_linked_map_declarations(program,&sealed):
-             gsc_program_publish_required_declarations(program,&sealed)))goto retired;
+    linked!=s->linked_map_declarations_enabled)goto retired;
+ why[0]=0;
+ if(!(linked?gsc_program_publish_map_catalogs(program,&sealed,&available,why,sizeof(why)):
+             gsc_program_publish_required_declarations(program,&sealed))){
+  session_message(error,cap,why[0]?why:"compiled animation declaration set refused");goto done;
+ }
  /* The previous Runtime/Program were retired before graph acquisition. No
   * callbacks occur between metadata finalization and the owned catalog swap. */
  for(i=first;i<GSC_MAP_ANIMATION_CATALOGS;i++){
   gsc_animation_catalog_free(s->animation_namespace_catalogs[i]);
   s->animation_namespace_catalogs[i]=catalogs[i];catalogs[i]=NULL;
  }
- s->map_animation_names=sealed;ok=1;goto done;
+ s->map_animation_names=available;ok=1;goto done;
 retired:session_message(error,cap,"required declaration owner or operation retired");
 done:GSC_SESSION_FREE(copy);for(i=0;i<GSC_MAP_ANIMATION_CATALOGS;i++)gsc_animation_catalog_free(catalogs[i]);return ok;
 }

@@ -107,12 +107,73 @@ int gsc_program_linked_map_declarations(const GscProgram*g,GscMapAnimationNames*
  }
  *out=staged;return 1;
 }
-int gsc_program_publish_linked_map_declarations(GscProgram*g,const GscMapAnimationNames*names){
- GscMapAnimationNames checked;
- if(!names||!gsc_program_linked_map_declarations(g,&checked)||
-    memcmp(&checked,names,sizeof(checked)))return 0;
- g->map_animation_names=checked;g->linked_map_declarations=1;
+/* A catalog missing from the VFS is distinct from a malformed catalog.
+ * Keep every module, expression and symbol in the linker. The only possible
+ * consumers of a missing catalog must be isolated, non-entry bodies. */
+static const StringLiteral *animation_namespace_directive(const GscProgram*g,const Expr*e){
+ const StringLiteral *context=NULL;int n;
+ if(e->owner_module<0||e->owner_module>=g->module_count)return NULL;
+ for(n=0;n<g->string_count;++n){
+  const StringLiteral*s=&g->strings[n];
+  if(s->module==e->owner_module&&s->owner_kind==GSC_STRING_OWNER_ANIMTREE&&
+     s->source_offset<e->audit_offset&&(!context||s->source_offset>context->source_offset))context=s;
+ }
+ return string_literal_decoded(g,context)?context:NULL;
+}
+static int animation_namespace_missing_index(const GscMapAnimationNames*missing,const char*name){
+ unsigned i;
+ for(i=0;i<missing->count;i++)if(animation_catalog_name_equal(name,missing->names[i]))return (int)i;
+ return -1;
+}
+static int animation_namespace_isolated(const GscProgram*g,const Func*fn){
+ int n;
+ /* Include disabled branches, references retained for computed calls and
+  * receiver calls. Be conservative even across modules with homonyms. */
+ if(callable_name_equal(g,fn->name,"main")||callable_name_equal(g,fn->name,"init")||
+    callable_name_equal(g,fn->name,"precache")||callable_name_equal(g,fn->name,"spawner"))return 0;
+ for(n=0;n<g->code_count;n++)if(callable_name_equal(g,fn->name,g->code[n].name))return 0;
+ for(n=0;n<g->expr_count;n++)if(callable_name_equal(g,fn->name,g->expr[n].name))return 0;
+ for(n=0;n<g->string_count;n++)if(string_literal_decoded(g,g->strings+n)&&
+    callable_name_equal(g,fn->name,g->strings[n].decoded))return 0;
  return 1;
+}
+int gsc_program_publish_map_catalogs(GscProgram*g,const GscMapAnimationNames*all,
+ const GscMapAnimationNames*available,char*error,size_t cap){
+ GscMapAnimationNames checked,missing={0},used={0};
+ unsigned char held[MAX_FUNCS]={0};unsigned i;
+ int n,f;
+ if(!all||!available||!gsc_program_linked_map_declarations(g,&checked)||
+    memcmp(&checked,all,sizeof(checked))||!available->count||available->count>checked.count||
+    g->func_count<0||g->func_count>MAX_FUNCS)return 0;
+ for(i=0;i<checked.count;i++){
+  const char*name=checked.names[i];
+  if(used.count<available->count&&!memcmp(name,available->names[used.count],64))
+   strcpy(used.names[used.count++],name);
+  else if(i)strcpy(missing.names[missing.count++],name);
+  else return 0;
+ }
+ if(memcmp(&used,available,sizeof(used)))return 0;
+ if(missing.count)for(n=0;n<g->expr_count;n++){
+  const Expr*e=g->expr+n;const StringLiteral*s;int absent;
+  if(e->kind!=E_ANIM_REF&&e->kind!=E_ANIMTREE_VALUE)continue;
+  s=animation_namespace_directive(g,e);if(!s)return 0;
+  absent=animation_namespace_missing_index(&missing,s->decoded);if(absent<0)continue;
+  for(f=0;f<g->func_count;f++)if(n>=g->funcs[f].expr_start&&n<g->funcs[f].expr_end)break;
+  if(f>=g->func_count||g->funcs[f].module!=e->owner_module)return 0;
+  if(held[f])continue;
+  if(!animation_namespace_isolated(g,g->funcs+f)){
+   if(error&&cap)snprintf(error,cap,"missing ATR %s used by %s::%s at line %d",
+      s->decoded,g->modules[e->owner_module],g->funcs[f].name,e->line);
+   return 0;
+  }
+  held[f]=(unsigned char)(absent+1);
+ }
+ for(f=0;f<g->func_count;f++)g->funcs[f].missing_map_tree=held[f];
+ g->missing_map_trees=missing;g->map_animation_names=used;g->linked_map_declarations=1;
+ return 1;
+}
+int gsc_program_publish_linked_map_declarations(GscProgram*g,const GscMapAnimationNames*names){
+ return gsc_program_publish_map_catalogs(g,names,names,NULL,0);
 }
 static int animation_namespace_scope(const GscRuntime *r){
     const AnimationNamespace *space;
@@ -131,16 +192,6 @@ static int animation_namespace_identity_valid(const GscRuntime *r,int kind,uint3
 }
 static int animation_namespace_value_valid(const GscRuntime *r,const Value *v){
     return v&&animation_namespace_identity_valid(r,v->kind,v->object,v->object_token);
-}
-static int animation_namespace_context(const GscProgram *g,const Expr *e){
-    const StringLiteral *context=NULL;int n;
-    if(e->owner_module<0||e->owner_module>=g->module_count)return -1;
-    for(n=0;n<g->string_count;++n){const StringLiteral *s=&g->strings[n];
-        if(s->module==e->owner_module&&s->owner_kind==GSC_STRING_OWNER_ANIMTREE&&
-           s->source_offset<e->audit_offset&&(!context||s->source_offset>context->source_offset))context=s;
-    }
-    return string_literal_decoded(g,context)?
-        animation_namespace_tree_index_for_program(g,context->decoded):-1;
 }
 static int animation_namespace_quiescent(const GscRuntime *r){
     return r&&!r->started&&!r->advancing&&!r->executing_task&&!r->task_count&&!r->error[0]&&
@@ -168,7 +219,19 @@ static int animation_namespace_capacity(const GscProgram*g){return g->native_ani
 static int animation_namespace_bind_atom(const GscProgram *program,const GscAnimationCatalog *const *catalogs,AnimationNamespace *staged,int n){
     const Expr *e=&program->expr[n];AnimationNamespaceAtom *atom;int tree,found,k,j;
     if(e->kind!=E_ANIM_REF&&e->kind!=E_ANIMTREE_VALUE)return 1;
-    if(staged->atom_count>=animation_namespace_capacity(program)||(tree=animation_namespace_context(program,e))<0)return 0;
+    const StringLiteral*context=animation_namespace_directive(program,e);
+    if(!context)return 0;
+    tree=animation_namespace_tree_index_for_program(program,context->decoded);
+    if(tree<0){
+        if(!program->linked_map_declarations||
+           animation_namespace_missing_index(&program->missing_map_trees,context->decoded)<0)return 0;
+        for(k=0;k<program->func_count;k++){
+            const Func*fn=program->funcs+k;
+            if(n>=fn->expr_start&&n<fn->expr_end)return fn->module==e->owner_module&&fn->missing_map_tree;
+        }
+        return 0;
+    }
+    if(staged->atom_count>=animation_namespace_capacity(program))return 0;
     atom=&staged->atoms[staged->atom_count++];atom->expr=n;
     if(e->kind==E_ANIMTREE_VALUE){atom->kind=V_ANIMATION_TREE;atom->object=(uint32_t)tree+1;return 1;}
     found=-1;

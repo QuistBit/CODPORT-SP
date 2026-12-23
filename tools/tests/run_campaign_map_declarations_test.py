@@ -19,6 +19,13 @@ static int acquire(void*ctx,const char*tree,GscSessionSource*out,char*error,size
     assert(owner==ctx&&owner->busy&&reads<64);
     strcpy(names[reads++],tree);
     if(fault==1)return 0;
+    if(fault>=12&&!strcmp(tree,"lost")){
+        assert(!out->data&&!out->token&&!out->size);
+        if(fault==23)live=0;
+        if(fault==24)((char*)tree)[0]='x';
+        if(fault==25){out->token=ctx;out->data=bytes;}
+        return GSC_MAP_ATR_ABSENT;
+    }
     strcpy(bytes,fault==2&&reads==2?"{":"leaf0\n");
     out->data=bytes;out->size=fault==3?131073:strlen(bytes);out->token=ctx;
     if(fault==4)live=0;
@@ -27,6 +34,12 @@ static int acquire(void*ctx,const char*tree,GscSessionSource*out,char*error,size
     return fault==7?2:1;
 }
 static void release(void*ctx,const GscSessionSource*src){
+    if(fault>=12&&!src->token){
+        assert(ctx==owner&&!src->size&&!src->data);
+        releases++;
+        if(fault==26)live=0;
+        return;
+    }
     assert(owner==ctx&&src->token==owner&&src->data==bytes);
     memset(bytes,0,sizeof(bytes));releases++;
     if(fault==8)live=0;
@@ -45,6 +58,22 @@ static void compile_graph(GscSession*s,int trees){
            "#using_animtree(\"generic_human\");main(){shared\\utility::work();}"
            "// #using_animtree(\"ignore_comment\");\n"
            "unused(){return \"ignore_literal\";}",why,sizeof(why)));
+    if(fault>=12){
+        const char*use=fault==14?"hidden();":
+            fault==15?"self thread HiDdEn();":fault==16?"return ::hidden;":
+            fault==17?"if(0){hidden();}":fault==18?"return \"HIDDEN\";":
+            fault==19?"thread hidden();":fault==20?"return shared\\utility::HiDdEn();":"";
+        const char*body=fault==13?"return 9;":fault==21?"return #animtree;":
+            "return %leaf0;";
+        const char*name=fault==22?"main":fault==27?"init":fault==28?"precache":
+            fault==29?"spawner":"hidden";
+        snprintf(code,sizeof(code),
+            "#using_animtree(\"LoSt\"); %s(){%s}"
+            "#using_animtree(\"real\"); work(){%s return %%leaf0;}"
+            "#using_animtree(\"LOST\"); spare(){return 1;}",name,body,use);
+        assert(gsc_module_compile(g,"shared/utility",code,why,sizeof(why)));
+        return;
+    }
     size_t at=0;
     for(int i=1;i<trees;i++)
         at+=snprintf(code+at,sizeof(code)-at,"#using_animtree(\"RiG_%d\"); f%d(){return %%leaf0;}",i,i);
@@ -80,7 +109,26 @@ static void trial(int mode,int count){
         s->busy=1;
         int ok=session_resolve_required_declarations(s,why,sizeof(why));
         assert(releases==reads-(fault==1)&&!s->runtime&&s->animation_namespace_catalogs[0]==base);
-        if(mode){
+        if(mode>=12){
+            if(mode==12||mode==13||mode==21){
+                uint32_t handles[3]={0};const char*labels[3]={"work","hiDDen","spare"};
+                assert(ok&&reads==2&&s->map_animation_names.count==2);
+                assert(!strcmp(s->map_animation_names.names[1],"real"));
+                resources.map_certificate=s->root_map;
+                resources.catalogs[0]=base;resources.catalogs[1]=s->animation_namespace_catalogs[1];
+                assert(resources.catalogs[1]&&!s->animation_namespace_catalogs[2]);
+                assert(gsc_program_link_with_dynamic_randomfloat(s->program,"maps/caller",why,sizeof(why)));
+                assert(gsc_program_link_function_count(s->program)==5);
+                assert(gsc_program_bind_map(s->program,&resources,&s->boundMap));
+                gsc_program_script_function_handles(s->program,"shared/utility",labels,handles,3);
+                assert(handles[0]&&handles[2]&&!!handles[1]==(mode==13));
+                assert(handles[1]==gsc_program_script_function_handle(s->program,"shared/utility","hiDDen"));
+            }else{
+                assert(!ok&&s->map_animation_names.count==1&&reads==(mode>=23&&mode<=26?1:2));
+                if(mode<23||mode>26)assert(strstr(why,"missing ATR LoSt used by shared/utility::"));
+                for(int i=1;i<GSC_MAP_ANIMATION_CATALOGS;i++)assert(!s->animation_namespace_catalogs[i]);
+            }
+        }else if(mode){
             assert(!ok&&s->map_animation_names.count==1);
             assert(reads==(mode>=10?0:mode==2?2:1));
             for(int i=1;i<GSC_MAP_ANIMATION_CATALOGS;i++)assert(!s->animation_namespace_catalogs[i]);
@@ -108,7 +156,8 @@ static void trial(int mode,int count){
 int main(void){
     trial(0,6);trial(0,44);trial(0,64);
     for(int i=1;i<=11;i++)trial(i,i==11?65:3);
-    puts("PASS 6/44/64 trees, dependency and case aliases, 3 reloads, 11 atomic refusals, exact releases");
+    for(int i=12;i<=29;i++)trial(i,3);
+    puts("PASS 6/44/64 trees, 3 reloads, 11 strict refusals, 18 absent ATR cases, real handle lookup and exact releases");
     return 0;
 }
 """

@@ -171,9 +171,8 @@ static int bundle(uint32_t count,const char*entry){
         if(!valid){printf("compile\t%s\t%s\n",module,why);goto done;}
     }
     if(!gsc_program_linked_map_declarations(g,&declared)||
-       memcmp(&declared,&provided,sizeof(declared))||
-       !gsc_program_publish_linked_map_declarations(g,&declared)){
-        printf("declarations\tcompiled catalog order, capacity or spelling refused\n");goto done;
+       !gsc_program_publish_map_catalogs(g,&declared,&provided,why,sizeof(why))){
+        printf("declarations\t%s\n",why[0]?why:"compiled catalog order, capacity or spelling refused");goto done;
     }
     SELECT(gsc_program_select_owned_wait_delivery(g));
     SELECT(gsc_program_select_r238_array_value_cow(g));
@@ -189,6 +188,12 @@ static int bundle(uint32_t count,const char*entry){
         printf("binding\tdeclared trees or referenced leaves refused\n");goto done;
     }
     printf("bound\t%d\t%d\n",gsc_program_link_function_count(g),bound->entry_count);
+    for(int i=0;i<g->func_count;i++){
+        const Func *fn=g->funcs+i;
+        if(fn->missing_map_tree)
+            printf("!held\t%s\t%s\t%s\n",g->modules[fn->module],fn->name,
+                g->missing_map_trees.names[fn->missing_map_tree-1]);
+    }
     for(int i=0;i<bound->entry_count;i++){
         const AnimationNamespaceEntry *e=bound->entries+i;
         if(!e->declaration.flags&&e->declaration.ordinal)

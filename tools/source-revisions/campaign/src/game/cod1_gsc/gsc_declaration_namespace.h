@@ -44,6 +44,12 @@ int gsc_program_publish_required_declarations(GscProgram *,const GscMapAnimation
  * before linking. No Runtime or playback authority is granted here. */
 int gsc_session_select_linked_map_declarations(GscSession *,
     const GscDeclarationNamespaceProvider *,char *,size_t);
+/* Only the linked-map reader may report an absent VFS entry with this
+ * status and an entirely empty source. It still receives one release.
+ * Ordinary read failures and invalid/empty bytes are never optional. */
+#define GSC_MAP_ATR_ABSENT (-0x415452)
+int gsc_program_publish_map_catalogs(GscProgram *,const GscMapAnimationNames *,
+    const GscMapAnimationNames *,char *,size_t);
 int gsc_program_linked_map_declarations(const GscProgram *,GscMapAnimationNames *);
 int gsc_program_publish_linked_map_declarations(GscProgram *,const GscMapAnimationNames *);
 /* Independent read-only XAnim duration capability. Explicit FP controls do

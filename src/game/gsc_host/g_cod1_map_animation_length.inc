@@ -1,9 +1,11 @@
 #include "../../qcommon/cod1_animation_start_pose14.h"
 #include "../../qcommon/cod1_actor_root14.h"
-static int GscMapResourceRead(const char*path,size_t limit,void**out,size_t*outSize,char*error,size_t size){
+static int GscMapResourceRead(const char*path,size_t limit,void**out,size_t*outSize,int*absent,char*error,size_t size){
+ if(absent)*absent=0;
  fileHandle_t file=0;int length,got;void*bytes;*out=NULL;*outSize=0;
  if(!GscTestModuleReadCurrent())return 0;
  length=trap_FS_FOpenFile(path,&file,FS_READ);
+ if(absent&&length==-1&&!file&&GscTestModuleReadCurrent())*absent=1;
  if(length<=0||!file||(size_t)length>limit){if(file)trap_FS_FCloseFile(file);return 0;}
  bytes=COD1_GSC_VFS_CALLOC((size_t)length,1);if(!bytes){trap_FS_FCloseFile(file);return 0;}
  got=trap_FS_ReadCount(bytes,length,file);trap_FS_FCloseFile(file);
@@ -53,7 +55,7 @@ static int GscMapLengthResources(char*error,size_t cap){
   }
   else{
    Com_sprintf(path,sizeof(path),"xanim/%s",q.name);
-   if(!MAP_LENGTH_LOAD_CURRENT||!GscMapResourceRead(path,C1AR14_CLIP_LIMIT,&bytes,&length,error,cap)||!MAP_LENGTH_LOAD_CURRENT||!C1AR14_Decode(bytes,length,&root))goto done;
+   if(!MAP_LENGTH_LOAD_CURRENT||!GscMapResourceRead(path,C1AR14_CLIP_LIMIT,&bytes,&length,NULL,error,cap)||!MAP_LENGTH_LOAD_CURRENT||!C1AR14_Decode(bytes,length,&root))goto done;
    stage->rows[i].value.frames=root->intervals;stage->rows[i].value.fps=root->fps;
    /* Independently usable metadata. A clip with no valid root sample
     * must still answer a length query, never supply a default pose. */

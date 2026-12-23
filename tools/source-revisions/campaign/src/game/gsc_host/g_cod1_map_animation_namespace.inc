@@ -34,7 +34,7 @@ static int GscMapSelectTreeNamespace(const GscSessionMapAnimationSelection *copi
 /* The Actor runtime owns tree zero. Session discovers the remaining
  * names from compiled #using_animtree directives in the entire graph. */
 static int GscMapTreeRead(void*user,const char*tree,GscSessionSource*out,char*error,size_t cap){
- char path[96];size_t n,length;void*bytes=NULL;
+ char path[96];size_t n,length;void*bytes=NULL;int absent;
  if(!out)return 0;
  memset(out,0,sizeof(*out));
  if(!user||user!=gscTestSession||!tree||!GscTestModuleReadCurrent())return 0;
@@ -44,7 +44,11 @@ static int GscMapTreeRead(void*user,const char*tree,GscSessionSource*out,char*er
  }
  if(!n||n==64)return 0;
  Com_sprintf(path,sizeof(path),"animtrees/%s.atr",tree);
- if(!GscMapResourceRead(path,131072,&bytes,&length,error,cap)){
+ if(!GscMapResourceRead(path,131072,&bytes,&length,&absent,error,cap)){
+  if(absent&&user==gscTestSession&&strcmp(tree,"generic_human")){
+   G_Printf("[Campaign] ATR %s absent in VFS, checking all compiled uses before link\n",tree);
+   return GSC_MAP_ATR_ABSENT;
+  }
   GscTestError(error,cap,"linked map ATR missing or unreadable");return 0;
  }
  if(user!=gscTestSession){COD1_GSC_VFS_FREE(bytes);return 0;}

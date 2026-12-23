@@ -179,15 +179,17 @@ def link(exe, modules, catalogs, records, roots, entry):
     summary.update(explicit_modules=len(closure(records, [entry])), trees=trees)
     leaves = []
     missing = [t for t in trees if t not in catalogs]
+    present = [t for t in trees if t in catalogs]
+    summary.update(missing_catalogs=missing, available_catalogs=len(present))
     if summary["errors"]:
         summary["stage"] = "source"
-    elif missing:
+    elif "generic_human" in missing:
         summary.update(stage="missing catalog", detail=missing)
     elif len(trees) > 64:
         summary["stage"] = "catalog capacity"
     else:
-        payload = (struct.pack("<II", len(group), len(trees))
-                   + b"".join(item(k, catalogs[k]) for k in trees)
+        payload = (struct.pack("<II", len(group), len(present))
+                   + b"".join(item(k, catalogs[k]) for k in present)
                    + b"".join(item(k, modules[k]) for k in group))
         status, *rows = run(exe, payload, entry)
         tag, *detail = status.split("\t")
@@ -195,7 +197,17 @@ def link(exe, modules, catalogs, records, roots, entry):
         if tag == "bound":
             if int(detail[0]) != summary["functions"]:
                 raise ValueError(f"{entry} function count changed during link")
-            leaves = [line.split("\t") for line in rows]
+            held, leaves = [], []
+            for line in rows:
+                row = line.split("\t")
+                if row[0] == "!held":
+                    _, module, fn, tree = row
+                    if tree not in missing:
+                        raise ValueError(f"{entry} held a body with an available catalog")
+                    held.append(dict(module=module, function=fn, missing_tree=tree))
+                else:
+                    leaves.append(row)
+            summary["blocked_animation_entries"] = held
             summary.update(animation_entries=int(detail[1]), leaves=len(leaves),
                            clips=len({leaf[2] for leaf in leaves}))
         else:

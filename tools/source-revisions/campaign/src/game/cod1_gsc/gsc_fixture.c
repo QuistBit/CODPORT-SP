@@ -137,7 +137,7 @@ typedef struct { int module, line, selector_expr, instruction, body_start, body_
 typedef struct { int owner_switch, line, kind, integer, body_start, body_end,
                  next_case; char string[128]; int string_literal; } CaseNode;
 typedef struct { char name[64]; int module, argc, start, end, params_capacity;
-                 char (*params)[64]; int expr_start, expr_end; int admission;char admission_error[256]; } Func;
+                 char (*params)[64]; int expr_start, expr_end; unsigned char missing_map_tree; int admission;char admission_error[256]; } Func;
 /* Native preflight ranges limit iteration, leaving all IR indices absolute. */
 typedef struct {
     int code_start,code_end,expr_start,expr_end;
@@ -193,7 +193,7 @@ struct GscProgram { int automatic_declarations_pending; int r243s_requested;R243
                     int turrets_selected,map_turret_commands,map_turret_events;int turret_animations_selected,training_rigs_selected,entity_tree_selected,entity_scripted_selected;int actor_animations_selected,map_actor_animations_selected;int actor_look_selected,map_actor_look_selected;int random_range_selected,float32_random_range_selected,integer_range_selected;int r232_source_float_selected,map_source_float_selected;int native_quoted_strings_selected;int function_admission_selected;uint64_t function_admission_token;int developer_selected,developer_value_only,map_developer_selected,map_developer_linking;GscDeveloperScriptSelection developer;
                     int endon_selected,waittillmatch_selected,owned_wait_delivery_selected;
                     unsigned scene_commands;
-                    int bullet_trace_selected;int local_identifier_case_selected,linked_map_declarations;int loop_sound_selected;int sound_notify_selected; int training_opening_selected;int script_sound_selected,player_natives_selected,map_player_methods_selected,player_normal_health_selected,player_viewmodel_selected,player_max_ammo_selected,player_stance_permissions_selected,entity_links_selected,hints_selected,damage_selected,magicbullet_selected,badplace_selected,entity_operations_selected,spatial_natives_selected,entity_coordinates_selected; int entity_model_methods_selected,spawner_team_method_selected,vehicle_spawn_selected,turret_spawn_selected,turret_precache_selected,vehicle_precache_selected,vehicle_methods_selected,vehicle_reads_selected,model_part_selected,weapon_classname_selected,weapon_model_selected,namespace_length_selected,map_animation_length_selected,animation_length_selected,animation_methods_selected,anim_data_selected,animation_refs_selected; int start_origin_selected; int animation_namespace_selected; GscMapAnimationNames map_animation_names; int namespace_start_origin_selected,map_start_pose_selected; int stance_selected,animtime_selected,move_delta_selected;unsigned actor_float_selected;
+                    int bullet_trace_selected;int local_identifier_case_selected,linked_map_declarations;int loop_sound_selected;int sound_notify_selected; int training_opening_selected;int script_sound_selected,player_natives_selected,map_player_methods_selected,player_normal_health_selected,player_viewmodel_selected,player_max_ammo_selected,player_stance_permissions_selected,entity_links_selected,hints_selected,damage_selected,magicbullet_selected,badplace_selected,entity_operations_selected,spatial_natives_selected,entity_coordinates_selected; int entity_model_methods_selected,spawner_team_method_selected,vehicle_spawn_selected,turret_spawn_selected,turret_precache_selected,vehicle_precache_selected,vehicle_methods_selected,vehicle_reads_selected,model_part_selected,weapon_classname_selected,weapon_model_selected,namespace_length_selected,map_animation_length_selected,animation_length_selected,animation_methods_selected,anim_data_selected,animation_refs_selected; int start_origin_selected; int animation_namespace_selected; GscMapAnimationNames map_animation_names,missing_map_trees; int namespace_start_origin_selected,map_start_pose_selected; int stance_selected,animtime_selected,move_delta_selected;unsigned actor_float_selected;
                     int console_int32_selected; int vector_arithmetic_selected; int large_sources_selected;int vector_math_selected,integer_bitwise_selected,string_int_concat_selected,node_queries_selected,vehicle_nodes_selected,hud_elements_selected,entity_collision_selected,disconnectpaths_selected,ai_arrays_selected;
                     int linked, invalid, entry_fn, requires_animtree, entity_mode, access_mode, event_mode, state_mode, controls_mode, flow_mode, arrays_mode, results_mode;
                     int requires_game_values, requires_receiver_method;
@@ -2616,6 +2616,7 @@ static int find_func(const GscProgram *g,int module,const char *s) {
     }
     for(n=first;n<g->func_count&&g->funcs[n].module==module;n++)
         if(callable_name_equal(g,g->funcs[n].name,s)&&
+           !(g->linked&&g->funcs[n].missing_map_tree)&&
            !(g->map_developer_selected&&(g->map_developer_linking||g->linked)&&developer_func_hidden(g,n)))return n;
     return -1;
 }
@@ -5893,6 +5894,11 @@ static int push_frame_core(GscRuntime *r,Task *task,int fn,const Value *args,con
     if(self&&self->kind==V_NODE)return rfail(r,line,"node script receiver is unsupported");
     if(self&&self->kind==V_HUDELEM)return rfail(r,line,"HUD element script receiver is unsupported");
     function=&r->program->funcs[fn];
+    if(function->missing_map_tree){
+        unsigned index=function->missing_map_tree-1u;
+        return rfail(r,line,"entry %s::%s requires missing ATR %s",r->program->modules[function->module],
+            function->name,index<r->program->missing_map_trees.count?r->program->missing_map_trees.names[index]:"?");
+    }
     if(function->argc<0||function->argc>MAX_PARAMS)
         return rfail(r,line,"invalid script function parameter count");
     if(task->depth>=MAX_FRAMES)return rfail(r,line,"call depth limit");
