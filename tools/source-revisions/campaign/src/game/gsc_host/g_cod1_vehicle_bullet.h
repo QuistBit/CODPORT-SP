@@ -9,6 +9,9 @@ typedef struct {
  uint64_t serial,topology;
  int now,definition,links,flags,before,after,incident,damage;
 } cod1VehicleBullet_t;
+/* An idle entity turn returns 1 for a vehicle (including immunity),
+ * 0 for a different receiver and -1 for a lost owner or delivery. */
+int G_Cod1VehicleProjectileHit(const GscEntityRef*,const GscEntityRef*,int,int);
 int G_Cod1VehicleBulletRead(const GscEntityRef*,int,cod1VehicleBullet_t*);
 int G_Cod1VehicleBulletCurrent(const cod1VehicleBullet_t*);
 int G_Cod1VehicleBulletStage(int(*)(void*),void*,const GscActorLookRequest*,const cod1VehicleBullet_t*);

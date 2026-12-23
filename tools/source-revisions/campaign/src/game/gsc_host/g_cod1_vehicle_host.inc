@@ -1,6 +1,7 @@
 /* Native GAME vehicle constructor shared by map and runtime owners. */
 #include "../g_cod1_vehicle.h"
 #include "g_cod1_vehicle_bullet.h"
+#include "g_cod1_actor_bullet.h"
 #include <limits.h>
 #include "../bg_cod1_vehicle_resources14.h"
 #include "../bg_cod1_script_entity.h"
@@ -174,10 +175,10 @@ static int GscVehiclePrepared(GscVehicleRow*r){return GscVehiclePreparedAtHealth
 static int GscVehicleCommitted(const GscVehicleRow*r,const GscEntityRef*ref,uint64_t serial){
  return r&&r->present&&r->committed&&!r->freeing&&r->serial==serial&&GscVehicleRef(&r->owner,ref);
 }
-/* GAME 3EEB0 tests the vehicle definition's bulletDamage flag before
- * 18800 applies take. A vehicle has neither a client nor an Actor damage
- * modifier. The path ends here even when the hull is immune. */
-int G_Cod1VehicleBulletRead(const GscEntityRef*ref,int incident,cod1VehicleBullet_t*out){
+/* GAME 3EEB0. The source MOD is the GAME value, distinct from the donor
+ * enum. The definition selects a separate bit for each pair. A script hit
+ * (24) passes the filter regardless of those bits. */
+static int GscVehicleHitRead(const GscEntityRef*ref,int incident,int mod,cod1VehicleBullet_t*out){
  GscVehicleRow*r;const gentity_t*e;cod1VehicleBullet_t v;
  int index;
  if(!ref||!out||!ref->slot||ref->slot>=ENTITYNUM_WORLD||incident<0||
@@ -196,7 +197,10 @@ int G_Cod1VehicleBulletRead(const GscEntityRef*ref,int incident,cod1VehicleBulle
  v.owner=*ref;v.serial=r->serial;v.topology=r->topology.topologySerial;
  v.now=level.time;v.definition=index;v.links=e->r.linkcount;v.flags=e->flags;
  v.before=v.after=e->health;v.incident=incident;
- if(gscVehicleBank.definitions[index].bulletDamage&&!(v.flags&FL_GODMODE)){
+ if(!(v.flags&FL_GODMODE)&&(
+     ((mod==1||mod==2)&&gscVehicleBank.definitions[index].bulletDamage)||
+     ((mod==3||mod==4)&&gscVehicleBank.definitions[index].grenadeDamage)||
+     ((mod==5||mod==6)&&gscVehicleBank.definitions[index].projectileDamage)||mod==24)){
   int64_t health;
   v.damage=incident?incident:1;health=(int64_t)v.before-v.damage;
   v.after=health< -999?-999:(int)health;
@@ -204,10 +208,40 @@ int G_Cod1VehicleBulletRead(const GscEntityRef*ref,int incident,cod1VehicleBulle
  memcpy(out,&v,sizeof(v));
  return 1;
 }
+int G_Cod1VehicleBulletRead(const GscEntityRef*ref,int incident,cod1VehicleBullet_t*out){
+ return GscVehicleHitRead(ref,incident,1,out);
+}
 int G_Cod1VehicleBulletCurrent(const cod1VehicleBullet_t*v){
  cod1VehicleBullet_t after;
  return v&&G_Cod1VehicleBulletRead(&v->owner,v->incident,&after)&&
    !memcmp(v,&after,sizeof(after));
+}
+static int GscVehicleRoundCurrent(const cod1VehicleBullet_t*v,int mod,const GscEntityRef*launcher,int health){
+ cod1VehicleBullet_t after;
+ if(!G_Cod1EntitySameAllocation(launcher)||!GscVehicleHitRead(&v->owner,v->incident,mod,&after)||
+    after.before!=health)return 0;
+ /* Compare the same physical receiver, including flags and topology.
+  * The next projected hit is not part of this contact. */
+ after.before=v->before;after.after=v->after;
+ return !memcmp(v,&after,sizeof(after));
+}
+int G_Cod1VehicleProjectileHit(const GscEntityRef*launcher,const GscEntityRef*target,int amount,int splash){
+ GscCombatEventTicket ticket={0};
+ cod1VehicleBullet_t v;
+ int mod=splash?6:5;
+ if(!launcher||!target||!launcher->slot||launcher->slot>=ENTITYNUM_WORLD||
+    target->slot>=ENTITYNUM_WORLD||target->epoch!=launcher->epoch||amount<0||(unsigned)splash>1||
+    !G_Cod1EntitySameAllocation(target)||!G_Cod1EntitySameAllocation(launcher))return -1;
+ if(!GscVehicleFind(target))return 0;
+ if(!GscVehicleHitRead(target,amount,mod,&v))return -1;
+ if(!v.damage)return 1;
+ G_Cod1GscTestCombatCapture(g_entities+target->slot,g_entities+launcher->slot,&ticket);
+ if(!ticket.tracked||!GscVehicleRef(&ticket.owner,target)||ticket.attacker.kind!=GSC_EVENT_ENTITY||
+    !GscVehicleRef(&ticket.attacker.entity,launcher)||!GscVehicleRoundCurrent(&v,mod,launcher,v.before))return -1;
+ g_entities[target->slot].health=v.after;
+ if(!G_Cod1GscVehicleImpactEvent(&ticket,v.damage,1)||!GscVehicleRoundCurrent(&v,mod,launcher,v.after))return -1;
+ if(v.after<=0&&(!G_Cod1GscVehicleImpactEvent(&ticket,0,0)||!GscVehicleRoundCurrent(&v,mod,launcher,v.after)))return -1;
+ return 1;
 }
 extern int MapSessionVehicleBullet(GscSession*,uint64_t,int(*)(void*),void*,const GscActorLookRequest*,
                                    const GscEntityRef*,int,int);

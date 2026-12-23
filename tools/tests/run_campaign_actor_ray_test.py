@@ -20,6 +20,7 @@ CHECK = r"""
 #include "bg_cod1_actor_bullet14.h"
 #include "gsc_actor_hit14.h"
 #include "gsc_host/g_cod1_vehicle_bullet.h"
+#include "g_cod1_gsc_combat.h"
 
 level_locals_t level;
 gentity_t g_entities[MAX_GENTITIES];
@@ -124,7 +125,7 @@ int trap_Cod1LocationTrace(const cod1LocationTraceRequest_t*q,cod1LocationTraceR
  return COD1_SPATIAL_OK;
 }
 /* The vehicle owner and its bank are separate from the client lease. */
-static struct {unsigned count;struct {int bulletDamage;} definitions[2];}gscVehicleBank={2,{{0},{1}}};
+static struct {unsigned count;struct {int bulletDamage,grenadeDamage,projectileDamage;} definitions[2];}gscVehicleBank={2,{{0},{1}}};
 enum {C1V14_DEFINITIONS=2};
 static int gscVehicleBusy,gscVehicleCancelled,gscTestSession=1,gscTestId=17,gscVehicleBankEpoch=5;
 vmCvar_t g_gametype;
@@ -133,7 +134,23 @@ typedef struct {unsigned serial,program;int deleteAttempted;
 static GscVehicleRow truck={9,27,0,{70,1},{37}};
 #define G_Cod1EntityMapEpoch() 5
 #define G_Cod1MapEntities() 1
-#define G_Cod1EntitySameAllocation(r) ((r)->slot==70&&(r)->generation==3&&(r)->epoch==5)
+static GscEntityRef tank={5,84,11},truckRef={5,70,3};
+static int hullNotices,hullFault,hullAmount;
+static int GscVehicleRef(const GscEntityRef*a,const GscEntityRef*b){return !memcmp(a,b,sizeof(*a));}
+#define G_Cod1EntitySameAllocation(r) (GscVehicleRef(r,&truckRef)||GscVehicleRef(r,&tank))
+void G_Cod1GscTestCombatCapture(gentity_t*t,gentity_t*owner,GscCombatEventTicket*q){
+ assert(t==g_entities+70&&owner==g_entities+84);
+ q->tracked=1;q->owner=truckRef;q->attacker.kind=GSC_EVENT_ENTITY;q->attacker.entity=tank;
+ if(hullFault==1)q->attacker.entity.generation++;
+}
+static int G_Cod1GscVehicleImpactEvent(const GscCombatEventTicket*q,int take,int damage){
+ assert(GscVehicleRef(&q->owner,&truckRef)&&GscVehicleRef(&q->attacker.entity,&tank));
+ assert(!hullNotices?(damage&&take==hullAmount):(!damage&&!take));
+ ++hullNotices;
+ if(hullFault==2)tank.generation++;
+ if(hullFault==3)truck.topology.topologySerial++;
+ return hullFault!=3+hullNotices;
+}
 static GscVehicleRow*GscVehicleFind(const GscEntityRef*r){return r->slot==70?&truck:NULL;}
 static int GscVehicleCommitted(GscVehicleRow*r,const GscEntityRef*q,uint64_t serial){return r==&truck&&serial==9;}
 static int GscVehiclePrepared(GscVehicleRow*r){return g_entities[70].r.linked&&g_entities[70].takedamage;}
@@ -405,6 +422,40 @@ int main(void){
   gscVehicleBusy=1;assert(!ActorBulletContactCurrent(&v));gscVehicleBusy=0;
   assert(ActorBulletContactCurrent(&v));
  }
+ {
+  gentity_t*t=g_entities+70;
+  GscEntityRef launcher=tank;
+  cod1VehicleBullet_t v;
+  truck.record.definition=1;t->r.linked=t->takedamage=qtrue;
+  for(int bits=0;bits<8;bits++)for(int god=0;god<=1;god++){
+   gscVehicleBank.definitions[1].bulletDamage=bits&1;
+   gscVehicleBank.definitions[1].grenadeDamage=(bits>>1)&1;
+   gscVehicleBank.definitions[1].projectileDamage=(bits>>2)&1;
+   t->flags=god?FL_GODMODE:0;t->health=400;
+   for(int mod=0;mod<=25;mod++){
+    int enabled=!god&&(mod==24||(mod>=1&&mod<=6&&(bits&(1<<((mod-1)/2)))));
+    assert(GscVehicleHitRead(&truckRef,105,mod,&v)&&v.damage==(enabled?105:0));
+   }
+   for(int splash=0;splash<=1;splash++)for(int d=0;d<=2200;d+=100){
+    int enabled=!god&&(bits&4);
+    t->health=370;hullAmount=d?d:1;hullNotices=0;
+    assert(G_Cod1VehicleProjectileHit(&launcher,&truckRef,d,splash)==1);
+    assert(t->health==(!enabled?370:hullAmount>1369?-999:370-hullAmount));
+    assert(hullNotices==(!enabled?0:hullAmount>=370?2:1));
+   }
+  }
+  t->flags=0;hullAmount=105;
+  for(hullFault=1;hullFault<=5;hullFault++){
+   t->health=97;hullNotices=0;
+   assert(G_Cod1VehicleProjectileHit(&launcher,&truckRef,105,0)==-1);
+   assert(t->health==(hullFault==1?97:-8)&&hullNotices==(hullFault==1?0:hullFault==5?2:1));
+   tank=launcher;truck.topology.topologySerial=37;
+  }
+  hullFault=0;
+  assert(!G_Cod1VehicleProjectileHit(&launcher,&launcher,105,0));
+  assert(G_Cod1VehicleProjectileHit(&launcher,&truckRef,105,INT_MAX)==-1);
+  puts("PASS 416 hull class filters, 736 projectile contacts, 5 stale or failed combat callbacks");
+ }
  puts("PASS terminal vehicle, 125/62 damage, shot immunity, clamp and changed hull owners");
  strikes();
  puts("PASS 2 player hits through an ally, 40 refused owners, poses, teams and trace replies");
@@ -422,7 +473,7 @@ def main():
     b = source.index("static int ActorBulletTrace(")
     code = CHECK.replace("@RAY@", source[a:source.index("\n}", b) + 2])
     host = (GAME / "gsc_host/g_cod1_vehicle_host.inc").read_text(encoding="utf-8")
-    a = host.index("int G_Cod1VehicleBulletRead(")
+    a = host.index("static int GscVehicleHitRead(")
     b = host.index("extern int MapSessionVehicleBullet(", a)
     code = code.replace("@VEHICLE@", host[a:b])
     melee = (ROOT / "src/game/gsc_host/g_cod1_actor_action.inc").read_text(encoding="utf-8")
