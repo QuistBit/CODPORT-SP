@@ -51,6 +51,11 @@ static uint64_t cod1EntityEpoch=51;
 static int LiveItemMap(void){return 1;}
 static int CAR_Current(const void *p){return 1;}
 static int LiveItemBodyWithCurrentRegistry(const GscEntityRef*e){return 1;}
+static int painCount,painValue;
+void G_AddEvent(gentity_t *e,int event,int param){
+ assert(e==g_entities&&event==EV_PAIN);
+ painCount++;painValue=param;
+}
 @GAME@
 static int during_acquire(void*u){
  gclient_t *who=u;
@@ -78,6 +83,8 @@ static void acquisition(void){
   cod1LiveItemGuard.maxclients=level.maxclients;
   cod1LiveItemGuard.player=owner;
   cod1LiveItemGuard.playerClient=&client;
+  cod1LiveItemGuard.health=g_entities->health;
+  cod1LiveItemGuard.playerHealth=client.ps.stats[STAT_HEALTH];
   cod1LiveItemGuard.autoActivate=PICKUP_TOUCH;
   cod1LiveItemGuard.row.descriptor.type=1;
   cod1LiveItemGuard.row.wp=WP_MP40;
@@ -142,7 +149,13 @@ static int script(void*u,const char*path,GscSessionSource*src,char*err,size_t n)
    "seat(){self allowLeanLeft(0);}",
    "seat(){self setVelocity((1,2,3));}",
    "seat(){self setAutoPickup((1,2,3));}",
-   "seat(){self setAutoPickup();}"};
+   "seat(){self setAutoPickup();}",
+   "seat(){self viewKick(127,(9,10,11));wait 0.05;self viewKick(11,(9,20,11));}",
+   "seat(){self viewKick(-1,(9,10,11));}",
+   "seat(){self viewKick(12,1);}",
+   "seat(){self viewKick(12);}",
+   "seat(){self viewKick(12,(1,1,1),2);}",
+   "seat(){self viewKick(127,(9,10,11));}"};
   text=cases[scenario];
  }
  if(!text)return 0;
@@ -197,6 +210,10 @@ static void trial(int stack,int bad){
  level.clients=&client;level.maxclients=1;g_entities[0].client=&client;
  g_gametype.integer=GT_SINGLE_PLAYER;
  client.ps.stats[STAT_COD1_MODE]=initial;
+ client.ps.stats[STAT_MAX_HEALTH]=client.pers.maxHealth=500;
+ client.ps.stats[STAT_HEALTH]=g_entities->health=350;
+ painCount=painValue=0;
+ g_entities->pain_debounce_time=g_entities->flags=0;level.time=500;
  VectorSet(client.ps.velocity,1,2,3);
  VectorSet(client.ps.origin,9,10,11);
  VectorSet(client.ps.viewangles,15,30,45);
@@ -208,13 +225,40 @@ static void trial(int stack,int bad){
  MUST(s&&gsc_session_select_r198_execution(s,&p,error,sizeof(error)));
  MUST(gsc_session_select_root_map(s,&map,error,sizeof(error)));
  if(bad!=6)MUST(gsc_session_select_player_stance_permissions(s,error,sizeof(error)));
- if(bad!=7)MUST(gsc_session_select_map_player_methods(s,error,sizeof(error)));
+ if(bad!=7&&bad!=15)MUST(gsc_session_select_map_player_methods(s,error,sizeof(error)));
  ok=gsc_session_load(s,"maps/leaving.gsc",1,&id,error,sizeof(error));
  if(ok){
   if(stack)MUST(gsc_session_select_stack_vm(s,id,error,sizeof(error)));
   ok=gsc_session_start(s,id,500,error,sizeof(error));
  }
- if(bad)MUST(!ok&&!updates&&error[0]);
+ if(bad==10){
+  MUST(ok&&updates==1&&client.damage_blood==635);
+  MUST(!client.damage_from[0]&&!client.damage_from[1]&&!client.damage_from[2]);
+  MUST(!memcmp(&before,&client.ps,sizeof(before))&&g_entities->health==350);
+  P_DamageFeedback(g_entities);
+  MUST(client.ps.damageCount==127&&client.ps.damageEvent==1&&!client.damage_blood);
+  MUST(client.ps.damagePitch==64&&client.ps.damageYaw==0&&client.ps.stats[STAT_COD1_SPREAD]==12700);
+  MUST(painCount==1&&painValue==70&&g_entities->pain_debounce_time==1200);
+  P_DamageFeedback(g_entities);
+  MUST(client.ps.damageEvent==1&&painCount==1);
+  client.damage_blood=9;
+  level.time=550;
+  MUST(gsc_session_advance(s,id,550,error,sizeof(error))&&updates==2);
+  MUST(client.damage_blood==55&&client.damage_from[1]==-10);
+  client.damage_blood+=15;
+  P_DamageFeedback(g_entities);
+  MUST(client.ps.damageCount==14&&client.ps.damageEvent==2&&painCount==1);
+  MUST(client.ps.damagePitch==0&&client.ps.damageYaw==192&&client.ps.stats[STAT_COD1_SPREAD]==14100);
+  level.time=1300;g_entities->flags=FL_GODMODE;
+  client.damage_blood=700;client.damage_fromWorld=qtrue;
+  P_DamageFeedback(g_entities);
+  MUST(client.ps.damageEvent==3&&client.ps.damageCount==127&&painCount==1);
+  MUST(client.ps.damagePitch==255&&client.ps.damageYaw==255&&!client.damage_fromWorld);
+  MUST(client.ps.stats[STAT_COD1_SPREAD]==25500&&client.ps.aimSpreadScale==255);
+  MUST(g_entities->health==350&&client.ps.stats[STAT_HEALTH]==350);
+  MUST(!memcmp(client.ps.velocity,before.velocity,sizeof(before.velocity)));
+  MUST(!memcmp(client.ps.viewangles,before.viewangles,sizeof(before.viewangles)));
+ }else if(bad)MUST(!ok&&!updates&&error[0]&&!client.damage_blood);
  else{
   MUST(ok&&updates==3);touch(1);
   directions(COD1_BLOCK_LEAN_LEFT|COD1_BLOCK_LEAN_RIGHT);
@@ -226,7 +270,7 @@ static void trial(int stack,int bad){
   directions(0);
   VectorSet(before.velocity,6.5f,-18,42.25f);
  }
- MUST(!memcmp(&before,&client.ps,sizeof(before)));
+ if(bad!=10)MUST(!memcmp(&before,&client.ps,sizeof(before)));
  MUST(gsc_session_destroy(s,error,sizeof(error)));
  #undef MUST
 }
@@ -260,8 +304,8 @@ static void refusals(void){
 }
 int main(void){
  for(int mode=0;mode<2;mode++){
-  for(int bad=0;bad<=9;bad++)trial(mode,bad);
-  printf("PASS mode=%d seat to exit, 16 input pairs, touch and use, prediction, preserved stance and weapon bits, 9 refusals\n",mode);
+  for(int bad=0;bad<=15;bad++)trial(mode,bad);
+  printf("PASS mode=%d seat to exit, 16 input pairs, touch and use, prediction, viewkick and end frame, 14 refusals\n",mode);
  }
  acquisition();refusals();
  puts("PASS 10 atomic player motion refusals");
@@ -277,7 +321,14 @@ def source():
     link = game / "bg_cod1_link_move.h"
     inventory = game / "bg_cod1_inventory.h"
     items = CAMPAIGN / "src/game/gsc_host/g_cod1_item_lifecycle.inc"
+    active = CAMPAIGN / "src/game/g_active.c"
     parts = [
+        extract(host, "static int cod1PlayerNativeBusy", "static int PlayerNativeWeapon("),
+        routine(game / "q_math.c", "void vectoangles("),
+        routine(game / "bg_cod1_combat.h", "static void CW_StoreSpread("),
+        routine(active, "static void G_Cod1FeedbackAngles("),
+        routine(active, "static void G_Cod1PlayerFeedback("),
+        routine(active, "void P_DamageFeedback("),
         extract(inventory, "#define COD1_BLOCK_AUTO_PICKUP", "/* Stable inventory"),
         routine(game / "q_shared.c", "qboolean COM_BitCheck("),
         routine(CAMPAIGN / "src/game/g_items.c", "qboolean G_ItemAutoTouchAllowed("),
@@ -287,7 +338,6 @@ def source():
         routine(items, "static int LiveItemCurrent("),
         extract(ROOT / "src/cgame/cg_predict.c", "static void CG_TouchItem(", "if ( !BG_PlayerTouchesItem(") +
         "cent->visited++;\n}\n",
-        extract(host, "static int cod1PlayerNativeBusy", "static int PlayerNativeWeapon("),
         (game / "gsc_host/g_cod1_player_stance_permissions.inc").read_text(encoding="utf-8"),
         extract(motion, "void PM_UpdateLean(", "\tif ( ps->aiChar )") + "\n}\n",
         extract(link, "enum { C1LINK_FREE", "/* Player prone"),

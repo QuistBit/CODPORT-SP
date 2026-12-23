@@ -123,7 +123,7 @@ static int PlayerNativeInvoke(void *user,const GscPlayerNativeRequest *input,
        PlayerNativeOverlap(input,sizeof(*input),output,sizeof(*output))||
        PlayerNativeOverlap(input,sizeof(*input),error,size)||
        PlayerNativeOverlap(output,sizeof(*output),error,size))return 0;
-    if(input->kind>=GSC_PLAYER_ALLOW_STAND&&input->kind<=GSC_PLAYER_SET_AUTO_PICKUP)return PlayerControlInvoke(input,output,error,size,current,lease);
+    if(input->kind>=GSC_PLAYER_ALLOW_STAND&&input->kind<=GSC_PLAYER_VIEW_KICK)return PlayerControlInvoke(input,output,error,size,current,lease);
     if(input->kind==GSC_PLAYER_SET_ANGLES)return PlayerViewAnglesInvoke(input,output,error,size,current,lease);
     if(input->angles_bits[0]||input->angles_bits[1]||input->angles_bits[2])return 0;
     if(input->kind==GSC_PLAYER_SHELLSHOCK||input->kind==GSC_PLAYER_STOP_SHELLSHOCK){

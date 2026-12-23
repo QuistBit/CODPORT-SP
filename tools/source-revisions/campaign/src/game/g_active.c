@@ -31,6 +31,8 @@ If you have questions concerning this license or the applicable additional terms
 #include "g_cod1_player_lifetime.h"
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
 #include "bg_cod1_stance.h"
+#include "bg_cod1_combat.h"
+extern int G_Cod1GscNativeCampaignActive(void);
 #endif
 #include "g_cod1_player_body_angles.inc"
 
@@ -51,12 +53,64 @@ damage values to that client for pain blends and kicks, and
 global pain sound events for all clients.
 ===============
 */
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+/* GAME 0E910 uses positive angles for both byte fields. The vertical
+ * special case includes coincident viewKick source and player origins. */
+static void G_Cod1FeedbackAngles(const vec3_t from,int *yawByte,int *pitchByte){
+    float yaw=0,pitch;
+    const double pi=(double)3.1415927410125732421875f;
+    if(from[0]==0&&from[1]==0)pitch=from[2]>0?270.0f:90.0f;
+    else{
+        float forward=(float)sqrt((double)from[0]*from[0]+(double)from[1]*from[1]);
+        yaw=(float)(atan2(from[1],from[0])*180.0/pi);
+        pitch=(float)(atan2(from[2],forward)*-180.0/pi);
+        if(yaw<0)yaw+=360.0f;
+        if(pitch<0)pitch+=360.0f;
+    }
+    *yawByte=(int)((double)yaw*(256.0f/360.0f));
+    *pitchByte=(int)((double)pitch*(256.0f/360.0f));
+}
+/* GAME 11990 publishes one event for the accumulated frame. Native
+ * spread is 0..255, stored in the shared port stat in hundredths. */
+static void G_Cod1PlayerFeedback(gentity_t *player){
+    gclient_t *client=player->client;
+    playerState_t *ps=&client->ps;
+    int amount,maximum=client->pers.maxHealth;
+    int64_t total=(int64_t)client->damage_blood+client->damage_armor;
+    int64_t scaled;
+    if(ps->pm_type==PM_DEAD||maximum<=0||total<=0)return;
+    scaled=total*100/maximum;
+    amount=scaled>127?127:(int)scaled;
+    CW_StoreSpread(ps,(float)ps->stats[STAT_COD1_SPREAD]+100.0f*amount);
+    if(client->damage_fromWorld){
+        ps->damagePitch=ps->damageYaw=255;
+        client->damage_fromWorld=qfalse;
+    }else G_Cod1FeedbackAngles(client->damage_from,&ps->damageYaw,&ps->damagePitch);
+    if(level.time>player->pain_debounce_time&&!(player->flags&FL_GODMODE)&&
+       ps->stats[STAT_MAX_HEALTH]>0){
+        int health=ps->stats[STAT_HEALTH],limit=ps->stats[STAT_MAX_HEALTH];
+        int percent=health<=0?0:health>=limit?100:(int)((int64_t)health*100/limit);
+        G_AddEvent(player,EV_PAIN,percent);
+        player->pain_debounce_time=level.time+700;
+    }
+    ps->damageEvent=(int)((unsigned)ps->damageEvent+1u);
+    ps->damageCount=amount;
+    client->damage_blood=client->damage_armor=client->damage_knockback=0;
+}
+#endif
 void P_DamageFeedback( gentity_t *player ) {
 	gclient_t   *client;
 	float count;
 	vec3_t angles;
 
 	client = player->client;
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+    if(player==g_entities&&client==level.clients&&g_gametype.integer==GT_SINGLE_PLAYER&&
+       !client->ps.aiChar&&G_Cod1GscNativeCampaignActive()){
+        G_Cod1PlayerFeedback(player);
+        return;
+    }
+#endif
 	if ( client->ps.pm_type == PM_DEAD ) {
 		return;
 	}

@@ -81,6 +81,14 @@ static int player_native_invoke(GscRuntime *r,const Value *receiver,int descript
     if(kind==GSC_PLAYER_SET_AUTO_PICKUP){
         if(!r->program->map_player_methods_selected||!scalar_get_integer(r,&args[0],line,&request.value))return 0;
     }
+    if(kind==GSC_PLAYER_VIEW_KICK){
+        unsigned i;
+        if(!r->program->map_player_methods_selected||!scalar_get_integer(r,&args[0],line,&request.value))return 0;
+        if(args[1].kind!=V_VECTOR)return rfail(r,line,"viewKick requires a source position");
+        memcpy(request.source_bits,args[1].vector,sizeof(request.source_bits));
+        for(i=0;i<3;i++)if((request.source_bits[i]&0x7f800000u)==0x7f800000u)
+            return rfail(r,line,"viewKick requires a finite source position");
+    }
     if(kind==GSC_PLAYER_SET_ANGLES||kind==GSC_PLAYER_SET_VELOCITY){
         uint32_t *bits=kind==GSC_PLAYER_SET_ANGLES?request.angles_bits:request.velocity_bits;
         const char *name=kind==GSC_PLAYER_SET_ANGLES?"setPlayerAngles":"setVelocity";
