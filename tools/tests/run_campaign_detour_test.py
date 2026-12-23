@@ -269,11 +269,68 @@ int main(void){
   memcpy(old,p,sizeof(old));C1PFSetShort(old,0x38a,81);
   assert(!memcmp(old,out,sizeof(out)));
  }
+ /* Both legs blocked away from the destination. Check the retry,
+  * travel pause and the peer's existing right of way independently. */
+ {
+  static const float d[]={30,31,33,35.296f,37,37.4998f,37.5f,38};
+  int n,paired=0,delayed=0,continued=0;
+  for(n=0;n<1024;n++){
+   int cat=(n&1)?7:1,back=(n>>1)&1,same=(n>>2)&1,live=(n>>3)&1;
+   C1AF14Member *r=v.members+1;
+   Scene both={7};
+   setup(p,&v);
+   v.category=cat;v.inRange=(n>>4)&1;v.goal[0]=-110;
+   if(cat==7)v.delta[0]=v.velocity[0]=0;
+   r->goalKnown=1;r->yieldsToOwner=back;r->inRange=(n>>5)&1;
+   r->trBase[0]=d[(n>>6)&7];
+   v.deadline=live?7300:6450;
+   C1PFSetShort(p,0x38a,same?81:2047);
+   C1PFSetFloat(p,0x3ac,n<512?4.91f:59.99f);C1PFSetFloat(p,0x3b0,0.001f);
+   C1PFSetWord(p,0x3b8,16);
+   memcpy(old,p,sizeof(p));memset(out,0xa5,sizeof(out));memcpy(before,out,sizeof(out));
+   assert(C1AF14Scan(p,&v,&step)&&step.classified==-1&&step.nearIndex==1);
+   if(!(same&&live)&&r->trBase[0]<37.5f){
+    int j;
+    saved=step;
+    for(j=1;j<=3;j++){
+     Scene failed={7,0,0,j};
+     assert(!C1AD14Try(out,p,&v,&step,r->trBase,500,trace,probe,&failed));
+     assert(!memcmp(&step,&saved,sizeof(saved))&&!memcmp(out,before,sizeof(out)));
+    }
+    for(j=214;j<=215;j++){
+     Scene combat={7};
+     assert(!C1AD14Try(out,p,&v,&step,r->trBase,j,trace,probe,&combat));
+     assert(!memcmp(&step,&saved,sizeof(saved))&&!memcmp(out,before,sizeof(out)));
+    }
+   }
+   assert(C1AD14Try(out,p,&v,&step,r->trBase,500,trace,probe,&both));
+   assert(!memcmp(old,p,sizeof(p))&&step.tail==81&&step.store6fe==!same&&step.clearPairs==2);
+   C1PFSetShort(old,0x38a,81);assert(!memcmp(old,out,sizeof(out)));
+   if(same&&live){
+    assert(!step.classified&&!both.probe&&!step.store770&&!step.store774&&step.deadline==7300);
+    continued++;
+   }else if(r->trBase[0]<37.5f){
+    assert(both.probe==3&&!both.world&&step.classified==1&&step.store770&&step.timeout==7000);
+    assert(step.store774==!same&&step.deadline==(same?6450:0));
+    assert(step.pairedStop==!back&&step.peerDelay==back&&C1AF14KeepsPath(&v,&step)==back);
+    if(back)delayed++;
+    else paired++;
+   }else{
+    assert(both.probe==2&&!both.world&&step.classified==(cat==7));
+    assert(step.pairedStop==(cat==7&&!back)&&step.peerDelay==(cat==7&&back&&!r->inRange));
+   }
+  }
+  assert(paired==288&&delayed==288&&continued==256);
+  printf("PASS blocked approach paired=%d peer-held=%d live-retry=%d\n",paired,delayed,continued);
+ }
  /* The selected peer can cross the 37.5 boundary during a live
   * retry. A stationary peer at the owner's goal needs a paired stop.
   * A stop has a separate timeout and does not issue a fresh trace. */
  {
   int retry=0,yield=0;
+  setup(p,&v);
+  C1PFSetFloat(p,0x3ac,12.7f);C1PFSetFloat(p,0x3b0,0.001f);
+  C1PFSetWord(p,0x3b8,16);
   /* For each offset, the eight nibbles give the four occupied
    * distances for each radius pair, before height and arrival. */
   static const unsigned occupied[8]={0x44444444u,0x77777777u,0x77777007u,0x77007000u,

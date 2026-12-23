@@ -166,7 +166,7 @@ static int C1AD14Inner(unsigned char *p,const C1AF14Frame *v,C1AF14Stage *s,
     /* At the end of a travel pause the feet can still be stopped.
      * Retry the same obstruction in category 7. A live deadline for
      * that same peer releases the gait before either leg is queried. */
-    if(v->category==7&&(action!=500||s->nearSquared<1406.25f||
+    if(v->category==7&&(action!=500||s->nearSquared<900.f||
        r->goalKnown!=1||(unsigned)r->inRange>1u))return 0;
     if(s->tail!=r->slot){
         s->tail=r->slot;s->store6fe=1;s->store774=1;s->deadline=0;
@@ -226,6 +226,18 @@ static int C1AD14Inner(unsigned char *p,const C1AF14Frame *v,C1AF14Stage *s,
         }
     }
 blocked:
+    /* When neither leg is available, a close travelling pair also
+     * pauses outside the goal. Keep the retry for the same peer.
+     * If the peer is already yielding, do not make a reciprocal pair.
+     * Overlapping hulls still need the separate contact scan. */
+    if(action==500&&s->nearSquared>=900.f&&s->nearSquared<1406.25f){
+        if(r->goalKnown!=1||(unsigned)r->inRange>1u)return 0;
+        s->classified=1;
+        s->timeout=v->now+500;s->store770=1;
+        s->pairedStop=!r->yieldsToOwner;
+        s->peerDelay=r->yieldsToOwner;
+        return 1;
+    }
     if(v->category==7){
         s->classified=1;
         if(!r->yieldsToOwner||!r->inRange){
