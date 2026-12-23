@@ -4467,6 +4467,46 @@ void CG_WeaponFireRecoil( int weapon ) {
 }
 
 
+/* A script ray has no equipped weapon, owner model or first-person
+ * state. The snapshot sends clientNum in 8 bits, but otherEntityNum
+ * retains all GENTITYNUM_BITS. eventParm is the CW index plus one. */
+static qboolean CG_Cod1WorldFire(const entityState_t *ent) {
+    typedef struct {
+        unsigned revision;
+        cgCod1AliasSet sounds;
+    } shotAlias_t;
+    static shotAlias_t aliases[CW_MAX_DEFS];
+    static char map[sizeof(cgs.mapname)];
+    const cwDef_t *def;
+    shotAlias_t *slot;
+    unsigned revision;
+    int index;
+    if(!cgs.cod1MapEntities || ent->eType!=ET_EVENTS+EV_FIRE_WEAPON ||
+       ent->otherEntityNum!=ENTITYNUM_WORLD)return qfalse;
+    /* Even a malformed script event must not fire the held weapon. */
+    if(ent->number<=0 || ent->number>=ENTITYNUM_WORLD ||
+       ent->eventParm<1 || ent->eventParm>CW_MAX_DEFS)return qtrue;
+    index=ent->eventParm-1;
+    revision=CW_RegistryRevision();
+    def=CW_Get(index);
+    if(!revision || !def || strcmp(CW_String(def,"weaponType"),"bullet"))return qtrue;
+    if(strcmp(map,cgs.mapname)) {
+        memset(aliases,0,sizeof(aliases));
+        memcpy(map,cgs.mapname,sizeof(map));
+    }
+    slot=aliases+index;
+    if(slot->revision!=revision) {
+        cgCod1AliasSet sounds;
+        int n=CG_Cod1AliasSetLoad(CW_String(def,"fireSound"),&sounds);
+        if(revision!=CW_RegistryRevision() || strcmp(map,cgs.mapname))return qtrue;
+        if(!n)return qtrue;
+        slot->sounds=sounds;
+        slot->revision=revision;
+    }
+    CG_Cod1AliasSetPlay(&slot->sounds,ent->pos.trBase,ent->number,CHAN_WEAPON);
+    return qtrue;
+}
+
 /*
 ================
 CG_FireWeapon
@@ -4485,6 +4525,7 @@ void CG_FireWeapon( centity_t *cent ) {
     entityState_t shotState;
     int shotWeapon;
     ent = &cent->currentState;
+    if(CG_Cod1WorldFire(ent))return;
     shotWeapon=CW_ProjectileFireEventWeapon(ent->event,ent->eventParm,ent->aiChar);
     if(shotWeapon!=WP_NONE) {
         shotState=*ent;shotState.weapon=shotWeapon;ent=&shotState;

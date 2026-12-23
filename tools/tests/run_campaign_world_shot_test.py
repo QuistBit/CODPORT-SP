@@ -106,7 +106,7 @@ static int G_Cod1EntityCapture(const gentity_t*t,GscEntityRef*r){
 static int weaponCurrent(uint64_t n){return n==CW_RegistryRevision()&&fault!=1;}
 static void weapon(const char*name,const char*type,int damage,int rifle){
  char text[512];
- int n=snprintf(text,sizeof(text),"WEAPONFILE\\weaponType\\%s\\damage\\%d\\rifleBullet\\%d",type,damage,rifle);
+ int n=snprintf(text,sizeof(text),"WEAPONFILE\\weaponType\\%s\\damage\\%d\\rifleBullet\\%d\\fireSound\\%s",type,damage,rifle,name);
  int i=cwCount++;
  assert(n>0&&CW_Parse(cwDefs+i,name,text,n)>=0);
  cwFamilyRoot[i]=i;
@@ -114,11 +114,79 @@ static void weapon(const char*name,const char*type,int damage,int rifle){
  row->definitionPresent=row->namePresent=1;strcpy(row->name,name);row->resourceReceipt=cwDefs[i].hash;
  cod1ActorWeaponFields.table.rowCount=cwCount+1;
 }
+#include "bg_cod1_soundalias.h"
+static struct {char mapname[MAX_QPATH];qboolean cod1MapEntities;}cgs={"maps/a.bsp",qtrue};
+static int plays,opens,aliasHandle,mutate;
+static const char table[]=
+ "name,file,loadspec\n"
+ "bar,guns/one.wav\n"
+ "mp40,guns/two.wav\n"
+ "range_only,guns/three.wav,a\n"
+ "range_only,guns/four.wav,b\n";
+static int testsOpen(const char*name,fileHandle_t*h,int mode){
+ assert(mode==FS_READ&&!strcmp(name,"soundaliases/iw_sound.csv"));*h=77;++opens;return sizeof(table)-1;
+}
+static void testsRead(void*p,int n,fileHandle_t h){
+ assert(h==77&&n==sizeof(table)-1);memcpy(p,table,n);
+}
+static int testsRegister(const char*name){
+ if(mutate)CW_RegistryChanged();
+ if(!strcmp(name,"sound/guns/one.wav"))return 81;
+ if(!strcmp(name,"sound/guns/two.wav"))return 82;
+ if(!strcmp(name,"sound/guns/three.wav"))return 83;
+ assert(!strcmp(name,"sound/guns/four.wav"));return 84;
+}
+static void testsPlay(const float*o,int ent,int chan,int handle,float gain,float pitch,float lo,float hi){
+ assert(o&&o[0]==2&&o[1]==3&&o[2]==4&&ent>=801&&ent<=803&&chan==CHAN_WEAPON);
+ assert(gain==.8f&&pitch==1&&lo==120&&hi==0);
+ ++plays;aliasHandle=handle;
+}
+#define trap_FS_FOpenFile testsOpen
+#define trap_FS_Read testsRead
+#define trap_FS_FCloseFile(h) assert((h)==77)
+#define trap_S_RegisterSound testsRegister
+#define trap_Cod1StartAliasSound testsPlay
+#define CG_Cod1AliasUnit() .5f
+@SOUND@
+@CLIENT@
+static void snapshotCheck(entityState_t e){
+ int n=plays;
+ /* clientNum is an unsigned byte on the wire. */
+ e.clientNum&=255;
+ assert(CG_Cod1WorldFire(&e)&&plays==n+1);
+ assert(aliasHandle==(e.eventParm==1?81:e.eventParm==2?82:83));
+ int i=opens;
+ assert(CG_Cod1WorldFire(&e)&&opens==i&&plays==n+2);
+ e.eventParm=3;assert(CG_Cod1WorldFire(&e)&&plays==n+2);
+ e.eventParm=0;assert(CG_Cod1WorldFire(&e)&&plays==n+2);
+ e.eventParm=255;assert(CG_Cod1WorldFire(&e)&&plays==n+2);
+ e.eventParm=1;e.otherEntityNum=0;assert(!CG_Cod1WorldFire(&e));
+ e.otherEntityNum=ENTITYNUM_WORLD;e.eType=ET_PLAYER;assert(!CG_Cod1WorldFire(&e)&&plays==n+2);
+ e.eType=ET_EVENTS+EV_FIRE_WEAPON;cgs.cod1MapEntities=qfalse;
+ assert(!CG_Cod1WorldFire(&e));cgs.cod1MapEntities=qtrue;
+}
+static void reloadCheck(void){
+ entityState_t e={0};
+ int n=plays;
+ e.pos.trBase[0]=2;e.pos.trBase[1]=3;e.pos.trBase[2]=4;
+ e.otherEntityNum=ENTITYNUM_WORLD;e.number=801;e.eType=ET_EVENTS+EV_FIRE_WEAPON;e.eventParm=5;
+ strcpy(cgs.mapname,"maps/b.bsp");
+ assert(CG_Cod1WorldFire(&e)&&plays==n+1&&aliasHandle==84);
+ int i=opens;CW_RegistryChanged();mutate=1;
+ assert(CG_Cod1WorldFire(&e)&&plays==n+1&&opens==i+1);
+ mutate=0;
+ assert(CG_Cod1WorldFire(&e)&&plays==n+2&&opens==i+2);
+ strcpy(cgs.mapname,"maps/a.bsp");
+ assert(CG_Cod1WorldFire(&e)&&aliasHandle==83&&plays==n+3);
+ cod1ActorWeaponFields.receipt=CW_RegistryRevision();
+ puts("PASS WORLD fire aliases, 8-bit client, no slot, map and table changes");
+}
 static gentity_t *TurretShotAllocate(const float p[3],GscEntityRef*r){
  if(fault==6)return NULL;
  *r=(GscEntityRef){44,801+events,1};++events;
  gentity_t*t=g_entities+r->slot;
  memset(t,0,sizeof(*t));memcpy(t->r.currentOrigin,p,12);
+ t->s.number=r->slot;memcpy(t->s.pos.trBase,p,12);
  t->r.svFlags=SVF_NOCLIENT;
  if(fault==7)cod1TurretShotRandom.crt++;
  return t;
@@ -139,7 +207,7 @@ void trap_LinkEntity(gentity_t*t){
   assert(t->r.currentOrigin[0]==2&&t->r.currentOrigin[1]==3&&t->r.currentOrigin[2]==4);
   assert(t->s.eventParm==1||t->s.eventParm==2||t->s.eventParm==5);
   if(t->s.eventParm==5)assert(t->s.weapon==WP_NONE);
-  record(SHOT);
+  snapshotCheck(t->s);record(SHOT);
  }
  if(fault==9)level.time++;
 }
@@ -280,6 +348,7 @@ void setup_world(GscSession*s){
   if(n==7)assert(cancelled==1);
   if(n==8)assert(!cancelled&&!links);
  }
+ reloadCheck();
  puts("PASS paired ray requests, two CRT draws on misses, trigger draw, player width, vehicle, 13 segments, 18 refusals");
  reset(0,0);
 }
@@ -296,11 +365,22 @@ void expect_world(void){
 
 def engine():
     code = CHECK
+    client = LANE.parent / "cgame"
+    weapon = (client / "cg_weapons.c").read_text(encoding="utf-8")
+    assert weapon.index("if(CG_Cod1WorldFire(ent))return;") < weapon.index("shotWeapon=CW_ProjectileFireEventWeapon(")
+    view = (client / "cg_cod1_viewmodel.h").read_text(encoding="utf-8")
+    a = view.index("#define CW_CGAME_ALIAS_VARIANTS")
+    typ = view[a:view.index("static cgCod1AliasSet", a)]
+    a = view.index("static int CG_Cod1AliasSetPick(")
+    impl = view[a:view.index("typedef struct {qhandle_t model;", a)]
+    code = code.replace("@SOUND@", typ+"@LOAD@\n"+impl)
     header = (LANE / "g_cod1_actor.h").read_text(encoding="utf-8")
     a = header.index("#define COD1_ACTOR_REGISTERED_WEAPONS_MAX")
     b = header.index("} cod1ActorWeaponFieldHost_t;", a)
     code = code.replace("@TABLE@", header[a:b+len("} cod1ActorWeaponFieldHost_t;")])
     for key, path, sig in [
+        ("@LOAD@", client / "cg_cod1_viewmodel.h", "static int CG_Cod1AliasSetLoad("),
+        ("@CLIENT@", client / "cg_weapons.c", "static qboolean CG_Cod1WorldFire("),
         ("@EQUAL@", HOST / "g_cod1_actor_weapon_fields.inc", "static int ActorWeaponTextEqual("),
         ("@LOCATION@", LANE / "gsc_host/g_cod1_actor_shoot.inc", "static int ActorBulletLocation("),
     ]:
