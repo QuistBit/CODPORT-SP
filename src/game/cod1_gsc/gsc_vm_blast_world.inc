@@ -28,6 +28,11 @@ static int blast_vm_current(const BlastVmScope *b){
         b->host.radius==r->blast.radius&&b->host.user==r->blast.user&&
         !memcmp(&b->event,&b->seal,sizeof(b->seal));
 }
+uint64_t gsc_runtime_blast_world_identity(const GscRuntime *r,uint64_t epoch,int logical){
+    const BlastVmScope *b=r?r->blast_operation:NULL;
+    return b&&!b->checking&&b->activation.r==r&&b->now==logical&&epoch&&
+        b->map.receipt==epoch&&blast_vm_current(b)?b->runtime:0;
+}
 static int blast_vm_event_final(void *opaque){
     BlastVmScope *b=opaque;
     GscRuntime *r=b->activation.r;

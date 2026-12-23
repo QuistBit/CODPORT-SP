@@ -117,6 +117,17 @@ void G_Damage(gentity_t*e,gentity_t*inflictor,gentity_t*attacker,vec3_t dir,vec3
   GscCombatEventTicket ticket;
   G_Cod1GscTestCombatCapture(e,attacker,&ticket);
   assert(ticket.sourceTracked==1&&ticket.source.kind==COD1_DAMAGE_SOURCE_WORLD);
+  if(fault==15){
+   int now=level.time-700;
+   uint64_t runtime=gsc_session_blast_world_identity(gscTestSession,gscTestId,41,now);
+   assert(runtime&&G_Cod1GscBlastActorCurrent(&ticket,9,runtime,level.time));
+   assert(!G_Cod1GscBlastActorCurrent(&ticket,10,runtime,level.time));
+   assert(!G_Cod1GscBlastActorCurrent(&ticket,9,runtime+1,level.time));
+   assert(!G_Cod1GscBlastActorCurrent(&ticket,9,runtime,level.time-1));
+   assert(!gsc_session_blast_world_identity(gscTestSession,gscTestId+1,41,now));
+   assert(!gsc_session_blast_world_identity(gscTestSession,gscTestId,42,now));
+   assert(!gsc_session_blast_world_identity(gscTestSession,gscTestId,41,now+1));
+  }
   if(fault==16)attacker->classname="retired";
   wounds=G_Cod1GscTestCombatDamageEvent(&ticket,damage);
   if(wounds)deaths=G_Cod1GscTestCombatDeathEvent(&ticket);
@@ -225,6 +236,7 @@ static void trial(int stack,int bad){
   if(bad==10||bad==15){
    uint64_t gen;
    MUST(ok&&eyes==0&&hits[0]==0&&hits[2]==1&&wounds==1&&deaths==1&&checks==(bad==15?0:4));
+   MUST(!gsc_session_blast_world_identity(s,gscTestId,41,level.time-700));
    MUST(gsc_session_blast_world_event(s,gscTestId,(GscWorldEvent){{41,2,1},41,1,1},world_current,g_entities+2)<0);
    level.time+=50;level.framenum++;
    MUST(gsc_session_r237_frame_begin(s,gscTestId,level.time,&gen,error,sizeof(error)));

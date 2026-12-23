@@ -36,13 +36,13 @@ typedef struct {
  struct {int lifeWords[32];}defaults;
  cod1ActorCriticalState_t critical;
 } cod1ActorRecord_t;
-typedef struct {GscEntityRef owner;int tracked;struct {int kind;GscEntityRef entity;}attacker;}GscCombatEventTicket;
+typedef struct {GscEntityRef owner;int tracked,world;struct {int kind;GscEntityRef entity;}attacker;}GscCombatEventTicket;
 enum {C1PER14_SLOTS=4};
 static cod1ActorRecord_t cod1Actors[2];
 static struct {struct {unsigned team;}defaults;} cod1Sentients[4];
 static C1GARecord cod1GenericActors[1];
 static const cod1ActorLease_t source={{9,0,1},0,0,1,7},victim={{9,4,2},0,1,2,10};
-static gentity_t g_entities[22];
+static gentity_t g_entities[ENTITYNUM_WORLD+1];
 static struct {int time,num_entities,spawning,restarted;}level={149800,6};
 static int cod1EntityReady=1,cod1ActorByEntity[22]={[4]=1};
 static uint64_t cod1EntityEpoch=9;
@@ -96,7 +96,26 @@ static int ActorDamageProjection(cod1ActorRecord_t*a,uint64_t runtime,int killed
  return SDQueuePlan(&a->critical,killed,active,0,out);
 }
 static void G_Cod1GscTestCombatCapture(gentity_t*e,gentity_t*p,GscCombatEventTicket*t){
- t->tracked=1;t->owner=victim.entity;t->attacker.kind=GSC_EVENT_ENTITY;t->attacker.entity=source.entity;
+ assert(e==g_entities+4);
+ t->tracked=1;t->owner=victim.entity;
+ if(p==g_entities+ENTITYNUM_WORLD){t->world=1;return;}
+ assert(p==g_entities);
+ t->attacker.kind=GSC_EVENT_ENTITY;t->attacker.entity=source.entity;
+}
+static int G_Cod1GscBlastActorCurrent(const GscCombatEventTicket*t,uint64_t serial,uint64_t runtime,int now){
+ assert(t->tracked&&t->world&&ActorRefEqual(&t->owner,&victim.entity));
+ return fault!=30&&serial==10&&runtime==66&&now==level.time;
+}
+static int blastLog[8];
+static int G_Cod1GscTestCombatDamageEvent(const GscCombatEventTicket*t,int take){
+ assert(t->world&&take>0&&events<8);blastLog[events++]=take;
+ if(fault==31)cod1GenericActors->runtime++;
+ if(fault==32)cod1Actors->nativeData.entity.health=g_entities[4].health=11;
+ return fault!=33;
+}
+static int G_Cod1GscTestCombatDeathEvent(const GscCombatEventTicket*t){
+ assert(t->world&&events<8&&events>=1&&blastLog[events-1]>0);
+ blastLog[events++]=0;return fault!=34;
 }
 static int G_Cod1GscPlayerImpactEvent(GscCombatEventTicket*t,int take,int damage){
  assert(damage==(take>0));assert(damage==!(events&1));++events;
@@ -267,7 +286,10 @@ static void world(void){
  ++q.epoch;assert(!ActorDirectHit(NULL,&w,&h,dir,105));--q.epoch;
  ++q.now_ms;assert(!ActorDirectHit(NULL,&w,&h,dir,105));--q.now_ms;
  assert(!ActorDirectHit(&source.entity,&w,&h,dir,105)&&!ActorDirectHit(NULL,NULL,&h,dir,105));
- assert(!ActorPhysicalImpact(NULL,&w,victim.entity,10,NULL,h.trace.endpos,dir,105));
+ assert(!ActorPhysicalImpact(NULL,&w,victim.entity,10,NULL,h.trace.endpos,dir,105,0));
+ assert(!ActorPhysicalImpact(NULL,&w,victim.entity,10,NULL,h.trace.endpos,dir,105,1));
+ assert(!ActorPhysicalImpact(&source.entity,NULL,victim.entity,10,NULL,h.trace.endpos,dir,105,1));
+ assert(!ActorPhysicalImpact(NULL,NULL,victim.entity,0,&h.part,h.trace.endpos,dir,105,1));
  assert(!worldDamage&&!worldDeath&&!events&&!finishes);
  puts("PASS 240 WORLD hits with location and armor, pending death, callbacks and 11 refusals");
 }
@@ -304,6 +326,32 @@ int main(void){
  reset();a->nativeData.entity.health=g_entities[4].health=100;
  assert(G_Cod1ActorBlastDamage(&source.entity,&area,h.trace.endpos,dir,20));
  assert(g_entities[4].health==80&&events==1&&finishes==1&&lastGroup==0&&a->alive);
+ for(int hp=1;hp<=117;hp+=4)for(int amount=1;amount<=270;amount+=23){
+  reset();a->nativeData.entity.health=g_entities[4].health=hp;
+  assert(G_Cod1ActorScriptBlastDamage(&area,h.trace.endpos,dir,amount));
+  assert(finishes==1&&lastGroup==0&&a->damageWorldEpoch==9&&!a->damageAttacker.serial);
+  assert(g_entities[4].health==hp-amount&&a->nativeData.entity.health==hp-amount);
+  assert(events==1+(hp<=amount)&&blastLog[0]==amount&&(hp>amount||blastLog[1]==0));
+  assert(hp>amount?a->alive:ActorDeathLifetime(a));
+ }
+ for(int active=9;active<=11;active+=2){
+  reset();a->nativeData.entity.health=g_entities[4].health=100;a->allowDeathCC=0;
+  a->critical.stack[0]=a->turretMount.currentStack[0]=active;
+  assert(G_Cod1ActorScriptBlastDamage(&area,h.trace.endpos,dir,236));
+  assert(a->deathPendingD0&&g_entities[4].health==1&&events==1&&finishes==1&&blastLog[0]==99);
+  assert(G_Cod1ActorScriptBlastDamage(&area,h.trace.endpos,dir,236)&&events==1&&finishes==1);
+ }
+ for(int code=30;code<=34;code++){
+  reset();fault=code;
+  int ok=G_Cod1ActorScriptBlastDamage(&area,h.trace.endpos,dir,236);
+  assert(ok==(code==32)&&finishes==ok&&events==(code==30?0:code==34?2:1));
+  assert(g_entities[4].health==(ok?11:code==30?1:-235));
+ }
+ reset();area.serial++;assert(!G_Cod1ActorScriptBlastDamage(&area,h.trace.endpos,dir,236));
+ area.serial--;area.entity.generation++;assert(!G_Cod1ActorScriptBlastDamage(&area,h.trace.endpos,dir,236));
+ area.entity.generation--;assert(!G_Cod1ActorBlastDamage(NULL,&area,h.trace.endpos,dir,236));
+ fault=5;assert(!G_Cod1ActorScriptBlastDamage(&area,h.trace.endpos,dir,236)&&!events&&!finishes);
+ puts("PASS 360 WORLD radius hits, protected states, stale ACTOR/VM, healing and callback refusals");
  puts("PASS same-tick player impacts, single SET 6, selected death, health floor, blast without a bone and stale receivers");
  return 0;
 }

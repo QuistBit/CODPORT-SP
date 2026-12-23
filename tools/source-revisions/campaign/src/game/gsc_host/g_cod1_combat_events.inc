@@ -17,6 +17,21 @@ static int GscTestBlastWorldCurrent(const void *p,GscWorldEvent e){
         GscTestWorldCurrent(w,e)&&GscTestBlastEventsProducerActive()&&!gscTestBlastEvents.failed&&
         GscTestBlastEventsLeaseIdentity(w->session,w->id,e.epoch,b->incarnation);
 }
+/* Validate the allocation and VM at the damage boundary, before either
+ * health copy can change. A player grenade or magicbullet has no such scope. */
+int G_Cod1GscBlastActorCurrent(const GscCombatEventTicket*ticket,uint64_t serial,uint64_t runtime,int now){
+    const GscTestBlastEventQueue *q=&gscTestBlastEvents;
+    GscWorldCombat b={0};
+    GscWorldEvent e={0};
+    if(!ticket||!serial||!runtime||now!=level.time||ticket->attacker.kind!=GSC_EVENT_UNDEFINED||
+       !GscTestBlastEventsProducerActive()||q->failed||ticket->owner.epoch!=q->epoch||
+       !GscTestBlastEventsLeaseIdentity(q->session,q->id,q->epoch,q->incarnation))return 0;
+    b.session=q->session;b.id=q->id;b.actorSerial=serial;b.ticket=*ticket;
+    b.frame=level.framenum;b.time=now;
+    e.owner=ticket->owner;e.epoch=q->epoch;
+    return GscTestWorldScope(&b,e)&&
+        gsc_session_blast_world_identity(q->session,q->id,q->epoch,q->logical_ms)==runtime;
+}
 static int GscTestBlastWorldEvent(const GscCombatEventTicket*ticket,int take,int damage){
     GscBlastWorldCombat b={0};
     GscWorldEvent e;

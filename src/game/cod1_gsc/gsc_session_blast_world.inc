@@ -10,6 +10,13 @@ int gsc_session_select_blast_world_events(GscSession*s){
        !s->root_map_enabled||!s->r237_frame_buckets_enabled||!s->execution_extensions)return 0;
     s->blast_world_enabled=1;return 1;
 }
+uint64_t gsc_session_blast_world_identity(const GscSession*s,uint64_t id,uint64_t epoch,int logical){
+    if(!s||!s->busy||s->abort_requested||s->view.error[0]||s->view.state!=GSC_SESSION_RUNNING||
+       !s->blast_world_enabled||!s->blast_world_active||!s->runtime||!s->root_map_enabled||
+       !s->root_map.current||s->root_map.receipt!=epoch||!id||id!=s->view.session_id||
+       logical!=s->view.logical_ms)return 0;
+    return gsc_runtime_blast_world_identity(s->runtime,epoch,logical);
+}
 int gsc_session_blast_world_event(GscSession*s,uint64_t id,GscWorldEvent e,GscWorldCurrent current,const void *p){
     SessionWorldBorrow b;
     int matched;
