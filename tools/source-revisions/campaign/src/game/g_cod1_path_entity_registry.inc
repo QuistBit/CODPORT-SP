@@ -88,7 +88,9 @@ void G_Cod1PathTriggerProjectedBorn(gentity_t*ent,const GscEntityRef*ref,int kin
     !ent->r.bmodel||ent->s.modelindex<=0||ent->s.eType!=ET_INVISIBLE||
     ent->r.contents!=CONTENTS_TRIGGER||!(ent->r.svFlags&SVF_NOCLIENT)||ent->touch||
     (kind==3?!ent->use:!!ent->use)||
-    (kind==5?(ent->spawnflags!=0&&ent->spawnflags!=3):ent->spawnflags!=0))return;
+    /* GAME 44050 calls 43890 unconditionally. Damage class filters
+     * are consumed later by 43DD0, not by the inline brush constructor. */
+    (kind==5?(unsigned)ent->spawnflags>511u:ent->spawnflags!=0))return;
  for(i=0;i<3;i++)if(ent->r.currentAngles[i]!=0||!isfinite(ent->r.currentOrigin[i])||
     !isfinite(ent->r.mins[i])||!isfinite(ent->r.maxs[i])||ent->r.mins[i]>ent->r.maxs[i])return;
  r->flags=0;r->nativeContents=kind==3?0x00200000u:kind==4?0x20000000u:0x405c0008u;
@@ -170,6 +172,57 @@ void G_Cod1PathTriggerMultipleBorn(gentity_t*ent,const GscEntityRef*ref){
  if(!Cod1MultipleBound(r,ent))return;
  /* 43A60 never alters the path bits of the original BSP allocation. */
  r->flags=0;r->present=1;r->birth=3;
+}
+/* Allow a physical pose update, never a descriptor replacement. Only
+ * actual completed BSP constructors own this transition. In particular
+ * trigger_friendlychain does not inherit trigger_multiple's VM method. */
+extern int G_Cod1DamageTriggerThreadCurrent(const GscEntityRef *,uint64_t);
+static int Cod1TriggerRole(const GscEntityRef *q,const entityShared_t *before){
+ const C1PathEntityRecord *r;
+ const gentity_t *e;
+ if(!q||q->slot<MAX_CLIENTS||q->slot>=ENTITYNUM_MAX_NORMAL||!G_Cod1EntitySameAllocation(q))return 0;
+ r=cod1PathEntities+q->slot;e=g_entities+q->slot;
+ if(!r->present||r->birth!=3||!r->zeroAngles||r->flags||memcmp(q,&r->entity,sizeof(*q))||
+    !e->classname||e->s.number!=(int)q->slot||e->client||e->item||!e->inuse||
+    !e->r.bmodel||!e->r.linked||!(e->r.svFlags&SVF_NOCLIENT)||
+    e->s.eType!=ET_INVISIBLE||r->model<=0||r->model!=e->s.modelindex||e->spawnflags!=r->spawnflags)return 0;
+ if(r->kind==2)return !r->projected&&Cod1MultipleBound(r,e)?2:0;
+ if(!r->projected||r->shape.contents!=CONTENTS_TRIGGER||e->r.contents!=r->shape.contents||
+    memcmp(before?before:&e->r,&r->shape,sizeof(r->shape))||e->s.eType!=r->type||
+    e->takedamage!=r->takedamage||e->touch!=r->touch||e->use!=r->use)return 0;
+ if(r->kind==3&&r->nativeContents==0x00200000u&&G_Cod1TriggerUseEligible(e))return 3;
+ if(r->kind==5&&r->nativeContents==0x405c0008u&&G_Cod1DamageTriggerThreadCurrent(q,q->generation))return 5;
+ return 0;
+}
+int G_Cod1PathTriggerRole(const GscEntityRef *q){return Cod1TriggerRole(q,NULL);}
+int G_Cod1PathTriggerRelink(const GscEntityRef*q,int kind,const entityShared_t*before,
+ const float *origin,const float *angles){
+ entityShared_t next;
+ const gentity_t *e;
+ int i,rotated;
+ float radius;
+ if(!before||!origin||!angles||!kind||Cod1TriggerRole(q,before)!=kind||
+    !before->linked||before->linkcount<0||before->linkcount==INT_MAX)return 0;
+ e=g_entities+q->slot;
+ next=*before;
+ ++next.linkcount;
+ memcpy(next.currentOrigin,origin,12);memcpy(next.currentAngles,angles,12);
+ /* SV_LinkEntity computes conservative radial bounds for a rotated
+  * inline model and expands all six faces by one unit. */
+ rotated=angles[0]||angles[1]||angles[2];
+ radius=rotated?RadiusFromBounds(next.mins,next.maxs):0;
+ for(i=0;i<3;i++){
+    if(!isfinite(origin[i])||!isfinite(angles[i]))return 0;
+    next.absmin[i]=origin[i]+(rotated?-radius:next.mins[i]);
+    next.absmax[i]=origin[i]+(rotated?radius:next.maxs[i]);
+    next.absmin[i]-=1;next.absmax[i]+=1;
+    if(!isfinite(next.absmin[i])||!isfinite(next.absmax[i]))return 0;
+ }
+ if(memcmp(&e->r,&next,sizeof(next)))return 0;
+ /* The shape for a projected trigger is compared byte-for-byte on the
+  * next path and contact reads. Keep every non-pose field unchanged. */
+ if(kind!=2)cod1PathEntities[q->slot].shape=next;
+ return 1;
 }
 /* The R204 fence passes the linked snapshot after server unlink.
  * Compare it to the constructor record, never to a replacement slot.

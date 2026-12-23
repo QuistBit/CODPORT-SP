@@ -1395,13 +1395,15 @@ static int EntityControlSetOrigin( void *user, const GscEntityRef *ref,
                                    const float origin[3], char *error, size_t size ) {
     gentity_t *ent;
     vec3_t position;
-    int i;
+    int i,role;
+    entityShared_t before;
     if ( !EntityValidate( NULL, ref ) ) {
         EntityError( error, size, "control origin received a stale entity reference" );
         return 0;
     }
     ent = &g_entities[ref->slot];
-    if ( !EntityTriggerOriginEligible( ent ) ) {
+    role=ent->r.bmodel && EntityControlInlineModel(ent)?G_Cod1PathTriggerRole(ref):0;
+    if ( !role && !EntityTriggerOriginEligible( ent ) ) {
         /* Existing nonsolid script entity semantics remain owned by the
          * accepted R84 path. Solid brushes and actors still reach its refusal. */
         return EntitySetOrigin( user, ref, origin, error, size );
@@ -1420,6 +1422,7 @@ static int EntityControlSetOrigin( void *user, const GscEntityRef *ref,
     /* This changes an admitted invisible nonsolid trigger's query position,
      * not a solid mover's pushing behavior. Link computes its current bounds.
      * No entity pointer is used after a callback until identity is checked. */
+    before=ent->r;
     G_SetOrigin( ent, position );
     VectorCopy( position, ent->s.origin );
     trap_LinkEntity( ent );
@@ -1427,7 +1430,9 @@ static int EntityControlSetOrigin( void *user, const GscEntityRef *ref,
         EntityError( error, size, "trigger retired during position update" );
         return 0;
     }
-    if ( !EntityTriggerOriginEligible( &g_entities[ref->slot] ) ) {
+    if ( role ? (!EntityControlInlineModel(ent)||memcmp(ent->s.origin,position,12)||
+                   !G_Cod1PathTriggerRelink(ref,role,&before,position,before.currentAngles)) :
+                 !EntityTriggerOriginEligible( &g_entities[ref->slot] ) ) {
         EntityError( error, size, "trigger changed eligibility during position update" );
         return 0;
     }

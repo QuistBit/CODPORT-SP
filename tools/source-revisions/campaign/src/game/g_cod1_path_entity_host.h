@@ -65,6 +65,9 @@ void G_Cod1PathTriggerMultipleBorn(gentity_t *,const GscEntityRef *);
  * Native contents are projected only inside PathWorld Begin/End; the
  * existing interaction representation remains unchanged outside it. */
 void G_Cod1PathTriggerProjectedBorn(gentity_t *,const GscEntityRef *,int);
+/* Current BSP brush, or zero. Relink accepts one server publication. */
+int G_Cod1PathTriggerRole(const GscEntityRef *);
+int G_Cod1PathTriggerRelink(const GscEntityRef *,int,const entityShared_t *,const float *,const float *);
 /* Scoped native6DBB0 contents dependency, not graph publication. Begin
  * validates the complete current inuse cohort before any contents change.
  * 1=active, 0=refused unchanged, -1=interrupted after starting. For 1/-1 a
