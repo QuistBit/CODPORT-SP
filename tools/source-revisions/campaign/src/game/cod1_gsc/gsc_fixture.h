@@ -365,11 +365,12 @@ typedef struct { void *user; GscMissionGateCallback query_gate;
  * retain ordinary VM evaluation, then their values are ignored. Numeric int32
  * promotion and finite float32 vectors/scalars are the bounded port domain.
  * Local script shadowing is first; native receivers, threads and refs remain
- * unsupported. No script result, event index, player-ignore or LOS policy is
- * invented here: the copied typed host callback owns the actual game effect. */
+ * unsupported. The optional map filter is captured per script blast.
+ * The typed host owns visibility, targets and actual damage. */
 GscProgram *gsc_program_create_with_blast(void);
-enum { GSC_BLAST_RADIUS=1 };
-typedef struct { int kind; float origin[3], radius, inner_damage, outer_damage; } GscBlastEvent;
+int gsc_program_select_blast_player_filter(GscProgram *);
+enum { GSC_BLAST_RADIUS=1, GSC_BLAST_SET_PLAYER_IGNORE=2 };
+typedef struct { int kind; float origin[3], radius, inner_damage, outer_damage; int ignore_player; } GscBlastEvent;
 typedef int (*GscBlastCallback)(void *, int logical_ms, const GscBlastEvent *,
     char *error, size_t error_size);
 typedef struct { void *user; GscBlastCallback radius; } GscBlastHost;

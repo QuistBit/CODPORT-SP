@@ -1,0 +1,192 @@
+"""Run linked filter calls through both VMs, Session, GAME and the real radius/LOS path."""
+import argparse
+from pathlib import Path
+import subprocess
+import tempfile
+
+from run_campaign_vehicle_event_test import ROOT, CAMPAIGN, stage
+
+CHECK = r"""
+#include <assert.h>
+#include <stdio.h>
+#include <math.h>
+#define COD1_GSC_TEST_WIP 1
+#include "g_local.h"
+#include "gsc_fixture.h"
+#include "gsc_session.h"
+#include "g_cod1_entity_host.h"
+
+void __cdecl G_Printf(const char*fmt,...){(void)fmt;}
+static int fault,live,eyes,probes[8],hits[8],entered,ended,active,load;
+static uint64_t gscTestId;
+static GscSession *gscTestSession;
+static int gscTestCompleted,gscTestStopRequested,gscTestEntityMode=43;
+static struct {int failed;}gscTestBlastEvents;
+static int cert(uint64_t n){return n==41&&live;}
+static int GscTestModuleReadCurrent(void){return live;}
+static void GscTestError(char*e,size_t cap,const char*m){if(cap)snprintf(e,cap,"%s",m);}
+static int GscTestBlastEventsBegin(uint64_t id,uint64_t epoch,int ms,char*e,size_t cap){
+ GscSessionSnapshot view;
+ assert(!active&&id==gscTestId&&epoch==41&&gsc_session_snapshot(gscTestSession,&view));
+ assert(view.busy&&view.state==GSC_SESSION_RUNNING&&view.logical_ms==ms);
+ assert(ms==level.time-700);
+ active=1;entered++;return 1;
+}
+static int GscTestBlastEventsEnd(char*e,size_t cap){
+ assert(active);active=0;ended++;return 1;
+}
+level_locals_t level;
+gentity_t g_entities[MAX_GENTITIES];
+static gclient_t client;
+vmCvar_t g_gametype;
+qboolean G_Cod1MapEntities(void){return qtrue;}
+uint64_t G_Cod1EntityMapEpoch(void){return 41;}
+int G_Cod1EntityCapture(const gentity_t*e,GscEntityRef*r){
+ assert(e==g_entities||e==g_entities+2);
+ r->epoch=41;r->generation=1;r->slot=e->s.number;return 1;
+}
+int G_Cod1EntitySameAllocation(const GscEntityRef*r){return r&&r->epoch==41&&r->generation==1;}
+int G_Cod1ScriptBlastNonActor(const gentity_t*e){return e==g_entities+2;}
+int trap_EntitiesInBox(const vec3_t mins,const vec3_t maxs,int*slots,int cap){
+ assert(active&&mins[0]<-128&&maxs[0]>128&&cap>=2);
+ slots[0]=0;slots[1]=2;
+ if(fault==6)live=0;
+ return 2;
+}
+void CalcMuzzlePointForActivate(gentity_t *e,vec3_t f,vec3_t r,vec3_t up,vec3_t end){
+ assert(e==g_entities&&active);eyes++;
+ VectorSet(end,0,0,48);
+}
+int trap_Cod1SpatialPointTrace(const cod1SpatialTraceQuery_t*q,trace_t*t){
+ int slot=q->passEntity[0];
+ assert(active&&q->contentsMask==0x0280e091u&&q->passEntity[1]==ENTITYNUM_NONE);
+ assert(slot==0||slot==2);
+ probes[slot]++;
+ t->fraction=fault==5&&!slot?0.25f:1.0f;
+ return COD1_SPATIAL_OK;
+}
+void G_Damage(gentity_t*e,gentity_t*inflictor,gentity_t*attacker,vec3_t dir,vec3_t point,int damage,int flags,int mod){
+ assert(!inflictor&&attacker==g_entities+ENTITYNUM_WORLD&&active);
+ assert(flags==(DAMAGE_RADIUS|DAMAGE_NO_KNOCKBACK)&&mod==MOD_EXPLOSIVE&&dir[2]==24);
+ assert((e==g_entities&&damage==84)||(e==g_entities+2&&damage==68));
+ hits[e->s.number]++;e->health-=damage;
+}
+#include "g_cod1_script_blast.inc"
+#include "gsc_host/g_cod1_blast_host.inc"
+static int lookup(void*u,const char*a,const char*b,GscEntityRef*e,int*f,char*m,size_t n){abort();return 0;}
+static int entity_write(void*u,const GscEntityRef*e,const float*p,char*m,size_t n){abort();return 0;}
+static int valid(void*u,const GscEntityRef*e){abort();return 0;}
+static int player(void*u,const GscPlayerNativeRequest*q,GscPlayerNativeResult*r,char*err,size_t n,int(*f)(void*),void*c){abort();return 0;}
+static int gate(void*u,uint64_t id,int t,int kind,int phase,int*on,char*e,size_t n){*on=0;return 1;}
+static int send_console(void*u,uint64_t id,int t,const GscConsoleEvent*v,char*e,size_t n){abort();return 0;}
+static int fog(void*u,uint64_t id,int now,const GscFogEvent*e){abort();return 0;}
+static int script(void*u,const char*path,GscSessionSource*src,char*err,size_t n){
+ const char*text=NULL;
+ if(!strcmp(path,"maps/blast.gsc")){
+  text="main(){maps\\shared::toggle(true);fire();wait .05;maps\\shared::toggle(false);fire();}"
+       "fire(){radiusDamage((0,0,0),128,84,20);}";
+  if(fault==1)text="main(){setPlayerIgnoreRadiusDamage();}";
+  if(fault==2)text="main(){setPlayerIgnoreRadiusDamage(undefined);}";
+  if(fault==3)text="main(){setPlayerIgnoreRadiusDamage((1,2,3));}";
+  if(fault==4)text="main(){setPlayerIgnoreRadiusDamage(true);radiusDamage((0,0,0),128,84,20);}"
+                   "setPlayerIgnoreRadiusDamage(x){return;}";
+  if(fault==8)text="main(){r=setPlayerIgnoreRadiusDamage(\"1\");if(!isDefined(r))radiusDamage((0,0,0),128,84,20);}";
+  if(fault==9)text=load?"main(){radiusDamage((0,0,0),128,84,20);}":"main(){setPlayerIgnoreRadiusDamage(true);}";
+ }
+ if(!strcmp(path,"maps/shared.gsc"))text="toggle(b){setPLAYERIgnoreRadiusDamage(b,123);}";
+ if(!text)return 0;
+ src->data=text;src->size=strlen(text);src->token=NULL;return 1;
+}
+static void release(void*u,const GscSessionSource*s){}
+static void trial(int stack,int bad){
+ char error[512]={0};
+ GscSessionHost source={1,NULL,script,release,fog};
+ GscEntityHost entities={NULL,lookup,entity_write,valid};
+ GscEntityAccessHost access={0};
+ GscEntityControlHost controls={0};
+ GscSessionConsoleHost console={NULL,gate,send_console,send_console};
+ GscPlayerNativeHost p={NULL,player};
+ GscSessionBlastHost blast={NULL,GscTestBlastRadius};
+ GscMapExecutionCertificate map={41,cert};
+ GscSession*s;
+ int ok;
+ fault=bad;eyes=entered=ended=active=load=0;live=1;level.time=700;level.framenum=20;
+ memset(probes,0,sizeof(probes));memset(hits,0,sizeof(hits));
+ memset(g_entities,0,sizeof(g_entities));memset(&client,0,sizeof(client));
+ level.clients=&client;level.maxclients=1;level.num_entities=3;client.pers.connected=CON_CONNECTED;
+ g_gametype.integer=GT_SINGLE_PLAYER;
+ for(int k=0;k<=2;k+=2){
+  gentity_t*e=g_entities+k;
+  e->s.number=k;e->inuse=e->takedamage=e->r.linked=qtrue;e->health=400;
+  e->r.currentOrigin[0]=e->r.absmin[0]=e->r.absmax[0]=k*16.0f;
+ }
+ g_entities->s.eType=ET_PLAYER;g_entities->client=&client;
+ controls.setorigin=entity_write;
+ s=gscTestSession=gsc_session_create_with_dynamic_randomfloat(&source,&entities,&access,&controls,
+   NULL,NULL,NULL,NULL,NULL,NULL,&console,NULL,NULL,&blast,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,
+   NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,error,sizeof(error));
+ #define MUST(call) do{if(!(call)){fprintf(stderr,"%s stack=%d case=%d %s\n",#call,stack,bad,error);abort();}}while(0)
+ MUST(s&&gsc_session_select_r198_execution(s,&p,error,sizeof(error)));
+ MUST(!gsc_session_select_blast_player_filter(s,error,sizeof(error)));
+ MUST(gsc_session_select_root_map(s,&map,error,sizeof(error)));
+ if(fault!=7){
+  MUST(gsc_session_select_blast_player_filter(s,error,sizeof(error)));
+  MUST(!gsc_session_select_blast_player_filter(s,error,sizeof(error)));
+ }
+ ok=gsc_session_load(s,"maps/blast.gsc",1,&gscTestId,error,sizeof(error));
+ if(bad==7)MUST(!ok&&!entered&&error[0]);
+ else{
+  MUST(ok);
+  if(stack)MUST(gsc_session_select_stack_vm(s,gscTestId,error,sizeof(error)));
+  ok=gsc_session_start(s,gscTestId,level.time,error,sizeof(error));
+  if(!bad||bad==5||bad==8){
+   MUST(ok&&eyes==0&&hits[0]==0&&probes[0]==0&&probes[2]==2&&hits[2]==1&&entered==1);
+   if(bad!=8){
+    level.time+=50;level.framenum++;
+    MUST(gsc_session_advance(s,gscTestId,level.time,error,sizeof(error)));
+    MUST(eyes==1&&probes[0]==(bad==5?10:2)&&hits[0]==(bad!=5)&&hits[2]==2&&entered==2);
+   }
+  }else if(bad==4)MUST(ok&&hits[0]==1&&hits[2]==1&&entered==1);
+  else if(bad==9){
+   MUST(ok&&!entered&&gsc_session_unload(s,gscTestId,error,sizeof(error)));
+   load=1;
+   MUST(gsc_session_load(s,"maps/blast.gsc",1,&gscTestId,error,sizeof(error)));
+   if(stack)MUST(gsc_session_select_stack_vm(s,gscTestId,error,sizeof(error)));
+   MUST(gsc_session_start(s,gscTestId,level.time,error,sizeof(error))&&hits[0]==1&&hits[2]==1&&entered==1);
+  }else MUST(!ok&&entered==(bad==6)&&!eyes&&!hits[0]&&!hits[2]&&error[0]);
+ }
+ MUST(!active&&entered==ended);
+ live=1;MUST(gsc_session_destroy(s,error,sizeof(error)));
+ #undef MUST
+}
+int main(void){
+ for(int stack=0;stack<=1;stack++){
+  for(int bad=0;bad<=9;bad++)trial(stack,bad);
+  printf("PASS mode=%d linked radius filter, 2 recipients, cover, wait, reload, expression, shadow and 5 refusals\n",stack);
+ }
+ return 0;
+}
+"""
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--asan", action="store_true")
+    flags = ["/Od", "/Zi", "/fsanitize=address"] if parser.parse_args().asan else ["/O2"]
+    with tempfile.TemporaryDirectory() as work:
+        path = Path(work)
+        stage(path)
+        math = (ROOT / "src/game/q_math.c").read_text(encoding="utf-8")
+        a = math.index("int VectorCompare(")
+        (path / "blast.c").write_text(CHECK + math[a:math.index("\n}", a) + 2], encoding="utf-8")
+        subprocess.run(["cl", "/nologo", "/W3", "/MT", "/std:c11", "/Gy", "/Gw", *flags,
+                        "/D_CRT_SECURE_NO_WARNINGS", "/Isrc/game", "/Isrc/game/cod1_gsc",
+                        "/I", CAMPAIGN / "src/game", "/I", ROOT / "src/game", "/I", ROOT / "src/qcommon",
+                        "blast.c", "src/game/cod1_gsc/gsc_fixture.c", "src/game/cod1_gsc/gsc_session.c",
+                        "src/game/cod1_gsc/gsc_native_imports.c",
+                        "/link", "/opt:ref", "/incremental:no", "/stack:8388608"], cwd=path, check=True)
+        subprocess.run([path / "blast.exe"], cwd=path, check=True)
+
+
+if __name__ == "__main__":
+    main()

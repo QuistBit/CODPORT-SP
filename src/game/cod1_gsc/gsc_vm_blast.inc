@@ -1,6 +1,10 @@
-/* R113 wrapper getter order only. Spatial selection, original MOD remapping,
- * combat/LOS and the unresolved original caller ignore-players context belong
- * to the game host. Finite float32 is explicit narrower bounded port policy. */
+/* GAME 35990 stores GetBool(0) for this map. GAME 35945..35975 copies the
+ * switch only around an individual script radius call. Carry that snapshot
+ * in its event so no other blast path observes a temporary global. */
+int gsc_program_select_blast_player_filter(GscProgram*g){
+    if(!g||g->invalid||g->linked||g->module_count||!g->blast_syntax||g->blast_filter_selected)return 0;
+    g->blast_filter_selected=1;return 1;
+}
 static int blast_runtime_preflight(const GscProgram *g,const GscPreflightRange *range,const GscBlastHost *host,char *error,size_t size) {
     int n,kind;
     for(n=range->code_start;n<range->code_end;n++) {
@@ -43,7 +47,16 @@ static int blast_statement(GscRuntime *r,int kind,const Value *args,int argc,int
        blast_static_issues(r->program,kind,NULL,argc)||(!args&&argc))
         return rfail(r,line,"invalid blast invocation");
     if(!r->blast.radius)return rfail(r,line,"blast host capability is unavailable");
+    if(kind==GSC_BLAST_SET_PLAYER_IGNORE){
+        int ignore;
+        if(!argc||!actor_method_bool(args,&ignore))
+            return rfail(r,line,"setPlayerIgnoreRadiusDamage requires GetBool argument 0");
+        if(console_context(r)!=1)return rfail(r,line,"script radius filter requires a current map task");
+        r->blast_ignore_player=ignore;
+        return 1;
+    }
     memset(&event,0,sizeof(event));event.kind=kind;
+    event.ignore_player=r->blast_ignore_player;
     if(!argc)return rfail(r,line,"radiusDamage missing GetVector argument 0");
     if(args[0].kind!=V_VECTOR)return rfail(r,line,"radiusDamage GetVector argument 0 requires a finite vector");
     for(n=0;n<3;n++) {

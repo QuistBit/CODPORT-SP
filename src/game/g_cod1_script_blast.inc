@@ -137,7 +137,7 @@ static int Cod1ScriptBlastVisible(const vec3_t origin,cod1ScriptBlastTarget_t *t
     target->visible=0;return 1;
 }
 int G_Cod1ScriptRadiusDamage(const float inputOrigin[3],float radius,
-    float innerDamage,float outerDamage,int (*current)(void *),void *user,
+    float innerDamage,float outerDamage,int ignorePlayer,int (*current)(void *),void *user,
     char *error,size_t capacity) {
     cod1ScriptBlastTarget_t targets[MAX_GENTITIES];
     playerState_t playerSnapshot;
@@ -146,7 +146,7 @@ int G_Cod1ScriptRadiusDamage(const float inputOrigin[3],float radius,
     vec3_t origin,mins,maxs,vector;
     float boxradius,distance;
     uint64_t epoch=G_Cod1EntityMapEpoch();
-    if (!inputOrigin) goto invalid;
+    if (!inputOrigin||(ignorePlayer!=0&&ignorePlayer!=1)) goto invalid;
     VectorCopy(inputOrigin,origin); /* Before any caller/engine callback. */
     if (!isfinite(radius) || !isfinite(innerDamage) || !isfinite(outerDamage)) goto invalid;
     if (radius<1.0f) radius=1.0f;
@@ -187,6 +187,9 @@ int G_Cod1ScriptRadiusDamage(const float inputOrigin[3],float radius,
         ++used;
         if (distance>=radius) continue;
         if(Cod1ScriptBlastPlayer(entity)) {
+            /* GAME 19127 checks the client and the latched switch after the
+             * distance test, before falloff and the first visibility probe. */
+            if(ignorePlayer)continue;
             vec3_t zero={0,0,0};const playerState_t *ps=&entity->client->ps;
             for(axis=0;axis<3;++axis)if(!isfinite(ps->origin[axis]) || !isfinite(ps->viewangles[axis]) ||
                 !isfinite(entity->s.pos.trBase[axis]))goto invalid;

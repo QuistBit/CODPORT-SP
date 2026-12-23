@@ -576,6 +576,7 @@ GscSession *gsc_session_create_with_spawner_arrays(const GscSessionHost *,
 /* R133 selected exact-integer draw callback; callbacks receive a private
  * request copy and must preserve operation_id/bound while replacing draw15.
  * A draw already consumed in GAME remains consumed on late session refusal. */
+int gsc_session_select_blast_player_filter(GscSession *,char *,size_t);
 int gsc_session_select_integer_range(GscSession *,char *,size_t);
 typedef int (*GscSessionRandomIntDrawCallback)(void *,uint64_t,int,GscRandomIntRequest *,char *,size_t);
 typedef struct { void *user; GscSessionRandomIntDrawCallback draw; } GscSessionRandomIntHost;

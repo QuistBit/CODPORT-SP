@@ -87,7 +87,7 @@ struct GscSession {
     GscSessionConsoleHost console;int console_enabled;
     GscSessionHudHost hud;int hud_enabled;
     GscSessionMissionHost mission;int mission_enabled;
-    GscSessionBlastHost blast;int blast_enabled,blast_notify_completed;
+    GscSessionBlastHost blast;int blast_enabled,blast_notify_completed,blast_filter_enabled;
     int training_opening_enabled;int local_identifier_case_enabled;GscLoopSoundHost loop_sound;int loop_sound_enabled;GscSoundNotifyHost sound_notify;int sound_notify_enabled,sound_notify_call_active;GscScriptSoundHost script_sound;int script_sound_enabled;
     GscPlayerNativeHost player_natives;int execution_extensions,map_player_methods_enabled,player_normal_health_enabled,player_viewmodel_enabled,player_max_ammo_enabled,player_stance_permissions_enabled,map_game_array_enabled;
     GscEntityDeleteHost entity_delete;int entity_operations_enabled;
@@ -1276,7 +1276,8 @@ static int session_blast_emit(void *user,int logical_ms,const GscBlastEvent *eve
        s->view.state!=GSC_SESSION_RUNNING||!s->view.session_id||logical_ms<0||!event)
         return session_reject(error,size,"blast effect outside running session");
     copy=*event;
-    if(copy.kind!=GSC_BLAST_RADIUS||!isfinite(copy.radius)||!isfinite(copy.inner_damage)||!isfinite(copy.outer_damage))
+    if(copy.kind!=GSC_BLAST_RADIUS||(copy.ignore_player&&
+       (!s->blast_filter_enabled||copy.ignore_player!=1))||!isfinite(copy.radius)||!isfinite(copy.inner_damage)||!isfinite(copy.outer_damage))
         return session_reject(error,size,"invalid blast event payload");
     for(n=0;n<3;n++)if(!isfinite(copy.origin[n]))return session_reject(error,size,"invalid blast origin");
     if(!s->blast.radius)return session_reject(error,size,"blast host capability is unavailable");
@@ -1521,6 +1522,12 @@ int gsc_session_select_script_sound(GscSession *s,const GscScriptSoundHost *host
  s->script_sound=*host;s->script_sound_enabled=1;return 1;
 }
 static int session_r243_thread_resolve(void*,const GscEntityRef*,GscEntityExecutionCertificate*,char*,size_t);
+int gsc_session_select_blast_player_filter(GscSession*s,char*error,size_t n){
+    if(!s||s->busy||s->program||s->runtime||s->view.state!=GSC_SESSION_EMPTY||
+       !s->blast_enabled||!s->blast.radius||!s->root_map_enabled||s->abort_requested||
+       s->blast_filter_enabled||(n&&!error)||session_animation_namespace_private(s,error,n))return 0;
+    s->blast_filter_enabled=1;return 1;
+}
 int gsc_session_select_integer_range(GscSession*s,char*error,size_t n){
     if(!s||s->busy||s->program||s->runtime||s->view.state!=GSC_SESSION_EMPTY||
        !s->numeric_randomint_enabled||!s->randomint_enabled||!s->randomint.draw||

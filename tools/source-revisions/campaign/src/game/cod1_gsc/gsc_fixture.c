@@ -169,7 +169,7 @@ struct GscProgram { int automatic_declarations_pending; int r243s_requested;R243
                     int console_syntax, console_mode;
                     int hud_syntax, hud_mode;
                     int mission_syntax, mission_mode;
-                    int blast_syntax, blast_mode;
+                    int blast_syntax, blast_mode, blast_filter_selected;
                     int quake_syntax, quake_mode;
                     int fx_syntax, fx_mode, loop_fx_selected;
                     int cvars_syntax, cvars_mode;
@@ -437,7 +437,7 @@ struct GscRuntime { StackProgram stack_program; StackStrings stack_strings; Stac
                     int console_enabled; GscConsoleHost console;
                     int hud_enabled; GscHudHost hud;
                     int mission_enabled; GscMissionHost mission;
-                    int blast_enabled; GscBlastHost blast; uint64_t next_blast_wait_serial;
+                    int blast_enabled, blast_ignore_player; GscBlastHost blast; uint64_t next_blast_wait_serial;
                     int quake_enabled; GscQuakeHost quake;
                     int fx_enabled; GscFxHost fx;
                     int loop_fx_enabled; GscLoopFxHost loop_fx; uint64_t loop_fx_operation; void *loop_fx_scope;
@@ -697,7 +697,7 @@ static unsigned mission_static_issues(const GscProgram *g,int kind,const int *ar
         0u:GSC_LINK_ISSUE_BUILTIN_ARITY;
 }
 #define BLAST_TARGET_BASE (MISSION_TARGET_BASE+GSC_MISSION_CINEMATIC)
-#define QUAKE_TARGET_BASE (BLAST_TARGET_BASE+GSC_BLAST_RADIUS)
+#define QUAKE_TARGET_BASE (BLAST_TARGET_BASE+GSC_BLAST_SET_PLAYER_IGNORE)
 #define FX_TARGET_BASE (QUAKE_TARGET_BASE+GSC_QUAKE_EARTHQUAKE)
 #define CVAR_TARGET_BASE (FX_TARGET_BASE+GSC_FX_LOOP)
 #define SHELLSHOCK_TARGET_BASE (CVAR_TARGET_BASE+GSC_CVAR_SETVAR)
@@ -1001,13 +1001,18 @@ static unsigned native_query_static_issues(const GscProgram *g,int kind,const in
         argc>=0&&argc<=MAX_PARAMS?0u:GSC_LINK_ISSUE_BUILTIN_ARITY;
 }
 static int blast_descriptor(const GscProgram *g,const char *name) {
-    return g->blast_mode&&callable_name_equal(g,name,"radiusDamage")?GSC_BLAST_RADIUS:-1;
+    if(!g->blast_mode)return -1;
+    if(callable_name_equal(g,name,"radiusDamage"))return GSC_BLAST_RADIUS;
+    if(g->blast_filter_selected&&callable_name_equal(g,name,"setPlayerIgnoreRadiusDamage"))
+        return GSC_BLAST_SET_PLAYER_IGNORE;
+    return -1;
 }
 static unsigned blast_static_issues(const GscProgram *g,int kind,const int *args,int argc) {
     (void)g;(void)args;
     /* Original wrapper has no count/type guard; ordered getters refuse at use.
      * MAX_PARAMS alone is structural bounded parser policy. */
-    return kind==GSC_BLAST_RADIUS&&argc>=0&&argc<=MAX_PARAMS?0u:GSC_LINK_ISSUE_BUILTIN_ARITY;
+    return (kind==GSC_BLAST_RADIUS||(kind==GSC_BLAST_SET_PLAYER_IGNORE&&g->blast_filter_selected))&&
+        argc>=0&&argc<=MAX_PARAMS?0u:GSC_LINK_ISSUE_BUILTIN_ARITY;
 }
 static unsigned hud_static_issues(const GscProgram *,int,const int *,int);
 static unsigned objective_static_issues(const GscProgram *,int,const int *,int);
@@ -5074,6 +5079,7 @@ static int builtin_values(GscRuntime *r,const Builtin *b,const Value *args,
 #include "gsc_vm_console.inc"
 #include "gsc_vm_hud.inc"
 #include "gsc_vm_mission.inc"
+static int actor_method_bool(const Value*,int*);
 #include "gsc_vm_blast.inc"
 #include "gsc_vm_quake.inc"
 static int loop_fx_call(GscRuntime *,const Value *,int,int,Value *);
