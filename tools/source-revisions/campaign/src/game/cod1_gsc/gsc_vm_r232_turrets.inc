@@ -81,7 +81,14 @@ static int turret_invoke(GscRuntime *r,const Value *receiver,int descriptor,
     memset(&request,0,sizeof(request));memset(&reply,0,sizeof(reply));reply.kind=-1;
     memset(&staged,0,sizeof(staged));memset(&lease,0,sizeof(lease));
     request.kind=kind;request.now_ms=r->now_ms;request.entity=receiver->entity;
-    if(kind==GSC_TURRET_SET_TEAM) {
+    if(kind==GSC_TURRET_SET_ACCURACY) {
+        /* GAME 33830 resolves the gun before GetFloat(0). Keep a missing
+         * or non-numeric argument pending until the host checks ownership. */
+        if(argc&&args[0].kind==V_NUMBER){
+            if(!scalar_float(r,&args[0],line,&request.accuracy.value))return 0;
+            request.accuracy.valid=1;
+        }
+    } else if(kind==GSC_TURRET_SET_TEAM) {
         /* Native GetString(0) precedes +114. Digits and formatted vectors
          * cannot equal either accepted label. Unknown text is rejected by
          * the owner after it has validated the receiver. */
@@ -125,14 +132,15 @@ if(r->program->map_turret_commands){
     error[sizeof(error)-1]=0;
     if(r->error[0]){r->entity_method_busy=0;return 0;}
     if(!turret_current(&lease)){r->entity_method_busy=0;return r->error[0]||map_command_retired(&lease)?0:rfail(r,line,"turret entity/task retired during callback");}
-    if(ok!=1||memcmp(&request,&original,sizeof(request))) {
+    if(ok!=1||memcmp(&request,&original,sizeof(request))||
+       (kind==GSC_TURRET_SET_ACCURACY&&!original.accuracy.valid)) {
         r->entity_method_busy=0;return rfail(r,line,"turret refused: %s",error[0]?error:"host failed or changed its request");
     }
     if(kind==GSC_TURRET_USE||kind==GSC_TURRET_IS_FIRING) {
         if(reply.kind!=GSC_TURRET_RESULT_BOOL||(reply.boolean!=0&&reply.boolean!=1)||
            memcmp(&reply.entity,&zero,sizeof(zero)))goto invalid;
         scalar_integer(&staged,reply.boolean);
-    } else if(kind==GSC_TURRET_GET) {
+    } else if(kind==GSC_TURRET_GET||kind==GSC_TURRET_GET_OWNER||kind==GSC_TURRET_GET_TARGET) {
         if(reply.boolean)goto invalid;
         if(reply.kind==GSC_TURRET_RESULT_ENTITY) {
             if(!reply.entity.epoch||!reply.entity.generation||reply.entity.epoch!=original.entity.epoch||

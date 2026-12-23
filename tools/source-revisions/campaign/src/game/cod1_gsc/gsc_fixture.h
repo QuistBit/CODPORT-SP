@@ -2562,12 +2562,13 @@ typedef struct {
 enum {GSC_TURRET_SET_MODE=1,GSC_TURRET_START_FIRING,GSC_TURRET_STOP_FIRING,
       GSC_TURRET_SET_TARGET_ENTITY,GSC_TURRET_USE,GSC_TURRET_GET,
       GSC_TURRET_IS_FIRING,GSC_TURRET_SHOOT,GSC_TURRET_CLEAR_TARGET,GSC_TURRET_STOP_USE,
-      GSC_TURRET_MAKE_UNUSABLE,GSC_TURRET_MAKE_USABLE,GSC_TURRET_SET_TEAM};
+      GSC_TURRET_MAKE_UNUSABLE,GSC_TURRET_MAKE_USABLE,GSC_TURRET_SET_TEAM,
+      GSC_TURRET_GET_OWNER,GSC_TURRET_GET_TARGET,GSC_TURRET_SET_ACCURACY};
 enum {GSC_TURRET_RESULT_VOID=0,GSC_TURRET_RESULT_BOOL,
       GSC_TURRET_RESULT_ENTITY,GSC_TURRET_RESULT_UNDEFINED,GSC_TURRET_RESULT_OWNER_RELEASED};
 typedef struct {int kind,now_ms;GscEntityRef entity,argument;
       /* Discriminated by kind. Zero is an unknown label, never a team store. */
-      union {char mode[32];int team;};} GscTurretRequest;
+      union {char mode[32];int team;struct {int valid;float value;} accuracy;};} GscTurretRequest;
 typedef struct {int kind,boolean;GscEntityRef entity;} GscTurretReply;
 typedef struct {void *user;int (*invoke)(void *,const GscTurretRequest *,
     GscTurretReply *,char *,size_t,int (*)(void *),void *);} GscTurretHost;

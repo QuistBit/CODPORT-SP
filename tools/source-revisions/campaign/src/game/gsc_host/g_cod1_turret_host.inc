@@ -359,6 +359,13 @@ int G_Cod1TurretScriptWord(const GscTurretRequest*q,uint32_t flags,int state,
  case GSC_TURRET_SET_MODE:
   if(!memchr(q->mode,0,sizeof(q->mode))||!C1TR_ModeBits(q->mode,&bits))return 0;
   flags=(flags&~3u)|bits;break;
+ case GSC_TURRET_SET_ACCURACY:
+  /* GAME 33830: a direct GetFloat(0) store at +68, unlike a spawn var. */
+  if(q->accuracy.valid!=1||!isfinite(q->accuracy.value)){
+   if(error&&cap)snprintf(error,cap,"setTurretAccuracy requires a number");
+   return 0;
+  }
+  memcpy(next,&q->accuracy.value,sizeof(*next));*out=reply;return 1;
  case GSC_TURRET_SET_TEAM:
   /* The selected word is +7C in this case. It never replaces +8 or
    * the occupant's Sentient team. The reader advances +78 separately. */
@@ -380,7 +387,8 @@ int G_Cod1TurretScriptWord(const GscTurretRequest*q,uint32_t flags,int state,
 int G_Cod1TurretPlacedOwner(const GscEntityRef*ref){return TurretFind(ref)!=NULL;}
 typedef struct {
  const C1TRecord*record;
- GscEntityRef actor,target;
+ GscEntityRef actor,target,answer;
+ C1TSRecord shot;
  uint64_t epoch;
  uint32_t flags;
  int state,model,team;
@@ -393,6 +401,23 @@ static int TurretScriptView(const GscTurretRequest*q,C1TScriptView*v){
  memset(v,0,sizeof(*v));v->record=r;v->actor=r->actor;v->target=r->target;
  v->state=r->tracking.trackingState;v->flags=r->tracking.flags;v->team=r->team;
  v->epoch=cod1TurretResourceEpoch;v->model=r->modelIndex;
+ if(q->kind==GSC_TURRET_GET_OWNER&&r->actor.epoch){
+  /* GAME 334C0 returns the occupant. A pending UseTurret has no owner. */
+  if(!TurretMountOwnerCurrent(r,q->now_ms,&v->answer)||
+     !ActorRefEqual(&v->answer,&r->actor))return 0;
+ }else if(q->kind==GSC_TURRET_GET_TARGET&&(r->tracking.flags&0x40u)&&r->tracking.targetIdentity){
+  /* GAME 338A0 reads +14 and bit 0x40. +10 is only a request and
+   * can already refer to a different allocation before the next tick. */
+  uint64_t active=r->tracking.targetIdentity;
+  if(!r->tracking.hasTarget||!(uint32_t)active)return 0;
+  v->answer.epoch=r->owner.epoch;v->answer.slot=(uint32_t)active-1;
+  v->answer.generation=(uint32_t)(active>>32);
+  if(!v->answer.generation||!G_Cod1EntitySameAllocation(&v->answer))return 0;
+ }else if(q->kind==GSC_TURRET_SET_ACCURACY){
+  v->shot=cod1TurretShots[r-cod1Turrets];
+  if(!v->shot.used||!ActorRefEqual(&v->shot.owner,&q->entity)||
+     cod1TurretShotBusyEpoch||cod1TurretShotEpoch!=v->epoch)return 0;
+ }
  return v->epoch==q->entity.epoch;
 }
 static int TurretScriptSet(const GscTurretRequest*input,GscTurretReply*out,char*error,size_t size,
@@ -401,12 +426,19 @@ static int TurretScriptSet(const GscTurretRequest*input,GscTurretReply*out,char*
  GscTurretReply reply={0};GscEntityRef cleared={0};uint32_t word=0;
  const int target=q.kind==GSC_TURRET_SET_TARGET_ENTITY||q.kind==GSC_TURRET_CLEAR_TARGET;
  if(!TurretScriptView(&q,&before))return 0;
- if(target)reply.kind=GSC_TURRET_RESULT_VOID;
+ const int query=q.kind==GSC_TURRET_GET_OWNER||q.kind==GSC_TURRET_GET_TARGET;
+ if(query){
+  reply.kind=before.answer.epoch?GSC_TURRET_RESULT_ENTITY:GSC_TURRET_RESULT_UNDEFINED;
+  reply.entity=before.answer;
+ }else if(target)reply.kind=GSC_TURRET_RESULT_VOID;
  else if(!G_Cod1TurretScriptWord(&q,before.flags,before.state,&word,&reply,error,size))return 0;
  if(current(context)!=1||memcmp(input,&q,sizeof(q))||
     !ActorGoalBuffers(input,sizeof(*input),out,sizeof(*out),error,size)||
     !TurretScriptView(&q,&after)||memcmp(&before,&after,sizeof(before))||!(r=TurretFind(&q.entity)))return 0;
- if(target)r->target=q.kind==GSC_TURRET_SET_TARGET_ENTITY?q.argument:cleared;
+ if(query){*out=reply;return 1;}
+ if(q.kind==GSC_TURRET_SET_ACCURACY)
+  memcpy(&cod1TurretShots[r-cod1Turrets].accuracy,&word,sizeof(word));
+ else if(target)r->target=q.kind==GSC_TURRET_SET_TARGET_ENTITY?q.argument:cleared;
  else if(q.kind==GSC_TURRET_SET_TEAM)r->team=(int)word;
  else if(q.kind!=GSC_TURRET_IS_FIRING)r->tracking.flags=word;
  *out=reply;return 1;
@@ -417,7 +449,8 @@ static int TurretControlInvoke(void *unused,const GscTurretRequest *input,GscTur
  if(!input||!out||!current||!ActorGoalBuffers(input,sizeof(*input),out,sizeof(*out),error,size))return 0;
  q=*input;
  /* The initial idle certificate is consumed even if a mutating call fails. */
- if(q.kind!=GSC_TURRET_GET&&q.kind!=GSC_TURRET_IS_FIRING&&(r=TurretFind(&q.entity)))
+ if(q.kind!=GSC_TURRET_GET&&q.kind!=GSC_TURRET_IS_FIRING&&q.kind!=GSC_TURRET_GET_OWNER&&
+    q.kind!=GSC_TURRET_GET_TARGET&&(r=TurretFind(&q.entity)))
   cod1TurretMasks[r-cod1Turrets].valid=0;
  if(q.kind==GSC_TURRET_SHOOT)return TurretShotInvoke(input,out,error,size,current,context);
  if(q.kind==GSC_TURRET_USE||q.kind==GSC_TURRET_GET||q.kind==GSC_TURRET_STOP_USE)return TurretActorControl(input,out,error,size,current,context);
@@ -447,6 +480,7 @@ int G_Cod1MapTurretCommand(void*u,const GscTurretRequest*q,GscTurretReply*out,ch
  case GSC_TURRET_USE:case GSC_TURRET_GET:case GSC_TURRET_STOP_USE:
  case GSC_TURRET_START_FIRING:case GSC_TURRET_STOP_FIRING:case GSC_TURRET_IS_FIRING:
  case GSC_TURRET_MAKE_UNUSABLE:case GSC_TURRET_MAKE_USABLE:case GSC_TURRET_SET_TEAM:
+ case GSC_TURRET_GET_OWNER:case GSC_TURRET_GET_TARGET:case GSC_TURRET_SET_ACCURACY:
  case GSC_TURRET_SET_MODE:case GSC_TURRET_SET_TARGET_ENTITY:case GSC_TURRET_CLEAR_TARGET:
   return TurretControlInvoke(NULL,q,out,error,size,TurretMapCallCurrent,&l);
  default:return 0;

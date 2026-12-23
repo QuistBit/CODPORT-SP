@@ -67,8 +67,8 @@ static int GscTurretWordOwner(const GscTurretFactoryRow*r,const GscEntityRef*ref
 int G_Cod1TurretFactoryScript(void*u,const GscTurretRequest*input,GscTurretReply*out,
  char*error,size_t size,int(*current)(void*),void*ctx){
  GscTurretFactoryRow*r;GscTurretRequest q;GscTurretReply reply;uint64_t program,serial;
- int now=level.time,frame=level.framenum,previous=level.previousTime,ok=0,state,team;
- uint32_t before,word;
+ int now=level.time,frame=level.framenum,previous=level.previousTime,ok=0,state;
+ uint32_t before,word=0;C1TS14Record snapshot;int query;
  if(!gscFactoryTurretSerial)return -1;
  program=gsc_session_map_turret_pending(u,input,out,error,size,current,ctx);
  if(!program)return 0;
@@ -77,11 +77,21 @@ int G_Cod1TurretFactoryScript(void*u,const GscTurretRequest*input,GscTurretReply
     !(serial=r->serial)||q.now_ms!=now)return 0;
  gscFactoryTurretBusy=1;gscFactoryTurretCancelled=0;
  if(!GscTurretWordOwner(r,&q.entity,u,serial,program,now,frame,previous))goto done;
- state=r->record.state;team=r->record.team;before=(uint32_t)r->record.flags;
- if(!G_Cod1TurretScriptWord(&q,before,state,&word,&reply,error,size)||current(ctx)!=1||
+ state=r->record.state;before=(uint32_t)r->record.flags;
+ snapshot=r->record;
+ query=q.kind==GSC_TURRET_GET_OWNER||q.kind==GSC_TURRET_GET_TARGET;
+ if(query){
+  /* This factory owns the unoccupied phase. A native tracked pointer
+   * would require a separately captured entity lease. */
+  if(q.kind==GSC_TURRET_GET_TARGET&&snapshot.previousTarget&&(before&0x40u))goto done;
+  memset(&reply,0,sizeof(reply));reply.kind=GSC_TURRET_RESULT_UNDEFINED;
+ }else if(!G_Cod1TurretScriptWord(&q,before,state,&word,&reply,error,size))goto done;
+ if(current(ctx)!=1||
     memcmp(input,&q,sizeof(q))||!GscTurretWordOwner(r,&q.entity,u,serial,program,now,frame,previous)||
-    r->record.state!=state||r->record.team!=team||(uint32_t)r->record.flags!=before)goto done;
- if(q.kind==GSC_TURRET_SET_TEAM)r->record.team=(int32_t)word;
+    memcmp(&r->record,&snapshot,sizeof(snapshot)))goto done;
+ if(query){*out=reply;ok=1;goto done;}
+ if(q.kind==GSC_TURRET_SET_ACCURACY)memcpy(&r->record.accuracy,&word,sizeof(word));
+ else if(q.kind==GSC_TURRET_SET_TEAM)r->record.team=(int32_t)word;
  else if(q.kind!=GSC_TURRET_IS_FIRING)r->record.flags=(int32_t)word;
  *out=reply;ok=1;
 done:gscFactoryTurretBusy=0;return ok;

@@ -1193,7 +1193,7 @@ static int turret_animation_descriptor(const GscProgram *g,const char *name){
  if(!g->turret_animations_selected&&!g->entity_tree_selected)return -1;
  for(i=g->entity_tree_selected?2:0;i<4;i++)if(callable_name_equal(g,name,names[i]))return ENTITY_METHOD_TURRET_ANIMATION_BASE+i+1;return -1;
 }
-enum { ENTITY_METHOD_TURRET_BASE=900, ENTITY_METHOD_TURRET_LAST=ENTITY_METHOD_TURRET_BASE+GSC_TURRET_SET_TEAM };
+enum { ENTITY_METHOD_TURRET_BASE=900, ENTITY_METHOD_TURRET_LAST=ENTITY_METHOD_TURRET_BASE+GSC_TURRET_SET_ACCURACY };
 static int turret_method_kind(int descriptor){return descriptor>ENTITY_METHOD_TURRET_BASE&&descriptor<=ENTITY_METHOD_TURRET_LAST?descriptor-ENTITY_METHOD_TURRET_BASE:0;}
 /* Commands that have a synchronous map owner. Event-producing services
  * with their own VM scope keep their separate selection. */
@@ -1201,10 +1201,12 @@ static int map_turret_command(int kind){
     return kind==GSC_TURRET_SET_MODE||kind==GSC_TURRET_SET_TARGET_ENTITY||kind==GSC_TURRET_CLEAR_TARGET||
         kind==GSC_TURRET_USE||kind==GSC_TURRET_GET||kind==GSC_TURRET_STOP_USE||
         kind==GSC_TURRET_START_FIRING||kind==GSC_TURRET_STOP_FIRING||kind==GSC_TURRET_IS_FIRING||
-        kind==GSC_TURRET_MAKE_UNUSABLE||kind==GSC_TURRET_MAKE_USABLE||kind==GSC_TURRET_SET_TEAM;
+        kind==GSC_TURRET_MAKE_UNUSABLE||kind==GSC_TURRET_MAKE_USABLE||kind==GSC_TURRET_SET_TEAM||
+        kind==GSC_TURRET_GET_OWNER||kind==GSC_TURRET_GET_TARGET||kind==GSC_TURRET_SET_ACCURACY;
 }
 static int turret_method_descriptor(const GscProgram *g,const char *name){
-    static const char *names[]={"setmode","startfiring","stopfiring","settargetentity","useturret","getturret","isfiringturret","shootturret","cleartargetentity","stopuseturret","maketurretunusable","maketurretusable","setturretteam"};unsigned n;
+    static const char *names[]={"setmode","startfiring","stopfiring","settargetentity","useturret","getturret","isfiringturret","shootturret","cleartargetentity","stopuseturret","maketurretunusable","maketurretusable","setturretteam",
+        "getturretowner","getturrettarget","setturretaccuracy"};unsigned n;
     if(!g->turrets_selected)return -1;
     for(n=0;n<sizeof(names)/sizeof(names[0]);++n)if(callable_name_equal(g,name,names[n])){
         if(!g->map_turret_commands&&n+1>GSC_TURRET_STOP_USE)return -1;
@@ -1310,7 +1312,7 @@ static int entity_method_arity(int descriptor) {
     int animation=turret_animation_kind(descriptor);if(animation)return animation==GSC_ANIMATION_STOP_USE_TREE?0:animation==GSC_ANIMATION_SET_KNOB_RESTART?-1:1;
     int turret=turret_method_kind(descriptor);
     /* GAME 33680 asks for parameter 0 only when this instruction runs. */
-    if(turret==GSC_TURRET_SET_TEAM)return -1;
+    if(turret==GSC_TURRET_SET_TEAM||turret==GSC_TURRET_SET_ACCURACY)return -1;
     if(turret)return turret==GSC_TURRET_SET_MODE||turret==GSC_TURRET_SET_TARGET_ENTITY||turret==GSC_TURRET_USE?1:0;
     if(descriptor==COD1_ROTATE_VELOCITY || descriptor==COD1_LAUNCH || descriptor==COD1_ROTATE_ROLL || descriptor==COD1_ROTATE_TO || descriptor==COD1_MOVE_TO)return 2;
     if(descriptor==COD1_MOVE_GRAVITY)return 2;
@@ -1330,7 +1332,8 @@ static int entity_method_argc_valid(int descriptor,int argc) {
     if(vehicle_method_kind(descriptor)){int k=vehicle_method_kind(descriptor);return argc>=(k==2||k>=GSC_VEHICLE_ENGINE_ON?0:k==5?2:1)&&argc<=MAX_PARAMS;}
     if(descriptor==COD1_LAUNCH)return argc==1;
     if(descriptor==502 || descriptor==COD1_ROTATE_VELOCITY || descriptor==COD1_ROTATE_ROLL || descriptor==COD1_ROTATE_TO || descriptor==COD1_MOVE_TO)return argc>=2&&argc<=MAX_PARAMS;
-    if(turret_method_kind(descriptor)==GSC_TURRET_SET_TEAM)return argc>=0&&argc<=MAX_PARAMS;
+    if(turret_method_kind(descriptor)==GSC_TURRET_SET_TEAM||
+       turret_method_kind(descriptor)==GSC_TURRET_SET_ACCURACY)return argc>=0&&argc<=MAX_PARAMS;
     if(map_turret_command(turret_method_kind(descriptor))||turret_method_kind(descriptor)==GSC_TURRET_SHOOT)return argc>=entity_method_arity(descriptor)&&argc<=MAX_PARAMS;
     if(R243ActorFloatMask(descriptor))return argc>=0&&argc<=MAX_PARAMS;
     if(descriptor==COD1_ALLOWED_STANCES_METHOD||descriptor==R243_STANCE_METHOD||descriptor==R243_ANIMTIME_METHOD)return argc>=1&&argc<=MAX_PARAMS;
@@ -1369,7 +1372,8 @@ static int entity_method_has_result(int descriptor) {
     if(actor_look_kind(descriptor))return actor_look_kind(descriptor)>=GSC_ACTOR_LOOK_TAG_ANGLES&&actor_look_kind(descriptor)!=GSC_ACTOR_LOOK_SHOOT&&actor_look_kind(descriptor)!=GSC_ACTOR_LOOK_MELEE&&actor_look_kind(descriptor)!=GSC_ACTOR_TRAVERSE_MODE;
     if(actor_animation_kind(descriptor))return 0;
     if(turret_animation_kind(descriptor))return 0;
-    int turret=turret_method_kind(descriptor);if(turret)return turret==GSC_TURRET_USE||turret==GSC_TURRET_GET||turret==GSC_TURRET_IS_FIRING;
+    int turret=turret_method_kind(descriptor);if(turret)return turret==GSC_TURRET_USE||turret==GSC_TURRET_GET||
+       turret==GSC_TURRET_GET_OWNER||turret==GSC_TURRET_GET_TARGET||turret==GSC_TURRET_IS_FIRING;
     if(attachment_query_kind(descriptor))return 1;
     if(spatial_method_kind(descriptor)||entity_coordinate(descriptor))return 1;
     if(entity_operation(descriptor))return descriptor==ENTITY_OP_GETORIGIN||descriptor==ENTITY_OP_GETANGLES;
@@ -1379,6 +1383,7 @@ static int entity_method_has_result(int descriptor) {
 static int entity_method_argument_kind(int descriptor) {
     if(descriptor==R243_STANCE_METHOD||descriptor==COD1_ALLOWED_STANCES_METHOD)return V_STRING;
     if(actor_look_kind(descriptor))return (actor_look_tag(actor_look_kind(descriptor))||actor_look_kind(descriptor)==GSC_ACTOR_TRAVERSE_MODE)?V_STRING:actor_look_kind(descriptor)==GSC_ACTOR_LOOK_CAN_SEE?V_ENTITY:V_NUMBER;
+    if(turret_method_kind(descriptor)==GSC_TURRET_SET_ACCURACY)return V_NUMBER;
     if(turret_method_kind(descriptor))return turret_method_kind(descriptor)==GSC_TURRET_SET_MODE?V_STRING:V_ENTITY;
     if(descriptor==504)return V_LOCALIZED_STRING;
     if(descriptor==COD1_SET_GOAL_ENTITY_METHOD)return V_ENTITY;
