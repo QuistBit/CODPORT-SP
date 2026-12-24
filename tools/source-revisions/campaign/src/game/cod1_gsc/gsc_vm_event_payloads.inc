@@ -215,16 +215,21 @@ typedef struct {
     GscRuntime *r;Task *task;uint64_t serial;
     const GscVehicleNodeRef *receiver;int now,line;
 } VehicleEventGuard;
+/* A configured root born before any resource job has serial zero.
+ * Match the issued serial and live task, including after host validation. */
+static int vehicle_event_task(const GscRuntime *r,const Task *t) {
+    return t&&r->executing_task==t&&task_member(r,t)&&t->serial<r->next_serial;
+}
 static int vehicle_event_current(void *opaque) {
     VehicleEventGuard *guard=opaque;
     GscRuntime *r=guard->r;
     Task *t=guard->task;
     int live=0;
-    if(!t||r->executing_task!=t||t->status!=TASK_READY||t->context_retired||
+    if(!vehicle_event_task(r,t)||t->status!=TASK_READY||t->context_retired||
        t->serial!=guard->serial||r->now_ms!=guard->now)
         return rfail(r,guard->line,"vehicle-node event task changed");
     if(!vehicle_node_ref_live(r,guard->receiver,guard->line,&live))return 0;
-    if(!live||r->executing_task!=t||t->serial!=guard->serial||t->status!=TASK_READY||
+    if(!live||!vehicle_event_task(r,t)||t->serial!=guard->serial||t->status!=TASK_READY||
        t->context_retired||r->now_ms!=guard->now)
         return rfail(r,guard->line,"vehicle-node event receiver is stale");
     return 1;
@@ -246,7 +251,7 @@ static int run_payload_event(GscRuntime *r,Task *task,Frame *frame,int descripto
             if(!struct_value_valid(r,receiver))return rfail(r,line,"invalid structure event owner");
             source=event_source(NULL,receiver->object);
         } else if(receiver->kind==V_VEHICLE_NODE) {
-            if(!task||task!=r->executing_task||!task->serial)
+            if(!vehicle_event_task(r,task))
                 return rfail(r,line,"vehicle-node event task unavailable");
             source.scope=EVENT_VEHICLE_NODE;source.vehicle=receiver->vehicle_node;
             guard.r=r;guard.task=task;guard.serial=task->serial;guard.now=r->now_ms;

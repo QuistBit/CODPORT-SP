@@ -26,6 +26,8 @@ static int check_node(void *ctx,const GscVehicleNodeRef *ref,int now,int *live,c
     if(mode==4)++r->now_ms;
     if(mode==6)++r->executing_task->serial;
     if(mode==7&&calls==2)*live=0;
+    if(mode==8&&calls==2)--r->task_count;
+    if(mode==9&&calls==2)r->next_serial=r->executing_task->serial;
     return mode==5?0:1;
 }
 static int send_event(GscRuntime *r,int task,int op,const Value *owner,const char *filter){
@@ -90,7 +92,25 @@ int main(void){
     assert(send_event(r,6,ENTITY_EVENT_NOTIFY,&level,NULL)&&tasks[3].status==TASK_READY);
     assert(!r->error[0]&&calls==17);
     free(r);
-    for(int i=1;i<=7;i++){
+    /* Serial zero is a valid issued root. It can own filters, cancel a
+     * child and notify independently of the order of its directory slot. */
+    r=fresh(g);r->tasks[0].serial=0;
+    assert(send_event(r,0,ENTITY_EVENT_WAITTILLMATCH,&node,"ready"));
+    assert(send_event(r,1,ENTITY_EVENT_NOTIFY,&node,"ready")&&r->tasks[0].status==TASK_READY);
+    assert(send_event(r,1,ENTITY_EVENT_ENDON,&node,NULL));
+    assert(send_event(r,0,ENTITY_EVENT_NOTIFY,&node,NULL)&&r->tasks[1].status==TASK_DEAD);
+    assert(send_event(r,0,ENTITY_EVENT_ENDON,&node,NULL));
+    assert(send_event(r,2,ENTITY_EVENT_NOTIFY,&node,NULL)&&r->tasks[0].status==TASK_DEAD);
+    assert(!r->error[0]);free(r);
+    for(int i=0;i<3;i++){
+        r=fresh(g);calls=0;
+        if(!i)r->next_serial=r->tasks[6].serial;
+        if(i==1){r->tasks[6].serial=0;r->next_serial=0;}
+        if(i==2)r->task_count=6;
+        assert(!send_event(r,6,ENTITY_EVENT_NOTIFY,&node,NULL)&&r->error[0]&&!calls);
+        free(r);
+    }
+    for(int i=1;i<=9;i++){
         mode=0;r=fresh(g);
         assert(send_event(r,0,ENTITY_EVENT_WAITTILL,&node,NULL));
         assert(send_event(r,1,ENTITY_EVENT_ENDON,&node,NULL));
@@ -98,7 +118,7 @@ int main(void){
         assert(!send_event(r,6,ENTITY_EVENT_NOTIFY,&node,NULL));
         assert(r->error[0]&&r->tasks[0].status==TASK_EVENT&&!r->entity_method_busy&&!r->vehicle_node_busy);
         assert(r->tasks[1].status==TASK_READY&&r->tasks[1].endon_count==1);
-        assert(calls==(i==7?2:1));
+        assert(calls==(i>=7?2:1));
         free(r);
     }
     mode=0;calls=0;r=fresh(g);
@@ -119,7 +139,7 @@ int main(void){
     assert(!send_event(r,1,ENTITY_EVENT_WAITTILL,&wrong,NULL)&&r->error[0]);
     assert(!calls&&r->tasks[1].status==TASK_READY);
     free(r);free(g);
-    puts("PASS node waittill, filters, endon, identity isolation and invalid callbacks");
+    puts("PASS node waittill, filters, endon, issued root zero, directory and 9 invalid callbacks");
     return 0;
 }
 """
