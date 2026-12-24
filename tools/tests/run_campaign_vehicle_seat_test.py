@@ -129,6 +129,44 @@ static void positions(void){
  assert(toggle(car,man)&&ps->viewlocked_entNum==ENTITYNUM_NONE);
  assert(toggle(car,man)&&ps->origin[0]==100&&!ps->origin[1]&&ps->origin[2]==205);
 }
+static void retired(void){
+ GscVehicleRow*r=gscVehicles;
+ for(int k=0;k<8;k++){
+  playerState_t old;
+  GscEntityRef late;
+  int carGone=k<5;
+  setup(17);assert(toggle(car,man)&&G_Cod1PlayerLinkEndFrame(g_entities));
+  old=g_clients[0].ps;late=carGone?car:man;
+  late.generation++;
+  assert(!GscVehicleRetireReferences(&late)&&r->driverLife&&r->driverBinding);
+  assert(GscVehicleRetireReferences(&dummy)==gscVehicles+1&&r->driverLife&&r->driverBinding);
+  if(k==1)cod1PlayerLife->receipt.completion++;
+  if(k==2)cod1PlayerBinding[0]++;
+  if(k==3)g_entities[0].r.ownerNum=DUMMY;
+  if(k==4)g_clients[0].ps.viewlocked_entNum=DUMMY;
+  if(k==6)g_entities[CAR].r.ownerNum=DUMMY;
+  if(k==7)car.generation++;
+  if(carGone){
+   assert(EntityLinksRetire(&car,0)&&!G_Cod1EntityLinkPlayerBound(&man));
+   assert(GscVehicleRetireReferences(&car)==r&&GscVehicleRetireReferences(&car)==r);
+   assert(activities==1+(k==0||k==4));
+   if(k==0||k==4){
+    assert(g_entities[0].r.ownerNum==ENTITYNUM_NONE);
+    old.viewlocked_entNum=k?DUMMY:ENTITYNUM_NONE;
+   }else assert(g_entities[0].r.ownerNum==(k==3?DUMMY:CAR));
+  }else{
+   assert(EntityLinksRetire(&man,0)&&!G_Cod1EntityLinkPlayerBound(&man));
+   assert(!GscVehicleRetireReferences(&man)&&!GscVehicleRetireReferences(&man));
+   assert(activities==1&&g_entities[0].r.ownerNum==CAR);
+   assert(g_entities[CAR].r.ownerNum==(k==5?ENTITYNUM_NONE:k==6?DUMMY:0));
+   if(k==5)assert(GscVehiclePrepared(r));
+   if(k==7)car.generation--;
+  }
+  assert(!memcmp(&g_clients[0].ps,&old,sizeof(old)));
+  assert(r->mode==2&&!r->driver.epoch&&!r->driverBinding&&!r->driverLife&&!r->driverFollow&&!r->driverBlocked);
+ }
+ puts("PASS retirement of either endpoint without teleport, stale life, binding or allocation");
+}
 static void deaths(void){
  GscVehicleRow*r=gscVehicles;
  setup(17);assert(toggle(car,man)&&G_Cod1PlayerLinkEndFrame(g_entities));
@@ -244,7 +282,7 @@ static void trial(int stack){
  MUST(gsc_session_destroy(s,error,sizeof(error)));
  printf("PASS mode=%d useBy -> trigger -> owner -> ready -> leave through a second vehicle\n",stack);
 }
-int main(void){positions();invalid();deaths();trial(0);trial(1);return 0;}
+int main(void){positions();invalid();deaths();retired();trial(0);trial(1);return 0;}
 """
 
 
@@ -268,7 +306,9 @@ int G_Cod1VehicleScriptTag(const GscEntityRef*,const GscTreeModel*,const char*,i
         "PATH": span(path, "typedef struct {", "int G_Cod1VehiclePathCopy("),
         "ROW": span(vehicle, "typedef struct {", "/* BSP owners are allocated"),
         "PREDICATES": (span(vehicle, "static int GscVehicleRef(const GscEntityRef*a", "static int GscVehicleWeaponReady(")
-                       + span(vehicle, "static int GscVehiclePreparedHull(", "/* GAME 3EEB0.")),
+                       + span(vehicle, "static int GscVehiclePreparedHull(", "/* GAME 3EEB0.")
+                       + span(vehicle, "static void GscVehicleForgetDriver(", "static int GscVehicleDestroy(")
+                       + span(vehicle, "static GscVehicleRow *GscVehicleRetireReferences(", "int G_Cod1VehicleBeforeFree(")),
         "TAGS": span(vehicle, "static const char *const gscVehicleTagName", "/* Bind roles once"),
         "LEASE": span(methods, "typedef struct {", '#include "../bg_cod1_vehicle_ground14.h"'),
         "SNAPSHOT": span(methods, "int G_Cod1VehicleScriptSnapshot(", "static int GscVehicleWheelOffset("),

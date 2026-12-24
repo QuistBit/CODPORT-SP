@@ -452,6 +452,13 @@ int G_Cod1EntityLinkPlayerBound(const GscEntityRef *r){
     return EntityLinkOwner(r) && r->slot<MAX_CLIENTS && cod1EntityLinks[r->slot].parent.epoch;
 }
 
+/* Free can unlink the child before retiring its parent. A newer
+ * binding, even on the same pair, no longer belongs to that seat. */
+int G_Cod1PlayerLinkSerialCurrent(const GscEntityRef *q,uint64_t serial){
+    return q&&q->slot<MAX_CLIENTS&&serial&&cod1PlayerBinding[q->slot]==serial&&
+        EntityLinkOwner(q)&&G_Cod1EntitySameAllocation(q);
+}
+
 /* An occupied vehicle may inspect its already committed player edge while
  * the vehicle controller is busy. Compare the caller's pinned DObj, never
  * enter the public model provider recursively or grant a transform read. */

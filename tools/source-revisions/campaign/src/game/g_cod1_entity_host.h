@@ -65,6 +65,7 @@ int G_Cod1PlacedModelThreadCurrent(const GscEntityRef*,uint64_t);
 int G_Cod1EntityLinkBrushFrame(gentity_t*);
 void G_Cod1EntityLinkPlayerBorn(const GscEntityRef *);
 int G_Cod1EntityLinkPlayerBound(const GscEntityRef *);
+int G_Cod1PlayerLinkSerialCurrent(const GscEntityRef *,uint64_t);
 uint64_t G_Cod1VehicleSeatBinding(const GscEntityRef *,const GscEntityRef *,const GscTreeModel *,int);
 int G_Cod1EntityLinkPlayerVisit(const GscEntityRef *,uint64_t,
         int (*)(void *,const float *),void *);

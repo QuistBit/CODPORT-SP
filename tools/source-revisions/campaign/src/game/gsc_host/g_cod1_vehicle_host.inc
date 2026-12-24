@@ -298,6 +298,33 @@ int G_Cod1VehicleThreadRead(const GscEntityRef*ref,GscEntityExecutionCertificate
  memset(&c,0,sizeof(c));c.owner=*ref;c.serial=r->serial;c.current=G_Cod1VehicleThreadCurrent;*out=c;return 1;
 }
 static int GscVehicleSameRow(const GscVehicleRow*r,const GscVehicleRow*copy){return r->present&&r->serial==copy->serial&&GscVehicleRef(&r->owner,&copy->owner);}
+/* GAME 46090 clears references on allocation retirement. This is
+ * distinct from 3E180. Do not fetch a detach tag or teleport here.
+ * The old endpoint may already have gone through memset in 46200. */
+static void GscVehicleForgetDriver(GscVehicleRow *r,const GscEntityRef *ref){
+    gentity_t *other;
+    cod1PlayerLifetime_t life={0};
+    if(!r->driver.epoch)return;
+    if(GscVehicleRef(&r->owner,ref)){
+        if(G_Cod1PlayerLinkSerialCurrent(&r->driver,r->driverBinding)&&
+           G_Cod1PlayerLifetimeRead(&r->driver,&life)&&life.completion==r->driverLife){
+            other=g_entities+r->driver.slot;
+            if(other->client&&other->r.ownerNum==(int)r->owner.slot){
+                other->r.ownerNum=ENTITYNUM_NONE;
+                if(other->client->ps.viewlocked_entNum==(int)r->owner.slot)
+                    other->client->ps.viewlocked_entNum=ENTITYNUM_NONE;
+                G_Cod1PlayerLifetimeActivity(other);
+            }
+        }
+    }else if(GscVehicleRef(&r->driver,ref)){
+        if(GscVehicleBody(r)){
+            other=g_entities+r->owner.slot;
+            if(other->r.ownerNum==(int)ref->slot)other->r.ownerNum=ENTITYNUM_NONE;
+        }
+    }else return;
+    memset(&r->driver,0,sizeof(r->driver));
+    r->driverLife=r->driverBinding=0;r->driverFollow=r->driverBlocked=0;
+}
 static int GscVehicleDestroy(GscVehicleRow*r,int releaseOwner){GscVehicleRow copy;cod1DObjFree_t freeRequest;int i,status;
  if(!r||!r->present)return 1;if(r->freeing)return 0;copy=*r;r->freeing=1;r->broken=1;
  if(copy.dobj){memset(&freeRequest,0,sizeof(freeRequest));freeRequest.version=COD1_DOBJ_VERSION;freeRequest.bytes=sizeof(freeRequest);freeRequest.key=GscVehicleKey(&copy);
@@ -308,6 +335,7 @@ static int GscVehicleDestroy(GscVehicleRow*r,int releaseOwner){GscVehicleRow cop
   if(G_Cod1EntitySameAllocation(copy.children+i)){r->freeing=0;return 0;}
  }
  if(releaseOwner&&G_Cod1EntitySameAllocation(&copy.owner)){
+  GscVehicleForgetDriver(r,&copy.owner);
   /* Remove the exact row before ordinary free calls back into this owner. */
   memset(r,0,sizeof(*r));G_FreeEntity(g_entities+copy.owner.slot);
   return !G_Cod1EntitySameAllocation(&copy.owner);
@@ -321,6 +349,7 @@ static GscVehicleRow *GscVehicleRetireReferences(const GscEntityRef *ref){
     for(i=0;i<32;++i){
         GscVehicleRow *r=gscVehicles+i;
         if(!r->present)continue;
+        GscVehicleForgetDriver(r,ref);
         if(GscVehicleRef(&r->owner,ref))owner=r;
         for(k=0;k<2;k++)if(r->children[k].epoch&&GscVehicleRef(&r->children[k],ref)){
             r->record.soundEntities[k]=2047;

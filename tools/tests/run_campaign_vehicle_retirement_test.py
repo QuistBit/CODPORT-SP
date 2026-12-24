@@ -58,6 +58,8 @@ static void trap_LinkEntity(gentity_t*e){
  }
 }
 static void G_FreeEntity(gentity_t*);
+/* Seat ownership is exercised against both real hosts in vehicle_seat. */
+static void GscVehicleForgetDriver(GscVehicleRow*r,const GscEntityRef*ref){}
 @ROUTINES@
 static void G_FreeEntity(gentity_t*e){
  GscVehicleDeleteLease*l=&gscVehicleDelete;
