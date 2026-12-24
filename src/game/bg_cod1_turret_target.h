@@ -19,7 +19,7 @@ typedef struct {
  int trackingState; /* native private+4: 0,2,1; IsFiring means !=0 */
  int targetChangedMs,lastTickMs;
  uint64_t targetIdentity;int hasTarget;
- float trackedPoint[3];
+ float trackedPoint[3],convergencePoint[3];
 } c1ttState_t;
 typedef struct {int turretStateChange;int previousState,newState;} c1ttTransition_t;
 static int C1TT_Finite(float x,float bound){return x>=-bound&&x<=bound;}
@@ -151,6 +151,87 @@ static int C1TT_Tick(const c1ttConfig_t *c,c1ttState_t *state,const float desire
  s.pitch=C1TT_Approach(s.pitch,bounded,pitchStep);s.pitchCorrection=effective-s.pitch;
  s.yaw=C1TT_Approach(s.yaw,desiredPitchYaw[1],yawStep);s.lastTickMs=now;
  t.newState=s.trackingState;t.turretStateChange=(t.previousState==0)!=(t.newState==0);*state=s;*transition=t;return 1;
+}
+/* GAME215A0 and 217B0. The convergence point is constructed once
+ * per active allocation, on the side favoured by tag_aim's forward
+ * vector. It remains a world point even if the target then moves. */
+static int C1TT_Convergence(const c1ttConfig_t*c,c1ttState_t*s,const float muzzle[3],
+ const float origin[3],const float angles[3],const float pivot[3],const float forward[3],
+ float point[3],float aim[2]){
+ c1ttConfig_t full={-180,180,-180,180,0,0};
+ float trial[3],w[2],x,y,length,scale,dx,dy;
+ int i,first=!(s->flags&8u);
+ if(first){
+  if(!pivot||!forward)return 0;
+  for(i=0;i<2;i++)if(!C1TT_Finite(pivot[i],1000000)||!C1TT_Finite(forward[i],2))return 0;
+  x=point[1]-pivot[1];y=pivot[0]-point[0];
+  length=(float)sqrt((float)((double)x*x+(double)y*y));
+  scale=length!=0?(float)(1./length):0.f;
+  dx=(float)((double)x*scale)*32.f;dy=(float)((double)y*scale)*32.f;
+  if((double)forward[0]*dx+(double)forward[1]*dy<0){dx=-dx;dy=-dy;}
+  trial[0]=point[0]+dx;trial[1]=point[1]+dy;trial[2]=origin[2];
+  s->flags|=8u;
+ }else memcpy(trial,s->convergencePoint,sizeof(trial));
+ for(i=0;i<(first?2:1);i++){
+  if(i)trial[2]=point[2];
+  if(!C1TT_Aim(&full,muzzle,trial,angles,w))return 0;
+  /* 20F80 writes pitch before testing it. It only reaches the yaw
+   * output for an accepted pitch. 21530 keeps those writes on failure. */
+  aim[0]=w[0];
+  if(w[0]<c->minPitch||w[0]>c->maxPitch)continue;
+  aim[1]=w[1];
+  if(w[1]<c->minYaw||w[1]>c->maxYaw)continue;
+  if(first)memcpy(s->convergencePoint,trial,sizeof(trial));
+  memcpy(point,trial,sizeof(trial));return 1;
+ }
+ if(first)memcpy(s->convergencePoint,point,sizeof(s->convergencePoint));
+ return 1;
+}
+static int C1TT_Correct(c1ttState_t*s,const float muzzle[3],const float origin[3],const float eye[3]){
+ c1ttConfig_t full={-180,180,-180,180,0,0};
+ float base[3]={origin[0],origin[1],origin[2]+2},zero[3]={0},a[2],b[2],range[2];
+ double gap;
+ if(!s->pitchCorrection)return 1;
+ if(!C1TT_Aim(&full,muzzle,base,zero,a)||!C1TT_Aim(&full,muzzle,eye,zero,b))return 0;
+ range[0]=a[0]<b[0]?a[0]:b[0];range[1]=a[0]>b[0]?a[0]:b[0];
+ if(s->pitch<range[0]){
+  gap=(double)range[0]-s->pitch;
+  if(gap<s->pitchCorrection)s->pitchCorrection=(float)gap;
+ }else if(s->pitch>range[1]){
+  gap=(double)range[1]-s->pitch;
+  if(gap>s->pitchCorrection)s->pitchCorrection=(float)gap;
+ }else s->pitchCorrection=0;
+ return 1;
+}
+/* Return -1 on invalid input, 0 when 21080 rejected the span, 1
+ * on a successful tick. 215C2 records identity before the span check. */
+static int C1TT_TrackSentient(const c1ttConfig_t*c,c1ttState_t*state,uint64_t identity,int now,
+ int fire,int convergence,const float muzzle[3],const float origin[3],const float eye[3],
+ const float angles[3],const float pivot[3],const float forward[3]){
+ float point[3],aim[2];
+ c1ttState_t s;
+ c1ttConfig_t limits;
+ c1ttTransition_t edge;
+ int ok;
+ if(!state||!C1TT_Config(c)||(unsigned)fire>1||convergence<0||
+    now<state->targetChangedMs||now<0||now>INT_MAX-250||state->lastTickMs< -50||
+    now-state->lastTickMs<50)return -1;
+ s=*state;
+ if(!C1TT_BeginTarget(&s,identity,now))return -1;
+ ok=C1TT_SentientAim(c,s.trackingState,muzzle,origin,eye,angles,point,aim);
+ if(ok<0)return -1;
+ if(!ok){*state=s;return 0;}
+ limits=*c;
+ if(convergence&&now-s.targetChangedMs<convergence){
+  if(!C1TT_Convergence(c,&s,muzzle,origin,angles,pivot,forward,point,aim))return -1;
+  /* The original span was accepted. The last trial may have
+   * overwritten one or both output angles before failing. */
+  limits.minPitch=limits.minYaw=-180;
+  limits.maxPitch=limits.maxYaw=180;
+ }
+ if(!C1TT_Tick(&limits,&s,aim,point,fire,now,&edge)||
+    !C1TT_Correct(&s,muzzle,origin,eye))return -1;
+ *state=s;return 1;
 }
 static int C1TT_IsFiring(const c1ttState_t *state){return C1TT_State(state)&&state->trackingState!=0;}
 /* Exact native aim refusal side effect; caller still owns stop/death cleanup. */

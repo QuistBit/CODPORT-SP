@@ -99,6 +99,48 @@ static int TurretTurnPoint(const C1TMapTurn*t,c1ttState_t*s,const GscEntityRef*t
   return C1TT_RejectTarget(s);
  return C1TT_Tick(&t->gun.config,s,aim,point,fire,t->now,&edge);
 }
+/* Borrowing a current head must not turn a replacement in the same
+ * slot into this turn's target. Keep the Sentient and base position. */
+typedef struct {
+ C1TMapTurn *turn;
+ cod1ActorLease_t lease;
+ float origin[3];
+} C1TTargetRead;
+static int TurretTurnTargetCurrent(void*ctx){
+ const C1TTargetRead*v=ctx;
+ return TurretTurnCurrent(v->turn)&&ActorLeaseValid(&v->lease)&&
+   !memcmp(g_entities[v->lease.entity.slot].r.currentOrigin,v->origin,sizeof(v->origin));
+}
+static int TurretTurnAxis(const C1TMapTurn*t,float pivot[3],float forward[3]){
+ const c1tpStaticPose_t*p=&t->gun.pose;
+ const float zero[3]={0};
+ float axis[3][3];
+ int bone=-1;
+ if(p->bones!=13||p->bones!=cod1TurretModel.skeleton.boneCount)return 0;
+ for(unsigned i=0;i<p->bones;i++)if(!strcmp(cod1TurretModel.skeleton.boneName[i],"tag_aim")){
+  if(bone>=0)return 0;
+  bone=(int)i;
+ }
+ return bone>=0&&C1TP_Axis(p->q[bone],axis)&&
+   C1NSO_Transform(t->body.r.currentOrigin,t->body.r.currentAngles,p->p[bone],pivot)&&
+   C1NSO_Transform(zero,t->body.r.currentAngles,axis[0],forward);
+}
+static int TurretTurnSentient(C1TMapTurn*t,c1ttState_t*s,const GscEntityRef*target,
+                              int fire,int convergence){
+ C1TTargetRead read;
+ float eye[3],pivot[3],forward[3];
+ uint64_t id=((uint64_t)target->generation<<32)|((uint64_t)target->slot+1);
+ read.turn=t;
+ if(!SentientLeaseForEntity(target,&read.lease))return -1;
+ memcpy(read.origin,g_entities[target->slot].r.currentOrigin,12);
+ if(!TurretTurnTargetCurrent(&read)||
+    !TurretTargetEye(&read.lease,t->now,TurretTurnTargetCurrent,&read,eye)||
+    !TurretTurnTargetCurrent(&read)||!TurretTargetEyeCurrent(&read.lease,t->now,eye))return -1;
+ if(convergence&&(!s->hasTarget||id!=s->targetIdentity||!(s->flags&8u))&&
+    !TurretTurnAxis(t,pivot,forward))return -1;
+ return C1TT_TrackSentient(&t->gun.config,s,id,t->now,fire,convergence,t->gun.flash.position,
+          read.origin,eye,t->body.r.currentAngles,pivot,forward);
+}
 static int TurretTurnManual(C1TMapTurn*t,c1ttState_t*s){
  const C1TRecord*r=&t->gun;
  const GscEntityRef*target=&r->target;
@@ -110,12 +152,15 @@ static int TurretTurnManual(C1TMapTurn*t,c1ttState_t*s){
    inRange=TurretTurnRange(point,t->body.r.currentOrigin,r->placed.rangeSquared);
    if(inRange<0)return 0;
    if(inRange){
-    if(cod1SentientByEntity[target->slot])return 0;
-    return TurretTurnPoint(t,s,target,point,!!(s->flags&4u));
+    if(!cod1SentientByEntity[target->slot])
+     return TurretTurnPoint(t,s,target,point,!!(s->flags&4u));
+    /* 225CF forces zero convergence for a manually designated Sentient. */
+    int result=TurretTurnSentient(t,s,target,!!(s->flags&4u),0);
+    if(result)return result>0;
    }
   }
  }
- if(r->actor.epoch&&inRange==0&&target->epoch&&G_Cod1EntitySameAllocation(target))
+ if(r->actor.epoch&&target->epoch&&G_Cod1EntitySameAllocation(target))
   return TurretTurnSteer(r,s,0,0,1);
  TurretTurnClear(s);
  return 1;

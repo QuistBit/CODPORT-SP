@@ -87,27 +87,28 @@ static int TurretUseCurrent(void*ctx){
  const C1TUseCall*c=ctx;
  return TurretUseScope(c)&&c->current(c->context)==1&&TurretUseScope(c);
 }
-static int TurretUseEye(C1TUseCall*c,float eye[3]){
- const cod1ActorLease_t*t=&c->saved.target;
+static int TurretTargetEye(const cod1ActorLease_t*t,int now,int(*current)(void*),void*ctx,float eye[3]){
  GscSpatialNativeRequest q={0};
  GscSpatialNativeResult v={0};
  if(t->kind==COD1_ACTOR_LEASE_PLAYER)return ActorMapReacquireEye(t,eye);
  if(t->kind!=COD1_ACTOR_LEASE_ACTOR)return 0;
- q.kind=GSC_SPATIAL_GET_EYE;q.receiver=t->entity;q.now_ms=c->now;
- if(!ActorEyeInvoke(NULL,&q,&v,NULL,0,TurretUseCurrent,c)||v.kind!=GSC_SPATIAL_RESULT_VECTOR||
-    !TurretUseScope(c))return 0;
+ q.kind=GSC_SPATIAL_GET_EYE;q.receiver=t->entity;q.now_ms=now;
+ if(!ActorEyeInvoke(NULL,&q,&v,NULL,0,current,ctx)||v.kind!=GSC_SPATIAL_RESULT_VECTOR)return 0;
  memcpy(eye,v.vector,12);return 1;
 }
-/* Read the physical point again without repeating a DObj or sight query. */
-static int TurretUseEyeCurrent(const C1TUseCall*c,const float eye[3]){
- const cod1ActorLease_t*t=&c->saved.target;
+static int TurretTargetEyeCurrent(const cod1ActorLease_t*t,int now,const float eye[3]){
  const C1ActorEyeCache*cache;
  float p[3];
- if(!TurretUseScope(c))return 0;
  if(t->kind==COD1_ACTOR_LEASE_PLAYER)return ActorMapReacquireEye(t,p)&&!memcmp(p,eye,12);
  if(t->kind!=COD1_ACTOR_LEASE_ACTOR)return 0;
  cache=cod1ActorEyes+t->actorIndex;
- return cache->valid&&cache->tick==c->now&&!memcmp(&cache->lease,t,sizeof(*t))&&!memcmp(cache->origin,eye,12);
+ return cache->valid&&cache->tick==now&&!memcmp(&cache->lease,t,sizeof(*t))&&!memcmp(cache->origin,eye,12);
+}
+static int TurretUseEye(C1TUseCall*c,float eye[3]){
+ return TurretTargetEye(&c->saved.target,c->now,TurretUseCurrent,c,eye)&&TurretUseScope(c);
+}
+static int TurretUseEyeCurrent(const C1TUseCall*c,const float eye[3]){
+ return TurretUseScope(c)&&TurretTargetEyeCurrent(&c->saved.target,c->now,eye);
 }
 /* 22BCE..22CCE uses an independent point query with previous hit zero.
  * A nonzero collision is a positive use decision on this branch. */

@@ -127,6 +127,24 @@ static void TurretShotPacket(gentity_t*e,const C1TSRecord*s,int now,unsigned kin
 static void TurretShotDrop(const GscEntityRef*e){assert(0);}
 static void trap_LinkEntity(gentity_t*e){assert(e==g_entities&&sound==1);++links;}
 @SHOT_TURNS@
+typedef struct {GscEntityRef entity;int serial,actorIndex,kind;}cod1ActorLease_t;
+static cod1ActorLease_t opponent;
+static int ActorLeaseValid(const cod1ActorLease_t*l){return !memcmp(l,&opponent,sizeof(*l));}
+static int SentientLeaseForEntity(const GscEntityRef*e,cod1ActorLease_t*l){
+ if(!ActorRefEqual(e,&opponent.entity))return 0;
+ *l=opponent;return 1;
+}
+static int TurretTargetEye(const cod1ActorLease_t*l,int n,int(*fn)(void*),void*c,float*eye){
+ assert(n==level.time&&ActorLeaseValid(l)&&fn(c));
+ memcpy(eye,g_entities[l->entity.slot].r.currentOrigin,12);eye[2]+=45;
+ if(mode==23)opponent.serial++;
+ if(mode==24)g_entities[l->entity.slot].r.currentOrigin[1]++;
+ return mode!=25;
+}
+static int TurretTargetEyeCurrent(const cod1ActorLease_t*l,int n,const float*eye){
+ assert(n==level.time&&ActorLeaseValid(l));
+ return mode!=26&&eye[2]==g_entities[l->entity.slot].r.currentOrigin[2]+45;
+}
 static int G_Cod1GscPlacedGunEvent(const cod1ActorBankOwner_t*b,const GscEntityRef*gun,int now,int release){
  assert(b==&cod1GenericMapOwner&&b->program==271&&level.time==now&&!release);
  assert(!memcmp(gun,&owner,sizeof(*gun))&&cod1TurretFrameBusyEpoch==41);
@@ -238,6 +256,60 @@ static void pointTests(void){
  }
  puts("PASS 1600 rest and pitch-limit cases, target switching, angle and range rejection, start/stop edges, late and stale turns");
 }
+static void sentientTests(void){
+ C1TRecord*r=&TEST_GUN;
+ c1ttConfig_t cfg={-70,70,-70,70,120,120};
+ float muzzle[3]={0},base[3]={400,0,0},eye[3]={400,0,45},axis[3]={0,1,0};
+ for(int side=-1;side<=1;side+=2)for(int window=0;window<=4;window++){
+  c1ttState_t s={0};
+  axis[1]=(float)side;
+  for(int j=0;j<=5;j++){
+   int elapsed=j*50;
+   base[0]=eye[0]=400.f+10*j;
+   assert(C1TT_TrackSentient(&cfg,&s,101,300+elapsed,1,50*window,muzzle,base,eye,muzzle,
+                              !j?muzzle:NULL,!j?axis:NULL)==1);
+   assert(s.targetChangedMs==300&&s.lastTickMs==300+elapsed&&s.targetIdentity==101);
+   if(j<window){
+    assert((s.flags&8)&&s.trackedPoint[0]==400&&s.trackedPoint[1]==32*side&&!s.trackedPoint[2]);
+    assert(!memcmp(s.trackedPoint,s.convergencePoint,12));
+   }else{
+    assert(s.trackedPoint[0]==base[0]&&s.trackedPoint[1]==0);
+    assert(s.trackedPoint[2]==(j?45:2));
+   }
+  }
+  assert(C1TT_TrackSentient(&cfg,&s,102,600,0,250,muzzle,base,eye,muzzle,muzzle,axis)==1);
+  assert(!s.trackingState&&s.targetChangedMs==600&&s.trackedPoint[0]==450);
+  c1ttState_t saved=s;
+  assert(C1TT_TrackSentient(&cfg,&s,103,649,1,250,muzzle,base,eye,muzzle,muzzle,axis)==-1);
+  assert(!memcmp(&s,&saved,sizeof(s)));
+  assert(C1TT_TrackSentient(&cfg,&s,103,650,1,250,muzzle,base,eye,muzzle,NULL,axis)==-1);
+  assert(!memcmp(&s,&saved,sizeof(s)));
+ }
+ c1ttState_t s={0};
+ cfg.minYaw=-1;cfg.maxYaw=1;
+ assert(C1TT_TrackSentient(&cfg,&s,101,300,0,150,muzzle,base,eye,muzzle,muzzle,axis)==1);
+ assert(s.trackedPoint[1]==0&&s.trackedPoint[2]==2&&(s.flags&8));
+ assert(s.yaw>1&&s.yaw<6&&!memcmp(s.trackedPoint,s.convergencePoint,12));
+ s.pitch=-2;s.pitchCorrection=6;assert(C1TT_Correct(&s,muzzle,base,eye)&&!s.pitchCorrection);
+ s.pitch=-9;s.pitchCorrection=6;assert(C1TT_Correct(&s,muzzle,base,eye)&&s.pitchCorrection>3&&s.pitchCorrection<4);
+ s.pitch=5;s.pitchCorrection=-8;assert(C1TT_Correct(&s,muzzle,base,eye)&&s.pitchCorrection< -5&&s.pitchCorrection> -6);
+ for(int kind=1;kind<=2;kind++)for(int k=22;k<=26;k++){
+  regular(4);target(400,0,0);mode=k>22?k:0;
+  opponent=(cod1ActorLease_t){pointOwner,5,0,kind};cod1SentientByEntity[1]=1;
+  r->placed.convergenceMs=1500;
+  assert(G_Cod1TurretPlacedTurn(&ent)==(k==22)&&notes==(k==22));
+  if(k==22){
+   assert(r->tracking.trackingState==1&&!(r->tracking.flags&8));
+   assert(r->tracking.trackedPoint[2]==g_entities[1].r.currentOrigin[2]+2);
+   level.time+=50;
+   assert(G_Cod1TurretPlacedTurn(&ent)&&notes==1&&r->tracking.trackedPoint[2]==g_entities[1].r.currentOrigin[2]+45);
+   level.time+=50;target(-400,0,0);
+   assert(G_Cod1TurretPlacedTurn(&ent)&&notes==2&&!r->tracking.hasTarget&&!r->tracking.trackingState);
+  }else assert(!r->tracking.hasTarget);
+ }
+ cod1SentientByEntity[1]=0;
+ puts("PASS 60 convergence ticks, sign, expiry, pitch correction, manual Sentients and changed eye leases");
+}
 int main(void){
  unsigned char model[4096],parts[8192];
  uint32_t lengths[2];
@@ -246,7 +318,7 @@ int main(void){
  assert(fread(model,1,lengths[0],stdin)==lengths[0]&&fread(parts,1,lengths[1],stdin)==lengths[1]);
  assert(C1MR_DecodeResource("mg42_bipod",model,lengths[0],"MG42_bipod1",parts,lengths[1],&loaded));
  int count=0;
- pointTests();
+ pointTests();sentientTests();
  for(int k=-1;k<=30;k++)for(int t=0;t<3;t++)for(int late=0;late<=1;late++){
   init(k,0,t*12.f-20.f,t*123.f);
   ent.classname=t?"misc_mg42":"misc_turret";
