@@ -37,6 +37,84 @@ static int C1TT_Aim(const c1ttConfig_t *c,const float muzzleWorld[3],const float
  if(angles[0]<c->minPitch||angles[0]>c->maxPitch||angles[1]<c->minYaw||angles[1]>c->maxYaw)return 0;
  memcpy(desiredPitchYaw,angles,sizeof(angles));return 1;
 }
+/* GAME 21080. Yaw always comes from the eye. For state 1 try
+ * the eye pitch first, otherwise try the point two units above the
+ * base first. If the vertical span straddles both stops the target
+ * is selected at the muzzle's height. A miss publishes no coordinates. */
+static int C1TT_SentientAim(const c1ttConfig_t*c,int state,const float muzzle[3],
+ const float origin[3],const float eye[3],const float angles[3],float point[3],float pitchYaw[2]){
+ c1ttConfig_t full={-180,180,-180,180,0,0};
+ float buf[3],root[3],aim[2],feet[2],selected[2];
+ int i,side[2],first=state==1;
+ if(!C1TT_Config(c)||state<0||state>2||!origin||!point||!pitchYaw||
+    !C1TT_Aim(&full,muzzle,eye,angles,aim))return -1;
+ if(aim[1]<c->minYaw||aim[1]>c->maxYaw)return 0;
+ for(i=0;i<3;i++){
+  if(!C1TT_Finite(origin[i],1000000))return -1;
+  root[i]=origin[i];
+ }
+ root[2]+=2;
+ if(!C1TT_Aim(&full,muzzle,root,angles,feet))return -1;
+ side[0]=(feet[0]>c->maxPitch)-(feet[0]<c->minPitch);
+ side[1]=(aim[0]>c->maxPitch)-(aim[0]<c->minPitch);
+ if(side[first])first=1-first;
+ selected[1]=aim[1];
+ if(!side[first]){
+  memcpy(buf,first?eye:root,sizeof(buf));
+  selected[0]=first?aim[0]:feet[0];
+ }else{
+  if(side[0]==side[1])return 0;
+  memcpy(buf,eye,sizeof(buf));buf[2]=muzzle[2];selected[0]=0;
+ }
+ memcpy(point,buf,sizeof(buf));memcpy(pitchYaw,selected,sizeof(selected));return 1;
+}
+
+/* 22CD0, 22A60. The manual mode tests the Actor's distance first.
+ * The automatic test uses the gun's position and an XY memory radius.
+ * A positive decision records a request only. It never grants ownership. */
+enum { C1TT_USE_INVALID=-1,C1TT_USE_ACCEPT=1,C1TT_USE_EYE=2,C1TT_USE_TRACE=3 };
+static int C1TT_UseProbe(unsigned flags,int now,int observed,int visible,float limit,
+ const float actor[3],const float gun[3],const float angles[3],const float enemy[3],const float last[2]){
+ float a[3],v[3],dx,dy,pitch,yaw,x,y,z,cp;
+ unsigned i;
+ if(now<0||!actor||!gun||!angles||!enemy||!last||visible<0||visible>1)return C1TT_USE_INVALID;
+ for(i=0;i<3;i++){
+  if(!C1TT_Finite(actor[i],1000000)||!C1TT_Finite(enemy[i],1000000))return C1TT_USE_INVALID;
+  a[i]=(float)((double)actor[i]-enemy[i]);
+ }
+ if(!(flags&2u)&&((double)a[2]*a[2]+(double)a[1]*a[1])+(double)a[0]*a[0]>=65536.0)return C1TT_USE_ACCEPT;
+ if((int32_t)((uint32_t)now-(uint32_t)observed)>=5000)return C1TT_USE_ACCEPT;
+ if(!isfinite(limit)||limit<0)return C1TT_USE_INVALID;
+ for(i=0;i<3;i++){
+  if(!C1TT_Finite(gun[i],1000000))return C1TT_USE_INVALID;
+  v[i]=(float)((double)enemy[i]-gun[i]);
+ }
+ if(((double)v[2]*v[2]+(double)v[1]*v[1])+(double)v[0]*v[0]>=limit)return C1TT_USE_ACCEPT;
+ if(!C1TT_Finite(last[0],1000000)||!C1TT_Finite(last[1],1000000))return C1TT_USE_INVALID;
+ dx=(float)((double)last[0]-enemy[0]);dy=(float)((double)last[1]-enemy[1]);
+ if((double)dy*dy+(double)dx*dx>=4096.0)return C1TT_USE_ACCEPT;
+ if(visible)return C1TT_USE_EYE;
+ if(!C1TT_Finite(angles[0],3600)||!C1TT_Finite(angles[1],3600))return C1TT_USE_INVALID;
+ pitch=angles[0]*0.01745329238474369f;yaw=angles[1]*0.01745329238474369f;
+ cp=(float)cos((double)pitch);
+ x=cp*(float)cos((double)yaw);y=cp*(float)sin((double)yaw);z=-(float)sin((double)pitch);
+ return ((double)z*v[2]+(double)y*v[1])+(double)x*v[0]>=0?C1TT_USE_ACCEPT:C1TT_USE_TRACE;
+}
+
+/* 22BCE..22C70. Use tag_aim Z even for a vertical rig with no XY delta. */
+static int C1TT_UseStart(const float weapon[3],const float aim[3],float out[3]){
+ float dx,dy,sq,root,scale,next[3];
+ if(!weapon||!aim||!out)return 0;
+ dx=(float)((double)weapon[0]-aim[0]);dy=(float)((double)weapon[1]-aim[1]);
+ sq=(float)((double)dx*dx+(double)dy*dy);
+ if(!isfinite(sq))return 0;
+ root=(float)sqrt((double)sq);
+ if(root){scale=(float)(1.0/root);dx*=scale;dy*=scale;}
+ next[0]=(float)((double)dx*30+weapon[0]);next[1]=(float)((double)dy*30+weapon[1]);next[2]=aim[2];
+ for(int i=0;i<3;i++)if(!C1TT_Finite(next[i],1000000))return 0;
+ memcpy(out,next,sizeof(next));return 1;
+}
+
 /* Call for the actual allocation-fenced target, even when unchanged. Identity
  * is caller-provided and must change for slot reuse; zero is never a target. */
 static int C1TT_BeginTarget(c1ttState_t *state,uint64_t identity,int now){c1ttState_t s;

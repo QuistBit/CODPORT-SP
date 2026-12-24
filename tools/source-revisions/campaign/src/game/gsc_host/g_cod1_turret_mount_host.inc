@@ -42,19 +42,6 @@ static int TurretMountOwnerCurrent(C1TRecord*r,int now,GscEntityRef*outActor){
 /* Real CM movement/fitting caller refreshes the root-local offset AFTER its
  * committed collision-valid actor pose, as native45280 does. */
 static int TurretMountRefreshRoot(C1TRecord*r,int now){cod1ActorLease_t lease;cod1ActorTurretMount_t value;if(!r||now!=level.time||!TurretMountLease(&r->actor,&lease))return 0;value=cod1Actors[lease.actorIndex].turretMount;if(!value.mounted||!ActorRefEqual(&value.occupiedGun,&r->owner)||value.currentStack[0]!=3||!TurretMountRelative(&value,&r->actor,&r->owner))return 0;cod1Actors[lease.actorIndex].turretMount=value;return 1;}
-int G_Cod1TurretMountRequest(const GscEntityRef*actor,const GscEntityRef*gun,int now,int(*current)(void*),void*context,int*outResult){
- cod1ActorLease_t lease;cod1ActorTurretMount_t before,next;C1TRecord*r;GscEntityRef a,g;uint64_t epoch=cod1EntityEpoch;int accepted;
- if(!actor||!gun||!outResult||!current||!ActorGoalBuffers(actor,sizeof(*actor),outResult,sizeof(*outResult),NULL,0)||!ActorGoalBuffers(gun,sizeof(*gun),outResult,sizeof(*outResult),NULL,0)||cod1TurretMountBusyEpoch||now!=level.time||!TurretMountLease(actor,&lease))return 0;
- a=*actor;g=*gun;before=next=cod1Actors[lease.actorIndex].turretMount;r=TurretFind(&g);if(!r||!r->placed.weapon.script[0]||!TurretMountNoEnemy(&a))return 0;
- cod1TurretMountBusyEpoch=epoch;
- accepted=!r->actor.epoch||(next.mounted&&ActorRefEqual(&next.requestedGun,&g)&&ActorRefEqual(&r->actor,&a));
- if(next.mounted&&!ActorRefEqual(&next.occupiedGun,&g))goto fail;
- if(accepted)next.requestedGun=g;else memset(&next.requestedGun,0,sizeof(next.requestedGun));
- if(current(context)!=1||epoch!=cod1EntityEpoch||now!=level.time||!TurretMountLease(&a,&lease)||!(r=TurretFind(&g))||memcmp(&cod1Actors[lease.actorIndex].turretMount,&before,sizeof(before))||
-    accepted!=(!r->actor.epoch||(before.mounted&&ActorRefEqual(&before.requestedGun,&g)&&ActorRefEqual(&r->actor,&a)))||!TurretMountNoEnemy(&a)||memcmp(actor,&a,sizeof(a))||memcmp(gun,&g,sizeof(g))||!ActorGoalBuffers(actor,sizeof(*actor),outResult,sizeof(*outResult),NULL,0)||!ActorGoalBuffers(gun,sizeof(*gun),outResult,sizeof(*outResult),NULL,0))goto fail;
- cod1Actors[lease.actorIndex].turretMount=next;*outResult=accepted;if(cod1TurretMountBusyEpoch==epoch)cod1TurretMountBusyEpoch=0;return 1;
- fail:if(cod1TurretMountBusyEpoch==epoch)cod1TurretMountBusyEpoch=0;return 0;
-}
 int G_Cod1TurretMountRead(const GscEntityRef*actor,cod1ActorTurretMount_t*out){cod1ActorLease_t lease;if(!actor||!out||!ActorGoalBuffers(actor,sizeof(*actor),out,sizeof(*out),NULL,0)||!TurretMountLease(actor,&lease))return 0;*out=cod1Actors[lease.actorIndex].turretMount;return 1;}
 int G_Cod1TurretMountFrame(int now,int(*current)(void*),int(*notify)(void*,const GscEntityRef*,const char*),int(*startStand)(void*,const GscEntityRef*,const GscEntityRef*,const char*,const char*),void*context){
  uint64_t epoch=cod1EntityEpoch;unsigned i;int ok=0;
