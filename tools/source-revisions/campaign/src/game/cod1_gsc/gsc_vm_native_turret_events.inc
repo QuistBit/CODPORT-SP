@@ -1,5 +1,5 @@
 /* R204-style native operation lifetime, restricted to an explicitly selected
- * single-hit SHOOT. Task identity remains pinned after its own endon. */
+ * SHOOT. Task identity remains pinned after its own endon. */
 static int payload_deliver(GscRuntime*,const GscEntityRef*,const char*,const Value*,int,int);
 static int endon_matches_owner(const GscRuntime*,const Task*,const GscEntityRef*,const char*,uint32_t);
 typedef struct {
@@ -8,6 +8,8 @@ typedef struct {
  GscEntityExecutionCertificate caller;
  GscTurretHost host;GscTurretRequest request,original;GscTurretReply reply;
  GscEntityRef victim,attacker,released;
+ GscTurretRayHit ray[GSC_TURRET_RAY_LIMIT];
+ unsigned count,index;
  int now,line,active,checking,emitting,hit,damage,death,own_cancelled;
  uint64_t map_program;int slot,depth,fn,pc;
  char error[384];
@@ -77,10 +79,44 @@ static int native_turret_live(NativeTurretOperation*l,const GscEntityRef*input){
  if(alive!=0&&alive!=1)return rfail(r,l->line,"invalid native turret allocation result");
  return alive&&native_turret_current(token,l->token);
 }
+/* 48BD0 visits up to thirteen contacts. Reserve every actual damage
+ * recipient before the first physical hit, while the originating VM
+ * task and all allocations are still live. Empty/friendly passes never
+ * enter this sequence. The single-hit host uses the old Begin directly. */
+static int native_turret_ray(void*p,uint64_t token,const GscEntityRef*actor,
+ const GscTurretRayHit*input,unsigned count){
+ NativeTurretOperation*l=native_turret_find(p,token);
+ GscTurretRayHit v[GSC_TURRET_RAY_LIMIT];
+ GscEntityRef a;
+ if(!native_turret_shape(l)||!l->map_program||l->count||l->hit||l->damage||l->death||
+    l->checking||l->emitting||!actor||!input||!count||count>GSC_TURRET_RAY_LIMIT)return 0;
+ a=*actor;
+ memcpy(v,input,count*sizeof(*v));
+ if(a.slot==l->request.entity.slot||!native_turret_live(l,&a))return 0;
+ for(unsigned i=0;i<count;++i){
+  const GscTurretRayHit*h=v+i;
+  if(h->take<=0||(unsigned)h->killed>1||h->victim.slot==a.slot||
+     h->victim.slot==l->request.entity.slot||!native_turret_live(l,&h->victim))return 0;
+  if(h->release.epoch){
+   if(!h->release.slot||h->release.slot==l->request.entity.slot||h->release.slot==a.slot||
+      !native_turret_live(l,&h->release))return 0;
+  }else if(h->release.slot||h->release.generation)return 0;
+  for(unsigned j=0;j<count;++j){
+   if(i!=j&&h->victim.slot==v[j].victim.slot)return 0;
+   if(h->release.epoch&&(h->release.slot==v[j].victim.slot||
+      (i!=j&&v[j].release.epoch&&h->release.slot==v[j].release.slot)))return 0;
+  }
+ }
+ if(!entity_ref_equal(&a,actor)||memcmp(input,v,count*sizeof(*v)))return 0;
+ l->attacker=a;memcpy(l->ray,v,count*sizeof(*v));l->count=count;
+ return 1;
+}
 static int native_turret_begin(void*p,uint64_t token,const GscEntityRef*victim,const GscEntityRef*attacker){
  NativeTurretOperation*l=native_turret_find(p,token);GscEntityRef v,a;
  if(!native_turret_shape(l)||!victim||!attacker||l->hit||l->damage||l->death||l->emitting||l->checking)return 0;
  v=*victim;a=*attacker;
+ if(l->count&&(l->index>=l->count||!entity_ref_equal(&v,&l->ray[l->index].victim)||
+    !entity_ref_equal(&a,&l->attacker)))return 0;
  if(!native_turret_live(l,&v)||!native_turret_live(l,&a))return 0;
  l->victim=v;l->attacker=a;l->hit=1;return 1;
 }
@@ -90,7 +126,11 @@ static int native_turret_emit(void*p,uint64_t token,int kind,int amount){
  if((kind!=GSC_NATIVE_TURRET_DAMAGE&&kind!=GSC_NATIVE_TURRET_DEATH)||
     (kind==GSC_NATIVE_TURRET_DAMAGE&&(l->damage||l->death||amount<=0))||
     (kind==GSC_NATIVE_TURRET_DEATH&&l->death))return rfail(r,l->line,"invalid native turret event order");
- /* Consume before validation callbacks: failure cannot replay committed damage. */
+ if(l->count){
+  const GscTurretRayHit*h=l->ray+l->index;
+  if(kind==GSC_NATIVE_TURRET_DAMAGE?amount!=h->take:!h->killed||!l->damage)return 0;
+ }
+ /* Consume before validation callbacks. Failure cannot replay committed damage. */
  l->emitting=1;if(kind==GSC_NATIVE_TURRET_DAMAGE)l->damage=1;else l->death=1;
  if(!native_turret_live(l,&l->victim)||!native_turret_live(l,&l->attacker))goto fail;
  event=kind==GSC_NATIVE_TURRET_DAMAGE?"damage":"death";count=kind==GSC_NATIVE_TURRET_DAMAGE?2:1;
@@ -108,6 +148,8 @@ static int native_turret_release(void*p,uint64_t token,const GscEntityRef*gun){
  if(!native_turret_shape(l)||!l->map_program||!l->hit||!l->damage||l->checking||
     l->emitting||l->released.epoch||!gun)return 0;
  copy=*gun;
+ if(l->count&&(!entity_ref_equal(&copy,&l->ray[l->index].release)||
+    l->ray[l->index].killed!=l->death))return 0;
  if(!copy.slot||!copy.generation||copy.epoch!=l->request.entity.epoch||
     copy.slot==l->request.entity.slot||copy.slot==l->victim.slot||copy.slot==l->attacker.slot)return 0;
  l->emitting=1;
@@ -121,6 +163,12 @@ fail:l->emitting=0;return 0;
 static int native_turret_end(void*p,uint64_t token){
  NativeTurretOperation*l=native_turret_find(p,token);int ok;
  if(!native_turret_shape(l)||!l->hit||l->checking||l->emitting)return 0;
+ if(l->count){
+  const GscTurretRayHit*h=l->ray+l->index;
+  if(!l->damage||l->death!=h->killed||!entity_ref_equal(&h->release,&l->released))return 0;
+  ++l->index;
+  l->damage=l->death=0;memset(&l->released,0,sizeof(l->released));
+ }
  l->hit=0;ok=native_turret_current(p,token);return ok;
 }
 int gsc_runtime_select_native_turret_events(GscRuntime*r){
@@ -135,7 +183,7 @@ int gsc_runtime_native_turret_events(GscRuntime*r,int(*current)(void*),void*cont
     !native_turret_shape(l)||l->checking||!out||!gsc_runtime_storage_separate(r,out,sizeof(*out)))return -1;
  memset(&s,0,sizeof(s));s.context=context;s.token=l->token;s.current=native_turret_current;
  s.begin=native_turret_begin;s.emit=native_turret_emit;s.end=native_turret_end;
- if(l->map_program)s.release=native_turret_release;
+ if(l->map_program){s.release=native_turret_release;s.ray=native_turret_ray;}
  *out=s;return 1;
 }
 static int native_turret_shoot_invoke(GscRuntime*r,const Value*receiver,int argc,int line,Value*out){
@@ -162,7 +210,7 @@ if(r->program->map_turret_commands){
  if(!native_turret_current(token,l.token)||!native_turret_live(&l,&l.request.entity))goto done;
  accepted=l.host.invoke(l.host.user,&l.request,&l.reply,l.error,sizeof(l.error),native_turret_current_raw,token);
  l.error[sizeof(l.error)-1]=0;
- if(accepted!=1||l.hit||!native_turret_current(token,l.token)||!native_turret_live(&l,&l.original.entity))goto done;
+ if(accepted!=1||l.hit||l.index!=l.count||!native_turret_current(token,l.token)||!native_turret_live(&l,&l.original.entity))goto done;
  if(l.reply.kind!=GSC_TURRET_RESULT_VOID||l.reply.boolean||l.reply.entity.epoch||l.reply.entity.slot||l.reply.entity.generation)
   {rfail(r,line,"invalid native turret typed reply");goto done;}
  ok=1;

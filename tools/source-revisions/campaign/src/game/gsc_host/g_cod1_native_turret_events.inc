@@ -1,4 +1,4 @@
-/* Only the existing selected single-hit SHOOT may bind a combat ticket.
+/* Only an existing selected SHOOT may bind its physical contacts.
  * No Session entry, public scheduler entry or generic busy exemption. */
 typedef struct {
  GscSession*session;uint64_t id,epoch;int now,failed,phase,checking;
@@ -19,6 +19,21 @@ static int GscNativeTurretScopeCurrent(GameNativeTurretScope*l){
 static void GscNativeTurretFailed(GameNativeTurretScope*l){
  if(!l)return;l->failed=1;
  if(l->session==gscTestSession&&l->id==gscTestId&&l->epoch==G_Cod1EntityMapEpoch())gscTestStopRequested=1;
+}
+int G_Cod1NativeTurretRay(const GscEntityRef*source,const GscTurretRayHit*hits,unsigned count){
+ GameNativeTurretScope*l=gameNativeTurret;
+ int ok;
+ if(!GscNativeTurretScopeCurrent(l)||!l->placed||l->phase||l->ticket||l->checking||
+    !l->services.ray||!source||!G_Cod1EntitySameAllocation(source)||
+    !hits||!count||count>GSC_TURRET_RAY_LIMIT)goto fail;
+ for(unsigned i=0;i<count;++i)
+  if(!G_Cod1EntitySameAllocation(&hits[i].victim)||
+     (hits[i].release.epoch&&!G_Cod1EntitySameAllocation(&hits[i].release)))goto fail;
+ l->checking=1;
+ ok=l->services.ray(l->services.context,l->services.token,source,hits,count);
+ l->checking=0;
+ if(ok==1&&GscNativeTurretScopeCurrent(l))return 1;
+fail:GscNativeTurretFailed(l);return 0;
 }
 int G_Cod1NativeTurretHitBegin(const GscEntityRef*v,const GscEntityRef*a){
  GameNativeTurretScope*l=gameNativeTurret;int ok;if(!l)return 0;

@@ -33,7 +33,35 @@ static void firstHit(const GscTurretRequest*q,const GscNativeTurretEvents*events
  shot.placed=selectedShot;shot.frame=level.framenum;shot.previous=level.time-50;
  assert(!gameNativeTurret&&events->release);gameNativeTurret=&shot;
  assert(!events->release(events->context,events->token,&otherGun));
+ if(scenario!=3){
+  GscTurretRayHit batch[2]={{0}};
+  batch[0].victim=victim;batch[0].take=17;batch[0].killed=scenario==2;
+  if(scenario==1)batch[0].release=otherGun;
+  batch[1].victim=behind;batch[1].take=8;
+  assert(events->ray&&!events->ray(events->context,events->token,&owner,batch,14));
+  assert(!events->ray(events->context,events->token,&owner,batch,0));
+  for(int k=0;k<8;k++){
+   GscTurretRayHit bad[2];memcpy(bad,batch,sizeof(bad));
+   if(k==0)++bad[1].victim.generation;
+   if(k==1)bad[1].victim=victim;
+   if(k==2)bad[1].victim=ref;
+   if(k==3)bad[1].victim=owner;
+   if(k==4)bad[1].take=0;
+   if(k==5)bad[1].release=victim;
+   if(k==6)bad[1].release=ref;
+   if(k==7)bad[1].killed=2;
+   assert(!events->ray(events->context,events->token,&owner,bad,2));
+  }
+  assert(G_Cod1NativeTurretRay(&owner,batch,2));
+  assert(!events->ray(events->context,events->token,&owner,batch,2));
+  assert(!events->begin(events->context,events->token,&behind,&owner));
+  assert(!events->begin(events->context,events->token,&victim,&behind));
+ }
  assert(G_Cod1NativeTurretHitBegin(&victim,&owner)==1);
+ if(scenario!=3){
+  assert(!events->emit(events->context,events->token,GSC_NATIVE_TURRET_DAMAGE,8));
+  assert(!events->end(events->context,events->token));
+ }
  assert(!events->release(events->context,events->token,&otherGun));
  assert(G_Cod1NativeTurretHitArm());
  assert(G_Cod1NativeTurretHitActor(&victim,&owner,17,scenario==2,scenario==1?&otherGun:NULL));
@@ -42,6 +70,13 @@ static void firstHit(const GscTurretRequest*q,const GscNativeTurretEvents*events
  assert(!events->release(events->context,events->token,&owner));
  if(scenario==1)assert(!events->release(events->context,events->token,&otherGun));
  assert(!deliveries&&G_Cod1NativeTurretHitEnd()&&shot.phase==0&&!shot.failed);
+ if(scenario!=3){
+  assert(!events->begin(events->context,events->token,&victim,&owner));
+  assert(G_Cod1NativeTurretHitBegin(&behind,&owner)==1&&G_Cod1NativeTurretHitArm());
+  assert(G_Cod1NativeTurretHitActor(&behind,&owner,8,0,NULL));
+  assert(G_Cod1NativeTurretHitEnd()&&!deliveries&&!shot.failed);
+  assert(!events->begin(events->context,events->token,&behind,&owner));
+ }
  assert(!events->release(events->context,events->token,&otherGun));
  gameNativeTurret=NULL;
 }
@@ -114,6 +149,8 @@ static int resolve(void*u,const GscEntityRef*e,GscEntityExecutionCertificate*out
 static int actor(void*u,const char*a,const char*b,GscEntityRef*e,int*f,char*m,size_t n){
  *f=1;*e=owner;
  if(!strcmp(a,"receiver"))*e=victim;
+ if(!strcmp(a,"second"))*e=behind;
+ if(!strcmp(a,"rear_ok"))deliveries=deliveries*10+4;
  if(!strcmp(a,"occupied"))*e=otherGun;
  if(!strcmp(a,"damage_ok"))deliveries=deliveries*10+1;
  if(!strcmp(a,"death_ok"))deliveries=deliveries*10+2;
@@ -177,11 +214,14 @@ static void run(int stack,int active){
     "main(){anim.PutGunInHand=::place; e=getent(\"one\",\"targetname\");"
     "v=getent(\"receiver\",\"targetname\");g=getent(\"occupied\",\"targetname\");"
     "if(%d)level thread wound(v,e);if(%d)level thread died(v,e);if(%d)level thread freed(g);"
+    "if(%d)level thread rear(e);"
     "e animscripts\\mg42\\stand::main();} place(mode){}"
+    "rear(e){r=getent(\"second\",\"targetname\");r waittill(\"damage\",n,a);"
+    "if(n==8&&a==e)x=getent(\"rear_ok\",\"targetname\");}"
     "wound(v,e){v waittill(\"damage\",take,a);if(take==17&&a==e)x=getent(\"damage_ok\",\"targetname\");}"
     "died(v,e){v waittill(\"death\",a);if(a==e)x=getent(\"death_ok\",\"targetname\");}"
     "freed(g){g waittill(\"turretownerchange\");x=getent(\"freed_ok\",\"targetname\");}",
-    active!=0,active==2,active==1);
+    active!=0,active==2,active==1,active==1||active==2);
  MUST(length>0&&length<sizeof(caller)&&gsc_module_compile(g,"caller",caller,error,sizeof(error)));
  MUST(gsc_module_compile(g,"animscripts/utility","UpdateAnimPose(){} initAnimTree(w){}",error,sizeof(error)));
  MUST(gsc_module_compile(g,"maps/_mg42","burst_fire_settings(k){"
@@ -253,7 +293,7 @@ static void run(int stack,int active){
  }
  /* Notifications are issued in native order. Ready waiters are
   * inserted at the head of the same VM bucket. */
- MUST(deliveries==(active==1?31:active==2?21:active==3?1:0));
+ MUST(deliveries==(active==1?431:active==2?421:active==3?1:0));
  if(active)MUST(shotTime[0]==50);
  if(active==1)MUST(shotTime[1]==150&&gunAt[3]==250);
  if(active==2){
@@ -268,7 +308,7 @@ int main(void){
  for(int i=0;i<4;i++)src[i]=readText();
  for(int s=0;s<2;s++){
   for(int active=0;active<4;active++)run(s,active);
-  printf("PASS mode=%d installed stand/common idle, stop, timed burst, kill, hit, death and second gun release\n",s);
+  printf("PASS mode=%d installed stand/common idle, stop, timed burst, kill, two hits, death, second gun release and 8 invalid rays\n",s);
  }
  for(int i=0;i<4;i++)free(src[i]);
  return 0;
@@ -293,9 +333,9 @@ def main():
             extract(clock, "static int TurretAnimationDeclaration(", "static int TurretAnimationLoad(") + CHECK)
     text = text.replace("int time,framenum;", "int time,framenum,spawning,restarted;")
     text = text.replace("static GscEntityRef ref=",
-                        "static GscEntityRef victim={51,9,2},otherGun={51,10,3};\nstatic GscEntityRef ref=")
+                        "static GscEntityRef victim={51,9,2},otherGun={51,10,3},behind={51,11,4};\nstatic GscEntityRef ref=")
     text = text.replace("return live&&(ActorRefEqual(x,&ref)",
-                        "return live&&(ActorRefEqual(x,&victim)||ActorRefEqual(x,&otherGun)||ActorRefEqual(x,&ref)")
+                        "return live&&(ActorRefEqual(x,&behind)||ActorRefEqual(x,&victim)||ActorRefEqual(x,&otherGun)||ActorRefEqual(x,&ref)")
     shot = GAME / "gsc_host/g_cod1_native_turret_events.inc"
     text = text.replace("@TURRET_HIT@", extract(shot, "typedef struct {", "static void GscNativeTurretCapture("))
     with tempfile.TemporaryDirectory() as temp:
