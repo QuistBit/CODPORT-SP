@@ -2,6 +2,72 @@
  * separate capabilities; no actor or fake animdata is constructed here. */
 #include "../cod1_gsc/move-delta-profile.h"
 #include "../cod1_gsc/gsc_declaration_namespace.h"
+#include "../g_cod1_turret.h"
+
+/* A placed gun has a mounted GAME clock. A linked #animtree argument
+ * identifies its declarations, not a script_model or a vehicle DObj.
+ * The Session owns the original call until the synchronous return. */
+typedef struct {
+    GscSession *session;
+    const GscEntityTreeRequest *input;
+    GscEntityTreeCurrent current;
+    void *context;
+    uint64_t id;
+    int now,frame;
+} GscMapGunCall;
+static int GscMapGunScope(const GscMapGunCall *c){
+    const GscEntityTreeRequest *q=c->input;
+    return !gscTestStopRequested&&c->session==gscTestSession&&c->id==gscTestId&&
+        level.time==c->now&&level.framenum==c->frame&&q->entity.epoch==gscTestMapEpoch&&
+        gsc_session_running_at(c->session,c->id,q->now_ms,c->now)&&
+        gsc_session_entity_tree_physical(c->session,q,c->current,c->context,c->now,0)&&
+        G_Cod1TurretPlacedOwner(&q->entity);
+}
+static int GscMapGunCurrent(void *context){
+    GscMapGunCall *c=context;
+    return GscMapGunScope(c)&&c->current(c->context,c->input)==1&&GscMapGunScope(c);
+}
+static int GscMapGunInvoke(GscSession *s,const GscEntityTreeRequest *q,
+    GscEntityTreeCurrent current,void *context,char *error,size_t cap){
+    const GscTurretAnimationHost *h=G_Cod1TurretAnimationHost();
+    GscMapGunCall call={s,q,current,context,gscTestId,level.time,level.framenum};
+    GscTurretAnimationRequest out={0};
+    GscEntityRef borrowed=q->entity;
+    if(!h||!h->validate||!h->invoke||!GscMapGunScope(&call))return 0;
+    out.entity=q->entity;out.now_ms=call.now;
+    out.catalog_identity=q->catalog_identity;out.animation.runtime_identity=q->runtime_identity;
+    out.precision_bits=53;out.rounding=GSC_FLOAT_ROUND_NEAREST;
+    if(q->method==GSC_ANIMATION_STOP_USE_TREE){
+        if(q->tree_index||q->tree[0]||q->definition_identity||q->compiled_count||q->declared_count)return 0;
+        out.method=q->method;
+    }else{
+        if(q->tree_index<=1||!q->definition_identity||!q->declared_count||
+           !q->compiled_count||q->compiled_count>32||strcmp(q->tree,"mg42"))return 0;
+        strcpy(out.tree,q->tree);
+        if(q->method==GSC_ANIMATION_USE_TREE)out.method=q->method;
+        else{
+            GscEntityTreeNode node;
+            unsigned index=q->clip&65535u;
+            if(Cod1EntityGoalOperation(q->method)!=COD1_PLAY_SET_KNOB_RESTART||
+               !q->argc||q->argc>4||(q->clip>>16)!=q->tree_index||!index||index>=q->compiled_count)return 0;
+            /* The packed clip is a pruned tree index. Resolve the original
+             * ATR declaration before claiming the request exactly once. */
+            node=gsc_session_entity_tree_node(s,q,current,context,call.now,index);
+            if(!node.present||!node.declaration||node.declaration>q->declared_count||
+               node.children||node.implicit_leaf||strcmp(node.name,q->animation))return 0;
+            out.method=GSC_ANIMATION_SET_KNOB_RESTART;
+            strcpy(out.animation.tree,q->tree);strcpy(out.animation.name,node.name);
+            out.animation.ordinal=node.declaration;out.animation.flags=node.flags;
+            out.weight_bits=q->origin_bits[0];out.blend_bits=q->origin_bits[1];out.rate_bits=q->origin_bits[2];
+        }
+    }
+    if(!GscMapGunCurrent(&call)||
+       h->validate(h->user,&borrowed,q->runtime_identity,call.now,error,cap,GscMapGunCurrent,&call)!=1||
+       memcmp(&borrowed,&q->entity,sizeof(borrowed))||!GscMapGunCurrent(&call)||
+       !gsc_session_entity_tree_physical(s,q,current,context,call.now,1))return 0;
+    return h->invoke(h->user,&out,error,cap,GscMapGunCurrent,&call)==1&&GscMapGunScope(&call);
+}
+
 /* Only a certified map with an explicit execution host can mutate a tree.
  * Neither reading declarations nor registering method names grants execution. */
 static int GscMapTreeInvoke(void *user,const GscEntityTreeRequest *q,char *error,size_t cap,
@@ -10,7 +76,9 @@ static int GscMapTreeInvoke(void *user,const GscEntityTreeRequest *q,char *error
     uint64_t id=gscTestId;
     if(!session||session!=gscTestSession||!id||!q||gscTestStopRequested||
        q->entity.epoch!=gscTestMapEpoch||!gsc_session_running_at(session,id,q->now_ms,level.time)||
-       !(Cod1EntityGoalOperation(q->method) ?
+       !(G_Cod1TurretPlacedOwner(&q->entity) ?
+          GscMapGunInvoke(session,q,current,context,error,cap) :
+          Cod1EntityGoalOperation(q->method) ?
           GscEntityGoalInvoke(session,q,current,context) :
           GscEntityTreeApply(session,q,current,context))||
        gscTestStopRequested||session!=gscTestSession||id!=gscTestId||q->entity.epoch!=gscTestMapEpoch){
