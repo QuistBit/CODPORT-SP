@@ -14,8 +14,11 @@ FIXTURE = r"""
 #include <stdlib.h>
 #include <string.h>
 #define G_Printf printf
-enum { GSC_ACTOR_ANIMATION_AIM_NODES=18,GSC_ACTOR_ANIMATION_ANIM_MODE=10 };
+#include "bg_cod1_actor_immediate14.h"
+/* animation methods */
 typedef struct { unsigned ordinal, runtime; } Binding;
+typedef Binding GscAnimationLengthRequest;
+typedef struct {unsigned actorIndex;struct {unsigned slot;} entity;} cod1ActorLease_t;
 typedef struct {
  int method,precision_bits,rounding,now_ms;
  unsigned scalar_bits[3],runtime_identity,catalog_identity;
@@ -25,7 +28,8 @@ typedef struct {
 } GscActorAnimationRequest;
 typedef struct {
  unsigned sentinel,aimNodes154[6],aimNodesRuntime,aimNodesCatalog,aimNodesSet;
- uint32_t nativeMode264;
+ uint32_t nativeMode264,orientAngles138[3];
+ struct {struct {uint32_t cell0134;} allocation;} defaults;
  struct { struct { unsigned nativeEntityFlags; } entity; } nativeData;
 } cod1ActorRecord_t;
 typedef struct { int sentinel; } gentity_t;
@@ -34,7 +38,7 @@ typedef struct { cod1ActorRecord_t actor;gentity_t entity;C1GARecord graph; } C1
 typedef struct { unsigned revision; } C1MapSetReview;
 typedef struct {
  const GscActorAnimationRequest*q;
- struct { unsigned actorIndex;struct { unsigned slot; } entity; } lease;
+ cod1ActorLease_t lease;
  int (*current)(void*); void*ctx;
 } C1ActorMapCommand;
 static C1MapSetReview*cod1MapReview;
@@ -63,6 +67,10 @@ static int ActorMapPathCommandCurrent(C1ActorMapCommand*m,int take){
  consumed+=take;return 1;
 }
 static int ActorGenericBinding(const Binding*b,unsigned rt){return rt==b->runtime&&b->ordinal<100;}
+/* The reserved path has its own integration test in prediction_reserve. */
+static int G_Cod1ActorReserveSettled(void){return 1;}
+static int ActorMapPredictionEdit(C1ActorMapCommand*m){abort();return 0;}
+static int ActorMapReviewCore(C1ActorMapCommand*m,C1MapSetReview*r,int finish){abort();return 0;}
 /* registration */
 static int current(void*x){
  assert(x==&q&&cod1MapReview&&cod1GenericOperation.busy);
@@ -81,7 +89,7 @@ int main(void){
  for(scenario=0;scenario<31;scenario++){
   memset(&q,0,sizeof(q));memset(cod1Actors,0,sizeof(cod1Actors));
   cod1GenericActors[1]=(C1GARecord){1,2,3,7};
-  q.method=18;q.precision_bits=53;q.runtime_identity=2;q.catalog_identity=3;
+  q.method=GSC_ACTOR_ANIMATION_AIM_NODES;q.precision_bits=53;q.runtime_identity=2;q.catalog_identity=3;
   for(i=0;i<6;i++)q.animation[i]=(Binding){42-i,2};
   if(scenario==10)q.precision_bits=24;
   if(scenario==11)q.rounding=1;
@@ -152,13 +160,21 @@ def main():
     end = source.index("static int ActorImmediateInvokeCore(", start)
     motion = HOST.with_name("g_cod1_actor_animation_motion.inc").read_text(encoding="utf-8")
     modes = motion[motion.index("static int ActorModeNumber("):motion.index("extern int MapModeSessionTake(")]
-    fixture = FIXTURE.replace("/* registration */", modes + source[start:end])
+    registry = HOST.with_name("g_cod1_actor_registry.inc").read_text(encoding="utf-8")
+    first = registry.index("typedef struct {int known144,tick;")
+    last = registry.index(";", registry.index("static C1AIRecord cod1ActorImmediate[", first)) + 1
+    route = (ROOT / "src/game/gsc_host/g_cod1_actor_map_route.inc").read_text(encoding="utf-8")
+    review = route[route.index("static int ActorMapPathReview("):route.index("static int ActorMapPathApply(")]
+    header = (HOST.parents[1] / "cod1_gsc/gsc_fixture.h").read_text(encoding="utf-8")
+    enum = header.index("enum {GSC_ACTOR_ANIMATION_CLEAR=")
+    fixture = FIXTURE.replace("/* animation methods */", header[enum:header.index("};", enum) + 2])
+    fixture = fixture.replace("/* registration */", "\n".join((registry[first:last], review, modes, source[start:end])))
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)
         (path / "registration.c").write_text(fixture, encoding="utf-8")
         subprocess.run(["cl", "/nologo", "/std:c11", "/MT", "/W3",
-                        *flags, "registration.c", "/link", "/incremental:no"], cwd=path, check=True)
+                        *flags, "/I", ROOT / "src/game", "registration.c", "/link", "/incremental:no"], cwd=path, check=True)
         subprocess.run([path / "registration.exe"], cwd=path, check=True)
 
 
