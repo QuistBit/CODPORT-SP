@@ -1,5 +1,5 @@
-/* A clock that was suppressed in pass three was never completed. Do not
- * present it as a valid state transition, even if its flag has since changed. */
+/* A suppressed clock grants no transition. A retained death MAIN can
+ * continue manual playback using its separately recorded pass. */
 extern int FoleyPrivateQueuedController(const GscEntityRef*,int,uint64_t,uint64_t*);
 /* A returned state-9 record no longer participates in prefix dispatch.
  * A running ordinary MAIN still owns its animation clock on later frames. */
@@ -100,7 +100,8 @@ static int ActorMapDeathClockLease(const GscEntityRef*ref,cod1ActorLease_t*l,uin
  return ActorMapDeathSource(a)&&a->scriptedController.currentSource==GSC_MAP_DEATH&&
     a->scriptedController.lastSelectionFrame==a->mapPath.frame&&
     f->tick==level.time&&!f->count&&!f->nextNote&&f->gameFrame==level.framenum&&
-    ((!f->open&&f->done&&(f->frame==a->mapPath.frame||
+    ((predictionFrame==f->frame&&ActorMapSuppressedDeath(a,f))||
+     (!f->open&&f->done&&(f->frame==a->mapPath.frame||
        (f->frame==predictionFrame&&predictionFrame>a->mapPath.frame)))||
      (f->open&&!f->done&&f->frame>a->mapPath.frame&&G_Cod1GscMapPathPartial(l,f->identity,f->frame)));
 }
@@ -210,7 +211,7 @@ int G_Cod1MapControllerReady(const C1MCPrepared*row,int now,uint64_t generation)
     f->identity!=row->identity||!ActorScriptedClockSelected(i)||f->gameFrame!=level.framenum||
     f->tick!=now||f->frame!=generation||f->open||f->count||f->nextNote||f->poisoned||
     memcmp(&f->lease,&row->lease,sizeof(f->lease)))return -1;
- if(!f->done)return 0;
+ if(!f->done&&!ActorMapSuppressedDeath(cod1Actors+i,f))return 0;
  ready=ActorMapRunningPath(row,generation);
  if(ready<0&&g_debugMove.integer){
   const cod1ActorRecord_t*a=cod1Actors+i;
@@ -252,7 +253,8 @@ static int ActorMapPublishCurrent(void*ctx){
     memcmp(q,&c->request,sizeof(*q))||memcmp(c->borrowed,&o->owner,sizeof(o->owner))||
     !G_Cod1GscMapPoseCurrent(q,c->borrowed)||!ActorMapClockOwner(o))return 0;
  const C1FaceFrame*f=cod1FaceFrames+i;
- return !f->open&&f->done&&!f->count&&!f->nextNote&&f->tick==q->now&&f->frame==q->generation&&
+ return !f->open&&(f->done||ActorMapSuppressedDeath(cod1Actors+i,f))&&!f->count&&!f->nextNote&&
+    f->tick==q->now&&f->frame==q->generation&&
     f->gameFrame==q->gameFrame&&c->record==cod1GenericActors[i].revision&&
     c->tree==cod1ActorXAnim[i].tree.revision;
 }

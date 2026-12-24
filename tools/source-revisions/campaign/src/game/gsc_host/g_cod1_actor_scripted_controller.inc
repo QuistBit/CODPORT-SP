@@ -517,10 +517,13 @@ static void ActorControllerRouteEmptyEnter(cod1ActorRecord_t*a){
   * NOT index6FA. Both words are this one actual canonical path DWORD. */
  a->defaults.pathWords[(0x6f4-0x374)/4]=0;a->defaults.cell0774=0;
 }
+static int ActorMapSuppressedDeath(const cod1ActorRecord_t*,const C1FaceFrame*);
 static int ActorControllerClosedFrame(const C1ControllerOperation*o){
  const C1FaceFrame*f=cod1FaceFrames+o->lease.actorIndex;
  return o->q.step.frame_generation&&ActorScriptedClockSelected(o->lease.actorIndex)&&
-  f->frame==o->q.step.frame_generation&&f->tick==o->now&&!f->open&&f->done&&!f->count&&!f->poisoned&&
+  f->frame==o->q.step.frame_generation&&f->tick==o->now&&!f->open&&!f->count&&!f->poisoned&&
+  (f->done||(o->kind==C1CTRL_SELECT&&o->map.bank.program&&o->q.step.locomotion_source==GSC_MAP_DEATH&&
+             ActorMapSuppressedDeath(cod1Actors+o->lease.actorIndex,f)))&&
   f->runtime==o->q.step.runtime_identity&&f->catalog==o->q.step.catalog_identity&&
   !memcmp(&f->lease,&o->lease,sizeof(o->lease));
 }

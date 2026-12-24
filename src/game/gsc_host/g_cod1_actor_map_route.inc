@@ -646,7 +646,7 @@ static int ActorMapBlendClock(const C1ActorMapCommand*m){
  const cod1ActorRecord_t*a=cod1Actors+i;
  const C1FaceFrame*f=cod1FaceFrames+i;
  return m->now==level.time&&ActorMapFaceBound(i)&&!f->count&&!f->nextNote&&
-  ((f->done&&!f->open)||(!f->done&&f->open&&f->frame>a->mapPath.frame&&
+  ((f->done&&!f->open)||ActorMapSuppressedDeath(a,f)||(!f->done&&f->open&&f->frame>a->mapPath.frame&&
    G_Cod1GscMapPathPartial(&m->lease,f->identity,f->frame)))&&
   f->frame>=a->mapPath.frame&&
   (m->triggerPose?ActorMapTriggerPoseCurrent(m,cod1GenericActors+i):

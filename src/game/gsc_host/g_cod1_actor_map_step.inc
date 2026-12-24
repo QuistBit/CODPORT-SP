@@ -21,7 +21,8 @@ static int ActorMapOrdinaryFrame(const C1ControllerAnimationOperation*o){
  a=cod1Actors+i;f=cod1FaceFrames+i;
  return ActorLocomotionAnimationScope(a,q)&&ActorMapRouteGoal(l,a)&&
     !a->modelBusy&&!a->modelMethodBusy&&!a->spatial.busy&&a->dobj.present&&!a->dobj.busy&&
-    !(a->nativeData.entity.nativeEntityFlags&0x10000u)&&
+    (!(a->nativeData.entity.nativeEntityFlags&0x10000u)||
+     (q->locomotion_source==GSC_MAP_DEATH&&ActorMapDeathPlayback(a)))&&
     a->scriptedController.revision==o->controllerRevision&&a->scriptedController.selectionSerial==m->selection&&
     (q->locomotion_source==GSC_MAP_DEATH?ActorMapDeathSource(a):ActorMapOrdinaryStack(a))&&
     a->scriptedAux.actorSerial==l->serial&&a->scriptedAux.revision==m->aux&&

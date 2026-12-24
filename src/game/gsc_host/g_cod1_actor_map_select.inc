@@ -18,7 +18,9 @@ static int ActorMapSelectGrant(const C1ControllerOperation*o,int claim){
  if(!a->scriptedController.entered||!a->scriptedController.initTask||
     a->scriptedController.actorSerial!=l->serial||a->scriptedController.invalid||
     a->scriptedController.runtime!=q->runtime_identity||a->scriptedController.catalog!=q->catalog_identity||
-    !(q->locomotion_source?ActorMapRouteDomain(o,a):ActorControllerRecordDomain(o,a))||a->nativeData.entity.nativeEntityFlags&0x10000u||
+    !(q->locomotion_source?ActorMapRouteDomain(o,a):ActorControllerRecordDomain(o,a))||
+    ((a->nativeData.entity.nativeEntityFlags&0x10000u)&&
+     (q->locomotion_source!=GSC_MAP_DEATH||!ActorMapDeathPlayback(a)||!ActorMapSuppressedDeath(a,f)))||
     !ActorCriticalReady(l)||f->gameFrame!=level.framenum||f->nextNote||f->identity!=o->treeOwnerIdentity)return 0;
  if(a->spawnCompletion.operation){
   if(a->spawnCompletion.program!=m->bank.program||

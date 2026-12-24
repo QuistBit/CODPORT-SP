@@ -37,9 +37,17 @@ static struct {
  struct {int used;} deferred[COD1_ACTOR_CAPACITY];
  int closing,poseBusy,moving;
 }cod1MapTrees;
-typedef struct {int selected,scripted,poisoned,tick;uint64_t identity,runtime,catalog;cod1ActorLease_t lease;} C1FaceFrame;
+typedef struct {
+ int selected,scripted,poisoned,tick,gameFrame,done,open,count,nextNote,suppressed;
+ uint64_t identity,runtime,catalog,frame;cod1ActorLease_t lease;
+} C1FaceFrame;
 static C1FaceFrame cod1FaceFrames[COD1_ACTOR_CAPACITY];
-static int ActorDeathLifetime(const cod1ActorRecord_t*a){return !a->alive&&a->nativeDataInitialized;}
+static int ActorMapUnroutedDeath(const cod1ActorRecord_t*a){return 0;}
+static int interrupted;
+int G_Cod1GamePredictionCurrent(const GscActorMethodRequest*q,uint64_t frame,void*context){
+ if(interrupted)supplied.selectedFrame++;
+ return context==&supplied&&frame==supplied.generation;
+}
 static const c1XAnimTree_t*ActorMapTreeForLease(const cod1ActorLease_t*l){
  C1ActorXAnim*x=&cod1ActorXAnim[l->actorIndex];
  return memcmp(&x->lease,l,sizeof(*l))?NULL:&x->tree;
@@ -102,6 +110,9 @@ static void map_placement(void){
  supplied.actorSerial=r->lease.serial;supplied.treeIdentity=o->identity;
  supplied.selection=5;supplied.selectedFrame=frame-1;
  ActorMapFaceProject(0);
+ cod1ActorRecord_t*a=cod1Actors;a->owner=r->lease.entity;a->serial=r->lease.serial;
+ a->damageWorldEpoch=a->owner.epoch;a->damageLocation230=1;a->damageTaken21c=2;
+ a->critical.stack[0]=6;a->turretMount.currentStack[0]=6;
  assert(!ActorXAnimAcquire(r)&&ActorMapFaceBound(0));
 }
 static void verify_owner(int map){
@@ -162,6 +173,55 @@ static void register_event(void){
  q.method=GSC_ACTOR_ANIMATION_ANIM_MODE;q.scalar_bits[0]=0;strcpy(q.notify,"nogravity");
  assert(ActorMapPathFields(&m)&&taken==2&&a->nativeMode264==6);
 }
+static void playback(void){
+ cod1ActorRecord_t*a=cod1Actors;
+ C1FaceFrame*f=cod1FaceFrames;
+ GscActorMethodRequest q={0};
+ gentity_t*e=g_entities+r->lease.entity.slot;
+ uint64_t topo;
+ cod1ActorReadPhase_t first;
+ uint32_t physics[66];
+ float velocity[3],pos[]={1.5f,.5f,8},rot[]={-10,90,17};
+ a->mapPath.category=a->defaults.allocation.cell025c=4;
+ a->mapPath.source=GSC_MAP_DEATH;a->mapPath.goal=a->goal.assignment=1;
+ a->defaults.allocation.cell0120=1;a->combat.active=1;a->combat.receipt=a->goalGraphReceipt=3;
+ a->scriptedController.timer28=400;a->scriptedController.actorSerial=a->serial;
+ a->scriptedController.entered=1;a->scriptedController.runtime=f->runtime;a->scriptedController.catalog=f->catalog;
+ a->scriptedController.lastSelectionFrame=a->mapPath.frame;
+ f->frame=frame;f->gameFrame=level.framenum=7;level.time=f->tick;
+ assert(ActorMapDeathSource(a)&&!ActorMapDeathPlayback(a)&&!ActorMapSuppressedDeath(a,f));
+ assert(ActorModeStore(a,ActorModeNumber("nophysics")));
+ assert(ActorMapDeathPlayback(a)&&ActorMapDeathSource(a)&&!ActorMapSuppressedDeath(a,f));
+ f->suppressed=1;assert(ActorMapSuppressedDeath(a,f));
+#define REJECT(x) do{(x)++;assert(!ActorMapSuppressedDeath(a,f));(x)--;}while(0)
+ REJECT(f->frame);REJECT(f->open);REJECT(f->done);REJECT(f->poisoned);REJECT(f->count);REJECT(f->runtime);
+ REJECT(f->lease.entity.generation);REJECT(a->alive);REJECT(a->scriptedController.currentSource);
+ REJECT(a->scriptedController.force250);REJECT(a->damageStateUnavailable);REJECT(a->mapPath.kind);
+#undef REJECT
+ q.method=GSC_ACTOR_LERP_POSITION;q.entity=r->lease.entity;q.now_ms=level.time;q.runtime_identity=r->runtime;
+ memcpy(q.operand.lerp.origin,pos,12);memcpy(q.operand.lerp.angles,rot,12);
+ a->defaults.lifeWords[0]=0x425c0000;
+ assert(ActorReservePhysical(r,frame,&first,&topo));
+ interrupted=1;assert(ActorLerpPosition(r,&q,frame,&supplied,&first,topo));
+ assert(e->r.currentOrigin[1]==.25f);interrupted=0;supplied=first;
+ assert(!ActorLerpPosition(r,&q,frame,&supplied,&first,topo));
+ memcpy(velocity,a->defaults.lifeWords+3,12);
+ assert(velocity[0]==30&&velocity[1]==5&&velocity[2]==160);
+ assert(!memcmp(pos,e->r.currentOrigin,12)&&!memcmp(rot,e->r.currentAngles,12));
+ assert(a->defaults.lifeWords[0]==0x425c0000&&a->defaults.lifeWords[6]==2047);
+ memcpy(physics,a->defaults.lifeWords,sizeof(physics));
+ assert(!ActorMapManualPosition(a,e)); /* category 4 still belongs to the previous selection */
+ a->mapPath.category=a->defaults.allocation.cell025c=8;
+ a->defaults.pathWords[245]=789;
+ assert(ActorMapManualPosition(a,e)&&!a->defaults.pathWords[245]);
+ assert(!memcmp(physics,a->defaults.lifeWords,sizeof(physics)));
+ assert(!memcmp(pos,e->s.pos.trBase,12)&&!memcmp(rot,e->s.apos.trBase,12));
+ assert(e->s.pos.trType==TR_INTERPOLATE&&e->s.apos.trType==TR_INTERPOLATE);
+ assert(ActorModeStore(a,ActorModeNumber("none"))&&!ActorMapDeathPlayback(a));
+ assert(!ActorMapManualPosition(a,e)&&ActorMapSuppressedDeath(a,f));
+ assert(ActorLerpPosition(r,&q,frame,&supplied,&first,topo));
+ f->suppressed=0;assert(!ActorMapSuppressedDeath(a,f));
+}
 static void rollback(int map){
  c1XAnimTxn_t tx;
  cod1ActorRecord_t*a=cod1Actors;
@@ -214,13 +274,14 @@ static void rollback(int map){
     !cod1ActorImmediate->knownAngle&&!cod1ActorImmediate->runtime);
  assert(notify.nameCount==1&&!strcmp(ActorGenericName(r,1),"saved")&&notify.generation[1]==42);
  assert(a->nativeMode264==4&&a->defaults.lifeWords[9]==177&&g_entities[46].r.currentOrigin[1]==.25f);
+ if(map)playback();
  assert(ActorReserveBegin(r,o,&phase,topology));
  ActorXAnimRetire(0);assert(!cod1ActorReserve.record&&cod1ActorReserve.revoked);
  ActorReserveClear();
 }
 int main(void){
  rollback(0);rollback(1);
- puts("PASS course and map tree rollback, partial and full clock, 26 clock ordinals, flagged command, orientation, animMode, pose, notification, stale owners and retirement");
+ puts("PASS course and map tree rollback, partial and full clock, 26 clock ordinals, flagged command, orientation, LerpPosition, suppression, pose, notification, stale owners and retirement");
  return 0;
 }
 """
@@ -231,6 +292,12 @@ def actor(name, first="", end=None):
     text = (source if source.is_file() else ROOT / k).read_text(encoding="utf-8")
     i = text.index(first)
     return text[i:text.index(end, i) if end else None]
+
+
+def game_function(path, marker):
+    text = path.read_text(encoding="utf-8")
+    i = text.index(marker)
+    return text[i:text.index("\n}", i)+2]
 
 
 def source():
@@ -254,6 +321,7 @@ def source():
         actor("reserve", "", "/* LerpPosition owns"),
         actor("reserve", "static void ActorReserveRetire", "static int ActorReserveCommitCommand"),
         actor("face_frame", "static void ActorXAnimFrameMirror", "static int ActorXAnimFrameCommit"),
+        actor("registry", "static int ActorDeathLifetime(", "static int ActorBspLinkedOwner("),
         BANK,
         actor("placed_init", "typedef struct {\n C1MapClipRead clip;", "static C1MapSetReview *cod1MapReview"),
         actor("placed_init", "static int ActorMapReviewRow(", "/* Map startup only."),
@@ -268,6 +336,14 @@ def source():
         actor("animation_motion", "static int ActorModeNumber(", "static int ActorMapModeReady("),
         actor("immediate_host", "static void ActorStoreFacing(", "static int ActorImmediateInvokeCore("),
         actor("map_route", "static int ActorMapPathApply(", "static int ActorMapBlendCommand("),
+        game_function(ROOT / GAME / "g_utils.c", "void G_SetOrigin("),
+        game_function(ROOT / GAME / "g_utils.c", "void G_SetAngle("),
+        actor("registry", "static int ActorRefEqual(", "\n}") + "\n}",
+        actor("registry", "static float ActorFloatFromBits(", "\n}") + "\n}",
+        actor("registry", "static int ActorQuantizeAngle(", "int G_Cod1ActorInitializeNativeData("),
+        actor("locomotion_select", "static int ActorMapDeathPlayback(", "static int ActorMapRouteDomain("),
+        actor("path_step", "static int ActorMapManualPosition(", "static int ActorMapMotionStep("),
+        actor("reserve", "/* LerpPosition owns", "static uint64_t ActorPredictionResources("),
         "static void map_placement(void);", sample, CASE,
     ))
 

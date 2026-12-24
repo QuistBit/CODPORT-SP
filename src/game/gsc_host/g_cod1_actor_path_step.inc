@@ -625,6 +625,31 @@ static int ActorMapInterestMode(int remaining,float vx,float vy){
  return remaining<=0||(!vx&&!vy);
 }
 
+/* 530D3 branches directly to 531B2 for category 8. LerpPosition has
+ * already set the entity transform. Neither the physics origin nor the
+ * velocity is a new root-motion input. Retain the common area queries. */
+static int ActorMapLinkAndContact(C1MapPoseCall*owner,const void*position,int *stage){
+ const cod1ActorLease_t*l=&owner->clock.owner.lease;
+ const gentity_t*e=g_entities+l->entity.slot;
+ unsigned team;
+ if(!MotionLink(l)||!ActorMapPublishCurrent(owner)||!ActorLeaseValid(l)||!e->r.linked||
+    memcmp(e->r.currentOrigin,position,12)||memcmp(e->s.pos.trBase,position,12)||
+    memcmp(e->r.currentAngles,e->s.apos.trBase,12))return 0;
+ *stage=8;
+ return ActorPerceptionTailTeam(l,&team)&&
+    G_Cod1MapActorContacts(l,team,ActorMapPublishCurrent,owner,ActorMapPathTouch)&&
+    ActorMapPublishCurrent(owner)&&ActorLeaseValid(l)&&!memcmp(e->r.currentOrigin,position,12);
+}
+static int ActorMapManualPosition(cod1ActorRecord_t*a,gentity_t*e){
+ if(!ActorMapDeathPlayback(a)||a->mapPath.category!=8||a->defaults.allocation.cell025c!=8||
+    memcmp(e->r.currentOrigin,a->nativeData.entity.origin,12)||
+    memcmp(e->r.currentAngles,a->nativeData.entity.angles,12))return 0;
+ for(unsigned i=0;i<3;i++)if(!isfinite(e->r.currentOrigin[i])||!isfinite(e->r.currentAngles[i]))return 0;
+ a->defaults.pathWords[(0x748-0x374)/4]=0;
+ G_SetOrigin(e,a->nativeData.entity.origin);e->s.pos.trType=TR_INTERPOLATE;
+ G_SetAngle(e,a->nativeData.entity.angles);e->s.apos.trType=TR_INTERPOLATE;
+ return 1;
+}
 static int ActorMapMotionStep(C1MapPoseCall*owner){
  const C1MCRequest*q=owner->clock.q;
  const cod1ActorLease_t*l=&owner->clock.owner.lease;
@@ -701,6 +726,11 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
     C1APU(life,0x48)!=50||!ActorPredictionMask(life)||memcmp(e->r.currentOrigin,position,12)||
     !ActorContactCurrent(C1APU(life,0xf0),&c.fields.contacts.hit)||
     !ActorContactCurrent(C1APS(life,0x18),&c.fields.contacts.ground)||!ActorMapMovementCurrent(&c))goto fail;
+ if(dying&&category==8){
+  stage=9;
+  if(!ActorMapManualPosition(a,e)||!ActorMapLinkAndContact(owner,position,&stage))goto fail;
+  return 1;
+ }
  /* 55700 dispatches mode 4 to the path heading when there is no
   * current enemy and the Actor is still travelling. A standing Actor
   * instead requires 553E0, including its separate interest query. */
@@ -833,16 +863,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
  G_SetAngle(e,a->nativeData.entity.angles);e->s.apos.trType=TR_INTERPOLATE;
  if(s.changed&&(!G_Cod1GscMapActorGround(q,owner->borrowed)||!ActorMapPublishCurrent(owner)||
     !ActorLeaseValid(l)||memcmp(a->defaults.lifeWords,s.move.physics,C1AP_BYTES)))goto fail;
- if(!MotionLink(l)||!ActorMapPublishCurrent(owner)||!ActorLeaseValid(l)||!e->r.linked||
-    memcmp(e->r.currentOrigin,s.move.physics,12)||memcmp(e->s.pos.trBase,s.move.physics,12)||
-    memcmp(e->r.currentAngles,e->s.apos.trBase,12))goto fail;
- stage=8;
- {
-  unsigned team;
-  if(!ActorPerceptionTailTeam(l,&team)||
-     !G_Cod1MapActorContacts(l,team,ActorMapPublishCurrent,owner,ActorMapPathTouch)||
-     !ActorMapPublishCurrent(owner)||!ActorLeaseValid(l)||memcmp(e->r.currentOrigin,s.move.physics,12))goto fail;
- }
+ if(!ActorMapLinkAndContact(owner,s.move.physics,&stage))goto fail;
  if(g_debugMove.integer>1&&(q->now%250==0||s.changed))
   G_Printf("[map step] owner=%u tick=%d count=%d length=%.2f stride=%.3f goal=%.2f yaw=%.2f at=%.3f %.3f %.3f\n",
     l->entity.slot,q->now,C1PFShort(plan.path,0x380),C1PFFloat(plan.path,0x3ac),plan.step,plan.heading,

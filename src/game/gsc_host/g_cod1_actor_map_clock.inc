@@ -200,11 +200,12 @@ static int ActorMapClockStep(C1MCOperation*o,C1MCReply*result){
     f=cod1FaceFrames+i;
     if(!ActorMapClockOwner(o)||f->frame!=q->generation||!f->open||f->done||
        f->tick!=q->now||f->gameFrame!=q->gameFrame||f->count||f->nextNote)return 0;
-    /* Original GAME suppresses only the second pass for this flag.
-     * Leave done clear: selection cannot claim a completed advancement. */
+    /* 1F3E7 skips the automatic step. Preserve that fact even if the
+     * resumed script restores normal animation before the controller. */
     if(cod1Actors[i].nativeData.entity.nativeEntityFlags&0x10000u){
         if(cod1GenericActors[i].revision==UINT64_MAX)return 0;
         f->open=0;
+        f->suppressed=ActorMapDeathPlayback(cod1Actors+i)&&ActorMapDeathSource(cod1Actors+i);
         cod1MapTrees.projection[i].record=++cod1GenericActors[i].revision;
         return 1;
     }

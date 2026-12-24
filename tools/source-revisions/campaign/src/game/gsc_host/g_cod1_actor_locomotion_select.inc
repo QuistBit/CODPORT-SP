@@ -249,6 +249,15 @@ static int ActorMapUnroutedDeath(const cod1ActorRecord_t*a){
    !a->turretMount.mounted&&!a->turretMount.claimedNode40&&
    !C1PFShort((const unsigned char*)a->defaults.pathWords,0x380);
 }
+/* 68C60 sets the override before 570D0 next consumes it. Keep +264,
+ * the selected +25C and the Entity suppression bit distinct. */
+static int ActorMapDeathPlayback(const cod1ActorRecord_t*a){
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ return !a->alive&&a->nativeMode264==8&&(a->nativeData.entity.nativeEntityFlags&0x10000u)&&
+    a->turretMount.currentStack[0]==6&&a->mapPath.source==GSC_MAP_DEATH&&
+    m->currentSource==GSC_MAP_DEATH&&m->actorSerial==a->serial&&
+    m->selectionSerial&&m->lastSelectionFrame&&m->entered&&!m->invalid;
+}
 /* Death remains a controller selection. A live combat actor cannot
  * request the death MAIN and a dying actor cannot resume combat. */
 static int ActorMapDeathSource(const cod1ActorRecord_t*a){
@@ -257,10 +266,27 @@ static int ActorMapDeathSource(const cod1ActorRecord_t*a){
     ActorMapUnroutedDeath(a)&&a->goal.assignment==1)&&
    a->mapPath.frame&&a->mapPath.goal&&a->mapPath.goal==a->goal.assignment&&
    a->mapPath.source==GSC_MAP_DEATH&&!a->mapPath.kind&&
-   (a->mapPath.category==4||a->mapPath.category==6)&&
-   (!a->nativeMode264||a->nativeMode264==4||a->nativeMode264==6)&&
+   (a->mapPath.category==4||a->mapPath.category==6||
+    (a->mapPath.category==8&&a->scriptedController.currentSource==GSC_MAP_DEATH&&
+     a->scriptedController.selectionSerial))&&
+   (!a->nativeMode264||a->nativeMode264==4||a->nativeMode264==6||ActorMapDeathPlayback(a))&&
    a->defaults.allocation.cell0120==1&&
    (a->scriptedController.timer28==400||a->scriptedController.timer28==401);
+}
+/* The preceding clock pass actually observed bit 16. The VM can clear
+ * it before this visit. A suppressed row is never a completed clock or
+ * permission to start another MAIN. Only the same retained death owner
+ * may use its manually stepped animation and continue the state timer. */
+static int ActorMapSuppressedDeath(const cod1ActorRecord_t*a,const C1FaceFrame*f){
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ return f->suppressed==1&&!f->open&&!f->done&&!f->count&&!f->nextNote&&!f->poisoned&&
+    f->selected&&f->scripted&&f->identity&&f->frame&&f->tick==level.time&&f->gameFrame==level.framenum&&
+    f->lease.serial&&f->lease.serial==a->serial&&f->lease.serial==m->actorSerial&&
+    ActorRefEqual(&f->lease.entity,&a->owner)&&f->runtime==m->runtime&&f->catalog==m->catalog&&
+    m->entered&&!m->invalid&&!m->force250&&!m->resumed4&&m->selectionSerial&&
+    m->currentSource==GSC_MAP_DEATH&&m->lastSelectionFrame&&m->lastSelectionFrame<=f->frame&&
+    f->frame-m->lastSelectionFrame<=1&&a->mapPath.frame>=m->lastSelectionFrame&&
+    a->mapPath.frame<=f->frame&&ActorMapDeathSource(a);
 }
 static int ActorMapRouteDomain(const C1ControllerOperation*o,const cod1ActorRecord_t*a){
  const GscActorControllerRequest*q=&o->q.step;
