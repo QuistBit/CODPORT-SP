@@ -48,7 +48,7 @@ static int ActorMapTurretEnter(void*ctx,int phase,int state,int related,int*out)
 /* 4DEA0 queues a replacement. 4DC40 performs the old EXIT and the new
  * ENTER together. Preflight link, path, observations and state before
  * allowing the callback to release an owned cover node. */
-static int ActorMapTurretStart(C1MapEngagement*c,C1TRecord*r,int source){
+static int ActorMapTurretStart(C1MapEngagement*c,C1TRecord*r,int source,int resume){
  const cod1ActorLease_t*l=c->owner;
  cod1ActorRecord_t*a=c->actor;
  cod1ActorTurretMount_t next=a->turretMount;
@@ -65,14 +65,21 @@ static int ActorMapTurretStart(C1MapEngagement*c,C1TRecord*r,int source){
     next.mounted||next.occupiedGun.epoch||next.pendingOwnerNotify||next.pendingStateNotify||
     next.pendingStand||!next.claimedNode40Known||r->actor.epoch||r->pendingStateNotify||
     !ActorRefEqual(&r->owner,&next.requestedGun)||!C1TT_Config(&config)||!C1TT_State(&r->tracking)||
-    !ActorMapOrdinaryStack(a)||actual.top||queue.top||queue.command_count||
-    queue.stack[0]!=actual.stack[0]||(actual.stack[0]!=1&&actual.stack[0]!=2&&actual.stack[0]!=4)||
-    !Cod1ActorCriticalAppend(&queue,1,3)||!TurretMountRelative(&next,&l->entity,&r->owner)||
+    actual.top||queue.top||queue.command_count||queue.stack[0]!=actual.stack[0]||
+    !TurretMountRelative(&next,&l->entity,&r->owner)||
     !ActorMapRetirePath(a,g_entities[l->entity.slot].r.currentOrigin,path)||
     !ActorMapTurretOrders(l,&orders)||!ActorMapPathOwner(c->operation))return 0;
- queue.stack[0]=3;
- if(!Cod1ActorStateConsume(&actual,&queue,c->now,&callbacks)||actual.top||actual.stack[0]!=3||
-    queue.top||queue.stack[0]!=3||queue.command_count)return 0;
+ if(resume){
+  if(actual.stack[0]!=3||m->currentSource!=GSC_MAP_PAIN||a->mapPath.source!=GSC_MAP_PAIN||
+     !m->selectionSerial||m->lastSelectionFrame!=a->mapPath.frame||a->combat.active||
+     next.claimedNode40||c->member->rawGoal.node0040||c->member->claimGraph)return 0;
+ }else{
+  if(!ActorMapOrdinaryStack(a)||(actual.stack[0]!=1&&actual.stack[0]!=2&&actual.stack[0]!=4)||
+     !Cod1ActorCriticalAppend(&queue,1,3))return 0;
+  queue.stack[0]=3;
+  if(!Cod1ActorStateConsume(&actual,&queue,c->now,&callbacks)||actual.top||actual.stack[0]!=3||
+     queue.top||queue.stack[0]!=3||queue.command_count)return 0;
+ }
  /* 6BD50. No intervening GSC execution. The ordinary SELECT below
   * owns the MAIN, so the training startStand callback is not used. */
  next.occupiedGun=next.requestedGun;next.mounted=1;next.claimedNode40=0;
@@ -81,7 +88,7 @@ static int ActorMapTurretStart(C1MapEngagement*c,C1TRecord*r,int source){
  ActorControllerActualCommit(a,&actual);ActorStateQueueCommit(a,&queue);
  a->combat.active=0;memset(&a->combat.enemy,0,sizeof(a->combat.enemy));
  r->actor=l->entity;r->tracking.trackingState=0;
- r->tracking.flags=(r->tracking.flags&~0xf8u)|0x100u;
+ r->tracking.flags=(r->tracking.flags&~(resume?0xe8u:0xf8u))|0x100u;
  r->config=config;
  ActorMapTurretResetOrders(l,orders);
  ActorMapRetireCommit(a,path);
@@ -90,7 +97,7 @@ static int ActorMapTurretStart(C1MapEngagement*c,C1TRecord*r,int source){
  a->mapTurret.program=c->operation->frame.request.binding.bank.program;
  a->mapPath.source=source;a->mapPath.category=7;a->mapPath.kind=0;
  a->mapPath.goal=a->goal.assignment;
- ++m->revision;
+ if(!resume)++m->revision;
  return 1;
 }
 /* Session notifications queue waiters. Consume each pending bit before
@@ -148,7 +155,8 @@ static int ActorMapPreviousTurret(const C1MapPathOperation*op,const cod1ActorRec
    !op->returned&&!op->firstInit&&!op->mount.key&&
    !t->mounted&&!t->occupiedGun.epoch&&!t->requestedGun.epoch&&
    !t->pendingOwnerNotify&&!t->pendingStateNotify&&!t->pendingStand&&
-   GscMapTurretSource(m->currentSource)&&a->mapTurret.source==m->currentSource&&
+   GscMapTurretSource(a->mapTurret.source)&&
+   (a->mapTurret.source==m->currentSource||m->currentSource==GSC_MAP_PAIN)&&
    a->mapTurret.program==op->frame.request.binding.bank.program&&
    a->mapTurret.gun.epoch==a->owner.epoch&&a->mapTurret.gun.generation&&
    m->lastSelectionFrame&&m->lastSelectionFrame<op->frame.request.generation&&
@@ -231,6 +239,61 @@ static int ActorMapTurretDeathExit(C1MapEngagement*c,char*error,size_t cap){
  }else memset(&t->requestedGun,0,sizeof(t->requestedGun));
  return !t->mounted&&!t->occupiedGun.epoch&&!t->requestedGun.epoch&&ActorMapGunnerDeath(a);
 }
+/* 5C700 calls EXIT3 on SUSPEND. Unlike StopUseTurret it preserves
+ * +11B0. The POP after pain invokes START3 again through 5C720. */
+static int ActorMapTurretPain(C1MapPain*p,int phase,int state,int related,int*out){
+ C1MapEngagement*c=&p->combat;
+ cod1ActorRecord_t*a=c->actor;
+ cod1ActorTurretMount_t*t=&a->turretMount;
+ C1MapPathOperation*op=c->operation;
+ C1TRecord*r=NULL;
+ GscEntityRef ref=t->requestedGun;
+ if(!out)return 0;
+ *out=0;
+ if(op->releasedTurret)return ActorMapTurretLeaveState(c,phase,state,related,out);
+ if(state!=3||related!=7||!ActorMapTurretStack(a))return 0;
+ if(ref.epoch){
+  if(!(r=TurretFind(&ref))||!G_Cod1EntitySameAllocation(&ref))return 0;
+ }
+ if(phase==COD1_ACTOR_STATE_SUSPEND){
+  if(t->mounted){
+   if(!r||!ActorMapTurretDrop(c,r,p->error,p->cap))return 0;
+   t->requestedGun=ref;
+  }
+  return !t->mounted&&!t->occupiedGun.epoch;
+ }
+ if(phase!=COD1_ACTOR_STATE_RESUME||t->mounted||t->occupiedGun.epoch||
+    !ActorMapPainSource(a)||a->scriptedController.currentSource!=GSC_MAP_PAIN||
+    !c->member->enemyKnown)return 0;
+ if(r&&!r->actor.epoch)return 1;
+ if(r){
+  GscEntityRef other;
+  if(!TurretMountOwnerCurrent(r,c->now,&other)||ActorRefEqual(&other,&c->owner->entity))return 0;
+ }
+ /* 6BE22. No available gun. Return the base replacement to the actual
+  * consumer, which runs EXIT3 before it attempts ENTER2/4. */
+ if(c->member->enemy.epoch&&!ActorMapCombatOrder(a,c->member))return 0;
+ memset(&t->requestedGun,0,sizeof(t->requestedGun));
+ op->releasedTurret=a->scriptedController.selectionSerial;
+ op->actor=*a;op->sentient=*c->member;
+ *out=c->member->enemy.epoch?2:4;
+ return ActorMapPreviousTurret(op,a)&&ActorMapPathPlanning(op);
+}
+/* Only a successful POP to 3 reaches this body. Both stacks must be
+ * visible before the gun can publish an owner change. */
+static int ActorMapTurretResume(C1MapPain*p){
+ C1MapEngagement*c=&p->combat;
+ cod1ActorRecord_t*a=c->actor;
+ C1TRecord*r;
+ char module[128];
+ int source;
+ if(c->operation->releasedTurret||!ActorMapPathOwner(c->operation)||
+    !ActorLeaseValid(c->owner)||!TurretMapGunSelected()||!ActorMapRouteGoal(c->owner,a)||
+    !(r=TurretFind(&a->turretMount.requestedGun))||!TurretRecordModule(r,module,sizeof(module)))return 0;
+ source=gsc_session_map_turret_source(c->session,c->id,c->owner->entity.epoch,module);
+ return GscMapTurretSource(source)&&ActorMapTurretStart(c,r,source,1)&&
+    ActorMapTurretEvents(c,r,p->error,p->cap)&&ActorMapTurretStack(a);
+}
 /* 590D7 / 5B347 / 65373. Hazards take priority over a pending
  * request. A gun acquired earlier in the frame cancels the later
  * request without suppressing the loser's normal Think. */
@@ -265,7 +328,7 @@ static int ActorMapTurretVisit(C1MapEngagement*c,const GscActorControllerPrefixR
  source=gsc_session_map_turret_source(c->session,c->id,l->entity.epoch,module);
  if(!GscMapTurretSource(source)||!ActorMapPathOwner(op))return 0;
  if(!t->mounted){
-  if(!ActorMapTurretStart(c,r,source))return 0;
+  if(!ActorMapTurretStart(c,r,source,0))return 0;
  }else if(!ActorMapMountedPhysical(l)||!ActorRefEqual(&a->mapTurret.gun,&r->owner)||
           a->mapTurret.source!=source||a->mapTurret.program!=op->frame.request.binding.bank.program)return 0;
  if(!ActorMapTurretEvents(c,r,error,cap)||!ActorMapTurretStack(a))return 0;

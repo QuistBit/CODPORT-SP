@@ -32,7 +32,7 @@ typedef struct {
  unsigned suppressionPlanes[4];
  uint64_t goalGraphReceipt,pathGraphReceipt,serial,initialGoalAssignment;
  struct {uint64_t operation,program,runtime,catalog,serial;} spawnCompletion;
- struct {int top,command_count,stack[4];} critical;
+ struct {int top,command_count,stack[4];struct {int operation,state;}commands[1];} critical;
  cod1ActorScriptedController_t scriptedController;
  cod1ActorGoalSnapshot_t goal;
  struct {int busy,model,active;} motion;
@@ -57,6 +57,7 @@ static int ActorDeathLifetime(const cod1ActorRecord_t*a){return !a->alive;}
 static int ActorLeaseValid(const cod1ActorLease_t*l){return valid;}
 static int ActorMapFaceBound(unsigned i){return bound;}
 static int ActorControllerUnrouted(const cod1ActorRecord_t*a){return unrouted;}
+static int ActorMapPainStack(const cod1ActorRecord_t*a){return 0;}
 static int ActorMapOrdinaryStack(const cod1ActorRecord_t*a){return ordinary;}
 static int C1MMP14_Vec(const float*a){return isfinite(a[0])&&isfinite(a[1])&&isfinite(a[2]);}
 static int ActorMapRawGoalCurrent(const cod1ActorLease_t*l,const float*goal){
@@ -232,6 +233,10 @@ static void first_visit(void){
    a.scriptedController.lastSelectionFrame=a.mapPath.frame-1;
    before=a;
    assert(ActorMapRouteDomain(&o,&a));
+   a.critical.top=a.critical.command_count=1;a.critical.stack[1]=7;
+   a.critical.commands[0].operation=2;a.critical.commands[0].state=7;
+   assert(ActorMapTurretStack(&a)&&!ActorMapRouteDomain(&o,&a));
+   a=before;
    a.turretMount.mounted=0;
    assert(!ActorMapTurretStack(&a));
    memset(&a.turretMount.occupiedGun,0,sizeof(GscEntityRef));

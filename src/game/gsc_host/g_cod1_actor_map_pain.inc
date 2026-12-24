@@ -28,6 +28,8 @@ typedef struct {
  char*error;
  size_t cap;
 } C1MapPain;
+static int ActorMapTurretPain(C1MapPain*,int,int,int,int*);
+static int ActorMapTurretResume(C1MapPain*);
 static int ActorMapReleaseClaim(C1MapEngagement*c){
  C1AC14Node held;
  if(!c->member->rawGoal.node0040)
@@ -52,6 +54,7 @@ static int ActorPainTransition(void*ctx,int phase,int state,int related,int*out)
   m->painEnteredMs=c->now;m->requestedCategory260=4;m->requestedClass269=0;m->force250=1;
   return 1;
  }
+ if(a->turretMount.currentStack[0]==3)return ActorMapTurretPain(p,phase,state,related,out);
  if(state==8)return phase==COD1_ACTOR_STATE_EXIT&&related==7;
  if(state==4){
   if(phase==COD1_ACTOR_STATE_SUSPEND||phase==COD1_ACTOR_STATE_RESUME)return related==7;
@@ -108,10 +111,11 @@ static int ActorPainConsume(C1MapPain*p,int pop){
  if(!queue.command_count||!Cod1ActorStateConsume(&actual,&queue,c->now,&callbacks)||
     (unsigned)actual.top>1u||queue.command_count||queue.top!=actual.top||
     (actual.top&&(pop||actual.stack[1]!=7))||
-    (actual.stack[0]!=1&&actual.stack[0]!=2&&actual.stack[0]!=4)||
+    (actual.stack[0]!=1&&actual.stack[0]!=2&&actual.stack[0]!=3&&actual.stack[0]!=4)||
     !ActorMapPathOwner(c->operation)||!ActorLeaseValid(c->owner))return 0;
  ActorControllerActualCommit(a,&actual);ActorStateQueueCommit(a,&queue);
  ++a->scriptedController.revision;
+ if(!actual.top&&actual.stack[0]==3&&!ActorMapTurretResume(p))return 0;
  if(g_debugMove.integer>1)
   G_Printf("[pain state] owner=%u tick=%d base=%d top=%d action=%d entered=%d\n",
    c->owner->entity.slot,c->now,actual.stack[0],actual.top,a->scriptedController.timer28,
@@ -130,9 +134,9 @@ static int ActorMapPainStep(GscSession*s,uint64_t id,C1MapPathOperation*operatio
  C1MapPain p={{l,a,cod1Sentients+l->sentientIndex,now,operation,s,id},error,cap};
  *selected=0;
  if(now<0||now>INT_MAX-2000||m->revision>=UINT64_MAX-4||
-    !ActorMapPathOwner(operation)||!ActorLeaseValid(l)||!ActorMapOrdinaryStack(a))return 0;
+    !ActorMapPathOwner(operation)||!ActorLeaseValid(l)||!ActorMapControllerStack(a))return 0;
  if(a->critical.command_count&&!ActorPainConsume(&p,0))return 0;
- if(!ActorMapPainCurrent(a))return ActorMapOrdinaryStack(a);
+ if(!ActorMapPainCurrent(a))return ActorMapControllerStack(a);
  if(m->painEnteredMs<0||now<m->painEnteredMs)return 0;
  if(now>m->painEnteredMs){
   GscEntityExecutionCertificate cert={0};
@@ -141,7 +145,7 @@ static int ActorMapPainStep(GscSession*s,uint64_t id,C1MapPathOperation*operatio
   cert.owner=l->entity;cert.serial=l->serial;cert.current=ActorInheritedCertificate;
   result=gsc_session_owned_pain_status(s,id,cert,m->selectionSerial);
   if(!ActorMapPathOwner(operation)||!ActorLeaseValid(l))return 0;
-  if(result.ok==GSC_MAP_PAIN_ENDED)return ActorPainConsume(&p,1)&&ActorMapOrdinaryStack(a);
+  if(result.ok==GSC_MAP_PAIN_ENDED)return ActorPainConsume(&p,1)&&ActorMapControllerStack(a);
   if(result.ok!=GSC_MAP_MAIN_RUNNING){
    if(error&&cap&&*result.error)Q_strncpyz(error,result.error,cap);
    return 0;
@@ -155,5 +159,5 @@ static int ActorMapPainStep(GscSession*s,uint64_t id,C1MapPathOperation*operatio
  a->mapPath.frame=f->request.generation;a->mapPath.goal=a->goal.assignment;
  a->mapPath.source=GSC_MAP_PAIN;a->mapPath.category=4;a->mapPath.kind=0;
  *selected=1;
- return ActorMapPainSource(a)&&ActorMapOrdinaryStack(a);
+ return ActorMapPainSource(a)&&ActorMapControllerStack(a);
 }

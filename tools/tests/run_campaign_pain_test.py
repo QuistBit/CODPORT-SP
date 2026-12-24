@@ -110,7 +110,10 @@ GscLocomotionMainResult gsc_session_owned_pain_status(GscSession*s,uint64_t id,G
 }
 /* Pain tests do not provide a retained travel wait. */
 static int ActorMapTravelStop(const cod1ActorRecord_t*a,int now){(void)a;(void)now;return 0;}
+static int ActorMapControllerStack(const cod1ActorRecord_t*a){return ActorMapOrdinaryStack(a);}
 @CODE@
+static int ActorMapTurretPain(C1MapPain*p,int phase,int state,int related,int*out){assert(0);return 0;}
+static int ActorMapTurretResume(C1MapPain*p){assert(0);return 0;}
 static void start(int base){
  cod1ActorRecord_t*a=cod1Actors;
  const GscEntityRef player={1,5};

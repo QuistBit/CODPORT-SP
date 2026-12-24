@@ -15,6 +15,7 @@ CHECK = r"""
 #include <stdio.h>
 #include <string.h>
 #include "bg_cod1_actor_stop14.h"
+#include "g_cod1_actor_critical_core.h"
 #include "g_cod1_actor_state_consumer_core.h"
 #include "cod1_gsc/gsc_map_ordinary_source.h"
 #include "bg_cod1_turret_bipod.h"
@@ -24,13 +25,13 @@ CHECK = r"""
 enum { COD1_ACTOR_CAPACITY=2, GSC_ACTOR_CONTROLLER_RESUMED4_THINK_HELD=130 };
 typedef struct { uint64_t epoch; unsigned slot,generation; } GscEntityRef;
 typedef struct { GscEntityRef entity; unsigned actorIndex,sentientIndex; uint64_t serial; } cod1ActorLease_t;
-typedef struct { int currentSource,resumed4,base_entered_ms,force250,timer28,timer2c,timer34;
+typedef struct { int currentSource,resumed4,base_entered_ms,force250,timer28,timer2c,timer34,painEnteredMs,requestedCategory260,requestedClass269;
  uint64_t revision,selectionSerial,lastSelectionFrame,initTask; } cod1ActorScriptedController_t;
 @MOUNT@
 typedef struct {
  cod1ActorTurretMount_t turretMount;
  cod1ActorCriticalState_t critical;
- struct { unsigned char pathWords[C1PF_BYTES]; int cell0774; struct {int defaultsightlatency;} allocation; } defaults;
+ struct { unsigned char pathWords[C1PF_BYTES]; int cell0774; struct {int defaultsightlatency,cell0120;} allocation; } defaults;
  struct { int active; GscEntityRef enemy; uint64_t receipt; } combat;
  struct { uint64_t frame,goal; int kind,category,source; } mapPath;
  struct { uint64_t assignment; float destination[3]; } goal;
@@ -75,7 +76,13 @@ static C1TRecord gun;
 static C1MapPathOperation operation;
 static GscSession scene;
 static GscActorControllerPrefixRun resume;
-static int active,fail,claim,notices[8],signals,sights,resets,favorite,source,exitKind,drop,retired;
+static int active,fail,claim,notices[8],signals,sights,resets,favorite,source,exitKind,drop,retired,relay;
+static struct {int integer;}g_debugMove;
+#define G_Printf printf
+static int ActorMapCoverReplace(void*c,int p,int s,int r,int*out){assert(0);return 0;}
+static int ActorMapCombatShape(const cod1ActorRecord_t*a){assert(0);return 0;}
+static int ActorMapCriticalRoute(const cod1ActorRecord_t*a){assert(0);return 0;}
+static int ActorPainRelay(const cod1ActorLease_t*l,int n){assert(l==actors&&n==level.time);++relay;return 1;}
 #define VectorCopy(a,b) memcpy(b,a,12)
 static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){return !memcmp(a,b,sizeof(*b));}
 static int G_Cod1EntitySameAllocation(const GscEntityRef*a){
@@ -343,6 +350,52 @@ static void lethal(int early){
  assert(ActorMapTurretDeathExit(&c,error,sizeof(error))&&signals==3-early&&retired==4);
  if(early)assert(ActorRefEqual(&gun.actor,&actors[1].entity));else assert(!gun.actor.epoch);
 }
+static void injury(int mode){
+ cod1ActorRecord_t*a=cod1Actors;
+ cod1ActorScriptedController_t*m=&a->scriptedController;
+ char error[128]={0};
+ C1MapPain p={{actors,a,cod1Sentients,1150,&operation,&scene,901},error,sizeof(error)};
+ GscTurretReply reply={0};
+ start(4,mode%3,0,0);relay=0;
+ assert(visit(0,NULL)==1&&signals==1);
+ m->currentSource=source;m->selectionSerial++;m->lastSelectionFrame=68;
+ memset(&operation.mount,0,sizeof(operation.mount));
+ level.time=operation.frame.request.now=1150;operation.frame.request.generation++;
+ gun.tracking.flags|=0x10;
+ assert(Cod1ActorPlanPush(&a->critical,7)==1&&ActorMapTurretStack(a));
+ a->critical.commands[0].state=8;assert(!ActorMapTurretStack(a));a->critical.commands[0].state=7;
+ a->critical.commands[0].operation=1;assert(!ActorMapTurretStack(a));a->critical.commands[0].operation=2;
+ drop=1;sights=0;
+ assert(ActorPainConsume(&p,0)&&ActorMapPainCurrent(a)&&ActorMapTurretStack(a));
+ assert(ActorRefEqual(&a->turretMount.requestedGun,&gun.owner)&&!a->turretMount.mounted);
+ assert(m->force250&&signals==2&&retired==4&&!gun.actor.epoch&&!relay);
+ m->currentSource=a->mapPath.source=GSC_MAP_PAIN;m->force250=0;m->selectionSerial++;
+ a->mapPath.frame=m->lastSelectionFrame=69;a->mapPath.category=4;a->defaults.allocation.cell0120=1;
+ assert(ActorMapTurretStack(a)&&ActorMapPainSource(a));
+ level.time=operation.frame.request.now=p.combat.now=1200;operation.frame.request.generation++;
+ cod1Sentients->enemyKnown=1;
+ if(mode==1){
+  assert(TurretActorStop(actors,level.time,&reply)&&reply.kind==GSC_TURRET_RESULT_VOID);
+ }else if(mode==2||mode==3){
+  cod1ActorTurretMount_t*other=&cod1Actors[1].turretMount;
+  gun.actor=actors[1].entity;other->mounted=1;other->currentStack[0]=3;
+  other->occupiedGun=other->requestedGun;
+  assert(TurretMountRelative(other,&actors[1].entity,&gun.owner));
+  if(mode==3)cod1Sentients->enemy=actors[1].entity;
+ }
+ drop=0;
+ assert(ActorPainConsume(&p,1)&&relay==1&&!a->turretMount.currentTop&&!a->critical.top);
+ assert(a->goal.assignment==58&&a->goal.destination[0]==45);
+ if(mode==0){
+  assert(ActorMapTurretStack(a)&&ActorMapMountedPhysical(actors));
+  assert(signals==3&&resets==2&&(gun.tracking.flags&0x10));
+  assert(visit(0,NULL)==1&&signals==3&&sights==1&&a->mapPath.frame==70);
+ }else{
+  assert(signals==2&&resets==1&&!a->turretMount.mounted&&!a->turretMount.requestedGun.epoch);
+  assert(ActorMapPreviousTurret(&operation,a)&&a->turretMount.currentStack[0]==(mode==3?2:4));
+  if(mode>1)assert(ActorRefEqual(&gun.actor,&actors[1].entity));
+ }
+}
 static void refused(void){
  cod1ActorRecord_t a=*cod1Actors;
  cod1SentientRecord_t s=*cod1Sentients;
@@ -361,7 +414,7 @@ int main(void){
  for(source=GSC_MAP_TURRET_FIRST;source<GSC_MAP_TURRET_LIMIT;source++)
   {
    for(int mode=0;mode<3;mode++)for(int kind=0;kind<4;kind++)leave(kind,mode);
-   lethal(0);lethal(1);
+   lethal(0);lethal(1);for(int mode=0;mode<4;mode++)injury(mode);
   }
  start(1,0,1,0);refused();source=31;refused();source=32;
 #define BAD(x) do{start(1,0,1,0);x;refused();}while(0)
@@ -377,7 +430,7 @@ int main(void){
   start(1,2,2,0);fail=i;assert(visit(0,NULL)==-1&&claim==1&&signals==(i==6?2:1));
   assert(cod1Actors->turretMount.pendingOwnerNotify==(i==5)&&sights==(i==6));
  }
- printf("PASS %d state-3 entries, 64 lethal releases, 384 returns to movement/combat/cover, 32 MAIN keys, 3 stances, competing requests, retained visits, preflight and callback refusals\n",count);
+ printf("PASS %d state-3 entries, 64 lethal releases, 128 injuries, 384 returns to movement/combat/cover, 32 MAIN keys, 3 stances, competing requests, retained visits, preflight and callback refusals\n",count);
  return 0;
 }
 """
@@ -407,11 +460,17 @@ def production():
             function(mount, "TurretMountRelative"), function(mount, "TurretMountOccupantLease"),
             function(mount, "TurretMountOwnerCurrent"),
             function(read("actor_generic_host"), "ActorMapMountedPhysical"),
+            function(read("actor_locomotion_select"), "ActorMapPainCurrent"),
+            function(read("actor_locomotion_select"), "ActorMapPainSource"),
+            function(read("actor_locomotion_select"), "ActorMapPainStack"),
             function(read("actor_locomotion_select"), "ActorMapTurretStack"),
             function(pain, "ActorMapRetirePath"), function(pain, "ActorMapRetireCommit"),
             function(pain, "ActorMapReleaseClaim"), function(pain, "ActorMapClearPath"),
             function(combat, "ActorMapCombatTimer"), function(combat, "ActorMapEnterCombat"),
-            function(read("turret_host"), "TurretActorStop"), visit[visit.index("static int ActorMapTurretEnter("):]]
+            function(read("turret_host"), "TurretActorStop"),
+            pain[pain.index("typedef struct {"):pain.index("static int ActorMapReleaseClaim")],
+            function(pain, "ActorPainTransition"), function(pain, "ActorPainConsume"),
+            visit[visit.index("static int ActorMapTurretEnter("):]]
     return CHECK.replace("@MOUNT@", member).replace("@ENGAGEMENT@", engagement).replace("@CODE@", "\n".join(code))
 
 
@@ -424,6 +483,6 @@ if __name__ == "__main__":
         (path / "visit.c").write_text(production(), encoding="utf-8")
         flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
         subprocess.run(["cl", "/nologo", "/W3", "/MT", "/std:c11", "/fp:precise",
-                        "/D_CRT_SECURE_NO_WARNINGS", "/I", GAME, *flags,
+                        "/D_CRT_SECURE_NO_WARNINGS", "/I", OVERLAY, "/I", GAME, *flags,
                         "visit.c", "/link", "/incremental:no"], cwd=path, check=True)
         subprocess.run([path / "visit.exe"], check=True, cwd=path)
