@@ -211,6 +211,11 @@ static int EntityLinkCapable(const GscEntityRef*r){const gentity_t*e;
         EntityLinkOwner(r)&&edge->parent.epoch&&edge->actorSerial==serial&&aux->link==FRESH_LINK_ATTACHED :
         aux->link==FRESH_LINK_UNATTACHED);
  }
+ if(G_Cod1TurretFactoryOwns(r)){
+    const C1EntityLink *edge=cod1EntityLinks+r->slot;
+    return (!edge->owner.epoch||(EntityLinkOwner(r)&&!edge->actorSerial&&
+        !edge->triggerKind&&!edge->brushIndex))&&G_Cod1TurretFactoryMovable(r);
+ }
  if(cod1EntityLinks[r->slot].triggerKind)
     return EntityLinkOwner(r)&&!e->think&&!e->nextthink&&EntityControlInlineModel(e)&&
         !e->tagParent&&!e->tagName&&!e->teamchain&&!e->teammaster&&
@@ -253,9 +258,12 @@ static int EntityLinkScriptedFrame(const cod1ActorLease_t *lease,float parent[12
     cod1EntityLinkBusy=0;cod1EntityLinkCancelled=0;
     return ok&&ActorLeaseValid(lease)&&EntityLinkScripted(cod1Actors+lease->actorIndex);
 }
-static void EntityLinkPose(gentity_t*e,const float*o,const float*a,int interpolated){
+static int EntityLinkPose(const GscEntityRef*r,gentity_t*e,const float*o,const float*a,int interpolated){
+ if(G_Cod1TurretFactoryOwns(r))
+    return G_Cod1TurretFactoryMove(r,o,a,interpolated);
  vec3_t origin,angles;memcpy(origin,o,12);memcpy(angles,a,12);G_SetOrigin(e,origin);G_SetAngle(e,angles);memcpy(e->s.origin,o,12);memcpy(e->s.angles,a,12);
  if(interpolated){e->s.pos.trType=TR_INTERPOLATE;e->s.apos.trType=TR_INTERPOLATE;}
+ return 1;
 }
 /* A normal record can start before or after linkto. Both operations
  * freeze the parent at their own boundary. Only the local transform
@@ -349,8 +357,11 @@ static int EntityLinkDetachChecked(const GscEntityRef*r,int preserve,const cod1A
     }
  }
  if(preserve&&!l->actorSerial&&G_Cod1EntitySameAllocation(r)&&!EntityLinkDetachRecord(r,l))return 0;
+ if(preserve&&G_Cod1EntitySameAllocation(r)){
+    e=g_entities+r->slot;
+    if(!EntityLinkPose(r,e,e->r.currentOrigin,e->r.currentAngles,0))return 0;
+ }
  *cursor=l->next;
- if(preserve&&G_Cod1EntitySameAllocation(r)){e=g_entities+r->slot;EntityLinkPose(e,e->r.currentOrigin,e->r.currentAngles,0);}
  if(l->named){memset(cod1LinkTags+r->slot,0,sizeof(C1LinkTag));l->named=0;}
  if(aux){aux->link=FRESH_LINK_UNATTACHED;++aux->revision;}
  if(l->actorSerial)memset(l,0,sizeof(*l));
@@ -615,7 +626,7 @@ static int EntityLinkInvoke(void*u,const GscEntityLinkRequest*input,char*error,s
     aux->link=FRESH_LINK_ATTACHED;++aux->revision;
     l->owner=q.child;l->actorSerial=actorSerial;
  }
- if(!l->owner.epoch)l->owner=q.child; /* newly linked dynamic model */
+ if(!l->owner.epoch)l->owner=q.child; /* dynamic model or spawnTurret child */
  if(record)memcpy(l->reference,reference,sizeof(reference));
  if(q.tag[0]){cod1LinkTags[q.child.slot]=tag;l->named=1;}
  cod1EntityLinkParents[q.parent.slot]=q.parent;l->parent=q.parent;l->next=cod1EntityLinkHeads[q.parent.slot];memcpy(l->local,local,sizeof(local));cod1EntityLinkHeads[q.parent.slot]=q.child.slot+1;ok=1;
@@ -651,7 +662,9 @@ int G_Cod1EntityLinkRunEntity(gentity_t*e){
     memcmp(&before,cod1EntityLinks+child.slot,sizeof(before)) ||
     !C1EL_Multiply(before.local,frame,world)||!C1EL_Angles(world,angles))goto done;
  if(before.triggerKind)previous=e->r;
- memcpy(parentOrigin,g_entities[parent.slot].r.currentOrigin,12);memcpy(parentAngles,g_entities[parent.slot].r.currentAngles,12);EntityLinkPose(e,world+9,angles,1);pos=e->s.pos;apos=e->s.apos;trap_LinkEntity(e);
+ memcpy(parentOrigin,g_entities[parent.slot].r.currentOrigin,12);memcpy(parentAngles,g_entities[parent.slot].r.currentAngles,12);
+ if(!EntityLinkPose(&child,e,world+9,angles,1))goto done;
+ pos=e->s.pos;apos=e->s.apos;trap_LinkEntity(e);
  ok=(!before.named || (G_Cod1LinkReadStamp(&child)==turn && EntityLinkModelCurrent(&parent,cod1LinkTags+child.slot))) &&
     !cod1EntityLinkCancelled&&EntityLinkMap()&&level.time==now&&G_Cod1EntityMapEpoch()==epoch&&G_Cod1EntitySameAllocation(&child)&&G_Cod1EntitySameAllocation(&parent)&&!memcmp(&before,cod1EntityLinks+child.slot,sizeof(before))&&!memcmp(parentOrigin,g_entities[parent.slot].r.currentOrigin,12)&&!memcmp(parentAngles,g_entities[parent.slot].r.currentAngles,12)&&!memcmp(world+9,e->r.currentOrigin,12)&&!memcmp(angles,e->r.currentAngles,12)&&!memcmp(&pos,&e->s.pos,sizeof(pos))&&!memcmp(&apos,&e->s.apos,sizeof(apos))&&!memcmp(world+9,e->s.origin,12)&&!memcmp(angles,e->s.angles,12);
  if(ok&&before.triggerKind)ok=G_Cod1PathTriggerRelink(&child,before.triggerKind,&previous,world+9,angles);

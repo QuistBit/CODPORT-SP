@@ -20,6 +20,9 @@ static int G_Cod1PlacedModelThreadCurrent(const GscEntityRef*r,uint64_t serial){
 static int G_Cod1ScriptFrameEntered(void){return 1;}
 static int EntityVisibilityPlaced(const GscEntityRef*r){return 0;}
 static void ActorNativeStaticInvalidateSource(const GscEntityRef*r){assert(EntityValidate(NULL,r));calls++;}
+#define G_Cod1TurretFactoryOwns(q) 0
+#define G_Cod1TurretFactoryMovable(q) 0
+#define G_Cod1TurretFactoryMove(q,o,a,i) 0
 static int G_Cod1TurretFactorySetModel(const GscEntityRef*r,const char*path,char*error,size_t n){return -1;}
 static int G_Cod1ScriptModelResolve(const char*path,const char**out){
  assert(!strcmp(path,"xmodel/probe"));*out="xmodel/probe";return 7;

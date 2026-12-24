@@ -59,6 +59,9 @@ static struct {GscTreeModel tree;struct {int recordLive;} playback;} scriptModel
 #define G_Cod1ScriptTreeCurrent(...) 0
 #define G_Cod1ScriptTag(...) 0
 #define ScriptTagRead(...) 0
+#define G_Cod1TurretFactoryOwns(q) 0
+#define G_Cod1TurretFactoryMovable(q) 0
+#define G_Cod1TurretFactoryMove(q,o,a,i) 0
 #define ActorGoalBuffers(...) 1
 #define EntityLinkDynamicModel(q) 0
 #define EntityLinkActor(q) 0
@@ -249,7 +252,7 @@ def source():
         span(links, "typedef struct {GscEntityRef owner,parent;", "static void EntityVisitBorn("),
         span(links, "static int EntityLinkSame(", "void G_Cod1EntityLinkBrushBorn("),
         span(links, "static int EntityLinkCapable(", "/* Scripted action state"),
-        span(links, "static void EntityLinkPose(", "/* A normal record"),
+        span(links, "static int EntityLinkPose(", "/* A normal record"),
         span(links, "static int EntityLinkDetachChecked(", "/* GAME 450C0"),
         span(links, "void G_Cod1EntityLinkPlayerBorn(", "int G_Cod1EntityLinkRunEntity("),
         span(life, "int G_Cod1PlayerLinkReady(", "#endif"),

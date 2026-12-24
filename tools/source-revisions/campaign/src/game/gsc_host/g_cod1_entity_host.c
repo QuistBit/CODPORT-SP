@@ -945,7 +945,7 @@ static int EntitySetAngles( void *user, const GscEntityRef *ref,
                             const float angles[3], char *error, size_t size ) {
     gentity_t *ent;
     vec3_t copy;
-    int i;
+    int i, turret;
     (void)user;
     if ( G_Cod1ItemLifecycleOwns(ref) )
         return G_Cod1ItemLifecycleSetAngles(ref,angles,error,size);
@@ -954,12 +954,13 @@ static int EntitySetAngles( void *user, const GscEntityRef *ref,
         return 0;
     }
     ent = &g_entities[ref->slot];
+    turret=G_Cod1TurretFactoryOwns(ref);
     if(!angles||!ent->classname||ent->r.bmodel||
-       !((C1SM_ScriptHull(ent)&&ent->s.eType==ET_GENERAL&&
+       !(turret||(C1SM_ScriptHull(ent)&&ent->s.eType==ET_GENERAL&&
            ((!ent->r.contents&&!strcmp(ent->classname,"script_origin"))||!strcmp(ent->classname,"script_model")))||
          (cod1CarbineSpawn&&cod1CarbineSpawnEpoch==cod1EntityEpoch&&ent->s.eType==ET_ITEM&&
           G_Cod1GscTestCarbineSpawnAllowed(ent->classname)&&ent->item&&ent->item->giType==IT_WEAPON&&ent->r.linked))) {
-        EntityError(error,size,"angles require a selected script entity or native carbine item");return 0;
+        EntityError(error,size,"angles require a current script entity, turret or native carbine item");return 0;
     }
     for ( i = 0; i < 3; ++i ) {
         if ( !isfinite( angles[i] ) ) {
@@ -968,11 +969,20 @@ static int EntitySetAngles( void *user, const GscEntityRef *ref,
         }
         copy[i] = angles[i];
     }
-    G_SetAngle( ent, copy );
-    VectorCopy( copy, ent->s.angles );
+    if ( turret ) {
+        if ( !G_Cod1TurretFactoryMove(ref,NULL,copy,0) ) {
+            EntityError(error,size,"angles require a current turret allocation");
+            return 0;
+        }
+    } else {
+        G_SetAngle( ent, copy );
+        VectorCopy( copy, ent->s.angles );
+    }
     trap_LinkEntity( ent );
-    if ( !EntityValidate( NULL, ref ) ) {
-        EntityError( error, size, "entity retired during angles assignment" );
+    if ( !EntityValidate( NULL, ref ) || (turret &&
+        (!G_Cod1TurretFactoryMovable(ref)||memcmp(copy,ent->r.currentAngles,12)||
+         memcmp(copy,ent->s.angles,12))) ) {
+        EntityError( error, size, "entity retired or changed during angles assignment" );
         return 0;
     }
     if ( EntityDiagnosticsEnabled() ) {

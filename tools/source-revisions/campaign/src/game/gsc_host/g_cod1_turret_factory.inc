@@ -13,6 +13,9 @@ typedef struct {
  uint64_t serial,program,sessionId,itemEpoch,itemIncarnation;GscSession*session;GscEntityRef owner;
  unsigned registry;const cwDef_t*resource;cwDef_t definitionBytes;
  C1TS14Record record;C1TS14EntityProjection spawn;float controls[3];
+ /* Keep the constructor immutable. Only a native pose publication may
+  * advance the live trajectories checked by the thread and frame owners. */
+ trajectory_t pos,apos;
  /* Zero is the original constructor's no-model phase. A positive index
   * owns registered resource + fields only; firstthink still needs a DObj. */
  int modelIndex;const char*modelPath;char model[MAX_QPATH];
@@ -40,8 +43,8 @@ static int GscTurretFactoryBody(const GscTurretFactoryRow*r){const gentity_t*e;
  e=g_entities+r->owner.slot;
  return e->classname&&!strcmp(e->classname,"misc_turret")&&!e->client&&!e->aiCharacter&&!e->item&&GscTurretFactoryModelBody(r,e)&&!e->r.bmodel&&!e->neverFree&&!e->touch&&!e->use&&!e->die&&!e->think&&!e->nextthink&&
   e->s.eType==ET_GENERAL&&e->r.linked&&e->r.contents==r->spawn.contents&&(e->r.svFlags&SVF_USE_CURRENT_ORIGIN)&&!(e->r.svFlags&SVF_NOCLIENT)&&e->takedamage&&e->health==r->spawn.health&&e->damage==r->spawn.damage&&
-  e->s.pos.trType==TR_STATIONARY&&e->s.apos.trType==TR_INTERPOLATE&&!e->s.loopSound&&
-  !memcmp(e->r.mins,r->spawn.mins,12)&&!memcmp(e->r.maxs,r->spawn.maxs,12)&&!memcmp(e->r.currentOrigin,r->spawn.origin,12)&&!memcmp(e->r.currentAngles,r->spawn.angles,12);
+  !memcmp(&e->s.pos,&r->pos,sizeof(r->pos))&&!memcmp(&e->s.apos,&r->apos,sizeof(r->apos))&&!e->s.loopSound&&
+  !memcmp(e->r.mins,r->spawn.mins,12)&&!memcmp(e->r.maxs,r->spawn.maxs,12)&&!memcmp(e->r.currentOrigin,r->pos.trBase,12)&&!memcmp(e->r.currentAngles,r->apos.trBase,12);
 }
 static int GscTurretFactoryThreadCurrent(const GscEntityRef*ref,uint64_t serial){GscTurretFactoryRow*r=GscTurretFactoryFind(ref);return r&&r->committed&&r->serial==serial&&r->session==gscTestSession&&r->sessionId==gscTestId&&GscTurretFactoryBody(r);}
 int G_Cod1TurretFactoryThreadRead(const GscEntityRef*ref,GscEntityExecutionCertificate*out){GscTurretFactoryRow*r;GscEntityExecutionCertificate c;
@@ -51,6 +54,32 @@ int G_Cod1TurretFactoryThreadRead(const GscEntityRef*ref,GscEntityExecutionCerti
 int G_Cod1TurretFactoryBeforeFree(const GscEntityRef*ref){GscTurretFactoryRow*r=GscTurretFactoryFind(ref);if(r)memset(r,0,sizeof(*r));return 1;}
 int G_Cod1TurretFactoryOwns(const GscEntityRef*ref){
  return gscFactoryTurretSerial&&GscTurretFactoryFind(ref)!=NULL;
+}
+int G_Cod1TurretFactoryMovable(const GscEntityRef*ref){
+ const GscTurretFactoryRow*r;
+ const gentity_t*e;
+ if(!ref||gscFactoryTurretBusy||gscTestStopRequested||gscTestCompleted||
+    level.spawning||level.restarted||!(r=GscTurretFactoryFind(ref))||
+    !GscTurretFactoryThreadCurrent(ref,r->serial))return 0;
+ e=g_entities+ref->slot;
+ return !e->tagParent&&!e->tagName&&!e->teamchain&&!e->teammaster;
+}
+int G_Cod1TurretFactoryMove(const GscEntityRef*ref,const float*origin,const float*angles,int interpolate){
+ GscTurretFactoryRow*r;gentity_t*e;vec3_t x,a;
+ if(!angles||(interpolate!=0&&interpolate!=1)||(!origin&&interpolate)||
+    !G_Cod1TurretFactoryMovable(ref))return 0;
+ for(int i=0;i<3;i++){
+  if(!C1TS14_Finite(angles[i])||(origin&&!C1TS14_Finite(origin[i])))return 0;
+  a[i]=angles[i];if(origin)x[i]=origin[i];
+ }
+ r=GscTurretFactoryFind(ref);e=g_entities+ref->slot;
+ /* G_SetOrigin/G_SetAngle only write the local entity. Publish the
+  * matching trajectory pair before the caller re-enters the server. */
+ if(origin){G_SetOrigin(e,x);VectorCopy(x,e->s.origin);}
+ G_SetAngle(e,a);VectorCopy(a,e->s.angles);
+ if(interpolate){e->s.pos.trType=TR_INTERPOLATE;e->s.apos.trType=TR_INTERPOLATE;}
+ r->pos=e->s.pos;r->apos=e->s.apos;
+ return 1;
 }
 /* Only a committed native spawn may own this word. A stale record must
  * never fall through to a second controller for the same allocation. */
@@ -150,6 +179,7 @@ static int GscTurretFactoryPrepare(void*u,const GscTurretSpawnRequest*input,GscT
  e->s.eType=ET_GENERAL;e->s.groundEntityNum=ENTITYNUM_NONE;e->takedamage=qtrue;e->health=r->spawn.health;e->damage=r->spawn.damage;
  e->r.contents=r->spawn.contents;e->r.svFlags|=SVF_USE_CURRENT_ORIGIN;e->r.svFlags&=~SVF_NOCLIENT;VectorCopy(r->spawn.mins,e->r.mins);VectorCopy(r->spawn.maxs,e->r.maxs);
  G_SetOrigin(e,r->spawn.origin);G_SetAngle(e,r->spawn.angles);e->s.pos.trType=TR_STATIONARY;e->s.apos.trType=TR_INTERPOLATE;
+ r->pos=e->s.pos;r->apos=e->s.apos;
  saved=*r;trap_LinkEntity(e);if(memcmp(&saved,r,sizeof(saved))||!GscTurretFactoryCurrent(&l)||!GscTurretFactoryBody(r))goto done;ok=1;
 done:gscFactoryTurretBusy=0;if(!ok)GscTestError(error,cap,"turret constructor allocation/precache/script/resource/owner boundary refused");return ok;
 }

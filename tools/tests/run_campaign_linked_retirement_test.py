@@ -109,11 +109,12 @@ static int EntityLinkScripted(const cod1ActorRecord_t*a){
 static int EntityLinkDetachRecord(const GscEntityRef*r,const C1EntityLink*link){
     (void)r;(void)link;assert(!"actor passed to model detach");return 0;
 }
-static void EntityLinkPose(gentity_t*e,const float*o,const float*a,int i){
+static int EntityLinkPose(const GscEntityRef*r,gentity_t*e,const float*o,const float*a,int i){
+ assert(EntityLinkSame(r,&child));
  assert(e==g_entities+child.slot&&o==e->r.currentOrigin&&a==e->r.currentAngles&&!i);
  if(explicitUnlink)assert(cod1NormalRecords[1]&&cod1Actors[1].scriptedAux.record==FRESH_AUX_OWNED);
  else assert(!cod1NormalRecords[1]&&cod1Actors[1].scriptedAux.record==FRESH_AUX_EMPTY);
- ++poses;
+ ++poses;return 1;
 }
 static int G_Cod1EntityDeleteRetiredIdentity(const GscEntityRef*r,const cod1ActorLease_t*l){
  return retired&&EntityLinkSame(r,&child)&&!memcmp(l,&live,sizeof(live));

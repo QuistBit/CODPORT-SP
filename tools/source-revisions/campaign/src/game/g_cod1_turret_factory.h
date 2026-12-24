@@ -13,6 +13,9 @@ int G_Cod1TurretScriptWord(const GscTurretRequest*,uint32_t,int,uint32_t*,GscTur
 int G_Cod1TurretPlacedSlotBusy(unsigned);
 int G_Cod1TurretPlacedOwner(const GscEntityRef*);
 int G_Cod1TurretFactoryOwns(const GscEntityRef*);
+int G_Cod1TurretFactoryMovable(const GscEntityRef*);
+/* A NULL origin is an angles write. Full poses come from the link owner. */
+int G_Cod1TurretFactoryMove(const GscEntityRef*,const float*,const float*,int);
 /* -1 only for an absent factory allocation, 0 on refusal, 1 on commit. */
 int G_Cod1TurretFactoryScript(void*,const GscTurretRequest*,GscTurretReply*,char*,size_t,int(*)(void*),void*);
 #endif

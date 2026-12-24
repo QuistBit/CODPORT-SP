@@ -147,7 +147,7 @@ def source():
         span(links, "typedef struct {GscEntityRef owner,parent;", "static void EntityVisitBorn("),
         span(links, "static int EntityLinkSame(", "void G_Cod1EntityLinkBrushBorn("),
         span(links, "static int EntityLinkCapable(", "/* Scripted action state"),
-        span(links, "static void EntityLinkPose(", "/* A normal record"),
+        span(links, "static int EntityLinkPose(", "/* A normal record"),
         span(links, "static int EntityLinkDetachChecked(", "/* GAME 450C0"),
         span(links, "int G_Cod1TriggerLinkEnabled(", "/* Only a bound immediate item"),
         span(common, "static int entity_write(", "static int script("),
