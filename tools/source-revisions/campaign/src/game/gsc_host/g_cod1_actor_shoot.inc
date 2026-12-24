@@ -475,7 +475,10 @@ static int ActorShoot(C1ALCall*c,const GscActorLookRequest*q,GscActorLookReply*o
   for(;i<contact.strikes;++i)
    if(!ActorBulletStrikeCommit(contact.struck+i))goto done;
  }
- if(contact.hull.damage)g_entities[contact.hull.owner.slot].health=contact.hull.after;
+ if(contact.hull.damage){
+  g_entities[contact.hull.owner.slot].health=contact.hull.after;
+  if(contact.hull.after<=0&&!G_Cod1VehicleAfterDeath(&contact.hull.owner))goto done;
+ }
  ok=1;
  if(G_Cod1EntitySameAllocation(&events[0])&&G_Cod1EntitySameAllocation(&c->entity)){
   shotEvent=g_entities+events[0].slot;shotEvent->s.eType=ET_EVENTS+EV_FIRE_WEAPON;shotEvent->s.weapon=weapon;shotEvent->s.eventParm=index+1;

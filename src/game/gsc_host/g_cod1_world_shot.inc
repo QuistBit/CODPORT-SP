@@ -122,7 +122,8 @@ static int WorldRayVehicle(const cod1WorldShot_t *shot,const GscEntityRef *ref,i
     if(!G_Cod1VehicleBulletRead(ref,damage,&after)||after.serial!=hull.serial||
        after.topology!=hull.topology||after.before!=hull.after||
        !C1WSPost(shot,SH_DAMAGE,ref,hull.damage)||!G_Cod1VehicleBulletCurrent(&after))return 0;
-    return hull.after>0||(C1WSPost(shot,SH_DEATH,ref,0)&&G_Cod1VehicleBulletCurrent(&after));
+    return hull.after>0||(C1WSPost(shot,SH_DEATH,ref,0)&&G_Cod1VehicleBulletCurrent(&after)&&
+        G_Cod1VehicleAfterDeath(ref)&&G_Cod1VehicleBulletCurrent(&after));
 }
 static int WorldRayPlayer(const cod1WorldShot_t *shot,const float *point,
                           const float *dir,int damage,int *inside){

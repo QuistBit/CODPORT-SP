@@ -242,7 +242,8 @@ int G_Cod1VehicleProjectileHit(const GscEntityRef*launcher,const GscEntityRef*ta
     !GscVehicleRef(&ticket.attacker.entity,launcher)||!GscVehicleRoundCurrent(&v,mod,launcher,v.before))return -1;
  g_entities[target->slot].health=v.after;
  if(!G_Cod1GscVehicleImpactEvent(&ticket,v.damage,1)||!GscVehicleRoundCurrent(&v,mod,launcher,v.after))return -1;
- if(v.after<=0&&(!G_Cod1GscVehicleImpactEvent(&ticket,0,0)||!GscVehicleRoundCurrent(&v,mod,launcher,v.after)))return -1;
+ if(v.after<=0&&(!G_Cod1GscVehicleImpactEvent(&ticket,0,0)||!GscVehicleRoundCurrent(&v,mod,launcher,v.after)||
+      !G_Cod1VehicleAfterDeath(&v.owner)||!GscVehicleRoundCurrent(&v,mod,launcher,v.after)))return -1;
  return 1;
 }
 extern int MapSessionVehicleBullet(GscSession*,uint64_t,int(*)(void*),void*,const GscActorLookRequest*,

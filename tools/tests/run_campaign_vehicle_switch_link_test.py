@@ -135,6 +135,7 @@ static int listen(void*p,const GscEntityRef*r,const char*e){
  awakened+=count;
  return 1;
 }
+static int GscVehicleEject(GscVehicleRow*r,int dead,int(*current)(void*),void*c){abort();return 0;}
 static int GscVehicleDriveFrame(GscVehicleMethodLease*l,C1V14Record*v,C1VC14Result*z){abort();return 0;}
 @FRAME@
 static int intercept(void*u,const GscVehicleMethodRequest*q,char*err,size_t n,int(*current)(void*),void*c){

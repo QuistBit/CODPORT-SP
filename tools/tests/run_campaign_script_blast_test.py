@@ -50,6 +50,7 @@ static void GscTestError(char*e,size_t cap,const char*m){if(cap)snprintf(e,cap,"
 #include "gsc_host/g_cod1_combat_capture.inc"
 #undef GSC_TEST_MAP_COMBAT
 #include "gsc_host/g_cod1_blast_events.inc"
+int G_Cod1VehicleAfterDeath(const GscEntityRef*r){return 1;}
 #include "gsc_host/g_cod1_combat_events.inc"
 static int checked_begin(uint64_t id,uint64_t epoch,int ms,char*e,size_t cap){
  GscSessionSnapshot view;

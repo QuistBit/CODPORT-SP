@@ -275,6 +275,7 @@ static int GscVehicleFrameOne(GscVehicleRow*r,int now,int(*current)(void*),void*
  static const char*events[]={"","reached_wait_node","reached_end_node","reached_wait_speed"};
  if(!r->present)return 1;if(!r->committed||r->freeing||r->broken||r->nextThink<=0||now<0||level.time!=now||now>INT_MAX-50||gscVehicleBusy)return 0;
  if(now<r->nextThink)return GscVehiclePrepared(r);
+ if(!r->firstThink&&r->driver.epoch&&!GscVehicleEject(r,0,current,context))return 0;
  memset(&l,0,sizeof(l));memset(&request,0,sizeof(request));request.owner=r->owner;request.program=r->program;
  l.input=&request;l.q=request;l.row=r;l.expected=*r;l.time=now;l.epoch=r->owner.epoch;l.current=current;l.context=context;l.graph=r->pathLease;l.health=GscVehicleHealth(r);
  gscVehicleBusy=1;gscVehicleCancelled=0;

@@ -129,6 +129,27 @@ static void positions(void){
  assert(toggle(car,man)&&ps->viewlocked_entNum==ENTITYNUM_NONE);
  assert(toggle(car,man)&&ps->origin[0]==100&&!ps->origin[1]&&ps->origin[2]==205);
 }
+static void deaths(void){
+ GscVehicleRow*r=gscVehicles;
+ setup(17);assert(toggle(car,man)&&G_Cod1PlayerLinkEndFrame(g_entities));
+ assert(GscVehicleEject(r,0,alive,&man)&&r->driverBinding&&activities==1);
+ g_entities[0].health=g_clients[0].ps.stats[STAT_HEALTH]=0;
+ assert(GscVehicleEject(r,0,alive,&man)&&!r->driverBinding&&activities==2);
+ assert(GscVehicleEject(r,0,alive,&man)&&activities==2&&!G_Cod1EntityLinkPlayerBound(&man));
+ for(int scriptTurn=0;scriptTurn<2;scriptTurn++){
+  setup(17);assert(toggle(car,man)&&!G_Cod1VehicleAfterDeath(&car));
+  seatScript=scriptTurn;g_entities[CAR].health=-17;
+  assert(G_Cod1VehicleAfterDeath(&car)&&!r->driverBinding&&activities==2&&r->mode==2);
+  assert(!G_Cod1EntityLinkPlayerBound(&man)&&g_clients[0].ps.origin[2]==85);
+  assert(G_Cod1VehicleAfterDeath(&car)&&activities==2);
+  if(!scriptTurn)assert(!toggle(car,man)&&activities==2);
+  seatScript=1;
+ }
+ setup(17);assert(toggle(car,man));cod1PlayerBinding[0]++;
+ g_entities[CAR].health=0;
+ assert(!G_Cod1VehicleAfterDeath(&car)&&activities==1&&G_Cod1EntityLinkPlayerBound(&man));
+ puts("PASS driver death, script/physical lethal hits, repeated notification and stale seat");
+}
 static void invalid(void){
  GscVehicleRow*r=gscVehicles;
  setup(17);r->record.tags[C1VT14_PLAYER]=-1;
@@ -223,7 +244,7 @@ static void trial(int stack){
  MUST(gsc_session_destroy(s,error,sizeof(error)));
  printf("PASS mode=%d useBy -> trigger -> owner -> ready -> leave through a second vehicle\n",stack);
 }
-int main(void){positions();invalid();trial(0);trial(1);return 0;}
+int main(void){positions();invalid();deaths();trial(0);trial(1);return 0;}
 """
 
 
@@ -233,6 +254,8 @@ def source():
 
     original = player_source()
     link = original[:original.index("static int lookup(")]
+    link = link.replace("static int G_Cod1ScriptFrameEntered(void){return 1;}",
+                        "static int seatScript=1;static int G_Cod1ScriptFrameEntered(void){return seatScript;}")
     link = link.replace(span(link, "static int G_Cod1VehicleScriptTree(", "static struct {GscTreeModel tree;"), """
 static float tagX;
 int G_Cod1VehicleScriptTree(const GscEntityRef*,GscTreeModel*);

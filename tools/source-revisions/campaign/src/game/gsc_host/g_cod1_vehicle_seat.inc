@@ -16,7 +16,7 @@ typedef struct {
     playerState_t state;
     usercmd_t command;
     float origin[3],angles[3];
-    int playerHealth,owner,vehicleHealth,frame;
+    int playerHealth,owner,vehicleHealth,frame,script;
     int (*current)(void *);
     void *context;
     int checking,cancelled;
@@ -33,7 +33,7 @@ static int GscSeatBase(const GscVehicleSeat *s){
     cod1PlayerLifetime_t life={0};
     const GscVehicleRow *receiver;
     if(gscSeat!=s||s->cancelled||gscVehicleBusy||level.time!=s->q.game_time||
-       level.framenum!=s->frame||!G_Cod1ScriptFrameEntered()||
+       level.framenum!=s->frame||G_Cod1ScriptFrameEntered()!=s->script||
        G_Cod1EntityMapEpoch()!=s->q.owner.epoch||s->q.owner.epoch!=gscVehicleBankEpoch||
        memcmp(s->input,&s->q,sizeof(s->q))||!G_Cod1EntitySameAllocation(&s->q.owner)||
        !G_Cod1EntitySameAllocation(q)||!G_Cod1PlayerLinkReady(q)||
@@ -165,7 +165,7 @@ static int GscSeatLeave(GscVehicleSeat *s,char *error,size_t cap){
 /* A second use may address a different vehicle. A seated player
  * always leaves their own vehicle. Ignore usability on this script path. */
 static int GscVehicleSeatChange(const GscEntityUseRequest *input,GscVehicleRow *receiver,
-                                char *error,size_t cap,int(*current)(void*),void *context){
+                                char *error,size_t cap,int(*current)(void*),void *context,int killed){
     GscVehicleSeat s={0};
     GscVehicleRow *r=NULL;
     int leave,ok=0;
@@ -175,6 +175,8 @@ static int GscVehicleSeatChange(const GscEntityUseRequest *input,GscVehicleRow *
        !GscVehicleCommitted(receiver,&input->owner,receiver->serial)||receiver->deleteAttempted||
        receiver->program!=input->program||!GscVehiclePrepared(receiver))return 0;
     s.input=input;s.q=*input;s.receiverSerial=receiver->serial;
+    s.script=G_Cod1ScriptFrameEntered();
+    if(!s.script&&!killed)return 0;
     s.frame=level.framenum;s.current=current;s.context=context;
     s.p=g_entities+s.q.activator.slot;
     s.playerHealth=s.p->health;s.client=s.p->client;
@@ -186,6 +188,7 @@ static int GscVehicleSeatChange(const GscEntityUseRequest *input,GscVehicleRow *
         r=gscVehicles+i;
     }
     leave=r!=NULL;
+    if(killed&&(!leave||r!=receiver||GscVehicleHealth(r)>0))return 0;
     if(!leave)r=receiver;
     if(!GscVehicleCommitted(r,&r->owner,r->serial)||r->program!=s.q.program||r->deleteAttempted||
        (unsigned)r->record.definition>=gscVehicleBank.count||gscVehicleBank.count>C1V14_DEFINITIONS||
@@ -202,6 +205,37 @@ static int GscVehicleSeatChange(const GscEntityUseRequest *input,GscVehicleRow *
     gscSeat=NULL;
     return ok;
 }
+/* GAME 3F762 and 3FB70. A player death is checked on the next vehicle
+ * think. A lethal hit on the vehicle ejects after the death notification
+ * in that same damage call, including an impact on a missile turn. */
+typedef struct {
+    GscEntityRef owner;
+    uint64_t serial,program;
+    int health;
+} GscVehicleKill;
+static int GscVehicleKillCurrent(void *user){
+    const GscVehicleKill *k=user;
+    GscVehicleRow *r=GscVehicleFind(&k->owner);
+    return GscVehicleCommitted(r,&k->owner,k->serial)&&r->program==k->program&&
+        !r->deleteAttempted&&GscVehiclePreparedAtHealth(r,k->health);
+}
+static int GscVehicleEject(GscVehicleRow *r,int killed,int (*current)(void *),void *context){
+    GscEntityUseRequest q={0};
+    if(!r->driver.epoch)return 1;
+    q.program=r->program;q.owner=r->owner;q.activator=r->driver;q.game_time=level.time;
+    if(!q.program||q.activator.slot>=MAX_CLIENTS||!GscVehicleDriverCurrent(r,g_entities+r->owner.slot))return 0;
+    if(!killed&&g_entities[q.activator.slot].health>0)return 1;
+    return GscVehicleSeatChange(&q,r,NULL,0,current,context,killed)&&!r->driver.epoch;
+}
+int G_Cod1VehicleAfterDeath(const GscEntityRef *owner){
+    GscVehicleRow *r=GscVehicleFind(owner);
+    GscVehicleKill k;
+    if(!r||!r->driver.epoch)return 1;
+    k.owner=r->owner;k.serial=r->serial;k.program=r->program;k.health=GscVehicleHealth(r);
+    return k.health<=0&&GscVehicleKillCurrent(&k)&&GscVehicleEject(r,1,GscVehicleKillCurrent,&k)&&
+           GscVehicleKillCurrent(&k);
+}
+
 /* The VM has already enqueued trigger(activator). No use function is
  * installed on the ordinary script model/origin. Never call a donor
  * function pointer as a substitute for an unimplemented GAME handler. */
@@ -229,5 +263,5 @@ static int GscGameUseBy(void *user,const GscEntityUseRequest *input,char *error,
     if(!g_entities[q.activator.slot].client)
         return GscVehicleCommitted(r,&q.owner,r->serial)&&r->program==q.program&&
             !r->deleteAttempted&&GscVehiclePrepared(r);
-    return GscVehicleSeatChange(input,r,error,cap,current,context);
+    return GscVehicleSeatChange(input,r,error,cap,current,context,0);
 }

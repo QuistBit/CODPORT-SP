@@ -135,7 +135,10 @@ static GscVehicleRow truck={9,27,0,{70,1},{37}};
 #define G_Cod1EntityMapEpoch() 5
 #define G_Cod1MapEntities() 1
 static GscEntityRef tank={5,84,11},truckRef={5,70,3};
-static int hullNotices,hullFault,hullAmount;
+static int hullNotices,hullFault,hullAmount,hullDeaths;
+int G_Cod1VehicleAfterDeath(const GscEntityRef*owner){
+ assert(hullNotices==2&&g_entities[owner->slot].health<=0);hullDeaths++;return 1;
+}
 static int GscVehicleRef(const GscEntityRef*a,const GscEntityRef*b){return !memcmp(a,b,sizeof(*a));}
 #define G_Cod1EntitySameAllocation(r) (GscVehicleRef(r,&truckRef)||GscVehicleRef(r,&tank))
 void G_Cod1GscTestCombatCapture(gentity_t*t,gentity_t*owner,GscCombatEventTicket*q){
@@ -438,10 +441,11 @@ int main(void){
    }
    for(int splash=0;splash<=1;splash++)for(int d=0;d<=2200;d+=100){
     int enabled=!god&&(bits&4);
-    t->health=370;hullAmount=d?d:1;hullNotices=0;
+    t->health=370;hullAmount=d?d:1;hullNotices=hullDeaths=0;
     assert(G_Cod1VehicleProjectileHit(&launcher,&truckRef,d,splash)==1);
     assert(t->health==(!enabled?370:hullAmount>1369?-999:370-hullAmount));
     assert(hullNotices==(!enabled?0:hullAmount>=370?2:1));
+    assert(hullDeaths==(enabled&&hullAmount>=370));
    }
   }
   t->flags=0;hullAmount=105;

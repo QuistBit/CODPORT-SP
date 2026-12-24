@@ -147,7 +147,8 @@ int G_Cod1GscTestCombatDamageEvent( const GscCombatEventTicket *ticket, int take
 }
 
 int G_Cod1GscTestCombatDeathEvent( const GscCombatEventTicket *ticket ) {
-    return GscTestCombatEvent(ticket, "death", 0, 0,NULL);
+    if(!GscTestCombatEvent(ticket, "death", 0, 0,NULL))return 0;
+    return !ticket||!ticket->tracked||G_Cod1VehicleAfterDeath(&ticket->owner);
 }
 
 /* The projectile's movement turn is outside a script statement.

@@ -367,6 +367,9 @@ int G_Cod1VehicleBulletRead(const GscEntityRef*r,int amount,cod1VehicleBullet_t*
  if(v->before==100){record(VEHICLE);++targets;}
  return 1;
 }
+int G_Cod1VehicleAfterDeath(const GscEntityRef*r){
+ assert(r->slot==143&&g_entities[143].health<=0);return 1;
+}
 int G_Cod1VehicleBulletCurrent(const cod1VehicleBullet_t*v){
  return v->before==g_entities[143].health&&v->serial==8&&v->topology==7;
 }
