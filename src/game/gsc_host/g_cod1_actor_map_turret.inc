@@ -138,6 +138,84 @@ static int ActorMapTurretSightSame(const C1MapPathOperation*op,const cod1ActorLe
  return !m->resumed4&&a->mapPath.frame==m->lastSelectionFrame&&
     (GscMapOrdinarySource(m->currentSource)||m->currentSource==a->mapTurret.source);
 }
+/* The outgoing weapon MAIN remains selected until the replacement
+ * animation is committed. A previous frame can identify that MAIN only
+ * after this same operation has verified a real state-3 release. */
+static int ActorMapPreviousTurret(const C1MapPathOperation*op,const cod1ActorRecord_t*a){
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ const cod1ActorTurretMount_t*t=&a->turretMount;
+ return op&&op->releasedTurret&&op->releasedTurret==m->selectionSerial&&
+   !op->returned&&!op->firstInit&&!op->mount.key&&
+   !t->mounted&&!t->occupiedGun.epoch&&!t->requestedGun.epoch&&
+   !t->pendingOwnerNotify&&!t->pendingStateNotify&&!t->pendingStand&&
+   GscMapTurretSource(m->currentSource)&&a->mapTurret.source==m->currentSource&&
+   a->mapTurret.program==op->frame.request.binding.bank.program&&
+   a->mapTurret.gun.epoch==a->owner.epoch&&a->mapTurret.gun.generation&&
+   m->lastSelectionFrame&&m->lastSelectionFrame<op->frame.request.generation&&
+   !m->resumed4&&!m->force250;
+}
+static int ActorMapTurretLeaveState(void*ctx,int phase,int state,int related,int*out){
+ C1MapEngagement*c=ctx;
+ cod1ActorRecord_t*a=c->actor;
+ cod1ActorScriptedController_t*m=&a->scriptedController;
+ if(!out||!ActorMapPreviousTurret(c->operation,a))return 0;
+ *out=0;
+ if(phase==COD1_ACTOR_STATE_EXIT)return state==3&&
+   related==(c->member->enemy.epoch?2:4)&&!c->member->rawGoal.node0040;
+ if(phase!=COD1_ACTOR_STATE_ENTER)return 0;
+ if(state==2||state==1)return ActorMapEnterCombat(c,phase,state,related,out);
+ if(state!=4||related!=3||c->member->enemy.epoch||c->now>INT_MAX-2000||
+    !ActorMapClearPath(a,g_entities[c->owner->entity.slot].r.currentOrigin))return 0;
+ /* 65270. The write of now+2000 supersedes the normal timer34. */
+ ActorMapCombatTimer(m,c->now,500);m->timer34=c->now+2000;
+ return 1;
+}
+/* 6CF97 and 6D146 choose the destination before the next observation.
+ * StopUseTurret has already sent the owner change. It is valid for a
+ * different Actor to have acquired the released gun in the meantime. */
+static int ActorMapTurretLeave(C1MapEngagement*c){
+ C1MapPathOperation*op=c->operation;
+ cod1ActorRecord_t*a=c->actor;
+ cod1ActorTurretMount_t*t=&a->turretMount;
+ const cod1SentientRecord_t*s=c->member;
+ cod1ActorScriptedController_t*m=&a->scriptedController;
+ cod1ActorActualState_t actual;
+ cod1ActorCriticalState_t queue=ActorStateQueueKernel(a);
+ cod1ActorStateCallbacks_t callbacks={c,ActorMapTurretLeaveState};
+ int next=s->enemy.epoch?2:4;
+ if(!ActorMapTurretStack(a)||t->mounted||!s->enemyKnown||s->rawGoal.node0040||
+    s->claimGraph||t->claimedNode40||a->combat.active||m->revision==UINT64_MAX||
+    !m->revision||op->releasedTurret||!ActorMapPathOwner(op)||
+    (next==2&&(!ActorMapCombatOrder(a,s)||c->now>INT_MAX-550))||
+    (next==4&&c->now>INT_MAX-2000)||!Cod1ActorCriticalAppend(&queue,1,next))return 0;
+ ActorControllerActualRead(a,&actual);queue.stack[0]=next;
+ /* A second request before this Think is cleared at 6CF9A. It is not
+  * permission to transfer a live physical link across weapons. */
+ memset(&t->requestedGun,0,sizeof(t->requestedGun));
+ op->releasedTurret=m->selectionSerial;
+ op->actor=*a;op->sentient=*s;
+ if(!ActorMapPreviousTurret(op,a)||!ActorMapPathPlanning(op)||
+    !Cod1ActorStateConsume(&actual,&queue,c->now,&callbacks)||actual.top||queue.top||
+    queue.command_count||actual.stack[0]!=queue.stack[0]||
+    actual.stack[0]!=(next==2&&c->choice.kind?1:next)||a->combat.active!=(next==2))return 0;
+ ActorControllerActualCommit(a,&actual);ActorStateQueueCommit(a,&queue);
+ ++m->revision;
+ return ActorMapOrdinaryStack(a);
+}
+/* 6D141 performs a physical release when +8 bit 7 has been set by
+ * the weapon. This event belongs to GAME, unlike the script command. */
+static int ActorMapTurretDrop(C1MapEngagement*c,C1TRecord*r,char*error,size_t cap){
+ C1MapPathOperation*op=c->operation;
+ GscTurretReply reply={0};
+ C1TRecord after;
+ int awakened=0;
+ if(!ActorMapMountedPhysical(c->owner)||!ActorMapTurretStack(c->actor)||
+    !TurretActorStop(c->owner,c->now,&reply)||reply.kind!=GSC_TURRET_RESULT_OWNER_RELEASED||
+    !ActorRefEqual(&reply.entity,&r->owner)||r->actor.epoch||!ActorMapPathOwner(op))return 0;
+ op->actor=*c->actor;op->sentient=*c->member;after=*r;
+ return gsc_session_notify_entity(c->session,c->id,&reply.entity,"turretownerchange",&awakened,error,cap)&&
+    ActorMapPathPlanning(op)&&TurretFind(&reply.entity)==r&&!memcmp(r,&after,sizeof(after));
+}
 /* 590D7 / 5B347 / 65373. Hazards take priority over a pending
  * request. A gun acquired earlier in the frame cancels the later
  * request without suppressing the loser's normal Think. */
@@ -159,6 +237,7 @@ static int ActorMapTurretVisit(C1MapEngagement*c,const GscActorControllerPrefixR
     a!=cod1Actors+l->actorIndex||c->member!=cod1Sentients+l->sentientIndex||
     t->currentTop||a->critical.top||a->critical.command_count||!t->blocker1164Known||
     !ActorMapPathOwner(op)||!ActorMapRouteGoal(l,a))return 0;
+ if(t->currentStack[0]==3&&!t->mounted)return !run&&ActorMapTurretLeave(c);
  if(t->blocker1164||a->grenade1164.epoch)return 0;
  if(!t->requestedGun.epoch||!(r=TurretFind(&t->requestedGun))||
     !G_Cod1EntitySameAllocation(&r->owner)||!ActorRefEqual(&r->owner,&t->requestedGun))return 0;
@@ -174,7 +253,8 @@ static int ActorMapTurretVisit(C1MapEngagement*c,const GscActorControllerPrefixR
   if(!ActorMapTurretStart(c,r,source))return 0;
  }else if(!ActorMapMountedPhysical(l)||!ActorRefEqual(&a->mapTurret.gun,&r->owner)||
           a->mapTurret.source!=source||a->mapTurret.program!=op->frame.request.binding.bank.program)return 0;
- if(!ActorMapTurretEvents(c,r,error,cap)||!ActorMapTurretStack(a)||(r->tracking.flags&0x80u))return 0;
+ if(!ActorMapTurretEvents(c,r,error,cap)||!ActorMapTurretStack(a))return 0;
+ if(r->tracking.flags&0x80u)return !run&&ActorMapTurretDrop(c,r,error,cap)&&ActorMapTurretLeave(c);
  if(a->favoriteEnemy10f8.epoch){
   cod1ActorLease_t target;
   if(!SentientLeaseForEntity(&a->favoriteEnemy10f8,&target)||!ActorVisibilityBinding(a,&target)||

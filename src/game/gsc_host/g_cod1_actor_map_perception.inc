@@ -76,7 +76,8 @@ static int ActorMapPathSightSame(const C1MapPathOperation*c){
  return a->mapPath.frame&&a->mapPath.frame<c->frame.request.generation&&
    a->mapPath.goal&&a->mapPath.goal<=a->goal.assignment&&(a->goal.assigned||ActorMapRouteGoal(l,a))&&
    m->lastSelectionFrame==a->mapPath.frame&&m->currentSource==a->mapPath.source&&
-   GscMapOrdinarySource(m->currentSource)&&m->selectionSerial&&m->nativeClass268==a->mapPath.kind&&
+   (GscMapOrdinarySource(m->currentSource)||ActorMapPreviousTurret(c,a))&&
+   m->selectionSerial&&m->nativeClass268==a->mapPath.kind&&
    !m->resumed4;
 }
 static const cod1ActorLease_t *ActorMapSenseLease(const C1MapPerception*p){

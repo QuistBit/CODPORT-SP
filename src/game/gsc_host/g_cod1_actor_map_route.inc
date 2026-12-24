@@ -7,7 +7,7 @@
 
 typedef struct {
  C1MapPoseCall frame;
- uint64_t firstInit;
+ uint64_t firstInit,releasedTurret;
  struct {uint64_t selection;int key,previous;} mount;
  const GscActorControllerPrefixRun*returned;
  GscActorControllerPrefixRun completion;
@@ -412,6 +412,7 @@ static int ActorMapRouteGoal(const cod1ActorLease_t*l,const cod1ActorRecord_t*a)
 }
 
 static int ActorMapPathObserve(C1MapPathOperation*,char*,size_t);
+static int ActorMapPreviousTurret(const C1MapPathOperation*,const cod1ActorRecord_t*);
 #include "g_cod1_actor_map_combat.inc"
 #include "g_cod1_actor_map_pain.inc"
 #include "g_cod1_actor_map_turret.inc"
@@ -574,11 +575,13 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
    * For a first visit select STOP from the actual in-range, pathless
    * position, after applying the ordinary proximity and contact checks. */
   stage=11;
-  if(run||(!first&&!ActorMapStopped(a))||v.node40||
+  if(run||(!first&&!c->releasedTurret&&!ActorMapStopped(a))||v.node40||
      ((v.node8||v.node4c)&&!ActorFollowTarget(t))||
      !ActorMapStopClear(l,q->now))goto done;
-  if(first){
-   if(!ActorMapFirstVisit(l,a)||!ActorMapRouteGoal(l,a))goto done;
+  if(first||c->releasedTurret){
+   if(!(first?ActorMapFirstVisit(l,a):
+      (ActorMapPreviousTurret(c,a)&&a->turretMount.currentStack[0]==4&&!a->combat.active))||
+      !ActorMapRouteGoal(l,a))goto done;
    a->mapPath.goal=a->goal.assignment;a->mapPath.source=1;
    a->mapPath.category=7;a->mapPath.kind=0;
   }
@@ -619,6 +622,10 @@ selected:
  if(!G_Cod1GscMapPoseCurrent(q,row)||!ActorLeaseValid(l)||m->resumed4||
     m->currentSource!=a->mapPath.source||m->selectionSerial!=selection+(forced||oldSource!=m->currentSource)||m->force250||
     m->lastSelectionFrame!=q->generation||!ActorMapRouteGoal(l,a))goto done;
+ if(c->releasedTurret){
+  if(GscMapTurretSource(m->currentSource)||!GscMapOrdinarySource(m->currentSource)||a->turretMount.mounted)goto done;
+  memset(&a->mapTurret,0,sizeof(a->mapTurret));
+ }
  ok=1;
 done:
  if(!ok)G_Printf("[map route] rejected owner=%u tick=%d stage=%d enemyKnown=%d enemy=%d/%u hit=%u contact=%llu path=%d\n",

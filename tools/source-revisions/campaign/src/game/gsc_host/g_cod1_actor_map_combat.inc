@@ -523,7 +523,8 @@ static int ActorMapEnterCombat(void*ctx,int phase,int state,int related,int*out)
  if(!out||c->member->rawGoal.node0040)return 0;
  *out=0;
  if(phase==COD1_ACTOR_STATE_EXIT&&state==4&&related==2)return 1;
- if(phase!=COD1_ACTOR_STATE_ENTER||state!=2||related!=4||a->combat.active||
+ if(phase!=COD1_ACTOR_STATE_ENTER||state!=2||a->combat.active||
+    (related!=4&&(related!=3||!ActorMapPreviousTurret(c->operation,a)))||
     !ActorMapCombatTarget(c,a->defaults.allocation.defaultsightlatency,&enemy,&value)||
     !ActorMapCoverAttempt(c,&enemy,1)||c->now>INT_MAX-550)return 0;
  if(c->choice.kind){
