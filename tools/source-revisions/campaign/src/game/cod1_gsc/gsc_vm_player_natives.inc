@@ -60,6 +60,15 @@ uint64_t GscVMMapPlayerOwner(const GscRuntime*r,const void*session,const GscPlay
  if(t->context_retired||t->status==TASK_DEAD||t->serial==UINT64_MAX)return 0;
  return t->serial+1;
 }
+/* Called by the map Session while the exact pending request still
+ * belongs to its issuing task. Share the VM's item operation sequence. */
+uint64_t GscVMMapPlayerItem(GscRuntime*r,const void*s,const GscPlayerNativeRequest*q,
+                             int(*cur)(void*),void*ctx){
+    if(!GscVMMapPlayerOwner(r,s,q,cur,ctx)||q->kind!=GSC_PLAYER_SET_SLOT_WEAPON||
+       !r->precache_item_enabled||!r->next_precache_item_operation||
+       r->next_precache_item_operation==UINT64_MAX)return 0;
+    return r->next_precache_item_operation++;
+}
 static int player_native_invoke(GscRuntime *r,const Value *receiver,int descriptor,
                                  const Value *args,int argc,int line,Value *out) {
     GscPlayerNativeRequest request,original_request;
@@ -83,6 +92,21 @@ static int player_native_invoke(GscRuntime *r,const Value *receiver,int descript
     }
     if(kind==GSC_PLAYER_SET_AUTO_PICKUP){
         if(!r->program->map_player_methods_selected||!scalar_get_integer(r,&args[0],line,&request.value))return 0;
+    }
+    if(kind==GSC_PLAYER_SET_SLOT_WEAPON){
+        /* GAME 16460 reads the slot first, then the weapon. Only the
+         * slot is canonicalized here. Keep the requested definition. */
+        static const char *const slots[]={"","primary","primaryb","pistol","grenade","smokegrenade"};
+        char name[sizeof(args[0].str)];
+        if(args[0].kind!=V_STRING||!memchr(args[0].str,0,sizeof(name)))
+            return rfail(r,line,"setWeaponSlotWeapon needs a slot name");
+        memcpy(name,args[0].str,sizeof(name));local_identifier_case(name);
+        for(int i=GSC_SLOT_PRIMARY;i<=GSC_SLOT_SMOKE;i++)
+            if(!strcmp(slots[i],name)){request.weapon_slot=i;break;}
+        if(!request.weapon_slot)return rfail(r,line,"unknown weapon slot '%s'",name);
+        if(args[1].kind!=V_STRING||!memchr(args[1].str,0,sizeof(args[1].str))||!args[1].str[0])
+            return rfail(r,line,"setWeaponSlotWeapon needs a weapon or none");
+        memcpy(request.weapon,args[1].str,sizeof(request.weapon));
     }
     if(kind==GSC_PLAYER_SET_REVERB){
         /* GAME 16150 consumes optional seconds before wet level. */

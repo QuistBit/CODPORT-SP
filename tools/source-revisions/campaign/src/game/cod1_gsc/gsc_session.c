@@ -1872,7 +1872,7 @@ typedef struct {
  GscMapExecutionCertificate root;
  uint64_t id,serial;
  uintptr_t nonce;
- int host,taken,cancelled,checking;
+ int host,taken,cancelled,checking,item_taken;
  int(*cur)(void*);void*ctx;
 } SessionMapPlayerCall;
 static SessionMapPlayerCall*sessionMapPlayer;
@@ -1888,6 +1888,9 @@ static int session_map_player_scope(const SessionMapPlayerCall*c){
      !memcmp(c->up,&c->original,sizeof(c->original))&&!memcmp(&c->copy,&c->original,sizeof(c->copy))&&
      GscVMMapPlayerOwner(c->r,s,c->up,c->cur,c->ctx)==c->serial;
 }
+static int session_player_close_in_game(int kind){
+ return kind==GSC_PLAYER_GET_STANCE||kind==GSC_PLAYER_SET_SLOT_WEAPON;
+}
 static int session_map_player_current(void*token){
  SessionMapPlayerCall*c=sessionMapPlayer;
  int ok;
@@ -1897,9 +1900,9 @@ static int session_map_player_current(void*token){
  ok=c->cur(c->ctx)==1&&session_map_player_scope(c)&&c->root.current(c->root.receipt)==1&&session_map_player_scope(c);
  c->checking=0;
  if(!ok)c->cancelled=1;
- /* A mapped stance read closes the last external callback while GAME
+ /* Close the last external callback for these methods while GAME
   * still holds the exact player lifetime. Only pure checks follow here. */
- else if(c->taken==1&&c->original.kind==GSC_PLAYER_GET_STANCE)c->taken=2;
+ else if(c->taken==1&&session_player_close_in_game(c->original.kind))c->taken=2;
  return ok;
 }
 /* A value of zero identifies an ordinary player callback outside this map
@@ -1917,6 +1920,15 @@ int GscMapPlayerSessionTake(const GscPlayerNativeRequest*q,GscPlayerNativeResult
  }
  c->taken=1;return 1;
 }
+extern uint64_t GscVMMapPlayerItem(GscRuntime*,const void*,const GscPlayerNativeRequest*,int(*)(void*),void*);
+/* Only a live, consumed request may reserve a new item publication. */
+uint64_t GscMapPlayerSessionItem(GscSession*s,uint64_t id,const GscPlayerNativeRequest*q){
+ SessionMapPlayerCall*c=sessionMapPlayer;
+ if(!c||s!=c->s||!id||id!=c->id||q!=&c->copy||c->taken!=1||c->checking||c->item_taken||
+    c->original.kind!=GSC_PLAYER_SET_SLOT_WEAPON||!session_map_player_scope(c))return 0;
+ c->item_taken=1;
+ return GscVMMapPlayerItem(c->r,s,c->up,c->cur,c->ctx);
+}
 static int session_map_player_invoke(GscSession*s,const GscPlayerNativeRequest*q,GscPlayerNativeResult*out,
  char*err,size_t cap,int(*cur)(void*),void*ctx){
  SessionMapPlayerCall c;int ok;
@@ -1931,7 +1943,7 @@ static int session_map_player_invoke(GscSession*s,const GscPlayerNativeRequest*q
  c.nonce=++sessionMapPlayerNonce;sessionMapPlayer=&c;
  ok=session_map_player_current((void*)c.nonce)&&
     c.provider.invoke(c.provider.user,&c.copy,&c.result,err,cap,session_map_player_current,(void*)c.nonce)==1&&
-    (c.original.kind==GSC_PLAYER_GET_STANCE?
+    (session_player_close_in_game(c.original.kind)?
        c.taken==2&&session_map_player_scope(&c):
        c.taken==1&&session_map_player_current((void*)c.nonce));
  sessionMapPlayer=NULL;
@@ -1944,6 +1956,7 @@ static int session_player_native(void *user,const GscPlayerNativeRequest *reques
  if(!s||!request||!out||!s->execution_extensions||!s->player_natives.invoke)
   return session_reject(error,cap,"player native outside selected session");
  if(s->map_player_methods_enabled&&(request->kind==GSC_PLAYER_SET_REVERB||
+    request->kind==GSC_PLAYER_SET_SLOT_WEAPON||
     request->kind==GSC_PLAYER_GET_STANCE||request->kind==GSC_PLAYER_SET_NORMAL_HEALTH||request->kind==GSC_PLAYER_GET_NORMAL_HEALTH||
     request->kind==GSC_PLAYER_SET_VIEWMODEL||request->kind==GSC_PLAYER_GIVE_MAX_AMMO||request->kind==GSC_PLAYER_SHELLSHOCK||request->kind==GSC_PLAYER_STOP_SHELLSHOCK))
     return session_map_player_invoke(s,request,out,error,cap,current,context);

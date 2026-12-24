@@ -216,13 +216,14 @@ static int PlayerNativeInvoke(void *user,const GscPlayerNativeRequest *input,
         cod1PlayerNativeBusy=0;
         return ok&&!cod1PlayerNativeCancelled;
     }
-    if(input->kind==GSC_PLAYER_GIVE_MAX_AMMO){
+    if(input->kind==GSC_PLAYER_GIVE_MAX_AMMO||input->kind==GSC_PLAYER_SET_SLOT_WEAPON){
         int route;
         if(PlayerNormalHealthBorrowed(input,sizeof(*input))||PlayerNormalHealthBorrowed(output,sizeof(*output))||
            PlayerNormalHealthBorrowed(error,size))return 0;
         route=GscMapPlayerSessionTake(input,output,current,lease,cod1EntityEpoch,level.time);
         if(route<0)return 0;
         if(route)return PlayerMapStockInvoke(input,output,error,size,current,lease);
+        if(input->kind==GSC_PLAYER_SET_SLOT_WEAPON)return 0;
         return PlayerMaxAmmoInvoke(input,output,error,size,current,lease);
     }
     if(input->kind==GSC_PLAYER_SET_VIEWMODEL){

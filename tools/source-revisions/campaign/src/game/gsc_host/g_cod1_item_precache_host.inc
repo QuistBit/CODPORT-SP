@@ -247,6 +247,39 @@ static int GscTestItemPublish(void *user,uint64_t id,int logical_ms,
     (void)user;
     return GscTestItemPublishPhase(0,id,logical_ms,event,error,capacity);
 }
+/* 16460 -> B000 uses the existing item owner (1C490), including
+ * alternate models. After startup only the already registered path is valid. */
+extern uint64_t GscMapPlayerSessionItem(GscSession*,uint64_t,const GscPlayerNativeRequest*);
+int GscMapPlayerSlotPublish(const GscPlayerNativeRequest *q,int item,char *error,size_t cap){
+    const GscTestItemScene owner=gscTestItem;
+    const cwDef_t *weapon;
+    const int now=level.time,initial=gscTestItemInitialization;
+    GscPrecacheItemEvent event={0};
+    cod1ItemDescriptor_t descriptor;
+    unsigned hash;
+    if(!q||q->kind!=GSC_PLAYER_SET_SLOT_WEAPON||q->player.epoch!=owner.map_epoch||
+       item<1||item>=COD1_ITEM_COUNT||!owner.registry_revision||owner.registry_revision!=CW_RegistryRevision()||
+       gscTestItemBusy||owner.failed||!owner.marker_ready||!GscTestItemIdentity(&owner)||
+       !(weapon=CW_Get(item-1))||!memchr(weapon->name,0,sizeof(weapon->name))||
+       !memchr(q->weapon,0,sizeof(q->weapon))||Q_stricmp(q->weapon,weapon->name)||
+       !CI_Resolve(weapon->name,&descriptor)||descriptor.type!=1||!descriptor.dynamic||
+       descriptor.weapon_index!=item-1||descriptor.index!=item)return 0;
+    hash=weapon->hash;
+    if(!owner.registered[item]){
+        if(!initial||owner.complete[item]||strlen(weapon->name)>=sizeof(event.name))return 0;
+        event.operation_id=GscMapPlayerSessionItem(owner.session,owner.id,q);
+        if(!event.operation_id)return 0;
+        strcpy(event.name,weapon->name);
+        if(!GscTestItemPublishPhase(0,owner.id,q->now_ms,&event,error,cap)||
+           gscTestItem.operation_id!=event.operation_id)return 0;
+    }else if(!owner.complete[item]||!GscTestItemMarker(&owner,q->now_ms,initial)||
+             owner.operation_id!=gscTestItem.operation_id)return 0;
+    return level.time==now&&initial==gscTestItemInitialization&&!gscTestItemBusy&&
+           GscTestItemIdentity(&owner)&&!gscTestItem.failed&&gscTestItem.marker_ready&&
+           gscTestItem.registered[item]&&gscTestItem.complete[item]&&
+           owner.registry_revision==CW_RegistryRevision()&&owner.registry_revision==gscTestItem.registry_revision&&
+           CW_Get(item-1)==weapon&&weapon->hash==hash;
+}
 static int GscTestItemCarry(int definition,char *error,size_t cap){
     const cwDef_t *d=CW_Get(definition);
     GscPrecacheItemEvent event={0};

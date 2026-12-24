@@ -346,16 +346,23 @@ static int PlayerStockCurrent(const playerState_t *ps,const C1PlayerStockChange 
     for(i=0;i<c->peerCount;i++)if(*c->peer[i].address!=c->peer[i].value)return 0;
     return 1;
 }
+extern int GscMapPlayerSlotPublish(const GscPlayerNativeRequest *,int,char *,size_t);
+_Static_assert((int)GSC_SLOT_PRIMARY==(int)CW_SLOT_PRIMARY&&(int)GSC_SLOT_PRIMARYB==(int)CW_SLOT_PRIMARYB&&
+               (int)GSC_SLOT_PISTOL==(int)CW_SLOT_PISTOL&&(int)GSC_SLOT_GRENADE==(int)CW_SLOT_GRENADE&&
+               (int)GSC_SLOT_SMOKE==(int)CW_SLOT_SMOKE,"VM/GAME inventory positions");
 static int PlayerMapStockInvoke(const GscPlayerNativeRequest *input,GscPlayerNativeResult *output,
  char *error,size_t size,int(*current)(void*),void *lease){
     GscPlayerNativeRequest q=*input;
     cod1PlayerLifetime_t life;
     C1PlayerStockChange c;
+    C1PlayerSlotChange change;
+    int slot=q.kind==GSC_PLAYER_SET_SLOT_WEAPON;
     gclient_t *client;
     unsigned revision=CW_RegistryRevision();
     int now=level.time,target,ok=0;
     if(cod1AmmoInventoryGuard.active||cod1AmmoInventorySerial==UINT64_MAX||
-       !revision||q.kind!=GSC_PLAYER_GIVE_MAX_AMMO||q.now_ms<0||q.value||q.number!=0.0f||
+       !revision||(!slot&&(q.kind!=GSC_PLAYER_GIVE_MAX_AMMO||q.value))||q.now_ms<0||q.number!=0.0f||
+       q.angles_bits[0]||q.angles_bits[1]||q.angles_bits[2]||
        !memchr(q.weapon,0,sizeof(q.weapon))||!PlayerNativePlayer(&q.player)||
        !G_Cod1PlayerLifetimeRead(&q.player,&life)||!AmmoInventoryPoolSafe()||
        AmmoInventoryPrivate(input,sizeof(*input))||AmmoInventoryPrivate(output,sizeof(*output))||
@@ -365,29 +372,40 @@ static int PlayerMapStockInvoke(const GscPlayerNativeRequest *input,GscPlayerNat
     cod1AmmoInventoryGuard.active=1;cod1AmmoInventoryGuard.cancelled=0;
     cod1AmmoInventoryGuard.serial=++cod1AmmoInventorySerial;
     if(revision!=playerStockIndex.revision&&!PlayerStockBuild(&client->ps,revision))goto done;
-    memset(&c,0,offsetof(C1PlayerStockChange,peer));
-    target=CW_Find(q.weapon)+1;
-    if(playerStockIndex.count!=CW_Count()||target<0||target>playerStockIndex.count||
-       !PlayerStockPlan(&client->ps,target,&c))goto done;
-    if(!target)G_DPrintf("Unknown inventory name '%s'\n",q.weapon);
+    if(slot){
+        if(!PlayerSlotPlan(&client->ps,q.weapon_slot,q.weapon,&change)){
+            EntityError(error,size,"setWeaponSlotWeapon has an unknown weapon, incompatible slot or invalid inventory");
+            goto done;
+        }
+        if(change.grant&&!GscMapPlayerSlotPublish(input,change.grant,error,size))goto done;
+    }else{
+        memset(&c,0,offsetof(C1PlayerStockChange,peer));
+        target=CW_Find(q.weapon)+1;
+        if(playerStockIndex.count!=CW_Count()||target<0||target>playerStockIndex.count||
+           !PlayerStockPlan(&client->ps,target,&c))goto done;
+        if(!target)G_DPrintf("Unknown inventory name '%s'\n",q.weapon);
+    }
     if(cod1PlayerNativeCancelled||current(lease)!=1||!cod1PlayerNativeBusy||cod1PlayerNativeCancelled||
        !cod1AmmoInventoryGuard.active||cod1AmmoInventoryGuard.cancelled||
        level.time!=now||revision!=CW_RegistryRevision()||playerStockIndex.revision!=revision||
        memcmp(input,&q,sizeof(q))||!G_Cod1PlayerLifetimeSameCompleted(&life)||
        !PlayerNativePlayer(&q.player)||client!=g_entities[q.player.slot].client||
-       !PlayerStockCurrent(&client->ps,&c))goto done;
+       (slot?!PlayerSlotCurrent(&client->ps,&change):!PlayerStockCurrent(&client->ps,&c)))goto done;
     /* No callback follows the first write. Unrelated client state stays live. */
-    if(c.nextStock!=c.stock)client->ps.ammo[c.ac]=c.nextStock;
-    if(c.nextClip!=c.clip)client->ps.ammoclip[c.cc]=c.nextClip;
-    if(c.remove){
-        if(c.slot)client->ps.cod1Slots[c.slot]=c.replacement;
-        client->ps.weapons[c.remove/32]=(int)(c.owned[c.remove/32]&~(UINT32_C(1)<<(c.remove%32)));
+    if(slot)PlayerSlotCommit(&client->ps,&change);
+    else{
+        if(c.nextStock!=c.stock)client->ps.ammo[c.ac]=c.nextStock;
+        if(c.nextClip!=c.clip)client->ps.ammoclip[c.cc]=c.nextClip;
+        if(c.remove){
+            if(c.slot)client->ps.cod1Slots[c.slot]=c.replacement;
+            client->ps.weapons[c.remove/32]=(int)(c.owned[c.remove/32]&~(UINT32_C(1)<<(c.remove%32)));
+        }
     }
     memset(output,0,sizeof(*output));ok=1;
 done:
     cod1AmmoInventoryGuard.active=0;cod1AmmoInventoryGuard.cancelled=0;
     cod1PlayerNativeBusy=0;
-    if(!ok)EntityError(error,size,"map inventory request lost its owner, table or counter projection");
+    if(!ok&&(!error||!size||!*error))EntityError(error,size,"map inventory request lost its owner, table or registration");
     return ok;
 }
 
