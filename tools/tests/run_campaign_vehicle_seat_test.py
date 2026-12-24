@@ -322,7 +322,7 @@ int G_Cod1VehicleScriptTag(const GscEntityRef*,const GscTreeModel*,const char*,i
                       span(model_check, "static int hud(", "static int script("), SESSION))
 
 
-def main():
+def run(source):
     parser = argparse.ArgumentParser()
     parser.add_argument("--asan", action="store_true")
     flags = ["/Od", "/fsanitize=address", "/Zi"] if parser.parse_args().asan else ["/O2"]
@@ -340,4 +340,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    run(source)
