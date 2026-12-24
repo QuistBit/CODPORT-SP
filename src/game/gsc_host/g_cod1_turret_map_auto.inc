@@ -51,9 +51,9 @@ static int TurretTurnEligible(C1TMapTurn*t,const c1ttState_t*s,const GscEntityRe
  if(dist)*dist=d;
  return 1;
 }
-static int TurretTurnActive(const C1TMapTurn*t,const c1ttState_t*s,GscEntityRef*e){
+static int TurretTurnActive(const C1TMapTurn*t,const c1ttState_t*s,GscEntityRef*e,int requireTracking){
  uint64_t id=s->targetIdentity;
- if(!(s->flags&0x40u))return 0;
+ if(requireTracking?!(s->flags&0x40u):!s->hasTarget)return 0;
  if(!s->hasTarget||!(uint32_t)id)return -1;
  e->epoch=t->epoch;e->slot=(uint32_t)id-1;e->generation=(uint32_t)(id>>32);
  if(!e->generation||e->slot>=ENTITYNUM_WORLD)return -1;
@@ -64,7 +64,7 @@ static int TurretTurnPick(C1TMapTurn*t,const c1ttState_t*s,GscEntityRef*out){
  c1per14ScanCell_t cells[C1PER14_SLOTS];
  cod1ActorLease_t keep,next;
  GscEntityRef active;
- int found=TurretTurnActive(t,s,&active),i,ok;
+ int found=TurretTurnActive(t,s,&active,1),i,ok;
  float d;
  if(found<0||t->scan< -1||t->scan>=C1PER14_SLOTS||(unsigned)t->gun.team>=5)return 0;
  if(found&&cod1SentientByEntity[active.slot]){

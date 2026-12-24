@@ -105,10 +105,10 @@ static int trap_Cod1SpatialPointTrace(cod1SpatialTraceQuery_t*q,trace_t*out){
 }
 static unsigned cod1SentientByEntity[ENTITYNUM_WORLD];
 static int notes,sound;
-static GscEntityRef pointOwner,otherOwner;
+static GscEntityRef pointOwner,otherOwner,gunnerOwner;
 static int G_Cod1EntitySameAllocation(const GscEntityRef*e){
  if(!e->slot&&e->generation==9&&e->epoch==41)return 1;
- return !memcmp(e,&pointOwner,sizeof(*e))||!memcmp(e,&otherOwner,sizeof(*e))||!memcmp(e,&owner,sizeof(*e));
+ return !memcmp(e,&gunnerOwner,sizeof(*e))||!memcmp(e,&pointOwner,sizeof(*e))||!memcmp(e,&otherOwner,sizeof(*e))||!memcmp(e,&owner,sizeof(*e));
 }
 #define C1T_CAPACITY 1
 #define VectorCopy(a,b) memcpy(b,a,12)
@@ -129,8 +129,34 @@ static void TurretShotDrop(const GscEntityRef*e){assert(0);}
 static void trap_LinkEntity(gentity_t*e){assert(e==g_entities&&sound==1);++links;}
 @SHOT_TURNS@
 typedef struct {GscEntityRef entity;int serial,actorIndex,kind,sentientIndex;}cod1ActorLease_t;
-static cod1ActorLease_t opponent,other;
-static struct {int ignoreMe30;} cod1Sentients[C1PER14_SLOTS];
+static cod1ActorLease_t opponent,other,gunner;
+enum { COD1_ACTOR_CAPACITY=1,COD1_SENTIENT_CAPACITY=36,GSC_TURRET_RESULT_OWNER_RELEASED=7 };
+typedef struct {
+ int ignoreMe30,enemyKnown,activation,actorIndex,serial;
+ GscEntityRef enemy,owner;
+} cod1SentientRecord_t;
+static cod1SentientRecord_t cod1Sentients[C1PER14_SLOTS];
+typedef struct {
+ int sentientIndex,serial;
+ GscEntityRef owner;
+ c1per14Memory_t observations;
+ Cod1ObservationTarget observationTargets[C1PER14_SLOTS];
+ struct {GscEntityRef occupiedGun;}turretMount;
+ struct {int base_entered_ms;}scriptedController;
+ struct {struct {float maxsightdistsqrd,fovcosine;}allocation;}defaults;
+ uint32_t nativeVisibilityQueriesF0;
+}cod1ActorRecord_t;
+static cod1ActorRecord_t cod1Actors[1];
+typedef struct {int releasedSerial,observerSerial;uint64_t epoch;uint32_t tail[15];}Cod1ObservationHistory;
+static Cod1ObservationHistory cod1History[1][36];
+typedef struct {int initialized,lastTime,serial;GscEntityRef gun;struct {float positionOffset[3];}smooth;}C1TMFRecord;
+static C1TMFRecord cod1TurretFits[1];
+static int cod1TurretFitBusyEpoch,stops,released,headChecks;
+typedef struct {float forward[3],origin[3];int direction;}C1ActorEyeCache;
+static C1ActorEyeCache cod1ActorEyes[1];
+typedef struct {float squared;}cod1DirectFogVisibility_t;
+typedef struct {int kind;GscEntityRef entity;}GscTurretReply;
+static float fogSquared;
 static c1per14ScanCell_t pool[C1PER14_SLOTS];
 static int sightings,coverage,obstruction,reads;
 static int ActorPerceptionPoolRead(c1per14ScanCell_t*out){
@@ -146,15 +172,39 @@ static int G_Cod1VehicleDriverCovered(const GscEntityRef*e){
  assert(ActorRefEqual(e,&opponent.entity)&&opponent.kind==2);
  return coverage;
 }
-static int ActorLeaseValid(const cod1ActorLease_t*l){return G_Cod1EntitySameAllocation(&l->entity)&&(!memcmp(l,&opponent,sizeof(*l))||!memcmp(l,&other,sizeof(*l)));}
+static int ActorLeaseValid(const cod1ActorLease_t*l){return G_Cod1EntitySameAllocation(&l->entity)&&(!memcmp(l,&gunner,sizeof(*l))||!memcmp(l,&opponent,sizeof(*l))||!memcmp(l,&other,sizeof(*l)));}
 static int SentientLeaseForEntity(const GscEntityRef*e,cod1ActorLease_t*l){
  if(ActorRefEqual(e,&other.entity)){*l=other;return 1;}
  if(!ActorRefEqual(e,&opponent.entity))return 0;
  *l=opponent;return 1;
 }
+static int ActorMapMountedPhysical(const cod1ActorLease_t*l){
+ return ActorLeaseValid(l)&&l->serial==gunner.serial&&cod1Actors->serial==l->serial&&
+  ActorRefEqual(&TEST_GUN.actor,&l->entity)&&ActorRefEqual(&TEST_GUN.owner,&cod1Actors->turretMount.occupiedGun);
+}
+static int TurretMountOccupantLease(const GscEntityRef*e,cod1ActorLease_t*l){
+ if(!ActorRefEqual(e,&gunner.entity))return 0;
+ *l=gunner;return ActorMapMountedPhysical(l);
+}
+static int ActorPerceptionTailTeam(const cod1ActorLease_t*l,unsigned*team){
+ assert(ActorMapMountedPhysical(l));*team=1;return 1;
+}
+@GUNNER_CALLS@
+static int G_Cod1DirectFogVisibility(cod1DirectFogVisibility_t*fog){
+ ++headChecks;fog->squared=fogSquared;return mode!=50;
+}
+static int TurretActorStop(const cod1ActorLease_t*l,int n,GscTurretReply*reply){
+ assert(n==level.time&&ActorMapMountedPhysical(l)&&!stops);
+ ++stops;reply->kind=GSC_TURRET_RESULT_OWNER_RELEASED;reply->entity=TEST_GUN.owner;
+ TEST_GUN.actor=cod1Actors->turretMount.occupiedGun=(GscEntityRef){0};TEST_GUN.tracking.flags&=~0x200;
+ return mode!=66;
+}
 static int TurretTargetEye(const cod1ActorLease_t*l,int n,int(*fn)(void*),void*c,float*eye){
  assert(n==level.time&&ActorLeaseValid(l)&&fn(c));
  memcpy(eye,g_entities[l->entity.slot].r.currentOrigin,12);eye[2]+=45;
+ if(l->entity.slot==4){
+  memcpy(cod1ActorEyes->origin,eye,12);cod1ActorEyes->direction=1;cod1ActorEyes->forward[0]=1;
+ }
  if(mode==23)opponent.serial++;
  if(mode==24)g_entities[l->entity.slot].r.currentOrigin[1]++;
  return mode!=25;
@@ -164,14 +214,43 @@ static int TurretTargetEyeCurrent(const cod1ActorLease_t*l,int n,const float*eye
  return mode!=26&&eye[2]==g_entities[l->entity.slot].r.currentOrigin[2]+45;
 }
 static int G_Cod1GscPlacedGunEvent(const cod1ActorBankOwner_t*b,const GscEntityRef*gun,int now,int release){
- assert(b==&cod1GenericMapOwner&&b->program==271&&level.time==now&&!release);
+ assert(b==&cod1GenericMapOwner&&b->program==271&&level.time==now&&release==stops);
  assert(!memcmp(gun,&owner,sizeof(*gun))&&cod1TurretFrameBusyEpoch==41);
- ++notes;
+ if(release){++released;assert(!TEST_GUN.actor.epoch);}else ++notes;
  if(mode==21)++owner.generation;
  return mode!=22;
 }
 static int trap_Cod1SpatialPointSight(cod1SpatialTraceQuery_t*q,int seed,int*out){
  int slot=q->passEntity[1];
+ if(q->passEntity[0]==4){
+  assert(TEST_GUN.actor.slot==4&&!seed&&q->version==COD1_SPATIAL_VERSION&&q->bytes==sizeof(*q));
+  if(slot==ENTITYNUM_NONE){
+   assert(q->contentsMask==0x280d003&&!memcmp(q->end,g_entities[1].r.currentOrigin,12));
+   assert(cod1Actors->nativeVisibilityQueriesF0&&
+       (!memcmp(q->start,TEST_GUN.flash.position,12)||!memcmp(q->start,cod1ActorEyes->origin,12)));
+  }else{
+   assert(q->contentsMask==0x801003&&(slot==1||slot==3));
+   assert(!memcmp(q->start,cod1ActorEyes->origin,12)&&!memcmp(q->end,g_entities[slot].r.currentOrigin,8));
+   assert(q->end[2]==g_entities[slot].r.currentOrigin[2]+45);
+  }
+  ++sightings;*out=obstruction;
+  if(mode==51)++cod1TurretFits->lastTime;
+  if(mode==52)++cod1Actors->observations.row[6].word[1];
+  if(mode==53)++cod1Actors->observationTargets[6].serial;
+  if(mode==54)++cod1Sentients[6].ignoreMe30;
+  if(mode==55)++gunnerOwner.generation;
+  if(mode==56)++cod1Sentients[7].enemy.generation;
+  if(mode==57)++opponent.serial;
+  if(mode==58)++q->start[2];
+  if(mode==59)++g_entities[4].r.currentOrigin[0];
+  if(mode==60)++g_entities[1].r.currentOrigin[0];
+  if(mode==61)++cod1Actors->nativeVisibilityQueriesF0;
+  if(mode==62)++TEST_GUN.controls[0];
+  if(mode==63)*out=-2;
+  if(mode==64)++fogSquared;
+  if(mode==65)++cod1ActorEyes->forward[0];
+  return mode==49?0:COD1_SPATIAL_OK;
+ }
  assert((slot==1||slot==3)&&q->passEntity[0]==2&&!seed);
  assert(q->version==COD1_SPATIAL_VERSION&&q->bytes==sizeof(*q)&&q->contentsMask==0x801003);
  assert(!memcmp(q->start,TEST_GUN.flash.position,12)&&!memcmp(q->end,g_entities[slot].r.currentOrigin,8));
@@ -447,6 +526,156 @@ static void driveTests(void){
  delta[0]=FLT_MAX;assert(C1TT_Facing(a,delta)==-1&&C1TT_MemoryNear(delta,last)==-1);
  printf("PASS %u gunner turn completions, correction-only step, signed boundary, wrapped yaw and memory\n",count);
 }
+static c1per14Row_t*mount(int flags,int opponentKnown){
+ autoSetup(1,1);
+ C1TRecord*r=&TEST_GUN;
+ memset(cod1Actors,0,sizeof(cod1Actors));memset(cod1History,0,sizeof(cod1History));
+ memset(cod1TurretFits,0,sizeof(cod1TurretFits));memset(cod1ActorEyes,0,sizeof(cod1ActorEyes));
+ r->actor=gunnerOwner=(GscEntityRef){41,4,8};r->tracking.flags=flags;
+ gunner=(cod1ActorLease_t){gunnerOwner,66,0,1,7};
+ memcpy(g_entities[4].r.currentOrigin,ent.r.currentOrigin,12);
+ cod1Actors->owner=cod1Sentients[7].owner=gunnerOwner;
+ cod1Actors->serial=cod1Sentients[7].serial=gunner.serial;
+ cod1Actors->sentientIndex=7;cod1Actors->turretMount.occupiedGun=r->owner;
+ cod1Sentients[7].enemyKnown=1;
+ if(opponentKnown)cod1Sentients[7].enemy=pointOwner;
+ cod1Actors->scriptedController.base_entered_ms=150;
+ cod1TurretFits->initialized=1;cod1TurretFits->serial=gunner.serial;
+ cod1TurretFits->gun=r->owner;cod1TurretFits->lastTime=level.time;
+ cod1ActorLease_t members[2]={opponent,other};
+ for(int k=0;k<2;k++){
+  cod1ActorLease_t*l=members+k;
+  cod1Actors->observationTargets[l->sentientIndex]=(Cod1ObservationTarget){l->serial,l->entity};
+  uint32_t*row=cod1Actors->observations.row[l->sentientIndex].word;
+  row[0]=1;row[6]=1000;row[7]=1800;memcpy(row+8,g_entities[l->entity.slot].r.currentOrigin,12);
+ }
+ released=stops=headChecks=0;fogSquared=1000000;return cod1Actors->observations.row+6;
+}
+static void attacker(cod1ActorLease_t*l){
+ TEST_GUN.attacker58=(Cod1ObservationTarget){l->serial,l->entity};
+}
+static void mountedTests(void){
+ C1TRecord*r=&TEST_GUN;
+ c1per14Row_t*v;
+ for(int f=0;f<=3;++f)for(int axis=-1;axis<3;++axis)for(int fire=0;fire<2;fire++){
+  v=mount(f|(axis<0?0:32)|(fire?4:0),1);
+  if(axis>=0)cod1TurretFits->smooth.positionOffset[axis]=(float)(axis-1.5);
+  r->target=pointOwner;
+  assert(G_Cod1TurretPlacedTurn(&ent)&&!stops);
+  if(f!=2)assert(r->tracking.pitch==-10&&!r->tracking.hasTarget&&!notes&&v->word[7]==1800);
+  else assert(r->tracking.hasTarget&&notes==1);
+ }
+ for(int f=0;f<=3;++f)for(int fire=0;fire<2;fire++)for(int x=255;x<=257;++x){
+  v=mount(f|32|(fire?4:0),1);
+  memcpy(g_entities[1].r.currentOrigin,ent.r.currentOrigin,12);
+  g_entities[1].r.currentOrigin[0]+=x;
+  r->target=otherOwner;
+  assert(G_Cod1TurretPlacedTurn(&ent)&&r->tracking.hasTarget&&!stops);
+  if(f<=1&&x>=256){
+   assert((uint32_t)r->tracking.targetIdentity==4&&notes==fire&&v->word[7]==3150);
+  }else assert((uint32_t)r->tracking.targetIdentity==2&&notes==1&&v->word[7]==(f==2?1800:0));
+ }
+ for(int flagged=0;flagged<2;flagged++){
+  v=mount(35|(flagged?16:0),1);attacker(&other);
+  assert(G_Cod1TurretPlacedTurn(&ent)&&notes==1&&!stops&&!(r->tracking.flags&16));
+  assert((uint32_t)r->tracking.targetIdentity==(flagged?4u:2u));
+  assert(v->word[7]==(flagged?1800:0)&&cod1Actors->observations.row[35].word[7]==(flagged?0:1800));
+ }
+ /* A confirmed enemy disappearing while firing retains the point's
+  * height. The fifth second expires the previous physical position. */
+ v=mount(35,1);
+ assert(G_Cod1TurretPlacedTurn(&ent)&&notes==1&&r->tracking.hasTarget);
+ float saved=r->tracking.trackedPoint[2],changed=g_entities[1].r.currentOrigin[1]+13;
+ v->word[0]=0;memcpy(v->word+9,&changed,4);
+ cod1Sentients[7].enemy=(GscEntityRef){0};level.time=5999;
+ assert(G_Cod1TurretPlacedTurn(&ent)&&r->tracking.hasTarget&&r->tracking.trackedPoint[1]==changed);
+ assert(r->tracking.trackedPoint[2]==saved&&!v->word[7]&&!cod1Actors->observations.row[35].word[7]);
+ level.time=6049;v->word[6]=1049;
+ assert(G_Cod1TurretPlacedTurn(&ent)&&!r->tracking.hasTarget&&!v->word[6]&&notes==2);
+ v=mount(35,0);r->target=pointOwner;v->word[0]=0;
+ assert(G_Cod1TurretPlacedTurn(&ent)&&!r->tracking.hasTarget&&!v->word[7]);
+ v->word[0]=1;level.time+=50;
+ assert(G_Cod1TurretPlacedTurn(&ent)&&r->tracking.hasTarget&&notes==1);
+ for(int k=0;k<4;k++){
+  v=mount(35,0);r->target=pointOwner;cod1SentientByEntity[1]=0;pool[6].activation=-1;
+  cod1Actors->defaults.allocation.fovcosine=.01f;
+  cod1Actors->defaults.allocation.maxsightdistsqrd=1000000;
+  if(k==1)obstruction=-1;
+  if(k==2)fogSquared=100;
+  if(k==3)g_entities[1].r.currentOrigin[0]-=900;
+  assert(G_Cod1TurretPlacedTurn(&ent)&&r->tracking.hasTarget==(k==0)&&notes==(k==0));
+  assert(headChecks==1+(k<=1)&&sightings==(k<=1)&&cod1Actors->nativeVisibilityQueriesF0==(k<=1));
+ }
+ puts("PASS 32 unsettled modes, 24 manual overrides, injury, sight memory, fallback, fog and FOV");
+}
+static c1per14Row_t*lost(int direction,int flag){
+ c1per14Row_t*v=mount(35|(flag?16:0),1);
+ memcpy(g_entities[1].r.currentOrigin,ent.r.currentOrigin,12);
+ g_entities[1].r.currentOrigin[0]+=direction;
+ v->word[0]=0;memcpy(v->word+8,g_entities[1].r.currentOrigin,12);
+ return v;
+}
+static void leaveTests(void){
+ C1TRecord*r=&TEST_GUN;
+ c1per14Row_t*v;
+ for(int k=0;k<4;k++){
+  v=lost(-200,0);
+  if(k==0)++cod1Actors->scriptedController.base_entered_ms;
+  if(k==1)obstruction=1;
+  if(k==2)g_entities[1].r.currentOrigin[1]+=64;
+  if(k==3)g_entities[1].r.currentOrigin[1]+=63;
+  assert(G_Cod1TurretPlacedTurn(&ent)&&!stops&&!released&&sightings==(k==1||k==3));
+  assert(!!r->attacker58.serial==(k==3)&&v->word[7]==(k==3?0:3150));
+  if(k==3){
+   level.time+=50;v->word[6]=1150;
+   assert(G_Cod1TurretPlacedTurn(&ent)&&stops==1&&released==1&&!notes&&!r->actor.epoch);
+   assert(v->word[7]==0&&sightings==2);
+   assert(G_Cod1TurretPlacedTurn(&ent)&&released==1);
+  }
+ }
+ for(int z=0;z<2;z++){
+  v=lost(255+z,0);attacker(&opponent);r->controls[1]=r->tracking.yaw=12;
+  assert(G_Cod1TurretPlacedTurn(&ent)&&!stops&&r->tracking.yaw==6&&sightings==1);
+  assert(v->word[7]==(z?3150:0));
+  level.time+=50;
+  assert(G_Cod1TurretPlacedTurn(&ent)&&stops==1&&released==1&&r->tracking.yaw==0&&!v->word[7]);
+ }
+ v=lost(200,1);attacker(&opponent);r->controls[1]=r->tracking.yaw=34;
+ assert(G_Cod1TurretPlacedTurn(&ent)&&stops==1&&released==1&&r->tracking.yaw==34);
+ v=lost(200,1);attacker(&opponent);r->attacker58.serial--;
+ assert(G_Cod1TurretPlacedTurn(&ent)&&!stops&&!r->attacker58.serial&&!sightings);
+ v=lost(200,1);attacker(&opponent);obstruction=1;
+ assert(G_Cod1TurretPlacedTurn(&ent)&&!stops&&!r->attacker58.serial&&sightings==1);
+ v=mount(33,1);v->word[0]=0;
+ Cod1ObservationHistory*h=cod1History[0]+6;
+ h->epoch=41;h->observerSerial=66;h->releasedSerial=50;memcpy(h->tail,v->word+1,60);
+ cod1Actors->observationTargets[6]=(Cod1ObservationTarget){0};
+ assert(G_Cod1TurretPlacedTurn(&ent)&&v->word[7]==3150&&h->tail[6]==3150);
+ assert(!cod1Actors->observationTargets[6].serial&&ActorObservationReused(cod1Actors,&opponent));
+ cod1Sentients[7].enemy=(GscEntityRef){0};level.time+=50;
+ assert(G_Cod1TurretPlacedTurn(&ent)&&!v->word[7]&&!h->tail[6]&&ActorObservationReused(cod1Actors,&opponent));
+ v=mount(33,1);memset(v,0,sizeof(*v));cod1Actors->observationTargets[6]=(Cod1ObservationTarget){0};
+ assert(G_Cod1TurretPlacedTurn(&ent)&&v->word[7]==3150&&!v->word[0]&&ActorVisibilityBinding(cod1Actors,&opponent));
+ for(int k=49;k<=65;k++){
+  if(k==50||k>=64){
+   v=mount(35,0);r->target=pointOwner;cod1SentientByEntity[1]=0;pool[6].activation=-1;
+   cod1Actors->defaults.allocation.maxsightdistsqrd=1000000;
+  }else v=lost(-200,0);
+  mode=k;
+  assert(!G_Cod1TurretPlacedTurn(&ent)&&!cod1TurretFrameBusyEpoch&&!stops&&!notes&&!r->attacker58.serial);
+  assert(v->word[7]==1800&&v->word[6]==1000);
+ }
+ for(int k=0;k<5;k++){
+  v=mount(35,1);
+  if(k==0)++cod1TurretFits->gun.generation;
+  if(k==1)++cod1TurretFits->serial;
+  if(k==2)++cod1TurretFits->lastTime;
+  if(k==3)++cod1Actors->observationTargets[6].serial;
+  if(k==4)cod1Sentients[7].enemyKnown=0;
+  assert(!G_Cod1TurretPlacedTurn(&ent)&&!cod1TurretFrameBusyEpoch&&!stops&&!notes&&v->word[7]==1800);
+ }
+ puts("PASS 999/1000 ms, 63/64 units, centering, release, inherited deadlines and 22 changed inputs");
+}
 int main(void){
  unsigned char model[4096],parts[8192];
  uint32_t lengths[2];
@@ -455,7 +684,7 @@ int main(void){
  assert(fread(model,1,lengths[0],stdin)==lengths[0]&&fread(parts,1,lengths[1],stdin)==lengths[1]);
  assert(C1MR_DecodeResource("mg42_bipod",model,lengths[0],"MG42_bipod1",parts,lengths[1],&loaded));
  int count=0;
- pointTests();sentientTests();automaticTests();driveTests();
+ pointTests();sentientTests();automaticTests();driveTests();mountedTests();leaveTests();
  for(int k=-1;k<=30;k++)for(int t=0;t<3;t++)for(int late=0;late<=1;late++){
   init(k,0,t*12.f-20.f,t*123.f);
   ent.classname=t?"misc_mg42":"misc_turret";
@@ -504,6 +733,20 @@ def main():
         types = shots[shots.index("typedef struct {int used,damage"):shots.index("static c1tsRandom_t")]
         code = CHECK.replace("@RECORD@", record).replace("@SHOT_TYPES@", types)
         code = code.replace("@SHOT_TURNS@", shots[shots.index("static int TurretShotTurns("):])
+        calls = []
+        for source, names in [
+            ("observation", ("ActorHistoryRead", "ActorObservationReused", "ActorVisibilityBinding")),
+            ("map_turret", ("ActorMapTurretOrders", "ActorMapTurretResetOrders")),
+            ("spawn_sight", ("ActorSightRequired",)),
+        ]:
+            relative = "gsc_host/g_cod1_actor_" + source + ".inc"
+            unit = next((base / relative) for base in (OVERLAY, GAME) if (base / relative).is_file())
+            text = unit.read_text(encoding="utf-8")
+            for name in names:
+                pos = text.index(" " + name + "(")
+                begin, end = text.rindex("static ", 0, pos), text.index("\n}", pos)
+                calls.append(text[begin:end + 2])
+        code = code.replace("@GUNNER_CALLS@", "\n".join(calls))
         (path / "turn.c").write_text(code, encoding="utf-8")
         flags = ["/Od", "/fsanitize=address", "/Zi"] if args.asan else ["/O2"]
         subprocess.run(["cl", "/nologo", "/W3", "/MT", "/std:c11", "/fp:precise", *flags,
