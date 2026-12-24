@@ -19,7 +19,7 @@ typedef struct {
  /* Private +58 records the Sentient which caused bit 0x10. The
   * historical pair alone never establishes a current target. */
  Cod1ObservationTarget attacker58;
- int due,handler;
+ int due,handler,scan78;
  float restPitch;
  c1tpStaticPose_t pose;c1tpWorldFlash_t flash;unsigned nativeContents;int team;
 } C1TRecord;
@@ -232,7 +232,7 @@ int G_Cod1TurretSpawn(gentity_t *ent) {
  record.config.pitchRate=record.placed.weapon.turnSpeed[1];record.config.yawRate=record.placed.weapon.turnSpeed[0];
  if(!C1TT_Config(&record.config))return 0;
  if(level.time<0||level.time>INT_MAX-100)return 0;
- record.handler=13;record.due=level.time+100;record.restPitch=-90;
+ record.scan78=-1;record.handler=13;record.due=level.time+100;record.restPitch=-90;
  record.tracking.lastTickMs=level.time-50;
  original=*ent;
  ent->s.eType=ET_GENERAL;ent->s.modelindex=model;ent->s.groundEntityNum=ENTITYNUM_NONE;

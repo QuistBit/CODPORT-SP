@@ -4,6 +4,30 @@
 #include "../bg_cod1_entity_link_math.h"
 #include "../../qcommon/cod1_player_view_angles14.h"
 
+/* GAME 3EF40. Reconstruct the driver bits from the actual reciprocal
+ * seat, without interpreting donor eFlags or an arbitrary parent link.
+ * Artillery and a blocked command slot remain eligible targets. */
+int G_Cod1VehicleDriverCovered(const GscEntityRef*player){
+    int occupied=0,covered=0,owner;
+    if(!player||player->slot>=MAX_CLIENTS||!G_Cod1EntitySameAllocation(player)||
+       !g_entities[player->slot].client||gscVehicleBusy||gscVehicleCancelled)return -1;
+    owner=g_entities[player->slot].r.ownerNum;
+    for(int i=0;i<32;++i){
+        GscVehicleRow*r=gscVehicles+i;
+        unsigned index;
+        if(!r->present||((!r->driver.epoch||r->driver.slot!=player->slot)&&
+           (int)r->owner.slot!=owner))continue;
+        index=(unsigned)r->record.definition;
+        if(occupied||!GscVehicleRef(&r->driver,player)||player->epoch!=gscVehicleBankEpoch||
+           !GscVehicleCommitted(r,&r->owner,r->serial)||r->deleteAttempted||
+           index>=gscVehicleBank.count||index>=C1V14_DEFINITIONS||
+           !GscVehiclePrepared(r)||!GscVehicleSeatProof(r,NULL,NULL))return -1;
+        occupied=1;
+        covered=!r->driverBlocked&&gscVehicleBank.definitions[index].type!=4;
+    }
+    return covered;
+}
+
 typedef struct {
     const GscEntityUseRequest *input;
     GscEntityUseRequest q;

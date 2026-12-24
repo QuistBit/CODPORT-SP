@@ -112,21 +112,30 @@ static void positions(void){
  playerState_t *ps=&g_clients[0].ps;
  GscVehicleDriverSample receipt;
  setup(17);
+ assert(!G_Cod1VehicleDriverCovered(&man));
  r->target=man;r->record.targetEntity=0;r->record.targetActive=1;r->record.values190[4]=18;
  assert(toggle(car,dummy)&&!readsAt&&!r->driver.epoch&&r->target.epoch);
  assert(toggle(car,man)&&readsAt==3&&activities==1&&!r->spawnFlags);
  assert(!r->target.epoch&&!r->record.targetActive&&r->record.targetEntity==2047&&!r->record.values190[4]);
  assert(r->mode==2&&!r->driverFollow&&!r->driverBlocked&&GscVehicleDriverSampleRead(r,&receipt));
  assert(receipt.life.completion==42&&r->driverBinding&&ps->viewlocked_entNum==CAR);
+ assert(G_Cod1VehicleDriverCovered(&man)==1);
+ r->driverBlocked=1;assert(!G_Cod1VehicleDriverCovered(&man));r->driverBlocked=0;
+ ++r->driverLife;assert(G_Cod1VehicleDriverCovered(&man)==-1);--r->driverLife;
+ ++r->driverBinding;assert(G_Cod1VehicleDriverCovered(&man)==-1);--r->driverBinding;
+ ++r->driver.generation;assert(G_Cod1VehicleDriverCovered(&man)==-1);--r->driver.generation;
+ ++g_entities[0].r.ownerNum;assert(G_Cod1VehicleDriverCovered(&man)==-1);--g_entities[0].r.ownerNum;
  assert(ps->delta_angles[1]==24576-17&&fabs(ps->viewangles[1]-135)<.001&&!ps->viewangles[2]);
  assert(ps->origin[0]==100&&ps->origin[1]==4&&ps->origin[2]==65&&ps->velocity[0]==72&&(ps->eFlags&EF_TELEPORT_BIT));
  assert(G_Cod1PlayerLinkEndFrame(g_entities)&&ps->origin[2]==64&&updates==1);
  assert(toggle(dummy,man)&&!r->driver.epoch&&r->mode==2&&!gscVehicles[1].mode&&activities==2);
+ assert(!G_Cod1VehicleDriverCovered(&man));
  assert(GscVehiclePrepared(r)&&!r->driverLife&&!r->driverBinding&&!G_Cod1EntityLinkPlayerBound(&man));
  assert(ps->viewlocked_entNum==ENTITYNUM_NONE&&ps->origin[1]==-20&&ps->origin[2]==85&&!(ps->eFlags&EF_TELEPORT_BIT));
  assert(G_Cod1PlayerLinkEndFrame(g_entities)&&!ps->cod1LinkMode);
  gscVehicleBank.definitions[0].type=4;r->record.tags[C1VT14_DETACH]=-1;
  assert(toggle(car,man)&&ps->viewlocked_entNum==ENTITYNUM_NONE);
+ assert(!G_Cod1VehicleDriverCovered(&man));
  assert(toggle(car,man)&&ps->origin[0]==100&&!ps->origin[1]&&ps->origin[2]==205);
 }
 static void retired(void){

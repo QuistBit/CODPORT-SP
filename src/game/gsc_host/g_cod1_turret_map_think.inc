@@ -8,7 +8,7 @@ typedef struct {
  C1TARecord animation;
  gentity_t body;
  uint64_t program,bank,epoch;
- int now,frame,previous;
+ int now,frame,previous,scan;
 } C1TMapTurn;
 static int TurretTurnScope(const C1TMapTurn*t){
  return t->epoch&&cod1TurretFrameBusyEpoch==t->epoch&&t->epoch==cod1EntityEpoch&&
@@ -80,12 +80,16 @@ static int TurretTurnSteer(const C1TRecord*r,c1ttState_t*s,float pitch,float yaw
  s->pitch=p[0];s->yaw=p[1];s->pitchCorrection=p[2];
  return 1;
 }
-static int TurretTurnRange(const float*a,const float*b,float limit){
+static double TurretTurnDistance(const float*a,const float*b){
  float v[3];
- if(!C1TI14_Vector(a,0x49742400)||!C1TI14_Vector(b,0x49742400)||
-    !(limit>=0&&limit<=FLT_MAX))return -1;
+ if(!C1TI14_Vector(a,0x49742400)||!C1TI14_Vector(b,0x49742400))return -1;
  for(int k=0;k<3;++k)v[k]=a[k]-b[k];
- return ((double)v[2]*v[2]+(double)v[1]*v[1])+(double)v[0]*v[0]<limit;
+ return ((double)v[2]*v[2]+(double)v[1]*v[1])+(double)v[0]*v[0];
+}
+static int TurretTurnRange(const float*a,const float*b,float limit){
+ double d=TurretTurnDistance(a,b);
+ if(d<0||!(limit>=0&&limit<=FLT_MAX))return -1;
+ return d<limit;
 }
 /* 224DC checks range before looking for a Sentient. 21940 changes
  * the active identity before the angle test, even when aim fails. */
@@ -165,11 +169,14 @@ static int TurretTurnManual(C1TMapTurn*t,c1ttState_t*s){
  TurretTurnClear(s);
  return 1;
 }
+#include "g_cod1_turret_map_auto.inc"
 static int TurretTurnDecide(C1TMapTurn*t,c1ttState_t*s){
  const C1TRecord*r=&t->gun;
  if(!C1TT_State(s)||!C1TT_Config(&r->config)||s->lastTickMs>t->now-50||
     s->pitch!=r->controls[0]||s->yaw!=r->controls[1]||s->pitchCorrection!=r->controls[2])return 0;
- if((s->flags&3u)==2u||r->actor.epoch)return 0;
+ t->scan=r->scan78;
+ if((s->flags&3u)==2u)return TurretTurnAutomatic(t,s);
+ if(r->actor.epoch)return 0;
  if(s->flags&1u)return TurretTurnSteer(r,s,r->restPitch,0,0);
  return TurretTurnManual(t,s);
 }
@@ -182,7 +189,7 @@ static int TurretTurnRegular(C1TMapTurn*t){
  t->body.s.loopSound=g_entities[t->gun.owner.slot].s.loopSound;
  if(!TurretTurnCurrent(t)||!TurretTurnDecide(t,&step)||!TurretTurnCurrent(t))return 0;
  change=(step.trackingState==0)!=(r->tracking.trackingState==0);
- step.lastTickMs=t->now;r->tracking=step;
+ step.lastTickMs=t->now;r->tracking=step;r->scan78=t->scan;
  r->controls[0]=step.pitch;r->controls[1]=step.yaw;r->controls[2]=step.pitchCorrection;
  if(memcmp(r->controls,t->gun.controls,sizeof(r->controls))&&!TurretPrepare(r,t->now))return 0;
  TurretTurnRead(t);
