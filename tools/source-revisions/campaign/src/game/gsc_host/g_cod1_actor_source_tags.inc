@@ -9,17 +9,18 @@ static int ActorSourceTagChannels(C1FActorTagCall*c,C1FActorTagResource*r,const 
  if(!c||!r||!out||!bones||!c->sourcePose||!ActorFaceTagFence(c)||
     !ActorSourcePoseCollect(&c->genericBefore,&packet,&decoded))return 0;
  memset(&bank,0,sizeof(bank));bank.bones=r->full->assembly->topology.boneCount;bank.count=decoded.leaves;
- if(r->sourceRevision!=c->sourceRevision){memset(r->sourceMapped,0,sizeof(r->sourceMapped));r->sourceRevision=c->sourceRevision;}
+ if(r->sourceRevision!=c->sourceRevision){C1ASC14_Reset(&r->sourceCache);r->sourceRevision=c->sourceRevision;}
  for(i=0;i<decoded.leaves;i++){
   unsigned id=decoded.resource[i],source=c1asp14Source[id];const c1ab14Clip_t*clip=c->sourcePose==2?ActorSightClip(c,source):ActorLocomotionBody(source);
   if(!clip||strcmp(cod1GenericNames[source].name,c1asp14Name[id]))return 0;
-  if(!r->sourceMapped[id]){
-   unsigned char map[128]={0};int binding=C1ASC14_Map(r->full,clip,map);
+  int binding=C1ASC14_Find(&r->sourceCache,id,bank.map[i]);
+  if(!binding){
+   binding=C1ASC14_Map(r->full,clip,bank.map[i]);
    if(!binding||!ActorFaceTagFence(c))return 0;
-   memcpy(r->sourceMap[id],map,128);r->sourceMapped[id]=(unsigned char)binding;
+   C1ASC14_Remember(&r->sourceCache,id,binding,bank.map[i]);
   }
-  partial|=r->sourceMapped[id]==C1ASC14_PARTIAL;
-  bank.clip[i]=clip;memcpy(bank.map[i],r->sourceMap[id],128);
+  partial|=binding==C1ASC14_PARTIAL;
+  bank.clip[i]=clip;
  }
  if(!ActorFaceTagFence(c))return 0;
  if(plan){

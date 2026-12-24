@@ -2,12 +2,44 @@
 #define COD1_ACTOR_SOURCE_CHANNELS14_H
 #include "cod1_actor_dobj_pose14.h"
 #include "cod1_actor_sparse_tree14.h"
+#include "cod1_actor_source_pose_profile14.h"
 
 /* ENGINE 478FC0. Unlike tag lookup, map the last matching clip channel
  * to the first physical occurrence across the ordered part list. A clip
  * may animate bones absent from this particular DObj. The sentinel means
  * no contribution to any lane, never a request to sample bone 127. */
 enum { C1ASC14_FULL=1,C1ASC14_PARTIAL=2 };
+/* A model normally uses a small working set, even when the map links
+ * thousands of clips. Remember one byte per id plus up to 256 full maps.
+ * Reusing a slot needs no walk over the catalog. A decoy index left by
+ * eviction cannot match the new occupant's nonzero tag. A caller copies the
+ * selected map into its private bank before looking up another channel. */
+#define C1ASC14_SLOTS 256u
+typedef struct {
+ unsigned short tag[C1ASC14_SLOTS];
+ unsigned char index[C1ASP14_RESOURCES],next;
+ unsigned char binding[C1ASC14_SLOTS],map[C1ASC14_SLOTS][128];
+} c1asc14Cache_t;
+static void C1ASC14_Reset(c1asc14Cache_t*c){
+ memset(c->index,0,sizeof(c->index));memset(c->tag,0,sizeof(c->tag));c->next=0;
+}
+static int C1ASC14_Find(const c1asc14Cache_t*c,unsigned id,unsigned char out[128]){
+ unsigned slot;
+ if(id>=C1ASP14_RESOURCES)return 0;
+ slot=c->index[id];
+ if(c->tag[slot]!=id+1)return 0;
+ memcpy(out,c->map[slot],128);
+ return c->binding[slot];
+}
+static void C1ASC14_Remember(c1asc14Cache_t*c,unsigned id,int mode,const unsigned char map[128]){
+ unsigned slot;
+ if(id>=C1ASP14_RESOURCES||(mode!=C1ASC14_FULL&&mode!=C1ASC14_PARTIAL))return;
+ slot=c->index[id];
+ if(c->tag[slot]!=id+1){
+  slot=c->next;c->next=(unsigned char)(slot+1);c->index[id]=(unsigned char)slot;
+ }
+ memcpy(c->map[slot],map,128);c->binding[slot]=(unsigned char)mode;c->tag[slot]=(unsigned short)(id+1);
+}
 static int C1ASC14_Map(const c1ad14Resource_t*r,const c1ab14Clip_t*c,unsigned char map[128]){
  const c1dtTopology_t*top;
  unsigned char staged[128],used[128]={0};

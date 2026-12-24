@@ -77,7 +77,42 @@ static void animated(const c1ab14Clip_t *input){
   for(i=0;i<19;i++)assert(a[i].weight==1);
  }
 }
+static void cache(void){
+ static c1asc14Cache_t first,second;
+ unsigned n,k;
+ unsigned char a[128],b[128],saved[128];
+ assert(sizeof(first)<40000&&C1ASP14_RESOURCES>C1ASC14_SLOTS);
+ memset(&first,0xff,sizeof(first));
+ C1ASC14_Reset(&first);
+ for(n=0;n<C1ASP14_RESOURCES;n++){
+  unsigned mode=1+(n&1);
+  for(k=0;k<128;k++)a[k]=(unsigned char)(n*3+k*5);
+  memset(b,0x71,sizeof(b));memcpy(saved,b,sizeof(b));
+  assert(!C1ASC14_Find(&first,n,b)&&!memcmp(saved,b,128));
+  C1ASC14_Remember(&first,n,mode,a);
+  assert(C1ASC14_Find(&first,n,b)==mode&&!memcmp(a,b,128));
+  if(n>=C1ASC14_SLOTS){
+   assert(!C1ASC14_Find(&first,n-C1ASC14_SLOTS,b)&&!memcmp(a,b,128));
+   assert(C1ASC14_Find(&first,n-C1ASC14_SLOTS+1,b)==1+((n+1)&1));
+  }
+  assert(!C1ASC14_Find(&second,n,b));
+ }
+ n=C1ASP14_RESOURCES-1;
+ k=first.next;
+ C1ASC14_Remember(&first,n,C1ASC14_PARTIAL,saved);
+ assert(first.next==k&&C1ASC14_Find(&first,n,b)==C1ASC14_PARTIAL&&!memcmp(saved,b,128));
+ C1ASC14_Remember(&second,n,C1ASC14_FULL,a);
+ C1ASC14_Remember(&second,n,0,saved);
+ C1ASC14_Remember(&second,n+1,C1ASC14_FULL,saved);
+ C1ASC14_Reset(&first);
+ for(k=0;k<=C1ASP14_RESOURCES;k++)assert(!C1ASC14_Find(&first,k,b));
+ assert(!C1ASC14_Find(&second,n+1,b));
+ assert(C1ASC14_Find(&second,n,b)==C1ASC14_FULL&&!memcmp(a,b,128));
+ printf("Binding cache %u vs %u bytes per model, %u resources\n",
+  (unsigned)sizeof(first),129*C1ASP14_RESOURCES,C1ASP14_RESOURCES);
+}
 int main(int argc,char **argv){
+ cache();
  unsigned i,j,k;
  unsigned char map[128],saved[128];
  static float translations[20][2][3];

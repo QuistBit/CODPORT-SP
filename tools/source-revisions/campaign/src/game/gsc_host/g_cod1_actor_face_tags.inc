@@ -1,5 +1,5 @@
 #include "g_cod1_actor_tag_matrix584.h"
-#include "../../qcommon/cod1_actor_source_pose_profile14.h"
+#include "../../qcommon/cod1_actor_source_channels14.h"
 /* Include after face resource/current-tree owner. Resource bank is borrowed
  * synchronously from ActorFaceSamplerBank and must NEVER be freed here. */
 #include "g_cod1_actor_dobj_bones.h"
@@ -20,7 +20,7 @@ typedef struct C1FActorTagResource {
  cod1ActorModelComposition_t composition;
  c1ad14Resource_t *full;
  C1FaceTagBinding binding[2];
- uint64_t sourceRevision;unsigned char sourceMapped[C1ASP14_RESOURCES],sourceMap[C1ASP14_RESOURCES][128];
+ uint64_t sourceRevision;c1asc14Cache_t sourceCache;
 } C1FActorTagResource;
 typedef struct {
  const GscEntityRef *borrowed;

@@ -16,16 +16,16 @@ static int CGFA4_SourceDecoded(const cgfa4Lease_t *l,cgfa4Resource_t *r,
    if(!ok){C1AB14_Free(staged);return 0;}
    cgSourcePoseClips[id]=clip=staged;
   }
-  if(!r->sourceMapped[id]){
-   unsigned char mapped[128]={0};
-   uint64_t start=CGAP32_Start();int binding=C1ASC14_Map(r->resource,clip,mapped);
+  int binding=C1ASC14_Find(&r->sourceCache,id,bank.map[i]);
+  if(!binding){
+   uint64_t start=CGAP32_Start();binding=C1ASC14_Map(r->resource,clip,bank.map[i]);
    int ok=binding&&CGFA4_Current(l);
    if(start)CGAP32_End(C1AP32_MAP,start,ok,(unsigned)l->actor.number);
    if(!ok){static int shown;if(!shown++)CG_Printf("[378 source map refusal] owner=%d clip=%s bones=%u\n",l->actor.number,c1asp14Name[id],clip->bones);return 0;}
-   memcpy(r->sourceMap[id],mapped,sizeof(mapped));r->sourceMapped[id]=(unsigned char)binding;
+   C1ASC14_Remember(&r->sourceCache,id,binding,bank.map[i]);
   }
-  partial|=r->sourceMapped[id]==C1ASC14_PARTIAL;
-  bank.clip[i]=clip;memcpy(bank.map[i],r->sourceMap[id],128);
+  partial|=binding==C1ASC14_PARTIAL;
+  bank.clip[i]=clip;
  }
  if(!CGFA4_Current(l))return 0;
  if(!decoded->leaves)memset(out,0,bank.bones*sizeof(*out));
