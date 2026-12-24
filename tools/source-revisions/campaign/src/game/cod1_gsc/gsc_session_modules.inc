@@ -223,7 +223,10 @@ static int session_load_modules_with_storage(GscSession *s,char (*storage)[GSC_S
     if(s->hud_elements_enabled&&!gsc_program_select_hud_elements(s->program)){session_message(error,cap,"R200 HUD program selection failed");return 0;}
     if(s->entity_collision_enabled&&(!gsc_program_select_entity_collision(s->program)||(s->connectpaths&&!gsc_program_select_connectpaths(s->program))||(s->disconnectpaths&&!gsc_program_select_disconnectpaths(s->program)))){session_message(error,cap,"R200 collision program selection failed");return 0;}
     if(s->training_opening_enabled&&!gsc_program_select_r228_training_opening(s->program)){session_message(error,cap,"opening selection failed");return 0;}
-    if(s->local_identifier_case_enabled&&!gsc_program_select_local_identifier_case(s->program)) {session_message(error,cap,"local identifier selection failed");return 0;}
+    if(s->local_identifier_case_enabled&&(!gsc_program_select_local_identifier_case(s->program)||
+       !gsc_program_select_shared_entity_formals(s->program))){
+        session_message(error,cap,"local identifier selection failed");return 0;
+    }
     if(s->loop_sound_enabled&&!gsc_program_select_loop_sound(s->program)) {session_message(error,cap,"loop sound selection failed");return 0;}
     if(s->script_sound_enabled&&!gsc_program_select_script_sound(s->program)) {session_message(error,cap,"playsound selection failed");return 0;}
     if(s->sound_notify_enabled&&!gsc_program_select_sound_notify(s->program)){session_message(error,cap,"sound notify selection failed");return 0;}

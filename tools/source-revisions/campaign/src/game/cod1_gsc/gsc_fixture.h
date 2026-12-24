@@ -81,6 +81,9 @@ typedef struct {
  int (*finish)(void *,const GscLoopSoundRequest *,int,char *,size_t,int (*current)(void *),void *);
 } GscLoopSoundHost;
 int gsc_program_select_local_identifier_case(GscProgram *);
+/* After local case folding, before modules. Preserve full arity and
+ * require identical typed entity arguments for a repeated formal. */
+int gsc_program_select_shared_entity_formals(GscProgram *);
 int gsc_program_select_loop_sound(GscProgram *);
 int gsc_runtime_select_loop_sound(GscRuntime *,const GscLoopSoundHost *);
 

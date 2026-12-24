@@ -58,7 +58,7 @@ static int map_current(uint64_t id) {return id==91||id==actor.epoch;}
 static int current(void *user) {return ((Trial*)user)->vm!=NULL;}
 static int command(void*,const GscDamageRequest*,GscDamageGate,uintptr_t);
 static int shot_request(void*,const GscShotRequest*,GscShotGate,uintptr_t,char*,size_t);
-static int shots;
+static int shots,shared_formals;
 static int no_query(void*u,const GscVehicleNodeQuery*q,GscVehicleNodeRef*r,size_t n,size_t*c,int*d,char*e,size_t s,int(*f)(void*),void*p){abort();return 0;}
 static int no_node(void*u,const GscVehicleNodeRef*r,int t,int*l,char*e,size_t n,int(*f)(void*),void*p){abort();return 0;}
 static int no_read(void*u,const GscVehicleNodeRef*r,const char*k,int t,GscVehicleNodeField*out,char*e,size_t n,int(*f)(void*),void*p){abort();return 0;}
@@ -78,6 +78,9 @@ static void start(Trial*t,int stack,int composed,const char*main,const char*list
     check(t,gsc_program_select_damage(g)&&gsc_program_select_endon(g)&&gsc_program_select_waittillmatch(g)&&
           gsc_program_select_owned_wait_delivery(g)&&gsc_program_select_r237_frame_buckets(g)&&
           gsc_program_select_r243_thread_start(g)&&gsc_program_select_r243_same_bucket_wait(g),"program options");
+    if(shared_formals)check(t,!gsc_program_select_shared_entity_formals(g)&&
+        gsc_program_select_local_identifier_case(g)&&gsc_program_select_shared_entity_formals(g)&&
+        !gsc_program_select_shared_entity_formals(g),"shared formals");
     if(shots==2)check(t,gsc_program_select_vehicle_nodes(g)&&gsc_program_select_vehicle_methods(g),"vehicle selector");
     if(shots)check(t,gsc_program_select_magicbullet(g)&&!gsc_program_select_magicbullet(g),"shot selector");
     check(t,gsc_module_compile(g,"maps/caller",main,t->why,sizeof(t->why)),"caller");
@@ -610,6 +613,44 @@ static void shot_script(int stack,int mode,int kind){
     assert(!shot_session_call&&!previous_gate(previous_token,NULL,SH_CHECK,actor,0,shot_current,&session));
     shots=0;session.busy=0;
 }
+static void repeated_formals(int stack){
+    Trial t;
+    char why[512]={0};
+    for(int i=0;i<2;++i){
+        GscProgram*g=gsc_program_create_with_structs();
+        assert(g&&(!i||gsc_program_select_local_identifier_case(g)));
+        assert(!gsc_module_compile(g,"maps/caller","main(){} f(x,y,x){}",why,sizeof(why))&&
+               strstr(why,"duplicate parameter"));
+        gsc_program_free(g);
+    }
+    shared_formals=1;
+    start(&t,stack,0,
+       "main(){e=getent(\"actor\",\"targetname\");s=getent(\"source\",\"targetname\");"
+       "level thread shared\\listener::arm(e,s,5,e);"
+       "shared\\helper::direct(e,e,6,7,\"tail\");"
+       "p=shared\\helper::direct;[[p]](e,e,8,9,\"tail\");}",
+       "arm(Target,src,n,target){src endon(\"death\");target endon(\"death\");"
+       "wait 0.05;Target setorigin((n,0,0));}",
+       "direct(e,e,x,y,z){n=x+y;if(z==\"tail\")e setorigin((n,0,0));}");
+    expect(&t,0,13);expect(&t,1,17);
+    bucket(&t,100);expect(&t,2,5);finish(&t,3);
+    const char*bad[]={"e,2,s","e,2","3,2,3","e,2,undefined","e,2,e,7"};
+    for(int i=0;i<5;i++){
+        uint64_t gen;
+        char main[512];
+        snprintf(main,sizeof(main),
+            "main(){e=getent(\"actor\",\"targetname\");s=getent(\"source\",\"targetname\");"
+            "wait 0.05;shared\\listener::consume(%s);}",bad[i]);
+        start(&t,stack,0,main,"consume(e,n,e){shared\\record::emit(n);}","unused(){}");
+        int ok=gsc_r237_frame_begin(t.vm,100,&gen)&&gsc_r237_run_current_bucket(t.vm,gen)&&
+               gsc_r237_advance_exclusive(t.vm,gen);
+        check(&t,!ok&&!t.count&&strstr(gsc_runtime_error(t.vm),
+              i==4?"too many parameters":"repeated parameter"),"refuse before body");
+        gsc_runtime_free(t.vm);gsc_program_free(t.program);
+    }
+    shared_formals=0;
+    printf("PASS mode=%d repeated entity formal, following slots, thread, direct, computed, 5 refusals\n",stack);
+}
 static void shot_names(int stack){
     Trial t;shots=1;
     start(&t,stack,0,
@@ -631,6 +672,7 @@ int main(void){
     for(int stack=0;stack<2;stack++){
         lifecycle(stack);
         world_trigger(stack);
+        repeated_formals(stack);
         shot_names(stack);
         for(int mode=-1;mode<=18;mode++)shot_script(stack,mode,1);
         for(int mode=0;mode<=20;mode++)shot_script(stack,mode,2);

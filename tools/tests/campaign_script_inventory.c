@@ -34,7 +34,8 @@ static int inventory(uint32_t count){
            !gsc_program_select_string_int_concat(g)||!gsc_program_select_vector_arithmetic(g)||
            !gsc_program_select_vector_math(g)||!gsc_program_select_endon(g)||
            !gsc_program_select_waittillmatch(g)||!gsc_program_select_r232_quoted_strings(g)||
-           !gsc_program_select_local_identifier_case(g))return 3;
+           !gsc_program_select_local_identifier_case(g)||
+           !gsc_program_select_shared_entity_formals(g))return 3;
         printf("M\t%s\n",module);
         if(!gsc_module_compile(g,module,code,why,sizeof(why))){
             printf("E\t%s\n",why);
@@ -193,6 +194,7 @@ static int bundle(uint32_t count,const char*entry){
     SELECT(gsc_program_select_connectpaths(g));
     SELECT(gsc_program_select_disconnectpaths(g));
     SELECT(gsc_program_select_local_identifier_case(g));
+    SELECT(gsc_program_select_shared_entity_formals(g));
     SELECT(gsc_program_select_loop_sound(g));
     SELECT(gsc_program_select_script_sound(g));
     SELECT(gsc_program_select_sound_notify(g));
