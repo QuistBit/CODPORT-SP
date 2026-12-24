@@ -1805,18 +1805,26 @@ uint64_t gsc_projected_spawn_entry_program(const GscRuntime *,const GscEntityRef
 uint64_t gsc_spawn_issued_owner_program(const GscRuntime *,const GscEntityRef *,const GscEntityRef *,uint64_t);
 int gsc_execute_projected_spawn_entry(GscRuntime *,const GscInheritedEntityEntry *,
     const GscProjectedEntityEntryHost *,GscProjectedEntityEntryRun *,char *,size_t);
-/* R177 explicit same-allocation startup. Host-declared plain string values
+/* R177 explicit same-allocation startup. Host-declared private scalars
  * enter a fresh private bag as one batch, after entry/profile admission and
  * before native preparation. No textual type inference or script evaluation.
  * commit_fields is the final synchronous precommit guard; after it succeeds
  * the VM performs only callback-free field writes. prepare returns the usual
  * copied persistent component certificate. Earlier entry APIs are unchanged. */
 #define GSC_ENTITY_INITIAL_FIELDS_MAX 64
-typedef struct { char name[128],string[128]; } GscEntityInitialStringField;
+/* Type 0 retains the original zero-initialized string request. New BSP
+ * callers always supply the explicit declaration tag (1, 4 or 5). */
+typedef struct {
+    char name[128],string[128];
+    uint32_t type;
+    int32_t integer;
+    float number;
+} GscEntityInitialField;
+typedef GscEntityInitialField GscEntityInitialStringField;
 typedef struct {
     GscEntityScriptEntry entry;
     uint32_t field_count;
-    GscEntityInitialStringField fields[GSC_ENTITY_INITIAL_FIELDS_MAX];
+    GscEntityInitialField fields[GSC_ENTITY_INITIAL_FIELDS_MAX];
 } GscPreparedEntityEntry;
 typedef struct {
     void *user;

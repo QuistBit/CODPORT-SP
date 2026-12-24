@@ -59,7 +59,7 @@ static int ActorPlacedPrepare(void *user,const GscEntityScriptEntry *entry,
 static int ActorPlacedEntryPhase(const GscActorBootstrapServices *services,const cod1ActorPlacedEntryRequest_t *input,
     cod1ActorPlacedEntryResult_t *out,char *error,size_t size,int construct_only) {
     ActorPlacedEntryContext context;GscPreparedEntityEntry request;GscPreparedEntityEntryHost host;
-    GscPreparedEntityEntryRun result;Cod1PlacedActorRecord *record;uint32_t i;int ok;
+    GscPreparedEntityEntryRun result;Cod1PlacedActorRecord *record;int ok;
     if(!ActorServicesValid(services)||(construct_only&&!services->construct_entity)||!input||!out||!services->storage_separate(services->context,input,sizeof(*input))||
        !services->storage_separate(services->context,out,sizeof(*out))||!services->storage_separate(services->context,error,size)||
        !ActorArguments(input,sizeof(*input),out,sizeof(*out),error,size)||ActorOverlap(input,sizeof(*input),out,sizeof(*out)))return 0;
@@ -78,10 +78,8 @@ static int ActorPlacedEntryPhase(const GscActorBootstrapServices *services,const
     context.declarationReceipt=record->declarationReceipt;
     memset(&request,0,sizeof(request));request.entry.entity=context.request.entity;
     memcpy(request.entry.module,context.request.module,sizeof(request.entry.module));memcpy(request.entry.function,context.request.function,sizeof(request.entry.function));
-    request.field_count=record->snapshot.privateFieldCount;
-    for(i=0;i<request.field_count;++i) {
-        strcpy(request.fields[i].name,cod1BspDeclarations.fields[record->privateDecl[i]].name);
-        strcpy(request.fields[i].string,record->raw+record->privateValue[i]);
+    if(!PlacedActorInitialFields(record,&request)){
+        EntityError(error,size,"placed startup lost its declared BSP value");return 0;
     }
     host.user=&context;host.commit_fields=ActorPlacedCommitFields;host.prepare=ActorPlacedPrepare;
     memset(&result,0,sizeof(result));cod1ActorInheritedEntryBusy=1;

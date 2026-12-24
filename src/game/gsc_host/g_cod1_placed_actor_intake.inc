@@ -101,6 +101,7 @@ static int PlacedNativeKey(const char *key) {
     static const char *const names[]={"classname","origin","spawnflags","model","speed","closespeed","target","targetname","message","popup","book","teamname","wait","random","count","health","light","dmg","angles","duration","rotate","degrees","time","_color","color","key","delay","radius","start_size","end_size","shard","spawnitem","track","groupname","export","script_noteworthy","maxhealth","anglelerprate"};
     size_t i;for(i=0;i<sizeof(names)/sizeof(names[0]);++i)if(PlacedTextEqual(key,names[i]))return 1;return 0;
 }
+#include "g_cod1_bsp_initial.inc"
 static int PlacedInt32(const char *text,int32_t *out) {
     const unsigned char *p=(const unsigned char *)text;uint32_t n=0,limit;int negative=0;
     if(*p=='-'){negative=1;++p;}if(!*p||(*p=='0'&&p[1]))return 0;
@@ -110,7 +111,7 @@ static int PlacedInt32(const char *text,int32_t *out) {
 }
 int G_Cod1PlacedActorIntake(struct gentity_s *ent,char *error,size_t size) {
     Cod1PlacedActorRecord copy;cod1EntityNativeStaticRecord_t native;GscEntityRef ref;
-    size_t used=0,kb,vb;int i,n;uint32_t d;uint64_t epoch;int native_ok=1;
+    size_t used=0,kb,vb;int i;uint64_t epoch;int native_ok=1;
     if(ActorOverlap(ent,ent?sizeof(*ent):0,error,size)||ActorOverlap(&level,sizeof(level),error,size))return 0;
     if(!ent||cod1PlacedBusy||!ActorMapAvailable()||!level.spawning||level.numSpawnVars<0||level.numSpawnVars>MAX_SPAWN_VARS||
        !G_Cod1EntityCapture(ent,&ref)||!PlacedRawEligible(&ref)||PlacedFind(&ref)||!G_Cod1EntityNativeStaticInitialAuthorityAvailable(&ref)) {
@@ -136,16 +137,7 @@ int G_Cod1PlacedActorIntake(struct gentity_s *ent,char *error,size_t size) {
         else if(PlacedTextEqual(key,"anglelerprate"))native_ok=0;
         if(text&&(!PlacedPlainText(value)||!NativeStaticTextCapture(value,text)))native_ok=0;
     }
-    copy.snapshot.privateFieldsAvailable=1;copy.declarationReceipt=cod1BspDeclarations.receipt;epoch=cod1EntityEpoch;
-    for(i=0;i<level.numSpawnVars;++i){const char *key=copy.raw+copy.keyOffset[i],*value=copy.raw+copy.valueOffset[i];
-        if(PlacedNativeKey(key))continue;
-        for(d=0;d<cod1BspDeclarations.count;++d)if(PlacedTextEqual(key,cod1BspDeclarations.fields[d].name))break;
-        if(d==cod1BspDeclarations.count)continue;
-        if(cod1BspDeclarations.fields[d].type!=1||!PlacedPlainText(value)){copy.snapshot.privateFieldsAvailable=0;continue;}
-        for(n=0;n<(int)copy.snapshot.privateFieldCount;++n)if(copy.privateDecl[n]==d)break;
-        if(n==(int)copy.snapshot.privateFieldCount)++copy.snapshot.privateFieldCount;
-        copy.privateDecl[n]=(unsigned short)d;copy.privateValue[n]=copy.valueOffset[i];
-    }
+    copy.snapshot.privateFieldsAvailable=PlacedCollectFields(&copy);epoch=cod1EntityEpoch;
     cod1PlacedBusy=1;
     if(!PlacedDeclarationsCurrent(copy.declarationReceipt,epoch))copy.snapshot.privateFieldsAvailable=0;
     if(epoch!=cod1EntityEpoch||!PlacedRawEligible(&ref)||PlacedFind(&ref)||!G_Cod1EntityNativeStaticInitialAuthorityAvailable(&ref)) {
