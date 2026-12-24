@@ -30,8 +30,11 @@ typedef struct {uint64_t epoch;unsigned slot,generation;} GscEntityRef;
 typedef struct {uint64_t serial;GscEntityRef owner;} Cod1ObservationTarget;
 @RECORD@
 typedef struct { int gunActive,gunTick; } C1TARecord;
-typedef struct { int inuse;const char *classname;struct {int eType,loopSound;} s;
- struct {float currentOrigin[3],currentAngles[3];}r; } gentity_t;
+typedef struct { int scriptEventIndex; } Status;
+typedef struct { int inuse;const char *classname;
+ struct {int eType,loopSound,cod1TurretTick;float cod1TurretAngles[3];} s;
+ struct {float currentOrigin[3],currentAngles[3];int linked,contents;}r;
+ Status scriptStatusCurrent,scriptStatus; } gentity_t;
 typedef struct {unsigned version,bytes,contentsMask;int passEntity[2];float start[3],end[3],mins[3],maxs[3];}cod1SpatialTraceQuery_t;
 typedef struct { float fraction; } trace_t;
 static struct { int previousTime,time,framenum,spawning,restarted; }level;
@@ -59,12 +62,19 @@ static int G_Cod1TurretNavigationMask(const GscEntityRef*r,unsigned*m){
  assert(!cod1TurretFrameBusyEpoch);
  *m=0x200004;return mode!=15&&TurretFind(r)!=NULL;
 }
+static int cod1EntityActive=1,cod1TurretAnimatedSkeleton=1,actorPresent;
+static int G_Cod1ActorPresenceRead(const GscEntityRef*e,uint64_t*s,char*b,size_t n){
+ *s=actorPresent;return TurretFind(e)!=NULL;
+}
+#define C1T_CAPACITY 1
+@MASK@
 static int TurretPrepare(C1TRecord*r,int now){
  assert(r==&TEST_GUN&&now==level.time&&cod1TurretFrameBusyEpoch==41);
  assert(r->handler==12&&r->due==now+50);
  ++prepared;
  if(mode==16)return 0;
- r->poseTick=now;
+ r->poseTick=ent.s.cod1TurretTick=now;
+ memcpy(ent.s.cod1TurretAngles,r->controls,12);
  if(!C1TP_StaticResource(&cod1TurretModel,r->controls,&r->pose))return 0;
  if(!C1TP_WorldFlash(&r->pose,ent.r.currentOrigin,ent.r.currentAngles,&r->flash))return 0;
  if(mode==17||mode==18||mode==19){
@@ -110,7 +120,6 @@ static int G_Cod1EntitySameAllocation(const GscEntityRef*e){
  if(!e->slot&&e->generation==9&&e->epoch==41)return 1;
  return !memcmp(e,&gunnerOwner,sizeof(*e))||!memcmp(e,&pointOwner,sizeof(*e))||!memcmp(e,&otherOwner,sizeof(*e))||!memcmp(e,&owner,sizeof(*e));
 }
-#define C1T_CAPACITY 1
 #define VectorCopy(a,b) memcpy(b,a,12)
 enum {C1TS_EVENT_STOP=2};
 @SHOT_TYPES@
@@ -269,6 +278,7 @@ static int trap_Cod1SpatialPointSight(cod1SpatialTraceQuery_t*q,int seed,int*out
 #include "gsc_host/g_cod1_turret_map_think.inc"
 static void init(int stop,int test,float pitch,float yaw){
  mode=test;blocked=stop;draws=prepared=0;
+ memset(cod1TurretMasks,0,sizeof(cod1TurretMasks));
  cod1TurretModel=loaded;
  cod1GenericMapOwner.program=271;cod1GenericMapPeer=4;
  cod1EntityEpoch=cod1TurretResourceEpoch=41;selected=cod1EntityReady=1;
@@ -676,6 +686,81 @@ static void leaveTests(void){
  }
  puts("PASS 999/1000 ms, 63/64 units, centering, release, inherited deadlines and 22 changed inputs");
 }
+typedef struct {
+ int kind,present,birth;
+ GscEntityRef entity;
+ unsigned flags,nativeContents;
+} C1PathEntityRecord;
+static C1PathEntityRecord cod1PathEntities[ENTITYNUM_WORLD];
+@PATH_MASK@
+static void placement(int hit){
+ C1TRecord*r=&TEST_GUN;
+ init(hit,0,0,0);
+ r->tracking.flags=0x1003;r->tracking.lastTickMs=950;r->tracking.yaw=r->controls[1];
+ r->config=(c1ttConfig_t){-45,45,-45,45,120,120};
+ r->scan78=-1;r->team=3;r->nativeContents=0x200004;
+ r->poseTick=ent.s.cod1TurretTick=1000;
+ memcpy(ent.s.cod1TurretAngles,r->controls,12);
+ assert(C1TP_StaticResource(&loaded,r->controls,&r->pose));
+ assert(C1TP_WorldFlash(&r->pose,ent.r.currentOrigin,ent.r.currentAngles,&r->flash));
+ ent.r.linked=1;ent.r.contents=0;ent.s.loopSound=0;
+ ent.scriptStatus.scriptEventIndex=-1;ent.scriptStatusCurrent.scriptEventIndex=0;
+ memset(cod1TurretShots,0,sizeof(cod1TurretShots));
+ cod1TurretShots->used=1;cod1TurretShots->owner=r->owner;cod1TurretShots->lastFrame=950;
+ cod1TurretMasks->owner=*r;cod1TurretMasks->body=ent;cod1TurretMasks->valid=1;
+ cod1PathEntities[2]=(C1PathEntityRecord){10,1,3,owner,0,0x200004};
+ assert(Cod1PathEntityTurretCurrent(&owner));
+}
+static void idleRejected(void){
+ for(int i=1;i<=14;i++){
+  placement(-1);mode=i;
+  assert(!G_Cod1TurretPlacedTurn(&ent)&&!cod1TurretMasks->valid);
+  assert(!Cod1PathEntityTurretCurrent(&owner));
+ }
+ for(int i=0;i<17;i++){
+  placement(0);
+  switch(i){
+   case 0:ent.s.loopSound++;break;
+   case 1:ent.r.currentOrigin[0]++;break;
+   case 2:ent.r.linked=0;break;
+   case 3:ent.r.contents++;break;
+   case 4:ent.scriptStatus.scriptEventIndex++;break;
+   case 5:TEST_GUN.due-=50;break;
+   case 6:TEST_GUN.tracking.pitch++;break;
+   case 7:TEST_GUN.controls[1]++;break;
+   case 8:TEST_GUN.phases[0]++;break;
+   case 9:TEST_GUN.actor=owner;break;
+   case 10:TEST_GUN.target=owner;break;
+   case 11:TEST_GUN.team--;break;
+   case 12:cod1TurretMasks->valid=0;break;
+   case 13:actorPresent=1;break;
+   case 14:ent.s.cod1TurretAngles[1]++;break;
+   case 15:cod1TurretMasks->owner.owner.generation++;break;
+   case 16:TEST_GUN.pose.p[0][1]++;break;
+  }
+  assert(!Cod1PathEntityTurretCurrent(&owner));
+  if(i==1||i==7)mode=16; /* different basis from the prepared ray plan */
+  assert(G_Cod1TurretPlacedTurn(&ent)==(mode!=16));
+  actorPresent=0;
+  assert(!cod1TurretMasks->valid&&!Cod1PathEntityTurretCurrent(&owner));
+  ent=cod1TurretMasks->body;TEST_GUN=cod1TurretMasks->owner;
+  assert(!Cod1PathEntityTurretCurrent(&owner));
+ }
+}
+static void prePlayer(void){
+ for(int hit=-1;hit<=30;hit++){
+  placement(hit);
+  for(int j=0;j<12;j++){
+   level.previousTime=level.time-50;level.framenum++;
+   assert(G_Cod1TurretPlacedTurn(&ent)&&TEST_GUN.handler==12&&TEST_GUN.due==level.time+50);
+   ent.scriptStatusCurrent=ent.scriptStatus;
+   assert(Cod1PathEntityTurretCurrent(&owner));
+   assert(cod1TurretMasks->valid&&TEST_GUN.poseTick==level.time);
+   level.time+=50;
+  }
+  assert(TEST_GUN.controls[1]==0&&TEST_GUN.controls[0]==TEST_GUN.restPitch);
+ }
+}
 int main(void){
  unsigned char model[4096],parts[8192];
  uint32_t lengths[2];
@@ -684,6 +769,8 @@ int main(void){
  assert(fread(model,1,lengths[0],stdin)==lengths[0]&&fread(parts,1,lengths[1],stdin)==lengths[1]);
  assert(C1MR_DecodeResource("mg42_bipod",model,lengths[0],"MG42_bipod1",parts,lengths[1],&loaded));
  int count=0;
+ prePlayer();
+ idleRejected();
  pointTests();sentientTests();automaticTests();driveTests();mountedTests();leaveTests();
  for(int k=-1;k<=30;k++)for(int t=0;t<3;t++)for(int late=0;late<=1;late++){
   init(k,0,t*12.f-20.f,t*123.f);
@@ -732,6 +819,13 @@ def main():
         shots = (OVERLAY / "gsc_host/g_cod1_turret_shot_host.inc").read_text(encoding="utf-8")
         types = shots[shots.index("typedef struct {int used,damage"):shots.index("static c1tsRandom_t")]
         code = CHECK.replace("@RECORD@", record).replace("@SHOT_TYPES@", types)
+        masks = host[host.index("typedef struct {int valid;C1TRecord owner;"):host.index("static c1mrResource_t cod1TurretModel;")]
+        start = host.index("int G_Cod1TurretInitialMaskCurrent(")
+        masks += host[start:host.index("\n}", start) + 2]
+        code = code.replace("@MASK@", masks)
+        start = (OVERLAY / "g_cod1_path_entity_registry.inc").read_text(encoding="utf-8")
+        pos = start.index("static int Cod1PathEntityTurretCurrent(")
+        code = code.replace("@PATH_MASK@", start[pos:start.index("\n}", pos) + 2])
         code = code.replace("@SHOT_TURNS@", shots[shots.index("static int TurretShotTurns("):])
         calls = []
         for source, names in [

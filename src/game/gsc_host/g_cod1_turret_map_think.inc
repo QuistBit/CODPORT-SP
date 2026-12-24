@@ -228,11 +228,39 @@ static int TurretPlacedDue(C1TRecord*r,int next,int handler){
  if(cod1TurretFrameBusyEpoch==turn.epoch)cod1TurretFrameBusyEpoch=0;
  return ok;
 }
+/* A placed gun may run its initial cast and settle before the navigation
+ * graph snapshots the map. Carry only the outputs of that idle transition.
+ * A script, mount or failed turn must never enroll a gun again. */
+static void TurretIdleAdvance(C1TMaskRecord*m,const C1TRecord*r,const GscEntityRef*ref,
+                              int first,int ok){
+ C1TRecord*saved=&m->owner;
+ if(!m->valid||memcmp(&saved->owner,ref,sizeof(*ref)))return;
+ if(!ok||r!=TurretFind(ref)||r->actor.epoch||r->target.epoch||r->animated||
+    r->tracking.flags!=0x1003u||r->handler!=12||r->due!=level.time+50||
+    r->poseTick!=level.time){
+  m->valid=0;
+  return;
+ }
+ saved->due=r->due;saved->handler=r->handler;
+ saved->poseTick=m->body.s.cod1TurretTick=r->poseTick;
+ if(first)saved->restPitch=r->restPitch;
+ else{
+  saved->tracking.lastTickMs=r->tracking.lastTickMs;
+  saved->tracking.pitch=r->tracking.pitch;
+  saved->tracking.yaw=r->tracking.yaw;
+  saved->tracking.pitchCorrection=r->tracking.pitchCorrection;
+  memcpy(saved->controls,r->controls,sizeof(r->controls));
+  memcpy(m->body.s.cod1TurretAngles,r->controls,sizeof(r->controls));
+  saved->pose=r->pose;saved->flash=r->flash;
+ }
+ if(!G_Cod1TurretInitialMaskCurrent(ref))m->valid=0;
+}
 int G_Cod1TurretPlacedTurn(gentity_t*e){
  C1TRecord*r;
  GscEntityRef ref;
  unsigned contents;
- int next,handler,ready;
+ C1TMaskRecord*m;
+ int next,handler,ready,first,ok;
  if(!e||!e->classname||e->s.eType!=ET_GENERAL||
     (Q_stricmp(e->classname,"misc_mg42")&&Q_stricmp(e->classname,"misc_turret"))||
     !TurretMapGunSelected())return 1;
@@ -243,5 +271,10 @@ int G_Cod1TurretPlacedTurn(gentity_t*e){
  if(ready<=0)return !ready;
  if(cod1TurretFrameBusyEpoch||!G_Cod1TurretNavigationMask(&ref,&contents)||contents!=0x200004u||
     !TurretMapGunSelected()||r!=TurretFind(&ref))return 0;
- return TurretPlacedDue(r,next,handler);
+ m=cod1TurretMasks+(r-cod1Turrets);
+ if(m->valid&&!G_Cod1TurretInitialMaskCurrent(&ref))m->valid=0;
+ first=r->handler==13;
+ ok=TurretPlacedDue(r,next,handler);
+ TurretIdleAdvance(m,r,&ref,first,ok);
+ return ok;
 }
