@@ -247,7 +247,7 @@ static int CD_String(const char *s, size_t capacity) {
 
 /* No absolute path, backslash, empty/dot traversal segment, control byte or
  * filesystem metacharacter. Resource spelling remains caller-owned data. */
-static int CD_Path(const char *s, size_t capacity) {
+static int CD_AssetPath(const char *s, size_t capacity, int parts) {
     size_t i, start;
     unsigned char c;
     if (!s || !s[0] || !CD_String(s, capacity)) return 0;
@@ -260,11 +260,22 @@ static int CD_Path(const char *s, size_t capacity) {
                 return 0;
             if (!c) break;
             start = i + 1;
+        } else if (parts && c == ' ') {
+            /* The serialized LOD name is one NUL-terminated asset name.
+             * Keep interior spaces verbatim, never trim a component. */
+            if (i == start || !s[i+1] || s[i+1] == '/') return 0;
         } else if (c < 33 || c > 126 || c == '\\' || c == ':' ||
                    c == '*' || c == '?' || c == '"' || c == '<' ||
                    c == '>' || c == '|') return 0;
     }
     return 1;
+}
+
+static int CD_Path(const char *s, size_t capacity) {
+    return CD_AssetPath(s, capacity, 0);
+}
+static int CD_LodPath(const char *s) {
+    return CD_AssetPath(s, C1MR_NAME_MAX, 1);
 }
 
 static int CD_ModelPath(const char *s) {
@@ -431,7 +442,7 @@ static int CD_AcquireResource(const char *path, const cod1SpatialActorKey_t *key
     if (modelSize <= 0 || modelSize > CD_BLOB_MAX || !modelData) goto finished;
     status = COD1_DOBJ_INVALID;
     if (!C1MR_ReadModel(modelData, (size_t)modelSize, &resource->model, &collisionStart) ||
-        !CD_Path(resource->model.lodName[0], C1MR_NAME_MAX)) goto finished;
+        !CD_LodPath(resource->model.lodName[0])) goto finished;
     strcpy(partsPath, "xmodelparts/");
     strcat(partsPath, resource->model.lodName[0]);
     status = COD1_DOBJ_UNAVAILABLE;

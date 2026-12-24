@@ -64,10 +64,12 @@ int SV_Cod1ModelPrecache(const cod1ModelPrecache_t *input) {
     if (!CP_Current(mutation,serverId)) {status=COD1_PRECACHE_STALE;goto finished;}
     if (modelSize<=0 || modelSize>CP_BLOB_MAX || !modelData) goto finished;
     status=COD1_PRECACHE_INVALID;
-    if (!C1MR_ReadModel(modelData,(size_t)modelSize,&resource->model,&collisionStart) ||
-        !Cod1PrecacheName(resource->model.lodName[0],0)) goto finished;
+    if (!C1MR_ReadModel(modelData,(size_t)modelSize,&resource->model,&collisionStart)) goto finished;
     strcpy(partsPath,"xmodelparts/");
-    CP_FSPath(partsPath+strlen(partsPath),resource->model.lodName[0]);
+    /* Normalize only the FS copy. Use the same embedded-name contract
+     * as the DObj loader and preserve the resource's actual spelling. */
+    CP_FSPath(partsPath+sizeof("xmodelparts/")-1,resource->model.lodName[0]);
+    if (!CD_LodPath(partsPath+sizeof("xmodelparts/")-1)) goto finished;
     status=COD1_PRECACHE_UNAVAILABLE;
     partsSize=FS_ReadFile(partsPath,&partsData);
     if (!CP_Current(mutation,serverId)) {status=COD1_PRECACHE_STALE;goto finished;}
