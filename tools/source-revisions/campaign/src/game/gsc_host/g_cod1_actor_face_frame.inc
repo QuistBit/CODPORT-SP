@@ -518,7 +518,7 @@ static int ActorReserveClock(C1GARecord *r,uint64_t frame,c1XAnimTxn_t *tx) {
         r->notify->generation[n]=0;
         r->notify->pendingTick[n]=0;
     }
-    cod1ActorReserve.owner->importedRevision=++r->revision;
+    ActorPredictionAdvance(r,cod1ActorReserve.owner);
     return 1;
 }
 

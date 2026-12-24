@@ -91,7 +91,7 @@ static int ActorMapPendingTagLease(const GscEntityRef*ref,cod1ActorLease_t*l){
 }
 /* initAnimTree -> UpdateAnimPose writes the same typed field after
  * ExitProne, on the selected death MAIN. No ordinary setter borrows it. */
-static int ActorMapDeathPoseLease(const GscEntityRef*ref,cod1ActorLease_t*l){
+static int ActorMapDeathClockLease(const GscEntityRef*ref,cod1ActorLease_t*l,uint64_t predictionFrame){
  const cod1ActorRecord_t*a;
  const C1FaceFrame*f;
  if(!cod1EntityReady||level.spawning||level.restarted||!ActorClockLease(ref,l)||
@@ -100,8 +100,12 @@ static int ActorMapDeathPoseLease(const GscEntityRef*ref,cod1ActorLease_t*l){
  return ActorMapDeathSource(a)&&a->scriptedController.currentSource==GSC_MAP_DEATH&&
     a->scriptedController.lastSelectionFrame==a->mapPath.frame&&
     f->tick==level.time&&!f->count&&!f->nextNote&&f->gameFrame==level.framenum&&
-    ((!f->open&&f->done&&f->frame==a->mapPath.frame)||
+    ((!f->open&&f->done&&(f->frame==a->mapPath.frame||
+       (f->frame==predictionFrame&&predictionFrame>a->mapPath.frame)))||
      (f->open&&!f->done&&f->frame>a->mapPath.frame&&G_Cod1GscMapPathPartial(l,f->identity,f->frame)));
+}
+static int ActorMapDeathPoseLease(const GscEntityRef*ref,cod1ActorLease_t*l){
+ return ActorMapDeathClockLease(ref,l,0);
 }
 /* Only a selected death MAIN can predict movement of a dead Actor.
  * A corpse, a reused slot or a queued transition is not that controller. */
@@ -113,7 +117,7 @@ int G_Cod1ActorMapPredictionRead(const GscEntityRef*ref,const C1MCRequest*q,
  const cod1ActorScriptedController_t*m;
  if(!q||!ref||!row||!selection||!selected||!q->generation||cod1NativeAnimEnabled||
     cod1NativeDObjEnabled||!ActorGenericMapMatches(&q->binding.bank)||
-    !ActorMapDeathPoseLease(ref,&lease))return 0;
+    !ActorMapDeathClockLease(ref,&lease,q->generation))return 0;
  f=cod1FaceFrames+lease.actorIndex;a=cod1Actors+lease.actorIndex;m=&a->scriptedController;
  if(f->frame!=q->generation||!m->selectionSerial||m->resumed4||!m->initTask||
     m->runtime!=q->binding.key.runtime||m->catalog!=q->binding.key.catalog||

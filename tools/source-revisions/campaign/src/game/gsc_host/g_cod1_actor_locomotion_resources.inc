@@ -475,7 +475,7 @@ static uint64_t ActorPredictionResources(void) {
 static int ActorPredictionLeaves(const C1GARecord *r) {
     C1ActorXAnimView view;
     unsigned n;
-    if(!ActorXAnimClosureView(r,NULL,&view))return 0;
+    if(!ActorPredictionView(r,&view))return 0;
     for(n=ActorXAnimClosureFirst(&view);n<C1GA_COUNT;n=ActorXAnimClosureNext(&view,n)) {
         const c1XAnimRow_t *row=ActorXAnimViewRow(&view,n);
         unsigned branch=cod1GenericDefinitions[n].children;
@@ -514,7 +514,7 @@ static int ActorPredictionStep(C1GARecord *r,const GscActorMethodRequest *q,uint
        model->skippedCount>COD1_DOBJ_MODELS_MAX-model->modelCount ||
        !ActorDObjSummaryValid(model,model->modelCount+model->skippedCount) ||
        !ActorPredictionResources())return 0;
-    o=reserved?cod1ActorReserve.owner:ActorXAnimAcquire(r);
+    o=reserved?cod1ActorReserve.owner:ActorPredictionTree(r);
     if(!o || !ActorReserveReady(r,o) || !ActorPredictionLeaves(r) ||
        !C1XAnimStart(&tx,&o->tree))return 0;
     packet=malloc(sizeof(*packet));
@@ -547,7 +547,7 @@ static int ActorPredictionStep(C1GARecord *r,const GscActorMethodRequest *q,uint
         }
         if(!C1XAnimApply(&tx))goto done;
         ActorXAnimFrameMirror(r,&tx,0);
-        o->importedRevision=++r->revision;
+        ActorPredictionAdvance(r,o);
     }
     *resume=packet->resume;
     ok=1;
@@ -812,7 +812,7 @@ static int ActorPredictionPrepareMotion(const C1GARecord *r,uint64_t frame,
     c1agr14Projection_t active;
     c1ari14Result_t delta;
     unsigned index;
-    if(!r || !out || !frame || !cod1NativeAnimEnabled || cod1GenericOperation.busy ||
+    if(!r || !out || !frame || cod1GenericOperation.busy ||
        !ActorReserveCurrent(r,frame) || !cod1ActorReserve.topology ||
        !ActorPredictionResources())return 0;
     index=r->lease.actorIndex;

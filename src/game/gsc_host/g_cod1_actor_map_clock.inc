@@ -91,10 +91,26 @@ static int ActorMapClockFrame(const C1FaceFrameCall*c){
         c->treeIdentity==cod1MapActorCall->owner.identity&&!c->stage.nodes&&ActorMapClockOwner(cod1MapActorCall)&&
         !memcmp(&cod1MapActorCall->before,&cod1ActorXAnim[c->lease.actorIndex].tree,sizeof(cod1MapActorCall->before));
 }
-static int ActorMapClockRead(const C1FaceFrameCall*c,const C1GARecord*r){
+/* Shared pre-edit review. A predictive step borrows the same model,
+ * metadata, names and numeric rows without taking a frame clock call. */
+static int ActorMapReserveBound(const C1GARecord*r,const C1ActorXAnim*x){
+    unsigned i=r->lease.actorIndex;
+    return !cod1NativeDObjEnabled&&cod1GenericMapOwner.program&&
+        !x->importChecked&&!x->importedRevision&&!x->closureBaseValid&&!x->commandBaseValid&&
+        !cod1MapTrees.closing&&!cod1MapTrees.poseBusy&&!cod1MapTrees.moving&&
+        !cod1MapTrees.deferred[i].used&&ActorMapFaceBound(i);
+}
+static int ActorMapRowsCurrent(C1ActorXAnim*x,const C1GARecord*r){
     C1MapSetReview check={0};
-    C1ActorXAnim*x;
     int ok;
+    check.items=check.local;check.capacity=sizeof(check.local)/sizeof(*check.local);
+    ok=C1XAnimStart(&check.tx,&x->tree)&&ActorMapReviewRows(&check,r,0);
+    C1XAnimDiscard(&check.tx);
+    if(check.items!=check.local)free(check.items);
+    return ok;
+}
+static int ActorMapClockRead(const C1FaceFrameCall*c,const C1GARecord*r){
+    C1ActorXAnim*x;
     if(!ActorMapClockCallBound(c))return 0;
     if(cod1MapActorCall){if(!ActorMapClockOwner(cod1MapActorCall))return 0;}
     else if(cod1ControllerAnimation.busy){if(!ActorMapStepOwner(&cod1ControllerAnimation))return 0;}
@@ -104,11 +120,7 @@ static int ActorMapClockRead(const C1FaceFrameCall*c,const C1GARecord*r){
     if(cod1MapActorCall)cod1MapActorCall->before=x->tree;
     else if(cod1ControllerAnimation.busy)cod1ControllerAnimation.map.before=x->tree;
     else if(memcmp(&cod1ControllerOperation.map.tree,&x->tree,sizeof(x->tree)))return 0;
-    check.items=check.local;check.capacity=sizeof(check.local)/sizeof(*check.local);
-    ok=C1XAnimStart(&check.tx,&x->tree)&&ActorMapReviewRows(&check,r,0);
-    C1XAnimDiscard(&check.tx);
-    if(check.items!=check.local)free(check.items);
-    return ok;
+    return ActorMapRowsCurrent(x,r);
 }
 static int ActorMapClockChanges(const C1FaceFrameCall*c,const c1XAnimTxn_t*tx){
     unsigned i;

@@ -123,18 +123,45 @@ static int ActorReservePrivate(const void *p,size_t n) {
         ActorOverlap(p,n,s->names,s->namesCapacity*sizeof(*s->names));
 }
 
+/* Training imports the legacy projection. A mission owns a live sparse
+ * tree from placement to release and must never import it back from GAME. */
+static int ActorMapReserveBound(const C1GARecord*,const C1ActorXAnim*);
+static int ActorMapRowsCurrent(C1ActorXAnim*,const C1GARecord*);
+static void ActorMapFaceProject(unsigned);
 static int ActorReserveReady(const C1GARecord *r,const C1ActorXAnim *o) {
-    return cod1NativeAnimEnabled && r && r->used && r->nodes && r->notify && r->names &&
+    return r && r->used && r->nodes && r->notify && r->names &&
         r->lease.actorIndex<COD1_ACTOR_CAPACITY && r==cod1GenericActors+r->lease.actorIndex &&
         o==cod1ActorXAnim+r->lease.actorIndex && r->lease.serial && r->lease.entity.generation &&
         r->lease.entity.epoch && r->lease.entity.epoch==cod1GenericEpoch && cod1GenericReceipt &&
         r->runtime && r->catalog && r->revision && r->revision!=UINT64_MAX &&
         o->identity && r->notify->ownerIdentity==o->identity &&
-        !memcmp(&r->lease,&o->lease,sizeof(o->lease)) && o->importChecked &&
-        o->closureBaseValid && o->commandBaseValid && o->importedRevision==r->revision &&
+        !memcmp(&r->lease,&o->lease,sizeof(o->lease)) &&
+        (cod1NativeAnimEnabled ? o->importChecked && o->closureBaseValid &&
+            o->commandBaseValid && o->importedRevision==r->revision : ActorMapReserveBound(r,o)) &&
         r->notify->nameCount<=C1GA_COUNT && o->tree.slots && o->tree.count==C1GA_COUNT &&
         o->tree.defs==cod1GenericDefinitions && o->tree.topology==&cod1GenericTopology &&
         cod1GenericTopology.count==C1GA_COUNT && o->tree.revision!=UINT64_MAX;
+}
+
+static C1ActorXAnim *ActorPredictionTree(const C1GARecord*r){
+    C1ActorXAnim*o;
+    if(cod1NativeAnimEnabled)return ActorXAnimAcquire(r);
+    if(!r||r->lease.actorIndex>=COD1_ACTOR_CAPACITY)return NULL;
+    o=cod1ActorXAnim+r->lease.actorIndex;
+    return ActorReserveReady(r,o)?o:NULL;
+}
+static int ActorPredictionView(const C1GARecord*r,C1ActorXAnimView*v){
+    C1ActorXAnim*o;
+    if(cod1NativeAnimEnabled)return ActorXAnimClosureView(r,NULL,v);
+    o=ActorPredictionTree(r);
+    if(!o||!ActorMapRowsCurrent(o,r))return 0;
+    v->tree=&o->tree;v->tx=NULL;
+    return 1;
+}
+static void ActorPredictionAdvance(C1GARecord*r,C1ActorXAnim*o){
+    ++r->revision;
+    if(cod1NativeAnimEnabled)o->importedRevision=r->revision;
+    else ActorMapFaceProject(r->lease.actorIndex);
 }
 
 int G_Cod1ActorReserveSettled(void) {
@@ -150,6 +177,9 @@ static int ActorReservePhysical(const C1GARecord *r,uint64_t generation,
        r->lease.kind!=COD1_ACTOR_LEASE_ACTOR ||
        !G_Cod1GscReservePhase(r->runtime,generation,phase) ||
        phase->epoch!=r->lease.entity.epoch)return 0;
+    if(!cod1NativeAnimEnabled && (!phase->selection || !phase->selectedFrame ||
+       phase->actorSerial!=r->lease.serial || !r->notify ||
+       phase->treeIdentity!=r->notify->ownerIdentity || !ActorPredictionTree(r)))return 0;
     actor=cod1Actors+r->lease.actorIndex;
     if(!ActorReserveProjection(r) || !actor->nativeDataInitialized || actor->modelBusy || actor->modelMethodBusy ||
        actor->spatial.busy || actor->dobj.busy ||
@@ -231,7 +261,7 @@ static int ActorReserveBegin(C1GARecord *r,C1ActorXAnim *o,const cod1ActorReadPh
     C1ActorXAnimView view;
     unsigned n,count;
     if(!G_Cod1ActorReserveSettled() || !phase->generation || !ActorReserveReady(r,o) ||
-       !ActorXAnimClosureView(r,NULL,&view) ||
+       !ActorPredictionView(r,&view) ||
        !ActorXAnimCommandNamesCurrent(r) || !ActorReserveGrow(o->tree.live))return 0;
     count=r->notify->nameCount;
     if(count>s->namesCapacity) {
@@ -325,7 +355,7 @@ static int ActorReserveEnd(C1GARecord *r,uint64_t frame) {
     }
     if(s->namesUsed)memcpy(r->names,s->names,s->namesUsed*sizeof(*s->names));
     r->notify->nameCount=s->namesUsed;
-    s->owner->importedRevision=++r->revision;
+    ActorPredictionAdvance(r,s->owner);
     C1XAnimDiscard(&tx);
     s->record=NULL;
     s->owner=NULL;
@@ -509,7 +539,7 @@ const char *G_Cod1ActorPredictionInvoke(const GscActorMethodRequest *q,uint64_t 
     uint64_t resources;
     if(q && q->method>=GSC_ACTOR_GET_GROUND_TYPE && q->method<=GSC_ACTOR_IS_DEFLECTED)
         return ActorContactRead(q,frame,context,reply);
-    if(!resume || !q || !frame || !context || !cod1NativeAnimEnabled || cod1GenericOperation.busy ||
+    if(!resume || !q || !frame || !context || (!cod1NativeAnimEnabled && !cod1GenericMapOwner.program) || cod1GenericOperation.busy ||
        (q->method!=GSC_ACTOR_BEGIN_PREDICTION && q->method!=GSC_ACTOR_END_PREDICTION && q->method!=GSC_ACTOR_PREDICT_ANIM &&
         q->method!=GSC_ACTOR_LERP_POSITION && q->method!=GSC_ACTOR_PREDICT_ORIGIN_ANGLES) ||
        q->now_ms!=level.time || !q->runtime_identity || q->entity.epoch!=cod1GenericEpoch ||
@@ -563,7 +593,7 @@ const char *G_Cod1ActorPredictionInvoke(const GscActorMethodRequest *q,uint64_t 
     }
     if(!G_Cod1ActorReserveSettled() || !ActorReservePhysical(r,frame,&after,&topologyAfter) ||
        topology!=topologyAfter || memcmp(&first,&after,sizeof(first)) ||
-       !(o=ActorXAnimAcquire(r)) || !ActorReserveBegin(r,o,&after,topologyAfter))return "BeginPrediction snapshot refused";
+       !(o=ActorPredictionTree(r)) || !ActorReserveBegin(r,o,&after,topologyAfter))return "BeginPrediction snapshot refused";
     return NULL;
 }
 
