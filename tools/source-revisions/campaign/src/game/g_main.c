@@ -2723,10 +2723,10 @@ void G_RunThink( gentity_t *ent ) {
 	float thinktime;
 
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
-    /* An actor or vehicle enters the multiple's wait during the map frame. Keep
+    /* A player, actor or vehicle enters the multiple's wait during the map frame. Keep
      * the 43970 reset and the one-shot free on the signed integer clock. */
-    if (ent->think && (ent->spawnflags&(7|16)) && G_Cod1MapEntities() &&
-        ent->classname && !strcmp(ent->classname,"trigger_multiple")) {
+    if (ent->think && G_Cod1MapEntities() && ent->classname &&
+        (!strcmp(ent->classname,"trigger_multiple") || !strcmp(ent->classname,"trigger_once"))) {
         extern void multi_wait(gentity_t *);
         GscEntityRef ref;
         if ((ent->think==multi_wait || ent->think==G_FreeEntity) &&

@@ -34,7 +34,7 @@ static void Cod1ContactRecord(unsigned ordinal){
  if(!name||!*name)goto fail;
  if(Q_stricmpn(name,"trigger_",8)&&(!model||*model!='*'))return;
  if(!model||*model!='*'||!model[1])goto fail;
- if(!strcmp(name,"trigger_multiple"))m->pending=2;
+ if(!strcmp(name,"trigger_multiple")||!strcmp(name,"trigger_once"))m->pending=2;
  else if(!strcmp(name,"trigger_use"))m->pending=3;
  else if(!strcmp(name,"trigger_lookat"))m->pending=4;
  else if(!strcmp(name,"trigger_damage"))m->pending=5;

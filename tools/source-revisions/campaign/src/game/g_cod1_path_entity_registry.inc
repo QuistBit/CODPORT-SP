@@ -8,6 +8,7 @@ typedef struct {
  GscEntityRef entity;uint32_t flags,nativeContents;int present,birth,kind,projected,zeroAngles,modelThread;uint64_t spawnerIntake;
  entityShared_t shape;int model,type,spawnflags,takedamage;
  GscEntityRef doorPeer;int doorStage,doorDue;
+ int once;
  float multipleWait,multipleRandom;
  entityState_t modelState;unsigned modelEpoch;int modelPortFlags;char modelName[MAX_QPATH];
  void (*touch)(gentity_t*,gentity_t*,trace_t*);
@@ -42,7 +43,8 @@ static void Cod1PathEntityDispatch(gentity_t*ent){
  if(!g_cod1MapEntities||!level.spawning||r->birth!=1||!ent->classname){r->birth=4;return;}
  r->kind=!strcmp(ent->classname,"func_door_rotating")?12:
   !strcmp(ent->classname,"trigger_friendlychain")?14:
-  !strcmp(ent->classname,"script_origin")?1:!strcmp(ent->classname,"trigger_multiple")?2:
+  !strcmp(ent->classname,"script_origin")?1:
+  (!strcmp(ent->classname,"trigger_multiple")||!strcmp(ent->classname,"trigger_once"))?2:
   !strcmp(ent->classname,"trigger_use")?3:!strcmp(ent->classname,"trigger_lookat")?4:
   !strcmp(ent->classname,"trigger_damage")?5:!strcmp(ent->classname,"info_player_start")?6:!strcmp(ent->classname,"script_model")?7:
   (!strcmp(ent->classname,"item_health")||!strcmp(ent->classname,"item_health_small")||!strcmp(ent->classname,"item_health_large"))?8:
@@ -52,6 +54,7 @@ static void Cod1PathEntityDispatch(gentity_t*ent){
  /* InitTrigger/G_SetMovedir can erase the parsed angle. A later zero is
   * not proof of the admitted native zero-angle brush contract. */
  r->zeroAngles=ent->s.angles[0]==0&&ent->s.angles[1]==0&&ent->s.angles[2]==0;
+ r->once=r->kind==2&&!strcmp(ent->classname,"trigger_once");
  if(r->kind==2||r->kind==14||r->kind==12){
   r->spawnflags=ent->spawnflags;
   if(ent->model&&strlen(ent->model)<sizeof(r->modelName))memcpy(r->modelName,ent->model,strlen(ent->model)+1);
@@ -137,7 +140,8 @@ int G_Cod1TowerDamageBrushCurrent(const GscEntityRef *ref){
 static int Cod1MultipleBound(const C1PathEntityRecord*r,const gentity_t*e){
  return !e->client&&e->classname&&
   (r->kind==14?(!strcmp(e->classname,"trigger_friendlychain")&&e->target&&*e->target):
-                (r->kind==2&&!strcmp(e->classname,"trigger_multiple")))&&
+                (r->kind==2&&!strcmp(e->classname,r->once?"trigger_once":"trigger_multiple")&&
+                 (!r->once||e->wait==-1.0f)))&&
   e->s.eType==ET_INVISIBLE&&(e->r.svFlags&SVF_NOCLIENT)&&e->r.bmodel&&e->r.linked&&
   e->model&&!strcmp(e->model,r->modelName)&&e->s.modelindex==r->model&&r->model>0&&
   e->spawnflags==r->spawnflags&&(unsigned)e->spawnflags<=31u&&
@@ -147,7 +151,7 @@ static int Cod1MultipleBound(const C1PathEntityRecord*r,const gentity_t*e){
   !memcmp(e->r.mins,r->shape.mins,sizeof(e->r.mins))&&!memcmp(e->r.maxs,r->shape.maxs,sizeof(e->r.maxs))&&
   !e->use&&((e->spawnflags&8)?!e->touch:
     (e->touch==G_Cod1TriggerMultipleTouch ||
-     (r->kind==2&&(e->spawnflags&(7|16))&&!e->touch&&e->wait<=0&&
+     (r->kind==2&&!e->touch&&e->wait<=0&&
       e->think==G_FreeEntity&&e->nextthink>0)));
 }
 static const C1PathEntityRecord*Cod1MultipleRecord(const GscEntityRef*ref){
@@ -234,7 +238,7 @@ int G_Cod1MultipleTriggerDeleteBody(const GscEntityRef*ref,const gentity_t*e){
     e->s.number!=(int)ref->slot||e->item||e->takedamage||!Cod1MultipleBound(r,e))return 0;
  if(!e->think)return !e->nextthink;
  if(e->think==multi_wait)return e->wait>0&&e->nextthink>=0;
- return e->think==G_FreeEntity&&e->nextthink>0&&e->wait<=0&&!e->touch&&(e->spawnflags&(7|16));
+ return e->think==G_FreeEntity&&e->nextthink>0&&e->wait<=0&&!e->touch;
 }
 /* Original23A20/233D0 initial BSP turret: native C4=00200004,
  * flags134|8000 preserves zero birth path bits. Only normal point filtering;

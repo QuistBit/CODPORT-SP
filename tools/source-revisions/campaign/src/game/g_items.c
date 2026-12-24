@@ -279,7 +279,8 @@ qboolean G_Cod1AimedWeaponLookTraceAllows( const trace_t *lookTrace ) {
 		   ( hit->item->giType == IT_WEAPON && CW_WeaponDef( hit->item->giTag ) ) ) ) {
 		return qtrue;
 	}
-	if ( hit->classname && !Q_stricmp( hit->classname, "trigger_multiple" ) &&
+	if ( hit->classname && ( !Q_stricmp( hit->classname, "trigger_multiple" ) ||
+		 !Q_stricmp( hit->classname, "trigger_once" ) ) &&
 		 ( hit->r.contents & CONTENTS_TRIGGER ) ) {
 		return qtrue;
 	}

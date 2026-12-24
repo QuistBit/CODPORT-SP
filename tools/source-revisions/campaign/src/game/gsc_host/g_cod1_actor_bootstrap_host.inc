@@ -943,7 +943,7 @@ static int Cod1CampaignFieldRead(void *user,const GscEntityRef *ref,const char *
             if(G_Cod1SpawnerIntakeIdentity(ref))
                 return Cod1MapModelRead(ref,out,error,size,C1_FIELD_SPAWNER_FLAGS);
             if(brush)return Cod1MapModelRead(ref,out,error,size,C1_FIELD_BRUSH_FLAGS);
-            if(!strcmp(classname,"trigger_multiple")||!strcmp(classname,"trigger_friendlychain"))
+            if(!strcmp(classname,"trigger_multiple")||!strcmp(classname,"trigger_once")||!strcmp(classname,"trigger_friendlychain"))
                 return Cod1MapModelRead(ref,out,error,size,C1_FIELD_TRIGGER_FLAGS);
         }
     }

@@ -1456,8 +1456,9 @@ qboolean G_Cod1DirectFogVisibility( cod1DirectFogVisibility_t *out ) {
 }
 #endif
 
-/* Identity of a completed player touch brush constructor. Origin is
- * mutable in triggerOff/On; the original allocation and callback survive. */
+/* Multiple brushes also own threads on non-player channels. Their
+ * registration survives a relink and the interval between a one-shot
+ * activation and its scheduled free. Cod1MultipleBound checks the callback. */
 extern void G_Cod1TriggerMultipleTouch(gentity_t*,gentity_t*,trace_t*);
 int G_Cod1TouchThreadCurrent(const GscEntityRef *ref,uint64_t birth){
     const C1PathEntityRecord *record;
@@ -1468,8 +1469,7 @@ int G_Cod1TouchThreadCurrent(const GscEntityRef *ref,uint64_t birth){
     return record->birth==3 && (record->kind==2 || record->kind==14) && record->present &&
         record->entity.epoch==ref->epoch && record->entity.slot==ref->slot &&
         record->entity.generation==ref->generation && !e->client &&
-        e->classname && !strcmp(e->classname,record->kind==14?"trigger_friendlychain":"trigger_multiple") &&
+        (record->kind!=14 || (!(e->spawnflags&8) && e->touch==G_Cod1TriggerMultipleTouch)) &&
         e->r.bmodel && e->s.modelindex>0 && e->s.eType==ET_INVISIBLE &&
-        e->touch==G_Cod1TriggerMultipleTouch && !e->use && !(e->spawnflags&8) &&
         G_Cod1PathTriggerMultipleCurrent(ref);
 }

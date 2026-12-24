@@ -135,7 +135,7 @@ static int G_Cod1UseLegacyHit(const trace_t *trace) {
         (G_Cod1NativeHealthItem(hit->item) ||
          (hit->item->giType == IT_WEAPON && CW_WeaponDef(hit->item->giTag)))) return 0;
     if (hit->classname && (!strcmp(hit->classname, "trigger_use") ||
-        !strcmp(hit->classname, "trigger_multiple"))) return 0;
+        !strcmp(hit->classname, "trigger_multiple") || !strcmp(hit->classname, "trigger_once"))) return 0;
     return 1;
 }
 

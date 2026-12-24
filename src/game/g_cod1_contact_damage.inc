@@ -29,7 +29,8 @@ static int Cod1ContactBrush(const C1NWRow*v){
     !(v->nativeContents&0x1c0000u)||v->nativeContents!=(unsigned)v->shape.contents||
     !G_Cod1PathTriggerMultipleCurrent(&v->ref))return 0;
  e=g_entities+v->ref.slot;
- return !e->client&&!e->use&&e->classname&&!strcmp(e->classname,"trigger_multiple")&&
+ return !e->client&&!e->use&&e->classname&&
+   (!strcmp(e->classname,"trigger_multiple")||!strcmp(e->classname,"trigger_once"))&&
    v->nativeContents==G_Cod1TriggerMultipleContents(e->spawnflags)&&
    isfinite(e->wait)&&isfinite(e->random)&&
    ((!e->think&&!e->nextthink)||(e->think==multi_wait&&e->wait>0)||

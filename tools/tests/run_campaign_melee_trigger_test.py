@@ -755,7 +755,7 @@ def main():
             "int G_Cod1VehicleRoundTriggers", "static int Cod1BlastBrushNotify", "int G_Cod1MapBlastTriggerHit",
             "int G_Cod1NativeGrenadeSegment", "int G_Cod1NativeGrenadeImpactBrush"]),
         ("gsc_host/g_cod1_trigger_queue_host.inc", []),
-        ("gsc_host/g_cod1_gsc_test.c", ["static int GscTestChainContact"]),
+        ("gsc_host/g_cod1_gsc_test.c", ["static int GscPlayerTriggerPhase", "static int GscTestChainContact"]),
         ("gsc_host/g_cod1_native_thread_frame.inc", ["int G_Cod1GscActorReadPhase", "int G_Cod1GscMapTriggerPhase"]),
         ("gsc_host/g_cod1_actor_map_previous.inc", ["static uint64_t ActorMapPrefixFrame"]),
     ]:

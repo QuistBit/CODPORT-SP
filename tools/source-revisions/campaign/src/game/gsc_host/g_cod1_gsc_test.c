@@ -2895,8 +2895,9 @@ int G_Cod1MapActorTriggerOffer(const GscEntityRef*actor,uint64_t serial,int now,
        !G_Cod1MapActorTriggerClaim(actor,serial,now,brush,world,contact)||
        !G_Cod1PathTriggerMultipleCurrent(brush))return 0;
     before=g_entities[brush->slot];
-    if(!before.classname||strcmp(before.classname,"trigger_multiple")||!(before.spawnflags&7)||
-       !GscMultipleActivate(brush,actor,&before,world,contact,1))return 0;
+    if(!before.classname||(strcmp(before.classname,"trigger_multiple")&&strcmp(before.classname,"trigger_once"))||
+       !(before.spawnflags&7)||
+       !GscMultipleActivate(brush,actor,&before,world,contact,C1_MULTI_SCRIPT))return 0;
     if(g_debugMove.integer>1)
         G_Printf("[actor trigger] owner=%u trigger=%u tick=%d due=%d\n",
                  actor->slot,brush->slot,now,g_entities[brush->slot].nextthink);
@@ -3152,7 +3153,7 @@ static int GscTestEventPlayerReady( const gentity_t *player, int use ) {
  * GAME 43810 does not enqueue a notification when the VM is inactive.
  * The preceding Sentient lookup and assignment are still required. */
 extern int G_Cod1SentientTouchChain(GscSession*,uint64_t,const GscEntityRef*,const GscEntityRef*);
-static int GscTestChainContact(const GscEntityRef*trigger,const GscEntityRef*player){
+static int GscPlayerTriggerPhase(int *active){
     GscMapExecutionCertificate map={G_Cod1EntityMapEpoch(),GscCampaignProgramCurrent};
     GscSessionSnapshot view;
     int running;
@@ -3168,8 +3169,40 @@ static int GscTestChainContact(const GscEntityRef*trigger,const GscEntityRef*pla
     }else if(view.active_threads||
              !(view.state==GSC_SESSION_PREPARED&&!gscTestGraph.started)&&
              !(view.state==GSC_SESSION_COMPLETED&&gscTestGraph.started))return 0;
+    *active=running;
+    return 1;
+}
+static int GscTestChainContact(const GscEntityRef*trigger,const GscEntityRef*player){
+    int running;
+    if(!GscPlayerTriggerPhase(&running))return 0;
     if(!G_Cod1SentientTouchChain(gscTestSession,gscTestId,trigger,player))return 0;
     return !running||GscMapTriggerOffer(trigger,player,0);
+}
+
+typedef struct {
+    GscEntityRef player;
+    uint64_t session;
+    int now,running;
+} GscPlayerMultiple;
+static int GscPlayerMultipleCurrent(void *user){
+    const GscPlayerMultiple*c=user;
+    int running;
+    return c->now==level.time&&gscTestId==c->session&&!gscTestStopRequested&&
+        G_Cod1EntitySameAllocation(&c->player)&&
+        GscTestEventPlayerReady(g_entities+c->player.slot,0)&&
+        GscPlayerTriggerPhase(&running)&&running==c->running;
+}
+static int GscTestMultipleContact(const GscEntityRef*trigger,const GscEntityRef*player){
+    GscPlayerMultiple c={*player,gscTestId,level.time,0};
+    gentity_t before;
+    if(!GscPlayerTriggerPhase(&c.running)||!G_Cod1PathTriggerMultipleCurrent(trigger))return 0;
+    before=g_entities[trigger->slot];
+    if(!before.classname||(strcmp(before.classname,"trigger_multiple")&&strcmp(before.classname,"trigger_once"))||
+       !before.touch||(before.spawnflags&8))return 0;
+    /* The timer is a physical contact consequence even before main().
+     * Only 43810 needs a running VM. Never dispatch into a prepared VM. */
+    return GscMultipleActivate(trigger,player,&before,GscPlayerMultipleCurrent,&c,
+                               c.running?C1_MULTI_FRAME:C1_MULTI_INACTIVE);
 }
 
 static int GscTestEntityEvent( gentity_t *owner, gentity_t *player,
@@ -3215,6 +3248,13 @@ static int GscTestEntityEvent( gentity_t *owner, gentity_t *player,
         GscTestLeave();
         if(!accepted)G_Error("trigger_friendlychain %u could not resolve its target or queue activation",
                              (unsigned)ref.slot);
+        return accepted;
+    }
+    if(!use&&player&&gscOrdinaryBspSelected&&owner->classname&&
+       (!strcmp(owner->classname,"trigger_multiple")||!strcmp(owner->classname,"trigger_once"))){
+        accepted=!strcmp(event,"trigger")&&GscTestMultipleContact(&ref,&playerRef)&&!gscTestStopRequested;
+        GscTestLeave();
+        if(!accepted)G_Error("CoD1 multiple trigger %u failed to dispatch player contact",(unsigned)ref.slot);
         return accepted;
     }
     if ((gscTestEntityMode >= 11 && gscTestEntityMode<=43) && player && use >= 0) {

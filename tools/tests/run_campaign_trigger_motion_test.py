@@ -59,14 +59,15 @@ void trap_LinkEntity(gentity_t*e){assert(e==g_entities+BRUSH);server(e);}
 """
 
 BIRTH = r"""
+static int once;
 static void prepare(int kind,int flags){
  gentity_t*e=g_entities+BRUSH;
  memset(e,0,sizeof(*e));memset(cod1PathEntities+BRUSH,0,sizeof(*cod1PathEntities));
  fault=0;level.spawning=1;level.num_entities=BRUSH+1;
  e->s.number=BRUSH;e->inuse=1;e->classname="noclass";
  Cod1PathEntityMapBirth(e);
- e->classname=kind==2?"trigger_multiple":kind==3?"trigger_use":"trigger_damage";
- e->model="*29";e->spawnflags=flags;e->wait=.5f;
+ e->classname=kind==2?(once?"trigger_once":"trigger_multiple"):kind==3?"trigger_use":"trigger_damage";
+ e->model="*29";e->spawnflags=flags;e->wait=once?-1.0f:.5f;
  Cod1PathEntityDispatch(e);
  e->r.bmodel=1;e->s.modelindex=29;e->s.eType=ET_INVISIBLE;e->r.svFlags=SVF_NOCLIENT;
  e->r.contents=kind==2?G_Cod1TriggerMultipleContents(flags):CONTENTS_TRIGGER;
@@ -114,6 +115,18 @@ int main(void){
    assert(!EntityControlSetOrigin(NULL,&input,target,NULL,0));stale++;
   }
  }
+ once=1;
+ for(int f=0;f<32;f++){
+  gentity_t*e=g_entities+BRUSH;float target[3]={100,101,103};
+  prepare(2,f);assert(G_Cod1PathTriggerRole(&brush)==2);
+  assert(EntityControlSetOrigin(NULL,&brush,target,NULL,0));
+  e->classname="trigger_multiple";assert(!G_Cod1PathTriggerMultipleCurrent(&brush));
+  e->classname="trigger_once";e->wait=0;assert(!G_Cod1PathTriggerMultipleCurrent(&brush));
+  e->wait=-1;e->touch=NULL;e->think=G_FreeEntity;e->nextthink=10100;
+  assert(G_Cod1PathTriggerMultipleCurrent(&brush));
+  cod1PathEntities[BRUSH].entity.generation++;assert(!G_Cod1PathTriggerMultipleCurrent(&brush));n++;
+ }
+ once=0;
  prepare(5,512);assert(!G_Cod1PathTriggerRole(&brush));
  prepare(5,-1);assert(!G_Cod1PathTriggerRole(&brush));
  prepare(5,56);cod1DamageTriggerOwned[BRUSH]=0;assert(!G_Cod1PathTriggerRole(&brush));

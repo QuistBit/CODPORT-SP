@@ -18,7 +18,8 @@ static int GscVehicleBrushRole(const GscEntityRef *brush){
     if(!e->classname||!e->inuse)return 0;
     if(!strcmp(e->classname,"trigger_damage"))
         return G_Cod1PathTriggerRole(brush)==5?5:0;
-    return !strcmp(e->classname,"trigger_multiple")&&(e->r.contents&8)&&
+    return (!strcmp(e->classname,"trigger_multiple")||!strcmp(e->classname,"trigger_once"))&&
+           (e->r.contents&8)&&
            (e->spawnflags&16)&&G_Cod1PathTriggerMultipleCurrent(brush)?2:0;
 }
 static int GscVehicleBrushCurrent(GscVehicleMethodLease *l,const GscEntityRef *brush,
@@ -38,8 +39,9 @@ static int GscMultipleCurrent(const GscEntityRef*trigger,const GscEntityRef*sour
         !memcmp(before,g_entities+trigger->slot,sizeof(*before))&&
         G_Cod1EntityCapture(g_entities+source->slot,&live)&&!memcmp(source,&live,sizeof(live));
 }
+enum { C1_MULTI_FRAME, C1_MULTI_SCRIPT, C1_MULTI_INACTIVE };
 static int GscMultipleActivate(const GscEntityRef*brush,const GscEntityRef*actor,
-                               const gentity_t*before,int(*current)(void*),void*ctx,int fromVm){
+                               const gentity_t*before,int(*current)(void*),void*ctx,int producer){
     GscEntityRef trigger=*brush,source=*actor;
     gentity_t*e;
     int linked;
@@ -51,7 +53,7 @@ static int GscMultipleActivate(const GscEntityRef*brush,const GscEntityRef*actor
        (e->think&&e->think!=multi_wait)||(e->nextthink&&e->think!=multi_wait)||
        (!linked&&e->wait>0&&!e->nextthink&&!G_Cod1RngOwnerReady())||
        !GscMultipleCurrent(brush,actor,before,current,ctx)||
-       !GscMapTriggerOffer(&trigger,&source,fromVm)||
+       (producer!=C1_MULTI_INACTIVE&&!GscMapTriggerOffer(&trigger,&source,producer==C1_MULTI_SCRIPT))||
        memcmp(&trigger,brush,sizeof(trigger))||memcmp(&source,actor,sizeof(source))||
        !GscMultipleCurrent(brush,actor,before,current,ctx)||
        linked!=G_Cod1TriggerLinkEnabled(&trigger))return 0;
@@ -108,7 +110,7 @@ static int GscVehicleTouchBrush(GscVehicleMethodLease *l,const GscEntityRef *bru
      * even if the brush has no touch handler. 1201A then skips 43A40
      * for a damage brush. A collision is not a segment hit. */
     if(role==5)return 1;
-    if(!GscMultipleActivate(brush,&l->q.owner,before,GscVehicleTouchOwner,l,0)||
+    if(!GscMultipleActivate(brush,&l->q.owner,before,GscVehicleTouchOwner,l,C1_MULTI_FRAME)||
        !GscVehicleRef(&vehicle,&l->q.owner)||!GscVehicleRef(&trigger,brush))return 0;
     if(g_debugMove.integer>1)
         G_Printf("[vehicle touch] owner=%u trigger=%u tick=%d touch=%d/%d due=%d\n",

@@ -42,6 +42,7 @@ static int session,*gscTestSession=&session;
 static uint64_t gscTestId=81;
 static int linked,active,map,match,count,fail,changes,steps,randomReady,draws,actorMode,claim,linkThink;
 static int G_Cod1TriggerLinkEnabled(const GscEntityRef*q){return q->slot==4&&linkThink;}
+static int gscTestStopRequested,started=1;
 static int emitted[20],receiver[20],source[20],contacts,dead;
 static uint32_t randomValue;
 static void G_Printf(const char*fmt,...){(void)fmt;}
@@ -82,6 +83,9 @@ static int trap_EntityContact(vec3_t lo,vec3_t hi,const gentity_t*brush){
 static int issue(const GscEntityRef*recv,const GscEntityRef*src,int type){
  assert(steps<20);receiver[steps]=recv->slot;source[steps]=src->slot;emitted[steps++]=type;
  if(changes==8&&steps==1)damageOwner=0;
+ if(changes==9&&steps==1)started=0;
+ if(changes==10&&steps==1)gen[0]++;
+ if(changes==11&&steps==1)level.time++;
  if(changes==4&&steps==1)gen[4]++;
  if(changes==5&&steps==2)gen[2]++;
  if(changes==6&&steps==3)g_entities[4].random=1;
@@ -103,6 +107,12 @@ int G_Cod1MapActorTriggerClaim(const GscEntityRef*a,uint64_t serial,int now,
     current!=world||!current(ctx))return 0;
  claim=1;return 1;
 }
+static int GscPlayerTriggerPhase(int*r){*r=started;return active;}
+static int GscTestEventPlayerReady(const gentity_t*e,int use){return e==g_entities&&!use&&e->inuse;}
+static int G_Cod1EntitySameAllocation(const GscEntityRef*r){
+ GscEntityRef now;
+ return r->slot<MAX_GENTITIES&&G_Cod1EntityCapture(g_entities+r->slot,&now)&&GscVehicleRef(r,&now);
+}
 @BRIDGE@
 static GscVehicleMethodLease l={.q.owner={2,1,91}};
 static Row row={.record.origin={1,2,3},.topology.firstModelBounds={{-62,-40,0},{62,44,150}}};
@@ -111,7 +121,7 @@ static gentity_t*reset(void){
  memset(g_entities,0,sizeof(g_entities));memset(gen,0,sizeof(gen));gen[2]=gen[4]=1;
  level.time=10100;level.num_entities=5;
  l.row=&row;map=active=linked=count=match=randomReady=1;
- g_entities[2].inuse=1;claim=0;
+ g_entities[2].inuse=1;claim=0;gen[0]=g_entities[0].inuse=started=1;
  randomValue=16384;dead=steps=contacts=changes=draws=fail=0;
  e->wait=.5f;e->random=.125f;e->inuse=1;e->spawnflags=24;e->r.contents=8;e->classname="trigger_multiple";
  return e;
@@ -140,7 +150,8 @@ int main(void){
  }
  for(i=16;i<32;i++){
   e=reset();e->spawnflags=i;if(!(i&8))e->touch=player;
-  e->wait=(i%2)?-1.0f:0.0f;assert(GscVehicleTouches(&l));verify(0);
+  if(i==16||i==24)e->classname="trigger_once";
+  e->wait=(i%2||i==16||i==24)?-1.0f:0.0f;assert(GscVehicleTouches(&l));verify(0);
   assert(!draws&&!e->touch&&e->nextthink==10200&&e->think==G_FreeEntity);
   assert(GscVehicleTouches(&l)&&steps==3&&contacts==1);
   level.time=10199;run_due(e);assert(!dead);
@@ -187,6 +198,38 @@ int main(void){
   e=reset();fail=i;assert(!GscVehicleTouches(&l)&&!e->nextthink&&!e->activator);
   assert(steps==(i==5?1:i==6?3:i));
  }
+ {
+  GscEntityRef p={0,1,91},b={4,1,91};
+  for(i=0;i<32;i++){
+   e=reset();e->spawnflags=i;e->touch=player;e->wait=-1;e->classname="trigger_once";
+   if(i&8){assert(!GscTestMultipleContact(&b,&p)&&!steps&&!e->nextthink);continue;}
+   assert(GscTestMultipleContact(&b,&p)&&steps==1&&emitted[0]==2&&source[0]==0&&receiver[0]==4);
+   assert(!draws&&!e->touch&&e->think==G_FreeEntity&&e->activator==g_entities);
+   assert(!GscTestMultipleContact(&b,&p)&&steps==1);
+   level.time+=99;run_due(e);assert(!dead);
+   level.time++;run_due(e);assert(dead==1&&!e->inuse);
+  }
+  e=reset();e->spawnflags=0;e->touch=player;
+  assert(GscTestMultipleContact(&b,&p)&&steps==1&&draws==1&&e->nextthink==10600);
+  level.time+=50;assert(GscTestMultipleContact(&b,&p)&&steps==2&&draws==1&&e->nextthink==10600);
+  level.time=10600;run_due(e);assert(!e->nextthink);
+  e=reset();e->spawnflags=0;e->touch=player;started=0;e->wait=-1;e->classname="trigger_once";
+  assert(GscTestMultipleContact(&b,&p)&&!steps&&!draws&&!e->touch&&e->nextthink==10200);
+  for(i=0;i<10;i++){
+   e=reset();e->spawnflags=0;e->touch=player;
+   if(i==0)map=0;
+   if(i==1)active=0;
+   if(i==2)linked=0;
+   if(i==3)gen[0]++;
+   if(i==4)gen[4]++;
+   if(i==5)randomReady=0;
+   if(i==6)fail=1;
+   if(i>6)changes=i+2;
+   assert(!GscTestMultipleContact(&b,&p)&&!e->activator&&!e->nextthink&&!draws);
+   assert(steps==(i>=6));
+  }
+  puts("PASS player activation before and after VM start, flag zero, idle timer and retired player");
+ }
  actorMode=1;
  for(i=1;i<=4;i*=2)for(int mask=0;mask<=24;mask+=8){
   GscEntityRef sourceRef={2,1,91},brushRef={4,1,91};
@@ -199,7 +242,7 @@ int main(void){
   assert(G_Cod1MapActorTriggerOffer(&sourceRef,71,level.time,&brushRef,world,&active));
   assert(steps==2&&draws==1&&e->nextthink==10600);
   level.time=10600;run_due(e);assert(!e->nextthink);
-  e=reset();e->spawnflags=mask|i;e->wait=-1;
+  e=reset();e->spawnflags=mask|i;e->wait=-1;if(i==2)e->classname="trigger_once";
   if(!(mask&8))e->touch=player;
   assert(G_Cod1MapActorTriggerOffer(&sourceRef,71,level.time,&brushRef,world,&active));
   assert(steps==1&&draws==0&&!e->touch&&e->think==G_FreeEntity&&e->nextthink==10200);
@@ -242,12 +285,14 @@ def main():
     args = parser.parse_args()
     frame = (GAME / "gsc_host/g_cod1_vehicle_frame.inc").read_text(encoding="utf-8")
     main = (GAME / "g_main.c").read_text(encoding="utf-8")
-    tick = main[main.index("    /* An actor or vehicle enters the multiple"):main.index("    if (ent->think==G_Cod1NativeDamageTriggerThink)")]
+    tick = main[main.index("    /* A player, actor or vehicle enters the multiple"):main.index("    if (ent->think==G_Cod1NativeDamageTriggerThink)")]
     host = (GAME / "gsc_host/g_cod1_gsc_test.c").read_text(encoding="utf-8")
     a = host.index("extern int G_Cod1MapActorTriggerClaim(")
     b = host.index("\n}", a) + 2
     code = CHECK.replace("@BRIDGE@", frame[frame.index("/* 11E10"):frame.index('#include "../../qcommon/cod1_native_start_origin.h"')] +
-                         host[a:b] +
+                         host[a:b] + "\n" +
+                         host[host.rindex("typedef struct {", 0, host.index("} GscPlayerMultiple;")):
+                              host.index("static int GscTestEntityEvent(")] +
                          "\n#define G_Cod1MapEntities() 1\nstatic void run_due(gentity_t *ent){\n" + tick + "}\n")
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)

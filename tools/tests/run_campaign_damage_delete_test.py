@@ -51,6 +51,7 @@ static int ScriptItemBody(const GscEntityRef*r){assert(0);return 0;}
 typedef struct {
  GscEntityRef entity;
  unsigned flags,nativeContents;int present,birth,kind,projected,model,spawnflags;
+ int once;
  float multipleWait,multipleRandom;
  struct {float mins[3],maxs[3];} shape;
  const char*modelName;
@@ -61,11 +62,11 @@ static void G_FreeEntity(gentity_t*e){assert(0);}
 @BRIDGE@
 static void multiple(void){
  int i,f,passed=0;
- for(f=1;f<=31;f++)for(i=0;i<34;i++){
+ for(f=0;f<=31;f++)for(i=0;i<38;i++){
   GscEntityRef ref={17,9,3};
   gentity_t*e=g_entities+9;
   C1PathEntityRecord*r=cod1PathEntities+9;
-  int ok=i<3||(i==3&&(f&(7|16)));
+  int ok=i<4||i==34;
   live=allowed=1;
   memset(e,0,sizeof(*e));memset(r,0,sizeof(*r));
   e->s.number=9;e->s.eType=ET_INVISIBLE;e->r.linked=e->r.bmodel=1;e->r.svFlags=SVF_NOCLIENT;
@@ -110,6 +111,10 @@ static void multiple(void){
    case 31:r->shape.mins[0]++;break;
    case 32:e->think=G_FreeEntity;e->touch=0;e->wait=r->multipleWait=0;e->nextthink=0;break;
    case 33:e->use=1;break;
+   case 34:r->once=1;e->classname="trigger_once";e->wait=r->multipleWait=-1;e->touch=0;e->think=G_FreeEntity;break;
+   case 35:r->once=1;e->classname="trigger_once";break;
+   case 36:r->once=1;break;
+   case 37:e->classname="trigger_once";break;
   }
   assert(EntityDeleteEligible(&ref)==ok);
   if(!ok)continue;
@@ -123,8 +128,8 @@ static void multiple(void){
   r->nativeContents^=4;assert(!DeleteTransactionOrdinaryCurrent(&ref));r->nativeContents^=4;
   assert(DeleteTransactionOrdinaryCurrent(&ref));
  }
- assert(passed==123);
- puts("PASS 1054 multiple trigger cases, 123 verified unlink transitions and retained timer callbacks");
+ assert(passed==160);
+ printf("PASS %d multiple/once cases, %d verified unlink transitions and retained timer callbacks\n",f*i,passed);
 }
 int main(void){
  int i;

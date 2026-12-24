@@ -218,7 +218,7 @@ uint32_t G_Cod1TriggerMultipleContents(int f){
 }
 typedef struct {gentity_t body;char model[MAX_QPATH];} C1MultipleInput;
 static int Cod1MultipleClass(const gentity_t*e){
- return e->classname&&(!strcmp(e->classname,"trigger_multiple")||
+ return e->classname&&(!strcmp(e->classname,"trigger_multiple")||!strcmp(e->classname,"trigger_once")||
         (!strcmp(e->classname,"trigger_friendlychain")&&e->target&&*e->target));
 }
 static int Cod1MultipleCapture(C1MultipleInput*b,const gentity_t*e){
@@ -255,6 +255,7 @@ static void G_Cod1SpawnEventTrigger( gentity_t *ent, const GscEntityRef *ref, qb
 	int index, count;
 	int *admissions;
     C1MultipleInput input;int profile=0;
+    const int once=!useBridge&&ent->classname&&!strcmp(ent->classname,"trigger_once");
     const int chain=!useBridge&&ent->classname&&!strcmp(ent->classname,"trigger_friendlychain");
     G_Cod1TriggerInert(ent);
     if(!useBridge){
@@ -286,7 +287,10 @@ static void G_Cod1SpawnEventTrigger( gentity_t *ent, const GscEntityRef *ref, qb
         ent->use=G_Cod1TriggerUse;
     }else{
         if(!Cod1MultipleSame(&input,ref,ent,0,index))return;
-        if(!chain){
+        /* 43D90 uses the same contact channels and activation as 43A60,
+         * with a fixed one-shot wait. Neither delay key is parsed here. */
+        if(once)ent->wait=-1.0f;
+        else if(!chain){
             G_SpawnFloat("wait","0.5",&ent->wait);
             G_SpawnFloat("random","0",&ent->random);
             if(!isfinite(ent->wait)||!isfinite(ent->random))return;
@@ -631,6 +635,22 @@ void Enable_Trigger_Touch( gentity_t *ent ) {
 
 }
 
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+static int Cod1DispatchMultiple(gentity_t *ent){
+    GscEntityRef ref;
+    int selected;
+    gentity_t dispatch;
+    if(!G_Cod1MapEntities()||g_gametype.integer!=GT_SINGLE_PLAYER)return 0;
+    if(!G_Cod1EntityCapture(ent,&ref))return 1;
+    dispatch=*ent;
+    selected=G_Cod1GscTestEntityEventsEnabled();
+    if(!G_Cod1EntitySameAllocation(&ref)||memcmp(ent,&dispatch,sizeof(dispatch)))return 1;
+    if(!selected)return 0;
+    G_Cod1SpawnEventTrigger(ent,&ref,qfalse);
+    return 1;
+}
+#endif
+
 /*QUAKED trigger_multiple (.5 .5 .5) ? AI_Touch
 "wait" : Seconds between triggerings, 0.5 default, -1 = one time only.
 "random"	wait variance, default is 0
@@ -640,23 +660,7 @@ so, the basic time between firing is a random time between
 */
 void SP_trigger_multiple( gentity_t *ent ) {
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
-	if ( G_Cod1MapEntities() && g_gametype.integer == GT_SINGLE_PLAYER ) {
-		GscEntityRef ref;
-		int selected;
-        gentity_t dispatch;
-		if ( !G_Cod1EntityCapture( ent, &ref ) ) {
-			return;
-		}
-		dispatch=*ent;
-        selected = G_Cod1GscTestEntityEventsEnabled();
-		if ( !G_Cod1EntitySameAllocation( &ref ) || memcmp(ent,&dispatch,sizeof(dispatch)) ) {
-			return;
-		}
-		if ( selected ) {
-			G_Cod1SpawnEventTrigger( ent, &ref, qfalse );
-			return;
-		}
-	}
+    if(Cod1DispatchMultiple(ent))return;
 #endif
 	G_SpawnFloat( "wait", "0.5", &ent->wait );
 	G_SpawnFloat( "random", "0", &ent->random );
@@ -1153,6 +1157,9 @@ Once triggered, this entity is destroyed
 (you can actually do the same thing with trigger_multiple with a wait of -1)
 */
 void SP_trigger_once( gentity_t *ent ) {
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+    if(Cod1DispatchMultiple(ent))return;
+#endif
 	ent->wait   = -1;           // this will remove itself after one use
 	ent->touch  = Touch_Multi;
 	ent->use    = Use_Multi;
