@@ -209,7 +209,7 @@ static int Cod1ContactAreas(const cod1ActorLease_t*lease,unsigned team,int(*curr
  int brushes=0;
  int narrow=1;
  C1CWWorld*w=&cod1ContactWorld;
- int slots[MAX_GENTITIES],i,pass,n,status,ok=0;
+ int slots[MAX_GENTITIES],order[MAX_GENTITIES],i,pass,n,status,ok=0;
  cod1SpatialAreaQuery_t q;
  const gentity_t*e;
  if(w->busy){w->cancelled=1;return 0;}
@@ -231,9 +231,9 @@ static int Cod1ContactAreas(const cod1ActorLease_t*lease,unsigned team,int(*curr
  }
  if(!Cod1ContactSweep(w,1))goto done;
  q=w->box;
- n=trap_EntitiesInBox(q.mins,q.maxs,slots,MAX_GENTITIES);
+ n=trap_EntitiesInBox(q.mins,q.maxs,order,MAX_GENTITIES);
  if(memcmp(&q,&w->box,sizeof(q))||current(ctx)!=1||!Cod1ContactSweep(w,0)||
-    !Cod1ContactListed(w,n,slots,0))goto done;
+    !Cod1ContactListed(w,n,order,0))goto done;
  for(pass=w->teamMask?0:1;pass<2;pass++){
   cod1SpatialAreaQuery_t expected=w->box;
   expected.contentsMask=pass?0x800000u:w->teamMask;
@@ -256,7 +256,7 @@ static int Cod1ContactAreas(const cod1ActorLease_t*lease,unsigned team,int(*curr
     if(!notify||(v->kind!=25&&v->kind!=22))goto done;
     ++brushes;
    }
-   if(brushes&&!(narrow=Cod1ContactBrushes(w,current,ctx,notify)))goto done;
+   if(brushes&&!(narrow=Cod1ContactBrushes(w,current,ctx,notify,order)))goto done;
   }else if(brushes&&!Cod1ContactBrushesCurrent(w))goto done;
  }
  ok=narrow;

@@ -38,7 +38,9 @@ int R243MapTouch(GscRuntime*r,const GscActorControllerRequest*q,
     !gsc_runtime_r243_controller_storage_separate(r,brush,sizeof(*brush))||
     !brush->generation||brush->epoch!=q->entity.epoch||brush->slot==q->entity.slot)return 0;
  c=r->r243_controller_capture;
- if(c->contact)return 0;
+ if((c->contact!=0&&c->contact!=2)||brush->slot/32>=sizeof(c->contactSlots)/sizeof(c->contactSlots[0])||
+    (c->contactSlots[brush->slot/32]&(1u<<(brush->slot%32))))return 0;
+ c->contactSlots[brush->slot/32]|=1u<<(brush->slot%32);
  p.actor=q->entity;p.brush=*brush;c->contact=1;
  for(side=0;side<2;side++){
   const GscEntityRef*owner=side?&p.actor:&p.brush;

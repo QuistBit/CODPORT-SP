@@ -118,32 +118,37 @@ static int Cod1ContactBrushesCurrent(const C1CWWorld*w){
  }
  return 1;
 }
-/* The current MAIN transaction owns one brush/actor event pair.
- * Reject two true overlaps before either delivery. Never select one
- * according to enumeration order or substitute an area hit for a touch. */
-static int Cod1ContactBrushes(C1CWWorld*w,int(*current)(void*),void*ctx,C1CWNotify notify){
- const C1NWRow*hit=NULL;
- int i,solid,count=0;
- if(!notify||w->pending)return 0;
- for(i=0;i<w->used;i++){
-  const C1NWRow*v=w->rows+i;
+/* 11E10 considers every matching brush. Both ENGINE area queries walk
+ * the same sector lists. Keep the unfiltered order, since a projected
+ * damage brush cannot appear in the physical team list. Test every
+ * capsule before taking the first delivery claim. */
+static int Cod1ContactBrushes(C1CWWorld*w,int(*current)(void*),void*ctx,C1CWNotify notify,
+                              const int*order){
+ unsigned short bySlot[MAX_GENTITIES]={0},hits[MAX_GENTITIES];
+ int i,solid,count=0,used=w->used,matched=0;
+ if(!notify||!order||w->pending||used<0||used>MAX_GENTITIES)return 0;
+ for(i=0;i<used;i++){
+  unsigned slot=w->rows[i].ref.slot;
+  if(slot>=MAX_GENTITIES||bySlot[slot])return 0;
+  bySlot[slot]=(unsigned short)(i+1);
+ }
+ for(i=0;i<used;i++){
+  unsigned slot=(unsigned)order[i];
+  const C1NWRow*v;
+  if(slot>=MAX_GENTITIES||!bySlot[slot])return 0;
+  v=w->rows+bySlot[slot]-1;bySlot[slot]=0;
   if((v->kind!=25&&v->kind!=22)||!(v->nativeContents&w->teamMask))continue;
   if(v->kind==22){
    if(!Cod1ContactBrush(v))return 0;
-   if(g_entities[v->ref.slot].think==G_FreeEntity)continue;
+   if(g_entities[slot].think==G_FreeEntity)continue;
   }
   ++count;solid=Cod1ContactCapsule(w,v,current,ctx);
-  if(!solid)return 0;
-  if(solid==2){
-   if(hit)return 0;
-   hit=v;
-  }
+  if(!solid||w->used!=used)return 0;
+  if(solid==2)hits[matched++]=(unsigned short)(v-w->rows);
  }
- if(!hit)return 1;
- /* The last capsule already validated the actor and the full sweep.
-  * Recheck the earlier brush bindings before making any offer. */
- if(count>1&&!Cod1ContactBrushesCurrent(w))return 0;
- {
+ for(i=0;i<matched;i++){
+  const C1NWRow*hit=w->rows+hits[i];
+  if(w->used!=used||(count>1&&!Cod1ContactBrushesCurrent(w)))return 0;
   C1CWContact c={w,hit,hit->ref,current,ctx,0,0};
   int ok;
   gentity_t before;
@@ -160,6 +165,7 @@ static int Cod1ContactBrushes(C1CWWorld*w,int(*current)(void*),void*ctx,C1CWNoti
    c.delivering=0;
   }
   w->pending=NULL;
-  return ok?2:0;
+  if(!ok||w->used!=used)return 0;
  }
+ return matched?2:1;
 }

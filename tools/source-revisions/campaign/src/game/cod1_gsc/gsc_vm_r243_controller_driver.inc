@@ -58,6 +58,9 @@ typedef struct {
  Task*running;uint64_t runningSerial;int runningFunction;uint32_t turretMain;
  R243ControllerMainOwner*updating;R243ControllerMainOwner updateSeal;
  int contact;
+ /* GAME exposes 10-bit entity slots. A controller UPDATE may touch
+  * several different brushes but can consume each allocation only once. */
+ uint32_t contactSlots[1024/32];
 } R243MainCapture;
 
 /* First member is the capture identity. Protect the complete enclosing call
