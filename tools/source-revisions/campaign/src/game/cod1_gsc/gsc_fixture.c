@@ -86,6 +86,12 @@ enum { E_NUMBER, E_STRING, E_LOCALIZED_STRING, E_VAR, E_UNARY, E_BINARY, E_ISDEF
        E_FIELD, E_INDEX, E_NATIVE_CALL, E_METHOD_CALL, E_VECTOR, E_ANIM_REF,
        E_DYNAMIC_CALL, E_EMPTY_ARRAY, E_SCOPED_CALL, E_CAST, E_FUNC_REF,
        E_ANIMTREE_VALUE, E_RAW_STRING, E_RAW_LOCALIZED_STRING, E_THREAD_CALL };
+#if defined(COD1_GSC_AUDIT_DECIMALS)
+/* The offline inventory can keep an unconverted operand to inspect
+ * references elsewhere in the function. It never has a numeric value
+ * and is not accepted as a switch label. No VM can run this profile. */
+enum {T_AUDIT_DECIMAL=T_BIT_AND_ASSIGN+1,E_AUDIT_DECIMAL=E_THREAD_CALL+1};
+#endif
 typedef struct { int kind, op, a, b, integer, argc, line, target, owner_module, float_arithmetic,
                  args[MAX_PARAMS];
                  float number; int32_t integer_value; char name[128], module[MAX_MODULE_PATH];
@@ -1531,6 +1537,12 @@ static void next(Parser *p) {
         if (!dot) {
             errno=0;integer=strtol(t->word,&end,10);
             if (errno||*end||integer<INT_MIN||integer>INT_MAX) {
+#if defined(COD1_GSC_AUDIT_DECIMALS)
+                if(!*end&&(errno==ERANGE||(!errno&&integer>INT_MAX))){
+                    t->type=T_AUDIT_DECIMAL;
+                    return;
+                }
+#endif
                 fail(p,t->line,t->col,"integer outside int32 range");t->type=T_INVALID;return;
             }
             t->integer=1;t->integer_value=(int32_t)integer;
@@ -1874,6 +1886,13 @@ static int primary(Parser *p,GscProgram *g,int thread_suffix) {
         out=new_expr(p,g,e);
         return out<0?-1:postfix(p,g,out,1);
     }
+#if defined(COD1_GSC_AUDIT_DECIMALS)
+    if(p->tok.type==T_AUDIT_DECIMAL){
+        e.kind=E_AUDIT_DECIMAL;
+        str_copy(e.name,sizeof(e.name),p->tok.word);
+        out=new_expr(p,g,e);next(p);return out;
+    }
+#endif
     if (p->tok.type==T_NUMBER) {
         e.kind=E_NUMBER;e.number=p->tok.number;e.integer=p->tok.integer;
         e.integer_value=p->tok.integer_value;
@@ -6813,6 +6832,10 @@ static int runtime_admission_preflight(const GscProgram *program,const Func *sel
         if(error&&error_size)snprintf(error,error_size,"invalid compiled program");
         return 0;
     }
+#if defined(COD1_GSC_AUDIT_DECIMALS)
+    if(error&&error_size)snprintf(error,error_size,"offline decimal inventory cannot execute GSC");
+    return 0;
+#endif
     const GscPreflightRange range = preflight_range(program, selected);
     if(program->dynamic_randomfloat_mode!=dynamic_randomfloat) {
         if(error&&error_size)snprintf(error,error_size,"dynamic randomfloat program and runtime selectors must match");

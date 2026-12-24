@@ -3,6 +3,8 @@
 Pass PK3s in increasing VFS priority. The final occurrence wins. No extraction,
 script execution, executable or asset patches. This is the campaign map linker
 profile, without runtime host checks. Pass --script-only to omit all BSP roots.
+--audit-decimals builds a non-executable GSC profile which retains out-of-range
+integer expressions as text. Affected graphs cannot receive "bound" status.
 """
 import argparse
 from collections import Counter, defaultdict
@@ -17,7 +19,7 @@ import zipfile
 from run_campaign_vehicle_event_test import CAMPAIGN, ROOT, stage
 
 
-def build(path, asan=False):
+def build(path, asan=False, audit_decimals=False):
     stage(path)
     spawn = (CAMPAIGN / "src/game/g_spawn.c").read_text(encoding="utf-8")
     a = spawn.index("qboolean    G_SpawnString(")
@@ -28,13 +30,17 @@ def build(path, asan=False):
         encoding="utf-8")
     unit = ROOT / "tools/tests/campaign_script_inventory.c"
     check = ["/Zi", "/fsanitize=address"] if asan else []
+    if audit_decimals:
+        check.append("/DCOD1_GSC_AUDIT_DECIMALS")
     subprocess.run(["cl", "/nologo", "/W3", "/MT", "/Od", "/std:c11", "/Gy", "/Gw", *check,
                     "/D_CRT_SECURE_NO_WARNINGS", "/Isrc/game", "/Isrc/game/cod1_gsc", "/I.",
                     "/I" + str(CAMPAIGN / "src/game"), "/I" + str(ROOT / "src/game"),
                     unit, unit.with_name("campaign_bsp_roots.c"), ROOT / "src/game/q_shared.c",
                     "src/game/cod1_gsc/gsc_session.c", "src/game/cod1_gsc/gsc_native_imports.c",
                     "/link", "/opt:ref", "/incremental:no", "/stack:8388608"], cwd=path, check=True)
-    return path / "campaign_script_inventory.exe"
+    binary = path / "campaign_script_inventory.exe"
+    subprocess.run([binary, "--check-profile"], check=True)
+    return binary
 
 
 def canonical(name):
@@ -84,6 +90,13 @@ def scan(exe, modules):
         elif tag == "T":
             if v[0] not in m["trees"]:
                 m["trees"].append(v[0])
+        elif tag == "W":
+            owner, line, col, text = v
+            if (owner.lower() not in m["functions"] or not text.isdecimal()
+                    or int(text) <= 2147483647 or int(line) < 1 or int(col) < 1):
+                raise ValueError("unidentified decimal operand")
+            m.setdefault("unconverted", []).append(dict(function=owner, line=int(line),
+                                                        column=int(col), spelling=text))
         elif tag == "C":
             kind, number, owner, module, name, argc, local, computed = v
             m["calls"].append((int(kind), int(number), owner, canonical(module),
@@ -268,6 +281,10 @@ def link(exe, modules, catalogs, records, roots, entry, bsp=None):
                               unlinked_turret_scripts=sorted(set(bsp["turret_scripts"].values()) - set(group) - {""}))
     reached = set()
     summary.update(static_calls(records, group, entry, reached))
+    wide = [dict(site, module=k, named=(k, site["function"].lower()) in reached)
+            for k in group for site in records.get(k, {}).get("unconverted", ())]
+    if wide:
+        summary["unconverted_decimals"] = wide
     summary.update(explicit_modules=len(closure(records, [entry])), trees=trees)
     leaves = []
     missing = [t for t in trees if t not in catalogs]
@@ -289,7 +306,10 @@ def link(exe, modules, catalogs, records, roots, entry, bsp=None):
         status, *rows = run(exe, payload, entry)
         tag, *detail = status.split("\t")
         summary["stage"] = tag
-        if tag == "bound":
+        if tag in ("bound", "decimal audit"):
+            total = int(detail[3]) if tag == "decimal audit" else 0
+            if total != len(wide) or bool(total) != (tag == "decimal audit"):
+                raise ValueError(f"{entry} decimal inventory changed during link")
             if int(detail[0]) != summary["functions"]:
                 raise ValueError(f"{entry} function count changed during link")
             summary["resolved_handles"] = int(detail[2])
@@ -351,10 +371,16 @@ def main():
     parser.add_argument("archives", type=Path, nargs="+")
     parser.add_argument("--map", dest="maps", action="append", metavar="maps/name")
     parser.add_argument("--script-only", action="store_true")
+    parser.add_argument("--audit-decimals", action="store_true",
+                        help="Keep unresolved decimal operands in a separate, non-executable link report")
+    parser.add_argument("--asan", action="store_true")
     parser.add_argument("--report", type=Path, required=True)
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as work:
-        result = report(build(Path(work)), args.archives, args.maps, args.script_only)
+        binary = build(Path(work), args.asan, args.audit_decimals)
+        result = report(binary, args.archives, args.maps, args.script_only)
+        if args.audit_decimals:
+            result["scope"] += " Offline decimal audit. No integer value was assigned to unresolved operands."
     with args.report.open("x", encoding="utf-8") as out:
         json.dump(result, out, indent=2, sort_keys=True)
         out.write("\n")

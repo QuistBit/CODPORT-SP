@@ -45,6 +45,17 @@ static int inventory(uint32_t count){
                 if(!gsc_program_link_function_get(g,i,&fn))return 4;
                 printf("D\t%s\t%d\n",fn.name,fn.argc);
             }
+#if defined(COD1_GSC_AUDIT_DECIMALS)
+            /* Enumerate committed expressions only, never speculative tokens. */
+            for(int i=0;i<g->func_count;++i){
+                const Func*f=g->funcs+i;
+                for(int j=f->expr_start;j<f->expr_end;++j){
+                    const Expr*e=g->expr+j;
+                    if(e->kind==E_AUDIT_DECIMAL)
+                        printf("W\t%s\t%d\t%d\t%s\n",f->name,e->audit_line,e->audit_col,e->name);
+                }
+            }
+#endif
             n=gsc_program_string_literal_count(g);
             for(int i=0;i<n;++i){
                 GscStringLiteralInfo literal;
@@ -214,7 +225,13 @@ static int bundle(uint32_t count,const char*entry){
     if(!gsc_program_bind_map(g,&resources,&bound)){
         printf("binding\tdeclared trees or referenced leaves refused\n");goto done;
     }
-    printf("bound\t%d\t%d\t%d\n",gsc_program_link_function_count(g),bound->entry_count,resolved);
+    unsigned unconverted=0;
+#if defined(COD1_GSC_AUDIT_DECIMALS)
+    for(int i=0;i<g->expr_count;i++)unconverted+=g->expr[i].kind==E_AUDIT_DECIMAL;
+#endif
+    if(unconverted)printf("decimal audit\t%d\t%d\t%d\t%u\n",gsc_program_link_function_count(g),
+                          bound->entry_count,resolved,unconverted);
+    else printf("bound\t%d\t%d\t%d\n",gsc_program_link_function_count(g),bound->entry_count,resolved);
     /* The receiver preflight deliberately permits an unbound name. Inspect
      * the committed IR, including expression receivers, after all profile
      * selectors and local/qualified shadowing decisions have run. */
@@ -276,8 +293,41 @@ static int bsp_rows(uint32_t count,int weapons){
     }
     return 0;
 }
+static int decimal_profile_check(void){
+    static const char *values[]={"2147483648","9999999999","100000000000"};
+    static const char code[]="main(){ /* 9999999999 */ s=\"2147483648\";\n"
+        "x=2147483647; y=7777777777.0; a=2147483648; b=(9999999999); c=-100000000000; }";
+    char why[512]={0};
+    GscProgram*g=gsc_compile("main(){x=2147483647;}",why,sizeof(why));
+    if(!g||g->expr_count!=1||g->expr[0].kind!=E_NUMBER||!g->expr[0].integer||
+       g->expr[0].integer_value!=INT_MAX)return 15;
+#if defined(COD1_GSC_AUDIT_DECIMALS)
+    if(gsc_runtime_new(g,NULL,NULL,why,sizeof(why))||!strstr(why,"offline decimal inventory"))return 16;
+#endif
+    gsc_program_free(g);
+    if(gsc_compile("main(){x=9999999999e+;}",why,sizeof(why))||!strstr(why,"bad numeric exponent"))return 17;
+    if(gsc_compile("main(){x=1e+90;}",why,sizeof(why))||!strstr(why,"outside float32 range"))return 18;
+    g=gsc_compile(code,why,sizeof(why));
+#if defined(COD1_GSC_AUDIT_DECIMALS)
+    if(!g){fprintf(stderr,"%s\n",why);return 19;}
+    int n=0;
+    for(int j=0;j<g->expr_count;j++)if(g->expr[j].kind==E_AUDIT_DECIMAL){
+        const Expr*e=g->expr+j;
+        if(n>=3||strcmp(e->name,values[n])||e->integer||e->audit_line!=2||
+           e->audit_col!=(strstr(strchr(code,'\n'),values[n])-strchr(code,'\n')))return 20;
+        n++;
+    }
+    if(n!=3||gsc_runtime_new(g,NULL,NULL,why,sizeof(why))||!strstr(why,"offline decimal inventory"))return 21;
+    gsc_program_free(g);
+#else
+    (void)values;
+    if(g||!strstr(why,"integer outside int32 range"))return 22;
+#endif
+    return 0;
+}
 int main(int argc,char**argv){
     uint32_t count;
+    if(argc==2&&!strcmp(argv[1],"--check-profile"))return decimal_profile_check();
     _setmode(_fileno(stdin),_O_BINARY);
     if(fread(&count,4,1,stdin)!=1)return 11;
     if(argc==1)return inventory(count);
