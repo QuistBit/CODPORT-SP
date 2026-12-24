@@ -828,13 +828,51 @@ static int ActorMapFacialCurrent(C1ActorMapCommand*m,C1MapClipRead*saved,int fin
  if(finish)return !memcmp(saved,&item,sizeof(item));
  memcpy(saved,&item,sizeof(item));return 1;
 }
+extern int G_Cod1GscMapPredictionEdit(const GscActorAnimationRequest*,const cod1ActorReadPhase_t*);
+/* A prediction can stage only the same death MAIN's own commands. This
+ * checks the journal and the physical frame. The caller must additionally
+ * consume the current VM animation instruction via ActorMapPathCommandCurrent. */
+static int ActorMapPredictionEdit(const C1ActorMapCommand*m){
+ const C1ActorReserve*s=&cod1ActorReserve;
+ const C1GARecord*r=s->record;
+ const GscActorAnimationRequest*q=m?m->q:NULL;
+ const cod1ActorRecord_t*a;
+ if(!q||!r||m->lookNodes||m->triggerPose||!s->phase.selection||
+    s->frame!=s->phase.generation||s->phase.session!=m->bank.id||s->phase.epoch!=m->bank.epoch||
+    s->phase.now!=m->now||s->runtime!=q->runtime_identity||s->catalog!=q->catalog_identity||
+    s->identity!=s->phase.treeIdentity||s->phase.actorSerial!=m->lease.serial||
+    memcmp(&s->lease,&m->lease,sizeof(s->lease))||!ActorReserveOwnerCurrent(r,s->frame))return 0;
+ switch(q->method){
+  case GSC_ACTOR_ANIMATION_SET:case GSC_ACTOR_ANIMATION_KNOB_ALL:
+  case GSC_ACTOR_ANIMATION_KNOB_ALL_RESTART:case GSC_ACTOR_ANIMATION_FLAGGED_ALL:
+  case GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART:case GSC_ACTOR_ANIMATION_ANIM_MODE:
+  case GSC_ACTOR_ANIMATION_ORIENT_MODE:break;
+  default:return 0;
+ }
+ a=cod1Actors+m->lease.actorIndex;
+ return a->scriptedController.currentSource==GSC_MAP_DEATH&&
+    a->scriptedController.selectionSerial==s->phase.selection&&a->mapPath.frame==s->phase.selectedFrame&&
+    s->topology==(a->dobj.present?a->dobj.summary.topologySerial:0)&&
+    (!s->fields.present||cod1ActorImmediate[m->lease.actorIndex].runtime)&&
+    G_Cod1GscMapPredictionEdit(q,&s->phase);
+}
+static int ActorMapPathReview(C1ActorMapCommand*m,C1MapSetReview*a,int finish,int reserved){
+ if(!reserved)return ActorMapReviewOwner(m,a,finish);
+ return ActorMapPredictionEdit(m)&&ActorMapReviewCore(m,a,finish);
+}
+static int ActorMapPathApply(C1ActorMapCommand*m,C1ActorXAnimCommand*edit,int reserved){
+ if(!reserved)return G_Cod1ActorReserveSettled()&&C1XAnimApply(&edit->tx);
+ return edit->direct&&!edit->specialized&&edit->stage==edit->source&&
+    edit->stage==cod1ActorReserve.record&&edit->owner==cod1ActorReserve.owner&&
+    ActorMapPredictionEdit(m)&&ActorReserveExchange(edit->stage,cod1ActorReserve.frame,&edit->tx,0);
+}
 static int ActorMapBlendCommand(C1ActorMapCommand*m,int facial){
  C1MapClipRead clip={0};
  unsigned i=m->lease.actorIndex;
  C1MapSetReview a={0};
  C1ActorXAnimCommand edit={0};
  C1GARecord*r=cod1GenericActors+i;
- int live,ok=0,stage=0;
+ int live,ok=0,stage=0,reserved=!G_Cod1ActorReserveSettled();
  C1ActorPoseRead prior;
  const GscActorAnimationRequest*q=m->q;
  if(!q||!m->current||q->precision_bits!=53||q->rounding||cod1MapReview||cod1GenericOperation.busy||
@@ -848,7 +886,7 @@ static int ActorMapBlendCommand(C1ActorMapCommand*m,int facial){
   if(!ActorPoseReadBeginMode(&m->lease.entity,m->now,&prior,!cod1Actors[i].alive))goto done;
   m->triggerPose=&prior;
  }
- if(!ActorMapReviewOwner(m,&a,0))goto done;
+ if((facial&&reserved)||!ActorMapPathReview(m,&a,0,reserved))goto done;
  stage=-1;if(!(facial?ActorMapFacialCurrent(m,&clip,0):ActorMapPathCommandCurrent(m,0))){
   const C1FaceFrame*f=cod1FaceFrames+i;
   G_Printf("[map path owner] actor=%u time=%d frame=%llu selected=%llu clock=%d/%d/%d/%d bound=%d\n",
@@ -865,10 +903,10 @@ static int ActorMapBlendCommand(C1ActorMapCommand*m,int facial){
  cod1MapReview=&a;cod1GenericOperation.commandGuard=&edit;cod1GenericOperation.busy=1;
  live=m->current(m->ctx)==1;
  cod1GenericOperation.busy=0;cod1GenericOperation.commandGuard=NULL;cod1MapReview=NULL;
- if(!live||!ActorMapReviewOwner(m,&a,1)||!ActorMapReviewRows(&a,r,1)||
+ if(!live||!ActorMapPathReview(m,&a,1,reserved)||!ActorMapReviewRows(&a,r,1)||
     !edit.locomotionProvider||edit.resources!=cod1LocoResources.revision||
     edit.revision!=r->revision||edit.identity!=edit.owner->identity||
-    !(facial?ActorMapFacialCurrent(m,&clip,1):ActorMapPathCommandCurrent(m,1))||!C1XAnimApply(&edit.tx))goto done;
+    !(facial?ActorMapFacialCurrent(m,&clip,1):ActorMapPathCommandCurrent(m,1))||!ActorMapPathApply(m,&edit,reserved))goto done;
  ActorXAnimPublishRows(&edit);ActorMapFaceProject(i);ok=1;
 done:
  m->triggerPose=NULL;

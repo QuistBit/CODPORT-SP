@@ -50,6 +50,18 @@ static int ActorMapClipRead(unsigned n,uint64_t epoch,C1MapClipRead*out){
 }
 static struct {const c1anm14Metadata_t*metadata[C1GA_COUNT];}cod1LocoResources;
 """
+EDIT = r"""
+#include "gsc_map_ordinary_source.h"
+#include "../../qcommon/cod1_xanim_commands.h"
+typedef struct {
+ const GscActorAnimationRequest*q;void*lookNodes,*triggerPose;
+ cod1ActorBankOwner_t bank;cod1ActorLease_t lease;int now;
+} C1ActorMapCommand;
+static int denied;
+static int G_Cod1GscMapPredictionEdit(const GscActorAnimationRequest*q,const cod1ActorReadPhase_t*p){
+ return !denied&&q->now_ms==p->now&&p==&cod1ActorReserve.phase;
+}
+"""
 CASE = r"""
 static void map_placement(void){
  c1XAnimTxn_t tx;
@@ -83,13 +95,48 @@ static void verify_owner(int map){
   assert(cod1MapTrees.projection[0].record==r->revision);
  }else assert(o->importChecked&&o->importedRevision==r->revision);
 }
+static void register_event(void){
+ C1ActorXAnimCommand edit={0};
+ C1ActorMapCommand m={0};
+ GscActorAnimationRequest q={0};
+ c1XAnimCommand_t cmd={0};
+ cod1ActorRecord_t*a=cod1Actors;
+ a->mapPath.frame=supplied.selectedFrame;
+ a->scriptedController.currentSource=GSC_MAP_DEATH;
+ a->scriptedController.selectionSerial=supplied.selection;
+ m.lease=r->lease;m.q=&q;m.bank.epoch=supplied.epoch;m.bank.id=supplied.session;m.now=supplied.now;
+ q.entity=r->lease.entity;q.now_ms=supplied.now;q.runtime_identity=r->runtime;q.catalog_identity=r->catalog;
+ q.method=GSC_ACTOR_ANIMATION_FLAGGED_ALL;
+ edit.owner=o;edit.stage=r;edit.source=r;edit.direct=1;edit.target=32;
+ strcpy(edit.name,"probe");
+ cmd.kind=C1XANIM_KNOB_ALL;cmd.target=32;cmd.weight=1;cmd.rate=1;cmd.token=33;
+ catalog[32]=&metadata;
+ assert(ActorXAnimStageJournal(&edit.tx,&o->tree,&cmd,catalog));
+ assert(ActorXAnimCommandGenerations(&edit,32,1));
+ uint64_t revision=o->tree.revision;
+ unsigned count=cod1ActorReserve.count;
+ assert(!ActorMapPathApply(&m,&edit,0));
+#define DENY(x) do{(x)++;assert(!ActorMapPathApply(&m,&edit,1));(x)--;}while(0)
+ DENY(denied);DENY(m.lease.serial);DENY(a->mapPath.frame);DENY(a->scriptedController.selectionSerial);
+ DENY(q.catalog_identity);DENY(m.bank.id);DENY(m.now);DENY(a->dobj.summary.topologySerial);
+#undef DENY
+ q.method=GSC_ACTOR_ANIMATION_AIM_NODES;assert(!ActorMapPathApply(&m,&edit,1));
+ q.method=GSC_ACTOR_ANIMATION_FLAGGED_ALL;
+ assert(revision==o->tree.revision&&!C1XAnimGet(&o->tree,32)&&count==cod1ActorReserve.count);
+ assert(ActorMapPathApply(&m,&edit,1));
+ assert(ActorXAnimPublishRows(&edit));ActorMapFaceProject(0);
+ assert(cod1ActorReserve.count==count+1&&notify.serial==43&&notify.generation[32]==43);
+ assert(!strcmp(ActorGenericName(r,32),"probe")&&C1XAnimGet(&o->tree,32)->flag.token==33);
+ assert(!ActorMapPathApply(&m,&edit,1));
+ C1XAnimDiscard(&edit.tx);verify_owner(1);
+}
 static void rollback(int map){
  c1XAnimTxn_t tx;
  cod1ActorRecord_t*a=cod1Actors;
  cod1ActorReadPhase_t phase;
  uint64_t topology;
  c1XAnimHandle_t old,temp;
- memset(&supplied,0,sizeof(supplied));supplied.epoch=77;supplied.generation=frame;
+ memset(&supplied,0,sizeof(supplied));supplied.epoch=77;supplied.generation=frame;supplied.session=9;supplied.now=150;
  memset(nodes,0,sizeof(nodes));memset(&notify,0,sizeof(notify));memset(names,0,sizeof(names));
  memset(r,0,sizeof(*r));memset(a,0,sizeof(*a));
  a->nativeDataInitialized=a->dataInitialized=1;a->dobj.present=1;a->dobj.summary.topologySerial=321;
@@ -115,6 +162,7 @@ static void rollback(int map){
  assert(ActorReserveClock(r,frame,&tx));C1XAnimDiscard(&tx);
  assert(o->tree.live==25&&cod1ActorReserve.count==26&&!notify.nameCount);
  temp=C1XAnimHandle(&o->tree,2);verify_owner(map);
+ if(map)register_event();
  a->nativeMode264=6;a->defaults.lifeWords[9]=999;g_entities[46].r.currentOrigin[1]=91;
 #define STALE(x) do{(x)++;assert(!ActorReserveEnd(r,frame));(x)--;assert(C1XAnimResolve(&o->tree,temp));}while(0)
  STALE(stale);STALE(a->dobj.summary.topologySerial);STALE(r->lease.serial);STALE(r->tick);
@@ -129,6 +177,7 @@ static void rollback(int map){
  assert(!ActorReserveEnd(r,frame)&&G_Cod1ActorReserveSettled());
  assert(!C1XAnimResolve(&o->tree,old)&&!C1XAnimResolve(&o->tree,temp));
  assert(o->tree.live==2&&!memcmp(original,nodes,sizeof(nodes)));
+ if(map)assert(!C1XAnimGet(&o->tree,32)&&!notify.generation[32]&&notify.serial==43);
  assert(notify.nameCount==1&&!strcmp(ActorGenericName(r,1),"saved")&&notify.generation[1]==42);
  assert(a->nativeMode264==4&&a->defaults.lifeWords[9]==177&&g_entities[46].r.currentOrigin[1]==.25f);
  assert(ActorReserveBegin(r,o,&phase,topology));
@@ -137,7 +186,7 @@ static void rollback(int map){
 }
 int main(void){
  rollback(0);rollback(1);
- puts("PASS course and map tree rollback, partial and full clock, 26 ordinals, pose, notification, stale owners and retirement");
+ puts("PASS course and map tree rollback, partial and full clock, 26 clock ordinals, flagged command, pose, notification, stale owners and retirement");
  return 0;
 }
 """
@@ -176,6 +225,13 @@ def source():
         actor("placed_init", "static int ActorMapReviewRow(", "/* Map startup only."),
         actor("placed_init", "static int ActorMapFaceBound(", "static int ActorMapFaceCommand("),
         actor("map_clock", "static int ActorMapReserveBound(", "static int ActorMapClockRead("),
+        EDIT,
+        actor("xanim", "typedef struct C1ActorXAnimCommand {", "/* The command object owns"),
+        actor("xanim", "static int ActorXAnimStageJournal(", "static int ActorXAnimStageCommand("),
+        actor("xanim", "static int ActorXAnimCommandHasRegistration(", "static int ActorReserveCommitCommand("),
+        actor("xanim", "static int ActorXAnimPublishRows(", "/* Specialized compatibility predicates"),
+        actor("map_route", "static int ActorMapPredictionEdit(", "static int ActorMapPathReview("),
+        actor("map_route", "static int ActorMapPathApply(", "static int ActorMapBlendCommand("),
         "static void map_placement(void);", sample, CASE,
     ))
 

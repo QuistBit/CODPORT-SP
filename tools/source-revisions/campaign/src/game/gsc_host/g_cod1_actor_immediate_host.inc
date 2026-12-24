@@ -45,8 +45,7 @@ static void ActorStoreAimNodes(cod1ActorRecord_t*a,const GscActorAnimationReques
 }
 /* 66CF0 stores six declarations and 68C60 sets the next movement
  * override. Neither advances the tree. Recheck the live receiver and
- * consume exactly one command from its current MAIN. The open-frame
- * prediction path remains separate. */
+ * consume exactly one command from its current MAIN. */
 static int ActorMapPathFields(C1ActorMapCommand*m){
  C1MapSetReview review={0};
  C1MapInitialSnapshot*before;
@@ -57,13 +56,13 @@ static int ActorMapPathFields(C1ActorMapCommand*m){
  cod1ActorRecord_t*a=cod1Actors+i;
  const gentity_t*body=g_entities+m->lease.entity.slot;
  unsigned j;
- int live,ok=0,mode=0;
+ int live,ok=0,mode=0,reserved=!G_Cod1ActorReserveSettled();
  if(!q||!m->current||
     (q->method!=GSC_ACTOR_ANIMATION_AIM_NODES&&q->method!=GSC_ACTOR_ANIMATION_ANIM_MODE)||
     q->precision_bits!=53||q->rounding||q->scalar_bits[0]||q->scalar_bits[1]||q->scalar_bits[2]||
     cod1MapReview||cod1GenericOperation.busy||cod1ActorImmediateOperation.busy||
     !r->used||r->runtime!=q->runtime_identity||r->catalog!=q->catalog_identity||
-    !ActorMapReviewOwner(m,&review,0)||!ActorMapPathCommandCurrent(m,0))return 0;
+    !ActorMapPathReview(m,&review,0,reserved)||!ActorMapPathCommandCurrent(m,0))return 0;
  if(q->method==GSC_ACTOR_ANIMATION_ANIM_MODE){
   if(!memchr(q->notify,0,sizeof(q->notify))||!ActorMapModeReady(i))return 0;
   for(j=0;j<6;j++)if(q->animation[j].ordinal)return 0;
@@ -81,7 +80,7 @@ static int ActorMapPathFields(C1ActorMapCommand*m){
  if(live&&!memcmp(q,&saved,sizeof(saved))&&!memcmp(&before->actor,a,sizeof(*a))&&
     !memcmp(&before->entity,body,sizeof(*body))&&!memcmp(&before->graph,r,sizeof(*r))&&
     (saved.method!=GSC_ACTOR_ANIMATION_ANIM_MODE||ActorMapModeReady(i))&&
-    ActorMapReviewOwner(m,&review,1)&&ActorMapPathCommandCurrent(m,1)){
+    ActorMapPathReview(m,&review,1,reserved)&&ActorMapPathCommandCurrent(m,1)){
   if(saved.method==GSC_ACTOR_ANIMATION_ANIM_MODE){
    ok=ActorModeStore(a,mode);
    if(ok&&g_debugMove.integer>1)

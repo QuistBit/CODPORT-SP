@@ -127,8 +127,8 @@ extern int64_t MapSessionPrediction(GscSession*,uint64_t,uint64_t,GscEntityClock
  const GscActorMethodRequest*,int(*)(void*),void*,uint64_t,uint64_t,uint64_t,uint64_t);
 /* The ordinary map has its own cursor. Check the physical row independently
  * of the task. An open clock still needs the in-progress STEP bucket. */
-static int GscMapPredictionPhase(uint64_t runtime,uint64_t generation,cod1ActorReadPhase_t*out){
- const GscActorMethodGameCall*c=gscPredictionCall;
+static int GscMapPredictionFrame(const GscEntityRef*entity,uint64_t runtime,
+ uint64_t generation,cod1ActorReadPhase_t*out){
  const C1MCCursor*w=&gscFrameCursor.mapClock;
  const C1MCRequest*q=&w->q;
  const C1MCBinding*b=&gscMapClockBinding;
@@ -138,18 +138,19 @@ static int GscMapPredictionPhase(uint64_t runtime,uint64_t generation,cod1ActorR
  cod1ActorReadPhase_t p;
  unsigned i;
  memset(&p,0,sizeof(p));
- if(!out||!c||!c->request||!runtime||!generation||!G_Cod1ScriptFrameEntered()||
-    !GscActorMethodGameScope(c)||runtime!=c->request->runtime_identity||
-    c->request->now_ms!=level.time||generation!=GscActorMethodFrame()||
+ if(!out||!entity||!runtime||!generation||!G_Cod1ScriptFrameEntered()||
+    !gscVehicleFramesSelected||gscTestCompleted||level.restarted||level.spawning||
+    g_gametype.integer!=GT_SINGLE_PLAYER||gscTestMapEpoch!=map.receipt||
+    generation!=GscActorMethodFrame()||
     gscFrameCursor.sessionId!=b->bank.id||gscFrameCursor.nativeStage!=NATIVE_BEGIN||
     !GscMapReceiverScope(&b->bank,map)||b->bank.epoch!=gscVehicleBankEpoch||
     b->key.runtime!=runtime||b->bank.program!=b->key.program||
     memcmp(b,&q->binding,sizeof(*b))||memcmp(&resources,&b->resources,sizeof(resources))||
     level.time!=q->now||level.previousTime!=q->previous||level.framenum!=q->gameFrame||
     !w->count||w->count>C1MC_CAPACITY||w->next>w->count||
-    !G_Cod1ActorMapPredictionRead(&c->request->entity,q,&row,&p.selection,&p.selectedFrame))return 0;
+    !G_Cod1ActorMapPredictionRead(entity,q,&row,&p.selection,&p.selectedFrame))return 0;
  if(gscFrameCursor.stage==GSC_FRAME_ACTORS){
-  if(p.selectedFrame!=generation||!GscMapControllerRow(&b->bank,&c->request->entity,
+  if(p.selectedFrame!=generation||!GscMapControllerRow(&b->bank,entity,
      level.time,generation,&row.lease,row.identity))return 0;
  }else{
   if(gscFrameCursor.stage!=GSC_FRAME_NATIVE||p.selectedFrame>=generation||
@@ -161,15 +162,39 @@ static int GscMapPredictionPhase(uint64_t runtime,uint64_t generation,cod1ActorR
   }
   if(i==w->count)return 0;
  }
- p.origin=MapSessionPrediction(c->session,c->session_id,b->bank.early,b->key,c->request,
-    c->current,c->context,row.lease.serial,p.selection,generation,p.selectedFrame);
- if(p.origin<0||p.origin>level.time)return 0;
- p.instance=c->session;p.session=c->session_id;p.epoch=c->epoch;p.generation=generation;
- p.now=c->now;p.previousTime=c->previous_time;p.gameFrame=c->frame;
- p.logical=(int)(p.now-p.origin);p.nativeStage=NATIVE_EXCLUSIVE+gscFrameCursor.stage;
+ p.instance=gscTestSession;p.session=gscTestId;p.epoch=gscTestMapEpoch;p.generation=generation;
+ p.now=level.time;p.previousTime=level.previousTime;p.gameFrame=level.framenum;
+ p.nativeStage=NATIVE_EXCLUSIVE+gscFrameCursor.stage;
  p.actorSerial=row.lease.serial;p.treeIdentity=row.identity;
  *out=p;
  return 1;
+}
+static int GscMapPredictionPhase(uint64_t runtime,uint64_t generation,cod1ActorReadPhase_t*out){
+ const GscActorMethodGameCall*c=gscPredictionCall;
+ const C1MCBinding*b=&gscMapClockBinding;
+ cod1ActorReadPhase_t p;
+ if(!out||!c||!c->request||!GscActorMethodGameScope(c)||runtime!=c->request->runtime_identity||
+    c->request->now_ms!=level.time||!GscMapPredictionFrame(&c->request->entity,runtime,generation,&p))return 0;
+ p.origin=MapSessionPrediction(c->session,c->session_id,b->bank.early,b->key,c->request,
+    c->current,c->context,p.actorSerial,p.selection,generation,p.selectedFrame);
+ if(p.origin<0||p.origin>level.time)return 0;
+ p.logical=(int)(p.now-p.origin);
+ *out=p;
+ return 1;
+}
+/* A separate animation invocation can reuse the physical snapshot only.
+ * MapSessionPathCommand supplies its own instruction and MAIN proofs. */
+int G_Cod1GscMapPredictionEdit(const GscActorAnimationRequest*q,const cod1ActorReadPhase_t*saved){
+ cod1ActorReadPhase_t p;
+ GscSessionTiming t;
+ if(!q||!saved||gscPredictionCall||q->now_ms!=level.time||
+    q->catalog_identity!=gscMapClockBinding.key.catalog||
+    !GscMapPredictionFrame(&q->entity,q->runtime_identity,saved->generation,&p)||
+    !gsc_session_timing(gscTestSession,&t)||t.session_id!=p.session||!t.busy||t.has_error||
+    t.state!=GSC_SESSION_RUNNING||t.last_host_ms!=p.now||t.origin_host_ms<0||
+    p.now-t.origin_host_ms!=t.logical_ms)return 0;
+ p.origin=t.origin_host_ms;p.logical=t.logical_ms;
+ return !memcmp(saved,&p,sizeof(p));
 }
 /* Reserve operations require a running task in the matching physical slice.
  * A suspended cursor alone cannot qualify. This receipt is not a VM permit. */

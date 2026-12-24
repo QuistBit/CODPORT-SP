@@ -279,11 +279,10 @@ static int ActorMapTriggerPoseCurrent(const C1ActorMapCommand*m,const C1GARecord
     !memcmp(&p->header.lease,&m->lease,sizeof(m->lease))&&
     G_Cod1GscMapTriggerPhase(&p->phase)&&ActorPoseReadAllowed(r,m->now,p);
 }
-static int ActorMapReviewOwner(C1ActorMapCommand*m,C1MapSetReview*a,int finish){
+static int ActorMapReviewCore(C1ActorMapCommand*m,C1MapSetReview*a,int finish){
  const C1GARecord*r;
  const C1ActorXAnim*owner;
- if(!m||!G_Cod1ActorReserveSettled()||
-    !ActorMapCommandOwned(m,m->q,m->lookNodes,&m->lease,m->current,m->ctx))return 0;
+ if(!m||!ActorMapCommandOwned(m,m->q,m->lookNodes,&m->lease,m->current,m->ctx))return 0;
  r=cod1GenericActors+m->lease.actorIndex;owner=cod1ActorXAnim+m->lease.actorIndex;
  if(!r->used)return !a->identity&&!owner->identity&&!owner->tree.live&&!r->nodes&&!r->notify&&!r->names;
  if(!r->nodes||!r->notify||!r->names||!r->revision||r->revision==UINT64_MAX||
@@ -296,6 +295,9 @@ static int ActorMapReviewOwner(C1ActorMapCommand*m,C1MapSetReview*a,int finish){
  a->identity=owner->identity;a->revision=r->revision;a->serial=r->notify->serial;
  a->clocks=(uintptr_t)r->nodes;a->notify=(uintptr_t)r->notify;a->strings=(uintptr_t)r->names;
  return 1;
+}
+static int ActorMapReviewOwner(C1ActorMapCommand*m,C1MapSetReview*a,int finish){
+ return G_Cod1ActorReserveSettled()&&ActorMapReviewCore(m,a,finish);
 }
 static int ActorMapReviewRow(C1MapSetReview*a,const C1GARecord*r,unsigned n,int finish){
  const c1XAnimRow_t*row=C1XAnimRead(&a->tx,n);

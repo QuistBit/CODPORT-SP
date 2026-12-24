@@ -299,10 +299,10 @@ static int ActorReserveBegin(C1GARecord *r,C1ActorXAnim *o,const cod1ActorReadPh
 /* Called only inside final commit, after any external current() check.
  * Both the owner and the record must have room for the eventual restore.
  * Keep monotone generations even for transient registrations. */
-static int ActorReserveApply(C1GARecord *r,uint64_t frame,c1XAnimTxn_t *tx,int clockOnly) {
+static int ActorReserveExchange(C1GARecord *r,uint64_t frame,c1XAnimTxn_t *tx,int clockOnly) {
     C1ActorReserve *s=&cod1ActorReserve;
     unsigned i;
-    if(!ActorReserveCurrent(r,frame) || !tx || tx->failed || tx->tree!=&s->owner->tree ||
+    if(!ActorReserveOwnerCurrent(r,frame) || !tx || tx->failed || tx->tree!=&s->owner->tree ||
        tx->revision!=s->treeRevision || s->revision>=UINT64_MAX-1 ||
        s->treeRevision>=UINT64_MAX-1 || tx->tree->serverPoseRevision>=UINT64_MAX-1 ||
        tx->tree->serial>UINT64_MAX-2*C1GA_COUNT)return 0;
@@ -318,6 +318,10 @@ static int ActorReserveApply(C1GARecord *r,uint64_t frame,c1XAnimTxn_t *tx,int c
     s->treeRevision=tx->tree->revision;
     ++s->revision;
     return 1;
+}
+
+static int ActorReserveApply(C1GARecord *r,uint64_t frame,c1XAnimTxn_t *tx,int clockOnly) {
+    return ActorReserveCurrent(r,frame) && ActorReserveExchange(r,frame,tx,clockOnly);
 }
 
 /* Saved links are definition ordinals. Slot/generation pairs always belong
