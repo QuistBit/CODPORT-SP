@@ -181,11 +181,24 @@ static void run(int stack,int active){
    firing=t==50;
    MUST(gsc_notify_entity_with_payload(rt,&ref,"turretstatechange",NULL,0,&woken)&&woken==1);
   }
+  if(t==killAt&&active==3){
+   float p[2],w[2];
+   C1TARecord*v=cod1TurretAnimations;
+   uint64_t serial=v->treeSerial;
+   /* The gun's init task is waiting on the old Actor. Release that
+    * mount before delivering the Actor's script replacement. */
+   TurretAnimationRetire(&owner);cod1Actors->turretMount=0;
+   memset(&cod1Turrets->actor,0,sizeof(owner));
+   MUST(serial&&v->treeSerial==serial&&v->gunActive&&!v->used&&!v->lease.serial&&
+     !v->actor.epoch&&!v->actorClockIdentity&&!v->actorClockRevision&&
+     TurretAnimationGunSamples(cod1Turrets,level.time,p,w)==1&&w[1]>0);
+  }
   if(t==killAt)MUST(gsc_notify_entity_with_payload(rt,&owner,"killanimscript",NULL,0,&woken)&&woken==1);
   MUST(gsc_r237_run_current_bucket(rt,gen)&&gsc_r237_advance_exclusive(rt,gen));
  }
  MUST(!bridge.entity_tree_call&&!cod1TurretAnimationOperation.busy&&!gsc_active_threads(rt));
  MUST(!cod1TurretAnimations->gunActive&&gunOp[gunCount-1]==3&&gunAt[gunCount-1]==killAt);
+ if(active==3)MUST(!cod1TurretAnimations->runtime&&!cod1TurretAnimations->treeSerial);
  static const int groups[]={1,3,4,2},expectedShots[]={0,2,6,1};
  MUST(actorCount==groups[active]*2&&gunCount==groups[active]+2&&
       shoots==expectedShots[active]&&draws==groups[active]-1);

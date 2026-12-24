@@ -30,7 +30,7 @@ static GscMapExecutionCertificate map={51,cert};
 static struct {int time,framenum;} level;
 enum {ET_GENERAL,C1T_CAPACITY};
 typedef struct {int used,modelIndex;GscEntityRef owner,actor;} C1TRecord;
-typedef struct {int actorIndex;GscEntityRef entity;} cod1ActorLease_t;
+typedef struct {int actorIndex;GscEntityRef entity;uint64_t serial;} cod1ActorLease_t;
 typedef int cod1ActorTurretMount_t;
 typedef struct {int classname,client,physicsObject,neverFree;struct {int modelindex,eType;} s;
  struct {int bmodel;} r;} gentity_t;
@@ -51,8 +51,9 @@ static int TurretMountOwnerCurrent(C1TRecord*r,int now,GscEntityRef*out){
 }
 static int TurretMountLease(const GscEntityRef*a,cod1ActorLease_t*l){
  if(!ActorRefEqual(a,&owner)||!live)return 0;
- l->entity=*a;l->actorIndex=0;return 1;
+ l->entity=*a;l->actorIndex=0;l->serial=19;return 1;
 }
+static int TurretMapGunSelected(void){return live;}
 static int ActorLeaseValid(cod1ActorLease_t*l){return l->actorIndex==0&&ActorRefEqual(&l->entity,&owner);}
 static int TurretAnimationMapCurrent(uint64_t receipt){return receipt==9&&live;}
 static int ActorOwnerAllowed(const GscEntityRef*q,int a){return G_Cod1EntitySameAllocation(q);}
@@ -180,6 +181,16 @@ static void run(int stack,int fault){
  }else{
   MUST(ok&&steps==2&&row->used&&row->gunActive&&row->gunTick==750&&row->treeSerial&&
        row->gunNode[0].goalWeight==1&&row->gunNode[0].rate==1&&!row->gunNode[1].goalWeight);
+  if(bad>=18){
+   uint64_t id=row->treeSerial,identity=row->actorClockIdentity;
+   TurretAnimationRetire(&owner);
+   MUST(row->treeSerial==id&&!row->used&&row->gunActive&&!row->actor.epoch&&
+        !row->lease.serial&&!row->actorClockIdentity&&!row->actorClockRevision&&identity);
+   ++owner.generation;cod1Turrets->actor=owner;
+   if(bad==19)row->catalog++;
+   if(bad==20)row->runtime++;
+   if(bad==21)row->gun.generation++;
+  }
   old=*row;
   for(int i=1;i<=3;i++){
    level.time+=50;level.framenum++;
@@ -193,9 +204,13 @@ static void run(int stack,int fault){
     old=*row;
    }
    ok=gsc_advance(rt,i*50);
-   if(bad&&i==2){MUST(!ok&&steps==2&&!memcmp(&old,row,sizeof(old)));break;}
+   if((bad>=19&&i==1)||(bad>0&&bad<=17&&i==2)){MUST(!ok&&steps==2&&!memcmp(&old,row,sizeof(old)));break;}
    MUST(ok);
-   if(i==1)MUST(steps==2&&!memcmp(&old,row,sizeof(old)));
+   if(i==1&&bad==18){
+    MUST(steps==2&&row->used&&ActorRefEqual(&row->actor,&owner)&&row->actorClockIdentity&&
+         row->actorTree[0].sampleTick==800&&old.gunTick==row->gunTick&&old.treeSerial==row->treeSerial&&
+         !memcmp(old.gunNode,row->gunNode,sizeof(old.gunNode)));
+   }else if(i==1)MUST(steps==2&&!memcmp(&old,row,sizeof(old)));
    if(i==2)MUST(steps==3&&row->treeSerial==old.treeSerial&&row->gunTick==850&&
      row->gunNode[0].phase>0&&row->gunNode[0].goalWeight==0&&
      row->gunNode[1].goalWeight==.75f&&row->gunNode[1].rate==1.5f);
@@ -209,8 +224,8 @@ static void run(int stack,int fault){
 }
 int main(void){
  for(int s=0;s<2;s++){
-  for(int b=0;b<=17;b++)run(s,b);
-  printf("PASS mode=%d linked gun attach/aim/rebind/fire/detach, physical clock and 17 refusals\n",s);
+  for(int b=0;b<=21;b++)run(s,b);
+  printf("PASS mode=%d linked gun attach/aim/rebind/fire/detach, new mount transfer, 20 refusals\n",s);
  }
  return 0;
 }
@@ -228,7 +243,7 @@ def source():
         extract(clock, "typedef struct {", "static uint16_t cod1TurretActorOrdinals"),
         MOUNT,
         extract(clock, "static int TurretAnimationRow(", "/* A script_model has an independent tree"),
-        extract(clock, "static int TurretAnimationValidate(", "static void TurretAnimationRetire("),
+        extract(clock, "static int TurretAnimationValidate(", "static int TurretAnimationActorRead("),
         extract(common, "/* A placed gun has", "static int GscMapSelectTreeNamespace("),
     ])
 

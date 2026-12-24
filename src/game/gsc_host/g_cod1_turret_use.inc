@@ -9,6 +9,8 @@ typedef struct {
  c1per14Row_t row;
  Cod1ObservationTarget binding;
  unsigned flags;
+ uint64_t gunTree,gunOperation;
+ int gunTick;
  int state,model;
  float actor[3],base[3],angles[3],enemy[3],controls[3],limit;
 } C1TUseFacts;
@@ -60,6 +62,15 @@ static int TurretUseRead(const C1TUseCall*c,C1TUseFacts*v){
     !ActorRefEqual(&v->target.entity,&s->enemy)||!ActorVisibilityBinding(a,&v->target))return 0;
  v->flags=r->tracking.flags;v->config=r->config;v->state=r->tracking.trackingState;
  v->limit=r->placed.rangeSquared;
+ {
+  const C1TARecord*clock=cod1TurretAnimations+(r-cod1Turrets);
+  if(clock->used||cod1TurretAnimationOperation.busy)return 0;
+  if(clock->gunActive){
+   if(!TurretGunOnly(clock,r,c->now))return 0;
+   v->gunTree=clock->treeSerial;v->gunTick=clock->gunTick;
+   v->gunOperation=cod1TurretAnimationOperation.serial;
+  }
+ }
  v->row=a->observations.row[index-1];v->binding=a->observationTargets[index-1];
  if((v->row.word[0]&255u)&&v->binding.serial!=v->target.serial)return 0;
  memcpy(v->actor,g_entities[c->actor->slot].r.currentOrigin,12);
@@ -122,6 +133,20 @@ static int TurretUseObstruction(C1TUseCall*c,const c1tpStaticPose_t*pose,const f
     memcmp(&q,&sent,sizeof(q))||!TurretUseCurrent(c)||!TurretUseEyeCurrent(c,eye))return -1;
  return blocked!=0;
 }
+static int TurretUsePose(const C1TUseFacts*v,int now,c1tpStaticPose_t*pose){
+ C1TRecord*r;
+ C1TARecord clock;
+ float phases[2],weights[2];
+ if(!v->gunTree)return C1TP_StaticResource(&cod1TurretModel,v->controls,pose);
+ if(!(r=TurretFind(&v->gun)))return 0;
+ clock=cod1TurretAnimations[r-cod1Turrets];
+ if(clock.treeSerial!=v->gunTree||clock.gunTick!=v->gunTick||
+    !TurretGunOnly(&clock,r,now)||!TurretAnimationAdvance(&clock,now))return 0;
+ for(unsigned i=0;i<2;i++){
+  phases[i]=clock.gunNode[i].phase;weights[i]=clock.gunNode[i].currentWeight;
+ }
+ return TurretGunPose(v->controls,1,phases,weights,pose);
+}
 static int TurretUseDecide(C1TUseCall*c){
  const C1TUseFacts*v=&c->saved;
  const uint32_t*row=v->row.word;
@@ -136,9 +161,9 @@ static int TurretUseDecide(C1TUseCall*c){
  decision=C1TT_UseProbe(v->flags,c->now,ActorThreatSigned(row[6]),!!(row[0]&255u),
      v->limit,v->actor,v->base,v->angles,v->enemy,last);
  if(decision==C1TT_USE_ACCEPT||decision==C1TT_USE_INVALID)return decision;
- /* No occupant can own a weapon animation here. Resolve the controlled
-  * pose from the current allocation without advancing or publishing it. */
- if(!C1TP_StaticResource(&cod1TurretModel,v->controls,&pose)||!TurretUseEye(c,eye)||
+ /* A released weapon may still be waiting for its init task to stop
+  * the tree. Sample a private copy without changing the gun clock. */
+ if(!TurretUsePose(v,c->now,&pose)||!TurretUseEye(c,eye)||
     !TurretUseCurrent(c)||!TurretUseEyeCurrent(c,eye))return -1;
  if(decision==C1TT_USE_EYE){
   int hit;

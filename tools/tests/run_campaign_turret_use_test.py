@@ -43,6 +43,14 @@ static int cod1SentientByEntity[3]={1,0,2};
 static uint64_t cod1EntityEpoch=11,cod1TurretMountBusyEpoch,cod1TurretResourceEpoch=11;
 static struct {int time,framenum;} level;
 static C1TRecord weapon;
+#define cod1Turrets (&weapon)
+typedef struct {int used,gunActive,gunTick;uint64_t treeSerial;
+ struct {float phase,currentWeight;} gunNode[2];} C1TARecord;
+static C1TARecord cod1TurretAnimations[1];
+static struct {int busy;uint64_t serial;} cod1TurretAnimationOperation;
+#define TurretGunOnly(...) (abort(),0)
+#define TurretAnimationAdvance(...) (abort(),0)
+#define TurretGunPose(...) (abort(),0)
 static int traces,eyes,calls,change,hit,invalid;
 static float endPoint[3];
 static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){return !memcmp(a,b,sizeof(*a));}

@@ -63,6 +63,10 @@ static struct {unsigned entries[2][25]; int ready;} cod1GenericMGMap;
 static uint64_t cod1GenericEpoch,cod1GenericReceipt,cod1GenericNotifyIdentity;
 static cod1ActorBankOwner_t cod1GenericMapOwner;
 static uint64_t cod1GenericMapPeer;
+static int TurretMapGunSelected(void){
+ return cod1GenericMapOwner.program&&cod1GenericMapOwner.epoch==cod1EntityEpoch&&
+   cod1GenericMapPeer&&cod1GenericMapPeer==cod1TurretAnimationReceipt;
+}
 static int cod1PlacedBankBusy;
 /* A VFS callback can retire the Session within one load stage. This cheap
  * observation never calls the VFS or a map certificate recursively. */

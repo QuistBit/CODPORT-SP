@@ -9,6 +9,7 @@ typedef struct {
  uint64_t runtime,catalog,treeSerial,actorClockIdentity,actorClockRevision;
  c1att14Tree_t actorTree[2];c1atl14Node_t gunNode[2];
 } C1TARecord;
+static int TurretMapGunSelected(void);
 static int ActorGenericTurretCommit(const GscTurretAnimationRequest *,const C1TARecord *);
 static C1TARecord cod1TurretAnimations[C1T_CAPACITY];
 static uint64_t cod1TurretActorClockSerial;
@@ -182,10 +183,30 @@ static int TurretAnimationLive(const C1TARecord *row,C1TRecord *r,int now) {
   ActorLeaseValid(&row->lease)&&ActorRefEqual(&row->lease.entity,&row->actor)&&
   TurretMountOwnerCurrent(r,now,&actor)&&ActorRefEqual(&actor,&row->actor);
 }
+/* A map weapon's init(owner) is a separate task on the gun. Its tree
+ * can outlive the Actor link until that task receives killanimscript.
+ * A retained gun record carries no Actor lease, animation or permission. */
+static int TurretGunOnly(const C1TARecord*v,const C1TRecord*r,int now){
+ const gentity_t*e;
+ if(!v||v->used||!r||!r->used||!TurretMapGunSelected()||now!=level.time||
+    !TurretAnimationMapCurrent(cod1TurretAnimationReceipt)||!G_Cod1EntitySameAllocation(&r->owner)||
+    v->actor.epoch||v->lease.serial||v->actorClockIdentity||v->actorClockRevision)return 0;
+ e=g_entities+r->owner.slot;
+ if(!TurretBodyClass(r,e->classname)||e->s.modelindex!=r->modelIndex||e->s.eType!=ET_GENERAL||
+    e->client||e->r.bmodel||e->physicsObject||e->neverFree||!ActorOwnerAllowed(&r->owner,0))return 0;
+ if(!v->gunActive)return !v->treeSerial&&!v->runtime&&!v->catalog&&!v->gun.epoch;
+ return v->treeSerial&&v->runtime&&v->catalog&&v->gunTick>=0&&v->gunTick<=now&&
+    ActorRefEqual(&v->gun,&r->owner);
+}
+static void TurretCopyGun(C1TARecord*dst,const C1TARecord*src){
+ dst->gun=src->gun;dst->runtime=src->runtime;dst->catalog=src->catalog;
+ dst->gunTick=src->gunTick;dst->treeSerial=src->treeSerial;dst->gunActive=src->gunActive;
+ memcpy(dst->gunNode,src->gunNode,sizeof(dst->gunNode));
+}
 static int TurretAnimationAdvanceInner(C1TARecord *row,int now) {
  int i;float dt,delta;
  if(now<row->gunTick||now-row->gunTick>60000)return 0;
- for(i=0;i<2;i++)if(now>row->actorTree[i].sampleTick&&!C1ATT14_Advance(&row->actorTree[i],now))return 0;
+ if(row->used)for(i=0;i<2;i++)if(now>row->actorTree[i].sampleTick&&!C1ATT14_Advance(&row->actorTree[i],now))return 0;
  if(row->gunActive&&now>row->gunTick){dt=(float)((double)(now-row->gunTick)*.001);
   for(i=0;i<2;i++){
    if(!C1ATL14_AdvanceWeight(&row->gunNode[i],dt))return 0;
@@ -374,7 +395,19 @@ static int TurretAnimationValidate(void *user,const GscEntityRef *input,uint64_t
       TurretAnimationOpCurrent(epoch,op,now);
    goto done;
   }}
- index=TurretAnimationRow(&copy,&r,&isActor);if(index<0||!TurretMountOwnerCurrent(r,now,&actor)||!TurretMountLease(&actor,&lease)||!TurretAnimationMapCurrent(cod1TurretAnimationReceipt))goto done;before=*r;
+ index=TurretAnimationRow(&copy,&r,&isActor);
+ if(index>=0&&!isActor&&!r->actor.epoch){
+  const C1TARecord saved=cod1TurretAnimations[index];
+  before=*r;gunBody=g_entities[r->owner.slot];
+  ok=TurretGunOnly(&saved,r,now)&&(!saved.gunActive||saved.runtime==runtime)&&
+     current(context)==1&&TurretAnimationOpCurrent(epoch,op,now)&&
+     TurretAnimationBuffers(input,sizeof(*input),error,cap)&&!memcmp(input,&copy,sizeof(copy))&&
+     (r=TurretFind(&before.owner))!=NULL&&!memcmp(r,&before,sizeof(before))&&
+     !memcmp(&saved,cod1TurretAnimations+index,sizeof(saved))&&TurretGunOnly(&saved,r,now)&&
+     !memcmp(g_entities+r->owner.slot,&gunBody,sizeof(gunBody));
+  goto done;
+ }
+ if(index<0||!TurretMountOwnerCurrent(r,now,&actor)||!TurretMountLease(&actor,&lease)||!TurretAnimationMapCurrent(cod1TurretAnimationReceipt))goto done;before=*r;
  gunBody=g_entities[r->owner.slot];actorBody=g_entities[actor.slot];mount=cod1Actors[lease.actorIndex].turretMount;
  if(current(context)!=1||!TurretAnimationOpCurrent(epoch,op,now)||!ActorLeaseValid(&lease)||
     !TurretAnimationBuffers(input,sizeof(*input),error,cap)||memcmp(input,&copy,sizeof(copy))||
@@ -393,8 +426,29 @@ static int TurretAnimationInvoke(void *user,const GscTurretAnimationRequest *inp
  {int kind=TrainingRigKind(&q.entity);if(kind>=0){ok=TrainingRigAssociate(input,kind,op,current,context,error,cap);goto done;}}
  index=TurretAnimationRow(&q.entity,&r,&isActor);if(index<0||!q.catalog_identity||!q.animation.runtime_identity||q.now_ms!=level.time||q.precision_bits!=53||q.rounding!=0||!TurretAnimationMapCurrent(cod1TurretAnimationReceipt))goto done;
  before=*r;saved=next=cod1TurretAnimations[index];
+ if(!isActor&&!r->actor.epoch){
+  /* The owner was already released. Only the gun cleanup may pass
+   * without a current mounted Actor, including a repeated no-op stop. */
+  gunBody=g_entities[r->owner.slot];
+  if(q.method!=GSC_ANIMATION_STOP_USE_TREE||q.tree[0]||q.animation.tree[0]||
+     q.animation.name[0]||q.animation.ordinal||q.animation.flags||q.weight_bits||q.blend_bits||q.rate_bits||
+     !TurretGunOnly(&saved,r,q.now_ms)||(saved.gunActive&&
+       (saved.runtime!=q.animation.runtime_identity||saved.catalog!=q.catalog_identity))||
+     current(context)!=1||!TurretAnimationOpCurrent(epoch,op,q.now_ms)||
+     !TurretAnimationBuffers(input,sizeof(*input),error,cap)||memcmp(input,&q,sizeof(q))||
+     memcmp(&cod1TurretAnimations[index],&saved,sizeof(saved))||
+     !(r=TurretFind(&before.owner))||memcmp(r,&before,sizeof(before))||
+     !TurretGunOnly(&saved,r,q.now_ms)||memcmp(&g_entities[r->owner.slot],&gunBody,sizeof(gunBody)))goto done;
+  if(saved.gunActive)memset(cod1TurretAnimations+index,0,sizeof(saved));
+  ok=1;goto done;
+ }
  if(!next.used||!ActorRefEqual(&next.gun,&r->owner)||!ActorRefEqual(&next.actor,&r->actor)||!ActorLeaseValid(&next.lease)){
+  if(saved.used&&TurretMapGunSelected())goto done;
   if(!TurretAnimationInitialize(&next,r,q.now_ms,q.animation.runtime_identity,q.catalog_identity))goto done;
+  if(!saved.used&&saved.gunActive){
+   if(!TurretGunOnly(&saved,r,q.now_ms))goto done;
+   TurretCopyGun(&next,&saved);
+  }
  }
  if(next.runtime!=q.animation.runtime_identity||next.catalog!=q.catalog_identity||!TurretAnimationLive(&next,r,q.now_ms))goto done;
  gunBody=g_entities[r->owner.slot];actorBody=g_entities[next.actor.slot];mount=cod1Actors[next.lease.actorIndex].turretMount;
@@ -442,7 +496,10 @@ static int TurretAnimationInvoke(void *user,const GscTurretAnimationRequest *inp
     memcmp(r,&before,sizeof(before))||!TurretAnimationLive(&next,r,q.now_ms)||
     memcmp(&g_entities[r->owner.slot],&gunBody,sizeof(gunBody))||memcmp(&g_entities[next.actor.slot],&actorBody,sizeof(actorBody))||
     memcmp(&cod1Actors[next.lease.actorIndex].turretMount,&mount,sizeof(mount)))goto done;
- if(keep){ok=1;goto done;}
+ if(keep){
+  if(!saved.used&&saved.gunActive){TurretActorClockChanged(&next);cod1TurretAnimations[index]=next;}
+  ok=1;goto done;
+ }
  if(!ActorGenericTurretCommit(&q,&next))goto done;
  if(!next.actorClockIdentity || next.selected!=saved.selected ||
     next.actorTree[0].sampleTick!=saved.actorTree[0].sampleTick || next.actorTree[1].sampleTick!=saved.actorTree[1].sampleTick ||
@@ -457,15 +514,20 @@ const GscTurretAnimationHost *G_Cod1TurretAnimationHost(void) {
 static void TurretAnimationRetire(const GscEntityRef *actor) {
  int i;if(!actor)return;
  if(cod1TurretAnimationOperation.busy)cod1TurretAnimationOperation.cancelled=1;
- for(i=0;i<C1T_CAPACITY;i++)if(cod1TurretAnimations[i].used&&ActorRefEqual(actor,&cod1TurretAnimations[i].actor))
-  memset(&cod1TurretAnimations[i],0,sizeof(cod1TurretAnimations[i]));
+ for(i=0;i<C1T_CAPACITY;i++)if(cod1TurretAnimations[i].used&&ActorRefEqual(actor,&cod1TurretAnimations[i].actor)){
+  C1TARecord only={0},*v=cod1TurretAnimations+i;
+  if(v->gunActive&&v->treeSerial&&TurretMapGunSelected()&&TurretFind(&v->gun)==cod1Turrets+i)
+   TurretCopyGun(&only,v);
+  *v=only;
+ }
 }
 static int TurretAnimationGunSamples(const C1TRecord *input,int now,float phases[2],float weights[2]) {
  C1TRecord *r;C1TARecord value;int i,index;
  if(!input||!phases||!weights||cod1TurretAnimationOperation.busy)return -1;
  r=TurretFind(&input->owner);if(r!=input)return -1;index=(int)(r-cod1Turrets);value=cod1TurretAnimations[index];
- if(!value.used||!value.gunActive)return 0;
- if(!TurretAnimationLive(&value,r,now)||!TurretAnimationAdvance(&value,now))return -1;
+ if(!value.gunActive)return 0;
+ if(!(value.used?TurretAnimationLive(&value,r,now):TurretGunOnly(&value,r,now))||
+    !TurretAnimationAdvance(&value,now))return -1;
  if(value.actorTree[0].sampleTick!=cod1TurretAnimations[index].actorTree[0].sampleTick ||
     value.actorTree[1].sampleTick!=cod1TurretAnimations[index].actorTree[1].sampleTick)TurretActorClockChanged(&value);
  cod1TurretAnimations[index]=value;for(i=0;i<2;i++){phases[i]=value.gunNode[i].phase;weights[i]=value.gunNode[i].currentWeight;}return 1;

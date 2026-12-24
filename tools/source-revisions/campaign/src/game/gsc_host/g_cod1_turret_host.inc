@@ -137,20 +137,27 @@ int G_Cod1TurretScriptModule(char *out,size_t cap) {
  n=strlen(staged)+1;if(n==1||n>cap)return 0;
  memcpy(out,staged,n);return 1;
 }
+static int TurretPrepare(C1TRecord*,int);
+static int TurretGunPose(const float*controls,int animated,const float*phases,const float*weights,c1tpStaticPose_t*out){
+ c1aw14Pose_t animatedPose;C1TRModel tags;int i;
+ c1tpStaticPose_t pose;
+ if(animated){
+  if(!cod1TurretAnimatedSkeleton||!C1TR_Model(&cod1TurretModel,&tags)||
+     !C1TAP14_SampleGun(cod1TurretAnimatedSkeleton,(const c1ab14Clip_t*const*)cod1TurretGunBodies,phases,weights,controls,&animatedPose))return 0;
+  memset(&pose,0,sizeof(pose));pose.bones=animatedPose.bones;pose.flash=tags.flash;
+  for(i=0;i<13;i++){memcpy(pose.q[i],animatedPose.q[i],16);memcpy(pose.p[i],animatedPose.matrix[i]+12,12);}
+ }else if(!C1TP_StaticResource(&cod1TurretModel,controls,&pose))return 0;
+ *out=pose;return 1;
+}
 static int TurretPrepare(C1TRecord *r,int now) {
- gentity_t *e;c1tpStaticPose_t pose;c1tpWorldFlash_t flash;unsigned nativeContents;c1aw14Pose_t animatedPose;C1TRModel tags;
- float phases[2]={0,0},weights[2]={0,0};int animated,i;
+ gentity_t *e;c1tpStaticPose_t pose;c1tpWorldFlash_t flash;
+ float phases[2]={0,0},weights[2]={0,0};int animated;
  if(!r||!r->used||now!=level.time||now<0||!G_Cod1EntitySameAllocation(&r->owner)||
     cod1TurretResourceEpoch!=r->owner.epoch)return 0;
  e=&g_entities[r->owner.slot];
  if(!TurretBodyClass(r,e->classname)||e->s.modelindex!=r->modelIndex)return 0;
  animated=TurretAnimationGunSamples(r,now,phases,weights);if(animated<0)return 0;
- if(animated){
-  if(!cod1TurretAnimatedSkeleton||!C1TR_Model(&cod1TurretModel,&tags)||
-     !C1TAP14_SampleGun(cod1TurretAnimatedSkeleton,(const c1ab14Clip_t*const*)cod1TurretGunBodies,phases,weights,r->controls,&animatedPose))return 0;
-  memset(&pose,0,sizeof(pose));pose.bones=animatedPose.bones;pose.flash=tags.flash;
-  for(i=0;i<13;i++){memcpy(pose.q[i],animatedPose.q[i],16);memcpy(pose.p[i],animatedPose.matrix[i]+12,12);}
- }else if(!C1TP_StaticResource(&cod1TurretModel,r->controls,&pose))return 0;
+ if(!TurretGunPose(r->controls,animated,phases,weights,&pose))return 0;
  if(!C1TP_WorldFlash(&pose,e->r.currentOrigin,e->r.currentAngles,&flash))return 0;
  r->pose=pose;r->flash=flash;r->poseTick=now;r->animated=animated;memcpy(r->phases,phases,8);memcpy(r->weights,weights,8);
  e->s.cod1TurretVersion=COD1_TURRET_WIRE_VERSION;e->s.cod1TurretEpochLo=(int)(uint32_t)r->owner.epoch;
