@@ -223,3 +223,19 @@ int R243MapPathAim(GscRuntime*r,const GscActorLookRequest*q,
  return r243_map_path_resume_owner(r,&q->entity,q->now_ms,q->runtime_identity,q->catalog_identity,
     serial,selection,frame,source,selected,map);
 }
+/* Prediction and contact queries have the Actor method lease, not an
+ * animation command lease. Keep the two packets distinct while sharing
+ * the proof of the selected MAIN, including its resumed descendants. */
+int R243MapPrediction(GscRuntime*r,const GscActorMethodRequest*q,
+ int(*current)(void*),void*ctx,uint64_t catalog,uint64_t serial,uint64_t selection,
+ uint64_t frame,uint64_t selected,GscMapExecutionCertificate map){
+ const ActorMethodVmLease*l=r?r->actor_method_active:NULL;
+ if(!q||!l||l!=ctx||l->runtime!=r||current!=actor_method_vm_current||l->request!=q||
+    l->checking||!actor_method_vm_scope(l)||q->invalid_operands||q->initializing||
+    q->method<GSC_ACTOR_BEGIN_PREDICTION||q->method>GSC_ACTOR_IS_DEFLECTED||
+    !catalog||!selected||selected>frame)return 0;
+ if(selected==frame)return r243_map_path_entry_owner(r,&q->entity,q->now_ms,
+    q->runtime_identity,catalog,serial,selection,frame,GSC_MAP_DEATH);
+ return r243_map_path_resume_owner(r,&q->entity,q->now_ms,q->runtime_identity,
+    catalog,serial,selection,frame,GSC_MAP_DEATH,selected,map);
+}

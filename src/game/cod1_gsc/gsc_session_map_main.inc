@@ -118,3 +118,28 @@ int MapSessionPathAim(const GscActorLookRequest*q,int(*current)(void*),void*ctx,
  if(take)l->committed=1;
  return 1;
 }
+extern int R243MapPrediction(GscRuntime*,const GscActorMethodRequest*,
+ int(*)(void*),void*,uint64_t,uint64_t,uint64_t,uint64_t,uint64_t,GscMapExecutionCertificate);
+/* Stay inside the synchronous Actor invocation. The physical clock is
+ * checked against host time here and against logical time in the VM. */
+int64_t MapSessionPrediction(GscSession*s,uint64_t id,uint64_t early,GscEntityClock key,
+ const GscActorMethodRequest*q,int(*current)(void*),void*ctx,
+ uint64_t serial,uint64_t selection,uint64_t frame,uint64_t selected){
+ const SessionActorMethodLease*l=s?s->actor_method_active:NULL;
+ const SessionMapControllerCall*c=sessionMapControllerCall;
+ if(!q||!l||l->session!=s||l->session_id!=id||!id||
+    !gsc_session_actor_method_bound(s,q,current,ctx)||q->now_ms!=l->host_now||
+    q->entity.epoch!=l->map.receipt||q->runtime_identity!=key.runtime||
+    !s->map_actor_animations_enabled||!s->r243_controller_enabled||!s->r237_frame_buckets_enabled||
+    !s->actor_construct_complete||!s->root_map_enabled||!key.program||!key.catalog||
+    key.program!=s->actor_cache_program||key.program!=s->script_roots_program||
+    !MapSessionResources(s,early,l->map,s->root_map,&s->actor_presence))return -1;
+ if(c){
+  if(selected!=frame||s!=c->s||l->runtime!=c->r||id!=c->id||l->host_now!=c->hostNow||
+     l->origin!=c->origin||c->generation!=frame||c->serial!=serial||
+     memcmp(&q->entity,&c->owner,sizeof(c->owner))||memcmp(&key,&c->key,sizeof(key))||
+     !MapSessionResources(s,early,c->root,s->root_map,&c->presence))return -1;
+ }else if(selected>=frame)return -1;
+ return R243MapPrediction(l->runtime,l->input,l->vm_current,l->vm_context,key.catalog,
+    serial,selection,frame,selected,s->actor_bootstrap.map_certificate)?l->origin:-1;
+}

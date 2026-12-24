@@ -121,10 +121,61 @@ static int GscVehicleSessionAdvance(int now,int*advanced,int (*expired)(void),ch
 enum { NATIVE_BEGIN,NATIVE_TRIGGERS,NATIVE_GOALS,NATIVE_RIG,NATIVE_JUMPER_BEGIN,NATIVE_MOODY_BEGIN,
        NATIVE_COURSE,NATIVE_MOODY_END,NATIVE_JUMPER_END,NATIVE_CURRENT,NATIVE_EXCLUSIVE };
 #include "../g_cod1_actor_read_phase.h"
+extern int G_Cod1ActorMapPredictionRead(const GscEntityRef*,const C1MCRequest*,
+ C1MCPrepared*,uint64_t*,uint64_t*);
+extern int64_t MapSessionPrediction(GscSession*,uint64_t,uint64_t,GscEntityClock,
+ const GscActorMethodRequest*,int(*)(void*),void*,uint64_t,uint64_t,uint64_t,uint64_t);
+/* The ordinary map has its own cursor. Check the physical row independently
+ * of the task. An open clock still needs the in-progress STEP bucket. */
+static int GscMapPredictionPhase(uint64_t runtime,uint64_t generation,cod1ActorReadPhase_t*out){
+ const GscActorMethodGameCall*c=gscPredictionCall;
+ const C1MCCursor*w=&gscFrameCursor.mapClock;
+ const C1MCRequest*q=&w->q;
+ const C1MCBinding*b=&gscMapClockBinding;
+ GscMapExecutionCertificate map={G_Cod1EntityMapEpoch(),GscCampaignProgramCurrent};
+ C1MCResources resources=G_Cod1ActorMapClockResources();
+ C1MCPrepared row={0};
+ cod1ActorReadPhase_t p;
+ unsigned i;
+ memset(&p,0,sizeof(p));
+ if(!out||!c||!c->request||!runtime||!generation||!G_Cod1ScriptFrameEntered()||
+    !GscActorMethodGameScope(c)||runtime!=c->request->runtime_identity||
+    c->request->now_ms!=level.time||generation!=GscActorMethodFrame()||
+    gscFrameCursor.sessionId!=b->bank.id||gscFrameCursor.nativeStage!=NATIVE_BEGIN||
+    !GscMapReceiverScope(&b->bank,map)||b->bank.epoch!=gscVehicleBankEpoch||
+    b->key.runtime!=runtime||b->bank.program!=b->key.program||
+    memcmp(b,&q->binding,sizeof(*b))||memcmp(&resources,&b->resources,sizeof(resources))||
+    level.time!=q->now||level.previousTime!=q->previous||level.framenum!=q->gameFrame||
+    !w->count||w->count>C1MC_CAPACITY||w->next>w->count||
+    !G_Cod1ActorMapPredictionRead(&c->request->entity,q,&row,&p.selection,&p.selectedFrame))return 0;
+ if(gscFrameCursor.stage==GSC_FRAME_ACTORS){
+  if(p.selectedFrame!=generation||!GscMapControllerRow(&b->bank,&c->request->entity,
+     level.time,generation,&row.lease,row.identity))return 0;
+ }else{
+  if(gscFrameCursor.stage!=GSC_FRAME_NATIVE||p.selectedFrame>=generation||
+     (q->stage?(q->stage!=C1MC_STEP||gscMapClockBucket!=w||w->next==w->count):
+               (w->next!=w->count||gscMapClockBucket!=NULL)))return 0;
+  for(i=0;i<w->count;i++){
+   const C1MCPrepared*r=w->owners+i;
+   if(!r->body&&row.identity==r->identity&&!memcmp(&r->lease,&row.lease,sizeof(row.lease)))break;
+  }
+  if(i==w->count)return 0;
+ }
+ p.origin=MapSessionPrediction(c->session,c->session_id,b->bank.early,b->key,c->request,
+    c->current,c->context,row.lease.serial,p.selection,generation,p.selectedFrame);
+ if(p.origin<0||p.origin>level.time)return 0;
+ p.instance=c->session;p.session=c->session_id;p.epoch=c->epoch;p.generation=generation;
+ p.now=c->now;p.previousTime=c->previous_time;p.gameFrame=c->frame;
+ p.logical=(int)(p.now-p.origin);p.nativeStage=NATIVE_EXCLUSIVE+gscFrameCursor.stage;
+ p.actorSerial=row.lease.serial;p.treeIdentity=row.identity;
+ *out=p;
+ return 1;
+}
 /* Reserve operations require a running task in the matching physical slice.
  * A suspended cursor alone cannot qualify. This receipt is not a VM permit. */
 int G_Cod1GscReservePhase(uint64_t runtime,uint64_t generation,cod1ActorReadPhase_t *out) {
     cod1ActorReadPhase_t p;
+    if(gscVehicleFramesSelected)return GscMapPredictionPhase(runtime,generation,out);
     if(!out || !G_Cod1ScriptFrameEntered() || !gscTestSession || !gscTestId ||
        gscTestStopRequested || gscTestCompleted || !gscTestMapEpoch ||
        gscTestMapEpoch!=G_Cod1EntityMapEpoch() || gscFrameCursor.stage!=GSC_FRAME_NATIVE ||

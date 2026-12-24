@@ -7,6 +7,8 @@ typedef struct {
  uint64_t epoch,session,generation;
  int64_t origin;
  int now,previousTime,gameFrame,logical,nativeStage;
+ /* Nonzero only within one prediction on a selected map death MAIN. */
+ uint64_t actorSerial,treeIdentity,selection,selectedFrame;
 } cod1ActorReadPhase_t;
 int G_Cod1ScriptFrameEntered(void);
 int G_Cod1ActorReserveSettled(void);

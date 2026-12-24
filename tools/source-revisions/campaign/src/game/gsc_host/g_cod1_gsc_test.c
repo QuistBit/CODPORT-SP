@@ -1206,7 +1206,12 @@ static struct {
     uint64_t generation,sessionId;
     C1MCCursor mapClock;
 } gscFrameCursor;
-static uint64_t GscActorMethodFrame(void){return gscFrameCursor.generation;}
+static uint64_t GscActorMethodFrame(void){
+ if(!gscVehicleFramesSelected)return gscFrameCursor.generation;
+ if(gscFrameCursor.generation||(gscFrameCursor.stage!=GSC_FRAME_NATIVE&&
+    gscFrameCursor.stage!=GSC_FRAME_ACTORS))return 0;
+ return gscFrameCursor.mapClock.q.generation;
+}
 static void GscTestDrop( void ) {
     C1TQ_Clear(&gscTriggerQueue);
     memset(&gscFrameCursor,0,sizeof(gscFrameCursor));

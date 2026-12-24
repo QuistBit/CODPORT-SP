@@ -103,6 +103,27 @@ static int ActorMapDeathPoseLease(const GscEntityRef*ref,cod1ActorLease_t*l){
     ((!f->open&&f->done&&f->frame==a->mapPath.frame)||
      (f->open&&!f->done&&f->frame>a->mapPath.frame&&G_Cod1GscMapPathPartial(l,f->identity,f->frame)));
 }
+/* Only a selected death MAIN can predict movement of a dead Actor.
+ * A corpse, a reused slot or a queued transition is not that controller. */
+int G_Cod1ActorMapPredictionRead(const GscEntityRef*ref,const C1MCRequest*q,
+ C1MCPrepared*row,uint64_t*selection,uint64_t*selected){
+ cod1ActorLease_t lease;
+ const C1FaceFrame*f;
+ const cod1ActorRecord_t*a;
+ const cod1ActorScriptedController_t*m;
+ if(!q||!ref||!row||!selection||!selected||!q->generation||cod1NativeAnimEnabled||
+    cod1NativeDObjEnabled||!ActorGenericMapMatches(&q->binding.bank)||
+    !ActorMapDeathPoseLease(ref,&lease))return 0;
+ f=cod1FaceFrames+lease.actorIndex;a=cod1Actors+lease.actorIndex;m=&a->scriptedController;
+ if(f->frame!=q->generation||!m->selectionSerial||m->resumed4||!m->initTask||
+    m->runtime!=q->binding.key.runtime||m->catalog!=q->binding.key.catalog||
+    m->runtime!=f->runtime||m->catalog!=f->catalog||
+    !ActorLocomotionControllerCurrent(a,lease.serial)||!ActorMapRouteGoal(&lease,a)||
+    !ActorLocomotionReady(ref->epoch))return 0;
+ row->lease=lease;row->identity=f->identity;
+ *selection=m->selectionSerial;*selected=m->lastSelectionFrame;
+ return 1;
+}
 /* A stopLookAt can follow its eye blends before this tick's actor pass.
  * Only the selected death MAIN can still own the last closed clock.
  * The look command verifies this same projection across the callbacks. */
