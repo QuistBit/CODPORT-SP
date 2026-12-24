@@ -11,6 +11,7 @@ static int ActorHasNormalRecord(unsigned index);
 #include "../../qcommon/cod1_actor_flagged_knob14.h"
 typedef struct {
  int selected,open,done,tick,poisoned,scripted,gameFrame;
+ int suppressed;
  uint64_t runtime,catalog,identity,frame;
  cod1ActorLease_t lease;
  unsigned count,nextNote;
@@ -593,7 +594,7 @@ static int ActorFaceClockCommit(C1FaceFrameCall *c,const C1FaceFrame *next,c1Clo
 int G_Cod1ActorFaceFrameBegin(const GscEntityRef*input,int now,uint64_t generation,int(*current)(void*),void*ctx){
  C1FaceFrameCall*c=ActorFaceFrameRead(input,now,current,ctx);C1FaceFrame next;c1ClockChanges_t changes;float dt;int ok=0;if(!c)return 0;
  if(!c->frame.selected||c->frame.open||c->frame.count||!generation||generation<=c->frame.frame||c->saved.tick!=c->frame.tick||!ActorFrameCadence(&c->frame,now,generation)||!ActorGenericDt(50,&dt))goto done;
- next=c->frame;next.open=1;next.done=0;next.tick=now;next.frame=generation;if(next.scripted)next.gameFrame=level.framenum;
+ next=c->frame;next.open=1;next.done=0;next.suppressed=0;next.tick=now;next.frame=generation;if(next.scripted)next.gameFrame=level.framenum;
  if(ActorMapClockCallBound(c)&&!ActorFaceFrameReadCurrent(c))goto done;
  if(cod1NativeAnimEnabled||ActorMapClockFrame(c))ok=ActorXAnimRunFrame(c,&next,dt,0);
  else {

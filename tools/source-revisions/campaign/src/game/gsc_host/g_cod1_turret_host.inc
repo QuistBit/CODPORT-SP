@@ -603,7 +603,7 @@ static int ActorClockContinuationCurrent(const C1ActorClockContinuation*c,const 
  r=cod1GenericActors+lease.actorIndex;f=cod1FaceFrames+lease.actorIndex;
  if(!r->used||!r->notify||r->tick!=now||r->runtime!=c->runtime||r->catalog!=c->catalog||
     r->notify->ownerIdentity!=c->identity||memcmp(&r->lease,&lease,sizeof(lease))||
-    !f->selected||!f->scripted||!f->open||f->done||f->count||f->poisoned||
+    !f->selected||!f->scripted||!f->open||f->done||f->count||f->nextNote||f->suppressed||f->poisoned||
     f->tick!=now||f->frame!=frame||f->gameFrame!=c->gameFrame||f->runtime!=c->runtime||
     f->catalog!=c->catalog||f->identity!=c->identity||memcmp(&f->lease,&lease,sizeof(lease)))return 0;
  ActorPhaseCommandResources(resources);return !memcmp(resources,c->resources,sizeof(resources));
@@ -619,6 +619,36 @@ static int ActorClockContinuationSave(C1ActorClockContinuation*c,const GscEntity
  next.lease=lease;next.current=current;next.context=ctx;ActorPhaseCommandResources(next.resources);
  if(!ActorClockContinuationCurrent(&next,ref,now,frame,current,ctx))return 0;
  *c=next;return 1;
+}
+/* GAME 1F3E7..1F43A rechecks the entity flag on every visit to the
+ * prepared index. A successful VM drain can set it before a yield.
+ * Retain already committed notes and phases. Close just the outstanding
+ * step. Its controller must not claim a completed animation advance. */
+static int ActorClockSuppressed(const cod1ActorLease_t *l,int now,uint64_t frame){
+ const C1FaceFrame *f=cod1FaceFrames+l->actorIndex;
+ const C1GARecord *r=cod1GenericActors+l->actorIndex;
+ return frame&&f->suppressed&&f->selected&&f->scripted&&!f->open&&!f->done&&!f->poisoned&&
+     !f->count&&!f->nextNote&&f->frame==frame&&f->tick==now&&f->gameFrame==level.framenum&&
+     r->used&&r->tick==now&&r->notify&&r->notify->ownerIdentity==f->identity&&
+     f->runtime==r->runtime&&f->catalog==r->catalog&&!memcmp(&r->lease,l,sizeof(*l))&&
+     !memcmp(&f->lease,l,sizeof(*l));
+}
+static int ActorClockSuppress(const GscEntityRef *ref,const cod1ActorLease_t *l,int now,
+                              uint64_t frame,int(*current)(void*),void *ctx){
+ C1FaceFrameCall *c=ActorFaceFrameRead(ref,now,current,ctx);
+ C1FaceFrame next;
+ int ok=0;
+ if(!c)return 0;
+ next=c->frame;
+ if(next.selected&&next.scripted&&next.open&&!next.done&&!next.poisoned&&!next.suppressed&&
+    next.frame==frame&&next.tick==now&&next.gameFrame==level.framenum&&!next.count&&!next.nextNote&&
+    c->saved.tick==now&&!memcmp(&c->lease,l,sizeof(*l))&&!memcmp(&next.lease,l,sizeof(*l))&&
+    (cod1Actors[l->actorIndex].nativeData.entity.nativeEntityFlags&0x10000u)){
+     next.open=0;next.suppressed=1;
+     ok=ActorFaceFrameCommitMetadata(c,&next);
+ }
+ ActorFaceFrameLeave(c);
+ return ok&&ActorClockSuppressed(l,now,frame);
 }
 static int FoleyDispatchFrameSliceCore(const GscEntityRef *ref,int now,uint64_t generation,int (*current)(void*),void *ctx,int beforeVm,const cod1ActorLease_t *prepared,C1ActorClockContinuation *continuation,int(*expired)(void)){
  cod1ActorLease_t lease;
@@ -641,6 +671,7 @@ static int FoleyDispatchFrameSliceCore(const GscEntityRef *ref,int now,uint64_t 
     if(!beforeVm||memcmp(prepared,&lease,sizeof(lease))||(!ActorStandingBody(cod1GenericActors+lease.actorIndex)&&!ActorRunnerFaceOwner(cod1GenericActors+lease.actorIndex)&&!ActorOrdinaryClockOwner(cod1GenericActors+lease.actorIndex)&&!TrainingJumperAllocation(ref)&&!MoodyIdleTree(cod1GenericActors+lease.actorIndex))||
        !f->open||f->done||f->frame!=generation||f->tick!=now||cod1GenericActors[lease.actorIndex].tick!=now)return 0;
  }else if(f->open)return 0;
+ if(f->suppressed&&f->frame==generation)return !prepared&&ActorClockSuppressed(&lease,now,generation);
  if(f->frame==generation && f->tick==now && f->done && cod1GenericActors[lease.actorIndex].tick==now){
     float weight[98]={0},phase[2][21]={{0}},facial[2][25];
     C1GARecord *record=&cod1GenericActors[lease.actorIndex];
@@ -654,6 +685,8 @@ static int FoleyDispatchFrameSliceCore(const GscEntityRef *ref,int now,uint64_t 
  if(!prepared&&!CourseClockBegin46(ref,now,generation,current,ctx)){G_Printf("[Foley private] frame begin refused slot=%u now=%d\n",ref->slot,now);return 0;}
  do{
    cod1ActorLease_t after;
+   if(cod1Actors[lease.actorIndex].nativeData.entity.nativeEntityFlags&0x10000u)
+    return ActorClockSuppress(ref,&lease,now,generation,current,ctx);
    if(!CourseClockStep46(ref,now,generation,&resume,current,ctx))return 0;
    if(f->open&&!CourseClockDrain46(ref,now,generation,current,FoleyPrivateFrameNote,ctx))return 0;
    if(resume){
@@ -664,7 +697,7 @@ static int FoleyDispatchFrameSliceCore(const GscEntityRef *ref,int now,uint64_t 
        memcmp(&after,&lease,sizeof(after))||!owner->entered||owner->invalid||owner->actorSerial!=lease.serial||
        owner->runtime!=f->runtime||owner->catalog!=f->catalog||f->poisoned||!f->open||f->count||
        f->frame!=generation||f->tick!=now||memcmp(&lease,&f->lease,sizeof(lease))||
-       (cod1Actors[lease.actorIndex].nativeData.entity.nativeEntityFlags&0x10000u))return 0;
+       f->nextNote||f->done||f->suppressed)return 0;
     /* Original GAME2001F42A yields here with the SAME prepared entity index.
      * Do not interrupt a step, packet delivery or the current VM bucket. */
     if(continuation&&expired){
@@ -771,6 +804,7 @@ int FoleyPrivateQueuedController(const GscEntityRef *ref,int now,uint64_t frame,
  C1FaceFrame *clock;
  if(!serial || !ref || now!=level.time || !ActorGoalLease(ref,&lease))return -1;
  if(!ActorScriptedClockSelected(lease.actorIndex))return 0;
+ if(cod1FaceFrames[lease.actorIndex].suppressed)return ActorClockSuppressed(&lease,now,frame)?0:-1;
  if(cod1Actors[lease.actorIndex].scriptedAux.prefix!=FRESH_PREFIX_QUEUE_COMMITTED){
   const cod1ActorRecord_t *a=cod1Actors+lease.actorIndex;
   if(!a->scriptedController.selectionSerial)return 0;
