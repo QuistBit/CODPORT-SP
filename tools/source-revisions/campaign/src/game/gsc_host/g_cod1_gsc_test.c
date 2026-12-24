@@ -2760,21 +2760,27 @@ void G_Cod1GscTestInitAfterMapBootstrap(int levelTime){GscTestInitPhase(levelTim
  * real connected-client or native full-bootstrap acceptance. */
 int G_Cod1GscTestGraphBeforePlayer(int clientNum){
  GscSessionSnapshot view;uint64_t stage=0;cod1NodeGraphPublication_t info;int ok=0,itemRead=0;
+ const char*phase="owner";
  if(!gscTestGraph.selected)return G_Cod1GscFeature47(C1CP47_F_GRAPH_STARTUP)==0;
  if(clientNum!=0||!GscTestEnter())return 0;
  if(!GscTestGraphCurrent(!gscTestGraph.started))goto done;
  if(gscTestGraph.published){ok=!gscTestStopRequested;goto done;}
+ phase="session";
  if(gscTestGraph.attempted||!gsc_session_snapshot(gscTestSession,&view)||view.state!=GSC_SESSION_PREPARED||view.active_threads)goto done;
  gscTestGraph.attempted=1;
 #if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
  if(gscTestGrenades.selected){
+  phase="grenades";
   if(!gscTestGrenades.ready||gscTestGrenadePrepare.active)goto done;
   gscTestGrenadePrepare.session=gscTestSession;gscTestGrenadePrepare.id=gscTestId;
   gscTestGrenadePrepare.epoch=G_Cod1EntityMapEpoch();gscTestGrenadePrepare.active=1;itemRead=1;
  }
 #endif
- if(!G_Cod1NodeGraphStageMap(gscTestSession,gscTestId,&stage)||!GscTestGraphCurrent(1)||
-    !G_Cod1NodeGraphPublish(gscTestSession,gscTestId,stage)||!GscTestGraphCurrent(1))goto done;
+ phase="stage";
+ if(!G_Cod1NodeGraphStageMap(gscTestSession,gscTestId,&stage)||!GscTestGraphCurrent(1))goto done;
+ phase="publish";
+ if(!G_Cod1NodeGraphPublish(gscTestSession,gscTestId,stage)||!GscTestGraphCurrent(1))goto done;
+ phase="receipt";
  info=G_Cod1NodeGraphPublishedInfo(gscTestSession,gscTestId,stage);
  if(info.receipt!=stage||!info.nodes||!GscTestGraphCurrent(1))goto done;
  gscTestGraph.receipt=stage;gscTestGraph.published=1;ok=1;
@@ -2783,7 +2789,7 @@ done:
 #if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
  if(itemRead)memset(&gscTestGrenadePrepare,0,sizeof(gscTestGrenadePrepare));
 #endif
- if(!ok){G_Cod1NodeGraphStageDiscard(stage);G_Printf("[GSC R110] pre-player graph refused; exact Session/native prefix cleanup requested\n");GscTestDrop();}
+ if(!ok){G_Cod1NodeGraphStageDiscard(stage);G_Printf("[GSC R110] pre-player graph refused phase=%s; exact Session/native prefix cleanup requested\n",phase);GscTestDrop();}
  if(gscTestStopRequested)ok=0;GscTestLeave();return ok;
 }
 int G_Cod1GscTestGraphCommand(const char*name){

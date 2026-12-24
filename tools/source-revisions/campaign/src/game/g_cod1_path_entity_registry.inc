@@ -600,39 +600,46 @@ static int Cod1PathQueryWorldReady(uint32_t mask,int noDynamic){
     level.num_entities<0||level.num_entities>MAX_GENTITIES)return 0;
  for(i=0;i<level.num_entities;i++)if(g_entities[i].inuse){
   C1PathEntityRecord*r=cod1PathEntities+i;gentity_t*e=g_entities+i;
-  if(!G_Cod1EntityCapture(e,&ref))return 0;
+  if(!G_Cod1EntityCapture(e,&ref))goto refused;
   if(G_Cod1BodyReserveCurrent(&ref)||G_Cod1ScriptHelperCurrent(&ref)||Cod1PathEntityTurretCurrent(&ref)||Cod1PathEntitySpawnerCurrent(&ref))continue;
-  if(!G_Cod1PathEntityRead(&ref,&flags))return 0;
-  if(noDynamic==1&&(flags&0x1000u))return 0;
+  if(!G_Cod1PathEntityRead(&ref,&flags))goto refused;
+  if(noDynamic==1&&(flags&0x1000u))goto refused;
   if(G_Cod1ActorPathRead(&ref,&a)){
-   if((noDynamic>=C1_NODE_MASKED&&(flags&0x1000u))||!!a.linked!=!!e->r.linked)return 0;
+   if((noDynamic>=C1_NODE_MASKED&&(flags&0x1000u))||!!a.linked!=!!e->r.linked)goto refused;
    continue;
   }
   if(!(noDynamic>=C1_NODE_MASKED&&(flags&0x1000u)) && Cod1PathVehicle(&ref)){
-   if((unsigned)e->r.contents&mask)return 0;
+   if((unsigned)e->r.contents&mask)goto refused;
    continue;
   }
   if(noDynamic>=C1_NODE_MASKED&&(flags&0x1000u)){
-   if(!Cod1PlacementDynamic(&ref,r,e,flags,noDynamic==C1_NODE_MASKED))return 0;
+   if(!Cod1PlacementDynamic(&ref,r,e,flags,noDynamic==C1_NODE_MASKED))goto refused;
    continue;
   }
-  if(r->kind==8||r->kind==9){if((r->nativeContents|(uint32_t)e->r.contents)&mask)return 0;continue;}
+  if(r->kind==8||r->kind==9){if((r->nativeContents|(uint32_t)e->r.contents)&mask)goto refused;continue;}
   if(r->kind==6)continue; /* Current() proved the native unlinked point. */
-  if(!e->r.linked)return 0;
+  if(!e->r.linked)goto refused;
   if(r->kind==7){
    /* Original global capsule callback44DFF0 tests C4&mask BEFORE geometry.
     * Native2080 and the accepted rendering-only physical0 both miss this
     * EXACT mask. Never use this as a general collision-body certificate. */
-   if((r->nativeContents&mask)||e->r.contents)return 0;continue;
+   if((r->nativeContents&mask)||e->r.contents)goto refused;continue;
   }
   if(r->projected){
-   if(!Cod1PathProjectionRecord(&ref))return 0;
+   if(!Cod1PathProjectionRecord(&ref))goto refused;
    if((uint32_t)e->r.contents!=r->nativeContents&&
-      (((uint32_t)e->r.contents|r->nativeContents)&mask))return 0;
+      (((uint32_t)e->r.contents|r->nativeContents)&mask))goto refused;
   }
-  else if(r->kind==1){if(e->r.contents)return 0;}
-  else if(r->kind==2||r->kind==14||r->kind==12||r->kind==13){if((uint32_t)e->r.contents!=r->nativeContents)return 0;}
-  else if(e->r.contents!=CONTENTS_SOLID||!e->r.bmodel||e->s.eType!=ET_MOVER)return 0;
+  else if(r->kind==1){if(e->r.contents)goto refused;}
+  else if(r->kind==2||r->kind==14||r->kind==12||r->kind==13){if((uint32_t)e->r.contents!=r->nativeContents)goto refused;}
+  else if(e->r.contents!=CONTENTS_SOLID||!e->r.bmodel||e->s.eType!=ET_MOVER)goto refused;
+  continue;
+refused:
+  /* No host call inside the temporary masked placement world. */
+  if(noDynamic==C1_NODE_NORMAL)
+   G_Printf("[Campaign] navigation map refused slot=%d kind=%d birth=%d flags=%x contents=%x native=%x linked=%d time=%d\n",
+            i,r->kind,r->birth,r->flags,(unsigned)e->r.contents,r->nativeContents,(int)e->r.linked,level.time);
+  return 0;
  }
  return 1;
 }

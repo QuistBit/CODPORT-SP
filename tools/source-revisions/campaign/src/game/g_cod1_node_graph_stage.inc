@@ -530,17 +530,26 @@ static int Cod1GraphInitialOwners(C1GraphAcquire*a,C1DPGraphCandidate*g){
 done:free(active);free(owners);return ok;
 }
 static int Cod1GraphStageBuildImpl(GscSession*s,uint64_t id,const void*lump,size_t bytes,const cod1NavigationResource_t*resource,uint64_t*out){
- C1GraphAcquire a;C1DPGraphCandidate*g=NULL;C1DPGraphFailure failure;unsigned char*copy=NULL;int ok=0;
+ C1GraphAcquire a;C1DPGraphCandidate*g=NULL;C1DPGraphFailure failure={0};unsigned char*copy=NULL;int ok=0;
+ const char*phase="prepare";
  memset(&a,0,sizeof(a));a.session=s;a.id=id;a.receipt=cod1GraphPending;if(resource)a.resource=*resource;
  a.prepared=G_Cod1NodePreparedBuild(s,id);if(!a.prepared||cod1GraphCancelled)goto done;
- if(!Cod1NodeWorldCapture(&a.world,1)||!Cod1GraphAcquireCurrent(&a))goto done;
- copy=(unsigned char*)malloc(bytes);if(!copy)goto done;memcpy(copy,lump,bytes);
+ phase="world";if(!Cod1NodeWorldCapture(&a.world,1))goto done;
+ phase="acquire";if(!Cod1GraphAcquireCurrent(&a))goto done;
+ phase="copy";copy=(unsigned char*)malloc(bytes);if(!copy)goto done;memcpy(copy,lump,bytes);
+ phase="nodes";
  g=C1DP_GraphLoadV7Scoped(a.prepared->records,(size_t)a.prepared->count*116,a.prepared->count,copy,bytes,Cod1GraphPlace,&a,&failure,Cod1GraphPlacementFence);
- if(!g||!Cod1GraphAcquireCurrent(&a)||!gsc_session_node_graph_end(s,id,cod1GraphPending,1))goto done;
+ if(!g)goto done;
+ phase="validate";if(!Cod1GraphAcquireCurrent(&a))goto done;
+ phase="commit";if(!gsc_session_node_graph_end(s,id,cod1GraphPending,1))goto done;
  /* No callbacks between final validation and private ownership transfer. */
  cod1GraphPrepared=a.prepared;a.prepared=NULL;cod1GraphStaged=g;g=NULL;
  cod1GraphWorld=a.world;a.world=0;cod1GraphResource=a.resource;cod1GraphReceipt=cod1GraphPending;*out=cod1GraphReceipt;ok=1;
-done:free(copy);C1DP_GraphDestroy(g);G_Cod1NodePreparedFree(a.prepared);G_Cod1PathNodeWorldEnd(a.world);return ok;
+done:
+ free(copy);C1DP_GraphDestroy(g);G_Cod1NodePreparedFree(a.prepared);G_Cod1PathNodeWorldEnd(a.world);
+ if(!ok)G_Printf("[Campaign] navigation stage refused phase=%s stage=%u node=%u transition=%d cancelled=%d\n",
+                 phase,failure.stage,failure.index,failure.transitionStatus,cod1GraphCancelled);
+ return ok;
 }
 /* One summary per stage, never per trace. Off by default. */
 static int Cod1GraphStageBuild(GscSession*s,uint64_t id,const void*lump,size_t bytes,const cod1NavigationResource_t*resource,uint64_t*out){
