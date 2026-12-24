@@ -178,6 +178,96 @@ typedef struct {
 static int PlayerStockOwns(const C1PlayerStockChange *c,int wp){
     return wp>0&&wp<64&&(c->owned[wp/32]&(UINT32_C(1)<<(wp%32)))!=0;
 }
+/* GAME B150 may put another stacked weapon into the vacated slot.
+ * B1D0 compares the source category against itself. Examine the first
+ * owned, unslotted definition in native order. A candidate the port
+ * cannot put there is an error, never a reason to try a later row. */
+static int PlayerStockReplacement(const playerState_t *ps,const uint32_t owned[2],
+                                  int slot,int old,int *replacement){
+    *replacement=0;
+    if(!slot||!CW_SlotStackable(old))return 1;
+    for(int i=1;i<=playerStockIndex.count;i++){
+        int wp=playerStockIndex.row[i].cells.wp;
+        if(wp<=0||wp>=64||!(owned[wp/32]&(UINT32_C(1)<<(wp%32)))||
+           CW_OccupiedSlot(ps,wp))continue;
+        if(!CW_SlotCompatible(slot,wp))return 0;
+        *replacement=wp;break;
+    }
+    return 1;
+}
+typedef struct {
+    uint32_t owned[2];
+    int slots[CW_SLOT_COUNT],mode,rechamber;
+} C1PlayerSlots;
+typedef struct {
+    C1PlayerSlots before,after;
+    int grant; /* One-based native definition. Zero when no grant ran. */
+} C1PlayerSlotChange;
+static int PlayerSlotCurrent(const playerState_t *ps,const C1PlayerSlotChange *change){
+    const C1PlayerSlots *p=&change->before;
+    return !memcmp(ps->weapons,p->owned,sizeof(p->owned))&&
+           !memcmp(ps->cod1Slots,p->slots,sizeof(p->slots))&&
+           ps->stats[STAT_COD1_MODE]==p->mode&&ps->cod1Rechamber==p->rechamber;
+}
+/* GAME 16460 -> B150 / B000. A slot assignment does not refill ammo
+ * or switch the active weapon. The port owns alternate definitions as
+ * one WP with a mode bit. Remove the family, then add the requested mode. */
+static int PlayerSlotPlan(const playerState_t *ps,int slot,const char *name,C1PlayerSlotChange *change){
+    const C1PlayerStockIndex *index=&playerStockIndex;
+    C1PlayerSlots *p=&change->before;
+    int old,target=0,wp=WP_NONE;
+    _Static_assert(sizeof(ps->weapons)==sizeof(p->owned)&&sizeof(ps->cod1Slots)==sizeof(p->slots),"slot storage");
+    if(!name||!ps||ps->aiChar||slot<=0||slot>=CW_SLOT_COUNT||!index->revision||
+       index->revision!=CW_RegistryRevision()||index->count!=CW_Count()||index->count>CW_MAX_DEFS)return 0;
+    if(Q_stricmp(name,"none")){
+        target=CW_Find(name)+1;
+        if(target<=0||target>index->count)return 0;
+        wp=index->row[target].cells.wp;
+        if(wp<=WP_NONE||wp>=WP_NUM_WEAPONS||wp>=64||!CW_SlotCompatible(slot,wp)||
+           CW_FamilyRoot(target-1)!=CW_WeaponRoot(wp))return 0;
+        if(target-1!=CW_WeaponRoot(wp)&&(!CW_ModeBit(wp)||CW_WeaponDef(wp)->altIndex!=target-1))return 0;
+    }
+    memcpy(p->owned,ps->weapons,sizeof(p->owned));
+    memcpy(p->slots,ps->cod1Slots,sizeof(p->slots));
+    p->mode=ps->stats[STAT_COD1_MODE];p->rechamber=ps->cod1Rechamber;
+    if(p->slots[0]||(p->owned[0]&~index->mapped[0])||(p->owned[1]&~index->mapped[1]))return 0;
+    for(int i=1;i<CW_SLOT_COUNT;i++)
+        if(p->slots[i]&&CW_OccupiedSlot(ps,p->slots[i])!=i)return 0;
+    change->grant=0;change->after=*p;p=&change->after;
+    old=p->slots[slot];
+    if(old){
+        if(!PlayerStockReplacement(ps,p->owned,slot,old,&p->slots[slot]))return 0;
+        p->owned[old/32]&=~(UINT32_C(1)<<(old%32));
+    }
+    if(!target)return 1;
+    /* B000 gives both primary categories to the first free primary.
+     * 165E0 explicitly moves that first result to an empty secondary. */
+    int second=slot==CW_SLOT_PRIMARYB&&!p->slots[CW_SLOT_PRIMARY];
+    uint32_t mask=UINT32_C(1)<<(wp%32);
+    if(!(p->owned[wp/32]&mask)){
+        int vacant=slot;
+        change->grant=target;
+        p->owned[wp/32]|=mask;
+        p->rechamber&=~CW_BoltBit(wp);
+        if(CW_WeaponRoot(wp)==target-1)p->mode&=~CW_ModeBit(wp);
+        else p->mode|=CW_ModeBit(wp);
+        if(slot==CW_SLOT_PRIMARY||slot==CW_SLOT_PRIMARYB)
+            vacant=p->slots[CW_SLOT_PRIMARY]?CW_SLOT_PRIMARYB:CW_SLOT_PRIMARY;
+        if(!p->slots[vacant])p->slots[vacant]=wp;
+    }
+    if(second){
+        p->slots[CW_SLOT_PRIMARYB]=p->slots[CW_SLOT_PRIMARY];
+        p->slots[CW_SLOT_PRIMARY]=WP_NONE;
+    }
+    return 1;
+}
+static void PlayerSlotCommit(playerState_t *ps,const C1PlayerSlotChange *change){
+    const C1PlayerSlots *p=&change->after;
+    memcpy(ps->weapons,p->owned,sizeof(p->owned));
+    memcpy(ps->cod1Slots,p->slots,sizeof(p->slots));
+    ps->stats[STAT_COD1_MODE]=p->mode;
+    ps->cod1Rechamber=p->rechamber;
+}
 /* The original shared-cap pass runs after the tentative changes. It sees
  * each occupied pool once, even when two definitions share a counter. */
 static int PlayerStockGroup(const playerState_t *ps,int target,C1PlayerStockChange *c){
@@ -221,17 +311,7 @@ static int PlayerStockGroup(const playerState_t *ps,int target,C1PlayerStockChan
     c->remove=r->cells.wp;
     c->slot=CW_OccupiedSlot(ps,c->remove);
     memcpy(c->slots,ps->cod1Slots,sizeof(c->slots));
-    if(c->slot&&CW_SlotStackable(c->remove)){
-        /* B1D0 tests the source slot against itself. Respect native
-         * definition order. Refuse an unrepresentable first match. */
-        for(i=1;i<=index->count;i++){
-            int candidate=index->row[i].cells.wp;
-            if(!PlayerStockOwns(c,candidate)||CW_OccupiedSlot(ps,candidate))continue;
-            if(!CW_SlotCompatible(c->slot,candidate))return 0;
-            c->replacement=candidate;break;
-        }
-    }
-    return 1;
+    return PlayerStockReplacement(ps,c->owned,c->slot,c->remove,&c->replacement);
 }
 static int PlayerStockPlan(const playerState_t *ps,int target,C1PlayerStockChange *c){
     const C1PlayerStockIndex *index=&playerStockIndex;

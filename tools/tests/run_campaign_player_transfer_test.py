@@ -40,6 +40,74 @@ static void grant(int wp,int slot,int alt){
 }
 static int read_player(void){return C1PP_Decode(&dst,&layout,"NEXT",319,&spawn,&body);}
 static int save_player(void){return C1PP_Encode(&body,&layout,"next",319,&p,67,1,-17);}
+@PLAN@
+#include "gsc_host/g_cod1_player_slot_weapon.inc"
+static void exercise_slots(void){
+ C1PlayerSlotChange change;
+ char out[128];
+ int accepted=0,refused=0;
+ assert(PlayerStockBuild(&spawn,CW_RegistryRevision()));
+ for(int i=1;i<=registry.weaponCount;i++){
+  int wp=layout.port[i].wp;
+  for(int slot=1;slot<CW_SLOT_COUNT;slot++){
+   playerState_t before={0},after;
+   const char *name=registry.weapons[i].name;
+   const char *slotname[]={"","primary","PRIMARYB","pistol","grenade","smokegrenade"};
+   before.stats[STAT_COD1_MODE]=1024|31;
+   before.stats[STAT_HEALTH]=96;before.stats[STAT_MAX_HEALTH]=100;
+   before.cod1Rechamber=63;
+   before.weaponTime=19;before.ammo[6]=37;before.ammoclip[16]=9;
+   int ok=PlayerSlotPlan(&before,slot,name,&change);
+   assert(ok==(wp>0&&CW_SlotCompatible(slot,wp)));
+   if(!ok){refused++;continue;}
+   assert(change.grant==i&&PlayerSlotCurrent(&before,&change));
+   after=before;
+   PlayerSlotCommit(&after,&change);
+   assert(!PlayerSlotCurrent(&after,&change));
+   assert(PlayerNativeSlotWeapon(slotname[slot],&after,out,sizeof(out))&&!strcmp(name,out));
+   before.weapons[wp/32]|=(int)(1u<<(wp%32));before.cod1Slots[slot]=wp;
+   CW_SetMode(&before,wp,i-1);before.cod1Rechamber&=~CW_BoltBit(wp);
+   assert(!memcmp(&before,&after,sizeof(before)));
+   assert(PlayerSlotPlan(&after,slot,"NONE",&change)&&!change.grant);
+   PlayerSlotCommit(&after,&change);
+   before.weapons[wp/32]=0;before.cod1Slots[slot]=0;
+   assert(!memcmp(&before,&after,sizeof(before))&&
+          PlayerNativeSlotWeapon(slotname[slot],&after,out,sizeof(out))&&!strcmp(out,"none"));
+   accepted++;
+  }
+ }
+ assert(accepted+refused==48*5&&accepted>29);
+ for(int active=1;active<=2;active++){
+  memset(&p,0,sizeof(p));p.stats[STAT_MAX_HEALTH]=96;p.stats[STAT_HEALTH]=80;
+  p.weapon=WP_KAR98K;grant(WP_KAR98K,active,0);grant(WP_GARAND,3-active,0);
+  p.cod1Rechamber=CW_BoltBit(WP_KAR98K);p.stats[STAT_COD1_MODE]=1025;
+  p.ammo[BG_PlayerAmmoIndex(&p,WP_THOMPSON)]=33;
+  p.ammoclip[BG_FindClipForWeapon(WP_GARAND)]=4;
+  assert(PlayerSlotPlan(&p,3-active,"THOMPSON",&change));
+  p.cod1Slots[active]=0;assert(!PlayerSlotCurrent(&p,&change));p.cod1Slots[active]=WP_KAR98K;
+  p.stats[STAT_COD1_MODE]--;assert(!PlayerSlotCurrent(&p,&change));p.stats[STAT_COD1_MODE]++;
+  p.cod1Rechamber=0;assert(!PlayerSlotCurrent(&p,&change));p.cod1Rechamber=CW_BoltBit(WP_KAR98K);
+  assert(PlayerSlotCurrent(&p,&change));
+  PlayerSlotCommit(&p,&change);
+  assert(p.weapon==WP_KAR98K&&p.cod1Slots[active]==WP_KAR98K&&p.cod1Slots[3-active]==WP_THOMPSON);
+  assert(!C1PP_Has(&p,WP_GARAND)&&p.stats[STAT_COD1_MODE]==1024);
+  assert(save_player()&&read_player());
+  assert(dst.ps.weapon==WP_KAR98K&&dst.ps.cod1Rechamber==CW_BoltBit(WP_KAR98K));
+  assert(dst.ps.cod1Slots[3-active]==WP_THOMPSON&&dst.ps.ammo[BG_PlayerAmmoIndex(&p,WP_THOMPSON)]==33&&
+         dst.ps.ammoclip[BG_FindClipForWeapon(WP_GARAND)]==4);
+  assert(PlayerSlotPlan(&p,active,"thompson",&change)&&!change.grant);
+  assert(!change.after.slots[active]&&change.after.slots[3-active]==WP_THOMPSON);
+ }
+ memset(&p,0,sizeof(p));grant(WP_GRENADE_PINEAPPLE,CW_SLOT_GRENADE,0);grant(WP_RGD33,0,0);
+ assert(PlayerSlotPlan(&p,CW_SLOT_GRENADE,"none",&change));
+ PlayerSlotCommit(&p,&change);
+ assert(p.cod1Slots[CW_SLOT_GRENADE]==WP_RGD33&&!C1PP_Has(&p,WP_GRENADE_PINEAPPLE));
+ assert(!PlayerSlotPlan(&p,0,"thompson",&change)&&!PlayerSlotPlan(&p,6,"none",&change)&&
+        !PlayerSlotPlan(&p,1,"",&change)&&!PlayerSlotPlan(&p,1,"unknown",&change));
+ p.cod1Slots[1]=WP_RGD33;assert(!PlayerSlotPlan(&p,2,"thompson",&change));
+ memset(&p,0,sizeof(p));
+ printf("PASS %d slot grants and removals, %d incompatible pairs, stacked removal, primary transfers\n",accepted,refused);
+}
 static void exercise_bank(void){
  int count=0,alt=0,bolts=0;
  for(int i=1;i<=registry.weaponCount;i++){
@@ -73,6 +141,7 @@ int main(void){
  spawn.stats[STAT_COD1_ADS]=4;spawn.stats[STAT_COD1_MODE]=1024|3;
  spawn.origin[0]=901;spawn.persistant[PERS_SPAWN_COUNT]=12;
  assert(C1PP_Layout(&layout,&registry,&spawn));
+ exercise_slots();
  p.stats[STAT_MAX_HEALTH]=96;p.stats[STAT_HEALTH]=96;
  assert(C1PP_Encode(&body,&layout,"next",319,&p,96,0,900));
  assert(body.bytes==117&&!memcmp(body.body,"next\0",5)&&body.body[64]==63&&body.body[65]==1&&body.body[68]==96);
@@ -130,12 +199,19 @@ def fragment(p, begin, end):
     return text[a:text.index(end, a)]
 
 
+def slot_plan():
+    inventory = CAMPAIGN / "src/game/gsc_host/g_cod1_ammo_inventory.inc"
+    return (fragment(ROOT / "src/game/q_shared.c", "qboolean COM_BitCheck(", "void COM_BitSet(")
+            + fragment(inventory, "/* Map receiver of GAME 15570", "/* The original shared-cap pass"))
+
+
 def source():
     host = CAMPAIGN / "src/game/gsc_host"
     return (CHECK.replace("@BANK@", fragment(ROOT / "tools/tests/weapon_registry_cost_test.c",
                                               "static int WRCurrent(", "static int WRMask("))
             .replace("@LAYOUT@", fragment(host / "g_cod1_ammo_inventory.inc",
                                          "static int AmmoInventoryMap(", "static int AmmoInventoryProject("))
+            .replace("@PLAN@", slot_plan())
             .replace("@RESET@", fragment(host / "g_cod1_player_natives.inc",
                                         "static void PlayerNativeActionReset(", "static int PlayerNativeFallback(")))
 
