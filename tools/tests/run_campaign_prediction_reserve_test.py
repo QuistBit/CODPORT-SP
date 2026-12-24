@@ -54,10 +54,28 @@ EDIT = r"""
 #include "gsc_map_ordinary_source.h"
 #include "../../qcommon/cod1_xanim_commands.h"
 typedef struct {
- const GscActorAnimationRequest*q;void*lookNodes,*triggerPose;
+ const GscActorAnimationRequest*q;void*lookNodes,*triggerPose;int(*current)(void*);void*ctx;
  cod1ActorBankOwner_t bank;cod1ActorLease_t lease;int now;
 } C1ActorMapCommand;
-static int denied;
+static int denied,mutate,taken;
+#include "bg_cod1_actor_immediate14.h"
+static C1MapSetReview*cod1MapReview;
+static struct {int busy;}cod1GenericOperation,cod1ActorImmediateOperation;
+typedef struct {cod1ActorRecord_t actor;gentity_t entity;C1GARecord graph;} C1MapInitialSnapshot;
+vmCvar_t g_debugMove;
+void QDECL G_Printf(const char*fmt,...){(void)fmt;}
+static int ActorMapReviewOwner(C1ActorMapCommand*m,C1MapSetReview*a,int finish){return 0;}
+static int ActorMapReviewCore(C1ActorMapCommand*m,C1MapSetReview*a,int finish){return 1;}
+static int ActorMapPathCommandCurrent(C1ActorMapCommand*m,int take){taken+=take;return 1;}
+static void ActorStoreAimNodes(cod1ActorRecord_t*a,const GscActorAnimationRequest*q){abort();}
+static int ActorMapModeReady(unsigned i){return i==0;}
+static int ActorGenericBinding(const GscAnimationLengthRequest*l,uint64_t runtime){abort();return 0;}
+static int edit_current(void*context){
+ assert(cod1MapReview&&cod1GenericOperation.busy);
+ if(mutate==1)cod1ActorImmediate->tick++;
+ if(mutate==2)denied=1;
+ return mutate!=3;
+}
 static int G_Cod1GscMapPredictionEdit(const GscActorAnimationRequest*q,const cod1ActorReadPhase_t*p){
  return !denied&&q->now_ms==p->now&&p==&cod1ActorReserve.phase;
 }
@@ -129,6 +147,20 @@ static void register_event(void){
  assert(!strcmp(ActorGenericName(r,32),"probe")&&C1XAnimGet(&o->tree,32)->flag.token==33);
  assert(!ActorMapPathApply(&m,&edit,1));
  C1XAnimDiscard(&edit.tx);verify_owner(1);
+ m.current=edit_current;q.precision_bits=53;
+ q.method=GSC_ACTOR_ANIMATION_ORIENT_MODE;strcpy(q.notify,"face angle");
+ q.scalar_bits[0]=0x7fc00000;assert(!ActorMapPathFields(&m));
+ q.scalar_bits[0]=0x42b40000;q.scalar_bits[1]=7;assert(!ActorMapPathFields(&m));q.scalar_bits[1]=0;
+ for(mutate=1;mutate<=3;mutate++){
+  assert(!ActorMapPathFields(&m)&&!a->defaults.allocation.cell0134&&!cod1ActorImmediate->knownAngle&&!taken);
+  denied=0;cod1ActorImmediate->tick=0;
+ }
+ mutate=0;assert(ActorMapPathFields(&m)&&taken==1);
+ assert(a->defaults.allocation.cell0134==1&&cod1ActorImmediate->knownAngle&&cod1ActorImmediate->known144);
+ assert(a->orientAngles138[1]==0x42b40000&&a->orientAngles138[2]==0x42b40000);
+ assert(cod1ActorImmediate->cell013c==a->orientAngles138[1]);
+ q.method=GSC_ACTOR_ANIMATION_ANIM_MODE;q.scalar_bits[0]=0;strcpy(q.notify,"nogravity");
+ assert(ActorMapPathFields(&m)&&taken==2&&a->nativeMode264==6);
 }
 static void rollback(int map){
  c1XAnimTxn_t tx;
@@ -177,7 +209,9 @@ static void rollback(int map){
  assert(!ActorReserveEnd(r,frame)&&G_Cod1ActorReserveSettled());
  assert(!C1XAnimResolve(&o->tree,old)&&!C1XAnimResolve(&o->tree,temp));
  assert(o->tree.live==2&&!memcmp(original,nodes,sizeof(nodes)));
- if(map)assert(!C1XAnimGet(&o->tree,32)&&!notify.generation[32]&&notify.serial==43);
+ if(map)assert(!C1XAnimGet(&o->tree,32)&&!notify.generation[32]&&notify.serial==43&&
+    !a->defaults.allocation.cell0134&&!a->orientAngles138[1]&&!a->orientAngles138[2]&&
+    !cod1ActorImmediate->knownAngle&&!cod1ActorImmediate->runtime);
  assert(notify.nameCount==1&&!strcmp(ActorGenericName(r,1),"saved")&&notify.generation[1]==42);
  assert(a->nativeMode264==4&&a->defaults.lifeWords[9]==177&&g_entities[46].r.currentOrigin[1]==.25f);
  assert(ActorReserveBegin(r,o,&phase,topology));
@@ -186,7 +220,7 @@ static void rollback(int map){
 }
 int main(void){
  rollback(0);rollback(1);
- puts("PASS course and map tree rollback, partial and full clock, 26 clock ordinals, flagged command, pose, notification, stale owners and retirement");
+ puts("PASS course and map tree rollback, partial and full clock, 26 clock ordinals, flagged command, orientation, animMode, pose, notification, stale owners and retirement");
  return 0;
 }
 """
@@ -230,7 +264,9 @@ def source():
         actor("xanim", "static int ActorXAnimStageJournal(", "static int ActorXAnimStageCommand("),
         actor("xanim", "static int ActorXAnimCommandHasRegistration(", "static int ActorReserveCommitCommand("),
         actor("xanim", "static int ActorXAnimPublishRows(", "/* Specialized compatibility predicates"),
-        actor("map_route", "static int ActorMapPredictionEdit(", "static int ActorMapPathReview("),
+        actor("map_route", "static int ActorMapPredictionEdit(", "static int ActorMapPathApply("),
+        actor("animation_motion", "static int ActorModeNumber(", "static int ActorMapModeReady("),
+        actor("immediate_host", "static void ActorStoreFacing(", "static int ActorImmediateInvokeCore("),
         actor("map_route", "static int ActorMapPathApply(", "static int ActorMapBlendCommand("),
         "static void map_placement(void);", sample, CASE,
     ))

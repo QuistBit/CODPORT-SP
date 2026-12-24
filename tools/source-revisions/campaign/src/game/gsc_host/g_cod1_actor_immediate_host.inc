@@ -43,6 +43,23 @@ static void ActorStoreAimNodes(cod1ActorRecord_t*a,const GscActorAnimationReques
    q->entity.slot,q->entity.generation,q->now_ms,a->aimNodes154[0],a->aimNodes154[1],a->aimNodes154[2],
    a->aimNodes154[3],a->aimNodes154[4],a->aimNodes154[5]);
 }
+/* 68E1E. All successful facing changes replace the three angle words,
+ * whether applied permanently or as part of a speculative movement. */
+static void ActorStoreFacing(const cod1ActorLease_t*l,const GscActorAnimationRequest*q,const uint32_t staged[5]){
+ C1AIRecord record={0};
+ record.known144=1;record.cell0144=staged[4];record.tick=q->now_ms;
+ record.lease=*l;record.runtime=q->runtime_identity;record.catalog=q->catalog_identity;
+ record.knownAngle=1;record.cell0138=staged[1];record.cell013c=staged[2];record.cell0140=staged[3];
+ memcpy(cod1Actors[l->actorIndex].orientAngles138,staged+1,12);
+ cod1Actors[l->actorIndex].defaults.allocation.cell0134=staged[0];
+ cod1ActorImmediate[l->actorIndex]=record;
+}
+static int ActorMapPredictionAngle(const GscActorAnimationRequest*q,uint32_t staged[5]){
+ static const GscAnimationLengthRequest empty[6]={{0}};
+ return q&&q->method==GSC_ACTOR_ANIMATION_ORIENT_MODE&&memchr(q->notify,0,sizeof(q->notify))&&
+    !strcmp(q->notify,"face angle")&&!q->scalar_bits[1]&&!q->scalar_bits[2]&&
+    !memcmp(q->animation,empty,sizeof(empty))&&C1AI14_OrientAngle(q->scalar_bits[0],staged);
+}
 /* 66CF0 stores six declarations and 68C60 sets the next movement
  * override. Neither advances the tree. Recheck the live receiver and
  * consume exactly one command from its current MAIN. */
@@ -57,13 +74,19 @@ static int ActorMapPathFields(C1ActorMapCommand*m){
  const gentity_t*body=g_entities+m->lease.entity.slot;
  unsigned j;
  int live,ok=0,mode=0,reserved=!G_Cod1ActorReserveSettled();
+ int angle=reserved&&q&&q->method==GSC_ACTOR_ANIMATION_ORIENT_MODE;
+ uint32_t staged[5]={0};
+ C1AIRecord previous={0};
  if(!q||!m->current||
-    (q->method!=GSC_ACTOR_ANIMATION_AIM_NODES&&q->method!=GSC_ACTOR_ANIMATION_ANIM_MODE)||
-    q->precision_bits!=53||q->rounding||q->scalar_bits[0]||q->scalar_bits[1]||q->scalar_bits[2]||
+    (!angle&&q->method!=GSC_ACTOR_ANIMATION_AIM_NODES&&q->method!=GSC_ACTOR_ANIMATION_ANIM_MODE)||
+    q->precision_bits!=53||q->rounding||(!angle&&q->scalar_bits[0])||q->scalar_bits[1]||q->scalar_bits[2]||
     cod1MapReview||cod1GenericOperation.busy||cod1ActorImmediateOperation.busy||
     !r->used||r->runtime!=q->runtime_identity||r->catalog!=q->catalog_identity||
     !ActorMapPathReview(m,&review,0,reserved)||!ActorMapPathCommandCurrent(m,0))return 0;
- if(q->method==GSC_ACTOR_ANIMATION_ANIM_MODE){
+ if(angle){
+  if(!ActorMapPredictionAngle(q,staged)||!ActorMapModeReady(i))return 0;
+  memcpy(&previous,cod1ActorImmediate+i,sizeof(previous));
+ }else if(q->method==GSC_ACTOR_ANIMATION_ANIM_MODE){
   if(!memchr(q->notify,0,sizeof(q->notify))||!ActorMapModeReady(i))return 0;
   for(j=0;j<6;j++)if(q->animation[j].ordinal)return 0;
   mode=ActorModeNumber(q->notify);
@@ -79,9 +102,11 @@ static int ActorMapPathFields(C1ActorMapCommand*m){
  cod1GenericOperation.busy=0;cod1MapReview=NULL;
  if(live&&!memcmp(q,&saved,sizeof(saved))&&!memcmp(&before->actor,a,sizeof(*a))&&
     !memcmp(&before->entity,body,sizeof(*body))&&!memcmp(&before->graph,r,sizeof(*r))&&
-    (saved.method!=GSC_ACTOR_ANIMATION_ANIM_MODE||ActorMapModeReady(i))&&
+    (!angle||!memcmp(&previous,cod1ActorImmediate+i,sizeof(previous)))&&
+    (saved.method==GSC_ACTOR_ANIMATION_AIM_NODES||ActorMapModeReady(i))&&
     ActorMapPathReview(m,&review,1,reserved)&&ActorMapPathCommandCurrent(m,1)){
-  if(saved.method==GSC_ACTOR_ANIMATION_ANIM_MODE){
+  if(angle){ActorStoreFacing(&m->lease,&saved,staged);ok=1;}
+  else if(saved.method==GSC_ACTOR_ANIMATION_ANIM_MODE){
    ok=ActorModeStore(a,mode);
    if(ok&&g_debugMove.integer>1)
     G_Printf("[map animMode] owner=%u tick=%d mode=%d\n",q->entity.slot,q->now_ms,mode);
@@ -154,12 +179,7 @@ static int ActorImmediateInvokeCore(void*unused,const GscActorAnimationRequest*i
    if(!strcmp(q.notify,"face enemy"))staged[0]=3;
    else if(!strcmp(q.notify,"face motion"))staged[0]=2; /* 68E97 */
   }
-  memset(&record,0,sizeof(record));
-  if(c->previous.runtime==q.runtime_identity&&c->previous.catalog==q.catalog_identity&&!memcmp(&c->previous.lease,&lease,sizeof(lease))){record.knownAngle=c->previous.knownAngle;record.cell0138=c->previous.cell0138;record.cell013c=c->previous.cell013c;record.cell0140=c->previous.cell0140;}
-  record.known144=1;record.cell0144=staged[4];record.tick=q.now_ms;record.lease=lease;record.runtime=q.runtime_identity;record.catalog=q.catalog_identity;
-  record.knownAngle=1;record.cell0138=staged[1];record.cell013c=staged[2];record.cell0140=staged[3];
-  memcpy(cod1Actors[lease.actorIndex].orientAngles138,staged+1,12);
-  cod1Actors[lease.actorIndex].defaults.allocation.cell0134=staged[0];cod1ActorImmediate[lease.actorIndex]=record;
+  ActorStoreFacing(&lease,&q,staged);
  }
  /* Fresh ExitProne is an actual native early return, with every byte retained.
   * There is no fabricated transition, successful active-prone fallback/event. */
@@ -211,6 +231,8 @@ static int ActorImmediateInvoke(void*unused,const GscActorAnimationRequest*input
   if(input->method==GSC_ACTOR_INTERRUPT_POINT&&cod1Actors[scope.lease.actorIndex].combat.active)
    return ActorMapCombatInterrupt(mapCommand);
   if(input->method==GSC_ACTOR_ANIMATION_ANIM_MODE||
+     (input->method==GSC_ACTOR_ANIMATION_ORIENT_MODE&&cod1ActorReserve.record&&
+      !cod1Actors[scope.lease.actorIndex].alive&&cod1Actors[scope.lease.actorIndex].scriptedController.currentSource==GSC_MAP_DEATH)||
      (input->method==GSC_ACTOR_ANIMATION_AIM_NODES&&cod1Actors[scope.lease.actorIndex].mapPath.frame))
    return cod1Actors[scope.lease.actorIndex].mapPath.frame&&ActorMapPathFields(mapCommand);
   if(ActorFaceCommandCanStage(cod1GenericActors+scope.lease.actorIndex,input))return ActorMapFaceCommand(mapCommand);
