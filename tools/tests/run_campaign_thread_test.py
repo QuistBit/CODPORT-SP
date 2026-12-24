@@ -75,7 +75,7 @@ typedef struct {
  R243ControllerMainOwner *owner,owner_seal;
  struct {int source_changed;uint64_t selection_serial;GscEntityExecutionCertificate certificate;} selection;
  Task *pending,*claimed_task,*running;uint64_t runningSerial,claimed_serial,claimed_receipt;
- int armed,claimed,initial_stop,ordinary_source,runningFunction;
+ int armed,claimed,initial_stop,ordinary_source,runningFunction;uint32_t turretMain;
 } R243MainCapture;
 static int r243_main_task_owned(const GscRuntime*r,const Task*t,uint64_t serial){
  return t&&task_member(r,t)&&serial&&serial==t->serial&&t->retained_owner_refs;
@@ -146,10 +146,12 @@ static void resumed(Task parent,Task child){
  assert(!CALL);memcpy(&(x),saved,sizeof(x));assert(CALL); \
 }while(0)
  assert(CALL);
- for(int i=-2;i<=19;i++){
+ for(int i=-2;i<=GSC_MAP_TURRET_LIMIT;i++){
   o->ordinary_source=i;
   int wanted=(i==1||i==2||i==3||(i>=5&&i<=18));
-  assert(!!R243MapPathResume(&r,&q,lease_probe,&q,9,4,476,i,472,map)==wanted);
+  int turret=(i>=32&&i<64);
+  assert(GscMapTurretSource(i)==turret&&GscMapControllerSource(i)==(wanted||turret));
+  assert(!!R243MapPathResume(&r,&q,lease_probe,&q,9,4,476,i,472,map)==(wanted||turret));
   assert(!!GscMapOrdinaryModule(i)==wanted);
  }
  assert(!strcmp(GscMapOrdinaryModule(5),"animscripts/combat"));

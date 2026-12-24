@@ -55,7 +55,7 @@ typedef struct {
  GscActorControllerSelection selection;R243ControllerMainOwner owner_seal;
  Task*pending;Task*claimed_task;uint64_t claimed_serial,claimed_receipt;
  int armed,claimed,initial_stop,ordinary_source;
- Task*running;uint64_t runningSerial;int runningFunction;
+ Task*running;uint64_t runningSerial;int runningFunction;uint32_t turretMain;
  R243ControllerMainOwner*updating;R243ControllerMainOwner updateSeal;
  int contact;
 } R243MainCapture;

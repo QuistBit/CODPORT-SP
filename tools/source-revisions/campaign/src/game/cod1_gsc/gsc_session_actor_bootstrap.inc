@@ -135,9 +135,10 @@ static int session_map_turret_script_cache(GscSession*s,char*error,size_t cap){
  if(!s->actor_program_enabled||!s->map_actor_program_enabled||s->bsp_turret_scripts.count>GSC_MAP_TURRET_SCRIPT_CAPACITY||
     s->bsp_turret_scripts.epoch!=s->actor_program.epoch||s->bsp_turret_scripts.receipt!=s->actor_program.receipt)return 0;
  for(n=0;n<s->bsp_turret_scripts.count;n++){
+  GscLinkFunctionInfo fn;
   staged[n]=gsc_program_script_function_handle(s->program,s->bsp_turret_scripts.modules[n],"main");
-  if(!staged[n]){
-   if(error&&cap)snprintf(error,cap,"placed turret program missing %s::main",s->bsp_turret_scripts.modules[n]);
+  if(!staged[n]||!gsc_program_link_function_get(s->program,(int)staged[n]-1,&fn)||fn.argc){
+   if(error&&cap)snprintf(error,cap,"placed turret program requires zero-argument %s::main",s->bsp_turret_scripts.modules[n]);
    return 0;
   }
  }

@@ -8,7 +8,8 @@ static int r243_map_main_running(GscRuntime*r,Task*t,Task**where,int fn,int begi
  if(begin){
   if(!c->armed||c->claimed||c->pending||c->running||!t->serial||!t->host_entry_pins||t->retained_owner_refs||
      r->executing_task!=t||t->depth!=1||t->frames[0].fn!=fn)return 0;
-  if(GscMapOrdinarySource(c->ordinary_source)&&!c->initial_stop)
+  if(GscMapTurretSource(c->ordinary_source)&&(!c->turretMain||c->turretMain!=(uint32_t)fn+1))return 0;
+  if(GscMapControllerSource(c->ordinary_source)&&!c->initial_stop)
    t->map_path_main=t->serial;
   c->running=t;c->runningSerial=t->serial;c->runningFunction=fn;return 1;
  }
@@ -90,7 +91,7 @@ static int r243_map_path_entry_owner(GscRuntime*r,const GscEntityRef*entity,int 
  const R243ControllerLease*l;
  const Task*t;
  int module;
- if(!r||!entity||!serial||!selection||!frame||!GscMapOrdinarySource(source)||
+ if(!r||!entity||!serial||!selection||!frame||!GscMapControllerSource(source)||
     !r->r243_actor_script_scope||!r->map_actor_animations_enabled||!r->r243_select_with_cleanup||
     !r->entity_method_busy||r->r243_source_step_active||
     r->execution_budget!=&r->r237_frame_budget||
@@ -109,6 +110,8 @@ static int r243_map_path_entry_owner(GscRuntime*r,const GscEntityRef*entity,int 
     t->initial_self.kind!=V_ENTITY||!state_ref_equal(&t->initial_self.entity,&l->q.entity)||
     memcmp(&t->certificate,&c->selection.certificate,sizeof(t->certificate))||
     memcmp(&t->map_certificate,&l->map,sizeof(t->map_certificate)))return 0;
+ if(GscMapTurretSource(source))
+  return c->turretMain&&c->turretMain==(uint32_t)c->runningFunction+1;
  module=find_module(r->program,GscMapOrdinaryModule(source));
  return module>=0&&c->runningFunction==find_func(r->program,module,"main");
 }
@@ -136,7 +139,7 @@ static int r243_map_family_member(const Task*root,const Task*t){
 }
 static int r243_map_returned_main(const GscRuntime*r,const Task*root,int source){
  int i;
- if(!r||!r->map_actor_animations_enabled||!GscMapOrdinarySource(source)||!root||
+ if(!r||!r->map_actor_animations_enabled||!GscMapControllerSource(source)||!root||
     !task_member(r,root)||!root->serial||root->map_path_main!=root->serial||
     root->status!=TASK_DEAD||root->depth||root->context_retired||
     root->host_entry_pins||root->retained_owner_refs!=1)return 0;
@@ -171,7 +174,7 @@ static int r243_map_path_resume_owner(GscRuntime*r,const GscEntityRef*entity,int
  const R243ControllerMainOwner*owner=NULL;
  const Task*t,*root;
  unsigned i;
- if(!r||!entity||!serial||!selection||!selected||selected>=frame||!GscMapOrdinarySource(source)||
+ if(!r||!entity||!serial||!selection||!selected||selected>=frame||!GscMapControllerSource(source)||
     !r->map_actor_animations_enabled||!r->r243_select_with_cleanup||!r->entity_method_busy||
     !r->r243_controller_enabled||r->r243_controller_busy||r->r243_controller_capture||
     r->r243_actor_script_scope||r->r243_source_step_active||!r->advancing||!r->started||

@@ -795,6 +795,8 @@ int gsc_session_admit_turret_program(GscSession*,uint64_t,const GscSessionTurret
 int gsc_session_select_r232_turret_animations(GscSession *,const GscSessionTurretAnimationSelection *,char *,size_t);
 /* Exact linked stand::main entry at a quiescent RUNNING selected Session.
  * Waiting/sleeping/cancellation remain real Runtime task results. */
+/* Pure lookup for the mounted weapon of a live ordinary map Actor. */
+int gsc_session_map_turret_source(const GscSession*,uint64_t id,uint64_t epoch,const char *module);
 int gsc_session_execute_r232_turret_entry(GscSession *,uint64_t,const GscEntityScriptEntry *,GscEntityScriptRun *,char *,size_t);
 int gsc_session_training_rigs(GscSession*,const GscSessionAnimationNamespaceSelection*,int,char*,size_t);
 int gsc_session_select_r211_animation_namespace(GscSession *,

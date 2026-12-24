@@ -17,6 +17,16 @@ static int GscMapOrdinarySource(int source){
  return (source>=1&&source<=3)||source==GSC_MAP_COMBAT||source==GSC_MAP_REACQUIRE||source==GSC_MAP_DEATH||source==GSC_MAP_PAIN||
    (source>=GSC_MAP_COVER_FIRST&&source<=GSC_MAP_COVER_LAST);
 }
+/* GAME 6D0C7 selects the WeaponDef entry at +240. These are indices
+ * into this map's distinct, ordered BSP script roots. They are never
+ * weapon indices, physical slots, function handles or ordinary labels. */
+enum { GSC_MAP_TURRET_FIRST=32, GSC_MAP_TURRET_LIMIT=64 };
+static int GscMapTurretSource(int source){
+ return source>=GSC_MAP_TURRET_FIRST&&source<GSC_MAP_TURRET_LIMIT;
+}
+static int GscMapControllerSource(int source){
+ return GscMapOrdinarySource(source)||GscMapTurretSource(source);
+}
 static const char*GscMapOrdinaryModule(int source){
  static const char*const cover[]={
   "animscripts/concealment_crouch","animscripts/concealment_prone","animscripts/concealment_stand",

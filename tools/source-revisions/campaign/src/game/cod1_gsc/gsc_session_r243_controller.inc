@@ -245,6 +245,37 @@ typedef struct {
  * restores the outer scope before its callback returns. */
 static SessionLocomotionCall *session_locomotion_active;
 
+_Static_assert(GSC_MAP_TURRET_LIMIT-GSC_MAP_TURRET_FIRST==GSC_MAP_TURRET_SCRIPT_CAPACITY,
+               "BSP turret dispatch range");
+static uint32_t session_turret_main(const GscSession*s,int source){
+ unsigned i;
+ uint32_t handle;
+ const GscMapTurretScripts *roots;
+ if(!s||!GscMapTurretSource(source)||!s->actor_program_enabled||!s->map_actor_program_enabled||
+    !s->actor_cache_ready||!s->actor_cache_program||!s->map_turret_commands||!s->turrets_enabled||
+    !s->actor_bootstrap_enabled||!s->map_actor_animations_enabled||!s->root_map_enabled||
+    s->turret_animations_enabled||s->abort_requested||s->view.error[0]||
+    s->view.state!=GSC_SESSION_RUNNING||!s->program||!s->runtime||
+    s->actor_cache_program!=gsc_program_identity(s->program)||
+    s->actor_cache_program!=gsc_runtime_program_identity(s->runtime))return 0;
+ roots=&s->bsp_turret_scripts;
+ i=(unsigned)(source-GSC_MAP_TURRET_FIRST);
+ if(!roots->epoch||roots->epoch!=s->actor_program.epoch||roots->epoch!=s->root_map.receipt||
+    !roots->receipt||roots->receipt!=s->actor_program.receipt||
+    roots->count>GSC_MAP_TURRET_SCRIPT_CAPACITY||i>=roots->count)return 0;
+ handle=s->bsp_turret_main[i];
+ return handle&&handle==gsc_program_script_function_handle(s->program,roots->modules[i],"main")?handle:0;
+}
+int gsc_session_map_turret_source(const GscSession*s,uint64_t id,uint64_t epoch,const char*module){
+ if(!s||s->busy||!id||id!=s->view.session_id||!epoch||epoch!=s->root_map.receipt||
+    !module||!*module||s->bsp_turret_scripts.count>GSC_MAP_TURRET_SCRIPT_CAPACITY)return 0;
+ for(unsigned i=0;i<s->bsp_turret_scripts.count;i++){
+  int source=GSC_MAP_TURRET_FIRST+(int)i;
+  if(!strncmp(s->bsp_turret_scripts.modules[i],module,sizeof(s->bsp_turret_scripts.modules[i])))
+   return session_turret_main(s,source)?source:0;
+ }
+ return 0;
+}
 static int session_locomotion_bound(const SessionLocomotionCall *call,const GscRuntime *runtime){
  return call&&call->session->runtime==runtime&&call->session->busy&&session_id_matches(call->session,call->id);
 }
@@ -262,6 +293,7 @@ int gsc_session_locomotion_map_matches(const GscRuntime *runtime,GscMapExecution
  const GscMapExecutionCertificate *live;
  /* Reentry is reported by session_after_vm at its existing boundary. */
  if(!session_locomotion_bound(call,runtime)||!call->claimed)return 0;
+ if(call->request.turretMain&&session_turret_main(call->session,call->request.source)!=call->request.turretMain)return 0;
  live=&call->session->actor_bootstrap.map_certificate;
  return live->receipt==expected.receipt&&live->current==expected.current;
 }
@@ -270,6 +302,7 @@ static int session_locomotion_execute(GscSession*s,uint64_t id,const GscEntityEx
  int source,char*error,size_t cap,int owned,uint64_t painSelection){
  GscEntityExecutionCertificate cert;GscEntityScriptRun result={0};int ok;
  SessionMapControllerCall mapped={0};
+ uint32_t turretMain=0;
  GscR237FrameView v;
  if(!session_enter(s,error,cap))return 0;
  cert=*input;
@@ -278,12 +311,15 @@ static int session_locomotion_execute(GscSession*s,uint64_t id,const GscEntityEx
     !session_script_roots_cache_current(s)||!session_r237_frame_resources_current(s)||
     !cert.current||!cert.serial||!cert.current(&cert.owner,cert.serial)||memcmp(input,&cert,sizeof(cert)))
   return session_leave_rejected(s,"locomotion MAIN lacks live actor, map or animation root",error,cap);
- if(s->map_actor_animations_enabled&&(!owned||!GscMapOrdinarySource(source)||
+ if(GscMapTurretSource(source)&&(!owned||painSelection||!session_actor_program_current(s)||
+    !(turretMain=session_turret_main(s,source))))
+  return session_leave_rejected(s,"mounted Actor MAIN lost its placed weapon script",error,cap);
+ if(s->map_actor_animations_enabled&&(!owned||!GscMapControllerSource(source)||
     !gsc_runtime_r237_frame_view(s->runtime,&v)||v.frame_open||
     !session_map_controller_begin(s,&mapped,&cert.owner,cert.serial,v.frame_generation)))
   return session_leave_rejected(s,"map path MAIN requires current closed frame",error,cap);
  if(owned){
-  SessionLocomotionCall call={s,id,0,{cert,s->actor_bootstrap.map_certificate,source,painSelection}};
+  SessionLocomotionCall call={s,id,0,{cert,s->actor_bootstrap.map_certificate,source,painSelection,turretMain}};
   SessionLocomotionCall *outer=session_locomotion_active;
   GscLocomotionRun vm;
   session_locomotion_active=&call;
@@ -295,7 +331,8 @@ static int session_locomotion_execute(GscSession*s,uint64_t id,const GscEntityEx
   if(sessionMapControllerCall!=&mapped)ok=0;
   sessionMapControllerCall=NULL;
  }
- if(ok&&(!session_r237_frame_resources_current(s)||memcmp(input,&cert,sizeof(cert))))
+ if(ok&&(!session_r237_frame_resources_current(s)||memcmp(input,&cert,sizeof(cert))||
+    (turretMain&&(!session_actor_program_current(s)||session_turret_main(s,source)!=turretMain))))
   return session_failed(s,"locomotion MAIN resources retired",error,cap);
  if(!session_after_vm(s,ok!=0,error,cap))return 0;
  if(painSelection){
@@ -313,7 +350,7 @@ static int session_locomotion_execute(GscSession*s,uint64_t id,const GscEntityEx
   return GSC_MAP_MAIN_BODY;
  }
  return result.task_serial&&(result.status==GSC_ENTITY_ENTRY_WAITING||result.status==GSC_ENTITY_ENTRY_SLEEPING||
-    (owned&&mapped.s&&GscMapOrdinarySource(source)&&result.status==GSC_ENTITY_ENTRY_RETURNED));
+    (owned&&mapped.s&&GscMapControllerSource(source)&&result.status==GSC_ENTITY_ENTRY_RETURNED));
 }
 
 int gsc_session_locomotion_main(GscSession*s,uint64_t id,const GscEntityExecutionCertificate*input,int source,char*error,size_t cap){
@@ -323,7 +360,7 @@ int gsc_session_locomotion_main(GscSession*s,uint64_t id,const GscEntityExecutio
 
 GscLocomotionMainResult gsc_session_owned_locomotion_main(GscSession*s,uint64_t id,GscEntityExecutionCertificate cert,int source){
  GscLocomotionMainResult result={0};
- if(s&&source>=0&&(source<=2||(s->map_actor_animations_enabled&&GscMapOrdinarySource(source)))&&(!s->runtime||s->program))
+ if(s&&source>=0&&(source<=2||(s->map_actor_animations_enabled&&GscMapControllerSource(source)))&&(!s->runtime||s->program))
   result.ok=session_locomotion_execute(s,id,&cert,source,result.error,sizeof(result.error),1,0);
  return result;
 }

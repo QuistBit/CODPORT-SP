@@ -16,7 +16,7 @@ int R243MapControllerOwner(const GscRuntime*r,const GscAnimationCatalog*def,
     r->actor_presence_busy||r->entity_tree_active||r->entity_method_busy||
     !r->entity_tree.scripted||r->animation_namespace_busy||!animation_namespace_scope(r)||
     !r->program->map_animation_names.count||key.index!=1||
-    !q->frame_generation||(q->locomotion_source&&!GscMapOrdinarySource(q->locomotion_source))||!q->actor_serial||q->entity.epoch!=map.receipt||
+    !q->frame_generation||(q->locomotion_source&&!GscMapControllerSource(q->locomotion_source))||!q->actor_serial||q->entity.epoch!=map.receipt||
     !key.program||key.program!=gsc_runtime_program_identity(r)||!key.runtime||!key.catalog||
     key.runtime!=q->runtime_identity||key.catalog!=q->catalog_identity||q->now_ms!=r->now_ms||
     r->array_token!=key.runtime||r->animation_namespace.identity!=key.catalog||
