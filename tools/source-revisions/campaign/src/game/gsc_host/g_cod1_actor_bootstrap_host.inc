@@ -643,8 +643,36 @@ static void Cod1ClearCohortPlan(void){cod1CohortPlan.receipt=0;}
 static int Cod1CohortPlanPrivate(const void *p,size_t n){
     return Cod1AiOverlap(p,n,&cod1CohortPlan,sizeof(cod1CohortPlan));
 }
+/* Entity hooks run over actual BSP allocations before the separate live
+ * Actor scan. A map with only spawners has hooks and resources, but no
+ * placed INIT. Prove the constructor sequence until those hooks have
+ * returned. Map scripts may subsequently consume or remove a spawner. */
+static int Cod1BspSpawnerCohort(uint64_t receipt,uint64_t program){
+    uint32_t i,count=cod1AiDomain.spawnerRows;
+    if(!count||count>COD1_ACTOR_RECORD_CAPACITY||!Cod1AiOwner()||
+       cod1AiDomain.epoch!=cod1ActorPrefix.epoch||cod1AiDomainAccounted||
+       cod1AiDomain.constructorRows!=count||cod1ActorPrepassRecords.actors!=count||
+       !cod1ActorPrefix.prepassModuleCount||cod1ActorPrefix.prepassModuleCount>count)return 0;
+    if(cod1ActorPrefix.selected&&
+       (cod1ActorPrefixHost.bsp_epoch!=cod1ActorPrefix.epoch||cod1ActorPrefixHost.spawner_count!=count||
+        cod1ActorPrefixHost.placed_count||!cod1ActorPrefixHost.placed_cohort))return 0;
+    if(cod1ActorPrefix.runComplete)return cod1AiDomain.complete&&
+        cod1ActorPrefix.hookCount==count+cod1ActorPrefix.prepassModuleCount;
+    if(cod1ActorRecordActive||cod1ActorRecordBusy)return 0;
+    for(i=0;i<count;i++){
+        const Cod1ActorRecordOwner *r=cod1ActorRecordOwners+i;
+        if(r->state!=COD1_RECORD_SPAWNER||r->index!=i||r->ordinal!=cod1ActorPrepassRecords.rows[i].ordinal||
+           r->epoch!=cod1ActorPrefix.epoch||r->receipt!=receipt||!r->allocation||!r->program||
+           (program&&r->program!=program)||cod1AiDomainSpawners[i].ordinal!=i||
+           !Cod1AiRefEqual(&r->entity,&cod1AiDomainSpawners[i].entity)||
+           !cod1AiDomainSpawners[i].intake||!G_Cod1EntitySameAllocation(&r->entity)||
+           G_Cod1SpawnerIntakeIdentity(&r->entity)!=cod1AiDomainSpawners[i].intake)return 0;
+        program=r->program;
+    }
+    return 1;
+}
 static int Cod1CohortHeader(uint64_t receipt){
- if(!Cod1ActorPrefixHeaderCurrent(receipt)||!cod1ActorPrefix.prepassReady||!cod1ActorPrefix.placedRows||
+ if(!Cod1ActorPrefixHeaderCurrent(receipt)||!cod1ActorPrefix.prepassReady||
     cod1AiDomain.invalid||!cod1AiDomain.sealed||cod1AiDomain.unaccountedRows||
     cod1ActorPrefix.accountedRows!=cod1ActorPrefix.placedRows||
     cod1ActorPrefix.prepassRows!=cod1AiDomain.constructorRows)return 0;
@@ -710,6 +738,7 @@ static int Cod1CohortPlanCurrent(uint64_t receipt){
 }
 static int Cod1ActorBspCohortCurrent(uint64_t receipt){
     if(!Cod1CohortHeader(receipt))return 0;
+    if(!cod1ActorPrefix.placedRows)return Cod1BspSpawnerCohort(receipt,0);
     if(Cod1CohortPlanCurrent(receipt))return 1;
     if(!Cod1CohortRowsFull(receipt))return 0;
     Cod1RememberCohort(receipt);
@@ -733,9 +762,13 @@ static int Cod1ActorPrefixAdoptBsp(void*user,const GscActorBootstrapServices*ser
     !Cod1ActorBspCohortCurrent(cod1ActorPrefix.receipt))return Cod1ActorPrefixFail(error,size,"BSP adoption requires its complete retained cohort");
  api=*services;epoch=cod1ActorPrefix.epoch;receipt=cod1ActorPrefix.receipt;
  program=api.program_identity(api.context);if(!program)return 0;
+ if(!cod1ActorPrefix.placedRows&&(!cod1AiDomain.complete||!Cod1BspSpawnerCohort(receipt,program)))
+    return Cod1ActorPrefixFail(error,size,"BSP spawner hooks differ from their compiled program");
  memset(&selection,0,sizeof(selection));selection.count=cod1ActorPrefixHost.module_count;
  for(i=0;i<selection.count;i++)strcpy(selection.names[i],cod1ActorPrefixHost.module_roots[i]+7);
  cod1ActorPrefixBusy=1;cod1ActorPrefix.runAttempted=1;
+ /* The intake census alone cannot publish the runtime AI domain. */
+ if(!cod1ActorPrefix.placedRows)cod1AiDomain.complete=0;
  if(!G_Cod1ActorSelectCWWeaponFields(error,size)||!G_Cod1ActorSelectAitypeResourcesViaServices(&api,&selection,error,size))goto done;
  for(i=0;i<cod1ActorPrefix.placedRows;i++){
   const cod1ActorBootstrapRow_t*row=&cod1ActorPrefix.rows[i];const Cod1ActorRecordOwner*record=&cod1ActorRecordOwners[row->actorRecord];
@@ -988,6 +1021,7 @@ const GscSessionActorBootstrapHost *G_Cod1ActorBspBootstrapHost(void){
   if(!found)return NULL;
  }
  if(host.module_count!=cod1ActorPrefix.prepassModuleCount||memcmp(host.module_roots,cod1ActorPrefixHost.module_roots,sizeof(host.module_roots)))return NULL;
+ host.bsp_epoch=cod1ActorPrefix.epoch;host.spawner_count=cod1AiDomain.spawnerRows;
  host.map_certificate.receipt=cod1ActorPrefix.receipt;host.map_certificate.current=Cod1ActorBspCohortCurrent;
  if(!Cod1CampaignAccess(&host.access))return NULL;
  host.fields=Cod1CampaignFields();host.methods.invoke=Cod1CampaignMethod;
@@ -997,6 +1031,7 @@ const GscSessionActorBootstrapHost *G_Cod1ActorBspBootstrapHost(void){
   host.placed_init_initial=host.node_target&&G_Cod1GscFeature47(C1CP47_F_PLACED_INIT)==1;
   host.placed_init_return=host.placed_init_initial&&G_Cod1GscFeature47(C1CP47_F_PLACED_STATE)==1?G_Cod1ActorPlacedInitReturn:NULL;
   host.placed_cohort=host.placed_init_return&&G_Cod1GscFeature47(C1CP47_F_PLACED_COHORT)==1;
+ if(!host.placed_count&&!host.placed_cohort)return NULL;
  cod1ActorPrefix.resourceCount=host.module_count;cod1ActorPrefixHost=host;cod1ActorPrefix.selected=1;return &cod1ActorPrefixHost;
 }
 const GscSessionActorBootstrapHost *G_Cod1ActorBootstrapHost(void){

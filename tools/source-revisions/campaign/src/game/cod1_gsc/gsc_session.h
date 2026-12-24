@@ -694,6 +694,10 @@ typedef struct GscSessionActorBootstrapHost {
      * separate entity-hook ordering. Each full identity is prepared once. */
     uint32_t placed_count;
     GscEntityRef placed[GSC_AI_ARRAY_CAPACITY];
+    /* The BSP constructor pass may contain only spawners. Its epoch and
+     * membership are independent of the later placed-Actor loop. */
+    uint64_t bsp_epoch;
+    uint32_t spawner_count;
     GscMapExecutionCertificate map_certificate;
     GscEntityAccessHost access;
     GscEntityFieldHost fields;

@@ -6,7 +6,7 @@ struct GscSession;
 int gsc_execute_placed_postcohort(GscRuntime*,const void*,uint64_t,uint32_t,char*,size_t);
 int gsc_placed_postcohort_current(GscRuntime*,uint64_t);
 int gsc_placed_postcohort_call_scope(GscRuntime*,uint64_t,int);
-int gsc_session_postcohort_admit(const void*,GscRuntime*,uint64_t,uint32_t);
+int gsc_session_postcohort_admit(const void*,GscRuntime*,uint64_t,uint32_t,GscMapExecutionCertificate*);
 int gsc_session_postcohort_scope(const void*,GscRuntime*,uint64_t,uint32_t);
 int gsc_session_postcohort_native_begin(const void*,GscRuntime*,uint64_t,uint32_t,int(*)(void*),void*,char*,size_t);
 int gsc_session_postcohort_native_check(const void*,GscRuntime*,uint64_t,uint32_t);

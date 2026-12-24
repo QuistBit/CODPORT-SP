@@ -3079,7 +3079,8 @@ static int session_bsp_actors_can_import(const GscSession *s){
     if(!s->actor_bootstrap.placed_cohort)return 1;
     return s->root_map_enabled&&s->map_actor_program_enabled&&s->actor_program_enabled&&
         s->actor_bootstrap.construct&&s->actor_bootstrap.placed_init_initial&&
-        s->actor_bootstrap.placed_init_return&&s->bsp_promoted&&s->bsp_count&&
+        s->actor_bootstrap.placed_init_return&&
+        ((s->bsp_promoted&&s->bsp_count)||session_actor_spawners_only(s,&s->actor_bootstrap))&&
         s->bsp_count==s->actor_bootstrap.placed_count&&s->actor_construct_count==s->bsp_count&&
         !s->actor_bootstrap_attempted&&!s->actor_bootstrap_running&&
         s->r237_frame_buckets_enabled&&s->r243_thread_start_enabled&&

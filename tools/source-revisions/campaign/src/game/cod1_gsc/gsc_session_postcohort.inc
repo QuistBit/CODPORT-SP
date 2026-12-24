@@ -1,24 +1,33 @@
 /* Distinct busy graph lease. Ordinary graph/query APIs keep refusing busy. */
+static int session_postcohort_returned(const SessionActorBootstrapLease *l,uint32_t rows){
+    const GscSession *s=l->session;
+    if(l->placed_init_attempted!=(int)rows||l->pop_active||l->pop_collecting||l->post_current)return 0;
+    if(rows)return l->pop_row==rows-1&&l->pop_captured&&l->pop_returned&&l->pop_done;
+    return l->split&&l->hooks_attempted&&l->hooks_returned&&!l->pop_captured&&!l->pop_returned&&
+        !l->pop_done&&s->actor_construct_complete&&!s->actor_construct_count&&
+        session_actor_spawners_only(s,&s->actor_bootstrap);
+}
 static int session_postcohort_exact(SessionActorBootstrapLease*l,GscRuntime*r,uint64_t id,uint32_t rows){
  GscSession*s=l?l->session:NULL;
  return l&&s&&l==session_cohort_active&&l->active&&!l->failed&&l->late_attempted&&l->service_busy&&
   l->cohort_vm_kind==3&&l->cohort_vm_active&&!l->cohort_vm_pending&&l->runtime==r&&l->id==id&&
   s->runtime==r&&s->program&&s->view.session_id==id&&s->busy&&s->actor_bootstrap_running&&!s->actor_construct_running&&
   s->view.state==GSC_SESSION_RUNNING&&!s->view.logical_ms&&!s->abort_requested&&!s->view.error[0]&&
-  s->actor_bootstrap.placed_cohort&&rows==s->actor_bootstrap.placed_count&&rows&&
-  l->prepared==rows&&l->constructed==rows&&l->placed_init_attempted==(int)rows&&l->pop_row==rows-1&&
-  l->pop_captured&&l->pop_returned&&l->pop_done&&!l->pop_active&&!l->pop_collecting&&!l->post_current&&l->hooks_returned&&
+  s->actor_bootstrap.placed_cohort&&rows==s->actor_bootstrap.placed_count&&
+  l->prepared==rows&&l->constructed==rows&&session_postcohort_returned(l,rows)&&l->hooks_returned&&
   l->facade&&!memcmp(l->facade,&l->facade_seal,sizeof(l->facade_seal));
 }
 int gsc_session_postcohort_scope(const void*a,GscRuntime*r,uint64_t id,uint32_t rows){
  SessionActorBootstrapLease*l=session_cohort_active;return a==l&&session_postcohort_exact(l,r,id,rows);
 }
-int gsc_session_postcohort_admit(const void*a,GscRuntime*r,uint64_t id,uint32_t rows){
+int gsc_session_postcohort_admit(const void*a,GscRuntime*r,uint64_t id,uint32_t rows,GscMapExecutionCertificate *map){
  SessionActorBootstrapLease*l=session_cohort_active;
  if(!l||a!=l)return 0;
  if(!l->cohort_vm_pending||l->cohort_vm_active||l->cohort_vm_kind!=3)return session_actor_bad_service(l,NULL,0,"post-cohort replay or reentry");
  l->cohort_vm_pending=0;l->cohort_vm_active=1;
- return session_postcohort_exact(l,r,id,rows)?1:session_actor_bad_service(l,NULL,0,"post-cohort differs from complete native returned plan");
+ if(!map||!session_postcohort_exact(l,r,id,rows)||!session_actor_external(l,map,sizeof(*map)))
+   return session_actor_bad_service(l,NULL,0,"post-cohort differs from complete native returned plan");
+ *map=l->session->actor_bootstrap.map_certificate;return 1;
 }
 static int session_postcohort_observe(SessionActorBootstrapLease*l,int compare){GscSession*s=l?l->session:NULL;
  return s&&session_postcohort_exact(l,l->runtime,l->id,l->constructed)&&l->late_invoked&&l->late_graph_active&&
@@ -143,7 +152,8 @@ static int session_actor_postcohort(void*context,char*error,size_t cap){
  if(!session_actor_external(l,error,cap))return session_actor_bad_service(l,NULL,0,"post-cohort error buffer aliases private storage");
  if(l->construct_only||!l->split||l->failed||l->service_busy||l->late_attempted||l->late_done||session_cohort_active||
   !s->actor_bootstrap.placed_cohort||!l->hooks_returned||l->prepared!=l->constructed||l->constructed!=s->actor_bootstrap.placed_count||
-  l->placed_init_attempted!=(int)l->constructed||!l->pop_done||!gsc_placed_cohort_current(l->runtime,l->id))return session_actor_bad_service(l,error,cap,"post-cohort requires every genuine INIT/native return exactly once");
+  !session_postcohort_returned(l,l->constructed)||
+  (l->constructed&&!gsc_placed_cohort_current(l->runtime,l->id)))return session_actor_bad_service(l,error,cap,"post-cohort requires every genuine INIT/native return exactly once");
  l->late_attempted=1;l->service_busy=1;l->cohort_vm_pending=1;l->cohort_vm_kind=3;session_cohort_active=l;
  ok=gsc_execute_placed_postcohort(l->runtime,l,l->id,l->constructed,error,cap);
  session_cohort_active=NULL;l->cohort_vm_pending=l->cohort_vm_active=l->cohort_vm_kind=0;l->service_busy=0;

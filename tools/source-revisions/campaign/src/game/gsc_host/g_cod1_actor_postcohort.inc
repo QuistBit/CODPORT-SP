@@ -51,7 +51,9 @@ int G_Cod1ComposedOwnerStep(GscSession*s,uint64_t id,uint64_t receipt,const void
 static int Cod1ActorPostCohortRowsCurrent(void){uint32_t i;
  if(!cod1ActorLate.armed||cod1ActorLate.cancelled||!cod1ActorPrefixBusy||cod1ActorLate.epoch!=cod1ActorPrefix.epoch||
   cod1ActorLate.prefix!=cod1ActorPrefix.receipt||!Cod1ActorPrefixCurrent(cod1ActorLate.prefix)||
-  !Cod1ActorPrefixAccounting(cod1ActorLate.epoch)||!cod1ActorPrefix.placedRows||
+  !Cod1ActorPrefixAccounting(cod1ActorLate.epoch)||
+  (!cod1ActorPrefix.placedRows&&(!Cod1ActorBspCohortCurrent(cod1ActorLate.prefix)||
+   cod1ActorPrefix.hookCount!=cod1AiDomain.spawnerRows+cod1ActorPrefix.prepassModuleCount))||
   cod1ActorPrefix.returnedRows!=cod1ActorPrefix.placedRows||cod1ActorPrefix.accountedRows!=cod1ActorPrefix.placedRows||
   cod1ActorPrefix.runComplete||cod1AiDomain.complete)return 0;
  for(i=0;i<cod1ActorPrefix.placedRows;i++){const cod1ActorBootstrapRow_t*r=cod1ActorPrefix.rows+i;

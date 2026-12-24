@@ -54,7 +54,11 @@ static int session_actor_host_copy(GscSessionActorBootstrapHost*out,const GscSes
         return session_reject(error,cap,"dynamic graph query requires its paired pure finish");
     if((copy.node_target!=NULL)!=(copy.node_target_end!=NULL))return session_reject(error,cap,"placed graph query requires its paired pure finish");
     if(!copy.run||!copy.module_count||copy.module_count>GSC_ACTOR_BOOTSTRAP_MODULE_CAPACITY||
-       !copy.placed_count||copy.placed_count>GSC_AI_ARRAY_CAPACITY||!copy.map_certificate.receipt||!copy.map_certificate.current||
+       copy.placed_count>GSC_AI_ARRAY_CAPACITY||!copy.map_certificate.receipt||!copy.map_certificate.current||
+       copy.spawner_count>GSC_ENTITY_HOOK_BOOTSTRAP_MAX-copy.module_count||
+       (copy.spawner_count&&!copy.bsp_epoch)||
+       (!copy.placed_count&&(!copy.spawner_count||copy.module_count>copy.spawner_count||
+         !copy.construct||!copy.node_target||!copy.spawn_target||!copy.placed_cohort))||
        !copy.access.setmodel||!copy.access.getorigin||!copy.access.getangles||!copy.access.setangles||
        !copy.fields.classify||!copy.fields.read||!copy.fields.write||!copy.methods.invoke||!copy.attachments.invoke||
        !copy.spawner_team.validate||!copy.spawner_team.set)
@@ -68,7 +72,7 @@ static int session_actor_host_copy(GscSessionActorBootstrapHost*out,const GscSes
     }
     for(n=0;n<copy.placed_count;n++) {
         const GscEntityRef *r=&copy.placed[n];
-        if(!r->epoch||!r->generation||r->slot>=2048||(n&&r->epoch!=copy.placed[0].epoch))
+        if(!r->epoch||!r->generation||r->slot>=2048||(copy.bsp_epoch&&r->epoch!=copy.bsp_epoch)||(n&&r->epoch!=copy.placed[0].epoch))
             return session_reject(error,cap,"invalid actor bootstrap placed identity");
         for(k=0;k<n;k++)if(r->epoch==copy.placed[k].epoch&&r->slot==copy.placed[k].slot&&r->generation==copy.placed[k].generation)
             return session_reject(error,cap,"duplicate actor bootstrap placed identity");
@@ -76,12 +80,13 @@ static int session_actor_host_copy(GscSessionActorBootstrapHost*out,const GscSes
  *out=copy;return 1;
 }
 int gsc_session_select_r203_actor_bootstrap(GscSession *s,const GscSessionActorBootstrapHost *input,char *error,size_t cap) {
-    GscSessionActorBootstrapHost copy;uint32_t n,k;char canonical[128];
+    GscSessionActorBootstrapHost copy;
     if(!s||!input||s->busy||s->program||s->runtime||s->actor_bootstrap_enabled||s->actor_program_enabled||s->grenade_items_enabled||!s->execution_extensions||
        !s->modules_enabled||!s->structs_enabled||!s->resources_enabled||!s->precache_item_enabled||
        !s->access_enabled||!s->state_enabled||!s->names_enabled)
         return session_reject(error,cap,"actor bootstrap requires an idle selected R198 resource/struct Session");
     if(!session_actor_host_copy(&copy,input,error,cap))return 0;
+    if(!copy.placed_count)return session_reject(error,cap,"spawner-only admission requires a compiled BSP plan");
     s->actor_bootstrap=copy;s->access=copy.access;s->actor_bootstrap_enabled=1;return 1;
 }
 #include "gsc_session_actor_cache.inc"
@@ -186,6 +191,17 @@ int gsc_session_match_map_turret_scripts(const GscSession*s,const GscMapTurretSc
      gsc_program_script_function_handle(s->program,input->modules[i],"main"))return 0;
  return 1;
 }
+/* No placed entity means there was no early BSP VM to promote. Only the
+ * compiled map plan can admit this shape, with its real spawner hooks. */
+static int session_actor_spawners_only(const GscSession *s,const GscSessionActorBootstrapHost *h){
+    return !h->placed_count&&h->spawner_count&&h->placed_cohort&&h->construct&&
+        s->root_map_enabled&&s->map_actor_program_enabled&&s->actor_program_enabled&&
+        h->bsp_epoch&&h->bsp_epoch==s->actor_program.epoch&&
+        h->map_certificate.receipt==s->actor_program.receipt&&
+        h->module_count&&h->module_count==s->actor_program.module_count&&
+        h->module_count<=h->spawner_count&&
+        !s->bsp_runtime&&!s->bsp_scope&&!s->bsp_count&&!s->bsp_promoted;
+}
 int gsc_session_admit_actor_bootstrap(GscSession*s,uint64_t id,const GscSessionActorBootstrapHost*input,char*error,size_t cap){
  GscSessionActorBootstrapHost copy;char why[GSC_SESSION_ERROR_CAP];int ok;
  if(s&&s->bsp_runtime&&(!gsc_runtime_storage_separate(s->bsp_runtime,input,input?sizeof(*input):0)||!gsc_runtime_storage_separate(s->bsp_runtime,error,cap)||session_actor_overlap(error,cap,s,sizeof(*s))))return 0;
@@ -196,7 +212,8 @@ int gsc_session_admit_actor_bootstrap(GscSession*s,uint64_t id,const GscSessionA
  s->actor_admission_attempted=1;why[0]=0;
  if(!session_actor_cache_current(s)||!session_actor_program_current(s)||!session_actor_host_copy(&copy,input,why,sizeof(why)))return session_failed(s,why[0]?why:"actor program declaration retired before cohort admission",error,cap);
  if(copy.module_count!=s->actor_program.module_count||memcmp(copy.module_roots,s->actor_program.module_roots,copy.module_count*128)||
-    copy.map_certificate.receipt!=s->actor_program.receipt||copy.placed[0].epoch!=s->actor_program.epoch)
+    copy.map_certificate.receipt!=s->actor_program.receipt||
+    (copy.placed_count?copy.placed[0].epoch!=s->actor_program.epoch:!session_actor_spawners_only(s,&copy)))
   return session_failed(s,"real actor cohort differs from compiled program plan",error,cap);
  ok=copy.map_certificate.current(copy.map_certificate.receipt);
  if(ok!=1||s->abort_requested||!session_actor_program_current(s))return session_failed(s,"real actor cohort retired during admission",error,cap);
@@ -326,6 +343,10 @@ static int session_actor_hooks(void *context,const GscEntityHookBootstrapEntry *
     if(!session_actor_external(l,entries,count*sizeof(*entries))||!session_actor_external(l,host,host?sizeof(*host):0)||
        !session_actor_external(l,out,sizeof(*out))||!session_actor_external(l,error,cap))return session_actor_bad_service(l,NULL,0,"actor hook service aliases private storage");
     if(l->construct_only)return session_actor_bad_service(l,error,cap,"hooks cannot run during explicit construction");
+    if(!l->session->actor_bootstrap.placed_count&&(!l->split||
+       !session_actor_spawners_only(l->session,&l->session->actor_bootstrap)||
+       count!=l->session->actor_bootstrap.spawner_count+l->session->actor_bootstrap.module_count))
+        return session_actor_bad_service(l,error,cap,"spawner-only hooks differ from the admitted BSP plan");
     if(l->split&&l->constructed!=l->session->actor_bootstrap.placed_count)return session_actor_bad_service(l,error,cap,"hooks require the complete constructed cohort");
     if(l->failed||l->service_busy||l->hooks_attempted)return session_actor_bad_service(l,error,cap,"actor hooks already attempted or reentered");
     l->hooks_attempted=1;l->service_busy=1;memset(&result,0,sizeof(result));ok=gsc_start_entity_hooks(l->runtime,entries,count,host,&result,error,cap);l->service_busy=0;
@@ -466,7 +487,9 @@ int gsc_session_construct_actors(GscSession*s,uint64_t id,char*error,size_t cap)
  logical=s->view.logical_ms;s->view.logical_ms=0;s->actor_construct_running=s->actor_bootstrap_running=1;
  ok=session_actor_scope(&lease,1)&&s->actor_bootstrap.construct(s->actor_bootstrap.user,&api,error,cap)==1;
  if(ok&&(!session_actor_scope(&lease,1)||memcmp(&api,&expected,sizeof(api))||lease.failed||lease.hooks_attempted||lease.prepared||
-    !lease.split||lease.constructed!=s->actor_bootstrap.placed_count||gsc_active_threads(s->runtime)||gsc_runtime_error(s->runtime)[0])){
+    (s->actor_bootstrap.placed_count?!lease.split:
+      (lease.split||!session_actor_spawners_only(s,&s->actor_bootstrap)))||
+    lease.constructed!=s->actor_bootstrap.placed_count||gsc_active_threads(s->runtime)||gsc_runtime_error(s->runtime)[0])){
   ok=0;session_message(error,cap,"explicit actor construction did not complete its selected cohort without script tasks");
  }
  if(ok){s->actor_construct_count=lease.constructed;s->actor_construct_program=gsc_runtime_program_identity(s->runtime);

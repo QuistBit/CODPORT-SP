@@ -21,10 +21,26 @@ int gsc_placed_postcohort_call_scope(GscRuntime*r,uint64_t owner,int step){Place
 }
 int gsc_execute_placed_postcohort(GscRuntime*r,const void*authority,uint64_t owner,uint32_t rows,char*error,size_t cap){
  PlacedCohortWitness*w=r?r->placed_cohort:NULL;PlacedLateScope scope;int ok=0,begun=0,finished;
+ GscMapExecutionCertificate map;
  if(!r||!gsc_runtime_storage_separate(r,error,cap))return 0;
- if(!w||!rows||w->owner!=owner||w->row!=rows-1||
-  w->phase!=PLACED_COHORT_READY||w->storage||!placed_cohort_quiet(r)||!placed_cohort_same(r,w,0,1))return placed_cohort_fail(r,error,cap,"post-cohort requires the complete current original INIT witness");
- if(!gsc_session_postcohort_admit(authority,r,owner,rows))return placed_cohort_fail(r,error,cap,"post-cohort has no genuine one-shot Session grant");
+ if(!owner||!placed_cohort_quiet(r)||
+    (rows?(!w||w->owner!=owner||w->row!=rows-1||w->phase!=PLACED_COHORT_READY||w->storage||
+           !placed_cohort_same(r,w,0,1)):
+          (w||gsc_active_threads(r)||!r->bootstrap_started||!r->bootstrap_returned||
+           r->configured_main_attempted||r->next_serial==UINT64_MAX||r->now_ms)))
+    return placed_cohort_fail(r,error,cap,"post-cohort requires the complete current original INIT witness");
+ if(!gsc_session_postcohort_admit(authority,r,owner,rows,&map)||!map.receipt||!map.current||
+    (w&&memcmp(&map,&w->map,sizeof(map))))
+    return placed_cohort_fail(r,error,cap,"post-cohort has no genuine one-shot Session grant");
+ if(!rows){
+    /* All real hooks returned with no child tasks. Retain the same clock,
+     * storage and map as a populated pass, without inventing a last entity
+     * or a certificate for INIT. UINT32_MAX is never a placed row. */
+    w=GSC_RUNTIME_CALLOC(1,sizeof(*w));
+    if(!w)return placed_cohort_fail(r,error,cap,"spawner hook witness allocation failed");
+    w->owner=owner;w->row=UINT32_MAX;w->map=map;
+    placed_cohort_clock(r,w);r->placed_cohort=w;
+ }
  w->phase=PLACED_COHORT_LATE;
  w->storage=cohort_storage_capture(r);
  if(!w->storage||!placed_cohort_liveness(r,w,0,1))return placed_cohort_fail(r,error,cap,"post-cohort storage capture or retained owner failed");
@@ -48,8 +64,9 @@ int gsc_execute_placed_postcohort(GscRuntime*r,const void*authority,uint64_t own
 int gsc_start_configured_main_after_cohort(GscRuntime *r,const GscMapExecutionCertificate *input,
  uint64_t owner,uint32_t rows){
  PlacedCohortWitness *w=r?r->placed_cohort:NULL;GscMapExecutionCertificate map;
- if(!w||!rows||!input||!gsc_runtime_storage_separate(r,input,sizeof(*input))||
-    w->owner!=owner||w->row!=rows-1||w->phase!=PLACED_COHORT_LATE_DONE||
+ if(!w||!input||!gsc_runtime_storage_separate(r,input,sizeof(*input))||
+    w->owner!=owner||(rows?w->row!=rows-1:(w->row!=UINT32_MAX||w->count||w->certificate.serial))||
+    w->phase!=PLACED_COHORT_LATE_DONE||
     r->configured_main_attempted||!r->bootstrap_started||!r->bootstrap_returned||
     r->now_ms||!r->r237_frame_buckets_enabled||!r->r243_thread_start_enabled||
     !placed_cohort_quiet(r)||memcmp(input,&w->map,sizeof(*input))||
