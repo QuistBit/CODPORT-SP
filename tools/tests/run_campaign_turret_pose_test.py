@@ -14,9 +14,80 @@ FIXTURE = r"""
 #include <fcntl.h>
 #include <io.h>
 #include "cod1_actor_source_pose_profile14.h"
-#include "cod1_actor_turret_tree14.h"
+#include "cod1_actor_mounted_pose14.h"
+#include "cod1_actor_source_order14.h"
+#include "cod1_xanim_pose.h"
 
 static const unsigned roots[6]={1340,1359,1378,1397,1422,1447};
+static c1agt14Definition_t defs[C1ASP14_CATALOG];
+static c1agf14Topology_t topology;
+static void build(void){
+ int first[C1ASP14_CATALOG],next[C1ASP14_CATALOG];
+ unsigned order[C1ASP14_CATALOG],end,i,j;
+ for(i=0;i<C1ASP14_CATALOG;i++){
+  defs[i].parent=c1asp14Definition[i].parent;
+  defs[i].children=c1asp14Definition[i].children;
+ }
+ for(i=0;i<6;i++)defs[roots[i]].flags=(i%3)?14:13;
+ for(i=0;i<6;i++)for(j=1340;j<1472;j++)
+  if(defs[j].parent==roots[i])defs[j].flags=defs[roots[i]].flags&3;
+ assert(C1AGO14_Build(defs,C1ASP14_CATALOG,first,next,order,&end));
+ assert(C1AGF14_Build(defs,C1ASP14_CATALOG,order,&topology));
+}
+static void sparse(unsigned g,const c1att14Tree_t*start,const c1att14Tree_t*after,
+                   float yaw,float step,float desired,const c1att14Selection_t*expected){
+ c1XAnimTree_t tree={0};
+ c1XAnimTxn_t tx;
+ c1amp14Group_t shape,wrong;
+ c1XAnimRow_t*node,prior;
+ c1att14Selection_t result={0};
+ c1asp14Packet_t packet;
+ c1asp14Decoded_t decoded;
+ const c1XAnimRow_t*row;
+ unsigned i,group=roots[g],width=g<3?5:7;
+ assert(C1XAnimInit(&tree,defs,&topology)&&C1XAnimStart(&tx,&tree));
+ assert(!C1AMP14_Group(&tree,1338,group,&shape)&&C1AMP14_Group(&tree,1339,group,&shape));
+ assert(shape.width==width&&shape.node[0]==group);
+ node=C1XAnimEnsure(&tx,group,C1XANIM_SERVER,C1XANIM_UNIT_ANCESTORS);
+ assert(node);
+ node->server=start->node[0];
+ node->client.phase=.3125f;
+ node->flag.token=12;node->flag.cursor=-1;node->registrationGeneration=67;
+ assert(C1XAnimCommit(&tx));
+ prior=*C1XAnimGet(&tree,group);
+ assert(C1XAnimStart(&tx,&tree));
+ wrong=shape;wrong.node[8]=shape.node[10];
+ assert(!C1AMP14_Stage(&tx,1339,&wrong,start->bank,yaw,step,desired,&result));
+ assert(!tx.count&&!C1XAnimGet(&tree,shape.node[1]));
+ assert(C1AMP14_Stage(&tx,1339,&shape,start->bank,yaw,step,desired,&result));
+ assert(!memcmp(expected,&result,sizeof(result))&&!C1XAnimGet(&tree,shape.node[1]));
+ assert(C1XAnimCommit(&tx));
+ row=C1XAnimGet(&tree,group);
+ assert(row&&!memcmp(&row->server,&prior.server,sizeof(row->server)));
+ assert(!memcmp(&row->client,&prior.client,sizeof(row->client)));
+ assert(!memcmp(&row->flag,&prior.flag,sizeof(row->flag))&&row->registrationGeneration==67);
+ for(i=1;i<4+3*width;i++){
+  row=C1XAnimGet(&tree,shape.node[i]);
+  if(!row)assert(!after->node[i].currentWeight&&!after->node[i].goalWeight);
+  else assert(!memcmp(&row->server,after->node+i,sizeof(row->server))&&!row->client.currentWeight);
+ }
+ /* Clearing an active row sets its goal to zero but preserves current
+  * weight until the next clock step. Include every such leaf on the wire. */
+ assert(C1XAnimCollectPose(&tree,&packet,&decoded));
+ {
+  unsigned live=0,goals=0,j;
+  for(i=0;i<3*width;i++){
+   const c1atl14Node_t*height=after->node+1+i/width;
+   const c1atl14Node_t*leaf=after->node+4+i;
+   if(height->goalWeight>0&&leaf->goalWeight>0)++goals;
+   if(height->currentWeight<=0||leaf->currentWeight<=0)continue;
+   for(j=0;j<decoded.leaves;j++)if(c1asp14Source[decoded.resource[j]]==shape.node[4+i])break;
+   assert(j<decoded.leaves);++live;
+  }
+  assert(goals>0&&goals<=4&&live>=goals&&live<=6&&decoded.leaves==live);
+ }
+ C1XAnimDestroy(&tree);
+}
 static unsigned cases,statics,marks;
 static void validate(unsigned g){
  unsigned width=g<3?5:7,count=3*width,i,y,h,k;
@@ -88,6 +159,7 @@ static void validate(unsigned g){
     assert(col==p.yaw.lower||(p.yaw.fraction&&col==p.yaw.lower+1));
     assert(v.node[4+i].phase==a.node[0].phase);
    }
+   sparse(g,&a,&v,yaw,step,values[h],&p);
    ++cases;
   }
  }
@@ -96,9 +168,10 @@ static void validate(unsigned g){
 int main(void){
  unsigned i;
  _setmode(_fileno(stdin),_O_BINARY);
+ build();
  for(i=0;i<6;i++)validate(i);
  assert(fgetc(stdin)==EOF);
- printf("PASS %u MG42 selections, 108 roots, %u static, %u marks\n",cases,statics,marks);
+ printf("PASS %u MG42 sparse pose commits, 108 roots, %u static, %u marks\n",cases,statics,marks);
  return 0;
 }
 """
