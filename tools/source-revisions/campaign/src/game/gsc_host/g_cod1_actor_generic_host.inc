@@ -585,7 +585,7 @@ static int ActorMapMountedPhysical(const cod1ActorLease_t*l){
  if(!l||l->actorIndex>=COD1_ACTOR_CAPACITY||!TurretMapGunSelected()||
     !l->serial||!ActorLeaseValid(l)||!ActorMapTreeForLease(l))return 0;
  a=cod1Actors+l->actorIndex;m=&a->turretMount;
- return a->alive&&a->serial==l->serial&&m->initialized&&m->serial==l->serial&&
+ return (a->alive||ActorMapGunnerDeath(a))&&a->serial==l->serial&&m->initialized&&m->serial==l->serial&&
    m->mounted&&!m->currentTop&&m->currentStack[0]==3&&m->occupiedGun.epoch==l->entity.epoch&&
    ActorRefEqual(&m->requestedGun,&m->occupiedGun)&&(r=TurretFind(&m->occupiedGun))!=NULL&&
    TurretMountOwnerCurrent(r,level.time,&owner)&&ActorRefEqual(&owner,&l->entity);

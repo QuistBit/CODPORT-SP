@@ -31,9 +31,18 @@ static int TurretMountRelative(cod1ActorTurretMount_t*m,const GscEntityRef*actor
  for(i=0;i<3;i++){m->relativeOrigin[i]=(float)((double)basis[i][0]*delta[0]+(double)basis[i][1]*delta[1]+(double)basis[i][2]*delta[2]);for(k=0;k<3;k++)m->relativeAxis[k][i]=(float)((double)basis[i][0]*actorBasis[k][0]+(double)basis[i][1]*actorBasis[k][1]+(double)basis[i][2]*actorBasis[k][2]);}
  VectorCopy(g->r.currentOrigin,m->parentOrigin);VectorCopy(g->r.currentAngles,m->parentAngles);VectorCopy(a->r.currentOrigin,m->actorOrigin);VectorCopy(a->r.currentAngles,m->actorAngles);return 1;
 }
+static int ActorMapGunnerDeath(const cod1ActorRecord_t*);
+static int TurretMountOccupantLease(const GscEntityRef*ref,cod1ActorLease_t*l){
+ if(TurretMountLease(ref,l))return 1;
+ /* A lethal hit queues SET 6 before the next EXIT 3. This exception
+  * certifies the old physical link, never a new use request. */
+ return ActorClockLease(ref,l)&&!cod1Actors[l->actorIndex].criticalBusy&&
+    cod1Actors[l->actorIndex].turretMount.currentStack[0]==3&&
+    ActorMapGunnerDeath(cod1Actors+l->actorIndex);
+}
 static int TurretMountOwnerCurrent(C1TRecord*r,int now,GscEntityRef*outActor){
  cod1ActorLease_t lease;cod1ActorTurretMount_t*m;gentity_t*a,*g;
- if(!r||!outActor||now!=level.time||!cod1EntityReady||level.spawning||level.restarted||!G_Cod1EntitySameAllocation(&r->owner)||!TurretMountLease(&r->actor,&lease))return 0;
+ if(!r||!outActor||now!=level.time||!cod1EntityReady||level.spawning||level.restarted||!G_Cod1EntitySameAllocation(&r->owner)||!TurretMountOccupantLease(&r->actor,&lease))return 0;
  m=&cod1Actors[lease.actorIndex].turretMount;if(!m->mounted||m->currentTop!=0||m->currentStack[0]!=3||!ActorRefEqual(&m->occupiedGun,&r->owner)||!ActorRefEqual(&m->requestedGun,&r->owner))return 0;
  a=&g_entities[lease.entity.slot];g=&g_entities[r->owner.slot];
  if(memcmp(a->r.currentOrigin,m->actorOrigin,12)||memcmp(a->r.currentAngles,m->actorAngles,12)||memcmp(g->r.currentOrigin,m->parentOrigin,12)||memcmp(g->r.currentAngles,m->parentAngles,12))return 0;

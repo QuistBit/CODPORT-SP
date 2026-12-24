@@ -73,7 +73,8 @@ done:
 static int ActorPhysicalLease(const GscEntityRef*actor,cod1ActorLease_t*lease){
  if(ActorGoalLease(actor,lease))return 1;
  return (ActorMapDeathPoseLease(actor,lease)||ActorMapPendingTagLease(actor,lease))&&
-        !cod1Actors[lease->actorIndex].turretMount.mounted&&ActorFaceClockSelected(lease->actorIndex);
+        (!cod1Actors[lease->actorIndex].turretMount.mounted||ActorMapMountedPhysical(lease))&&
+        ActorFaceClockSelected(lease->actorIndex);
 }
 int G_Cod1ActorPhysicalDObjPose(const cod1DObjPoseRequest_t *borrowed) {
     static const char noTag[] = "";

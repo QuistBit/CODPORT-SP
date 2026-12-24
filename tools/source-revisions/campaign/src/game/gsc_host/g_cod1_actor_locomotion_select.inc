@@ -25,6 +25,28 @@ static int ActorMapTurretStack(const cod1ActorRecord_t*a){
  if(!t->mounted)return !t->occupiedGun.epoch&&m->selectionSerial&&m->currentSource==a->mapTurret.source;
  return ActorRefEqual(&t->occupiedGun,&a->mapTurret.gun)&&ActorRefEqual(&t->requestedGun,&t->occupiedGun);
 }
+/* The scripted goal can be a node, a moving leader or a position.
+ * Preserve it across EXIT 3. A gun left earlier during a PAIN still
+ * identifies the base which owns that goal. */
+static int ActorMapGunnerDeath(const cod1ActorRecord_t*a){
+ const cod1ActorTurretMount_t*t=&a->turretMount;
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ if(!ActorDeathLifetime(a)||a->combat.active||!a->goalGraphReceipt||!a->goal.assignment||
+    (a->combat.receipt&&a->combat.receipt!=a->goalGraphReceipt)||
+    a->pathGraphReceipt||a->pathPlanning||C1PFWord((const unsigned char*)a->defaults.pathWords,0x380)||
+    !t->initialized||t->serial!=a->serial||!t->claimedNode40Known||t->claimedNode40||
+    t->pendingOwnerNotify||t->pendingStateNotify||t->pendingStand||
+    !GscMapTurretSource(a->mapTurret.source)||!a->mapTurret.program||
+    a->mapTurret.program!=cod1GenericMapOwner.program||a->mapTurret.gun.epoch!=a->owner.epoch||
+    a->mapTurret.gun.epoch!=cod1GenericMapOwner.epoch||!a->mapTurret.gun.generation)return 0;
+ if(t->currentStack[0]==6)return !t->mounted&&!t->occupiedGun.epoch&&!t->requestedGun.epoch;
+ if(t->currentStack[0]!=3||!m->selectionSerial||m->currentSource!=a->mapPath.source||
+    !a->mapPath.frame||m->lastSelectionFrame!=a->mapPath.frame||a->mapPath.kind)return 0;
+ if(m->currentSource==GSC_MAP_PAIN)return !t->mounted&&!t->occupiedGun.epoch;
+ return m->currentSource==a->mapTurret.source&&a->mapPath.category==7&&
+   (t->mounted?(ActorRefEqual(&t->occupiedGun,&a->mapTurret.gun)&&
+     ActorRefEqual(&t->requestedGun,&t->occupiedGun)):!t->occupiedGun.epoch);
+}
 static int ActorMapControllerStack(const cod1ActorRecord_t*a){
  return a->turretMount.currentStack[0]==3?ActorMapTurretStack(a):ActorMapOrdinaryStack(a);
 }
@@ -291,7 +313,7 @@ static int ActorMapDeathPlayback(const cod1ActorRecord_t*a){
 static int ActorMapDeathSource(const cod1ActorRecord_t*a){
  return ActorDeathLifetime(a)&&a->turretMount.currentStack[0]==6&&
    a->goalGraphReceipt&&(a->combat.active?a->combat.receipt==a->goalGraphReceipt:
-    ActorMapUnroutedDeath(a)&&a->goal.assignment==1)&&
+    (ActorMapGunnerDeath(a)||(ActorMapUnroutedDeath(a)&&a->goal.assignment==1)))&&
    a->mapPath.frame&&a->mapPath.goal&&a->mapPath.goal==a->goal.assignment&&
    a->mapPath.source==GSC_MAP_DEATH&&!a->mapPath.kind&&
    (a->mapPath.category==4||a->mapPath.category==6||

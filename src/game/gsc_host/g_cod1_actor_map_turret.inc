@@ -209,12 +209,27 @@ static int ActorMapTurretDrop(C1MapEngagement*c,C1TRecord*r,char*error,size_t ca
  GscTurretReply reply={0};
  C1TRecord after;
  int awakened=0;
- if(!ActorMapMountedPhysical(c->owner)||!ActorMapTurretStack(c->actor)||
+ if(!ActorMapMountedPhysical(c->owner)||
+    !(c->actor->alive?ActorMapTurretStack(c->actor):ActorMapGunnerDeath(c->actor))||
     !TurretActorStop(c->owner,c->now,&reply)||reply.kind!=GSC_TURRET_RESULT_OWNER_RELEASED||
     !ActorRefEqual(&reply.entity,&r->owner)||r->actor.epoch||!ActorMapPathOwner(op))return 0;
  op->actor=*c->actor;op->sentient=*c->member;after=*r;
  return gsc_session_notify_entity(c->session,c->id,&reply.entity,"turretownerchange",&awakened,error,cap)&&
     ActorMapPathPlanning(op)&&TurretFind(&reply.entity)==r&&!memcmp(r,&after,sizeof(after));
+}
+/* 6BF00 releases an occupied gun on the way to state 6. The last
+ * controller note can also have stopped using it before this visit. */
+static int ActorMapTurretDeathExit(C1MapEngagement*c,char*error,size_t cap){
+ cod1ActorRecord_t*a=c->actor;
+ cod1ActorTurretMount_t*t=&a->turretMount;
+ C1TRecord*r;
+ if(!ActorMapGunnerDeath(a)||t->currentStack[0]!=3||
+    c->member->rawGoal.node0040||c->member->claimGraph||!ActorMapPathOwner(c->operation))return 0;
+ if(t->mounted){
+  r=TurretFind(&t->occupiedGun);
+  if(!r||!ActorMapTurretDrop(c,r,error,cap))return 0;
+ }else memset(&t->requestedGun,0,sizeof(t->requestedGun));
+ return !t->mounted&&!t->occupiedGun.epoch&&!t->requestedGun.epoch&&ActorMapGunnerDeath(a);
 }
 /* 590D7 / 5B347 / 65373. Hazards take priority over a pending
  * request. A gun acquired earlier in the frame cancels the later

@@ -62,6 +62,9 @@ static int G_Cod1PlayerLifetimeOwnsSentient(const GscEntityRef*r,uint64_t serial
 #include "cod1_gsc/gsc_map_ordinary_source.h"
 enum { GSC_ACTOR_ANIMATION_SET=2,GSC_ACTOR_ANIMATION_CLEAR=1,GSC_ACTOR_INTERRUPT_POINT=15,GSC_ACTOR_ANIMATION_ORIENT_MODE=8 };
 typedef struct { unsigned method,scalar_bits[3];char notify[64]; } GscActorAnimationRequest;
+/* This test has no mounted allocation. The state-3 lifetime has a
+ * separate fixture in turret_visit and death_entry. */
+static int ActorMapGunnerDeath(const cod1ActorRecord_t*a){return 0;}
 static int ActorMapPendingNode(const cod1ActorRecord_t*a,const GscActorAnimationRequest*q){
  assert(0);return 0;
 }

@@ -493,8 +493,12 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
  c->frame.record=cod1GenericActors[i].revision;c->frame.tree=cod1ActorXAnim[i].tree.revision;
  if(!a->alive){
   stage=13;
-  if(run||!ActorMapDeathReady(row,q->generation)||!ActorMapPublishCurrent(&c->frame)||
-     !ActorMapDeathStep(&c->frame))goto done;
+  if(run||!ActorMapDeathReady(row,q->generation)||!ActorMapPublishCurrent(&c->frame))goto done;
+  if(a->turretMount.currentStack[0]==3){
+   C1MapEngagement mount={l,a,t,q->now,c,s,id};
+   if(!ActorMapTurretDeathExit(&mount,error,cap))goto done;
+  }
+  if(!ActorMapDeathStep(&c->frame))goto done;
   goto selected;
  }
  if(!ActorMapPublishCurrent(&c->frame)||!ActorMapRouteGoal(l,a)||

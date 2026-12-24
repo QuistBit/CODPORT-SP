@@ -100,7 +100,8 @@ static int ActorFacePhysicalPose(C1MapCollisionRead*v,const GscEntityRef*actor){
  published++;return 1;
 }
 static struct {struct {int mounted;}turretMount;int alive;} cod1Actors[12];
-static int mode,selected;
+static int mode,selected,mountedPhysical;
+static int ActorMapMountedPhysical(const cod1ActorLease_t*l){return l&&mountedPhysical&&mode==2;}
 static int ActorGoalLease(const GscEntityRef*a,cod1ActorLease_t*l){l->index=11;return mode==0;}
 static int ActorMapDeathPoseLease(const GscEntityRef*a,cod1ActorLease_t*l){l->index=11;return mode==1;}
 static int ActorMapPendingTagLease(const GscEntityRef*a,cod1ActorLease_t*l){l->index=11;return mode==2;}
@@ -109,9 +110,10 @@ static int ActorFaceClockSelected(int i){assert(i==11);return selected;}
 static void checkLifetime(void){
  GscEntityRef actor={9};cod1ActorLease_t lease={0};
  int mount;
+ for(mountedPhysical=0;mountedPhysical<=1;mountedPhysical++)
  for(mode=0;mode<4;mode++)for(selected=0;selected<=1;selected++)for(mount=0;mount<=1;mount++){
   cod1Actors[11].turretMount.mounted=mount;
-  assert(ActorPhysicalLease(&actor,&lease)==(mode==0||(mode!=3&&selected&&!mount)));
+  assert(ActorPhysicalLease(&actor,&lease)==(mode==0||(mode!=3&&selected&&(!mount||(mountedPhysical&&mode==2)))));
  }
  puts("PASS physical lease live, pending death, selected death, stale or mounted");
 }

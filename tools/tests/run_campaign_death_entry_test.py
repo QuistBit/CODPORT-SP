@@ -18,7 +18,11 @@ FIXTURE = r"""
 #include "surfaceflags.h"
 #include "g_cod1_actor_state_consumer_core.h"
 #include "cod1_gsc/gsc_map_ordinary_source.h"
-typedef struct { unsigned slot; uint64_t epoch; } GscEntityRef;
+typedef struct { unsigned slot; uint64_t epoch;unsigned generation; } GscEntityRef;
+static struct { uint64_t program,epoch; } cod1GenericMapOwner={55,101};
+static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){
+ return a->slot==b->slot&&a->generation==b->generation&&a->epoch==b->epoch;
+}
 enum { GSC_ACTOR_ANIMATION_SET=2,GSC_ACTOR_ANIMATION_CLEAR=1,GSC_ACTOR_INTERRUPT_POINT=15,GSC_ACTOR_ANIMATION_ORIENT_MODE=8 };
 typedef struct { unsigned method,scalar_bits[3];char notify[64];struct {unsigned ordinal;} animation[2]; } GscActorAnimationRequest;
 enum { COD1_ACTOR_CAPACITY=1,C1GA_COUNT=16,GSC_ACTOR_ANIMATION_FLAGGED_RESTART=6,GSC_ACTOR_ANIMATION_KNOB=14,GSC_ACTOR_ANIMATION_FLAGGED_ALL=12,
@@ -38,16 +42,22 @@ typedef struct {
  int timer28,timer2c,timer34,base_entered_ms;
  int currentSource,nativeClass268,entered,invalid;
  uint64_t lastSelectionFrame,selectionSerial;
- uint64_t runtime,catalog,revision;
+ uint64_t runtime,catalog,revision,actorSerial;
 } cod1ActorScriptedController_t;
+typedef struct { int mounted,claimedNode40,currentTop,currentStack[COD1_CRITICAL_STACK_CAPACITY];
+  int initialized,claimedNode40Known,pendingOwnerNotify,pendingStand,pendingStateNotify;
+  uint64_t serial;GscEntityRef occupiedGun,requestedGun;
+} cod1ActorTurretMount_t;
 typedef struct {
- struct { int mounted,claimedNode40,currentTop,currentStack[COD1_CRITICAL_STACK_CAPACITY]; } turretMount;
+ cod1ActorTurretMount_t turretMount;
+ GscEntityRef owner;uint64_t serial;
+ struct {GscEntityRef gun;uint64_t program;int source;} mapTurret;
  cod1ActorCriticalState_t critical;
  struct { struct { int cell025c,cell0120,cell0134; } allocation; uint32_t pathWords[246]; } defaults;
  struct { int active;uint64_t receipt;GscEntityRef enemy; } combat;
  struct { uint64_t frame,goal;int source,category,kind; } mapPath;
  struct { uint64_t assignment;int assigned,changed;float position[3]; } goal;
- struct { struct { unsigned nativeContents; int cell01b4; } entity; } nativeData;
+ struct { struct { unsigned nativeContents,nativeEntityFlags; int cell01b4; } entity; } nativeData;
  int alive,pathPlanning;
  uint32_t nativeMode264;
  struct { uint64_t frame; } towerTouch;
@@ -82,7 +92,7 @@ static int ActorDeathGround(C1MapPoseCall*c,c1apr14State_t*s,int entry){
  assert(!s->bodyPitch&&!s->feetPitch);s->bodyPitch=13;return failure!=5;
 }
 static cod1ActorCriticalState_t ActorStateQueueKernel(const cod1ActorRecord_t*a){return a->critical;}
-static int C1PFShort(const unsigned char*p,int k){short s;memcpy(&s,p+k,2);return s;}
+#include "bg_cod1_path_follow.h"
 static int ActorMapDeathPosition(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,uint64_t*g){
  *g=13;return !a->goal.assignment&&!a->goalGraphReceipt&&failure!=11;
 }
@@ -113,6 +123,31 @@ int main(void){
  c.request.now=now;c.request.generation=55;c.borrowed=&c;
  assert(GscMapOrdinarySource(GSC_MAP_DEATH)&&!strcmp(GscMapOrdinaryModule(GSC_MAP_DEATH),"animscripts/death"));
  assert(!GscMapOrdinarySource(4)&&!GscMapOrdinarySource(0));
+ for(i=GSC_MAP_TURRET_FIRST;i<GSC_MAP_TURRET_LIMIT;i++)for(j=0;j<2;j++){
+  cod1ActorScriptedController_t*m=&a->scriptedController;
+  memset(a,0,sizeof(*a));released=traces=0;
+  a->owner.epoch=101;a->turretMount.serial=a->serial=47;
+  a->turretMount.initialized=a->turretMount.claimedNode40Known=1;
+  a->turretMount.currentStack[0]=3;a->critical.stack[0]=6;
+  a->critical.command_count=1;a->critical.commands[0].operation=1;a->critical.commands[0].state=6;
+  a->mapTurret.program=55;a->mapTurret.gun=(GscEntityRef){89,101,77};a->mapTurret.source=i;
+  a->mapPath.source=m->currentSource=j?GSC_MAP_PAIN:i;a->mapPath.category=j?4:7;
+  a->mapPath.frame=m->lastSelectionFrame=54;m->selectionSerial=105;
+  a->goal.assigned=1;a->goal.assignment=a->mapPath.goal=13;
+  a->goalGraphReceipt=9;a->goal.position[1]=-48;
+  assert(ActorMapGunnerDeath(a));
+  a->turretMount.occupiedGun=a->turretMount.requestedGun=a->mapTurret.gun;
+  a->turretMount.mounted=1;assert(!ActorMapDeathStep(&c));
+  a->turretMount.mounted=0;
+  memset(&a->turretMount.requestedGun,0,sizeof(GscEntityRef));
+  memset(&a->turretMount.occupiedGun,0,sizeof(GscEntityRef));
+  ++a->mapTurret.program;assert(!ActorMapDeathStep(&c));--a->mapTurret.program;
+  assert(ActorMapDeathStep(&c)&&ActorMapDeathSource(a)&&!released);
+  assert(a->goal.assignment==13&&a->mapPath.goal==13&&a->goal.position[1]==-48&&a->goal.assigned);
+  m->currentSource=GSC_MAP_DEATH;assert(ActorMapMovementState(a));
+  ++a->mapTurret.gun.epoch;assert(!ActorMapDeathSource(a));
+ }
+ puts("PASS 64 gunner deaths with an existing script goal and no invented combat state");
  for(base=1;base<=2;++base)for(claim=0;claim<2;++claim)
  for(i=0;i<9;++i)for(j=0;j<5;++j)for(k=0;k<2;++k)for(category=1;category<=8;++category){
   int start=starts[i],dur=durations[j];
@@ -362,12 +397,28 @@ int main(void){
    assert(ActorMapDeathStep(&c)&&a->mapPath.category==4&&ActorMapMovementState(a));
    for(unsigned mode=0;mode<=9;mode++){
     a->mapPath.category=mode;
-    assert(ActorMapDeathSource(a)==(mode==4||mode==6));
+    /* A completed playback can leave +25C at 8 until next SELECT
+     * even after +264 and the suppression bit have been cleared. */
+    assert(ActorMapDeathSource(a)==(mode==4||mode==6||mode==8));
+    if(mode==8){
+     uint64_t serial=a->scriptedController.selectionSerial;
+     a->scriptedController.selectionSerial=0;assert(!ActorMapDeathSource(a));
+     a->scriptedController.selectionSerial=serial;
+     a->scriptedController.currentSource=GSC_MAP_COMBAT;assert(!ActorMapDeathSource(a));
+     a->scriptedController.currentSource=GSC_MAP_DEATH;
+    }
    }
    a->mapPath.category=6;
    for(unsigned mode=0;mode<=9;mode++){
     a->nativeMode264=mode;
     assert(ActorMapDeathSource(a)==(!mode||mode==4||mode==6));
+    if(mode==8){
+     a->scriptedController.actorSerial=a->serial=21;
+     a->nativeData.entity.nativeEntityFlags=0x10000;
+     assert(ActorMapDeathPlayback(a)&&ActorMapDeathSource(a));
+     ++a->scriptedController.actorSerial;assert(!ActorMapDeathSource(a));
+     a->nativeData.entity.nativeEntityFlags=0;
+    }
    }
    *a=keep;
   }
@@ -499,6 +550,8 @@ def main():
               function(controller, "ActorControllerActualCommit"),
               function(combat, "ActorMapCombatTimer"),
               function(selection, "ActorMapUnroutedDeath"),
+              function(selection, "ActorMapDeathPlayback"),
+              function(selection, "ActorMapGunnerDeath"),
               function(selection, "ActorMapDeathSource"),
               function(step, "ActorMapMovementState"),
               function(step, "ActorMapPathTouch"),

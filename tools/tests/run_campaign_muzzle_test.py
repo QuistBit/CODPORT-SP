@@ -283,7 +283,8 @@ int main(void){
   FAIL(cod1Actors->turretMount.occupiedGun.epoch,20,CURRENT());
   FAIL(cod1Actors->turretMount.occupiedGun.generation,10,CURRENT());
   assert(g->revision==68&&g->tick==600&&f->gameFrame==12&&f->frame==9);
-  pending=1;cod1Actors->alive=0;assert(!CURRENT()&&!ActorPoseReadBeginMode(&ref,650,&read,1));
+  pending=1;cod1Actors->alive=0;assert(!CURRENT()&&ActorPoseReadBeginMode(&ref,650,&read,1)&&CURRENT());
+  physical=0;assert(!CURRENT()&&!ActorPoseReadBeginMode(&ref,650,&read,1));
   puts("PASS mounted previous pose before Actor step, link identity and five changes");
  }
  printf("PASS pending move and fire, validation and previous pose, %u changed inputs\n",count);

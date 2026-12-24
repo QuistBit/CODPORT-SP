@@ -31,13 +31,13 @@ typedef struct {
  cod1ActorTurretMount_t turretMount;
  cod1ActorCriticalState_t critical;
  struct { unsigned char pathWords[C1PF_BYTES]; int cell0774; struct {int defaultsightlatency;} allocation; } defaults;
- struct { int active; GscEntityRef enemy; } combat;
+ struct { int active; GscEntityRef enemy; uint64_t receipt; } combat;
  struct { uint64_t frame,goal; int kind,category,source; } mapPath;
  struct { uint64_t assignment; float destination[3]; } goal;
  struct { GscEntityRef gun; uint64_t program; int source; } mapTurret;
  GscEntityRef owner,grenade1164,favoriteEnemy10f8;
  int pathPlanning,alive,criticalBusy,nativeDataInitialized;
- uint64_t pathGraphReceipt,serial,turretAnimRuntime,turretAnimCatalog;
+ uint64_t goalGraphReceipt,pathGraphReceipt,serial,turretAnimRuntime,turretAnimCatalog;
  unsigned turretAnim11B4;
  cod1ActorScriptedController_t scriptedController;
 } cod1ActorRecord_t;
@@ -85,6 +85,11 @@ static int ActorLeaseValid(const cod1ActorLease_t*l){return l&&l->actorIndex<2&&
 static int ActorGoalLease(const GscEntityRef*e,cod1ActorLease_t*l){
  for(unsigned i=0;i<2;i++)if(ActorRefEqual(e,&actors[i].entity)){*l=actors[i];return 1;}
  return 0;
+}
+static int ActorClockLease(const GscEntityRef*r,cod1ActorLease_t*l){return ActorGoalLease(r,l);}
+static int ActorDeathLifetime(const cod1ActorRecord_t*a){
+ return !a->alive&&a->critical.stack[0]==6&&a->critical.command_count==1&&
+   a->critical.commands[0].operation==1&&a->critical.commands[0].state==6;
 }
 static C1TRecord*TurretFind(const GscEntityRef*g){return g&&ActorRefEqual(g,&gun.owner)?&gun:NULL;}
 static int TurretMapGunSelected(void){return active;}
@@ -215,7 +220,7 @@ static void start(int state,int weapon,int tracking,int mode){
   b->turretMount.initialized=b->turretMount.claimedNode40Known=b->turretMount.blocker1164Known=1;
   b->turretMount.requestedGun=gun.owner;
   b->turretMount.currentStack[0]=b->critical.stack[0]=i?4:state;
-  b->goal.assignment=58;b->goal.destination[0]=45;
+  b->goalGraphReceipt=17;b->goal.assignment=58;b->goal.destination[0]=45;
   g_entities[i+1].r.currentOrigin[0]=35;
  }
  if(state==1){
@@ -310,6 +315,34 @@ static void leave(int kind,int mode){
  ++a->mapTurret.program;assert(!ActorMapPreviousTurret(&operation,a));--a->mapTurret.program;
  ++m->lastSelectionFrame;assert(!ActorMapPreviousTurret(&operation,a));--m->lastSelectionFrame;
 }
+static void lethal(int early){
+ cod1ActorRecord_t*a=cod1Actors;
+ GscTurretReply reply={0};
+ char error[128]={0};
+ C1MapEngagement c={actors,a,cod1Sentients,1150,&operation,&scene,901};
+ start(4,1,1,0);assert(visit(0,NULL)==1&&signals==2);
+ a->scriptedController.currentSource=source;a->scriptedController.lastSelectionFrame=68;
+ ++a->scriptedController.selectionSerial;
+ if(early){
+  assert(TurretActorStop(actors,1100,&reply));
+  gun.actor=actors[1].entity;
+ }
+ a->alive=0;assert(Cod1ActorCriticalAppend(&a->critical,1,6));a->critical.stack[0]=6;
+ assert(ActorMapGunnerDeath(a)&&ActorMapMountedPhysical(actors)==!early);
+ assert(!TurretMountLease(&a->owner,&operation.frame.clock.owner.lease));
+ level.time=operation.frame.request.now=1150;operation.frame.request.generation++;
+ drop=1;
+ ++a->mapTurret.program;assert(!ActorMapTurretDeathExit(&c,error,sizeof(error)));--a->mapTurret.program;
+ if(!early){
+  ++gun.actor.generation;assert(!ActorMapTurretDeathExit(&c,error,sizeof(error)));--gun.actor.generation;
+  g_entities[3].r.currentAngles[0]+=1;
+  assert(!ActorMapTurretDeathExit(&c,error,sizeof(error)));g_entities[3].r.currentAngles[0]-=1;
+ }
+ assert(signals==2&&ActorMapTurretDeathExit(&c,error,sizeof(error))&&retired==4);
+ assert(!a->turretMount.mounted&&ActorMapGunnerDeath(a)&&!ActorMapMountedPhysical(actors));
+ assert(ActorMapTurretDeathExit(&c,error,sizeof(error))&&signals==3-early&&retired==4);
+ if(early)assert(ActorRefEqual(&gun.actor,&actors[1].entity));else assert(!gun.actor.epoch);
+}
 static void refused(void){
  cod1ActorRecord_t a=*cod1Actors;
  cod1SentientRecord_t s=*cod1Sentients;
@@ -326,7 +359,10 @@ int main(void){
    count+=5;
   }
  for(source=GSC_MAP_TURRET_FIRST;source<GSC_MAP_TURRET_LIMIT;source++)
-  for(int mode=0;mode<3;mode++)for(int kind=0;kind<4;kind++)leave(kind,mode);
+  {
+   for(int mode=0;mode<3;mode++)for(int kind=0;kind<4;kind++)leave(kind,mode);
+   lethal(0);lethal(1);
+  }
  start(1,0,1,0);refused();source=31;refused();source=32;
 #define BAD(x) do{start(1,0,1,0);x;refused();}while(0)
  BAD(active=0);BAD(fail=1);BAD(fail=2);BAD(gun.placed.stance=2);
@@ -341,7 +377,7 @@ int main(void){
   start(1,2,2,0);fail=i;assert(visit(0,NULL)==-1&&claim==1&&signals==(i==6?2:1));
   assert(cod1Actors->turretMount.pendingOwnerNotify==(i==5)&&sights==(i==6));
  }
- printf("PASS %d state-3 entries, 384 returns to movement/combat/cover, 32 MAIN keys, 3 stances, competing requests, retained visits, preflight and callback refusals\n",count);
+ printf("PASS %d state-3 entries, 64 lethal releases, 384 returns to movement/combat/cover, 32 MAIN keys, 3 stances, competing requests, retained visits, preflight and callback refusals\n",count);
  return 0;
 }
 """
@@ -367,7 +403,9 @@ def production():
     engagement = combat[combat.index("typedef struct {"):combat.index("} C1MapEngagement;")+len("} C1MapEngagement;")]
     code = [function(controller, "ActorControllerActualRead"), function(controller, "ActorControllerActualCommit"),
             function(read("turret_host"), "TurretRecordModule"), function(mount, "TurretMountLease"),
-            function(mount, "TurretMountRelative"), function(mount, "TurretMountOwnerCurrent"),
+            function(read("actor_locomotion_select"), "ActorMapGunnerDeath"),
+            function(mount, "TurretMountRelative"), function(mount, "TurretMountOccupantLease"),
+            function(mount, "TurretMountOwnerCurrent"),
             function(read("actor_generic_host"), "ActorMapMountedPhysical"),
             function(read("actor_locomotion_select"), "ActorMapTurretStack"),
             function(pain, "ActorMapRetirePath"), function(pain, "ActorMapRetireCommit"),

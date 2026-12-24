@@ -44,6 +44,9 @@ typedef struct {
  uint64_t identity,runtime,catalog,frame;cod1ActorLease_t lease;
 } C1FaceFrame;
 static C1FaceFrame cod1FaceFrames[COD1_ACTOR_CAPACITY];
+/* This test has no mounted allocation. The state-3 lifetime has a
+ * separate fixture in turret_visit and death_entry. */
+static int ActorMapGunnerDeath(const cod1ActorRecord_t*a){return 0;}
 static int ActorMapUnroutedDeath(const cod1ActorRecord_t*a){return 0;}
 static int interrupted;
 int G_Cod1GamePredictionCurrent(const GscActorMethodRequest*q,uint64_t frame,void*context){

@@ -16,7 +16,7 @@ static int ActorPoseReadMount(const cod1ActorLease_t*l,int pending,GscEntityRef*
  memset(gun,0,sizeof(*gun));
  if(!cod1Actors[l->actorIndex].turretMount.mounted)return 1;
 #ifdef C1_ACTOR_MAP_MUZZLE
- if(!pending&&ActorMapMountedPhysical(l)){
+ if((!pending||!cod1Actors[l->actorIndex].alive)&&ActorMapMountedPhysical(l)){
   *gun=cod1Actors[l->actorIndex].turretMount.occupiedGun;
   return gun->epoch!=0;
  }

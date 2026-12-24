@@ -68,12 +68,12 @@ static int ActorMapDeathReady(const C1MCPrepared*row,uint64_t frame){
  const int base=a->turretMount.currentStack[0];
  if(base==4)return ActorMapScriptedDeathReady(l,a,frame);
  return ActorDeathLifetime(a)&&a->goalGraphReceipt&&
-    (base==6?ActorMapDeathSource(a):
+    (base==6?ActorMapDeathSource(a):base==3?ActorMapGunnerDeath(a):
      (base==1||base==2)&&a->combat.active&&a->combat.receipt==a->goalGraphReceipt)&&
     a->mapPath.frame&&a->mapPath.frame==m->lastSelectionFrame&&m->lastSelectionFrame<frame&&
     m->selectionSerial&&m->actorSerial==l->serial&&m->entered&&m->initTask&&!m->invalid&&
     !m->force250&&!m->resumed4&&m->nativeClass268==a->mapPath.kind&&m->currentSource==a->mapPath.source&&
-    GscMapOrdinarySource(m->currentSource)&&((base==6)==(m->currentSource==GSC_MAP_DEATH))&&
+    (base==3||GscMapOrdinarySource(m->currentSource))&&((base==6)==(m->currentSource==GSC_MAP_DEATH))&&
     !a->motion.busy&&!a->motion.active&&!a->motion.model&&!a->pathPlanning&&!a->stationaryGoal&&
     !cod1NormalRecords[i]&&!cod1MapTrees.projection[i].queued.selection&&
     a->scriptedAux.record==FRESH_AUX_EMPTY&&a->scriptedAux.link==FRESH_LINK_UNATTACHED&&
@@ -87,7 +87,8 @@ static int ActorMapPendingTagLease(const GscEntityRef*ref,cod1ActorLease_t*l){
  if(!cod1EntityReady||level.spawning||level.restarted||!ActorClockLease(ref,l)||
     cod1ActorEngineSceneBusyEpoch==ref->epoch||!ActorMapFaceBound(l->actorIndex))return 0;
  a=cod1Actors+l->actorIndex;
- return !a->alive&&ActorMapPendingCommand(a,NULL);
+ return !a->alive&&(ActorMapPendingCommand(a,NULL)||
+   (a->turretMount.currentStack[0]==3&&ActorMapGunnerDeath(a)));
 }
 /* initAnimTree -> UpdateAnimPose writes the same typed field after
  * ExitProne, on the selected death MAIN. No ordinary setter borrows it. */
