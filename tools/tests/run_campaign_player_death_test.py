@@ -105,6 +105,10 @@ static int playerPost(uintptr_t token,const GscShotRequest*q,int action,GscEntit
  assert(!reports?(action==SH_DAMAGE&&take==125):(action==SH_DEATH&&!take));
  ++reports;return check(user);
 }
+static int guardChecks;
+static int gunShotCurrent(void*ctx){
+ assert(ctx==&guardChecks);++guardChecks;return guardChecks<=1;
+}
 int main(void){
  C1ALCall c={27050,{17,178,4}};
  C1ActorBulletContact v={0};
@@ -122,6 +126,8 @@ int main(void){
  v.damage=125;t->health=client.ps.stats[STAT_HEALTH]=100;
  assert(C1AB14_Player(dir,client.ps.velocity,1000,0,0,0,0,125,100,&v.after));
  assert(v.after.remaining==-25);
+ assert(!ActorPlayerDeathOwned(&v,&c.entity,c.now,gunShotCurrent,&guardChecks,NULL,NULL));
+ assert(guardChecks==2&&!created&&t->health==100&&!v.dropped.epoch);
  selected=0;assert(!ActorBulletPlayerDeath(&c,&v));selected=1;
  fence=0;assert(!ActorBulletPlayerDeath(&c,&v));fence=1;
  ++c.now;assert(!ActorBulletPlayerDeath(&c,&v));--c.now;

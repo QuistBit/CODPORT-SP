@@ -64,10 +64,12 @@ static int TurretShotSentient(const GscEntityRef*r,cod1ActorLease_t*l,int*team){
 static int SentientLeaseForEntity(const GscEntityRef*r,cod1ActorLease_t*l){
  assert(r->slot==71);*l=lease;return 1;
 }
+static int rayOwner=72;
+static int mountedFence(void*ctx){assert(ctx==&rayOwner&&rayOwner==69);return fence;}
 int trap_Cod1LocationTrace(const cod1LocationTraceRequest_t*q,cod1LocationTraceResult_t*out){
  int n=calls++;
  assert(q->version==COD1_LOCATION_TRACE_VERSION&&q->bytes==sizeof(*q));
- assert(q->owner==(n==0?72:n==1?71:0)&&q->mask==0x0280e031&&q->suppressedEntity==ENTITYNUM_NONE);
+ assert(q->owner==(n==0?rayOwner:n==1?71:0)&&q->mask==0x0280e031&&q->suppressedEntity==ENTITYNUM_NONE);
  assert(q->start[0]==n*10&&q->end[0]==100);
  assert(q->priorities[0]==1&&q->priorities[1]==(rifle?9:3)&&q->priorities[10]==(rifle?5:3)&&
         q->priorities[17]==3&&!q->priorities[18]&&!q->priorities[19]);
@@ -358,7 +360,7 @@ int main(void){
  player.serial=1;player.kind=COD1_ACTOR_LEASE_PLAYER;player.entity.epoch=5;
  g_entities[0].client=&client;g_entities[0].takedamage=qtrue;
  g_entities[0].health=600;client.ps.origin[0]=20;
- for(rifle=0;rifle<=1;rifle++)for(mode=0;mode<=39;mode++){
+ for(;rayOwner>=69;rayOwner-=3)for(rifle=0;rifle<=1;rifle++)for(mode=0;mode<=39;mode++){
   if(mode==21||mode==22)continue;
   C1ALCall c={0};C1ActorBulletContact v={0};
   cod1LocationTraceRequest_t q;
@@ -370,9 +372,13 @@ int main(void){
   a->nativeDataInitialized=a->alive=a->spatial.linked=a->dobj.present=a->nativeData.entity.takedamage=1;
   a->dobj.summary.topologySerial=13;a->dobj.summary.boneCount=10;a->dobj.summary.modelCount=3;
   cod1Sentients[0].defaults.team=1;
-  C1B14TraceRequest(&q,72,rifle,start,end);
+  C1B14TraceRequest(&q,rayOwner,rifle,start,end);
   c.lease.entity=c.entity;c.lease.serial=9;
-  ok=ActorBulletTrace(&c,&v,&q,&trace,dir,1,rifle,125,&stage);
+  if(rayOwner==72)ok=ActorBulletTrace(&c,&v,&q,&trace,dir,1,rifle,125,&stage);
+  else{
+   C1ActorRay ray={c.entity,c.lease,1,mountedFence,&rayOwner};
+   ok=ActorBulletRay(&ray,&v,&q,&trace,dir,1,rifle,125,&stage);
+  }
   if(mode==23||mode==24||mode==36){
    assert(!v.allies&&v.strikes==1&&v.struck[0].incident==125&&g_entities[0].health==600);
    if(mode==24&&rifle)assert(!ok&&!ActorBulletContactCurrent(&v)&&calls==2);
@@ -393,7 +399,8 @@ int main(void){
   }
  }
  g_gametype.integer=GT_SINGLE_PLAYER;
- puts("PASS 6 overlapping starts with forward Actor contacts and 24 blocked, stale or invalid traces");
+ rayOwner=72;
+ puts("PASS hand and mounted ray origins, 12 overlapping starts with forward Actor contacts and 48 blocked, stale or invalid traces");
  for(mode=21;mode<=22;mode++)for(rifle=0;rifle<=1;rifle++)
  for(int immune=0;immune<3;immune++)for(int hp=-999;hp<=603;hp+=71){
   C1ALCall c={0};C1ActorBulletContact v={0};

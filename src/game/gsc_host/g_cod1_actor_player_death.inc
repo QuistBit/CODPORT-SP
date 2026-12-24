@@ -20,22 +20,23 @@ static int ActorRadialCurrent(const GscCombatEventTicket*q,const C1ActorBulletCo
  return ActorPlayerTicketCurrent(q,v,now)&&g_entities[0].enemy==q->attackerAddress&&
         v->health<=0&&!(v->flags&FL_GODMODE);
 }
-static int ActorPlayerDeathPrepare(C1ActorBulletContact*v,const GscEntityRef*attacker,int now,
- C1ALCall*c,const GscCombatEventTicket*ticket,const cod1WorldShot_t*shot){
+static int ActorPlayerDeathOwned(C1ActorBulletContact*v,const GscEntityRef*attacker,int now,
+ int(*guard)(void*),void*ctx,const GscCombatEventTicket*ticket,const cod1WorldShot_t*shot){
  const gentity_t*t,*shooter;
  const playerState_t*ps;
  float x,y,angle;
  int wp,ammo;
  if(!v->player.serial||v->player.entity.slot||!v->client||v->client!=level.clients)return 0;
  if(shot){
-  if(attacker||c||ticket||!C1WSPost(shot,SH_CHECK,NULL,0)||shot->request->now_ms!=now||
+  if(attacker||guard||ticket||!C1WSPost(shot,SH_CHECK,NULL,0)||shot->request->now_ms!=now||
      shot->request->epoch!=v->player.entity.epoch||!ActorBulletContactCurrent(v))return 0;
   if(shot->request->vehicle.epoch){
    attacker=&shot->request->vehicle;
    if(!shot->request->program||!attacker->slot||attacker->slot>=ENTITYNUM_WORLD||
       attacker->epoch!=v->player.entity.epoch||!G_Cod1EntitySameAllocation(attacker))return 0;
   }
- }else if(!attacker||attacker->slot>=ENTITYNUM_WORLD)return 0;
+ }else if(!attacker||attacker->slot>=ENTITYNUM_WORLD||
+           (guard&&(ticket||guard(ctx)!=1||!ActorBulletContactCurrent(v))))return 0;
  t=g_entities+v->player.entity.slot;shooter=g_entities+(attacker?attacker->slot:ENTITYNUM_WORLD);ps=&v->client->ps;
  if(!t->r.linked||t->r.bmodel||t->r.contents!=CONTENTS_BODY||
     now!=level.time||now<0||now>INT_MAX-1700||ps->pm_type!=PM_NORMAL||
@@ -61,7 +62,7 @@ static int ActorPlayerDeathPrepare(C1ActorBulletContact*v,const GscEntityRef*att
   float yaw;
   q.cwIndex=CW_WeaponRoot(wp);
   if(q.cwIndex<0||!CW_Get(q.cwIndex)||!G_Cod1MapDropsReady(v->player.entity.epoch,now)||
-     !(c?(ActorLookFence(c)&&ActorBulletContactCurrent(v)):
+     !(guard?(guard(ctx)==1&&ActorBulletContactCurrent(v)):
        shot?(C1WSPost(shot,SH_CHECK,NULL,0)&&ActorBulletContactCurrent(v)):
        v->health>0?ActorPlayerTicketCurrent(ticket,v,now):ActorRadialCurrent(ticket,v,now)))return 0;
   memcpy(q.origin,t->r.currentOrigin,12);
@@ -77,6 +78,11 @@ static int ActorPlayerDeathPrepare(C1ActorBulletContact*v,const GscEntityRef*att
   v->dropped=item;
  }
  return 1;
+}
+static int ActorPlayerDeathLook(void*ctx){return ActorLookFence((C1ALCall*)ctx);}
+static int ActorPlayerDeathPrepare(C1ActorBulletContact*v,const GscEntityRef*attacker,int now,
+ C1ALCall*c,const GscCombatEventTicket*ticket,const cod1WorldShot_t*shot){
+ return ActorPlayerDeathOwned(v,attacker,now,c?ActorPlayerDeathLook:NULL,c,ticket,shot);
 }
 static int ActorBulletPlayerDeath(C1ALCall*c,C1ActorBulletContact*v){
  if(!v->damage||v->after.remaining>0||(v->flags&FL_GODMODE))return 1;

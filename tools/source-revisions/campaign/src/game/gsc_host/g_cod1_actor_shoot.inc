@@ -303,7 +303,16 @@ static int ActorBulletLocation(const cod1LocationTraceRequest_t*query,const cod1
 /* GAME 48BD0. Use the actual trace, even if the accuracy draw was a
  * miss. Friendly and lateral passes preserve damage. A rifle continues
  * beyond a sentient with half damage and the struck entity excluded. */
-static int ActorBulletTrace(C1ALCall*c,C1ActorBulletContact*v,cod1LocationTraceRequest_t*query,
+typedef struct {
+ GscEntityRef entity;
+ cod1ActorLease_t lease;
+ int mapEye;
+ int (*current)(void*);
+ void*context;
+} C1ActorRay;
+/* The first exclusion is the physical weapon (the shooter for a hand
+ * weapon). Attribution stays with the firing Actor through every pass. */
+static int ActorBulletRay(const C1ActorRay*c,C1ActorBulletContact*v,cod1LocationTraceRequest_t*query,
  trace_t*trace,const float dir[3],int team,int rifle,int damage,int*stage){
  for(int depth=0;depth<=12;depth++){
   cod1LocationTraceRequest_t copy=*query;
@@ -313,7 +322,7 @@ static int ActorBulletTrace(C1ALCall*c,C1ActorBulletContact*v,cod1LocationTraceR
   int inside;
   *stage=2;
   if(trap_Cod1LocationTrace(&copy,&hit)!=COD1_SPATIAL_OK||
-     memcmp(&copy,query,sizeof(copy))||!ActorLookFence(c)||!ActorBulletContactCurrent(v))return 0;
+     memcmp(&copy,query,sizeof(copy))||c->current(c->context)!=1||!ActorBulletContactCurrent(v))return 0;
   *trace=hit.trace;
   if(!ActorBulletLocation(query,&hit))return 0;
   if(hit.part.kind){
@@ -357,7 +366,7 @@ static int ActorBulletTrace(C1ALCall*c,C1ActorBulletContact*v,cod1LocationTraceR
      G_Cod1VehicleBulletRead(&ref,damage,&v->hull);
   }
   *stage=3;
-  if(!ActorPlayerContactBegin(c,v,trace->entityNum))return 0;
+  if(!c->mapEye||!ActorPlayerContactCapture(c->entity.epoch,v,trace->entityNum))return 0;
   for(unsigned i=0;i<3;i++)offset[i]=(float)((double)trace->endpos[i]-v->before.origin[i]);
   inside=C1AB14_PlayerWidth(dir,offset,&width);
   if(inside<0)return 0;
@@ -371,6 +380,13 @@ static int ActorBulletTrace(C1ALCall*c,C1ActorBulletContact*v,cod1LocationTraceR
  }
  *stage=6;
  return 0;
+}
+
+static int ActorRayLookCurrent(void*ctx){return ActorLookFence((C1ALCall*)ctx);}
+static int ActorBulletTrace(C1ALCall*c,C1ActorBulletContact*v,cod1LocationTraceRequest_t*query,
+ trace_t*trace,const float dir[3],int team,int rifle,int damage,int*stage){
+ C1ActorRay ray={c->entity,c->lease,c->mapEye,ActorRayLookCurrent,c};
+ return ActorBulletRay(&ray,v,query,trace,dir,team,rifle,damage,stage);
 }
 
 #include "g_cod1_actor_player_death.inc"
