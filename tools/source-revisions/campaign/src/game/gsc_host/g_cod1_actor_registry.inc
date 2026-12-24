@@ -121,6 +121,9 @@ typedef struct {
      * not start a clip or change the mount state. */
     uint32_t turretAnim11B4;
     uint64_t turretAnimRuntime,turretAnimCatalog;
+    /* GAME 6D0C7 selects the weapon MAIN. Preserve the selection until
+     * state 3 leaves, independently of physical StopUseTurret. */
+    struct {GscEntityRef gun;uint64_t program;int source;} mapTurret;
     /* Actor allocation lifetime. Field 899F4 is signed type0. 4E84B
      * sets the second word even if health is already one. */
     int32_t allowDeathCC,deathPendingD0;

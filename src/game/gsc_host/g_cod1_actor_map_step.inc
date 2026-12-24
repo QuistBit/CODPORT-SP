@@ -15,7 +15,7 @@ static int ActorMapOrdinaryFrame(const C1ControllerAnimationOperation*o){
  const unsigned i=l->actorIndex;
  const cod1ActorRecord_t*a;
  const C1FaceFrame*f;
- if(i>=COD1_ACTOR_CAPACITY||!GscMapOrdinarySource(q->locomotion_source)||
+ if(i>=COD1_ACTOR_CAPACITY||!GscMapControllerSource(q->locomotion_source)||
     cod1NormalRecords[i]||m->address||cod1ControllerOperation.busy||
     cod1NormalOperation.busy||cod1NormalUpdate.busy)return 0;
  a=cod1Actors+i;f=cod1FaceFrames+i;
@@ -24,7 +24,7 @@ static int ActorMapOrdinaryFrame(const C1ControllerAnimationOperation*o){
     (!(a->nativeData.entity.nativeEntityFlags&0x10000u)||
      (q->locomotion_source==GSC_MAP_DEATH&&ActorMapDeathPlayback(a)))&&
     a->scriptedController.revision==o->controllerRevision&&a->scriptedController.selectionSerial==m->selection&&
-    (q->locomotion_source==GSC_MAP_DEATH?ActorMapDeathSource(a):ActorMapOrdinaryStack(a))&&
+    (q->locomotion_source==GSC_MAP_DEATH?ActorMapDeathSource(a):ActorMapControllerStack(a))&&
     a->scriptedAux.actorSerial==l->serial&&a->scriptedAux.revision==m->aux&&
     a->scriptedAux.prefix==FRESH_PREFIX_UNUSED&&f->frame==m->frame.generation&&
     f->gameFrame==m->frame.gameFrame&&f->tick==o->now;
@@ -45,7 +45,7 @@ static int ActorMapStepOwner(const C1ControllerAnimationOperation*o){
  if(o!=&cod1ControllerAnimation||!o->busy||o->cancelled||!m->frame.generation||i>=COD1_ACTOR_CAPACITY||
     o->vm_running||o->epoch!=cod1EntityEpoch||!o->input||!o->borrowed||
     memcmp(o->input,q,sizeof(*q))||memcmp(o->borrowed,&o->api,sizeof(o->api))||
-    o->now!=level.time||m->frame.stage||(q->locomotion_source&&!GscMapOrdinarySource(q->locomotion_source))||!m->selection||
+    o->now!=level.time||m->frame.stage||(q->locomotion_source&&!GscMapControllerSource(q->locomotion_source))||!m->selection||
     o->resources!=cod1ScriptedResources.revision||q->actor_serial!=l->serial||
     q->now_ms!=m->frame.now||q->frame_generation!=m->frame.generation||
     q->runtime_identity!=m->frame.binding.key.runtime||q->catalog_identity!=m->frame.binding.key.catalog||

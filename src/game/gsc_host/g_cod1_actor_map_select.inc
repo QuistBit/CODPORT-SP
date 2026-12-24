@@ -8,7 +8,7 @@ static int ActorMapSelectGrant(const C1ControllerOperation*o,int claim){
  const cod1ActorLease_t*l=&o->lease;
  const cod1ActorRecord_t*a;
  const C1FaceFrame*f;
- if(o->kind!=C1CTRL_SELECT||o->inputBytes!=sizeof(*q)||(q->locomotion_source&&!GscMapOrdinarySource(q->locomotion_source))||
+ if(o->kind!=C1CTRL_SELECT||o->inputBytes!=sizeof(*q)||(q->locomotion_source&&!GscMapControllerSource(q->locomotion_source))||
     !q->frame_generation||q->now_ms!=level.time||q->actor_serial!=l->serial||
     o->now!=level.time||o->epoch!=m->bank.epoch||m->frame!=level.framenum||
     m->placed||m->session||m->service||!ActorRefEqual(&m->source,&l->entity)||

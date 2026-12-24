@@ -818,7 +818,7 @@ def stop_guard():
     select = (host / "g_cod1_actor_locomotion_select.inc").read_text(encoding="utf-8")
     stance = (host / "g_cod1_r243_stance.inc").read_text(encoding="utf-8")
     a = select.index("static int ActorMapStopShape(")
-    b = select.index("static int ActorMapRouteDomain(", a)
+    b = select.index("static int ActorMapUnroutedDeath(", a)
     placed = (host / "g_cod1_actor_placed_init.inc").read_text(encoding="utf-8")
     first = placed.index("static int ActorMapPendingCommand(")
     pending = placed[first:placed.index("\n}", first) + 2] + "\n"
@@ -831,7 +831,7 @@ def stop_guard():
     end = route.index("static int ActorMapDeathStep(", start)
     guards = GUARDS.replace("/* transition deadline */", route[start:end])
     step = (ROOT / "src/game/gsc_host/g_cod1_actor_path_step.inc").read_text(encoding="utf-8")
-    override = step[step.index("static int ActorMapOverrideCurrent("):step.index("static int ActorMapMotionStep(")]
+    override = step[step.index("static int ActorMapOverrideCurrent("):step.index("static int ActorMapLinkAndContact(")]
     travel = step[step.index("static int ActorMapTravelStop("):step.index("static int ActorMapMovementState(", step.index("static int ActorMapTravelStop("))]
     return STAGE + travel + select[a:b] + select[a0:b0] + pending + stance[c:d] + guards.replace("/* stop override */", override)
 

@@ -21,6 +21,8 @@ level_locals_t level;
 static uint64_t cod1EntityEpoch=77;
 static int cod1EntityReady=1,stale;
 static cod1ActorReadPhase_t supplied;
+/* No gun or physical link is supplied in this clock-only fixture. */
+static int ActorMapMountedPhysical(const cod1ActorLease_t*l){return 0;}
 static int ActorLeaseValid(const cod1ActorLease_t*l){return l->serial==19&&!stale;}
 static int ActorOverlap(const void*p,size_t n,const void*q,size_t m){
  return p&&q&&n&&m&&(uintptr_t)p<(uintptr_t)q+m&&(uintptr_t)q<(uintptr_t)p+n;
@@ -142,6 +144,8 @@ static void map_placement(void){
  a->damageWorldEpoch=a->owner.epoch;a->damageLocation230=1;a->damageTaken21c=2;
  a->critical.stack[0]=6;a->turretMount.currentStack[0]=6;
  assert(!ActorXAnimAcquire(r)&&ActorMapFaceBound(0));
+ cod1Actors[0].turretMount.mounted=1;assert(!ActorMapFaceBound(0));
+ cod1Actors[0].turretMount.mounted=0;assert(ActorMapFaceBound(0));
 }
 static void verify_owner(int map){
  assert(ActorPredictionTree(r)==o);
@@ -417,7 +421,7 @@ def source():
         actor("notify_names", "static const char actorGenericEmptyName", "static int ActorGenericNamesEqual"),
         actor("generic_host", "static C1GARecord cod1GenericActors", "static c1ago14Prepared_t"),
         actor("generic_host", "static c1agf14Topology_t cod1GenericTopology", "static GscAnimationCatalogEntry"),
-        actor("generic_host", "static uint64_t cod1GenericEpoch", "static int cod1PlacedBankBusy"),
+        actor("generic_host", "static uint64_t cod1GenericEpoch", "static int TurretMapGunSelected("),
         actor("xanim", "", "/* A pure metadata publication"),
         actor("xanim", "static int ActorXAnimCommandNamesCurrent", '#include "g_cod1_actor_reserve.inc"'),
         actor("reserve", "", "/* LerpPosition owns"),

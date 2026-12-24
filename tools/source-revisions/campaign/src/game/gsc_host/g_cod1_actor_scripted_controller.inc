@@ -349,7 +349,7 @@ static int ActorMapGoalCapture(const cod1ActorLease_t*l,C1MapGoalOwner*out){
  if(cod1GenericMapOwner.program&&!p&&a->spawnCompletion.operation&&m->entered&&
     !m->currentSource&&!m->selectionSerial&&!a->mapPath.frame&&a->dynamicTargetApplied)
   return ActorMapInitialGoalOwner(l,out);
- if(cod1GenericMapOwner.program&&a->mapPath.frame&&!p&&GscMapOrdinarySource(m->currentSource))
+ if(cod1GenericMapOwner.program&&a->mapPath.frame&&!p&&GscMapControllerSource(m->currentSource))
   return ActorMapRunningGoalOwner(l,out,!!cod1ActorGoalBusy);
  if(!cod1GenericMapOwner.program||(!(p&&p->mapSlot)&&
     !(m->entered&&m->currentSource==4&&a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==9)))return 0;

@@ -89,7 +89,7 @@ static int ActorMapOrdinaryRegistration(const C1ControllerOperation*o,
  if(!m->selectionSerial)
   return !r->notify->serial&&!r->notify->nameCount&&
     !prior->mapPath.directInit&&!prior->mapPath.directTree;
- if(!GscMapOrdinarySource(m->currentSource)||m->lastSelectionFrame>=o->q.step.frame_generation||
+ if(!GscMapControllerSource(m->currentSource)||m->lastSelectionFrame>=o->q.step.frame_generation||
     m->currentSource!=prior->scriptedController.currentSource||
     m->selectionSerial!=prior->scriptedController.selectionSerial)return 0;
  if(a->mapPath.directInit||a->mapPath.directTree)
@@ -128,7 +128,7 @@ static int ActorMapRecordRegistration(const C1ControllerOperation*o,const C1GARe
     return ActorMapRegisteredLeaf(r,&cod1ActorXAnim[i].tree,n,
        a->mapPath.releasedSlot,a->mapPath.releasedSerial);
    }
-   if(!m->selectionSerial||(!m->resumed4&&GscMapOrdinarySource(m->currentSource)))
+   if(!m->selectionSerial||(!m->resumed4&&GscMapControllerSource(m->currentSource)))
     return ActorMapOrdinaryRegistration(o,a,r);
    /* Registration serials are monotonic. The just-consumed notification
     * must still have its exact cleared leaf on the same actor tree. */

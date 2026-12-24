@@ -11,7 +11,7 @@ C1MCRequest G_Cod1MapStepView(const cod1ActorBankOwner_t*b,const GscActorScripte
  const C1MCRequest*frame=&gscFrameCursor.mapClock.q;
  C1MCRequest none={0};
  if(!q||!api||!selection||!GscMapControllerRow(b,&q->entity,q->now_ms,q->frame_generation,lease,identity)||
-    q->actor_serial!=lease->serial||(q->locomotion_source&&!GscMapOrdinarySource(q->locomotion_source))||
+    q->actor_serial!=lease->serial||(q->locomotion_source&&!GscMapControllerSource(q->locomotion_source))||
     !MapSessionControllerStep(gscTestSession,b->id,b->early,map,frame->binding.key,
         G_Cod1ActorPresenceHost(),host,q,api,current,token,claim,selection))return none;
  return *frame;

@@ -16,6 +16,11 @@ typedef struct {uint64_t epoch;unsigned index,generation;} GscNodeRef;
 typedef struct {uint64_t epoch;unsigned slot,generation;} GscEntityRef;
 typedef struct {GscEntityRef entity;unsigned actorIndex,sentientIndex;uint64_t serial;} cod1ActorLease_t;
 typedef struct {int assigned;GscNodeRef node;float position[3];uint64_t assignment;int changed;} cod1ActorGoalSnapshot_t;
+typedef struct {
+ int mounted,claimedNode40,currentStack[4],currentTop,initialized,pendingOwnerNotify,pendingStateNotify,pendingStand;
+ uint64_t serial;
+ GscEntityRef occupiedGun,requestedGun;
+} cod1ActorTurretMount_t;
 typedef struct {int initialized,initTask,entered,resumed4,invalid,force250,currentSource;uint64_t selectionSerial,actorSerial,lastSelectionFrame,runtime,catalog;} cod1ActorScriptedController_t;
 typedef struct {
  struct {GscEntityRef entityGoal;unsigned node0040,node004c;float position[3];} rawGoal;
@@ -27,12 +32,14 @@ typedef struct {
  unsigned suppressionPlanes[4];
  uint64_t goalGraphReceipt,pathGraphReceipt,serial,initialGoalAssignment;
  struct {uint64_t operation,program,runtime,catalog,serial;} spawnCompletion;
- struct {int top,command_count;} critical;
+ struct {int top,command_count,stack[4];} critical;
  cod1ActorScriptedController_t scriptedController;
  cod1ActorGoalSnapshot_t goal;
  struct {int busy,model,active;} motion;
  struct {int active;uint64_t receipt;GscEntityRef enemy;} combat;
- struct {int mounted,claimedNode40,currentStack[4],currentTop;} turretMount;
+ cod1ActorTurretMount_t turretMount;
+ GscEntityRef owner;
+ struct {GscEntityRef gun;uint64_t program;int source;} mapTurret;
  struct {uint32_t pathWords[246];} defaults;
  struct {uint64_t actorSerial,revision;int record,link,prefix;} scriptedAux;
  struct {uint64_t directInit,directTree,releasedFrame,releasedSelection,releasedLeaf,releasedSerial,releasedSlot,releasedTree,frame,goal,source;int category,kind;struct {uint64_t serial;} contact;} mapPath;
@@ -130,6 +137,11 @@ static int ActorMapPainCurrent(const cod1ActorRecord_t*a){return 0;}
 static int ActorMapPainSource(const cod1ActorRecord_t*a){return 0;}
 static int ActorMapDeathSource(const cod1ActorRecord_t*a){return 0;}
 static int ActorMapCombatShape(const cod1ActorRecord_t*a){return a->combat.active&&a->combat.receipt==a->goalGraphReceipt;}
+static int physical;
+static int ActorMapMountedPhysical(const cod1ActorLease_t*l){return physical&&l->entity.slot==18;}
+static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){
+ return a->epoch==b->epoch&&a->slot==b->slot&&a->generation==b->generation;
+}
 @FIRST@
 static void first_visit(void){
  int n,source,refused=0,accepted=0,tracked=0;
@@ -195,6 +207,37 @@ static void first_visit(void){
 #undef FAIL
    cod1ActorGoalBusy=0;
    assert(!memcmp(cod1Actors,&original,sizeof(original)));
+  }
+  {
+   int key=GSC_MAP_TURRET_FIRST+n%(GSC_MAP_TURRET_LIMIT-GSC_MAP_TURRET_FIRST);
+   a=original;
+   assert(ActorMapFirstGoal(&l,&a));a.owner=l.entity;
+   a.mapPath.goal=a.goal.assignment;a.mapPath.frame=o.q.step.frame_generation;
+   a.mapPath.category=7;a.mapPath.source=o.q.step.locomotion_source=a.mapTurret.source=key;
+   a.turretMount.initialized=a.turretMount.mounted=physical=1;
+   a.turretMount.serial=l.serial;a.turretMount.currentStack[0]=a.critical.stack[0]=3;
+   a.mapTurret.program=701;a.mapTurret.gun=(GscEntityRef){64,34,8};
+   a.turretMount.occupiedGun=a.turretMount.requestedGun=a.mapTurret.gun;
+   before=a;
+   assert(ActorMapRouteDomain(&o,&a));
+#define MISS(field) a=before;++a.field;assert(!ActorMapRouteDomain(&o,&a))
+   MISS(mapTurret.program);MISS(mapTurret.gun.generation);MISS(mapTurret.gun.epoch);MISS(mapTurret.source);
+   MISS(turretMount.occupiedGun.slot);MISS(turretMount.requestedGun.generation);MISS(turretMount.pendingStand);
+   MISS(turretMount.serial);MISS(turretMount.currentTop);MISS(turretMount.currentStack[0]);MISS(critical.top);
+   MISS(critical.stack[0]);MISS(critical.command_count);MISS(mapPath.kind);MISS(mapPath.category);MISS(pathGraphReceipt);
+#undef MISS
+   a=before;physical=0;assert(!ActorMapRouteDomain(&o,&a));
+   physical=1;
+   a.scriptedController.selectionSerial=1;a.scriptedController.currentSource=key;
+   a.scriptedController.lastSelectionFrame=a.mapPath.frame-1;
+   before=a;
+   assert(ActorMapRouteDomain(&o,&a));
+   a.turretMount.mounted=0;
+   assert(!ActorMapTurretStack(&a));
+   memset(&a.turretMount.occupiedGun,0,sizeof(GscEntityRef));
+   memset(&a.turretMount.requestedGun,0,sizeof(GscEntityRef));
+   assert(ActorMapTurretStack(&a)&&!ActorMapRouteDomain(&o,&a));
+   physical=0;
   }
   for(source=-1;source<=GSC_MAP_PAIN+1;source++){
    int admit=(source>=1&&source<=3)||(source>=GSC_MAP_COMBAT&&source<=GSC_MAP_COVER_LAST);
@@ -298,7 +341,7 @@ static void first_visit(void){
  assert(tracked==accepted);
  printf("PASS direct tree binds, revisits and scripted comparisons across %d selections\n",tracked);
  printf("PASS 128 fresh goal owners, 896 explicit spawn cover goals, 1152 unrelated node types\n");
- printf("PASS 128 script node goals, %d first route selections across sources, %d discarded stale or busy owners\n",accepted,refused);
+ printf("PASS 128 mounted owners and detached tails, 128 script node goals, %d first route selections across sources, %d discarded stale or busy owners\n",accepted,refused);
 }
 int main(void){
  first_visit();
@@ -447,10 +490,12 @@ def main():
     code = code.replace("@RETRY@", "\n".join(function(step, name) for name in (
         "ActorMapReplanCheck", "ActorMapReplanCurrent", "ActorMapReplanPinned")))
     vm = (ROOT / "tools/source-revisions/campaign/src/game/cod1_gsc/gsc_vm_locomotion_main.inc").read_text(encoding="utf-8")
-    initial = [function(route, "ActorMapRouteGoal"), function(selection, "ActorMapNewController"),
+    initial = [function(route, "ActorMapRouteGoal"),
+               function(selection, "ActorMapTurretStack"), function(selection, "ActorMapControllerStack"),
+               function(selection, "ActorMapNewController"),
                function(ready, "ActorMapFirstVisit"), function(route, "ActorMapFirstGoal")]
     initial.extend(function(selection, name) for name in (
-        "ActorMapStopShape", "ActorMapStopped", "ActorMapSelectedPath", "ActorMapRouteDomain"))
+        "ActorMapStopShape", "ActorMapStopped", "ActorMapSelectedPath", "ActorMapControllerPath", "ActorMapRouteDomain"))
     update = (ROOT / "src/game/gsc_host/g_cod1_actor_map_update.inc").read_text(encoding="utf-8")
     initial.append(function(update, "ActorMapOrdinaryRegistration"))
     initial.append(function(ready, "ActorMapInitialGoalOwner"))

@@ -19,7 +19,7 @@ typedef struct { uint64_t epoch; unsigned slot,generation; } GscEntityRef;
 typedef struct { GscEntityRef entity; unsigned actorIndex,sentientIndex,kind; uint64_t serial; } cod1ActorLease_t;
 typedef struct {
  int timer28,entered,invalid,currentSource,nativeClass268;
- uint64_t lastSelectionFrame,selectionSerial;
+ uint64_t lastSelectionFrame,selectionSerial,actorSerial;
 } cod1ActorScriptedController_t;
 typedef struct {
  int alive,nativeDataInitialized,dataInitialized,initialized,modelBusy,modelMethodBusy;
@@ -31,7 +31,7 @@ typedef struct {
  struct { int currentTop,currentStack[4],mounted,claimedNode40; } turretMount;
  cod1ActorCriticalState_t critical;
  int allowDeathCC;
- struct { struct { int health; } entity;
+ struct { struct { int health;unsigned nativeEntityFlags; } entity;
   struct { int dontavoidplayer,dropweapon,drawoncompass,pacifist; uint16_t chainfallback; uint8_t useable; } actor;
  } nativeData;
  struct { int linked,busy; } spatial;
@@ -202,7 +202,7 @@ def main():
     profile = (HOST.parent / "cod1_gsc/actor-float-profile.h").read_text(encoding="utf-8")
     methods = profile[profile.index("#define R243_ACTOR_FLOAT_PATH"):profile.index("/* Distances")]
     sources = selection[selection.index("static int ActorMapUnroutedDeath("):
-                        selection.index("static int ActorMapRouteDomain(")]
+                        selection.index("static int ActorMapSuppressedDeath(")]
     lease = query[query.index("static int ActorFloatLease("):query.index("static int ActorFloatNearer(")]
     angle = query[query.index("static int ActorFloatRouteAngle("):]
     angle = angle[:angle.index("\n}") + 2]

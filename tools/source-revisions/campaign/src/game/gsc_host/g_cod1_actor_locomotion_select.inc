@@ -4,6 +4,34 @@ static int ActorMapNewController(const cod1ActorRecord_t*,const cod1ActorLease_t
  * this actual closed frame. A stale input or an unassigned goal is invalid. */
 static int ActorMapRouteGoal(const cod1ActorLease_t*,const cod1ActorRecord_t*);
 static int ActorMapTravelStop(const cod1ActorRecord_t*,int);
+static int ActorMapOrdinaryStack(const cod1ActorRecord_t*);
+static int ActorMapSelectedPath(const cod1ActorRecord_t*);
+/* A mounted MAIN belongs to one linked weapon module, actor allocation
+ * and gun allocation. StopUseTurret releases the physical link before
+ * the next Think replaces state 3. Its outgoing script still owns that
+ * one selection and can finish a blend in the intervening interval. */
+static int ActorMapTurretStack(const cod1ActorRecord_t*a){
+ const cod1ActorTurretMount_t*t=&a->turretMount;
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ if(!a->alive||!t->initialized||!t->serial||t->serial!=a->serial||
+    !cod1GenericMapOwner.program||cod1GenericMapOwner.program!=a->mapTurret.program||
+    !GscMapTurretSource(a->mapTurret.source)||a->mapPath.source!=a->mapTurret.source||
+    !a->mapTurret.gun.epoch||a->mapTurret.gun.epoch!=a->owner.epoch||
+    a->mapTurret.gun.epoch!=cod1GenericMapOwner.epoch||!a->mapTurret.gun.generation||
+    t->currentTop||t->currentStack[0]!=3||a->critical.top||a->critical.stack[0]!=3||
+    a->critical.command_count||t->pendingOwnerNotify||t->pendingStateNotify||t->pendingStand||
+    a->pathPlanning||a->pathGraphReceipt||C1PFShort((const unsigned char*)a->defaults.pathWords,0x380)||
+    a->mapPath.kind||a->mapPath.category!=7)return 0;
+ if(!t->mounted)return !t->occupiedGun.epoch&&m->selectionSerial&&m->currentSource==a->mapTurret.source;
+ return ActorRefEqual(&t->occupiedGun,&a->mapTurret.gun)&&ActorRefEqual(&t->requestedGun,&t->occupiedGun);
+}
+static int ActorMapControllerStack(const cod1ActorRecord_t*a){
+ return a->turretMount.currentStack[0]==3?ActorMapTurretStack(a):ActorMapOrdinaryStack(a);
+}
+static int ActorMapControllerPath(const cod1ActorRecord_t*a){
+ return a->turretMount.currentStack[0]==3?
+    ActorMapTurretStack(a)&&a->mapPath.goal==a->goal.assignment:ActorMapSelectedPath(a);
+}
 static int ActorMapStopShape(const cod1ActorRecord_t*a){
  return !a->pathGraphReceipt&&a->goalGraphReceipt&&a->mapPath.frame&&
    a->mapPath.source==1&&a->mapPath.category==7&&!a->mapPath.kind&&
@@ -299,20 +327,22 @@ static int ActorMapRouteDomain(const C1ControllerOperation*o,const cod1ActorReco
  }else if(!m->lastSelectionFrame||m->lastSelectionFrame>q->frame_generation||
     (m->currentSource==4?
        (!m->resumed4&&(q->locomotion_source!=GSC_MAP_DEATH||!ActorMapUnroutedDeath(a))):
-       (m->resumed4||!GscMapOrdinarySource(m->currentSource))))return 0;
+       (m->resumed4||!GscMapControllerSource(m->currentSource))))return 0;
  return o->kind==C1CTRL_SELECT&&o->map.bank.program&&o->map.bank.epoch==l->entity.epoch&&
   !o->map.queued.selection&&!o->replacing9&&o->before&&a->serial==l->serial&&
-  GscMapOrdinarySource(q->locomotion_source)&&q->locomotion_source==a->mapPath.source&&
+  GscMapControllerSource(q->locomotion_source)&&q->locomotion_source==a->mapPath.source&&
   q->frame_generation==a->mapPath.frame&&a->mapPath.goal==a->goal.assignment&&
   (q->locomotion_source==GSC_MAP_DEATH?ActorMapDeathSource(a):
    q->locomotion_source==GSC_MAP_PAIN?ActorMapPainSource(a):
+   GscMapTurretSource(q->locomotion_source)?
+      (a->turretMount.mounted&&ActorMapTurretStack(a)&&ActorMapMountedPhysical(l)):
    a->combat.active?ActorMapCombatShape(a):
    (!a->mapPath.kind&&a->mapPath.source<=3&&(a->mapPath.category==1||a->mapPath.category==7)))&&
   !memcmp(&a->goal,&o->before->goal,sizeof(a->goal))&&ActorMapRouteGoal(l,a)&&
-  (q->locomotion_source==GSC_MAP_DEATH?!a->pathPlanning:ActorMapSelectedPath(a))&&
+  (q->locomotion_source==GSC_MAP_DEATH?!a->pathPlanning:ActorMapControllerPath(a))&&
   !a->motion.busy&&!a->motion.model&&!a->motion.active&&!a->stationaryGoal&&
   m->entered&&!m->invalid&&m->actorSerial==l->serial&&(!m->force250||q->locomotion_source==GSC_MAP_PAIN)&&
-  (q->locomotion_source==GSC_MAP_DEATH||ActorMapOrdinaryStack(a))&&!cod1NormalRecords[l->actorIndex]&&
+  (q->locomotion_source==GSC_MAP_DEATH||ActorMapControllerStack(a))&&!cod1NormalRecords[l->actorIndex]&&
   a->scriptedAux.record==FRESH_AUX_EMPTY&&a->scriptedAux.link==FRESH_LINK_UNATTACHED;
 }
 /* 4D84C can finish a dynamic Actor without queuing a scripted animation.
@@ -331,20 +361,22 @@ static int ActorMapNewController(const cod1ActorRecord_t*a,const cod1ActorLease_
    !a->mapPath.directInit&&!a->mapPath.directTree&&
    !a->mapPath.releasedFrame&&!a->mapPath.releasedSelection&&!a->mapPath.releasedLeaf&&
    !a->mapPath.releasedSerial&&!a->mapPath.releasedSlot&&!a->mapPath.releasedTree&&
-   !a->turretMount.mounted&&!a->turretMount.currentTop&&!a->critical.top&&!a->critical.command_count&&
+   (!a->turretMount.mounted||(ActorMapTurretStack(a)&&ActorMapMountedPhysical(l)))&&
+   !a->turretMount.currentTop&&!a->critical.top&&!a->critical.command_count&&
    !a->motion.busy&&!a->motion.active&&!a->motion.model&&!a->pathPlanning&&
    a->scriptedAux.prefix==FRESH_PREFIX_UNUSED&&a->scriptedAux.record==FRESH_AUX_EMPTY&&
-   a->scriptedAux.link==FRESH_LINK_UNATTACHED&&ActorMapOrdinaryStack(a);
+   a->scriptedAux.link==FRESH_LINK_UNATTACHED&&ActorMapControllerStack(a);
 }
 /* Shared canonical native MAIN source and actual state queue. The selected
  * ordinary domain admits a single critical section over base 4 or 2. */
 static int ActorLocomotionSourceCurrent(const cod1ActorRecord_t*a,uint64_t serial){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  return a->dataInitialized&&a->nativeDataInitialized&&m->entered&&!m->invalid&&
-  m->actorSerial==serial&&!a->turretMount.mounted&&!a->motion.busy&&
-  (!a->alive?ActorMapDeathSource(a):(a->combat.active||ActorMapPainCurrent(a))?ActorMapOrdinaryStack(a):
+  m->actorSerial==serial&&!a->motion.busy&&
+  (a->turretMount.currentStack[0]==3?ActorMapTurretStack(a):
+   !a->turretMount.mounted&&(!a->alive?ActorMapDeathSource(a):(a->combat.active||ActorMapPainCurrent(a))?ActorMapOrdinaryStack(a):
    (a->turretMount.currentStack[0]==4&&(a->turretMount.currentTop==0||
-    (a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==8))))&&
+    (a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==8)))))&&
   a->scriptedAux.link==FRESH_LINK_UNATTACHED;
 }
 static int ActorLocomotionControllerCurrent(const cod1ActorRecord_t*a,uint64_t serial){
@@ -391,7 +423,7 @@ static int ActorMapReservedMain(const cod1ActorRecord_t*a,const GscActorControll
 static int ActorLocomotionAnimationScope(const cod1ActorRecord_t*a,const GscActorControllerRequest*q){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  if(cod1GenericMapOwner.program)
-  return GscMapOrdinarySource(q->locomotion_source)&&
+  return GscMapControllerSource(q->locomotion_source)&&
    ActorLocomotionControllerCurrent(a,q->actor_serial)&&m->currentSource==q->locomotion_source&&
    m->selectionSerial&&m->lastSelectionFrame==q->frame_generation&&!m->resumed4&&
    (G_Cod1ActorReserveSettled()?m->nativeClass268==a->mapPath.kind:ActorMapReservedMain(a,q))&&
@@ -422,7 +454,7 @@ static int ActorLocomotionSelect(const GscActorControllerRequest*input,GscActorC
  C1ControllerOperation*o=&cod1ControllerOperation;cod1ActorRecord_t*a;cod1ActorScriptedController_t*m;
  cod1ActorActualState_t actual;cod1ActorCriticalState_t queue;cod1ActorStateCallbacks_t cb;
  GscActorControllerSelection result;int source,changed,critical,category,ok=0;uint64_t selection;
- if(!input||!out||!current||(input->locomotion_source!=-1&&!GscMapOrdinarySource(input->locomotion_source))||
+ if(!input||!out||!current||(input->locomotion_source!=-1&&!GscMapControllerSource(input->locomotion_source))||
     !ActorGoalBuffers(input,sizeof(*input),out,sizeof(*out),error,cap)||ActorOverlap(input,sizeof(*input),out,sizeof(*out)))return 0;
  if(!ActorControllerBegin(input,sizeof(*input),C1CTRL_SELECT,&input->entity,input->now_ms,current,ctx))return 0;
  a=o->stage;m=&a->scriptedController;
@@ -438,7 +470,8 @@ static int ActorLocomotionSelect(const GscActorControllerRequest*input,GscActorC
       !(o->map.bank.program&&m->resumed4&&m->lastSelectionFrame==input->frame_generation))||m->revision>=UINT64_MAX-2)goto done;
  ActorControllerActualRead(a,&actual);queue=ActorStateQueueKernel(a);
  cb.context=a;cb.invoke=ActorLocomotionState;
- if(!Cod1ActorStateConsume(&actual,&queue,o->now,&cb)||actual.stack[0]!=(input->locomotion_source==GSC_MAP_DEATH?6:a->combat.active?(a->turretMount.currentStack[0]==1?1:2):4)||
+ if(!Cod1ActorStateConsume(&actual,&queue,o->now,&cb)||actual.stack[0]!=(input->locomotion_source==GSC_MAP_DEATH?6:
+    GscMapTurretSource(input->locomotion_source)?3:a->combat.active?(a->turretMount.currentStack[0]==1?1:2):4)||
     (input->locomotion_source==GSC_MAP_PAIN?(actual.top!=1||actual.stack[1]!=7):
       (actual.top!=0&&(actual.top!=1||actual.stack[1]!=8))))goto done;
  ActorControllerActualCommit(a,&actual);ActorStateQueueCommit(a,&queue);

@@ -497,7 +497,7 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
  if(!ActorMapPublishCurrent(&c->frame)||!ActorMapRouteGoal(l,a)||
     (run&&(!m->resumed4||m->currentSource!=4||m->selectionSerial!=run->selection_serial||!ActorControllerUnrouted(a)))||
     m->force250||(first?(first!=m->initTask||!ActorMapFirstVisit(l,a)):!m->selectionSerial)||
-    !ActorMapOrdinaryStack(a)||a->motion.busy||a->motion.model||
+    !ActorMapControllerStack(a)||a->motion.busy||a->motion.model||
     a->stationaryGoal||a->pathPlanning||cod1NormalRecords[i]||cod1MapTrees.projection[i].queued.selection||
     !ActorMapRoutePosition(l,&v))goto done;
  /* Consume the real transition before choosing the state to visit.
@@ -673,7 +673,7 @@ static int ActorMapPathCommandCurrent(C1ActorMapCommand*m,int take){
  const uint64_t dispatch=ActorMapPathDispatch(m);
  return dispatch&&
   a->mapPath.frame==c->lastSelectionFrame&&c->selectionSerial&&c->entered&&!c->invalid&&
-  GscMapOrdinarySource(c->currentSource)&&c->currentSource==a->mapPath.source&&
+  GscMapControllerSource(c->currentSource)&&c->currentSource==a->mapPath.source&&
   !c->resumed4&&c->actorSerial==m->lease.serial&&!cod1NormalRecords[i]&&
   (ActorLocomotionControllerCurrent(a,m->lease.serial)||
     (m->q&&!a->alive&&ActorMapPendingCommand(a,m->q)&&!a->motion.busy&&!a->turretMount.mounted&&
