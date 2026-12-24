@@ -126,7 +126,9 @@ static int ActorFaceTagCurrent(const C1FActorTagCall *c){
  memcmp(c->borrowed,&c->actor,sizeof(c->actor))||memcmp(c->name,c->copiedName,strlen(c->copiedName)+1)||
  !ActorLeaseValid(&c->lease)||!cod1EntityReady||level.spawning||level.restarted||c->now!=level.time)return 0;
  a=cod1Actors+c->lease.actorIndex;g=cod1GenericActors+c->lease.actorIndex;
- return !a->turretMount.mounted&&a->dobj.present&&!a->dobj.busy&&!a->dobj.summary.skippedCount&&
+ return (!a->turretMount.mounted||((c->sourcePose==2||c->sourcePose==3)&&
+   c->scripted&&ActorMapMountedPhysical(&c->lease)))&&
+  a->dobj.present&&!a->dobj.busy&&!a->dobj.summary.skippedCount&&
  a->dobj.summary.modelCount==c->actorBefore.modelComposition.descriptorCount&&
  R242ExactATRBytesEqual(a,&c->actorBefore,sizeof(*a))&&R242ExactATRBytesEqual(g_entities+c->actor.slot,&c->entityBefore,sizeof(c->entityBefore))&&
  ActorGenericReadOwnerCurrent(g,&c->genericBefore,c->treeOwnerIdentity)&&
@@ -248,7 +250,7 @@ static C1FActorTagCall *ActorFaceTagAcquire(const GscEntityRef*actor,const char*
       ActorGoalLease(actor,&c->lease)||((current==ActorLookFence||
          (current==ActorMapCollisionCurrent&&!name[0]&&(!read||read->pendingMuzzle==1)))&&
        (ActorMapDeathPoseLease(actor,&c->lease)||ActorMapPendingTagLease(actor,&c->lease))))||
-    cod1Actors[c->lease.actorIndex].turretMount.mounted)goto done;
+    (cod1Actors[c->lease.actorIndex].turretMount.mounted&&!ActorMapMountedPhysical(&c->lease)))goto done;
  c->scripted=ActorScriptedClockSelected(c->lease.actorIndex);
  c->actorBefore=cod1Actors[c->lease.actorIndex];c->entityBefore=g_entities[actor->slot];c->genericBefore=cod1GenericActors[c->lease.actorIndex];
  if(!c->genericBefore.used){

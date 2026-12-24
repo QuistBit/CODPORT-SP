@@ -67,7 +67,9 @@ typedef struct {
 /* selected pose type */
 static struct {int time;} level={650};
 static uint64_t cod1EntityEpoch=19;
-static struct {int alive;struct {int mounted;}turretMount;} cod1Actors[1];
+static struct {int alive;struct {int mounted;GscEntityRef occupiedGun;}turretMount;} cod1Actors[1];
+static int physical;
+static int ActorMapMountedPhysical(const cod1ActorLease_t*l){return l&&l->serial==33&&physical;}
 static C1GARecord cod1GenericActors[1];
 static C1FaceFrame cod1FaceFrames[1];
 static cod1ActorReadPhase_t phase;
@@ -104,6 +106,11 @@ static int ActorFaceClockSelected(unsigned i){return i==0;}
 static int ActorLookScope(C1ALCall*c){return c->now==level.time;}
 static int ActorLookPreparePose(C1ALCall*c){return 0;}
 static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){return !memcmp(a,b,sizeof(*a));}
+static int death;
+static int ActorBlastEyeCurrent(void*ctx){return ctx!=NULL&&death;}
+static int ActorMapDeathPoseLease(const GscEntityRef*e,cod1ActorLease_t*l){
+ return death&&!pending&&!cod1Actors->alive&&GscOwner(e,l);
+}
 static int MapSessionLookCaller(int(*current)(void*)){return current==session_map_actor_look_current;}
 static int MapSessionEyeReceiver(const GscSpatialNativeRequest*q,int now,int(*current)(void*),void*ctx){
  return q==ctx&&current==actor_look_current&&now==650;
@@ -248,6 +255,16 @@ int main(void){
    FAIL(getter.mapCommand,1,PREPARE());FAIL(getter.current,session_map_actor_look_current,PREPARE());
    FAIL(copy.receiver.generation,5,PREPARE());FAIL(getter.lease.serial,34,PREPARE());
    FAIL(phase.previousTime,550,PREPARE());FAIL(pending,0,PREPARE());
+   {
+    cod1ActorLease_t checked;
+    pending=0;death=1;
+    assert(!ActorMapPendingEyeRead(&getter,&checked));
+    getter.current=ActorBlastEyeCurrent;
+    assert(ActorMapPendingEyeRead(&getter,&checked)&&checked.serial==33);
+    FAIL(death,0,ActorMapPendingEyeRead(&getter,&checked));
+    assert(!PREPARE());
+    getter.current=actor_look_current;death=0;pending=1;
+   }
    assert(g->revision==68&&g->tick==600&&f->gameFrame==12&&f->frame==9);
    q.method=GSC_ACTOR_LOOK_CAN_SHOOT;
    puts("PASS same committed pose for GetTagOrigin, GetEye and CanShoot before death selection");
@@ -255,7 +272,19 @@ int main(void){
   }
   pending=0;assert(!ActorLookPrepareQuery(&call,&read));
   cod1Actors->alive=1;assert(ActorPoseReadBegin(&ref,650,&read)&&CURRENT());
-  pending=1;cod1Actors->alive=0;assert(!CURRENT());
+  cod1Actors->turretMount.mounted=1;
+  cod1Actors->turretMount.occupiedGun=(GscEntityRef){19,25,9};
+  assert(!CURRENT()&&!ActorPoseReadBegin(&ref,650,&read));
+  physical=1;call.poseRead=NULL;call.mapEye=1;
+  assert(ActorLookPrepareQuery(&call,&read)&&call.poseRead==&read&&CURRENT());
+  assert(ActorRefEqual(&read.occupiedGun,&cod1Actors->turretMount.occupiedGun));
+  FAIL(physical,0,CURRENT());FAIL(cod1Actors->turretMount.mounted,0,CURRENT());
+  FAIL(cod1Actors->turretMount.occupiedGun.slot,28,CURRENT());
+  FAIL(cod1Actors->turretMount.occupiedGun.epoch,20,CURRENT());
+  FAIL(cod1Actors->turretMount.occupiedGun.generation,10,CURRENT());
+  assert(g->revision==68&&g->tick==600&&f->gameFrame==12&&f->frame==9);
+  pending=1;cod1Actors->alive=0;assert(!CURRENT()&&!ActorPoseReadBeginMode(&ref,650,&read,1));
+  puts("PASS mounted previous pose before Actor step, link identity and five changes");
  }
  printf("PASS pending move and fire, validation and previous pose, %u changed inputs\n",count);
  return 0;

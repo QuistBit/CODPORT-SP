@@ -10,14 +10,28 @@ static int ActorPoseReadLease(const GscEntityRef*ref,cod1ActorLease_t*lease,int 
  return 0;
 #endif
 }
+/* A previous human pose may be read before the next Actor clock.
+ * For a map gunner also bind the physical gun across that interval. */
+static int ActorPoseReadMount(const cod1ActorLease_t*l,int pending,GscEntityRef*gun){
+ memset(gun,0,sizeof(*gun));
+ if(!cod1Actors[l->actorIndex].turretMount.mounted)return 1;
+#ifdef C1_ACTOR_MAP_MUZZLE
+ if(!pending&&ActorMapMountedPhysical(l)){
+  *gun=cod1Actors[l->actorIndex].turretMount.occupiedGun;
+  return gun->epoch!=0;
+ }
+#endif
+ return 0;
+}
 static int ActorPoseReadAllowed(const C1GARecord*r,int now,const C1ActorPoseRead*read){
- cod1ActorReadPhase_t phase;const C1FaceFrame*f;cod1ActorLease_t lease;
+ cod1ActorReadPhase_t phase;const C1FaceFrame*f;cod1ActorLease_t lease;GscEntityRef gun;
  if(!r||now!=level.time)return 0;
  if(!read)return r->tick==now;
  if(!G_Cod1GscActorReadPhase(&phase)||memcmp(&phase,&read->phase,sizeof(phase))||
     phase.now!=now||phase.epoch!=cod1EntityEpoch||
     !ActorPoseReadLease(&r->lease.entity,&lease,read->pendingMuzzle)||
     memcmp(&lease,&read->header.lease,sizeof(lease))||
+    !ActorPoseReadMount(&lease,read->pendingMuzzle,&gun)||memcmp(&gun,&read->occupiedGun,sizeof(gun))||
     !ActorGenericReadOwnerCurrent(r,&read->header,read->identity)||
     r->tick!=phase.previousTime||r->tick>=now)return 0;
  f=cod1FaceFrames+lease.actorIndex;
@@ -31,11 +45,11 @@ static int ActorPoseReadAllowed(const C1GARecord*r,int now,const C1ActorPoseRead
 }
 static int ActorPoseReadBeginMode(const GscEntityRef*entity,int now,C1ActorPoseRead*out,int pendingMuzzle){
  C1ActorPoseRead read;cod1ActorLease_t lease;const C1GARecord*r;const C1FaceFrame*f;
- if(!entity||!out||!ActorPoseReadLease(entity,&lease,pendingMuzzle)||cod1Actors[lease.actorIndex].turretMount.mounted)return 0;
+ if(!entity||!out||!ActorPoseReadLease(entity,&lease,pendingMuzzle))return 0;
  r=cod1GenericActors+lease.actorIndex;f=cod1FaceFrames+lease.actorIndex;
  if(!r->used||!r->nodes||!r->notify||!r->names)return 0;
  memset(&read,0,sizeof(read));read.pendingMuzzle=pendingMuzzle;
- if(!G_Cod1GscActorReadPhase(&read.phase))return 0;
+ if(!ActorPoseReadMount(&lease,pendingMuzzle,&read.occupiedGun)||!G_Cod1GscActorReadPhase(&read.phase))return 0;
  read.header=*r;read.identity=r->notify->ownerIdentity;read.frame=f->frame;read.gameFrame=f->gameFrame;read.scripted=f->scripted;
  if(!ActorPoseReadAllowed(r,now,&read))return 0;
  *out=read;return 1;

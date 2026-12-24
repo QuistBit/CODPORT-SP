@@ -14,8 +14,9 @@ static int ActorPhysicalPoseRequestCurrent(void *context) {
 
 static int ActorMapPhysicalPose(C1PhysicalDObjPose*,const GscEntityRef*,const cod1ActorLease_t*);
 
-/* A mounted Actor leaves the ordinary body clock. Never trace its old
- * unmounted pose or the gun's static model in place of its live body. */
+/* The Training mount has its own body clock. On a BSP map state 3
+ * uses the same sparse human tree as movement, including the gunner
+ * group weights set by the last fit. Neither path traces the gun model. */
 static int ActorMountedPhysicalPose(C1PhysicalDObjPose*call,const GscEntityRef*actor,
                                    const cod1ActorLease_t*lease){
     const cod1DObjPoseRequest_t*q=&call->request;
@@ -108,8 +109,10 @@ int G_Cod1ActorPhysicalDObjPose(const cod1DObjPoseRequest_t *borrowed) {
     key = ActorSpatialKey(&lease);
     if (memcmp(&key,&call.request.key,sizeof(key)))
         return 0;
-    if (cod1Actors[lease.actorIndex].turretMount.mounted)
-        return ActorMountedPhysicalPose(&call,&actor,&lease);
+    if (cod1Actors[lease.actorIndex].turretMount.mounted) {
+        if (!cod1GenericMapOwner.program) return ActorMountedPhysicalPose(&call,&actor,&lease);
+        if (!ActorMapMountedPhysical(&lease)||!ActorFaceClockSelected(lease.actorIndex)) return 0;
+    }
     if (ActorFaceClockSelected(lease.actorIndex))
         return ActorMapPhysicalPose(&call,&actor,&lease);
     if (!cod1NativeDObjEnabled || !ActorUnmountedTagBegin(&tagCall,&actor,noTag,call.request.gameTime,

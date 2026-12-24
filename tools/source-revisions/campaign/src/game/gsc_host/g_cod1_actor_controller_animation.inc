@@ -59,7 +59,8 @@ static int ActorControllerAnimationScope(const C1ControllerAnimationOperation*o)
   a->scriptedController.actorSerial==o->q.actor_serial&&
   (o->q.locomotion_source?ActorLocomotionAnimationScope(a,&o->q):
    (a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==9))&&
-  !a->turretMount.mounted&&a->dobj.present&&!a->dobj.busy&&!memcmp(&a->dobj,&o->dobj,sizeof(o->dobj))&&r->used&&r->runtime==o->q.runtime_identity&&
+  (!a->turretMount.mounted||(o->map.mapped&&GscMapTurretSource(o->q.locomotion_source)&&
+      ActorMapMountedPhysical(&lease)))&&a->dobj.present&&!a->dobj.busy&&!memcmp(&a->dobj,&o->dobj,sizeof(o->dobj))&&r->used&&r->runtime==o->q.runtime_identity&&
   r->catalog==o->q.catalog_identity&&r->tick==o->now&&!memcmp(&r->lease,&lease,sizeof(lease))&&
   f->scripted&&f->frame==o->q.frame_generation&&f->tick==o->now&&!f->poisoned&&!memcmp(&f->lease,&lease,sizeof(lease));
 }

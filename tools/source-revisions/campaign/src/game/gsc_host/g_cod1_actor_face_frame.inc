@@ -399,7 +399,11 @@ static C1FaceFrameCall *ActorFaceFrameRead(const GscEntityRef *input,int now,int
  if(!c)return NULL;
  c->owner=*input;c->borrowed=input;c->now=now;c->current=current;c->ctx=ctx;
  c->epoch=cod1EntityEpoch;c->faceRevision=cod1FaceResources.revision;c->scriptedRevision=cod1ScriptedResources.revision;
- if(!ActorClockLease(&c->owner,&c->lease)||cod1Actors[c->lease.actorIndex].turretMount.mounted)goto refused;
+ if(!ActorClockLease(&c->owner,&c->lease))goto refused;
+ /* Only the shared map clock can reopen a mounted human tree. The
+  * separate Training clock continues to reject this entry. */
+ if(cod1Actors[c->lease.actorIndex].turretMount.mounted&&
+    (!ActorMapClockCallBound(c)||!ActorMapMountedPhysical(&c->lease)))goto refused;
  r=cod1GenericActors+c->lease.actorIndex;
  if(!r->used||!r->runtime||!r->catalog||!r->nodes||!r->notify||!r->names||
     r->notify->nameCount>C1GA_COUNT||memcmp(&r->lease,&c->lease,sizeof(c->lease))||

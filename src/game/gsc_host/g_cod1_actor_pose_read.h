@@ -6,6 +6,7 @@
 typedef struct {
  cod1ActorReadPhase_t phase;
  C1GARecord header;
+ GscEntityRef occupiedGun;
  uint64_t identity,frame;
  int gameFrame,scripted,pendingMuzzle;
 } C1ActorPoseRead;

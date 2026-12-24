@@ -177,7 +177,8 @@ static int ActorLookPreparePose(C1ALCall*c){C1GARecord*r;
  * only this stack receipt certifies the distinct tree time and live owner. */
 static int ActorLookPrepareQuery(C1ALCall*c,C1ActorPoseRead*read){
  if(!c||!read||!ActorLookScope(c))return 0;
- if(!cod1Actors[c->lease.actorIndex].turretMount.mounted&&ActorFaceClockSelected(c->lease.actorIndex)&&cod1GenericActors[c->lease.actorIndex].tick<c->now){
+ if((!cod1Actors[c->lease.actorIndex].turretMount.mounted||c->mapEye)&&
+    ActorFaceClockSelected(c->lease.actorIndex)&&cod1GenericActors[c->lease.actorIndex].tick<c->now){
   cod1ActorLookOperation.readStage=read;cod1ActorLookOperation.readBytes=sizeof(*read);
   if(!cod1Actors[c->lease.actorIndex].alive){
    cod1ActorLease_t owner;
@@ -289,7 +290,8 @@ static int ActorMapTagRead(const GscEntityRef*input,uint64_t runtime,int now,
        q?(const void*)&request:&entity,current,ctx,NULL,q?2:3))goto rejected;
  stage=1;
  a=cod1Actors+c.lease.actorIndex;g=cod1GenericActors+c.lease.actorIndex;
- if(g->runtime!=runtime||(q&&g->catalog!=request.catalog_identity)||a->turretMount.mounted||
+ if(g->runtime!=runtime||(q&&g->catalog!=request.catalog_identity)||
+    (a->turretMount.mounted&&!ActorMapMountedPhysical(&c.lease))||
     !a->dobj.present||a->dobj.busy||a->dobj.summary.skippedCount||
     !(topology=a->dobj.summary.topologySerial)||!c.eye.record||
     !G_Cod1MapTagView(&cod1GenericMapOwner,input,runtime,now,current,ctx,q,0,
@@ -616,7 +618,8 @@ static int ActorEyeInvoke(void*unused,const GscSpatialNativeRequest*input,GscSpa
  /* Publish only after every fallible callback/buffer/owner check. A failed
   * refresh cannot bless an old value with the new time or a recycled lease. */
  if(!hit){memset(&next,0,sizeof(next));next.lease=c.lease;next.valid=1;next.tick=c.now;memcpy(next.origin,reply.vector,12);
-  if(!s->actor.turretMount.mounted)next.direction=ActorEyeHeading(matrix,next.forward);
+  /* 4FAA0 stores both HEAD position and horizontal heading. */
+  if(!s->actor.turretMount.mounted||c.mapEye)next.direction=ActorEyeHeading(matrix,next.forward);
   *cache=next;}
  *out=reply;ok=1;
 done:cod1ActorLookOperation.readStage=NULL;cod1ActorLookOperation.readBytes=0;cod1ActorLookOperation.stage=NULL;cod1ActorLookOperation.bytes=0;cod1ActorLookOperation.busy=0;free(s);
