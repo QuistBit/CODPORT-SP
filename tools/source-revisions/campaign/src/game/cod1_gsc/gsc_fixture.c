@@ -8247,6 +8247,12 @@ int gsc_notify_entity(GscRuntime *r,const GscEntityRef *owner,const char *name,i
     if(matched<0||r->error[0])return 0;
     *out_awakened=matched;return 1;
 }
+/* Task numbering may begin at zero in a map root. Registrations start
+ * at one and use a separate counter. A captured pair may already have
+ * expired, but neither half may name an identity not yet issued. */
+static int blast_registration_issued(const GscRuntime *r,uint64_t serial,uint64_t registration) {
+    return serial<r->next_serial&&registration&&registration<r->next_blast_wait_serial;
+}
 static int notify_with_payload_selected(GscRuntime *r,const GscEntityRef *owner,
     const char *name,const GscEventValue *values,size_t count,int *out_awakened,int entity,const GscBlastWaiterSet *selected) {
     Value copy[GSC_EVENT_PAYLOAD_CAPACITY];GscEntityRef identity;
@@ -8265,7 +8271,8 @@ static int notify_with_payload_selected(GscRuntime *r,const GscEntityRef *owner,
            selection.count>GSC_BLAST_WAITER_CAPACITY||!entity_ref_equal(&selection.owner,&identity)||
            !memchr(selection.event,0,sizeof(selection.event))||strcmp(selection.event,event))return 0;
         for(n=0;n<selection.count;n++) {
-            if(!selection.registrations[n].task_serial||!selection.registrations[n].registration_serial)return 0;
+            const GscBlastWaiterRegistration *w=selection.registrations+n;
+            if(!blast_registration_issued(r,w->task_serial,w->registration_serial))return 0;
             for(k=0;k<n;k++)if(selection.registrations[k].task_serial==selection.registrations[n].task_serial)return 0;
         }
         selected=&selection;
@@ -8303,7 +8310,8 @@ int gsc_blast_capture_waiters(const GscRuntime *r,const GscEntityRef *owner,cons
     for(n=0;n<r->task_count;n++) {
         const Task *task=task_at(r,n);
         if(!payload_matches(task,&identity,event))continue;
-        if(copy.count>=GSC_BLAST_WAITER_CAPACITY||!task->serial||!task->blast_wait_serial)
+        if(copy.count>=GSC_BLAST_WAITER_CAPACITY||
+           !blast_registration_issued(r,task->serial,task->blast_wait_serial))
             return bridge_entity_error(error,size,"invalid blast wait registration");
         copy.registrations[copy.count].task_serial=task->serial;
         copy.registrations[copy.count++].registration_serial=task->blast_wait_serial;

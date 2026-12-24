@@ -330,6 +330,10 @@ static int script(void*u,const char*path,GscSessionSource*src,char*err,size_t n)
     "wound(b){b waittill(\"damage\",n,w);if(isdefined(w))b setorigin((n,0,0));}"
     "destroy(b){b waittill(\"death\",w);b setorigin((111,0,0));}"
     "ontrigger(b){b waittill(\"trigger\",w);if(isdefined(w))b setorigin((9,0,0));}";
+  if(fault==36)text="main(){b=getent(\"barrel\",\"targetname\");"
+    "b waittill(\"damage\",n);b setorigin((n,0,0));"
+    "b waittill(\"damage\",n);b setorigin((n,0,0));"
+    "b waittill(\"death\",a);if(!isdefined(a))b setorigin((77,0,0));wait .1;}";
   if(fault==35)text="main(){b=getent(\"barrel\",\"targetname\");a=getent(\"gunner\",\"targetname\");"
     "thread mark(a);thread leave(b);thread edges(b);wait .3;}"
     "edges(b){b waittill(\"turretstatechange\");b setorigin((44,0,0));"
@@ -410,7 +414,43 @@ static void trial(int stack,int bad){
   MUST(ok);
   if(stack)MUST(gsc_session_select_stack_vm(s,gscTestId,error,sizeof(error)));
   ok=gsc_session_start(s,gscTestId,level.time,error,sizeof(error));
-  if(bad==35){
+  if(bad==36){
+   GscBlastWaiterSet captured,prior={0},invalid;
+   GscEntityRef victim={41,2,1};
+   uint64_t gen;
+   int woke;
+   MUST(ok&&!writes);
+   for(int step=0;step<3;step++){
+    GscEventValue payload[2]={{GSC_EVENT_NUMBER,13+step},{GSC_EVENT_UNDEFINED}};
+    int death=step==2;
+    MUST(gsc_session_blast_capture_waiters(s,gscTestId,&victim,death?"death":"damage",
+          &captured,error,sizeof(error))&&captured.count==1);
+    MUST(captured.registrations[0].task_serial==0&&
+         captured.registrations[0].registration_serial>prior.registrations[0].registration_serial);
+    for(int k=0;k<4;k++){
+     invalid=captured;
+     if(!k)invalid.registrations[0].task_serial=1;
+     if(k==1)invalid.registrations[0].registration_serial=0;
+     if(k==2)++invalid.registrations[0].registration_serial;
+     if(k==3){invalid.count=2;invalid.registrations[1]=invalid.registrations[0];}
+     MUST(!gsc_session_blast_notify_captured(s,gscTestId,&invalid,payload+death,2-death,
+           &woke,error,sizeof(error))&&!woke);
+    }
+    if(step)MUST(gsc_session_blast_notify_captured(s,gscTestId,&prior,payload,2,
+                   &woke,error,sizeof(error))&&!woke);
+    MUST(gsc_session_blast_notify_captured(s,gscTestId,&captured,payload+death,2-death,
+          &woke,error,sizeof(error))&&woke==1);
+    MUST(gsc_session_blast_notify_captured(s,gscTestId,&captured,payload+death,2-death,
+          &woke,error,sizeof(error))&&!woke&&writes==step);
+    prior=captured;
+    level.time+=50;level.framenum++;
+    MUST(gsc_session_r237_frame_begin(s,gscTestId,level.time,&gen,error,sizeof(error)));
+    MUST(gsc_session_r237_run_current_bucket(s,gscTestId,gen,error,sizeof(error)));
+    MUST(gsc_session_r237_advance_exclusive(s,gscTestId,gen,error,sizeof(error)));
+    MUST(writes==step+1&&records[step]==(death?77:13+step));
+   }
+   puts("PASS root zero, two distinct damage registrations then death, 12 invalid sets and 5 expired deliveries");
+  }else if(bad==35){
    uint64_t gen;
    GscCombatEventTicket hit={0};
    GscEntityRef gun={41,2,1};
@@ -523,7 +563,7 @@ int main(void){
  gscTestEntityMode=43;gscTestTurret.selected=gscTestTurret.nativeThreads=0;
  gscVehicleFramesSelected=gscOrdinaryBspSelected=1;
  for(int stack=0;stack<=1;stack++){
-  for(int bad=0;bad<=35;bad++)trial(stack,bad);
+  for(int bad=0;bad<=36;bad++)trial(stack,bad);
   puts("PASS 24 typed vehicle area and direct chains, single delivery, 24 rejection paths");
   puts("PASS physical radius filter across modules, two time buckets, stale map, session and reload");
   puts("PASS active WORLD blast trigger, distinct death, deferred waiter and 4 payload refusals");
