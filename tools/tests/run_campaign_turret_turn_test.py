@@ -1,0 +1,187 @@
+"""Check the placed turret's due turn with the installed bipod skeleton and a controlled world."""
+import argparse
+from hashlib import sha256
+from pathlib import Path
+import struct
+import subprocess
+import tempfile
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[2]
+GAME = ROOT / "src/game"
+OVERLAY = ROOT / "tools/source-revisions/campaign/src/game"
+
+CHECK = r"""
+#include <assert.h>
+#include <stdio.h>
+#include <stdint.h>
+#include <string.h>
+#include <limits.h>
+#include <fcntl.h>
+#include <io.h>
+#include "bg_cod1_turret_bipod.h"
+#include "bg_cod1_turret_pose.h"
+#include "bg_cod1_turret_target.h"
+#include "bg_cod1_turret_initial_pose14.h"
+#define Q_stricmp _stricmp
+enum { ET_GENERAL=1, COD1_SPATIAL_VERSION=4, COD1_SPATIAL_OK=7, ENTITYNUM_NONE=1023 };
+typedef struct {uint64_t epoch;unsigned slot,generation;} GscEntityRef;
+typedef struct {uint64_t serial;GscEntityRef owner;} Cod1ObservationTarget;
+@RECORD@
+typedef struct { int gunActive,gunTick; } C1TARecord;
+typedef struct { int inuse;const char *classname;struct {int eType;} s;
+ struct {float currentOrigin[3],currentAngles[3];}r; } gentity_t;
+typedef struct {unsigned version,bytes,contentsMask;int passEntity[2];float start[3],end[3],mins[3],maxs[3];}cod1SpatialTraceQuery_t;
+typedef struct { float fraction; } trace_t;
+static struct { int previousTime,time,framenum,spawning,restarted; }level;
+static uint64_t cod1EntityEpoch,cod1TurretResourceEpoch,cod1GenericMapPeer,cod1TurretFrameBusyEpoch;
+static struct {uint64_t program;}cod1GenericMapOwner;
+static struct {int busy;}cod1TurretAnimationOperation;
+static int cod1EntityReady,cod1TurretBusy,selected,draws,blocked,mode,prepared;
+static GscEntityRef owner;
+static C1TRecord cod1Turrets[1];
+static C1TARecord cod1TurretAnimations[1];
+static c1mrResource_t cod1TurretModel,loaded;
+static gentity_t g_entities[3];
+#define TEST_GUN (*cod1Turrets)
+#define ent (g_entities[2])
+static C1TI14Plan expected;
+static int TurretMapGunSelected(void){return selected;}
+static C1TRecord*TurretFind(const GscEntityRef*ref){
+ return TEST_GUN.used&&!memcmp(&owner,ref,sizeof(owner))&&!memcmp(&TEST_GUN.owner,ref,sizeof(owner))?&TEST_GUN:NULL;
+}
+static int G_Cod1EntityCapture(gentity_t*g,GscEntityRef*e){
+ assert(g==&ent);*e=owner;return g->inuse;
+}
+static int G_Cod1TurretNavigationMask(const GscEntityRef*r,unsigned*m){
+ assert(!cod1TurretFrameBusyEpoch);
+ *m=0x200004;return mode!=15&&TurretFind(r)!=NULL;
+}
+static int TurretPrepare(C1TRecord*r,int now){
+ assert(r==&TEST_GUN&&now==level.time&&cod1TurretFrameBusyEpoch==41);
+ assert(r->handler==12&&r->due==now+50);
+ ++prepared;
+ if(mode==16)return 0;
+ r->poseTick=now;
+ if(!C1TP_StaticResource(&cod1TurretModel,r->controls,&r->pose))return 0;
+ if(mode==17||mode==18||mode==19){
+  for(int j=0;j<13;j++){
+   char*n=cod1TurretModel.skeleton.boneName[j];
+   if(mode==17&&!strcmp(n,"tag_aim"))*n=0;
+   if(mode==18&&!strcmp(n,"tag_butt"))*n=0;
+   if(mode==19&&!strcmp(n,"tag_pivot"))strcpy(n,"tag_butt");
+  }
+ }
+ return 1;
+}
+static int trap_Cod1SpatialPointTrace(cod1SpatialTraceQuery_t*q,trace_t*out){
+ int i=draws++;
+ float nil[3]={0};
+ assert(cod1TurretFrameBusyEpoch==41&&i<=30&&TEST_GUN.due==level.time+50&&TEST_GUN.handler==12);
+ assert(q->version==COD1_SPATIAL_VERSION&&q->bytes==sizeof(*q)&&q->contentsMask==0x11);
+ assert(q->passEntity[0]==2&&q->passEntity[1]==ENTITYNUM_NONE&&!memcmp(q->mins,nil,12)&&!memcmp(q->maxs,nil,12));
+ assert(!memcmp(q->start,expected.start,12)&&!memcmp(q->end,expected.end[i],12));
+ out->fraction=i==blocked?0.999f:1;
+ if(i==3)switch(mode){
+  case 1:return -1;
+  case 2:out->fraction=-1;break;
+  case 3:out->fraction=2;break;
+  case 4:memset(out,0xff,sizeof(*out));break;
+  case 5:q->contentsMask=0;break;
+  case 6:owner.generation++;break;
+  case 7:cod1GenericMapPeer++;break;
+  case 8:cod1GenericMapOwner.program++;break;
+  case 9:cod1TurretAnimations->gunTick++;break;
+  case 10:level.framenum++;break;
+  case 11:level.restarted=1;break;
+  case 12:TEST_GUN.pose.p[0][2]++;break;
+  case 13:ent.r.currentOrigin[1]++;break;
+  case 14:cod1EntityEpoch++;break;
+ }
+ return COD1_SPATIAL_OK;
+}
+#include "gsc_host/g_cod1_turret_map_think.inc"
+static void init(int stop,int test,float pitch,float yaw){
+ mode=test;blocked=stop;draws=prepared=0;
+ cod1TurretModel=loaded;
+ cod1GenericMapOwner.program=271;cod1GenericMapPeer=4;
+ cod1EntityEpoch=cod1TurretResourceEpoch=41;selected=cod1EntityReady=1;
+ level.time=1100;level.previousTime=1050;level.framenum=7;level.restarted=0;
+ ent.inuse=1;ent.classname="misc_mg42";ent.s.eType=ET_GENERAL;
+ ent.r.currentOrigin[0]=121;ent.r.currentOrigin[1]=-150;ent.r.currentOrigin[2]=6;
+ ent.r.currentAngles[0]=-10;ent.r.currentAngles[1]=yaw;
+ memset(&TEST_GUN,0,sizeof(TEST_GUN));TEST_GUN.owner=owner=(GscEntityRef){41,2,7};TEST_GUN.used=1;
+ TEST_GUN.handler=13;TEST_GUN.due=1100;TEST_GUN.restPitch=-90;
+ TEST_GUN.controls[0]=pitch;TEST_GUN.controls[1]=15;
+ c1tpStaticPose_t pose;
+ int a=-1,b=-1;
+ assert(C1TP_StaticResource(&loaded,TEST_GUN.controls,&pose)&&pose.bones==13);
+ for(int i=0;i<13;i++){
+  if(!strcmp(loaded.skeleton.boneName[i],"tag_aim"))a=i;
+  if(!strcmp(loaded.skeleton.boneName[i],"tag_butt"))b=i;
+ }
+ assert(a>=0&&b>=0&&C1TI14_Prepare(ent.r.currentOrigin,ent.r.currentAngles,pose.p[a],pose.p[b],&expected));
+ assert(memcmp(expected.end[0],expected.end[30],12));
+}
+int main(void){
+ unsigned char model[4096],parts[8192];
+ uint32_t lengths[2];
+ _setmode(_fileno(stdin),_O_BINARY);
+ assert(fread(lengths,4,2,stdin)==2&&lengths[0]<=sizeof(model)&&lengths[1]<=sizeof(parts));
+ assert(fread(model,1,lengths[0],stdin)==lengths[0]&&fread(parts,1,lengths[1],stdin)==lengths[1]);
+ assert(C1MR_DecodeResource("mg42_bipod",model,lengths[0],"MG42_bipod1",parts,lengths[1],&loaded));
+ int count=0;
+ for(int k=-1;k<=30;k++)for(int t=0;t<3;t++)for(int late=0;late<=1;late++){
+  init(k,0,t*12.f-20.f,t*123.f);
+  ent.classname=t?"misc_mg42":"misc_turret";
+  level.time=1099;
+  assert(G_Cod1TurretPlacedTurn(&ent)&&!prepared&&!draws&&TEST_GUN.handler==13&&TEST_GUN.due==1100);
+  level.time=1100+late*137;
+  assert(G_Cod1TurretPlacedTurn(&ent)&&prepared==1&&draws==(k<0?31:k+1)&&!cod1TurretFrameBusyEpoch);
+  assert(TEST_GUN.due==level.time+50&&TEST_GUN.handler==12&&TEST_GUN.poseTick==level.time);
+  if(k<0)assert(TEST_GUN.restPitch==-90);
+  else assert(!memcmp(&TEST_GUN.restPitch,expected.pitch+k,4));
+  int before=draws;
+  assert(G_Cod1TurretPlacedTurn(&ent)&&prepared==1&&before==draws);
+  ++count;
+ }
+ for(int i=1;i<=19;i++){
+  init(3,i,0,180);
+  assert(G_Cod1TurretPlacedTurn(&ent)==(i==17||i==18)&&!cod1TurretFrameBusyEpoch);
+  assert(TEST_GUN.restPitch==-90&&draws==(i<=14?4:0)&&TEST_GUN.handler==(i==15?13:12)&&TEST_GUN.due==(i==15?1100:1150));
+ }
+ init(0,0,0,0);
+ selected=0;assert(G_Cod1TurretPlacedTurn(&ent)&&!prepared);selected=1;
+ TEST_GUN.used=0;assert(G_Cod1TurretPlacedTurn(&ent)&&!prepared);TEST_GUN.used=1;
+ TEST_GUN.handler=14;assert(!G_Cod1TurretPlacedTurn(&ent)&&!prepared);
+ printf("PASS %d placed MG42 first turns, installed aim/butt, 31 ray stops, missing tags, schedule and 17 refusals\n",count);
+ return 0;
+}
+"""
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("archive", type=Path, help="Local PK3 with the MG42 bipod model and parts")
+    parser.add_argument("--asan", action="store_true")
+    args = parser.parse_args()
+    with zipfile.ZipFile(args.archive) as z:
+        assets = [z.read(name) for name in ("xmodel/MG42_bipod", "xmodelparts/MG42_bipod1")]
+    for item in assets:
+        print(sha256(item).hexdigest())
+    data = struct.pack("<II", *map(len, assets)) + b"".join(assets)
+    host = (OVERLAY / "gsc_host/g_cod1_turret_host.inc").read_text(encoding="utf-8")
+    end = host.index("} C1TRecord;") + len("} C1TRecord;")
+    record = host[host.rindex("typedef struct {", 0, end):end]
+    with tempfile.TemporaryDirectory() as work:
+        path = Path(work)
+        (path / "turn.c").write_text(CHECK.replace("@RECORD@", record), encoding="utf-8")
+        flags = ["/Od", "/fsanitize=address", "/Zi"] if args.asan else ["/O2"]
+        subprocess.run(["cl", "/nologo", "/W3", "/MT", "/std:c11", "/fp:precise", *flags,
+                        "/I" + str(OVERLAY), "/I" + str(GAME), "turn.c", "/link",
+                        "/incremental:no"], cwd=path, check=True)
+        subprocess.run([path / "turn.exe"], input=data, cwd=path, check=True)
+
+
+if __name__ == "__main__":
+    main()

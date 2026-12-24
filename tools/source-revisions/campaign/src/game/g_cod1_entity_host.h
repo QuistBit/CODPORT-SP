@@ -73,6 +73,7 @@ int G_Cod1EntityLinksBeforeFree(const GscEntityRef*);
 int G_Cod1ScriptMotionFrame(gentity_t*);
 uint64_t G_Cod1LinkReadStamp(const GscEntityRef *);
 int G_Cod1ScriptRecordVisit(gentity_t*);
+int G_Cod1TurretPlacedTurn(gentity_t*);
 int G_Cod1EntityLinkRunEntity(gentity_t*);
 int G_Cod1TriggerLinkEnabled(const GscEntityRef*);
 int G_Cod1EntityFrameSlot(int,void (*)(int,gentity_t *));
