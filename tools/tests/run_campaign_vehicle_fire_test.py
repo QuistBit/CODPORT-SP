@@ -60,6 +60,9 @@ static int GscVehicleDObjTag(const GscVehicleRow*r,const char*name,int index,cod
  if(fault==2&&readTags==1)row.owner.generation++;
  return !(fault==3&&readTags==3);
 }
+static int GscVehicleSeatProof(const GscVehicleRow*r,uint64_t*a,uint64_t*b){
+ return !r->driver.epoch&&!a&&!b;
+}
 #include "gsc_host/g_cod1_vehicle_fire.inc"
 static GscVehicleShotHost adapter;
 static int live(void*u){return fault!=4;}

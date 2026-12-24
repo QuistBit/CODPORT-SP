@@ -140,11 +140,31 @@ END = r"""
  MUST(gsc_session_destroy(s,error,sizeof(error)));
  printf("PASS mode=%d linked trigger -> 2 turret_fire -> fireTurret -> damage, 3 cooldown frames, exit\n",stack);
 }
+static int replace(void*u,int item,const C1VFire14Muzzle*m,int(*current)(void*),void*c){
+ assert(current(c)&&item==1&&u==&man);
+ if(launches)cod1PlayerBinding[0]++;
+ else cod1PlayerLife->receipt.completion++;
+ ++launches;return 1;
+}
+static int noFlash(void*u,int item,int event,const C1VFire14Muzzle*m,int count,int(*current)(void*),void*c){
+ abort();return 0;
+}
+static void interruption(void){
+ GscVehicleShotHost h={&man,alive,replace,noFlash};
+ launches=0;
+ for(int i=0;i<2;++i){
+  char error[128]={0};
+  setup(17);gscVehicles->weaponHash=cwDefs->hash;assert(toggle(car,man));
+  assert(!GscVehicleDischarge(&car,17,&h,error,sizeof(error))&&!gscVehicleShot);
+  assert(launches==i+1&&!gscVehicles->record.fireTime&&!gscVehicles->record.barrelPair);
+ }
+ puts("PASS replacement after launch keeps the launch and refuses flash and cooldown");
+}
 int main(void){
  const char text[]="WEAPONFILE\\weaponType\\bullet\\fireTime\\0.15\\damage\\9";
  cwCount=1;
  assert(CW_Parse(cwDefs,"testgun",text,(int)strlen(text))>=0);
- trial(0);trial(1);return 0;
+ trial(0);trial(1);interruption();return 0;
 }
 """
 

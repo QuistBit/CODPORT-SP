@@ -280,11 +280,12 @@ done:
  * value and placement, revalidate the physical body across the last external
  * checks. Never adopt a controller or substitute a wheel for a different type. */
 typedef struct {
- uint64_t serial,topology,bank;
+ uint64_t serial,topology,bank,driverLife,driverBinding;
  int definition,type,health,model,wheel;
  uint32_t raw;
  GscEntityRef driver;
 } GscVehicleSample;
+static int GscVehicleSeatProof(const GscVehicleRow *,uint64_t *,uint64_t *);
 static int GscVehicleSampleRead(const GscVehicleRead*q,GscVehicleRow*r,GscVehicleSample*out){
  int index;
  if(!r||!gscVehicleBusy||gscVehicleCancelled||!q->program||r->program!=q->program||
@@ -300,6 +301,8 @@ static int GscVehicleSampleRead(const GscVehicleRead*q,GscVehicleRow*r,GscVehicl
  out->serial=r->serial;out->topology=r->topology.topologySerial;
  out->bank=gscVehicleBankEpoch;out->model=r->modelIndex;
  out->definition=index;out->type=gscVehicleBank.definitions[index].type;
+ if((q->kind==GSC_VEHICLE_TURRET_READY||q->kind==GSC_VEHICLE_GET_OWNER)&&
+    !GscVehicleSeatProof(r,&out->driverLife,&out->driverBinding))return 0;
  if(q->kind==GSC_VEHICLE_TURRET_READY){
   /* 40D10 requires player control. Compare the signed countdown only
    * after the second sample, even if both values imply "ready". */
@@ -309,8 +312,7 @@ static int GscVehicleSampleRead(const GscVehicleRead*q,GscVehicleRow*r,GscVehicl
   return 1;
  }
  if(q->kind==GSC_VEHICLE_GET_OWNER){
-  /* 40440 returns undefined for the empty seat. A stale nonempty link
-   * failed the reciprocal allocation checks in PreparedAtHealth. */
+  /* 40440 returns undefined for the empty seat. */
   out->driver=r->driver;
   return 1;
  }

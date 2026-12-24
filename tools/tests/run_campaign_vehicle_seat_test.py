@@ -188,6 +188,21 @@ static void deaths(void){
  assert(!G_Cod1VehicleAfterDeath(&car)&&activities==1&&G_Cod1EntityLinkPlayerBound(&man));
  puts("PASS driver death, script/physical lethal hits, repeated notification and stale seat");
 }
+static void staleReads(void){
+ GscVehicleRow*r=gscVehicles;
+ for(int k=0;k<4;k++){
+  GscVehicleRead q={0};GscVehicleSample state={0};
+  setup(17);assert(toggle(car,man));q.program=17;q.owner=car;
+  q.kind=k&1?GSC_VEHICLE_TURRET_READY:GSC_VEHICLE_GET_OWNER;
+  gscVehicleBusy=1;
+  assert(GscVehicleSampleRead(&q,r,&state)&&state.driverLife==42&&state.driverBinding==cod1PlayerBinding[0]);
+  if(k&2)cod1PlayerBinding[0]++;
+  else cod1PlayerLife->receipt.completion++;
+  assert(GscVehicleDriverCurrent(r,g_entities+CAR)&&!GscVehicleSampleRead(&q,r,&state));
+  gscVehicleBusy=0;
+ }
+ puts("PASS owner and readiness refuse replaced player life or binding");
+}
 static void invalid(void){
  GscVehicleRow*r=gscVehicles;
  setup(17);r->record.tags[C1VT14_PLAYER]=-1;
@@ -282,7 +297,7 @@ static void trial(int stack){
  MUST(gsc_session_destroy(s,error,sizeof(error)));
  printf("PASS mode=%d useBy -> trigger -> owner -> ready -> leave through a second vehicle\n",stack);
 }
-int main(void){positions();invalid();deaths();retired();trial(0);trial(1);return 0;}
+int main(void){positions();invalid();deaths();retired();staleReads();trial(0);trial(1);return 0;}
 """
 
 

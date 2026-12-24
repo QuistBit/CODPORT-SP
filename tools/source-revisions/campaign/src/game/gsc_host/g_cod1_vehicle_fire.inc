@@ -27,7 +27,7 @@ static int GscVehicleShotLive(const GscVehicleShot*s){
         !memcmp(s->row,r,sizeof(*r))&&r->owner.epoch==gscVehicleBankEpoch&&
         r->owner.epoch==G_Cod1EntityMapEpoch()&&(unsigned)s->index<gscVehicleBank.count&&
         !memcmp(gscVehicleBank.definitions+s->index,&s->definition,sizeof(s->definition))&&
-        GscVehiclePreparedAtHealth(s->row,s->health)&&GscVehicleWeaponReady(r)&&
+        GscVehiclePreparedAtHealth(s->row,s->health)&&GscVehicleSeatProof(r,NULL,NULL)&&GscVehicleWeaponReady(r)&&
         CW_Get(r->weaponItem-1)==s->weapon&&s->weapon->hash==r->weaponHash;
 }
 static int GscVehicleShotCurrent(void*ctx){

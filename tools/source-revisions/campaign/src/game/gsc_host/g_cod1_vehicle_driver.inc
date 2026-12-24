@@ -21,13 +21,30 @@ static uint64_t GscVehicleSeatEdge(const GscVehicleRow *r,const GscEntityRef *dr
     model.topology=r->topology.topologySerial;
     return G_Cod1VehicleSeatBinding(driver,&r->owner,&model,r->record.tags[C1VT14_PLAYER]);
 }
-static int GscVehicleDriverSampleRead(const GscVehicleRow *r,GscVehicleDriverSample *sample){
-    const gentity_t *p;
+static int GscVehicleDriverLife(const GscVehicleRow *r,cod1PlayerLifetime_t *life){
     const GscEntityRef *q=&r->driver;
     if(r->mode!=2||!r->driverBinding||!r->driverLife||!q->epoch||q->slot>=MAX_CLIENTS||
        !GscVehicleDriverCurrent(r,g_entities+r->owner.slot)||
-       !G_Cod1PlayerLifetimeRead(q,&sample->life)||sample->life.completion!=r->driverLife||
-       !GscVehicleRef(&sample->life.entity,q)||GscVehicleSeatEdge(r,q)!=r->driverBinding)return 0;
+       !G_Cod1PlayerLifetimeRead(q,life)||life->completion!=r->driverLife||
+       !GscVehicleRef(&life->entity,q)||GscVehicleSeatEdge(r,q)!=r->driverBinding)return 0;
+    return 1;
+}
+/* The actor of a useBy can respawn or relink without changing its entity
+ * number. Check both identities on public reads and at volley boundaries.
+ * Bind and detach deliberately pass through a partial edge in between. */
+static int GscVehicleSeatProof(const GscVehicleRow *r,uint64_t *life,uint64_t *binding){
+    cod1PlayerLifetime_t current;
+    if(r->driver.epoch){
+        if(!GscVehicleDriverLife(r,&current))return 0;
+    }else if(r->driverBinding||r->driverLife)return 0;
+    if(life)*life=r->driverLife;
+    if(binding)*binding=r->driverBinding;
+    return 1;
+}
+static int GscVehicleDriverSampleRead(const GscVehicleRow *r,GscVehicleDriverSample *sample){
+    const gentity_t *p;
+    const GscEntityRef *q=&r->driver;
+    if(!GscVehicleDriverLife(r,&sample->life))return 0;
     p=g_entities+q->slot;
     sample->health=p->health;
     sample->command=p->client->pers.cmd;

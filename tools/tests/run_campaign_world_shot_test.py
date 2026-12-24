@@ -410,6 +410,9 @@ static int GscVehicleDObjTag(const GscVehicleRow*r,const char*name,int index,cod
  memcpy(out->matrix,m,sizeof(m));out->frame=17;tagCount++;
  return 1;
 }
+static int GscVehicleSeatProof(const GscVehicleRow*r,uint64_t*a,uint64_t*b){
+ return !r->driver.epoch&&!a&&!b;
+}
 #include "gsc_host/g_cod1_vehicle_fire.inc"
 @DISPATCH@
 static uint32_t seedAfter(int draws){
