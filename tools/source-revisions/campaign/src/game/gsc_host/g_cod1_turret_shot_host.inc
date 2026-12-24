@@ -99,11 +99,14 @@ static int TurretShotInvoke(const GscTurretRequest*input,GscTurretReply*out,char
 
 /* Native20B10 sound-tail counter: one decrement50 per unique50ms frame,
  * initialized/refreshed by actual shots to3*WeaponDef.fireTime, not a cooldown. */
-static int TurretShotFrame(int now,int(*current)(void*),void*context){uint64_t epoch=cod1EntityEpoch;unsigned i;C1TSRecord before,next;C1TRecord*r;GscEntityRef eventRef={0};gentity_t*event;float zero[3]={0,0,0},point[3];
- if(!epoch||!current||cod1TurretShotBusyEpoch||now!=level.time||!cod1EntityReady||level.spawning||level.restarted)return 0;cod1TurretShotBusyEpoch=epoch;
- for(i=0;i<C1T_CAPACITY;i++){
+static int TurretShotTurns(int now,int(*current)(void*),void*context,unsigned first,unsigned end,int due){
+ uint64_t epoch=cod1EntityEpoch;unsigned i;C1TSRecord before,next;C1TRecord*r;GscEntityRef eventRef={0};gentity_t*event;float zero[3]={0,0,0},point[3];
+ if(!epoch||!current||cod1TurretShotBusyEpoch||now!=level.time||!cod1EntityReady||level.spawning||level.restarted||
+    first>=end||end>C1T_CAPACITY)return 0;
+ cod1TurretShotBusyEpoch=epoch;
+ for(i=first;i<end;i++){
   before=next=cod1TurretShots[i];if(!before.used)continue;if(!(r=TurretFind(&before.owner))){memset(&cod1TurretShots[i],0,sizeof(C1TSRecord));continue;}
-  if(now<before.lastFrame)goto refused;if(now-before.lastFrame<50)continue;next.lastFrame=now;
+  if(now<before.lastFrame)goto refused;if(!due&&now-before.lastFrame<50)continue;next.lastFrame=now;
   if(before.loopRemaining>0){next.loopRemaining=before.loopRemaining-50;if(next.loopRemaining<=0){next.loopRemaining=0;VectorCopy(g_entities[before.owner.slot].r.currentOrigin,point);event=TurretShotAllocate(point,&eventRef);if(!event)goto refused;}else event=NULL;}else event=NULL;
   if(current(context)!=1||epoch!=cod1EntityEpoch||now!=level.time||!(r=TurretFind(&before.owner))||memcmp(&cod1TurretShots[i],&before,sizeof(before))){TurretShotDrop(&eventRef);goto refused;}
   cod1TurretShots[i]=next;g_entities[before.owner.slot].s.loopSound=next.loopRemaining>0?1:0;
@@ -112,4 +115,15 @@ static int TurretShotFrame(int now,int(*current)(void*),void*context){uint64_t e
  }
  if(cod1TurretShotBusyEpoch==epoch)cod1TurretShotBusyEpoch=0;return 1;
  refused:if(cod1TurretShotBusyEpoch==epoch)cod1TurretShotBusyEpoch=0;return 0;
+}
+static int TurretShotFrame(int now,int(*current)(void*),void*context){
+ return TurretShotTurns(now,current,context,0,C1T_CAPACITY,0);
+}
+static int TurretShotDue(C1TRecord*r,int now,int(*current)(void*),void*ctx){
+ const unsigned i=(unsigned)(r-cod1Turrets);
+ if(i>=C1T_CAPACITY||cod1TurretShotEpoch!=r->owner.epoch||!cod1TurretShots[i].used||
+    !ActorRefEqual(&cod1TurretShots[i].owner,&r->owner))return 0;
+ /* 229AF runs even when a script fired on this same tick. The due
+  * handler has already advanced the schedule of this exact gun. */
+ return TurretShotTurns(now,current,ctx,i,i+1,1);
 }

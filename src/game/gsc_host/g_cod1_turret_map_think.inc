@@ -1,6 +1,8 @@
 /* The native type-10 due handler belongs to the entity visit, after VM
  * advancement. A budget break resumes at the next owner in g_main. */
 #include "../bg_cod1_turret_initial_pose14.h"
+#include "../bg_cod1_turret_unoccupied14.h"
+extern int G_Cod1GscPlacedGunEvent(const cod1ActorBankOwner_t*,const GscEntityRef*,int,int);
 typedef struct {
  C1TRecord *live,gun;
  C1TARecord animation;
@@ -66,9 +68,86 @@ static int TurretTurnFirst(C1TMapTurn*t){
  }
  return 1;
 }
+/* GAME20ED0 clears the active reference. The GSC request at +10,
+ * last target point and change time remain independent. */
+static void TurretTurnClear(c1ttState_t*s){
+ s->trackingState=0;s->targetIdentity=0;s->hasTarget=0;s->flags&=~0x48u;
+}
+static int TurretTurnSteer(const C1TRecord*r,c1ttState_t*s,float pitch,float yaw,int weapon){
+ float p[3]={s->pitch,s->yaw,s->pitchCorrection};
+ if(!C1TU14_Steer(p,&s->flags,s->pitchLimit,pitch,yaw,
+         weapon?r->config.pitchRate:200.f,weapon?r->config.yawRate:200.f))return 0;
+ s->pitch=p[0];s->yaw=p[1];s->pitchCorrection=p[2];
+ return 1;
+}
+static int TurretTurnRange(const float*a,const float*b,float limit){
+ float v[3];
+ if(!C1TI14_Vector(a,0x49742400)||!C1TI14_Vector(b,0x49742400)||
+    !(limit>=0&&limit<=FLT_MAX))return -1;
+ for(int k=0;k<3;++k)v[k]=a[k]-b[k];
+ return ((double)v[2]*v[2]+(double)v[1]*v[1])+(double)v[0]*v[0]<limit;
+}
+/* 224DC checks range before looking for a Sentient. 21940 changes
+ * the active identity before the angle test, even when aim fails. */
+static int TurretTurnPoint(const C1TMapTurn*t,c1ttState_t*s,const GscEntityRef*target,
+                           const float*point,int fire){
+ float aim[2];
+ c1ttTransition_t edge;
+ uint64_t identity=((uint64_t)target->generation<<32)|((uint64_t)target->slot+1);
+ if(!C1TT_BeginTarget(s,identity,t->now))return 0;
+ if(!C1TT_Aim(&t->gun.config,t->gun.flash.position,point,t->body.r.currentAngles,aim))
+  return C1TT_RejectTarget(s);
+ return C1TT_Tick(&t->gun.config,s,aim,point,fire,t->now,&edge);
+}
+static int TurretTurnManual(C1TMapTurn*t,c1ttState_t*s){
+ const C1TRecord*r=&t->gun;
+ const GscEntityRef*target=&r->target;
+ int inRange=0;
+ if(target->epoch){
+  if(target->epoch!=t->epoch||!target->generation||target->slot>=ENTITYNUM_WORLD)return 0;
+  if(G_Cod1EntitySameAllocation(target)){
+   const float*point=g_entities[target->slot].r.currentOrigin;
+   inRange=TurretTurnRange(point,t->body.r.currentOrigin,r->placed.rangeSquared);
+   if(inRange<0)return 0;
+   if(inRange){
+    if(cod1SentientByEntity[target->slot])return 0;
+    return TurretTurnPoint(t,s,target,point,!!(s->flags&4u));
+   }
+  }
+ }
+ if(r->actor.epoch&&inRange==0&&target->epoch&&G_Cod1EntitySameAllocation(target))
+  return TurretTurnSteer(r,s,0,0,1);
+ TurretTurnClear(s);
+ return 1;
+}
+static int TurretTurnDecide(C1TMapTurn*t,c1ttState_t*s){
+ const C1TRecord*r=&t->gun;
+ if(!C1TT_State(s)||!C1TT_Config(&r->config)||s->lastTickMs>t->now-50||
+    s->pitch!=r->controls[0]||s->yaw!=r->controls[1]||s->pitchCorrection!=r->controls[2])return 0;
+ if((s->flags&3u)==2u||r->actor.epoch)return 0;
+ if(s->flags&1u)return TurretTurnSteer(r,s,r->restPitch,0,0);
+ return TurretTurnManual(t,s);
+}
+static int TurretTurnRegular(C1TMapTurn*t){
+ C1TRecord*r=t->live;
+ c1ttState_t step=r->tracking;
+ int change;
+ if(!TurretShotDue(r,t->now,TurretTurnCurrent,t))return 0;
+ /* The tail may only change the loop field of this entity. */
+ t->body.s.loopSound=g_entities[t->gun.owner.slot].s.loopSound;
+ if(!TurretTurnCurrent(t)||!TurretTurnDecide(t,&step)||!TurretTurnCurrent(t))return 0;
+ change=(step.trackingState==0)!=(r->tracking.trackingState==0);
+ step.lastTickMs=t->now;r->tracking=step;
+ r->controls[0]=step.pitch;r->controls[1]=step.yaw;r->controls[2]=step.pitchCorrection;
+ if(memcmp(r->controls,t->gun.controls,sizeof(r->controls))&&!TurretPrepare(r,t->now))return 0;
+ TurretTurnRead(t);
+ if(!TurretTurnCurrent(t))return 0;
+ return !change||(G_Cod1GscPlacedGunEvent(&cod1GenericMapOwner,&t->gun.owner,t->now,0)&&
+                   TurretTurnCurrent(t));
+}
 static int TurretPlacedDue(C1TRecord*r,int next,int handler){
  C1TMapTurn turn;
- int ok;
+ int ok,first=r->handler==13;
  turn.live=r;turn.epoch=r->owner.epoch;turn.now=level.time;
  turn.previous=level.previousTime;turn.frame=level.framenum;
  turn.program=cod1GenericMapOwner.program;turn.bank=cod1GenericMapPeer;
@@ -77,7 +156,8 @@ static int TurretPlacedDue(C1TRecord*r,int next,int handler){
  ok=TurretPrepare(r,turn.now);
  if(ok){
   TurretTurnRead(&turn);
-  ok=TurretTurnCurrent(&turn)&&TurretTurnFirst(&turn)&&TurretTurnScope(&turn);
+  ok=TurretTurnCurrent(&turn)&&(first?TurretTurnFirst(&turn):TurretTurnRegular(&turn))&&
+     TurretTurnScope(&turn);
  }
  if(cod1TurretFrameBusyEpoch==turn.epoch)cod1TurretFrameBusyEpoch=0;
  return ok;
@@ -93,10 +173,9 @@ int G_Cod1TurretPlacedTurn(gentity_t*e){
  if(!G_Cod1EntityCapture(e,&ref))return 0;
  r=TurretFind(&ref);
  if(!r)return 1; /* Dynamic spawns have their own owner and clock. */
- if(r->handler==12)return 1;
  ready=C1TI14_Schedule(level.time,r->due,r->handler,&next,&handler);
  if(ready<=0)return !ready;
  if(cod1TurretFrameBusyEpoch||!G_Cod1TurretNavigationMask(&ref,&contents)||contents!=0x200004u||
-    !TurretMapGunSelected()||r!=TurretFind(&ref)||r->handler!=13)return 0;
+    !TurretMapGunSelected()||r!=TurretFind(&ref))return 0;
  return TurretPlacedDue(r,next,handler);
 }

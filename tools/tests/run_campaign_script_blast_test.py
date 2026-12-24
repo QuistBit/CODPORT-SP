@@ -331,7 +331,9 @@ static int script(void*u,const char*path,GscSessionSource*src,char*err,size_t n)
     "destroy(b){b waittill(\"death\",w);b setorigin((111,0,0));}"
     "ontrigger(b){b waittill(\"trigger\",w);if(isdefined(w))b setorigin((9,0,0));}";
   if(fault==35)text="main(){b=getent(\"barrel\",\"targetname\");a=getent(\"gunner\",\"targetname\");"
-    "thread mark(a);thread leave(b);wait .2;}"
+    "thread mark(a);thread leave(b);thread edges(b);wait .3;}"
+    "edges(b){b waittill(\"turretstatechange\");b setorigin((44,0,0));"
+    "b waittill(\"turretownerchange\");b setorigin((55,0,0));}"
     "mark(a){a waittill(\"damage\",n,p);if(isdefined(p))a setorigin((n,0,0));}"
     "leave(b){b waittill(\"turretownerchange\");b setorigin((33,0,0));}";
   if(fault==34)text=load?"main(){wait .1;}":"main(){maps\\shared::toggle(1);wait .05;maps\\shared::toggle(0);wait .15;}";
@@ -342,6 +344,13 @@ static int script(void*u,const char*path,GscSessionSource*src,char*err,size_t n)
  src->data=text;src->size=strlen(text);src->token=NULL;return 1;
 }
 static void release(void*u,const GscSessionSource*s){}
+#include "g_cod1_actor_bootstrap.h"
+#define GscCampaignProgramCurrent cert
+static struct {cod1ActorBankOwner_t bank;} gscMapClockBinding;
+static int GscMapReceiverScope(const cod1ActorBankOwner_t*b,GscMapExecutionCertificate m){
+ return b->epoch==m.receipt&&b->id==gscTestId&&b->program&&b->early&&live;
+}
+@GUN_EVENT@
 static void trial(int stack,int bad){
  char error[512]={0};
  GscSessionHost source={1,NULL,script,release,fog};
@@ -422,6 +431,23 @@ static void trial(int stack,int bad){
     * the later owner waiter runs before its damage peer. */
    MUST(writes==2&&records[0]==33&&records[1]==17);
    puts("PASS player damage then gun release, deferred waiters and 4 stale or busy refusals");
+   cod1ActorBankOwner_t bank={41,100,gscTestId,778};
+   gscMapClockBinding.bank=bank;
+   for(int leave=0;leave<=1;leave++){
+    MUST(!G_Cod1GscPlacedGunEvent(&bank,&gun,level.time,leave));
+    gscTestBusy=0;
+    bank.program++;
+    MUST(!G_Cod1GscPlacedGunEvent(&bank,&gun,level.time,leave));bank.program--;
+    gun.generation++;MUST(!G_Cod1GscPlacedGunEvent(&bank,&gun,level.time,leave));gun.generation--;
+    MUST(!G_Cod1GscPlacedGunEvent(&bank,&gun,level.time-1,leave));
+    MUST(G_Cod1GscPlacedGunEvent(&bank,&gun,level.time,leave)&&!gscTestBusy&&writes==2+leave);
+    gscTestBusy=1;level.time+=50;level.framenum++;
+    MUST(gsc_session_r237_frame_begin(s,gscTestId,level.time,&gen,error,sizeof(error)));
+    MUST(gsc_session_r237_run_current_bucket(s,gscTestId,gen,error,sizeof(error)));
+    MUST(gsc_session_r237_advance_exclusive(s,gscTestId,gen,error,sizeof(error)));
+    MUST(writes==3+leave&&records[2+leave]==44+11*leave);
+   }
+   puts("PASS placed state and owner waiters on separate turns, 8 refusals");
   }else if(bad==34){
    uint64_t gen,old=gscTestId;
    MUST(ok&&G_Cod1MapBlastPlayerFilter(41)<0);
@@ -517,7 +543,9 @@ def main():
         stage(path)
         math = (ROOT / "src/game/q_math.c").read_text(encoding="utf-8")
         a = math.index("int VectorCompare(")
-        (path / "blast.c").write_text(CHECK + math[a:math.index("\n}", a) + 2], encoding="utf-8")
+        game = (CAMPAIGN / "src/game/gsc_host/g_cod1_gsc_test.c").read_text(encoding="utf-8")
+        gun = game[game.index("static int GscPlacedGunScope("):game.index("\n}", game.index("int G_Cod1GscPlacedGunEvent("))+2]
+        (path / "blast.c").write_text(CHECK.replace("@GUN_EVENT@", gun) + math[a:math.index("\n}", a) + 2], encoding="utf-8")
         subprocess.run(["cl", "/nologo", "/W3", "/MT", "/std:c11", "/Gy", "/Gw", *flags,
                         "/D_CRT_SECURE_NO_WARNINGS", "/Isrc/game", "/Isrc/game/cod1_gsc",
                         "/I", CAMPAIGN / "src/game", "/I", ROOT / "src/game", "/I", ROOT / "src/qcommon",

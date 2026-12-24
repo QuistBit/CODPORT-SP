@@ -18,6 +18,7 @@ SETUP = r"""
 enum {MAX_QPATH=64,MAX_MODELS=128,C1CP47_F_TURRET=1,ET_GENERAL=0,ENTITYNUM_NONE=1023,
       TR_STATIONARY=0,SVF_USE_CURRENT_ORIGIN=1,SVF_NOCLIENT=2,FL_NODRAW=4,EF_NODRAW=8,qfalse=0};
 typedef struct {uint64_t epoch;int slot,generation;} GscEntityRef;
+typedef struct {uint64_t serial;GscEntityRef owner;} Cod1ObservationTarget;
 typedef struct {
  GscEntityRef ref;const char *classname;int flags,takedamage,client,think,touch,use,die,nextthink,scriptEvents,numScriptEvents;
  struct {int eFlags,eType,modelindex,groundEntityNum;float origin[3],angles[3];struct {int trType;} pos,apos;} s;

@@ -2949,6 +2949,39 @@ static int GscTestPauseFrame(void){
 }
 
 #include "g_cod1_map_controller_frame.inc"
+/* A type-10 event outside a VM call is queued in the completed frame's
+ * current bucket. A shot made by GSC has its own in-call event owner. */
+static int GscPlacedGunScope(const cod1ActorBankOwner_t*b,const GscEntityRef*gun,int now){
+ GscMapExecutionCertificate map={G_Cod1EntityMapEpoch(),GscCampaignProgramCurrent};
+ GscSessionTiming s;
+ GscR237FrameView v;
+ return gscTestEntityMode==43&&!gscTestCompleted&&!gscTestStopRequested&&
+   !level.spawning&&!level.restarted&&now==level.time&&gscTestBusy&&
+   gun->epoch==b->epoch&&GscMapReceiverScope(b,map)&&
+   !memcmp(b,&gscMapClockBinding.bank,sizeof(*b))&&
+   G_Cod1EntitySameAllocation(gun)&&gsc_session_timing(gscTestSession,&s)&&
+   s.session_id==b->id&&!s.busy&&!s.has_error&&s.state==GSC_SESSION_RUNNING&&
+   s.origin_host_ms>=0&&s.last_host_ms==now&&now-s.origin_host_ms==s.logical_ms&&
+   gsc_session_r237_frame_view(gscTestSession,b->id,&v)&&!v.frame_open&&v.frame_generation&&
+   v.host_now_ms==s.logical_ms;
+}
+int G_Cod1GscPlacedGunEvent(const cod1ActorBankOwner_t*bank,const GscEntityRef*gun,int now,int release){
+ cod1ActorBankOwner_t b;
+ GscEntityRef owner;
+ char error[GSC_SESSION_ERROR_CAP]={0};
+ int ok,awakened=0;
+ if(!bank||!gun||!gun->slot||gun->slot>=ENTITYNUM_WORLD||!gun->generation||
+    (unsigned)release>1||gscTestBusy||gscTestStopRequested)return 0;
+ b=*bank;owner=*gun;
+ if(!GscTestEnter())return 0;
+ ok=GscPlacedGunScope(&b,&owner,now)&&
+   gsc_session_notify_entity(gscTestSession,b.id,&owner,release?"turretownerchange":"turretstatechange",
+                             &awakened,error,sizeof(error))&&awakened>=0&&!error[0]&&
+   GscPlacedGunScope(&b,&owner,now)&&!memcmp(gun,&owner,sizeof(owner))&&!memcmp(&b,bank,sizeof(b));
+ GscTestLeave();
+ return ok;
+}
+
 static int GscTestResumeFrame(int now){
     int vmNext;
     if(level.time!=now || level.restarted || !gscTestSession || gscTestId!=gscFrameCursor.sessionId)return 0;
