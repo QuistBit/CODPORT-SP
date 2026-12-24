@@ -69,13 +69,34 @@ static int C1TT_SentientAim(const c1ttConfig_t*c,int state,const float muzzle[3]
  memcpy(point,buf,sizeof(buf));memcpy(pitchYaw,selected,sizeof(selected));return 1;
 }
 
+/* GAME 0DFB0 and 0EB00 are shared by the use decision and the
+ * gunner. Test memory in the horizontal plane, facing in full 3D. */
+static int C1TT_MemoryNear(const float enemy[3],const float last[2]){
+ float dx,dy;
+ if(!enemy||!last||!C1TT_Finite(enemy[0],1000000)||!C1TT_Finite(enemy[1],1000000)||
+    !C1TT_Finite(last[0],1000000)||!C1TT_Finite(last[1],1000000))return -1;
+ dx=(float)((double)last[0]-enemy[0]);dy=(float)((double)last[1]-enemy[1]);
+ return (double)dy*dy+(double)dx*dx<4096.0;
+}
+static int C1TT_Facing(const float angles[3],const float v[3]){
+ float pitch,yaw,x,y,z,cp;
+ if(!angles||!v||!C1TT_Finite(v[0],2000000)||!C1TT_Finite(v[1],2000000)||
+    !C1TT_Finite(v[2],2000000))return -1;
+ if(!C1TT_Finite(angles[0],3600)||!C1TT_Finite(angles[1],3600))return -1;
+ pitch=angles[0]*0.01745329238474369f;yaw=angles[1]*0.01745329238474369f;
+ cp=(float)cos((double)pitch);
+ x=cp*(float)cos((double)yaw);y=cp*(float)sin((double)yaw);z=-(float)sin((double)pitch);
+ return ((double)z*v[2]+(double)y*v[1])+(double)x*v[0]>=0;
+}
+
 /* 22CD0, 22A60. The manual mode tests the Actor's distance first.
  * The automatic test uses the gun's position and an XY memory radius.
  * A positive decision records a request only. It never grants ownership. */
 enum { C1TT_USE_INVALID=-1,C1TT_USE_ACCEPT=1,C1TT_USE_EYE=2,C1TT_USE_TRACE=3 };
 static int C1TT_UseProbe(unsigned flags,int now,int observed,int visible,float limit,
  const float actor[3],const float gun[3],const float angles[3],const float enemy[3],const float last[2]){
- float a[3],v[3],dx,dy,pitch,yaw,x,y,z,cp;
+ float a[3],v[3];
+ int test;
  unsigned i;
  if(now<0||!actor||!gun||!angles||!enemy||!last||visible<0||visible>1)return C1TT_USE_INVALID;
  for(i=0;i<3;i++){
@@ -90,15 +111,11 @@ static int C1TT_UseProbe(unsigned flags,int now,int observed,int visible,float l
   v[i]=(float)((double)enemy[i]-gun[i]);
  }
  if(((double)v[2]*v[2]+(double)v[1]*v[1])+(double)v[0]*v[0]>=limit)return C1TT_USE_ACCEPT;
- if(!C1TT_Finite(last[0],1000000)||!C1TT_Finite(last[1],1000000))return C1TT_USE_INVALID;
- dx=(float)((double)last[0]-enemy[0]);dy=(float)((double)last[1]-enemy[1]);
- if((double)dy*dy+(double)dx*dx>=4096.0)return C1TT_USE_ACCEPT;
+ test=C1TT_MemoryNear(enemy,last);
+ if(test<=0)return test<0?C1TT_USE_INVALID:C1TT_USE_ACCEPT;
  if(visible)return C1TT_USE_EYE;
- if(!C1TT_Finite(angles[0],3600)||!C1TT_Finite(angles[1],3600))return C1TT_USE_INVALID;
- pitch=angles[0]*0.01745329238474369f;yaw=angles[1]*0.01745329238474369f;
- cp=(float)cos((double)pitch);
- x=cp*(float)cos((double)yaw);y=cp*(float)sin((double)yaw);z=-(float)sin((double)pitch);
- return ((double)z*v[2]+(double)y*v[1])+(double)x*v[0]>=0?C1TT_USE_ACCEPT:C1TT_USE_TRACE;
+ test=C1TT_Facing(angles,v);
+ return test<0?C1TT_USE_INVALID:test?C1TT_USE_ACCEPT:C1TT_USE_TRACE;
 }
 
 /* 22BCE..22C70. Use tag_aim Z even for a vertical rig with no XY delta. */

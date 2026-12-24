@@ -8,19 +8,28 @@
 #include "bg_cod1_turret_constructor14.h"
 #include "../qcommon/cod1_actor_scripted_math14.h"
 typedef struct {float controls[3];int32_t nextThink;uint8_t loopSound,stopEventSound,notifyStateChange,reserved;} C1TU14Projection;
-static double C1TU14_Approach(float current,float desired,float step){float d=C1ASM14_Difference(desired,current);if(d>step)d=step;else if(d< -step)d=-step;return (double)current+d;}
+static double C1TU14_Approach(float current,float desired,float step,int*reached){
+ float d=C1ASM14_Difference(desired,current);
+ if(d>step){d=step;*reached=0;}
+ else if(d< -step){d=-step;*reached=0;}
+ return (double)current+d;
+}
 /* GAME20CA0. Both the unoccupied gun and an unsettled mount lower
  * toward rest with 200-degree rates. Tracking can supply weapon rates. */
-static int C1TU14_Steer(float controls[3],uint32_t*flags,float limit,
+/* 22209 needs the native result of all three approaches, including
+ * correction. Equality at either end of the step is a completed turn.
+ * Return -1 only for invalid inputs. */
+static int C1TU14_Drive(float controls[3],uint32_t*flags,float limit,
                          float pitch,float yaw,float pitchRate,float yawRate){
  unsigned char env[108];uint32_t mx,nearMx=0x1f80,bits;const unsigned short cw=0x027f;
  float original,effective,step,bounded;
  double next;
+ int reached=1;
  uint32_t f;
  if(!controls||!flags||!C1TS14_Finite(pitch)||!C1TS14_Finite(yaw)||
     !(pitchRate>=0&&pitchRate<=360&&yawRate>=0&&yawRate<=360)||
-    !C1TS14_Finite(limit)||C1TS14_Overlap(controls,12,flags,sizeof(*flags)))return 0;
- for(unsigned i=0;i<3;i++){memcpy(&bits,controls+i,4);if((bits&0x7fffffffu)>0x45610000u)return 0;}
+    !C1TS14_Finite(limit)||C1TS14_Overlap(controls,12,flags,sizeof(*flags)))return -1;
+ for(unsigned i=0;i<3;i++){memcpy(&bits,controls+i,4);if((bits&0x7fffffffu)>0x45610000u)return -1;}
  f=*flags;
  __asm fnsave env
  __asm stmxcsr mx
@@ -29,18 +38,22 @@ static int C1TU14_Steer(float controls[3],uint32_t*flags,float limit,
  original=controls[0];effective=(float)((double)original+controls[2]);
  if((f&0x300u)==0x300u&&pitchRate<360)pitchRate=360;
  step=(float)((double)pitchRate*(double).05f);
- effective=(float)C1TU14_Approach(effective,pitch,step);
- controls[1]=(float)C1TU14_Approach(controls[1],yaw,(float)((double)yawRate*(double).05f));
+ effective=(float)C1TU14_Approach(effective,pitch,step,&reached);
+ controls[1]=(float)C1TU14_Approach(controls[1],yaw,(float)((double)yawRate*(double).05f),&reached);
  bounded=effective;
  if(f&0x200u){
   if(f&0x400u){if(effective<limit)bounded=limit;else f&=~0x100u;}
   else{if(effective>limit)bounded=limit;else f&=~0x100u;}
  }
- next=C1TU14_Approach(original,bounded,step);
+ next=C1TU14_Approach(original,bounded,step,&reached);
  controls[0]=(float)next;controls[2]=(float)((double)effective-next);
  __asm ldmxcsr mx
  __asm frstor env
- *flags=f;return 1;
+ *flags=f;return reached;
+}
+static int C1TU14_Steer(float controls[3],uint32_t*flags,float limit,
+                         float pitch,float yaw,float pitchRate,float yawRate){
+ return C1TU14_Drive(controls,flags,limit,pitch,yaw,pitchRate,yawRate)>=0;
 }
 static int C1TU14_Update(const C1TS14Record*input,const float controls[3],int now,C1TS14Record*out,C1TU14Projection*projection){
  C1TS14Record r;C1TU14Projection p;unsigned i;

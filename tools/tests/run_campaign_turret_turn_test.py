@@ -422,6 +422,31 @@ static void automaticTests(void){
  memset(cod1SentientByEntity,0,sizeof(cod1SentientByEntity));
  puts("PASS 50 team choices, 4000 ms hold, one-member scans, seats, sight, fallback and 14 stale inputs");
 }
+static void driveTests(void){
+ unsigned count=0;
+ uint32_t flags=0;
+ float p[3],delta[3]={0,100,0},a[3]={0},last[2]={0,36};
+ for(int x=-8;x<=8;++x)for(int y=-8;y<=8;++y)for(int z=-8;z<=8;++z){
+  p[0]=(float)x;p[1]=(float)y;p[2]=(float)(z-x);
+  int arrived=abs(x)<=6&&abs(y)<=6&&abs(z)<=6;
+  assert(C1TU14_Drive(p,&flags,0,0,0,120,120)==arrived);
+  if(arrived)assert(!p[0]&&!p[1]&&!p[2]);
+  ++count;
+ }
+ flags=0x200;memset(p,0,sizeof(p));
+ assert(!C1TU14_Drive(p,&flags,-7,0,0,120,120)&&p[0]==-6&&p[2]==6);
+ assert(C1TU14_Drive(p,&flags,-7,0,0,120,120)==1&&p[0]==-7&&p[2]==7);
+ flags=0x300;p[0]=18;p[2]=0;
+ assert(C1TU14_Drive(p,&flags,0,0,0,120,120)==1&&!p[0]&&flags==0x200);
+ p[1]=354;
+ assert(C1TU14_Drive(p,&flags,0,0,0,120,120)==1&&p[1]==360);
+ assert(C1TU14_Drive(p,&flags,0,0,0,-1,120)==-1&&p[1]==360);
+ assert(!C1TT_MemoryNear(delta,last)&&C1TT_Facing(a,delta)==1);
+ last[1]+=1;delta[2]=100000;assert(C1TT_MemoryNear(delta,last)==1);
+ a[0]=30;assert(!C1TT_Facing(a,delta));a[0]=-30;assert(C1TT_Facing(a,delta)==1);
+ delta[0]=FLT_MAX;assert(C1TT_Facing(a,delta)==-1&&C1TT_MemoryNear(delta,last)==-1);
+ printf("PASS %u gunner turn completions, correction-only step, signed boundary, wrapped yaw and memory\n",count);
+}
 int main(void){
  unsigned char model[4096],parts[8192];
  uint32_t lengths[2];
@@ -430,7 +455,7 @@ int main(void){
  assert(fread(model,1,lengths[0],stdin)==lengths[0]&&fread(parts,1,lengths[1],stdin)==lengths[1]);
  assert(C1MR_DecodeResource("mg42_bipod",model,lengths[0],"MG42_bipod1",parts,lengths[1],&loaded));
  int count=0;
- pointTests();sentientTests();automaticTests();
+ pointTests();sentientTests();automaticTests();driveTests();
  for(int k=-1;k<=30;k++)for(int t=0;t<3;t++)for(int late=0;late<=1;late++){
   init(k,0,t*12.f-20.f,t*123.f);
   ent.classname=t?"misc_mg42":"misc_turret";
