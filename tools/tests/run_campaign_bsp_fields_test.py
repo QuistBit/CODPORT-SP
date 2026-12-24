@@ -7,6 +7,7 @@ import subprocess
 import tempfile
 import zipfile
 
+from campaign_bsp_census import campaign_index, entity_rows
 from run_campaign_vehicle_event_test import CAMPAIGN, ROOT, stage
 
 CHECK = r"""
@@ -167,15 +168,7 @@ int main(void){
 def corpus(paths):
     if not paths:
         return bytes(8)
-    features = (CAMPAIGN / "src/game/gsc_host/g_cod1_campaign_features47.h").read_text(encoding="utf-8")
-    maps = re.findall(r"X\([A-Z0-9_]+,([a-z0-9_]+),(?:WORLD|BRIEFING|COURSE)\)", features)
-    lookup = {}
-    for path in paths:
-        with zipfile.ZipFile(path) as pack:
-            for info in pack.infolist():
-                key = info.filename.lower().replace("\\", "/")
-                if key == "radiant/keys.txt" or key.endswith(".bsp"):
-                    lookup[key] = path, info
+    maps, lookup = campaign_index(paths)
 
     def uint(n):
         return struct.pack("<I", n)
@@ -190,20 +183,8 @@ def corpus(paths):
     values = [word(name.lower()) + uint(tags[kind.lower()]) for kind, name in declarations]
     rows = []
     for name in maps:
-        path, entry = lookup["maps/" + name + ".bsp"]
-        with zipfile.ZipFile(path) as pack, pack.open(entry) as stream:
-            header = stream.read(272)
-            assert header[:8] == b"IBSP" + uint(59)
-            size, start = struct.unpack_from("<II", header, 8 + 29 * 8)
-            assert 0 < size <= 1048576 and 272 <= start <= entry.file_size - size
-            stream.seek(start)
-            entities = stream.read(size)
         fresh = 1
-        for row in re.findall(rb"\{([^{}]*)\}", entities):
-            pairs = re.findall(rb'"([^"]+)"\s*"([^"]*)"', row)
-            fields = {}
-            for key, value in pairs:
-                fields.setdefault(key.lower(), value)
+        for pairs, fields in entity_rows(lookup, name):
             if fields.get(b"classname", b"").lower().startswith(b"actor_") and not int(fields.get(b"spawnflags", b"0")) & 1:
                 rows.append(uint(fresh) + uint(len(pairs)) + b"".join(word(k) + word(v) for k, v in pairs))
                 fresh = 0

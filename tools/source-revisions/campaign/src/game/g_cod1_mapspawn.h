@@ -256,7 +256,7 @@ static void SP_cod1_script_model( gentity_t *ent ) {
     trap_LinkEntity( ent );
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
     if(!G_Cod1EntitySameAllocation(&ref))return;
-    if(parsed==3)Cod1PathEntityModelBorn(ent,&ref);
+    if(parsed==3&&!memcmp(scale,ent->s.angles2,sizeof(scale)))Cod1PathEntityModelBorn(ent,&ref);
 #endif
     ++g_cod1ScriptModelCount;
     if ( !ent->s.modelindex ) {

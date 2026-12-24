@@ -265,7 +265,8 @@ int G_Cod1PathSpawnPointBorn(gentity_t*e,const GscEntityRef*ref){
 }
 /* Actual original397F0 ->448F0/39640: native C4=2080 and flags|28000.
  * This owner proves the native filter input, not XModel collision geometry.
- * Only unchanged unit-scale BSP births enter; runtime edits retire eligibility. */
+ * 44DFF0 tests C4 before geometry. The authored scale belongs in the
+ * exact state snapshot and cannot turn an excluded mask into a hull. */
 static void Cod1PathEntityModelBorn(gentity_t*e,const GscEntityRef*ref){
  C1PathEntityRecord*r=Cod1PathEntityPending(e,ref,7);int i;
  /* Thread lifetime is fixed at completed typed BSP construction. It does
@@ -279,8 +280,8 @@ static void Cod1PathEntityModelBorn(gentity_t*e,const GscEntityRef*ref){
     e->r.bmodel||e->r.contents||e->r.svFlags!=SVF_USE_CURRENT_ORIGIN||e->spawnflags||
     e->flags||e->takedamage||e->touch||e->use||e->think||e->tagParent)return;
  for(i=0;i<3;i++)if(!isfinite(e->r.currentOrigin[i])||!isfinite(e->r.currentAngles[i])||
-    e->s.angles2[i]!=1)return;
- r->nativeContents=0x2080u;r->flags=0;r->model=e->s.modelindex;r->shape=e->r;r->modelState=e->s;
+    !isfinite(e->s.angles2[i])||e->s.angles2[i]<=0)return;
+ r->nativeContents=C1SM_MODEL_CONTENTS;r->flags=0;r->model=e->s.modelindex;r->shape=e->r;r->modelState=e->s;
  r->modelEpoch=g_cod1ScriptModelCacheEpoch;r->modelPortFlags=e->flags;
  strcpy(r->modelName,e->model);r->present=1;r->birth=3;
 }
@@ -309,7 +310,7 @@ static int Cod1PathEntityModelCurrent(const GscEntityRef*ref){
     !e->classname||strcmp(e->classname,"script_model")||e->client||e->tagParent||
     e->flags!=r->modelPortFlags||e->spawnflags||e->takedamage||e->touch||e->use||e->think||
     memcmp(&e->s,&r->modelState,sizeof(e->s))||memcmp(&e->r,&r->shape,sizeof(e->r)))return 0;
- return r->nativeContents==0x2080u;
+ return r->nativeContents==C1SM_MODEL_CONTENTS;
 }
 #include "g_cod1_health_mask.inc"
 static int Cod1PathEntityOverlap(const void*p,size_t n){
@@ -588,6 +589,9 @@ int G_Cod1PathDoorTouchCurrent(gentity_t*e){
 #endif
 
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+static int Cod1ModelExcluded(const C1PathEntityRecord*r,const gentity_t*e,uint32_t mask){
+ return r->kind==7&&r->nativeContents==C1SM_MODEL_CONTENTS&&!(r->nativeContents&mask)&&!e->r.contents;
+}
 /* Conservative normal-world gate, not the path bracket: do not silently
  * use accepted gameplay trigger masks where original native masks differ.
  * The missing full cohort remains an explicit refusal, including during a
@@ -623,7 +627,7 @@ static int Cod1PathQueryWorldReady(uint32_t mask,int noDynamic){
    /* Original global capsule callback44DFF0 tests C4&mask BEFORE geometry.
     * Native2080 and the accepted rendering-only physical0 both miss this
     * EXACT mask. Never use this as a general collision-body certificate. */
-   if((r->nativeContents&mask)||e->r.contents)goto refused;continue;
+   if(!Cod1ModelExcluded(r,e,mask))goto refused;continue;
   }
   if(r->projected){
    if(!Cod1PathProjectionRecord(&ref))goto refused;
