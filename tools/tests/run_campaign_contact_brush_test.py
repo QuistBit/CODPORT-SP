@@ -235,6 +235,7 @@ static void teams(void){
 }
 /* The UPDATE call owns exactly one matching touch in each direction per
  * brush. Exercise the real VM entry with a synchronous guarded delivery. */
+enum { GSC_MAP_ENTITY_SLOTS=1024 };
 typedef struct { @CONTACT@ } R243MainCapture;
 typedef struct {
  int events_enabled,event_payloads_enabled,entities_enabled;

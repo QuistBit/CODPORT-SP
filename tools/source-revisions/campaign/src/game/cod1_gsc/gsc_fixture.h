@@ -160,6 +160,10 @@ typedef struct {
                      const float origin[3], char *error, size_t size);
 } GscEntityControlHost;
 
+/* The number of entities in a single map query is independent of the
+ * number of simultaneous array objects. GAME checks this against its
+ * 10-bit entity pool at the lookup boundary. */
+enum { GSC_MAP_ENTITY_SLOTS=1024 };
 /* R93 collection capability is separate from every earlier host ABI. Copies
  * all complete identities atomically; overflow fails, never truncates. Empty
  * success is a defined empty array. Callback retains no input/output pointers. */
@@ -1746,7 +1750,7 @@ typedef struct {void *user;int (*resolve)(void *,const GscEntityRef *,GscEntityE
 /* Independent of simultaneous Actor leases. One spawner root per
  * physical port slot and one shared root per selected resource at most.
  * The GAME adapter checks its slot and catalog bounds at compile time. */
-#define GSC_ENTITY_HOOK_BOOTSTRAP_MAX (1024 + GSC_RESOURCE_BOOTSTRAP_MAX)
+#define GSC_ENTITY_HOOK_BOOTSTRAP_MAX (GSC_MAP_ENTITY_SLOTS + GSC_RESOURCE_BOOTSTRAP_MAX)
 enum { GSC_HOOK_ROOT_GLOBAL=1,GSC_HOOK_ROOT_ENTITY=2 };
 typedef struct {
     uint32_t kind;char module[128],function[64];

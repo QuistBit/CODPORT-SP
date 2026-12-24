@@ -1506,6 +1506,7 @@ static int EntityCollectionMode( uint64_t epoch, int entityCount, int *capturedM
     return 1;
 }
 
+typedef char Cod1CollectionSlotCount[(MAX_GENTITIES==GSC_MAP_ENTITY_SLOTS)?1:-1];
 static int EntityLookupArray( void *user, const char *name, const char *field,
                               GscEntityRef *out, size_t capacity, size_t *count,
                               char *error, size_t size ) {

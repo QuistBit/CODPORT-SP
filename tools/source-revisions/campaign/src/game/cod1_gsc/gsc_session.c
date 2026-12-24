@@ -480,10 +480,10 @@ static int session_control_setorigin(void *user,const GscEntityRef *entity,
 }
 static int session_collection_lookup(void *user,const char *name,const char *field,
     GscEntityRef *out,size_t capacity,size_t *count,char *error,size_t size) {
-    GscSession *s=user;GscEntityRef copy[GSC_ARRAY_CONTAINER_CAPACITY];size_t got=(size_t)-1;int ok;
+    GscSession *s=user;GscEntityRef copy[GSC_MAP_ENTITY_SLOTS];size_t got=(size_t)-1;int ok;
     if(!s||!s->busy||s->abort_requested||!s->arrays_enabled||!s->collections.lookup_array||
        s->view.state!=GSC_SESSION_RUNNING||!name||!field||!out||!count||!capacity||
-       capacity>GSC_ARRAY_CONTAINER_CAPACITY)
+       capacity>GSC_MAP_ENTITY_SLOTS)
         return session_reject(error,size,"collection read outside running array session");
     memset(copy,0,sizeof(copy));
     ok=s->collections.lookup_array(s->collections.user,name,field,copy,capacity,&got,error,size);

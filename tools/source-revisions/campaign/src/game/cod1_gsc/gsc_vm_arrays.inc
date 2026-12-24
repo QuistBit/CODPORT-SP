@@ -473,18 +473,23 @@ static int array_assign(GscRuntime *r,Task *task,Frame *f,int lhs,int rhs,int op
     return array_lvalue_commit(r,task,f,&path,&result,clear,line);
 }
 static int array_getentarray(GscRuntime *r,const Value *args,int argc,int line,Value *out) {
-    GscEntityRef refs[GSC_ARRAY_CONTAINER_CAPACITY];size_t count=(size_t)-1,n;
+    GscEntityRef refs[GSC_MAP_ENTITY_SLOTS];size_t count=(size_t)-1,n;
+    /* The source profile and the two node profiles already accept every
+     * key in the entity slot range. Older readers must be able to index
+     * every member too, so retain their numeric-key bound. */
+    const size_t capacity=array_source_active(r)||r->node_queries_enabled||r->vehicle_nodes_enabled?
+        GSC_MAP_ENTITY_SLOTS:GSC_ARRAY_NUMERIC_KEY_MAX+1;
     char error[256];Value result;int ok,old_arrays=r->array_count,old_entries=r->array_entry_count;
     if(argc!=2||args[0].kind!=V_STRING||args[1].kind!=V_STRING||!r->collections.lookup_array)
         return rfail(r,line,"getentarray requires two strings and collection capability");
-    memset(refs,0,sizeof(refs));error[0]=0;
+    memset(refs,0,capacity*sizeof(refs[0]));error[0]=0;
     ok=r->collections.lookup_array(r->collections.user,args[0].str,args[1].str,
-        refs,GSC_ARRAY_CONTAINER_CAPACITY,&count,error,sizeof(error));
+        refs,capacity,&count,error,sizeof(error));
     error[sizeof(error)-1]=0;
     if(!entity_task_current(r))return 0;
     if(!ok)return rfail(r,line,"getentarray collection host: %s",error);
     if(r->error[0])return 0;
-    if(count>GSC_ARRAY_CONTAINER_CAPACITY)return rfail(r,line,"getentarray host overflow");
+    if(count>capacity)return rfail(r,line,"getentarray host overflow");
     if(r->executing_task&&!refresh_state_context(r,r->executing_task))return 0;
     if(r->executing_task&&r->executing_task->status==TASK_DEAD)return 0;
     for(n=0;n<count;n++) {

@@ -60,7 +60,7 @@ typedef struct {
  int contact;
  /* GAME exposes 10-bit entity slots. A controller UPDATE may touch
   * several different brushes but can consume each allocation only once. */
- uint32_t contactSlots[1024/32];
+ uint32_t contactSlots[GSC_MAP_ENTITY_SLOTS/32];
 } R243MainCapture;
 
 /* First member is the capture identity. Protect the complete enclosing call
