@@ -53,6 +53,17 @@ static void TurretShotDrop(const GscEntityRef*ref){if(ref->epoch&&G_Cod1EntitySa
 static void TurretShotPacket(gentity_t*event,const C1TSRecord*s,int now,unsigned kind,const float point[3],const float forward[3],const float up[3]){
  event->s.eType=ET_EVENTS+EV_COD1_TURRET_SHOT;event->s.otherEntityNum=s->owner.slot;event->s.cod1TurretEpochLo=(int)(uint32_t)s->owner.epoch;event->s.cod1TurretEpochHi=(int)(uint32_t)(s->owner.epoch>>32);event->s.cod1TurretGeneration=s->owner.generation;event->s.effect1Time=s->serial;event->s.time=now;event->s.time2=(int)(C1TS_WIRE_MAGIC|kind);VectorCopy(point,event->s.origin);VectorCopy(forward,event->s.origin2);VectorCopy(up,event->s.angles2);event->r.svFlags&=~SVF_NOCLIENT;
 }
+static int TurretShotMapRay(C1TSTicket*,const c1tsPlan_t*,C1TSRecord*,trace_t*,int*);
+static void TurretShotAdvance(C1TSTicket*t,const c1tsPlan_t*plan,C1TSRecord*next){
+ C1TRecord*r=TurretFind(&t->request.entity);
+ *next=t->state;
+ next->serial++;next->loopRemaining=3*t->gun.placed.weapon.fireMs;
+ next->lastFrame=t->request.now_ms;
+ cod1TurretShots[r-cod1Turrets]=*next;
+ cod1TurretShotRandom=plan->random;r->tracking.flags=plan->nativeFlags;
+ g_entities[t->request.entity.slot].s.loopSound=1;
+ memset(t->out,0,sizeof(*t->out));t->out->kind=GSC_TURRET_RESULT_VOID;
+}
 static int TurretShotInvoke(const GscTurretRequest*input,GscTurretReply*out,char*error,size_t size,int(*current)(void*),void*context){
  C1TSTicket t;C1TRecord*r;C1TSRecord next;GscEntityRef actor,events[2]={{0}};gentity_t*shotEvent=NULL,*impactEvent=NULL;trace_t trace;cod1SpatialTraceQuery_t query;c1tsPlan_t plan;float fx[3][3],bullet[3][3],angles[3],axis[3][3],zero[3]={0,0,0},halfWidth=15;unsigned i,k;int status=-1,damage=0,committed=0,index,refusalLine=0,nativeHit=0;
  memset(&trace,0,sizeof(trace));
@@ -66,6 +77,12 @@ static int TurretShotInvoke(const GscTurretRequest*input,GscTurretReply*out,char
  if(!C1TS_Plan(bullet,t.gun.flash.position,t.gun.tracking.trackedPoint,t.state.accuracy,halfWidth,t.gun.tracking.flags,&t.random,&plan)){refusalLine=__LINE__;goto done;}
  shotEvent=TurretShotAllocate(t.gun.flash.position,&events[0]);if(!shotEvent||!TurretShotTicketCurrent(&t,1)){refusalLine=__LINE__;goto done;}impactEvent=TurretShotAllocate(plan.end,&events[1]);if(!impactEvent||!TurretShotTicketCurrent(&t,1)){refusalLine=__LINE__;goto done;}
  if(level.num_entities<0||level.num_entities>MAX_GENTITIES){refusalLine=__LINE__;goto done;}t.sceneCount=level.num_entities;for(i=0;i<(unsigned)t.sceneCount;i++)TurretShotSceneRow(i,&t.scene[i]);t.sceneReady=1;
+ /* Ordinary map guns and handheld weapons share 48BD0. Training keeps
+  * its own raw world trace and single G_Damage ticket. */
+ if(TurretMapGunSelected()){
+  if(!TurretShotMapRay(&t,&plan,&next,&trace,&status)){refusalLine=__LINE__;goto done;}
+  committed=1;goto publish;
+ }
  memset(&query,0,sizeof(query));query.version=COD1_SPATIAL_VERSION;query.bytes=sizeof(query);query.contentsMask=C1TS_TRACE_MASK;query.passEntity[0]=t.request.entity.slot;query.passEntity[1]=t.lease.entity.slot;VectorCopy(t.gun.flash.position,query.start);VectorCopy(plan.end,query.end);memset(&trace,0,sizeof(trace));for(;;){GscEntityRef victim;cod1ActorLease_t victimLease;int victimTeam=0;
  status=trap_Cod1SpatialPointTrace(&query,&trace);
  if(status!=COD1_SPATIAL_OK||!isfinite(trace.fraction)||trace.fraction<0||trace.fraction>1||trace.startsolid||trace.allsolid){refusalLine=__LINE__;goto done;}for(i=0;i<3;i++)if(!C1TS_Finite(trace.endpos[i])||!isfinite(trace.plane.normal[i])){refusalLine=__LINE__;goto done;}
@@ -86,11 +103,12 @@ static int TurretShotInvoke(const GscTurretRequest*input,GscTurretReply*out,char
  if(!TurretShotTicketCurrent(&t,1)){refusalLine=__LINE__;goto done;}
  if(t.hasVictim){nativeHit=G_Cod1NativeTurretHitBegin(&t.victim,&t.lease.entity);
   if(nativeHit<0||(nativeHit==1&&(!TurretShotTicketCurrent(&t,1)||!G_Cod1NativeTurretHitArm()))){refusalLine=__LINE__;goto done;}}
- next=t.state;next.serial++;next.loopRemaining=3*t.gun.placed.weapon.fireMs;next.lastFrame=t.request.now_ms;cod1TurretShots[index]=next;cod1TurretShotRandom=plan.random;r=TurretFind(&t.request.entity);r->tracking.flags=plan.nativeFlags;g_entities[t.request.entity.slot].s.loopSound=1;memset(out,0,sizeof(*out));out->kind=GSC_TURRET_RESULT_VOID;committed=1;
+ TurretShotAdvance(&t,&plan,&next);committed=1;
  /* Native bullet damage precedes eventA8. No callback is inserted between
   * final preflight/Arm and the irreversible G_Damage call. */
  if(t.hasVictim){vec3_t direction;VectorCopy(plan.forward,direction);G_Damage(&g_entities[t.victim.slot],&g_entities[t.request.entity.slot],&g_entities[t.lease.entity.slot],direction,trace.endpos,damage,DAMAGE_NO_ARMOR,MOD_MACHINEGUN);}
  if(nativeHit==1){(void)G_Cod1NativeTurretHitEnd();nativeHit=0;}
+ publish:
  if(t.epoch==cod1EntityEpoch&&G_Cod1EntitySameAllocation(&events[0])&&G_Cod1EntitySameAllocation(&t.request.entity)){shotEvent=&g_entities[events[0].slot];TurretShotPacket(shotEvent,&next,t.request.now_ms,C1TS_EVENT_SHOT,t.gun.flash.position,fx[0],fx[2]);shotEvent->s.otherEntityNum2=t.lease.entity.slot;trap_LinkEntity(shotEvent);}
  if(t.epoch==cod1EntityEpoch&&G_Cod1EntitySameAllocation(&events[1])){if(trace.fraction<1&&!t.hasVictim&&G_Cod1EntitySameAllocation(&t.request.entity)){impactEvent=&g_entities[events[1].slot];impactEvent->s.eType=ET_EVENTS+EV_COD1_TURRET_IMPACT;G_SetOrigin(impactEvent,trace.endpos);CI_WriteEvent(&impactEvent->s,&trace,trace.endpos,t.gun.flash.position,plan.end,C1TS_WEAPON_CLASS,t.state.rifle);impactEvent->s.otherEntityNum=t.request.entity.slot;impactEvent->r.svFlags&=~SVF_NOCLIENT;trap_LinkEntity(impactEvent);}else TurretShotDrop(&events[1]);}
 

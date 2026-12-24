@@ -224,15 +224,9 @@ static int ActorBulletAlly(const cod1ActorLease_t*l,const cod1LocationPart_t*hit
   hit->bone<a->dobj.summary.boneCount;
 }
 
-static int ActorBulletContactCurrent(const C1ActorBulletContact*v){
+static int ActorBulletPlayerCurrent(const C1ActorBulletContact*v){
  const gentity_t*t;
  cod1ActorLease_t l;int team;
- if((unsigned)v->allies>13u||v->strikes>13u||v->strikes+v->allies>13u||
-    (v->hull.serial&&!G_Cod1VehicleBulletCurrent(&v->hull)))return 0;
- for(unsigned i=0;i<v->strikes;++i)
-  if(!ActorBulletStrikeCurrent(v->struck+i))return 0;
- for(int i=0;i<v->allies;++i)
-  if(!ActorBulletAlly(v->ally+i,v->part+i,v->attackerTeam))return 0;
  if(!v->player.serial)return 1;
  t=g_entities+v->player.entity.slot;
  return TurretShotSentient(&v->player.entity,&l,&team)&&team==v->team&&
@@ -240,6 +234,16 @@ static int ActorBulletContactCurrent(const C1ActorBulletContact*v){
    t->health==v->health&&t->flags==v->flags&&t->client->damage_blood==v->blood&&
    !t->client->noclip&&g_knockback.value==v->knockback&&
    !memcmp(&t->client->ps,&v->before,sizeof(v->before));
+}
+
+static int ActorBulletContactCurrent(const C1ActorBulletContact*v){
+ if((unsigned)v->allies>13u||v->strikes>13u||v->strikes+v->allies>13u||
+    (v->hull.serial&&!G_Cod1VehicleBulletCurrent(&v->hull)))return 0;
+ for(unsigned i=0;i<v->strikes;++i)
+  if(!ActorBulletStrikeCurrent(v->struck+i))return 0;
+ for(int i=0;i<v->allies;++i)
+  if(!ActorBulletAlly(v->ally+i,v->part+i,v->attackerTeam))return 0;
+ return ActorBulletPlayerCurrent(v);
 }
 
 /* Client contact and GAME 18800 are shared by bullets and melee.
