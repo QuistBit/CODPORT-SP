@@ -3,12 +3,16 @@
 Run the production VM and Actor method dispatcher, sparse clock and journal.
 A test host supplies a private frame, DObj, marker clip and clear capsule
 traces. The actual solver computes the displacement and loss of ground.
-The independent controller/session test covers admission.
+The independent controller/session test covers admission. Pass --archive
+with the local PK3 containing animscripts/predict.gsc to exercise the full
+installed module, including its actual computed playback handlers.
 """
 import argparse
+from hashlib import sha256
 from pathlib import Path
 import subprocess
 import tempfile
+import zipfile
 
 from run_campaign_prediction_reserve_test import actor, source as fixture
 from run_campaign_script_chain_test import CAMPAIGN, HOST, CHECK, stage
@@ -103,7 +107,7 @@ int G_Cod1GamePredictionCurrent(const GscActorMethodRequest*q,uint64_t fr,void*c
 int G_Cod1GamePredictionNote(const GscActorMethodRequest*q,uint64_t fr,void*context,
  unsigned count,const char*event,const char*payload){
  assert(active==q&&fr==frame&&context==token&&checks==1&&count==1);
- assert(!strcmp(event,"saved")&&!strcmp(payload,"test_marker"));
+ assert(notes<2&&!strcmp(event,"saved")&&!strcmp(payload,notes?"end":"test_marker"));
  ++notes;
  return gsc_runtime_actor_method_note(machine,q,witness,token,count,event,payload);
 }
@@ -114,12 +118,23 @@ int G_Cod1ActorPathRead(const GscEntityRef*e,cod1ActorPathView_t*out){
 int G_Cod1ContactFlags(const GscEntityRef*e,uint32_t*flags){abort();return 0;}
 """
 GAME = r"""
-int prediction_move;
+static int moves,played,silent,modes;
+int after_preload;
+static float xyz[4][3],angles[4][3];
+int animation_invoke(void*u,const GscActorAnimationRequest*q,char*why,size_t n,int(*current)(void*),void*ctx){
+ assert(ActorRefEqual(&q->entity,&r->lease.entity)&&q->runtime_identity==r->runtime&&q->catalog_identity);
+ assert(q->method==GSC_ACTOR_ANIMATION_ANIM_MODE&&modes<2&&G_Cod1ActorReserveSettled());
+ int mode=ActorModeNumber(q->notify);
+ assert(mode==(modes?0:8)&&current(ctx)==1&&moves==3);
+ ++modes;
+ return ActorModeStore(cod1Actors,mode);
+}
+int prediction_move,installed;
 void prediction_start(GscRuntime*vm){
  static c1ar14Root_t root;
  static c1ab14Clip_t body;
  cod1ActorRecord_t*a=cod1Actors;
- machine=vm;notes=0;traces=groundWake=live=0;
+ machine=vm;notes=0;traces=groundWake=live=modes=moves=played=silent=0;
  memset(r,0,sizeof(*r));memset(nodes,0,sizeof(nodes));memset(&notify,0,sizeof(notify));
  memset(names,0,sizeof(names));memset(a,0,sizeof(*a));memset(&supplied,0,sizeof(supplied));
  supplied.epoch=77;supplied.generation=frame;supplied.session=9;
@@ -154,33 +169,82 @@ int prediction_call(void*u,const GscActorMethodRequest*q,GscActorMethodReply*rep
  assert(ActorRefEqual(&q->entity,&r->lease.entity));
  active=q;token=ctx;witness=current;checks=0;
  level.time=q->now_ms;
- if(q->method==GSC_ACTOR_PREDICT_ANIM&&!q->operand.notify){
-  assert(G_Cod1ActorReserveSettled()&&nodes[1].phase==.125f&&notify.flags[1].cursor==0);
-  assert(q->now_ms>=50&&notes==1&&traces==2*prediction_move&&groundWake==prediction_move);
-  assert(g_entities[46].r.currentOrigin[2]==7&&cod1Actors->defaults.lifeWords[6]==2046);
-  assert(g_entities[46].s.groundEntityNum==(prediction_move?ENTITYNUM_NONE:ENTITYNUM_WORLD));
+ if(q->method==GSC_ACTOR_PREDICT_ANIM&&!q->operand.notify&&G_Cod1ActorReserveSettled()){
+  if(installed){
+   assert(modes==1&&notes==(installed==1?2:0)&&silent==played&&played<3);
+   /* Direct startup drains time zero. Composed startup leaves the note
+      relay ready for the first bucket at host time 50. Both paths serve
+      the subsequent 50 and 100 deadlines at host times 100 and 150. */
+   assert(q->now_ms==(played?50*(1+played):50*(installed==1&&after_preload)));
+   if(!silent){
+    assert(nodes[1].phase==.125f&&notify.flags[1].cursor==0);
+    assert(g_entities[46].r.currentOrigin[2]==7&&cod1Actors->defaults.lifeWords[6]==2046);
+   }
+   ++silent;
+  }else{
+   assert(nodes[1].phase==.125f&&notify.flags[1].cursor==0);
+   assert(q->now_ms>=50&&notes==1&&traces==2*prediction_move&&groundWake==prediction_move);
+   assert(g_entities[46].r.currentOrigin[2]==7&&cod1Actors->defaults.lifeWords[6]==2046);
+   assert(g_entities[46].s.groundEntityNum==(prediction_move?ENTITYNUM_NONE:ENTITYNUM_WORLD));
+  }
+ }else if(q->method==GSC_ACTOR_PREDICT_ANIM&&!q->operand.notify){
+  assert(installed==2&&moves<3&&!modes);
  }
  reply->kind=q->method==GSC_ACTOR_PREDICT_ANIM?GSC_ACTOR_METHOD_RESULT_INTEGER:GSC_ACTOR_METHOD_RESULT_VOID;
  const char*why=G_Cod1ActorPredictionInvoke(q,frame,ctx,reply);
  active=NULL;witness=NULL;token=NULL;
  if(why){snprintf(error,n,"%s",why);return 0;}
+ if(q->method==GSC_ACTOR_LERP_POSITION){
+  assert(installed&&played<3&&silent==played+1);
+  assert(q->now_ms==(played?50*(1+played):50*(installed==1&&after_preload)));
+  assert(!memcmp(xyz[played],g_entities[46].r.currentOrigin,12));
+  assert(!memcmp(angles[played],g_entities[46].r.currentAngles,12));
+  ++played;
+ }
  if(q->method==GSC_ACTOR_PREDICT_ORIGIN_ANGLES){
-  assert(!live&&traces==2*prediction_move&&groundWake==prediction_move);
-  assert(g_entities[46].r.currentOrigin[2]==7-prediction_move);
+  assert(moves<(installed?3:1));
+  memcpy(xyz[moves],g_entities[46].r.currentOrigin,12);
+  memcpy(angles[moves],g_entities[46].r.currentAngles,12);
+  ++moves;
+  assert(!live&&traces==2*moves*prediction_move&&groundWake==prediction_move);
+  assert(g_entities[46].r.currentOrigin[2]==7-moves*moves*prediction_move);
   assert(cod1Actors->defaults.lifeWords[6]==2046+prediction_move);
   assert(!cod1Actors->alive&&cod1Actors->defaults.allocation.cell025c==4);
   assert(nodes[1].oldPhase==nodes[1].phase);
  }
  assert(checks==1);return 1;
 }
+void prepare_tick(int now){
+ if(now==50&&after_preload&&installed==1){assert(!G_Cod1ActorReserveSettled()&&notes==1&&!modes);return;}
+ c1XAnimTxn_t tx;
+ assert(G_Cod1ActorReserveSettled()&&cod1Actors->nativeMode264==8);
+ assert(C1XAnimStart(&tx,&o->tree)&&C1XAnimBegin(&tx,.05f)&&C1XAnimApply(&tx));
+ ActorXAnimFrameMirror(r,&tx,0);
+ ActorPredictionAdvance(r,o);
+ C1XAnimDiscard(&tx);
+ assert(nodes[1].oldPhase==nodes[1].phase);
+ verify_owner(1);
+}
+int predicted_origin(void*u,const GscEntityRef*e,float*out,char*why,size_t n){
+ assert(ActorRefEqual(e,&r->lease.entity));
+ memcpy(out,g_entities[46].r.currentOrigin,12);return 1;
+}
+int predicted_angles(void*u,const GscEntityRef*e,float*out,char*why,size_t n){
+ assert(ActorRefEqual(e,&r->lease.entity));
+ memcpy(out,g_entities[46].r.currentAngles,12);return 1;
+}
 void prediction_finish(void){
- assert(notes==1&&!active&&G_Cod1ActorReserveSettled()&&nodes[1].phase==.375f);
+ assert(!active&&G_Cod1ActorReserveSettled());
+ if(installed){
+  assert(notes==(installed==1?2:0)&&nodes[1].phase==.875f);
+  assert(played==3&&silent==3&&modes==2&&moves==3&&cod1Actors->nativeMode264==0);
+ }else assert(moves==1&&notes==1&&nodes[1].phase==.375f);
  verify_owner(1);
  ActorXAnimRetire(0);ActorReserveClear();machine=NULL;
 }
 """
 
-def driver():
+def driver(installed=False):
     text = CHECK[:CHECK.index("static void lifecycle(")]
     text = text.replace("{44, 541, 7}", "{77, 46, 3}").replace("{44,", "{77,")
     text = text.replace("void __cdecl G_Printf(const char *fmt,...) { (void)fmt; }", """
@@ -197,6 +261,11 @@ int prediction_call(void*,const GscActorMethodRequest*,GscActorMethodReply*,char
     check(t,gsc_runtime_select_actor_method(r,&host),"actor method host");
     prediction_start(r);
     if(composed){""")
+    if installed:
+        shared = text[:text.index("static int command(void*,")]
+        shared += text[text.index("static void expect("):]
+        relay = Path(__file__).with_name("campaign_prediction_relay.inc")
+        return shared + relay.read_text(encoding="utf-8")
     return text + DRIVER
 
 
@@ -230,11 +299,23 @@ static uint64_t bridge_runtime;
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--asan", action="store_true")
-    flags = ["/Od", "/Zi", "/fsanitize=address"] if parser.parse_args().asan else ["/O2"]
+    parser.add_argument("--archive", type=Path, help="Local game PK3 containing animscripts/predict.gsc")
+    args = parser.parse_args()
+    module = None
+    if args.archive:
+        with zipfile.ZipFile(args.archive) as z:
+            info = z.getinfo("animscripts/predict.gsc")
+            if not 0 < info.file_size < 32768:
+                raise ValueError("unexpected module size")
+            module = z.read(info)
+        if b"\0" in module:
+            raise ValueError("unexpected embedded NUL")
+        print("predict.gsc sha256", sha256(module).hexdigest(), flush=True)
+    flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)
         stage(path)
-        (path / "chain.c").write_text(driver(), encoding="utf-8")
+        (path / "chain.c").write_text(driver(module is not None), encoding="utf-8")
         (path / "prediction.c").write_text(physical(), encoding="utf-8")
         includes = [flag for src in (CAMPAIGN / "src/game", HOST.parent)
                     for sub in ("", "gsc_host", "cod1_gsc") for flag in ("/I", src / sub)]
@@ -243,7 +324,7 @@ def main():
                         *includes, "chain.c", "prediction.c", "src/game/cod1_gsc/gsc_fixture.c",
                         "src/game/cod1_gsc/gsc_session.c", "src/game/cod1_gsc/gsc_native_imports.c",
                         "/link", "/opt:ref", "/incremental:no", "/stack:8388608"], cwd=path, check=True)
-        subprocess.run([path / "chain.exe"], cwd=path, check=True)
+        subprocess.run([path / "chain.exe"], cwd=path, input=module, check=True)
 
 
 if __name__ == "__main__":
