@@ -51,7 +51,7 @@ static int ScriptItemBody(const GscEntityRef*r){assert(0);return 0;}
 typedef struct {
  GscEntityRef entity;
  unsigned flags,nativeContents;int present,birth,kind,projected,model,spawnflags;
- int once;
+ int once,implicitModel;
  float multipleWait,multipleRandom;
  struct {float mins[3],maxs[3];} shape;
  const char*modelName;

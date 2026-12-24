@@ -8,7 +8,7 @@ typedef struct {
  GscEntityRef entity;uint32_t flags,nativeContents;int present,birth,kind,projected,zeroAngles,modelThread;uint64_t spawnerIntake;
  entityShared_t shape;int model,type,spawnflags,takedamage;
  GscEntityRef doorPeer;int doorStage,doorDue;
- int once;
+ int once,implicitModel;
  float multipleWait,multipleRandom;
  entityState_t modelState;unsigned modelEpoch;int modelPortFlags;char modelName[MAX_QPATH];
  void (*touch)(gentity_t*,gentity_t*,trace_t*);
@@ -43,6 +43,7 @@ static void Cod1PathEntityDispatch(gentity_t*ent){
  if(!g_cod1MapEntities||!level.spawning||r->birth!=1||!ent->classname){r->birth=4;return;}
  r->kind=!strcmp(ent->classname,"func_door_rotating")?12:
   !strcmp(ent->classname,"trigger_friendlychain")?14:
+  !strcmp(ent->classname,"info_notnull")?15:
   !strcmp(ent->classname,"script_origin")?1:
   (!strcmp(ent->classname,"trigger_multiple")||!strcmp(ent->classname,"trigger_once"))?2:
   !strcmp(ent->classname,"trigger_use")?3:!strcmp(ent->classname,"trigger_lookat")?4:
@@ -55,6 +56,7 @@ static void Cod1PathEntityDispatch(gentity_t*ent){
   * not proof of the admitted native zero-angle brush contract. */
  r->zeroAngles=ent->s.angles[0]==0&&ent->s.angles[1]==0&&ent->s.angles[2]==0;
  r->once=r->kind==2&&!strcmp(ent->classname,"trigger_once");
+ r->implicitModel=r->kind==2&&!ent->model&&!ent->s.modelindex;
  if(r->kind==2||r->kind==14||r->kind==12){
   r->spawnflags=ent->spawnflags;
   if(ent->model&&strlen(ent->model)<sizeof(r->modelName))memcpy(r->modelName,ent->model,strlen(ent->model)+1);
@@ -143,7 +145,9 @@ static int Cod1MultipleBound(const C1PathEntityRecord*r,const gentity_t*e){
                 (r->kind==2&&!strcmp(e->classname,r->once?"trigger_once":"trigger_multiple")&&
                  (!r->once||e->wait==-1.0f)))&&
   e->s.eType==ET_INVISIBLE&&(e->r.svFlags&SVF_NOCLIENT)&&e->r.bmodel&&e->r.linked&&
-  e->model&&!strcmp(e->model,r->modelName)&&e->s.modelindex==r->model&&r->model>0&&
+  e->s.modelindex==r->model&&
+  (r->implicitModel?(r->kind==2&&!e->model&&!r->model&&!r->modelName[0]):
+                    (r->model>0&&e->model&&!strcmp(e->model,r->modelName)))&&
   e->spawnflags==r->spawnflags&&(unsigned)e->spawnflags<=31u&&
   e->wait==r->multipleWait&&e->random==r->multipleRandom&&
   r->nativeContents==G_Cod1TriggerMultipleContents(e->spawnflags)&&
@@ -169,7 +173,7 @@ int G_Cod1PathTriggerMultipleCurrent(const GscEntityRef*ref){
 void G_Cod1PathTriggerMultipleBorn(gentity_t*ent,const GscEntityRef*ref){
  int kind=ent&&ent->classname&&!strcmp(ent->classname,"trigger_friendlychain")?14:2;
  C1PathEntityRecord*r=Cod1PathEntityPending(ent,ref,kind);
- if(!r||!r->zeroAngles||!r->modelName[0])return;
+ if(!r||!r->zeroAngles||(!r->modelName[0]&&!r->implicitModel))return;
  r->nativeContents=G_Cod1TriggerMultipleContents(r->spawnflags);
  r->shape=ent->r;r->model=ent->s.modelindex;
  r->multipleWait=ent->wait;r->multipleRandom=ent->random;
@@ -189,9 +193,9 @@ static int Cod1TriggerRole(const GscEntityRef *q,const entityShared_t *before){
  if(!r->present||r->birth!=3||!r->zeroAngles||r->flags||memcmp(q,&r->entity,sizeof(*q))||
     !e->classname||e->s.number!=(int)q->slot||e->client||e->item||!e->inuse||
     !e->r.bmodel||!e->r.linked||!(e->r.svFlags&SVF_NOCLIENT)||
-    e->s.eType!=ET_INVISIBLE||r->model<=0||r->model!=e->s.modelindex||e->spawnflags!=r->spawnflags)return 0;
+    e->s.eType!=ET_INVISIBLE||r->model!=e->s.modelindex||e->spawnflags!=r->spawnflags)return 0;
  if(r->kind==2)return !r->projected&&Cod1MultipleBound(r,e)?2:0;
- if(!r->projected||r->shape.contents!=CONTENTS_TRIGGER||e->r.contents!=r->shape.contents||
+ if(r->model<=0||!r->projected||r->shape.contents!=CONTENTS_TRIGGER||e->r.contents!=r->shape.contents||
     memcmp(before?before:&e->r,&r->shape,sizeof(r->shape))||e->s.eType!=r->type||
     e->takedamage!=r->takedamage||e->touch!=r->touch||e->use!=r->use)return 0;
  if(r->kind==3&&r->nativeContents==0x00200000u&&G_Cod1TriggerUseEligible(e))return 3;
@@ -266,6 +270,36 @@ int G_Cod1PathSpawnPointBorn(gentity_t*e,const GscEntityRef*ref){
  if(r->birth!=2||r->kind!=6||r->entity.epoch!=ref->epoch||
     r->entity.generation!=ref->generation||r->present)return 0;
  r->flags=0;r->present=1;r->birth=3;return 1;
+}
+/* GAME 20180 leaves info_notnull allocated as a stationary target.
+ * It gets no clip model or server link. G_SetOrigin supplies all three
+ * copies of the position. Keep the actual entity for ordinary GSC lookup. */
+static int Cod1InfoPointShape(const gentity_t*e){
+ int i;
+ if(!e->classname||strcmp(e->classname,"info_notnull")||e->client||e->item||
+    e->r.linked||e->r.contents||e->r.bmodel||e->s.modelindex||e->s.eType!=ET_GENERAL||
+    e->s.pos.trType!=TR_STATIONARY||e->s.pos.trTime||e->s.pos.trDuration||
+    e->touch||e->use||e->think||e->nextthink||e->takedamage)return 0;
+ for(i=0;i<3;i++)if(!isfinite(e->s.origin[i])||e->s.pos.trDelta[i]||
+     e->s.origin[i]!=e->r.currentOrigin[i]||e->s.origin[i]!=e->s.pos.trBase[i])return 0;
+ return 1;
+}
+static int Cod1InfoPointBorn(gentity_t*e,const GscEntityRef*ref){
+ C1PathEntityRecord*r;
+ if(!g_cod1MapEntities||!level.spawning||!G_Cod1EntitySameAllocation(ref)||
+    e!=g_entities+ref->slot||!Cod1InfoPointShape(e))return 0;
+ r=cod1PathEntities+ref->slot;
+ if(r->birth!=2||r->kind!=15||r->present||memcmp(&r->entity,ref,sizeof(*ref)))return 0;
+ r->shape=e->r;r->flags=0;r->present=1;r->birth=3;
+ return 1;
+}
+static int Cod1InfoPointCurrent(const GscEntityRef*ref){
+ const C1PathEntityRecord*r;const gentity_t*e;
+ if(!G_Cod1EntitySameAllocation(ref))return 0;
+ r=cod1PathEntities+ref->slot;e=g_entities+ref->slot;
+ return r->birth==3&&r->kind==15&&r->present&&!r->flags&&
+  !memcmp(&r->entity,ref,sizeof(*ref))&&Cod1InfoPointShape(e)&&
+  !memcmp(e->r.currentOrigin,r->shape.currentOrigin,sizeof(e->r.currentOrigin));
 }
 /* Actual original397F0 ->448F0/39640: native C4=2080 and flags|28000.
  * This owner proves the native filter input, not XModel collision geometry.
@@ -349,6 +383,7 @@ static int Cod1EntityFlagRead(const GscEntityRef*input,uint32_t*out,int contact)
  if((r->kind==12||r->kind==13)&&!Cod1DoorCurrent(&ref))return 0;
  if((r->kind==2||r->kind==14)&&!G_Cod1PathTriggerMultipleCurrent(&ref))return 0;
  if(r->kind==6&&!G_Cod1SpawnPointCurrent(&ref))return 0;
+ if(r->kind==15&&!Cod1InfoPointCurrent(&ref))return 0;
  if(r->kind==7&&!Cod1PathEntityModelCurrent(&ref))return 0;
  if((r->kind==8||r->kind==9)&&!Cod1HealthCurrent(&ref))return 0;
  if(r->projected&&(!Cod1PathProjectionRecord(&ref)||
@@ -625,7 +660,7 @@ static int Cod1PathQueryWorldReady(uint32_t mask,int noDynamic){
    continue;
   }
   if(r->kind==8||r->kind==9){if((r->nativeContents|(uint32_t)e->r.contents)&mask)goto refused;continue;}
-  if(r->kind==6)continue; /* Current() proved the native unlinked point. */
+  if(r->kind==6||r->kind==15)continue; /* Current() proved the native unlinked point. */
   if(!e->r.linked)goto refused;
   if(r->kind==7){
    /* Original global capsule callback44DFF0 tests C4&mask BEFORE geometry.

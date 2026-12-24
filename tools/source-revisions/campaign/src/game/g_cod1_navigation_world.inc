@@ -165,7 +165,7 @@ static int Cod1NavigationInspect(unsigned slot,unsigned mask,C1NWRow*out,const C
    v.nativeContents=r->nativeContents;
   }
   else if(r->kind==8||r->kind==9){if((r->nativeContents|(unsigned)e->r.contents)&mask)return 0;v.nativeContents=r->nativeContents;}
-  else if(r->kind==6){if(e->r.linked||e->r.contents)return 0;}
+  else if(r->kind==6||r->kind==15){if(e->r.linked||e->r.contents)return 0;}
   else if(r->projected){
    if(!Cod1PathProjectionRecord(&v.ref)||((unsigned)e->r.contents!=r->nativeContents&&(((unsigned)e->r.contents|r->nativeContents)&mask)))return 0;v.nativeContents=r->nativeContents;
   }else if(r->kind==1){if(e->r.contents)return 0;}

@@ -216,6 +216,7 @@ static void G_Cod1TriggerRejected( gentity_t *ent, const GscEntityRef *ref, cons
 uint32_t G_Cod1TriggerMultipleContents(int f){
  return ((f&8)?0u:0x40000000u)|((uint32_t)(f&7)<<18)|((f&16)?8u:0u);
 }
+static qboolean G_Cod1TriggerHasAbsentModelKey( const gentity_t *self );
 typedef struct {gentity_t body;char model[MAX_QPATH];} C1MultipleInput;
 static int Cod1MultipleClass(const gentity_t*e){
  return e->classname&&(!strcmp(e->classname,"trigger_multiple")||!strcmp(e->classname,"trigger_once")||
@@ -223,8 +224,15 @@ static int Cod1MultipleClass(const gentity_t*e){
 }
 static int Cod1MultipleCapture(C1MultipleInput*b,const gentity_t*e){
  size_t n;
- if(!e->model||!Cod1MultipleClass(e)||
+ if(!Cod1MultipleClass(e)||
     e->client||e->r.linked||!VectorCompare(e->s.angles,vec3_origin))return 0;
+ /* R50B: a missing BSP key leaves the initial index at zero. An
+  * explicit bad string or a lost value must not take this path. */
+ if(!e->model){
+  if(e->s.modelindex||!strcmp(e->classname,"trigger_friendlychain")||
+     !G_Cod1TriggerHasAbsentModelKey(e))return 0;
+  b->body=*e;b->model[0]=0;return 1;
+ }
  n=strlen(e->model);if(!n||n>=sizeof(b->model))return 0;
  b->body=*e;memcpy(b->model,e->model,n+1);return 1;
 }
@@ -233,7 +241,8 @@ static int Cod1MultipleSame(const C1MultipleInput*b,const GscEntityRef*ref,
  gentity_t now;int i;
  if(!G_Cod1EntitySameAllocation(ref)||e!=g_entities+ref->slot||
     !Cod1MultipleClass(e)||
-    !e->model||strcmp(e->model,b->model))return 0;
+    (b->model[0]?(!e->model||strcmp(e->model,b->model)):
+     (e->s.modelindex||!G_Cod1TriggerHasAbsentModelKey(e))))return 0;
  now=*e;
  if(stage){
   /* SV_SetBrushModel binds the checked index, obtains CM bounds and calls
@@ -271,8 +280,8 @@ static void G_Cod1SpawnEventTrigger( gentity_t *ent, const GscEntityRef *ref, qb
         return;
     }
 	index = G_Cod1TriggerInlineIndex( ent->model );
-	if ( index <= 0 ) {
-		G_Cod1TriggerRejected( ent, ref, "explicit positive *N model required", useBridge );
+	if ( index <= 0 && (useBridge || input.model[0]) ) {
+		G_Cod1TriggerRejected( ent, ref, "invalid explicit inline model", useBridge );
 		return;
 	}
 	count = G_Cod1TriggerModelCount( ref );

@@ -5,7 +5,7 @@
 typedef struct {
  uint64_t epoch,revision;
  unsigned records,matched;
- int live,failed,pending,sealed;
+ int live,failed,pending,sealed,implicitModel;
 } C1CWDeclarations;
 static C1CWDeclarations cod1ContactMap;
 static void Cod1ContactBeginMap(void){
@@ -33,7 +33,8 @@ static void Cod1ContactRecord(unsigned ordinal){
  }
  if(!name||!*name)goto fail;
  if(Q_stricmpn(name,"trigger_",8)&&(!model||*model!='*'))return;
- if(!model||*model!='*'||!model[1])goto fail;
+ m->implicitModel=!model&&(!strcmp(name,"trigger_multiple")||!strcmp(name,"trigger_once"));
+ if(!m->implicitModel&&(!model||*model!='*'||!model[1]))goto fail;
  if(!strcmp(name,"trigger_multiple")||!strcmp(name,"trigger_once"))m->pending=2;
  else if(!strcmp(name,"trigger_use"))m->pending=3;
  else if(!strcmp(name,"trigger_lookat"))m->pending=4;
@@ -55,14 +56,17 @@ static void Cod1ContactOutcome(const GscEntityRef*ref,int spawned){
  if(!m->live||m->failed||!(k=m->pending))return;
  if(!level.spawning||m->epoch!=G_Cod1EntityMapEpoch()||!ref||!G_Cod1EntitySameAllocation(ref))goto fail;
  e=&g_entities[ref->slot];r=cod1PathEntities+ref->slot;
- if(!e->classname||!e->model||*e->model!='*'||e->client)goto fail;
+ if(!e->classname||e->client)goto fail;
+ if(m->implicitModel){
+  if(k!=2||!r->implicitModel||e->model||e->s.modelindex)goto fail;
+ }else if(!e->model||*e->model!='*')goto fail;
  if(k==8){
   if(spawned||e->r.linked||e->r.contents||strcmp(e->classname,"script_vehicle_collmap"))goto fail;
  }else{
   if(!spawned||memcmp(&r->entity,ref,sizeof(*ref)))goto fail;
   if(k==12){
    if(r->kind!=12||strcmp(e->classname,"func_door_rotating")||r->doorStage<1)goto fail;
-  }else if(!r->present||!e->r.linked||!e->r.bmodel||e->s.modelindex<=0)goto fail;
+  }else if(!r->present||!e->r.linked||!e->r.bmodel||(!m->implicitModel&&e->s.modelindex<=0))goto fail;
   else if(k==6){
    if(r->kind||strcmp(e->classname,"script_brushmodel")||e->r.contents!=CONTENTS_SOLID||e->s.eType!=ET_MOVER)goto fail;
   }else if(r->kind!=k||r->birth!=3||

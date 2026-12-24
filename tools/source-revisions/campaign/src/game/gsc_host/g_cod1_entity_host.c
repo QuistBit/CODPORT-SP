@@ -1404,7 +1404,13 @@ static int EntityControlSetOrigin( void *user, const GscEntityRef *ref,
         return 0;
     }
     ent = &g_entities[ref->slot];
-    role=ent->r.bmodel && EntityControlInlineModel(ent)?G_Cod1PathTriggerRole(ref):0;
+    role=ent->r.bmodel?G_Cod1PathTriggerRole(ref):0;
+    /* Only the R50B constructor can prove an absent model key. The role
+     * rechecks both that absence and its bound zero model after relink. */
+    if(role&&!(role==2&&!ent->model&&!ent->s.modelindex)&&!EntityControlInlineModel(ent)){
+        EntityError(error,size,"trigger has an invalid explicit inline model");
+        return 0;
+    }
     if ( !role && !EntityTriggerOriginEligible( ent ) ) {
         /* Existing nonsolid script entity semantics remain owned by the
          * accepted R84 path. Solid brushes and actors still reach its refusal. */
@@ -1432,7 +1438,8 @@ static int EntityControlSetOrigin( void *user, const GscEntityRef *ref,
         EntityError( error, size, "trigger retired during position update" );
         return 0;
     }
-    if ( role ? (!EntityControlInlineModel(ent)||memcmp(ent->s.origin,position,12)||
+    if ( role ? ((!(role==2&&!ent->model&&!ent->s.modelindex)&&!EntityControlInlineModel(ent))||
+                   memcmp(ent->s.origin,position,12)||
                    !G_Cod1PathTriggerRelink(ref,role,&before,position,before.currentAngles)) :
                  !EntityTriggerOriginEligible( &g_entities[ref->slot] ) ) {
         EntityError( error, size, "trigger changed eligibility during position update" );

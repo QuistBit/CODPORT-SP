@@ -811,8 +811,18 @@ qboolean G_CallSpawn( gentity_t *ent ) {
 	// check normal spawn functions
 	for ( s = spawns ; s->name ; s++ ) {
 		if ( !strcmp( s->name, ent->classname ) ) {
-			// found it
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+            GscEntityRef point;
+            int isPoint=g_cod1MapEntities&&level.spawning&&s->spawn==SP_info_notnull;
+            if(isPoint&&!G_Cod1EntityCapture(ent,&point))return qfalse;
+#endif
 			s->spawn( ent );
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+            if(isPoint&&!Cod1InfoPointBorn(ent,&point)){
+                G_Error("CoD1 info_notnull %u did not retain its stationary BSP position",(unsigned)point.slot);
+                return qfalse;
+            }
+#endif
 
 			// RF, entity scripting
 			if ( ent->s.number >= MAX_CLIENTS && ent->scriptName ) {
@@ -1470,6 +1480,6 @@ int G_Cod1TouchThreadCurrent(const GscEntityRef *ref,uint64_t birth){
         record->entity.epoch==ref->epoch && record->entity.slot==ref->slot &&
         record->entity.generation==ref->generation && !e->client &&
         (record->kind!=14 || (!(e->spawnflags&8) && e->touch==G_Cod1TriggerMultipleTouch)) &&
-        e->r.bmodel && e->s.modelindex>0 && e->s.eType==ET_INVISIBLE &&
+        e->r.bmodel && e->s.eType==ET_INVISIBLE &&
         G_Cod1PathTriggerMultipleCurrent(ref);
 }
