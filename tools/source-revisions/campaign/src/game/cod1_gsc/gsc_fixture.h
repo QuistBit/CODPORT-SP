@@ -163,7 +163,7 @@ typedef struct {
 /* The number of entities in a single map query is independent of the
  * number of simultaneous array objects. GAME checks this against its
  * 10-bit entity pool at the lookup boundary. */
-enum { GSC_MAP_ENTITY_SLOTS=1024 };
+#define GSC_MAP_ENTITY_SLOTS 1024
 /* R93 collection capability is separate from every earlier host ABI. Copies
  * all complete identities atomically; overflow fails, never truncates. Empty
  * success is a defined empty array. Callback retains no input/output pointers. */
