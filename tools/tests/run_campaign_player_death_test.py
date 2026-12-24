@@ -250,7 +250,9 @@ def main():
     b = source.index("static int ActorPlayerImpactApply(")
     strike = source.index("typedef struct {\n cod1ActorLease_t source,victim;")
     types = source[strike:source.index("} C1ActorBulletStrike;", strike) + len("} C1ActorBulletStrike;")]
-    code = CHECK.replace("@CONTACT@", types+"\n"+source[a:source.index("} C1ActorBulletContact;", a) + len("} C1ActorBulletContact;")])
+    finish = (ROOT / "src/game/gsc_host/g_cod1_actor_damage_finish.inc").read_text(encoding="utf-8")
+    gun_def = finish[finish.index("typedef struct { GscEntityRef gun; int stop;"):finish.index("} C1GunPain;")+len("} C1GunPain;")]
+    code = CHECK.replace("@CONTACT@", gun_def+"\n"+types+"\n"+source[a:source.index("} C1ActorBulletContact;", a) + len("} C1ActorBulletContact;")])
     funcs = []
     for name in ("ActorPlayerContactCapture", "ActorPlayerImpactDamage"):
         at = source.index("static int " + name + "(")

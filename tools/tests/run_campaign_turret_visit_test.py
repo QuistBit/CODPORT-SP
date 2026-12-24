@@ -22,7 +22,7 @@ CHECK = r"""
 #include "bg_cod1_turret_pose.h"
 #include "bg_cod1_turret_target.h"
 #include "../qcommon/cod1_native_start_origin.h"
-enum { COD1_ACTOR_CAPACITY=2, GSC_ACTOR_CONTROLLER_RESUMED4_THINK_HELD=130 };
+enum { C1PER14_SLOTS=2, COD1_ACTOR_CAPACITY=2, GSC_ACTOR_CONTROLLER_RESUMED4_THINK_HELD=130 };
 typedef struct { uint64_t epoch; unsigned slot,generation; } GscEntityRef;
 typedef struct { GscEntityRef entity; unsigned actorIndex,sentientIndex; uint64_t serial; } cod1ActorLease_t;
 typedef struct { int currentSource,resumed4,base_entered_ms,force250,timer28,timer2c,timer34,painEnteredMs,requestedCategory260,requestedClass269;
@@ -42,7 +42,7 @@ typedef struct {
  unsigned turretAnim11B4;
  cod1ActorScriptedController_t scriptedController;
 } cod1ActorRecord_t;
-typedef struct { struct { unsigned node0040; } rawGoal; uint64_t claimGraph;
+typedef struct { struct { unsigned team; } defaults; struct { unsigned node0040; } rawGoal; uint64_t claimGraph;
  int enemyKnown;GscEntityRef enemy; } cod1SentientRecord_t;
 enum {GSC_TURRET_RESULT_VOID=1,GSC_TURRET_RESULT_OWNER_RELEASED=2};
 typedef struct {int kind;GscEntityRef entity;}GscTurretReply;
@@ -62,6 +62,7 @@ typedef struct {
 typedef struct { int kind; } C1AC14Node;
 @ENGAGEMENT@
 typedef struct { GscEntityRef owner,actor; int used,pendingStateNotify; c1ttConfig_t config;
+ struct {uint64_t serial;GscEntityRef owner;} attacker58;
  c1ttState_t tracking; C1TRPlaced placed; float arc[4]; } C1TRecord;
 typedef struct { struct {float currentOrigin[3],currentAngles[3];}r; } gentity_t;
 static cod1ActorRecord_t cod1Actors[2];
@@ -266,7 +267,9 @@ static void check(int state,int weapon,int tracking,int mode){
  cod1ActorRecord_t*a=cod1Actors;
  cod1ActorScriptedController_t*m=&a->scriptedController;
  start(state,weapon,tracking,mode);
+ gun.attacker58.owner=actors[1].entity;gun.attacker58.serial=actors[1].serial;
  assert(visit(0,mode==2?&resume:NULL)==1&&claim==(state==1)&&resets==1&&sights==1&&favorite==1);
+ assert(!gun.attacker58.serial&&!gun.attacker58.owner.epoch);
  assert(signals==1+!!tracking&&notices[0]==1&&(!tracking||notices[1]==2));
  assert(a->turretMount.relativeOrigin[0]==-15&&ActorMapMountedPhysical(actors));
  assert(!a->combat.active&&!a->combat.enemy.epoch&&!a->turretMount.claimedNode40);
@@ -350,6 +353,36 @@ static void lethal(int early){
  assert(ActorMapTurretDeathExit(&c,error,sizeof(error))&&signals==3-early&&retired==4);
  if(early)assert(ActorRefEqual(&gun.actor,&actors[1].entity));else assert(!gun.actor.epoch);
 }
+static void gunHits(void){
+ static const unsigned enemy[]={0,2,1,0,0};
+ for(unsigned team=0;team<5;++team)for(unsigned from=0;from<5;++from){
+  C1GunPain hit={0},again={0};
+  cod1ActorRecord_t*a=cod1Actors;
+  cod1ActorLease_t stale;
+  start(4,1,0,0);
+  assert(visit(0,NULL)==1&&signals==1);
+  a->scriptedController.currentSource=source;a->scriptedController.selectionSerial++;
+  cod1Sentients[0].defaults.team=team;cod1Sentients[1].defaults.team=from;
+  C1TRecord before=gun;
+  stale=actors[1];stale.serial++;
+  assert(!ActorGunnerHitPlan(actors,&stale,&hit));
+  gun.actor.generation++;assert(!ActorGunnerHitPlan(actors,actors+1,&hit));gun.actor.generation--;
+  cod1TurretMountBusyEpoch=72;assert(!ActorGunnerHitPlan(actors,actors+1,&hit));cod1TurretMountBusyEpoch=0;
+  assert(ActorGunnerHitPlan(actors,actors+1,&hit)&&!hit.stop&&!memcmp(&before,&gun,sizeof(before)));
+  if(from!=enemy[team]){assert(!hit.gun.epoch);continue;}
+  assert(ActorRefEqual(&hit.gun,&gun.owner));
+  assert(ActorGunnerHitCommit(actors,actors+1,&hit)&&a->turretMount.mounted);
+  assert(!ActorGunnerHitCommit(actors,actors+1,&hit)&&!retired);
+  assert(Cod1ActorPlanPush(&a->critical,7)==1);
+  assert(ActorGunnerHitPlan(actors,actors+1,&again)&&again.stop&&ActorRefEqual(&again.gun,&gun.owner));
+  again.gun.generation++;assert(!ActorGunnerHitCommit(actors,actors+1,&again));again.gun.generation--;
+  assert(ActorGunnerHitCommit(actors,actors+1,&again)&&!a->turretMount.mounted&&retired==4);
+  assert(!gun.actor.epoch&&!a->turretMount.requestedGun.epoch&&ActorMapTurretStack(a));
+  assert(!ActorGunnerHitCommit(actors,actors+1,&again)&&retired==4);
+  memset(&again,0,sizeof(again));
+  assert(ActorGunnerHitPlan(actors,actors+1,&again)&&!again.gun.epoch);
+ }
+}
 static void injury(int mode){
  cod1ActorRecord_t*a=cod1Actors;
  cod1ActorScriptedController_t*m=&a->scriptedController;
@@ -361,7 +394,11 @@ static void injury(int mode){
  m->currentSource=source;m->selectionSerial++;m->lastSelectionFrame=68;
  memset(&operation.mount,0,sizeof(operation.mount));
  level.time=operation.frame.request.now=1150;operation.frame.request.generation++;
- gun.tracking.flags|=0x10;
+ C1GunPain hit={0};
+ cod1Sentients[0].defaults.team=1;cod1Sentients[1].defaults.team=2;
+ assert(ActorGunnerHitPlan(actors,actors+1,&hit)&&!hit.stop&&ActorRefEqual(&hit.gun,&gun.owner));
+ assert(ActorGunnerHitCommit(actors,actors+1,&hit)&&gun.attacker58.serial==actors[1].serial);
+ assert((gun.tracking.flags&0x10)&&ActorRefEqual(&gun.attacker58.owner,&actors[1].entity));
  assert(Cod1ActorPlanPush(&a->critical,7)==1&&ActorMapTurretStack(a));
  a->critical.commands[0].state=8;assert(!ActorMapTurretStack(a));a->critical.commands[0].state=7;
  a->critical.commands[0].operation=1;assert(!ActorMapTurretStack(a));a->critical.commands[0].operation=2;
@@ -389,6 +426,7 @@ static void injury(int mode){
  if(mode==0){
   assert(ActorMapTurretStack(a)&&ActorMapMountedPhysical(actors));
   assert(signals==3&&resets==2&&(gun.tracking.flags&0x10));
+  assert(ActorRefEqual(&gun.attacker58.owner,&actors[1].entity)&&gun.attacker58.serial==actors[1].serial);
   assert(visit(0,NULL)==1&&signals==3&&sights==1&&a->mapPath.frame==70);
  }else{
   assert(signals==2&&resets==1&&!a->turretMount.mounted&&!a->turretMount.requestedGun.epoch);
@@ -414,7 +452,7 @@ int main(void){
  for(source=GSC_MAP_TURRET_FIRST;source<GSC_MAP_TURRET_LIMIT;source++)
   {
    for(int mode=0;mode<3;mode++)for(int kind=0;kind<4;kind++)leave(kind,mode);
-   lethal(0);lethal(1);for(int mode=0;mode<4;mode++)injury(mode);
+   gunHits();lethal(0);lethal(1);for(int mode=0;mode<4;mode++)injury(mode);
   }
  start(1,0,1,0);refused();source=31;refused();source=32;
 #define BAD(x) do{start(1,0,1,0);x;refused();}while(0)
@@ -430,7 +468,7 @@ int main(void){
   start(1,2,2,0);fail=i;assert(visit(0,NULL)==-1&&claim==1&&signals==(i==6?2:1));
   assert(cod1Actors->turretMount.pendingOwnerNotify==(i==5)&&sights==(i==6));
  }
- printf("PASS %d state-3 entries, 64 lethal releases, 128 injuries, 384 returns to movement/combat/cover, 32 MAIN keys, 3 stances, competing requests, retained visits, preflight and callback refusals\n",count);
+ printf("PASS %d state-3 entries, 800 gun hit team pairs, 160 second hits, 64 lethal releases, 128 injuries, 384 returns to movement/combat/cover, 32 MAIN keys, 3 stances, competing requests, retained visits, preflight and callback refusals\n",count);
  return 0;
 }
 """
@@ -454,6 +492,8 @@ def production():
     end = header.index("} cod1ActorTurretMount_t;") + len("} cod1ActorTurretMount_t;")
     member = header[header.rindex("typedef struct {", 0, end):end]
     engagement = combat[combat.index("typedef struct {"):combat.index("} C1MapEngagement;")+len("} C1MapEngagement;")]
+    finish = read("actor_damage_finish")
+    gun = finish[finish.index("typedef struct { GscEntityRef gun; int stop;"):finish.index("static int ActorDamageProjection(")]
     code = [function(controller, "ActorControllerActualRead"), function(controller, "ActorControllerActualCommit"),
             function(read("turret_host"), "TurretRecordModule"), function(mount, "TurretMountLease"),
             function(read("actor_locomotion_select"), "ActorMapGunnerDeath"),
@@ -467,7 +507,7 @@ def production():
             function(pain, "ActorMapRetirePath"), function(pain, "ActorMapRetireCommit"),
             function(pain, "ActorMapReleaseClaim"), function(pain, "ActorMapClearPath"),
             function(combat, "ActorMapCombatTimer"), function(combat, "ActorMapEnterCombat"),
-            function(read("turret_host"), "TurretActorStop"),
+            function(read("turret_host"), "TurretActorStop"), gun,
             pain[pain.index("typedef struct {"):pain.index("static int ActorMapReleaseClaim")],
             function(pain, "ActorPainTransition"), function(pain, "ActorPainConsume"),
             visit[visit.index("static int ActorMapTurretEnter("):]]

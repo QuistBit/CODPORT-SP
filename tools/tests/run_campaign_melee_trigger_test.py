@@ -21,7 +21,7 @@ CHECK = r"""
 #include "g_cod1_world_shot.h"
 #include "g_cod1_actor_read_phase.h"
 typedef struct GscSession {int busy;} GscSession;
-struct GscRuntime {int map_actor_look_enabled,event_payloads_enabled,endon_enabled,r237_frame_buckets_enabled;};
+struct GscRuntime {int map_actor_look_enabled,event_payloads_enabled,endon_enabled,r237_frame_buckets_enabled;char error[2];};
 enum { V_NUMBER=1,V_ENTITY,GSC_SESSION_ERROR_CAP=256 };
 typedef struct {int kind;float number;GscEntityRef entity;} Value;
 typedef struct {
@@ -32,7 +32,7 @@ typedef struct {
  int hullDamage,hullLethal;
     /* One record per trace, including the initial ray (depth 0..12).
      * This list belongs to one VM invocation and never crosses the public ABI. */
-    struct { GscEntityRef owner; int amount,lethal,afterPlayer; } struck[13];
+    struct { GscEntityRef owner,released; int amount,lethal,afterPlayer; } struck[13];
     unsigned strikes;
  GscEntityRef entity;
 } R232ActorLookLease;
@@ -129,11 +129,18 @@ static int G_Cod1EntitySameAllocation(const GscEntityRef*r){
 }
 static int penetration,order[28];
 static int state_entity_live(GscRuntime*r,const GscEntityRef*e){
- if(penetration==2&&e->slot>=100&&e->slot<=113)
+ if(penetration==2&&e->slot>=100&&e->slot<=133)
   return r==&vm&&e->generation==3&&e->epoch==7&&fault!=8&&(!posted||fault!=9);
  if(penetration)return r==&vm&&(!memcmp(e,&player,sizeof(player))||
     (!memcmp(e,&hull,sizeof(hull))&&fault!=8&&(!posted||fault!=9)));
  return r==&vm&&!memcmp(e,&brush,sizeof(brush))&&fault!=8&&(!posted||fault!=9);
+}
+static int entity_notify_internal(GscRuntime*r,const GscEntityRef*g,const char*name){
+ assert(posted&&posted<28&&penetration==2&&!call.delivering);
+ assert(state_entity_live(r,g)&&!strcmp(name,"turretownerchange"));
+ assert(g->slot>=120&&g->slot<133&&order[posted-1]==2*(g->slot-20));
+ order[posted++]=1000+g->slot;
+ return fault==13?-1:0;
 }
 static int payload_deliver(GscRuntime*r,const GscEntityRef*e,const char*name,Value*v,int n,int line){
  if(penetration){
@@ -342,10 +349,13 @@ static void testShots(void){
 static int stageHull(void){
  return MapSessionVehicleBullet(&session,17,session_map_actor_look_current,&window,&window.q,&hull,62,1);
 }
-static int stageActor(unsigned slot,int lethal,int after){
+static int stageGun(unsigned slot,int lethal,int after,const GscEntityRef*gun){
  GscEntityRef victim={7,slot,3};
  return MapSessionActorBullet(session_map_actor_look_current,&window,&window.q,
-   &victim,(int)slot-90,lethal,after);
+   &victim,(int)slot-90,lethal,after,gun);
+}
+static int stageActor(unsigned slot,int lethal,int after){
+ return stageGun(slot,lethal,after,NULL);
 }
 static void beginShot(void){
  reset(0);
@@ -355,9 +365,9 @@ static void beginShot(void){
 static void actorChain(void){
  penetration=2;
  int trials=0;
- for(int n=1;n<=13;n++)for(int playerAt=-1;playerAt<=n;playerAt++)
+ for(int mounted=0;mounted<2;mounted++)for(int n=1;n<=13;n++)for(int playerAt=-1;playerAt<=n;playerAt++)
  for(int hullAtEnd=0;hullAtEnd<=1;hullAtEnd++)for(int parity=0;parity<=1;parity++){
-  GscActorLookReply reply={0};int expected[28],k=0;
+  GscActorLookReply reply={0};int expected[2*(13+2)],k=0;
   beginShot();
   reply.kind=GSC_ACTOR_LOOK_RESULT_VOID;
   for(int j=0;j<=n;j++){
@@ -367,9 +377,11 @@ static void actorChain(void){
    }
    if(j==n)break;
    int lethal=(j+parity)&1;
-   assert(stageActor(100+j,lethal,playerAt>=0&&j>=playerAt));
+   GscEntityRef gun={7,120+j,3};
+   assert(stageGun(100+j,lethal,playerAt>=0&&j>=playerAt,mounted&&!lethal?&gun:NULL));
    expected[k++]=2*(100+j);
    if(lethal)expected[k++]=2*(100+j)+1;
+   else if(mounted)expected[k++]=1120+j;
   }
   if(n==13)assert(!stageActor(113,0,1));
   if(hullAtEnd){assert(stageHull());expected[k++]=3;expected[k++]=4;}
@@ -410,7 +422,25 @@ static void actorChain(void){
   else assert(!ok&&!posted);
  }
  penetration=0;
- printf("PASS %d penetration orders and 16 rejected or interrupted Actor deliveries\n",trials);
+ for(int mode=0;mode<5;mode++){
+  GscEntityRef gun={7,120,3},same={7,100,3};
+  GscActorLookReply reply={0};reply.kind=GSC_ACTOR_LOOK_RESULT_VOID;
+  penetration=2;beginShot();
+  assert(!stageGun(100,1,0,&gun)&&!stageGun(100,0,0,&same));
+  gun.generation++;assert(!stageGun(100,0,0,&gun));gun.generation--;
+  assert(stageGun(100,0,0,&gun)&&!stageGun(101,0,0,&gun)&&!stageActor(120,1,0));
+  assert(!stageGun(101,0,0,&same)&&!posted&&call.strikes==1);
+  call.shot=call.expected=NULL;
+  if(mode==0)call.struck->released.generation++;
+  if(mode==1)call.struck->lethal=1;
+  if(mode==2)fault=9;
+  if(mode==3)fault=13;
+  if(mode==4)fault=4;
+  int ok=actor_look_hits(&call,&reply,GSC_ACTOR_LOOK_SHOOT,88);
+  if(mode<=1)assert(!ok&&!posted);else assert(ok<0&&posted==(mode==3?2:1));
+ }
+ penetration=0;
+ printf("PASS %d penetration orders including mounted releases and 21 rejected or interrupted Actor deliveries\n",trials);
 }
 static void vehicleChain(void){
  penetration=1;

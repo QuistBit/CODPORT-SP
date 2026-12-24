@@ -4,6 +4,7 @@
 struct GscCombatEventTicket;
 int G_Cod1GscVehicleImpactEvent(const struct GscCombatEventTicket*,int,int);
 int G_Cod1GscPlayerImpactEvent(const struct GscCombatEventTicket*,int,int);
+int G_Cod1GscPlayerGunRelease(const struct GscCombatEventTicket*,const GscEntityRef*);
 int G_Cod1GscBlastActorCurrent(const struct GscCombatEventTicket*,uint64_t,uint64_t,int);
 int G_Cod1ActorShotActive(void);
 int G_Cod1MapBlastPlayerFilter(uint64_t epoch);

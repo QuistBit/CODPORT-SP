@@ -215,15 +215,15 @@ int MapSessionMeleeDamage(GscSession*s,uint64_t id,int(*current)(void*),void*ctx
 /* Keep the VM's logical-time request paired with this host-time
  * invocation. The physical receiver can differ from the aimed target. */
 extern int R232MapActorBullet(int(*)(void*),void*,const GscActorLookRequest*,
-                              const GscEntityRef*,int,int,int);
+                              const GscEntityRef*,int,int,int,const GscEntityRef*);
 int MapSessionActorBullet(int(*current)(void*),void*ctx,const GscActorLookRequest*q,
-                          const GscEntityRef*victim,int amount,int lethal,int afterPlayer){
+                          const GscEntityRef*victim,int amount,int lethal,int afterPlayer,const GscEntityRef*gun){
  SessionMapActorLookLease*l=ctx;
  if(current!=session_map_actor_look_current||!l||!l->s||!l->id||
     l->checking||q!=&l->q||!l->borrowed||q->method!=GSC_ACTOR_LOOK_SHOOT||
     q->now_ms!=l->hostNow||l->borrowed->now_ms!=l->now||
     memcmp(&q->entity,&l->owner,sizeof(l->owner))||!session_map_actor_look_current(l))return 0;
- return R232MapActorBullet(l->current,l->context,l->borrowed,victim,amount,lethal,afterPlayer)&&
+ return R232MapActorBullet(l->current,l->context,l->borrowed,victim,amount,lethal,afterPlayer,gun)&&
         session_map_actor_look_current(l);
 }
 

@@ -67,32 +67,36 @@ static int ActorBulletStrikePlan(C1ActorBulletStrike*h){
     h->health=a->nativeData.entity.health;
     h->location=0;
     memset(&h->plan,0,sizeof(h->plan));
+    memset(&h->gunPain,0,sizeof(h->gunPain));
     if(!a->nativeData.entity.takedamage||g_reloading.integer||
        (a->nativeData.entity.nativeEntityFlags&UINT32_C(1)))return 1;
     if(a->nativeData.entity.cell01bc!=1||a->nativeData.entity.cell01c0!=1)return 0;
     state=ActorStateQueueKernel(a);
     return SDBulletPlan(h->incident,h->direction,a->nativeData.entity.cell0010,h->part.hitGroup,
         cod1DamageTable.values,C1_DAMAGE_LOCATION_COUNT,h->health,a->allowDeathCC,&state,&h->plan,&h->location)&&
-        (!h->plan.take||ActorDamageProjection(a,h->runtime,h->plan.after<=0,&h->source,NULL,1,&projected)!=SD_INVALID);
+        (!h->plan.take||ActorDamageProjection(a,h->runtime,h->plan.after<=0,&h->source,NULL,1,&projected,&h->gunPain)!=SD_INVALID);
 }
 static int ActorBulletStrikeCurrent(const C1ActorBulletStrike*h){
     C1ActorBulletStrike current=*h;
     return ActorBulletStrikePlan(&current)&&current.now==h->now&&current.runtime==h->runtime&&
         current.health==h->health&&current.location==h->location&&
         current.plan.take==h->plan.take&&current.plan.after==h->plan.after&&
-        current.plan.prevented==h->plan.prevented;
+        current.plan.prevented==h->plan.prevented&&current.gunPain.stop==h->gunPain.stop&&
+        ActorRefEqual(&current.gunPain.gun,&h->gunPain.gun);
 }
 static int ActorBulletStrikeCommit(const C1ActorBulletStrike*h){
     const cod1ActorLease_t*v=&h->victim;
     cod1ActorRecord_t*a;
     int hp,killed;
+    C1GunPain hit;
     if(!ActorBulletStrikeCurrent(h))return 0;
     a=cod1Actors+v->actorIndex;
     if(h->plan.prevented)a->deathPendingD0=1;
     if(!h->plan.take)return 1;
     killed=SDDeath(h->plan.after,&hp);
     g_entities[v->entity.slot].health=a->nativeData.entity.health=hp;
-    if(!ActorDamageFinish(v->entity,v->serial,h->runtime,h->point,&h->plan,killed,&h->source,NULL,h->location,1))return 0;
+    if(!ActorDamageFinish(v->entity,v->serial,h->runtime,h->point,&h->plan,killed,&h->source,NULL,h->location,1,&hit)||
+       hit.stop!=h->gunPain.stop||!ActorRefEqual(&hit.gun,&h->gunPain.gun))return 0;
     if(g_debugMove.integer>1)
         G_Printf("[map damage] tick=%d slot=%u source=%u group=%s amount=%d take=%d hp=%d killed=%d\n",
             h->now,v->entity.slot,h->source.entity.slot,cod1DamageNames[h->location],
@@ -143,6 +147,7 @@ static int ActorPhysicalImpact(const GscEntityRef*instigator,const cod1WorldShot
     GscCombatEventTicket ticket={0};
     const GscCombatEventTicket *blast=scriptBlast?&ticket:NULL;
     C1ScriptDamage plan;
+    C1GunPain gunPain;
     cod1ActorCriticalState_t state,projected;
     cod1ActorRecord_t*a;
     gentity_t*ent;
@@ -190,7 +195,7 @@ static int ActorPhysicalImpact(const GscEntityRef*instigator,const cod1WorldShot
     }else if(!SDBulletPlan(damage,direction,a->nativeData.entity.cell0010,group,
         cod1DamageTable.values,C1_DAMAGE_LOCATION_COUNT,hp,a->allowDeathCC,&state,&plan,&location))goto fail;
     stage=5;
-    if(plan.take&&ActorDamageProjection(a,runtime,plan.after<=0,attacker,vehicle,1,&projected)==SD_INVALID)goto fail;
+    if(plan.take&&ActorDamageProjection(a,runtime,plan.after<=0,attacker,vehicle,1,&projected,&gunPain)==SD_INVALID)goto fail;
     if(plan.prevented)a->deathPendingD0=1;
     if(!plan.take)return 1;
     /* Damage precedes death. A notification can change health, the target
@@ -207,7 +212,14 @@ static int ActorPhysicalImpact(const GscEntityRef*instigator,const cod1WorldShot
            !ActorShotOwner(attacker,&victim,hit,runtime,now,blast,vehicle))goto fail;
     }
     stage=8;
-    if(!ActorDamageFinish(ref,victim.serial,runtime,point,&plan,killed,attacker,vehicle,location,1))goto fail;
+    if(!ActorDamageFinish(ref,victim.serial,runtime,point,&plan,killed,attacker,vehicle,location,1,&gunPain))goto fail;
+    /* Damage may already have stopped or changed the gun. Only the
+     * post-notification commit can authorize a second owner event. */
+    if(gunPain.stop){
+        stage=9;
+        if(!attacker||!G_Cod1GscPlayerGunRelease(&ticket,&gunPain.gun)||
+           !ActorShotOwner(attacker,&victim,hit,runtime,now,blast,vehicle))goto fail;
+    }
     if(g_debugMove.integer>1)
         G_Printf("[map damage] tick=%d slot=%u source=%u group=%s amount=%d take=%d hp=%d killed=%d\n",
             now,ref.slot,player?player->slot:vehicle?vehicle->slot:ENTITYNUM_WORLD,cod1DamageNames[location],damage,plan.take,ent->health,killed);

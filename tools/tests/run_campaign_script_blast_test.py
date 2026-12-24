@@ -33,8 +33,8 @@ static struct {int nativeThreads,selected;}gscTestTurret;
 static int gscVehicleFramesSelected=1,gscOrdinaryBspSelected=1;
 static void GscNativeTurretCapture(gentity_t*v,gentity_t*a,GscCombatEventTicket*t){}
 static int GscNativeTurretCombat(const GscCombatEventTicket*t,const GscCombatEventTicket*s,int n,int d){return 0;}
-static int GscTestEnter(void){abort();return 0;}
-static void GscTestLeave(void){abort();}
+static int GscTestEnter(void){assert(fault==35&&!gscTestBusy);gscTestBusy=1;return 1;}
+static void GscTestLeave(void){assert(fault==35&&gscTestBusy);gscTestBusy=0;}
 static int serialChecks;
 uint64_t G_Cod1ActorDamageIdentity(GscEntityRef ref){
  if(ref.slot==ACTOR_SLOT)return actorSerial;
@@ -294,9 +294,10 @@ static void physicalRounds(int filtered){
 #undef GscTestBlastEventsBegin
 #undef GscTestBlastEventsEnd
 static int lookup(void*u,const char*a,const char*b,GscEntityRef*e,int*f,char*m,size_t n){
+ if(fault==35&&!strcmp(a,"gunner")){*f=1;return G_Cod1EntityCapture(g_entities+ACTOR_SLOT,e);}
  assert(!strcmp(a,"barrel")&&!strcmp(b,"targetname"));*f=1;return G_Cod1EntityCapture(g_entities+(fault>=18&&fault<=28?ACTOR_SLOT:2),e);
 }
-static int valid(void*u,const GscEntityRef*e){return G_Cod1EntitySameAllocation(e)&&e->slot==(fault>=18&&fault<=28?ACTOR_SLOT:2);}
+static int valid(void*u,const GscEntityRef*e){return G_Cod1EntitySameAllocation(e)&&(fault==35?(!e->slot||e->slot==2||e->slot==ACTOR_SLOT):e->slot==(fault>=18&&fault<=28?ACTOR_SLOT:2));}
 static int entity_write(void*u,const GscEntityRef*e,const float*p,char*m,size_t n){
  assert(!active&&valid(u,e)&&writes<8);records[writes++]=(int)p[0];return 1;
 }
@@ -329,6 +330,10 @@ static int script(void*u,const char*path,GscSessionSource*src,char*err,size_t n)
     "wound(b){b waittill(\"damage\",n,w);if(isdefined(w))b setorigin((n,0,0));}"
     "destroy(b){b waittill(\"death\",w);b setorigin((111,0,0));}"
     "ontrigger(b){b waittill(\"trigger\",w);if(isdefined(w))b setorigin((9,0,0));}";
+  if(fault==35)text="main(){b=getent(\"barrel\",\"targetname\");a=getent(\"gunner\",\"targetname\");"
+    "thread mark(a);thread leave(b);wait .2;}"
+    "mark(a){a waittill(\"damage\",n,p);if(isdefined(p))a setorigin((n,0,0));}"
+    "leave(b){b waittill(\"turretownerchange\");b setorigin((33,0,0));}";
   if(fault==34)text=load?"main(){wait .1;}":"main(){maps\\shared::toggle(1);wait .05;maps\\shared::toggle(0);wait .15;}";
   if(fault==9)text=load?"main(){radiusDamage((0,0,0),128,84,20);}":"main(){setPlayerIgnoreRadiusDamage(true);}";
  }
@@ -362,7 +367,7 @@ static void trial(int stack,int bad){
   e->r.currentOrigin[0]=e->r.absmin[0]=e->r.absmax[0]=k*16.0f;
  }
  heads=0;actorSerial=9;
- if((bad>=18&&bad<=28)||bad==34){
+ if((bad>=18&&bad<=28)||bad==34||bad==35){
   gentity_t*e=g_entities+ACTOR_SLOT;
   level.num_entities=ACTOR_SLOT+1;e->s.number=ACTOR_SLOT;
   e->health=40;e->inuse=e->r.linked=qtrue;e->takedamage=bad==20;
@@ -396,7 +401,28 @@ static void trial(int stack,int bad){
   MUST(ok);
   if(stack)MUST(gsc_session_select_stack_vm(s,gscTestId,error,sizeof(error)));
   ok=gsc_session_start(s,gscTestId,level.time,error,sizeof(error));
-  if(bad==34){
+  if(bad==35){
+   uint64_t gen;
+   GscCombatEventTicket hit={0};
+   GscEntityRef gun={41,2,1};
+   MUST(ok&&!writes);
+   G_Cod1GscTestCombatCapture(g_entities+ACTOR_SLOT,g_entities,&hit);
+   MUST(hit.tracked&&!G_Cod1GscPlayerGunRelease(&hit,&gun));
+   gscTestBusy=0;
+   MUST(G_Cod1GscPlayerImpactEvent(&hit,17,1)&&!writes&&!gscTestBusy);
+   gun.generation++;MUST(!G_Cod1GscPlayerGunRelease(&hit,&gun));gun.generation--;
+   hit.attacker.entity.generation++;MUST(!G_Cod1GscPlayerGunRelease(&hit,&gun));hit.attacker.entity.generation--;
+   MUST(!G_Cod1GscPlayerGunRelease(&hit,&hit.owner));
+   MUST(G_Cod1GscPlayerGunRelease(&hit,&gun)&&!writes&&!gscTestBusy);
+   gscTestBusy=1;level.time+=50;level.framenum++;
+   MUST(gsc_session_r237_frame_begin(s,gscTestId,level.time,&gen,error,sizeof(error)));
+   MUST(gsc_session_r237_run_current_bucket(s,gscTestId,gen,error,sizeof(error)));
+   MUST(gsc_session_r237_advance_exclusive(s,gscTestId,gen,error,sizeof(error)));
+   /* 45DFA0 adds at the bucket head. Damage arrives first, so
+    * the later owner waiter runs before its damage peer. */
+   MUST(writes==2&&records[0]==33&&records[1]==17);
+   puts("PASS player damage then gun release, deferred waiters and 4 stale or busy refusals");
+  }else if(bad==34){
    uint64_t gen,old=gscTestId;
    MUST(ok&&G_Cod1MapBlastPlayerFilter(41)<0);
    gscTestBusy=0;
@@ -471,7 +497,7 @@ int main(void){
  gscTestEntityMode=43;gscTestTurret.selected=gscTestTurret.nativeThreads=0;
  gscVehicleFramesSelected=gscOrdinaryBspSelected=1;
  for(int stack=0;stack<=1;stack++){
-  for(int bad=0;bad<=34;bad++)trial(stack,bad);
+  for(int bad=0;bad<=35;bad++)trial(stack,bad);
   puts("PASS 24 typed vehicle area and direct chains, single delivery, 24 rejection paths");
   puts("PASS physical radius filter across modules, two time buckets, stale map, session and reload");
   puts("PASS active WORLD blast trigger, distinct death, deferred waiter and 4 payload refusals");

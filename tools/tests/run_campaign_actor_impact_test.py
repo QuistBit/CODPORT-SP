@@ -92,8 +92,10 @@ static int ActorMapDeathPoseLease(const GscEntityRef*r,cod1ActorLease_t*l){
 }
 /* impact scope */
 static cod1ActorCriticalState_t ActorStateQueueKernel(cod1ActorRecord_t*a){return a->critical;}
+/* gun pain */
 static int ActorDamageProjection(cod1ActorRecord_t*a,uint64_t runtime,int killed,
- const cod1ActorLease_t*p,const GscEntityRef*launcher,int physical,cod1ActorCriticalState_t*out){
+ const cod1ActorLease_t*p,const GscEntityRef*launcher,int physical,cod1ActorCriticalState_t*out,C1GunPain*gun){
+ memset(gun,0,sizeof(*gun));
  int active=a->turretMount.currentStack[0];cod1ActorLease_t l;
  if(active!=6&&!ActorDamageImpactLease(&a->owner,&l,killed&&physical))return SD_INVALID;
  return SDQueuePlan(&a->critical,killed,active,0,out);
@@ -132,12 +134,15 @@ static int G_Cod1GscPlayerImpactEvent(GscCombatEventTicket*t,int take,int damage
  if(fault==4&&damage)cod1GenericActors->runtime++;
  return 1;
 }
+static int G_Cod1GscPlayerGunRelease(const GscCombatEventTicket*t,const GscEntityRef*g){
+ assert(0);return 0;
+}
 /* damage attacker */
 static int ActorDamageFinish(GscEntityRef r,uint64_t serial,uint64_t runtime,const float*point,
- const C1ScriptDamage*plan,int killed,const cod1ActorLease_t*p,const GscEntityRef*launcher,unsigned group,int physical){
+ const C1ScriptDamage*plan,int killed,const cod1ActorLease_t*p,const GscEntityRef*launcher,unsigned group,int physical,C1GunPain*gun){
  cod1ActorRecord_t*a=cod1Actors;cod1ActorCriticalState_t after;
  assert(point&&physical&&runtime==66&&serial==10&&ActorRefEqual(&r,&victim.entity));
- int result=ActorDamageProjection(a,runtime,killed,p,launcher,physical,&after);
+ int result=ActorDamageProjection(a,runtime,killed,p,launcher,physical,&after,gun);
  assert(result!=SD_INVALID);if(result==SD_PENDING)a->critical=after;
  ActorDamageAttacker(a,p,launcher);if(killed)a->alive=0;
  a->damageTaken21c=plan->take;a->damageLocation230=1+group;lastGroup=group;finishes++;
@@ -216,6 +221,8 @@ static void physical(void){
   h.direction[0]=3;h.direction[1]=4;h.incident=amount;
   assert(ActorBulletStrikePlan(&h)&&ActorBulletStrikeCurrent(&h));
   assert(h.location==location&&h.plan.take==take&&h.health==100&&!finishes&&!events);
+  bad=h;bad.gunPain.stop++;assert(!ActorBulletStrikeCurrent(&bad));
+  bad=h;bad.gunPain.gun.generation++;assert(!ActorBulletStrikeCurrent(&bad));
   bad=h;bad.part.topology++;assert(!ActorBulletStrikeCurrent(&bad));
   bad=h;bad.source.serial++;assert(!ActorBulletStrikeCurrent(&bad));
   bad=h;bad.source.entity.epoch++;assert(!ActorBulletStrikeCurrent(&bad));
@@ -434,6 +441,8 @@ def main():
     a = shot.index("typedef struct {\n cod1ActorLease_t source,victim;")
     b = shot.index("} C1ActorBulletStrike;", a) + len("} C1ActorBulletStrike;")
     finish = (ROOT / "src/game/gsc_host/g_cod1_actor_damage_finish.inc").read_text(encoding="utf-8")
+    gun_def = finish[finish.index("typedef struct { GscEntityRef gun; int stop;"):finish.index("} C1GunPain;")+len("} C1GunPain;")]
+    code = code.replace("/* gun pain */", gun_def)
     start = finish.index("static void ActorDamageAttacker(")
     code = code.replace("/* damage attacker */", finish[start:finish.index("\n}", start) + 2])
     x = finish.index("static int ActorDamageFoe(")

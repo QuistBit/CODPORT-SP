@@ -176,3 +176,27 @@ int G_Cod1GscPlayerImpactEvent(const GscCombatEventTicket*ticket,int take,int da
        gscTestBusy||gscTestStopRequested||gscTestCompleted)return 0;
     return GscTestCombatEvent(ticket,damage?"damage":"death",take,damage,&delivered)&&delivered;
 }
+/* 6D230 from an external player impact. This event has no payload.
+ * A script-fired bullet uses the invoking VM's ordered shot instead. */
+int G_Cod1GscPlayerGunRelease(const GscCombatEventTicket*ticket,const GscEntityRef*gun){
+    GscEntityRef owner;
+    GscCombatEventTicket hit;
+    char error[GSC_SESSION_ERROR_CAP];
+    int accepted,awakened=0;
+    if(!ticket||!ticket->tracked||ticket->attacker.kind!=GSC_EVENT_ENTITY||
+       ticket->attacker.entity.slot||ticket->attackerAddress!=g_entities||
+       !gun||!gun->slot||gun->slot>=ENTITYNUM_WORLD||gun->slot==ticket->owner.slot||
+       gun->epoch!=ticket->owner.epoch||!gun->generation||!gscTestSession||
+       gscTestBusy||gscTestStopRequested||gscTestCompleted)return 0;
+    owner=*gun;hit=*ticket;
+    if(!GscTestEnter())return 0;
+    accepted=G_Cod1MapEntities()&&g_gametype.integer==GT_SINGLE_PLAYER&&
+       GscTestModuleReadCurrent()&&gscTestEntityMode==43&&!gscTestStopRequested&&!level.restarted&&
+       GscTestCombatSourceCurrent(&hit)&&G_Cod1GscTestCombatCurrent(&hit)&&
+       G_Cod1EntitySameAllocation(&owner)&&G_Cod1EntitySameAllocation(&hit.attacker.entity)&&
+       gsc_session_notify_entity(gscTestSession,gscTestId,&owner,"turretownerchange",&awakened,error,sizeof(error))&&
+       !gscTestStopRequested&&!level.restarted;
+    GscTestLeave();
+    return accepted&&G_Cod1EntitySameAllocation(&owner)&&G_Cod1EntitySameAllocation(&hit.attacker.entity)&&
+           G_Cod1GscTestCombatCurrent(&hit);
+}

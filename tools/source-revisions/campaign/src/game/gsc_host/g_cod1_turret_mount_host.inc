@@ -77,6 +77,7 @@ int G_Cod1TurretMountFrame(int now,int(*current)(void*),int(*notify)(void*,const
    next.currentStack[0]=3;critical.command_count=0;next.mounted=1;next.occupiedGun=gun;next.pendingOwnerNotify=1;next.pendingStand=1;
    if(!TurretMountRelative(&next,&actor,&gun))goto done;oldGun=newGun=*r;newGun.actor=actor;
    next.pendingStateNotify=newGun.tracking.trackingState!=0;newGun.tracking.trackingState=0;newGun.tracking.flags=(newGun.tracking.flags&~0xf8u)|0x100u;
+   memset(&newGun.attacker58,0,sizeof(newGun.attacker58));
    newGun.config.minYaw=-newGun.arc[1];newGun.config.maxYaw=newGun.arc[0];
    if(current(context)!=1||epoch!=cod1EntityEpoch||now!=level.time||!TurretMountLease(&actor,&lease)||!(r=TurretFind(&gun))||memcmp(r,&oldGun,sizeof(oldGun))||memcmp(&cod1Actors[i].turretMount,&before,sizeof(before))||memcmp(&cod1Actors[i].critical,&oldCritical,sizeof(oldCritical))||!TurretMountNoEnemy(&actor))goto done;
    if(!ActorTransferClockAtMount(&lease,now))goto done;

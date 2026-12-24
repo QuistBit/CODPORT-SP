@@ -37,7 +37,7 @@ typedef struct {
     int hullDamage,hullLethal;
     /* One record per trace, including the initial ray (depth 0..12).
      * This list belongs to one VM invocation and never crosses the public ABI. */
-    struct { GscEntityRef owner; int amount,lethal,afterPlayer; } struck[13];
+    struct { GscEntityRef owner,released; int amount,lethal,afterPlayer; } struck[13];
     unsigned strikes;
     int line,delivering;
 } R232ActorLookLease;
@@ -117,10 +117,10 @@ int R232MapVehicleBullet(int(*current)(void*),void*ctx,const GscActorLookRequest
 /* Stage physical contacts on the live shot without delivering an event
  * from the middle of a GAME callback. The player has a separate reply. */
 int R232MapActorBullet(int(*current)(void*),void*ctx,const GscActorLookRequest*q,
-                       const GscEntityRef*victim,int amount,int lethal,int afterPlayer){
+                       const GscEntityRef*victim,int amount,int lethal,int afterPlayer,const GscEntityRef*gun){
     R232ActorLookLease*l=ctx;
     GscRuntime*r;
-    GscEntityRef hit;
+    GscEntityRef hit,released={0};
     int ok;
     unsigned n;
     if(current!=actor_look_current||!l||l->checking||!q||!victim||amount<=0||
@@ -131,16 +131,24 @@ int R232MapActorBullet(int(*current)(void*),void*ctx,const GscActorLookRequest*q
        !victim->slot||!victim->generation||victim->epoch!=l->entity.epoch||
        victim->slot==l->entity.slot||!(r=l->runtime)||!r->map_actor_look_enabled||
        !r->event_payloads_enabled||!r->endon_enabled||!r->r237_frame_buckets_enabled)return 0;
+    if(gun){
+        if(lethal||!gun->slot||!gun->generation||gun->epoch!=victim->epoch||
+           gun->slot==l->entity.slot||gun->slot==victim->slot)return 0;
+        released=*gun;
+    }
     for(unsigned i=0;i<n;++i)
-        if(l->struck[i].owner.slot==victim->slot||l->struck[i].afterPlayer>afterPlayer)return 0;
+        if(l->struck[i].owner.slot==victim->slot||l->struck[i].afterPlayer>afterPlayer||
+           l->struck[i].released.slot==victim->slot||
+           (gun&&(l->struck[i].owner.slot==released.slot||l->struck[i].released.slot==released.slot)))return 0;
     hit=*victim;
     l->delivering=1;
-    ok=actor_look_current(l)&&state_entity_live(r,&hit)==1&&actor_look_current(l)&&
-       !memcmp(&hit,victim,sizeof(hit))&&!memcmp(q,l->expected,sizeof(*q));
+    ok=actor_look_current(l)&&state_entity_live(r,&hit)==1&&
+       (!gun||(state_entity_live(r,&released)==1&&!memcmp(&released,gun,sizeof(released))))&&
+       actor_look_current(l)&&!memcmp(&hit,victim,sizeof(hit))&&!memcmp(q,l->expected,sizeof(*q));
     l->delivering=0;
     if(!ok||l->strikes!=n)return 0;
     l->struck[n].owner=hit;l->struck[n].amount=amount;l->struck[n].lethal=lethal;
-    l->struck[n].afterPlayer=afterPlayer;
+    l->struck[n].afterPlayer=afterPlayer;l->struck[n].released=released;
     ++l->strikes;
     return 1;
 }
@@ -170,8 +178,11 @@ static int actor_look_hits(R232ActorLookLease*l,const GscActorLookReply*reply,in
         if(kind!=GSC_ACTOR_LOOK_SHOOT||l->strikes>13||
            l->strikes+(amount!=0)+(l->hullDamage!=0)>13)return 0;
         for(unsigned i=0;i<l->strikes;++i){
+            const GscEntityRef*gun=&l->struck[i].released;
             if((l->struck[i].afterPlayer&&!amount)||
                (l->hullDamage&&l->struck[i].owner.slot==l->hull.slot)||
+               (gun->epoch&&(l->struck[i].lethal||(l->hullDamage&&l->hull.slot==gun->slot)||
+                             state_entity_live(r,gun)!=1))||
                state_entity_live(r,&l->struck[i].owner)!=1)return 0;
         }
         if(!actor_look_current(l))return 0;
@@ -185,6 +196,13 @@ static int actor_look_hits(R232ActorLookLease*l,const GscActorLookReply*reply,in
         if(i==l->strikes)break;
         if(((i||l->struck[i].afterPlayer)&&(!actor_look_current(l)||state_entity_live(r,&l->struck[i].owner)!=1))||
            !actor_look_hit(r,&l->struck[i].owner,&l->entity,l->struck[i].amount,l->struck[i].lethal,line))return -1;
+        if(l->struck[i].released.epoch){
+            const GscEntityRef*gun=&l->struck[i].released;
+            /* The gun changes hands after this damage and before the next
+             * penetrating contact, never by recursively entering Session. */
+            if(!actor_look_current(l)||state_entity_live(r,gun)!=1||
+               entity_notify_internal(r,gun,"turretownerchange")<0||r->error[0])return -1;
+        }
     }
     if(l->hullDamage&&(((player.generation||l->strikes)&&(!actor_look_current(l)||state_entity_live(r,&l->hull)!=1))||
        !actor_look_hit(r,&l->hull,&l->entity,l->hullDamage,l->hullLethal,line)))return -1;

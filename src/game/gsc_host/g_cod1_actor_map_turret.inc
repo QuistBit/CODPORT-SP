@@ -89,6 +89,7 @@ static int ActorMapTurretStart(C1MapEngagement*c,C1TRecord*r,int source,int resu
  a->combat.active=0;memset(&a->combat.enemy,0,sizeof(a->combat.enemy));
  r->actor=l->entity;r->tracking.trackingState=0;
  r->tracking.flags=(r->tracking.flags&~(resume?0xe8u:0xf8u))|0x100u;
+ if(!resume)memset(&r->attacker58,0,sizeof(r->attacker58));
  r->config=config;
  ActorMapTurretResetOrders(l,orders);
  ActorMapRetireCommit(a,path);

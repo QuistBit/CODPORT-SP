@@ -183,12 +183,13 @@ typedef struct {
  unsigned location;
  float point[3],direction[3];
  C1ScriptDamage plan;
+ C1GunPain gunPain;
 } C1ActorBulletStrike;
 static int ActorBulletStrikePlan(C1ActorBulletStrike*);
 static int ActorBulletStrikeCurrent(const C1ActorBulletStrike*);
 static int ActorBulletStrikeCommit(const C1ActorBulletStrike*);
 extern int MapSessionActorBullet(int(*)(void*),void*,const GscActorLookRequest*,
-                                 const GscEntityRef*,int,int,int);
+                                 const GscEntityRef*,int,int,int,const GscEntityRef*);
 typedef struct {
  cod1ActorLease_t player;
  cod1VehicleBullet_t hull;
@@ -439,7 +440,8 @@ static int ActorShoot(C1ALCall*c,const GscActorLookRequest*q,GscActorLookReply*o
   if(!h->plan.take)continue;
   stage=13;
   if(!MapSessionActorBullet(c->current,c->ctx,c->source,&h->victim.entity,h->plan.take,
-       h->plan.after<=0,h->afterPlayer&&!(contact.flags&FL_GODMODE))||
+       h->plan.after<=0,h->afterPlayer&&!(contact.flags&FL_GODMODE),
+       h->gunPain.stop?&h->gunPain.gun:NULL)||
      !ActorLookFence(c)||!ActorFireTargetCurrent(&fire)||!ActorBulletContactCurrent(&contact)||
      !G_Cod1EntitySameAllocation(&events[0])||(impactEvent&&!G_Cod1EntitySameAllocation(&events[1])))goto done;
  }

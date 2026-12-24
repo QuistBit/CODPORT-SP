@@ -16,6 +16,9 @@ typedef struct {
  float controls[3],arc[4];
  int animated;float phases[2],weights[2];
  c1ttConfig_t config;c1ttState_t tracking;
+ /* Private +58 records the Sentient which caused bit 0x10. The
+  * historical pair alone never establishes a current target. */
+ Cod1ObservationTarget attacker58;
  c1tpStaticPose_t pose;c1tpWorldFlash_t flash;unsigned nativeContents;int team;
 } C1TRecord;
 static int TurretAnimationGunSamples(const C1TRecord *,int,float[2],float[2]);
