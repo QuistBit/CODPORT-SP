@@ -370,6 +370,18 @@ fail:
     return 0;
 }
 
+/* The controlled frame may reopen or consume an already delivered
+ * packet between predictive calls. No script is executing in the
+ * publication below. The caller has checked the transferred owner. */
+static int ActorReserveFrameMetadata(const C1GARecord*r,uint64_t frame){
+    C1ActorReserve*s=&cod1ActorReserve;
+    if(G_Cod1ActorReserveSettled())return 1;
+    if(cod1NativeAnimEnabled||frame!=s->phase.selectedFrame||
+       !ActorReserveOwnerCurrent(r,frame)||s->revision>=UINT64_MAX-1)return 0;
+    ++s->revision;
+    return 1;
+}
+
 /* LerpPosition owns the real entity transform, not the physics origin.
  * Pin just the affected fields across the VM callback. Rollback uses
  * the same physical spans as Begin/End, including both port mirrors. */

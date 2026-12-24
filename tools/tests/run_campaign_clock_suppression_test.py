@@ -39,6 +39,7 @@ static int ActorFaceFrameReadCurrent(C1FaceFrameCall*c){
      !memcmp(cod1FaceFrames+c->lease.actorIndex,&c->frame,sizeof(c->frame));
 }
 static int ActorMapClockFrame(const C1FaceFrameCall*c){return 0;}
+static int ActorReserveFrameMetadata(const C1GARecord*r,uint64_t frame){abort();return 0;}
 static int ActorControllerMapFrame(const C1FaceFrameCall*c){return 0;}
 static int ActorFaceFrameClosure(const C1GARecord*r){return readFailure!=7&&r==holder.tree;}
 static void ActorXAnimAcceptMetadata(C1GARecord*r,uint64_t last){CHECK(r->revision==last+1);++published;}

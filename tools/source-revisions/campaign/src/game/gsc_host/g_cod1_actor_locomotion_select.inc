@@ -364,13 +364,38 @@ static int ActorOrdinaryClockOwner(const C1GARecord*r){
  return ActorOrdinarySourceCurrent(r)&&!cod1NormalRecords[r->lease.actorIndex]&&
         cod1Actors[r->lease.actorIndex].scriptedAux.record==FRESH_AUX_EMPTY;
 }
+/* A MAIN can park inside prediction while its own thread relays a
+ * notetrack. The 571E1 transfer still precedes 1EEB0. 696E0 writes
+ * class 1 for the speculative movement only. The saved class and
+ * the selected controller must continue to identify the death path. */
+static int ActorMapReservedMain(const cod1ActorRecord_t*a,const GscActorControllerRequest*q){
+ const C1ActorReserve*s=&cod1ActorReserve;
+ const cod1ActorReadPhase_t*p=&s->phase;
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ unsigned i=s->lease.actorIndex;
+ return i<COD1_ACTOR_CAPACITY&&a==cod1Actors+i&&q->locomotion_source==GSC_MAP_DEATH&&
+    !cod1NativeAnimEnabled&&s->record==cod1GenericActors+i&&
+    p->instance&&p->session&&p->session==cod1GenericMapOwner.id&&
+    p->epoch==cod1EntityEpoch&&p->generation==q->frame_generation&&
+    p->selectedFrame==p->generation&&p->selectedFrame==m->lastSelectionFrame&&
+    p->now==level.time&&p->now==q->now_ms&&p->previousTime==level.previousTime&&
+    p->gameFrame==level.framenum&&p->selection&&p->selection==m->selectionSerial&&
+    p->actorSerial==s->lease.serial&&p->actorSerial==q->actor_serial&&
+    s->runtime==q->runtime_identity&&s->catalog==q->catalog_identity&&
+    ActorRefEqual(&q->entity,&s->lease.entity)&&p->treeIdentity==s->identity&&
+    m->currentSource==GSC_MAP_DEATH&&a->mapPath.frame==p->generation&&
+    !s->fields.image[12]&&m->nativeClass268<=1&&ActorMapDeathSource(a)&&
+    a->dobj.present&&s->topology&&a->dobj.summary.topologySerial==s->topology&&
+    ActorReserveOwnerCurrent(s->record,p->generation);
+}
 static int ActorLocomotionAnimationScope(const cod1ActorRecord_t*a,const GscActorControllerRequest*q){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  if(cod1GenericMapOwner.program)
   return GscMapOrdinarySource(q->locomotion_source)&&
    ActorLocomotionControllerCurrent(a,q->actor_serial)&&m->currentSource==q->locomotion_source&&
    m->selectionSerial&&m->lastSelectionFrame==q->frame_generation&&!m->resumed4&&
-   m->nativeClass268==a->mapPath.kind&&a->mapPath.frame==q->frame_generation&&
+   (G_Cod1ActorReserveSettled()?m->nativeClass268==a->mapPath.kind:ActorMapReservedMain(a,q))&&
+   a->mapPath.frame==q->frame_generation&&
    a->mapPath.source==m->currentSource&&a->mapPath.goal==a->goal.assignment;
  return (q->locomotion_source==1||q->locomotion_source==2)&&
   ActorLocomotionControllerCurrent(a,q->actor_serial)&&m->currentSource==q->locomotion_source&&

@@ -201,7 +201,7 @@ int prediction_call(void*,const GscActorMethodRequest*,GscActorMethodReply*,char
 
 
 def physical():
-    text = fixture().split("static void register_event(void)")[0]
+    text = fixture().split("static void calendar_relay(void)")[0]
     start = text.index("static int interrupted;")
     end = text.index("static const c1XAnimTree_t*ActorMapTreeForLease(", start)
     text = text[:start]+text[end:]

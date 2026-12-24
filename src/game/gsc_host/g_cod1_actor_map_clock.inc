@@ -30,6 +30,19 @@ C1MCResources G_Cod1ActorMapClockResources(void){
                      cod1LocoResources.revision,cod1FaceResources.revision,cod1ScriptedResources.revision};
     return a;
 }
+/* Only the controller for the transferred MAIN can reuse its journal.
+ * The driver's regular PREPARE/STEP and other Actors remain excluded. */
+static int ActorMapReservedClock(const C1MCOperation*o){
+    const C1ControllerAnimationOperation*c=&cod1ControllerAnimation;
+    const C1MapControllerStep*m=&c->map;
+    return !cod1MapActorCall&&c->busy&&!c->cancelled&&m->mapped&&!m->address&&
+        c->lease.actorIndex<COD1_ACTOR_CAPACITY&&!o->owner.model&&!o->owner.body&&
+        !o->operation&&!o->q->stage&&m->selection==cod1ActorReserve.phase.selection&&
+        !memcmp(&m->frame,o->q,sizeof(m->frame))&&!memcmp(&m->owner,&o->owner,sizeof(m->owner))&&
+        !memcmp(&c->lease,&o->owner.lease,sizeof(c->lease))&&o->owner.identity==cod1ActorReserve.identity&&
+        !memcmp(&c->lease,&cod1ActorReserve.lease,sizeof(c->lease))&&
+        ActorMapReservedMain(cod1Actors+c->lease.actorIndex,&c->q);
+}
 static int ActorMapClockOwner(const C1MCOperation*o){
     const C1MCRequest*q=o->q;
     const cod1ActorLease_t*l=&o->owner.lease;
@@ -49,7 +62,8 @@ static int ActorMapClockOwner(const C1MCOperation*o){
        !C1AGO14_Matches(&cod1GenericSourceOrder,C1GA_COUNT,cod1EntityEpoch,q->binding.key.program)||
        !resources.bankGeneration||memcmp(&resources,&q->binding.resources,sizeof(resources))||
        cod1MapTrees.closing||cod1MapTrees.poseBusy||cod1MapTrees.moving||cod1MapTrees.deferred[i].used||
-       cod1MapReview||cod1DisplacedReview||cod1ActorLookOperation.busy||!G_Cod1ActorReserveSettled()||
+       cod1MapReview||cod1DisplacedReview||cod1ActorLookOperation.busy||
+       (!G_Cod1ActorReserveSettled()&&!ActorMapReservedClock(o))||
        cod1ControllerOperation.busy||cod1ActorCriticalBusy||cod1NormalOperation.busy||cod1NormalUpdate.busy||
        cod1TurretAnimationOperation.busy||freshOperation.busy||
        !ActorClockLease(&l->entity,&current)||memcmp(l,&current,sizeof(current))||

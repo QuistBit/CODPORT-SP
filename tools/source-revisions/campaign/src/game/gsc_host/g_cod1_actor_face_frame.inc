@@ -444,7 +444,9 @@ static int ActorFaceFrameCommitMetadata(C1FaceFrameCall *c,const C1FaceFrame *ne
  int map;
  if(!ActorFaceFrameReadCurrent(c))return 0;
  map=ActorMapClockFrame(c);
- if(!map&&!ActorFaceFrameClosure(c->tree))return 0;
+ if(map){
+  if(!ActorReserveFrameMetadata(c->tree,next->frame))return 0;
+ }else if(!ActorFaceFrameClosure(c->tree))return 0;
  ActorFaceFramePublish(c,next);
  if(map||ActorControllerMapFrame(c))cod1MapTrees.projection[c->lease.actorIndex].record=c->tree->revision;
  else ActorXAnimAcceptMetadata(c->tree,c->saved.revision);
@@ -532,13 +534,22 @@ static int ActorXAnimFrameCommit(C1FaceFrameCall *c,const C1FaceFrame *next,c1XA
   const c1XAnimChange_t *e=tx->changes+i;
   if(!e->present && r->notify->pending[e->ordinal])return 0;
  }
- previous=r->tick;
- r->tick=next->tick;
- ActorXAnimFrameMirror(r,tx,1);
- if((!map&&!ActorFaceFrameClosureNative(r,tx)) || !C1XAnimApply(tx)){
+ if(map&&!G_Cod1ActorReserveSettled()){
+  /* 1EEB0 can step after a predicting MAIN yields to a note relay.
+   * Keep the original frame preparation. Validate and journal the
+   * sparse rows before mirroring them into GAME, without a VM call. */
+  if(next->tick!=r->tick||next->frame!=cod1ActorReserve.phase.selectedFrame||
+     !ActorReserveExchange(r,next->frame,tx,1))return 0;
   ActorXAnimFrameMirror(r,tx,0);
-  r->tick=previous;
-  return 0;
+ }else{
+  previous=r->tick;
+  r->tick=next->tick;
+  ActorXAnimFrameMirror(r,tx,1);
+  if((!map&&!ActorFaceFrameClosureNative(r,tx)) || !C1XAnimApply(tx)){
+   ActorXAnimFrameMirror(r,tx,0);
+   r->tick=previous;
+   return 0;
+  }
  }
  /* A retired row releases its registration. A queued face packet already
   * owns its strings and generation; a legacy pending receipt fenced above

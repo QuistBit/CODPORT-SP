@@ -88,6 +88,34 @@ static int G_Cod1GscMapPredictionEdit(const GscActorAnimationRequest*q,const cod
  return !denied&&q->now_ms==p->now&&p==&cod1ActorReserve.phase;
 }
 """
+CALENDAR = r"""
+typedef struct {
+ C1MCRequest frame;C1MCPrepared owner;void*address;uint64_t selection;int mapped;
+} C1MapControllerStep;
+typedef struct {
+ C1MapControllerStep map;int busy,cancelled;
+ GscActorControllerRequest q;cod1ActorLease_t lease;
+} C1ControllerAnimationOperation;
+static C1ControllerAnimationOperation cod1ControllerAnimation;
+typedef struct {
+ cod1ActorLease_t lease;
+ C1GARecord*tree,saved;
+ c1XAnimTxn_t*xanim;
+} C1FaceFrameCall;
+static int ActorFaceFrameReadCurrent(C1FaceFrameCall*c){
+ return c->tree==cod1GenericActors&&!memcmp(c->tree,&c->saved,sizeof(c->saved));
+}
+static int ActorMapClockFrame(const C1FaceFrameCall*c){
+ C1MapControllerStep*m=&cod1ControllerAnimation.map;
+ C1MCOperation read={0};
+ read.q=&m->frame;read.owner=m->owner;
+ return ActorMapReservedClock(&read);
+}
+static int ActorControllerMapFrame(const C1FaceFrameCall*c){abort();return 0;}
+static int ActorFaceFrameClosure(const C1GARecord*r){abort();return 0;}
+static int ActorFaceFrameClosureNative(const C1GARecord*r,c1XAnimTxn_t*tx){abort();return 0;}
+static void ActorXAnimAcceptMetadata(C1GARecord*r,uint64_t last){abort();}
+"""
 CASE = r"""
 static void map_placement(void){
  c1XAnimTxn_t tx;
@@ -123,6 +151,79 @@ static void verify_owner(int map){
   assert(cod1MapTrees.projection[0].tree==o->tree.revision);
   assert(cod1MapTrees.projection[0].record==r->revision);
  }else assert(o->importChecked&&o->importedRevision==r->revision);
+}
+static void calendar_relay(void){
+ cod1ActorRecord_t*a=cod1Actors;
+ C1FaceFrame*f=cod1FaceFrames;
+ C1ControllerAnimationOperation*c=&cod1ControllerAnimation;
+ C1MapControllerStep*m=&c->map;
+ GscActorControllerRequest*q=&c->q;
+ C1MCOperation read={0};
+ C1MCRequest input={0};
+ C1FaceFrameCall call={0};
+ C1FaceFrame next;
+ cod1ActorReadPhase_t previous=supplied;
+ c1XAnimTxn_t tx;
+ supplied.instance=&supplied;supplied.selectedFrame=frame;
+ supplied.gameFrame=level.framenum=7;supplied.previousTime=level.previousTime=100;
+ cod1GenericMapOwner.id=supplied.session;
+ level.time=f->tick;f->gameFrame=level.framenum;f->frame=frame;f->done=1;
+ a->mapPath.category=a->defaults.allocation.cell025c=4;
+ a->mapPath.frame=a->scriptedController.lastSelectionFrame=frame;
+ a->mapPath.source=a->scriptedController.currentSource=GSC_MAP_DEATH;
+ a->mapPath.goal=a->goal.assignment=a->defaults.allocation.cell0120=1;
+ a->combat.active=1;a->combat.receipt=a->goalGraphReceipt=3;
+ a->scriptedController.timer28=400;a->scriptedController.actorSerial=a->serial;
+ a->scriptedController.selectionSerial=supplied.selection;
+ q->entity=r->lease.entity;q->actor_serial=r->lease.serial;q->runtime_identity=r->runtime;
+ q->catalog_identity=r->catalog;q->frame_generation=frame;q->now_ms=level.time;q->locomotion_source=GSC_MAP_DEATH;
+ read.owner.lease=m->owner.lease=c->lease=call.lease=r->lease;
+ read.owner.identity=m->owner.identity=o->identity;
+ input.generation=frame;input.now=f->tick;input.gameFrame=level.framenum;input.previous=100;
+ m->frame=input;read.q=&input;m->mapped=c->busy=1;m->selection=supplied.selection;
+ call.tree=r;
+ assert(ActorReserveBegin(r,o,&supplied,321));
+ a->scriptedController.nativeClass268=1;
+ assert(ActorMapReservedMain(a,q)&&ActorMapReservedClock(&read));
+#define LOST(x) do{(x)++;assert(!ActorMapReservedClock(&read));(x)--;}while(0)
+ LOST(c->cancelled);LOST(c->lease.serial);LOST(m->selection);LOST(input.generation);
+ LOST(read.owner.body);LOST(read.owner.model);LOST(read.operation);LOST(read.owner.identity);LOST(q->entity.generation);LOST(q->catalog_identity);
+ LOST(q->actor_serial);LOST(q->runtime_identity);LOST(q->frame_generation);LOST(q->locomotion_source);
+ LOST(cod1ActorReserve.phase.gameFrame);LOST(cod1ActorReserve.phase.previousTime);
+ LOST(cod1ActorReserve.phase.session);LOST(cod1ActorReserve.phase.selectedFrame);
+ LOST(cod1ActorReserve.phase.actorSerial);LOST(cod1ActorReserve.phase.treeIdentity);
+ LOST(a->scriptedController.nativeClass268);LOST(a->dobj.summary.topologySerial);LOST(r->revision);
+ LOST(cod1ActorReserve.fields.image[12]);LOST(a->mapPath.frame);LOST(cod1ActorReserve.revoked);
+#undef LOST
+ cod1MapActorCall=&read;assert(!ActorMapReservedClock(&read));cod1MapActorCall=NULL;
+ call.saved=*r;next=*f;next.frame++;next.open=1;next.done=0;
+ assert(!ActorFaceFrameCommitMetadata(&call,&next)&&!f->open&&f->done);
+ --next.frame;
+ assert(ActorFaceFrameCommitMetadata(&call,&next)&&ActorReserveCurrent(r,frame));
+ for(int k=1;k>=0;k--){
+  call.saved=*r;call.xanim=&tx;
+  assert(C1XAnimStart(&tx,&o->tree));
+  assert(C1XAnimStep(&tx,catalog,frequency,.05f,1,1,&packet));
+  assert(packet.resume==k&&packet.count==k);
+  next=*f;next.open=next.count=k;next.done=!k;
+  ++next.tick;
+  assert(!ActorXAnimFrameCommit(&call,&next,&tx)&&ActorReserveCurrent(r,frame));
+  --next.tick;
+  assert(ActorXAnimFrameCommit(&call,&next,&tx));
+  C1XAnimDiscard(&tx);
+  assert(ActorReserveCurrent(r,frame)&&nodes[1].phase==(k?.1925f:.375f)&&notify.flags[1].cursor==1);
+  if(k){
+   call.saved=*r;next.count=0;
+   assert(ActorFaceFrameCommitMetadata(&call,&next)&&ActorReserveCurrent(r,frame));
+  }
+ }
+ assert(!f->open&&f->done&&!f->count);
+ memset(c,0,sizeof(*c));
+ assert(ActorReserveEnd(r,frame)&&!a->scriptedController.nativeClass268);
+ assert(f->done&&!f->open&&f->frame==frame&&!memcmp(original,nodes,sizeof(nodes)));
+ assert(notify.generation[1]==42&&!notify.flags[1].cursor&&notify.flags[1].token==2);
+ verify_owner(1);supplied=previous;
+ f->done=0;
 }
 static void register_event(void){
  C1ActorXAnimCommand edit={0};
@@ -236,6 +337,7 @@ static void rollback(int map){
  g_entities[46].r.currentOrigin[1]=.25f;
  SetUp(map);
  verify_owner(map);
+ if(map)calendar_relay();
  assert(ActorReservePhysical(r,frame,&phase,&topology)&&topology==321);
  if(map){
   nodes[1].phase=.5f;assert(!ActorReserveBegin(r,o,&phase,topology));nodes[1].phase=.125f;
@@ -281,7 +383,7 @@ static void rollback(int map){
 }
 int main(void){
  rollback(0);rollback(1);
- puts("PASS course and map tree rollback, partial and full clock, 26 clock ordinals, flagged command, orientation, LerpPosition, suppression, pose, notification, stale owners and retirement");
+ puts("PASS course and map tree rollback, controller relay and frame journal, partial and full clock, 26 clock ordinals, flagged command, orientation, LerpPosition, suppression, pose, notification, stale owners and retirement");
  return 0;
 }
 """
@@ -344,6 +446,14 @@ def source():
         actor("locomotion_select", "static int ActorMapDeathPlayback(", "static int ActorMapRouteDomain("),
         actor("path_step", "static int ActorMapManualPosition(", "static int ActorMapMotionStep("),
         actor("reserve", "/* LerpPosition owns", "static uint64_t ActorPredictionResources("),
+        actor("locomotion_select", "static int ActorMapReservedMain(", "static int ActorLocomotionAnimationScope("),
+        actor("map_clock", '#include "g_cod1_map_clock.h"', "/* Map clock calls never overlap."),
+        CALENDAR[:CALENDAR.index("static int ActorMapClockFrame(")],
+        actor("map_clock", "static int ActorMapReservedClock(", "static int ActorMapClockOwner("),
+        CALENDAR[CALENDAR.index("static int ActorMapClockFrame("):],
+        actor("map_clock", "static int ActorMapClockChanges(", "static int ActorMapClockDeliver("),
+        actor("face_frame", "static void ActorFaceFramePublish(", "static void ActorFaceFramePublishStage("),
+        actor("face_frame", "static int ActorXAnimFrameCommit(", "static int ActorXAnimRunFrame("),
         "static void map_placement(void);", sample, CASE,
     ))
 
