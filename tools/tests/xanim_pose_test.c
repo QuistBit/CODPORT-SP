@@ -139,6 +139,49 @@ static void Rechamber(void) {
     }
 }
 
+/* Reuse the same source channels for a mounted actor and its outgoing
+ * blend. Cover the two heights and two yaw samples in each of two groups,
+ * plus an independent facial clip. No positional role for a resource id. */
+static void TurretBlends(void) {
+    const unsigned pair[3][8] = {
+        {1402,1403,1410,1411,1427,1428,1435,1436},
+        {1344,1345,1350,1351,1363,1364,1369,1370},
+        {1363,1364,1369,1370,1382,1383,1388,1389}
+    };
+    unsigned p, n, k, linked = 0;
+    for (n = 1; n < C1ASP14_CATALOG; ++n) {
+        if (defs[n].children) continue;
+        if (n == 48 || n == 49) {
+            assert(c1asp14Definition[n].leaf == -2);
+            continue;
+        }
+        assert(c1asp14Definition[n].leaf >= 0);
+        if (C1AGT14_Descendant(defs, n, 1339)) ++linked;
+    }
+    assert(linked == 117);
+    for (p = 0; p < 3; ++p) {
+        c1XAnimTxn_t tx;
+        c1asp14Packet_t packet, copy;
+        c1asp14Decoded_t decoded;
+        float payload[C1ASP14_WORDS];
+        Begin();
+        assert(C1XAnimStart(&tx, &tree));
+        for (k = 0; k < 8; ++k)
+            SetPath(&tx, pair[p][k], (k + 1) / 16.f);
+        SetPath(&tx, 1901, .875f);
+        assert(C1XAnimCommit(&tx) && Compare());
+        assert(C1XAnimCollectPose(&tree, &packet, &decoded));
+        assert(C1ASP14_EncodePayload(&packet, payload));
+        assert(C1ASP14_DecodePayload(payload, &copy));
+        assert(!memcmp(&packet, &copy, sizeof(copy)) && C1ASP14_Decode(&copy, &decoded));
+        assert(decoded.leaves == 9);
+        for (k = 0; k < 8; ++k)
+            assert(c1asp14Source[decoded.resource[k]] == pair[p][k]);
+        assert(c1asp14Source[decoded.resource[8]] == 1901);
+        C1XAnimDestroy(&tree);
+    }
+}
+
 static void Runs(unsigned reverse) {
     unsigned i, s, frontier;
     c1XAnimTxn_t tx;
@@ -148,6 +191,7 @@ static void Runs(unsigned reverse) {
     SingleLeaves();
     UpperBody();
     Rechamber();
+    TurretBlends();
     for (s = 0; s < C1ASP14_RESOURCES; ++s) {
         Begin();
         assert(C1XAnimStart(&tx, &tree));
@@ -163,10 +207,11 @@ static void Runs(unsigned reverse) {
     assert(C1XAnimStart(&tx, &tree));
     SetPath(&tx, 318, -0.f);
     SetPath(&tx, 319, 1.f);
-    Set(&tx, 1, 0, .875f); /* client weight remains positive */
+    SetPath(&tx, 48, .875f);
+    Set(&tx, 48, 0, .875f); /* client weight remains positive */
     assert(C1XAnimCommit(&tx) && Compare());
     assert(C1XAnimStart(&tx, &tree));
-    Set(&tx, 1, 1, .875f); /* unknown active leaf */
+    Set(&tx, 48, 1, .875f); /* unknown active leaf */
     assert(C1XAnimCommit(&tx) && !Compare());
     C1XAnimDestroy(&tree);
     Begin();
@@ -174,8 +219,8 @@ static void Runs(unsigned reverse) {
      * request. An independently active known subtree still produces a pose. */
     assert(C1XAnimStart(&tx, &tree));
     SetPath(&tx, 318, 1.f);
-    SetPath(&tx, 9, .25f);
-    Set(&tx, defs[9].parent, 0, .5f);
+    SetPath(&tx, 49, .25f);
+    Set(&tx, defs[49].parent, 0, .5f);
     assert(C1XAnimCommit(&tx) && Compare());
     C1XAnimDestroy(&tree);
     Begin();
