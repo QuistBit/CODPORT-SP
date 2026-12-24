@@ -313,8 +313,10 @@ static int ActorMapDeferredHit(C1MapPoseCall*c){
  return G_Cod1ActorDamageComplete(l->entity,l->serial,runtime,point,&plan,killed)&&
         G_Cod1GscMapPoseCurrent(q,c->borrowed)&&ActorLeaseValid(l);
 }
+#include "g_cod1_actor_map_mounted_pose.inc"
 int G_Cod1MapActorPublish(const C1MCRequest*q,const C1MCPrepared*row){
  unsigned i,j,body=0;
+ int mounted;
  C1MapPoseCall call={0};
  c1asp14Packet_t packet;
  c1asp14Decoded_t decoded;
@@ -326,21 +328,23 @@ int G_Cod1MapActorPublish(const C1MCRequest*q,const C1MCPrepared*row){
  ref=row->lease.entity;tree=&cod1ActorXAnim[i].tree;
  call.clock.q=q;call.clock.owner=*row;call.borrowed=row;call.request=*q;
  call.record=cod1GenericActors[i].revision;call.tree=tree->revision;
- if(!ActorMapPublishCurrent(&call)||!C1XAnimCollectPose(tree,&packet,&decoded))return 0;
+ if(!ActorMapPublishCurrent(&call))return 0;
+ mounted=cod1Actors[i].turretMount.mounted;
+ if((mounted&&!ActorMapMountedPose(&call))||!C1XAnimCollectPose(tree,&packet,&decoded))return 0;
  for(j=0;j<decoded.leaves;j++){
   unsigned resource=decoded.resource[j],n=c1asp14Source[resource];
   if(strcmp(cod1GenericNames[n].name,c1asp14Name[resource])||
      !ActorMapClipRead(n,ref.epoch,&read))return 0;
   if(C1AGT14_Descendant(cod1GenericDefinitions,n,5))body=n;
  }
- if(cod1Actors[i].mapPath.frame&&(!body||!ActorMapMotionStep(&call)))return 0;
+ if(cod1Actors[i].mapPath.frame&&(!body||(!mounted&&!ActorMapMotionStep(&call))))return 0;
  if(!body)return ActorMapDeferredHit(&call);
  {
   const uint64_t before=tree->revision;
   int changed;
   if(!(cod1Actors[i].alive?ActorMapProneFrame(&call):ActorMapDeathGroundFrame(&call))||
      !ActorMapLookFrame(&call,&changed)||
-     (cod1Actors[i].mapPath.frame&&!ActorMapGoalFrame(&call)))return 0;
+     (!mounted&&cod1Actors[i].mapPath.frame&&!ActorMapGoalFrame(&call)))return 0;
   if((changed||before!=tree->revision)&&!C1XAnimCollectPose(tree,&packet,&decoded))return 0;
  }
  if(!ActorPronePosePacket(cod1Actors+i,q->now,packet.controller)||

@@ -19,13 +19,14 @@ static void ActorUnmountedPublisherRetire(const GscEntityRef*actor){unsigned i;g
  }
 }
 static int TrainingJumperAllocation(const GscEntityRef *);
-typedef struct {const GscEntityRef*borrowed;GscEntityRef actor;cod1ActorLease_t lease;cod1ActorRecord_t record;gentity_t body;C1GARecord generic;uint64_t epoch,serial;int now;int(*current)(void*);void*ctx;} C1UAPCall;
+typedef struct {const GscEntityRef*borrowed;GscEntityRef actor;cod1ActorLease_t lease;cod1ActorRecord_t record;gentity_t body;C1GARecord generic;uint64_t epoch,serial;int now,mapped;int(*current)(void*);void*ctx;} C1UAPCall;
 static int ActorUnmountedPublishCurrent(C1UAPCall*c){cod1ActorLease_t lease;
  if(!c||c->now!=level.time||c->epoch!=cod1EntityEpoch||c->serial!=cod1UnmountedPublishSerial||cod1UnmountedPublishBusy!=c->epoch||
     !cod1EntityReady||level.spawning||level.restarted||cod1TurretActorConfigEpoch!=c->epoch||memcmp(c->borrowed,&c->actor,sizeof(c->actor))||
     !ActorClockLease(&c->actor,&lease)||memcmp(&lease,&c->lease,sizeof(lease))||!R242ExactATRBytesEqual(cod1Actors+c->lease.actorIndex,&c->record,sizeof(c->record))||
     !R242ExactATRBytesEqual(g_entities+c->actor.slot,&c->body,sizeof(c->body))||memcmp(cod1GenericActors+c->lease.actorIndex,&c->generic,sizeof(c->generic)))return 0;
- return !c->record.turretMount.mounted&&(c->body.r.svFlags&SVF_NOCLIENT)&&c->body.r.linked&&c->record.spatial.linked&&c->record.dobj.present&&!c->record.dobj.busy&&!c->record.dobj.summary.skippedCount&&
+ return (!c->record.turretMount.mounted||(c->mapped&&ActorMapMountedPhysical(&c->lease)))&&
+  (c->body.r.svFlags&SVF_NOCLIENT)&&c->body.r.linked&&c->record.spatial.linked&&c->record.dobj.present&&!c->record.dobj.busy&&!c->record.dobj.summary.skippedCount&&
   c->record.dobj.summary.modelCount==c->record.modelComposition.descriptorCount;
 }
 static int ActorUnmountedPublishFence(void*ctx){C1UAPCall*c=ctx;return ActorUnmountedPublishCurrent(c)&&c->current(c->ctx)==1&&ActorUnmountedPublishCurrent(c);}
@@ -122,6 +123,7 @@ static int ActorPublishUnmounted(const GscEntityRef*input,int now,int(*current)(
     cod1Actors[c->lease.actorIndex].turretMount.currentStack[0]!=6))goto done;
  if(mapPacket){
   if(current(ctx)!=1||!ActorScriptedClockSelected(c->lease.actorIndex))goto done;
+  c->mapped=1;
  }else if(G_Cod1ActorGenericPresent(&c->actor)!=1)goto done;
  c->record=cod1Actors[c->lease.actorIndex];c->body=g_entities[c->actor.slot];c->generic=cod1GenericActors[c->lease.actorIndex];
  if(!ActorUnmountedPublishFence(c)||!TurretActorCompositionText(&c->record.modelComposition,text))goto done;

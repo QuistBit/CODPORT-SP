@@ -73,7 +73,8 @@ static int ActorMapClockOwner(const C1MCOperation*o){
     if(!m->initialized||!m->entered||!m->initTask||m->invalid||m->actorSerial!=l->serial||
        m->runtime!=q->binding.key.runtime||m->catalog!=q->binding.key.catalog||
        !f->selected||!f->scripted||f->poisoned||f->runtime!=m->runtime||f->catalog!=m->catalog||
-       f->identity!=o->owner.identity||memcmp(&f->lease,l,sizeof(*l))||a->turretMount.mounted||
+       f->identity!=o->owner.identity||memcmp(&f->lease,l,sizeof(*l))||
+       (a->turretMount.mounted&&!ActorMapMountedPhysical(l))||
        !ActorMapLookModel(l,a)||!r->used||r->detachedMG||r->tick!=f->tick||
        r->runtime!=m->runtime||r->catalog!=m->catalog||memcmp(&r->lease,l,sizeof(*l))||
        !r->nodes||!r->names||!r->notify||r->notify->ownerIdentity!=o->owner.identity||

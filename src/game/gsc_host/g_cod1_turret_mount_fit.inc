@@ -11,6 +11,7 @@ static int TurretFitPrivate(const void*p,size_t n){return ActorOverlap(p,n,cod1T
 static void TurretFitReset(void){memset(cod1TurretFits,0,sizeof(cod1TurretFits));cod1TurretFitBusyEpoch=0;}
 static void TurretFitRetire(const GscEntityRef*a){unsigned i;for(i=0;i<COD1_ACTOR_CAPACITY;i++)if(ActorRefEqual(&cod1Actors[i].owner,a))memset(&cod1TurretFits[i],0,sizeof(C1TMFRecord));}
 typedef struct {const GscEntityRef*borrowedInput;GscEntityRef gun,actor;cod1ActorLease_t lease;cod1TurretMountFitSample_t sample;C1TRecord before;cod1ActorTurretMount_t mount;float mins[3],maxs[3];int contents,clipmask,linked;int now;uint64_t epoch;int(*provider)(void*,const GscEntityRef*,cod1TurretMountFitSample_t*);int(*current)(void*);void*ctx;} C1TMFGuard;
+static int TurretMapGunSelected(void);
 static int TurretFitCapsuleCurrent(const C1TMFGuard*g){const gentity_t*a;if(!G_Cod1EntitySameAllocation(&g->actor))return 0;a=&g_entities[g->actor.slot];return !memcmp(a->r.mins,g->mins,12)&&!memcmp(a->r.maxs,g->maxs,12)&&a->r.contents==g->contents&&a->clipmask==g->clipmask&&a->r.linked==g->linked;}
 static int TurretFitCurrent(C1TMFGuard*g){C1TRecord*r;GscEntityRef a;cod1TurretMountFitSample_t fresh;
  if(!TurretFitCapsuleCurrent(g)||!ActorGoalBuffers(g->borrowedInput,sizeof(*g->borrowedInput),NULL,0,NULL,0)||memcmp(g->borrowedInput,&g->gun,sizeof(g->gun))||g->epoch!=cod1EntityEpoch||g->now!=level.time||!ActorLeaseValid(&g->lease)||(r=TurretFind(&g->gun))==NULL||memcmp(r,&g->before,sizeof(*r))||!TurretMountOwnerCurrent(r,g->now,&a)||!ActorRefEqual(&a,&g->actor)||memcmp(&cod1Actors[g->lease.actorIndex].turretMount,&g->mount,sizeof(g->mount)))return 0;
@@ -62,7 +63,7 @@ int G_Cod1TurretMountFit(const GscEntityRef*gun,int now,int(*provider)(void*,con
  if(!TurretMountRefreshRoot(r,now))goto lost;
  /* Ordinary SV_LinkEntity unlinks first and discards the keyed actor's
   * spatial registration. Keep the current DObj across both mount states. */
- if(cod1Actors[lease.actorIndex].motion.active && !cod1Actors[lease.actorIndex].motion.model){
+ if((cod1Actors[lease.actorIndex].motion.active||TurretMapGunSelected()) && !cod1Actors[lease.actorIndex].motion.model){
   if(!MotionLink(&lease))goto lost;
  }else trap_LinkEntity(&g_entities[actor.slot]);
  if(current(ctx)!=1||!TurretFitCapsuleCurrent(&guard)||!ActorGoalBuffers(gun,sizeof(*gun),NULL,0,NULL,0)||memcmp(gun,&guard.gun,sizeof(guard.gun))||guard.epoch!=cod1EntityEpoch||now!=level.time||!ActorLeaseValid(&lease)||!(r=TurretFind(&guard.gun))||!TurretMountOwnerCurrent(r,now,&actor))goto lost;goto done;

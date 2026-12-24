@@ -574,11 +574,34 @@ static int ActorDismountTrees(const C1GARecord *actor, unsigned map[2][25],
     return 1;
 }
 
+/* A map uses the same sparse tree for walking and operating a weapon.
+ * Validate the physical link independently of MAIN selection: during the
+ * transition the owner notification runs before the new MAIN is entered. */
+static int ActorMapMountedPhysical(const cod1ActorLease_t*l){
+ const cod1ActorRecord_t*a;
+ const cod1ActorTurretMount_t*m;
+ C1TRecord*r;
+ GscEntityRef owner;
+ if(!l||l->actorIndex>=COD1_ACTOR_CAPACITY||!TurretMapGunSelected()||
+    !l->serial||!ActorLeaseValid(l)||!ActorMapTreeForLease(l))return 0;
+ a=cod1Actors+l->actorIndex;m=&a->turretMount;
+ return a->alive&&a->serial==l->serial&&m->initialized&&m->serial==l->serial&&
+   m->mounted&&!m->currentTop&&m->currentStack[0]==3&&m->occupiedGun.epoch==l->entity.epoch&&
+   ActorRefEqual(&m->requestedGun,&m->occupiedGun)&&(r=TurretFind(&m->occupiedGun))!=NULL&&
+   TurretMountOwnerCurrent(r,level.time,&owner)&&ActorRefEqual(&owner,&l->entity);
+}
 static int ActorDismountTransfer(const cod1ActorLease_t *lease,C1TRecord *gun,int now){
     C1GARecord *actor=cod1GenericActors+lease->actorIndex;
     c1att14Tree_t trees[2];
     unsigned map[2][25],group,j;
-    int selected,available=TurretAnimationActorRead(gun,now,trees,&selected);
+    int selected,available;
+    /* The placed Actor already owns these rows. Copying an independent
+     * Training clock would overwrite a newer animation and its flags. */
+    if(cod1GenericMapOwner.program)return now==level.time&&gun&&
+       ActorRefEqual(&gun->owner,&cod1Actors[lease->actorIndex].turretMount.occupiedGun)&&
+       ActorMapMountedPhysical(lease)&&actor->used&&!actor->detachedMG&&
+       !memcmp(&actor->lease,lease,sizeof(*lease));
+    available=TurretAnimationActorRead(gun,now,trees,&selected);
     if(available<=0)return available==0;
     if(!actor->used || !actor->nodes || actor->tick>now ||
        actor->revision==UINT64_MAX || cod1GenericOperation.busy ||
