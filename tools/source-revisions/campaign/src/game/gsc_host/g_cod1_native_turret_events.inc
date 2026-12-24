@@ -37,6 +37,34 @@ int G_Cod1NativeTurretHitArm(void){
   GscNativeTurretFailed(l);return 0;
  }l->phase=3;return 1;
 }
+/* A typed Actor strike never goes through donor G_Damage. It has
+ * already committed the same physical receiver reserved by Begin.
+ * Use that one active SHOOT for damage, death and the optional release. */
+int G_Cod1NativeTurretHitActor(const GscEntityRef*v,const GscEntityRef*a,
+ int take,int killed,const GscEntityRef*gun){
+ GameNativeTurretScope*l=gameNativeTurret;
+ GscEntityRef release={0};
+ int ok;
+ if(!GscNativeTurretScopeCurrent(l)||!l->placed||l->checking||l->phase!=3||l->ticket||
+    !v||!a||memcmp(v,&l->victim,sizeof(*v))||memcmp(a,&l->attacker,sizeof(*a))||
+    !G_Cod1EntitySameAllocation(v)||!G_Cod1EntitySameAllocation(a)||take<=0||(unsigned)killed>1)
+  goto fail;
+ if(gun){
+  release=*gun;
+  if(!l->services.release||!release.slot||release.slot==l->original.entity.slot||
+     release.slot==v->slot||release.slot==a->slot||!G_Cod1EntitySameAllocation(&release))goto fail;
+ }
+ l->phase=5;l->checking=1;
+ ok=l->services.emit(l->services.context,l->services.token,GSC_NATIVE_TURRET_DAMAGE,take);
+ if(ok==1&&killed&&GscNativeTurretScopeCurrent(l))
+  ok=l->services.emit(l->services.context,l->services.token,GSC_NATIVE_TURRET_DEATH,0);
+ if(ok==1&&gun&&GscNativeTurretScopeCurrent(l)&&G_Cod1EntitySameAllocation(&release))
+  ok=l->services.release(l->services.context,l->services.token,&release);
+ else if(gun)ok=0;
+ l->checking=0;
+ if(ok==1&&GscNativeTurretScopeCurrent(l))return 1;
+fail:GscNativeTurretFailed(l);return 0;
+}
 int G_Cod1NativeTurretHitEnd(void){
  GameNativeTurretScope*l=gameNativeTurret;int ok;
  if(!l)return 0;

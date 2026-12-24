@@ -7,7 +7,7 @@ typedef struct {
  const GscProgram*program;GscMapExecutionCertificate map;
  GscEntityExecutionCertificate caller;
  GscTurretHost host;GscTurretRequest request,original;GscTurretReply reply;
- GscEntityRef victim,attacker;
+ GscEntityRef victim,attacker,released;
  int now,line,active,checking,emitting,hit,damage,death,own_cancelled;
  uint64_t map_program;int slot,depth,fn,pc;
  char error[384];
@@ -63,7 +63,9 @@ static void native_turret_endon_cancelled(GscRuntime*r,Task*task,const GscEntity
  /* Observe the actual cancellation primitive, not status after arbitrary
   * validation callbacks which may have retired the Task for another reason. */
  if(l&&l->r==r&&l->task==task&&l->emitting&&native_turret_shape(l)&&!object&&owner&&
-    entity_ref_equal(owner,&l->victim)&&(!strcmp(event,"damage")||!strcmp(event,"death")))l->own_cancelled=1;
+    ((entity_ref_equal(owner,&l->victim)&&(!strcmp(event,"damage")||!strcmp(event,"death")))||
+     (l->released.epoch&&entity_ref_equal(owner,&l->released)&&!strcmp(event,"turretownerchange"))))
+  l->own_cancelled=1;
 }
 static int native_turret_live(NativeTurretOperation*l,const GscEntityRef*input){
  GscEntityRef copy,expected;int alive;GscRuntime*r=l->r;void*token=(void*)(uintptr_t)l->token;
@@ -84,7 +86,7 @@ static int native_turret_begin(void*p,uint64_t token,const GscEntityRef*victim,c
 }
 static int native_turret_emit(void*p,uint64_t token,int kind,int amount){
  NativeTurretOperation*l=native_turret_find(p,token);GscRuntime*r;Value values[2];const char*event;int matched,count;
- if(!native_turret_shape(l)||!l->hit||l->checking||l->emitting)return 0;r=l->r;
+ if(!native_turret_shape(l)||!l->hit||l->released.epoch||l->checking||l->emitting)return 0;r=l->r;
  if((kind!=GSC_NATIVE_TURRET_DAMAGE&&kind!=GSC_NATIVE_TURRET_DEATH)||
     (kind==GSC_NATIVE_TURRET_DAMAGE&&(l->damage||l->death||amount<=0))||
     (kind==GSC_NATIVE_TURRET_DEATH&&l->death))return rfail(r,l->line,"invalid native turret event order");
@@ -97,6 +99,22 @@ static int native_turret_emit(void*p,uint64_t token,int kind,int amount){
  values[count-1].kind=V_ENTITY;values[count-1].entity=l->attacker;
  matched=payload_deliver(r,&l->victim,event,values,count,l->line);
  if(matched<0||r->error[0])goto fail;
+ l->emitting=0;return native_turret_current(p,token);
+fail:l->emitting=0;return 0;
+}
+static int native_turret_release(void*p,uint64_t token,const GscEntityRef*gun){
+ NativeTurretOperation*l=native_turret_find(p,token);
+ GscEntityRef copy;
+ if(!native_turret_shape(l)||!l->map_program||!l->hit||!l->damage||l->checking||
+    l->emitting||l->released.epoch||!gun)return 0;
+ copy=*gun;
+ if(!copy.slot||!copy.generation||copy.epoch!=l->request.entity.epoch||
+    copy.slot==l->request.entity.slot||copy.slot==l->victim.slot||copy.slot==l->attacker.slot)return 0;
+ l->emitting=1;
+ if(!native_turret_live(l,&copy)||!native_turret_live(l,&l->victim)||
+    !native_turret_live(l,&l->attacker)||!entity_ref_equal(gun,&copy))goto fail;
+ l->released=copy;
+ if(entity_notify_internal(l->r,&l->released,"turretownerchange")<0||l->r->error[0])goto fail;
  l->emitting=0;return native_turret_current(p,token);
 fail:l->emitting=0;return 0;
 }
@@ -116,7 +134,9 @@ int gsc_runtime_native_turret_events(GscRuntime*r,int(*current)(void*),void*cont
  if(!l||l->r!=r||current!=native_turret_current_raw||context!=(void*)(uintptr_t)l->token||
     !native_turret_shape(l)||l->checking||!out||!gsc_runtime_storage_separate(r,out,sizeof(*out)))return -1;
  memset(&s,0,sizeof(s));s.context=context;s.token=l->token;s.current=native_turret_current;
- s.begin=native_turret_begin;s.emit=native_turret_emit;s.end=native_turret_end;*out=s;return 1;
+ s.begin=native_turret_begin;s.emit=native_turret_emit;s.end=native_turret_end;
+ if(l->map_program)s.release=native_turret_release;
+ *out=s;return 1;
 }
 static int native_turret_shoot_invoke(GscRuntime*r,const Value*receiver,int argc,int line,Value*out){
  NativeTurretOperation l;void*token;int accepted,ok=0,finished;

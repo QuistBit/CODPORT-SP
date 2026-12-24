@@ -70,6 +70,14 @@ static int session_native_turret_emit(void*p,uint64_t token,int kind,int amount)
     l->checking=1;ok=l->native.emit(l->native.context,l->native.token,kind,amount);l->checking=0;
     return ok==1&&session_turret_current(l);
 }
+static int session_native_turret_release(void*p,uint64_t token,const GscEntityRef*gun){
+    SessionR232TurretLease*l=session_native_turret_find(p,token);
+    int ok;
+    if(!l||l->checking){if(l)l->cancelled=1;return 0;}
+    if(!l->map||!l->issued||!l->native.release)return 0;
+    l->checking=1;ok=l->native.release(l->native.context,l->native.token,gun);l->checking=0;
+    return ok==1&&session_turret_current(l);
+}
 static int session_native_turret_end(void*p,uint64_t token){
     SessionR232TurretLease*l=session_native_turret_find(p,token);int ok;
     if(!l||l->checking){if(l)l->cancelled=1;return 0;}
@@ -91,7 +99,9 @@ int gsc_session_native_turret_events(GscSession*s,uint64_t id,int(*current)(void
        session_native_turret_overlap(out,sizeof(*out),l->input,sizeof(*l->input)))return -1;
     memset(&result,0,sizeof(result));result.context=l->native.context;result.token=l->native.token;
     result.current=session_native_turret_current;result.begin=session_native_turret_begin;
-    result.emit=session_native_turret_emit;result.end=session_native_turret_end;*out=result;l->issued=1;return 1;
+    result.emit=session_native_turret_emit;result.end=session_native_turret_end;
+    if(l->map&&l->native.release)result.release=session_native_turret_release;
+    *out=result;l->issued=1;return 1;
 }
 static int session_r237_frame_resources_current(GscSession*);
 int gsc_session_select_map_turret_commands(GscSession*s,const GscTurretHost*input,char*error,size_t cap){
