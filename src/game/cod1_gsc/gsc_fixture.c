@@ -421,7 +421,7 @@ struct GscRuntime { StackProgram stack_program; StackStrings stack_strings; Stac
                     int declaration_length_enabled;GscModuleFloatArithmeticProfile declaration_length_profile;
                     GscKeyBindingHost keybinding; int keybinding_enabled, keybinding_busy; uint64_t next_keybinding_operation;
                     uint64_t array_token;
-                    int structs_enabled,training_tower_bootstrap_waited; uint32_t struct_count;
+                    int structs_enabled; uint32_t struct_count;
                     GscEntityQueryHost entity_queries; int entity_queries_enabled;
                     GscNodeQueryHost node_queries; int node_queries_enabled,node_query_busy;
                     GscVehicleNodeHost vehicle_nodes;int vehicle_nodes_enabled,vehicle_node_busy;

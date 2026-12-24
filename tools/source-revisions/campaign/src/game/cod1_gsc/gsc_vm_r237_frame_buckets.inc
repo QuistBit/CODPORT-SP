@@ -69,34 +69,16 @@ static int r237_wait_milliseconds(uint32_t seconds,uint32_t *out){
  }
  if(integer>INT32_MAX)return 0;*out=(uint32_t)integer;return 1;
 }
-/* The port starts the stock tower thread from the adapted Training entry.
- * Retail starts that thread during map bootstrap, before the first regular
- * VM frame. Its initial 50 ms wait is issued at level time 300 and returns
- * at 400. Reused rigs issue their actor command exactly 50 ms after launch.
- * Account for the bootstrap frame where the wait is scheduled, preserving
- * the unmodified script and the normal actor tree/record on every takeoff. */
-static int training_tower_bootstrap_wait(const GscRuntime *r,const Task *t,uint32_t bits){
-    const Func *fn;
-    if(r->training_tower_bootstrap_waited||!r->program->carbine_items_selected||
-       bits!=UINT32_C(0x3d4ccccd)||t->depth!=1)return 0;
-    fn=&r->program->funcs[t->frames[0].fn];
-    return !strcmp(fn->name,"jumpers")&&!strcmp(r->program->modules[fn->module],"maps/training");
-}
+/* Opcode 24 uses the current VM bucket for every thread. The host
+ * advances [old,target), so a wait issued before the first frame can
+ * resume one host tick after its exact deadline without adjusting it. */
 static int r237_timed_wait(GscRuntime *r,Task *t,const Value *value,int line){
- uint32_t bits,delay;int bootstrap;
+ uint32_t bits,delay;
  if(!float_arithmetic_number_bits(r,value,line,&bits))return 0;
  if(r->r243_same_bucket_wait_enabled&&bits==UINT32_C(0x80000000))bits=0;
  if(!r237_wait_milliseconds(bits,&delay)||(!delay&&!r->r243_same_bucket_wait_enabled)||delay>(uint32_t)(INT32_C(0xffffff)-r237_bucket(r)))
   return rfail(r,line,"R237 wait requires positive PC53 nearest nonwrapping deadline; zero-delay held");
- bootstrap=training_tower_bootstrap_wait(r,t,bits);
- if(bootstrap){
-  if(delay!=50||delay+50u>(uint32_t)(INT32_C(0xffffff)-r237_bucket(r)))
-   return rfail(r,line,"Training bootstrap wait outside the live bucket range");
-  delay+=50;
- }
- if(!r237_queue_offer(r,t,r237_bucket(r)+(int)delay,line))return 0;
- if(bootstrap)r->training_tower_bootstrap_waited=1;
- return 1;
+ return r237_queue_offer(r,t,r237_bucket(r)+(int)delay,line);
 }
 #include "gsc_vm_r237_source_profile55.inc"
 #include "gsc_vm_r237_breakdown55.inc"
