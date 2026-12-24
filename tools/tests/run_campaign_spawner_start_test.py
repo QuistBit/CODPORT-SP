@@ -96,29 +96,56 @@ static void trial(unsigned count,unsigned mode){
     GscSessionActorBootstrapHost*h=&s->actor_bootstrap;
     fault=mode;spawners=count;phase=seen=0;
     assert(s&&g);
+    GscSessionNodeProgramPlan plan={0};
+    GscSessionNodeScriptAdmission admission={0};
+    const int named=count==73;
+    const char name[64]="vault";
+    s->view.state=GSC_SESSION_EMPTY;s->modules_enabled=s->function_refs_enabled=s->lifetime_enabled=1;
+    s->actor_program.current=current;s->actor_program.receipt=113;s->actor_program.epoch=47;
+    plan.current=current;plan.epoch=47;plan.receipt=113;
+    assert(!gsc_session_select_node_program(s,&plan,err,sizeof(err)));
+    s->actor_program_enabled=s->root_map_enabled=s->map_actor_program_enabled=1;
+    ++plan.epoch;assert(!gsc_session_select_node_program(s,&plan,err,sizeof(err)));--plan.epoch;
+    ++plan.receipt;assert(!gsc_session_select_node_program(s,&plan,err,sizeof(err)));--plan.receipt;
+    if(named){plan.scripts.count=1;strcpy(plan.scripts.names[0],name);}
+    check(gsc_session_select_node_program(s,&plan,err,sizeof(err)),s,err);
+    assert(!gsc_session_select_node_program(s,&plan,err,sizeof(err)));
+    admission.epoch=47;admission.selection.scripts=plan.scripts;
+    admission.selection.map_certificate.receipt=113;admission.selection.map_certificate.current=owns;
+    GscNodeScriptNames other={0};other.count=!named;strcpy(other.names[0],name);
+    assert(!session_node_names_equal(&admission.selection.scripts,&other));
+    assert(session_node_names_equal(&admission.selection.scripts,&plan.scripts));
     controls.setorigin=record;
     assert(gsc_program_select_r237_frame_buckets(g)&&gsc_program_select_r243_thread_start(g));
     check(gsc_module_compile(g,"maps/caller",
           "main(){ a=getent(\"beacon\",\"targetname\"); a setorigin((level.ready,0,0)); }",err,sizeof(err))&&
           gsc_module_compile(g,"aitype/fixture",
           "spawner(){ self setorigin((1,0,0)); } precache(){ level.ready=42; }",err,sizeof(err))&&
+          (!named||gsc_module_compile(g,"animscripts/traverse/vault","main(){}",err,sizeof(err)))&&
           gsc_program_link_with_structs(g,"maps/caller",err,sizeof(err)),s,err);
-    s->program=g;
+    s->program=g;s->view.state=GSC_SESSION_COMPILED;s->view.session_id=8;s->node_script_phase=2;
+    check(gsc_session_admit_node_scripts(s,8,&admission,err,sizeof(err)),s,err);
+    assert(!gsc_session_admit_node_scripts(s,8,&admission,err,sizeof(err)));
     s->runtime=r=gsc_runtime_new_with_structs(g,fog,NULL,&entities,&access,&controls,
         NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,err,sizeof(err));
     check(r!=NULL,s,err);
     assert(gsc_runtime_select_r237_frame_buckets(r)&&gsc_runtime_select_r243_thread_start(r));
     check(gsc_runtime_select_stack_vm(r,err,sizeof(err)),s,err);
-    s->actor_program_enabled=s->actor_bootstrap_enabled=s->root_map_enabled=s->map_actor_program_enabled=1;
-    s->actor_program.current=current;s->actor_program.receipt=113;s->actor_program.epoch=47;
+    s->actor_bootstrap_enabled=1;
     s->actor_program.module_count=h->module_count=1;
     strcpy(h->module_roots[0],"aitype/fixture");strcpy(s->actor_program.module_roots[0],h->module_roots[0]);
     h->construct=construct;h->run=run;h->placed_cohort=1;h->spawner_count=count;h->bsp_epoch=47;
     h->map_certificate.receipt=113;h->map_certificate.current=owns;
     s->view.state=GSC_SESSION_PREPARED;s->view.session_id=8;
     s->node_graph_id=8;s->node_graph_receipt=733;s->node_graph_retire=retire;
-    s->node_script_selection.map_certificate=h->map_certificate;
-    s->node_scripts_enabled=1;s->node_script_phase=3;
+    s->busy=1;
+    check(session_node_scripts_publish(s)&&s->node_script_phase==3,s,"publish");
+    assert(!gsc_runtime_node_scripts_build(r,&plan.scripts));
+    s->busy=0;
+    assert(gsc_session_node_script_map_matches(s,8,&admission.selection.map_certificate));
+    GscNodeScriptRef cached=gsc_session_node_script_lookup(s,8,name);
+    assert(!!cached.cache==named&&!!cached.entry==named);
+    assert(gsc_session_node_script_current(s,8,cached)==named);
     assert(session_actor_spawners_only(s,h));
     h->spawner_count=0;assert(!session_actor_spawners_only(s,h));h->spawner_count=count;
     s->bsp_count=1;assert(!session_actor_spawners_only(s,h));s->bsp_count=0;
@@ -200,7 +227,7 @@ static void census(void){
 int main(void){
     census();trial(1,0);trial(13,0);trial(27,0);trial(69,0);trial(73,0);
     for(unsigned i=1;i<=INCOMPLETE;i++)trial(13,i);
-    puts("PASS spawner hooks, shared precache, graph scopes and one-shot map main with 0 placed actors");
+    puts("PASS spawner hooks, shared precache, empty and named traversal caches, graph scopes and one-shot map main with 0 placed actors");
     return 0;
 }
 """

@@ -8,7 +8,9 @@ int gsc_runtime_node_scripts_build(GscRuntime*r,const GscNodeScriptNames*input){
  if(!r||!input||!gsc_runtime_storage_separate(r,input,sizeof(*input))||!r->program||!r->program->linked||
     !r->function_refs_enabled||!r->array_token||!r->program->function_program_token||r->error[0]||r->r243_time_root_teardown||
     r->started||r->advancing||r->executing_task||r->node_script_cache)return 0;
- names=*input;if(!names.count||names.count>GSC_NODE_SCRIPT_CAPACITY)return 0;
+ /* A graph without negotiation nodes still owns its publication. No
+  * lookup can return an entry when node_script_count is zero. */
+ names=*input;if(names.count>GSC_NODE_SCRIPT_CAPACITY)return 0;
  memset(identities,0,sizeof(identities));
  for(i=0;i<names.count;i++){
   if(!gsc_node_script_name_valid(names.names[i]))return 0;

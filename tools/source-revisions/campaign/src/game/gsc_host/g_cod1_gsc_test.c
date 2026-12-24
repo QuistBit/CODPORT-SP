@@ -1783,7 +1783,7 @@ static int GscProgramSelectDamage(void){
 
 static void GscTestInitPhase( int levelTime,int early ) {
     GscSessionHost host;
-    int nodeProgramSelected=0,mapActors=0;
+    int nodeProgramSelected=0,mapActors=0,placedBspCount=0;
     GscReadOnlyContext readonlyContext={0};
     char error[GSC_SESSION_ERROR_CAP], path[MAX_CVAR_VALUE_STRING];
     if (!GscTestEnter()) return;
@@ -2476,7 +2476,9 @@ static void GscTestInitPhase( int levelTime,int early ) {
     if(gscTestEntityMode==43&&G_Cod1GscFeature47(C1CP47_F_ACTOR_PREFIX)==1){
         GscSessionNodeProgramPlan nodes;
         if(!G_Cod1EarlyNodeProgramPlan(&nodes)){G_Printf("[GSC R73] early node declarations unavailable\n");GscTestDrop();GscTestLeave();return;}
-        if(nodes.scripts.count){
+        /* Traversal scripts are optional properties of the physical graph.
+         * Even a zero-length list needs a registry and map-epoch check. */
+        if(nodes.scripts.count||(mapActors&&G_Cod1GscFeature47(C1CP47_F_GRAPH_STARTUP))){
             if(!gsc_session_select_node_program(gscTestSession,&nodes,error,sizeof(error))){G_Printf("[GSC R73] node program selection failed: %s\n",error);GscTestDrop();GscTestLeave();return;}
             nodeProgramSelected=1;
         }
@@ -2516,6 +2518,7 @@ admit_program:
             G_Printf("[Campaign] BSP turret script identifiers changed during allocation\n");GscTestDrop();GscTestLeave();return;
         }
         if(!gsc_session_admit_actor_bootstrap(gscTestSession,gscTestId,actors,error,sizeof(error))){G_Printf("[GSC R70] real actor cohort admission failed: %s\n",error);GscTestDrop();GscTestLeave();return;}
+        placedBspCount=(int)actors->placed_count;
         readonlyContext.map=actors->map_certificate;
     }
     if(nodeProgramSelected){GscSessionNodeScriptAdmission nodes;
@@ -2557,7 +2560,10 @@ admit_program:
        (!GscTestEarlyCurrent()||gscTestStopRequested)){G_Printf("[GSC R76] early configuration retired before constructors\n");GscTestDrop();GscTestLeave();return;}
     if(gscVehicleFramesSelected&&!GscMapLengthResources(error,sizeof(error))){G_Printf("[Campaign] animation length precache refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
     G_Printf("[GSC R77] prepared %s (no effects during load)\n", path);
-    if(G_Cod1GscFeature47(C1CP47_F_BSP_CONSTRUCT)==1)G_Printf("[GSC R109] retained BSP runtime promoted in place; private fields preserved, no constructor replay\n");
+    if(G_Cod1GscFeature47(C1CP47_F_BSP_CONSTRUCT)==1){
+        if(placedBspCount)G_Printf("[GSC R109] retained BSP runtime promoted in place; private fields preserved, no constructor replay\n");
+        else G_Printf("[GSC R109] no placed actors; prepared fresh runtime for admitted spawner hooks\n");
+    }
     /* Distinct synchronous constructor handoff. Original per-BSP scheduling
      * and export2 graph integration remain open; no late-phase readiness is
      * inferred from these original allocations being constructed. */
