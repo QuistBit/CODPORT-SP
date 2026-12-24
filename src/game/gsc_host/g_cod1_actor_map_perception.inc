@@ -65,8 +65,10 @@ static int ActorMapPathSightSame(const C1MapPathOperation*c){
  l=&c->frame.clock.owner.lease;
  a=cod1Actors+l->actorIndex;m=&a->scriptedController;
  if(!ActorLeaseValid(l)||!a->alive||!ActorLocomotionControllerCurrent(a,l->serial)||
-    !ActorMapOrdinaryStack(a)||a->scriptedAux.record!=FRESH_AUX_EMPTY||
+    !ActorMapControllerStack(a)||a->scriptedAux.record!=FRESH_AUX_EMPTY||
     a->scriptedAux.link!=FRESH_LINK_UNATTACHED)return 0;
+ if(c->mount.key)return ActorMapTurretSightSame(c,l,a);
+ if(a->turretMount.mounted)return 0;
  if(c->firstInit)return !c->returned&&c->firstInit==m->initTask&&
    !a->mapPath.frame&&!a->mapPath.source&&!a->mapPath.goal&&
    ActorMapNewController(a,l,c->frame.request.binding.bank.program)&&ActorMapRouteGoal(l,a);

@@ -322,10 +322,19 @@ static int ActorControllerBegin(const void*input,size_t bytes,int kind,const Gsc
  if(!C1ObserveInit("ActorControllerCurrent(o)",ActorControllerCurrent(o)))goto fail;return 1;
  fail:ActorControllerEnd();return 0;
 }
+/* +11B0 may be written by aitype or a map thread before the first
+ * Think. A request has no ROOT link, claim, or selected animation. */
+static int ActorControllerPendingGun(const cod1ActorTurretMount_t*m){
+ C1TRecord*r;
+ char module[128];
+ return !m->requestedGun.epoch||(TurretMapGunSelected()&&
+   (r=TurretFind(&m->requestedGun))!=NULL&&G_Cod1EntitySameAllocation(&r->owner)&&
+   TurretRecordModule(r,module,sizeof(module)));
+}
 static int ActorControllerUnrouted(const cod1ActorRecord_t*a){
  const cod1ActorTurretMount_t*m=&a->turretMount;
  /* Strict selected no-route/no-locomotion domain. Not a fabricated empty path. */
- return m->initialized&&m->serial==a->serial&&!m->mounted&&!m->requestedGun.epoch&&!m->occupiedGun.epoch&&
+ return m->initialized&&m->serial==a->serial&&!m->mounted&&ActorControllerPendingGun(m)&&!m->occupiedGun.epoch&&
   !m->pendingOwnerNotify&&!m->pendingStateNotify&&!m->pendingStand&&
   m->blocker1164Known&&!m->blocker1164&&m->claimedNode40Known&&!m->claimedNode40&&
   !a->motion.active&&a->dataInitialized&&a->nativeDataInitialized&&a->alive&&

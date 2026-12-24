@@ -216,13 +216,50 @@ static void competing(unsigned j,unsigned team){
  retire(&t);assert(!ActorHistoryRead(a,j));
  t=spawn(0,j,127,101,3-team);assert(!ActorVisibilityBinding(a,&t));
 }
+static void orders(unsigned j,unsigned team){
+ cod1ActorLease_t target,observer,peer,reused,other;
+ cod1ActorRecord_t*a;
+ c1per14Memory_t before;
+ Cod1ObservationHistory proof;
+ uint64_t mask,expected;
+ float f;
+ reset();target=spawn(0,j,127,99,3-team);
+ peer=spawn(2,2,617,4,team);other=spawn(3,3,111,8,3-team);
+ observer=spawn(1,1,415,7,team);
+ a=cod1Actors+1;
+ assert(ActorObservationSeedInitial(&observer));
+ for(unsigned i=0;i<C1PER14_SLOTS;i++)a->observations.row[i].word[7]=level.time+i;
+ retire(&target);
+ before=a->observations;
+ assert(ActorMapTurretOrders(&observer,&mask)&&mask==(UINT64_C(1)<<3));
+ ActorMapTurretResetOrders(&observer,mask);before.row[3].word[7]=0;
+ assert(!memcmp(&a->observations,&before,sizeof(before))&&ActorHistoryRead(a,j)==target.serial);
+ reused=spawn(0,j,127,100,3-team);
+ expected=mask|(UINT64_C(1)<<j);mask=UINT64_MAX;
+ a->observations.row[3].word[7]=before.row[3].word[7]=30000;
+ proof=cod1History[1][j];
+ cod1History[1][j].tail[6]++;
+ assert(!ActorMapTurretOrders(&observer,&mask)&&mask==UINT64_MAX);
+ cod1History[1][j]=proof;
+ assert(ActorMapTurretOrders(&observer,&mask)&&mask==expected);
+ assert(!memcmp(&a->observations,&before,sizeof(before)));
+ ActorMapTurretResetOrders(&observer,mask);
+ before.row[j].word[7]=before.row[3].word[7]=proof.tail[6]=0;
+ assert(!memcmp(&a->observations,&before,sizeof(before))&&!memcmp(&cod1History[1][j],&proof,sizeof(proof)));
+ assert(!a->observationTargets[j].serial&&ActorHistoryRead(a,j)==target.serial&&ActorVisibilityBinding(a,&reused));
+ assert(!ActorMapSightFraction(a,&reused,level.time,30000,&f));
+ for(unsigned i=0;i<=4;i++)if(i!=1&&i!=2){
+  cod1Sentients[1].defaults.team=i;mask=UINT64_MAX;
+  assert(ActorMapTurretOrders(&observer,&mask)&&!mask);
+ }
+}
 int main(void){
  unsigned j,team,cases=0;
  for(j=0;j<C1PER14_SLOTS;j++)if(!j||j>5)for(team=1;team<=2;team++){
-  chain(j,team,1);chain(j,team,0);competing(j,team);cases+=3;
+  chain(j,team,1);chain(j,team,0);competing(j,team);orders(j,team);cases+=3;
  }
  assert(cases==186&&refusals==62*(22*2+1));
- printf("PASS %u spawn and retirement chains, %u atomic refusals, both teams, Actor/player reuse\n",cases,refusals);
+ printf("PASS %u spawn and retirement chains, %u atomic refusals, 62 turret order resets, both teams, Actor/player reuse\n",cases,refusals);
  return 0;
 }
 """
@@ -252,6 +289,8 @@ def source():
         part(observation, "static int ActorPerceptionMemberLease(", "extern vmCvar_t g_cod1AIDebugThreat;"),
         part(observation, "static int ActorPerceptionTailTeam(", "typedef struct C1MapPerception"),
         body(read("map_combat"), "static int ActorMapSightFraction("),
+        part((ROOT / "src/game/gsc_host/g_cod1_actor_map_turret.inc").read_text(encoding="utf-8"),
+             "static int ActorMapTurretOrders(", "static int ActorMapTurretEnter("),
     ]
     return (CHECK.replace("/* pool */", pool).replace("/* reset storage */", reset)
             .replace("/* production */", "\n".join(production)))

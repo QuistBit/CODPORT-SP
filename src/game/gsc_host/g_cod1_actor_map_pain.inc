@@ -4,22 +4,31 @@ extern GscLocomotionMainResult gsc_session_owned_pain_status(GscSession*,uint64_
  GscEntityExecutionCertificate,uint64_t);
 extern int G_Cod1GscMapActorPain(const C1MCRequest*,const C1MCPrepared*);
 static int ActorPainRelay(const cod1ActorLease_t*,int);
-static int ActorPainClearPath(cod1ActorRecord_t*a,const float*origin){
- unsigned char next[C1PF_BYTES],*path=(unsigned char*)a->defaults.pathWords;
+/* 52A30 is shared by pain, turret and state-4 entry. Precompute the
+ * retired path before changing an external node claim. */
+static int ActorMapRetirePath(const cod1ActorRecord_t*a,const float*origin,unsigned char*next){
+ const unsigned char*path=(const unsigned char*)a->defaults.pathWords;
  if(C1PFShort(path,0x380)-1>C1PFShort(path,0x386)){
   if(!C1PFRetire(next,path,origin))return 0;
-  memcpy(path,next,sizeof(next));
- }
- C1PFSetWord(path,0x380,0);
- a->pathGraphReceipt=0;a->defaults.cell0774=0;
+ }else memcpy(next,path,C1PF_BYTES);
+ C1PFSetWord(next,0x380,0);
  return 1;
+}
+static void ActorMapRetireCommit(cod1ActorRecord_t*a,const unsigned char*next){
+ memcpy(a->defaults.pathWords,next,C1PF_BYTES);
+ a->pathGraphReceipt=0;a->defaults.cell0774=0;
+}
+static int ActorMapClearPath(cod1ActorRecord_t*a,const float*origin){
+ unsigned char next[C1PF_BYTES];
+ if(!ActorMapRetirePath(a,origin,next))return 0;
+ ActorMapRetireCommit(a,next);return 1;
 }
 typedef struct {
  C1MapEngagement combat;
  char*error;
  size_t cap;
 } C1MapPain;
-static int ActorPainRelease(C1MapEngagement*c){
+static int ActorMapReleaseClaim(C1MapEngagement*c){
  C1AC14Node held;
  if(!c->member->rawGoal.node0040)
   return !c->member->claimGraph&&!c->actor->turretMount.claimedNode40;
@@ -39,7 +48,7 @@ static int ActorPainTransition(void*ctx,int phase,int state,int related,int*out)
  *out=0;
  if(state==7){
   if(phase==COD1_ACTOR_STATE_EXIT)return ActorPainRelay(l,c->now);
-  if(phase!=COD1_ACTOR_STATE_ENTER||!ActorPainClearPath(a,origin))return 0;
+  if(phase!=COD1_ACTOR_STATE_ENTER||!ActorMapClearPath(a,origin))return 0;
   m->painEnteredMs=c->now;m->requestedCategory260=4;m->requestedClass269=0;m->force250=1;
   return 1;
  }
@@ -47,17 +56,17 @@ static int ActorPainTransition(void*ctx,int phase,int state,int related,int*out)
  if(state==4){
   if(phase==COD1_ACTOR_STATE_SUSPEND||phase==COD1_ACTOR_STATE_RESUME)return related==7;
   if(phase!=COD1_ACTOR_STATE_ENTER||(related!=1&&related!=2)||
-     !ActorPainClearPath(a,origin)||t->enemy.epoch)return 0;
+     !ActorMapClearPath(a,origin)||t->enemy.epoch)return 0;
   /* 65270 resets the action deadline, including the final +34 write. */
   a->combat.active=0;memset(&a->combat.enemy,0,sizeof(a->combat.enemy));
   ActorMapCombatTimer(m,c->now,500);m->timer34=c->now+2000;
   return 1;
  }
  if((state!=1&&state!=2)||!a->combat.active)return 0;
- if(phase==COD1_ACTOR_STATE_SUSPEND)return related==7&&ActorPainRelease(c);
+ if(phase==COD1_ACTOR_STATE_SUSPEND)return related==7&&ActorMapReleaseClaim(c);
  if(phase==COD1_ACTOR_STATE_EXIT){
   if(state==2&&related==1)return ActorMapCoverEnter(c,phase,state,related,out);
-  return (related==4||(state==1&&related==2))&&ActorPainRelease(c);
+  return (related==4||(state==1&&related==2))&&ActorMapReleaseClaim(c);
  }
  if(phase==COD1_ACTOR_STATE_ENTER){
   if(state==1)return ActorMapCoverEnter(c,phase,state,related,out);

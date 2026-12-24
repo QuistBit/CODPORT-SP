@@ -8,6 +8,7 @@
 typedef struct {
  C1MapPoseCall frame;
  uint64_t firstInit;
+ struct {uint64_t selection;int key,previous;} mount;
  const GscActorControllerPrefixRun*returned;
  GscActorControllerPrefixRun completion;
  cod1ActorRecord_t actor;
@@ -413,6 +414,7 @@ static int ActorMapRouteGoal(const cod1ActorLease_t*l,const cod1ActorRecord_t*a)
 static int ActorMapPathObserve(C1MapPathOperation*,char*,size_t);
 #include "g_cod1_actor_map_combat.inc"
 #include "g_cod1_actor_map_pain.inc"
+#include "g_cod1_actor_map_turret.inc"
 /* A sentient can acquire an enemy before its scripted clip finishes.
  * The selected enemy does not replace the script destination. */
 static int ActorMapRoutePosition(const cod1ActorLease_t*l,C1PostinitPosition*v){
@@ -523,6 +525,13 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
   if(limit>0)G_Printf("[map critical] owner=%u tick=%d entered=%d limit=%d abort=%d label=%s\n",
    l->entity.slot,q->now,m->criticalEnteredMs,limit,limit==10000,a->criticalHasLabel?a->criticalLabel:"");
   if(limit==10000&&!ActorMapConsumeState(a,q->now,1))goto done;
+ }
+ if(!a->turretMount.currentTop&&(a->turretMount.requestedGun.epoch||a->turretMount.currentStack[0]==3)){
+  C1MapEngagement mount={l,a,t,q->now,c,s,id};
+  int visit;
+  stage=16;
+  if(!ActorMapTurretVisit(&mount,run,&visit,error,cap))goto done;
+  if(visit)goto selected;
  }
  if(!run&&!ActorMapContactDispatch(l,a,q->now))goto done;
  stage=10;

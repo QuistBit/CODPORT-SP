@@ -202,7 +202,8 @@ static int ActorSightSame(const C1ActorSight*o){
     !o->generation||cod1MapTrees.generation!=o->generation||cod1GenericMapPeer!=o->peer||
     o->loco==UINT64_MAX||cod1LocoResources.revision!=o->loco||cod1GenericLookRevision!=o->look||
     cod1FaceResources.revision!=o->face||cod1ScriptedResources.revision!=o->scripted||
-    !G_Cod1ActorReserveSettled()||a->turretMount.mounted||!a->dobj.present||
+    !G_Cod1ActorReserveSettled()||!a->dobj.present||
+    (a->turretMount.mounted&&(!o->update||!o->update->path||!ActorMapMountedPhysical(l)))||
     a->modelBusy||a->modelMethodBusy||a->dobj.busy||a->spatial.busy||!ActorMapLookModel(l,a))return 0;
  if(o->initial){
   if(!ActorTargetPoseCurrent(o))return 0;
