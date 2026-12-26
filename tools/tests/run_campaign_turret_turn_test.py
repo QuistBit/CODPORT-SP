@@ -209,7 +209,8 @@ static int TurretActorStop(const cod1ActorLease_t*l,int n,GscTurretReply*reply){
  return mode!=66;
 }
 static int TurretTargetEye(const cod1ActorLease_t*l,int n,int(*fn)(void*),void*c,float*eye){
- assert(n==level.time&&ActorLeaseValid(l)&&fn(c));
+ assert(n==level.time&&ActorLeaseValid(l));
+ if(!fn(c)){assert(!TEST_GUN.used);return 0;}
  memcpy(eye,g_entities[l->entity.slot].r.currentOrigin,12);eye[2]+=45;
  if(l->entity.slot==4){
   memcpy(cod1ActorEyes->origin,eye,12);cod1ActorEyes->direction=1;cod1ActorEyes->forward[0]=1;
@@ -761,6 +762,46 @@ static void prePlayer(void){
   assert(TEST_GUN.controls[1]==0&&TEST_GUN.controls[0]==TEST_GUN.restPitch);
  }
 }
+static int scriptChecks,failAt;
+static int scriptedCurrent(void*ctx){
+ return ctx==&owner&&++scriptChecks!=failAt;
+}
+static void scriptedTurns(const c1mrResource_t*model){
+ C1TRecord gun,original;
+ c1tpStaticPose_t idle;
+ int total=0;
+ init(8,0,0,15);
+ gun=TEST_GUN;TEST_GUN.used=0;
+ TEST_GUN.due=level.time+50;TEST_GUN.handler=12;
+ cod1TurretResourceEpoch=0;
+ assert(TurretScriptedDue(&gun,model,1,scriptedCurrent,&owner));
+ assert(!cod1TurretFrameBusyEpoch&&gun.pose.bones==model->skeleton.boneCount);
+ if(model==&loaded)assert(draws==9&&gun.restPitch==expected.pitch[8]);
+ else assert(!draws&&gun.restPitch==-90&&gun.pose.bones==3);
+ for(int fault=0;fault<=total;fault++){
+  autoSetup(1,1);pool[35].activation=-2;
+  TEST_GUN.placed.convergenceMs=2600;
+  assert(C1TP_BuildPose(model,TEST_GUN.controls,0,&idle));
+  assert(C1TP_WorldMuzzle(&idle,ent.r.currentOrigin,ent.r.currentAngles,&TEST_GUN.flash));
+  gun=original=TEST_GUN;TEST_GUN.used=0;
+  cod1TurretResourceEpoch=0;scriptChecks=0;failAt=fault;
+  int ok=TurretScriptedDue(&gun,model,0,scriptedCurrent,&owner);
+  assert(!cod1TurretFrameBusyEpoch&&!notes&&!links);
+  if(!fault){
+   assert(ok&&gun.scan78==6&&reads==1&&sightings==1&&gun.tracking.hasTarget&&
+          gun.tracking.lastTickMs==level.time&&gun.poseTick==level.time);
+   total=scriptChecks;
+  }else assert(!ok&&!memcmp(&gun,&original,sizeof(gun)));
+ }
+ failAt=0;
+ autoSetup(1,1);gun=TEST_GUN;
+ assert(!TurretScriptedDue(&gun,model,0,scriptedCurrent,&owner));
+ TEST_GUN.used=0;obstruction=1;pool[35].activation=-2;
+ assert(C1TP_WorldMuzzle(&idle,ent.r.currentOrigin,ent.r.currentAngles,&TEST_GUN.flash));
+ assert(TurretScriptedDue(&gun,model,0,scriptedCurrent,&owner));
+ assert(gun.scan78==6&&!gun.tracking.hasTarget&&sightings==1);
+ printf("PASS %u-bone scripted gun first/automatic turns and %d owner changes\n",idle.bones,total);
+}
 int main(void){
  unsigned char model[4096],parts[8192];
  uint32_t lengths[2];
@@ -768,6 +809,19 @@ int main(void){
  assert(fread(lengths,4,2,stdin)==2&&lengths[0]<=sizeof(model)&&lengths[1]<=sizeof(parts));
  assert(fread(model,1,lengths[0],stdin)==lengths[0]&&fread(parts,1,lengths[1],stdin)==lengths[1]);
  assert(C1MR_DecodeResource("mg42_bipod",model,lengths[0],"MG42_bipod1",parts,lengths[1],&loaded));
+ scriptedTurns(&loaded);
+ for(int j=0;j<2;j++){
+  c1mrResource_t gun;
+  char lod[128]={0};
+  assert(fread(lengths,4,2,stdin)==2&&lengths[0]<=sizeof(model)&&lengths[1]<=sizeof(parts));
+  assert(fread(model,1,lengths[0],stdin)==lengths[0]&&fread(parts,1,lengths[1],stdin)==lengths[1]);
+  assert(lengths[0]>30&&memchr(model+30,0,lengths[0]-30)&&strlen((char*)model+30)<sizeof(lod));
+  strcpy(lod,(char*)model+30);
+  assert(C1MR_DecodeResource("gun",model,lengths[0],lod,parts,lengths[1],&gun));
+  scriptedTurns(&gun);
+ }
+ memset(cod1SentientByEntity,0,sizeof(cod1SentientByEntity));
+ memset(cod1Sentients,0,sizeof(cod1Sentients));
  int count=0;
  prePlayer();
  idleRejected();
@@ -803,14 +857,18 @@ int main(void){
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("archive", type=Path, help="Local PK3 with the MG42 bipod model and parts")
+    parser.add_argument("archive", type=Path, help="Local pak0.pk3 with the bipod and vehicle guns")
     parser.add_argument("--asan", action="store_true")
     args = parser.parse_args()
     with zipfile.ZipFile(args.archive) as z:
-        assets = [z.read(name) for name in ("xmodel/MG42_bipod", "xmodelparts/MG42_bipod1")]
-    for item in assets:
-        print(sha256(item).hexdigest())
-    data = struct.pack("<II", *map(len, assets)) + b"".join(assets)
+        names = {name.lower(): name for name in z.namelist()}
+        data = bytearray()
+        for key in ("mg42_bipod", "vehicle_tank_panzeriv_machinegun", "vehicle_plane_stuka_gun"):
+            model = z.read(names["xmodel/" + key])
+            lod = model[30:].split(b"\0", 1)[0].decode("ascii").lower()
+            parts = z.read(names["xmodelparts/" + lod])
+            print(sha256(model).hexdigest(), sha256(parts).hexdigest())
+            data.extend(struct.pack("<II", len(model), len(parts)) + model + parts)
     host = (OVERLAY / "gsc_host/g_cod1_turret_host.inc").read_text(encoding="utf-8")
     end = host.index("} C1TRecord;") + len("} C1TRecord;")
     record = host[host.rindex("typedef struct {", 0, end):end]

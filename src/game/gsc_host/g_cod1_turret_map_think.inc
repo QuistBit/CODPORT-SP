@@ -12,35 +12,42 @@ typedef struct {
  gentity_t body;
  uint64_t program,bank,epoch;
  int now,frame,previous,scan;
+ int(*scriptCurrent)(void*);
+ void*scriptContext;
+ const c1mrResource_t*model;
 } C1TMapTurn;
 static int TurretTurnScope(const C1TMapTurn*t){
  return t->epoch&&cod1TurretFrameBusyEpoch==t->epoch&&t->epoch==cod1EntityEpoch&&
    cod1EntityReady&&!level.spawning&&!level.restarted&&level.framenum==t->frame&&
    t->now==level.time&&t->previous==level.previousTime&&t->program==cod1GenericMapOwner.program&&
-   t->bank==cod1GenericMapPeer&&TurretMapGunSelected()&&cod1TurretResourceEpoch==t->epoch&&
-   !cod1TurretBusy&&!cod1TurretAnimationOperation.busy&&TurretFind(&t->gun.owner)==t->live;
+   t->bank==cod1GenericMapPeer&&TurretMapGunSelected()&&
+   !cod1TurretBusy&&!cod1TurretAnimationOperation.busy&&
+   (t->scriptCurrent ?
+    t->model&&!t->gunner&&!TurretFind(&t->gun.owner)&&t->scriptCurrent(t->scriptContext)==1 :
+    cod1TurretResourceEpoch==t->epoch&&TurretFind(&t->gun.owner)==t->live);
 }
 static void TurretTurnRead(C1TMapTurn*t){
  t->gun=*t->live;
  t->body=g_entities[t->gun.owner.slot];
- t->animation=cod1TurretAnimations[t->live-cod1Turrets];
+ if(!t->scriptCurrent)t->animation=cod1TurretAnimations[t->live-cod1Turrets];
 }
 static int TurretTurnCurrent(void*ctx){
  const C1TMapTurn*t=ctx;
  return TurretTurnScope(t)&&(!t->gunner||TurretGunnerCurrent(t->gunner))&&
    !memcmp(t->live,&t->gun,sizeof(t->gun))&&
    !memcmp(g_entities+t->gun.owner.slot,&t->body,sizeof(t->body))&&
-   !memcmp(cod1TurretAnimations+(t->live-cod1Turrets),&t->animation,sizeof(t->animation));
+   (t->scriptCurrent||!memcmp(cod1TurretAnimations+(t->live-cod1Turrets),&t->animation,sizeof(t->animation)));
 }
 /* GAME22630 sees tag_aim first, then tag_butt, on the same prepared
  * local skeleton. Missing tags end the scheduled turn before tracing. */
 static int TurretTurnRestPlan(const C1TMapTurn*t,C1TI14Plan*plan){
  const c1tpStaticPose_t*p=&t->gun.pose;
  int pair[2]={-1,-1};
- if(t->gun.poseTick!=t->now||p->bones!=13||p->bones!=cod1TurretModel.skeleton.boneCount)return -1;
+ if(t->gun.poseTick!=t->now||!p->bones||p->bones>=C1MR_BONES_MAX||
+    p->bones!=t->model->skeleton.boneCount||(!t->scriptCurrent&&p->bones!=13))return -1;
  for(unsigned j=0;j<2;j++){
   const char*name=j?"tag_butt":"tag_aim";
-  for(unsigned i=0;i<p->bones;i++)if(!strcmp(cod1TurretModel.skeleton.boneName[i],name)){
+  for(unsigned i=0;i<p->bones;i++)if(!strcmp(t->model->skeleton.boneName[i],name)){
    if(pair[j]>=0)return -1;
    pair[j]=(int)i;
   }
@@ -124,8 +131,9 @@ static int TurretTurnAxis(const C1TMapTurn*t,float pivot[3],float forward[3]){
  const float zero[3]={0};
  float axis[3][3];
  int bone=-1;
- if(p->bones!=13||p->bones!=cod1TurretModel.skeleton.boneCount)return 0;
- for(unsigned i=0;i<p->bones;i++)if(!strcmp(cod1TurretModel.skeleton.boneName[i],"tag_aim")){
+ if(t->gun.poseTick!=t->now||!p->bones||p->bones>=C1MR_BONES_MAX||
+    p->bones!=t->model->skeleton.boneCount||(!t->scriptCurrent&&p->bones!=13))return 0;
+ for(unsigned i=0;i<p->bones;i++)if(!strcmp(t->model->skeleton.boneName[i],"tag_aim")){
   if(bone>=0)return 0;
   bone=(int)i;
  }
@@ -185,6 +193,50 @@ static int TurretTurnDecide(C1TMapTurn*t,c1ttState_t*s,C1TGunTurn*g){
  if(s->flags&1u)return TurretTurnSteer(r,s,r->restPitch,0,0);
  return TurretTurnManual(t,s);
 }
+/* A spawned gun has its own allocation lease and no bipod AnimationTree.
+ * Capture a read-only turn under the factory's callback. Feed the same
+ * rest trace, opposing-team scan, sight and steering code as a placed gun.
+ * The caller alone publishes the schedule, controls and state change. */
+static int TurretScriptedDue(C1TRecord *record,const c1mrResource_t *model,
+ int first,int(*current)(void*),void*ctx){
+ C1TMapTurn t={0};
+ C1TRecord r;
+ C1TGunTurn gunner={0};
+ c1ttState_t step;
+ int ok=0;
+ if(!record||!model||!current||cod1TurretFrameBusyEpoch||!record->used||
+    record->actor.epoch||!record->owner.epoch||!G_Cod1EntitySameAllocation(&record->owner)||
+    (unsigned)first>1||current(ctx)!=1)return 0;
+ r=*record;
+ t.live=&r;t.epoch=r.owner.epoch;t.now=level.time;
+ t.previous=level.previousTime;t.frame=level.framenum;
+ t.program=cod1GenericMapOwner.program;t.bank=cod1GenericMapPeer;
+ t.scriptCurrent=current;t.scriptContext=ctx;t.model=model;
+ cod1TurretFrameBusyEpoch=t.epoch;
+ r.poseTick=t.now;
+ if(!C1TP_BuildPose(model,r.controls,0,&r.pose))goto done;
+ TurretTurnRead(&t);
+ if(!TurretTurnCurrent(&t))goto done;
+ if(first){
+  if(!TurretTurnFirst(&t))goto done;
+ }else{
+  if(!C1TP_WorldMuzzle(&r.pose,t.body.r.currentOrigin,t.body.r.currentAngles,&r.flash))goto done;
+  t.gun.flash=r.flash;
+  step=r.tracking;
+  if(!TurretTurnDecide(&t,&step,&gunner)||t.gunner||!TurretTurnCurrent(&t))goto done;
+  step.lastTickMs=t.now;
+  r.tracking=step;r.scan78=t.scan;
+  r.controls[0]=step.pitch;r.controls[1]=step.yaw;r.controls[2]=step.pitchCorrection;
+  if(!C1TP_BuildPose(model,r.controls,0,&r.pose)||
+     !C1TP_WorldMuzzle(&r.pose,t.body.r.currentOrigin,t.body.r.currentAngles,&r.flash))goto done;
+ }
+ if(TurretTurnScope(&t)&&!memcmp(g_entities+r.owner.slot,&t.body,sizeof(t.body))){
+  *record=r;ok=1;
+ }
+done:
+ if(cod1TurretFrameBusyEpoch==t.epoch)cod1TurretFrameBusyEpoch=0;
+ return ok;
+}
 static int TurretTurnRegular(C1TMapTurn*t){
  C1TRecord*r=t->live;
  c1ttState_t step=r->tracking;
@@ -212,9 +264,9 @@ static int TurretTurnRegular(C1TMapTurn*t){
                    TurretTurnCurrent(t));
 }
 static int TurretPlacedDue(C1TRecord*r,int next,int handler){
- C1TMapTurn turn;
+ C1TMapTurn turn={0};
  int ok,first=r->handler==13;
- turn.gunner=NULL;turn.live=r;turn.epoch=r->owner.epoch;turn.now=level.time;
+ turn.model=&cod1TurretModel;turn.live=r;turn.epoch=r->owner.epoch;turn.now=level.time;
  turn.previous=level.previousTime;turn.frame=level.framenum;
  turn.program=cod1GenericMapOwner.program;turn.bank=cod1GenericMapPeer;
  cod1TurretFrameBusyEpoch=turn.epoch;
