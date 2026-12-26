@@ -1,0 +1,218 @@
+"""Exercise path-world snapshots around real GAME query and placement code.
+
+The collision backend and per-class readers are controlled inputs. Allocation
+checks, trace guards, contents masking, comparisons and recovery run in GAME.
+"""
+import argparse
+from pathlib import Path
+import subprocess
+import tempfile
+
+from run_campaign_entity_knob_test import routine
+from run_campaign_player_link_test import ROOT, GAME, span
+
+HOST = r"""
+#include <assert.h>
+#include <stdio.h>
+#include <stdint.h>
+#include <string.h>
+#include "g_local.h"
+#define COD1_GSC_TEST_WIP 1
+#include "g_cod1_actor.h"
+#include "bg_cod1_script_entity.h"
+
+level_locals_t level;
+gentity_t g_entities[MAX_GENTITIES];
+static uint64_t cod1EntityEpoch;
+static unsigned cod1EntityGeneration[MAX_GENTITIES],cod1EntityRetired[MAX_GENTITIES];
+static int g_cod1MapEntities=1,cod1EntityActive=1,cod1PathWorldPhase;
+enum { C1_NODE_MASKED=2,C1_NODE_NORMAL=3,C1_NODE_PLACING=4 };
+enum { EMPTY, RESERVE, HELPER, TURRET, SPAWNER, ACTOR, VEHICLE, SOLID, POINT, MODEL, TRIGGER, ITEM, DYNAMIC };
+enum { MASK=0x00820011u };
+static unsigned role[MAX_GENTITIES],actorFlags,refused,reads,backend,fault;
+static cod1ActorPathView_t actor;
+void QDECL G_Printf(const char*fmt,...){(void)fmt;}
+int trap_Milliseconds(void){return 1;}
+uint64_t G_Cod1EntityMapEpoch(void){return cod1EntityEpoch;}
+@RECORDS@
+static int G_Cod1BodyReserveCurrent(const GscEntityRef*q){return role[q->slot]==RESERVE;}
+static int G_Cod1ScriptHelperCurrent(const GscEntityRef*q){return role[q->slot]==HELPER;}
+static int Cod1PathEntityTurretCurrent(const GscEntityRef*q){return role[q->slot]==TURRET;}
+static int Cod1PathEntitySpawnerCurrent(const GscEntityRef*q){return role[q->slot]==SPAWNER;}
+static int Cod1PathVehicle(const GscEntityRef*q){return role[q->slot]==VEHICLE;}
+static int Cod1PathProjectionRecord(const GscEntityRef*q){return q->slot==TRIGGER;}
+int G_Cod1ActorPathRead(const GscEntityRef*q,cod1ActorPathView_t*out){
+ if(role[q->slot]!=ACTOR)return 0;
+ *out=actor;out->lease.entity=*q;out->flags=actorFlags;return 1;
+}
+static int G_Cod1PathEntityRead(const GscEntityRef*q,uint32_t*out){
+ ++reads;*out=cod1PathEntities[q->slot].flags;return !refused;
+}
+static int G_Cod1VehiclePathState(const GscEntityRef*q,int m){abort();}
+static int Cod1PlacementMasked(const GscEntityRef*);
+static int Cod1PathQueryTrace(const cod1SpatialTraceQuery_t*,trace_t*,uint32_t,int);
+static void disturb(unsigned which){
+ switch(which){
+ case 0:break;
+ case 1:cod1EntityEpoch++;break;
+ case 2:level.num_entities--;break;
+ case 3:cod1EntityGeneration[POINT]++;break;
+ case 4:cod1EntityRetired[TRIGGER]=1;break;
+ case 5:g_entities[SPAWNER].s.number++;break;
+ case 6:g_entities[ACTOR].inuse=0;break;
+ case 7:g_entities[EMPTY].inuse=1;break;
+ case 8:g_entities[MODEL].r.currentOrigin[1]++;break;
+ case 9:g_entities[SOLID].s.pos.trBase[0]++;break;
+ case 10:actor.lease.serial++;break;
+ case 11:actor.contents^=8;break;
+ case 12:actorFlags^=0x2000;break;
+ case 13:role[RESERVE]=HELPER;break;
+ case 14:role[TURRET]=SPAWNER;break;
+ case 15:role[ACTOR]=VEHICLE;break;
+ case 16:cod1PathEntities[POINT].flags++;break;
+ case 17:refused=1;break;
+ case 18:actor.linked=0;break;
+ case 19:g_entities[TRIGGER].r.contents^=CONTENTS_SOLID;break;
+ case 20:cod1PathEntities[ITEM].nativeContents|=CONTENTS_SOLID;break;
+ case 21:g_entities[VEHICLE].r.contents|=CONTENTS_SOLID;break;
+ case 22:cod1PathWorldPhase=1;break;
+ case 23:g_entities[HELPER].r.linkcount++;break;
+ case 24:g_entities[POINT].s.eType++;break;
+ case 25:g_entities[RESERVE].r.contents++;break;
+ case 26:g_entities[SPAWNER].r.absmin[2]--;break;
+ case 27:role[SPAWNER]=RESERVE;break;
+ case 28:actor.lease.sentientIndex++;break;
+ case 29:role[HELPER]=TURRET;break;
+ case 30:cod1EntityGeneration[DYNAMIC]++;break;
+ case 31:g_entities[DYNAMIC].r.contents=CONTENTS_SOLID;break;
+ case 32:level.time++;break;
+ case 33:level.restarted=1;break;
+ default:abort();
+ }
+}
+int trap_Cod1SpatialCapsuleTrace(const cod1SpatialTraceQuery_t*q,trace_t*out){
+ trace_t nested;
+ ++backend;
+ assert(!Cod1PathQueryTrace(q,&nested,q->contentsMask,0));
+ out->fraction=.375f;
+ if(fault==35)((cod1SpatialTraceQuery_t*)q)->contentsMask^=1;
+ else if(fault<=33)disturb(fault);
+ return fault==34?-11:COD1_SPATIAL_OK;
+}
+"""
+
+CHECK = r"""
+static cod1SpatialTraceQuery_t input;
+static void setup(int dynamic){
+ Cod1PathNodeWorldReset();
+ cod1PathWorldPhase=0;refused=actorFlags=reads=backend=fault=0;
+ memset(&actor,0,sizeof(actor));actor.linked=1;actor.lease.serial=197;
+ memset(&level,0,sizeof(level));level.num_entities=DYNAMIC+dynamic;level.time=471;
+ memset(g_entities,0,sizeof(g_entities));memset(cod1PathEntities,0,sizeof(cod1PathEntities));
+ memset(cod1EntityRetired,0,sizeof(cod1EntityRetired));cod1EntityEpoch=19;
+ for(int i=0;i<level.num_entities;i++){
+  gentity_t*e=g_entities+i;C1PathEntityRecord*r=cod1PathEntities+i;
+  role[i]=i;cod1EntityGeneration[i]=3;
+  e->s.number=i;e->inuse=i!=EMPTY;e->r.linked=qtrue;
+  r->entity=(GscEntityRef){19,(uint32_t)i,3};r->present=1;
+  if(i==SOLID||i==DYNAMIC){
+   e->s.eType=ET_MOVER;e->r.bmodel=qtrue;e->r.contents=CONTENTS_SOLID;
+   if(i==DYNAMIC){
+    e->classname="script_brushmodel";e->spawnflags=r->spawnflags=1;
+    e->model="*9";strcpy(r->modelName,"*9");r->model=e->s.modelindex=9;r->flags=0x3000u;
+   }
+  }else if(i==POINT){r->kind=6;e->r.linked=qfalse;}
+  else if(i==MODEL){r->kind=7;r->nativeContents=C1SM_MODEL_CONTENTS;}
+  else if(i==TRIGGER){r->kind=14;e->r.contents=r->nativeContents=0x40000000u;}
+  else if(i==ITEM){r->kind=8;}
+ }
+ memset(&input,0,sizeof(input));input.contentsMask=MASK;
+ input.mins[0]=input.mins[1]=-15;input.maxs[0]=input.maxs[1]=15;input.maxs[2]=30;
+ input.passEntity[0]=input.passEntity[1]=ENTITYNUM_NONE;
+}
+static void unchanged(void){
+ static C1SpawnTraceRow empty[MAX_GENTITIES];
+ assert(!cod1SpawnTraceBusy&&!memcmp(cod1SpawnTraceRows,empty,sizeof(empty)));
+}
+int main(void){
+ trace_t result,old;uint64_t receipt;unsigned n=0;
+ for(unsigned i=0;i<=35;i++){
+  if(i>=30&&i<=33)continue;
+  setup(0);assert(G_Cod1PathSpawnWorldReady());reads=0;fault=i;
+  memset(&old,0x55,sizeof(old));result=old;
+  assert(G_Cod1PathNodePlaceTrace(&input,&result)==!i);
+  if(!i){assert(result.fraction==.375f&&reads==2*(DYNAMIC-ACTOR));}
+  else {assert(!memcmp(&result,&old,sizeof(old)));n++;}
+  assert(backend==1&&input.contentsMask==MASK);unchanged();
+ }
+ for(unsigned i=1;i<=29;i++){
+  setup(0);assert(G_Cod1PathNodeWorldBegin(&receipt));
+  reads=0;assert(G_Cod1PathNodeWorldCurrent(receipt)&&reads==DYNAMIC-ACTOR);
+  disturb(i);assert(!G_Cod1PathNodeWorldCurrent(receipt)&&!cod1NodeWorldReceipt);n++;
+ }
+ for(unsigned i=0;i<=35;i++){
+  setup(1);assert(!G_Cod1PathNodePlaceTrace(&input,&result)&&!backend);unchanged();
+  assert(Cod1NodeWorldCapture(&receipt,1)&&Cod1PlacementFence(receipt,1));
+  assert(!g_entities[DYNAMIC].r.contents&&G_Cod1PathNodeWorldCurrent(receipt));
+  result=old;fault=i;
+  assert(Cod1PlacementTrace(receipt,&input,&result)==!i);
+  if(!i){
+   assert(result.fraction==.375f&&Cod1PlacementFence(receipt,0));
+   assert(g_entities[DYNAMIC].r.contents==CONTENTS_SOLID);
+   G_Cod1PathNodeWorldEnd(receipt);
+  }else{
+   assert(!memcmp(&old,&result,sizeof(old)));n++;
+   /* New generation, map retirement or an out-of-range slot has no rollback owner. */
+   if(i==30||i==1||i==2)assert(!g_entities[DYNAMIC].r.contents);
+   else assert(g_entities[DYNAMIC].r.contents==CONTENTS_SOLID);
+  }
+  assert(!cod1PlacementReceipt&&!cod1NodeWorldReceipt&&backend==1);unchanged();
+ }
+ setup(0);input.contentsMask=0x0281c011u;
+ assert(G_Cod1PathSpawnTrace(&input,&result)&&result.fraction==.375f);
+ for(int i=0;i<=1;i++){
+  level.num_entities=i?MAX_GENTITIES+1:-1;result=old;
+  assert(!G_Cod1PathSpawnTrace(&input,&result)&&!memcmp(&result,&old,sizeof(old)));
+  unchanged();
+ }
+ printf("PASS queried and masked path worlds, one read per ordinary slot per boundary, %u changed calls refused\n",n);
+ return 0;
+}
+"""
+
+
+def source():
+    registry = GAME / "g_cod1_path_entity_registry.inc"
+    host = GAME / "gsc_host/g_cod1_entity_host.c"
+    text = registry.read_text(encoding="utf-8")
+    records = "\n".join([
+        span(text, "typedef struct {", "static int Cod1PathProjectionActive("),
+        routine(host, "int G_Cod1EntitySameAllocation("),
+        routine(host, "int G_Cod1EntityCapture("),
+        routine(registry, "static int Cod1PathEntityOverlap("),
+        routine(ROOT / "src/game/g_cod1_path_world.inc", "static int Cod1PathWorldOverlap("),
+    ])
+    return "\n".join([
+        HOST.replace("@RECORDS@", records),
+        routine(registry, "static int Cod1PlacementDynamic("),
+        span(text, "static int Cod1ModelExcluded(", "/* Separate typed path-flag proof"),
+        CHECK,
+    ])
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--asan", action="store_true")
+    flags = ["/Od", "/fsanitize=address", "/Zi"] if parser.parse_args().asan else ["/O2"]
+    with tempfile.TemporaryDirectory() as work:
+        path = Path(work)
+        (path / "test.c").write_text(source(), encoding="utf-8")
+        subprocess.run(["cl", "/nologo", "/W3", "/MT", "/std:c11", "/fp:precise", *flags,
+                        "/D_CRT_SECURE_NO_WARNINGS", "/DGAMEDLL", "/I", GAME, "/I", GAME / "cod1_gsc",
+                        "/I", ROOT / "src/game", "/I", ROOT / "src/game/cod1_gsc", "/I", ROOT / "src/qcommon",
+                        "test.c", "/link", "/incremental:no"], cwd=path, check=True)
+        subprocess.run([path / "test.exe"], cwd=path, check=True)
+
+
+if __name__ == "__main__":
+    main()

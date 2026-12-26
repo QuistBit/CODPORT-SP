@@ -669,53 +669,87 @@ int G_Cod1PathDoorTouchCurrent(gentity_t*e){
 static int Cod1ModelExcluded(const C1PathEntityRecord*r,const gentity_t*e,uint32_t mask){
  return r->kind==7&&r->nativeContents==C1SM_MODEL_CONTENTS&&!(r->nativeContents&mask)&&!e->r.contents;
 }
+/* A synchronous normal trace has no contents mutations to roll back, but
+ * its result must not cross a new allocation, lease, pose or map. Keep exact
+ * bytes/identities, not a hash or a second boolean readiness observation. */
+typedef struct {
+ GscEntityRef ref;entityShared_t shared;entityState_t state;
+ cod1ActorPathView_t actor;uint32_t flags;int active,isActor,isReserve,isHelper,isTurret,isSpawner;
+} C1SpawnTraceRow;
+static int Cod1PlacementShared(const C1SpawnTraceRow*,const entityShared_t*);
+enum { C1_PATH_READY, C1_PATH_CAPTURE, C1_PATH_VERIFY, C1_PATH_PLACEMENT };
+/* Within one read the role, flags and actor lease all describe the same
+ * allocation. Native readers have no callbacks on the accepted path. Keep
+ * independent checks on both sides of each call out to the engine. */
+static int Cod1PathWorldRow(int i,uint32_t mask,int noDynamic,int mode,C1SpawnTraceRow*row){
+ const gentity_t*e=g_entities+i;
+ C1PathEntityRecord*r=cod1PathEntities+i;
+ GscEntityRef ref;cod1ActorPathView_t a;
+ int reserve,helper,turret,spawner,ordinary,actor;
+ uint32_t flags=0;
+ if(mode==C1_PATH_CAPTURE)row->active=!!e->inuse;
+ else if(row&&row->active!=!!e->inuse)return 0;
+ if(!e->inuse)return 1;
+ if(!G_Cod1EntityCapture(e,&ref))return 0;
+ reserve=G_Cod1BodyReserveCurrent(&ref);
+ helper=G_Cod1ScriptHelperCurrent(&ref);
+ turret=Cod1PathEntityTurretCurrent(&ref);
+ spawner=Cod1PathEntitySpawnerCurrent(&ref);
+ ordinary=!reserve&&!helper&&!turret&&!spawner;
+ if(ordinary&&!G_Cod1PathEntityRead(&ref,&flags))return 0;
+ actor=(ordinary||row)?G_Cod1ActorPathRead(&ref,&a):0;
+ if(mode==C1_PATH_CAPTURE){
+  row->ref=ref;row->isReserve=reserve;row->isHelper=helper;row->isTurret=turret;row->isSpawner=spawner;
+  row->flags=flags;row->shared=e->r;row->state=e->s;row->isActor=actor;
+  if(actor)row->actor=a;
+ }else if(row){
+  if(memcmp(&row->ref,&ref,sizeof(ref))||row->isReserve!=reserve||row->isHelper!=helper||
+     row->isTurret!=turret||row->isSpawner!=spawner||row->flags!=flags||
+     row->isActor!=actor||(actor&&memcmp(&row->actor,&a,sizeof(a)))||
+     memcmp(&row->state,&e->s,sizeof(e->s)))return 0;
+  if(mode==C1_PATH_PLACEMENT){
+   if(!Cod1PlacementShared(row,&e->r))return 0;
+  }else if(memcmp(&row->shared,&e->r,sizeof(e->r)))return 0;
+ }
+ if(!ordinary)return 1;
+ if(noDynamic==1&&(flags&0x1000u))return 0;
+ if(actor)return !(noDynamic>=C1_NODE_MASKED&&(flags&0x1000u))&&!!a.linked==!!e->r.linked;
+ if(noDynamic>=C1_NODE_MASKED&&(flags&0x1000u))
+  return Cod1PlacementDynamic(&ref,r,e,flags,noDynamic==C1_NODE_MASKED);
+ if(Cod1PathVehicle(&ref))return !((unsigned)e->r.contents&mask);
+ if(r->kind==8||r->kind==9)return !((r->nativeContents|(uint32_t)e->r.contents)&mask);
+ if(r->kind==6||r->kind==15)return 1; /* Current() proved the native unlinked point. */
+ if(!e->r.linked)return 0;
+ if(r->kind==7){
+  /* Original global capsule callback44DFF0 tests C4&mask BEFORE geometry.
+   * Native2080 and the accepted rendering-only physical0 both miss this
+   * EXACT mask. Never use this as a general collision-body certificate. */
+  return Cod1ModelExcluded(r,e,mask);
+ }
+ if(r->projected){
+  if(!Cod1PathProjectionRecord(&ref))return 0;
+  if((uint32_t)e->r.contents!=r->nativeContents&&
+     (((uint32_t)e->r.contents|r->nativeContents)&mask))return 0;
+ }
+ else if(r->kind==1){if(e->r.contents)return 0;}
+ else if(r->kind==2||r->kind==14||r->kind==16||r->kind==12||r->kind==13){if((uint32_t)e->r.contents!=r->nativeContents)return 0;}
+ else if(e->r.contents!=CONTENTS_SOLID||!e->r.bmodel||e->s.eType!=ET_MOVER)return 0;
+ return 1;
+}
+
 /* Conservative normal-world gate, not the path bracket: do not silently
  * use accepted gameplay trigger masks where original native masks differ.
  * The missing full cohort remains an explicit refusal, including during a
  * graph's temporary zero/projection. No diagnostic/ready capability. */
-static int Cod1PathQueryWorldReady(uint32_t mask,int noDynamic){
- int i;GscEntityRef ref;uint32_t flags;cod1ActorPathView_t a;
+static int Cod1PathQueryWorldReady(uint32_t mask,int noDynamic,int mode,C1SpawnTraceRow*rows){
+ int i;
+ if(mode<C1_PATH_READY||mode>C1_PATH_PLACEMENT||!!rows!=(mode!=C1_PATH_READY))return 0;
  if(!G_Cod1EntityMapEpoch()||!g_cod1MapEntities||
     (noDynamic==C1_NODE_MASKED?cod1PathWorldPhase!=C1_NODE_PLACING:cod1PathWorldPhase!=0)||
     (noDynamic>=C1_NODE_MASKED&&(level.spawning||level.restarted||mask!=0x00820011u))||
     level.num_entities<0||level.num_entities>MAX_GENTITIES)return 0;
- for(i=0;i<level.num_entities;i++)if(g_entities[i].inuse){
+ for(i=0;i<level.num_entities;i++)if(!Cod1PathWorldRow(i,mask,noDynamic,mode,rows?rows+i:NULL)){
   C1PathEntityRecord*r=cod1PathEntities+i;gentity_t*e=g_entities+i;
-  if(!G_Cod1EntityCapture(e,&ref))goto refused;
-  if(G_Cod1BodyReserveCurrent(&ref)||G_Cod1ScriptHelperCurrent(&ref)||Cod1PathEntityTurretCurrent(&ref)||Cod1PathEntitySpawnerCurrent(&ref))continue;
-  if(!G_Cod1PathEntityRead(&ref,&flags))goto refused;
-  if(noDynamic==1&&(flags&0x1000u))goto refused;
-  if(G_Cod1ActorPathRead(&ref,&a)){
-   if((noDynamic>=C1_NODE_MASKED&&(flags&0x1000u))||!!a.linked!=!!e->r.linked)goto refused;
-   continue;
-  }
-  if(!(noDynamic>=C1_NODE_MASKED&&(flags&0x1000u)) && Cod1PathVehicle(&ref)){
-   if((unsigned)e->r.contents&mask)goto refused;
-   continue;
-  }
-  if(noDynamic>=C1_NODE_MASKED&&(flags&0x1000u)){
-   if(!Cod1PlacementDynamic(&ref,r,e,flags,noDynamic==C1_NODE_MASKED))goto refused;
-   continue;
-  }
-  if(r->kind==8||r->kind==9){if((r->nativeContents|(uint32_t)e->r.contents)&mask)goto refused;continue;}
-  if(r->kind==6||r->kind==15)continue; /* Current() proved the native unlinked point. */
-  if(!e->r.linked)goto refused;
-  if(r->kind==7){
-   /* Original global capsule callback44DFF0 tests C4&mask BEFORE geometry.
-    * Native2080 and the accepted rendering-only physical0 both miss this
-    * EXACT mask. Never use this as a general collision-body certificate. */
-   if(!Cod1ModelExcluded(r,e,mask))goto refused;continue;
-  }
-  if(r->projected){
-   if(!Cod1PathProjectionRecord(&ref))goto refused;
-   if((uint32_t)e->r.contents!=r->nativeContents&&
-      (((uint32_t)e->r.contents|r->nativeContents)&mask))goto refused;
-  }
-  else if(r->kind==1){if(e->r.contents)goto refused;}
-  else if(r->kind==2||r->kind==14||r->kind==16||r->kind==12||r->kind==13){if((uint32_t)e->r.contents!=r->nativeContents)goto refused;}
-  else if(e->r.contents!=CONTENTS_SOLID||!e->r.bmodel||e->s.eType!=ET_MOVER)goto refused;
-  continue;
-refused:
   /* No host call inside the temporary masked placement world. */
   if(noDynamic==C1_NODE_NORMAL)
    G_Printf("[Campaign] navigation map refused slot=%d kind=%d birth=%d flags=%x contents=%x native=%x linked=%d time=%d\n",
@@ -724,17 +758,8 @@ refused:
  }
  return 1;
 }
-int G_Cod1PathSpawnWorldReady(void){return Cod1PathQueryWorldReady(0x0281c011u,0);}
-#endif
+int G_Cod1PathSpawnWorldReady(void){return Cod1PathQueryWorldReady(0x0281c011u,0,C1_PATH_READY,NULL);}
 
-#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
-/* A synchronous normal trace has no contents mutations to roll back, but
- * its result must not cross a new allocation, lease, pose or map. Keep exact
- * bytes/identities, not a hash or a second boolean readiness observation. */
-typedef struct {
- GscEntityRef ref;entityShared_t shared;entityState_t state;
- cod1ActorPathView_t actor;uint32_t flags;int active,isActor,isReserve,isHelper,isTurret,isSpawner;
-} C1SpawnTraceRow;
 static C1SpawnTraceRow cod1SpawnTraceRows[MAX_GENTITIES];
 static int cod1SpawnTraceBusy;
 /* Only active during synchronous graph staging. Timings are inclusive. */
@@ -747,46 +772,26 @@ static struct {
 static unsigned Cod1OptNavNow(void){return (unsigned)trap_Milliseconds();}
 static void Cod1OptNavAdd(uint64_t *total,unsigned start){*total+=(unsigned)(Cod1OptNavNow()-start);}
 
-static int Cod1OptReady(uint32_t mask,int noDynamic){
+static int Cod1OptReady(uint32_t mask,int noDynamic,int mode,C1SpawnTraceRow*rows){
  unsigned start;int result;
- if(!cod1OptNav.active)return Cod1PathQueryWorldReady(mask,noDynamic);
+ if(!cod1OptNav.active)return Cod1PathQueryWorldReady(mask,noDynamic,mode,rows);
  start=Cod1OptNavNow();cod1OptNav.readyCalls++;
- result=Cod1PathQueryWorldReady(mask,noDynamic);Cod1OptNavAdd(&cod1OptNav.readyMs,start);return result;
+ result=Cod1PathQueryWorldReady(mask,noDynamic,mode,rows);Cod1OptNavAdd(&cod1OptNav.readyMs,start);return result;
 }
 static int Cod1PathQueryTraceImpl(const cod1SpatialTraceQuery_t*input,trace_t*out,uint32_t mask,int noDynamic){
  cod1SpatialTraceQuery_t q,before;trace_t result;uint64_t epoch;
- int i,count,ok=0,status;unsigned backendStart=0;uint32_t flags;cod1ActorPathView_t actor;
- if(!input||!out||input->contentsMask!=mask||cod1SpawnTraceBusy||!Cod1OptReady(mask,noDynamic))return 0;
+ int count,ok=0,status;unsigned backendStart=0;
+ if(!input||!out||input->contentsMask!=mask||cod1SpawnTraceBusy||
+    level.num_entities<0||level.num_entities>MAX_GENTITIES)return 0;
  cod1SpawnTraceBusy=1;epoch=G_Cod1EntityMapEpoch();count=level.num_entities;
- /* Static zero initialization and cleanup below keep the scratch array clean. */
- for(i=0;i<count;i++){
-  C1SpawnTraceRow*r=cod1SpawnTraceRows+i;gentity_t*e=g_entities+i;
-  if(!(r->active=!!e->inuse))continue;
-  if(!G_Cod1EntityCapture(e,&r->ref))goto done;
-  r->isReserve=G_Cod1BodyReserveCurrent(&r->ref);
-  r->isHelper=G_Cod1ScriptHelperCurrent(&r->ref);
-  r->isTurret=Cod1PathEntityTurretCurrent(&r->ref);r->isSpawner=Cod1PathEntitySpawnerCurrent(&r->ref);
-  if(!r->isReserve&&!r->isHelper&&!r->isTurret&&!r->isSpawner&&!G_Cod1PathEntityRead(&r->ref,&r->flags))goto done;
-  r->shared=e->r;r->state=e->s;r->isActor=G_Cod1ActorPathRead(&r->ref,&r->actor);
- }
+ if(!Cod1OptReady(mask,noDynamic,C1_PATH_CAPTURE,cod1SpawnTraceRows)||
+    epoch!=G_Cod1EntityMapEpoch()||count!=level.num_entities)goto done;
  q=*input;before=q;memset(&result,0,sizeof(result));if(cod1OptNav.active){backendStart=Cod1OptNavNow();cod1OptNav.backendCalls++;}
  status=trap_Cod1SpatialCapsuleTrace(&q,&result);
  if(cod1OptNav.active)Cod1OptNavAdd(&cod1OptNav.backendMs,backendStart);
  if(status!=COD1_SPATIAL_OK||memcmp(&q,&before,sizeof(q))||epoch!=G_Cod1EntityMapEpoch()||
-    count!=level.num_entities||!Cod1OptReady(mask,noDynamic))goto done;
- for(i=0;i<count;i++){
-  C1SpawnTraceRow*r=cod1SpawnTraceRows+i;gentity_t*e=g_entities+i;
-  if(r->active!=!!e->inuse)goto done;if(!r->active)continue;
-  if(!G_Cod1EntitySameAllocation(&r->ref)||
-     r->isReserve!=G_Cod1BodyReserveCurrent(&r->ref)||
-     r->isHelper!=G_Cod1ScriptHelperCurrent(&r->ref)||
-     r->isTurret!=Cod1PathEntityTurretCurrent(&r->ref)||
-     r->isSpawner!=Cod1PathEntitySpawnerCurrent(&r->ref)||
-     (!r->isReserve&&!r->isHelper&&!r->isTurret&&!r->isSpawner&&(!G_Cod1PathEntityRead(&r->ref,&flags)||flags!=r->flags))||
-     memcmp(&r->shared,&e->r,sizeof(e->r))||memcmp(&r->state,&e->s,sizeof(e->s))||
-     r->isActor!=G_Cod1ActorPathRead(&r->ref,&actor))goto done;
-  if(r->isActor&&memcmp(&r->actor,&actor,sizeof(actor)))goto done;
- }
+    count!=level.num_entities||!Cod1OptReady(mask,noDynamic,C1_PATH_VERIFY,cod1SpawnTraceRows)||
+    epoch!=G_Cod1EntityMapEpoch()||count!=level.num_entities)goto done;
  *out=result;ok=1;
 done:
  memset(cod1SpawnTraceRows,0,(size_t)count*sizeof(cod1SpawnTraceRows[0]));cod1SpawnTraceBusy=0;return ok;
@@ -883,23 +888,12 @@ void G_Cod1PathNodeWorldEnd(uint64_t receipt){
  if(receipt&&receipt==cod1NodeWorldReceipt)Cod1PathNodeWorldReset();
 }
 static int Cod1PathNodeWorldCurrentImpl(uint64_t receipt){
- int i;uint32_t flags;cod1ActorPathView_t actor;
  if(!receipt||receipt!=cod1NodeWorldReceipt)return 0;
  if(cod1NodeWorldEpoch!=G_Cod1EntityMapEpoch()||cod1NodeWorldCount!=level.num_entities||
     cod1NodeWorldTime!=level.time||!Cod1OptReady(0x00820011u,
-     cod1PlacementReceipt?C1_NODE_MASKED:cod1NodeStaging?C1_NODE_NORMAL:1)||
-    receipt!=cod1NodeWorldReceipt)goto stale;
- for(i=0;i<cod1NodeWorldCount;i++){
-  C1SpawnTraceRow*r=cod1NodeWorldRows+i;gentity_t*e=g_entities+i;
-  if(r->active!=!!e->inuse)goto stale;if(!r->active)continue;
-  if(!G_Cod1EntitySameAllocation(&r->ref)||
-     r->isReserve!=G_Cod1BodyReserveCurrent(&r->ref)||r->isHelper!=G_Cod1ScriptHelperCurrent(&r->ref)||
-     r->isTurret!=Cod1PathEntityTurretCurrent(&r->ref)||r->isSpawner!=Cod1PathEntitySpawnerCurrent(&r->ref)||
-     (!r->isReserve&&!r->isHelper&&!r->isTurret&&!r->isSpawner&&(!G_Cod1PathEntityRead(&r->ref,&flags)||flags!=r->flags))||
-     !Cod1PlacementShared(r,&e->r)||memcmp(&r->state,&e->s,sizeof(e->s))||
-     r->isActor!=G_Cod1ActorPathRead(&r->ref,&actor))goto stale;
-  if(r->isActor&&memcmp(&r->actor,&actor,sizeof(actor)))goto stale;
- }
+    cod1PlacementReceipt?C1_NODE_MASKED:cod1NodeStaging?C1_NODE_NORMAL:1,C1_PATH_PLACEMENT,cod1NodeWorldRows)||
+    receipt!=cod1NodeWorldReceipt||cod1NodeWorldEpoch!=G_Cod1EntityMapEpoch()||
+    cod1NodeWorldCount!=level.num_entities||cod1NodeWorldTime!=level.time)goto stale;
  return 1;
 stale:Cod1PathNodeWorldReset();return 0;
 }
@@ -913,7 +907,7 @@ static int Cod1NodeWorldCapture(uint64_t*out,int stage){
  int i;
  if(!out||Cod1NodeOutputPrivate(out,sizeof(*out))||cod1NodeWorldReceipt||cod1PlacementReceipt||
     cod1SpawnTraceBusy||cod1NodeWorldSerial==UINT64_MAX||
-    !Cod1OptReady(0x00820011u,stage?C1_NODE_NORMAL:1)||cod1NodeWorldReceipt||cod1PlacementReceipt)return 0;
+    !Cod1OptReady(0x00820011u,stage?C1_NODE_NORMAL:1,C1_PATH_READY,NULL)||cod1NodeWorldReceipt||cod1PlacementReceipt)return 0;
  cod1NodeStaging=stage;
  cod1NodeWorldEpoch=G_Cod1EntityMapEpoch();cod1NodeWorldCount=level.num_entities;cod1NodeWorldTime=level.time;
  memset(cod1NodeWorldRows,0,sizeof(cod1NodeWorldRows));
