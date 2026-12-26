@@ -17,18 +17,20 @@ static int C1PNGraphMatchesSearch(const C1PNGraph*g){
  }
  return 1;
 }
-/* Native5FE80: goal nearest first, origin nearest second, then ordinary636E0
- * and5FA70. Caller owns a frozen physical graph and live spatial transaction. */
-static int C1PNRouteInner(unsigned char*out,int*nativeResult,const unsigned char*input,const C1PNGraph*g,const float*origin,const float*goal,int team,int allowTraverse,int now,C1NRTrace sight,c1mmp14Query_t trace,C1PRContact contact,void*ctx){
+/* 5FE80 queries the goal and then the start. 5FF40 receives a physical
+ * start from the Sentient, even when the next regular think must refresh
+ * that cache. Both use 636E0 and 5FA70 on the same frozen graph. */
+static int C1PNRouteInner(unsigned char*out,int*nativeResult,const unsigned char*input,const C1PNGraph*g,const float*origin,const float*goal,int team,int allowTraverse,int now,C1NRTrace sight,c1mmp14Query_t trace,C1PRContact contact,void*ctx,int startNode){
  C1NRResult start,end;C1PSResult search;C1PSScratch*scratch=0;int*parents=0;unsigned i;int ok=0,value=0;unsigned char p[C1PF_BYTES];
  if(!out||!nativeResult||!input||!g||!g->records||!g->nodes||!g->tree||g->count!=g->tree->count||!g->count||g->count>2048||!sight||!trace||!C1MMP14_Vec(origin)||!C1MMP14_Vec(goal)||team<0||team>3||(allowTraverse!=0&&allowTraverse!=1)||
     (out!=input&&C1PSOverlap(out,C1PF_BYTES,input,C1PF_BYTES))||C1PSOverlap(out,C1PF_BYTES,nativeResult,sizeof(int)))return 0;
- if(!C1PNGraphMatchesSearch(g))return 0;
+ if(startNode< -1||startNode>=(int)g->count||!C1PNGraphMatchesSearch(g))return 0;
  if(!C1PNSeparate(out,C1PF_BYTES,g,out==input?0:input,origin,goal)||!C1PNSeparate(nativeResult,sizeof(*nativeResult),g,input,origin,goal))return 0;
  memcpy(p,input,sizeof(p));
  if(!C1NRNearest(g->records,g->count*116,g->tree,goal,192,0xfffffffeu,64,0,0,0,sight,ctx,&end))goto done;
  if(end.node<0){ok=1;goto done;}
- if(!C1NRNearest(g->records,g->count*116,g->tree,origin,192,0xfffffffeu,64,0,0,0,sight,ctx,&start))goto done;
+ if(startNode>=0)start.node=startNode;
+ else if(!C1NRNearest(g->records,g->count*116,g->tree,origin,192,0xfffffffeu,64,0,0,0,sight,ctx,&start))goto done;
  if(start.node<0){ok=1;goto done;}
  scratch=malloc(g->count*sizeof(*scratch));parents=malloc(g->count*sizeof(*parents));if(!scratch||!parents)goto done;
  if(!C1PSSearch(g->nodes,g->count,g->links,g->linkCount,start.node,end.node,team,goal,scratch,&search))goto done;
@@ -38,7 +40,7 @@ static int C1PNRouteInner(unsigned char*out,int*nativeResult,const unsigned char
  ok=1;
 done:free(scratch);free(parents);if(ok){memcpy(out,p,sizeof(p));*nativeResult=value;}return ok;
 }
-static int C1PNRoute(unsigned char*out,int*nativeResult,const unsigned char*input,const C1PNGraph*g,const float*origin,const float*goal,int team,int allowTraverse,int now,C1NRTrace sight,c1mmp14Query_t trace,C1PRContact contact,void*ctx){
+static int C1PNRouteFrom(unsigned char*out,int*nativeResult,const unsigned char*input,const C1PNGraph*g,const float*origin,const float*goal,int team,int allowTraverse,int now,C1NRTrace sight,c1mmp14Query_t trace,C1PRContact contact,void*ctx,int startNode){
  int ok;
 #if defined(_MSC_VER)&&defined(_M_IX86)
  {unsigned char saved[108];uint32_t mx,nearMx=0x1f80;const unsigned short cw=0x027f;
@@ -46,14 +48,17 @@ static int C1PNRoute(unsigned char*out,int*nativeResult,const unsigned char*inpu
  __asm stmxcsr mx
  __asm fldcw cw
  __asm ldmxcsr nearMx
- ok=C1PNRouteInner(out,nativeResult,input,g,origin,goal,team,allowTraverse,now,sight,trace,contact,ctx);
+ ok=C1PNRouteInner(out,nativeResult,input,g,origin,goal,team,allowTraverse,now,sight,trace,contact,ctx,startNode);
  __asm ldmxcsr mx
  __asm frstor saved
  }
 #else
- ok=C1PNRouteInner(out,nativeResult,input,g,origin,goal,team,allowTraverse,now,sight,trace,contact,ctx);
+ ok=C1PNRouteInner(out,nativeResult,input,g,origin,goal,team,allowTraverse,now,sight,trace,contact,ctx,startNode);
 #endif
  return ok;
+}
+static int C1PNRoute(unsigned char*out,int*nativeResult,const unsigned char*input,const C1PNGraph*g,const float*origin,const float*goal,int team,int allowTraverse,int now,C1NRTrace sight,c1mmp14Query_t trace,C1PRContact contact,void*ctx){
+ return C1PNRouteFrom(out,nativeResult,input,g,origin,goal,team,allowTraverse,now,sight,trace,contact,ctx,-1);
 }
 /* 52160 stages the Actor path and the Sentient nearest-node cache separately
  * from the map/world transaction. The caller owns a frozen graph, actual Actor
