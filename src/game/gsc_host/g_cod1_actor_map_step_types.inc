@@ -21,6 +21,8 @@ typedef struct {
  C1NormalRecord record;
  const C1NormalRecord*address;
  uint64_t selection,aux;
+ cod1ActorGoalSnapshot_t goal;
+ uint64_t goalGraph,initialGoal;
  C1MapMethodWake*wake;
  int mapped;
 } C1MapControllerStep;

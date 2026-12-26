@@ -393,6 +393,39 @@ static int ActorMapRawGoalCurrent(const cod1ActorLease_t*l,const float position[
 static int ActorControllerFreshDomain(const cod1ActorRecord_t*a){
  return !a->goal.assigned&&ActorControllerUnrouted(a);
 }
+static int ActorMapStoredGoal(const cod1ActorLease_t*,const cod1ActorRecord_t*);
+/* A node is a destination, not a path. PUSH 9 clears the route count,
+ * not the Sentient position or the script's node. Only the completed
+ * INIT owner may carry its explicit node into the first scripted MAIN. */
+static int ActorMapScriptedGoal(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
+ return a->goal.assigned==1&&a->goal.assignment&&a->initialGoalAssignment==a->goal.assignment&&
+    a->serial==l->serial&&l->serial&&ActorRefEqual(&a->owner,&l->entity)&&
+    !cod1ActorGoalBusy&&!a->stationaryGoal&&!a->pathPlanning&&!a->pathGraphReceipt&&
+    !a->motion.busy&&!a->motion.model&&!a->combat.active&&!a->combat.receipt&&
+    !a->mapPath.frame&&!a->mapPath.goal&&!a->mapPath.source&&!a->mapPath.contact.serial&&
+    ActorControllerUnrouted(a)&&ActorMapStoredGoal(l,a);
+}
+static int ActorMapScriptedStartDomain(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
+ return ActorControllerFreshDomain(a)||ActorMapScriptedGoal(l,a);
+}
+static int ActorMapFirstRecordGoal(const C1ControllerOperation*o,const cod1ActorRecord_t*a){
+ const cod1ActorLease_t*l=&o->lease;
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ return o->kind==C1CTRL_SELECT&&o->map.bank.program&&o->epoch==o->map.bank.epoch&&
+    l->entity.epoch==o->epoch&&l->actorIndex<COD1_ACTOR_CAPACITY&&
+    !o->q.step.locomotion_source&&o->q.step.frame_generation&&!o->map.queued.selection&&
+    !o->replacing9&&o->before&&!o->recordPointerBefore&&!cod1NormalRecords[l->actorIndex]&&
+    !memcmp(&a->goal,&o->before->goal,sizeof(a->goal))&&
+    a->initialGoalAssignment==o->before->initialGoalAssignment&&a->goalGraphReceipt==o->before->goalGraphReceipt&&
+    m->initialized&&m->entered&&!m->invalid&&m->actorSerial==l->serial&&m->initTask&&
+    !m->currentSource&&!m->selectionSerial&&!m->lastSelectionFrame&&!m->resumed4&&!m->force250&&
+    !a->turretMount.currentTop&&a->turretMount.currentStack[0]==4&&
+    a->critical.top==1&&a->critical.stack[0]==4&&a->critical.stack[1]==9&&
+    a->critical.command_count==1&&a->critical.commands[0].operation==2&&a->critical.commands[0].state==9&&
+    a->scriptedAux.actorSerial==l->serial&&a->scriptedAux.admitted==1&&
+    a->scriptedAux.record==FRESH_AUX_EMPTY&&a->scriptedAux.prefix==FRESH_PREFIX_QUEUE_COMMITTED&&
+    EntityLinkScripted(a)&&ActorMapScriptedGoal(l,a);
+}
 /* setgoalnode may run during CURRENT, before the next controller choice.
  * Preserve the committed destination while the existing script record owns
  * row 9. A queued restart, path following and a new MAIN remain separate.
@@ -412,7 +445,10 @@ static int ActorMapRecordGoal(const C1ControllerOperation*o,const cod1ActorRecor
     memcmp(g,&o->before->goal,sizeof(*g))||
     !m->entered||m->invalid||m->actorSerial!=l->serial||m->currentSource!=4||
     m->force250||m->resumed4||!m->selectionSerial||!m->lastSelectionFrame||
-    m->lastSelectionFrame>=o->q.step.frame_generation||
+    m->lastSelectionFrame>o->q.step.frame_generation||
+    (m->lastSelectionFrame==o->q.step.frame_generation&&
+      (o->kind!=C1CTRL_UPDATE||!o->recordPointerBefore||p->created!=o->now||!p->value.clip||
+       (p->value.firstUpdate?p->updated!=o->now:p->updated!=-1)))||
     a->turretMount.currentTop!=1||a->turretMount.currentStack[0]!=4||a->turretMount.currentStack[1]!=9||
     a->critical.top!=1||a->critical.stack[0]!=4||a->critical.stack[1]!=9||a->critical.command_count||
     !p->present||!p->revision||!p->mapSlot||!p->mapRegistration||
@@ -423,6 +459,9 @@ static int ActorMapRecordGoal(const C1ControllerOperation*o,const cod1ActorRecor
     !p->endOrdinal||!p->endFrame||p->endFrame==UINT64_MAX||
     p->endFrame+1!=o->q.step.frame_generation))return 0;
  {
+  if(a->initialGoalAssignment==g->assignment)
+   return a->initialGoalAssignment==o->before->initialGoalAssignment&&
+      a->goalGraphReceipt==o->before->goalGraphReceipt&&ActorMapScriptedGoal(l,a);
   cod1NodeGoalSource_t node=G_Cod1NodePathGoalSource(&g->node);
   if(node.status!=1||node.receipt!=a->goalGraphReceipt||memcmp(node.position,g->position,12)||
      !ActorMapRawGoalCurrent(l,g->position))return 0;
@@ -430,7 +469,7 @@ static int ActorMapRecordGoal(const C1ControllerOperation*o,const cod1ActorRecor
  }
 }
 static int ActorControllerRecordDomain(const C1ControllerOperation*o,const cod1ActorRecord_t*a){
- return ActorControllerFreshDomain(a)||ActorMapRecordGoal(o,a);
+ return ActorControllerFreshDomain(a)||ActorMapFirstRecordGoal(o,a)||ActorMapRecordGoal(o,a);
 }
 /* After a grounded first goal, the empty native path and real script record still own row4/9 transitions. */
 static int TrainingJumperLanding(const C1ControllerOperation *o,const cod1ActorRecord_t *a){
@@ -746,7 +785,8 @@ static int ActorControllerStateCallback(void*context,int phase,int state,int rel
      cod1NormalRecords[o->lease.actorIndex]||a->scriptedAux.record!=FRESH_AUX_EMPTY)return 0;
   o->replacing9=0;
  }else if(!ActorControllerFreshDomain(a)&&!TrainingJumperLanding(o,a)){
-  if(!(((phase==COD1_ACTOR_STATE_SUSPEND&&state==4)||(phase==COD1_ACTOR_STATE_ENTER&&state==9))&&FoleyArrivedSelect(o,a)) &&
+  if(!(((phase==COD1_ACTOR_STATE_SUSPEND&&state==4)||(phase==COD1_ACTOR_STATE_ENTER&&state==9))&&
+       (FoleyArrivedSelect(o,a)||ActorMapFirstRecordGoal(o,a))) &&
      !(((phase==COD1_ACTOR_STATE_EXIT&&state==9)||(phase==COD1_ACTOR_STATE_RESUME&&state==4))&&!cod1NormalRecords[o->lease.actorIndex]&&(FoleyArrivedBody(o,a)||ActorMapRecordGoal(o,a))))return 0;
  }
  if(phase==COD1_ACTOR_STATE_SUSPEND&&state==4){*out=0;return 1;}

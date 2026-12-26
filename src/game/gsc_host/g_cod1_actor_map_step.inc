@@ -61,7 +61,9 @@ static int ActorMapStepOwner(const C1ControllerAnimationOperation*o){
   return !memcmp(&a->dobj,&o->dobj,sizeof(o->dobj))&&ActorMapOrdinaryFrame(o);
  if(!a->dobj.present||a->dobj.busy||memcmp(&a->dobj,&o->dobj,sizeof(o->dobj))||
     a->modelBusy||a->modelMethodBusy||a->spatial.busy||a->nativeData.entity.nativeEntityFlags&0x10000u||
-    !ActorControllerFreshDomain(a)||c->currentSource!=4||c->revision!=o->controllerRevision||
+    !ActorMapScriptedStartDomain(l,a)||memcmp(&a->goal,&m->goal,sizeof(a->goal))||
+    a->goalGraphReceipt!=m->goalGraph||a->initialGoalAssignment!=m->initialGoal||
+    c->currentSource!=4||c->revision!=o->controllerRevision||
     c->selectionSerial!=m->selection||c->lastSelectionFrame!=live.generation||
     a->turretMount.currentTop!=1||a->turretMount.currentStack[1]!=9||
     a->critical.top!=1||a->critical.stack[1]!=9||a->critical.command_count||
@@ -89,7 +91,11 @@ static int ActorMapStepBegin(C1ControllerAnimationOperation*o){
     (o->q.locomotion_source?!ActorLocomotionAnimationScope(a,&o->q):!(m->address=cod1NormalRecords[i])))return 0;
  m->mapped=1;m->owner.lease=o->lease;m->owner.identity=f->identity;
  m->selection=a->scriptedController.selectionSerial;m->aux=a->scriptedAux.revision;
- if(m->address)memcpy(&m->record,m->address,sizeof(m->record));
+ if(m->address){
+  memcpy(&m->record,m->address,sizeof(m->record));
+  memcpy(&m->goal,&a->goal,sizeof(m->goal));
+  m->goalGraph=a->goalGraphReceipt;m->initialGoal=a->initialGoalAssignment;
+ }
  m->frame=G_Cod1MapStepView(&cod1GenericMapOwner,&cod1ControllerHost,o->input,o->borrowed,o->current,o->context,
                             1,&o->lease,m->owner.identity,m->selection);
  return m->frame.generation&&ActorMapStepOwner(o);
