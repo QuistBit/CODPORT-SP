@@ -876,7 +876,7 @@ static int Cod1MapModelRead(const GscEntityRef *input,GscStringCastValue *out,ch
 #include "../g_cod1_vehicle.h"
 /* The model field uses GAME's current CS_MODELS entry. The health field
  * belongs to the physical vehicle, independently of an Actor lease. */
-enum { C1_VEH_HEALTH, C1_VEH_MODEL, C1_VEH_SPEED };
+enum { C1_VEH_HEALTH, C1_VEH_MODEL, C1_VEH_SPEED, C1_VEH_MAXHEALTH };
 static int Cod1CampaignVehicleField(const GscEntityRef *input,int field,
         GscStringCastValue *out,const GscStringCastValue *write){
     GscMapExecutionCertificate map=cod1ActorPrefixHost.map_certificate;
@@ -888,13 +888,15 @@ static int Cod1CampaignVehicleField(const GscEntityRef *input,int field,
     int now=level.time;
     int model=field==C1_VEH_MODEL, speed=field==C1_VEH_SPEED;
     float current=0,check=0;
-    if (!input || (!model && !speed && field!=C1_VEH_HEALTH) ||
-        (write && (field!=C1_VEH_HEALTH || write->type!=5)) || (!out==!write) ||
+    int health=field==C1_VEH_HEALTH||field==C1_VEH_MAXHEALTH;
+    if (!input || (!model && !speed && !health) || (write&&!health) || (!out==!write) ||
         Cod1MapModelPrivate(input,sizeof(*input)) ||
         Cod1MapModelPrivate(write?write:out,sizeof(value)) ||
-        Cod1AiOverlap(input,sizeof(*input),write?write:out,sizeof(value)) ||
-        !Cod1CampaignFieldCurrent(&map) ||
-        !G_Cod1VehicleScriptSnapshot(input,&first,speed?&current:NULL)) return 0;
+        Cod1AiOverlap(input,sizeof(*input),write?write:out,sizeof(value)))return 0;
+    if(health)return G_Cod1VehicleScriptHealth(input,field==C1_VEH_MAXHEALTH,out,write,
+        Cod1CampaignFieldCurrent,&map);
+    if(!Cod1CampaignFieldCurrent(&map)||
+       !G_Cod1VehicleScriptSnapshot(input,&first,speed?&current:NULL))return 0;
     ref=*input;e=g_entities+ref.slot;before=*e;
     if (model) {
         if (e->s.modelindex<=0 || e->s.modelindex>=MAX_MODELS) return 0;
@@ -902,17 +904,14 @@ static int Cod1CampaignVehicleField(const GscEntityRef *input,int field,
         trap_GetConfigstring(CS_MODELS+e->s.modelindex,text,sizeof(text));
         if (!memchr(text,0,sizeof(text)) || strlen(text)>=sizeof(value.string)) return 0;
         value.type=1;strcpy(value.string,text);
-    } else if (speed) {
-        value.type=4;value.number=current;
     } else {
-        value.type=5;value.integer=write?write->integer:e->health;
+        value.type=4;value.number=current;
     }
     if (!Cod1CampaignFieldCurrent(&map) || level.time!=now || !Cod1AiRefEqual(&ref,input) ||
         !G_Cod1VehicleScriptSnapshot(&ref,&last,speed?&check:NULL) ||
         memcmp(&first,&last,sizeof(first)) || current!=check ||
         memcmp(e,&before,sizeof(before)) || (model && strcmp(e->model,text))) return 0;
-    if (write) e->health=value.integer;
-    else *out=value;
+    *out=value;
     return 1;
 }
 static int Cod1CampaignFieldRead(void *user,const GscEntityRef *ref,const char *name,
@@ -935,6 +934,7 @@ static int Cod1CampaignFieldRead(void *user,const GscEntityRef *ref,const char *
         if(classname&&!strcmp(classname,"script_vehicle")){
             if(!Q_stricmp(name,"model"))return Cod1CampaignVehicleField(ref,C1_VEH_MODEL,out,NULL);
             if(!Q_stricmp(name,"health"))return Cod1CampaignVehicleField(ref,C1_VEH_HEALTH,out,NULL);
+            if(!Q_stricmp(name,"maxhealth"))return Cod1CampaignVehicleField(ref,C1_VEH_MAXHEALTH,out,NULL);
             if(!Q_stricmp(name,"speed"))return Cod1CampaignVehicleField(ref,C1_VEH_SPEED,out,NULL);
         }
         if(classname&&!Q_stricmp(name,"model")&&(brush||!strcmp(classname,"script_model")))
@@ -973,9 +973,9 @@ static int Cod1CampaignFieldWrite(void *user,const GscEntityRef *ref,const char 
         GscMapExecutionCertificate map=cod1ActorPrefixHost.map_certificate;
         return G_Cod1PlayerHealthFieldWrite(ref,field,value,error,size,Cod1CampaignFieldCurrent,&map);
     }
-    if(name&&!Q_stricmp(name,"health")&&G_Cod1EntitySameAllocation(ref)&&
+    if(name&&(!Q_stricmp(name,"health")||!Q_stricmp(name,"maxhealth"))&&G_Cod1EntitySameAllocation(ref)&&
        g_entities[ref->slot].classname&&!strcmp(g_entities[ref->slot].classname,"script_vehicle"))
-        return value&&Cod1CampaignVehicleField(ref,C1_VEH_HEALTH,NULL,value);
+        return value&&Cod1CampaignVehicleField(ref,!Q_stricmp(name,"health")?C1_VEH_HEALTH:C1_VEH_MAXHEALTH,NULL,value);
     if(name&&!Q_stricmp(name,"count")&&G_Cod1SpawnerIntakeIdentity(ref))
         return G_Cod1SpawnerCountWrite(ref,value,error,size);
     if(name&&!Q_stricmp(name,"anim_pose"))

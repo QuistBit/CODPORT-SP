@@ -47,6 +47,62 @@ int G_Cod1VehicleScriptSnapshot(const GscEntityRef *ref,GscTreeModel *out,float 
     *out=value;
     return 1;
 }
+/* Native entity fields 15/36, GAME 38aa0 and 41750 (E0545).
+ * Only the health setter changes the live hull. Impact damage itself
+ * must not replace the script maximum or bypass the damage dispatcher. */
+int G_Cod1VehicleScriptHealth(const GscEntityRef *input,int maximum,
+        GscStringCastValue *out,const GscStringCastValue *write,
+        int (*current)(void *),void *context){
+    GscEntityRef ref;
+    GscVehicleRow *r;
+    GscTreeModel model;
+    GscStringCastValue copied={0};
+    gentity_t *entity;
+    int now,health,limit,desired=0,warn,ok=0;
+    uint64_t serial;
+    const void *value=write?write:out;
+    if(gscVehicleBusy){gscVehicleCancelled=1;return 0;}
+    if(!input||!current||(maximum!=0&&maximum!=1)||(!out==!write)||
+       GscVehiclePrivate(input,sizeof(*input))||GscVehiclePrivate(value,sizeof(copied))||
+       C1V14_Overlap(input,sizeof(*input),value,sizeof(copied)))return 0;
+    ref=*input;
+    if(write){
+        copied=*write;
+        if(copied.type==5)desired=copied.integer;
+        else if(copied.type==4&&isfinite(copied.number)&&
+                copied.number>=-2147483648.0&&copied.number<2147483648.0)
+            desired=(int32_t)copied.number;
+        else return 0;
+        if(!maximum&&desired<=0)return 0;
+    }
+    if(!G_Cod1VehicleScriptSnapshot(&ref,&model,NULL)||!(r=GscVehicleFind(&ref)))return 0;
+    entity=g_entities+ref.slot;now=level.time;serial=r->serial;
+    health=entity->health;limit=r->maxHealth;
+    warn=write&&!maximum&&health<=0&&limit!=0;
+    gscVehicleBusy=1;gscVehicleCancelled=0;
+    for(;;){
+        if(current(context)!=1||!gscVehicleBusy||gscVehicleCancelled||level.time!=now||
+           gscVehicleBankEpoch!=ref.epoch||memcmp(&ref,input,sizeof(ref))||
+           (write&&memcmp(&copied,write,sizeof(copied)))||
+           !GscVehicleCommitted(r,&ref,serial)||r->deleteAttempted||
+           r->treeRevision!=model.revision||r->topology.topologySerial!=model.topology||
+           !GscVehiclePrepared(r)||entity->health!=health||r->maxHealth!=limit)break;
+        if(warn==1){
+            G_Printf("^2Cannot set health on dead entities (health %i, max %i, ent %u)\n",
+                     health,limit,(unsigned)ref.slot);
+            warn=2;
+            continue;
+        }
+        if(out){
+            copied.type=5;copied.integer=maximum?limit:health;*out=copied;
+        }else if(write&&!warn){
+            r->maxHealth=desired;
+            if(!maximum)entity->health=desired;
+        }
+        ok=1;break;
+    }
+    gscVehicleBusy=0;return ok;
+}
 int G_Cod1VehicleScriptTree(const GscEntityRef *ref,GscTreeModel *out){
     return G_Cod1VehicleScriptSnapshot(ref,out,NULL);
 }

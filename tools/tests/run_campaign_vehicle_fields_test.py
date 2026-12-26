@@ -20,7 +20,7 @@ typedef struct { struct { int modelindex; }s; int health; const char *model; } g
 typedef struct {
     unsigned serial,treeRevision;
     struct { unsigned topologySerial; }topology;
-    int deleteAttempted;
+    int deleteAttempted,maxHealth;
     float currentSpeed;
 } GscVehicleRow;
 static gentity_t g_entities[4];
@@ -28,7 +28,13 @@ static GscVehicleRow row={12,3,{35},0,0};
 static struct { int map_certificate; } cod1ActorPrefixHost={1};
 static struct { int time; }level={100};
 static unsigned gscVehicleBankEpoch=6;
-static int gscVehicleBusy,step,mutate;
+static int gscVehicleBusy,gscVehicleCancelled,step,mutate,warnings,notice;
+static void G_Printf(const char*fmt,...){
+    assert(strstr(fmt,"dead entities"));warnings++;
+    if(notice==1)row.maxHealth++;
+    if(notice==2)gscVehicleCancelled=1;
+}
+
 static GscEntityRef owner={2,6,9};
 static int C1V14_Overlap(const void *p,size_t n,const void *q,size_t m){
     uintptr_t a=(uintptr_t)p,b=(uintptr_t)q;
@@ -42,7 +48,8 @@ static GscVehicleRow*GscVehicleFind(const GscEntityRef*r){return Cod1AiRefEqual(
 static int GscVehicleCommitted(GscVehicleRow*r,const GscEntityRef*q,unsigned serial){return GscVehicleFind(q)==r && serial==12;}
 static int GscVehiclePrepared(GscVehicleRow*r){return r->topology.topologySerial!=0;}
 static unsigned GscVehicleKey(GscVehicleRow*r){return r->serial;}
-static int Cod1CampaignFieldCurrent(int *map){
+static int Cod1CampaignFieldCurrent(void *pin){
+    int *map=pin;
     if(++step==2)switch(mutate){
         case 1:return 0;
         case 2:level.time++;break;
@@ -51,6 +58,9 @@ static int Cod1CampaignFieldCurrent(int *map){
         case 5:owner.generation++;break;
         case 6:g_entities[2].health--;break;
         case 7:row.topology.topologySerial++;break;
+        case 8:row.maxHealth++;break;
+        case 9:gscVehicleCancelled=1;break;
+        case 10:row.deleteAttempted=1;break;
     }
     return *map==1;
 }
@@ -59,6 +69,65 @@ static void trap_GetConfigstring(int index,char*out,int cap){
 }
 @SNAPSHOT@
 @FIELD@
+static void health(void){
+    static const int numbers[]={INT32_MIN,-1,0,1,7,INT32_MAX};
+    static const int initial[][2]={{0,0},{0,1},{-5,0},{-1,4},{8,10},{100,-20}};
+    GscStringCastValue v={5,700},out={0},before;
+    gentity_t*e=g_entities+owner.slot;
+    GscEntityRef ref=owner;
+    GscVehicleRow saved;
+    int now,i,j,k,expected,old,limit,ff;
+    for(i=0;i<6;i++)for(j=0;j<6;j++)for(k=0;k<2;k++){
+        int id=k?C1_VEH_MAXHEALTH:C1_VEH_HEALTH;
+        old=e->health=initial[i][0];limit=row.maxHealth=initial[i][1];
+        v.integer=numbers[j];ff=warnings;expected=k||v.integer>0;
+        assert(Cod1CampaignVehicleField(&owner,id,NULL,&v)==expected);
+        if(k)limit=v.integer;
+        else if(expected&&old<=0&&limit)ff++;
+        else if(expected)limit=old=v.integer;
+        assert(!gscVehicleBusy&&warnings==ff&&row.maxHealth==limit&&e->health==old);
+        assert(Cod1CampaignVehicleField(&owner,C1_VEH_HEALTH,&out,NULL)&&out.type==5&&out.integer==old);
+        assert(Cod1CampaignVehicleField(&owner,C1_VEH_MAXHEALTH,&out,NULL)&&out.type==5&&out.integer==limit);
+    }
+    assert(warnings==6);
+    v.type=4;v.number=5500.875f;
+    assert(Cod1CampaignVehicleField(&owner,C1_VEH_HEALTH,NULL,&v)&&row.maxHealth==5500&&e->health==5500);
+    v.type=5;v.integer=e->health+2000;
+    assert(Cod1CampaignVehicleField(&owner,C1_VEH_HEALTH,NULL,&v));
+    assert(Cod1CampaignVehicleField(&owner,C1_VEH_HEALTH,&out,NULL)&&out.integer==7500);
+    assert(Cod1CampaignVehicleField(&owner,C1_VEH_MAXHEALTH,NULL,&out));
+    e->health-=500;
+    assert(Cod1CampaignVehicleField(&owner,C1_VEH_MAXHEALTH,&out,NULL)&&out.integer==7500);
+    assert(Cod1CampaignVehicleField(&owner,C1_VEH_HEALTH,&out,NULL)&&out.integer==7000);
+    v.type=4;v.number=-4.5f;
+    assert(Cod1CampaignVehicleField(&owner,C1_VEH_MAXHEALTH,NULL,&v)&&row.maxHealth==-4&&e->health==7000);
+    for(i=0;i<4;i++){
+        v.number=i==0?NAN:i==1?INFINITY:i==2?2147483648.f:-4294967296.f;
+        assert(!Cod1CampaignVehicleField(&owner,C1_VEH_MAXHEALTH,NULL,&v)&&row.maxHealth==-4);
+    }
+    v.type=1;
+    assert(!Cod1CampaignVehicleField(&owner,C1_VEH_HEALTH,NULL,&v));
+    v.type=5;v.integer=20;
+    now=level.time;saved=row;before=out;
+    for(mutate=1;mutate<=10;mutate++){
+        if(mutate==3)continue;
+        for(k=0;k<2;k++){
+            step=1;
+            assert(!Cod1CampaignVehicleField(&ref,C1_VEH_MAXHEALTH,k?NULL:&out,k?&v:NULL));
+            assert(!gscVehicleBusy&&e->health==7000-(mutate==6)&&
+                   row.maxHealth==-4+(mutate==8)&&!memcmp(&out,&before,sizeof(out)));
+            level.time=now;owner=ref;row=saved;e->health=7000;
+        }
+    }
+    mutate=0;
+    for(notice=1;notice<=2;notice++){
+        e->health=-1;
+        assert(!Cod1CampaignVehicleField(&owner,C1_VEH_HEALTH,NULL,&v)&&e->health==-1);
+        assert(row.maxHealth==-4+(notice==1)&&!gscVehicleBusy);
+        row=saved;
+    }
+    notice=0;gscVehicleCancelled=0;e->health=700;
+}
 static void reject(void){
     GscStringCastValue v,hold;
     memset(&v,55,sizeof(v));hold=v;step=0;
@@ -80,6 +149,7 @@ int main(void){
     assert(!Cod1CampaignVehicleField(&owner,C1_VEH_SPEED,NULL,&set) && g_entities[2].health==600);
     assert(!Cod1CampaignVehicleField(&owner,C1_VEH_MODEL,NULL,&set));
     assert(Cod1CampaignVehicleField(&owner,C1_VEH_HEALTH,NULL,&set) && g_entities[2].health==700);
+    health();
     assert(G_Cod1VehicleScriptTree(&owner,&t) && t.key==12 && t.revision==3 && t.topology==35);
     assert(!G_Cod1VehicleScriptSnapshot(&owner,&t,(float*)&t));
     assert(!G_Cod1VehicleScriptSnapshot(&owner,&t,&row.currentSpeed));
@@ -93,7 +163,7 @@ int main(void){
     gscVehicleBankEpoch++;reject();gscVehicleBankEpoch--;
     row.topology.topologySerial=0;reject();row.topology.topologySerial=35;
     row.currentSpeed=NAN;reject();row.currentSpeed=INFINITY;reject();
-    puts("PASS 2001 signed vehicle speeds, model and health, stale identity, aliasing and changes during reads");
+    puts("PASS 2001 signed vehicle speeds, model, 72 health/maxhealth transitions, stale identity, aliasing and changes during reads");
     return 0;
 }
 """

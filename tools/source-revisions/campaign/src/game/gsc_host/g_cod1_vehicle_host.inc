@@ -17,6 +17,7 @@ typedef struct {
  float childOrigin[2][3],childAngles[2][3];int childLinked[2];
  float bodyAngles[3],gunAngles[3];
  int spawnFlags;
+ int maxHealth; /* Native entity +1dc, reset with this exact vehicle allocation. */
  int weaponItem;
  unsigned weaponRevision,weaponHash;
  uint64_t weaponEpoch,weaponIncarnation;
