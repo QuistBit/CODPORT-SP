@@ -173,6 +173,54 @@ static void startup_test(void) {
            got, bytes, MAX_SERVER_COMMANDS-1);
 }
 
+static void symbol_limit_test(void) {
+    byte packet[MAX_MSGLEN+1024];
+    msg_t probe;
+    extern int oldsize;
+    int high=0,limit,worst=1,widest=0;
+    oldsize=123456;
+    limit=SV_Cod1GuaranteedSymbols();
+    assert(oldsize==123456 && limit>MAX_STRING_CHARS && limit<MAX_MSGLEN*8);
+    for(int k=0;k<256;k++){
+        MSG_Init(&probe,packet,MAX_MSGLEN);
+        for(int i=0;i<32;i++){
+            int before=probe.bit;
+            MSG_WriteByte(&probe,k);
+            int width=probe.bit-before;
+            assert(width>0 && width*limit<(MAX_MSGLEN-4)*8);
+            if(width>high)high=width;
+            if(k>0 && k<=127 && width>widest){widest=width;worst=k;}
+        }
+    }
+    assert(high*(limit+1)>=(MAX_MSGLEN-4)*8);
+    for(int extra=-1;extra<=1;extra++)for(int fill=0;fill<3;fill++){
+        char text[MAX_STRING_CHARS];
+        int symbols=limit+extra-5,seq=0;
+        client_t*c;
+        setup();
+        c=svs.clients;
+        c->lastClientCommand=0x5a5a1234;
+        while(symbols){
+            int span=symbols>MAX_STRING_CHARS+5?MAX_STRING_CHARS+5:symbols;
+            if(symbols>span && symbols-span<6)span=symbols-6;
+            assert(span>=6);
+            memset(text,fill==0?worst:fill==1?255:'0',span-6);
+            text[span-6]=0;
+            int stat=oldsize;
+            assert(SV_Cod1TrySendServerCommand(0,text) && c->reliableSequence==++seq);
+            assert(oldsize==stat);
+            symbols-=span;
+        }
+        MSG_Init(&probe,packet,MAX_MSGLEN);
+        MSG_WriteLong(&probe,c->lastClientCommand);
+        SV_UpdateServerCommandsToClient(c,&probe);
+        MSG_WriteByte(&probe,svc_EOF);
+        assert(!probe.overflowed && probe.bit<=(limit+extra)*high);
+        if(extra<=0)assert(probe.cursize<=MAX_MSGLEN-4);
+    }
+    printf("PASS GUARANTEED width=%d symbols=%d, all bytes, limit and adjacent payloads\n",high,limit);
+}
+
 static void refusal_test(void) {
     char text[1000], *before;
     unsigned raw;
@@ -359,7 +407,8 @@ def source():
                "void SV_FreeAcknowledgedReliableCommands(", "void SV_FreeReliableCommandsForClient("),
         bodies("server/sv_client.c", "void SV_DropClient("),
         bodies("server/sv_main.c", "void SV_AddServerCommand(", "char    *SV_ExpandNewlines(",
-               "void QDECL SV_SendServerCommand(", "static qboolean SV_Cod1QueueChecked(",
+               "void QDECL SV_SendServerCommand(", "static int SV_Cod1GuaranteedSymbols(",
+               "static qboolean SV_Cod1QueueChecked(",
                "qboolean SV_Cod1TrySendServerCommand("),
         bodies("server/sv_snapshot.c", "void SV_UpdateServerCommandsToClient("),
         "static struct { int serverCommandSequence,lastExecutedServerCommand,demoplaying; "
@@ -367,7 +416,7 @@ def source():
         bodies("client/cl_parse.c", "void CL_ParseCommandString("),
         client_selection,
     ])
-    return "\n".join([STUBS, actual, STARTUP, "int main(void){startup_test();refusal_test();placement_test();ordinary_test();return 0;}"])
+    return "\n".join([STUBS, actual, STARTUP, "int main(void){symbol_limit_test();startup_test();refusal_test();placement_test();ordinary_test();return 0;}"])
 
 
 def main():
@@ -396,7 +445,7 @@ def main():
         subprocess.run(cmd, check=True, cwd=work, timeout=120)
         result = subprocess.run([str(work / "test.exe")], cwd=work, input=payload, stdout=subprocess.PIPE,
                                 check=True, timeout=120)
-        assert all(line in result.stdout for line in (b"PASS SERVER_QUEUE", b"PASS REFUSALS", b"PASS PLACEMENT", b"PASS ORDINARY"))
+        assert all(line in result.stdout for line in (b"PASS GUARANTEED", b"PASS SERVER_QUEUE", b"PASS REFUSALS", b"PASS PLACEMENT", b"PASS ORDINARY"))
         print(result.stdout.decode("ascii").strip())
 
 

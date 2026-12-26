@@ -162,9 +162,35 @@ void SV_AddServerCommand( client_t *client, const char *cmd ) {
  * does not reserve an arbitrary future snapshot/download payload, and an
  * ordinary later SV_SendServerCommand still uses its legacy policy.
  * No GAME/VM callbacks occur between validation and the queue commit. */
+/* The message compressor uses the same fixed Huffman tree for every
+ * byte. Measure the longest symbol with the actual writer, once. For
+ * integral bytes the bit length does not depend on bit alignment.
+ * Leave four logical bytes free even after the EOF, so every prefix
+ * also passes MSG_WriteBits' four-byte precondition. Larger messages
+ * still go through the full serialization probe. */
+static int SV_Cod1GuaranteedSymbols( void ) {
+	static int guaranteed;
+	if ( !guaranteed ) {
+		extern int oldsize;
+		int saved = oldsize;
+		int maximum = 0, i;
+		byte scratch[sizeof( ( (huff_t *)0 )->nodeList ) / sizeof( node_t )];
+		msg_t symbol;
+		oldsize = 0;
+		for ( i = 0; i < 256; ++i ) {
+			MSG_Init( &symbol, scratch, sizeof( scratch ) );
+			MSG_WriteByte( &symbol, i );
+			if ( symbol.bit > maximum ) maximum = symbol.bit;
+		}
+		oldsize = saved;
+		if ( maximum > 0 ) guaranteed = ( ( MAX_MSGLEN - 4 ) * 8 - 1 ) / maximum;
+	}
+	return guaranteed;
+}
+
 static qboolean SV_Cod1QueueChecked( client_t *client, const char *text, int allowPrimed ) {
 	msg_t probe;
-	int i, length, next, savedOldsize;
+	int i, length, next, savedOldsize, symbols;
 	char command[MAX_STRING_CHARS];
 	uintptr_t begin, limit;
 	/* MSG_WriteBits checks four logical bytes before a <=32-bit write.  One
@@ -182,6 +208,9 @@ static qboolean SV_Cod1QueueChecked( client_t *client, const char *text, int all
 		return qfalse;
 	}
 	memcpy( command, text, length + 1 );
+	/* 4-byte client sequence, command opcode + sequence + terminated
+	 * text, then the outer EOF. Keep the ACK slot out of the stream. */
+	symbols = 4 + 1 + 4 + length + 1 + 1;
 	if ( (client->state != CS_ACTIVE && !(allowPrimed && client->state == CS_PRIMED)) ||
 		 ( client->gentity && client->gentity->r.svFlags & ( SVF_BOT | SVF_CASTAI ) ) ||
 		 !client->reliableCommands.buf || client->reliableCommands.bufSize <= 0 ||
@@ -213,30 +242,33 @@ static qboolean SV_Cod1QueueChecked( client_t *client, const char *text, int all
 		if ( length != n ) {
 			return qfalse;
 		}
+		if ( i > client->reliableAcknowledge ) symbols += 1 + 4 + n + 1;
 	}
 
-	MSG_Init( &probe, encoded, MAX_MSGLEN );
-	probe.allowoverflow = qtrue;
-	/* The encoder statistic is not a queue mutation, but a probe must not
-	 * grow it or overflow it after a long-running server's ordinary writes. */
-	savedOldsize = oldsize;
-	oldsize = 0;
-	MSG_WriteLong( &probe, client->lastClientCommand );
-	for ( i = client->reliableAcknowledge + 1; i < next && !probe.overflowed; i++ ) {
-		MSG_WriteByte( &probe, svc_serverCommand );
-		MSG_WriteLong( &probe, i );
-		MSG_WriteString( &probe, SV_GetReliableCommand( client, i & ( MAX_SERVER_COMMANDS - 1 ) ) );
-	}
-	if ( !probe.overflowed ) {
-		MSG_WriteByte( &probe, svc_serverCommand );
-		MSG_WriteLong( &probe, next );
-		MSG_WriteString( &probe, command );
-		/* SV_Netchan_Transmit appends this outer EOF to every real message. */
-		MSG_WriteByte( &probe, svc_EOF );
-	}
-	oldsize = savedOldsize;
-	if ( probe.overflowed || probe.cursize > MAX_MSGLEN || probe.bit > MAX_MSGLEN * 8 ) {
-		return qfalse;
+	if ( symbols > SV_Cod1GuaranteedSymbols() ) {
+		MSG_Init( &probe, encoded, MAX_MSGLEN );
+		probe.allowoverflow = qtrue;
+		/* The encoder statistic is not a queue mutation, but a probe must not
+		 * grow it or overflow it after a long-running server's ordinary writes. */
+		savedOldsize = oldsize;
+		oldsize = 0;
+		MSG_WriteLong( &probe, client->lastClientCommand );
+		for ( i = client->reliableAcknowledge + 1; i < next && !probe.overflowed; i++ ) {
+			MSG_WriteByte( &probe, svc_serverCommand );
+			MSG_WriteLong( &probe, i );
+			MSG_WriteString( &probe, SV_GetReliableCommand( client, i & ( MAX_SERVER_COMMANDS - 1 ) ) );
+		}
+		if ( !probe.overflowed ) {
+			MSG_WriteByte( &probe, svc_serverCommand );
+			MSG_WriteLong( &probe, next );
+			MSG_WriteString( &probe, command );
+			/* SV_Netchan_Transmit appends this outer EOF to every real message. */
+			MSG_WriteByte( &probe, svc_EOF );
+		}
+		oldsize = savedOldsize;
+		if ( probe.overflowed || probe.cursize > MAX_MSGLEN || probe.bit > MAX_MSGLEN * 8 ) {
+			return qfalse;
+		}
 	}
 	/* SV_AddReliableCommand performs a nonmutating free-span search.  A
 	 * failure leaves bytes, pointers, lengths, rover and sequence unchanged. */
