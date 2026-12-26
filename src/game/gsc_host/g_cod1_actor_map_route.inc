@@ -812,6 +812,7 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
  }
  if(!run&&g_debugMove.integer>1&&(q->now%500==0||t->enemy.epoch))
   G_Printf("[map observe] owner=%u tick=%d enemy=%d slot=%u threat=%d\n",l->entity.slot,q->now,!!t->enemy.epoch,t->enemy.slot,a->nativeThreatCount7c8);
+goalDecision:
  stage=1;
  routeQuery=ActorMapRouteQuery(l,a,q->now);
  if(routeQuery==C1_ROUTE_INVALID)goto done;
@@ -828,8 +829,15 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
   }
   if(!a->combat.active&&!ActorMapGoalCombat(&goal,&enter))goto done;
   if(enter){
-   if(!ActorMapCombatStep(s,id,c,error,cap))goto done;
-   goto selected;
+   const int decision=ActorMapCombatStep(s,id,c,error,cap);
+   if(decision==1)goto selected;
+   /* ENTER4 can preserve the selected opponent. Revisit 65320 with
+    * its own perception pass before selecting a movement source. */
+   if(decision!=C1_COMBAT_RESUME_GOAL||a->combat.active||
+      a->turretMount.currentStack[0]!=4||!ActorMapOrdinaryStack(a)||
+      !ActorMapPathObserve(c,error,cap)||!ActorMapRoutePosition(l,&v))goto done;
+   leftCombat=1;
+   goto goalDecision;
   }
   if(g_debugMove.integer>1&&q->now%500==0)
    G_Printf("[map goal sight] owner=%u tick=%d enemy=%u state=4 goal=%llu\n",

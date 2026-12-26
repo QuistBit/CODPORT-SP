@@ -96,8 +96,12 @@ static int ActorMapCombatTarget(C1MapEngagement*c,int latency,cod1ActorLease_t*l
 }
 static int ActorMapCoverEnter(void*c,int p,int s,int r,int*out){assert(0);return 0;}
 static int ActorMapTakeCover(C1MapEngagement*c,int change){assert(0);return 0;}
+static int coverResult;
 static int ActorMapCoverReplace(void*c,int p,int s,int r,int*out){
- assert(p==COD1_ACTOR_STATE_ENTER&&s==1&&r==1);++attempt;
+ assert(p==COD1_ACTOR_STATE_ENTER&&r==1);
+ if(s==4){assert(coverResult==4&&attempt==1);*out=0;return 1;}
+ assert(s==1);++attempt;
+ if(coverResult){*out=coverResult;return 1;}
  *out=0;cod1Actors->turretMount.claimedNode40=1;cod1Sentients->rawGoal.node0040=190;
  cod1Sentients->claimGraph=50;
  return 1;
@@ -228,6 +232,14 @@ int main(void){
  assert(step(17050)==0&&notice==1&&sight==1&&m->base_entered_ms==420);
  start(1);assert(step(17000)==1&&claim==1&&!a->turretMount.claimedNode40);
  live=GSC_MAP_PAIN_ENDED;assert(step(17050)==0&&notice==1&&attempt==1&&a->turretMount.claimedNode40);
+ start(1);assert(step(17000)==1&&claim==1);coverResult=4;
+ live=GSC_MAP_PAIN_ENDED;
+ assert(step(17050)==0&&notice==1&&attempt==1&&claim==1);
+ assert(!a->combat.active&&a->turretMount.currentStack[0]==4&&a->critical.stack[0]==4);
+ assert(!a->critical.command_count&&a->goal.assignment==1&&cod1Sentients->enemy.slot==1);
+ assert(m->timer28==500&&m->timer2c==17100&&m->timer34==19050);
+ puts("PASS exhausted cover on pain POP, retained opponent and script goal");
+ coverResult=0;
  start(2);assert(step(17000)==1&&Cod1ActorPlanPush(&a->critical,7)==1);
  assert(step(17050)==1&&notice==1&&m->painEnteredMs==17050&&!query);
  start(2);fail=1;assert(step(17000)==-1&&!sight&&!notice);

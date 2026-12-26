@@ -112,7 +112,8 @@ static int ActorPainTransition(void*ctx,int phase,int state,int related,int*out)
  if(state==8)return phase==COD1_ACTOR_STATE_EXIT&&related==7;
  if(state==4){
   if(phase==COD1_ACTOR_STATE_SUSPEND||phase==COD1_ACTOR_STATE_RESUME)return related==7;
-  if(phase!=COD1_ACTOR_STATE_ENTER||(related!=1&&related!=2)||t->enemy.epoch||
+  if(phase!=COD1_ACTOR_STATE_ENTER||(related!=1&&related!=2)||
+     (t->enemy.epoch&&(related!=1||!ActorMapCoverReplace(c,phase,state,related,out)))||
      c->now>INT_MAX-2000||!ActorMapClearPath(a,origin))return 0;
   ActorMapResumeGoal(a,c->now);
   return 1;

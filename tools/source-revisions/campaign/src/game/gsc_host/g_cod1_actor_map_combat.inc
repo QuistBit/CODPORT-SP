@@ -468,9 +468,21 @@ static int ActorMapConsumeCover(const cod1ActorLease_t*l,int now){
  ++a->scriptedController.revision;
  return 1;
 }
-/* 58C70, 58A90 and 5A210. Leaving state 1 releases the physical
- * claim. Exhausting the new list returns 2 from ENTER1. Complete ENTER2
- * against the selected stack before the next perception pass. */
+static int ActorMapClearPath(cod1ActorRecord_t*,const float*);
+static void ActorMapResumeGoal(cod1ActorRecord_t*,int);
+/* 59EA0 tests a signed, strictly future deadline on the selected row.
+ * 58A90 tests the same row for team two if every candidate failed. */
+static int ActorMapCoverOrder(const C1MapEngagement*c,const cod1ActorLease_t*target){
+ const cod1ActorRecord_t*a=c->actor;
+ const cod1SentientRecord_t*s=c->member;
+ if(!a->combat.active||!ActorLeaseValid(target)||target->sentientIndex==c->owner->sentientIndex||
+    !ActorRefEqual(&target->entity,&s->enemy)||!ActorRefEqual(&a->combat.enemy,&s->enemy)||
+    !ActorVisibilityBinding(a,target))return -1;
+ return (int32_t)a->observations.row[target->sentientIndex].word[7]>c->now;
+}
+/* 58C70 releases a state-one claim. 5A2E0 may arrive without any
+ * claim after a hidden-target order. Both use the same ENTER1 search.
+ * If it exhausts the list, complete ENTER2 or ENTER4 on this dispatch. */
 static int ActorMapCoverReplace(void*ctx,int phase,int state,int related,int*out){
  C1MapEngagement*c=ctx;
  cod1ActorRecord_t*a=c->actor;
@@ -483,10 +495,16 @@ static int ActorMapCoverReplace(void*ctx,int phase,int state,int related,int*out
  *out=0;
  if(phase==COD1_ACTOR_STATE_EXIT&&state==1&&(related==1||related==2))
   return ActorClaimRead(l,c->now,&n)&&ActorClaimChange(l,c->now,NULL);
- if(phase!=COD1_ACTOR_STATE_ENTER||related!=1||s->rawGoal.node0040||
-    (s->defaults.team!=1&&s->defaults.team!=2))return 0;
+ if(s->rawGoal.node0040||s->claimGraph||!a->turretMount.claimedNode40Known||
+    a->turretMount.claimedNode40||(s->defaults.team!=1&&s->defaults.team!=2))return 0;
+ if(phase==COD1_ACTOR_STATE_EXIT&&state==2&&related==1)
+  return a->scriptedController.timer28==202&&SentientLeaseForEntity(&s->enemy,&target)&&
+   ActorMapCoverOrder(c,&target)==1;
+ if(phase!=COD1_ACTOR_STATE_ENTER||(related!=1&&(related!=2||state!=1)))return 0;
  if(state==2)return 1;
- if(state!=1||!SentientLeaseForEntity(&s->enemy,&target)||target.sentientIndex==l->sentientIndex)return 0;
+ if(!SentientLeaseForEntity(&s->enemy,&target)||target.sentientIndex==l->sentientIndex)return 0;
+ if(state==4)return s->defaults.team==2&&c->now<=INT_MAX-2000&&ActorMapCoverOrder(c,&target)==1;
+ if(state!=1)return 0;
  memset(&c->choice,0,sizeof(c->choice));c->coverRoot=0;
  do{
   if(!ActorMapCoverAttempt(c,&target,1))return 0;
@@ -496,12 +514,18 @@ static int ActorMapCoverReplace(void*ctx,int phase,int state,int related,int*out
   }
  }while(a->nativeThreatCount7c8);
  *out=2;
+ if(s->defaults.team==2){
+  const int order=ActorMapCoverOrder(c,&target);
+  if(order<0)return 0;
+  if(order)*out=4;
+ }
  return 1;
 }
 static int ActorMapPlanCoverChange(const cod1ActorRecord_t*a,cod1ActorCriticalState_t*q,int next){
  if((next!=1&&next!=2)||q->top)return 0;
  if(q->command_count)return next==2&&ActorMapCoverExitQueued(a);
- if(q->stack[0]!=1||!Cod1ActorCriticalAppend(q,1,next))return 0;
+ if((q->stack[0]!=1&&(q->stack[0]!=2||next!=1))||
+    q->stack[0]!=a->turretMount.currentStack[0]||!Cod1ActorCriticalAppend(q,1,next))return 0;
  q->stack[0]=next;
  return 1;
 }
@@ -516,13 +540,17 @@ static int ActorMapChangeCover(C1MapEngagement*c,int next){
     !ActorLeaseValid(c->owner)||a!=cod1Actors+c->owner->actorIndex||
     c->member!=cod1Sentients+c->owner->sentientIndex)return 0;
  ActorControllerActualRead(a,&actual);
- if(a->scriptedController.revision==UINT64_MAX||actual.top||actual.stack[0]!=1||
+ if(a->scriptedController.revision==UINT64_MAX||actual.top||
+    (actual.stack[0]!=1&&(actual.stack[0]!=2||next!=1||queue.command_count))||
     !ActorMapPlanCoverChange(a,&queue,next))return 0;
  if(!Cod1ActorStateConsume(&actual,&queue,c->now,&callbacks)||actual.top||queue.top||
     queue.command_count||queue.stack[0]!=actual.stack[0]||
-    (actual.stack[0]==1?!ActorCoverBinding(a):actual.stack[0]!=2||c->member->rawGoal.node0040))return 0;
+    (actual.stack[0]==1?!ActorCoverBinding(a):
+     (actual.stack[0]!=2&&actual.stack[0]!=4)||c->member->rawGoal.node0040))return 0;
+ if(actual.stack[0]==4&&!ActorMapClearPath(a,g_entities[c->owner->entity.slot].r.currentOrigin))return 0;
  ActorControllerActualCommit(a,&actual);ActorStateQueueCommit(a,&queue);
- if(actual.stack[0]==2){
+ if(actual.stack[0]==4)ActorMapResumeGoal(a,c->now);
+ else if(actual.stack[0]==2){
   cod1ActorLease_t target;
   float visible;
   /* EXIT1 released the claim. A cold visibility row needs a real trace
@@ -750,6 +778,7 @@ fail:
   origin[0],origin[1],origin[2],n.position[0],n.position[1],n.position[2]);
  return 0;
 }
+enum { C1_COMBAT_RESUME_GOAL=2 };
 static int ActorMapCombatStep(GscSession*s,uint64_t id,C1MapPathOperation*operation,char*error,size_t cap){
  const cod1ActorLease_t*l=&operation->frame.clock.owner.lease;
  cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
@@ -761,7 +790,7 @@ static int ActorMapCombatStep(GscSession*s,uint64_t id,C1MapPathOperation*operat
  unsigned char*path=(unsigned char*)a->defaults.pathWords;
  const float*pos=g_entities[l->entity.slot].r.currentOrigin;
  float visible;
- int stage=1;
+ int stage=1,order=0;
  if(!ActorMapPathPlanning(operation)||!t->enemyKnown||!t->enemy.epoch||
     !ActorMapCombatOrder(a,t)||a->turretMount.currentTop||a->critical.top||
     a->critical.command_count||(a->mapPath.contact.serial&&!ActorMapContactHeld(l,a))||
@@ -793,8 +822,9 @@ coverVisit:
   int result=ActorMapCoverThink(&c);
   if(result!=C1_COVER_REENTER&&result!=C1_COVER_EXPOSED)return result;
   stage=16;
-  if(!ActorMapChangeCover(&c,result==C1_COVER_REENTER?1:2)||
-     !ActorMapPathObserve(operation,error,cap))goto fail;
+  if(!ActorMapChangeCover(&c,result==C1_COVER_REENTER?1:2))goto fail;
+  if(!a->combat.active)return C1_COMBAT_RESUME_GOAL;
+  if(!ActorMapPathObserve(operation,error,cap))goto fail;
   /* A fresh node has either a route or an arrival. Losing all
    * candidates selected state 2 and its own action during ENTER. */
   if(a->turretMount.currentStack[0]==1)return ActorMapCoverThink(&c)==1;
@@ -898,16 +928,11 @@ coverVisit:
   ActorMapCombatTimer(m,now,200);
  }
  stage=6;
- /* 59F50 tests 6A680 again after retiring the path. On the team-one
-  * branch, 59EA0 selects action 202 when the target has disappeared.
-  * A live +814 deadline additionally queues state 1. Do not lose that
-  * transfer by treating it as an ordinary hidden-target stop. */
+ /* 59F50 retires the approach even when 59EA0 requests SET 1.
+  * ENTER1 must see the cleared path and a freshly timed 202. */
  if(visible<=0){
-  int order=(int32_t)a->observations.row[enemy.sentientIndex].word[7];
-  if(order>now){
-   G_Printf("[combat] pending state 1 owner=%u tick=%d order=%d\n",l->entity.slot,now,order);
-   goto fail;
-  }
+  order=ActorMapCoverOrder(&c,&enemy);
+  if(order<0)goto fail;
   ActorMapCombatTimer(m,now,202);
  }
  if(!C1PFRetire(path,path,pos))goto fail;
@@ -916,6 +941,13 @@ coverVisit:
  a->mapPath.goal=a->goal.assignment;
  a->mapPath.frame=operation->frame.request.generation;
  a->mapPath.source=GSC_MAP_COMBAT;a->mapPath.category=4;a->mapPath.kind=0;
+ if(order){
+  stage=17;
+  if(!ActorMapChangeCover(&c,1))goto fail;
+  if(!a->combat.active)return C1_COMBAT_RESUME_GOAL;
+  if(!ActorMapPathObserve(operation,error,cap))goto fail;
+  goto coverVisit;
+ }
  if(visible>0&&!ActorMapCoverAttempt(&c,&enemy,0))goto fail;
  if(c.choice.kind){
   stage=15;

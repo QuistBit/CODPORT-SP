@@ -60,7 +60,8 @@ typedef struct {
  cod1ActorTurretMount_t turretMount;
  struct {int active;} motion;
  cod1ActorCriticalState_t critical;
- struct {unsigned lifeWords[64];unsigned char pathWords[C1PF_BYTES];struct {int cell0120,defaultsightlatency;} allocation;} defaults;
+ struct {struct {uint32_t word[16];}row[2];} observations;
+ struct {unsigned lifeWords[64],cell0774;unsigned char pathWords[C1PF_BYTES];struct {int cell0120,defaultsightlatency;} allocation;} defaults;
 } cod1ActorRecord_t;
 typedef struct {GscEntityRef entity;uint64_t serial;unsigned actorIndex,sentientIndex,kind;} cod1ActorLease_t;
 typedef struct {int now_ms;} GscActorMethodRequest;
@@ -139,6 +140,10 @@ static int ActorMapCoverAttempt(C1MapEngagement*c,const cod1ActorLease_t*t,int s
  c->actor->nativeThreatCount7c8=tries<2;
  if(pick==tries){c->choice=physical;c->coverRoot=6;}
  return 1;
+}
+static int wrongRow;
+static int ActorVisibilityBinding(const cod1ActorRecord_t*a,const cod1ActorLease_t*t){
+ return !wrongRow&&a==cod1Actors&&t->sentientIndex==1&&t->serial==88;
 }
 /* transition */
 #ifndef ENTITYNUM_WORLD
@@ -441,6 +446,79 @@ int main(int argc,char**argv){
  puts("PASS 6 committed exposure reads, direct, exhausted and queued exits, 16 stale owners or clocks");
  puts("PASS state 1 reentry with a new search and return to 200 or 202 with fresh timers");
  puts("PASS physical claim, delayed state entry, path identity, release and stale owners");
+ /* 59EA0 -> SET1 from 2 without a claim. Use the same physical
+  * graph and consumer as the state-one reentry checks above. */
+ for(int i=0;i<32;++i){
+  const int now=6500+i*200;
+  const uint32_t due=(i&1)?INT_MAX:(uint32_t)now+1;
+  level.time=c.now=move.frame.request.now=now;
+  a->scriptedController.timer28=202;a->goal.assignment=98;
+  a->observations.row[1].word[7]=due;
+  tries=0;pick=1+(i&1);
+  assert(!s->rawGoal.node0040&&!a->turretMount.claimedNode40&&a->combat.active);
+  assert(a->critical.stack[0]==2&&a->turretMount.currentStack[0]==2&&!a->critical.command_count);
+  for(int fault=0;fault<10;++fault){
+   const cod1ActorRecord_t saved=*a;
+   const cod1SentientRecord_t member=*s;
+   if(fault==0)a->observations.row[1].word[7]=now;
+   if(fault==1)a->observations.row[1].word[7]=UINT32_MAX;
+   if(fault==2)wrongRow=1;
+   if(fault==3)s->claimGraph=42;
+   if(fault==4)a->turretMount.claimedNode40=1;
+   if(fault==5)a->critical.stack[0]=1;
+   if(fault==6)a->scriptedController.timer28=200;
+   if(fault==7)s->enemy.slot++;
+   if(fault==8)a->critical.command_count=1;
+   assert(!ActorMapChangeCover(&c,fault==9?2:1)&&!tries);
+   wrongRow=0;
+   if(fault==0||fault==1)a->observations.row[1].word[7]=due;
+   if(fault==3)s->claimGraph=0;
+   if(fault==4)a->turretMount.claimedNode40=0;
+   if(fault==5)a->critical.stack[0]=2;
+   if(fault==6)a->scriptedController.timer28=202;
+   if(fault==7)s->enemy.slot--;
+   if(fault==8)a->critical.command_count=0;
+   assert(!memcmp(a,&saved,sizeof(saved))&&!memcmp(s,&member,sizeof(member)));
+  }
+  assert(ActorMapChangeCover(&c,1)&&tries==pick&&ActorCoverBinding(a));
+  assert(a->critical.stack[0]==1&&a->turretMount.currentStack[0]==1&&a->scriptedController.timer28==100);
+  level.time=c.now=move.frame.request.now=now+50;
+  tries=0;pick=0;sight=0;
+  assert(ActorMapChangeCover(&c,2)&&!ActorCoverBinding(a)&&a->scriptedController.timer28==202);
+ }
+ for(int via=0;via<2;++via)for(int i=0;i<64;++i){
+  const int now=18000+200*(via*64+i);
+  const uint32_t deadline=(i&1)?INT_MAX:(uint32_t)now+1;
+  const int before=exposureReads;
+  const cod1ActorRecord_t saved=*a;
+  const cod1SentientRecord_t member=*s;
+  level.time=c.now=move.frame.request.now=now;
+  if(via){
+   c.choice=physical;c.coverRoot=6;
+   assert(ActorMapTakeCover(&c,1)&&ActorMapConsumeCover(&l,c.now));
+  }else{
+   C1PFSetWord(p,0x380,0);a->pathGraphReceipt=0;
+  }
+  a->observations.row[1].word[7]=deadline;
+  tries=pick=0;sight=(float)((i>>1)&1);
+  assert(ActorMapChangeCover(&c,1)&&tries==2&&!ActorCoverBinding(a));
+  assert(!a->critical.command_count&&!a->critical.top&&!a->turretMount.currentTop);
+  assert(a->critical.stack[0]==a->turretMount.currentStack[0]&&a->goal.assignment==98);
+  assert(s->enemy.slot==1&&a->observations.row[1].word[7]==deadline);
+  assert(a->scriptedController.base_entered_ms==now&&a->scriptedController.timer2c==now+50);
+  if(team==2){
+   assert(a->critical.stack[0]==4&&!a->combat.active&&!a->combat.receipt);
+   assert(!a->combat.enemy.slot&&!a->pathGraphReceipt&&!C1PFWord(p,0x380));
+   assert(a->scriptedController.timer28==500&&a->scriptedController.timer34==now+2000);
+   assert(exposureReads==before);
+  }else{
+   assert(a->critical.stack[0]==2&&a->combat.active&&a->combat.enemy.slot==1);
+   assert(a->scriptedController.timer28==(sight?200:202)&&a->scriptedController.timer34==now+550);
+   assert(exposureReads==before+1);
+  }
+  *a=saved;*s=member;
+ }
+ printf("PASS team %d, 32 unclaimed orders, 128 exhausted searches, 320 rejected changes\n",team);
  return 0;
 }
 """
@@ -459,6 +537,11 @@ def main():
     check = combat[combat.index("static int ActorMapCoverTest("):combat.index("static int ActorMapCoverAttempt(")]
     transition = combat[combat.index("/* 58A40 uses"):combat.index("static int ActorMapEnterCombat(")]
     sight = (ROOT / "src/game/gsc_host/g_cod1_actor_map_perception.inc").read_text(encoding="utf-8")
+    pain = (ROOT / "src/game/gsc_host/g_cod1_actor_map_pain.inc").read_text(encoding="utf-8")
+    retire = pain[pain.index("static int ActorMapRetirePath("):]
+    retire = retire[:retire.index("\n}", retire.index("static int ActorMapClearPath(")) + 2]
+    resume = pain[pain.index("static void ActorMapResumeGoal("):]
+    resume = resume[:resume.index("\n}") + 2]
     returned = sight[sight.index("static int ActorMapCoverReceipt("):sight.index("static int ActorMapCombatReturnSame(")]
     timer = combat[combat.index("static void ActorMapCombatTimer(cod1ActorScriptedController_t*m,"):]
     queued = select[select.index("static int ActorMapCoverQueued("):]
@@ -468,7 +551,7 @@ def main():
     code = CHECK.replace("/* transition */", "\n".join((
         extract("static float ActorFloatFromBits( uint32_t bits ) {"),
         extract("static int ActorQuantizeAngle( float input, float *out ) {"),
-        check, binding, queued[:queued.index("static int ActorMapCoverTravel(")], timer[:timer.index("\n}") + 2], transition, returned
+        check, binding, queued[:queued.index("static int ActorMapCoverTravel(")], timer[:timer.index("\n}") + 2], retire, resume, transition, returned
     )))
     code = code.replace("/* same or new cover */", combat[combat.index("/* GAME 58E10 is shared"):])
     with tempfile.TemporaryDirectory() as work:
