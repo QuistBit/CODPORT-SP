@@ -44,26 +44,34 @@ static int ActorMapDetourCurrent(const C1MapDetour*w){
 /* The probe in GAME 61B84 uses mask -1. The ordinary path service
  * checks the registered binding but filters on the floor mask. Use
  * the shared target-only hull test for the remaining Actor contents. */
+static int ActorMapDetourValid(void*);
+static int ActorMapBoundProbe(void*,int(*)(void*),const cod1ActorPathView_t*,const entityShared_t*,
+ unsigned,const float*,const float*,const float*,const float*,int,int*);
 static int ActorMapDetourProbe(void*ctx,const float*a,const float*b,const float*mins,
  const float*maxs,int probe,int*hit){
  C1MapDetour*w=ctx;
- const entityShared_t*r=&w->bounds;
- const cod1ActorLease_t*l=&w->peer.lease;
+ return !w->player.serial&&ActorMapBoundProbe(ctx,ActorMapDetourValid,&w->peer,&w->bounds,
+  w->serverFlags,a,b,mins,maxs,probe,hit);
+}
+static int ActorMapBoundProbe(void*ctx,int(*current)(void*),const cod1ActorPathView_t*peer,
+ const entityShared_t*r,unsigned serverFlags,const float*a,const float*b,const float*mins,
+ const float*maxs,int probe,int*hit){
+ const cod1ActorLease_t*l=&peer->lease;
  C1PathSight t;
  cod1PathSightQuery_t q={0},sent;
  int value=0,i;
  float enter,leave;
- if(w->player.serial||probe!=(int)l->entity.slot||!ActorMapDetourCurrent(w)||!hit||
+ if(probe!=(int)l->entity.slot||!current(ctx)||!hit||
     mins[0]!=-15||mins[1]!=-15||mins[2]!=18||maxs[0]!=15||maxs[1]!=15||maxs[2]!=72)return 0;
  q.version=COD1_SPATIAL_VERSION;q.bytes=sizeof(q);
- q.slot=l->entity.slot;q.actor=ActorSpatialKey(l);q.expectedContents=w->peer.contents;
+ q.slot=l->entity.slot;q.actor=ActorSpatialKey(l);q.expectedContents=peer->contents;
  memcpy(q.start,a,12);memcpy(q.end,b,12);sent=q;
  if(trap_Cod1PathSight(&sent,&value)!=COD1_SPATIAL_OK||memcmp(&sent,&q,sizeof(q))||
-    (value&&value!=-1)||!ActorMapDetourCurrent(w))return 0;
+    (value&&value!=-1)||!current(ctx))return 0;
  if(!q.expectedContents||(q.expectedContents&COD1_SPATIAL_FLOOR_MASK)){
   *hit=value!=0;return 1;
  }
- if(r->bmodel||(w->serverFlags&COD1_SPATIAL_NATIVE_CAPSULE_FLAG)||
+ if(r->bmodel||(serverFlags&COD1_SPATIAL_NATIVE_CAPSULE_FLAG)||
     !C1MMP14_Vec(r->mins)||!C1MMP14_Vec(r->maxs))return 0;
  for(i=0;i<3;i++){
   double lo=(a[i]<b[i]?a[i]:b[i])+(double)mins[i]-1.0;

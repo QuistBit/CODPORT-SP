@@ -15,15 +15,20 @@ CHECK = r"""
 #include "bg_cod1_actor_slide.h"
 #include "bg_cod1_actor_move_api.h"
 #include "bg_cod1_actor_path_wall.h"
+#include "bg_cod1_actor_path_step14.h"
 enum { COD1_ACTOR_LEASE_PLAYER=1, COD1_ACTOR_LEASE_ACTOR=2, ENTITYNUM_WORLD=1022, ENTITYNUM_NONE=1023 };
 typedef struct {uint64_t epoch;unsigned slot,generation;} Ref;
 typedef struct {Ref ref;uint64_t actorSerial;} C1ContactOwner;
 typedef struct {uint64_t serial;Ref entity;unsigned kind,actorIndex,sentientIndex;} cod1ActorLease_t;
-typedef struct {struct {int linked;float currentOrigin[3],mins[3],maxs[3];}r;} gentity_t;
+typedef struct {int linked;float currentOrigin[3],mins[3],maxs[3];int bmodel;} entityShared_t;
+typedef struct {entityShared_t r;} gentity_t;
+typedef struct {cod1ActorLease_t lease;unsigned flags,contents;int linked;} cod1ActorPathView_t;
 typedef struct {struct {struct {cod1ActorLease_t lease;} owner;} clock;struct {int now;} request;} C1MapPoseCall;
 typedef struct {
  C1MapPoseCall*owner;
- struct {float origin[3];} fields;
+ struct {float origin[3];struct {C1ContactOwner hit;} contacts;} fields;
+ unsigned char path[C1PF_BYTES];
+ C1PathHeading history;
  uint64_t world,graph;
  unsigned flags;
  cod1ActorLease_t target;
@@ -39,7 +44,7 @@ typedef struct {
  struct {struct {int nearestFallback;} path;} plan;
 } C1MapReplan;
 static struct {int integer;} g_debugMove;
-static struct {struct {int cell0774;}defaults;} cod1Actors[3];
+static struct {struct {int cell0774;}defaults;struct {struct {unsigned nativeServerFlags;}entity;}nativeData;} cod1Actors[3];
 static struct {int observation59;} cod1Sentients[3];
 static gentity_t g_entities[1024];
 static unsigned cod1SentientByEntity[1024],generation[1024];
@@ -99,6 +104,40 @@ static int ActorMapWallPlan(C1MapReplan*c,C1MapMovement*move,unsigned char*p){
 }
 #define C1APMove(out,input,...) worldStep(out,input)
 #define G_Printf(...) ((void)0)
+static int rays,probes,sabotage;static unsigned mask,peerFlags;
+static int G_Cod1ActorPathRead(const Ref*r,cod1ActorPathView_t*out){
+ if(!ActorRefEqual(&ally.entity,r))return 0;
+ *out=(cod1ActorPathView_t){ally,peerFlags,17,g_entities[31].r.linked};return 1;
+}
+static int ActorMapBoundProbe(void*ctx,int(*current)(void*),const cod1ActorPathView_t*peer,
+ const entityShared_t*r,unsigned flags,const float*a,const float*b,const float*mins,
+ const float*maxs,int probe,int*hit){
+ assert(current(ctx)&&peer->lease.serial==ally.serial&&probe==31);
+ assert(peer->contents==17&&r->linked&&flags==2&&mins[0]==-15&&maxs[2]==72);
+ *hit=0;probes++;
+ if(sabotage==1)peerFlags++;
+ if(sabotage==2)g_entities[31].r.bmodel++;
+ if(sabotage==3)ally.sentientIndex++;
+ if(sabotage==4)cod1Actors[1].nativeData.entity.nativeServerFlags++;
+ return current(ctx);
+}
+static int ActorMapReachTrace(void*ctx,int(*current)(void*),int capsule,const float*a,const float*b,
+ const float*mins,const float*maxs,int pass,uint32_t contents,c1mmp14Trace_t*t){
+ assert(current(ctx)&&capsule==1&&contents==mask&&pass==2047);
+ assert(mins[0]==-15&&maxs[2]==72);rays++;
+ memset(t,0,sizeof(*t));t->fraction=1;memcpy(t->end,b,12);
+ if(a[2]!=b[2]){
+  assert(a[2]-b[2]==72);t->fraction=.25f;t->normal[2]=1;t->end[2]=a[2]-18;
+ }
+ if(sabotage==5)generation[70]++;
+ if(sabotage==6)physical.revision++;
+ if(sabotage==7)physical.time++;
+ if(sabotage==8)physical.flags++;
+ if(sabotage==9)cod1Actors[0].defaults.cell0774++;
+ if(sabotage==10)g_entities[70].r.linked=0;
+ if(sabotage==11)g_entities[31].r.currentOrigin[1]++;
+ return sabotage!=12&&current(ctx);
+}
 @GAME@
 static C1MapPoseCall frame={0};
 static void setup(void){
@@ -250,8 +289,46 @@ static void sequences(void){
  }
  puts("PASS three live planes, 14 stale owners or hulls, 11 retry, replan and Sentient transitions");
 }
+static void travel(void){
+ int total=0;
+ const unsigned first[]={2047,2046,70,70,70,70,0,0,31,31,70,70,70,70};
+ const int targets[]={2047,31,31,31,31,0,0,0,31,31,31,2047,70,31};
+ for(int k=0;k<14;k++)for(int fail=0;fail<=(k==3?12:0);fail++){
+  C1MapMovement c={.owner=&frame,.graph=501,.world=73};
+  unsigned char*p=c.path,saved[C1PF_BYTES];
+  float origin[3]={0},root[3]={8,0,0};
+  C1PathStep next,before;
+  setup();rays=probes=0;sabotage=fail;
+  cod1Actors[1].nativeData.entity.nativeServerFlags=2;
+  cod1Actors[0].defaults.cell0774=k==7||k==9?1001:1000;
+  if(k==4||k==5||k>=10)physical.flags=0x4000;
+  assert(ActorContactBind(first[k],&c.fields.contacts.hit));
+  if(k==13)c.fields.contacts.hit.ref.generation++;
+  for(int j=0;j<2;j++){
+   C1PFSetFloat(p,28*j,320.f-160*j);C1PFSetFloat(p,28*j+12,1);C1PFSetFloat(p,28*j+20,160);
+  }
+  C1PFSetShort(p,0x380,3);C1PFSetShort(p,0x382,3);C1PFSetShort(p,0x384,k==10?0:-1);
+  C1PFSetShort(p,0x388,1);C1PFSetShort(p,0x38a,targets[k]);
+  C1PFSetFloat(p,0x38c,320);C1PFSetFloat(p,0x398,1);C1PFSetFloat(p,0x3a4,1);
+  C1PFSetFloat(p,0x3ac,140);C1PFSetFloat(p,0x3b0,400);C1PFSetFloat(p,0x3c4,160);
+  C1PFSetFloat(p,0x3b4,20);C1PFSetWord(p,0x3bc,k==3?300:301);
+  memcpy(saved,p,sizeof(saved));mask=targets[k]?0x820011u:0x2820011u;
+  memset(&next,0x55,sizeof(next));before=next;
+  int ok=ActorMapPrepareTravel(&c,&next,origin,root,first[k]);
+  assert(!memcmp(p,saved,sizeof(saved))&&!c.history.next);
+  assert(ok==(!fail&&k<12));
+  assert(probes==(k==3||k==4||k==8));
+  if(ok){
+   assert(next.step==8&&next.history.next==1);
+   assert((rays!=0)==(k>=3&&k!=7&&k!=9));
+  }else assert(!memcmp(&next,&before,sizeof(next)));
+  total++;
+ }
+ printf("PASS %d previous hit, independent tail, deadline and provider ownership cases\n",total);
+}
 int main(void){
  sequences();
+ travel();
  int count=0;
  setup();
  generation[31]=generation[70]=generation[71]=0;
@@ -278,7 +355,9 @@ def main():
     fields = fields[fields.index("/* A value copy of the horizontal plane"):fields.index("cod1PathContact_t G_Cod1NodeGraphContact(")]
     ground = resources[resources.index("static int ActorMovementGround("):resources.index("/* Private stack output only.")]
     wall = step[step.index("/* A step can touch three different surfaces"):step.index("/* 572C0 leaves the GSC orientation")]
-    code = (CHECK.replace("/* map contact gate */", gate).replace("@GAME@", ground + wall)
+    travel = (ROOT / "src/game/gsc_host/g_cod1_actor_reacquire.inc").read_text(encoding="utf-8")
+    travel = travel[travel.index("/* 52E37 uses"):travel.index("static int ActorMapSideReach(")]
+    code = (CHECK.replace("/* map contact gate */", gate).replace("@GAME@", ground + wall + travel)
             .replace("static cod1PathContact_t physical;", fields + "static cod1PathContact_t physical;"))
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)

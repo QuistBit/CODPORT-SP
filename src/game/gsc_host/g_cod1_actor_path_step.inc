@@ -757,6 +757,7 @@ static int ActorMapManualPosition(cod1ActorRecord_t*a,gentity_t*e){
  G_SetAngle(e,a->nativeData.entity.angles);e->s.apos.trType=TR_INTERPOLATE;
  return 1;
 }
+static int ActorMapPrepareTravel(C1MapMovement*,C1PathStep*,const float*,const float*,unsigned);
 static int ActorMapMotionStep(C1MapPoseCall*owner){
  const C1MCRequest*q=owner->clock.q;
  const cod1ActorLease_t*l=&owner->clock.owner.lease;
@@ -892,7 +893,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
   }
   t->category=7;
  }else{
-  if(!C1PathStepPrepare(&plan,c.path,&c.history,position,t->root.translation))goto fail;
+  if(!ActorMapPrepareTravel(&c,&plan,position,t->root.translation,C1APU(life,0xf0)))goto fail;
   t->base[1]=t->base[2]=plan.heading;t->category=1;
  }
  stage=4;

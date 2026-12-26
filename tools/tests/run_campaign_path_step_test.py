@@ -18,13 +18,67 @@ static void straight(unsigned char*p,int d,float length,float dz){
  C1PFSetFloat(p,0x3b0,64);
  C1PFSetFloat(p,0x3c8+4*(d&1),d>=2?-length:length);C1PFSetFloat(p,0x3d0,dz);
 }
+typedef struct {int mask,query,probe,blocked,fail;} Floor;
+static int floorTrace(void*ctx,int cap,const float*a,const float*b,const float*lo,
+ const float*hi,int pass,uint32_t mask,c1mmp14Trace_t*t){
+ Floor*f=ctx;
+ assert(cap==1&&pass==2047&&mask==(unsigned)f->mask);
+ assert(lo[0]==-15&&lo[1]==-15&&lo[2]==18&&hi[0]==15&&hi[1]==15&&hi[2]==72);
+ if(++f->query==f->fail)return 0;
+ memset(t,0,sizeof(*t));t->fraction=1;memcpy(t->end,b,12);
+ if(a[2]!=b[2]){
+  assert(a[2]-b[2]==72);t->fraction=.25f;t->normal[2]=1;t->end[2]=a[2]-18;
+ }else if(f->blocked){t->fraction=0;memcpy(t->end,a,12);}
+ return 1;
+}
+static int targetOnly(void*ctx,const float*a,const float*b,const float*lo,const float*hi,int target,int*hit){
+ Floor*f=ctx;
+ assert(target==81&&lo[0]==-15&&hi[2]==72);
+ f->probe++;*hit=f->blocked;return f->fail!=3;
+}
+static void previousPlane(void){
+ int count=0,rejected=0;
+ for(int tail=0;tail<3;tail++)for(int cursor=-1;cursor<=2;cursor++)
+ for(int skip=0;skip<2;skip++)for(int blocked=0;blocked<2;blocked++)
+ for(int fail=0;fail<4;fail++){
+  int slot=tail==1?81:tail==2?0:2047,actor=cursor&&tail==1;
+  unsigned char p[C1PF_BYTES]={0},saved[C1PF_BYTES];
+  float origin[3]={0},root[3]={8,0,0};
+  C1PathHeading h={0};
+  C1PathStep next,before;
+  Floor f={cursor&&tail==2?0x2820011:0x820011,0,0,blocked,fail};
+  C1PathStepTrace t={skip,tail?tail==1:-1,floorTrace,targetOnly,&f};
+  for(int i=0;i<2;++i){
+   C1PFSetFloat(p,28*i,320.f-160*i);C1PFSetFloat(p,28*i+12,1);C1PFSetFloat(p,28*i+20,160);
+  }
+  C1PFSetShort(p,0x380,3);C1PFSetShort(p,0x382,3);C1PFSetShort(p,0x384,cursor);
+  C1PFSetShort(p,0x388,1);C1PFSetShort(p,0x38a,slot);
+  C1PFSetFloat(p,0x38c,320);C1PFSetFloat(p,0x398,1);C1PFSetFloat(p,0x3a4,1);
+  C1PFSetFloat(p,0x3ac,140);C1PFSetFloat(p,0x3b0,400);C1PFSetFloat(p,0x3c4,160);
+  C1PFSetFloat(p,0x3b4,20);memcpy(saved,p,sizeof(p));
+  memset(&next,0x55,sizeof(next));before=next;
+  int ok=C1PathStepPrepare(&next,p,&h,origin,root,t);
+  assert(!memcmp(saved,p,sizeof(p))&&!h.next);
+  assert(f.probe==(!skip&&actor));
+  if(!skip&&((actor&&fail==3)||(!(blocked&&actor)&&fail>0&&fail<3&&f.query>=fail))){
+   assert(!ok&&!memcmp(&before,&next,sizeof(next)));rejected++;continue;
+  }
+  assert(ok&&next.step==8&&next.history.next==1);
+  assert((!f.query)==(skip||(blocked&&actor)));
+  assert(!!(C1PFWord(next.path,0x3b8)&2)==(!skip&&!blocked));
+  count++;
+ }
+ printf("PASS previous plane: %d updates and %d refused providers, negative cursor, actor probe and player mask\n",count,rejected);
+}
 int main(void){
+ previousPlane();
  static const float strides[7][3]={{0,0,0},{.5f,0,.25f},{0,1.5f,0},{3,4,0},{4,-3,8},{10,0,0},{0,-300,0}};
  static const float lengths[7]={0,.5f,1.5f,5,5,10,300};
  unsigned char path[C1PF_BYTES],saved[C1PF_BYTES];
  float position[3]={0},root[3]={3,4,1};
  int d,i,j,k,cases=0,invalid=0;
  C1PathStep next,before;
+ const C1PathStepTrace clear={1,-1};
  C1PathHeading h={0},old;
  for(d=0;d<4;d++)for(i=0;i<7;i++)for(j=1;j<=4;j++){
   const float distance=(float)(j*j),sign=d>=2?-1.f:1.f;
@@ -34,7 +88,7 @@ int main(void){
   for(k=0;k<23;k++){
    float diff;
    old=h;
-   assert(C1PathStepPrepare(&next,path,&h,position,strides[i]));
+   assert(C1PathStepPrepare(&next,path,&h,position,strides[i],clear));
    assert(!memcmp(saved,path,sizeof(path))&&!memcmp(&h,&old,sizeof(h)));
    assert(next.step==lengths[i]&&next.history.next==(unsigned)((k+1)%10));
    assert(next.delta[d&1]==sign*travel&&next.delta[(d&1)^1]==0&&next.delta[2]==travel*.25f);
@@ -47,28 +101,28 @@ int main(void){
  }
  straight(path,0,64,0);memset(&h,0,sizeof(h));
  for(i=0;i<10;i++){
-  assert(C1PathStepPrepare(&next,path,&h,position,root));h=next.history;
+  assert(C1PathStepPrepare(&next,path,&h,position,root,clear));h=next.history;
  }
  straight(path,1,64,0);
  for(i=0;i<10;i++){
   float last=i?next.heading:0;
-  assert(C1PathStepPrepare(&next,path,&h,position,root));
+  assert(C1PathStepPrepare(&next,path,&h,position,root,clear));
   assert(next.heading>last&&next.heading<=90.006f);h=next.history;++cases;
  }
  assert(next.heading>89.994f);
  before=next;
 #define REJECT(test) do { assert(!(test));assert(!memcmp(&next,&before,sizeof(next)));++invalid; } while(0)
- h.next=10;REJECT(C1PathStepPrepare(&next,path,&h,position,root));h.next=0;
- h.direction[3][0]=INFINITY;REJECT(C1PathStepPrepare(&next,path,&h,position,root));h.direction[3][0]=0;
- root[0]=NAN;REJECT(C1PathStepPrepare(&next,path,&h,position,root));root[0]=3;
- REJECT(C1PathStepPrepare(&next,next.path,&h,position,root));
- REJECT(C1PathStepPrepare(&next,path,&next.history,position,root));
- REJECT(C1PathStepPrepare(&next,path,&h,next.delta,root));
- REJECT(C1PathStepPrepare(&next,path,&h,position,next.delta));
- REJECT(C1PathStepPrepare(&next,NULL,&h,position,root));
- C1PFSetShort(path,0x380,0);REJECT(C1PathStepPrepare(&next,path,&h,position,root));
+ h.next=10;REJECT(C1PathStepPrepare(&next,path,&h,position,root,clear));h.next=0;
+ h.direction[3][0]=INFINITY;REJECT(C1PathStepPrepare(&next,path,&h,position,root,clear));h.direction[3][0]=0;
+ root[0]=NAN;REJECT(C1PathStepPrepare(&next,path,&h,position,root,clear));root[0]=3;
+ REJECT(C1PathStepPrepare(&next,next.path,&h,position,root,clear));
+ REJECT(C1PathStepPrepare(&next,path,&next.history,position,root,clear));
+ REJECT(C1PathStepPrepare(&next,path,&h,next.delta,root,clear));
+ REJECT(C1PathStepPrepare(&next,path,&h,position,next.delta,clear));
+ REJECT(C1PathStepPrepare(&next,NULL,&h,position,root,clear));
+ C1PFSetShort(path,0x380,0);REJECT(C1PathStepPrepare(&next,path,&h,position,root,clear));
  C1PFSetShort(path,0x380,2);C1PFSetShort(path,0x382,8);C1PFSetWord(path,0x3b8,4);
- REJECT(C1PathStepPrepare(&next,path,&h,position,root));
+ REJECT(C1PathStepPrepare(&next,path,&h,position,root,clear));
  printf("PASS path step=%d atomic rejection=%d\n",cases,invalid);
  return 0;
 }

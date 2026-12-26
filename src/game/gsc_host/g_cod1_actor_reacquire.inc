@@ -93,6 +93,73 @@ static int ActorMapDetourTrace(void*ctx,int capsule,const float*a,const float*b,
  if(pass!=2047&&pass!=(int)v->operation->frame.clock.owner.lease.entity.slot)return 0;
  return ActorMapReachTrace(ctx,ActorMapDetourValid,capsule,a,b,mins,maxs,pass,mask,out);
 }
+/* 52E37 uses the previous movement plane. A late disconnect or an
+ * expired Sentient retry needs a new 61B30 query before applying the
+ * root delta. The target of that query comes from +6FE, not +35C. */
+typedef struct {
+ C1MapMovement*move;
+ C1MapWallHits owners;
+ cod1ActorPathView_t peer;
+ entityShared_t bounds;
+ unsigned serverFlags;
+ int retry;
+} C1MapStepCheck;
+static int ActorMapStepCurrent(void*ctx){
+ const C1MapStepCheck*w=ctx;
+ const C1MapMovement*c=w->move;
+ const cod1ActorLease_t*l=&w->peer.lease;
+ cod1ActorPathView_t other;
+ if(!ActorMapMovementCurrent(w->move)||!ActorMapWallCurrent(c,&w->owners)||
+    cod1Actors[c->owner->clock.owner.lease.actorIndex].defaults.cell0774!=w->retry)return 0;
+ if(!l->serial)return 1;
+ return G_Cod1ActorPathRead(&l->entity,&other)&&ActorSameSenseOwner(l,&other.lease)&&
+  other.flags==w->peer.flags&&other.contents==w->peer.contents&&other.linked&&
+  cod1Actors[l->actorIndex].nativeData.entity.nativeServerFlags==w->serverFlags&&
+  !memcmp(&w->bounds,&g_entities[l->entity.slot].r,sizeof(w->bounds));
+}
+static int ActorMapStepTrace(void*ctx,int capsule,const float*a,const float*b,
+ const float*mins,const float*maxs,int pass,uint32_t mask,c1mmp14Trace_t*out){
+ return pass==2047&&(mask==0x00820011u||mask==0x02820011u)&&
+  ActorMapReachTrace(ctx,ActorMapStepCurrent,capsule,a,b,mins,maxs,pass,mask,out);
+}
+static int ActorMapStepProbe(void*ctx,const float*a,const float*b,const float*mins,
+ const float*maxs,int probe,int*hit){
+ C1MapStepCheck*w=ctx;
+ return w->peer.lease.serial&&ActorMapBoundProbe(w,ActorMapStepCurrent,&w->peer,
+  &w->bounds,w->serverFlags,a,b,mins,maxs,probe,hit);
+}
+static int ActorMapPrepareTravel(C1MapMovement*c,C1PathStep*out,const float*position,
+ const float*root,unsigned previous){
+ const unsigned i=c->owner->clock.owner.lease.actorIndex;
+ const int stamp=(int32_t)C1PFWord(c->path,0x3bc),tail=C1PFShort(c->path,0x38a);
+ C1MapStepCheck w={0};
+ C1PathStepTrace t={1,-1,NULL,NULL,NULL};
+ /* WORLD and NONE have neither a Sentient nor a disconnect time.
+  * The common stamped path needs no new provider calls. */
+ if((previous==2046||previous==2047)&&stamp>0)
+  return C1PathStepPrepare(out,c->path,&c->history,position,root,t);
+ w.move=c;w.retry=cod1Actors[i].defaults.cell0774;
+ if(!ActorMapWallRemember(c,&w.owners,previous)||
+    !ActorContactCurrent(previous,&c->fields.contacts.hit))return 0;
+ t.skipTrace=C1PWRetry(&w.owners.hit[0].plane,stamp,c->owner->request.now,w.retry);
+ if(!t.skipTrace){
+  t.query=ActorMapStepTrace;t.ctx=&w;
+  if(C1PFShort(c->path,0x384)!=0&&tail!=2047){
+   const C1MapWallHit*h=w.owners.hit+1;
+   if((unsigned)tail>=ENTITYNUM_WORLD||!ActorMapWallRemember(c,&w.owners,tail)||!h->plane.sentient)return 0;
+   t.passedIsActor=h->target.kind==COD1_ACTOR_LEASE_ACTOR;
+   if(t.passedIsActor){
+    if(!G_Cod1ActorPathRead(&h->owner.ref,&w.peer)||!w.peer.linked||
+       !ActorSameSenseOwner(&w.peer.lease,&h->target))return 0;
+    w.bounds=g_entities[tail].r;
+    w.serverFlags=cod1Actors[h->target.actorIndex].nativeData.entity.nativeServerFlags;
+    t.contact=ActorMapStepProbe;
+   }
+  }
+ }
+ return ActorMapStepCurrent(&w)&&C1PathStepPrepare(out,c->path,&c->history,position,root,t)&&
+  ActorMapStepCurrent(&w);
+}
 static int ActorMapSideReach(void*ctx,const float*start,const float*end,C1PRResult*out){
  C1MapSide*v=ctx;
  const unsigned mask=v->c->actor->defaults.lifeWords[(0x2d0-0x26c)/4]|4u;
