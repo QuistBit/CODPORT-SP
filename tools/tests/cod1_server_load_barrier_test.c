@@ -24,6 +24,9 @@ static int held,drains,mutations,freed,owned,spawns,restarts,writeCount,failCopy
 static int bsp,loading,cheats,spawnTime,killBotsSeen;
 static byte save[320], current[320];
 static char args[2][MAX_QPATH], recordedSave[MAX_QPATH], spawned[MAX_QPATH], queued[170];
+static cvar_t dedicated,*com_dedicated=&dedicated;
+static int buildMode, requestedGame;
+static char extraBsp[MAX_QPATH];
 
 static void Q_strncpyz(char *to,const char *from,int size) {snprintf(to,size,"%s",from);}
 #define Q_strcmp strcmp
@@ -46,6 +49,7 @@ static char *va(const char *fmt,...) {
 static char *Cmd_Argv(int i){return args[i];}
 static int Cmd_Argc(void){return args[1][0]?2:1;}
 static int Cvar_VariableIntegerValue(const char *name) {
+    if(!strcmp(name,"com_buildScript"))return buildMode;
     if(!strcmp(name,"savegame_loading"))return loading;
     if(!strcmp(name,"sv_cheats")) return cheats;
     return 0;
@@ -54,6 +58,7 @@ static int Cvar_VariableIntegerValue(const char *name) {
 static char *Cvar_VariableString(const char *name){assert(!strcmp(name,"mapname"));return mapCvar.string;}
 static void Cvar_Set(const char *name,const char *value) {
     assert(!held);++mutations;
+    if(!strcmp(name,"g_gametype"))requestedGame=atoi(value);
     if(!strcmp(name,"savegame_loading"))loading=atoi(value);
     if(!strcmp(name,"savegame_filename"))Q_strncpyz(recordedSave,value,sizeof(recordedSave));
     if(!strcmp(name,"sv_cheats"))cheats=atoi(value);
@@ -67,7 +72,7 @@ static int FS_ReadFile(const char *file,void **out) {
     const byte *image;
     if(strstr(file,"maps/")==file) {
         assert(!out);
-        return bsp && (!strcmp(file,"maps/training.bsp")||!strcmp(file,"maps/us_intro.bsp")) ? 100 : -1;
+        return bsp && (!strcmp(file,"maps/training.bsp")||!strcmp(file,"maps/us_intro.bsp")||!strcmp(file,extraBsp)) ? 100 : -1;
     }
     if(!strcmp(file,"save/current.svg")) image=current;
     else if(!strcmp(file,"save/slot.svg"))image=save;
@@ -110,7 +115,8 @@ static void init(const char *command,const char *arg) {
     strcpy(args[0],command);strcpy(args[1],arg);strcpy(mapCvar.string,"training");
     running.integer=1;maxclients.integer=maxclients.modified=0;gametype.integer=GT_SINGLE_PLAYER;
     bsp=held=1;drains=mutations=spawns=restarts=owned=freed=writeCount=failCopy=loading=cheats=0;
-    *spawned=*recordedSave=*queued=0;
+    *spawned=*recordedSave=*queued=*extraBsp=0;
+    dedicated.integer=buildMode=requestedGame=0;
 }
 static void unchanged(void) {
     assert(held && svs.time==1950 && sv.state==SS_GAME && !sv.restarting && !sv.restartTime);
@@ -128,7 +134,40 @@ int main(void) {
     init("spdevmap","slot.svg");SV_Map_f();
     assert(drains==1&&spawns==1&&spawnTime==900&&!strcmp(spawned,"training")&&killBotsSeen);
     assert(freed==1&&writeCount==1&&loading==1&&!strcmp(recordedSave,"save/slot.svg")&&cheats);
+#ifdef SV_COD1_CAMPAIGN_HANDOFF
+    {
+        static const char *commands[]={"map","devmap","spmap","spdevmap"};
+        unsigned i,j,pass,checks=0;
+        assert(sizeof(c1cp47Routes)/sizeof(c1cp47Routes[0])==33);
+        for(i=0;i<33;i++)for(j=0;j<4;j++)for(pass=0;pass<2;pass++){
+            const char *name=c1cp47Routes[i].map;
+            init(commands[j],name);
+            if(pass)args[1][0]=(char)(args[1][0]-'a'+'A');
+            snprintf(extraBsp,sizeof(extraBsp),"maps/%s.bsp",name);
+            gametype.integer=GT_FFA;
+            SV_Map_f();
+            assert(spawns==1 && drains==1 && !strcmp(spawned,name));
+            assert(killBotsSeen && requestedGame==GT_SINGLE_PLAYER && cheats==(int)(j&1));
+            assert(!loading && !writeCount && !owned);
+            ++checks;
+        }
+        init("map","us_intro");dedicated.integer=1;SV_Map_f();
+        assert(spawns==1&&!killBotsSeen&&!cheats&&requestedGame==GT_FFA);
+        init("map","us_intro");buildMode=1;SV_Map_f();
+        assert(spawns==1&&!killBotsSeen&&!cheats&&requestedGame==GT_FFA);
+        init("map","slot.svg");SV_Map_f();
+        assert(spawns==1 && loading && !killBotsSeen && !cheats && requestedGame==GT_FFA);
+        init("map","custom/training");strcpy(extraBsp,"maps/custom/training.bsp");SV_Map_f();
+        assert(spawns==1&&!killBotsSeen&&!cheats&&requestedGame==GT_FFA);
+        init("devmap","mp_burnville");strcpy(extraBsp,"maps/mp_burnville.bsp");SV_Map_f();
+        assert(spawns==1&&killBotsSeen&&cheats&&requestedGame==GT_FFA);
+        init("map","Burnville");bsp=0;SV_Map_f();unchanged();
+        printf("PASS MAP_COMMANDS routes=33 commands=4 case_variants=2 dispatches=%u\n",checks);
+    }
+#else
     init("map","us_intro");SV_Map_f();assert(spawns==1&&!strcmp(spawned,"us_intro")&&!killBotsSeen&&!cheats);
+    assert(requestedGame==GT_FFA);
+#endif
     init("loadgame","slot");SV_LoadGame_f();
     assert(drains==1&&restarts==1&&spawnTime==900&&writeCount==1&&loading==2&&!strcmp(recordedSave,"save/slot.svg"));
     init("loadgame","slot");failCopy=1;SV_LoadGame_f();

@@ -237,6 +237,24 @@ static qboolean SV_CopyCurrentSave( const char *save, const byte *buffer, int si
 	return qtrue;
 }
 
+#ifdef SV_COD1_CAMPAIGN_HANDOFF
+#include "../game/gsc_host/g_cod1_campaign_entry47.h"
+
+/* Console commands are case insensitive. Only a complete registered BSP
+ * name can select a campaign world. Pass its exact spelling to the VFS
+ * and GAME so the map, profile and script root agree. */
+static qboolean SV_Cod1CampaignMap( char *mapname ) {
+	unsigned i;
+	for ( i = 0; i < sizeof( c1cp47Routes ) / sizeof( c1cp47Routes[0] ); i++ ) {
+		if ( !Q_stricmp( mapname, c1cp47Routes[i].map ) ) {
+			Q_strncpyz( mapname, c1cp47Routes[i].map, MAX_QPATH );
+			return qtrue;
+		}
+	}
+	return qfalse;
+}
+#endif
+
 /*
 ==================
 SV_Map_f
@@ -250,7 +268,7 @@ static void SV_Map_f( void ) {
 	const char *arg = Cmd_Argv( 1 );
 	byte *buffer = NULL;
 	int size = 0, savegameTime = -1;
-	qboolean killBots, cheat, buildScript;
+	qboolean killBots, cheat, buildScript, singlePlayer;
 
 	if ( !arg || !*arg || strlen( arg ) >= sizeof( mapname ) ) {
 		return;
@@ -261,6 +279,18 @@ static void SV_Map_f( void ) {
 	if ( !buildScript && sv_reloading->integer && sv_reloading->integer != RELOAD_NEXTMAP ) {
 		return;
 	}
+	cmd = command;
+	singlePlayer = ( Q_stricmpn( cmd, "sp", 2 ) == 0 );
+	if ( singlePlayer ) cmd += 2;
+#ifdef SV_COD1_CAMPAIGN_HANDOFF
+	/* Dedicated, asset-building and save-header paths retain their existing
+	 * mode selection. The local map/devmap aliases share normal SP admission. */
+	if ( !buildScript && ( !com_dedicated || !com_dedicated->integer ) &&
+		 ( !Q_stricmp( cmd, "map" ) || !Q_stricmp( cmd, "devmap" ) ) &&
+		 SV_Cod1CampaignMap( mapname ) ) {
+		singlePlayer = qtrue;
+	}
+#endif
 	if ( strstr( mapname, ".svg" ) ) {
 		if ( !strncmp( mapname, "save/", 5 ) ) {
 			Q_strncpyz( savemap, mapname, sizeof( savemap ) );
@@ -310,13 +340,11 @@ static void SV_Map_f( void ) {
 
 	Cvar_SetValue( "g_episode", 0 ); //----(SA) added
 
-	cmd = command;
-	if ( Q_stricmpn( cmd, "sp", 2 ) == 0 ) {
+	if ( singlePlayer ) {
 		Cvar_SetValue( "g_gametype", GT_SINGLE_PLAYER );
 		Cvar_SetValue( "g_doWarmup", 0 );
 		// may not set sv_maxclients directly, always set latched
 		Cvar_SetLatched( "sv_maxclients", "32" ); // Ridah, modified this
-		cmd += 2;
 		killBots = qtrue;
 		if ( !Q_stricmp( cmd, "devmap" ) ) {
 			cheat = qtrue;

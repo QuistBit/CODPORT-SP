@@ -1,9 +1,14 @@
 """Exercise actual map/load/restart handlers with a reentrant GAME drain."""
+import argparse
 import os
+import shutil
 import subprocess
 import tempfile
 from pathlib import Path
 
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--asan", action="store_true")
+options = parser.parse_args()
 root = Path(__file__).resolve().parents[2]
 source = (root / "src/server/sv_ccmds.c").read_text(encoding="utf-8")
 start = source.index("static qboolean SV_ReadSaveGameHeader(")
@@ -17,5 +22,17 @@ with tempfile.TemporaryDirectory(prefix="cod1-load-barrier-") as temp:
         args = ["cl", "/nologo", "/std:c11", "/O2", "/I"+temp, str(test), "/Fe:"+str(exe)]
     else:
         args = [os.environ.get("CC", "cc"), "-std=c11", "-O2", "-I", temp, str(test), "-o", str(exe)]
-    subprocess.run(args, cwd=temp, check=True)
-    subprocess.run([str(exe)], cwd=temp, check=True)
+    if options.asan and os.name == "nt":
+        dll = "clang_rt.asan_dynamic-i386.dll"
+        shutil.copyfile(Path(shutil.which("cl")).parent / dll, directory / dll)
+        args.extend(["/fsanitize=address", "/Zi"])
+    elif options.asan:
+        args.append("-fsanitize=address")
+    for campaign in (False, True):
+        flags = []
+        if campaign:
+            prefix = "/" if os.name == "nt" else "-"
+            folder = root / "tools/source-revisions/campaign/src/server"
+            flags = [prefix + "DSV_COD1_CAMPAIGN_HANDOFF=1", prefix + "I" + str(folder)]
+        subprocess.run(args + flags, cwd=temp, check=True)
+        subprocess.run([str(exe)], cwd=temp, check=True)
