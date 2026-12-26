@@ -191,10 +191,11 @@ cod1NodeGoalSource_t G_Cod1NodePathGoalSource(const GscNodeRef *node){
     }
     return v;
 }
-/* An explicit spawn goal can name a cover node. The same published
- * placement supplies origin and yaw. A script reference neither claims
- * that cover nor makes a placement with a cleared type searchable. */
-cod1NodeGoalSource_t G_Cod1NodeSpawnGoalSource(const GscNodeRef *node){
+/* 74471 reads the authored angle after 739A0, including an equal
+ * position. Binding a published cover position is independent of when
+ * the Actor first ran MAIN. It neither claims this node nor changes
+ * whether a placement with cleared type can be searched. */
+cod1NodeGoalSource_t G_Cod1NodeActorGoalSource(const GscNodeRef *node){
     cod1NodeGoalSource_t v=G_Cod1NodePathGoalSource(node);
     if(!v.status&&v.receipt){
         int kind=cod1Nodes[node->index].type;

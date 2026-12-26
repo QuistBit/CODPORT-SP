@@ -476,7 +476,8 @@ static int ActorMapRecordGoal(const C1ControllerOperation*o,const cod1ActorRecor
  if(a->initialGoalAssignment==g->assignment)
    return a->initialGoalAssignment==o->before->initialGoalAssignment&&
       a->goalGraphReceipt==o->before->goalGraphReceipt&&ActorMapScriptedGoal(l,a);
-  cod1NodeGoalSource_t node=G_Cod1NodePathGoalSource(&g->node);
+  if(a->initialGoalAssignment)return 0;
+  cod1NodeGoalSource_t node=G_Cod1NodeActorGoalSource(&g->node);
   if(node.status!=1||node.receipt!=a->goalGraphReceipt||memcmp(node.position,g->position,12)||
      !ActorMapRawGoalCurrent(l,g->position))return 0;
   return !node.receipt||node.yaw==cod1Sentients[l->sentientIndex].defaults.cell0020;

@@ -617,7 +617,8 @@ static void first_visit(void){
    int type;
    for(type=2;type<=17;type++){
     cod1Nodes[2].type=type;
-    assert(!ActorMapFirstGoal(&l,&a));
+    assert(ActorMapFirstGoal(&l,&a)==(type<=8));
+    assert(!s->rawGoal.node0040&&!s->claimGraph);
     a.initialGoalAssignment=a.goal.assignment;
     assert(ActorMapFirstGoal(&l,&a)==(type<=8));
     a.initialGoalAssignment++;
@@ -857,7 +858,7 @@ def main():
     selection = (ROOT / "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_locomotion_select.inc").read_text(encoding="utf-8")
     ready = (ROOT / "src/game/gsc_host/g_cod1_actor_map_ready.inc").read_text(encoding="utf-8")
     actual = [function(graph, "G_Cod1PositionGoalGraph"), function(selection, "ActorMapUnroutedDeath"),
-              function(graph, "G_Cod1NodePathGoalSource"), function(graph, "G_Cod1NodeSpawnGoalSource")]
+              function(graph, "G_Cod1NodePathGoalSource"), function(graph, "G_Cod1NodeActorGoalSource")]
     actual.extend(function(route, name) for name in (
         "ActorMapPositionFields", "ActorMapDeathPosition", "ActorMapPositionOnGraph", "ActorMapPositionBound", "ActorMapResumedOwner", "ActorMapBindPosition", "ActorMapStoredGoal"))
     actual.extend([function(selection, "ActorMapGoalDeath"), function(selection, "ActorMapBaseDeath"),

@@ -332,9 +332,11 @@ static int ActorGoalInvoke(void *user,const GscActorGoalRequest *input,char *err
                 return ActorGoalFailure(&q,error,size,"sentient position or target");
             memcpy(&receiverBefore,s,sizeof(*s));
             if(follow)memcpy(&leaderBefore,leader,sizeof(*leader));
-            node=mapped==3?G_Cod1NodeSpawnGoalSource(&q.node):G_Cod1NodePathGoalSource(&q.node);
-            if(node.status<0)return ActorGoalFailure(&q,error,size,"path node source");
-            if((follow||prior.node40)&&(node.status!=1||!node.receipt||
+            node=G_Cod1NodeActorGoalSource(&q.node);
+            /* A mapped order must also update the Sentient. A field
+             * read alone cannot supply an Actor destination. */
+            if(node.status!=1)return ActorGoalFailure(&q,error,size,"actor node source");
+            if((follow||prior.node40)&&(!node.receipt||
                (follow&&node.receipt!=s->chainGraph)||(prior.node40&&node.receipt!=s->claimGraph)))
                 return ActorGoalFailure(&q,error,size,"node and Sentient graph");
             if(previousGraph&&node.receipt!=previousGraph)return ActorGoalFailure(&q,error,size,"path graph changed");
@@ -374,17 +376,14 @@ static int ActorGoalInvoke(void *user,const GscActorGoalRequest *input,char *err
         if(ActorMapGoalCapture(&lease,&verified)!=mapped||memcmp(&owner,&verified,sizeof(owner)))goto done;
         if(mapped){
             failure="path node changed";
-            currentNode=mapped==3?G_Cod1NodeSpawnGoalSource(&goal.node):G_Cod1NodePathGoalSource(&goal.node);
-            if(memcmp(&node,&currentNode,sizeof(node)))goto done;
-            if(node.status==1){
-                if(memcmp(node.position,goal.position,12))goto done;
-                applied=prior;
-                failure="node target";
-                if(!C1MappedPositionTargetApply(&applied,goal.position,mapped==2,!!enemy.serial,
-                                                  follow,!!receiverBefore.claimGraph))goto done;
-                /* 74471 follows the position call on changed and equal XYZ. */
-                yaw=node.yaw;applyPosition=1;
-            }
+            currentNode=G_Cod1NodeActorGoalSource(&goal.node);
+            if(memcmp(&node,&currentNode,sizeof(node))||memcmp(node.position,goal.position,12))goto done;
+            applied=prior;
+            failure="node target";
+            if(!C1MappedPositionTargetApply(&applied,goal.position,mapped==2,!!enemy.serial,
+                                            follow,!!receiverBefore.claimGraph))goto done;
+            /* 74471 follows the position call on changed and equal XYZ. */
+            yaw=node.yaw;applyPosition=1;
         }
     }
     if(applyPosition){
