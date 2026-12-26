@@ -232,6 +232,7 @@ static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_
     p->yieldsToOwner=peer->avoidance778.serial!=0;
     p->motionKnown=1;
     p->goalKnown=1;p->inRange=peer->rawGoalCell078f;
+    p->category=peer->defaults.allocation.cell025c;
     p->hit=(int)peer->defaults.lifeWords[(0x35c-0x26c)/4];
     /* 53A09 treats a peer with a current contact as stationary. */
     if(!peer->mapPath.contact.serial)

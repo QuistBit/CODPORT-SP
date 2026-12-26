@@ -122,6 +122,14 @@ static int C1AD14Side(unsigned char *p,const float *origin,const float *first,
     *changed=1;
     return 1;
 }
+/* The first choice and a retry from STOP check a peer at the
+ * destination even outside the close running corridor. */
+static int C1AD14GoalCheck(const C1AF14Frame*v,const C1AF14Stage*s,const unsigned char*p,float look){
+    unsigned flags=p[0x3b8];
+    if(v->category==1)return !(flags&3)&&look<60&&s->nearSquared<1406.25f;
+    return !(flags&2)||(!(flags&1)&&look<60);
+}
+
 /* GAME 53F7D..543B3, running Actors. A retained peer is measured at
  * r.currentOrigin. The nearer blocker came from the trajectory base.
  * Both are supplied by the caller under the same allocation. */
@@ -134,7 +142,7 @@ static int C1AD14Inner(unsigned char *p,const C1AF14Frame *v,C1AF14Stage *s,
     int i,partial,side,changed;
     float look=C1PFFloat(p,0x3ac),origin[3],dir[2],first[3],second[3],shift[2];
     const int player=C1AF14AlliedClient(v,s);
-    if(s->classified!=-1||(!player&&v->category!=1&&v->category!=7)||!C1MMP14_Vec(other))return 0;
+    if(s->classified!=-1||(!player&&v->category!=1&&v->category!=7&&!v->firstSelection)||!C1MMP14_Vec(other))return 0;
     if(!s->nearKind){
         if(!cursor||s->tail==2047)return 0;
         if(C1AD14Dist(v->origin,other)>=3600){
@@ -158,7 +166,7 @@ static int C1AD14Inner(unsigned char *p,const C1AF14Frame *v,C1AF14Stage *s,
      * in reverse. The owner still has to complete the stationary scan
      * and bind both live allocations before publishing the decision. */
     if(!player&&(unsigned)r->yieldsToOwner>1u)return 0;
-    if(player?v->category!=1:(!r->yieldsToOwner&&!(p[0x3b8]&3)&&look<60&&s->nearSquared<1406.25f)){
+    if(player?v->category!=1:(!r->yieldsToOwner&&C1AD14GoalCheck(v,s,p,look))){
         /* The client has no Actor +78F. Outside category 1 compare its
          * physical position directly to the owner's goal volume. */
         int occupied=player?C1AD14GoalRadius(v,other):C1AD14YieldGoal(v,r,other);
@@ -175,7 +183,7 @@ static int C1AD14Inner(unsigned char *p,const C1AF14Frame *v,C1AF14Stage *s,
     /* At the end of a travel pause the feet can still be stopped.
      * Retry the same obstruction in category 7. A live deadline for
      * that same peer releases the gait before either leg is queried. */
-    if(!player&&v->category==7&&(action!=500||s->nearSquared<900.f||
+    if(!player&&v->category!=1&&(action!=500||
        r->goalKnown!=1||(unsigned)r->inRange>1u))return 0;
     if(s->tail!=r->slot){
         s->tail=r->slot;s->store6fe=1;s->store774=1;s->deadline=0;
@@ -247,25 +255,23 @@ blocked:
         }
         return 1;
     }
-    /* When neither leg is available, a close travelling pair also
-     * pauses outside the goal. Keep the retry for the same peer.
-     * If the peer is already yielding, do not make a reciprocal pair.
-     * Overlapping hulls still need the separate contact scan. */
-    if(action==500&&s->nearSquared>=900.f&&s->nearSquared<1406.25f){
+    /* GAME 54544..54877. A running owner only waits at close range.
+     * Outside category 1, check the goal after a failed bend as well.
+     * A stopped peer in range normally gets the longer retry. */
+    if(action==500&&(v->category!=1||s->nearSquared<1406.25f)){
+        int occupied=0;
         if(r->goalKnown!=1||(unsigned)r->inRange>1u)return 0;
-        s->classified=1;
-        s->timeout=v->now+500;s->store770=1;
-        s->pairedStop=!r->yieldsToOwner;
-        s->peerDelay=r->yieldsToOwner;
-        return 1;
-    }
-    if(v->category==7){
-        s->classified=1;
-        if(!r->yieldsToOwner||!r->inRange){
-            s->timeout=v->now+500;s->store770=1;
-            if(!r->yieldsToOwner)s->pairedStop=1;
-            else s->peerDelay=1;
+        if(v->category!=1&&!r->yieldsToOwner){
+            occupied=C1AD14YieldGoal(v,r,other);
+            if(occupied<0)return 0;
+        }
+        if(occupied||(!(r->category==7&&r->inRange)&&
+           (s->nearSquared<3600.f||(!(p[0x3b8]&1)&&look<60)))){
+            s->classified=1;s->timeout=v->now+500;s->store770=1;
+            s->pairedStop=!r->yieldsToOwner;s->peerDelay=r->yieldsToOwner;
+            if(occupied){s->deadline=0;s->store774=1;}
         }else{
+            s->classified=v->category!=1;
             s->deadline=v->now+1000;s->store774=1;
         }
         return 1;

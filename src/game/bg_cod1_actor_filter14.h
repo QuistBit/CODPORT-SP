@@ -13,7 +13,7 @@ typedef struct {
     float trBase[3];
     int motionKnown,hit,player,enemy;
     float delta[3];
-    int goalKnown,inRange,yieldsToOwner;
+    int goalKnown,inRange,yieldsToOwner,category;
 } C1AF14Member;
 typedef struct {
     int now,owner,category,nonzero11d0,empty778,timeout,deadline;
@@ -296,14 +296,14 @@ static int C1AF14KeepsPath(const C1AF14Frame*v,const C1AF14Stage*s){
     }
     if(s->nearKind==C1AF14_ACTOR){
         const C1AF14Member *r;
-        int close=s->nearSquared>=900.f&&s->nearSquared<1406.25f;
-        if((v->category!=7&&!(v->category==1&&close&&s->peerDelay))||
+        int close=s->nearSquared<1406.25f;
+        if((v->category!=7&&!v->firstSelection&&!(v->category==1&&close&&s->peerDelay))||
            s->clearPairs!=2||s->opposing||v->now<v->timeout||
            (unsigned)s->nearIndex>=C1AF14_ROWS||s->nearIndex==v->owner)return 0;
         r=v->members+s->nearIndex;
         if(r->kind!=C1AF14_ACTOR||r->slot!=s->tail)return 0;
         if(s->peerDelay)return s->peerDelay==1&&r->yieldsToOwner==1&&r->goalKnown==1&&
-            (!r->inRange||(close&&r->inRange==1))&&s->store770==1&&
+            (!r->inRange||(r->category!=7&&r->inRange==1))&&s->store770==1&&
             v->now<=INT32_MAX-500&&s->timeout==v->now+500;
         return s->store774==1&&!s->store770&&s->timeout==v->timeout&&
                v->now<=INT32_MAX-1000&&s->deadline==v->now+1000;

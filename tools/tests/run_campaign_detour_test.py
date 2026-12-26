@@ -235,7 +235,7 @@ int main(void){
    setup(p,&v);
    v.category=7;v.interval=96;v.inRange=(n>>6)&1;
    v.delta[0]=0;v.velocity[0]=0;v.timeout=v.now-50*((n>>7)&3);v.deadline=v.now+(live?500:-50);
-   r->goalKnown=1;r->yieldsToOwner=back;r->inRange=range;
+   r->goalKnown=1;r->yieldsToOwner=back;r->inRange=range;r->category=back?7:1;
    r->trBase[0]=d[(n>>9)&3];r->delta[0]=3.89f;r->delta[1]=-4.322f;
    C1PFSetFloat(p,0x3ac,n<2048?7.33f:46.25f);C1PFSetFloat(p,0x3b0,0.001f);
    C1PFSetWord(p,0x3b8,16);
@@ -350,7 +350,7 @@ int main(void){
   * travel pause and the peer's existing right of way independently. */
  {
   static const float d[]={30,31,33,35.296f,37,37.4998f,37.5f,38};
-  int n,paired=0,delayed=0,continued=0;
+  int n,paired=0,delayed=0,continued=0,waiting=0;
   for(n=0;n<1024;n++){
    int cat=(n&1)?7:1,back=(n>>1)&1,same=(n>>2)&1,live=(n>>3)&1;
    C1AF14Member *r=v.members+1;
@@ -358,7 +358,7 @@ int main(void){
    setup(p,&v);
    v.category=cat;v.inRange=(n>>4)&1;v.goal[0]=-110;
    if(cat==7)v.delta[0]=v.velocity[0]=0;
-   r->goalKnown=1;r->yieldsToOwner=back;r->inRange=(n>>5)&1;
+   r->goalKnown=1;r->yieldsToOwner=back;r->inRange=(n>>5)&1;r->category=back?7:1;
    r->trBase[0]=d[(n>>6)&7];
    v.deadline=live?7300:6450;
    C1PFSetShort(p,0x38a,same?81:2047);
@@ -386,6 +386,11 @@ int main(void){
    if(same&&live){
     assert(!step.classified&&!both.probe&&!step.store770&&!step.store774&&step.deadline==7300);
     continued++;
+   }else if(r->trBase[0]<37.5f&&back&&r->inRange){
+    assert(both.probe==3&&!both.world&&step.classified==(cat==7));
+    assert(!step.store770&&!step.pairedStop&&!step.peerDelay&&step.store774&&step.deadline==7500);
+    assert(C1AF14KeepsPath(&v,&step)==(cat==7));
+    waiting++;
    }else if(r->trBase[0]<37.5f){
     assert(both.probe==3&&!both.world&&step.classified==1&&step.store770&&step.timeout==7000);
     assert(step.store774==!same&&step.deadline==(same?6450:0));
@@ -397,8 +402,8 @@ int main(void){
     assert(step.pairedStop==(cat==7&&!back)&&step.peerDelay==(cat==7&&back&&!r->inRange));
    }
   }
-  assert(paired==288&&delayed==288&&continued==256);
-  printf("PASS blocked approach paired=%d peer-held=%d live-retry=%d\n",paired,delayed,continued);
+  assert(paired==288&&delayed==144&&waiting==144&&continued==256);
+  printf("PASS blocked approach paired=%d peer-held=%d retry=%d live-retry=%d\n",paired,delayed,waiting,continued);
  }
  /* The selected peer can cross the 37.5 boundary during a live
   * retry. A stationary peer at the owner's goal needs a paired stop.
