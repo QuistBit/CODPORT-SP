@@ -84,6 +84,7 @@ static cod1NodeGoalSource_t G_Cod1NodeSpawnGoalSource(const GscNodeRef*n){return
 static cod1NodeGoalSource_t G_Cod1NodePathGoalSource(const GscNodeRef*n){return read_node(n,0);}
 static int validate(void*u,const GscNodeRef*n,int now,int*alive,char*e,size_t size,int(*current)(void*),void*c){
  assert(cod1ActorGoalBusy&&now==level.time&&n->index==731);
+ if(fault==1&&e&&size)snprintf(e,size,"retired node");
  *alive=fault!=2;
  return fault!=1&&current(c);
 }
@@ -129,10 +130,24 @@ static int invoke(void){
  char why[120]={0};
  int ok=ActorGoalInvoke(NULL,&request,why,sizeof(why),current,NULL);
  assert(!cod1ActorGoalBusy&&!cod1ActorGoalCancelled);
+ if(ok)assert(!why[0]);
+ else if(fault==1)assert(!strcmp(why,"retired node"));
+ else{
+  assert(strstr(why,"actor 21/3 node 731: ")==why);
+  if(fault==5||fault==13||fault==19)assert(strstr(why,"actor or request changed"));
+  if(fault==7||fault==8)assert(strstr(why,"animation owner changed"));
+  if(fault==9||fault==10)assert(strstr(why,"path node changed"));
+ }
  return ok;
 }
 int main(void){
  int count=0,rejected=0;
+ {
+  char tiny[4]={0,0,0,42};
+  reset(0);
+  assert(!ActorGoalFailure(&request,NULL,123,"test")&&!ActorGoalFailure(&request,tiny,0,"test"));
+  assert(!tiny[0]&&!ActorGoalFailure(&request,tiny,3,"test")&&!strcmp(tiny,"ac")&&tiny[3]==42);
+ }
  for(int n=0;n<64;n++)for(mode=1;mode<=3;mode++)for(cover=0;cover<=(mode==3);cover++){
   reset(n);
   assert(invoke()&&nodeCount==2&&readCount==1&&currentCalls==4);
@@ -186,7 +201,7 @@ def main():
         start = source.index("static int " + name + "(")
         return source[start:source.index("\n}", start) + 2]
     methods = "\n".join(get(name) for name in (
-        "ActorGoalReadPosition", "ActorGoalPositionBound", "ActorGoalPosition", "ActorGoalSetStationary", "ActorGoalInvoke"))
+        "ActorGoalReadPosition", "ActorGoalPositionBound", "ActorGoalPosition", "ActorGoalSetStationary", "ActorGoalFailure", "ActorGoalInvoke"))
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
     with tempfile.TemporaryDirectory() as work:
         (Path(work) / "goal.c").write_text(FIXTURE.replace("@METHODS@", methods), encoding="utf-8")

@@ -145,49 +145,70 @@ typedef struct {
     cod1ActorScriptedController_t controller;
 } C1MapGoalOwner;
 static int ActorMapGoalCapture(const cod1ActorLease_t *,C1MapGoalOwner *);
+/* Diagnose a refused command from its copy. A callback can change the
+ * request, retire the actor or supply a more precise node error. */
+static int ActorGoalFailure(const GscActorGoalRequest*q,char*error,size_t size,const char*reason){
+    if(error&&size&&!error[0]){
+        if(q->positional)snprintf(error,size,"actor %u/%u: %s",q->entity.slot,q->entity.generation,reason);
+        else snprintf(error,size,"actor %u/%u node %u: %s",q->entity.slot,q->entity.generation,q->node.index,reason);
+    }
+    return 0;
+}
 static int ActorGoalInvoke(void *user,const GscActorGoalRequest *input,char *error,size_t size,int (*current)(void *),void *context) {
     GscActorGoalRequest q;cod1ActorLease_t lease,after;cod1ActorGoalSnapshot_t goal,old;
     C1PostinitPosition prior,check,applied;
     cod1PlacedGoal_t placed,last;
     C1MapGoalOwner owner,verified;int mapped=0,applyPosition;
+    const char *failure="node validation";
     cod1NodeGoalSource_t node={0},currentNode;
     uint64_t previousGraph,initial;int stationary,stationaryTick;float yaw;
     cod1ActorLease_t enemy={0},checkedEnemy;
     GscNodeFieldValue value;const GscNodeQueryHost *nodes=G_Cod1NodeQueryHost();int now,alive,i,ok=0;
     cod1ActorNativeData_t native;cod1SentientDefaults_t sentient;(void)user;
     if(!input||!current||!ActorGoalBuffers(input,sizeof(*input),NULL,0,error,size))return 0;
-    if(cod1ActorGoalBusy){cod1ActorGoalCancelled=1;return 0;}
-    q=*input;now=level.time;if(q.now_ms<0||!cod1EntityReady||level.spawning||level.restarted||!ActorMapAvailable())return 0;
+    q=*input;
+    if(cod1ActorGoalBusy){cod1ActorGoalCancelled=1;return ActorGoalFailure(&q,error,size,"reentrant assignment");}
+    now=level.time;if(q.now_ms<0||!cod1EntityReady||level.spawning||level.restarted||!ActorMapAvailable())return ActorGoalFailure(&q,error,size,"map lifetime");
     if(q.positional==2)return ActorSetEntityGoal(input,&q,now,error,size,current,context);
-    if(!ActorGoalLease(&q.entity,&lease)||!nodes)return 0;
-    if(q.positional)return ActorGoalSetStationary(input,&q,&lease,now,current,context);
+    if(!ActorGoalLease(&q.entity,&lease)||!nodes)return ActorGoalFailure(&q,error,size,"actor lease or node host");
+    if(q.positional){
+        if(ActorGoalSetStationary(input,&q,&lease,now,current,context))return 1;
+        if(ActorGoalBuffers(input,sizeof(*input),NULL,0,error,size))ActorGoalFailure(&q,error,size,"stationary position");
+        return 0;
+    }
     old=cod1Actors[lease.actorIndex].goal;native=cod1Actors[lease.actorIndex].nativeData;sentient=cod1Sentients[lease.sentientIndex].defaults;
-    if(old.assignment==UINT64_MAX)return 0;
+    if(old.assignment==UINT64_MAX)return ActorGoalFailure(&q,error,size,"assignment exhausted");
     previousGraph=cod1Actors[lease.actorIndex].goalGraphReceipt;
     initial=cod1Actors[lease.actorIndex].initialGoalAssignment;
     stationary=cod1Actors[lease.actorIndex].stationaryGoal;
     stationaryTick=cod1Actors[lease.actorIndex].stationaryGoalTick;
     placed=G_Cod1TrainingPlacedGoal(&q.entity,old.assignment+1,&q.node);
-    if(placed.status<0)return 0;
+    if(placed.status<0)return ActorGoalFailure(&q,error,size,"placed goal");
     if(!placed.status){
         mapped=ActorMapGoalCapture(&lease,&owner);
-        if(mapped<0||(mapped&&(q.now_ms!=now||!ActorGoalPositionBound(&lease,&prior,&enemy))))return 0;
+        if(mapped<0)return ActorGoalFailure(&q,error,size,"controller or animation owner");
+        if(mapped&&q.now_ms!=now)return ActorGoalFailure(&q,error,size,"controller clock");
+        if(mapped&&!ActorGoalPositionBound(&lease,&prior,&enemy))
+            return ActorGoalFailure(&q,error,size,"sentient position or target");
         if(mapped){
             node=mapped==3?G_Cod1NodeSpawnGoalSource(&q.node):G_Cod1NodePathGoalSource(&q.node);
-            if(node.status<0||(previousGraph&&node.receipt!=previousGraph))return 0;
+            if(node.status<0)return ActorGoalFailure(&q,error,size,"path node source");
+            if(previousGraph&&node.receipt!=previousGraph)return ActorGoalFailure(&q,error,size,"path graph changed");
         }
     }
     if(placed.status==1){
-        if(!ActorGoalPosition(&lease,&prior))return 0;
+        if(!ActorGoalPosition(&lease,&prior))return ActorGoalFailure(&q,error,size,"placed position");
         applied=prior;
-        if(!C1PostinitTargetApply(&applied,placed.position))return 0;
+        if(!C1PostinitTargetApply(&applied,placed.position))return ActorGoalFailure(&q,error,size,"placed target");
     }
     cod1ActorGoalBusy=1;cod1ActorGoalCancelled=0;
-    if(current(context)!=1||!nodes->validate(nodes->user,&q.node,q.now_ms,&alive,error,size,current,context)||alive!=1||
-       !nodes->read(nodes->user,&q.node,"origin",q.now_ms,&value,error,size,current,context)||value.kind!=GSC_NODE_VALUE_VECTOR)goto done;
+    if(current(context)!=1||!nodes->validate(nodes->user,&q.node,q.now_ms,&alive,error,size,current,context)||alive!=1)goto done;
+    failure="node origin";
+    if(!nodes->read(nodes->user,&q.node,"origin",q.now_ms,&value,error,size,current,context)||value.kind!=GSC_NODE_VALUE_VECTOR)goto done;
     memset(&goal,0,sizeof(goal));goal.assigned=1;goal.node=q.node;goal.assignment=old.assignment+1;
     memcpy(goal.position,value.vector,sizeof(goal.position));goal.changed=!old.assigned||memcmp(old.position,goal.position,sizeof(goal.position))!=0;
     for(i=0;i<3;i++)if(!isfinite(goal.position[i]))goto done;
+    failure="actor or request changed";
     if(current(context)!=1||cod1ActorGoalCancelled||level.time!=now||level.spawning||level.restarted||!ActorGoalBuffers(input,sizeof(*input),NULL,0,error,size)||memcmp(input,&q,sizeof(q))||
        !ActorGoalLease(&q.entity,&after)||memcmp(&after,&lease,sizeof(lease))||
        previousGraph!=cod1Actors[lease.actorIndex].goalGraphReceipt||
@@ -198,18 +219,22 @@ static int ActorGoalInvoke(void *user,const GscActorGoalRequest *input,char *err
        memcmp(&sentient,&cod1Sentients[lease.sentientIndex].defaults,sizeof(sentient)))goto done;
     /* Pure command commit. No movement completion, pose or initialized flag
      * is invented. The existing prefix has no active path to release. */
+    failure="placed goal changed";
     last=G_Cod1TrainingPlacedGoal(&q.entity,old.assignment+1,&q.node);
     if(memcmp(&placed,&last,sizeof(placed)))goto done;
     applyPosition=placed.status==1;
     yaw=applyPosition?placed.yaw:-1.0f;
     if(!placed.status){
+        failure="controller or animation owner changed";
         if(ActorMapGoalCapture(&lease,&verified)!=mapped||memcmp(&owner,&verified,sizeof(owner)))goto done;
         if(mapped){
+            failure="path node changed";
             currentNode=mapped==3?G_Cod1NodeSpawnGoalSource(&goal.node):G_Cod1NodePathGoalSource(&goal.node);
             if(memcmp(&node,&currentNode,sizeof(node)))goto done;
             if(node.status==1){
                 if(memcmp(node.position,goal.position,12))goto done;
                 applied=prior;
+                failure="node target";
                 if(!C1MappedNodeTargetApply(&applied,goal.position,mapped==2,!!enemy.serial))goto done;
                 /* 74471 follows the position call on changed and equal XYZ. */
                 yaw=node.yaw;applyPosition=1;
@@ -219,6 +244,7 @@ static int ActorGoalInvoke(void *user,const GscActorGoalRequest *input,char *err
     if(applyPosition){
         cod1ActorRecord_t *a=cod1Actors+lease.actorIndex;
         cod1SentientRecord_t *s=cod1Sentients+lease.sentientIndex;
+        failure="sentient position or target changed";
         if(!ActorGoalPositionBound(&lease,&check,mapped?&checkedEnemy:NULL)||
            (mapped&&memcmp(&enemy,&checkedEnemy,sizeof(enemy)))||
            memcmp(&prior,&check,sizeof(prior)))goto done;
@@ -261,7 +287,10 @@ static int ActorGoalInvoke(void *user,const GscActorGoalRequest *input,char *err
         }
     }
     ok=1;
-done:cod1ActorGoalBusy=0;cod1ActorGoalCancelled=0;return ok;
+done:
+    cod1ActorGoalBusy=0;cod1ActorGoalCancelled=0;
+    if(!ok&&ActorGoalBuffers(input,sizeof(*input),NULL,0,error,size))ActorGoalFailure(&q,error,size,failure);
+    return ok;
 }
 /* GAME 4E2D0 tests 51EB0 each AI step. In the empty path, unclaimed
  * non-facing branch, every in-range step posts the real sentient goal.
