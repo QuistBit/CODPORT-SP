@@ -43,7 +43,55 @@ static int probe(void*ctx,const float*a,const float*b,const float*lo,const float
  const Cue*h=ctx;
  assert(h->pc>=0&&target==536);*hit=0;return 1;
 }
+/* The same 5449F clock and 52A30 retirement apply when the
+ * obstruction is an allied SP client and has no Actor state. */
+static void playerClock(void){
+ static const int now[]={37999,38000,38499,38500},mode[]={100,211,214,500};
+ static const int category[]={1,7,3,7},cursor[]={0,-1,1,2};
+ static const float d[]={29,33.5f,37.4999f,37.5f,59,60,63,79};
+ FILE*f=fopen("playerClock.bin","wb");
+ assert(f);
+ int retired=0;
+ for(int i=0;i<8192;i++){
+  unsigned char p[C1PF_BYTES]={0},out[C1PF_BYTES];
+  C1AF14Frame v={0};
+  C1AF14Stage step;
+  Cue h={0};
+  h.pc=-1;
+  for(int j=0;j<C1AF14_ROWS;++j)v.members[j].kind=C1AF14_FREE;
+  v.members[0].kind=C1AF14_ACTOR;v.members[0].team=2;v.members[0].slot=537;
+  C1AF14Member *r=v.members+1;
+  r->kind=C1AF14_OTHER;r->player=1;r->team=2;
+  r->trBase[0]=d[i&7];
+  v.now=now[i>>11];v.category=category[(i>>3)&3];v.empty778=1;
+  v.delta[0]=4;v.velocity[0]=80;v.interval=96;v.mask=0x02820011;
+  v.deadline=37500;v.goalRadius=64;v.personalSpace=40;v.goal[0]=(i&24)==24?32.f:320.f;
+  for(int j=0;j<2;++j){
+   C1PFSetFloat(p,28*j,(float)(320-160*j));C1PFSetFloat(p,28*j+12,1);C1PFSetFloat(p,28*j+20,160);
+  }
+  C1PFSetShort(p,0x380,3);C1PFSetShort(p,0x382,3);C1PFSetShort(p,0x388,1);
+  C1PFSetShort(p,0x384,cursor[(i>>5)&3]);C1PFSetFloat(p,0x38c,320);
+  C1PFSetFloat(p,0x398,1);C1PFSetFloat(p,0x3a4,1);C1PFSetFloat(p,0x3ac,i&256?65.f:9.83f);
+  C1PFSetWord(p,0x3b8,16+((i>>9)&3));
+  C1PFSetFloat(p,0x3b0,i&128?.001f:400.f);C1PFSetFloat(p,0x3b4,20);C1PFSetFloat(p,0x3c4,160);
+  memcpy(out,p,sizeof(p));k=0;fail=0;
+  assert(C1AF14Scan(p,&v,&step));
+  if(step.classified<0)assert(C1AD14Try(out,p,&v,&step,r->trBase,mode[(i*53>>6)&3],query,probe,&h));
+  if(step.retire){
+   assert(step.pairedStop&&step.timeout==v.now+500&&step.store774&&!step.deadline);
+   assert(C1PFRetire(out,out,v.origin));C1PFSetWord(out,0x380,0);
+   ++retired;
+  }
+  C1AF14WriteTail(out,&step);
+  int row[]={step.classified,step.timeout,step.deadline,step.links[0].driver==1,
+             step.links[0].blocker==2,k};
+  assert(fwrite(row,1,sizeof(row),f)==sizeof(row)&&fwrite(out,1,sizeof(out),f)==sizeof(out));
+ }
+ assert(!fclose(f));
+ printf("clock: %d retired prefixes near the allied player\n",retired);
+}
 int main(int argc,char**argv){
+ if(argc==1){playerClock();return 0;}
  FILE*f=fopen(argv[1],"rb"),*g=fopen(argv[2],"wb");
  Cue h={0};int count=0,picked=0,probes=0,waits=0,actors=argc==4;
  size_t bytes=actors?100:80;
@@ -143,6 +191,12 @@ def main():
         subprocess.run(["cl", "/nologo", "/std:c11", "/MT", "/W3", "/fp:precise",
                         "/I" + str(ROOT / "src/game"), "/I" + str(ROOT / "src/qcommon"),
                         *flags, "obstacle.c", "/link", "/incremental:no"], cwd=path, check=True)
+        subprocess.run([path / "obstacle.exe"], cwd=path, check=True)
+        clock = (path / "playerClock.bin").read_bytes()
+        digest = hashlib.sha256(clock).hexdigest()
+        assert len(clock) == 8192 * 1008 and digest == "5e2d2e180726f83fe661050637a5a08c0e15cd6a18ee4af0e03f7e9b304c2227", digest
+        print("PASS 8192 allied client clock decisions with 1330 retired paths", digest)
+        del clock
         for name, reference in [("client", REFERENCE), ("actor", ACTORS)]:
             actors = name == "actor"
             with (path / name).open("xb") as f:

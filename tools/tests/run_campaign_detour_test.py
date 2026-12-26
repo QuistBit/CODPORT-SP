@@ -318,6 +318,47 @@ static void chainedDetours(void){
  assert(!fclose(f));
  printf("chains %d inherited, %d direct waits\n",inherited,local);
 }
+/* Combined GAME 53500 and 52A30. Match reference bytes on both
+ * edges of a clock interval with blocked movement in each direction. */
+static void clockDetours(void){
+ static const int cat[]={1,3,7,0},state[]={4,9,10,2},op[]={0,214,215,100};
+ static const int mode[]={100,211,214,215},cursor[]={0,1,-1,0},now[]={7999,8000,8499,8500};
+ static const float d[]={33.5f,37.4998f,37.5f,59,60,63,79,29};
+ int retired=0;
+ FILE *f=fopen("clock.bin","wb");
+ assert(f);
+ for(int i=0;i<65536;i++){
+  C1AF14Frame v;
+  C1AF14Stage step;
+  unsigned char p[C1PF_BYTES],out[C1PF_BYTES];
+  Scene s={7};
+  setup(p,&v);
+  C1AF14Member *r=v.members+1;
+  v.category=i&4?7:1;v.now=now[i>>14];v.goal[0]=-110;v.inRange=0;
+  v.goalRadius=50;v.personalSpace=40;v.timeout=6500;v.deadline=6450;
+  r->trBase[0]=d[(i*37>>7)&7];r->goalKnown=1;r->inRange=!!(i&16);
+  if(i&32)r->link=(C1AF14Link){2,1};
+  r->category=cat[(i>>6)&3];r->state=state[(i>>8)&3];r->action=op[(i>>10)&3];
+  C1PFSetShort(p,0x384,cursor[(i>>12)&3]);C1PFSetShort(p,0x38a,81);
+  C1PFSetFloat(p,0x3ac,(i*11>>4)&1?65.f:9.83f);C1PFSetFloat(p,0x3b0,(i*23>>5)&1?140.f:.001f);
+  C1PFSetWord(p,0x3b8,16+((i*17>>6)&1));
+  memcpy(out,p,sizeof(p));
+  assert(C1AF14Scan(p,&v,&step));
+  if(step.classified<0)assert(C1AD14Try(out,p,&v,&step,r->trBase,mode[i&3],trace,probe,&s));
+  if(step.retire){
+   assert(!step.deadline&&step.store774&&step.classified==1&&step.store770);
+   assert(step.timeout==v.now+500&&step.pairedStop+step.peerDelay==1);
+   assert(C1PFRetire(out,out,v.origin));C1PFSetWord(out,0x380,0);
+   ++retired;
+  }
+  C1AF14WriteTail(out,&step);
+  int row[]={step.classified,step.timeout,step.deadline,step.links[0].driver==1,
+             step.links[0].blocker==2,s.probe};
+  assert(fwrite(row,1,sizeof(row),f)==sizeof(row)&&fwrite(out,1,sizeof(out),f)==sizeof(out));
+ }
+ assert(!fclose(f));
+ printf("clock: %d retired prefixes at the blocked bend\n",retired);
+}
 static void chainTiming(void){
  C1AF14Frame v;
  C1AF14Stage step,before;
@@ -352,6 +393,7 @@ static void chainTiming(void){
  puts("PASS 104 root times, direct hold, reverse target, missing root, category and cycle");
 }
 int main(void){
+ clockDetours();
  chainTiming();
  chainedDetours();
  combatDetours(0);
@@ -716,6 +758,12 @@ def main():
                         "/I" + str(ROOT / "src/game"), "/I" + str(ROOT / "src/qcommon"),
                         *flags, "detour.c", "/link", "/incremental:no"], cwd=path, check=True)
         subprocess.run([path / "detour.exe"], cwd=path, check=True)
+        clock = (path / "clock.bin").read_bytes()
+        digest = hashlib.sha256(clock).hexdigest()
+        if len(clock) != 65536 * 1008 or digest != "5e076be3c5dd470b39060ce030099f6a424d708db9d3662664cb4604072a119e":
+            raise ValueError(f"clock decisions {len(clock)} bytes, SHA-256 {digest}")
+        print("PASS 65536 blocked bends over clock edges and 4840 retired paths", digest)
+        del clock
         chain = (path / "chain.bin").read_bytes()
         digest = hashlib.sha256(chain).hexdigest()
         if len(chain) != 16384 * 1016 or digest != "228771f1e77bade5c76ad3435f0fcaf38b6886f215aaa5c8f619673724eff1e3":

@@ -122,6 +122,7 @@ static int ActorMapContactPeer(const cod1ActorLease_t*l,const cod1ActorLease_t*p
  return ActorLeaseValid(l)&&ActorLeaseValid(p)&&l->serial!=p->serial&&p->kind==2;
 }
 static int ActorGoalLease(const GscEntityRef*r,cod1ActorLease_t*out){
+ if(ActorRefEqual(r,&owner.entity)&&cod1Actors[0].alive){*out=owner;return 1;}
  if(!ActorRefEqual(r,&ally.entity)||!cod1Actors[1].alive)return 0;
  *out=ally;return 1;
 }
@@ -280,6 +281,54 @@ static void relay(void){
   assert(b->avoidance778.serial==ally.serial&&b->avoidance77c.serial==player.serial);
  }
  puts("PASS inherited client wait, 50 ms expiry, staged peer cleanup, ten refused publications");
+}
+static void blockedBend(void){
+ cod1ActorRecord_t*a=cod1Actors,*b=a+1;
+ unsigned char*p=a->defaults.pathWords;
+ for(int k=0;k<12;k++){
+  int client=k%3==0,reverse=k%3==2;
+  if(client){
+   setup(1,32);policy=0;
+   a->combat.active=1;a->combat.receipt=9;
+   a->turretMount.currentStack[0]=1;a->scriptedController.timer28=100;
+  }else{
+   enter(100,0);
+   a->defaults.allocation.cell025c=1;
+   if(reverse){
+    b->avoidance778=(Cod1ObservationTarget){ally.serial,ally.entity};
+    b->avoidance77c=(Cod1ObservationTarget){owner.serial,owner.entity};
+   }
+  }
+  level.time=38000;
+  C1PFSetShort(p,0x384,k<6?1:0);
+  C1PFSetShort(p,0x38a,client?0:81);
+  C1PFSetFloat(p,0x3b0,k<6?400.f:.001f);
+  a->defaults.cell0774=37999;
+  a->defaults.lifeWords[(0x35c-0x26c)/4]=2047;
+  if((k/3)&1){
+   cod1ActorRecord_t before=*a;
+   fail=17;
+   assert(!choose()&&legs&&stopped==1&&!memcmp(&before,a,sizeof(before)));
+   continue;
+  }
+  assert(choose()&&legs&&stopped==1&&a->mapPath.timeout==38500);
+  assert(!a->pathGraphReceipt&&!C1PFWord(p,0x380)&&!a->defaults.cell0774);
+  assert(C1PFShort(p,0x38a)==(client?0:81));
+  assert(ActorMapYieldState(a)==!reverse&&a->mapPath.singleWait==reverse);
+  assert(a->mapPath.category==7&&a->mapPath.source==1&&a->defaults.allocation.cell0120==4);
+  assert(ActorMapRouteQuery(&owner,a,38499)==C1_ROUTE_WAIT);
+  assert(ActorMapRouteQuery(&owner,a,38500)==C1_ROUTE_QUERY);
+  assert(ActorMapCoverWait(a,38050));
+  if(!reverse){
+   cod1ActorRecord_t copy;
+   copy=*a;copy.pathGraphReceipt=9;assert(!ActorMapCoverWait(&copy,38050));
+   copy=*a;copy.defaults.cell0774=38100;assert(!ActorMapCoverWait(&copy,38050));
+   copy=*a;C1PFSetShort(copy.defaults.pathWords,0x382,3);assert(!ActorMapCoverWait(&copy,38050));
+   copy=*a;copy.avoidance77c.serial++;assert(!ActorMapCoverWait(&copy,38050));
+   copy=*a;copy.mapPath.singleWait=1;assert(!ActorMapCoverWait(&copy,38050));
+  }
+ }
+ puts("PASS blocked player, Actor and reverse waits, six staged retirements, six refused and twenty stale cover reads");
 }
 static void combat(void){
  const int actions[]={100,211,214,215};
@@ -511,6 +560,7 @@ int main(void){
  }
  puts("PASS first touching neighbour, independent target, two moving gaits and five stale reads");
  relay();
+ blockedBend();
  combat();
  puts("PASS GAME client detour, first selection, travel, STOP, paired delay, release and 48 failed publications");
  return 0;
@@ -533,6 +583,7 @@ def main():
     start = motion.index("static int ActorMapYieldState(")
     sense = (folder / "g_cod1_actor_route.inc").read_text(encoding="utf-8")
     left = sense.index("static int ActorSameSenseOwner(")
+    combat = (ROOT / "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_map_combat.inc").read_text("utf-8")
     game = (
         sense[left:sense.index("\n}", left) + 2] + "\n"
         + peers + motion[start:motion.index("static int ActorMapMovementState(", start)]
@@ -540,6 +591,7 @@ def main():
         + detour[detour.index("static int ActorMapDetourTrace("):]
         + route[route.index("static int ActorMapCombatGait("):route.index('#include "g_cod1_actor_detour.inc"')]
         + route[route.index("static int ActorMapCombatYield("):route.index("extern uint64_t G_Cod1PositionGoalGraph(")]
+        + combat[combat.index("static int ActorMapCoverWait("):combat.index("static int ActorMapCoverThink(")]
     )
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)

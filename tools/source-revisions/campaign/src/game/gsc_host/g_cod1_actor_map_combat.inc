@@ -589,6 +589,17 @@ static int ActorMapFinishSearch(C1MapEngagement*c,const cod1ActorLease_t*enemy){
  * separation as pursuit, independent of the script destination. */
 static int ActorMapCoverRetry(C1MapEngagement*,const cod1ActorLease_t*,int*);
 enum { C1_COVER_REENTER=2, C1_COVER_EXPOSED=4 };
+/* 58F04 tests the route count, not the +778 pointer. 5470C can
+ * retire the prefix while 54711 starts an ordinary wait. In that case
+ * 58A40 still decides whether to re-enter cover or take the node. */
+static int ActorMapCoverWait(const cod1ActorRecord_t*a,int now){
+ const int pair=ActorMapYieldState(a);
+ const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
+ if(!pair)return 1;
+ if(pair<0||now<0||a->mapPath.singleWait||a->mapPath.timeout<=0||a->mapPath.timeout-now>500)return 0;
+ if(C1PFShort(p,0x380)>0)return a->scriptedController.timer28==100;
+ return !C1PFWord(p,0x380)&&!a->pathGraphReceipt&&!a->defaults.cell0774;
+}
 static int ActorMapCoverThink(C1MapEngagement*c){
  cod1ActorRecord_t*a=c->actor;
  cod1ActorScriptedController_t*m=&a->scriptedController;
@@ -597,13 +608,12 @@ static int ActorMapCoverThink(C1MapEngagement*c){
  const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
  C1AC14Node n={0};
  cod1ActorLease_t target;
- const int yielding=ActorMapYieldState(a);
  int stage=1;
  if(!a->turretMount.blocker1164Known||a->turretMount.blocker1164||
     !ActorMapOrdinaryStack(a)||!ActorRefEqual(&a->combat.enemy,&c->member->enemy)||
     !SentientLeaseForEntity(&c->member->enemy,&target)||target.sentientIndex==l->sentientIndex||
     !ActorClaimRead(l,c->now,&n)||!C1AC14Valid(&n)||!C1AC14Position(origin)||
-    yielding<0||(yielding&&(m->timer28!=100||C1PFShort(p,0x380)<=0))||
+    !ActorMapCoverWait(a,c->now)||
     (m->timer28!=100&&m->timer28!=101))goto fail;
  stage=2;
  if(m->timer28==101||!C1PFShort(p,0x380)){

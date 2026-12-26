@@ -407,7 +407,7 @@ static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_
   }
   if(scanned&&step.pairedStop){
    cod1ActorLease_t other;
-   if(step.classified!=1||step.retire||v.nonzero11d0||
+   if(step.classified!=1||v.nonzero11d0||
       (unsigned)step.nearIndex>=C1AF14_ROWS||step.nearIndex==v.owner||
       !ActorPerceptionMemberLease(cod1Sentients+step.nearIndex,&other)||
       other.entity.slot!=(unsigned)step.tail||
@@ -428,7 +428,7 @@ static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_
   }
  }
  if(step.retire){
-  if(discard||(!contact.serial&&!ActorMapStopScan(l,now,&contact)))return 0;
+  if(discard||(!in.stationaryComplete&&!contact.serial&&!ActorMapStopScan(l,now,&contact)))return 0;
   in.stationaryComplete=1;
   discard=1;
  }

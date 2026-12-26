@@ -187,7 +187,7 @@ static int C1AD14Inner(unsigned char *p,const C1AF14Frame *v,C1AF14Stage *s,
     if(!player&&(r->kind!=C1AF14_ACTOR||r->motionKnown!=1||r->team!=v->members[v->owner].team||
        !C1MMP14_Vec(r->delta)||!C1MMP14_Vec(v->velocity)||(unsigned)v->inRange>1u||
        C1AF14PossibleContact(r,s->nearSquared)))return 0;
-    if(player?v->category!=1:C1AD14BeforeBend(v,p,look)){
+    if(C1AD14BeforeBend(v,p,look)){
         int yield=C1AD14Yield(p,v,s,r,other,player);
         if(yield)return yield>0;
     }
@@ -259,35 +259,36 @@ static int C1AD14Inner(unsigned char *p,const C1AF14Frame *v,C1AF14Stage *s,
         }
     }
 blocked:
-    if(player){
-        if(s->nearSquared<(v->category==1?1406.25f:3600.f)){
-            s->classified=1;s->pairedStop=1;s->timeout=v->now+500;s->store770=1;
-        }else if(v->category!=1){
-            s->classified=1;s->deadline=v->now+1000;s->store774=1;
-        }
-        return 1;
-    }
     /* 543C2 tests both actions. A second 214/215 can still wait
      * behind the first, while other peers take the long retry. */
     if(action==214||action==215||action==500||action==100||action==211){
         const int reverse=s->links[s->nearIndex].blocker==v->owner+1;
         const int shortTurn=!(p[0x3b8]&1)&&look<60;
         const int special=r->state==9||r->state==10;
-        if((action==214||action==215)&&r->action!=214&&r->action!=215)goto retry;
+        if(!player&&(action==214||action==215)&&r->action!=214&&r->action!=215)goto retry;
         if(v->category==1&&s->nearSquared>=1406.25f)return 1;
-        if(r->goalKnown!=1||(unsigned)r->inRange>1u)return 0;
+        if(!player&&(r->goalKnown!=1||(unsigned)r->inRange>1u))return 0;
         if(s->nearSquared>=3600.f&&!shortTurn)goto retry;
-        if(cursor<0&&shortTurn){
-            if(r->category==1||r->category==7||special)goto retry;
+        /* 5449F uses the level clock in 500 ms intervals. In the
+         * first interval of each two seconds, 546EC restarts the
+         * cursor if the path still has a budget and no progress.
+         * Otherwise 52A30 retires it before the normal +770 wait. */
+        const int reset=((v->now/500)&3)==0;
+        if(!player&&!cursor&&((r->category==7&&r->inRange)||special))goto retry;
+        if(cursor<0&&(shortTurn||reset)){
+            if(!player&&(r->category==1||r->category==7||special))goto retry;
             C1PFSetShort(p,0x384,0);
-        }else if(!cursor&&((r->category==7&&r->inRange)||special))goto retry;
+        }else if(reset){
+            if(!cursor&&C1PFFloat(p,0x3b0)>.001f)C1PFSetShort(p,0x384,-1);
+            else{s->retire=1;s->store774=1;s->deadline=0;}
+        }
         s->classified=1;s->timeout=v->now+500;s->store770=1;
         s->pairedStop=!reverse;s->peerDelay=reverse;
         return 1;
 retry:
         s->classified=v->category!=1;
         s->deadline=v->now+1000;s->store774=1;
-        if(s->classified&&!C1AD14BeforeBend(v,p,look)&&C1AD14Yield(p,v,s,r,other,0)<0)return 0;
+        if(s->classified&&!C1AD14BeforeBend(v,p,look)&&C1AD14Yield(p,v,s,r,other,player)<0)return 0;
         return 1;
     }
     return s->nearSquared>=1406.25f;
