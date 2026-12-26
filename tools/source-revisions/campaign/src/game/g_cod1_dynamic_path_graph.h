@@ -32,9 +32,10 @@ static void C1DP_GraphDestroy(C1DPGraphCandidate*g){
  if(!g)return;C1NV_Free(g->visibility);C1NTreeFree(g->tree);free(g->owners);free(g->blockRecords);free(g->records);free(g->authoredToPhysical);free(g->physical);free(g->nodes);free(g->links);free(g);
 }
 typedef int (*C1DPPlaceFence)(void*,int);
+typedef int (*C1DPPlaceRows)(void*,unsigned char*,unsigned,unsigned*);
 static C1DPGraphCandidate*C1DP_GraphBuildScoped(const unsigned char*prepared,size_t bytes,unsigned count,
  const C1DPV7Row*rows,const C1DPV7Link*data,unsigned linkCount,
- C1DPPlaceQuery trace,void*context,C1DPGraphFailure*failure,C1DPPlaceFence fence){
+ C1DPPlaceQuery trace,void*context,C1DPGraphFailure*failure,C1DPPlaceFence fence,C1DPPlaceRows span){
  C1DPGraphCandidate*g;unsigned i,why,k=0;size_t need=(size_t)count*116;C1DPProjection p;
  if(!failure)return NULL;memset(failure,0,sizeof(*failure));failure->stage=1;
  if(!prepared||!trace||!rows||!count||count>2048||bytes<need||(linkCount&&!data)||linkCount>count*32767u)return NULL;
@@ -54,7 +55,12 @@ static C1DPGraphCandidate*C1DP_GraphBuildScoped(const unsigned char*prepared,siz
  if(!g->records||!g->authoredToPhysical||!g->physical||!g->nodes||(linkCount&&!g->links))goto fail;
  memcpy(g->records,prepared,need);failure->stage=3;
  if(fence&&!fence(context,1))goto fail;
- for(i=0;i<count;i++){
+ if(span){
+  if(!span(context,g->records,count,&failure->index)){
+   if(fence)(void)fence(context,0);
+   goto fail;
+  }
+ }else for(i=0;i<count;i++){
   unsigned char*r=g->records+(size_t)i*116;failure->index=i;memset(&p,0,sizeof(p));
   p.type=C1NAV14_SortU32(r+0x24);memcpy(p.origin,r+0x38,12);
   if(!C1DP_PlaceCandidate(&p,trace,context,&why)){if(fence)(void)fence(context,0);goto fail;}
@@ -82,7 +88,7 @@ fail:C1DP_GraphDestroy(g);return NULL;
 static C1DPGraphCandidate*C1DP_GraphBuild(const unsigned char*prepared,size_t bytes,unsigned count,
  const C1DPV7Row*rows,const C1DPV7Link*data,unsigned linkCount,
  C1DPPlaceQuery trace,void*context,C1DPGraphFailure*failure){
- return C1DP_GraphBuildScoped(prepared,bytes,count,rows,data,linkCount,trace,context,failure,NULL);
+ return C1DP_GraphBuildScoped(prepared,bytes,count,rows,data,linkCount,trace,context,failure,NULL,NULL);
 }
 /* Required-query variant for a complete private graph DATA candidate. Failure
  * of visibility acquisition destroys placement, links and tree together. */
@@ -99,7 +105,7 @@ static C1DPGraphCandidate*C1DP_GraphBuildVisible(const unsigned char*prepared,si
  * it with unrelated traces. Byte decoding is previously proven DATA code.
  * Count equality alone is not evidence of native physical node identity. */
 static C1DPGraphCandidate*C1DP_GraphLoadV7Scoped(const unsigned char*prepared,size_t bytes,unsigned count,
- const unsigned char*lump,size_t lumpBytes,C1DPPlaceQuery trace,void*ctx,C1DPGraphFailure*failure,C1DPPlaceFence fence){
+ const unsigned char*lump,size_t lumpBytes,C1DPPlaceQuery trace,void*ctx,C1DPGraphFailure*failure,C1DPPlaceFence fence,C1DPPlaceRows span){
  C1NAV14_V7Layout layout;C1NAV14_V7NodeData*decodedRows=NULL;C1NAV14_V7LinkData*decodedLinks=NULL;
  C1DPV7Row*rows=NULL;C1DPV7Link*links=NULL;C1NVisibility*v=NULL;C1DPGraphCandidate*g=NULL;unsigned i;
  if(!failure)return NULL;memset(failure,0,sizeof(*failure));failure->stage=8;
@@ -111,13 +117,13 @@ static C1DPGraphCandidate*C1DP_GraphLoadV7Scoped(const unsigned char*prepared,si
  if(!C1NAV14_V7Decode(lump,lumpBytes,count,decodedRows,count,decodedLinks,layout.links,v->bits,v->bytes))goto done;
  for(i=0;i<count;i++){rows[i].first=decodedRows[i].first;rows[i].count=decodedRows[i].count;}
  for(i=0;i<layout.links;i++){links[i].target=decodedLinks[i].target;links[i].distance_bits=decodedLinks[i].distanceBits;}
- g=C1DP_GraphBuildScoped(prepared,bytes,count,rows,links,layout.links,trace,ctx,failure,fence);
+ g=C1DP_GraphBuildScoped(prepared,bytes,count,rows,links,layout.links,trace,ctx,failure,fence,span);
  if(g){g->visibility=v;v=NULL;}
 done:free(decodedRows);free(decodedLinks);free(rows);free(links);C1NV_Free(v);return g;
 }
 static C1DPGraphCandidate*C1DP_GraphLoadV7(const unsigned char*prepared,size_t bytes,unsigned count,
  const unsigned char*lump,size_t lumpBytes,C1DPPlaceQuery trace,void*ctx,C1DPGraphFailure*failure){
- return C1DP_GraphLoadV7Scoped(prepared,bytes,count,lump,lumpBytes,trace,ctx,failure,NULL);
+ return C1DP_GraphLoadV7Scoped(prepared,bytes,count,lump,lumpBytes,trace,ctx,failure,NULL,NULL);
 }
 typedef struct {
  const C1DPOwner *owners;

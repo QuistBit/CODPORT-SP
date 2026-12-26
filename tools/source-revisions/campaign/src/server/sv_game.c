@@ -37,6 +37,7 @@ If you have questions concerning this license or the applicable additional terms
 
 #include "../qcommon/vm_local.h"
 #include "sv_cod1_navigation_owner.inc"
+#include "sv_cod1_navigation_placement.inc"
 #include "../game/bg_cod1_keybinding.h"
 #include "sv_cod1_campaign_transfer.inc"
 extern qboolean CL_Cod1KeyBindingQuery(cod1KeyBindingQuery_t *);
@@ -464,7 +465,7 @@ int SV_GameSystemCalls( int *args ) {
 	case G_COD1_LOCALIZED_ACQUIRE:
 		return SV_Cod1LocalizedAcquire(VMA(1),args[2]);
 	case G_COD1_NAVIGATION_RESOURCE:
-		return CM_Cod1NavigationResource(VMA(1),VMA(2),VMA(3),(uint32_t)args[4]);
+		return SV_Cod1NavigationRequest(VMA(1),VMA(2),VMA(3),(uint32_t)args[4]);
 	case G_COD1_LOCALIZED_RELEASE:
 		return SV_Cod1LocalizedRelease(VMA(1));
 	case G_COD1_LOCALIZED_STARTUP:

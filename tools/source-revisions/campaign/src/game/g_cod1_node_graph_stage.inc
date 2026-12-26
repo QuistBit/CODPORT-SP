@@ -537,16 +537,20 @@ static int Cod1GraphInitialOwners(C1GraphAcquire*a,C1DPGraphCandidate*g){
  ok=1;
 done:free(active);free(owners);return ok;
 }
+#include "g_cod1_node_placement.inc"
+
 static int Cod1GraphStageBuildImpl(GscSession*s,uint64_t id,const void*lump,size_t bytes,const cod1NavigationResource_t*resource,uint64_t*out){
- C1GraphAcquire a;C1DPGraphCandidate*g=NULL;C1DPGraphFailure failure={0};unsigned char*copy=NULL;int ok=0;
+ C1GraphAcquire a;C1DPGraphCandidate*g=NULL;C1DPGraphFailure failure={0};unsigned char*copy=NULL;int ok=0,spans;
  const char*phase="prepare";
  memset(&a,0,sizeof(a));a.session=s;a.id=id;a.receipt=cod1GraphPending;if(resource)a.resource=*resource;
  a.prepared=G_Cod1NodePreparedBuild(s,id);if(!a.prepared||cod1GraphCancelled)goto done;
  phase="world";if(!Cod1NodeWorldCapture(&a.world,1))goto done;
  phase="acquire";if(!Cod1GraphAcquireCurrent(&a))goto done;
  phase="copy";copy=(unsigned char*)malloc(bytes);if(!copy)goto done;memcpy(copy,lump,bytes);
+ phase="placement support";spans=Cod1GraphPlacementSupport(&a);if(spans<0)goto done;
  phase="nodes";
- g=C1DP_GraphLoadV7Scoped(a.prepared->records,(size_t)a.prepared->count*116,a.prepared->count,copy,bytes,Cod1GraphPlace,&a,&failure,Cod1GraphPlacementFence);
+ g=C1DP_GraphLoadV7Scoped(a.prepared->records,(size_t)a.prepared->count*116,a.prepared->count,copy,bytes,Cod1GraphPlace,&a,&failure,Cod1GraphPlacementFence,
+                            spans?Cod1GraphPlaceRows:NULL);
  if(!g)goto done;
  phase="validate";if(!Cod1GraphAcquireCurrent(&a))goto done;
  phase="commit";if(!gsc_session_node_graph_end(s,id,cod1GraphPending,1))goto done;

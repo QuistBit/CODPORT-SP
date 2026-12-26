@@ -14,6 +14,7 @@ from run_campaign_player_link_test import ROOT, GAME, span
 HOST = r"""
 #include <assert.h>
 #include <stdio.h>
+#include <math.h>
 #include <stdint.h>
 #include <string.h>
 #include "g_local.h"
@@ -109,9 +110,9 @@ int trap_Cod1SpatialCapsuleTrace(const cod1SpatialTraceQuery_t*q,trace_t*out){
 """
 
 GRAPH = r"""
-typedef struct {float fraction,end[3];uint8_t allsolid,startsolid;} C1DPPlaceTrace;
-typedef struct {void*session;uint64_t id,world,receipt;void*prepared;unsigned resource;} C1GraphAcquire;
-static struct {int active;void*session;uint64_t id,world,receipt;void*prepared;unsigned resource;} cod1GraphLatePin;
+#include "cod1_navigation_placement.h"
+typedef struct {void*session;uint64_t id,world,receipt;void*prepared;cod1NavigationResource_t resource;} C1GraphAcquire;
+static struct {int active;void*session;uint64_t id,world,receipt;void*prepared;cod1NavigationResource_t resource;} cod1GraphLatePin;
 static int cod1GraphBusy=1,cod1GraphCancelled;
 enum { C1NS_POOL_COUNT=8 };
 typedef struct {C1DPOwner*owners;unsigned count,ownerCount;} C1DPGraphCandidate;
@@ -128,9 +129,9 @@ static unsigned resourceCall,mutateAt,mutation,prepared;
 #define Cod1NodePreparedPostCohortCurrent(...) 0
 #define G_Cod1LateDisconnectCurrent(...) 0
 #define gsc_session_node_graph_current(s,id,r) ((id)==19&&(r)==571)
-static int Cod1GraphResourceCurrent(const unsigned*r){
+static int Cod1GraphResourceCurrent(const cod1NavigationResource_t*r){
  if(++resourceCall==mutateAt)disturb(mutation);
- return *r==37;
+ return r->incarnation==37;
 }
 static int Cod1OptPrepared(void*p,void*s,uint64_t id){
  ++prepared;return id==19&&p&&s;
@@ -172,6 +173,167 @@ static void setup(int dynamic){
 static void unchanged(void){
  static C1SpawnTraceRow empty[MAX_GENTITIES];
  assert(!cod1SpawnTraceBusy&&!memcmp(cod1SpawnTraceRows,empty,sizeof(empty)));
+}
+/* Native GAME and server sides of the optional placement call. Only
+ * the actual CM lifetime and the collision backend are supplied here. */
+typedef struct {int dllHandle,entryPoint;} vm_t;
+static vm_t vm={1,1},*gvm=&vm,*cod1NavigationGameVM=&vm,*currentVM=&vm;
+static const cod1NavigationResource_t currentNav={1,24,37,57,0};
+static unsigned navCalls,cmCalls,traces,spanFault,breakInTrace,badTrace,legacy;
+static unsigned char sourceRows[2048][116],expectedRows[2048][116],actualRows[2048][116];
+static int CM_Cod1NavigationResource(const cod1NavigationRequest_t*q,cod1NavigationResource_t*out,void*buf,uint32_t cap){
+ ++cmCalls;
+ if(!q||!out||buf||cap||q->bytes!=24||q->version!=1)return 0;
+ if(q->operation==COD1_NAV_DESCRIBE){*out=currentNav;return 1;}
+ if(q->operation!=COD1_NAV_CURRENT||q->incarnation!=37||q->length!=57)return 0;
+ if(spanFault==1&&cmCalls==2)return 0;
+ *out=currentNav;
+ if(spanFault==2&&cmCalls==2)out->incarnation++;
+ return 1;
+}
+static int SV_Cod1SpatialCapsuleTrace(const cod1SpatialTraceQuery_t*q,trace_t*out){
+ int high=q->maxs[2]==72;
+ unsigned n=(unsigned)q->start[0];
+ float z=(float)n*.25f-64;
+ assert(cod1SpawnTraceBusy&&cod1PlacementReceipt);
+ /* Fault 31 deliberately unmasks the dynamic owner during the fourth
+  * trace. No result from this span may survive the closing comparison. */
+ assert(g_entities[DYNAMIC].r.contents==(breakInTrace==31&&traces>=4?CONTENTS_SOLID:0));
+ assert(q->version==COD1_SPATIAL_VERSION&&q->bytes==sizeof(*q));
+ assert(q->contentsMask==MASK&&q->passEntity[0]==ENTITYNUM_NONE&&q->passEntity[1]==ENTITYNUM_NONE);
+ assert(q->mins[0]==-15&&q->mins[1]==-15&&q->mins[2]==0);
+ assert(q->maxs[0]==15&&q->maxs[1]==15&&(high||q->maxs[2]==30));
+ assert(n<2048&&q->end[0]==n&&q->start[1]==-11&&q->end[1]==-11);
+ assert(q->start[2]==(high?z-40:z+1)&&q->end[2]==(high?z-40:z-256));
+ assert(!high||n%6>=3);
+ ++traces;
+ memset(out,0,sizeof(*out));
+ out->fraction=(!high&&n%6==0)?1.0f:.375f;
+ out->allsolid=n%6==(high?3:1);
+ out->startsolid=n%6==(high?4:2);
+ memcpy(out->endpos,q->start,12);out->endpos[2]=z-(high?41:40);
+ if(breakInTrace&&traces==4)disturb(breakInTrace);
+ if(spanFault==3&&traces==3)currentVM=NULL;
+ if(spanFault==4&&traces==2)cod1NavigationGameVM=NULL;
+ if(spanFault==5&&traces==1)((cod1SpatialTraceQuery_t*)q)->contentsMask++;
+ return traces==badTrace?-11:COD1_SPATIAL_OK;
+}
+#include "../server/sv_cod1_navigation_placement.inc"
+int trap_Cod1NavigationResource(const cod1NavigationRequest_t*q,cod1NavigationResource_t*out,void*buf,uint32_t cap){
+ int status;
+ cod1NavigationPlacement_t*batch=buf;
+ ++navCalls;
+ if(legacy)return CM_Cod1NavigationResource(q,out,buf,cap);
+ status=SV_Cod1NavigationRequest(q,out,buf,cap);
+ if(!status)return 0;
+ if(spanFault==6)out->length++;
+ if(spanFault==7)((cod1NavigationRequest_t*)q)->length++;
+ if(spanFault==8)return 2;
+ if(buf){
+  if(spanFault==9)batch->count++;
+  if(spanFault==10)batch->traces++;
+  if(spanFault==11)batch->start[1][0]++;
+  if(spanFault==12)batch->result[1].reason=4;
+  if(spanFault==13)batch->result[1].end[0]=NAN;
+  if(spanFault==14)cod1GraphCancelled=1;
+ }
+ return 1;
+}
+#include "g_cod1_node_placement.inc"
+static void initRows(void){
+ for(unsigned n=0;n<2048;n++){
+  unsigned type=n%17+1;
+  float v[3]={(float)n,-11,(float)n*.25f-64};
+  memset(sourceRows[n],0x57,116);
+  memcpy(sourceRows[n]+0x24,&type,4);memcpy(sourceRows[n]+0x38,v,12);
+  memcpy(expectedRows[n],sourceRows[n],116);
+  v[2]-=n%6<3?40:41;
+  if(n%6!=5)memset(expectedRows[n]+0x24,0,4);
+  memcpy(expectedRows[n]+0x38,v,12);
+ }
+}
+static void prepareRows(C1GraphAcquire*a){
+ cod1OptNav.active=0;setup(1);
+ cod1GraphCancelled=resourceCall=mutateAt=mutation=legacy=badTrace=breakInTrace=spanFault=0;
+ vm.dllHandle=vm.entryPoint=1;gvm=cod1NavigationGameVM=currentVM=&vm;
+ *a=(C1GraphAcquire){&input,19,0,571,&input,currentNav};
+ assert(Cod1NodeWorldCapture(&a->world,1));
+ navCalls=cmCalls=traces=0;
+}
+static void enterRows(C1GraphAcquire*a){
+ prepareRows(a);
+ assert(Cod1GraphPlacementSupport(a)==1&&navCalls==1&&!traces);
+ assert(Cod1GraphPlacementFence(a,1)&&!g_entities[DYNAMIC].r.contents);
+ resourceCall=prepared=reads=navCalls=cmCalls=traces=0;
+}
+static void leaveRows(C1GraphAcquire*a,unsigned changed){
+ if(!changed)assert(Cod1GraphPlacementFence(a,0));
+ else (void)Cod1GraphPlacementFence(a,0);
+ G_Cod1PathNodeWorldEnd(a->world);
+ assert(!cod1NodeWorldReceipt&&!cod1PlacementReceipt);
+ if(changed==1||changed==2||changed==30)assert(!g_entities[DYNAMIC].r.contents);
+ else assert(g_entities[DYNAMIC].r.contents==CONTENTS_SOLID);
+ unchanged();
+}
+static void placement(void){
+ C1GraphAcquire a;
+ cod1NavigationRequest_t q={1,24,37,57,COD1_NAV_PLACE};
+ cod1NavigationResource_t reply={0};
+ cod1NavigationPlacement_t batch={0};
+ unsigned index,total=0;
+ initRows();prepareRows(&a);
+ legacy=1;assert(Cod1GraphPlacementSupport(&a)==0&&!traces);
+ a.resource.incarnation=0;assert(Cod1GraphPlacementSupport(&a)==0&&navCalls==1);
+ a.resource=currentNav;legacy=0;
+ for(spanFault=6;spanFault<=8;spanFault++)assert(Cod1GraphPlacementSupport(&a)==-1);
+ spanFault=0;
+ assert(!SV_Cod1NavigationRequest(&q,&reply,&batch,sizeof(batch)));
+ batch.count=65;assert(!SV_Cod1NavigationRequest(&q,&reply,&batch,sizeof(batch)));
+ batch.count=1;batch.traces=1;assert(!SV_Cod1NavigationRequest(&q,&reply,&batch,sizeof(batch)));
+ batch.traces=0;
+ assert(!SV_Cod1NavigationRequest(&q,&reply,&batch,sizeof(batch)-1));
+ assert(!SV_Cod1NavigationRequest(&q,(cod1NavigationResource_t*)&q,&batch,sizeof(batch)));
+ assert(!SV_Cod1NavigationRequest(&q,&reply,&reply,sizeof(batch)));
+ assert(!SV_Cod1NavigationRequest(&q,&reply,&q,sizeof(batch)));
+ q.version++;assert(!SV_Cod1NavigationRequest(&q,&reply,&batch,sizeof(batch)));q.version--;
+ q.incarnation++;assert(!SV_Cod1NavigationRequest(&q,&reply,&batch,sizeof(batch)));q.incarnation--;
+ currentVM=NULL;assert(!SV_Cod1NavigationRequest(&q,&reply,&batch,sizeof(batch)));currentVM=gvm;
+ q.operation=COD1_NAV_PLACE_PROBE;assert(!SV_Cod1NavigationRequest(&q,&reply,&batch,sizeof(batch)));
+ q.operation=COD1_NAV_DESCRIBE;assert(SV_Cod1NavigationRequest(&q,&reply,NULL,0)&&reply.incarnation==37);
+ assert(!traces);G_Cod1PathNodeWorldEnd(a.world);
+ for(unsigned n=1;n<=2048;n++){
+  unsigned groups=(n+63)/64;
+  total+=1+((n-1)%6>=3);
+  enterRows(&a);memset(&cod1OptNav,0,sizeof(cod1OptNav));cod1OptNav.active=n&1;
+  memcpy(actualRows,sourceRows,n*116);
+  assert(Cod1GraphPlaceRows(&a,*actualRows,n,&index));
+  assert(traces==total&&navCalls==groups&&cmCalls==2*groups&&resourceCall==4*groups);
+  assert(prepared==2*groups&&reads==5*DYNAMIC*groups&&index==(groups-1)*64);
+  assert(cod1OptNav.traceCalls==(n&1?groups:0)&&cod1OptNav.backendCalls==(n&1?total:0));
+  assert(!memcmp(expectedRows,actualRows,n*116));leaveRows(&a,0);
+ }
+ puts("PASS ordered groups of up to 64, all 2048 counts, exact endpoints, type clears and five world scans per group");
+ for(unsigned where=1;where<=5;where++)for(unsigned i=1;i<=33;i++){
+  enterRows(&a);memcpy(actualRows,sourceRows,64*116);
+  if(where==5)breakInTrace=i;else {mutateAt=where;mutation=i;}
+  assert(!Cod1GraphPlaceRows(&a,*actualRows,64,&index));
+  assert(!memcmp(sourceRows,actualRows,64*116)&&!index&&navCalls==(where>2));
+  leaveRows(&a,i);
+ }
+ for(unsigned i=1;i<=14;i++){
+  enterRows(&a);spanFault=i;memcpy(actualRows,sourceRows,64*116);
+  assert(!Cod1GraphPlaceRows(&a,*actualRows,64,&index)&&navCalls==1&&!index);
+  assert(!memcmp(sourceRows,actualRows,64*116));leaveRows(&a,0);
+ }
+ for(unsigned i=1;i<=191;i++){
+  enterRows(&a);badTrace=i;memcpy(actualRows,sourceRows,128*116);
+  assert(!Cod1GraphPlaceRows(&a,*actualRows,128,&index)&&index==(i<=95?0:64));
+  assert(traces==i&&navCalls==(index?2:1));
+  assert(!memcmp(actualRows,expectedRows,index*116));
+  assert(!memcmp(actualRows[index],sourceRows[index],(128-index)*116));leaveRows(&a,0);
+ }
+ cod1OptNav.active=0;
+ puts("PASS 165 changed world boundaries, 14 invalid replies/owners, 191 stopped traces, no scalar retries");
 }
 static int reaches(void*c,unsigned i,unsigned j,const float*p,const float*q,const float*lo,const float*hi,unsigned slot,unsigned mask){
  assert(!i&&j==1&&slot==DYNAMIC&&mask==0x2820011u);return *(const int*)c;
@@ -266,7 +428,7 @@ static void flags(void){
  * Later resource reads cannot authorize output after world drift. */
 static void graph(void){
  C1DPPlaceTrace old,out;
- C1GraphAcquire a={&input,19,0,571,&old,37};
+ C1GraphAcquire a={&input,19,0,571,&old,{1,24,37,57,0}};
  memset(&old,0x55,sizeof(old));
  for(unsigned where=0;where<=4;where++){
   for(unsigned i=1;i<=33;i++){
@@ -289,7 +451,7 @@ static void graph(void){
  puts("PASS 33 placements, five world scans and 132 rejected resource changes before or after collision");
 }
 int main(void){
- planes();flags();graph();
+ planes();flags();graph();placement();
  trace_t result,old;uint64_t receipt;unsigned n=0;
  for(unsigned i=0;i<=35;i++){
   if(i>=30&&i<=33)continue;
