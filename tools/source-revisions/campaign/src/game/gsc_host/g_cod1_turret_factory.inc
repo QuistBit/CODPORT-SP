@@ -97,7 +97,9 @@ int G_Cod1TurretFactoryScript(void*u,const GscTurretRequest*input,GscTurretReply
  char*error,size_t size,int(*current)(void*),void*ctx){
  GscTurretFactoryRow*r;GscTurretRequest q;GscTurretReply reply;uint64_t program,serial;
  int now=level.time,frame=level.framenum,previous=level.previousTime,ok=0,state;
- uint32_t before,word=0;C1TS14Record snapshot;int query;
+ uint32_t before,word=0;C1TS14Record snapshot;int query,target;
+ GscEntityRef requested,answer={0},cleared={0};
+ c1ttState_t tracked;
  if(!gscFactoryTurretSerial)return -1;
  program=gsc_session_map_turret_pending(u,input,out,error,size,current,ctx);
  if(!program)return 0;
@@ -107,19 +109,30 @@ int G_Cod1TurretFactoryScript(void*u,const GscTurretRequest*input,GscTurretReply
  gscFactoryTurretBusy=1;gscFactoryTurretCancelled=0;
  if(!GscTurretWordOwner(r,&q.entity,u,serial,program,now,frame,previous))goto done;
  state=r->record.state;before=(uint32_t)r->record.flags;
- snapshot=r->record;
+ snapshot=r->record;tracked=r->tracking;requested=r->target;
  query=q.kind==GSC_TURRET_GET_OWNER||q.kind==GSC_TURRET_GET_TARGET;
- if(query){
-  /* This factory owns the unoccupied phase. A native tracked pointer
-   * would require a separately captured entity lease. */
-  if(q.kind==GSC_TURRET_GET_TARGET&&snapshot.previousTarget&&(before&0x40u))goto done;
-  memset(&reply,0,sizeof(reply));reply.kind=GSC_TURRET_RESULT_UNDEFINED;
+ target=q.kind==GSC_TURRET_SET_TARGET_ENTITY||q.kind==GSC_TURRET_CLEAR_TARGET;
+ if(q.kind==GSC_TURRET_SET_TARGET_ENTITY&&!G_Cod1EntitySameAllocation(&q.argument))goto done;
+ if(query||target){
+  memset(&reply,0,sizeof(reply));reply.kind=GSC_TURRET_RESULT_VOID;
+  if(query){
+   /* No occupant in the factory's unoccupied controller. An actual
+    * tracking result, if present, must still name a live generation. */
+   if(q.kind==GSC_TURRET_GET_TARGET&&
+      !G_Cod1TurretTrackedEntity(r->owner.epoch,before,tracked.hasTarget,tracked.targetIdentity,&answer))goto done;
+   reply.kind=answer.epoch?GSC_TURRET_RESULT_ENTITY:GSC_TURRET_RESULT_UNDEFINED;
+   reply.entity=answer;
+  }
  }else if(!G_Cod1TurretScriptWord(&q,before,state,&word,&reply,error,size))goto done;
- if(current(ctx)!=1||
-    memcmp(input,&q,sizeof(q))||!GscTurretWordOwner(r,&q.entity,u,serial,program,now,frame,previous)||
-    memcmp(&r->record,&snapshot,sizeof(snapshot)))goto done;
+ if(current(ctx)!=1||memcmp(input,&q,sizeof(q))||
+    !GscTurretWordOwner(r,&q.entity,u,serial,program,now,frame,previous)||
+    memcmp(&r->record,&snapshot,sizeof(snapshot))||memcmp(&r->tracking,&tracked,sizeof(tracked))||
+    memcmp(&r->target,&requested,sizeof(requested))||
+    (answer.epoch&&!G_Cod1EntitySameAllocation(&answer))||
+    (q.kind==GSC_TURRET_SET_TARGET_ENTITY&&!G_Cod1EntitySameAllocation(&q.argument)))goto done;
  if(query){*out=reply;ok=1;goto done;}
- if(q.kind==GSC_TURRET_SET_ACCURACY)memcpy(&r->record.accuracy,&word,sizeof(word));
+ if(target)r->target=q.kind==GSC_TURRET_SET_TARGET_ENTITY?q.argument:cleared;
+ else if(q.kind==GSC_TURRET_SET_ACCURACY)memcpy(&r->record.accuracy,&word,sizeof(word));
  else if(q.kind==GSC_TURRET_SET_TEAM)r->record.team=(int32_t)word;
  else if(q.kind!=GSC_TURRET_IS_FIRING)r->record.flags=(int32_t)word;
  *out=reply;ok=1;

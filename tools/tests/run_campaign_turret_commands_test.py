@@ -17,7 +17,7 @@ static int cod1EntityReady=1,gscFactoryTurretBusy,gscFactoryTurretCancelled;
 static uint64_t gscFactoryTurretSerial=9;
 static int mounted,outputs,invoked,mutate;
 static GscSession bridge;
-typedef struct {uint64_t serial;GscEntityRef owner;C1TS14Record record;} GscTurretFactoryRow;
+typedef struct {uint64_t serial;GscEntityRef owner,target;C1TS14Record record;c1ttState_t tracking;} GscTurretFactoryRow;
 static GscTurretFactoryRow factoryRow;
 static int G_Cod1TurretFactoryOwns(const GscEntityRef *q){return ActorRefEqual(q,&factoryRow.owner);}
 static GscTurretFactoryRow *GscTurretFactoryFind(const GscEntityRef *q){
@@ -92,13 +92,25 @@ static void run(int stack,int fault){
   "main(){g=getent(\"gun\",\"targetname\");a=g getTurretTarget();}",
   "main(){g=getent(\"gun\",\"targetname\");g setTurretAccuracy(.25);}",
   "main(){g=getent(\"gun\",\"targetname\");g setTurretAccuracy(-.5);}",
-  "main(){g=getent(\"gun\",\"targetname\");g setTurretAccuracy(.2);g setorigin((1,0,0));}setTurretAccuracy(x){}"
+  "main(){g=getent(\"gun\",\"targetname\");g setTurretAccuracy(.2);g setorigin((1,0,0));}setTurretAccuracy(x){}",
+  "main(){f=getent(\"spare\",\"targetname\");n=getent(\"new\",\"targetname\");f setTargetEntity(n);"
+  "t=f getTurretTarget();t setorigin((3,0,0));f clearTargetEntity();t=f getTurretTarget();t setorigin((3,0,0));}",
+  "main(){f=getent(\"spare\",\"targetname\");f setTargetEntity(getent(\"new\",\"targetname\"));"
+  "if(!isdefined(f getTurretTarget()))f setorigin((5,0,0));}",
+  "main(){f=getent(\"spare\",\"targetname\");t=f getTurretTarget();}",
+  "main(){f=getent(\"spare\",\"targetname\");t=f getTurretTarget();}"
  };
  reset();controls.setorigin=note;
  if(fault!=1)cod1Turrets[0].actor=pool[2].ref;
  cod1Turrets[0].tracking.targetIdentity=((uint64_t)pool[3].ref.generation<<32)|4u;
  cod1Turrets[0].tracking.hasTarget=1;
  cod1Turrets[0].tracking.flags=fault==1?0:0x40;
+ if(fault>=9){
+  factoryRow.tracking=cod1Turrets[0].tracking;
+  factoryRow.record.flags=fault==10?0:64;
+  if(fault==11)pool[3].ref.generation++;
+  if(fault==12)factoryRow.tracking.hasTarget=0;
+ }
  if(fault==4)pool[2].ref.generation++;
  if(fault==5)pool[3].ref.generation++;
  if(fault==6)cod1TurretShotBusyEpoch=4;
@@ -117,7 +129,7 @@ static void run(int stack,int fault){
  assert(gsc_runtime_select_r232_turrets(r,&host));
  if(stack)assert(gsc_runtime_select_stack_vm(r,err,sizeof(err)));
  ok=gsc_start_with_map(r,&map,running,NULL);
- if(!!ok!=(fault<2||fault>=7)){fprintf(stderr,"case %d ok=%d invoked=%d %s\n",fault,ok,invoked,gsc_runtime_error(r));abort();}
+ if(!!ok!=(fault<2||(fault>=7&&fault<=10))){fprintf(stderr,"case %d ok=%d invoked=%d %s\n",fault,ok,invoked,gsc_runtime_error(r));abort();}
  assert(!activeMapTurretCommand&&!gscFactoryTurretBusy);
  if(fault==0){
   assert(outputs==44&&invoked==7&&cod1TurretShots[0].accuracy==.75f&&factoryRow.record.accuracy==2.f);
@@ -125,6 +137,8 @@ static void run(int stack,int fault){
  }else if(fault==1)assert(outputs==2&&invoked==2&&cod1TurretMasks[0].valid);
  else if(fault==7)assert(cod1TurretShots[0].accuracy==-.5f);
  else if(fault==8)assert(outputs==2&&!invoked&&cod1TurretShots[0].accuracy==.5f);
+ else if(fault==9)assert(outputs==8&&invoked==4&&!factoryRow.target.epoch&&factoryRow.record.flags==64);
+ else if(fault==10)assert(outputs==32&&invoked==2&&ActorRefEqual(&factoryRow.target,&pool[4].ref));
  else assert(!outputs&&invoked==1&&cod1TurretShots[0].accuracy==.5f);
  gsc_runtime_free(r);gsc_program_free(g);
 }
@@ -136,7 +150,7 @@ static int change(void*data){
 }
 int main(void){
  int i,j;GscTurretRequest q={0};GscTurretReply reply,old;
- for(j=0;j<2;j++)for(i=0;i<9;i++)run(j,i);
+ for(j=0;j<2;j++)for(i=0;i<13;i++)run(j,i);
  for(mutate=1;mutate<=3;mutate++){
   reset();q.entity=pool[1].ref;q.now_ms=level.time;
   cod1Turrets[0].actor=pool[2].ref;
@@ -148,7 +162,7 @@ int main(void){
   assert(!TurretScriptSet(&q,&reply,NULL,0,change,NULL));
   assert(!memcmp(&reply,&old,sizeof(old))&&cod1TurretShots[0].accuracy==.5f);
  }
- puts("PASS both VMs, physical Session time, occupant, tracked versus requested target, accuracy, factory, shadow, 13 refusals");
+ puts("PASS both VMs, physical Session time, occupant, tracked versus requested target, accuracy, factory targets and clears, shadow and stale identities");
  return 0;
 }
 """

@@ -403,6 +403,19 @@ int G_Cod1TurretScriptWord(const GscTurretRequest*q,uint32_t flags,int state,
  }
  *next=flags;*out=reply;return 1;
 }
+/* GAME 338A0 consults the active +14 identity with bit 0x40. The
+ * requested +10 entity may already have changed in the same VM slice. */
+int G_Cod1TurretTrackedEntity(uint64_t epoch,uint32_t flags,int hasTarget,uint64_t active,GscEntityRef*out){
+ GscEntityRef value={0};
+ if(!epoch||!out)return 0;
+ if((flags&0x40u)&&active){
+  if(!hasTarget||!(uint32_t)active)return 0;
+  value.epoch=epoch;value.slot=(uint32_t)active-1;value.generation=(uint32_t)(active>>32);
+  if(!value.generation||!G_Cod1EntitySameAllocation(&value))return 0;
+ }
+ *out=value;
+ return 1;
+}
 int G_Cod1TurretPlacedOwner(const GscEntityRef*ref){return TurretFind(ref)!=NULL;}
 typedef struct {
  const C1TRecord*record;
@@ -424,14 +437,9 @@ static int TurretScriptView(const GscTurretRequest*q,C1TScriptView*v){
   /* GAME 334C0 returns the occupant. A pending UseTurret has no owner. */
   if(!TurretMountOwnerCurrent(r,q->now_ms,&v->answer)||
      !ActorRefEqual(&v->answer,&r->actor))return 0;
- }else if(q->kind==GSC_TURRET_GET_TARGET&&(r->tracking.flags&0x40u)&&r->tracking.targetIdentity){
-  /* GAME 338A0 reads +14 and bit 0x40. +10 is only a request and
-   * can already refer to a different allocation before the next tick. */
-  uint64_t active=r->tracking.targetIdentity;
-  if(!r->tracking.hasTarget||!(uint32_t)active)return 0;
-  v->answer.epoch=r->owner.epoch;v->answer.slot=(uint32_t)active-1;
-  v->answer.generation=(uint32_t)(active>>32);
-  if(!v->answer.generation||!G_Cod1EntitySameAllocation(&v->answer))return 0;
+ }else if(q->kind==GSC_TURRET_GET_TARGET){
+  if(!G_Cod1TurretTrackedEntity(r->owner.epoch,r->tracking.flags,r->tracking.hasTarget,
+      r->tracking.targetIdentity,&v->answer))return 0;
  }else if(q->kind==GSC_TURRET_SET_ACCURACY){
   v->shot=cod1TurretShots[r-cod1Turrets];
   if(!v->shot.used||!ActorRefEqual(&v->shot.owner,&q->entity)||
