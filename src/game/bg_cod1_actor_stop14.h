@@ -85,24 +85,45 @@ static int C1AS14AtClaim(const float*self,const float*node){
     return (double)z*z<6400.0&&(double)x*x+(double)y*y<4.0;
 }
 
-/* Use the measured horizontal root interval, with the same 30 units/s
- * minimum as MotionYieldTerminal. The caller still owns the physics
- * sweep, ground update, linking and contacts. No path point is consumed. */
-static int C1AS14Separate(const float*self,const float*other,const float*root,
-                          int msec,float*delta){
-    float x,y,length,stride,scale,out[3]={0};
-    if(!self||!other||!root||!delta||msec!=50||
-       C1PSOverlap(self,12,delta,12)||C1PSOverlap(other,12,delta,12)||
-       C1PSOverlap(root,12,delta,12)||!C1MMP14_Vec(self)||
-       !C1MMP14_Vec(other)||!C1MMP14_Vec(root))return 0;
-    x=(float)((double)self[0]-other[0]);y=(float)((double)self[1]-other[1]);
-    length=(float)sqrt((double)x*x+(double)y*y);
-    stride=(float)sqrt((double)root[0]*root[0]+(double)root[1]*root[1]);
-    if(!isfinite(length)||length<=0||!isfinite(stride))return 0;
-    scale=fmaxf(.03f*msec,stride)/length;
-    out[0]=x*scale;out[1]=y*scale;
-    if(!C1MMP14_Vec(out))return 0;
-    memcpy(delta,out,sizeof(out));
-    return 1;
+/* 0E0C0 stores the squared length, length, reciprocal and both unit
+ * components as floats. A single stride / length product loses an
+ * intermediate rounding and can change the next slide plane. */
+static float C1AS14Direction(float*x,float*y){
+ volatile float squared=(float)((double)(*x)*(*x)+(double)(*y)*(*y));
+ volatile float length=(float)sqrt((double)squared);
+ if(length>0){
+  volatile float scale=(float)(1.0/length);
+  *x=(float)((double)*x*scale);*y=(float)((double)*y*scale);
+ }
+ return length;
 }
+typedef int (*C1AS14Draw)(void*);
+/* 50AF0 uses two CRT draws only when the stored horizontal distance
+ * is zero. Even the pair (16384,16384) is consumed once. 50C43 uses
+ * the first float above 2.25 as its minimum squared root interval. */
+static int C1AS14Separate(const float*self,const float*other,const float*root,
+ int msec,float*delta,C1AS14Draw draw,void*context){
+ float x,y,out[3]={0};
+ volatile float squared,stride;
+ if(!self||!other||!root||!delta||msec!=50||
+    C1PSOverlap(self,12,delta,12)||C1PSOverlap(other,12,delta,12)||
+    C1PSOverlap(root,12,delta,12)||!C1MMP14_Vec(self)||
+    !C1MMP14_Vec(other)||!C1MMP14_Vec(root))return 0;
+ x=(float)((double)self[0]-other[0]);y=(float)((double)self[1]-other[1]);
+ if(!C1AS14Direction(&x,&y)){
+  int first,second;
+  if(!draw||(unsigned)(first=draw(context))>32767u||(unsigned)(second=draw(context))>32767u)return 0;
+  x=(float)((double)first/16384.0-1.0);
+  y=(float)((double)second/16384.0-1.0);
+  C1AS14Direction(&x,&y);
+ }
+ squared=(float)((double)root[0]*root[0]+(double)root[1]*root[1]);
+ if(squared<0x1.200002p+1f)squared=0x1.200002p+1f;
+ stride=(float)sqrt((double)squared);
+ out[0]=(float)((double)x*stride);out[1]=(float)((double)y*stride);
+ if(!C1MMP14_Vec(out))return 0;
+ memcpy(delta,out,sizeof(out));
+ return 1;
+}
+
 #endif

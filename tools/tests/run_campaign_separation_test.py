@@ -165,7 +165,7 @@ int main(void){
   C1PFSetShort(p,0x380,3);C1PFSetShort(p,0x382,33);assert(scan(&self)<0);
   C1PFSetShort(p,0x382,3);
   float root[3]={0},delta[3];const float*y=g_entities[first.entity.slot].r.currentOrigin;
-  assert(C1AS14Separate(x,y,root,50,delta)&&fabsf(delta[0]+1.5f)<.00001f);
+  assert(C1AS14Separate(x,y,root,50,delta,NULL,NULL)&&fabsf(delta[0]+1.5f)<.00001f);
   x[0]=-9;b->mapPath.contact=self;
   assert(ActorMapContactDispatch(&self,a,150)&&!a->mapPath.contact.serial&&!b->mapPath.contact.serial);
   assert(!memcmp(before,p,sizeof(before))&&a->mapPath.timeout==150);

@@ -766,6 +766,9 @@ static int ActorMapManualPosition(cod1ActorRecord_t*a,gentity_t*e){
  return 1;
 }
 static int ActorMapPrepareTravel(C1MapMovement*,C1PathStep*,const float*,const float*,unsigned);
+static int ActorMapSeparationDraw(void*ctx){
+ return ActorMapMovementCurrent(ctx)?rand():-1;
+}
 static int ActorMapMotionStep(C1MapPoseCall*owner){
  const C1MCRequest*q=owner->clock.q;
  const cod1ActorLease_t*l=&owner->clock.owner.lease;
@@ -890,7 +893,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
   memcpy(plan.path,c.path,sizeof(plan.path));
   plan.history=c.history;
   if(c.contact.serial){
-   if(!C1AS14Separate(position,c.neighbour,t->root.translation,C1APU(life,0x48),plan.delta))goto fail;
+   if(!C1AS14Separate(position,c.neighbour,t->root.translation,C1APU(life,0x48),plan.delta,ActorMapSeparationDraw,&c))goto fail;
    plan.step=(float)sqrt((double)plan.delta[0]*plan.delta[0]+(double)plan.delta[1]*plan.delta[1]);
   }
   t->base[0]=o->pitch;t->base[1]=o->yaw;t->base[2]=plan.heading=o->yawCopy;

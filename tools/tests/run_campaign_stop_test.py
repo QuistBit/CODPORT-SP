@@ -1,5 +1,6 @@
 """Stationary Actor pass, zero-direction discard and peer bounds on x86."""
 import argparse
+import hashlib
 from pathlib import Path
 import subprocess
 import tempfile
@@ -14,6 +15,39 @@ FIXTURE = r"""
 #include "bg_cod1_actor_stop14.h"
 
 /* application predicates */
+typedef struct {int draw[2],used;} SeparationRandom;
+static int sampleDirection(void*ctx){
+ SeparationRandom*r=ctx;
+ assert(r->used<2);return r->draw[r->used++];
+}
+static void compareIntervals(void){
+ static const float dx[]={0,.125f,-1,3.1875f,7.25f,-15.125f,29.984375f,37.5f};
+ static const float dy[]={0,-.125f,0,-1.75f,9.875f,31.25f,-26.25f,28.125f};
+ static const float rx[]={0,1.25f,1.5f,1.5000001192092896f,1.502f,2,4.8125f,-6.125f};
+ static const float ry[]={0,.125f,-1.625f,6.525f};
+ static const int samples[][2]={{0,0},{16384,16384},{32767,16384},{0,32767},
+  {32767,0},{3143,9271},{22613,17395},{16385,16383}};
+ float p[3]={17,-81.125f,7.625f},o[3],delta[3]={0};
+ FILE*f=fopen("departure.bin","wb");assert(f);
+ for(int i=0;i<32768;i++){
+  int row=i/2,which=row>>11;
+  SeparationRandom rng={{samples[which][0],samples[which][1]},0};
+  float root[3]={rx[(row>>6)&7],ry[(row>>9)&3],300};
+  o[0]=p[0]-dx[row&7];o[1]=p[1]-dy[(row>>3)&7];o[2]=110;
+  assert(C1AS14Separate(p,o,root,50,delta,sampleDirection,&rng)&&!delta[2]);
+  assert(rng.used==(o[0]==p[0]&&o[1]==p[1]?2:0));
+  assert(fwrite(delta,1,8,f)==8&&fputc(rng.used,f)==rng.used);
+ }
+ assert(!fclose(f));
+ for(int fail=0;fail<2;fail++){
+  float saved[3],root[3]={4,2,0};
+  SeparationRandom rng={{0,0},0};
+  rng.draw[fail]=fail?-1:32768;
+  memcpy(saved,delta,sizeof(saved));
+  assert(!C1AS14Separate(p,p,root,50,delta,sampleDirection,&rng));
+  assert(rng.used==fail+1&&!memcmp(saved,delta,sizeof(saved)));
+ }
+}
 static void separation(void){
  unsigned char path[C1PF_BYTES]={0};
  float pos[3]={0},peer[3]={0},root[3]={0},out[3]={0};
@@ -39,9 +73,9 @@ static void separation(void){
    float old[3];memcpy(old,out,sizeof(out));
    root[0]=(float)k;root[1]=(float)k/2;root[2]=130;
    if(!sq){
-    assert(!C1AS14Separate(pos,peer,root,50,out)&&!memcmp(old,out,sizeof(out)));continue;
+    assert(!C1AS14Separate(pos,peer,root,50,out,NULL,NULL)&&!memcmp(old,out,sizeof(out)));continue;
    }
-   assert(C1AS14Separate(pos,peer,root,50,out));
+   assert(C1AS14Separate(pos,peer,root,50,out,NULL,NULL));
    assert(fabs(hypot(out[0],out[1])-fmax(1.5,hypot(root[0],root[1])))<.00001);
    assert(x*out[0]+y*out[1]>0&&fabs(x*out[1]-y*out[0])<.0001&&!out[2]);steps++;
   }
@@ -50,13 +84,13 @@ static void separation(void){
  assert(C1AS14Dispatch(pos,peer,-1,7,path)==C1AS14_INVALID);
  C1PFSetFloat(path,0x398,NAN);
  assert(C1AS14Dispatch(pos,peer,0,7,path)==C1AS14_INVALID);
- assert(!C1AS14Separate(pos,peer,root,49,out)&&!C1AS14Separate(pos,peer,root,50,peer));
+ assert(!C1AS14Separate(pos,peer,root,49,out,NULL,NULL)&&!C1AS14Separate(pos,peer,root,50,peer,NULL,NULL));
  peer[2]=NAN;
- assert(!C1AS14Separate(pos,peer,root,50,out)&&C1AS14AtClaim(pos,peer)<0);
+ assert(!C1AS14Separate(pos,peer,root,50,out,NULL,NULL)&&C1AS14AtClaim(pos,peer)<0);
  printf("PASS %d contact dispatch decisions, %d horizontal intervals, claim, alias and stale input\n",count,steps);
 }
 int main(void){
- separation();
+ compareIntervals();separation();
  static const float d[]={-80,-79.999f,-30,-29.999f,-24,-18,0,18,24,29.999f,30,79.999f,80};
  unsigned char path[C1PF_BYTES]={0},old[C1PF_BYTES];
  C1AS14Pool p={0};
@@ -951,6 +985,13 @@ def main():
                         "/I" + str(ROOT / "src/game"), "/I" + str(ROOT / "src/qcommon"), *flags, "stop.c",
                         "/link", "/incremental:no"], cwd=path, check=True)
         subprocess.run([path / "stop.exe"], cwd=path, check=True)
+        # 50AF0 to 50C83. Each interval was sampled with a client
+        # and an Actor peer. Only the two deltas and draw count remain.
+        raw = (path / "departure.bin").read_bytes()
+        assert len(raw) == 32768 * 9
+        digest = hashlib.sha256(raw).hexdigest()
+        assert digest == "5b500ec440787678867ff9be359a7957386aebc10ad2126011aaabb6173f4844", digest
+        print("PASS 32768 GAME separation intervals including 1024 coincident pairs")
 
 
 if __name__ == "__main__":
