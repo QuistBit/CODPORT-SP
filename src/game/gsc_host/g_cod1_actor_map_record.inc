@@ -100,6 +100,50 @@ static int ActorMapRecordOwner(C1NormalOperation*o,C1MapStartSeal*s,int finish){
  args[0]=q->animation;args[1]=q->root;
  return ActorMapReadList(args,2,&view,&x->tree,s->bank.epoch,s->clips,finish);
 }
+/* 47D500 clears tokens below the submitted root. Do not lose an
+ * unrelated face track or cancel an event awaiting delivery. Only the
+ * transaction changes here. Names remain live until the tree commits. */
+static int ActorMapClearRegistrations(c1XAnimTxn_t*tx,const C1GARecord*r,unsigned root){
+ unsigned i,face=0;
+ if(!r->notify||!r->names||!r->nodes||r->notify->nameCount>C1GA_COUNT||
+    r->notify->serial==UINT64_MAX||root>=C1GA_COUNT)return 0;
+ for(i=0;i<r->notify->nameCount;i++){
+  const unsigned n=r->names[i].ordinal;
+  const c1XAnimRow_t*old,*row;
+  c1XAnimRow_t*edit;
+  if(!n||n>=C1GA_COUNT||(i&&n<=r->names[i-1].ordinal)||
+     !(old=C1XAnimGet(tx->tree,n))||!(row=C1XAnimRead(tx,n))||
+     !old->generation||row->generation!=old->generation||
+     !old->registrationGeneration||old->registrationGeneration>r->notify->serial||
+     row->registrationGeneration!=old->registrationGeneration||
+     old->registrationGeneration!=r->notify->generation[n]||old->flag.token!=n+1||
+     memcmp(&old->flag,r->notify->flags+n,sizeof(old->flag))||
+     memcmp(&old->server,r->nodes+n,sizeof(old->server))||
+     r->notify->pending[n]||r->notify->pendingTick[n]||
+     !*ActorGenericName(r,n)||!memchr(ActorGenericName(r,n),0,64))return 0;
+  if(row->flag.token){
+   if(face++||memcmp(&row->flag,&old->flag,sizeof(row->flag))||
+      memcmp(&row->server,&old->server,sizeof(row->server))||!ActorMapFaceRegistration(r,tx->tree,old,0))return 0;
+   continue;
+  }
+  if(n==root||!C1AGT14_Descendant(cod1GenericDefinitions,n,root)||
+     row->flag.cursor!=-1||!(edit=C1XAnimEdit(tx,n)))return 0;
+  edit->registrationGeneration=0;
+ }
+ return 1;
+}
+static void ActorMapCommitRegistrations(C1GARecord*r,const c1XAnimTxn_t*tx,unsigned n,const char*name){
+ unsigned i;
+ for(i=0;i<tx->count;i++){
+  const unsigned k=tx->changes[i].ordinal;
+  if(k==n||!r->notify->generation[k]||r->notify->flags[k].token)continue;
+  /* ClearOne retains the descendant. Keep the actual mirrored flags. */
+  r->notify->generation[k]=0;
+  (void)ActorGenericNameSet(r,k,NULL,0);
+ }
+ r->notify->generation[n]=++r->notify->serial;
+ (void)ActorGenericNameSet(r,n,name,strlen(name));
+}
 /* Run the native clear-children and named SetAnim commands on one journal.
  * The registration, root correction and record must all be available before
  * the tree is applied. No external callbacks occur after the final review. */
@@ -136,7 +180,8 @@ static int ActorMapRecordStage(C1NormalOperation*o,C1MapSetReview*check,C1GAReco
   if(!C1XAnimCommandStage(tx,&cmd,cod1LocoResources.metadata))return 0;
  }
  cmd=(c1XAnimCommand_t){C1XANIM_CLEAR_CHILDREN,root,0,0,0,.2f,0,0};
- if(!C1XAnimCommandStage(tx,&cmd,cod1LocoResources.metadata))return 0;
+ if(!C1XAnimCommandStage(tx,&cmd,cod1LocoResources.metadata)||
+    !ActorMapClearRegistrations(tx,r,root))return 0;
  cmd=(c1XAnimCommand_t){C1XANIM_SET,n,0,n+1,1,.2f,1,!meta->loop};
  if(!C1XAnimCommandStage(tx,&cmd,cod1LocoResources.metadata))return 0;
  leaf=C1XAnimEdit(tx,n);
@@ -155,7 +200,7 @@ static int ActorMapRecordStage(C1NormalOperation*o,C1MapSetReview*check,C1GAReco
   unsigned k=edit->ordinal;
   C1MapClipRead read={0};
   if(!edit->present||k>=C1GA_COUNT||row->ordinal!=k||!C1XAnimValidClock(&row->server)||
-     r->notify->pending[k]||r->notify->pendingTick[k]||r->notify->flags[k].token||r->notify->generation[k]||
+     r->notify->pending[k]||r->notify->pendingTick[k]||
      (k!=n&&(row->flag.token||row->registrationGeneration))||
      (!tx->tree->slots[k]&&(r->nodes[k].currentWeight||r->nodes[k].goalWeight))||
      (!cod1GenericDefinitions[k].children&&(row->server.currentWeight||row->server.goalWeight)&&
@@ -205,8 +250,7 @@ static int ActorMapRecordStart(const GscActorScriptedPrefixRequest*input,char*er
  /* The reviewed leaf is clear. Independent face notes retain their
   * own generation. The new name fits one preallocated cell. */
  ActorXAnimFrameMirror(r,&check.tx,0);
- r->notify->generation[n]=++r->notify->serial;
- (void)ActorGenericNameSet(r,n,o->q.notify,strlen(o->q.notify));
+ ActorMapCommitRegistrations(r,&check.tx,n,o->q.notify);
  cod1MapTrees.projection[i].record=++r->revision;
  cod1MapTrees.projection[i].tree=cod1ActorXAnim[i].tree.revision;
  record->mapSelection=s->actor.scriptedController.selectionSerial;record->mapIdentity=s->identity;

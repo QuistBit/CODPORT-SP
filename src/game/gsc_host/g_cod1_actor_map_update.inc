@@ -38,6 +38,22 @@ static int ActorMapFacialLeaf(unsigned,const C1MapClipRead*);
  * facial clips outside the small unmounted bank. Validate the same
  * facial group and clip as the issuing command, on the live sparse
  * projection. A notification name by itself never authorizes a leaf. */
+static int ActorMapFaceRegistration(const C1GARecord*r,const c1XAnimTree_t*tree,const c1XAnimRow_t*row,uint64_t registration){
+ const unsigned n=row->ordinal;
+ const char*name;
+ C1MapClipRead item={0};
+ if(!n||n>=C1GA_COUNT||C1XAnimGet(tree,n)!=row||cod1GenericDefinitions[n].children||
+    row->registrationGeneration!=r->notify->generation[n]||row->registrationGeneration==registration||
+    row->registrationGeneration>r->notify->serial||row->flag.token!=n+1||
+    row->flag.clientType||row->flag.descendant||r->notify->pending[n]||r->notify->pendingTick[n]||
+    memcmp(&row->flag,r->notify->flags+n,sizeof(row->flag))||
+    memcmp(&row->server,r->nodes+n,sizeof(row->server))||
+    !ActorMapFacialGroup(n,1)||!ActorMapClipRead(n,r->lease.entity.epoch,&item)||
+    !ActorMapFacialLeaf(n,&item))return 0;
+ name=ActorGenericName(r,n);
+ if(!memchr(name,0,64)||strcmp(name,"animscript faceanim"))return 0;
+ return 1;
+}
 static int ActorMapFaceTrack(const C1GARecord*r,unsigned main,uint64_t registration){
  const c1XAnimTree_t*tree=ActorMapTreeForLease(&r->lease);
  unsigned i,found=0;
@@ -45,20 +61,8 @@ static int ActorMapFaceTrack(const C1GARecord*r,unsigned main,uint64_t registrat
     !r->notify->serial||r->notify->serial==UINT64_MAX)return 0;
  for(i=1;i<=tree->high;i++){
   const c1XAnimRow_t*row=tree->rows+i;
-  const unsigned n=row->ordinal;
-  const char*name;
-  C1MapClipRead item={0};
-  if(!row->generation||n==main||!row->registrationGeneration)continue;
-  if(found||!n||n>=C1GA_COUNT||C1XAnimGet(tree,n)!=row||cod1GenericDefinitions[n].children||
-     row->registrationGeneration!=r->notify->generation[n]||row->registrationGeneration==registration||
-     row->registrationGeneration>r->notify->serial||row->flag.token!=n+1||
-     row->flag.clientType||row->flag.descendant||r->notify->pending[n]||r->notify->pendingTick[n]||
-     memcmp(&row->flag,r->notify->flags+n,sizeof(row->flag))||
-     memcmp(&row->server,r->nodes+n,sizeof(row->server))||
-     !ActorMapFacialGroup(n,1)||!ActorMapClipRead(n,r->lease.entity.epoch,&item)||
-     !ActorMapFacialLeaf(n,&item))return 0;
-  name=ActorGenericName(r,n);
-  if(!memchr(name,0,64)||strcmp(name,"animscript faceanim"))return 0;
+  if(!row->generation||row->ordinal==main||!row->registrationGeneration)continue;
+  if(found||!ActorMapFaceRegistration(r,tree,row,registration))return 0;
   found=1;
  }
  return found;

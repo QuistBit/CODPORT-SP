@@ -165,7 +165,7 @@ def main():
     update = (HOST / "g_cod1_actor_map_update.inc").read_text(encoding="utf-8")
     route = (HOST / "g_cod1_actor_map_route.inc").read_text(encoding="utf-8")
     actual = [function(route, "ActorMapFacialGroup"), function(route, "ActorMapFacialLeaf"),
-              function(update, "ActorMapFaceTrack"), function(update, "ActorMapBeforeBody"),
+              function(update, "ActorMapFaceRegistration"), function(update, "ActorMapFaceTrack"), function(update, "ActorMapBeforeBody"),
               function(update, "ActorMapRecordTracks"), function(update, "ActorMapRegisteredLeaf")]
     code = FIXTURE.replace("@ACTUAL@", "\n".join(actual))
     with tempfile.TemporaryDirectory() as temp:
