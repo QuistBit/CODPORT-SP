@@ -16,11 +16,14 @@ enum { COD1_ACTOR_CAPACITY=2, COD1_SENTIENT_CAPACITY=3, COD1_ACTOR_NO_INDEX=99,
        COD1_ACTOR_LEASE_PLAYER=1, COD1_ACTOR_LEASE_ACTOR=2 };
 typedef struct {uint64_t epoch;unsigned slot,generation;} GscEntityRef;
 typedef struct {GscEntityRef entity;uint64_t serial;unsigned actorIndex,sentientIndex,kind;} cod1ActorLease_t;
+@PLANE@
 typedef struct {GscEntityRef owner;uint64_t serial;unsigned sentientIndex;int activation;
  struct {uint64_t frame;}mapPath;
  int nativeDataInitialized;
  struct {struct {uint32_t nativeEntityFlags,nativeContents;}entity;}nativeData;
  struct {int linked;}spatial;
+ struct {struct {int32_t suppressionwait;}allocation;}defaults;
+ Cod1ActorSuppressionPlane suppressionPlanes[4];
 } cod1ActorRecord_t;
 typedef struct {GscEntityRef owner;uint64_t serial;unsigned actorIndex,kind;int activation;
  uint64_t nearestGraphReceipt;unsigned observation54;unsigned char observation58,observation59;} cod1SentientRecord_t;
@@ -38,6 +41,19 @@ static int G_Cod1EntitySameAllocation(const GscEntityRef*r){
  ++allocationReads;return r->epoch==17&&r->slot==5&&r->generation==29&&change!=4;
 }
 @LEASE@
+typedef struct {uint64_t generation;int now;} C1MCRequest;
+typedef struct {cod1ActorLease_t lease;int body;} C1MCPrepared;
+static C1MCRequest clockRow;
+static C1MCPrepared borrowed;
+static int dispatch;
+static int G_Cod1GscMapPoseCurrent(const C1MCRequest*q,const C1MCPrepared*row){
+ return q==&clockRow&&row==&borrowed&&change!=10;
+}
+static int ActorMapControllerReady(const C1MCPrepared*row,int now,uint64_t generation){
+ assert(row==&borrowed&&now==clockRow.now&&generation==clockRow.generation);
+ return dispatch;
+}
+@BEGIN@
 static int ActorMapPublishCurrent(C1MapPoseCall*c){++visits;return c&&change!=2;}
 static int ActorMapMotionStep(C1MapPoseCall*c){
  ++motion;
@@ -121,8 +137,65 @@ static void cases(const C1PNGraph*g,int mode,int before,int scenario){
  assert(C1PNSentientNearest(g,where,NULL,NULL,0,sight,NULL,0,&node,&valid,&fallback,&count,&answer));
  assert(count==1&&queries==(scenario==1));
 }
+static void suppression(void){
+ static const int now[]={0,299,300,1200,4999,5000,INT32_MAX};
+ static const int wait[]={INT32_MIN,-1,0,1,299,300,4999,5000,INT32_MAX};
+ static const uint32_t ages[]={0,1,299,300,4999,5000,0x7fffffff,0x80000000u,0xffffffffu};
+ cod1ActorRecord_t*a=cod1Actors+1,before,expected;
+ cod1SentientRecord_t*s=cod1Sentients+2,want;
+ C1MapPoseCall c;
+ unsigned n=0;
+ setup(&c,1,1);
+ borrowed.lease=c.clock.owner.lease;clockRow.generation=82;
+ for(unsigned t=0;t<sizeof(now)/sizeof(*now);t++)
+ for(unsigned w=0;w<sizeof(wait)/sizeof(*wait);w++)
+ for(unsigned k=0;k<sizeof(ages)/sizeof(*ages);k++)
+ for(unsigned mask=0;mask<16;mask++){
+  int suppressed=0;
+  clockRow.now=now[t];dispatch=1+(n%3);
+  a->defaults.allocation.suppressionwait=wait[w];s->observation58=1;
+  for(unsigned j=0;j<4;j++){
+   Cod1ActorSuppressionPlane*p=&a->suppressionPlanes[j];
+   p->since=(uint32_t)now[t]-ages[(k+j)%9];p->friendly=(mask&(1u<<j))?-7:0;
+   p->source=(GscEntityRef){17,2+j,71+j};p->normal[0]=.5f;p->normal[1]=-.25f;p->limit=23.f+(float)j;
+  }
+  memcpy(&expected,a,sizeof(expected));memcpy(&want,s,sizeof(want));
+  for(unsigned j=0;j<4;j++){
+   Cod1ActorSuppressionPlane*p=&expected.suppressionPlanes[j];
+   int64_t age=(int64_t)now[t]-p->since;
+   if(age<INT32_MIN)age+=INT64_C(4294967296);
+   if(age>=wait[w]||(p->friendly&&age>=300)){p->since=0;want.observation58=0;}
+   if(p->since&&!p->friendly)suppressed=1;
+  }
+  assert(G_Cod1MapControllerBegin(&clockRow,&borrowed)==dispatch);
+  assert(!memcmp(a,&expected,sizeof(expected))&&!memcmp(s,&want,sizeof(want)));
+  assert(ActorIsSuppressed(a)==suppressed&&cod1Sentients[1].observation58);
+  ++n;
+ }
+ setup(&c,1,1);a->defaults.allocation.suppressionwait=5000;
+ for(dispatch=-1;dispatch<=0;dispatch++)
+  assert(G_Cod1MapControllerBegin(&clockRow,&borrowed)==dispatch&&s->observation58);
+ dispatch=3;clockRow.now=4999;
+ assert(G_Cod1MapControllerBegin(&clockRow,&borrowed)==3&&s->observation58);
+ clockRow.now++;
+ assert(G_Cod1MapControllerBegin(&clockRow,&borrowed)==3&&!s->observation58);
+ assert(s->observation54==1&&s->observation59==1&&s->nearestGraphReceipt==41);
+ a->suppressionPlanes[0].since=1;s->observation58=1;clockRow.now++;
+ memcpy(&before,a,sizeof(before));memcpy(&want,s,sizeof(want));
+ C1MCPrepared copy=borrowed;C1MCRequest other=clockRow;
+ assert(G_Cod1MapControllerBegin(&clockRow,&copy)<0&&G_Cod1MapControllerBegin(&other,&borrowed)<0);
+ borrowed.body=1;assert(G_Cod1MapControllerBegin(&clockRow,&borrowed)<0);borrowed.body=0;
+ borrowed.lease.serial++;assert(G_Cod1MapControllerBegin(&clockRow,&borrowed)<0);borrowed.lease.serial--;
+ const int stale[]={3,4,10};
+ for(unsigned i=0;i<sizeof(stale)/sizeof(*stale);i++){
+  change=stale[i];assert(G_Cod1MapControllerBegin(&clockRow,&borrowed)<0);
+ }
+ change=0;
+ assert(!memcmp(a,&before,sizeof(before))&&!memcmp(s,&want,sizeof(want)));
+ printf("PASS %u suppression clocks, wrapping ages, empty rows and stale Think owners\n",n);
+}
 int main(void){
- views();
+ views();suppression();
  unsigned char records[232]={0};
  C1PSNode nodes[2]={0};
  for(int i=0;i<2;i++){
@@ -163,7 +236,13 @@ def source():
     start = registry.index("static inline int ActorOverlap(")
     view = registry[start:registry.index("\n}", start) + 2] + "\n"
     view += path[path.index("static int ActorPathOutputPrivate("):path.index("int G_Cod1ActorPathRetired(")]
+    route = (ROOT / "src/game/gsc_host/g_cod1_actor_route.inc").read_text(encoding="utf-8")
+    stop = registry.index("} Cod1ActorSuppressionPlane;")
+    plane = registry[registry.rindex("typedef struct {", 0, stop):registry.index(";", stop) + 1]
+    begin = ready[ready.index("static void ActorMapExpireSuppression("):ready.index("/* This transfer runs between")]
+    begin += function(route, "ActorIsSuppressed")
     return (CHECK.replace("@LEASE@", lease).replace("@END@", function(ready, "ActorMapEndThink"))
+            .replace("@BEGIN@", begin).replace("@PLANE@", plane.replace("vec2_t normal;", "float normal[2];"))
             .replace("@PATH_READ@", view))
 
 

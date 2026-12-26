@@ -247,7 +247,7 @@ static int ActorMapRunningPath(const C1MCPrepared*row,uint64_t frame){
   ActorLocomotionControllerCurrent(a,row->lease.serial)&&ActorMapRouteGoal(&row->lease,a)&&
   (ActorMapControllerPath(a)||ActorMapPendingCoverMove(&row->lease,a))?3:-1;
 }
-int G_Cod1MapControllerReady(const C1MCPrepared*row,int now,uint64_t generation){
+static int ActorMapControllerReady(const C1MCPrepared*row,int now,uint64_t generation){
  cod1ActorLease_t actual;
  uint64_t serial=0;
  const C1FaceFrame*f;
@@ -283,9 +283,38 @@ int G_Cod1MapControllerReady(const C1MCPrepared*row,int now,uint64_t generation)
  return ready==1&&serial!=row->lease.serial?-1:ready;
 }
 
+extern int G_Cod1GscMapPoseCurrent(const C1MCRequest *,const C1MCPrepared *);
+/* GAME 4E535 -> 6B3E0 runs once, before 73A80 and state dispatch.
+ * Even a zero timestamp participates. Another Actor can have filled
+ * this Sentient's nearest cache since the end of its previous Think. */
+static void ActorMapExpireSuppression(cod1ActorRecord_t*a,cod1SentientRecord_t*s,int now){
+ const int32_t wait=a->defaults.allocation.suppressionwait;
+ unsigned i;
+ for(i=0;i<sizeof(a->suppressionPlanes)/sizeof(a->suppressionPlanes[0]);i++){
+  Cod1ActorSuppressionPlane*p=a->suppressionPlanes+i;
+  const uint32_t delta=(uint32_t)now-p->since;
+  int32_t age;
+  memcpy(&age,&delta,sizeof(age));
+  if(age>=wait||(p->friendly&&age>=300)){
+   p->since=0;
+   s->observation58=0;
+  }
+ }
+}
+int G_Cod1MapControllerBegin(const C1MCRequest*q,const C1MCPrepared*row){
+ const cod1ActorLease_t*l;
+ int ready;
+ if(!q||!row||row->body||!G_Cod1GscMapPoseCurrent(q,row))return -1;
+ ready=ActorMapControllerReady(row,q->now,q->generation);
+ if(ready<=0)return ready;
+ l=&row->lease;
+ if(l->kind!=COD1_ACTOR_LEASE_ACTOR||!ActorLeaseValid(l))return -1;
+ ActorMapExpireSuppression(cod1Actors+l->actorIndex,cod1Sentients+l->sentientIndex,q->now);
+ return ready;
+}
+
 /* This transfer runs between completed Actor visits. Reuse the map clock's
  * allocation and resource checks at each configstring callback. */
-extern int G_Cod1GscMapPoseCurrent(const C1MCRequest *,const C1MCPrepared *);
 typedef struct {
  C1MCOperation clock;
  const C1MCPrepared *borrowed;

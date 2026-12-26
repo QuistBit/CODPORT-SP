@@ -11,6 +11,7 @@ FIXTURE = r"""
 #include <stdio.h>
 #include <string.h>
 #include <stdarg.h>
+#include <stdint.h>
 #define COD1_GSC_TEST_WIP 1
 #define C1MC_CAPACITY 4
 #define GSC_SESSION_ERROR_CAP 1024
@@ -78,7 +79,15 @@ static int GscTestSaveFlush(char*e,size_t n){return fault!=3;}
 static int GscChangeFrame(void){return fault!=4;}
 static void GscTestCheckCompleted(void){if(fault==10)gscTestCompleted=1;}
 static int GscTestMoodyFrame(int now,char*e,size_t n){return 1;}
+static struct { int published;uint64_t receipt; } gscTestGraph;
+static int checks;
+static void *gscTestSession=&checks;
+static int G_Cod1NodeBadplaceFrame(void*s,uint64_t id,uint64_t receipt,int now){
+ assert(s==&checks&&id==23&&receipt==41&&now==g_frameSliceTime&&entered&&!done&&!checks);
+ ++checks;return fault!=11;
+}
 static int GscMapControllerFrames(int now,int(*expiry)(void),char*e,size_t n){
+ assert(!gscTestGraph.published||checks==1);
  if(fault==5||fault==9)return 0;
  ++done;return 1;
 }
@@ -87,8 +96,9 @@ static int GscTestLoopFxFrame(void){return fault!=6;}
 @FINISH@
 @SLICE@
 @DISPATCH@
-static int budget(void){if(suspended){suspended=0;return 1;}return 0;}
+static int budget(void){return suspended&&!--suspended;}
 static void start(int kind){
+ checks=0;gscTestGraph.published=kind!=12;gscTestGraph.receipt=41;
  fault=kind;drop=leave=reported=boundary=done=suspended=0;message[0]=0;
  assert(!g_scriptSliceEntered&&!entered);
  gscOrdinaryBspSelected=1;gscTestEntityMode=43;gscTestCompleted=0;
@@ -96,10 +106,10 @@ static void start(int kind){
 }
 int main(void){
  static const char*stages[]={"","GSC","combat delivery","save request","changelevel",
-   "Actor controller","loop FX","","GSC","Actor controller"};
+   "Actor controller","loop FX","","GSC","Actor controller","","badplace",""};
  int i,resume;
- for(resume=0;resume<=1;resume++)for(i=0;i<11;i++){
-  int fatal=(i>=1&&i<=6)||i==8||i==9;
+ for(resume=0;resume<=1;resume++)for(i=0;i<13;i++){
+  int fatal=(i>=1&&i<=6)||i==8||i==9||i==11;
   start(i);
   if(resume){
    suspended=1;
@@ -112,9 +122,15 @@ int main(void){
   if(i==5)assert(strstr(message,"entity 107"));
   if(i==8)assert(strlen(message)>600&&strlen(message)<768);
   if(i==9)assert(!strstr(message,"entity"));
+  if(i==11)assert(checks==1&&!done&&strstr(message,"zone expiry"));
+  if(i==12)assert(!checks&&done==1);
   if(i==0||i==6)assert(done==1);
   if(i==7||i==10)assert(!done);
  }
+ /* Yield between graph expiry and the first actor, then resume at ACTORS. */
+ start(0);suspended=3;
+ assert(!G_RunScriptSlice(g_frameSliceTime,budget)&&checks==1&&!done&&leave==1&&!entered);
+ assert(G_RunScriptSlice(g_frameSliceTime,budget)&&checks==1&&done==1&&leave==2&&boundary==1);
  start(1);gscOrdinaryBspSelected=0;
  assert(G_RunScriptSlice(g_frameSliceTime,NULL)&&drop==1&&leave==1&&boundary==1&&!reported);
  start(1);gscTestEntityMode=20;
@@ -122,7 +138,7 @@ int main(void){
  start(1);g_scriptSliceEntered=1;
  assert(G_Cod1GscTestRunFrameSlice(g_frameSliceTime,NULL)==1&&drop==1&&leave==1&&!reported);
  g_scriptSliceEntered=0;
- puts("PASS 22 campaign slice outcomes, 3 fixture calls, primary error, owner, truncation and cleanup order");
+ puts("PASS 27 campaign slice outcomes, 3 fixture calls, graph expiry, actor resume, primary error, owner and cleanup order");
  return 0;
 }
 """

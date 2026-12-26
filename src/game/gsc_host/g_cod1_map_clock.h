@@ -41,7 +41,7 @@ typedef struct {
 } C1MCCursor;
 int G_Cod1BodyNoteCurrent(const C1MCRequest*,const cod1ActorFaceNote_t*);
 int G_Cod1MapBodyPublish(const C1MCRequest*,const C1MCPrepared*);
-int G_Cod1MapControllerReady(const C1MCPrepared*,int,uint64_t);
+int G_Cod1MapControllerBegin(const C1MCRequest*,const C1MCPrepared*);
 int G_Cod1GscMapPathPartial(const cod1ActorLease_t*,uint64_t,uint64_t);
 int G_Cod1ActorMapClock(const C1MCRequest*,C1MCReply*);
 int G_Cod1GscMapClockCurrent(const C1MCRequest*,const C1MCReply*,int);

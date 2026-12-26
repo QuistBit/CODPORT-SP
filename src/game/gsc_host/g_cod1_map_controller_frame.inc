@@ -119,7 +119,9 @@ static int GscMapControllerFrames(int now,int(*expired)(void),char*error,size_t 
    if(expired&&expired())return 2;
    continue;
   }
-  ready=G_Cod1MapControllerReady(&row,now,c->q.generation);
+  /* The cursor advances only after the whole Think. A scripted POP
+   * can resume the ordinary path below without running entry twice. */
+  ready=G_Cod1MapControllerBegin(&c->q,c->owners+cursor);
   if(ready<0){
    if(error&&cap)Com_sprintf(error,cap,"actor %u not ready at %d",row.lease.entity.slot,now);
    return 0;
