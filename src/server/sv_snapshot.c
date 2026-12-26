@@ -889,6 +889,19 @@ void SV_SendClientSnapshot( client_t *client ) {
 SV_SendClientMessages
 =======================
 */
+extern int NET_LocalServerPacketSlots(void);
+
+/* A local snapshot and its reliable commands are one message. Drain
+ * the remaining fragments up to the actual free space in the loopback
+ * ring. The final zero-length fragment for an exact multiple still
+ * belongs to Netchan_TransmitNextFragment. Publish the pose only once. */
+static void SV_SendLocalFragments(client_t *client) {
+	int slots = NET_LocalServerPacketSlots();
+	while (client->netchan.unsentFragments && slots-- > 0) {
+		SV_Netchan_TransmitNextFragment(&client->netchan);
+	}
+}
+
 qboolean SV_SendClientMessagesForPublish(qboolean capture) {
 	qboolean localSnapshot = qfalse;
 	int i;
@@ -902,6 +915,17 @@ qboolean SV_SendClientMessagesForPublish(qboolean capture) {
 
 		if ( svs.time < c->nextSnapshotTime ) {
 			continue;       // not time yet
+		}
+
+		/* Preserve pacing for remote clients and gamestate delivery.
+		 * Leave the current message intact when local input is full. */
+		if ( i == 0 && c->state == CS_ACTIVE && c->netchan.remoteAddress.type == NA_LOOPBACK ) {
+			if ( !NET_LocalServerPacketSlots() ) continue;
+			if ( c->netchan.unsentFragments ) {
+				SV_SendLocalFragments(c);
+				c->nextSnapshotTime = svs.time - 1;
+				continue;
+			}
 		}
 
 		// send additional message fragments if the last message
@@ -919,6 +943,7 @@ qboolean SV_SendClientMessagesForPublish(qboolean capture) {
 			int message = c->netchan.outgoingSequence;
 			if ( SV_TrySendClientSnapshot( c ) && i == 0 && c->state == CS_ACTIVE &&
 			     c->netchan.remoteAddress.type == NA_LOOPBACK ) {
+				if ( c->netchan.unsentFragments ) SV_SendLocalFragments(c);
 				localSnapshot = qtrue;
 				if (capture) SV_C1SP_Begin(message, svs.time, &c->frames[message & PACKET_MASK]);
 			}
