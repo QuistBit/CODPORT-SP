@@ -17,17 +17,25 @@ enum { COD1_ACTOR_CAPACITY=2, COD1_SENTIENT_CAPACITY=3, COD1_ACTOR_NO_INDEX=99,
 typedef struct {uint64_t epoch;unsigned slot,generation;} GscEntityRef;
 typedef struct {GscEntityRef entity;uint64_t serial;unsigned actorIndex,sentientIndex,kind;} cod1ActorLease_t;
 typedef struct {GscEntityRef owner;uint64_t serial;unsigned sentientIndex;int activation;
- struct {uint64_t frame;}mapPath;} cod1ActorRecord_t;
+ struct {uint64_t frame;}mapPath;
+ int nativeDataInitialized;
+ struct {struct {uint32_t nativeEntityFlags,nativeContents;}entity;}nativeData;
+ struct {int linked;}spatial;
+} cod1ActorRecord_t;
 typedef struct {GscEntityRef owner;uint64_t serial;unsigned actorIndex,kind;int activation;
  uint64_t nearestGraphReceipt;unsigned observation54;unsigned char observation58,observation59;} cod1SentientRecord_t;
 typedef struct {struct {struct {cod1ActorLease_t lease;} owner;} clock;} C1MapPoseCall;
 static cod1ActorRecord_t cod1Actors[COD1_ACTOR_CAPACITY];
 static cod1SentientRecord_t cod1Sentients[COD1_SENTIENT_CAPACITY];
-static unsigned cod1ActorByEntity[8],cod1SentientByEntity[8];
+#define MAX_GENTITIES 8
+static unsigned cod1ActorByEntity[MAX_GENTITIES],cod1SentientByEntity[MAX_GENTITIES];
+static unsigned g_entities[8],cod1EntityGeneration[8],cod1EntityRetired[8];
+static unsigned mapReads,allocationReads;
+typedef struct {cod1ActorLease_t lease;uint32_t flags,contents;int linked;} cod1ActorPathView_t;
 static int motion,visits,change,queries,blocked;
-static int ActorMapAvailable(void){return change!=3;}
+static int ActorMapAvailable(void){++mapReads;return change!=3;}
 static int G_Cod1EntitySameAllocation(const GscEntityRef*r){
- return r->epoch==17&&r->slot==5&&r->generation==29&&change!=4;
+ ++allocationReads;return r->epoch==17&&r->slot==5&&r->generation==29&&change!=4;
 }
 @LEASE@
 static int ActorMapPublishCurrent(C1MapPoseCall*c){++visits;return c&&change!=2;}
@@ -56,6 +64,42 @@ static void setup(C1MapPoseCall*c,int mode,int fallback){
  cod1Sentients[2]=(cod1SentientRecord_t){l.entity,37,1,l.kind,1,41,1,1,(unsigned char)fallback};
  cod1Sentients[1].observation58=1;
 }
+@PATH_READ@
+static void views(void){
+ C1MapPoseCall c;cod1ActorPathView_t out,prior;
+ setup(&c,1,1);
+ GscEntityRef ref=c.clock.owner.lease.entity;
+ cod1ActorRecord_t*a=cod1Actors+1;
+ a->nativeDataInitialized=1;a->spatial.linked=1;
+ a->nativeData.entity.nativeEntityFlags=0x1020;a->nativeData.entity.nativeContents=0x800011;
+ memset(&out,0x55,sizeof(out));memcpy(&prior,&out,sizeof(out));
+ mapReads=allocationReads=0;
+ for(unsigned i=0;i<8192;i++){
+  ref.slot=i%5;assert(!G_Cod1ActorPathRead(&ref,&out));
+ }
+ ref.slot=MAX_GENTITIES;assert(!G_Cod1ActorPathRead(&ref,&out));
+ ref.slot=UINT32_MAX;assert(!G_Cod1ActorPathRead(&ref,&out));
+ ref.slot=5;cod1ActorByEntity[5]=COD1_ACTOR_CAPACITY+1;
+ assert(!G_Cod1ActorPathRead(&ref,&out));cod1ActorByEntity[5]=2;
+ assert(!mapReads&&!allocationReads&&!memcmp(&out,&prior,sizeof(out)));
+ assert(G_Cod1ActorPathRead(&ref,&out)&&mapReads==1&&allocationReads==1);
+ assert(out.flags==0x1020&&out.contents==0x800011&&out.linked&&out.lease.serial==37&&
+        out.lease.kind==COD1_ACTOR_LEASE_ACTOR&&out.lease.actorIndex==1&&out.lease.sentientIndex==2&&
+        ActorRefEqual(&ref,&out.lease.entity));
+ memcpy(&out,&prior,sizeof(out));
+#define STALE(x,v) do {unsigned char before[sizeof(x)];memcpy(before,&(x),sizeof(x));(x)=(v);  assert(!G_Cod1ActorPathRead(&ref,&out)&&!memcmp(&out,&prior,sizeof(out)));memcpy(&(x),before,sizeof(x));}while(0)
+ STALE(ref.epoch,18);STALE(ref.generation,30);STALE(change,3);STALE(change,4);
+ STALE(a->nativeDataInitialized,0);STALE(a->serial,0);STALE(a->activation,-1);
+ STALE(a->sentientIndex,COD1_SENTIENT_CAPACITY);STALE(a->owner.slot,6);
+ STALE(cod1SentientByEntity[5],0);STALE(cod1Sentients[2].serial,38);STALE(cod1Sentients[2].activation,-1);
+#undef STALE
+ void*aliases[]={&ref,cod1Actors,cod1Sentients,cod1ActorByEntity,cod1SentientByEntity,
+                 g_entities,cod1EntityGeneration,cod1EntityRetired};
+ for(unsigned i=0;i<sizeof(aliases)/sizeof(*aliases);i++)
+  assert(!G_Cod1ActorPathRead(&ref,(cod1ActorPathView_t*)aliases[i]));
+ assert(!G_Cod1ActorPathRead(NULL,&out)&&!G_Cod1ActorPathRead(&ref,NULL));
+ puts("PASS 8192 absent slots without allocation probes, one lookup for a live actor, 12 stale and 8 overlapping views");
+}
 static void cases(const C1PNGraph*g,int mode,int before,int scenario){
  C1MapPoseCall c;
  unsigned count=0;
@@ -78,6 +122,7 @@ static void cases(const C1PNGraph*g,int mode,int before,int scenario){
  assert(count==1&&queries==(scenario==1));
 }
 int main(void){
+ views();
  unsigned char records[232]={0};
  C1PSNode nodes[2]={0};
  for(int i=0;i<2;i++){
@@ -114,7 +159,12 @@ def source():
     registry = (GAME / "gsc_host/g_cod1_actor_registry.inc").read_text(encoding="utf-8")
     lease = "\n".join(function(registry, key) for key in
                       ("ActorRefEqual", "ActorLeaseRecordsValid", "ActorLeaseValid"))
-    return CHECK.replace("@LEASE@", lease).replace("@END@", function(ready, "ActorMapEndThink"))
+    path = (ROOT / "src/game/gsc_host/g_cod1_actor_path_contents.inc").read_text(encoding="utf-8")
+    start = registry.index("static inline int ActorOverlap(")
+    view = registry[start:registry.index("\n}", start) + 2] + "\n"
+    view += path[path.index("static int ActorPathOutputPrivate("):path.index("int G_Cod1ActorPathRetired(")]
+    return (CHECK.replace("@LEASE@", lease).replace("@END@", function(ready, "ActorMapEndThink"))
+            .replace("@PATH_READ@", view))
 
 
 def main():
