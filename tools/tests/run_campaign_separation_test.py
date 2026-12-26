@@ -37,7 +37,8 @@ typedef struct {
  struct {int requestedCategory260,timer28,timer2c,timer34;}scriptedController;
 } cod1ActorRecord_t;
 typedef struct {cod1ActorLease_t lease;struct {int node0040;}rawGoal;} Sentient;
-typedef struct {float position[3];} C1AC14Node;
+typedef struct {float position[3];int kind;} C1AC14Node;
+static int C1AC14ReacquireNode(const C1AC14Node*n){return n->kind==13;}
 static cod1ActorRecord_t cod1Actors[32];
 static Sentient cod1Sentients[36];
 static unsigned cod1SentientByEntity[2048];
@@ -74,8 +75,8 @@ static int G_Cod1EntityCapture(gentity_t*e,GscEntityRef*out){
  *out=cod1Sentients[cod1SentientByEntity[slot]-1].lease.entity;
  return 1;
 }
-static int ActorMapCoverTravel(const cod1ActorRecord_t*a){return a->combat.active&&a->travel;}
-static int ActorMapCombatTravel(const cod1ActorRecord_t*a){return ActorMapCoverTravel(a);}
+static int ActorMapCoverTravel(const cod1ActorRecord_t*a){return a->combat.active&&a->travel&&a->turretMount.currentStack[0]==1;}
+static int ActorMapCombatTravel(const cod1ActorRecord_t*a){return a->combat.active&&a->travel;}
 static int ActorMapOverrideCurrent(const cod1ActorLease_t*l,int*a,int*i,unsigned mode,int now,int pain){
  return ActorLeaseValid(l)&&a==cod1GenericActors+l->actorIndex&&i==cod1ActorImmediate+l->actorIndex&&
     mode==1&&now==100&&!pain&&overKnown;
@@ -289,9 +290,22 @@ int main(void){
  touch(b,444); /* world prop with no Sentient */
  assert(scan(&self)==9);
  a->defaults.allocation.cell0134=0;
+ a->turretMount.currentStack[0]=1;
  cod1Sentients[3].rawGoal.node0040=1;
  assert(scan(&self)<0);
  claimKnown=1;
+ {
+  cod1ActorRecord_t previous=*a;
+  a->turretMount.currentStack[0]=2;claim.kind=13;
+  for(int action=200;action<=215;action++){
+   a->scriptedController.timer28=action;
+   a->travel=1;
+   assert((scan(&self)>=0)==(action==211||action==214||action==215));
+  }
+  claim.kind=6;assert(scan(&self)<0);
+  claim.kind=13;a->turretMount.currentStack[0]=4;assert(scan(&self)<0);
+  *a=previous;claim.kind=0;
+ }
  claim.position[0]=1.999f;
  assert(scan(&self)==9);
  claim.position[0]=2.f;

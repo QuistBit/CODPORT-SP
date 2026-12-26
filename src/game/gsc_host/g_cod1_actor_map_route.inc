@@ -56,17 +56,21 @@ static int ActorMapStopScan(const cod1ActorLease_t*l,int now,cod1ActorLease_t*co
   *contact=owner->mapPath.contact;return 1;
  }
  if((unsigned)COD1_ACTOR_CAPACITY!=C1AS14_ROWS||
-    (cod1Sentients[l->sentientIndex].rawGoal.node0040&&!ActorMapCoverTravel(cod1Actors+l->actorIndex))||
     (owner->defaults.allocation.cell0134&&((!owner->combat.active&&owner->defaults.allocation.cell0134!=1)||
      !ActorMapOverrideCurrent(l,cod1GenericActors+l->actorIndex,cod1ActorImmediate+l->actorIndex,
                               owner->defaults.allocation.cell0134,now,0))))return 0;
  /* 532A0 tests the actual claim, not the scripted destination.
   * The admitted walk/run/stop sources are distinct from grenade_cower. */
- if(!restricted&&cod1Sentients[l->sentientIndex].rawGoal.node0040){
+ if(cod1Sentients[l->sentientIndex].rawGoal.node0040){
   C1AC14Node n;
+  int action=owner->scriptedController.timer28;
   if(!ActorClaimRead(l,now,&n))return 0;
-  restricted=C1AS14AtClaim(g_entities[l->entity.slot].r.currentOrigin,n.position);
-  if(restricted<0)return 0;
+  if(!ActorMapCoverTravel(owner)&&!(owner->combat.active&&owner->turretMount.currentStack[0]==2&&
+     (action==211||action==214||action==215)&&C1AC14ReacquireNode(&n)))return 0;
+  if(!restricted){
+   restricted=C1AS14AtClaim(g_entities[l->entity.slot].r.currentOrigin,n.position);
+   if(restricted<0)return 0;
+  }
  }
  pool.owner=l->actorIndex;
  for(i=0;i<C1AS14_ROWS;i++){

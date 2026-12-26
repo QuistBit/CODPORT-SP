@@ -205,8 +205,18 @@ static int ActorMapCombatSearching(const cod1ActorRecord_t*a){
    (a->defaults.allocation.cell0120==3||a->defaults.allocation.cell0120==4)&&
    !a->pathGraphReceipt&&!C1PFWord(p,0x380);
  if(a->mapPath.category!=2)return 0;
- if(action==211)return a->defaults.allocation.cell0120==3&&
-   a->pathGraphReceipt&&a->pathGraphReceipt==a->goalGraphReceipt&&C1PFShort(p,0x380)>0;
+ if(action==211){
+  if(a->defaults.allocation.cell0120==4){
+   /* 5A520 retains mode 4 on the frame that acquired a point.
+    * 5AE40, including its empty-route branch, runs next time. */
+   return a->turretMount.currentStack[0]==2&&!a->combat.coverRoot&&ActorCoverBinding(a)&&
+     a->combat.receipt==a->goalGraphReceipt&&
+     (C1PFShort(p,0x380)>0?a->pathGraphReceipt==a->goalGraphReceipt:
+                            !a->pathGraphReceipt&&!C1PFWord(p,0x380));
+  }
+  return a->defaults.allocation.cell0120==3&&a->pathGraphReceipt&&
+    a->pathGraphReceipt==a->goalGraphReceipt&&C1PFShort(p,0x380)>0;
+ }
  if(action==207||action==209)return a->defaults.allocation.cell0120==4&&a->pathGraphReceipt&&
    a->pathGraphReceipt==a->goalGraphReceipt&&C1PFShort(p,0x380)>0;
  if(a->defaults.allocation.cell0120!=4)return 0;

@@ -262,7 +262,8 @@ static int ActorMapReacquireNodes(C1MapEngagement*c,const cod1ActorLease_t*targe
  int available=0,visible=0;
  float eye[3];
  if(!ActorMapPathOwner(c->operation)||a->pathPlanning||!a->goalGraphReceipt||
-    a->combat.receipt!=a->goalGraphReceipt||m->timer28!=205||t->rawGoal.node0040||
+    !a->alive||!a->combat.active||a->turretMount.currentStack[0]!=2||a->turretMount.currentTop||
+    a->combat.receipt!=a->goalGraphReceipt||m->timer28!=205||!ActorMapSearchClaim(c)||
     a->nativeThreatCount7c8>C1AC14_MAX||!ActorMapSearchPath(c))return 0;
  if(m->timer2c){
   if(!G_Cod1ReacquireSearch(a->goalGraphReceipt,team,c->now,l->serial,t->rawGoal.position,
@@ -276,7 +277,8 @@ static int ActorMapReacquireNodes(C1MapEngagement*c,const cod1ActorLease_t*targe
  }
  if(!a->nativeThreatCount7c8){*next=206;return 1;}
  n=a->combat.candidates+a->nativeThreatCount7c8-1;
- if(!G_Cod1CoverAvailable(a->goalGraphReceipt,team,c->now,l->serial,n,&available))return 0;
+ if(!C1AC14ReacquireNode(n)||
+    !G_Cod1CoverAvailable(a->goalGraphReceipt,team,c->now,l->serial,n,&available))return 0;
  if(available){
   v.c=c;v.target=*target;
   if(!ActorMapReacquireEye(target,f->target))return 0;
@@ -293,9 +295,19 @@ static int ActorMapReacquireNodes(C1MapEngagement*c,const cod1ActorLease_t*targe
   G_Printf("[combat node] owner=%u tick=%d node=%u available=%d visible=%d\n",
     l->entity.slot,c->now,n->index,available,visible);
  if(visible){
-  /* A reachable physical node must also be claimed before action 211. */
+  /* 5A520 claims only after 52270 accepts the physical destination.
+   * The route can already be empty at the selected point. Keep the
+   * ownership until the next movement decision in either case. */
   int built;
-  if(!ActorMapNodeRoute(c,target,n,&built)||built)return 0;
+  if(!ActorMapNodeRoute(c,target,n,&built))return 0;
+  if(built){
+   if(!ActorMapPathOwner(c->operation)||a->pathPlanning||!ActorMapSearchPath(c)||
+      !ActorMapRouteGoal(l,a)||!ActorLeaseValid(target)||!ActorRefEqual(&target->entity,&t->enemy)||
+      !ActorClaimChange(l,c->now,n))return 0;
+   a->nativeThreatCount7c8=0;
+   *next=211;
+   return 1;
+  }
  }
  --a->nativeThreatCount7c8;
  *next=205;

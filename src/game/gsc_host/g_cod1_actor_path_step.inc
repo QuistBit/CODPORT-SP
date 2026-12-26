@@ -840,14 +840,14 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
  const int aiming=combat&&!moving&&(!stopped||searching);
  const int rootMotion=aiming||dying||pain;
  const int category=rootMotion?a->mapPath.category:(stopped?7:1);
- const int searchEnd=searching&&a->mapPath.category==7;
+ const int searchHeading=searching&&(a->mapPath.category==7||m->timer28==211);
  if(!tree||memcmp(l,&r->lease,sizeof(*l))||!a->mapPath.frame||!ActorMapMovementState(a)||
     !a->mapPath.goal||!m->selectionSerial||
     (dying?m->currentSource!=GSC_MAP_DEATH:pain?m->currentSource!=GSC_MAP_PAIN:aiming?m->currentSource!=(cover||searching?a->mapPath.source:GSC_MAP_COMBAT):
      (stopped?m->currentSource!=a->mapPath.source:(m->currentSource<(moving?1:2)||m->currentSource>3)))||
     a->defaults.allocation.cell025c!=category||(!cover&&!dying&&a->nativeMode264)||m->nativeClass268!=cover||
-    (dying||pain?orientation!=1:combat?(searchEnd?(orientation!=3&&orientation!=4):
-      orientation!=(cover?1:aiming&&(!searching||m->timer28==211)?3:4)):
+    (dying||pain?orientation!=1:combat?(searchHeading?(orientation!=3&&orientation!=4):
+      orientation!=(cover?1:aiming&&!searching?3:4)):
      (a->defaults.allocation.cell0134?a->defaults.allocation.cell0134!=1:
       (orientation!=2&&orientation!=4&&(!stopped||orientation!=5))))||
     (a->mapPath.contact.serial&&((!stopped&&!aiming)||!ActorMapContactHeld(l,a)))||

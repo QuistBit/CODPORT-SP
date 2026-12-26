@@ -844,6 +844,26 @@ static void validateStop(void){
   side.mapPath.category=2;
   side.scriptedController.timer28=211;side.defaults.allocation.cell0120=3;
   assert(!ActorMapSelectedPath(&side));
+  {
+   cod1ActorRecord_t point=side,bad;
+   point.defaults.allocation.cell0120=4;point.turretMount.claimedNode40=1;
+   point.combat.coverRoot=0;cod1Sentients[0].rawGoal.node0040=22;
+   for(int count=0;count<=32;++count){
+    point.pathGraphReceipt=count?point.goalGraphReceipt:0;
+    C1PFSetWord(point.defaults.pathWords,0x380,count*65537u);
+    assert(ActorMapCombatSearching(&point)&&ActorMapSelectedPath(&point));
+    assert(!ActorMapCombatMoving(&point)&&!ActorMapCoverFiring(&point));
+    bad=point;bad.turretMount.claimedNode40=0;assert(!ActorMapSelectedPath(&bad));
+    bad=point;bad.pathGraphReceipt++;assert(!ActorMapSelectedPath(&bad));
+    bad=point;bad.combat.coverRoot=6;assert(!ActorMapSelectedPath(&bad));
+    bad=point;bad.turretMount.currentStack[0]=1;assert(!ActorMapSelectedPath(&bad));
+    bad=point;bad.mapPath.goal++;assert(!ActorMapSelectedPath(&bad));
+    bad=point;bad.combat.receipt++;assert(!ActorMapSelectedPath(&bad));
+   }
+   cod1Sentients[0].rawGoal.node0040=0;
+   assert(!ActorMapSelectedPath(&point));
+   puts("PASS 33 point selections before the first movement and 199 stale graph or claim states");
+  }
   side.pathGraphReceipt=side.goalGraphReceipt;
   C1PFSetShort((unsigned char*)side.defaults.pathWords,0x380,2);
   assert(ActorMapCombatSearching(&side)&&ActorMapSelectedPath(&side));

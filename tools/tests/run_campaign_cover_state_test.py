@@ -545,13 +545,14 @@ def main():
     returned = sight[sight.index("static int ActorMapCoverReceipt("):sight.index("static int ActorMapCombatReturnSame(")]
     timer = combat[combat.index("static void ActorMapCombatTimer(cod1ActorScriptedController_t*m,"):]
     queued = select[select.index("static int ActorMapCoverQueued("):]
+    search_point = combat[combat.index("static int ActorMapSearchClaim("):combat.index("static int ActorMapNodeRoute(")]
     def extract(name):
         start = registry.index(name)
         return registry[start:registry.index("\n}", start) + 2]
     code = CHECK.replace("/* transition */", "\n".join((
         extract("static float ActorFloatFromBits( uint32_t bits ) {"),
         extract("static int ActorQuantizeAngle( float input, float *out ) {"),
-        check, binding, queued[:queued.index("static int ActorMapCoverTravel(")], timer[:timer.index("\n}") + 2], retire, resume, transition, returned
+        check, binding, search_point, queued[:queued.index("static int ActorMapCoverTravel(")], timer[:timer.index("\n}") + 2], retire, resume, transition, returned
     )))
     code = code.replace("/* same or new cover */", combat[combat.index("/* GAME 58E10 is shared"):])
     with tempfile.TemporaryDirectory() as work:

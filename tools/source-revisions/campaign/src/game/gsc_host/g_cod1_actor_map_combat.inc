@@ -186,6 +186,20 @@ static int ActorCoverReplacement(const C1MapPathOperation*operation,const cod1Ac
  return operation&&((operation->interrupt&&ActorMapCoverQueued(a))||
    ((operation->cover||operation->coverRefresh)&&a->turretMount.currentStack[0]==1&&a->critical.stack[0]==1&&ActorCoverBinding(a)));
 }
+/* +40 can also be the temporary observation point chosen by 5A520.
+ * It has physical ownership, with no directional cover animation and
+ * no change to the scripted goal or the formation's +4C. */
+static int ActorMapSearchClaim(const C1MapEngagement*c){
+ const cod1ActorRecord_t*a=c->actor;
+ const cod1SentientRecord_t*s=c->member;
+ C1AC14Node n;
+ if(!s->rawGoal.node0040)return !s->claimGraph&&!a->turretMount.claimedNode40;
+ return a->combat.active&&a->turretMount.currentStack[0]==2&&!a->combat.coverRoot&&
+   a->combat.receipt==a->goalGraphReceipt&&ActorClaimRead(c->owner,c->now,&n)&&C1AC14ReacquireNode(&n);
+}
+static int ActorMapLeaveSearchPoint(C1MapEngagement*c){
+ return ActorMapSearchClaim(c)&&(!c->member->rawGoal.node0040||ActorClaimChange(c->owner,c->now,NULL));
+}
 static int ActorMapNodeRoute(C1MapEngagement*c,const cod1ActorLease_t*target,
  const C1AC14Node*n,int*pass){
  cod1ActorRecord_t*a=c->actor;
@@ -205,6 +219,8 @@ static int ActorMapNodeRoute(C1MapEngagement*c,const cod1ActorLease_t*target,
   /* During another interrupt, 586D0 may evaluate a replacement while
    * the previous reservation still protects its path. */
   if(memcmp(n,&owned,sizeof(owned))&&
+     !(a->turretMount.currentStack[0]==2&&a->scriptedController.timer28==205&&
+       C1AC14ReacquireNode(n)&&C1AC14ReacquireNode(&owned))&&
      !(ActorCoverReplacement(operation,a)&&C1AC14Valid(&owned)))return 0;
  }
  *pass=1;
@@ -328,6 +344,8 @@ static int ActorMapCoverAttempt(C1MapEngagement*c,const cod1ActorLease_t*target,
   * current graph and owner, then repeat the normal candidate search. */
  if(t->rawGoal.node0040){
   C1AC14Node held;
+  if(!search&&!a->nativeThreatCount7c8&&a->turretMount.currentStack[0]==2)
+   return ActorMapSearchClaim(c);
   if(!ActorCoverReplacement(c->operation,a)||
      !ActorClaimRead(c->owner,c->now,&held)||!C1AC14Valid(&held))return 0;
  }
@@ -495,11 +513,11 @@ static int ActorMapCoverReplace(void*ctx,int phase,int state,int related,int*out
  *out=0;
  if(phase==COD1_ACTOR_STATE_EXIT&&state==1&&(related==1||related==2))
   return ActorClaimRead(l,c->now,&n)&&ActorClaimChange(l,c->now,NULL);
- if(s->rawGoal.node0040||s->claimGraph||!a->turretMount.claimedNode40Known||
-    a->turretMount.claimedNode40||(s->defaults.team!=1&&s->defaults.team!=2))return 0;
+ if(!a->turretMount.claimedNode40Known||(s->defaults.team!=1&&s->defaults.team!=2))return 0;
  if(phase==COD1_ACTOR_STATE_EXIT&&state==2&&related==1)
   return a->scriptedController.timer28==202&&SentientLeaseForEntity(&s->enemy,&target)&&
-   ActorMapCoverOrder(c,&target)==1;
+   ActorMapCoverOrder(c,&target)==1&&ActorMapLeaveSearchPoint(c);
+ if(s->rawGoal.node0040||s->claimGraph||a->turretMount.claimedNode40)return 0;
  if(phase!=COD1_ACTOR_STATE_ENTER||(related!=1&&(related!=2||state!=1)))return 0;
  if(state==2)return 1;
  if(!SentientLeaseForEntity(&s->enemy,&target)||target.sentientIndex==l->sentientIndex)return 0;
@@ -642,7 +660,7 @@ static int ActorMapCombatGoalPath(C1MapEngagement*c,const cod1ActorLease_t*enemy
  C1PNActorRouteResult result={0};
  cod1ActorRouteRequest_t request={0};
  const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
- if(c->member->rawGoal.node0040||!ActorMapCombatOrder(a,c->member)||
+ if(!ActorMapSearchClaim(c)||!ActorMapCombatOrder(a,c->member)||
     !ActorMapRouteGoal(c->owner,a)||C1PFShort(p,0x380)>0||a->rawGoalCell078f)return 0;
  /* 5A42F and 5B136 both test the actual count after 51F90 returns.
   * A blocked query leaves the route empty until a later visit. */
@@ -674,6 +692,17 @@ static int ActorMapReacquireNodes(C1MapEngagement*,const cod1ActorLease_t*,int*)
 static int ActorMapPursuitStep(C1MapEngagement*,const cod1ActorLease_t*,int*);
 static int ActorMapSearchEnd(C1MapEngagement*,const cod1ActorLease_t*,int*,int*);
 static int ActorMapPursue(C1MapEngagement*,const cod1ActorLease_t*,int*);
+static void ActorMapSelectSearch(C1MapEngagement*c,int next){
+ cod1ActorRecord_t*a=c->actor;
+ cod1ActorScriptedController_t*m=&a->scriptedController;
+ /* A type-13 route keeps the search heading on the acquisition
+  * frame. Only a direct sidestep selects mode 3 here. */
+ a->defaults.allocation.cell0120=next==211&&m->timer28!=205?3:4;
+ if(next!=m->timer28)ActorMapCombatTimer(m,c->now,next);
+ a->mapPath.goal=a->goal.assignment;
+ a->mapPath.frame=c->operation->frame.request.generation;
+ a->mapPath.source=GSC_MAP_REACQUIRE;a->mapPath.category=2;a->mapPath.kind=0;
+}
 static int ActorMapFinishSearch(C1MapEngagement*c,const cod1ActorLease_t*enemy){
  cod1ActorRecord_t*a=c->actor;
  int next,source;
@@ -851,7 +880,7 @@ coverVisit:
  /* 5A42F can request a new path when none remains and the goal is out
   * of range. That request must be serviced before dispatching 59F50. */
  stage=5;
- if(t->rawGoal.node0040||!ActorMapCombatOrder(a,t))goto fail;
+ if(!ActorMapSearchClaim(&c)||!ActorMapCombatOrder(a,t))goto fail;
  {
   int due=ActorMapCombatNextPath(&c,C1PFShort(path,0x380));
   if(due<0)goto fail;
@@ -864,7 +893,7 @@ coverVisit:
   * sidestep request to the ordinary exposed combat decision. */
  if(m->timer28==210){
   stage=13;
-  if(C1PFShort(path,0x380)||!ActorMapFinishSearch(&c,&enemy))goto fail;
+  if(C1PFShort(path,0x380)||!ActorMapLeaveSearchPoint(&c)||!ActorMapFinishSearch(&c,&enemy))goto fail;
   return 1;
  }
  if(m->timer28>=202&&m->timer28<=211){
@@ -878,6 +907,9 @@ coverVisit:
      (visible>0&&!ActorMapReacquireFire(&operation->frame,&enemy,&fire,error,cap)))goto fail;
   if(g_debugMove.integer>1)G_Printf("[combat reacquire] owner=%u tick=%d sight=%.6f fire=%d path=%d\n",
     l->entity.slot,now,visible,fire,C1PFShort(path,0x380));
+  /* 5AE40 keeps the reservation through 53500. Both the return
+   * to fire and 5AD00 release it before the stationary scan. */
+  if(m->timer28==211&&(fire||!C1PFShort(path,0x380))&&!ActorMapLeaveSearchPoint(&c))goto fail;
   if(!fire){
    if(m->timer28==211){
     /* 5AEFE chooses the movement source only on the following think. */
@@ -911,14 +943,11 @@ coverVisit:
      stage=11;
      if(!ActorMapReacquireNodes(&c,&enemy,&next))goto fail;
     }else if(!ActorMapReacquireMove(&c,&enemy,&next))goto fail;
-    if(next!=m->timer28)ActorMapCombatTimer(m,now,next);
-    a->defaults.allocation.cell0120=next==211?3:4;
-    a->mapPath.goal=a->goal.assignment;
-    a->mapPath.frame=operation->frame.request.generation;
-    a->mapPath.source=GSC_MAP_REACQUIRE;a->mapPath.category=2;a->mapPath.kind=0;
+    ActorMapSelectSearch(&c,next);
     return 1;
    }
   }
+  if(m->timer28==205)a->nativeThreatCount7c8=0;
   ActorMapCombatTimer(m,now,200);
  }
  if(m->timer28==214||m->timer28==215){
