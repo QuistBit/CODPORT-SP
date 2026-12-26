@@ -121,7 +121,10 @@ static int ActorMapStopScan(const cod1ActorLease_t*l,int now,cod1ActorLease_t*pe
 #define ActorMapPathOwner(c) (current)
 #define ActorMapRouteGoal(l,a) (goal)
 #define ActorMapNewController(a,l,p) ((p)==3)
+/* Detours do not supply a death allocation or a pain command queue. */
 #define ActorMapDeathSource(a) 0
+#define ActorDeathLifetime(a) 0
+#define ActorMapPainStack(a) 0
 static int ActorMapContactPeer(const cod1ActorLease_t*l,const cod1ActorLease_t*p){
  return ActorLeaseValid(l)&&ActorLeaseValid(p)&&l->serial!=p->serial&&p->kind==2;
 }
@@ -618,7 +621,7 @@ def main():
         start = text.index("static int " + name + "(")
         return text[start:text.index("\n}", start) + 2] + "\n"
     peers += contact(select, "ActorMapCombatTravel") + contact(motion, "ActorMapContactState")
-    peers += contact(motion, "ActorMapContactHeld")
+    peers += contact(select, "ActorMapPainCurrent") + contact(motion, "ActorMapContactHeld")
     held = select.index("static int ActorMapCriticalStopOwner(")
     game = (
         select[held:select.index("\n}", held) + 2] + "\n"

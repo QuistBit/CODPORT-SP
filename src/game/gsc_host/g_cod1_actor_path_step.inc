@@ -153,7 +153,13 @@ static int ActorMapSeparationPeer(const cod1ActorLease_t*l,const cod1ActorLease_
 static int ActorMapContactHeld(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
  return l->kind==COD1_ACTOR_LEASE_ACTOR&&l->actorIndex<COD1_ACTOR_CAPACITY&&
    a==cod1Actors+l->actorIndex&&l->serial==a->serial&&ActorLeaseValid(l)&&
-   (ActorMapContactState(a)||ActorMapCombatRoot(a))&&ActorMapSeparationPeer(l,&a->mapPath.contact);
+   /* 4E187 follows 4DC40. A contact already stored on the Actor
+    * survives an actual ENTER 7 or SET 6, even if the outgoing walk
+    * no longer owns a route. Neither reaction can acquire a peer. */
+   (!a->alive?(a->turretMount.currentStack[0]==6&&ActorDeathLifetime(a)):
+    ActorMapPainCurrent(a)?ActorMapPainStack(a):
+    (ActorMapContactState(a)||ActorMapCombatRoot(a)))&&
+   ActorMapSeparationPeer(l,&a->mapPath.contact);
 }
 /* +770 and its two participants are checked separately from +11D0.
  * A stored contact can be a third allocation, including the player. */
@@ -215,6 +221,19 @@ static int ActorMapMovementState(const cod1ActorRecord_t*a){
  return a->alive?ActorMapSelectedPath(a):
     ActorMapDeathSource(a)&&a->scriptedController.currentSource==GSC_MAP_DEATH&&
     !a->defaults.allocation.cell0134&&!a->pathPlanning;
+}
+/* +770 belongs to the next travel decision at 53500. It is not a
+ * delay for pain or death. The installed reaction still has to own
+ * this selection, and +11D0 remains checked through movement and goal. */
+static int ActorMapStepObstacles(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,
+                                 int now,int stopped,int aiming,int waiting){
+ const int reacting=!a->alive||ActorMapPainCurrent(a);
+ if(a->mapPath.contact.serial&&
+    ((!stopped&&!aiming&&!reacting)||!ActorMapContactHeld(l,a)))return 0;
+ if(reacting)return now>=0&&a->mapPath.timeout>=0&&a->mapPath.timeout-now<=500&&
+   a->mapPath.source==(a->alive?GSC_MAP_PAIN:GSC_MAP_DEATH)&&
+   a->scriptedController.currentSource==a->mapPath.source;
+ return a->mapPath.timeout<=now||waiting||ActorMapStopDelay(a,now);
 }
 static int ActorMapPositionOnGraph(const cod1ActorLease_t*,const cod1ActorRecord_t*,uint64_t);
 static int ActorMapMovementCheck(const C1MapMovement*c,uint64_t interestGraph){
@@ -850,8 +869,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
       orientation!=(cover?1:aiming&&!searching?3:4)):
      (a->defaults.allocation.cell0134?a->defaults.allocation.cell0134!=1:
       (orientation!=2&&orientation!=4&&(!stopped||orientation!=5))))||
-    (a->mapPath.contact.serial&&((!stopped&&!aiming)||!ActorMapContactHeld(l,a)))||
-    (a->mapPath.timeout>q->now&&!waiting&&(dying||!ActorMapStopDelay(a,q->now))))goto fail;
+    !ActorMapStepObstacles(l,a,q->now,stopped,aiming,waiting))goto fail;
  stage=1;
  if(a->mapPath.contact.serial){
   c.contact=a->mapPath.contact;
@@ -1061,9 +1079,10 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
     e->r.currentAngles[1],e->r.currentOrigin[0],e->r.currentOrigin[1],e->r.currentOrigin[2]);
  return 1;
 fail:
- G_Printf("[map step] refused owner=%u tick=%d stage=%d lease=%d source=%d class=%d category=%d mode=%d orient=%d/%d slot=%u ms=%u mask=%x life=%d same=%d ground=%d/%d hit=%u root=%.6f %.6f stride=%.4f length=%.3f\n",
+ G_Printf("[map step] refused owner=%u tick=%d stage=%d lease=%d source=%d class=%d category=%d mode=%d orient=%d/%d peer=%u until=%d slot=%u ms=%u mask=%x life=%d same=%d ground=%d/%d hit=%u root=%.6f %.6f stride=%.4f length=%.3f\n",
   l->entity.slot,q->now,stage,!memcmp(l,&r->lease,sizeof(*l)),m->currentSource,m->nativeClass268,
   a->defaults.allocation.cell025c,a->nativeMode264,a->defaults.allocation.cell0120,a->defaults.allocation.cell0134,
+  a->mapPath.contact.serial?(unsigned)a->mapPath.contact.entity.slot:2047u,a->mapPath.timeout,
   C1APU(life,0x3c),C1APU(life,0x48),ActorPredictionMask(life),
   !memcmp(e->r.currentOrigin,position,12),stage?ActorMapMovementCurrent(&c):0,
   C1APS(life,0x18),s.ground,hit,t->root.q2[0],t->root.q2[1],plan.step,C1PFFloat(c.path,0x3ac));
@@ -1085,11 +1104,13 @@ static int ActorMapGoalFrame(C1MapPoseCall*p){
  int before=a->rawGoalCell078f,inRange,notify;
  if(!ActorMapPublishCurrent(p)||!ActorLeaseValid(l)||a->mapPath.frame!=q->generation||
     !assignment||a->mapPath.goal!=assignment||
-    /* STEP can retain a live peer while combat uses root motion.
-     * Its category does not change the script goal or its waiter. */
-    (a->mapPath.contact.serial&&(!ActorMapContactHeld(l,a)||
-     (!ActorMapStopped(a)&&!(a->combat.active?(ActorMapRetainedStop(a)||ActorMapCombatRoot(a)):
-                                               ActorMapTravelStop(a,q->now)))))||
+    /* The existing contact follows the selected root through the
+     * post-move range check. It cannot grant a new goal or movement. */
+    (a->mapPath.contact.serial&&
+     ((!a->alive||ActorMapPainCurrent(a))?!ActorMapStepObstacles(l,a,q->now,0,0,0):
+      (!ActorMapContactHeld(l,a)||
+       (!ActorMapStopped(a)&&!(a->combat.active?(ActorMapRetainedStop(a)||ActorMapCombatRoot(a)):
+                                                 ActorMapTravelStop(a,q->now))))))||
     !ActorMapRouteGoal(l,a)||(s->rawGoal.node0040&&!ActorCoverBinding(a))||
     ((s->rawGoal.node004c||s->followPending)&&!ActorFollowTarget(s))||
     memcmp(e->r.currentOrigin,a->nativeData.entity.origin,12))return 0;

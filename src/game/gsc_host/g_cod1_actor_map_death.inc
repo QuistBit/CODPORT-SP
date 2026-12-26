@@ -264,6 +264,9 @@ static int ActorMapDeathStep(C1MapPoseCall*c){
  /* 595B0 selects the death MAIN with default category 4. The
   * controller consumes the current +264 override at selection. */
  if(a->turretMount.currentStack[0]!=6||(m->timer28!=400&&m->timer28!=401))return 0;
+ /* Dispatch the stored neighbour after the state change, before
+  * 59510 can retire the path. Do not clear the +770 travel timer. */
+ if(!ActorMapContactDispatch(l,a,now))return 0;
  if(m->timer28==400&&now-m->timer2c>=750){
   if(!ActorDeathDetach(c))return 0;
   ActorMapCombatTimer(m,now,401);++m->revision;

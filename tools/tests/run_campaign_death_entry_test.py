@@ -75,6 +75,12 @@ static cod1ActorRecord_t cod1Actors[1];
 typedef struct { int active,hasDObj;uint64_t topologySerial;unsigned contents; } cod1SpatialActorState_t;
 static struct { struct { int linked; } r; } g_entities[1];
 static int failure,traces,released,links,detached;
+static int reactionDispatches;
+static int ActorMapContactDispatch(const cod1ActorLease_t*l,cod1ActorRecord_t*a,int now){
+ assert(l&&a==cod1Actors&&!a->alive&&a->turretMount.currentStack[0]==6&&!a->critical.command_count);
+ assert(a->scriptedController.timer28==400||a->scriptedController.timer28==401);
+ ++reactionDispatches;return failure!=12;
+}
 static int ActorDeathDetach(C1MapPoseCall*c){++detached;return failure!=9;}
 static int ActorThreatSigned(uint32_t n){int32_t s;memcpy(&s,&n,4);return s;}
 static int ActorLeaseValid(const cod1ActorLease_t*l){return l&&!l->actorIndex;}
@@ -423,7 +429,10 @@ int main(void){
   assert(!cod1Sentients->rawGoal.node0040&&released==claim&&traces==sample);
   assert(a->pose.bodyPitch==(sample?13:5)&&a->pose.feetPitch==(sample?0:-5));
   if(!sample)assert(a->pose.duration==((category!=8&&dur>0&&start+dur<now)?0:dur));
-  assert(ActorMapDeathStep(&c)&&released==claim&&traces==sample);
+  { int count=reactionDispatches;
+   failure=12;assert(!ActorMapDeathStep(&c)&&reactionDispatches==count+1);
+   failure=0;assert(ActorMapDeathStep(&c)&&released==claim&&traces==sample&&reactionDispatches==count+2);
+  }
   /* The current category belongs to this selection. A subsequent
    * animMode store is consumed by the following selection. */
   {

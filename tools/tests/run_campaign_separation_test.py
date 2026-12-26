@@ -12,6 +12,7 @@ CHECK = r"""
 #include <string.h>
 #include "bg_cod1_actor_stop14.h"
 #include "bg_cod1_actor_gait14.h"
+#include "cod1_gsc/gsc_map_ordinary_source.h"
 
 enum {COD1_ACTOR_CAPACITY=32,COD1_SENTIENT_CAPACITY=36,ENTITYNUM_WORLD=2046,
       COD1_ACTOR_LEASE_ACTOR=1,COD1_ACTOR_LEASE_PLAYER=2};
@@ -33,8 +34,8 @@ typedef struct {
   unsigned char pathWords[C1PF_BYTES];
  }defaults;
  struct {C1ContactOwner hit;}contacts;
- struct {cod1ActorLease_t contact;int timeout;}mapPath;
- struct {int requestedCategory260,timer28,timer2c,timer34;}scriptedController;
+ struct {cod1ActorLease_t contact;int timeout,source;}mapPath;
+ struct {int requestedCategory260,timer28,timer2c,timer34,currentSource;}scriptedController;
 } cod1ActorRecord_t;
 typedef struct {cod1ActorLease_t lease;struct {int node0040;}rawGoal;} Sentient;
 typedef struct {float position[3];int kind;} C1AC14Node;
@@ -106,12 +107,21 @@ static int ActorGoalLease(const GscEntityRef*ref,cod1ActorLease_t*l){
  *l=cod1Sentients[cod1SentientByEntity[ref->slot]-1].lease;
  return ActorRefEqual(ref,&l->entity)&&ActorLeaseValid(l);
 }
+/* Only the lifetime and stack providers are fixture inputs. The
+ * neighbour leases, dispatch and movement admission run the host code. */
+static int reactionOwned;
+static int ActorDeathLifetime(const cod1ActorRecord_t*a){return reactionOwned&&!a->alive;}
+static int ActorMapPainCurrent(const cod1ActorRecord_t*a){
+ return a->alive&&a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==7;
+}
+static int ActorMapPainStack(const cod1ActorRecord_t*a){return reactionOwned&&ActorMapPainCurrent(a);}
+static int ActorMapStopDelay(const cod1ActorRecord_t*a,int now){assert(0);return 0;}
 /* actual code */
 
 static cod1ActorLease_t bind(unsigned i,unsigned s,unsigned slot,float x){
  cod1ActorLease_t l={{1,slot,4},i,s,COD1_ACTOR_LEASE_ACTOR,500+s};
  cod1ActorRecord_t*a=cod1Actors+i;
- a->activation=0;a->owner=l.entity;a->serial=l.serial;a->sentientIndex=s;
+ a->activation=0;a->alive=1;a->owner=l.entity;a->serial=l.serial;a->sentientIndex=s;
  a->combat.active=a->travel=1;a->defaults.lifeWords[(0x35c-0x26c)/4]=2047;
  a->defaults.allocation.cell025c=7;
  cod1SentientByEntity[slot]=s+1;cod1Sentients[s].lease=l;
@@ -353,6 +363,60 @@ int main(void){
   BAD_CLIENT(a->mapPath.contact.sentientIndex,3);
   BAD_CLIENT(a->mapPath.contact.kind,COD1_ACTOR_LEASE_ACTOR);
 #undef BAD_CLIENT
+ {
+  const cod1ActorRecord_t old=*a,neighbour=*b;
+  const float distances[]={0.f,8.f,29.999f,30.f,37.499f,37.5f,38.f,64.f};
+  const float oldPeer=g_entities[first.entity.slot].r.currentOrigin[0];
+  unsigned n=0;
+  for(int pain=0;pain<2;pain++)for(int client=0;client<2;client++)
+  for(int chain=0;chain<2;chain++)for(int oldWalk=0;oldWalk<2;oldWalk++)
+  for(int link=0;link<2;link++)for(int j=0;j<8;j++){
+   const cod1ActorLease_t peer=client?player:first;
+   const float d=distances[j];
+   const int far=d>=37.5f,resume=!far&&d>=30.f&&!chain&&oldWalk;
+   *a=old;*b=neighbour;
+   a->travel=a->combat.active=0;
+   a->alive=pain;a->turretMount.currentStack[0]=pain?2:6;
+   a->turretMount.currentTop=pain;a->turretMount.currentStack[1]=7;
+   a->mapPath.contact=peer;b->mapPath.contact=link?self:next;
+   a->chain=chain;a->defaults.allocation.cell025c=oldWalk?7:4;
+   a->scriptedController.requestedCategory260=0;
+   a->mapPath.timeout=600;
+   C1PFSetShort(p,0x380,2);C1PFSetFloat(p,0x398,-1.f);C1PFSetFloat(p,0x39c,0.f);
+   g_entities[peer.entity.slot].r.currentOrigin[0]=d;
+   reactionOwned=0;
+   assert(!ActorMapContactDispatch(&self,a,100));
+   reactionOwned=1;
+   ++a->mapPath.contact.entity.generation;
+   assert(!ActorMapContactDispatch(&self,a,100));
+   --a->mapPath.contact.entity.generation;
+   if(!pain){
+    a->turretMount.currentStack[0]=2;assert(!ActorMapContactDispatch(&self,a,100));
+    a->turretMount.currentStack[0]=6;
+   }
+   assert(ActorMapContactDispatch(&self,a,100));
+   assert(a->mapPath.contact.serial==((far||resume)?0:peer.serial));
+   assert(b->mapPath.contact.serial==((!client&&far&&link)?0:(link?self:next).serial));
+   assert(a->scriptedController.requestedCategory260==resume&&a->mapPath.timeout==600);
+   a->scriptedController.currentSource=3;
+   a->mapPath.source=pain?GSC_MAP_PAIN:GSC_MAP_DEATH;
+   assert(!ActorMapStepObstacles(&self,a,100,0,0,0));
+   a->scriptedController.currentSource=a->mapPath.source;
+   assert(ActorMapStepObstacles(&self,a,100,0,0,0));
+   assert(ActorMapStepObstacles(&self,a,750,0,0,0));
+   assert(!ActorMapStepObstacles(&self,a,99,0,0,0));
+   a->mapPath.timeout=-1;assert(!ActorMapStepObstacles(&self,a,100,0,0,0));
+   a->mapPath.timeout=0;
+   if(a->mapPath.contact.serial){
+    ++a->mapPath.contact.serial;assert(!ActorMapStepObstacles(&self,a,100,0,0,0));
+   }
+   ++n;
+  }
+  printf("PASS %u death and pain contact steps with stored peers, deadlines and reciprocal cleanup\n",n);
+  *a=old;*b=neighbour;
+  g_entities[first.entity.slot].r.currentOrigin[0]=oldPeer;
+  g_entities[0].r.currentOrigin[0]=29.99f;
+ }
   g_entities[0].r.currentOrigin[0]=37.5f;b->mapPath.contact=self;
   assert(ActorMapContactDispatch(&self,a,100)&&!a->mapPath.contact.serial);
   assert(b->mapPath.contact.serial==self.serial&&!memcmp(saved,p,sizeof(saved)));
@@ -402,7 +466,8 @@ def main():
     route = (host / "g_cod1_actor_map_route.inc").read_text(encoding="utf-8")
     parts = []
     for source, names in [(motion, ["ActorMapContactPeer", "ActorMapContactState", "ActorMapPlayerObstacle",
-                                    "ActorMapSeparationPeer", "ActorMapContactHeld", "ActorMapRootPeerCurrent"]),
+                                    "ActorMapSeparationPeer", "ActorMapContactHeld", "ActorMapStepObstacles",
+                                    "ActorMapRootPeerCurrent"]),
                           (route, ["ActorMapRouteFailure", "ActorMapStopScan", "ActorMapRestSource", "ActorMapContactDispatch"])]:
         for name in names:
             start = source.index("static int " + name + "(")

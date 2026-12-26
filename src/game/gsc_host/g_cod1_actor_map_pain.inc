@@ -205,7 +205,10 @@ static int ActorMapPainStep(GscSession*s,uint64_t id,C1MapPathOperation*operatio
    return 0;
   }
  }
- if(!G_Cod1GscMapActorPain(f->clock.q,f->borrowed)||!ActorMapPathOwner(operation)||
+ /* A completed pain MAIN returns to ordinary dispatch above. A
+  * continuing one keeps the same neighbour checks on its own step. */
+ if(!ActorMapContactDispatch(l,a,now)||
+    !G_Cod1GscMapActorPain(f->clock.q,f->borrowed)||!ActorMapPathOwner(operation)||
     !ActorLeaseValid(l)||!ActorMapPainCurrent(a)||
     (now-m->painEnteredMs>=500&&!ActorPainRelay(l,now))||
     !ActorMapPathObserve(operation,error,cap))return 0;

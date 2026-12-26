@@ -79,6 +79,12 @@ static int ActorClaimChange(const cod1ActorLease_t*l,int n,const C1AC14Node*node
  cod1Actors->turretMount.claimedNode40=0;return 1;
 }
 static int ActorMapOrdinaryStack(const cod1ActorRecord_t*);
+static int dispatches,stale;
+static int ActorMapContactDispatch(const cod1ActorLease_t*l,cod1ActorRecord_t*a,int now){
+ assert(ActorLeaseValid(l)&&a==cod1Actors&&now==level.time);
+ assert(a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==7&&!a->critical.command_count);
+ ++dispatches;return !stale;
+}
 static int ActorMapPathObserve(C1MapPathOperation*p,char*err,size_t cap){
  assert(ActorMapPathOwner(p)&&ActorMapOrdinaryStack(cod1Actors));++sight;return fail!=3;
 }
@@ -220,13 +226,15 @@ int main(void){
  cod1ActorScriptedController_t*m=&a->scriptedController;
  for(int base=1;base<=2;base++)for(int fault=0;fault<=15;fault++)lost(base,fault);
  puts("PASS loss of target from cover or combat, 30 refused transitions, retained goal and timers");
+ start(2);stale=1;assert(step(17000)==-1&&dispatches==1&&!pain&&!sight);
+ stale=dispatches=0;
  start(2);assert(step(17000)==1&&m->painEnteredMs==17000&&m->criticalEnteredMs==880);
  assert(step(17000)==1&&!query&&pain==2&&sight==2);
  assert(step(17050)==1&&step(17450)==1&&!notice&&query==2);
  assert(step(17500)==1&&notice==1&&!a->damageAttacker.serial&&a->damageReportedEpoch==5);
  assert(step(17550)==1&&notice==1&&query==4&&pain==6&&sight==6);
  live=GSC_MAP_PAIN_ENDED;
- assert(step(17600)==0&&notice==1&&query==5&&pain==6&&attempt==1);
+ assert(step(17600)==0&&notice==1&&query==5&&pain==6&&attempt==1&&dispatches==6);
  assert(!a->turretMount.currentTop&&m->timer28==202&&m->base_entered_ms==420&&!a->critical.command_count);
  start(2);assert(step(17000)==1);visible=1;live=GSC_MAP_PAIN_ENDED;
  assert(step(17050)==0&&notice==1&&m->timer28==200&&attempt==1);
