@@ -108,6 +108,13 @@ static int C1AF14CorridorClear(const unsigned char*p,const C1AF14Frame*v,const C
     return (double)lateralX*lateralX+(double)lateralY*lateralY>=900.0;
 }
 
+/* 53A21 checks the Sentient of the entity hit by the candidate.
+ * Neither native WORLD (2046) nor NONE (2047) owns one. Keep the
+ * physical hit intact. A real slot still needs its separate binding. */
+static int C1AF14PossibleContact(const C1AF14Member*r,float squared){
+    return squared<900.f&&r->hit!=2046&&r->hit!=2047;
+}
+
 /* The owner supplies normalized movement after 539CE, including a peer
  * yielding to this actor. A close hit may create a new +11D0 link
  * (53A21), so defer it together with any real yielding decision. */
@@ -118,7 +125,7 @@ static int C1AF14ActorClear(const unsigned char*p,const C1AF14Frame*v,const C1AF
     float u,w;
     const float *velocity=v->velocity;
     if(r->motionKnown!=1 || !C1MMP14_Vec(r->delta) || !C1MMP14_Vec(velocity) ||
-       (unsigned)v->inRange>1u || (squared<900.f&&r->hit!=2047))return 0;
+       (unsigned)v->inRange>1u || C1AF14PossibleContact(r,squared))return 0;
     u=(float)((double)r->delta[0]*20.0);
     w=(float)((double)r->delta[1]*20.0);
     if((double)u*u+(double)w*w>=1.0){

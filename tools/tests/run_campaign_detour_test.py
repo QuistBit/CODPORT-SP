@@ -220,13 +220,14 @@ static void owners(void){
 /* Compare every byte, including the two retry clocks, the one-hop
  * wait, contact count and the three-point path after each decision.
  * The reference used the same synthetic hull, slots and flat floor. */
-static void combatDetours(void){
+static void combatDetours(int world){
  static const int action[4]={100,211,214,215};
  static const float d[8]={32,37.4998f,37.5f,50,59.99f,60,63,79};
+ static const float close[8]={15.25f,22,25,27.5f,29,29.5f,29.999f,30};
  static const int blocks[4]={7,0,1,3};
  int n;
  unsigned char p[C1PF_BYTES],out[C1PF_BYTES];
- FILE *results=fopen("combat.bin","wb");
+ FILE *results=fopen(world?"world.bin":"combat.bin","wb");
  assert(results&&sizeof(int)==4&&sizeof(p)==984);
  for(n=0;n<32768;n++){
   C1AF14Frame v;
@@ -238,7 +239,8 @@ static void combatDetours(void){
   v.category=n&4?7:1;v.goal[0]=n&8?32.0f:-110.0f;v.inRange=0;
   v.goalRadius=50;v.personalSpace=40;
   v.timeout=n&256?6750:6500;v.deadline=n&128?7300:6450;
-  r->trBase[0]=d[(n>>9)&7];r->goalKnown=1;r->inRange=!!(n&16);
+  r->trBase[0]=(world?close:d)[(n>>9)&7];r->hit=world?2046:2047;
+  r->goalKnown=1;r->inRange=!!(n&16);
   r->yieldsToOwner=!!(n&32);r->category=r->yieldsToOwner?7:1;
   C1PFSetShort(p,0x38a,n&64?81:2047);
   C1PFSetFloat(p,0x3ac,9.83f);C1PFSetFloat(p,0x3b0,0.001f);
@@ -257,7 +259,16 @@ static void combatDetours(void){
  assert(!fclose(results));
 }
 int main(void){
- combatDetours();
+ combatDetours(0);
+ combatDetours(1);
+ {
+  C1AF14Member r={0};
+  for(int hit=0;hit<=2048;hit++){
+   r.hit=hit;
+   assert(C1AF14PossibleContact(&r,899.999f)==(hit!=2046&&hit!=2047));
+   assert(!C1AF14PossibleContact(&r,900));
+  }
+ }
  unsigned char p[C1PF_BYTES],out[C1PF_BYTES],old[C1PF_BYTES],before[C1PF_BYTES];
  C1AF14Frame v;
  C1AF14Stage step,saved;
@@ -572,6 +583,11 @@ def main():
                         "/I" + str(ROOT / "src/game"), "/I" + str(ROOT / "src/qcommon"),
                         *flags, "detour.c", "/link", "/incremental:no"], cwd=path, check=True)
         subprocess.run([path / "detour.exe"], cwd=path, check=True)
+        wall = (path / "world.bin").read_bytes()
+        digest = hashlib.sha256(wall).hexdigest()
+        if len(wall) != 32768 * 1008 or digest != "b683f6634c1412e616189a1d857bea5aec283f334d1e080a20a56a3f8d3eee19":
+            raise ValueError(f"close WORLD hit decisions {len(wall)} bytes, SHA-256 {digest}")
+        print("PASS 32768 close WORLD hits with retained combat paths and retry clocks", digest)
         result = (path / "combat.bin").read_bytes()
         digest = hashlib.sha256(result).hexdigest()
         if len(result) != 32768 * 1008 or digest != "38db2c0ada73acfd73fbe536034bd42a08753a6a0dffe31d3222305842a432ed":

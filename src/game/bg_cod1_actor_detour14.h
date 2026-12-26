@@ -160,7 +160,7 @@ static int C1AD14Inner(unsigned char *p,const C1AF14Frame *v,C1AF14Stage *s,
     r=v->members+s->nearIndex;
     if(!player&&(r->kind!=C1AF14_ACTOR||r->motionKnown!=1||r->team!=v->members[v->owner].team||
        !C1MMP14_Vec(r->delta)||!C1MMP14_Vec(v->velocity)||(unsigned)v->inRange>1u||
-       (s->nearSquared<900.f&&r->hit!=2047)))return 0;
+       C1AF14PossibleContact(r,s->nearSquared)))return 0;
     /* 54645 keeps the path, clears the retry and delays travel for
      * half a second. A peer yielding to us cannot take this branch
      * in reverse. The owner still has to complete the stationary scan
