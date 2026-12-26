@@ -815,7 +815,10 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
  stage=1;
  routeQuery=ActorMapRouteQuery(l,a,q->now);
  if(routeQuery==C1_ROUTE_INVALID)goto done;
- if(t->enemyKnown&&(t->enemy.epoch||a->combat.active)){
+ if(!t->enemyKnown)goto done;
+ if(t->enemy.epoch||a->combat.active){
+  C1MapEngagement goal={l,a,t,q->now,c,s,id};
+  int enter=1;
   stage=11;
   if(run){
    /* The returning scripted visit has already done its observation.
@@ -823,11 +826,16 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
    c->returned=run;c->completion=*run;
    memcpy(&c->actor,a,sizeof(*a));memcpy(&c->sentient,t,sizeof(*t));
   }
-  if(!ActorMapCombatStep(s,id,c,error,cap))goto done;
-  goto selected;
+  if(!a->combat.active&&!ActorMapGoalCombat(&goal,&enter))goto done;
+  if(enter){
+   if(!ActorMapCombatStep(s,id,c,error,cap))goto done;
+   goto selected;
+  }
+  if(g_debugMove.integer>1&&q->now%500==0)
+   G_Printf("[map goal sight] owner=%u tick=%d enemy=%u state=4 goal=%llu\n",
+    l->entity.slot,q->now,t->enemy.slot,(unsigned long long)a->goal.assignment);
  }
- if(!t->enemyKnown||t->enemy.epoch||
-    (a->mapPath.contact.serial&&!ActorMapContactHeld(l,a))||
+ if((a->mapPath.contact.serial&&!ActorMapContactHeld(l,a))||
     (a->mapPath.timeout>q->now&&!leftCombat&&!ActorMapOrdinaryWait(a,q->now))||!isfinite(v.radius)||v.radius<0||
     !isfinite(a->nativeData.actor.cell074c)||a->nativeData.actor.cell074c<0)goto done;
  if(!C1PFShort((const unsigned char*)a->defaults.pathWords,0x380)&&

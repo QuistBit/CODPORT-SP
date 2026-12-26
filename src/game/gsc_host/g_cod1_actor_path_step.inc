@@ -24,8 +24,8 @@ static const c1ar14Root_t*ActorMapMotionRoot(unsigned n){
  return ActorMapClipRead(n,cod1EntityEpoch,&read)?(const c1ar14Root_t*)read.root:NULL;
 }
 
-/* A scripted stop can still own MAIN on the first update that selects
- * an enemy. It has a Sentient target but no combat-state mirror yet. */
+/* A scripted MAIN can select an enemy before its combat-state mirror.
+ * State 4 may keep moving while a team-two target is hidden. */
 typedef struct C1MapNotice {
  cod1ActorLease_t target;
  unsigned team;
@@ -39,7 +39,10 @@ static int ActorMapNoticeRead(const cod1ActorLease_t*l,const cod1ActorRecord_t*a
  C1MapNotice v;
  memset(&v,0,sizeof(v));
  v.team=s->defaults.team;v.action=a->scriptedController.timer28;
- if(!a->alive||a->combat.active||a->mapPath.source!=1||
+ if(!a->alive||a->combat.active||
+    (a->mapPath.source!=1&&(v.team!=2||
+     (a->mapPath.source!=2&&a->mapPath.source!=3)||
+     (a->mapPath.category!=1&&a->mapPath.category!=7)))||
     a->defaults.allocation.cell0120!=4||a->defaults.allocation.cell0134||
     (v.team!=1&&v.team!=2)||!s->enemyKnown||!s->enemy.epoch||
     !SentientLeaseForEntity(&s->enemy,&v.target)||!v.target.serial||
@@ -56,6 +59,7 @@ static int ActorMapNoticeRead(const cod1ActorLease_t*l,const cod1ActorRecord_t*a
   * Team two checks sight unless sidestepping. Its hidden branch uses
   * 552C0, which retains the heading at a stop. */
  v.face=v.team==1||v.action==211||v.visibility>0;
+ if(a->mapPath.source!=1&&v.face)return 0;
  memcpy(out,&v,sizeof(v));return 1;
 }
 
@@ -876,7 +880,10 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
   interest=ActorMapInterestMode(C1PFShort(c.path,0x380),v[0],v[1]);
   if(interest<0)goto fail;
   if(from->enemy.epoch){
-   if(!stopped||!interest||!ActorMapNoticeRead(l,a,q->now,&c.notice))goto fail;
+   /* An unseen opponent keeps 552C0's path heading (or the current
+    * heading at rest) and excludes the no-enemy interest scan. */
+   if(!ActorMapNoticeRead(l,a,q->now,&c.notice)||
+      (c.notice.face&&(!stopped||!interest)))goto fail;
    interest=0;
   }
  }

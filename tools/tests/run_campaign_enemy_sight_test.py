@@ -26,8 +26,8 @@ typedef struct {
  int activation,pathPlanning;
  uint64_t pathGraphReceipt;
  struct {int active,nextPath;} combat;
- struct {int source;} mapPath;
- struct {uint32_t pathWords[256],cell0774;struct {int cell0120,cell0134;} allocation;} defaults;
+ struct {int source,category;} mapPath;
+ struct {uint32_t pathWords[256],cell0774;struct {int cell0120,cell0134,defaultsightlatency;} allocation;} defaults;
  struct {int timer28;} scriptedController;
 } cod1ActorRecord_t;
 typedef struct {
@@ -437,6 +437,56 @@ static void noticed(void){
  }
  printf("PASS %d stationary enemy selections, both teams, 10 actions and %d rejections\n",count,count*11);
 }
+static void goalCombat(void){
+ const int age[]={0,1,249,250,251,500,700,4000};
+ const float values[]={0,.01f,.75f,1};
+ int count=0,routes=0;
+ for(unsigned team=1;team<=2;++team)for(int j=0;j<8;++j)
+ for(int k=0;k<4;++k)for(int passed=0;passed<2;++passed)for(int future=0;future<2;++future){
+  C1MapEngagement c=reset(team,1,250050-age[j]);
+  cod1ActorRecord_t*a=c.actor;
+  uint32_t*w=a->observations.row[1].word;
+  int enter=-1,ask=team==2&&age[j]>250;
+  a->alive=1;a->defaults.allocation.cell0120=4;a->defaults.allocation.defaultsightlatency=250;
+  a->scriptedController.timer28=500;
+  w[0]=passed;memcpy(w+1,values+k,4);w[7]=future?INT_MAX:level.time;
+  answer=values[k^1];op.actor=*a;
+  assert(ActorMapGoalCombat(&c,&enter)&&enter==(team==1||(ask?answer:values[k])>0));
+  assert(queries==ask&&ActorMapPathPlanning(&op)&&!a->combat.active);
+  assert(ActorRefEqual(&target.entity,&c.member->enemy)&&w[7]==(future?INT_MAX:level.time));
+  assert(ActorMapGoalCombat(&c,&enter)&&queries==ask);
+  if(!enter){
+   for(int source=2;source<=3;++source)for(int category=1;category<=7;category+=6){
+    C1MapNotice v={0};
+    a->mapPath.source=source;a->mapPath.category=category;
+    assert(ActorMapNoticeRead(&owner,a,level.time,&v)&&!v.face&&v.team==2&&!v.visibility);
+    assert(v.target.serial==target.serial&&v.action==500);
+    ++a->observationTargets[1].serial;
+    assert(!ActorMapNoticeRead(&owner,a,level.time,&v));--a->observationTargets[1].serial;
+    ++routes;
+   }
+  }
+  ++count;
+ }
+ for(int j=0;j<10;j++){
+  C1MapEngagement c=reset(2,1,249650);int enter=-1;
+  c.actor->defaults.allocation.defaultsightlatency=250;
+  if(j==0)c.actor->combat.active=1;
+  if(j==1)cod1Sentients[0].enemyKnown=0;
+  if(j==2)cod1Sentients[0].enemy.epoch=0;
+  if(j==3)cod1Sentients[0].defaults.team=3;
+  if(j==4)cod1Sentients[1].defaults.team=2;
+  if(j==5)cod1Sentients[0].enemy.generation++;
+  op.actor=*c.actor;op.sentient=cod1Sentients[0];
+  if(j==6)++op.actor.activation;
+  if(j==7)alive=0;
+  if(j==8)change=1;
+  if(j==9)change=2;
+  assert(!ActorMapGoalCombat(&c,&enter)&&enter==-1&&queries==(j>=8));
+ }
+ assert(count==256&&routes==128);
+ printf("PASS %d script goal decisions, %d hidden route headings and 10 rejected transitions\n",count,routes);
+}
 static void deadline(void){
  int count=0,negative=0;
  for(unsigned team=1;team<=2;team++)for(int variant=0;variant<2;variant++){
@@ -504,6 +554,7 @@ static void deadline(void){
  printf("PASS %d deadline and path publications before short sight, %d rejected changes\n",count,negative);
 }
 int main(void){
+ goalCombat();
  deadline();
  noticed();
  peerShot();
@@ -585,7 +636,7 @@ def main():
     notice = step[step.index("typedef struct C1MapNotice {"):step.index("} C1MapNotice;") + len("} C1MapNotice;")]
     code = []
     for source, name in [(binding, "ActorVisibilityBinding"), (combat, "ActorMapSightFraction"),
-                         (sight, "ActorMapEnemySight"), (combat, "ActorMapCombatTarget"),
+                         (sight, "ActorMapEnemySight"), (combat, "ActorMapCombatTarget"), (combat, "ActorMapGoalCombat"),
                          (combat, "ActorMapCombatNextPath"), (combat, "ActorMapCombatPathDone"),
                          (eyes, "ActorMapOpponentLease"), (eyes, "ActorMapOpponentPrior"),
                          (spawn, "ActorSightPlayer"), (eyes, "ActorMapReacquireEye"),

@@ -106,6 +106,23 @@ static int ActorMapCombatTarget(const C1MapEngagement*c,int latency,cod1ActorLea
  if(ActorMapSightFraction(a,target,c->now,latency,visibility))return 1;
  return ActorMapEnemySight(c->operation,target,c->now,latency,visibility);
 }
+/* 65320. State 4 keeps following its script destination for a team-two
+ * observer without sight. Team one requests SET 2 immediately. The
+ * current opponent is retained in either case. A missed trace and a
+ * refused query have different outcomes. */
+static int ActorMapGoalCombat(C1MapEngagement*c,int*enter){
+ const cod1ActorRecord_t*a=c->actor;
+ const cod1SentientRecord_t*t=c->member;
+ cod1ActorLease_t target;
+ float fraction;
+ if(!enter||a->combat.active||!t->enemyKnown||!t->enemy.epoch||
+    !ActorMapPathPlanning(c->operation))return 0;
+ if(t->defaults.team==1){*enter=1;return 1;}
+ if(t->defaults.team!=2||
+    !ActorMapCombatTarget(c,a->defaults.allocation.defaultsightlatency,&target,&fraction))return 0;
+ *enter=fraction>0;
+ return 1;
+}
 /* 616E0 measures the lead, the partial segment at +388, then the
  * remaining reversed path records. The projection bounds are inclusive,
  * while an exact brush against the squared radius is allowed. */
