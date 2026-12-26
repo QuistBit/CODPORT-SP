@@ -4,6 +4,14 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0723 · [E0725](native-game-runtime/evidence/iteration-0723/README.md)
+
+Исправлен запрос назначения действия при запуске GSC. При отказе игрок получает первичную ошибку вместо результата последующего обхода уже закрытой сессии. Восстановлены смена цели движения, чтение узлов маскировки и обработка контакта во время боевой анимации. Оценки сохранены.
+
+Затронуты в технической работе — [GSC VM · задачи и кадры вызова](ENGINE_SYSTEMS_READINESS.md#s-vm), [GSC · R237, ожидания и продолжение кадра](ENGINE_SYSTEMS_READINESS.md#s-scheduler), [GSC · notify, waittill, endon и полезная нагрузка](ENGINE_SYSTEMS_READINESS.md#s-events), [Actor · создание, привязка и INIT](ENGINE_SYSTEMS_READINESS.md#s-actor), [Sentient · состояние, команды и память](ENGINE_SYSTEMS_READINESS.md#s-sentient), [NPC AI · Think и порядок обработки](ENGINE_SYSTEMS_READINESS.md#s-think), [NPC AI · стек состояний и контроллеры](ENGINE_SYSTEMS_READINESS.md#s-state), [Сценарная анимация · animscripted и MAIN](ENGINE_SYSTEMS_READINESS.md#s-scripted), [PathNodes · граф, видимость и связи](ENGINE_SYSTEMS_READINESS.md#s-nodes), [Навигация · поиск пути и цель](ENGINE_SYSTEMS_READINESS.md#s-route), [Передвижение и физика NPC](ENGINE_SYSTEMS_READINESS.md#s-motion), [Жизненный цикл gentity_t · delete, G_FreeEntity и освобождение данных VM](ENGINE_SYSTEMS_READINESS.md#s-entity-lifetime), [GSC · встроенные методы и поля объектов](ENGINE_SYSTEMS_READINESS.md#s-natives), [Серверный кадр и планировщик GAME](ENGINE_SYSTEMS_READINESS.md#s-server), [CM и SV · формы, маски и трассировка](ENGINE_SYSTEMS_READINESS.md#s-collision), [GAME · сущности и жизненный цикл уровня](ENGINE_SYSTEMS_READINESS.md#s-game), [XAnim · банк, дерево и часы](ENGINE_SYSTEMS_READINESS.md#s-xanim), [NPC · атака, стрельба и укрытия](ENGINE_SYSTEMS_READINESS.md#s-npc-combat), [Клиент ENGINE · подключение и смена состояния](ENGINE_SYSTEMS_READINESS.md#s-client), [ENGINE · запуск Windows x86 и цикл приложения](ENGINE_SYSTEMS_READINESS.md#s-engine), [CGAME · кадр и построение сцены](ENGINE_SYSTEMS_READINESS.md#s-cgame), [Владелец программы карты, session и INIT](ENGINE_SYSTEMS_READINESS.md#s-bootstrap), [Cvar, CFG и привязки настроек](ENGINE_SYSTEMS_READINESS.md#s-config), [Windows, клавиатура, мышь и usercmd](ENGINE_SYSTEMS_READINESS.md#s-input).
+
+Критерии и оценки не изменились.
+
 ## 0722 · [E0724](native-game-runtime/evidence/iteration-0722/README.md)
 
 После сумки и маяка десант вступил в бой. В Dawnville событие цели возобновило скрипт Фоули. Обновлены выбор маршрута, обработка контактов, ориентация и передача локальных снимков. Оценки сохранены.

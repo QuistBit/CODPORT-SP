@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0725](../optimization/native-game-runtime/evidence/iteration-0723/README.md)** Проверить SetAimAnims и следующий AimAtPos в потоке, возобновившемся до шага бойца. Сверить изменения целей в Dawnville. Уменьшить стоимость размещения узлов с теми же трассами и проверками владельцев.
+
 **[E0724](../optimization/native-game-runtime/evidence/iteration-0722/README.md)** Проверить смену укрытия после высадки и штатный переход к открытию двери. Сверить активацию бойцов без начальной цели в Dawnville с реальным порядком вызовов.
 
 **[E0723](../optimization/native-game-runtime/evidence/iteration-0721/README.md)** Проверить обновление точки сопровождения при движении игрока в Pathfinder и достижение узла при взаимных помехах союзников. Сохранить проверку поколений и зависимостей между обработчиками.
