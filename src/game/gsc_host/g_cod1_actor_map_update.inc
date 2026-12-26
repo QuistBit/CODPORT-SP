@@ -67,8 +67,9 @@ static int ActorMapFaceTrack(const C1GARecord*r,unsigned main,uint64_t registrat
  }
  return found;
 }
-/* animscripted queues PUSH 9. A following dialogue in the same VM
- * turn may register a face before the first body MAIN can run. */
+/* A dialogue can register a face before a body MAIN is selected.
+ * Validate the same tree for the initial goal, ordinary entry and PUSH 9.
+ * A body token or a pending face event still blocks the handoff. */
 static int ActorMapBeforeBody(const C1GARecord*r){
  if(!r||!r->notify||!r->nodes||!r->names)return 0;
  if(!r->notify->nameCount)return !r->notify->serial;
@@ -118,7 +119,7 @@ static int ActorMapOrdinaryRegistration(const C1ControllerOperation*o,
  if(!o->treeOwnerIdentity||r->notify->ownerIdentity!=o->treeOwnerIdentity||
     !ActorMapRouteDomain(o,a)||m->resumed4)return 0;
  if(!m->selectionSerial)
-  return !r->notify->serial&&!r->notify->nameCount&&
+  return ActorMapBeforeBody(r)&&
     !prior->mapPath.directInit&&!prior->mapPath.directTree;
  if(!GscMapControllerSource(m->currentSource)||m->lastSelectionFrame>=o->q.step.frame_generation||
     m->currentSource!=prior->scriptedController.currentSource||

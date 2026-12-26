@@ -132,7 +132,14 @@ enum {C1CTRL_SELECT=1,C1CTRL_UPDATE=2};
 typedef struct {uint64_t ownerIdentity,serial;unsigned nameCount;} Notify;
 typedef struct {
  Notify*notify;cod1ActorLease_t lease;uint64_t runtime,catalog,revision;
+ void *nodes,*names;
+ uint64_t face;
 } C1GARecord;
+/* The actual face leaf, flags and pending event checks are exercised
+ * by record_tracks. Supply their verdict to the real entry predicate. */
+static int ActorMapFaceTrack(const C1GARecord*r,unsigned main,uint64_t registration){
+ return !main&&!registration&&r->face&&r->face==r->notify->serial;
+}
 typedef struct {
  uint64_t program,bank,early,peer,resources,revision,tree,slot,registration,aux;
  cod1ActorScriptedController_t controller;
@@ -170,7 +177,6 @@ static int FoleyArrivedSelect(C1ControllerOperation*o,cod1ActorRecord_t*a){retur
 static int FoleyArrivedBody(C1ControllerOperation*o,cod1ActorRecord_t*a){return 0;}
 static int ActorControllerExitNine(C1ControllerOperation*o){return !o->recordPointerBefore&&!cod1NormalRecords[0];}
 typedef struct {uint64_t identity;C1MapQueued queued;} C1MapStartSeal;
-static int ActorMapBeforeBody(const C1GARecord*r){return 1;}
 static int ActorMapQueuedTree(const C1MapQueued*q,const cod1ActorLease_t*l,
  const C1GARecord*r,uint64_t id,uint64_t frame){return 0;}
 @SCRIPTED@
@@ -354,7 +360,7 @@ static void first_visit(void){
    C1MapGoalOwner first={0},current={0};
    Notify notify={183,0,0};
    C1GARecord *record=cod1GenericActors;
-   *record=(C1GARecord){&notify,l,m->runtime,m->catalog,123};
+   *record=(C1GARecord){&notify,l,m->runtime,m->catalog,123,record,record};
    *cod1Actors=original;
    cod1FaceFrames[0]=(C1FaceFrame){183,0,0,1200};
    cod1ActorXAnim[0].tree.revision=25;
@@ -378,6 +384,17 @@ static void first_visit(void){
     p->turretMount.currentStack[0]=p->critical.stack[0]=4;
     assert(ActorMapInitialGoalOwner(&l,&current)==3);
     assert(!ActorMapFirstVisit(&l,p)&&!ActorMapFirstDispatch(&l,p));
+    {
+     C1MapGoalOwner speaking,second;
+     notify.serial=record->face=19;notify.nameCount=1;
+     assert(ActorMapInitialGoalOwner(&l,&speaking)==3&&speaking.registration==19);
+     assert(ActorMapInitialGoalOwner(&l,&second)==3&&!memcmp(&speaking,&second,sizeof(second)));
+     FAIL(notify.serial);FAIL(notify.nameCount);FAIL(record->face);
+     FAIL(cod1FaceFrames[0].count);FAIL(cod1FaceFrames[0].nextNote);
+     notify.serial=record->face=20;
+     assert(ActorMapInitialGoalOwner(&l,&second)==3&&memcmp(&speaking,&second,sizeof(second)));
+     notify.serial=record->face=0;notify.nameCount=0;
+    }
     FAIL(p->owner.generation);FAIL(p->serial);FAIL(p->dynamicTargetApplied);
     FAIL(p->mapPath.directInit);FAIL(p->mapPath.releasedSerial);FAIL(p->mapPath.goal);
     FAIL(p->pathPlanning);FAIL(p->mapPath.contact.serial);FAIL(p->motion.busy);
@@ -421,7 +438,7 @@ static void first_visit(void){
      const cod1ActorRecord_t saved=*p;
      C1ControllerOperation move=o;
      Notify tracks={81+n,0,0};
-     C1GARecord registered={&tracks};
+     C1GARecord registered={&tracks};registered.nodes=registered.names=&tracks;
      move.treeOwnerIdentity=tracks.ownerIdentity;
      factory=0;
      for(int type=1;type<=8;type++){
@@ -522,13 +539,18 @@ static void first_visit(void){
    assert(ActorMapRouteDomain(&o,&a));accepted++;
    {
     Notify notify={81+n,0,0};
-    C1GARecord r={&notify};
+    C1GARecord r={&notify};r.nodes=r.names=&notify;
     o.treeOwnerIdentity=notify.ownerIdentity;
     cod1ActorRecord_t saved=a;
     assert(ActorMapOrdinaryRegistration(&o,&a,&r));
     notify.serial++;assert(!ActorMapOrdinaryRegistration(&o,&a,&r));notify.serial--;
     notify.nameCount++;assert(!ActorMapOrdinaryRegistration(&o,&a,&r));notify.nameCount--;
     notify.ownerIdentity++;assert(!ActorMapOrdinaryRegistration(&o,&a,&r));notify.ownerIdentity--;
+    notify.serial=r.face=3;notify.nameCount=1;
+    assert(ActorMapOrdinaryRegistration(&o,&a,&r));
+    r.face++;assert(!ActorMapOrdinaryRegistration(&o,&a,&r));r.face--;
+    notify.nameCount++;assert(!ActorMapOrdinaryRegistration(&o,&a,&r));notify.nameCount--;
+    notify.serial=r.face=0;notify.nameCount=0;
     a.mapPath.directTree=81+n;assert(!ActorMapOrdinaryRegistration(&o,&a,&r));
     a.mapPath.directInit=a.scriptedController.initTask;
     a.scriptedController.selectionSerial=1;a.scriptedController.lastSelectionFrame=a.mapPath.frame;
@@ -823,6 +845,7 @@ def main():
         "ActorMapStopShape", "ActorMapStopped", "ActorMapGoalReplaced", "ActorMapSelectedPath", "ActorMapControllerPath", "ActorMapRouteDomain"))
     update = (ROOT / "src/game/gsc_host/g_cod1_actor_map_update.inc").read_text(encoding="utf-8")
     initial.append(function(route, "ActorMapRestOwner"))
+    initial.append(function(update, "ActorMapBeforeBody"))
     initial.append(function(update, "ActorMapOrdinaryRegistration"))
     initial.append(function(ready, "ActorMapPlacedGoalReady"))
     initial.append(function(ready, "ActorMapInitialGoalOwner"))

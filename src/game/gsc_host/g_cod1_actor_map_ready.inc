@@ -206,7 +206,9 @@ static int ActorMapInitialGoalOwner(const cod1ActorLease_t*l,C1MapGoalOwner*out)
     !(a->spawnCompletion.operation?ActorMapFirstVisit(l,a):ActorMapPlacedGoalReady(l,a))||
     memcmp(&r->lease,l,sizeof(*l))||m->runtime!=r->runtime||
     m->catalog!=r->catalog||f->count||f->nextNote||f->tick>level.time||
-    r->notify->nameCount||r->notify->serial||cod1ActorGoalCancelled||
+    /* Dialogue can run after INIT and before either body entry.
+     * Pin the independent face registration across both node reads. */
+    !ActorMapBeforeBody(r)||cod1ActorGoalCancelled||
     /* setgoalpos at the current origin can supersede an earlier node.
      * Its nonzero assignment is a sequence number, not a graph handle. */
     (!a->stationaryGoal&&
