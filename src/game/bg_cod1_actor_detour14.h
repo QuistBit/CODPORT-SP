@@ -183,7 +183,7 @@ static int C1AD14Inner(unsigned char *p,const C1AF14Frame *v,C1AF14Stage *s,
     /* At the end of a travel pause the feet can still be stopped.
      * Retry the same obstruction in category 7. A live deadline for
      * that same peer releases the gait before either leg is queried. */
-    if(!player&&v->category!=1&&(action!=500||
+    if(!player&&v->category!=1&&((action!=500&&action!=100&&action!=211&&action!=214&&action!=215)||
        r->goalKnown!=1||(unsigned)r->inRange>1u))return 0;
     if(s->tail!=r->slot){
         s->tail=r->slot;s->store6fe=1;s->store774=1;s->deadline=0;
@@ -258,7 +258,15 @@ blocked:
     /* GAME 54544..54877. A running owner only waits at close range.
      * Outside category 1, check the goal after a failed bend as well.
      * A stopped peer in range normally gets the longer retry. */
-    if(action==500&&(v->category!=1||s->nearSquared<1406.25f)){
+    if(action==214||action==215){
+        /* Here both sides failed. Goal travel keeps its path and
+         * schedules the next bend. Occupancy before the bend still
+         * has priority and can create a half-second pair above. */
+        s->classified=v->category!=1;
+        s->deadline=v->now+1000;s->store774=1;
+        return 1;
+    }
+    if((action==500||action==100||action==211)&&(v->category!=1||s->nearSquared<1406.25f)){
         int occupied=0;
         if(r->goalKnown!=1||(unsigned)r->inRange>1u)return 0;
         if(v->category!=1&&!r->yieldsToOwner){
@@ -276,9 +284,7 @@ blocked:
         }
         return 1;
     }
-    /* Close yielding and paired goal travel take different controller
-     * branches and must not publish the blocked, running result. */
-    return action!=214&&action!=215&&s->nearSquared>=1406.25f;
+    return s->nearSquared>=1406.25f;
 }
 /* The scan and this second pass operate on private state. No external
  * callback may commit the path or its delay before the final owner check. */

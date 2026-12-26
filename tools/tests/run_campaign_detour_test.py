@@ -1,5 +1,6 @@
 """GAME 53500 and 63140 on a synthetic three-point path and a flat floor."""
 import argparse
+import hashlib
 from pathlib import Path
 import subprocess
 import tempfile
@@ -214,7 +215,47 @@ static void owners(void){
  puts("PASS allied player 500 retained ticks, 10 invalid leases or hulls, mismatched tail");
  printf("PASS owner and peer generation, 500 retained ticks, 19 invalid stops\n");
 }
+/* Compare every byte, including the two retry clocks, the one-hop
+ * wait, contact count and the three-point path after each decision.
+ * The reference used the same synthetic hull, slots and flat floor. */
+static void combatDetours(void){
+ static const int action[4]={100,211,214,215};
+ static const float d[8]={32,37.4998f,37.5f,50,59.99f,60,63,79};
+ static const int blocks[4]={7,0,1,3};
+ int n;
+ unsigned char p[C1PF_BYTES],out[C1PF_BYTES];
+ FILE *results=fopen("combat.bin","wb");
+ assert(results&&sizeof(int)==4&&sizeof(p)==984);
+ for(n=0;n<32768;n++){
+  C1AF14Frame v;
+  C1AF14Stage step;
+  int row[6],pair=!!(n&16384),status=1;
+  Scene s={blocks[(n>>12)&3]};
+  setup(p,&v);
+  C1AF14Member *r=v.members+1;
+  v.category=n&4?7:1;v.goal[0]=n&8?32.0f:-110.0f;v.inRange=0;
+  v.goalRadius=50;v.personalSpace=40;
+  v.timeout=n&256?6750:6500;v.deadline=n&128?7300:6450;
+  r->trBase[0]=d[(n>>9)&7];r->goalKnown=1;r->inRange=!!(n&16);
+  r->yieldsToOwner=!!(n&32);r->category=r->yieldsToOwner?7:1;
+  C1PFSetShort(p,0x38a,n&64?81:2047);
+  C1PFSetFloat(p,0x3ac,9.83f);C1PFSetFloat(p,0x3b0,0.001f);
+  C1PFSetWord(p,0x3b8,16);
+  memcpy(out,p,sizeof(p));
+  assert(C1AF14Scan(p,&v,&step));
+  if(step.classified<0)status=C1AD14Try(out,p,&v,&step,r->trBase,action[n&3],trace,probe,&s);
+  if(step.pairedStop||v.now>=v.timeout)pair=step.pairedStop;
+  if(step.store6fe)C1PFSetShort(out,0x38a,step.tail);
+  assert(status&&step.classified>=0);
+  row[0]=step.classified;row[1]=step.timeout;row[2]=step.deadline;
+  row[3]=pair;row[4]=pair;row[5]=s.probe;
+  assert(fwrite(row,1,sizeof(row),results)==sizeof(row));
+  assert(fwrite(out,1,sizeof(out),results)==sizeof(out));
+ }
+ assert(!fclose(results));
+}
 int main(void){
+ combatDetours();
  unsigned char p[C1PF_BYTES],out[C1PF_BYTES],old[C1PF_BYTES],before[C1PF_BYTES];
  C1AF14Frame v;
  C1AF14Stage step,saved;
@@ -376,8 +417,11 @@ int main(void){
     }
     for(j=214;j<=215;j++){
      Scene combat={7};
-     assert(!C1AD14Try(out,p,&v,&step,r->trBase,j,trace,probe,&combat));
-     assert(!memcmp(&step,&saved,sizeof(saved))&&!memcmp(out,before,sizeof(out)));
+     C1AF14Stage attempt=saved;
+     assert(C1AD14Try(out,p,&v,&attempt,r->trBase,j,trace,probe,&combat));
+     assert(attempt.classified==(cat==7)&&attempt.deadline==7500&&attempt.store774);
+     assert(!attempt.pairedStop&&!attempt.peerDelay&&!attempt.store770&&combat.probe==3);
+     assert(C1AF14KeepsPath(&v,&attempt)==(cat==7));
     }
    }
    assert(C1AD14Try(out,p,&v,&step,r->trBase,500,trace,probe,&both));
@@ -526,6 +570,11 @@ def main():
                         "/I" + str(ROOT / "src/game"), "/I" + str(ROOT / "src/qcommon"),
                         *flags, "detour.c", "/link", "/incremental:no"], cwd=path, check=True)
         subprocess.run([path / "detour.exe"], cwd=path, check=True)
+        result = (path / "combat.bin").read_bytes()
+        digest = hashlib.sha256(result).hexdigest()
+        if len(result) != 32768 * 1008 or digest != "38db2c0ada73acfd73fbe536034bd42a08753a6a0dffe31d3222305842a432ed":
+            raise ValueError(f"combat path decisions {len(result)} bytes, SHA-256 {digest}")
+        print("PASS 32768 combat detours and retained waits, actions 100, 211, 214, 215", digest)
 
 
 if __name__ == "__main__":
