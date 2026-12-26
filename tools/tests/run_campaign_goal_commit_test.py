@@ -127,6 +127,8 @@ static int read_origin(void*u,const GscNodeRef*n,const char*field,int now,GscNod
  if(fault==17)cod1Actors->nativeData.entity.origin[2]++;
  if(fault==20)cod1Actors->stationaryGoalTick++;
  if(fault==21)cod1Actors->stationaryGoal=0;
+ if(fault==30)++cod1Sentients->node0044;
+ if(fault==31)++leader.node0044;
  return fault!=18&&current(c);
 }
 static const GscNodeQueryHost *G_Cod1NodeQueryHost(void){
@@ -277,8 +279,41 @@ static void vectorGoals(void){
  }
  printf("PASS %d script position, retained path and node transitions, %d invalid snapshots\n",good,bad);
 }
+static void nodeFromFollow(void){
+ cod1ActorRecord_t*a=cod1Actors;
+ cod1SentientRecord_t*s=cod1Sentients;
+ int count=0;
+ for(int phase=1;phase<=3;phase++)for(int state=0;state<3;state++)
+ for(int claim=0;claim<=(phase==2?2:0);claim++)for(int same=0;same<2;same++){
+  preset(phase,state,1,claim);
+  released=0;request.positional=0;
+  if(claim==2)s->rawGoal.node0040=31;
+  if(same)memcpy(source.position,s->rawGoal.position,12);
+  assert(invoke()&&a->goal.assignment==8&&a->goalGraphReceipt==source.receipt);
+  assert(a->initialGoalAssignment==(phase==3?8:0));
+  assert(s->defaults.cell0020==127&&!memcmp(s->rawGoal.position,source.position,12));
+  assert(a->goal.assigned==!(state&&same)&&a->positionAssignment==(state&&same?8:0));
+  assert(!memcmp(a->goal.position,s->rawGoal.position,12));
+  assert(!!s->followSerial==(state&&same)&&!!s->rawGoal.entityGoal.epoch==(state&&same));
+  assert(!!s->rawGoal.node004c==(state==2&&same)&&s->followPending==(state==1&&same));
+  assert(!state||s->node0044==8&&s->chainGraph==source.receipt&&s->followTime==3700);
+  assert(released==(claim==2&&state==2&&!same));
+  assert(!!s->rawGoal.node0040==(claim&&!released)&&!!s->claimGraph==!!s->rawGoal.node0040);
+  assert(!!a->pathGraphReceipt==(phase==2&&same)&&!!a->defaults.cell0774==same);
+  count++;
+ }
+ for(int n=0;n<11;n++){
+  static const int errors[]={7,8,9,10,14,24,25,28,29,30,31};
+  preset(2,2,1,1);request.positional=0;released=0;
+  s->rawGoal.node0040=31;fault=errors[n];
+  assert(!invoke()&&!released&&s->rawGoal.node0040==31&&s->rawGoal.node004c==31);
+  assert(a->goal.assignment==7&&a->pathGraphReceipt==source.receipt&&s->followSerial==13);
+  assert(s->defaults.cell0020==40&&a->defaults.pathWords[0x380/4]==(3|(5<<16)));
+ }
+ printf("PASS %d node, claim and follow transitions with 11 invalid reads\n",count);
+}
 int main(void){
- vectorGoals();
+ vectorGoals();nodeFromFollow();
  int count=0,rejected=0;
  {
   char tiny[4]={0,0,0,42};
@@ -336,10 +371,10 @@ def main():
     rel = "gsc_host/g_cod1_actor_goal.inc"
     source = ((overlay / rel) if (overlay / rel).is_file() else (base / rel)).read_text(encoding="utf-8")
     def get(name):
-        start = source.index(("static void " if name == "ActorGoalPublishPosition" else "static int ") + name + "(")
+        start = source.index(("static void " if name in ("ActorGoalPublishPosition", "ActorGoalReleasePoint") else "static int ") + name + "(")
         return source[start:source.index("\n}", start) + 2]
     methods = "\n".join(get(name) for name in (
-        "ActorGoalReadPosition", "ActorGoalPositionBound", "ActorGoalPosition", "ActorGoalSetStationary", "ActorGoalFailure", "ActorGoalPublishPosition", "ActorMapSetDestination", "ActorGoalInvoke"))
+        "ActorGoalReadPosition", "ActorGoalPositionBound", "ActorGoalPosition", "ActorGoalSetStationary", "ActorGoalFailure", "ActorGoalPublishPosition", "ActorGoalReleasePoint", "ActorMapSetDestination", "ActorGoalInvoke"))
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
     with tempfile.TemporaryDirectory() as work:
         (Path(work) / "goal.c").write_text(FIXTURE.replace("@METHODS@", methods), encoding="utf-8")

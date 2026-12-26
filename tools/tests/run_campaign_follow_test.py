@@ -838,6 +838,7 @@ def main():
             return src[at:src.index("\n}", at)+2]
         mapped = [method(route, "ActorSameSenseOwner"), method(goal, "ActorGoalReadPosition"),
                   method(goal, "ActorGoalFailure"), method(goal, "ActorGoalPublishPosition", "void"),
+                  method(goal, "ActorGoalReleasePoint", "void"),
                   method(goal, "ActorMapSetDestination")]
         code = code.replace("/* mapped destination methods */", "\n".join(mapped))
         (out/'follow.c').write_text(code,encoding='utf-8')
