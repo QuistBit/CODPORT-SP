@@ -76,7 +76,7 @@ static int ActorMapCriticalRoute(const cod1ActorRecord_t*a){
  if(ActorMapStopShape(a))return 1;
  /* The stop MAIN can push state 8 while yielding. The route and its
   * current wait still own the next frame, including EXIT from 8. */
- if(a->mapPath.source==1)return !a->pathPlanning&&
+ if(a->mapPath.source==1||a->mapPath.category==7)return !a->pathPlanning&&
     (a->defaults.allocation.cell0120==2||a->defaults.allocation.cell0120==4)&&
     ActorMapTravelStop(a,level.time);
  return a->alive&&!a->combat.active&&!a->pathPlanning&&a->mapPath.frame&&

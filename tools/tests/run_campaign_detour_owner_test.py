@@ -36,7 +36,7 @@ typedef struct {
  unsigned sentientIndex;
  struct {int currentStack[2];} turretMount;
  struct {struct {unsigned nativeServerFlags;}entity;} nativeData;
- struct {int timer28,currentSource,initTask;} scriptedController;
+ struct {int timer28,currentSource,initTask;uint64_t selectionSerial,lastSelectionFrame;} scriptedController;
  struct {uint64_t assignment;struct {unsigned index;}node;} goal;
  struct {uint64_t goal,frame;int source,category,kind,timeout,singleWait;cod1ActorLease_t contact;} mapPath;
  struct {
@@ -82,9 +82,14 @@ static int ActorMapPathPlanning(C1MapPathOperation*c){
  return current&&!memcmp(cod1Actors,&c->actor,sizeof(c->actor))&&
         !memcmp(cod1Sentients,&c->sentient,sizeof(c->sentient));
 }
+static int beside;
 static int ActorMapStopScan(const cod1ActorLease_t*l,int now,cod1ActorLease_t*peer){
  assert(ActorLeaseValid(l)&&level.time==now);
- if(peer)assert(cod1Actors->combat.active&&!peer->serial);
+ if(peer){
+  assert((cod1Actors->combat.active||cod1Actors->positionPostinit)&&!peer->serial);
+  if(cod1Actors->mapPath.contact.serial)*peer=cod1Actors->mapPath.contact;
+  else if(beside)*peer=ally;
+ }
  stopped++;return fail!=17;
 }
 #define ActorMapStopClear(l,n) ActorMapStopScan(l,n,NULL)
@@ -92,7 +97,9 @@ static int ActorMapStopScan(const cod1ActorLease_t*l,int now,cod1ActorLease_t*pe
 #define ActorMapRouteGoal(l,a) (goal)
 #define ActorMapNewController(a,l,p) ((p)==3)
 #define ActorMapDeathSource(a) 0
-#define ActorMapContactPeer(l,p) 0
+static int ActorMapContactPeer(const cod1ActorLease_t*l,const cod1ActorLease_t*p){
+ return ActorLeaseValid(l)&&ActorLeaseValid(p)&&l->serial!=p->serial&&p->kind==2;
+}
 static int ActorGoalLease(const GscEntityRef*r,cod1ActorLease_t*out){
  if(!ActorRefEqual(r,&ally.entity)||!cod1Actors[1].alive)return 0;
  *out=ally;return 1;
@@ -272,6 +279,38 @@ int main(void){
   g_entities[0].r.currentOrigin[0]=g_entities[0].s.pos.trBase[0]=512;level.time=38000;
   assert(choose()&&!ActorMapYieldState(a)&&C1PFShort(p,0x38a)==2047);
  }
+ for(int moving=0;moving<2;moving++){
+  setup(7,512);
+  a->mapPath.goal=1;a->mapPath.frame=74;a->mapPath.source=1;
+  a->mapPath.category=7;a->mapPath.singleWait=1;a->mapPath.timeout=37550;
+  a->turretMount.currentStack[0]=4;
+  if(!moving)a->defaults.lifeWords[(0x278-0x26c)/4]=0;
+  unsigned char saved[C1PF_BYTES];memcpy(saved,p,sizeof(saved));
+  beside=1;
+  assert(choose()&&!legs&&stopped==1&&a->mapPath.contact.serial==ally.serial);
+  assert(a->mapPath.source==(moving?3:1)&&a->mapPath.category==7&&a->mapPath.timeout==37550);
+  assert(ActorMapTravelStop(a,37500)&&!ActorMapYieldState(a)&&!memcmp(saved,p,sizeof(saved)));
+  beside=0;
+  for(int step=1;step<=5;step++){
+   level.time+=50;
+   assert(choose()&&a->mapPath.contact.serial==ally.serial&&a->mapPath.timeout==level.time+50);
+   assert(a->mapPath.singleWait==1&&ActorMapTravelStop(a,level.time)&&!ActorMapYieldState(a));
+   assert(a->mapPath.source==(moving?3:1)&&a->mapPath.category==7&&!memcmp(saved,p,sizeof(saved)));
+  }
+  memset(&a->mapPath.contact,0,sizeof(a->mapPath.contact));
+  if(moving){
+   assert(!ActorMapTravelStop(a,level.time));
+   a->scriptedController.currentSource=3;a->scriptedController.selectionSerial=9;
+   a->scriptedController.lastSelectionFrame=a->mapPath.frame;
+   assert(ActorMapTravelStop(a,level.time));
+   --a->scriptedController.lastSelectionFrame;assert(!ActorMapTravelStop(a,level.time));
+   ++a->scriptedController.lastSelectionFrame;
+  }
+  level.time+=50;
+  assert(choose()&&!a->mapPath.contact.serial&&a->mapPath.category==1&&!a->mapPath.singleWait);
+  assert(!memcmp(saved,p,sizeof(saved)));
+ }
+ puts("PASS ordinary stop and walk with a new peer in the last tick of a delay, five timed holds then release");
  combat();
  puts("PASS GAME client detour, first selection, travel, STOP, paired delay, release and 48 failed publications");
  return 0;

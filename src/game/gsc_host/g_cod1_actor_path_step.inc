@@ -100,10 +100,22 @@ static int ActorMapContactPeer(const cod1ActorLease_t*l,const cod1ActorLease_t*p
     peer->entity.slot!=l->entity.slot&&peer->actorIndex!=l->actorIndex&&
     peer->sentientIndex!=l->sentientIndex&&ActorLeaseValid(peer);
 }
+/* 53330 is the physical Actor scan for both travel decisions. In
+ * base 4, only a placed position with a live route has a separation
+ * step. A discarded path and a pathless stop are different cases. */
+static int ActorMapContactTravel(const cod1ActorRecord_t*a){
+ const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
+ const int count=C1PFShort(p,0x380);
+ if(a->combat.active)return ActorMapCombatTravel(a);
+ return a->alive&&a->positionPostinit&&!a->combat.receipt&&
+    a->turretMount.currentStack[0]==4&&a->pathGraphReceipt&&
+    a->pathGraphReceipt==a->goalGraphReceipt&&count>0&&
+    count<=C1PFShort(p,0x382)&&C1PFShort(p,0x382)<=32;
+}
 static int ActorMapContactHeld(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
  return l->kind==COD1_ACTOR_LEASE_ACTOR&&l->actorIndex<COD1_ACTOR_CAPACITY&&
    a==cod1Actors+l->actorIndex&&l->serial==a->serial&&ActorLeaseValid(l)&&
-   ActorMapCombatTravel(a)&&ActorMapContactPeer(l,&a->mapPath.contact);
+   ActorMapContactTravel(a)&&ActorMapContactPeer(l,&a->mapPath.contact);
 }
 /* A client competes for space using its linked body. It has a Sentient
  * and a connection lifetime, but no Actor index or path reservation. */
@@ -137,7 +149,12 @@ static int ActorMapTravelStop(const cod1ActorRecord_t*a,int now){
  int pair;
  if(a->combat.active||!a->alive||!a->positionPostinit||!a->pathGraphReceipt||
     a->pathGraphReceipt!=a->goalGraphReceipt||!a->mapPath.frame||!a->mapPath.goal||
-    a->mapPath.goal!=a->goal.assignment||a->mapPath.source!=1||
+    a->mapPath.goal!=a->goal.assignment||
+    /* 572C0 keeps category 7 while a moving Actor separates. A peer
+     * may clear the reciprocal link before our next selection. */
+    (a->mapPath.source!=1&&!(a->mapPath.source==3&&
+     (a->mapPath.contact.serial||(a->scriptedController.currentSource==3&&
+      a->scriptedController.selectionSerial&&a->scriptedController.lastSelectionFrame==a->mapPath.frame))))||
     a->mapPath.category!=7||a->mapPath.kind||count<=0||count>C1PFShort(p,0x382)||
     C1PFShort(p,0x382)>32||now<0||a->mapPath.timeout<0)return 0;
  pair=ActorMapYieldState(a);
@@ -179,7 +196,7 @@ static int ActorMapMovementCheck(const C1MapMovement*c,uint64_t interestGraph){
     memcmp(c->history.direction,a->motion.route.turnDirections,sizeof(c->history.direction)))return 0;
  if(c->contact.serial!=a->mapPath.contact.serial)return 0;
  if(c->contact.serial&&(!ActorMapContactHeld(l,a)||
-    memcmp(&c->contact,&a->mapPath.contact,sizeof(c->contact))||
+    !ActorSameSenseOwner(&c->contact,&a->mapPath.contact)||
     memcmp(c->neighbour,g_entities[c->contact.entity.slot].r.currentOrigin,12)))return 0;
  if(c->notice.target.serial){
   C1MapNotice live;
@@ -701,7 +718,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
     (dying||pain?orientation!=1:combat?(searchEnd?(orientation!=3&&orientation!=4):
       orientation!=(cover?1:aiming&&(!searching||m->timer28==211)?3:4)):
      (a->defaults.allocation.cell0134||(orientation!=2&&orientation!=4&&(!stopped||orientation!=5))))||
-    (a->mapPath.contact.serial&&(!held||!ActorMapContactHeld(l,a)))||
+    (a->mapPath.contact.serial&&(!(held||waiting)||!ActorMapContactHeld(l,a)))||
     (a->mapPath.timeout>q->now&&!waiting&&(dying||!ActorMapStopDelay(a,q->now))))goto fail;
  stage=1;
  if(a->mapPath.contact.serial){
@@ -904,7 +921,8 @@ static int ActorMapGoalFrame(C1MapPoseCall*p){
  int before=a->rawGoalCell078f,inRange,notify;
  if(!ActorMapPublishCurrent(p)||!ActorLeaseValid(l)||a->mapPath.frame!=q->generation||
     !assignment||a->mapPath.goal!=assignment||
-    (a->mapPath.contact.serial&&(!ActorMapRetainedStop(a)||!ActorMapContactHeld(l,a)))||
+    (a->mapPath.contact.serial&&(!ActorMapContactHeld(l,a)||
+     !(a->combat.active?ActorMapRetainedStop(a):ActorMapTravelStop(a,q->now))))||
     !ActorMapRouteGoal(l,a)||(s->rawGoal.node0040&&!ActorCoverBinding(a))||
     ((s->rawGoal.node004c||s->followPending)&&!ActorFollowTarget(s))||
     memcmp(e->r.currentOrigin,a->nativeData.entity.origin,12))return 0;

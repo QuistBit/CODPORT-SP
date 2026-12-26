@@ -31,12 +31,12 @@ typedef struct {
  cod1ActorCriticalState_t critical;
  struct {struct {int defaultsightlatency,cell0120;}allocation;unsigned char pathWords[C1PF_BYTES];int cell0774;}defaults;
  struct {int active,coverRoot;uint64_t receipt;GscEntityRef enemy;}combat;
- struct {struct {uint64_t serial;}contact;uint64_t frame,goal;int kind,category,source,timeout;}mapPath;
+ struct {struct {uint64_t serial;}contact;uint64_t frame,goal;int kind,category,source,timeout,singleWait;}mapPath;
  struct {int assigned,changed;uint64_t assignment;}goal;
- int pathPlanning,alive;
+ int pathPlanning,alive,pair;
  struct {struct {float origin[3];} entity;} nativeData;
  uint64_t pathGraphReceipt,goalGraphReceipt,damageWorldEpoch,damageReportedEpoch;
- struct {uint64_t serial;GscEntityRef owner;}damageAttacker;
+ struct {uint64_t serial;GscEntityRef owner;}damageAttacker,avoidance77c;
  cod1ActorScriptedController_t scriptedController;
 }cod1ActorRecord_t;
 typedef struct {int enemyKnown;GscEntityRef enemy;struct {unsigned node0040;}rawGoal;uint64_t claimGraph;}cod1SentientRecord_t;
@@ -109,6 +109,7 @@ GscLocomotionMainResult gsc_session_owned_pain_status(GscSession*s,uint64_t id,G
  ++query;v.ok=live;return v;
 }
 /* Pain tests do not provide a retained travel wait. */
+static int ActorMapYieldState(const cod1ActorRecord_t*a){return a->pair;}
 static int ActorMapTravelStop(const cod1ActorRecord_t*a,int now){(void)a;(void)now;return 0;}
 static int ActorMapControllerStack(const cod1ActorRecord_t*a){return ActorMapOrdinaryStack(a);}
 @CODE@

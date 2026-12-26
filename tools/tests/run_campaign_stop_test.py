@@ -472,6 +472,9 @@ static void validateTravel(cod1ActorRecord_t src){
   bad=a;C1PFSetShort(bad.defaults.pathWords,0x380,4);assert(!ActorMapOrdinaryStack(&bad));
   assert(ActorMapConsumeState(&a,level.time,0)&&a.turretMount.currentTop==1);
   assert(ActorMapOrdinaryStack(&a)&&ActorMapTravelStop(&a,level.time));
+  bad=a;bad.mapPath.source=3;bad.mapPath.contact.serial=17;
+  assert(ActorMapOrdinaryStack(&bad)&&ActorMapTravelStop(&bad,level.time));
+  bad.mapPath.source=2;assert(!ActorMapOrdinaryStack(&bad));
   assert(Cod1ActorCriticalEnd(&a.critical,0)==COD1_CRITICAL_LEFT);
   assert(ActorMapOrdinaryStack(&a)&&ActorMapConsumeState(&a,level.time,0));
   assert(!a.turretMount.currentTop&&ActorMapOrdinaryStack(&a)&&!ActorMapStopped(&a));

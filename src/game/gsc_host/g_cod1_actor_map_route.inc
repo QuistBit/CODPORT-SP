@@ -99,7 +99,7 @@ static int ActorMapStopScan(const cod1ActorLease_t*l,int now,cod1ActorLease_t*co
    }
    if(!SentientLeaseForEntity(&z->contacts.hit.ref,&target)||!ActorLeaseValid(&target))return 0;
   }
-  if(!contact||!ActorMapCombatTravel(owner)){
+  if(!contact||!ActorMapContactTravel(owner)){
    G_Printf("[map route] stationary contact pending owner=%u tick=%d peer=%d\n",l->entity.slot,now,peer);
    return 0;
   }
@@ -275,14 +275,14 @@ static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_
       !ActorPerceptionMemberLease(cod1Sentients+step.nearIndex,&other)||
       other.entity.slot!=(unsigned)step.tail||
       (C1AF14AlliedClient(&v,&step)?!ActorMapPlayerObstacle(&other):other.kind!=COD1_ACTOR_LEASE_ACTOR)||
-      !ActorMapStopScan(l,now,a->combat.active?&contact:NULL))return 0;
+      !ActorMapStopScan(l,now,&contact))return 0;
    self.serial=l->serial;self.owner=l->entity;
    blocker.serial=other.serial;blocker.owner=other.entity;
    in.stationaryComplete=1;
   }
   if(scanned&&(a->combat.active||a->positionPostinit)&&
      (C1AF14KeepsPath(&v,&step)||(v.nonzero11d0&&step.classified==1&&!step.retire&&!step.pairedStop))){
-   if(!ActorMapStopScan(l,now,a->combat.active?&contact:NULL))return 0;
+   if(!ActorMapStopScan(l,now,&contact))return 0;
    in.stationaryComplete=1;
   }
   if(!scanned||step.classified<0||(step.classified==1&&!step.retire&&!in.stationaryComplete)){
@@ -328,7 +328,11 @@ static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_
  if(step.store6fe)C1PFSetShort(path,0x38a,step.tail);
  if(path==candidate)memcpy(a->defaults.pathWords,candidate,sizeof(candidate));
  if(step.store774)a->defaults.cell0774=step.deadline;
- if(step.store770||v.now>=v.timeout)a->mapPath.singleWait=step.opposing||step.peerDelay;
+ /* An existing +11D0 resumes 53500 with a one-tick +770 wait.
+  * It has no +778/+77C pair. A longer wait already in progress
+  * remains untouched, even if a contact is first seen during it. */
+ if(step.store770||v.now>=v.timeout)a->mapPath.singleWait=step.opposing||step.peerDelay||
+   (!a->combat.active&&v.nonzero11d0&&step.store770);
  if(g_debugMove.integer&&step.opposing)
   G_Printf("[map oncoming] owner=%u tick=%d until=%d count=%d tail=%d retry=%d\n",
    l->entity.slot,now,step.timeout,C1PFShort(path,0x380),step.tail,step.deadline);
@@ -643,7 +647,8 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
   goto selected;
  }
  if(!t->enemyKnown||t->enemy.epoch||!ActorContactCurrent(hit,&a->contacts.hit)||
-    (hit<ENTITYNUM_WORLD&&cod1SentientByEntity[hit])||a->mapPath.contact.serial||
+    (hit<ENTITYNUM_WORLD&&cod1SentientByEntity[hit])||
+    (a->mapPath.contact.serial&&!ActorMapContactHeld(l,a))||
     (a->mapPath.timeout>q->now&&!ActorMapTravelStop(a,q->now))||!isfinite(v.radius)||v.radius<0||
     !isfinite(a->nativeData.actor.cell074c)||a->nativeData.actor.cell074c<0)goto done;
  if(!C1PFShort((const unsigned char*)a->defaults.pathWords,0x380)&&

@@ -78,7 +78,9 @@ typedef struct {
  struct { struct { int health; } entity; } nativeData;
  struct { int linked; } spatial;
  struct { uint64_t assignment; } goal;
- struct { uint64_t goal,frame;int source,category,kind,timeout,singleWait; } mapPath;
+ struct { uint64_t goal,frame;int source,category,kind,timeout,singleWait;
+  cod1ActorLease_t contact; } mapPath;
+ struct { int currentSource;uint64_t selectionSerial,lastSelectionFrame; } scriptedController;
  struct { unsigned char pathWords[C1PF_BYTES];int cell0774,lifeWords[32]; } defaults;
 } cod1ActorRecord_t;
 enum { COD1_ACTOR_LEASE_PLAYER=1,COD1_ACTOR_LEASE_ACTOR=2 };

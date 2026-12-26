@@ -18,10 +18,12 @@ typedef struct {unsigned epoch,slot,generation;} GscEntityRef;
 typedef struct {GscEntityRef entity;unsigned actorIndex,sentientIndex,kind,serial;} cod1ActorLease_t;
 typedef struct {GscEntityRef ref;} C1ContactOwner;
 typedef struct {
- int activation,travel,chain;
+ int activation,travel,chain,alive,positionPostinit;
+ uint64_t pathGraphReceipt,goalGraphReceipt;
+ struct {int currentStack[2];}turretMount;
  unsigned serial,sentientIndex;
  GscEntityRef owner;
- struct {int active;}combat;
+ struct {int active;uint64_t receipt;}combat;
  struct {
   struct {unsigned cell0134,cell025c;}allocation;
   unsigned lifeWords[64];
@@ -110,6 +112,34 @@ int main(void){
  float*x=g_entities[self.entity.slot].r.currentOrigin;
  unsigned char*p=a->defaults.pathWords;
  assert(scan(&self)==6&&!ActorMapStopClear(&self,100));
+ {
+  cod1ActorRecord_t saved=*a;
+  a->turretMount.currentStack[0]=4;a->combat.active=0;
+  a->alive=a->positionPostinit=1;a->pathGraphReceipt=a->goalGraphReceipt=12;
+  C1PFSetShort(p,0x380,3);C1PFSetShort(p,0x382,3);C1PFSetShort(p,0x38a,2047);
+  unsigned char before[C1PF_BYTES];memcpy(before,p,sizeof(before));
+  assert(scan(&self)==6&&!ActorMapStopClear(&self,100));
+  a->mapPath.contact=first;a->mapPath.timeout=150;
+  assert(ActorMapContactHeld(&self,a)&&ActorMapContactDispatch(&self,a,100));
+  assert(a->mapPath.contact.serial==first.serial&&a->mapPath.timeout==150);
+#define REFUSE(field,value) do{unsigned char raw[sizeof(field)];memcpy(raw,&(field),sizeof(field));(field)=(value);   assert(scan(&self)<0&&!ActorMapContactDispatch(&self,a,100));memcpy(&(field),raw,sizeof(field));assert(scan(&self)==6);}while(0)
+  REFUSE(a->alive,0);REFUSE(a->positionPostinit,0);REFUSE(a->combat.receipt,11);
+  REFUSE(a->turretMount.currentStack[0],3);REFUSE(a->goalGraphReceipt,13);
+  REFUSE(a->pathGraphReceipt,0);REFUSE(a->mapPath.contact.serial,first.serial+1);
+  REFUSE(a->mapPath.contact.entity.generation,3);REFUSE(a->mapPath.contact.kind,COD1_ACTOR_LEASE_PLAYER);
+#undef REFUSE
+  C1PFSetShort(p,0x380,4);assert(scan(&self)<0);
+  C1PFSetShort(p,0x380,0);assert(scan(&self)<0);
+  C1PFSetShort(p,0x380,3);C1PFSetShort(p,0x382,33);assert(scan(&self)<0);
+  C1PFSetShort(p,0x382,3);
+  float root[3]={0},delta[3];const float*y=g_entities[first.entity.slot].r.currentOrigin;
+  assert(C1AS14Separate(x,y,root,50,delta)&&fabsf(delta[0]+1.5f)<.00001f);
+  x[0]=-9;b->mapPath.contact=self;
+  assert(ActorMapContactDispatch(&self,a,150)&&!a->mapPath.contact.serial&&!b->mapPath.contact.serial);
+  assert(!memcmp(before,p,sizeof(before))&&a->mapPath.timeout==150);
+  *a=saved;x[0]=0;
+  puts("PASS ordinary stationary contact, 12 invalid owners, reciprocal separation with retained route");
+ }
  a->defaults.allocation.cell0134=1;
  assert(scan(&self)<0);
  overKnown=1;
@@ -176,7 +206,7 @@ def main():
     motion = (host / "g_cod1_actor_path_step.inc").read_text(encoding="utf-8")
     route = (host / "g_cod1_actor_map_route.inc").read_text(encoding="utf-8")
     parts = []
-    for source, names in [(motion, ["ActorMapContactPeer", "ActorMapContactHeld"]),
+    for source, names in [(motion, ["ActorMapContactPeer", "ActorMapContactTravel", "ActorMapContactHeld"]),
                           (route, ["ActorMapStopScan", "ActorMapStopClear", "ActorMapContactDispatch"])]:
         for name in names:
             start = source.index("static int " + name + "(")
