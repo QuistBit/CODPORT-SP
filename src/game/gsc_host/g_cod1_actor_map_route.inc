@@ -168,6 +168,16 @@ static int ActorMapCombatGait(const unsigned char*path,const C1AG14Input*in,C1AG
  return 1;
 }
 #include "g_cod1_actor_detour.inc"
+/* A state-4 stop can precede a fresh route in the same visit.
+ * 53500 preserves a live +778/+77C pair while +770 is in the
+ * future, even if the new path already owns an empty +6FE. */
+static int ActorMapCombatYield(const cod1ActorRecord_t*a,int now,int tail){
+ const int state=a->turretMount.currentStack[0],action=a->scriptedController.timer28;
+ return a->alive&&a->combat.active&&a->combat.receipt==a->goalGraphReceipt&&
+  a->goalGraphReceipt&&!a->mapPath.singleWait&&now>=0&&a->mapPath.timeout>0&&
+  a->mapPath.timeout-now<=500&&(tail==2047||tail==(int)a->avoidance77c.owner.slot)&&
+  (state==1?action==100:state==2&&(action==211||action==214||action==215));
+}
 static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_t*l,cod1ActorRecord_t*a,int now,uint64_t frame){
  C1AF14Frame v={0};
  C1AF14Stage step={0};
@@ -192,7 +202,11 @@ static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_
  v.deadline=a->defaults.cell0774;v.timeout=a->mapPath.timeout;
  /* Normalize a verified self link for this private scan. Keep the
   * live pair until the stationary scan and gait have both succeeded. */
- if(prior<0||(prior&&(!a->mapPath.timeout||a->combat.active)))return 0;
+ if(prior<0||(prior&&(a->combat.active?
+     !ActorMapCombatYield(a,now,C1PFShort(path,0x38a)):!a->mapPath.timeout)))return 0;
+ /* 214 clears the delay before selecting a gait. Stage this write
+  * until the independent stop scan and any detour traces succeed. */
+ if(a->combat.active&&a->scriptedController.timer28==214)v.timeout=0;
  v.empty778=1;
  v.nonzero11d0=a->mapPath.contact.serial!=0;
  /* 5AEFE calls 53500 with argument zero. This uses the fixed
@@ -256,12 +270,12 @@ static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_
   }
   if(scanned&&step.pairedStop){
    cod1ActorLease_t other;
-   if(a->combat.active||step.classified!=1||step.retire||v.nonzero11d0||
+   if(step.classified!=1||step.retire||v.nonzero11d0||
       (unsigned)step.nearIndex>=C1AF14_ROWS||step.nearIndex==v.owner||
       !ActorPerceptionMemberLease(cod1Sentients+step.nearIndex,&other)||
       other.entity.slot!=(unsigned)step.tail||
       (C1AF14AlliedClient(&v,&step)?!ActorMapPlayerObstacle(&other):other.kind!=COD1_ACTOR_LEASE_ACTOR)||
-      !ActorMapStopClear(l,now))return 0;
+      !ActorMapStopScan(l,now,a->combat.active?&contact:NULL))return 0;
    self.serial=l->serial;self.owner=l->entity;
    blocker.serial=other.serial;blocker.owner=other.entity;
    in.stationaryComplete=1;
@@ -319,6 +333,7 @@ static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_
   G_Printf("[map oncoming] owner=%u tick=%d until=%d count=%d tail=%d retry=%d\n",
    l->entity.slot,now,step.timeout,C1PFShort(path,0x380),step.tail,step.deadline);
  if(step.store770)a->mapPath.timeout=step.timeout;
+ else if(a->combat.active&&a->scriptedController.timer28==214)a->mapPath.timeout=0;
  a->mapPath.goal=a->goal.assignment;
  a->mapPath.frame=frame;
  a->mapPath.source=gait.action==C1AG14_RUN?2:gait.action==C1AG14_WALK?3:1;

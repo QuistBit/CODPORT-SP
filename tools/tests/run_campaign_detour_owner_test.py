@@ -31,7 +31,7 @@ typedef struct {
  uint64_t serial,goalGraphReceipt,pathGraphReceipt;
  GscEntityRef owner;
  Cod1ObservationTarget avoidance778,avoidance77c;
- struct {int active;} combat;
+ struct {int active;uint64_t receipt;} combat;
  int alive,positionPostinit,rawGoalCell078f;
  unsigned sentientIndex;
  struct {int currentStack[2];} turretMount;
@@ -59,11 +59,12 @@ static gentity_t g_entities[82];
 static cod1SentientRecord_t cod1Sentients[COD1_SENTIENT_CAPACITY];
 static cod1ActorRecord_t cod1Actors[COD1_ACTOR_CAPACITY];
 static cod1ActorLease_t owner={2,11,{7,80,2},0,0},player={1,17,{7,0,9},6,~0u};
+static cod1ActorLease_t ally={2,37,{7,81,4},1,1};
 static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){
  return a->slot==b->slot&&a->epoch==b->epoch&&a->generation==b->generation;
 }
 static int ActorLeaseValid(const cod1ActorLease_t*l){
- return !memcmp(l,l->kind==1?&player:&owner,sizeof(*l));
+ return !memcmp(l,l->kind==1?&player:l->actorIndex==1?&ally:&owner,sizeof(*l));
 }
 static int G_Cod1PlayerLifetimeOwnsSentient(const GscEntityRef*r,uint64_t serial){
  return connected&&serial==17&&ActorRefEqual(r,&player.entity);
@@ -73,6 +74,7 @@ static int SentientLeaseForEntity(const GscEntityRef*r,cod1ActorLease_t*l){
  *l=player;return 1;
 }
 static int ActorPerceptionMemberLease(const cod1SentientRecord_t*t,cod1ActorLease_t*l){
+ if(t==cod1Sentients+1&&t->activation>=0){*l=ally;return 1;}
  if(t!=cod1Sentients&&t!=cod1Sentients+6)return 0;
  *l=t==cod1Sentients?owner:player;return 1;
 }
@@ -81,7 +83,9 @@ static int ActorMapPathPlanning(C1MapPathOperation*c){
         !memcmp(cod1Sentients,&c->sentient,sizeof(c->sentient));
 }
 static int ActorMapStopScan(const cod1ActorLease_t*l,int now,cod1ActorLease_t*peer){
- assert(!peer&&ActorLeaseValid(l)&&level.time==now);stopped++;return 1;
+ assert(ActorLeaseValid(l)&&level.time==now);
+ if(peer)assert(cod1Actors->combat.active&&!peer->serial);
+ stopped++;return fail!=17;
 }
 #define ActorMapStopClear(l,n) ActorMapStopScan(l,n,NULL)
 #define ActorMapPathOwner(c) (current)
@@ -89,16 +93,21 @@ static int ActorMapStopScan(const cod1ActorLease_t*l,int now,cod1ActorLease_t*pe
 #define ActorMapNewController(a,l,p) ((p)==3)
 #define ActorMapDeathSource(a) 0
 #define ActorMapContactPeer(l,p) 0
-#define ActorMapCombatGait(...) 0
-#define ActorGoalLease(...) 0
-#define ActorBspLinkedOwner(...) 0
+static int ActorGoalLease(const GscEntityRef*r,cod1ActorLease_t*out){
+ if(!ActorRefEqual(r,&ally.entity)||!cod1Actors[1].alive)return 0;
+ *out=ally;return 1;
+}
+#define ActorBspLinkedOwner(a) ((a)==cod1Actors+1)
 #define G_Printf(...) ((void)0)
 static int G_Cod1ActorPathRead(const GscEntityRef*r,cod1ActorPathView_t*p){
- assert(0&&"no actor path for a player");return 0;
+ assert(ActorRefEqual(r,&ally.entity));
+ memset(p,0,sizeof(*p));p->lease=ally;p->linked=1;p->contents=COD1_SPATIAL_ACTOR_CONTENTS;
+ return 1;
 }
 static int ActorMapDetourProbe(void*ctx,const float*a,const float*b,const float*lo,
  const float*hi,int probe,int*hit){
- assert(0&&"a player has no separate actor probe");return 0;
+ assert(probe==81&&cod1Sentients[1].activation>=0);
+ ++legs;*hit=1;return 1;
 }
 @GAME@
 static int ActorMapDetourTrace(void*ctx,int cap,const float*a,const float*b,const float*lo,
@@ -163,6 +172,80 @@ static void setup(int cat,float x){
 static int choose(void){
  return ActorMapChoosePath(&op,&owner,cod1Actors,level.time,75);
 }
+static void enter(int action,int newPath){
+ cod1ActorRecord_t*a=cod1Actors,*b=a+1;
+ unsigned char*p=a->defaults.pathWords;
+ setup(7,512);
+ cod1Sentients[1].activation=0;cod1Sentients[1].defaults.team=2;
+ cod1Sentients[0].rawGoal.position[0]=32;
+ *b=(cod1ActorRecord_t){0};b->serial=ally.serial;b->owner=ally.entity;b->alive=1;
+ b->sentientIndex=1;b->defaults.allocation.cell025c=b->rawGoalCell078f=1;
+ b->defaults.lifeWords[(0x35c-0x26c)/4]=2047;
+ g_entities[81].r.linked=g_entities[81].inuse=1;
+ g_entities[81].s.pos.trBase[0]=g_entities[81].r.currentOrigin[0]=32;
+ assert(choose()&&!legs&&stopped==1&&ActorMapYieldState(a)==1&&a->mapPath.timeout==38000);
+ assert(ActorMapTravelStop(a,37750)&&C1PFShort(p,0x38a)==81);
+ /* The new cover path can have a fresh tail while the wait is live. */
+ a->combat.active=1;a->combat.receipt=9;
+ a->turretMount.currentStack[0]=action==100?1:2;
+ a->scriptedController.timer28=action;level.time=37750;
+ if(newPath)C1PFSetShort(p,0x38a,2047);
+ cod1Sentients[0].rawGoal.position[0]=320;
+ op.firstInit=0;stopped=0;
+}
+static void combat(void){
+ const int actions[]={100,211,214,215};
+ cod1ActorRecord_t*a=cod1Actors;
+ unsigned char*p=a->defaults.pathWords;
+ for(int k=0;k<4;k++)for(int fresh=0;fresh<2;fresh++){
+  int action=actions[k];
+  for(int j=0;j<12;j++){
+   enter(action,fresh);
+   switch(j){
+    case 0:a->avoidance778.serial++;break;
+    case 1:a->avoidance77c.owner.generation++;break;
+    case 2:a->avoidance77c.serial++;break;
+    case 3:cod1Actors[1].alive=0;break;
+    case 4:a->mapPath.singleWait=1;break;
+    case 5:a->mapPath.timeout=38251;break;
+    case 6:a->turretMount.currentStack[0]=4;break;
+    case 7:a->combat.receipt++;break;
+    case 8:a->scriptedController.timer28=200;break;
+    case 9:C1PFSetShort(p,0x38a,55);break;
+    case 10:a->mapPath.timeout=0;break;
+    case 11:fail=17;break;
+   }
+   cod1ActorRecord_t before=*a;
+   assert(!choose()&&!memcmp(&before,a,sizeof(before)));
+  }
+  enter(action,fresh);
+  if(action==214){
+   assert(choose()&&legs&&stopped==1&&!ActorMapYieldState(a));
+   assert(a->defaults.cell0774==38750&&!a->mapPath.timeout);
+   continue;
+  }
+  for(int j=0;j<500;j++){
+   level.time=37500+j;
+   assert(choose()&&!legs&&stopped==j+1&&ActorMapYieldState(a)==1);
+   assert(a->mapPath.category==7&&a->mapPath.source==1&&a->defaults.allocation.cell0120==4);
+   assert(a->mapPath.timeout==38000&&a->pathGraphReceipt==9&&C1PFShort(p,0x380)==3);
+   assert(C1PFShort(p,0x38a)==(fresh?2047:81));
+  }
+  level.time=38000;
+  assert(choose()&&legs&&stopped==501&&C1PFShort(p,0x38a)==81);
+  if(action==215){
+   assert(!ActorMapYieldState(a)&&a->mapPath.timeout==38000&&a->defaults.cell0774==39000);
+   level.time=38050;assert(choose()&&a->mapPath.category==1);
+  }else{
+   assert(ActorMapYieldState(a)==1&&a->mapPath.timeout==38500);
+   level.time=38500;
+   g_entities[81].s.pos.trBase[0]=g_entities[81].r.currentOrigin[0]=512;
+   assert(choose()&&!ActorMapYieldState(a)&&C1PFShort(p,0x38a)==2047&&a->mapPath.category==7);
+   level.time+=50;assert(choose()&&a->mapPath.category==1);
+  }
+ }
+ puts("PASS 3000 retained combat waits, 96 rejected changes, cover, sidestep and goal retries");
+}
 int main(void){
  cod1ActorRecord_t*a=cod1Actors,before;
  unsigned char*p=a->defaults.pathWords;
@@ -189,6 +272,7 @@ int main(void){
   g_entities[0].r.currentOrigin[0]=g_entities[0].s.pos.trBase[0]=512;level.time=38000;
   assert(choose()&&!ActorMapYieldState(a)&&C1PFShort(p,0x38a)==2047);
  }
+ combat();
  puts("PASS GAME client detour, first selection, travel, STOP, paired delay, release and 48 failed publications");
  return 0;
 }
@@ -210,7 +294,8 @@ def main():
         motion[start:motion.index("static int ActorMapMovementState(", start)]
         + detour[detour.index("typedef struct {"):detour.index("static int ActorMapDetourProbe(")]
         + detour[detour.index("static int ActorMapDetourTrace("):]
-        + route[route.index("static int ActorMapChoosePath("):route.index("extern uint64_t G_Cod1PositionGoalGraph(")]
+        + route[route.index("static int ActorMapCombatGait("):route.index('#include "g_cod1_actor_detour.inc"')]
+        + route[route.index("static int ActorMapCombatYield("):route.index("extern uint64_t G_Cod1PositionGoalGraph(")]
     )
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)

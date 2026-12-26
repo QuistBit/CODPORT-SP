@@ -4,6 +4,7 @@ static int ActorMapNewController(const cod1ActorRecord_t*,const cod1ActorLease_t
  * this actual closed frame. A stale input or an unassigned goal is invalid. */
 static int ActorMapRouteGoal(const cod1ActorLease_t*,const cod1ActorRecord_t*);
 static int ActorMapTravelStop(const cod1ActorRecord_t*,int);
+static int ActorMapYieldState(const cod1ActorRecord_t*);
 static int ActorMapOrdinaryStack(const cod1ActorRecord_t*);
 static int ActorMapSelectedPath(const cod1ActorRecord_t*);
 static int ActorMapPainStack(const cod1ActorRecord_t*);
@@ -118,8 +119,16 @@ static int ActorMapCombatTravel(const cod1ActorRecord_t*a){
  * owns the selected frame stays valid until its next decision. */
 static int ActorMapRetainedStop(const cod1ActorRecord_t*a){
  const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
- const int count=C1PFShort(p,0x380);
- return a->combat.active&&a->combat.receipt==a->goalGraphReceipt&&
+ const int count=C1PFShort(p,0x380),tail=C1PFShort(p,0x38a);
+ const int now=level.time;
+ if(!a->combat.active||now<0||(unsigned)tail>2047u||tail==2046)return 0;
+ if(a->mapPath.timeout<0||a->mapPath.timeout-now>500)return 0;
+ /* A failed 214/215 bend can select STOP with the one-second
+  * +774 retry alone. It does not own a half-second pair. */
+ const int pair=ActorMapYieldState(a);
+ if(pair<0||(pair&&(a->mapPath.singleWait||!a->mapPath.timeout||a->mapPath.timeout<now||
+    (tail!=2047&&tail!=(int)a->avoidance77c.owner.slot))))return 0;
+ return a->combat.receipt==a->goalGraphReceipt&&
     a->pathGraphReceipt&&a->pathGraphReceipt==a->goalGraphReceipt&&
     a->mapPath.frame&&a->mapPath.goal&&a->mapPath.goal==a->goal.assignment&&
     a->mapPath.category==7&&!a->mapPath.kind&&
@@ -127,7 +136,8 @@ static int ActorMapRetainedStop(const cod1ActorRecord_t*a){
      (a->mapPath.contact.serial||(a->scriptedController.currentSource==3&&
       a->scriptedController.selectionSerial&&a->scriptedController.lastSelectionFrame==a->mapPath.frame))))&&
     count>0&&count<=C1PFShort(p,0x382)&&C1PFShort(p,0x382)<=32&&
-    (C1PFShort(p,0x38a)==2047||(a->mapPath.timeout>0&&a->mapPath.timeout>=level.time));
+    (tail==2047||(a->mapPath.timeout>0&&a->mapPath.timeout>=now)||
+   (!pair&&!a->mapPath.singleWait&&a->defaults.cell0774>now&&a->defaults.cell0774-now<=1000));
 }
 /* 5B227 selects the ordinary stop source while action 215 and
  * orientation mode 4 still belong to combat. */

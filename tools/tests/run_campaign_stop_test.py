@@ -699,6 +699,29 @@ static void validateStop(void){
   C1PFSetShort(p,0x380,4);C1PFSetShort(p,0x382,4);
   assert(!ActorMapStopped(&wait)&&ActorMapRetainedStop(&wait));
   assert(ActorMapStopDelay(&wait,now)&&ActorMapSelectedPath(&wait));
+  {
+   cod1ActorRecord_t ordinary=wait;
+   unsigned char*head=ordinary.defaults.pathWords;
+   C1PFSetShort(head,0x38a,81);
+   ordinary.pair=1;ordinary.avoidance77c.owner.slot=81;
+   assert(ActorMapRetainedStop(&ordinary)&&ActorMapSelectedPath(&ordinary));
+   ordinary.avoidance77c.owner.slot=79;assert(!ActorMapRetainedStop(&ordinary));
+   C1PFSetShort(head,0x38a,2047);assert(ActorMapRetainedStop(&ordinary));
+   ordinary.pair=-1;assert(!ActorMapRetainedStop(&ordinary));
+   ordinary.pair=0;ordinary.mapPath.timeout=0;
+   C1PFSetShort(head,0x38a,81);
+   ordinary.defaults.cell0774=now+1000;
+   assert(ActorMapRetainedStop(&ordinary)&&ActorMapSelectedPath(&ordinary));
+   assert(!ActorMapStopDelay(&ordinary,now));
+   ordinary.defaults.cell0774++;assert(!ActorMapRetainedStop(&ordinary));
+   ordinary.defaults.cell0774=now;assert(!ActorMapRetainedStop(&ordinary));
+   ordinary.defaults.cell0774=now+50;ordinary.mapPath.singleWait=1;
+   assert(!ActorMapRetainedStop(&ordinary));
+   ordinary.mapPath.singleWait=0;ordinary.pair=1;ordinary.avoidance77c.owner.slot=81;
+   assert(!ActorMapRetainedStop(&ordinary));
+   ordinary.pair=0;C1PFSetShort(head,0x38a,2046);assert(!ActorMapRetainedStop(&ordinary));
+   puts("PASS combat pair identities, new path tail and independent one-second retry");
+  }
   mutated=wait;mutated.mapPath.source=3;mutated.scriptedController.currentSource=1;
   assert(!ActorMapSelectedPath(&mutated));
   mutated.mapPath.contact.serial=9;

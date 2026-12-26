@@ -590,13 +590,14 @@ static int ActorMapCoverThink(C1MapEngagement*c){
  const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
  C1AC14Node n={0};
  cod1ActorLease_t target;
- Cod1ObservationTarget empty={0};
+ const int yielding=ActorMapYieldState(a);
  int stage=1;
  if(!a->turretMount.blocker1164Known||a->turretMount.blocker1164||
     !ActorMapOrdinaryStack(a)||!ActorRefEqual(&a->combat.enemy,&c->member->enemy)||
     !SentientLeaseForEntity(&c->member->enemy,&target)||target.sentientIndex==l->sentientIndex||
     !ActorClaimRead(l,c->now,&n)||!C1AC14Valid(&n)||!C1AC14Position(origin)||
-    memcmp(&a->avoidance778,&empty,sizeof(empty))||(m->timer28!=100&&m->timer28!=101))goto fail;
+    yielding<0||(yielding&&(m->timer28!=100||C1PFShort(p,0x380)<=0))||
+    (m->timer28!=100&&m->timer28!=101))goto fail;
  stage=2;
  if(m->timer28==101||!C1PFShort(p,0x380)){
   const int arrived=m->timer28==100;
@@ -754,14 +755,13 @@ coverVisit:
   if(!fire){
    if(m->timer28==211){
     /* 5AEFE chooses the movement source only on the following think. */
-    const Cod1ObservationTarget empty={0};
     stage=10;
     if(!C1PFShort(path,0x380)){
      stage=13;
      if(!ActorMapFinishSearch(&c,&enemy))goto fail;
      return 1;
     }
-    if(C1PFShort(path,0x380)<0||memcmp(&a->avoidance778,&empty,sizeof(empty))||
+    if(C1PFShort(path,0x380)<0||
        !ActorMapChoosePath(operation,l,a,now,operation->frame.request.generation))goto fail;
     return 1;
    }else{
@@ -771,8 +771,7 @@ coverVisit:
      stage=14;
      if(!ActorMapPursuitStep(&c,&enemy,&next))goto fail;
      if(next==211){
-      const Cod1ObservationTarget empty={0};
-      if(memcmp(&a->avoidance778,&empty,sizeof(empty)))goto fail;
+      if(ActorMapYieldState(a)<0)goto fail;
       /* 5AC50 uses the same fixed interval as ordinary 211 travel. */
       ActorMapCombatTimer(m,now,211);
       a->defaults.allocation.cell0120=4;
@@ -797,13 +796,12 @@ coverVisit:
   ActorMapCombatTimer(m,now,200);
  }
  if(m->timer28==214||m->timer28==215){
-  const Cod1ObservationTarget empty={0};
+  const int yielding=ActorMapYieldState(a);
   stage=7;
-  if(memcmp(&a->avoidance778,&empty,sizeof(empty)))goto fail;
+  if(yielding<0||(yielding&&a->rawGoalCell078f))goto fail;
   if(m->timer28==215&&!a->rawGoalCell078f&&!C1PFShort(path,0x380)&&
      !ActorMapCombatGoalPath(&c,&enemy))goto fail;
   if(!a->rawGoalCell078f&&C1PFShort(path,0x380)>0){
-   if(m->timer28==214)a->mapPath.timeout=0;
    if(!ActorMapChoosePath(operation,l,a,now,operation->frame.request.generation))goto fail;
    if(m->timer28==214)ActorMapCombatTimer(m,now,215);
    return 1;
