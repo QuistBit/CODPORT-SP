@@ -66,6 +66,7 @@ typedef struct {
     char why[1024];
     int calls[512], count;
     int gates, events;
+    int reads,inline_origin;
 } Trial;
 
 void __cdecl G_Printf(const char *fmt,...) { (void)fmt; }
@@ -99,6 +100,13 @@ static int record(void *user,const GscEntityRef *target,const float xyz[3],char 
 }
 static int map_current(uint64_t id) {return id==91||id==actor.epoch;}
 static int current(void *user) {return ((Trial*)user)->vm!=NULL;}
+static int read_origin(void *user,const GscEntityRef *ref,float out[3],char *why,size_t cap){
+    Trial *t=user;
+    assert(same(ref,&actor)||same(ref,&source));
+    t->reads++;
+    out[0]=32;out[1]=0;out[2]=0;
+    return 1;
+}
 static int command(void*,const GscDamageRequest*,GscDamageGate,uintptr_t);
 static int shot_request(void*,const GscShotRequest*,GscShotGate,uintptr_t,char*,size_t);
 static int shots,shared_formals;
@@ -135,6 +143,7 @@ static void start_case(Trial*t,int stack,int composed,const char*main,const char
     GscMapExecutionCertificate map={44,map_current};
     memset(t,0,sizeof(*t));
     controls.user=t;controls.setorigin=record;
+    access.user=t;access.getorigin=read_origin;
     t->program=gsc_program_create_with_structs();
     check(t,t->program!=NULL,"program");
     GscProgram*g=t->program;
@@ -395,6 +404,7 @@ static int GscTestModuleReadCurrent(void){return valid;}
 static int command(void*user,const GscDamageRequest*q,GscDamageGate gate,uintptr_t token){
     Trial*t=user;
     assert(t->vm==session.runtime&&session.busy&&q->now_ms==100&&q->session==0&&q->runtime==runtimeId);
+    check(t,q->inline_owner_origin==t->inline_origin,"inline origin proof");
     commands++;
     return damage_session_dispatch(&session,q,gate,token);
 }
@@ -553,6 +563,38 @@ static void fanout(int stack,int count){
     }
     check(&t,gsc_r237_advance_exclusive(t.vm,gen),"close fanout");
     finish(&t,index);
+}
+static void damage_origin(int stack){
+    static const char *cases[]={
+        "e DoDamage(e.health+50,e.origin);",
+        "a=[];k=0;a[k]=e;a[k] DoDamage(a[k].health+50,a[k].origin);",
+        "level.a=e;level.a DoDamage(level.a.health+50,level.a.origin);",
+        "p=e.origin;e DoDamage(150,p);",
+        "p=e.origin;e DoDamage(150,(32,0,0));",
+        "e DoDamage(150,other.origin);",
+        "e DoDamage(amount(),e.origin);",
+        "e DoDamage(150,point(e));"
+    };
+    for(int i=0;i<(int)(sizeof(cases)/sizeof(cases[0]));i++){
+        Trial t;
+        char script[512];
+        snprintf(script,sizeof(script),
+            "hit(e){other=getent(\"source\",\"targetname\");e.health=100;wait 0.05;%s}"
+            "amount(){return 150;}point(e){return e.origin;}",cases[i]);
+        start(&t,stack,0,
+            "main(){e=getent(\"actor\",\"targetname\");level thread shared\\helper::hit(e);}",
+            "unused(){}",script);
+        setup_actor(&t);
+        cod1ActorRecord_t*a=cod1Actors;
+        gentity_t*e=g_entities+actor.slot;
+        e->health=a->nativeData.entity.health=100;a->allowDeathCC=1;
+        bucket(&t,50);
+        check(&t,!t.reads&&!commands&&e->health==100,"early origin");
+        t.inline_origin=i<3;
+        session.busy=1;bucket(&t,100);session.busy=0;
+        check(&t,t.reads==1&&commands==1&&!hits&&done==1&&!a->alive&&e->health==-500,cases[i]);
+        finish(&t,0);
+    }
 }
 static void damage_order(int stack){
     Trial t;
@@ -846,6 +888,8 @@ int main(void){
         for(int p=0;p<=2;p++)for(int allow=0;allow<=1;allow++)for(int h=0;h<2;h++)
             scripted(stack,h?100:1,p==1?9:p==2?11:0,allow,0);
         for(int ignore=1;ignore<=3;ignore++)scripted(stack,100,0,1,ignore);
+        damage_origin(stack);
+        printf("PASS mode=%d direct DoDamage origin, array, level, copy, literal, peer and nested calls\n",stack);
         damage_order(stack);
         printf("PASS mode=%d DoDamage evaluates point across wait, then amount, then receiver once\n",stack);
         printf("PASS mode=%d 15 DoDamage calls, nested script, Session clock, WORLD, prevented and ignored hits\n",stack);

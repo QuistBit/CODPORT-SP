@@ -8,6 +8,7 @@ typedef struct {
     uint64_t runtime,session;
     int now_ms;
     float amount,point[3];
+    int inline_owner_origin;
 } GscDamageRequest;
 enum { DD_CHECK, DD_DAMAGE, DD_DEATH, DD_PREVENTED, DD_IGNORED };
 typedef int (*GscDamageFence)(void *);

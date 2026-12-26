@@ -91,6 +91,55 @@ done:
     if(!ok)b->failed=1;
     return ok;
 }
+/* Don't infer the vector producer from equal coordinates. The native
+ * getter must run in this statement. A copied value, a nested call or
+ * another native vector between the read and command has no such proof. */
+static int damage_inline_operand(const GscProgram *g,int index,int depth){
+    const Expr *e;
+    if(index<0||index>=g->expr_count||depth>64)return 0;
+    e=g->expr+index;
+    switch(e->kind){
+    case E_NUMBER:case E_VAR:return 1;
+    case E_FIELD:
+        return control_property_descriptor(g,e->name)<0&&damage_inline_operand(g,e->a,depth+1);
+    case E_UNARY:return damage_inline_operand(g,e->a,depth+1);
+    case E_INDEX:case E_BINARY:
+        return damage_inline_operand(g,e->a,depth+1)&&damage_inline_operand(g,e->b,depth+1);
+    default:return 0;
+    }
+}
+static void damage_origin_capture(GscRuntime *r,const GscEntityRef *owner,const float *point){
+    const GscProgram *g=r->program;
+    const Task *t=r->executing_task;
+    const Frame *f;
+    const Instr *i;
+    const Expr *e;
+    DamageOriginRead *d=&r->damage_origin;
+    d->allocation=0;
+    if(!t||t->depth<=0||t->depth>MAX_FRAMES)return;
+    f=t->frames+t->depth-1;
+    if(f->pc<=0||f->pc>g->code_count||!f->allocation)return;
+    i=&g->code[f->pc-1];
+    if(i->kind!=I_METHOD||i->receiver_binding_kind!=GSC_RECEIVER_TARGET_ENTITY_NATIVE||
+       i->receiver_native_target!=ENTITY_METHOD_DO_DAMAGE||i->argc!=2||
+       i->args[1]<0||i->args[1]>=g->expr_count)return;
+    e=g->expr+i->args[1];
+    if(e->kind!=E_FIELD||control_property_descriptor(g,e->name)!=ENTITY_PROPERTY_ORIGIN||
+       !damage_inline_operand(g,e->a,0)||!damage_inline_operand(g,i->args[0],0)||
+       !damage_inline_operand(g,i->receiver,0))return;
+    d->owner=*owner;d->serial=t->serial;d->depth=t->depth;
+    d->fn=f->fn;d->pc=f->pc;d->allocation=f->allocation;
+    d->generation=r->r237_frame_generation;d->now_ms=r->now_ms;
+    memcpy(d->point,point,sizeof(d->point));
+}
+static int damage_origin_consume(const DamageActivation *a,const GscDamageRequest *q){
+    DamageOriginRead *d=&a->r->damage_origin;
+    int ok=d->allocation==a->allocation&&d->serial==a->serial&&d->depth==a->depth&&
+           d->pc==a->pc&&d->fn==a->fn&&d->generation==a->generation&&d->now_ms==q->now_ms&&
+           state_ref_equal(&d->owner,&q->owner)&&!memcmp(d->point,q->point,sizeof(q->point));
+    d->allocation=0;
+    return ok;
+}
 static int entity_damage_invoke(GscRuntime *r,const Value *receiver,const Value *args,int argc,int line){
     DamageVm b={0};Task *t=r->executing_task;
     int ok=0,k;
@@ -109,6 +158,7 @@ static int entity_damage_invoke(GscRuntime *r,const Value *receiver,const Value 
     }
     b.host=r->damage;
     b.request.owner=receiver->entity;b.request.now_ms=r->now_ms;b.request.runtime=r->array_token;
+    b.request.inline_owner_origin=damage_origin_consume(&b.activation,&b.request);
     b.seal=b.request;
     ++damage_vm_nonce;damage_vm_call=&b;r->entity_method_busy=1;
     ok=damage_vm_final(&b)&&

@@ -345,6 +345,15 @@ static int move_delta_private(const void*,size_t);
 static int r243_animtime_vm_private(const void*,size_t);
 static int r243_command_vm_private(const void*,size_t);
 static int r243_critical_vm_private(const void*,size_t);
+/* Only live for the inline native vector read in one DoDamage.
+ * Keep it out of Value, the wait archive and persistent script objects. */
+typedef struct {
+    GscEntityRef owner;
+    uint64_t serial,allocation,generation;
+    int depth,fn,pc,now_ms;
+    float point[3];
+} DamageOriginRead;
+static void damage_origin_capture(GscRuntime *,const GscEntityRef *,const float *);
 typedef struct StackWaitArchive StackWaitArchive;
 static int stack_wait_archive_private(const GscRuntime *,const void *,size_t);
 struct GscRuntime { StackProgram stack_program; StackStrings stack_strings; StackWaitArchive *stack_wait_archives; int stack_wait_queue_enabled; uintptr_t stack_owners_lo, stack_owners_hi; GscDeveloperScriptSelection developer_admission;int developer_admitted; uint64_t node_script_cache;unsigned node_script_count;struct {char name[64];FunctionIdentity identity;} node_scripts[GSC_NODE_SCRIPT_CAPACITY]; R243AnimTimeHost animtime_host;int animtime_enabled,animtime_busy; R243StanceHost stance_host;int stance_enabled,stance_busy;R243MoveDeltaHost move_delta;int move_delta_enabled,move_delta_busy; R243ActorFloatHost actor_float_host;int actor_float_enabled,actor_float_busy;unsigned actor_float_mask; R243SProfile r243s_profile; const GscProgram *program; GscFogCallback fog; void *user;
@@ -378,6 +387,7 @@ struct GscRuntime { StackProgram stack_program; StackStrings stack_strings; Stac
     GscEntityLinkHost entity_links;int entity_links_enabled;
     GscHintHost hints;
     GscDamageHost damage;
+    DamageOriginRead damage_origin;
     GscShotHost magicbullet;
     GscBadplaceHost badplace;int badplace_busy;
     GscSceneHost scene;int scene_busy;

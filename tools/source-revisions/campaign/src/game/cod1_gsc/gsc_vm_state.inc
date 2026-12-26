@@ -228,8 +228,12 @@ static int state_field_read(GscRuntime *r,const Value *receiver,const char *name
     }
     if(r->controls_enabled&&receiver->kind==V_ENTITY&&control_metadata_name(name))
         return bridge_control_string(r,receiver,name,line,out);
-    if(receiver->kind==V_ENTITY&&property>=0)
-        return bridge_property_read(r,receiver,property,line,out);
+    if(receiver->kind==V_ENTITY&&property>=0){
+        if(!bridge_property_read(r,receiver,property,line,out))return 0;
+        if(property==ENTITY_PROPERTY_ORIGIN&&r->damage.invoke)
+            damage_origin_capture(r,&receiver->entity,out->vector);
+        return 1;
+    }
     index=state_field_index(r,receiver,name);
     memset(out,0,sizeof(*out));
     if(index>=0)*out=r->state_fields[index].value;
