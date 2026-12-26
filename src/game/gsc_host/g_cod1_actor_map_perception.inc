@@ -48,9 +48,11 @@ static int ActorMapCombatReturnSame(const C1MapPathOperation*c,const cod1ActorLe
    ActorRefEqual(&l->entity,&run->entity)&&run->selection_serial==m->selectionSerial&&
    m->selectionSerial&&m->lastSelectionFrame&&m->lastSelectionFrame<c->frame.request.generation&&
    m->resumed4&&m->currentSource==4&&!m->force250&&
-   a->combat.active&&!a->turretMount.currentTop&&
-   !a->mapPath.frame&&!a->mapPath.goal&&a->goal.assignment&&
-   (a->turretMount.currentStack[0]==2?ActorControllerUnrouted(a):
+   !a->turretMount.currentTop&&!a->mapPath.frame&&!a->mapPath.goal&&a->goal.assignment&&
+   /* The 65320 sight decision precedes SET 2. Require the exact
+    * released MAIN even when this is the first target query. */
+   (!a->combat.active?(!graph&&ActorMapResumedOwner(l,a,run,c->frame.request.generation)):
+    a->turretMount.currentStack[0]==2?ActorControllerUnrouted(a):
     (graph?ActorCoverBinding(a):ActorMapCoverReceipt(c->frame.request.now,l,a)))&&
    ActorMapSightGoal(l,a,graph);
 }

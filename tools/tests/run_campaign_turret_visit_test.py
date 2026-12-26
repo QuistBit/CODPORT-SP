@@ -32,7 +32,7 @@ typedef struct {
  cod1ActorTurretMount_t turretMount;
  cod1ActorCriticalState_t critical;
  struct { unsigned char pathWords[C1PF_BYTES]; int cell0774; struct {int defaultsightlatency,cell0120;} allocation; } defaults;
- struct { int active; GscEntityRef enemy; uint64_t receipt; } combat;
+ struct { int active,attempt; GscEntityRef enemy; uint64_t receipt; } combat;
  struct { uint64_t frame,goal; int kind,category,source; } mapPath;
  struct { uint64_t assignment; float destination[3]; } goal;
  struct { GscEntityRef gun; uint64_t program; int source; } mapTurret;
@@ -510,7 +510,8 @@ def production():
             function(read("actor_locomotion_select"), "ActorMapTurretStack"),
             function(pain, "ActorMapRetirePath"), function(pain, "ActorMapRetireCommit"),
             function(pain, "ActorMapReleaseClaim"), function(pain, "ActorMapClearPath"),
-            function(combat, "ActorMapCombatTimer"), function(pain, "ActorMapResumeGoal"),
+            function(combat, "ActorMapCombatTimer"), function(combat, "ActorMapOpenCombat"),
+            function(pain, "ActorMapResumeGoal"),
         function(combat, "ActorMapEnterCombat"),
             function(read("turret_host"), "TurretActorStop"), gun,
             pain[pain.index("typedef struct {"):pain.index("static int ActorMapReleaseClaim")],

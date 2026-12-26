@@ -30,7 +30,7 @@ typedef struct {
  struct {int currentTop,currentStack[COD1_CRITICAL_STACK_CAPACITY],claimedNode40;}turretMount;
  cod1ActorCriticalState_t critical;
  struct {struct {int defaultsightlatency,cell0120;}allocation;unsigned char pathWords[C1PF_BYTES];int cell0774;}defaults;
- struct {int active,coverRoot;uint64_t receipt;GscEntityRef enemy;}combat;
+ struct {int active,coverRoot,attempt;uint64_t receipt;GscEntityRef enemy;}combat;
  struct {struct {uint64_t serial;}contact;uint64_t frame,goal;int kind,category,source,timeout,singleWait;}mapPath;
  struct {int assigned,changed;uint64_t assignment;}goal;
  int pathPlanning,alive,pair;
@@ -43,7 +43,7 @@ typedef struct {int enemyKnown;GscEntityRef enemy;struct {unsigned node0040;}raw
 typedef struct {int now;uint64_t generation;} C1MCRequest;
 typedef struct {cod1ActorLease_t lease;} C1MCPrepared;
 typedef struct {struct {C1MCPrepared owner;const C1MCRequest*q;}clock;C1MCRequest request;C1MCPrepared*borrowed;} C1MapPoseCall;
-typedef struct {C1MapPoseCall frame;} C1MapPathOperation;
+typedef struct {C1MapPoseCall frame;cod1ActorRecord_t actor;cod1SentientRecord_t sentient;} C1MapPathOperation;
 typedef struct {int state;}GscSession;
 typedef struct {int ok;char error[80];}GscLocomotionMainResult;
 typedef struct {GscEntityRef owner;uint64_t serial;void(*current)(void);}GscEntityExecutionCertificate;
@@ -92,14 +92,19 @@ static int ActorMapCoverAttempt(C1MapEngagement*c,const cod1ActorLease_t*l,int s
  assert(search&&l->sentientIndex==1);++attempt;return 1;
 }
 static int ActorMapCombatTarget(C1MapEngagement*c,int latency,cod1ActorLease_t*l,float*f){
- assert(l->entity.slot==1&&latency==125);*f=(float)visible;return 1;
+ const cod1ActorRecord_t*a=c->actor;
+ assert(latency==125&&c->operation==&operation&&c->now==level.time);
+ assert(!memcmp(a,&operation.actor,sizeof(*a))&&!memcmp(c->member,&operation.sentient,sizeof(*c->member)));
+ assert(!a->turretMount.currentTop&&a->turretMount.currentStack[0]==2&&a->critical.stack[0]==2);
+ assert(!a->critical.command_count&&!a->critical.top&&!a->turretMount.claimedNode40);
+ *f=(float)visible;return SentientLeaseForEntity(&c->member->enemy,l);
 }
 static int ActorMapCoverEnter(void*c,int p,int s,int r,int*out){assert(0);return 0;}
 static int ActorMapTakeCover(C1MapEngagement*c,int change){assert(0);return 0;}
 static int coverResult;
 static int ActorMapCoverReplace(void*c,int p,int s,int r,int*out){
  assert(p==COD1_ACTOR_STATE_ENTER&&r==1);
- if(s==4){assert(coverResult==4&&attempt==1);*out=0;return 1;}
+ if(s==4||s==2){assert(s==coverResult&&attempt==1);*out=0;return 1;}
  assert(s==1);++attempt;
  if(coverResult){*out=coverResult;return 1;}
  *out=0;cod1Actors->turretMount.claimedNode40=1;cod1Sentients->rawGoal.node0040=190;
@@ -239,6 +244,17 @@ int main(void){
  assert(!a->critical.command_count&&a->goal.assignment==1&&cod1Sentients->enemy.slot==1);
  assert(m->timer28==500&&m->timer2c==17100&&m->timer34==19050);
  puts("PASS exhausted cover on pain POP, retained opponent and script goal");
+ for(int i=0;i<64;i++){
+  const int now=17050+50*i;
+  start(1);assert(step(17000)==1&&claim==1);coverResult=2;visible=i&1;
+  live=GSC_MAP_PAIN_ENDED;
+  assert(step(now)==0&&notice==1&&attempt==1&&claim==1);
+  assert(a->combat.active&&a->turretMount.currentStack[0]==2&&a->critical.stack[0]==2);
+  assert(!a->critical.command_count&&a->goal.assignment==1&&a->combat.enemy.slot==1);
+  assert(m->timer28==(visible?200:202)&&m->timer2c==now+50&&m->timer34==now+550);
+  assert(a->combat.attempt==now&&m->base_entered_ms==now);
+ }
+ puts("PASS 64 pain returns from cover to open combat with a committed sight owner");
  coverResult=0;
  start(2);assert(step(17000)==1&&Cod1ActorPlanPush(&a->critical,7)==1);
  assert(step(17050)==1&&notice==1&&m->painEnteredMs==17050&&!query);
@@ -267,7 +283,7 @@ def main():
         return text[start:text.index("\n}", start)+2]
     actual = "\n".join((function(controller, "ActorControllerActualRead"),
                        function(controller, "ActorControllerActualCommit"),
-                       function(combat, "ActorMapCombatTimer"),
+                       function(combat, "ActorMapCombatTimer"), function(combat, "ActorMapOpenCombat"),
                        function(death, "ActorPainRelay"),
                        selector[selector.index("static int ActorMapStopShape("):selector.index("static int ActorMapSelectedPath(const cod1ActorRecord_t*a){")],
                        pain))

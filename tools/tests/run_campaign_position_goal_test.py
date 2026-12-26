@@ -47,7 +47,13 @@ typedef struct {
  struct {uint64_t actorSerial,revision;int record,link,prefix,admitted;} scriptedAux;
  struct {uint64_t deathGoal,deathSelection,directInit,directTree,releasedFrame,releasedSelection,releasedLeaf,releasedSerial,releasedSlot,releasedTree,frame,goal,source;int category,kind,deathFrom;struct {uint64_t serial;} contact;struct {uint64_t selection,frame,tree,registration;unsigned lower;} push;} mapPath;
 } cod1ActorRecord_t;
-typedef struct {uint64_t selection_serial;} GscActorControllerPrefixRun;
+typedef struct {uint64_t selection_serial,actor_serial,task_serial,main_receipt;GscEntityRef entity;
+ int frontier,record_present;} GscActorControllerPrefixRun;
+enum {GSC_ACTOR_CONTROLLER_RESUMED4_THINK_HELD=7};
+typedef struct {const GscActorControllerPrefixRun*returned;GscActorControllerPrefixRun completion;
+ struct {struct {uint64_t generation;int now;}request;}frame;} C1MapPathOperation;
+#define ActorMapCoverReceipt(...) 0
+#define ActorCoverBinding(...) 0
 typedef struct {uint64_t receipt;int status;float position[3],yaw;} cod1NodeGoalSource_t;
 static int valid=1,bound=1,unrouted=1,ordinary=1,cod1ActorGoalBusy,cod1NormalRecords[1];
 typedef struct {uint64_t selection,aux;} C1MapQueued;
@@ -765,6 +771,22 @@ int main(void){
    cod1ActorRecord_t b=a,before;
    b.turretMount.currentStack[0]=b.critical.stack[0]=4;before=b;
    assert(ActorMapRestOwner(&lease,&b,&run,frame)&&!memcmp(&b,&before,sizeof(b)));
+   {
+    GscActorControllerPrefixRun r=run;
+    C1MapPathOperation c={0};
+    r.entity=lease.entity;r.actor_serial=lease.serial;r.main_receipt=400;r.task_serial=449;
+    r.frontier=GSC_ACTOR_CONTROLLER_RESUMED4_THINK_HELD;
+    c.completion=r;c.returned=&r;c.frame.request.generation=frame;
+    assert(ActorMapCombatReturnSame(&c,&lease,&b,0));
+    assert(!ActorMapCombatReturnSame(&c,&lease,&b,5));
+    ++c.completion.main_receipt;assert(!ActorMapCombatReturnSame(&c,&lease,&b,0));c.completion=r;
+    ++b.mapPath.releasedFrame;assert(!ActorMapCombatReturnSame(&c,&lease,&b,0));b=before;
+    ++b.mapPath.releasedTree;assert(!ActorMapCombatReturnSame(&c,&lease,&b,0));b=before;
+    ++b.mapPath.releasedSelection;assert(!ActorMapCombatReturnSame(&c,&lease,&b,0));b=before;
+    b.turretMount.currentTop=1;assert(!ActorMapCombatReturnSame(&c,&lease,&b,0));b=before;
+    b.mapPath.frame=frame;assert(!ActorMapCombatReturnSame(&c,&lease,&b,0));b=before;
+    assert(ActorMapCombatReturnSame(&c,&lease,&b,0)&&!memcmp(&b,&before,sizeof(b)));
+   }
    ++b.goal.position[0];assert(!ActorMapRestOwner(&lease,&b,&run,frame));
   }
   {
@@ -894,6 +916,8 @@ def main():
         "ActorMapPositionFields", "ActorMapDeathPosition", "ActorMapPositionOnGraph", "ActorMapPositionBound", "ActorMapResumedOwner", "ActorMapBindPosition", "ActorMapStoredGoal"))
     actual.extend([function(selection, "ActorMapGoalDeath"), function(selection, "ActorMapBaseDeath"),
                    function(route, "ActorMapRouteGoal"), function(route, "ActorMapSightGoal"), function(ready, "ActorMapScriptedDeathReady")])
+    perception = (ROOT / "src/game/gsc_host/g_cod1_actor_map_perception.inc").read_text(encoding="utf-8")
+    actual.append(function(perception, "ActorMapCombatReturnSame"))
     code = FIXTURE.replace("@ACTUAL@", "\n".join(actual))
     step = (ROOT / "src/game/gsc_host/g_cod1_actor_path_step.inc").read_text(encoding="utf-8")
     assert "ActorRouteTrace,ActorMapReplanPinned,c" in function(step, "ActorMapWallPlan")

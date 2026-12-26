@@ -529,6 +529,25 @@ static int ActorMapPlanCoverChange(const cod1ActorRecord_t*a,cod1ActorCriticalSt
  q->stack[0]=next;
  return 1;
 }
+/* Neither the old cover claim nor a suspended pain frame can authorize
+ * the visibility query on return to open combat. Bind the actual stacks
+ * first, then resolve 5A210 on the same tick before the next think. */
+static int ActorMapOpenCombat(C1MapEngagement*c){
+ cod1ActorRecord_t*a=c->actor;
+ C1MapPathOperation*op=c->operation;
+ cod1ActorLease_t target;
+ float visible;
+ if(!op||!a->combat.active||c->now<0||c->now>INT_MAX-550||
+    a->turretMount.currentTop||a->turretMount.currentStack[0]!=2||
+    a->critical.top||a->critical.stack[0]!=2||a->critical.command_count||
+    a->turretMount.claimedNode40||c->member->rawGoal.node0040||c->member->claimGraph||
+    !ActorRefEqual(&c->member->enemy,&a->combat.enemy))return 0;
+ op->actor=*a;op->sentient=*c->member;
+ if(!ActorMapCombatTarget(c,a->defaults.allocation.defaultsightlatency,&target,&visible))return 0;
+ a->combat.attempt=c->now;
+ ActorMapCombatTimer(&a->scriptedController,c->now,visible>0?200:202);
+ return 1;
+}
 static int ActorMapChangeCover(C1MapEngagement*c,int next){
  cod1ActorRecord_t*a=c->actor;
  cod1ActorActualState_t actual;
@@ -550,18 +569,7 @@ static int ActorMapChangeCover(C1MapEngagement*c,int next){
  if(actual.stack[0]==4&&!ActorMapClearPath(a,g_entities[c->owner->entity.slot].r.currentOrigin))return 0;
  ActorControllerActualCommit(a,&actual);ActorStateQueueCommit(a,&queue);
  if(actual.stack[0]==4)ActorMapResumeGoal(a,c->now);
- else if(actual.stack[0]==2){
-  cod1ActorLease_t target;
-  float visible;
-  /* EXIT1 released the claim. A cold visibility row needs a real trace
-   * and the exact new stacks. The old path snapshot still describes a
-   * claimed node, so it cannot authorize that trace. No time, threat
-   * scan or movement intervenes between ENTER2 and this read. */
-  op->actor=*a;op->sentient=*c->member;
-  if(!ActorMapCombatTarget(c,a->defaults.allocation.defaultsightlatency,&target,&visible))return 0;
-  a->combat.attempt=c->now;
-  ActorMapCombatTimer(&a->scriptedController,c->now,visible>0?200:202);
- }
+ else if(actual.stack[0]==2&&!ActorMapOpenCombat(c))return 0;
  ++a->scriptedController.revision;
  if(g_debugMove.integer>1)
   G_Printf("[cover change] owner=%u tick=%d request=%d state=%d node=%u action=%d\n",
@@ -938,9 +946,6 @@ coverVisit:
  if(!C1PFRetire(path,path,pos))goto fail;
  C1PFSetWord(path,0x380,0);
  a->pathGraphReceipt=0;a->defaults.cell0774=0;a->defaults.allocation.cell0120=3;
- a->mapPath.goal=a->goal.assignment;
- a->mapPath.frame=operation->frame.request.generation;
- a->mapPath.source=GSC_MAP_COMBAT;a->mapPath.category=4;a->mapPath.kind=0;
  if(order){
   stage=17;
   if(!ActorMapChangeCover(&c,1))goto fail;
@@ -948,6 +953,11 @@ coverVisit:
   if(!ActorMapPathObserve(operation,error,cap))goto fail;
   goto coverVisit;
  }
+ /* Publish only the source actually selected for MAIN. SET 1 and
+  * its next perception pass still belong to the previous selection. */
+ a->mapPath.goal=a->goal.assignment;
+ a->mapPath.frame=operation->frame.request.generation;
+ a->mapPath.source=GSC_MAP_COMBAT;a->mapPath.category=4;a->mapPath.kind=0;
  if(visible>0&&!ActorMapCoverAttempt(&c,&enemy,0))goto fail;
  if(c.choice.kind){
   stage=15;

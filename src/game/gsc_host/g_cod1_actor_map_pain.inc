@@ -136,15 +136,11 @@ static int ActorPainTransition(void*ctx,int phase,int state,int related,int*out)
  if(state==1)return ActorMapCoverReplace(c,COD1_ACTOR_STATE_ENTER,1,1,out);
  {
   cod1ActorLease_t enemy;
-  float visible;
   if(!SentientLeaseForEntity(&t->enemy,&enemy)||enemy.sentientIndex==l->sentientIndex||
      !ActorMapCoverAttempt(c,&enemy,1))return 0;
   if(c->choice.kind){
    if(!ActorMapTakeCover(c,0))return 0;
    *out=1;
-  }else{
-   if(!ActorMapCombatTarget(c,a->defaults.allocation.defaultsightlatency,&enemy,&visible))return 0;
-   ActorMapCombatTimer(m,c->now,visible>0?200:202);
   }
   return 1;
  }
@@ -155,6 +151,7 @@ static int ActorPainConsume(C1MapPain*p,int pop){
  cod1ActorActualState_t actual;
  cod1ActorCriticalState_t queue=ActorStateQueueKernel(a);
  cod1ActorStateCallbacks_t callbacks={p,ActorPainTransition};
+ const int base=a->turretMount.currentStack[0];
  ActorControllerActualRead(a,&actual);
  if(pop){
   if(actual.top!=1||actual.stack[1]!=7||queue.top!=1||queue.stack[1]!=7||
@@ -168,6 +165,10 @@ static int ActorPainConsume(C1MapPain*p,int pop){
     !ActorMapPathOwner(c->operation)||!ActorLeaseValid(c->owner))return 0;
  ActorControllerActualCommit(a,&actual);ActorStateQueueCommit(a,&queue);
  ++a->scriptedController.revision;
+ /* RESUME1 can exhaust every node and enter 2. RESUME2 without a
+  * claim has the same exposure read. In either case discard the stale
+  * action from the interrupted animation only after the actual POP. */
+ if(pop&&(base==1||base==2)&&actual.stack[0]==2&&!ActorMapOpenCombat(c))return 0;
  if(!actual.top&&actual.stack[0]==3&&!ActorMapTurretResume(p))return 0;
  if(g_debugMove.integer>1)
   G_Printf("[pain state] owner=%u tick=%d base=%d top=%d action=%d entered=%d\n",
