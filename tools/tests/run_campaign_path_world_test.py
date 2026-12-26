@@ -107,6 +107,24 @@ int trap_Cod1SpatialCapsuleTrace(const cod1SpatialTraceQuery_t*q,trace_t*out){
 }
 """
 
+GRAPH = r"""
+typedef struct {float fraction,end[3];uint8_t allsolid,startsolid;} C1DPPlaceTrace;
+typedef struct {void*session;uint64_t id,world,receipt;void*prepared;unsigned resource;} C1GraphAcquire;
+static struct {int active;void*session;uint64_t id,world,receipt;void*prepared;unsigned resource;} cod1GraphLatePin;
+static int cod1GraphBusy=1,cod1GraphCancelled;
+static unsigned resourceCall,mutateAt,mutation,prepared;
+#define gsc_session_postcohort_graph_current(...) 0
+#define Cod1NodePreparedPostCohortCurrent(...) 0
+#define G_Cod1LateDisconnectCurrent(...) 0
+#define gsc_session_node_graph_current(s,id,r) ((id)==19&&(r)==571)
+static int Cod1GraphResourceCurrent(const unsigned*r){
+ if(++resourceCall==mutateAt)disturb(mutation);
+ return *r==37;
+}
+static int Cod1OptPrepared(void*p,void*s,uint64_t id){
+ ++prepared;return id==19&&p&&s;
+}
+"""
 CHECK = r"""
 static cod1SpatialTraceQuery_t input;
 static void setup(int dynamic){
@@ -164,8 +182,35 @@ static void flags(void){
  assert(!G_Cod1PathEntityRead(&ref,&cod1PathEntities[ACTOR].flags)&&!reads);
  assert(!G_Cod1ContactFlags(&ref,NULL)&&!reads);
 }
+/* A second resource read runs immediately before the placement
+ * trace. A change there must be rejected before visiting collision.
+ * Later resource reads cannot authorize output after world drift. */
+static void graph(void){
+ C1DPPlaceTrace old,out;
+ C1GraphAcquire a={&input,19,0,571,&old,37};
+ memset(&old,0x55,sizeof(old));
+ for(unsigned where=0;where<=4;where++){
+  for(unsigned i=1;i<=33;i++){
+   setup(1);
+   assert(Cod1NodeWorldCapture(&a.world,1)&&Cod1PlacementFence(a.world,1));
+   resourceCall=prepared=reads=0;mutateAt=where;mutation=i;out=old;
+   assert(Cod1GraphPlaceImpl(&a,input.start,input.mins,input.maxs,input.end,2047,MASK,&out)==!where);
+   if(!where){
+    assert(out.fraction==.375f&&resourceCall==4&&prepared==2&&backend==1);
+    assert(reads==5*DYNAMIC);
+    assert(Cod1PlacementFence(a.world,0));
+    G_Cod1PathNodeWorldEnd(a.world);
+   }else{
+    assert(backend==(where>2)&&!memcmp(&out,&old,sizeof(old)));
+    assert(!cod1NodeWorldReceipt&&!cod1PlacementReceipt);
+   }
+   unchanged();
+  }
+ }
+ puts("PASS 33 placements, five world scans and 132 rejected resource changes before or after collision");
+}
 int main(void){
- flags();
+ flags();graph();
  trace_t result,old;uint64_t receipt;unsigned n=0;
  for(unsigned i=0;i<=35;i++){
   if(i>=30&&i<=33)continue;
@@ -228,6 +273,9 @@ def source():
         span(text, "static int Cod1PathFlagsCurrent(", "/* Original6B180 is a non-linked"),
         routine(registry, "static int Cod1PlacementDynamic("),
         span(text, "static int Cod1ModelExcluded(", "/* Separate typed path-flag proof"),
+        GRAPH,
+        span((GAME / "g_cod1_node_graph_stage.inc").read_text(encoding="utf-8"),
+             "static int Cod1GraphAcquireImpl(", "static int Cod1GraphPlace("),
         CHECK,
     ])
 

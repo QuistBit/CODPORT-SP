@@ -404,9 +404,13 @@ static int Cod1OptPrepared(C1NPPrepared*p,GscSession*s,uint64_t id){
  start=Cod1OptNavNow();cod1OptNav.preparedCalls++;
  result=G_Cod1NodePreparedCurrent(p,s,id);Cod1OptNavAdd(&cod1OptNav.preparedMs,start);return result;
 }
-static int Cod1GraphAcquireCurrentImpl(const C1GraphAcquire*a){
+/* For a placement request the final world check is the first half
+ * of Cod1PlacementTrace. Keep both resource calls around the prepared
+ * script lookup and require a complete new acquisition after collision. */
+static int Cod1GraphAcquireImpl(const C1GraphAcquire*a,const cod1SpatialTraceQuery_t*q,trace_t*out){
+ if(!a||!!q!=!!out)return 0;
  if(cod1GraphLatePin.active){
-  return a&&cod1GraphBusy&&!cod1GraphCancelled&&a->session==cod1GraphLatePin.session&&a->id==cod1GraphLatePin.id&&a->receipt==cod1GraphLatePin.receipt&&
+  return !q&&cod1GraphBusy&&!cod1GraphCancelled&&a->session==cod1GraphLatePin.session&&a->id==cod1GraphLatePin.id&&a->receipt==cod1GraphLatePin.receipt&&
    a->prepared==cod1GraphLatePin.prepared&&a->world==cod1GraphLatePin.world&&!memcmp(&a->resource,&cod1GraphLatePin.resource,sizeof(a->resource))&&
    gsc_session_postcohort_graph_current(a->session,a->id,a->receipt)&&Cod1GraphResourceCurrent(&a->resource)&&!cod1GraphCancelled&&
    Cod1NodePreparedPostCohortCurrent(a->prepared,a->session,a->id,a->receipt)&&Cod1GraphResourceCurrent(&a->resource)&&!cod1GraphCancelled&&G_Cod1LateDisconnectCurrent(a->world);
@@ -414,26 +418,30 @@ static int Cod1GraphAcquireCurrentImpl(const C1GraphAcquire*a){
  return !cod1GraphCancelled&&gsc_session_node_graph_current(a->session,a->id,a->receipt)&&Cod1GraphResourceCurrent(&a->resource)&&
   !cod1GraphCancelled&&G_Cod1PathNodeWorldCurrent(a->world)&&
   Cod1OptPrepared(a->prepared,a->session,a->id)&&
-  Cod1GraphResourceCurrent(&a->resource)&&!cod1GraphCancelled&&G_Cod1PathNodeWorldCurrent(a->world);
+  Cod1GraphResourceCurrent(&a->resource)&&!cod1GraphCancelled&&
+  (q?Cod1PlacementTrace(a->world,q,out):G_Cod1PathNodeWorldCurrent(a->world));
+}
+static int Cod1GraphAcquire(const C1GraphAcquire*a,const cod1SpatialTraceQuery_t*q,trace_t*out){
+ unsigned start;int result;
+ if(!cod1OptNav.active)return Cod1GraphAcquireImpl(a,q,out);
+ start=Cod1OptNavNow();cod1OptNav.acquireCalls++;
+ result=Cod1GraphAcquireImpl(a,q,out);Cod1OptNavAdd(&cod1OptNav.acquireMs,start);return result;
 }
 static int Cod1GraphAcquireCurrent(const C1GraphAcquire*a){
- unsigned start;int result;
- if(!cod1OptNav.active)return Cod1GraphAcquireCurrentImpl(a);
- start=Cod1OptNavNow();cod1OptNav.acquireCalls++;
- result=Cod1GraphAcquireCurrentImpl(a);Cod1OptNavAdd(&cod1OptNav.acquireMs,start);return result;
+ return Cod1GraphAcquire(a,NULL,NULL);
 }
-static int Cod1NodePlaceTraceWithWorld(uint64_t world,const float*start,const float*mins,const float*maxs,const float*end,unsigned pass,unsigned mask,C1DPPlaceTrace*out){
+static int Cod1NodePlaceTraceWithWorld(const C1GraphAcquire*world,const float*start,const float*mins,const float*maxs,const float*end,unsigned pass,unsigned mask,C1DPPlaceTrace*out){
  cod1SpatialTraceQuery_t q;trace_t tr;C1DPPlaceTrace value;
  if(pass!=0x7ff||mask!=0x00820011u)return 0;
  memset(&q,0,sizeof(q));q.version=COD1_SPATIAL_VERSION;q.bytes=sizeof(q);q.contentsMask=mask;
  q.passEntity[0]=q.passEntity[1]=ENTITYNUM_NONE;
  memcpy(q.start,start,12);memcpy(q.end,end,12);memcpy(q.mins,mins,12);memcpy(q.maxs,maxs,12);
- if(world?!Cod1PlacementTrace(world,&q,&tr):!G_Cod1PathNodePlaceTrace(&q,&tr))return 0;
+ if(world?!Cod1GraphAcquire(world,&q,&tr):!G_Cod1PathNodePlaceTrace(&q,&tr))return 0;
  memset(&value,0,sizeof(value));value.fraction=tr.fraction;memcpy(value.end,tr.endpos,12);
  value.allsolid=(uint8_t)tr.allsolid;value.startsolid=(uint8_t)tr.startsolid;*out=value;return 1;
 }
 static int Cod1NodePlaceTrace(const float*start,const float*mins,const float*maxs,const float*end,unsigned pass,unsigned mask,C1DPPlaceTrace*out){
- return Cod1NodePlaceTraceWithWorld(0,start,mins,maxs,end,pass,mask,out);
+ return Cod1NodePlaceTraceWithWorld(NULL,start,mins,maxs,end,pass,mask,out);
 }
 static int Cod1GraphPlacementFence(void*ctx,int enter){
  C1GraphAcquire*a=(C1GraphAcquire*)ctx;
@@ -442,7 +450,7 @@ static int Cod1GraphPlacementFence(void*ctx,int enter){
 }
 static int Cod1GraphPlaceImpl(void*ctx,const float*start,const float*mins,const float*maxs,const float*end,unsigned pass,unsigned mask,C1DPPlaceTrace*out){
  C1GraphAcquire*a=(C1GraphAcquire*)ctx;C1DPPlaceTrace value;
- if(!Cod1GraphAcquireCurrent(a)||!Cod1NodePlaceTraceWithWorld(a->world,start,mins,maxs,end,pass,mask,&value)||!Cod1GraphAcquireCurrent(a))return 0;
+ if(!a||!a->world||!Cod1NodePlaceTraceWithWorld(a,start,mins,maxs,end,pass,mask,&value)||!Cod1GraphAcquireCurrent(a))return 0;
  *out=value;return 1;
 }
 static int Cod1GraphPlace(void*ctx,const float*start,const float*mins,const float*maxs,const float*end,unsigned pass,unsigned mask,C1DPPlaceTrace*out){

@@ -773,6 +773,9 @@ static int Cod1PathQueryWorldReady(uint32_t mask,int noDynamic,int mode,C1SpawnT
 int G_Cod1PathSpawnWorldReady(void){return Cod1PathQueryWorldReady(0x0281c011u,0,C1_PATH_READY,NULL);}
 
 static C1SpawnTraceRow cod1SpawnTraceRows[MAX_GENTITIES];
+/* A single snapshot owns the full synchronous preparation. Only the V7
+ * loop may project its dynamic rows. A stale receipt cannot be revived. */
+static C1SpawnTraceRow cod1NodeWorldRows[MAX_GENTITIES];
 static int cod1SpawnTraceBusy;
 /* Only active during synchronous graph staging. Timings are inclusive. */
 static struct {
@@ -793,20 +796,28 @@ static int Cod1OptReady(uint32_t mask,int noDynamic,int mode,C1SpawnTraceRow*row
 static int Cod1PathQueryTraceImpl(const cod1SpatialTraceQuery_t*input,trace_t*out,uint32_t mask,int noDynamic){
  cod1SpatialTraceQuery_t q,before;trace_t result;uint64_t epoch;
  int count,ok=0,status;unsigned backendStart=0;
+ /* During V7 placement the graph already owns every row. Validate
+  * against that immutable image on both sides of the collision call.
+  * C1_PATH_PLACEMENT requires the exact masked contents and compares
+  * all remaining shared bytes. A new copy could accept drift before
+  * the backend. Ordinary queries still capture their own before image. */
+ const int placed=noDynamic==C1_NODE_MASKED;
+ C1SpawnTraceRow*rows=placed?cod1NodeWorldRows:cod1SpawnTraceRows;
  if(!input||!out||input->contentsMask!=mask||cod1SpawnTraceBusy||
     level.num_entities<0||level.num_entities>MAX_GENTITIES)return 0;
  cod1SpawnTraceBusy=1;epoch=G_Cod1EntityMapEpoch();count=level.num_entities;
- if(!Cod1OptReady(mask,noDynamic,C1_PATH_CAPTURE,cod1SpawnTraceRows)||
+ if(!Cod1OptReady(mask,noDynamic,placed?C1_PATH_PLACEMENT:C1_PATH_CAPTURE,rows)||
     epoch!=G_Cod1EntityMapEpoch()||count!=level.num_entities)goto done;
  q=*input;before=q;memset(&result,0,sizeof(result));if(cod1OptNav.active){backendStart=Cod1OptNavNow();cod1OptNav.backendCalls++;}
  status=trap_Cod1SpatialCapsuleTrace(&q,&result);
  if(cod1OptNav.active)Cod1OptNavAdd(&cod1OptNav.backendMs,backendStart);
  if(status!=COD1_SPATIAL_OK||memcmp(&q,&before,sizeof(q))||epoch!=G_Cod1EntityMapEpoch()||
-    count!=level.num_entities||!Cod1OptReady(mask,noDynamic,C1_PATH_VERIFY,cod1SpawnTraceRows)||
+    count!=level.num_entities||!Cod1OptReady(mask,noDynamic,placed?C1_PATH_PLACEMENT:C1_PATH_VERIFY,rows)||
     epoch!=G_Cod1EntityMapEpoch()||count!=level.num_entities)goto done;
  *out=result;ok=1;
 done:
- memset(cod1SpawnTraceRows,0,(size_t)count*sizeof(cod1SpawnTraceRows[0]));cod1SpawnTraceBusy=0;return ok;
+ if(!placed)memset(rows,0,(size_t)count*sizeof(*rows));
+ cod1SpawnTraceBusy=0;return ok;
 }
 static int Cod1PathQueryTrace(const cod1SpatialTraceQuery_t*input,trace_t*out,uint32_t mask,int noDynamic){
  unsigned start;int result;
@@ -833,9 +844,6 @@ int G_Cod1PathNodePlaceTrace(const cod1SpatialTraceQuery_t*input,trace_t*out){
  if(!Cod1NodeHull(input))return 0;
  return Cod1PathQueryTrace(input,out,0x00820011u,1);
 }
-/* A single snapshot owns the full synchronous preparation. Only the V7
- * loop may project its dynamic rows. A stale receipt cannot be revived. */
-static C1SpawnTraceRow cod1NodeWorldRows[MAX_GENTITIES];
 static uint64_t cod1NodeWorldSerial,cod1NodeWorldReceipt,cod1NodeWorldEpoch;
 static int cod1NodeWorldCount,cod1NodeWorldTime;
 /* GAME 6DBB0. This scope belongs only to the initial V7 placement
