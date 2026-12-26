@@ -1,0 +1,135 @@
+"""Check GAME's script wait clock through real duration and stream-report commands."""
+import argparse
+from pathlib import Path
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[2]
+GAME = ROOT / "tools/source-revisions/campaign/src/game"
+CHECK = r"""
+#define _CRT_SECURE_NO_WARNINGS
+#include <assert.h>
+#include <stdio.h>
+#include "g_cod1_script_sound_core.h"
+#include "bg_cod1_voice_packet.h"
+enum {MAX_GENTITIES=4,CON_CONNECTED=2};
+typedef struct {uint64_t epoch;unsigned slot,generation;}GscEntityRef;
+typedef struct {struct {int connected;}pers;}Client;
+typedef struct {Client*client;int takedamage,health;}Entity;
+static int gscTestSession=1,gscTestBusy,gscTestCompleted,gscTestStopRequested;
+static int gscSoundStreamedSelected=COD1_SS_CAMPAIGN_VOICE_PROFILE;
+static Entity g_entities[MAX_GENTITIES];
+static Client client={{CON_CONNECTED}};
+static const uint64_t gscTestId=31;
+static struct {uint64_t epoch,sequence;}gscTestQuake={17,48};
+static struct {int time;}level;
+static unsigned generation,count,stops,native;
+static char error[128],args[C1D_ARGC][32];
+static int GscTestQuakeCurrent(const void*q){return q==&gscTestQuake;}
+static int G_Cod1EntitySameAllocation(const GscEntityRef*r){
+ return r&&r->slot==2&&r->epoch==17&&r->generation==generation;
+}
+static int trap_Argc(void){return C1D_ARGC;}
+static void trap_Argv(int i,char*b,int n){assert(strlen(args[i])<(unsigned)n);strcpy(b,args[i]);}
+static void trap_SendServerCommand(int n,const char*b){assert(n==0&&!strncmp(b,"c1x ",4));++stops;}
+static void GscTestError(char*b,size_t n,const char*e){assert(n>strlen(e));strcpy(b,e);}
+#define G_Printf(...) ((void)0)
+static int deliver(int session,uint64_t id,const GscEntityRef*r,const char*event,int*awakened,char*b,size_t n){
+ assert(session==1&&id==31&&G_Cod1EntitySameAllocation(r)&&!strcmp(event,"animscript facesound"));
+ assert(awakened&&!*awakened&&b&&n);
+ *awakened=1;count++;return 1;
+}
+#define gsc_session_sound_notify_native(...) (++native,deliver(__VA_ARGS__))
+#define gsc_session_notify_entity deliver
+@OWNER@
+@CLOCK@
+static GscSoundOwner*s=gscSoundOwners+2;
+static int frame(int now){
+ level.time=now;error[0]=0;
+ return GscSoundNotifyFlush(now,error,sizeof(error));
+}
+static void report(C1NIdentity id,int kind,int duration){
+ C1DReport value={id,duration};char text[C1D_CAPACITY],*p;int n=0;
+ assert(kind?C1V_ControlEncode(text,sizeof(text),&value,'f'):C1D_Encode(text,sizeof(text),&value));
+ for(p=strtok(text," ");p;p=strtok(NULL," ")){
+  assert(n<C1D_ARGC&&strlen(p)<sizeof(args[0]));strcpy(args[n++],p);
+ }
+ assert(n==C1D_ARGC);
+ if(kind)G_Cod1GscVoiceReply(0);else G_Cod1GscSoundDurationReply(0);
+}
+static C1NIdentity setup(int stream,int mode,int start){
+ C1NOps ops=GscSoundNotifyOps();
+ count=stops=native=0;generation=25;level.time=start;
+ memset(gscSoundOwners,0,sizeof(gscSoundOwners));
+ g_entities[0].client=&client;g_entities[2].health=80;g_entities[2].takedamage=1;
+ s->owner=(GscEntityRef){17,2,25};s->session=31;
+ s->voiced=stream;s->loadedCaption=!stream;s->voiceActive=s->voiceHasNotify=1;
+ s->voicePacket.session=31;s->voicePacket.generation=25;
+ s->voicePacket.sound.entity=2;s->voicePacket.sound.epoch=17;s->voicePacket.sound.sequence=49;
+ C1NIdentity id=C1N_PacketIdentity(&s->voicePacket);
+ assert(C1N_Begin(&s->pending,&id,"animscript facesound",mode,start,&ops));
+ return id;
+}
+static void interval(int stream,int mode,int start){
+ C1NIdentity id=setup(stream,mode,start);
+ C1NIdentity stale=id;
+ ++stale.sequence;report(stale,0,9);report(stale,1,0);assert(s->voiceActive&&!s->voiceFailed);
+ assert(frame(start+4999)&&!count&&s->pending.duration==-1);
+ assert(frame(start+5000)&&count==1&&!s->pending.pending&&!native&&s->voiceActive);
+ report(id,0,7150);assert(frame(start+7200)&&count==1&&!stops);
+ if(stream){report(id,1,7150);assert(!s->voiceActive);}
+ id=setup(stream,mode,start);
+ assert(frame(start+1)&&!count);
+ report(id,0,4100);report(id,0,7234);report(id,0,1180);
+ assert(frame(start+5000)&&!count&&s->pending.duration==7234);
+ assert(frame(start+7233)&&!count&&s->voiceActive);
+ assert(frame(start+7234)&&count==1&&!s->pending.pending&&s->voiceActive);
+ assert(frame(start+8200)&&count==1&&!stops);
+ if(stream){
+  id=setup(stream,mode,start);report(id,0,715);
+  report(id,1,810);assert(s->voiceActive);
+  report(id,1,715);assert(!s->voiceActive);
+  assert(frame(start+700)&&!count&&frame(start+750)&&count==1);
+ }
+ id=setup(stream,mode,start);report(id,1,0);
+ assert(!frame(start+5000)&&!count&&*error&&s->voiceFailed&&!s->pending.pending);
+ id=setup(stream,mode,start);report(id,0,0);
+ assert(!frame(start+5000)&&!count&&*error&&stops==1&&!s->pending.pending);
+ id=setup(stream,mode,start);generation++;
+ assert(frame(start+5000)&&!count&&!s->pending.pending&&stops==1);
+ id=setup(stream,mode,start);g_entities[2].health=0;
+ assert(frame(start+5000)&&!count&&!s->pending.pending&&stops==1);
+ id=setup(stream,mode,start);report(id,0,643);
+ assert(frame(start+100)&&!frame(start+99)&&!count&&*error);
+}
+int main(void){
+ int n=0;
+ for(int stream=0;stream<2;stream++)for(int mode=0;mode<2;mode++)
+  for(int start=0;start<750;start+=50){interval(stream,mode,start);n++;}
+ printf("PASS %d GAME voice clocks, late/early drain, missing duration, changed duration, failure and stale owners\n",n);
+ return 0;
+}
+"""
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--asan", action="store_true")
+    args = parser.parse_args()
+    host = (ROOT / "src/game/gsc_host/g_cod1_script_sound_notify_host.inc").read_text(encoding="utf-8")
+    owner = host[host.index("typedef struct {GscEntityRef owner;Cod1ScriptSoundState"):host.index("static char gscSoundIndices")]
+    clock = host[host.index("typedef struct {C1NIdentity identity;"):host.index("static void GscSoundNotifyReset(")]
+    clock += host[host.index("static int GscSoundNotifyFlush("):host.index("static int GscSoundMode(")]
+    code = CHECK.replace("@OWNER@", owner).replace("@CLOCK@", clock)
+    with tempfile.TemporaryDirectory() as work:
+        path = Path(work)
+        (path / "voice.c").write_text(code, encoding="utf-8")
+        flags = ["/Od", "/fsanitize=address", "/Zi"] if args.asan else ["/O2", "/fp:precise"]
+        subprocess.run(["cl", "/nologo", "/W3", "/MT", "/std:c11", *flags,
+                        "/I" + str(GAME), "/I" + str(ROOT / "src/game"), "/I" + str(ROOT / "src/qcommon"),
+                        "voice.c", "/link", "/incremental:no"], check=True, cwd=path)
+        subprocess.run([path / "voice.exe"], check=True, cwd=path)
+
+
+if __name__ == "__main__":
+    main()

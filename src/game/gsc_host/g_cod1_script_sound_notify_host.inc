@@ -7,7 +7,7 @@ typedef struct {
  GscTestQuakeScene scene;GscEntityRef owner,recipient;char alias[128],map[128];int argc,unregisteredVoice;GscSoundNotifyRequest request;
  Cod1SSPlan plan;Cod1SSDiagnostic diag;
 } GscSoundCall;
-typedef struct {GscEntityRef owner;Cod1ScriptSoundState state;C1NPending pending;uint64_t session;C1NPacket voicePacket;int voiceActive,voiced,loadedCaption,voiceDrained,voiceFailed,voiceHasNotify,pendingSeparate,foleySampleClock;} GscSoundOwner;
+typedef struct {GscEntityRef owner;Cod1ScriptSoundState state;C1NPending pending;uint64_t session;C1NPacket voicePacket;int voiceActive,voiced,loadedCaption,voiceFailed,voiceHasNotify,pendingSeparate;} GscSoundOwner;
 static GscSoundOwner gscSoundOwners[MAX_GENTITIES];
 static char gscSoundIndices[256][128];
 static uint64_t gscSoundEpoch;
@@ -138,15 +138,13 @@ static int GscSoundNotifyFlush(int now,char *error,size_t cap){
   if(side->voiceActive){C1NIdentity id=C1N_PacketIdentity(&side->voicePacket);if(!GscSoundNotifyCurrent(NULL,&id)){GscSoundVoiceStop(side);C1N_Reset(pending);continue;}}
   if(pending->pending&&!GscSoundNotifyCurrent(NULL,&pending->identity)){GscSoundVoiceStop(side);C1N_Reset(pending);continue;}
   if(side->voiceFailed){GscTestError(error,cap,"voice client failed/cancelled; no dialog_done generated");return 0;}
-  if(pending->pending&&side->voiced&&((!side->pendingSeparate&&!side->foleySampleClock&&!side->voiceDrained)||pending->duration<=0)){
-   if(now<pending->last||now-pending->start>C1N_MAX_DURATION_MS+2000){GscSoundVoiceStop(side);C1N_Reset(pending);GscTestError(error,cap,"streamed voice duration/drain timed out; no dialog_done generated");return 0;}continue;
-  }
-  if(pending->pending && side->loadedCaption && pending->duration<=0){
-   if(now<pending->last || now-pending->start>C1N_FALLBACK_MS){
-    GscSoundVoiceStop(side);C1N_Reset(pending);
-    GscTestError(error,cap,"loaded caption received no positive mixer duration");return 0;
-   }
-   continue;
+  /* 1EF10 owns script time for all pending AD events. A matching
+   * 16E50 report supplies the duration, otherwise C1N_Frame applies
+   * the native unknown-duration deadline. The stream can drain later:
+   * keep its packet until CG reports completion, cancellation or reuse. */
+  if(pending->pending&&(side->voiced||side->loadedCaption)&&pending->duration==0){
+   GscSoundVoiceStop(side);C1N_Reset(pending);
+   GscTestError(error,cap,"invalid zero voice duration; no completion generated");return 0;
   }
   if(pending->pending&&!C1N_Frame(pending,now,&ops)){GscTestError(error,cap,"sound completion frame refused");return 0;}
  }
@@ -187,7 +185,7 @@ void G_Cod1GscVoiceReply(int clientNum){
  }
  if(!side->voiceHasNotify && side->pendingSeparate){side->voiceActive=0;return;}
  if(side->pending.pending&&(!side->voiced||side->pending.duration!=report.duration))return;
- side->voiceActive=0;side->voiceDrained=1;
+ side->voiceActive=0;
 }
 static int GscSoundMode(void *user,int32_t *out){GscSoundCall *c=user;if(!GscSoundCurrent(c)||!c->request.mode_valid)return 0;*out=c->request.mode;return 1;}
 static int GscSoundNotifyName(void *user,uint32_t *out){GscSoundCall *c=user;if(!GscSoundCurrent(c)||!c->request.notify_valid||!C1N_Text(c->request.notify))return 0;*out=1;return 1;}
@@ -208,13 +206,7 @@ static int GscSoundPending(void *user,unsigned index,uint32_t notify,int32_t mod
   return 1;
  }
  if(ok){side->voiced=c->plan.count&&c->plan.variants[0].streamed;
- /* For Foley's ordinary named line original GAME 1EF10 checks the
-  * reported sample duration on the server tick. Mixer drain can follow
-  * later; the packet still owns the device until it drains or is replaced. */
- side->foleySampleClock=side->voiced && c->argc==2 && Cod1SS_Equal(c->map,"training") &&
-    g_entities[id.entity].targetname && !strcmp(g_entities[id.entity].targetname,"foley") &&
-    Cod1SS_Equal(c->plan.variants[0].channel,"voice");
- side->loadedCaption=c->plan.count&&!side->voiced&&c->plan.variants[0].subtitle[0];side->voiceDrained=0;side->voiceFailed=0;side->pendingSeparate=0;}return ok;}
+ side->loadedCaption=c->plan.count&&!side->voiced&&c->plan.variants[0].subtitle[0];side->voiceFailed=0;side->pendingSeparate=0;}return ok;}
 }
 static int GscSoundInvokeSelected(void *user,const GscEntityRef *owner,const char *alias,int argc,const GscSoundNotifyRequest *request,char *error,size_t cap) {
  GscSoundCall c;GscSoundOwner *side;Cod1ScriptSoundOps ops;Cod1ScriptSoundResult result;
@@ -261,7 +253,7 @@ static int GscSoundInvokeSelected(void *user,const GscEntityRef *owner,const cha
      owner->slot,(unsigned long long)side->pending.identity.sequence,(unsigned long long)packet.sequence,
      (int)side->pending.start,side->pending.duration);
   }
-  side->voicePacket=p.sound;side->voiceHasNotify=argc>=2&&!c.unregisteredVoice;side->loadedCaption=0;side->voiceActive=1;side->voiceDrained=0;side->voiceFailed=0;
+  side->voicePacket=p.sound;side->voiceHasNotify=argc>=2&&!c.unregisteredVoice;side->loadedCaption=0;side->voiceActive=1;side->voiceFailed=0;
  }else if(v->subtitle[0]){
   C1VPacket caption={0};
   caption.sound.sound=packet;caption.sound.session=gscTestId;caption.sound.generation=owner->generation;
