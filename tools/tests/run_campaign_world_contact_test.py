@@ -13,25 +13,118 @@ CHECK = r"""
 #include <math.h>
 #include <string.h>
 #include "bg_cod1_actor_slide.h"
-enum { COD1_ACTOR_LEASE_PLAYER=1 };
-typedef struct { unsigned slot,generation; } Ref;
-typedef struct { Ref ref; } Owner;
-static int ActorRefEqual(const Ref*x,const Ref*y){return x->slot==y->slot&&x->generation==y->generation;}
-static int ActorMapEnemyPlane(const int*active,unsigned hit,const Owner*contact){
+#include "bg_cod1_actor_move_api.h"
+#include "bg_cod1_actor_path_wall.h"
+enum { COD1_ACTOR_LEASE_PLAYER=1, COD1_ACTOR_LEASE_ACTOR=2, ENTITYNUM_WORLD=1022, ENTITYNUM_NONE=1023 };
+typedef struct {uint64_t epoch;unsigned slot,generation;} Ref;
+typedef struct {Ref ref;uint64_t actorSerial;} C1ContactOwner;
+typedef struct {uint64_t serial;Ref entity;unsigned kind,actorIndex,sentientIndex;} cod1ActorLease_t;
+typedef struct {struct {int linked;float currentOrigin[3],mins[3],maxs[3];}r;} gentity_t;
+typedef struct {struct {struct {cod1ActorLease_t lease;} owner;} clock;struct {int now;} request;} C1MapPoseCall;
+typedef struct {
+ C1MapPoseCall*owner;
+ struct {float origin[3];} fields;
+ uint64_t world,graph;
+ unsigned flags;
+ cod1ActorLease_t target;
+} C1MapMovement;
+typedef struct {
+ unsigned ground,flags;int changed;
+ struct {unsigned physics;}motion;
+ C1APMovement move;
+ struct {C1ContactOwner hit,ground;} contacts;
+} C1PredictionStep;
+typedef struct {
+ int built;
+ struct {struct {int nearestFallback;} path;} plan;
+} C1MapReplan;
+static struct {int integer;} g_debugMove;
+static struct {struct {int cell0774;}defaults;} cod1Actors[3];
+static struct {int observation59;} cod1Sentients[3];
+static gentity_t g_entities[1024];
+static unsigned cod1SentientByEntity[1024],generation[1024];
+static cod1ActorLease_t player,ally;
+static int moves,change,shrink;
+static cod1PathContact_t physical;
+static int ActorRefEqual(const Ref*x,const Ref*y){return x->epoch==y->epoch&&x->slot==y->slot&&x->generation==y->generation;}
+static int ActorSameSenseOwner(const cod1ActorLease_t*x,const cod1ActorLease_t*y){
+ return x->serial==y->serial&&ActorRefEqual(&x->entity,&y->entity)&&x->kind==y->kind&&
+  x->actorIndex==y->actorIndex&&x->sentientIndex==y->sentientIndex;
+}
+static int ActorMapEnemyPlane(const int*active,unsigned hit,const C1ContactOwner*contact){
  return *active&&hit==0&&contact->ref.slot==hit;
 }
-static int ActorMapPlayerPlane(unsigned hit,const Owner*contact){
+static int ActorMapPlayerPlane(unsigned hit,const C1ContactOwner*contact){
  return hit==0&&contact->ref.slot==hit&&contact->ref.generation==3;
 }
+static int ActorContactBind(unsigned slot,C1ContactOwner*out){
+ *out=(C1ContactOwner){0};
+ if(slot>=2046)return slot<=2047;
+ if(slot>=ENTITYNUM_WORLD||!generation[slot])return 0;
+ out->ref=(Ref){19,slot,generation[slot]};
+ if(slot==31)out->actorSerial=ally.serial;
+ return 1;
+}
+static int ActorContactCurrent(unsigned slot,const C1ContactOwner*out){
+ C1ContactOwner v;
+ return ActorContactBind(slot,&v)&&ActorRefEqual(&out->ref,&v.ref)&&out->actorSerial==v.actorSerial;
+}
+static int SentientLeaseForEntity(const Ref*r,cod1ActorLease_t*out){
+ if(r->slot&&r->slot!=31)return 0;
+ *out=r->slot?ally:player;
+ return 1;
+}
+static int ActorMapPlayerObstacle(const cod1ActorLease_t*l){return l->kind==1&&l->serial&&!l->entity.slot;}
+static int ActorMapContactPeer(const cod1ActorLease_t*l,const cod1ActorLease_t*t){
+ return t->kind==2&&t->serial&&t->entity.slot!=l->entity.slot&&t->actorIndex!=l->actorIndex;
+}
+static cod1PathContact_t G_Cod1PathPhysicalContact(const Ref*r){
+ return r->slot==70?physical:(cod1PathContact_t){.valid=r->slot==71};
+}
+static int ActorMapMovementCurrent(const C1MapMovement*c){return c->world==73;}
+static int worldStep(C1APMovement*out,const unsigned char*input){
+ memset(out,0,sizeof(*out));memcpy(out->physics,input,C1AP_BYTES);
+ ++moves;
+ out->result=1;C1APSetU(out->physics,0xf0,71);out->physics[0x104]=1;
+ if(change==1)generation[70]++;
+ if(change==2)physical.time++;
+ return 1;
+}
+static int ActorMapWallPlan(C1MapReplan*c,C1MapMovement*move,unsigned char*p){
+ c->built=1;
+ if(shrink)C1PFSetShort(p,0x380,1);
+ if(change==3)generation[71]++;
+ if(change==4)physical.revision++;
+ return 1;
+}
+#define C1APMove(out,input,...) worldStep(out,input)
 #define G_Printf(...) ((void)0)
-static int move_publish(unsigned hit,unsigned ground,int aiming,int player,unsigned generation,int active,int motion){
- const int dying=motion==1,pain=motion==2;
- struct { unsigned ground;struct { Owner hit; } contacts; } s={ground};
- struct { struct { int kind;Ref entity; } target; } c={0};
- struct { int integer; } g_debugMove={0};
+@GAME@
+static C1MapPoseCall frame={0};
+static void setup(void){
+ frame.clock.owner.lease=(cod1ActorLease_t){11,{19,27,3},2,0,0};frame.request.now=1000;
+ player=(cod1ActorLease_t){12,{19,0,3},1,0,1};
+ ally=(cod1ActorLease_t){13,{19,31,3},2,1,2};
+ physical=(cod1PathContact_t){501,54,0,300,1};
+ generation[0]=generation[27]=generation[31]=generation[70]=generation[71]=3;
+ g_entities[0].r.linked=g_entities[27].r.linked=g_entities[31].r.linked=g_entities[70].r.linked=g_entities[71].r.linked=1;
+ cod1SentientByEntity[0]=2;cod1SentientByEntity[31]=3;
+ moves=change=shrink=0;
+}
+static int move_publish(unsigned hit,unsigned g,int aiming,int playerFlag,unsigned gen,int active,int motion){
+ const int dying=motion==1,pain=motion==2,rootMotion=motion!=0,stopped=!motion;
+ C1PredictionStep s={0};
+ C1MapMovement c={.owner=&frame,.graph=501};
+ C1MapWallHits planes={0};
  const int *a=&active;
- s.contacts.hit.ref.slot=hit;s.contacts.hit.ref.generation=generation;
- c.target.entity.generation=3;c.target.kind=player?COD1_ACTOR_LEASE_PLAYER:0;
+ const cod1ActorLease_t*l=&frame.clock.owner.lease;
+ int ground;
+ s.ground=g;
+ if(!ActorContactBind(g,&s.contacts.ground)||!ActorContactBind(hit,&s.contacts.hit))return 0;
+ if(hit<2046&&!ActorMapWallRemember(&c,&planes,hit))return 0;
+ if(hit<2046)s.contacts.hit.ref.generation=gen;
+ c.target.entity=(Ref){19,0,3};c.target.kind=playerFlag?COD1_ACTOR_LEASE_PLAYER:0;
+ if(!ActorContactCurrent(hit,&s.contacts.hit))return 0;
  /* map contact gate */
  return 1;
 fail:
@@ -82,8 +175,8 @@ static void check(int entity,int axis,int sign,int blocked){
    assert(move_publish(hit,ground,0,0,3,1,2)==(entity==0||entity>=2046));
    assert(move_publish(hit,ground,0,0,2,1,2)==(entity>=2046));
   }
-  assert(!move_publish(hit,0,0,0,3,0,1));
-  assert(!move_publish(hit,0,0,0,3,1,2));
+  assert(!move_publish(hit,27,0,0,3,0,1));
+  assert(!move_publish(hit,27,0,0,3,1,2));
  assert(!may_write(hit,2045));
  assert(!may_write(2048,2046));
  if(entity==2047){
@@ -101,8 +194,67 @@ static void check(int entity,int axis,int sign,int blocked){
   if(entity!=2046)assert(C1APU(p,0x70)==entity);
  }
 }
+static void sequences(void){
+ C1MapMovement c={.owner=&frame,.graph=501,.world=73};
+ for(int k=0;k<14;k++){
+  C1MapWallHits w={0};
+  setup();
+  assert(ActorMapWallRemember(&c,&w,31)&&ActorMapWallRemember(&c,&w,0)&&
+     ActorMapWallRemember(&c,&w,70)&&ActorMapWallCurrent(&c,&w));
+  assert(!ActorMapWallRemember(&c,&w,2046));
+  switch(k){
+   case 0:generation[70]++;break;
+   case 1:g_entities[0].r.linked=0;break;
+   case 2:physical.valid=0;break;
+   case 3:physical.receipt++;break;
+   case 4:physical.revision++;break;
+   case 5:physical.flags=0x4000;break;
+   case 6:physical.time++;break;
+   case 7:player.serial++;break;
+   case 8:ally.serial++;break;
+   case 9:ally.sentientIndex++;break;
+   case 10:g_entities[31].r.mins[0]++;break;
+   case 11:g_entities[70].r.maxs[2]++;break;
+   case 12:g_entities[31].r.currentOrigin[1]++;break;
+   case 13:cod1SentientByEntity[31]=0;break;
+  }
+  assert(!ActorMapWallCurrent(&c,&w));
+ }
+ for(int k=0;k<11;k++){
+  unsigned char p[C1PF_BYTES]={0},life[C1AP_BYTES]={0};
+  C1PredictionStep s={0};C1MapWallHits w={0};C1MapReplan route={0};
+  unsigned char*body=s.move.physics;
+  setup();change=k;shrink=k==5;
+  C1PFSetShort(p,0x380,2);C1PFSetShort(p,0x382,3);C1PFSetShort(p,0x38a,2047);
+  C1PFSetFloat(p,12,1);C1PFSetFloat(p,0x3b0,84);C1PFSetWord(p,0x3bc,400);
+  C1APSetF(body,0x2c,8);C1APSetF(body,0xf8,3);C1APSetF(body,0x100,1);
+  C1APSetS(life,0x18,2046);C1APSetS(body,0x18,2046);
+  s.move.result=1;
+  C1APSetU(body,0xf0,k>=9?31:70);
+  if(k==6)physical.flags=0x4000;
+  if(k==7)physical.time=400;
+  if(k==8)physical.time=401;
+  if(k==10)C1APSetF(body,0,8);
+  int ok=ActorMapWallTurn(&c,&s,p,life,&w);
+  if(k==1||k==2){assert(!ok&&moves==1);continue;}
+  assert(ok&&moves==(k<6));
+  assert(ActorContactBind(C1APU(body,0xf0),&s.contacts.hit));
+  ok=ActorMapWallFinish(&route,&c,&s,p,&w);
+  if(k==3||k==4){assert(!ok);continue;}
+  assert(ok&&ActorMapWallCurrent(&c,&w));
+  unsigned actual=C1APU(body,0xf0);
+  assert(ActorContactCurrent(actual,&s.contacts.hit));
+  assert(actual==(k==0?71:k<9?70:k==9?31:2047));
+  if(k>=9)assert(!route.built&&C1PFShort(p,0x384)==-1&&C1PFShort(p,0x38a)==31);
+  else assert(route.built&&C1PFShort(p,0x380)==(shrink?1:2));
+ }
+ puts("PASS three live planes, 14 stale owners or hulls, 11 retry, replan and Sentient transitions");
+}
 int main(void){
+ sequences();
  int count=0;
+ setup();
+ generation[31]=generation[70]=generation[71]=0;
  assert(publish(0,2046,1,1,3,1)&&publish(0,2047,1,1,3,1));
  assert(!publish(0,2046,0,1,3,1)&&!publish(0,2046,1,0,3,1));
  assert(!publish(0,2046,1,1,2,1)&&!publish(0,2046,1,1,3,0));
@@ -121,7 +273,13 @@ def main():
     args = parser.parse_args()
     step = (ROOT / "src/game/gsc_host/g_cod1_actor_path_step.inc").read_text(encoding="utf-8")
     gate = step.split(" stage=6;\n", 1)[1].split(" stage=9;\n", 1)[0]
-    code = CHECK.replace("/* map contact gate */", gate)
+    resources = (GAME / "gsc_host/g_cod1_actor_locomotion_resources.inc").read_text(encoding="utf-8")
+    fields = (GAME / "g_cod1_path_entity_host.h").read_text(encoding="utf-8")
+    fields = fields[fields.index("/* A value copy of the horizontal plane"):fields.index("cod1PathContact_t G_Cod1NodeGraphContact(")]
+    ground = resources[resources.index("static int ActorMovementGround("):resources.index("/* Private stack output only.")]
+    wall = step[step.index("/* A step can touch three different surfaces"):step.index("/* 572C0 leaves the GSC orientation")]
+    code = (CHECK.replace("/* map contact gate */", gate).replace("@GAME@", ground + wall)
+            .replace("static cod1PathContact_t physical;", fields + "static cod1PathContact_t physical;"))
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)
         (path / "target.c").write_text(code, encoding="utf-8")

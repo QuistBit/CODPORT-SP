@@ -556,27 +556,89 @@ static int ActorMapTravelSolve(C1MapMovement*c,C1PredictionStep*s,const unsigned
  s->ground=C1APS(s->move.physics,0x18);s->changed=s->ground!=C1APS(life,0x18);
  return 1;
 }
-/* Run the path-only part of 4FEB0 in the same pinned collision
- * world as the first solve. The static world and the empty entity
- * have no Sentient, moving contents or later trajectory stamp (4FE50). */
+/* A step can touch three different surfaces. Keep the allocation
+ * read at each solve through the last path callback. Neither a goal
+ * lease nor a selected stationary neighbour owns a physical hit. */
+typedef struct {
+ C1PWPlane plane;
+ C1ContactOwner owner;
+ cod1ActorLease_t target;
+ cod1PathContact_t physical;
+ float origin[3],mins[3],maxs[3];
+} C1MapWallHit;
+typedef struct {
+ C1MapWallHit hit[3];
+ C1PWDecision choice;
+ int count;
+} C1MapWallHits;
+static int ActorMapWallRead(const C1MapMovement*c,unsigned slot,C1MapWallHit*out){
+ const cod1ActorLease_t*l=&c->owner->clock.owner.lease;
+ C1MapWallHit h={0};
+ h.plane.hit=slot;
+ if(slot!=2047&&slot!=2046){
+  const gentity_t*e;
+  if(slot>=ENTITYNUM_WORLD||slot==l->entity.slot||!ActorContactBind(slot,&h.owner)||
+     h.owner.ref.epoch!=l->entity.epoch)return 0;
+  e=g_entities+slot;
+  if(!e->r.linked)return 0;
+  memcpy(h.origin,e->r.currentOrigin,12);memcpy(h.mins,e->r.mins,12);memcpy(h.maxs,e->r.maxs,12);
+  if(cod1SentientByEntity[slot]){
+   if(!SentientLeaseForEntity(&h.owner.ref,&h.target)||!ActorRefEqual(&h.target.entity,&h.owner.ref)||
+      (slot?(!ActorMapContactPeer(l,&h.target)||h.target.serial!=h.owner.actorSerial):
+       (!ActorMapPlayerObstacle(&h.target)||h.owner.actorSerial)))return 0;
+   h.plane.sentient=1;
+  }else{
+   if(!slot||h.owner.actorSerial)return 0;
+   h.physical=G_Cod1PathPhysicalContact(&h.owner.ref);
+   if(!h.physical.valid||(h.physical.receipt&&
+      (h.physical.receipt!=c->graph||!h.physical.revision)))return 0;
+   h.plane.flags=h.physical.flags;h.plane.disconnected=h.physical.time;
+  }
+ }
+ *out=h;return 1;
+}
+static int ActorMapWallCurrent(const C1MapMovement*c,const C1MapWallHits*w){
+ for(int i=0;i<w->count;i++){
+  const C1MapWallHit*old=w->hit+i;
+  C1MapWallHit value;
+  if(old->plane.hit>=2046)continue;
+  if(!ActorMapWallRead(c,old->plane.hit,&value)||
+     !ActorRefEqual(&old->owner.ref,&value.owner.ref)||old->owner.actorSerial!=value.owner.actorSerial||
+     old->plane.sentient!=value.plane.sentient||
+     (old->plane.sentient&&!ActorSameSenseOwner(&value.target,&old->target))||
+     value.physical.receipt!=old->physical.receipt||value.physical.revision!=old->physical.revision||
+     value.plane.flags!=old->plane.flags||value.plane.disconnected!=old->plane.disconnected||
+     memcmp(old->origin,value.origin,12)||memcmp(old->mins,value.mins,12)||memcmp(old->maxs,value.maxs,12))return 0;
+ }
+ return 1;
+}
+static int ActorMapWallRemember(const C1MapMovement*c,C1MapWallHits*w,unsigned slot){
+ if(w->count>=3||!ActorMapWallRead(c,slot,w->hit+w->count))return 0;
+ w->count++;
+ return 1;
+}
+/* 4FEB0 retries in the same pinned collision world as the first solve.
+ * The stamp belongs to the path, the deadline to the Actor. */
 static int ActorMapWallTurn(C1MapMovement*c,C1PredictionStep*s,
- const unsigned char*p,const unsigned char*life,int*replan){
+ unsigned char*p,const unsigned char*life,C1MapWallHits*w){
  C1PWTurn turn={0};
  unsigned char*body=s->move.physics;
  const unsigned first=C1APU(body,0xf0);
  const unsigned i=c->owner->clock.owner.lease.actorIndex;
  const float*position=c->fields.origin;
  float delta[3],solved[3];
- int pass;
- *replan=0;
- if(first==2047||!s->move.result)return 1;
- if(first!=2046||!c->world||!ActorMapMovementCurrent(c))return 0;
+ const int stamp=(int32_t)C1PFWord(p,0x3bc),retry=cod1Actors[i].defaults.cell0774;
+ int pass,blocked;
+ if(first==2047)return 1;
+ if(!c->world||!ActorMapMovementCurrent(c)||!ActorMapWallRemember(c,w,first))return 0;
+ if(!s->move.result)return 1;
  memcpy(delta,body+0x2c,12);
- if((int32_t)C1PFWord(p,0x3bc)>0&&C1PWActive(p)){
+ if(C1PWActive(p)){
   for(pass=0;pass<2&&!body[0x104];pass++){
    unsigned char start[C1AP_BYTES];
    float hit[2],normal[2];
    C1APMovement result;
+   if(!C1PWRetry(&w->hit[pass].plane,stamp,c->owner->request.now,retry))break;
    memcpy(hit,body+0xf4,8);memcpy(normal,body+0xfc,8);
    if(!C1PWAdjust(p,c->flags,hit,normal,delta,&turn)||!C1MMP14_Vec(delta))return 0;
    memcpy(start,body,sizeof(start));
@@ -585,8 +647,8 @@ static int ActorMapWallTurn(C1MapMovement*c,C1PredictionStep*s,
    memcpy(start+0x2c,delta,12);memcpy(start+0xfc,normal,8);
    C1APSetU(start,0x40,s->motion.physics);
    if(!C1APMove(&result,start,s->move.local,s->move.counter,ActorMapMovementTrace,c)||
-      !ActorMapMovementCurrent(c)||C1APU(result.physics,0xf0)<2046||
-      C1APU(result.physics,0xf0)>2047)return 0;
+      !ActorMapMovementCurrent(c)||!ActorMapWallCurrent(c,w)||
+      !ActorMapWallRemember(c,w,C1APU(result.physics,0xf0)))return 0;
    s->move=result;
    if(!result.result){
     C1APSetU(body,0x40,0);
@@ -598,12 +660,13 @@ static int ActorMapWallTurn(C1MapMovement*c,C1PredictionStep*s,
  }
  s->flags=(c->flags&~12u)|turn.side;
  memcpy(solved,body,12);
- if(C1APU(body,0xf0)!=2047)*replan=C1PWRebuild(p,c->flags,turn.side,position,solved,delta);
+ blocked=C1APU(body,0xf0)!=2047&&C1PWRebuild(p,c->flags,turn.side,position,solved,delta);
+ w->choice=C1PWResolve(p,&w->hit[0].plane,&w->hit[w->count-1].plane,blocked);
  if(g_debugMove.integer>1)
   G_Printf("[wall turn] owner=%u tick=%d side=%u contact=%u request=%d budget=%.5f current=%d\n",
     c->owner->clock.owner.lease.entity.slot,c->owner->request.now,turn.side,C1APU(body,0xf0),
-    *replan,C1PFFloat(p,0x3b0),cod1Actors[i].mapPath.source);
- C1APSetU(body,0xf0,first);C1APSetU(body,0x40,0);
+    w->choice.rebuild,C1PFFloat(p,0x3b0),cod1Actors[i].mapPath.source);
+ C1APSetU(body,0xf0,w->choice.hit);C1APSetU(body,0x40,0);
  s->ground=C1APS(body,0x18);s->changed=s->ground!=C1APS(life,0x18);
  return 1;
 }
@@ -611,7 +674,8 @@ static int ActorMapWallTurn(C1MapMovement*c,C1PredictionStep*s,
  * same point count. This follows the full graph and collision queries
  * and leaves the new route active. It never writes the script goal. */
 static int ActorMapWallFinish(C1MapReplan*c,C1MapMovement*move,C1PredictionStep*s,
- unsigned char*p,int request){
+ unsigned char*p,const C1MapWallHits*w){
+ const int request=w->choice.rebuild;
  const int count=C1PFShort(p,0x380);
  const float*from=move->fields.origin;
  unsigned char*body=s->move.physics;
@@ -620,6 +684,12 @@ static int ActorMapWallFinish(C1MapReplan*c,C1MapMovement*move,C1PredictionStep*
  if(request){
   if(!ActorMapWallPlan(c,move,p))return 0;
   same=count==C1PFShort(p,0x380);
+  if(!w->count||!ActorMapWallCurrent(move,w))return 0;
+  if(same){
+   const C1MapWallHit*last=w->hit+w->count-1;
+   C1APSetU(body,0xf0,C1PWPublishedHit(w->choice,last->plane.hit,same));
+   s->contacts.hit=last->owner;
+  }
  }
  C1PWFinish(p,body,from,s->move.result&&!same,
    c->built?c->plan.path.nearestFallback:cod1Sentients[l->sentientIndex].observation59);
@@ -698,7 +768,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
  const c1XAnimTree_t*tree=ActorMapTreeForLease(l);
  C1MapMovement c={0};
  C1MapReplan wall={0};
- int replan=0;
+ C1MapWallHits planes={0};
  C1PathStep plan={0};
  C1PredictionStep s={0};
  C1PredictionMotion*t=&s.motion;
@@ -857,18 +927,19 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
  if(rootMotion||stopped)ok=ActorPredictionSolve(&s,life,position,c.flags,c.gravity,0,ActorMapMovementTrace,&c,ActorMapRecoveryNodes,&c);
  else{
   ok=ActorMapTravelSolve(&c,&s,life);
-  if(ok){stage=10;ok=ActorMapWallTurn(&c,&s,plan.path,life,&replan);}
+  if(ok){stage=10;ok=ActorMapWallTurn(&c,&s,plan.path,life,&planes);}
  }
  if(ok){
   hit=C1APU(s.move.physics,0xf0);
   ok=ActorMovementContacts(&s,&c.fields,c.world);
+  if(ok&&(rootMotion||stopped)&&hit<2046)ok=ActorMapWallRemember(&c,&planes,hit);
  }
  if(c.world)G_Cod1NavigationWorldEnd(c.world);
  if(!ok||!ActorContactCurrent(hit,&s.contacts.hit)||
     !ActorMapMovementCurrent(&c))goto fail;
  stage=6;
- if(!ActorMovementGround(&s,l->entity.slot,&ground))goto fail;
- if(hit!=2046&&hit!=2047){
+ if(!ActorMovementGround(&s,l->entity.slot,&ground)||!ActorMapWallCurrent(&c,&planes))goto fail;
+ if(!hit&&(rootMotion||stopped)){
   if(dying||pain){
    /* ActorMapMovementCurrent just validated the active motion source. */
    if(!ActorMapPlayerPlane(hit,&s.contacts.hit))goto fail;
@@ -880,8 +951,16 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
     dying?"death":pain?"pain":"enemy",l->entity.slot,q->now,hit,s.ground,m->currentSource);
  }
  stage=9;
- if(!rootMotion&&!stopped&&(!ActorMapWallFinish(&wall,&c,&s,plan.path,replan)||
+ if(!rootMotion&&!stopped&&(!ActorMapWallFinish(&wall,&c,&s,plan.path,&planes)||
     !ActorMapMovementCurrent(&c)))goto fail;
+ hit=C1APU(s.move.physics,0xf0);
+ if(!ActorMapWallCurrent(&c,&planes)||!ActorContactCurrent(hit,&s.contacts.hit)||
+    !ActorContactCurrent(s.ground,&s.contacts.ground))goto fail;
+ if(g_debugMove.integer>1&&planes.count&&
+    (planes.hit[0].plane.hit<2046||planes.hit[planes.count-1].plane.hit<2046))
+  G_Printf("[map plane] owner=%u tick=%d first=%u last=%u solved=%u steps=%d tail=%d cursor=%d\n",
+   l->entity.slot,q->now,planes.hit[0].plane.hit,planes.hit[planes.count-1].plane.hit,hit,
+   planes.count,C1PFShort(plan.path,0x38a),C1PFShort(plan.path,0x384));
  if(wall.built){
   cod1SentientRecord_t*ownerSentient=cod1Sentients+l->sentientIndex;
   if(!ActorMapReplanCurrent(&wall))goto fail;
@@ -904,7 +983,8 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
  if(s.changed&&(!G_Cod1GscMapActorGround(q,owner->borrowed)||!ActorMapPublishCurrent(owner)||
     !ActorLeaseValid(l)||memcmp(a->defaults.lifeWords,s.move.physics,C1AP_BYTES)||
     e->s.groundEntityNum!=ground||!ActorContactCurrent(s.ground,&s.contacts.ground)||
-    !ActorContactCurrent(s.ground,&a->contacts.ground)))goto fail;
+    !ActorContactCurrent(s.ground,&a->contacts.ground)||!ActorContactCurrent(hit,&a->contacts.hit)||
+    !ActorMapWallCurrent(&c,&planes)))goto fail;
  if(s.changed&&g_debugMove.integer>1&&ground<ENTITYNUM_WORLD)
   G_Printf("[map support] owner=%u tick=%d ground=%d/%u class=%s actor=%llu\n",
     l->entity.slot,q->now,ground,s.contacts.ground.ref.generation,
