@@ -171,36 +171,31 @@ static int Cod1NodeRefCurrent(const GscNodeRef *ref){
 }
 #include "g_cod1_node_path_goal.h"
 static cod1NodeGoalSource_t Cod1PublishedNode(unsigned);
-/* Keep the existing ordinary path-node scope. A zero physical type
- * excludes a query candidate, but does not erase the script reference. */
-cod1NodeGoalSource_t G_Cod1NodePathGoalSource(const GscNodeRef *node){
+/* 74435..74483 validates the script class and number, then takes
+ * +38 and the optional +44 from that same physical record. +24 is
+ * not a filter here. Even a failed placement can still be named.
+ * This grants neither candidate eligibility nor a cover claim. */
+cod1NodeGoalSource_t G_Cod1NodeActorGoalSource(const GscNodeRef *node){
     cod1NodeGoalSource_t v={0};
     const Cod1NodeRecord *r;
     if(!Cod1NodeAvailable()||!Cod1NodeRefCurrent(node)){v.status=-1;return v;}
     r=cod1Nodes+node->index;
-    v=Cod1PublishedNode(node->index);
-    /* A different node kind still carries its placement identity for
-     * the field read. It does not enter the ordinary controller domain. */
-    if(r->type!=1){
-        if(v.status>0)v.status=0;
-        return v;
+    if(r->type<1||r->type>(int)(sizeof(cod1NodeClasses)/sizeof(cod1NodeClasses[0]))){
+        v.status=-1;return v;
     }
-    if(!v.status){
+    v=Cod1PublishedNode(node->index);
+    if(v.status>0&&!v.receipt){v.status=-1;return v;}
+    /* Keep authored XYZ only for the original unplaced pathnode case. */
+    if(!v.status&&r->type==1){
         memcpy(v.position,r->origin,12);
         v.yaw=-1.0f;v.status=1;
     }
     return v;
 }
-/* 74471 reads the authored angle after 739A0, including an equal
- * position. Binding a published cover position is independent of when
- * the Actor first ran MAIN. It neither claims this node nor changes
- * whether a placement with cleared type can be searched. */
-cod1NodeGoalSource_t G_Cod1NodeActorGoalSource(const GscNodeRef *node){
-    cod1NodeGoalSource_t v=G_Cod1NodePathGoalSource(node);
-    if(!v.status&&v.receipt){
-        int kind=cod1Nodes[node->index].type;
-        if(kind>=2&&kind<=8)v.status=1;
-    }
+/* Course checks ask for a pathnode specifically. */
+cod1NodeGoalSource_t G_Cod1NodePathGoalSource(const GscNodeRef *node){
+    cod1NodeGoalSource_t v=G_Cod1NodeActorGoalSource(node);
+    if(v.status>0&&cod1Nodes[node->index].type!=1)v.status=0;
     return v;
 }
 int G_Cod1NodePathGoalCurrent(const GscNodeRef *node,const float position[3]){

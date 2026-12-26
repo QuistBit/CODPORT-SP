@@ -2,7 +2,7 @@
 #ifndef G_COD1_NODE_PATH_GOAL_H
 #define G_COD1_NODE_PATH_GOAL_H
 /* Private copy for a single call, never a graph capability. Status -1
- * rejects a stale read, 0 leaves other types to their existing handlers. */
+ * rejects a stale read, 0 means no placement or a non-pathnode course request. */
 typedef struct {
     uint64_t receipt;
     unsigned physical;

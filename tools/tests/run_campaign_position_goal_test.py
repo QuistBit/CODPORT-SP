@@ -433,9 +433,10 @@ static void first_visit(void){
     p->goal.node=(GscNodeRef){91,2,1};p->goalGraphReceipt=publication.receipt;
     memcpy(p->goal.position,publication.position,12);
     memcpy(s->rawGoal.position,publication.position,12);
-    for(int type=1;type<=17;type++){
+    for(int type=0;type<=18;type++){
      cod1Nodes[2].type=type;
-     assert(ActorMapInitialGoalOwner(&l,&current)==(type<=8?3:-1));
+     assert(ActorMapInitialGoalOwner(&l,&current)==(type>=1&&type<=17?3:-1));
+     assert((G_Cod1NodePathGoalSource(&p->goal.node).status==1)==(type==1));
     }
     cod1Nodes[2].type=5;
     FAIL(p->goal.node.generation);FAIL(p->initialGoalAssignment);FAIL(p->goalGraphReceipt);
@@ -454,7 +455,7 @@ static void first_visit(void){
      C1GARecord registered={&tracks};registered.nodes=registered.names=&tracks;
      move.treeOwnerIdentity=tracks.ownerIdentity;
      factory=0;
-     for(int type=1;type<=8;type++){
+     for(int type=1;type<=17;type++){
       cod1Nodes[2].type=type;
       assert(ActorMapFirstDispatch(&l,p)==3&&ActorMapFirstGoal(&l,p)&&!memcmp(p,&saved,sizeof(saved)));
      }
@@ -617,10 +618,10 @@ static void first_visit(void){
    int type;
    for(type=2;type<=17;type++){
     cod1Nodes[2].type=type;
-    assert(ActorMapFirstGoal(&l,&a)==(type<=8));
+    assert(ActorMapFirstGoal(&l,&a));
     assert(!s->rawGoal.node0040&&!s->claimGraph);
     a.initialGoalAssignment=a.goal.assignment;
-    assert(ActorMapFirstGoal(&l,&a)==(type<=8));
+    assert(ActorMapFirstGoal(&l,&a));
     a.initialGoalAssignment++;
     assert(!ActorMapFirstGoal(&l,&a));
     a.initialGoalAssignment=0;
@@ -646,9 +647,9 @@ static void first_visit(void){
  assert(tracked==accepted);
  printf("PASS direct tree binds, revisits and scripted comparisons across %d selections\n",tracked);
  printf("PASS 768 route to scripted PUSH transitions, area carry, initial and resumed ownership\n");
- printf("PASS 1024 placed node dispatches, 128 first and retained run selections, stale identities\n");
+ printf("PASS 2176 placed node dispatches, 128 first and retained run selections, stale identities\n");
  printf("PASS 128 placed cover targets through scripted PUSH, first update, rebase and POP\n");
- printf("PASS 128 placed and 128 spawned INIT owners, 1792 cover goals and 2304 unrelated node types\n");
+ printf("PASS 128 placed and 128 spawned INIT owners, all 17 node classes, narrow path-node requests and invalid classes\n");
  printf("PASS 128 mounted owners and detached tails, 128 script node goals, %d first route selections across sources, %d discarded stale or busy owners\n",accepted,refused);
 }
 int main(void){
@@ -858,7 +859,8 @@ def main():
     selection = (ROOT / "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_locomotion_select.inc").read_text(encoding="utf-8")
     ready = (ROOT / "src/game/gsc_host/g_cod1_actor_map_ready.inc").read_text(encoding="utf-8")
     actual = [function(graph, "G_Cod1PositionGoalGraph"), function(selection, "ActorMapUnroutedDeath"),
-              function(graph, "G_Cod1NodePathGoalSource"), function(graph, "G_Cod1NodeActorGoalSource")]
+              graph[graph.index("static const char *const cod1NodeClasses"):graph.index("static const char *const cod1NodeTypes")],
+              function(graph, "G_Cod1NodeActorGoalSource"), function(graph, "G_Cod1NodePathGoalSource")]
     actual.extend(function(route, name) for name in (
         "ActorMapPositionFields", "ActorMapDeathPosition", "ActorMapPositionOnGraph", "ActorMapPositionBound", "ActorMapResumedOwner", "ActorMapBindPosition", "ActorMapStoredGoal"))
     actual.extend([function(selection, "ActorMapGoalDeath"), function(selection, "ActorMapBaseDeath"),

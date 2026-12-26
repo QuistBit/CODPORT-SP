@@ -95,12 +95,16 @@ static cod1NodeGoalSource_t source;
 uint64_t G_Cod1PositionGoalGraph(uint64_t epoch){
  return epoch==71?source.receipt+(cod1ActorGoalBusy&&fault==23):0;
 }
-static struct {int type;} cod1Nodes[732];
-static cod1NodeGoalSource_t G_Cod1NodePathGoalSource(const GscNodeRef*n){
+typedef struct {int type;float origin[3];} Cod1NodeRecord;
+static Cod1NodeRecord cod1Nodes[732];
+static int Cod1NodeAvailable(void){return 1;}
+static int Cod1NodeRefCurrent(const GscNodeRef*n){
+ return n&&n->epoch==770&&n->index==731&&n->generation==6;
+}
+static cod1NodeGoalSource_t Cod1PublishedNode(unsigned index){
  cod1NodeGoalSource_t v=source;
- assert(n->index==731);
+ assert(index==731);
  ++nodeCount;
- if(cod1Nodes[n->index].type!=1&&v.status>0)v.status=0;
  if(cod1ActorGoalBusy&&fault==9)v.receipt++;
  if(cod1ActorGoalBusy&&fault==10)v.yaw++;
  return v;
@@ -360,7 +364,7 @@ int main(void){
   assert(!ActorGoalFailure(&request,NULL,123,"test")&&!ActorGoalFailure(&request,tiny,0,"test"));
   assert(!tiny[0]&&!ActorGoalFailure(&request,tiny,3,"test")&&!strcmp(tiny,"ac")&&tiny[3]==42);
  }
- for(int n=0;n<64;n++)for(mode=1;mode<=3;mode++)for(int kind=1;kind<=8;kind++){
+ for(int n=0;n<64;n++)for(mode=1;mode<=3;mode++)for(int kind=1;kind<=17;kind++){
   cod1Nodes[731].type=kind;
   reset(n);
   assert(invoke()&&nodeCount==2&&readCount==1&&currentCalls==4);
@@ -398,20 +402,20 @@ int main(void){
    rejected++;
   }
  }
- /* Unsupported fields cannot replace the assignment without changing
-  * the Sentient. A cover also needs its placement, even on a repeat. */
- for(mode=1;mode<=3;mode++)for(int kind=2;kind<=17;kind++){
+ /* Even a repeated explicit order needs a live publication. Invalid
+  * authored classes cannot replace the Actor or Sentient destination. */
+ for(mode=1;mode<=3;mode++)for(int kind=0;kind<=18;kind++){
   reset(1);cod1Nodes[731].type=1;
   assert(invoke());
   const cod1ActorRecord_t saved=*cod1Actors;
   const cod1SentientRecord_t owner=*cod1Sentients;
   cod1Nodes[731].type=kind;
-  if(kind<=8)source.receipt=0;
+  if(kind>0&&kind<=17)source.receipt=0;
   source.position[1]+=10;
   assert(!invoke()&&!memcmp(&saved,cod1Actors,sizeof(saved))&&!memcmp(&owner,cod1Sentients,sizeof(owner)));
  }
- printf("PASS 48 refused unplaced covers and unsupported nodes leave both owners unchanged\n");
- printf("PASS 512 setgoalnode to self.origin and back, retaining graph and assignment order\n");
+ printf("PASS 57 missing receipts and invalid authored classes leave both owners unchanged\n");
+ printf("PASS 1088 setgoalnode to self.origin and back, retaining graph and assignment order\n");
  printf("PASS %d GAME node commits and repeat positions, %d failed or changed callbacks rejected\n",count,rejected);
  return 0;
 }
@@ -433,7 +437,8 @@ def main():
         "ActorGoalReadPosition", "ActorGoalPositionBound", "ActorGoalPosition", "ActorGoalSetStationary", "ActorGoalFailure", "ActorGoalPublishPosition", "ActorGoalReleasePoint", "ActorMapSetDestination", "ActorGoalInvoke"))
     graph = (overlay / "g_cod1_node_registry.inc").read_text(encoding="utf-8")
     start = graph.index("cod1NodeGoalSource_t G_Cod1NodeActorGoalSource(")
-    node = graph[start:graph.index("\n}", start) + 2]
+    types = graph[graph.index("static const char *const cod1NodeClasses"):graph.index("static const char *const cod1NodeTypes")]
+    node = types + graph[start:graph.index("\n}", start) + 2]
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
     with tempfile.TemporaryDirectory() as work:
         (Path(work) / "goal.c").write_text(FIXTURE.replace("@NODE@", node).replace("@METHODS@", methods), encoding="utf-8")
