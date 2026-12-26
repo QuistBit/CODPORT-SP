@@ -113,6 +113,21 @@ int main(void){
  unsigned char*p=a->defaults.pathWords;
  assert(scan(&self)==6&&!ActorMapStopClear(&self,100));
  {
+  char message[128],small[6];
+  for(int n=-1;n<=21;n++){
+   message[0]=0;
+   assert(!ActorMapRouteFailure(&self,n,message,sizeof(message)));
+   assert(strstr(message,"actor 121/4 route ")==message);
+   if(n==3)assert(strstr(message,"gait or stationary scan"));
+   if(n==17)assert(strstr(message,"contact dispatch"));
+   if(n<0||n>20)assert(strstr(message,"unknown phase"));else assert(!strstr(message,"unknown phase"));
+   memcpy(message,"script reason",14);
+   assert(!ActorMapRouteFailure(&self,n,message,sizeof(message))&&!strcmp(message,"script reason"));
+   memset(small,'x',sizeof(small));small[0]=0;
+   assert(!ActorMapRouteFailure(&self,n,small,5)&&!small[4]&&small[5]=='x');
+   assert(!ActorMapRouteFailure(&self,n,NULL,0));
+  }
+  puts("PASS 21 route phases, actor generation, preserved cause and bounded error buffers");
   cod1ActorRecord_t saved=*a;
   a->turretMount.currentStack[0]=4;a->combat.active=0;
   a->alive=a->positionPostinit=1;a->pathGraphReceipt=a->goalGraphReceipt=12;
@@ -207,7 +222,7 @@ def main():
     route = (host / "g_cod1_actor_map_route.inc").read_text(encoding="utf-8")
     parts = []
     for source, names in [(motion, ["ActorMapContactPeer", "ActorMapContactTravel", "ActorMapContactHeld"]),
-                          (route, ["ActorMapStopScan", "ActorMapStopClear", "ActorMapContactDispatch"])]:
+                          (route, ["ActorMapRouteFailure", "ActorMapStopScan", "ActorMapStopClear", "ActorMapContactDispatch"])]:
         for name in names:
             start = source.index("static int " + name + "(")
             parts.append(source[start:source.index("\n}", start) + 2])

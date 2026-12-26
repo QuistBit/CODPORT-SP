@@ -526,6 +526,21 @@ static int ActorMapFollowCurrent(void*ctx){
  const C1FollowFrame*c=ctx;
  return G_Cod1GscMapPoseCurrent(c->q,c->row);
 }
+/* Preserve a specific VM or GAME error. If a checked owner refused
+ * without text, keep the same phase in the console and error dialog. */
+static int ActorMapRouteFailure(const cod1ActorLease_t*l,int stage,char*error,size_t cap){
+ static const char *const phases[]={
+  "frame or route owner","goal, contact or delay","path publication","gait or stationary scan",
+  "animation MAIN","selection confirmation","first goal","bind position","running goal owner",
+  "follow update","observation","combat","state queue","death entry","death completion",
+  "pain","turret","contact dispatch","critical overlay","rest at goal","frame allocation"
+ };
+ if(error&&cap&&!error[0]){
+  const char*phase=(unsigned)stage<sizeof(phases)/sizeof(phases[0])?phases[stage]:"unknown phase";
+  snprintf(error,cap,"actor %u/%u route %d: %s",l->entity.slot,l->entity.generation,stage,phase);
+ }
+ return 0;
+}
 int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCPrepared*row,
  const GscActorControllerPrefixRun*run,char*error,size_t cap){
  C1MapPathOperation*c;
@@ -550,22 +565,22 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
     (run&&(!ActorRefEqual(&l->entity,&run->entity)||run->actor_serial!=l->serial)))return 0;
  a=cod1Actors+i;t=cod1Sentients+l->sentientIndex;m=&a->scriptedController;
  if(!run&&a->alive&&!m->selectionSerial){
-  if(!ActorMapFirstGoal(l,a))return 0;
+  if(!ActorMapFirstGoal(l,a))return ActorMapRouteFailure(l,6,error,cap);
   first=m->initTask;
  }else if(a->alive&&!a->goal.assigned&&!a->goal.assignment&&
-    !ActorMapBindPosition(l,a,run,q->generation))return 0;
+    !ActorMapBindPosition(l,a,run,q->generation))return ActorMapRouteFailure(l,7,error,cap);
  selection=m->selectionSerial;oldSource=m->currentSource;
  if(!run&&!first&&a->alive){
   C1MapGoalOwner owner={0};
   if(a->mapPath.goal>a->goal.assignment||m->lastSelectionFrame>=q->generation||
-     ActorMapRunningGoalOwner(l,&owner,0)!=2)return 0;
+     ActorMapRunningGoalOwner(l,&owner,0)!=2)return ActorMapRouteFailure(l,8,error,cap);
  }
  if(a->alive&&t->rawGoal.entityGoal.epoch){
   C1FollowFrame follow={q,row};
   if(!ActorMapRouteGoal(l,a)||!ActorRefreshFollowGoal(a,cod1Sentients+l->sentientIndex,
-     error,cap,ActorMapFollowCurrent,&follow))return 0;
+     error,cap,ActorMapFollowCurrent,&follow))return ActorMapRouteFailure(l,9,error,cap);
  }
- c=calloc(1,sizeof(*c));if(!c)return 0;
+ c=calloc(1,sizeof(*c));if(!c)return ActorMapRouteFailure(l,20,error,cap);
  c->firstInit=first;
  c->frame.clock.q=q;c->frame.clock.owner=*row;c->frame.borrowed=row;c->frame.request=*q;
  c->frame.record=cod1GenericActors[i].revision;c->frame.tree=cod1ActorXAnim[i].tree.revision;
@@ -593,6 +608,7 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
   stage=15;
   if(!ActorMapPainStep(s,id,c,&pain,error,cap))goto done;
   if(pain)goto selected;
+  stage=12;
  }
  if(!run&&a->critical.command_count){
   if(ActorMapCoverQueued(a)){
@@ -616,13 +632,14 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
   if(!ActorMapTurretVisit(&mount,run,&visit,error,cap))goto done;
   if(visit)goto selected;
  }
+ stage=17;
  if(!run&&!ActorMapContactDispatch(l,a,q->now))goto done;
  stage=10;
  if(!run&&!ActorMapPathObserve(c,error,cap))goto done;
  if(!run&&a->turretMount.currentTop){
   /* 593BE observes the world but keeps the active source and category.
    * Planning against the new goal resumes with the underlying state. */
-  stage=13;
+  stage=18;
   if(!ActorMapOrdinaryStack(a)||m->currentSource!=a->mapPath.source||
      !(a->combat.active?ActorMapCombatShape(a):ActorMapCriticalRoute(a))||
      a->defaults.allocation.cell025c!=a->mapPath.category||m->nativeClass268!=a->mapPath.kind)goto done;
@@ -655,7 +672,7 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
     C1TargetRange(v.position,v.goal,a->nativeData.actor.cell074c)){
   /* A pathless position can also be the result of leaving state 9
    * or setting a different goal inside the actual radius. */
-  stage=11;
+  stage=19;
   if(v.node40||((v.node8||v.node4c)&&!ActorFollowTarget(t))||
      !ActorMapStopClear(l,q->now))goto done;
   if(first||c->releasedTurret){
@@ -708,6 +725,7 @@ selected:
  }
  ok=1;
 done:
+ if(!ok)ActorMapRouteFailure(l,stage,error,cap);
  if(!ok)G_Printf("[map route] rejected owner=%u tick=%d stage=%d enemyKnown=%d enemy=%d/%u hit=%u contact=%llu path=%d\n",
   l->entity.slot,q->now,stage,t->enemyKnown,!!t->enemy.epoch,t->enemy.slot,a->defaults.lifeWords[(0x35c-0x26c)/4],
   a->mapPath.contact.serial,C1PFShort((const unsigned char*)a->defaults.pathWords,0x380));
