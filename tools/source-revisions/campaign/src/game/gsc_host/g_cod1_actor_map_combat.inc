@@ -544,6 +544,42 @@ static int ActorMapEnterCombat(void*ctx,int phase,int state,int related,int*out)
  a->combat.active=1;a->combat.enemy=enemy.entity;
  return 1;
 }
+/* The short-latency sight query in 5A670 can follow 5A42F in the
+ * same visit. Its owner is still the path observation, including the
+ * rearmed deadline when the actor already reached its goal. */
+static int ActorMapCombatNextPath(const C1MapEngagement*c,int count){
+ cod1ActorRecord_t*a=c->actor;
+ const int now=c->now;
+ if(now<0||now>INT_MAX-2999||count<0)return -1;
+ if(count||now<=a->combat.nextPath)return 0;
+ if(!ActorMapPathPlanning(c->operation))return -1;
+ a->combat.nextPath=now+(now==a->activation?50:2999);
+ c->operation->actor.combat.nextPath=a->combat.nextPath;
+ return 1;
+}
+/* ActorRoutePublish has checked the whole planning snapshot at the last
+ * callback. Reconcile only the outputs of the script destination query.
+ * In particular, a miss can retire the path and update the nearest node
+ * without selecting a new action. Other actor or target edits must fail. */
+static int ActorMapCombatPathDone(const C1MapEngagement*c,const C1PNActorRouteResult*r){
+ C1MapPathOperation*op=c->operation;
+ const cod1ActorRecord_t*a=c->actor;
+ const cod1SentientRecord_t*s=c->member;
+ if(!op->actor.pathPlanning||a->pathPlanning)return 0;
+ op->actor.pathPlanning=0;
+ if(r->action!=C1PN_ACTOR_ROUTE_RETAINED){
+  memcpy(op->actor.defaults.pathWords,a->defaults.pathWords,sizeof(a->defaults.pathWords));
+  op->actor.defaults.cell0774=a->defaults.cell0774;
+  op->actor.pathGraphReceipt=a->pathGraphReceipt;
+ }
+ if(r->startQueries){
+  op->sentient.nearestGraphReceipt=s->nearestGraphReceipt;
+  op->sentient.observation54=s->observation54;
+  op->sentient.observation58=s->observation58;
+  op->sentient.observation59=s->observation59;
+ }
+ return ActorMapPathPlanning(op);
+}
 /* 5A42F and 5B12E ask 51F90 for the script destination, not a
  * cover candidate. The original zero allowance forces an exact endpoint
  * check. Preserve both the Sentient reference and the current graph. */
@@ -562,12 +598,12 @@ static int ActorMapCombatGoalPath(C1MapEngagement*c,const cod1ActorLease_t*enemy
  case C1_ROUTE_WAIT:return 1;
  default:return 0;
  }
- memcpy(&operation->actor,a,sizeof(*a));memcpy(&operation->sentient,c->member,sizeof(*c->member));
+ if(!ActorMapPathPlanning(operation))return 0;
  operation->actor.pathPlanning=1;
  request.actor=c->owner->entity;request.time=c->now;request.allowTraverse=1;
  memcpy(request.goal,c->member->rawGoal.position,sizeof(request.goal));
  if(!G_Cod1ActorRoutePublish(c->session,c->id,&request,ActorMapPathPlanning,operation,&result)||
-    !ActorMapPublishCurrent(&operation->frame)||!ActorMapRouteGoal(c->owner,a)||
+    !ActorMapCombatPathDone(c,&result)||!ActorMapRouteGoal(c->owner,a)||
     !ActorLeaseValid(enemy)||!ActorRefEqual(&enemy->entity,&c->member->enemy))return 0;
  if(g_debugMove.integer>1)
   G_Printf("[combat path] owner=%u tick=%d node=%u action=%d start=%d end=%d count=%d length=%.2f\n",
@@ -760,10 +796,11 @@ coverVisit:
  /* 5A42F can request a new path when none remains and the goal is out
   * of range. That request must be serviced before dispatching 59F50. */
  stage=5;
- if(now>INT_MAX-2999||t->rawGoal.node0040||!ActorMapCombatOrder(a,t))goto fail;
- if(now>a->combat.nextPath&&!C1PFShort(path,0x380)){
-  a->combat.nextPath=now+(now==a->activation?50:2999);
-  if(!a->rawGoalCell078f){
+ if(t->rawGoal.node0040||!ActorMapCombatOrder(a,t))goto fail;
+ {
+  int due=ActorMapCombatNextPath(&c,C1PFShort(path,0x380));
+  if(due<0)goto fail;
+  if(due&&!a->rawGoalCell078f){
    if(!ActorMapCombatGoalPath(&c,&enemy))goto fail;
    if(C1PFShort(path,0x380)>0)ActorMapCombatTimer(m,now,214);
   }

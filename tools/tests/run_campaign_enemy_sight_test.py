@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 GAME = ROOT / "tools/source-revisions/campaign/src/game"
 CHECK = r"""
 #include <assert.h>
+#include <limits.h>
 #include <stdio.h>
 #include <stdint.h>
 #include <math.h>
@@ -22,12 +23,21 @@ typedef struct {
  struct {c1per14Row_t row[COD1_SENTIENT_CAPACITY];} observations;
  uint32_t nativeVisibilityQueriesF0,orientWord130;
  int alive;
- struct {int active;} combat;
+ int activation,pathPlanning;
+ uint64_t pathGraphReceipt;
+ struct {int active,nextPath;} combat;
  struct {int source;} mapPath;
- struct {struct {int cell0120,cell0134;} allocation;} defaults;
+ struct {uint32_t pathWords[256],cell0774;struct {int cell0120,cell0134;} allocation;} defaults;
  struct {int timer28;} scriptedController;
 } cod1ActorRecord_t;
-typedef struct {int enemyKnown;Ref enemy;struct {unsigned team;} defaults;} cod1SentientRecord_t;
+typedef struct {
+ int enemyKnown;Ref enemy;struct {unsigned team;} defaults;
+ uint64_t nearestGraphReceipt;
+ uint32_t observation54;
+ unsigned char observation58,observation59;
+} cod1SentientRecord_t;
+enum {C1PN_ACTOR_ROUTE_EMPTY,C1PN_ACTOR_ROUTE_RETAINED,C1PN_ACTOR_ROUTE_BUILT,C1PN_ACTOR_ROUTE_LINKED_CLEAR};
+typedef struct {int action;unsigned startQueries;} C1PNActorRouteResult;
 typedef struct {
  struct {struct {struct {cod1ActorLease_t lease;} owner;} clock;} frame;
  cod1ActorRecord_t actor;
@@ -68,6 +78,7 @@ static int ActorMapPathSightSame(const C1MapPathOperation*c){
  return c==&op&&ActorLeaseValid(&c->frame.clock.owner.lease)&&validQuest&&
   !memcmp(&c->actor,cod1Actors,sizeof(c->actor))&&!memcmp(&c->sentient,cod1Sentients,sizeof(c->sentient));
 }
+static int ActorMapPathPlanning(void*ctx){return ActorMapPathSightSame(ctx);}
 static int ActorSpawnSight(const C1VisibilityPlan*p,const cod1ActorLease_t*t,char*err,size_t cap,
                            const C1MapPerception*update){
  cod1ActorRecord_t*a=cod1Actors;
@@ -405,7 +416,74 @@ static void noticed(void){
  }
  printf("PASS %d stationary enemy selections, both teams, 10 actions and %d rejections\n",count,count*11);
 }
+static void deadline(void){
+ int count=0,negative=0;
+ for(unsigned team=1;team<=2;team++)for(int variant=0;variant<2;variant++){
+  for(int age=0;age<=2050;age+=50){
+   const int now=208450;
+   C1MapEngagement c=reset(team,1,now-age);
+   cod1ActorRecord_t*a=c.actor;
+   cod1ActorLease_t result;
+   float out=-1.f;
+   level.time=c.now=now;
+   a->observations.row[3].word[2]=now;
+   a->combat.active=1;a->combat.nextPath=now-1;a->scriptedController.timer28=203;
+   a->activation=variant?now:now-50;
+   op.actor=*a;answer=0;
+   assert(ActorMapCombatTarget(&c,2000,&result,&out));
+   assert(ActorMapCombatNextPath(&c,1)==0&&a->combat.nextPath==now-1);
+   assert(ActorMapCombatNextPath(&c,0)==1&&a->combat.nextPath==now+(variant?50:2999));
+   assert(!ActorMapCombatNextPath(&c,0)&&ActorMapPathSightSame(&op));
+   assert(ActorMapCombatTarget(&c,250,&result,&out));
+   assert(queries==(age>250)&&out==(age>250?0:.5f));
+   assert(ActorMapPathSightSame(&op));++count;
+  }
+ }
+ for(int action=0;action<4;++action)for(unsigned nearest=0;nearest<2;++nearest){
+  for(int fault=0;fault<=9;++fault){
+   C1MapEngagement c=reset(1,1,249750);
+   cod1ActorRecord_t*a=c.actor;
+   C1PNActorRouteResult r={action,nearest};
+   cod1ActorLease_t result;
+   float out;
+   assert(ActorMapCombatNextPath(&c,0)==1);
+   op.actor.pathPlanning=1;
+   if(action!=C1PN_ACTOR_ROUTE_RETAINED){
+    a->defaults.pathWords[57]=35;a->defaults.cell0774=112;
+    a->pathGraphReceipt=action==C1PN_ACTOR_ROUTE_BUILT?48:0;
+   }
+   if(nearest){
+    cod1Sentients[0].nearestGraphReceipt=48;cod1Sentients[0].observation54=38;
+    cod1Sentients[0].observation58=cod1Sentients[0].observation59=1;
+   }
+   switch(fault){
+   case 1: a->nativeVisibilityQueriesF0=22;break;
+   case 2: ++cod1Sentients[0].enemy.generation;break;
+   case 3: ++a->combat.nextPath;break;
+   case 4: ++a->scriptedController.timer28;break;
+   case 5: op.actor.pathPlanning=0;break;
+   case 6: a->pathPlanning=1;break;
+   case 7: validQuest=0;break;
+   case 8: if(nearest)continue;++cod1Sentients[0].observation58;break;
+   case 9: if(action!=C1PN_ACTOR_ROUTE_RETAINED)continue;++a->defaults.cell0774;break;
+   }
+   assert(ActorMapCombatPathDone(&c,&r)==!fault);
+   if(fault){++negative;assert(!queries);continue;}
+   assert(ActorMapCombatTarget(&c,250,&result,&out)&&queries==1);
+   assert(ActorMapPathSightSame(&op));++count;
+  }
+ }
+ C1MapEngagement c=reset(1,1,0);
+ c.actor->combat.nextPath=c.now;op.actor=*c.actor;
+ assert(!ActorMapCombatNextPath(&c,0));
+ c.now=INT_MAX-2998;assert(ActorMapCombatNextPath(&c,0)==-1);
+ c.now=level.time+1;assert(ActorMapCombatNextPath(&c,-1)==-1);
+ ++op.sentient.enemy.generation;
+ assert(ActorMapCombatNextPath(&c,0)==-1&&c.actor->combat.nextPath==level.time);
+ printf("PASS %d deadline and path publications before short sight, %d rejected changes\n",count,negative);
+}
 int main(void){
+ deadline();
  noticed();
  peerShot();
  shootBeforeTarget();
@@ -487,6 +565,7 @@ def main():
     code = []
     for source, name in [(binding, "ActorVisibilityBinding"), (combat, "ActorMapSightFraction"),
                          (sight, "ActorMapEnemySight"), (combat, "ActorMapCombatTarget"),
+                         (combat, "ActorMapCombatNextPath"), (combat, "ActorMapCombatPathDone"),
                          (spawn, "ActorSightPlayer"), (eyes, "ActorMapReacquireEye"),
                          (eyes, "ActorMapReacquirePoint"), (eyes, "ActorMapRefreshEnemyHead"),
                          (shoot, "ActorFirePeerBound"), (shoot, "ActorFirePeerCurrent"), (search, "ActorMapSearchEye"),
