@@ -16,7 +16,7 @@ static int ActorMapStartPredecessor(const C1MapStartSeal*s,const cod1ActorLease_
  const cod1ActorRecord_t*a,const C1GARecord*r,const C1FaceFrame*f){
  const C1MapQueued*q=&s->queued;
  const cod1ActorScriptedController_t*m=&a->scriptedController;
- if(!q->selection)return !r->notify->serial&&!r->notify->nameCount&&m->selectionSerial==1&&
+ if(!q->selection)return m->selectionSerial==1&&ActorMapBeforeBody(r)&&
      !memcmp(q,&cod1MapTrees.projection[l->actorIndex].queued,sizeof(*q));
  return ActorMapQueuedTree(q,l,r,s->identity,f->frame)&&
      m->selectionSerial==q->selection+1&&!m->force250&&!m->resumed4&&

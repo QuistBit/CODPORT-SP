@@ -51,6 +51,8 @@ static C1FaceFrame cod1FaceFrames[1]={{0,0,1,0,5,500,10,7}};
 static struct {int time,framenum;} level={500,10};
 static int wave,valid;
 static int ActorMapFaceBound(unsigned i){return !i&&live;}
+/* This fixture supplies live dialogue and trigger commands only. */
+static int ActorMapSuppressedDeath(const cod1ActorRecord_t*a,const C1FaceFrame*f){return 0;}
 static int G_Cod1GscMapPathPartial(const Lease*l,int id,int f){return 0;}
 int G_Cod1GscMapTriggerPhase(const cod1ActorReadPhase_t*p){return wave;}
 static int ActorPoseReadAllowed(const C1GARecord*r,int now,const C1ActorPoseRead*p){
@@ -261,8 +263,8 @@ def main():
     args = parser.parse_args()
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
     step = (ROOT / "src/game/gsc_host/g_cod1_actor_map_route.inc").read_text(encoding="utf-8")
-    a = step.index("static int ActorMapFacialPose(")
-    b = step.index("static int ActorMapBlendCommand(", a)
+    a = step.index("static int ActorMapFacialGroup(")
+    b = step.index("\n}", step.index("static int ActorMapFacialCurrent(", a)) + 3
     placed = (ROOT / "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_placed_init.inc").read_text(encoding="utf-8")
     first = placed.index("static int ActorMapPendingAnimation(")
     pending = placed[first:placed.index("\n}", first) + 2] + "\n"

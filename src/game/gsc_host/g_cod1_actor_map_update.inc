@@ -32,8 +32,46 @@ static int ActorMapUpdateGrant(const C1ControllerOperation*o,int claim){
  * generations. The tree serial is a high-water mark, never a leaf ID.
  * Keep the selected row pinned even while a face note starts or retires.
  * The caller also checks the tree projection and the exact slot lifetime. */
+static int ActorMapFacialGroup(unsigned,int);
+static int ActorMapFacialLeaf(unsigned,const C1MapClipRead*);
+/* Dialogue can start before or during a scripted MAIN. The map can own
+ * facial clips outside the small unmounted bank. Validate the same
+ * facial group and clip as the issuing command, on the live sparse
+ * projection. A notification name by itself never authorizes a leaf. */
+static int ActorMapFaceTrack(const C1GARecord*r,unsigned main,uint64_t registration){
+ const c1XAnimTree_t*tree=ActorMapTreeForLease(&r->lease);
+ unsigned i,found=0;
+ if(!tree||!tree->rows||tree->high>tree->capacity||tree->capacity>tree->count||
+    !r->notify->serial||r->notify->serial==UINT64_MAX)return 0;
+ for(i=1;i<=tree->high;i++){
+  const c1XAnimRow_t*row=tree->rows+i;
+  const unsigned n=row->ordinal;
+  const char*name;
+  C1MapClipRead item={0};
+  if(!row->generation||n==main||!row->registrationGeneration)continue;
+  if(found||!n||n>=C1GA_COUNT||C1XAnimGet(tree,n)!=row||cod1GenericDefinitions[n].children||
+     row->registrationGeneration!=r->notify->generation[n]||row->registrationGeneration==registration||
+     row->registrationGeneration>r->notify->serial||row->flag.token!=n+1||
+     row->flag.clientType||row->flag.descendant||r->notify->pending[n]||r->notify->pendingTick[n]||
+     memcmp(&row->flag,r->notify->flags+n,sizeof(row->flag))||
+     memcmp(&row->server,r->nodes+n,sizeof(row->server))||
+     !ActorMapFacialGroup(n,1)||!ActorMapClipRead(n,r->lease.entity.epoch,&item)||
+     !ActorMapFacialLeaf(n,&item))return 0;
+  name=ActorGenericName(r,n);
+  if(!memchr(name,0,64)||strcmp(name,"animscript faceanim"))return 0;
+  found=1;
+ }
+ return found;
+}
+/* animscripted queues PUSH 9. A following dialogue in the same VM
+ * turn may register a face before the first body MAIN can run. */
+static int ActorMapBeforeBody(const C1GARecord*r){
+ if(!r||!r->notify||!r->nodes||!r->names)return 0;
+ if(!r->notify->nameCount)return !r->notify->serial;
+ return r->notify->nameCount==1&&ActorMapFaceTrack(r,0,0);
+}
 static int ActorMapRecordTracks(const C1GARecord*r,unsigned main,uint64_t registration,int playing){
- unsigned i,count;
+ unsigned count;
  if(!r||!r->notify||!r->nodes||!r->names||!registration||registration>r->notify->serial||
     !main||main>=C1GA_COUNT||cod1GenericDefinitions[main].children||
     r->notify->generation[main]!=(playing?registration:0)||
@@ -43,18 +81,7 @@ static int ActorMapRecordTracks(const C1GARecord*r,unsigned main,uint64_t regist
     (playing&&!memchr(ActorGenericName(r,main),0,64)))return 0;
  count=(unsigned)!!playing;
  if(r->notify->nameCount==count)return 1;
- if(r->notify->nameCount!=count+1)return 0;
- for(i=0;i<C1AFU14_NODES;i++){
-  const unsigned n=c1afu14Definitions[i].ordinal;
-  const char*name;
-  if(c1afu14Definitions[i].leaf<42||n==main||n>=C1GA_COUNT||!r->notify->generation[n])continue;
-  name=ActorGenericName(r,n);
-  return cod1FaceResources.byOrdinal[n]&&!cod1GenericDefinitions[n].children&&
-    r->notify->generation[n]!=registration&&r->notify->generation[n]<=r->notify->serial&&
-    r->notify->flags[n].token==n+1&&!r->notify->pending[n]&&!r->notify->pendingTick[n]&&
-    memchr(name,0,64)&&!strcmp(name,"animscript faceanim");
- }
- return 0;
+ return r->notify->nameCount==count+1&&ActorMapFaceTrack(r,main,registration);
 }
 #include "g_cod1_actor_map_finish.inc"
 /* Nonempty registrations require the actual active record on a later
@@ -147,7 +174,8 @@ static int ActorMapRecordRegistration(const C1ControllerOperation*o,const C1GARe
      !memcmp(&row->flag,r->notify->flags+n,sizeof(row->flag))&&
      !memcmp(&row->server,r->nodes+n,sizeof(row->server));
   }
-  if(o->kind!=C1CTRL_UPDATE)return !r->notify->nameCount&&!r->notify->serial;
+  if(o->kind!=C1CTRL_UPDATE)return o->kind==C1CTRL_SELECT?
+     ActorMapBeforeBody(r):!r->notify->nameCount&&!r->notify->serial;
   p=&o->recordBefore;
  }
  if((o->kind!=C1CTRL_UPDATE&&o->kind!=C1CTRL_SELECT)||!m->entered||m->invalid||!a->dobj.present||

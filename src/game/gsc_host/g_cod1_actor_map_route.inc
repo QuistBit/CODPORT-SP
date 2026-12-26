@@ -800,20 +800,30 @@ done:
 /* Gaze and dialog threads can run independently from movement MAIN.
  * The reviewed receiver, VM and map clock still own this exact command.
  * Keep SetAnim poses separate from a timed, named facial restart. */
-static int ActorMapFacialPose(const GscActorAnimationRequest*q){
- unsigned n,parent;
- const char*end;
- if(!q||!(n=q->animation[0].ordinal)||n>=C1GA_COUNT)return 0;
+static int ActorMapFacialGroup(unsigned n,int named){
+ unsigned parent;
+ if(!n||n>=C1GA_COUNT)return 0;
  parent=cod1GenericDefinitions[n].parent;
  if(!parent||parent>=C1GA_COUNT)return 0;
  /* In generic_human the four direct gaze leaves share a group with
   * eyes_straight. Its children are timed expressions and speech clips. */
- if(q->method==GSC_ACTOR_ANIMATION_FLAGGED_RESTART&&
-    !strcmp(cod1GenericNames[parent].name,"eyes_straight")){
+ if(named&&!strcmp(cod1GenericNames[parent].name,"eyes_straight")){
   if(!cod1GenericDefinitions[parent].children)return 0;
   parent=cod1GenericDefinitions[parent].parent;
  }
- if(!parent||parent>=C1GA_COUNT||strcmp(cod1GenericNames[parent].name,"facial"))return 0;
+ return parent&&parent<C1GA_COUNT&&!strcmp(cod1GenericNames[parent].name,"facial");
+}
+static int ActorMapFacialLeaf(unsigned n,const C1MapClipRead*item){
+ /* A named restart can be a single static expression. Its zero
+  * frequency is preserved. Only the animation clock delivers notes. */
+ if(item->frames==1)return !item->notes&&!item->frequencyBits;
+ return item->frames>=2&&item->frequencyBits&&
+    (!(item->flags&1)||!strcmp(cod1GenericNames[cod1GenericDefinitions[n].parent].name,"eyes_straight"));
+}
+static int ActorMapFacialPose(const GscActorAnimationRequest*q){
+ unsigned n;
+ const char*end;
+ if(!q||!ActorMapFacialGroup(n=q->animation[0].ordinal,q->method==GSC_ACTOR_ANIMATION_FLAGGED_RESTART))return 0;
  if(q->method==GSC_ACTOR_ANIMATION_SET)return !q->notify[0];
  if(q->method!=GSC_ACTOR_ANIMATION_FLAGGED_RESTART||cod1GenericDefinitions[n].children)return 0;
  end=memchr(q->notify,0,sizeof(q->notify));
@@ -831,13 +841,7 @@ static int ActorMapFacialCurrent(C1ActorMapCommand*m,C1MapClipRead*saved,int fin
     r->notify->pending[n]||r->notify->pendingTick[n])return 0;
  if(!cod1GenericDefinitions[n].children){
   if(!ActorMapClipRead(n,m->lease.entity.epoch,&item))return 0;
-  /* A facial expression can be a single static pose even when GSC
-   * registers a named restart. Preserve its zero frequency and the
-   * normal token lifecycle. Only the animation clock can emit a note. */
-  if(named&&item.frames!=1){
-   if(item.frames<2||!item.frequencyBits||
-      ((item.flags&1)&&strcmp(cod1GenericNames[cod1GenericDefinitions[n].parent].name,"eyes_straight")))return 0;
-  }else if(item.frames!=1||item.notes||item.frequencyBits)return 0;
+  if((!named&&item.frames!=1)||!ActorMapFacialLeaf(n,&item))return 0;
  }
  row=C1XAnimGet(&cod1ActorXAnim[i].tree,n);
  name=ActorGenericName(r,n);
