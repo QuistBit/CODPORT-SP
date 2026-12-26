@@ -72,7 +72,10 @@ static int cod1EntityLinkBusy;
 typedef struct {GscEntityRef owner,parent;} C1EntityLink;
 static C1EntityLink cod1EntityLinks[MAX_GENTITIES];
 vmCvar_t g_gravity;
-int G_Cod1EntitySameAllocation(const GscEntityRef*e){abort();return 0;}
+int G_Cod1EntitySameAllocation(const GscEntityRef*e){
+ return e->slot<ENTITYNUM_WORLD&&e->epoch==cod1EntityEpoch&&e->generation&&
+        e->generation==cod1EntityGeneration[e->slot];
+}
 int G_Cod1NavigationWorldBegin(unsigned mask,uint64_t*receipt){
  assert(!live&&mask==0x2820011);live=1;*receipt=31;return 1;
 }
@@ -115,9 +118,86 @@ int G_Cod1ActorPathRead(const GscEntityRef*e,cod1ActorPathView_t*out){
  if(!ActorRefEqual(e,&r->lease.entity))return 0;
  memset(out,0,sizeof(*out));out->lease=r->lease;return 1;
 }
-int G_Cod1ContactFlags(const GscEntityRef*e,uint32_t*flags){abort();return 0;}
+static uint32_t supportFlags;
+int G_Cod1ContactFlags(const GscEntityRef*e,uint32_t*flags){
+ assert(e->slot==414&&G_Cod1EntitySameAllocation(e));
+ *flags=supportFlags;return 1;
+}
 """
 GAME = r"""
+static void supports(void){
+ C1PredictionStep step={0};
+ C1ActorReserveFields prior={0};
+ unsigned char*life=prior.image+0x10;
+ unsigned count=0;
+ int ground;
+ const unsigned self=r->lease.entity.slot;
+ assert(self==46);
+ C1APSetU(life,0x18,2046);
+ C1APSetU(step.move.physics,0xf0,2047);
+ step.motion.physics=1;
+ for(unsigned slot=0;slot<=2047;slot++){
+  if(slot<ENTITYNUM_WORLD)cod1EntityGeneration[slot]=slot==self?r->lease.entity.generation:11;
+  step.ground=slot;step.changed=slot!=2046;
+  C1APSetU(step.move.physics,0x18,slot);ground=-7;
+  if(slot>=ENTITYNUM_WORLD&&slot<2046){
+   assert(!ActorMovementContacts(&step,&prior,31)&&!ActorMovementGround(&step,self,&ground));
+   assert(ground==-7);continue;
+  }
+  assert(ActorMovementContacts(&step,&prior,31));
+  if(slot==self){
+   assert(!ActorMovementGround(&step,self,&ground)&&ground==-7);
+   assert(step.contacts.ground.actorSerial==r->lease.serial);
+   assert(ActorMovementGround(&step,17,&ground)&&ground==46);
+   ++r->lease.serial;assert(!ActorMovementGround(&step,17,&ground));--r->lease.serial;
+  }else if(slot<ENTITYNUM_WORLD){
+   assert(ActorMovementGround(&step,self,&ground)&&ground==(int)slot);
+   assert(!step.contacts.ground.actorSerial&&step.contacts.ground.ref.generation==11);
+   ++cod1EntityGeneration[slot];ground=-7;
+   assert(!ActorMovementGround(&step,self,&ground)&&ground==-7);
+   cod1EntityGeneration[slot]=0;
+   assert(!ActorMovementContacts(&step,&prior,31));
+  }else{
+   assert(ActorMovementGround(&step,self,&ground)&&ground==(slot==2046?ENTITYNUM_WORLD:ENTITYNUM_NONE));
+  }
+  count++;
+ }
+ assert(count==ENTITYNUM_WORLD+2);
+ cod1EntityGeneration[414]=13;step.ground=414;step.changed=1;
+ C1APSetU(step.move.physics,0x18,414);
+ assert(!ActorMovementContacts(&step,&prior,0));
+ assert(ActorMovementContacts(&step,&prior,31)&&ActorMovementGround(&step,self,&ground)&&ground==414);
+ {
+  const cod1ActorRecord_t saved=*cod1Actors;
+  const C1AIRecord turn=*cod1ActorImmediate;
+  const gentity_t before=g_entities[self];
+  GscActorMethodReply reply={0};
+  ActorMovementWrite(r,&step,ground,0);
+  assert(g_entities[self].s.groundEntityNum==414&&cod1Actors->defaults.lifeWords[6]==414);
+  assert(cod1Actors->contacts.ground.ref.generation==13);
+  supportFlags=0;
+  assert(ActorContactType(414,&cod1Actors->contacts.ground,&reply));
+  assert(reply.kind==GSC_ACTOR_METHOD_RESULT_CONTACT&&reply.integer==GSC_CONTACT_WORLD);
+  supportFlags=0x4000;
+  assert(ActorContactType(414,&cod1Actors->contacts.ground,&reply)&&reply.integer==GSC_CONTACT_OBSTACLE);
+  ++cod1EntityGeneration[414];assert(!ActorContactType(414,&cod1Actors->contacts.ground,&reply));
+  --cod1EntityGeneration[414];supportFlags=0;
+  g_entities[self]=before;*cod1Actors=saved;*cod1ActorImmediate=turn;
+ }
+ prior.contacts=step.contacts;step.changed=0;C1APSetU(life,0x18,414);
+ for(int i=1;i<=4;i++){
+  step.motion.physics=i;
+  assert(ActorMovementContacts(&step,&prior,i<3?31:0));
+  assert(ActorMovementGround(&step,self,&ground)&&ground==414);
+  cod1EntityGeneration[414]++;
+  assert(!ActorMovementContacts(&step,&prior,31)||!ActorMovementGround(&step,self,&ground));
+  cod1EntityGeneration[414]--;
+  step.changed=1;assert(!ActorMovementContacts(&step,&prior,31));step.changed=0;
+ }
+ cod1EntityGeneration[self]=cod1EntityGeneration[414]=0;
+ static int printed;
+ if(!printed++)puts("PASS 2048 support slots, generation, Actor serial, ground publication and live contact flags");
+}
 static int moves,played,silent,modes;
 int after_preload;
 static float xyz[4][3],angles[4][3];
@@ -152,6 +232,7 @@ void prediction_start(GscRuntime*vm){
  ((unsigned char*)a->defaults.lifeWords)[0x105]=1;
  cod1ActorByEntity[46]=1;
  SetUp(1);
+ supports();
  r->runtime=cod1FaceFrames->runtime=bridge_runtime=gsc_runtime_instance_identity(vm);
  root.frames=root.serializedFrames=5;root.intervals=4;root.fps=20;
  /* Move off the support. A grounded, stationary clip takes the early

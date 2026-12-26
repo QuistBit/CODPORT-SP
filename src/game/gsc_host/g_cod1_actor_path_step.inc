@@ -706,7 +706,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
  const unsigned char*life=c.fields.image+0x10;
  const float*position=c.fields.origin;
  unsigned hit=2047;
- int ok,stage=0,interest=0;
+ int ok,stage=0,interest=0,ground;
  const int dying=!a->alive,pain=a->alive&&a->mapPath.source==GSC_MAP_PAIN;
  const int combat=!dying&&!pain&&a->combat.active;
  const int held=combat&&ActorMapRetainedStop(a);
@@ -861,14 +861,13 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
  }
  if(ok){
   hit=C1APU(s.move.physics,0xf0);
-  ok=(hit==2047||c.world)&&ActorContactBind(hit,&s.contacts.hit)&&
-     (s.ground==2046||c.world)&&ActorContactBind(s.ground,&s.contacts.ground);
+  ok=ActorMovementContacts(&s,&c.fields,c.world);
  }
  if(c.world)G_Cod1NavigationWorldEnd(c.world);
- if(!ok||!ActorContactCurrent(hit,&s.contacts.hit)||!ActorContactCurrent(s.ground,&s.contacts.ground)||
+ if(!ok||!ActorContactCurrent(hit,&s.contacts.hit)||
     !ActorMapMovementCurrent(&c))goto fail;
  stage=6;
- if(s.ground!=2046&&s.ground!=2047)goto fail;
+ if(!ActorMovementGround(&s,l->entity.slot,&ground))goto fail;
  if(hit!=2046&&hit!=2047){
   if(dying||pain){
    /* ActorMapMovementCurrent just validated the active motion source. */
@@ -895,7 +894,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
   a->defaults.cell0774=wall.plan.path.actor0774;
  }
  stage=7;
- ActorMovementWrite(r,&s,s.ground==2046?ENTITYNUM_WORLD:ENTITYNUM_NONE,m->nativeClass268);
+ ActorMovementWrite(r,&s,ground,m->nativeClass268);
  memcpy(a->defaults.pathWords,plan.path,sizeof(plan.path));
  memcpy(a->motion.route.turnDirections,plan.history.direction,sizeof(plan.history.direction));
  a->motion.route.turnNext=plan.history.next;
@@ -903,7 +902,13 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
  G_SetOrigin(e,a->nativeData.entity.origin);e->s.pos.trType=TR_INTERPOLATE;
  G_SetAngle(e,a->nativeData.entity.angles);e->s.apos.trType=TR_INTERPOLATE;
  if(s.changed&&(!G_Cod1GscMapActorGround(q,owner->borrowed)||!ActorMapPublishCurrent(owner)||
-    !ActorLeaseValid(l)||memcmp(a->defaults.lifeWords,s.move.physics,C1AP_BYTES)))goto fail;
+    !ActorLeaseValid(l)||memcmp(a->defaults.lifeWords,s.move.physics,C1AP_BYTES)||
+    e->s.groundEntityNum!=ground||!ActorContactCurrent(s.ground,&s.contacts.ground)||
+    !ActorContactCurrent(s.ground,&a->contacts.ground)))goto fail;
+ if(s.changed&&g_debugMove.integer>1&&ground<ENTITYNUM_WORLD)
+  G_Printf("[map support] owner=%u tick=%d ground=%d/%u class=%s actor=%llu\n",
+    l->entity.slot,q->now,ground,s.contacts.ground.ref.generation,
+    g_entities[ground].classname?g_entities[ground].classname:"-",s.contacts.ground.actorSerial);
  if(!ActorMapLinkAndContact(owner,s.move.physics,&stage))goto fail;
  if(g_debugMove.integer>1&&(q->now%250==0||s.changed))
   G_Printf("[map step] owner=%u tick=%d count=%d length=%.2f stride=%.3f goal=%.2f yaw=%.2f at=%.3f %.3f %.3f\n",

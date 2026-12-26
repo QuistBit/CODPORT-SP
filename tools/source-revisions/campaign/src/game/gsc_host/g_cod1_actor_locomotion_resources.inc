@@ -1005,6 +1005,32 @@ static int ActorPredictionTrace(void *ctx,const float *start,const float *end,co
     return ActorCapsuleMoveTrace(&c->world,c->lease.entity.slot,ActorPredictionMask(c->fields.image+0x10),
         ActorPredictionTraceCurrent,c,start,end,lo,hi,pass,mask,out);
 }
+/* Ground and hit fields carry GAME slots. Bind them before returning
+ * the trace world, then project only a current support into the paired
+ * entity state. Slide and direct motion retain the previous support. */
+static int ActorMovementContacts(C1PredictionStep*s,const C1ActorReserveFields*before,uint64_t world){
+    const unsigned hit=C1APU(s->move.physics,0xf0);
+    const unsigned old=C1APS(before->image+0x10,0x18);
+    if(s->ground!=C1APS(s->move.physics,0x18)||s->changed!=(s->ground!=old)||
+       (hit!=2047&&!world)||!ActorContactBind(hit,&s->contacts.hit))return 0;
+    if(s->motion.physics==3||s->motion.physics==4){
+        if(s->changed)return 0;
+        s->contacts.ground=before->contacts.ground;
+        return 1;
+    }
+    if(!s->changed&&s->ground<ENTITYNUM_WORLD&&
+       !ActorContactCurrent(s->ground,&before->contacts.ground))return 0;
+    return (s->ground==2046||world)&&ActorContactBind(s->ground,&s->contacts.ground);
+}
+static int ActorMovementGround(const C1PredictionStep*s,unsigned self,int*out){
+    int ground;
+    if(s->ground==2046)ground=ENTITYNUM_WORLD;
+    else if(s->ground==2047)ground=ENTITYNUM_NONE;
+    else if(s->ground<ENTITYNUM_WORLD&&s->ground!=self)ground=(int)s->ground;
+    else return 0;
+    if(!ActorContactCurrent(s->ground,&s->contacts.ground))return 0;
+    *out=ground;return 1;
+}
 /* Private stack output only. No script success before publication. */
 static int ActorPredictionPhysics(const C1GARecord *r,uint64_t frame,unsigned counter,
                                   const GscActorMethodRequest *q,void *context,C1PredictionStep *out) {
@@ -1030,16 +1056,7 @@ static int ActorPredictionPhysics(const C1GARecord *r,uint64_t frame,unsigned co
     if(!G_Cod1GamePredictionCurrent(q,frame,context) || !ActorPredictionReadCurrent(&c) || C1APU(life,0x3c)!=c.lease.entity.slot ||
        C1APU(life,0x48)!=50 || !ActorPredictionMask(life))return 0;
     ok=ActorPredictionSolve(&next,life,origin,c.flags,c.gravity,counter,ActorPredictionTrace,&c,ActorPredictionBoundNodes,&c);
-    /* The trace validated this world's allocation set. Bind before
-     * returning the receipt. Direct and slide modes preserve old ground. */
-    if(ok){
-        unsigned hit=C1APU(next.move.physics,0xf0);
-        ok=(hit==2047 || c.world) && ActorContactBind(hit,&next.contacts.hit);
-        if(next.motion.physics==3 || next.motion.physics==4)
-            next.contacts.ground=c.fields.contacts.ground;
-        else if(ok)ok=(next.ground==2046 || c.world) &&
-            ActorContactBind(next.ground,&next.contacts.ground);
-    }
+    if(ok)ok=ActorMovementContacts(&next,&c.fields,c.world);
     if(c.world) {
         if(ok && !next.move.result)ok=G_Cod1NavigationWorldCurrent(c.world);
         G_Cod1NavigationWorldEnd(c.world);
@@ -1096,10 +1113,7 @@ static int ActorPredictionPublish(C1GARecord *r,const GscActorMethodRequest *q,u
     int ground,ok=0;
     /* The numerical counter is a per-call increment here, never a clock. */
     if(!ActorPredictionPhysics(r,frame,0,q,context,&s))return 0;
-    if(s.ground==2046)ground=ENTITYNUM_WORLD;
-    else if(s.ground==2047)ground=ENTITYNUM_NONE;
-    else if(s.ground<ENTITYNUM_WORLD)ground=(int)s.ground;
-    else return 0;
+    if(!ActorMovementGround(&s,r->lease.entity.slot,&ground))return 0;
     model=&cod1Actors[r->lease.actorIndex].dobj.summary;
     if(!model->topologySerial || model->modelCount>COD1_DOBJ_MODELS_MAX ||
        model->skippedCount>COD1_DOBJ_MODELS_MAX-model->modelCount ||
@@ -1128,7 +1142,8 @@ static int ActorPredictionPublish(C1GARecord *r,const GscActorMethodRequest *q,u
            !ActorReserveCurrent(r,frame) || cod1GenericOperation.busy ||
            identity!=cod1ActorReserve.identity || revision!=cod1ActorReserve.revision ||
            resources!=ActorPredictionResources() || !ActorRefEqual(&q->entity,&r->lease.entity) ||
-           g_entities[q->entity.slot].s.groundEntityNum!=ground)goto done;
+           g_entities[q->entity.slot].s.groundEntityNum!=ground||
+           !ActorContactCurrent(s.ground,&s.contacts.ground))goto done;
         ActorReserveTransfer(&current,r,0);
         if(memcmp(&current,&committed,sizeof(current)))goto done;
     }
