@@ -303,6 +303,11 @@ int gsc_execute_placed_cohort_init(GscRuntime*r,const void*authorityGrant,uint64
  if(!ok||!result.root_pop_observed||!result.entry_scope_released||result.entry.status!=GSC_ENTITY_ENTRY_RETURNED||
   result.entry.task_serial!=w->next_serial||r->next_serial<=w->next_serial||!placed_cohort_quiet(r)||!placed_cohort_same(r,w,1,0)||!placed_cohort_liveness(r,w,1,0))
   return placed_cohort_fail(r,error,cap,"placed cohort INIT lost prior task continuation or genuine pop");
+ /* All previous tasks and the INIT return have just been validated.
+  * Remap reachable handles once, before taking the next immutable image.
+  * No host runs between validation, collection and that new snapshot. */
+ if(r->r238_array_value_cow_enabled&&!array_collect_safe_point(r))
+  return placed_cohort_fail(r,error,cap,"placed INIT array collection failed");
  candidate=placed_cohort_snapshot(r,owner,row,&cert,&map);if(!candidate)return placed_cohort_fail(r,error,cap,"placed cohort extension allocation failed");
  candidate->phase=PLACED_COHORT_POST;w->pending=candidate;
  memset(&post,0,sizeof(post));post.r=r;post.prior=w;post.candidate=candidate;post.active=1;post.run=&result;post.seal=result;post.certificate=cert;post.host=postCopy;post.input=postHost;post.authority=authorityGrant;r->placed_cohort_post=&post;

@@ -144,7 +144,67 @@ static void occupied_arena(void){
  free(r);
  puts("PASS shared array, preserved arena, remapped IDs, token, capacities, exact int32");
 }
-int main(void){occupied_arena();for(stack=0;stack<=1;stack++)trial();return 0;}
+
+static int array_fog(void*u,const GscFogEvent*v){abort();return 0;}
+static int array_alive(void*u,const GscEntityRef*e){return e->slot==17&&e->epoch==47&&e->generation==5;}
+static int array_cert(const GscEntityRef*e,uint64_t serial){return array_alive(NULL,e)&&serial==313;}
+static int array_record(void*u,const GscEntityRef*e,const float*p,char*err,size_t cap){
+ assert(array_alive(u,e)&&p[0]==17&&p[1]==21&&p[2]==91);
+ ++results;return 1;
+}
+/* Execute a real suspended entity call. The same collection/snapshot pair
+ * used after INIT must preserve its locals and the shared level array. */
+static void suspended_arrays(void){
+ GscProgram*g=gsc_program_create_with_structs();
+ GscRuntime*r;char error[512]={0};
+ GscEntityHost entities={NULL,lookup,array_record,array_alive};
+ GscEntityAccessHost access={0};
+ GscEntityControlHost controls={0};
+ GscEntityScriptEntry entry={0};GscEntityScriptRun out={0};
+ GscEntityExecutionCertificate owner={0};GscMapExecutionCertificate map={41,cert};
+ PlacedCohortWitness *before,*after;
+ results=0;
+ controls.setorigin=array_record;
+ MUST(g&&gsc_program_select_r233_owned_numeric_delete(g)&&gsc_program_select_r238_array_value_cow(g));
+ MUST(gsc_module_compile(g,"maps/caller","main(){}",error,sizeof(error)));
+ MUST(gsc_module_compile(g,"aitype/fixture",
+    "main(){ for(i=0;i<130;i++) temp=variant(i);"
+    " a=variant(17); b=variant(91); level.keep=a; wait 0.1;"
+    " a[0]=21; self setorigin((level.keep[0],a[0],b[0])); }"
+    "variant(i){ a=[]; a[0]=i; return a; }",error,sizeof(error)));
+ MUST(gsc_program_link_with_structs(g,"maps/caller",error,sizeof(error)));
+ r=gsc_runtime_new_with_structs(g,array_fog,NULL,&entities,&access,&controls,
+        NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,error,sizeof(error));
+
+ MUST(r&&gsc_runtime_select_sparse_numeric_arrays(r)&&gsc_runtime_select_r233_owned_numeric_delete(r));
+ MUST(gsc_runtime_select_r238_array_value_cow(r));
+ if(stack)MUST(gsc_runtime_select_stack_vm(r,error,sizeof(error)));
+ MUST(gsc_start(r));
+ owner.owner=(GscEntityRef){47,17,5};owner.current=array_cert;owner.serial=313;
+ entry.entity=owner.owner;strcpy(entry.module,"aitype/fixture");strcpy(entry.function,"main");
+ if(!gsc_execute_constructed_entity(r,&entry,&owner,&out)){
+  fprintf(stderr,"constructed call failed, mode=%d, %s\n",stack,gsc_runtime_error(r));abort();
+ }
+ assert(out.status==GSC_ENTITY_ENTRY_SLEEPING&&gsc_active_threads(r)==1&&!results&&r->array_count>=132);
+ before=placed_cohort_snapshot(r,43,0,&owner,&map);assert(before);
+ int old=r->array_count;
+ r->entity_sequence_busy=1;assert(array_collect_safe_point(r)&&r->array_count==old);
+ r->entity_sequence_busy=0;
+ assert(placed_cohort_same(r,before,0,1)&&array_collect_safe_point(r));
+ assert(r->array_count<6&&!placed_cohort_same(r,before,0,1));
+ after=placed_cohort_snapshot(r,43,1,&owner,&map);
+ assert(after&&placed_cohort_same(r,after,0,1));
+ placed_cohort_free(r,before);placed_cohort_free(r,after);
+ MUST(gsc_advance(r,100));
+ assert(results==1&&!gsc_active_threads(r));
+ gsc_runtime_free(r);gsc_program_free(g);
+ printf("PASS mode=%d suspended entity locals and level aliases survive array compaction and fresh snapshot\n",stack);
+}
+int main(void){
+ occupied_arena();
+ for(stack=0;stack<=1;stack++){trial();suspended_arrays();}
+ return 0;
+}
 """
 
 

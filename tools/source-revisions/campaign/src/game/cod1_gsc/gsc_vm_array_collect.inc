@@ -157,17 +157,26 @@ static void array_collect_mark_graph(GscRuntime *r,ArrayCollection *c){
         for(n=head[c->queue[k]-1];n>=0;n=next[n])
             array_collect_value(r,c,&r->array_entries[n].value);
 }
-static int array_collect_at_boundary(GscRuntime *r,Task *root) {
+static int array_collect_selected(GscRuntime *r,Task *root,const int *hook_budget) {
     ArrayCollection c;int n,live=0,entries=0,old_arrays,old_entries;
     if(!(r->program->grenade_items_selected||r->program->carbine_items_selected||r->r238_array_value_cow_enabled)||!r->arrays_enabled)return 1;
     if(r->array_count<GSC_ARRAY_CONTAINER_CAPACITY/2&&r->array_entry_count<GSC_ARRAY_ENTRY_CAPACITY/2)return 1;
-    if(root){
+    if(hook_budget){
+        /* The bootstrap dispatcher still owns the sequence. Its previous
+         * root has returned, dropped its results and pin, and completed
+         * the host callback. Do not clear the sequence lock for a sweep. */
+        if(root||!r->r238_array_value_cow_enabled||!r->started||!r->bootstrap_started||
+           !r->advancing||!r->entity_sequence_busy||r->executing_task||r->array_dispatch_root||
+           r->execution_budget!=hook_budget||!r->resources_closed||r->precache_item_initial_window||
+           r->r243_thread_start_depth||r->entity_inheritance_busy||r->error[0]||
+           r->placed_cohort||gsc_active_threads(r))return 1;
+    }else if(root){
         if(root!=r->array_dispatch_root || root!=r->executing_task || !r->advancing ||
            !r->execution_budget || r->r243_thread_start_depth || root->initial_thread_result ||
            r->entity_inheritance_busy)return 1;
     }else if(r->advancing || r->executing_task || r->execution_budget)return 1;
     if(r->entity_entry_depth||
-       r->entity_sequence_busy||r->entity_prepare_busy||r->entity_certificate_busy||
+       (!hook_budget&&r->entity_sequence_busy)||r->entity_prepare_busy||r->entity_certificate_busy||
        r->entity_field_busy||r->entity_method_busy||r->hud_elements_busy)return 1;
     for(n=0;n<r->task_count;n++)if(task_at(r,n)->host_entry_pins)return 1;
     if(r->array_count<0||r->array_count>array_container_limit(r)||
@@ -196,6 +205,9 @@ static int array_collect_at_boundary(GscRuntime *r,Task *root) {
     return 1;
 }
 
+static int array_collect_at_boundary(GscRuntime *r,Task *root) {
+    return array_collect_selected(r,root,NULL);
+}
 static int array_collect_safe_point(GscRuntime *r) {
     return array_collect_at_boundary(r,NULL);
 }

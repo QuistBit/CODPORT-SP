@@ -138,10 +138,16 @@ static void trial(unsigned count,unsigned mode){
     assert(session_node_names_equal(&admission.selection.scripts,&plan.scripts));
     controls.setorigin=record;
     assert(gsc_program_select_r237_frame_buckets(g)&&gsc_program_select_r243_thread_start(g));
+    assert(gsc_program_select_r233_owned_numeric_delete(g)&&gsc_program_select_r238_array_value_cow(g));
     check(gsc_module_compile(g,"maps/caller",
-          "main(){ a=getent(\"beacon\",\"targetname\"); a setorigin((level.ready,0,0)); }",err,sizeof(err))&&
+          "main(){ a=getent(\"beacon\",\"targetname\"); level.copy[0][1]=100;"
+          " a setorigin((level.ready+level.alias[0][1]+level.copy[0][1]-107,0,0)); }",err,sizeof(err))&&
           gsc_module_compile(g,"aitype/fixture",
-          "spawner(){ self setorigin((1,0,0)); } precache(){ level.ready=42; }"
+          /* More than 256 temporary arrays over the real bootstrap sequence.
+           * The first global hook captures two roots sharing a nested array. */
+          "spawner(){ for(i=0;i<6;i++) x=variant(i); self setorigin((x[1]-4,0,0)); }"
+          "variant(i){ a=[]; a[1]=i; return a; }"
+          "precache(){ level.ready=42; b=[]; b[0]=variant(7); level.alias=b; level.copy=b; }"
           "bad(){ fail(); } fail(){ x=7/(level.ready-42); } hold(){ wait 1; }",err,sizeof(err))&&
           (!named||gsc_module_compile(g,"animscripts/traverse/vault","main(){}",err,sizeof(err)))&&
           gsc_program_link_with_structs(g,"maps/caller",err,sizeof(err)),s,err);
@@ -152,6 +158,8 @@ static void trial(unsigned count,unsigned mode){
         NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,err,sizeof(err));
     check(r!=NULL,s,err);
     assert(gsc_runtime_select_r237_frame_buckets(r)&&gsc_runtime_select_r243_thread_start(r));
+    assert(gsc_runtime_select_sparse_numeric_arrays(r)&&gsc_runtime_select_r233_owned_numeric_delete(r));
+    assert(gsc_runtime_select_r238_array_value_cow(r));
     check(gsc_runtime_select_stack_vm(r,err,sizeof(err)),s,err);
     s->actor_bootstrap_enabled=1;
     s->actor_program.module_count=h->module_count=1;
@@ -250,7 +258,7 @@ static void census(void){
 int main(void){
     census();trial(1,0);trial(13,0);trial(27,0);trial(69,0);trial(73,0);
     for(unsigned i=1;i<=ENTRY_MISMATCH;i++)trial(13,i);
-    puts("PASS nested entry error, sleeping and stale actor, spawner hooks, shared precache, empty and named traversal caches, graph scopes and one-shot map main with 0 placed actors");
+    puts("PASS transient hook arrays, surviving nested COW roots, entry failures and spawner hooks, shared precache, empty and named traversal caches, graph scopes and one-shot map main with 0 placed actors");
     return 0;
 }
 """

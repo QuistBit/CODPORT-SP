@@ -131,6 +131,8 @@ int gsc_start_entity_hooks(GscRuntime *r,const GscEntityHookBootstrapEntry *inpu
             r->entity_prepare_busy=1;accepted=host.after_initial(host.user,i+1);r->entity_prepare_busy=0;
             if(accepted!=1||r->error[0]){inherited_entry_error(error,size,r->error[0]?r->error:"entity hook phase membership changed");goto done;}
         }
+        if(result.runs[i].status==GSC_ENTITY_ENTRY_RETURNED&&
+           !array_collect_selected(r,NULL,&budget))goto failed;
     }
     ok=1;goto done;
 cancelled:
