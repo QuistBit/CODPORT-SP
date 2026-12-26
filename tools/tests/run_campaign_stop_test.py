@@ -503,7 +503,13 @@ static void validateTravel(cod1ActorRecord_t src){
    bad=rest;bad.pair=!paired;assert(!ActorMapOrdinaryWait(&bad,level.time));
    bad=rest;bad.positionPostinit=0;assert(!ActorMapOrdinaryWait(&bad,level.time));
    bad=rest;bad.mapPath.timeout=level.time+501;assert(!ActorMapOrdinaryWait(&bad,level.time));
-   bad=rest;bad.mapPath.contact.serial=21;assert(!ActorMapOrdinaryWait(&bad,level.time));
+   bad=rest;bad.mapPath.source=3;assert(!ActorMapOrdinaryWait(&bad,level.time));
+   bad.mapPath.contact.serial=21;
+   assert(ActorMapStopped(&bad)&&ActorMapOrdinaryWait(&bad,level.time)&&ActorMapSelectedPath(&bad));
+   bad.mapPath.contact.serial=0;bad.scriptedController.currentSource=3;
+   bad.scriptedController.lastSelectionFrame=bad.mapPath.frame;bad.scriptedController.selectionSerial=9;
+   assert(ActorMapStopped(&bad)&&ActorMapOrdinaryWait(&bad,level.time));
+   bad.scriptedController.lastSelectionFrame++;assert(!ActorMapStopped(&bad));
    bad=rest;bad.mapPath.category=1;assert(!ActorMapOrdinaryWait(&bad,level.time));
    bad=rest;bad.pathPlanning=1;assert(!ActorMapOrdinaryWait(&bad,level.time));
    bad=rest;bad.alive=0;assert(!ActorMapOrdinaryWait(&bad,level.time));

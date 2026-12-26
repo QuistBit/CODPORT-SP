@@ -11,6 +11,7 @@ CHECK = r"""
 #include <stdio.h>
 #include <string.h>
 #include "bg_cod1_actor_stop14.h"
+#include "bg_cod1_actor_gait14.h"
 
 enum {COD1_ACTOR_CAPACITY=32,COD1_SENTIENT_CAPACITY=36,ENTITYNUM_WORLD=2046,
       COD1_ACTOR_LEASE_ACTOR=1,COD1_ACTOR_LEASE_PLAYER=2};
@@ -160,6 +161,32 @@ int main(void){
   REFUSE(a->pathGraphReceipt,0);REFUSE(a->mapPath.contact.serial,first.serial+1);
   REFUSE(a->mapPath.contact.entity.generation,3);REFUSE(a->mapPath.contact.kind,COD1_ACTOR_LEASE_PLAYER);
 #undef REFUSE
+  {
+   static const float speed[]={0,.25f,-.5f,.75f,-.99999994f,1,-1.00001f,10};
+   cod1ActorRecord_t moving=*a,held;
+   cod1ActorLease_t chosen={0};
+   a->pathGraphReceipt=0;C1PFSetWord(p,0x380,0);
+   for(int existing=0;existing<2;existing++)for(int i=0;i<8;i++)for(int j=0;j<8;j++){
+    float v[2]={speed[i],speed[j]};
+    memcpy(a->defaults.lifeWords+(0x278-0x26c)/4,v,8);
+    a->mapPath.contact=existing?next:(cod1ActorLease_t){0};
+    held=*a;
+    int source=-1;
+    assert(ActorMapRestSource(&self,100,&chosen,&source));
+    assert(chosen.serial==(existing?next.serial:first.serial));
+    assert(source==((double)v[0]*v[0]+(double)v[1]*v[1]>=1.?3:1));
+    assert(!memcmp(a,&held,sizeof(held))&&!ActorMapStopClear(&self,100));
+    a->mapPath.contact=chosen;
+    assert(ActorMapContactHeld(&self,a));
+   }
+   float invalid=NAN;memcpy(a->defaults.lifeWords+(0x278-0x26c)/4,&invalid,4);
+   int source=-1;chosen=player;
+   assert(!ActorMapRestSource(&self,100,&chosen,&source)&&source==-1&&chosen.serial==player.serial);
+   C1PFSetShort(p,0x382,3);assert(scan(&self)<0);
+   C1PFSetShort(p,0x382,0);a->goalGraphReceipt=0;assert(scan(&self)<0);
+   *a=moving;
+   puts("PASS 128 empty path source decisions with new and retained neighbours");
+  }
   C1PFSetShort(p,0x380,4);assert(scan(&self)<0);
   C1PFSetShort(p,0x380,0);assert(scan(&self)<0);
   C1PFSetShort(p,0x380,3);C1PFSetShort(p,0x382,33);assert(scan(&self)<0);
@@ -295,9 +322,9 @@ def main():
     motion = (host / "g_cod1_actor_path_step.inc").read_text(encoding="utf-8")
     route = (host / "g_cod1_actor_map_route.inc").read_text(encoding="utf-8")
     parts = []
-    for source, names in [(motion, ["ActorMapContactPeer", "ActorMapContactTravel", "ActorMapPlayerObstacle",
+    for source, names in [(motion, ["ActorMapContactPeer", "ActorMapContactState", "ActorMapPlayerObstacle",
                                     "ActorMapSeparationPeer", "ActorMapContactHeld"]),
-                          (route, ["ActorMapRouteFailure", "ActorMapStopScan", "ActorMapStopClear", "ActorMapContactDispatch"])]:
+                          (route, ["ActorMapRouteFailure", "ActorMapStopScan", "ActorMapRestSource", "ActorMapStopClear", "ActorMapContactDispatch"])]:
         for name in names:
             start = source.index("static int " + name + "(")
             parts.append(source[start:source.index("\n}", start) + 2])

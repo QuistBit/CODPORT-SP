@@ -99,7 +99,7 @@ static int ActorMapStopScan(const cod1ActorLease_t*l,int now,cod1ActorLease_t*co
    }
    if(!SentientLeaseForEntity(&z->contacts.hit.ref,&target)||!ActorLeaseValid(&target))return 0;
   }
-  if(!contact||!ActorMapContactTravel(owner)){
+  if(!contact||!ActorMapContactState(owner)){
    G_Printf("[map route] stationary contact pending owner=%u tick=%d peer=%d\n",l->entity.slot,now,peer);
    return 0;
   }
@@ -108,6 +108,20 @@ static int ActorMapStopScan(const cod1ActorLease_t*l,int now,cod1ActorLease_t*co
   *contact=other;
   return 1;
  }
+}
+/* 572C0 calls 53330 even after 51F90 left the route empty. Only
+ * the animation choice depends on velocity. The peer owns neither
+ * the current assignment nor its eventual goal notification. */
+static int ActorMapRestSource(const cod1ActorLease_t*l,int now,cod1ActorLease_t*out,int*source){
+ const cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
+ cod1ActorLease_t peer={0};
+ C1AG14Action action;
+ float velocity[2];
+ if(!ActorMapStopScan(l,now,&peer))return 0;
+ memcpy(velocity,a->defaults.lifeWords+(0x278-0x26c)/4,sizeof(velocity));
+ if(!C1AG14Stationary(peer.serial!=0,velocity,&action))return 0;
+ *out=peer;*source=action==C1AG14_WALK?3:1;
+ return 1;
 }
 static int ActorMapStopClear(const cod1ActorLease_t*l,int now){
  return ActorMapStopScan(l,now,NULL);
@@ -160,11 +174,8 @@ static int ActorMapCombatGait(const unsigned char*path,const C1AG14Input*in,C1AG
  if(!arrived&&((in->stationaryComplete==1&&in->classified==1)||
     (!in->stationaryComplete&&in->nonzero11d0==1&&
      (in->classified==0||in->classified==2)))){
-  const double x=in->velocity[0],y=in->velocity[1];
-  if((unsigned)in->nonzero11d0>1u||
-     (in->nonzero11d0&&(!isfinite(x)||!isfinite(y))))return 0;
+  if(!C1AG14Stationary(in->nonzero11d0,in->velocity,&out->action))return 0;
   out->cell0120=4;out->cell0269=0;out->category=7;
-  out->action=in->nonzero11d0&&x*x+y*y>=1.0?C1AG14_WALK:C1AG14_STOP;
   return 1;
  }
  if(in->nonzero11d0||arrived||in->stationaryComplete||
@@ -322,7 +333,7 @@ static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_
  }
  discard=C1AS14Discard(path,&v);
  if(discard){
-  if(!ActorMapStopClear(l,now))return 0;
+  if(!ActorMapStopScan(l,now,&contact))return 0;
   step.classified=1;
   in.stationaryComplete=1;
  }else{
@@ -363,7 +374,7 @@ static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_
   }
  }
  if(step.retire){
-  if(discard||!ActorMapStopClear(l,now))return 0;
+  if(discard||(!contact.serial&&!ActorMapStopScan(l,now,&contact)))return 0;
   in.stationaryComplete=1;
   discard=1;
  }
@@ -376,16 +387,17 @@ static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_
  if(a->combat.active){
   if(!ActorMapCombatGait(path,&in,&gait,a->scriptedController.timer28))return 0;
  }else if(!C1AG14Decide(path,&in,&gait))return 0;
+ if(contact.serial&&(!ActorMapSeparationPeer(l,&contact)||gait.category!=7||
+    (gait.action!=C1AG14_WALK&&gait.action!=C1AG14_STOP)))return 0;
  if(discard){
-  if(gait.action!=C1AG14_STOP||gait.category!=7||gait.cell0120!=(a->combat.active||in.inRange?4:2))return 0;
+  if((!contact.serial&&gait.action!=C1AG14_STOP)||gait.category!=7||
+     gait.cell0120!=(a->combat.active||in.inRange?4:2))return 0;
   if(step.retire&&!C1PFRetire(path,path,v.origin))return 0;
   C1PFSetWord(path,0x380,0);
   a->pathGraphReceipt=0;
   a->defaults.cell0774=0;
  }
  if(contact.serial){
-  if(discard||!ActorMapSeparationPeer(l,&contact)||gait.category!=7||
-     (gait.action!=C1AG14_WALK&&gait.action!=C1AG14_STOP))return 0;
   if(g_debugMove.integer&&(!a->mapPath.contact.serial||now%500==0))
    G_Printf("[map separation] owner=%u tick=%d peer=%u held=%d gait=%d count=%d\n",
     l->entity.slot,now,contact.entity.slot,!!a->mapPath.contact.serial,gait.action,C1PFShort(path,0x380));
@@ -751,15 +763,19 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
     (routeQuery==C1_ROUTE_WAIT||C1TargetRange(v.position,v.goal,a->nativeData.actor.cell074c))){
   /* A pathless position can also be the result of leaving state 9
    * or setting a different goal inside the actual radius. */
+  cod1ActorLease_t peer;
+  int source;
   stage=19;
   if(v.node40||((v.node8||v.node4c)&&!ActorFollowTarget(t))||
-     !ActorMapStopClear(l,q->now))goto done;
+     !ActorMapRestSource(l,q->now,&peer,&source))goto done;
   if(first||c->releasedTurret){
    if(run||!(first?ActorMapFirstVisit(l,a):
       (ActorMapPreviousTurret(c,a)&&a->turretMount.currentStack[0]==4&&!a->combat.active))||
       !ActorMapRouteGoal(l,a))goto done;
   }else if(!ActorMapRestOwner(l,a,run,q->generation))goto done;
-  a->mapPath.goal=a->goal.assignment;a->mapPath.source=1;
+  if(peer.serial&&!ActorMapSeparationPeer(l,&peer))goto done;
+  a->mapPath.contact=peer;
+  a->mapPath.goal=a->goal.assignment;a->mapPath.source=source;
   a->mapPath.category=7;a->mapPath.kind=0;
   /* 655D3/65517. Once the route has gone, an explicit goal yaw
    * selects face-angle. Otherwise a reached goal selects interest. */

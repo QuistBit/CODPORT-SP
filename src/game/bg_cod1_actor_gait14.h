@@ -18,6 +18,16 @@ typedef struct {
     int category, cell0269, cell0120, farBranch;
 } C1AG14Result;
 
+/* 572C0 uses velocity, not the remaining waypoint count. The
+ * animation can be WALK while the physics category is still 7. */
+static int C1AG14Stationary(int contact,const float velocity[2],C1AG14Action*out){
+    if((unsigned)contact>1u||!out)return 0;
+    if(contact&&(!velocity||!isfinite(velocity[0])||!isfinite(velocity[1])))return 0;
+    *out=contact&&((double)velocity[0]*velocity[0]+(double)velocity[1]*velocity[1]>=1.0)?
+        C1AG14_WALK:C1AG14_STOP;
+    return 1;
+}
+
 /* A canonical path starts at +374. Its retained target is at +700.
  * Under PC53 only the X difference goes through a single-precision
  * store before the square. */
@@ -47,12 +57,9 @@ static int C1AG14DecideInner(const unsigned char *path,const C1AG14Input *in,C1A
     result.farBranch=C1AG14DistanceInner(path,in);
     result.cell0269=0;
     result.cell0120=in->inRange?4:2;
-    result.action=C1AG14_STOP;
+    if(!C1AG14Stationary(in->nonzero11d0,velocity,&result.action))return 0;
     result.category=7;
-    if(in->nonzero11d0){
-        double vx=velocity[0],vy=velocity[1];
-        if(vx*vx+vy*vy>=1.0)result.action=C1AG14_WALK;
-    }else if(in->classified!=1){
+    if(!in->nonzero11d0&&in->classified!=1){
         /* 57340/57400 use a wrapping 32-bit subtract and a signed test.
          * A zero deadline is special, even when now is past zero. */
         until=C1PFWord(path,0x3d4);

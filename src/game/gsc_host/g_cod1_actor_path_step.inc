@@ -100,17 +100,16 @@ static int ActorMapContactPeer(const cod1ActorLease_t*l,const cod1ActorLease_t*p
     peer->entity.slot!=l->entity.slot&&peer->actorIndex!=l->actorIndex&&
     peer->sentientIndex!=l->sentientIndex&&ActorLeaseValid(peer);
 }
-/* 53330 is the physical Actor scan for both travel decisions. In
- * base 4, only a placed position with a live route has a separation
- * step. A discarded path and a pathless stop are different cases. */
-static int ActorMapContactTravel(const cod1ActorRecord_t*a){
+/* 53330 runs on entry to 572C0, including a placed Actor at a
+ * position with no waypoints. The two counts retire together. */
+static int ActorMapContactState(const cod1ActorRecord_t*a){
  const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
  const int count=C1PFShort(p,0x380);
  if(a->combat.active)return ActorMapCombatTravel(a);
  return a->alive&&a->positionPostinit&&!a->combat.receipt&&
-    a->turretMount.currentStack[0]==4&&a->pathGraphReceipt&&
-    a->pathGraphReceipt==a->goalGraphReceipt&&count>0&&
-    count<=C1PFShort(p,0x382)&&C1PFShort(p,0x382)<=32;
+    a->turretMount.currentStack[0]==4&&a->goalGraphReceipt&&
+    (a->pathGraphReceipt?(a->pathGraphReceipt==a->goalGraphReceipt&&count>0&&
+     count<=C1PFShort(p,0x382)&&C1PFShort(p,0x382)<=32):!C1PFWord(p,0x380));
 }
 /* A client competes for space using its linked body. It has a Sentient
  * and a connection lifetime, but no Actor index or path reservation. */
@@ -131,7 +130,7 @@ static int ActorMapSeparationPeer(const cod1ActorLease_t*l,const cod1ActorLease_
 static int ActorMapContactHeld(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
  return l->kind==COD1_ACTOR_LEASE_ACTOR&&l->actorIndex<COD1_ACTOR_CAPACITY&&
    a==cod1Actors+l->actorIndex&&l->serial==a->serial&&ActorLeaseValid(l)&&
-   ActorMapContactTravel(a)&&ActorMapSeparationPeer(l,&a->mapPath.contact);
+   ActorMapContactState(a)&&ActorMapSeparationPeer(l,&a->mapPath.contact);
 }
 /* 53460 can retain a self-owned wait while the peer is still live.
  * A slot alone is never sufficient. Longer avoidance chains need their
@@ -811,7 +810,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
       orientation!=(cover?1:aiming&&(!searching||m->timer28==211)?3:4)):
      (a->defaults.allocation.cell0134?a->defaults.allocation.cell0134!=1:
       (orientation!=2&&orientation!=4&&(!stopped||orientation!=5))))||
-    (a->mapPath.contact.serial&&(!(held||waiting)||!ActorMapContactHeld(l,a)))||
+    (a->mapPath.contact.serial&&(!stopped||!ActorMapContactHeld(l,a)))||
     (a->mapPath.timeout>q->now&&!waiting&&(dying||!ActorMapStopDelay(a,q->now))))goto fail;
  stage=1;
  if(a->mapPath.contact.serial){
@@ -1036,7 +1035,7 @@ static int ActorMapGoalFrame(C1MapPoseCall*p){
  if(!ActorMapPublishCurrent(p)||!ActorLeaseValid(l)||a->mapPath.frame!=q->generation||
     !assignment||a->mapPath.goal!=assignment||
     (a->mapPath.contact.serial&&(!ActorMapContactHeld(l,a)||
-     !(a->combat.active?ActorMapRetainedStop(a):ActorMapTravelStop(a,q->now))))||
+     !ActorMapStopped(a)&&!(a->combat.active?ActorMapRetainedStop(a):ActorMapTravelStop(a,q->now))))||
     !ActorMapRouteGoal(l,a)||(s->rawGoal.node0040&&!ActorCoverBinding(a))||
     ((s->rawGoal.node004c||s->followPending)&&!ActorFollowTarget(s))||
     memcmp(e->r.currentOrigin,a->nativeData.entity.origin,12))return 0;

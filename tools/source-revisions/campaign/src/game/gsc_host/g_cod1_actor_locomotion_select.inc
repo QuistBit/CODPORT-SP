@@ -65,7 +65,10 @@ static int ActorMapControllerPath(const cod1ActorRecord_t*a){
 }
 static int ActorMapStopShape(const cod1ActorRecord_t*a){
  return !a->pathGraphReceipt&&a->goalGraphReceipt&&a->mapPath.frame&&
-   a->mapPath.source==1&&a->mapPath.category==7&&!a->mapPath.kind&&
+   a->mapPath.category==7&&!a->mapPath.kind&&
+    (a->mapPath.source==1||(a->mapPath.source==3&&
+     (a->mapPath.contact.serial||(a->scriptedController.currentSource==3&&
+      a->scriptedController.selectionSerial&&a->scriptedController.lastSelectionFrame==a->mapPath.frame))))&&
    a->mapPath.goal&&a->mapPath.goal<=a->goal.assignment&&
    !C1PFWord((const unsigned char*)a->defaults.pathWords,0x380);
 }
@@ -314,7 +317,7 @@ static int ActorMapOrdinaryWait(const cod1ActorRecord_t*a,int now){
  if(now<0||now>=a->mapPath.timeout||a->mapPath.timeout-now>500||
     !a->alive||!a->positionPostinit||a->pathPlanning||a->combat.active||
     a->turretMount.currentStack[0]!=4||a->critical.stack[0]!=4||
-    a->mapPath.contact.serial||!(ActorMapStopped(a)||ActorMapGoalReplaced(a)))return 0;
+    !(ActorMapStopped(a)||ActorMapGoalReplaced(a)))return 0;
  pair=ActorMapYieldState(a);
  return pair>=0&&(pair?a->mapPath.singleWait==0:a->mapPath.singleWait==1);
 }
@@ -376,7 +379,7 @@ static int ActorMapGoalDeath(const cod1ActorRecord_t*a){
  return source>=1&&source<=3&&source==a->mapPath.source&&
     a->mapPath.frame==m->lastSelectionFrame&&a->mapPath.goal==a->goal.assignment&&
     !m->nativeClass268&&!a->mapPath.kind&&(a->mapPath.category==1||a->mapPath.category==7)&&
-    (count||(source==1&&a->mapPath.category==7));
+    (count||((source==1||source==3)&&a->mapPath.category==7));
 }
 static int ActorMapBaseDeath(const cod1ActorRecord_t*a){
  return ActorMapGoalDeath(a)||(ActorMapUnroutedDeath(a)&&

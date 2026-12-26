@@ -123,9 +123,9 @@ int main(void){
  c.request.now=now;c.request.generation=55;c.borrowed=&c;
  assert(GscMapOrdinarySource(GSC_MAP_DEATH)&&!strcmp(GscMapOrdinaryModule(GSC_MAP_DEATH),"animscripts/death"));
  assert(!GscMapOrdinarySource(4)&&!GscMapOrdinarySource(0));
- for(i=1;i<=4;++i)for(j=0;j<2;++j){
+ for(i=1;i<=4;++i)for(j=0;j<2+(i==3);++j){
   cod1ActorScriptedController_t*m=&a->scriptedController;
-  const int count=(i==4||(i==1&&!j))?0:4;
+  const int count=(i==4||(i==1&&!j)||j==2)?0:4;
   unsigned char*p=(unsigned char*)a->defaults.pathWords;
   memset(a,0,sizeof(*a));released=traces=0;
   a->owner.epoch=101;a->serial=m->actorSerial=47;m->entered=1;
@@ -136,7 +136,7 @@ int main(void){
   a->goal.position[1]=-48;
   if(i!=4){
    a->mapPath.goal=a->goal.assignment;a->mapPath.source=i;
-   a->mapPath.frame=m->lastSelectionFrame;a->mapPath.category=i==1?7:1;
+   a->mapPath.frame=m->lastSelectionFrame;a->mapPath.category=i==1||j==2?7:1;
   }
   if(count){
    a->pathGraphReceipt=a->goalGraphReceipt;C1PFSetShort(p,0x380,count);C1PFSetShort(p,0x382,7);
@@ -165,7 +165,7 @@ int main(void){
   C1PFSetWord(p,0x380,0);a->pathGraphReceipt=0;m->timer28=401;
   assert(ActorMapDeathSource(a)&&ActorMapMovementState(a));
  }
- puts("PASS 8 base-4 deaths retaining stop, run, walk and script goals across SET 6");
+ puts("PASS 9 base-4 deaths retaining stop, run, separating walk and script goals across SET 6");
  for(i=GSC_MAP_TURRET_FIRST;i<GSC_MAP_TURRET_LIMIT;i++)for(j=0;j<2;j++){
   cod1ActorScriptedController_t*m=&a->scriptedController;
   memset(a,0,sizeof(*a));released=traces=0;
