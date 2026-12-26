@@ -27,8 +27,10 @@ typedef struct {
  uint64_t serial;
  GscEntityRef owner,enemy;
  struct {unsigned team;} defaults;
- struct {GscEntityRef entityGoal;unsigned node0040;} rawGoal;
- void *claimGraph;
+ struct {GscEntityRef entityGoal;float position[3];unsigned node0040,node004c;} rawGoal;
+ uint64_t claimGraph,chainGraph,followSerial;
+ unsigned followPending,node0044;
+ int followTime;
 } cod1SentientRecord_t;
 typedef struct {
  int activation,alive,initialized,dataInitialized,nativeDataInitialized,positionPostinit,dynamicTargetApplied;
@@ -257,8 +259,63 @@ static void orders(unsigned j,unsigned team){
   assert(ActorMapTurretOrders(&observer,&mask)&&!mask);
  }
 }
+static void formation(unsigned player,unsigned pending,unsigned why,unsigned direct){
+ reset();
+ const uint64_t graph=UINT64_C(0x7000000007);
+ cod1ActorLease_t next=spawn(player?COD1_ACTOR_NO_INDEX:0,0,player?0:171,3,2);
+ cod1ActorLease_t l=spawn(1,1,578,1,2),f=spawn(2,2,589,3,2);
+ cod1SentientRecord_t*n=cod1Sentients,*s=n+1,*o=n+2;
+ n->chainGraph=s->chainGraph=o->chainGraph=graph;
+ n->node0044=9;s->node0044=12;
+ s->rawGoal.entityGoal=n->owner;s->followSerial=n->serial;
+ s->followTime=800;s->rawGoal.node004c=11;
+ o->rawGoal.entityGoal=s->owner;o->followSerial=s->serial;
+ o->followTime=900;o->rawGoal.node004c=pending?0:13;o->followPending=pending;
+ o->node0044=14;o->claimGraph=graph;o->rawGoal.node0040=16;
+ o->rawGoal.position[0]=42;
+ assert(ActorFollowTarget(o)==s&&ActorFollowTarget(s)==n);
+ switch(why){
+ case 1:ActorGoalReleasePoint(s);break;
+ case 2:s->followSerial++;break;
+ case 3:n->chainGraph++;break;
+ case 4:o->followSerial++;break;
+ case 5:o->defaults.team=1;break;
+ case 6:s->rawGoal.entityGoal=o->owner;s->followSerial=f.serial;break;
+ case 7:s->rawGoal.entityGoal=s->owner;s->followSerial=l.serial;break;
+ case 8:s->rawGoal.entityGoal.generation++;break;
+ case 9:o->node0044=0;s->followTime=level.time+1;break;
+ case 10:o->chainGraph++;break;
+ case 11:n->node0044=0;break;
+ }
+ if(!direct)ActorDetachSentientRelations(1,0);
+ for(unsigned pass=0;pass<2;pass++){
+  if(!pass&&direct)continue;
+  if(pass)retire(&l);
+  assert(ActorLeaseValid(&f)&&ActorLeaseValid(&next));
+  assert(o->followTime==900&&o->claimGraph==graph&&o->rawGoal.node0040==16&&
+         o->rawGoal.position[0]==42&&o->node0044==(why==9?0:14));
+  assert(o->chainGraph==(why==9?0:why==10?graph+1:graph));
+  if(!why){
+   assert(ActorFollowTarget(o)==n&&o->followSerial==next.serial&&
+          ActorRefEqual(&o->rawGoal.entityGoal,&next.entity));
+   assert(o->rawGoal.node004c==(pending?0:13)&&o->followPending==pending);
+  }else assert(!o->rawGoal.entityGoal.epoch&&!o->followSerial&&!o->followPending&&
+                !o->rawGoal.node004c&&!ActorFollowTarget(o));
+ }
+ spawn(1,1,578,2,2);
+ assert(ActorFollowTarget(o)==(why?NULL:n));
+ if(!why){
+  retire(&next);
+  assert(!ActorFollowTarget(o)&&!o->rawGoal.entityGoal.epoch&&!o->followSerial&&
+         !o->rawGoal.node004c&&!o->followPending&&o->node0044==14);
+ }
+}
 int main(void){
  unsigned j,team,cases=0;
+ for(unsigned p=0;p<2;p++)for(unsigned d=0;d<2;d++)
+  for(unsigned w=0;w<12;w++)for(unsigned freeNow=0;freeNow<2;freeNow++)
+   formation(p,d,w,freeNow);
+ puts("PASS 96 formation transfers, pending destinations, absent or stale successors, anchors and slot reuse");
  for(j=0;j<C1PER14_SLOTS;j++)if(!j||j>5)for(team=1;team<=2;team++){
   chain(j,team,1);chain(j,team,0);competing(j,team);orders(j,team);cases+=3;
  }
@@ -291,6 +348,8 @@ def source():
         part(registry, "static int32_t ActorRetirementStamp(", "static int ActorMapTreeReserve("),
         body(registry, "static void ActorRetireActor( uint32_t index ) {"),
         part(observation, "static int ActorPerceptionMemberLease(", "extern vmCvar_t g_cod1AIDebugThreat;"),
+        body(read("goal"), "static void ActorGoalReleasePoint("),
+        body(read("entity_goal"), "static cod1SentientRecord_t *ActorFollowTarget("),
         part(observation, "static int ActorPerceptionTailTeam(", "typedef struct C1MapPerception"),
         body(read("map_combat"), "static int ActorMapSightFraction("),
         part((ROOT / "src/game/gsc_host/g_cod1_actor_map_turret.inc").read_text(encoding="utf-8"),

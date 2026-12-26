@@ -487,6 +487,30 @@ static void ActorThreatRelease(cod1SentientRecord_t *retiring,
             observer->scriptedController.invalid = 1;
     }
 }
+static void ActorGoalReleasePoint(cod1SentientRecord_t*);
+static cod1SentientRecord_t *ActorFollowTarget(const cod1SentientRecord_t*);
+/* An allocated follower has a second reference to its leader, the
+ * Sentient serial. Transfer it together with +08. Its destination is
+ * local to the follower and remains valid on that same chain. Without
+ * a successor, free only the formation point. The actor can still own
+ * a cover claim, a position, and an independent anchor for its peers. */
+static void ActorTransferLeader(cod1SentientRecord_t*other,const cod1SentientRecord_t*s){
+ const int teammate=other->defaults.team==s->defaults.team;
+ if(!other->followSerial){
+  if(teammate)other->rawGoal.entityGoal=s->rawGoal.entityGoal;
+  else memset(&other->rawGoal.entityGoal,0,sizeof(other->rawGoal.entityGoal));
+  return;
+ }
+ if(teammate&&other->followSerial==s->serial&&other->chainGraph==s->chainGraph){
+  const cod1SentientRecord_t*next=ActorFollowTarget(s);
+  if(next&&next!=s&&next!=other){
+   other->rawGoal.entityGoal=next->owner;
+   other->followSerial=next->serial;
+   return;
+  }
+ }
+ ActorGoalReleasePoint(other);
+}
 /* GAME 72F60 detaches relations while the Sentient allocation still
  * belongs to a body. Freeing the allocation also drops row identities. */
 static void ActorDetachSentientRelations(uint32_t index,int retiring) {
@@ -497,11 +521,8 @@ static void ActorDetachSentientRelations(uint32_t index,int retiring) {
     for(i=0;i<COD1_SENTIENT_CAPACITY;i++){
         cod1SentientRecord_t *other=cod1Sentients+i;
         if(i==index || other->activation<0)continue;
-        if(ActorRefEqual(&other->rawGoal.entityGoal,&s->owner)){
-            if(other->defaults.team==s->defaults.team)
-                other->rawGoal.entityGoal=s->rawGoal.entityGoal;
-            else memset(&other->rawGoal.entityGoal,0,sizeof(other->rawGoal.entityGoal));
-        }
+        if(ActorRefEqual(&other->rawGoal.entityGoal,&s->owner))
+            ActorTransferLeader(other,s);
         ActorThreatRelease(s, other, i, index, retiring);
     }
 }
