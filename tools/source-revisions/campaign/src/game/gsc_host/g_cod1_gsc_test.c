@@ -1569,20 +1569,26 @@ static int GscTestGraphProbeRetime(char*error,size_t cap){
   * dedicated probe. Localized writes still need the real client scope. */
  gscTestPrecacheString.host_time=level.time;return 1;
 }
-static int GscTestGraphPendingFrame(int levelTime){
+static int GscTestGraphPendingFrame(int levelTime,char *startError){
+ int held;
  if(!gscTestGraph.selected)return 0;
  if(!GscTestGraphCurrent(!gscTestGraph.started)){
-  G_Printf("[GSC R110] pending/published graph owner or configuration retired\n");GscTestDrop();GscTestLeave();return 1;
+  G_Printf("[GSC R110] pending/published graph owner or configuration retired\n");
+  Q_strncpyz(startError,"graph owner or configuration retired",GSC_SESSION_ERROR_CAP);
+  GscTestDrop();GscTestLeave();return -1;
  }
  if(gscTestGraph.started)return 0;
  if(!gscTestGraph.published||gscTestGraph.probe||!gscTestGraph.clientReady){GscTestLeave();return 1;}
  if(!G_Cod1EntitySameAllocation(&gscTestGraph.player)||gscTestGraph.player.slot!=0||
     g_entities[0].client!=gscTestGraph.client||gscTestGraph.client!=&g_clients[0]||
     gscTestGraph.client->pers.connected!=CON_CONNECTED||gscTestClientStartup.phase!=1||
-    !G_Cod1PlayerLifetimeSameCompleted(&gscTestGraph.completed_spawn)){GscTestDrop();GscTestLeave();return 1;}
+    !G_Cod1PlayerLifetimeSameCompleted(&gscTestGraph.completed_spawn))goto retired;
  /* Preserve the connected owner's Retime and native BEGIN/END transaction. */
- if(GscTestClientStartupFrame(levelTime))return 1;
- GscTestDrop();GscTestLeave();return 1;
+ held=GscTestClientStartupFrame(levelTime,startError);
+ if(held)return held;
+retired:
+ Q_strncpyz(startError,"graph startup lost its completed player",GSC_SESSION_ERROR_CAP);
+ GscTestDrop();GscTestLeave();return -1;
 }
 /* This is selected only at the existing joint map/Actor declaration site.
  * Direct start and the prefix are distinct GAME consumers. */
@@ -2602,9 +2608,9 @@ admit_program:
         if(!GscTestGraphPrepareItems(error,sizeof(error))){G_Printf("[GSC R110] prepared item construction refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
         GscTestLeave();return;
     }
-    GscTestStartPrepared(levelTime);
+    GscTestStartPrepared(levelTime,NULL);
 }
-static void GscTestStartPrepared(int levelTime){
+static int GscTestStartPrepared(int levelTime,char *startError){
     char error[GSC_SESSION_ERROR_CAP]={0};int started;
     cod1LoadProfile_t startupProfile;
     char profileMap[MAX_QPATH];
@@ -2617,56 +2623,56 @@ static void GscTestStartPrepared(int levelTime){
         }
     }
     if(gscTestGraph.selected){
-        if(!gscTestGraph.published||!GscTestGraphCurrent(1)||(!gscTestGraph.probe&&gscTestClientStartup.phase!=2)){G_Printf("[GSC R110] later startup requires current graph and exact continuation owner\n");GscTestDrop();GscTestLeave();return;}
+        if(!gscTestGraph.published||!GscTestGraphCurrent(1)||(!gscTestGraph.probe&&gscTestClientStartup.phase!=2)){G_Printf("[GSC R110] later startup requires current graph and exact continuation owner\n");goto failed;}
         gscTestGraph.started=1;
     }
 
     if ((gscTestEntityMode==21 || (gscTestEntityMode==22 || gscTestEntityMode==23 || gscTestEntityMode==24 || gscTestEntityMode==25 || (gscTestEntityMode==26 || (gscTestEntityMode==27 || (gscTestEntityMode==28 || (gscTestEntityMode==29 || (gscTestEntityMode==30 || (gscTestEntityMode==31 || (gscTestEntityMode==32 || (gscTestEntityMode==33 || (gscTestEntityMode==34 || gscTestEntityMode==35 || gscTestEntityMode==36 || gscTestEntityMode==37 || gscTestEntityMode==38 || gscTestEntityMode==39 || (gscTestEntityMode==40||(gscTestEntityMode==41||(gscTestEntityMode==42||gscTestEntityMode==43)))))))))))))) && !GscTestQuakeBegin(error,sizeof(error))) {
         G_Printf("[GSC R114] scene marker refused before start: %s\n",error);
-        GscTestDrop();GscTestLeave();return;
+        goto failed;
     }
     /* The vehicle bank was published before pre-player graph acquisition. */
     if((gscTestEntityMode==22 || gscTestEntityMode==23 || gscTestEntityMode==24 || gscTestEntityMode==25 || (gscTestEntityMode==26 || (gscTestEntityMode==27 || (gscTestEntityMode==28 || (gscTestEntityMode==29 || (gscTestEntityMode==30 || (gscTestEntityMode==31 || (gscTestEntityMode==32 || (gscTestEntityMode==33 || (gscTestEntityMode==34 || gscTestEntityMode==35 || gscTestEntityMode==36 || gscTestEntityMode==37 || gscTestEntityMode==38 || gscTestEntityMode==39 || (gscTestEntityMode==40||(gscTestEntityMode==41||(gscTestEntityMode==42||gscTestEntityMode==43))))))))))))) && !GscTestFxBegin(error,sizeof(error))) {
         G_Printf("[GSC R115] FX scene refused before start: %s\n",error);
-        GscTestDrop();GscTestLeave();return;
+        goto failed;
     }
     if((gscTestEntityMode==24 || gscTestEntityMode==25 || (gscTestEntityMode==26 || (gscTestEntityMode==27 || (gscTestEntityMode==28 || (gscTestEntityMode==29 || (gscTestEntityMode==30 || (gscTestEntityMode==31 || (gscTestEntityMode==32 || (gscTestEntityMode==33 || (gscTestEntityMode==34 || gscTestEntityMode==35 || gscTestEntityMode==36 || gscTestEntityMode==37 || gscTestEntityMode==38 || gscTestEntityMode==39 || (gscTestEntityMode==40||(gscTestEntityMode==41||(gscTestEntityMode==42||gscTestEntityMode==43))))))))))))) && !GscTestShellshockBegin(error,sizeof(error))) {
         G_Printf("[GSC R117] shellshock scene refused before start: %s\n",error);
-        GscTestDrop();GscTestLeave();return;
+        goto failed;
     }
     if((gscTestEntityMode==25 || (gscTestEntityMode==26 || (gscTestEntityMode==27 || (gscTestEntityMode==28 || (gscTestEntityMode==29 || (gscTestEntityMode==30 || (gscTestEntityMode==31 || (gscTestEntityMode==32 || (gscTestEntityMode==33 || (gscTestEntityMode==34 || gscTestEntityMode==35 || gscTestEntityMode==36 || gscTestEntityMode==37 || gscTestEntityMode==38 || gscTestEntityMode==39 || (gscTestEntityMode==40||(gscTestEntityMode==41||(gscTestEntityMode==42||gscTestEntityMode==43))))))))))))) && !GscTestDebugTextBegin(error,sizeof(error))) {
         G_Printf("[GSC R118] debug text scene refused before start: %s\n",error);
-        GscTestDrop();GscTestLeave();return;
+        goto failed;
     }
     if((gscTestEntityMode==26 || (gscTestEntityMode==27 || (gscTestEntityMode==28 || (gscTestEntityMode==29 || (gscTestEntityMode==30 || (gscTestEntityMode==31 || (gscTestEntityMode==32 || (gscTestEntityMode==33 || (gscTestEntityMode==34 || gscTestEntityMode==35 || gscTestEntityMode==36 || gscTestEntityMode==37 || gscTestEntityMode==38 || gscTestEntityMode==39 || (gscTestEntityMode==40||(gscTestEntityMode==41||(gscTestEntityMode==42||gscTestEntityMode==43)))))))))))) && !GscTestDebugLineBegin(error,sizeof(error))) {
         G_Printf("[GSC R119] debug line scene refused before start: %s\n",error);
-        GscTestDrop();GscTestLeave();return;
+        goto failed;
     }
     if((gscTestEntityMode==27 || (gscTestEntityMode==28 || (gscTestEntityMode==29 || (gscTestEntityMode==30 || (gscTestEntityMode==31 || (gscTestEntityMode==32 || (gscTestEntityMode==33 || (gscTestEntityMode==34 || gscTestEntityMode==35 || gscTestEntityMode==36 || gscTestEntityMode==37 || gscTestEntityMode==38 || gscTestEntityMode==39 || (gscTestEntityMode==40||(gscTestEntityMode==41||(gscTestEntityMode==42||gscTestEntityMode==43))))))))))) && !GscTestAmbientBegin(error,sizeof(error))) {
         G_Printf("[GSC R120] ambience scene refused before start: %s\n",error);
-        GscTestDrop();GscTestLeave();return;
+        goto failed;
     }
     if((gscTestEntityMode==28 || (gscTestEntityMode==29 || (gscTestEntityMode==30 || (gscTestEntityMode==31 || (gscTestEntityMode==32 || (gscTestEntityMode==33 || (gscTestEntityMode==34 || gscTestEntityMode==35 || gscTestEntityMode==36 || gscTestEntityMode==37 || gscTestEntityMode==38 || gscTestEntityMode==39 || (gscTestEntityMode==40||(gscTestEntityMode==41||(gscTestEntityMode==42||gscTestEntityMode==43)))))))))) && !GscTestItemBegin(error,sizeof(error))) {
         G_Printf("[GSC R121] item scene refused before start: %s\n",error);
-        GscTestDrop();GscTestLeave();return;
+        goto failed;
     }
     if((gscTestEntityMode==29 || (gscTestEntityMode==30 || (gscTestEntityMode==31 || (gscTestEntityMode==32 || (gscTestEntityMode==33 || (gscTestEntityMode==34 || gscTestEntityMode==35 || gscTestEntityMode==36 || gscTestEntityMode==37 || gscTestEntityMode==38 || gscTestEntityMode==39 || (gscTestEntityMode==40||(gscTestEntityMode==41||(gscTestEntityMode==42||gscTestEntityMode==43))))))))) && !GscTestSaveBegin(error,sizeof(error))) {
         G_Printf("[GSC R123] saveGame request scene refused before start: %s\n",error);
-        GscTestDrop();GscTestLeave();return;
+        goto failed;
     }
     if((gscTestEntityMode==30 || (gscTestEntityMode==31 || (gscTestEntityMode==32 || (gscTestEntityMode==33 || (gscTestEntityMode==34 || gscTestEntityMode==35 || gscTestEntityMode==36 || gscTestEntityMode==37 || gscTestEntityMode==38 || gscTestEntityMode==39 || (gscTestEntityMode==40||(gscTestEntityMode==41||(gscTestEntityMode==42||gscTestEntityMode==43)))))))) && !(gscTestClientStartup.phase==2?GscTestClientStartupRetime(error,sizeof(error)):(gscTestGraph.selected?GscTestGraphProbeRetime(error,sizeof(error)):GscTestPrecacheStringBegin(error,sizeof(error))))) {
         G_Printf("[GSC R130] localized-string scene refused before start: %s\n",error);
-        GscTestDrop();GscTestLeave();return;
+        goto failed;
     }
     gscTestItemInitialization=(gscTestEntityMode==28 || (gscTestEntityMode==29 || (gscTestEntityMode==30 || (gscTestEntityMode==31 || (gscTestEntityMode==32 || (gscTestEntityMode==33 || (gscTestEntityMode==34 || gscTestEntityMode==35 || gscTestEntityMode==36 || gscTestEntityMode==37 || gscTestEntityMode==38 || gscTestEntityMode==39 || (gscTestEntityMode==40||(gscTestEntityMode==41||(gscTestEntityMode==42||gscTestEntityMode==43))))))))));
     gscTestShellshockInitialization = gscTestEntityMode==24 || gscTestEntityMode==25 || (gscTestEntityMode==26 || (gscTestEntityMode==27 || (gscTestEntityMode==28 || (gscTestEntityMode==29 || (gscTestEntityMode==30 || (gscTestEntityMode==31 || (gscTestEntityMode==32 || (gscTestEntityMode==33 || (gscTestEntityMode==34 || gscTestEntityMode==35 || gscTestEntityMode==36 || gscTestEntityMode==37 || gscTestEntityMode==38 || gscTestEntityMode==39 || (gscTestEntityMode==40||(gscTestEntityMode==41||(gscTestEntityMode==42||gscTestEntityMode==43))))))))))));
     gscTestResourceInitialization = gscTestEntityMode >= 15 && gscTestEntityMode<=43;
     /* Own metadata before scripts run; SET_CLOCK uses actual GAME time. */
     if(gscTestEntityMode==43&&!GscTestHudBegin(error,sizeof(error))){
-        G_Printf("[GSC R200] HUD marker refused before start: %s\n",error);GscTestDrop();GscTestLeave();return;
+        G_Printf("[GSC R200] HUD marker refused before start: %s\n",error);goto failed;
     }
     {cod1LocalizedStartup_t scope;int scoped=gscTestClientStartup.phase==2,ended=1;uint64_t serial=gscTestClientStartup.serial;
-    if(scoped&&!GscTestClientStartupBegin(&scope)){G_Printf("[GSC R104] connected startup scope refused\n");GscTestDrop();GscTestLeave();return;}
+    if(scoped&&!GscTestClientStartupBegin(&scope)){G_Printf("[GSC R104] connected startup scope refused\n");goto failed;}
     Cod1LoadProfileMark( &startupProfile, "scene_setup" );
     started = GscMapItemBegin(error,sizeof(error)) && GscTestGraphExecuteItems(error,sizeof(error)) &&
         GscVehicleWeaponsBegin(error,sizeof(error)) && GscCarryApply(error,sizeof(error));
@@ -2694,22 +2700,22 @@ static void GscTestStartPrepared(int levelTime){
     gscTestItemInitialization = 0;
     if (!started) {
         G_Printf("[GSC R77] start failed: %s\n", error);
-        GscTestDrop(); GscTestLeave(); return;
+        goto failed;
     }
 #if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
     if(gscTestGrenades.selected && !GscTestGrenadeBootstrap(error,sizeof(error))) {
         G_Printf("[R216] original BSP grenade adoption failed: %s\n",error);
-        GscTestDrop();GscTestLeave();return;
+        goto failed;
     }
 #endif
     if ((gscTestEntityMode==20 || gscTestEntityMode==21 || (gscTestEntityMode==22 || gscTestEntityMode==23 || gscTestEntityMode==24 || gscTestEntityMode==25 || (gscTestEntityMode==26 || (gscTestEntityMode==27 || (gscTestEntityMode==28 || (gscTestEntityMode==29 || (gscTestEntityMode==30 || (gscTestEntityMode==31 || (gscTestEntityMode==32 || (gscTestEntityMode==33 || (gscTestEntityMode==34 || gscTestEntityMode==35 || gscTestEntityMode==36 || gscTestEntityMode==37 || gscTestEntityMode==38 || gscTestEntityMode==39 || (gscTestEntityMode==40||(gscTestEntityMode==41||(gscTestEntityMode==42||gscTestEntityMode==43)))))))))))))) && !GscTestBlastEventsFlush(error,sizeof(error))) {
         G_Printf("[GSC R113] combat delivery failed after committed damage: %s\n",error);
-        GscTestDrop();GscTestLeave();return;
+        goto failed;
     }
 #if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
     if(gscTestGrenadePrepared.transaction){cod1ItemPreparedReceipt_t prepared=gscTestGrenadePrepared;
         if(!GscTestGrenadeCurrent(NULL)||!G_Cod1ItemLifecyclePreparedCommit(&prepared,error,sizeof(error))){
-            G_Printf("[GSC R111] prepared item runtime ownership commit refused: %s\n",error);GscTestDrop();GscTestLeave();return;
+            G_Printf("[GSC R111] prepared item runtime ownership commit refused: %s\n",error);goto failed;
         }
         memset(&gscTestGrenadePrepared,0,sizeof(gscTestGrenadePrepared));
     }
@@ -2720,6 +2726,12 @@ static void GscTestStartPrepared(int levelTime){
     if ( startupProfile.enabled ) {
         Cod1LoadProfileReport( &startupProfile, "gsc_client_start", profileMap );
     }
+    return 1;
+failed:
+    if(startError)Q_strncpyz(startError,error,sizeof(error));
+    GscTestDrop();
+    GscTestLeave();
+    return 0;
 }
 
 /* New-map configuration precedes actor census, DATA capture and all script
@@ -2805,7 +2817,7 @@ int G_Cod1GscTestGraphCommand(const char*name){
  if(!strcmp(name,"cod1_graph_prepare")){G_Cod1GscTestGraphBeforePlayer(0);return 1;}
  if(!gscTestSession||!gscTestGraph.published)return 1;
  if(!strcmp(name,"cod1_graph_continue")){
-  if(!gscTestGraph.probe||gscTestGraph.started||!GscTestEnter())return 1;gscTestGraph.started=1;GscTestStartPrepared(level.time);return 1; /* StartPrepared leaves its entry scope. */
+  if(!gscTestGraph.probe||gscTestGraph.started||!GscTestEnter())return 1;gscTestGraph.started=1;GscTestStartPrepared(level.time,NULL);return 1; /* StartPrepared leaves its entry scope. */
  }
  info=G_Cod1NodeGraphPublishedInfo(gscTestSession,gscTestId,gscTestGraph.receipt);
  target=G_Cod1NodeGraphPublishedTarget(gscTestSession,gscTestId,gscTestGraph.receipt,"auto504");
@@ -2924,8 +2936,11 @@ static int GscTestBeginFrame(int levelTime,char *error){
     if (!GscTestEnter()) return 0;
     if (!gscTestSession) { GscTestLeave(); return 0; }
     if(gscChangeLevel.phase==3){GscTestLeave();return 0;}
-    if(GscTestGraphPendingFrame(levelTime))return 0;
-    if(GscTestClientStartupFrame(levelTime))return 0;
+    {
+        int held=GscTestGraphPendingFrame(levelTime,error);
+        if(!held)held=GscTestClientStartupFrame(levelTime,error);
+        if(held)return held<0?-1:0;
+    }
 #if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
     if(!gscTestCompleted && gscTestGrenades.selected && !GscTestGrenadeBootstrap(error,GSC_SESSION_ERROR_CAP)) {
         G_Printf("[R216] grenade bootstrap/currentness failed: %s\n",error);
@@ -3060,7 +3075,18 @@ int G_Cod1GameScriptSlice(int levelTime,int (*deadline)(void),char*report,size_t
     char error[GSC_SESSION_ERROR_CAP]={0};
     int advanced=1,result;
     if(gscFrameCursor.stage==GSC_FRAME_BEGIN){
-        if(!GscTestBeginFrame(levelTime,error))return 1;
+        /* A startup failure has already released its owner. Capture the ordinary
+         * GAME receiver before entering, and never run an entity visit after it. */
+        int receiver=report&&cap&&gscOrdinaryBspSelected&&gscTestEntityMode==43&&G_Cod1ScriptFrameEntered();
+        result=GscTestBeginFrame(levelTime,error);
+        if(result<=0){
+            if(result<0&&receiver){
+                Com_sprintf(report,cap,"Campaign GSC startup failed at %d - %.600s",
+                            levelTime,*error?error:"startup owner retired");
+                return -1;
+            }
+            return 1;
+        }
         gscFrameCursor.sessionId=gscTestId;
         gscFrameCursor.profile=trap_Cvar_VariableIntegerValue("g_cod1GscProfile");
         gscFrameCursor.stage=GSC_FRAME_NATIVE;

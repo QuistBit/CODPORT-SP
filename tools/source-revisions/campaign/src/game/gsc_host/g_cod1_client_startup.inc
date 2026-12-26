@@ -7,7 +7,7 @@ typedef struct {
  char path[MAX_QPATH],owner[128];
 } GscTestClientStartup;
 static GscTestClientStartup gscTestClientStartup;
-static void GscTestStartPrepared(int);
+static int GscTestStartPrepared(int,char *);
 static void GscTestDrop(void);
 static void GscTestLeave(void);
 /* The descriptor supplies voice and graph-independent option requirements.
@@ -129,13 +129,17 @@ static int GscTestClientStartupBegin(cod1LocalizedStartup_t*q){
  return 1;
 }
 /* Return1 while this invocation consumes/holds the pending startup. */
-static int GscTestClientStartupFrame(int levelTime){
+/* 0 continues this frame, 1 holds it, -1 already released a failed startup. */
+static int GscTestClientStartupFrame(int levelTime,char *startError){
  GscTestClientStartup p=gscTestClientStartup;
  if(!p.phase)return 0;
  if(!GscTestClientStartupCurrent(&p,p.phase==1)){
-  G_Printf("[GSC R104] client startup owner/config/player retired\n");GscTestDrop();GscTestLeave();return 1;
+  G_Printf("[GSC R104] client startup owner/config/player retired\n");
+  Q_strncpyz(startError,"client startup owner/config/player retired",GSC_SESSION_ERROR_CAP);
+  GscTestDrop();GscTestLeave();return -1;
  }
  if(p.phase!=1)return 0;
  if(!p.ready){GscTestLeave();return 1;}
- gscTestClientStartup.phase=2;GscTestStartPrepared(levelTime);return 1;
+ gscTestClientStartup.phase=2;
+ return GscTestStartPrepared(levelTime,startError)?1:-1;
 }

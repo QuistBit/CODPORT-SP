@@ -60,6 +60,11 @@ static int GscTestEnter(void){assert(!entered);entered=1;return 1;}
 static int GscTestBeginFrame(int now,char*e){
  C1MCCursor*c=&gscFrameCursor.mapClock;
  assert(!e[0]&&now==g_frameSliceTime);
+ if(fault==13||fault==14){
+  GscTestEnter();
+  if(fault==13)snprintf(e,GSC_SESSION_ERROR_CAP,"line 1119, getkeybinding 100%% [test::beacon]");
+  GscTestDrop();GscTestLeave();return -1;
+ }
  c->count=3;c->controller=fault==9?3:2;c->q.generation=11;
  c->owners[2].lease.entity.slot=107;
  return GscTestEnter();
@@ -131,6 +136,14 @@ int main(void){
  start(0);suspended=3;
  assert(!G_RunScriptSlice(g_frameSliceTime,budget)&&checks==1&&!done&&leave==1&&!entered);
  assert(G_RunScriptSlice(g_frameSliceTime,budget)&&checks==1&&done==1&&leave==2&&boundary==1);
+ start(13);
+ assert(!G_RunScriptSlice(g_frameSliceTime,budget)&&reported==1&&!boundary&&leave==1&&drop==1);
+ assert(!strcmp(message,"Campaign GSC startup failed at 243800 - line 1119, getkeybinding 100% [test::beacon]"));
+ start(14);
+ assert(!G_RunScriptSlice(g_frameSliceTime,NULL)&&reported==1&&!boundary&&leave==1&&drop==1);
+ assert(strstr(message,"startup owner retired"));
+ start(13);gscTestEntityMode=20;
+ assert(G_RunScriptSlice(g_frameSliceTime,NULL)&&!reported&&boundary==1&&leave==1&&drop==1);
  start(1);gscOrdinaryBspSelected=0;
  assert(G_RunScriptSlice(g_frameSliceTime,NULL)&&drop==1&&leave==1&&boundary==1&&!reported);
  start(1);gscTestEntityMode=20;
@@ -138,7 +151,7 @@ int main(void){
  start(1);g_scriptSliceEntered=1;
  assert(G_Cod1GscTestRunFrameSlice(g_frameSliceTime,NULL)==1&&drop==1&&leave==1&&!reported);
  g_scriptSliceEntered=0;
- puts("PASS 27 campaign slice outcomes, 3 fixture calls, graph expiry, actor resume, primary error, owner and cleanup order");
+ puts("PASS 29 campaign slice outcomes, 4 fixture calls, synchronous startup refusal, graph expiry, actor resume, primary error, owner and cleanup order");
  return 0;
 }
 """
