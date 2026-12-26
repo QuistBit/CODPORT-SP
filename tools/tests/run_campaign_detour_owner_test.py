@@ -20,6 +20,8 @@ enum {COD1_ACTOR_LEASE_PLAYER=1,COD1_ACTOR_LEASE_ACTOR=2,COD1_ACTOR_CAPACITY=32,
       COD1_SENTIENT_CAPACITY=36,COD1_SPATIAL_ACTOR_CONTENTS=0x2000000};
 typedef struct {uint64_t epoch;unsigned slot,generation;} GscEntityRef;
 typedef struct {uint64_t serial;GscEntityRef owner;} Cod1ObservationTarget;
+typedef struct {GscEntityRef ref;uint64_t actorSerial;} C1ContactOwner;
+static int cod1SentientByEntity[1024];
 typedef struct {unsigned kind;uint64_t serial;GscEntityRef entity;unsigned sentientIndex,actorIndex;} cod1ActorLease_t;
 typedef struct {cod1ActorLease_t lease;unsigned flags,contents;int linked;} cod1ActorPathView_t;
 typedef struct {
@@ -32,6 +34,7 @@ typedef struct {
  uint64_t serial,goalGraphReceipt,pathGraphReceipt;
  GscEntityRef owner;
  Cod1ObservationTarget avoidance778,avoidance77c;
+ struct {C1ContactOwner hit;} contacts;
  struct {int active;uint64_t receipt;} combat;
  int alive,positionPostinit,rawGoalCell078f;
  unsigned sentientIndex;
@@ -71,8 +74,14 @@ static int G_Cod1PlayerLifetimeOwnsSentient(const GscEntityRef*r,uint64_t serial
  return connected&&serial==17&&ActorRefEqual(r,&player.entity);
 }
 static int SentientLeaseForEntity(const GscEntityRef*r,cod1ActorLease_t*l){
+ if(ActorRefEqual(r,&owner.entity)){*l=owner;return 1;}
  if(!ActorRefEqual(r,&player.entity))return 0;
  *l=player;return 1;
+}
+static int ActorContactCurrent(unsigned hit,const C1ContactOwner*h){
+ return hit==h->ref.slot&&h->ref.epoch==7&&
+  (hit==80?(ActorRefEqual(&h->ref,&owner.entity)&&h->actorSerial==owner.serial):
+   (hit==0?ActorRefEqual(&h->ref,&player.entity):hit==77&&h->ref.generation==4));
 }
 static int ActorPerceptionMemberLease(const cod1SentientRecord_t*t,cod1ActorLease_t*l){
  if(t==cod1Sentients+1&&t->activation>=0){*l=ally;return 1;}
@@ -131,6 +140,10 @@ static int G_Cod1ActorPathRead(const GscEntityRef*r,cod1ActorPathView_t*p){
 static int ActorMapDetourProbe(void*ctx,const float*a,const float*b,const float*lo,
  const float*hi,int probe,int*hit){
  assert(probe==81&&cod1Sentients[1].activation>=0);
+ if(fail==18)cod1Actors[1].contacts.hit.ref.generation++;
+ if(fail==19)cod1Actors[1].contacts.hit.actorSerial++;
+ if(fail==20)cod1Actors[1].defaults.lifeWords[(0x35c-0x26c)/4]=2046;
+ if(fail==21)cod1SentientByEntity[80]=0;
  ++legs;*hit=1;return 1;
 }
 @GAME@
@@ -369,6 +382,29 @@ int main(void){
   }
  }
  puts("PASS six held-pose cover choices at 87 units with five points, waiting pair release and reacquisition");
+ for(int j=0;j<9;j++){
+  enter(j==3?215:100,1);a->defaults.allocation.cell025c=1;level.time=38000;
+  cod1ActorRecord_t*b=cod1Actors+1;
+  cod1SentientByEntity[80]=1;cod1SentientByEntity[0]=7;
+  b->contacts.hit=(C1ContactOwner){owner.entity,owner.serial};
+  if(j==1)b->contacts.hit=(C1ContactOwner){player.entity,0};
+  if(j==2)b->contacts.hit=(C1ContactOwner){{7,77,4},0};
+  if(j==4)b->contacts.hit.ref.generation++;
+  if(j>4)fail=j+13;
+  b->defaults.lifeWords[(0x35c-0x26c)/4]=b->contacts.hit.ref.slot;
+  g_entities[81].s.pos.trBase[0]=g_entities[81].r.currentOrigin[0]=29;
+  before=*a;
+  if(j>=4){
+   assert(!choose()&&!memcmp(&before,a,sizeof(before)));
+   assert((legs>0)==(j>4));
+  }else{
+   assert(choose()&&legs&&a->mapPath.category==7);
+   assert(stopped==(j==2)&&a->mapPath.source==(j==2?1:3));
+   assert(a->mapPath.contact.serial==(j==2?0:ally.serial));
+   if(j!=2)assert(ActorRefEqual(&a->mapPath.contact.entity,&ally.entity));
+  }
+ }
+ puts("PASS first touching neighbour, independent target, two moving gaits and five stale reads");
  combat();
  puts("PASS GAME client detour, first selection, travel, STOP, paired delay, release and 48 failed publications");
  return 0;

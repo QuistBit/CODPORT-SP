@@ -137,7 +137,8 @@ static int ActorMapRetainedStop(const cod1ActorRecord_t*a){
       a->scriptedController.selectionSerial&&a->scriptedController.lastSelectionFrame==a->mapPath.frame))))&&
     count>0&&count<=C1PFShort(p,0x382)&&C1PFShort(p,0x382)<=32&&
     (tail==2047||(a->mapPath.timeout>0&&a->mapPath.timeout>=now)||
-   (!pair&&!a->mapPath.singleWait&&a->defaults.cell0774>now&&a->defaults.cell0774-now<=1000));
+   (!pair&&!a->mapPath.singleWait&&
+    (a->mapPath.contact.serial||(a->defaults.cell0774>now&&a->defaults.cell0774-now<=1000))));
 }
 /* 5B227 selects the ordinary stop source while action 215 and
  * orientation mode 4 still belong to combat. */

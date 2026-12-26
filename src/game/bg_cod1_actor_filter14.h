@@ -7,13 +7,14 @@
  * explicit. A zero-initialized row has unknown occupancy, not vacancy.
  * The caller owns liveness, reciprocal links, epoch and the two position
  * sources through the entire transaction. This header touches no live data. */
+enum { C1AF14_SOLID=1,C1AF14_SENTIENT=2 };
 enum { C1AF14_FREE=-1, C1AF14_ACTOR=1, C1AF14_OTHER=2, C1AF14_ROWS=36 };
 typedef struct {
     int kind,slot,team;
     float trBase[3];
     int motionKnown,hit,player,enemy;
     float delta[3];
-    int goalKnown,inRange,yieldsToOwner,category;
+    int goalKnown,inRange,yieldsToOwner,category,plane;
 } C1AF14Member;
 typedef struct {
     int now,owner,category,nonzero11d0,empty778,timeout,deadline;
@@ -29,7 +30,7 @@ typedef struct {
     int classified,nearKind,nearIndex;
     float limitSquared,nearSquared,direction[2];
     int timeout,deadline,tail;
-    int clearPairs,store770,store6fe,store774,retire,pairedStop,opposing,peerDelay,resetCursor;
+    int clearPairs,store770,store6fe,store774,retire,pairedStop,opposing,peerDelay,resetCursor,contact;
 } C1AF14Stage;
 
 /* 53500 reads the previous MAIN category, even after changing combat
@@ -121,7 +122,8 @@ static int C1AF14CorridorClear(const unsigned char*p,const C1AF14Frame*v,const C
  * Neither native WORLD (2046) nor NONE (2047) owns one. Keep the
  * physical hit intact. A real slot still needs its separate binding. */
 static int C1AF14PossibleContact(const C1AF14Member*r,float squared){
-    return squared<900.f&&r->hit!=2046&&r->hit!=2047;
+    return squared<900.f&&r->hit!=2046&&r->hit!=2047&&
+        ((unsigned)r->hit>=2046u||(r->plane!=C1AF14_SOLID&&r->plane!=C1AF14_SENTIENT));
 }
 
 /* The owner supplies normalized movement after 539CE, including a peer
@@ -209,6 +211,11 @@ static int C1AF14ScanInner(const unsigned char *p,const C1AF14Frame *v,C1AF14Sta
             (r->player && r->team==v->members[v->owner].team)) &&
            C1AF14CorridorClear(p,v,r,a,b,x,y,speed,projection,squared))continue;
         if(r->kind==C1AF14_ACTOR){
+            /* 53A11 selects the first near Actor whose own plane
+             * hit a Sentient. This precedes both velocity rejection
+             * and nearest-blocker selection. Keep the two rows separate. */
+            if(!s.contact&&squared<900.f&&r->motionKnown==1&&
+               r->plane==C1AF14_SENTIENT&&(unsigned)r->hit<2046u)s.contact=(int)i+1;
             int clear=C1AF14ActorClear(p,v,r,a,b,x,y,speed,projection,squared,margin,radius);
             if(clear>0)continue;
             if(clear<0){

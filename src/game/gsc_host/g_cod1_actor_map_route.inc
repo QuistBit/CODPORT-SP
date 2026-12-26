@@ -152,7 +152,11 @@ static int ActorMapCombatGait(const unsigned char*path,const C1AG14Input*in,C1AG
  const uint32_t delta=until-(uint32_t)in->now;
  /* 572C0 tests horizontal velocity only after the independent
   * physical scan. A walk here is still category 7, with no path step. */
- if(!arrived&&in->stationaryComplete==1&&in->classified==1){
+ /* 573A0 and 57460 also see a contact established inside 53500,
+  * before the STOP scan would run. Both use the same velocity test. */
+ if(!arrived&&((in->stationaryComplete==1&&in->classified==1)||
+    (!in->stationaryComplete&&in->nonzero11d0==1&&
+     (in->classified==0||in->classified==2)))){
   const double x=in->velocity[0],y=in->velocity[1];
   if((unsigned)in->nonzero11d0>1u||
      (in->nonzero11d0&&(!isfinite(x)||!isfinite(y))))return 0;
@@ -178,6 +182,39 @@ static int ActorMapCombatYield(const cod1ActorRecord_t*a,int now,int tail){
   a->mapPath.timeout-now<=500&&(tail==2047||tail==(int)a->avoidance77c.owner.slot)&&
   (state==1?action==100:state==2&&(action==211||action==214||action==215));
 }
+/* The Actor encountered by 53A21 is not necessarily the nearest
+ * detour candidate. Keep both its own allocation and the distinct
+ * entity hit by its movement. Revalidate after the two leg queries. */
+typedef struct {
+ cod1ActorLease_t member,target;
+ C1ContactOwner binding;
+} C1MapScanPlane;
+static int ActorMapScanPlane(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,
+ unsigned hit,C1MapScanPlane*out){
+ C1MapScanPlane read={0};
+ if(hit>=ENTITYNUM_WORLD||!ActorContactCurrent(hit,&a->contacts.hit))return 0;
+ read.member=*l;read.binding=a->contacts.hit;
+ if(cod1SentientByEntity[hit]){
+  if(!SentientLeaseForEntity(&read.binding.ref,&read.target)||!ActorLeaseValid(&read.target)||
+     !ActorRefEqual(&read.binding.ref,&read.target.entity)||!read.target.serial||
+     (read.target.kind==COD1_ACTOR_LEASE_ACTOR?read.binding.actorSerial!=read.target.serial:
+      (read.target.kind!=COD1_ACTOR_LEASE_PLAYER||hit||read.binding.actorSerial||
+       !G_Cod1PlayerLifetimeOwnsSentient(&read.target.entity,read.target.serial))))return 0;
+ }else if(read.binding.actorSerial)return 0;
+ *out=read;return read.target.serial?C1AF14_SENTIENT:C1AF14_SOLID;
+}
+static int ActorMapScanCurrent(const C1MapScanPlane*bound,const C1AF14Member*m){
+ C1MapScanPlane next;
+ const cod1ActorLease_t*l=&bound->member;
+ const cod1ActorRecord_t*a;
+ if(!ActorLeaseValid(l)||l->actorIndex>=COD1_ACTOR_CAPACITY||m->slot!=(int)l->entity.slot)return 0;
+ a=cod1Actors+l->actorIndex;
+ if(a->serial!=l->serial||m->hit!=(int)a->defaults.lifeWords[(0x35c-0x26c)/4]||
+    memcmp(m->trBase,g_entities[m->slot].s.pos.trBase,12)||
+    ActorMapScanPlane(l,a,m->hit,&next)!=m->plane)return 0;
+ return ActorRefEqual(&next.binding.ref,&bound->binding.ref)&&next.binding.actorSerial==bound->binding.actorSerial&&
+  (m->plane!=C1AF14_SENTIENT||ActorSameSenseOwner(&next.target,&bound->target));
+}
 static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_t*l,cod1ActorRecord_t*a,int now,uint64_t frame){
  C1AF14Frame v={0};
  C1AF14Stage step={0};
@@ -185,6 +222,7 @@ static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_
  C1AG14Result gait={0};
  Cod1ObservationTarget self={0},blocker={0};
  cod1ActorLease_t contact={0};
+ C1MapScanPlane planes[C1AF14_ROWS];
  const int prior=ActorMapYieldState(a);
  unsigned char*path=(unsigned char*)a->defaults.pathWords;
  unsigned char candidate[C1PF_BYTES];
@@ -248,6 +286,7 @@ static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_
     p->goalKnown=1;p->inRange=peer->rawGoalCell078f;
     p->category=peer->defaults.allocation.cell025c;
     p->hit=(int)peer->defaults.lifeWords[(0x35c-0x26c)/4];
+    if((unsigned)p->hit<ENTITYNUM_WORLD)p->plane=ActorMapScanPlane(&owner,peer,p->hit,planes+i);
     /* 53A09 treats a peer with a current contact as stationary. */
     if(!peer->mapPath.contact.serial)
      memcpy(p->delta,peer->defaults.lifeWords+(0x298-0x26c)/4,sizeof(p->delta));
@@ -268,6 +307,12 @@ static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_
    scanned=ActorMapDetour(operation,l,&v,&step,candidate);
    if(scanned)path=candidate;
   }
+  if(scanned&&step.contact){
+   unsigned row=(unsigned)step.contact-1;
+   if(row>=C1AF14_ROWS||v.nonzero11d0||v.members[row].plane!=C1AF14_SENTIENT||
+      !ActorMapContactPeer(l,&planes[row].member))return 0;
+   contact=planes[row].member;
+  }
   if(scanned&&step.pairedStop){
    cod1ActorLease_t other;
    if(step.classified!=1||step.retire||v.nonzero11d0||
@@ -275,14 +320,14 @@ static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_
       !ActorPerceptionMemberLease(cod1Sentients+step.nearIndex,&other)||
       other.entity.slot!=(unsigned)step.tail||
       (C1AF14AlliedClient(&v,&step)?!ActorMapPlayerObstacle(&other):other.kind!=COD1_ACTOR_LEASE_ACTOR)||
-      !ActorMapStopScan(l,now,&contact))return 0;
+      (!contact.serial&&!ActorMapStopScan(l,now,&contact)))return 0;
    self.serial=l->serial;self.owner=l->entity;
    blocker.serial=other.serial;blocker.owner=other.entity;
    in.stationaryComplete=1;
   }
   if(scanned&&(a->combat.active||a->positionPostinit)&&
      (C1AF14KeepsPath(&v,&step)||(v.nonzero11d0&&step.classified==1&&!step.retire&&!step.pairedStop))){
-   if(!ActorMapStopScan(l,now,&contact))return 0;
+   if(!contact.serial&&!ActorMapStopScan(l,now,&contact))return 0;
    in.stationaryComplete=1;
   }
   if(!scanned||step.classified<0||(step.classified==1&&!step.retire&&!in.stationaryComplete)){
@@ -299,6 +344,7 @@ static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_
  memcpy(in.origin,v.origin,sizeof(in.origin));
  in.walkdist=a->defaults.allocation.walkdist;in.inRange=a->rawGoalCell078f;
  if(v.nonzero11d0&&!contact.serial)return 0;
+ for(i=0;i<C1AF14_ROWS;i++)if(v.members[i].plane&&!ActorMapScanCurrent(planes+i,v.members+i))return 0;
  in.now=now;in.nonzero11d0=contact.serial!=0;in.classified=step.classified;
  memcpy(in.velocity,a->defaults.lifeWords+(0x278-0x26c)/4,sizeof(in.velocity));
  if(a->combat.active){
