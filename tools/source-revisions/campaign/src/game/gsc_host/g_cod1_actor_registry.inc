@@ -447,7 +447,8 @@ static void ActorThreatRelease(cod1SentientRecord_t *retiring,
         memset(&observer->avoidance778,0,sizeof(observer->avoidance778));
         memset(&observer->avoidance77c,0,sizeof(observer->avoidance77c));
     }
-    if(observer->mapPath.contact.serial==retiring->serial&&retiring->serial)
+    if(observer->mapPath.contact.serial==retiring->serial&&retiring->serial&&
+       ActorRefEqual(&observer->mapPath.contact.entity,&retiring->owner))
         memset(&observer->mapPath.contact,0,sizeof(observer->mapPath.contact));
     observer->observations.row[retiringIndex].word[0] = 0;
     if (freeAllocation) {

@@ -384,6 +384,20 @@ int main(void){
   assert(!memcmp(saved,p,sizeof(saved)));
  }
  puts("PASS ordinary stop and walk with a new peer in the last tick of a delay, five timed holds then release");
+ for(int moving=0;moving<2;moving++)for(int remaining=0;remaining<=500;remaining++){
+  setup(7,28);
+  a->mapPath.goal=1;a->mapPath.frame=74;a->mapPath.source=1;
+  a->mapPath.category=7;a->mapPath.singleWait=remaining>0;
+  a->mapPath.timeout=level.time+remaining;a->mapPath.contact=player;
+  a->turretMount.currentStack[0]=4;
+  if(!moving)a->defaults.lifeWords[(0x278-0x26c)/4]=0;
+  unsigned char saved[C1PF_BYTES];memcpy(saved,p,sizeof(saved));
+  assert(choose()&&!legs&&stopped==1&&a->mapPath.contact.serial==player.serial);
+  assert(a->mapPath.source==(moving?3:1)&&a->mapPath.category==7&&a->mapPath.singleWait);
+  assert(a->mapPath.timeout==level.time+(remaining?remaining:50));
+  assert(ActorMapTravelStop(a,level.time)&&!ActorMapYieldState(a)&&!memcmp(saved,p,sizeof(saved)));
+ }
+ puts("PASS 1002 PM contacts retaining client ownership, path and active deadline");
  for(int j=0;j<=10;j++){
   enter(100,0);level.time=38000;
   g_entities[81].s.pos.trBase[0]=g_entities[81].r.currentOrigin[0]=29;
@@ -466,11 +480,13 @@ def main():
         for name in ("path_step", "detour", "map_route")
     ]
     start = motion.index("static int ActorMapPlayerObstacle(")
+    peers = motion[start:motion.index("static int ActorMapContactHeld(", start)]
+    start = motion.index("static int ActorMapYieldState(")
     sense = (folder / "g_cod1_actor_route.inc").read_text(encoding="utf-8")
     left = sense.index("static int ActorSameSenseOwner(")
     game = (
         sense[left:sense.index("\n}", left) + 2] + "\n"
-        + motion[start:motion.index("static int ActorMapMovementState(", start)]
+        + peers + motion[start:motion.index("static int ActorMapMovementState(", start)]
         + detour[detour.index("typedef struct {"):detour.index("static int ActorMapDetourProbe(")]
         + detour[detour.index("static int ActorMapDetourTrace("):]
         + route[route.index("static int ActorMapCombatGait("):route.index('#include "g_cod1_actor_detour.inc"')]

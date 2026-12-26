@@ -623,6 +623,8 @@ def main():
         path = Path(temp)
         motion = (ROOT / "src/game/gsc_host/g_cod1_actor_path_step.inc").read_text(encoding="utf-8")
         start = motion.index("static int ActorMapPlayerObstacle(")
+        player = motion[start:motion.index("\n}", start) + 2]
+        start = motion.index("static int ActorMapYieldState(")
         end = motion.index("static int ActorMapMovementState(", start)
         detour = (ROOT / "src/game/gsc_host/g_cod1_actor_detour.inc").read_text(encoding="utf-8")
         registry = (ROOT / "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_registry.inc").read_text(encoding="utf-8")
@@ -630,7 +632,7 @@ def main():
         b = detour.index("static int ActorMapDetourCurrent(", a)
         c = registry.index("static int ActorDeathLifetime(")
         d = registry.index("int G_Cod1BspLinkedOwner(", c)
-        case = FIXTURE.replace("/* YIELD_DECISION */", motion[start:end] + registry[c:d] + detour[a:b])
+        case = FIXTURE.replace("/* YIELD_DECISION */", player + "\n" + motion[start:end] + registry[c:d] + detour[a:b])
         (path / "detour.c").write_text(case, encoding="utf-8")
         subprocess.run(["cl", "/nologo", "/std:c11", "/MT", "/W3", "/fp:precise",
                         "/I" + str(ROOT / "src/game"), "/I" + str(ROOT / "src/qcommon"),

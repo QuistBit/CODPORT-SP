@@ -128,8 +128,11 @@ static int ActorMapContactDispatch(const cod1ActorLease_t*l,cod1ActorRecord_t*a,
                        (const unsigned char*)a->defaults.pathWords);
  if(change==C1AS14_INVALID)return 0;
  if(change==C1AS14_RETAIN)return 1;
- back=&cod1Actors[peer->actorIndex].mapPath.contact;
- if(change==C1AS14_RELEASE&&back->serial==l->serial){
+ /* 4E1DC checks entity +108 before following the reciprocal link.
+  * A player has no Actor index, including on the release branch. */
+ back=change==C1AS14_RELEASE&&peer->kind==COD1_ACTOR_LEASE_ACTOR?
+    &cod1Actors[peer->actorIndex].mapPath.contact:NULL;
+ if(back&&back->serial==l->serial){
   if(!ActorMapContactPeer(peer,back)||back->actorIndex!=l->actorIndex||
      !ActorRefEqual(&back->entity,&l->entity))return 0;
   reciprocal=1;
@@ -381,7 +384,7 @@ static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_
   a->defaults.cell0774=0;
  }
  if(contact.serial){
-  if(discard||!ActorMapContactPeer(l,&contact)||gait.category!=7||
+  if(discard||!ActorMapSeparationPeer(l,&contact)||gait.category!=7||
      (gait.action!=C1AG14_WALK&&gait.action!=C1AG14_STOP))return 0;
   if(g_debugMove.integer&&(!a->mapPath.contact.serial||now%500==0))
    G_Printf("[map separation] owner=%u tick=%d peer=%u held=%d gait=%d count=%d\n",

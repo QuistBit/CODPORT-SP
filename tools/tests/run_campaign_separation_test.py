@@ -39,7 +39,15 @@ static cod1ActorRecord_t cod1Actors[32];
 static Sentient cod1Sentients[36];
 static unsigned cod1SentientByEntity[2048];
 static int cod1GenericActors[32],cod1ActorImmediate[32];
-static struct {struct {float currentOrigin[3];}r;}g_entities[2048];
+typedef struct {
+ struct {float currentOrigin[3];int linked;}r;
+ struct {int number;}s;
+ int inuse,*client;
+} gentity_t;
+static gentity_t g_entities[2048];
+static struct {int*clients;} level;
+static struct {int program;unsigned epoch;}cod1GenericMapOwner={1,1};
+static int cod1ActorByEntity[2048],client,connected;
 static struct {int integer;}g_debugMove;
 static C1AC14Node claim;
 static int claimKnown,overKnown;
@@ -53,6 +61,15 @@ static int ActorLeaseValid(const cod1ActorLease_t*l){
  return l->kind==COD1_ACTOR_LEASE_PLAYER?!l->entity.slot:
    l->actorIndex<32&&cod1Actors[l->actorIndex].activation>=0&&
    cod1Actors[l->actorIndex].serial==l->serial&&ActorRefEqual(&cod1Actors[l->actorIndex].owner,&l->entity);
+}
+static int G_Cod1PlayerLifetimeOwnsSentient(const GscEntityRef*r,unsigned serial){
+ return connected&&serial==301&&ActorRefEqual(r,&cod1Sentients[0].lease.entity);
+}
+static int G_Cod1EntityCapture(gentity_t*e,GscEntityRef*out){
+ unsigned slot=(unsigned)(e-g_entities);
+ if(slot>=2046||!e->inuse||!cod1SentientByEntity[slot])return 0;
+ *out=cod1Sentients[cod1SentientByEntity[slot]-1].lease.entity;
+ return 1;
 }
 static int ActorMapCoverTravel(const cod1ActorRecord_t*a){return a->combat.active&&a->travel;}
 static int ActorMapCombatTravel(const cod1ActorRecord_t*a){return ActorMapCoverTravel(a);}
@@ -101,12 +118,12 @@ static int scan(const cod1ActorLease_t*self){
  assert(!memcmp(before,cod1Actors,sizeof(before)));
  if(!ok){assert(!contact.serial);return -1;}
  if(!contact.serial)return 32;
- assert(ActorLeaseValid(&contact));return (int)contact.actorIndex;
+ assert(ActorLeaseValid(&contact));return contact.kind==COD1_ACTOR_LEASE_PLAYER?33:(int)contact.actorIndex;
 }
 int main(void){
  for(unsigned i=0;i<32;i++)cod1Actors[i].activation=-1;
  const cod1ActorLease_t self=bind(18,3,121,0),first=bind(6,7,130,29),next=bind(9,1,120,-1);
- const cod1ActorLease_t player={{1,0,4},99,0,COD1_ACTOR_LEASE_PLAYER,301};
+ const cod1ActorLease_t player={{1,0,4},~0u,0,COD1_ACTOR_LEASE_PLAYER,301};
  cod1Sentients[0].lease=player;cod1SentientByEntity[0]=1;
  cod1ActorRecord_t*a=cod1Actors+18,*b=cod1Actors+6,*c=cod1Actors+9;
  float*x=g_entities[self.entity.slot].r.currentOrigin;
@@ -196,6 +213,51 @@ int main(void){
  a->mapPath.contact.entity.generation++;
  assert(scan(&self)<0&&!ActorMapContactDispatch(&self,a,100));
  a->mapPath.contact=player;assert(scan(&self)<0);
+ {
+  gentity_t*ent=g_entities+121;
+  cod1ActorRecord_t before;
+  unsigned char saved[C1PF_BYTES];memcpy(saved,p,sizeof(saved));
+  ent->s.number=121;ent->inuse=cod1ActorByEntity[121]=1;
+  connected=g_entities[0].inuse=g_entities[0].r.linked=1;
+  level.clients=g_entities[0].client=&client;
+  a->mapPath.contact=first;before=*a;
+  G_Cod1MapActorPlayerContact(g_entities,ent);
+  assert(!memcmp(a,&before,sizeof(before))); /* first contact wins */
+  a->mapPath.contact=(cod1ActorLease_t){0};
+  cod1GenericMapOwner.epoch=2;G_Cod1MapActorPlayerContact(g_entities,ent);
+  assert(!a->mapPath.contact.serial);cod1GenericMapOwner.epoch=1;
+  G_Cod1MapActorPlayerContact(g_entities,ent);
+  assert(scan(&self)==33&&ActorMapContactHeld(&self,a)&&!ActorMapContactPeer(&self,&player));
+  assert(a->mapPath.contact.actorIndex==~0u);
+  x[0]=0;g_entities[0].r.currentOrigin[0]=29.99f;
+  assert(ActorMapContactDispatch(&self,a,100)&&a->mapPath.contact.serial==301);
+  assert(!memcmp(saved,p,sizeof(saved)));
+#define BAD_CLIENT(field,value) do{unsigned char raw[sizeof(field)];memcpy(raw,&(field),sizeof(field));(field)=(value);\
+  before=*a;assert(scan(&self)<0&&!ActorMapContactDispatch(&self,a,100));\
+  assert(!memcmp(a,&before,sizeof(before)));memcpy(&(field),raw,sizeof(field));}while(0)
+  BAD_CLIENT(connected,0);
+  BAD_CLIENT(level.clients,NULL);
+  BAD_CLIENT(g_entities[0].client,NULL);
+  BAD_CLIENT(g_entities[0].inuse,0);
+  BAD_CLIENT(g_entities[0].r.linked,0);
+  BAD_CLIENT(a->mapPath.contact.entity.generation,5);
+  BAD_CLIENT(a->mapPath.contact.entity.epoch,2);
+  BAD_CLIENT(a->mapPath.contact.entity.slot,121);
+  BAD_CLIENT(a->mapPath.contact.serial,300);
+  BAD_CLIENT(a->mapPath.contact.sentientIndex,3);
+  BAD_CLIENT(a->mapPath.contact.kind,COD1_ACTOR_LEASE_ACTOR);
+#undef BAD_CLIENT
+  g_entities[0].r.currentOrigin[0]=37.5f;b->mapPath.contact=self;
+  assert(ActorMapContactDispatch(&self,a,100)&&!a->mapPath.contact.serial);
+  assert(b->mapPath.contact.serial==self.serial&&!memcmp(saved,p,sizeof(saved)));
+  G_Cod1MapActorPlayerContact(g_entities,ent);
+  C1PFSetShort(p,0x380,4);C1PFSetFloat(p,0x398,-1);
+  g_entities[0].r.currentOrigin[0]=30;
+  assert(ActorMapContactDispatch(&self,a,100)&&!a->mapPath.contact.serial);
+  assert(a->scriptedController.requestedCategory260==1&&b->mapPath.contact.serial==self.serial);
+  a->scriptedController.requestedCategory260=0;memcpy(p,saved,sizeof(saved));
+  puts("PASS actual PM binding, 11 stale player cases and both releases without an Actor slot");
+ }
  a->mapPath.contact=first;
  a->mapPath.timeout=600;
  b->mapPath.contact=self;
@@ -233,11 +295,14 @@ def main():
     motion = (host / "g_cod1_actor_path_step.inc").read_text(encoding="utf-8")
     route = (host / "g_cod1_actor_map_route.inc").read_text(encoding="utf-8")
     parts = []
-    for source, names in [(motion, ["ActorMapContactPeer", "ActorMapContactTravel", "ActorMapContactHeld"]),
+    for source, names in [(motion, ["ActorMapContactPeer", "ActorMapContactTravel", "ActorMapPlayerObstacle",
+                                    "ActorMapSeparationPeer", "ActorMapContactHeld"]),
                           (route, ["ActorMapRouteFailure", "ActorMapStopScan", "ActorMapStopClear", "ActorMapContactDispatch"])]:
         for name in names:
             start = source.index("static int " + name + "(")
             parts.append(source[start:source.index("\n}", start) + 2])
+    start = route.index("void G_Cod1MapActorPlayerContact(")
+    parts.append(route[start:route.index("\n}", start) + 2])
     code = CHECK.replace("/* actual code */", "\n".join(parts))
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
     with tempfile.TemporaryDirectory() as work:
