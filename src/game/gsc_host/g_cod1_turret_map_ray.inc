@@ -124,6 +124,7 @@ static int TurretShotMapRay(C1TSTicket*t,const c1tsPlan_t*plan,C1TSRecord*next,t
   *stage=30+(int)i;
   if(!TurretRayApply(t,&v,contacts+i))return 0;
  }
- t->hasVictim=tr->fraction<1&&tr->entityNum!=ENTITYNUM_WORLD&&!v.hull.serial;
+ t->brush=v.brush;
+ t->hasVictim=tr->fraction<1&&tr->entityNum!=ENTITYNUM_WORLD&&!v.hull.serial&&!v.brush.owner.epoch;
  return 1;
 }

@@ -255,9 +255,11 @@ static int ActorBulletStrikeCurrent(const C1ActorBulletStrike*);
 static int ActorBulletStrikeCommit(const C1ActorBulletStrike*);
 extern int MapSessionActorBullet(int(*)(void*),void*,const GscActorLookRequest*,
                                  const GscEntityRef*,int,int,int,const GscEntityRef*);
+#include "g_cod1_bullet_brush.h"
 typedef struct {
  cod1ActorLease_t player;
  cod1VehicleBullet_t hull;
+ C1BulletBrush brush;
  gclient_t*client;
  playerState_t before;
  c1ab14Player_t after;
@@ -303,6 +305,7 @@ static int ActorBulletPlayerCurrent(const C1ActorBulletContact*v){
 
 static int ActorBulletContactCurrent(const C1ActorBulletContact*v){
  if((unsigned)v->allies>13u||v->strikes>13u||v->strikes+v->allies>13u||
+    (v->brush.owner.epoch&&(v->hull.serial||!BulletBrushCurrent(&v->brush)))||
     (v->hull.serial&&!G_Cod1VehicleBulletCurrent(&v->hull)))return 0;
  for(unsigned i=0;i<v->strikes;++i)
   if(!ActorBulletStrikeCurrent(v->struck+i))return 0;
@@ -429,10 +432,12 @@ static int ActorBulletRay(const C1ActorRay*c,C1ActorBulletContact*v,cod1Location
    * 492BD recurses only through a Sentient. A vehicle terminates it. */
   if(trace->entityNum!=0){
    *stage=10;
-   return c->mapEye&&trace->entityNum<level.num_entities&&trace->entityNum!=query->owner&&
-     trace->entityNum!=c->entity.slot&&!v->hull.serial&&
-     G_Cod1EntityCapture(g_entities+trace->entityNum,&ref)&&
-     G_Cod1VehicleBulletRead(&ref,damage,&v->hull);
+   if(!c->mapEye||trace->entityNum>=level.num_entities||trace->entityNum>=ENTITYNUM_WORLD||
+      trace->entityNum==query->owner||trace->entityNum==c->entity.slot||v->hull.serial||
+      v->brush.owner.epoch||!G_Cod1EntityCapture(g_entities+trace->entityNum,&ref))return 0;
+   if(R200BrushShape(g_entities+trace->entityNum))
+    return BulletBrushRead(&v->brush,&ref,&hit,query->mask);
+   return G_Cod1VehicleBulletRead(&ref,damage,&v->hull);
   }
   *stage=3;
   if(!c->mapEye||!ActorPlayerContactCapture(c->entity.epoch,v,trace->entityNum))return 0;
@@ -508,10 +513,18 @@ static int ActorShoot(C1ALCall*c,const GscActorLookRequest*q,GscActorLookReply*o
  memcpy(basis[1],actor.nativeData.orientation.lookright,12);memcpy(basis[2],actor.nativeData.orientation.lookup,12);
  if(!C1TB_EndPoint(basis[0],basis[1],basis[2],muzzle.origin,0,&seed,end))return 0;
  C1B14TraceRequest(&query,c->entity.slot,rifle,muzzle.origin,end);
- if(!ActorBulletTrace(c,&contact,&query,&trace,basis[0],sentient.defaults.team,rifle,damage,&stage))goto done;
+ if(!ActorBulletTrace(c,&contact,&query,&trace,basis[0],sentient.defaults.team,rifle,damage,&stage)){
+  if(stage==10&&trace.entityNum>0&&trace.entityNum<level.num_entities&&trace.entityNum<ENTITYNUM_WORLD){
+   const gentity_t*e=g_entities+trace.entityNum;
+   G_Printf("[actor shoot] refused owner=%u tick=%d hit=%d class=%.48s type=%d model=%d brush=%d linked=%d damageable=%d contents=%08x trace=%08x\n",
+    c->entity.slot,c->now,trace.entityNum,e->inuse&&e->classname?e->classname:"-",e->s.eType,e->s.modelindex,
+    e->r.bmodel,e->r.linked,e->takedamage,(unsigned)e->r.contents,(unsigned)trace.contents);
+  }
+  goto done;
+ }
  stage=7;
  shotEvent=TurretShotAllocate(muzzle.origin,&events[0]);if(!shotEvent)goto done;
- if(trace.fraction<1&&(trace.entityNum==ENTITYNUM_WORLD||contact.hull.serial)){impactEvent=TurretShotAllocate(trace.endpos,&events[1]);if(!impactEvent)goto done;}
+ if(trace.fraction<1&&(trace.entityNum==ENTITYNUM_WORLD||contact.hull.serial||contact.brush.owner.epoch)){impactEvent=TurretShotAllocate(trace.endpos,&events[1]);if(!impactEvent)goto done;}
  if(!ActorLookFence(c)||oldSeed!=cod1TurretShotRandom.crt||memcmp(&ownerBody,g_entities+c->entity.slot,sizeof(ownerBody))||revision!=CW_RegistryRevision()||memcmp(&actor,cod1Actors+c->lease.actorIndex,sizeof(actor))||
     memcmp(&sentient,cod1Sentients+c->lease.sentientIndex,sizeof(sentient)))goto done;
  stage=8;
@@ -572,8 +585,10 @@ static int ActorShoot(C1ALCall*c,const GscActorLookRequest*q,GscActorLookReply*o
   shotEvent->s.clientNum=c->entity.slot;shotEvent->s.otherEntityNum=c->entity.slot;shotEvent->r.svFlags&=~SVF_NOCLIENT;trap_LinkEntity(shotEvent);
  }
  if(impactEvent&&G_Cod1EntitySameAllocation(&events[1])){
+  if(contact.brush.owner.epoch&&!BulletBrushCurrent(&contact.brush)){TurretShotDrop(&events[1]);return ok;}
   impactEvent=g_entities+events[1].slot;impactEvent->s.eType=ET_EVENTS+EV_BULLET_HIT_WALL;
   CI_WriteEvent(&impactEvent->s,&trace,trace.endpos,query.start,end,weapon,rifle);
+  if(contact.brush.owner.epoch)BulletBrushEvent(&impactEvent->s,&contact.brush);
   impactEvent->s.otherEntityNum=c->entity.slot;impactEvent->r.svFlags&=~SVF_NOCLIENT;trap_LinkEntity(impactEvent);
  }
  if(g_debugMove.integer>1)

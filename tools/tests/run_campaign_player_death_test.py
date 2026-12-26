@@ -44,6 +44,7 @@ int G_Cod1GscNativeCampaignActive(void){return campaign;}
 static int TurretShotSentient(const GscEntityRef*q,cod1ActorLease_t*l,int*team){
  l->entity=*q;l->kind=COD1_ACTOR_LEASE_PLAYER;l->serial=7;*team=2;return leaseOK;
 }
+#include "gsc_host/g_cod1_bullet_brush.h"
 @CONTACT@
 #define ActorLookFence(c) (fence)
 #define ActorBulletContactCurrent(c) (fence)

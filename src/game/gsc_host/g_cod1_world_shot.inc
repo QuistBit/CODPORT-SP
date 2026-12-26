@@ -1,5 +1,6 @@
 #include "../bg_cod1_vehicle_launch14.h"
 #include "../bg_cod1_vehicle_flash.h"
+#include "g_cod1_bullet_brush.h"
 /* 32090 and 40750 share the 48BD0 ray. World takes an explicit
  * start and destination. Vehicles fire along each resolved flash
  * and emit a single weapon event in the caller after the volley. */
@@ -52,16 +53,18 @@ int G_Cod1MapTriggerRandom(uint32_t *draw){
  * Index+1 is the exact registered CW row and can name a non-inventory
  * weapon. Never replace one script weapon by a similar player rifle. */
 static int WorldRayEvent(const cod1WorldShot_t *shot,const C1WorldRay *r,const trace_t *trace,
-                         const cod1LocationTraceRequest_t *ray,int rifle){
+                         const cod1LocationTraceRequest_t *ray,int rifle,const C1BulletBrush *brush){
     GscEntityRef ref={0};
     gentity_t *e;
     if(!C1WSPost(shot,SH_CHECK,NULL,0))return 0;
     e=TurretShotAllocate(trace?trace->endpos:shot->request->start,&ref);
     if(!e||!C1WSPost(shot,SH_CHECK,NULL,0)||ref.slot>=ENTITYNUM_WORLD||
-       !G_Cod1EntitySameAllocation(&ref)||e!=g_entities+ref.slot)goto fail;
+       !G_Cod1EntitySameAllocation(&ref)||e!=g_entities+ref.slot||
+       (brush&&!BulletBrushCurrent(brush)))goto fail;
     if(trace){
         e->s.eType=ET_EVENTS+EV_BULLET_HIT_WALL;
         CI_WriteEvent(&e->s,trace,trace->endpos,ray->start,ray->end,r->inventory,rifle);
+        if(brush)BulletBrushEvent(&e->s,brush);
     }else{
         e->s.eType=ET_EVENTS+EV_FIRE_WEAPON;
         e->s.clientNum=ENTITYNUM_WORLD;
@@ -147,6 +150,7 @@ static int WorldRayTrace(const cod1WorldShot_t *shot,C1WorldRay *r,
         cod1LocationTraceResult_t hit={0};
         const trace_t *t=&hit.trace;
         GscEntityRef ref;
+        C1BulletBrush brush={0};
         int struck=1;
         if(trap_Cod1LocationTrace(&input,&hit)!=COD1_SPATIAL_OK||
            memcmp(&input,&ray,sizeof(input))||!C1WSPost(shot,SH_CHECK,NULL,0)||
@@ -157,19 +161,22 @@ static int WorldRayTrace(const cod1WorldShot_t *shot,C1WorldRay *r,
         if(t->fraction<1&&t->entityNum!=ENTITYNUM_WORLD&&
            (t->entityNum>=level.num_entities||t->entityNum==ray.owner||
             !G_Cod1EntityCapture(g_entities+t->entityNum,&ref)))return 0;
+        if(!hit.part.kind&&t->fraction<1&&t->entityNum>0&&t->entityNum<ENTITYNUM_WORLD&&
+           R200BrushShape(g_entities+t->entityNum)&&!BulletBrushRead(&brush,&ref,&hit,ray.mask))return 0;
         /* 44170 is per segment, including a miss. Damage notification
          * precedes threshold checks and the impact on the blocking body. */
         if(!G_Cod1WorldShotTriggers(shot,ray.start,t->endpos,damage,rifle)||
            !C1WSPost(shot,SH_CHECK,NULL,0))return 0;
         if(t->fraction==1)return 1;
-        if(t->entityNum==ENTITYNUM_WORLD)return WorldRayEvent(shot,r,t,&ray,rifle);
+        if(t->entityNum==ENTITYNUM_WORLD)return WorldRayEvent(shot,r,t,&ray,rifle,NULL);
         if(!G_Cod1EntitySameAllocation(&ref))return 0;
         if(hit.part.kind){
             if(!ActorDirectHit(NULL,shot,&hit,dir,damage))return 0;
         }else if(!t->entityNum){
             if(!WorldRayPlayer(shot,t->endpos,dir,damage,&struck))return 0;
         }else{
-            return WorldRayVehicle(shot,&ref,damage)&&WorldRayEvent(shot,r,t,&ray,rifle);
+            if(brush.owner.epoch)return BulletBrushCurrent(&brush)&&WorldRayEvent(shot,r,t,&ray,rifle,&brush);
+            return WorldRayVehicle(shot,&ref,damage)&&WorldRayEvent(shot,r,t,&ray,rifle,NULL);
         }
         if(struck&&(!rifle||(damage/=2)<=0))return 1;
         if(!G_Cod1EntitySameAllocation(&ref)||!C1WSPost(shot,SH_CHECK,NULL,0))return 0;
@@ -250,7 +257,7 @@ static int WorldRayFire(const cod1WorldShot_t *input,int item,const float axis[3
     if(!WorldRayTrace(&shot,&r,start,dir,end,rifle,(int)amount))
         return WorldRayError(error,cap,"physical shot or trigger delivery failed");
     if(r.vehicle)return C1WSPost(&shot,SH_CHECK,NULL,0);
-    if(!WorldRayEvent(&shot,&r,NULL,NULL,rifle))
+    if(!WorldRayEvent(&shot,&r,NULL,NULL,rifle,NULL))
         return WorldRayError(error,cap,"source event could not be published");
     return C1WSPost(&shot,SH_DISCHARGE,NULL,0);
 }
