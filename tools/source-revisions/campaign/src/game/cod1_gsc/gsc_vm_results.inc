@@ -1156,9 +1156,11 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
                 i->kind==I_THREAD?0:
                 (i->receiver_binding_kind==GSC_RECEIVER_TARGET_LOCAL_SCRIPT||
                  i->receiver_binding_kind==GSC_RECEIVER_TARGET_QUALIFIED_SCRIPT)?0:-1;
-            /* Keep native argument policy separate from original script
-             * args RTL -> receiver -> callee sequencing. */
-            if(target>=0) {
+            /* The native DoDamage command also consumes point, amount,
+             * then receiver. Keep the saved argument cursor across waits. */
+            if(target>=0||(i->kind==I_METHOD&&
+               i->receiver_binding_kind==GSC_RECEIVER_TARGET_ENTITY_NATIVE&&
+               i->receiver_native_target==ENTITY_METHOD_DO_DAMAGE)) {
                 while(p->argument<i->argc) {
                     n=i->argc-1-p->argument;
                     status=results_eval_first56(r,task,f,i->args[n],&p->args[n],i->line,budget,&entryRead);

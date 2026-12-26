@@ -554,6 +554,28 @@ static void fanout(int stack,int count){
     check(&t,gsc_r237_advance_exclusive(t.vm,gen),"close fanout");
     finish(&t,index);
 }
+static void damage_order(int stack){
+    Trial t;
+    start(&t,stack,0,
+        "main(){e=getent(\"actor\",\"targetname\");level thread shared\\helper::hit(e);}",
+        "unused(){}",
+        "hit(e){victim(e) DoDamage(amount(),point());shared\\record::emit(5);}"
+        "victim(e){shared\\record::emit(4);return e;}"
+        "amount(){shared\\record::emit(3);return 300;}"
+        "point(){shared\\record::emit(1);wait 0.05;shared\\record::emit(2);return (12,8,2);}");
+    setup_actor(&t);
+    cod1ActorRecord_t*a=cod1Actors;
+    gentity_t*e=g_entities+actor.slot;
+    e->health=a->nativeData.entity.health=100;a->allowDeathCC=1;
+    bucket(&t,50);
+    expect(&t,0,1);
+    check(&t,t.count==1&&!commands&&e->health==100,"damage point suspended");
+    session.busy=1;bucket(&t,100);session.busy=0;
+    for(int i=1;i<5;i++)expect(&t,i,i+1);
+    check(&t,commands==1&&hits==1&&done==1&&!a->alive&&e->health==-999,"damage arguments");
+    finish(&t,5);
+}
+
 static void scripted(int stack,int hp,int protection,int allow,int ignore){
     Trial t;
     start(&t,stack,0,
@@ -824,6 +846,8 @@ int main(void){
         for(int p=0;p<=2;p++)for(int allow=0;allow<=1;allow++)for(int h=0;h<2;h++)
             scripted(stack,h?100:1,p==1?9:p==2?11:0,allow,0);
         for(int ignore=1;ignore<=3;ignore++)scripted(stack,100,0,1,ignore);
+        damage_order(stack);
+        printf("PASS mode=%d DoDamage evaluates point across wait, then amount, then receiver once\n",stack);
         printf("PASS mode=%d 15 DoDamage calls, nested script, Session clock, WORLD, prevented and ignored hits\n",stack);
         int hp[]={1,25,100,331,332,390};
         for(int i=0;i<6;i++)for(int state=9;state<=11;state+=2)
