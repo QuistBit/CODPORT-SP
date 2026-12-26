@@ -425,17 +425,40 @@ static void noticed(void){
   DENY_NOTICE(a->mapPath.source=2,a->mapPath.source=1);
   DENY_NOTICE(a->defaults.allocation.cell0120=3,a->defaults.allocation.cell0120=4);
   DENY_NOTICE(a->defaults.allocation.cell0134=1,a->defaults.allocation.cell0134=0);
-  DENY_NOTICE(a->observations.row[1].word[2]=level.time-501,a->observations.row[1].word[2]=v.stamp);
+  DENY_NOTICE(a->observations.row[1].word[2]=level.time-1001,a->observations.row[1].word[2]=v.stamp);
   DENY_NOTICE(a->observationTargets[1].serial++,a->observationTargets[1].serial--);
   DENY_NOTICE(cod1Sentients[1].defaults.team=team,cod1Sentients[1].defaults.team=3-team);
   DENY_NOTICE(cod1Sentients[0].enemy.generation++,cod1Sentients[0].enemy.generation--);
   DENY_NOTICE(alive=0,alive=1);
   DENY_NOTICE(g_entities[target.entity.slot].r.currentOrigin[1]=INFINITY,g_entities[target.entity.slot].r.currentOrigin[1]=1700);
-#undef DENY_NOTICE
   assert(ActorMapNoticeRead(&owner,a,level.time,&v)&&!memcmp(&v,&before,sizeof(v)));
   assert(!queries&&!cod1Sight);++count;
  }
  printf("PASS %d stationary enemy selections, both teams, 10 actions and %d rejections\n",count,count*11);
+}
+static void hiddenHeading(void){
+ int count=0;
+ for(unsigned age=501;age<=1000;++age)for(int source=1;source<=3;++source){
+  C1MapNotice v,before;
+  cod1ActorRecord_t*a=reset(2,1,250050-age).actor;
+  const float half=.5f;
+  a->alive=1;a->mapPath.source=source;a->mapPath.category=source==1?7:1;
+  a->defaults.allocation.cell0120=4;a->scriptedController.timer28=500;
+  a->observations.row[1].word[1]=0;
+  assert(ActorMapNoticeRead(&owner,a,level.time,&v));
+  assert(v.target.serial==target.serial&&v.stamp==250050-age&&v.action==500);
+  assert(!v.face&&!v.visibility&&v.team==2);
+  before=v;
+  DENY_NOTICE(a->scriptedController.timer28=211,a->scriptedController.timer28=500);
+  DENY_NOTICE((cod1Sentients[0].defaults.team=1,cod1Sentients[1].defaults.team=2),
+              (cod1Sentients[0].defaults.team=2,cod1Sentients[1].defaults.team=1));
+  DENY_NOTICE(memcpy(a->observations.row[1].word+1,&half,4),a->observations.row[1].word[1]=0);
+  DENY_NOTICE(a->observations.row[1].word[2]=level.time-1001,a->observations.row[1].word[2]=v.stamp);
+  assert(ActorMapNoticeRead(&owner,a,level.time,&v)&&!memcmp(&v,&before,sizeof(v)));
+  assert(!queries&&!cod1Sight);++count;
+ }
+#undef DENY_NOTICE
+ printf("PASS %d retained hidden route headings and %d direct or stale rejections\n",count,count*4);
 }
 static void goalCombat(void){
  const int age[]={0,1,249,250,251,500,700,4000};
@@ -556,7 +579,7 @@ static void deadline(void){
 int main(void){
  goalCombat();
  deadline();
- noticed();
+ noticed();hiddenHeading();
  peerShot();
  shootBeforeTarget();
  refreshEyes();

@@ -49,7 +49,7 @@ static int ActorMapNoticeRead(const cod1ActorLease_t*l,const cod1ActorRecord_t*a
     v.target.sentientIndex==l->sentientIndex||!ActorLeaseValid(&v.target)||
     (v.target.kind!=COD1_ACTOR_LEASE_ACTOR&&v.target.kind!=COD1_ACTOR_LEASE_PLAYER)||
     (v.team==2&&v.target.kind!=COD1_ACTOR_LEASE_ACTOR)||
-    !ActorMapSightFraction(a,&v.target,now,500,&v.visibility)||
+    !ActorMapSightFraction(a,&v.target,now,1000,&v.visibility)||
     cod1Sentients[v.target.sentientIndex].defaults.team!=3-v.team)return 0;
  v.stamp=a->observations.row[v.target.sentientIndex].word[2];
  v.offset=a->orientWord130;
@@ -59,7 +59,10 @@ static int ActorMapNoticeRead(const cod1ActorLease_t*l,const cod1ActorRecord_t*a
   * Team two checks sight unless sidestepping. Its hidden branch uses
   * 552C0, which retains the heading at a stop. */
  v.face=v.team==1||v.action==211||v.visibility>0;
- if(a->mapPath.source!=1&&v.face)return 0;
+ /* 55700 checks a hidden enemy on a one-second interval before
+  * following 552C0. Direct facing still needs a recent sample here
+  * because this call has no node lookup for 55560. */
+ if(v.face&&(a->mapPath.source!=1||(uint32_t)now-v.stamp>500u))return 0;
  memcpy(out,&v,sizeof(v));return 1;
 }
 
