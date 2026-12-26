@@ -109,7 +109,7 @@ static int EntityLinkScripted(const cod1ActorRecord_t*a){
 static int EntityLinkDetachRecord(const GscEntityRef*r,const C1EntityLink*link){
     (void)r;(void)link;assert(!"actor passed to model detach");return 0;
 }
-static int EntityLinkPose(const GscEntityRef*r,gentity_t*e,const float*o,const float*a,int i){
+static int EntityLinkPublishPose(const GscEntityRef*r,gentity_t*e,const float*o,const float*a,int i){
  assert(EntityLinkSame(r,&child));
  assert(e==g_entities+child.slot&&o==e->r.currentOrigin&&a==e->r.currentAngles&&!i);
  if(explicitUnlink)assert(cod1NormalRecords[1]&&cod1Actors[1].scriptedAux.record==FRESH_AUX_OWNED);

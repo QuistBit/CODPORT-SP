@@ -258,11 +258,16 @@ static int EntityLinkScriptedFrame(const cod1ActorLease_t *lease,float parent[12
     cod1EntityLinkBusy=0;cod1EntityLinkCancelled=0;
     return ok&&ActorLeaseValid(lease)&&EntityLinkScripted(cod1Actors+lease->actorIndex);
 }
-static int EntityLinkPose(const GscEntityRef*r,gentity_t*e,const float*o,const float*a,int interpolated){
- if(G_Cod1TurretFactoryOwns(r))
-    return G_Cod1TurretFactoryMove(r,o,a,interpolated);
+/* Pure body projection is also used on the delete transaction's copy. */
+static void EntityLinkPose(gentity_t*e,const float*o,const float*a,int interpolated){
  vec3_t origin,angles;memcpy(origin,o,12);memcpy(angles,a,12);G_SetOrigin(e,origin);G_SetAngle(e,angles);memcpy(e->s.origin,o,12);memcpy(e->s.angles,a,12);
  if(interpolated){e->s.pos.trType=TR_INTERPOLATE;e->s.apos.trType=TR_INTERPOLATE;}
+}
+static int EntityLinkPublishPose(const GscEntityRef*r,gentity_t*e,const float*o,const float*a,int interpolated){
+ if(!r||r->slot>=MAX_GENTITIES||g_entities+r->slot!=e)return 0;
+ if(G_Cod1TurretFactoryOwns(r))
+    return G_Cod1TurretFactoryMove(r,o,a,interpolated);
+ EntityLinkPose(e,o,a,interpolated);
  return 1;
 }
 /* A normal record can start before or after linkto. Both operations
@@ -359,7 +364,7 @@ static int EntityLinkDetachChecked(const GscEntityRef*r,int preserve,const cod1A
  if(preserve&&!l->actorSerial&&G_Cod1EntitySameAllocation(r)&&!EntityLinkDetachRecord(r,l))return 0;
  if(preserve&&G_Cod1EntitySameAllocation(r)){
     e=g_entities+r->slot;
-    if(!EntityLinkPose(r,e,e->r.currentOrigin,e->r.currentAngles,0))return 0;
+    if(!EntityLinkPublishPose(r,e,e->r.currentOrigin,e->r.currentAngles,0))return 0;
  }
  *cursor=l->next;
  if(l->named){memset(cod1LinkTags+r->slot,0,sizeof(C1LinkTag));l->named=0;}
@@ -663,7 +668,7 @@ int G_Cod1EntityLinkRunEntity(gentity_t*e){
     !C1EL_Multiply(before.local,frame,world)||!C1EL_Angles(world,angles))goto done;
  if(before.triggerKind)previous=e->r;
  memcpy(parentOrigin,g_entities[parent.slot].r.currentOrigin,12);memcpy(parentAngles,g_entities[parent.slot].r.currentAngles,12);
- if(!EntityLinkPose(&child,e,world+9,angles,1))goto done;
+ if(!EntityLinkPublishPose(&child,e,world+9,angles,1))goto done;
  pos=e->s.pos;apos=e->s.apos;trap_LinkEntity(e);
  ok=(!before.named || (G_Cod1LinkReadStamp(&child)==turn && EntityLinkModelCurrent(&parent,cod1LinkTags+child.slot))) &&
     !cod1EntityLinkCancelled&&EntityLinkMap()&&level.time==now&&G_Cod1EntityMapEpoch()==epoch&&G_Cod1EntitySameAllocation(&child)&&G_Cod1EntitySameAllocation(&parent)&&!memcmp(&before,cod1EntityLinks+child.slot,sizeof(before))&&!memcmp(parentOrigin,g_entities[parent.slot].r.currentOrigin,12)&&!memcmp(parentAngles,g_entities[parent.slot].r.currentAngles,12)&&!memcmp(world+9,e->r.currentOrigin,12)&&!memcmp(angles,e->r.currentAngles,12)&&!memcmp(&pos,&e->s.pos,sizeof(pos))&&!memcmp(&apos,&e->s.apos,sizeof(apos))&&!memcmp(world+9,e->s.origin,12)&&!memcmp(angles,e->s.angles,12);
