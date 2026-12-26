@@ -101,10 +101,11 @@ static C1ActorEyeCache cod1ActorEyes[4];
 static int ActorGoalLease(const Ref*r,cod1ActorLease_t*out){
  return target.kind==COD1_ACTOR_LEASE_ACTOR&&SentientLeaseForEntity(r,out);
 }
+static int priorAge;
 static int ActorMapEyeRead(const cod1ActorLease_t*t,int now,C1MapEyeRead*f,int verify){
  assert(now==level.time);
- if(verify&&f->tick!=now)return 0;
- f->tick=now;
+ if(verify&&f->tick!=now-priorAge)return 0;
+ f->tick=now-priorAge;
  return validQuest&&ActorLeaseValid(t);
 }
 static const gentity_t*G_Cod1CompletedLocalPlayer(void){return g_entities;}
@@ -112,8 +113,21 @@ static float BG_Cod1LeanEyeHeight(const playerState_t*p){return p->height;}
 static int C1TeleportFinite(const float*p){return isfinite(p[0])&&isfinite(p[1])&&isfinite(p[2]);}
 typedef Ref GscEntityRef;
 typedef struct {struct {struct {cod1ActorLease_t lease;} owner;} clock;} C1MapPoseCall;
-typedef struct {cod1ActorLease_t lease;C1MapEyeRead eye;} C1ALCall;
-static struct {int busy;} cod1ActorLookOperation;
+enum { GSC_ACTOR_LOOK_SHOOT=9 };
+typedef struct { Ref entity; int now_ms,method; char tag[32]; } GscActorLookRequest;
+typedef struct { int tick; } C1ActorPoseRead;
+typedef struct {
+ cod1ActorLease_t lease;C1MapEyeRead eye;
+ const C1ActorPoseRead*poseRead;
+ Ref entity;
+ int mapEye,now;
+ size_t bytes;
+ void*mapCommand;
+ const void*copy;
+ int(*current)(void*);
+ void*ctx;
+} C1ALCall;
+static struct {int busy;void*stage;size_t bytes;} cod1ActorLookOperation;
 static int refreshFault,refreshReads;
 static int ActorMapPublishCurrent(C1MapPoseCall*p){
  return validQuest&&!cod1ActorLookOperation.busy&&ActorLeaseValid(&p->clock.owner.lease);
@@ -124,12 +138,22 @@ static int ActorLookBeginScope(C1ALCall*c,const Ref*r,int now,const void*input,s
  assert(!cmd&&eye==5&&current==ActorMapLookFrameCurrent&&current(ctx)&&!cod1ActorLookOperation.busy);
  assert(now==level.time&&n==sizeof(*r)&&!memcmp(input,r,n)&&!memcmp(copy,r,n));
  if(refreshFault==1)return 0;
+ *c=(C1ALCall){0};
  c->eye.tick=now-(refreshFault==2?50:0);c->eye.partial=refreshFault==3;
  c->lease=target;if(refreshFault==4)c->lease.serial++;
  cod1ActorLookOperation.busy=1;return 1;
 }
 static int ActorLookTagMatrix(C1ALCall*c,const char*tag,float*out){
- assert(cod1ActorLookOperation.busy&&!strcmp(tag,"BIP01 HEAD")&&c->eye.tick==level.time);
+ assert(cod1ActorLookOperation.busy&&!strcmp(tag,"BIP01 HEAD")&&c->eye.tick==level.time-priorAge);
+ if(c->current){
+  assert(c->current(c->ctx)&&ActorRefEqual(&target.entity,&c->entity));
+  assert(!memcmp(&c->lease,&target,sizeof(target))&&c->mapEye==2);
+  assert(!!c->poseRead==!!priorAge);
+  if(c->poseRead)assert(c->poseRead->tick==c->eye.tick);
+  if(refreshFault==27)g_entities[target.entity.slot].r.currentOrigin[0]++;
+  if(refreshFault==28)target.entity.generation++;
+  if(refreshFault==29)target.serial++;
+ }
  ++refreshReads;memset(out,0,64);out[0]=1;out[12]=-2169.85f;out[13]=6649.8f;out[14]=58.66f;
  if(refreshFault==5)return 0;
  if(refreshFault==6)out[12]=NAN;
@@ -142,7 +166,15 @@ static int ActorLookTagMatrix(C1ALCall*c,const char*tag,float*out){
 }
 static int ActorEyeMatrixOrigin(const float*m,float*p){memcpy(p,m+12,12);return refreshFault!=12;}
 static int ActorEyeHeading(const float*m,float*p){memcpy(p,m,12);return refreshFault!=13;}
-static int ActorLookFence(void*c){return c&&refreshFault!=14;}
+static int ActorLookFence(void*p){
+ C1ALCall*c=p;
+ return c&&refreshFault!=14&&(!c->current||c->current(c->ctx));
+}
+static int ActorPoseReadBegin(const Ref*r,int now,C1ActorPoseRead*p){
+ assert(ActorRefEqual(r,&target.entity)&&priorAge>0&&now==level.time);
+ p->tick=now-priorAge;
+ return refreshFault!=1;
+}
 typedef struct {
  cod1ActorLease_t target;
  C1MapEyeRead frame;
@@ -241,6 +273,66 @@ static void refreshEyes(void){
  }
  printf("PASS refresh 64 stale and empty target caches, %d invalid frames and mutations\n",count);
 }
+static void shootBeforeTarget(void){
+ int count=0,accepted=0;
+ for(int age=0;age<=150;age+=50)for(int slot=1;slot<4;slot++)for(int initial=0;initial<2;initial++)
+ for(int fault=0;fault<=29;fault++){
+  int occupied=0;
+  C1ActorFire f={0};
+  C1ActorEyeCache*eye=cod1ActorEyes+slot,old;
+  C1ActorPoseRead muzzle={-123};
+  C1ALCall c={0},before;
+  GscActorLookRequest q={0};
+  reset(1,1,0);target.actorIndex=slot;
+  level.time=200650;priorAge=age;refreshFault=fault;refreshReads=0;
+  q.method=GSC_ACTOR_LOOK_SHOOT;q.entity=owner.entity;q.now_ms=level.time;
+  c.entity=owner.entity;c.lease=owner;c.now=level.time;c.mapEye=2;
+  c.copy=&q;c.bytes=sizeof(q);c.poseRead=&muzzle;
+  f.target=target;f.stamp=level.time;f.frame.tick=level.time-age;
+  f.frame.partial=!age&&initial;
+  f.origin[0]=-1839;f.origin[1]=6243;f.origin[2]=16;
+  g_entities[target.entity.slot].client=NULL;
+  memcpy(g_entities[target.entity.slot].r.currentOrigin,f.origin,12);
+  memset(eye,0,sizeof(*eye));eye->valid=eye->direction=initial;eye->lease=target;
+  eye->tick=level.time-50;eye->origin[0]=777;
+  cod1ActorLookOperation.busy=1;
+  switch(fault){
+   case 1:if(!age)continue;break;
+   case 2:c.mapEye=1;break;
+   case 3:q.method=2;break;
+   case 4:q.tag[0]='x';break;
+   case 15:eye->valid=1;eye->tick=level.time+50;break;
+   case 16:eye->valid=1;eye->lease.serial++;break;
+   case 17:cod1Sentients[0].enemyKnown=0;break;
+   case 18:cod1Sentients[0].enemy.generation++;break;
+   case 19:alive=0;break;
+   case 20:validQuest=0;break;
+   case 21:cod1ActorLookOperation.stage=&occupied;break;
+   case 22:f.frame.tick--;break;
+   case 23:c.mapCommand=&occupied;break;
+   case 24:q.entity.generation++;break;
+   case 25:q.now_ms--;break;
+   case 26:c.lease.sentientIndex=target.sentientIndex;break;
+  }
+  old=*eye;before=c;
+  if(fault){
+   assert(!ActorFirePeerEye(&c,&f));
+   if(fault==11)old.tick++;
+   assert(!memcmp(&old,eye,sizeof(old)));++count;
+  }else{
+   assert(ActorFirePeerEye(&c,&f)&&ActorFirePeerCurrent(&f));
+   assert(eye->tick==level.time&&eye->origin[0]==-2169.85f&&eye->origin[2]==58.66f);
+   assert(ActorFirePeerEye(&c,&f)&&refreshReads==1);
+   ++accepted;
+  }
+  assert(cod1ActorLookOperation.busy&&!cod1ActorLookOperation.bytes);
+  assert(cod1ActorLookOperation.stage==(fault==21?&occupied:NULL));
+  cod1ActorLookOperation.stage=NULL;
+  assert(!memcmp(&c,&before,sizeof(c))&&muzzle.tick==-123);
+ }
+ cod1ActorLookOperation.busy=0;priorAge=refreshFault=0;
+ printf("PASS %d shot head refreshes before or during target turn, cache hits, %d rejected changes\n",accepted,count);
+}
 static void peerShot(void){
  int count=0;
  for(unsigned i=0;i<4;i++)for(unsigned step=0;step<64;step++){
@@ -316,6 +408,7 @@ static void noticed(void){
 int main(void){
  noticed();
  peerShot();
+ shootBeforeTarget();
  refreshEyes();
  enemyEyes();
  int total=0,bad=0;
@@ -396,10 +489,11 @@ def main():
                          (sight, "ActorMapEnemySight"), (combat, "ActorMapCombatTarget"),
                          (spawn, "ActorSightPlayer"), (eyes, "ActorMapReacquireEye"),
                          (eyes, "ActorMapReacquirePoint"), (eyes, "ActorMapRefreshEnemyHead"),
-                         (shoot, "ActorFirePeerCurrent"), (search, "ActorMapSearchEye"),
+                         (shoot, "ActorFirePeerBound"), (shoot, "ActorFirePeerCurrent"), (search, "ActorMapSearchEye"),
                          (step, "ActorMapNoticeRead")]:
         start = source.index("static int " + name + "(")
         code.append(source[start:source.index("\n}", start) + 2])
+    code.append(shoot[shoot.index("typedef struct {\n C1ALCall*shooter;"):shoot.index("static int ActorFireTargetCurrent(")])
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)
         (path / "target.c").write_text(CHECK.replace("/* notice record */", notice).replace("/* production */", "\n".join(code)), encoding="utf-8")

@@ -24,7 +24,7 @@ static uint32_t cod1ActorMissRandom=6969;
 /* shoot() may run while the VM is visiting another controller. Bind the
  * selected actor's own animated eye, origin and clock, including a
  * certified partial frame. A recycled index cannot inherit the sample. */
-static int ActorFirePeerCurrent(const C1ActorFire*f){
+static int ActorFirePeerBound(const C1ActorFire*f){
  const cod1ActorLease_t*l=&f->target;
  C1MapEyeRead frame=f->frame;
  cod1ActorLease_t actual;
@@ -32,11 +32,75 @@ static int ActorFirePeerCurrent(const C1ActorFire*f){
  if(l->kind!=COD1_ACTOR_LEASE_ACTOR||f->stamp!=level.time||!ActorGoalLease(&l->entity,&actual)||
     memcmp(l,&actual,sizeof(actual))||!ActorMapEyeRead(l,f->stamp,&frame,1))return 0;
  t=g_entities+l->entity.slot;
- return !t->client&&!memcmp(t->r.currentOrigin,f->origin,12)&&
-   f->peer.valid&&f->peer.direction&&f->peer.tick==f->stamp&&
+ return !t->client&&!memcmp(t->r.currentOrigin,f->origin,12)&&C1TeleportFinite(f->origin);
+}
+static int ActorFirePeerCurrent(const C1ActorFire*f){
+ const cod1ActorLease_t*l=&f->target;
+ return ActorFirePeerBound(f)&&f->peer.valid&&f->peer.direction&&f->peer.tick==f->stamp&&
    !memcmp(&f->peer.lease,l,sizeof(*l))&&
    !memcmp(cod1ActorEyes+l->actorIndex,&f->peer,sizeof(f->peer))&&
-   C1TeleportFinite(f->origin)&&C1TeleportFinite(f->peer.origin);
+   C1TeleportFinite(f->peer.origin);
+}
+
+/* An animscript can shoot before the target has had its turn this
+ * frame. 4FAA0 obtains the animated head once per GAME time. Borrow
+ * the target's committed pose under the existing Shoot call. Keep the
+ * muzzle read and the target read separate, including their clocks. */
+typedef struct {
+ C1ALCall*shooter;
+ const C1ActorFire*shot;
+ C1ActorEyeCache before;
+ C1ActorPoseRead prior;
+} C1FireEyeRead;
+
+static int ActorFireEyeCurrent(void*ctx){
+ C1FireEyeRead*r=ctx;
+ C1ALCall*c=r->shooter;
+ const C1ActorFire*f=r->shot;
+ const GscActorLookRequest*q=c->copy;
+ const cod1SentientRecord_t*s;
+ if(cod1ActorLookOperation.stage!=r||cod1ActorLookOperation.bytes!=sizeof(*r)||
+    c->mapEye!=2||c->mapCommand||c->bytes!=sizeof(*q)||!q||q->method!=GSC_ACTOR_LOOK_SHOOT||
+    q->tag[0]||q->now_ms!=c->now||!ActorRefEqual(&q->entity,&c->entity)||
+    !ActorLookFence(c)||!ActorFirePeerBound(f)||
+    c->lease.sentientIndex==f->target.sentientIndex)return 0;
+ s=cod1Sentients+c->lease.sentientIndex;
+ return s->enemyKnown&&ActorRefEqual(&s->enemy,&f->target.entity)&&
+    !memcmp(&r->before,cod1ActorEyes+f->target.actorIndex,sizeof(r->before));
+}
+
+static int ActorFirePeerEye(C1ALCall*c,C1ActorFire*f){
+ const cod1ActorLease_t*l=&f->target;
+ C1ActorEyeCache*cache=cod1ActorEyes+l->actorIndex,next={0};
+ C1FireEyeRead read={0};
+ C1ALCall peer;
+ float matrix[16];
+ int ok=0;
+ if(cache->valid){
+  if(cache->tick>c->now||memcmp(&cache->lease,l,sizeof(*l)))return 0;
+  if(cache->tick==c->now&&cache->direction){
+   f->peer=*cache;return ActorFirePeerCurrent(f);
+  }
+ }
+ if(cod1ActorLookOperation.stage||cod1ActorLookOperation.bytes)return 0;
+ read.shooter=c;read.shot=f;read.before=*cache;
+ cod1ActorLookOperation.stage=&read;cod1ActorLookOperation.bytes=sizeof(read);
+ peer=*c;peer.lease=*l;peer.entity=l->entity;peer.eye=f->frame;
+ peer.current=ActorFireEyeCurrent;peer.ctx=&read;peer.poseRead=NULL;
+ if(!ActorFireEyeCurrent(&read))goto done;
+ if(peer.eye.tick<c->now){
+  if(!ActorPoseReadBegin(&peer.entity,c->now,&read.prior))goto done;
+  peer.poseRead=&read.prior;
+ }
+ if(!ActorLookFence(&peer)||!ActorLookTagMatrix(&peer,"BIP01 HEAD",matrix)||
+    !ActorEyeMatrixOrigin(matrix,next.origin)||!ActorEyeHeading(matrix,next.forward)||
+    !C1TeleportFinite(next.origin)||!C1TeleportFinite(next.forward)||
+    !ActorLookFence(&peer))goto done;
+ next.lease=*l;next.tick=c->now;next.direction=next.valid=1;
+ *cache=next;f->peer=next;ok=1;
+done:
+ cod1ActorLookOperation.stage=NULL;cod1ActorLookOperation.bytes=0;
+ return ok;
 }
 static int ActorFireTargetCurrent(const C1ActorFire*f){
  const gentity_t*e;
@@ -132,8 +196,12 @@ static int ActorFireDirection(C1ALCall*c,C1ActorFire*f,cod1ActorRecord_t*a,
  if(peer){
   if(!c->mapEye||!ActorMapEyeRead(&f->target,c->now,&f->frame,0))goto fail;
   f->stamp=c->now;
-  f->peer=cod1ActorEyes[f->target.actorIndex];
-  if(!ActorFirePeerCurrent(f))goto fail;
+  if(!ActorFirePeerEye(c,f)){
+   if(error&&cap)snprintf(error,cap,"shoot: target head unavailable (actor=%u target=%u/%u tick=%d pose=%d cached=%d)",
+      c->entity.slot,f->target.entity.slot,f->target.entity.generation,c->now,
+      f->frame.tick,cod1ActorEyes[f->target.actorIndex].tick);
+   return 0;
+  }
   memcpy(v.eye,f->peer.origin,12);
  }else{
   if(f->target.kind!=COD1_ACTOR_LEASE_PLAYER||!t->client||
