@@ -295,7 +295,7 @@ static void first_visit(void){
     p->owner=l.entity;p->dynamicTargetApplied=0;p->placedTargetApplied=1;
     p->turretMount.currentStack[0]=p->critical.stack[0]=4;
     assert(ActorMapInitialGoalOwner(&l,&current)==3);
-    assert(!ActorMapFirstVisit(&l,p));
+    assert(!ActorMapFirstVisit(&l,p)&&!ActorMapFirstDispatch(&l,p));
     FAIL(p->owner.generation);FAIL(p->serial);FAIL(p->dynamicTargetApplied);
     FAIL(p->mapPath.directInit);FAIL(p->mapPath.releasedSerial);FAIL(p->mapPath.goal);
     FAIL(p->pathPlanning);FAIL(p->mapPath.contact.serial);FAIL(p->motion.busy);
@@ -332,7 +332,49 @@ static void first_visit(void){
     p->placedTargetApplied=0;assert(!ActorMapStoredGoal(&l,p));p->placedTargetApplied=1;
     placementOwner=0;assert(!ActorMapStoredGoal(&l,p));placementOwner=1;
     assert(ActorMapStoredGoal(&l,p)&&!s->rawGoal.node0040&&!s->claimGraph);
-    cod1ActorGoalBusy=0;scripted_goal(&l,p);
+    cod1ActorGoalBusy=0;
+    /* Same postinit owner, two legitimate choices. A queued PUSH wins
+     * scheduling. With no queue, use a real path and keep the same node. */
+    {
+     const cod1ActorRecord_t saved=*p;
+     C1ControllerOperation move=o;
+     Notify tracks={81+n,0,0};
+     C1GARecord registered={&tracks};
+     move.treeOwnerIdentity=tracks.ownerIdentity;
+     factory=0;
+     for(int type=1;type<=8;type++){
+      cod1Nodes[2].type=type;
+      assert(ActorMapFirstDispatch(&l,p)==3&&ActorMapFirstGoal(&l,p)&&!memcmp(p,&saved,sizeof(saved)));
+     }
+     cod1Nodes[2].type=5;
+#define BAD_FIRST(field) do{ ++field;assert(ActorMapFirstDispatch(&l,p)<0);--field; }while(0)
+     BAD_FIRST(p->spawnCompletion.program);BAD_FIRST(p->spawnCompletion.serial);
+     BAD_FIRST(p->spawnCompletion.runtime);BAD_FIRST(p->spawnCompletion.catalog);
+     BAD_FIRST(p->initialGoalAssignment);BAD_FIRST(p->goal.assignment);BAD_FIRST(p->owner.generation);
+     BAD_FIRST(p->stationaryGoal);BAD_FIRST(p->pathPlanning);BAD_FIRST(p->scriptedAux.record);
+     BAD_FIRST(p->scriptedAux.prefix);BAD_FIRST(p->critical.command_count);
+     BAD_FIRST(p->scriptedController.currentSource);BAD_FIRST(p->mapPath.frame);
+     BAD_FIRST(p->dynamicTargetApplied);BAD_FIRST(p->mapPath.directInit);
+     BAD_FIRST(p->mapPath.releasedSerial);BAD_FIRST(p->mapPath.releasedTree);
+#undef BAD_FIRST
+     placementOwner=0;assert(ActorMapFirstDispatch(&l,p)<0);placementOwner=1;
+     p->mapPath.goal=p->goal.assignment;p->mapPath.frame=move.q.step.frame_generation;
+     p->mapPath.source=move.q.step.locomotion_source=2;p->mapPath.category=1;
+     p->pathGraphReceipt=p->goalGraphReceipt;p->defaults.pathWords[0x380/4]=1;
+     before=*p;
+     assert(ActorMapOrdinaryRegistration(&move,p,&registered));
+     p->mapPath.directTree=tracks.ownerIdentity;p->mapPath.directInit=p->scriptedController.initTask;
+     p->scriptedController.selectionSerial=1;p->scriptedController.lastSelectionFrame=p->mapPath.frame;
+     p->scriptedController.currentSource=p->mapPath.source;
+     p->mapPath.frame=++move.q.step.frame_generation;
+     before=*p;
+     assert(!ActorMapFirstDispatch(&l,p)&&ActorMapOrdinaryRegistration(&move,p,&registered));
+     placementOwner=0;assert(!ActorMapOrdinaryRegistration(&move,p,&registered));placementOwner=1;
+     move.map.bank.program++;assert(!ActorMapOrdinaryRegistration(&move,p,&registered));move.map.bank.program--;
+     p->mapPath.directInit++;assert(!ActorMapOrdinaryRegistration(&move,p,&registered));
+     *p=saved;factory=1;
+    }
+    scripted_goal(&l,p);
     *p=original;cod1Nodes[2].type=1;
     s->rawGoal.position[0]=(float)(-1300+n);s->rawGoal.position[1]=8175;s->rawGoal.position[2]=172.125f;
    }
@@ -476,6 +518,7 @@ static void first_visit(void){
  }
  assert(tracked==accepted);
  printf("PASS direct tree binds, revisits and scripted comparisons across %d selections\n",tracked);
+ printf("PASS 1024 placed node dispatches, 128 first and retained run selections, stale identities\n");
  printf("PASS 128 placed cover targets through scripted PUSH, first update, rebase and POP\n");
  printf("PASS 128 placed and 128 spawned INIT owners, 1792 cover goals and 2304 unrelated node types\n");
  printf("PASS 128 mounted owners and detached tails, 128 script node goals, %d first route selections across sources, %d discarded stale or busy owners\n",accepted,refused);
@@ -629,8 +672,9 @@ def main():
     vm = (ROOT / "tools/source-revisions/campaign/src/game/cod1_gsc/gsc_vm_locomotion_main.inc").read_text(encoding="utf-8")
     initial = [function(route, "ActorMapRouteGoal"),
                function(selection, "ActorMapTurretStack"), function(selection, "ActorMapControllerStack"),
-               function(selection, "ActorMapNewController"),
-               function(ready, "ActorMapFirstVisit"), function(route, "ActorMapFirstGoal")]
+               function(selection, "ActorMapDirectInitOwner"), function(selection, "ActorMapNewController"),
+               function(ready, "ActorMapFirstVisit"), function(ready, "ActorMapFirstDispatch"),
+               function(route, "ActorMapFirstGoal")]
     initial.extend(function(selection, name) for name in (
         "ActorMapStopShape", "ActorMapStopped", "ActorMapSelectedPath", "ActorMapControllerPath", "ActorMapRouteDomain"))
     update = (ROOT / "src/game/gsc_host/g_cod1_actor_map_update.inc").read_text(encoding="utf-8")

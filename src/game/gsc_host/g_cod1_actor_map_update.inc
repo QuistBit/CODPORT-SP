@@ -103,7 +103,7 @@ static int ActorMapLiveRecord(const C1GARecord*r,const c1XAnimTree_t*tree,const 
     n>=C1GA_COUNT||p->clipNative!=cod1GenericSourceOrder.order[n])return 0;
  return ActorMapRegisteredLeaf(r,tree,n,p->mapSlot,p->mapRegistration);
 }
-/* A dynamic Actor can start its first ordinary MAIN straight from INIT.
+/* An Actor can start its first ordinary MAIN straight from INIT.
  * In this case no scripted leaf was ever registered or released. Bind the
  * actual INIT task and tree on the first successful selection. Subsequent
  * requests keep that pair even after MAIN has armed its own notifies. */
@@ -125,9 +125,7 @@ static int ActorMapOrdinaryRegistration(const C1ControllerOperation*o,
     a->mapPath.directTree==prior->mapPath.directTree&&a->mapPath.directInit==prior->mapPath.directInit&&
     !a->mapPath.releasedFrame&&!a->mapPath.releasedSelection&&!a->mapPath.releasedLeaf&&
     !a->mapPath.releasedSerial&&!a->mapPath.releasedSlot&&!a->mapPath.releasedTree&&
-    a->spawnCompletion.operation&&a->spawnCompletion.program==o->map.bank.program&&
-    a->spawnCompletion.serial==o->lease.serial&&a->spawnCompletion.runtime==m->runtime&&
-    a->spawnCompletion.catalog==m->catalog;
+    ActorMapDirectInitOwner(a,&o->lease,o->map.bank.program);
  return o->treeOwnerIdentity==a->mapPath.releasedTree&&a->mapPath.releasedSerial&&
     r->notify->serial>=a->mapPath.releasedSerial;
 }

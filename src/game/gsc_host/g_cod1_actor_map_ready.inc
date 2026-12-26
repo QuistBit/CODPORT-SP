@@ -156,7 +156,14 @@ static int ActorMapFirstVisit(const cod1ActorLease_t*l,const cod1ActorRecord_t*a
     !a->mapPath.goal&&!a->pathGraphReceipt&&!a->mapPath.contact.serial&&
     !cod1NormalRecords[i]&&!cod1MapTrees.projection[i].queued.selection&&
     ActorMapNewController(a,l,cod1GenericMapOwner.program)&&ActorControllerUnrouted(a)&&
-    ActorFactoryCompletedTarget(l,m->runtime,m->catalog)&&ActorMapFaceBound(i);
+    (!a->spawnCompletion.operation||ActorFactoryCompletedTarget(l,m->runtime,m->catalog))&&
+    ActorMapFaceBound(i);
+}
+/* The caller already checked a running route and the scripted queue.
+ * A stored position alone is not a request for this first node visit. */
+static int ActorMapFirstDispatch(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
+ if(!a->spawnCompletion.operation&&(!a->initialGoalAssignment||a->scriptedController.selectionSerial))return 0;
+ return ActorMapFirstVisit(l,a)?3:-1;
 }
 /* A placed actor can receive setgoalnode after INIT, before a scripted
  * PUSH. It has a real postinit target, but no spawn operation or MAIN.
@@ -255,10 +262,7 @@ int G_Cod1MapControllerReady(const C1MCPrepared*row,int now,uint64_t generation)
  }
  if(ready)return ready;
  ready=FoleyPrivateQueuedController(&row->lease.entity,now,generation,&serial);
- if(!ready&&cod1Actors[i].spawnCompletion.operation){
-  if(!ActorMapFirstVisit(&row->lease,cod1Actors+i))return -1;
-  return 3;
- }
+ if(!ready)return ActorMapFirstDispatch(&row->lease,cod1Actors+i);
  if(ready<0&&g_debugMove.integer){
   const cod1ActorRecord_t*a=cod1Actors+i;
   G_Printf("[map ready] refused owner=%u tick=%d source=%u top=%d resume=%d selection=%llu record=%d goal=%d motion=%d queued=%d\n",row->lease.entity.slot,now,a->scriptedController.currentSource,a->turretMount.currentTop,a->scriptedController.resumed4,a->scriptedController.selectionSerial,a->scriptedAux.record,a->goal.assigned,a->motion.active,a->critical.command_count);

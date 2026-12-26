@@ -376,16 +376,29 @@ static int ActorMapRouteDomain(const C1ControllerOperation*o,const cod1ActorReco
   (q->locomotion_source==GSC_MAP_DEATH||ActorMapControllerStack(a))&&!cod1NormalRecords[l->actorIndex]&&
   a->scriptedAux.record==FRESH_AUX_EMPTY&&a->scriptedAux.link==FRESH_LINK_UNATTACHED;
 }
-/* 4D84C can finish a dynamic Actor without queuing a scripted animation.
- * Keep its first ordinary selection distinct from both a POP and a lost
- * retained MAIN. Selection and subsequent perception repeat these checks
- * even if entering combat has changed the actual base state. */
+/* An ordinary MAIN can own the INIT tree without a preceding scripted
+ * POP. A factory completion and a placed BSP entry are distinct proofs.
+ * The latter must not acquire a factory serial by reusing an Actor slot. */
+static int ActorMapDirectInitOwner(const cod1ActorRecord_t*a,const cod1ActorLease_t*l,uint64_t program){
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ if(!program||!l->serial||a->serial!=l->serial||!a->positionPostinit||!a->targetAttempted)return 0;
+ if(a->spawnCompletion.operation)
+  return a->spawnCompletion.program==program&&a->spawnCompletion.serial==l->serial&&
+     a->spawnCompletion.runtime==m->runtime&&a->spawnCompletion.catalog==m->catalog&&
+     a->dynamicTargetApplied&&!a->placedTargetApplied;
+ return program==cod1GenericMapOwner.program&&l->entity.epoch==cod1GenericMapOwner.epoch&&
+    !a->spawnCompletion.program&&!a->spawnCompletion.serial&&!a->spawnCompletion.runtime&&
+    !a->spawnCompletion.catalog&&a->placedTargetApplied&&!a->dynamicTargetApplied&&
+    ActorRefEqual(&a->owner,&l->entity)&&FreshBootstrapTarget(l);
+}
+/* 4D84C may complete without an animation request. Only an explicit
+ * post-INIT node starts a placed Actor here. Perception can already
+ * have changed the actual state before this first selection commits. */
 static int ActorMapNewController(const cod1ActorRecord_t*a,const cod1ActorLease_t*l,uint64_t program){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
- return program&&a->alive&&a->serial==l->serial&&l->serial&&a->spawnCompletion.operation&&
-   a->spawnCompletion.program==program&&a->spawnCompletion.serial==l->serial&&
-   a->spawnCompletion.runtime==m->runtime&&a->spawnCompletion.catalog==m->catalog&&
-   a->positionPostinit&&a->targetAttempted&&a->dynamicTargetApplied&&!a->placedTargetApplied&&
+ return a->alive&&ActorMapDirectInitOwner(a,l,program)&&
+   (a->spawnCompletion.operation||(a->goal.assigned==1&&a->goal.assignment&&
+    a->initialGoalAssignment==a->goal.assignment&&a->goalGraphReceipt))&&
    !a->stationaryGoal&&m->initialized&&m->entered&&!m->invalid&&m->initTask&&
    m->actorSerial==l->serial&&m->runtime&&m->catalog&&!m->currentSource&&!m->selectionSerial&&
    !m->lastSelectionFrame&&!m->resumed4&&!m->force250&&
