@@ -4,6 +4,14 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0719 · [E0721](native-game-runtime/evidence/iteration-0719/README.md)
+
+Сценарии десанта в двух режимах VM, передача цели при повторном занятии слота бойца и состояние MG42 при подготовке графа. Пользователь подтвердил выход на десантирование в E0721. Оценки сохранены.
+
+Затронуты в технической работе — [GSC VM · задачи и кадры вызова](ENGINE_SYSTEMS_READINESS.md#s-vm), [GSC · R237, ожидания и продолжение кадра](ENGINE_SYSTEMS_READINESS.md#s-scheduler), [GSC · notify, waittill, endon и полезная нагрузка](ENGINE_SYSTEMS_READINESS.md#s-events), [Actor · создание, привязка и INIT](ENGINE_SYSTEMS_READINESS.md#s-actor), [Сценарная анимация · animscripted и MAIN](ENGINE_SYSTEMS_READINESS.md#s-scripted), [Стационарное оружие и турели](ENGINE_SYSTEMS_READINESS.md#s-turret), [Транспорт · VehicleNode, движение и события](ENGINE_SYSTEMS_READINESS.md#s-vehicles), [Здоровье, урон и события попадания](ENGINE_SYSTEMS_READINESS.md#s-damage), [PathNodes · граф, видимость и связи](ENGINE_SYSTEMS_READINESS.md#s-nodes), [Навигация · поиск пути и цель](ENGINE_SYSTEMS_READINESS.md#s-route).
+
+Критерии и оценки не изменились.
+
 ## 0718 · [E0720](native-game-runtime/evidence/iteration-0718/README.md)
 
 Исправлена остановка E0719 у укрытия 139. В Pathfinder две проверки Lite без god дошли до цели 3. После высадки бойцы ищут линию огня и стреляют. У стрелка в окне проверены 40 поз до контакта пули с бойцом другой команды. Оценки сохранены.
