@@ -126,4 +126,12 @@ static int C1AS14Separate(const float*self,const float*other,const float*root,
  return 1;
 }
 
+/* After a combat selection, 530C0 does not replace the rotated root
+ * with a neighbour step except on the category-7 branch to 50AF0. */
+static int C1AS14CombatDelta(int category,const float*self,const float*other,const float*root,
+                            int msec,float*world,C1AS14Draw draw,void*context){
+ if(category==7)return C1AS14Separate(self,other,root,msec,world,draw,context);
+ return category>=2&&category<=6&&world&&C1MMP14_Vec(world);
+}
+
 #endif

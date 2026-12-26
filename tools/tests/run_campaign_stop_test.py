@@ -21,6 +21,21 @@ static int sampleDirection(void*ctx){
  assert(r->used<2);return r->draw[r->used++];
 }
 static void compareIntervals(void){
+ {
+  const float p[3]={10,-9,4},near[3]={16,-1,5},root[3]={2,-3,1},delta[3]={-2,3,1};
+  for(int mode=0;mode<=8;mode++){
+   SeparationRandom rng={{0,32767},0};
+   float out[3];
+   memcpy(out,delta,12);
+   assert(C1AS14CombatDelta(mode,p,near,root,50,out,sampleDirection,&rng)==(mode>=2&&mode<=7));
+   assert(!rng.used);
+   if(mode==7)assert(out[0]==-2.1633307933807373f&&out[1]==-2.8844411373138428f&&out[2]==0);
+   else assert(!memcmp(delta,out,12));
+   assert(C1AS14CombatDelta(mode,p,p,root,50,out,sampleDirection,&rng)==(mode>=2&&mode<=7));
+   assert(rng.used==(mode==7?2:0));
+  }
+  puts("PASS combat contacts preserve categories 2..6 and separate only in 7");
+ }
  static const float dx[]={0,.125f,-1,3.1875f,7.25f,-15.125f,29.984375f,37.5f};
  static const float dy[]={0,-.125f,0,-1.75f,9.875f,31.25f,-26.25f,28.125f};
  static const float rx[]={0,1.25f,1.5f,1.5000001192092896f,1.502f,2,4.8125f,-6.125f};
@@ -199,6 +214,7 @@ static cod1ActorRecord_t cod1Actors[1];
 /* The detour fixture tests both entity leases. Vary their read result
  * here to exercise selection and the actual critical command queue. */
 static int ActorMapYieldState(const cod1ActorRecord_t*a){return a->pair;}
+static int ActorMapRootPeerCurrent(const cod1ActorRecord_t*a){return a->mapPath.contact.serial==22;}
 /* Stance passes no animation request. A node query here is a regression. */
 static int ActorMapPendingNode(const cod1ActorRecord_t*a,const GscActorAnimationRequest*q){
  assert(0 && "unexpected animation node read from stance");
@@ -696,6 +712,18 @@ static void validateStop(void){
  {
   cod1ActorRecord_t side=src;
   side.mapPath.category=2;side.mapPath.source=GSC_MAP_REACQUIRE;
+  /* A stopped Actor acquired a contact and +770, then left cover
+   * for a category-2 search without a path. Keep both receipts. */
+  for(int remaining=1;remaining<=500;remaining++){
+   cod1ActorRecord_t next=side,prior;
+   next.scriptedController.timer28=203;next.mapPath.contact.serial=22;
+   next.mapPath.timeout=204500;next.pair=1;next.mapPath.singleWait=0;
+   prior=next;
+   assert(ActorMapCombatRoot(&next)&&ActorMapStopDelay(&next,204500-remaining));
+   assert(!memcmp(&next,&prior,sizeof(next))&&!ActorMapStopDelay(&next,204500));
+   next.mapPath.contact.serial=21;assert(!ActorMapStopDelay(&next,204500-remaining));
+   next=prior;next.pair=-1;assert(!ActorMapStopDelay(&next,204500-remaining));
+  }
   for(int action=200;action<=215;action++){
    side.scriptedController.timer28=action;
    assert(ActorMapSelectedPath(&side)==((action>=203&&action<=206)||action==208||action==210));
@@ -763,6 +791,7 @@ static void validateStop(void){
    REFUSE_ROOT_WAIT(bad.pair=!paired);
    REFUSE_ROOT_WAIT(bad.mapPath.singleWait=2);
    REFUSE_ROOT_WAIT(bad.mapPath.contact.serial=21);
+      bad=next;bad.mapPath.contact.serial=22;assert(ActorMapCombatWait(&bad,now));
    REFUSE_ROOT_WAIT(bad.pathGraphReceipt++);
    REFUSE_ROOT_WAIT(bad.mapPath.goal++);
    REFUSE_ROOT_WAIT(bad.combat.receipt++);

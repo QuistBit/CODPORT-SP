@@ -130,7 +130,15 @@ static int ActorMapSeparationPeer(const cod1ActorLease_t*l,const cod1ActorLease_
 static int ActorMapContactHeld(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
  return l->kind==COD1_ACTOR_LEASE_ACTOR&&l->actorIndex<COD1_ACTOR_CAPACITY&&
    a==cod1Actors+l->actorIndex&&l->serial==a->serial&&ActorLeaseValid(l)&&
-   ActorMapContactState(a)&&ActorMapSeparationPeer(l,&a->mapPath.contact);
+   (ActorMapContactState(a)||ActorMapCombatRoot(a))&&ActorMapSeparationPeer(l,&a->mapPath.contact);
+}
+/* +770 and its two participants are checked separately from +11D0.
+ * A stored contact can be a third allocation, including the player. */
+static int ActorMapRootPeerCurrent(const cod1ActorRecord_t*a){
+ cod1ActorLease_t owner;
+ return ActorGoalLease(&a->owner,&owner)&&owner.kind==COD1_ACTOR_LEASE_ACTOR&&
+  owner.actorIndex<COD1_ACTOR_CAPACITY&&cod1Actors+owner.actorIndex==a&&
+  ActorMapContactHeld(&owner,a);
 }
 /* The wait can be direct (1) or inherited (2). +778 always names
  * an Actor allocation, +77C can also name a live SP client. Never
@@ -817,7 +825,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
       orientation!=(cover?1:aiming&&(!searching||m->timer28==211)?3:4)):
      (a->defaults.allocation.cell0134?a->defaults.allocation.cell0134!=1:
       (orientation!=2&&orientation!=4&&(!stopped||orientation!=5))))||
-    (a->mapPath.contact.serial&&(!stopped||!ActorMapContactHeld(l,a)))||
+    (a->mapPath.contact.serial&&((!stopped&&!aiming)||!ActorMapContactHeld(l,a)))||
     (a->mapPath.timeout>q->now&&!waiting&&(dying||!ActorMapStopDelay(a,q->now))))goto fail;
  stage=1;
  if(a->mapPath.contact.serial){
@@ -880,6 +888,8 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
  if(rootMotion){
   const cod1ActorOrientationDefaults_t*o=&a->nativeData.orientation;
   C1PredictionFacing f={0};
+  float root[3];
+  memcpy(root,t->root.translation,12);
   f.base[0]=o->pitch;f.base[1]=o->yaw;f.base[2]=o->yawCopy;
   memcpy(f.alternate,a->orientAngles138,12);memcpy(f.look,c.look,8);
   f.body=e->r.currentAngles[YAW];f.disabled=c.turn[0];f.start=c.turn[1];
@@ -890,6 +900,11 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
   if(!ActorPredictionCompute(&f,category,&t->root,t)||
      t->physics!=(category==3||category==7?1:category==5?3:category==6?4:2))goto fail;
   memcpy(plan.path,c.path,sizeof(plan.path));
+  /* 530C0 retains the contact for categories 2..6, but only
+   * category 7 invokes 50AF0. ActorPredictionCompute already picked
+   * the heading and physics and dropped the unused category-7 root. */
+  if(c.contact.serial&&!C1AS14CombatDelta(category,position,c.neighbour,root,
+      C1APU(life,0x48),t->world,ActorMapSeparationDraw,&c))goto fail;
   plan.history=c.history;plan.heading=t->desired;
   plan.step=(float)sqrt((double)t->world[0]*t->world[0]+(double)t->world[1]*t->world[1]);
  }else if(stopped){

@@ -95,6 +95,14 @@ static int SentientLeaseForEntity(const GscEntityRef*ref,cod1ActorLease_t*l){
  return ActorPerceptionMemberLease(cod1Sentients+n-1,l);
 }
 static int ActorMapYieldState(const cod1ActorRecord_t*a){return a->chain;}
+static int ActorMapCombatRoot(const cod1ActorRecord_t*a){
+ return a->alive&&a->combat.active&&a->combat.receipt==12&&!a->travel;
+}
+static int ActorGoalLease(const GscEntityRef*ref,cod1ActorLease_t*l){
+ if(ref->slot>=2046||!cod1SentientByEntity[ref->slot])return 0;
+ *l=cod1Sentients[cod1SentientByEntity[ref->slot]-1].lease;
+ return ActorRefEqual(ref,&l->entity)&&ActorLeaseValid(l);
+}
 /* actual code */
 
 static cod1ActorLease_t bind(unsigned i,unsigned s,unsigned slot,float x){
@@ -130,6 +138,27 @@ int main(void){
  float*x=g_entities[self.entity.slot].r.currentOrigin;
  unsigned char*p=a->defaults.pathWords;
  assert(scan(&self)==6&&!ActorMapStopClear(&self,100));
+ {
+  const cod1ActorRecord_t saved=*a;
+  a->alive=1;a->travel=0;a->combat.receipt=12;
+  a->defaults.allocation.cell025c=2;
+  a->chain=1;a->mapPath.timeout=600;
+  assert(!ActorMapContactState(a)&&!ActorMapRootPeerCurrent(a));
+  a->mapPath.contact=first;
+  assert(ActorMapRootPeerCurrent(a)&&ActorMapContactDispatch(&self,a,150));
+  assert(a->mapPath.contact.serial==first.serial&&a->mapPath.timeout==600);
+  cod1ActorRecord_t stale=*a;
+  assert(!ActorMapRootPeerCurrent(&stale));
+  ++a->mapPath.contact.serial;assert(!ActorMapRootPeerCurrent(a));--a->mapPath.contact.serial;
+  a->mapPath.contact.entity.generation++;assert(!ActorMapContactDispatch(&self,a,150));
+  a->mapPath.contact=first;
+  b->mapPath.contact=self;
+  x[0]=-8.5f;
+  assert(ActorMapContactDispatch(&self,a,150)&&!a->mapPath.contact.serial&&!b->mapPath.contact.serial);
+  assert(a->mapPath.timeout==600&&!a->scriptedController.requestedCategory260);
+  *a=saved;x[0]=0;
+  puts("PASS combat search carries the live peer until reciprocal release, independent of the paired deadline");
+ }
  {
   char message[128],small[6];
   for(int n=-1;n<=21;n++){
@@ -323,7 +352,7 @@ def main():
     route = (host / "g_cod1_actor_map_route.inc").read_text(encoding="utf-8")
     parts = []
     for source, names in [(motion, ["ActorMapContactPeer", "ActorMapContactState", "ActorMapPlayerObstacle",
-                                    "ActorMapSeparationPeer", "ActorMapContactHeld"]),
+                                    "ActorMapSeparationPeer", "ActorMapContactHeld", "ActorMapRootPeerCurrent"]),
                           (route, ["ActorMapRouteFailure", "ActorMapStopScan", "ActorMapRestSource", "ActorMapStopClear", "ActorMapContactDispatch"])]:
         for name in names:
             start = source.index("static int " + name + "(")

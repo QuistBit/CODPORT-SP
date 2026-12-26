@@ -5,6 +5,7 @@ static int ActorMapNewController(const cod1ActorRecord_t*,const cod1ActorLease_t
 static int ActorMapRouteGoal(const cod1ActorLease_t*,const cod1ActorRecord_t*);
 static int ActorMapTravelStop(const cod1ActorRecord_t*,int);
 static int ActorMapYieldState(const cod1ActorRecord_t*);
+static int ActorMapRootPeerCurrent(const cod1ActorRecord_t*);
 static int ActorMapOrdinaryStack(const cod1ActorRecord_t*);
 static int ActorMapSelectedPath(const cod1ActorRecord_t*);
 static int ActorMapPainStack(const cod1ActorRecord_t*);
@@ -299,6 +300,13 @@ static int ActorMapSelectedPath(const cod1ActorRecord_t*a){
    (a->pathGraphReceipt&&a->pathGraphReceipt==a->goalGraphReceipt&&
     C1PFShort((const unsigned char*)a->defaults.pathWords,0x380)>0));
 }
+/* +11D0 belongs to the allocation, not to the previous walk MAIN.
+ * 4E187 can retain it across cover EXIT and a new combat selection.
+ * This only permits carrying an existing link, never scanning for one. */
+static int ActorMapCombatRoot(const cod1ActorRecord_t*a){
+ return a->alive&&a->combat.active&&a->goalGraphReceipt&&a->combat.receipt==a->goalGraphReceipt&&
+  ActorMapSelectedPath(a)&&(ActorMapCombatSearching(a)||ActorMapCombatStationary(a)||ActorMapCoverFiring(a));
+}
 /* Enemy proximity at 53F4A starts the half-second +770 delay.
  * 52A30 retires +6F4 and +774 but leaves +770 on the Actor. On
  * success 5A670 can select the search MAIN and install a new route
@@ -308,9 +316,7 @@ static int ActorMapRootDelay(const cod1ActorRecord_t*a){
  const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
  const int count=C1PFShort(p,0x380),tail=C1PFShort(p,0x38a);
  int pair;
- if(!a->alive||!a->combat.active||!a->goalGraphReceipt||a->combat.receipt!=a->goalGraphReceipt||
-    a->mapPath.contact.serial||!ActorMapSelectedPath(a)||
-    !(ActorMapCombatSearching(a)||ActorMapCombatStationary(a)||ActorMapCoverFiring(a)))return 0;
+ if(!ActorMapCombatRoot(a)||(a->mapPath.contact.serial&&!ActorMapRootPeerCurrent(a)))return 0;
  pair=ActorMapYieldState(a);
  if(pair<0||(pair?a->mapPath.singleWait!=0:a->mapPath.singleWait!=1))return 0;
  if(!count)return !a->pathGraphReceipt&&!C1PFWord(p,0x380);
