@@ -139,16 +139,18 @@ static void publication(void){
   cod1Actors[1].pathPlanning=0;
   cod1SpawnControllerScope.lease=l;cod1SpawnControllerScope.active=1;cod1SpawnControllerScope.cancelled=0;
   g_entities[0].r.currentOrigin[0]=9999;g_entities[1].r.currentOrigin[0]=56;
+  C1ThreatIssue issue={0};
   sampleCount=0;visible=33;path.sentient=*s;
   if(traceMutation){
-   assert(!ActorMapThreatNodeSight(traceMutation==7?NULL:&read,&l,&target,&visible));
+   assert(!ActorMapThreatNodeSight(traceMutation==7?NULL:&read,&l,&target,&visible,&issue));
+   assert(issue.reason&&issue.slot==target.entity.slot&&issue.generation==target.entity.generation);
    assert(visible==33&&!s[0].observation58&&!s[1].observation58&&!path.sentient.observation58);
   }else{
-   assert(ActorMapThreatNodeSight(&read,&l,&target,&visible)&&!visible);
+   assert(ActorMapThreatNodeSight(&read,&l,&target,&visible,&issue)&&!visible&&!issue.reason);
    assert(ActorMapPerceptionSame(&read)&&s[0].nearestGraphReceipt==42&&s[1].nearestGraphReceipt==42);
    assert(!s[0].observation54&&s[0].observation59&&s[0].observation58);
    assert(s[1].observation54&&s[1].observation58&&!s[1].observation59);
-   assert(ActorMapThreatNodeSight(&read,&l,&target,&visible)&&!visible);
+   assert(ActorMapThreatNodeSight(&read,&l,&target,&visible,&issue)&&!visible&&!issue.reason);
   }
   assert(sampleCount==1&&!cod1GraphBusy);
  }
@@ -410,7 +412,9 @@ def main():
     a = route.index("static int ActorEnemyEndpoint(const cod1ActorLease_t*l,C1SentientPosition*point){")
     b = pose.index("typedef struct {\n const C1MapPerception*update;")
     same = route[route.index("static int ActorSameEndpoint("):route.index("static int ActorEnemyEndpoint(")]
-    code = CHECK.replace("@ENDPOINT@", same + route[a:route.index("\n}", a) + 2])
+    obs = (ROOT / "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_observation.inc").read_text(encoding="utf-8")
+    reject = obs[obs.index("typedef struct {const char*reason;unsigned slot,generation;} C1ThreatIssue;"):obs.index("static int ActorThreatReport(")]
+    code = CHECK.replace("@ENDPOINT@", same + reject + route[a:route.index("\n}", a) + 2])
     code = code.replace("@THREAT@", pose[b:pose.index("static int ActorMapThreatSelect(", b)])
     finish = (host / "g_cod1_actor_damage_finish.inc").read_text(encoding="utf-8")
     a = finish.index("static int ActorDamagePenalizesCover(")

@@ -464,6 +464,25 @@ typedef struct {
  int delayed,needNodes;
  C1ThreatNodes nodes;
 } C1ThreatBest;
+/* Preserve the first rejection for the caller. Never retain a pointer
+ * into either live pool across an endpoint trace or a second scan. */
+typedef struct {const char*reason;unsigned slot,generation;} C1ThreatIssue;
+static int ActorThreatReject(C1ThreatIssue*d,const cod1ActorLease_t*t,const char*reason){
+ if(!d->reason){
+  d->reason=reason;
+  if(t){d->slot=t->entity.slot;d->generation=t->entity.generation;}
+ }
+ return 0;
+}
+static int ActorThreatReport(const C1ThreatIssue*d,const cod1ActorLease_t*l,char*error,size_t cap,const char*where){
+ if(error&&cap&&!error[0]){
+  const char*why=d->reason?d->reason:"selection owner";
+  if(d->generation)snprintf(error,cap,"%s 6BA60 actor %u/%u target %u/%u: %s",where,
+   l->entity.slot,l->entity.generation,d->slot,d->generation,why);
+  else snprintf(error,cap,"%s 6BA60 actor %u/%u: %s",where,l->entity.slot,l->entity.generation,why);
+ }
+ return 0;
+}
 static int ActorThreatDelay(const cod1ActorLease_t*l,const cod1ActorLease_t*t,
  const c1per14Row_t*row,int*out){
  const cod1SentientRecord_t*s=cod1Sentients+l->sentientIndex;
@@ -476,25 +495,25 @@ static int ActorThreatDelay(const cod1ActorLease_t*l,const cod1ActorLease_t*t,
 }
 /* 6AFCD supplies 1, permitting a deferred candidate until a preferred
  * non-deferred candidate is accepted. Keep physical order on equal scores. */
-static int ActorThreatAdvance(const cod1ActorLease_t*l,const cod1ActorLease_t*t,C1ThreatBest*best){
+static int ActorThreatAdvance(const cod1ActorLease_t*l,const cod1ActorLease_t*t,C1ThreatBest*best,C1ThreatIssue*d){
  cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
  const c1per14Row_t*row=a->observations.row+t->sentientIndex;
  const cod1SentientRecord_t*s=cod1Sentients+t->sentientIndex;
  C1ThreatScore score;
  int delay,favorite;
- if(!ActorVisibilityBinding(a,t))return 0;
+ if(!ActorVisibilityBinding(a,t))return ActorThreatReject(d,t,"observation binding");
  if(ActorThreatSigned(row->word[6])<=0)return 1;
  if(t->kind==COD1_ACTOR_LEASE_PLAYER){
   if(g_entities[t->entity.slot].flags&FL_NOTARGET)return 1;
  }else{
   const cod1ActorRecord_t*other=cod1Actors+t->actorIndex;
-  if(!other->nativeDataInitialized)return 0;
+  if(!other->nativeDataInitialized)return ActorThreatReject(d,t,"target body");
   if(other->nativeData.entity.nativeEntityFlags&UINT32_C(2))return 1;
  }
  if(s->ignoreMe30)return 1;
- if(!ActorThreatDelay(l,t,row,&delay))return 0;
+ if(!ActorThreatDelay(l,t,row,&delay))return ActorThreatReject(d,t,"reaction distance");
  if(delay&&!best->delayed)return 1;
- if(!ActorThreatScore(l,t,row,&best->nodes,&score))return 0;
+ if(!ActorThreatScore(l,t,row,&best->nodes,&score))return ActorThreatReject(d,t,"distance, weapon curve or attacker count");
  if(score.needNodes){best->needNodes=1;return 1;}
  if(score.value==INT32_MIN)return 1;
  favorite=ActorRefEqual(&a->favoriteEnemy10f8,&t->entity);
@@ -508,38 +527,44 @@ static int ActorThreatTimerReady(const cod1ActorScriptedController_t*m){
  return m->timer34>=ActorThreatSigned((uint32_t)level.time+500u)||
    (m->revision&&m->revision<UINT64_MAX-1);
 }
-static int ActorThreatScan(const cod1ActorLease_t*l,unsigned opponent,C1ThreatBest*best){
+static int ActorThreatScan(const cod1ActorLease_t*l,unsigned opponent,C1ThreatBest*best,C1ThreatIssue*d){
  cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
  const uint32_t mask=UINT32_C(1)<<opponent;
  c1per14ScanCell_t cells[C1PER14_SLOTS];
  cod1ActorLease_t member;
  unsigned from=0;
  int i;
- if(!ActorPerceptionPoolRead(cells))return 0;
+ if(!ActorPerceptionPoolRead(cells))return ActorThreatReject(d,NULL,"Sentient pool");
  if(a->favoriteEnemy10f8.epoch||a->favoriteEnemy10f8.slot||a->favoriteEnemy10f8.generation){
-  if(!SentientLeaseForEntity(&a->favoriteEnemy10f8,&member)||!ActorLeaseValid(&member))return 0;
+  if(!SentientLeaseForEntity(&a->favoriteEnemy10f8,&member)||!ActorLeaseValid(&member))
+   return ActorThreatReject(d,NULL,"favorite enemy lease");
  }
  best->score=INT32_MIN+1;best->delayed=1;
  while((i=C1PER14_Scan(cells,from,mask))>=0){
-  if(!ActorPerceptionMemberLease(cod1Sentients+i,&member)||!ActorThreatAdvance(l,&member,best))return 0;
+  if(!ActorPerceptionMemberLease(cod1Sentients+i,&member))return ActorThreatReject(d,NULL,"candidate lease");
+  if(!ActorThreatAdvance(l,&member,best,d))return 0;
   if(best->needNodes)return 1;
   from=(unsigned)i+1;
  }
- return i==C1PER14_NONE;
+ return i==C1PER14_NONE||ActorThreatReject(d,NULL,"Sentient scan");
 }
 /* Only a fresh observer is admitted. No expired deadline, replacement or
  * known-enemy branch is silently handled as a new target. All reads and
  * the final stores below are callback-free in the synchronous GAME owner. */
-static int ActorThreatFresh(const cod1ActorLease_t*l,unsigned team,unsigned opponent){
+static int ActorThreatFresh(const cod1ActorLease_t*l,unsigned team,unsigned opponent,C1ThreatIssue*d){
  cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
  cod1SentientRecord_t*s=cod1Sentients+l->sentientIndex,*target;
  C1ThreatBest best={0};
  if(!a->nativeDataInitialized||!s->enemyKnown||s->enemy.epoch||s->enemy.slot||s->enemy.generation||
-    (s->nativeEnemyDeadline38&&level.time>=s->nativeEnemyDeadline38)||!ActorThreatScan(l,opponent,&best)||best.needNodes)return 0;
+    (s->nativeEnemyDeadline38&&level.time>=s->nativeEnemyDeadline38))
+  return ActorThreatReject(d,NULL,"fresh observer or deadline");
+ if(!ActorThreatScan(l,opponent,&best,d))return 0;
+ if(best.needNodes)return ActorThreatReject(d,NULL,"fresh observer requested prior enemy nodes");
  if(!best.target.serial)return 1;
  target=cod1Sentients+best.target.sentientIndex;
  if(target->nativeAttackers3c>=COD1_SENTIENT_CAPACITY||
-    (team==2&&!ActorThreatTimer(&a->scriptedController)))return 0;
+    (team==2&&!ActorThreatTimer(&a->scriptedController)))
+  return ActorThreatReject(d,&best.target,"first attacker count or reaction timer");
  a->nativeThreatCount7c8=0;
  ++target->nativeAttackers3c;
  s->nativeEnemyDeadline38=ActorThreatSigned((uint32_t)level.time+1000u);
@@ -549,10 +574,11 @@ static int ActorThreatFresh(const cod1ActorLease_t*l,unsigned team,unsigned oppo
 enum {C1THREAT_NODE=1,C1THREAT_INIT=2};
 #include "g_cod1_actor_threat_update.inc"
 static int ActorThreatMapOwner(const cod1ActorLease_t*);
-static int ActorMapThreatSelect(const C1MapPerception*,const cod1ActorLease_t*,unsigned,unsigned);
+static int ActorMapThreatSelect(const C1MapPerception*,const cod1ActorLease_t*,unsigned,unsigned,C1ThreatIssue*);
 static int ActorThreatProcess(const cod1ActorLease_t*l,char*error,size_t cap,const C1MapPerception*update){
  static const unsigned opponent[5]={0,2,1,0,0};unsigned team;cod1ActorLease_t target;
  const cod1SentientRecord_t*s;int index,scope;
+ C1ThreatIssue issue={0};
  if(!ActorPerceptionTailTeam(l,&team))return 0;
  if(!opponent[team])return 1; /* Original direct exit precedes debug/enemy/timer. */
  /* Native WORD entity number is represented by the actual allocation slot.
@@ -562,8 +588,8 @@ static int ActorThreatProcess(const cod1ActorLease_t*l,char*error,size_t cap,con
  if(g_cod1AIDebugThreat.integer==(int)l->entity.slot){
   EntityError(error,cap,"spawn native6BA60 selected debug log remains unsupported");return 0;}
  if(update){
-  if(ActorMapThreatSelect(update,l,team,opponent[team]))return 1;
-  EntityError(error,cap,"map native6BA60 requires held UPDATE, complete ranking inputs and current enemy transition");return 0;
+  if(ActorMapThreatSelect(update,l,team,opponent[team],&issue))return 1;
+  return ActorThreatReport(&issue,l,error,cap,"UPDATE");
  }
  scope=ActorThreatMapOwner(l);
  if(scope==C1THREAT_INIT){
@@ -575,13 +601,14 @@ static int ActorThreatProcess(const cod1ActorLease_t*l,char*error,size_t cap,con
     * count. Only the same issued node can own this prior selection. */
    if(a->targetAttempted&&a->dynamicTargetApplied&&!a->placedTargetApplied&&
       s->nativeEnemyDeadline38==ActorThreatSigned((uint32_t)level.time+1000u)&&
-      ActorThreatUpdate(l,team,opponent[team],NULL))return 1;
+      ActorThreatUpdate(l,team,opponent[team],NULL,&issue))return 1;
+   if(issue.reason)return ActorThreatReport(&issue,l,error,cap,"INIT");
    EntityError(error,cap,"spawn native6BA60 could not reselect the issued node enemy after INIT");return 0;
   }
  }
  if(scope==C1THREAT_NODE||scope==C1THREAT_INIT){
-  if(ActorThreatFresh(l,team,opponent[team]))return 1;
-  EntityError(error,cap,"spawn native6BA60 fresh selection requires current observations, registry curves and links");return 0;
+  if(ActorThreatFresh(l,team,opponent[team],&issue))return 1;
+  return ActorThreatReport(&issue,l,error,cap,scope==C1THREAT_NODE?"node":"INIT");
  }
  index=ActorPerceptionFirstBody(UINT32_C(1)<<opponent[team],&target);
  if(index!=C1PER14_NONE){EntityError(error,cap,index==C1PER14_INVALID?

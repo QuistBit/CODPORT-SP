@@ -170,20 +170,21 @@ static int ActorThreatPairTrace(void*ctx,const float*a,const float*mins,const fl
     ActorThreatPairSame(ctx);
 }
 static int ActorMapThreatNodeSight(const C1MapPerception*update,const cod1ActorLease_t*l,
- const cod1ActorLease_t*t,int*visible){
+ const cod1ActorLease_t*t,int*visible,C1ThreatIssue*d){
  C1ThreatNodeRead q={0};
  C1EnemyNodeResult result;
  unsigned i;
  if(!visible||!ActorLeaseValid(l)||!ActorLeaseValid(t)||l->kind!=COD1_ACTOR_LEASE_ACTOR||
-    l->sentientIndex==t->sentientIndex)return 0;
+    l->sentientIndex==t->sentientIndex)return ActorThreatReject(d,NULL,"node pair leases");
  q.update=update;q.lease[0]=*l;q.lease[1]=*t;q.now=level.time;q.frame=level.framenum;
  for(i=0;i<2;i++){
-  if(!ActorEnemyEndpoint(q.lease+i,q.point+i))return 0;
+  if(!ActorEnemyEndpoint(q.lease+i,q.point+i))return ActorThreatReject(d,q.lease+i,"node endpoint");
   memcpy(q.before+i,cod1Sentients+q.lease[i].sentientIndex,sizeof(q.before[i]));
  }
- if(!ActorThreatPairCurrent(&q))return 0;
+ if(!ActorThreatPairCurrent(&q))return ActorThreatReject(d,t,"node pair before sight");
  result=G_Cod1NodeThreatPair(q.now,q.point,ActorThreatPairTrace,&q);
- if(!result.receipt||!ActorThreatPairCurrent(&q))return 0;
+ if(!result.receipt)return ActorThreatReject(d,t,"node graph or world trace");
+ if(!ActorThreatPairCurrent(&q))return ActorThreatReject(d,t,"node pair after sight");
  /* Publish only after both lookups. A miss can preserve the previous
   * slot. Keep the saved path snapshot in step with these four fields. */
  for(i=0;i<2;i++)if(result.refresh[i]){
@@ -201,15 +202,16 @@ static int ActorMapThreatNodeSight(const C1MapPerception*update,const cod1ActorL
  return 1;
 }
 static int ActorMapThreatSelect(const C1MapPerception*p,const cod1ActorLease_t*l,
- unsigned team,unsigned opponent){
+ unsigned team,unsigned opponent,C1ThreatIssue*d){
  C1ControllerOperation*o;
  const cod1ActorRecord_t*a;
  cod1ActorRecord_t*b,*s;
  if(p&&p->path){
   C1MapPathOperation*c=p->path;
   const cod1SentientRecord_t*t;
-  if(p->owner||cod1Sight||l!=&c->frame.clock.owner.lease||!ActorMapPathSightSame(c)||
-     !ActorThreatUpdate(l,team,opponent,p))return 0;
+  if(p->owner||cod1Sight||l!=&c->frame.clock.owner.lease||!ActorMapPathSightSame(c))
+   return ActorThreatReject(d,NULL,"path before ranking");
+  if(!ActorThreatUpdate(l,team,opponent,p,d))return 0;
   a=cod1Actors+l->actorIndex;t=cod1Sentients+l->sentientIndex;
   if(c->actor.combat.active&&c->sentient.enemy.epoch&&t->enemy.epoch&&
      !ActorRefEqual(&c->sentient.enemy,&t->enemy))
@@ -218,19 +220,20 @@ static int ActorMapThreatSelect(const C1MapPerception*p,const cod1ActorLease_t*l
   c->actor.scriptedController.timer34=a->scriptedController.timer34;
   c->actor.scriptedController.revision=a->scriptedController.revision;
   c->sentient.enemy=t->enemy;c->sentient.nativeEnemyDeadline38=t->nativeEnemyDeadline38;
-  return ActorMapPathSightSame(c);
+  return ActorMapPathSightSame(c)||ActorThreatReject(d,NULL,"path after ranking");
  }
- if(!p||cod1Sight||l!=&cod1ControllerOperation.lease||!ActorMapPerceptionSame(p))return 0;
+ if(!p||cod1Sight||l!=&cod1ControllerOperation.lease||!ActorMapPerceptionSame(p))
+  return ActorThreatReject(d,NULL,"controller before ranking");
  o=p->owner;a=cod1Actors+l->actorIndex;b=o->before;s=o->stage;
  /* The observer and target Sentients are live and are
   * never restored from actor staging. The timer belongs to the actor. */
- if(!ActorThreatUpdate(l,team,opponent,p))return 0;
+ if(!ActorThreatUpdate(l,team,opponent,p,d))return 0;
  if(a->combat.active&&a->combat.enemy.epoch)
   b->combat.enemy=s->combat.enemy=a->combat.enemy;
  b->nativeThreatCount7c8=s->nativeThreatCount7c8=a->nativeThreatCount7c8;
  b->scriptedController.timer34=s->scriptedController.timer34=a->scriptedController.timer34;
  b->scriptedController.revision=s->scriptedController.revision=a->scriptedController.revision;
- return ActorMapPerceptionSame(p);
+ return ActorMapPerceptionSame(p)||ActorThreatReject(d,NULL,"controller after ranking");
 }
 static int ActorMapPerceptionRun(C1ControllerOperation*o,char*error,size_t cap){
  C1MapPerception p;

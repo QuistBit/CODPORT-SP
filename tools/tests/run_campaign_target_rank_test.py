@@ -85,15 +85,15 @@ static int SentientLeaseForEntity(const GscEntityRef*q,cod1ActorLease_t*l){
 #include "src/game/gsc_host/g_cod1_actor_threat_update.inc"
 static int queries,answer;
 static int ActorMapThreatNodeSight(const C1MapPerception*update,const cod1ActorLease_t*l,
- const cod1ActorLease_t*t,int*visible){
+ const cod1ActorLease_t*t,int*visible,C1ThreatIssue*d){
  assert(l->sentientIndex==7&&t->sentientIndex==2&&ActorLeaseValid(l)&&ActorLeaseValid(t));
  ++queries;
- if(answer<0||!update||!*update)return 0;
+ if(answer<0||!update||!*update)return ActorThreatReject(d,t,"blocked probe");
  *visible=answer;return 1;
 }
 static int ActorThreatMapOwner(const cod1ActorLease_t*l){return scope;}
-static int ActorMapThreatSelect(const C1MapPerception*p,const cod1ActorLease_t*l,unsigned t,unsigned o){
- ++regular;return 0;
+static int ActorMapThreatSelect(const C1MapPerception*p,const cod1ActorLease_t*l,unsigned t,unsigned o,C1ThreatIssue*d){
+ ++regular;return ActorThreatReject(d,NULL,"controller before ranking");
 }
 @PROCESS@
 static cod1ActorLease_t spawn(unsigned index,unsigned slot,unsigned team){
@@ -166,11 +166,18 @@ static void memory(void){
    assert(ActorThreatScore(&l,&t,row,&nodes,&score)&&!score.needNodes);
   }
   assert(score.value==want&&!score.difference&&score.compared==!!(direct||extended));
+  C1ThreatIssue issue={0};
   answer=link;queries=0;remember();
-  assert(ActorThreatUpdate(&l,team,3-team,&update)&&queries==ask);same();
+  assert(ActorThreatUpdate(&l,team,3-team,&update,&issue)&&queries==ask&&!issue.reason);same();
   if(ask){
    answer=-1;queries=0;
-   assert(!ActorThreatUpdate(&l,team,3-team,&update)&&queries==1);same();
+   assert(!ActorThreatUpdate(&l,team,3-team,&update,&issue)&&queries==1);same();
+   assert(issue.slot==20&&issue.generation==37&&!strcmp(issue.reason,"blocked probe"));
+   assert(!ActorThreatReject(&issue,&l,"secondary")&&!strcmp(issue.reason,"blocked probe"));
+   char shortText[9]="";
+   assert(!ActorThreatReport(&issue,&l,shortText,sizeof(shortText),"UPDATE"));
+   assert(!strcmp(shortText,"UPDATE 6"));
+   assert(!ActorThreatReport(&issue,&l,shortText,sizeof(shortText),"INIT")&&!strcmp(shortText,"UPDATE 6"));
    cod1Actors[7].nativeData.actor.pacifist=1;queries=0;
    assert(ActorThreatScore(&l,&t,row,&nodes,&score)&&score.value==INT32_MIN);
    assert(!queries&&!score.needNodes);
@@ -199,7 +206,9 @@ static void retarget(void){
   a->nativeThreatCount7c8=5;a->favoriteEnemy10f8=v.entity;
   a->combat.active=a->alive=1;a->combat.receipt=a->goalGraphReceipt=99+n;
   a->combat.enemy=t.entity;a->combat.attempt=307;a->combat.nextPath=2000;a->combat.coverRoot=14;
+  C1ThreatIssue issue={0};
   for(i=0;i<5;i++){
+   issue=(C1ThreatIssue){0};
    switch(i){
     case 0:a->combat.enemy.generation++;break;
     case 1:a->combat.receipt++;break;
@@ -207,17 +216,20 @@ static void retarget(void){
     case 3:a->alive=0;break;
     default:cod1Sentients[1].nativeAttackers3c=COD1_SENTIENT_CAPACITY;break;
    }
-   remember();assert(!ActorThreatUpdate(&l,team,3-team,&update));same();
+   remember();assert(!ActorThreatUpdate(&l,team,3-team,&update,&issue));same();
+   assert(issue.reason&&!strcmp(issue.reason,i<4?"combat enemy binding":"next attacker count"));
+   assert(issue.slot==(i<4?t:v).entity.slot);
    a->combat.enemy=t.entity;a->combat.receipt=a->goalGraphReceipt=99+n;
    a->alive=1;cod1Sentients[1].nativeAttackers3c=n%3;
   }
-  assert(ActorThreatUpdate(&l,team,3-team,&update));
+  issue=(C1ThreatIssue){0};
+  assert(ActorThreatUpdate(&l,team,3-team,&update,&issue)&&!issue.reason);
   assert(ActorRefEqual(&s->enemy,&v.entity)&&ActorRefEqual(&a->combat.enemy,&v.entity));
   assert(!a->nativeThreatCount7c8&&a->combat.attempt==307&&a->combat.nextPath==2000&&a->combat.coverRoot==14);
   assert(a->combat.receipt==99+n&&a->goalGraphReceipt==99+n);
   assert(cod1Sentients[2].nativeAttackers3c==n%6&&cod1Sentients[1].nativeAttackers3c==n%3+1);
   assert(s->nativeEnemyDeadline38==level.time+1000&&a->scriptedController.revision==team);
-  remember();assert(ActorThreatUpdate(&l,team,3-team,&update));same();
+  remember();assert(ActorThreatUpdate(&l,team,3-team,&update,&issue)&&!issue.reason);same();
  }
  puts("PASS 2048 combat target changes, 10240 stale or invalid owners, counters and repeat scans");
 }
@@ -262,16 +274,24 @@ int main(void){
   assert(!ActorSpawnNative6BA60(&l,error,sizeof(error)));same();
   s->nativeEnemyDeadline38++;remember();
   assert(ActorSpawnNative6BA60(&l,error,sizeof(error)));same();
+  error[0]=0;
   assert(!ActorThreatProcess(&l,error,sizeof(error),&update)&&regular==n+1);same();
+  assert(!strcmp(error,"UPDATE 6BA60 actor 11/28: controller before ranking"));
   s->enemy.generation++;remember();
   assert(!ActorSpawnNative6BA60(&l,error,sizeof(error)));same();
   s->enemy.generation--;
-  cod1Sentients[2].nativeAttackers3c=0;remember();
+  error[0]=0;cod1Sentients[2].nativeAttackers3c=0;remember();
   assert(!ActorSpawnNative6BA60(&l,error,sizeof(error)));same();
+  assert(strstr(error,"INIT 6BA60 actor 11/28 target ")&&strstr(error,": prior attacker count"));
   cod1Sentients[2].nativeAttackers3c=1;
   see(&l,&v,100);a->favoriteEnemy10f8=v.entity;
-  cod1Sentients[1].nativeAttackers3c=36;remember();
+  error[0]=0;cod1Sentients[1].nativeAttackers3c=36;remember();
   assert(!ActorSpawnNative6BA60(&l,error,sizeof(error)));same();
+  assert(!strcmp(error,"INIT 6BA60 actor 11/28 target 21/38: next attacker count"));
+  cod1Actors[f.actorIndex].observationTargets[2].serial=t.serial+1;error[0]=0;remember();
+  assert(!ActorSpawnNative6BA60(&l,error,sizeof(error)));same();
+  assert(strstr(error,": event 4 audience"));
+  cod1Actors[f.actorIndex].observationTargets[2].serial=0;
   cod1Sentients[1].nativeAttackers3c=0;
   assert(ActorSpawnNative6BA60(&l,error,sizeof(error)));
   assert(ActorRefEqual(&s->enemy,&v.entity)&&!cod1Sentients[2].nativeAttackers3c&&
