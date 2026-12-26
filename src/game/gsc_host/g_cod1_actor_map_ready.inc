@@ -158,9 +158,32 @@ static int ActorMapFirstVisit(const cod1ActorLease_t*l,const cod1ActorRecord_t*a
     ActorMapNewController(a,l,cod1GenericMapOwner.program)&&ActorControllerUnrouted(a)&&
     ActorFactoryCompletedTarget(l,m->runtime,m->catalog)&&ActorMapFaceBound(i);
 }
-/* The "spawned" wake can set a node after INIT but before the first
- * ordinary SELECT. Bind that completed factory, its empty route and its
- * animation tree across the same VM/field callbacks as a running actor. */
+/* A placed actor can receive setgoalnode after INIT, before a scripted
+ * PUSH. It has a real postinit target, but no spawn operation or MAIN.
+ * Prove the idle base state without admitting a factory visit or claiming
+ * the destination cover. Selection still needs its own queue and clock. */
+static int ActorMapPlacedGoalReady(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
+ const unsigned i=l->actorIndex;
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ return !a->spawnCompletion.operation&&a->alive&&a->serial==l->serial&&l->serial&&
+    ActorRefEqual(&a->owner,&l->entity)&&a->positionPostinit&&a->targetAttempted&&
+    a->placedTargetApplied&&!a->dynamicTargetApplied&&!a->stationaryGoal&&
+    m->initialized&&m->entered&&m->initTask&&!m->invalid&&m->actorSerial==l->serial&&
+    m->runtime&&m->catalog&&!m->currentSource&&!m->selectionSerial&&!m->lastSelectionFrame&&
+    !m->resumed4&&!m->force250&&!a->combat.active&&!a->combat.receipt&&!a->pathPlanning&&
+    !a->mapPath.frame&&!a->mapPath.source&&!a->mapPath.goal&&!a->pathGraphReceipt&&
+    !a->mapPath.contact.serial&&!a->mapPath.directInit&&!a->mapPath.directTree&&
+    !a->mapPath.releasedFrame&&!a->mapPath.releasedSelection&&!a->mapPath.releasedLeaf&&
+    !a->mapPath.releasedSerial&&!a->mapPath.releasedSlot&&!a->mapPath.releasedTree&&
+    !a->turretMount.currentTop&&a->turretMount.currentStack[0]==4&&!a->critical.top&&
+    a->critical.stack[0]==4&&!a->critical.command_count&&!a->motion.busy&&!a->motion.model&&
+    a->scriptedAux.prefix==FRESH_PREFIX_UNUSED&&a->scriptedAux.record==FRESH_AUX_EMPTY&&
+    a->scriptedAux.link==FRESH_LINK_UNATTACHED&&!cod1NormalRecords[i]&&
+    !cod1MapTrees.projection[i].queued.selection&&ActorControllerUnrouted(a)&&
+    FreshBootstrapTarget(l)&&ActorMapFaceBound(i);
+}
+/* Pin the actual placed or spawned owner and the unchanged INIT tree
+ * across both node reads. Neither source has selected its first MAIN. */
 static int ActorMapInitialGoalOwner(const cod1ActorLease_t*l,C1MapGoalOwner*out){
  const unsigned i=l->actorIndex;
  const cod1ActorRecord_t*a=cod1Actors+i;
@@ -168,7 +191,8 @@ static int ActorMapInitialGoalOwner(const cod1ActorLease_t*l,C1MapGoalOwner*out)
  const C1GARecord*r=cod1GenericActors+i;
  const C1FaceFrame*f=cod1FaceFrames+i;
  if(!ActorGenericMapMatches(&cod1GenericMapOwner)||cod1GenericMapOwner.epoch!=l->entity.epoch||
-    !ActorMapFirstVisit(l,a)||memcmp(&r->lease,l,sizeof(*l))||m->runtime!=r->runtime||
+    !(a->spawnCompletion.operation?ActorMapFirstVisit(l,a):ActorMapPlacedGoalReady(l,a))||
+    memcmp(&r->lease,l,sizeof(*l))||m->runtime!=r->runtime||
     m->catalog!=r->catalog||f->count||f->nextNote||f->tick>level.time||
     r->notify->nameCount||r->notify->serial||cod1ActorGoalCancelled||
     (a->goal.assignment?!ActorMapStoredGoal(l,a):(a->goal.assigned||a->goalGraphReceipt)))return -1;

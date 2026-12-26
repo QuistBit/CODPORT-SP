@@ -81,6 +81,9 @@ static int cod1NodeCount=71,cod1GraphPublished=1,cod1GraphBusy,cod1GraphCancelle
 static int cod1ChainRetiring,cod1GraphTopologyRevision=1,available=1,placed=1;
 static int Cod1NodeAvailable(void){return available;}
 static int Cod1PlacedGraphCurrent(void){return placed;}
+static int ActorRefEqual(const GscEntityRef*,const GscEntityRef*);
+static int placementOwner=1;
+static int FreshBootstrapTarget(const cod1ActorLease_t*l){return placementOwner&&l->entity.slot==18;}
 @ACTUAL@
 /* A real publication read is forbidden inside the planner. Supply
  * the same position, endpoint, team and plane checks as the wall retry. */
@@ -205,6 +208,39 @@ static void first_visit(void){
    FAIL(cod1Actors->goalGraphReceipt);FAIL(cod1Actors->goal.assigned);
    FAIL(cod1Actors->scriptedController.selectionSerial);FAIL(cod1Actors->mapPath.frame);
    FAIL(cod1Actors->spawnCompletion.serial);
+   {
+    cod1ActorRecord_t *p=cod1Actors;
+    memset(&p->spawnCompletion,0,sizeof(p->spawnCompletion));
+    p->owner=l.entity;p->dynamicTargetApplied=0;p->placedTargetApplied=1;
+    p->turretMount.currentStack[0]=p->critical.stack[0]=4;
+    assert(ActorMapInitialGoalOwner(&l,&current)==3);
+    assert(!ActorMapFirstVisit(&l,p));
+    FAIL(p->owner.generation);FAIL(p->serial);FAIL(p->dynamicTargetApplied);
+    FAIL(p->mapPath.directInit);FAIL(p->mapPath.releasedSerial);FAIL(p->mapPath.goal);
+    FAIL(p->pathPlanning);FAIL(p->mapPath.contact.serial);FAIL(p->motion.busy);
+    FAIL(p->critical.command_count);FAIL(p->turretMount.currentStack[0]);FAIL(p->critical.stack[0]);
+    FAIL(p->scriptedAux.record);FAIL(p->scriptedAux.prefix);FAIL(p->scriptedController.currentSource);
+    FAIL(p->spawnCompletion.operation);FAIL(p->scriptedController.force250);FAIL(cod1NormalRecords[0]);
+    FAIL(cod1MapTrees.projection[0].queued.selection);FAIL(p->pathGraphReceipt);
+    placementOwner=0;assert(ActorMapInitialGoalOwner(&l,&current)==-1);placementOwner=1;
+    p->goal.assigned=1;p->goal.assignment=p->initialGoalAssignment=2;
+    p->goal.node=(GscNodeRef){91,2,1};p->goalGraphReceipt=publication.receipt;
+    memcpy(p->goal.position,publication.position,12);
+    memcpy(s->rawGoal.position,publication.position,12);
+    for(int type=1;type<=17;type++){
+     cod1Nodes[2].type=type;
+     assert(ActorMapInitialGoalOwner(&l,&current)==(type<=8?3:-1));
+    }
+    cod1Nodes[2].type=5;
+    FAIL(p->goal.node.generation);FAIL(p->initialGoalAssignment);FAIL(p->goalGraphReceipt);
+    FAIL(s->rawGoal.position[1]);FAIL(s->defaults.cell0020);
+    FAIL(publication.position[2]);FAIL(publication.yaw);FAIL(publication.receipt);
+    p->placedTargetApplied=0;assert(!ActorMapStoredGoal(&l,p));p->placedTargetApplied=1;
+    placementOwner=0;assert(!ActorMapStoredGoal(&l,p));placementOwner=1;
+    assert(ActorMapStoredGoal(&l,p)&&!s->rawGoal.node0040&&!s->claimGraph);
+    *p=original;cod1Nodes[2].type=1;
+    s->rawGoal.position[0]=(float)(-1300+n);s->rawGoal.position[1]=8175;s->rawGoal.position[2]=172.125f;
+   }
 #undef FAIL
    cod1ActorGoalBusy=0;
    assert(!memcmp(cod1Actors,&original,sizeof(original)));
@@ -345,7 +381,7 @@ static void first_visit(void){
  }
  assert(tracked==accepted);
  printf("PASS direct tree binds, revisits and scripted comparisons across %d selections\n",tracked);
- printf("PASS 128 fresh goal owners, 896 explicit spawn cover goals, 1152 unrelated node types\n");
+ printf("PASS 128 placed and 128 spawned INIT owners, 1792 cover goals and 2304 unrelated node types\n");
  printf("PASS 128 mounted owners and detached tails, 128 script node goals, %d first route selections across sources, %d discarded stale or busy owners\n",accepted,refused);
 }
 int main(void){
@@ -503,6 +539,7 @@ def main():
         "ActorMapStopShape", "ActorMapStopped", "ActorMapSelectedPath", "ActorMapControllerPath", "ActorMapRouteDomain"))
     update = (ROOT / "src/game/gsc_host/g_cod1_actor_map_update.inc").read_text(encoding="utf-8")
     initial.append(function(update, "ActorMapOrdinaryRegistration"))
+    initial.append(function(ready, "ActorMapPlacedGoalReady"))
     initial.append(function(ready, "ActorMapInitialGoalOwner"))
     initial.append(function(vm, "locomotion_first_source"))
     code = code.replace("@FIRST@", "\n".join(initial))

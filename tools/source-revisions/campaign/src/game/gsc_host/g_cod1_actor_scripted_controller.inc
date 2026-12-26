@@ -355,8 +355,8 @@ static int ActorMapGoalCapture(const cod1ActorLease_t*l,C1MapGoalOwner*out){
  const C1NormalRecord*p=cod1NormalRecords[i];
  const C1GARecord*r=cod1GenericActors+i;
  memset(out,0,sizeof(*out));
- if(cod1GenericMapOwner.program&&!p&&a->spawnCompletion.operation&&m->entered&&
-    !m->currentSource&&!m->selectionSerial&&!a->mapPath.frame&&a->dynamicTargetApplied)
+ if(cod1GenericMapOwner.program&&!p&&m->entered&&!m->currentSource&&!m->selectionSerial&&
+    !a->mapPath.frame&&(a->spawnCompletion.operation?a->dynamicTargetApplied:a->placedTargetApplied))
   return ActorMapInitialGoalOwner(l,out);
  if(cod1GenericMapOwner.program&&a->mapPath.frame&&!p&&GscMapControllerSource(m->currentSource))
   return ActorMapRunningGoalOwner(l,out,!!cod1ActorGoalBusy);

@@ -400,7 +400,10 @@ static int ActorMapStoredGoal(const cod1ActorLease_t*l,const cod1ActorRecord_t*a
  if(!g->assignment||!a->goalGraphReceipt||
     !ActorMapRawGoalCurrent(l,g->position))return 0;
  if(a->initialGoalAssignment==g->assignment){
-  if(!a->dynamicTargetApplied||!a->spawnCompletion.operation||a->spawnCompletion.serial!=l->serial)return 0;
+  if(a->spawnCompletion.operation){
+   if(!a->dynamicTargetApplied||a->placedTargetApplied||a->spawnCompletion.serial!=l->serial)return 0;
+  }else if(!a->placedTargetApplied||a->dynamicTargetApplied||!a->positionPostinit||!a->targetAttempted||
+           !l->serial||a->serial!=l->serial||!ActorRefEqual(&a->owner,&l->entity)||!FreshBootstrapTarget(l))return 0;
   node=G_Cod1NodeSpawnGoalSource(&g->node);
  }else node=G_Cod1NodePathGoalSource(&g->node);
  return node.status==1&&node.receipt==a->goalGraphReceipt&&!memcmp(node.position,g->position,12)&&
