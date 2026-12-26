@@ -16,7 +16,9 @@ static int GscVehicleBrushRole(const GscEntityRef *brush){
     if(!brush||brush->slot>=MAX_GENTITIES)return 0;
     e=g_entities+brush->slot;
     if(!e->classname||!e->inuse)return 0;
-    if(!strcmp(e->classname,"trigger_damage"))
+    if(!strcmp(e->classname,"trigger_hurt"))
+    return G_Cod1PathTriggerRole(brush)==16?16:0;
+ if(!strcmp(e->classname,"trigger_damage"))
         return G_Cod1PathTriggerRole(brush)==5?5:0;
     return (!strcmp(e->classname,"trigger_multiple")||!strcmp(e->classname,"trigger_once"))&&
            (e->r.contents&8)&&
@@ -40,6 +42,7 @@ static int GscMultipleCurrent(const GscEntityRef*trigger,const GscEntityRef*sour
         G_Cod1EntityCapture(g_entities+source->slot,&live)&&!memcmp(source,&live,sizeof(live));
 }
 enum { C1_MULTI_FRAME, C1_MULTI_SCRIPT, C1_MULTI_INACTIVE };
+#include "g_cod1_hurt_trigger.inc"
 static int GscMultipleActivate(const GscEntityRef*brush,const GscEntityRef*actor,
                                const gentity_t*before,int(*current)(void*),void*ctx,int producer){
     GscEntityRef trigger=*brush,source=*actor;
@@ -110,6 +113,17 @@ static int GscVehicleTouchBrush(GscVehicleMethodLease *l,const GscEntityRef *bru
      * even if the brush has no touch handler. 1201A then skips 43A40
      * for a damage brush. A collision is not a segment hit. */
     if(role==5)return 1;
+ if(role==16){
+    int hit,stamp;
+    if(!GscHurtBegin(brush,&vehicle,before,GscVehicleTouchOwner,l,C1_MULTI_FRAME,
+            0,g_entities[vehicle.slot].takedamage,&hit))return 0;
+    if(!hit)return 1;
+    stamp=e->timestamp;
+    /* GAME 3eeb0 admits bullet, grenade, projectile and script damage.
+     * MOD 23 is filtered for a vehicle, after the trigger and sound. */
+    return GscHurtSound(brush,&vehicle,GscVehicleTouchOwner,l)&&
+        GscHurtEnd(brush,stamp)&&GscVehicleMethodCurrent(l);
+ }
     if(!GscMultipleActivate(brush,&l->q.owner,before,GscVehicleTouchOwner,l,C1_MULTI_FRAME)||
        !GscVehicleRef(&vehicle,&l->q.owner)||!GscVehicleRef(&trigger,brush))return 0;
     if(g_debugMove.integer>1)
@@ -126,7 +140,8 @@ static int GscVehicleTouches(GscVehicleMethodLease*l){
  for(i=MAX_CLIENTS;i<level.num_entities;i++){
   e=g_entities+i;
   if(!e->inuse||!e->classname||strncmp(e->classname,"trigger_",8))continue;
-  if(!(e->spawnflags&16)&&strcmp(e->classname,"trigger_damage"))continue;
+  if(!(e->spawnflags&16)&&strcmp(e->classname,"trigger_damage")&&
+       strcmp(e->classname,"trigger_hurt"))continue;
   if(!G_Cod1EntityCapture(e,&ref)||!GscVehicleBrushRole(&ref))return 0;
  }
  for(i=0;i<3;i++){

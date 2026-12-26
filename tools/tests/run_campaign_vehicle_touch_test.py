@@ -21,7 +21,8 @@ typedef float vec3_t[3];
 typedef struct {unsigned slot,generation;uint64_t epoch;} GscEntityRef;
 typedef struct {int kind;GscEntityRef entity;} GscEventValue;
 typedef struct entity_s {
- int inuse,spawnflags,nextthink;
+ int inuse,spawnflags,nextthink,takedamage,damage,noise_index,timestamp;
+ void *client;
  float wait,random;
  const char *classname;
  struct {int contents;}r;
@@ -59,6 +60,9 @@ static int G_Cod1PathTriggerMultipleCurrent(const GscEntityRef*b){
 }
 static int damageOwner;
 int G_Cod1PathTriggerRole(const GscEntityRef*q){
+ if(q->slot==4&&gen[4]==q->generation&&linked&&g_entities[4].inuse&&
+   g_entities[4].r.contents==0x405c0008u&&g_entities[4].classname&&
+   !strcmp(g_entities[4].classname,"trigger_hurt"))return 16;
  return damageOwner&&q->slot==4&&gen[4]==q->generation&&g_entities[4].r.contents==0x40000000?5:0;
 }
 static int GscVehicleMethodCurrent(GscVehicleMethodLease*l){
@@ -113,6 +117,20 @@ static int G_Cod1EntitySameAllocation(const GscEntityRef*r){
  GscEntityRef now;
  return r->slot<MAX_GENTITIES&&G_Cod1EntityCapture(g_entities+r->slot,&now)&&GscVehicleRef(r,&now);
 }
+static int sounds,damage,protection,gscTestBusy;
+enum {DAMAGE_NO_PROTECTION=0x40,MOD_TRIGGER_HURT=72};
+static void G_Sound(gentity_t*e,int index){
+ assert((e==g_entities||e==g_entities+2)&&index==37);
+ assert(g_entities[4].timestamp>level.time&&g_entities[4].touch);sounds++;
+ if(changes==12)gen[4]++;
+}
+static void G_Damage(gentity_t*e,gentity_t*source,gentity_t*attacker,void*dir,void*point,int amount,int flags,int mod){
+ assert(e==g_entities&&source==g_entities+4&&source==attacker&&source->touch&&
+        source->timestamp>level.time&&amount==10&&!dir&&!point&&mod==MOD_TRIGGER_HURT);
+ assert((source->spawnflags&4)||sounds);
+ damage+=amount;protection=flags;
+ if(changes==13)gen[4]++;
+}
 @BRIDGE@
 static GscVehicleMethodLease l={.q.owner={2,1,91}};
 static Row row={.record.origin={1,2,3},.topology.firstModelBounds={{-62,-40,0},{62,44,150}}};
@@ -125,6 +143,53 @@ static gentity_t*reset(void){
  randomValue=16384;dead=steps=contacts=changes=draws=fail=0;
  e->wait=.5f;e->random=.125f;e->inuse=1;e->spawnflags=24;e->r.contents=8;e->classname="trigger_multiple";
  return e;
+}
+static gentity_t*hurt(int flags){
+ gentity_t*e=reset();
+ actorMode=0;e->spawnflags=flags;e->r.contents=0x405c0008u;e->classname="trigger_hurt";
+ e->damage=10;e->noise_index=37;e->touch=(flags&1)?NULL:player;
+ sounds=damage=protection=gscTestBusy=0;
+ g_entities[2].takedamage=g_entities[0].takedamage=1;g_entities[0].client=&started;
+ return e;
+}
+static void hurtTests(void){
+ gentity_t *e;
+ for(int f=0;f<=63;f++){
+  int due=10100+((f&16)?1000:100),once=!!(f&32),audible=!(f&4);
+  e=hurt(f);
+  assert(GscVehicleTouches(&l)&&contacts==1&&steps==2+!(f&1)&&damage==0);
+  assert(receiver[0]==4&&source[0]==2&&receiver[1]==2&&source[1]==4);
+  if(f&1){assert(!e->timestamp&&!sounds);continue;}
+  assert(emitted[2]==2&&receiver[2]==4&&source[2]==2&&e->timestamp==due&&sounds==audible);
+  assert(!!e->touch==!once&&G_Cod1GscTestHurtPlayer(e,g_entities)&&!damage&&steps==3);
+  e=hurt(f);
+  assert(G_Cod1GscTestHurtPlayer(e,g_entities)&&e->timestamp==due&&damage==10&&sounds==audible);
+  assert(protection==((f&8)?DAMAGE_NO_PROTECTION:0)&&steps==1&&source[0]==0&&receiver[0]==4);
+  assert(!!e->touch==!once);
+  level.time=due-1;
+  assert(GscVehicleTouches(&l)&&contacts==1&&steps==3&&sounds==audible&&!draws);
+  level.time=due;
+  assert(G_Cod1GscTestHurtPlayer(e,g_entities)&&damage==(once?10:20)&&steps==4-once);
+ }
+ e=hurt(0);started=0;
+ assert(G_Cod1GscTestHurtPlayer(e,g_entities)&&damage==10&&!steps&&sounds==1);
+ e=hurt(0);g_entities[0].takedamage=g_entities[2].takedamage=0;
+ assert(G_Cod1GscTestHurtPlayer(e,g_entities)&&GscVehicleTouches(&l)&&steps==2&&!e->timestamp&&!damage&&!sounds);
+ e=hurt(0);fail=1;
+ assert(!G_Cod1GscTestHurtPlayer(e,g_entities)&&steps==1&&!damage&&!sounds&&!e->timestamp);
+ e=hurt(0);gscTestBusy=1;
+ assert(!G_Cod1GscTestHurtPlayer(e,g_entities)&&!steps&&!e->timestamp);
+ e=hurt(32);changes=12;
+ assert(!G_Cod1GscTestHurtPlayer(e,g_entities)&&e->touch&&steps==1&&sounds&&!damage);
+ e=hurt(32);changes=13;
+ assert(!G_Cod1GscTestHurtPlayer(e,g_entities)&&e->touch&&steps==1&&sounds&&damage==10);
+ e=hurt(0);level.time=INT_MAX-1;
+ assert(!G_Cod1GscTestHurtPlayer(e,g_entities)&&!e->timestamp&&!steps);
+ e=hurt(0);fail=3;
+ assert(!GscVehicleTouches(&l)&&steps==3&&!damage&&!e->timestamp&&!sounds);
+ e=hurt(0);changes=6;
+ assert(!GscVehicleTouches(&l)&&steps==3&&!damage&&!e->timestamp&&!sounds);
+ puts("PASS 64 hurt channel flags, shared cooldown, real trigger source, filtered vehicle hit, stale publish");
 }
 static void verify(int start){
  assert(steps==start+3);
@@ -272,6 +337,7 @@ int main(void){
   assert(!G_Cod1MapActorTriggerOffer(&a,71,level.time,&b,NULL,&active)&&!claim);
   assert(!steps&&!draws&&!e->activator);
  }
+ hurtTests();
  puts("PASS actor queue, repeated activation with pending wait, consumed claim and one-shot timer");
  puts("PASS paired touches, activator, repeated queue, 16 vehicle channels, integer delay, one-shot, stale contact and timer rejection");
  return 0;
@@ -284,6 +350,8 @@ def main():
     parser.add_argument("--asan", action="store_true")
     args = parser.parse_args()
     frame = (GAME / "gsc_host/g_cod1_vehicle_frame.inc").read_text(encoding="utf-8")
+    frame = frame.replace('#include "g_cod1_hurt_trigger.inc"',
+                          (ROOT / "src/game/gsc_host/g_cod1_hurt_trigger.inc").read_text(encoding="utf-8"))
     main = (GAME / "g_main.c").read_text(encoding="utf-8")
     tick = main[main.index("    /* A player, actor or vehicle enters the multiple"):main.index("    if (ent->think==G_Cod1NativeDamageTriggerThink)")]
     host = (GAME / "gsc_host/g_cod1_gsc_test.c").read_text(encoding="utf-8")

@@ -3205,6 +3205,29 @@ static int GscTestMultipleContact(const GscEntityRef*trigger,const GscEntityRef*
                                c.running?C1_MULTI_FRAME:C1_MULTI_INACTIVE);
 }
 
+/* Physical player contact is outside Session dispatch. Keep G_Damage
+ * outside gscTestBusy so its damage and death notifications use the
+ * real brush as attacker. Player death may retire the contacting body. */
+int G_Cod1GscTestHurtPlayer(gentity_t *owner,gentity_t *player){
+    GscEntityRef trigger,source;
+    GscPlayerMultiple c;
+    gentity_t before;
+    int hit,stamp;
+    if(!owner||!player||!player->client||!G_Cod1EntityCapture(owner,&trigger)||
+       !G_Cod1EntityCapture(player,&source)||G_Cod1PathTriggerRole(&trigger)!=16)return 0;
+    if(!player->takedamage||!GscTestEventPlayerReady(player,0))return 1;
+    before=*owner;
+    c.player=source;c.session=gscTestId;c.now=level.time;c.running=0;
+    if(gscTestBusy||!GscPlayerTriggerPhase(&c.running)||
+       !GscHurtBegin(&trigger,&source,&before,GscPlayerMultipleCurrent,&c,
+          c.running?C1_MULTI_FRAME:C1_MULTI_INACTIVE,0,player->takedamage,&hit))return 0;
+    if(!hit)return 1;
+    stamp=owner->timestamp;
+    if(!GscHurtSound(&trigger,&source,GscPlayerMultipleCurrent,&c))return 0;
+    G_Damage(player,owner,owner,NULL,NULL,before.damage,
+             (before.spawnflags&8)?DAMAGE_NO_PROTECTION:0,MOD_TRIGGER_HURT);
+    return level.time==c.now&&GscHurtEnd(&trigger,stamp);
+}
 static int GscTestEntityEvent( gentity_t *owner, gentity_t *player,
                               const char *event, int use ) {
     GscEntityRef ref, playerRef;

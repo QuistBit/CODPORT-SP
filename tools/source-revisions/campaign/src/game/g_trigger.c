@@ -1000,6 +1000,15 @@ the entity must be used first before it will count down its life
 */
 void hurt_touch( gentity_t *self, gentity_t *other, trace_t *trace ) {
 	int dflags;
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+    /* Actor and vehicle contacts originate in their own capsule passes. */
+    if((unsigned)self->r.contents==0x405c0008u&&G_Cod1MapEntities()&&
+       g_gametype.integer==GT_SINGLE_PLAYER){
+        if(other->client&&!G_Cod1GscTestHurtPlayer(self,other))
+            G_Error("CoD trigger_hurt player contact lost its brush or event owner");
+        return;
+    }
+#endif
 
 	if ( !other->takedamage ) {
 		return;
