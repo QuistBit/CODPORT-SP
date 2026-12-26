@@ -83,10 +83,10 @@ __declspec(naked) static int C1TargetRange(const float*current,const float*goal,
 /* 739A0 leaves the current enemy intact. A live enemy affects the radius
  * in 51DF0 only with contact and a base state other than 4. A caller
  * accepting that branch must first bind the sentient and the contact. */
-static int C1NodePositionApply(C1PostinitPosition*s,const float target[3],int boundEnemy){
+static int C1PositionTargetWrite(C1PostinitPosition*s,const float target[3],int boundEnemy){
  C1PostinitPosition v;int changed=0;unsigned i;
  if(!s||!target)return 0;v=*s;
- if(v.node40||v.node4c||v.enemy!=(unsigned)!!boundEnemy||!isfinite(v.radius)||v.radius<0)return 0;
+ if(v.enemy!=(unsigned)!!boundEnemy||!isfinite(v.radius)||v.radius<0)return 0;
  for(i=0;i<3;i++){
   if(!isfinite(v.position[i])||!isfinite(v.goal[i])||!isfinite(target[i]))return 0;
   if(v.goal[i]!=target[i])changed=1;
@@ -94,7 +94,7 @@ static int C1NodePositionApply(C1PostinitPosition*s,const float target[3],int bo
  v.cell20=-1.0f;
  if(changed){
 #if defined(_MSC_VER) && defined(_M_IX86)
-  memcpy(v.goal,target,12);v.node8=0;v.path6f4=0;v.cell774=0;v.cell7e4=0;
+  memcpy(v.goal,target,12);v.node8=0;v.node4c=0;v.path6f4=0;v.cell774=0;v.cell7e4=0;
   v.cell78f=(unsigned char)C1TargetRange(v.position,target,v.radius);
 #else
   return 0;
@@ -105,14 +105,27 @@ static int C1NodePositionApply(C1PostinitPosition*s,const float target[3],int bo
 /* A changed position clears both path counts. The lower cursor belongs
  * to the old points and is not reset here. Equal XYZ keeps every path
  * cell. The node caller supplies yaw only after this position operation. */
-static int C1MappedNodeTargetApply(C1PostinitPosition*s,const float target[3],int running,int boundEnemy){
+static int C1PositionPathShape(const C1PostinitPosition*s,int running){
  int count,total;
  if(!s)return 0;
- if(!running)return !(int16_t)s->path6f4&&!s->cursor6fa&&C1NodePositionApply(s,target,boundEnemy);
+ if(!running)return !(int16_t)s->path6f4&&!s->cursor6fa;
  count=(int16_t)s->path6f4;total=(int16_t)(s->path6f4>>16);
  if(count<0||total<count||total>32||s->cursor6fa<0||s->cursor6fa>=32||
     (count?s->cursor6fa>=count:total!=0))return 0;
- return C1NodePositionApply(s,target,boundEnemy);
+ return 1;
+}
+static int C1MappedNodeTargetApply(C1PostinitPosition*s,const float target[3],int running,int boundEnemy){
+ return C1PositionPathShape(s,running)&&!s->node40&&!s->node4c&&
+        C1PositionTargetWrite(s,target,boundEnemy);
+}
+/* 739A0 with a live script position. The caller must own the physical
+ * claim (+40) and the separate follow relationship (+8, optional +4C).
+ * A changed vector leaves the claim in place and releases only the latter. */
+static int C1MappedPositionTargetApply(C1PostinitPosition*s,const float target[3],int running,
+                                      int boundEnemy,int boundFollow,int boundClaim){
+ return C1PositionPathShape(s,running)&&s->node8==(unsigned)!!boundFollow&&
+        (!s->node4c||boundFollow)&&!!s->node40==!!boundClaim&&
+        C1PositionTargetWrite(s,target,boundEnemy);
 }
 static int C1RunningNodeTargetApply(C1PostinitPosition*s,const float target[3]){
  return C1MappedNodeTargetApply(s,target,1,0);

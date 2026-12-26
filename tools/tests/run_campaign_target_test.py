@@ -1,6 +1,7 @@
 """Exercise repeated setgoalnode with native path counts and a retained cursor."""
 from pathlib import Path
 import argparse
+import hashlib
 import subprocess
 import tempfile
 
@@ -42,7 +43,43 @@ static void check(C1PostinitPosition p,const float *target,int expected) {
   assert(!memcmp(&before,&p,sizeof(p)));
  }
 }
+static void vectors(void){
+ static const float targets[][3]={
+  {400,0,30},{400,-0.f,30},{-600,30,20},{-573,30,20},{-573.0625f,30,20},
+  {-600,30,100},{-600,30,99.999f},{10,20,30}};
+ static const unsigned words[]={0,0,1|(4<<16),32|(32<<16)};
+ static const short cursors[]={0,5,0,31};
+ static const float radii[]={0,27,72};
+ FILE *stream=fopen("vectors.bin","wb");
+ assert(stream);
+ for(int state=0;state<3;state++)for(int claim=0;claim<2;claim++)
+ for(int enemy=0;enemy<2;enemy++)for(int c=0;c<4;c++)
+ for(int r=0;r<3;r++)for(int g=0;g<8;g++)for(int oldrange=0;oldrange<2;oldrange++){
+  C1PostinitPosition p={0},before;
+  p.position[0]=-600;p.position[1]=30;p.position[2]=20;
+  p.goal[0]=400;p.goal[2]=30;p.radius=radii[r];p.cell20=124;
+  p.node8=state!=0;p.node4c=state==2?3:0;p.node40=claim?4:0;p.enemy=enemy;
+  p.path6f4=words[c];p.cursor6fa=cursors[c];p.cell774=1000;p.cell7e4=0x11223344;
+  p.cell78f=(unsigned char)oldrange;
+  before=p;
+  assert(!C1MappedPositionTargetApply(&p,targets[g],1,!enemy,state,claim));
+  assert(!C1MappedPositionTargetApply(&p,targets[g],1,enemy,!state,claim));
+  assert(!C1MappedPositionTargetApply(&p,targets[g],1,enemy,state,!claim));
+  assert(!memcmp(&before,&p,sizeof(p)));
+  assert(C1MappedPositionTargetApply(&p,targets[g],1,enemy,state,claim));
+  assert(p.node40==before.node40&&(!p.node4c||p.node4c==before.node4c));
+  {
+   uint32_t row[13]={p.node8,!!p.node40,!!p.node4c,p.enemy};
+   memcpy(row+4,p.goal,12);memcpy(row+7,&p.cell20,4);
+   row[8]=p.path6f4;row[9]=(unsigned)p.cursor6fa;
+   row[10]=p.cell774;row[11]=p.cell7e4;row[12]=p.cell78f;
+   assert(fwrite(row,sizeof(row),1,stream)==1);
+  }
+ }
+ assert(!fclose(stream));
+}
 int main(void){
+ vectors();
  C1PostinitPosition p={0};
  float equivalent[3]={-0.0f,20,7},bad[3]={1,NAN,4};
  int total,count,lower;
@@ -89,6 +126,12 @@ def main():
                         "/I" + str(ROOT / "src/game"), *flags, "target.c",
                         "/link", "/incremental:no"], cwd=path, check=True)
         subprocess.run([path / "target.exe"], cwd=path, check=True)
+        # Controlled 739A0 results. The rows contain state flags, coordinates and
+        # path cells only. There are no native addresses or mission resources.
+        rows = (path / "vectors.bin").read_bytes()
+        assert len(rows) == 2304 * 13 * 4
+        assert hashlib.sha256(rows).hexdigest() == "11b1c2f8d024c7d1bff683f0dbf587d668abcd8039de03c989cab8adea04c0c0"
+        print("PASS 2304 position writes with follow, claim, radius and path boundaries")
 
 
 if __name__ == "__main__":
