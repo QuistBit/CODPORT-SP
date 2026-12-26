@@ -142,6 +142,7 @@ typedef struct {
 
 typedef struct client_s {
 	clientState_t state;
+	qboolean dropInProgress;       // The disconnect broadcast can itself hit a full queue.
 	char userinfo[MAX_INFO_STRING];                 // name, etc
 
 	//char			reliableCommands[MAX_SERVER_COMMANDS][MAX_STRING_CHARS];

@@ -118,32 +118,43 @@ not have future snapshot_t executed before it is executed
 ======================
 */
 void SV_AddServerCommand( client_t *client, const char *cmd ) {
-	int index, i;
+	int next, index, i;
+	const char *reason = "Server command storage refused";
 
-
-
-
-
-
-
-	client->reliableSequence++;
-	// if we would be losing an old command that hasn't been acknowledged,
-	// we must drop the connection
-	// we check == instead of >= so a broadcast print added by SV_DropClient()
-	// doesn't cause a recursive drop client
-	if ( client->reliableSequence - client->reliableAcknowledge == MAX_SERVER_COMMANDS + 1 ) {
-		Com_Printf( "===== pending server commands =====\n" );
-		for ( i = client->reliableAcknowledge + 1 ; i <= client->reliableSequence ; i++ ) {
-			//Com_Printf( "cmd %5d: %s\n", i, client->reliableCommands[ i & (MAX_SERVER_COMMANDS-1) ] );
-			Com_Printf( "cmd %5d: %s\n", i, SV_GetReliableCommand( client, i & ( MAX_SERVER_COMMANDS - 1 ) ) );
+	/* A disconnected client and a bot with no command channel have no
+	 * sequence to advance. A live queue must retain its last ACK as well
+	 * as every command that has yet to reach the client. */
+	if ( !client || !client->reliableCommands.bufSize ) return;
+	if ( client->reliableAcknowledge < 0 ||
+		 client->reliableSequence < client->reliableAcknowledge ||
+		 client->reliableSequence >= INT_MAX - 1 ) {
+		reason = "Server command sequence invalid";
+	} else if ( client->reliableSequence - client->reliableAcknowledge >= MAX_SERVER_COMMANDS - 1 ) {
+		reason = "Server command overflow";
+		if ( !client->dropInProgress && client->state != CS_ZOMBIE ) {
+			Com_Printf( "===== pending server commands =====\n" );
+			for ( i = client->reliableAcknowledge + 1; i <= client->reliableSequence; i++ ) {
+				Com_Printf( "cmd %5d: %s\n", i, SV_GetReliableCommand( client, i & ( MAX_SERVER_COMMANDS - 1 ) ) );
+			}
+			Com_Printf( "rejected cmd: %s\n", cmd ? cmd : "" );
 		}
-		Com_Printf( "cmd %5d: %s\n", i, cmd );
-		SV_DropClient( client, "Server command overflow" );
-		return;
+	} else if ( !cmd || strlen( cmd ) >= MAX_STRING_CHARS ) {
+		reason = "Server command exceeds message string limit";
+	} else {
+		next = client->reliableSequence + 1;
+		index = next & ( MAX_SERVER_COMMANDS - 1 );
+		if ( SV_AddReliableCommand( client, index, cmd ) ) {
+			client->reliableSequence = next;
+			return;
+		}
 	}
-	index = client->reliableSequence & ( MAX_SERVER_COMMANDS - 1 );
-	//Q_strncpyz( client->reliableCommands[ index ], cmd, sizeof( client->reliableCommands[ index ] ) );
-	SV_AddReliableCommand( client, index, cmd );
+
+	/* Do not publish a hole. Disconnecting also sends a final print and
+	 * disconnect command, which cannot consume a still-occupied slot. */
+	if ( !client->dropInProgress && client->state != CS_ZOMBIE ) {
+		Com_Printf( "%s at sequence %d (ACK %d)\n", reason, client->reliableSequence, client->reliableAcknowledge );
+		SV_DropClient( client, reason );
+	}
 }
 
 /* R128: this admission is for the aggregate reliable component only.  It
@@ -162,7 +173,7 @@ static qboolean SV_Cod1QueueChecked( client_t *client, const char *text, int all
 	byte encoded[MAX_MSGLEN + ( 4 * sizeof( ( (huff_t *)0 )->nodeList ) / sizeof( node_t ) + 7 ) / 8 + 1];
 	extern int oldsize;
 
-	if ( !text || !client ) return qfalse;
+	if ( !text || !client || client->dropInProgress ) return qfalse;
 	for ( length = 0; length < MAX_STRING_CHARS && text[length]; length++ ) {
 		/* Bound the borrowed input before making the immutable local copy. */
 	}

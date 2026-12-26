@@ -288,7 +288,7 @@ void SV_FreeReliableCommandsForClient( client_t *cl ) {
 	Z_Free( cl->reliableCommands.commandLengths );
 	Z_Free( cl->reliableCommands.commands );
 	//
-	Com_Memset( &cl->reliableCommands, 0, sizeof( cl->reliableCommands.bufSize ) );
+	Com_Memset( &cl->reliableCommands, 0, sizeof( cl->reliableCommands ) );
 }
 
 /*

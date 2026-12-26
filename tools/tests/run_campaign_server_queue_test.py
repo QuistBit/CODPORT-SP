@@ -33,6 +33,33 @@ void QDECL Com_Error(int code,const char*fmt,...){fprintf(stderr,"error %d %s\n"
 void Com_Memset(void*p,const int value,const size_t count){memset(p,value,count);}
 void Com_Memcpy(void*p,const void*q,const size_t count){memcpy(p,q,count);}
 
+
+static int disconnects, releases, drops;
+static int failedSequence, failedAck;
+static char *failedRover;
+vm_t *gvm;
+cvar_t *com_dedicated=&maxcv;
+void SV_C1SP_Reset(void){}
+static void SV_CloseDownload(client_t *c){
+    assert(c==svs.clients && c->dropInProgress && c->state==CS_ACTIVE);
+    failedSequence=c->reliableSequence;
+    failedAck=c->reliableAcknowledge;
+    failedRover=c->reliableCommands.rover;
+    ++drops;
+    SV_DropClient(c, "reentry");
+    assert(!SV_Cod1TrySendServerCommand(0, "nested"));
+}
+int QDECL VM_Call(vm_t *vm, int call, ...){
+    assert(vm==gvm && call==GAME_CLIENT_DISCONNECT && svs.clients->state==CS_ZOMBIE);
+    ++disconnects;
+    return 0;
+}
+void FS_FCloseFile(fileHandle_t f){(void)f;assert(0);}
+void SV_BotFreeClient(int i){(void)i;assert(0);}
+void SV_SetUserinfo(int i,const char *s){assert(!i && !*s);}
+void SV_Heartbeat_f(void){}
+void Z_Free(void *p){assert(p);++releases;}
+
 static void setup(void) {
     static char arena[MAX_SERVER_COMMANDS*RELIABLE_COMMANDS_CHARS];
     static char *pointers[MAX_SERVER_COMMANDS];
@@ -234,6 +261,54 @@ static void placement_test(void) {
     }
     printf("PASS PLACEMENT attempts=%d\n",iter);
 }
+
+static void ordinary_test(void) {
+    char text[MAX_STRING_CHARS+1], *prior, *rover;
+    int i, start=MAX_SERVER_COMMANDS-19, seq;
+    client_t *c;
+    setup();
+    c=svs.clients;
+    prior=expected[start];
+    strcpy(prior,"retain ack");
+    assert(SV_AddReliableCommand(c,start,prior));
+    clc.serverCommandSequence=c->reliableSequence=c->reliableAcknowledge=start;
+    for (i=1; i<MAX_SERVER_COMMANDS; ++i) {
+        seq=start+i;
+        snprintf(expected[seq & (MAX_SERVER_COMMANDS-1)],MAX_TOKEN_CHARS,"cs %d",i);
+        SV_SendServerCommand(c,"cs %d",i);
+        assert(c->reliableSequence==seq && !drops);
+    }
+    deliver(c);
+    assert(!strcmp(c->reliableCommands.commands[start],prior));
+    rover=c->reliableCommands.rover;
+    SV_SendServerCommand(c,"full");
+    assert(failedSequence==seq && failedAck==start && failedRover==rover);
+    assert(drops==1 && releases==3 && disconnects==1 && c->state==CS_ZOMBIE);
+    assert(!c->reliableCommands.bufSize && !c->reliableCommands.commands &&
+           !c->reliableCommands.commandLengths && !c->reliableCommands.rover && !c->reliableCommands.buf);
+    SV_SendServerCommand(c,"closed");
+    assert(drops==1 && c->reliableSequence==seq);
+
+    setup();
+    c->reliableCommands.bufSize=9;
+    SV_SendServerCommand(c,"cs 1");
+    assert(c->reliableSequence==1);
+    rover=c->reliableCommands.rover;
+    SV_SendServerCommand(c,"cs 2");
+    assert(failedSequence==1 && !failedAck && failedRover==rover);
+    assert(drops==2 && releases==6 && disconnects==2 && c->state==CS_ZOMBIE);
+
+    setup();
+    memset(text,'a',MAX_STRING_CHARS);
+    text[MAX_STRING_CHARS]=0;
+    SV_AddServerCommand(c,text);
+    assert(!failedSequence && drops==3 && releases==9 && disconnects==3);
+    setup();
+    c->reliableCommands.bufSize=0;
+    SV_AddServerCommand(c,"no channel");
+    assert(c->reliableSequence==0 && drops==3);
+    printf("PASS ORDINARY ordered=%d disconnects=%d reentry=1 closed=1\n",MAX_SERVER_COMMANDS-1,disconnects);
+}
 """
 
 
@@ -281,8 +356,10 @@ def source():
         span,
         bodies("server/sv_init.c", "char *SV_GetReliableCommand(", "static int QDECL SV_ReliableSpanOrder(",
                "qboolean SV_AddReliableCommand(",
-               "void SV_FreeAcknowledgedReliableCommands("),
-        bodies("server/sv_main.c", "static qboolean SV_Cod1QueueChecked(",
+               "void SV_FreeAcknowledgedReliableCommands(", "void SV_FreeReliableCommandsForClient("),
+        bodies("server/sv_client.c", "void SV_DropClient("),
+        bodies("server/sv_main.c", "void SV_AddServerCommand(", "char    *SV_ExpandNewlines(",
+               "void QDECL SV_SendServerCommand(", "static qboolean SV_Cod1QueueChecked(",
                "qboolean SV_Cod1TrySendServerCommand("),
         bodies("server/sv_snapshot.c", "void SV_UpdateServerCommandsToClient("),
         "static struct { int serverCommandSequence,lastExecutedServerCommand,demoplaying; "
@@ -290,7 +367,7 @@ def source():
         bodies("client/cl_parse.c", "void CL_ParseCommandString("),
         client_selection,
     ])
-    return "\n".join([STUBS, actual, STARTUP, "int main(void){startup_test();refusal_test();placement_test();return 0;}"])
+    return "\n".join([STUBS, actual, STARTUP, "int main(void){startup_test();refusal_test();placement_test();ordinary_test();return 0;}"])
 
 
 def main():
@@ -319,7 +396,7 @@ def main():
         subprocess.run(cmd, check=True, cwd=work, timeout=120)
         result = subprocess.run([str(work / "test.exe")], cwd=work, input=payload, stdout=subprocess.PIPE,
                                 check=True, timeout=120)
-        assert all(line in result.stdout for line in (b"PASS SERVER_QUEUE", b"PASS REFUSALS", b"PASS PLACEMENT"))
+        assert all(line in result.stdout for line in (b"PASS SERVER_QUEUE", b"PASS REFUSALS", b"PASS PLACEMENT", b"PASS ORDINARY"))
         print(result.stdout.decode("ascii").strip())
 
 

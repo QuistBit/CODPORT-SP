@@ -475,9 +475,10 @@ or crashing -- SV_FinalMessage() will handle that
 void SV_DropClient( client_t *drop, const char *reason ) {
 	int i;
 
-	if ( drop->state == CS_ZOMBIE ) {
-		return;     // already dropped
+	if ( drop->state == CS_ZOMBIE || drop->dropInProgress ) {
+		return;     // already dropped or running disconnect callbacks
 	}
+	drop->dropInProgress = qtrue;
 	if (drop == svs.clients) SV_C1SP_Reset();
 
 	// Kill any download
@@ -491,6 +492,7 @@ void SV_DropClient( client_t *drop, const char *reason ) {
 
 	Com_DPrintf( "Going to CS_ZOMBIE for %s\n", drop->name );
 	drop->state = CS_ZOMBIE;        // become free in a few seconds
+	drop->dropInProgress = qfalse;
 
 	if ( drop->download ) {
 		FS_FCloseFile( drop->download );
