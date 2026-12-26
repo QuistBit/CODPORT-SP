@@ -384,7 +384,7 @@ static int ActorMapCoverArrive(cod1ActorRecord_t*a,const C1AC14Node*n,int now){
  a->nativeData.orientation.yaw=a->nativeData.orientation.yawCopy=yaw;
  return 1;
 }
-enum { C1_COVER_SEARCH=3 };
+enum { C1_COVER_REENTER=2, C1_COVER_SEARCH=3, C1_COVER_EXPOSED=4 };
 static int ActorMapCoverHold(C1MapEngagement*c,const C1AC14Node*n,const float*enemy,
                              int arrived,uint64_t frame){
  cod1ActorRecord_t*a=c->actor;
@@ -395,7 +395,16 @@ static int ActorMapCoverHold(C1MapEngagement*c,const C1AC14Node*n,const float*en
  if(!frame||!ActorCoverBinding(a)||n->index+1!=s->rawGoal.node0040||
     c->now<m->base_entered_ms||m->timer28!=(arrived?100:101))return 0;
  if(refresh){
-  if(!C1MMP14_RangeInner(s->rawGoal.position,s->defaults.goalradiusSquared,n->position))return 0;
+  if(!C1AC14Position(s->rawGoal.position)||!isfinite(s->defaults.goalradiusSquared)||
+     s->defaults.goalradiusSquared<0||!C1AC14Valid(n))return 0;
+  /* 58F00 enters action 101 before 58CA0 tests the claimed node,
+   * not the Actor origin. An out-of-goal claim requests SET 1 via
+   * 4DEA0 before the arc test. EXIT1 owns the release and ENTER1
+   * starts a fresh search. This is not a failed shot at this node. */
+  if(!C1MMP14_RangeInner(s->rawGoal.position,s->defaults.goalradiusSquared,n->position)){
+   if(arrived&&!ActorMapCoverArrive(a,n,c->now))return 0;
+   return C1_COVER_REENTER;
+  }
   root=C1AC14Arc(n,enemy);
  }
  if(root<0||(arrived&&!ActorMapCoverArrive(a,n,c->now)))return 0;
@@ -472,6 +481,13 @@ static int ActorMapCoverReplace(void*ctx,int phase,int state,int related,int*out
  *out=2;
  return 1;
 }
+static int ActorMapPlanCoverChange(const cod1ActorRecord_t*a,cod1ActorCriticalState_t*q,int next){
+ if((next!=1&&next!=2)||q->top)return 0;
+ if(q->command_count)return next==2&&ActorMapCoverExitQueued(a);
+ if(q->stack[0]!=1||!Cod1ActorCriticalAppend(q,1,next))return 0;
+ q->stack[0]=next;
+ return 1;
+}
 static int ActorMapChangeCover(C1MapEngagement*c,int next){
  cod1ActorRecord_t*a=c->actor;
  cod1ActorActualState_t actual;
@@ -483,14 +499,8 @@ static int ActorMapChangeCover(C1MapEngagement*c,int next){
     !ActorLeaseValid(c->owner)||a!=cod1Actors+c->owner->actorIndex||
     c->member!=cod1Sentients+c->owner->sentientIndex)return 0;
  ActorControllerActualRead(a,&actual);
- if((next!=1&&next!=2)||a->scriptedController.revision==UINT64_MAX||
-    actual.top||actual.stack[0]!=1||queue.top)return 0;
- if(queue.command_count){
-  if(next!=2||!ActorMapCoverExitQueued(a))return 0;
- }else{
-  if(queue.stack[0]!=1||!Cod1ActorCriticalAppend(&queue,1,next))return 0;
-  queue.stack[0]=next;
- }
+ if(a->scriptedController.revision==UINT64_MAX||actual.top||actual.stack[0]!=1||
+    !ActorMapPlanCoverChange(a,&queue,next))return 0;
  if(!Cod1ActorStateConsume(&actual,&queue,c->now,&callbacks)||actual.top||queue.top||
     queue.command_count||queue.stack[0]!=actual.stack[0]||
     (actual.stack[0]==1?!ActorCoverBinding(a):actual.stack[0]!=2||c->member->rawGoal.node0040))return 0;
@@ -588,7 +598,6 @@ static int ActorMapFinishSearch(C1MapEngagement*c,const cod1ActorLease_t*enemy){
 /* 59080 -> 58F00. Cover travel uses 53500 with the same fixed
  * separation as pursuit, independent of the script destination. */
 static int ActorMapCoverRetry(C1MapEngagement*,const cod1ActorLease_t*,int*);
-enum { C1_COVER_REENTER=2, C1_COVER_EXPOSED=4 };
 /* 58F04 tests the route count, not the +778 pointer. 5470C can
  * retire the prefix while 54711 starts an ordinary wait. In that case
  * 58A40 still decides whether to re-enter cover or take the node. */
@@ -626,6 +635,12 @@ static int ActorMapCoverThink(C1MapEngagement*c){
    const uint64_t frame=c->operation->frame.request.generation;
    int result=ActorMapCoverHold(c,&n,enemy,arrived,frame);
    if(!result)goto fail;
+   if(result==C1_COVER_REENTER){
+    if(g_debugMove.integer)
+     G_Printf("[cover reenter] owner=%u tick=%d node=%u arrived=%d outside goal radius=%.2f\n",
+       l->entity.slot,c->now,n.index,arrived,c->member->defaults.goalradius);
+    return result;
+   }
    if(result==C1_COVER_SEARCH){
     /* 58D0D. The last cover angle has expired. Use the same candidate
      * pass as cantAttackFromCover, without borrowing a script command. */
@@ -644,7 +659,9 @@ static int ActorMapCoverThink(C1MapEngagement*c){
      if(m->timer28!=100)goto fail;
      goto travel;
     }
-    if(ActorMapCoverHold(c,&n,enemy,m->timer28==100,frame)!=1)goto fail;
+    result=ActorMapCoverHold(c,&n,enemy,m->timer28==100,frame);
+    if(result==C1_COVER_REENTER)return result;
+    if(result!=1)goto fail;
    }
   }
   if(g_debugMove.integer>1)

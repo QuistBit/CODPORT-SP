@@ -1,5 +1,6 @@
 """Drive the live cover ledger, actor lease and queued transition together."""
 import argparse
+import hashlib
 from pathlib import Path
 import subprocess
 import tempfile
@@ -159,6 +160,57 @@ static int ActorMapNodeRoute(C1MapEngagement*c,const cod1ActorLease_t*t,const C1
  *pass=routeResult;return 1;
 }
 /* same or new cover */
+/* GAME 58F00 -> 58CA0 vs direct 58CA0. Compare arrival timers,
+ * any SET 1 at 4DEA0, orientation mode, category and cached root.
+ * The current origin and the claimed node need not coincide. */
+static void outsideGoal(C1MapEngagement c,C1AC14Node n){
+ const int ages[]={0,50,175,249,250,251,800};
+ const float d=1.f/65536.f;
+ const float goal[][3]={{0,0,0},{32,0,80},{32+d,0,0},{32-d,0,-80},{0,32+d,0},{0,0,-80-d},
+                        {0,0,80+d},{-32,0,-80},{-32-d,0,0},{-32+d,0,80},{30,14,0},{30,11,0}};
+ const float enemy[3]={800,0,0};
+ const int roots[]={9,5,7,8,6,11,10,4,2,3};
+ cod1ActorRecord_t*a=c.actor,original=*a;
+ cod1SentientRecord_t*s=cod1Sentients+a->sentientIndex,member=*s;
+ float*origin=g_entities[c.owner->entity.slot].r.currentOrigin;
+ float before[3];
+ FILE*out=fopen("hold.bin","wb");
+ unsigned count=0,replaced=0;
+ assert(out);memcpy(before,origin,12);
+ c.now=217700;memset(n.position,0,12);n.yaw=0;
+ for(n.kind=2;n.kind<=11;n.kind++)for(int arrive=0;arrive<2;arrive++)
+ for(unsigned i=0;i<sizeof(ages)/sizeof(*ages);i++)for(unsigned j=0;j<sizeof(goal)/sizeof(*goal);j++)
+ for(int side=-1;side<=1;side+=2)for(int other=0;other<2;other++){
+  *a=original;
+  cod1ActorScriptedController_t*m=&a->scriptedController;
+  cod1ActorCriticalState_t q=ActorStateQueueKernel(a);
+  assert(!q.command_count&&q.stack[0]==1);
+  a->nativeMode264=0;a->defaults.allocation.cell0120=4;a->mapPath.category=7;
+  a->combat.coverRoot=roots[(n.kind+1)%10];
+  s->defaults.goalradiusSquared=1024;
+  for(unsigned k=0;k<3;k++){
+   s->rawGoal.position[k]=goal[j][k]*(k?side:1);
+   origin[k]=other&&!arrive?goal[j][k]+(k?0:33*side):0;
+  }
+  m->timer28=arrive?100:101;m->timer2c=c.now-50;m->timer34=c.now+450;
+  m->base_entered_ms=c.now-ages[i];
+  const int result=ActorMapCoverHold(&c,&n,enemy,arrive,80);
+  const int reset=result==C1_COVER_REENTER;
+  assert(reset||result==1);
+  if(reset){
+   assert(ActorMapPlanCoverChange(a,&q,1)&&q.stack[0]==1&&q.command_count==1);
+   assert(ActorCoverBinding(a)&&a->mapPath.frame==original.mapPath.frame);
+   assert(!ActorMapPlanCoverChange(a,&q,1));
+   ++replaced;
+  }
+  const uint32_t record[]={reset,m->timer28,m->timer2c,m->base_entered_ms,m->timer34,
+   reset?q.commands[0].operation:0,reset?q.commands[0].state:0,q.command_count,
+   a->defaults.allocation.cell0120,a->mapPath.category,a->combat.coverRoot};
+  assert(fwrite(record,sizeof(record),1,out)==1);++count;
+ }
+ assert(!fclose(out)&&count==6720&&replaced==2400);
+ *a=original;*s=member;memcpy(origin,before,12);
+}
 int main(int argc,char**argv){
  int team=argc==1?1:2;
  unsigned char data[2*116]={0};
@@ -283,10 +335,14 @@ int main(int argc,char**argv){
   assert(!a->combat.coverRoot&&a->scriptedController.base_entered_ms==800&&
     a->mapPath.frame==78&&a->mapPath.source==saved.mapPath.source);
   *a=saved;
-  s->rawGoal.position[2]+=81;
+  s->defaults.goalradiusSquared=NAN;
   assert(!ActorMapCoverHold(&c,&read,enemy,0,79)&&!memcmp(&saved,a,sizeof(saved)));
+  s->defaults.goalradiusSquared=81;
+  s->rawGoal.position[2]+=81;
+  assert(ActorMapCoverHold(&c,&read,enemy,0,79)==C1_COVER_REENTER&&!memcmp(&saved,a,sizeof(saved)));
   s->rawGoal.position[2]-=81;
   assert(ActorMapCoverHold(&c,&read,enemy,0,79)&&a->scriptedController.base_entered_ms==800);
+  outsideGoal(c,read);
   puts("PASS 10 modules, arrival, arc refresh at 250 ms, expired goal and retained class");
  }
  physical=read;a->defaults.allocation.defaultsightlatency=250;
@@ -422,8 +478,13 @@ def main():
         subprocess.run(["cl", "/nologo", "/W3", "/MT", "/std:c11", *flags,
                         "/I" + str(GAME), "/I" + str(ROOT / "src/game"), "/I" + str(ROOT / "src/qcommon"),
                         "cover_state.c", "/link", "/incremental:no"], check=True, cwd=path)
-        subprocess.run([path / "cover_state.exe"], check=True, cwd=path)
-        subprocess.run([path / "cover_state.exe", "allies"], check=True, cwd=path)
+        for args in ([], ["allies"]):
+            subprocess.run([path / "cover_state.exe", *args], check=True, cwd=path)
+            result = (path / "hold.bin").read_bytes()
+            assert len(result) == 6720 * 44
+            digest = hashlib.sha256(result).hexdigest()
+            assert digest == "7997ccee8ff4d86a0ce18c3929f39e536ae6a6cab64ad4b02de4f1021c60b6e8", digest
+            print("PASS 6720 GAME cover decisions, 2400 SET 1, exact timers, stack, mode and root")
 
 
 if __name__ == "__main__":
