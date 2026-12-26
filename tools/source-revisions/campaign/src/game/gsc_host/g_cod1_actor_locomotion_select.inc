@@ -302,10 +302,45 @@ static int ActorMapInterruptRow(const cod1ActorRecord_t*a){
  * SET 6 before an ordinary combat route ever existed. The death MAIN
  * retains the existing Sentient position, never a fabricated combat row. */
 static int ActorMapUnroutedDeath(const cod1ActorRecord_t*a){
- return !a->combat.active&&!a->combat.receipt&&!a->combat.enemy.epoch&&
+ return !a->mapPath.deathSelection&&!a->mapPath.deathGoal&&!a->mapPath.deathFrom&&
+    !a->combat.active&&!a->combat.receipt&&!a->combat.enemy.epoch&&
    !a->pathGraphReceipt&&!a->goal.assigned&&!a->goal.changed&&!a->pathPlanning&&
    !a->turretMount.mounted&&!a->turretMount.claimedNode40&&
    !C1PFShort((const unsigned char*)a->defaults.pathWords,0x380);
+}
+/* SET 6 can interrupt both ordinary motion and an active script over
+ * base 4. The node or bound position already belongs to this Actor.
+ * Retain the graph and route through EXIT. 595B0 detaches them later. */
+static int ActorMapGoalDeath(const cod1ActorRecord_t*a){
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
+ const int count=C1PFShort(p,0x380),total=C1PFShort(p,0x382);
+ const int base=a->turretMount.currentStack[0],source=m->currentSource;
+ if(!ActorDeathLifetime(a)||a->combat.active||a->combat.receipt||a->combat.enemy.epoch||
+    a->turretMount.mounted||a->turretMount.claimedNode40||a->turretMount.occupiedGun.epoch||
+    a->turretMount.requestedGun.epoch||a->pathPlanning||!a->goal.assignment||!a->goalGraphReceipt||
+    !m->selectionSerial||!m->lastSelectionFrame||!m->entered||m->invalid||
+    !m->actorSerial||m->actorSerial!=a->serial||count<0||count>total||total>32||
+    (count?a->pathGraphReceipt!=a->goalGraphReceipt:(a->pathGraphReceipt||total)))return 0;
+ if(base==6){
+  const uint64_t prior=a->mapPath.deathSelection;
+  return prior&&prior!=UINT64_MAX&&a->mapPath.deathFrom>=1&&a->mapPath.deathFrom<=4&&
+    a->mapPath.deathGoal==a->goal.assignment&&a->mapPath.goal==a->goal.assignment&&
+    (source==GSC_MAP_DEATH?m->selectionSerial==prior+1:
+     source==a->mapPath.deathFrom&&m->selectionSerial==prior);
+ }
+ if(base!=4||a->mapPath.deathSelection||a->mapPath.deathGoal||a->mapPath.deathFrom||
+    m->selectionSerial==UINT64_MAX)return 0;
+ if(source==4)return !count&&!a->mapPath.frame&&!a->mapPath.goal&&!a->mapPath.source;
+ return source>=1&&source<=3&&source==a->mapPath.source&&
+    a->mapPath.frame==m->lastSelectionFrame&&a->mapPath.goal==a->goal.assignment&&
+    !m->nativeClass268&&!a->mapPath.kind&&(a->mapPath.category==1||a->mapPath.category==7)&&
+    (count||(source==1&&a->mapPath.category==7));
+}
+static int ActorMapBaseDeath(const cod1ActorRecord_t*a){
+ return ActorMapGoalDeath(a)||(ActorMapUnroutedDeath(a)&&
+    (a->turretMount.currentStack[0]==6?a->goal.assignment==1:
+     (!a->goal.assignment&&!a->goalGraphReceipt)));
 }
 /* 68C60 sets the override before 570D0 next consumes it. Keep +264,
  * the selected +25C and the Entity suppression bit distinct. */
@@ -321,7 +356,7 @@ static int ActorMapDeathPlayback(const cod1ActorRecord_t*a){
 static int ActorMapDeathSource(const cod1ActorRecord_t*a){
  return ActorDeathLifetime(a)&&a->turretMount.currentStack[0]==6&&
    a->goalGraphReceipt&&(a->combat.active?a->combat.receipt==a->goalGraphReceipt:
-    (ActorMapGunnerDeath(a)||(ActorMapUnroutedDeath(a)&&a->goal.assignment==1)))&&
+    (ActorMapGunnerDeath(a)||ActorMapBaseDeath(a)))&&
    a->mapPath.frame&&a->mapPath.goal&&a->mapPath.goal==a->goal.assignment&&
    a->mapPath.source==GSC_MAP_DEATH&&!a->mapPath.kind&&
    (a->mapPath.category==4||a->mapPath.category==6||
@@ -356,7 +391,7 @@ static int ActorMapRouteDomain(const C1ControllerOperation*o,const cod1ActorReco
      o->before->scriptedController.initTask!=m->initTask)return 0;
  }else if(!m->lastSelectionFrame||m->lastSelectionFrame>q->frame_generation||
     (m->currentSource==4?
-       (!m->resumed4&&(q->locomotion_source!=GSC_MAP_DEATH||!ActorMapUnroutedDeath(a))):
+       (!m->resumed4&&(q->locomotion_source!=GSC_MAP_DEATH||!ActorMapBaseDeath(a))):
        (m->resumed4||!GscMapControllerSource(m->currentSource))))return 0;
  return o->kind==C1CTRL_SELECT&&o->map.bank.program&&o->map.bank.epoch==l->entity.epoch&&
   !o->map.queued.selection&&!o->replacing9&&o->before&&a->serial==l->serial&&

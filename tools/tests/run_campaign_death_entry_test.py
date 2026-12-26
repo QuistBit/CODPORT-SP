@@ -55,7 +55,7 @@ typedef struct {
  cod1ActorCriticalState_t critical;
  struct { struct { int cell025c,cell0120,cell0134; } allocation; uint32_t pathWords[246]; } defaults;
  struct { int active;uint64_t receipt;GscEntityRef enemy; } combat;
- struct { uint64_t frame,goal;int source,category,kind; } mapPath;
+ struct { uint64_t frame,goal,deathSelection,deathGoal;int source,category,kind,deathFrom; } mapPath;
  struct { uint64_t assignment;int assigned,changed;float position[3]; } goal;
  struct { struct { unsigned nativeContents,nativeEntityFlags; int cell01b4; } entity; } nativeData;
  int alive,pathPlanning;
@@ -123,6 +123,49 @@ int main(void){
  c.request.now=now;c.request.generation=55;c.borrowed=&c;
  assert(GscMapOrdinarySource(GSC_MAP_DEATH)&&!strcmp(GscMapOrdinaryModule(GSC_MAP_DEATH),"animscripts/death"));
  assert(!GscMapOrdinarySource(4)&&!GscMapOrdinarySource(0));
+ for(i=1;i<=4;++i)for(j=0;j<2;++j){
+  cod1ActorScriptedController_t*m=&a->scriptedController;
+  const int count=(i==4||(i==1&&!j))?0:4;
+  unsigned char*p=(unsigned char*)a->defaults.pathWords;
+  memset(a,0,sizeof(*a));released=traces=0;
+  a->owner.epoch=101;a->serial=m->actorSerial=47;m->entered=1;
+  a->turretMount.currentStack[0]=4;a->critical.stack[0]=6;
+  a->critical.command_count=1;a->critical.commands[0].operation=1;a->critical.commands[0].state=6;
+  m->currentSource=i;m->lastSelectionFrame=54;m->selectionSerial=105;
+  a->goal.assigned=j;a->goal.assignment=j?13:1;a->goalGraphReceipt=9;
+  a->goal.position[1]=-48;
+  if(i!=4){
+   a->mapPath.goal=a->goal.assignment;a->mapPath.source=i;
+   a->mapPath.frame=m->lastSelectionFrame;a->mapPath.category=i==1?7:1;
+  }
+  if(count){
+   a->pathGraphReceipt=a->goalGraphReceipt;C1PFSetShort(p,0x380,count);C1PFSetShort(p,0x382,7);
+  }
+  assert(ActorMapGoalDeath(a)&&ActorMapPendingCommand(a,NULL)==(i!=4));
+#define BAD_DEATH(field) do{ ++field;saved=*a;assert(!ActorMapDeathStep(&c)&&!memcmp(a,&saved,sizeof(saved)));--field; }while(0)
+  BAD_DEATH(a->combat.receipt);BAD_DEATH(a->combat.enemy.epoch);BAD_DEATH(a->turretMount.requestedGun.epoch);
+  BAD_DEATH(a->pathGraphReceipt);BAD_DEATH(a->mapPath.goal);BAD_DEATH(a->mapPath.frame);
+  BAD_DEATH(a->mapPath.deathSelection);BAD_DEATH(a->mapPath.deathFrom);BAD_DEATH(m->actorSerial);
+  BAD_DEATH(a->turretMount.claimedNode40);BAD_DEATH(a->pathPlanning);BAD_DEATH(a->mapPath.source);
+  if(count){
+   C1PFSetShort(p,0x382,count-1);assert(!ActorMapDeathStep(&c));
+   C1PFSetShort(p,0x382,33);assert(!ActorMapDeathStep(&c));C1PFSetShort(p,0x382,7);
+  }
+#undef BAD_DEATH
+  saved=*a;assert(ActorMapDeathStep(&c)&&ActorMapDeathSource(a)&&!released);
+  assert(!memcmp(&saved.goal,&a->goal,sizeof(a->goal))&&a->goalGraphReceipt==9);
+  assert(!memcmp(saved.defaults.pathWords,p,sizeof(saved.defaults.pathWords)));
+  assert(a->mapPath.deathFrom==i&&a->mapPath.deathSelection==105&&a->mapPath.deathGoal==a->goal.assignment);
+  assert(!ActorMapPendingCommand(a,NULL)&&!a->combat.active&&!a->combat.receipt);
+  m->currentSource=GSC_MAP_DEATH;assert(!ActorMapDeathSource(a));++m->selectionSerial;
+  assert(ActorMapDeathSource(a)&&ActorMapMovementState(a));
+  ++m->selectionSerial;assert(!ActorMapDeathSource(a));--m->selectionSerial;
+  ++a->mapPath.deathGoal;assert(!ActorMapDeathSource(a));--a->mapPath.deathGoal;
+  assert(ActorMapDeathStep(&c)&&ActorMapDeathSource(a));
+  C1PFSetWord(p,0x380,0);a->pathGraphReceipt=0;m->timer28=401;
+  assert(ActorMapDeathSource(a)&&ActorMapMovementState(a));
+ }
+ puts("PASS 8 base-4 deaths retaining stop, run, walk and script goals across SET 6");
  for(i=GSC_MAP_TURRET_FIRST;i<GSC_MAP_TURRET_LIMIT;i++)for(j=0;j<2;j++){
   cod1ActorScriptedController_t*m=&a->scriptedController;
   memset(a,0,sizeof(*a));released=traces=0;
@@ -544,12 +587,13 @@ def main():
     spatial = (overlay.parents[1] / "server/sv_cod1_spatial.inc").read_text(encoding="utf-8")
     tree = (ROOT / "src/qcommon/cod1_actor_generic_tree14.h").read_text(encoding="utf-8")
     actual = [function(spatial, "CS_ActorRelinkContents"), function(tree, "C1AGT14_Descendant"),
+              function(selection, "ActorMapUnroutedDeath"), function(selection, "ActorMapGoalDeath"),
+              function(selection, "ActorMapBaseDeath"),
               function(placed, "ActorMapPendingNode"), function(placed, "ActorMapPendingCommand"),
               function(stance, "ActorStanceAccess"),
               function(controller, "ActorControllerActualRead"),
               function(controller, "ActorControllerActualCommit"),
               function(combat, "ActorMapCombatTimer"),
-              function(selection, "ActorMapUnroutedDeath"),
               function(selection, "ActorMapDeathPlayback"),
               function(selection, "ActorMapGunnerDeath"),
               function(selection, "ActorMapDeathSource"),

@@ -45,7 +45,7 @@ typedef struct {
  struct {GscEntityRef gun;uint64_t program;int source;} mapTurret;
  struct {uint32_t pathWords[246],cell0774;} defaults;
  struct {uint64_t actorSerial,revision;int record,link,prefix,admitted;} scriptedAux;
- struct {uint64_t directInit,directTree,releasedFrame,releasedSelection,releasedLeaf,releasedSerial,releasedSlot,releasedTree,frame,goal,source;int category,kind;struct {uint64_t serial;} contact;struct {uint64_t selection,frame,tree,registration;unsigned lower;} push;} mapPath;
+ struct {uint64_t deathGoal,deathSelection,directInit,directTree,releasedFrame,releasedSelection,releasedLeaf,releasedSerial,releasedSlot,releasedTree,frame,goal,source;int category,kind,deathFrom;struct {uint64_t serial;} contact;struct {uint64_t selection,frame,tree,registration;unsigned lower;} push;} mapPath;
 } cod1ActorRecord_t;
 typedef struct {uint64_t selection_serial;} GscActorControllerPrefixRun;
 typedef struct {uint64_t receipt;int status;float position[3],yaw;} cod1NodeGoalSource_t;
@@ -154,6 +154,8 @@ static int ActorFactoryCompletedTarget(const cod1ActorLease_t*l,uint64_t runtime
 
 static int ActorMapPainCurrent(const cod1ActorRecord_t*a){return 0;}
 static int ActorMapPainSource(const cod1ActorRecord_t*a){return 0;}
+typedef struct {cod1ActorLease_t lease;} C1MCPrepared;
+static int ActorMapGunnerDeath(const cod1ActorRecord_t*a){return 0;}
 static int ActorMapDeathSource(const cod1ActorRecord_t*a){return 0;}
 static int ActorMapCombatShape(const cod1ActorRecord_t*a){return a->combat.active&&a->combat.receipt==a->goalGraphReceipt;}
 static int physical;
@@ -721,9 +723,31 @@ int main(void){
   memcpy(s->rawGoal.position,a.goal.position,12);
   a.goal.node=(GscNodeRef){91,2,1};cod1Nodes[2].type=1;
   assert(ActorMapStoredGoal(&lease,&a)&&nodeReads==1);
+  {
+   const C1MCPrepared row={lease};
+   cod1ActorRecord_t*d=cod1Actors;
+   *d=a;d->alive=d->scriptedController.resumed4=0;
+   d->serial=d->scriptedAux.actorSerial=lease.serial;d->scriptedAux.revision=2;
+   d->turretMount.currentStack[0]=4;d->mapPath.releasedFrame=frame-1;
+   d->scriptedController.initTask=d->scriptedController.initialized=1;
+   assert(ActorMapDeathReady(&row,frame));
+   ++d->goal.node.generation;assert(!ActorMapDeathReady(&row,frame));--d->goal.node.generation;
+   ++d->mapPath.releasedTree;assert(!ActorMapDeathReady(&row,frame));--d->mapPath.releasedTree;
+   d->mapPath.frame=frame-1;d->mapPath.goal=d->goal.assignment;
+   d->mapPath.source=d->scriptedController.currentSource=2;
+   d->mapPath.category=1;d->pathGraphReceipt=d->goalGraphReceipt;
+   C1PFSetWord((unsigned char*)d->defaults.pathWords,0x380,0x00040002);
+   assert(ActorMapDeathReady(&row,frame));
+   ++d->pathGraphReceipt;assert(!ActorMapDeathReady(&row,frame));--d->pathGraphReceipt;
+   ++d->goal.node.generation;assert(!ActorMapDeathReady(&row,frame));--d->goal.node.generation;
+   ++d->mapPath.goal;assert(!ActorMapDeathReady(&row,frame));--d->mapPath.goal;
+   ++d->mapPath.frame;assert(!ActorMapDeathReady(&row,frame));--d->mapPath.frame;
+   ++d->goal.position[0];assert(!ActorMapDeathReady(&row,frame));--d->goal.position[0];
+   assert(ActorMapDeathReady(&row,frame));
+  }
   s->defaults.cell0020=0;assert(!ActorMapStoredGoal(&lease,&a));
  }
- printf("PASS 128 wall retries, 128 normal and 128 scripted death positions and %d refused stale inputs\n",checks);
+ printf("PASS 128 wall retries, 128 normal and 128 scripted death positions, 256 assigned death entries and %d refused stale inputs\n",checks);
  return 0;
 }
 """
@@ -746,14 +770,15 @@ def main():
               function(graph, "G_Cod1NodePathGoalSource"), function(graph, "G_Cod1NodeSpawnGoalSource")]
     actual.extend(function(route, name) for name in (
         "ActorMapPositionFields", "ActorMapDeathPosition", "ActorMapPositionOnGraph", "ActorMapPositionBound", "ActorMapBindPosition", "ActorMapStoredGoal"))
-    actual.append(function(ready, "ActorMapScriptedDeathReady"))
+    actual.extend([function(selection, "ActorMapGoalDeath"), function(selection, "ActorMapBaseDeath"),
+                   function(route, "ActorMapRouteGoal"), function(ready, "ActorMapScriptedDeathReady")])
     code = FIXTURE.replace("@ACTUAL@", "\n".join(actual))
     step = (ROOT / "src/game/gsc_host/g_cod1_actor_path_step.inc").read_text(encoding="utf-8")
     assert "ActorRouteTrace,ActorMapReplanPinned,c" in function(step, "ActorMapWallPlan")
     code = code.replace("@RETRY@", "\n".join(function(step, name) for name in (
         "ActorMapReplanCheck", "ActorMapReplanCurrent", "ActorMapReplanPinned")))
     vm = (ROOT / "tools/source-revisions/campaign/src/game/cod1_gsc/gsc_vm_locomotion_main.inc").read_text(encoding="utf-8")
-    initial = [function(route, "ActorMapRouteGoal"),
+    initial = [function(ready, "ActorMapDeathReady"),
                function(selection, "ActorMapTurretStack"), function(selection, "ActorMapControllerStack"),
                function(selection, "ActorMapDirectInitOwner"), function(selection, "ActorMapNewController"),
                function(ready, "ActorMapFirstVisit"), function(ready, "ActorMapFirstDispatch"),

@@ -141,21 +141,21 @@ enum { GSC_ACTOR_ANIMATION_SET=2,GSC_ACTOR_ANIMATION_CLEAR=1,GSC_ACTOR_INTERRUPT
 typedef struct { unsigned method,scalar_bits[3];char notify[64]; } GscActorAnimationRequest;
 typedef struct {
  int criticalEnteredMs,painEnteredMs,force250,timer28,entered,invalid,currentSource,nativeClass268;
- uint64_t lastSelectionFrame,selectionSerial;
+ uint64_t lastSelectionFrame,selectionSerial,actorSerial;
 } cod1ActorScriptedController_t;
 typedef struct {
  struct {struct {float origin[3];} entity;} nativeData;
- uint64_t pathGraphReceipt,goalGraphReceipt;
+ uint64_t pathGraphReceipt,goalGraphReceipt,serial;
  int pathPlanning,alive,positionPostinit,pair;
  struct {struct {unsigned slot;} owner;} avoidance77c;
  uint32_t nativeMode264;
  unsigned sentientIndex;
  cod1ActorScriptedController_t scriptedController;
  struct {int active,coverRoot;uint64_t receipt;struct {uint64_t epoch;} enemy;} combat;
- struct {int currentTop,currentStack[6],claimedNode40,mounted;} turretMount;
+ struct {int currentTop,currentStack[6],claimedNode40,mounted;struct {uint64_t epoch;} occupiedGun,requestedGun;} turretMount;
  cod1ActorCriticalState_t critical;
  struct {unsigned char pathWords[C1PF_BYTES];int cell0774;struct {int cell0120;} allocation;} defaults;
- struct {struct {uint64_t serial;}contact;uint64_t frame,goal;int kind,category,source,timeout,singleWait;} mapPath;
+ struct {struct {uint64_t serial;}contact;uint64_t frame,goal,deathSelection,deathGoal;int deathFrom,kind,category,source,timeout,singleWait;} mapPath;
  struct {int assigned;uint64_t assignment;int changed;} goal;
  struct {int active,busy;} motion;
 } cod1ActorRecord_t;
@@ -818,7 +818,7 @@ def stop_guard():
     select = (host / "g_cod1_actor_locomotion_select.inc").read_text(encoding="utf-8")
     stance = (host / "g_cod1_r243_stance.inc").read_text(encoding="utf-8")
     a = select.index("static int ActorMapStopShape(")
-    b = select.index("static int ActorMapUnroutedDeath(", a)
+    b = select.index("static int ActorMapBaseDeath(", a)
     placed = (host / "g_cod1_actor_placed_init.inc").read_text(encoding="utf-8")
     first = placed.index("static int ActorMapPendingCommand(")
     pending = placed[first:placed.index("\n}", first) + 2] + "\n"

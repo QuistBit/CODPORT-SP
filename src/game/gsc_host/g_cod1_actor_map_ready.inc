@@ -41,7 +41,7 @@ static int ActorMapScriptedDeathReady(const cod1ActorLease_t*l,const cod1ActorRe
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  uint64_t graph;
  return ActorDeathLifetime(a)&&a->turretMount.currentStack[0]==4&&
-    ActorMapUnroutedDeath(a)&&m->currentSource==4&&!m->resumed4&&!m->force250&&
+    ActorMapBaseDeath(a)&&m->currentSource==4&&!m->resumed4&&!m->force250&&
     m->entered&&m->initialized&&m->initTask&&!m->invalid&&m->actorSerial==l->serial&&
     m->selectionSerial&&m->lastSelectionFrame&&m->lastSelectionFrame<frame&&
     !a->mapPath.frame&&!a->mapPath.goal&&!a->mapPath.source&&
@@ -56,7 +56,7 @@ static int ActorMapScriptedDeathReady(const cod1ActorLease_t*l,const cod1ActorRe
     a->scriptedAux.actorSerial==l->serial&&a->scriptedAux.revision&&
     a->scriptedAux.record==FRESH_AUX_EMPTY&&a->scriptedAux.link==FRESH_LINK_UNATTACHED&&
     a->scriptedAux.prefix==FRESH_PREFIX_UNUSED&&ActorMapFaceBound(i)&&
-    ActorMapDeathPosition(l,a,&graph);
+    (a->goal.assignment?ActorMapRouteGoal(l,a):ActorMapDeathPosition(l,a,&graph));
 }
 /* The command is queued after PLAYER think. Wait for a complete next
  * frame, including the previous MAIN's notes, before changing source. */
@@ -66,9 +66,10 @@ static int ActorMapDeathReady(const C1MCPrepared*row,uint64_t frame){
  const cod1ActorRecord_t*a=cod1Actors+i;
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  const int base=a->turretMount.currentStack[0];
- if(base==4)return ActorMapScriptedDeathReady(l,a,frame);
+ if(base==4&&m->currentSource==4)return ActorMapScriptedDeathReady(l,a,frame);
  return ActorDeathLifetime(a)&&a->goalGraphReceipt&&
     (base==6?ActorMapDeathSource(a):base==3?ActorMapGunnerDeath(a):
+     base==4?ActorMapGoalDeath(a):
      (base==1||base==2)&&a->combat.active&&a->combat.receipt==a->goalGraphReceipt)&&
     a->mapPath.frame&&a->mapPath.frame==m->lastSelectionFrame&&m->lastSelectionFrame<frame&&
     m->selectionSerial&&m->actorSerial==l->serial&&m->entered&&m->initTask&&!m->invalid&&

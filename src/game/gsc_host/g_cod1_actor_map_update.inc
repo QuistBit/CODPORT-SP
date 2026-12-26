@@ -149,7 +149,7 @@ static int ActorMapRecordRegistration(const C1ControllerOperation*o,const C1GARe
     * live on this tree before the old MAIN can be released. */
    if(!m->resumed4&&m->currentSource==4&&o->q.step.locomotion_source==GSC_MAP_DEATH){
     n=a->mapPath.releasedLeaf;
-    if(!ActorMapRouteDomain(o,a)||!ActorMapUnroutedDeath(a)||
+    if(!ActorMapRouteDomain(o,a)||!ActorMapBaseDeath(a)||
        a->mapPath.releasedFrame!=m->lastSelectionFrame||
        !m->lastSelectionFrame||m->lastSelectionFrame>=o->q.step.frame_generation||
        a->mapPath.releasedSelection!=m->selectionSerial||!a->mapPath.releasedSlot||

@@ -871,8 +871,8 @@ static int ActorMapPendingNode(const cod1ActorRecord_t*a,const GscActorAnimation
 static int ActorMapPendingCommand(const cod1ActorRecord_t*a,const GscActorAnimationRequest*q){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  const int base=a->turretMount.currentStack[0];
- return (base==1||base==2)&&ActorDeathLifetime(a)&&a->combat.active&&
-  a->goalGraphReceipt&&a->combat.receipt==a->goalGraphReceipt&&
+ return (base==4?ActorMapGoalDeath(a):((base==1||base==2)&&ActorDeathLifetime(a)&&
+  a->combat.active&&a->goalGraphReceipt&&a->combat.receipt==a->goalGraphReceipt))&&
   a->mapPath.frame&&a->mapPath.frame==m->lastSelectionFrame&&m->selectionSerial&&
   a->mapPath.goal&&a->mapPath.goal==a->goal.assignment&&m->entered&&!m->invalid&&
   GscMapOrdinarySource(m->currentSource)&&m->currentSource!=GSC_MAP_DEATH&&

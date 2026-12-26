@@ -210,7 +210,7 @@ static int ActorDeathTransition(void*ctx,int phase,int state,int related,int*out
  *out=0;
  if(phase==COD1_ACTOR_STATE_EXIT&&!d->phase&&related==6&&
     (state==1||state==2||(state==3&&ActorMapGunnerDeath(a)&&!a->turretMount.mounted&&
-     !a->turretMount.requestedGun.epoch)||(state==4&&ActorMapUnroutedDeath(a)))){
+     !a->turretMount.requestedGun.epoch)||(state==4&&ActorMapBaseDeath(a)))){
   d->claimed=cod1Sentients[l->sentientIndex].rawGoal.node0040;
   if((state==3||state==4)&&d->claimed)return 0;
   if(d->claimed&&!ActorClaimRead(l,c->request.now,&held))return 0;
@@ -229,7 +229,7 @@ static int ActorMapDeathStep(C1MapPoseCall*c){
  cod1ActorScriptedController_t*m=&a->scriptedController;
  const int now=c->request.now;
  if(!ActorMapPublishCurrent(c)||!ActorDeathLifetime(a)||m->revision>=UINT64_MAX-3||
-    now<0||now>INT_MAX-550||(!a->combat.active&&!ActorMapGunnerDeath(a)&&!ActorMapUnroutedDeath(a)))return 0;
+    now<0||now>INT_MAX-550||(!a->combat.active&&!ActorMapGunnerDeath(a)&&!ActorMapBaseDeath(a)))return 0;
  if(a->critical.command_count){
   C1MapDeathEntry d={0};
   cod1ActorActualState_t actual;
@@ -242,7 +242,12 @@ static int ActorMapDeathStep(C1MapPoseCall*c){
      !ActorMapPublishCurrent(c)||!ActorMapDeathReady(c->borrowed,c->request.generation)||
      d.claimed!=cod1Sentients[l->sentientIndex].rawGoal.node0040||
      (d.claimed&&!ActorClaimChange(l,now,NULL)))return 0;
-  if(d.prior==4){
+  if(d.prior==4&&a->goal.assignment){
+   if(!ActorMapGoalDeath(a))return 0;
+   a->mapPath.deathSelection=m->selectionSerial;
+   a->mapPath.deathFrom=m->currentSource;
+   a->mapPath.deathGoal=a->mapPath.goal=a->goal.assignment;
+  }else if(d.prior==4){
    uint64_t graph;
    if(!ActorMapDeathPosition(l,a,&graph))return 0;
    memcpy(a->goal.position,cod1Sentients[l->sentientIndex].rawGoal.position,12);

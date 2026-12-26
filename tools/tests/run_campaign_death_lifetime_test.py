@@ -28,7 +28,7 @@ typedef struct {
  uint64_t serial,damageWorldEpoch;
  int damageStateUnavailable,damageLocation230,damageTaken21c;
  struct { GscEntityRef owner; uint64_t serial; } damageAttacker;
- struct { int currentTop,currentStack[4],mounted,claimedNode40; } turretMount;
+ struct { int currentTop,currentStack[4],mounted,claimedNode40;GscEntityRef occupiedGun,requestedGun; } turretMount;
  cod1ActorCriticalState_t critical;
  int allowDeathCC;
  struct { struct { int health;unsigned nativeEntityFlags; } entity;
@@ -39,7 +39,7 @@ typedef struct {
  struct { unsigned lifeWords[32],pathWords[256]; struct { int followmin,followmax,cell0120; } allocation; } defaults;
  struct { int active; uint64_t receipt; GscEntityRef enemy; } combat;
  struct { int assigned,changed,assignment; } goal;
- struct { int frame,goal,source,category,kind; } mapPath;
+ struct { int frame,goal,source,category,kind,deathFrom;uint64_t deathSelection,deathGoal; } mapPath;
  cod1ActorScriptedController_t scriptedController;
  uint64_t goalGraphReceipt,pathGraphReceipt;
  int pathPlanning;
