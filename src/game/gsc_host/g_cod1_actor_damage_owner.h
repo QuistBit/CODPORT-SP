@@ -8,6 +8,8 @@ uint64_t G_Cod1ActorDamageIdentity(GscEntityRef);
  * with no change to health, pending death, events or handler state. */
 enum { C1_DAMAGE_REFUSED=0,C1_DAMAGE_APPLIED=1,C1_DAMAGE_IGNORED=2 };
 int G_Cod1ActorDamageApply(GscEntityRef,uint64_t,uint64_t,float,const float *,C1ScriptDamage *);
+/* Reacquire both views after damage. -1 stale, 0 alive, 1 lethal. */
+int G_Cod1ActorDamageAfterNotify(GscEntityRef,uint64_t);
 int G_Cod1ActorDamageComplete(GscEntityRef,uint64_t,uint64_t,const float *,const C1ScriptDamage *,int);
 int G_Cod1ActorDamageDeferredRead(GscEntityRef,uint64_t,int32_t *);
 #endif

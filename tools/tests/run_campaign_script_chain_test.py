@@ -225,7 +225,7 @@ typedef struct {struct {struct {uint64_t runtime;}key;}binding;int gameFrame,now
 typedef struct {struct {const C1MCRequest*q;C1MCPrepared owner;}clock;const C1MCPrepared*borrowed;} C1MapPoseCall;
 typedef struct {
     int alive,allowDeathCC,deathPendingD0;
-    struct {struct {int takedamage,nativeEntityFlags,cell01bc,cell01c0;}entity;} nativeData;
+    struct {struct {int health,takedamage,nativeEntityFlags,cell01bc,cell01c0;}entity;} nativeData;
     cod1ActorCriticalState_t states;
 } cod1ActorRecord_t;
 typedef struct {int health,client;struct {float currentOrigin[3];}r;} gentity_t;
@@ -263,6 +263,8 @@ static int G_Cod1ActorDamageComplete(GscEntityRef ref,uint64_t serial,uint64_t r
     cod1ActorRecord_t*a=ActorDamageRecord(ref,serial);
     cod1ActorCriticalState_t queue;
     assert(a&&runtime==runtimeId&&a->alive&&p->take>0);
+    assert(a->nativeData.entity.health==g_entities[ref.slot].health&&
+           killed==(a->nativeData.entity.health<=0));
     if(p->hasDirection){
         assert(point[0]==12&&point[1]==8&&point[2]==2);
         hits++;
@@ -378,6 +380,38 @@ static C1MapPoseCall setup_actor(Trial*t){
     g_entities[actor.slot].r.currentOrigin[0]=32;
     return c;
 }
+static void health_views(int stack){
+    Trial t;
+    cod1ActorRecord_t*a=cod1Actors;
+    gentity_t*e=g_entities+actor.slot;
+    C1ScriptDamage plan;
+    float point[3]={12,8,2};
+    start(&t,stack,0,"main(){wait .05;}","unused(){}","unused(){}");
+    setup_actor(&t);
+    a->states.stack[0]=4;
+    a->allowDeathCC=1;
+    e->health=a->nativeData.entity.health=350;
+    assert(G_Cod1ActorDamageApply(actor,81,runtimeId,400,point,&plan)==C1_DAMAGE_APPLIED);
+    assert(plan.take==1600&&e->health==-1250&&a->nativeData.entity.health==-1250);
+    assert(G_Cod1ActorDamageAfterNotify(actor,81)==1&&e->health==-999&&a->nativeData.entity.health==-999);
+    /* A callback can legitimately change the same Actor's health. */
+    e->health=a->nativeData.entity.health=12;
+    assert(!G_Cod1ActorDamageAfterNotify(actor,81)&&a->nativeData.entity.health==12&&e->health==12);
+    assert(G_Cod1ActorDamageApply(actor,81,runtimeId,2,point,&plan)==C1_DAMAGE_APPLIED);
+    assert(e->health==4&&a->nativeData.entity.health==4&&!G_Cod1ActorDamageAfterNotify(actor,81));
+    e->health=-1400;
+    assert(G_Cod1ActorDamageAfterNotify(actor,81)<0&&!G_Cod1ActorDamageApply(actor,81,runtimeId,2,point,&plan));
+    assert(e->health==-1400&&a->nativeData.entity.health==4);
+    e->health=a->nativeData.entity.health=-1600;
+    assert(G_Cod1ActorDamageAfterNotify(actor,0)<0&&G_Cod1ActorDamageAfterNotify(actor,82)<0);
+    GscEntityRef stale=actor;stale.generation++;
+    assert(G_Cod1ActorDamageAfterNotify(stale,81)<0);
+    valid=0;
+    assert(G_Cod1ActorDamageAfterNotify(actor,81)<0&&e->health==-1600&&a->nativeData.entity.health==-1600);
+    valid=1;
+    bucket(&t,50);bucket(&t,100);
+    finish(&t,0);
+}
 static void deferred(int stack,int hp,int protection,int allow){
     Trial t;
     start(&t,stack,0,
@@ -392,10 +426,10 @@ static void deferred(int stack,int hp,int protection,int allow){
     gentity_t*e=g_entities+actor.slot;
     C1ScriptDamage plan;
     float point[3]={12,8,2};
-    a->states.stack[1]=protection;a->states.top=1;e->health=hp;
+    a->states.stack[1]=protection;a->states.top=1;e->health=a->nativeData.entity.health=hp;
     assert(G_Cod1ActorDamageApply(actor,81,runtimeId,300.0f,point,&plan)==C1_DAMAGE_APPLIED);
-    assert(a->deathPendingD0&&plan.prevented&&plan.take==hp-1&&e->health==1);
-    a->allowDeathCC=allow;e->health=hp;
+    assert(a->deathPendingD0&&plan.prevented&&plan.take==hp-1&&e->health==1&&a->nativeData.entity.health==1);
+    a->allowDeathCC=allow;e->health=a->nativeData.entity.health=hp;
     holdContacts=1;
     assert(!ActorMapDeferredHit(&c)&&!done&&!finalChecks&&e->health==hp&&a->deathPendingD0);
     holdContacts=0;
@@ -429,7 +463,7 @@ static void deferred(int stack,int hp,int protection,int allow){
     deny=0;finalChecks=0;
     check(&t,ActorMapDeferredHit(&c),"native deferred damage");
     assert(done==1&&!t.count&&!a->alive&&a->deathPendingD0);
-    assert(e->health==(hp>331?-999:hp-4*(hp+1)));
+    assert(e->health==(hp>331?-999:hp-4*(hp+1))&&e->health==a->nativeData.entity.health);
     assert(a->states.command_count==1&&!a->states.top&&a->states.stack[0]==6);
     assert(ActorMapDeferredHit(&c)&&done==1&&!session.busy);
     bucket(&t,50);
@@ -494,7 +528,7 @@ static void scripted(int stack,int hp,int protection,int allow,int ignore){
     C1MapPoseCall c=setup_actor(&t);
     cod1ActorRecord_t*a=cod1Actors;
     gentity_t*e=g_entities+actor.slot;
-    e->health=hp;a->allowDeathCC=allow;
+    e->health=a->nativeData.entity.health=hp;a->allowDeathCC=allow;
     if(protection){a->states.top=1;a->states.stack[1]=protection;}
     if(ignore==1)g_reloading.integer=1;
     if(ignore==2)a->nativeData.entity.takedamage=0;
@@ -523,7 +557,7 @@ static void scripted(int stack,int hp,int protection,int allow,int ignore){
     }
     expect(&t,index++,5);expect(&t,index++,6);
     expect(&t,index++,ignore?4*(hp+1):protection&&!allow?8:1200);
-    assert(commands==1&&done==1);
+    assert(commands==1&&done==1&&a->nativeData.entity.health==e->health);
     finish(&t,index);
 }
 static int trigger_checks,trigger_deny;
@@ -725,6 +759,8 @@ static void shot_names(int stack){
 }
 int main(void){
     for(int stack=0;stack<2;stack++){
+        health_views(stack);
+        printf("PASS mode=%d paired health before damage/death, floor, healing and stale identity\n",stack);
         console_wait(stack);
         printf("PASS mode=%d entity println across wait, nested resume and notify\n",stack);
         lifecycle(stack);
@@ -760,7 +796,7 @@ def source():
 
     owner = "\n".join(function("actor_damage_owner", n) for n in
                       ("static int ActorDamageFilter(", "int G_Cod1ActorDamageApply(",
-                       "int G_Cod1ActorDamageDeferredRead("))
+                       "int G_Cod1ActorDamageAfterNotify(", "int G_Cod1ActorDamageDeferredRead("))
     bridge = (ROOT / "src/game/cod1_gsc/gsc_session_world_event.inc").read_text(encoding="utf-8")
     session = (ROOT / "src/game/cod1_gsc/gsc_session_damage_command.inc").read_text(encoding="utf-8")
     game = (HOST / "g_cod1_damage_command.inc").read_text(encoding="utf-8")

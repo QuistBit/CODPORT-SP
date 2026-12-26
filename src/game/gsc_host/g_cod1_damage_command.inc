@@ -33,7 +33,7 @@ static int GscTestDamageDispatch(void *user,const GscDamageRequest *q,GscDamageG
     C1DamageCall c={0};
     C1ScriptDamage plan;
     GscEntityRef captured;
-    int killed,result;int32_t after;
+    int killed,result;
     if(user!=gscTestSession||!q||!gate||!token||!gscTestSession||!q->session||q->owner.slot>=ENTITYNUM_WORLD)return 0;
     c.session=gscTestSession;c.input=q;c.request=*q;c.entity=g_entities+q->owner.slot;
     c.frame=level.framenum;c.mode=gscTestEntityMode;
@@ -49,10 +49,9 @@ static int GscTestDamageDispatch(void *user,const GscDamageRequest *q,GscDamageG
     /* Never roll back health onto a replacement owner. */
     if(!gate(token,q,DD_DAMAGE,plan.take,C1DamageFinal,&c)||
        !gate(token,q,DD_CHECK,0,C1DamageFinal,&c))return 0;
-    killed=SDDeath(c.entity->health,&after);
+    killed=G_Cod1ActorDamageAfterNotify(c.request.owner,c.serial);
     if(killed<0)return 0;
     if(killed){
-        if(after!=c.entity->health)c.entity->health=after;
         if(!gate(token,q,DD_DEATH,0,C1DamageFinal,&c)||
            !gate(token,q,DD_CHECK,0,C1DamageFinal,&c))return 0;
     }

@@ -309,7 +309,7 @@ static int ActorMapDeferredHit(C1MapPoseCall*c){
  C1ScriptDamage input={0},plan;
  cod1ActorCriticalState_t states;
  const uint64_t runtime=q->binding.key.runtime;
- int32_t amount,after;
+ int32_t amount;
  int killed,filter;
  float point[3],coefficient;
  /* D0 survives the native handler. A pending or entered death never
@@ -334,14 +334,13 @@ static int ActorMapDeferredHit(C1MapPoseCall*c){
  input.amount=amount;states=ActorStateQueueKernel(a);
  if(!SDTake(SD_ACTOR,e->health,a->allowDeathCC,coefficient,&states,input,&plan)||
     plan.prevented||!plan.take||!ActorDamageAdmitted(a,runtime,&plan))return 0;
- e->health=plan.after;
+ e->health=a->nativeData.entity.health=plan.after;
  /* As in 18800, publish damage before re-reading health and applying
   * the -999 floor. Never restore health into a replacement allocation. */
  if(!G_Cod1GscMapDeferredEvent(q,c->borrowed,DD_DAMAGE,plan.take)||!ActorMapPublishCurrent(c))return 0;
- killed=SDDeath(e->health,&after);
+ killed=G_Cod1ActorDamageAfterNotify(l->entity,l->serial);
  if(killed<0)return 0;
  if(killed){
-  e->health=after;
   if(!G_Cod1GscMapDeferredEvent(q,c->borrowed,DD_DEATH,0)||!ActorMapPublishCurrent(c))return 0;
  }
  return G_Cod1ActorDamageComplete(l->entity,l->serial,runtime,point,&plan,killed)&&

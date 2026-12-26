@@ -16,7 +16,7 @@ typedef struct {uint64_t generation;int now,gameFrame;
  struct {struct{uint64_t id;}bank;struct{uint64_t runtime;}key;}binding;} C1MCRequest;
 typedef struct {unsigned controller,count;C1MCRequest q;C1MCPrepared owners[C1MC_CAPACITY];} C1MCCursor;
 typedef struct {GscEntityRef owner;uint64_t serial;int nativeDataInitialized,deathPendingD0,allowDeathCC;
- struct {struct {int nativeKind,takedamage;}entity;}nativeData;} cod1ActorRecord_t;
+ struct {struct {int nativeKind,takedamage,health;}entity;}nativeData;} cod1ActorRecord_t;
 typedef struct {int tracked,sourceTracked;GscEntityRef owner;GscEventValue attacker;} GscCombatEventTicket;
 static struct {unsigned hurtCount,hurtDelivery;int stage;C1MCCursor mapClock;} gscFrameCursor;
 static struct {float values[3];}cod1DamageTable;
@@ -44,6 +44,7 @@ static int ActorDamageFinish(GscEntityRef r,uint64_t serial,uint64_t rt,const fl
  const C1ScriptDamage*plan,int killed,void*sentient,const GscEntityRef*b,unsigned location,int physical,void*gun){
  assert(r.slot==2&&serial==71&&rt==17&&!plan->hasDirection&&physical&&!gun&&!location&&
   !sentient&&b->slot==4&&point[0]==0&&point[1]==0&&point[2]==0);
+ assert(cod1Actors->nativeData.entity.health==g_entities[2].health);
  finished++;afterDeath=killed;return 1;
 }
 static int G_Cod1GscMapPoseCurrent(const C1MCRequest*q,const C1MCPrepared*r){
@@ -55,6 +56,7 @@ static void G_Cod1GscTestCombatCapture(gentity_t*actor,gentity_t*brush,GscCombat
 }
 static int GscTestCombatSourceCurrent(GscCombatEventTicket*t){return G_Cod1EntitySameAllocation(&t->attacker.entity);}
 static int G_Cod1GscTestCombatCurrent(GscCombatEventTicket*t){return G_Cod1EntitySameAllocation(&t->owner);}
+@AFTER_NOTIFY@
 #include "gsc_host/g_cod1_actor_hurt.inc"
 #include "gsc_host/g_cod1_hurt_actor_host.inc"
 """
@@ -224,7 +226,7 @@ static gentity_t*actorHurtSetup(int flags){
  cod1Actors[0]=(cod1ActorRecord_t){{2,1,91},71,1};
  cod1Actors[0].nativeData.entity.nativeKind=11;
  cod1Actors[0].nativeData.entity.takedamage=1;
- g_entities[2].health=100;
+ g_entities[2].health=cod1Actors->nativeData.entity.health=100;
  return e;
 }
 static int actorHurtContact(void){
@@ -251,11 +253,11 @@ static void actorHurtTests(void){
  e=actorHurtSetup(0);e->damage=1000000;
  assert(actorHurtContact()&&actorHurtDrain()&&a->health==-999&&steps==3&&afterDeath);
  assert(emitted[1]==3&&emitted[2]==4&&source[2]==4&&receiver[2]==2);
- e=actorHurtSetup(0);a->health=7;state9=1;
+ e=actorHurtSetup(0);a->health=cod1Actors->nativeData.entity.health=7;state9=1;
  assert(actorHurtContact()&&actorHurtDrain()&&a->health==1&&steps==2&&cod1Actors[0].deathPendingD0&&!afterDeath);
- e=actorHurtSetup(0);a->health=1;state9=1;
+ e=actorHurtSetup(0);a->health=cod1Actors->nativeData.entity.health=1;state9=1;
  assert(actorHurtContact()&&actorHurtDrain()&&a->health==1&&steps==1&&cod1Actors[0].deathPendingD0&&!finished);
- e=actorHurtSetup(0);a->health=7;state9=1;cod1Actors[0].allowDeathCC=1;
+ e=actorHurtSetup(0);a->health=cod1Actors->nativeData.entity.health=7;state9=1;cod1Actors[0].allowDeathCC=1;
  assert(actorHurtContact()&&actorHurtDrain()&&a->health==-3&&afterDeath);
  e=actorHurtSetup(0);cod1Actors[0].nativeData.entity.takedamage=0;
  assert(actorHurtContact()&&actorHurtDrain()&&!steps&&!finished&&!sounds);
@@ -276,7 +278,9 @@ static void actorHurtTests(void){
  e=actorHurtSetup(0);fail=1;
  assert(!actorHurtContact()&&!gscFrameCursor.hurtCount&&!e->timestamp);
  e=actorHurtSetup(0);fail=2;
- assert(actorHurtContact()&&!actorHurtDrain()&&a->health==90&&!finished);
+ assert(actorHurtContact()&&!actorHurtDrain()&&a->health==90&&!finished&&cod1Actors->nativeData.entity.health==90);
+ e=actorHurtSetup(0);cod1Actors->nativeData.entity.health=7;
+ assert(actorHurtContact()&&!actorHurtDrain()&&a->health==100&&!finished&&cod1Actors->nativeData.entity.health==7);
  puts("PASS 64 Actor hurt flag combinations, ordered damage/death, non-Sentient attacker, state 9, stale leases");
 }
 static void hurtTests(void){
@@ -484,8 +488,11 @@ def main():
     host = (GAME / "gsc_host/g_cod1_gsc_test.c").read_text(encoding="utf-8")
     a = host.index("extern int G_Cod1MapActorTriggerClaim(")
     b = host.index("\n}", a) + 2
+    owner = (ROOT / "src/game/gsc_host/g_cod1_actor_damage_owner.inc").read_text(encoding="utf-8")
+    start = owner.index("int G_Cod1ActorDamageAfterNotify(")
+    after = owner[start:owner.index("\n}", start) + 2]
     code = CHECK.replace("@BRIDGE@", frame[frame.index("/* 11E10"):frame.index('#include "../../qcommon/cod1_native_start_origin.h"')] +
-                         HURT_HOST + host[a:b] + "\n" +
+                         HURT_HOST.replace("@AFTER_NOTIFY@", after) + host[a:b] + "\n" +
                          host[host.rindex("typedef struct {", 0, host.index("} GscPlayerMultiple;")):
                               host.index("static int GscTestEntityEvent(")] +
                          "\n#define G_Cod1MapEntities() 1\nstatic void run_due(gentity_t *ent){\n" + tick + "}\n")

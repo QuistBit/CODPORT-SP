@@ -25,7 +25,6 @@ int G_Cod1ActorHurtApply(const C1MCRequest *q,const C1MCPrepared *row,
     const float none[3]={0};
     float coefficient;
     uint64_t runtime;
-    int32_t after;
     int killed,filter;
     if(!q||!row||row->body||!source||!amount||(unsigned)flags>63u||(flags&2)||
        !(runtime=q->binding.key.runtime)||!G_Cod1GscHurtEvent(q,row,source,DD_CHECK,0))return 0;
@@ -36,6 +35,7 @@ int G_Cod1ActorHurtApply(const C1MCRequest *q,const C1MCPrepared *row,
     if(filter!=C1_DAMAGE_APPLIED||!G_Cod1DamageTableCurrent(l->entity.epoch))return 0;
     coefficient=cod1DamageTable.values[0];
     e=g_entities+l->entity.slot;
+    if(e->health!=a->nativeData.entity.health)return 0;
     input.amount=amount;states=ActorStateQueueKernel(a);
     if(!isfinite(coefficient)||coefficient<0||!SDQueueValid(&states)||
        !SDTake(SD_ACTOR,e->health,a->allowDeathCC,coefficient,&states,input,&plan))return 0;
@@ -43,12 +43,11 @@ int G_Cod1ActorHurtApply(const C1MCRequest *q,const C1MCPrepared *row,
        ActorDamageProjection(a,runtime,plan.after<=0,NULL,source,1,&projected,NULL)==SD_INVALID))return 0;
     if(plan.prevented)a->deathPendingD0=1;
     if(!plan.take)return 1;
-    e->health=plan.after;
+    e->health=a->nativeData.entity.health=plan.after;
     if(!G_Cod1GscHurtEvent(q,row,source,DD_DAMAGE,plan.take)||!ActorLeaseValid(l))return 0;
-    killed=SDDeath(e->health,&after);
+    killed=G_Cod1ActorDamageAfterNotify(l->entity,l->serial);
     if(killed<0)return 0;
     if(killed){
-        e->health=after;
         if(!G_Cod1GscHurtEvent(q,row,source,DD_DEATH,0)||!ActorLeaseValid(l))return 0;
     }
     return ActorDamageFinish(l->entity,l->serial,runtime,none,&plan,killed,NULL,source,0,1,NULL);

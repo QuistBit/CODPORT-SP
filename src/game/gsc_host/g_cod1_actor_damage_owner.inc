@@ -51,13 +51,29 @@ int G_Cod1ActorDamageApply(GscEntityRef ref,uint64_t serial,uint64_t runtime,flo
         if(result!=C1_DAMAGE_APPLIED)return result;
     }
     q=ActorStateQueueKernel(a);
+    if(entity->health!=a->nativeData.entity.health)return 0;
     if(!SDPlan(SD_ACTOR,amount,entity->r.currentOrigin,point,entity->health,
                a->allowDeathCC,cod1DamageTable.values[C1_DAMAGE_SCRIPT_LOCATION],&q,&p))return 0;
     if(p.take&&!ActorDamageAdmitted(a,runtime,&p))return 0;
     if(p.prevented)a->deathPendingD0=1;
-    if(p.take)entity->health=p.after;
+    if(p.take)entity->health=a->nativeData.entity.health=p.after;
     *out=p;
     return C1_DAMAGE_APPLIED;
+}
+/* 18800 observes the current receiver again after damage, before death.
+ * Keep the two views of the Actor's health cell coherent at both notices.
+ * A script may have changed health or released the original allocation. */
+int G_Cod1ActorDamageAfterNotify(GscEntityRef ref,uint64_t serial){
+    cod1ActorRecord_t *a;
+    gentity_t *entity;
+    int32_t after;
+    int killed;
+    if(!serial||!(a=ActorDamageRecord(ref,serial)))return -1;
+    entity=g_entities+ref.slot;
+    if(entity->health!=a->nativeData.entity.health)return -1;
+    killed=SDDeath(entity->health,&after);
+    if(killed>0&&after!=entity->health)entity->health=a->nativeData.entity.health=after;
+    return killed;
 }
 /* 4E6E8..4E743 samples fresh health and prospective states later in Think.
  * Zero means no request. This read never clears D0 or calls the scheduler.
@@ -72,6 +88,6 @@ int G_Cod1ActorDamageDeferredRead(GscEntityRef ref,uint64_t serial,int32_t *amou
     if(!SDQueueValid(&q))return 0;
     for(i=0;i<=q.top;++i)if(q.stack[i]==9||q.stack[i]==11){*amount=0;return 1;}
     health=g_entities[ref.slot].health;
-    if(health<1||health==INT32_MAX)return 0;
+    if(health!=a->nativeData.entity.health||health<1||health==INT32_MAX)return 0;
     *amount=health+1;return 1;
 }

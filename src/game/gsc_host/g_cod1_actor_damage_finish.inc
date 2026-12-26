@@ -156,6 +156,7 @@ static int ActorDamageFinish(GscEntityRef ref,uint64_t serial,uint64_t runtime,
     int result;
     if((physical!=0&&physical!=1)||(source&&!physical)||location>=C1_DAMAGE_LOCATION_COUNT||!serial||!point||!p||(p->hasDirection!=0&&p->hasDirection!=1)||p->take<=0||(killed!=0&&killed!=1)||
        !G_Cod1DamageTableCurrent(ref.epoch)||!(a=ActorDamageRecord(ref,serial))||
+       g_entities[ref.slot].health!=a->nativeData.entity.health||
        (g_entities[ref.slot].health<=0)!=killed)return 0;
     /* A notification can change both stacks. Never use the pre-hit plan
      * for the commit. The following phase has no external callbacks. */
