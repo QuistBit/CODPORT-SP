@@ -312,9 +312,9 @@ static int ActorMapControllerReady(const C1MCPrepared*row,int now,uint64_t gener
  if(!row||!generation||now!=level.time||!row->identity||
     (i=row->lease.actorIndex)>=COD1_ACTOR_CAPACITY||
     row->lease.entity.epoch!=cod1EntityEpoch)return -1;
+ ready=ActorMapPreparedState(row);
+ if(ready<=0)return ready;
  f=cod1FaceFrames+i;
- if(!G_Cod1EntitySameAllocation(&row->lease.entity))
-  return !ActorLeaseRecordsValid(&row->lease)&&f->identity!=row->identity?0:-1;
  if(!ActorClockLease(&row->lease.entity,&actual)||memcmp(&actual,&row->lease,sizeof(actual))||
     f->identity!=row->identity||!ActorScriptedClockSelected(i)||f->gameFrame!=level.framenum||
     f->tick!=now||f->frame!=generation||f->open||f->count||f->nextNote||f->poisoned||

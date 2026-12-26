@@ -198,19 +198,27 @@ static int ActorMapClockPrepare(C1MCOperation*o,C1MCReply*result){
     }
     return 1;
 }
+/* A current VM bucket can retire a prepared actor. Skip the old visit
+ * only after both the allocation and its clock have actually gone.
+ * Callers validate the actor index and identity before this read. */
+static int ActorMapPreparedState(const C1MCPrepared*row){
+ const cod1ActorLease_t*l=&row->lease;
+ if(G_Cod1EntitySameAllocation(&l->entity))return 1;
+ return !ActorLeaseRecordsValid(l)&&cod1FaceFrames[l->actorIndex].identity!=row->identity?0:-1;
+}
 static int ActorMapClockStep(C1MCOperation*o,C1MCReply*result){
     const C1MCRequest*q=o->q;
     GscEntityRef owner=q->expected.lease.entity;
     const unsigned i=q->expected.lease.actorIndex;
     C1FaceFrame*f;
-    int resume=-1;
+    int resume=-1,live;
     if(q->expected.body)return BodyClockStep(o,result);
     if(q->expected.model||i>=COD1_ACTOR_CAPACITY||!q->expected.identity||q->slot<4||q->slot>=MAX_GENTITIES||
        owner.slot!=(unsigned)q->slot||owner.epoch!=cod1EntityEpoch)return 0;
     /* The VM may have freed this entity and installed another allocation.
      * A same-allocation lease or topology mismatch must still fail. */
-    if(!G_Cod1EntitySameAllocation(&owner))
-        return !ActorLeaseRecordsValid(&q->expected.lease)&&cod1FaceFrames[i].identity!=q->expected.identity;
+    live=ActorMapPreparedState(&q->expected);
+    if(live<=0)return live==0;
     o->owner=q->expected;o->borrowed=&owner;
     f=cod1FaceFrames+i;
     if(!ActorMapClockOwner(o)||f->frame!=q->generation||!f->open||f->done||

@@ -26,14 +26,14 @@ static int FactoryRetireCandidate(const GscEntityRef *ref,cod1ActorLease_t *leas
 }
 /* A native MAIN can be deleted without ever owning a state-9 record.
  * Reuse the live path owner proof, including a pending goal assignment.
- * The frame must be closed. Freeing an open notification cursor here
- * would invalidate the caller. A cover claim belongs to this allocation
- * until ActorRetireSentient releases it through the ordinary free path. */
+ * A cover claim belongs to this allocation until ActorRetireSentient
+ * releases it through the ordinary free path. */
 static const char*FactoryRetireRouteProblem(const GscEntityRef *ref,const cod1ActorLease_t *l){
  const unsigned i=l->actorIndex;
  const cod1ActorRecord_t *a=cod1Actors+i;
  const cod1SentientRecord_t *s=cod1Sentients+l->sentientIndex;
  const C1EntityLink *edge=cod1EntityLinks+ref->slot;
+ const C1FaceFrame *frame=cod1FaceFrames+i;
  const char *why;
  C1AC14Node claim;
  if(!GscMapOrdinarySource(a->scriptedController.currentSource)||
@@ -43,7 +43,15 @@ static const char*FactoryRetireRouteProblem(const GscEntityRef *ref,const cod1Ac
  if(edge->owner.epoch||edge->parent.epoch||edge->next||edge->actorSerial||edge->named)
     return "route parent link";
  if(cod1EntityLinkHeads[ref->slot])return "route child links";
- if(cod1FaceFrames[i].open||!cod1FaceFrames[i].done)return "route open clock";
+ /* Phase 3 prepares all clocks before running any of the current
+  * scripts. A goal waiter can resume after another actor's note or its
+  * own drained note. Only this tick's suspended bucket may release an
+  * open row. The goal proof below also checks the actual cursor, lease,
+  * generation and tree, and refuses unread notes or an active step. */
+ if(frame->open&&(frame->open!=1||frame->done||frame->suppressed||
+    frame->tick!=level.time||frame->gameFrame!=level.framenum||
+    frame->frame<=a->mapPath.frame||frame->frame-a->mapPath.frame!=1))
+    return "route partial clock";
  why=ActorMapRunningGoalProblem(l,0);
  if(why)return why;
  if(s->rawGoal.node0040)

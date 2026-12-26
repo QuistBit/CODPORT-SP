@@ -19,7 +19,7 @@ CHECK = r"""
 #include "bg_cod1_entity_link_math.h"
 #include "bg_cod1_scripted_link.h"
 enum {COD1_ACTOR_CAPACITY=2,GSC_ENTITY_UNLINK=3,C1GA_COUNT=12};
-static struct {int framenum,time,previousTime;} level={15,750,700};
+static struct {int framenum,time,previousTime,spawning,restarted;} level={15,750,700};
 static struct {int integer;} g_debugMove;
 #define G_Printf(...) ((void)0)
 enum {MAX_GENTITIES=32,FRESH_LINK_ATTACHED=2,FRESH_LINK_UNATTACHED=1,FRESH_PREFIX_UNUSED=0,
@@ -131,7 +131,8 @@ static int G_Cod1EntityDeleteRetiredIdentity(const GscEntityRef*r,const cod1Acto
 typedef struct {unsigned node;} C1AC14Node;
 typedef struct {uint64_t claimGraph;struct {unsigned node0040;}rawGoal;}cod1SentientRecord_t;
 static cod1SentientRecord_t cod1Sentients[2];
-typedef struct {int open,done,tick,count,nextNote;uint64_t identity,frame;}C1FaceFrame;
+typedef struct {int open,done,tick,count,nextNote;uint64_t identity,frame;
+ int suppressed,gameFrame,selected;cod1ActorLease_t lease;}C1FaceFrame;
 static C1FaceFrame cod1FaceFrames[2];
 static int cod1ActorGoalBusy,cod1ActorGoalCancelled;
 static int ActorGenericMapMatches(const MapOwner*m){return m->program==33;}
@@ -143,9 +144,27 @@ static int ActorMapControllerStack(const cod1ActorRecord_t*a){return a->scripted
 static int ActorMapStoredGoal(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
  return ActorLeaseValid(l)&&a->goal.assignment==2;
 }
-static int G_Cod1GscMapPathPartial(const cod1ActorLease_t*l,uint64_t identity,uint64_t frame){
- return 0;
+#define GSC_FRAME_NATIVE 1
+typedef struct {uint64_t epoch,program,id;}cod1ActorBankOwner_t;
+typedef struct {uint64_t epoch,program;}GscEntityClock;
+typedef struct {uint64_t epoch;int (*current)(void);}GscMapExecutionCertificate;
+@CLOCK_TYPES@
+static struct {int stage,sessionId;C1MCCursor mapClock;}gscFrameCursor;
+static int gscMapClockCall,gscTestId=12,gscTestCompleted,gscTestStopRequested;
+static C1MCBinding gscMapClockBinding={{1,2,3,4,5,6},{1,33,9},{1,33}};
+static uint64_t gscVehicleBankEpoch=1;
+static int GscCampaignProgramCurrent(void){return 1;}
+static uint64_t G_Cod1EntityMapEpoch(void){return cod1EntityEpoch;}
+C1MCResources G_Cod1ActorMapClockResources(void){return gscMapClockBinding.resources;}
+static int GscMapReceiverScope(const cod1ActorBankOwner_t*b,GscMapExecutionCertificate m){
+ return b->epoch==m.epoch&&m.current();
 }
+static int retained;
+static int ActorLeaseRecordsValid(const cod1ActorLease_t*l){return retained&&ActorLeaseValid(l);}
+static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){return EntityLinkSame(a,b);}
+@CLOCK_PARTIAL@
+@CLOCK_STATE@
+@CLOCK_RETIRE@
 @ROUTE_OWNER@
 static int ActorClaimRead(const cod1ActorLease_t*l,int now,C1AC14Node*out){
  assert(ActorLeaseValid(l)&&now==level.time);
@@ -345,6 +364,29 @@ int main(void){
   s->rawGoal.node0040=48;assert(!h->current(&r));
   a->turretMount.claimedNode40=1;assert(h->current(&r));
   STALE(s->claimGraph);STALE(s->rawGoal.node0040);
+  /* A resumed goal waiter can be the yielding actor or a later row.
+   * Only the active bucket owns either prepared clock. */
+  C1MCCursor*w=&gscFrameCursor.mapClock;C1MCRequest*q=&w->q;
+  C1FaceFrame*f=cod1FaceFrames+1;
+  f->selected=1;f->lease=l;f->tick=level.time;f->gameFrame=level.framenum;
+  f->open=1;f->done=0;f->frame=6;
+  gscFrameCursor.stage=GSC_FRAME_NATIVE;gscFrameCursor.sessionId=gscTestId;
+  w->next=0;w->count=2;w->owners[1]=(C1MCPrepared){l,28};
+  w->owners[0]=w->owners[1];w->owners[0].identity=17;w->owners[0].lease.entity.slot=4;
+  q->stage=C1MC_STEP;q->generation=6;q->now=level.time;q->previous=level.previousTime;
+  q->gameFrame=level.framenum;q->binding=gscMapClockBinding;
+  q->expected=w->owners[0];q->slot=4;
+  assert(!h->current(&r));
+  gscMapClockBucket=w;
+  assert(h->current(&r)&&ActorMapPreparedState(&w->owners[1])==1);
+  STALE(f->tick);STALE(f->gameFrame);STALE(f->frame);STALE(f->suppressed);
+  STALE(f->count);STALE(f->nextNote);STALE(f->done);STALE(f->open);
+  STALE(gscMapClockCall);STALE(w->owners[1].identity);STALE(w->owners[1].lease.serial);
+  STALE(w->owners[1].lease.entity.generation);STALE(w->owners[1].body);
+  STALE(q->binding.resources.look);STALE(gscFrameCursor.sessionId);
+  STALE(q->expected.identity);STALE(q->generation);STALE(q->previous);STALE(gscTestStopRequested);
+  if(named){w->next=1;q->expected=w->owners[1];q->slot=(int)child.slot;}
+  assert(h->current(&r));
   assert(!FactoryRetireQuiesce(&child,&l,changedRoute,&r));
   --a->scriptedController.selectionSerial;
   assert(FactoryRetireQuiesce(&child,&l,current,&r)&&h->current(&r));
@@ -352,9 +394,19 @@ int main(void){
   memset(s,0,sizeof(*s));
   retired=1;assert(!h->commit(&r));cod1GenericActors[1].used=0;
   assert(!h->commit(&r));cod1ActorXAnim[1].identity=0;assert(h->commit(&r));
+  gscMapClockBucket=NULL;retained=1;
+  ActorFaceFrameRetire(1,&parent);
+  assert(f->identity==28&&ActorMapPreparedState(&w->owners[1])==-1);
+  ActorFaceFrameRetire(1,&child);
+  assert(f->identity==0&&ActorMapPreparedState(&w->owners[1])==-1);
+  retained=0;
+  assert(!ActorMapPreparedState(&w->owners[1]));
+  f->identity=99;assert(!ActorMapPreparedState(&w->owners[1]));
+  f->identity=28;assert(ActorMapPreparedState(&w->owners[1])==-1);
  }
  for(unsigned i=6;i<=10;i++)for(int cause=0;cause<=32;cause++)unlinkCase(i,cause);
  puts("PASS explicit unlink retains world pose and animation across 5 list positions and 160 failures");
+ puts("PASS current and later clock rows, drained notes, 190 invalidations, retired actor and reused index");
  puts("PASS 10 routed Actor retirements, stale selections, busy frames, stray links and cover ownership");
  puts("PASS 10 linked Actor retirements, stale records, parent lists and real release before detach");
  return 0;
@@ -385,6 +437,15 @@ def main():
         routine(mapping, "int ActorMapUnlinkRecord"), routine(records, "void ActorNormalReleaseOwned"), owner]))
     ready = (host / "g_cod1_actor_map_ready.inc").read_text(encoding="utf-8")
     code = code.replace("@ROUTE_OWNER@", routine(ready, "const char*ActorMapRunningGoalProblem"))
+    header = (host / "g_cod1_map_clock.h").read_text(encoding="utf-8")
+    driver = (host / "g_cod1_map_clock_driver.inc").read_text(encoding="utf-8")
+    clock = (host / "g_cod1_actor_map_clock.inc").read_text(encoding="utf-8")
+    face = (HOST / "g_cod1_actor_face_frame.inc").read_text(encoding="utf-8")
+    code = code.replace("@CLOCK_TYPES@", header[header.index("typedef struct {"):header.index("int G_Cod1BodyNoteCurrent(")])
+    code = code.replace("@CLOCK_PARTIAL@", driver[driver.index("static const C1MCCursor *gscMapClockBucket"):
+                                                   driver.index("static int GscMapRunCurrentBucket(")])
+    code = code.replace("@CLOCK_STATE@", routine(clock, "int ActorMapPreparedState"))
+    code = code.replace("@CLOCK_RETIRE@", routine(face, "void ActorFaceFrameRetire"))
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)
         (path / "cases.c").write_text(code, encoding="utf-8")
