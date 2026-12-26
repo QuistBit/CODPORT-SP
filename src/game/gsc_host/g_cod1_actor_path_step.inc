@@ -166,15 +166,17 @@ static int ActorMapTravelStop(const cod1ActorRecord_t*a,int now){
      * may clear the reciprocal link before our next selection. */
     (a->mapPath.source!=1&&!(a->mapPath.source==3&&
      (a->mapPath.contact.serial||(a->scriptedController.currentSource==3&&
-      a->scriptedController.selectionSerial&&a->scriptedController.lastSelectionFrame==a->mapPath.frame))))||
+      a->scriptedController.selectionSerial&&a->scriptedController.lastSelectionFrame==a->mapPath.frame)||
+      ActorMapCriticalStopOwner(a))))||
     a->mapPath.category!=7||a->mapPath.kind||count<=0||count>C1PFShort(p,0x382)||
     C1PFShort(p,0x382)>32||now<0||a->mapPath.timeout<0)return 0;
  pair=ActorMapYieldState(a);
  if(pair<0)return 0;
- if(a->mapPath.timeout<=now)return !pair&&(tail==2047||
+ if(a->mapPath.timeout<=now&&!(a->mapPath.timeout>0&&(pair||a->mapPath.singleWait==1)&&
+    ActorMapCriticalStopOwner(a)))return !pair&&(tail==2047||
    (!a->mapPath.singleWait&&(unsigned)tail<2046u&&
     (a->mapPath.contact.serial||(a->defaults.cell0774>now&&a->defaults.cell0774-now<=1000))));
- if(a->mapPath.timeout-now>500||(unsigned)tail>2047u)return 0;
+ if(a->mapPath.timeout-now>500||(unsigned)tail>2047u||tail==2046)return 0;
  if(a->mapPath.singleWait)return !pair&&a->mapPath.singleWait==1;
  return pair==2?(tail>0&&tail<2046):pair==1&&tail==(int)a->avoidance77c.owner.slot;
 }

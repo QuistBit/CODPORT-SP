@@ -15,6 +15,7 @@ FIXTURE = r"""
 #include "bg_cod1_actor_detour14.h"
 #include "bg_cod1_actor_gait14.h"
 #include "bg_cod1_actor_stop14.h"
+#include "g_cod1_actor_critical_core.h"
 
 enum {COD1_ACTOR_LEASE_PLAYER=1,COD1_ACTOR_LEASE_ACTOR=2,COD1_ACTOR_CAPACITY=32,
       COD1_SENTIENT_CAPACITY=36,COD1_SPATIAL_ACTOR_CONTENTS=0x2000000};
@@ -584,8 +585,11 @@ def main():
     sense = (folder / "g_cod1_actor_route.inc").read_text(encoding="utf-8")
     left = sense.index("static int ActorSameSenseOwner(")
     combat = (ROOT / "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_map_combat.inc").read_text("utf-8")
+    select = (ROOT / "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_locomotion_select.inc").read_text("utf-8")
+    held = select.index("static int ActorMapCriticalStopOwner(")
     game = (
-        sense[left:sense.index("\n}", left) + 2] + "\n"
+        select[held:select.index("\n}", held) + 2] + "\n"
+        + sense[left:sense.index("\n}", left) + 2] + "\n"
         + peers + motion[start:motion.index("static int ActorMapMovementState(", start)]
         + detour[detour.index("typedef struct {"):detour.index("static int ActorMapDetourProbe(")]
         + detour[detour.index("static int ActorMapDetourTrace("):]

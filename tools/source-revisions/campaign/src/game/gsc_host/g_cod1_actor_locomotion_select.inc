@@ -72,6 +72,17 @@ static int ActorMapStopShape(const cod1ActorRecord_t*a){
    a->mapPath.goal&&a->mapPath.goal<=a->goal.assignment&&
    !C1PFWord((const unsigned char*)a->defaults.pathWords,0x380);
 }
+/* 593BE keeps the selected gait while state 8 is on the physical
+ * stack. Expiry of +770 changes the NEXT 53500 decision. It does not
+ * retire the old path or MAIN, even with a POP already queued. Between
+ * the state visit and selection, the path has rolled one frame ahead. */
+static int ActorMapCriticalStopOwner(const cod1ActorRecord_t*a){
+ const uint64_t selected=a->scriptedController.lastSelectionFrame;
+ return a->alive&&a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==COD1_CRITICAL_STATE&&
+   a->scriptedController.selectionSerial&&selected&&a->mapPath.frame>=selected&&
+   a->mapPath.frame-selected<=1&&a->scriptedController.currentSource==a->mapPath.source&&
+   a->mapPath.category==7&&!a->mapPath.kind&&(a->mapPath.source==1||a->mapPath.source==3);
+}
 /* An animation transition may push state 8 while walking or running.
  * During the overlay 593BE keeps the selected source and the actual
  * route. Do not treat a moving actor as having reached its goal. */
@@ -129,7 +140,9 @@ static int ActorMapRetainedStop(const cod1ActorRecord_t*a){
  /* A failed 214/215 bend can select STOP with the one-second
   * +774 retry alone. It does not own a half-second pair. */
  const int pair=ActorMapYieldState(a);
- if(pair<0||(pair&&(a->mapPath.singleWait||!a->mapPath.timeout||a->mapPath.timeout<now||
+ const int held=a->mapPath.timeout>0&&(a->mapPath.timeout>=now||
+    ((pair>0||a->mapPath.singleWait==1)&&ActorMapCriticalStopOwner(a)));
+ if(pair<0||(pair&&(a->mapPath.singleWait||!held||
     (tail!=2047&&(pair==2?!tail:tail!=(int)a->avoidance77c.owner.slot)))))return 0;
  return a->combat.receipt==a->goalGraphReceipt&&
     a->pathGraphReceipt&&a->pathGraphReceipt==a->goalGraphReceipt&&
@@ -137,9 +150,10 @@ static int ActorMapRetainedStop(const cod1ActorRecord_t*a){
     a->mapPath.category==7&&!a->mapPath.kind&&
     (a->mapPath.source==1||(a->mapPath.source==3&&
      (a->mapPath.contact.serial||(a->scriptedController.currentSource==3&&
-      a->scriptedController.selectionSerial&&a->scriptedController.lastSelectionFrame==a->mapPath.frame))))&&
+      a->scriptedController.selectionSerial&&a->scriptedController.lastSelectionFrame==a->mapPath.frame)||
+      ActorMapCriticalStopOwner(a))))&&
     count>0&&count<=C1PFShort(p,0x382)&&C1PFShort(p,0x382)<=32&&
-    (tail==2047||(a->mapPath.timeout>0&&a->mapPath.timeout>=now)||
+    (tail==2047||held||
    (!pair&&!a->mapPath.singleWait&&
     (a->mapPath.contact.serial||(a->defaults.cell0774>now&&a->defaults.cell0774-now<=1000))));
 }

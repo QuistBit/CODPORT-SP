@@ -540,6 +540,29 @@ static void validateTravel(cod1ActorRecord_t src){
   bad=a;C1PFSetShort(bad.defaults.pathWords,0x380,4);assert(!ActorMapOrdinaryStack(&bad));
   assert(ActorMapConsumeState(&a,level.time,0)&&a.turretMount.currentTop==1);
   assert(ActorMapOrdinaryStack(&a)&&ActorMapTravelStop(&a,level.time));
+  {
+   cod1ActorRecord_t overlay=a;
+   overlay.scriptedController.currentSource=1;
+   overlay.scriptedController.selectionSerial=3;
+   overlay.scriptedController.lastSelectionFrame=overlay.mapPath.frame;
+   level.time+=remain;
+   assert(ActorMapTravelStop(&overlay,level.time)&&ActorMapOrdinaryStack(&overlay));
+   bad=overlay;C1PFSetShort(bad.defaults.pathWords,0x38a,2046);
+   assert(!ActorMapTravelStop(&bad,level.time));
+   if(paired){
+    bad=overlay;bad.scriptedController.lastSelectionFrame++;
+    assert(!ActorMapOrdinaryStack(&bad));
+    bad=overlay;bad.pair=-1;assert(!ActorMapOrdinaryStack(&bad));
+   }
+   level.time+=50;overlay.mapPath.frame++;
+   assert(ActorMapOrdinaryStack(&overlay)&&ActorMapSelectedPath(&overlay));
+   assert(!ActorMapCombatWait(&overlay,level.time));
+   assert(Cod1ActorCriticalEnd(&overlay.critical,0)==COD1_CRITICAL_LEFT);
+   assert(ActorMapOrdinaryStack(&overlay)&&ActorMapConsumeState(&overlay,level.time,0));
+   assert(!ActorMapCriticalStopOwner(&overlay)&&!memcmp(overlay.defaults.pathWords,saved,sizeof(saved)));
+   assert(overlay.mapPath.timeout==11000+remain);
+   level.time=11000;
+  }
   bad=a;bad.mapPath.source=3;bad.mapPath.contact.serial=17;
   assert(ActorMapOrdinaryStack(&bad)&&ActorMapTravelStop(&bad,level.time));
   bad.mapPath.source=2;assert(!ActorMapOrdinaryStack(&bad));
@@ -851,6 +874,55 @@ static void validateStop(void){
   level.time=now+500;
   assert(ActorMapSelectedPath(&wait)&&!ActorMapStopDelay(&wait,level.time));
   level.time++;assert(!ActorMapSelectedPath(&wait));level.time=now;
+  /* A held 53500 pair outlives +770 under 593BE. Reproduce the
+   * inherited driver's physical tail, including a released +11D0. */
+  for(int base=1;base<=2;base++)for(int pair=1;pair<=2;pair++)for(int source=1;source<=3;source+=2){
+   cod1ActorRecord_t overlay=wait,bad;
+   const unsigned savedNode=cod1Sentients[0].rawGoal.node0040;
+   unsigned char saved[C1PF_BYTES];
+   cod1Sentients[0].rawGoal.node0040=base==1?22:0;
+   overlay.turretMount.claimedNode40=base==1;
+   overlay.turretMount.currentStack[0]=overlay.critical.stack[0]=base;
+   overlay.scriptedController.timer28=base==1?100:215;
+   overlay.scriptedController.currentSource=overlay.mapPath.source=source;
+   overlay.scriptedController.selectionSerial=9;
+   overlay.scriptedController.lastSelectionFrame=overlay.mapPath.frame;
+   overlay.mapPath.singleWait=0;overlay.mapPath.contact.serial=0;
+   overlay.pair=pair;overlay.avoidance77c.owner.slot=81;
+   C1PFSetShort(overlay.defaults.pathWords,0x38a,pair==1?81:96);
+   memcpy(saved,overlay.defaults.pathWords,sizeof(saved));
+   level.time=now+150;
+   assert(Cod1ActorCriticalBegin(&overlay.critical,0)==COD1_CRITICAL_READ_LABEL);
+   assert(!ActorMapCriticalStopOwner(&overlay)&&ActorMapSelectedPath(&overlay));
+   assert(ActorMapConsumeState(&overlay,level.time,0)&&ActorMapSelectedPath(&overlay));
+   level.time=now+500;
+   assert(ActorMapSelectedPath(&overlay)&&!ActorMapCombatWait(&overlay,level.time));
+   level.time+=50;
+   assert(ActorMapCriticalStopOwner(&overlay)&&ActorMapSelectedPath(&overlay));
+   assert(!ActorMapStopDelay(&overlay,level.time)&&!ActorMapCombatWait(&overlay,level.time));
+#define REFUSE_CRITICAL_STOP(op) do{bad=overlay;op;assert(!ActorMapSelectedPath(&bad));}while(0)
+   REFUSE_CRITICAL_STOP(bad.pair=-1);
+   REFUSE_CRITICAL_STOP(bad.mapPath.timeout=0);
+   REFUSE_CRITICAL_STOP(bad.mapPath.singleWait=1);
+   REFUSE_CRITICAL_STOP(bad.mapPath.frame+=2);
+   REFUSE_CRITICAL_STOP(bad.scriptedController.selectionSerial=0);
+   REFUSE_CRITICAL_STOP(bad.scriptedController.currentSource=2);
+   REFUSE_CRITICAL_STOP(bad.scriptedController.lastSelectionFrame++);
+   REFUSE_CRITICAL_STOP(bad.turretMount.currentStack[1]=7);
+   REFUSE_CRITICAL_STOP(bad.pathGraphReceipt++);
+   REFUSE_CRITICAL_STOP(bad.mapPath.goal++);
+   REFUSE_CRITICAL_STOP(C1PFSetShort(bad.defaults.pathWords,0x38a,pair==1?82:0));
+   REFUSE_CRITICAL_STOP(C1PFSetShort(bad.defaults.pathWords,0x38a,2046));
+#undef REFUSE_CRITICAL_STOP
+   ++overlay.mapPath.frame;assert(ActorMapSelectedPath(&overlay));
+   ++overlay.scriptedController.lastSelectionFrame;
+   assert(Cod1ActorCriticalEnd(&overlay.critical,0)==COD1_CRITICAL_LEFT);
+   assert(ActorMapSelectedPath(&overlay)&&ActorMapConsumeState(&overlay,level.time,0));
+   assert(!ActorMapCriticalStopOwner(&overlay)&&!ActorMapSelectedPath(&overlay));
+   assert(!memcmp(saved,overlay.defaults.pathWords,sizeof(saved))&&overlay.mapPath.timeout==now+500);
+   cod1Sentients[0].rawGoal.node0040=savedNode;level.time=now;
+  }
+  puts("PASS state 8 retains selected combat STOP and separation WALK through +770 expiry and pending POP");
   mutated=wait;mutated.pathGraphReceipt++;assert(!ActorMapSelectedPath(&mutated));
   mutated=wait;mutated.mapPath.goal++;assert(!ActorMapSelectedPath(&mutated));
   mutated=wait;mutated.combat.receipt++;assert(!ActorMapSelectedPath(&mutated));
@@ -972,7 +1044,8 @@ def stop_guard():
     step = (ROOT / "src/game/gsc_host/g_cod1_actor_path_step.inc").read_text(encoding="utf-8")
     override = step[step.index("static int ActorMapOverrideCurrent("):step.index("static int ActorMapLinkAndContact(")]
     travel = step[step.index("static int ActorMapTravelStop("):step.index("static int ActorMapMovementState(", step.index("static int ActorMapTravelStop("))]
-    return STAGE + travel + select[a:b] + select[a0:b0] + pending + stance[c:d] + guards.replace("/* stop override */", override)
+    stop_owner = "static int ActorMapCriticalStopOwner(const cod1ActorRecord_t*);\n"
+    return STAGE + stop_owner + travel + select[a:b] + select[a0:b0] + pending + stance[c:d] + guards.replace("/* stop override */", override)
 
 
 def main():
