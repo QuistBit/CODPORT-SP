@@ -162,7 +162,8 @@ static int move_publish(unsigned hit,unsigned g,int aiming,int playerFlag,unsign
  if(!ActorContactBind(g,&s.contacts.ground)||!ActorContactBind(hit,&s.contacts.hit))return 0;
  if(hit<2046&&!ActorMapWallRemember(&c,&planes,hit))return 0;
  if(hit<2046)s.contacts.hit.ref.generation=gen;
- c.target.entity=(Ref){19,0,3};c.target.kind=playerFlag?COD1_ACTOR_LEASE_PLAYER:0;
+ c.target.entity=(Ref){19,0,3};c.target.kind=playerFlag;
+ if(playerFlag==COD1_ACTOR_LEASE_ACTOR)c.target=ally;
  if(!ActorContactCurrent(hit,&s.contacts.hit))return 0;
  /* map contact gate */
  return 1;
@@ -333,7 +334,10 @@ int main(void){
  setup();
  generation[31]=generation[70]=generation[71]=0;
  assert(publish(0,2046,1,1,3,1)&&publish(0,2047,1,1,3,1));
- assert(!publish(0,2046,0,1,3,1)&&!publish(0,2046,1,0,3,1));
+ assert(publish(0,2046,0,0,3,0)&&publish(0,2047,0,1,3,1));
+ assert(!publish(0,2046,1,0,3,1)&&!publish(0,2046,0,0,2,0));
+ assert(move_publish(0,2046,1,COD1_ACTOR_LEASE_ACTOR,3,1,3));
+ assert(!move_publish(0,2046,1,COD1_ACTOR_LEASE_ACTOR,2,1,3));
  assert(!publish(0,2046,1,1,2,1)&&!publish(0,2046,1,1,3,0));
  assert(!publish(1,2046,1,1,3,1)&&!publish(0,1,1,1,3,1));
  for(int i=0;i<=2047;i++)for(int a=0;a<2;a++)for(int s=-1;s<=1;s+=2)

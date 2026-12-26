@@ -459,6 +459,21 @@ static void validateTravel(cod1ActorRecord_t src){
   level.time=11000;a.mapPath.timeout=level.time+remain;
   assert(ActorMapTravelStop(&a,level.time)&&!ActorMapStopped(&a));
   assert(ActorMapCombatWait(&a,level.time)&&!ActorMapCombatWait(&a,a.mapPath.timeout));
+  {
+   cod1ActorRecord_t rest=a;
+   rest.pathGraphReceipt=0;C1PFSetWord(rest.defaults.pathWords,0x380,0);
+   assert(ActorMapOrdinaryWait(&rest,level.time)&&ActorMapCombatWait(&rest,level.time));
+   assert(ActorMapStopped(&rest)&&!ActorMapTravelStop(&rest,level.time));
+   assert(!ActorMapOrdinaryWait(&rest,rest.mapPath.timeout));
+   bad=rest;bad.pair=-1;assert(!ActorMapOrdinaryWait(&bad,level.time));
+   bad=rest;bad.pair=!paired;assert(!ActorMapOrdinaryWait(&bad,level.time));
+   bad=rest;bad.positionPostinit=0;assert(!ActorMapOrdinaryWait(&bad,level.time));
+   bad=rest;bad.mapPath.timeout=level.time+501;assert(!ActorMapOrdinaryWait(&bad,level.time));
+   bad=rest;bad.mapPath.contact.serial=21;assert(!ActorMapOrdinaryWait(&bad,level.time));
+   bad=rest;bad.mapPath.category=1;assert(!ActorMapOrdinaryWait(&bad,level.time));
+   bad=rest;bad.pathPlanning=1;assert(!ActorMapOrdinaryWait(&bad,level.time));
+   bad=rest;bad.alive=0;assert(!ActorMapOrdinaryWait(&bad,level.time));
+  }
   bad=a;bad.mapPath.timeout=level.time+501;assert(!ActorMapCombatWait(&bad,level.time));
   bad=a;bad.pair=-1;assert(!ActorMapCombatWait(&bad,level.time));
   bad=a;bad.pair=!a.pair;assert(!ActorMapCombatWait(&bad,level.time));

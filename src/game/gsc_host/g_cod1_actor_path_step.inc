@@ -781,7 +781,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
  const int dying=!a->alive,pain=a->alive&&a->mapPath.source==GSC_MAP_PAIN;
  const int combat=!dying&&!pain&&a->combat.active;
  const int held=combat&&ActorMapRetainedStop(a);
- const int waiting=!dying&&!pain&&!combat&&ActorMapTravelStop(a,q->now);
+ const int waiting=!dying&&!pain&&!combat&&ActorMapOrdinaryWait(a,q->now);
  const int stopped=!dying&&(ActorMapStopped(a)||held||waiting);
  const int orientation=a->defaults.allocation.cell0120;
  const int moving=combat&&ActorMapCombatMoving(a);
@@ -941,15 +941,18 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
  stage=6;
  if(!ActorMovementGround(&s,l->entity.slot,&ground)||!ActorMapWallCurrent(&c,&planes))goto fail;
  if(!hit&&(rootMotion||stopped)){
-  if(dying||pain){
-   /* ActorMapMovementCurrent just validated the active motion source. */
-   if(!ActorMapPlayerPlane(hit,&s.contacts.hit))goto fail;
-  }else if(!aiming||c.target.kind!=COD1_ACTOR_LEASE_PLAYER||
-     !ActorRefEqual(&s.contacts.hit.ref,&c.target.entity)||
-     !ActorMapEnemyPlane(a,hit,&s.contacts.hit))goto fail;
+  /* The selected enemy was checked by ActorMapMovementCurrent. A
+   * friendly player can also be the first horizontal plane of a stop
+   * or a search against a different Actor. Keep both identities. */
+  if(aiming&&c.target.kind==COD1_ACTOR_LEASE_PLAYER){
+   if(!ActorRefEqual(&s.contacts.hit.ref,&c.target.entity)||
+      !ActorMapEnemyPlane(a,hit,&s.contacts.hit))goto fail;
+  }else if((aiming&&c.target.kind!=COD1_ACTOR_LEASE_ACTOR)||
+     !ActorMapPlayerPlane(hit,&s.contacts.hit))goto fail;
   if(g_debugMove.integer>1)
    G_Printf("[map %s contact] owner=%u tick=%d target=%u ground=%u source=%d\n",
-    dying?"death":pain?"pain":"enemy",l->entity.slot,q->now,hit,s.ground,m->currentSource);
+    dying?"death":pain?"pain":aiming&&c.target.kind==COD1_ACTOR_LEASE_PLAYER?"enemy":"player",
+    l->entity.slot,q->now,hit,s.ground,m->currentSource);
  }
  stage=9;
  if(!rootMotion&&!stopped&&(!ActorMapWallFinish(&wall,&c,&s,plan.path,&planes)||

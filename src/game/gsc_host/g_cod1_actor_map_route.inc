@@ -203,6 +203,29 @@ static int ActorMapScanPlane(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,
  }else if(read.binding.actorSerial)return 0;
  *out=read;return read.target.serial?C1AF14_SENTIENT:C1AF14_SOLID;
 }
+/* 51F96..51FCF tests the previous plane and +770 only when +6F4
+ * is empty. A live Sentient defers a fresh query. With a route, the
+ * same contact belongs to 53500 and the physical step. Neither case
+ * implies that the entity hit is the attack target. */
+enum { C1_ROUTE_INVALID=-1, C1_ROUTE_WAIT=0, C1_ROUTE_QUERY=1 };
+static int ActorMapRouteQuery(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,int now){
+ const unsigned hit=a->defaults.lifeWords[(0x35c-0x26c)/4];
+ const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
+ const int count=C1PFShort(p,0x380),total=C1PFShort(p,0x382);
+ int sentient=0;
+ if(now<0||a->mapPath.timeout<0||a->mapPath.timeout-now>500||
+    count<0||total<count||total>32||!a->goalGraphReceipt||
+    (count?a->pathGraphReceipt!=a->goalGraphReceipt:(total||a->pathGraphReceipt)))return C1_ROUTE_INVALID;
+ if(hit<ENTITYNUM_WORLD){
+  C1MapScanPlane read;
+  const int type=ActorMapScanPlane(l,a,hit,&read);
+  if(!type||hit==l->entity.slot)return C1_ROUTE_INVALID;
+  sentient=type==C1AF14_SENTIENT;
+  if(sentient?(hit?!ActorMapContactPeer(l,&read.target):!ActorMapPlayerObstacle(&read.target)):!hit)
+   return C1_ROUTE_INVALID;
+ }else if((hit!=2046&&hit!=2047)||!ActorContactCurrent(hit,&a->contacts.hit))return C1_ROUTE_INVALID;
+ return !count&&(sentient||now<a->mapPath.timeout)?C1_ROUTE_WAIT:C1_ROUTE_QUERY;
+}
 static int ActorMapScanCurrent(const C1MapScanPlane*bound,const C1AF14Member*m){
  C1MapScanPlane next;
  const cod1ActorLease_t*l=&bound->member;
@@ -602,7 +625,8 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
  cod1ActorRecord_t*a;
  const cod1SentientRecord_t*t;
  const cod1ActorScriptedController_t*m;
- unsigned i,hit;
+ unsigned i;
+ int routeQuery;
  C1PostinitPosition v={0};
  cod1ActorRouteRequest_t request={0};
  C1PNActorRouteResult result={0};
@@ -703,7 +727,8 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
  if(!run&&g_debugMove.integer>1&&(q->now%500==0||t->enemy.epoch))
   G_Printf("[map observe] owner=%u tick=%d enemy=%d slot=%u threat=%d\n",l->entity.slot,q->now,!!t->enemy.epoch,t->enemy.slot,a->nativeThreatCount7c8);
  stage=1;
- hit=a->defaults.lifeWords[(0x35c-0x26c)/4];
+ routeQuery=ActorMapRouteQuery(l,a,q->now);
+ if(routeQuery==C1_ROUTE_INVALID)goto done;
  if(t->enemyKnown&&(t->enemy.epoch||a->combat.active)){
   stage=11;
   if(run){
@@ -712,18 +737,15 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
    c->returned=run;c->completion=*run;
    memcpy(&c->actor,a,sizeof(*a));memcpy(&c->sentient,t,sizeof(*t));
   }
-  if(!ActorContactCurrent(hit,&a->contacts.hit)||
-     (hit<ENTITYNUM_WORLD&&cod1SentientByEntity[hit]&&!ActorMapEnemyPlane(a,hit,&a->contacts.hit))||
-     !ActorMapCombatStep(s,id,c,error,cap))goto done;
+  if(!ActorMapCombatStep(s,id,c,error,cap))goto done;
   goto selected;
  }
- if(!t->enemyKnown||t->enemy.epoch||!ActorContactCurrent(hit,&a->contacts.hit)||
-    (hit<ENTITYNUM_WORLD&&cod1SentientByEntity[hit])||
+ if(!t->enemyKnown||t->enemy.epoch||
     (a->mapPath.contact.serial&&!ActorMapContactHeld(l,a))||
-    (a->mapPath.timeout>q->now&&!ActorMapTravelStop(a,q->now))||!isfinite(v.radius)||v.radius<0||
+    (a->mapPath.timeout>q->now&&!ActorMapOrdinaryWait(a,q->now))||!isfinite(v.radius)||v.radius<0||
     !isfinite(a->nativeData.actor.cell074c)||a->nativeData.actor.cell074c<0)goto done;
  if(!C1PFShort((const unsigned char*)a->defaults.pathWords,0x380)&&
-    C1TargetRange(v.position,v.goal,a->nativeData.actor.cell074c)){
+    (routeQuery==C1_ROUTE_WAIT||C1TargetRange(v.position,v.goal,a->nativeData.actor.cell074c))){
   /* A pathless position can also be the result of leaving state 9
    * or setting a different goal inside the actual radius. */
   stage=19;

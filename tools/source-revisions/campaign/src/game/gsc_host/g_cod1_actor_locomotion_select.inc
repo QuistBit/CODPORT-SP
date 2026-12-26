@@ -305,13 +305,26 @@ static int ActorMapStopDelay(const cod1ActorRecord_t*a,int now){
     (a->mapPath.goal==a->goal.assignment||ActorMapGoalReplaced(a))&&
     (ActorMapCombatStopped(a)||ActorMapRootDelay(a));
 }
+/* 51F90 returns without a search if +770 is still in the future
+ * and the previous route has been retired. A stationary decision is
+ * not an arrival. Goal range and yaw are evaluated after movement. */
+static int ActorMapOrdinaryWait(const cod1ActorRecord_t*a,int now){
+ int pair;
+ if(a->pathGraphReceipt)return ActorMapTravelStop(a,now);
+ if(now<0||now>=a->mapPath.timeout||a->mapPath.timeout-now>500||
+    !a->alive||!a->positionPostinit||a->pathPlanning||a->combat.active||
+    a->turretMount.currentStack[0]!=4||a->critical.stack[0]!=4||
+    a->mapPath.contact.serial||!(ActorMapStopped(a)||ActorMapGoalReplaced(a)))return 0;
+ pair=ActorMapYieldState(a);
+ return pair>=0&&(pair?a->mapPath.singleWait==0:a->mapPath.singleWait==1);
+}
 /* At 4 -> 2, the previous stop still owns the +770 delay. The new
- * combat action has not been selected yet. Only accept that delay from
- * a verified, retained route. State entry does not retire the timer. */
+ * combat action has not been selected yet. State entry does not retire
+ * the deadline or manufacture a path. */
 static int ActorMapCombatWait(const cod1ActorRecord_t*a,int now){
  return a->combat.active?ActorMapStopDelay(a,now):
     a->turretMount.currentStack[0]==4&&a->critical.stack[0]==4&&
-    now>=0&&a->mapPath.timeout>now&&ActorMapTravelStop(a,now);
+    now>=0&&a->mapPath.timeout>now&&ActorMapOrdinaryWait(a,now);
 }
 /* 66CB0 dispatches through the current stack, even with a POP pending.
  * Only the state-2 callback consults the queued top at +BC. */

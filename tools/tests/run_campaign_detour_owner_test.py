@@ -75,10 +75,13 @@ static int G_Cod1PlayerLifetimeOwnsSentient(const GscEntityRef*r,uint64_t serial
 }
 static int SentientLeaseForEntity(const GscEntityRef*r,cod1ActorLease_t*l){
  if(ActorRefEqual(r,&owner.entity)){*l=owner;return 1;}
+ if(ActorRefEqual(r,&ally.entity)){*l=ally;return 1;}
  if(!ActorRefEqual(r,&player.entity))return 0;
  *l=player;return 1;
 }
 static int ActorContactCurrent(unsigned hit,const C1ContactOwner*h){
+ if(hit==2046||hit==2047)return !h->ref.epoch&&!h->actorSerial;
+ if(hit==81)return ActorRefEqual(&h->ref,&ally.entity)&&h->actorSerial==ally.serial;
  return hit==h->ref.slot&&h->ref.epoch==7&&
   (hit==80?(ActorRefEqual(&h->ref,&owner.entity)&&h->actorSerial==owner.serial):
    (hit==0?ActorRefEqual(&h->ref,&player.entity):hit==77&&h->ref.generation==4));
@@ -283,7 +286,47 @@ static void combat(void){
  }
  puts("PASS 3000 retained combat waits, 96 rejected changes, cover, sidestep and goal retries");
 }
+static void routePlanes(void){
+ const int hits[]={2047,2046,77,0,81,80};
+ int total=0;
+ for(unsigned n=0;n<6;n++)for(int count=0;count<=32;count++)
+ for(int deadline=-1;deadline<=501;deadline++){
+  cod1ActorRecord_t*a=cod1Actors,prior;
+  unsigned hit=hits[n];
+  int allowed=deadline<=500&&hit!=80;
+  int query=count||(deadline<=0&&hit!=81&&hit);
+  setup(1,80);
+  cod1SentientByEntity[0]=7;cod1SentientByEntity[80]=1;cod1SentientByEntity[81]=2;
+  a->mapPath.timeout=level.time+deadline;
+  a->defaults.lifeWords[(0x35c-0x26c)/4]=hit;
+  C1PFSetShort(a->defaults.pathWords,0x380,count);
+  C1PFSetShort(a->defaults.pathWords,0x382,count);
+  if(!count)a->pathGraphReceipt=0;
+  if(hit==0)a->contacts.hit.ref=player.entity;
+  if(hit==77)a->contacts.hit.ref=(GscEntityRef){7,77,4};
+  if(hit==80){a->contacts.hit.ref=owner.entity;a->contacts.hit.actorSerial=owner.serial;}
+  if(hit==81){a->contacts.hit.ref=ally.entity;a->contacts.hit.actorSerial=ally.serial;}
+  prior=*a;
+#define QUERY ActorMapRouteQuery(&owner,a,level.time)
+  assert(QUERY==(allowed?query:C1_ROUTE_INVALID)&&!memcmp(&prior,a,sizeof(prior)));total++;
+  if(!allowed||deadline)continue;
+  a->contacts.hit.ref.epoch++;assert(QUERY==C1_ROUTE_INVALID);*a=prior;
+  a->contacts.hit.actorSerial++;assert(QUERY==C1_ROUTE_INVALID);*a=prior;
+  a->pathGraphReceipt++;assert(QUERY==C1_ROUTE_INVALID);*a=prior;
+  a->goalGraphReceipt=0;assert(QUERY==C1_ROUTE_INVALID);*a=prior;
+  C1PFSetShort(a->defaults.pathWords,0x382,33);assert(QUERY==C1_ROUTE_INVALID);*a=prior;
+  if(!hit){
+   connected=0;assert(QUERY==C1_ROUTE_INVALID);connected=1;
+   g_entities[0].r.linked=0;assert(QUERY==C1_ROUTE_INVALID);
+  }
+  if(hit==81||!hit){cod1SentientByEntity[hit]=0;assert(QUERY==C1_ROUTE_INVALID);}
+#undef QUERY
+ }
+ memset(cod1SentientByEntity,0,sizeof(cod1SentientByEntity));
+ printf("PASS %d retained and empty route decisions on six previous planes\n",total);
+}
 int main(void){
+ routePlanes();
  cod1ActorRecord_t*a=cod1Actors,before;
  unsigned char*p=a->defaults.pathWords;
  for(int cat=0;cat<=7;cat=cat?cat+6:1){

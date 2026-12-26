@@ -545,6 +545,13 @@ static int ActorMapCombatGoalPath(C1MapEngagement*c,const cod1ActorLease_t*enemy
  const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
  if(c->member->rawGoal.node0040||!ActorMapCombatOrder(a,c->member)||
     !ActorMapRouteGoal(c->owner,a)||C1PFShort(p,0x380)>0||a->rawGoalCell078f)return 0;
+ /* 5A42F and 5B136 both test the actual count after 51F90 returns.
+  * A blocked query leaves the route empty until a later visit. */
+ switch(ActorMapRouteQuery(c->owner,a,c->now)){
+ case C1_ROUTE_QUERY:break;
+ case C1_ROUTE_WAIT:return 1;
+ default:return 0;
+ }
  memcpy(&operation->actor,a,sizeof(*a));memcpy(&operation->sentient,c->member,sizeof(*c->member));
  operation->actor.pathPlanning=1;
  request.actor=c->owner->entity;request.time=c->now;request.allowTraverse=1;
