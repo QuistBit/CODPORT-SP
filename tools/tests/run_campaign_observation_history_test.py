@@ -38,6 +38,7 @@ typedef struct {
  uint64_t serial;
  GscEntityRef owner,favoriteEnemy10f8;
  struct {int linked,busy;} spatial;
+ struct {int active;GscEntityRef enemy;} combat;
  c1per14Memory_t observations;
  Cod1ObservationTarget observationTargets[C1PER14_SLOTS],avoidance778,avoidance77c;
  struct {cod1ActorLease_t contact;int timeout,singleWait;} mapPath;
@@ -133,6 +134,8 @@ static void chain(unsigned j,unsigned team,unsigned kind){
  level.time=17000;assert(ActorObservationWriteBody(&other,cod1Sentients+j,&t));
  p->suppressionPlanes[2].source=t.entity;p->suppressionPlanes[2].since=900;
  cod1Sentients[1].enemy=t.entity;cod1Sentients[j].nativeAttackers3c=1;
+ p->combat.active=1;p->combat.enemy=t.entity;
+ cod1Actors[2].combat.active=1;cod1Actors[2].combat.enemy=other.entity;
  p->avoidance778.serial=kind?t.serial:y.serial;p->avoidance778.owner=kind?t.entity:y.entity;
  p->avoidance77c.serial=kind?y.serial:t.serial;p->avoidance77c.owner=kind?y.entity:t.entity;
  level.time=20150;ActorDetachSentientRelations(j,0);
@@ -141,6 +144,8 @@ static void chain(unsigned j,unsigned team,unsigned kind){
  first.word[0]=0;
  assert(!memcmp(&p->observations.row[j],&first,sizeof(first)));
  assert(!p->suppressionPlanes[2].since&&!cod1Sentients[1].enemy.epoch);
+ assert(p->combat.active&&!p->combat.enemy.epoch&&!p->combat.enemy.slot&&!p->combat.enemy.generation);
+ assert(ActorRefEqual(&cod1Actors[2].combat.enemy,&other.entity));
  assert(p->scriptedController.timer34==(team==2?20650:0));
  p->mapPath.timeout=21350;level.time=21250;retire(&t);
  assert(!p->avoidance778.serial&&!p->avoidance77c.serial&&p->mapPath.singleWait&&p->mapPath.timeout==21350);

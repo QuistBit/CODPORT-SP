@@ -230,7 +230,38 @@ static void retarget(void){
   assert(cod1Sentients[2].nativeAttackers3c==n%6&&cod1Sentients[1].nativeAttackers3c==n%3+1);
   assert(s->nativeEnemyDeadline38==level.time+1000&&a->scriptedController.revision==team);
   remember();assert(ActorThreatUpdate(&l,team,3-team,&update,&issue)&&!issue.reason);same();
+
+  /* Lose all eligible targets before this dispatch. An inconsistent
+   * combat owner must refuse before firing event 4 or touching timers. */
+  cod1Sentients[1].ignoreMe30=cod1Sentients[2].ignoreMe30=1;
+  if(n&2)level.time+=50;
+  ++a->combat.enemy.generation;
+  remember();assert(!ActorThreatUpdate(&l,team,3-team,&update,&issue));same();
+  assert(issue.reason&&!strcmp(issue.reason,"combat enemy binding"));
+  --a->combat.enemy.generation;issue=(C1ThreatIssue){0};
+  assert(ActorThreatUpdate(&l,team,3-team,&update,&issue)&&!issue.reason);
+  assert(!s->enemy.epoch&&!s->nativeEnemyDeadline38&&!a->combat.enemy.epoch&&
+         !a->combat.enemy.slot&&!a->combat.enemy.generation&&a->combat.active);
+  assert(cod1Sentients[1].nativeAttackers3c==n%3&&a->combat.receipt==99+n);
+  remember();assert(ActorThreatUpdate(&l,team,3-team,&update,&issue)&&!issue.reason);same();
+
+  /* Still in the same combat state. Bind the newly visible actor once. */
+  if(n&2)level.time+=50;
+  cod1Sentients[2].ignoreMe30=0;
+  a->combat.enemy=t.entity;
+  remember();assert(!ActorThreatUpdate(&l,team,3-team,&update,&issue));same();
+  assert(issue.reason&&!strcmp(issue.reason,"fresh combat enemy binding"));
+  a->combat.enemy=s->enemy;issue=(C1ThreatIssue){0};
+  assert(ActorThreatUpdate(&l,team,3-team,&update,&issue)&&!issue.reason);
+  assert(ActorRefEqual(&s->enemy,&t.entity)&&ActorRefEqual(&a->combat.enemy,&t.entity));
+  assert(cod1Sentients[2].nativeAttackers3c==n%6+1&&cod1Sentients[1].nativeAttackers3c==n%3);
+  assert(a->combat.attempt==307&&a->combat.nextPath==2000&&a->combat.coverRoot==14);
+  /* A second change in the same frame keeps the 500 ms minimum. */
+  assert(s->nativeEnemyDeadline38==level.time+1000&&
+         a->scriptedController.revision==team+((n&2)&&team==2?2:0));
+  if(team==2)assert(a->scriptedController.timer34==level.time+500);
  }
+ puts("PASS 2048 combat losses and reacquisitions, 4096 stale prior or absent bindings");
  puts("PASS 2048 combat target changes, 10240 stale or invalid owners, counters and repeat scans");
 }
 int main(void){

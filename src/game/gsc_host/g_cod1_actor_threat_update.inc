@@ -91,12 +91,11 @@ static int ActorThreatUpdate(const cod1ActorLease_t*l,unsigned team,unsigned opp
  if(change&&best.target.serial){
   next=cod1Sentients+best.target.sentientIndex;
   if(next->nativeAttackers3c>=COD1_SENTIENT_CAPACITY)return ActorThreatReject(d,&best.target,"next attacker count");
-  /* The active route mirrors the Sentient's one current enemy. A
-   * replacement may only advance the same live binding. Keep the
-   * physical claim, route, last attempt and aim clocks intact. */
-  if(a->combat.active&&(!a->alive||!a->combat.receipt||a->combat.receipt!=a->goalGraphReceipt||
-      !ActorRefEqual(&a->combat.enemy,&prior.entity)))return ActorThreatReject(d,&prior,"combat enemy binding");
  }
+ /* The route mirrors the Sentient even when no target remains. Verify both
+  * identities before changing an attacker count, clock or observation. */
+ if(change&&a->combat.active&&(!a->alive||!a->combat.receipt||a->combat.receipt!=a->goalGraphReceipt||
+    !ActorRefEqual(&a->combat.enemy,&prior.entity)))return ActorThreatReject(d,&prior,"combat enemy binding");
  if(change&&team==2&&!ActorThreatTimerReady(&a->scriptedController))return ActorThreatReject(d,&prior,"reaction timer");
  /* No calls outside this provider or possible rejection after this point. */
  if(change)a->nativeThreatCount7c8=0;
@@ -108,10 +107,10 @@ static int ActorThreatUpdate(const cod1ActorLease_t*l,unsigned team,unsigned opp
   --old->nativeAttackers3c;
   if(next){
    ++next->nativeAttackers3c;
-   if(a->combat.active)a->combat.enemy=best.target.entity;
    s->nativeEnemyDeadline38=ActorThreatSigned((uint32_t)level.time+1000u);
   }else s->nativeEnemyDeadline38=0;
   s->enemy=best.target.entity;
+  if(a->combat.active)a->combat.enemy=s->enemy;
   if(team==2)ActorThreatTimer(&a->scriptedController);
  }
  return 1;

@@ -481,6 +481,10 @@ static void ActorThreatRelease(cod1SentientRecord_t *retiring,
         memset(&observer->favoriteEnemy10f8, 0, sizeof(observer->favoriteEnemy10f8));
     if (ActorRefEqual(&other->enemy, &retiring->owner)) {
         if (retiring->nativeAttackers3c) --retiring->nativeAttackers3c;
+        /* Only the actual enemy of this observer can release its combat
+         * binding. The selected animation and stack still own this frame. */
+        if(observer->combat.active&&ActorRefEqual(&observer->combat.enemy,&retiring->owner))
+            memset(&observer->combat.enemy,0,sizeof(observer->combat.enemy));
         memset(&other->enemy, 0, sizeof(other->enemy));
         other->nativeEnemyDeadline38 = 0;
         if (other->defaults.team == 2 && !ActorThreatTimer(&observer->scriptedController))

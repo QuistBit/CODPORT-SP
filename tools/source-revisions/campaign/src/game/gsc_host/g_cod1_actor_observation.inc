@@ -558,6 +558,9 @@ static int ActorThreatFresh(const cod1ActorLease_t*l,unsigned team,unsigned oppo
  if(!a->nativeDataInitialized||!s->enemyKnown||s->enemy.epoch||s->enemy.slot||s->enemy.generation||
     (s->nativeEnemyDeadline38&&level.time>=s->nativeEnemyDeadline38))
   return ActorThreatReject(d,NULL,"fresh observer or deadline");
+ if(a->combat.active&&(!a->alive||!a->combat.receipt||a->combat.receipt!=a->goalGraphReceipt||
+    !ActorRefEqual(&a->combat.enemy,&s->enemy)))
+  return ActorThreatReject(d,NULL,"fresh combat enemy binding");
  if(!ActorThreatScan(l,opponent,&best,d))return 0;
  if(best.needNodes)return ActorThreatReject(d,NULL,"fresh observer requested prior enemy nodes");
  if(!best.target.serial)return 1;
@@ -569,6 +572,7 @@ static int ActorThreatFresh(const cod1ActorLease_t*l,unsigned team,unsigned oppo
  ++target->nativeAttackers3c;
  s->nativeEnemyDeadline38=ActorThreatSigned((uint32_t)level.time+1000u);
  s->enemy=best.target.entity;
+ if(a->combat.active)a->combat.enemy=s->enemy;
  return 1;
 }
 enum {C1THREAT_NODE=1,C1THREAT_INIT=2};
