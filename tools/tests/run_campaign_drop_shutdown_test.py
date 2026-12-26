@@ -63,7 +63,18 @@ static void GscTestDrop(void){
 @ENTER@
 static int GscTestHudReset(char*err,size_t n){return 1;}
 @RESETS@
+static struct {
+    uint64_t epoch,session;
+    int accepted,pending,departed;
+    struct {unsigned graphBytes;struct {unsigned bytes;}player;}data;
+}gscCarry;
+@CARRY@
 @BOUNDARY@
+static void checkCarry(int live){
+    assert(gscCarry.epoch==(live?gscTestMapEpoch:0) && gscCarry.session==(live?gscTestId:0));
+    assert(gscCarry.accepted==live && gscCarry.pending==live && !gscCarry.departed);
+    assert(gscCarry.data.graphBytes==live*32 && gscCarry.data.player.bytes==live*16);
+}
 static void start(int turret){
     int i;
     world=1;gscTestSession=&world;gscTestBusy=gscTestStopRequested=0;
@@ -72,6 +83,9 @@ static void start(int turret){
     memset(&gscMapDrops,0,sizeof(gscMapDrops));memset(cod1ActorByEntity,0,sizeof(cod1ActorByEntity));
     cod1Drops.key=gscTestId=UINT64_C(0x100000035);
     mapEpoch=cod1Drops.epoch=gscTestMapEpoch=UINT64_C(0x200000017);
+    gscCarry.epoch=gscTestMapEpoch;gscCarry.session=gscTestId;
+    gscCarry.accepted=gscCarry.pending=1;gscCarry.departed=0;
+    gscCarry.data.graphBytes=32;gscCarry.data.player.bytes=16;
     gscTestTurret.dropSelected=turret;
     if(!turret)gscMapDrops=(GscMapDropOwner){gscTestSession,gscTestId,gscTestMapEpoch};
     for(i=1;i<=2;++i){
@@ -86,9 +100,9 @@ int main(void){
         start(turret);
         if(restore)G_Cod1GscTestBeforeLoad();else G_Cod1GscTestShutdown();
         assert(freed==1 && g_entities[2].generation==2 && ended==1 && destroyed==1);
-        assert(!gscTestBusy && !refused && load==restore);
+        assert(!gscTestBusy && !refused && load==restore);checkCarry(0);
         G_Cod1GscTestShutdown();
-        assert(freed==1 && ended==2 && destroyed==1 && !refused);
+        assert(freed==1 && ended==2 && destroyed==1 && !refused);checkCarry(0);
     }
     for(i=0;i<8;i++){
         start(0);
@@ -104,10 +118,12 @@ int main(void){
         }
         G_Cod1GscTestShutdown();
         assert(!gscTestBusy && !freed && !ended && !destroyed && refused==1);
-        assert(gscMapDrops.session==&world && mapEpoch);
+        assert(gscMapDrops.session==&world && mapEpoch);checkCarry(1);
     }
     start(0);gscTestBusy=1;G_Cod1GscTestShutdown();
     assert(gscTestStopRequested && !freed && !ended && !destroyed && gscMapDrops.session==&world);
+    checkCarry(1);
+    puts("PASS carry state retires after accepted shutdown and survives a rejected drop stop");
     puts("PASS map and turret drops, shutdown and before-load, repeated end, stale owners and active callbacks");
     return 0;
 }
@@ -121,6 +137,8 @@ def main():
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
     src = (HOST / "g_cod1_gsc_test.c").read_text(encoding="utf-8")
     drops = (HOST / "g_cod1_dropped_item.inc").read_text(encoding="utf-8")
+    source = (Path(__file__).resolve().parents[2] / "src/game/gsc_host/g_cod1_campaign_transfer_host.inc").read_text(encoding="utf-8")
+    carry = source[source.index("static void GscCarryRetire("):source.index("static int GscCarryCurrent(")]
     items = drops[drops.index("int G_Cod1DroppedItemsStop("):]
     owners = src[src.index("static int GscMapDropStop(void){"):src.index("/* Actor script drops and player death")]
     enter = src[src.index("static int GscTestEnter( void ) {"):src.index("static void GscTestCheckCompleted( void ) {")]
@@ -132,7 +150,7 @@ def main():
         "GscTestDebugTextReset GscTestShellshockReset GscTestCvarReset GscTestFxReset GscLoopDeliveryReset "
         "GscTestQuakeReset GscTestBlastEventsReset GscTestMissionReset GscTestObjectiveReset").split())
     fixture = (TEST.replace("@ITEMS@", items).replace("@OWNERS@", owners).replace("@ENTER@", enter)
-               .replace("@RESETS@", resets).replace("@BOUNDARY@", boundary))
+               .replace("@RESETS@", resets).replace("@CARRY@", carry).replace("@BOUNDARY@", boundary))
     with tempfile.TemporaryDirectory() as output:
         path = Path(output)
         (path / "cleanup.c").write_text(fixture, encoding="utf-8")

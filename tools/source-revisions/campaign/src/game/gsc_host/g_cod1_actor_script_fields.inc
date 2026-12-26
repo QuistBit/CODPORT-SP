@@ -42,15 +42,18 @@ static float *ActorScriptFloat(const cod1ActorLease_t *lease,const char *name) {
 /* Plain native type0 cells. Caller validates the existing Actor lease first;
  * use the pointer immediately, without callbacks or cached ownership. The
  * uint32 dropweapon cell carries the same four native bits as signed INT32. */
-static void *ActorScriptInt32Cell(const cod1ActorLease_t *lease,const char *name) {
-    if(!Q_stricmp(name,"allowdeath"))return &cod1Actors[lease->actorIndex].allowDeathCC;
-    if(!Q_stricmp(name,"followmin"))return &cod1Actors[lease->actorIndex].defaults.allocation.followmin;
-    if(!Q_stricmp(name,"followmax"))return &cod1Actors[lease->actorIndex].defaults.allocation.followmax;
+static void *ActorScriptFlagCell(const cod1ActorLease_t *lease,const char *name) {
     if(!Q_stricmp(name,"dontavoidplayer"))return &cod1Actors[lease->actorIndex].nativeData.actor.dontavoidplayer;
     if(!Q_stricmp(name,"dropweapon"))return &cod1Actors[lease->actorIndex].nativeData.actor.dropweapon;
     if(!Q_stricmp(name,"drawoncompass"))return &cod1Actors[lease->actorIndex].nativeData.actor.drawoncompass;
     if(!Q_stricmp(name,"pacifist"))return &cod1Actors[lease->actorIndex].nativeData.actor.pacifist;
     return NULL;
+}
+static void *ActorScriptInt32Cell(const cod1ActorLease_t *lease,const char *name) {
+    if(!Q_stricmp(name,"allowdeath"))return &cod1Actors[lease->actorIndex].allowDeathCC;
+    if(!Q_stricmp(name,"followmin"))return &cod1Actors[lease->actorIndex].defaults.allocation.followmin;
+    if(!Q_stricmp(name,"followmax"))return &cod1Actors[lease->actorIndex].defaults.allocation.followmax;
+    return ActorScriptFlagCell(lease,name);
 }
 /* Type1 uses GetInt0 then one WORD store; its getter sign-extends WORD.
  * Keep raw16 storage separate from the type0 DWORD provider and use the
@@ -128,7 +131,7 @@ static int ActorDamageFieldOwner(const GscEntityRef *ref,const char *name,cod1Ac
 }
 /* A waittill or note track can resume on the lethal frame before the
  * controller switches to death. Copied scalar and string fields remain
- * allocated. No setter, reference, inventory or pose lease uses this path. */
+ * allocated. A reference, inventory or pose still needs its own owner. */
 static int ActorRetainedFieldOwner(const GscEntityRef*ref,const char*name,cod1ActorLease_t*lease){
     const cod1ActorRecord_t*a;
     if(!ref||!name||
@@ -139,6 +142,20 @@ static int ActorRetainedFieldOwner(const GscEntityRef*ref,const char*name,cod1Ac
     return !Q_stricmp(name,"weapon")||!Q_stricmp(name,"name")||!Q_stricmp(name,"groundtype")||
         !Q_stricmp(name,"health")||!Q_stricmp(name,"maxhealth")||!Q_stricmp(name,"team")||
         ActorScriptInt32Cell(lease,name)||ActorScriptShort16Cell(lease,name)||ActorScriptByteCell(lease,name);
+}
+/* The ordinary type-0 flags have no setter callback. An animation note
+ * can put a weapon back in hand after lethal damage queued SET 6, before
+ * the death script reads the drop flag. Keep the write on that allocation
+ * alone. No life, goal or weapon ownership is acquired by this store. */
+static int ActorScriptFlagWrite(const GscEntityRef *ref,const char *name,const GscStringCastValue *value) {
+    cod1ActorLease_t lease;
+    void *cell;
+    if(!ref||!name||!value||value->type!=5||
+       (!ActorPoseLease(ref,&lease)&&!ActorRetainedFieldOwner(ref,name,&lease)))return 0;
+    cell=ActorScriptFlagCell(&lease,name);
+    if(!cell)return 0;
+    memcpy(cell,&value->integer,sizeof(int32_t));
+    return 1;
 }
 /* GAME 417A9 / 41AA9 dereference entity +10C. No actor state,
  * health or enemy test here. The checked lease names the physical row.
@@ -389,10 +406,13 @@ static int ActorScriptFieldWrite(void *user,const GscEntityRef *input,const char
     } else if(!Q_stricmp(name,"chainfallback")) {
         if(!ActorPoseLease(input,&lease)){EntityError(error,size,"chainfallback write requires a current owned actor field lease");return 0;}
     } else if(!Q_stricmp(name,"dontavoidplayer")||!Q_stricmp(name,"dropweapon")||!Q_stricmp(name,"pacifist")||!Q_stricmp(name,"drawoncompass")) {
-        if(!ActorPoseLease(input,&lease)){EntityError(error,size,!Q_stricmp(name,"dontavoidplayer")?
+        if(ActorScriptFlagWrite(input,name,&copy))return 1;
+        if(copy.type!=5)EntityError(error,size,"actor flag requires an admitted INT32 field value");
+        else EntityError(error,size,!Q_stricmp(name,"dontavoidplayer")?
             "dontavoidplayer write requires a current owned actor field lease":!Q_stricmp(name,"dropweapon")?
             "dropweapon write requires a current owned actor field lease":!Q_stricmp(name,"drawoncompass")?
-            "drawoncompass write requires a current owned actor field lease":"pacifist write requires a current owned actor field lease");return 0;}
+            "drawoncompass write requires a current owned actor field lease":"pacifist write requires a current owned actor field lease");
+        return 0;
     } else if(!Q_stricmp(name,"grenadeawareness") || !Q_stricmp(name,"suppressionwait")) {
         if(!ActorPoseLease(input,&lease)){EntityError(error,size,"AI tuning requires a current actor");return 0;}
     } else if(!Q_stricmp(name,"interval")) {
@@ -423,12 +443,7 @@ static int ActorScriptFieldWrite(void *user,const GscEntityRef *input,const char
     }
     cell=ActorScriptInt32Cell(&lease,name);
     if(cell) {
-        if(copy.type!=5){EntityError(error,size,
-              (!Q_stricmp(name,"followmin")||!Q_stricmp(name,"followmax"))?"follow range requires an admitted INT32 field value":
-              !Q_stricmp(name,"dontavoidplayer")?
-            "dontavoidplayer requires an admitted INT32 field value":!Q_stricmp(name,"dropweapon")?
-            "dropweapon requires an admitted INT32 field value":!Q_stricmp(name,"drawoncompass")?
-            "drawoncompass requires an admitted INT32 field value":"pacifist requires an admitted INT32 field value");return 0;}
+        if(copy.type!=5){EntityError(error,size,"follow range requires an admitted INT32 field value");return 0;}
         memcpy(cell,&copy.integer,sizeof(copy.integer));return 1;
     }
     if(!Q_stricmp(name,"team")) {

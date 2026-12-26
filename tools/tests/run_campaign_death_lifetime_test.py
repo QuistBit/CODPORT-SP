@@ -87,7 +87,28 @@ static void check_heading(void){
  v[0]=NAN;assert(!ActorFloatRouteAngle(0,aim,v,0,&x));
 }
 #define Q_stricmp _stricmp
+typedef struct { int type; int32_t integer; } GscStringCastValue;
+static int ActorPoseLease(const GscEntityRef*r,cod1ActorLease_t*l){return ActorGoalLease(r,l);}
 @FIELDS@
+static void flags(const GscEntityRef*r,cod1ActorRecord_t*a){
+ const char*names[]={"DropWeapon","pacifist","dontAvoidPlayer","drawONcompass"};
+ const char*denied[]={"allowdeath","weapon","name","team","health","useable","chainfallback",
+                      "followmin","followmax","enemy","anim_pose","notAField"};
+ cod1ActorRecord_t b=*a;
+ int *words[]={&b.nativeData.actor.dropweapon,&b.nativeData.actor.pacifist,
+               &b.nativeData.actor.dontavoidplayer,&b.nativeData.actor.drawoncompass};
+ GscStringCastValue value={5,1};
+ for(unsigned k=0;k<4;k++){
+  value.integer=k?INT32_MIN+k:1;
+  assert(ActorScriptFlagWrite(r,names[k],&value));*words[k]=value.integer;
+  assert(!memcmp(a,&b,sizeof(b)));
+  value.integer=0;assert(ActorScriptFlagWrite(r,names[k],&value));*words[k]=0;
+  assert(!memcmp(a,&b,sizeof(b)));
+ }
+ value.integer=1;
+ for(unsigned k=0;k<sizeof(denied)/sizeof(*denied);k++)assert(!ActorScriptFlagWrite(r,denied[k],&value));
+ value.type=4;assert(!ActorScriptFlagWrite(r,names[0],&value)&&!memcmp(a,&b,sizeof(b)));
+}
 int main(void){
  static const char *const teams[]={NULL,"axis","allies","neutral","dead"};
  for(unsigned i=1;i<=4;i++)assert(!strcmp(ActorScriptTeamName(i),teams[i]));
@@ -96,10 +117,11 @@ int main(void){
  cod1ActorLease_t l,k;
  GscEntityRef ref={5,22,19};
  int i,j,cases=0;
+ GscStringCastValue setDrop={5,1};
  a->nativeDataInitialized=a->dataInitialized=a->spatial.linked=1;
  a->owner=ref;a->serial=123;a->sentientIndex=7;cod1ActorByEntity[ref.slot]=1;
  check_heading();
- a->alive=1;
+ a->alive=1;flags(&ref,a);
  assert(ActorFloatReceiver(&ref,COD1_ACTOR_MOTION_ANGLE,&l));
  assert(ActorFloatReceiver(&ref,R243_ACTOR_FLOAT_PATH,&l));
  assert(!ActorFloatReceiver(&ref,0,&k));
@@ -149,14 +171,21 @@ int main(void){
   a->mapPath.source=0;assert(!ActorFloatReceiver(&ref,COD1_ACTOR_MOTION_ANGLE,&k));*a=b;
   a->goalGraphReceipt=0;assert(!ActorFloatReceiver(&ref,COD1_ACTOR_MOTION_ANGLE,&k));*a=b;
   a->serial++;assert(!ActorFloatReceiver(&ref,COD1_ACTOR_MOTION_ANGLE,&k));*a=b;
+  flags(&ref,a);
   assert(ActorRetainedFieldOwner(&ref,"health",&k)&&ActorRetainedFieldOwner(&ref,"dropweapon",&k));
   assert(ActorRetainedFieldOwner(&ref,"chainfallback",&k)&&ActorRetainedFieldOwner(&ref,"useable",&k));
   assert(!ActorRetainedFieldOwner(&ref,"grenade",&k)&&!ActorRetainedFieldOwner(&ref,"node",&k));
   assert(!ActorRetainedFieldOwner(&ref,"anim_pose",&k));
   cod1ActorEngineSceneBusyEpoch=ref.epoch;assert(!ActorRetainedFieldOwner(&ref,"weapon",&k));
   cod1ActorEngineSceneBusyEpoch=0;a->motion.busy=1;assert(!ActorRetainedFieldOwner(&ref,"weapon",&k));
-  a->motion.busy=0;assert(!memcmp(&b,a,sizeof(b)));
-#define BAD(expr) do{expr;assert(!G_Cod1BspLinkedOwner(&l)&&!ActorClockLease(&ref,&k)&&!ActorFloatReceiver(&ref,COD1_ACTOR_MOTION_ANGLE,&k));*a=b;++cases;}while(0)
+  assert(!ActorScriptFlagWrite(&ref,"dropweapon",&setDrop));
+  a->motion.busy=0;
+  level.restarted=1;assert(!ActorScriptFlagWrite(&ref,"dropweapon",&setDrop));level.restarted=0;
+  level.spawning=1;assert(!ActorScriptFlagWrite(&ref,"dropweapon",&setDrop));level.spawning=0;
+  cod1ActorEngineSceneBusyEpoch=ref.epoch;assert(!ActorScriptFlagWrite(&ref,"dropweapon",&setDrop));
+  cod1ActorEngineSceneBusyEpoch=0;
+  assert(!memcmp(&b,a,sizeof(b)));
+#define BAD(expr) do{expr;assert(!ActorScriptFlagWrite(&ref,"dropweapon",&setDrop)&&!G_Cod1BspLinkedOwner(&l)&&!ActorClockLease(&ref,&k)&&!ActorFloatReceiver(&ref,COD1_ACTOR_MOTION_ANGLE,&k));*a=b;++cases;}while(0)
   BAD(a->damageLocation230=0);BAD(a->damageTaken21c=0);BAD(a->damageStateUnavailable=1);
   BAD(a->dataInitialized=0);BAD(a->nativeDataInitialized=0);BAD(a->nativeData.entity.health=1);
   BAD(a->defaults.lifeWords[(0x2a4-0x26c)/4]=1);BAD(a->turretMount.currentTop=1);BAD(a->owner.epoch=0);
@@ -173,9 +202,10 @@ int main(void){
   a->dobj.busy=1;assert(!ActorClockLease(&ref,&k)&&!ActorFloatReceiver(&ref,R243_ACTOR_FLOAT_ENEMY,&k)&&
                    !ActorFloatReceiver(&ref,COD1_ACTOR_MOTION_ANGLE,&k));*a=b;
   k=l;++k.serial;assert(!G_Cod1BspLinkedOwner(&k));
-  k=l;++k.entity.generation;assert(!G_Cod1BspLinkedOwner(&k)&&!ActorClockLease(&k.entity,&l));
+  k=l;++k.entity.generation;assert(!ActorScriptFlagWrite(&k.entity,"dropweapon",&setDrop));assert(!G_Cod1BspLinkedOwner(&k)&&!ActorClockLease(&k.entity,&l));
   assert(!ActorFloatReceiver(&k.entity,COD1_ACTOR_MOTION_ANGLE,&l));
  }
+ puts("PASS 4 direct flags on live and dying actors, queued and selected state 6, 12 excluded fields and rejected stale writes");
  printf("PASS four team names, state 6 clock and BSP lifetime, outgoing run and selected death headings, WORLD and player, %d invalid states, stale leases and goal refusal\n",cases);
  return 0;
 }
@@ -195,10 +225,10 @@ def main():
     fields = (HOST / "g_cod1_actor_script_fields.inc").read_text(encoding="utf-8")
     team = fields[fields.index("static const char *ActorScriptTeamName("):]
     team = team[:team.index("\n}") + 2]
-    cells = fields[fields.index("static void *ActorScriptInt32Cell("):]
+    cells = fields[fields.index("static void *ActorScriptFlagCell("):]
     cells = cells[:cells.index("\n}", cells.index("static uint8_t *ActorScriptByteCell(")) + 2]
     fields = fields[fields.index("static int ActorRetainedFieldOwner("):]
-    fields = fields[:fields.index("\n}") + 2]
+    fields = fields[:fields.index("\n}", fields.index("static int ActorScriptFlagWrite(")) + 2]
     code = FIXTURE.replace("@FIELDS@", cells + "\n" + fields + "\n" + team).replace("@REGISTRY@", lifetime).replace("@LEASES@", lease)
     query = (HOST / "g_cod1_actor_float.inc").read_text(encoding="utf-8")
     selection = (HOST / "g_cod1_actor_locomotion_select.inc").read_text(encoding="utf-8")
