@@ -160,6 +160,7 @@ int main(void){
   cod1TurretModel.skeleton.parent[i]=i?0:-1;
   cod1TurretModel.skeleton.local[i].q[3]=1;
   if(i<6)strcpy(cod1TurretModel.skeleton.boneName[i],names[i]);
+  else snprintf(cod1TurretModel.skeleton.boneName[i],sizeof(cod1TurretModel.skeleton.boneName[i]),"joint_%d",i);
  }
  cod1TurretModel.skeleton.local[2].p[2]=16;cod1TurretModel.skeleton.local[5].p[0]=4;
  aim();
@@ -168,6 +169,9 @@ int main(void){
   setup(p,90,1);weapon.actor=target;run(0,0);
   setup(p,90,1);weapon.actor=actor;cod1Actors->turretMount.requestedGun=gun;
   cod1Actors->turretMount.mounted=1;run(1,0);
+  cod1TurretModel.skeleton.boneName[12][0]=0;
+  setup(p,90,1);run(-1,0);assert(!eyes);
+  strcpy(cod1TurretModel.skeleton.boneName[12],"joint_12");
   setup(p,90,1);run(1,0);assert(eyes==!p);
   setup(p,90,0);run(1,0);assert(!eyes);
   setup(p,-90,0);run(0,1);assert(eyes==!p);
@@ -185,7 +189,7 @@ int main(void){
   setup(p,-90,0);g_entities[2].r.currentOrigin[1]=63;run(0,1);
   for(int m=1;m<=16;m++){setup(p,-90,1);change=m;run(-1,m<=14);}
  }
- puts("PASS GAME useTurret, both enemy kinds, pitch priority, range/age/memory, real controlled tags, 32 atomic fence refusals");
+ puts("PASS GAME useTurret, both enemy kinds, pitch priority, range/age/memory, controlled tags, 2 incomplete skeletons and 32 atomic fence refusals");
  return 0;
 }
 """

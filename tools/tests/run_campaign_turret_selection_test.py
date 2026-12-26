@@ -158,7 +158,8 @@ def main():
         path = Path(temp)
         stage(path)
         source = (ROOT / "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_immediate_host.inc").read_text(encoding="utf-8")
-        setter = source[source.index("static int ActorMapSelectTurret("):source.index("static int ActorImmediateInvoke(")]
+        start = source.index("static int ActorMapSelectTurret(")
+        setter = source[start:source.index("\n}", start) + 2]
         (path / "turret.c").write_text(CHECK.replace("@SETTER@", setter), encoding="utf-8")
         flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
         subprocess.run(["cl", "/nologo", "/W3", "/std:c11", "/MT", "/Gy", "/Gw", *flags,
