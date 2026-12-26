@@ -8,7 +8,8 @@
 #include <stdint.h>
 #include <string.h>
 #include <math.h>
-typedef struct {float fraction,end[3],normal[3];int allsolid,startsolid,sentient,sentientPass;} c1mmp14Trace_t;
+#include "cod1_world_contact.h"
+typedef struct {float fraction,end[3],normal[3];int allsolid,startsolid,sentient,sentientPass,world;} c1mmp14Trace_t;
 typedef int (*c1mmp14Query_t)(void*,int,const float*,const float*,const float*,const float*,int,uint32_t,c1mmp14Trace_t*);
 static int C1MMP14_Vec(const float*v){unsigned i;uint32_t u;if(!v)return 0;for(i=0;i<3;i++){memcpy(&u,v+i,4);u&=0x7fffffffu;if(u>0x49742400u||(u&&u<0x00800000u))return 0;}return 1;}
 /* Query providers cannot leak their FP state into the native PC53 arithmetic. */
@@ -35,7 +36,9 @@ static int C1MMP14_Trace(c1mmp14Query_t query,void*ctx,int capsule,const float*s
  memcpy(s,start,12);memcpy(e,end,12);memcpy(lo,mins,12);memcpy(hi,maxs,12);memset(&v,0xff,sizeof(v));
  ok=C1MMP14_Query(query,ctx,capsule,s,e,lo,hi,pass,mask,&v);
  if(ok!=1||memcmp(s,start,12)||memcmp(e,end,12)||memcmp(lo,mins,12)||memcmp(hi,maxs,12)||
-    !(v.fraction>=0&&v.fraction<=1)||!C1MMP14_Vec(v.end)||!C1MMP14_Vec(v.normal)||
+    !C1MMP14_Vec(v.end)||!C1MMP14_Vec(v.normal)||
+    (!(v.fraction>=0&&v.fraction<=1)&&
+     !(v.world==1&&!v.sentient&&!v.allsolid&&C1WorldMeshInset(v.fraction,v.normal)))||
     (v.allsolid!=0&&v.allsolid!=1)||(v.startsolid!=0&&v.startsolid!=1)||(v.sentient!=0&&v.sentient!=1)||(v.sentientPass!=0&&v.sentientPass!=1)||(!v.sentient&&v.sentientPass))return 0;
  *out=v;return 1;
 }

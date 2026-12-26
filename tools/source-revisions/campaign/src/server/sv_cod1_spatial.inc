@@ -2,6 +2,7 @@
  * No DObj backend is substituted with a bbox. The supported no-DObj branch
  * is the native constructor's initial ordinary hull/link subset. */
 #include "../qcommon/cod1_point_capsule.h"
+#include "../qcommon/cod1_world_contact.h"
 typedef struct {
     int active;
     cod1SpatialActorKey_t key;
@@ -218,6 +219,16 @@ static int CS_TraceValid( const trace_t *trace ) {
         trace->plane.dist>=-FLT_MAX && trace->plane.dist<=FLT_MAX;
 }
 
+/* The native world sweep can back up to just before its start on a
+ * terrain edge. A dynamic target does not get this exception. */
+static int CS_WorldTraceValid( const trace_t *trace, uint32_t mask ) {
+    if (trace->fraction>=0) return CS_TraceValid(trace);
+    return trace->entityNum==ENTITYNUM_WORLD && !trace->allsolid &&
+        (trace->contents & mask) && CS_Finite(trace->endpos) && CS_Finite(trace->plane.normal) &&
+        trace->plane.dist>=-FLT_MAX && trace->plane.dist<=FLT_MAX &&
+        C1WorldMeshInset(trace->fraction,trace->plane.normal);
+}
+
 /* CS_Area_r first tests the swept AABB. For point rays the same actor
  * bounds can reject diagonal misses before requesting a DObj narrow phase.
  * Include the native area query's unit margin and all boundary contacts. */
@@ -322,7 +333,7 @@ static int CS_QueryTrace( trace_t *output, const float *start, const float *end,
             b< -FLT_MAX || b>FLT_MAX) return COD1_SPATIAL_INVALID;
     }
     if (!CM_Cod1NativeWorldTrace(&result,start,end,mins,maxs,(int)mask,capsule) ||
-        !CS_TraceValid(&result)) return COD1_SPATIAL_UNAVAILABLE;
+        !CS_WorldTraceValid(&result,mask)) return COD1_SPATIAL_UNAVAILABLE;
     if (result.fraction==0.0f || (sight &&
         (result.fraction<1.0f || result.startsolid || result.allsolid))) {
         *output=result; return COD1_SPATIAL_OK;

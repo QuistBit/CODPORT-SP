@@ -59,7 +59,8 @@ static int Cod1NavigationProbeTrace(void*ctx,int capsule,const float*a,const flo
   GscEntityRef hit;cod1ActorPathView_t actor;
   if(tr.entityNum<MAX_CLIENTS||!G_Cod1EntityCapture(g_entities+tr.entityNum,&hit)||G_Cod1ActorPathRead(&hit,&actor))return 0;
  }
- memset(&v,0,sizeof(v));v.fraction=tr.fraction;memcpy(v.end,tr.endpos,12);memcpy(v.normal,tr.plane.normal,12);v.allsolid=tr.allsolid;v.startsolid=tr.startsolid;*out=v;return 1;
+ memset(&v,0,sizeof(v));v.fraction=tr.fraction;memcpy(v.end,tr.endpos,12);memcpy(v.normal,tr.plane.normal,12);v.allsolid=tr.allsolid;v.startsolid=tr.startsolid;
+ v.world=tr.entityNum==ENTITYNUM_WORLD;*out=v;return 1;
 }
 static int Cod1NavigationProbeInner(GscSession*s,uint64_t id,const GscEntityRef*actor,int now,cod1NavigationProbe_t*out){
  C1NavigationProbe*c=NULL;C1NRResult start,end;cod1NavigationProbe_t v;C1DPGraphCandidate*g;unsigned i;uint64_t receipt=cod1GraphReceipt;int ok=0,begun=0,captured=0;

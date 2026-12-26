@@ -2,6 +2,7 @@
  * Capsule and moving box narrow phases for CoD1 SP.
  * Facet clipping follows the RTCW-derived reference; see LICENSE_RTCW.txt. */
 #include "v59_internal.h"
+#include "../cod1_world_contact.h"
 #include "v59_box_brush.h"
 static int brush_inside(const brush*b,const trace_work*t){int k,j;float p[3],d;const brush_plane*s;
  for(k=0;k<3;k++)if(t->bmins[k]>b->maxs[k]||t->bmaxs[k]<b->mins[k])return 0;
@@ -82,7 +83,7 @@ static void mesh_sweep(v59_context*c,const mesh*m){
  /* 41A2D0 passes the X half-size to 4196F0 for box terrain only.
   * Keep the signed span of a low hull and leave the brush/curve shape intact. */
  const float r=(!t->capsule&&!t->point)?t->size1[0]:t->radius;
- float start[3],end[3],delta[3],axis=fs(t->halfheight,r),span,radius=fa(r,.125f),eps=.00001f;int i,j,k;
+ float start[3],end[3],delta[3],axis=fs(t->halfheight,r),span,radius=fa(r,.125f),eps=C1_V59_MESH_EPSILON;int i,j,k;
  cp(t->start,start);cp(t->end,end);minus(end,start,delta);
  if(m->down){start[2]=fa(start[2],axis);end[2]=fa(end[2],axis);span=fm(-2,axis);}else{start[2]=fs(start[2],axis);end[2]=fs(end[2],axis);span=fa(axis,axis);}
  memset(c->edgeseen,0,m->ne);memset(c->vertexseen,0,m->nv);

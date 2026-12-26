@@ -88,6 +88,7 @@ static int ActorMayMoveQuery(void*ctx,int capsule,const float*start,const float*
   else if(memcmp(m->hits+i,&before,sizeof(before)))return 0;
  }
  memset(&v,0,sizeof(v));v.fraction=tr.fraction;memcpy(v.end,tr.endpos,12);memcpy(v.normal,tr.plane.normal,12);
+ v.world=tr.entityNum==ENTITYNUM_WORLD;
  v.allsolid=tr.allsolid;v.startsolid=tr.startsolid;
  if(hit){v.sentient=before.sentient;v.sentientPass=before.pass;
   if(v.sentient&&g_debugMove.integer>1)G_Printf("[418 maymove sentient] owner=%u tick=%d hit=%d category=%d pass=%d fraction=%.7g\n",m->call->entity.slot,m->call->now,tr.entityNum,before.category,before.pass,tr.fraction);

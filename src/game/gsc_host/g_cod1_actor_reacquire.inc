@@ -75,6 +75,7 @@ static int ActorMapReachTrace(void*ctx,int(*current)(void*),int capsule,const fl
  if(!current(ctx)||
     (hit&&(!ActorMayMoveHit(tr.entityNum,pass,&after)||memcmp(&before,&after,sizeof(before)))))return 0;
  memset(out,0,sizeof(*out));
+ out->world=tr.entityNum==ENTITYNUM_WORLD;
  out->fraction=tr.fraction;out->startsolid=tr.startsolid;out->allsolid=tr.allsolid;
  memcpy(out->end,tr.endpos,12);memcpy(out->normal,tr.plane.normal,12);
  if(hit){out->sentient=before.sentient;out->sentientPass=before.pass;}

@@ -249,6 +249,7 @@ static int ActorRouteTrace(void*context,int capsule,const float*a,const float*b,
             return 0;
     }
     memset(out,0,sizeof(*out));
+    out->world=trace.entityNum==ENTITYNUM_WORLD;
     out->fraction=trace.fraction;
     out->allsolid=trace.allsolid;
     out->startsolid=trace.startsolid;
