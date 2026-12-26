@@ -96,7 +96,14 @@ static int console_statement(GscRuntime *r,int kind,const Value *args,int argc,i
     for(n=0;enabled&&n<argc;n++) {
         memset(&event,0,sizeof(event));event.kind=kind;event.phase=GSC_CONSOLE_ARGUMENT;
         event.argument_index=n;
-        if(r->console_int32_enabled&&args[n].kind==V_NUMBER&&args[n].integer) {
+        if(r->console_int32_enabled&&r->state_enabled&&args[n].kind==V_ENTITY) {
+            /* Debug output retains the allocation identity across the
+             * synchronous Session bridge. GAME validates it at the sink. */
+            if(!args[n].entity.epoch||!args[n].entity.generation)
+                return rfail(r,line,"invalid console entity reference");
+            event.phase=GSC_CONSOLE_ENTITY;
+            event.entity=args[n].entity;
+        } else if(r->console_int32_enabled&&args[n].kind==V_NUMBER&&args[n].integer) {
             int32_t integer;
             if(!scalar_get_integer(r,&args[n],line,&integer))return 0;
             Cod1ModelIntText(integer,event.text);event.length=strlen(event.text);

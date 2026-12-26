@@ -264,8 +264,9 @@ GscProgram *gsc_program_create_with_resources(void);
 GscProgram *gsc_program_create_with_objectives(void);
 /* R110 separately selected console superset. Original print/println emit each
  * display argument separately; println emits an additional newline. This stage
- * admits ordinary strings only when the queried host gate enables output.
- * Other display-getter conversions remain an explicit original-engine boundary.
+ * admits display arguments only when the queried host gate enables output.
+ * Stateful console calls can carry a copied entity reference as a separate
+ * diagnostic event. It is never a script-visible string conversion.
  * All script argument expressions are evaluated before querying the gate.
  * print queries ARGUMENTS once. println queries ENTRY, then ARGUMENTS;
  * a suppressed inner ARGUMENTS gate still permits its final newline.
@@ -476,9 +477,14 @@ typedef int (*GscHudCallback)(void *, int logical_ms, const GscHudEvent *,
     char *error, size_t error_size);
 typedef struct { void *user; GscHudCallback print, bold; } GscHudHost;
 enum { GSC_CONSOLE_PRINT=1, GSC_CONSOLE_PRINTLN };
-enum { GSC_CONSOLE_ARGUMENT=1, GSC_CONSOLE_NEWLINE };
+enum { GSC_CONSOLE_ARGUMENT=1, GSC_CONSOLE_NEWLINE, GSC_CONSOLE_ENTITY };
 enum { GSC_CONSOLE_GATE_ENTRY=1, GSC_CONSOLE_GATE_ARGUMENTS };
-typedef struct { int kind, phase, argument_index; size_t length; char text[128]; } GscConsoleEvent;
+typedef struct {
+    int kind, phase, argument_index;
+    size_t length;
+    char text[128];
+    GscEntityRef entity; /* GSC_CONSOLE_ENTITY only, length zero and text empty */
+} GscConsoleEvent;
 typedef int (*GscConsoleGateCallback)(void *, int logical_ms, int kind, int phase,
     int *enabled, char *error, size_t error_size);
 typedef int (*GscConsoleCallback)(void *, int logical_ms, const GscConsoleEvent *,
