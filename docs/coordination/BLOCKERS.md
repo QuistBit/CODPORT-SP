@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0728](../optimization/native-game-runtime/evidence/iteration-0726/README.md)** Pathfinder · отказ первого шага движения после смены MAIN на death, боец 561, 208600 мс. Загрузка на DroidDeck с FEX после E0724 ещё не проверена.
+
 **[E0727](../optimization/native-game-runtime/evidence/iteration-0725/README.md)** За маяком, в бою с десантом, контроллер 558 прервал начало движения к укрытию на 205 000 мс. Переход с сохранённым контактом исправлен. Для итоговой сборки отдельно проверены загрузка и приземление. Проход боя, следующая задача и работа в DroidDeck с FEX требуют подтверждения.
 
 **[E0726](../optimization/native-game-runtime/evidence/iteration-0724/README.md)** Pathfinder после маяка и высадки остановился при удалении активного бойца 557 в flee_delete_think на 208850 мс. Срабатывание конкретной пары 574 и 179 после исправления не наблюдалось. Запуск на DroidDeck с FEX не проверен.
