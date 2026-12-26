@@ -29,7 +29,9 @@ static int script(void*u,const char*path,GscSessionSource*src,char*err,size_t n)
   "bind(b,m){b enablelinkto();}",
   "bind(b,m){b enablelinkto();b linkto(m,\"missing\");}",
   "bind(b,m){b enablelinkto();b linkto(m,\"tag_test\",(0,0,0),(0,0,0));}",
-  "bind(b,m){b enablelinkto();b linkto(m);}"};
+  "bind(b,m){b enablelinkto();b linkto(m);}",
+  "bind(b,m){saved=b.origin;b.origin=saved+(0,0,-5000);wait 0.05;b.origin=saved;}",
+  "bind(b,m){b enablelinkto();}"};
  if(!strcmp(path,"maps/trip.gsc"))
   text="main(){b=getent(\"b\",\"targetname\");m=getent(\"m\",\"targetname\");maps\\joint::bind(b,m);}";
  if(!strcmp(path,"maps/joint.gsc"))text=entry[scenario];
@@ -50,7 +52,7 @@ static void trial(int stack,int kind,int bad){
  C1EntityLink *edge=cod1EntityLinks+BRUSH;
  EntityLinksReset();tagX=4;reads=0;
  prepare(kind,kind==5?56:0);
- controls.setorigin=EntityControlSetOrigin;scenario=bad;level.time=700;level.framenum=20;
+ access.getorigin=EntityGetOrigin;controls.setorigin=EntityControlSetOrigin;scenario=bad;level.time=700;level.framenum=20;
  memset(parent,0,sizeof(*parent));parent->s.density=COD1_VEHICLE_NET_MARKER;
  parent->r.currentOrigin[0]=10;parent->r.currentOrigin[2]=12;
  if(bad==5)cod1PathEntities[BRUSH].entity.generation++;
@@ -95,6 +97,21 @@ static void trial(int stack,int kind,int bad){
   MUST(ok&&!e->nextthink&&!e->think&&G_Cod1TriggerLinkEnabled(&brush));
   parent->r.currentOrigin[1]=5;
   MUST(G_Cod1EntityLinkRunEntity(e)&&e->r.currentOrigin[1]==5);
+ }else if(bad==10){
+  MUST(ok&&e->r.currentOrigin[2]==-5000&&e->r.absmin[2]==-5004&&e->r.linkcount==2);
+  MUST(G_Cod1PathTriggerMultipleCurrent(&brush)&&!G_Cod1TriggerLinkEnabled(&brush));
+  /* The first exclusive advance stops at the 750ms wake bucket. */
+  for(int i=1;i<=2;i++){
+   level.time+=50;level.framenum++;
+   MUST(gsc_session_r237_frame_begin(s,id,level.time,&generation,error,sizeof(error)));
+   MUST(gsc_session_r237_run_current_bucket(s,id,generation,error,sizeof(error)));
+   MUST(gsc_session_r237_advance_exclusive(s,id,generation,error,sizeof(error)));
+   if(i==1)MUST(e->r.currentOrigin[2]==-5000&&e->r.linkcount==2);
+  }
+  MUST(e->r.currentOrigin[2]==0&&e->r.absmin[2]==-4&&e->r.linkcount==3);
+  MUST(G_Cod1PathTriggerRole(&brush)==14&&!G_Cod1TriggerLinkEnabled(&brush));
+ }else if(bad==11){
+  MUST(!ok&&strstr(error,"requires a current supported trigger brush")&&!G_Cod1TriggerLinkEnabled(&brush));
  }else if(bad>=8){
   MUST(ok);
   if(bad==8)fault=4;
@@ -112,7 +129,8 @@ static void trial(int stack,int kind,int bad){
 int main(void){
  for(int s=0;s<2;s++){
   for(int k=2;k<=5;k++)if(k!=4)for(int i=0;i<10;i++)trial(s,k,i);
-  printf("PASS mode=%d three BSP trigger classes, 50ms cadence, detach, rebind, contact shape and retirement\n",s);
+  trial(s,14,10);trial(s,14,11);
+  printf("PASS mode=%d friendly chain origin roundtrip, guarded links, three BSP trigger classes, 50ms cadence, detach, rebind, contact shape and retirement\n",s);
  }
  return 0;
 }

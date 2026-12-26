@@ -36,7 +36,7 @@ typedef struct {unsigned slot,generation,epoch;} GscEntityRef;
 typedef struct {int linked;unsigned contents,flags;} cod1ActorPathView_t;
 typedef int cod1PlayerLifetime_t;
 typedef struct {GscEntityRef entity;int present,kind,projected,model,spawnflags,birth,flags;unsigned nativeContents;float multipleWait,multipleRandom;
- entityShared_t shape;const char*modelName;uint64_t spawnerIntake;} C1PathEntityRecord;
+ int once,implicitModel;entityShared_t shape;const char*modelName;uint64_t spawnerIntake;} C1PathEntityRecord;
 static gentity_t g_entities[2];
 static C1PathEntityRecord cod1PathEntities[2];
 static gclient_t g_clients[2];
@@ -205,10 +205,14 @@ static void checkBytes(unsigned mask,const C1NWRow*row){
   assert(!memcmp(row,&modified,sizeof(*row)));++comparisons;
  }
 }
-static void check(unsigned mask,int expected){
+#define check(mask,expected) checkAt(mask,expected,__LINE__)
+static void checkAt(unsigned mask,int expected,int line){
  C1NWRow row,before;
  memset(&row,0xa5,sizeof(row));before=row;
- assert(Cod1NavigationWorldRow(1,mask,&row)==expected);
+ int ok=Cod1NavigationWorldRow(1,mask,&row);
+ if(ok!=expected)fprintf(stderr,"row case=%d role=%d flags=%d mask=%x expected=%d got=%d\n",
+                        line,cod1PathEntities[1].kind,g_entities[1].spawnflags,mask,expected,ok);
+ assert(ok==expected);
  assert(Cod1NavigationInspect(1,mask,NULL,&row)==expected);
  if(!expected){assert(!memcmp(&row,&before,sizeof(row)));++rejected;return;}
  assert(row.kind==10&&row.active&&row.ref.slot==1);
@@ -240,6 +244,9 @@ int main(void){
    e->touch=e->touch?NULL:G_Cod1TriggerMultipleTouch;check(mask,0);
    e->touch=(i&8)?NULL:G_Cod1TriggerMultipleTouch;
    r->kind=2;check(mask,0);e->classname="trigger_multiple";e->target=NULL;
+   r->once=1;e->classname="trigger_once";check(mask,0);
+   e->wait=r->multipleWait=-1;check(mask,1);
+   r->once=0;e->classname="trigger_multiple";e->wait=r->multipleWait=0;
    ++e->spawnflags;check(mask,0);--e->spawnflags;
    e->r.contents^=1;check(mask,0);e->r.contents^=1;
    r->nativeContents^=1;check(mask,0);r->nativeContents^=1;
@@ -247,8 +254,8 @@ int main(void){
    e->touch=e->touch?NULL:G_Cod1TriggerMultipleTouch;check(mask,0);
    if(!(i&8)){
     e->think=G_FreeEntity;check(mask,0);
-    /* Team and vehicle channels can both schedule a one-shot release. */
-    e->nextthink=123;check(mask,!!(r->nativeContents&0x001c0008u));
+    /* Player, team and vehicle touches can all schedule release. */
+    e->nextthink=123;check(mask,!!(r->nativeContents&0x401c0008u));
     e->wait=r->multipleWait=.5f;check(mask,0);
     e->wait=r->multipleWait=0;e->nextthink=0;e->think=NULL;
    }

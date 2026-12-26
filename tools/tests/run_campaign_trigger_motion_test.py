@@ -70,12 +70,13 @@ static void prepare(int kind,int flags){
  e->s.number=BRUSH;e->inuse=1;e->classname="noclass";
  Cod1PathEntityMapBirth(e);
  e->classname=kind==2?(once?"trigger_once":"trigger_multiple"):kind==3?"trigger_use":kind==16?"trigger_hurt":"trigger_damage";
+ if(kind==14){e->classname="trigger_friendlychain";e->target="next";}
  e->model="*29";e->spawnflags=flags;e->wait=once?-1.0f:.5f;
  Cod1PathEntityDispatch(e);
  e->r.bmodel=1;e->s.modelindex=29;e->s.eType=ET_INVISIBLE;e->r.svFlags=SVF_NOCLIENT;
- e->r.contents=kind==2?G_Cod1TriggerMultipleContents(flags):CONTENTS_TRIGGER;
+ e->r.contents=(kind==2||kind==14)?G_Cod1TriggerMultipleContents(flags):CONTENTS_TRIGGER;
  for(int i=0;i<3;i++){e->r.mins[i]=-i-1;e->r.maxs[i]=2*i+6;}
- if(kind==2&&!(flags&8))e->touch=G_Cod1TriggerMultipleTouch;
+ if((kind==2||kind==14)&&!(flags&8))e->touch=G_Cod1TriggerMultipleTouch;
  if(kind==3)e->use=G_Cod1TriggerUse;
  if(kind==16){
     e->damage=10;e->noise_index=5;e->r.contents=0x405c0008u;e->use=hurt_use;
@@ -87,7 +88,7 @@ static void prepare(int kind,int flags){
     nativeDamageTriggers[BRUSH].threadModel=29;nativeDamageTriggers[BRUSH].actor=1;
  }
  server(e);
- if(kind==2)G_Cod1PathTriggerMultipleBorn(e,&brush);
+ if(kind==2||kind==14)G_Cod1PathTriggerMultipleBorn(e,&brush);
  else if(kind==16)assert(G_Cod1PathTriggerHurtBorn(e,&brush));
  else G_Cod1PathTriggerProjectedBorn(e,&brush,kind);
  level.spawning=0;
@@ -135,6 +136,26 @@ int main(void){
   cod1PathEntities[BRUSH].entity.generation++;assert(!G_Cod1PathTriggerMultipleCurrent(&brush));n++;
  }
  once=0;
+ for(int f=0;f<32;f++){
+  gentity_t*e=g_entities+BRUSH;float hidden[3]={12,7,-5000},previous[3]={0,0,0};
+  entityShared_t original;
+  prepare(14,f);original=e->r;
+  assert(G_Cod1PathTriggerRole(&brush)==14);
+  assert(EntityControlSetOrigin(NULL,&brush,hidden,NULL,0));
+  assert(e->r.absmin[2]==original.absmin[2]-5000&&e->r.absmax[2]==original.absmax[2]-5000);
+  assert(G_Cod1PathTriggerMultipleCurrent(&brush)&&e->r.contents==original.contents);
+  assert(EntityControlSetOrigin(NULL,&brush,previous,NULL,0));original.linkcount+=2;
+  assert(!memcmp(&e->r,&original,sizeof(original))&&G_Cod1PathTriggerRole(&brush)==14);
+  e->target=NULL;assert(!EntityControlSetOrigin(NULL,&brush,hidden,NULL,0));
+  e->target="next";e->classname="trigger_multiple";assert(!G_Cod1PathTriggerRole(&brush));
+  e->classname="trigger_friendlychain";cod1PathEntities[BRUSH].entity.generation++;
+  assert(!EntityControlSetOrigin(NULL,&brush,hidden,NULL,0));n++;
+ }
+ for(int i=1;i<=12;i++){
+  float target[3]={2,1,-5000};GscEntityRef input;
+  prepare(14,0);input=brush;fault=i;
+  assert(!EntityControlSetOrigin(NULL,&input,target,NULL,0));stale++;
+ }
  prepare(5,512);assert(!G_Cod1PathTriggerRole(&brush));
  prepare(5,-1);assert(!G_Cod1PathTriggerRole(&brush));
  prepare(5,56);cod1DamageTriggerOwned[BRUSH]=0;assert(!G_Cod1PathTriggerRole(&brush));
@@ -171,6 +192,8 @@ def source():
         routine(GAME / "g_cod1_path_entity_registry.inc", "void G_Cod1PathTriggerProjectedBorn("),
         routine(GAME / "g_cod1_path_entity_registry.inc", "static C1PathEntityRecord*Cod1PathProjectionRecord("),
         span(path, "/* 43d00 retains", "/* The R204 fence passes"),
+        routine(controls, "static int EntityGetPose("),
+        routine(controls, "static int EntityGetOrigin("),
         routine(controls, "static int EntityControlInlineModel("),
         routine(controls, "static int EntityTriggerOriginEligible("),
         routine(controls, "static int EntityControlSetOrigin("),

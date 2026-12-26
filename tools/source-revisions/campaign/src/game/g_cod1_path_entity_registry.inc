@@ -218,8 +218,8 @@ void G_Cod1PathTriggerMultipleBorn(gentity_t*ent,const GscEntityRef*ref){
  r->flags=0;r->present=1;r->birth=3;
 }
 /* Allow a physical pose update, never a descriptor replacement. Only
- * actual completed BSP constructors own this transition. In particular
- * trigger_friendlychain does not inherit trigger_multiple's VM method. */
+ * actual completed BSP constructors own this transition. A friendly
+ * chain shares brush motion with multiple, but keeps its own role. */
 extern int G_Cod1DamageTriggerThreadCurrent(const GscEntityRef *,uint64_t);
 static int Cod1TriggerRole(const GscEntityRef *q,const entityShared_t *before){
  const C1PathEntityRecord *r;
@@ -231,7 +231,7 @@ static int Cod1TriggerRole(const GscEntityRef *q,const entityShared_t *before){
     !e->r.bmodel||!e->r.linked||!(e->r.svFlags&SVF_NOCLIENT)||
     e->s.eType!=ET_INVISIBLE||r->model!=e->s.modelindex||e->spawnflags!=r->spawnflags)return 0;
  if(r->kind==16)return G_Cod1PathTriggerHurtCurrent(q)?16:0;
- if(r->kind==2)return !r->projected&&Cod1MultipleBound(r,e)?2:0;
+ if(r->kind==2||r->kind==14)return !r->projected&&Cod1MultipleBound(r,e)?r->kind:0;
  if(r->model<=0||!r->projected||r->shape.contents!=CONTENTS_TRIGGER||e->r.contents!=r->shape.contents||
     memcmp(before?before:&e->r,&r->shape,sizeof(r->shape))||e->s.eType!=r->type||
     e->takedamage!=r->takedamage||e->touch!=r->touch||e->use!=r->use)return 0;
@@ -266,7 +266,7 @@ int G_Cod1PathTriggerRelink(const GscEntityRef*q,int kind,const entityShared_t*b
  if(memcmp(&e->r,&next,sizeof(next)))return 0;
  /* The shape for a projected trigger is compared byte-for-byte on the
   * next path and contact reads. Keep every non-pose field unchanged. */
- if(kind!=2)cod1PathEntities[q->slot].shape=next;
+ if(kind!=2&&kind!=14)cod1PathEntities[q->slot].shape=next;
  return 1;
 }
 /* The R204 fence passes the linked snapshot after server unlink.

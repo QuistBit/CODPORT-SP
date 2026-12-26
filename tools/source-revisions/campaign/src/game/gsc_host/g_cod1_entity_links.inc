@@ -545,7 +545,8 @@ static int EntityLinkEnableTrigger(const GscEntityRef *q,char *error,size_t cap)
     EntityError(error,cap,"enablelinkto already enabled");return 0;
  }
  role=G_Cod1PathTriggerRole(q);
- if(!role||edge->owner.epoch||edge->parent.epoch||cod1ActorByEntity[q->slot]||
+ /* Moving the chain through .origin gives no parent-link capability. */
+ if(!role||role==14||edge->owner.epoch||edge->parent.epoch||cod1ActorByEntity[q->slot]||
     !EntityControlInlineModel(e)||e->tagParent||e->tagName||e->teammaster||e->teamchain||
     ((e->think||e->nextthink)&&(role!=2||e->think!=multi_wait))){
     EntityError(error,cap,"enablelinkto requires a current supported trigger brush");return 0;
