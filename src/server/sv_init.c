@@ -261,15 +261,15 @@ void SV_InitReliableCommands( client_t *clients ) {
 	if ( sv_gametype->integer == GT_SINGLE_PLAYER ) {
 		// single player
 		// init the actual player
-		SV_InitReliableCommandsForClient( clients, MAX_RELIABLE_COMMANDS );
+		SV_InitReliableCommandsForClient( clients, MAX_SERVER_COMMANDS );
 		// all others can only be bots, so are not required
 		for ( i = 1, cl = &clients[1]; i < sv_maxclients->integer; i++, cl++ ) {
-			SV_InitReliableCommandsForClient( cl, MAX_RELIABLE_COMMANDS );  // TODO, make 0's
+			SV_InitReliableCommandsForClient( cl, MAX_SERVER_COMMANDS );  // TODO, make 0's
 		}
 	} else {
 		// multiplayer
 		for ( i = 0, cl = clients; i < sv_maxclients->integer; i++, cl++ ) {
-			SV_InitReliableCommandsForClient( clients, MAX_RELIABLE_COMMANDS );
+			SV_InitReliableCommandsForClient( clients, MAX_SERVER_COMMANDS );
 		}
 	}
 }
@@ -323,7 +323,7 @@ qboolean SV_AddReliableCommand( client_t *cl, int index, const char *cmd ) {
 	char *old;
 	int oldLength;
 
-	if ( !cl || !cmd || index < 0 || index >= MAX_RELIABLE_COMMANDS ||
+	if ( !cl || !cmd || index < 0 || index >= MAX_SERVER_COMMANDS ||
 		 !cl->reliableCommands.buf || cl->reliableCommands.bufSize <= 0 ||
 		 !cl->reliableCommands.commands || !cl->reliableCommands.commandLengths ) {
 		return qfalse;
@@ -344,8 +344,8 @@ qboolean SV_AddReliableCommand( client_t *cl, int index, const char *cmd ) {
 		return qfalse;
 	}
 	/* Validate every stored interval before searching.  All engine allocation
-	 * sites provide MAX_RELIABLE_COMMANDS metadata slots. */
-	for ( i = 0; i < MAX_RELIABLE_COMMANDS; i++ ) {
+	 * sites provide MAX_SERVER_COMMANDS metadata slots. */
+	for ( i = 0; i < MAX_SERVER_COMMANDS; i++ ) {
 		int n = cl->reliableCommands.commandLengths[i];
 		int j;
 		pointer = (uintptr_t)cl->reliableCommands.commands[i];
@@ -368,7 +368,7 @@ qboolean SV_AddReliableCommand( client_t *cl, int index, const char *cmd ) {
 		while ( (size_t)start + length + 1 <= (size_t)cl->reliableCommands.bufSize ) {
 			end = start + (int)length + 1;
 			advance = start;
-			for ( i = 0; i < MAX_RELIABLE_COMMANDS; i++ ) {
+			for ( i = 0; i < MAX_SERVER_COMMANDS; i++ ) {
 				int occupied, occupiedEnd;
 				if ( i == index || !cl->reliableCommands.commands[i] ) continue;
 				occupied = (int)( (uintptr_t)cl->reliableCommands.commands[i] - begin );
@@ -408,10 +408,10 @@ void SV_FreeAcknowledgedReliableCommands( client_t *cl ) {
 		return;
 	}
 	//
-	realAck = ( cl->reliableAcknowledge ) & ( MAX_RELIABLE_COMMANDS - 1 );
+	realAck = ( cl->reliableAcknowledge ) & ( MAX_SERVER_COMMANDS - 1 );
 	// move backwards one command, since we need the most recently acknowledged
 	// command for netchan decoding
-	ack = ( cl->reliableAcknowledge - 1 ) & ( MAX_RELIABLE_COMMANDS - 1 );
+	ack = ( cl->reliableAcknowledge - 1 ) & ( MAX_SERVER_COMMANDS - 1 );
 	//
 	if ( !cl->reliableCommands.commands[ack] ) {
 		return; // no new commands acknowledged
@@ -426,7 +426,7 @@ void SV_FreeAcknowledgedReliableCommands( client_t *cl ) {
 		// move the the previous command
 		ack--;
 		if ( ack < 0 ) {
-			ack = ( MAX_RELIABLE_COMMANDS - 1 );
+			ack = ( MAX_SERVER_COMMANDS - 1 );
 		}
 		if ( ack == realAck ) {
 			// never free the actual most recently acknowledged command
@@ -568,7 +568,7 @@ void SV_ChangeMaxClients( void ) {
 			}
 		} else {
 			for ( i = oldMaxClients ; i < sv_maxclients->integer ; i++ ) {
-				SV_InitReliableCommandsForClient( &svs.clients[i], MAX_RELIABLE_COMMANDS );
+				SV_InitReliableCommandsForClient( &svs.clients[i], MAX_SERVER_COMMANDS );
 			}
 		}
 	}

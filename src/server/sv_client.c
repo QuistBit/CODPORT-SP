@@ -427,7 +427,7 @@ gotnewcl:
 
 	// RF, create the reliable commands
 	if ( newcl->netchan.remoteAddress.type != NA_BOT ) {
-		SV_InitReliableCommandsForClient( newcl, MAX_RELIABLE_COMMANDS );
+		SV_InitReliableCommandsForClient( newcl, MAX_SERVER_COMMANDS );
 	} else {
 		SV_InitReliableCommandsForClient( newcl, 0 );
 	}
@@ -1372,8 +1372,8 @@ static void SV_UserMove( client_t *cl, msg_t *msg, qboolean delta ) {
 	// also use the message acknowledge
 	key ^= cl->messageAcknowledge;
 	// also use the last acknowledged server command in the key
-	//key ^= Com_HashKey(cl->reliableCommands[ cl->reliableAcknowledge & (MAX_RELIABLE_COMMANDS-1) ], 32);
-	key ^= Com_HashKey( SV_GetReliableCommand( cl, cl->reliableAcknowledge & ( MAX_RELIABLE_COMMANDS - 1 ) ), 32 );
+	//key ^= Com_HashKey(cl->reliableCommands[ cl->reliableAcknowledge & (MAX_SERVER_COMMANDS-1) ], 32);
+	key ^= Com_HashKey( SV_GetReliableCommand( cl, cl->reliableAcknowledge & ( MAX_SERVER_COMMANDS - 1 ) ), 32 );
 
 	memset( &nullcmd, 0, sizeof( nullcmd ) );
 	oldcmd = &nullcmd;
@@ -1465,7 +1465,7 @@ void SV_ExecuteClientMessage( client_t *cl, msg_t *msg ) {
 	// NOTE: when the client message is fux0red the acknowledgement numbers
 	// can be out of range, this could cause the server to send thousands of server
 	// commands which the server thinks are not yet acknowledged in SV_UpdateServerCommandsToClient
-	if ( cl->reliableAcknowledge < cl->reliableSequence - MAX_RELIABLE_COMMANDS ) {
+	if ( cl->reliableAcknowledge < cl->reliableSequence - MAX_SERVER_COMMANDS ) {
 		// usually only hackers create messages like this
 		// it is more annoying for them to let them hanging
 		//SV_DropClient( cl, "illegible client message" );

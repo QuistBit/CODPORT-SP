@@ -229,8 +229,8 @@ void SV_UpdateServerCommandsToClient( client_t *client, msg_t *msg ) {
 		i++;
 		MSG_WriteByte( msg, svc_serverCommand );
 		MSG_WriteLong( msg, i );
-		//MSG_WriteString( msg, client->reliableCommands[ i & (MAX_RELIABLE_COMMANDS-1) ] );
-		MSG_WriteString( msg, SV_GetReliableCommand( client, i & ( MAX_RELIABLE_COMMANDS - 1 ) ) );
+		//MSG_WriteString( msg, client->reliableCommands[ i & (MAX_SERVER_COMMANDS-1) ] );
+		MSG_WriteString( msg, SV_GetReliableCommand( client, i & ( MAX_SERVER_COMMANDS - 1 ) ) );
 	}
 	/* Serialization is not send admission.  The complete checked sender
 	 * commits reliableSent only after mandatory payload and EOF fit. */

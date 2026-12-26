@@ -127,7 +127,9 @@ typedef enum {
 //#define	RELIABLE_COMMANDS_MULTI		128
 //#define	RELIABLE_COMMANDS_SINGLE	256		// need more for loadgame situations
 
-#define RELIABLE_COMMANDS_CHARS     384     // we can scale this down from the max of 1024, since not all commands are going to use that many chars
+/* 96 KiB per client, shared by all pending commands and the last ACK.
+ * This is an allocation ratio, not a per-command string limit. */
+#define RELIABLE_COMMANDS_CHARS     ((96 * 1024) / MAX_SERVER_COMMANDS)
 
 typedef struct {
 	int bufSize;
@@ -142,7 +144,7 @@ typedef struct client_s {
 	clientState_t state;
 	char userinfo[MAX_INFO_STRING];                 // name, etc
 
-	//char			reliableCommands[MAX_RELIABLE_COMMANDS][MAX_STRING_CHARS];
+	//char			reliableCommands[MAX_SERVER_COMMANDS][MAX_STRING_CHARS];
 	reliableCommands_t reliableCommands;
 	int reliableSequence;                   // last added reliable message, not necesarily sent or acknowledged yet
 	int reliableAcknowledge;                // last acknowledged reliable message

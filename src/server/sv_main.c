@@ -131,17 +131,17 @@ void SV_AddServerCommand( client_t *client, const char *cmd ) {
 	// we must drop the connection
 	// we check == instead of >= so a broadcast print added by SV_DropClient()
 	// doesn't cause a recursive drop client
-	if ( client->reliableSequence - client->reliableAcknowledge == MAX_RELIABLE_COMMANDS + 1 ) {
+	if ( client->reliableSequence - client->reliableAcknowledge == MAX_SERVER_COMMANDS + 1 ) {
 		Com_Printf( "===== pending server commands =====\n" );
 		for ( i = client->reliableAcknowledge + 1 ; i <= client->reliableSequence ; i++ ) {
-			//Com_Printf( "cmd %5d: %s\n", i, client->reliableCommands[ i & (MAX_RELIABLE_COMMANDS-1) ] );
-			Com_Printf( "cmd %5d: %s\n", i, SV_GetReliableCommand( client, i & ( MAX_RELIABLE_COMMANDS - 1 ) ) );
+			//Com_Printf( "cmd %5d: %s\n", i, client->reliableCommands[ i & (MAX_SERVER_COMMANDS-1) ] );
+			Com_Printf( "cmd %5d: %s\n", i, SV_GetReliableCommand( client, i & ( MAX_SERVER_COMMANDS - 1 ) ) );
 		}
 		Com_Printf( "cmd %5d: %s\n", i, cmd );
 		SV_DropClient( client, "Server command overflow" );
 		return;
 	}
-	index = client->reliableSequence & ( MAX_RELIABLE_COMMANDS - 1 );
+	index = client->reliableSequence & ( MAX_SERVER_COMMANDS - 1 );
 	//Q_strncpyz( client->reliableCommands[ index ], cmd, sizeof( client->reliableCommands[ index ] ) );
 	SV_AddReliableCommand( client, index, cmd );
 }
@@ -176,7 +176,7 @@ static qboolean SV_Cod1QueueChecked( client_t *client, const char *text, int all
 		 !client->reliableCommands.commands || !client->reliableCommands.commandLengths ||
 		 client->reliableAcknowledge < 0 || client->reliableSequence < client->reliableAcknowledge ||
 		 client->reliableSequence >= INT_MAX - 1 ||
-		 client->reliableSequence - client->reliableAcknowledge >= MAX_RELIABLE_COMMANDS - 1 ) {
+		 client->reliableSequence - client->reliableAcknowledge >= MAX_SERVER_COMMANDS - 1 ) {
 		return qfalse;
 	}
 	begin = (uintptr_t)client->reliableCommands.buf;
@@ -188,7 +188,7 @@ static qboolean SV_Cod1QueueChecked( client_t *client, const char *text, int all
 	 * pending slots.  The legacy ring-overflow/drop path is not invoked. */
 	next = client->reliableSequence + 1;
 	for ( i = client->reliableAcknowledge ? client->reliableAcknowledge : 1; i < next; i++ ) {
-		int index = i & ( MAX_RELIABLE_COMMANDS - 1 );
+		int index = i & ( MAX_SERVER_COMMANDS - 1 );
 		int n = client->reliableCommands.commandLengths[index];
 		const char *pending = client->reliableCommands.commands[index];
 		uintptr_t stored = (uintptr_t)pending;
@@ -213,7 +213,7 @@ static qboolean SV_Cod1QueueChecked( client_t *client, const char *text, int all
 	for ( i = client->reliableAcknowledge + 1; i < next && !probe.overflowed; i++ ) {
 		MSG_WriteByte( &probe, svc_serverCommand );
 		MSG_WriteLong( &probe, i );
-		MSG_WriteString( &probe, SV_GetReliableCommand( client, i & ( MAX_RELIABLE_COMMANDS - 1 ) ) );
+		MSG_WriteString( &probe, SV_GetReliableCommand( client, i & ( MAX_SERVER_COMMANDS - 1 ) ) );
 	}
 	if ( !probe.overflowed ) {
 		MSG_WriteByte( &probe, svc_serverCommand );
@@ -228,7 +228,7 @@ static qboolean SV_Cod1QueueChecked( client_t *client, const char *text, int all
 	}
 	/* SV_AddReliableCommand performs a nonmutating free-span search.  A
 	 * failure leaves bytes, pointers, lengths, rover and sequence unchanged. */
-	if ( !SV_AddReliableCommand( client, next & ( MAX_RELIABLE_COMMANDS - 1 ), command ) ) {
+	if ( !SV_AddReliableCommand( client, next & ( MAX_SERVER_COMMANDS - 1 ), command ) ) {
 		return qfalse;
 	}
 	client->reliableSequence = next;

@@ -93,8 +93,8 @@ static int C1LocalizedOutput(char*out,int cap){
   for(i=0;i<sv_maxclients->integer;i++){
    reliableCommands_t*r=&svs.clients[i].reliableCommands;
    if(r->bufSize>0&&C1LocalizedOverlap(out,128,r->buf,r->bufSize))return 0;
-   if(C1LocalizedOverlap(out,128,r->commands,sizeof(char*)*MAX_RELIABLE_COMMANDS)||
-      C1LocalizedOverlap(out,128,r->commandLengths,sizeof(int)*MAX_RELIABLE_COMMANDS))return 0;
+   if(C1LocalizedOverlap(out,128,r->commands,sizeof(char*)*MAX_SERVER_COMMANDS)||
+      C1LocalizedOverlap(out,128,r->commandLengths,sizeof(int)*MAX_SERVER_COMMANDS))return 0;
   }
  }
  return 1;
