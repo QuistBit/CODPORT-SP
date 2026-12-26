@@ -37,7 +37,28 @@ static int GscTestQuakePlayerCurrent(const GscEntityRef*r){
     return r->epoch==mapEpoch&&r->slot==0&&r->generation==13;
 }
 int Q_stricmp(const char*a,const char*b){return _stricmp(a,b);}
+int Q_stricmpn(const char*a,const char*b,int n){return _strnicmp(a,b,n);}
+int trap_Cod1ModelPrecache(const cod1ModelPrecache_t*p){abort();}
+static char table[MAX_COD1_SHADERS][128];
+static int writes,reads;
+#include "gsc_host/g_cod1_resource_host.inc"
+#define MATERIAL "gfx/hud/hud@fire_ready_shell.tga"
+void trap_SetConfigstring(int index,const char*name){
+    int i=index-CS_COD1_SHADERS;
+    assert(i>0&&i<MAX_COD1_SHADERS&&!table[i][0]&&strlen(name)<sizeof(table[i]));
+    writes++;
+    if(fault!=29)strcpy(table[i],name);
+    if(fault==30)gscTestStopRequested=1;
+}
 void trap_GetConfigstring(int index,char*out,int cap){
+    int i=index-CS_COD1_SHADERS;
+    if(i>0&&i<MAX_COD1_SHADERS){
+        assert(cap>=(int)sizeof(table[i]));strcpy(out,table[i]);reads++;
+        if(fault==31)gscTestResourceInitialization=0;
+        if(fault==32)level.time++;
+        if(fault==33)gscTestStopRequested=1;
+        return;
+    }
     assert(index==CS_COD1_SCRIPT_HUD&&cap>=(int)sizeof(marker));strcpy(out,marker);
 }
 static uint64_t retired_sequence;
@@ -104,6 +125,18 @@ static int script(void*u,const char*path,GscSessionSource*src,char*err,size_t n)
   if(fault==19)text="run(h){h setTimer(.00001);h.label=&\"HUD_LABEL\";}";
   if(fault==20)text="run(h){h setTimer(3600.5);h.label=&\"HUD_LABEL\";}";
   if(fault==21)text="run(h){h setTimer(8);h.label=&\"HUD_LABEL\";h setText(&\"ENTRY\");}";
+  if(fault==22||fault==26||fault==27||(fault>=29&&fault<=33))
+   text="run(h){h setShader(\"" MATERIAL "\",64,64);}";
+  if(fault==23)text="run(h){precacheShader(\"HudIcon\");wait .05;h setShader(\"hudicon\",16,32);}";
+  if(fault==24)text="run(h){wait .05;h setShader(\"black\",8,8);}";
+  if(fault==25)text="run(h){h setShader(\"HudIcon\");wait .05;h setShader(\"HUDICON\",12,15);}";
+  if(fault==28)text="run(h){h setShader(\"bad/../name\");}";
+  if(fault==34)text="run(h){wait .05;h setClock(1,2,\"hudStopwatch\",20,20);}";
+  if(fault==35)text="run(h){h setShader(\"HudIcon\");precacheShader(\"hudicon\");}";
+  if(fault==36)text="run(h){h setShader(\"HudIcon\");wait .05;precacheShader(\"hudicon\");}";
+  if(fault==38)text="run(h){h setShader(\"HudIcon\",1);}";
+  if(fault==39)text="run(h){h setShader(\"HudIcon\",5,6);h setShader(\"HudIcon\");}";
+  if(fault==37)text="run(h){h setShader(\"HudIcon\");}";
  }
  if(!text)return 0;
  src->data=text;src->size=strlen(text);src->token=NULL;return 1;
@@ -115,6 +148,7 @@ static void show(const cod1ScriptHud_t*s,int now,const char*expected){
 }
 static void trial(int stack,int bad){
  char error[512]={0};
+ GscSessionResourceHost resources={NULL,GscTestResourceShader,GscTestResourceModel};
  GscSessionHost source={1,NULL,script,release,fog};
  GscEntityHost entities={NULL,lookup,entity_write,valid};
  GscEntityAccessHost access={0};
@@ -124,24 +158,41 @@ static void trial(int stack,int bad){
  GscMapExecutionCertificate map={41,cert};
  GscSession*s;
  int ok;
+ memset(table,0,sizeof(table));reads=writes=0;
+ if(bad==26||bad==27||bad==37){
+  for(int j=1;j<MAX_COD1_SHADERS-(bad==26);j++)snprintf(table[j],sizeof(table[j]),"name%d",j);
+  if(bad==37)strcpy(table[MAX_COD1_SHADERS-1],"HUDICON");
+ }
  fault=bad;packets=attempts=0;retired_sequence=0;gscTestStopRequested=0;level.time=700;
  memset(&timer,0,sizeof(timer));memset(&changed,0,sizeof(changed));memset(&position,0,sizeof(position));
  controls.setorigin=entity_write;g_gametype.integer=GT_SINGLE_PLAYER;
  s=gscTestSession=gsc_session_create_with_dynamic_randomfloat(&source,&entities,&access,&controls,
-   NULL,NULL,NULL,NULL,NULL,NULL,&console,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,
+   NULL,NULL,NULL,NULL,&resources,NULL,&console,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,
    NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,error,sizeof(error));
  #define MUST(call) do{if(!(call)){fprintf(stderr,"%s mode=%d case=%d packets=%d %s\n",#call,stack,bad,packets,error);abort();}}while(0)
  MUST(s&&gsc_session_select_r198_execution(s,&p,error,sizeof(error)));
  MUST(gsc_session_select_root_map(s,&map,error,sizeof(error)));
  MUST(gsc_session_select_startup_hud(s,&gscTestHudHost,error,sizeof(error)));
  ok=gsc_session_load(s,"maps/hud.gsc",1,&gscTestId,error,sizeof(error));
- if(bad==6)MUST(!ok&&!packets);
+ if(bad==6||bad==38)MUST(!ok&&!packets);
  else{
   MUST(ok&&GscTestHudBegin(error,sizeof(error)));
   if(stack)MUST(gsc_session_select_stack_vm(s,gscTestId,error,sizeof(error)));
+  gscTestResourceInitialization=1;
   ok=gsc_session_start(s,gscTestId,level.time,error,sizeof(error));
+  gscTestResourceInitialization=0;
+  if((bad>=23&&bad<=25)||bad==34||bad==36){
+   MUST(ok&&writes==(bad!=24&&bad!=34));
+   level.time+=50;ok=gsc_session_advance(s,gscTestId,level.time,error,sizeof(error));
+  }
   MUST(!gscTestHud.busy);
-  if((bad>=1&&bad<=9)||bad==17){
+  if(bad==24||(bad>=27&&bad<=34)||bad==36){
+   MUST(!ok&&error[0]&&packets==1+(bad==36)&&writes==(bad==29||bad==30||bad==36));
+   if(bad==24||bad==34)MUST(strstr(error,"not precached"));
+   if(bad==27)MUST(reads==MAX_COD1_SHADERS-1&&strstr(error,"table full"));
+   if(bad==28)MUST(!reads);
+   if(bad>=29&&bad<=32)MUST(strstr(error,"changed")||strstr(error,"stale"));
+  }else if((bad>=1&&bad<=9)||bad==17){
    MUST(!ok&&error[0]);
    MUST(packets==(bad==17?256:bad==7||bad==9?2:1));
    if(bad==8)MUST(attempts==2&&retired_sequence==1&&!gscTestHud.owned);
@@ -170,6 +221,12 @@ static void trial(int stack,int bad){
    if(bad==13){CHC_Position(&last,30700);MUST(last.content==2&&last.x==475&&last.y==235);}
    if(bad==14)MUST(last.content==1&&!last.timer_end&&!strcmp(last.text,"black"));
    if(bad==15)MUST(last.clock&&!last.timer_end&&CH_Remaining(&last,800)==9900);
+   if(bad==14||bad==15)MUST(writes==1&&!strcmp(table[1],bad==14?"black":"hudStopwatch"));
+   if(bad==22||bad==26)MUST(writes==1&&!strcmp(table[bad==26?MAX_COD1_SHADERS-1:1],MATERIAL)&&
+       last.content==1&&!strcmp(last.text,MATERIAL)&&last.width==64&&last.height==64);
+   if(bad==23||bad==25||bad==35)MUST(writes==1&&!strcmp(table[1],"HudIcon")&&!Q_stricmp(last.text,"hudicon"));
+   if(bad==39)MUST(writes==1&&last.content==1&&!last.width&&!last.height);
+   if(bad==37)MUST(!writes&&reads==MAX_COD1_SHADERS-1&&!strcmp(last.text,"HudIcon"));
    if(bad==16)MUST(packets==256&&last.index==255);
    if(bad==18)MUST(last.from_x==600&&last.from_y==50&&last.move_ms==1000);
    if(bad==19)MUST(last.timer_end==701);
@@ -203,8 +260,8 @@ static void check_packet(void){
 int main(void){
  check_packet();
  for(int stack=0;stack<2;stack++){
-  for(int bad=0;bad<=21;bad++)trial(stack,bad);
-  printf("PASS mode=%d 22 linked HUD cases, 256 slots, countdown, countup, labels, position, fade, retirement\n",stack);
+  for(int bad=0;bad<=39;bad++)trial(stack,bad);
+  printf("PASS mode=%d 40 linked HUD cases, shared shader table, 256 slots, countdown, countup, labels, position, fade, retirement\n",stack);
  }
  return 0;
 }

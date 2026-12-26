@@ -87,6 +87,18 @@ static int GscTestHudValidate(void *user,const GscHudElemRef *input,int now,int 
     if(!GscTestHudLeaseCurrent(&lease,now,current,context)||memcmp(input,&ref,sizeof(ref))){gscTestHud.busy=0;return 0;}
     *alive=result;gscTestHud.busy=0;return 1;
 }
+typedef struct {
+    const GscTestHudScene *lease;
+    const GscHudElemRequest *input,*request;
+    int (*current)(void *);
+    void *context;
+    int server_time;
+} GscTestHudShader;
+static int GscTestHudShaderCurrent(void *context) {
+    const GscTestHudShader *h=(const GscTestHudShader *)context;
+    return GscTestHudLeaseCurrent(h->lease,h->request->now_ms,h->current,h->context)&&
+        gscTestHud.busy&&level.time==h->server_time&&!memcmp(h->input,h->request,sizeof(*h->request));
+}
 static int GscTestHudInvoke(void *user,const GscHudElemRequest *input,GscHudElemResult *out,char *error,size_t size,int (*current)(void *),void *context){
     GscHudElemRequest request;GscHudElemResult result;GscTestHudScene lease=gscTestHud;cod1ScriptHud_t state;
     GscEntityRef player;char command[COD1_SCRIPT_HUD_PACKET_BYTES],marker[COD1_SCRIPT_HUD_MARKER_BYTES],actual[MAX_STRING_CHARS];
@@ -105,19 +117,13 @@ static int GscTestHudInvoke(void *user,const GscHudElemRequest *input,GscHudElem
         if(request.element.owner!=request.owner||!GscTestHudRef(&request.element))goto refuse;
         index=(int)request.element.index;generation=request.element.generation;state=gscHudPool.slot[index];result.element=request.element;result.alive=1;
     }
-    if(((request.kind==GSC_HUDELEM_WRITE||request.kind==GSC_HUDELEM_READ)&&request.field>=GSC_HUDELEM_FIELD_ALPHA)||request.kind>=GSC_HUDELEM_SET_SHADER){
-        /* The builtin black material predates map shader precaching and is
-         * used directly by unchanged maps/_introscreen. Other materials need
-         * their current map precache entry. */
-        if(request.kind==GSC_HUDELEM_SET_SHADER&&Q_stricmp(request.text,"black")){
-            char name[MAX_STRING_CHARS];int shader;
-            for(shader=1;shader<MAX_COD1_SHADERS;shader++){
-                trap_GetConfigstring(CS_COD1_SHADERS+shader,name,sizeof(name));
-                if(!GscTestHudLeaseCurrent(&lease,request.now_ms,current,context)||memcmp(input,&request,sizeof(request)))goto refuse;
-                if(!name[0]||!Q_stricmp(name,request.text))break;
-            }
-            if(shader==MAX_COD1_SHADERS||!name[0])goto refuse;
+    if(request.kind==GSC_HUDELEM_SET_SHADER||request.kind==GSC_HUDELEM_SET_CLOCK){
+        GscTestHudShader h={&lease,input,&request,current,context,server_time};
+        if(!GscTestShaderIndex(request.text,sizeof(request.text),GscTestHudShaderCurrent,&h,error,size)){
+            gscTestHud.busy=0;return 0;
         }
+    }
+    if(((request.kind==GSC_HUDELEM_WRITE||request.kind==GSC_HUDELEM_READ)&&request.field>=GSC_HUDELEM_FIELD_ALPHA)||request.kind>=GSC_HUDELEM_SET_SHADER){
         if(!HudIntroApply(&state,&request,server_time,&result))goto refuse;
     }else if(request.kind==GSC_HUDELEM_WRITE){
         if(request.field==GSC_HUDELEM_FIELD_X||request.field==GSC_HUDELEM_FIELD_Y){

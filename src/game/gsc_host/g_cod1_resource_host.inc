@@ -8,56 +8,90 @@ static int GscTestResourceCurrent(uint64_t id) {
         g_gametype.integer==GT_SINGLE_PLAYER && !level.restarted &&
         GscTestModuleReadCurrent();
 }
-static int GscTestResource(void *user,uint64_t id,int logicalMs,
-    const GscResourceEvent *event,char *error,size_t capacity,int model) {
-    char name[sizeof(event->name)],registered[MAX_STRING_CHARS];
-    int i,base=model?CS_MODELS:CS_COD1_SHADERS;
-    int slots=model?MAX_MODELS:MAX_COD1_SHADERS;
+/* GAME 44560 is shared by precacheShader, setShader and setClock.
+ * Index zero stays empty. New names may be allocated only during startup.
+ * Shader registration by CGAME happens after configstring publication. */
+static int GscTestShaderIndex(const char *text,size_t bytes,int (*current)(void *),
+    void *context,char *error,size_t capacity) {
+    char name[MAX_STRING_CHARS],registered[MAX_STRING_CHARS];
+    int i,initializing=gscTestResourceInitialization;
+    if(!current||bytes>sizeof(name)||!Cod1PrecacheNameBytes(text,0,bytes)) {
+        GscTestError(error,capacity,"invalid shader name");return 0;
+    }
+    strcpy(name,text);
+    if(!current(context)||initializing!=gscTestResourceInitialization)goto stale;
+    for(i=1;i<MAX_COD1_SHADERS;i++) {
+        trap_GetConfigstring(CS_COD1_SHADERS+i,registered,sizeof(registered));
+        if(!current(context)||initializing!=gscTestResourceInitialization)goto stale;
+        if(!registered[0])break;
+        if(!Q_stricmp(registered,name))return i;
+    }
+    if(i==MAX_COD1_SHADERS) {
+        GscTestError(error,capacity,"shader configstring table full");return 0;
+    }
+    if(!initializing) {
+        GscTestError(error,capacity,"shader not precached before end of map initialization");return 0;
+    }
+    trap_SetConfigstring(CS_COD1_SHADERS+i,name);
+    if(!current(context)||!gscTestResourceInitialization)goto stale;
+    trap_GetConfigstring(CS_COD1_SHADERS+i,registered,sizeof(registered));
+    if(!current(context)||!gscTestResourceInitialization||strcmp(registered,name))goto stale;
+    return i;
+stale:
+    GscTestError(error,capacity,"shader table, owner or startup phase changed");return 0;
+}
+static int GscTestShaderResourceCurrent(void *context) {
+    return GscTestResourceCurrent(*(const uint64_t *)context);
+}
+static int GscTestResourceShader(void *user,uint64_t id,int logicalMs,
+    const GscResourceEvent *event,char *error,size_t capacity) {
     (void)user;
-    if (!event || logicalMs<0 || event->kind!=(model?GSC_RESOURCE_MODEL:GSC_RESOURCE_SHADER) ||
+    if(!event||logicalMs<0||event->kind!=GSC_RESOURCE_SHADER||!GscTestResourceCurrent(id)){
+        GscTestError(error,capacity,"precacheshader requires map initialization");return 0;
+    }
+    return GscTestShaderIndex(event->name,sizeof(event->name),
+        GscTestShaderResourceCurrent,&id,error,capacity)>0;
+}
+static int GscTestResourceModel(void *user,uint64_t id,int logicalMs,
+    const GscResourceEvent *event,char *error,size_t capacity) {
+    char name[MAX_QPATH],registered[MAX_STRING_CHARS];
+    int i;
+    (void)user;
+    if (!event || logicalMs<0 || event->kind!=GSC_RESOURCE_MODEL ||
         !GscTestResourceCurrent(id)) goto refuse;
-    if(model && !event->name[0])return 1;
-    if(!Cod1PrecacheNameBytes(event->name,model,model?MAX_QPATH:sizeof(event->name)))goto refuse;
+    if(!event->name[0])return 1;
+    if(!Cod1PrecacheNameBytes(event->name,1,sizeof(name)))goto refuse;
     strcpy(name,event->name);
-    for(i=1;i<slots;++i) {
-        trap_GetConfigstring(base+i,registered,sizeof(registered));
+    for(i=1;i<MAX_MODELS;++i) {
+        trap_GetConfigstring(CS_MODELS+i,registered,sizeof(registered));
         if(!GscTestResourceCurrent(id))goto refuse;
         if(!registered[0])break;
         if(!Q_stricmp(registered,name)) {
-            if(!model || !Q_stricmp(gscTestResourceValidated[i],name))return 1;
+            if(!Q_stricmp(gscTestResourceValidated[i],name))return 1;
             /* Older port producers can publish a model CS without loading a
              * server resource. Verify/acquire such an inherited entry once;
              * a CS name alone is never accepted as a genuine loaded model. */
             break;
         }
     }
-    if(i==slots)goto refuse;
-    if(model) {
+    if(i==MAX_MODELS)goto refuse;
+    {
         cod1ModelPrecache_t request;
         memset(&request,0,sizeof(request));request.version=COD1_PRECACHE_VERSION;
         request.bytes=sizeof(request);strcpy(request.name,name);
         if(trap_Cod1ModelPrecache(&request)<=0 || !GscTestResourceCurrent(id))goto refuse;
-        trap_GetConfigstring(base+i,registered,sizeof(registered));
+        trap_GetConfigstring(CS_MODELS+i,registered,sizeof(registered));
         if(!GscTestResourceCurrent(id))goto refuse;
         if(registered[0]) {
             if(Q_stricmp(registered,name))goto refuse;
             strcpy(gscTestResourceValidated[i],name);return 1;
         }
     }
-    trap_SetConfigstring(base+i,name);
+    trap_SetConfigstring(CS_MODELS+i,name);
     if(!GscTestResourceCurrent(id))goto refuse;
-    if(model)strcpy(gscTestResourceValidated[i],name);
+    strcpy(gscTestResourceValidated[i],name);
     return 1;
 refuse:
-    GscTestError(error,capacity,model?
-        "precachemodel resource unavailable, invalid/full table or initialization changed":
-        "precacheshader invalid/full table or initialization changed");return 0;
-}
-static int GscTestResourceShader(void *user,uint64_t id,int logicalMs,
-    const GscResourceEvent *event,char *error,size_t capacity) {
-    return GscTestResource(user,id,logicalMs,event,error,capacity,0);
-}
-static int GscTestResourceModel(void *user,uint64_t id,int logicalMs,
-    const GscResourceEvent *event,char *error,size_t capacity) {
-    return GscTestResource(user,id,logicalMs,event,error,capacity,1);
+    GscTestError(error,capacity,
+        "precachemodel resource unavailable, invalid/full table or initialization changed");return 0;
 }

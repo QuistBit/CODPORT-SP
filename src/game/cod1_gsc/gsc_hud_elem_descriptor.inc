@@ -24,6 +24,8 @@ static int hud_elem_arity(int method){
 }
 static int hud_elem_argc_valid(int method,int argc){
     /* 1A600 reads only operand zero. 1A080 checks the actual count. */
+    /* GAME 19FA0 takes either the name alone or both dimensions. */
+    if(method==GSC_HUDELEM_SET_SHADER)return argc==1||argc==3;
     return method==GSC_HUDELEM_MOVE?argc>=1:argc>=0&&argc==hud_elem_arity(method);
 }
 static int hud_elem_field(const char *name){
