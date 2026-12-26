@@ -15,7 +15,7 @@ CHECK = r"""
 
 void __cdecl G_Printf(const char*fmt,...){(void)fmt;}
 
-enum { STALE_ENTITY=1, SHORT_PLAN, STALE_PROGRAM, BAD_GRAPH, TWICE, WRONG_COUNT, STALE_MAP, INCOMPLETE };
+enum { STALE_ENTITY=1, SHORT_PLAN, STALE_PROGRAM, BAD_GRAPH, TWICE, WRONG_COUNT, STALE_MAP, INCOMPLETE, ENTRY_VM, ENTRY_WAIT, ENTRY_MISMATCH };
 static unsigned fault, spawners, seen, phase;
 static GscEntityRef ref={47,15,2};
 
@@ -59,6 +59,27 @@ static int run(void*u,const GscActorBootstrapServices*api,char*err,size_t cap){
     if(fault==INCOMPLETE)return api->postcohort_node_owners(api->context,err,cap);
     if(!api->start_entity_hooks(api->context,plan,spawners+(fault!=SHORT_PLAN),NULL,&result,err,cap))return 0;
     assert(result.attempted==spawners+1&&seen==spawners);
+    if(fault>=ENTRY_VM){
+        /* Isolate the first placed entry after real hooks, without asking
+         * this spawner-only fixture to accept a changed map or start main. */
+        SessionActorBootstrapLease *lease=api->context;
+        GscEntityScriptEntry entry={0};
+        GscEntityExecutionCertificate cert={0};
+        GscEntityScriptRun out={0};
+        strcpy(entry.module,"aitype/fixture");
+        strcpy(entry.function,fault==ENTRY_WAIT?"hold":"bad");
+        entry.entity=cert.owner=ref;cert.serial=ref.slot+100;cert.current=valid;
+        assert(lease->split&&lease->hooks_returned&&!lease->constructed);
+        lease->session->actor_bootstrap.placed_count=lease->constructed=1;
+        lease->constructed_entries[0]=entry;
+        if(fault==ENTRY_MISMATCH)entry.entity.generation++;
+        assert(!api->enter_constructed_entity(api->context,&entry,&cert,&out,err,cap));
+        assert(lease->failed&&!lease->service_busy);
+        if(fault==ENTRY_VM)assert(strstr(err,"division by zero")&&strstr(err,"aitype/fixture"));
+        if(fault==ENTRY_WAIT)assert(strstr(err,"synchronously")&&out.status==GSC_ENTITY_ENTRY_SLEEPING);
+        if(fault==ENTRY_MISMATCH)assert(strstr(err,"identity")&&!lease->prepared);
+        return 0;
+    }
     if(!api->postcohort_node_owners(api->context,err,cap))return 0;
     if(fault==TWICE)return api->postcohort_node_owners(api->context,err,cap);
     return 1;
@@ -120,7 +141,8 @@ static void trial(unsigned count,unsigned mode){
     check(gsc_module_compile(g,"maps/caller",
           "main(){ a=getent(\"beacon\",\"targetname\"); a setorigin((level.ready,0,0)); }",err,sizeof(err))&&
           gsc_module_compile(g,"aitype/fixture",
-          "spawner(){ self setorigin((1,0,0)); } precache(){ level.ready=42; }",err,sizeof(err))&&
+          "spawner(){ self setorigin((1,0,0)); } precache(){ level.ready=42; }"
+          "bad(){ fail(); } fail(){ x=7/(level.ready-42); } hold(){ wait 1; }",err,sizeof(err))&&
           (!named||gsc_module_compile(g,"animscripts/traverse/vault","main(){}",err,sizeof(err)))&&
           gsc_program_link_with_structs(g,"maps/caller",err,sizeof(err)),s,err);
     s->program=g;s->view.state=GSC_SESSION_COMPILED;s->view.session_id=8;s->node_script_phase=2;
@@ -167,6 +189,7 @@ static void trial(unsigned count,unsigned mode){
         }else{
             assert(!ok&&seen<=count);
             if(mode==BAD_GRAPH||mode==TWICE||mode==STALE_MAP)assert(phase==3);
+            else if(mode>=ENTRY_VM)assert(!phase&&seen==count);
             else assert(!phase&&!seen);
         }
         assert(!s->node_graph_pin&&!s->node_graph_pin_id);
@@ -226,8 +249,8 @@ static void census(void){
 }
 int main(void){
     census();trial(1,0);trial(13,0);trial(27,0);trial(69,0);trial(73,0);
-    for(unsigned i=1;i<=INCOMPLETE;i++)trial(13,i);
-    puts("PASS spawner hooks, shared precache, empty and named traversal caches, graph scopes and one-shot map main with 0 placed actors");
+    for(unsigned i=1;i<=ENTRY_MISMATCH;i++)trial(13,i);
+    puts("PASS nested entry error, sleeping and stale actor, spawner hooks, shared precache, empty and named traversal caches, graph scopes and one-shot map main with 0 placed actors");
     return 0;
 }
 """

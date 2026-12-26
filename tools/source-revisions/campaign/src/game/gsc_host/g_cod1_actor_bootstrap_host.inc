@@ -349,10 +349,21 @@ static int Cod1ActorPrefixRun(void *user,const GscActorBootstrapServices *servic
     for(i=0;i<cod1ActorPrefix.placedRows;i++){
         cod1ActorBootstrapRow_t*row=&cod1ActorPrefix.rows[i];GscEntityScriptRun entry;cod1ActorLease_t lease=row->lease;
         if(!Cod1ActorPrefixCurrent(receipt)||api.current(api.context)!=1){ok=0;goto done;}
-        memset(&entry,0,sizeof(entry));ok=G_Cod1ActorEnterConstructedAitype(&api,&lease,&entry,error,size);
+        char detail[GSC_SESSION_ERROR_CAP]={0};
+        unsigned ordinal=row->constructorOrdinal;
+        memset(&entry,0,sizeof(entry));
+        ok=G_Cod1ActorEnterConstructedAitype(&api,&lease,&entry,detail,sizeof(detail));
         if(epoch!=cod1ActorPrefix.epoch||receipt!=cod1ActorPrefix.receipt){ok=0;goto done;}
         row=&cod1ActorPrefix.rows[i];row->entryStatus=entry.status;
-        if(!ok||entry.status!=GSC_ENTITY_ENTRY_RETURNED||!Cod1ActorPrefixCurrent(receipt)||api.current(api.context)!=1){ok=0;Cod1ActorPrefixFail(error,size,"constructed aitype did not return");goto done;}
+        if(!ok||entry.status!=GSC_ENTITY_ENTRY_RETURNED||!Cod1ActorPrefixCurrent(receipt)||api.current(api.context)!=1){
+            char message[GSC_SESSION_ERROR_CAP];
+            detail[sizeof(detail)-1]=0;
+            snprintf(message,sizeof(message),"aitype BSP %u slot %u (entry %d): %s",ordinal,
+                (unsigned)lease.entity.slot,(int)entry.status,
+                detail[0]?detail:!ok?"entry refused":entry.status!=GSC_ENTITY_ENTRY_RETURNED?
+                "entry did not return":"map or Session changed after return");
+            ok=0;Cod1ActorPrefixFail(error,size,message);goto done;
+        }
         row->stage=COD1_ACTOR_ENTRY_ENTERED;
         /* Partial native4D7E0 continuation on THIS returned row. Optional
          * target, original INIT/state/tail and complete ordering remain held. */

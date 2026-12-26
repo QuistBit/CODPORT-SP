@@ -81,6 +81,9 @@ static int ActorMapPendingTagLease(const GscEntityRef*e,cod1ActorLease_t*l){retu
 enum {GSC_SPATIAL_GET_EYE=2};
 typedef struct {GscEntityRef receiver,other;int kind,now_ms;} GscSpatialNativeRequest;
 static GscSpatialNativeRequest mapped;
+/* Pending-eye selection compares callback identities. It must not
+ * invoke the blast owner recursively while selecting the lease. */
+static int ActorBlastEyeCurrent(void*p){assert(0);return 0;}
 static int MapSessionEyeReceiver(const GscSpatialNativeRequest*q,int now,int(*current)(void*),void*ctx){
  return q==&mapped&&now==250&&current==SessionShot&&ctx==&mapped;
 }
@@ -228,6 +231,13 @@ int main(void){
     mapped.other.slot=copy.other.slot=0;
     assert(ActorLookAllocation(&call,&lease));
     pending=0;
+    assert(!ActorMapPendingEyeRead(&call,&lease));
+    call.current=ActorBlastEyeCurrent;
+    assert(ActorMapPendingEyeRead(&call,&lease));
+    live=1;assert(!ActorMapPendingEyeRead(&call,&lease));
+    pending=1;assert(ActorMapPendingEyeRead(&call,&lease));
+    ++copy.receiver.generation;assert(!ActorMapPendingEyeRead(&call,&lease));
+    pending=0;call.current=SessionShot;
    }
    live=1;
   }

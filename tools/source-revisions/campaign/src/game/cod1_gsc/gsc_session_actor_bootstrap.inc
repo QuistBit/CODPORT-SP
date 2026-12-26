@@ -416,6 +416,7 @@ static int session_actor_adopt_bsp(void*context,const GscPreparedEntityEntry*inp
 }
 static int session_actor_enter_constructed(void *context,const GscEntityScriptEntry *entry,const GscEntityExecutionCertificate *certificate,GscEntityScriptRun *out,char *error,size_t cap){
  SessionActorBootstrapLease*l=context;GscEntityScriptEntry copy;GscEntityExecutionCertificate cert;GscEntityScriptRun result;int ok;
+ char detail[GSC_SESSION_ERROR_CAP]={0};
  if(!session_actor_scope(l,1))return session_reject(error,cap,"constructed entry outside bootstrap scope");
  if(!entry||!certificate||!out||!session_actor_external(l,entry,sizeof(*entry))||!session_actor_external(l,certificate,sizeof(*certificate))||
     !session_actor_external(l,out,sizeof(*out))||!session_actor_external(l,error,cap))return session_actor_bad_service(l,NULL,0,"constructed entry aliases private storage");
@@ -426,7 +427,7 @@ static int session_actor_enter_constructed(void *context,const GscEntityScriptEn
  if(l->session->actor_bootstrap.placed_cohort&&l->prepared>1){
   if(session_cohort_active){l->failed=1;ok=0;}else{
    l->cohort_vm_pending=1;l->cohort_vm_kind=2;l->cohort_entry=copy;l->cohort_certificate=cert;session_cohort_active=l;
-   ok=l->placed_init_attempted==(int)l->prepared-1&&l->pop_done&&gsc_execute_placed_cohort_aitype(l->runtime,l,l->id,l->prepared-1,&copy,&cert,&result,error,cap);
+   ok=l->placed_init_attempted==(int)l->prepared-1&&l->pop_done&&gsc_execute_placed_cohort_aitype(l->runtime,l,l->id,l->prepared-1,&copy,&cert,&result,detail,sizeof(detail));
    session_cohort_active=NULL;l->cohort_vm_pending=l->cohort_vm_active=l->cohort_vm_kind=0;
   }
  }
@@ -435,7 +436,17 @@ static int session_actor_enter_constructed(void *context,const GscEntityScriptEn
  if(!session_actor_scope(l,1))return 0;
  *out=result;
  if(!ok||result.status!=GSC_ENTITY_ENTRY_RETURNED||
-    ((l->session->actor_bootstrap.placed_cohort&&l->prepared>1)?!gsc_placed_cohort_current(l->runtime,l->id):gsc_active_threads(l->runtime))){l->failed=1;return session_reject(error,cap,"constructed entry did not return without children");}
+    ((l->session->actor_bootstrap.placed_cohort&&l->prepared>1)?!gsc_placed_cohort_current(l->runtime,l->id):gsc_active_threads(l->runtime))){
+  /* An aitype can fail several frames down in a character script. Keep
+   * the VM's first diagnostic ahead of the outer return-status check. */
+  const char *why=gsc_runtime_error(l->runtime);
+  l->failed=1;
+  if(why&&*why)return session_reject(error,cap,why);
+  if(*detail)return session_reject(error,cap,detail);
+  if(!ok)return session_reject(error,cap,"constructed entry refused before return");
+  if(result.status!=GSC_ENTITY_ENTRY_RETURNED)return session_reject(error,cap,"constructed entry did not return synchronously");
+  return session_reject(error,cap,"constructed entry changed the active task set");
+ }
  return 1;
 }
 

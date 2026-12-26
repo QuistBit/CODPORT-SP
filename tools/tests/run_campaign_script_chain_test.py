@@ -199,6 +199,12 @@ static int G_Cod1DamageTableCurrent(uint64_t epoch){return epoch==actor.epoch;}
 static int G_Cod1GscMapPoseCurrent(const C1MCRequest*q,const C1MCPrepared*row){
     return valid&&q==&request&&row==&prepared&&q->gameFrame==20&&q->now==1000;
 }
+/* Brush contacts have their own integration probe. A refused drain
+ * must prevent the later D0 hit even if this actor is still current. */
+static int holdContacts;
+static int G_Cod1GscHurtDrain(const C1MCRequest*q,const C1MCPrepared*row){
+    assert(q==&request&&row==&prepared);return !holdContacts;
+}
 static int ActorMapPublishCurrent(C1MapPoseCall*c){
     return G_Cod1GscMapPoseCurrent(c->clock.q,c->borrowed)&&ActorLeaseValid(&c->clock.owner.lease);
 }
@@ -344,6 +350,9 @@ static void deferred(int stack,int hp,int protection,int allow){
     assert(G_Cod1ActorDamageApply(actor,81,runtimeId,300.0f,point,&plan)==C1_DAMAGE_APPLIED);
     assert(a->deathPendingD0&&plan.prevented&&plan.take==hp-1&&e->health==1);
     a->allowDeathCC=allow;e->health=hp;
+    holdContacts=1;
+    assert(!ActorMapDeferredHit(&c)&&!done&&!finalChecks&&e->health==hp&&a->deathPendingD0);
+    holdContacts=0;
     assert(ActorMapDeferredHit(&c)&&!done&&e->health==hp);
     a->states.stack[1]=20-protection;
     assert(ActorMapDeferredHit(&c)&&!done&&!finalChecks);
