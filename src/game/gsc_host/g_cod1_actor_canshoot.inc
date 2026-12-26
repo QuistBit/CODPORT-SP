@@ -50,14 +50,30 @@ static int ActorCanShootPoint(C1ALCall*c,const float target[3],const float offse
    * hull trace with zero bounds. Weapon discharge has separate DObj
    * priorities and may report a different first contact. */
   sent=query;
-  if(trap_Cod1SpatialBoxTrace(&sent,&tr)!=COD1_SPATIAL_OK||
-     memcmp(&sent,&query,sizeof(query))||!ActorLookFence(c)||
+  int status=trap_Cod1SpatialBoxTrace(&sent,&tr);
+  if(status!=COD1_SPATIAL_OK){
+   if(error&&cap)snprintf(error,cap,"canShoot: spatial trace status %d for slot %u",status,c->entity.slot);
+   return 0;
+  }
+  if(memcmp(&sent,&query,sizeof(query))||!ActorLookFence(c)||
      !isfinite(tr.fraction)||tr.fraction<0||tr.fraction>1||
-     (unsigned)tr.entityNum>=MAX_GENTITIES)return 0;
+     (unsigned)tr.entityNum>=MAX_GENTITIES){
+   if(error&&cap)snprintf(error,cap,"canShoot: trace or owner changed (hit %d fraction %g)",tr.entityNum,tr.fraction);
+   return 0;
+  }
   if(tr.fraction==1)result=1;
   else if(!tr.startsolid&&tr.entityNum>=0&&tr.entityNum<ENTITYNUM_WORLD){
-   if(!G_Cod1EntityCapture(g_entities+tr.entityNum,&hit))return 0;
-   if(cod1SentientByEntity[hit.slot]){if(!TurretShotSentient(&hit,&hitLease,&hitTeam))return 0;hitSentient=1;result=hitTeam!=team;}
+   if(!G_Cod1EntityCapture(g_entities+tr.entityNum,&hit)){
+    if(error&&cap)snprintf(error,cap,"canShoot: hit slot %d is no longer allocated",tr.entityNum);
+    return 0;
+   }
+   if(cod1SentientByEntity[hit.slot]){
+    if(!TurretShotSentient(&hit,&hitLease,&hitTeam)){
+     if(error&&cap)snprintf(error,cap,"canShoot: unavailable team at slot %u",hit.slot);
+     return 0;
+    }
+    hitSentient=1;result=hitTeam!=team;
+   }
   }
  }
  if(!ActorLookFence(c)||memcmp(&before,&cod1Actors[c->lease.actorIndex].nativeData,sizeof(before))||

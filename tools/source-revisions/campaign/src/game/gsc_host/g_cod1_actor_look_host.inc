@@ -459,6 +459,23 @@ fail:
  if(error&&cap)snprintf(error,cap,"map Look command %d refused owner=%u at %d",m->q.method,c->entity.slot,c->now);
  return 0;
 }
+/* A cover MAIN can teleport to the node and immediately ask to fire.
+ * The area walk checks registered bodies before filtering the shooter.
+ * Publish the pending pose once, before sampling the shot or saving a
+ * body snapshot. Do not advance the animation clock or waive ownership. */
+static int ActorLookTracePose(C1ALCall*c,unsigned method){
+ const cod1ActorRecord_t*a;
+ if(!c||!ActorLeaseValid(&c->lease)||!ActorRefEqual(&c->entity,&c->lease.entity))return 0;
+ a=cod1Actors+c->lease.actorIndex;
+ if(!a->teleportLinkCount)return 1;
+ if((method==GSC_ACTOR_LOOK_SHOOT||method==GSC_ACTOR_LOOK_MELEE)&&
+    a->nativeData.actor.lastActionTime==c->now)return 1;
+ if(!ActorLookFence(c)||!ActorTeleportPublish(&c->entity)||!ActorLookFence(c)||
+    !a->spatial.linked||a->teleportLinkCount)return 0;
+ if(g_debugMove.integer>1)G_Printf("[look link] owner=%u tick=%d method=%u count=%d\n",
+    c->entity.slot,c->now,method,g_entities[c->entity.slot].r.linkcount);
+ return 1;
+}
 static int ActorLookInvokeCore(void*user,const GscActorLookRequest*input,GscActorLookReply*out,char*error,size_t cap,int(*current)(void*),void*ctx,int sourceOwned){
  C1ALCall c;C1ALMutation m;C1ActorPoseRead read;GscActorLookReply reply;cod1ActorNativeData_t native;gentity_t body;float origin[3],angles[3],matrix[16];int ok=0;(void)user;
  if(!input||!out||!ActorGoalBuffers(input,sizeof(*input),out,sizeof(*out),error,cap)||ActorLookPrivate(out,sizeof(*out))||ActorLookPrivate(error,cap))return 0;
@@ -467,6 +484,13 @@ static int ActorLookInvokeCore(void*user,const GscActorLookRequest*input,GscActo
       (m.q.method==GSC_ACTOR_LOOK_CAN_SHOOT||m.q.method==GSC_ACTOR_LOOK_SHOOT||m.q.method==GSC_ACTOR_LOOK_MELEE||
        ActorLookStateOnlyProposal(ActorLookApply,&m))?2:0))return 0;
  c.sourceOwned=sourceOwned;
+ if((m.q.method==GSC_ACTOR_LOOK_CAN_SHOOT||m.q.method==GSC_ACTOR_LOOK_SHOOT||
+     m.q.method==GSC_ACTOR_LOOK_MELEE||m.q.method==GSC_ACTOR_LOOK_CHECK_PRONE||
+     m.q.method==GSC_ACTOR_LOOK_MAY_MOVE)&&
+    !ActorLookTracePose(&c,m.q.method)){
+  if(error&&cap)snprintf(error,cap,"actor trace lost its pending spatial link");
+  goto done;
+ }
  if(m.q.method==GSC_ACTOR_TRAVERSE_MODE||m.q.method==GSC_ACTOR_NEGOTIATION_END){
   ok=ActorTraverseMethod(&c,&m.q,&reply,error,cap);
  }else if(m.q.method==GSC_ACTOR_LOOK_CHECK_PRONE){

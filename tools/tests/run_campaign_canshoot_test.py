@@ -69,7 +69,13 @@ static void check(int dist,int hit,int target,int error,int expected){
  c.entity.slot=5;limit=dist;mode=hit;fail=error;traces=0;
  cod1Sentients[0].defaults.team=1;team=target;cod1Sentients[1].defaults.team=target;
  cod1SentientByEntity[7]=target!=0;
- assert(ActorCanShootPoint(&c,end,offset,&answer,NULL,0)==(expected>=0));
+ char why[120]={0};
+ assert(ActorCanShootPoint(&c,end,offset,&answer,why,sizeof(why))==(expected>=0));
+ if(error==16)assert(!strcmp(why,"canShoot: spatial trace status -1 for slot 5"));
+ if(error==13||error==14||error==15)assert(strstr(why,"trace or owner changed"));
+ if(error==4)assert(strstr(why,"hit slot 7"));
+ if(error==6)assert(strstr(why,"team at slot 7"));
+ if(expected>=0)assert(!why[0]);
  assert(answer==(expected>=0?expected:-5));
  assert(traces==(dist>=25&&error!=1));
 }

@@ -20,7 +20,7 @@ typedef struct {struct {int linked,linkcount;float currentOrigin[3],currentAngle
 typedef struct {
     int teleportLinkCount;
     struct {int linked;} spatial;
-    struct {struct {float origin[3],angles[3];} entity;} nativeData;
+    struct {struct {float origin[3],angles[3];} entity;struct {int lastActionTime;} actor;} nativeData;
 } cod1ActorRecord_t;
 static struct {int time,framenum;} level={550,11};
 static gentity_t g_entities[MAX_GENTITIES];
@@ -54,6 +54,16 @@ static int ActorGrenadeCurrent(cod1ActorGrenadeCall_t*q){
     return ++checks!=deny&&ActorLeaseValid(&q->actor);
 }
 @TRACE@
+enum {GSC_ACTOR_LOOK_CAN_SHOOT=8,GSC_ACTOR_LOOK_SHOOT,GSC_ACTOR_LOOK_MELEE};
+typedef struct {cod1ActorLease_t lease;GscEntityRef entity;int now;} C1ALCall;
+static struct {int integer;} g_debugMove;
+#define G_Printf(...) ((void)0)
+static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){return !memcmp(a,b,sizeof(*a));}
+static int ActorLookFence(C1ALCall*c){
+    return ++checks!=deny&&c->now==level.time&&ActorLeaseValid(&c->lease)&&
+           ActorRefEqual(&c->entity,&c->lease.entity)&&!cod1Sight&&!cod1Sentients[0];
+}
+@LOOK@
 typedef struct {
     struct {struct {struct {cod1ActorLease_t lease;} owner;} clock;} frame;
     cod1ActorRecord_t actor;
@@ -124,6 +134,35 @@ int main(void){
     checks=0;deny=2;
     assert(!ActorMapPathObserve(&c,NULL,0)&&calls==1&&!sights);
     puts("PASS ordinary perception after teleport, rejects unrelated actor and sentient edits");
+    C1ALCall look={q.actor,r,level.time};
+    for(effect=0;effect<=8;effect++){
+        calls=checks=deny=cod1Sentients[0]=cod1Sight=0;
+        generation=5;a->spatial.linked=1;
+        a->teleportLinkCount=e->r.linkcount=22;
+        e->r.currentAngles[2]=0;
+        assert(ActorLookTracePose(&look,GSC_ACTOR_LOOK_CAN_SHOOT)==!effect);
+        assert(calls==1);
+        if(!effect){
+            assert(e->r.linkcount==23&&!a->teleportLinkCount&&checks==2);
+            assert(ActorLookTracePose(&look,GSC_ACTOR_LOOK_CAN_SHOOT)&&calls==1);
+        }
+    }
+    effect=calls=checks=cod1Sight=cod1Sentients[0]=0;
+    a->spatial.linked=1;a->teleportLinkCount=e->r.linkcount=22;deny=1;
+    assert(!ActorLookTracePose(&look,GSC_ACTOR_LOOK_SHOOT)&&!calls);
+    deny=2;checks=0;
+    assert(!ActorLookTracePose(&look,GSC_ACTOR_LOOK_MELEE)&&calls==1);
+    a->teleportLinkCount=e->r.linkcount;
+    deny=calls=checks=0;
+    ++look.entity.generation;
+    assert(!ActorLookTracePose(&look,GSC_ACTOR_LOOK_CAN_SHOOT)&&!calls);
+    look.entity=r;
+    a->nativeData.actor.lastActionTime=level.time;
+    assert(ActorLookTracePose(&look,GSC_ACTOR_LOOK_SHOOT)&&!calls);
+    assert(ActorLookTracePose(&look,GSC_ACTOR_LOOK_MELEE)&&!calls);
+    assert(a->teleportLinkCount==23);
+    assert(ActorLookTracePose(&look,GSC_ACTOR_LOOK_CAN_SHOOT)&&calls==1&&e->r.linkcount==24);
+    puts("PASS same-tick cover and combat traces, duplicate actions, owner fences and single relink");
     return 0;
 }
 """
@@ -135,6 +174,9 @@ def source():
     a = grenade.index("static int ActorGrenadeTracePose(")
     fixture = FIXTURE.replace("@PUBLISH@", text[start:text.index("\n}",start)+2])
     fixture = fixture.replace("@TRACE@", grenade[a:grenade.index("\n}",a)+2])
+    look = (GAME / "gsc_host/g_cod1_actor_look_host.inc").read_text(encoding="utf-8")
+    a = look.index("static int ActorLookTracePose(")
+    fixture = fixture.replace("@LOOK@", look[a:look.index("\n}",a)+2])
     sight = (ROOT / "src/game/gsc_host/g_cod1_actor_map_perception.inc").read_text(encoding="utf-8")
     a = sight.index("static int ActorMapPathObserve(")
     return fixture.replace("@OBSERVE@", sight[a:sight.index("\n}",a)+2])
