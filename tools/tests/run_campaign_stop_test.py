@@ -145,7 +145,7 @@ typedef struct {
 } cod1ActorScriptedController_t;
 typedef struct {
  struct {struct {float origin[3];} entity;} nativeData;
- uint64_t pathGraphReceipt,goalGraphReceipt,serial;
+ uint64_t pathGraphReceipt,goalGraphReceipt,serial,positionAssignment;
  int pathPlanning,alive,positionPostinit,pair;
  struct {struct {unsigned slot;} owner;} avoidance77c;
  uint32_t nativeMode264;

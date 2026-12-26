@@ -358,7 +358,10 @@ static int ActorMapPositionFields(const cod1ActorRecord_t*a,const cod1SentientRe
  const GscNodeRef*node=&a->goal.node;
  const GscEntityRef*entity=&s->rawGoal.entityGoal;
  return a->positionPostinit&&a->targetAttempted&&(a->placedTargetApplied!=a->dynamicTargetApplied)&&
-  !a->stationaryGoal&&!a->goal.assigned&&!a->goal.changed&&
+  !a->stationaryGoal&&!a->goal.assigned&&
+  (a->positionAssignment?(a->positionAssignment==a->goal.assignment&&
+   (a->goal.changed==0||a->goal.changed==1)):!a->goal.changed)&&
+  (!a->initialGoalAssignment||a->initialGoalAssignment==a->positionAssignment)&&
   !node->epoch&&!node->index&&!node->generation&&
   (entity->epoch?ActorFollowTarget(s)!=NULL:
     (!entity->slot&&!entity->generation&&!s->rawGoal.node004c&&!s->followPending))&&
@@ -374,7 +377,8 @@ static int ActorMapDeathPosition(const cod1ActorLease_t*l,const cod1ActorRecord_
 }
 static int ActorMapPositionOnGraph(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,uint64_t graph){
  const cod1SentientRecord_t*t=cod1Sentients+l->sentientIndex;
- return graph&&graph==a->goalGraphReceipt&&a->goal.assignment==1&&
+ return graph&&graph==a->goalGraphReceipt&&a->goal.assignment&&
+  (a->positionAssignment||a->goal.assignment==1)&&
    (!t->rawGoal.entityGoal.epoch||t->chainGraph==graph)&&
    ActorMapPositionFields(a,t)&&ActorMapRawGoalCurrent(l,a->goal.position);
 }
@@ -425,13 +429,13 @@ static int ActorMapFirstGoal(const cod1ActorLease_t*l,cod1ActorRecord_t*a){
  a->goal.assignment=1;a->goalGraphReceipt=graph;
  return 1;
 }
-/* Only the setgoalnode writer may recheck its old target with the edit
+/* Only the goal writer may recheck its old target with the edit
  * active. Ordinary readers still require an idle goal host. */
 static int ActorMapStoredGoal(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
  const cod1ActorGoalSnapshot_t*g=&a->goal;
  cod1NodeGoalSource_t node;
  if(!g->assigned)return ActorMapPositionBound(l,a);
- if(!g->assignment||!a->goalGraphReceipt||
+ if(a->positionAssignment||!g->assignment||!a->goalGraphReceipt||
     !ActorMapRawGoalCurrent(l,g->position))return 0;
  if(a->initialGoalAssignment==g->assignment){
   if(a->spawnCompletion.operation){
@@ -483,7 +487,8 @@ static int ActorMapRestOwner(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,
  if(ActorMapStopped(a))return 1;
  /* Reassigning the same node increments assignment without changing
   * XYZ. A different node can clear both path counts during motion. */
- return a->goal.assigned&&a->mapPath.goal&&a->mapPath.goal<a->goal.assignment&&
+ return (a->goal.assigned||a->positionAssignment==a->goal.assignment)&&
+  a->mapPath.goal&&a->mapPath.goal<a->goal.assignment&&
    (ActorMapStopShape(a)||ActorMapGoalReplaced(a))&&ActorMapRouteGoal(l,a);
 }
 /* A sentient can acquire an enemy before its scripted clip finishes.

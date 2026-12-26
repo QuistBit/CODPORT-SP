@@ -52,13 +52,13 @@ static void vectors(void){
  static const float radii[]={0,27,72};
  FILE *stream=fopen("vectors.bin","wb");
  assert(stream);
- for(int state=0;state<3;state++)for(int claim=0;claim<2;claim++)
+ for(int state=0;state<3;state++)for(int claim=0;claim<3;claim++)
  for(int enemy=0;enemy<2;enemy++)for(int c=0;c<4;c++)
  for(int r=0;r<3;r++)for(int g=0;g<8;g++)for(int oldrange=0;oldrange<2;oldrange++){
   C1PostinitPosition p={0},before;
   p.position[0]=-600;p.position[1]=30;p.position[2]=20;
   p.goal[0]=400;p.goal[2]=30;p.radius=radii[r];p.cell20=124;
-  p.node8=state!=0;p.node4c=state==2?3:0;p.node40=claim?4:0;p.enemy=enemy;
+  p.node8=state!=0;p.node4c=state==2?3:0;p.node40=claim==2?3:claim?4:0;p.enemy=enemy;
   p.path6f4=words[c];p.cursor6fa=cursors[c];p.cell774=1000;p.cell7e4=0x11223344;
   p.cell78f=(unsigned char)oldrange;
   before=p;
@@ -67,7 +67,8 @@ static void vectors(void){
   assert(!C1MappedPositionTargetApply(&p,targets[g],1,enemy,state,!claim));
   assert(!memcmp(&before,&p,sizeof(p)));
   assert(C1MappedPositionTargetApply(&p,targets[g],1,enemy,state,claim));
-  assert(p.node40==before.node40&&(!p.node4c||p.node4c==before.node4c));
+  assert(p.node40==(state==2&&claim==2&&g>=2?0:before.node40));
+  assert(!p.node4c||p.node4c==before.node4c);
   {
    uint32_t row[13]={p.node8,!!p.node40,!!p.node4c,p.enemy};
    memcpy(row+4,p.goal,12);memcpy(row+7,&p.cell20,4);
@@ -129,9 +130,9 @@ def main():
         # Controlled 739A0 results. The rows contain state flags, coordinates and
         # path cells only. There are no native addresses or mission resources.
         rows = (path / "vectors.bin").read_bytes()
-        assert len(rows) == 2304 * 13 * 4
-        assert hashlib.sha256(rows).hexdigest() == "11b1c2f8d024c7d1bff683f0dbf587d668abcd8039de03c989cab8adea04c0c0"
-        print("PASS 2304 position writes with follow, claim, radius and path boundaries")
+        assert len(rows) == 3456 * 13 * 4
+        assert hashlib.sha256(rows).hexdigest() == "c02c361ba09109cfe0878875dc042e630524e776c9f362d5451582c72d49749b"
+        print("PASS 3456 position writes with follow, claim, radius and path boundaries")
 
 
 if __name__ == "__main__":

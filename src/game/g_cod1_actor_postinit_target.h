@@ -94,6 +94,7 @@ static int C1PositionTargetWrite(C1PostinitPosition*s,const float target[3],int 
  v.cell20=-1.0f;
  if(changed){
 #if defined(_MSC_VER) && defined(_M_IX86)
+  if(v.node4c&&v.node40==v.node4c)v.node40=0;
   memcpy(v.goal,target,12);v.node8=0;v.node4c=0;v.path6f4=0;v.cell774=0;v.cell7e4=0;
   v.cell78f=(unsigned char)C1TargetRange(v.position,target,v.radius);
 #else
@@ -120,7 +121,7 @@ static int C1MappedNodeTargetApply(C1PostinitPosition*s,const float target[3],in
 }
 /* 739A0 with a live script position. The caller must own the physical
  * claim (+40) and the separate follow relationship (+8, optional +4C).
- * A changed vector leaves the claim in place and releases only the latter. */
+ * A changed vector keeps a separate claim. A shared node also releases +40. */
 static int C1MappedPositionTargetApply(C1PostinitPosition*s,const float target[3],int running,
                                       int boundEnemy,int boundFollow,int boundClaim){
  return C1PositionPathShape(s,running)&&s->node8==(unsigned)!!boundFollow&&

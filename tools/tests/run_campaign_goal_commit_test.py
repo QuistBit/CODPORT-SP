@@ -28,13 +28,16 @@ typedef struct {
  cod1ActorMotion_t motion;
  struct {uint32_t pathWords[246],cell0774;} defaults;
  uint32_t rawGoalCell07e4;unsigned char rawGoalCell078f;
- uint64_t goalGraphReceipt,initialGoalAssignment,pathGraphReceipt;
+ uint64_t goalGraphReceipt,initialGoalAssignment,pathGraphReceipt,positionAssignment;
+ int positionPostinit,targetAttempted,placedTargetApplied,dynamicTargetApplied,pathPlanning;
  int stationaryGoal,stationaryGoalTick,towerGoalTick;
  struct {int linked;} spatial;
 } cod1ActorRecord_t;
 typedef struct {
  int enemyKnown;GscEntityRef enemy;
- unsigned followPending;
+ unsigned followPending,node0044;
+ uint64_t followSerial,chainGraph,claimGraph;
+ int followTime,anchorTime;
  struct {GscEntityRef entityGoal;unsigned node004c,node0040;float position[3];} rawGoal;
  cod1SentientDefaults_t defaults;
 } cod1SentientRecord_t;
@@ -49,7 +52,24 @@ static int cod1ActorGoalBusy,cod1ActorGoalCancelled,cod1EntityReady=1;
 static int fault,mode,cover,currentCalls,readCount,nodeCount;
 static GscActorGoalRequest request;
 static cod1ActorLease_t lease={{71,21,3},0,0,45};
-static int ActorCoverBinding(const cod1ActorRecord_t*a){return 0;}
+static int ActorCoverBinding(const cod1ActorRecord_t*a){return a->combat.active;}
+typedef struct {unsigned index;} C1AC14Node;
+static int released;
+static int ActorClaimRead(const cod1ActorLease_t*l,int now,C1AC14Node*n){
+ assert(l->serial==lease.serial&&now==level.time);
+ n->index=cod1Sentients->rawGoal.node0040-1;
+ return fault!=28;
+}
+static int ActorClaimChange(const cod1ActorLease_t*l,int now,const C1AC14Node*n){
+ assert(!n&&l->serial==lease.serial&&now==level.time);
+ if(fault==29)return 0;
+ released++;cod1Sentients->rawGoal.node0040=0;cod1Sentients->claimGraph=0;
+ return 1;
+}
+static cod1SentientRecord_t leader;
+static cod1SentientRecord_t* ActorFollowTarget(const cod1SentientRecord_t*s){
+ return s->followSerial==13?&leader:NULL;
+}
 static int ActorMapContactHeld(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){return 0;}
 static int SentientLeaseForEntity(const GscEntityRef*r,cod1ActorLease_t*l){return 0;}
 static int ActorGoalBuffers(const void*p,size_t n,void*out,size_t bytes,char*error,size_t size){return p==&request&&n==sizeof(request);}
@@ -72,6 +92,9 @@ static int ActorMapGoalCapture(const cod1ActorLease_t*l,C1MapGoalOwner*o){
  return mode;
 }
 static cod1NodeGoalSource_t source;
+uint64_t G_Cod1PositionGoalGraph(uint64_t epoch){
+ return epoch==71?source.receipt+(cod1ActorGoalBusy&&fault==23):0;
+}
 static cod1NodeGoalSource_t read_node(const GscNodeRef*n,int initial){
  cod1NodeGoalSource_t v=source;
  assert(initial==(mode==3));
@@ -109,7 +132,14 @@ static int read_origin(void*u,const GscNodeRef*n,const char*field,int now,GscNod
 static const GscNodeQueryHost *G_Cod1NodeQueryHost(void){
  static const GscNodeQueryHost nodes={NULL,NULL,validate,read_origin};return &nodes;
 }
-static int current(void*u){return ++currentCalls&&!(fault==19&&currentCalls==4);}
+static int current(void*u){
+  if(fault==22)cod1ActorGoalCancelled=1;
+  if(fault==24)++leader.anchorTime;
+  if(fault==25)++cod1Sentients->followTime;
+  if(fault==26)++cod1Actors->defaults.cell0774;
+  if(fault==27)++request.entity.generation;
+  return ++currentCalls&&!(fault==19&&currentCalls==4);
+}
 #define G_Printf(...) ((void)0)
 #define ActorSetEntityGoal(...) 0
 #define G_Cod1RunnerStep(...) 0
@@ -141,7 +171,104 @@ static int invoke(void){
  }
  return ok;
 }
+static void preset(int turn,int state,int anchor,int claim){
+ cod1ActorRecord_t*a=cod1Actors;
+ cod1SentientRecord_t*s=cod1Sentients;
+ reset(3);mode=turn;
+ a->positionPostinit=a->targetAttempted=a->placedTargetApplied=1;
+ a->goal.assignment=7;a->goalGraphReceipt=source.receipt;
+ s->rawGoal.position[0]=a->goal.position[0]=14;
+ s->defaults.cell0020=40;s->followTime=3700;
+ if(state){
+  s->rawGoal.entityGoal=(GscEntityRef){71,23,1};s->chainGraph=source.receipt;
+  s->followPending=state==1;s->rawGoal.node004c=state==2?31:0;s->followSerial=13;
+  leader.node0044=33;leader.anchorTime=3740;
+  if(anchor)s->node0044=8;
+ }
+ if(claim){a->combat.active=1;s->rawGoal.node0040=11;s->claimGraph=source.receipt;}
+ if(turn==2){
+  a->defaults.pathWords[0x380/4]=3|(5<<16);a->pathGraphReceipt=source.receipt;
+  a->defaults.pathWords[0x384/4]=2<<16;
+ }
+ request.positional=1;request.position[0]=14;request.position[1]=-0.f;
+}
+static int vectorInvoke(void){
+ char why[144]={0};
+ int ok=ActorGoalInvoke(NULL,&request,why,sizeof(why),current,NULL);
+ assert(!cod1ActorGoalBusy&&!cod1ActorGoalCancelled);
+ if(!ok)assert(strstr(why,"actor 21/3: ")==why);
+ return ok;
+}
+static void vectorGoals(void){
+ cod1ActorRecord_t*a=cod1Actors;
+ cod1SentientRecord_t*s=cod1Sentients;
+ int good=0,bad=0;
+ for(int turn=1;turn<=3;turn++)for(int state=0;state<3;state++)
+ for(int anchor=0;anchor<=(state!=0);anchor++)for(int claim=0;claim<=(turn==2);claim++){
+  preset(turn,state,anchor,claim);
+  assert(vectorInvoke()&&!a->goal.assigned&&a->positionAssignment==8&&a->goal.assignment==8);
+  assert(!a->goal.changed&&s->defaults.cell0020==-1&&!signbit(s->rawGoal.position[1]));
+  assert(s->followPending==(state==1)&&!!s->rawGoal.node004c==(state==2)&&!!s->followSerial==!!state);
+  assert((turn==2)==!!a->pathGraphReceipt&&a->defaults.cell0774==49&&a->rawGoalCell07e4==98);
+  request.position[0]=5;request.now_ms=level.time+=50;
+  assert(vectorInvoke()&&!a->goal.assigned&&a->positionAssignment==9&&a->goal.assignment==9);
+  assert(a->goal.changed&&a->goalGraphReceipt==source.receipt&&a->initialGoalAssignment==(turn==3?9:0));
+  assert(!a->pathGraphReceipt&&!a->defaults.pathWords[0x380/4]&&!a->defaults.cell0774&&!a->rawGoalCell07e4);
+  assert(a->defaults.pathWords[0x384/4]==(turn==2?2<<16:0)&&a->rawGoalCell078f==1);
+  assert(!memcmp(s->rawGoal.position,a->goal.position,12)&&!memcmp(s->rawGoal.position,request.position,12));
+  assert(!s->followSerial&&!s->followPending&&!s->rawGoal.entityGoal.epoch&&!s->rawGoal.node004c);
+  assert(!!s->chainGraph==anchor&&!!s->node0044==anchor&&s->followTime==3700);
+  assert((s->rawGoal.node0040==11)==claim&&!!s->claimGraph==claim);
+  good+=2;
+  if(claim)continue;
+  request.positional=0;request.now_ms=level.time+=50;
+  assert(invoke()&&a->goal.assigned&&a->goal.assignment==10&&!a->positionAssignment);
+  good++;
+ }
+ preset(2,2,1,1);
+ s->rawGoal.node0040=31;
+ assert(vectorInvoke()&&!released&&s->rawGoal.node0040==31);
+ request.position[0]=5;assert(vectorInvoke()&&released==1&&!s->claimGraph&&!s->rawGoal.node0040);
+ assert(s->node0044==8&&s->chainGraph==source.receipt&&!s->followSerial&&!s->rawGoal.node004c);
+ good+=2;
+ for(int n=0;n<23;n++){
+  preset(2,2,1,1);
+  request.position[0]=5;
+  switch(n){
+  case 0: request.now_ms++;break;
+  case 1: a->goal.assignment=UINT64_MAX;break;
+  case 2: s->followSerial++;break;
+  case 3: s->chainGraph++;break;
+  case 4: s->claimGraph++;break;
+  case 5: fault=5;break;
+  case 6: fault=7;break;
+  case 7: fault=8;break;
+  case 8: fault=22;break;
+  case 9: fault=23;break;
+  case 10: fault=24;break;
+  case 11: fault=25;break;
+  case 12: fault=26;break;
+  case 13: fault=27;break;
+  case 14: s->followPending=1;break;
+  case 15: a->defaults.pathWords[0x384/4]=5<<16;break;
+  case 16: a->pathPlanning=1;break;
+  case 17: request.position[2]=NAN;break;
+  case 18: a->motion.busy=1;break;
+  case 19: a->goalGraphReceipt++;break;
+  case 20: a->positionPostinit=0;break;
+  case 21: fault=28;break;
+  case 22: s->rawGoal.node0040=31;fault=29;break;
+  }
+  assert(!vectorInvoke()&&!a->positionAssignment&&a->pathGraphReceipt==source.receipt);
+  assert(released==1&&s->claimGraph==source.receipt+(n==4)&&s->rawGoal.node0040==(fault==29?31:11));
+  assert(a->goal.position[0]==14&&s->rawGoal.position[0]==14&&s->rawGoal.node004c==31);
+  assert(s->defaults.cell0020==40&&a->defaults.pathWords[0x380/4]==(3|(5<<16)));
+  bad++;
+ }
+ printf("PASS %d script position, retained path and node transitions, %d invalid snapshots\n",good,bad);
+}
 int main(void){
+ vectorGoals();
  int count=0,rejected=0;
  {
   char tiny[4]={0,0,0,42};
@@ -199,10 +326,10 @@ def main():
     rel = "gsc_host/g_cod1_actor_goal.inc"
     source = ((overlay / rel) if (overlay / rel).is_file() else (base / rel)).read_text(encoding="utf-8")
     def get(name):
-        start = source.index("static int " + name + "(")
+        start = source.index(("static void " if name == "ActorGoalPublishPosition" else "static int ") + name + "(")
         return source[start:source.index("\n}", start) + 2]
     methods = "\n".join(get(name) for name in (
-        "ActorGoalReadPosition", "ActorGoalPositionBound", "ActorGoalPosition", "ActorGoalSetStationary", "ActorGoalFailure", "ActorGoalInvoke"))
+        "ActorGoalReadPosition", "ActorGoalPositionBound", "ActorGoalPosition", "ActorGoalSetStationary", "ActorGoalFailure", "ActorGoalPublishPosition", "ActorMapSetPosition", "ActorGoalInvoke"))
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
     with tempfile.TemporaryDirectory() as work:
         (Path(work) / "goal.c").write_text(FIXTURE.replace("@METHODS@", methods), encoding="utf-8")

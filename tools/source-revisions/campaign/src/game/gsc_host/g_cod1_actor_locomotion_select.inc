@@ -149,7 +149,8 @@ static int ActorMapCombatStopped(const cod1ActorRecord_t*a){
  * selected MAIN still owns the old goal until the next path decision.
  * This is not a selected route for the replacement goal. */
 static int ActorMapGoalReplaced(const cod1ActorRecord_t*a){
- return a->alive&&!a->pathPlanning&&a->goal.assigned&&a->goal.changed&&
+ return a->alive&&!a->pathPlanning&&a->goal.changed&&
+  (a->goal.assigned||a->positionAssignment==a->goal.assignment)&&
    a->goalGraphReceipt&&a->mapPath.frame&&a->mapPath.goal&&
    a->mapPath.goal<a->goal.assignment&&!a->pathGraphReceipt&&
    !C1PFWord((const unsigned char*)a->defaults.pathWords,0x380);
@@ -437,12 +438,13 @@ static int ActorMapDirectInitOwner(const cod1ActorRecord_t*a,const cod1ActorLeas
     ActorRefEqual(&a->owner,&l->entity)&&FreshBootstrapTarget(l);
 }
 /* 4D84C may complete without an animation request. Only an explicit
- * post-INIT node starts a placed Actor here. Perception can already
+ * post-INIT goal starts a placed Actor here. Perception can already
  * have changed the actual state before this first selection commits. */
 static int ActorMapNewController(const cod1ActorRecord_t*a,const cod1ActorLease_t*l,uint64_t program){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  return a->alive&&ActorMapDirectInitOwner(a,l,program)&&
-   (a->spawnCompletion.operation||(a->goal.assigned==1&&a->goal.assignment&&
+   (a->spawnCompletion.operation||((a->goal.assigned==1||
+    (!a->goal.assigned&&a->positionAssignment==a->goal.assignment))&&a->goal.assignment&&
     a->initialGoalAssignment==a->goal.assignment&&a->goalGraphReceipt))&&
    !a->stationaryGoal&&m->initialized&&m->entered&&!m->invalid&&m->initTask&&
    m->actorSerial==l->serial&&m->runtime&&m->catalog&&!m->currentSource&&!m->selectionSerial&&

@@ -33,7 +33,7 @@ typedef struct {
  struct {int linked;} spatial;
  struct {struct {float origin[3];}entity;} nativeData;
  unsigned suppressionPlanes[4];
- uint64_t goalGraphReceipt,pathGraphReceipt,serial,initialGoalAssignment;
+ uint64_t goalGraphReceipt,pathGraphReceipt,serial,initialGoalAssignment,positionAssignment;
  struct {uint64_t operation,program,runtime,catalog,serial;} spawnCompletion;
  struct {int top,command_count,stack[4];struct {int operation,state;}commands[1];} critical;
  cod1ActorScriptedController_t scriptedController;
@@ -297,6 +297,19 @@ static void scripted_goal(const cod1ActorLease_t *l,const cod1ActorRecord_t*owne
  r->runtime=m->runtime;r->catalog=m->catalog;r->created=op.now;r->updated=-1;r->value.clip=873;
  before=a;
  assert(ActorControllerRecordDomain(&op,&a));
+ {
+  const cod1ActorRecord_t saved=a;
+  /* During the clip a vector can replace its node, retaining the
+   * animation record. It cannot inherit the old graph revision. */
+  a.goal.assigned=0;memset(&a.goal.node,0,sizeof(a.goal.node));a.goal.changed=1;
+  a.positionAssignment=++a.goal.assignment;a.initialGoalAssignment=0;
+  assert(!ActorControllerRecordDomain(&op,&a));
+  before=a;
+  assert(!ActorControllerFreshDomain(&a)&&ActorControllerRecordDomain(&op,&a));
+  REFUSE(a.positionAssignment);REFUSE(before.positionAssignment);REFUSE(a.goalGraphReceipt);
+  REFUSE(cod1Sentients->rawGoal.position[1]);REFUSE(r->mapIdentity);REFUSE(r->mapSelection);
+  a=before=saved;
+ }
  REFUSE(r->mapSelection);REFUSE(r->mapIdentity);REFUSE(r->created);
  REFUSE(r->updated);REFUSE(r->lease.serial);REFUSE(r->resources);REFUSE(r->value.firstUpdate);
  op.kind=C1CTRL_SELECT;assert(!ActorControllerRecordDomain(&op,&a));op.kind=C1CTRL_UPDATE;
@@ -456,6 +469,13 @@ static void first_visit(void){
      BAD_FIRST(p->dynamicTargetApplied);BAD_FIRST(p->mapPath.directInit);
      BAD_FIRST(p->mapPath.releasedSerial);BAD_FIRST(p->mapPath.releasedTree);
 #undef BAD_FIRST
+     /* A script may supply a vector after INIT. It cannot inherit a node. */
+     p->goal.assigned=0;memset(&p->goal.node,0,sizeof(p->goal.node));
+     p->positionAssignment=p->goal.assignment;
+     assert(ActorMapFirstDispatch(&l,p)==3&&ActorMapFirstGoal(&l,p)&&ActorMapStoredGoal(&l,p));
+     p->positionAssignment++;assert(!ActorMapStoredGoal(&l,p)&&ActorMapFirstDispatch(&l,p)<0);
+     *p=saved;p->positionAssignment=p->goal.assignment;
+     assert(!ActorMapStoredGoal(&l,p));*p=saved;
      placementOwner=0;assert(ActorMapFirstDispatch(&l,p)<0);placementOwner=1;
      p->mapPath.goal=p->goal.assignment;p->mapPath.frame=move.q.step.frame_generation;
      p->mapPath.source=move.q.step.locomotion_source=2;p->mapPath.category=1;
@@ -715,6 +735,18 @@ int main(void){
    b.turretMount.currentStack[0]=b.critical.stack[0]=4;before=b;
    assert(ActorMapRestOwner(&lease,&b,&run,frame)&&!memcmp(&b,&before,sizeof(b)));
    ++b.goal.position[0];assert(!ActorMapRestOwner(&lease,&b,&run,frame));
+  }
+  {
+   cod1ActorRecord_t b=a;
+   b.positionAssignment=b.goal.assignment=27;b.goal.changed=1;
+   assert(ActorMapStoredGoal(&lease,&b)&&!ActorControllerFreshDomain(&b));
+   b.goal.assignment++;assert(!ActorMapStoredGoal(&lease,&b));b.goal.assignment--;
+   b.initialGoalAssignment=26;assert(!ActorMapStoredGoal(&lease,&b));b.initialGoalAssignment=0;
+   b.goal.node.index=3;assert(!ActorMapStoredGoal(&lease,&b));b.goal.node.index=0;
+   b.positionAssignment=0;assert(!ActorMapStoredGoal(&lease,&b));b.positionAssignment=27;
+   b.mapPath.goal=23;b.mapPath.frame=20;b.alive=1;
+   assert(ActorMapGoalReplaced(&b));b.pathGraphReceipt=5;assert(!ActorMapGoalReplaced(&b));
+   b.pathGraphReceipt=0;b.positionAssignment++;assert(!ActorMapGoalReplaced(&b));
   }
   /* An interest trace already owns the graph. The public reader stays
    * closed while the callback validates the exact same actor position. */

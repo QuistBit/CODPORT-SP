@@ -35,7 +35,7 @@ typedef struct {
  struct {int assigned,changed;uint64_t assignment;}goal;
  int pathPlanning,alive,pair;
  struct {struct {float origin[3];} entity;} nativeData;
- uint64_t pathGraphReceipt,goalGraphReceipt,damageWorldEpoch,damageReportedEpoch;
+ uint64_t pathGraphReceipt,goalGraphReceipt,positionAssignment,damageWorldEpoch,damageReportedEpoch;
  struct {uint64_t serial;GscEntityRef owner;}damageAttacker,avoidance77c;
  cod1ActorScriptedController_t scriptedController;
 }cod1ActorRecord_t;
