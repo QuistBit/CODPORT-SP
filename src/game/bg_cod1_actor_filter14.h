@@ -69,7 +69,7 @@ static int C1AF14Validate(const unsigned char *p,const C1AF14Frame *v){
     return 1;
 }
 
-/* GAME 53A56 through 53DBC. An opposing client is projected against
+/* GAME 53A56 through 53DBC. The client is projected against
  * the Actor motion before the route tangent. A candidate in either
  * corridor can still require the second pass. Only admit a proven skip.
  * Caller has no avoidance chain and no preceding unresolved member. */
@@ -186,7 +186,11 @@ static int C1AF14ScanInner(const unsigned char *p,const C1AF14Frame *v,C1AF14Sta
         projection=(float)(((double)b*y+(double)a*x)-margin);
         if(projection<=0 && (double)b*diry+(double)a*dirx<=0 && look>0.001f)continue;
         if(r->kind==C1AF14_OTHER && !(v->mask&UINT32_C(0x02000000)))continue;
-        if(r->kind==C1AF14_OTHER && r->team==excluded[v->members[v->owner].team] &&
+        /* Both an opponent and the physical ally client must intersect
+         * the travel corridor before becoming a detour candidate. */
+        if(r->kind==C1AF14_OTHER &&
+           (r->team==excluded[v->members[v->owner].team] ||
+            (r->player && r->team==v->members[v->owner].team)) &&
            C1AF14CorridorClear(p,v,r,a,b,x,y,speed,projection,squared))continue;
         if(r->kind==C1AF14_ACTOR){
             int clear=C1AF14ActorClear(p,v,r,a,b,x,y,speed,projection,squared,margin,radius);

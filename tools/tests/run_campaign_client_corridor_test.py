@@ -1,4 +1,4 @@
-"""GAME 53500 opposing client, projection across one segment and a bend."""
+"""GAME 53500 allied and opposing client, projection across one segment and a bend."""
 import argparse
 from pathlib import Path
 import subprocess
@@ -246,8 +246,35 @@ static void retainedPlayer(void){
  assert(C1AF14Scan(p,&v,&step)&&step.store770&&!C1AF14KeepsPath(&v,&step));
  puts("PASS delay and cleared-peer pauses keep the route, pending actor contact excluded");
 }
+static void alliedPlayer(void){
+ C1AF14Frame v={0};C1AF14Stage step={0};
+ unsigned char path[C1PF_BYTES]={0};
+ C1AF14Member *r=v.members+1;
+ for(int i=0;i<C1AF14_ROWS;i++)v.members[i].kind=C1AF14_FREE;
+ v.members[0].kind=C1AF14_ACTOR;v.members[0].slot=537;v.members[0].team=2;
+ r->kind=C1AF14_OTHER;r->team=2;r->player=1;
+ v.now=37500;v.empty778=1;v.mask=0x2820011;v.interval=96;
+ C1PFSetShort(path,0x380,3);C1PFSetShort(path,0x382,3);C1PFSetShort(path,0x388,1);
+ C1PFSetFloat(path,0x398,1);C1PFSetFloat(path,0x3a4,1);C1PFSetFloat(path,0x3ac,140);
+ for(int j=0;j<=1;j++)for(int k=0;k<3;k++){
+  C1PFSetShort(path,0x38a,j?0:2047);
+  v.category=k==2?7:k;v.firstSelection=!k;
+  C1PFSetFloat(path,0x3b0,400);
+  r->trBase[0]=63;r->trBase[1]=0;
+  assert(C1AF14Scan(path,&v,&step)&&step.classified==-1&&step.nearIndex==1);
+  r->trBase[1]=40;
+  assert(C1AF14Scan(path,&v,&step)&&step.classified>=0&&!step.nearKind);
+  r->trBase[0]=1;r->trBase[1]=-84;
+  assert(C1AF14Scan(path,&v,&step)&&step.classified>=0&&!step.nearKind);
+  C1PFSetFloat(path,0x3b0,.001f);
+  assert(C1AF14Scan(path,&v,&step)&&step.classified==-1&&step.nearIndex==1);
+  r->player=0;C1PFSetFloat(path,0x3b0,400);r->trBase[0]=63;
+  assert(C1AF14Scan(path,&v,&step)&&step.classified==-1);r->player=1;
+ }
+ puts("PASS allied player corridor, first selection, start, retry, and untyped peers");
+}
 int main(void){
- detached();movingActor();retainedPlayer();oncoming();firstPath();
+ alliedPlayer();detached();movingActor();retainedPlayer();oncoming();firstPath();
  int n=0;
  for(int i=-5000;i<=5000;i++){
   float y=(float)i/100;
