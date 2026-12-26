@@ -409,7 +409,7 @@ static int ActorMapPursuitStep(C1MapEngagement*c,const cod1ActorLease_t*target,i
  return 1;
 }
 
-static int ActorSightOwner(const GscEntityRef*,const cod1ActorLease_t*);
+static int ActorSightRelation(const GscEntityRef*,const cod1ActorLease_t*);
 static int ActorSightRequired(const C1ActorEyeCache*,const float*,float,float,float,int);
 static void ActorSightStore(c1per14Row_t*,const c1per14Observation_t*,float,const uint32_t*,uint32_t*,uint32_t*);
 /* Action 210 reaches the final sight test without going through the
@@ -443,7 +443,9 @@ static int ActorMapSearchEnd(C1MapEngagement*c,const cod1ActorLease_t*target,int
  seen=cached>0&&row->word[2]==(uint32_t)c->now&&d->fovcosine>=0;
  if(!seen){
   v.c=c;v.target=*target;
-  goal=ActorSightOwner(&c->member->rawGoal.entityGoal,target);
+  /* 6A2B0 writes the goal tail only if this opponent is the entity
+   * goal. A separate, still allocated leader is a normal non-match. */
+  goal=ActorSightRelation(&c->member->rawGoal.entityGoal,target);
   if(goal<0||!ActorMapSearchEye(&c->operation->frame,target,f->target))return 0;
   memcpy(f->origin,g_entities[l->entity.slot].r.currentOrigin,12);
   memcpy(f->enemy,g_entities[target->entity.slot].r.currentOrigin,12);
@@ -456,7 +458,8 @@ static int ActorMapSearchEnd(C1MapEngagement*c,const cod1ActorLease_t*target,int
   memcpy(&previous,row->word+4,4);
   if(required<0||(required&&!ActorMapSearchTrace(&v,f->eye,f->target,previous,&result))||
      (f->maxSquared&&(!G_Cod1DirectFogVisibility(&fog)||memcmp(&fog,&v.fog,sizeof(fog))))||
-     !ActorMapSideCurrent(&v))return 0;
+     !ActorMapSideCurrent(&v)||
+     goal!=ActorSightRelation(&c->member->rawGoal.entityGoal,target))return 0;
   seen=required&&result==0;
   memcpy(&code,&result,4);
   if(required)row->word[4]=code;
