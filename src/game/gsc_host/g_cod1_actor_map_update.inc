@@ -2,7 +2,7 @@
  * SELECT and the phase-six animation callback have already returned. */
 extern int G_Cod1MapControllerUpdate(const cod1ActorBankOwner_t*,const GscActorScriptedControllerHost*,
  const GscActorControllerRequest*,int(*)(void*),void*,int,const cod1ActorLease_t*,uint64_t,uint64_t);
-static int ActorMapUpdateGrant(const C1ControllerOperation*o,int claim){
+static int ActorMapUpdateGrant(const C1ControllerOperation*o,int claim,uint64_t graph){
  const C1ControllerMap*m=&o->map;
  const GscActorControllerRequest*q=&o->q.step;
  const cod1ActorLease_t*l=&o->lease;
@@ -19,7 +19,8 @@ static int ActorMapUpdateGrant(const C1ControllerOperation*o,int claim){
  if(!c->entered||!c->initTask||c->invalid||c->actorSerial!=l->serial||!c->selectionSerial||
     c->currentSource!=4||!c->lastSelectionFrame||c->lastSelectionFrame>f->frame||
     c->runtime!=q->runtime_identity||c->catalog!=q->catalog_identity||!a->dobj.present||
-    !ActorControllerRecordDomain(o,a)||a->nativeData.entity.nativeEntityFlags&0x10000u||
+    (graph?(claim||!ActorMapRecordGoal(o,a,graph)):!ActorControllerRecordDomain(o,a))||
+    a->nativeData.entity.nativeEntityFlags&0x10000u||
     !ActorCriticalReady(l)||f->gameFrame!=level.framenum||f->nextNote||f->identity!=o->treeOwnerIdentity)return 0;
  if(a->spawnCompletion.operation){
   if(a->spawnCompletion.program!=m->bank.program||
@@ -207,7 +208,7 @@ static int ActorMapUpdateBound(const C1FaceFrameCall*c){
     !memcmp(&c->lease,&o->lease,sizeof(o->lease))&&ActorRefEqual(&c->owner,&o->lease.entity)&&
     !g->pending&&g->entered==1&&g->frames==1&&g->parent==C1CP_RECORD_UPDATE&&
     g->now==o->now&&ActorRefEqual(&g->owner,&o->lease.entity)&&ActorNormalUpdateScope(u)&&
-    ActorMapUpdateGrant(o,0);
+    ActorMapUpdateGrant(o,0,0);
 }
 static int ActorMapUpdateFrame(const C1FaceFrameCall*c){
  const C1ControllerOperation*o=&cod1ControllerOperation;

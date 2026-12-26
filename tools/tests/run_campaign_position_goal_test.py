@@ -78,11 +78,17 @@ static int Cod1NodeRefCurrent(const GscNodeRef*n){
  return n&&n->epoch==91&&n->index==2&&n->generation==1;
 }
 static cod1NodeGoalSource_t publication={5,1,{1,2,3},90};
-static cod1NodeGoalSource_t Cod1PublishedNode(unsigned i){nodeReads++;return publication;}
+static int cod1GraphBusy;
+static cod1NodeGoalSource_t Cod1PublishedNode(unsigned i){
+ cod1NodeGoalSource_t value=publication;
+ nodeReads++;
+ if(cod1GraphBusy)value.status=-1;
+ return value;
+}
 typedef struct {int records;unsigned count;uint64_t registryEpoch;} Graph;
 static Graph graph={1,71,91},prepared={1,71,91},*cod1GraphStaged=&graph,*cod1GraphPrepared=&prepared;
 static uint64_t cod1NodeEpoch=91,cod1NodeOwnerEpoch=64,cod1GraphReceipt=5,cod1NodePublication=5;
-static int cod1NodeCount=71,cod1GraphPublished=1,cod1GraphBusy,cod1GraphCancelled,cod1GraphWorld;
+static int cod1NodeCount=71,cod1GraphPublished=1,cod1GraphCancelled,cod1GraphWorld;
 static int cod1ChainRetiring,cod1GraphTopologyRevision=1,available=1,placed=1;
 static int Cod1NodeAvailable(void){return available;}
 static int Cod1PlacedGraphCurrent(void){return placed;}
@@ -308,6 +314,26 @@ static void scripted_goal(const cod1ActorLease_t *l,const cod1ActorRecord_t*owne
   assert(!ActorControllerFreshDomain(&a)&&ActorControllerRecordDomain(&op,&a));
   REFUSE(a.positionAssignment);REFUSE(before.positionAssignment);REFUSE(a.goalGraphReceipt);
   REFUSE(cod1Sentients->rawGoal.position[1]);REFUSE(r->mapIdentity);REFUSE(r->mapSelection);
+  /* A follow order lands in the last frame of the scripted clip.
+   * The public position query cannot reacquire the in-use graph. */
+  {
+   cod1SentientRecord_t*s=cod1Sentients,old=*s;
+   const uint64_t graph=a.goalGraphReceipt;
+   s->rawGoal.entityGoal=(GscEntityRef){64,0,4};s->rawGoal.node004c=3;s->chainGraph=graph;
+   r->value.firstUpdate=1;r->updated=op.now;
+   assert(graph&&ActorControllerRecordDomain(&op,&a));
+   cod1GraphBusy=1;
+   assert(!ActorControllerRecordDomain(&op,&a)&&ActorMapRecordGoal(&op,&a,graph));
+   assert(!ActorMapRecordGoal(&op,&a,graph+1));
+#define REFUSE_PIN(field) do{++(field);assert(!ActorMapRecordGoal(&op,&a,graph));--(field);}while(0)
+   REFUSE_PIN(s->rawGoal.entityGoal.generation);REFUSE_PIN(s->chainGraph);REFUSE_PIN(s->rawGoal.node004c);
+   REFUSE_PIN(before.goalGraphReceipt);REFUSE_PIN(s->rawGoal.position[0]);REFUSE_PIN(a.goal.assignment);
+   REFUSE_PIN(r->updated);REFUSE_PIN(r->mapIdentity);REFUSE_PIN(r->mapSelection);REFUSE_PIN(r->lease.serial);
+#undef REFUSE_PIN
+   cod1GraphBusy=0;
+   assert(ActorControllerRecordDomain(&op,&a));
+   *s=old;r->value.firstUpdate=0;r->updated=-1;
+  }
   a=before=saved;
  }
  REFUSE(r->mapSelection);REFUSE(r->mapIdentity);REFUSE(r->created);
@@ -315,6 +341,9 @@ static void scripted_goal(const cod1ActorLease_t *l,const cod1ActorRecord_t*owne
  op.kind=C1CTRL_SELECT;assert(!ActorControllerRecordDomain(&op,&a));op.kind=C1CTRL_UPDATE;
  r->value.firstUpdate=1;r->updated=op.now;
  assert(ActorControllerRecordDomain(&op,&a));
+ cod1GraphBusy=1;
+ assert(!ActorControllerRecordDomain(&op,&a)&&ActorMapRecordGoal(&op,&a,a.goalGraphReceipt));
+ cod1GraphBusy=0;
  REFUSE(r->updated);REFUSE(m->lastSelectionFrame);
  op.q.step.frame_generation++;op.now+=50;op.kind=C1CTRL_SELECT;
  assert(ActorControllerRecordDomain(&op,&a));
@@ -864,7 +893,7 @@ def main():
     actual.extend(function(route, name) for name in (
         "ActorMapPositionFields", "ActorMapDeathPosition", "ActorMapPositionOnGraph", "ActorMapPositionBound", "ActorMapResumedOwner", "ActorMapBindPosition", "ActorMapStoredGoal"))
     actual.extend([function(selection, "ActorMapGoalDeath"), function(selection, "ActorMapBaseDeath"),
-                   function(route, "ActorMapRouteGoal"), function(ready, "ActorMapScriptedDeathReady")])
+                   function(route, "ActorMapRouteGoal"), function(route, "ActorMapSightGoal"), function(ready, "ActorMapScriptedDeathReady")])
     code = FIXTURE.replace("@ACTUAL@", "\n".join(actual))
     step = (ROOT / "src/game/gsc_host/g_cod1_actor_path_step.inc").read_text(encoding="utf-8")
     assert "ActorRouteTrace,ActorMapReplanPinned,c" in function(step, "ActorMapWallPlan")

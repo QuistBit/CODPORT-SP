@@ -143,6 +143,7 @@ typedef struct {
  C1SentientPosition point[2];
  cod1SentientRecord_t before[2];
  uint64_t graph;
+ const char*failure;
  int now,frame;
 } C1ThreatNodeRead;
 C1EnemyNodeResult G_Cod1NodeThreatPair(uint64_t,int,const C1SentientPosition[2],C1NRTrace,void*);
@@ -160,8 +161,10 @@ static int ActorThreatPairSame(const C1ThreatNodeRead*q,uint64_t graph){
  }
  return ActorSameEndpoint(point,q->point)&&ActorSameEndpoint(point+1,q->point+1)&&
    ActorVisibilityBinding(cod1Actors+l->actorIndex,l+1)&&
-   (q->update?((graph?(!q->update->owner&&q->update->path&&
-      ActorMapPathSightCheck(q->update->path,graph)):ActorMapPerceptionSame(q->update))&&
+   (q->update?((!graph?ActorMapPerceptionSame(q->update):
+     q->update->path?(!q->update->owner&&ActorMapPathSightCheck(q->update->path,graph)):
+     (q->update->owner&&ActorMapPerceptionSnapshot(q->update)&&
+      ActorControllerScopeGraph(q->update->owner,graph)))&&
       ActorSameSenseOwner(l,ActorMapSenseLease(q->update))):
      cod1SpawnControllerScope.active&&
      ActorSameSenseOwner(l,&cod1SpawnControllerScope.lease)&&!cod1SpawnControllerScope.cancelled);
@@ -174,9 +177,11 @@ static int ActorThreatPairTrace(void*ctx,const float*a,const float*mins,const fl
  const float*b,unsigned pass,unsigned pass2,unsigned mask,int*blocked){
  /* The graph owns its busy flag during this callback. Validate the
   * sealed frame against that same publication, never an idle lookup. */
- const C1ThreatNodeRead*q=ctx;
- return ActorThreatPairSame(q,q->graph)&&ActorRouteSight(NULL,a,mins,maxs,b,pass,pass2,mask,blocked)&&
-    ActorThreatPairSame(q,q->graph);
+ C1ThreatNodeRead*q=ctx;
+ if(!ActorThreatPairSame(q,q->graph))q->failure="node owners before trace";
+ else if(!ActorRouteSight(NULL,a,mins,maxs,b,pass,pass2,mask,blocked))q->failure="node world trace";
+ else if(!ActorThreatPairSame(q,q->graph))q->failure="node owners after trace";
+ return !q->failure;
 }
 static int ActorMapThreatNodeSight(const C1MapPerception*update,const cod1ActorLease_t*l,
  const cod1ActorLease_t*t,int*visible,C1ThreatIssue*d){
@@ -194,9 +199,16 @@ static int ActorMapThreatNodeSight(const C1MapPerception*update,const cod1ActorL
  if(update&&update->path){
   q.graph=update->path->actor.goalGraphReceipt;
   if(!q.graph)return ActorThreatReject(d,t,"missing path publication");
+ }else if(update&&update->owner){
+  const cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
+  if(a->positionAssignment||a->goal.assigned){
+   q.graph=a->goalGraphReceipt;
+   if(!q.graph)return ActorThreatReject(d,t,"missing scripted goal publication");
+  }
  }
  result=G_Cod1NodeThreatPair(q.graph,q.now,q.point,ActorThreatPairTrace,&q);
- if(!result.receipt||(q.graph&&result.receipt!=q.graph))return ActorThreatReject(d,t,"node graph or world trace");
+ if(q.failure)return ActorThreatReject(d,t,q.failure);
+ if(!result.receipt||(q.graph&&result.receipt!=q.graph))return ActorThreatReject(d,t,"node graph publication");
  if(!ActorThreatPairCurrent(&q))return ActorThreatReject(d,t,"node pair after sight");
  /* Publish only after both lookups. A miss can preserve the previous
   * slot. Keep the saved path snapshot in step with these four fields. */

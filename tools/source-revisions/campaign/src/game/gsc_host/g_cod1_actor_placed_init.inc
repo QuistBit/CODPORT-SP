@@ -438,10 +438,11 @@ static int ActorMapLookModel(const cod1ActorLease_t*l,const cod1ActorRecord_t*a)
  * validates the service and its VM task on both sides of the provider. */
 #include "g_cod1_actor_map_select.inc"
 #include "g_cod1_actor_map_update.inc"
-static int ActorControllerMapSource(const C1ControllerOperation*o){
+static int ActorControllerMapSource(const C1ControllerOperation*o,uint64_t graph){
  const C1ControllerMap*m=&o->map;
+ if(graph&&o->kind!=C1CTRL_UPDATE)return 0;
  if(o->kind==C1CTRL_SELECT)return ActorMapSelectGrant(o,0);
- if(o->kind==C1CTRL_UPDATE)return ActorMapUpdateGrant(o,0);
+ if(o->kind==C1CTRL_UPDATE)return ActorMapUpdateGrant(o,0,graph);
  if(o->kind!=C1CTRL_INIT||!m->bank.id||m->bank.epoch!=o->epoch||
     m->frame!=level.framenum||o->inputBytes!=sizeof(o->q.init))return 0;
  if(m->placed){
@@ -477,21 +478,21 @@ static int ActorControllerMapFrame(const C1FaceFrameCall*c){
  const C1ControllerProviderGate*g=&cod1ControllerProviderGate;
  return c&&c==cod1FaceFrameOperation&&cod1GenericOperation.busy&&!cod1GenericOperation.cancelled&&
   o->busy&&!o->cancelled&&o->kind==C1CTRL_INIT&&o->map.bank.program&&
-  ActorControllerMapSource(o)&&
+  ActorControllerMapSource(o,0)&&
   c->current==ActorControllerCurrent&&c->ctx==o&&c->epoch==o->epoch&&c->now==o->now&&
   !memcmp(&c->lease,&o->lease,sizeof(o->lease))&&c->tree==cod1GenericActors+o->lease.actorIndex&&
   !c->frame.selected&&!c->frame.count&&!c->stage.nodes&&!c->xanim&&
   !g->pending&&g->entered==1&&g->frames==1&&g->parent==C1CP_CLOCK_SELECT&&
   g->now==o->now&&ActorRefEqual(&g->owner,&o->lease.entity);
 }
-static int ActorControllerMapSame(const C1ControllerOperation*o){
+static int ActorControllerMapSame(const C1ControllerOperation*o,uint64_t graph){
  const C1ControllerMap*m=&o->map;
  const unsigned i=o->lease.actorIndex;
  const C1GARecord*r=cod1GenericActors+i;
  const C1ActorXAnim*x=cod1ActorXAnim+i;
  const cod1ActorRecord_t*a=cod1Actors+i;
  const c1XAnimTree_t*t;
- if(!ActorControllerMapSource(o)||
+ if(!ActorControllerMapSource(o,graph)||
     !cod1EntityActive||!ActorPlacedMapDataBound(&m->bank,C1GA_COUNT-1)||
     !C1AGO14_Matches(&cod1GenericSourceOrder,C1GA_COUNT,m->bank.epoch,m->bank.program)||
     m->peer!=cod1GenericMapPeer||!m->generation||m->generation!=cod1MapTrees.generation||
@@ -533,9 +534,9 @@ if(!cod1GenericMapOwner.program)return !cod1MapTrees.ready;
  m->tree=cod1ActorXAnim[o->lease.actorIndex].tree;
  m->queued=cod1MapTrees.projection[o->lease.actorIndex].queued;
  if(o->kind==C1CTRL_SELECT&&!C1ObserveInit("map select grant",ActorMapSelectGrant(o,1)))return 0;
- if(o->kind==C1CTRL_UPDATE&&(!ActorMapUpdateGrant(o,1)||!o->recordPointerBefore||
+ if(o->kind==C1CTRL_UPDATE&&(!ActorMapUpdateGrant(o,1,0)||!o->recordPointerBefore||
     o->recordBefore.updated>=o->now))return 0;
- if(!C1ObserveInit("map selection remains current",ActorControllerMapSame(o)))return 0;
+ if(!C1ObserveInit("map selection remains current",ActorControllerMapSame(o,0)))return 0;
  /* Check the sparse owner against the dense projection, including the
   * current resources of weighted leaves. Never import or edit a row. */
  check.items=check.local;check.capacity=sizeof(check.local)/sizeof(*check.local);

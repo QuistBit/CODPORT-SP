@@ -237,18 +237,18 @@ static void ActorControllerReset(void){
 /* This identity-only portion is also safe at the closed provider return
  * seam BEFORE legitimate output bytes have been rebased. No foreign callback. */
 static int ActorControllerMapCapture(C1ControllerOperation*);
-static int ActorControllerMapSame(const C1ControllerOperation*);
+static int ActorControllerMapSame(const C1ControllerOperation*,uint64_t);
 static int ActorControllerLease(const C1ControllerOperation*o,const GscEntityRef*ref,cod1ActorLease_t*l){
  if(o->kind==C1CTRL_SELECT&&o->inputBytes==sizeof(o->q.step)&&o->q.step.locomotion_source==GSC_MAP_DEATH)
   return ActorClockLease(ref,l)&&ActorDeathLifetime(cod1Actors+l->actorIndex);
  return ActorGoalLease(ref,l);
 }
-static int ActorControllerIdentity(const C1ControllerOperation*o){
+static int ActorControllerIdentityGraph(const C1ControllerOperation*o,uint64_t graph){
  cod1ActorLease_t l;const C1GARecord*r;const cod1ActorScriptedController_t*m;
  const GscEntityRef*ref;uint64_t runtime,catalog;
  if(!o||o!=&cod1ControllerOperation||!o->busy||o->cancelled||!o->before||!o->stage||!o->entity||
     o->now!=level.time||o->epoch!=cod1EntityEpoch||
-    (o->map.bank.program?!ActorControllerMapSame(o):o->epoch!=cod1GenericEpoch)||
+    (o->map.bank.program?!ActorControllerMapSame(o,graph):(graph||o->epoch!=cod1GenericEpoch))||
     !cod1EntityReady||level.spawning||level.restarted||!o->input||
     memcmp(o->input,&o->q,o->inputBytes)||!ActorControllerLease(o,&o->lease.entity,&l)||
     memcmp(&l,&o->lease,sizeof(l)))return 0;
@@ -261,6 +261,9 @@ static int ActorControllerIdentity(const C1ControllerOperation*o){
   r->used&&r->runtime==runtime&&r->catalog==catalog&&!memcmp(&r->lease,&l,sizeof(l))&&
   o->resourceRevision==cod1ScriptedResources.revision&&ActorScriptedReady(o->epoch)&&
   o->faceResourceRevision==cod1FaceResources.revision&&ActorFaceReady(o->epoch);
+}
+static int ActorControllerIdentity(const C1ControllerOperation*o){
+ return ActorControllerIdentityGraph(o,0);
 }
 static int ActorControllerSnapshotStable(const C1ControllerOperation*o){
  const C1GARecord*g=cod1GenericActors+o->lease.actorIndex;
@@ -275,11 +278,14 @@ static int ActorControllerSnapshotStable(const C1ControllerOperation*o){
     ((s!=NULL)!=o->nativeStaticPresent)||(s&&!R242ExactATRBytesEqual(s,&o->nativeStaticBefore,sizeof(*s))))return 0;
  return 1;
 }
-static int ActorControllerScope(const C1ControllerOperation*o){
- return ActorControllerIdentity(o)&&
+static int ActorControllerScopeGraph(const C1ControllerOperation*o,uint64_t graph){
+ return ActorControllerIdentityGraph(o,graph)&&
   R242ExactATRBytesEqual(cod1Actors+o->lease.actorIndex,o->before,sizeof(*o->before))&&
   R242ExactATRBytesEqual(g_entities+o->lease.entity.slot,o->entity,sizeof(*o->entity))&&
   ActorControllerSnapshotStable(o);
+}
+static int ActorControllerScope(const C1ControllerOperation*o){
+ return ActorControllerScopeGraph(o,0);
 }
 static int ActorControllerCurrent(void*context){
  C1ControllerOperation*o=context;C1ControllerOperation saved;int ok;
@@ -440,7 +446,8 @@ static int ActorMapFirstRecordGoal(const C1ControllerOperation*o,const cod1Actor
  * row 9. A queued restart, path following and a new MAIN remain separate.
  * ActorMapRecordRegistration checks the live row and the single adjacent
  * update allowed to free it, including the period after the pointer clears. */
-static int ActorMapRecordGoal(const C1ControllerOperation*o,const cod1ActorRecord_t*a){
+static int ActorMapSightGoal(const cod1ActorLease_t*,const cod1ActorRecord_t*,uint64_t);
+static int ActorMapRecordGoal(const C1ControllerOperation*o,const cod1ActorRecord_t*a,uint64_t graph){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  const cod1ActorGoalSnapshot_t*g=&a->goal;
  const C1NormalRecord*p=&o->recordBefore;
@@ -470,8 +477,15 @@ static int ActorMapRecordGoal(const C1ControllerOperation*o,const cod1ActorRecor
     !p->endOrdinal||!p->endFrame||p->endFrame==UINT64_MAX||
     p->endFrame+1!=o->q.step.frame_generation))return 0;
  {
+  /* UPDATE can observe an enemy after a script has committed a goal,
+   * before the path takes ownership. Only the current sight callback
+   * holds a graph. Check the same record, target and actor without an
+   * idle lookup into that busy graph. The outer checks use graph=0. */
+  if(graph)return o->kind==C1CTRL_UPDATE&&o->busy&&o->recordPointerBefore&&
+     p->updated==o->now&&a->initialGoalAssignment==o->before->initialGoalAssignment&&
+     graph==o->before->goalGraphReceipt&&ActorMapSightGoal(l,a,graph);
   if(a->positionAssignment)
-  return a->initialGoalAssignment==o->before->initialGoalAssignment&&
+   return a->initialGoalAssignment==o->before->initialGoalAssignment&&
      a->goalGraphReceipt==o->before->goalGraphReceipt&&ActorMapStoredGoal(l,a);
  if(a->initialGoalAssignment==g->assignment)
    return a->initialGoalAssignment==o->before->initialGoalAssignment&&
@@ -557,7 +571,7 @@ static int ActorMapRouteEnter(const C1ControllerOperation*o,cod1ActorRecord_t*a)
 static int ActorControllerRecordDomain(const C1ControllerOperation*o,const cod1ActorRecord_t*a){
  if(o->map.bank.program&&a->scriptedController.currentSource>=1&&a->scriptedController.currentSource<=3)
   return ActorMapRouteScript(o,a);
- return ActorControllerFreshDomain(a)||ActorMapFirstRecordGoal(o,a)||ActorMapRecordGoal(o,a);
+ return ActorControllerFreshDomain(a)||ActorMapFirstRecordGoal(o,a)||ActorMapRecordGoal(o,a,0);
 }
 /* After a grounded first goal, the empty native path and real script record still own row4/9 transitions. */
 static int TrainingJumperLanding(const C1ControllerOperation *o,const cod1ActorRecord_t *a){
@@ -879,7 +893,7 @@ static int ActorControllerStateCallback(void*context,int phase,int state,int rel
  }else if(!ActorControllerFreshDomain(a)&&!TrainingJumperLanding(o,a)){
   if(!(((phase==COD1_ACTOR_STATE_SUSPEND&&state==4)||(phase==COD1_ACTOR_STATE_ENTER&&state==9))&&
        (FoleyArrivedSelect(o,a)||ActorMapFirstRecordGoal(o,a))) &&
-     !(((phase==COD1_ACTOR_STATE_EXIT&&state==9)||(phase==COD1_ACTOR_STATE_RESUME&&state==4))&&!cod1NormalRecords[o->lease.actorIndex]&&(FoleyArrivedBody(o,a)||ActorMapRecordGoal(o,a))))return 0;
+     !(((phase==COD1_ACTOR_STATE_EXIT&&state==9)||(phase==COD1_ACTOR_STATE_RESUME&&state==4))&&!cod1NormalRecords[o->lease.actorIndex]&&(FoleyArrivedBody(o,a)||ActorMapRecordGoal(o,a,0))))return 0;
  }
  if(phase==COD1_ACTOR_STATE_SUSPEND&&state==4){*out=0;return 1;}
  if(phase==COD1_ACTOR_STATE_ENTER&&state==9){

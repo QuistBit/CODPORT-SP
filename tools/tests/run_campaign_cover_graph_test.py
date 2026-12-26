@@ -53,20 +53,25 @@ enum {COD1_ACTOR_LEASE_ACTOR=1,COD1_ACTOR_LEASE_PLAYER=2,
 typedef struct {unsigned slot,generation;} Ref;
 typedef struct {Ref entity;uint64_t serial;unsigned sentientIndex,actorIndex,kind;} cod1ActorLease_t;
 typedef struct {
- struct {int team;}defaults;
+ struct {int team;float cell0020;}defaults;
  int enemyKnown;
  Ref owner,enemy;
  uint64_t nearestGraphReceipt;
  unsigned observation54,observation58,observation59;
 } cod1SentientRecord_t;
-typedef struct {unsigned initTask,lastSelectionFrame,currentSource,selectionSerial,nativeClass268,resumed4,force250;} cod1ActorScriptedController_t;
+typedef struct {unsigned initTask,lastSelectionFrame,currentSource,selectionSerial,nativeClass268,resumed4,force250,entered,invalid,actorSerial,runtime,catalog;} cod1ActorScriptedController_t;
+typedef struct {unsigned assigned,assignment;float position[3];unsigned node;} cod1ActorGoalSnapshot_t;
 typedef struct {
  int nativeDataInitialized,pathPlanning,alive;
  uint64_t goalGraphReceipt;
- struct {unsigned assigned,assignment;float position[3];}goal;
+ cod1ActorGoalSnapshot_t goal;
+ unsigned positionAssignment,initialGoalAssignment,stationaryGoal,serial;
+ Ref owner;
+ struct {int busy,model;}motion;
+ struct {int top,stack[2],command_count;}critical;
  struct {unsigned frame,goal,source,kind;}mapPath;
  struct {int record,link;}scriptedAux;
- struct {int mounted,currentStack[2];}turretMount;
+ struct {int mounted,currentStack[2],currentTop;}turretMount;
  struct {int source;}mapTurret;
  cod1ActorScriptedController_t scriptedController;
 } Person;
@@ -81,7 +86,24 @@ typedef struct {
  unsigned firstInit,returned;
 } Path;
 typedef Path C1MapPathOperation;
-typedef struct {Path *path;cod1ActorLease_t member;int owner;} C1MapPerception;
+enum {C1CTRL_SELECT=1,C1CTRL_UPDATE=2};
+typedef struct {
+ unsigned present,revision,mapSlot,mapRegistration,mapSelection,mapIdentity,resources,runtime,catalog;
+ int created,updated,endOrdinal;
+ uint64_t endFrame;
+ struct {int clip,firstUpdate;}value;
+ cod1ActorLease_t lease;
+} C1NormalRecord;
+typedef struct {
+ struct {struct {unsigned epoch,program;}bank;struct {int selection;}queued;}map;
+ struct {struct {unsigned locomotion_source,frame_generation;}step;}q;
+ unsigned epoch,resourceRevision,treeOwnerIdentity;
+ int now,kind,replacing9,busy;
+ cod1ActorLease_t lease;
+ C1NormalRecord recordBefore,*recordPointerBefore;
+ Person*before;
+} C1ControllerOperation;
+typedef struct {Path *path;cod1ActorLease_t member;C1ControllerOperation*owner;} C1MapPerception;
 static cod1SentientRecord_t cod1Sentients[2];
 static Person cod1Actors[2];
 static gentity_t g_entities[2];
@@ -96,7 +118,8 @@ static int ActorVisibilityBinding(const Person*a,const cod1ActorLease_t*l){
 }
 static int cod1ActorGoalBusy,cod1PlacedInitBusy,cod1FaceFrameOperation,retiredGoal;
 static struct {int active;}cod1PlacedControllerScope;
-static struct {int busy;}cod1ControllerOperation,cod1NormalUpdate,cod1GenericOperation;
+static C1ControllerOperation cod1ControllerOperation;
+static struct {int busy;}cod1NormalUpdate,cod1GenericOperation;
 static struct {int parent,pending;}cod1ControllerProviderGate;
 static int ActorMapPathPlanning(Path*c){
  return !memcmp(&c->sentient,cod1Sentients,sizeof(c->sentient))&&
@@ -122,7 +145,25 @@ static int ActorMapRouteGoal(const cod1ActorLease_t*l,const Person*a){
 #define ActorMapTurretStack(a) 0
 @GOAL@
 @PATH_CHECK@
+static int ActorControllerUnrouted(const Person*a){return !a->mapPath.frame;}
+static int ActorMapStoredGoal(const cod1ActorLease_t*l,const Person*a){return ActorMapRouteGoal(l,a);}
+static int ActorMapScriptedGoal(const cod1ActorLease_t*l,const Person*a){return ActorMapRouteGoal(l,a);}
+typedef struct {int status;uint64_t receipt;float position[3],yaw;} cod1NodeGoalSource_t;
+static cod1NodeGoalSource_t G_Cod1NodeActorGoalSource(const unsigned*n){
+ cod1NodeGoalSource_t s={!cod1GraphBusy&&!retiredGoal&&*n==17,cod1GraphReceipt,{5,0,0},0};
+ return s;
+}
+@RECORD_GOAL@
+static int ActorControllerScopeGraph(const C1ControllerOperation*o,uint64_t graph){
+ return o==&cod1ControllerOperation&&o->busy&&o->kind==C1CTRL_UPDATE&&o->now==level.time&&
+   o->before&&!memcmp(o->before,cod1Actors,sizeof(Person))&&ActorMapRecordGoal(o,cod1Actors,graph);
+}
+static int ActorMapPerceptionSnapshot(const C1MapPerception*p){
+ return !p->path&&p->owner==&cod1ControllerOperation&&p->owner->busy&&
+  p->owner->recordPointerBefore==&p->owner->recordBefore;
+}
 static int ActorMapPerceptionSame(const C1MapPerception*p){
+ if(p->owner)return ActorMapPerceptionSnapshot(p)&&ActorControllerScopeGraph(p->owner,0);
  return !p->owner&&(!p->path||ActorMapPathSightSame(p->path));
 }
 static int ActorMapPerceptionCurrent(const C1MapPerception*p){return ActorMapPerceptionSame(p);}
@@ -148,7 +189,11 @@ static int ActorRouteSight(void*ignored,const float*a,const float*mins,const flo
  case 13:++cod1Actors->goal.position[0];break;
  case 14:++cod1GraphTopologyRevision;break;
  case 15:retiredGoal=1;break;
- case 16:cod1ControllerOperation.busy=1;break;
+ case 16:cod1ControllerOperation.busy=!cod1ControllerOperation.busy;break;
+ case 17:++cod1ControllerOperation.recordBefore.mapSelection;break;
+ case 18:++cod1ControllerOperation.recordBefore.updated;break;
+ case 19:cod1ControllerOperation.kind=C1CTRL_SELECT;break;
+ case 20:cod1ControllerOperation.recordPointerBefore=NULL;break;
  }
  return sight(&mode,a,mins,maxs,b,pass,pass2,mask,blocked);
 }
@@ -184,7 +229,10 @@ static void publication(void){
  Path path;
  C1MapPerception read={&path,l};
  int visible;
- for(traceMutation=0;traceMutation<17;traceMutation++){
+ for(int record=0;record<=2;record++)for(traceMutation=0;traceMutation<(record?21:17);traceMutation++){
+  Person before;
+  if(record&&traceMutation==7)continue;
+  read.path=record?NULL:&path;read.owner=record?&cod1ControllerOperation:NULL;
   memset(&path,0,sizeof(path));memset(cod1Actors,0,sizeof(cod1Actors));
   cod1ActorGoalBusy=retiredGoal=cod1ControllerOperation.busy=0;
   path.frame.clock.owner.lease=l;path.frame.request.generation=125;
@@ -204,7 +252,30 @@ static void publication(void){
   g_entities[0].r.currentOrigin[0]=9999;g_entities[1].r.currentOrigin[0]=56;
   C1ThreatIssue issue={0};
   sampleCount=0;visible=33;path.sentient=*s;path.actor=*cod1Actors;
-  if(traceMutation!=7){
+  if(record){
+   C1ControllerOperation*o=read.owner;
+   Person*a=cod1Actors;
+   C1NormalRecord*p=&o->recordBefore;
+   memset(o,0,sizeof(*o));o->busy=1;o->now=level.time;
+   o->kind=C1CTRL_UPDATE;o->lease=l;o->map.bank.epoch=o->epoch=7;o->map.bank.program=1;
+   o->recordPointerBefore=p;o->before=&before;o->q.step.frame_generation=125;
+   o->resourceRevision=9;o->treeOwnerIdentity=8;
+   p->present=p->revision=p->mapRegistration=p->mapSlot=p->mapSelection=p->value.clip=1;
+   p->mapIdentity=8;p->resources=9;p->updated=level.time;p->lease=l;
+   p->runtime=a->scriptedController.runtime=11;p->catalog=a->scriptedController.catalog=12;
+   a->serial=a->scriptedController.actorSerial=77;a->owner=l.entity;
+   a->scriptedController.entered=1;a->scriptedController.currentSource=4;
+   memset(&a->mapPath,0,sizeof(a->mapPath));
+   a->turretMount.currentTop=a->critical.top=1;
+   a->turretMount.currentStack[0]=a->critical.stack[0]=4;
+   a->turretMount.currentStack[1]=a->critical.stack[1]=9;
+   a->goal.assigned=record==2;a->positionAssignment=record==1;a->goal.node=record==2?17:0;
+   before=*a;
+   assert(ActorMapPerceptionCurrent(&read));
+   cod1GraphBusy=1;
+   assert(!ActorMapPerceptionSame(&read)&&ActorControllerScopeGraph(o,42)&&!ActorControllerScopeGraph(o,43));
+   cod1GraphBusy=0;
+  }else if(traceMutation!=7){
    assert(ActorMapPathSightSame(&path));
    cod1GraphBusy=1;
    assert(!ActorMapPathSightSame(&path)&&ActorMapPathSightCheck(&path,42)&&!ActorMapPathSightCheck(&path,43));
@@ -217,6 +288,7 @@ static void publication(void){
   }else{
    assert(ActorMapThreatNodeSight(&read,&l,&target,&visible,&issue)&&!visible&&!issue.reason);
    assert(ActorMapPerceptionSame(&read)&&s[0].nearestGraphReceipt==42&&s[1].nearestGraphReceipt==42);
+   if(record)assert(!path.sentient.observation58&&!path.sentient.nearestGraphReceipt);
    assert(!s[0].observation54&&s[0].observation59&&s[0].observation58);
    assert(s[1].observation54&&s[1].observation58&&!s[1].observation59);
    assert(ActorMapThreatNodeSight(&read,&l,&target,&visible,&issue)&&!visible&&!issue.reason);
@@ -225,6 +297,7 @@ static void publication(void){
  }
  cod1ControllerOperation.busy=0;
  puts("PASS held graph with live position goal, cache publication, path mirror, 16 interrupted traces");
+ puts("PASS scripted UPDATE with position or node, both caches, no path mirror and 38 interrupted reads");
 }
 static void neighborhood(C1DPGraphCandidate*g,const C1AC14Node*n){
  C1PSNode nodes[6]={0};
@@ -486,6 +559,9 @@ def main():
     obs = (ROOT / "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_observation.inc").read_text(encoding="utf-8")
     reject = obs[obs.index("typedef struct {const char*reason;unsigned slot,generation;} C1ThreatIssue;"):obs.index("static int ActorThreatReport(")]
     code = CHECK.replace("@ENDPOINT@", same + reject + route[a:route.index("\n}", a) + 2])
+    controller = (ROOT / "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_scripted_controller.inc").read_text(encoding="utf-8")
+    n = controller.index("static int ActorMapRecordGoal(")
+    code = code.replace("@RECORD_GOAL@", controller[n:controller.index("\n}", n) + 2])
     code = code.replace("@THREAT@", pose[b:pose.index("static int ActorMapThreatSelect(", b)])
     goal = (host / "g_cod1_actor_map_route.inc").read_text(encoding="utf-8")
     a = goal.index("static int ActorMapSightGoal(")
