@@ -80,11 +80,23 @@ typedef struct {
  struct { uint64_t goal,frame;int source,category,kind,timeout,singleWait; } mapPath;
  struct { unsigned char pathWords[C1PF_BYTES];int cell0774,lifeWords[32]; } defaults;
 } cod1ActorRecord_t;
-enum { COD1_ACTOR_LEASE_ACTOR=2 };
+enum { COD1_ACTOR_LEASE_PLAYER=1,COD1_ACTOR_LEASE_ACTOR=2 };
 static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){
  return a->slot==b->slot&&a->epoch==b->epoch&&a->generation==b->generation;
 }
-static cod1ActorLease_t live={2,12,{7,81,3}};
+static cod1ActorLease_t live={2,12,{7,81,3}},player={1,17,{7,0,9}};
+static int client,other,connected=1,reserved=1;
+static struct { int*clients; } level={&client};
+static struct { int inuse,*client;struct {int linked;}r; } g_entities[1]={{1,&client,{1}}};
+static int SentientLeaseForEntity(const GscEntityRef*peer,cod1ActorLease_t*lease){
+ if(!ActorRefEqual(peer,&player.entity))return 0;
+ *lease=player;
+ return 1;
+}
+static int ActorLeaseValid(const cod1ActorLease_t*l){return reserved&&l->serial==player.serial;}
+static int G_Cod1PlayerLifetimeOwnsSentient(const GscEntityRef*r,uint64_t serial){
+ return connected&&serial==17&&ActorRefEqual(r,&player.entity);
+}
 static int ActorGoalLease(const GscEntityRef*peer,cod1ActorLease_t*lease){
  if(!ActorRefEqual(peer,&live.entity))return 0;
  *lease=live;
@@ -176,6 +188,30 @@ static void owners(void){
   assert(!ActorMapTravelStop(&b,6500));
  }
  live.kind=2;
+ C1PFSetShort(p,0x38a,0);
+ a.avoidance77c=(Cod1ObservationTarget){17,player.entity};
+ for(i=6500;i<7000;i++)assert(ActorMapTravelStop(&a,i));
+ assert(!ActorMapTravelStop(&a,6499)&&!ActorMapTravelStop(&a,7000));
+ for(i=0;i<10;i++){
+  switch(i){
+   case 0:player.kind=2;break;
+   case 1:player.entity.generation++;break;
+   case 2:player.serial++;break;
+   case 3:level.clients=NULL;break;
+   case 4:g_entities[0].inuse=0;break;
+   case 5:g_entities[0].client=&other;break;
+   case 6:g_entities[0].r.linked=0;break;
+   case 7:reserved=0;break;
+   case 8:connected=0;break;
+   case 9:player.entity.epoch++;break;
+  }
+  assert(ActorMapYieldState(&a)<0&&!ActorMapTravelStop(&a,6500));
+  player=(cod1ActorLease_t){1,17,{7,0,9}};
+  level.clients=g_entities[0].client=&client;
+  connected=reserved=g_entities[0].inuse=g_entities[0].r.linked=1;
+ }
+ C1PFSetShort(p,0x38a,81);assert(!ActorMapTravelStop(&a,6500));
+ puts("PASS allied player 500 retained ticks, 10 invalid leases or hulls, mismatched tail");
  printf("PASS owner and peer generation, 500 retained ticks, 19 invalid stops\n");
 }
 int main(void){
@@ -471,7 +507,7 @@ def main():
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)
         motion = (ROOT / "src/game/gsc_host/g_cod1_actor_path_step.inc").read_text(encoding="utf-8")
-        start = motion.index("static int ActorMapYieldState(")
+        start = motion.index("static int ActorMapPlayerObstacle(")
         end = motion.index("static int ActorMapMovementState(", start)
         detour = (ROOT / "src/game/gsc_host/g_cod1_actor_detour.inc").read_text(encoding="utf-8")
         registry = (ROOT / "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_registry.inc").read_text(encoding="utf-8")

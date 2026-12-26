@@ -1,10 +1,11 @@
 /* GAME 53500 and 63140. The selected neighbour's trajectory, physical
- * bounds and actor lease must all come from the same world visit. */
+ * bounds and Sentient lease must all come from the same world visit. */
 #include "../bg_cod1_actor_detour14.h"
 #include "../../qcommon/cod1_path_sight.h"
 typedef struct {
  C1MapPathOperation *operation;
  cod1ActorPathView_t peer;
+ cod1ActorLease_t player;
  entityShared_t bounds;
  unsigned serverFlags;
  float base[3],origin[3];
@@ -22,16 +23,19 @@ static int ActorMapDetourPeer(const cod1ActorRecord_t*a,unsigned contents,int fa
 }
 
 static int ActorMapDetourCurrent(const C1MapDetour*w){
- const cod1ActorLease_t*l=&w->peer.lease;
+ const cod1ActorLease_t*l=w->player.serial?&w->player:&w->peer.lease;
  const cod1ActorLease_t*owner=&w->operation->frame.clock.owner.lease;
  const gentity_t*e=g_entities+l->entity.slot;
  cod1ActorPathView_t peer;
- return level.time==w->now&&ActorMapPathPlanning(w->operation)&&ActorLeaseValid(owner)&&
-   !memcmp(g_entities[owner->entity.slot].r.currentOrigin,w->origin,12)&&
-   G_Cod1ActorPathRead(&l->entity,&peer)&&!memcmp(&peer,&w->peer,sizeof(peer))&&
-   ActorMapDetourPeer(cod1Actors+l->actorIndex,peer.contents,w->falling)&&
-   !memcmp(&w->bounds,&e->r,sizeof(w->bounds))&&!memcmp(w->base,e->s.pos.trBase,12)&&
-   cod1Actors[l->actorIndex].nativeData.entity.nativeServerFlags==w->serverFlags;
+ if(level.time!=w->now||!ActorMapPathPlanning(w->operation)||!ActorLeaseValid(owner)||
+    memcmp(g_entities[owner->entity.slot].r.currentOrigin,w->origin,12)||
+    memcmp(&w->bounds,&e->r,sizeof(w->bounds))||memcmp(w->base,e->s.pos.trBase,12))return 0;
+ if(w->player.serial)
+  return !w->peer.lease.serial&&!w->falling&&ActorMapPlayerObstacle(l)&&
+   cod1Sentients[l->sentientIndex].defaults.team==w->operation->sentient.defaults.team;
+ return G_Cod1ActorPathRead(&l->entity,&peer)&&!memcmp(&peer,&w->peer,sizeof(peer))&&
+  ActorMapDetourPeer(cod1Actors+l->actorIndex,peer.contents,w->falling)&&
+  cod1Actors[l->actorIndex].nativeData.entity.nativeServerFlags==w->serverFlags;
 }
 
 /* The probe in GAME 61B84 uses mask -1. The ordinary path service
@@ -46,7 +50,7 @@ static int ActorMapDetourProbe(void*ctx,const float*a,const float*b,const float*
  cod1PathSightQuery_t q={0},sent;
  int value=0,i;
  float enter,leave;
- if(probe!=(int)l->entity.slot||!ActorMapDetourCurrent(w)||!hit||
+ if(w->player.serial||probe!=(int)l->entity.slot||!ActorMapDetourCurrent(w)||!hit||
     mins[0]!=-15||mins[1]!=-15||mins[2]!=18||maxs[0]!=15||maxs[1]!=15||maxs[2]!=72)return 0;
  q.version=COD1_SPATIAL_VERSION;q.bytes=sizeof(q);
  q.slot=l->entity.slot;q.actor=ActorSpatialKey(l);q.expectedContents=w->peer.contents;
@@ -79,29 +83,35 @@ static int ActorMapDetour(C1MapPathOperation*operation,const cod1ActorLease_t*l,
  const C1AF14Member*m;
  cod1ActorLease_t peer;
  C1MapDetour w={0};
+ const int player=C1AF14AlliedClient(v,step);
  int row=step->nearIndex;
  if(!operation||!ActorLeaseValid(l)||memcmp(l,&operation->frame.clock.owner.lease,sizeof(*l))||
     step->classified!=-1||!ActorMapPathOwner(operation))return 0;
- /* The same running-neighbour scan owns ordinary formation travel.
-  * Require both the live follow target and its current route. Keep the
-  * non-combat gait decision with the caller after the two leg probes. */
+ /* Both scripted nodes and following a live target use 53500.
+  * Require the graph and destination that produced this path. */
  if(!a->combat.active&&(!a->positionPostinit||!a->goalGraphReceipt||
-    a->pathGraphReceipt!=a->goalGraphReceipt||
-    !ActorFollowTarget(cod1Sentients+l->sentientIndex)))return 0;
+    a->pathGraphReceipt!=a->goalGraphReceipt||!ActorMapRouteGoal(l,a)))return 0;
  if(!step->nearKind){
   if(step->tail==2047)return 0;
   for(row=0;row<C1AF14_ROWS;row++)
-   if(v->members[row].kind==C1AF14_ACTOR&&v->members[row].slot==step->tail)break;
+   if(v->members[row].slot==step->tail&&
+      (player?v->members[row].player:v->members[row].kind==C1AF14_ACTOR))break;
  }
  if((unsigned)row>=C1AF14_ROWS||row==v->owner)return 0;
  m=v->members+row;
- if(m->kind!=C1AF14_ACTOR||!ActorPerceptionMemberLease(cod1Sentients+row,&peer)||
-    peer.kind!=COD1_ACTOR_LEASE_ACTOR||peer.entity.slot!=(unsigned)m->slot||
-    !G_Cod1ActorPathRead(&peer.entity,&w.peer)||!w.peer.linked||
-    memcmp(&peer,&w.peer.lease,sizeof(peer)))return 0;
- if(!cod1Actors[peer.actorIndex].alive)w.falling=cod1Actors[peer.actorIndex].turretMount.currentStack[0];
+ if(!ActorPerceptionMemberLease(cod1Sentients+row,&peer)||peer.sentientIndex!=(unsigned)row||
+    peer.entity.slot!=(unsigned)m->slot)return 0;
+ if(player){
+  if(!m->player||!ActorMapPlayerObstacle(&peer))return 0;
+  w.player=peer;
+ }else{
+  if(m->kind!=C1AF14_ACTOR||peer.kind!=COD1_ACTOR_LEASE_ACTOR||
+     !G_Cod1ActorPathRead(&peer.entity,&w.peer)||!w.peer.linked||
+     memcmp(&peer,&w.peer.lease,sizeof(peer)))return 0;
+  if(!cod1Actors[peer.actorIndex].alive)w.falling=cod1Actors[peer.actorIndex].turretMount.currentStack[0];
+  w.serverFlags=cod1Actors[peer.actorIndex].nativeData.entity.nativeServerFlags;
+ }
  w.operation=operation;w.bounds=g_entities[m->slot].r;w.now=v->now;
- w.serverFlags=cod1Actors[peer.actorIndex].nativeData.entity.nativeServerFlags;
  memcpy(w.base,m->trBase,12);memcpy(w.origin,v->origin,12);
  memcpy(&operation->actor,a,sizeof(*a));
  memcpy(&operation->sentient,cod1Sentients+l->sentientIndex,sizeof(operation->sentient));

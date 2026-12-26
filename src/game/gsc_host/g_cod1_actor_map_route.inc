@@ -247,13 +247,19 @@ static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_
   in.stationaryComplete=1;
  }else{
   int scanned=C1AF14Scan(path,&v,&step);
-  if(scanned&&step.classified<0&&ActorMapDetour(operation,l,&v,&step,candidate))path=candidate;
+  if(scanned&&step.classified<0){
+   /* The kernel can finish just as the physical owner changes.
+    * Never consume its updated stage without the matching path. */
+   scanned=ActorMapDetour(operation,l,&v,&step,candidate);
+   if(scanned)path=candidate;
+  }
   if(scanned&&step.pairedStop){
    cod1ActorLease_t other;
    if(a->combat.active||step.classified!=1||step.retire||v.nonzero11d0||
       (unsigned)step.nearIndex>=C1AF14_ROWS||step.nearIndex==v.owner||
       !ActorPerceptionMemberLease(cod1Sentients+step.nearIndex,&other)||
-      other.kind!=COD1_ACTOR_LEASE_ACTOR||other.entity.slot!=(unsigned)step.tail||
+      other.entity.slot!=(unsigned)step.tail||
+      (C1AF14AlliedClient(&v,&step)?!ActorMapPlayerObstacle(&other):other.kind!=COD1_ACTOR_LEASE_ACTOR)||
       !ActorMapStopClear(l,now))return 0;
    self.serial=l->serial;self.owner=l->entity;
    blocker.serial=other.serial;blocker.owner=other.entity;

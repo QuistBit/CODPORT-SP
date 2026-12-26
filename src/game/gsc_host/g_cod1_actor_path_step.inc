@@ -105,6 +105,14 @@ static int ActorMapContactHeld(const cod1ActorLease_t*l,const cod1ActorRecord_t*
    a==cod1Actors+l->actorIndex&&l->serial==a->serial&&ActorLeaseValid(l)&&
    ActorMapCombatTravel(a)&&ActorMapContactPeer(l,&a->mapPath.contact);
 }
+/* A client competes for space using its linked body. It has a Sentient
+ * and a connection lifetime, but no Actor index or path reservation. */
+static int ActorMapPlayerObstacle(const cod1ActorLease_t*l){
+ return l->kind==COD1_ACTOR_LEASE_PLAYER&&!l->entity.slot&&l->serial&&
+  level.clients&&g_entities[0].inuse&&g_entities[0].client==level.clients&&
+  g_entities[0].r.linked&&ActorLeaseValid(l)&&
+  G_Cod1PlayerLifetimeOwnsSentient(&l->entity,l->serial);
+}
 /* 53460 can retain a self-owned wait while the peer is still live.
  * A slot alone is never sufficient. Longer avoidance chains need their
  * own resolution and cannot stand in for this one-hop relationship. */
@@ -115,7 +123,9 @@ static int ActorMapYieldState(const cod1ActorRecord_t*a){
  if(!memcmp(self,&empty,sizeof(empty))&&!memcmp(peer,&empty,sizeof(empty)))return 0;
  if(!self->serial||self->serial!=a->serial||!ActorRefEqual(&self->owner,&a->owner)||
     !peer->serial||peer->owner.slot==a->owner.slot||peer->owner.epoch!=a->owner.epoch||
-    !ActorGoalLease(&peer->owner,&target)||target.kind!=COD1_ACTOR_LEASE_ACTOR||
+    (peer->owner.slot?
+     (!ActorGoalLease(&peer->owner,&target)||target.kind!=COD1_ACTOR_LEASE_ACTOR):
+     (!SentientLeaseForEntity(&peer->owner,&target)||!ActorMapPlayerObstacle(&target)))||
     target.serial!=peer->serial||!ActorRefEqual(&target.entity,&peer->owner))return -1;
  return 1;
 }
