@@ -96,6 +96,9 @@ static int MapSessionEyeReceiver(const GscSpatialNativeRequest*q,int now,int(*cu
 }
 static int ActorGoalLease(const GscEntityRef*e,cod1ActorLease_t*l){++normalReads;return live;}
 static int ActorMapDeathPoseLease(const GscEntityRef*e,cod1ActorLease_t*l){++deathReads;return !live;}
+static int attached;
+static int ActorFireEyeCurrent(void*p){return p==&attached;}
+static int ActorMapDeathSightLease(const GscEntityRef*e,cod1ActorLease_t*l){return attached&&!live;}
 static int ActorMapAnimationLease(const GscEntityRef*e,cod1ActorLease_t*l,const GscActorAnimationRequest*q,void*w){
  ++animationReads;return q->method==1;
 }
@@ -161,6 +164,17 @@ int main(void){
    pending=0;assert(!ActorLookAllocation(&call,&lease));
    shot.method=GSC_ACTOR_LOOK_SHOOT;assert(!ActorLookAllocation(&call,&lease));
    assert(deathReads==1&&animationReads==3);
+   {
+    C1ALCall peer={0};
+    peer.current=ActorMapLookFrameCurrent;peer.mapEye=5;peer.bytes=sizeof(GscEntityRef);
+    assert(!ActorLookAllocation(&peer,&lease));
+    attached=1;assert(ActorLookAllocation(&peer,&lease));
+    peer.current=ActorFireEyeCurrent;peer.mapEye=2;peer.bytes=sizeof(shot);
+    assert(ActorLookAllocation(&peer,&lease));
+    attached=0;assert(!ActorLookAllocation(&peer,&lease));
+    assert(deathReads==1);
+    puts("PASS opponent eye lease ends on detach even with a readable death animation");
+   }
    /* First the Session validates only a receiver, then it invokes the
     * typed operation. Losing the pending transition invalidates both. */
    call=(C1ALCall){0};call.current=SessionShot;call.ctx=&pending;
@@ -534,6 +548,8 @@ def main():
     a = source.index("static int ActorMapPendingLook(")
     eye = source[source.index("static int ActorMapPendingEye("):source.index("static int ActorMapPendingQuery(")]
     fixture = fixture.replace("/* look lease */", eye + "/* look lease */")
+    fixture = fixture.replace("/* look lease */", source[a:source.index("\n}", a) + 2] + "\n/* look lease */")
+    a = source.index("static int ActorMapOpponentLease(")
     fixture = fixture.replace("/* look lease */", source[a:source.index("\n}", a) + 2] + "\n/* look lease */")
     a = source.index("static int ActorLookAllocation(")
     fixture = fixture.replace("/* look lease */", source[a:source.index("\n}", a) + 2])

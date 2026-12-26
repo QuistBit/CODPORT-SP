@@ -51,6 +51,7 @@ static int ActorMapDropCurrent(void*);
 static int ActorMapCollisionCurrent(void*);
 static int ActorLookFence(void*);
 static int ActorMapDeathPoseLease(const GscEntityRef*,cod1ActorLease_t*);
+static int ActorMapDeathSightLease(const GscEntityRef*,cod1ActorLease_t*);
 static int ActorMapPendingTagLease(const GscEntityRef*,cod1ActorLease_t*);
 static int ActorMapDropTagOwned(const C1FActorTagCall*,uint64_t*);
 static int ActorMapEyeTagOwned(const C1FActorTagCall*,uint64_t*);
@@ -248,7 +249,10 @@ static C1FActorTagCall *ActorFaceTagAcquire(const GscEntityRef*actor,const char*
  c=calloc(1,sizeof(*c));if(!c)return NULL;c->serial=cod1FaceTagSerial;c->faceRevision=cod1FaceResources.revision;c->scriptedRevision=cod1ScriptedResources.revision;
  c->borrowed=actor;c->actor=*actor;c->name=name;strcpy(c->copiedName,name);c->now=now;c->current=current;c->context=context;c->poseRead=read;
  if(!(current==ActorMapDropCurrent?ActorClockLease(actor,&c->lease):
-      ActorGoalLease(actor,&c->lease)||ActorSightDeathTagLease(c)||((current==ActorLookFence||
+      ActorGoalLease(actor,&c->lease)||ActorSightDeathTagLease(c)||
+      (current==ActorLookFence&&read&&read->pendingMuzzle==C1_POSE_DEATH_SIGHT&&
+       !strcmp(name,"BIP01 HEAD")&&ActorMapDeathSightLease(actor,&c->lease))||
+      ((current==ActorLookFence||
          (current==ActorMapCollisionCurrent&&!name[0]&&(!read||read->pendingMuzzle==1)))&&
        (ActorMapDeathPoseLease(actor,&c->lease)||ActorMapPendingTagLease(actor,&c->lease))))||
     (cod1Actors[c->lease.actorIndex].turretMount.mounted&&!ActorMapMountedPhysical(&c->lease)))goto done;

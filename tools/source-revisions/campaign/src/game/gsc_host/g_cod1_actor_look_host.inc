@@ -153,7 +153,26 @@ static int ActorMapPendingLook(const C1ALCall*c,cod1ActorLease_t*l){
  if(method==GSC_ACTOR_LOOK_STOP)return ActorMapDeathLookLease(&c->entity,l);
  return ActorMapPendingTagLease(&c->entity,l);
 }
+static int ActorFireEyeCurrent(void*ctx);
+/* Only the current opponent's head. Sight, fire and side-probe reads
+ * share a target lifetime, never the right to animate or move it. */
+static int ActorMapOpponentLease(const GscEntityRef*ref,cod1ActorLease_t*l){
+ return ActorGoalLease(ref,l)||ActorMapDeathSightLease(ref,l);
+}
+static int ActorMapOpponentPrior(C1ALCall*c,C1ActorPoseRead*read){
+ cod1ActorLease_t l;
+ int live;
+ if(c->eye.tick==c->now)return 1;
+ if(c->eye.tick>c->now||c->poseRead)return 0;
+ live=ActorGoalLease(&c->entity,&l);
+ if((!live&&!ActorMapDeathSightLease(&c->entity,&l))||memcmp(&l,&c->lease,sizeof(l))||
+    !(live?ActorPoseReadBegin(&c->entity,c->now,read):
+       ActorPoseReadBeginMode(&c->entity,c->now,read,C1_POSE_DEATH_SIGHT)))return 0;
+ c->poseRead=read;return 1;
+}
 static int ActorLookAllocation(C1ALCall*c,cod1ActorLease_t*l){
+ if(!c->mapCommand&&((c->mapEye==5&&c->current==ActorMapLookFrameCurrent&&c->bytes==sizeof(GscEntityRef))||
+    (c->mapEye==2&&c->current==ActorFireEyeCurrent)))return ActorMapOpponentLease(&c->entity,l);
  if(c->mapCommand&&c->mapCommand->q&&c->mapCommand->q==c->source&&
     c->bytes==sizeof(GscActorAnimationRequest))
   return ActorMapAnimationLease(&c->entity,l,c->mapCommand->q,NULL)&&
@@ -257,7 +276,7 @@ static int ActorLookBeginScope(C1ALCall*c,const GscEntityRef*entity,int now,cons
  if(cod1ActorLookOperation.busy){cod1ActorLookOperation.cancelled=1;return 0;}
  if(!entity||!source||!bytes||!copy||!current||now!=level.time||cod1ActorLookOperation.serial==UINT64_MAX||!ActorGoalBuffers(source,bytes,NULL,0,NULL,0)||ActorLookPrivate(source,bytes))return 0;
  memset(c,0,sizeof(*c));c->mapCommand=mapCommand;c->entity=*entity;c->source=source;c->bytes=bytes;c->copy=copy;c->now=now;c->epoch=cod1EntityEpoch;c->current=current;c->ctx=ctx;
- if((eye==1||eye==2)&&cod1GenericMapOwner.program)c->mapEye=eye;
+ if((eye==1||eye==2||eye==5)&&cod1GenericMapOwner.program)c->mapEye=eye;
  if(!ActorLookAllocation(c,&c->lease))return 0;
  if(eye&&cod1GenericMapOwner.program){
   if(mapCommand||eye<1||eye>5||bytes!=(eye==1?sizeof(GscSpatialNativeRequest):
@@ -751,13 +770,14 @@ static int ActorMapRefreshEnemyHead(C1MapPoseCall*p,const cod1ActorLease_t*targe
  const cod1SentientRecord_t*s;
  C1ActorEyeCache before,next={0},*cache;
  C1ALCall call;
+ C1ActorPoseRead prior;
  GscEntityRef ref;
  cod1ActorLease_t actual;
  float matrix[16];
  const int now=level.time;
  int ok;
  if(!p||!target||target->kind!=COD1_ACTOR_LEASE_ACTOR||!ActorMapPublishCurrent(p)||
-    !ActorGoalLease(&target->entity,&actual)||memcmp(target,&actual,sizeof(actual))||
+    !ActorMapOpponentLease(&target->entity,&actual)||memcmp(target,&actual,sizeof(actual))||
     g_entities[target->entity.slot].client)return 0;
  l=&p->clock.owner.lease;
  s=cod1Sentients+l->sentientIndex;
@@ -771,12 +791,13 @@ static int ActorMapRefreshEnemyHead(C1MapPoseCall*p,const cod1ActorLease_t*targe
  before=*cache;ref=target->entity;
  if(!ActorLookBeginScope(&call,&ref,now,&target->entity,sizeof(ref),&ref,
       ActorMapLookFrameCurrent,p,NULL,5))return 0;
- ok=!memcmp(&call.lease,target,sizeof(*target))&&call.eye.tick==now&&!call.eye.partial&&
+ ok=!memcmp(&call.lease,target,sizeof(*target))&&!call.eye.partial&&
+    ActorMapOpponentPrior(&call,&prior)&&ActorLookFence(&call)&&
     ActorLookTagMatrix(&call,"BIP01 HEAD",matrix)&&ActorEyeMatrixOrigin(matrix,next.origin)&&
     ActorEyeHeading(matrix,next.forward)&&ActorLookFence(&call);
  cod1ActorLookOperation.busy=0;
  if(!ok||!ActorMapPublishCurrent(p)||!s->enemyKnown||!ActorRefEqual(&s->enemy,&ref)||
-    !ActorGoalLease(&ref,&actual)||memcmp(&actual,target,sizeof(actual))||
+    !ActorMapOpponentLease(&ref,&actual)||memcmp(&actual,target,sizeof(actual))||
     memcmp(cache,&before,sizeof(before))||!C1TeleportFinite(next.origin)||
     !C1TeleportFinite(next.forward))return 0;
  next.lease=actual;next.tick=now;next.direction=next.valid=1;*cache=next;
@@ -793,7 +814,7 @@ static int ActorMapReacquireEye(const cod1ActorLease_t*target,float point[3]){
   /* 6A2B0 publishes the peer's animated head even when the trace
    * is blocked. Side probes use that same target in the same visit.
    * Never substitute the actor origin or a previous occupant's pose. */
-  if(!ActorGoalLease(&target->entity,&actual)||memcmp(&actual,target,sizeof(actual))||
+  if(!ActorMapOpponentLease(&target->entity,&actual)||memcmp(&actual,target,sizeof(actual))||
      g_entities[target->entity.slot].client||!ActorMapEyeRead(target,level.time,&frame,0))return 0;
   eye=cod1ActorEyes+target->actorIndex;
   if(!eye->valid||!eye->direction||eye->tick!=level.time||memcmp(&eye->lease,target,sizeof(*target))||

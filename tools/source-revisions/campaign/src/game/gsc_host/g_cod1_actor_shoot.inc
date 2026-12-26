@@ -29,7 +29,7 @@ static int ActorFirePeerBound(const C1ActorFire*f){
  C1MapEyeRead frame=f->frame;
  cod1ActorLease_t actual;
  const gentity_t*t;
- if(l->kind!=COD1_ACTOR_LEASE_ACTOR||f->stamp!=level.time||!ActorGoalLease(&l->entity,&actual)||
+ if(l->kind!=COD1_ACTOR_LEASE_ACTOR||f->stamp!=level.time||!ActorMapOpponentLease(&l->entity,&actual)||
     memcmp(l,&actual,sizeof(actual))||!ActorMapEyeRead(l,f->stamp,&frame,1))return 0;
  t=g_entities+l->entity.slot;
  return !t->client&&!memcmp(t->r.currentOrigin,f->origin,12)&&C1TeleportFinite(f->origin);
@@ -88,10 +88,7 @@ static int ActorFirePeerEye(C1ALCall*c,C1ActorFire*f){
  peer=*c;peer.lease=*l;peer.entity=l->entity;peer.eye=f->frame;
  peer.current=ActorFireEyeCurrent;peer.ctx=&read;peer.poseRead=NULL;
  if(!ActorFireEyeCurrent(&read))goto done;
- if(peer.eye.tick<c->now){
-  if(!ActorPoseReadBegin(&peer.entity,c->now,&read.prior))goto done;
-  peer.poseRead=&read.prior;
- }
+ if(!ActorMapOpponentPrior(&peer,&read.prior))goto done;
  if(!ActorLookFence(&peer)||!ActorLookTagMatrix(&peer,"BIP01 HEAD",matrix)||
     !ActorEyeMatrixOrigin(matrix,next.origin)||!ActorEyeHeading(matrix,next.forward)||
     !C1TeleportFinite(next.origin)||!C1TeleportFinite(next.forward)||
