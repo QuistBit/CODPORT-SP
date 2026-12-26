@@ -413,7 +413,7 @@ static int ActorInterestCurrent(C1MapInterestRead*q,uint64_t graph){
  return ActorMapMovementCheck(q->motion,graph)&&ActorLeaseValid(&q->target)&&
    cod1Sentients[q->target.sentientIndex].defaults.team==q->team&&
    ActorEnemyEndpoint(l,p)&&ActorEnemyEndpoint(&q->target,p+1)&&
-   !memcmp(q->point,p,sizeof(p));
+   ActorSameEndpoint(q->point,p)&&ActorSameEndpoint(q->point+1,p+1);
 }
 static int ActorInterestTrace(void*ctx,const float*a,const float*mins,const float*maxs,
  const float*b,unsigned pass,unsigned pass2,unsigned mask,int*blocked){
@@ -441,7 +441,7 @@ static int ActorInterestFacing(C1MapMovement*c,const float*from,float angles[3])
     !ActorInterestCurrent(&q,0))return 0;
  result=G_Cod1NodeInterest(c->graph,q.team,now,q.point,ActorInterestTrace,&q,&selected,origin);
  if(!result.receipt||result.receipt!=c->graph||!ActorInterestCurrent(&q,0)||
-    !ActorInterestTarget(l,&after)||memcmp(&after,&q.target,sizeof(after)))return 0;
+    !ActorInterestTarget(l,&after)||!ActorSameSenseOwner(&after,&q.target))return 0;
  /* Cache stores occur in Sentient order. Empty lookup preserves the
   * previous slot. Its fallback/valid bytes still belong to this graph. */
  for(unsigned j=0;j<2;j++)if(result.refresh[j]){
@@ -474,7 +474,7 @@ static int ActorMapReplanCheck(const C1MapReplan*c,uint64_t graph){
  return ActorMapMovementCheck(c->move,graph)&&ActorRouteParent(&l->entity,&parent)&&!parent.epoch&&
    cod1Sentients[l->sentientIndex].defaults.team==c->team&&
    !memcmp(c->planes,a->suppressionPlanes,sizeof(c->planes))&&
-   ActorEnemyEndpoint(l,&p)&&!memcmp(&c->nearest,&p,sizeof(p));
+   ActorEnemyEndpoint(l,&p)&&ActorSameEndpoint(&c->nearest,&p);
 }
 static int ActorMapReplanCurrent(void*ctx){
  return ActorMapReplanCheck(ctx,0);

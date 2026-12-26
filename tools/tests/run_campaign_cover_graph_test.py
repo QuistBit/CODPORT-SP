@@ -51,7 +51,7 @@ static int sight(void*ctx,const float*a,const float*mins,const float*maxs,const 
 enum {COD1_ACTOR_LEASE_ACTOR=1,COD1_ACTOR_LEASE_PLAYER=2,
       C1THREAT_INIT=2,COD1_ACTOR_CAPACITY=2,MAX_CLIENTS=1,CON_CONNECTED=2};
 typedef struct {unsigned slot,generation;} Ref;
-typedef struct {Ref entity;unsigned sentientIndex,actorIndex,kind;} cod1ActorLease_t;
+typedef struct {Ref entity;uint64_t serial;unsigned sentientIndex,actorIndex,kind;} cod1ActorLease_t;
 typedef struct {
  struct {int team;}defaults;
  int enemyKnown;
@@ -100,8 +100,33 @@ static int ActorRouteSight(void*ignored,const float*a,const float*mins,const flo
 }
 @ENDPOINT@
 @THREAT@
+static void compareCopies(void){
+ C1SentientPosition a={0},b;
+ cod1ActorLease_t l,m;
+ memset(&l,0,sizeof(l));l.entity.generation=3;l.serial=77;l.kind=COD1_ACTOR_LEASE_ACTOR;
+ /* Mismatching padding is intentional. Check that the fixture really
+  * has nonidentical object representations for the same two values. */
+ memset(&a,0,sizeof(a));memset(&b,0x55,sizeof(b));
+ b.graph=a.graph=42;b.slot=a.slot=83;b.valid=a.valid=1;b.fallback=a.fallback=0;
+ memcpy(b.origin,a.origin,sizeof(b.origin));
+ assert(memcmp(&a,&b,sizeof(a))&&ActorSameEndpoint(&a,&b));
+ memset(&m,0x69,sizeof(m));
+ m.entity=l.entity;m.serial=l.serial;m.sentientIndex=l.sentientIndex;
+ m.actorIndex=l.actorIndex;m.kind=l.kind;
+ assert(memcmp(&l,&m,sizeof(l))&&ActorSameSenseOwner(&l,&m));
+ #define CHANGE(field) ++b.field;assert(!ActorSameEndpoint(&a,&b));--b.field
+ CHANGE(graph);CHANGE(slot);CHANGE(valid);CHANGE(fallback);
+ CHANGE(origin[0]);CHANGE(origin[1]);CHANGE(origin[2]);
+ #undef CHANGE
+ b.origin[2]=-0.0f;assert(!ActorSameEndpoint(&a,&b));
+ #define CHANGE(field) ++m.field;assert(!ActorSameSenseOwner(&l,&m));--m.field
+ CHANGE(entity.slot);CHANGE(entity.generation);CHANGE(serial);CHANGE(kind);CHANGE(actorIndex);CHANGE(sentientIndex);
+ #undef CHANGE
+ puts("PASS endpoint and lease padding, all named field changes and signed zero");
+}
 static void publication(void){
- cod1ActorLease_t l={{0,3},0,0,COD1_ACTOR_LEASE_ACTOR},target={{1,4},1,1,COD1_ACTOR_LEASE_ACTOR};
+ compareCopies();
+ cod1ActorLease_t l={{0,3},77,0,0,COD1_ACTOR_LEASE_ACTOR},target={{1,4},78,1,1,COD1_ACTOR_LEASE_ACTOR};
  Path path;
  C1MapPerception read={&path,l};
  int visible;
@@ -384,7 +409,8 @@ def main():
     pose = (host / "g_cod1_actor_map_perception.inc").read_text(encoding="utf-8")
     a = route.index("static int ActorEnemyEndpoint(const cod1ActorLease_t*l,C1SentientPosition*point){")
     b = pose.index("typedef struct {\n const C1MapPerception*update;")
-    code = CHECK.replace("@ENDPOINT@", route[a:route.index("\n}", a) + 2])
+    same = route[route.index("static int ActorSameEndpoint("):route.index("static int ActorEnemyEndpoint(")]
+    code = CHECK.replace("@ENDPOINT@", same + route[a:route.index("\n}", a) + 2])
     code = code.replace("@THREAT@", pose[b:pose.index("static int ActorMapThreatSelect(", b)])
     finish = (host / "g_cod1_actor_damage_finish.inc").read_text(encoding="utf-8")
     a = finish.index("static int ActorDamagePenalizesCover(")

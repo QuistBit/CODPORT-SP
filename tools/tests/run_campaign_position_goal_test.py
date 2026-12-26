@@ -94,7 +94,7 @@ static int FreshBootstrapTarget(const cod1ActorLease_t*l){return placementOwner&
  * the same position, endpoint, team and plane checks as the wall retry. */
 typedef struct {struct {struct {cod1ActorLease_t lease;}owner;} clock;} TestFrame;
 typedef struct {TestFrame*owner;uint64_t graph,pathGraph;} C1MapMovement;
-typedef struct {unsigned slot;} C1SentientPosition;
+typedef struct {uint64_t graph;unsigned slot;unsigned char valid,fallback;float origin[3];} C1SentientPosition;
 typedef struct {C1MapMovement*move;unsigned planes[4],team;C1SentientPosition nearest;} C1MapReplan;
 static cod1ActorRecord_t cod1Actors[1];
 static int parented;
@@ -833,7 +833,8 @@ def main():
     code = FIXTURE.replace("@ACTUAL@", "\n".join(actual))
     step = (ROOT / "src/game/gsc_host/g_cod1_actor_path_step.inc").read_text(encoding="utf-8")
     assert "ActorRouteTrace,ActorMapReplanPinned,c" in function(step, "ActorMapWallPlan")
-    code = code.replace("@RETRY@", "\n".join(function(step, name) for name in (
+    endpoint = (ROOT / "src/game/gsc_host/g_cod1_actor_route.inc").read_text(encoding="utf-8")
+    code = code.replace("@RETRY@", function(endpoint, "ActorSameEndpoint") + "\n" + "\n".join(function(step, name) for name in (
         "ActorMapReplanCheck", "ActorMapReplanCurrent", "ActorMapReplanPinned")))
     vm = (ROOT / "tools/source-revisions/campaign/src/game/cod1_gsc/gsc_vm_locomotion_main.inc").read_text(encoding="utf-8")
     initial = [function(ready, "ActorMapDeathReady"),

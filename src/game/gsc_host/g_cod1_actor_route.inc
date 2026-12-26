@@ -33,6 +33,17 @@ static int ActorRouteParent(const GscEntityRef*ref,GscEntityRef*out) {
     return 1;
 }
 
+/* A second lookup constructs a new value. The x86 layout has alignment
+ * holes between the flags and origin, and after the last lease field.
+ * Compare all named fields, keeping the exact bits of each coordinate. */
+static int ActorSameEndpoint(const C1SentientPosition*a,const C1SentientPosition*b){
+ return a->graph==b->graph&&a->slot==b->slot&&a->valid==b->valid&&a->fallback==b->fallback&&
+  !memcmp(a->origin,b->origin,sizeof(a->origin));
+}
+static int ActorSameSenseOwner(const cod1ActorLease_t*a,const cod1ActorLease_t*b){
+ return ActorRefEqual(&a->entity,&b->entity)&&a->serial==b->serial&&a->kind==b->kind&&
+  a->actorIndex==b->actorIndex&&a->sentientIndex==b->sentientIndex;
+}
 static int ActorEnemyEndpoint(const cod1ActorLease_t*,C1SentientPosition*);
 static int ActorRouteSourceCurrent(const Cod1ActorRoute*c) {
     const cod1ActorRecord_t*actor;
@@ -50,8 +61,7 @@ static int ActorRouteSourceCurrent(const Cod1ActorRoute*c) {
         const C1SentientPosition*p=&c->endpoint;
         if(!sentient->enemyKnown||!ActorRefEqual(&sentient->enemy,&c->target.entity)||
            actor->goalGraphReceipt!=c->pursuitGraph||!ActorEnemyEndpoint(&c->target,&now)||
-           now.graph!=p->graph||now.slot!=p->slot||now.valid!=p->valid||now.fallback!=p->fallback||
-           memcmp(now.origin,p->origin,sizeof(now.origin)))return 0;
+           !ActorSameEndpoint(&now,p))return 0;
     }
     return actor->nativeDataInitialized&&actor->pathPlanning&&
         actor->defaults.cell0774==c->input.path.actor0774&&actor->pathGraphReceipt==c->pathReceipt&&
@@ -171,9 +181,7 @@ int G_Cod1ActorEnemyNodeCurrent(const C1EnemyNodeQuery*q){
     for(i=0;i<2;i++){
         C1SentientPosition now={0};
         const C1SentientPosition*before=q->point+i;
-        if(!ActorEnemyEndpoint(c->lease+i,&now) || now.graph!=before->graph ||
-           now.slot!=before->slot || now.valid!=before->valid || now.fallback!=before->fallback ||
-           memcmp(now.origin,before->origin,12))return 0;
+        if(!ActorEnemyEndpoint(c->lease+i,&now) || !ActorSameEndpoint(&now,before))return 0;
     }
     s=cod1Sentients+c->lease[0].sentientIndex;
     return s->enemyKnown && ActorRefEqual(&s->enemy,&c->lease[1].entity);

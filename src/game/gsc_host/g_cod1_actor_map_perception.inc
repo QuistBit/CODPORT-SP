@@ -152,12 +152,12 @@ static int ActorThreatPairSame(const C1ThreatNodeRead*q){
   if(!ActorEnemyEndpoint(l+i,point+i)||
      memcmp(cod1Sentients+l[i].sentientIndex,q->before+i,sizeof(q->before[i])))return 0;
  }
- return !memcmp(point,q->point,sizeof(point))&&
+ return ActorSameEndpoint(point,q->point)&&ActorSameEndpoint(point+1,q->point+1)&&
    ActorVisibilityBinding(cod1Actors+l->actorIndex,l+1)&&
    (q->update?(ActorMapPerceptionSame(q->update)&&
-      !memcmp(l,ActorMapSenseLease(q->update),sizeof(*l))):
+      ActorSameSenseOwner(l,ActorMapSenseLease(q->update))):
      cod1SpawnControllerScope.active&&
-     !memcmp(l,&cod1SpawnControllerScope.lease,sizeof(*l))&&!cod1SpawnControllerScope.cancelled);
+     ActorSameSenseOwner(l,&cod1SpawnControllerScope.lease)&&!cod1SpawnControllerScope.cancelled);
 }
 static int ActorThreatPairCurrent(const C1ThreatNodeRead*q){
  return ActorThreatPairSame(q)&&(q->update?ActorMapPerceptionCurrent(q->update):
@@ -179,7 +179,7 @@ static int ActorMapThreatNodeSight(const C1MapPerception*update,const cod1ActorL
  q.update=update;q.lease[0]=*l;q.lease[1]=*t;q.now=level.time;q.frame=level.framenum;
  for(i=0;i<2;i++){
   if(!ActorEnemyEndpoint(q.lease+i,q.point+i))return 0;
-  q.before[i]=cod1Sentients[q.lease[i].sentientIndex];
+  memcpy(q.before+i,cod1Sentients+q.lease[i].sentientIndex,sizeof(q.before[i]));
  }
  if(!ActorThreatPairCurrent(&q))return 0;
  result=G_Cod1NodeThreatPair(q.now,q.point,ActorThreatPairTrace,&q);
