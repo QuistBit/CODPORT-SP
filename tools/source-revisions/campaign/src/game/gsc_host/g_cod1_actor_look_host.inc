@@ -544,14 +544,15 @@ static int ActorLookInvoke(void*user,const GscActorLookRequest*input,GscActorLoo
      ActorGenericPrivate(input,sizeof(*input))||ActorGenericPrivate(out,sizeof(*out))||ActorGenericPrivate(error,cap)||
      !MapSessionBeginLook(input,current,ctx))return 0;
   if(q.method==GSC_ACTOR_LOOK_AIM_AT_POS){
-   C1ALCall c;
+   C1ALCall c;C1ActorPoseRead prior;
    GscActorLookReply result={0};
    if(!ActorLookBeginScope(&c,&q.entity,q.now_ms,input,sizeof(*input),&q,current,ctx,NULL,2))return 0;
    c.aimCommand=&scope;
    ok=ActorMapReceiverSelected(&input->entity,q.runtime_identity,q.now_ms,current,ctx,NULL,input,&scope)&&
       !memcmp(&scope.lease,&c.lease,sizeof(c.lease))&&ActorLookScope(&c)&&
       ActorGoalBuffers(input,sizeof(*input),out,sizeof(*out),error,cap)&&
-      ActorAimAtPos(&c,&q,&result,error,cap);
+      ActorMapAimBindPose(&c,&prior)&&ActorAimAtPos(&c,&q,&result,error,cap);
+   cod1ActorLookOperation.readStage=NULL;cod1ActorLookOperation.readBytes=0;
    cod1ActorLookOperation.busy=0;
    if(ok)*out=result;
    return ok;

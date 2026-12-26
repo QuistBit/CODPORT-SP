@@ -31,6 +31,7 @@ static int ActorMapTriggerPoseCurrent(const C1ActorMapCommand*m,const int*r){
 }
 /* Body blend staging has its own live-body fixture in the facial
  * test. This clock test uses a plain SetAnim with no notification. */
+static int ActorMapTriggerAim(const C1ActorMapCommand*m){return 0;}
 static int ActorMapTriggerPathEdit(const C1ActorMapCommand*m,const int*r){
  return 0;
 }

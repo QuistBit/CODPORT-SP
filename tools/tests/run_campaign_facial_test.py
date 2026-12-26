@@ -17,6 +17,8 @@ enum { C1GA_COUNT=12, GSC_ACTOR_ANIMATION_CLEAR=1, GSC_ACTOR_ANIMATION_SET=2,
        GSC_ACTOR_ANIMATION_KNOB=14, GSC_ACTOR_INTERRUPT_POINT=15, GSC_ACTOR_ANIMATION_FLAGGED_KNOB=16,
        GSC_ACTOR_ANIMATION_KNOB_ALL_RESTART=17, GSC_ACTOR_ANIMATION_KNOB_RESTART=19,
        GSC_ACTOR_ANIMATION_FLAGGED_SET=21, GSC_ACTOR_ANIMATION_FLAGGED_SET_RESTART=22 };
+enum {GSC_ACTOR_ANIMATION_AIM_NODES=18,GSC_ACTOR_LOOK_AIM_AT_POS=100};
+typedef struct {int method;} GscActorLookRequest;
 typedef struct { unsigned ordinal; } Bound;
 typedef struct { unsigned method; Bound animation[6]; unsigned scalar_bits[3]; char notify[80]; } GscActorAnimationRequest;
 typedef struct { char name[64]; } C1ActorXAnimCommand;
@@ -25,7 +27,7 @@ typedef struct { unsigned actorIndex;struct {unsigned epoch;} entity; } Lease;
 typedef struct { cod1ActorReadPhase_t phase;struct {Lease lease;}header;int scripted,frame; } C1ActorPoseRead;
 typedef struct {
  Lease lease;
- int now,lookNodes;
+ int now;const GscActorLookRequest*lookNodes;
  const C1ActorPoseRead*triggerPose;
  struct { unsigned instance; } view;
  GscActorAnimationRequest*q;
@@ -44,7 +46,7 @@ static C1MapClipRead clip;
 static c1XAnimRow_t row;
 static const char*name="";
 static int live=1,selected=1;
-typedef struct { int current;struct {int frame;} mapPath; } cod1ActorRecord_t;
+typedef struct { int current,alive;struct {int frame;} mapPath; } cod1ActorRecord_t;
 typedef struct {int count,nextNote,done,open,frame,tick,gameFrame,identity;} C1FaceFrame;
 static cod1ActorRecord_t cod1Actors[1];
 static C1FaceFrame cod1FaceFrames[1]={{0,0,1,0,5,500,10,7}};
@@ -65,6 +67,22 @@ static int ActorFaceCommandCanStage(const C1GARecord*r,const GscActorAnimationRe
  return provider&&r==cod1GenericActors&&q->animation[0].ordinal==9;
 }
 /* blend clock */
+typedef struct {
+ C1ActorMapCommand*aimCommand;const C1ActorPoseRead*poseRead;Lease lease;
+ int now,mapEye;struct {int tick;} eye;const void*source;unsigned entity;
+} C1ALCall;
+static C1ActorPoseRead previous;
+static struct {void*readStage;size_t readBytes;} cod1ActorLookOperation;
+static int settled=1,available=1,fieldStores;
+static int G_Cod1ActorReserveSettled(void){return settled;}
+static int ActorPoseReadBegin(const void*entity,int now,C1ActorPoseRead*read){
+ assert(entity&&now==500);*read=previous;return available;
+}
+static int ActorMapPathFields(C1ActorMapCommand*m){
+ if(!ActorMapPathDispatch(m))return 0;
+ ++fieldStores;return 1;
+}
+/* aim clocks */
 static int ActorGenericBinding(const Bound*b,unsigned id){return id==3;}
 static int ActorMapClipRead(unsigned n,unsigned epoch,C1MapClipRead*v){*v=clip;return clipAvailable&&n==9&&epoch==4;}
 static const c1XAnimRow_t*C1XAnimGet(const unsigned*t,unsigned n){return selected?&row:NULL;}
@@ -77,6 +95,7 @@ static int ActorMapPendingCommand(const cod1ActorRecord_t*a,const GscActorAnimat
 int main(void){
  C1ActorMapCommand m={0};
  GscActorAnimationRequest q={0};
+ GscActorLookRequest look={GSC_ACTOR_LOOK_AIM_AT_POS};
  C1MapClipRead save;
  const unsigned n=9;
  unsigned pass=0,deny=0;
@@ -89,8 +108,8 @@ int main(void){
   q.method=GSC_ACTOR_ANIMATION_SET;
   assert(!ActorMapBlendClock(&m));m.triggerPose=&prior;
   assert(!ActorMapBlendClock(&m));valid=wave=1;assert(ActorMapBlendClock(&m));
-#define BAD(x,bad) do{int saved=(x);(x)=(bad);assert(!ActorMapBlendClock(&m));(x)=saved;}while(0)
-  BAD(wave,0);BAD(valid,0);BAD(m.now,499);BAD(m.lookNodes,1);
+#define BAD(x,bad) do{unsigned char saved[sizeof(x)];memcpy(saved,&(x),sizeof(x));(x)=(bad);assert(!ActorMapBlendClock(&m));memcpy(&(x),saved,sizeof(x));}while(0)
+  BAD(wave,0);BAD(valid,0);BAD(m.now,499);BAD(m.lookNodes,&look);
   BAD(f->open,1);BAD(f->done,0);BAD(f->count,1);BAD(f->nextNote,1);
   BAD(prior.phase.gameFrame,8);BAD(prior.phase.previousTime,440);
   BAD(prior.header.lease.entity.epoch,8);BAD(prior.frame,0);BAD(prior.scripted,0);
@@ -104,7 +123,7 @@ int main(void){
   assert(ActorMapPathDispatch(&m)==prior.phase.generation);
   BAD(q.notify[0],0);BAD(q.animation[1].ordinal,n);BAD(q.animation[1].ordinal,C1GA_COUNT);
   BAD(q.animation[0].ordinal,0);BAD(q.animation[0].ordinal,C1GA_COUNT);
-  BAD(notes.pending[n],1);BAD(notes.pendingTick[n],450);BAD(wave,0);BAD(m.lookNodes,1);
+  BAD(notes.pending[n],1);BAD(notes.pendingTick[n],450);BAD(wave,0);BAD(m.lookNodes,&look);
   BAD(prior.phase.previousTime,400);BAD(f->open,1);
   --prior.phase.generation;assert(!ActorMapPathDispatch(&m));++prior.phase.generation;
   --prior.frame;assert(!ActorMapPathDispatch(&m));++prior.frame;
@@ -131,7 +150,7 @@ int main(void){
   memset(&q,0,sizeof(q));q.method=GSC_ACTOR_INTERRUPT_POINT;
   assert(!ActorMapTriggerPathEdit(&m,cod1GenericActors));
   assert(ActorMapPathDispatch(&m)==prior.phase.generation);
-  BAD(q.notify[0],'x');BAD(m.lookNodes,1);BAD(valid,0);BAD(wave,0);
+  BAD(q.notify[0],'x');BAD(m.lookNodes,&look);BAD(valid,0);BAD(wave,0);
   BAD(prior.phase.previousTime,400);BAD(prior.phase.gameFrame,8);
   BAD(prior.header.lease.entity.epoch,8);BAD(f->open,1);BAD(f->count,1);BAD(f->nextNote,1);
   BAD(cod1Actors[0].mapPath.frame,f->frame-1);
@@ -140,6 +159,36 @@ int main(void){
   --prior.phase.generation;assert(!ActorMapPathDispatch(&m));++prior.phase.generation;
   assert(ActorMapPathDispatch(&m)==prior.phase.generation&&f->tick==450&&cod1GenericActors[0].tick==450);
   puts("PASS no-argument interrupt on the closed combat pose and current trigger generation");
+  {
+   C1ActorPoseRead sampled;
+   C1ALCall c={0};
+   previous=prior;
+   m.triggerPose=NULL;q.method=GSC_ACTOR_ANIMATION_AIM_NODES;cod1Actors->alive=1;
+   assert(ActorMapPathFieldsAtClock(&m)&&!m.triggerPose&&fieldStores==1);
+   wave=0;assert(!ActorMapPathFieldsAtClock(&m)&&!m.triggerPose);wave=1;
+   settled=0;assert(!ActorMapPathFieldsAtClock(&m)&&!m.triggerPose);settled=1;
+   available=0;assert(!ActorMapPathFieldsAtClock(&m)&&!m.triggerPose);available=1;
+   previous.phase.generation--;assert(!ActorMapPathFieldsAtClock(&m));previous=prior;
+   q.scalar_bits[0]=1;assert(!ActorMapPathFieldsAtClock(&m));q.scalar_bits[0]=0;
+   cod1Actors->alive=0;assert(!ActorMapPathFieldsAtClock(&m));cod1Actors->alive=1;
+   q.notify[0]='x';assert(!ActorMapPathFieldsAtClock(&m));q.notify[0]=0;
+   assert(fieldStores==1&&!m.triggerPose);
+   m.q=NULL;m.lookNodes=&look;c.lease=m.lease;c.source=&look;c.aimCommand=&m;c.mapEye=2;c.now=500;c.eye.tick=450;
+   assert(ActorMapAimBindPose(&c,&sampled)&&c.poseRead==&sampled&&m.triggerPose==&sampled);
+   assert(cod1ActorLookOperation.readStage==&sampled&&cod1ActorLookOperation.readBytes==sizeof(sampled));
+   assert(ActorMapPathDispatch(&m)==prior.phase.generation&&ActorMapAimClockCurrent(&c,450));
+   BAD(wave,0);BAD(valid,0);BAD(look.method,0);BAD(cod1Actors->alive,0);BAD(cod1Actors->mapPath.frame,0);
+   BAD(sampled.header.lease.entity.epoch,8);BAD(sampled.phase.previousTime,440);BAD(f->open,1);
+   BAD(f->nextNote,1);BAD(f->done,0);BAD(f->count,1);BAD(m.q,&q);
+   c.poseRead=&previous;assert(!ActorMapAimClockCurrent(&c,450));c.poseRead=&sampled;
+   c.eye.tick=500;assert(!ActorMapAimClockCurrent(&c,500));c.eye.tick=450;
+   c.lease.entity.epoch++;assert(!ActorMapAimClockCurrent(&c,450));c.lease=m.lease;
+   c.source=NULL;assert(!ActorMapAimClockCurrent(&c,450));c.source=&look;
+   --sampled.phase.generation;assert(!ActorMapPathDispatch(&m));++sampled.phase.generation;
+   assert(ActorMapPathDispatch(&m)==prior.phase.generation&&f->tick==450&&cod1GenericActors->tick==450);
+   m.triggerPose=&prior;m.q=&q;m.lookNodes=NULL;cod1Actors->alive=0;
+   puts("PASS trigger SetAimAnims, AimAtPos, separate pose leases and preserved previous clock");
+  }
   memset(&q,0,sizeof(q));cod1Actors[0].mapPath.frame=0;
   puts("PASS named body transitions in the trigger wave and stale frame rejection");
   q.method=GSC_ACTOR_ANIMATION_FLAGGED_RESTART;q.animation[0].ordinal=n;
@@ -171,7 +220,7 @@ int main(void){
   clipAvailable=0;provider=1;
   BAD(wave,0);BAD(provider,0);BAD(valid,0);BAD(f->open,1);BAD(f->count,1);
   BAD(f->nextNote,1);BAD(f->done,0);BAD(prior.phase.gameFrame,8);
-  BAD(prior.header.lease.entity.epoch,8);BAD(m.lookNodes,1);
+  BAD(prior.header.lease.entity.epoch,8);BAD(m.lookNodes,&look);
   BAD(q.notify[0],0);BAD(q.method,GSC_ACTOR_ANIMATION_SET);
   BAD(notes.pending[n],1);BAD(notes.pendingTick[n],450);
   BAD(q.animation[0].ordinal,C1GA_COUNT);BAD(cod1GenericDefinitions[n].parent,3);
@@ -276,6 +325,11 @@ def main():
     first = step.index("static uint64_t ActorMapPathDispatch(")
     clock += "\n" + step[first:step.index("\n}", first) + 2]
     code = FIXTURE.replace("/* facial validation */", step[a:b] + pending).replace("/* blend clock */", clock)
+    immediate = (ROOT / "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_immediate_host.inc").read_text(encoding="utf-8")
+    aim = (ROOT / "src/game/gsc_host/g_cod1_actor_map_aim.inc").read_text(encoding="utf-8")
+    f = immediate[immediate.index("static int ActorMapPathFieldsAtClock("):immediate.index("static int ActorImmediateInvoke(")]
+    t = aim[aim.index("static int ActorMapAimClockCurrent("):aim.index("/* ClearGoal (47D440)")]
+    code = code.replace("/* aim clocks */", f + t)
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)
         (path / "face.c").write_text(code, encoding="utf-8")

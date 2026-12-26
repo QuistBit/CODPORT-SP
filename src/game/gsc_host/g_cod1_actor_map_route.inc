@@ -922,10 +922,10 @@ static uint64_t ActorMapPathDispatch(const C1ActorMapCommand*m){
  const C1ActorPoseRead*p=m->triggerPose;
  if(!ActorMapBlendClock(m))return 0;
  if(!p)return f->frame;
- if(m->lookNodes||!m->q||(m->q->method!=GSC_ACTOR_INTERRUPT_POINT&&
+ if(!f->frame||p->frame!=f->frame||f->frame==UINT64_MAX||p->phase.generation!=f->frame+1)return 0;
+ if(!ActorMapTriggerAim(m)&&(m->lookNodes||!m->q||(m->q->method!=GSC_ACTOR_INTERRUPT_POINT&&
     (m->q->method!=GSC_ACTOR_ANIMATION_SET||m->q->notify[0])&&
-    !ActorMapTriggerPathEdit(m,cod1GenericActors+m->lease.actorIndex))||
-    !f->frame||p->frame!=f->frame||f->frame==UINT64_MAX||p->phase.generation!=f->frame+1)return 0;
+    !ActorMapTriggerPathEdit(m,cod1GenericActors+m->lease.actorIndex))))return 0;
  return p->phase.generation;
 }
 static int ActorMapPathCommandCurrent(C1ActorMapCommand*m,int take){

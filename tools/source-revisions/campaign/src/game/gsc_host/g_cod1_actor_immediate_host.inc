@@ -222,6 +222,21 @@ static int ActorMapSelectTurret(C1ActorMapCommand*m){
  a->turretAnim11B4=q->animation[0].ordinal;
  return 1;
 }
+/* Pin the previous pose only for the lifetime of this command. Both
+ * ActorMapPathReview calls validate it, including after current(). */
+static int ActorMapPathFieldsAtClock(C1ActorMapCommand*m){
+ C1ActorPoseRead prior;
+ int ok;
+ if(m->triggerPose)return 0;
+ if(m->q->method!=GSC_ACTOR_ANIMATION_AIM_NODES||
+    cod1GenericActors[m->lease.actorIndex].tick==m->now)return ActorMapPathFields(m);
+ if(!G_Cod1ActorReserveSettled()||!ActorMapTriggerAim(m)||
+    !ActorPoseReadBegin(&m->lease.entity,m->now,&prior))return 0;
+ m->triggerPose=&prior;
+ ok=ActorMapPathFields(m);
+ m->triggerPose=NULL;
+ return ok;
+}
 static int ActorImmediateInvoke(void*unused,const GscActorAnimationRequest*input,char*error,size_t cap,int(*current)(void*),void*ctx){
  GscActorAnimationRequest q;int owned,ok,kind=4;C1ActorMapCommand scope,*mapCommand=NULL;
  if(!input||!current||!ActorGoalBuffers(input,sizeof(*input),NULL,0,error,cap)||ActorImmediatePrivate(input,sizeof(*input))||ActorImmediatePrivate(error,cap))return 0;
@@ -240,8 +255,12 @@ static int ActorImmediateInvoke(void*unused,const GscActorAnimationRequest*input
   if(input->method==GSC_ACTOR_ANIMATION_ANIM_MODE||
      (input->method==GSC_ACTOR_ANIMATION_ORIENT_MODE&&cod1ActorReserve.record&&
       !cod1Actors[scope.lease.actorIndex].alive&&cod1Actors[scope.lease.actorIndex].scriptedController.currentSource==GSC_MAP_DEATH)||
-     (input->method==GSC_ACTOR_ANIMATION_AIM_NODES&&cod1Actors[scope.lease.actorIndex].mapPath.frame))
-   return cod1Actors[scope.lease.actorIndex].mapPath.frame&&ActorMapPathFields(mapCommand);
+     (input->method==GSC_ACTOR_ANIMATION_AIM_NODES&&cod1Actors[scope.lease.actorIndex].mapPath.frame)){
+   ok=cod1Actors[scope.lease.actorIndex].mapPath.frame&&ActorMapPathFieldsAtClock(mapCommand);
+   if(!ok&&error&&cap&&!error[0])snprintf(error,cap,"path fields tick=%d tree=%d",
+      scope.now,cod1GenericActors[scope.lease.actorIndex].tick);
+   return ok;
+  }
   if(ActorFaceCommandCanStage(cod1GenericActors+scope.lease.actorIndex,input))return ActorMapFaceCommand(mapCommand);
   if(ActorMapFacialPose(input))return ActorMapBlendCommand(mapCommand,1);
   if(cod1Actors[scope.lease.actorIndex].mapPath.frame&&

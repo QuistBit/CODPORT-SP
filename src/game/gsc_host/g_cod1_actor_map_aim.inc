@@ -22,6 +22,29 @@ static int ActorMapAimClips(const unsigned nodes[6],uint64_t epoch,C1MapClipRead
  }
  return 1;
 }
+/* A resumed AimAtPos reads TAG_EYE and stages its six targets against
+ * one committed pose. Sampling must not drive the next actor step. */
+static int ActorMapAimClockCurrent(const C1ALCall*c,int tick){
+ const C1ActorMapCommand*m=c->aimCommand;
+ const C1ActorPoseRead*p=c->poseRead;
+ if(!m||m->q||!m->lookNodes||m->lookNodes!=c->source||c->mapEye!=2||
+    m->triggerPose!=p||m->now!=c->now||c->eye.tick!=tick||
+    memcmp(&m->lease,&c->lease,sizeof(m->lease)))return 0;
+ if(!p)return tick==c->now;
+ return tick<c->now&&p->phase.previousTime==tick&&
+        ActorMapTriggerPoseCurrent(m,cod1GenericActors+c->lease.actorIndex);
+}
+static int ActorMapAimBindPose(C1ALCall*c,C1ActorPoseRead*prior){
+ C1ActorMapCommand*m=c->aimCommand;
+ if(!m||m->triggerPose||c->poseRead||c->eye.tick>c->now)return 0;
+ if(c->eye.tick<c->now){
+  if(!ActorMapTriggerAim(m)||!G_Cod1ActorReserveSettled())return 0;
+  cod1ActorLookOperation.readStage=prior;cod1ActorLookOperation.readBytes=sizeof(*prior);
+  if(!ActorPoseReadBegin(&c->entity,c->now,prior))return 0;
+  c->poseRead=m->triggerPose=prior;
+ }
+ return ActorMapAimClockCurrent(c,cod1GenericActors[c->lease.actorIndex].tick);
+}
 /* ClearGoal (47D440) leaves a sync group's last selected leaf intact.
  * It carries no delivery once the token, cursor and registration have
  * gone. Require a real leaf of that group and keep it for normal XAnim
@@ -43,9 +66,8 @@ static int ActorMapAimTransaction(C1AimPosition*pos,char*error,size_t cap){
  unsigned j,p,nodes[6];
  C1MapClipRead clips[6];
  int live,ok=0,stage=0;
- if(!m||m->lookNodes!=c->source||m->q||m->current!=c->current||m->ctx!=c->ctx||
-    memcmp(&m->lease,&c->lease,sizeof(c->lease))||c->mapEye!=2||c->poseRead||
-    c->eye.tick!=c->now||!ActorAimScope(pos)||!ActorMapReviewOwner(m,&a,0)||
+ if(!m||m->current!=c->current||m->ctx!=c->ctx||
+    !ActorMapAimClockCurrent(c,pos->graph.tick)||!ActorAimScope(pos)||!ActorMapReviewOwner(m,&a,0)||
     !ActorMapPathCommandCurrent(m,0))goto done;
  /* A pending name belongs to its original animation. No implicit
   * cancellation or cursor transfer on the six affected paths. */
@@ -72,7 +94,7 @@ static int ActorMapAimTransaction(C1AimPosition*pos,char*error,size_t cap){
  cod1MapReview=&a;cod1GenericOperation.busy=1;
  live=c->current(c->ctx)==1;
  cod1GenericOperation.busy=0;cod1MapReview=NULL;
- if(!live||!ActorAimScope(pos)||!ActorMapReviewOwner(m,&a,1)||!ActorMapReviewRows(&a,r,1)||
+ if(!live||!ActorAimScope(pos)||!ActorMapAimClockCurrent(c,pos->graph.tick)||!ActorMapReviewOwner(m,&a,1)||!ActorMapReviewRows(&a,r,1)||
     !ActorMapAimClips(nodes,c->epoch,clips,1)||!ActorMapPathCommandCurrent(m,1)||!C1XAnimApply(&a.tx))goto done;
  edit.tx=a.tx;
  ActorXAnimPublishRows(&edit);ActorMapFaceProject(i);ok=1;

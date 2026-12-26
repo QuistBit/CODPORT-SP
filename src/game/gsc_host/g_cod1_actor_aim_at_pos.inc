@@ -76,9 +76,23 @@ static int ActorAimAtPos(C1ALCall*c,const GscActorLookRequest*q,GscActorLookRepl
  phase=2;
  if(!m->actor.aimNodesSet||m->actor.aimNodesRuntime!=q->runtime_identity||m->actor.aimNodesCatalog!=q->catalog_identity||
     !m->graph.used||!m->graph.nodes||!m->graph.notify||!m->graph.names||m->graph.runtime!=q->runtime_identity||m->graph.catalog!=q->catalog_identity||
-    memcmp(&m->graph.lease,&c->lease,sizeof(c->lease))||m->graph.tick!=c->now||!ActorAimFence(m))goto done;
+    memcmp(&m->graph.lease,&c->lease,sizeof(c->lease)))goto done;
+#ifdef C1_ACTOR_MAP_AIM
+ if(c->aimCommand){
+  if(!ActorMapAimClockCurrent(c,m->graph.tick))goto done;
+ }else
+#endif
+ if(m->graph.tick!=c->now)goto done;
+ if(!ActorAimFence(m))goto done;
  phase=3;for(i=0;i<6;i++)if(!ActorAimLeaf(m->actor.aimNodes154[i]))goto done;
- phase=4;if(!ActorLookPreparePose(c)||!ActorAimFence(m))goto done;
+ phase=4;
+#ifdef C1_ACTOR_MAP_AIM
+ if(c->aimCommand&&c->poseRead){
+  if(!ActorMapAimClockCurrent(c,m->graph.tick))goto done;
+ }else
+#endif
+ if(!ActorLookPreparePose(c))goto done;
+ if(!ActorAimFence(m))goto done;
  /* The public tag provider cannot write into another operation's private
   * snapshot. Receive on this stack, revalidate, then copy into our owner. */
  phase=5;if(!ActorLookTagWorld(c,"TAG_EYE",eye,angles)||!ActorAimFence(m))goto done;

@@ -264,6 +264,17 @@ static int ActorMapTriggerInterrupt(const C1ActorMapCommand*m){
   if(q->animation[n].ordinal)return 0;
  return !q->scalar_bits[0]&&!q->scalar_bits[1]&&!q->scalar_bits[2];
 }
+/* The aim thread can wake in the same trigger bucket as its preceding
+ * SetAnimKnob. The six binding stores and the subsequent Look command
+ * have independent instruction receipts. Neither steps the Actor clock. */
+static int ActorMapTriggerAim(const C1ActorMapCommand*m){
+ const GscActorAnimationRequest*q=m->q;
+ const cod1ActorRecord_t*a=cod1Actors+m->lease.actorIndex;
+ if(!a->alive||!a->mapPath.frame||!!q==!!m->lookNodes)return 0;
+ if(!q)return m->lookNodes->method==GSC_ACTOR_LOOK_AIM_AT_POS;
+ return q->method==GSC_ACTOR_ANIMATION_AIM_NODES&&!q->notify[0]&&
+        !q->scalar_bits[0]&&!q->scalar_bits[1]&&!q->scalar_bits[2];
+}
 /* A sound waiter may run in the same pre-Actor VM wave as a brush
  * activation. Keep the notification on the real facial tree and let
  * the upcoming Actor clock, not the command, advance it. */
@@ -271,9 +282,9 @@ static int ActorMapTriggerPoseCurrent(const C1ActorMapCommand*m,const C1GARecord
  const C1ActorPoseRead*p=m->triggerPose;
  const C1FaceFrame*f=cod1FaceFrames+m->lease.actorIndex;
  const GscActorAnimationRequest*q=m->q;
- return p&&q&&!m->lookNodes&&
+ return p&&(ActorMapTriggerAim(m)||(q&&!m->lookNodes&&
     ((q->method==GSC_ACTOR_ANIMATION_SET&&!q->notify[0])||
-     ActorMapTriggerPathEdit(m,r)||ActorMapTriggerFaceEdit(m,r)||ActorMapTriggerInterrupt(m))&&
+     ActorMapTriggerPathEdit(m,r)||ActorMapTriggerFaceEdit(m,r)||ActorMapTriggerInterrupt(m))))&&
     p->scripted&&p->frame&&f->done==1&&!f->open&&!f->count&&!f->nextNote&&
     p->phase.previousTime==r->tick&&p->phase.gameFrame==level.framenum&&
     !memcmp(&p->header.lease,&m->lease,sizeof(m->lease))&&
