@@ -138,12 +138,18 @@ static int ActorImmediateInvokeCore(void*unused,const GscActorAnimationRequest*i
  }
  else if(q.method==GSC_ACTOR_ANIMATION_ORIENT_ERROR_PREFIX){
   static const GscAnimationLengthRequest emptyAnimation[6]={{0}};
-  if(!memchr(q.notify,0,sizeof(q.notify))||strcmp(q.notify,"face angle")||q.scalar_bits[0]||q.scalar_bits[1]||q.scalar_bits[2]||
+  if(!memchr(q.notify,0,sizeof(q.notify))||(strcmp(q.notify,"face angle")&&strcmp(q.notify,"face direction"))||
+     q.scalar_bits[0]||q.scalar_bits[1]||q.scalar_bits[2]||
      memcmp(q.animation,emptyAnimation,sizeof(emptyAnimation)))return 0;
  }
  else if(q.method==GSC_ACTOR_ANIMATION_ORIENT_MODE){
-  if(!memchr(q.notify,0,sizeof(q.notify))||(strcmp(q.notify,"face default")&&strcmp(q.notify,"face angle")&&strcmp(q.notify,"face current")&&strcmp(q.notify,"face enemy")&&strcmp(q.notify,"face motion")))return 0;
-  if(!strcmp(q.notify,"face angle")&&!C1AI14_OrientAngle(q.scalar_bits[0],staged))return 0;
+  if(!memchr(q.notify,0,sizeof(q.notify))||(strcmp(q.notify,"face default")&&strcmp(q.notify,"face angle")&&
+     strcmp(q.notify,"face direction")&&strcmp(q.notify,"face current")&&strcmp(q.notify,"face enemy")&&strcmp(q.notify,"face motion")))return 0;
+  if(!strcmp(q.notify,"face direction")){
+   static const GscAnimationLengthRequest emptyAnimation[6]={{0}};
+   if(memcmp(q.animation,emptyAnimation,sizeof(emptyAnimation))||
+      !C1AI14_OrientDirection(q.scalar_bits,staged))return 0;
+  }else if(!strcmp(q.notify,"face angle")&&!C1AI14_OrientAngle(q.scalar_bits[0],staged))return 0;
  }
  else if(q.method==GSC_ACTOR_ANIMATION_UPDATE_PRONE){unsigned i;for(i=0;i<2;i++)if(!ActorGenericBinding(q.animation+i,q.runtime_identity))return 0;for(i=0;i<3;i++){uint32_t bits=q.scalar_bits[i];if(bits>>31||(bits&0x7fffffff)>0x44160000u||((bits&0x7fffffff)&&!(bits&0x7f800000u)))return 0;}if(!C1AI14_ExitFresh(cod1Actors[lease.actorIndex].nativeData.actor.zeroCells))return 0;}
  else {uint32_t bits=q.scalar_bits[0];if(bits>>31||(bits&0x7fffffff)>0x44160000u||((bits&0x7fffffff)&&!(bits&0x7f800000u)))return 0;if(!C1AI14_ExitFresh(cod1Actors[lease.actorIndex].nativeData.actor.zeroCells))return 0;}
@@ -168,11 +174,12 @@ static int ActorImmediateInvokeCore(void*unused,const GscActorAnimationRequest*i
   /* Canonical allocation-owned angles preserve native untouched cells. */
   cells[0]=c->actor.defaults.allocation.cell0134;
   memcpy(cells+1,c->actor.orientAngles138,12);
-  if(!strcmp(q.notify,"face angle")){if(!C1AI14_OrientAngle(q.scalar_bits[0],staged))goto done;}
-  else if(!strcmp(q.notify,"face current")){
+  /* Direct angles and directions were staged before the callbacks.
+   * Their input and receiver are still the ones checked above. */
+  if(!strcmp(q.notify,"face current")){
    if(c->actor.desiredAngleUnavailable||(c->actor.desiredAngle148&0x7fffffff)>0x49742400u||
       !C1AI14_OrientCurrent(cells,c->actor.desiredAngle148,staged))goto done;
-  }else{
+  }else if(strcmp(q.notify,"face angle")&&strcmp(q.notify,"face direction")){
    if(!C1AI14_OrientDefault(cells,staged))goto done;
    /* 68E1E. The generic entry clears +144 and preserves the three
     * angle words. 55840 resolves the live target at movement time. */

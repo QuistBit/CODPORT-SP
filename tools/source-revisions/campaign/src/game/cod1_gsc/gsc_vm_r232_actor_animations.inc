@@ -446,6 +446,12 @@ static int actor_animation_invoke(GscRuntime *r,const Value *receiver,int descri
                 else if(args[1].kind==V_UNDEFINED||args[1].kind==V_VECTOR||args[1].kind==V_LOCALIZED_STRING)orientError=2;
                 else orientHold=2;
                 if(orientError==2)q.method=GSC_ACTOR_ANIMATION_ORIENT_ERROR_PREFIX;
+            }else if(!strcmp(q.notify,"face direction")){
+                /* 68DD3 writes mode 1 before GetVector(1). The caller
+                 * can release its operands during receiver validation. */
+                if(argc<2||args[1].kind!=V_VECTOR){
+                    orientError=3;q.method=GSC_ACTOR_ANIMATION_ORIENT_ERROR_PREFIX;
+                }else memcpy(saved.angle.vector,args[1].vector,sizeof(saved.angle.vector));
             }else if(strcmp(q.notify,"face default")&&strcmp(q.notify,"face current")&&strcmp(q.notify,"face enemy")&&strcmp(q.notify,"face motion"))orientHold=1;
         }
     }else if(kind==GSC_ACTOR_ANIMATION_ANIM_MODE){
@@ -528,7 +534,13 @@ static int actor_animation_invoke(GscRuntime *r,const Value *receiver,int descri
         if(orientHold){r->entity_method_busy=0;return rfail(r,line,orientHold==2?
             "OrientMode STRING GetFloat conversion HOLD (not a native getter failure)":
             "OrientMode GetConstString coercion or mode outside selected domain HOLD");}
-        if(!orientError&&!strcmp(q.notify,"face angle")){
+        if(!orientError&&!strcmp(q.notify,"face direction")){
+            memcpy(q.scalar_bits,saved.angle.vector,sizeof(q.scalar_bits));
+            for(i=0;i<3;i++)if((q.scalar_bits[i]&0x7f800000u)==0x7f800000u){
+                r->entity_method_busy=0;return rfail(r,line,"face direction requires a finite vector");
+            }
+            original=q;
+        }else if(!orientError&&!strcmp(q.notify,"face angle")){
             if(!actor_animation_float(r,&saved.angle,line,1,q.scalar_bits)||
                (q.scalar_bits[0]&0x7fffffffu)>0x49742400u){r->entity_method_busy=0;return rfail(r,line,"face angle requires one finite bounded angle (port domain HOLD)");}
             original=q;
@@ -557,11 +569,13 @@ static int actor_animation_invoke(GscRuntime *r,const Value *receiver,int descri
     }
     if(!call_current(call_context))goto retired;
     if(ok!=1||memcmp(&q,&original,sizeof(q)))goto refused;
-    if(orientError==2){
+    if(orientError==2||orientError==3){
         /* Host1 acknowledges only the two committed stores. The original
          * script call still fails; no angle setter or success continuation. */
         if(source){int accepted=r243_source_end(r,&dispatch,1);source=0;if(!accepted)goto refused;}
-        r->entity_method_busy=0;return rfail(r,line,"OrientMode GetFloat(1) failed after committed face-angle prefix");
+        r->entity_method_busy=0;
+        if(orientError==3)return rfail(r,line,"OrientMode GetVector(1) failed after committed face-direction prefix");
+        return rfail(r,line,"OrientMode GetFloat(1) failed after committed face-angle prefix");
     }
     if(source){int accepted=r243_source_end(r,&dispatch,1);source=0;if(!accepted)goto refused;}
     if(guarded)r243CommandActive=NULL;r->entity_method_busy=0;return 1;

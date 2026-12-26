@@ -451,7 +451,7 @@ def source():
         actor("registry", "static float ActorFloatFromBits(", "\n}") + "\n}",
         actor("registry", "static int ActorQuantizeAngle(", "int G_Cod1ActorInitializeNativeData("),
         actor("locomotion_select", "static int ActorMapDeathPlayback(", "static int ActorMapRouteDomain("),
-        actor("path_step", "static int ActorMapManualPosition(", "static int ActorMapMotionStep("),
+        actor("path_step", "static int ActorMapManualPosition(", "\n}") + "\n}",
         actor("reserve", "/* LerpPosition owns", "static uint64_t ActorPredictionResources("),
         actor("locomotion_select", "static int ActorMapReservedMain(", "static int ActorLocomotionAnimationScope("),
         actor("map_clock", '#include "g_cod1_map_clock.h"', "/* Map clock calls never overlap."),
