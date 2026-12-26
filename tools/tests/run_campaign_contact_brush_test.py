@@ -47,6 +47,10 @@ static int hit,clockOk,generation[6],probes,offers,recipient,fail,queued,history
 static int G_Cod1PathTriggerMultipleCurrent(const GscEntityRef*r){
  return r->epoch==17&&r->slot>0&&r->slot<=3&&generation[r->slot]==r->generation;
 }
+static int G_Cod1PathTriggerHurtCurrent(const GscEntityRef*r){
+ return G_Cod1PathTriggerMultipleCurrent(r)&&g_entities[r->slot].r.contents==0x405c0008u&&
+        g_entities[r->slot].classname&&!strcmp(g_entities[r->slot].classname,"trigger_hurt");
+}
 static int authored[6];
 static int Cod1PathProjectionRecord(const GscEntityRef*r){
  return r->epoch==17&&r->slot>=1&&r->slot<=3&&g_entities[r->slot].spawnflags==authored[r->slot];
@@ -192,7 +196,28 @@ static void area(void){
  assert(!G_Cod1MapEmptyContacts(&a,2,current,&clockOk)&&!offers&&!probes&&!queued);
  puts("PASS physical team area, exact capsule, separate secondary mask, stale or mismatched lists");
 }
+static void hurt(int at){
+ C1NWRow*v=cod1ContactWorld.rows+at;
+ gentity_t*e=g_entities+v->ref.slot;
+ e->classname="trigger_hurt";e->r.contents=0x405c0008u;
+ e->r.linked=e->r.bmodel=1;v->shape=e->r;v->kind=36;
+}
 static void teams(void){
+ for(int i=1;i<=4;i*=2){
+  reset(1,2,3);hurt(0);hurt(1);multiple(2,i);
+  cod1ContactWorld.teamMask=i<<18;hit=14;
+  order[0]=2;order[1]=3;order[2]=1;
+  assert(run()==2&&queued==3&&history[0]==2&&history[1]==3&&history[2]==1);
+  reset(1,2,3);hurt(0);hit=4;
+  assert(run()==2&&offers==1&&!queued);
+  reset(1,2,3);hurt(0);hit=2;fail=6;
+  assert(!run()&&!queued);
+  reset(1,2,3);hurt(0);hit=2;fail=10;
+  assert(!run()&&!queued);
+  reset(1,2,3);hurt(0);hit=2;g_entities[1].r.contents^=8;
+  assert(!run()&&!offers);
+ }
+ puts("PASS hurt, multiple, damage brush mix across three teams, stale touch, missed claim");
  C1CWWorld*w=&cod1ContactWorld;
  for(int k=1;k<=4;k*=2)for(int other=0;other<4;other++){
   const int bits=k|(other<<3);

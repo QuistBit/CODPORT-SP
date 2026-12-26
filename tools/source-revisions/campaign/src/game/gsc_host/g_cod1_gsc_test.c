@@ -1202,7 +1202,7 @@ static C1MCBinding gscMapClockBinding;
 enum { GSC_FRAME_BEGIN, GSC_FRAME_NATIVE, GSC_FRAME_POST, GSC_FRAME_ACTORS };
 static struct {
     int stage,nativeStage,actorClockPaused,nextRunner,profile;
-    unsigned profileElapsed;
+    unsigned profileElapsed,hurtCount,hurtDelivery;
     uint64_t generation,sessionId;
     C1MCCursor mapClock;
 } gscFrameCursor;
@@ -2886,14 +2886,18 @@ int G_Cod1GscTestPreparePlacedResources(void){
 /* This is the contact host's single-use offer after the two touch
  * events. A running VM can append to the ordinary queue but cannot
  * recurse into Session notification if the queue is full. */
+static int GscHurtActorActivate(const GscEntityRef *,uint64_t,
+    const GscEntityRef *,int (*)(void *),void *);
 extern int G_Cod1MapActorTriggerClaim(const GscEntityRef*,uint64_t,int,
  const GscEntityRef*,int(*)(void*),void*);
 int G_Cod1MapActorTriggerOffer(const GscEntityRef*actor,uint64_t serial,int now,
  const GscEntityRef*brush,int(*world)(void*),void*contact){
     gentity_t before;
     if(!world||!serial||now!=level.time||!GscMapTriggerSelected()||
-       !G_Cod1MapActorTriggerClaim(actor,serial,now,brush,world,contact)||
-       !G_Cod1PathTriggerMultipleCurrent(brush))return 0;
+       !G_Cod1MapActorTriggerClaim(actor,serial,now,brush,world,contact))return 0;
+    if(G_Cod1PathTriggerRole(brush)==16)
+        return GscHurtActorActivate(actor,serial,brush,world,contact);
+    if(!G_Cod1PathTriggerMultipleCurrent(brush))return 0;
     before=g_entities[brush->slot];
     if(!before.classname||(strcmp(before.classname,"trigger_multiple")&&strcmp(before.classname,"trigger_once"))||
        !(before.spawnflags&7)||
@@ -3434,6 +3438,7 @@ int G_Cod1GscTestEntityUseEvent( struct gentity_s *owner, struct gentity_s *play
 
 #include "g_cod1_combat_events.inc"
 #include "g_cod1_damage_command.inc"
+#include "g_cod1_hurt_actor_host.inc"
 
 static void GscTestMapEnd(int beforeLoad){
     char error[GSC_SESSION_ERROR_CAP];

@@ -264,6 +264,7 @@ static int ActorMapProneFrame(C1MapPoseCall*);
 static int ActorMapLookFrame(C1MapPoseCall*,int*);
 static int ActorMapDeathGroundFrame(C1MapPoseCall*);
 #include "../cod1_gsc/gsc_damage_command.h"
+#include "g_cod1_actor_hurt.inc"
 extern int G_Cod1GscMapDeferredEvent(const C1MCRequest*,const C1MCPrepared*,int,int32_t);
 /* 4E6E8..4E743 (E0467). One tail per outer Think, after all controller
  * visits. A previously prevented death depends on the prospective stack,
@@ -282,6 +283,7 @@ static int ActorMapDeferredHit(C1MapPoseCall*c){
  float point[3],coefficient;
  /* D0 survives the native handler. A pending or entered death never
   * schedules another hit. A later allocation has its own zeroed D0. */
+ if(!G_Cod1GscHurtDrain(q,c->borrowed))return 0;
  if(!a->alive||!a->deathPendingD0)return 1;
  if(!ActorMapPublishCurrent(c)||
     !G_Cod1ActorDamageDeferredRead(l->entity,l->serial,&amount))return 0;

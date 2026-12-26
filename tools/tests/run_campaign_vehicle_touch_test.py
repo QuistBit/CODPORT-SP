@@ -6,6 +6,59 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 GAME = ROOT / "tools/source-revisions/campaign/src/game"
+HURT_HOST = r"""
+#include "gsc_host/g_cod1_script_damage_plan.h"
+enum {GSC_FRAME_ACTORS=5,C1MC_CAPACITY=4,COD1_ACTOR_CAPACITY=1,COD1_ACTOR_LEASE_ACTOR=1,
+      GSC_EVENT_NUMBER=2,DD_CHECK=0,DD_DAMAGE=1,DD_DEATH=2,C1_DAMAGE_IGNORED=1,C1_DAMAGE_APPLIED=2};
+typedef struct {GscEntityRef entity;uint64_t serial;int actorIndex,kind;} cod1ActorLease_t;
+typedef struct {cod1ActorLease_t lease;int body;} C1MCPrepared;
+typedef struct {uint64_t generation;int now,gameFrame;
+ struct {struct{uint64_t id;}bank;struct{uint64_t runtime;}key;}binding;} C1MCRequest;
+typedef struct {unsigned controller,count;C1MCRequest q;C1MCPrepared owners[C1MC_CAPACITY];} C1MCCursor;
+typedef struct {GscEntityRef owner;uint64_t serial;int nativeDataInitialized,deathPendingD0,allowDeathCC;
+ struct {struct {int nativeKind,takedamage;}entity;}nativeData;} cod1ActorRecord_t;
+typedef struct {int tracked,sourceTracked;GscEntityRef owner;GscEventValue attacker;} GscCombatEventTicket;
+static struct {unsigned hurtCount,hurtDelivery;int stage;C1MCCursor mapClock;} gscFrameCursor;
+static struct {float values[3];}cod1DamageTable;
+static cod1ActorRecord_t cod1Actors[1];
+static int ignore,finished,afterDeath,state9;
+static int ActorRefEqual(const GscEntityRef*x,const GscEntityRef*y){return GscVehicleRef(x,y);}
+static int ActorLeaseValid(const cod1ActorLease_t*l){return l->serial==71&&G_Cod1EntitySameAllocation(&l->entity);}
+static cod1ActorRecord_t* ActorDamageRecord(GscEntityRef r,uint64_t serial){
+ return serial==71&&G_Cod1EntitySameAllocation(&r)?cod1Actors:NULL;
+}
+static int ActorDamageFilter(const cod1ActorRecord_t*a,uint64_t rt){
+ assert(rt==17&&a==cod1Actors);return ignore?C1_DAMAGE_IGNORED:C1_DAMAGE_APPLIED;
+}
+static int G_Cod1DamageTableCurrent(uint64_t epoch){return epoch==91;}
+static cod1ActorCriticalState_t ActorStateQueueKernel(cod1ActorRecord_t*a){
+ cod1ActorCriticalState_t s={0};s.stack[0]=4;
+ if(state9){s.top=1;s.stack[1]=9;}return s;
+}
+static int ActorDamageProjection(cod1ActorRecord_t*a,uint64_t rt,int killed,void*sentient,
+ const GscEntityRef*b,int physical,cod1ActorCriticalState_t*out,void*gun){
+ assert(!sentient&&b&&b->slot==4&&b->epoch==91&&physical&&!gun);
+ return changes==14?SD_INVALID:SD_PENDING;
+}
+static int ActorDamageFinish(GscEntityRef r,uint64_t serial,uint64_t rt,const float *point,
+ const C1ScriptDamage*plan,int killed,void*sentient,const GscEntityRef*b,unsigned location,int physical,void*gun){
+ assert(r.slot==2&&serial==71&&rt==17&&!plan->hasDirection&&physical&&!gun&&!location&&
+  !sentient&&b->slot==4&&point[0]==0&&point[1]==0&&point[2]==0);
+ finished++;afterDeath=killed;return 1;
+}
+static int G_Cod1GscMapPoseCurrent(const C1MCRequest*q,const C1MCPrepared*r){
+ return q==&gscFrameCursor.mapClock.q&&q->now==level.time&&q->gameFrame==level.framenum&&r==gscFrameCursor.mapClock.owners;
+}
+static void G_Cod1GscTestCombatCapture(gentity_t*actor,gentity_t*brush,GscCombatEventTicket*t){
+ t->tracked=G_Cod1EntityCapture(actor,&t->owner);
+ t->sourceTracked=G_Cod1EntityCapture(brush,&t->attacker.entity);t->attacker.kind=GSC_EVENT_ENTITY;
+}
+static int GscTestCombatSourceCurrent(GscCombatEventTicket*t){return G_Cod1EntitySameAllocation(&t->attacker.entity);}
+static int G_Cod1GscTestCombatCurrent(GscCombatEventTicket*t){return G_Cod1EntitySameAllocation(&t->owner);}
+#include "gsc_host/g_cod1_actor_hurt.inc"
+#include "gsc_host/g_cod1_hurt_actor_host.inc"
+"""
+
 CHECK = r"""
 #include <assert.h>
 #include <limits.h>
@@ -19,9 +72,9 @@ CHECK = r"""
 #define GSC_EVENT_ENTITY 1
 typedef float vec3_t[3];
 typedef struct {unsigned slot,generation;uint64_t epoch;} GscEntityRef;
-typedef struct {int kind;GscEntityRef entity;} GscEventValue;
+typedef struct {int kind;GscEntityRef entity;float number;} GscEventValue;
 typedef struct entity_s {
- int inuse,spawnflags,nextthink,takedamage,damage,noise_index,timestamp;
+ int inuse,spawnflags,nextthink,takedamage,damage,noise_index,timestamp,health;
  void *client;
  float wait,random;
  const char *classname;
@@ -36,7 +89,7 @@ typedef struct {
 } Row;
 typedef struct {struct {GscEntityRef owner;}q;Row*row;} GscVehicleMethodLease;
 static gentity_t g_entities[MAX_GENTITIES];
-static struct {int time,num_entities;} level;
+static struct {int time,num_entities,framenum;} level;
 static struct {int integer;} g_debugMove;
 static unsigned gen[MAX_GENTITIES];
 static int session,*gscTestSession=&session;
@@ -97,6 +150,13 @@ static int issue(const GscEntityRef*recv,const GscEntityRef*src,int type){
 }
 static int gsc_session_notify_entity_with_payload(int*s,uint64_t id,const GscEntityRef*r,
  const char*n,const GscEventValue*v,int num,int*awake,char*err,size_t cap){
+ if(!strcmp(n,"damage")||!strcmp(n,"death")){
+  int d=!strcmp(n,"damage");
+  assert(s==gscTestSession&&id==gscTestId&&actorMode&&r->slot==2&&num==1+d&&v[d].kind==GSC_EVENT_ENTITY);
+  if(d)assert(v->kind==2&&v->number>0&&v->number==(g_entities[4].damage==1000000?1000000:
+     g_entities[2].health==1?6:10));
+  *awake=0;return issue(r,&v[d].entity,d?3:4);
+ }
  assert(s==gscTestSession&&id==gscTestId&&num==1&&v->kind==GSC_EVENT_ENTITY);
  assert(!strcmp(n,"touch") && err && cap>1);*awake=(fail==5?-1:0);
  return issue(r,&v->entity,1);
@@ -121,7 +181,7 @@ static int sounds,damage,protection,gscTestBusy;
 enum {DAMAGE_NO_PROTECTION=0x40,MOD_TRIGGER_HURT=72};
 static void G_Sound(gentity_t*e,int index){
  assert((e==g_entities||e==g_entities+2)&&index==37);
- assert(g_entities[4].timestamp>level.time&&g_entities[4].touch);sounds++;
+ assert(g_entities[4].timestamp>level.time&&(g_entities[4].touch||(actorMode&&(g_entities[4].spawnflags&32))));sounds++;
  if(changes==12)gen[4]++;
 }
 static void G_Damage(gentity_t*e,gentity_t*source,gentity_t*attacker,void*dir,void*point,int amount,int flags,int mod){
@@ -151,6 +211,73 @@ static gentity_t*hurt(int flags){
  sounds=damage=protection=gscTestBusy=0;
  g_entities[2].takedamage=g_entities[0].takedamage=1;g_entities[0].client=&started;
  return e;
+}
+static gentity_t*actorHurtSetup(int flags){
+ gentity_t*e=hurt(flags);
+ C1MCCursor*c=&gscFrameCursor.mapClock;
+ memset(&gscFrameCursor,0,sizeof(gscFrameCursor));gscFrameCursor.stage=GSC_FRAME_ACTORS;
+ actorMode=1;finished=ignore=afterDeath=state9=0;
+ c->count=1;c->q.now=level.time;c->q.generation=3;c->q.gameFrame=level.framenum=7;
+ c->q.binding.bank.id=gscTestId;c->q.binding.key.runtime=17;
+ c->owners[0].lease=(cod1ActorLease_t){{2,1,91},71,0,1};
+ cod1DamageTable.values[0]=1;cod1DamageTable.values[2]=5;
+ cod1Actors[0]=(cod1ActorRecord_t){{2,1,91},71,1};
+ cod1Actors[0].nativeData.entity.nativeKind=11;
+ cod1Actors[0].nativeData.entity.takedamage=1;
+ g_entities[2].health=100;
+ return e;
+}
+static int actorHurtContact(void){
+ GscEntityRef a={2,1,91},b={4,1,91};
+ return G_Cod1MapActorTriggerOffer(&a,71,level.time,&b,world,&active);
+}
+static int actorHurtDrain(void){
+ C1MCCursor*c=&gscFrameCursor.mapClock;
+ return G_Cod1GscHurtDrain(&c->q,c->owners);
+}
+static void actorHurtTests(void){
+ gentity_t*e,*a=g_entities+2;
+ for(int f=0;f<=63;f++){
+  int hit=!(f&3);
+  e=actorHurtSetup(f);
+  assert(actorHurtContact()&&steps==hit&&claim&&gscFrameCursor.hurtCount==hit);
+  assert(a->health==100&&!sounds&&!finished);
+  assert(actorHurtDrain()&&a->health==100-10*hit&&sounds==(hit&&!(f&4)));
+  assert(steps==hit*2&&finished==hit&&!afterDeath&&!gscFrameCursor.hurtCount);
+  if(hit)assert(emitted[0]==2&&source[0]==2&&receiver[0]==4&&emitted[1]==3&&receiver[1]==2&&source[1]==4);
+  assert(actorHurtDrain()&&steps==hit*2);
+  assert(!actorHurtContact());
+ }
+ e=actorHurtSetup(0);e->damage=1000000;
+ assert(actorHurtContact()&&actorHurtDrain()&&a->health==-999&&steps==3&&afterDeath);
+ assert(emitted[1]==3&&emitted[2]==4&&source[2]==4&&receiver[2]==2);
+ e=actorHurtSetup(0);a->health=7;state9=1;
+ assert(actorHurtContact()&&actorHurtDrain()&&a->health==1&&steps==2&&cod1Actors[0].deathPendingD0&&!afterDeath);
+ e=actorHurtSetup(0);a->health=1;state9=1;
+ assert(actorHurtContact()&&actorHurtDrain()&&a->health==1&&steps==1&&cod1Actors[0].deathPendingD0&&!finished);
+ e=actorHurtSetup(0);a->health=7;state9=1;cod1Actors[0].allowDeathCC=1;
+ assert(actorHurtContact()&&actorHurtDrain()&&a->health==-3&&afterDeath);
+ e=actorHurtSetup(0);cod1Actors[0].nativeData.entity.takedamage=0;
+ assert(actorHurtContact()&&actorHurtDrain()&&!steps&&!finished&&!sounds);
+ e=actorHurtSetup(0);ignore=1;
+ assert(actorHurtContact()&&actorHurtDrain()&&steps==1&&sounds&&!finished);
+ for(int i=0;i<8;i++){
+  e=actorHurtSetup(0);assert(actorHurtContact());
+  if(i==0)gen[2]++;
+  if(i==1)gen[4]++;
+  if(i==2)e->damage++;
+  if(i==3)level.time++;
+  if(i==4)gscFrameCursor.mapClock.q.generation++;
+  if(i==5)gscFrameCursor.mapClock.owners[0].lease.serial++;
+  if(i==6)changes=12;
+  if(i==7)changes=14;
+  assert(!actorHurtDrain()&&a->health==100&&!finished&&steps==1);
+ }
+ e=actorHurtSetup(0);fail=1;
+ assert(!actorHurtContact()&&!gscFrameCursor.hurtCount&&!e->timestamp);
+ e=actorHurtSetup(0);fail=2;
+ assert(actorHurtContact()&&!actorHurtDrain()&&a->health==90&&!finished);
+ puts("PASS 64 Actor hurt flag combinations, ordered damage/death, non-Sentient attacker, state 9, stale leases");
 }
 static void hurtTests(void){
  gentity_t *e;
@@ -337,7 +464,7 @@ int main(void){
   assert(!G_Cod1MapActorTriggerOffer(&a,71,level.time,&b,NULL,&active)&&!claim);
   assert(!steps&&!draws&&!e->activator);
  }
- hurtTests();
+ hurtTests();actorHurtTests();
  puts("PASS actor queue, repeated activation with pending wait, consumed claim and one-shot timer");
  puts("PASS paired touches, activator, repeated queue, 16 vehicle channels, integer delay, one-shot, stale contact and timer rejection");
  return 0;
@@ -358,7 +485,7 @@ def main():
     a = host.index("extern int G_Cod1MapActorTriggerClaim(")
     b = host.index("\n}", a) + 2
     code = CHECK.replace("@BRIDGE@", frame[frame.index("/* 11E10"):frame.index('#include "../../qcommon/cod1_native_start_origin.h"')] +
-                         host[a:b] + "\n" +
+                         HURT_HOST + host[a:b] + "\n" +
                          host[host.rindex("typedef struct {", 0, host.index("} GscPlayerMultiple;")):
                               host.index("static int GscTestEntityEvent(")] +
                          "\n#define G_Cod1MapEntities() 1\nstatic void run_due(gentity_t *ent){\n" + tick + "}\n")

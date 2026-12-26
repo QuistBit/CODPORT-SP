@@ -24,6 +24,12 @@ extern int G_Cod1MapActorTriggerOffer(const GscEntityRef*,uint64_t,int,
  const GscEntityRef*,int(*)(void*),void*);
 static int Cod1ContactBrush(const C1NWRow*v){
  const gentity_t*e;
+ if(v&&v->kind==36){
+   if(v->nativeContents!=0x405c0008u||!G_Cod1PathTriggerHurtCurrent(&v->ref))return 0;
+   e=g_entities+v->ref.slot;
+   return !memcmp(&v->state,&e->s,sizeof(e->s))&&!memcmp(&v->shape,&e->r,sizeof(e->r))&&
+      !e->r.currentAngles[0]&&!e->r.currentAngles[2]&&isfinite(e->r.currentAngles[1]);
+ }
  if(!v||v->kind!=22)return Cod1ContactDamage(v);
  if(v->state.modelindex<=0||!v->shape.linked||!v->shape.bmodel||
     !(v->nativeContents&0x1c0000u)||v->nativeContents!=(unsigned)v->shape.contents||
@@ -82,7 +88,7 @@ int G_Cod1MapTouchOwned(const GscEntityRef*actor,uint64_t serial,int now,
 int G_Cod1MapActorTriggerClaim(const GscEntityRef*actor,uint64_t serial,int now,
  const GscEntityRef*brush,int(*world)(void*),void*contact){
  C1CWContact*c=cod1ContactWorld.pending;
- if(!c||contact!=c||c->delivering!=C1CW_ACTIVATE||c->row->kind!=22||
+ if(!c||contact!=c||c->delivering!=C1CW_ACTIVATE||(c->row->kind!=22&&c->row->kind!=36)||
     !Cod1ContactOwned(actor,serial,now,brush,world,contact))return 0;
  c->delivering=C1CW_CLAIMED;
  return 1;
@@ -114,7 +120,7 @@ static int Cod1ContactBrushesCurrent(const C1CWWorld*w){
  int i;
  for(i=0;i<w->used;i++){
   const C1NWRow*v=w->rows+i;
-  if((v->kind==25||v->kind==22)&&(v->nativeContents&w->teamMask)&&!Cod1ContactBrush(v))return 0;
+  if((v->kind==25||v->kind==22||v->kind==36)&&(v->nativeContents&w->teamMask)&&!Cod1ContactBrush(v))return 0;
  }
  return 1;
 }
@@ -137,8 +143,8 @@ static int Cod1ContactBrushes(C1CWWorld*w,int(*current)(void*),void*ctx,C1CWNoti
   const C1NWRow*v;
   if(slot>=MAX_GENTITIES||!bySlot[slot])return 0;
   v=w->rows+bySlot[slot]-1;bySlot[slot]=0;
-  if((v->kind!=25&&v->kind!=22)||!(v->nativeContents&w->teamMask))continue;
-  if(v->kind==22){
+  if((v->kind!=25&&v->kind!=22&&v->kind!=36)||!(v->nativeContents&w->teamMask))continue;
+  if(v->kind==22||v->kind==36){
    if(!Cod1ContactBrush(v))return 0;
    if(g_entities[slot].think==G_FreeEntity)continue;
   }
@@ -152,12 +158,12 @@ static int Cod1ContactBrushes(C1CWWorld*w,int(*current)(void*),void*ctx,C1CWNoti
   C1CWContact c={w,hit,hit->ref,current,ctx,0,0};
   int ok;
   gentity_t before;
-  if(hit->kind==22)before=g_entities[hit->ref.slot];
+  if(hit->kind==22||hit->kind==36)before=g_entities[hit->ref.slot];
   w->pending=&c;c.delivering=C1CW_TOUCH;
   ok=notify(ctx,&c.brush,Cod1ContactCurrent,&c);
   c.delivering=0;
   if(ok!=1||!Cod1ContactCurrent(&c))ok=0;
-  if(ok&&hit->kind==22){
+  if(ok&&(hit->kind==22||hit->kind==36)){
    c.delivering=C1CW_ACTIVATE;
    ok=!memcmp(&before,g_entities+hit->ref.slot,sizeof(before))&&
       G_Cod1MapActorTriggerOffer(&w->lease.entity,w->lease.serial,w->now,
