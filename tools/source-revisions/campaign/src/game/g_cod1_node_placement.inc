@@ -1,6 +1,6 @@
 /* Legacy servers reject the optional probe. Once acknowledged there
  * is no scalar retry: a stale or refused span invalidates the stage. */
-static int Cod1GraphPlacementSupport(const C1GraphAcquire*a){
+static int Cod1GraphSpanSupport(const C1GraphAcquire*a,unsigned operation){
     cod1NavigationRequest_t q={0},before;
     cod1NavigationResource_t value={0};
     int status;
@@ -8,13 +8,16 @@ static int Cod1GraphPlacementSupport(const C1GraphAcquire*a){
     if(!a->resource.incarnation)return 0;
     q.version=COD1_NAV_RESOURCE_VERSION;q.bytes=sizeof(q);
     q.incarnation=a->resource.incarnation;q.length=a->resource.length;
-    q.operation=COD1_NAV_PLACE_PROBE;before=q;
+    q.operation=operation;before=q;
     status=trap_Cod1NavigationResource(&q,&value,NULL,0);
     if(memcmp(&q,&before,sizeof(q))||!Cod1GraphAcquireCurrent(a))return -1;
     if(!status)return 0;
     return status==1&&!memcmp(&value,&a->resource,sizeof(value))?1:-1;
 }
 
+static int Cod1GraphPlacementSupport(const C1GraphAcquire*a){
+ return Cod1GraphSpanSupport(a,COD1_NAV_PLACE_PROBE);
+}
 static int Cod1GraphPlaceBatch(C1GraphAcquire*a,unsigned char*records,unsigned count){
     cod1NavigationRequest_t q={0},before;
     cod1NavigationResource_t value={0};

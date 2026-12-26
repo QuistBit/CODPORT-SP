@@ -512,9 +512,12 @@ static int Cod1GraphInitialTrace(void*ctx,unsigned from,unsigned to,const float*
  * completed GAME owners. No caller-provided active/flags table is admitted.
  * The fresh late pin permits the same target-only callback after the
  * temporary placement world has retired. A failed scan discards the graph. */
+#include "g_cod1_node_placement.inc"
+#include "g_cod1_node_sight.inc"
 static int Cod1GraphInitialOwners(C1GraphAcquire*a,C1DPGraphCandidate*g){
  cod1PathNodeOwners_t*owners=NULL;unsigned char*active=NULL;C1DPState state;C1NSInitialResult result;
- C1GraphInitial context;unsigned i;int ok=0;
+ C1GraphInitial context;unsigned i;int ok=0,spans=0;
+ C1GraphSightSweep sweep={0};
  if(g->owners||g->ownerCount)return 0;
  owners=malloc(sizeof(*owners));if(!owners)goto done;
  if(!Cod1GraphAcquireCurrent(a)||!(cod1GraphLatePin.active?G_Cod1LateDisconnectOwners(a->world,owners):G_Cod1PathNodeOwners(a->world,owners))||!owners->count)goto done;
@@ -527,17 +530,24 @@ static int Cod1GraphInitialOwners(C1GraphAcquire*a,C1DPGraphCandidate*g){
  state.node_count=g->count;state.link_count=g->linkCount;state.record_count=C1NS_POOL_COUNT;state.owner_count=g->ownerCount;
  memset(&context,0,sizeof(context));
  context.acquire=a;context.owners=owners;
- if(!Cod1GraphAcquireCurrent(a)||C1NS_InitialDisconnect(&state,active,owners->count,owners->time,Cod1GraphInitialTrace,&context,&result)!=C1DP_OK||!Cod1GraphAcquireCurrent(a))goto done;
+ if(!Cod1GraphAcquireCurrent(a))goto done;
+ if(cod1GraphLatePin.active){
+  spans=Cod1GraphSpanSupport(a,COD1_NAV_SIGHT_PROBE);
+  if(spans<0)goto done;
+ }
+ sweep.base=&context;sweep.state=&state;
+ if(C1NS_InitialDisconnect(&state,active,owners->count,owners->time,
+    spans?Cod1GraphSightTrace:Cod1GraphInitialTrace,spans?(void*)&sweep:(void*)&context,&result)!=C1DP_OK||
+    sweep.consumed!=sweep.batch.count||!Cod1GraphAcquireCurrent(a))goto done;
  if(cod1GraphLatePin.active&&result.completed){
-  G_Printf("[Campaign] late owners=%u dynamic=%u links=%u traces=%u blocked=%u tick=%d distant=%u\n",
-   owners->count,result.completed,g->linkCount,context.traces,context.hits,owners->time,context.pruned);
+  G_Printf("[Campaign] late owners=%u dynamic=%u links=%u traces=%u blocked=%u tick=%d distant=%u spans=%u\n",
+   owners->count,result.completed,g->linkCount,context.traces,context.hits,owners->time,context.pruned,sweep.calls);
   if(!Cod1GraphAcquireCurrent(a))goto done;
  }
  for(i=0;i<owners->count;i++)if(active[i])cod1PathOwnerRefs[i]=owners->rows[i].ref;
  ok=1;
 done:free(active);free(owners);return ok;
 }
-#include "g_cod1_node_placement.inc"
 
 static int Cod1GraphStageBuildImpl(GscSession*s,uint64_t id,const void*lump,size_t bytes,const cod1NavigationResource_t*resource,uint64_t*out){
  C1GraphAcquire a;C1DPGraphCandidate*g=NULL;C1DPGraphFailure failure={0};unsigned char*copy=NULL;int ok=0,spans;

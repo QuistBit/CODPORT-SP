@@ -218,7 +218,59 @@ static int SV_Cod1SpatialCapsuleTrace(const cod1SpatialTraceQuery_t*q,trace_t*ou
  if(spanFault==5&&traces==1)((cod1SpatialTraceQuery_t*)q)->contentsMask++;
  return traces==badTrace?-11:COD1_SPATIAL_OK;
 }
+static int SV_Cod1PathSight(const cod1PathSightQuery_t*q,int*hit){
+ unsigned i=traces++;
+ assert(q->version==COD1_SPATIAL_VERSION&&q->bytes==sizeof(*q));
+ assert(q->slot==31&&q->expectedContents==CONTENTS_SOLID);
+ assert(!q->actor.slot&&!q->actor.epoch&&!q->actor.lease&&!q->actor.generation);
+ assert(q->start[0]==i&&q->end[1]==2*i&&q->start[2]==-18&&q->end[2]==72);
+ if(spanFault==3&&traces==3)currentVM=NULL;
+ if(spanFault==4&&traces==2)cod1NavigationGameVM=NULL;
+ if(spanFault==5&&traces==1)((cod1PathSightQuery_t*)q)->slot++;
+ *hit=(spanFault==6&&traces==3)?1:-(int)(i&1);
+ return traces==badTrace?-11:COD1_SPATIAL_OK;
+}
 #include "../server/sv_cod1_navigation_placement.inc"
+static void serverSight(void){
+ cod1NavigationRequest_t q={1,24,37,57,COD1_NAV_SIGHT_PROBE};
+ cod1NavigationResource_t reply={0},empty={0};
+ cod1NavigationSight_t batch={0},saved;
+ unsigned i,n;
+ assert(SV_Cod1NavigationRequest(&q,&reply,NULL,0)&&!memcmp(&reply,&currentNav,sizeof(reply)));
+ assert(!SV_Cod1NavigationRequest(&q,&reply,&batch,sizeof(batch)));
+ q.operation=COD1_NAV_SIGHT;
+ batch.slot=31;
+ for(i=0;i<64;i++){
+  batch.edge[i].start[0]=(float)i;batch.edge[i].end[1]=(float)(2*i);
+  batch.edge[i].start[2]=-18;batch.edge[i].end[2]=72;
+ }
+ for(n=1;n<=64;n++){
+  traces=cmCalls=0;batch.count=n;batch.completed=0;saved=batch;
+  assert(SV_Cod1NavigationRequest(&q,&reply,&batch,sizeof(batch)));
+  assert(traces==n&&cmCalls==2&&batch.completed==n&&batch.count==n&&batch.slot==31);
+  assert(!memcmp(saved.edge,batch.edge,sizeof(batch.edge)));
+  for(i=0;i<n;i++)assert(batch.result[i]==-(int)(i&1));
+ }
+ assert(!SV_Cod1NavigationRequest(&q,&reply,&batch,sizeof(batch)));
+ batch.completed=0;batch.count=65;
+ assert(!SV_Cod1NavigationRequest(&q,&reply,&batch,sizeof(batch)));
+ batch.count=0;assert(!SV_Cod1NavigationRequest(&q,&reply,&batch,sizeof(batch)));
+ batch.count=64;batch.slot=ENTITYNUM_WORLD;
+ assert(!SV_Cod1NavigationRequest(&q,&reply,&batch,sizeof(batch)));
+ batch.slot=31;
+ assert(!SV_Cod1NavigationRequest(&q,&reply,&batch,sizeof(batch)-1));
+ assert(!SV_Cod1NavigationRequest(&q,(cod1NavigationResource_t*)&batch,&batch,sizeof(batch)));
+ for(i=1;i<=70;i++){
+  memset(batch.result,0x55,sizeof(batch.result));saved=batch;reply=empty;
+  traces=cmCalls=0;badTrace=i<=64?i:0;spanFault=i>64?i-64:0;
+  assert(!SV_Cod1NavigationRequest(&q,&reply,&batch,sizeof(batch)));
+  assert(!memcmp(&batch,&saved,sizeof(saved))&&!memcmp(&reply,&empty,sizeof(empty)));
+  if(i<=64)assert(traces==i);
+  cod1NavigationGameVM=currentVM=&vm;
+ }
+ spanFault=traces=badTrace=cmCalls=0;
+ puts("PASS 64 target sight spans, 70 failures with no partial result");
+}
 int trap_Cod1NavigationResource(const cod1NavigationRequest_t*q,cod1NavigationResource_t*out,void*buf,uint32_t cap){
  int status;
  cod1NavigationPlacement_t*batch=buf;
@@ -451,7 +503,7 @@ static void graph(void){
  puts("PASS 33 placements, five world scans and 132 rejected resource changes before or after collision");
 }
 int main(void){
- planes();flags();graph();placement();
+ serverSight();planes();flags();graph();placement();
  trace_t result,old;uint64_t receipt;unsigned n=0;
  for(unsigned i=0;i<=35;i++){
   if(i>=30&&i<=33)continue;

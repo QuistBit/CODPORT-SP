@@ -5,6 +5,16 @@
 #include <stdint.h>
 #include <string.h>
 enum { COD1_NAV_PLACE_PROBE=0x100u,COD1_NAV_PLACE=0x101u,COD1_NAV_PLACE_MAX=64 };
+/* A late disconnect sweep visits one solid brush and a fixed hull.
+ * The caller owns the allocation generation and all graph mutations. */
+enum { COD1_NAV_SIGHT_PROBE=0x102u,COD1_NAV_SIGHT=0x103u,COD1_NAV_SIGHT_MAX=64 };
+typedef struct {float start[3],end[3];} cod1NavigationEdge_t;
+typedef struct {
+    uint32_t slot,count,completed;
+    cod1NavigationEdge_t edge[COD1_NAV_SIGHT_MAX];
+    int32_t result[COD1_NAV_SIGHT_MAX];
+} cod1NavigationSight_t;
+typedef char cod1NavigationSightSize[(sizeof(cod1NavigationSight_t)==1804)?1:-1];
 typedef struct {float end[3];uint32_t reason;} cod1NavigationEnd_t;
 typedef struct {
     uint32_t count,traces;

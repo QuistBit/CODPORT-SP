@@ -16,9 +16,11 @@ FIXTURE = r"""
 #include <string.h>
 #include <stddef.h>
 #include "g_cod1_node_startup.h"
+#include "cod1_navigation_resource.h"
+#include "cod1_navigation_placement.h"
 typedef struct { unsigned slot,generation; } GscEntityRef;
 typedef struct { struct { GscEntityRef ref; int active;unsigned flags; } rows[4]; unsigned count; } cod1PathNodeOwners_t;
-typedef struct { unsigned valid,calls,checks,fail,retire,world; } C1GraphAcquire;
+typedef struct { unsigned valid,calls,checks,fail,retire,world; cod1NavigationResource_t resource; } C1GraphAcquire;
 static struct { int active; } cod1GraphLatePin;
 enum { CONTENTS_SOLID=1,ET_MOVER=4 };
 typedef struct {
@@ -41,7 +43,8 @@ static int misses(unsigned entity,const float*start,const float*end){
  return 0;
 }
 static C1GraphAcquire *active;
-static unsigned logTrace[120];
+static unsigned logTrace[1200];
+static int wide;
 static int Cod1GraphAcquireCurrent(C1GraphAcquire*a){
  assert(active==a);++a->checks;
  return a->valid!=0;
@@ -51,15 +54,115 @@ static int G_Cod1PathCandidateTrace(void*ctx,unsigned from,unsigned to,const flo
  const GscEntityRef*ref=ctx;
  C1GraphAcquire*a=active;
  assert(a->valid&&ref->slot==entity&&ref->generation==entity+11&&entity<4);
- assert(from<8&&to<8&&start[0]==from&&end[0]==to&&mins[0]==-15&&maxs[2]==72&&mask==0x02820011);
- assert(a->calls<120);
- logTrace[a->calls++]=entity*100+10*from+to;
+ assert(from<(wide?24:8)&&to<(wide?24:8)&&start[0]==from&&end[0]==to&&mins[0]==-15&&maxs[2]==72&&mask==0x02820011);
+ assert(a->calls<(wide?1200:120));
+ logTrace[a->calls++]=wide?entity*10000+100*from+to:entity*100+10*from+to;
  if(a->retire==a->calls)a->valid=0;
  if(a->fail==a->calls)return -1;
  if(distant&&misses(entity,start,end))return 0;
+ if(wide)return (from*11+to*5)%7<=entity;
  return ((from*2+to+entity)%4)==0;
 }
 /* initial trace adapter */
+static unsigned badSpan,spanCalls,retiredRef;
+static int G_Cod1PathEntityRead(const GscEntityRef*ref,uint32_t*flags){
+ if(!G_Cod1EntitySameAllocation(ref)||retiredRef)return 0;
+ *flags=0x3000u;return 1;
+}
+static int trap_Cod1NavigationResource(const cod1NavigationRequest_t*q,cod1NavigationResource_t*out,void*buf,uint32_t cap){
+ cod1NavigationSight_t*s=buf;
+ static const float mins[3]={-15,-15,18},maxs[3]={15,15,72};
+ GscEntityRef ref={s->slot,s->slot+11};
+ assert(cap==sizeof(*s)&&s->count&&s->count<=64&&!s->completed);
+ assert(q->operation==COD1_NAV_SIGHT&&q->version==1&&q->bytes==24&&q->length==57&&q->incarnation==37);
+ ++spanCalls;
+ for(unsigned i=0;i<s->count;i++){
+  const float*a=s->edge[i].start,*b=s->edge[i].end;
+  int hit=G_Cod1PathCandidateTrace(&ref,(unsigned)a[0],(unsigned)b[0],a,b,mins,maxs,s->slot,0x02820011);
+  if(hit<0)return 0;
+  s->result[i]=-hit;
+ }
+ s->completed=s->count;*out=active->resource;
+ switch(badSpan){
+ case 1:return 0;
+ case 2:return 2;
+ case 3:active->valid=0;break;
+ case 4:retiredRef=1;break;
+ case 5:out->incarnation++;break;
+ case 6:((cod1NavigationRequest_t*)q)->operation++;break;
+ case 7:s->slot++;break;
+ case 8:s->count++;break;
+ case 9:s->completed--;break;
+ case 10:s->result[s->count-1]=1;break;
+ case 11:s->edge[s->count-1].end[0]++;break;
+ }
+ return 1;
+}
+#include "g_cod1_node_sight.inc"
+typedef struct {
+ C1DPNode n[24];C1DPLink l[24*16];C1DPRecord pool[2048];C1DPOwner d[4];
+ C1NSInitialResult first;
+ unsigned log[1200],calls,hits,pruned;
+} Sweep;
+static int sweep(unsigned seed,int grouped,unsigned fault,Sweep*out){
+ unsigned i,j,links=0;
+ C1GraphAcquire a={1,0,0,0,0,23,{1,24,37,57,0}};
+ cod1PathNodeOwners_t owners={0};
+ C1GraphInitial c={&a,&owners};
+ unsigned char activeOwners[4]={1,1,1,1};
+ C1DPState state={out->n,out->l,out->pool,out->d,24,0,2048,4};
+ C1GraphSightSweep w={0};
+ int status;
+ memset(out,0,sizeof(*out));active=&a;owners.count=4;cod1GraphLatePin.active=distant=1;
+ spanCalls=retiredRef=0;badSpan=fault;wide=1;
+ for(i=0;i<4;i++){
+  owners.rows[i].ref.slot=i;owners.rows[i].ref.generation=i+11;owners.rows[i].active=1;
+  out->d[i].entity=(uint16_t)i;out->d[i].flags=owners.rows[i].flags=i?0x3000u:0x1000u;
+  g_entities[i].s.eType=ET_MOVER;
+  g_entities[i].r.bmodel=g_entities[i].r.linked=1;
+  g_entities[i].r.contents=CONTENTS_SOLID;
+  for(j=0;j<3;j++){
+   g_entities[i].r.absmin[j]=-1000;
+   g_entities[i].r.absmax[j]=1000;
+  }
+  if(seed&1)g_entities[i].r.absmin[0]=(float)((seed*i)%23+17);
+  if(i==2&&(seed&2))g_entities[i].r.absmax[1]=-200;
+ }
+ for(i=0;i<24;i++){
+  const unsigned n=(i*5+seed)%17;
+  out->n[i].first=links;out->n[i].count=out->n[i].active=(uint16_t)n;
+  out->n[i].origin[0]=(float)i;
+  for(j=0;j<n;j++,links++){
+   out->l[links].target=(uint16_t)((i+j+1)%24);
+   out->l[links].payload[0]=links;
+  }
+ }
+ state.link_count=links;w.base=&c;w.state=&state;
+ assert(C1NS_PoolInit(out->pool,2048));
+ status=C1NS_InitialDisconnect(&state,activeOwners,4,1150,
+    grouped?Cod1GraphSightTrace:Cod1GraphInitialTrace,grouped?(void*)&w:(void*)&c,&out->first);
+ out->calls=a.calls;out->hits=c.hits;out->pruned=c.pruned;
+ assert(a.calls<=1200);memcpy(out->log,logTrace,a.calls*sizeof(unsigned));active=NULL;wide=0;
+ if(fault){
+  assert(status==C1DP_TRACE_FAILED&&spanCalls==1&&c.traces==1&&out->first.completed==0);
+  return 0;
+ }
+ assert(status==C1DP_OK&&w.consumed==w.batch.count&&a.calls+c.pruned==3*links);
+ assert(out->first.completed==3&&C1DP_Layout(&state)&&c.traces==a.calls);
+ assert(a.checks==(grouped?4+w.calls:a.calls+1)&&spanCalls==w.calls);
+ return a.checks;
+}
+static void groupedSweep(void){
+ static Sweep single,grouped;
+ unsigned i,a=0,b=0;
+ for(i=0;i<96;i++){
+  a+=sweep(i,0,0,&single);b+=sweep(i,1,0,&grouped);
+  assert(!memcmp(&single,&grouped,sizeof(single)));
+ }
+ assert(a>b);
+ for(i=1;i<=11;i++)sweep(0,1,i,&grouped);
+ printf("PASS identical ordered edges, owners, links and pool in 96 sweeps, fences %u -> %u, 11 refusals\n",a,b);
+}
 static int ReferenceTrace(void*ctx,unsigned from,unsigned to,const float*start,const float*end,
  const float*mins,const float*maxs,unsigned entity,unsigned mask){
  C1GraphInitial*c=ctx;GscEntityRef ref;int result;
@@ -167,6 +270,7 @@ int main(void){
   run(1,0,0,i,&failed);
  }
  bounds();
+ groupedSweep();
  printf("PASS 3843 bounds, same nodes, links and block records, callbacks 96 -> %u\n",after.calls);
  printf("PASS pairs=%d ordered=96 dynamic=3 entities=4 early=192 late=97 failures=384\n",count);
  return 0;
