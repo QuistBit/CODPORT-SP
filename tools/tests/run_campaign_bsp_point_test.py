@@ -45,7 +45,11 @@ int G_Cod1GscTestEntityEventsEnabled(void){return 1;}
 int G_Cod1GscFeature47(int key){assert(key==C1CP47_F_MODE);return 43;}
 void G_Cod1TriggerMultipleTouch(gentity_t*a,gentity_t*b,trace_t*c){abort();}
 void G_Cod1TriggerUse(gentity_t*a,gentity_t*b,gentity_t*c){abort();}
-void G_FreeEntity(gentity_t*e){abort();}
+static int releasing;
+void G_FreeEntity(gentity_t*e){
+ assert(releasing && e==g_entities+owner.slot && e->inuse && !e->r.linked);
+ releasing=0;e->inuse=0;
+}
 void G_SetMovedir(vec3_t a,vec3_t b){abort();}
 void QDECL Com_sprintf(char*buf,int size,const char*fmt,...){
  va_list ap;va_start(ap,fmt);vsnprintf(buf,size,fmt,ap);va_end(ap);
@@ -181,8 +185,20 @@ static void contact(int flags,int model,int once,int fail){
  e->classname=once?"trigger_multiple":"trigger_once";
  assert(!G_Cod1PathTriggerMultipleCurrent(&ref));
 }
+static void marker(char*name,int cod1,int expected){
+ gentity_t*e=create(name,0);GscEntityRef ref=owner;
+ g_cod1MapEntities=cod1;
+ Cod1PathEntityDispatch(e);
+ releasing=expected;
+ assert(Cod1ReleaseMapMarker(e)==expected);
+ assert(!releasing&&!links&&G_Cod1EntitySameAllocation(&ref)==!expected);
+ g_cod1MapEntities=1;
+}
 int main(void){
- int count,points=0,brushes=0,hurts=0;
+ int count,points=0,brushes=0,hurts=0,markers=0;
+ char*names[]={"info_null","light","misc_model","corona"};
+ for(int i=0;i<4;i++){marker(names[i],0,0);marker(names[i],1,1);}
+ marker("info_notnull",1,0);marker("corona_fx",1,0);marker("script_model",1,0);
  float origin[3]={12,-0.5f,-720},angles[3]={0,270,0};
  g_gametype.integer=GT_SINGLE_PLAYER;
  for(int i=0;i<=14;i++)point(origin,angles,i);
@@ -199,11 +215,12 @@ int main(void){
  for(int i=0;i<count;i++){
   int row[4];assert(fread(row,4,4,stdin)==4);
   assert(fread(origin,4,3,stdin)==3&&fread(angles,4,3,stdin)==3);
+  if(row[0]>=3){assert(row[0]<7);marker(names[row[0]-3],1,1);markers++;continue;}
   if(!row[0]){point(origin,angles,0);points++;}
   else if(row[0]==2){assert(row[2]>0);hurt(row[1],row[2],row[3],0);hurts++;}
   else{assert(row[1]>=0&&row[1]<32&&(row[2]>0||row[2]==-1)&&row[2]<MAX_GENTITIES);contact(row[1],row[2],1,0);brushes++;}
  }
- printf("PASS %d BSP points, %d once brushes, %d hurt brushes, 32/64 flag combinations, invalid births and retired allocations\n",points,brushes,hurts);
+ printf("PASS %d released BSP markers, %d BSP points, %d once brushes, %d hurt brushes, 32/64 flag combinations, invalid births and retired allocations\n",markers,points,brushes,hurts);
  return 0;
 }
 """
@@ -211,11 +228,16 @@ int main(void){
 
 def corpus(paths):
     rows = []
+    markers = (b"info_null", b"light", b"misc_model", b"corona")
     if paths:
         maps, lookup = campaign_index(paths)
         for name in maps:
             for _, fields in entity_rows(lookup, name):
                 kind = fields.get(b"classname", b"").lower()
+                if kind in markers:
+                    assert kind == fields[b"classname"]
+                    rows.append(struct.pack("<i36x", markers.index(kind) + 3))
+                    continue
                 if kind not in (b"info_notnull", b"trigger_once", b"trigger_hurt"):
                     continue
                 brush = 2 if kind == b"trigger_hurt" else int(kind == b"trigger_once")
@@ -243,7 +265,11 @@ def main():
         start = text.index(key)
         return text[start:text.index("\n}", start) + 2]
 
-    code = [function((GAME / "g_utils.c").read_text(encoding="utf-8"), "void G_SetOrigin("),
+    markers = [function((p / "g_cod1_mapspawn.h").read_text(encoding="utf-8"),
+                        "static qboolean Cod1ReleaseMapMarker(") for p in (GAME, ROOT / "src/game")]
+    assert markers[0] == markers[1]
+    code = [markers[0],
+            function((GAME / "g_utils.c").read_text(encoding="utf-8"), "void G_SetOrigin("),
             function((ROOT / "src/game/g_misc.c").read_text(encoding="utf-8"), "void SP_info_notnull("),
             function(trigger, "uint32_t G_Cod1TriggerMultipleContents("),
             host[host.index("typedef struct {"):host.index("static int Cod1PathProjectionActive(")],

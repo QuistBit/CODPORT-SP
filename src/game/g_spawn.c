@@ -734,6 +734,7 @@ qboolean G_CallSpawn( gentity_t *ent ) {
 		G_Printf( "G_CallSpawn: NULL classname\n" );
 		return qfalse;
 	}
+	if ( Cod1ReleaseMapMarker( ent ) ) return qtrue;
 	/* CoD script classes are retained only in the BSP59 map domain. They do
 	 * not inherit the retained RTCW script_model_med/script_mover behavior. */
 	if ( g_cod1MapEntities ) {

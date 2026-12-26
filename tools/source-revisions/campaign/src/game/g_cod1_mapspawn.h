@@ -28,6 +28,19 @@ static unsigned int g_cod1ScriptModelCacheEpoch;
 static qboolean g_cod1ScriptModelCacheRetired;
 #include "g_cod1_path_entity_registry.inc"
 
+/* BSP59 GAME dispatch 20170, 20240, 20330 and 20370 all end in the
+ * same entity release (46200). In particular a corona is not an RTCW
+ * ET_CORONA. Do not retain, link, or inspect a slot after its release. */
+static qboolean Cod1ReleaseMapMarker( gentity_t *ent ) {
+    const char *name = ent->classname;
+    if ( !g_cod1MapEntities || !name ||
+         ( strcmp( name, "info_null" ) && strcmp( name, "light" ) &&
+           strcmp( name, "misc_model" ) && strcmp( name, "corona" ) ) )
+        return qfalse;
+    G_FreeEntity( ent );
+    return qtrue;
+}
+
 static void G_Cod1MapSpawnBegin( char mapname[MAX_QPATH] ) {
     char filename[MAX_QPATH + 16];
     unsigned char header[8];
