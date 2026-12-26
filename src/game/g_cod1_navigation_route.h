@@ -24,6 +24,15 @@ typedef struct {
 int G_Cod1NodeGraphPlanActorPath(GscSession*,uint64_t,const cod1ActorRouteGraphInput_t*,
  const cod1ActorRouteGraphServices_t*,cod1ActorRouteGraphPlan_t*);
 
+/* 52050 checks a prospective position on a scratch copy of Actor+374.
+ * A completed search with no path is a normal negative answer. */
+typedef struct {
+ int verified,reachable;
+ float previous[3];
+} cod1FollowRouteResult_t;
+cod1FollowRouteResult_t G_Cod1NodeGraphFollowRoute(uint64_t,unsigned,unsigned,
+ const cod1ActorRouteGraphInput_t*,const cod1ActorRouteGraphServices_t*);
+
 /* The native caller supplies the exact synchronous GAME operation fence.
  * The Actor/Sentient and structural attachment are resolved here. */
 typedef struct {

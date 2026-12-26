@@ -492,6 +492,11 @@ static int ActorMapConsumeState(cod1ActorRecord_t*a,int now,int expire){
 }
 static int ActorMapDeathStep(C1MapPoseCall*);
 static int ActorMapCompleteDeath(C1MapPoseCall*);
+typedef struct {const C1MCRequest*q;const C1MCPrepared*row;} C1FollowFrame;
+static int ActorMapFollowCurrent(void*ctx){
+ const C1FollowFrame*c=ctx;
+ return G_Cod1GscMapPoseCurrent(c->q,c->row);
+}
 int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCPrepared*row,
  const GscActorControllerPrefixRun*run,char*error,size_t cap){
  C1MapPathOperation*c;
@@ -526,8 +531,11 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
   if(a->mapPath.goal>a->goal.assignment||m->lastSelectionFrame>=q->generation||
      ActorMapRunningGoalOwner(l,&owner,0)!=2)return 0;
  }
- if(a->alive&&t->rawGoal.entityGoal.epoch&&
-    (!ActorMapRouteGoal(l,a)||!ActorRefreshFollowGoal(a,cod1Sentients+l->sentientIndex,error,cap)))return 0;
+ if(a->alive&&t->rawGoal.entityGoal.epoch){
+  C1FollowFrame follow={q,row};
+  if(!ActorMapRouteGoal(l,a)||!ActorRefreshFollowGoal(a,cod1Sentients+l->sentientIndex,
+     error,cap,ActorMapFollowCurrent,&follow))return 0;
+ }
  c=calloc(1,sizeof(*c));if(!c)return 0;
  c->firstInit=first;
  c->frame.clock.q=q;c->frame.clock.owner=*row;c->frame.borrowed=row;c->frame.request=*q;

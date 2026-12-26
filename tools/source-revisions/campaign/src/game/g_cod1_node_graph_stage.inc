@@ -1059,6 +1059,80 @@ done:
  return 1;
 }
 
+extern uint64_t G_Cod1PositionGoalGraph(uint64_t);
+/* Follow orders may be refreshed during a script method or a frame.
+ * Bind the published topology directly. An idle Session pin is not
+ * transferable to a method running in the VM. */
+typedef struct {
+ uint64_t id,receipt,revision;
+ GscMapExecutionCertificate map;
+ const C1DPGraphCandidate*graph;
+ const cod1ActorRouteGraphServices_t*source;
+ cod1ActorRouteGraphServices_t services;
+ int now;
+} Cod1FollowRouteScope;
+static int Cod1FollowRouteOwner(const Cod1FollowRouteScope*c){
+ return c->now==level.time&&!level.spawning&&!level.restarted&&
+  c->graph==cod1GraphStaged&&Cod1PublishedRouteOwner(c->id,c->receipt,c->revision,c->map)&&
+  c->source->context==c->services.context&&c->source->current==c->services.current&&
+  c->source->sight==c->services.sight&&c->source->trace==c->services.trace;
+}
+static int Cod1FollowRouteCurrent(const Cod1FollowRouteScope*c){
+ return Cod1FollowRouteOwner(c)&&c->services.current(c->services.context)==1&&Cod1FollowRouteOwner(c);
+}
+static int Cod1FollowRouteSight(void*opaque,const float*a,const float*mins,const float*maxs,
+ const float*b,unsigned pass,unsigned pass2,unsigned mask,int*blocked){
+ const Cod1FollowRouteScope*c=opaque;
+ return Cod1FollowRouteCurrent(c)&&
+  c->services.sight(c->services.context,a,mins,maxs,b,pass,pass2,mask,blocked)==1&&
+  Cod1FollowRouteCurrent(c);
+}
+static int Cod1FollowRouteTrace(void*opaque,int capsule,const float*a,const float*b,
+ const float*mins,const float*maxs,int pass,uint32_t mask,c1mmp14Trace_t*out){
+ const Cod1FollowRouteScope*c=opaque;
+ return Cod1FollowRouteCurrent(c)&&
+  c->services.trace(c->services.context,capsule,a,b,mins,maxs,pass,mask,out)==1&&
+  Cod1FollowRouteCurrent(c);
+}
+cod1FollowRouteResult_t G_Cod1NodeGraphFollowRoute(uint64_t epoch,unsigned destination,unsigned previous,
+ const cod1ActorRouteGraphInput_t*input,const cod1ActorRouteGraphServices_t*services){
+ cod1FollowRouteResult_t result={0},empty={0};
+ Cod1FollowRouteScope c={0};
+ cod1NavigationResource_t resource=cod1GraphResource;
+ cod1ActorRouteGraphInput_t in;
+ const C1PNGraph*g;
+ unsigned char path[C1PF_BYTES];
+ int found=-1;
+ if(!input||!services||!services->current||!services->sight||!services->trace||
+    !destination||!input->graphReceipt||input->graphReceipt!=G_Cod1PositionGoalGraph(epoch)||
+    !cod1GraphPrepared||!cod1GraphPrepared->sessionId||cod1NodeBusy||cod1GraphBusy||
+    input->path.nearestNode<0||input->request.now!=level.time)return empty;
+ memcpy(&in,input,sizeof(in));
+ c.id=cod1GraphPrepared->sessionId;c.receipt=in.graphReceipt;c.revision=cod1GraphTopologyRevision;
+ c.map=(GscMapExecutionCertificate){cod1NodeEpoch,Cod1NodeScriptMapCurrent};
+ c.graph=cod1GraphStaged;c.source=services;c.services=*services;c.now=in.request.now;
+ cod1GraphBusy=1;
+ if(!Cod1FollowRouteCurrent(&c)||!Cod1GraphResourceCurrent(&resource)||!Cod1FollowRouteCurrent(&c)||
+    !(g=Cod1RouteGraphView())||destination>g->count||previous>g->count||
+    (unsigned)in.path.nearestNode>=g->count||
+    memcmp(in.request.goal,g->records+116*(destination-1)+0x38,12))goto done;
+ if(previous){
+  memcpy(result.previous,g->records+116*(previous-1)+0x38,12);
+  if(!C1MMP14_Vec(result.previous))goto done;
+ }
+ if(!C1PNRouteFrom(path,&found,in.path.words,g,in.request.origin,in.request.goal,in.request.team,1,c.now,
+    Cod1FollowRouteSight,Cod1FollowRouteTrace,NULL,&c,in.path.nearestNode)||
+    (unsigned)found>1||!Cod1FollowRouteCurrent(&c)||!Cod1GraphResourceCurrent(&resource)||
+    !Cod1FollowRouteCurrent(&c)||memcmp(input,&in,sizeof(in)))goto done;
+ result.verified=1;result.reachable=found;
+done:
+ if(cod1GraphCancelled){result=empty;Cod1GraphRelease();}
+ cod1GraphBusy=0;
+ if(!result.verified||c.graph!=cod1GraphStaged||c.revision!=cod1GraphTopologyRevision||
+    c.receipt!=G_Cod1PositionGoalGraph(epoch))return empty;
+ return result;
+}
+
 /* Stationary movement can hit a wall after a travelling clip. In a
  * closed Actor visit, borrow the same graph as a post-solve replan. */
 int G_Cod1NodeMapRecovery(GscSession*s,uint64_t id,int now,uint64_t graph,

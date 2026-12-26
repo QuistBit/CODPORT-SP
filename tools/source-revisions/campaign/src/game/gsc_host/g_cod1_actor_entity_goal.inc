@@ -5,7 +5,11 @@ typedef struct {
     cod1SentientRecord_t *target;
     uint64_t graph;
     int now;
+    int (*current)(void*);
+    void *context;
 } C1FollowGoalPlan;
+static int ActorProbeFollowPath(const cod1ActorRecord_t*,const cod1SentientRecord_t*,
+ const cod1SentientRecord_t*,const cod1FollowRequest_t*,C1FollowGoalPlan*);
 
 /* A refresh may still own both the formation point (+4c) and an
  * independent physical reservation (+40). Only the live combat owner
@@ -55,12 +59,14 @@ static int ActorChooseFollowGoal(const cod1ActorRecord_t *actor,const cod1Sentie
     if(!G_Cod1FollowSelect(&q,&plan->result)){
         EntityError(error,capacity,"setgoalentity could not resolve the published friendly chain");return 0;
     }
-    /* 52050 accepts a fresh observer without a cached nearest node.
-     * With a cached navigation start a changed destination may require
-     * an independent path search. Never assume that it succeeded. */
-    if(plan->result.destination&&self->observation54&&
-       memcmp(plan->result.position,self->rawGoal.position,12)){
-        EntityError(error,capacity,"follow destination requires a cached-start route check");return 0;
+    /* 52050 skips equal XYZ (including signed zero) and an observer
+     * with no cached start. 73515 can retain the old rank without a trial. */
+    if(plan->result.destination&&!plan->result.kept&&self->observation54&&
+       (plan->result.position[0]!=self->rawGoal.position[0]||
+        plan->result.position[1]!=self->rawGoal.position[1]||
+        plan->result.position[2]!=self->rawGoal.position[2])&&
+       !ActorProbeFollowPath(actor,self,target,&q,plan)){
+        EntityError(error,capacity,"follow route lost its actor, graph or world");return 0;
     }
     plan->target=target;plan->graph=q.graph;plan->now=q.now;
     return 1;
@@ -112,7 +118,7 @@ static cod1SentientRecord_t *ActorFollowTarget(const cod1SentientRecord_t *self)
  * the same assignment identity while walking to another point on this
  * target's chain. The route owner decides whether the path needs repair. */
 static int ActorRefreshFollowGoal(cod1ActorRecord_t *a,cod1SentientRecord_t *s,
-                                   char *error,size_t capacity){
+                                   char *error,size_t capacity,int (*current)(void*),void*context){
     static const unsigned oppositeTeam[5]={0,2,1,0,0};
     cod1SentientRecord_t *target=ActorFollowTarget(s);
     C1FollowGoalPlan plan={0};
@@ -123,6 +129,7 @@ static int ActorRefreshFollowGoal(cod1ActorRecord_t *a,cod1SentientRecord_t *s,
        memcmp(a->goal.position,s->rawGoal.position,12)){
         EntityError(error,capacity,"follow route lost its entity, range or graph");return 0;
     }
+    plan.current=current;plan.context=context;
     if(!ActorChooseFollowGoal(a,s,target,&plan,error,capacity))return 0;
     if(!plan.result.destination){
         EntityError(error,capacity,"follow route requires release of its previous point");return 0;
@@ -135,8 +142,8 @@ static int ActorRefreshFollowGoal(cod1ActorRecord_t *a,cod1SentientRecord_t *s,
 
 /* 73810 copies five words from this observer's row for the target slot.
  * 73A80 then chooses direct position, existing position, or a real follow
- * search. Resolve after the last external callback. A tie can draw from
- * the GAME random stream. Publish only after the caller validates its goal.
+ * search. A tie can draw from the GAME random stream. The cached-start
+ * trial can query physics, so keep the caller bound until its last read.
  * Both callers already excluded claims, active paths and repeated owners. */
 static int ActorEntityGoalData(const cod1ActorRecord_t *actor,const cod1SentientRecord_t *sentient,
  const GscEntityRef *ref,const uint32_t **observation,const float **position,C1FollowGoalPlan *plan,
@@ -218,7 +225,9 @@ static int ActorSetEntityGoal(const GscActorGoalRequest *input,
             goto done;
         }
     }
-    if(!ActorEntityGoalData(actor,sentient,&request->target,&observation,&position,&plan,error,capacity))goto done;
+    plan.current=current;plan.context=context;
+    if(!ActorEntityGoalData(actor,sentient,&request->target,&observation,&position,&plan,error,capacity)||
+       memcmp(input,request,sizeof(*input))||cod1ActorGoalCancelled)goto done;
     if(actor){
         actor->defaults.pathWords[(0x6f4-0x374)/4]=0;
         actor->defaults.cell0774=0;

@@ -258,6 +258,81 @@ static int ActorRouteTrace(void*context,int capsule,const float*a,const float*b,
     return 1;
 }
 
+/* 52050 asks whether a new formation point can be reached. The real path
+ * belongs to the movement turn, including while a retry is waiting. Pin
+ * the actor and both Sentients across the reads and discard the trial. */
+typedef struct {
+ cod1ActorLease_t owner,leader;
+ int now,previous,frame,goalBusy;
+ const C1FollowGoalPlan*plan;
+ const cod1FollowRequest_t*query;
+ const cod1ActorRouteGraphInput_t*in;
+} C1FollowProbe;
+static int ActorFollowProbeOwners(const C1FollowProbe*c){
+ const cod1ActorLease_t*l=&c->owner;
+ const cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
+ const cod1SentientRecord_t*s=cod1Sentients+l->sentientIndex;
+ const cod1SentientRecord_t*t=cod1Sentients+c->leader.sentientIndex;
+ const cod1FollowRequest_t*q=c->query;
+ return c->now==level.time&&c->frame==level.framenum&&c->previous==level.previousTime&&
+  !level.spawning&&!level.restarted&&cod1EntityReady&&!cod1ActorGoalCancelled&&
+  c->goalBusy==!!cod1ActorGoalBusy&&ActorLeaseValid(l)&&ActorLeaseValid(&c->leader)&&
+  a->alive&&a->nativeDataInitialized&&!a->pathPlanning&&
+  s->nearestGraphReceipt==q->graph&&s->observation54==(unsigned)c->in->path.nearestNode+1&&
+  s->rawGoal.node004c==q->previous&&s->defaults.team==(unsigned)c->in->request.team&&
+  a->defaults.allocation.followmin==q->minimum&&a->defaults.allocation.followmax==q->maximum&&
+  t->chainGraph==q->graph&&t->node0044==q->anchor&&
+  !memcmp(q->origin,g_entities[l->entity.slot].r.currentOrigin,12)&&
+  !memcmp(q->target,g_entities[c->leader.entity.slot].r.currentOrigin,12);
+}
+static int ActorFollowProbeCurrent(void*ctx){
+ const C1FollowProbe*c=ctx;
+ return ActorFollowProbeOwners(c)&&c->plan->current(c->plan->context)==1&&ActorFollowProbeOwners(c);
+}
+static int ActorProbeFollowPath(const cod1ActorRecord_t*actor,const cod1SentientRecord_t*self,
+ const cod1SentientRecord_t*target,const cod1FollowRequest_t*q,C1FollowGoalPlan*plan){
+ C1FollowProbe c={0};
+ cod1ActorRouteGraphInput_t in={0};
+ cod1ActorRouteGraphServices_t services={ActorRouteSight,ActorRouteTrace,ActorFollowProbeCurrent,&c};
+ cod1FollowRouteResult_t outcome;
+ cod1ActorGoalSnapshot_t previous;
+ uint64_t goalGraph=actor->goalGraphReceipt,pathGraph=actor->pathGraphReceipt;
+ Cod1ObservationTarget binding;
+ uint32_t observation[5];
+ cod1FollowResult_t*v=&plan->result;
+ /* No callbacks on the common path. Only a proposed change needs
+  * a trial and a snapshot of the other occupied formation points. */
+ cod1SentientRecord_t members[COD1_SENTIENT_CAPACITY];
+ if(!plan->current||!self->observation54||self->observation54>2048||
+    !ActorPerceptionMemberLease(self,&c.owner)||c.owner.kind!=COD1_ACTOR_LEASE_ACTOR||
+    actor!=cod1Actors+c.owner.actorIndex||!ActorPerceptionMemberLease(target,&c.leader)||
+    (C1PFShort((const unsigned char*)actor->defaults.pathWords,0x380)>0&&actor->pathGraphReceipt!=q->graph))return 0;
+ c.now=q->now;c.previous=level.previousTime;c.frame=level.framenum;c.goalBusy=!!cod1ActorGoalBusy;
+ c.plan=plan;c.query=q;c.in=&in;
+ memcpy(in.path.words,actor->defaults.pathWords,sizeof(in.path.words));
+ in.path.nearestNode=(int)self->observation54-1;in.graphReceipt=q->graph;
+ in.request.now=q->now;in.request.team=(int)self->defaults.team;
+ memcpy(in.request.origin,q->origin,12);memcpy(in.request.goal,v->position,12);
+ memcpy(members,cod1Sentients,sizeof(members));
+ memcpy(&previous,&actor->goal,sizeof(previous));
+ memcpy(&binding,actor->observationTargets+c.leader.sentientIndex,sizeof(binding));
+ memcpy(observation,actor->observations.row[c.leader.sentientIndex].word,sizeof(observation));
+ if(!ActorFollowProbeOwners(&c))return 0;
+ outcome=G_Cod1NodeGraphFollowRoute(q->epoch,v->destination,q->previous,&in,&services);
+ if(!outcome.verified||!ActorFollowProbeOwners(&c)||
+    actor->motion.busy||actor->pathGraphReceipt!=pathGraph||actor->goalGraphReceipt!=goalGraph||
+    memcmp(&previous,&actor->goal,sizeof(previous))||
+    memcmp(&binding,actor->observationTargets+c.leader.sentientIndex,sizeof(binding))||
+    memcmp(observation,actor->observations.row[c.leader.sentientIndex].word,sizeof(observation))||
+    memcmp(actor->defaults.pathWords,in.path.words,sizeof(in.path.words))||
+    memcmp(members,cod1Sentients,sizeof(members)))return 0;
+ if(!outcome.reachable){
+  v->destination=q->previous;v->kept=!!q->previous;v->radius=v->square=0;
+  memcpy(v->position,q->previous?outcome.previous:self->rawGoal.position,12);
+ }
+ return 1;
+}
+
 static int ActorRoutePublish(GscSession*session,uint64_t id,const cod1ActorRouteRequest_t*request,
     const cod1ActorLease_t*target,const C1PSRegion*region,
     int(*current)(void*),void*context,C1PNActorRouteResult*out) {
