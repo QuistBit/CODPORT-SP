@@ -110,6 +110,24 @@ static int ActorMapDeathSightLease(const GscEntityRef*ref,cod1ActorLease_t*l){
    a->scriptedController.lastSelectionFrame==a->mapPath.frame&&
    a->scriptedController.selectionSerial&&a->scriptedController.entered&&!a->scriptedController.invalid;
 }
+/* The death MAIN starts a blend on self whose child clears it after
+ * wait 0.05. SET 6 has already replaced the outgoing combat owner.
+ * Borrow only its last completed frame, before detach. The pose reader
+ * checks the exact frame transition and MapSessionPathCommand the task. */
+static int ActorMapDeathBlendLease(const GscEntityRef*ref,cod1ActorLease_t*l){
+ const cod1ActorRecord_t*a;
+ const cod1ActorScriptedController_t*m;
+ const C1FaceFrame*f;
+ if(!cod1EntityReady||level.spawning||level.restarted||!ActorClockLease(ref,l)||
+    cod1ActorEngineSceneBusyEpoch==ref->epoch||!ActorMapFaceBound(l->actorIndex))return 0;
+ a=cod1Actors+l->actorIndex;m=&a->scriptedController;f=cod1FaceFrames+l->actorIndex;
+ return ActorMapDeathSource(a)&&a->spatial.linked&&!a->turretMount.mounted&&
+    m->timer28==400&&m->currentSource==GSC_MAP_DEATH&&m->actorSerial==l->serial&&
+    m->lastSelectionFrame==a->mapPath.frame&&m->lastSelectionFrame==f->frame&&
+    m->selectionSerial&&m->entered&&!m->invalid&&
+    f->done==1&&!f->open&&!f->suppressed&&!f->count&&!f->nextNote;
+}
+
 /* initAnimTree -> UpdateAnimPose writes the same typed field after
  * ExitProne, on the selected death MAIN. No ordinary setter borrows it. */
 static int ActorMapDeathClockLease(const GscEntityRef*ref,cod1ActorLease_t*l,uint64_t predictionFrame){

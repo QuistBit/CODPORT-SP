@@ -1185,9 +1185,14 @@ static int ActorMapBlendCommand(C1ActorMapCommand*m,int facial){
     ((q->method==GSC_ACTOR_ANIMATION_SET&&!q->notify[0]&&
       (facial?ActorMapFacialPose(q):cod1Actors[i].mapPath.frame!=0))||
      (facial?ActorMapTriggerFaceEdit(m,r):ActorMapTriggerPathEdit(m,r)))){
-  /* A final blend before SET 6 reads the outgoing tree. Retain the
-   * same pending lease across the VM callback and the XAnim commit. */
-  if(!ActorPoseReadBeginMode(&m->lease.entity,m->now,&prior,!cod1Actors[i].alive))goto done;
+  /* The outgoing MAIN and the newly selected death MAIN have
+   * different owners, even if they clear the same animation. */
+  int mode=!cod1Actors[i].alive;
+  if(mode&&!facial&&q->method==GSC_ACTOR_ANIMATION_CLEAR&&
+     cod1Actors[i].turretMount.currentStack[0]==6)mode=C1_POSE_DEATH_BLEND;
+  if(!ActorPoseReadBeginMode(&m->lease.entity,m->now,&prior,mode)){
+   stage=-2;goto done;
+  }
   m->triggerPose=&prior;
  }
  if((facial&&reserved)||!ActorMapPathReview(m,&a,0,reserved))goto done;

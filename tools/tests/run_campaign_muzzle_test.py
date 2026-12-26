@@ -88,7 +88,10 @@ int G_Cod1GscActorReadPhase(cod1ActorReadPhase_t*out){*out=phase;return validPha
 static int ActorGenericReadOwnerCurrent(const C1GARecord*g,const C1GARecord*h,uint64_t id){
  return !memcmp(g,h,sizeof(*g))&&g->notify->ownerIdentity==id;
 }
-static int sight;
+static int sight,blend;
+static int ActorMapDeathBlendLease(const GscEntityRef*e,cod1ActorLease_t*l){
+ return blend&&!cod1Actors->alive&&GscOwner(e,l);
+}
 static int ActorMapDeathSightLease(const GscEntityRef*e,cod1ActorLease_t*l){
  return sight&&!cod1Actors->alive&&GscOwner(e,l);
 }
@@ -283,6 +286,15 @@ int main(void){
   FAIL(f->count,1,CURRENT());FAIL(g->revision,69,CURRENT());FAIL(notes.ownerIdentity,8,CURRENT());
   assert(!ActorPoseReadBeginMode(&ref,650,&read,1)&&!ActorPoseReadBegin(&ref,650,&read));
   sight=0;assert(!CURRENT());
+ assert(!ActorPoseReadBeginMode(&ref,650,&read,C1_POSE_DEATH_BLEND));
+ blend=1;
+ assert(ActorPoseReadBeginMode(&ref,650,&read,C1_POSE_DEATH_BLEND)&&CURRENT());
+ assert(!ActorPoseReadBeginMode(&ref,650,&read,C1_POSE_DEATH_SIGHT)&&CURRENT());
+ assert(!ActorPoseReadBeginMode(&ref,650,&read,1)&&CURRENT());
+ FAIL(blend,0,CURRENT());FAIL(phase.generation,11,CURRENT());FAIL(f->identity,7,CURRENT());
+ FAIL(g->lease.serial,34,CURRENT());FAIL(g->revision,69,CURRENT());FAIL(f->open,1,CURRENT());
+ blend=0;assert(!CURRENT());
+ puts("PASS death blend reads the previous tree, no sight or firing rights");
   puts("PASS sight-only previous frame, invalidation after detach and independent muzzle lease");
   cod1Actors->alive=1;assert(ActorPoseReadBegin(&ref,650,&read)&&CURRENT());
   cod1Actors->turretMount.mounted=1;

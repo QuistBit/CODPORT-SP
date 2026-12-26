@@ -70,6 +70,8 @@ static int ActorMapPendingNode(const cod1ActorRecord_t*a,const GscActorAnimation
 }
 static int unbound;
 static int ActorMapFaceBound(unsigned i){return !i&&!unbound;}
+typedef struct {uint64_t frame;int done,open,suppressed,count,nextNote;} C1FaceFrame;
+static C1FaceFrame cod1FaceFrames[1];
 static int C1PFShort(const unsigned char*p,int offset){
  int16_t n;memcpy(&n,p+offset,sizeof(n));return n;
 }
@@ -185,6 +187,23 @@ int main(void){
    assert(ActorMapDeathSightLease(&ref,&k)==!i);
    if(!i)check_sight(&ref,&l);
    m->timer28=400;assert(ActorMapDeathSightLease(&ref,&k));
+   C1FaceFrame*f=cod1FaceFrames;
+   *f=(C1FaceFrame){9,1};m->actorSerial=a->serial;
+#define BLEND ActorMapDeathBlendLease(&ref,&k)
+   assert(BLEND&&!ActorMapPendingTagLease(&ref,&k));
+#define NO_BLEND(field,value) do{unsigned char save[sizeof(field)];memcpy(save,&(field),sizeof(field)); \
+    (field)=(value);assert(!BLEND);memcpy(&(field),save,sizeof(field));assert(BLEND);}while(0)
+   NO_BLEND(m->actorSerial,124);NO_BLEND(m->currentSource,2);NO_BLEND(m->timer28,401);
+   NO_BLEND(m->lastSelectionFrame,10);NO_BLEND(m->selectionSerial,0);
+   NO_BLEND(m->invalid,1);NO_BLEND(m->entered,0);
+   NO_BLEND(a->spatial.linked,0);NO_BLEND(a->turretMount.mounted,1);
+   NO_BLEND(a->mapPath.frame,8);NO_BLEND(a->mapPath.source,2);
+   NO_BLEND(f->frame,10);NO_BLEND(f->done,0);NO_BLEND(f->open,1);
+   NO_BLEND(f->suppressed,1);NO_BLEND(f->count,1);NO_BLEND(f->nextNote,1);
+   NO_BLEND(unbound,1);NO_BLEND(level.spawning,1);NO_BLEND(level.restarted,1);
+   NO_BLEND(cod1ActorEngineSceneBusyEpoch,ref.epoch);
+#undef NO_BLEND
+#undef BLEND
    cod1Sentients[7].defaults.team=4;assert(!ActorMapDeathSightLease(&ref,&k));
    cod1Sentients[7].defaults.team=1;
    m->lastSelectionFrame++;assert(!ActorMapDeathSightLease(&ref,&k));--m->lastSelectionFrame;
@@ -197,6 +216,7 @@ int main(void){
    m->lastSelectionFrame=a->mapPath.frame;m->selectionSerial=93;m->entered=1;
    m->currentSource=a->mapPath.source=2;m->nativeClass268=a->mapPath.kind=1;
    cod1ActorRecord_t pending=*a;
+   assert(!ActorMapDeathBlendLease(&ref,&k));
 #define ANGLE ActorFloatReceiver(&ref,COD1_ACTOR_MOTION_ANGLE,&k)
    cod1Sentients[7].defaults.team=1;
    check_sight(&ref,&l);
@@ -297,10 +317,11 @@ def main():
     tags = ready[ready.index("static int ActorMapPendingTagLease("):]
     tags = tags[:tags.index("\n}") + 2]
     sight = (ROOT / "src/game/gsc_host/g_cod1_actor_spawn_sight.inc").read_text(encoding="utf-8")
+    d = ready.index("static int ActorMapDeathBlendLease(")
     a = ready.index("static int ActorMapDeathSightLease(")
     b = sight.index("static int ActorSightDeathTagLease(")
     code = code.replace("@FLOAT@", "\n".join([methods, sources, pending, tags, lease, angle,
-                         ready[a:ready.index("\n}",a)+2], sight[b:sight.index("\n}",b)+2]]))
+                         ready[a:ready.index("\n}",a)+2], ready[d:ready.index("\n}",d)+2], sight[b:sight.index("\n}",b)+2]]))
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)
         (path / "work.c").write_text(code, encoding="utf-8")
