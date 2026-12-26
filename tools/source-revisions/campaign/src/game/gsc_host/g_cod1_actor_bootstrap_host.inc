@@ -646,7 +646,9 @@ typedef struct {
     uint64_t epoch,receipt;
     unsigned count,first,span,prepassCount;
     cod1ActorBootstrapRow_t rows[COD1_ACTOR_CAPACITY];
-    Cod1ActorRecordOwner owners[COD1_ACTOR_CAPACITY];
+    /* Actor slots and authored records have different indices. Spawners
+     * between placed actors still belong to the exact comparison span. */
+    Cod1ActorRecordOwner owners[COD1_ACTOR_RECORD_CAPACITY];
     cod1BspLiveRow_t live[COD1_ACTOR_CAPACITY];
 } Cod1CohortPlan;
 static Cod1CohortPlan cod1CohortPlan;
@@ -716,20 +718,20 @@ static void Cod1RememberCohort(uint64_t receipt){
     Cod1CohortPlan *plan=&cod1CohortPlan;
     unsigned i,first=COD1_ACTOR_RECORD_CAPACITY,last=0,count=cod1ActorPrefix.placedRows;
     Cod1ClearCohortPlan();
-    if(!count || count>COD1_ACTOR_CAPACITY)return;
+    if(!count || count>COD1_ACTOR_CAPACITY || cod1ActorPrepassRecords.actors>COD1_ACTOR_RECORD_CAPACITY)return;
     for(i=0;i<count;i++){
         const cod1ActorBootstrapRow_t *row=cod1ActorPrefix.rows+i;
         unsigned index=row->actorRecord;
         const Cod1ActorPrepassRecord *saved;
         cod1BspLiveRow_t *live=plan->live+i;
-        if(row->retired || index>=COD1_ACTOR_RECORD_CAPACITY || !cod1PrepassFieldSealed[index])return;
+        if(row->retired || index>=cod1ActorPrepassRecords.actors || !cod1PrepassFieldSealed[index])return;
         if(index<first)first=index;
         if(index>last)last=index;
         saved=cod1ActorPrepassRecords.rows+index;
         live->lease=row->lease;live->bytes=saved->text;live->size=saved->bytes;live->pairs=saved->pairs;
         live->keys=saved->keyOffset;live->values=saved->valueOffset;
     }
-    if(last-first>=COD1_ACTOR_CAPACITY || !G_Cod1BspLiveRows(plan->live,count,receipt))return;
+    if(!G_Cod1BspLiveRows(plan->live,count,receipt))return;
     plan->count=count;plan->first=first;plan->span=last-first+1;
     plan->prepassCount=cod1ActorPrepassRecords.actors;plan->epoch=cod1ActorPrefix.epoch;
     memcpy(plan->rows,cod1ActorPrefix.rows,count*sizeof(plan->rows[0]));
@@ -739,7 +741,9 @@ static void Cod1RememberCohort(uint64_t receipt){
 static int Cod1CohortPlanCurrent(uint64_t receipt){
     const Cod1CohortPlan *plan=&cod1CohortPlan;
     unsigned i;
-    if(plan->receipt!=receipt || plan->epoch!=cod1ActorPrefix.epoch ||
+    if(!receipt || plan->receipt!=receipt || plan->epoch!=cod1ActorPrefix.epoch ||
+       !plan->count || plan->count>COD1_ACTOR_CAPACITY || plan->prepassCount>COD1_ACTOR_RECORD_CAPACITY ||
+       plan->first>=plan->prepassCount || !plan->span || plan->span>plan->prepassCount-plan->first ||
        plan->count!=cod1ActorPrefix.placedRows || plan->prepassCount!=cod1ActorPrepassRecords.actors ||
        !R242ExactATRBytesEqual(plan->rows,cod1ActorPrefix.rows,plan->count*sizeof(plan->rows[0])) ||
        !R242ExactATRBytesEqual(plan->owners,cod1ActorRecordOwners+plan->first,plan->span*sizeof(plan->owners[0])))return 0;
