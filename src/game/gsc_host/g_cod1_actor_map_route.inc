@@ -639,7 +639,9 @@ static int ActorMapRoutePosition(const cod1ActorLease_t*l,C1PostinitPosition*v){
  const cod1SentientRecord_t*s=cod1Sentients+l->sentientIndex;
  int follow=s->rawGoal.entityGoal.epoch!=0;
  if((follow&&!ActorFollowTarget(s))||!ActorGoalReadPosition(l,v,&target,follow))return 0;
- return !a->combat.active||(target.serial&&ActorRefEqual(&a->combat.enemy,&target.entity));
+ /* ActorGoalReadPosition admitted either the exact leased target or
+  * the canonical empty reference. A detach can precede this visit. */
+ return !a->combat.active||ActorRefEqual(&a->combat.enemy,&target.entity);
 }
 /* 592B0. The comparison is strict at every boundary. A state can still
  * receive its animation completion at exactly ten seconds. */
@@ -678,7 +680,7 @@ static int ActorMapRouteFailure(const cod1ActorLease_t*l,int stage,char*error,si
   "frame or route owner","goal, contact or delay","path publication","gait or stationary scan",
   "animation MAIN","selection confirmation","first goal","bind position","running goal owner",
   "follow update","observation","combat","state queue","death entry","death completion",
-  "pain","turret","contact dispatch","critical overlay","rest at goal","frame allocation"
+  "pain","turret","contact dispatch","critical overlay","rest at goal","frame allocation","combat exit"
  };
  if(error&&cap&&!error[0]){
   const char*phase=(unsigned)stage<sizeof(phases)/sizeof(phases[0])?phases[stage]:"unknown phase";
@@ -700,7 +702,7 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
  C1PNActorRouteResult result={0};
  GscEntityExecutionCertificate cert={0};
  GscLocomotionMainResult main;
- int ok=0,stage=0,oldSource,forced;
+ int ok=0,stage=0,oldSource,forced,leftCombat=0;
  uint64_t selection,first=0;
  if(!s||!q||!id||id!=q->binding.bank.id||!row||
     (run&&(run->record_present||run->frontier!=GSC_ACTOR_CONTROLLER_RESUMED4_THINK_HELD||
@@ -792,6 +794,22 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
   a->mapPath.goal=a->goal.assignment;a->mapPath.frame=q->generation;
   goto selected;
  }
+ /* 72F60 can clear an opponent between frames. Give ranking its
+  * normal opportunity to replace it first. Only the base state may
+  * leave combat. A queued pain/critical overlay keeps its own turn. */
+ if(t->enemyKnown&&!t->enemy.epoch&&a->combat.active){
+  C1MapEngagement leave={l,a,t,q->now,c,s,id};
+  const int base=a->turretMount.currentStack[0];
+  stage=21;
+  if(run||first||c->releasedTurret||!ActorMapPathPlanning(c)||
+     (a->mapPath.timeout>q->now&&!ActorMapCombatWait(a,q->now))||
+     !ActorMapEndCombat(&leave)||!ActorMapPathObserve(c,error,cap)||
+     !ActorMapRoutePosition(l,&v))goto done;
+  leftCombat=1;
+  if(g_debugMove.integer>1)
+   G_Printf("[combat exit] owner=%u tick=%d base=%d goal=%llu next=%u\n",
+     l->entity.slot,q->now,base,(unsigned long long)a->goal.assignment,t->enemy.slot);
+ }
  if(!run&&g_debugMove.integer>1&&(q->now%500==0||t->enemy.epoch))
   G_Printf("[map observe] owner=%u tick=%d enemy=%d slot=%u threat=%d\n",l->entity.slot,q->now,!!t->enemy.epoch,t->enemy.slot,a->nativeThreatCount7c8);
  stage=1;
@@ -810,7 +828,7 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
  }
  if(!t->enemyKnown||t->enemy.epoch||
     (a->mapPath.contact.serial&&!ActorMapContactHeld(l,a))||
-    (a->mapPath.timeout>q->now&&!ActorMapOrdinaryWait(a,q->now))||!isfinite(v.radius)||v.radius<0||
+    (a->mapPath.timeout>q->now&&!leftCombat&&!ActorMapOrdinaryWait(a,q->now))||!isfinite(v.radius)||v.radius<0||
     !isfinite(a->nativeData.actor.cell074c)||a->nativeData.actor.cell074c<0)goto done;
  if(!C1PFShort((const unsigned char*)a->defaults.pathWords,0x380)&&
     (routeQuery==C1_ROUTE_WAIT||C1TargetRange(v.position,v.goal,a->nativeData.actor.cell074c))){
@@ -821,7 +839,10 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
   stage=19;
   if(v.node40||((v.node8||v.node4c)&&!ActorFollowTarget(t))||
      !ActorMapRestSource(l,q->now,&peer,&source))goto done;
-  if(first||c->releasedTurret){
+  if(leftCombat){
+   if(a->combat.active||a->turretMount.currentStack[0]!=4||!ActorMapOrdinaryStack(a)||
+      !ActorMapPathPlanning(c)||!ActorMapRouteGoal(l,a))goto done;
+  }else if(first||c->releasedTurret){
    if(run||!(first?ActorMapFirstVisit(l,a):
       (ActorMapPreviousTurret(c,a)&&a->turretMount.currentStack[0]==4&&!a->combat.active))||
       !ActorMapRouteGoal(l,a))goto done;

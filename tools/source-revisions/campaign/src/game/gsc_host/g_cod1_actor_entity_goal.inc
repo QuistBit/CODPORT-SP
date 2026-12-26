@@ -19,7 +19,10 @@ static int ActorFollowClaimCurrent(const cod1ActorRecord_t *a,const cod1Sentient
     return a&&(s->rawGoal.node004c||s->followPending)&&s->defaults.team==2&&leader!=s&&leader->defaults.team==2&&
         a->combat.active&&a->combat.receipt==s->chainGraph&&s->claimGraph==s->chainGraph&&
         ActorCoverBinding(a)&&cod1Sentients+a->sentientIndex==s&&
-        s->enemy.epoch&&ActorRefEqual(&s->enemy,&a->combat.enemy)&&
+        /* A detached enemy no longer has a lease. Its cover remains
+         * owned until this actor's next EXIT, after the follow refresh. */
+        (s->enemy.epoch||(s->enemyKnown&&!s->enemy.slot&&!s->enemy.generation))&&
+        ActorRefEqual(&s->enemy,&a->combat.enemy)&&
         !ActorRefEqual(&s->enemy,&leader->owner);
 }
 

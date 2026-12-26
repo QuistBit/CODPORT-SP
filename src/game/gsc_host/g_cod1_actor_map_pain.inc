@@ -36,6 +36,60 @@ static int ActorMapReleaseClaim(C1MapEngagement*c){
   return !c->member->claimGraph&&!c->actor->turretMount.claimedNode40;
  return ActorClaimRead(c->owner,c->now,&held)&&ActorClaimChange(c->owner,c->now,NULL);
 }
+/* Shared ENTER 4 after a direct SET or a pain POP. The former graph
+ * lease belongs to the combat selection. Keep the script goal and its
+ * own graph receipt. 65270 performs a final write to +34. */
+static void ActorMapResumeGoal(cod1ActorRecord_t*a,int now){
+ cod1ActorScriptedController_t*m=&a->scriptedController;
+ a->combat.active=0;a->combat.receipt=0;
+ memset(&a->combat.enemy,0,sizeof(a->combat.enemy));
+ ActorMapCombatTimer(m,now,500);m->timer34=now+2000;
+}
+/* Stage EXIT 1/2 and ENTER 4 on the actual queue before releasing the
+ * physical claim. No callbacks or fallible work after its publication. */
+typedef struct {int base,exited,entered;} C1CombatExit;
+static int ActorMapCombatExitState(void*ctx,int phase,int state,int related,int*out){
+ C1CombatExit*x=ctx;
+ if(!out||x->entered)return 0;
+ *out=0;
+ if(!x->exited){
+  if(phase!=COD1_ACTOR_STATE_EXIT||state!=x->base||related!=4)return 0;
+  x->exited=1;
+ }else{
+  if(phase!=COD1_ACTOR_STATE_ENTER||state!=4||related!=x->base)return 0;
+  x->entered=1;
+ }
+ return 1;
+}
+static int ActorMapEndCombat(C1MapEngagement*c){
+ const cod1ActorLease_t*l=c->owner;
+ cod1ActorRecord_t*a=c->actor;
+ const cod1SentientRecord_t*t=c->member;
+ const GscEntityRef empty={0};
+ C1CombatExit x={a->turretMount.currentStack[0]};
+ cod1ActorActualState_t actual;
+ cod1ActorCriticalState_t queue;
+ cod1ActorStateCallbacks_t callbacks={&x,ActorMapCombatExitState};
+ unsigned char path[C1PF_BYTES];
+ if(!ActorLeaseValid(l)||a!=cod1Actors+l->actorIndex||t!=cod1Sentients+l->sentientIndex||
+    !ActorMapPathOwner(c->operation)||c->now!=level.time||c->now<0||c->now>INT_MAX-2000||
+    !a->alive||!a->combat.active||!a->goalGraphReceipt||a->combat.receipt!=a->goalGraphReceipt||
+    !t->enemyKnown||!ActorRefEqual(&t->enemy,&empty)||!ActorRefEqual(&a->combat.enemy,&empty)||
+    (x.base!=1&&x.base!=2)||a->critical.top||a->turretMount.currentTop||a->critical.command_count||
+    !ActorMapOrdinaryStack(a)||!a->scriptedController.revision||a->scriptedController.revision==UINT64_MAX||
+    !ActorMapRetirePath(a,g_entities[l->entity.slot].r.currentOrigin,path))return 0;
+ queue=ActorStateQueueKernel(a);ActorControllerActualRead(a,&actual);
+ if(queue.stack[0]!=x.base||actual.stack[0]!=x.base||!Cod1ActorCriticalAppend(&queue,1,4))return 0;
+ queue.stack[0]=4;
+ if(!Cod1ActorStateConsume(&actual,&queue,c->now,&callbacks)||!x.entered||
+    actual.top||queue.top||queue.command_count||actual.stack[0]!=4||queue.stack[0]!=4||
+    !ActorMapReleaseClaim(c))return 0;
+ ActorMapRetireCommit(a,path);
+ ActorControllerActualCommit(a,&actual);ActorStateQueueCommit(a,&queue);
+ ActorMapResumeGoal(a,c->now);
+ ++a->scriptedController.revision;
+ return 1;
+}
 /* 5C700 forwards SUSPEND to EXIT. The 5C720 and 5A360
  * resumes from 7 run the underlying entry, including cover selection. */
 static int ActorPainTransition(void*ctx,int phase,int state,int related,int*out){
@@ -58,11 +112,9 @@ static int ActorPainTransition(void*ctx,int phase,int state,int related,int*out)
  if(state==8)return phase==COD1_ACTOR_STATE_EXIT&&related==7;
  if(state==4){
   if(phase==COD1_ACTOR_STATE_SUSPEND||phase==COD1_ACTOR_STATE_RESUME)return related==7;
-  if(phase!=COD1_ACTOR_STATE_ENTER||(related!=1&&related!=2)||
-     !ActorMapClearPath(a,origin)||t->enemy.epoch)return 0;
-  /* 65270 resets the action deadline, including the final +34 write. */
-  a->combat.active=0;memset(&a->combat.enemy,0,sizeof(a->combat.enemy));
-  ActorMapCombatTimer(m,c->now,500);m->timer34=c->now+2000;
+  if(phase!=COD1_ACTOR_STATE_ENTER||(related!=1&&related!=2)||t->enemy.epoch||
+     c->now>INT_MAX-2000||!ActorMapClearPath(a,origin))return 0;
+  ActorMapResumeGoal(a,c->now);
   return 1;
  }
  if((state!=1&&state!=2)||!a->combat.active)return 0;

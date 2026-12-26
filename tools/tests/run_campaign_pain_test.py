@@ -60,6 +60,7 @@ static int query,notice,pain,sight,claim,attempt,live,fail,visible;
 #define G_Printf printf
 #define Q_strncpyz(a,b,n) snprintf(a,n,"%s",b)
 static void ActorInheritedCertificate(void){}
+static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){return a->epoch==b->epoch&&a->slot==b->slot;}
 static int ActorLeaseValid(const cod1ActorLease_t*l){return l&&l->serial==43&&!l->actorIndex;}
 static int ActorMapPathOwner(C1MapPathOperation*p){return p==&operation&&p->frame.request.now==level.time;}
 static int ActorCoverBinding(const cod1ActorRecord_t*a){return a->turretMount.claimedNode40&&cod1Sentients->rawGoal.node0040!=0;}
@@ -73,6 +74,7 @@ static int ActorClaimRead(const cod1ActorLease_t*l,int n,C1AC14Node*out){
 }
 static int ActorClaimChange(const cod1ActorLease_t*l,int n,const C1AC14Node*node){
  assert(node==NULL&&cod1Sentients->rawGoal.node0040==142);
+ if(fail==4)return 0;
  ++claim;cod1Sentients->rawGoal.node0040=0;cod1Sentients->claimGraph=0;
  cod1Actors->turretMount.claimedNode40=0;return 1;
 }
@@ -115,7 +117,7 @@ static int ActorMapControllerStack(const cod1ActorRecord_t*a){return ActorMapOrd
 @CODE@
 static int ActorMapTurretPain(C1MapPain*p,int phase,int state,int related,int*out){assert(0);return 0;}
 static int ActorMapTurretResume(C1MapPain*p){assert(0);return 0;}
-static void start(int base){
+static void setup(int base,int push){
  cod1ActorRecord_t*a=cod1Actors;
  const GscEntityRef player={1,5};
  cod1SentientRecord_t*t=cod1Sentients;
@@ -142,8 +144,55 @@ static void start(int base){
   }
  }
  a->scriptedController.currentSource=a->mapPath.source;
- assert(ActorMapOrdinaryStack(a)&&Cod1ActorPlanPush(&a->critical,7)==1&&ActorMapOrdinaryStack(a));
+ assert(ActorMapOrdinaryStack(a));
+ if(push)assert(Cod1ActorPlanPush(&a->critical,7)==1&&ActorMapOrdinaryStack(a));
  live=GSC_MAP_MAIN_RUNNING;query=notice=pain=sight=claim=attempt=fail=visible=0;
+}
+static void start(int base){setup(base,1);}
+static void lost(int base,int fault){
+ cod1ActorRecord_t*a=cod1Actors;
+ cod1ActorScriptedController_t*m=&a->scriptedController;
+ cod1SentientRecord_t*t=cod1Sentients;
+ setup(base,0);
+ const int now=196550;
+ operation.frame.request.now=level.time=now;
+ C1MapEngagement c={&operation.frame.clock.owner.lease,a,t,now,&operation,&scene,3};
+ m->revision=84;
+ a->defaults.cell0774=112;
+ a->mapPath.timeout=now+50;a->mapPath.singleWait=1;
+ a->goal.changed=a->goal.assigned=1;
+ a->combat.enemy=t->enemy=(GscEntityRef){0};
+ switch(fault){
+ case 1:t->enemy.epoch=5;break;
+ case 2:a->combat.enemy.slot=1;break;
+ case 3:t->enemyKnown=0;break;
+ case 4:++a->combat.receipt;break;
+ case 5:++a->critical.top;break;
+ case 6:++a->turretMount.currentTop;break;
+ case 7:a->critical.command_count=1;break;
+ case 8:m->revision=UINT64_MAX;break;
+ case 9:a->alive=0;break;
+ case 10:++operation.frame.borrowed->lease.serial;break;
+ case 11:++operation.frame.request.now;break;
+ case 12:a->critical.stack[0]=4;break;
+ case 13:if(base==1)fail=4;else t->claimGraph=71;break;
+ case 14:c.now=level.time=operation.frame.request.now=INT_MAX-1999;break;
+ case 15:m->revision=0;break;
+ }
+ cod1ActorRecord_t before=*a;
+ cod1SentientRecord_t member=*t;
+ assert(ActorMapEndCombat(&c)==!fault);
+ if(fault){
+  assert(!claim&&!memcmp(&before,a,sizeof(before))&&!memcmp(&member,t,sizeof(member)));
+  return;
+ }
+ assert(claim==(base==1)&&!t->rawGoal.node0040&&!t->claimGraph&&!a->turretMount.claimedNode40);
+ assert(!a->combat.active&&!a->combat.receipt&&!a->combat.enemy.epoch&&!a->pathGraphReceipt&&!a->defaults.cell0774);
+ assert(a->turretMount.currentStack[0]==4&&a->critical.stack[0]==4&&!a->critical.command_count);
+ assert(m->timer28==500&&m->timer2c==now+50&&m->timer34==now+2000&&m->revision==85);
+ assert(!memcmp(&before.goal,&a->goal,sizeof(a->goal))&&!memcmp(&before.mapPath,&a->mapPath,sizeof(a->mapPath)));
+ assert(a->goalGraphReceipt==50&&m->selectionSerial==41&&m->base_entered_ms==now);
+ assert(!ActorMapEndCombat(&c)&&claim==(base==1)&&m->revision==85);
 }
 static int step(int now){
  int selected=-1;
@@ -160,6 +209,8 @@ static int step(int now){
 int main(void){
  cod1ActorRecord_t*a=cod1Actors;
  cod1ActorScriptedController_t*m=&a->scriptedController;
+ for(int base=1;base<=2;base++)for(int fault=0;fault<=15;fault++)lost(base,fault);
+ puts("PASS loss of target from cover or combat, 30 refused transitions, retained goal and timers");
  start(2);assert(step(17000)==1&&m->painEnteredMs==17000&&m->criticalEnteredMs==880);
  assert(step(17000)==1&&!query&&pain==2&&sight==2);
  assert(step(17050)==1&&step(17450)==1&&!notice&&query==2);
@@ -172,7 +223,7 @@ int main(void){
  assert(step(17050)==0&&notice==1&&m->timer28==200&&attempt==1);
  start(2);assert(step(17000)==1);memset(&cod1Sentients->enemy,0,sizeof(GscEntityRef));
  live=GSC_MAP_PAIN_ENDED;assert(step(17050)==0&&notice==1&&sight==2);
- assert(!a->combat.active&&a->turretMount.currentStack[0]==4&&m->timer28==500&&m->timer34==19050);
+ assert(!a->combat.active&&!a->combat.receipt&&a->turretMount.currentStack[0]==4&&m->timer28==500&&m->timer34==19050);
  start(4);assert(step(17000)==1);live=GSC_MAP_PAIN_ENDED;
  assert(step(17050)==0&&notice==1&&sight==1&&m->base_entered_ms==420);
  start(1);assert(step(17000)==1&&claim==1&&!a->turretMount.claimedNode40);

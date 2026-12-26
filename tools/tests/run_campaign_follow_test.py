@@ -404,6 +404,15 @@ static void followers(void){
         BAD_REFRESH(s[0].defaults.team,3);BAD_REFRESH(s[1].defaults.team,3);
         BAD_REFRESH(s[1].rawGoal.node004c,0);BAD_REFRESH(s[1].followSerial,0);
         s[1].enemy=s[0].owner;BAD_REFRESH(a[1].combat.enemy,s[0].owner);s[1].enemy=s[5].owner;
+        /* The target is detached before this observer exits cover. */
+        s[1].enemy=a[1].combat.enemy=(GscEntityRef){0};
+        s[1].enemyKnown=1;
+        assert(ActorRefreshFollowGoal(a+1,s+1,error,sizeof(error),frame,NULL));
+        assert(s[1].rawGoal.node0040&&s[1].claimGraph==9&&ActorFollowTarget(s+1)==s);
+        BAD_REFRESH(s[1].enemyKnown,0);BAD_REFRESH(s[1].enemy.generation,1);
+        BAD_REFRESH(a[1].combat.enemy,s[5].owner);
+        s[1].enemy=a[1].combat.enemy=s[5].owner;
+        puts("PASS formation refresh on detached enemy before EXIT and three stale owners");
 #undef BAD_REFRESH
         assert(ActorRefreshFollowGoal(a+1,s+1,error,sizeof(error),frame,NULL));
         s[1].rawGoal.node0040=0;s[1].claimGraph=0;a[1].turretMount.claimedNode40=0;
