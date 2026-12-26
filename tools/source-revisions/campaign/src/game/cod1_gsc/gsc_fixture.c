@@ -6282,7 +6282,7 @@ static int run_task(GscRuntime *r,Task *task,int *budget) {
                 return rfail(r,i->line,"unsupported entity property assignment");
             if(!eval(r,f,field->a,0,&v,i->line))return 0;
             if(r->arrays_enabled&&v.kind==V_ARRAY)return rfail(r,i->line,"array size field is read-only");
-            if(r->arrays_enabled&&!state_receiver(r,&v,i->line))return 0;
+            if(r->arrays_enabled&&!state_field_receiver(r,&v,field->name,i->line))return 0;
             if(!eval(r,f,i->expr,0,&args[0],i->line))return 0;
             if(!refresh_state_context(r,task))return 0;
             if(task->status==TASK_DEAD)return 1;

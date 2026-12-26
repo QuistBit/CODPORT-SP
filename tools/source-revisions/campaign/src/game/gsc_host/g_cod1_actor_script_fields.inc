@@ -18,19 +18,7 @@ static int ActorScriptLease(const GscEntityRef *input,cod1ActorLease_t *out) {
 }
 static int ActorScriptClassify(void *user,const GscEntityRef *ref,const char *name,char *error,size_t size) {
     static const char *const nativeNames[]={
-        "accuracy","accuracystationarymod","lookforward","lookright","lookup","fovcosine",
-        "maxsightdistsqrd","visibilitythreshold","defaultsightlatency","followmin","followmax",
-        "chainfallback","interval","personalspace","damagetaken","damagedir","damageyaw",
-        "damagelocation","proneok","walkdist","desiredangle","bravery","pacifist","pacifistwait",
-        "suppressionwait","name","weapon","dontavoidplayer","grenadeawareness",
-        "grenadeweapon","grenadeammo","favoriteenemy","allowdeath","useable","goalradiusonly",
-        "dropweapon","drawoncompass","scriptstate","lastscriptstate","statechangereason",
-        "groundtype","anim_pose","team","threatbias","scariness","node","chainnode",
-        "goalradius","goalangletolerance","ignoreme","classname","model","spawnflags",
-        "speed","closespeed","message","popup","book","teamname","wait","random","count",
-        "health","light","dmg","duration","rotate","degrees","time","_color","color","key",
-        "delay","radius","start_size","end_size","shard","spawnitem","track","groupname",
-        "export","script_noteworthy","maxhealth","anglelerprate"
+#include "../cod1_gsc/gsc_entity_native_fields.inc"
     };
     size_t n;(void)user;
     if(!ref||!name||!EntityValidate(NULL,ref)){EntityError(error,size,"native field namespace requires current ready-map identity");return -1;}

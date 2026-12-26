@@ -129,7 +129,7 @@ static int state_receiver(GscRuntime *r,const Value *receiver,int line) {
     if(receiver->kind==V_LEVEL)return 1;
     if(receiver->kind==V_ANIM)return anim_data_value_valid(r,receiver)&&anim_data_current(r,r->executing_task)?1:0;
     if(receiver->kind==V_STRUCT&&world_handle(r,receiver->object))
-        return rfail(r,line,"world receiver requires class field authority");
+        return rfail(r,line,"WORLD receiver requires native class authority");
     if(receiver->kind==V_STRUCT)return struct_value_valid(r,receiver)?1:
         rfail(r,line,"state structure receiver is invalid or belongs to another runtime");
     if(receiver->kind==V_VEHICLE_NODE){if(!vehicle_node_value_live(r,receiver,line,&alive))return 0;return alive?1:rfail(r,line,"vehicle-node receiver is stale");}
@@ -157,6 +157,33 @@ static int state_receiver(GscRuntime *r,const Value *receiver,int line) {
     alive=state_entity_live(r,&receiver->entity);
     if(alive!=1)return entity_task_current(r)?rfail(r,line,"state receiver is stale or missing"):0;
     if(r->executing_task&&!refresh_state_context(r,r->executing_task))return 0;
+    return 1;
+}
+/* WORLD is issued by the class directory. An old object retains its
+ * fields after the cache is retired. A field owner alone never authorizes
+ * a method, a thread or an event on that object. */
+static int state_field_owner(GscRuntime *r,const Value *receiver,int line) {
+    if(!receiver||receiver->kind!=V_STRUCT||!world_handle(r,receiver->object))
+        return state_receiver(r,receiver,line);
+    if(!entity_task_current(r))return 0;
+    return r->state_enabled&&struct_value_valid(r,receiver)?1:
+        rfail(r,line,"invalid WORLD field owner or runtime token");
+}
+static int state_field_receiver(GscRuntime *r,const Value *receiver,const char *name,int line) {
+    if(!state_field_owner(r,receiver,line))return 0;
+    if(receiver->kind==V_STRUCT&&world_handle(r,receiver->object)) {
+        /* R168: no registered name may fall through to a private field.
+         * Reference and control providers are separate from scalar fields. */
+        static const char *const registered[]={
+            "enemy","grenade","origin","angles","target","targetname",
+#include "gsc_entity_native_fields.inc"
+        };
+        size_t n;
+        if(!name||!name[0])return rfail(r,line,"missing WORLD field name");
+        for(n=0;n<sizeof(registered)/sizeof(registered[0]);++n)
+            if(control_field_equal(name,registered[n]))
+                return rfail(r,line,"registered WORLD field requires native class authority");
+    }
     return 1;
 }
 static int state_field_index(GscRuntime *r,const Value *receiver,const char *name) {
@@ -191,7 +218,7 @@ static int state_field_read(GscRuntime *r,const Value *receiver,const char *name
     int index,property=control_property_descriptor(r->program,name);
     if(receiver&&receiver->kind==V_HUDELEM)return hud_field_read(r,receiver,name,line,out);
     if(receiver&&receiver->kind==V_NODE)return node_field_read(r,receiver,name,line,out);
-    if(!state_receiver(r,receiver,line))return 0;
+    if(!state_field_receiver(r,receiver,name,line))return 0;
     if(r->executing_task&&r->executing_task->status==TASK_DEAD)return 0;
     if(receiver->kind==V_ENTITY) {
         int native=entity_field_classify(r,&receiver->entity,name,line);
@@ -224,7 +251,7 @@ static int state_field_write(GscRuntime *r,const Value *receiver,const char *nam
         value->kind>(r->objectives_enabled?V_LOCALIZED_STRING:r->function_refs_enabled?V_FUNCTION:r->arrays_enabled?V_ARRAY:V_LEVEL)))
         return rfail(r,line,"invalid state field value or name");
     if(value->kind==V_FUNCTION&&!function_value_valid(r,value))return rfail(r,line,"invalid function reference state value");
-    if(!state_receiver(r,receiver,line))return 0;
+    if(!state_field_receiver(r,receiver,name,line))return 0;
     if(r->executing_task&&r->executing_task->status==TASK_DEAD)return 1;
     if(receiver->kind==V_ENTITY) {
         int native=entity_field_classify(r,&receiver->entity,name,line);
@@ -236,6 +263,11 @@ static int state_field_write(GscRuntime *r,const Value *receiver,const char *nam
         return rfail(r,line,"entity target/targetname metadata is read-only");
     if(receiver->kind==V_ENTITY&&property>=0)
         return bridge_property_write(r,receiver,property,value,line);
+    if(value->kind==V_UNDEFINED&&receiver->kind==V_STRUCT&&world_handle(r,receiver->object)) {
+        index=state_field_index(r,receiver,name);
+        if(index>=0)memset(&r->state_fields[index],0,sizeof(StateField));
+        return 1;
+    }
     /* Copy every input before a reserve may move the arena. */
     memset(&copy,0,sizeof(copy));copy.used=1;copy.owner_kind=receiver->kind;
     if(receiver->kind==V_ENTITY)copy.owner=receiver->entity;

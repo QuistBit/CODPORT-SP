@@ -300,7 +300,7 @@ static int r238_array_cow_commit(GscRuntime*r,Task*task,Frame*f,const ArrayLvalu
   * A callback or yielding RHS that replaced the owning cell fails closed. */
  if(value->kind==V_ENTITY){int alive=state_entity_live(r,&value->entity);if(!entity_task_current(r))return !r->error[0];if(alive!=1)return rfail(r,line,"array member entity is stale");}
  if(!refresh_state_context(r,task))return 0;if(task->status==TASK_DEAD)return 1;
- if(root->kind==E_FIELD&&!state_receiver(r,&path->owner,line))return 0;if(task->status==TASK_DEAD)return 1;
+ if(root->kind==E_FIELD&&!state_field_receiver(r,&path->owner,root->name,line))return 0;if(task->status==TASK_DEAD)return 1;
  memset(&live,0,sizeof(live));
  if(global_root){if(!game_array_root_matches(r,&path->base,line))return 0;live=r->game_array_root;}
  else if(root->kind==E_FIELD){state_index=state_field_index(r,&path->owner,root->name);if(state_index>=0&&r->state_fields[state_index].used)live=r->state_fields[state_index].value;}

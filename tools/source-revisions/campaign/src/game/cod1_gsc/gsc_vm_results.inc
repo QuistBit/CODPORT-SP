@@ -152,7 +152,7 @@ static int results_guard_read(GscRuntime *r,Task *task,int line,int *nativeRead)
     for(n=0;n<task->depth;n++) {
         ResultsPending *p=&state->pending[n];
         if(p->function_guard&&!function_value_valid(r,&p->current))return rfail(r,line,"captured function reference is invalid");
-        if(p->owner_guard&&!state_receiver(r,&p->owner,line))return 0;
+        if(p->owner_guard&&!state_field_owner(r,&p->owner,line))return 0;
         if(p->receiver_guard&&!state_receiver(r,&p->receiver,line))return 0;
         if(task->status==TASK_DEAD)return 0;
         if(p->path_ready) {
@@ -874,7 +874,7 @@ static int results_assign(GscRuntime *r,Task *task,Frame *f,int lhs,int rhs,int 
                 status=R55B_CALL(r,R55B_EVAL,results_eval_checked(r,task,f,root->a,&p->owner,line,budget,entryRead));
                 if(status!=1)return status;
                 if(p->owner.kind==V_ARRAY)return rfail(r,line,"array size field is read-only");
-                if(!state_receiver(r,&p->owner,line))return 0;
+                if(!state_field_receiver(r,&p->owner,root->name,line))return 0;
                 p->owner_guard=1;
                 if(e->kind==E_INDEX) {
                     p->path.owner=p->owner;

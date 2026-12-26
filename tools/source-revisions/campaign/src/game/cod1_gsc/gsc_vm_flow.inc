@@ -64,7 +64,7 @@ static int flow_assign(GscRuntime *r,Task *task,Frame *f,int lhs,int rhs,int lin
     if(!flow_lvalue_valid(r->program,lhs))return rfail(r,line,"invalid flow assignment lvalue");
     if(!flow_lvalue_owner(r,f,lhs,line,&owner))return 0;
     if(r->arrays_enabled&&owner.kind==V_ARRAY)return rfail(r,line,"array size field is read-only");
-    if(r->arrays_enabled&&r->program->expr[lhs].kind==E_FIELD&&!state_receiver(r,&owner,line))return 0;
+    if(r->arrays_enabled&&r->program->expr[lhs].kind==E_FIELD&&!state_field_receiver(r,&owner,r->program->expr[lhs].name,line))return 0;
     if(!eval(r,f,rhs,0,&value,line))return 0;
     return flow_lvalue_write(r,task,f,lhs,&owner,&value,line);
 }
@@ -77,7 +77,7 @@ static int flow_mutation(GscRuntime *r,Task *task,Frame *f,int lhs,int rhs,int o
        ((op<=GSC_MUT_DIV||integer_bitwise_mutation_op(op))!=(rhs>=0)))return rfail(r,line,"invalid flow mutation");
     if(!flow_lvalue_owner(r,f,lhs,line,&owner)||
        !flow_lvalue_read(r,f,lhs,&owner,line,&current))return 0;
-    if(r->arrays_enabled&&r->program->expr[lhs].kind==E_FIELD&&!state_receiver(r,&owner,line))return 0;
+    if(r->arrays_enabled&&r->program->expr[lhs].kind==E_FIELD&&!state_field_receiver(r,&owner,r->program->expr[lhs].name,line))return 0;
     memset(&arg,0,sizeof(arg));arg.kind=V_NUMBER;arg.integer=1;arg.number=1;
     if(rhs>=0&&!eval(r,f,rhs,0,&arg,line))return 0;
     memset(&result,0,sizeof(result));

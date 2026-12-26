@@ -218,7 +218,7 @@ static int array_lvalue_capture(GscRuntime *r,Frame *f,int lhs,int line,ArrayLva
            !array_key(r,&key,line,&out->keys[n]))return 0;
         /* A key callback can retire a destination independent of active self.
          * Reject it before evaluating another key or the RHS. */
-        if(root->kind==E_FIELD&&!state_receiver(r,&out->owner,line))return 0;
+        if(root->kind==E_FIELD&&!state_field_receiver(r,&out->owner,root->name,line))return 0;
         if(r->executing_task&&r->executing_task->status==TASK_DEAD)return 0;
         if(current->kind==V_UNDEFINED) {
             if(!r->sparse_numeric_arrays_enabled&&out->keys[n].kind==V_NUMBER&&out->keys[n].number!=0)
@@ -317,7 +317,7 @@ static int array_lvalue_commit(GscRuntime *r,Task *task,Frame *f,const ArrayLval
     if(!refresh_state_context(r,task))return 0;
     if(task->status==TASK_DEAD)return 1;
     if(root->kind==E_FIELD) {
-        if(!state_receiver(r,&path->owner,line))return 0;
+        if(!state_field_receiver(r,&path->owner,root->name,line))return 0;
         if(task->status==TASK_DEAD)return 1;
         if(path->owner.kind==V_ENTITY) {
             int native=entity_field_classify(r,&path->owner.entity,root->name,line);
@@ -397,7 +397,7 @@ static int array_lvalue_commit(GscRuntime *r,Task *task,Frame *f,const ArrayLval
     }
     if(!refresh_state_context(r,task))return 0;
     if(task->status==TASK_DEAD)return 1;
-    if(root->kind==E_FIELD&&!state_receiver(r,&path->owner,line))return 0;
+    if(root->kind==E_FIELD&&!state_field_receiver(r,&path->owner,root->name,line))return 0;
     if(task->status==TASK_DEAD)return 1;
     if(global_root&&!game_array_root_matches(r,&path->base,line))return 0;
     if(root->kind==E_FIELD){Value live;memset(&live,0,sizeof(live));

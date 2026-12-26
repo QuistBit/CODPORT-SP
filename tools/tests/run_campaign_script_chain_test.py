@@ -8,6 +8,48 @@ from run_campaign_vehicle_event_test import CAMPAIGN, stage
 
 ROOT = Path(__file__).resolve().parents[2]
 HOST = ROOT / "src/game/gsc_host"
+WORLD = r"""
+#include "gsc_fixture.c"
+#include <assert.h>
+
+void check_world_fields(GscRuntime*r,uint64_t epoch){
+    static const char *const registered[]={
+        "Origin","Angles","Target","TargetName","Enemy","Grenade",
+#include "gsc_entity_native_fields.inc"
+    };
+    Value old,next,v,wrong,clear={0};
+    assert(sizeof(registered)/sizeof(registered[0])==90);
+    assert(!r->executing_task&&!r->error[0]&&r->world_cached);
+    assert(world_object(r,epoch,&old)&&!world_object(r,epoch+1,&next));
+    assert(state_field_read(r,&old,"tally",1,&v)&&v.kind==V_NUMBER&&v.number==99);
+    assert(state_field_index(r,&old,"spare")<0);
+    world_directory_retire(r);
+    assert(world_object(r,epoch,&next)&&old.object!=next.object);
+    assert(state_field_read(r,&next,"tally",1,&v)&&v.kind==V_UNDEFINED);
+    assert(state_field_write(r,&next,"tally",&old,1));
+    assert(state_field_read(r,&next,"tally",1,&v)&&v.kind==V_STRUCT&&v.object==old.object);
+    assert(state_field_read(r,&v,"tally",1,&wrong)&&wrong.kind==V_NUMBER&&wrong.number==99);
+    assert(state_field_write(r,&next,"tally",&clear,1)&&state_field_index(r,&next,"tally")<0);
+    assert(state_field_write(r,&next,"tally",&clear,1)&&state_field_index(r,&next,"tally")<0);
+    /* Independent refusal checks after the final script bucket. */
+    for(int i=0;i<90;i++){
+        assert(!state_field_read(r,&old,registered[i],1,&v)&&strstr(r->error,"registered WORLD"));
+        r->error[0]=0;
+        assert(!state_field_write(r,&next,registered[i],&old,1)&&strstr(r->error,"registered WORLD"));
+        r->error[0]=0;
+        assert(state_field_index(r,&next,registered[i])<0);
+    }
+    wrong=old;wrong.object_token++;
+    assert(!state_field_read(r,&wrong,"tally",1,&v)&&strstr(r->error,"token"));
+    r->error[0]=0;
+    assert(!state_field_write(r,&wrong,"tally",&clear,1)&&strstr(r->error,"token"));
+    r->error[0]=0;
+    assert(!state_receiver(r,&old,1)&&strstr(r->error,"class authority"));
+    r->error[0]=0;
+    assert(state_field_read(r,&old,"tally",1,&v)&&v.kind==V_NUMBER&&v.number==99);
+}
+"""
+
 CHECK = r"""
 /* Linked event and timed-wait tests for the active campaign VM. */
 #include "gsc_fixture.h"
@@ -565,13 +607,18 @@ static int trigger_valid(const void*ctx,GscWorldEvent e){
     return ctx==&session&&session.busy&&e.epoch==actor.epoch&&same(&e.owner,&actor)&&
            ++trigger_checks!=trigger_deny;
 }
+void check_world_fields(GscRuntime*,uint64_t);
 static void world_trigger(int stack){
     Trial t;
     start(&t,stack,0,
         "main(){e=getent(\"actor\",\"targetname\");level thread shared\\listener::wound(e);"
         "level thread shared\\helper::cancel(e);level waittill(\"sent\");shared\\record::emit(6);}",
-        "wound(e){e waittill(\"damage\",n,w);shared\\record::emit(n);"
-        "e waittill(\"trigger\",s,x);if(isdefined(s)&&s==w&&!isdefined(x)) shared\\record::emit(5);"
+        "wound(e){e waittill(\"damage\",n,w);"
+        "if(!isdefined(w)||isdefined(w.vehicletype)) shared\\record::emit(90);"
+        "w.tally=77;w.spare=e;w.peer[0]=e;w.tally+=22;shared\\record::emit(n);"
+        "e waittill(\"trigger\",s,x);"
+        "if(isdefined(s)&&s==w&&!isdefined(x)&&s.spare==e&&s.peer[0]==e&&s.TALLY==99) shared\\record::emit(5);"
+        "s.spare=undefined;if(isdefined(w.spare)) shared\\record::emit(91);"
         "level notify(\"sent\");}",
         "cancel(e){e endon(\"trigger\");e waittill(\"never\");shared\\record::emit(96);}");
     setup_actor(&t);
@@ -592,8 +639,9 @@ static void world_trigger(int stack){
     }
     trigger_deny=trigger_checks=0;
     assert(gsc_session_world_trigger(&session,17,e,trigger_valid,&session)==1&&!session.busy);
-    bucket(&t,100);expect(&t,1,5);expect(&t,2,6);finish(&t,3);
-    printf("PASS mode=%d damage and trigger share WORLD, cancellation and 7 refusals\n",stack);
+    bucket(&t,100);expect(&t,1,5);expect(&t,2,6);
+    check_world_fields(t.vm,actor.epoch);finish(&t,3);
+    printf("PASS mode=%d WORLD damage, trigger, scalar, entity, array, cache retirement and 190 refusals\n",stack);
 }
 /* Observe both real bridges without simulating a trace. The GAME fixture
  * drives the accepted sequence and attacks the lifetime of each borrow. */
@@ -816,9 +864,10 @@ def main():
         path = Path(work)
         stage(path)
         (path / "chain.c").write_text(source(), encoding="utf-8")
+        (path / "world.c").write_text(WORLD, encoding="utf-8")
         subprocess.run(["cl", "/nologo", "/W3", "/MT", "/std:c11", "/Gy", "/Gw", *flags,
                         "/D_CRT_SECURE_NO_WARNINGS", "/Isrc/game", "/Isrc/game/cod1_gsc",
-                        "/I", HOST, "/I", CAMPAIGN / "src/game", "/I", HOST.parent, "chain.c", "src/game/cod1_gsc/gsc_fixture.c",
+                        "/I", HOST, "/I", CAMPAIGN / "src/game", "/I", HOST.parent, "chain.c", "world.c",
                         "src/game/cod1_gsc/gsc_session.c", "src/game/cod1_gsc/gsc_native_imports.c",
                         "/link", "/opt:ref", "/incremental:no", "/stack:8388608"], cwd=path, check=True)
         subprocess.run([path / "chain.exe"], cwd=path, check=True)
