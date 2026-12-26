@@ -688,6 +688,12 @@ int main(void){
   nodeReads=0;assert(ActorMapBindPosition(&lease,&a,&run,frame));
   assert(!a.goal.assigned&&!a.goal.node.epoch&&a.goal.assignment==1&&a.goalGraphReceipt==5);
   assert(ActorMapStoredGoal(&lease,&a)&&!nodeReads);
+  {
+   cod1ActorRecord_t b=a,before;
+   b.turretMount.currentStack[0]=b.critical.stack[0]=4;before=b;
+   assert(ActorMapRestOwner(&lease,&b,&run,frame)&&!memcmp(&b,&before,sizeof(b)));
+   ++b.goal.position[0];assert(!ActorMapRestOwner(&lease,&b,&run,frame));
+  }
   /* An interest trace already owns the graph. The public reader stays
    * closed while the callback validates the exact same actor position. */
   cod1GraphBusy=1;
@@ -745,9 +751,39 @@ int main(void){
    ++d->goal.position[0];assert(!ActorMapDeathReady(&row,frame));--d->goal.position[0];
    assert(ActorMapDeathReady(&row,frame));
   }
+  {
+   cod1ActorRecord_t b=a,before;
+   b.turretMount.currentStack[0]=b.critical.stack[0]=4;
+   b.serial=lease.serial;
+   before=b;
+   assert(ActorMapRestOwner(&lease,&b,&run,frame)&&!memcmp(&b,&before,sizeof(b)));
+   assert(!ActorMapRestOwner(&lease,&b,NULL,frame));
+#define STOP_LOST(field) do{ ++field;before=b;assert(!ActorMapRestOwner(&lease,&b,&run,frame));\
+ assert(!memcmp(&b,&before,sizeof(b)));--field;checks++; }while(0)
+   STOP_LOST(b.mapPath.releasedSelection);STOP_LOST(b.mapPath.releasedFrame);
+   STOP_LOST(b.mapPath.releasedTree);STOP_LOST(b.critical.command_count);
+   STOP_LOST(b.mapPath.frame);STOP_LOST(b.mapPath.source);STOP_LOST(b.mapPath.goal);
+   STOP_LOST(b.motion.active);STOP_LOST(b.goal.node.generation);STOP_LOST(b.goalGraphReceipt);
+   STOP_LOST(b.pathGraphReceipt);STOP_LOST(b.combat.active);STOP_LOST(b.turretMount.currentStack[0]);
+   STOP_LOST(b.critical.stack[0]);STOP_LOST(b.defaults.pathWords[0x380/4]);
+   STOP_LOST(cod1NormalRecords[0]);STOP_LOST(cod1ActorGoalBusy);STOP_LOST(run.selection_serial);
+#undef STOP_LOST
+   b.scriptedController.resumed4=0;b.mapPath.frame=b.scriptedController.lastSelectionFrame;
+   for(int from=1;from<=3;from++){
+    b.scriptedController.currentSource=b.mapPath.source=from;
+    b.mapPath.category=from==1?7:1;b.mapPath.goal=b.goal.assignment-1;b.goal.changed=1;
+    before=b;
+    assert(ActorMapRestOwner(&lease,&b,NULL,frame)&&!memcmp(&b,&before,sizeof(b)));
+    assert(!ActorMapRestOwner(&lease,&b,&run,frame));
+    b.goal.changed=0;assert(ActorMapRestOwner(&lease,&b,NULL,frame)==(from==1));
+    ++b.goal.node.generation;assert(!ActorMapRestOwner(&lease,&b,NULL,frame));--b.goal.node.generation;
+    b.mapPath.goal=b.goal.assignment;assert(ActorMapRestOwner(&lease,&b,NULL,frame)==(from==1));
+    ++b.mapPath.goal;assert(!ActorMapRestOwner(&lease,&b,NULL,frame));
+   }
+  }
   s->defaults.cell0020=0;assert(!ActorMapStoredGoal(&lease,&a));
  }
- printf("PASS 128 wall retries, 128 normal and 128 scripted death positions, 256 assigned death entries and %d refused stale inputs\n",checks);
+ printf("PASS 128 wall retries, 128 normal and 128 scripted death positions, 256 assigned death entries, 256 resumed and 384 reassigned stops and %d refused stale inputs\n",checks);
  return 0;
 }
 """
@@ -769,7 +805,7 @@ def main():
     actual = [function(graph, "G_Cod1PositionGoalGraph"), function(selection, "ActorMapUnroutedDeath"),
               function(graph, "G_Cod1NodePathGoalSource"), function(graph, "G_Cod1NodeSpawnGoalSource")]
     actual.extend(function(route, name) for name in (
-        "ActorMapPositionFields", "ActorMapDeathPosition", "ActorMapPositionOnGraph", "ActorMapPositionBound", "ActorMapBindPosition", "ActorMapStoredGoal"))
+        "ActorMapPositionFields", "ActorMapDeathPosition", "ActorMapPositionOnGraph", "ActorMapPositionBound", "ActorMapResumedOwner", "ActorMapBindPosition", "ActorMapStoredGoal"))
     actual.extend([function(selection, "ActorMapGoalDeath"), function(selection, "ActorMapBaseDeath"),
                    function(route, "ActorMapRouteGoal"), function(ready, "ActorMapScriptedDeathReady")])
     code = FIXTURE.replace("@ACTUAL@", "\n".join(actual))
@@ -784,8 +820,9 @@ def main():
                function(ready, "ActorMapFirstVisit"), function(ready, "ActorMapFirstDispatch"),
                function(route, "ActorMapFirstGoal")]
     initial.extend(function(selection, name) for name in (
-        "ActorMapStopShape", "ActorMapStopped", "ActorMapSelectedPath", "ActorMapControllerPath", "ActorMapRouteDomain"))
+        "ActorMapStopShape", "ActorMapStopped", "ActorMapGoalReplaced", "ActorMapSelectedPath", "ActorMapControllerPath", "ActorMapRouteDomain"))
     update = (ROOT / "src/game/gsc_host/g_cod1_actor_map_update.inc").read_text(encoding="utf-8")
+    initial.append(function(route, "ActorMapRestOwner"))
     initial.append(function(update, "ActorMapOrdinaryRegistration"))
     initial.append(function(ready, "ActorMapPlacedGoalReady"))
     initial.append(function(ready, "ActorMapInitialGoalOwner"))
