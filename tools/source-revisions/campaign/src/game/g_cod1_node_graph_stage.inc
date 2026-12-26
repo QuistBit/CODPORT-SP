@@ -851,6 +851,35 @@ int G_Cod1NodeGraphPostCohortEnd(GscSession*s,uint64_t id,uint64_t receipt,const
  cod1GraphBusy=0;return ok;
 }
 
+/* 726C0 stamps the dynamic owner at +2B8, including an empty
+ * disconnect. 725D0 changes bit 14 without clearing this stamp. Do
+ * not substitute the BSP birth flags or borrow an idle Session during
+ * an Actor visit. No callbacks or pointers out of the published graph. */
+cod1PathContact_t G_Cod1NodeGraphContact(const GscEntityRef*input){
+ cod1PathContact_t out={0};
+ const C1DPGraphCandidate*g=cod1GraphStaged;
+ GscEntityRef ref;
+ const C1DPOwner*o;
+ uint32_t flags;
+ if(!input||cod1GraphBusy||cod1GraphCancelled||!cod1GraphPublished||cod1GraphWorld||
+  !cod1GraphReceipt||!cod1GraphTopologyRevision||!g||!g->owners||!cod1GraphPrepared||
+  !cod1GraphPrepared->sessionId||!cod1GraphPrepared->scripts||
+  cod1GraphPrepared->count!=g->count||!Cod1NodePreparedOwner(cod1GraphPrepared->registryEpoch)||
+  cod1GraphResource.incarnation<=cod1NodeRetiredResource||
+  memcmp(&cod1GraphResource,&cod1NodeResource,sizeof(cod1GraphResource)))return out;
+ ref=*input;
+ if(ref.slot>=g->ownerCount||ref.slot>=ENTITYNUM_WORLD||
+  memcmp(&ref,cod1PathOwnerRefs+ref.slot,sizeof(ref))||
+  !G_Cod1EntitySameAllocation(&ref)||!G_Cod1PathEntityRead(&ref,&flags)||!(flags&0x1000u))return out;
+ o=g->owners+ref.slot;
+ if(o->entity!=ref.slot||(o->flags&0x3000u)!=(flags&0x3000u)||
+  o->time<0||o->time>level.time||o->head>=C1NS_POOL_COUNT||
+  ((o->flags&0x4000u)&&o->head))return out;
+ out.receipt=cod1GraphReceipt;out.revision=cod1GraphTopologyRevision;
+ out.flags=o->flags&0x4000u;out.time=o->time;out.valid=1;
+ return out;
+}
+
 /* A live method runs inside Session execution; the nonexecuting graph
  * preparation/query API cannot be entered here. No node-program callbacks
  * or world traversal are required to release this entity's stored edges. */

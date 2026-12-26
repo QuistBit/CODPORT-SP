@@ -412,12 +412,18 @@ static int Cod1PathFlagsCurrent(const GscEntityRef*input,uint32_t*out,int contac
   int vehicle=Cod1PathVehicle(&ref);
   if(vehicle){
    if(actor)return 0;
-   *out=vehicle==1&&!contact?0x1000u:0;return 1;
+   *out=vehicle==1?0x1000u:0;return 1;
   }
   if(!actor)return 0;
   *out=actor->flags&(contact?0x4000u:0x3000u);return 1;
  }
- if(r->kind==10||r->kind==11)return 0; /* Initial turret proof is mask-specific only. */
+ if(r->kind==10){
+  /* 23A20 sets 0x8000, not the obstacle bit. Read only the
+   * original, still-unmodified turret for a physical contact. */
+  if(!contact||actor||!Cod1PathEntityTurretCurrent(&ref))return 0;
+  *out=0;return 1;
+ }
+ if(r->kind==11)return 0;
  /* Two simultaneous native owners cannot be resolved by lookup priority. */
  if(actor)return 0;
  if((r->kind==12||r->kind==13)&&!Cod1DoorCurrent(&ref))return 0;
@@ -430,20 +436,34 @@ static int Cod1PathFlagsCurrent(const GscEntityRef*input,uint32_t*out,int contac
  if(r->projected&&(!Cod1PathProjectionRecord(&ref)||
     (g_entities[ref.slot].r.contents!=r->shape.contents&&
      !Cod1PathProjectionActive(&ref,(uint32_t)g_entities[ref.slot].r.contents))))return 0;
- *out=contact?(r->flags&0x4000u):r->flags;return 1;
+ *out=contact?(r->flags&0x5000u):r->flags;return 1;
 }
-static int Cod1EntityFlagRead(const GscEntityRef*input,uint32_t*out,int contact){
+int G_Cod1PathEntityRead(const GscEntityRef*input,uint32_t*out){
  GscEntityRef ref;cod1ActorPathView_t actor;
  if(!input||!out||Cod1PathEntityOverlap(out,sizeof(*out)))return 0;
  ref=*input;
  if(!G_Cod1EntitySameAllocation(&ref))return 0;
- return Cod1PathFlagsCurrent(&ref,out,contact,G_Cod1ActorPathRead(&ref,&actor)?&actor:NULL);
+ return Cod1PathFlagsCurrent(&ref,out,0,G_Cod1ActorPathRead(&ref,&actor)?&actor:NULL);
 }
-int G_Cod1PathEntityRead(const GscEntityRef*input,uint32_t*out){
- return Cod1EntityFlagRead(input,out,0);
+cod1PathContact_t G_Cod1PathPhysicalContact(const GscEntityRef*input){
+ cod1PathContact_t out={0};
+ GscEntityRef ref;
+ cod1ActorPathView_t actor;
+ uint32_t flags;
+ if(!input)return out;
+ ref=*input;
+ if(!G_Cod1EntitySameAllocation(&ref)||
+  !Cod1PathFlagsCurrent(&ref,&flags,1,G_Cod1ActorPathRead(&ref,&actor)?&actor:NULL))return out;
+ if(flags&0x1000u)return G_Cod1NodeGraphContact(&ref);
+ out.flags=flags&0x4000u;out.valid=1;
+ return out;
 }
 int G_Cod1ContactFlags(const GscEntityRef*input,uint32_t*out){
- return Cod1EntityFlagRead(input,out,1);
+ cod1PathContact_t state;
+ if(!input||!out||Cod1PathEntityOverlap(out,sizeof(*out)))return 0;
+ state=G_Cod1PathPhysicalContact(input);
+ if(!state.valid)return 0;
+ *out=state.flags;return 1;
 }
 /* Original6B180 is a non-linked type12 spawner, native C4=0. Its
  * genuine BSP dispatch and current intake identity are independent of actor

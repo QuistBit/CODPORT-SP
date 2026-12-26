@@ -25,6 +25,7 @@ level_locals_t level;
 gentity_t g_entities[MAX_GENTITIES];
 static uint64_t cod1EntityEpoch;
 static unsigned cod1EntityGeneration[MAX_GENTITIES],cod1EntityRetired[MAX_GENTITIES];
+#include "g_cod1_dynamic_path_core.h"
 static int g_cod1MapEntities=1,cod1EntityActive=1,cod1PathWorldPhase;
 enum { C1_NODE_MASKED=2,C1_NODE_NORMAL=3,C1_NODE_PLACING=4 };
 enum { EMPTY, RESERVE, HELPER, TURRET, SPAWNER, ACTOR, VEHICLE, SOLID, POINT, MODEL, TRIGGER, ITEM, DYNAMIC };
@@ -112,6 +113,16 @@ typedef struct {float fraction,end[3];uint8_t allsolid,startsolid;} C1DPPlaceTra
 typedef struct {void*session;uint64_t id,world,receipt;void*prepared;unsigned resource;} C1GraphAcquire;
 static struct {int active;void*session;uint64_t id,world,receipt;void*prepared;unsigned resource;} cod1GraphLatePin;
 static int cod1GraphBusy=1,cod1GraphCancelled;
+enum { C1NS_POOL_COUNT=8 };
+typedef struct {C1DPOwner*owners;unsigned count,ownerCount;} C1DPGraphCandidate;
+static C1DPOwner objects[MAX_GENTITIES];
+static C1DPGraphCandidate live={objects,2,DYNAMIC+1},*cod1GraphStaged=&live;
+static struct {unsigned count,sessionId,registryEpoch,scripts;} map={2,19,23,1},*cod1GraphPrepared=&map;
+static struct {uint64_t incarnation,bytes;} cod1NodeResource={37,444},cod1GraphResource={37,444};
+static int cod1GraphWorld,cod1GraphPublished=1;
+static uint64_t cod1NodeRetiredResource=36,cod1GraphTopologyRevision=998,cod1GraphReceipt=571;
+static GscEntityRef cod1PathOwnerRefs[MAX_GENTITIES];
+static int Cod1NodePreparedOwner(unsigned epoch){return epoch==23;}
 static unsigned resourceCall,mutateAt,mutation,prepared;
 #define gsc_session_postcohort_graph_current(...) 0
 #define Cod1NodePreparedPostCohortCurrent(...) 0
@@ -162,6 +173,74 @@ static void unchanged(void){
  static C1SpawnTraceRow empty[MAX_GENTITIES];
  assert(!cod1SpawnTraceBusy&&!memcmp(cod1SpawnTraceRows,empty,sizeof(empty)));
 }
+static int reaches(void*c,unsigned i,unsigned j,const float*p,const float*q,const float*lo,const float*hi,unsigned slot,unsigned mask){
+ assert(!i&&j==1&&slot==DYNAMIC&&mask==0x2820011u);return *(const int*)c;
+}
+static void planes(void){
+ C1DPNode nodes[2]={{0,1,1},{1,0,0}};
+ C1DPLink links[1]={{1}};
+ C1DPRecord pool[C1NS_POOL_COUNT]={{0,0,1,1}};
+ C1DPState state={nodes,links,pool,objects,2,1,C1NS_POOL_COUNT,DYNAMIC+1};
+ C1DPOwner *o=objects+DYNAMIC;
+ GscEntityRef ref,other;
+ int block=1;
+ uint32_t flags=9;
+ setup(1);
+ assert(G_Cod1EntityCapture(&g_entities[DYNAMIC],&ref));
+ cod1PathOwnerRefs[DYNAMIC]=ref;
+ cod1GraphBusy=0;
+ *o=(C1DPOwner){0x3000u,0,DYNAMIC,0};
+ for(int tick=99;tick<104;tick++){
+  block=tick&1;
+  assert(C1DP_CandidateTransition(&state,DYNAMIC,1,tick,reaches,&block)==C1DP_OK);
+  cod1PathContact_t value=G_Cod1PathPhysicalContact(&ref);
+  assert(value.valid&&!value.flags&&value.time==tick&&value.receipt==571&&value.revision==998&&o->head==block);
+  assert(G_Cod1ContactFlags(&ref,&flags)&&!flags);
+  assert(C1DP_ConnectOwned(&state,DYNAMIC)==C1DP_OK);
+  value=G_Cod1PathPhysicalContact(&ref);
+  assert(value.valid&&value.flags==0x4000u&&value.time==tick&&!o->head);
+  assert(G_Cod1ContactFlags(&ref,&flags)&&flags==0x4000u);
+  assert(G_Cod1PathEntityRead(&ref,&flags)&&flags==0x3000u);
+ }
+ for(int i=1;i<=21;i++){
+  switch(i){
+   case 1:cod1GraphBusy=1;break;
+   case 2:cod1GraphCancelled=1;break;
+   case 3:cod1GraphPublished=0;break;
+   case 4:cod1GraphWorld=1;break;
+   case 5:cod1GraphTopologyRevision=0;break;
+   case 6:cod1GraphReceipt=0;break;
+   case 7:live.ownerCount=DYNAMIC;break;
+   case 8:cod1PathOwnerRefs[DYNAMIC].generation++;break;
+   case 9:o->flags^=0x1000u;break;
+   case 10:o->flags^=0x2000u;break;
+   case 11:o->entity--;break;
+   case 12:o->time=-1;break;
+   case 13:o->time=level.time+1;break;
+   case 14:o->head=1;break;
+   case 15:cod1NodeResource.bytes++;break;
+   case 16:cod1NodeRetiredResource++;break;
+   case 17:map.count++;break;
+   case 18:map.registryEpoch++;break;
+   case 19:map.sessionId=0;break;
+   case 20:map.scripts=0;break;
+   case 21:o->flags=0x3000u;o->head=C1NS_POOL_COUNT;break;
+  }
+  flags=9;
+  assert(!G_Cod1PathPhysicalContact(&ref).valid&&!G_Cod1ContactFlags(&ref,&flags)&&flags==9);
+  *o=(C1DPOwner){0x7000u,0,DYNAMIC,103};cod1PathOwnerRefs[DYNAMIC]=ref;
+  cod1GraphBusy=cod1GraphCancelled=cod1GraphWorld=0;cod1GraphPublished=1;
+  cod1GraphTopologyRevision=998;cod1GraphReceipt=571;live.ownerCount=DYNAMIC+1;
+  cod1NodeResource=cod1GraphResource;cod1NodeRetiredResource=36;
+  map.count=2;map.registryEpoch=23;map.sessionId=19;map.scripts=1;
+ }
+ assert(G_Cod1EntityCapture(&g_entities[TURRET],&other));
+ assert(G_Cod1ContactFlags(&other,&flags)&&!flags&&!G_Cod1PathEntityRead(&other,&flags));
+ role[TURRET]=0;assert(!G_Cod1PathPhysicalContact(&other).valid);
+ assert(!G_Cod1PathPhysicalContact(NULL).valid);
+ cod1GraphBusy=1;
+ puts("PASS dynamic plane flags and disconnect stamps across five graph cycles, initial turret and 21 invalid reads");
+}
 static void flags(void){
  GscEntityRef ref,stale;
  uint32_t f=9;
@@ -210,7 +289,7 @@ static void graph(void){
  puts("PASS 33 placements, five world scans and 132 rejected resource changes before or after collision");
 }
 int main(void){
- flags();graph();
+ planes();flags();graph();
  trace_t result,old;uint64_t receipt;unsigned n=0;
  for(unsigned i=0;i<=35;i++){
   if(i>=30&&i<=33)continue;
@@ -270,10 +349,13 @@ def source():
     ])
     return "\n".join([
         HOST.replace("@RECORDS@", records),
+        span((GAME / "g_cod1_path_entity_host.h").read_text(encoding="utf-8"),
+             "/* A value copy of the horizontal plane", "int G_Cod1ContactFlags("),
         span(text, "static int Cod1PathFlagsCurrent(", "/* Original6B180 is a non-linked"),
         routine(registry, "static int Cod1PlacementDynamic("),
         span(text, "static int Cod1ModelExcluded(", "/* Separate typed path-flag proof"),
         GRAPH,
+        routine(GAME / "g_cod1_node_graph_stage.inc", "cod1PathContact_t G_Cod1NodeGraphContact("),
         span((GAME / "g_cod1_node_graph_stage.inc").read_text(encoding="utf-8"),
              "static int Cod1GraphAcquireImpl(", "static int Cod1GraphPlace("),
         CHECK,

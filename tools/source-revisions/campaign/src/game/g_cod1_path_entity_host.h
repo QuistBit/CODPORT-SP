@@ -51,6 +51,15 @@ int G_Cod1LateDisconnectCurrent(uint64_t);
 int G_Cod1LateDisconnectHeld(uint64_t);
 void G_Cod1LateDisconnectEnd(uint64_t);
 int G_Cod1LateDisconnectOwners(uint64_t,cod1PathNodeOwners_t*);
+/* A value copy of the horizontal plane's native flags134 and last
+ * disconnectpaths time. Only dynamic owners have a graph lifetime. */
+typedef struct {
+ uint64_t receipt,revision;
+ uint32_t flags;
+ int time,valid;
+} cod1PathContact_t;
+cod1PathContact_t G_Cod1NodeGraphContact(const GscEntityRef *);
+cod1PathContact_t G_Cod1PathPhysicalContact(const GscEntityRef *);
 int G_Cod1ContactFlags(const GscEntityRef *,uint32_t *);
 int G_Cod1PathEntityRead(const GscEntityRef *,uint32_t *);
 /* Completion of the admitted BSP TOUCH constructor only; requires the
