@@ -23,6 +23,7 @@ typedef struct {
     GscRuntime *vm;
     char why[1024];
     int calls[512], count;
+    int gates, events;
 } Trial;
 
 void __cdecl G_Printf(const char *fmt,...) { (void)fmt; }
@@ -63,7 +64,27 @@ static int no_query(void*u,const GscVehicleNodeQuery*q,GscVehicleNodeRef*r,size_
 static int no_node(void*u,const GscVehicleNodeRef*r,int t,int*l,char*e,size_t n,int(*f)(void*),void*p){abort();return 0;}
 static int no_read(void*u,const GscVehicleNodeRef*r,const char*k,int t,GscVehicleNodeField*out,char*e,size_t n,int(*f)(void*),void*p){abort();return 0;}
 static int no_control(void*u,const GscVehicleMethodRequest*q,char*e,size_t n,int(*f)(void*),void*p){abort();return 0;}
-static void start(Trial*t,int stack,int composed,const char*main,const char*listener,const char*helper){
+static int gate(void*u,int now,int kind,int phase,int*on,char*e,size_t size){
+    Trial*t=u;
+    check(t,kind==GSC_CONSOLE_PRINTLN&&phase==(t->gates%2?GSC_CONSOLE_GATE_ARGUMENTS:GSC_CONSOLE_GATE_ENTRY),"gate order");
+    t->gates++;*on=1;return 1;
+}
+static int display_event(void*u,int now,const GscConsoleEvent*v,char*e,size_t size){
+    Trial*t=u;
+    int index=t->events%4, resumed=t->events>=4;
+    check(t,t->events<8&&v->kind==GSC_CONSOLE_PRINTLN&&t->gates==(resumed?4:2),"println dispatch");
+    if(!index){
+        check(t,v->phase==GSC_CONSOLE_ENTITY&&v->argument_index==0&&same(&v->entity,&actor)&&
+            !v->length&&!v->text[0],"entity event");
+    }else{
+        const char*text=index==3?"\n":index==2?"ready":resumed?" resumed ":" waiting ";
+        check(t,v->phase==(index==3?GSC_CONSOLE_NEWLINE:GSC_CONSOLE_ARGUMENT)&&!v->entity.epoch&&
+            v->argument_index==(index==3?-1:index)&&v->length==strlen(text)&&!strcmp(text,v->text),"text event");
+    }
+    t->events++;return 1;
+}
+static void start_case(Trial*t,int stack,int composed,const char*main,const char*listener,const char*helper,int display){
+    GscConsoleHost console={t,gate,NULL,display_event};
     GscEntityHost entities={t,lookup,record,alive};
     GscEntityAccessHost access={0};
     GscDamageHost driver={t,command};
@@ -78,6 +99,7 @@ static void start(Trial*t,int stack,int composed,const char*main,const char*list
     check(t,gsc_program_select_damage(g)&&gsc_program_select_endon(g)&&gsc_program_select_waittillmatch(g)&&
           gsc_program_select_owned_wait_delivery(g)&&gsc_program_select_r237_frame_buckets(g)&&
           gsc_program_select_r243_thread_start(g)&&gsc_program_select_r243_same_bucket_wait(g),"program options");
+    if(display)check(t,gsc_program_select_console_int32_display(g),"console selector");
     if(shared_formals)check(t,!gsc_program_select_shared_entity_formals(g)&&
         gsc_program_select_local_identifier_case(g)&&gsc_program_select_shared_entity_formals(g)&&
         !gsc_program_select_shared_entity_formals(g),"shared formals");
@@ -90,7 +112,7 @@ static void start(Trial*t,int stack,int composed,const char*main,const char*list
           "preload(){}emit(i){e=getent(\"actor\",\"targetname\");e setorigin((i,0,0));}",
           t->why,sizeof(t->why)),"record");
     check(t,gsc_program_link_with_structs(g,"maps/caller",t->why,sizeof(t->why)),"link");
-    t->vm=gsc_runtime_new_with_structs(g,fog,NULL,&entities,&access,&controls,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,t->why,sizeof(t->why));
+    t->vm=gsc_runtime_new_with_structs(g,fog,NULL,&entities,&access,&controls,NULL,NULL,NULL,NULL,NULL,NULL,display?&console:NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,t->why,sizeof(t->why));
     check(t,t->vm!=NULL,"runtime");
     GscRuntime*r=t->vm;
     check(t,gsc_runtime_select_damage(r,&driver)&&gsc_runtime_select_endon(r)&&gsc_runtime_select_waittillmatch(r)&&
@@ -102,6 +124,7 @@ static void start(Trial*t,int stack,int composed,const char*main,const char*list
         check(t,gsc_runtime_select_vehicle_nodes(r,&nodes)&&gsc_runtime_select_vehicle_methods(r,&vehicle),"vehicle host");
     }
     if(shots)check(t,gsc_runtime_select_magicbullet(r,&shot)&&!gsc_runtime_select_magicbullet(r,&shot),"shot host");
+    if(display)check(t,gsc_runtime_select_console_int32_display(r),"console host");
     if(stack)check(t,gsc_runtime_select_stack_vm(r,t->why,sizeof(t->why)),"stack");
     if(composed){
         GscResourceBootstrapEntry entry={"shared/record","preload",map};
@@ -110,6 +133,9 @@ static void start(Trial*t,int stack,int composed,const char*main,const char*list
               result.attempted==1,"resource bootstrap");
         check(t,gsc_start_composed_map_after_bootstrap(r,&map,current,t),"composed start");
     }else check(t,gsc_start_with_map(r,&map,current,t),"start");
+}
+static void start(Trial*t,int stack,int composed,const char*main,const char*listener,const char*helper){
+    start_case(t,stack,composed,main,listener,helper,0);
 }
 static void expect(Trial*t,int n,int value) {
     if(t->count<=n||t->calls[n]!=value){
@@ -128,6 +154,26 @@ static void bucket(Trial*t,int now) {
     uint64_t gen;
     check(t,gsc_r237_frame_begin(t->vm,now,&gen)&&gsc_r237_run_current_bucket(t->vm,gen)&&
           gsc_r237_advance_exclusive(t->vm,gen),"advance");
+}
+static void console_wait(int stack){
+    Trial t;
+    uint64_t gen;
+    int awakened=0;
+    start_case(&t,stack,0,
+        "main(){e=getent(\"actor\",\"targetname\");level thread shared\\listener::arm(e,\"ready\");"
+        "level waittill(\"complete\");shared\\record::emit(57);}",
+        "arm(e,msg){println(e,\" waiting \",msg);e waittill(msg);"
+        "shared\\helper::resume(e,msg);self notify(\"complete\");}",
+        "resume(e,msg){println(e,\" resumed \",msg);}",1);
+    check(&t,t.gates==2&&t.events==4&&!t.count,"before wait");
+    check(&t,gsc_r237_frame_begin(t.vm,50,&gen),"begin");
+    check(&t,gsc_notify_entity_with_payload(t.vm,&source,"ready",NULL,0,&awakened)&&!awakened,"wrong receiver");
+    check(&t,gsc_notify_entity_with_payload(t.vm,&actor,"ready",NULL,0,&awakened)&&awakened==1,"right receiver");
+    check(&t,gsc_r237_run_current_bucket(t.vm,gen),"drain");
+    check(&t,t.gates==4&&t.events==8,"after wake");
+    expect(&t,0,57);
+    check(&t,gsc_r237_advance_exclusive(t.vm,gen),"advance");
+    finish(&t,1);
 }
 static void lifecycle(int stack){
     Trial t;
@@ -679,6 +725,8 @@ static void shot_names(int stack){
 }
 int main(void){
     for(int stack=0;stack<2;stack++){
+        console_wait(stack);
+        printf("PASS mode=%d entity println across wait, nested resume and notify\n",stack);
         lifecycle(stack);
         world_trigger(stack);
         repeated_formals(stack);
