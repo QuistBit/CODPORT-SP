@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0724](../optimization/native-game-runtime/evidence/iteration-0722/README.md)** На 217,7 с остановилась проверка занятого укрытия. Исправление проверено на компоненте. В Dawnville боец 266 продолжал ждать освобождения прохода. Загрузка активной сессии из сохранения ещё не поддерживается.
+
 **[E0723](../optimization/native-game-runtime/evidence/iteration-0721/README.md)** Фоули приблизился к цели. Прибытие пока не подтверждено, один боец продолжал уступать дорогу. Сохранение активной VM и разбор больших литералов Carride и Red Square остаются открытыми.
 
 **[E0722](../optimization/native-game-runtime/evidence/iteration-0720/README.md)** Tank Drive Country и Burnville дошли до игры. Dawnville прошла отказы подготовки, начала движение Фоули и остановилась на 7650 мс при выводе объекта в println. Carride и Red Square отклоняются при чтении целых литералов. Сохранение активной VM недоступно.
