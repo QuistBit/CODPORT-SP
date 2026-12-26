@@ -24,6 +24,29 @@ static int FactoryRetireEdge(const GscEntityRef *child,const GscEntityRef *paren
 static int FactoryRetireCandidate(const GscEntityRef *ref,cod1ActorLease_t *lease){
  return ActorGoalLease(ref,lease)&&cod1Actors[lease->actorIndex].spawnCompletion.operation!=0;
 }
+/* A native MAIN can be deleted without ever owning a state-9 record.
+ * Reuse the live path owner proof, including a pending goal assignment.
+ * The frame must be closed. Freeing an open notification cursor here
+ * would invalidate the caller. A cover claim belongs to this allocation
+ * until ActorRetireSentient releases it through the ordinary free path. */
+static int FactoryRetireRoute(const GscEntityRef *ref,const cod1ActorLease_t *l){
+ const unsigned i=l->actorIndex;
+ const cod1ActorRecord_t *a=cod1Actors+i;
+ const cod1SentientRecord_t *s=cod1Sentients+l->sentientIndex;
+ const C1EntityLink *edge=cod1EntityLinks+ref->slot;
+ C1MapGoalOwner goal={0};
+ C1AC14Node claim;
+ if(!GscMapOrdinarySource(a->scriptedController.currentSource)||
+    a->scriptedController.currentSource==GSC_MAP_DEATH||
+    a->scriptedAux.record!=FRESH_AUX_EMPTY||a->scriptedAux.link!=FRESH_LINK_UNATTACHED||
+    cod1NormalRecords[i]||edge->owner.epoch||edge->parent.epoch||edge->next||
+    edge->actorSerial||edge->named||cod1EntityLinkHeads[ref->slot]||
+    cod1FaceFrames[i].open||!cod1FaceFrames[i].done||
+    ActorMapRunningGoalOwner(l,&goal,0)!=2)return 0;
+ if(s->rawGoal.node0040)
+  return level.time<=INT_MAX-5000&&ActorClaimRead(l,level.time,&claim);
+ return !s->claimGraph&&!a->turretMount.claimedNode40;
+}
 static int FactoryRetireEntry(const GscEntityRef *ref,const cod1ActorLease_t *l){
  const cod1ActorRecord_t *a;
  const cod1ActorScriptedAux_t *aux;
@@ -42,12 +65,13 @@ static int FactoryRetireEntry(const GscEntityRef *ref,const cod1ActorLease_t *l)
     a->motion.active||a->motion.busy||a->pathPlanning||a->turretMount.mounted||
     a->turretMount.requestedGun.epoch||a->turretMount.occupiedGun.epoch||
     a->scriptedController.invalid||a->scriptedController.actorSerial!=l->serial||
-    a->scriptedController.currentSource!=4||!a->scriptedController.selectionSerial||
+    !a->scriptedController.selectionSerial||
     a->scriptedController.runtime!=graph->runtime||a->scriptedController.catalog!=graph->catalog||
     !graph->nodes||!graph->notify||cod1MapTrees.deferred[i].used||
     !ActorMapTreeForLease(l)||!cod1ActorXAnim[i].identity)return 0;
- return aux->actorSerial==l->serial&&aux->revision&&aux->revision<UINT64_MAX-1&&
-    aux->prefix==FRESH_PREFIX_UNUSED&&aux->record==FRESH_AUX_OWNED&&
+ if(aux->actorSerial!=l->serial||!aux->revision||aux->prefix!=FRESH_PREFIX_UNUSED)return 0;
+ if(a->scriptedController.currentSource!=4)return FactoryRetireRoute(ref,l);
+ return aux->revision<UINT64_MAX-1&&aux->record==FRESH_AUX_OWNED&&
     aux->link==FRESH_LINK_ATTACHED&&EntityLinkScripted(a)&&
     record&&record->present&&record->revision&&!memcmp(&record->lease,l,sizeof(*l))&&
     record->runtime==graph->runtime&&record->catalog==graph->catalog&&
@@ -64,7 +88,13 @@ static int FactoryRetireAdmit(const GscEntityRef *ref,const cod1ActorLease_t *l,
  memset(out,0,sizeof(*out));
  out->entity=*ref;out->lease=*l;out->epoch=ref->epoch;
  out->receipt=cod1Actors[l->actorIndex].spawnCompletion.operation;
- out->transaction=record->revision;out->row=record->parent.slot;
+ /* A parent edge can never reference its own child. The actor slot
+  * therefore separates an ordinary selection from a record revision. */
+ if(record){out->transaction=record->revision;out->row=record->parent.slot;}
+ else{
+  out->transaction=cod1Actors[l->actorIndex].scriptedController.selectionSerial;
+  out->row=ref->slot;
+ }
  return 1;
 }
 static int FactoryRetireCurrent(const cod1ActorDeleteReceipt_t *r){
@@ -75,6 +105,9 @@ static int FactoryRetireQuiesce(const GscEntityRef *ref,const cod1ActorLease_t *
                                 int(*current)(void*),void *context){
  cod1ActorScriptedAux_t *aux;
  if(!current||current(context)!=1||!FactoryRetireEntry(ref,l))return 0;
+ /* A routed actor owns neither a heap record nor a link. Leave the
+  * active MAIN and its tree intact for the two-stage production free. */
+ if(!cod1NormalRecords[l->actorIndex])return 1;
  aux=&cod1Actors[l->actorIndex].scriptedAux;
  /* No callback between the last check and the two owner releases.
   * The generic free fence takes its before-image after the unlink. */

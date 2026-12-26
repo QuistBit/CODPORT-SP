@@ -13,7 +13,7 @@ static const cod1ActorDeleteOwnerHooks_t jumperRetireHooks;
 static const cod1ActorDeleteOwnerHooks_t factoryRetireHooks;
 static int FactoryRetireEntry(const GscEntityRef *,const cod1ActorLease_t *);
 static int FactoryRetireQuiesce(const GscEntityRef *,const cod1ActorLease_t *,int(*)(void*),void *);
-enum { DELETE_FACTORY_LINKED=5 };
+enum { DELETE_FACTORY_ACTOR=5 };
 static int DeleteTransactionOwnerCurrent(uint64_t epoch,const cod1ActorDeleteOwnerHooks_t *owner) {
     if(!memcmp(owner,&jumperRetireHooks,sizeof(*owner))||!memcmp(owner,&factoryRetireHooks,sizeof(*owner)))
         return epoch&&epoch==G_Cod1EntityMapEpoch();
@@ -139,7 +139,7 @@ static int DeleteActorEntry(const cod1ActorDeleteOwnerHooks_t *owner,const GscEn
                             const cod1ActorLease_t *lease,int *lane){
     if(owner->candidate==factoryRetireHooks.candidate){
         if(!FactoryRetireEntry(ref,lease))return 0;
-        *lane=DELETE_FACTORY_LINKED;
+        *lane=DELETE_FACTORY_ACTOR;
         return 1;
     }
     if(owner->candidate!=jumperRetireHooks.candidate&&DeleteTransactionTopology(ref,lease))return 1;
@@ -147,7 +147,7 @@ static int DeleteActorEntry(const cod1ActorDeleteOwnerHooks_t *owner,const GscEn
     return *lane!=0;
 }
 static int DeleteActorCurrent(const GscEntityRef *ref,const cod1ActorLease_t *lease,int lane){
-    if(lane==DELETE_FACTORY_LINKED)return FactoryRetireEntry(ref,lease);
+    if(lane==DELETE_FACTORY_ACTOR)return FactoryRetireEntry(ref,lease);
     return lane?RuntimeActorDeleteEntry(ref,lease)==lane:DeleteTransactionTopology(ref,lease);
 }
 /* Pure identity/component postcondition, deliberately independent of the VM
@@ -241,7 +241,7 @@ static int DeleteTransactionInvoke(void *user,const GscDeleteTransactionRequest 
     if(runtimeActor){
         memset(&runtimeCall,0,sizeof(runtimeCall));runtimeCall.input=input;runtimeCall.services=services;
         runtimeCall.request=request;runtimeCall.api=api;runtimeCall.owner=owner;runtimeCall.receipt=receipt;runtimeCall.time=hostTime;
-        if(!(runtimeActor==DELETE_FACTORY_LINKED?
+        if(!(runtimeActor==DELETE_FACTORY_ACTOR?
                 FactoryRetireQuiesce(&request.entity,&actor,DeleteRuntimeCurrent,&runtimeCall):
                 RuntimeActorDeleteQuiesce(&request.entity,&actor,DeleteRuntimeCurrent,&runtimeCall))||
            !DeleteTransactionTopology(&request.entity,&actor))goto done;
@@ -270,7 +270,7 @@ static int DeleteTransactionInvoke(void *user,const GscDeleteTransactionRequest 
         expected->r.linked=qfalse;
     }
     G_FreeEntity(&g_entities[request.entity.slot]);
-    if((scriptItem||runtimeActor==DELETE_FACTORY_LINKED)&&cod1DeleteFreeFence.stage!=2)goto done;
+    if((scriptItem||runtimeActor==DELETE_FACTORY_ACTOR)&&cod1DeleteFreeFence.stage!=2)goto done;
     memset(&cod1DeleteFreeFence,0,sizeof(cod1DeleteFreeFence));
     if(cod1EntityDeleteCancelled||G_Cod1EntityMapEpoch()!=request.entity.epoch||
        level.time!=hostTime||!G_Cod1EntityDeleteRetiredIdentity(&request.entity,isActor?&actor:NULL))goto done;

@@ -12,6 +12,8 @@ CHECK = r"""
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <limits.h>
+#include "cod1_gsc/gsc_map_ordinary_source.h"
 #include "bg_cod1_entity_link_math.h"
 #include "bg_cod1_scripted_link.h"
 enum {COD1_ACTOR_CAPACITY=2,GSC_ENTITY_UNLINK=3,C1GA_COUNT=12};
@@ -21,7 +23,7 @@ static struct {int integer;} g_debugMove;
 enum {MAX_GENTITIES=32,FRESH_LINK_ATTACHED=2,FRESH_LINK_UNATTACHED=1,FRESH_PREFIX_UNUSED=0,
       FRESH_AUX_OWNED=2,FRESH_AUX_EMPTY=1};
 typedef struct {uint64_t epoch;unsigned slot,generation;} GscEntityRef;
-typedef struct {GscEntityRef entity;unsigned actorIndex;uint64_t serial;} cod1ActorLease_t;
+typedef struct {GscEntityRef entity;unsigned actorIndex;uint64_t serial;unsigned sentientIndex;} cod1ActorLease_t;
 typedef struct {GscEntityRef child;int operation,now_ms;} GscEntityLinkRequest;
 typedef struct {
  uint64_t epoch,receipt,transaction;unsigned row;GscEntityRef entity;cod1ActorLease_t lease;
@@ -51,7 +53,7 @@ typedef struct {
  struct {int present,busy;} dobj;
  struct {int active,busy;} motion;
  struct {uint64_t operation,program;} spawnCompletion;
- struct {int mounted;GscEntityRef requestedGun,occupiedGun;} turretMount;
+ struct {int mounted,claimedNode40;GscEntityRef requestedGun,occupiedGun;} turretMount;
  cod1ActorScriptedController_t scriptedController;
  cod1ActorScriptedAux_t scriptedAux;
 } cod1ActorRecord_t;
@@ -119,7 +121,23 @@ static int EntityLinkPublishPose(const GscEntityRef*r,gentity_t*e,const float*o,
 static int G_Cod1EntityDeleteRetiredIdentity(const GscEntityRef*r,const cod1ActorLease_t*l){
  return retired&&EntityLinkSame(r,&child)&&!memcmp(l,&live,sizeof(live));
 }
+typedef struct {unsigned node;} C1AC14Node;
+typedef struct {unsigned receipt;} C1MapGoalOwner;
+typedef struct {uint64_t claimGraph;struct {unsigned node0040;}rawGoal;}cod1SentientRecord_t;
+static cod1SentientRecord_t cod1Sentients[2];
+static struct {int open,done;}cod1FaceFrames[2];
+static int pathCurrent=1;
+static int ActorMapRunningGoalOwner(const cod1ActorLease_t*l,C1MapGoalOwner*out,int writing){
+ assert(ActorLeaseValid(l)&&!writing);out->receipt=1;return pathCurrent?2:-1;
+}
+static int ActorClaimRead(const cod1ActorLease_t*l,int now,C1AC14Node*out){
+ assert(ActorLeaseValid(l)&&now==level.time);
+ const cod1SentientRecord_t*s=cod1Sentients+l->sentientIndex;
+ out->node=s->rawGoal.node0040;
+ return s->claimGraph==100&&out->node==48&&cod1Actors[l->actorIndex].turretMount.claimedNode40;
+}
 @OWNERS@
+static int changedRoute(void*ctx){++cod1Actors[1].scriptedController.selectionSerial;return FactoryRetireCurrent(ctx);}
 static int current(void *context){return FactoryRetireCurrent(context);}
 static int changed(void *context){++cod1NormalRecords[1]->revision;return current(context);}
 static void start(unsigned index,int named){
@@ -260,11 +278,42 @@ int main(void){
    cursor=cod1EntityLinks[i].next;
   }
   assert(!cursor&&!h->commit(&r));
+  /* Same allocation after its real detach, new native MAIN, no heap.
+   * Neither the old receipt nor a stale child edge grants deletion. */
+  cod1FaceFrames[1].done=1;
+  a->scriptedController.currentSource=named?GSC_MAP_COMBAT:3;
+  a->scriptedController.selectionSerial=r.transaction;
+  assert(!h->current(&r));
+  assert(h->admit(&child,&l,&r)&&r.row==child.slot&&h->notified(&r));
+  STALE(a->scriptedAux.actorSerial);STALE(a->scriptedAux.link);STALE(a->scriptedAux.record);
+  STALE(a->scriptedAux.prefix);STALE(a->scriptedController.selectionSerial);
+  STALE(e->owner.epoch);STALE(e->parent.epoch);STALE(e->next);STALE(e->actorSerial);STALE(e->named);
+  STALE(cod1EntityLinkHeads[index]);STALE(cod1MapTrees.deferred[1].used);
+  STALE(cod1FaceFrames[1].open);STALE(a->turretMount.claimedNode40);
+  cod1FaceFrames[1].done=0;assert(!h->current(&r));cod1FaceFrames[1].done=1;
+  pathCurrent=0;assert(!h->current(&r));pathCurrent=1;
+  C1NormalRecord stray={0};cod1NormalRecords[1]=&stray;assert(!h->current(&r));cod1NormalRecords[1]=NULL;
+  int savedSource=a->scriptedController.currentSource;
+  a->scriptedController.currentSource=4;assert(!h->current(&r));
+  a->scriptedController.currentSource=GSC_MAP_DEATH;assert(!h->current(&r));
+  a->scriptedController.currentSource=GSC_MAP_TURRET_FIRST;assert(!h->current(&r));
+  a->scriptedController.currentSource=savedSource;
+  cod1SentientRecord_t*s=cod1Sentients+l.sentientIndex;
+  s->claimGraph=100;assert(!h->current(&r));
+  s->rawGoal.node0040=48;assert(!h->current(&r));
+  a->turretMount.claimedNode40=1;assert(h->current(&r));
+  STALE(s->claimGraph);STALE(s->rawGoal.node0040);
+  assert(!FactoryRetireQuiesce(&child,&l,changedRoute,&r));
+  --a->scriptedController.selectionSerial;
+  assert(FactoryRetireQuiesce(&child,&l,current,&r)&&h->current(&r));
+  assert(poses==1&&a->scriptedAux.revision==15&&s->rawGoal.node0040==48&&!h->commit(&r));
+  memset(s,0,sizeof(*s));
   retired=1;assert(!h->commit(&r));cod1GenericActors[1].used=0;
   assert(!h->commit(&r));cod1ActorXAnim[1].identity=0;assert(h->commit(&r));
  }
  for(unsigned i=6;i<=10;i++)for(int cause=0;cause<=32;cause++)unlinkCase(i,cause);
  puts("PASS explicit unlink retains world pose and animation across 5 list positions and 160 failures");
+ puts("PASS 10 routed Actor retirements, stale selections, busy frames, stray links and cover ownership");
  puts("PASS 10 linked Actor retirements, stale records, parent lists and real release before detach");
  return 0;
 }
