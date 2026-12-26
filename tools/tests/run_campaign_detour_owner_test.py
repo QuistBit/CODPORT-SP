@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = r"""
 #include <assert.h>
 #include <stdio.h>
+#include <stddef.h>
 #include <string.h>
 #include <math.h>
 #define ENTITYNUM_WORLD 1022
@@ -20,7 +21,7 @@ enum {COD1_ACTOR_LEASE_PLAYER=1,COD1_ACTOR_LEASE_ACTOR=2,COD1_ACTOR_CAPACITY=32,
 typedef struct {uint64_t epoch;unsigned slot,generation;} GscEntityRef;
 typedef struct {uint64_t serial;GscEntityRef owner;} Cod1ObservationTarget;
 typedef struct {unsigned kind;uint64_t serial;GscEntityRef entity;unsigned sentientIndex,actorIndex;} cod1ActorLease_t;
-typedef struct {cod1ActorLease_t lease;unsigned contents;int linked;} cod1ActorPathView_t;
+typedef struct {cod1ActorLease_t lease;unsigned flags,contents;int linked;} cod1ActorPathView_t;
 typedef struct {
  int activation,enemyKnown;
  GscEntityRef enemy;
@@ -105,10 +106,26 @@ static int ActorGoalLease(const GscEntityRef*r,cod1ActorLease_t*out){
  *out=ally;return 1;
 }
 #define ActorBspLinkedOwner(a) ((a)==cod1Actors+1)
-#define G_Printf(...) ((void)0)
+static int readFault,reads;
+static char reason[300];
+#define G_Printf(fmt,...) do{if(strstr(fmt,"[map detour] refused"))snprintf(reason,sizeof(reason),fmt,__VA_ARGS__);}while(0)
 static int G_Cod1ActorPathRead(const GscEntityRef*r,cod1ActorPathView_t*p){
  assert(ActorRefEqual(r,&ally.entity));
  memset(p,0,sizeof(*p));p->lease=ally;p->linked=1;p->contents=COD1_SPATIAL_ACTOR_CONTENTS;
+ assert(offsetof(cod1ActorLease_t,serial)>sizeof(unsigned));
+ ((unsigned char*)&p->lease)[sizeof(unsigned)]=(unsigned char)(91+ ++reads);
+ if(reads>1)switch(readFault){
+  case 1:p->lease.kind++;break;
+  case 2:p->lease.actorIndex++;break;
+  case 3:p->lease.sentientIndex++;break;
+  case 4:p->lease.serial++;break;
+  case 5:p->lease.entity.epoch++;break;
+  case 6:p->lease.entity.slot++;break;
+  case 7:p->lease.entity.generation++;break;
+  case 8:p->linked=0;break;
+  case 9:p->contents++;break;
+  case 10:p->flags++;break;
+ }
  return 1;
 }
 static int ActorMapDetourProbe(void*ctx,const float*a,const float*b,const float*lo,
@@ -167,7 +184,7 @@ static void setup(int cat,float x){
  memcpy(a->defaults.lifeWords+(0x278-0x26c)/4,&velocity,4);
  a->scriptedController.timer28=500;a->scriptedController.initTask=op.firstInit=1;
  op.frame.clock.owner.lease=owner;op.frame.request.binding.bank.program=3;
- connected=goal=current=1;legs=stopped=fail=0;policy=-1;
+ connected=goal=current=1;legs=stopped=fail=0;policy=-1;readFault=reads=0;
  for(int i=0;i<2;++i){
   C1PFSetFloat(p,28*i,(float)(320-160*i));C1PFSetFloat(p,28*i+12,1);C1PFSetFloat(p,28*i+20,160);
  }
@@ -311,6 +328,22 @@ int main(void){
   assert(!memcmp(saved,p,sizeof(saved)));
  }
  puts("PASS ordinary stop and walk with a new peer in the last tick of a delay, five timed holds then release");
+ for(int j=0;j<=10;j++){
+  enter(100,0);level.time=38000;
+  g_entities[81].s.pos.trBase[0]=g_entities[81].r.currentOrigin[0]=29;
+  cod1Actors[1].defaults.lifeWords[(0x35c-0x26c)/4]=2046;
+  cod1Actors[1].mapPath.contact=owner;
+  reason[0]=0;reads=0;readFault=j;before=*a;
+  if(!j){
+   assert(choose()&&reads>=3&&legs>0&&!reason[0]);
+   assert(a->mapPath.category==7&&a->mapPath.timeout==38500);
+  }else{
+   assert(!choose()&&reads==2&&!memcmp(&before,a,sizeof(before)));
+   assert(strstr(reason,"owner=80/2")&&strstr(reason,"phase=before peer=81")&&strstr(reason,"hit=2046"));
+  }
+ }
+ readFault=0;
+ puts("PASS contact with WORLD, independent alignment bytes and ten protected path view fields");
  combat();
  puts("PASS GAME client detour, first selection, travel, STOP, paired delay, release and 48 failed publications");
  return 0;
@@ -329,8 +362,11 @@ def main():
         for name in ("path_step", "detour", "map_route")
     ]
     start = motion.index("static int ActorMapPlayerObstacle(")
+    sense = (folder / "g_cod1_actor_route.inc").read_text(encoding="utf-8")
+    left = sense.index("static int ActorSameSenseOwner(")
     game = (
-        motion[start:motion.index("static int ActorMapMovementState(", start)]
+        sense[left:sense.index("\n}", left) + 2] + "\n"
+        + motion[start:motion.index("static int ActorMapMovementState(", start)]
         + detour[detour.index("typedef struct {"):detour.index("static int ActorMapDetourProbe(")]
         + detour[detour.index("static int ActorMapDetourTrace("):]
         + route[route.index("static int ActorMapCombatGait("):route.index('#include "g_cod1_actor_detour.inc"')]

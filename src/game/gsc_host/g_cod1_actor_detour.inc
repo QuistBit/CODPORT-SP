@@ -33,7 +33,10 @@ static int ActorMapDetourCurrent(const C1MapDetour*w){
  if(w->player.serial)
   return !w->peer.lease.serial&&!w->falling&&ActorMapPlayerObstacle(l)&&
    cod1Sentients[l->sentientIndex].defaults.team==w->operation->sentient.defaults.team;
- return G_Cod1ActorPathRead(&l->entity,&peer)&&!memcmp(&peer,&w->peer,sizeof(peer))&&
+ /* Two reads can have different padding after the x86 lease or view.
+  * Keep every named field, including the independent native flags. */
+ return G_Cod1ActorPathRead(&l->entity,&peer)&&ActorSameSenseOwner(&peer.lease,l)&&
+    peer.flags==w->peer.flags&&peer.contents==w->peer.contents&&peer.linked==w->peer.linked&&
   ActorMapDetourPeer(cod1Actors+l->actorIndex,peer.contents,w->falling)&&
   cod1Actors[l->actorIndex].nativeData.entity.nativeServerFlags==w->serverFlags;
 }
@@ -76,6 +79,15 @@ static int ActorMapDetourProbe(void*ctx,const float*a,const float*b,const float*
 
 static int ActorMapDetourTrace(void*,int,const float*,const float*,const float*,
  const float*,int,uint32_t,c1mmp14Trace_t*);
+static int ActorMapDetourFailure(const cod1ActorLease_t*l,const C1AF14Frame*v,
+ const C1AF14Stage*step,const C1AF14Member*m,const char*phase){
+ G_Printf("[map detour] refused owner=%u/%u tick=%d phase=%s peer=%d team=%d motion=%d hit=%d "
+          "distance2=%.6g category=%d tail=%d delay=%d retry=%d\n",
+          l->entity.slot,l->entity.generation,v->now,phase,m?m->slot:-1,m?m->team:-1,
+          m?m->motionKnown:0,m?m->hit:-1,step->nearSquared,v->category,
+          step->tail,v->timeout,v->deadline);
+ return 0;
+}
 static int ActorMapDetour(C1MapPathOperation*operation,const cod1ActorLease_t*l,
  const C1AF14Frame*v,C1AF14Stage*step,unsigned char*out){
  const cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
@@ -85,29 +97,31 @@ static int ActorMapDetour(C1MapPathOperation*operation,const cod1ActorLease_t*l,
  C1MapDetour w={0};
  const int player=C1AF14AlliedClient(v,step);
  int row=step->nearIndex;
- if(!operation||!ActorLeaseValid(l)||memcmp(l,&operation->frame.clock.owner.lease,sizeof(*l))||
-    step->classified!=-1||!ActorMapPathOwner(operation))return 0;
+ if(!operation||!ActorLeaseValid(l)||!ActorSameSenseOwner(l,&operation->frame.clock.owner.lease)||
+    step->classified!=-1||!ActorMapPathOwner(operation))
+  return ActorMapDetourFailure(l,v,step,NULL,"owner");
  /* Both scripted nodes and following a live target use 53500.
   * Require the graph and destination that produced this path. */
  if(!a->combat.active&&(!a->positionPostinit||!a->goalGraphReceipt||
-    a->pathGraphReceipt!=a->goalGraphReceipt||!ActorMapRouteGoal(l,a)))return 0;
+    a->pathGraphReceipt!=a->goalGraphReceipt||!ActorMapRouteGoal(l,a)))
+  return ActorMapDetourFailure(l,v,step,NULL,"route");
  if(!step->nearKind){
-  if(step->tail==2047)return 0;
+  if(step->tail==2047)return ActorMapDetourFailure(l,v,step,NULL,"tail");
   for(row=0;row<C1AF14_ROWS;row++)
    if(v->members[row].slot==step->tail&&
       (player?v->members[row].player:v->members[row].kind==C1AF14_ACTOR))break;
  }
- if((unsigned)row>=C1AF14_ROWS||row==v->owner)return 0;
+ if((unsigned)row>=C1AF14_ROWS||row==v->owner)return ActorMapDetourFailure(l,v,step,NULL,"row");
  m=v->members+row;
  if(!ActorPerceptionMemberLease(cod1Sentients+row,&peer)||peer.sentientIndex!=(unsigned)row||
-    peer.entity.slot!=(unsigned)m->slot)return 0;
+    peer.entity.slot!=(unsigned)m->slot)return ActorMapDetourFailure(l,v,step,m,"peer");
  if(player){
-  if(!m->player||!ActorMapPlayerObstacle(&peer))return 0;
+  if(!m->player||!ActorMapPlayerObstacle(&peer))return ActorMapDetourFailure(l,v,step,m,"player");
   w.player=peer;
  }else{
   if(m->kind!=C1AF14_ACTOR||peer.kind!=COD1_ACTOR_LEASE_ACTOR||
      !G_Cod1ActorPathRead(&peer.entity,&w.peer)||!w.peer.linked||
-     memcmp(&peer,&w.peer.lease,sizeof(peer)))return 0;
+     !ActorSameSenseOwner(&peer,&w.peer.lease))return ActorMapDetourFailure(l,v,step,m,"actor");
   if(!cod1Actors[peer.actorIndex].alive)w.falling=cod1Actors[peer.actorIndex].turretMount.currentStack[0];
   w.serverFlags=cod1Actors[peer.actorIndex].nativeData.entity.nativeServerFlags;
  }
@@ -115,9 +129,11 @@ static int ActorMapDetour(C1MapPathOperation*operation,const cod1ActorLease_t*l,
  memcpy(w.base,m->trBase,12);memcpy(w.origin,v->origin,12);
  memcpy(&operation->actor,a,sizeof(*a));
  memcpy(&operation->sentient,cod1Sentients+l->sentientIndex,sizeof(operation->sentient));
- if(!w.bounds.linked||!ActorMapDetourCurrent(&w)||
-    !C1AD14Try(out,p,v,step,w.bounds.currentOrigin,a->scriptedController.timer28,
-               ActorMapDetourTrace,ActorMapDetourProbe,&w)||!ActorMapDetourCurrent(&w))return 0;
+ if(!w.bounds.linked||!ActorMapDetourCurrent(&w))return ActorMapDetourFailure(l,v,step,m,"before");
+ if(!C1AD14Try(out,p,v,step,w.bounds.currentOrigin,a->scriptedController.timer28,
+               ActorMapDetourTrace,ActorMapDetourProbe,&w))
+  return ActorMapDetourFailure(l,v,step,m,"path");
+ if(!ActorMapDetourCurrent(&w))return ActorMapDetourFailure(l,v,step,m,"after");
  if(g_debugMove.integer>1&&C1PFShort(out,0x380)!=C1PFShort(p,0x380))
   G_Printf("[map detour] owner=%u tick=%d peer=%u points=%d/%d retry=%d\n",
    l->entity.slot,v->now,peer.entity.slot,C1PFShort(p,0x380),C1PFShort(out,0x380),step->deadline);
